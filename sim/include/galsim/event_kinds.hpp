@@ -234,11 +234,14 @@ inline constexpr std::uint32_t kHouseSeason = 72;
 // speaking is recorded at every close (kRivalGoesOn, rival_value()).
 
 // The herd of the house (P692-P694; food.hpp, herd_value). 73-79 are this line.
-// kHerdInherited: the share of someone who died or left without an heir of
-// the usual chain (partner, parents, children, siblings in the castro).
-// subject = that person, object = the kin who takes it (kToKin) or the house
-// the castro gives it to (its lowest member, kToCastro), value =
-// herd_value::pack(whole heads, how).
+// kHerdInherited: the share of an adult (the minimum union age or older,
+// P747, P756) who died or left. Without an heir of the usual chain (partner, parents, children,
+// siblings in the castro): object = the kin who takes it (kToKin) or the
+// house the castro gives it to (its lowest member, kToCastro). With one
+// (P742, from a whole head): object = that heir, how kToFamily, plus
+// herd_value::kSameHouse if the heir lived in the same house. subject = that
+// person, value = herd_value::pack(whole heads, how). A child's part is never
+// recorded.
 inline constexpr std::uint32_t kHerdInherited = 73;
 // kHerdDowry: subject = the person; object = the partner they go with (kOut)
 // or the castro they come from (kIn); value = herd_value::pack(whole heads, how).
@@ -249,10 +252,12 @@ inline constexpr std::uint32_t kHerdDowry = 74;
 // herd_value::rebuild(kept, 0), the species its houses keep to rebuild. And
 // one per house that went short of food and slaughters as always: subject =
 // the house (its lowest member), value = herd_value::rebuild(0, short_of_food).
+// Since P741 the castro's value is herd_value::castro_day (the species in its
+// low bits, as before, plus the norm 109, the rates above s and the heads left).
 inline constexpr std::uint32_t kHerdRebuild = 75;
 // kHerdSurplus (P704): the castro above umbral_excedente_rebano of its level;
 // every house slaughters more. subject = kNobody (0), object = settlement,
-// value = the species (bit k).
+// value = herd_value::castro_day (since P741; before, only the species).
 inline constexpr std::uint32_t kHerdSurplus = 76;
 inline constexpr std::uint32_t kLastHerdEvent = 79;  // 77-79 reserved
 

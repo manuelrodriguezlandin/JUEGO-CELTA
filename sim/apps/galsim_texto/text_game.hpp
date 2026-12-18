@@ -267,6 +267,19 @@ private:
     std::int32_t pending_command_spend() const;
     bool command_pending(std::uint32_t kind, std::uint32_t target) const;
 
+    // The herd (herd_text.cpp; P740-P746): «ganado», the line of «gente», the
+    // test view, the parte of a slaughter day and the autumn assembly.
+    void show_herd(std::ostream& out) const;
+    std::string herd_people_line() const;
+    std::string herd_house_heads(PersonId house) const;
+    void herd_test_view(std::ostream& out) const;
+    // One line for the castro's events (75 and 76 with subject 0) of a
+    // slaughter day (0 if absent); short if it repeats last year's.
+    std::string herd_day_line(std::int64_t day, std::int64_t kept, std::int64_t surplus) const;
+    std::string herd_assembly_text() const;
+    // What `heir` is to `dead` in a line of the herd (P743): «su hermana de padre»...
+    std::string herd_kin(PersonId dead, PersonId heir) const;
+
     // The person mode (person_mode.cpp).
     bool execute_person(std::string_view command, std::span<const std::string_view> rest, std::ostream& out);
     void take_person(std::span<const std::string_view> words, std::ostream& out);  // llevar

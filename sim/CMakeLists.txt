@@ -76,7 +76,7 @@ endif()
 if(GALSIM_BUILD_CLI OR GALSIM_BUILD_TESTS)
   add_library(galsim_text STATIC apps/galsim_texto/text_game.cpp apps/galsim_texto/person_mode.cpp
               apps/galsim_texto/zones_text.cpp apps/galsim_texto/command_text.cpp
-              apps/galsim_texto/conflicts_text.cpp)
+              apps/galsim_texto/conflicts_text.cpp apps/galsim_texto/herd_text.cpp)
   target_include_directories(galsim_text PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/apps/galsim_texto)
   target_link_libraries(galsim_text PUBLIC galsim::core PRIVATE galsim_build_flags)
 endif()

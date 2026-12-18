@@ -1078,6 +1078,7 @@ FOOD_PARAMETERS = {
     "dote_ganado": ("proporcion", 0.10, 0.20, "num"), "umbral_rehacer_rebano": ("proporcion", 0.5, 1, "num"),
     "dias_falta_rebano": ("dias", 0, 365, "int"),
     "umbral_excedente_rebano": ("proporcion", 1, 3, "num"),  # P704
+    "margen_limite_rebano": ("proporcion", 0, 0.1, "num"),  # P754
 }
 CLIMATE_PARAMETERS = {
     # Twin of kClimateParameters in sim/src/food.cpp.

@@ -2,7 +2,8 @@
 // out without a cause in 50 years"; P123: stationary replacement; ADR 0067;
 // the herd of the house, P692-P694, economia.md §7.4).
 //
-//   galsim_herd_criteria [--semillas 100] [--anios 50] [--comprobar] [--vecinos] [--solo base|vecinos|corte]
+//   galsim_herd_criteria [--semillas 100] [--anios 50] [--comprobar] [--vecinos] [--solo base|vecinos|corte|anuncio]
+//                        [--g10 200]
 //
 // Plays the founding (everything on, as the text game) and follows the herd
 // of the player's castro as a weight (cattle x3, sheep, goats and pigs x1,
@@ -43,6 +44,14 @@
 //    and 130 % of the level (mean of the games).
 //  - G9 (P708): in no set does a castro go, in a species, from "rebuilds" to
 //    "surplus" in the next autumn (0 cases).
+//  - G10 (P745): what the autumn assembly announces (FoodSystem::herd_view
+//    on its eve: the species that rebuild and those that are left over)
+//    is what the castro does that 15 October in >= 95 % of the autumns
+//    (200 games of 15 years without neighbours; --g10 N games, 0 to skip).
+//    P754: a species the assembly calls «al límite» counts as a match
+//    whatever the castro does; the others must match.
+//  - G10b (P754): «al límite» in <= 20 % of the autumns of each species
+//    (cattle, sheep, goats: those of the 15 October).
 // Output in Spanish; doubles only for the report.
 
 #include <algorithm>
@@ -55,6 +64,7 @@
 #include <string_view>
 #include <vector>
 
+#include "galsim/assembly.hpp"
 #include "galsim/calendar.hpp"
 #include "galsim/event_kinds.hpp"
 #include "galsim/food.hpp"
@@ -232,7 +242,7 @@ bool play(std::uint64_t seed, std::int32_t years, Mode mode, Game& g) {
                 }
             }
             if (e.kind == event_kind::kHerdSurplus && e.object == castro) {
-                for (std::size_t k = 0; k < kS; ++k) g.surplus[k] += (e.value >> k) & 1;
+                for (std::size_t k = 0; k < kS; ++k) g.surplus[k] += (static_cast<unsigned>(herd_value::species_of(e.value)) >> k) & 1U;
                 castro_mask = static_cast<std::uint8_t>(castro_mask | static_cast<std::uint8_t>(e.value & 0xF));
             }
         }
@@ -325,6 +335,58 @@ bool play(std::uint64_t seed, std::int32_t years, Mode mode, Game& g) {
     g.species_per_mouth = to_level(last, food, castro);
     g.empty = last.empty();
     if (const HerdLedger* l = food.herd_ledger(castro); l != nullptr) g.ledger = *l;
+    return true;
+}
+
+// G10 (P745): the autumns where the assembly's announcement matches the
+// selection.
+struct Announced {
+    std::int64_t autumns = 0;
+    std::int64_t matched = 0;
+    std::array<std::int64_t, kS> at_limit{};  // G10b: autumns at the limit, by species
+};
+
+bool announce(std::uint64_t seed, std::int32_t years, Announced& a) {
+    FoundingSetup setup = create_founding(seed, from_bce(300), GALSIM_DATA_DIR);
+    if (!setup) {
+        std::fprintf(stderr, "semilla %llu: %s\n", static_cast<unsigned long long>(seed), setup.error.c_str());
+        return false;
+    }
+    World& world = *setup.world;
+    const FoodSystem& food = *setup.food;
+    const FoodParams& p = food.data().params;
+    const SettlementId castro = setup.founded;
+    constexpr std::uint8_t kSelected = (1U << food_code::kCattle) | (1U << food_code::kSheep) | (1U << food_code::kGoat);
+    const std::int64_t end = world.days_elapsed() + static_cast<std::int64_t>(years) * kDaysPerYear;
+    bool pending = false;
+    std::uint8_t said_rebuild = 0;
+    std::uint8_t said_surplus = 0;
+    std::uint8_t said_limit = 0;
+    while (world.days_elapsed() < end) {
+        const std::int64_t today = world.days_elapsed();
+        const std::int64_t next = setup.assembly->next_assembly_day(world, today);
+        if (next == today + 1 && season_of(date_from_days(world.config().start_year, next).day_of_year) == Season::Autumn) {
+            const HerdView view = food.herd_view(world, castro);
+            pending = view.on;
+            said_rebuild = static_cast<std::uint8_t>(view.said_rebuilding() & kSelected);
+            said_surplus = static_cast<std::uint8_t>(view.said_surplus() & kSelected);
+            said_limit = static_cast<std::uint8_t>(view.at_limit() & kSelected);
+        }
+        world.step_days(1);
+        if (!pending || world.date().day_of_year != p.day_selection) continue;
+        std::uint8_t kept = 0;
+        std::uint8_t surplus = 0;
+        for (const Event& e : world.events().between(world.days_elapsed(), world.days_elapsed())) {
+            if (e.object != castro || e.subject != kNobody) continue;
+            if (e.kind == event_kind::kHerdRebuild) kept = static_cast<std::uint8_t>(kept | herd_value::species_of(e.value));
+            if (e.kind == event_kind::kHerdSurplus) surplus = static_cast<std::uint8_t>(surplus | herd_value::species_of(e.value));
+        }
+        ++a.autumns;
+        const auto told = static_cast<std::uint8_t>(kSelected & ~said_limit);
+        a.matched += (kept & told) == said_rebuild && (surplus & told) == said_surplus ? 1 : 0;
+        for (std::size_t k = 0; k < kS; ++k) a.at_limit[k] += (said_limit >> k) & 1U;
+        pending = false;
+    }
     return true;
 }
 
@@ -459,6 +521,7 @@ int main(int argc, char** argv) {
     bool check = false;
     bool only_neighbours = false;
     std::string_view only;
+    std::int64_t g10_games = 200;
     for (int i = 1; i < argc; ++i) {
         const std::string_view a = argv[i];
         if (a == "--semillas" && i + 1 < argc) {
@@ -473,9 +536,11 @@ int main(int argc, char** argv) {
             g_no_conflicts = true;
         } else if (a == "--solo" && i + 1 < argc) {
             only = argv[++i];
+        } else if (a == "--g10" && i + 1 < argc) {
+            g10_games = std::atoll(argv[++i]);
         } else {
             std::fprintf(stderr, "uso: galsim_herd_criteria [--semillas N] [--anios Y] [--comprobar] [--vecinos] [--sin-conflictos] "
-                                 "[--solo base|vecinos|corte]\n");
+                                 "[--solo base|vecinos|corte|anuncio] [--g10 N]\n");
             return 2;
         }
     }
@@ -484,7 +549,8 @@ int main(int argc, char** argv) {
     const bool run_base = only.empty() || only == "base";
     const bool run_neighbours = only.empty() || only == "vecinos";
     const bool run_cut = only.empty() || only == "corte";
-    if (!run_base && !run_neighbours && !run_cut) return 2;
+    const bool run_g10 = (only.empty() || only == "anuncio") && g10_games > 0;
+    if (!run_base && !run_neighbours && !run_cut && !run_g10) return 2;
 
     const auto play_all = [&](Mode mode, std::int32_t y, std::vector<Game>& out) {
         for (std::int64_t s = 1; s <= seeds; ++s) {
@@ -646,6 +712,29 @@ int main(int argc, char** argv) {
         verdicts.emplace_back("G6 se rehace (medio camino en 11, 6, 2 y 1 años; al 90 % en 20, 12, 3 y 2; ninguna casa > "
                               "máximo + 0,5 puntos)",
                               in_time && s.growth_excess <= 0.005);
+    }
+    if (run_g10) {
+        Announced a;
+        for (std::int64_t seed = 1; seed <= g10_games; ++seed) {
+            if (!announce(static_cast<std::uint64_t>(seed), 15, a)) return 1;
+        }
+        const double share = a.autumns > 0 ? static_cast<double>(a.matched) / static_cast<double>(a.autumns) : 0.0;
+        std::printf("Lo que anuncia la asamblea de otoño y lo que hace el castro el 15 de octubre: %lld partidas de 15 años\n"
+                    "  coinciden %lld de %lld otoños (%.1f %%)\n\n",
+                    static_cast<long long>(g10_games), static_cast<long long>(a.matched), static_cast<long long>(a.autumns),
+                    100.0 * share);
+        verdicts.emplace_back("G10 la asamblea de otoño anuncia lo que hace el castro el 15-X, o «al límite» (>= 95 % de los otoños)",
+                              a.autumns > 0 && share >= 0.95);
+        // G10b (P754): «al límite» must not cover the criterion.
+        double worst = 0.0;
+        std::printf("  «al límite» por especie:");
+        for (std::size_t k = 0; k < food_code::kPig; ++k) {
+            const double part = a.autumns > 0 ? static_cast<double>(a.at_limit[k]) / static_cast<double>(a.autumns) : 0.0;
+            worst = std::max(worst, part);
+            std::printf(" %s %lld (%.1f %%)%s", kNames[k], static_cast<long long>(a.at_limit[k]), 100.0 * part,
+                        k + 1 < food_code::kPig ? "," : "\n\n");
+        }
+        verdicts.emplace_back("G10b «al límite» en <= 20 % de los otoños de cada especie", a.autumns > 0 && worst <= 0.20);
     }
     verdicts.emplace_back("G9 ningún castro pasa de «se rehace» a «sobra» al otoño siguiente (0 casos)", total_rebounds == 0);
     if (!check) return 0;

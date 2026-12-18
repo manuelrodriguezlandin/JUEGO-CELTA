@@ -58,7 +58,15 @@ std::string kin_word(const People& people, PersonId dead, PersonId heir) {
         case 20: return pick("abuelo", "abuela");
         case 3: return pick("bisnieto", "bisnieta");
         case 30: return pick("bisabuelo", "bisabuela");
-        case 11: return pick("hermano", "hermana");
+        case 11: {
+            // P747: a half sibling is «hermana de padre» or «de madre».
+            const Person& a = people.all()[dead - 1];
+            const Person& b = people.all()[heir - 1];
+            const bool mother = a.mother != kNobody && a.mother == b.mother;
+            const bool father = a.father != kNobody && a.father == b.father;
+            if (mother && father) return pick("hermano", "hermana");
+            return pick("hermano", "hermana") + (father ? " de padre" : " de madre");
+        }
         case 12: return pick("sobrino", "sobrina");
         case 21: return pick("tío", "tía");
         case 13: return pick("sobrino nieto", "sobrina nieta");
@@ -67,13 +75,6 @@ std::string kin_word(const People& people, PersonId dead, PersonId heir) {
         default: return woman ? "parienta" : "pariente";
     }
 }
-
-// The young females a house keeps to rebuild a species (P694, Iria's words;
-// the pigs', ours: to check).
-constexpr const char* kYoung[food_code::kSpecies] = {"las terneras", "las corderas", "las cabritas", "las lechonas"};
-// P704: the castro's line per species (Roi's words; Iria to check).
-constexpr const char* kFew[food_code::kSpecies] = {"pocas vacas", "pocas ovejas", "pocas cabras", "pocos cerdos"};
-constexpr const char* kPlural[food_code::kSpecies] = {"vacas", "ovejas", "cabras", "cerdos"};
 
 // What the player can send: the contract of un-ano-en-castrolandin.md §4.1.
 // Presentation only (words and help); the meaning lives in orders.hpp.
@@ -701,6 +702,17 @@ std::string TextGame::name_of(PersonId id) const {
     return (name != nullptr ? name->name : std::string("Sin nombre")) + " [" + std::to_string(id) + "]";
 }
 
+std::string TextGame::herd_kin(PersonId dead, PersonId heir) const {
+    // P742: the partner first («su mujer», «su marido»); the blood link after.
+    if (demography_ != nullptr) {
+        const std::span<const PersonId> partners = demography_->partners_of(dead);
+        if (!partners.empty() && partners.back() == heir) {
+            return world_.people().all()[heir - 1].sex == Sex::Female ? "mujer" : "marido";
+        }
+    }
+    return kin_word(world_.people(), dead, heir);
+}
+
 std::string TextGame::plain_name(PersonId id) const {
     const PersonalName* name = naming_ != nullptr ? naming_->name_of(id) : nullptr;
     return name != nullptr ? name->name : "Sin nombre [" + std::to_string(id) + "]";
@@ -841,6 +853,15 @@ void TextGame::report(std::ostream& out) {
     std::vector<const Event*> firewood;  // gathered after the loop (P510)
     // The houses that rebuild their herd, by (day, value), gathered after the loop (P694).
     std::map<std::pair<std::int64_t, std::int64_t>, std::vector<PersonId>> rebuilds;
+    // P746: today's move lines, to join the herd's lines to them.
+    struct MoveLine {
+        std::size_t line = 0;
+        SettlementId to = kNoSettlement;
+        std::uint32_t reason = 0;
+        bool dowry = false;
+    };
+    std::map<std::pair<std::int64_t, PersonId>, MoveLine> moves;
+    std::map<std::int64_t, std::pair<std::int64_t, std::int64_t>> herd_days;  // P744: castro's (75, 76) by day
     std::int64_t line_of = reported_until_ + 1;
     const auto tag_lines = [&](std::int64_t next) {
         while (line_day.size() < lines.size()) line_day.push_back(line_of);
@@ -889,6 +910,7 @@ void TextGame::report(std::ostream& out) {
                 break;
             case event_kind::kMove: {
                 const std::uint32_t reason = event_kind::move_reason_of(e.value);
+                moves[{e.day, e.subject}] = MoveLine{lines.size(), static_cast<SettlementId>(e.object), reason, false};
                 const SettlementId from = event_kind::move_origin(e.value);
                 if (reason == event_kind::move_reason::kFounding) {
                     ++founders[{from, e.object}];
@@ -1035,67 +1057,95 @@ void TextGame::report(std::ostream& out) {
                 firewood.push_back(&e);
                 break;
             case event_kind::kHerdInherited: {
-                // P692. After a death, joined to its line: «muere Camalus…: su ganado
-                // (2 vacas y 6 ovejas) pasa a Medamus, su primo» or «…; no tenía
-                // parientes aquí: el castro da su ganado (…) a la casa de Tridia,
-                // la que menos tenía». One verb in the singular for 1 or many heads. After a move, a line of its own.
+                // P692, P742, P743, P746. After a death, joined to its line: «muere
+                // Burnus [43], …: su ganado (2 vacas y 6 ovejas) queda en su casa, con
+                // Deocena [44], su mujer». After a move, joined to the move's line
+                // (one line with where, with whom, what goes and what stays).
                 const std::string heads = heads_text(e.value);
                 if (heads.empty()) break;
-                const bool kin = herd_value::how(e.value) == herd_value::kToKin;
-                const std::string heir = kin ? plain_name(e.object) + ", su " + kin_word(world_.people(), e.subject, e.object)
-                                             : "la casa de " + plain_name(e.object) + ", la que menos tenía";
+                const std::uint8_t how = herd_value::how(e.value);
+                const bool same_house = how == herd_value::kToFamily && (e.value & herd_value::kSameHouse) != 0;
+                std::string heir;
+                if (how == herd_value::kToCastro) {
+                    heir = "la casa de " + name_of(house_head(e.object)) + ", la que menos tenía";
+                } else {
+                    heir = name_of(e.object) + ", su " + herd_kin(e.subject, e.object);
+                    if (how == herd_value::kToFamily && !same_house) {
+                        const PersonId head = house_head(e.object);
+                        if (head != kNobody && head != e.object) heir += ", de la casa de " + name_of(head);
+                    }
+                }
+                // Where what is left stays: «queda en su casa, con …», «queda para …».
+                const std::string stays = how == herd_value::kToCastro ? "queda en el castro, para " + heir
+                                          : same_house                 ? "queda en su casa, con " + heir
+                                                                       : "queda para " + heir;
                 const std::string death = when + "muere " + name_of(e.subject) + ",";
                 bool joined = false;
                 for (auto it = lines.rbegin(); it != lines.rend(); ++it) {
                     if (!it->starts_with(death) || !it->ends_with(".")) continue;
                     it->pop_back();
-                    *it += kin ? ": su ganado (" + heads + ") pasa a " + heir + "."
-                               : "; no tenía parientes aquí: el castro da su ganado (" + heads + ") a " + heir + ".";
+                    *it += how == herd_value::kToCastro ? "; no tenía parientes aquí: el castro da su ganado (" + heads + ") a " + heir + "."
+                           : same_house                 ? ": su ganado (" + heads + ") queda en su casa, con " + heir + "."
+                                                        : ": su ganado (" + heads + ") pasa a " + heir + ".";
                     joined = true;
                     break;
                 }
-                if (!joined) {
-                    lines.push_back(when + (kin ? "lo que " + plain_name(e.subject) + " no se lleva (" + heads + ") pasa a " + heir
-                                                : plain_name(e.subject) + " no deja parientes aquí: el castro da lo que no se lleva (" +
-                                                      heads + ") a " + heir) +
-                                    ".");
+                if (joined) break;
+                const auto move = moves.find({e.day, e.subject});
+                if (move != moves.end() && move->second.line < lines.size()) {
+                    std::string& line = lines[move->second.line];
+                    if (move->second.dowry) {
+                        line.pop_back();
+                        line += "; lo demás (" + heads + ") " + stays + ".";
+                    } else if (move->second.reason == event_kind::move_reason::kUnion) {
+                        const PersonId partner = demography_ != nullptr ? demography_->partner_of(e.subject) : kNobody;
+                        line = when + name_of(e.subject) + " se va a " + settlement_name(move->second.to) +
+                               (partner != kNobody ? " con " + name_of(partner) : std::string()) +
+                               " sin llevarse ganado (lo que le toca al casarse no llega a una cabeza); lo suyo (" + heads +
+                               ") " + stays + ".";
+                    } else {
+                        line.pop_back();
+                        line += ": lo que no se lleva (" + heads + ") " + stays + ".";
+                    }
+                    break;
                 }
+                lines.push_back(when + (how == herd_value::kToCastro
+                                            ? name_of(e.subject) + " no deja parientes aquí: el castro da lo que no se lleva (" +
+                                                  heads + ") a " + heir
+                                            : "lo que " + name_of(e.subject) + " no se lleva (" + heads + ") " + stays) +
+                                ".");
                 break;
             }
             case event_kind::kHerdDowry: {
-                // P693.
+                // P693, P746.
                 const std::string heads = heads_text(e.value);
                 if (heads.empty()) break;
                 if (herd_value::how(e.value) == herd_value::kIn) {
-                    lines.push_back(when + plain_name(e.subject) + " llega de " + settlement_name(e.object) + " y trae " +
+                    lines.push_back(when + name_of(e.subject) + " llega de " + settlement_name(e.object) + " y trae " +
                                     heads + ".");
+                    break;
+                }
+                const std::string with = e.object != 0 ? " con " + name_of(e.object) : std::string();
+                const auto move = moves.find({e.day, e.subject});
+                if (move != moves.end() && move->second.line < lines.size()) {
+                    lines[move->second.line] = when + name_of(e.subject) + " se va a " + settlement_name(move->second.to) +
+                                               with + " y lleva " + heads + ".";
+                    move->second.dowry = true;
                 } else {
-                    lines.push_back(when + plain_name(e.subject) + " se va" +
-                                    (e.object != 0 ? " con " + plain_name(e.object) : std::string()) + " y lleva " + heads +
-                                    ".");
+                    lines.push_back(when + name_of(e.subject) + " se va" + with + " y lleva " + heads + ".");
                 }
                 break;
             }
             case event_kind::kHerdRebuild:
                 if (static_cast<SettlementId>(e.object) != castro_) break;
                 if (e.subject == kNobody) {
-                    // P704: «Este otoño el castro guarda las terneras: hay pocas vacas para tanta gente».
-                    for (std::size_t k = 0; k < food_code::kSpecies; ++k) {
-                        if (((static_cast<unsigned>(herd_value::kept_of(e.value)) >> k) & 1U) == 0) continue;
-                        lines.push_back(when + "este otoño el castro guarda " + kYoung[k] + ": hay " + kFew[k] +
-                                        " para tanta gente.");
-                    }
+                    herd_days[e.day].first = e.value;  // P744: one line per day, below
                 } else {
                     rebuilds[{e.day, e.value}].push_back(e.subject);
                 }
                 break;
             case event_kind::kHerdSurplus:
-                // P704: «Sobran ovejas: este otoño se sacrifica más, habrá más carne».
-                if (static_cast<SettlementId>(e.object) != castro_) break;
-                for (std::size_t k = 0; k < food_code::kSpecies; ++k) {
-                    if (((static_cast<unsigned>(e.value) >> k) & 1U) == 0) continue;
-                    lines.push_back(when + "sobran " + kPlural[k] + ": este otoño se sacrifica más, habrá más carne.");
-                }
+                if (static_cast<SettlementId>(e.object) == castro_) herd_days[e.day].second = e.value;
                 break;
             case event_kind::kAcornYear:
                 if (static_cast<SettlementId>(e.subject) == castro_) lines.push_back(when + acorn_year_line(e));
@@ -1145,7 +1195,7 @@ void TextGame::report(std::ostream& out) {
         const std::string when = format_date_es(date_from_days(world_.config().start_year, key.first)) + ": ";
         std::string names;
         for (std::size_t i = 0; i < houses.size(); ++i) {
-            names += (i == 0 ? "" : i + 1 == houses.size() ? " y " : ", ") + plain_name(houses[i]);
+            names += (i == 0 ? "" : i + 1 == houses.size() ? " y " : ", ") + name_of(house_head(houses[i]));
         }
         const bool many = houses.size() > 1;
         const std::string subject = (many ? "las casas de " : "la casa de ") + names;
@@ -1153,6 +1203,12 @@ void TextGame::report(std::ostream& out) {
             lines.push_back(when + subject + (many ? " pasan hambre y sacrifican" : " pasa hambre y sacrifica") +
                             " como siempre.");
         }
+    }
+    for (const auto& [day, values] : herd_days) {
+        const std::string line = herd_day_line(day, values.first, values.second);
+        if (line.empty()) continue;
+        tag_lines(day);
+        lines.push_back(format_date_es(date_from_days(world_.config().start_year, day)) + ": " + line);
     }
     for (const auto& [key, group] : colds) {
         tag_lines(key.first);
@@ -1437,6 +1493,10 @@ void TextGame::show_assembly_menu(std::ostream& out) const {
         for (const ProposalOption& o : p.options) {
             out << "      " << (o.is_default ? "· " : "  ") << o.id << ") " << o.text << "\n";
         }
+        if (p.kind == order_kind::kWinteringStock) {
+            // P745: what the herd is like and what each option brings.
+            if (const std::string herd = herd_assembly_text(); !herd.empty()) out << "      " << herd << "\n";
+        }
     }
     std::size_t queued = 0;
     for (const Order& o : world_.orders().all()) {
@@ -1696,6 +1756,9 @@ void TextGame::propose(std::span<const std::string_view> words, bool send, std::
     if (!send) {
         out << "SONDEO · «" << proposal->name << "»: " << option->text << (insist ? " (insistiendo)" : "")
             << " · asamblea de " << season_word(season) << ", " << when << "\n";
+        if (proposal->kind == order_kind::kWinteringStock) {
+            if (const std::string herd = herd_assembly_text(); !herd.empty()) out << "  " << herd << "\n";
+        }
         show_votes(probe.decision, true, out);
         out << "  Resultado probable: ";
     } else {
@@ -2058,6 +2121,9 @@ void TextGame::show_people(std::ostream& out) const {
     if (assembly_ != nullptr) voting = assembly_->houses(world_, world_.days_elapsed());
     for (const Settlement& s : world_.settlements().all()) {
         out << s.name << " (castro " << s.id << "):\n";
+        if (s.id == castro_) {
+            if (const std::string herd = herd_people_line(); !herd.empty()) out << "  " << herd << "\n";
+        }
         std::vector<PersonId> people;
         for (const PersonId id : world_.people().living()) {
             if (world_.people().all()[id - 1].home == s.id) people.push_back(id);
@@ -2074,11 +2140,13 @@ void TextGame::show_people(std::ostream& out) const {
                 for (const AssemblyHouse& h : voting) {
                     if (h.house == house) votes = &h;
                 }
+                const std::string herd = s.id == castro_ ? herd_house_heads(house) : std::string();
+                const std::string herd_note = herd.empty() ? std::string() : " · ganado: " + herd;
                 if (votes != nullptr) {
                     out << "  Casa de " << name_of(votes->head) << " (vota en la asamblea; te escucha "
-                        << assembly_->data().trust_word(votes->trust) << trust_note(*votes) << ")\n";
+                        << assembly_->data().trust_word(votes->trust) << trust_note(*votes) << ")" << herd_note << "\n";
                 } else {
-                    out << "  Casa de " << name_of(house) << "\n";
+                    out << "  Casa de " << name_of(house) << herd_note << "\n";
                 }
             }
             out << "    " << name_of(id) << ", " << (p.sex == Sex::Female ? "mujer" : "hombre") << " de "
@@ -2090,8 +2158,11 @@ void TextGame::show_people(std::ostream& out) const {
             out << "\n";
         }
     }
-    if (options_.details) command_test_view(out);
-    if (options_.details) conflict_test_view(out);
+    if (options_.details) {
+        command_test_view(out);
+        conflict_test_view(out);
+        herd_test_view(out);
+    }
 }
 
 // ------------------------------------------------------------------ construction (ADR 0043, P320)
@@ -2615,6 +2686,7 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
                "  proponer <propuesta> <letra> [insistir]   lleva la propuesta a la próxima asamblea\n"
                "  agenda [quién] qué hace hoy cada persona de Castrolandín, o una (nombre o número)\n"
                "  gente          quién vive en cada castro, casa por casa, dónde duerme y cómo está su casa\n"
+               "  ganado         las cabezas del castro y de cada casa, si son pocas o sobran y qué se hará el día de sacrificio\n"
                "  obras          las obras de Castrolandín: quién dirige, por dónde van y dónde duerme cada casa\n"
                "  obra <n.º>     una obra tarea a tarea: qué está hecho, quién trabajó hoy y cómo quedó\n"
                "  sugerir-obra <casa> cabaña|abrigo|reparar [x y] [diámetro] [paja|brezo|retama|junco]\n"
@@ -2709,6 +2781,10 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
     }
     if (command == "gente") {
         show_people(out);
+        return true;
+    }
+    if (command == "ganado") {
+        show_herd(out);
         return true;
     }
     if (command == "cuentas" && options_.details && conflicts_ != nullptr && conflicts_->enabled()) {

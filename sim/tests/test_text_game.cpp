@@ -712,6 +712,64 @@ TEST_CASE("The command after its QA 2: the rival's own words, every close while 
     MESSAGE("bars near «Te oyen»: " << near << "; resentful house lines " << resentful << "; rival goes on " << goes_on);
 }
 
+TEST_CASE("The herd after its QA 1: ganado, gente, the assembly, one line per slaughter day and numbers (P740-P746)") {
+    text::GameOptions o = options(42);
+    o.details = true;
+    std::string error;
+    const std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
+    REQUIRE(game != nullptr);
+    // Uxía's game (QA 1, G2): «Sacrificar más» carried and insisted at the autumn assembly of 294.
+    std::vector<std::string_view> commands(26, "seguir");
+    for (const std::string_view c : {"sondear ganado_invierno c", "proponer ganado_invierno c insistir", "seguir", "ganado",
+                                     "gente", "asamblea"}) {
+        commands.push_back(c);
+    }
+    for (int i = 0; i < 8; ++i) commands.emplace_back("seguir");
+    const std::string text = play(*game, commands);
+    // P740: the card, with the castro, every species, the houses and the exact figures.
+    CHECK(text.find("EL GANADO · Castrolandín") != std::string::npos);
+    for (const std::string_view species : {"  Vacas: ", "  Ovejas: ", "  Cabras: ", "  Cerdos: "}) {
+        CHECK(text.find(species) != std::string::npos);
+    }
+    CHECK(text.find("[pruebas]   Vacas: ") != std::string::npos);
+    CHECK(text.find("% del nivel por boca") != std::string::npos);
+    CHECK(!lines_with(text, "  Ganado: ").empty());
+    CHECK(!lines_with(text, " · ganado: ").empty());
+    // P745: the probe of ganado_invierno and the autumn menu tell the herd.
+    const std::string probe = text.substr(text.find("SONDEO · «Ganado que pasa el invierno»"));
+    const std::string after_title = probe.substr(probe.find('\n') + 1, probe.find('\n', probe.find('\n') + 1) - probe.find('\n') - 1);
+    CHECK((after_title.find("El castro tiene") != std::string::npos || after_title.find("alcanza") != std::string::npos ||
+           after_title.find("le sobran") != std::string::npos || after_title.find("están al límite") != std::string::npos));
+    // P754: a species at the limit says so, with the slaughter day as «15-X».
+    if (after_title.find("al límite para tanta gente") != std::string::npos) {
+        CHECK(after_title.find("si de aquí al 15-X nace, se casa o muere alguien, puede que haya que guardar crías.") !=
+              std::string::npos);
+    }
+    // P741: with «Sacrificar más» the castro does not say it keeps its young.
+    const std::vector<std::string> autumn = lines_with(text, "15 de octubre de 294 a. C.: selección de otoño:");
+    REQUIRE(autumn.size() == 1);
+    CHECK(autumn[0].find("como acordó la asamblea") != std::string::npos);
+    CHECK(autumn[0].find("(quedan ") != std::string::npos);
+    // P744: one line per slaughter day.
+    for (const std::string& line : lines_with(text, "selección de otoño:")) {
+        const std::string day = line.substr(0, line.find(": selección"));
+        CHECK(lines_with(text, day + ": selección de otoño").size() + lines_with(text, day + ": otro otoño").size() +
+                  lines_with(text, day + ": otra vez").size() == 1);
+    }
+    // P743: every person of a herd line with their number, the one who
+    // leaves or dies and the one who takes the herd.
+    std::size_t herd_lines = 0;
+    for (const std::string_view needle : {"su ganado (", " y lleva ", " sin llevarse ganado", " y trae "}) {
+        for (const std::string& line : lines_with(text, needle)) {
+            INFO(line);
+            ++herd_lines;
+            CHECK(line.find('[') < line.find(needle));
+            if (needle == "su ganado (") CHECK(line.find('[', line.find(needle)) != std::string::npos);
+        }
+    }
+    CHECK(herd_lines > 0);
+}
+
 TEST_CASE("The text tells the conflicts of the thefts with Iria's words (ADR 0063 §11.4, P718)") {
     text::GameOptions o = options(5);
     o.founding.neighbours = true;
