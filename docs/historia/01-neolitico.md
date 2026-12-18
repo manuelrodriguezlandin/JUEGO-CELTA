@@ -110,6 +110,8 @@
 
 ### 6.3 Las mámoas y los dólmenes
 
+> Para diseñar la construcción y el uso de una mámoa (quién, cuánto trabajo, ajuar, reapertura) y para las mámoas de Cuntis, ver `megalitos-petroglifos-y-monolitos.md` §3 y §6 (18-12-2026).
+
 - **[CONSENSO]** **Mámoa** es el nombre gallego del túmulo de tierra y piedra que cubre una cámara funeraria (dolmen, *anta*). Se cuentan por miles en los inventarios (cifra actual [SIN VERIFICAR], ver arriba), a menudo agrupadas en necrópolis en sierras, collados y caminos naturales.
 - **[CONSENSO]** **Cronología:** los primeros ejemplos megalíticos se fechan en el **último tercio del V milenio a. C.** (Carrera y Fábregas 2008); los túmulos con pequeños dólmenes simples y luego los grandes **dólmenes de corredor** se extienden en el **IV milenio** (Fábregas Valcarce 1988 y trabajos posteriores, que usan fechas sin calibrar).
   - Fechas concretas recogidas en una tabla comparativa de *Radiocarbon* (2022): **Coto dos Mouros**, 4523–4259 a. C.; **Pedra Cuberta** (Vimianzo), 5010 ± 60 BP, es decir 3953–3666 a. C. (CAMS-77923). Ambas parecen fechas directas de **pintura** megalítica (Coto dos Mouros figura entre los sitios con pintura fechada en Carrera y Fábregas 2008; CAMS es el laboratorio de Steelman et al. 2005): el tipo de muestra está **[SIN VERIFICAR]**.

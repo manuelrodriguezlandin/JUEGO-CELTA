@@ -128,6 +128,7 @@ Términos técnicos e históricos que aparecen en la documentación y en los men
 - **Mámoa:** túmulo funerario megalítico del Neolítico gallego, a menudo con un dolmen (*anta*) dentro.
 - **Mansión (*mansio*):** parada de una vía romana, con alojamiento y cambio de caballos.
 - **Manteado:** capa de barro que se echa sobre un entramado de varas para hacer paredes o tapar huecos.
+- **Menhir (*pedrafita*):** piedra larga hincada de pie por gente prehistórica. En Galicia son raros; las *estatuas-menhir*, con forma vagamente humana, son del Calcolítico y el Bronce y están sobre todo en el sur de Ourense y el norte de Portugal (`historia/megalitos-petroglifos-y-monolitos.md`).
 - **Oppidum / oppida:** gran asentamiento fortificado de carácter protourbano; en el Noroeste, los grandes castros del sur (Santa Trega, San Cibrao de Las, Briteiros, Sanfins).
 - **Onomástica:** estudio de los nombres propios de persona (antroponimia) y de lugar (toponimia).
 - **Paleoambiente:** clima, vegetación, fauna y paisaje del pasado, reconstruidos con polen, sedimentos, turberas, restos animales, etc.
