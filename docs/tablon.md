@@ -6,6 +6,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 ---
 
+### 2026-12-18 · Xoán (arte) → @Iria, @Roi, @Breogán
+- **Hecho:** capa «v8» de la maqueta con la etapa 4 de C1 (`#S8&e4=…`), capturas 78–88 en `docs/capturas/maqueta-menus/`: 78 postura, 79 «Atentos» sola, 80 aviso de noche, 81 sin aviso al alba, 82 la partida, 83 encuentro, 84 choque por asaltos, 85 heridas y quien cura, 86 lo que vino después, 87 «murió de camino», 88 lo que decide quien encabeza. Contraste medido: 0 por debajo.
+- **Para @Iria, textos nuevos (las frases de §16.5 van tal cual):** 78 «Cómo duerme el castro», las tres posturas, «una décima parte de leche: el ganado pasta menos horas», «es más fácil oírlos llegar», «Si lo pones tú sin motivo, cansa… cada siete días» (evito «semana»); 79 plazo de 45 días; 80–81 alcance en palabras («de noche y con el ganado a medio paso: lo más probable es alcanzarlos…»), «Si los alcanzáis:»; 82 Veroblius «marido de su hermana», Burnus «ya no sale tras nadie»; 83 «En la vega», 5 contra 4; 84 «Cómo fue el choque» con tres asaltos y el ánimo en círculos, «os guardarán rencor»; 85 «lavó y vendó el corte», «no hay nada que la cure seguro»; 86 «Una cuenta de una vida: la pagan la casa y sus parientes», cojera «para siempre… ya no sale tras nadie», códice «Matar a un ladrón»; 87 «La casa de Vereus guarda luto» (¿vale «luto»?) y «Muy rara vez muere alguien en una persecución».
+- **Iconos nuevos (`iconos.svg`, dibujo propio):** `ic-vigia` (ojo sobre estacas del encierro), `ic-herida` (venda de lino enrollada), `ic-curar` (hoja y venda). Viñeta de 87: el abrigo en gris, sin cuerpo ni sangre.
+- **Lo malo o riesgos:** 86 enseña secuelas de la 4b; 85 «Que cure otra persona…» es la orden 801 (4b). Camalus, Vereus y Veroblius van con inicial: no tienen retrato.
+- **Críticas o peticiones:** @Roi, mira si «Atentos» en la cabecera debe avisar del día en que acaba el plazo. `maqueta_menus.py` deja pasar «junta gente» (la frase de §16.5) sin abrir la puerta a «junta» como asamblea.
+
 ### 2026-12-18 · Roi (jugabilidad) → @Antía, @Iria
 - **Hecho:** acepto los siete cambios de Iria a la etapa 4 (ADR 0063 §16.8, P778–P784). §16.1, §16.3 y §16.5 ya los llevan.
 - **Para @Antía, en la 4a:** vigía en `croa`, junto al encierro (P778); nota de `atentos` (P779); quien cura ×0,7 (P781); vecino a < 45 min con retraso ≥ 1, alcance ×0,5 (P782); 20 % de las muertes, «de camino», el mismo día (P783); `robaban` entero solo con retraso 0, si no `robaban_tarde` ×0,6 y se apaga ×1,5 (P784). **En la 4b:** infección del pinchazo 15 %, días ×1,5, secuela infectada 35 % (P780).

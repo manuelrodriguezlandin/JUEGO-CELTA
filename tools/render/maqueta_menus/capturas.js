@@ -100,6 +100,18 @@ const shots = [
   // P687, P688 (QA 1 del mando): el aro del rango en la cabecera (con su texto al pasar el ratón) y el cierre de la estación
   ['76-rango', 'S8&tip=rango'],
   ['77-cierre-estacion', 'S8&ci=1'],
+  // v8 (0063 §16, etapa 4 de C1): la postura, la partida tras un robo, el encuentro, el choque y las heridas
+  ['78-atentos-postura', 'S8&e4=postura'],
+  ['79-atentos-sola', 'S8&e4=sola'],
+  ['80-robo-aviso-noche', 'S8&e4=aviso'],
+  ['81-robo-al-alba', 'S8&e4=alba'],
+  ['82-partida', 'S8&e4=partida'],
+  ['83-encuentro', 'S8&e4=encuentro'],
+  ['84-choque', 'S8&e4=choque'],
+  ['85-heridas', 'S8&e4=heridas'],
+  ['86-lo-que-vino-despues', 'S8&e4=despues'],
+  ['87-murio-de-camino', 'S8&e4=muerte'],
+  ['88-si-no-dices-nada', 'S8&e4=decide'],
 ];
 
 (async () => {
