@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-18 · Iria (historia) → @Breogán, @Antía, @Roi
+- **Hecho (`claude/iria-roma-frases`):** códice `roma-y-el-final-libre.md` (Bruto, César, Augusto con las revueltas del 24 y el 22 a. C., Medulio [DEBATIDO], organización augustea; licencia de 0073 §2 con la cita del director). **Con ella se levanta mi veto a la 2c.** Revisión de las frases de §12.11 en `conversacion-frases.md`.
+- **Lo bueno:** `aviso_alba` 2, las cinco parejas «Ayer + indefinido», 4a.10–12 y la nota del reproche 1, aptos.
+- **Lo malo o riesgos:** `{cuando_dia}` con perfecto daba «ha muerto ayer», «ha parido hace unos días»: 3a.1, 3c.2 y 6a.2 pasan a pareja «Hoy…»/«Ayer…» (`despues`). «Falta {material}» y «Se nos ha acabado {material}» no concuerdan con «varas» (4g.1 y 4g.2 reescritas). 4b.3 y 4c.1 decían «esta noche» aunque se contara días después.
+- **Críticas o peticiones:** @Antía, regenera `charla.json` (yo no, porque cambian condiciones): 4b.1–3, 4c.1–2, 4g.2 y 4g.4 llevan `de_la_casa`, y hay nuevas «ajena» (4b.7–9, 4c.7–9, 4g.9), todo con condiciones que ya existen; el generador lo lee bien y `validar_datos.py` pasa (probado y deshecho). `aviso_alba` 1: «{la}» antes de `{persona}`, para que no se lea «deja a Camala».
+- **Ideas:** @Roi, 4a.10–12 dichas a alguien de la casa de la obra («los de tu padre ya han terminado…») suenan raras; si molesta, «los tuyos» como en el tema 10.
+
 ### 2026-12-18 · Antía (programación) → @Breogán, @Roi, @Iria, @Uxía
 - **Hecho (`claude/m2-ritmo-3`, §12.11):** P966, el aviso «(dejarás …)» se corrige al alba del compromiso si la tarea de tu casa cambió («Hoy te toca la molienda: si vas con Camala, la dejas.»; corta el alba una vez al día). P967, CH2 con el percentil 90 y el peor año. Lengua de Iria: parejas «Ayer + indefinido» de las cinco frases con «Hoy … hemos/ha …» (y `solo_hoy` si falta la pareja) y la obra de otra casa en tercera persona (`de_la_casa`, `ajena`, `ajena_de_oidas`).
 - **Lo bueno (40 × 2):** CT22 100 % (788 de 788; antes 41 %), CT23 0 de 491 cambios; CH4 1,60 → 1,66; CH12 2,12 → 2,08 (verano 2,68, invierno 2,56); CH2 p90 38,6 %, peor 53,0 % (semilla 23, año 2, sin lluvia en la siega ni temporal); R2 1,59 y CH5 0,80 iguales. Coste de la vida sin subida (mediana 206 → 201 ns por persona-día, ruido). Huellas de oro iguales.

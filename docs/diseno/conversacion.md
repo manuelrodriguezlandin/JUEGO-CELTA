@@ -583,6 +583,8 @@ Notas: `{material}` va siempre tras «no había», que no concuerda en número (
 5. Frase para Iria: «Hoy te toca {tarea}: si vas con {persona}, la dejas.» y una o dos variantes (con `{tarea}` con nombre de faena, Q12).
 6. Cifras en ADR 0070 (CT22, CT23, 7e, CH4, CH12 por estación, CH2 percentil y peor).
 
+**Veredicto de Iria (18-12-2026, `claude/iria-roma-frases`):** apto en lengua `aviso_alba` (1 reordenada: «{la} dejas si vas con {persona}»), las cinco parejas «Ayer…», 4a.10–12 y el reproche 1; corregidas en `conversacion-frases.md` 3a.1, 3c.2 y 6a.2 (pareja «Hoy…»/«Ayer…» en vez de `{cuando_dia}` con perfecto), 4b, 4c y 4g (primera persona solo `de_la_casa`, tres nuevas «ajena» en 4b y 4c y una en 4g; «falta/se ha acabado {material}» no concuerda con «varas»); `charla.json` sin regenerar, porque cambian condiciones (ya existentes): lo regenera Antía.
+
 ## 13. Umbrales de las condiciones (Roi, 18-12-2026; P785–P792)
 
 **Estado de cada una:** **hay** (el dato existe hoy en el núcleo), **nuevo en M2** (lo crea M2 en la vida), **derivado** (falta un dato derivado pequeño en otro sistema, §12.3), **sin dato aún** (mientras tanto, la condición es siempre falsa; el validador la acepta y sus textos no salen). Cifras en `charla.json` con el nombre que va entre paréntesis.

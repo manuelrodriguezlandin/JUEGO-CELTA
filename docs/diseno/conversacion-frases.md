@@ -277,7 +277,7 @@ Marca común: [R] el rebaño lo limita el forraje del invierno y el excedente se
 ## 3. Una unión, un nacimiento o una muerte (tema 3)
 
 ### 3a `nacimiento` · `kBirth` (la madre vive)
-1. «{madre} ha parido {cuando_dia}. {criatura}, y los dos bien.»
+1. «Hoy ha parido {madre}. {criatura}, y los dos bien.» (*contada más tarde: «Ayer parió {madre}. {criatura}, y los dos bien.»*)
 2. «En {casa} hay una boca más: {madre} ha tenido {criatura}.»
 3. «¿Te has enterado? {madre} ha tenido {criatura}.» (*si: primera_vez*)
 4. «{madre} ya ha dado a luz. Ahora descansa.»
@@ -303,7 +303,7 @@ Marca común: [R] el rebaño lo limita el forraje del invierno y el excedente se
 
 ### 3c `muerte` · `kDeath` de alguien de 14 años o más
 1. «Se nos ha ido {persona}. Su {pariente_suyo} no ha dicho palabra en todo el día.» (*solo si tiene ese pariente vivo en el castro*)
-2. «{persona} ha muerto {cuando_dia}.»
+2. «Hoy ha muerto {persona}.» (*contada más tarde: «Ayer murió {persona}.»*)
 3. «Ya no está {persona}. En {casa} nadie habla.»
 4. «{persona} ha muerto. Todavía no me lo creo.»
 5. «Han perdido a {persona} en {casa}. Hay que estar con ellos.»
@@ -359,20 +359,30 @@ De otra casa, contado por quien no es de ella y no echó una mano (Iria, 18-12-2
 12. «Dicen que {los_de} ya tienen {parte}.» (*ajena, de oídas: solo si quien habla no es de la casa de la obra y lo sabe de oídas*)
 
 ### 4b `obra_dano` · `kWorkDamage` (temporal)
-1. «Con el temporal se nos ha ido {cuanto_techo}. Nos llueve dentro.»
-2. «El viento nos ha arrancado {cuanto_techo}.»
-3. «Esta noche hemos dormido mojados. El temporal se llevó {cuanto_techo}.»
+1. «Con el temporal se nos ha ido {cuanto_techo}. Nos llueve dentro.» (*solo si quien habla es de la casa*)
+2. «El viento nos ha arrancado {cuanto_techo}.» (*solo si quien habla es de la casa*)
+3. «Dormimos mojados desde que el temporal se llevó {cuanto_techo}.» (*solo si quien habla es de la casa*)
 4. «Hay que volver a atar la cubierta. El viento se ha llevado {cuanto_techo}.»
 5. «Tanto trabajo, y una noche de viento se lo lleva.»
 6. «Habrá que ir a por {material} otra vez para la cubierta.»
 
+De otra casa (Iria, 18-12-2026, §12.11; marca «ajena», como 4a.10–12): las 1–3 hablan en primera persona y solo las dice alguien de la casa.
+7. «Con el temporal, {los_de} se han quedado sin {cuanto_techo}.» (*ajena: solo si quien habla no es de la casa de la obra*)
+8. «A {los_de} les llueve dentro. El viento les ha arrancado {cuanto_techo}.» (*ajena: solo si quien habla no es de la casa de la obra*)
+9. «Dicen que el temporal ha dejado a {los_de} sin {cuanto_techo}.» (*ajena, de oídas: solo si quien habla no es de la casa de la obra y lo sabe de oídas*)
+
 ### 4c `obra_gotea` · `kWorkCondition` 1
-1. «La cubierta gotea. Esta noche puse un cuenco debajo.»
-2. «Nos cae agua donde dormimos.»
+1. «La cubierta gotea. Por las noches ponemos un cuenco debajo.» (*solo si quien habla es de la casa*)
+2. «Nos cae agua donde dormimos.» (*solo si quien habla es de la casa*)
 3. «Por un lado de la cubierta entra el agua.»
 4. «Hay que arreglar la cubierta antes de que vaya a más.»
 5. «Gotea. Poco, pero gotea.»
 6. «Con cada lluvia gotea un poco más.»
+
+De otra casa (Iria, 18-12-2026, §12.11; marca «ajena»): las 1 y 2 solo las dice alguien de la casa.
+7. «A {los_de} les gotea la cubierta.» (*ajena: solo si quien habla no es de la casa de la obra*)
+8. «En {casa} les cae agua donde duermen.» (*ajena: solo si quien habla no es de la casa de la obra*)
+9. «Dicen que a {los_de} les entra el agua por la cubierta.» (*ajena, de oídas: solo si quien habla no es de la casa de la obra y lo sabe de oídas*)
 
 ### 4d `obra_sin_techo` · `kWorkCondition` 2
 1. «Nos hemos quedado sin techo.»
@@ -402,16 +412,19 @@ De otra casa, contado por quien no es de ella y no echó una mano (Iria, 18-12-2
 8. «Ahora sí: casa propia.»
 
 ### 4g `obra_falta_material` · el montón (P511)
-1. «Falta {material}. Alguien tendrá que ir a {lugar}.»
-2. «Se nos ha acabado {material}. Así no se puede seguir.»
+1. «No hay {material}. Alguien tendrá que ir a {lugar}.»
+2. «No tenemos {material}. Así no se puede seguir.» (*solo si quien habla es de la casa*)
 3. «Sin {material} la obra está parada.»
-4. «Mañana hay que traer {material} de {lugar}, o no avanzamos.»
+4. «Mañana hay que traer {material} de {lugar}, o no avanzamos.» (*solo si quien habla es de la casa*)
 5. «El montón de {material} se ha quedado en nada.»
 6. «Quien vaya a {lugar}, que traiga {material}.»
 
 Dicho por quien estuvo allí (Iria, 18-12-2026, P957). `{material}` va siempre tras «no había», que no concuerda en número.
 7. «Fui a echar una mano a {los_de}, pero no se pudo hacer nada: no había {material}.» (*solo si quien habla no es de la casa y echó una mano ese día en esa obra*)
 8. «Hoy en la obra de {los_de} no había {material}. Así no avanzan.» (*solo si quien habla no es de la casa y echó una mano ese día en esa obra*)
+
+De otra casa, sin haber echado una mano (Iria, 18-12-2026, §12.11; marca «ajena»): las 2 y 4 solo las dice alguien de la casa. `{material}` va tras «sin» o «no hay», que no concuerdan en número (con «falta» o «se ha acabado», «varas» no concuerda).
+9. «{los_de} se han quedado sin {material}, y la obra no avanza.» (*ajena: solo si quien habla no es de la casa de la obra*)
 
 ### Respuestas del jugador (tema 4)
 1. «Mañana os echo una mano.»
@@ -462,7 +475,7 @@ Dicho por quien estuvo allí (Iria, 18-12-2026, P957). `{material}` va siempre t
 
 ### 6a `encargo_visto` · `kErrandBack` con línea vista (`{visto}`)
 1. «Mira lo que vi: {visto}» (*si: primera_vez*)
-2. «Te cuento lo que vi {cuando_dia}. {visto}» (*si: primera_vez*)
+2. «Te cuento lo que he visto hoy. {visto}» (*si: primera_vez; contada más tarde: «Ayer vi algo que te tengo que contar. {visto}»*)
 3. «{visto} Lo vi con mis propios ojos.»
 4. «{visto} Por si te sirve.»
 5. «Antes de que se me olvide: {visto}» (*si: primera_vez*)
@@ -1024,6 +1037,6 @@ Frases de Iria del 18-12-2026 (final de §12.9 de `conversacion.md`), pasadas aq
 4. «Bien hiciste en venir.»
 
 ### `aviso_alba` · al alba del compromiso, la tarea de tu casa ya no es la avisada (P966, `conversacion.md` §12.11)
-La 1 es de Roi; la 2 es de Antía. **Pendientes de Iria.** `{tarea}` con nombre de faena (Q12; sin nombre en la tabla, «lo tuyo»); `{la}` es el pronombre de `{tarea}` (la siega → «la», el ganado → «lo», los pequeños → «los»).
-1. «Hoy te toca {tarea}: si vas con {persona}, {la} dejas.»
+La 1 es de Roi; la 2 es de Antía. Revisadas por Iria (18-12-2026): en la 1, «{la}» va antes de `{persona}` para que no se lea como «deja a Camala». `{tarea}` con nombre de faena (Q12; sin nombre en la tabla, «lo tuyo»); `{la}` es el pronombre de `{tarea}` (la siega → «la», el ganado → «lo», los pequeños → «los»).
+1. «Hoy te toca {tarea}: {la} dejas si vas con {persona}.»
 2. «Hoy en casa cuentan contigo para {tarea}: si vas con {persona}, faltarás.»
