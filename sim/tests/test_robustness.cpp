@@ -1065,6 +1065,11 @@ void corrupt_conflict_blocks(bool neighbours, bool defence = false) {
                                                                          houses[1].house, houses[2].house, 2, true);
         REQUIRE(setup.conflicts->close_test_conflict(original, f, conflict_code::kFight));
         REQUIRE(!setup.conflicts->pair_fights().empty());
+        // §18.9: a break and a house that talks of leaving, so the block has its fifth part.
+        const std::uint32_t r = setup.conflicts->open_test_house_conflict(original, conflict_code::kCauseTrespass,
+                                                                         houses[1].house, houses[2].house, 3, true);
+        REQUIRE(setup.conflicts->close_test_conflict(original, r, conflict_code::kBreak));
+        REQUIRE(setup.conflicts->warn_test(original, houses[1].house, houses[2].house));
     }
     // Until a conflict is open with a few behind it (or eight years).
     const auto open = [&]() {
@@ -1084,6 +1089,7 @@ void corrupt_conflict_blocks(bool neighbours, bool defence = false) {
     if (defence) REQUIRE(!setup.needs->wounds().empty());
     REQUIRE(setup.conflicts->has_state());
     CHECK(open());
+    if (!neighbours) CHECK(!setup.conflicts->leave_warnings().empty());  // the fifth part in the save
     const std::vector<std::byte> save = original.save();
 
     // The conflicts are the last blob: u32 name length, the name, u64 size,

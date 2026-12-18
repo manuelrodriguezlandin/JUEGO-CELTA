@@ -2596,6 +2596,9 @@ CONFLICT_PARAMETERS = {
     "ganado_ajeno_rearme_dias": ("dias", 0, 365, "int"),
     "se_va_escalera_anios": ("anios", 0, 50, "int"),
     "se_va_escalera_dias_min": ("dias", 0, 3650, "int"),
+    # The leaving announced (ADR 0063 §18.9, P942-P943).
+    "se_va_aviso_prob": ("parte", 0, 1, "num"),
+    "se_va_aviso_marcha": ("parte", 0, 1, "num"),
 }
 
 WAR_PARAMETERS = {

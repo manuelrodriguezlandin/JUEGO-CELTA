@@ -292,6 +292,8 @@ constexpr ParamSlot<ConflictParams> kConflictParameters[] = {
     {"ganado_ajeno_rearme_dias", "dias", &ConflictParams::stray_rearm_days, nullptr, 0, 365},
     {"se_va_escalera_anios", "anios", &ConflictParams::ladder_years, nullptr, 0, 50},
     {"se_va_escalera_dias_min", "dias", &ConflictParams::ladder_min_days, nullptr, 0, 3650},
+    {"se_va_aviso_prob", "parte", nullptr, &ConflictParams::warning_prob, 0, 1},
+    {"se_va_aviso_marcha", "parte", nullptr, &ConflictParams::warning_leave, 0, 1},
 };
 
 constexpr ParamSlot<WarParams> kWarParameters[] = {

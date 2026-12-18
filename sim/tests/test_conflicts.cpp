@@ -549,6 +549,100 @@ TEST_CASE("Conflicts QA 3b: «se va» needs the ladder, a fact between the two h
     CHECK_FALSE(s.conflicts->leave_ladder(world, probe));
 }
 
+TEST_CASE("Conflicts QA 3b: the leaving announced (P942-P946); cut by a peace, a leaving, saved and loaded") {
+    FoundingSetup s = founding(32, true, false);
+    World& world = *s.world;
+    world.step_days(1);
+    ConflictSystem& cs = *s.conflicts;
+    const std::vector<HouseFood> houses = s.food->houses(world, s.founded);
+    REQUIRE(houses.size() >= 4);
+    const PersonId h0 = houses[0].house;
+    const PersonId h1 = houses[1].house;
+    const PersonId h2 = houses[2].house;
+    const PersonId h3 = houses[3].house;
+    const auto close_as = [&](PersonId a, PersonId b, std::uint8_t outcome) {
+        const std::uint32_t id = cs.open_test_house_conflict(world, conflict_code::kCauseWork, a, b, 3, true);
+        REQUIRE(id >= 1);
+        REQUIRE(cs.close_test_conflict(world, id, outcome));
+    };
+    const auto last_warning = [&]() -> const Event* {
+        const Event* last = nullptr;
+        for (const Event& e : world.events().events()) last = e.kind == event_kind::kLeaveWarning ? &e : last;
+        return last;
+    };
+    // No ladder, no warning.
+    CHECK_FALSE(cs.warn_test(world, h0, h1));
+    CHECK(cs.leave_warnings().empty());
+    // A break: the house that would go talks of leaving (one at a time).
+    close_as(h0, h1, conflict_code::kBreak);
+    REQUIRE(cs.warn_test(world, h0, h1));
+    REQUIRE(cs.leave_warnings().size() == 1);
+    const LeaveWarning w = cs.leave_warnings().front();
+    CHECK(((w.house == h0 && w.other == h1) || (w.house == h1 && w.other == h0)));
+    CHECK(w.kind == ladder_kind::kBreak);
+    CHECK(w.number == 1);
+    const Event* warned = last_warning();
+    REQUIRE(warned != nullptr);
+    CHECK(conflict_value::warning_phase(warned->value) == conflict_value::kWarned);
+    CHECK(warned->subject == w.house);
+    CHECK(warned->object == w.other);
+    CHECK(cs.leave_warning_of(world, w.members.front()) != nullptr);
+    CHECK(cs.leave_warning_of(world, w.others.front()) == nullptr);
+    CHECK_FALSE(cs.warn_test(world, h0, h1));
+    // P944: a peace between them cuts it (and closes the ladder).
+    close_as(h1, h0, conflict_code::kAgreement);
+    CHECK(cs.leave_warnings().empty());
+    REQUIRE(last_warning() != nullptr);
+    CHECK(conflict_value::warning_phase(last_warning()->value) == conflict_value::kWarnPeace);
+    CHECK_FALSE(cs.warn_test(world, h0, h1));
+    // Two steps again (two set-asides: a fight's wounds could keep someone in
+    // bed; the day after the peace, which wipes its own day), and this time
+    // the house leaves at the end of its warning.
+    world.step_days(1);
+    close_as(h0, h1, conflict_code::kShunning);
+    close_as(h1, h0, conflict_code::kShunning);
+    REQUIRE(cs.warn_test(world, h0, h1));
+    const LeaveWarning w2 = cs.leave_warnings().front();
+    CHECK(w2.kind == ladder_kind::kTwoSteps);
+    CHECK(w2.number == 2);
+    REQUIRE(cs.end_warning_test(world, w2.members.front(), true));
+    CHECK(cs.leave_warnings().empty());
+    REQUIRE(last_warning() != nullptr);
+    CHECK(conflict_value::warning_phase(last_warning()->value) == conflict_value::kWarnLeft);
+    for (const PersonId q : w2.members) CHECK(world.people().find(q)->home == cs.old_castro());
+    for (const PersonId q : w2.others) CHECK(world.people().find(q)->home == s.founded);
+    // Saved and loaded with a live warning (the fifth part), it goes on the
+    // same through the next first day of a season, when the warning ends.
+    close_as(h2, h3, conflict_code::kBreak);
+    REQUIRE(cs.warn_test(world, h2, h3));
+    const std::vector<std::byte> save = world.save();
+    WorldConfig config;
+    config.seed = 7;
+    config.start_year = from_bce(250);
+    World loaded(config);
+    const CastroSetup systems = setup_castro(loaded, 0, kDataDir);
+    REQUIRE_MESSAGE(systems, systems.error);
+    REQUIRE(loaded.load(save));
+    CHECK(loaded.state_hash() == world.state_hash());
+    REQUIRE(systems.conflicts->leave_warnings().size() == 1);
+    for (int d = 0; d < 100 && !cs.leave_warnings().empty(); ++d) {
+        world.step_days(1);
+        loaded.step_days(1);
+    }
+    CHECK(cs.leave_warnings().empty());
+    CHECK(systems.conflicts->leave_warnings().empty());
+    CHECK(loaded.state_hash() == world.state_hash());
+    REQUIRE(last_warning() != nullptr);
+    const std::uint8_t phase = conflict_value::warning_phase(last_warning()->value);
+    CHECK((phase == conflict_value::kWarnLeft || phase == conflict_value::kWarnDropped));
+    // The warning count lives on in the save once there was one.
+    const std::vector<std::byte> save2 = world.save();
+    World loaded2(config);
+    const CastroSetup systems2 = setup_castro(loaded2, 0, kDataDir);
+    REQUIRE(loaded2.load(save2));
+    CHECK(loaded2.state_hash() == world.state_hash());
+}
+
 TEST_CASE("Conflicts QA 3b: no second fight between two houses within a year (P802); saved and loaded") {
     FoundingSetup s = founding(33, true, false);
     World& world = *s.world;

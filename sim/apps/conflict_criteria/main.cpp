@@ -61,7 +61,12 @@
 //    40 --anios-largas 50) CF7 with the ladder 0.3-2 a century, QC2b no
 //    leaving within se_va_escalera_dias_min of the last step (the median and
 //    break / two steps shown), QC2c ladders opened and closed by a peace a
-//    century (shown), QC2d CF3 A of the long games in tolerance; QC3 no two fights of a pair within
+//    century (shown), QC2d CF3 A of the long games in tolerance. With the
+//    leaving announced (§18.9, P942-P946, event 69): QC1 also no leaving by
+//    the warning without its warning the season before or with the ladder
+//    closed, QC2 both ways, QC2b by the warning at least se_va_escalera_dias_min
+//    + the shortest season, QC2c the warnings and how they end (shown), QC2e
+//    warnings 0.6-4 a century; QC3 no two fights of a pair within
 //    pelea_par_dias and fights 2-8 % of the A closed; QC4 no man offends at two
 //    feasts within injuria_persona_dias, and no feast insult between houses
 //    with something open or a fight within pelea_par_dias; QC5 cattle
@@ -206,6 +211,15 @@ struct Count {
     std::int64_t qc2c_opened = 0;             // ladders opened (as `gente` shows them) and closed by a peace
     std::int64_t qc2c_peace = 0;
     std::int32_t ladder_min_days = 0;         // se_va_escalera_dias_min, from the data
+    // The leaving announced (ADR 0063 §18.9): event 69.
+    std::int64_t leaves_warn = 0;             // houses gone by the warning's way (QC2 with the M3 ones)
+    std::int64_t warn_given = 0;              // QC2e
+    std::int64_t warn_dropped = 0;            // QC2c: ended without leaving
+    std::int64_t warn_peace = 0;              // cut by a peace
+    std::int64_t warn_gone = 0;               // one of the houses no longer there
+    std::int64_t qc1_warn_bad = 0;            // QC1: gone by the warning without its warning or with the ladder closed
+    std::int64_t qc1_warn_unripe = 0;         // QC1: a warning without the ripe ladder or in the first year
+    std::vector<std::int64_t> qc2b_warn_gaps; // days from the last step of the ladder to the leaving (the warning's way)
 };
 
 // Stage 4a: the chase, the clash and the deaths, read from the log.
@@ -480,6 +494,57 @@ void count_conflicts(const World& world, const ConflictSystem& cs, std::int32_t 
                     }
                 }
                 c.qc4_open_pair += blocked ? 1 : 0;
+            }
+        }
+    }
+    // The leaving announced (ADR 0063 §18.9): each leaving by the warning had
+    // its warning at the season's start before, with the ripe ladder, and the
+    // ladder still open on the day it left (P942-P944).
+    {
+        const ConflictParams& p = cs.data().params;
+        const Settlement* castro = world.settlements().find(cs.settlement());
+        const std::int64_t founded = castro != nullptr ? castro->founded_day : start;
+        const std::int32_t sy = world.config().start_year;
+        const auto season_starts_between = [&](std::int64_t from, std::int64_t to) {  // in (from, to]
+            std::int32_t n = 0;
+            for (std::int64_t d = from + 1; d <= to; ++d) {
+                n += season_of(date_from_days(sy, d).day_of_year) != season_of(date_from_days(sy, d - 1).day_of_year) ? 1 : 0;
+            }
+            return n;
+        };
+        struct Given {
+            std::uint32_t number = 0;
+            PersonId house = kNobody;
+            PersonId other = kNobody;
+            std::int64_t day = 0;
+        };
+        std::vector<Given> given;
+        for (const Event& e : world.events().between(start, end)) {
+            if (e.kind != event_kind::kLeaveWarning) continue;
+            const auto house = static_cast<PersonId>(e.subject);
+            const auto other = static_cast<PersonId>(e.object);
+            switch (conflict_value::warning_phase(e.value)) {
+                case conflict_value::kWarned:
+                    ++c.warn_given;
+                    given.push_back(Given{conflict_value::warning_number(e.value), house, other, e.day});
+                    c.qc1_warn_unripe += e.day - founded < p.leave_from_days || !cs.ladder_of(house, other, e.day, true).open() ? 1 : 0;
+                    break;
+                case conflict_value::kWarnLeft: {
+                    ++c.leaves_warn;
+                    const Given* g = nullptr;
+                    for (const Given& k : given) {
+                        if (k.number == conflict_value::warning_number(e.value) && k.house == house && k.other == other) g = &k;
+                    }
+                    if (g == nullptr || season_starts_between(g->day, e.day) != 1 || !cs.ladder_of(house, other, e.day, true).open()) {
+                        ++c.qc1_warn_bad;
+                        break;
+                    }
+                    c.qc2b_warn_gaps.push_back(e.day - cs.ladder_of(house, other, g->day, true).last_step);
+                    break;
+                }
+                case conflict_value::kWarnDropped: ++c.warn_dropped; break;
+                case conflict_value::kWarnPeace: ++c.warn_peace; break;
+                default: ++c.warn_gone; break;
             }
         }
     }
@@ -922,6 +987,18 @@ int main(int argc, char** argv) {
     bool cf1 = true, cf2 = true, cf3a = true;
     bool qc2d = true;           // QC2d: CF3 A of the long games
     std::int64_t qc2b_early = 0;  // QC2b: leavings within se_va_escalera_dias_min of the last step
+    std::int64_t qc2b_warn_early = 0;  // QC2b: by the warning, within se_va_escalera_dias_min + a season
+    double warnings_century = 0;  // QC2e
+    // The shortest season of the calendar (days): «una estación» of P943.
+    std::int32_t shortest_season = kDaysPerYear;
+    {
+        std::int32_t last = -1;  // the last first day of a season, over two years
+        for (std::int32_t d = 1; d < 2 * kDaysPerYear; ++d) {
+            if (season_of(d % kDaysPerYear) == season_of((d - 1) % kDaysPerYear)) continue;
+            if (last >= 0) shortest_season = std::min(shortest_season, d - last);
+            last = d;
+        }
+    }
     double a_year = 0, a_alone = 0, b_year = 0, c_year = 0, no_fight = 0, med_year = 0, med_games = 0;
     double child_rate = 0, adult_rate = 0, hunger_rate3b = 0, fed_rate3b = 0, leaves_century = 0, all_mean = 0;
     double qc3_fights = 0, qc5 = 0;  // QA 1 of 3b
@@ -998,16 +1075,19 @@ int main(int argc, char** argv) {
                     "injurias entre casas con algo abierto o una pelea %lld de %lld (0 · 0) · QC5 ganado contra la misma casa a menos "
                     "de 30 días %.1f %% de %lld (<= 10) · QC6 trabajo al acabar la primera estación %lld (0) · se apagan por el "
                     "tope de peleas (se enseña) %lld\n",
-                    static_cast<long long>(both(&Count::qc1_first_year)), static_cast<long long>(both(&Count::qc1_no_ladder)),
+                    static_cast<long long>(both(&Count::qc1_first_year)),
+                    static_cast<long long>(both(&Count::qc1_no_ladder) + both(&Count::qc1_warn_bad) + both(&Count::qc1_warn_unripe)),
                     static_cast<long long>(both(&Count::qc3_pair_fights)), qc3_fights,
                     static_cast<long long>(both(&Count::qc4_offender)), static_cast<long long>(both(&Count::qc4_open_pair)),
                     static_cast<long long>(both(&Count::qc4_feasts)), qc5, static_cast<long long>(both(&Count::qc5_cattle)),
                     static_cast<long long>(both(&Count::qc6_found_work)), static_cast<long long>(both(&Count::quelled)));
         if (long_seeds > 0) {
-            leaves_century = longer.years > 0 ? 100.0 * static_cast<double>(longer.leaves) / static_cast<double>(longer.years) : 0;
-            std::printf("  CF7 casas que se van (%lld partidas de %d años): %lld, %.2f por siglo (<= 2); la de la persona "
-                        "llevada: %lld; cerrados en M3 %lld, con la escalera abierta %lld (QC2, se enseña)\n",
-                        static_cast<long long>(long_seeds), long_years, static_cast<long long>(longer.leaves), leaves_century,
+            const std::int64_t gone_all = longer.leaves + longer.leaves_warn;
+            leaves_century = longer.years > 0 ? 100.0 * static_cast<double>(gone_all) / static_cast<double>(longer.years) : 0;
+            std::printf("  CF7 / QC2 casas que se van (%lld partidas de %d años): %lld (M3 %lld, tras su aviso %lld), %.2f por "
+                        "siglo (0,3–2); la de la persona llevada: %lld; cerrados en M3 %lld, con la escalera abierta %lld (se enseña)\n",
+                        static_cast<long long>(long_seeds), long_years, static_cast<long long>(gone_all),
+                        static_cast<long long>(longer.leaves), static_cast<long long>(longer.leaves_warn), leaves_century,
                         static_cast<long long>(longer.leaves_led), static_cast<long long>(longer.m3_closed),
                         static_cast<long long>(longer.m3_ladder));
             // QC2b-QC2d (ADR 0063 §18.6).
@@ -1021,6 +1101,20 @@ int main(int argc, char** argv) {
                         static_cast<long long>(gaps.empty() ? 0 : gaps[gaps.size() / 2]), static_cast<long long>(longer.qc2b_break),
                         static_cast<long long>(longer.qc2b_steps), static_cast<double>(longer.qc2c_opened) / centuries,
                         static_cast<double>(longer.qc2c_peace) / centuries);
+            // §18.9: QC2b by the warning's way, QC2c and QC2e.
+            std::vector<std::int64_t> wgaps = longer.qc2b_warn_gaps;
+            std::sort(wgaps.begin(), wgaps.end());
+            const std::int64_t warn_floor = longer.ladder_min_days + shortest_season;
+            qc2b_warn_early = std::count_if(wgaps.begin(), wgaps.end(), [&](std::int64_t g) { return g < warn_floor; });
+            warnings_century = static_cast<double>(longer.warn_given) / centuries;
+            std::printf("  QC2b tras su aviso: menos de %lld días (%d + la estación más corta) %lld (0); mínimo %lld, mediana %lld · "
+                        "QC2c avisos %lld: se van %lld, sin marcha %lld, cortados por paces %lld, casa que ya no está %lld · QC2e "
+                        "avisos %.2f por siglo (0,6–4)\n",
+                        static_cast<long long>(warn_floor), longer.ladder_min_days, static_cast<long long>(qc2b_warn_early),
+                        static_cast<long long>(wgaps.empty() ? 0 : wgaps.front()),
+                        static_cast<long long>(wgaps.empty() ? 0 : wgaps[wgaps.size() / 2]), static_cast<long long>(longer.warn_given),
+                        static_cast<long long>(longer.leaves_warn), static_cast<long long>(longer.warn_dropped),
+                        static_cast<long long>(longer.warn_peace), static_cast<long long>(longer.warn_gone), warnings_century);
             std::printf("  QC2d CF3 A de las largas (%lld cerrados): ", static_cast<long long>(longer.a_closed));
             for (std::size_t i = 0; i < kShownA.size(); ++i) {
                 const double v = pct(longer.a_out[kShownA[i]], longer.a_closed);
@@ -1139,11 +1233,15 @@ int main(int argc, char** argv) {
         if (long_seeds > 0) verdict("CF7 casas que se van (<= 2 por siglo; nunca la llevada)", leaves_century <= 2.0 && longer.leaves_led == 0);
         // QA 1 of 3b (ADR 0063 §18.3).
         const auto both = [&](std::int64_t Count::*field) { return calm.*field + alone.*field + longer.*field; };
-        verdict("QC1 se va: nunca el primer año ni sin escalera (P800, P934)", both(&Count::qc1_first_year) == 0 && both(&Count::qc1_no_ladder) == 0);
+        verdict("QC1 se va: nunca el primer año ni sin escalera; tras su aviso, con él y la escalera abierta (P800, P934, P942–P944)",
+                both(&Count::qc1_first_year) == 0 && both(&Count::qc1_no_ladder) == 0 && both(&Count::qc1_warn_bad) == 0 &&
+                    both(&Count::qc1_warn_unripe) == 0);
         if (long_seeds > 0) {
-            verdict("QC2 CF7 con la escalera (0,3–2 por siglo; nunca la llevada, P934–P937)",
+            verdict("QC2 CF7 con las dos vías (0,3–2 por siglo; nunca la llevada, P934–P937, P942–P945)",
                     leaves_century >= 0.3 && leaves_century <= 2.0 && longer.leaves_led == 0);
-            verdict("QC2b ninguna marcha a menos de se_va_escalera_dias_min del último paso (P935)", qc2b_early == 0);
+            verdict("QC2b ninguna marcha a menos de se_va_escalera_dias_min del último paso; tras su aviso, más una estación (P935, P943)",
+                    qc2b_early == 0 && qc2b_warn_early == 0);
+            verdict("QC2e avisos (0,6–4 por siglo, P942)", warnings_century >= 0.6 && warnings_century <= 4.0);
             verdict("QC2d CF3 A de las largas (se va <= 1 %; el resto en su tolerancia)", qc2d);
         }
         verdict("QC3 tope de peleas por par (ninguna a menos de un año; peleas A 2–8 %, P802)",
