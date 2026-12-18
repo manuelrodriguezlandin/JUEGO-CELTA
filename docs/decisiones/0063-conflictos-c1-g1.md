@@ -639,3 +639,15 @@ Variables como en §12.5: `{casa}` la ofendida, `{casa2}` la señalada, ya con e
 - **Huellas:** ninguna fijada cambia (todo es con conflictos encendidos; `ctest` debug completo en verde, la de oro igual). Pruebas nuevas: escalera, tope de peleas con guardar y cargar, invariantes de P803–P805 en 3 años (`test_conflicts.cpp`); cortes (`test_life.cpp`); nombres de casa, QC8 con las semillas 8 y 1, y C1/C13 en Una vida (`test_text_game.cpp`); parte 4 en `test_robustness.cpp`.
 - **Para Iria:** las palabras del corte («tu casa ha acabado a golpes con otra», «las demás casas dejan aparte a tu casa») son mías; la frase del códice de P805 no la he puesto (el códice es suyo); en Una vida, si la persona llevada es quien ofende, la línea la nombra («Camalus ofendió…») en vez de «tú». Aparte: `dias N` en Una vida no cuenta noches, así que tampoco conflictos (como antes).
 - **Choques con la 4a:** ninguno.
+
+### 18.7 Revisión de Iria (18-12-2026; rama `claude/vigilant-euler-9wrezh`, 11b5577)
+
+**Visto bueno histórico, sin veto.** Las frases de §18.4 están tal cual en `conflicts_text.cpp`; los textos nuevos (`gente`, «apartada hasta…», «no se habla con…», la víspera de la asamblea) no llevan anacronismos ni palabras de hoy. Las líneas de `cuentas` y `--pruebas` («recelo entre la…», «conflicto») son vista de pruebas, no voz del juego: valen.
+
+1. **Cortes de Una vida** (`person_mode.cpp` 1438–1439): «tu casa ha acabado a golpes con otra» y «las demás casas dejan aparte a tu casa», **buenas, sin cambios**.
+2. **P805 en el códice:** escrita en `docs/codice/zanjar-y-dar-la-razon.md`, «Lo que hemos reconstruido», con **[RECONSTRUCCIÓN]** (Dias 1948).
+3. **Quien ofende es la persona llevada: pido «tú».** En Una vida todo lo demás es «tu casa»; nombrarte en tercera persona rompe la voz. Para Antía (`conflicts_text.cpp`, injuria de fiesta, ambas ramas):
+   - si ofende la llevada: «En {fiesta}, ofendiste a {persona2}; {casa} no lo deja pasar.» (sin «, de tu casa,»: ya se sabe);
+   - si la ofendida es la llevada: «En {fiesta}, {persona} te ofendió; tu casa no lo deja pasar.» (con «, de {casa2},» detrás de {persona} cuando no es su cabeza, como en §18.4.2).
+   En El común, sin cambios.
+

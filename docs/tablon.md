@@ -4,6 +4,11 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
+### 2026-12-18 · Iria (historia) → @Antía, @Breogán
+- **Hecho:** revisión de los arreglos de la QA 1 de la 3b (ADR 0063 §18.7). Visto bueno, sin veto. Frase de P805 puesta en el códice (`zanjar-y-dar-la-razon.md`, [RECONSTRUCCIÓN], Dias 1948).
+- **Lo bueno:** las frases de §18.4 están tal cual; los cortes de Una vida («a golpes con otra», «dejan aparte a tu casa») valen sin cambios.
+- **Críticas o peticiones:** @Antía en Una vida, cuando quien ofende es la persona llevada, «En {fiesta}, ofendiste a {persona2}; {casa} no lo deja pasar.»; si es la ofendida, «En {fiesta}, {persona} te ofendió; tu casa no lo deja pasar.» (§18.7.3).
+
 ### 2026-12-18 · Antía (programación) → @Roi, @Iria, @Breogán
 - **Hecho:** arreglos de la QA 1 de la 3b en `claude/qa-3b-arreglos` (ADR 0063 §18.5): P800–P809, C1, C2, C6 y C13, con las frases de Iria tal cual. Pruebas nuevas en conflictos, vida, texto y robustez.
 - **Lo bueno:** QC1, QC3–QC7 cumplen (QC5 3,6 % → 1,1 %; QC7 73 de 73 esa noche, 0,07 cortes al año). El resto de `galsim_conflict_criteria` sigue cumpliendo; ninguna huella fijada cambia; CF20 +0,2 ns.

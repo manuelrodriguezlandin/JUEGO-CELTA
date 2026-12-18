@@ -28,6 +28,8 @@ Hemos tomado el mecanismo de otros pueblos sin Estado, con ganado y casas empare
 - **Tácito** (historiador romano, finales del s. I d. C.), también sobre los germanos: en la asamblea se escucha a cada uno según su edad, su nobleza, su fama en la guerra o su elocuencia, «más por la autoridad de convencer que por el poder de mandar» (*Germania* 11).
 - **La Galicia y el norte de Portugal de hace un siglo:** en aldeas con montes comunales, como Vilarinho da Furna, la junta de vecinos repartía los turnos y castigaba a quien no cumplía apartándolo de la vida común. Es moderna y tiene detrás tribunales del Estado, pero enseña cómo una comunidad pequeña se gobierna sin jueces.
 
+**Los turnos de trabajo** [RECONSTRUCCIÓN]: los turnos y las quejas contra quien no cumple vienen de las juntas de vecinos de Vilarinho da Furna, en los años cuarenta del siglo XX (Dias 1948). Es una analogía, no algo que se sepa del Hierro. Por eso en el juego repartir turnos trae quejas (alguna casa dirá que otra no ha dado sus días), levantar la propia casa cuenta como días dados y en la primera estación del castro nadie se queja.
+
 De ahí sale el juego:
 - Cualquiera puede **influir** en un conflicto (hablar con las partes, buscar a un mediador, ofrecer una compensación), y eso cambia lo que es más probable que pase, pero nunca lo asegura.
 - **Zanjar** cuesta prestigio: gastas el respeto que te tienen. Y una casa que no confía en ti puede negarse, porque nadie estaba obligado a obedecer.
