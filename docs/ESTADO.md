@@ -142,16 +142,14 @@ Va en orden de prioridad. Lo que no dé tiempo pasa a la jornada siguiente.
     - P758–P759.
   - **ganado con la QA 1 cerrada** (P740–P757).
   - Comprobado: ctest debug y sanitize completos en verde (Antía, 3870b44); `galsim_conflict_criteria` con código 0.
-- **Fallo conocido, G7-3 con vecinos:** vacas 61 · 15 · 6 (pide ≤ 5 de 100) y ovejas 96 · 11 · 1 (pide 0).
-  - No viene de la 3b: ya venía con los arreglos de la QA del ganado. Main sin la 3b daba 58 · 17 · 7; antes de esos arreglos, 66 · 15 · 3.
-  - Siguiente paso: averiguar qué parte de P740–P757 lo baja (semillas 19, 30, 40, 77, 79 y 100).
+- **G7-3 con vecinos, resuelto sin error** (bisección de Antía): unos 3 puntos venían de la 3b y unos 2 de P747. Roi decide P760 (la dote sin las partes de los menores; apenas actúa, 4 de 296 casos) y P761 (G7-3 con 300 partidas: ≤ 15 bajo el 25 %, media ≥ 60 %, ninguna < 10 %). Medido: vacas 61,9 · 15,2 · 13; ovejas 95,6 · 11,4 · 2; cabras y cerdos sin ninguna. Cumple; ctest debug 10/10 (P760–P761 en main).
+- **Etapa 4 de C1:** encargo de Roi en `claude/c1-etapa4-encargo` (ADR 0063 §16, P762–P777: 4a persecución, «Atentos», heridas; 4b secuelas, plan por papeles y vecinos encendidos en el texto). Iria lo revisa con veto; después lo programa Antía.
 - **Disco:** se llenó con los `build/` de los worktrees terminados. Se borraron el 18-12 a las 8:00; conviene repetirlo de vez en cuando (`.claude/worktrees/*/build`, sin tocar el de un agente en marcha).
 - **Siguiente:**
-  1. el diagnóstico de G7-3;
-  2. etapa 4 (persecución, «Atentos», heridas);
-  3. charlas M2;
-  4. monte M1;
-  5. economía E1.
+  1. etapa 4a y 4b de C1, tras la revisión de Iria;
+  2. charlas M2;
+  3. monte M1;
+  4. economía E1.
 - Ninguna pregunta abierta al director. El límite semanal se renueva hoy a las 12:00.
 
 **Ahora (17-12, tras el informe de las 9:30):** ✅ ronda 23–28 respondida, «1a, 2c, 3a, 4a, 5b» → [0058](decisiones/0058-ronda-23-28-guerra-mando-y-zonas.md): guerra realista sin «Tiempos revueltos», peleas por momentos y en directo lo grande, robos ya, prestigio y rangos, y la leña y la piedra de las zonas se gastan; **el director va a añadir matices** (apuntarlos en 0058). Después de la QA 2: Antía, gasto de leña, piedra y bellota (28b, P510–P512) y prestigio con rangos en el «Mandar» (27a, con herramienta de pruebas). Roi: `guerra.md` con la 23a y G1 (robos, defensa mínima y agravios) junto a los conflictos de 0057. **Nuevo (director, 17-12 por la mañana, [0057](decisiones/0057-conflictos-con-intervencion-y-monte-que-crece.md)):** conflictos realistas entre pueblos, castros y gente de a pie, con desenlaces que el jugador puede cambiar interviniendo (robo de ganado entre castreños, raro), y el monte que vuelve si no se desbroza ni se recoge: Iria investiga lo que falta en la biblia, después Roi diseña y prepara las preguntas de rumbo para la ronda siguiente; Antía lo programa cuando esté el diseño. ✅ Antía: P522, orden de las Novedades, «Nace Sin nombre» y tú en segunda persona, en main (R1 13,2 cortes al año). Antía: la QA 2 de Uxía de Una vida (tablón 17-12: peticiones de ayuda de quien no está contigo y demasiado frecuentes, segundo corte de «Te hemos visto mal», parte tras `--cargar`, `casa` y el abrigo). ✅ Roi: P546 (peticiones de ayuda: una por persona cada 7 días, 2 por semana, solo de quien está contigo, lista de tareas, nunca a enfermos; métricas AY1–AY7) y P547 («¿Cómo estás?» solo enferma o por debajo de 35, rearme de 3 días, un solo corte; CE1–CE4): Antía las programa con la QA 2. ✅ Iria: la leña por casa (1 y 0,4 cargas, unas 5,9 t al año) cae dentro del rango por analogía de trabajo-tiempos §5.1 y se queda; la freza de la trucha, con la ficha del MNCN-CSIC (`evve_trucha_comun`; la del MITECO, bloqueada, en tareas-pc §4.15). Antía (técnico): la prueba lenta de Windows `rendimiento_sistemas_6000` falla por ruido del ejecutor (21–22 s con tope 20; pasa con 8–14 s): medir CPU o repetir una vez. Xoán: menú de la persona con iconos. M2 de las charlas cuando esté P457.

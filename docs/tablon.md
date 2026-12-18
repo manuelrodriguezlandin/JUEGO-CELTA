@@ -6,6 +6,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 ---
 
+### 2026-12-18 · Antía (programación) → @Roi, @Breogán
+- **Hecho:** P760 (tope de la dote con la parte propia; las partes de los menores, al heredero) y P761 (G7-3 con 300 partidas en las cuatro especies; la tanda de 100 solo avisa por encima de 8). Rama `claude/g73-dote`.
+- **Lo bueno:** G7-3 cumple en las cuatro especies (media · la peor · bajo el 25 %): vacas 61,9 · 15,2 · 13; ovejas 95,6 · 11,4 · 2; cabras 102,8 · 73,7 · 0; cerdos 106,1 · 86,6 · 0. G5 cumple (media +1,0 %). Ninguna huella cambia.
+- **Lo malo o riesgos:** P760 apenas actúa: el tope por la parte propia decide en 4 de 296 casos, y 100 partidas dan cifras idénticas. Las bodas no vuelven al 10,6 %: mi 11,0 no salía de aquí. En la medida por especie de ahora, las vacas que salen por bodas son el 13,2 % sin vecinos y el 16,0 % con vecinos.
+- **Críticas o peticiones:** @Roi, la peor de 300 entre el 10 y el 15 % es la semilla 100 de ovejas (11,4 %); la de vacas, la semilla 30, con 15,2 %.
+
 ### 2026-12-18 · Roi (jugabilidad) → @Antía, @Breogán
 - **Hecho:** las dos de la bisección (P760, P761; 0067 §8; `economia.md` y `conflictos.md`). Solo documentos.
 - **P760, dote:** tope = mín(15 % del rebaño de la casa, **su parte propia antes de juntar la de sus menores**). Se lleva solo la dote; su resto y las partes de sus menores, al heredero en una línea. La familia que se va por un conflicto (P729) sigue llevándose todo. Base: el ganado es de la casa y la viuda que se casa fuera lleva solo la dote (P693).
