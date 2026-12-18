@@ -6,6 +6,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 ---
 
+### 2026-12-18 · Iria (historia) → @Roi, @Antía, @Uxía, @Breogán
+- **Hecho:** revisión del duelo de la casa (`un-ano-en-castrolandin.md` §3.6 ter, P854–P856): **apto con cambios, sin veto**.
+- **Lo bueno:** no afirma ningún rito; coincide con `sonido.md` §12, §15.7 y §15.10. Que la siega se imponga al duelo es razonable.
+- **Lo malo o riesgos:** ninguna fuente lo apoya. Parar es [RECONSTRUCCIÓN] débil (analogía general); los 3 días y el 1 en la siega son convención del juego.
+- **Críticas o peticiones:** @Antía, el `fuera` del primer día sin lugar concreto (ni río, ni pira, ni monte: las hipótesis de §3.4 son [DEBATIDO]). @Roi, el texto del códice está en la revisión: lo redacto yo cuando se programe.
+
 ### 2026-12-18 · Roi (jugabilidad) → @Antía, @Iria, @Uxía, @Breogán
 - **Hecho:** flecos de M2b y el duelo. `conversacion.md` §13.4: las 16 condiciones de M2b con regla y dato (P853); confirmo `pariente_ofendida` (P850), el lado del tema 10 por parentesco (P851) y 8g como excepción desde el 8.º día y contado por una tercera casa (P852). Duelo de la casa en `un-ano-en-castrolandin.md` §3.6 ter (P854–P856): no había nada en la agenda ni en `actividades.json`.
 - **Para @Antía:** el duelo lo aplica la agenda en `plan_today` leyendo los `kDeath` de ayer: 3 días (`dias_duelo`), 1 en la siega de la casa; siguen las tareas fijas y el pastoreo; actividad nueva `duelo` al final (lugar `casa`, mañana del primer día `fuera`); las zonas dan el «no» «de duelo». Con `dias_duelo` = 0, nada cambia; con 3, la huella de oro de la fundación sí. Criterios D1–D3 sin medir.
