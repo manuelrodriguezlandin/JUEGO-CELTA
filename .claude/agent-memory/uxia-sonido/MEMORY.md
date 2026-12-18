@@ -49,3 +49,8 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 - Mezcla: el viento 276294 es muy bajo (−51 dB RMS, la mitad <100 Hz): en los lechos va a +8/+14 dB. Domar crestas de fuego y ramas con tanh a 10–14 dB sobre su RMS (`tame`) antes del limitador; buscar el pico con argmax si el limitador va a trabajar mucho.
 - Pendiente de Iria: §16.10 (hoz/podón, ramas verdes, con qué se prende, apagar el tejado, aves por etapa).
 - Monte v2 (18-12): CC0 útiles de Freesound: 846861 paja de tejado ardiendo (muy baja, paso alto 700 Hz), 319208 palo en hierba seca, 384362 caídas de tierra, 432170 soplos, 763461 agua en césped, 454062 gritos lejanos (×0,82 y <1 kHz = voces sin palabras). No hay CC0 de soplar brasa ni de pala de madera.
+
+## QA M2 charlas (18-12)
+- Informe docs/qa/qa1-charlas-m2.md (rama claude/qa-m2). Scripts en scratchpad/qam2/ (drive.py SEMILLA 'elegir N' SALTO DÍAS SALIDA, env ANSWER=1|2|cycle, NIGHT=sabes, EXTRA=--pruebas, BIN; days.py cuenta días sin decidir).
+- Verano = `dias 105` (4-VII), invierno = `dias 290` (5-I). En Una vida «seguir hasta aviso» = «seguir».
+- Fallos para revisar en la QA 2: load de LifeSystem (kind>kWood, count_ok 51/31), {nino} sin rellenar, te cuentan lo tuyo (seed 42 Reburra parto 9-I), sabes con ids internos.
