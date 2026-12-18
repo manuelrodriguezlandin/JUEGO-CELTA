@@ -579,3 +579,94 @@ Una mañana de otoño seca en Castrolandín, con la cámara que baja desde la co
 - Los pasos, la respiración y la ropa vienen de **tres grabaciones distintas**: se nota que no son la misma persona. Para el juego, grabarlos juntos.
 - El cuerno se grabó **en una sala**: bajo el eco del valle se adivina la reverberación de la sala.
 - La reverberación es ruido con caída (no un valle de verdad): en Unreal se usarán reverberaciones de convolución de exteriores.
+
+---
+
+## 15. El robo, la partida, el choque, las heridas y el duelo (etapa 4 de C1; Uxía, 18-12)
+
+Encargo de Breogán sobre [0063 §16](../decisiones/0063-conflictos-c1-g1.md) (revisión de Iria en §16.7) y las pantallas 78–88 de la maqueta (`docs/capturas/maqueta-menus/`). Todo el robo, la persecución y el choque son **[RECONSTRUCCIÓN]** (Iria, §16.7): el sonido no añade certezas que el texto no tiene. Provisionales de sonido **S1–S9** (números de trabajo: Breogán les da su P al registrarlos en `provisionales.md`). Los niveles, distancias y tiempos son **[ingeniería]**.
+
+**Muestra:** [`docs/audio/castrolandin-atentos-robo-alba.ogg`](../audio/castrolandin-atentos-robo-alba.ogg) (82 s): la noche en «Atentos» junto al encierro, el robo con aviso, la partida que sale «ya» y el alba con el encierro medio vacío. Guion en `docs/audio/README.md`; crítica en §15.9.
+
+### 15.1 Reglas de esta línea
+
+1. **El sonido no sabe más que el castro (S1).** Solo suena lo que el núcleo dice que pasó y que la gente pudo oír: con aviso (los oyeron, suceso 65 con motivo «aviso»), la noche se rompe; **sin aviso, la noche suena como cualquier otra** y el robo se descubre al alba. Para que un ladrido no sea un chivatazo, las noches normales llevan sus propios sobresaltos sueltos (perro que ladra a un zorro o al lobo, una vaca que muge, el cárabo) con la frecuencia de siempre (§4), estén o no en Atentos.
+2. **Hora del robo dentro de la noche:** el núcleo va por días; la presentación elige la hora (entre la medianoche y dos horas antes del alba) con la semilla y el día, sin tocar la simulación (como P173).
+3. **Nada de gore sonoro (S2).** Ningún sonido de carne, hueso, sangre ni metal que entra en un cuerpo; ningún grito de dolor largo. Un herido se oye por la respiración, un quejido corto y el silencio de los demás. Ni el choque ni la muerte se muestran a cámara en El común (lo cuenta la tarjeta, captura 84); en Una vida, si tu persona va en la partida, se oye el choque (§15.5) con esas mismas reglas.
+4. **Las armas son las de la biblia:** lanza o jabalina, puñal y *caetra* (`guerra-creencias-y-comercio.md` §1), más palos y piedras (§16.7, 1a). **Nada de espadas** que chocan ni de metal contra metal sostenido: es el sonido de los juegos medievales, no de esto. La honda, [SIN VERIFICAR] para el Noroeste: no suena hasta que Iria diga.
+5. **Sin música en toda la línea (S3).** El aviso de noche calla la banda sonora (fundido de 1 s) y no vuelve hasta que la tarjeta «Lo que pasó» se cierra; con un muerto, no vuelve en todo el día. Dentro del mundo no hay música: ni lamento ni canto (§12; Iria). La fiesta que caiga en esos días se acorta (§8.2).
+6. **El cuerno como aviso de robo, a confirmar (→ Iria).** §8.2 y §13.2 ya lo dan como señal de peligro por la etnografía (Jiménez Pasalodos et al., p. 21), [RECONSTRUCCIÓN]. Si Iria no lo ve para un robo de noche, se cambia por **gritos sin palabras** del vigía y los perros (técnica de §6); la muestra lleva el cuerno.
+
+### 15.2 La noche en «Atentos» (capturas 78 y 79)
+
+El oyente, cerca del encierro (vista de Calle o modo persona); de lejos, se aplica §14.
+
+| Capa | Qué suena | Notas |
+|---|---|---|
+| A | El lecho de la noche de esa estación y ese tiempo (§3.1–3.2): viento en el robledal, el río abajo | Igual que cualquier noche: Atentos no cambia el mundo, cambia quién está despierto |
+| E | **El ganado en el encierro:** pezuñas que se mueven, resoplidos, rumia, algún mugido bajo | Más ganado y más rato junto a las casas en Atentos: se recoge antes y sale más tarde (pasto 0,9, §16.1 punto 1; Iria 3c). Que se oiga al anochecer y al alba es la forma sonora de ese −10 % de leche |
+| E | El perro (1–2 por rebaño, §4.1), echado junto al encierro: algún gemido, se sacude | Ladra solo con motivo (regla 1) |
+| D/G | **El vigía:** pasos lentos alrededor del encierro, se sienta, se arrebuja en la lana, tose; si es un mayor, tos y respiración de viejo; si es de 12–15, bostezos y cambiar de postura más a menudo | Quién vela lo dice la agenda (`vigilar_noche`, P778). Sin palabras. Nunca canta ni silba melodías (§6) |
+| C | Los fuegos de las casas, tapados para la noche, a través de las paredes | Muy bajo (§7.1, obstáculos) |
+| E | Fauna de la noche: cárabo, y en su estación ranas, chotacabras, lobos lejos (§4) | La de siempre |
+
+**El silencio que se rompe (con aviso, S4).** En este orden, en 5–10 s: (1) el perro levanta la cabeza: un gruñido y un ladrido seco, desde el lado por donde vienen; (2) el ganado se alborota: un mugido alto y cerca, pezuñas que se mueven a la vez; (3) **pezuñas que se alejan** a medio paso (Iria 2c), hacia el lado del vecino (panorámica con la dirección real del castro de `vecinos.json`), perdiendo agudos; alguna vaca robada que muge desde lejos; (4) el vigía corre (pasos en barro) y da el aviso: **el cuerno** (regla 6), dos toques cortos, distintos de la llamada a asamblea (dos largas y una corta; convención del juego, §13.2); (5) el castro despierta: puertas (madera sobre madera, §12), voces sin palabras que suben, gente que corre, los perros de las otras casas. El número que dice la tarjeta («serían unos cuatro») **no se oye**: de noche no se cuentan pasos.
+
+### 15.3 La partida y «En peligro» (capturas 80–82)
+
+- **«Salir ya» (de noche):** 2–3 hombres que salen corriendo hacia el lado de las huellas y se pierden; un perro va con ellos (presentación). Detrás, el castro **no vuelve a dormir**: voces bajas en las puertas, algún niño que llora y lo callan, fuegos que se reavivan.
+- **«Juntar» (al alba):** voces de llamada entre casas (gritos con vocales abiertas, §6), pasos que se juntan en la croa y salen juntos, más ordenados.
+- **«En peligro» (las franjas de la partida fuera, §16.1 punto 4):** el castro suena **encogido**: sin pastoreo ni trabajos lejos (la capa C se queda en las tareas de casa: molino, fuego, telar), **el ganado encerrado** y más inquieto que en un día normal (mugidos más seguidos), los niños pequeños dentro (§6, sin juegos en la croa). Menos voces y más bajas. Que se note la espera.
+- **«Nadie sale tras ellos»:** el alba normal, pero con la casa robada en silencio (sin voces ni trabajo durante la mañana).
+
+### 15.4 El alba con el encierro medio vacío (sin aviso, o tras la noche)
+
+El coro del alba de siempre (§3.2), y en el encierro: **menos pezuñas** (el lecho del ganado se escala con las cabezas que quedan, igual que los lechos de §14.6) y **una vaca que llama** a las que faltan cada pocos minutos, sin respuesta, durante la mañana. Voces bajas en la puerta de la casa robada; nadie ríe. Sin aviso, el descubrimiento es **un grito sin palabras** de quien abre el encierro y voces que se acercan. Las huellas no suenan.
+
+### 15.5 El encuentro y el choque (capturas 83 y 84)
+
+**En El común no se oye el choque (S5).** Pasa lejos del castro y lo cuenta la tarjeta con sus asaltos (captura 84). La tarjeta no lleva efectos de lucha: sería poner encima del texto lo que el jugador no presenció. Lo que sí suena es **la vuelta** (§15.6).
+
+**En Una vida, con tu persona en la partida** (y en Unreal; hoy el texto no tiene audio):
+- **El rastro:** pasos rápidos en el monte o el robledal (§3.3), respiración de esfuerzo, el perro que tira; de noche, sin voces; el ganado arreado se oye antes de verse (mugidos, pezuñas, varas en la maleza).
+- **El encuentro:** todo se para un momento: respiraciones, el ganado. Luego, según la opción: *asustar*, voces fuertes sin palabras, golpes de las lanzas en las *caetrae* o en el suelo (**→ Iria:** ¿vale golpear el escudo como amenaza? Silio lo da en la danza, III 347–348) y pasos que huyen; *hablar*, voces de dos grupos, bajas y sin palabras, y un mugido; *dejarlo*, pasos que se van y el ganado que se aleja.
+- **El choque, por asaltos (§16.1 punto 7):** cada asalto es una ráfaga de 3–6 s: carreras cortas, **madera contra madera** (astas de lanza, palos), golpes sordos en la *caetra*, una piedra que cae, respiraciones y gritos cortos sin palabras. **Entre asaltos, una pausa** de jadeos y voces que se llaman: así se oye el ánimo de §16.1 (cuando un lado cede, sus voces se alejan corriendo). Cada herido es **un quejido corto y un cuerpo que cae en la hierba**, sin más; el sonido del arma que hiere no existe.
+- **Mezcla del choque:** capa D a 8 voces (gritos y respiraciones), C a 8 (golpes, pasos), E 2 (ganado), A 2, G 2 (tu respiración y tus pasos, encima de todo). El fondo baja 6 dB; la banda sonora, callada (regla 5).
+
+### 15.6 Heridas, quien cura y las secuelas (capturas 85 y 86)
+
+- **La vuelta:** pasos que llegan **más lentos** que los que salieron; si vuelve el ganado, mugidos y pezuñas por delante; si hay heridos, uno que se apoya en otro (pasos desiguales) o al que llevan entre dos (pasos pesados y acompasados). Voces que salen a recibirlos.
+- **Herida en el castro** (solo de cerca: Calle o modo persona; §14): **golpe**, respiración algo más pesada al trabajar y algún resoplido al agacharse; **corte**, lo mismo y el trabajo más lento (el ritmo de la capa C de esa persona baja con su `work_factor`); **pinchazo**, en cama: respiración lenta y algún quejido bajo y corto.
+- **«Se le ha puesto mala la herida: le arde el cuerpo»:** respiración rápida y superficial, quejidos bajos de noche, alguien que le moja la frente. Sin delirios ni gritos.
+- **Quien cura** (la que cuida, `cuidar` de la agenda): agua que se vierte en un cuenco de **cerámica** (no vidrio ni metal), un paño de **lino** que se escurre y se rasga para vendar (el lino, Plinio, ya en la biblia; la venda del icono, Iria 18-12), el fuego cerca, la voz baja de quien cura. Lavar, comprimir y vendar es lo que da la biblia (`salud-…` §5.2); las plantas (milenrama, hipérico), solo si Iria las confirma para heridas: hoy, sin sonido propio.
+- **Secuelas (4b), para siempre en esa persona:** **cojea**, sus pasos llevan un ritmo desigual (largo y corto) toda la vida, en todas las capas donde suenen sus pasos; **la mano**, sin sonido propio; **el pecho flojo**, tos y respiración corta al cargar o subir (la tos de §4 de invierno). Es barato (un parámetro del sonido de pasos) y hace que el castro recuerde.
+
+### 15.7 «Murió de camino», la noticia y el duelo (capturas 86–88)
+
+- **«Murió de camino» (P783), sobria (S6):** no se oye la muerte. Se oye **cómo vuelven:** pasos lentos de varios que cargan, sin voces; el castro que se calla a su paso (la capa C baja en un radio de unos 40 m, de cerca hacia fuera, durante 20–30 s); una mujer de la casa que llora, contenido y breve; los perros callados. La banda sonora no vuelve en todo el día (regla 5).
+- **«Murió de la herida que le hicieron ayer»:** en la casa, de madrugada o de mañana: se para el trabajo de la casa, llanto contenido y voces bajas (§6, §12).
+- **Noticias del otro lado** («Uno de los de abajo quedó malherido», «Llega la noticia de que uno de… murió»): **sin sonido propio**. Una noticia no se oye: si acaso, la croa baja un poco de voz esa tarde (el ánimo del castro, §7.4).
+- **El duelo** (lo que dijo Iria en §12, sin añadir nada): en la casa, el trabajo se para; llanto contenido, voces bajas y el fuego; las visitas de los parientes (pasos y voces que llegan a la puerta). **Sin plañideras, lamentos cantados, música, cuerno ni golpes rituales.** El rito, fuera del castro y sin mostrar el cuerpo. La misma sobriedad para un ladrón muerto que para uno de los nuestros (Iria §16.7, contenido). Cuánto dura el silencio de la casa lo marca la agenda (**→ Roi/Antía:** ¿cuántos días deja de trabajar la casa de un muerto?); el sonido lo sigue, no lo inventa.
+
+### 15.8 Interfaz (capa G) y qué corta qué
+
+- **Sin sonidos nuevos de interfaz (S7).** La tarjeta del robo se abre con el paño (`ui_pano_abrir`), las opciones con la madera y «Salir ya» o la postura con la piedra (§13.1). **El aviso lo da el mundo, no la interfaz:** nada de campanas ni tonos de alarma (P250). Si el tiempo se para porque un suceso pide respuesta (captura 80), el mundo **no se congela** como en la pausa (P254): sigue sonando la noche del aviso, con el mundo −4 dB del panel (P252), porque esa noche es la información.
+- **Cambiar la postura** (78, 79): piedra al confirmar; «El castro se pone atento» sola, sin sonido de interfaz (la línea del parte basta).
+- **La tarjeta del choque, las heridas y «murió de camino»:** sin sonido de interfaz al abrirse más que el paño; la de la muerte, **sin ningún sonido de interfaz**: ni el paño (S8).
+- **Prioridades (sobre §7.2):** aviso de robo (cuerno, perros, ganado alborotado) = suceso, por encima de todo, y **corta** la banda sonora y la música del mundo; vuelta con un muerto = suceso, baja la capa C del entorno y corta la banda sonora del día; heridos y quien cura = capa D normal, solo de cerca; la noche en Atentos = capas de siempre (no compite).
+- **Con el tiempo acelerado:** el aviso de noche corta la aceleración (P776); el sonido vuelve a tiempo real y el aviso suena entero.
+- **Presupuesto (S9):** noche en Atentos, ~8 voces; aviso y despertar, ~22 (E 6, D 8, C 2, F 1, A 3, G 2); choque en Una vida, 22 (§15.5). Todo dentro de las 48. **Memoria:** unos 25 sonidos nuevos con 3–5 variantes, unos 6–8 MB comprimidos (cortos en memoria; la vaca que llama y el lecho del encierro, de los ya previstos).
+
+### 15.9 Qué hay y qué falta (fuentes en `docs/audio/fuentes.md` §7)
+
+| Sonido | Estado |
+|---|---|
+| Perro, cárabo, viento, río, fuego, pasos en barro, murmullo sin palabras, vaca (pequeña, +1,5 semitonos) | Ya en la biblioteca (CC0) |
+| Pezuñas de vacuno arreado | 438152 (CC0), solo 47–56 s (sin tonos, por análisis); **escucharla entera antes del juego**: la ficha dice «whistling and calls» |
+| Carrera en barro | 770097 (CC0, nuevo) |
+| Cuerno de aviso | 835316 (CC0), marcador, como el de la asamblea (§13.2) |
+| Golpe de vara (madera contra madera) | 574444 (CC0, candidato, sin usar) |
+| Respiración de esfuerzo | 321669 (CC0, candidato) y 512741 (ya en §6 de fuentes) |
+| Ganado de noche en el encierro (rumia, resoplidos), vaca que llama sola, gritos sin palabras al aire libre, cuenco de cerámica con agua, lino que se rasga, golpes en una *caetra*, quejido corto, llanto contenido | **Faltan**: grabación propia (`tareas-pc.md` §6). No he encontrado CC0 de llanto contenido que no suene a actuación |
+
+**Crítica de la muestra:** las pezuñas salen de un solo trozo de 9 s y se nota en el arreo; el murmullo es de interior; el cuerno, de sala; el castro que despierta suena a pocas personas (dos carreras repetidas con otro corte). El paso de la noche al alba es un corte a negro de 3 s, que en el juego será el avance del tiempo. Rango de sonoridad 21 LU, **a propósito** (la noche casi muda frente al aviso), pero habrá que comprobar en Unreal que la noche no queda por debajo del ruido de una habitación normal.

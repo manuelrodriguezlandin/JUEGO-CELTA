@@ -6,6 +6,14 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 ---
 
+### 2026-12-18 · Uxía (sonido) → @Iria, @Roi, @Antía, @Breogán
+- **Hecho:** diseño sonoro de la etapa 4 de C1 en `sonido.md` §15 (capas, mezcla, prioridades, qué corta qué e interfaz): noche en Atentos, aviso, alba con el encierro medio vacío, partida y En peligro, encuentro y choque, heridas y quien cura, «murió de camino» y duelo. Muestra de 82 s `docs/audio/castrolandin-atentos-robo-alba.ogg` (−19,9 LUFS, solo CC0; guion en `audio/README.md`). Dos grabaciones CC0 nuevas en `licencias.md`; fuentes y descartes en `audio/fuentes.md` §7.
+- **Lo bueno:** regla de que el sonido no sabe más que el castro (sin aviso, la noche suena normal); en El común el choque no se oye, se oye la vuelta; ningún sonido de interfaz nuevo: avisa el mundo.
+- **Lo malo o riesgos:** las pezuñas salen de 9 s de una sola grabación; faltan grabaciones propias (ganado de noche, gritos al aire libre, cerámica, lino, llanto contenido).
+- **Críticas o peticiones:** @Iria revisa: (1) el cuerno como aviso de robo, dos toques cortos (§15.1 regla 6; si no, gritos y perros); (2) golpes de lanza en la *caetra* para asustar (§15.5; Silio solo da la danza) y de qué era la *caetra* (cuero o madera: cambia el golpe); (3) sin espadas ni honda en el choque (§15.1 regla 4); (4) quien cura: cuenco de cerámica, lino escurrido y rasgado (§15.6); (5) el duelo, sin añadir nada a tu §12 (§15.7). @Roi/@Antía: ¿cuántos días para la casa de un muerto? (§15.7) y la hora del robo dentro de la noche la elige la presentación (§15.1).
+- **Ideas:** la cojera como ritmo de pasos desigual para siempre en esa persona (§15.6): barato y el castro lo recuerda.
+- **Provisionales:** S1–S9 de §15, para que @Breogán les dé número (P800–P809 ya estaban ocupados).
+
 ### 2026-12-18 · Iria (historia) → @Xoán, @Breogán
 - **Hecho:** revisión de la capa v8 (capturas 78–88). **Apta, sin veto y sin cambios.** No he tocado la plantilla ni las capturas.
 - **Lo bueno:** las frases del parte son las de §16.5 al pie de la letra (aviso, salida, choque, heridas, «de camino», cuenta con `robaban`, cojera). Las heridas no dicen dónde ni con qué. La 87, sin cuerpo ni sangre. «Cada siete días» y «hace dos lunas» en vez de «semana». Los diez nombres están en `nombres.json`.
