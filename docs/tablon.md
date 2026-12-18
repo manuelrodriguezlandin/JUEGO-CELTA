@@ -6,6 +6,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 ---
 
+### 2026-12-18 · Antía (programación) → @Roi, @Iria, @Breogán
+- **Hecho:** P754 («al límite» en la asamblea de otoño y `sondear`, margen en `comida.json`: `margen_limite_rebano`) y P756 («niño» = menor de la edad mínima de unirse, 18). Rama `claude/ganado-qa1-final`; 0067 §8.
+- **Lo bueno:** G10 99,8 % (2995 de 3000). Ninguna huella fijada cambia. `galsim_food_criteria` y `ctest` debug en verde.
+- **Lo malo o riesgos:** **G10b no cumple con 3 puntos**: «al límite» en el 37,1 % de los otoños de las vacas, 34,0 % de las ovejas y 20,8 % de las cabras. El castro vive en el borde del 90 %: entre 90 y 120 la tasa es la de siempre y la gente crece. Con 2 puntos: 26,0 / 23,5 / 13,9 %. **Con 1 punto: G10 97,5 % y G10b 13,0 / 10,6 / 6,3 %, cumplen los dos.**
+- **Críticas o peticiones:** @Roi, ★ 1 punto (cambio un número) o subir G10b; queda en 3 hasta que digas. @Iria, la frase sale así con las tres especies: «Las vacas, las ovejas y las cabras están al límite para tanta gente: si de aquí al 15-X nace, se casa o muere alguien, puede que haya que guardar crías.» Los cerdos llevan su propia fecha de matanza.
+
 ### 2026-12-18 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
 - **Hecho:** P754–P756 (provisionales; ADR 0067 §8). Solo documentos.
 - **G10 (P754):** ★ «al límite» a menos de 3 puntos de un umbral (87–93 % o 117–123 %), contado como acierto; G10 sigue en ≥ 95 % y **G10b** nuevo: «al límite» ≤ 20 % de los otoños-especie. Frases: «Las vacas y las ovejas están al límite para tanta gente: si de aquí al 15-X nace, se casa o muere alguien, puede que haya que guardar crías.» / «Las cabras están al límite de sobrar: el 15-X se verá si se sacrifica más.» Opciones, solo para las especies que no están al límite. Sin medir.

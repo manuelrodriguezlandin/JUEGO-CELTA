@@ -104,6 +104,19 @@ std::string state_word(const HerdView& v, std::size_t k) {
     return pig ? "los justos" : "las justas";
 }
 
+// «15-X»: a slaughter day as Roi wrote it (P754).
+std::string short_date(std::int32_t day_of_year) {
+    constexpr const char* kRoman[12] = {"I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"};
+    return std::to_string(day_of_month(day_of_year)) + "-" + kRoman[month_of(day_of_year)];
+}
+
+// «Las vacas y las ovejas» (P754): the plural article agrees with each species.
+std::string subject(std::uint8_t mask) {
+    std::string out = words(mask, kManyThe);
+    if (!out.empty() && out[0] >= 'a' && out[0] <= 'z') out[0] = static_cast<char>(out[0] - 'a' + 'A');
+    return out;
+}
+
 // The short name of an option of the 109: «Sacrificar más (carne…)» → «Sacrificar más».
 std::string option_name(const std::string& text) {
     const std::size_t paren = text.find(" (");
@@ -264,7 +277,8 @@ void TextGame::herd_test_view(std::ostream& out) const {
     if (!v.on) return;
     out << "[pruebas] Ganado: unidades de consumo " << tenths(Fixed::ratio(v.units_x100, 100)) << " · norma 109 "
         << signed_points(v.norm109) << " puntos · rehaciéndose " << static_cast<int>(v.rebuilding) << " · sobra "
-        << static_cast<int>(v.surplus) << " (bits: vacas 1, ovejas 2, cabras 4, cerdos 8)\n";
+        << static_cast<int>(v.surplus) << " · al límite " << static_cast<int>(v.at_limit())
+        << " (bits: vacas 1, ovejas 2, cabras 4, cerdos 8)\n";
     for (std::size_t k = 0; k < kS; ++k) {
         out << "[pruebas]   " << kTitle[k] << ": " << tenths(v.heads[k]) << " cabezas · "
             << (v.per_mille[k] < 0 ? std::string("nivel desconocido")
@@ -287,9 +301,25 @@ std::string TextGame::herd_assembly_text() const {
     if (!v.on) return {};
     const Proposal* proposal = assembly_ != nullptr ? assembly_->data().find(order_kind::kWinteringStock) : nullptr;
     std::vector<std::string> sentences;
-    if (v.rebuilding == 0 && v.surplus == 0) return "El ganado del castro alcanza para su gente.";
-    if (v.rebuilding != 0) {
-        const std::uint8_t r = v.rebuilding;
+    // P754: the species at the limit are told apart and the options count only for the others.
+    const std::uint8_t r = v.said_rebuilding();
+    const std::uint8_t sur = v.said_surplus();
+    if (r == 0 && sur == 0 && v.at_limit() == 0) return "El ganado del castro alcanza para su gente.";
+    // One sentence per slaughter day (the pigs have their own, P704).
+    const auto by_day = [&](std::uint8_t mask, auto&& sentence) {
+        std::uint8_t left = mask;
+        for (std::size_t k = 0; k < kS && left != 0; ++k) {
+            if (!has(left, k)) continue;
+            std::uint8_t same = 0;
+            for (std::size_t j = k; j < kS; ++j) {
+                if (has(left, j) && v.next_day[j] == v.next_day[k]) same = static_cast<std::uint8_t>(same | (1U << j));
+            }
+            left = static_cast<std::uint8_t>(left & ~same);
+            const std::string day = short_date(date_from_days(world_.config().start_year, v.next_day[k]).day_of_year);
+            sentences.push_back(sentence(same, day));
+        }
+    };
+    if (r != 0) {
         sentences.push_back("El castro tiene " + few(r) + " para su gente.");
         sentences.push_back("Sin norma, guardará " + words(r, kYoung) + " (menos carne; el rebaño se rehace).");
         if (proposal != nullptr) {
@@ -315,8 +345,12 @@ std::string TextGame::herd_assembly_text() const {
             }
         }
     }
-    if (v.surplus != 0) {
-        sentences.push_back("Al castro le sobran " + words(v.surplus, kMany) + ". Sin norma, se sacrifica más (más carne).");
+    by_day(v.near_rebuild, [](std::uint8_t mask, const std::string& day) {
+        return subject(mask) + " están al límite para tanta gente: si de aquí al " + day +
+               " nace, se casa o muere alguien, puede que haya que guardar crías.";
+    });
+    if (sur != 0) {
+        sentences.push_back("Al castro le sobran " + words(sur, kMany) + ". Sin norma, se sacrifica más (más carne).");
         if (proposal != nullptr) {
             for (const ProposalOption& o : proposal->options) {
                 if (!o.has_params || o.params[0] == 0) continue;
@@ -325,6 +359,9 @@ std::string TextGame::herd_assembly_text() const {
             }
         }
     }
+    by_day(v.near_surplus, [](std::uint8_t mask, const std::string& day) {
+        return subject(mask) + " están al límite de sobrar: el " + day + " se verá si se sacrifica más.";
+    });
     std::string text;
     for (std::size_t i = 0; i < sentences.size(); ++i) text += (i == 0 ? "" : " ") + sentences[i];
     return text;

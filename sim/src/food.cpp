@@ -140,6 +140,7 @@ constexpr Slot<FP> kFoodParameters[] = {
     fslot<FP>("umbral_rehacer_rebano", "proporcion", &FP::rebuild_threshold, Fixed::lit(0.5), Fixed::lit(1)),
     islot<FP>("dias_falta_rebano", "dias", &FP::rebuild_want_days, 0, 365),
     fslot<FP>("umbral_excedente_rebano", "proporcion", &FP::surplus_threshold, Fixed::lit(1), Fixed::lit(3)),
+    fslot<FP>("margen_limite_rebano", "proporcion", &FP::limit_margin, Fixed::lit(0), Fixed::lit(0.1)),
 };
 
 // Twin of CLIMATE_PARAMETERS in tools/validar_datos.py.
@@ -963,6 +964,14 @@ HerdView FoodSystem::herd_view(const World& world, SettlementId settlement) cons
                                 ? heads[k] * 100 * 1000 / (castro->level[k] * view.units_x100)
                                 : -1;
         view.usual[k] = data_.species[k].slaughter_share;
+        const auto near = [&](Fixed threshold) {
+            return castro->level[k] > 0 && view.units_x100 > 0 &&
+                   !below_level(heads[k], view.units_x100, castro->level[k], threshold - p.limit_margin) &&
+                   !above_level(heads[k], view.units_x100, castro->level[k], threshold + p.limit_margin);
+        };
+        const auto bit = static_cast<std::uint8_t>(1U << k);
+        if (near(p.rebuild_threshold)) view.near_rebuild = static_cast<std::uint8_t>(view.near_rebuild | bit);
+        if (near(p.surplus_threshold)) view.near_surplus = static_cast<std::uint8_t>(view.near_surplus | bit);
         view.next_day[k] = next(k == kPig ? p.day_pig_slaughter : p.day_selection);
         first = std::min(first, view.next_day[k]);
         const Norm n = norm(order_kind::kWinteringStock, settlement, view.next_day[k]);
@@ -1159,9 +1168,18 @@ std::size_t FoodSystem::settle_departures(World& world, std::size_t skip) {
     };
 
     // P747: "menor de la edad de unirse" (Iria, residencia-y-herencia.md
-    // §4.6): the agenda's adult age. work_age (6) would still tell the
-    // 7-year-old of the QA (G9).
-    const std::int32_t child_age = agenda_->data().params.adult_age;
+    // §4.6). P756: the demography's minimum union age (the lower of
+    // edad_minima_union_mujer/_hombre, 18), not the agenda's adult age (16):
+    // children got their part when they married and no one marries before
+    // that. Without demography, the agenda's adult age.
+    std::int32_t child_age = agenda_->data().params.adult_age;
+    if (demography_ != nullptr) {
+        const DemographyParams& dp = demography_->params();
+        const Fixed union_age = dp.women_min_union_age < dp.men_min_union_age ? dp.women_min_union_age : dp.men_min_union_age;
+        // Ages are whole years: 18.5 means a person of 18 is still a minor.
+        const std::int64_t whole = union_age.floor_int();
+        child_age = static_cast<std::int32_t>(Fixed::from_int(static_cast<std::int32_t>(whole)) < union_age ? whole + 1 : whole);
+    }
     for (std::size_t ei = 0; ei < todays.size(); ++ei) {
         const Event& e = todays[ei];
         SettlementId castro = kNoSettlement;

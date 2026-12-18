@@ -234,8 +234,8 @@ inline constexpr std::uint32_t kHouseSeason = 72;
 // speaking is recorded at every close (kRivalGoesOn, rival_value()).
 
 // The herd of the house (P692-P694; food.hpp, herd_value). 73-79 are this line.
-// kHerdInherited: the share of an adult (the agenda's adult_age or older,
-// P747) who died or left. Without an heir of the usual chain (partner, parents, children,
+// kHerdInherited: the share of an adult (the minimum union age or older,
+// P747, P756) who died or left. Without an heir of the usual chain (partner, parents, children,
 // siblings in the castro): object = the kin who takes it (kToKin) or the
 // house the castro gives it to (its lowest member, kToCastro). With one
 // (P742, from a whole head): object = that heir, how kToFamily, plus

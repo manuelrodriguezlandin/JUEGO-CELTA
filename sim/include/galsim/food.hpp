@@ -202,6 +202,7 @@ struct FoodParams {
     Fixed rebuild_threshold;        // umbral_rehacer_rebano
     std::int32_t rebuild_want_days = 30;  // dias_falta_rebano
     Fixed surplus_threshold;        // umbral_excedente_rebano (P704)
+    Fixed limit_margin;             // margen_limite_rebano (P754)
 };
 
 struct ClimateParams {
@@ -448,6 +449,17 @@ struct HerdView {
     std::uint8_t rebuilding = 0;   // bit k: below umbral_rehacer_rebano (P704)
     std::uint8_t surplus = 0;      // bit k: above umbral_excedente_rebano
     std::uint8_t above_usual = 0;  // bit k: the next rate, 109 summed, above s (P741)
+    // P754: bit k within margen_limite_rebano of umbral_rehacer_rebano
+    // (near_rebuild) or of umbral_excedente_rebano (near_surplus), both ends
+    // included. The autumn assembly calls these «al límite» and announces
+    // neither «pocas» nor «sobran» for them: a birth, a wedding or a death
+    // before the slaughter day may tip them either way.
+    std::uint8_t near_rebuild = 0;
+    std::uint8_t near_surplus = 0;
+    std::uint8_t at_limit() const noexcept { return static_cast<std::uint8_t>(near_rebuild | near_surplus); }
+    // What the assembly announces (P745, P754): the plan without the species at the limit.
+    std::uint8_t said_rebuilding() const noexcept { return static_cast<std::uint8_t>(rebuilding & ~at_limit()); }
+    std::uint8_t said_surplus() const noexcept { return static_cast<std::uint8_t>(surplus & ~at_limit()); }
     std::int64_t norm109 = 0;      // points of the norm 109 in force (0 without it)
     std::array<Fixed, food_code::kSpecies> base{};   // next rate of a house that did not go short, before the 109
     std::array<Fixed, food_code::kSpecies> rate{};   // the same, 109 summed and kept in [0, 1]

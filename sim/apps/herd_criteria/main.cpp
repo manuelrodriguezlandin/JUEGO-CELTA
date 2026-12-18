@@ -48,6 +48,10 @@
 //    on its eve: the species that rebuild and those that are left over)
 //    is what the castro does that 15 October in >= 95 % of the autumns
 //    (200 games of 15 years without neighbours; --g10 N games, 0 to skip).
+//    P754: a species the assembly calls «al límite» counts as a match
+//    whatever the castro does; the others must match.
+//  - G10b (P754): «al límite» in <= 20 % of the autumns of each species
+//    (cattle, sheep, goats: those of the 15 October).
 // Output in Spanish; doubles only for the report.
 
 #include <algorithm>
@@ -339,6 +343,7 @@ bool play(std::uint64_t seed, std::int32_t years, Mode mode, Game& g) {
 struct Announced {
     std::int64_t autumns = 0;
     std::int64_t matched = 0;
+    std::array<std::int64_t, kS> at_limit{};  // G10b: autumns at the limit, by species
 };
 
 bool announce(std::uint64_t seed, std::int32_t years, Announced& a) {
@@ -356,14 +361,16 @@ bool announce(std::uint64_t seed, std::int32_t years, Announced& a) {
     bool pending = false;
     std::uint8_t said_rebuild = 0;
     std::uint8_t said_surplus = 0;
+    std::uint8_t said_limit = 0;
     while (world.days_elapsed() < end) {
         const std::int64_t today = world.days_elapsed();
         const std::int64_t next = setup.assembly->next_assembly_day(world, today);
         if (next == today + 1 && season_of(date_from_days(world.config().start_year, next).day_of_year) == Season::Autumn) {
             const HerdView view = food.herd_view(world, castro);
             pending = view.on;
-            said_rebuild = static_cast<std::uint8_t>(view.rebuilding & kSelected);
-            said_surplus = static_cast<std::uint8_t>(view.surplus & kSelected);
+            said_rebuild = static_cast<std::uint8_t>(view.said_rebuilding() & kSelected);
+            said_surplus = static_cast<std::uint8_t>(view.said_surplus() & kSelected);
+            said_limit = static_cast<std::uint8_t>(view.at_limit() & kSelected);
         }
         world.step_days(1);
         if (!pending || world.date().day_of_year != p.day_selection) continue;
@@ -375,7 +382,9 @@ bool announce(std::uint64_t seed, std::int32_t years, Announced& a) {
             if (e.kind == event_kind::kHerdSurplus) surplus = static_cast<std::uint8_t>(surplus | herd_value::species_of(e.value));
         }
         ++a.autumns;
-        a.matched += kept == said_rebuild && surplus == said_surplus ? 1 : 0;
+        const auto told = static_cast<std::uint8_t>(kSelected & ~said_limit);
+        a.matched += (kept & told) == said_rebuild && (surplus & told) == said_surplus ? 1 : 0;
+        for (std::size_t k = 0; k < kS; ++k) a.at_limit[k] += (said_limit >> k) & 1U;
         pending = false;
     }
     return true;
@@ -714,8 +723,18 @@ int main(int argc, char** argv) {
                     "  coinciden %lld de %lld otoños (%.1f %%)\n\n",
                     static_cast<long long>(g10_games), static_cast<long long>(a.matched), static_cast<long long>(a.autumns),
                     100.0 * share);
-        verdicts.emplace_back("G10 la asamblea de otoño anuncia lo que hace el castro el 15-X (>= 95 % de los otoños)",
+        verdicts.emplace_back("G10 la asamblea de otoño anuncia lo que hace el castro el 15-X, o «al límite» (>= 95 % de los otoños)",
                               a.autumns > 0 && share >= 0.95);
+        // G10b (P754): «al límite» must not cover the criterion.
+        double worst = 0.0;
+        std::printf("  «al límite» por especie:");
+        for (std::size_t k = 0; k < food_code::kPig; ++k) {
+            const double part = a.autumns > 0 ? static_cast<double>(a.at_limit[k]) / static_cast<double>(a.autumns) : 0.0;
+            worst = std::max(worst, part);
+            std::printf(" %s %lld (%.1f %%)%s", kNames[k], static_cast<long long>(a.at_limit[k]), 100.0 * part,
+                        k + 1 < food_code::kPig ? "," : "\n\n");
+        }
+        verdicts.emplace_back("G10b «al límite» en <= 20 % de los otoños de cada especie", a.autumns > 0 && worst <= 0.20);
     }
     verdicts.emplace_back("G9 ningún castro pasa de «se rehace» a «sobra» al otoño siguiente (0 casos)", total_rebounds == 0);
     if (!check) return 0;
