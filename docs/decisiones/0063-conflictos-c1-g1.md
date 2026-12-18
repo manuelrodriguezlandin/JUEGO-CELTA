@@ -1,6 +1,6 @@
 # 0063 · Plan técnico de C1 + G1: conflictos, robos, defensa mínima, agravios y vecinos simplificados
 
-- **Estado:** aceptado (17-12-2026) con la revisión de Roi (§8, P659–P664). Etapas 1 (§9) y 2 (§10) hechas; la 3, encargada (§11, Roi, 18-12); las demás, pendientes.
+- **Estado:** aceptado (17-12-2026) con la revisión de Roi (§8, P659–P664). Etapas 1 (§9) y 2 (§10) hechas; la 3, encargada (3a en §11 y 3b en §12, Roi, 18-12); las demás, pendientes.
 - **Base:** `diseno/conflictos.md` §11–§12, `diseno/guerra.md` §9.1 y sus W, decisión 0060 (orden de programación: tras el mando), `historia/castros/vecinos-de-castrolandin.md` §2 y §2.1, ADR 0062 (mando).
 
 ## 1. Sistemas (todos registrados detrás de `PrestigeSystem`, apagados y sin estado hasta encenderse: ninguna huella de antes cambia)
@@ -79,7 +79,7 @@
 
 **Dos entregas (P720),** cada una compila, pasa sus pruebas y se integra:
 - **3a, el robo y la reclamación** (esta sección): el objeto conflicto con sus momentos, los conflictos de robo (con nosotros y entre vecinos), la venganza que abre una represalia, la mediación de un vecino, la fama, el recelo y el olvido.
-- **3b, las causas de dentro** (después): ganado en lo ajeno, lindes, obra eludida (dilema 202), injurias en fiestas, herencia y leña o caza en lo ajeno, con los disparadores de `conflictos.md` §4.1, escala A y B con Alto do Castro, y los desenlaces de A (apartar y «se va», con `move_person` y un motivo nuevo). Usa el mismo objeto sin cambiarlo. Criterios: CF1, CF2, CF3 (columna A), CF4, CF7 y CF19.
+- **3b, las causas de dentro** (después): ganado en lo ajeno, lindes, obra eludida (dilema 202), injurias en fiestas, herencia y leña o caza en lo ajeno, con los disparadores de `conflictos.md` §4.1, escala A y B con Alto do Castro, y los desenlaces de A (apartar y «se va», con `move_person` y un motivo nuevo). Usa el mismo objeto sin cambiarlo. Criterios: CF1, CF2, CF3 (columna A), CF4, CF7 y CF19. **Encargo en §12.**
 
 ### 11.1 Qué programa la 3a
 
@@ -175,3 +175,100 @@
 - **Lo que queda para la etapa 4:** G7 entero (cada especie con media ≥ 50 % y **ninguna partida < 25 %**) y W17 (≥ 70 % del ganado sin vecinos a 20 años). Se miden con persecución, «Atentos» y quien encabeza decidiendo sin jugador.
 - **Medido con una maqueta** (parche local de `neighbours.cpp` que sortea el desenlace en la noche del robo con las proporciones de §5.2, aplica P711 y P712, y añade la cuenta abierta de la pelea y de la ruptura y la vaca de la venganza pagada; no se subió). Resultado, con 100 partidas de 50 años: **vacas por boca, media 68 %, la peor 17 %, 1 partida < 25 %** (sin la 3a: 31 %, 12 % y 34); ovejas, media 99 % y la peor 85 %. La cifra que se pide (55 %) deja margen para lo que la maqueta no tiene: el retraso de 1–3 meses, la venganza que roba y los factores. **Con la 3a sola, G7 ya cumpliría la media en vacas, pero no «ninguna < 25 %»**: eso necesita perseguir.
 - Determinismo, guardar → cargar → seguir idéntico, robustez (`test_robustness.cpp`) y la huella de oro sin cambios con los conflictos apagados, como en cada sistema.
+
+## 12. Etapa 3b: encargo (Roi, 18-12-2026; provisionales P722–P733)
+
+**Para qué:** que el castro tenga roces propios sin el jugador, cada uno con su porqué visible (el ganado que pastoreaba un niño, la linde, la fiesta, el muerto con ganado), que casi todos se apaguen o se arreglen y que alguno deje huella: una casa apartada, dos que no se hablan y, muy de vez en cuando, una que se va. Es lo que hará que intervenir (etapa 5) tenga sentido. **Sin órdenes nuevas.** Va detrás de la 3a (§11) y **usa su objeto conflicto sin cambiarlo**: mismas partes, momentos, vencimientos, factores, recelo, olvido, sucesos 52–55 y 61, `transfers(día)` y el gancho `open_test_conflict`.
+
+### 12.1 Qué programa la 3b
+
+1. **El sistema sin vecinos (P722).** `FoundingOptions::conflicts` deja de necesitar `neighbours`: sin vecinos, solo hay escala A; con vecinos, también las causas B de dentro de §12.2 (con Alto do Castro y los cercanos que comparten o lindan con un sitio). Una parte de A es una **casa nuestra**, con la misma identidad de la 3a (la persona que le da nombre; si deja de existir, su heredero por la cadena de P692).
+2. **Lo que ha pasado (M0) y la queja (P725).** Cada disparador de §12.2 que sale anota un suceso nuevo, **«lo que ha pasado»** (67, `kGrievance`: sujeto, la casa ofendida o 0 si es un vecino; objeto, la casa señalada o el vecino; valor, causa, sitio o fiesta y la persona que lo hizo, si la hay), **aunque nadie se queje**. Es el origen del conflicto (CF5) y lo que explica la causa. Con peso ≥ 2 la casa ofendida siempre se queja; con peso 1, con probabilidad `queja_leve_base` + `queja_leve_audacia` × audacia de quien la encabeza (0,5 + 0,5 × audacia, entre 0 y 1; `AssemblySystem::boldness_of`). Un vecino ofendido (B) se queja siempre.
+3. **Tope (P731):** entre dos casas, un solo conflicto abierto por causa; un disparador nuevo con uno abierto se suma a él (cuenta para la reincidencia, no abre otro). Con un vecino, el tope de la 3a (`conflictos_abiertos_max`) cuenta todos, robos y causas de dentro.
+4. **M1–M3** con los plazos y factores de la 3a. En A: parentesco entre las cabezas de las dos casas (≥ `parentesco_alto`; casi siempre lo hay), testigos (P730), hambre de la casa ofendida (`FoodSystem`: alguna comida perdida en los últimos 30 días), reincidencia del par (a la tercera, apartar ×3) y audaz o prudente la cabeza de la ofendida. Sin «invierno y lejos» (es de B y C) y sin fuerza (etapa 4). **Los pesos base de A se calibran** para que el total dé la columna A de §5.2 con el cambio de P729 (se apaga 30,5 · arreglo 30 · compensación 25 · juramento 3 · apartar 2 · pelea 5 · ruptura 4 · se va 0,5).
+5. **Qué mueve cada desenlace dentro (P726).** Todo por `transfers(día)`, como en la 3a; paga la casa y, si no le llega, sus casas parientes (P721):
+
+| Desenlace | Qué mueve | Recelo (P665) | Además |
+|---|---|---|---|
+| Se apaga | Nada | 10 | — |
+| Arreglo | Nada; en **herencia**, 1 cabeza menor de la casa que heredó a la que se queja (es lo que se discute) | 0 | — |
+| Compensación | §5.5 por peso: peso 1, `regalo_leve_dias` (1) días de comida de la ofendida; peso 2, 1 cabeza menor (sin ninguna, `compensacion_2_dias` (4) días de comida). **En lindes es deslinde:** no mueve nada y ese par no vuelve a reñir por lindes en ese sitio en `deslinde_anios` (5) | 5 | — |
+| Juramento | Nada | 15 | Solo sin testigos |
+| Apartar | Nada | 40 | P728 |
+| Pelea | Nada (sin heridos hasta la etapa 4) | 40 | Abre la otra parte contra la primera, causa **injurias, honra y peleas**, mismo peso (P727) |
+| Ruptura | Nada | 70 | — |
+| Se va | La casa señalada (o la otra, P729) se muda con su ganado | 30 | P729 |
+
+6. **Apartar (P728).** La casa queda apartada `apartar_dias` (365): nadie de otra casa cuida a sus niños (la c) de P505 la salta), no recibe ayuda de obra de casas parientes (construcción) y las zonas no la eligen para los turnos directos con «hay casas con menos turnos» (sigue pudiendo ir si no hay nadie más). Lo leen la agenda, la construcción y las zonas de `set_aside(casa)` del día, sin que nadie escriba en otro. **Matiz de Iria (18-12):** si la c) de P505 es la única forma de que un niño pequeño no quede solo, se aplica igual (apartar es a la casa, no a sus niños; biblia §9.11). Suceso 68 (`kSetAside`) al empezar y al acabar. No encadena con «se va» en C1.
+7. **Se va (P729).** Se va la casa de las dos con menos casas parientes en el castro (`parentesco_casa_pariente`; empate, la señalada): todos sus miembros, con `move_person` y un motivo nuevo, `move_reason::kConflict` (4), a Alto do Castro (los suyos están allí). Su ganado sale con ellos (la comida lo anota como sale una dote, con un `how` nuevo de `herd_value`; G4 lo tiene que contar como salida con causa). **Nunca** la casa de la persona que llevas en Una vida ni una casa con alguien en cama ese día: entonces el desenlace es ruptura. Sin Alto do Castro con gente, también ruptura.
+8. **Rendimiento:** los disparadores se miran por pastor del día, por casa que trabaja un campo, por día de fiesta, por muerte del registro y por casa al cambiar de estación; nunca persona contra población (0041).
+
+### 12.2 Las causas y sus disparadores (P723, P724; ritmos de partida sin medir, los calibra Antía con CF1 y CF2)
+
+**Sitio de cada día:** el de la zona a la que va la persona, si va a una; si no, el sitio por defecto de su lugar de la agenda (el primero de ese lugar en `zonas.json`: campos → las tierras de abajo, pasto y monte → el monte del castro, bosque → el robledal de la vaguada, río → el pozo grande). Sin zonas de campo por casa, todas las casas tienen su campo en el mismo sitio.
+
+| Causa (peso, P665) | A: qué la dispara | B (con vecinos): qué la dispara | Ritmo de partida | Objetivo al año |
+|---|---|---|---|---|
+| **Ganado en lo ajeno** (2) | Cada día de **turno de pastoreo** (vezeira, `turno_de_pastoreo`) con sembrados (meses de `meses_mas`, III–VIII), por cada pastor: el rebaño entra en el sembrado de otra casa (sorteada entre las que tienen campo en el sitio del pasto o, sin campos allí, entre todas). Ofendida, esa casa; señalada, la casa del pastor (P730: sin testigos salvo otra casa en el mismo sitio y franja). **Pastor menor de `pastor_nino_edad` (12): ×`ganado_ajeno_nino` (2,5).** Con hambre en el castro, ×`hambre_frecuencia`. El sembrado pierde `dano_ganado_dias` (3) días de comida de esa casa | Si el sitio del pasto **linda** con un castro (`linda_castro`), el sembrado es suyo con `ganado_ajeno_linde` (0,4): ofendido el vecino, señalada la casa del pastor | `ganado_ajeno_prob` 0,0025 por pastor y día | A 1,0 · B 0,8 |
+| **Lindes** (2) | Cada día que una casa **labra o siembra** en un sitio donde otra casa también tiene campo: riñen por la linde con otra de ese sitio (sorteada). Con testigos si hay una tercera casa allí ese día | Un día de trabajo de una casa nuestra en un campo que linda con un castro, o en un pasto **compartido** (`compartido_con`): el vecino reclama el sitio | `lindes_prob` 0,0015 por casa y día; `lindes_vecino_prob` 0,002 por casa y día | A 0,6 · B 0,7 |
+| **Trabajo** (1) | Al cambiar de estación: una casa que dio menos de `trabajo_parte_min` (0,6) de su parte en los turnos de las zonas directas (o en la obra común, cuando exista; la regla del dilema 3, `un-ano-en-castrolandin.md` §3.4), por adultos sanos. Se queja la casa que dio más por adulto. Siempre con testigos | — (la *roga* con Alto do Castro es de C2) | `trabajo_prob` 0,4 por casa que no llega | A 0,6 |
+| **Injurias, honra y peleas** (1) | Cada día de fiesta de la agenda (solsticios, fin de la siega, matanza, primeros pastos): dos casas sorteadas por sus hombres de 16–45, cada uno ×(1 + audacia); se queja la del que recibe la ofensa. Siempre con testigos. **Además**, la pelea de cualquier conflicto A o B que no sea un robo (P727) | — (las fiestas son de cada castro en C1) | `injurias_fiesta_prob` 0,2 por fiesta | A 0,6 |
+| **Herencia** (2) | Una muerte del día de alguien con al menos 1 cabeza entera, cuyo ganado va a una casa (la cadena de hoy y P692) mientras un hijo, hija, hermano o hermana suyo encabeza o vive en **otra** casa del castro: esa casa reclama a la que heredó. Siempre con testigos | — (C2) | `herencia_prob` 0,5 por muerte así | A 0,4 |
+| **Caza, leña o pesca en lo ajeno** (1) | Al cambiar de estación: la casa que quemó más de `lena_exceso` (1,5) veces la leña media por boca del castro; se queja la que dio más turnos de leña. Siempre con testigos | Cada día de alguien nuestro en un sitio **compartido** (pesca en el río; caza o pasto en la braña alta o el collado; el regato) con ese castro; ×3 si la zona está por encima de su cupo | `lena_prob` 0,3; `caza_vecino_prob` 0,0015 por persona y día | A 0,2 · B 0,2 |
+
+- **Sin hurto dentro, parejas, injurias y herencia B ni causas C sin robo en la 3b (P732):** el hurto de un animal dentro necesita a alguien que robe (con la persona y el modo, C2), las parejas llegan con el cortejo, las fiestas compartidas y la herencia entre castros piden a Alto do Castro con casas, y lo de fuera es robo y venganza. CF2 los descuenta. **El fuego que se escapa** entra en lindes cuando llegue M1 del monte, con el mismo `linda_castro`. **Lo de dentro de Alto do Castro** no se simula en C1 (llegará como noticia).
+- **Las cifras de partida son cuentas a mano, sin medir** (ganado: unos 270 días de pastor con sembrados al año → 0,0025 × 270 × 1,5 de media con niños ≈ 1). Lo que manda son los objetivos de la última columna: A en total ≈ 3,4 al año (el 4 de §9 sin parejas ni hurto) y B sin robos ≈ 1,7, con los robos de la 3a ≈ 2,1 (CF1 B 0–3).
+
+### 12.3 Datos
+
+- **`conflictos.json`, al final y con su gemela del validador:** `queja_leve_base` 0,5 y `queja_leve_audacia` 0,5; `pastor_nino_edad` 12; `ganado_ajeno_prob` 0,0025, `ganado_ajeno_nino` 2,5, `ganado_ajeno_linde` 0,4 y `dano_ganado_dias` 3; `lindes_prob` 0,0015, `lindes_vecino_prob` 0,002 y `deslinde_anios` 5; `trabajo_parte_min` 0,6 y `trabajo_prob` 0,4; `injurias_fiesta_prob` 0,2; `herencia_prob` 0,5; `lena_exceso` 1,5, `lena_prob` 0,3 y `caza_vecino_prob` 0,0015; `regalo_leve_dias` 1 y `compensacion_2_dias` 4; `apartar_dias` 365. Todos de equilibrio.
+- **`conflictos.json`, un cambio:** el reparto A de `se_va` pasa de 0,01 a 0,005 y el de `apagarse`, de 0,30 a 0,305 (P729).
+- **`zonas.json`, en cada sitio:** `compartido_con` y `linda_castro` (códigos de `vecinos.json`; con `por_rio` donde lo hay), copiados de la tabla de Iria (`historia/castros/vecinos-de-castrolandin.md` §2.1, [RECONSTRUCCIÓN]); el validador comprueba que los códigos existen. Los leerá también el fuego (M1).
+- **Ya están:** causas 0–6 con su reparto y su peso, desenlaces A, factores, `hambre_frecuencia`, `parentesco_casa_pariente` (`asamblea.json`).
+
+### 12.4 Órdenes y sucesos
+
+- **Órdenes:** ninguna. `open_test_conflict` ya admite dos casas.
+- **Sucesos:** los de la 3a (52–55, 61) y dos nuevos de los reservados: **67** `kGrievance` (lo que ha pasado, §12.1.2) y **68** `kSetAside` (casa apartada: valor 1 al empezar, 0 al acabar). Si la 3a ya hubiera tomado alguno, los siguientes libres que fije Antía. Motivo de mudanza nuevo `kConflict` (4).
+
+### 12.5 Qué ve quien juega (P722)
+
+- **Los de dentro, encendidos en el texto normal desde la 3b,** en El común y en Una vida; los vecinos siguen apagados hasta la etapa 4 (P684), así que en el texto normal solo sale la escala A. Por qué: son la vida del castro, casi todos se apagan o se arreglan, cuestan poco (unas 7 líneas al año) y lo grave es raro (apartar, una vez cada 15 años; irse, una cada 60). Que el jugador vea antes de poder intervenir le enseña quién se lleva mal con quién, que es lo que necesitará en la etapa 5.
+- **El parte**, sin cortar el tiempo (etapa 7): una línea al pasar lo que ha pasado **solo si alguien se queja**, y otra al cerrarse. La casa de tu persona, en Una vida, con «tu casa». **Frases propuestas, para Iria** (`{casa}` la ofendida, `{casa2}` la señalada, como en la 3a; `{sitio}` el nombre del sitio de `zonas.json`; `{fiesta}` la de la agenda):
+  - Ganado: «{casa} se queja a {casa2}: el ganado que llevaba {pastor} se les metió en el sembrado.»
+  - Lindes: «{casa} y {casa2} discuten por la linde de sus campos de {sitio}.»
+  - Trabajo: «{casa} se queja de que {casa2} no ha dado sus días esta estación.»
+  - Injurias: «En {fiesta}, {persona}, de {casa2}, ofendió a {persona2}; {casa} no lo deja pasar.»
+  - Herencia: «{casa} dice que del ganado de {muerto} también le toca una parte, y se lo ha quedado {casa2}.»
+  - Leña: «{casa} se queja de que {casa2} quema más leña de la que trae.»
+  - B (con vecinos, solo en `--pruebas` hasta la etapa 4): «{fuera} se quejan a {casa2}: el ganado que llevaba {pastor} se les metió en el sembrado.» · «{fuera} dicen que tienen tanta parte como nosotros en {sitio}.» · «{fuera} se quejan de que {casa2} pesca (caza) en {sitio} más de lo que le toca.»
+  - Se apaga: «Lo de {casa} y {casa2} se ha quedado en nada.»
+  - Arreglo: «{casa} y {casa2} lo arreglaron entre ellas, con parientes de las dos.» Herencia: «…; {casa2} le dio {menor}.»
+  - Compensación: «{casa2} dio {pago} a {casa}, y quedaron en paz.» Deslinde: «{casa} y {casa2} volvieron a marcar con piedras la linde de {sitio}, con los mayores delante.»
+  - Juramento: «Los de {casa2} juraron delante de todos que no fue así; {casa} no se lo cree.»
+  - Apartar: «Como {casa2} no quiso arreglarlo, las demás casas la dejan aparte: nadie le echa una mano.» Al acabar: «{casa2} vuelve a contar para todos.»
+  - Pelea: «Lo de {casa} y {casa2} acabó a golpes; los separaron los parientes.»
+  - Ruptura: «{casa} y {casa2} ya no se hablan.»
+  - Se va: «Los de {casa2} se van a Alto do Castro, con los suyos: después de lo de {casa}, no quieren seguir aquí.»
+  - Marca del códice: causas, desenlaces y lo que mueven son **[RECONSTRUCCIÓN]** (biblia `cooperacion-y-conflicto.md` §5.1, §5.3, §9.3–§9.6); apartar, por César VI 13 y Vilarinho (Dias 1948: 92); las lindes y la herencia **como causas de disputa**, por César VI 13 («de hereditate, de finibus»); marcar la linde con piedras no tiene fuente y la herencia que reclama un hijo de otra casa se apoya en la Galicia moderna (biblia §9.11). Corregido por Iria, 18-12: César no dice cómo se cerraba una linde. Ninguna frase lleva «pleito», «juicio», «multa», «sentencia» ni «conflicto» (guía §2; Iria §9.10: «lo de Burnus y Clutamus»).
+  - **Revisadas por Iria (18-12-2026), apto con cambios (ya aplicados arriba):** «tan suyo como nuestro» no concordaba con «la braña alta» ni con «las tierras de abajo» → «tienen tanta parte como nosotros en {sitio}»; «más de lo que se suele» → «más de lo que le toca»; «y lo tiene» → «y se lo ha quedado» (el «lo» era ambiguo); «y asunto cerrado» (suena a oficina) → «y quedaron en paz»; «pusieron piedras nuevas» → «volvieron a marcar con piedras» (se lee mejor; los mojones con letras, los *termini*, son de época romana y no se nombran); «{casa2} juró» → «Los de {casa2} juraron» (jura la gente, no la casa); «el castro viejo» → «Alto do Castro, con los suyos» (quien juega lo conoce por su nombre) y la concordancia de «se va… no quieren» con «Los de {casa2} se van». «No lo deja pasar», «nadie le echa una mano», «vuelve a contar para todos», «acabó a golpes» y «ya no se hablan» van bien. **Para Antía:** los nombres de `zonas.json` llevan artículo, así que «de {sitio}» con un sitio masculino da «de el collado»: contraer a «del» (y «a el» → «al»). Ninguna frase lleva «multa», «pleito», «juicio», «sentencia» ni «indemnización».
+- **`--pruebas`:** el bloque «cuentas» de la 3a también con los de dentro, el recelo de cada par de casas con algo y las casas apartadas con su día de vuelta.
+
+### 12.6 Criterios de la 3b (`galsim_conflict_criteria --semillas 200 --anios 10 --comprobar`, con zonas sugeridas en el castro del jugador; con vecinos salvo donde se dice)
+
+| N.º | Qué | Objetivo |
+|---|---|---|
+| CF1 | Conflictos al año: A (también sin vecinos) · B con robos · C | A 2–8 (media 2,7–4,1) · B 0–3 · C 0,2–1 |
+| CF2 | Reparto de causas, sobre las que hay (P732) | A a ±5 puntos de: ganado 29 · lindes 18 · trabajo 18 · injurias 18 · herencia 12 · leña 6. B a ±5 de: ganado 42 · lindes 33 · caza o pesca 8 · robo 17. C no se mide en C1 |
+| CF3 (A) | Desenlaces de todos los conflictos A | Cada fila a ±5 puntos de 30,5 · 30 · 25 · 3 · 2 · 5 · 4 · 0,5; apartar 1–4 % y se va ≤ 1 % |
+| CF4 | Conflictos A que acaban sin pelea | ≥ 90 % |
+| CF5 | Con suceso de origen válido (67, 62 o el 54 de una pelea) | 100 % |
+| CF7 | Casas que se van por un conflicto (`--largas 20 --anios 50`) | ≤ 2 por siglo y castro; ninguna es la de la persona llevada |
+| CF12 | Abiertos a la vez (A, B y C juntos) | Media ≤ 2; máximo ≤ 5; nunca dos entre las mismas casas por la misma causa |
+| CF19 | Mediaciones de un vecino (con vecinos) | 0,1–0,3 al año; ≥ 1 en 10 años en el 80 % de las partidas. Si pasa de 0,3, `vecino_media_prob` a 0,15 (dentro de P602) |
+| **CF25** (nuevo) | El porqué se nota: ganado en lo ajeno por día de pastor menor de 12 frente a adulto; conflictos A de ganado y leña en los años con hambre frente a sin ella | ≥ 2× · ≥ 1,5× |
+| **CF26** (nuevo) | Apartar acaba: casas apartadas que vuelven a su día; ninguna apartada más de una vez cada 10 años de media | 100 % · sí |
+| CF20 | Coste de vecinos más conflictos (3a y 3b) | ≤ 35 ns por persona-día en la fundación (dentro de CF14) |
+
+- Los de la 3a (§11.5) siguen cumpliendo; **G7-3 no debe empeorar** (las compensaciones de dentro mueven cabezas entre casas, no fuera; solo «se va» saca ganado).
+- Determinismo, guardar → cargar → seguir idéntico, robustez y huella de oro con los conflictos apagados; las huellas del texto (`texto_repeticion`, `texto_guardar` y los guiones) cambian a propósito por P722.

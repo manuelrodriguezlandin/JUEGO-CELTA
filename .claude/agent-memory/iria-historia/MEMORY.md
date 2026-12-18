@@ -164,3 +164,7 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 
 ## 18-12 (C1 etapa 3a de Roi: robo y reclamación)
 - Apta con cambios. Tácito *Germ.* 12 cotejado: pena en ganado «pro modo», pagan los «convicti» en asamblea, parte al rey/civitas; NO habla de restitución. Irlanda *aithgin* sin verificar (Kelly no accesible). Vigilar: compensación como múltiplo de lo robado = *duplum* romano.
+
+## 18-12 (C1 3b de Roi y G9 del ganado)
+- 3b apta con cambios (rama `claude/c1-etapa3b-iria`); biblia coop. §9.11 y residencia §4.6. Vigilar: `{sitio}` lleva artículo (concordancia y «de el»); vezeira del Hierro [SIN VERIFICAR]; *termini* romanos; legítima/mejora solo en diseño.
+- G9: el rebaño es de la casa; la parte de un menor no es herencia (vuelve a su casa o sigue al progenitor). «Hermana de padre/de madre» para medio hermanos. Memoria por encima de 150 líneas: resumir lo del 16–17-12 en la próxima sesión.
