@@ -1,6 +1,6 @@
 # Economía · Lo que hay, lo que entra, lo que falta y el trueque (propuesta)
 
-_Estado: **propuesta de Roi (jugabilidad), 17-12-2026 (noche)**, sobre la directriz del director [0064](../decisiones/0064-directriz-economia-visible-comercio-y-oro.md) (economía a la vista, comercio por oferta y demanda, el oro) con la ronda 33–36 respondida (33 ampliada: trueque sin medida única; comercio entre castros con «quien habla por él» y la asamblea; 34a, 35a, 36a) y el matiz 6 de [0058](../decisiones/0058-ronda-23-28-guerra-mando-y-zonas.md) (prestigio por la economía, que está en [`modos-de-juego.md`](modos-de-juego.md) §4.10.2 bis). Sin revisar por Iria, Antía ni Xoán. **Lo histórico fino (oro, equivalencias, lugares de intercambio, sal) lo investiga Iria ahora: va en huecos marcados `[→ IRIA]`, sin datos inventados.** Provisionales **P672–P680**. **Puesta al día (17-12, noche) con la ronda 37–39 del director ([0066](../decisiones/0066-ronda-37-39-cifras-de-las-casas-oro-y-orfebre.md)):** 37a cifras redondas en kilos o gramos (§3.3), 38b algo de oro en el río en verano (§8) y 39b orfebre de visita muy rara y oficio aprendible desde los ss. II–I a. C. (§8)._
+_Estado: **propuesta de Roi (jugabilidad), 17-12-2026 (noche)**, sobre la directriz del director [0064](../decisiones/0064-directriz-economia-visible-comercio-y-oro.md) (economía a la vista, comercio por oferta y demanda, el oro) con la ronda 33–36 respondida (33 ampliada: trueque sin medida única; comercio entre castros con «quien habla por él» y la asamblea; 34a, 35a, 36a) y el matiz 6 de [0058](../decisiones/0058-ronda-23-28-guerra-mando-y-zonas.md) (prestigio por la economía, que está en [`modos-de-juego.md`](modos-de-juego.md) §4.10.2 bis). Sin revisar por Iria, Antía ni Xoán. **Lo histórico fino (oro, equivalencias, lugares de intercambio, sal) lo investiga Iria ahora: va en huecos marcados `[→ IRIA]`, sin datos inventados.** Provisionales **P672–P680**; **encargo de E1 para Antía en §15 (P900–P915, 18-12)**. **Puesta al día (17-12, noche) con la ronda 37–39 del director ([0066](../decisiones/0066-ronda-37-39-cifras-de-las-casas-oro-y-orfebre.md)):** 37a cifras redondas en kilos o gramos (§3.3), 38b algo de oro en el río en verano (§8) y 39b orfebre de visita muy rara y oficio aprendible desde los ss. II–I a. C. (§8)._
 
 _Cómo leerlo: **Decidido** = lo aprobó el director. **Provisional (Pnnn)** = recomendación del estudio que se aplica y se enseña en la demo (0020 §2). **Propuesta** = regla de Roi. **Sin medir** = todo lo de este documento._
 
@@ -290,7 +290,7 @@ Tras ADR 0067 el rebaño de la comida ya no se acaba solo, pero sigue bajando po
 | Conversación y rumores | — | Temas: «la casa de Burnus anda justa», «en Meira dan mucho por la sal» |
 
 **Etapas propuestas (Antía las valora; 36a: tras el monte y la quema):**
-- **E1 · La despensa a la vista:** lo justo y el margen por casa y cosa con lo que ya hay en el núcleo (comida junta, simiente, cabezas, leñera, montón, bellota); producción de hoy y de la semana; `despensa` en el texto. Solo lectura: no cambia ninguna huella.
+- **E1 · La despensa a la vista** (encargo en §15): lo justo y el margen por casa y cosa con lo que ya hay en el núcleo (comida junta, simiente, cabezas, leñera, montón, bellota); producción de hoy y de la semana; `despensa` en el texto. Solo lectura: no cambia ninguna huella.
 - **E2 · Comida por clases** (grano por cultivo, legumbre, carne curada, queso, bellota) y movimientos entre casas (ayuda y deuda, §7.1).
 - **E3 · Trueque dentro del castro** (§7.2) y equivalencias semanales (§4.4).
 - **E4 · Trato con un vecino:** mesa, propuesta 114, entrega con camino y riesgo; regalos y huéspedes.
@@ -331,6 +331,164 @@ En [`provisionales.md`](../decisiones/provisionales.md): las cosas que se cuenta
 
 **→ Iria:** §6.4 y §8 (lugares de intercambio, comercio exterior al interior, láminas de plata, sal, equivalencias, oro); que «quien habla por» y «los mayores de» valgan en los textos; que la ayuda y la deuda entre parientes (§7.1) cuadren con `cooperacion-y-conflicto.md`.
 
-**→ Antía:** etapas E1–E5 (§9), la propuesta 114, y si «lo justo» y «el margen» se calculan en el núcleo (para los criterios y los avisos) o solo en la interfaz (mi propuesta: en el núcleo, derivado, sin guardar).
+**→ Antía:** el encargo de E1 está en §15 (P900–P915); etapas E2–E5 (§9 y §15.11) y la propuesta de trato con un vecino (115: la 114 ya es la quema compartida). Lo justo y el margen se calculan en el núcleo, derivados y sin guardar (§15.2).
 
 **→ Xoán:** las pantallas de §3.4 para la maqueta (lista en el tablón del 17-12).
+
+## 15. Encargo E1 para Antía: la despensa a la vista (Roi, 18-12-2026; P900–P915)
+
+**Orden:** E1 va después del monte y la quema (36a de 0064) y detrás de lo que ya está en la cola de Antía (C1 etapa 4, M2 y M1). Todo lo de aquí es detalle sobre lo decidido (0064; 37a de 0066) y sobre P672–P675: **no necesita al director** y no hay pregunta 40 (nada de E1 cambia el rumbo; la única duda de peso, cifras frente a horquilla, ya la cerró la 37a). Equilibrio **sin medir**: lo mide Antía con §15.8 y, si algo no cumple, mueve el parámetro que dice §15.9 antes de tocar reglas. Lo marcado **[→ IRIA]** lo revisa Iria antes de integrar.
+
+### 15.1 Qué entra y qué no (P900)
+
+- **Entra:** lo justo, el margen y el semáforo (rojo, ámbar, verde) por casa y por cosa con lo que ya cuenta el núcleo (comida junta, bellota, reserva apartada, simiente por cultivo, cabezas por especie, leñera y montón); la flecha de 7 días y «para cuántos días»; el día en que se acaba la comida del castro frente a la siega; el redondeo de lo de cada casa según la confianza (37a); la orden de texto `despensa` (tabla y ficha de la casa), la línea de la barra y los avisos sin pausa; las cifras exactas en `--pruebas`; la herramienta `galsim_economy_criteria --e1`.
+- **No entra:** comida por clases (grano por cultivo, legumbre, carne curada, queso) ni nada que mueva cosas entre casas (E2); la previsión de la cosecha en horquilla (§3.2, pasa a E2, porque sin clases ni tiempo del año diría más de lo que se sabe); la pestaña «Lo que se mueve», el trueque y las equivalencias (E3); la mesa, el trato con un vecino y los regalos (E4); el oro (E5); herramientas, sal, tejidos y deudas (no existen en el núcleo). En Una vida, lo de las otras casas en palabras («anda justa») llega como tema de charla, no en E1.
+- **Solo lectura:** E1 no envía órdenes, no anota sucesos y no cambia el azar de nadie. **Ninguna huella cambia** (la de oro, las de la fundación, las del texto y las de los criterios), y eso es un criterio (E-M12).
+
+### 15.2 Sistema y quién lee a quién (P901)
+
+- **`LarderSystem`** (`larder.hpp`, `data/despensa.json`, `load_larder(ruta)`), registrado **el último** (detrás del último que haya al programarlo: hoy `ConflictSystem`, con M1 `MountainSystem`). **Sin estado de partida** (`has_state() == false`): fuera de la huella y de los bloques posicionales, como la agenda opcional. Encendido en el castro del jugador cuando la comida lo está (`FoundingOptions::larder`, por defecto `true` en el texto y en `galsim --agenda`; apagado en los informes por lotes para que no paguen su coste).
+- **Lo que guarda en memoria (derivado, no entra en la huella):** por casa y día, los últimos **56 días** (`historia_dias`) de comida (kcal), bellota, reserva, simiente por cultivo y cabezas por especie; por castro, la foto diaria del `FoodLedger`, la leñera y el montón; y el color de ayer de cada casa y cosa (para la histéresis y los avisos). **Que sobreviva a guardar y cargar es lo deseable** (si no, la flecha y la línea del tiempo empiezan vacías tras cargar y dicen «(desde que se cargó)»); cómo, lo decide Antía (técnico): en el sobre del texto (`TextGame::kSaveVersion` sube), en un bloque propio fuera de la huella o nada. Si es «nada», la prueba `texto_guardar` sigue valiendo porque compara huellas y órdenes.
+- **Una casa** es la de `FoodSystem::houses` (la casa provisional, id = su miembro más bajo). Si cambia el id o la gente de la casa (boda, muerte, mudanza; un nacimiento no cuenta), su historia empieza de nuevo ese día: la flecha no confunde lo que se lleva quien se va con lo que se come.
+- **Lee, sin escribir en nadie:**
+  - **Comida → despensa:** `FoodSystem::houses()` una vez al día, al final (`food`, `acorns`, `reserve`, `seed_g`, `heads`, `need_day`, `units_x100`, `area_m2`); `ledger()` del castro; `herd_view()` (el nivel por boca y las palabras de P740) **solo cuando se pide la vista**; `norm_in_force(106)` y `(108)` para el margen y la bellota; `harvested_today()` (de M2) para sacar la siega de la flecha. **Nuevo en la comida, derivado y de solo lectura:** `planned_area(casa, cultivo)`, la superficie que la casa sembraría hoy con la regla de la siembra (la misma función que usa la siembra: una sola definición) y `next_harvest_day(día)` (la próxima `fecha_cosecha_invierno`).
+  - **Zonas → despensa:** `wood_days(castro, mes)`, `CastroZones::wood`, `stone`, `wood_burnt` y `pile_taken` (las de hoy).
+  - **Construcción → despensa:** **nuevo, derivado:** `pile_demand(castro)` → cargas del montón que aún piden las obras en curso con materiales `del_monton`, y aparte las de la siguiente obra aprobada sin empezar.
+  - **Asamblea y mando → despensa:** la confianza de cada casa (`AssemblyHouse::trust`, la de la asamblea con el desplazamiento del prestigio), **solo cuando se pide la vista**.
+- **Azar:** solo para mover la horquilla de las casas con poca confianza (§15.4): función pura de la semilla, la casa y la semana (flujo **`LRDR`**), sin estado. No toca el azar de nadie.
+
+### 15.3 Lo justo, el margen y el semáforo (reglas exactas; P902–P906)
+
+Todo en `data/despensa.json`, `certeza: "equilibrio"` salvo lo que se dice; sin fuente antigua (§3.1).
+
+| Cosa | Cantidad | Lo justo | El margen | Notas |
+|---|---|---|---|---|
+| **Comida** (P902) | `food` + `acorns` de la casa (la bellota guardada también se come) | `need_day` × días hasta la siega × (1 − `parte_de_fuera`), y **nunca menos de `dias_minimos_comida` = 14** días de necesidad. La siega = la próxima `fecha_cosecha_invierno` (31-VII), la grande: el mijo y las habas son entradas, no la meta | Lo justo + el mayor de: **25 %** de lo justo (`margen_comida`) o las semanas de la norma 106 en vigor × 7 × `need_day` | `parte_de_fuera` = 0 de partida (leche, carne y monte no se descuentan: el margen es para ellos). Es la palanca de E-M2b |
+| **Reserva apartada** | `reserve` | — | — | Sin semáforo; en días de la casa y en kilos, exacta (es lo común, §3.3) |
+| **Bellota** | `acorns` | — | Las semanas de la norma 108 en vigor | Columna informativa en días o semanas: **verde** si llega a la norma, **ámbar** si no; **nunca roja** (no es lo justo de nadie). Sin norma, sin color |
+| **Simiente** de cada cultivo (P903) | `seed_g` | `planned_area` × `seed_kg_per_ha` | Lo justo × 1,10 (`margen_simiente`) | Con semáforo **solo de su siega a su siembra**; de la siembra a la siega, «sembrada» y sin color. Un cultivo que la casa no siembra este año, fuera de la tabla |
+| **Ganado** de cada especie (P904) | `heads` (enteras, como P740) | Cabezas por unidad de consumo de la casa ≥ **50 %** del nivel del castro (`ganado_rojo`) | ≥ **90 %** del nivel (`ganado_ambar`, el `umbral_rehacer_rebano`) | Compara a la casa con lo que el castro considera su rebaño (P694, P704). La fila del castro lleva las palabras de P740. **No cuenta** para la barra (no es hambre de mañana). Una especie que la casa nunca tuvo, «—» |
+| **Leña** (castro) | `wood_days(castro, mes)` | **7 días** (`lena_aviso_dias`, P510; lo mismo que el aviso que ya existe) | **14 días** de noviembre a marzo, **10** el resto (P905: §3.1 decía 7, con lo que nunca habría ámbar) | Exacta, días enteros |
+| **Piedra y barro** (castro) | `stone` en cargas | `pile_demand`: lo que piden las obras en curso | Lo justo + lo de la siguiente obra aprobada | Sin obras que la pidan, sin color («nadie la pide»). Cargas de 10 en 10 |
+
+**Colores (P906):** rojo por debajo de lo justo; ámbar de lo justo al margen; verde por encima del margen. **Histéresis:** para salir del rojo hace falta llegar a lo justo × 1,05 y para salir del ámbar hacia arriba, al margen × 1,05 (`histeresis` 0,05), para que una casa que ronda la raya no parpadee cada día. El color se calcula **con lo que sabe quien mira** (§15.4); en `--pruebas`, con lo exacto.
+
+**La barra:** el peor color entre la comida y la simiente de las casas y la leña del castro (el ganado, la bellota y la piedra no cuentan).
+
+### 15.4 Las cifras de cada casa: unidades y redondeo (decidido, 37a; P907)
+
+- **Kilos:** comida y bellota, kcal ÷ `kcal_por_kg` (3300, `comida.json`) = «kilos de grano o su equivalente» hasta E2. **La bellota, en E1, en días o semanas de la casa y no en kilos** (3300 kcal/kg sería falso para la harina de bellota y no hay cifra en la biblia: **[→ IRIA]** kcal por kilo de bellota seca y pelada, para E2). Simiente, gramos ÷ 1000 en kilos. Nunca kcal en pantalla salvo `--pruebas`.
+- **Confianza** (la de la casa en ti, 0–100): **≥ 60, dos cifras** («unos 640 kg»); **30–59, una cifra** («unos 600 kg»); **< 30, horquilla**: centro = la cantidad × (1 + u), con u en [−0,15, +0,15] sorteado una vez por casa y semana (flujo `LRDR`), y extremos centro × (1 ∓ 0,35) redondeados a una cifra («entre 400 y 800 kg»; `horquilla_ancho` 0,35, `horquilla_desvio` 0,15). El desvío evita que el centro delate la cifra exacta; la horquilla **siempre contiene** la cantidad real (si no, se ensancha hasta contenerla).
+- **Cabezas:** enteras con 30 o más; con < 30, horquilla ±1 por debajo de 5 cabezas y ±30 % redondeado por encima («entre 2 y 4 vacas»).
+- **Por debajo de 10 kg:** «casi nada» (comida y simiente), para no enseñar «unos 3 kg» de una casa vacía como si fuera precisión.
+- **Lo común** (leñera, montón, reserva apartada): exacto, días enteros y cargas de 10 en 10.
+- **Una vida:** tu casa, exacta (dos cifras no: los kilos enteros); las demás no salen en la despensa de E1.
+- **Dificultad (P908):** los tres escalones de §3.3 van en `despensa.json` (`escalones`: los umbrales 60 y 30 y el ancho, por dificultad), pero el texto aún no tiene dificultad: E1 usa «Realista». El menú de dificultad los leerá.
+- **El color con lo que sabes:** con dos o una cifra, el color de la cifra redondeada; con horquilla, rojo si su extremo alto no llega a lo justo, verde si el bajo pasa del margen y, si no, **ámbar con «?»** (§3.3).
+
+### 15.5 La flecha, «para cuántos días» y «llega a» (P909)
+
+- **Flecha de una casa:** (cantidad de hoy − la de hace 7 días − lo que entró de la siega en esos días) ÷ 7, en kg al día, con su redondeo de §15.4 (una cifra con confianza < 60; ninguna con < 30: solo «baja», «sube» o «se mantiene»). Con menos de 7 días de historia, los días que haya, y nada con menos de 3.
+- **Flecha del castro:** del `FoodLedger`, exacta: lo que entró sin la siega (`milk`, `meat`, `wild`, `acorns_gathered`, `arrived`) menos lo que salió (`eaten`, `lost_storage`, `feasts`, `departed`), media de 7 días. La línea de la semana enseña las dos sumas y sus partes.
+- **Para cuántos días:** cantidad ÷ salida diaria neta (si la flecha baja); si sube o se mantiene, «no baja».
+- **Llega a:** el día en que la comida del castro se acaba al ritmo de la flecha, dicho como «a primeros / a mediados / a finales de {mes}» (días 1–10, 11–20, 21–fin), frente a «la siega, a finales de julio». Si llega a la siega, «llega a la siega». Si la flecha no baja, nada.
+- **La siega** entra en la línea del tiempo como un hecho aparte («Siega: +1450 kg»), nunca en la media.
+
+### 15.6 Texto (`galsim_texto`) y ficha de la casa (P910–P913)
+
+**Comandos (P910):** `despensa` (la tabla), `despensa <casa>` (la ficha de la casa), `despensa castro` (lo común y la semana del castro). En Una vida, `despensa` es la ficha de tu casa. Los nombres de casa, como en `gente`.
+
+**La tabla** (la de §3.5 con las reglas de aquí; columnas por defecto comida, simiente, ganado y bellota, §11):
+
+```
+DESPENSA DE CASTROLANDÍN · invierno, día 12                     la siega: a finales de julio
+ Comunes:  Leñera: para 9 días  ámbar   Montón: 420 cargas (nadie la pide)   Reserva apartada: 31 días
+ Casa              Comida                 Simiente               Ganado (v·o·c·p)   Bellota
+ Boutius (7)       unos 1900 kg  verde    espelta: sembrada      3·6·4·2  verde     2 semanas  verde
+ Burnus (5)        unos 500 kg   ROJO     mijo 8 kg     ámbar    2·5·3·1  ámbar     —
+ Clutamus (4)      400–800 kg    ámbar?   mijo 5–9 kg   ámbar?   1–3·4–6·…  ?       unos días
+ Castro            unos 3900 kg  (−22 kg/día)   llega a: a finales de junio (la siega, a finales de julio)
+```
+
+- Colores en palabras: `verde`, `ámbar`, `ROJO` (en mayúsculas lo que pide atención); «?» cuando la horquilla toca dos colores. El total del castro es la suma de lo que se ve; lleva «unos» si alguna casa no es exacta.
+
+**La ficha de la casa (P911)**, una línea por cosa con la **barra de dos marcas** (`|` lo justo, `:` el margen; 30 caracteres; `#` lo que hay):
+
+```
+CASA DE BURNUS · 5 personas · confía en ti: bastante (unos kilos: una cifra)
+ Comida     unos 500 kg   [##################  |   :  ]  ROJO   baja unos 3 kg al día · para unos 170 días
+            lo justo: unos 600 kg (hasta la siega) · el margen: unos 750 kg
+ Simiente   mijo: unos 8 kg [#######  |:]  ámbar  (siembra: a finales de mayo)
+ Ganado     vacas 2 (pocas para la casa) · ovejas 5 · cabras 3 · cerdo 1
+ Bellota    unos días (la norma pide 4 semanas)
+ Últimas 8 semanas: 700 · 670 · 650 · 620 · 600 · 570 · 540 · 500 kg
+```
+
+- Con confianza < 30, la barra no se dibuja: solo «entre … y …» y el color con «?».
+- La línea de la confianza usa las palabras de la asamblea (`trust_word`) y dice qué precisión da.
+
+**La barra (P912):** una línea en la cabecera del día (`hoy` y el resumen del día): «Despensa: 2 casas en ROJO · la comida llega a finales de junio (la siega, a finales de julio)»; sin rojos ni ámbares, «Despensa: bien». Solo el peor color y su frase (§3.4).
+
+**Avisos sin pausa (P913),** en el parte, **sin cortar el tiempo** (en ninguno de los dos modos):
+- «La casa de {casa} va justa de comida: no llega a la siega.» (pasa a rojo en comida).
+- «A la casa de {casa} no le llega la simiente de {cultivo} para sembrar.» (pasa a rojo en simiente).
+- «La comida del castro ya no llega a la siega: al ritmo de ahora, se acaba {a mediados de mayo}.» (el día en que «llega a» pasa de llegar a no llegar).
+- Una casa avisada no vuelve a avisar de esa cosa hasta que pasa **30 días** fuera del rojo (`aviso_dias`). La leñera corta ya tiene su aviso (P670): E1 no lo repite.
+- En Una vida, solo los de tu casa, en tu voz («En casa no llega la comida a la siega.»).
+- **[→ IRIA]** los cuatro textos y las palabras «despensa», «simiente», «montón», «reserva apartada», «lo justo» y «el margen» en boca del organizador (no son voz de la gente: son la interfaz de 37a).
+
+**`--pruebas`:** kcal exactas, lo justo y el margen en kcal y en kg, días hasta la siega, confianza y escalón de redondeo, centro y desvío de la horquilla, color con histéresis y sin ella, flecha exacta y las partes del `FoodLedger` de la semana.
+
+### 15.7 Datos, órdenes y sucesos (P914)
+
+**`data/despensa.json`** (nuevo; esquema `despensa`, cargador y su gemelo del validador, robustez): `dias_minimos_comida` 14, `parte_de_fuera` 0, `margen_comida` 0,25, `margen_simiente` 0,10, `ganado_rojo` 0,5, `ganado_ambar` 0,9, `lena_margen_invierno` 14, `lena_margen_resto` 10, `meses_invierno_lena` [11, 12, 1, 2, 3], `histeresis` 0,05, `confianza_dos_cifras` 60, `confianza_una_cifra` 30, `horquilla_ancho` 0,35, `horquilla_desvio` 0,15, `casi_nada_kg` 10, `flecha_dias` 7, `flecha_minimo_dias` 3, `historia_dias` 56, `aviso_dias` 30, `escalones` (por dificultad: «mas_llevadero», «realista», «sin_ayudas», con los umbrales y el ancho de §3.3). Lo justo de la leña lee `lena_aviso_dias` de `zonas.json` (una sola cifra).
+
+**Órdenes:** ninguna en E1. **Sucesos:** ninguno en E1 (anotarlos cambiaría la huella). **Reservas para E2–E5** (ninguna choca con 720–759 ni 800–839, ni con los sucesos 52–89; 300–301 son de la campaña y 500–504 de los objetos):
+- órdenes **900–939**, `is_economy` (`kFirstEconomy`/`kLastEconomy`): 900–909 ayuda y deuda (E2), 910–919 trueque dentro (E3), 920–939 trato con un vecino, regalos y huéspedes (E4); el oro (E5) usa los encargos de las zonas;
+- sucesos **90–109** (`kFirstEconomyEvent`…`kLastEconomyEvent` = 109);
+- la propuesta **115** «trato con un vecino» (la 114 es ya la quema compartida del monte, `monte.md` §10.7; §6.1 decía 114).
+
+### 15.8 Criterios (`galsim_economy_criteria --e1 --comprobar`; P915)
+
+Dos tandas, la fundación con todo encendido: **corta**, 100 semillas × 10 años; **años malos**, 100 semillas × 3 años con `force_next_year(malo)` el segundo año. Opciones `--detalle SEMILLA`, `--solo`.
+
+| N.º | Qué | Objetivo | Esperado (sin medir) |
+|---|---|---|---|
+| E-M1 | La despensa cuadra | Cada día, la fila del castro en `--pruebas` (Σ comida + bellota + reserva de las casas) = `FoodLedger::stores()` al entero; la flecha del castro = la diferencia del libro sin la siega, al entero | 0 fallos |
+| E-M2 | El rojo avisa a tiempo | De las casas que pasan hambre (ración < 80 % 7 días seguidos) y existían 30 días antes, ≥ 90 % tenían la comida en ROJO (exacto) ≥ 30 días antes del primer día de hambre | ≈ 95 % (lo justo cuenta hasta la siega, mucho antes del hambre) |
+| E-M2b | El verde es de fiar | De las casas en verde (exacto) el 1-III, ≤ 5 % pasan hambre antes del 31-VII, en años normales y malos juntos (se informa por clase de año) | ≈ 2 % (con el 25 % de margen) |
+| E-M2c | El rojo no es ruido | De las casas en ROJO el 1-III, ≥ 25 % pasan hambre o reciben la ayuda de P118 antes del 31-VII | ≈ 30–50 % (la leche y el monte salvan al resto: es lo esperable de un umbral prudente) |
+| E-M3 | El margen sirve | Con la tanda de años malos: hambre antes del 31-VII en ≤ 10 % de las casas verdes el 1-XI anterior y en 30–60 % de las ámbar | Sin estimar: es la primera medida del 25 % |
+| E-M10 | Sin parpadeo | Cambios de color de la comida de una casa: ≤ 6 al año de media y ≤ 12 en la peor casa | ≈ 3 (siega, invierno, primavera) |
+| E-M11 | El redondeo dice la verdad | Con dos cifras, \|lo visto − lo real\| ≤ 5 % de lo real; con una, ≤ 50 %; la horquilla contiene lo real el 100 % de las veces; el color «sabido» coincide con el exacto en ≥ 90 % de los días con confianza ≥ 60 | Por construcción; se comprueba |
+| E-M12 | Solo lectura | Con la despensa encendida o apagada: la huella de oro, las de la fundación y las de `texto_repeticion`, `texto_guardar` y los criterios C, G, Z y CF, idénticas; y un guion nuevo `sim/tests/guiones/despensa.txt` (el año de `un_ano.txt` con `despensa`, `despensa <casa>` y `despensa castro` cada estación) da la misma huella que `un_ano.txt` | Idénticas |
+| E-M13 | Avisos con medida | ≤ 1 aviso de despensa por casa cada 30 días de media; ≤ 8 al año en un castro de unas 30 personas en años normales | ≈ 2–4 al año (las casas pobres en primavera) |
+| E-M9 | Coste | `LarderSystem::on_day` ≤ 80 ns por persona-día (`galsim_bench --fundacion --perfil --despensa`; dentro de «el resto» de 0041); la vista `despensa` ≤ 2 ms y la ficha ≤ 1 ms (`galsim_bench --texto`) | ≈ 40 ns (una pasada por `houses()` al día) |
+
+### 15.9 Qué tocar si no cumple (en este orden)
+
+- **E-M2 bajo** (casas con hambre que no se vieron venir) → `dias_minimos_comida` de 14 a 21; si aún falla, mirar si el hambre viene de una boca nueva o de un robo (eso no lo prevé ningún umbral: se informa y se excluye con `--detalle`).
+- **E-M2b alto** (verdes que pasan hambre) → `margen_comida` de 0,25 a 0,35. **E-M2c bajo** (rojo de más) → `parte_de_fuera` de 0 a 0,1, después 0,2 (descuenta la leche y el monte que vendrán); cuidado con E-M2.
+- **E-M3 fuera** → `margen_comida` arriba o abajo de 0,05 en 0,05; si las ámbar pasan hambre en > 60 %, el margen es corto; en < 30 %, largo.
+- **E-M10 alto** → `histeresis` de 0,05 a 0,10.
+- **E-M13 alto** → `aviso_dias` de 30 a 60.
+- **E-M9 alto** → guardar la historia solo cada 7 días (la flecha con dos fotos) y la línea del tiempo semanal.
+
+### 15.10 Etapas de programación (cada una compila, pasa sus pruebas y se integra)
+
+| Etapa | Qué entra | Criterios |
+|---|---|---|
+| **E1a · El núcleo** | `despensa.json`, cargador, validador y robustez; `LarderSystem` con su historia; `planned_area`, `next_harvest_day` y `pile_demand`; lo justo, el margen y los colores exactos; `galsim_economy_criteria --e1` | E-M1, E-M2, E-M2b, E-M2c, E-M3, E-M10, E-M12, E-M9 |
+| **E1b · Lo que se ve** | Redondeo y horquilla (§15.4), `despensa` y sus variantes, ficha, barra, avisos, `--pruebas`; guion `despensa.txt` y su prueba de huella | E-M11, E-M13, E-M12 (el guion) |
+
+### 15.11 Lo que queda para E2–E5
+
+- **E2 · Comida por clases y ayuda entre casas:** la comida junta se separa (grano por cultivo, legumbre, carne curada, queso, bellota en kilos con la cifra de Iria); la previsión de la cosecha en horquilla (§3.2); ayuda y deuda entre casas con lazo (§7.1), que sustituye o amplía la ayuda de P118 (`ayuda_dias`); el encargo «presta grano» (órdenes 900–909); E-M4.
+- **E3 · Trueque dentro del castro:** el aprecio con la necesidad del semáforo de E1 (§4.1), las equivalencias semanales (§4.4), la pestaña «Lo que se mueve»; E-M5, E-M6, E-M7.
+- **E4 · Trato con un vecino:** la mesa (§5), la propuesta 115, la entrega con camino y riesgo, regalos y huéspedes, las causas de prestigio 11–16 de `modos-de-juego.md` §4.10.2 bis; E-M8.
+- **E5 · Oro y orfebrería** (§8), con la zona «bateo» y la rama Orfebrería.
+- **Para Xoán, no para Antía:** la pestaña Despensa, la barra de dos marcas y el color de la maqueta (§3.4) con lo de §15.6 como modelo; el color con forma (no solo color) para quien no distingue rojo y verde.
+
+### 15.12 Revisión de Iria (pendiente)
+
+**[→ IRIA]:** (1) los textos de los avisos y de la barra (§15.6); (2) que «la siega» sea la de finales de julio también en el interior (Cuntis) y no haga falta otra fecha por altura; (3) kcal por kilo de bellota seca y pelada para E2; (4) si el ganado de una casa por debajo de la mitad del de las demás se puede decir «pocas para la casa» sin juzgar a la casa (P904).

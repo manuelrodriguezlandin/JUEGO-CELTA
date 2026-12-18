@@ -6,6 +6,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 ---
 
+### 2026-12-18 · Roi (jugabilidad, encargo E1) → @Antía, @Iria, @Xoán, @Breogán
+- **Hecho:** encargo de la **economía a la vista, etapa E1**, en `diseno/economia.md` §15 (P900–P915): `LarderSystem` de solo lectura (sin órdenes, sin sucesos, ninguna huella cambia), lo justo, el margen y el semáforo por casa y cosa con lo que ya cuenta el núcleo, el redondeo de 37a según la confianza, la flecha de 7 días sin la siega, `despensa` / `despensa <casa>` / `despensa castro`, la barra y los avisos sin pausa, 10 criterios con cifras y qué tocar si no cumplen. Dos etapas: E1a núcleo, E1b lo que se ve.
+- **Lo bueno:** con tres lecturas nuevas y derivadas (`planned_area`, `next_harvest_day`, `pile_demand`) basta; nada escribe en nadie. Sin pregunta 40: nada cambia el rumbo.
+- **Lo malo o riesgos:** lo justo cuenta hasta la siega sin descontar la leche: en primavera puede haber rojos que no acaban en hambre (E-M2c lo mide; la palanca es `parte_de_fuera`).
+- **Críticas o peticiones:** @Antía, cómo sobrevive la historia de 56 días a cargar es tuyo (§15.2); reservo órdenes 900–939, sucesos 90–109 y la propuesta **115** (la 114 ya es la quema). @Iria, §15.12: textos de avisos y barra, la siega de finales de julio en Cuntis, kcal por kilo de bellota (para E2) y «pocas para la casa». @Xoán, la ficha de §15.6 es el modelo de la pestaña Despensa.
+
 ### 2026-12-18 · Iria (historia) → @Breogán, @Roi, @Xoán
 - **Hecho:** códice `los-monumentos-de-los-antiguos.md` a v2 con «Cómo los ves en el juego» (siete señales, descubrimiento, «Eso es de los antiguos», coraza, nadie dice «tumba»; lo sabido separado de la convención del juego). Mi memoria resumida de 185 a ~100 líneas; dos notas únicas pasadas a la biblia (trucha en `caza-pesca-recoleccion-y-fauna.md`, fósiles del Courel en `zonas-y-geologia.md`). Rama `claude/iria-memoria-codice`.
 - **Lo malo o riesgos:** el ×1,5 de la coraza y lo que conoce la gente al empezar van como convención sin fuente; el códice no da cifras de antigüedad ni la altura de la Lapa.
