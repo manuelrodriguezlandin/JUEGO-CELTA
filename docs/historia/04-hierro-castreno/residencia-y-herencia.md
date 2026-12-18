@@ -49,6 +49,7 @@
 | Casa que se queda sin nadie | La casa y sus campos vuelven a la comunidad; el ganado se reparte entre hijos y parientes vivos | — | Equilibrio | Sin dato. Monte y pastos comunales del castro (`sociedad-y-demografia.md` §3.3) |
 | Uso de los bienes por la viuda | Conserva la casa, los campos y el ganado mientras viva, aunque no la encabece (en el juego, «la viuda sigue usando los bienes») | — | [RECONSTRUCCIÓN] | Derecho castellano escrito en la Galicia moderna: usufructo de los bienes del marido y tutela de los hijos (Rial García y Rey Castelao 2008: 92); Lugo: usufructo si no se volvía a casar (Sobrado Correa 2001: 293) |
 | Huérfanos de padre y madre | Con el pariente más cercano que encabece una casa del castro (abuelos, hermano mayor casado, tíos); si no hay, con la comunidad (como hoy) | — | Equilibrio | Sin dato del Hierro ni de la Galicia moderna en lo leído |
+| Ganado de un niño (menor de la edad de unirse) que muere o se va con los suyos | No es suyo: su parte vuelve a la casa (madre, padre o quien la encabeza) o va con el progenitor con el que se muda; nunca pasa por su cuenta a un pariente de otra casa | — | [RECONSTRUCCIÓN] | El rebaño es de la casa (`ganado-rebanos-y-manejo.md`, Implicaciones 1). En la Galicia moderna los hijos recibían algo al casarse o a la muerte de los padres (Fernández Cortizo 2015: 220; Sobrado Correa 2001: 296), no de niños. §4.6 |
 | Herencia por hijas | Opción de partida marcada, no por defecto | — | [DEBATIDO] | Estrabón III 4, 18, sobre los cántabros (§4.1) |
 
 ## 1. La casa en la arqueología castreña
@@ -203,6 +204,13 @@ Cotobade (Pontevedra) está a unos 20 km de Cuntis: 135 km² de montaña, casi t
 
 - **[RECONSTRUCCIÓN]** En un castro de 30–70 personas con tierra abundante (la Cuntis del Hierro tendría del orden de 8 habitantes por km², frente a más de 80 en el Cotobade de 1752; cálculo propio de `parentesco-y-parejas.md` §2.5 y Fernández Cortizo 2015: 198–199), la presión que llevó al heredero único en Lugo no existía. Ojo: la correlación de San Martín que recoge Sobrado (2001: 302, n. 73) va en sentido contrario (mejora fuerte con densidad baja y exogamia de aldea, lo que serían los dos castros), así que la baja densidad no descarta el heredero único. Preferir el modelo occidental es una elección de sencillez y prudencia, no una conclusión: **la casa sigue con el hijo o la hija que se queda**, el rebaño sigue con la casa, y quien se va a otra casa o funda una nueva lleva su parte en ganado al unirse.
 - **[RECONSTRUCCIÓN]** El heredero único varón (modelo de Lugo) y la herencia por hijas (Estrabón para los cántabros; el Morrazo moderno) pueden ofrecerse como **opciones marcadas** de partida, con su explicación.
+
+### 4.6 ¿Tienen ganado los niños? (QA del ganado, G9; 18-12-2026)
+
+- **[CONSENSO]** No hay ningún dato del Hierro sobre la propiedad del ganado dentro de la casa.
+- **[RECONSTRUCCIÓN]** La biblia trata el rebaño como **de la casa** (`ganado-rebanos-y-manejo.md`, Implicaciones 1; tabla de este documento, «Ganado al morir el cabeza de casa»). Que el núcleo lo lleve por persona es una forma de contar, no una afirmación histórica. En la Galicia moderna, los hijos recibían su parte al casarse o a la muerte de los padres (Fernández Cortizo 2015: 220), y en Lugo los segundones adultos, «en ocasiones», «una ternera o alguna cabeza de ganado menor» (Sobrado Correa 2001: 296); nada de niños con animales propios que dejen en herencia.
+- **Para el juego:** la parte de un menor no es una herencia. Si muere, vuelve a la casa (lo que ya hace la cadena: madre y padre primero); si se va con su madre o su padre, va con la de ese progenitor y sigue su misma regla. No debe salir en el parte como si el niño dejara algo a nadie.
+- **Palabras:** «hermana» para una medio hermana es castellano correcto de siempre, pero esconde el lazo. Mejor **«su hermana de padre»** o **«de madre»**, que es la forma tradicional y no suena a ficha.
 
 ## 5. Viudez
 

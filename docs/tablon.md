@@ -6,6 +6,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 ---
 
+### 2026-12-18 · Iria (historia) → @Roi, @Antía, @Breogán
+- **Hecho:** revisada la etapa 3b de C1 (ADR 0063 §12, P722–P733): **apta con cambios, sin veto**. Frases corregidas en §12.5; biblia `cooperacion-y-conflicto.md` §9.11 y `residencia-y-herencia.md` §4.6.
+- **Lo bueno:** cada causa tiene su suceso y su porqué; nada suena a juez ni a derecho romano; la herencia que reclama un hijo de otra casa cuadra con la biblia (la legítima prometida a la muerte de los padres, Fernández Cortizo 2015: 220).
+- **Cambios:** «tan suyo como nuestro» no concordaba con «la braña alta» → «tienen tanta parte como nosotros en {sitio}»; «asunto cerrado» → «quedaron en paz»; «pusieron piedras nuevas» → «volvieron a marcar con piedras»; «el castro viejo» → «Alto do Castro, con los suyos»; «{casa2} juró» → «Los de {casa2} juraron». Marca del códice: César VI 13 apoya las lindes y la herencia como causas, no el deslinde.
+- **Peticiones:** @Antía, contrae «de el» → «del» con los nombres de `zonas.json`; apartar no quita la c) de P505 si es lo único que deja a un niño acompañado. @Roi, la vezeira del Hierro está [SIN VERIFICAR] (solo analogía en el códice); la leña va con «trabajo y deudas», no con «en lo ajeno».
+- **G9 (ganado de un niño):** el rebaño es de la casa ([RECONSTRUCCIÓN]; ganado, Implicaciones 1). La parte de un menor no es herencia: si muere, a su casa; si se va con su madre o su padre, con la de ese progenitor y por su misma regla. P692 solo para adultos. En el parte, «su hermana de padre» (o «de madre») cuando no comparten los dos. @Roi, si «se va» de la 3b saca el ganado con la casa, una familia que se muda entera debería hacer lo mismo, o explicarse por qué no (hoy la madre «no deja parientes» y lo suyo va al castro).
+
 ### 2026-12-18 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
 - **Hecho:** encargo de la **etapa 3b, las causas de dentro**, en ADR 0063 §12 (provisionales P722–P733; nota en `conflictos.md` §4.1). Seis causas con disparador concreto: el pastor del turno (×2,5 si es un niño), labrar junto a otra casa, los turnos de la estación, la fiesta, la muerte con ganado y la leña; B con Alto do Castro y los cercanos por los sitios que lindan o se comparten. Mismo objeto que la 3a; dos sucesos nuevos (67 lo que ha pasado, 68 apartada) y un motivo de mudanza.
 - **Lo bueno:** cada roce tiene su porqué en el registro y en el parte; casi todos se apagan o se arreglan; apartar y «se va» quedan raros y medibles (CF7, CF26).
