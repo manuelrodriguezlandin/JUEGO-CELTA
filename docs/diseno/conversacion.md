@@ -1,6 +1,6 @@
 # Conversación · Temas de charla de Una vida (propuesta para M2)
 
-**Estado:** propuesta de Roi (17-12-2026), provisional desde **P530 hasta P538** (`decisiones/provisionales.md`). Equilibrio **sin medir**: los pesos son de partida y se ajustan con las métricas de §8. Las frases son de muestra y **las revisa Iria antes de entrar** (P457).
+**Estado:** propuesta de Roi (17-12-2026), provisional desde **P530 hasta P538** (`decisiones/provisionales.md`). **Encargo de M2 para Antía en §12 y umbrales de las condiciones en §13 (Roi, 18-12, P785–P795).** Equilibrio **sin medir**: los pesos son de partida y se ajustan con las métricas de §8. Las frases son de muestra y **las revisa Iria antes de entrar** (P457).
 **Se apoya en:** 0052 §3 y 0054 §5 (pregunta 22 a: charla cotidiana e inesperada, inspirada en *Kingdom Come: Deliverance II*), P453–P457 (`modos-de-juego.md` §10), P474 y P500 (quién se acerca y con qué frecuencia), P501 (qué charla corta el tiempo), la guía de habla de Iria (`historia/guia-de-habla.md`) y lo que el núcleo ya registra (`event_kinds.hpp`).
 **Es parte de** `modos-de-juego.md` §10 (enlace en §10.7). Lo que aquí no se toca (maneras de convencer, rumores que se deforman, la tabla larga de lo inesperado de §10.3, la charla del fuego) sigue como está y llega después.
 
@@ -345,3 +345,135 @@ Un archivo propio en vez de crecer `vida.json`: la charla tendrá muchas plantil
 ## 11. Preguntas para el director
 
 Ninguna bloquea: todo va como provisional (P530–P538) y se le enseña en la demo de M2 jugando una semana de Una vida. Si quiere decidirlo antes, la única de rumbo sería si la charla debe poder mover la confianza que decide la asamblea (P532); la recomendación es que sí, con tope.
+
+## 12. Encargo M2 (Roi, 18-12-2026; P785–P795)
+
+**Orden:** M2 va después de la etapa 4 de C1 y antes del monte (0060, «a y luego b»). Todo lo de aquí es detalle sobre provisionales (P530–P538, P585–P591, P695–P701) y no necesita al director. Equilibrio **sin medir**: lo mide Antía con §12.5 y, si algo no cumple, se mueve el parámetro que dice §12.6 antes de tocar reglas.
+
+### 12.1 Qué entra y qué no
+
+- **Entra:** los temas 0–9 de §4 con el banco de Iria (`conversacion-frases.md`, 49 plantillas, 1j incluida), las condiciones de su §12 con los umbrales de §13 de aquí, la «habladora» (§3), lo que sabes (§7.2), los compromisos (§7.3), el perdón (§7.4), la confianza con tope (§7.1), los cortes de §6 y la fase de la luna (P695).
+- **Entra si llegan las frases a tiempo (M2b, P793–P794; cada plantilla entra cuando tiene sus 6 textos revisados, como 1j, sin frenar el resto):** el tema 7 leído de «lo que ha pasado» de los conflictos de dentro, el tema 10 «Un pleito entre casas» y los cuatro del ganado de la casa (§13.3).
+- **No entra:** rumores que se deforman (P455), el panel «Lo que se dice» de El común, la charla del fuego, las maneras de convencer, el olvido de una habilidad (P700) y nada que mueva un conflicto (ponerse de parte es la orden 831, etapa 5 de C1).
+
+### 12.2 Datos
+
+- **`data/charla.json`** con el esquema de §8.1 (P537): `parametros` (los de §8.1 y los umbrales de §13, todos `certeza: "equilibrio"`), `temas` (códigos 0–9 fijos, el 10 al final con M2b), `plantillas` con sus textos del banco (una condición por texto, `"si"`), `con_haz` (lista de actividades para `actividad_con_haz`) y `condiciones` no hace falta: la lista cerrada vive en el cargador y en su gemela del validador.
+- `p_charla` (0,7, P582) y `charlas_que_cortan` (1) **pasan** de `vida.json` a `charla.json`; `vida.json` deja de tenerlos (el cargador de la vida los lee de la charla; una partida guardada no cambia).
+- **`asamblea.json`:** cada propuesta lleva `corta` («lo del muro») para `{propuesta}`.
+- **Validador:** nombres de condición de la lista cerrada; ≥ 6 textos por plantilla sin condición o con la de la propia plantilla (salvo 2b, P701); exactamente 3 respuestas por tema (o variante «contigo»), una `por_defecto`; la lista de la guía de habla §3.8 (error y aviso; «mas» solo sin tilde, punto 10 de Iria); ninguna cifra en los textos.
+
+### 12.3 Núcleo
+
+- **Todo en `LifeSystem`** (sigue siendo el último de su línea y sin estado en El común). Lee y no escribe en nadie; los cambios de confianza van, como hoy, por `kTrustChange`.
+- **Azar:** flujo nuevo `TALK` (por persona llevada y día) para el par (persona, tema), la plantilla y el texto; la «habladora» es función pura de la semilla y la persona en ese mismo flujo, uniforme de −1 a +1, sin estado ni huella (como `DeathCauseTable`).
+- **Candidatos:** cada día, del registro del día, la vida apunta solo los sucesos que son fuente de un tema (lista corta con su día y lo que haga falta para sus condiciones, copiado en ese momento: el umbral de la cosecha o de la casa se fija el día del suceso) y la poda por vigencia. Nada que recorra a toda la población por persona (0029, 0041): las condiciones que leen a la casa (`FoodSystem::houses`) se miran **una vez al día como mucho y solo si sale una plantilla que las usa**.
+- **Lo que hay que añadir en otros sistemas (derivado, sin estado, fuera de la huella; ninguna huella de oro cambia):**
+  1. `FoodSystem::harvested_today()` → (casa, cultivo, kg, kg esperados = hectáreas × `rendimiento_por_hectarea`), porque la superficie se pone a cero al cosechar (cosecha buena o mala, §13).
+  2. `ConstructionSystem`: las obras que hoy necesitaban material del montón y no lo encontraron (4g, 9c).
+  3. Fase de la luna (P695): función pura del día, ciclo de 29,53 días, en `weather.hpp`; condiciones `luna_nueva` (días 0–2 del ciclo) y `luna_llena` (días 14–16).
+- **Órdenes (de la línea 600–619):** **607 `kTalkAnswer`** (p0 número de la charla del día, p1 respuesta 1–3), del día que se vive, como 600–606. Sin respuesta antes de dormir vale la de por defecto (no hace falta orden).
+- **Sucesos (de los libres 33–39):** **33 `kTalk`** (sujeto quien habla, objeto la persona o casa de la que se habla, valor tema | plantilla << 8 | texto << 16 | franja << 24), **34 `kTalkAnswer`** (sujeto tu persona, objeto quien habló, valor respuesta | efecto << 8) y **35 `kPromise`** (sujeto tu persona, objeto con quién, valor qué | estado << 8: abierto, cumplido, incumplido). El abordaje sigue siendo el 32 con el motivo 6.
+- **Causas de confianza nuevas (`trust_cause`, solo añadir):** 7 charla, 8 compromiso cumplido, 9 compromiso incumplido, 10 perdón. El tope de §7.1 (+2 por casa cada 7 días) solo cuenta la 7.
+- **Guardar:** lo que sabes (≤ 32), los compromisos (≤ 3), lo dicho en 7 días, las respuestas «no» al motivo comida (30 días, para `tras_un_no`) y los candidatos vivos van al bloque de la vida (sube su versión; uno de antes carga sin nada de eso).
+- **Rendimiento:** dentro de «el resto» de 0041 (≤ 100 ns por persona-día), medido con `galsim_bench --fundacion --vida`.
+
+### 12.4 Texto (`galsim_texto --modo vida`)
+
+La charla que corta sale como en §2 y se responde con el número; las otras, como línea con `(hablar <persona>)` y respuesta pendiente hasta dormir. `sabes` lista lo que sabes con su grado y `hoy` los compromisos. En `--pruebas`, cada charla enseña su tema, plantilla, condición elegida y el umbral con su cifra (para que Uxía pueda comprobar §13 jugando).
+
+### 12.5 Criterios (`galsim_life_criteria --charla`; 20 semillas × 2 años, respuestas por defecto y al azar)
+
+Los de §8.2 (CH1–CH5, CT6–CT11) con estos objetivos, y además:
+
+| Código | Qué mide | Objetivo |
+|---|---|---|
+| CH5 | Cortes totales al día en Una vida | 1–3 (con temas; P611 pedía 0,8–3 sin ellos) |
+| CH8 | Charlas de la propia casa | ≤ 40 % (P611) |
+| CT6 | R2, cosas al día | 2–6 (vuelve del 1,5 de P587) |
+| CT12 | Cobertura: cada condición de la lista cerrada sale verdadera al menos una vez en las 40 partidas-año | Todas salvo las de «sin dato aún» de §13 (`causa_violencia`, `propone_tu_persona`) |
+| CT13 | Reparto de los umbrales (§13): bellota buena / mala (de los años); cosecha buena / mala (de los `kHarvest`); comida bien / justa / no llega (de las réplicas); obra empezada / a medias / casi (de las réplicas); callada, habladora, audaz, tímida (de las personas) | 25–40 % / 20–35 %; 15–35 % / 5–35 %; cada una ≥ 5 %; cada una ≥ 10 %; cada una 25–35 % |
+| CT14 | Ningún texto con condición de carácter dicho por alguien que no la cumple | 0 |
+
+Siguen cumpliendo los de antes: R1 (8–20 al año), CH6–CH11, AY1–AY7, CE1–CE4, CU1–CU2 y PA1.
+
+### 12.6 Frecuencia esperada y qué tocar si no cumple (sin medir)
+
+- **Charlas con tema:** 1,0–1,4 al día (con `p_charla` 0,7 y unas dos franjas libres con alguien cerca); **sin tema** < 15 % (CH1); **cortes por charla** ≈ 1 al día más lo grave (unas 2–4 veces al mes).
+- **Reparto aproximado:** tiempo y cosecha 20–30 %, obra 10–15 %, enfermos y hambre 10–15 %, peticiones 15–30 %, chisme 8–12 %, encargos 5–10 %, asamblea ≈ 5 %, uniones, nacimientos y muertes ≈ 5 %, quejas 3–6 % (con M2b, quejas y pleitos 6–10 %).
+- **Fuentes al año en Castrolandín** (para comprobar que hay de qué hablar): unos 290 sucesos propios (`modos-de-juego.md` §7.2), 4 asambleas, 1 año de bellota, unos 3,4 «lo que ha pasado» de dentro (0063 §12.2), 1–2 días de matanza con 75 o 76 y alguna dote.
+- **Si no cumple, en este orden:** CH2 (un tema > 35 %) → bajar el peso de ese tema (el 9, de 1,1 a 0,8; el 1, de 1,0 a 0,8); CT6 < 2 → `p_charla` a 0,8; CH5 > 3 → `p_charla` a 0,65 (P582); CT13 fuera → mover el umbral de §13 que falle, no la regla.
+
+## 13. Umbrales de las condiciones (Roi, 18-12-2026; P785–P792)
+
+**Estado de cada una:** **hay** (el dato existe hoy en el núcleo), **nuevo en M2** (lo crea M2 en la vida), **derivado** (falta un dato derivado pequeño en otro sistema, §12.3), **sin dato aún** (mientras tanto, la condición es siempre falsa; el validador la acepta y sus textos no salen). Cifras en `charla.json` con el nombre que va entre paréntesis.
+
+### 13.1 Las 62 condiciones del banco (y las dos de la luna)
+
+| Condición | Regla exacta (umbral) | Dato del núcleo | Estado |
+|---|---|---|---|
+| `callada` / `habladora` | habladora ≤ −0,4 / ≥ +0,4 (`umbral_habladora` 0,4): unos 30 % de la gente cada una | «habladora» (§3), flujo `TALK` | Nuevo en M2 |
+| `audaz` / `timida` | audacia ≥ +0,4 / ≤ −0,4 (`umbral_audacia` 0,4): 30 % cada una | `AssemblySystem::boldness_of` (uniforme −1..+1) | Hay |
+| (las cuatro de carácter) | **Filtro**, y además el texto que la cumple pesa ×3 (`peso_texto_caracter`) en el sorteo de su plantilla, para que el carácter se note | — | — |
+| `en_siega` | El plan de hoy de quien habla tiene `segar_trillar` (3) en alguna franja de día **y** el mes es VII–IX (`siega_invierno` y `cosecha_mijos` de `calendario.json`) | `AgendaSystem::expected` | Hay |
+| `en_siembra` | Ídem con `sembrar_escardar` (2) y mes III–VI o X–XI | `AgendaSystem::expected` | Hay |
+| `tras_siembra` | Hoy está entre una fecha de siembra (haba 1-IV, mijos 20-V, invierno 25-X) y 30 días después (`dias_tras_siembra` 30, «una luna») | `FoodParams::day_sow_*` | Hay |
+| `en_primavera`, `en_otono`, `otono_invierno` | Estación astronómica del día | `season_of` (`calendar.hpp`) | Hay |
+| `helada_tardia` | Suceso C en el tiempo de este año agrícola | `FoodSystem::weather().has(C)` | Hay |
+| `mijo_sembrado` / `panizo_sembrado` | La casa de quien habla tiene superficie > 0 de mijo / panizo | `HouseFood::area_m2` | Hay |
+| `cultivo_escanda` | Cultivo del `kHarvest` = escanda | objeto del suceso 12 | Hay |
+| `cosecha_buena` / `cosecha_mala` | r = kg / (hectáreas × `rendimiento_por_hectarea`) **≥ 1,05** / **≤ 0,80** (`cosecha_buena` 1,05, `cosecha_mala` 0,80). Sin sucesos del tiempo solo hay ruido (σ 0,10): sale «buena» en 3 de cada 10 cosechas limpias y «mala» casi nunca; con lluvia en la siega (×0,6–0,68) o temporal (×0,6), «mala» casi siempre | `harvested_today()` | Derivado (mientras: 1d sale sin coletilla) |
+| `bellota_buena` / `bellota_mala` | Valor de `kAcornYear` **≥ 125** / **≤ 60** (`bellota_buena` 1,25, `bellota_mala` 0,60). El factor es uniforme 0,1–1,8: 32 % de años buenos, 29 % malos y 39 % normales, en los que 1j no sale | suceso 46 | Hay |
+| `comida_no_llega` / `comida_va_justa` / `comida_va_bien` | S = semanas hasta la próxima siega (31-VII, `fecha_cosecha_invierno`); semanas de la casa < S / entre S y M / ≥ M, con M = máx(1,25 × S, S + `margen_escasez_semanas`) (`comida_margen` 0,25). Es **el semáforo de lo justo y el margen** de `economia.md` §3.1 (P672): cuando exista, una sola función para los dos | `HouseFood::weeks_x10` | Hay |
+| `mal_de_pecho` | `health` de la persona = mal de pecho | `NeedsSystem::person` | Hay |
+| `catarro_sin_mal_de_pecho` | En cama (`bedridden`) sin mal de pecho (de plantilla, P701) | `NeedsSystem` | Hay |
+| `alguien_cuida` | Alguien de su casa la cuidó el último día (`PersonNeeds::cared`; un día de retraso, vale) | `NeedsSystem::person` | Hay |
+| `se_saltan_comidas` | Algún miembro de la casa comió menos que la ración de la casa (`ate_pct` < `ration_pct`): perdió una comida, no solo raciona | `FoodSystem::ate_pct`, `HouseFood::ration_pct` | Hay |
+| `casa_con_bellota` | Bellota de la casa ≥ 1 semana de su comida (`bellota_casa_semanas` 1) | `HouseFood::acorns`, `need_day` | Hay |
+| `hay_menores_en_casa` | Algún miembro con menos de `edad_trabajo` | agenda | Hay |
+| `tras_simiente_comida` | `kSeedEaten` de esa casa en los últimos 60 días (`simiente_dias` 60, como el `shortage` de la casa) | suceso 14 | Hay |
+| `tu_casa_encabezas` | Tu persona es la cabeza de su casa (0030) | `AssemblySystem::head_of` | Hay |
+| `criatura_vive` | El recién nacido vive al día siguiente | `People` | Hay |
+| `union_con_otro_castro` | La mudanza de la unión (`kMove`, motivo unión) cruza de castro | suceso de mudanza | Hay (el 60, `kNeighbourMarriage`, no se registra aún; cuando se registre se lee también) |
+| `hablas_con_la_pareja`, `tiene_pariente_en_castro`, `mayor_60`, `menor_de_un_ano`, `contagiado_adulto` | Tal como dice el banco | `People`, `kinship` | Hay |
+| `causa_fondo_mayor` / `causa_fondo_menor` | Causa de fondo con 55 años o más / menos | `death_cause` | Hay |
+| `causa_parto_criatura_vive` / `_muere` | Muerte en el parto y el recién nacido de ese parto vive / ha muerto cuando sale la charla | `death_cause`, `People` | Hay |
+| `causa_hambre`, `causa_mal_de_pecho` | Causa de la muerte | `death_cause` | Hay |
+| `causa_violencia` | Causa violencia | `death_cause::kViolence` (reservada) | **Sin dato aún** hasta que la etapa 4 mate por herida; mientras, falsa |
+| `casa_habitable` / `casa_acabada` | `kHousing` 4 / 5 | suceso 20 | Hay |
+| `obra_empezada` / `obra_a_medias` / `obra_casi_acabada` | Avance de la obra < 250 / 250–749 / ≥ 750 milésimas (`obra_a_medias` 250, `obra_casi` 750) | `ConstructionSystem::progress` | Hay |
+| `propone_tu_persona` | La propuesta en cola es de tu persona | — | **Sin dato aún:** en Una vida las propuestas son órdenes de organizador y el modo las veta; mientras, falsa (esas dos razones no salen) |
+| `zona_lena` … `zona_piedra_barro` | Tipo de la zona (o del turno) | `zone_code` | Hay |
+| `tras_un_no` | Tu persona respondió «no» al motivo comida de esa casa en los últimos 30 días (`no_comida_dias` 30) | respuestas guardadas por la vida | Nuevo en M2 (hoy el motivo comida no deja respuesta) |
+| `casa_sin_escasez` | `HouseFood::shortage` falso | `FoodSystem::houses` | Hay |
+| `pariente_con_menos_nivel`, `no_palabra` | Nivel y código de la habilidad | `SkillsSystem` | Hay |
+| `lo_vio` / `se_dice` | Grado de lo que sabe quien habla: estaba en el sitio y la franja, o es de la casa / se lo contaron | lo que sabes (§7.2) | Nuevo en M2 |
+| `actividad_con_haz` | La actividad de la ayuda está en `con_haz` de `charla.json` (leña, matorral, cubierta) | agenda | Hay |
+| `luna_nueva` / `luna_llena` (P695) | Días 0–2 / 14–16 del ciclo de 29,53 días | fase de la luna (§12.3) | Nuevo en M2 |
+
+### 13.2 Umbrales de las plantillas (cuándo hay tema)
+
+| Plantilla | Cuándo sale | Dato |
+|---|---|---|
+| 1a `tiempo_lluvia` | Lluvia o temporal en 2 o más franjas de día, o temporal en una (`lluvia_franjas` 2); el orballo solo no cuenta (en Galicia sería todos los días); fuera de `en_siega` | `weather_today` |
+| 1b `siega_lluvia` | La misma lluvia en un día `en_siega`, o el suceso E | `weather_today`, `kWeather` |
+| 1c `helada` | Helada al alba | `weather_today().frost` |
+| 1i `faena` | Faltan 14 días o menos (`faena_dias` 14) para el primer día del mes de una tarea de `calendario.json` (las siembras, la siega, la cosecha de mijos) o para `fecha_bellota` o `fecha_matanza`; peso del tema × 0,3 | calendario, comida |
+| 2e `hambre_persona` | Hambre de `hambre_baja_dias` (7) días o más; grave (§6) desde `hambre_media_dias` (21) | `NeedsSystem`, `comida.json` |
+| 4g `obra_falta_material`, 9c `pedir_carga` | Una obra de la casa necesitaba hoy material del montón y no lo encontró | derivado (§12.3); mientras, no salen |
+| 7a `turnos_zona` | «Lo que ha pasado» (67) con causa trabajo, de los conflictos de dentro (P792): la vida no cuenta turnos por su cuenta | suceso 67 |
+| 7b `no_comida` | `tras_un_no`, o una casa con `kFoodShortage` 14 días o más (`escasez_sin_ayuda_dias` 14) sin `kFoodHelp` mientras otra está en `comida_va_bien` (se queja de la de más semanas) | sucesos 13, 16; `houses` |
+| 7d `poco_fiesta` | `kFeast` de esa casa < 0,6 de su parte (necesidad diaria × días de la fiesta; `fiesta_parte_min` 0,6, el mismo corte que `trabajo_parte_min`). Raro: una casa solo da menos si no le queda comida | suceso 15 |
+| 8d `chisme_agotamiento` | 2 `kExhaustion` de la misma persona en 14 días | suceso 26 |
+| 9b `pedir_obra` | Obra de la vivienda de su casa con tarea disponible y 1 persona de la casa o ninguna en ella el día anterior (`pocos_brazos` 1) | `ConstructionSystem::today` |
+| 9d `pedir_lena` | `kFirewood` de la leñera corta (`kWoodRun`) o fuego pobre de esa casa (`kWoodPoor`) | suceso 45 |
+
+### 13.3 Temas nuevos de los conflictos de dentro y del ganado de la casa (M2b; P793–P794, frases [→ IRIA])
+
+**Por qué:** los conflictos de dentro (3b) anotan «lo que ha pasado» aunque nadie se queje (0063 §12.1.2). Lo que nadie dice en voz alta **solo se puede saber charlando**: es justo lo que la charla debe aportar (información imperfecta) y prepara la etapa 5 (ponerse de parte, 831). Y el ganado de la casa (P692–P694, P741, P747) da noticias del otoño que hoy nadie comenta.
+
+**Tema 7 desde «lo que ha pasado» (67).** Una plantilla por causa de dentro: 7a turnos (causa trabajo, con las frases que ya hay), **7h `ganado_en_sembrado`** (ganado en lo ajeno), **7i `lindes`**, **7j `rina_fiesta`** (injurias), **7k `herencia_reclamada`** y **7l `lena_de_mas`** (leña en lo ajeno). Condiciones nuevas **`con_queja` / `sin_queja`** (`grievance_complained`). Sin queja, solo lo trae alguien de la casa ofendida (lo cuenta en confianza: «Mi padre dice que lo dejemos estar»); con queja, también sus parientes. Vigencia 14 días. Respuestas, las de «entre casas».
+
+**Tema 10 `pleito`, «Un pleito entre casas» (código 10, al final).** De los sucesos 52, 54, 55 y 68 de escala A (y, con los vecinos, 61 y 62). Plantillas: **10a `pleito_abierto`**, **10b `pleito_arreglado`** (arreglo, compensación, deslinde), **10c `pleito_sin_arreglo`** (se apaga, juramento, ruptura), **10d `pleito_a_golpes`** (pelea, sin detalles de heridas), **10e `casa_apartada`** (68 al empezar), **10f `casa_se_va`** (se va); y, cuando los vecinos estén en el texto (etapa 4), **10g `robo_ganado`** (62 a una casa nuestra) y **10h `robo_vecinos`** (62 con sujeto 0, noticia). Inesperado; **corta si tu casa es una de las dos**. Quién: de una de las dos casas × 2, pariente de una × 1,5. Peso 1,3; vigencia: abierto, mientras dure y 7 días; cerrado, 14. Respuestas: 1 «¿Y vosotros de parte de quién estáis?» → **sabes** de qué lado está su casa; 2 «Que lo arreglen entre parientes» → confianza +1 si su casa es parte (dentro del tope); 3 «No me meto» (por defecto) → nada. Nada de esto mueve el conflicto en M2.
+
+**Ganado de la casa.** **1k `matanza_corta`** (75 del castro: se rehace el rebaño, se mata menos) y **1l `matanza_larga`** (76: sobran cabezas), vigencia 7 días desde el día de la selección o la matanza; coletilla de 3b **`con_dote`** (74 de salida el día de la unión: «se lleva unas cabras»; sin cifras, la especie con palabras); **8g `chisme_herencia`** (73 con `kToKin` o `kToCastro`: el ganado de un muerto fue a una casa que no es la de siempre; nunca la parte de un menor, P747).
