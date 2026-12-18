@@ -80,6 +80,10 @@ bool all_feminine(const Heads& heads) {
 std::string de(const std::string& who) { return who.starts_with("el ") ? "del " + who.substr(3) : "de " + who; }
 std::string to(const std::string& who) { return who.starts_with("el ") ? "al " + who.substr(3) : "a " + who; }
 
+// The people of a place named in the singular, so the plural verbs agree:
+// «el castro viejo» -> «los del castro viejo» (Iria, 18-12-2026).
+std::string people(const std::string& who) { return who.starts_with("los ") ? who : "los " + de(who); }
+
 std::string capital(std::string s) {
     if (!s.empty() && s[0] >= 'a' && s[0] <= 'z') s[0] = static_cast<char>(s[0] - 'a' + 'A');
     return s;
@@ -96,7 +100,7 @@ std::string TextGame::conflict_event_line(const Event& e) const {
     const Conflict* c = conflicts_->get(id);
     if (c == nullptr) return {};
     const auto& who = neighbours_->neighbours().neighbours;
-    const std::string fuera = who[c->neighbour].speech;
+    const std::string fuera = people(who[c->neighbour].speech);
     // {casa}: «la casa de» + who heads it today (its own name if it is gone).
     std::string casa;
     if (c->house != kNobody) {
@@ -116,7 +120,7 @@ std::string TextGame::conflict_event_line(const Event& e) const {
         return "Dicen que " + fuera + " se llevaron ganado " + de(who[c->complainant].speech) + ".";
     }
     if (e.kind == event_kind::kNeighbourMediation) {
-        return capital(who[e.object].speech) + " se ofrecen a hablar entre " + casa + " y " + fuera + ".";
+        return capital(people(who[e.object].speech)) + " se ofrecen a hablar entre " + casa + " y " + fuera + ".";
     }
     if (c->cause == conflict_code::kCauseTheft) {
         if (e.kind == event_kind::kConflictOpened) return capital(casa) + " reclama " + to(fuera) + " " + lo + " que se llevaron.";
@@ -128,13 +132,13 @@ std::string TextGame::conflict_event_line(const Event& e) const {
             case conflict_code::kCompensation: {
                 std::string line = capital(fuera) + " devolvieron " + lo + " a " + casa + " y dieron " + some_heads(c->offence) +
                                    " por la ofensa";
-                if (c->mediator != conflict_value::kNoNeighbour) line += ", con " + who[c->mediator].speech + " de por medio";
+                if (c->mediator != conflict_value::kNoNeighbour) line += ", con " + people(who[c->mediator].speech) + " de por medio";
                 return line + ".";
             }
             case conflict_code::kOath:
                 return capital(fuera) + " juraron que no fueron ellos; " + lo + " " + back + ".";
             case conflict_code::kFight: {
-                const std::string them = all_feminine(stolen) ? "las" : "los";
+                const std::string them = all_feminine(stolen) ? "ellas" : "ellos";
                 if (n == 1) {
                     return "Los de " + casa + " y sus parientes fueron a por " + (all_feminine(stolen) ? "ella" : "él") +
                            " y " + (all_feminine(stolen) ? "la" : "lo") + " trajeron. " + capital(fuera) + " no lo olvidarán.";
@@ -156,10 +160,10 @@ std::string TextGame::conflict_event_line(const Event& e) const {
             return capital(casa) + " dio " + some_heads(c->paid) + " " + to(fuera) + " " + blows +
                    (c->missing > 0 ? "; no tenían con qué pagarlo todo." : ".");
         }
-        // Not in Iria's list (§11.4): to her review.
+        // Antía's lines, reviewed by Iria (18-12-2026).
         case conflict_code::kFadeAway: return "Lo de los golpes con " + fuera + " se queda así.";
         case conflict_code::kAgreement: return capital(casa) + " y " + fuera + " hablaron lo de los golpes; queda arreglado.";
-        case conflict_code::kOath: return capital(casa) + " juró ante " + fuera + " que no hubo más golpes de la cuenta.";
+        case conflict_code::kOath: return "Los de " + casa + " juraron ante " + fuera + " que no hubo más golpes de la cuenta.";
         case conflict_code::kFight:
             return capital(fuera) + " no se dan por pagados de los golpes: vendrán a por ganado.";
         case conflict_code::kBreak: return "Con " + fuera + " ya no hay trato desde lo de los golpes.";
