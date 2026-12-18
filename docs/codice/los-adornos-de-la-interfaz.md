@@ -29,7 +29,7 @@ Las dos posturas coinciden en lo que importa para el juego: hacia el 300 a. C. n
 
 ## Licencias creativas
 
-- **Usar motivos del final de la cultura castreña desde el año 1** de la partida. El director pidió un «ambiente celta» para los menús (decisión 0072) y lo hemos traducido a decoración castreña documentada: adorna el marco del juego, no el mundo, donde no aparece hasta su tiempo.
+- **Usar motivos del final de la cultura castreña desde el año 1** de la partida. El director pidió un «ambiente celta» para los menús (decisión 0072) y lo hemos traducido a decoración castreña documentada: adorna el marco del juego, no el mundo, donde no aparece hasta su tiempo. El director aprobó esta licencia el 18-12-2026 («sí puedes usar la decoración de piedra y oro»; decisión 0072, punto 9).
 - **Las volutas de las nubes** del mapa y de los menús son una convención de dibujo para lo desconocido, no un motivo castreño.
 - **Lo que no usamos, a propósito:** las esvásticas, rectas o curvas, son castreñas, pero hoy se leen como el símbolo nazi y en un menú no hay tiempo de explicarlo; por eso no son adorno y se explican aquí. Tampoco usamos trisqueles angulosos, sino de brazos redondeados como los de la piedra.
 

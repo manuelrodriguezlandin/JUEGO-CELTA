@@ -32,3 +32,7 @@ Lo que hoy se tiene por «estilo celta» (los nudos entrelazados) es arte irland
 6. **El nombre de cada castro, centrado justo debajo de su dibujo** (no desplazado con una línea de puntos): que nunca quede un nombre entre dos castros.
 7. **Filtro del mapa:** una opción para quitar y poner capas (nombres de los castros, señales de los antiguos, rótulos de «dicen que…», rastros, zonas, caminos…), para ver solo lo que interese.
 8. **Portada:** se queda el estilo nuevo, pero **fuera las nubes alrededor de la lámina**; un marco, sí, pero otro. El estudio prepara varias propuestas de marco para que elija.
+
+## Licencia aprobada (18-12, tarde)
+
+9. **Decoración de piedra y oro en los menús como licencia creativa.** Esos motivos son de los siglos II a. C.–I d. C. y del sur, posteriores al inicio de la partida (300 a. C.); solo adornan el marco del juego, no el mundo. Pregunta del estudio con dos opciones (a, usarla como licencia explicada en el códice ★; b, solo adornos anteriores al 300 a. C.). El director: «si puedes usar la decoracion de piedra y oro» → a. Queda explicada en el códice (`codice/los-adornos-de-la-interfaz.md`, «Licencias creativas»).
