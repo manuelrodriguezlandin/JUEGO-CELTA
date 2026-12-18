@@ -83,6 +83,9 @@ TEST_CASE("Life: the same seed lives the same Una vida, and nobody else's chance
     FoundingSetup a = founding(42, play_mode::kLife);
     FoundingSetup b = founding(42, play_mode::kLife);
     FoundingSetup common = founding(42, play_mode::kCommon);
+    // The chats of M1 (no topics, no promises): the approaches only tell. M2 has its own test.
+    a.life->set_talk_enabled(false);
+    b.life->set_talk_enabled(false);
     // P594: in Una vida the community marks the help's zones on the first
     // day; El común compares with the same zones marked by the player.
     for (const OrderRequest& r : common.zones->suggested(*common.world, common.founded, common.world->days_elapsed() + 1)) {
@@ -329,6 +332,7 @@ TEST_CASE("Life: a hand is asked by whoever is with her, at a task of the list, 
 
 TEST_CASE("Life: the cuts of a day: who came, and the eve of the assembly in El común") {
     FoundingSetup s = founding(42, play_mode::kLife);
+    s.life->set_talk_enabled(false);  // the cuts of M1 (M2: test_talk.cpp)
     World& w = *s.world;
     const PersonId led = first_leadable(s);
     REQUIRE(w.submit_order(order(w, order_kind::kPersonLead, led)) != kNoOrder);
@@ -444,6 +448,7 @@ TEST_CASE("Life: chats once a person and day, not again within 3 days, one of th
     std::size_t house_chats = 0;
     for (const std::uint64_t seed : {42ULL, 7ULL}) {
         FoundingSetup s = founding(seed, play_mode::kLife);
+        s.life->set_talk_enabled(false);  // the chats without topic of M1 (P585-P588)
         World& w = *s.world;
         const PersonId led = first_leadable(s);
         REQUIRE(w.submit_order(order(w, order_kind::kPersonLead, led)) != kNoOrder);

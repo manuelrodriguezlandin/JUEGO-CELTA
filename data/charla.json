@@ -1,0 +1,1771 @@
+{
+ "esquema": "charla",
+ "version": 1,
+ "descripcion": "Temas de charla de Una vida (M2; docs/diseno/conversacion.md §8.1, §12, §13; P530-P538, P695-P701, P785-P795). Textos del banco de Iria (conversacion-frases.md), generados con tools/charla_desde_frases.py. Todo el equilibrio es provisional y sin medir salvo lo que diga galsim_life_criteria --charla.",
+ "fuentes_textos": "docs/diseno/conversacion-frases.md",
+ "registros": [
+  {
+   "id": "p_charla_sin_tema",
+   "valor": 0.1,
+   "unidad": "probabilidad",
+   "certeza": "equilibrio",
+   "nota": "Si no hay ningún tema candidato, alguien comenta algo sin contenido (§3)."
+  },
+  {
+   "id": "max_peticiones_dia",
+   "valor": 1,
+   "unidad": "peticiones",
+   "certeza": "equilibrio",
+   "nota": "Peticiones nuevas al día, como mucho (§3)."
+  },
+  {
+   "id": "mult_casa",
+   "valor": 2.0,
+   "unidad": "factor",
+   "certeza": "equilibrio",
+   "nota": "Quien habla es de tu casa (§3)."
+  },
+  {
+   "id": "mult_pariente",
+   "valor": 1.5,
+   "unidad": "factor",
+   "certeza": "equilibrio",
+   "nota": "Pariente cercano: kinship con generaciones sumadas <= 3 (§3)."
+  },
+  {
+   "id": "mult_ya_sabido",
+   "valor": 0.2,
+   "unidad": "factor",
+   "certeza": "equilibrio",
+   "nota": "Tu persona ya lo sabe (§3)."
+  },
+  {
+   "id": "mult_mayor",
+   "valor": 1.5,
+   "unidad": "factor",
+   "certeza": "equilibrio",
+   "nota": "Tema 1: quien habla tiene 50 años o más (§5.1)."
+  },
+  {
+   "id": "mult_afectado",
+   "valor": 2.0,
+   "unidad": "factor",
+   "certeza": "equilibrio",
+   "nota": "Quien habla es de la casa del suceso (§5)."
+  },
+  {
+   "id": "mult_confianza",
+   "valor": 1.5,
+   "unidad": "factor",
+   "certeza": "equilibrio",
+   "nota": "Tema 7 con confianza baja, tema 8 con confianza alta (§5.7, §5.8)."
+  },
+  {
+   "id": "mult_faena",
+   "valor": 0.3,
+   "unidad": "factor",
+   "certeza": "equilibrio",
+   "nota": "Peso del tema 1 en la plantilla 1i (§13.2)."
+  },
+  {
+   "id": "mult_obra_sin_suceso",
+   "valor": 0.3,
+   "unidad": "factor",
+   "certeza": "equilibrio",
+   "nota": "Obra abierta sin suceso (§5.4)."
+  },
+  {
+   "id": "dias_sin_repetir",
+   "valor": 7,
+   "unidad": "dias",
+   "certeza": "equilibrio",
+   "nota": "Mismo tema y asunto en estos días: peso 0 (§3)."
+  },
+  {
+   "id": "tope_confianza_charla",
+   "valor": 2,
+   "unidad": "puntos",
+   "certeza": "equilibrio",
+   "nota": "Subida máxima por charlas, por casa, cada dias_sin_repetir (§7.1)."
+  },
+  {
+   "id": "max_sabido",
+   "valor": 32,
+   "unidad": "cosas",
+   "certeza": "equilibrio",
+   "nota": "Lo que sabe tu persona, como mucho (§7.2)."
+  },
+  {
+   "id": "dias_memoria",
+   "valor": 60,
+   "unidad": "dias",
+   "certeza": "equilibrio",
+   "nota": "Se olvida a los (§7.2)."
+  },
+  {
+   "id": "dias_memoria_agravio",
+   "valor": 180,
+   "unidad": "dias",
+   "certeza": "equilibrio",
+   "nota": "Los agravios contigo (§7.2)."
+  },
+  {
+   "id": "max_compromisos",
+   "valor": 3,
+   "unidad": "compromisos",
+   "certeza": "equilibrio",
+   "nota": "Abiertos a la vez (§7.3)."
+  },
+  {
+   "id": "confianza_cumplir",
+   "valor": 2,
+   "unidad": "puntos",
+   "certeza": "equilibrio",
+   "nota": "Compromiso cumplido (§7.3)."
+  },
+  {
+   "id": "confianza_incumplir",
+   "valor": -2,
+   "unidad": "puntos",
+   "certeza": "equilibrio",
+   "nota": "Compromiso incumplido (§7.3)."
+  },
+  {
+   "id": "dias_perdon",
+   "valor": 30,
+   "unidad": "dias",
+   "certeza": "equilibrio",
+   "nota": "El mismo agravio en estos días: pedir perdón no devuelve nada (§7.4)."
+  },
+  {
+   "id": "dias_misma_frase",
+   "valor": 10,
+   "unidad": "dias",
+   "certeza": "equilibrio",
+   "nota": "La misma frase de la misma persona no vuelve antes (CT9, R14)."
+  },
+  {
+   "id": "umbral_habladora",
+   "valor": 0.4,
+   "unidad": "caracter",
+   "certeza": "equilibrio",
+   "nota": "callada <= -umbral, habladora >= +umbral (§13.1)."
+  },
+  {
+   "id": "umbral_audacia",
+   "valor": 0.4,
+   "unidad": "caracter",
+   "certeza": "equilibrio",
+   "nota": "timida <= -umbral, audaz >= +umbral (§13.1)."
+  },
+  {
+   "id": "peso_texto_caracter",
+   "valor": 3.0,
+   "unidad": "factor",
+   "certeza": "equilibrio",
+   "nota": "Un texto con condición de carácter que se cumple pesa esto (§13.1)."
+  },
+  {
+   "id": "dias_tras_siembra",
+   "valor": 30,
+   "unidad": "dias",
+   "certeza": "equilibrio",
+   "nota": "tras_siembra: hasta estos días después de una siembra (§13.1)."
+  },
+  {
+   "id": "cosecha_buena",
+   "valor": 1.05,
+   "unidad": "proporcion",
+   "certeza": "equilibrio",
+   "nota": "kg / esperados (§13.1)."
+  },
+  {
+   "id": "cosecha_mala",
+   "valor": 0.8,
+   "unidad": "proporcion",
+   "certeza": "equilibrio",
+   "nota": "kg / esperados (§13.1)."
+  },
+  {
+   "id": "bellota_buena",
+   "valor": 1.25,
+   "unidad": "factor",
+   "certeza": "equilibrio",
+   "nota": "kAcornYear (§13.1)."
+  },
+  {
+   "id": "bellota_mala",
+   "valor": 0.6,
+   "unidad": "factor",
+   "certeza": "equilibrio",
+   "nota": "kAcornYear (§13.1)."
+  },
+  {
+   "id": "comida_margen",
+   "valor": 0.25,
+   "unidad": "proporcion",
+   "certeza": "equilibrio",
+   "nota": "Semáforo de la comida: M = máx(1,25 × S, S + margen) (§13.1)."
+  },
+  {
+   "id": "bellota_casa_semanas",
+   "valor": 1,
+   "unidad": "semanas",
+   "certeza": "equilibrio",
+   "nota": "casa_con_bellota (§13.1)."
+  },
+  {
+   "id": "simiente_dias",
+   "valor": 60,
+   "unidad": "dias",
+   "certeza": "equilibrio",
+   "nota": "tras_simiente_comida (§13.1)."
+  },
+  {
+   "id": "obra_a_medias",
+   "valor": 250,
+   "unidad": "milesimas",
+   "certeza": "equilibrio",
+   "nota": "Avance de la obra desde el que va a medias (§13.1)."
+  },
+  {
+   "id": "obra_casi",
+   "valor": 750,
+   "unidad": "milesimas",
+   "certeza": "equilibrio",
+   "nota": "Avance desde el que está casi acabada (§13.1)."
+  },
+  {
+   "id": "no_comida_dias",
+   "valor": 30,
+   "unidad": "dias",
+   "certeza": "equilibrio",
+   "nota": "tras_un_no (§13.1)."
+  },
+  {
+   "id": "lluvia_franjas",
+   "valor": 2,
+   "unidad": "franjas",
+   "certeza": "equilibrio",
+   "nota": "1a/1b: lluvia en estas franjas de día, o temporal en una (§13.2)."
+  },
+  {
+   "id": "faena_dias",
+   "valor": 14,
+   "unidad": "dias",
+   "certeza": "equilibrio",
+   "nota": "1i: días antes de la faena (§13.2)."
+  },
+  {
+   "id": "hambre_baja_dias",
+   "valor": 7,
+   "unidad": "dias",
+   "certeza": "equilibrio",
+   "nota": "2e: hambre de estos días (§13.2)."
+  },
+  {
+   "id": "hambre_media_dias",
+   "valor": 21,
+   "unidad": "dias",
+   "certeza": "equilibrio",
+   "nota": "2e grave: corta (§13.2, §6)."
+  },
+  {
+   "id": "escasez_sin_ayuda_dias",
+   "valor": 14,
+   "unidad": "dias",
+   "certeza": "equilibrio",
+   "nota": "7b sin un «no» (§13.2)."
+  },
+  {
+   "id": "fiesta_parte_min",
+   "valor": 0.6,
+   "unidad": "proporcion",
+   "certeza": "equilibrio",
+   "nota": "7d (§13.2)."
+  },
+  {
+   "id": "pocos_brazos",
+   "valor": 1,
+   "unidad": "personas",
+   "certeza": "equilibrio",
+   "nota": "9b: en la obra de su casa ayer (§13.2)."
+  }
+ ],
+ "con_haz": [
+  "acarrear",
+  "recolectar",
+  "construir"
+ ],
+ "temas": [
+  {
+   "id": "sin_tema",
+   "codigo": 0,
+   "peso": 0.0,
+   "vigencia_dias": 1,
+   "respuestas": [
+    {
+     "id": "ya_ves",
+     "textos": [
+      "Ya ves."
+     ],
+     "por_defecto": true
+    },
+    {
+     "id": "ya_ves_2",
+     "textos": [
+      "Ya ves."
+     ]
+    },
+    {
+     "id": "ya_ves_3",
+     "textos": [
+      "Ya ves."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cosecha_tiempo",
+   "codigo": 1,
+   "peso": 0.8,
+   "vigencia_dias": 3,
+   "respuestas": [
+    {
+     "id": "y_la_vuestra",
+     "textos": [
+      "¿Y la vuestra cómo viene?"
+     ],
+     "replicas": [
+      {
+       "si": "comida_va_bien",
+       "textos": [
+        "Bien. Este año llegamos.",
+        "No nos podemos quejar.",
+        "Va bien, si no se tuerce."
+       ]
+      },
+      {
+       "si": "comida_va_justa",
+       "textos": [
+        "Justa. Habrá que mirar cada puñado.",
+        "Llegaremos, pero apretados.",
+        "Ni bien ni mal."
+       ]
+      },
+      {
+       "si": "comida_no_llega",
+       "textos": [
+        "No llegamos a la siega.",
+        "Mal. Ya miramos los cestos con miedo.",
+        "Antes de la siega nos vamos a ver apurados."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "os_ayudo",
+     "textos": [
+      {
+       "texto": "Mañana os ayudo a meterla.",
+       "si": "en_siega"
+      },
+      "Habrá que darse prisa."
+     ]
+    },
+    {
+     "id": "ya_veremos",
+     "textos": [
+      "Ya veremos."
+     ],
+     "por_defecto": true
+    }
+   ]
+  },
+  {
+   "id": "hambre_enfermo",
+   "codigo": 2,
+   "peso": 1.6,
+   "vigencia_dias": 7,
+   "respuestas": [
+    {
+     "id": "ire_a_ver",
+     "textos": [
+      "Iré a ver{lo|la}.",
+      "Pasaré por su casa."
+     ]
+    },
+    {
+     "id": "algo_podemos_dar",
+     "textos": [
+      {
+       "texto": "Algo podemos dar.",
+       "si": "tu_casa_encabezas"
+      },
+      "Lo hablaré en casa."
+     ]
+    },
+    {
+     "id": "que_se_cuide",
+     "textos": [
+      "Que se cuide.",
+      "Que haya suerte."
+     ],
+     "por_defecto": true
+    }
+   ]
+  },
+  {
+   "id": "union_nacimiento_muerte",
+   "codigo": 3,
+   "peso": 1.4,
+   "vigencia_dias": 7,
+   "respuestas": [
+    {
+     "id": "felicitar",
+     "textos": [
+      "Que crezca fuerte.",
+      "Que les vaya bien.",
+      {
+       "texto": "Que os vaya bien juntos.",
+       "si": "hablas_con_la_pareja"
+      },
+      "Lo siento mucho."
+     ]
+    },
+    {
+     "id": "ire_a_verlos",
+     "textos": [
+      "Iré a verlos."
+     ]
+    },
+    {
+     "id": "preguntar",
+     "textos": [
+      "¿Y {madre}, cómo está?",
+      "¿Y dónde vivirán?",
+      "¿Qué ha pasado?"
+     ],
+     "por_defecto": true,
+     "replicas": [
+      {
+       "si": "nace_vivo",
+       "textos": [
+        "Cansada, pero bien.",
+        "Bien. Ya le ha dado el pecho.",
+        "Bien, gracias a la que la ayudó."
+       ]
+      },
+      {
+       "si": "causa_fondo_mayor",
+       "textos": [
+        "Era mayor. Se le acabó la vida.",
+        "Se fue apagando poco a poco.",
+        "Ya no tenía fuerzas."
+       ]
+      },
+      {
+       "si": "causa_fondo_menor",
+       "textos": [
+        "No se sabe. Le dio un mal y no salió de él.",
+        "Enfermó y en pocos días se fue.",
+        "Nadie lo esperaba."
+       ]
+      },
+      {
+       "si": "causa_parto_criatura_vive",
+       "textos": [
+        "Murió al parir. La criatura vive."
+       ]
+      },
+      {
+       "si": "causa_parto_criatura_muere",
+       "textos": [
+        "Murió al parir, y la criatura con ella."
+       ]
+      },
+      {
+       "si": "causa_hambre",
+       "textos": [
+        "El hambre. No había con qué.",
+        "No aguantó el hambre."
+       ]
+      },
+      {
+       "si": "causa_mal_de_pecho",
+       "textos": [
+        "El mal del pecho se {lo|la} llevó.",
+        "El pecho. No pudo con él."
+       ]
+      },
+      {
+       "si": "causa_violencia",
+       "textos": [
+        "Una herida que no se cerró.",
+        "La herida se puso mala."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "obra",
+   "codigo": 4,
+   "peso": 1.2,
+   "vigencia_dias": 5,
+   "respuestas": [
+    {
+     "id": "mano_manana",
+     "textos": [
+      "Mañana os echo una mano."
+     ]
+    },
+    {
+     "id": "cuanto_falta",
+     "textos": [
+      "¿Cuánto os falta?"
+     ],
+     "replicas": [
+      {
+       "si": "obra_casi_acabada",
+       "textos": [
+        "Poco: {falta}.",
+        "Lo último."
+       ]
+      },
+      {
+       "si": "obra_a_medias",
+       "textos": [
+        "A medias.",
+        "Falta {falta} y algo más."
+       ]
+      },
+      {
+       "si": "obra_empezada",
+       "textos": [
+        "Casi todo. Acabamos de empezar.",
+        "Mucho todavía."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "bien_va",
+     "textos": [
+      "Bien va.",
+      "Mala suerte."
+     ],
+     "por_defecto": true
+    }
+   ]
+  },
+  {
+   "id": "asamblea",
+   "codigo": 5,
+   "peso": 1.0,
+   "vigencia_dias": 5,
+   "respuestas": [
+    {
+     "id": "tambien",
+     "textos": [
+      "Yo también lo veo así.",
+      "Yo diría que sí."
+     ]
+    },
+    {
+     "id": "de_otra_manera",
+     "textos": [
+      "Yo lo veo de otra manera.",
+      "Yo diría que no."
+     ]
+    },
+    {
+     "id": "ya_veremos",
+     "textos": [
+      "Ya veremos."
+     ],
+     "por_defecto": true
+    }
+   ]
+  },
+  {
+   "id": "encargo",
+   "codigo": 6,
+   "peso": 1.3,
+   "vigencia_dias": 7,
+   "respuestas": [
+    {
+     "id": "donde",
+     "textos": [
+      "¿Dónde exactamente?"
+     ],
+     "replicas": [
+      {
+       "si": "",
+       "textos": [
+        "En {lugar}. Te puedo llevar.",
+        "En {lugar}, no tiene pérdida.",
+        "En {lugar}, por la parte de abajo."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "a_los_mayores",
+     "textos": [
+      "Hay que decírselo a los mayores."
+     ]
+    },
+    {
+     "id": "bien_visto",
+     "textos": [
+      "Bien visto.",
+      "Habrá que mirarlo."
+     ],
+     "por_defecto": true
+    }
+   ]
+  },
+  {
+   "id": "queja",
+   "codigo": 7,
+   "peso": 0.9,
+   "vigencia_dias": 14,
+   "respuestas": [
+    {
+     "id": "razon",
+     "textos": [
+      "Tienes razón."
+     ]
+    },
+    {
+     "id": "no_es_para_tanto",
+     "textos": [
+      "No es para tanto."
+     ]
+    },
+    {
+     "id": "en_la_asamblea",
+     "textos": [
+      "Eso dilo cuando se junten las casas."
+     ],
+     "por_defecto": true
+    }
+   ],
+   "contigo": {
+    "peso": 1.5,
+    "vigencia_dias": 21,
+    "respuestas": [
+     {
+      "id": "perdon",
+      "textos": [
+       "Tienes razón. No volverá a pasar."
+      ]
+     },
+     {
+      "id": "otra_cosa",
+      "textos": [
+       "Tenía otra cosa."
+      ],
+      "por_defecto": true
+     },
+     {
+      "id": "no_es_asunto",
+      "textos": [
+       "No es asunto tuyo."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "chisme",
+   "codigo": 8,
+   "peso": 0.7,
+   "vigencia_dias": 10,
+   "respuestas": [
+    {
+     "id": "quien_lo_dice",
+     "textos": [
+      "¿Quién te lo ha dicho?"
+     ],
+     "replicas": [
+      {
+       "si": "lo_vio",
+       "textos": [
+        "Lo vi yo.",
+        "Estaba allí."
+       ]
+      },
+      {
+       "si": "se_dice",
+       "textos": [
+        "Se dice por ahí.",
+        "Me lo contaron."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "no_me_gusta",
+     "textos": [
+      "No me gusta hablar de los demás."
+     ]
+    },
+    {
+     "id": "algo_habia_oido",
+     "textos": [
+      "Algo había oído."
+     ],
+     "por_defecto": true
+    }
+   ]
+  },
+  {
+   "id": "peticion",
+   "codigo": 9,
+   "peso": 1.1,
+   "vigencia_dias": 1,
+   "respuestas": [
+    {
+     "id": "cuenta_conmigo",
+     "textos": [
+      "Sí, cuenta conmigo."
+     ],
+     "replicas": [
+      {
+       "si": "",
+       "textos": [
+        "Te lo agradezco.",
+        "Bien. Así da gusto.",
+        "Ya sabía yo."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "no_puedo",
+     "textos": [
+      "{cuando} no puedo: me toca {tarea}."
+     ]
+    },
+    {
+     "id": "no",
+     "textos": [
+      "No.",
+      "Esta vez no."
+     ],
+     "por_defecto": true
+    }
+   ]
+  }
+ ],
+ "plantillas": [
+  {
+   "id": "tiempo_lluvia",
+   "clave": "1a",
+   "tema": 1,
+   "fuente": "tiempo_dia",
+   "textos": [
+    "No para de llover. Hoy no se seca nada.",
+    "Con esta agua, los caminos estarán hechos barro.",
+    "Por poniente viene más agua.",
+    "Otra vez mojados hasta los huesos.",
+    "Si sigue así, los regatos se saldrán.",
+    "Con esta lluvia no hay quien encienda la leña.",
+    {
+     "texto": "Agua otra vez.",
+     "si": "callada"
+    },
+    {
+     "texto": "Llueve y llueve. Cuando la niebla no se levanta del valle por la mañana, ya no escampa en todo el día.",
+     "si": "habladora"
+    }
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "siega_lluvia",
+   "clave": "1b",
+   "tema": 1,
+   "fuente": "tiempo_dia",
+   "textos": [
+    "Si sigue así, no se secan los haces.",
+    "Con esta agua, el grano se nos va a echar a perder en la espiga.",
+    "Hay que meter lo segado antes de que caiga más.",
+    "Tanto trabajo para que ahora se moje.",
+    "Cada día que llueve en la siega es grano que se pierde.",
+    "Mañana, si escampa, todos al campo. Hasta los pequeños.",
+    {
+     "texto": "Mal año para segar.",
+     "si": "callada"
+    }
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "helada",
+   "clave": "1c",
+   "tema": 1,
+   "fuente": "tiempo_dia",
+   "textos": [
+    "Esta noche hiela. Mañana el campo estará duro como piedra.",
+    "Noche clara y sin viento: mañana, escarcha.",
+    "Esta noche, las terneras y los corderos dentro.",
+    "Con este frío, la leña se va el doble.",
+    {
+     "texto": "La helada ha quemado lo tierno del campo.",
+     "si": "helada_tardia"
+    },
+    "No siento los dedos. Que no falte fuego esta noche.",
+    "Hoy la escarcha no se ha ido hasta media mañana."
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "cosecha_otra",
+   "clave": "1d",
+   "tema": 1,
+   "fuente": "cosecha",
+   "textos": [
+    "{los_de} ya han metido {cultivo}.",
+    "He visto a {los_de} recogiendo {cultivo} desde el alba.",
+    "{los_de} ya tienen {cultivo} en casa.",
+    "Hoy {los_de} han acabado con {cultivo}.",
+    "Las tierras de {los_de} ya están limpias de {cultivo}.",
+    "Pasé junto a las tierras de {los_de}: estaban acabando con {cultivo}.",
+    {
+     "texto": "{los_de} ya tienen la escanda dentro, en espiga, como se guarda siempre.",
+     "si": "cultivo_escanda"
+    }
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "cosecha_propia",
+   "clave": "1e",
+   "tema": 1,
+   "fuente": "cosecha",
+   "textos": [
+    "Ya tenemos {cultivo} en casa.",
+    "Hemos acabado con {cultivo}. Me duele toda la espalda.",
+    "{cultivo}, dentro. Una cosa menos.",
+    "Hoy hemos recogido lo último de {cultivo}.",
+    "Con {cultivo} dentro se duerme más tranquilo.",
+    "Este año {cultivo} nos ha dado {como}.",
+    {
+     "texto": "La escanda la guardamos en espiga, que así aguanta.",
+     "si": "cultivo_escanda"
+    }
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "verano_seco",
+   "clave": "1f",
+   "tema": 1,
+   "fuente": "tiempo_anio",
+   "textos": [
+    {
+     "texto": "No cae una gota desde hace días. El mijo lo nota.",
+     "si": "mijo_sembrado"
+    },
+    "La fuente baja cada día más.",
+    "El pasto está amarillo. Las vacas tienen que subir más arriba.",
+    "La tierra se abre de seca.",
+    {
+     "texto": "Si no llueve pronto, el panizo se queda en nada.",
+     "si": "panizo_sembrado"
+    },
+    "Polvo en todo el camino. Hace años que no veía un verano así.",
+    {
+     "texto": "Seco. Muy seco.",
+     "si": "callada"
+    },
+    "A ver si llueve antes de que se agoste todo."
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "lluvias_largas",
+   "clave": "1g",
+   "tema": 1,
+   "fuente": "tiempo_anio",
+   "textos": [
+    {
+     "texto": "Tanta agua pudre la simiente en la tierra.",
+     "si": "tras_siembra"
+    },
+    "Llevamos días sin ver el sol.",
+    {
+     "texto": "Con el campo así no hay quien siembre.",
+     "si": "en_siembra"
+    },
+    "El río viene crecido y turbio.",
+    "Se nos moja todo: la leña, la ropa, el grano.",
+    "Este año el agua no da respiro."
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "temporal",
+   "clave": "1h",
+   "tema": 1,
+   "fuente": "tiempo_anio",
+   "textos": [
+    "Qué noche. Pensé que el viento se llevaba la casa.",
+    "El temporal ha tumbado ramas por todo el monte.",
+    "¿Cómo ha aguantado vuestra cubierta?",
+    "No he pegado ojo con el viento.",
+    {
+     "texto": "Así entra el invierno: a golpes.",
+     "si": "otono_invierno"
+    },
+    "Menos mal que ya ha pasado."
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "faena",
+   "clave": "1i",
+   "tema": 1,
+   "fuente": "faena",
+   "textos": [
+    "Ya se acerca {faena}. Habrá que estar todos.",
+    "Con {faena} encima, no hay día que llegue.",
+    "Después de {faena} se descansará algo.",
+    "Con {faena} no se puede esperar.",
+    "Pronto, {faena}. Hay que tenerlo todo a punto.",
+    "Cada año {faena} llega antes."
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "anio_bellota_buena",
+   "clave": "1j",
+   "tema": 1,
+   "fuente": "anio_bellota",
+   "si": "bellota_buena",
+   "textos": [
+    "Este año los robles vienen cargados de bellota.",
+    "Mira las ramas: no caben más bellotas.",
+    "Con tanta bellota, el invierno será menos duro.",
+    "Bajo los robles no se va a poder pisar sin aplastar bellota.",
+    "Este año habrá pan de bellota para rato.",
+    "Buen año para los cerdos.",
+    "Habrá que tener cestos para tanta bellota."
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "anio_bellota_mala",
+   "clave": "1j",
+   "tema": 1,
+   "fuente": "anio_bellota",
+   "si": "bellota_mala",
+   "textos": [
+    "Este año los robles no dan casi nada.",
+    "Poca bellota este año. Mal asunto para el invierno.",
+    "He mirado los robles: apenas hay bellota.",
+    "Sin bellota, el grano tendrá que durar más.",
+    "Este año, pan de bellota para pocos días.",
+    "Los cerdos lo van a notar: no hay bellota.",
+    {
+     "texto": "Mal año de bellota.",
+     "si": "callada"
+    }
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "fiebre",
+   "clave": "2a",
+   "tema": 2,
+   "fuente": "catarro",
+   "textos": [
+    "{persona} no para de toser. Esta noche le ardía el cuerpo.",
+    "{persona} tiene fiebre. Está en un rincón, tapad{o|a} hasta arriba.",
+    "A {persona} le arde la frente desde ayer.",
+    "{persona} tose y tiembla, y eso que está junto al fuego.",
+    "Anoche {persona} no dejó dormir a nadie con la tos.",
+    "{persona} está con fiebre y no {lo|la} dejan levantarse.",
+    {
+     "texto": "{persona}, con fiebre.",
+     "si": "callada"
+    }
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "en_cama",
+   "clave": "2b",
+   "tema": 2,
+   "fuente": "en_cama",
+   "textos": [
+    {
+     "texto": "{persona} tiene el mal del pecho. Le cuesta respirar.",
+     "si": "mal_de_pecho"
+    },
+    "{persona} no se levanta. Van {dias}.",
+    {
+     "texto": "A {persona} le silba el pecho al respirar. No me gusta nada.",
+     "si": "mal_de_pecho"
+    },
+    "{persona} sigue en cama. Tiene la cara del color de la ceniza.",
+    {
+     "texto": "En {casa} alguien se queda siempre con {persona}. No mejora.",
+     "si": "alguien_cuida"
+    },
+    "{persona} está muy mal. Los suyos no se separan de {el|ella}.",
+    {
+     "texto": "{persona} tiene el mal del pecho. Que no {lo|la} coja el frío.",
+     "si": "mal_de_pecho"
+    }
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "hambre_casa_otra",
+   "clave": "2c",
+   "tema": 2,
+   "fuente": "escasez",
+   "textos": [
+    "En {casa} ya casi no les queda grano.",
+    {
+     "texto": "En {casa} ya casi no les queda grano. Comen una vez al día.",
+     "si": "se_saltan_comidas"
+    },
+    "{los_de} andan escasos. Ya se les nota en la cara.",
+    "A {los_de} no les llega hasta la siega. Lo dicen ellos mismos.",
+    "He visto a {los_de} rascando el fondo de los cestos.",
+    {
+     "texto": "{los_de} ya tiran de la bellota todo el día.",
+     "si": "casa_con_bellota"
+    },
+    "En {casa} ya no les queda ni manteca.",
+    "A {los_de} se les acaba lo que tenían guardado.",
+    {
+     "texto": "Lo peor es antes de la siega, y {los_de} ya están sin nada.",
+     "si": "en_primavera"
+    }
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "hambre_casa_propia",
+   "clave": "2d",
+   "tema": 2,
+   "fuente": "escasez",
+   "textos": [
+    "En casa ya casi no nos queda grano.",
+    "No llegamos a la siega. Lo veo en los cestos.",
+    {
+     "texto": "Comemos una vez al día, y aun así no llega.",
+     "si": "se_saltan_comidas"
+    },
+    {
+     "texto": "Los pequeños piden y no hay qué darles.",
+     "si": "hay_menores_en_casa"
+    },
+    {
+     "texto": "Ya estamos tirando de la bellota.",
+     "si": "casa_con_bellota"
+    },
+    {
+     "texto": "Hemos tenido que echar mano de lo que guardábamos para sembrar.",
+     "si": "tras_simiente_comida"
+    },
+    "No sé cómo vamos a llegar al verano.",
+    "Este año no nos llega.",
+    "Hay días que no sé qué poner en la olla.",
+    "Cada puñado que sacamos lo miramos dos veces."
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "hambre_persona",
+   "clave": "2e",
+   "tema": 2,
+   "fuente": "hambre_dias",
+   "textos": [
+    "{persona} lleva {dias} comiendo casi nada.",
+    "{persona} está en los huesos.",
+    "{persona} apenas se tiene en pie de hambre.",
+    "A {persona} se le va la fuerza de no comer.",
+    "{persona} apenas ha comido en {dias}.",
+    "Hay que hacer algo por {persona}. Así no aguanta."
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "agotamiento",
+   "clave": "2f",
+   "tema": 2,
+   "fuente": "agotamiento",
+   "textos": [
+    "{persona} no puede más. Se ha quedado dormid{o|a} con la comida en la mano.",
+    "A {persona} le tiemblan las piernas de tanto trabajo.",
+    "{persona} no para en todo el día. Un día se va a caer.",
+    "{persona} está rendid{o|a}. Necesita un día sin cargar nada.",
+    "Mira la cara que trae {persona}. Está agotad{o|a}.",
+    "{persona} ya no da más de sí."
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "nacimiento",
+   "clave": "3a",
+   "tema": 3,
+   "fuente": "nacimiento",
+   "textos": [
+    {
+     "texto": "{madre} ha parido {cuando_dia}. {criatura}, y los dos bien.",
+     "si": "criatura_vive"
+    },
+    "En {casa} hay una boca más: {madre} ha tenido {criatura}.",
+    "¿Te has enterado? {madre} ha tenido {criatura}.",
+    "{madre} ya ha dado a luz. Ahora descansa.",
+    "Ya ha nacido la criatura de {madre}: {criatura}.",
+    "{madre} ha tenido {criatura}. Habrá que llevarles algo."
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "union",
+   "clave": "3b",
+   "tema": 3,
+   "fuente": "union",
+   "textos": [
+    "{persona} se va con {los_de}. Ya está hablado entre las dos casas.",
+    "{persona} y {pareja} ya viven juntos, en {casa}.",
+    "{persona} se ha ido a vivir a {casa}, con {pareja}.",
+    "Ya es cosa hecha: {persona} y {pareja}.",
+    "{persona} ha dejado la casa de los suyos. Ahora vive con {pareja}.",
+    "{persona} y {pareja} se han juntado. Que les vaya bien.",
+    {
+     "texto": "{persona} se va a vivir con {fuera}. Allí tendrá su casa.",
+     "si": "union_con_otro_castro"
+    }
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "muerte",
+   "clave": "3c",
+   "tema": 3,
+   "fuente": "muerte",
+   "textos": [
+    {
+     "texto": "Se nos ha ido {persona}. Su {pariente_suyo} no ha dicho palabra en todo el día.",
+     "si": "tiene_pariente_en_castro"
+    },
+    "{persona} ha muerto {cuando_dia}.",
+    "Ya no está {persona}. En {casa} nadie habla.",
+    "{persona} ha muerto. Todavía no me lo creo.",
+    "Han perdido a {persona} en {casa}. Hay que estar con ellos.",
+    "Ha muerto {persona}. {casa} está de luto.",
+    {
+     "texto": "{persona} ha muerto. Ya era muy mayor.",
+     "si": "mayor_60"
+    },
+    "Hoy ha muerto {persona}. Era de los nuestros."
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "muerte_criatura",
+   "clave": "3d",
+   "tema": 3,
+   "fuente": "muerte",
+   "textos": [
+    "{madre} ha perdido a su criatura.",
+    {
+     "texto": "La criatura de {casa} no ha salido adelante.",
+     "si": "menor_de_un_ano"
+    },
+    "{persona}, {el|la} pequeñ{o|a} de {madre}, ha muerto.",
+    "En {casa} están rotos. Han perdido a {persona}.",
+    "Ha muerto {persona}. Tan pequeñ{o|a}.",
+    "{madre} no habla con nadie. Ha perdido a {persona}.",
+    "Ha muerto {persona}. En {casa} no hay consuelo."
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "obra_tarea_hecha",
+   "clave": "4a",
+   "tema": 4,
+   "fuente": "obra_tarea_hecha",
+   "textos": [
+    "Ya están {parte}. Si el tiempo deja, en unos días ponemos {falta}.",
+    "Hemos acabado {parte}. Ahora toca {falta}.",
+    "Acabamos {parte}. Va saliendo.",
+    "Ya no falta {parte}. Lo siguiente, {falta}.",
+    "Hoy hemos dejado listo lo de {parte}.",
+    "Poco a poco. Ya tenemos {parte}; nos queda {falta}."
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "obra_dano",
+   "clave": "4b",
+   "tema": 4,
+   "fuente": "obra_dano",
+   "textos": [
+    "Con el temporal se nos ha ido {cuanto_techo}. Nos llueve dentro.",
+    "El viento nos ha arrancado {cuanto_techo}.",
+    "Esta noche hemos dormido mojados. El temporal se llevó {cuanto_techo}.",
+    "Hay que volver a atar la cubierta. El viento se ha llevado {cuanto_techo}.",
+    "Tanto trabajo, y una noche de viento se lo lleva.",
+    "Habrá que ir a por {material} otra vez para la cubierta."
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "obra_gotea",
+   "clave": "4c",
+   "tema": 4,
+   "fuente": "obra_estado",
+   "textos": [
+    "La cubierta gotea. Esta noche puse un cuenco debajo.",
+    "Nos cae agua donde dormimos.",
+    "Por un lado de la cubierta entra el agua.",
+    "Hay que arreglar la cubierta antes de que vaya a más.",
+    "Gotea. Poco, pero gotea.",
+    "Con cada lluvia gotea un poco más."
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "obra_sin_techo",
+   "clave": "4d",
+   "tema": 4,
+   "fuente": "obra_estado",
+   "textos": [
+    "Nos hemos quedado sin techo.",
+    "Sin cubierta no se puede vivir ahí. Hay que hacerla de nuevo.",
+    "Lo que queda es el armazón y poco más.",
+    "Dormimos donde podemos hasta tener cubierta otra vez.",
+    {
+     "texto": "La casa está abierta por arriba. Con el frío que viene…",
+     "si": "en_otono"
+    },
+    "Hay que juntar {material} para la cubierta, y deprisa."
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "obra_postes",
+   "clave": "4e",
+   "tema": 4,
+   "fuente": "obra_estado",
+   "textos": [
+    "Los postes se han torcido. La casa se nos viene abajo.",
+    "Un poste se ha movido; todo el armazón cruje.",
+    "Hay que cambiar los postes antes de que ceda todo.",
+    "La casa está ladeada. No me fío de dormir dentro.",
+    "Los postes se han podrido por abajo.",
+    "O cambiamos los postes o nos quedamos sin casa."
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "casa_bajo_techo",
+   "clave": "4f",
+   "tema": 4,
+   "fuente": "casa_bajo_techo",
+   "textos": [
+    "Ya dormimos en la casa nueva.",
+    "Por fin bajo nuestro techo.",
+    "Esta noche, por primera vez, en casa propia.",
+    {
+     "texto": "Aún falta {falta}, pero ya dormimos dentro.",
+     "si": "casa_habitable"
+    },
+    {
+     "texto": "La casa ya está acabada. Ven a verla cuando quieras.",
+     "si": "casa_acabada"
+    },
+    "Se duerme de otra manera bajo techo propio.",
+    "Ya tenemos casa.",
+    "Ahora sí: casa propia."
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "obra_falta_material",
+   "clave": "4g",
+   "tema": 4,
+   "fuente": "obra_sin_material",
+   "textos": [
+    "Falta {material}. Alguien tendrá que ir a {lugar}.",
+    "Se nos ha acabado {material}. Así no se puede seguir.",
+    "Sin {material} la obra está parada.",
+    "Mañana hay que traer {material} de {lugar}, o no avanzamos.",
+    "El montón de {material} se ha quedado en nada.",
+    "Quien vaya a {lugar}, que traiga {material}."
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "postura_si",
+   "clave": "5a",
+   "tema": 5,
+   "fuente": "asamblea",
+   "textos": [
+    "Cuando se junten las casas, nosotros diremos que sí a {propuesta}. {razon}",
+    "Lo de {propuesta} me parece bien. {razon}",
+    "En casa lo tenemos claro: a {propuesta}, que sí.",
+    "A nosotros {propuesta} nos viene bien. {razon}",
+    "Cuando se junten las casas, ya sabes lo que diremos: que sí.",
+    {
+     "texto": "Que nadie lo dude: {propuesta} es lo que hace falta.",
+     "si": "audaz"
+    },
+    {
+     "texto": "Creo que diremos que sí a {propuesta}. Aún lo hablaremos en casa.",
+     "si": "timida"
+    }
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "postura_no",
+   "clave": "5b",
+   "tema": 5,
+   "fuente": "asamblea",
+   "textos": [
+    "Cuando se junten las casas, nosotros diremos que no a {propuesta}. {razon}",
+    "Lo de {propuesta}, no. {razon}",
+    "A nosotros {propuesta} no nos conviene. {razon}",
+    "En casa nadie quiere {propuesta}.",
+    {
+     "texto": "Diremos que no a {propuesta}, y bien alto.",
+     "si": "audaz"
+    },
+    {
+     "texto": "No sé… a nosotros {propuesta} no nos acaba de gustar.",
+     "si": "timida"
+    },
+    "¿{propuesta}? Nosotros, no. {razon}"
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "postura_indecisa",
+   "clave": "5c",
+   "tema": 5,
+   "fuente": "asamblea",
+   "textos": [
+    "¿Tú qué piensas de {propuesta}? Nosotros aún no lo tenemos claro.",
+    "Con {propuesta} no sabemos qué decir.",
+    "En casa unos dicen que sí y otros que no a {propuesta}.",
+    "Lo de {propuesta} tiene su parte buena y su parte mala.",
+    "Todavía no sabemos qué diremos de {propuesta}. Hay que pensarlo.",
+    "Lo de {propuesta}… ya veremos cuando se junten las casas."
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "encargo_visto",
+   "clave": "6a",
+   "tema": 6,
+   "fuente": "encargo_visto",
+   "textos": [
+    "Mira lo que vi: {visto}",
+    "Te cuento lo que vi {cuando_dia}. {visto}",
+    "{visto} Lo vi con mis propios ojos.",
+    "{visto} Por si te sirve.",
+    "Antes de que se me olvide: {visto}",
+    "Vengo de {lugar}. {visto}",
+    {
+     "texto": "{visto}",
+     "si": "callada"
+    },
+    {
+     "texto": "No te lo vas a creer. {visto}",
+     "si": "habladora"
+    }
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "zona_resiente",
+   "clave": "6b",
+   "tema": 6,
+   "fuente": "zona_cambia",
+   "textos": [
+    "{lugar} ya no da como antes. Cada vez hay que ir más lejos.",
+    "A {lugar} vamos demasiado. Se nota.",
+    "{lugar} habría que dejarlo descansar un tiempo.",
+    "En {lugar} ya no se encuentra lo de antes.",
+    "{lugar} está cansado de tanto ir.",
+    "Lo de {lugar} se acaba si seguimos así.",
+    {
+     "texto": "En {lugar} ya no queda leña buena a mano.",
+     "si": "zona_lena"
+    },
+    {
+     "texto": "{lugar} está muy pisado. El ganado no encuentra qué comer.",
+     "si": "zona_pasto"
+    },
+    {
+     "texto": "En {lugar} ya no se ve caza. La hemos espantado.",
+     "si": "zona_caza"
+    },
+    {
+     "texto": "En {lugar} se pesca menos que antes.",
+     "si": "zona_pesca"
+    },
+    {
+     "texto": "En {lugar} ya está todo cogido.",
+     "si": "zona_recoleccion"
+    },
+    {
+     "texto": "En {lugar} cada vez cuesta más sacar barro bueno.",
+     "si": "zona_piedra_barro"
+    }
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "turnos_zona",
+   "clave": "7a",
+   "tema": 7,
+   "fuente": "lo_que_ha_pasado",
+   "textos": [
+    {
+     "texto": "A por leña siempre vamos los mismos. {los_de} no han ido ni una vez.",
+     "si": "zona_lena"
+    },
+    "{los_de} se quedan en casa mientras los demás vamos {a_zona}.",
+    "¿Has visto a alguien de {los_de} ir {a_zona} esta estación? Yo tampoco.",
+    "Nosotros no paramos de ir {a_zona}. {los_de}, casi nunca.",
+    "Ir {a_zona} es cosa de todos, pero unos van y otros no.",
+    {
+     "texto": "Esto con {los_de} no puede seguir así.",
+     "si": "audaz"
+    },
+    {
+     "texto": "No quiero hablar mal de nadie, pero {los_de} casi no van {a_zona}.",
+     "si": "timida"
+    }
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "no_comida",
+   "clave": "7b",
+   "tema": 7,
+   "fuente": "no_comida",
+   "textos": [
+    {
+     "texto": "Les pedimos un poco de grano a {los_de} y nos dijeron que no. Con lo que tienen.",
+     "si": "tras_un_no"
+    },
+    "{los_de} tienen los cestos llenos y no sueltan nada.",
+    "Pasamos hambre al lado de {los_de}, y ellos como si nada.",
+    "Cuando les vaya mal a {los_de}, ya se acordarán.",
+    {
+     "texto": "Fuimos a {casa} con las manos vacías y volvimos igual.",
+     "si": "tras_un_no"
+    },
+    "Nadie en {casa} se acordó de nosotros cuando no teníamos nada.",
+    {
+     "texto": "{los_de} no nos dieron nada.",
+     "si": "callada"
+    },
+    "{los_de} sabían cómo estábamos y no movieron un dedo."
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "no_ayuda",
+   "clave": "7c",
+   "tema": 7,
+   "fuente": "no_ayuda",
+   "textos": [
+    "Le pedí a {persona} que me echara una mano y me dijo que no.",
+    "{persona} no quiso ayudarnos. Tenía cosas mejores que hacer, dice.",
+    "Para pedir, {persona} es {el|la} primer{o|a}; para ayudar, nunca está.",
+    "Ya me acordaré de {persona} cuando me pida algo.",
+    "Le pedimos ayuda a {persona} y pasó de largo.",
+    "Con {persona} no se puede contar."
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "poco_fiesta",
+   "clave": "7d",
+   "tema": 7,
+   "fuente": "fiesta",
+   "textos": [
+    "En {fiesta}, {los_de} trajeron menos que nadie.",
+    "{los_de} comieron en {fiesta} como todos, pero trajeron poco.",
+    {
+     "texto": "Para {fiesta}, {los_de} se quedaron cortos. Y no les falta.",
+     "si": "casa_sin_escasez"
+    },
+    "Todos pusimos lo nuestro en {fiesta}. {los_de}, casi nada.",
+    "Que {los_de} den tan poco en {fiesta} dice mucho de ellos.",
+    "Se notó lo que trajeron {los_de} a {fiesta}: poco."
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "tarea_dejada",
+   "clave": "7e",
+   "tema": 7,
+   "fuente": "tarea_dejada",
+   "textos": [
+    "{franja_pasada} te esperamos con {tarea} y no viniste.",
+    "{franja_pasada} faltabas con {tarea}. Lo tuvimos que hacer entre menos.",
+    "¿Dónde estabas {franja_pasada}? Con {tarea} contábamos contigo.",
+    "Si no vas a venir, dilo. {franja_pasada} te estuvimos esperando.",
+    "Nos dejaste solos con {tarea}.",
+    "Que no vuelva a pasar lo de {franja_pasada}."
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "compromiso_roto",
+   "clave": "7f",
+   "tema": 7,
+   "fuente": "compromiso_roto",
+   "textos": [
+    "Quedamos en que ibas a {compromiso}. No apareciste.",
+    "Dijiste que ibas a {compromiso}. Te esperamos.",
+    "¿No ibas a {compromiso}? Pues no te vimos.",
+    "Contábamos contigo para {compromiso}.",
+    "Si no puedes, se dice. Pero no digas que sí y luego no vengas.",
+    "Diste tu palabra de {compromiso}."
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "no_a_peticion",
+   "clave": "7g",
+   "tema": 7,
+   "fuente": "no_a_peticion",
+   "textos": [
+    "Te pedí una cosa pequeña y me dijiste que no.",
+    "Cuando tú necesites algo, ya veremos.",
+    "No pensé que me dirías que no.",
+    "Me dijiste que no. Lo tendré en cuenta.",
+    "Para una vez que te pido algo.",
+    "Pensé que podía contar contigo."
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "chisme_habilidad",
+   "clave": "8a",
+   "tema": 8,
+   "fuente": "habilidad",
+   "textos": [
+    {
+     "texto": "Dicen que {persona} ya {oficio} mejor que su {pariente_suyo}.",
+     "si": "pariente_con_menos_nivel"
+    },
+    "{persona} {oficio} cada vez mejor. Da gusto ver{lo|la}.",
+    "{persona} ya {oficio} como pocos en el castro.",
+    "Quien quiera aprender, que mire cómo {oficio} {persona}.",
+    "{persona} ha aprendido mucho. Ahora {oficio} muy bien.",
+    {
+     "texto": "Dicen que {persona} tiene buenas manos.",
+     "si": "no_palabra"
+    },
+    "A {persona} le sale cada vez mejor. Ya {oficio} como los mayores.",
+    "Mucho ha mejorado {persona}. Ahora {oficio} de otra manera."
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "chisme_contagio",
+   "clave": "8b",
+   "tema": 8,
+   "fuente": "contagio",
+   "textos": [
+    "Dicen que fue {persona} quien les pegó la tos a los de su casa.",
+    "Dicen que la tos de {casa} la trajo {persona}.",
+    "Dicen que {persona} anduvo tosiendo por ahí, y ahora tose más gente.",
+    "{persona} no se quedó en casa con la tos, y mira.",
+    {
+     "texto": "Dicen que a {otra_persona} se la pegó {persona}.",
+     "si": "contagiado_adulto"
+    },
+    {
+     "texto": "Por lo visto, la tos de {otra_persona} viene de {persona}.",
+     "si": "contagiado_adulto"
+    },
+    "{persona} tose y no se cuida. Así pasa.",
+    "Dicen que {persona} no paraba de toser junto a los demás."
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "chisme_simiente",
+   "clave": "8c",
+   "tema": 8,
+   "fuente": "simiente",
+   "textos": [
+    "{los_de} ya se están comiendo la simiente. Ya verás en la siembra.",
+    "Dicen que en {casa} ya echan mano de la simiente.",
+    "{los_de} se comen lo de sembrar. Mal asunto.",
+    "Si {los_de} se comen la simiente, ¿qué van a sembrar?",
+    "En {casa} ya no guardan nada para sembrar, dicen.",
+    "Dicen que {los_de} han abierto el cesto de la simiente."
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "chisme_agotamiento",
+   "clave": "8d",
+   "tema": 8,
+   "fuente": "agotamiento_repetido",
+   "textos": [
+    "{persona} trabaja como dos. Un día se nos rompe.",
+    "Dicen que {persona} no descansa ni de noche.",
+    "En {casa} cargan a {persona} con todo, dicen.",
+    "{persona} siempre está agotad{o|a}. Algo no va bien en esa casa.",
+    "{persona} no sabe decir que no a nada.",
+    "Cada vez que veo a {persona}, va más cansad{o|a}."
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "chisme_no_obra",
+   "clave": "8e",
+   "tema": 8,
+   "fuente": "no_obra",
+   "textos": [
+    "{los_de} no van a la obra de todos. Dicen: “{motivo}”.",
+    "A la obra de todos, {los_de} no van. Ellos sabrán.",
+    "{los_de} se han quedado fuera de la obra de todos.",
+    "¿Sabías que {los_de} no quieren ir a la obra? Pues así es.",
+    "Mientras los demás trabajamos en la obra, {los_de} a lo suyo.",
+    "Dicen que {los_de} no ven la obra con buenos ojos."
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "chisme_no_encargo",
+   "clave": "8f",
+   "tema": 8,
+   "fuente": "no_encargo",
+   "textos": [
+    "Dicen que a {persona} le pidieron ir {a_encargo} y dijo que no.",
+    "{persona} no quiso ir {a_encargo}.",
+    "A {persona} no hay quien {lo|la} saque del castro.",
+    "{persona} dijo que no a ir {a_encargo}. Algo tendría.",
+    "Por lo visto, {persona} no quiere ir {a_encargo}.",
+    "Si le pides a {persona} que vaya {a_encargo}, ya sabes lo que te dirá."
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "pedir_cuidar",
+   "clave": "9a",
+   "tema": 9,
+   "fuente": "pedir_cuidar",
+   "textos": [
+    "¿Te quedas {cuando} con {nino}? Tengo que ir {a_zona}.",
+    "{cuando} no tengo con quién dejar a {nino}. ¿Puedes tú?",
+    "Necesito que alguien mire por {nino} {cuando}. ¿Te quedas?",
+    "Si {cuando} estás por aquí, ¿le echas un ojo a {nino}?",
+    "{cuando} me toca ir {a_zona}. ¿Te puedo dejar a {nino}?",
+    {
+     "texto": "No sé si podrás… ¿te quedarías con {nino} {cuando}?",
+     "si": "timida"
+    },
+    {
+     "texto": "{cuando} te quedas con {nino}, que yo tengo que salir.",
+     "si": "audaz"
+    }
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "pedir_obra",
+   "clave": "9b",
+   "tema": 9,
+   "fuente": "pedir_obra",
+   "textos": [
+    "{cuando} ponemos {falta}. Nos faltan brazos. ¿Vienes?",
+    "¿Nos echas una mano {cuando} con {falta}? Solos no llegamos.",
+    "Para {falta} hace falta más gente. ¿Puedes venir {cuando}?",
+    "Si {cuando} tienes un rato, ven a la obra. Hay que hacer {falta}.",
+    "{cuando} nos toca {falta}, y somos pocos.",
+    "Con uno más, {falta} sale antes. ¿Te vienes {cuando}?"
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "pedir_carga",
+   "clave": "9c",
+   "tema": 9,
+   "fuente": "obra_sin_material",
+   "textos": [
+    "Si {cuando} vas a {lugar}, tráeme una carga de {material}, que yo no llego.",
+    "¿Me traes una carga de {material} de {lugar}? Yo no puedo ir.",
+    "Me falta {material} para la obra. Si pasas por {lugar}…",
+    "¿Puedes traer {material} {cuando}? Con una carga me basta.",
+    "Necesito {material}. ¿Te acercas tú {cuando} a {lugar}?",
+    "Una carga de {material}, nada más. ¿Me la traes?"
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "pedir_lena",
+   "clave": "9d",
+   "tema": 9,
+   "fuente": "lena",
+   "textos": [
+    "Se nos acaba la leña. ¿Puedes traer un haz {cuando}?",
+    "Si vas a {lugar}, tráenos un haz de leña.",
+    "Esta noche no tenemos para el fuego. ¿Nos traes algo de leña?",
+    "¿Me ayudas {cuando} a traer leña de {lugar}?",
+    "Con un haz más pasamos la noche. ¿Te encargas tú?",
+    "Alguien tiene que ir a por leña {cuando}. ¿Vas tú?"
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "pedir_ayuda_ahora",
+   "clave": "9e",
+   "tema": 9,
+   "fuente": "ayuda",
+   "textos": [
+    {
+     "texto": "Echa una mano con este haz, que pesa más que yo.",
+     "si": "actividad_con_haz"
+    },
+    "Ayúdame con esto, que no puedo.",
+    "Agarra de ahí, que lo levantamos entre los dos.",
+    "¿Me ayudas a cargar esto?",
+    "Un momento, échame una mano.",
+    "Coge del otro lado, que se me escurre.",
+    "Sujeta esto un momento."
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "sin_tema",
+   "clave": "0",
+   "tema": 0,
+   "fuente": "sin_tema",
+   "textos": [
+    "¿Qué, cómo va el día?",
+    "Anoche soñé con el castro viejo. Qué cosas.",
+    "Llevo todo el día con una canción en la cabeza.",
+    "Qué bien se está aquí un rato.",
+    "Dicen que los del otro lado del río hacen las cosas de otra manera.",
+    "Los viejos dicen que antes los inviernos eran más duros.",
+    "A ver si este año viene bueno.",
+    "Me comería ahora mismo un buey entero."
+   ],
+   "revisado_iria": false
+  }
+ ]
+}

@@ -137,6 +137,8 @@ constexpr KindInfo kCatalog[] = {
      "sujeto: quien habla; p0 con quién, p1 tema (1 cómo está, 2 ayuda, 5 cuídame), p2 franja"},
     {order_kind::kPersonWet, "mojado", "Secarse o aguantar mojada", "modo persona",
      "sujeto: la persona; p0 franja, p1 0 secarse primero, 1 aguantar"},
+    {order_kind::kTalkAnswer, "responder", "La respuesta a una charla de Una vida", "modo persona",
+     "sujeto: la persona; p0 n.º de la charla del día (0 la primera), p1 respuesta 1-3"},
     {order_kind::kZoneMark, "zona", "Marcar una zona de trabajo", "cuando quieras",
      "sujeto: el castro; p0 tipo (0 campo ... 6 piedra), p1 sitio, p2 persona de la casa (campo), p3 gente"},
     {order_kind::kZoneOffer, "ofrecer-zona", "Ofrecer un campo a una casa", "cuando quieras",

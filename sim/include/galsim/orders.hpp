@@ -100,8 +100,11 @@ inline constexpr std::uint32_t kPersonWet = 604;    // p0 slot, p1 0 dry first /
 // "Una vida" (ADR 0053): a routine of her own ("mis tardes", P427) and who the player is.
 inline constexpr std::uint32_t kPersonRoutine = 605;  // p0 slot, p1 activity, p2 place, p3 0 set / 1 remove
 inline constexpr std::uint32_t kPersonLead = 606;     // target: the person the player is from that day
+// "Una vida" (M2, conversacion.md §12.3): the answer to a chat of the day being
+// lived. p0 the number of the chat of the day (0 = first), p1 the answer 1-3.
+inline constexpr std::uint32_t kTalkAnswer = 607;
 inline constexpr std::uint32_t kFirstPerson = kPersonSlot;
-inline constexpr std::uint32_t kLastPerson = kPersonLead;
+inline constexpr std::uint32_t kLastPerson = kTalkAnswer;
 // Zones and errands of El común (modos-de-juego.md §7.5-§7.6, ADR 0055).
 inline constexpr std::uint32_t kZoneMark = 700;     // target settlement; p0 kind, p1 site, p2 person of the house offered (field; 0 none), p3 people a slot (0 = default)
 inline constexpr std::uint32_t kZoneOffer = 701;    // target zone; p0 person of the house offered (field)

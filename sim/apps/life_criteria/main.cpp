@@ -79,6 +79,10 @@ private:
     DayStart& start_;
 };
 
+}  // namespace
+namespace galsim { int talk_criteria(int seeds, int years, const std::string& data_dir, bool check); }
+namespace {
+
 void lead_someone(World& world, const LifeSystem& life) {
     for (const PersonId id : world.people().living()) {
         if (!life.can_lead(world, id)) continue;
@@ -99,6 +103,7 @@ int main(int argc, char** argv) {
     bool check = false;
     bool help = false;
     bool text = false;
+    bool talk = false;
     std::string data_dir = GALSIM_DATA_DIR;
     for (int i = 1; i < argc; ++i) {
         if (std::strcmp(argv[i], "--comprobar") == 0) {
@@ -107,6 +112,8 @@ int main(int argc, char** argv) {
             help = true;
         } else if (std::strcmp(argv[i], "--texto") == 0) {
             text = true;
+        } else if (std::strcmp(argv[i], "--charla") == 0) {
+            talk = true;
         } else if (std::strcmp(argv[i], "--semillas") == 0 && i + 1 < argc) {
             seeds = std::atoi(argv[++i]);
         } else if (std::strcmp(argv[i], "--anios") == 0 && i + 1 < argc) {
@@ -114,11 +121,12 @@ int main(int argc, char** argv) {
         } else if (std::strcmp(argv[i], "--datos") == 0 && i + 1 < argc) {
             data_dir = argv[++i];
         } else {
-            std::fprintf(stderr, "Uso: galsim_life_criteria [--semillas N] [--anios N] [--comprobar] [--ayuda] [--texto] [--datos DIR]\n");
+            std::fprintf(stderr, "Uso: galsim_life_criteria [--semillas N] [--anios N] [--comprobar] [--ayuda] [--texto] [--charla] [--datos DIR]\n");
             return 2;
         }
     }
     if (seeds < 1 || years < 1) return 2;
+    if (talk) return galsim::talk_criteria(seeds, years, data_dir, check);  // M2 (conversacion.md §12.5)
 
     // ---- R1: El común.
     std::int64_t cut_days = 0;
@@ -301,7 +309,8 @@ int main(int argc, char** argv) {
                     const auto [it, fresh] = last_chat.try_emplace({led, a.who}, today);
                     if (!fresh && today - it->second < lp.chat_same_person_days) ++ch7;
                     it->second = today;
-                    if (led == phrases_led && phrases_day == today - 1 &&
+                    // A chat with a topic (M2) has its own words; CT9 (--charla) measures those.
+                    if (a.detail != chat_code::kTopic && led == phrases_led && phrases_day == today - 1 &&
                         std::find(phrases_yesterday.begin(), phrases_yesterday.end(), a.detail) != phrases_yesterday.end()) {
                         ++ch10;
                     }

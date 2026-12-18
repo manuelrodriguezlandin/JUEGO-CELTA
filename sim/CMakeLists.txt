@@ -17,6 +17,8 @@ add_library(galsim_core STATIC
   src/names.cpp
   src/needs.cpp
   src/life.cpp
+  src/life_talk.cpp
+  src/talk.cpp
   src/weather.cpp
   src/wild_foods.cpp
   src/zones.cpp
@@ -76,7 +78,8 @@ endif()
 if(GALSIM_BUILD_CLI OR GALSIM_BUILD_TESTS)
   add_library(galsim_text STATIC apps/galsim_texto/text_game.cpp apps/galsim_texto/person_mode.cpp
               apps/galsim_texto/zones_text.cpp apps/galsim_texto/command_text.cpp
-              apps/galsim_texto/conflicts_text.cpp apps/galsim_texto/herd_text.cpp)
+              apps/galsim_texto/conflicts_text.cpp apps/galsim_texto/herd_text.cpp
+              apps/galsim_texto/talk_text.cpp)
   target_include_directories(galsim_text PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/apps/galsim_texto)
   target_link_libraries(galsim_text PUBLIC galsim::core PRIVATE galsim_build_flags)
 endif()
@@ -114,7 +117,7 @@ if(GALSIM_BUILD_CLI)
   target_link_libraries(galsim_build_criteria PRIVATE galsim::core galsim_build_flags)
   target_compile_definitions(galsim_build_criteria PRIVATE GALSIM_DATA_DIR="${PROJECT_SOURCE_DIR}/data")
   # Criteria of the two ways of playing (ADR 0053): galsim_life_criteria --comprobar.
-  add_executable(galsim_life_criteria apps/life_criteria/main.cpp)
+  add_executable(galsim_life_criteria apps/life_criteria/main.cpp apps/life_criteria/talk_criteria.cpp)
   target_link_libraries(galsim_life_criteria PRIVATE galsim::core galsim_text galsim_build_flags)
   target_compile_definitions(galsim_life_criteria PRIVATE GALSIM_DATA_DIR="${PROJECT_SOURCE_DIR}/data")
   # Criteria of the needs (ADR 0047): galsim_needs_criteria --comprobar.
@@ -161,6 +164,7 @@ if(GALSIM_BUILD_TESTS)
     tests/test_construction.cpp
     tests/test_needs.cpp
     tests/test_life.cpp
+    tests/test_talk.cpp
     tests/test_zones.cpp
     tests/test_prestige.cpp
     tests/test_conflict_data.cpp

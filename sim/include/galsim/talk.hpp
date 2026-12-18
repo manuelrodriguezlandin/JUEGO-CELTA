@@ -1,0 +1,244 @@
+#pragma once
+
+// The topics of the chats of "Una vida" (M2; design docs/diseno/conversacion.md
+// §3-§7, §12, §13; phrases conversacion-frases.md; P530-P538, P695-P701,
+// P785-P795). Data of data/charla.json: parameters, the ten topics (0-9) with
+// their three answers, and the templates with their texts. Each text may carry
+// one condition of a closed list (talk_cond, twin of TALK_CONDITIONS in
+// tools/validar_datos.py). The logic lives in LifeSystem (life.hpp).
+
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "galsim/fixed.hpp"
+#include "galsim/json.hpp"
+#include "galsim/world.hpp"
+
+namespace galsim {
+
+struct AgendaData;
+
+// Topic codes (conversacion.md §4; fixed, only append).
+namespace talk_topic {
+inline constexpr std::uint8_t kNone = 0;       // "charlar de..." without content
+inline constexpr std::uint8_t kHarvest = 1;    // the harvest and the weather
+inline constexpr std::uint8_t kIllHungry = 2;  // hunger or someone ill
+inline constexpr std::uint8_t kLifeEvent = 3;  // a union, a birth or a death
+inline constexpr std::uint8_t kWork = 4;       // the hut being built
+inline constexpr std::uint8_t kAssembly = 5;   // what comes when the houses meet
+inline constexpr std::uint8_t kErrand = 6;     // what someone saw on an errand
+inline constexpr std::uint8_t kGrievance = 7;  // a complaint
+inline constexpr std::uint8_t kGossip = 8;     // gossip
+inline constexpr std::uint8_t kRequest = 9;    // a small request
+inline constexpr std::uint8_t kTopics = 10;
+}  // namespace talk_topic
+
+// The closed list of conditions (conversacion-frases.md §12, conversacion.md
+// §13): code = index. Fixed, only append. Twin of TALK_CONDITIONS in
+// tools/validar_datos.py. The core evaluates the M2 ones it has data for; the
+// rest (M2b, "sin dato aún", derived data not yet there) are always false.
+inline constexpr std::string_view kTalkConditions[] = {
+    "callada", "habladora", "audaz", "timida", "en_siega", "en_siembra", "tras_siembra", "en_primavera",
+    "en_otono", "otono_invierno", "helada_tardia", "mijo_sembrado", "panizo_sembrado", "cultivo_escanda",
+    "cosecha_buena", "cosecha_mala", "bellota_buena", "bellota_mala", "comida_va_bien", "comida_va_justa",
+    "comida_no_llega", "mal_de_pecho", "catarro_sin_mal_de_pecho", "alguien_cuida", "se_saltan_comidas",
+    "casa_con_bellota", "hay_menores_en_casa", "tras_simiente_comida", "tu_casa_encabezas", "criatura_vive",
+    "union_con_otro_castro", "hablas_con_la_pareja", "tiene_pariente_en_castro", "mayor_60", "menor_de_un_ano",
+    "causa_fondo_mayor", "causa_fondo_menor", "causa_parto_criatura_vive", "causa_parto_criatura_muere",
+    "causa_hambre", "causa_mal_de_pecho", "causa_violencia", "casa_habitable", "casa_acabada",
+    "obra_casi_acabada", "obra_a_medias", "obra_empezada", "propone_tu_persona", "zona_lena", "zona_pasto",
+    "zona_caza", "zona_pesca", "zona_recoleccion", "zona_piedra_barro", "tras_un_no", "casa_sin_escasez",
+    "pariente_con_menos_nivel", "no_palabra", "contagiado_adulto", "lo_vio", "se_dice", "actividad_con_haz",
+    // P695: the phase of the moon
+    "luna_nueva", "luna_llena",
+    // M2b (P850-P853): known to the validator, false until the core reads them
+    "con_queja", "sin_queja", "pariente_ofendida", "pastor_nino", "con_dote", "con_pago", "deslinde",
+    "arreglo_herencia", "se_apaga", "juramento", "ruptura", "herencia_pariente", "herencia_castro",
+    "apartada_con_ninos", "lado_propio", "sin_lado",
+    // the replies of the topic 3 default answer: the mother after a birth
+    "nace_vivo",
+};
+inline constexpr std::size_t kTalkConditionCount = std::size(kTalkConditions);
+inline constexpr std::uint8_t kNoCondition = 0xFF;
+// Code of a condition name, or kNoCondition.
+std::uint8_t talk_condition_code(std::string_view name) noexcept;
+namespace talk_cond {
+inline constexpr std::uint8_t kQuiet = 0;
+inline constexpr std::uint8_t kTalkative = 1;
+inline constexpr std::uint8_t kBold = 2;
+inline constexpr std::uint8_t kShy = 3;
+inline constexpr std::uint8_t kCharacterLast = kShy;  // 0..3 are of character
+}  // namespace talk_cond
+
+// Where a template's topic comes from (its "fuente"; fixed names the core
+// knows, conversacion.md §8.1). Fixed codes: only append.
+namespace talk_source {
+inline constexpr std::uint8_t kNone = 0;  // sin_tema
+inline constexpr std::uint8_t kWeatherDay = 1;
+inline constexpr std::uint8_t kHarvest = 2;
+inline constexpr std::uint8_t kWeatherYear = 3;
+inline constexpr std::uint8_t kChore = 4;      // faena
+inline constexpr std::uint8_t kAcornYear = 5;
+inline constexpr std::uint8_t kCatarro = 6;
+inline constexpr std::uint8_t kInBed = 7;
+inline constexpr std::uint8_t kShortage = 8;
+inline constexpr std::uint8_t kHungerDays = 9;
+inline constexpr std::uint8_t kExhaustion = 10;
+inline constexpr std::uint8_t kBirth = 11;
+inline constexpr std::uint8_t kUnion = 12;
+inline constexpr std::uint8_t kDeath = 13;
+inline constexpr std::uint8_t kTaskDone = 14;
+inline constexpr std::uint8_t kDamage = 15;
+inline constexpr std::uint8_t kCondition = 16;
+inline constexpr std::uint8_t kHousing = 17;
+inline constexpr std::uint8_t kNoMaterial = 18;
+inline constexpr std::uint8_t kAssembly = 19;
+inline constexpr std::uint8_t kErrandSeen = 20;
+inline constexpr std::uint8_t kZoneChanged = 21;
+inline constexpr std::uint8_t kWhatHappened = 22;
+inline constexpr std::uint8_t kNoFood = 23;
+inline constexpr std::uint8_t kNoHelp = 24;
+inline constexpr std::uint8_t kFeast = 25;
+inline constexpr std::uint8_t kNeglected = 26;
+inline constexpr std::uint8_t kBrokenPromise = 27;
+inline constexpr std::uint8_t kNoToRequest = 28;
+inline constexpr std::uint8_t kSkill = 29;
+inline constexpr std::uint8_t kContagion = 30;
+inline constexpr std::uint8_t kSeed = 31;
+inline constexpr std::uint8_t kExhaustedAgain = 32;
+inline constexpr std::uint8_t kWorkDeclined = 33;
+inline constexpr std::uint8_t kErrandNo = 34;
+inline constexpr std::uint8_t kMindChild = 35;
+inline constexpr std::uint8_t kAskWork = 36;
+inline constexpr std::uint8_t kWood = 37;
+inline constexpr std::uint8_t kHelp = 38;
+inline constexpr std::uint8_t kSources = 39;
+}  // namespace talk_source
+inline constexpr std::string_view kTalkSourceNames[] = {
+    "sin_tema", "tiempo_dia", "cosecha", "tiempo_anio", "faena", "anio_bellota", "catarro", "en_cama", "escasez",
+    "hambre_dias", "agotamiento", "nacimiento", "union", "muerte", "obra_tarea_hecha", "obra_dano", "obra_estado",
+    "casa_bajo_techo", "obra_sin_material", "asamblea", "encargo_visto", "zona_cambia", "lo_que_ha_pasado",
+    "no_comida", "no_ayuda", "fiesta", "tarea_dejada", "compromiso_roto", "no_a_peticion", "habilidad", "contagio",
+    "simiente", "agotamiento_repetido", "no_obra", "no_encargo", "pedir_cuidar", "pedir_obra", "lena", "ayuda",
+};
+static_assert(std::size(kTalkSourceNames) == talk_source::kSources);
+
+struct TalkText {
+    std::string text;
+    std::uint8_t condition = kNoCondition;
+};
+
+struct TalkReply {
+    std::uint8_t condition = kNoCondition;  // kNoCondition: always
+    std::vector<std::string> texts;
+};
+
+struct TalkAnswer {
+    std::string id;
+    std::vector<TalkText> texts;  // the words, by context (the front-end picks)
+    std::vector<TalkReply> replies;
+};
+
+struct TalkTopicData {
+    std::uint8_t code = 0;
+    Fixed weight;
+    std::int32_t validity_days = 1;
+    std::array<TalkAnswer, 3> answers;
+    std::uint8_t default_answer = 2;  // index 0-2
+    // Topic 7 "contigo": its own weight, validity and answers.
+    bool has_with_you = false;
+    Fixed with_you_weight;
+    std::int32_t with_you_validity_days = 1;
+    std::array<TalkAnswer, 3> with_you_answers;
+    std::uint8_t with_you_default = 1;
+};
+
+struct TalkTemplate {
+    std::string id;
+    std::string key;  // "1a", "2b"... (the phrase bank)
+    std::uint8_t topic = 0;
+    std::uint8_t source = 0;                     // talk_source
+    std::uint8_t own_condition = kNoCondition;   // the template's own (1j: good or bad year)
+    std::vector<TalkText> texts;
+    bool reviewed = false;                       // revisado_iria
+};
+
+struct TalkParams {
+    Fixed p_no_topic = Fixed::lit(0.1);
+    std::int32_t max_requests_day = 1;
+    Fixed mult_house = Fixed::lit(2.0);
+    Fixed mult_kin = Fixed::lit(1.5);
+    Fixed mult_known = Fixed::lit(0.2);
+    Fixed mult_elder = Fixed::lit(1.5);
+    Fixed mult_affected = Fixed::lit(2.0);
+    Fixed mult_trust = Fixed::lit(1.5);
+    Fixed mult_chore = Fixed::lit(0.3);
+    Fixed mult_open_work = Fixed::lit(0.3);
+    std::int32_t days_no_repeat = 7;
+    std::int32_t trust_cap = 2;
+    std::int32_t max_known = 32;
+    std::int32_t memory_days = 60;
+    std::int32_t grievance_memory_days = 180;
+    std::int32_t max_promises = 3;
+    std::int32_t trust_kept = 2;
+    std::int32_t trust_broken = -2;
+    std::int32_t pardon_days = 30;
+    std::int32_t same_phrase_days = 10;
+    Fixed talkative_threshold = Fixed::lit(0.4);
+    Fixed boldness_threshold = Fixed::lit(0.4);
+    Fixed character_text_weight = Fixed::lit(3.0);
+    std::int32_t days_after_sowing = 30;
+    Fixed harvest_good = Fixed::lit(1.05);
+    Fixed harvest_bad = Fixed::lit(0.80);
+    Fixed acorn_good = Fixed::lit(1.25);
+    Fixed acorn_bad = Fixed::lit(0.60);
+    Fixed food_margin = Fixed::lit(0.25);
+    std::int32_t acorn_house_weeks = 1;
+    std::int32_t seed_days = 60;
+    std::int32_t work_half = 250;
+    std::int32_t work_almost = 750;
+    std::int32_t no_food_days = 30;
+    std::int32_t rain_slots = 2;
+    std::int32_t chore_days = 14;
+    std::int32_t hunger_low_days = 7;
+    std::int32_t hunger_mid_days = 21;
+    std::int32_t shortage_no_help_days = 14;
+    Fixed feast_share_min = Fixed::lit(0.6);
+    std::int32_t few_hands = 1;
+};
+
+struct TalkData {
+    TalkParams params;
+    std::array<TalkTopicData, talk_topic::kTopics> topics;
+    std::vector<TalkTemplate> templates;  // code = index (only append)
+    std::vector<bool> with_bundle;        // con_haz, by agenda activity code
+    // Templates of each source, in code order (derived at load).
+    std::array<std::vector<std::uint8_t>, talk_source::kSources> by_source;
+    std::uint64_t fingerprint = 0;
+    const TalkTemplate* find(std::string_view id) const noexcept;
+};
+
+struct TalkLoadResult {
+    std::optional<TalkData> data;
+    std::string error;
+    explicit operator bool() const noexcept { return data.has_value(); }
+};
+
+TalkLoadResult talk_from_json(const json::Value& document, const AgendaData& agenda);
+TalkLoadResult load_talk(const std::string& path, const AgendaData& agenda);
+
+// How talkative a person is, -1..+1 (conversacion.md §3): a pure function of
+// the world seed and the person (stream "TALK", purpose 0), no state.
+Fixed talkativeness(const World& world, PersonId person) noexcept;
+// Stream ids of the talk: the tag "TALK", a purpose, a person and a day.
+std::uint64_t talk_stream_key(std::uint64_t purpose, std::uint64_t person, std::int64_t day) noexcept;
+// Day of the moon's cycle, 0..29 (P695): a pure function of the day count,
+// a cycle of 29.53 days; 0-2 new moon, 14-16 full moon.
+std::int32_t moon_day(std::int64_t days_elapsed) noexcept;
+
+}  // namespace galsim
