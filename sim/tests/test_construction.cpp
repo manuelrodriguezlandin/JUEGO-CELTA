@@ -196,7 +196,8 @@ TEST_CASE("Without the construction the founding keeps the hash it had before it
     // 0x8ADDEF38970DEB08 until ADR 0067 (the stationary replacement of the herds).
     // 0x06BAEB463B469BA7 until P692-P694 (the herd of the house, ADR 0067 §6).
     // 0x5301D865E33046F3 until P704 (the castro decides, ADR 0067 §6.3).
-    CHECK(setup.world->state_hash() == 0x98DA564D590617B8ULL);
+    // 0x98DA564D590617B8 until P708 (rebuilding up to the level, ADR 0067 §6.6).
+    CHECK(setup.world->state_hash() == 0xF0488C9BCC548222ULL);
 }
 
 TEST_CASE("Build orders 400-403 are applied, rejected or declined with a reason") {

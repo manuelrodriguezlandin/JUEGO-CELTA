@@ -1417,6 +1417,7 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
     std::int64_t castro_units = 0;
     std::uint8_t castro_below = 0;
     std::array<Fixed, kSpecies> surplus_rate{};
+    std::array<Fixed, kSpecies> rebuild_rate{};
     std::uint8_t castro_above = 0;
     if (doy == p.day_selection || doy == p.day_pig_slaughter) {
         for (std::size_t g = 0; g < groups.size(); ++g) {
@@ -1430,6 +1431,18 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
             const auto bit = static_cast<std::uint8_t>(1U << k);
             if (below_level(castro_heads[k], castro_units, castro.level[k], p.rebuild_threshold)) {
                 castro_below = static_cast<std::uint8_t>(castro_below | bit);
+                // P708: up to the level and no further: the greater of the
+                // rate that grows crecimiento_maximo, 1 - (1 + g)(1 - s), and
+                // the one that leaves the castro at 100 % of its level after
+                // the births, 1 - (level / heads)(1 - s).
+                const SpeciesFood& sp = data_.species[k];
+                const Fixed keep = Fixed::one() - sp.slaughter_share;
+                Fixed rate = Fixed::one() - (Fixed::one() + sp.max_growth) * keep;
+                if (castro_heads[k] > 0) {
+                    const std::int64_t at_level = castro.level[k] * castro_units / 100;
+                    rate = std::max(rate, Fixed::one() - Fixed::ratio(at_level, castro_heads[k]) * keep);
+                }
+                rebuild_rate[k] = rate;
             } else if (above_level(castro_heads[k], castro_units, castro.level[k], p.surplus_threshold)) {
                 // 1 - (top / heads)(1 - s): what leaves the castro at the top after the selection.
                 const std::int64_t top = mul(castro.level[k] * castro_units, p.surplus_threshold) / 100;
@@ -1585,7 +1598,8 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
         // P694, P704: with the castro below umbral_rehacer_rebano of its level
         // of a species, every house slaughters only what lets that species
         // grow, this year, its crecimiento_maximo: 1 - (1 + g)(1 - s) (the
-        // births of the spring added s / (1 - s)); unless it went short of
+        // births of the spring added s / (1 - s)), or more if that would
+        // take the castro past its level (P708); unless it went short of
         // food in the last dias_falta_rebano days: first it eats. Above
         // umbral_excedente_rebano, every house the castro's surplus rate. The
         // norm 109 adds as always.
@@ -1600,7 +1614,7 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
                     short_of_food = static_cast<std::uint8_t>(short_of_food | bit);
                 } else {
                     castro_kept = static_cast<std::uint8_t>(castro_kept | bit);
-                    base = Fixed::one() - (Fixed::one() + s.max_growth) * (Fixed::one() - s.slaughter_share);
+                    base = rebuild_rate[k];
                 }
             } else if ((castro_above & bit) != 0) {
                 castro_surplus = static_cast<std::uint8_t>(castro_surplus | bit);

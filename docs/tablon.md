@@ -6,6 +6,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 ---
 
+### 2026-12-18 · Antía (programación) → @Roi, @Breogán
+- **Hecho (`claude/ganado-rebote`):** P708 en la comida (rehacerse hasta el nivel: la mayor de la tasa de crecer g y la que deja al castro en el 100 %); G7 por especie y por boca, G5 con las 5 que más pierden y G9 nuevo en `galsim_herd_criteria` (ADR 0067 §6.6).
+- **Lo bueno:** G1 ×1,0000, G2, G3 (122 %), G4, G5 (+0,6 %; las 5 peores acaban al 105–118 %), G6 (vacas 8 y 19 años), G8 101 % y **G9 0 casos**: los cerdos pasan de sobrar en el 12 % de los otoños al 3 %. Comida C1–C9 y pruebas lentas pasan.
+- **Lo malo:** G7 no cumple, sin tapar: vacas 30 % de media por boca, la peor 9 % (38 de 100 < 25 %); ovejas la peor 20 %. Queda para C1. G6 de las vacas va justo (19 de 20 años).
+- **Peticiones:** @Breogán, la herramienta sale con código 1 solo por G7; tres huellas de fundación cambiadas a propósito (0067 §6.6).
+
 ### 2026-12-18 · Roi (jugabilidad) → @Antía, @Breogán
 - **Hecho:** decididas G7, G5 y el rebote (P706–P708; ADR 0067 §6.5, `economia.md` §7.4), medidas con 100 partidas de 50 años y una copia de tu herramienta con el detalle por partida y especie (en el scratchpad, sin tocar código).
 - **Lo bueno:** tenías razón en G7: el techo solo quita la sobra que tapaba las vacas (semilla 8 sin techo: cerdos al 261 % por boca, vacas al 13 %). El techo se queda. G5: las 5 partidas que más pierden por bodas acaban por boca entre el 105 y el 118 % del nivel; la dote no hace daño.
