@@ -115,6 +115,14 @@ El molino de vaivén, los golpes de cantería y las reverberaciones son **sínte
 | [705228](https://freesound.org/people/hadescolossus/sounds/705228/) «to cut and drag the grass with a knife and sickle.aif» | hadescolossus | CC0 1.0 | Hoz de la roza (marcador: es hierba) | — |
 | [254866](https://freesound.org/people/blukotek/sounds/254866/) «swish twig.wav» | blukotek | CC0 1.0 | Rama contra la llama (marcador) | — |
 | [850408](https://freesound.org/people/bruno.auzet/sounds/850408/) «stonechat» | bruno.auzet | CC0 1.0 | Tarabilla | — |
+| [432170](https://freesound.org/people/rykenn/sounds/432170/) «Various short puffs or blows of air from male mouth» | rykenn | CC0 1.0 | Soplido sobre la brasa al prender (marcador: soplar polvo de una lente) (v2, 18-12) | — |
+| [483309](https://freesound.org/people/craigsmith/sounds/483309/) «R09-65-Kindling Fire.wav» | craigsmith | CC0 1.0 | Primer crepitar del brezo que prende (marcador: astillas) (v2, 18-12) | — |
+| [770112](https://freesound.org/people/Vrymaa/sounds/770112/) «Plants or ferns - Manipulation & Hit» | Vrymaa | CC0 1.0 | Roce del haz de brezo o paja al prender (v2, 18-12) | — |
+| [384362](https://freesound.org/people/Ali_6868/sounds/384362/) «Digging a Hole and Shovelling Soil/Dirt 2» | Ali_6868 | CC0 1.0 | Tierra echada sobre las brasas (solo las caídas de tierra, sin la pala) (v2, 18-12) | — |
+| [846861](https://freesound.org/people/chathu1982/sounds/846861/) «Hay roof burning» | chathu1982 | CC0 1.0 | Paja de la cubierta que arde (sin el retumbo grave de la grabación) (v2, 18-12) | — |
+| [319208](https://freesound.org/people/worthahep88/sounds/319208/) «Hitting Tall Grass.wav» | worthahep88 | CC0 1.0 | Golpes de palo en la paja de la cubierta vecina (marcador: hierba alta seca) (v2, 18-12) | — |
+| [763461](https://freesound.org/people/FOSSarts/sounds/763461/) «pouring water on grass - 1» | FOSSarts | CC0 1.0 | Vasija de agua vaciada sobre una cubierta (marcador: césped) (v2, 18-12) | — |
+| [454062](https://freesound.org/people/kyles/sounds/454062/) «kids young teenagers playing outside shouting echo soccer4 distant.flac» | kyles | CC0 1.0 | Voces de aviso lejanas, filtradas a menos de 1 kHz y ralentizadas (sin palabras inteligibles) (v2, 18-12) | — |
 
 **Muestra de niveles de detalle según la cámara** (`docs/audio/castrolandin-camara-niveles.ogg`, 2026-12-16; `docs/audio/camara_lod.py`): solo grabaciones, sin síntesis. Usa 835316, 188208 y 512741 de la tabla anterior y reutiliza de la tabla de las muestras 446019, 276294, 440865, 753925, 56234, 465699, 179365, 535629, 371377, 210511, 163727, 414767, 418425 y 231317 (todas CC0). No lleva material CC BY.
 

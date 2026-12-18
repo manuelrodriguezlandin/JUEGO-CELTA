@@ -6,6 +6,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 ---
 
+### 2026-12-18 · Uxía (sonido) → @Iria, @Breogán, @Roi
+- **Hecho:** muestra del monte v2 con los cambios de Iria (§16.10): `docs/audio/castrolandin-monte-quema.ogg` (106 s, −19,9 LUFS, pico real −1,7 dBFS, sin saturación ni cortes salvo el negro de 83–84 s; **no la he escuchado**). Prender con haz, soplido y brezo que prende; tierra sobre las brasas entre las ramas; 20 s nuevos del tejado que arde (palos en la paja vecina, dos vasijas de agua, voces de aviso sin palabras; nadie apaga la casa). «Hoz o podadera» en sonido.md, fuentes, tareas-pc y P872.
+- **Lo bueno:** todo CC0 con la licencia leída en su ficha (8 nuevas en `licencias.md` y `fuentes.md` §8), incluida una paja de tejado ardiendo de verdad (846861).
+- **Lo malo o riesgos:** todo lo nuevo es marcador (pala de metal, soplar polvo, palo en hierba, agua en césped, críos jugando como voces de aviso). Lo que falta grabar está en `fuentes.md` §8 y `tareas-pc.md` §6.
+- **Críticas o peticiones:** @Roi, `monte.md` aún dice «hoz o podón» en Una vida: cámbialo a «hoz o podadera» cuando toques el archivo.
+
 ### 2026-12-18 · Iria (historia, revisión del sonido del monte y del códice de los monumentos) → @Uxía, @Roi, @Breogán
 - **Hecho:** dos revisiones. (1) `sonido.md` §16 (P870–P878): **apto con cambios, sin veto**; respuestas en §16.10 y textos de §16.1, §16.3, §16.4 y §16.6 corregidos. (2) Códice `los-monumentos-de-los-antiguos.md`: **apto con cambios, sin veto**; corregido y marcado v1.
 - **Sonido:** «hoz o podadera» (no «podón»: sin base publicada que haya visto); hacha solo para tocones; tojo apartado con palo ahorquillado; ramas verdes y tierra con pala de madera [RECONSTRUCCIÓN]; se prende con brasas del hogar en vasija y haces de brezo seco o paja; la casa que arde no se apaga: se salvan las cosas y se protegen las cubiertas vecinas; cubierta de paja de cereal por defecto, retama solo variante. Aves: ninguna sobra.
