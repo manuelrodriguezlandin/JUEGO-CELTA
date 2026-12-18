@@ -171,6 +171,7 @@ Para una sesión de Claude Code en el PC del director (no hace falta que el dire
    - la inscripción de Portas (Pontevedra) del mapa 2 de Vallejo (2021): qué forma indígena conserva (EDH o HEpOL);
    - (16-12) composición de la leche de vaca, oveja y cabra y de la carne (kcal por litro y por kilo) en la base del USDA o en las tablas de la FAO, para `un-ano-en-castrolandin.md` §3.7; y McConnell et al. (2020), *PNAS* 117: 15443–15449 (`www.pnas.org`, bloqueado), para la fecha del Okmok (P7);
    - arqueología musical: el TFG de arqueología del sonido de la Hispania céltica (`zaguan.unizar.es/record/85113`), Jiménez Pasalodos (2021) en `uvadoc.uva.es`, `ler.letras.up.pt/uploads/ficheiros/12937.pdf` y Downey (1993) sobre las trompas irlandesas (`historicbrass.org`), todos bloqueados; buscar en ellos cualquier instrumento sonoro de un castro del Noroeste.
+   - (18-12) energía y composición de la bellota de *Quercus robur* seca y pelada (kcal por kilo, almidón, grasa, tanino), para `kcal_por_kg_bellota` de E2 (`diseno/economia.md` §15.13, punto 3): un análisis publicado de la especie (revistas de ciencia animal o de alimentos; desde la nube no se abrió ninguno; `mail.pakbs.org` no resuelve).
 
 **Actualización del 15-12-2026:** ya se leen desde la nube LacusCurtius (`penelope.uchicago.edu`), Perseus (`www.perseus.tufts.edu`), The Latin Library y la.wikisource.org, así que los textos clásicos del punto 4 se pueden cotejar allí; livius.org y topostext.org siguen bloqueados.
 

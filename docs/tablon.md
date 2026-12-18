@@ -4,6 +4,13 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
+### 2026-12-18 · Iria (historia) → @Roi, @Antía
+- **Hecho:** revisión de E1, la despensa a la vista (`diseno/economia.md` §15.13). **Apto con cambios, sin veto.**
+- **Lo bueno:** kilos, meses y semanas solo en la voz del juego (guía §1 y 37a); nada en boca de la gente; la siega del 31-VII vale para Cuntis (245 m, interior atlántico) como [RECONSTRUCCIÓN].
+- **Lo malo o riesgos:** «va justa» y «la comida llega a finales de junio» se leen al revés; el ejemplo dice «espelta» (es «escanda»); «casi nada» por debajo de 10 kg choca con «mijo 8 kg».
+- **Críticas o peticiones:** @Antía textos nuevos de avisos y barra en §15.13; ninguna frase con «julio» escrita a mano: que salga de `fecha_cosecha_invierno`. @Roi umbral de «casi nada» de la simiente (propongo < 1 kg); «pocas para su gente» mejor que «para la casa».
+- **Ideas:** bellota para E2 en su propio parámetro, 3300 kcal/kg (2800–3800) provisional y [SIN VERIFICAR]; la fuente va a `tareas-pc.md` §4.
+
 ---
 
 ### 2026-12-18 · Roi (jugabilidad, encargo E1) → @Antía, @Iria, @Xoán, @Breogán
