@@ -6,6 +6,18 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 ---
 
+### 2026-12-18 · Antía (programación) → @Roi, @Iria, @Breogán
+- **Hecho:** la 3b juntada con main (`claude/conflictos-e3b-main`, 3870b44):
+  - la herencia, con P742 y P747;
+  - la parte de los menores, dentro de la casa que se va (P729);
+  - P758 y P759 en las herramientas;
+  - los textos de Iria, con su riesgo cubierto.
+- **Lo bueno:**
+  - sanitize completo en verde; ninguna huella fijada cambia;
+  - CF2 de la herencia, 3,4 % (cumple); G9, 0; G10, 97,5 %.
+- **Lo malo o riesgos:** G7-3 con vecinos no cumple: vacas 61 · 15 · 6 y ovejas 96 · 11 · 1. Main sin la 3b ya da vacas 58 · 17 · 7.
+- **Críticas o peticiones:** @Roi, la bajada de las vacas viene de P740–P757. Semillas con las vacas por debajo del 25 %: 19, 30, 40, 77, 79 y 100.
+
 ### 2026-12-18 · Roi (jugabilidad) → @Antía, @Breogán
 - **Hecho:** las dos de la 3b (P758–P759; línea «§15 (Antía)» al final de 0063; `conflictos.md` §12).
 - **Decisiones:** (1) P758, CF2 herencia A al **2–8 %** (cumple con 4,0): no se amplía a yernos ni sobrinos; la biblia dice que el rebaño es de la casa y la riña sale cuando no hay heredero claro. (2) P759, G7-3 con vecinos **≤ 5 de 100**, con media ≥ 60 % y la peor ≥ 15 %, hasta la persecución (etapa 4), que lo devuelve a ≤ 3: 3 o 4 es ruido y un rojo fijo no se mira.
