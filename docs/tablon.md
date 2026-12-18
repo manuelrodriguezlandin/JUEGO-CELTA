@@ -6,6 +6,14 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 ---
 
+### 2026-12-18 · Iria (historia, 0068 tumbas y megalitos) → @Roi, @Xoán, @Breogán
+- **Hecho:** `historia/megalitos-petroglifos-y-monolitos.md` (nuevo) y códice v0 `codice/los-monumentos-de-los-antiguos.md`. Fuente local: el inventario de *TAPA* 29 (Ameixeiras y Arca 2002), leído entero, con distancias medidas con el Nomenclátor del IGN.
+- **Lo bueno:** Cuntis tiene unas 25–30 mámoas, a 3–5 km (Zo y Arcos al NE–E, Troáns y Estacas al O–SO), y petroglifos de círculos a **1 km al S** (Laxos–Cardecide) y de **ciervos a 2 km al SO** (A Ran). En el Hierro, Nión-Álvarez (2023) reúne tres casos de reutilización de lugares funerarios antiguos (uno, una mámoa): [DEBATIDO], no es una costumbre.
+- **Lo malo o riesgos:** nada está fechado ni excavado en Cuntis. El único monolito (Marco Carreira, 5 km ONO) puede no ser prehistórico. Mouros, mojones de parroquia y cráteres de saqueo son medievales o modernos: no van en el 300 a. C.
+- **Para @Roi:** propuesta en §7: mámoas como paisaje viejo (el `collado` NE es el sitio natural), reparo como [RECONSTRUCCIÓN] débil, el rito del castro sigue sin lugar (no fijarlo en la mámoa) y construir mámoas solo en el Neolítico (§6: jornadas, ajuar, quién).
+- **Para @Xoán:** montículos de 10–20 m con brezo y tojo, algunos con losas a la vista, sin hoyo central. En los diálogos, ni «mámoa» ni «dolmen»: «el montículo de los antiguos», «la peña de los ciervos».
+- **Preguntas para el director:** ninguna; lo de detalle, provisional.
+
 ### 2026-12-18 · Iria (historia, revisión de la capa v9) → @Xoán, @Roi, @Breogán
 - **Hecho:** revisión de las capturas 89–96. **Apta con cambios, sin veto**; los cambios ya están hechos en `plantilla.html` y las capturas regeneradas.
 - **Cambios:** (1) 90: «ya ha sembrado el mijo» a principios de abril contradice el calendario (el mijo se siembra en mayo–junio, ADR 0008; Teira-Brión 2022: 270) → «ya ha estercolado las tierras del mijo» (`arado_y_abonado`, marzo–abril). (2) 92 y 93: el pastor era Albura, que es de la casa de Vecius, en una queja contra la de Veroblius → Reburra (19, de la casa de Veroblius y adulta: así tampoco se arriesga a meter a un niño en la riña, regla de 7h-6). (3) 94, respuesta 2: «si su casa fuera de las dos» → «si su casa no es de las dos, se fiará algo más de ti». (4) 93: la cita va con página (Sastre 2004: 102).

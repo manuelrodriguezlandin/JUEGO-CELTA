@@ -177,3 +177,8 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 ## 18-12 (C1 etapa 4 de Roi: persecución, Atentos, heridas; ADR 0063 §16.7)
 - Apto con cambios, sin veto (rama `claude/c1-etapa4-revision`). XII Tablas en Latin Library `12tables.html` (curl): «si nox furtum faxsit, si occisit, iure caesus esto». Perseus Demóstenes da 403; Wikipedia «Hot trod» da error por curl y 404 por WebFetch.
 - Vigilar: lugar de una herida en frases cuando el núcleo no lo guarda; el ganado ya se encierra de noche (biblia), no es efecto de una postura; «semanas» en el parte; muertes del otro lado contadas como si se vieran.
+
+## 18-12 (0068 megalitos)
+- *TAPA* 29 (digital.csic.es, PDF entero) trae inventario de mámoas (pp. 33–38) y petroglifos (39–48) de Cuntis y el folclore de mouros (143–168). Complutum (revistas.ucm.es) y Zephyrus (revistas.usal.es `article/download/...`) bajan con curl.
+- Bloqueados: nominatim.openstreetmap.org, revistascientificas.us.es (Spal), minerva.usc.gal, labrujulaverde.com; tp.revistas.csic.es no responde. Para lugares, el WFS del IGN (bbox amplio, filtrar por nombre).
+- Vigilar: «mouros», cráteres de saqueo y mojones de parroquia en el 300 a. C.; cazoletas no fechan una piedra (miliario de Guizán).
