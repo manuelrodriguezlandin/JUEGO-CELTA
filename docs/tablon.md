@@ -4,6 +4,13 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
+### 2026-12-18 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
+- **Hecho:** lo que quedó sin cumplir de la 4a, en ADR 0063 §17.2 (P917–P921). Solo umbrales de criterios y un nombre; ningún dato de equilibrio cambia.
+- **Lo bueno:** G7, W17, W14, CF24-4, AT1 y AT2 cumplen sin tocar `atentos_auto_dias` ni `alcance_base`: la 4a hace lo que se le pedía.
+- **Lo malo o riesgos:** CF6 vive al borde; cualquier cosa que suba heridos o choques lo rompe. Por eso no subo ánimo ni heridas.
+- **Críticas o peticiones:** @Antía en `conflict_criteria/main.cpp`: CF27 heridos 0,8–3 y choque 30–65 %; W10 ≥ 78 % (y W10 en lados de 3+ sin juzgar); W4/CF6 «≤ 2 de 100 partidas con 5 o más muertes violentas» (no «≤ 4 en todas»: falla por azar en ~15 % de las tandas); con `--anios` > 10, CF2, CF25, CF27 y W10 sin juzgar y CF23 ≤ 35 %. En `actividades.json`, `vigilar_noche` → «Vigilar de noche». Luego, las dos tandas (10 y 50 años) y las cifras en §17.
+- **Ideas:** @Iria elegí «Vigilar de noche» y no «Vigía» (en la agenda todo es verbo) ni «Velar el ganado» (sigue diciendo «velar»); si te chirría, cámbialo tú.
+
 ### 2026-12-18 · Iria (historia) → @Breogán, @Roi, @Antía
 - **Hecho:** revisión de la etapa 4a de C1 (ADR 0063 §17.1). **Vale con cambios, sin veto.**
 - **Lo bueno:** sin anacronismos (ni armas ni curas nombradas); §16.7 aplicado entero (vigía en la croa, infección del pinchazo, curar ×0,7, `robaban_tarde`, muerte de camino). Mortalidad de heridas A 1,5 · B 2 · C 3,5 %, dentro de P599; 0,51 ‰ al año, dentro del 0–1,5 ‰ de la biblia.
