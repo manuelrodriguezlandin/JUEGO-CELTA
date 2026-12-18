@@ -1410,6 +1410,69 @@
       "certeza": "equilibrio",
       "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
       "nota": "Ídem del resto."
+    },
+    {
+      "id": "se_va_recelo_min",
+      "tipo": "parametro",
+      "unidad": "recelo",
+      "valor": 60,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "«Se va» solo si el recelo del par, contado sin este conflicto, llega a esto: la escalera visible, una ruptura (70) o apartar y una pelea (P800, ADR 0063 §18.1)."
+    },
+    {
+      "id": "se_va_desde_dias",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 365,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "«Se va» nunca en los primeros días del castro desde su fundación: el primer año todos dependen de todos (P800). Sin la escalera o antes, su peso pasa a ruptura."
+    },
+    {
+      "id": "se_va_escalera_mult",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 3,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "Con la escalera abierta, el peso de «se va» por esto, para que CF7 no caiga a cero (P801)."
+    },
+    {
+      "id": "pelea_par_dias",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 365,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "Tras una pelea entre dos casas, días sin otra pelea entre ellas, de cualquier causa: el peso de la pelea pasa a «se apaga» (P802); y el par no sale en las injurias de una fiesta (P803)."
+    },
+    {
+      "id": "injuria_persona_dias",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 365,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "Un hombre que ofendió en una fiesta no vuelve a salir como ofensor en estos días (P803)."
+    },
+    {
+      "id": "ganado_ajeno_rearme",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 0.3,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "Tras «lo que ha pasado» de ganado contra una casa, sus pastores por esto: la casa tiene cuidado (P804)."
+    },
+    {
+      "id": "ganado_ajeno_rearme_dias",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 30,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "Días que dura ese cuidado (P804)."
     }
   ]
 }

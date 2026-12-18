@@ -90,6 +90,7 @@ namespace galsim {
 
 class AgendaSystem;
 class AssemblySystem;
+class ConstructionSystem;
 class DemographySystem;
 class LifeSystem;
 class NeedsSystem;
@@ -285,6 +286,9 @@ struct Conflict {
     bool talked = false;          // factor «hablado» (P765)
     std::uint8_t thieves = 0;     // a thief's death: 1 caught at night («robaban»), 2 later («robaban_tarde», P784)
     bool life = false;            // the account of a life (weight 4, P771)
+    // QA 1 of 3b (the block's fourth part): it faded away by the weight of a
+    // fight the pair could not have (P802), not by its own.
+    bool quelled = false;
     // Heads stolen: those still claimed and those the chase brought back.
     std::array<std::int32_t, food_code::kSpecies> stolen() const noexcept {
         std::array<std::int32_t, food_code::kSpecies> out = chased;
@@ -348,6 +352,23 @@ struct OpenAccount {
     std::uint8_t b = 0;
     std::int64_t until = 0;
     friend bool operator==(const OpenAccount&, const OpenAccount&) = default;
+};
+
+// QA 1 of 3b (ADR 0063 §18.1): the last fight between two houses of ours
+// (P802), by the houses that give them their name (`a` < `b`).
+struct PairFight {
+    PersonId a = kNobody;
+    PersonId b = kNobody;
+    std::int64_t day = 0;
+    friend bool operator==(const PairFight&, const PairFight&) = default;
+};
+
+// QA 1 of 3b: someone (or a house) marked until a day: the man who offended
+// at a feast (P803), the house whose herder was seen in a field (P804).
+struct DayMark {
+    PersonId who = kNobody;
+    std::int64_t until = 0;
+    friend bool operator==(const DayMark&, const DayMark&) = default;
 };
 
 // A party prepared for the day after a theft against us (stage 4a, §16.1.3).
@@ -414,6 +435,8 @@ public:
     void set_life(const LifeSystem* life) noexcept { life_ = life; }
     void set_needs(const NeedsSystem* needs) noexcept { needs_ = needs; }
     void set_skills(const SkillsSystem* skills) noexcept { skills_ = skills; }
+    // QA 1 of 3b (P805): the own hut counts as days given.
+    void set_construction(const ConstructionSystem* construction) noexcept { construction_ = construction; }
     bool enabled() const noexcept { return enabled_; }
     SettlementId settlement() const noexcept { return settlement_; }
 
@@ -465,8 +488,9 @@ public:
     std::uint32_t open_test_house_conflict(World& world, std::uint8_t cause, PersonId house, PersonId accused,
                                            std::uint8_t weight, bool witnesses);
     // Test hook: closes an open conflict today with `outcome` (as if drawn;
-    // «se va» that cannot happen breaks). False if it is not open.
-    bool close_test_conflict(World& world, std::uint32_t id, std::uint8_t outcome);
+    // «se va» that cannot happen breaks). False if it is not open. `quelled`:
+    // a «se apaga» inside drawn from a fight's weight (P802).
+    bool close_test_conflict(World& world, std::uint32_t id, std::uint8_t outcome, bool quelled = false);
 
     // All conflicts, by id - 1 (ids dense, never reused; the closed kept).
     std::span<const Conflict> conflicts() const noexcept { return conflicts_; }
@@ -476,6 +500,10 @@ public:
     // The weights of every outcome for `c` in its next moment, as it would be
     // drawn today (0 for the outcomes of other moments). Read-only.
     std::array<Fixed, conflict_code::kOutcomes> step_weights(const World& world, const Conflict& c) const;
+    // QA 1 of 3b (P800): whether «se va» can be drawn for `c` today: the
+    // castro is older than se_va_desde_dias and the pair's distrust before
+    // this conflict reaches se_va_recelo_min.
+    bool leave_ladder(const World& world, const Conflict& c) const;
 
     // What the neighbours read (yesterday's, computed when this system ran).
     // Open conflicts with our castro plus open accounts after a break.
@@ -496,6 +524,17 @@ public:
     std::span<const Grudge> grudges() const noexcept { return grudges_; }
     // 3b: the distrust between two houses of ours today (0-100), the parts.
     std::int32_t distrust_houses(PersonId a, PersonId b, std::int64_t today) const noexcept;
+    // The same without the parts of conflict `except` (P800: the distrust
+    // before a conflict, the ladder of «se va»).
+    std::int32_t distrust_houses_before(PersonId a, PersonId b, std::int64_t today, std::uint32_t except) const noexcept;
+    // QA 1 of 3b (ADR 0063 §18.1): the last fight of each pair of houses
+    // (P802), the men who offended at a feast (P803) and the houses careful
+    // with their herders (P804).
+    std::span<const PairFight> pair_fights() const noexcept { return pair_fights_; }
+    std::span<const DayMark> feast_offenders() const noexcept { return offenders_; }
+    std::span<const DayMark> careful_houses() const noexcept { return rearm_; }
+    // Whether the two houses had a fight within pelea_par_dias before `today` (P802).
+    bool pair_fought(PersonId a, PersonId b, std::int64_t today) const noexcept;
     std::span<const HouseGrudge> house_grudges() const noexcept { return house_grudges_; }
     // 3b (P728): whether a person belongs to a house set aside (as of the end
     // of yesterday for the systems that run before this one), and the houses.
@@ -563,6 +602,10 @@ private:
     };
 
     void read_thefts(World& world);
+    // The weights of step_weights; `quelled`, the part of «se apaga» that is
+    // the weight of a fight the pair cannot have (P802).
+    std::array<Fixed, conflict_code::kOutcomes> weights(const World& world, const Conflict& c, Fixed* quelled) const;
+    bool qa_state() const noexcept;
     // 3b.
     void inside_triggers(World& world);
     void grievance(World& world, Conflict c, Rng& rng, std::int64_t damage_kcal);
@@ -600,6 +643,7 @@ private:
     const LifeSystem* life_ = nullptr;
     const NeedsSystem* needs_ = nullptr;
     const SkillsSystem* skills_ = nullptr;
+    const ConstructionSystem* construction_ = nullptr;
     bool enabled_ = false;
     // Stage 4a (the block's third part).
     std::vector<Chase> chases_;          // prepared for tomorrow, and those out today until resolved
@@ -618,6 +662,11 @@ private:
     std::int32_t season_ = -1;                  // season of the counters below
     std::vector<std::uint16_t> zone_slots_;     // by person: slots in a direct zone this season
     std::vector<std::uint16_t> wood_slots_;     // by person: slots bringing wood this season
+    // QA 1 of 3b (the block's fourth part, only when it says something).
+    std::vector<std::uint16_t> build_slots_;    // by person: slots on the own house's work this season (P805)
+    std::vector<PairFight> pair_fights_;        // ascending (a, b)
+    std::vector<DayMark> offenders_;            // ascending who
+    std::vector<DayMark> rearm_;                // ascending who (the house)
     // Scratch of inside_triggers (not saved): the house index, and the codes
     // of the agenda's places and activities it reads (looked up once).
     std::vector<std::int32_t> house_index_;
@@ -648,6 +697,7 @@ private:
         std::int32_t adults = 0;
         std::int64_t zone = 0;
         std::int64_t wood = 0;
+        std::int64_t build = 0;  // P805: slots on its own work
         std::uint8_t field_site = conflict_value::kNoSite;
     };
     std::vector<Herder> scratch_herders_;

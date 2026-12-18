@@ -8,6 +8,7 @@
 #include "galsim/agenda.hpp"
 #include "galsim/assembly.hpp"
 #include "galsim/calendar.hpp"
+#include "galsim/construction.hpp"
 #include "galsim/demography.hpp"
 #include "galsim/event_kinds.hpp"
 #include "galsim/life.hpp"
@@ -78,6 +79,10 @@ bool ConflictSystem::enable(World& world, SettlementId settlement, SettlementId 
     season_ = static_cast<std::int32_t>(season_of(world.date().day_of_year));
     zone_slots_.clear();
     wood_slots_.clear();
+    build_slots_.clear();
+    pair_fights_.clear();
+    offenders_.clear();
+    rearm_.clear();
     enabled_day_ = world.days_elapsed();
     conflicts_.clear();
     open_.clear();
@@ -207,6 +212,29 @@ std::uint8_t ConflictSystem::house_character(const World& world, PersonId house)
 // ------------------------------------------------------------------ weights
 
 std::array<Fixed, conflict_code::kOutcomes> ConflictSystem::step_weights(const World& world, const Conflict& c) const {
+    return weights(world, c, nullptr);
+}
+
+bool ConflictSystem::leave_ladder(const World& world, const Conflict& c) const {
+    if (!c.inside()) return false;
+    const ConflictParams& p = data_.params;
+    const std::int64_t today = world.days_elapsed();
+    const Settlement* castro = world.settlements().find(settlement_);
+    if (castro != nullptr && today - castro->founded_day < p.leave_from_days) return false;
+    return distrust_houses_before(c.house, c.accused, today, c.id) >= p.leave_distrust_min;
+}
+
+bool ConflictSystem::pair_fought(PersonId a, PersonId b, std::int64_t today) const noexcept {
+    const PersonId lo = std::min(a, b);
+    const PersonId hi = std::max(a, b);
+    for (const PairFight& f : pair_fights_) {
+        if (f.a == lo && f.b == hi) return f.day <= today && today - f.day < data_.params.pair_fight_days;
+    }
+    return false;
+}
+
+std::array<Fixed, conflict_code::kOutcomes> ConflictSystem::weights(const World& world, const Conflict& c, Fixed* quelled) const {
+    if (quelled != nullptr) *quelled = Fixed::zero();
     std::array<Fixed, conflict_code::kOutcomes> w{};
     if (!c.open() || c.scale >= conflict_scale::kCount) return w;
     using namespace conflict_code;
@@ -281,6 +309,13 @@ std::array<Fixed, conflict_code::kOutcomes> ConflictSystem::step_weights(const W
         w[kCompensation] = w[kCompensation] * data_.params.neighbour_mediation;
         w[kAgreement] = w[kAgreement] * data_.params.neighbour_mediation;
     }
+    // P802 (QA 1 of 3b): after a fight between the two houses, no other one
+    // within pelea_par_dias: its weight fades away (kept apart for the text).
+    Fixed capped = Fixed::zero();
+    if (c.inside() && w[kFight] > Fixed::zero() && pair_fought(c.house, c.accused, world.days_elapsed())) {
+        capped = w[kFight];
+        w[kFight] = Fixed::zero();
+    }
     // The outcomes of the moments already passed are gone.
     if (c.moment >= conflict_value::kM2) {
         w[kFadeAway] = Fixed::zero();
@@ -289,6 +324,18 @@ std::array<Fixed, conflict_code::kOutcomes> ConflictSystem::step_weights(const W
     if (c.moment >= conflict_value::kM3) {
         w[kCompensation] = Fixed::zero();
         w[kOath] = Fixed::zero();
+    }
+    w[kFadeAway] += capped;
+    if (quelled != nullptr) *quelled = capped;
+    // P800 (QA 1 of 3b): «se va» needs the ladder (not in the castro's first
+    // year, and the pair's distrust before this conflict); else it is a break.
+    if (c.inside() && w[kLeaves] > Fixed::zero()) {
+        if (leave_ladder(world, c)) {
+            w[kLeaves] = w[kLeaves] * data_.params.leave_ladder_mult;
+        } else {
+            w[kBreak] += w[kLeaves];
+            w[kLeaves] = Fixed::zero();
+        }
     }
     // 3b (P729): «se va» only where a house can leave; else its weight is a break.
     if (c.inside() && w[kLeaves] > Fixed::zero()) {
@@ -485,10 +532,11 @@ std::uint32_t ConflictSystem::open_test_house_conflict(World& world, std::uint8_
     return id;
 }
 
-bool ConflictSystem::close_test_conflict(World& world, std::uint32_t id, std::uint8_t outcome) {
+bool ConflictSystem::close_test_conflict(World& world, std::uint32_t id, std::uint8_t outcome, bool quelled) {
     if (!enabled_ || id < 1 || id > conflicts_.size() || !conflicts_[id - 1].open() || outcome >= conflict_code::kOutcomes) {
         return false;
     }
+    if (quelled && outcome == conflict_code::kFadeAway && conflicts_[id - 1].inside()) conflicts_[id - 1].quelled = true;
     close(world, conflicts_[id - 1], outcome);
     std::erase_if(open_, [this](std::uint32_t k) { return !conflicts_[k - 1].open(); });
     std::vector<Conflict> spawned = std::move(spawn_);
@@ -561,12 +609,14 @@ void ConflictSystem::step(World& world, Conflict& c) {
     if (c.moment == conflict_value::kM2 && c.scale == conflict_scale::kB && c.mediator == conflict_value::kNoNeighbour) {
         offer_mediation(world, c, rng);
     }
-    const std::array<Fixed, kOutcomes> w = step_weights(world, c);
-    // M3 of A also sets aside or sends a house away (3b; zero weight elsewhere).
-    std::array<std::uint8_t, 4> here{kOutcomes, kOutcomes, kOutcomes, kOutcomes};
-    if (c.moment == conflict_value::kM1) here = {kFadeAway, kAgreement, kOutcomes, kOutcomes};
-    if (c.moment == conflict_value::kM2) here = {kCompensation, kOath, kOutcomes, kOutcomes};
-    if (c.moment == conflict_value::kM3) here = {kShunning, kFight, kBreak, kLeaves};
+    Fixed quelled = Fixed::zero();
+    const std::array<Fixed, kOutcomes> w = weights(world, c, &quelled);
+    // M3 of A also sets aside or sends a house away (3b; zero weight elsewhere),
+    // and fades away by a fight it cannot have (P802; zero weight elsewhere).
+    std::array<std::uint8_t, 5> here{kOutcomes, kOutcomes, kOutcomes, kOutcomes, kOutcomes};
+    if (c.moment == conflict_value::kM1) here = {kFadeAway, kAgreement, kOutcomes, kOutcomes, kOutcomes};
+    if (c.moment == conflict_value::kM2) here = {kCompensation, kOath, kOutcomes, kOutcomes, kOutcomes};
+    if (c.moment == conflict_value::kM3) here = {kShunning, kFight, kBreak, kLeaves, kFadeAway};
     std::int64_t total = 0;
     for (const Fixed f : w) total += f.raw();
     if (total <= 0) {
@@ -578,6 +628,8 @@ void ConflictSystem::step(World& world, Conflict& c) {
     for (const std::uint8_t o : here) {
         if (o >= kOutcomes) continue;
         if (pick < w[o].raw()) {
+            // Its own «se apaga» first, then the fight's (P802).
+            if (o == kFadeAway && pick >= (w[o] - quelled).raw()) c.quelled = true;
             close(world, c, o);
             return;
         }
@@ -776,6 +828,20 @@ void ConflictSystem::close(World& world, Conflict& c, std::uint8_t outcome) {
     if (outcome == kBreak && !c.inside()) {
         // P714: the account stays open for the light forgetting.
         accounts_.push_back(OpenAccount{a, b, today + static_cast<std::int64_t>(years(false)) * kDaysPerYear});
+    }
+    if (outcome == kFight && c.inside()) {
+        // P802: the last fight of the pair.
+        const PersonId lo = std::min(c.house, c.accused);
+        const PersonId hi = std::max(c.house, c.accused);
+        auto it = std::lower_bound(pair_fights_.begin(), pair_fights_.end(), std::pair{lo, hi},
+                                   [](const PairFight& f, const std::pair<PersonId, PersonId>& k) {
+                                       return f.a != k.first ? f.a < k.first : f.b < k.second;
+                                   });
+        if (it != pair_fights_.end() && it->a == lo && it->b == hi) {
+            it->day = today;
+        } else {
+            pair_fights_.insert(it, PairFight{lo, hi, today});
+        }
     }
     if (outcome == kFight && (!stolen || c.inside())) {
         // P727: the other party opens one against the first, for insults,
@@ -1197,6 +1263,19 @@ std::int32_t ConflictSystem::distrust_houses(PersonId a, PersonId b, std::int64_
     return static_cast<std::int32_t>(std::min<std::int64_t>(100, sum));
 }
 
+std::int32_t ConflictSystem::distrust_houses_before(PersonId a, PersonId b, std::int64_t today,
+                                                   std::uint32_t except) const noexcept {
+    const PersonId lo = std::min(a, b);
+    const PersonId hi = std::max(a, b);
+    std::int64_t sum = 0;
+    for (const HouseGrudge& g : house_grudges_) {
+        if (g.a != lo || g.b != hi || g.until <= today || g.conflict == except) continue;
+        const std::int64_t left = std::min(g.until - today, g.until - g.from);
+        sum += static_cast<std::int64_t>(g.amount) * left / (g.until - g.from);
+    }
+    return static_cast<std::int32_t>(std::min<std::int64_t>(100, sum));
+}
+
 // «Lo que ha pasado» (event 67) and, if the house (or the neighbour) complains,
 // the conflict (P725). `damage_kcal`: the sown field trampled.
 void ConflictSystem::grievance(World& world, Conflict c, Rng& rng, std::int64_t damage_kcal) {
@@ -1210,6 +1289,18 @@ void ConflictSystem::grievance(World& world, Conflict c, Rng& rng, std::int64_t 
         const Fixed half = Fixed::from_raw(Fixed::one().raw() / 2);
         const Fixed chance = p.light_complaint_base + p.light_complaint_boldness * (half + bold * half);
         complain = rng.chance(chance);
+    }
+    if (c.cause == conflict_code::kCauseStrayCattle && c.who != kNobody) {
+        // P804: the house whose herder it was is careful for a while.
+        const PersonId house = c.inside() ? c.accused : c.house;
+        auto it = std::lower_bound(rearm_.begin(), rearm_.end(), house,
+                                   [](const DayMark& m, PersonId k) { return m.who < k; });
+        const std::int64_t until = today + p.stray_rearm_days;
+        if (it != rearm_.end() && it->who == house) {
+            it->until = std::max(it->until, until);
+        } else {
+            rearm_.insert(it, DayMark{house, until});
+        }
     }
     const std::size_t index = world.events().size();
     world.record_event(event_kind::kGrievance, c.inside() ? c.house : 0, c.inside() ? c.accused : c.house,
@@ -1346,6 +1437,18 @@ void ConflictSystem::inside_triggers(World& world) {
         for (const PersonId id : agenda_->wood_runners()) {
             if (id >= 1 && id <= all.size() && all[id - 1].home == settlement_) bump(wood_slots_[id - 1]);
         }
+        // P805 (b): a slot on the work of one's own house counts as a day given.
+        if (construction_ != nullptr && construction_->worked_day() == today) {
+            for (const ConstructionSystem::Assignment& t : construction_->today()) {
+                if (t.person < 1 || t.person > all.size() || all[t.person - 1].home != settlement_) continue;
+                const ConstructionSystem::Work* work = construction_->find(t.work);
+                if (work == nullptr || work->owner == kNobody || work->owner > all.size()) continue;
+                const PersonId house = agenda_->household_of(t.person);
+                if (house == kNobody || agenda_->household_of(work->owner) != house) continue;
+                if (build_slots_.size() < all.size()) build_slots_.resize(all.size(), 0);
+                bump(build_slots_[t.person - 1]);
+            }
+        }
     }
     // ---- built only when a trigger needs them (rare).
     std::vector<HouseDay>& houses = scratch_houses_;
@@ -1370,6 +1473,7 @@ void ConflictSystem::inside_triggers(World& world) {
             if (People::age_years(all[id - 1], today) >= kAdultYears && (needs_ == nullptr || !needs_->bedridden(id))) ++d.adults;
             d.zone += zone_slots_[id - 1];
             d.wood += wood_slots_[id - 1];
+            if (id <= build_slots_.size()) d.build += build_slots_[id - 1];
         }
         // A field zone of a house puts its field in that site.
         if (with_zones) {
@@ -1454,9 +1558,16 @@ void ConflictSystem::inside_triggers(World& world) {
     if (stray.busy_months == 0 || ((static_cast<unsigned>(stray.busy_months) >> month) & 1U) != 0) {
         // One stream a day for each loop (0041): the lists go in ascending ids.
         Rng rng = herders.empty() ? Rng(0) : draw(kCauseStrayCattle, 0);
+        std::erase_if(rearm_, [today](const DayMark& m) { return m.until <= today; });
         for (const Herder& h : herders) {
             Fixed chance = p.stray_prob;
             if (People::age_years(all[h.id - 1], today) < p.herder_child_age) chance = chance * p.stray_child;
+            // P804: a house already pointed at for its cattle takes care.
+            if (!rearm_.empty()) {
+                const auto it = std::lower_bound(rearm_.begin(), rearm_.end(), h.house,
+                                                 [](const DayMark& m, PersonId k) { return m.who < k; });
+                if (it != rearm_.end() && it->who == h.house && it->until > today) chance = chance * p.stray_rearm;
+            }
             if (hungry_castro()) chance = chance * p.hunger_frequency;
             if (!rng.chance(chance)) continue;
             const ZoneSite* zs = nullptr;
@@ -1548,6 +1659,8 @@ void ConflictSystem::inside_triggers(World& world) {
         if (!rng.chance(p.insults_feast_prob) || assembly_ == nullptr) continue;
         std::vector<std::pair<PersonId, PersonId>> men;  // (man, house)
         std::vector<std::int64_t> weights;
+        std::vector<bool> may_offend;  // P803 (a): not again within injuria_persona_dias
+        std::erase_if(offenders_, [today](const DayMark& m) { return m.until <= today; });
         for (const PersonId id : people.living()) {
             const Person& m = all[id - 1];
             if (m.home != settlement_ || m.sex != Sex::Male) continue;
@@ -1556,14 +1669,30 @@ void ConflictSystem::inside_triggers(World& world) {
             if (age < kMenMinYears || age > kMenMaxYears || h == kNobody) continue;
             men.emplace_back(id, h);
             weights.push_back(std::max<std::int64_t>(0, (Fixed::one() + assembly_->boldness_of(world, id)).raw()));
+            may_offend.push_back(std::none_of(offenders_.begin(), offenders_.end(),
+                                              [&](const DayMark& o) { return o.who == id && o.until > today; }));
         }
+        // P803 (b): two houses with something open between them, or a fight
+        // within pelea_par_dias, are not a pair (the offended is drawn again).
+        const auto blocked = [&](PersonId a, PersonId b) {
+            if (pair_fought(a, b, today)) return true;
+            for (const std::uint32_t id : open_) {
+                const Conflict& o = conflicts_[id - 1];
+                if (o.inside() && ((o.house == a && o.accused == b) || (o.house == b && o.accused == a))) return true;
+            }
+            return false;
+        };
         const auto pick = [&](PersonId not_house) -> std::size_t {
+            const auto fits = [&](std::size_t i) {
+                if (not_house == kNobody) return static_cast<bool>(may_offend[i]);
+                return men[i].second != not_house && !blocked(not_house, men[i].second);
+            };
             std::int64_t total = 0;
-            for (std::size_t i = 0; i < men.size(); ++i) total += men[i].second != not_house ? weights[i] : 0;
+            for (std::size_t i = 0; i < men.size(); ++i) total += fits(i) ? weights[i] : 0;
             if (total <= 0) return men.size();
             std::int64_t r = rng.uniform_int(0, total - 1);
             for (std::size_t i = 0; i < men.size(); ++i) {
-                if (men[i].second == not_house) continue;
+                if (!fits(i)) continue;
                 if (r < weights[i]) return i;
                 r -= weights[i];
             }
@@ -1573,6 +1702,16 @@ void ConflictSystem::inside_triggers(World& world) {
         if (a >= men.size()) continue;
         const std::size_t b = pick(men[a].second);
         if (b >= men.size()) continue;
+        {
+            auto it = std::lower_bound(offenders_.begin(), offenders_.end(), men[a].first,
+                                       [](const DayMark& m, PersonId k) { return m.who < k; });
+            const DayMark mark{men[a].first, today + p.offender_days};
+            if (it != offenders_.end() && it->who == mark.who) {
+                *it = mark;
+            } else {
+                offenders_.insert(it, mark);
+            }
+        }
         Conflict c = inside(kCauseInsults, men[b].second, men[a].second);
         c.who = men[a].first;
         c.whom = men[b].first;
@@ -1626,11 +1765,24 @@ void ConflictSystem::inside_triggers(World& world) {
         mouths += d.members;
         wood += d.wood;
     }
+    // P805 (a): the season that ends is the castro's first (its houses are
+    // being built): nobody is asked for its days.
+    bool first_season = false;
+    if (const Settlement* castro = world.settlements().find(settlement_); castro != nullptr) {
+        const std::int64_t founded = castro->founded_day;
+        const std::int64_t last = today - 1;
+        if (founded <= last && last - founded < 120) {
+            const std::int32_t start_year = world.config().start_year;
+            first_season = season_of(date_from_days(start_year, founded).day_of_year) ==
+                           season_of(date_from_days(start_year, last).day_of_year);
+        }
+    }
     for (const HouseDay& d : houses) {
-        // Work: less than trabajo_parte_min of its share of the turns, by adults.
-        // Only a season with turns to give (at least one per adult of the castro).
-        if (turns >= adults && adults > 0 && d.adults > 0 &&
-            Fixed::from_int(static_cast<std::int32_t>(std::min<std::int64_t>(d.zone * adults, 1 << 30))) <
+        // Work: less than trabajo_parte_min of its share of the turns, by adults,
+        // counting its own work's slots as given (P805 b). Only a season with
+        // turns to give (at least one per adult of the castro).
+        if (!first_season && turns >= adults && adults > 0 && d.adults > 0 &&
+            Fixed::from_int(static_cast<std::int32_t>(std::min<std::int64_t>((d.zone + d.build) * adults, 1 << 30))) <
                 p.work_share_min * Fixed::from_int(static_cast<std::int32_t>(std::min<std::int64_t>(turns * d.adults, 1 << 30)))) {
             Rng rng = draw(kCauseWork, d.house);
             if (rng.chance(p.work_prob)) {
@@ -1670,6 +1822,7 @@ void ConflictSystem::inside_triggers(World& world) {
     }
     std::fill(zone_slots_.begin(), zone_slots_.end(), std::uint16_t{0});
     std::fill(wood_slots_.begin(), wood_slots_.end(), std::uint16_t{0});
+    build_slots_.clear();
 }
 
 // ------------------------------------------------------------------ save
@@ -1822,7 +1975,37 @@ std::uint64_t ConflictSystem::state_hash() const noexcept {
             }
         }
     }
+    // QA 1 of 3b, only when there is something (the hashes without it do not change).
+    if (qa_state()) {
+        for (const Conflict& c : conflicts_) {
+            if (c.quelled) h = hash_mix(h, c.id);
+        }
+        for (std::size_t i = 0; i < build_slots_.size(); ++i) {
+            if (build_slots_[i] == 0) continue;
+            h = hash_mix(h, i);
+            h = hash_mix(h, build_slots_[i]);
+        }
+        for (const PairFight& f : pair_fights_) {
+            h = hash_mix(h, f.a);
+            h = hash_mix(h, f.b);
+            h = hash_mix(h, static_cast<std::uint64_t>(f.day));
+        }
+        h = hash_mix(h, 0xF00DULL);
+        for (const auto* list : {&offenders_, &rearm_}) {
+            h = hash_mix(h, list->size());
+            for (const DayMark& m : *list) {
+                h = hash_mix(h, m.who);
+                h = hash_mix(h, static_cast<std::uint64_t>(m.until));
+            }
+        }
+    }
     return h;
+}
+
+bool ConflictSystem::qa_state() const noexcept {
+    return !pair_fights_.empty() || !offenders_.empty() || !rearm_.empty() ||
+           std::any_of(build_slots_.begin(), build_slots_.end(), [](std::uint16_t n) { return n != 0; }) ||
+           std::any_of(conflicts_.begin(), conflicts_.end(), [](const Conflict& c) { return c.quelled; });
 }
 
 void ConflictSystem::save(Writer& out) const {
@@ -1945,8 +2128,10 @@ void ConflictSystem::save(Writer& out) const {
         out.u16(zone_slots_[i]);
         out.u16(wood_slots_[i]);
     }
-    // The third part (stage 4a, ADR 0063 §16): only when it says something.
-    if (!defence_state()) return;
+    // The third part (stage 4a, ADR 0063 §16): only when it says something
+    // (or the fourth follows it).
+    const bool qa = qa_state();
+    if (!defence_state() && !qa) return;
     std::uint32_t n_marked = 0;
     for (const Conflict& c : conflicts_) n_marked += marked(c) ? 1U : 0U;
     out.u32(n_marked);
@@ -1997,6 +2182,35 @@ void ConflictSystem::save(Writer& out) const {
         out.i64(m.die_day);
         out.u32(m.conflict);
     }
+    // The fourth part (QA 1 of 3b, ADR 0063 §18): only when it says something.
+    if (!qa) return;
+    std::uint32_t n_quelled = 0;
+    for (const Conflict& c : conflicts_) n_quelled += c.quelled ? 1U : 0U;
+    out.u32(n_quelled);
+    for (const Conflict& c : conflicts_) {
+        if (c.quelled) out.u32(c.id);
+    }
+    std::uint32_t building = 0;
+    for (const std::uint16_t n : build_slots_) building += n != 0 ? 1U : 0U;
+    out.u32(building);
+    for (std::size_t i = 0; i < build_slots_.size(); ++i) {
+        if (build_slots_[i] == 0) continue;
+        out.u32(static_cast<std::uint32_t>(i + 1));
+        out.u16(build_slots_[i]);
+    }
+    out.u32(static_cast<std::uint32_t>(pair_fights_.size()));
+    for (const PairFight& f : pair_fights_) {
+        out.u32(f.a);
+        out.u32(f.b);
+        out.i64(f.day);
+    }
+    for (const auto* list : {&offenders_, &rearm_}) {
+        out.u32(static_cast<std::uint32_t>(list->size()));
+        for (const DayMark& m : *list) {
+            out.u32(m.who);
+            out.i64(m.until);
+        }
+    }
 }
 
 bool ConflictSystem::defence_state() const noexcept {
@@ -2017,6 +2231,10 @@ bool ConflictSystem::load(Reader& in) {
         season_ = -1;
         zone_slots_.clear();
         wood_slots_.clear();
+        build_slots_.clear();
+        pair_fights_.clear();
+        offenders_.clear();
+        rearm_.clear();
         conflicts_.clear();
         open_.clear();
         grudges_.clear();
@@ -2355,7 +2573,63 @@ bool ConflictSystem::load(Reader& in) {
             }
         }
     }
+    // The fourth part (QA 1 of 3b); a 4a block ends before it.
+    std::vector<std::uint16_t> build_slots;
+    std::vector<PairFight> pair_fights;
+    std::array<std::vector<DayMark>, 2> marks;
+    if (!in.at_end()) {
+        const std::uint32_t n_quelled = in.u32();
+        if (!in.ok() || n_quelled > count || n_quelled > in.remaining() / 4) return false;
+        std::uint32_t last = 0;
+        for (std::uint32_t i = 0; i < n_quelled; ++i) {
+            const std::uint32_t id = in.u32();
+            if (!in.ok() || id <= last || id > count) return false;
+            last = id;
+            Conflict& c = conflicts[id - 1];
+            if (!c.inside() || c.open() || c.outcome != conflict_code::kFadeAway) return false;
+            c.quelled = true;
+        }
+        const std::uint32_t building = in.u32();
+        if (!in.ok() || building > kMaxPeople || building > in.remaining() / 6) return false;
+        for (std::uint32_t i = 0; i < building; ++i) {
+            const std::uint32_t id = in.u32();
+            const std::uint16_t n = in.u16();
+            if (!in.ok() || id == 0 || id > kMaxPeople || id <= build_slots.size() || n == 0) return false;  // ascending
+            build_slots.resize(id, 0);
+            build_slots[id - 1] = n;
+        }
+        const std::uint32_t n_fights = in.u32();
+        if (!in.ok() || n_fights > kMaxConflicts || n_fights > in.remaining() / 16) return false;
+        pair_fights.resize(n_fights);
+        for (std::size_t i = 0; i < pair_fights.size(); ++i) {
+            PairFight& f = pair_fights[i];
+            f.a = in.u32();
+            f.b = in.u32();
+            f.day = in.i64();
+            if (!in.ok() || f.a == kNobody || f.a >= f.b || f.b > kMaxPeople || f.day < 0 || f.day > kMaxDay ||
+                (i > 0 && (pair_fights[i - 1].a > f.a || (pair_fights[i - 1].a == f.a && pair_fights[i - 1].b >= f.b)))) {
+                return false;
+            }
+        }
+        for (std::vector<DayMark>& list : marks) {
+            const std::uint32_t n = in.u32();
+            if (!in.ok() || n > kMaxPeople || n > in.remaining() / 12) return false;
+            list.resize(n);
+            for (std::size_t i = 0; i < list.size(); ++i) {
+                list[i].who = in.u32();
+                list[i].until = in.i64();
+                if (!in.ok() || list[i].who == kNobody || list[i].who > kMaxPeople || list[i].until < 0 ||
+                    list[i].until > kMaxDay * 2 || (i > 0 && list[i - 1].who >= list[i].who)) {
+                    return false;
+                }
+            }
+        }
+    }
     if (!in.ok() || !in.at_end()) return false;
+    build_slots_ = std::move(build_slots);
+    pair_fights_ = std::move(pair_fights);
+    offenders_ = std::move(marks[0]);
+    rearm_ = std::move(marks[1]);
     chases_ = std::move(chases);
     wounds_ = std::move(wounds);
     neighbour_deaths_ = deaths;

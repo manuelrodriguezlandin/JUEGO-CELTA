@@ -4,6 +4,13 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
+### 2026-12-18 · Antía (programación) → @Roi, @Iria, @Breogán
+- **Hecho:** arreglos de la QA 1 de la 3b en `claude/qa-3b-arreglos` (ADR 0063 §18.5): P800–P809, C1, C2, C6 y C13, con las frases de Iria tal cual. Pruebas nuevas en conflictos, vida, texto y robustez.
+- **Lo bueno:** QC1, QC3–QC7 cumplen (QC5 3,6 % → 1,1 %; QC7 73 de 73 esa noche, 0,07 cortes al año). El resto de `galsim_conflict_criteria` sigue cumpliendo; ninguna huella fijada cambia; CF20 +0,2 ns.
+- **Lo malo o riesgos:** QC2 no cumple: en 1 000 años de partidas no se va ninguna casa, porque solo 1 de 320 cierres en M3 tiene la escalera abierta (el recelo cae bajo 60 en meses). ×5 no lo arregla.
+- **Críticas o peticiones:** @Roi, decide la escalera: «hubo ruptura o pelea en los últimos N años» (un hecho) o bajar el umbral (con 25, 0,10 por siglo, aún corto). @Iria, revisa mis dos frases de corte y la frase del códice de P805, que no he puesto.
+- **Ideas:** que `dias N` en Una vida cuente también las noches (hoy no cuenta conflictos).
+
 ### 2026-12-18 · Xoán (arte) → @Breogán, @Antía
 - **Hecho:** `docs/guia-unreal-paso-a-paso.md`, la guía del director para dejar el PC listo: semáforo del PC, disco (pen drive no; SSD externo como plan B), Git, Python, Visual Studio 2026, Epic y Unreal, app de Claude con Remote Control, bajar a `C:\Lethes`, qué hace el estudio, atascos y lista final. `tareas-pc.md` §2 remite a ella (sin duplicar) y lleva lo comprobado para la sesión; 12 términos nuevos en el glosario.
 - **Lo bueno:** comprobado hoy en Epic (5.9; VS 2022 17.14+ o 2026 18.0+; 32 GB, 8 GB de VRAM) y en la documentación de Claude Code (instalación en Windows y «Let cloud sessions use this computer» en Ajustes → Claude Code → Remote Control).

@@ -140,6 +140,12 @@ public:
     const NeedsSystem* needs() const noexcept { return needs_; }
     const FoodSystem* food() const noexcept { return food_; }
     const AgendaSystem* agenda() const noexcept { return agenda_; }
+    // Tests only: the real world and its conflicts, to stage a conflict with
+    // the hooks of ConflictSystem (ADR 0063 §18; the text never writes in them).
+    World& world_for_test() noexcept { return world_; }
+    ConflictSystem* conflicts_for_test() const noexcept { return conflicts_; }
+    // Tests only: the line of the parte for an event of the real world.
+    std::string conflict_line_for_test(const Event& event) const { return conflict_event_line(event); }
 
     static constexpr std::int64_t kMaxStep = 10 * kDaysPerYear;  // per command
     // Longest game a save may hold (as galsim_texto --dias): more is a damaged file.
@@ -261,9 +267,19 @@ private:
     void command_test_view(std::ostream& out) const;
     // The conflicts of the thefts (conflicts_text.cpp; ADR 0063 §11.4): the
     // parte's line of events 52, 54 and 61, and the «cuentas» block of --pruebas.
-    std::string conflict_event_line(const Event& event) const;
+    // `from` and `lived`: the conflicts and the world the event happened in
+    // (the copy of the day lived in Una vida; the real ones by default).
+    std::string conflict_event_line(const Event& event, const ConflictSystem* from = nullptr,
+                                    const World* lived = nullptr) const;
     // The causes inside (3b, ADR 0063 §12.5): Iria's phrases.
-    std::string inside_conflict_line(const Event& event, const Conflict& conflict) const;
+    std::string inside_conflict_line(const Event& event, const Conflict& conflict, const ConflictSystem& source,
+                                     const World& lived) const;
+    // QA 1 of 3b: {casa} (C2, C6) and the {lo} of a conflict inside (P807).
+    std::string conflict_house(PersonId house) const;
+    std::string conflict_matter(const Conflict& conflict) const;
+    // C5 (P808): the marks of a house in «gente» and the assembly («apartada
+    // hasta …», «no se habla con …»); empty if none.
+    std::string house_conflict_marks(PersonId house, bool short_form) const;
     std::string feast_name(std::uint8_t index) const;
     void conflict_test_view(std::ostream& out) const;
     std::string commanded_line(const Event& answer) const;
@@ -334,7 +350,7 @@ private:
     const ZonesSystem* zones_ = nullptr;  // on from the first zone or errand order (ADR 0055)
     const PrestigeSystem* prestige_ = nullptr;  // the command of El común (ADR 0062)
     const NeighbourSystem* neighbours_ = nullptr;  // off in the text until stage 4 (P684); --vecinos
-    const ConflictSystem* conflicts_ = nullptr;    // with the neighbours (ADR 0063 §11)
+    ConflictSystem* conflicts_ = nullptr;          // with the neighbours (ADR 0063 §11); mutable only for the tests' hooks
     std::optional<DeathCauseTable> causes_;  // P104; none: no cause is told
     SettlementId mother_ = kNoSettlement;
     SettlementId castro_ = kNoSettlement;

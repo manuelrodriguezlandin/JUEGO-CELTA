@@ -11,6 +11,7 @@
 #include <vector>
 
 #include "galsim/agenda.hpp"
+#include "galsim/conflicts.hpp"
 #include "galsim/event_kinds.hpp"
 #include "galsim/zones.hpp"
 #include "galsim/food.hpp"
@@ -631,4 +632,49 @@ TEST_CASE("Life: no hand asked in the morning when the morning and the afternoon
         }
     }
     CHECK(helps > 0);
+}
+
+TEST_CASE("Life: a fight of her house, or her house set aside, cuts the evening (P806, QA 1 of 3b)") {
+    FoundingOptions options;
+    options.mode = play_mode::kLife;
+    options.conflicts = true;
+    FoundingSetup s = create_founding(31, from_bce(300), GALSIM_DATA_DIR, options);
+    REQUIRE_MESSAGE(s, s.error);
+    World& w = *s.world;
+    const PersonId led = first_leadable(s);
+    REQUIRE(w.submit_order(order(w, order_kind::kPersonLead, led)) != kNoOrder);
+    w.step_days(1);
+    REQUIRE(s.life->led() == led);
+    DayStart start;
+    const PersonId mine = s.agenda->household_of(led);
+    PersonId other = kNobody;
+    PersonId third = kNobody;
+    for (const PersonId id : w.people().living()) {
+        const PersonId h = s.agenda->household_of(id);
+        if (h == mine && id != led) start.housemates.push_back(id);
+        if (h != kNobody && h != mine && other == kNobody) other = h;
+        if (h != kNobody && h != mine && h != other && third == kNobody) third = h;
+    }
+    REQUIRE(other != kNobody);
+    REQUIRE(third != kNobody);
+    const auto conflict_cuts = [&](std::uint8_t detail) {
+        std::size_t n = 0;
+        for (const TimeCut& c : s.life->life_cuts(w, start)) n += c.kind == cut_code::kConflict && c.detail == detail ? 1U : 0U;
+        return n;
+    };
+    CHECK(conflict_cuts(cut_conflict::kFight) == 0);
+    // Two other houses fight: nothing cuts her day.
+    const std::uint32_t theirs = s.conflicts->open_test_house_conflict(w, conflict_code::kCauseWork, other, third, 2, true);
+    REQUIRE(s.conflicts->close_test_conflict(w, theirs, conflict_code::kFight));
+    CHECK(conflict_cuts(cut_conflict::kFight) == 0);
+    // Hers does, in the evening; and so does her house set aside.
+    const std::uint32_t ours = s.conflicts->open_test_house_conflict(w, conflict_code::kCauseBorders, other, mine, 2, true);
+    REQUIRE(s.conflicts->close_test_conflict(w, ours, conflict_code::kFight));
+    CHECK(conflict_cuts(cut_conflict::kFight) == 1);
+    const std::uint32_t shun = s.conflicts->open_test_house_conflict(w, conflict_code::kCauseTrespass, third, mine, 2, true);
+    REQUIRE(s.conflicts->close_test_conflict(w, shun, conflict_code::kShunning));
+    CHECK(conflict_cuts(cut_conflict::kSetAside) == 1);
+    for (const TimeCut& c : s.life->life_cuts(w, start)) {
+        if (c.kind == cut_code::kConflict) CHECK(c.slot == agenda_code::kSlots - 1);
+    }
 }

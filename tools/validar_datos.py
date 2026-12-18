@@ -2366,6 +2366,14 @@ CONFLICT_PARAMETERS = {
     "fuerza_fuerte_bc": ("personas", 0, 1000, "num"),
     "violencia_fondo_hombres": ("parte", 0, 1, "num"),
     "violencia_fondo_resto": ("parte", 0, 1, "num"),
+    # QA 1 of 3b (ADR 0063 §18.1, P800-P804).
+    "se_va_recelo_min": ("recelo", 0, 100, "int"),
+    "se_va_desde_dias": ("dias", 0, 3650, "int"),
+    "se_va_escalera_mult": ("multiplicador", 0, 10, "num"),
+    "pelea_par_dias": ("dias", 0, 3650, "int"),
+    "injuria_persona_dias": ("dias", 0, 3650, "int"),
+    "ganado_ajeno_rearme": ("multiplicador", 0, 1, "num"),
+    "ganado_ajeno_rearme_dias": ("dias", 0, 365, "int"),
 }
 
 WAR_PARAMETERS = {

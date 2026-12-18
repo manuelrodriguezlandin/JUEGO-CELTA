@@ -284,6 +284,13 @@ constexpr ParamSlot<ConflictParams> kConflictParameters[] = {
     {"fuerza_fuerte_bc", "personas", nullptr, &ConflictParams::strong_bc, 0, 1000},
     {"violencia_fondo_hombres", "parte", nullptr, &ConflictParams::violence_men, 0, 1},
     {"violencia_fondo_resto", "parte", nullptr, &ConflictParams::violence_rest, 0, 1},
+    {"se_va_recelo_min", "recelo", &ConflictParams::leave_distrust_min, nullptr, 0, 100},
+    {"se_va_desde_dias", "dias", &ConflictParams::leave_from_days, nullptr, 0, 3650},
+    {"se_va_escalera_mult", "multiplicador", nullptr, &ConflictParams::leave_ladder_mult, 0, 10},
+    {"pelea_par_dias", "dias", &ConflictParams::pair_fight_days, nullptr, 0, 3650},
+    {"injuria_persona_dias", "dias", &ConflictParams::offender_days, nullptr, 0, 3650},
+    {"ganado_ajeno_rearme", "multiplicador", nullptr, &ConflictParams::stray_rearm, 0, 1},
+    {"ganado_ajeno_rearme_dias", "dias", &ConflictParams::stray_rearm_days, nullptr, 0, 365},
 };
 
 constexpr ParamSlot<WarParams> kWarParameters[] = {
