@@ -261,7 +261,12 @@ std::string TextGame::inside_conflict_line(const Event& e, const Conflict& c) co
                 return capital(casa2) + " dio " + pay() + " " + to(fuera) + ", y quedaron en paz.";
             case kOath: return "Los de " + casa2 + " juraron ante " + fuera + " que no fue así.";
             case kFight: return "Lo de " + casa2 + " con " + fuera + " acabó a golpes; los separaron los parientes.";
-            case kBreak: return "Con " + fuera + " ya no hay trato desde lo " + de(sitio) + ".";
+            case kBreak:
+                // «lo del collado» only when the quarrel was about a place; else, the house (Iria, 18-12).
+                if ((c.cause == kCauseBorders || c.cause == kCauseTrespass) && sitio != "el sitio") {
+                    return "Con " + fuera + " ya no hay trato desde lo " + de(sitio) + ".";
+                }
+                return "Con " + fuera + " ya no hay trato desde lo " + de(casa2) + ".";
             default: return {};
         }
     }
