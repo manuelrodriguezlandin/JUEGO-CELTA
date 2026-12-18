@@ -1,36 +1,36 @@
 {
   "juego": "Lethes: Terra Castrexa",
-  "fase": "Fase 1 en marcha: un año jugable en texto en Castrolandín (agenda, asamblea, comida, habilidades, construcción, necesidades, salud, zonas, mando y los dos modos); conflictos con los vecinos (C1) en marcha y la economía a la vista diseñada",
-  "actualizado": "2026-12-18 03:15",
-  "siguiente": "Antía programa la etapa 3a de los conflictos: qué pasa después de un robo y la reclamación (P709–P721). Debería devolver las vacas que hoy se pierden con los vecinos. Ninguna pregunta abierta al director.",
+  "fase": "Fase 1 en marcha: un año jugable en texto en Castrolandín (agenda, asamblea, comida, habilidades, construcción, necesidades, salud, zonas, mando, ganado y los dos modos); conflictos C1 etapas 1–3 en main (robos de los vecinos, reclamación y riñas dentro del castro) y la economía a la vista diseñada",
+  "actualizado": "2026-12-18 08:45",
+  "siguiente": "Roi decide la dote y la medida de G7-3 (vacas con vecinos, en el borde del ruido); después Antía programa la etapa 4 de C1: persecución, «Atentos» y heridas.",
   "equipo": [
     {
       "id": "breogan",
       "nombre": "Breogán",
       "rol": "Producción · productor y CEO",
       "estado": "trabajando",
-      "tarea": "Integrar y coordinar (madrugada del 18-12)",
-      "ultimo_mensaje": "Mando y ganado en main; CI de Windows reparada.",
+      "tarea": "Integrar y coordinar (mañana del 18-12)",
+      "ultimo_mensaje": "Etapa 3b y QA del ganado en main; disco liberado.",
       "entregas": [
-        "Ganado completo en main",
-        "CI de Windows reparada",
-        "Arreglos de la QA 2 del mando en main"
+        "Etapa 3b de C1 en main",
+        "QA 1 del ganado cerrada en main",
+        "CI de Windows reparada otra vez"
       ],
-      "actualizado": "2026-12-17"
+      "actualizado": "2026-12-18"
     },
     {
       "id": "antia",
       "nombre": "Antía",
       "rol": "Programación",
-      "estado": "trabajando",
-      "tarea": "Conflictos, etapa 3a: robo, reclamación y desenlaces (P709–P721)",
-      "ultimo_mensaje": "Ganado terminado: herencia, dote, techo del castro y rehacerse hasta el nivel; G1–G6, G8 y G9 cumplen.",
+      "estado": "libre",
+      "tarea": "Bisección de G7-3 con vecinos",
+      "ultimo_mensaje": "No es un error: unos 3 puntos de la 3b y unos 2 de P747 (la dote cuenta la parte de los hijos).",
       "entregas": [
-        "Ganado completo (P692–P708)",
-        "Arreglos de la QA 2 del mando",
-        "Arreglos de la QA 1 del mando"
+        "Bisección de G7-3",
+        "Etapa 3b de C1 (causas de dentro)",
+        "Etapa 3a de C1 (robo y reclamación)"
       ],
-      "actualizado": "2026-12-17"
+      "actualizado": "2026-12-18"
     },
     {
       "id": "xoan",
@@ -64,15 +64,15 @@
       "id": "roi",
       "nombre": "Roi",
       "rol": "Jugabilidad",
-      "estado": "libre",
-      "tarea": "Ganado y encargo de la etapa 3 de los conflictos",
-      "ultimo_mensaje": "Con vecinos las vacas acaban al 30 % por boca; la etapa 3 las sube al 68 % en la maqueta.",
+      "estado": "trabajando",
+      "tarea": "Dote sin la parte de los menores y medida de G7-3 (P760–P761)",
+      "ultimo_mensaje": "Ajustes de la 3a (P750–P753) y umbral provisional de G7-3 (P759).",
       "entregas": [
-        "Encargo de la etapa 3 de C1 (P709–P721)",
-        "Techo y rebote del rebaño (P704–P708)",
-        "Reglas del ganado (P692–P694)"
+        "Etapa 3b de C1 (P722–P733)",
+        "Ajustes de la 3a (P750–P753)",
+        "QA 1 del ganado (P740–P747)"
       ],
-      "actualizado": "2026-12-17"
+      "actualizado": "2026-12-18"
     },
     {
       "id": "iria",
@@ -91,6 +91,14 @@
   ],
   "preguntas": [],
   "tablon": [
+    {
+      "fecha": "2026-12-18",
+      "autor": "Breogán",
+      "para": [
+        "Todos"
+      ],
+      "texto": "En main: etapa 3b de C1 (riñas por ganado en el sembrado, lindes, insultos, herencias y leña) y la QA del ganado cerrada. G7-3 baja por la 3b y por P747, sin error: lo decide Roi."
+    },
     {
       "fecha": "2026-12-18",
       "autor": "Breogán",
@@ -123,14 +131,6 @@
         "Todos"
       ],
       "texto": "Director: 37 cifras redondas en kilos o gramos, 38b con algo más de oro que la reconstrucción de Iria, 39b (0066). Ninguna pregunta abierta."
-    },
-    {
-      "fecha": "2026-12-17",
-      "autor": "Breogán",
-      "para": [
-        "Todos"
-      ],
-      "texto": "C1 etapas 1 y 2 en main: vecinos que roban ganado de noche (por cabezas, la mitad si los oyen), «Atentos» de prueba y robos entre vecinos como noticia. Roi: tope de la comarca 0,30 (P681)."
     }
   ]
 }
