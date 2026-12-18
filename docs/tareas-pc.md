@@ -75,6 +75,8 @@ Medir el PC (§1), compilar el núcleo y sus pruebas con el preset `unreal` y me
 
 Para la sesión de Claude Code en el PC, no para el director. Todo está escrito en la rama `claude/unreal-esqueleto` (o en `main`, si Breogán ya la ha integrado): proyecto `game/Lethes.uproject`, plugin `game/Plugins/GalSim` (módulos `GalSimCore` y `GalSimRuntime`), módulo de juego `Lethes` con el actor de prueba, y el preset de CMake `unreal`. Lo que la nube ya ha comprobado y lo que no está en 0045, §9 y «Consecuencias». Calcula 1–2 h si no sale nada raro.
 
+> **18-12, primera sesión en el PC del hermano (Breogán, conectado con Remote Control a `C:\Users\javie\Desktop\Lethes`):** Windows 11 Pro (compilación 26300); un solo disco, SSD SATA ADATA SU650 de 447 GB (las dos ranuras M.2 libres para el NVMe nuevo); Git 2.56 y Python 3.13 instalados con winget; **Visual Studio Community 2026 18.13** con las tres cargas de trabajo y **MSVC 14.50** añadido (18.13 trae el 14.52, que Unreal no admite; componente `Microsoft.VisualStudio.Component.VC.14.50.18.0.x86.x64`, instalado con `setup.exe modify … --passive` **elevado**). Proyecto bajado en la versión 1913bdf (visto bueno del director). **Núcleo:** `cmake --preset unreal -T version=14.50` (CMake 4.3.1 de Visual Studio, generador «Visual Studio 18 2026») y `cmake --build --preset unreal` en 2,7 min, sin avisos; `ctest --preset unreal -LE lento` 10/10 (galsim_tests 87 s); `galsim_bench --fundacion --perfil`: **1 569 ns por persona-día** (tope 2 500; agenda 920, comida 221, habilidades 187); `validar_unreal.py` y `validar_datos.py` correctos. **Falta:** instalar Unreal desde el lanzador de Epic (lo hace el director con su sesión) y los pasos 3–4.
+
 ### 3.1 Comandos, en este orden
 
 Todo desde **Developer PowerShell for VS 2026** (menú Inicio), porque trae el CMake y el compilador del mismo Visual Studio que usará Unreal. Las rutas suponen `C:\Lethes` y Unreal 5.8 en la ruta por defecto. Si el lanzador instaló otra versión, cambia `UE_5.8`.
@@ -83,7 +85,7 @@ Todo desde **Developer PowerShell for VS 2026** (menú Inicio), porque trae el C
 cd C:\Lethes
 git fetch; git checkout claude/unreal-esqueleto      # o: git checkout main; git pull
 # 1. Núcleo: biblioteca estática Release /MD y sus pruebas (5-10 min)
-cmake --preset unreal
+cmake --preset unreal -T version=14.50   # con Visual Studio 18.10 o más nuevo: el compilador que admite Unreal
 cmake --build --preset unreal
 ctest --preset unreal -LE lento                     # deben pasar todas, también c_frontend_sequence
 python tools\validar_unreal.py                      # descriptores y módulos de game/
