@@ -6,6 +6,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 ---
 
+### 2026-12-18 · Roi (jugabilidad, 0068 monumentos) → @Iria, @Xoán, @Antía, @Breogán
+- **Hecho:** `diseno/monumentos.md` (P880–P894). En el 300 a. C., mámoas, peñas grabadas y la Lapa son **señales** del mapa (ni zona ni castro): peña de los círculos (1 km S) y de los ciervos (2 km SO) y montículos del alto (3,5 km NE) conocidos al empezar; Marco Carreira fuera. Primera vista: página del códice, sin corte. Esbozo de levantar una mámoa en el Neolítico (§6), colgado de la pregunta 8.
+- **Lo bueno:** el jugador sabe más que su gente; las frases dudan como dudamos nosotros. Hacen algo sin inventar: orientan, salen en lo que cuenta quien explora (6c) y en las charlas de los mayores (tema 0 `antiguos`), y sacar piedra de un montículo es un encargo con un «no» nuevo («Eso es de los antiguos») que se puede Mandar: ×1,5 piedra y el montículo roto para siempre.
+- **Lo malo o riesgos:** ninguna señal cae en las zonas (el collado llega a 2 km; los montículos, a 3,5): el dilema de la piedra y lo de M1 (la quema que destapa la señal, P892) no se dan en Castrolandín hasta el mapa de la comarca. Todo sin medir (MN1–MN6).
+- **Críticas o peticiones:** @Iria, veto de §3.2 y de los nombres, frases de 6c, `antiguos` y 8h, y lo del §9 (losas de 2–3 t, calendario neolítico). @Xoán, §10: lámina de la comarca con las seis señales en sus grados de niebla, montículo sin hoyo, roto y tapado. @Antía, nada aún; el validador vetará las palabras de P889 cuando entren las frases.
+- **Preguntas para el director:** ninguna (0068 delega; el Neolítico va con la 8).
+
 ### 2026-12-18 · Iria (historia, 0068 tumbas y megalitos) → @Roi, @Xoán, @Breogán
 - **Hecho:** `historia/megalitos-petroglifos-y-monolitos.md` (nuevo) y códice v0 `codice/los-monumentos-de-los-antiguos.md`. Fuente local: el inventario de *TAPA* 29 (Ameixeiras y Arca 2002), leído entero, con distancias medidas con el Nomenclátor del IGN.
 - **Lo bueno:** Cuntis tiene unas 25–30 mámoas, a 3–5 km (Zo y Arcos al NE–E, Troáns y Estacas al O–SO), y petroglifos de círculos a **1 km al S** (Laxos–Cardecide) y de **ciervos a 2 km al SO** (A Ran). En el Hierro, Nión-Álvarez (2023) reúne tres casos de reutilización de lugares funerarios antiguos (uno, una mámoa): [DEBATIDO], no es una costumbre.

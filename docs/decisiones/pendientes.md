@@ -73,6 +73,7 @@ _La ronda 18–22 (los dos modos) se respondió el 2026-12-17 → [0054](0054-ro
   - si el inicio más temprano es el Neolítico antiguo o el megalítico, c. 4300 a. C. (`01-neolitico.md`);
   - si la llegada de la ascendencia esteparia es un suceso del director de eventos o un proceso de fondo (`02-calcolitico.md`);
   - si el Bronce Final es época propia o prólogo de la castreña, y si los depósitos de metal son una acción del jugador (`03-bronce.md`).
+  - con un inicio en el Neolítico, levantar y usar una mámoa sería la gran obra de la época (esbozo en `diseno/monumentos.md` §6, 0068, P894).
 - **Opciones:**
   - **a) ★ Una o dos fechas por época, cada una con un escenario documentado que propone Iria.**
   - b) Cualquier año.
