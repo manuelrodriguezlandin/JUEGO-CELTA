@@ -27,6 +27,7 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "galsim/death_causes.hpp"
@@ -146,6 +147,12 @@ public:
     ConflictSystem* conflicts_for_test() const noexcept { return conflicts_; }
     // Tests only: the line of the parte for an event of the real world.
     std::string conflict_line_for_test(const Event& event) const { return conflict_event_line(event); }
+    // Tests only: the gaps of a chat's phrase filled as the player reads them (QA 1 of M2, Q3),
+    // and the life system of the copy (the day lived).
+    std::string talk_fill_for_test(const LifeSystem::TalkLine& line, std::string text) const {
+        return talk_fill(line, std::move(text));
+    }
+    const LifeSystem* life_for_test() const noexcept { return copy_systems_.life; }
 
     static constexpr std::int64_t kMaxStep = 10 * kDaysPerYear;  // per command
     // Longest game a save may hold (as galsim_texto --dias): more is a damaged file.

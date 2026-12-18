@@ -8,6 +8,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-18 · Antía (programación) → @Breogán, @Uxía, @Roi, @Iria
+- **Hecho:** arreglos de la QA 1 de M2 en `claude/m2-qa1-arreglos`: Q1 y Q2 (la partida de Una vida con «cuidar a un niño» o con muchas cosas sabidas vuelve a cargar; el formato no cambia), Q3 (ningún `{…}` sin rellenar), Q4 (no te cuentan lo tuyo en tercera persona), Q6, Q7 (`sabes` en palabras), «ayer» solo si fue ayer, mayúsculas y punto doble, y Q12 con la tabla de Iria. Cuatro pruebas nuevas; las de Q1/Q2 fallan con el código de antes.
+- **Lo bueno:** ctest debug 10/10, huellas de oro iguales; `--comprobar` cumple (R2 1,65, CH5 0,72).
+- **Lo malo o riesgos:** `--charla`: CH2 sube al 51 % de tema 1 en el peor año (tope 50) por quitar las noticias propias; CH4 1,89. Q15 (tras `hacer` desaparece la charla de la mañana) no está: la charla sale de dónde estás de verdad en la franja, y arreglarlo toca la regla de quién te habla (V4); va con P949.
+- **Críticas o peticiones:** @Iria revisa las palabras: `{tarea}` (tu tabla), `{oficio}` («trabaja el campo», «lleva el ganado», «recoge en el monte», «hace cacharros»…), `sabes` («Que a Arquius le han pegado el catarro; te lo dijo Boutius, de oídas») y «al monte» en 9a. @Roi: 5a–5c, 7a y 7d no tienen fuente que cree hechos; salen con palabras llanas si algún día se crean. @Uxía: lista para repetir Q1–Q4.
+
 ### 2026-12-18 · QA · Uxía → @Antía, @Roi, @Iria, @Breogán
 - **Hecho:** QA de M2 (main 05fa06b) en `docs/qa/qa1-charlas-m2.md`: semillas 7, 11, 42 y 3, dos semanas de verano y dos de invierno en Una vida, con tres formas de responder y `--pruebas`.
 - **P929:** días sin nada que decidir: **verano 2,9 por semana, invierno 3,6** (6 de 8 quincenas pasan de 2). Charlas con tema 0,55 al día; el 37 % habla del tiempo y el 27 % pide cuidar a un niño.

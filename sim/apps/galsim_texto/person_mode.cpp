@@ -1513,7 +1513,11 @@ std::string TextGame::approach_words(const LifeSystem::Approach& a) const {
             return text + ": «¿Me echas una mano con " + lower_first(act.name) + "?» (hacer " + typed_word(act.id, act.name) +
                    " en " + typed_word(data.places[theirs->place].id, data.places[theirs->place].name) + ")";
         }
-        case approach_code::kChat: return chat_phrase(a) + ".";
+        case approach_code::kChat: {
+            // A quoted phrase already ends in its own stop («…cabeza.»), QA 1 of M2 Q11.
+            const std::string chat = chat_phrase(a);
+            return chat.size() >= 2 && chat.compare(chat.size() - 2, 2, "»") == 0 ? chat : chat + ".";
+        }
         default: return text + ".";
     }
 }
@@ -1631,7 +1635,10 @@ void TextGame::run(Run how, PersonId whom, std::ostream& out) {
             for (const LifeSystem::Approach& a : copy_systems_.life->today()) {
                 if (a.slot != slot_) continue;
                 if (how == Run::kSleep && a.motive == approach_code::kChat) continue;  // she is lying down (QA 4 of Uxía, 3)
-                passing += a.motive == approach_code::kChat      ? "; " + (a.detail <= chat_code::kComes ? lower_first(chat_phrase(a)) : chat_phrase(a))
+                // «; al pasar» in lower case after the semicolon (QA 1 of M2, Q11).
+                const std::string chat = a.motive == approach_code::kChat ? chat_phrase(a) : std::string();
+                const bool lower = a.detail <= chat_code::kComes || chat.rfind("Al pasar", 0) == 0;
+                passing += a.motive == approach_code::kChat      ? "; " + (lower ? lower_first(chat) : chat)
                            : a.motive == approach_code::kHowAreYou ? "; al pasar, " + name_of(a.who) + " te pregunta cómo estás"
                            : a.motive == approach_code::kFood ? "; " + name_of(a.who) + " viene a pedir comida para su casa"
                                                                 : std::string();

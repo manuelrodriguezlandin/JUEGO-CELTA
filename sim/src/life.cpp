@@ -856,6 +856,15 @@ std::uint64_t LifeSystem::state_hash() const noexcept {
     return h;
 }
 
+// Bytes of each M2 record as save() writes it (QA 1 M2, Q2: the load check must
+// match the writer, or a long list is rejected). Keep beside save().
+namespace {
+constexpr std::size_t kFactBytes = 8 + 8 + 1 + 1 + 1 + 4 + 4 + 4 + 8 + 8;  // 47
+constexpr std::size_t kKnownBytes = 8 + 8 + 1 + 1 + 1 + 4 + 4;             // 27
+constexpr std::size_t kPromiseBytes = 8 + 1 + 1 + 1 + 1 + 4 + 8;           // 24
+constexpr std::size_t kSaidBytes = 8 + 8 + 4 + 1;                          // 21
+}  // namespace
+
 void LifeSystem::save(Writer& out) const {
     if (mode_ == play_mode::kCommon) return;  // El común: an empty block, as before this system existed
     out.u64(data_.fingerprint);
@@ -978,7 +987,7 @@ bool LifeSystem::load(Reader& in) {
             return in.ok() && n <= limit && n * bytes <= in.remaining();
         };
         std::uint32_t n = in.u32();
-        if (!count_ok(n, 4096, 51)) return false;
+        if (!count_ok(n, 4096, kFactBytes)) return false;
         for (std::uint32_t i = 0; i < n; ++i) {
             TalkFact f;
             f.day = in.i64();
@@ -996,7 +1005,7 @@ bool LifeSystem::load(Reader& in) {
             facts_.push_back(f);
         }
         n = in.u32();
-        if (!count_ok(n, 4096, 31)) return false;
+        if (!count_ok(n, 4096, kKnownBytes)) return false;
         for (std::uint32_t i = 0; i < n; ++i) {
             Known k;
             k.day = in.i64();
@@ -1010,7 +1019,7 @@ bool LifeSystem::load(Reader& in) {
             known_.push_back(k);
         }
         n = in.u32();
-        if (!count_ok(n, 64, 24)) return false;
+        if (!count_ok(n, 64, kPromiseBytes)) return false;
         for (std::uint32_t i = 0; i < n; ++i) {
             Promise pr;
             pr.day = in.i64();
@@ -1020,14 +1029,14 @@ bool LifeSystem::load(Reader& in) {
             pr.place = in.u8();
             pr.with = in.u32();
             pr.key = in.u64();
-            if (!in.ok() || pr.slot >= agenda_code::kSlots || pr.kind == 0 || pr.kind > promise_kind::kWood ||
+            if (!in.ok() || pr.slot >= agenda_code::kSlots || pr.kind == 0 || pr.kind > promise_kind::kLast ||
                 (pr.activity != agenda_code::kNone && pr.activity >= activities)) {
                 return false;
             }
             promises_.push_back(pr);
         }
         n = in.u32();
-        if (!count_ok(n, 4096, 21)) return false;
+        if (!count_ok(n, 4096, kSaidBytes)) return false;
         for (std::uint32_t i = 0; i < n; ++i) {
             Said s;
             s.day = in.i64();

@@ -173,6 +173,7 @@ inline constexpr std::uint8_t kReap = 3;   // help a house reap
 inline constexpr std::uint8_t kWood = 4;   // bring a load of wood
 inline constexpr std::uint8_t kLoad = 5;   // bring a load of the pile for a house's work (9c)
 inline constexpr std::uint8_t kMind = 6;   // mind a house's child (9a)
+inline constexpr std::uint8_t kLast = kMind;  // the highest kind; a new kind moves this (save/load check it)
 }  // namespace promise_kind
 namespace promise_state {
 inline constexpr std::uint8_t kOpen = 1;
@@ -318,6 +319,7 @@ public:
     // The chats of the last day lived (derived), in slot order.
     std::span<const TalkLine> talks() const noexcept { return talks_; }
     std::span<const Known> known() const noexcept { return known_; }
+    std::span<const TalkFact> facts() const noexcept { return facts_; }  // live topics (saved)
     std::span<const Promise> promises() const noexcept { return promises_; }
     // The promise due in `slot` of `day`, if any (the agenda puts it on her plan like a routine).
     const Promise* promise_in(std::int64_t day, std::size_t slot) const noexcept;

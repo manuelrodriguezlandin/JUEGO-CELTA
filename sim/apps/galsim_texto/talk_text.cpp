@@ -9,9 +9,11 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "galsim/agenda.hpp"
+#include "galsim/calendar.hpp"
 #include "galsim/construction.hpp"
 #include "galsim/event_kinds.hpp"
 #include "galsim/food.hpp"
@@ -69,6 +71,76 @@ std::string upper_first(std::string text) {
     return text;
 }
 
+// Capital after a full stop inside a phrase («hace unos días. un niño», «dilo. ayer»,
+// QA 1 of M2 Q11): the bank's gaps can start a sentence in lower case.
+std::string sentence_case(std::string text) {
+    for (std::size_t at = text.find(". "); at != std::string::npos; at = text.find(". ", at + 2)) {
+        const std::size_t c = at + 2;
+        if (c < text.size() && text[c] >= 'a' && text[c] <= 'z') text[c] = static_cast<char>(text[c] - 'a' + 'A');
+    }
+    return text;
+}
+
+// A promise in words (QA 1 of M2, Q6: the M2 kinds fell into «leña»). `theirs`:
+// as the house that waited says it («Quedamos en que ibas a …»); else as she has it.
+std::string promise_words(std::int64_t kind, bool theirs) {
+    switch (kind) {
+        case promise_kind::kVisit: return theirs ? "venir a vernos" : "ir a verlos";
+        case promise_kind::kWork: return theirs ? "echarnos una mano en la obra" : "echar una mano en la obra";
+        case promise_kind::kReap: return theirs ? "ayudarnos a segar" : "ayudar a segar";
+        case promise_kind::kWood: return theirs ? "traernos leña" : "llevar leña";
+        case promise_kind::kLoad: return theirs ? "traernos una carga para la obra" : "llevar una carga del montón para su obra";
+        case promise_kind::kMind: return theirs ? "quedarte con el niño" : "quedarte con su niño";
+        default: return theirs ? "lo que dijiste" : "lo que dijiste";
+    }
+}
+
+// A task as the house names it in a reproach («faltabas con la siega»): the table of
+// conversacion.md §12.9 (Iria, Q12 of QA 1 of M2), by activity id and the month of
+// the fact (0 = January). Empty: not in the table (the caller says «la faena").
+std::string chore_words(std::string_view id, std::int32_t month) {
+    if (id == "sembrar_escardar") return (month >= 2 && month <= 5) || month == 9 || month == 10 ? "la siembra" : "la escarda";
+    if (id == "segar_trillar") return month == 8 ? "la trilla" : "la siega";
+    static constexpr std::pair<std::string_view, std::string_view> kNouns[] = {
+        {"labrar", "la labranza"},       {"pastorear", "el ganado"},
+        {"turno_de_pastoreo", "el ganado"}, {"hilar_pastoreando", "el ganado"},
+        {"moler", "la molienda"},        {"molienda_diaria", "la molienda"},
+        {"hilar_tejer", "el hilado"},    {"hilar_en_la_velada", "el hilado"},
+        {"hilar_cuidando", "el hilado"}, {"acarrear", "el acarreo"},
+        {"agua_y_lena", "el agua y la leña"}, {"recolectar", "la recogida"},
+        {"cazar_pescar", "la caza"},     {"construir", "la obra"},
+        {"cuidar", "los pequeños"},      {"cuidado_de_los_ninos", "los pequeños"},
+        {"cocina", "la comida"},         {"vigilar_noche", "la guardia"},
+    };
+    for (const auto& [key, noun] : kNouns)
+        if (key == id) return std::string(noun);
+    return {};
+}
+
+// What someone does better, as a verb (Q12: «sabe de curar» → «cura»).
+std::string_view skill_words(std::string_view id) {
+    static constexpr std::pair<std::string_view, std::string_view> kVerbs[] = {
+        {"campo", "trabaja el campo"},
+        {"ganado", "lleva el ganado"},
+        {"molienda_cocina", "muele y cocina"},
+        {"recoleccion", "recoge en el monte"},
+        {"hilar_tejer", "hila y teje"},
+        {"cesteria_cuerda", "hace cestos y cuerda"},
+        {"piel", "trabaja la piel y el hueso"},
+        {"alfareria", "hace cacharros"},
+        {"madera", "trabaja la madera"},
+        {"construccion", "construye"},
+        {"metal", "trabaja el metal"},
+        {"caza", "caza"},
+        {"pesca", "pesca"},
+        {"curar", "cura"},
+        {"palabra", "habla bien delante de todos"},
+    };
+    for (const auto& [key, verb] : kVerbs)
+        if (key == id) return verb;
+    return {};
+}
+
 constexpr std::string_view kCrops[] = {"la escanda", "la cebada", "el mijo", "el panizo", "las habas"};
 constexpr std::string_view kChores[] = {"", "la siembra", "la siembra del mijo", "la siega", "la cosecha del mijo",
                                         "la bellota", "la matanza"};
@@ -87,6 +159,14 @@ std::string TextGame::talk_fill(const LifeSystem::TalkLine& line, std::string te
         return head != kNobody ? plain_name(head) : std::string("otra casa");
     };
     const PersonId house = f.house != kNobody ? f.house : f.about;
+    // QA 1 of M2 (Q4): her own house is not «los de <her head>» to her.
+    const PersonId her_head = led_ != kNobody ? house_head(led_) : kNobody;
+    const bool her_house = house != kNobody && her_head != kNobody && house_head(house) == her_head;
+    const bool speaker_hers = her_head != kNobody && line.who != kNobody && house_head(line.who) == her_head;
+    if (her_house) {
+        replace_all(text, "{los_de}", speaker_hers ? "los de casa" : "los de tu casa");
+        replace_all(text, "{casa}", speaker_hers ? "nuestra casa" : "tu casa");
+    }
     replace_all(text, "{los_de}", "los de " + house_words(house));
     replace_all(text, "{casa}", "la casa de " + house_words(house));
     replace_all(text, "{persona}", about != nullptr ? plain_name(f.about) : std::string("alguien"));
@@ -178,19 +258,12 @@ std::string TextGame::talk_fill(const LifeSystem::TalkLine& line, std::string te
     }
     replace_all(text, "{material}", "brezo");
     if (f.source == talk_source::kSkill && skills_ != nullptr) {
-        static const std::pair<std::uint8_t, std::string_view> kTrades[] = {
-            {skill_code::kSpeech, "habla bien delante de todos"}};
-        std::string trade = "trabaja";
-        for (const auto& [code, words] : kTrades) {
-            if (f.value == code) trade = std::string(words);
+        const std::vector<SkillDef>& defs = skills_->data().skills;
+        if (f.value >= 0 && static_cast<std::size_t>(f.value) < defs.size()) {
+            const SkillDef& def = defs[static_cast<std::size_t>(f.value)];
+            const std::string_view verb = skill_words(def.id);
+            replace_all(text, "{oficio}", verb.empty() ? "sabe de " + lower1(def.name) : std::string(verb));
         }
-        if (trade == "trabaja") {
-            const std::vector<SkillDef>& defs = skills_->data().skills;
-            if (f.value >= 0 && static_cast<std::size_t>(f.value) < defs.size()) {
-                trade = "sabe de " + lower1(defs[static_cast<std::size_t>(f.value)].name);
-            }
-        }
-        replace_all(text, "{oficio}", trade);
     }
     if (f.source == talk_source::kWorkDeclined) {
         static constexpr std::string_view kWhy[] = {"", "Ya tenemos casa", "Ya estamos con la nuestra", "Nuestra cubierta aguanta",
@@ -201,19 +274,44 @@ std::string TextGame::talk_fill(const LifeSystem::TalkLine& line, std::string te
     }
     if (f.source == talk_source::kNeglected) {
         const auto slot = static_cast<std::size_t>(static_cast<std::uint64_t>(f.value) >> 32);
-        replace_all(text, "{franja_pasada}", slot == 0 ? "ayer por la mañana" : slot == 1 ? "ayer por la tarde" : "ayer por la noche");
+        // QA 1 of M2 (Q8): «ayer» only if it was yesterday.
+        const std::string when = days <= 1 ? "ayer" : days == 2 ? "anteayer" : "el otro día";
+        replace_all(text, "{franja_pasada}", when + (slot == 0 ? " por la mañana" : slot == 1 ? " por la tarde" : " por la noche"));
         const auto act = static_cast<std::size_t>(f.value & 0xFF);
         const AgendaData& ad = agenda_->data();
-        replace_all(text, "{tarea}", act < ad.activities.size() ? lower1(ad.activities[act].name) : std::string("la faena"));
+        const std::string chore =
+            act < ad.activities.size()
+                ? chore_words(ad.activities[act].id, month_of(date_from_days(w.config().start_year, f.day).day_of_year))
+                : std::string();
+        replace_all(text, "{tarea}", chore.empty() ? std::string("la faena") : chore);
     }
     if (f.source == talk_source::kBrokenPromise) {
-        replace_all(text, "{compromiso}", f.value == promise_kind::kVisit  ? "venir a verlos"
-                                          : f.value == promise_kind::kWork ? "echarnos una mano en la obra"
-                                          : f.value == promise_kind::kReap ? "ayudarnos a segar"
-                                                                           : "traernos leña");
+        replace_all(text, "{compromiso}", promise_words(f.value, true));
     }
     replace_all(text, "{tarea}", "la faena");
-    return upper_first(text);
+    // QA 1 of M2 (Q3): the gaps no source fills yet. 9a: the child is `about`; where
+    // the minder must go is not known, so a plain «al monte». 5a-5c, 7a and 7d have
+    // no fact source yet: plain words so a gap never reaches the player.
+    replace_all(text, "{nino}", about != nullptr ? plain_name(f.about) : std::string("el niño"));
+    replace_all(text, "{a_zona}", "al monte");
+    replace_all(text, "{fiesta}", "la fiesta");
+    replace_all(text, "Lo de {propuesta}", "Lo que se propone");
+    replace_all(text, "¿{propuesta}?", "¿Eso?");
+    replace_all(text, "{propuesta}", "eso");
+    replace_all(text, " {razon}", "");
+    replace_all(text, "{razon}", "");
+    // The rest of the bank's gaps, when the fact did not carry what fills them.
+    replace_all(text, "{cultivo}", "el grano");
+    replace_all(text, "{faena}", "la faena");
+    replace_all(text, "{cuanto_techo}", "un trozo de techo");
+    replace_all(text, "{oficio}", "trabaja");
+    replace_all(text, "{motivo}", "No podemos");
+    replace_all(text, "{franja_pasada}", "el otro día");
+    replace_all(text, "{compromiso}", "lo que dijiste");
+    replace_all(text, "{pariente_suyo}", "madre");
+    replace_all(text, " de el otro día", " del otro día");  // §12.9 (P955): «lo del otro día»
+    replace_all(text, " a el ", " al ");
+    return upper_first(sentence_case(text));
 }
 
 // The answer words of a chat (§2), by its context: the topic's three, with
@@ -342,21 +440,60 @@ void TextGame::show_known(std::ostream& out) const {
         out << "Solo en Una vida.\n";
         return;
     }
+    // What she knows, in words (QA 1 of M2, Q7: not the template's id). {p}: the
+    // person; {c}: the house (by who heads it).
+    static constexpr std::pair<std::string_view, std::string_view> kWhat[] = {
+        {"cosecha_otra", "cómo les fue la cosecha a {c}"},
+        {"cosecha_propia", "cómo nos fue la cosecha"},
+        {"fiebre", "que {p} tiene fiebre"},
+        {"en_cama", "que {p} está en cama"},
+        {"hambre_casa_otra", "que a {c} les falta comida"},
+        {"hambre_casa_propia", "que en casa nos falta comida"},
+        {"hambre_persona", "que {p} pasa hambre"},
+        {"agotamiento", "que {p} no puede más"},
+        {"nacimiento", "que ha nacido una criatura en {c}"},
+        {"union", "que {p} se ha juntado con su pareja"},
+        {"muerte", "que ha muerto {p}"},
+        {"muerte_criatura", "que ha muerto {p}, tan pequeño"},
+        {"obra_tarea_hecha", "cómo va la obra de {c}"},
+        {"obra_dano", "que la casa de {c} ha perdido parte del techo"},
+        {"obra_gotea", "que a {c} les gotea la casa"},
+        {"obra_sin_techo", "que {c} se han quedado sin techo"},
+        {"obra_postes", "que a {c} les fallan los postes"},
+        {"casa_bajo_techo", "que {c} siguen sin casa propia"},
+        {"obra_falta_material", "que a la obra de {c} le falta material"},
+        {"encargo_visto", "lo que vio {p} en el monte"},
+        {"zona_resiente", "que el monte se resiente"},
+        {"chisme_habilidad", "que {p} ha mejorado en su oficio"},
+        {"chisme_contagio", "que a {p} le han pegado el catarro"},
+        {"chisme_simiente", "que {c} se comen la simiente"},
+        {"chisme_agotamiento", "que {p} anda agotado una y otra vez"},
+        {"chisme_no_obra", "que {c} no quisieron ayudar en una obra"},
+        {"chisme_no_encargo", "que {p} dijo que no a un encargo"},
+    };
     const TalkData& talk = *life->data().talk;
     out << "Lo que sabes:\n";
     if (life->known().empty()) out << "  (nada todavía)\n";
     for (const LifeSystem::Known& k : life->known()) {
         if (k.tmpl >= talk.templates.size()) continue;
-        out << "  - " << talk.templates[k.tmpl].id << " (" << (k.about != kNobody ? plain_name(k.about) : std::string("el castro"))
-            << "): " << (k.grade == 1 ? "te lo contó quien lo vio, " : k.grade == 2 ? "se dice, " : "contigo, ")
-            << plain_name(k.teller) << "\n";
+        const TalkTemplate& t = talk.templates[k.tmpl];
+        std::string what = "lo que se cuenta de {p}";
+        for (const auto& [id, words] : kWhat)
+            if (t.id == id) what = std::string(words);
+        const PersonId head = k.about != kNobody ? house_head(k.about) : kNobody;
+        replace_all(what, "{p}", k.about != kNobody ? plain_name(k.about) : std::string("alguien"));
+        replace_all(what, "{c}", head != kNobody ? "los de " + plain_name(head) : std::string("una casa"));
+        out << "  - " << upper_first(what) << "; "
+            << (k.grade == 1 ? "te lo contó " + plain_name(k.teller) + ", que lo vio"
+                : k.grade == 2 ? "te lo dijo " + plain_name(k.teller) + ", de oídas"
+                               : "te lo dijo " + plain_name(k.teller))
+            << (options_.details ? " [" + t.key + " " + t.id + "]" : std::string()) << "\n";
     }
     out << "Lo que has prometido:\n";
     if (life->promises().empty()) out << "  (nada)\n";
     for (const LifeSystem::Promise& p : life->promises()) {
-        out << "  - " << (p.kind == promise_kind::kVisit ? "ir a verlos" : p.kind == promise_kind::kWork ? "echar una mano en la obra"
-                          : p.kind == promise_kind::kReap ? "ayudar a segar" : "llevar leña")
-            << ", con " << plain_name(p.with) << (p.day == world_.days_elapsed() + 1 ? ", hoy" : ", mañana")
+        out << "  - " << promise_words(p.kind, false) << ", con " << plain_name(p.with)
+            << (p.day == world_.days_elapsed() + 1 ? ", hoy" : ", mañana")
             << (p.slot == 0 ? " por la mañana" : p.slot == 1 ? " por la tarde" : " por la noche") << "\n";
     }
 }
