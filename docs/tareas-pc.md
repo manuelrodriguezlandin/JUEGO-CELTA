@@ -10,6 +10,8 @@ Estado: ⏳ pendiente · ✅ hecho · 💤 todavía no hace falta
 
 > **16-12 (0040 §7):** el PC de trabajo es el **del hermano del director**. El del director no da la talla para Unreal 5 con calidad alta. Todo lo de este documento se hace en el PC del hermano.
 
+> **18-12, datos que mandó el director (captura de Configuración → Sistema → Información):** procesador AMD Ryzen 7 5700X (8 núcleos, 3,4 GHz) 🟢 · RAM 16 GB 🟡 (va justo: editor con calidad baja; Epic recomienda 32) · gráfica AMD Radeon RX 7600 con 8 GB 🟢 · almacenamiento: 348 de 447 GB usados, unos **99 GB libres** 🔴 para los ~300 GB de la guía. **Falta:** versión de Windows, tipo de disco y si hay otro disco; lo mide el estudio al conectarse. **Bloqueo:** el sitio en disco (guía §2.3).
+
 Sirve para fijar los objetivos de rendimiento. El director ya dijo que su PC es potente y que el juego puede ser muy exigente (ADR 0014), así que **no tiene que hacer nada**: la primera sesión de Claude Code en ese PC lo mide sola con PowerShell y anota aquí el resultado:
 
 ```powershell
