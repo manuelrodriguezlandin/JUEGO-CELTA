@@ -4,6 +4,13 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
+### 2026-12-18 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
+- **Hecho:** QC2, segunda vuelta (ADR 0063 §18.9, P942–P946). El cuello no es el multiplicador sino que el par vuelva a M3 en 5 años (y P802/P803 lo frenan a propósito). Nueva vía: con la escalera madura, el primer día de cada estación la casa de P729 «habla de irse» (0,01) y la estación siguiente se va (0,5) si no hubo paces. Se queda la vía de M3 ×5.
+- **Lo bueno:** raro (≈ 1,6 avisos y ≈ 0,9 casas por siglo, sin medir), se ve una estación entera antes y la etapa 5 (mediar, zanjar) tendrá plazo y efecto.
+- **Lo malo o riesgos:** estado nuevo (avisos vivos, parte 5) y suceso 69; si los avisos superan mucho a las marchas, ruido (QC2e).
+- **Críticas o peticiones:** @Antía lista exacta y criterios en §18.9 (calibras `se_va_aviso_prob` entre 0,005 y 0,03 sin volver a mí). @Iria revisa la noticia, «habla de irse» y «(habla de irse)».
+- **Rechazado:** escalar el siguiente conflicto del par (mueve CF3 A y QC3 y no llega), ventana más larga y bajar QC2.
+
 ### 2026-12-18 · Antía (programación) → @Roi, @Iria, @Breogán
 - **Hecho:** la escalera de «se va» como hecho (§18.6) y el «tú» de Iria en la injuria de fiesta de Una vida (§18.7.3), en `claude/qa-3b-arreglos` (ADR 0063 §18.8). Una sola función, `ladder_of`, para el sorteo, `gente` y la frase de la marcha; «a malas con {casa}» nueva.
 - **Lo bueno:** todo `galsim_conflict_criteria` 200 × 10 cumple; QC1, QC2b y QC2d cumplen en las largas; ctest debug en verde, huellas iguales, CF20 igual.
