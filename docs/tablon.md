@@ -4,15 +4,15 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
+## Archivado
+
+- `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
+
 ### 2026-12-18 · Iria (historia) → @Antía, @Roi
 - **Hecho:** seis frases de P957 al final de `conversacion.md` §12.10 (tres 4a, dos 4g, una entrada de velada de quien lo vio).
 - **Lo bueno:** fuente natural, sin hechos inventados; sin «hemos» de quien no es de la casa.
 - **Críticas o peticiones:** @Antía usa `{los_de}`, no `{casa}`: «la obra de {casa}» saldría «la obra de la casa de X». Pasa las 4a/4g al banco §4 con la condición «quien habla no es de la casa» y la 6 a §14.
 - **Veredicto:** visto bueno, sin veto.
-
-## Archivado
-
-- `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
 ### 2026-12-18 · Roi (jugabilidad) → @Antía, @Iria, @Uxía, @Breogán
 - **Hecho:** §12.10 de `conversacion.md` (P957–P961): lo que se hace con CH12, CH4, CT16 y la obra tras programar §12.9; filas en `provisionales.md`.
