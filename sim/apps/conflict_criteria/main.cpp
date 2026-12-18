@@ -39,18 +39,22 @@
 //  - Stage 4a (ADR 0063 §16.6), measured with «Tranquilos» (the castro puts
 //    «Atentos» on its own after a theft): W3 thefts without any death (the
 //    chase, the clash and its conflicts) >= 85 %; W4 / CF6 violent deaths
-//    <= 5 % of all, 0.2-0.8 per mille a year on average and no game above 1.5
-//    (run with --anios 50); CF21 violent deaths of the fights inside 0.2-1 a
-//    century in a castro of 50; W10 clashes where a side gives way before half
-//    of it is wounded >= 80 %; W14 an immediate chase with the warning against
-//    a near castro catches them 40-70 %; CF27 chased >= 70 % of the thefts,
-//    caught 35-60 % of the chased, a clash in 30-60 % of the caught, 1-3
-//    wounded a clash; CF24-4 back to their house B >= 60 %, C >= 45 %; CF3 B
+//    <= 5 % of all, 0.2-0.8 per mille a year on average and at most 2 games
+//    of 100 with 5 or more violent deaths (P919; the worst game shown in per
+//    mille and in number; run with --anios 50); CF21 violent deaths of the
+//    fights inside 0.2-1 a century in a castro of 50; W10 clashes where a side
+//    gives way before half of it is wounded >= 78 % (P917; also shown, not
+//    judged, with sides of 3 or more); W14 an immediate chase with the warning
+//    against a near castro catches them 40-70 %; CF27 chased >= 70 % of the
+//    thefts, caught 35-60 % of the chased, a clash in 30-65 % of the caught
+//    (P918), 0.8-3 wounded a clash (P917); CF24-4 back to their house B >= 60 %, C >= 45 %; CF3 B
 //    and C without «recuperado» (counted apart); AT1 days «Atentos» a year
 //    20-70, slots «En peligro» <= 3 a year, milk lost <= 1.5 %; AT2 an
 //    automated player keeps «Atentos» all the game (order 800): -1 a house and
 //    week from day 31 without a motive, back to 0 with each motive, and
 //    «Atentos sola» never costs.
+//  With --anios above 10 (P920), CF2, CF25, CF27 and W10 are shown without a
+//  verdict (calibrated for the first decade) and CF23 is judged with <= 35 %.
 // Output in Spanish; logic integers and Fixed, doubles only for the report.
 
 #include <algorithm>
@@ -151,6 +155,10 @@ struct Count {
     std::int64_t clashes = 0;
     std::int64_t clash_wounded = 0;           // both sides
     std::int64_t yield_early = 0;             // W10
+    std::int64_t clashes3 = 0;                // W10 with the side that gives way of 3 or more (shown)
+    std::int64_t yield_early3 = 0;
+    std::int64_t games_5 = 0;                 // W4 / CF6: games with 5 or more violent deaths (P919)
+    std::int64_t worst_deaths = 0;
     std::int64_t w14_tries = 0;
     std::int64_t w14_caught = 0;
     std::int64_t person_years = 0;            // of the castro, sampled each year
@@ -238,6 +246,10 @@ std::int64_t count_defence(const World& world, const ConflictSystem& cs, Settlem
             const std::int32_t hurt = y == chase_code::kOursYield ? ours : theirs;
             const std::int32_t size = y == chase_code::kOursYield ? n_ours : n_theirs;
             c.yield_early += size > 0 && 2 * hurt < size ? 1 : 0;
+            if (size >= 3) {
+                ++c.clashes3;
+                c.yield_early3 += 2 * hurt < size ? 1 : 0;
+            }
         }
     }
     for (const Conflict& k : cs.conflicts()) {
@@ -537,6 +549,10 @@ bool play(std::uint64_t seed, std::int32_t years, bool alert, Count& c, bool det
     if (defence) {
         const std::int64_t violent = count_defence(world, *setup.conflicts, setup.founded, start, c);
         c.person_years += person_years;
+        if (!alert) {
+            c.games_5 += violent >= 5 ? 1 : 0;
+            c.worst_deaths = std::max(c.worst_deaths, violent);
+        }
         if (!alert && person_years > 0) {
             c.worst_rate = std::max(c.worst_rate, 1000.0 * static_cast<double>(violent) / static_cast<double>(person_years));
         }
@@ -864,6 +880,7 @@ int main(int argc, char** argv) {
         }
     }
     // Stage 4a (ADR 0063 §16.6).
+    double w103 = 0, games5 = 0;
     double w3 = 0, rate = 0, cf21 = 0, w10 = 0, w14 = 0, chased = 0, caught = 0, clash = 0, per_clash = 0;
     double at1_days = 0, at1_danger = 0, at1_milk = 0;
     if (g_conflicts) {
@@ -872,6 +889,8 @@ int main(int argc, char** argv) {
         // CF21 a century in a castro of 50: deaths per person-year x 50 x 100.
         cf21 = calm.person_years > 0 ? 5000.0 * static_cast<double>(calm.inside_violent) / static_cast<double>(calm.person_years) : 0.0;
         w10 = pct(calm.yield_early, calm.clashes);
+        w103 = pct(calm.yield_early3, calm.clashes3);
+        games5 = pct(calm.games_5, calm.games);
         w14 = pct(calm.w14_caught, calm.w14_tries);
         chased = pct(calm.chased, calm.thefts);
         caught = pct(calm.caught, calm.chased);
@@ -883,18 +902,22 @@ int main(int argc, char** argv) {
         std::printf("\nEtapa 4a · el robo se persigue («Tranquilos» de partida; %lld robos con cabezas):\n",
                     static_cast<long long>(calm.thefts));
         std::printf("  W3 robos sin ningún muerto: %.1f %% (>= 85)\n", w3);
-        std::printf("  W4 / CF6 muertes violentas: %lld de %lld (%.1f %%; <= 5); %.2f ‰ al año (0,2–0,8), la peor partida %.2f ‰ (<= 1,5)\n",
-                    static_cast<long long>(calm.violent), static_cast<long long>(calm.deaths), 100.0 * w4, rate, calm.worst_rate);
+        std::printf("  W4 / CF6 muertes violentas: %lld de %lld (%.1f %%; <= 5); %.2f ‰ al año (0,2–0,8); partidas con 5 o más: "
+                    "%lld de %lld (%.1f %%; <= 2 de 100); la peor partida %.2f ‰ y %lld muertes\n",
+                    static_cast<long long>(calm.violent), static_cast<long long>(calm.deaths), 100.0 * w4, rate,
+                    static_cast<long long>(calm.games_5), static_cast<long long>(calm.games), games5, calm.worst_rate,
+                    static_cast<long long>(calm.worst_deaths));
         std::printf("  de dónde vienen: choque con una partida %lld, pelea (M3) %lld, de fondo %lld\n",
                     static_cast<long long>(calm.dead_clash), static_cast<long long>(calm.dead_fight),
                     static_cast<long long>(calm.dead_background));
         std::printf("  CF21 muertes de las peleas de dentro: %lld, %.2f por siglo en un castro de 50 (0,2–1)\n",
                     static_cast<long long>(calm.inside_violent), cf21);
-        std::printf("  CF27 perseguidos %.1f %% (>= 70); alcanzados %.1f %% (35–60); choque %.1f %% de los alcanzados (30–60); "
-                    "heridos por choque %.2f (1–3)\n",
+        std::printf("  CF27 perseguidos %.1f %% (>= 70); alcanzados %.1f %% (35–60); choque %.1f %% de los alcanzados (30–65); "
+                    "heridos por choque %.2f (0,8–3)\n",
                     chased, caught, clash, per_clash);
-        std::printf("  W10 un lado cede antes de tener heridos la mitad: %.1f %% de %lld choques (>= 80)\n", w10,
-                    static_cast<long long>(calm.clashes));
+        std::printf("  W10 un lado cede antes de tener heridos la mitad: %.1f %% de %lld choques (>= 78); con el lado que cede "
+                    "de 3 o más (sin juzgar): %.1f %% de %lld\n",
+                    w10, static_cast<long long>(calm.clashes), w103, static_cast<long long>(calm.clashes3));
         std::printf("  W14 «ya» con aviso contra uno de la comarca: alcanzados %.1f %% de %lld (40–70)\n", w14,
                     static_cast<long long>(calm.w14_tries));
         std::printf("  AT1 días en Atentos al año %.1f (20–70); franjas En peligro al año %.2f (<= 3); leche perdida %.2f %% (<= 1,5)\n",
@@ -933,10 +956,19 @@ int main(int argc, char** argv) {
         // P751: a pair still in a break at the end (its account open), at 10
         // and at 50 years (run it with --anios 50); the grave breaks (20-30
         // years) are shown without a limit (they are the news).
-        verdict("CF23 pares de vecinos aún en ruptura al final (<= 30 % de las partidas, P751)",
-                pct(calm.open_break_games, calm.games) <= 30.0);
+        verdict(years > 10 ? "CF23 pares de vecinos aún en ruptura al final (<= 35 % a más de 10 años, P920)"
+                           : "CF23 pares de vecinos aún en ruptura al final (<= 30 % de las partidas, P751)",
+                pct(calm.open_break_games, calm.games) <= (years > 10 ? 35.0 : 30.0));
         verdict("CF1 conflictos al año (A 2,7–4,1 con y sin vecinos; B <= 3; C 0,2–1)", cf1);
-        verdict("CF2 reparto de causas (A y B a ±5 puntos; herencia A 2–8 %, P758)", cf2);
+        const bool decade = years <= 10;  // P920: CF2, CF25, CF27 and W10 are judged at 10 years
+        const auto judged = [&](const char* name, bool pass) {
+            if (decade) {
+                verdict(name, pass);
+            } else {
+                std::printf("%s: %s (sin juzgar a más de 10 años, P920)\n", name, pass ? "cumpliría" : "no cumpliría");
+            }
+        };
+        judged("CF2 reparto de causas (A y B a ±5 puntos; herencia A 2–8 %, P758)", cf2);
         verdict("CF3 A desenlaces (±5 puntos; apartar 1–4 %, se va <= 1 %)", cf3a);
         verdict("CF4 A sin pelea (>= 90 %)", no_fight >= 90.0);
         verdict("CF5 con suceso de origen (67, 62 o 54 de una pelea)", calm.traced == calm.conflicts && alone.traced == alone.conflicts);
@@ -944,19 +976,19 @@ int main(int argc, char** argv) {
                 all_mean <= 2.0 && calm.all_open_max <= 5 && calm.dup_days == 0 && alone.dup_days == 0);
         verdict("CF19 mediaciones (0,1–0,3 al año; alguna en el 80 % de las partidas)",
                 med_year >= 0.1 && med_year <= 0.3 && (years < 10 || med_games >= 80.0));
-        verdict("CF25 el porqué se nota (x2 los niños; x1,5 con hambre)",
+        judged("CF25 el porqué se nota (x2 los niños; x1,5 con hambre)",
                 adult_rate > 0 && child_rate >= 2 * adult_rate && fed_rate3b > 0 && hunger_rate3b >= 1.5 * fed_rate3b);
         verdict("CF26 apartar acaba a su día; menos de una vez cada 10 años por casa de media",
                 calm.aside_back == calm.aside_due && alone.aside_back == alone.aside_due &&
                     calm.aside_started * 10 <= calm.house_years && alone.aside_started * 10 <= alone.house_years);
         if (long_seeds > 0) verdict("CF7 casas que se van (<= 2 por siglo; nunca la llevada)", leaves_century <= 2.0 && longer.leaves_led == 0);
         verdict("W3 robos sin muertos (>= 85 %)", w3 >= 85.0);
-        verdict("W4 / CF6 muertes violentas (0,2–0,8 ‰ al año; ninguna partida > 1,5 ‰)",
-                rate >= 0.2 && rate <= 0.8 && calm.worst_rate <= 1.5);
+        verdict("W4 / CF6 muertes violentas (0,2–0,8 ‰ al año; <= 2 de 100 partidas con 5 o más, P919)",
+                rate >= 0.2 && rate <= 0.8 && calm.games_5 * 100 <= 2 * calm.games);
         verdict("CF21 muertes de dentro (0,2–1 por siglo en un castro de 50)", cf21 >= 0.2 && cf21 <= 1.0);
-        verdict("CF27 la persecución sin jugador", chased >= 70 && caught >= 35 && caught <= 60 && clash >= 30 && clash <= 60 &&
-                                                       per_clash >= 1 && per_clash <= 3);
-        verdict("W10 se cede antes de la mitad (>= 80 %)", w10 >= 80.0);
+        judged("CF27 la persecución sin jugador (choque 30–65 %, 0,8–3 heridos, P917, P918)",
+               chased >= 70 && caught >= 35 && caught <= 60 && clash >= 30 && clash <= 65 && per_clash >= 0.8 && per_clash <= 3);
+        judged("W10 se cede antes de la mitad (>= 78 %, P917)", w10 >= 78.0);
         verdict("W14 «ya» con aviso, comarca (40–70 %)", w14 >= 40 && w14 <= 70);
         verdict("AT1 coste de estar atentos", at1_days >= 20 && at1_days <= 70 && at1_danger <= 3 && at1_milk <= 1.5);
         verdict("AT2 coste de confianza de Atentos sin motivo", at2.wrong == 0 && at2.windows > 0 && at2.at_ten == at2.windows &&

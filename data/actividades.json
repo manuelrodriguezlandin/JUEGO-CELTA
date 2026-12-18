@@ -699,7 +699,7 @@
       "id": "vigilar_noche",
       "tipo": "actividad",
       "codigo": 14,
-      "nombre": "Velar",
+      "nombre": "Vigilar de noche",
       "esfuerzo": "ninguno",
       "edad_min": 12,
       "tendencia": {

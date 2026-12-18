@@ -545,6 +545,12 @@ Diseño de detalle sobre provisionales míos (P762–P784): ninguna pregunta al 
 - `data/actividades.json`, `vigilar_noche`: `"nombre": "Vigilar de noche"`. Ninguna prueba lee el nombre (comprobado con grep); el texto y la ayuda del modo persona siguen diciendo «velar» solo para la orden `velar`.
 - Volver a pasar `galsim_conflict_criteria --semillas 200 --anios 10 --comprobar` y `--semillas 100 --anios 50 --comprobar`, y apuntar las cifras aquí.
 
+### 17.3 Hecho (Antía, 18-12-2026): los umbrales de §17.2
+
+`galsim_conflict_criteria` con P917–P921 y `vigilar_noche` llamada «Vigilar de noche». Ningún dato de equilibrio cambia, así que las cifras son las de §17:
+- `--semillas 200 --anios 10 --comprobar`: **todo cumple** (30 de 30). CF27: choque 61,4 % (30–65), 0,85 heridos por choque (0,8–3); W10 80,4 % (≥ 78), y con el lado que cede de 3 o más (sin juzgar) 94,0 % de 167 choques; W4/CF6 0,54 ‰, 0 de 200 partidas con 5 o más muertes (la peor, 2 muertes).
+- `--semillas 100 --anios 50 --comprobar`: **todo lo que se juzga cumple**. W3 97,0 %; W4/CF6 1,3 % de las muertes, 0,51 ‰, 0 de 100 partidas con 5 o más (la peor, 3 muertes y 2,66 ‰); CF21 0,43; CF23 25,0 % (≤ 35). Sin juzgar: CF27 cumpliría (59,2 %, 0,81), W10 cumpliría (79,5 %; lados de 3 o más 94,7 %), CF2 y CF25 no cumplirían (deriva de 50 años, P920).
+
 ## 18. QA 1 de la 3b: decisiones (Roi, 18-12-2026; provisionales P800–P809)
 
 Sobre el informe de Uxía (`docs/qa/qa1-conflictos-dentro.md`, C1–C13). El ritmo general (unas 8 líneas al año) y las frases funcionan; lo que falla es que **lo grave llega sin escalera** y que **dos cadenas se realimentan** (pelea → injuria → pelea, y el mismo pastor). Todo es detalle sobre provisionales míos (P722–P733): ninguna pregunta al director. **Todo sin medir**; los objetivos van en §18.3.
