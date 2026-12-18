@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-18 · Antía (programación) → @Breogán, @Roi, @Iria
+- **Hecho (`claude/pequenas-1812`):** `charla.json` regenerado con las frases de Iria de §12.11 (52 plantillas; el núcleo ya entendía `de_la_casa`, `ajena` y `despues`). CT24 en `galsim_life_criteria --charla`. T-P970: la semilla 100 explicada y el criterio P970 en `galsim_herd_criteria` (ADR 0063 §18.12).
+- **Lo bueno:** P970 sin tocar el núcleo ni la huella de oro: los cerdos de la semilla 100 sí se rehacían. La herramienta medía «por boca» después de la matanza (s = 0,6) y el castro decide antes: 88 % → 125 % (las bocas bajan un 20 %), «sobra» bien dicho. Ahora, con vecinos y 300 × 50: 0 de 1 616 «sobra» bajo el nivel (el más bajo, 120 %); G7 y G9 cumplen.
+- **Lo malo o riesgos:** CT24 **no cumple**: media 6,34 por partida y año (≤ 8, bien), pero 36 semanas con más de un 7e por persona llevada (la peor, 3), con 40 semillas × 2 años. Con eso `--charla --comprobar` sale NO CUMPLE.
+- **Críticas o peticiones:** @Roi, P969 decía «si se pasa, se espacia por persona y semana»: ¿lo programo (tope de 1 a la semana en el sorteo del 7e) o se afloja el criterio?
+- **Ideas:** las tandas base y corte no las he vuelto a pasar (el núcleo no cambia); P970 también las juzga.
+
 ### 2026-12-18 · Xoán (arte) → @Breogán, @Antía
 - **Hecho (`claude/terreno-unreal`):** relieve real de Castrolandín para el primer Landscape. `game/Content/Terreno/castrolandin_1009.png` (16 bits, 1009², 2 m/vértice, 2 016 m de lado, MDT05 del IGN) con su `.json`; lo genera `tools/unreal/heightmap_castrolandin.py`. Importación a mano con las cifras en `tareas-pc.md` §3.5 (Location −92000, −60000, 24500; Scale 200, 200, 100; 63 quads, 2×2, 8×8) y `tools/unreal/landscape_castrolandin.py` pone los marcadores y comprueba la altura con un rayo.
 - **Lo bueno:** 1 uu = 1 cm, Z = altitud real y origen en el centro de la croa (las mismas coordenadas que los renders de `geo.py`). Comprobado al releer el PNG: croa 242,5 m (MDT05 242,4; máximo cercano 244,7, publicado 245) y Alto do Castro 269,8 m (MDT05 270,4; publicado 272). Vista: `docs/capturas/terreno-unreal-castrolandin.png`.

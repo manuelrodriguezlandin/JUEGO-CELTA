@@ -122,3 +122,9 @@ Con lo medido (0,46 charlas con tema al día) la oferta no llega. Decisión de d
 
   Las estimaciones de Roi (7e 180–230, ≈ 190 correcciones) estaban hechas sobre 20 semillas: sus «hoy» (107 reproches, 345 franjas, 191 con otra tarea) son las cifras de 20 semillas. Con 20 semillas salen 241 7e y 215 correcciones, y con 40, el doble. CT22 da el 100 % y no el 95 %: la agenda no cambia el plan de la persona llevada después de que la vida lo lea. CT12 sigue sin juzgar, con las mismas siete condiciones de antes.
 - **Coste:** la vida, mediana de 5 pases intercalados de 10 años: 206,1 ns por persona-día antes y 201,3 después (otra tanda: 195,5 y 194,4; la diferencia es ruido de la máquina, no sube; tope de P966: +5 ns). Es una comparación por compromiso que vence hoy. Las huellas de oro no cambian.
+
+## CT24 y las frases de Iria de §12.11 (Antía, 18-12-2026; rama `claude/pequenas-1812`)
+
+- **Frases (§12.11, revisión de Iria):** `charla.json` regenerado (52 plantillas); las condiciones nuevas (`de_la_casa`, `ajena`, `ajena_de_oidas`, pareja `despues`) ya las entendía el núcleo. `validar_datos.py` y ctest pasan.
+- **CT24 (P969):** en `galsim_life_criteria --charla`, ≤ 1 reproche 7e por persona llevada y semana y media ≤ 8 por partida y año. Con 40 semillas × 2 años: 507 7e, media **6,34** por partida y año (cumple), pero **36 semanas** de una persona llevada con más de uno (la peor, 3): **no cumple** el tope semanal. Según P969, se espaciaría por persona y semana; no está hecho (encargo solo del criterio): lo decide Roi.
+
