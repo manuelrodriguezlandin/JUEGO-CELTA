@@ -114,7 +114,7 @@ Hoy no pasa en Castrolandín (§2.2), pero pasará con el mapa libre de Unreal, 
 
 ## 6. Esbozo para la fase de épocas: construir y usar una mámoa en el Neolítico
 
-_Va con la pregunta 8 (fechas de inicio jugables). Si el director elige un inicio en el Neolítico final, este es el punto de partida. Todo lo numérico es de Iria §2 y §6, [RECONSTRUCCIÓN] de calibración, sin excavación detrás. La referencia local es el poblado de Anllada (Cuntis, 3–3,5 km N; Iria §3.4)._
+_Va con la pregunta 8 (fechas de inicio jugables, 8b). Si el director elige un inicio en el **Neolítico medio** (c. 3900 a. C., Dombate; o c. 3500 a. C. en Cuntis, con las mámoas de Zo y Chan do Castro, a 3–4 km, sin fecha comprobada), este es el punto de partida. Corregido el 18-12 con Iria (`historia/postura-preguntas-5-7-8.md`, pregunta 8, punto 4): antes decía «Neolítico final», que es tarde para levantar una mámoa grande (el corredor de Dombate se cierra hacia 2700 a. C. y las tumbas nuevas decaen entre 2700 y 2500 a. C.). En un inicio calcolítico (Anllada, en Cuntis, o Lavapés), la obra no es levantarla sino **reutilizar o cerrar** la mámoa de los antiguos (pasos 5 y 6). Todo lo numérico es de Iria §2 y §6, [RECONSTRUCCIÓN] de calibración, sin excavación detrás._
 
 _Provisional del esbozo: P894._
 
@@ -169,7 +169,7 @@ Es la **gran obra de la época**: no hay castros ni murallas, y lo que un grupo 
 1. Revisar este documento (veto histórico), sobre todo §3.2 y los nombres de §2.1: «la peña de los círculos», «los montículos del alto», «los montículos de la laguna», «la piedra larga del sur».
 2. Escribir las frases de 6c `senal_vista`, 0 `antiguos` y 8h `chisme_monticulo` (6 o más por plantilla), con su certeza, y las líneas de «mirar» de §2.5.
 3. Confirmar que la Lapa de Gargantáns puede ir en el borde sin altura ni fecha, y que el Marco Carreira se queda fuera del mapa.
-4. Para el §6: cuánta gente arrastra una losa de 2–3 t, en qué estación había brazos libres en el Neolítico final y cómo llamar a la obra en la voz de la gente.
+4. Para el §6: cuánta gente arrastra una losa de 2–3 t, en qué estación había brazos libres en el Neolítico medio y cómo llamar a la obra en la voz de la gente.
 5. Pasar el códice v0 a v1 con el apartado «cómo los ves en el juego» (qué hacen y qué no).
 
 ## 10. Lo que tiene que hacer Xoán
