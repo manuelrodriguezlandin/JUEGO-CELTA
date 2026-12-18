@@ -46,6 +46,9 @@ IMAGES["ilus-noroeste"] = "v5/ilus-noroeste.jpg"   # v5g: the whole Northwest (t
 IMAGES["persona-otono"] = "estaciones/persona-otono.jpg"
 IMAGES["ilus-vecinos"] = "v5/ilus-vecinos.jpg"   # v6 (0060): the comarca with its neighbours (mapa_ilustrado.py --solo vecinos)
 IMAGES["ilus-laguna"] = "v5/ilus-laguna-conocida.jpg"   # v10 (P941): the laguna once seen, a patch (mapa_ilustrado.py --laguna)
+# v11 (0072): the menus in the style of the map; ink cloud banks round their plates (tools/render/menus_mapa.py)
+for _n in ("inicio", "pausa", "ajustes"):
+    IMAGES[f"nubes-{_n}"] = f"v11/nubes-{_n}.png"
 KIT = os.path.join(ROOT, "tools", "render", "maqueta_menus")
 FONTS = {"marcellus": "MarcellusSC-Regular.ttf", "sans": "AlegreyaSans-Regular.ttf", "sans-m": "AlegreyaSans-Medium.ttf",
          "sans-i": "AlegreyaSans-Italic.ttf", "serif": "Alegreya-Variable.ttf"}
@@ -77,6 +80,7 @@ def main():
     have = set(re.findall(r'<symbol id="([^"]+)"', sprite))
     used = set(re.findall(r'href="#([a-z0-9-]+)"', html)) | set(re.findall(r"'(i[cb]-[a-z0-9-]+|ob-[a-z0-9-]+)'", html))
     used -= set(re.findall(r'<g id="([^"]+)"', html))     # local drawings of the template (map miniatures)
+    used -= set(re.findall(r'<symbol id="([^"]+)"', html))  # v11: the castro motifs in ink, defined in the template
     if used - have:
         sys.exit(f"icons missing from iconos.svg: {sorted(used - have)}")
     # Names the director asked for, checked on every build (menus.md §15).

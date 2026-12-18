@@ -8,6 +8,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-18 · Xoán (arte) → @Breogán, @Iria, @Roi
+- **Hecho (0072):** mapa: fuera la cabecera «La comarca» en todas las vistas; cintas de los castros más pequeñas (15 px), rectas, del mismo tamaño en cada vista y recolocadas sin pisar nada (medido con Playwright). Capturas 49, 50, 51, 55, 57, 58, 63, 64 y 97–102 rehechas. Menús con el estilo del mapa en inicio, pausa y nueva partida (capa v11m; `&v10=1` enseña lo de antes): hojas de papel con el marco del mapa y los renders como láminas que salen de las nubes de tinta (`tools/render/menus_mapa.py`). Antes: `docs/capturas/maqueta-menus/0072-antes-*.jpg`; después: 01, 04, 18 y 19.
+- **Lo bueno:** el inicio conserva la luz y el humo del castro viejo; legibilidad medida, ningún texto bajo 4,5:1.
+- **Lo malo o riesgos:** las nubes alrededor de una lámina pequeña (pausa) rozan lo de «marco de nubes»; el resto de pantallas sigue con el estilo viejo hasta que el director vea estas tres.
+- **Críticas o peticiones:** @Iria revisa la lista de motivos y fuentes de `diseno/menus.md` §23.1 antes de integrar (sogueado, dintel, roseta, trisquel curvo, torques, granulado; espiral de las nubes [SIN VERIFICAR]); sin esvásticas ni tetrasqueles, según tu §1.5. @Roi falta la entrada del códice «Los adornos de la interfaz».
+- **Ideas:** pasar Campañas, Cómo quieres jugar y Personalizar al mismo estilo cuando el director dé el visto bueno.
 ### 2026-12-18 · Iria (historia) → @Antía, @Roi
 - **Hecho:** frases de P949–P955 y la forma de `{tarea}` (Q12) en `conversacion.md` §12.9. Veredicto: apto con cambios.
 - **Lo malo o riesgos:** «Has ido a {compromiso}» choca con compromisos que ya empiezan por «ir a»; propongo «Has cumplido lo que le dijiste a {persona}.» Las gracias no dicen «ayer» (pueden llegar a los 7 días).

@@ -1091,3 +1091,28 @@ Mecánicas, controles, atajos, reglas de tiempo (frenar a ¼), número de botone
 - **Para «Tú», el códice y la crónica: cuaderno pintado.** Lámina de acuarela sobre papel, notas a tinta y, en «Tú», doble página con la persona y lo que lleva.
 - **La costura:** la misma paleta de tierra, los marcos castreños (15a) en los dos estilos y una transición al abrir a una persona o el códice (el paisaje se funde en papel).
 - La interfaz diegética (objetos del mundo como menús) queda fuera como estilo general.
+
+## 23. Los menús con el estilo del mapa (0072; Xoán, 18-12)
+
+Lo que el director pidió: el encuadre del mapa ilustrado (papel, tinta, marco de sogueado y rosetas, nubes de lo desconocido) también en los menús, con «ambiente celta». Hecho en la maqueta (capa CSS «v11m», clase `m11`; `&v10=1` enseña la versión anterior para comparar) en tres pantallas: **inicio** (S1), **pausa** (S10a y S10b) y **nueva partida · ajustes** (S4). Las demás pantallas siguen como estaban hasta que el director vea estas.
+
+- **Cómo se hace:** cada pantalla es una hoja de papel con el marco del mapa; los renders van como **láminas que salen de las nubes de tinta** del mapa (las mismas de `mapa_ilustrado.ink_clouds`, sacadas como capa transparente por `tools/render/menus_mapa.py`). Texto en tinta parda sobre papel; lo marcado, en almagre. Los botones de S4 son las cintas del mapa (cartela con raya interior; la principal, entintada), y el capítulo de la pausa va en una cinta como los castros del mapa.
+- **Legibilidad:** medida con `contraste.js` en las capturas 01, 04, 18 y 19: ningún texto ni icono por debajo de 4,5:1 (3:1 los grandes). Tamaños: opciones del inicio 29 px, de la pausa 25 px; textos de ayuda 13–15 px.
+- **Capturas:** antes `docs/capturas/maqueta-menus/0072-antes-{01-inicio,04-ajustes,18-pausa-gestor,19-pausa-persona}.jpg`; después, los mismos números sin prefijo (`01-inicio.jpg`, `04-ajustes.jpg`, `18-pausa-gestor.jpg`, `19-pausa-persona.jpg`).
+
+### 23.1 Motivos usados, con su fuente (para la revisión de Iria)
+
+Todos dibujados por nosotros a línea de tinta; ninguno copia una pieza concreta. La fuente es `historia/04-hierro-castreno/decoracion-y-objetos-personales.md` §1.2 (casi todo es de la fase final y del sur; en el año 1 no se ve en Castrolandín: es marco de la interfaz, no objeto del mundo, y el pie del inicio lo dice; falta la entrada del códice «Los adornos de la interfaz» que propone la biblia en «Implicaciones para el juego», punto 2).
+
+| Motivo | Dónde va | Referencia | Certeza en la biblia |
+|---|---|---|---|
+| **Sogueado** (cordón torcido) | marco de las hojas (arriba y abajo), raya bajo los títulos, divisor vertical de la pausa, barra del torques | jambas y dinteles del sur (Peña Santos 1992: 384) | motivo [CONSENSO], fecha [DEBATIDO] |
+| **Dintel** con sogueado y una roseta en cada extremo | bloque del título LETHES | ídem: «jambas y dinteles decorados con sogueados» | composición nuestra [RECONSTRUCCIÓN] |
+| **Roseta sexifolia** (seis pétalos a compás, doble anillo) | esquinas del marco y extremos del dintel | «rosáceas» de la piedra del sur (Peña Santos 1992: 384) | [CONSENSO] |
+| **Trisquel curvilíneo** (brazos redondeados que acaban en voluta) | marca de la opción elegida (inicio y pausa) | trisqueles de la piedra del sur; pieza de Castromao (Museo de Ourense) | motivo [CONSENSO]; la pieza, [SIN VERIFICAR] |
+| **Torques**: varilla torcida con dos terminales | raya bajo el menú de inicio (sobre el pie) | torques castreños (más de 150; `oficios-y-artesania.md` §3.4) | [CONSENSO]; el terminal está simplificado a un disco, no es la «doble escocia» de una pieza |
+| **Granulado** (fila de puntitos) | subrayado de la opción elegida, separadores de las filas de S4 y del bloque de la persona | granulado de la orfebrería (arracadas; `oficios-y-artesania.md` §3.1–3.2) | [CONSENSO] la técnica |
+| **Círculos concéntricos con cazoleta y surco** | definido (`#mo-circulos`), aún sin usar | combinación circular de los petroglifos de Campo Lameiro (Bronce) | [CONSENSO]; de otra época (§1.6) |
+| **Espiral** de las nubes | volutas de las nubes de tinta (las mismas del mapa) | «espirales» de la piedra (Peña Santos) | **[SIN VERIFICAR]** en la biblia (§1.2): ya están en el mapa; si Iria lo prefiere, se cambian por círculos concéntricos |
+
+**No usados, a propósito:** esvásticas curvas y tetrasqueles (aunque son castreños, la biblia §1.5 recomienda no ponerlos en la interfaz y explicarlos en el códice), las SS de las estampillas (motivos concretos [SIN VERIFICAR]), la *pedra formosa* (por ahora no hay sitio donde su forma ayude) y cualquier nudo entrelazado insular (0072, nota de rigor).
