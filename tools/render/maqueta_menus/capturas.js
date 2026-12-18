@@ -112,6 +112,16 @@ const shots = [
   ['86-lo-que-vino-despues', 'S8&e4=despues'],
   ['87-murio-de-camino', 'S8&e4=muerte'],
   ['88-si-no-dices-nada', 'S8&e4=decide'],
+  // v9 (0063 §18, P800, P806–P809): la gente con sus marcas, un roce en el parte, el corte de Una vida, las cuentas y la escalera;
+  // y las charlas con tema de M2 (conversacion.md §13.3): un pleito entre casas (10a), lo que nadie ha denunciado (7h) y la matanza corta (1k)
+  ['89-gente-marcas', 'S8&x9=gente'],
+  ['90-parte-roce', 'S8&x9=parte'],
+  ['91-vida-apartan-tu-casa', 'S9&x9=apartada'],
+  ['92-cuentas-pruebas', 'S8&x9=cuentas'],
+  ['93-escalera-se-van', 'S8&x9=escalera'],
+  ['94-charla-entre-casas', 'S9&ch=pleito'],
+  ['95-charla-en-confianza', 'S9&ch=sembrado'],
+  ['96-charla-matanza', 'S9&ch=matanza'],
 ];
 
 (async () => {

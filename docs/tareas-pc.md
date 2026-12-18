@@ -240,6 +240,12 @@ Alternativa sin el PC: permitir en el entorno de la nube estos dominios, que la 
    - `ap1.sib.uc.pt` y `viladonga.xunta.gal` (análisis de orfebrería castreña), `doaj.org`, `doi.org`;
    - mapa de indicios de oro del IGME (hojas MAGNA de Caldas de Reis y A Estrada) o inventario minero de la Xunta: **¿llevan oro el Umia, el Gallo o el Ulla?** (pregunta 1 de `oro-y-orfebreria.md` §8.4);
    - Vázquez Varela y Rodríguez Martínez, «Las mujeres del oro: *aureanas* de Pumares», *Trebaruna* (Castelo Branco).
+19. Mámoas, petroglifos y monolitos (Iria, 18-12-2026, 0068: `historia/megalitos-petroglifos-y-monolitos.md` §8). Bloqueados desde la nube:
+   - `minerva.usc.gal` y `tp.revistas.csic.es`: Fábrega-Álvarez, Fonte y González García (2011), «Las sendas de la memoria», *Trabajos de Prehistoria* 68(2): 313–330 (reutilización de las estatuas-menhir: ¿algún uso en la Edad del Hierro?);
+   - `revistascientificas.us.es`: Parcero-Oubiña, Nión-Álvarez y González-Álvarez (2025), *Spal* 34(1): lugares funerarios y ceremoniales fuera de los castros, ¿alguno sobre mámoas?;
+   - catálogo del PXOM de Cuntis y del Inventario de Patrimonio de la Xunta: posición exacta, estado y fichas de las mámoas y petroglifos de Cuntis, y si el Marco Carreira está catalogado como menhir;
+   - Mañana-Borrazás et al. (2020), Guidoiro Areoso: el contexto de los objetos del Hierro sobre la Mámoa 4;
+   - Santos Estévez, *Petroglifos y paisaje social* (CSIC), capítulo de los petroglifos y los castros del Hierro.
 
 ## 5. ⏳ Bajar la nube LiDAR de Castrolandín (5 minutos, a mano en el navegador)
 
