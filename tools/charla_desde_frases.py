@@ -1,0 +1,306 @@
+#!/usr/bin/env python3
+"""Builds data/charla.json from Iria's phrase bank (docs/diseno/conversacion-frases.md).
+
+The bank is the source of the texts; this script turns each "(*solo ...*)" note
+into one condition of the closed list (CONDITIONS, twin of talk_cond in
+sim/include/galsim/talk.hpp and of TALK_CONDITIONS in tools/validar_datos.py).
+Parameters, topics and answers are written here (conversacion.md §8.1, §12, §13).
+Run: python3 tools/charla_desde_frases.py  (rewrites data/charla.json)
+
+Only M2 templates (49, §12.1); M2b (1k, 1l, 7h-7l, 8g, topic 10) enter when the
+core reads their events. Template codes are their order here: only append.
+"""
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+BANK = ROOT / "docs" / "diseno" / "conversacion-frases.md"
+OUT = ROOT / "data" / "charla.json"
+
+M2B = {"1k", "1l", "7h", "7i", "7j", "7k", "7l", "8g"}
+
+# Note of a text -> condition (first matching fragment wins).
+NOTE_TO_COND = [
+    ("helada tardía", "helada_tardia"),
+    ("solo escanda", "cultivo_escanda"),
+    ("mijo sembrado", "mijo_sembrado"),
+    ("panizo sembrado", "panizo_sembrado"),
+    ("tras la siembra", "tras_siembra"),
+    ("en la siembra", "en_siembra"),
+    ("otoño e invierno", "otono_invierno"),
+    ("solo en otoño", "en_otono"),
+    ("kChestIllness", "mal_de_pecho"),
+    ("pone a alguien a cuidar", "alguien_cuida"),
+    ("tiene bellota", "casa_con_bellota"),
+    ("con bellota", "casa_con_bellota"),
+    ("solo en primavera", "en_primavera"),
+    ("se saltan comidas", "se_saltan_comidas"),
+    ("menores en la casa", "hay_menores_en_casa"),
+    ("kSeedEaten", "tras_simiente_comida"),
+    ("con otro castro", "union_con_otro_castro"),
+    ("pariente vivo en el castro", "tiene_pariente_en_castro"),
+    ("60 años o más", "mayor_60"),
+    ("menores de un año", "menor_de_un_ano"),
+    ("kHousing` 4", "casa_habitable"),
+    ("kHousing` 5", "casa_acabada"),
+    ("solo leña", "zona_lena"),
+    ("tras un «no»", "tras_un_no"),
+    ("no tiene escasez", "casa_sin_escasez"),
+    ("nivel menor", "pariente_con_menos_nivel"),
+    ("no con Palabra", "no_palabra"),
+    ("callada", "callada"),
+    ("habladora", "habladora"),
+    ("audaz", "audaz"),
+    ("tímida", "timida"),
+]
+# Conditions written after the list in the bank (a "- " line), by template and text number.
+EXTRA = {("3a", 1): "criatura_vive", ("8b", 5): "contagiado_adulto", ("8b", 6): "contagiado_adulto",
+         ("9e", 1): "actividad_con_haz"}
+ZONE_KIND = {"leña": "zona_lena", "pasto": "zona_pasto", "caza": "zona_caza", "pesca": "zona_pesca",
+             "recolección": "zona_recoleccion", "piedra y barro": "zona_piedra_barro"}
+
+TOPIC_OF = lambda key: int(re.match(r"\d+", key).group(0))
+
+# Fuente of each template (conversacion.md §8.1: fixed names the core reads).
+SOURCE = {
+    "1a": "tiempo_dia", "1b": "tiempo_dia", "1c": "tiempo_dia", "1d": "cosecha", "1e": "cosecha",
+    "1f": "tiempo_anio", "1g": "tiempo_anio", "1h": "tiempo_anio", "1i": "faena", "1j": "anio_bellota",
+    "2a": "catarro", "2b": "en_cama", "2c": "escasez", "2d": "escasez", "2e": "hambre_dias", "2f": "agotamiento",
+    "3a": "nacimiento", "3b": "union", "3c": "muerte", "3d": "muerte",
+    "4a": "obra_tarea_hecha", "4b": "obra_dano", "4c": "obra_estado", "4d": "obra_estado", "4e": "obra_estado",
+    "4f": "casa_bajo_techo", "4g": "obra_sin_material",
+    "5a": "asamblea", "5b": "asamblea", "5c": "asamblea",
+    "6a": "encargo_visto", "6b": "zona_cambia",
+    "7a": "lo_que_ha_pasado", "7b": "no_comida", "7c": "no_ayuda", "7d": "fiesta", "7e": "tarea_dejada",
+    "7f": "compromiso_roto", "7g": "no_a_peticion",
+    "8a": "habilidad", "8b": "contagio", "8c": "simiente", "8d": "agotamiento_repetido", "8e": "no_obra",
+    "8f": "no_encargo",
+    "9a": "pedir_cuidar", "9b": "pedir_obra", "9c": "obra_sin_material", "9d": "lena", "9e": "ayuda",
+    "0": "sin_tema",
+}
+
+
+def note_cond(note):
+    for frag, cond in NOTE_TO_COND:
+        if frag in note:
+            return cond
+    raise SystemExit(f"nota sin condición: {note!r}")
+
+
+def parse_bank(text):
+    templates = []  # (key, id, texts)
+    cur = None
+    sub_cond = None  # 1j: año bueno / año malo
+    for line in text.splitlines():
+        m = re.match(r"^#{3,5} (\d+[a-z]) `([a-z_]+)`", line)
+        if m:
+            sub_cond = None
+            if m.group(1) in M2B or m.group(1).startswith("10"):
+                cur = None
+                continue
+            cur = {"key": m.group(1), "id": m.group(2), "texts": []}
+            templates.append(cur)
+            continue
+        if line.startswith("## 10. Sin tema"):
+            cur = {"key": "0", "id": "sin_tema", "texts": []}
+            templates.append(cur)
+            continue
+        if line.startswith("#") or line.startswith("Respuesta única"):
+            if line.startswith("#"):
+                cur = None
+            continue
+        if cur is None:
+            continue
+        if cur["key"] == "1j":
+            if line.startswith("Año bueno"):
+                sub_cond = "bellota_buena"
+            elif line.startswith("Año malo"):
+                sub_cond = "bellota_mala"
+        m = re.match(r"^(\d+)\. «(.*?)»(.*)$", line)
+        if m:
+            n, body, rest = int(m.group(1)), m.group(2), m.group(3)
+            note = re.search(r"\(\*(.*?)\*\)", rest)
+            cond = note_cond(note.group(1)) if note else EXTRA.get((cur["key"], n))
+            if cur["key"] == "2c" and n == 1:  # the second sentence only if they skip meals
+                cur["texts"].append(("En {casa} ya casi no les queda grano.", None, sub_cond))
+                cur["texts"].append((body, "se_saltan_comidas", sub_cond))
+                continue
+            cur["texts"].append((body, cond, sub_cond))
+            continue
+        m = re.match(r"^- (leña|pasto|caza|pesca|recolección|piedra y barro): «(.*)»", line)
+        if m and cur["key"] == "6b":
+            cur["texts"].append((m.group(2), ZONE_KIND[m.group(1)], None))
+    return templates
+
+
+def text_entry(body, cond):
+    return {"texto": body, "si": cond} if cond else body
+
+
+def build_templates(parsed):
+    out = []
+    for t in parsed:
+        if t["key"] in M2B or t["key"].startswith("10"):
+            continue
+        if t["key"] == "1j":
+            for sub in ("bellota_buena", "bellota_mala"):
+                out.append({"id": f"anio_{sub}", "clave": "1j", "tema": 1, "fuente": SOURCE["1j"], "si": sub,
+                            "textos": [text_entry(b, c) for b, c, s in t["texts"] if s == sub],
+                            "revisado_iria": False})
+            continue
+        entry = {"id": t["id"], "clave": t["key"], "tema": TOPIC_OF(t["key"]), "fuente": SOURCE[t["key"]]}
+        entry["textos"] = [text_entry(b, c) for b, c, _ in t["texts"]]
+        entry["revisado_iria"] = False
+        out.append(entry)
+    return out
+
+
+def P(pid, valor, unidad, nota):
+    return {"id": pid, "valor": valor, "unidad": unidad, "certeza": "equilibrio", "nota": nota}
+
+
+PARAMS = [
+    P("p_charla_sin_tema", 0.1, "probabilidad", "Si no hay ningún tema candidato, alguien comenta algo sin contenido (§3)."),
+    P("max_peticiones_dia", 1, "peticiones", "Peticiones nuevas al día, como mucho (§3)."),
+    P("mult_casa", 2.0, "factor", "Quien habla es de tu casa (§3)."),
+    P("mult_pariente", 1.5, "factor", "Pariente cercano: kinship con generaciones sumadas <= 3 (§3)."),
+    P("mult_ya_sabido", 0.2, "factor", "Tu persona ya lo sabe (§3)."),
+    P("mult_mayor", 1.5, "factor", "Tema 1: quien habla tiene 50 años o más (§5.1)."),
+    P("mult_afectado", 2.0, "factor", "Quien habla es de la casa del suceso (§5)."),
+    P("mult_confianza", 1.5, "factor", "Tema 7 con confianza baja, tema 8 con confianza alta (§5.7, §5.8)."),
+    P("mult_faena", 0.3, "factor", "Peso del tema 1 en la plantilla 1i (§13.2)."),
+    P("mult_obra_sin_suceso", 0.3, "factor", "Obra abierta sin suceso (§5.4)."),
+    P("dias_sin_repetir", 7, "dias", "Mismo tema y asunto en estos días: peso 0 (§3)."),
+    P("tope_confianza_charla", 2, "puntos", "Subida máxima por charlas, por casa, cada dias_sin_repetir (§7.1)."),
+    P("max_sabido", 32, "cosas", "Lo que sabe tu persona, como mucho (§7.2)."),
+    P("dias_memoria", 60, "dias", "Se olvida a los (§7.2)."),
+    P("dias_memoria_agravio", 180, "dias", "Los agravios contigo (§7.2)."),
+    P("max_compromisos", 3, "compromisos", "Abiertos a la vez (§7.3)."),
+    P("confianza_cumplir", 2, "puntos", "Compromiso cumplido (§7.3)."),
+    P("confianza_incumplir", -2, "puntos", "Compromiso incumplido (§7.3)."),
+    P("dias_perdon", 30, "dias", "El mismo agravio en estos días: pedir perdón no devuelve nada (§7.4)."),
+    P("dias_misma_frase", 10, "dias", "La misma frase de la misma persona no vuelve antes (CT9, R14)."),
+    P("umbral_habladora", 0.4, "caracter", "callada <= -umbral, habladora >= +umbral (§13.1)."),
+    P("umbral_audacia", 0.4, "caracter", "timida <= -umbral, audaz >= +umbral (§13.1)."),
+    P("peso_texto_caracter", 3.0, "factor", "Un texto con condición de carácter que se cumple pesa esto (§13.1)."),
+    P("dias_tras_siembra", 30, "dias", "tras_siembra: hasta estos días después de una siembra (§13.1)."),
+    P("cosecha_buena", 1.05, "proporcion", "kg / esperados (§13.1)."),
+    P("cosecha_mala", 0.80, "proporcion", "kg / esperados (§13.1)."),
+    P("bellota_buena", 1.25, "factor", "kAcornYear (§13.1)."),
+    P("bellota_mala", 0.60, "factor", "kAcornYear (§13.1)."),
+    P("comida_margen", 0.25, "proporcion", "Semáforo de la comida: M = máx(1,25 × S, S + margen) (§13.1)."),
+    P("bellota_casa_semanas", 1, "semanas", "casa_con_bellota (§13.1)."),
+    P("simiente_dias", 60, "dias", "tras_simiente_comida (§13.1)."),
+    P("obra_a_medias", 250, "milesimas", "Avance de la obra desde el que va a medias (§13.1)."),
+    P("obra_casi", 750, "milesimas", "Avance desde el que está casi acabada (§13.1)."),
+    P("no_comida_dias", 30, "dias", "tras_un_no (§13.1)."),
+    P("lluvia_franjas", 2, "franjas", "1a/1b: lluvia en estas franjas de día, o temporal en una (§13.2)."),
+    P("faena_dias", 14, "dias", "1i: días antes de la faena (§13.2)."),
+    P("hambre_baja_dias", 7, "dias", "2e: hambre de estos días (§13.2)."),
+    P("hambre_media_dias", 21, "dias", "2e grave: corta (§13.2, §6)."),
+    P("escasez_sin_ayuda_dias", 14, "dias", "7b sin un «no» (§13.2)."),
+    P("fiesta_parte_min", 0.6, "proporcion", "7d (§13.2)."),
+    P("pocos_brazos", 1, "personas", "9b: en la obra de su casa ayer (§13.2)."),
+]
+
+# Topics: code, weight, validity days, answers (3; one default), replies.
+def R(rid, textos, defecto=False, replicas=None):
+    r = {"id": rid, "textos": textos}
+    if defecto:
+        r["por_defecto"] = True
+    if replicas:
+        r["replicas"] = replicas
+    return r
+
+
+def rep(si, textos):
+    return {"si": si, "textos": textos}
+
+
+TOPICS = [
+    {"id": "sin_tema", "codigo": 0, "peso": 0.0, "vigencia_dias": 1, "respuestas": [
+        R("ya_ves", ["Ya ves."], True), R("ya_ves_2", ["Ya ves."]), R("ya_ves_3", ["Ya ves."])]},
+    {"id": "cosecha_tiempo", "codigo": 1, "peso": 0.8, "vigencia_dias": 3, "respuestas": [
+        R("y_la_vuestra", ["¿Y la vuestra cómo viene?"], replicas=[
+            rep("comida_va_bien", ["Bien. Este año llegamos.", "No nos podemos quejar.", "Va bien, si no se tuerce."]),
+            rep("comida_va_justa", ["Justa. Habrá que mirar cada puñado.", "Llegaremos, pero apretados.", "Ni bien ni mal."]),
+            rep("comida_no_llega", ["No llegamos a la siega.", "Mal. Ya miramos los cestos con miedo.",
+                                    "Antes de la siega nos vamos a ver apurados."])]),
+        R("os_ayudo", [{"texto": "Mañana os ayudo a meterla.", "si": "en_siega"}, "Habrá que darse prisa."]),
+        R("ya_veremos", ["Ya veremos."], True)]},
+    {"id": "hambre_enfermo", "codigo": 2, "peso": 1.6, "vigencia_dias": 7, "respuestas": [
+        R("ire_a_ver", ["Iré a ver{lo|la}.", "Pasaré por su casa."]),
+        R("algo_podemos_dar", [{"texto": "Algo podemos dar.", "si": "tu_casa_encabezas"}, "Lo hablaré en casa."]),
+        R("que_se_cuide", ["Que se cuide.", "Que haya suerte."], True)]},
+    {"id": "union_nacimiento_muerte", "codigo": 3, "peso": 1.4, "vigencia_dias": 7, "respuestas": [
+        R("felicitar", ["Que crezca fuerte.", "Que les vaya bien.", {"texto": "Que os vaya bien juntos.", "si": "hablas_con_la_pareja"},
+                        "Lo siento mucho."]),
+        R("ire_a_verlos", ["Iré a verlos."]),
+        R("preguntar", ["¿Y {madre}, cómo está?", "¿Y dónde vivirán?", "¿Qué ha pasado?"], True, replicas=[
+            rep("nace_vivo", ["Cansada, pero bien.", "Bien. Ya le ha dado el pecho.", "Bien, gracias a la que la ayudó."]),
+            rep("causa_fondo_mayor", ["Era mayor. Se le acabó la vida.", "Se fue apagando poco a poco.", "Ya no tenía fuerzas."]),
+            rep("causa_fondo_menor", ["No se sabe. Le dio un mal y no salió de él.", "Enfermó y en pocos días se fue.", "Nadie lo esperaba."]),
+            rep("causa_parto_criatura_vive", ["Murió al parir. La criatura vive."]),
+            rep("causa_parto_criatura_muere", ["Murió al parir, y la criatura con ella."]),
+            rep("causa_hambre", ["El hambre. No había con qué.", "No aguantó el hambre."]),
+            rep("causa_mal_de_pecho", ["El mal del pecho se {lo|la} llevó.", "El pecho. No pudo con él."]),
+            rep("causa_violencia", ["Una herida que no se cerró.", "La herida se puso mala."])])]},
+    {"id": "obra", "codigo": 4, "peso": 1.2, "vigencia_dias": 5, "respuestas": [
+        R("mano_manana", ["Mañana os echo una mano."]),
+        R("cuanto_falta", ["¿Cuánto os falta?"], replicas=[
+            rep("obra_casi_acabada", ["Poco: {falta}.", "Lo último."]),
+            rep("obra_a_medias", ["A medias.", "Falta {falta} y algo más."]),
+            rep("obra_empezada", ["Casi todo. Acabamos de empezar.", "Mucho todavía."])]),
+        R("bien_va", ["Bien va.", "Mala suerte."], True)]},
+    {"id": "asamblea", "codigo": 5, "peso": 1.0, "vigencia_dias": 5, "respuestas": [
+        R("tambien", ["Yo también lo veo así.", "Yo diría que sí."]),
+        R("de_otra_manera", ["Yo lo veo de otra manera.", "Yo diría que no."]),
+        R("ya_veremos", ["Ya veremos."], True)]},
+    {"id": "encargo", "codigo": 6, "peso": 1.3, "vigencia_dias": 7, "respuestas": [
+        R("donde", ["¿Dónde exactamente?"], replicas=[
+            rep("", ["En {lugar}. Te puedo llevar.", "En {lugar}, no tiene pérdida.", "En {lugar}, por la parte de abajo."])]),
+        R("a_los_mayores", ["Hay que decírselo a los mayores."]),
+        R("bien_visto", ["Bien visto.", "Habrá que mirarlo."], True)]},
+    {"id": "queja", "codigo": 7, "peso": 0.9, "vigencia_dias": 14, "respuestas": [
+        R("razon", ["Tienes razón."]),
+        R("no_es_para_tanto", ["No es para tanto."]),
+        R("en_la_asamblea", ["Eso dilo cuando se junten las casas."], True)],
+     "contigo": {"peso": 1.5, "vigencia_dias": 21, "respuestas": [
+        R("perdon", ["Tienes razón. No volverá a pasar."]),
+        R("otra_cosa", ["Tenía otra cosa."], True),
+        R("no_es_asunto", ["No es asunto tuyo."])]}},
+    {"id": "chisme", "codigo": 8, "peso": 0.7, "vigencia_dias": 10, "respuestas": [
+        R("quien_lo_dice", ["¿Quién te lo ha dicho?"], replicas=[
+            rep("lo_vio", ["Lo vi yo.", "Estaba allí."]), rep("se_dice", ["Se dice por ahí.", "Me lo contaron."])]),
+        R("no_me_gusta", ["No me gusta hablar de los demás."]),
+        R("algo_habia_oido", ["Algo había oído."], True)]},
+    {"id": "peticion", "codigo": 9, "peso": 1.1, "vigencia_dias": 1, "respuestas": [
+        R("cuenta_conmigo", ["Sí, cuenta conmigo."], replicas=[rep("", ["Te lo agradezco.", "Bien. Así da gusto.", "Ya sabía yo."])]),
+        R("no_puedo", ["{cuando} no puedo: me toca {tarea}."]),
+        R("no", ["No.", "Esta vez no."], True)]},
+]
+
+
+def main():
+    parsed = parse_bank(BANK.read_text(encoding="utf-8"))
+    doc = {
+        "esquema": "charla",
+        "version": 1,
+        "descripcion": "Temas de charla de Una vida (M2; docs/diseno/conversacion.md §8.1, §12, §13; P530-P538, "
+                       "P695-P701, P785-P795). Textos del banco de Iria (conversacion-frases.md), generados con "
+                       "tools/charla_desde_frases.py. Todo el equilibrio es provisional y sin medir salvo lo que "
+                       "diga galsim_life_criteria --charla.",
+        "fuentes_textos": "docs/diseno/conversacion-frases.md",
+        "registros": PARAMS,
+        "con_haz": ["acarrear", "recolectar", "construir"],
+        "temas": TOPICS,
+        "plantillas": build_templates(parsed),
+    }
+    OUT.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(f"{OUT.relative_to(ROOT)}: {len(doc['plantillas'])} plantillas")
+
+
+if __name__ == "__main__":
+    sys.exit(main())

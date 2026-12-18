@@ -74,6 +74,7 @@ Exit code 0 when everything is valid, 1 otherwise. Uses only the standard librar
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -2191,6 +2192,200 @@ def check_life(rel, records: list, errors: list[str]) -> None:
         errors.append(f"{rel}: semanas_sobra no puede ser menor que semanas_escasez")
 
 
+# Twin of kTalkParameters in sim/src/talk.cpp (M2, conversacion.md §8.1, §13).
+TALK_PARAMETERS = {
+    "p_charla_sin_tema": ("probabilidad", 0, 1, "num"), "max_peticiones_dia": ("peticiones", 0, 3, "int"),
+    "mult_casa": ("factor", 0, 10, "num"), "mult_pariente": ("factor", 0, 10, "num"),
+    "mult_ya_sabido": ("factor", 0, 1, "num"), "mult_mayor": ("factor", 0, 10, "num"),
+    "mult_afectado": ("factor", 0, 10, "num"), "mult_confianza": ("factor", 0, 10, "num"),
+    "mult_faena": ("factor", 0, 1, "num"), "mult_obra_sin_suceso": ("factor", 0, 1, "num"),
+    "dias_sin_repetir": ("dias", 1, 60, "int"), "tope_confianza_charla": ("puntos", 0, 20, "int"),
+    "max_sabido": ("cosas", 1, 256, "int"), "dias_memoria": ("dias", 1, 3650, "int"),
+    "dias_memoria_agravio": ("dias", 1, 3650, "int"), "max_compromisos": ("compromisos", 0, 10, "int"),
+    "confianza_cumplir": ("puntos", 0, 20, "int"), "confianza_incumplir": ("puntos", -20, 0, "int"),
+    "dias_perdon": ("dias", 0, 365, "int"), "dias_misma_frase": ("dias", 0, 60, "int"),
+    "umbral_habladora": ("caracter", 0, 1, "num"), "umbral_audacia": ("caracter", 0, 1, "num"),
+    "peso_texto_caracter": ("factor", 0, 20, "num"), "dias_tras_siembra": ("dias", 0, 120, "int"),
+    "cosecha_buena": ("proporcion", 0, 5, "num"), "cosecha_mala": ("proporcion", 0, 5, "num"),
+    "bellota_buena": ("factor", 0, 5, "num"), "bellota_mala": ("factor", 0, 5, "num"),
+    "comida_margen": ("proporcion", 0, 5, "num"), "bellota_casa_semanas": ("semanas", 0, 52, "int"),
+    "simiente_dias": ("dias", 0, 365, "int"), "obra_a_medias": ("milesimas", 0, 1000, "int"),
+    "obra_casi": ("milesimas", 0, 1000, "int"), "no_comida_dias": ("dias", 0, 365, "int"),
+    "lluvia_franjas": ("franjas", 1, 3, "int"), "faena_dias": ("dias", 0, 60, "int"),
+    "hambre_baja_dias": ("dias", 1, 120, "int"), "hambre_media_dias": ("dias", 1, 365, "int"),
+    "escasez_sin_ayuda_dias": ("dias", 0, 365, "int"), "fiesta_parte_min": ("proporcion", 0, 1, "num"),
+    "pocos_brazos": ("personas", 0, 10, "int"),
+}
+# Twin of kTalkConditions in sim/include/galsim/talk.hpp (conversacion-frases.md §12): only append.
+TALK_CONDITIONS = [
+    "callada", "habladora", "audaz", "timida", "en_siega", "en_siembra", "tras_siembra", "en_primavera",
+    "en_otono", "otono_invierno", "helada_tardia", "mijo_sembrado", "panizo_sembrado", "cultivo_escanda",
+    "cosecha_buena", "cosecha_mala", "bellota_buena", "bellota_mala", "comida_va_bien", "comida_va_justa",
+    "comida_no_llega", "mal_de_pecho", "catarro_sin_mal_de_pecho", "alguien_cuida", "se_saltan_comidas",
+    "casa_con_bellota", "hay_menores_en_casa", "tras_simiente_comida", "tu_casa_encabezas", "criatura_vive",
+    "union_con_otro_castro", "hablas_con_la_pareja", "tiene_pariente_en_castro", "mayor_60", "menor_de_un_ano",
+    "causa_fondo_mayor", "causa_fondo_menor", "causa_parto_criatura_vive", "causa_parto_criatura_muere",
+    "causa_hambre", "causa_mal_de_pecho", "causa_violencia", "casa_habitable", "casa_acabada",
+    "obra_casi_acabada", "obra_a_medias", "obra_empezada", "propone_tu_persona", "zona_lena", "zona_pasto",
+    "zona_caza", "zona_pesca", "zona_recoleccion", "zona_piedra_barro", "tras_un_no", "casa_sin_escasez",
+    "pariente_con_menos_nivel", "no_palabra", "contagiado_adulto", "lo_vio", "se_dice", "actividad_con_haz",
+    "luna_nueva", "luna_llena",
+    "con_queja", "sin_queja", "pariente_ofendida", "pastor_nino", "con_dote", "con_pago", "deslinde",
+    "arreglo_herencia", "se_apaga", "juramento", "ruptura", "herencia_pariente", "herencia_castro",
+    "apartada_con_ninos", "lado_propio", "sin_lado",
+    "nace_vivo",
+]
+CHARACTER_CONDITIONS = {"callada", "habladora", "audaz", "timida"}
+# Twin of kTalkSourceNames in sim/include/galsim/talk.hpp: only append.
+TALK_SOURCES = [
+    "sin_tema", "tiempo_dia", "cosecha", "tiempo_anio", "faena", "anio_bellota", "catarro", "en_cama", "escasez",
+    "hambre_dias", "agotamiento", "nacimiento", "union", "muerte", "obra_tarea_hecha", "obra_dano", "obra_estado",
+    "casa_bajo_techo", "obra_sin_material", "asamblea", "encargo_visto", "zona_cambia", "lo_que_ha_pasado",
+    "no_comida", "no_ayuda", "fiesta", "tarea_dejada", "compromiso_roto", "no_a_peticion", "habilidad", "contagio",
+    "simiente", "agotamiento_repetido", "no_obra", "no_encargo", "pedir_cuidar", "pedir_obra", "lena", "ayuda",
+]
+# guia-de-habla.md §3.8 (P457): words that never enter the mouth of someone of the
+# castro (error) and those a person has to look at (warning). Whole words, without
+# case or accents, with plurals and feminines; "mas" only without the accent (Iria, 10).
+SPEECH_ERRORS = [
+    "adios", "dios", "bendito", "bendecir", "milagro", "pecado", "infierno", "diablo", "demonio", "angel", "rezar",
+    "padrino", "madrina", "compadre", "comadre", "ahijado", "navidad", "pascua", "carnaval", "cuaresma", "san juan",
+    "todos los santos", "jesus", "moro", "ojala", "alcalde", "alguacil", "arroba", "celemin", "quintal", "aceite",
+    "lunes", "martes", "miercoles", "jueves", "viernes", "sabado", "domingo", "semana", "quincena", "enero",
+    "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre",
+    "diciembre", "minuto", "reloj", "siglo", "decada", "antes de cristo", "metro", "kilometro", "kilo", "litro",
+    "hectarea", "legua", "milla", "fanega", "ferrado", "por ciento", "dinero", "sueldo", "salario", "mercado",
+    "escribir", "escrito", "firmar", "papel", "libro", "carta", "patata", "maiz", "judia", "tomate", "pimiento",
+    "arroz", "azucar", "naranja", "limon", "cafe", "gallina", "gato", "castana", "horreo", "acero", "polvora",
+    "boton", "pantalon", "infeccion", "microbio", "virus", "tumor", "cancer", "depresion", "estres", "celta",
+    "galaico", "gallego", "galicia", "espana", "portugal", "patria", "nacion", "tribu", "clan", "rey", "principe",
+    "vasallo", "caudillo", "jefe", "esclavo", "druida", "bardo", "samain", "beltane", "trisquel", "lug", "lugus",
+    "runa", "bandua", "nabia", "reue", "cosus", "ith", "mouro", "meiga", "santa compana", "alto do castro",
+    "castrolandin", "cuntis", "umia", "meira", "xinzo", "montesandeu", "castroloureiro", "a aurela", "sebil",
+    "castrovite", "orazo", "a estrada", "cileni", "capori", "vale", "ok", "guay", "empero",
+]
+SPEECH_WARNINGS = [
+    "hora", "segundo", "grado", "vara", "banco", "interes", "moneda", "roma", "leer", "apuntar", "gallo", "castano",
+    "vino", "cielo", "cura", "santo", "noble", "senor", "tio", "aldea", "cristal", "vos",
+]
+
+
+def _plain(text: str) -> str:
+    import unicodedata
+    return "".join(c for c in unicodedata.normalize("NFD", text.lower()) if unicodedata.category(c) != "Mn")
+
+
+def _speech_hits(text: str, words) -> list:
+    plain = _plain(text)
+    hits = []
+    for w in words:
+        # Whole word, with plurals and feminines (-s, -es, -a, -as).
+        if re.search(r"(?<![a-zñ])" + re.escape(w) + r"(s|es|a|as)?(?![a-zñ])", plain):
+            hits.append(w)
+    return hits
+
+
+def check_talk(rel, doc: dict, errors: list[str]) -> None:
+    """Rules mirrored by galsim::talk_from_json (sim/src/talk.cpp), file charla.json (M2)."""
+    seen: dict = {}
+    for i, rec in enumerate(doc.get("registros") or []):
+        if isinstance(rec, dict):
+            check_named_parameters(rel, f"{rel}.registros[{i}] ({rec.get('id')})", rec, TALK_PARAMETERS, seen, errors)
+    for rid in TALK_PARAMETERS:
+        if rid not in seen:
+            errors.append(f"{rel}: falta el parámetro {rid}")
+    if seen.get("obra_casi", 0) < seen.get("obra_a_medias", 0):
+        errors.append(f"{rel}: obra_casi no puede ser menor que obra_a_medias")
+    agenda = load(DATA / "actividades.json", [])
+    agenda_records = agenda.get("registros", []) if isinstance(agenda, dict) else []
+    activities = {r.get("id") for r in agenda_records if isinstance(r, dict) and r.get("tipo") == "actividad"}
+    for a in doc.get("con_haz") or []:
+        if a not in activities:
+            errors.append(f"{rel}: con_haz: actividad desconocida {a!r}")
+    texts_to_check = []
+
+    def check_text(where, t):
+        if isinstance(t, str):
+            body, cond = t, None
+        elif isinstance(t, dict):
+            body, cond = t.get("texto"), t.get("si")
+        else:
+            errors.append(f"{where}: cada texto es una cadena o {{texto, si}}")
+            return None
+        if not isinstance(body, str) or not body.strip():
+            errors.append(f"{where}: texto vacío")
+            return None
+        if cond is not None and cond not in TALK_CONDITIONS:
+            errors.append(f"{where}: condición desconocida {cond!r}")
+        if re.search(r"\d", body):
+            errors.append(f"{where}: un texto no lleva cifras: {body!r}")
+        texts_to_check.append((where, body))
+        return cond
+
+    def check_answers(where, answers):
+        if not isinstance(answers, list) or len(answers) != 3:
+            errors.append(f"{where}: hacen falta exactamente 3 respuestas")
+            return
+        if sum(1 for a in answers if isinstance(a, dict) and a.get("por_defecto") is True) != 1:
+            errors.append(f"{where}: exactamente una respuesta 'por_defecto'")
+        for k, a in enumerate(answers):
+            if not isinstance(a, dict) or not a.get("id") or not a.get("textos"):
+                errors.append(f"{where}[{k}]: cada respuesta lleva 'id' y 'textos'")
+                continue
+            for j, t in enumerate(a["textos"]):
+                check_text(f"{where}[{k}].textos[{j}]", t)
+            for j, r in enumerate(a.get("replicas") or []):
+                if r.get("si") and r["si"] not in TALK_CONDITIONS:
+                    errors.append(f"{where}[{k}].replicas[{j}]: condición desconocida {r['si']!r}")
+                for t in r.get("textos") or []:
+                    check_text(f"{where}[{k}].replicas[{j}]", t)
+
+    codes = set()
+    for i, t in enumerate(doc.get("temas") or []):
+        where = f"{rel}.temas[{i}] ({t.get('id')})"
+        code = t.get("codigo")
+        if not is_int(code) or not 0 <= code <= 9 or code in codes:
+            errors.append(f"{where}: 'codigo' 0-9, una vez cada uno")
+        codes.add(code)
+        check_answers(f"{where}.respuestas", t.get("respuestas"))
+        if "contigo" in t:
+            if code != 7:
+                errors.append(f"{where}: solo el tema 7 lleva 'contigo'")
+            check_answers(f"{where}.contigo.respuestas", (t.get("contigo") or {}).get("respuestas"))
+    if codes != set(range(10)):
+        errors.append(f"{rel}: faltan temas (0-9)")
+    ids = set()
+    for i, tpl in enumerate(doc.get("plantillas") or []):
+        where = f"{rel}.plantillas[{i}] ({tpl.get('id')})"
+        if tpl.get("id") in ids:
+            errors.append(f"{where}: id repetido")
+        ids.add(tpl.get("id"))
+        if tpl.get("tema") not in range(10):
+            errors.append(f"{where}: 'tema' 0-9")
+        if tpl.get("fuente") not in TALK_SOURCES:
+            errors.append(f"{where}: fuente desconocida {tpl.get('fuente')!r}")
+        own = tpl.get("si")
+        if own is not None and own not in TALK_CONDITIONS:
+            errors.append(f"{where}: condición desconocida {own!r}")
+        texts = tpl.get("textos") or []
+        conds = [check_text(f"{where}.textos[{j}]", t) for j, t in enumerate(texts)]
+        # P457: 6 texts to enter. Counted as Iria counts them (all the texts of the
+        # template); the stricter count of conversacion.md §12.2 (without condition,
+        # of character or the template's own) only warns.
+        if len(texts) < 6:
+            errors.append(f"{where}: necesita al menos 6 textos (P457), tiene {len(texts)}")
+        strict = sum(1 for c in conds if c is None or c == own or c in CHARACTER_CONDITIONS)
+        if strict < 6 and tpl.get("clave") != "2b":
+            print(f"  aviso: {where}: {strict} textos sin condición (o de carácter o propia); §12.2 pide 6")
+    for where, body in texts_to_check:
+        for w in _speech_hits(body, SPEECH_ERRORS):
+            errors.append(f"{where}: palabra de la guía de habla §3.8 (error) «{w}»: {body!r}")
+        if re.search(r"(?<![a-zñáéíóú])mas(?![a-zñáéíóú])", body.lower()):
+            print(f"  aviso: {where}: «mas» sin tilde: {body!r}")
+        for w in _speech_hits(body, [x for x in SPEECH_WARNINGS if x != "mas"]):
+            print(f"  aviso: {where}: palabra de la guía §3.8 (aviso) «{w}»: {body!r}")
+
+
 PRESTIGE_PARAMETERS = {
     "prestigio_inicial": ("prestigio", 0, 100, "int"), "prestigio_casa_bien": ("prestigio", 0, 20, "int"),
     "prestigio_casa_mal": ("prestigio", 0, 20, "int"), "mandar_min": ("prestigio", 0, 100, "int"),
@@ -2738,6 +2933,8 @@ def main() -> int:
         schema_check = SCHEMA_CHECKS.get(doc.get("esquema")) if isinstance(doc, dict) else None
         if schema_check:
             schema_check(rel, records, errors)
+        if isinstance(doc, dict) and doc.get("esquema") == "charla":
+            check_talk(rel, doc, errors)
         for i, rec in enumerate(records):
             where = f"{rel}[{i}]"
             if not isinstance(rec, dict):

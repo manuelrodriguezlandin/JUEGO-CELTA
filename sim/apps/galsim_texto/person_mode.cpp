@@ -1188,6 +1188,11 @@ bool TextGame::execute_person(std::string_view command_view, std::span<const std
         show_me(out);
         return true;
     }
+    if (command == "responder") return talk_command(rest, out);
+    if (command == "sabes") {
+        show_known(out);
+        return true;
+    }
     if (command == "dias") {
         const std::optional<std::int64_t> n = rest.empty() ? std::optional<std::int64_t>(1) : number(rest[0]);
         if (!n || *n < 1 || *n > kMaxStep) {
@@ -1421,6 +1426,17 @@ std::string TextGame::cut_words(const TimeCut& c) const {
 // The words of a chat without a topic (P588; chat_code, drawn by the core), without the final stop.
 std::string TextGame::chat_phrase(const LifeSystem::Approach& a) const {
     const std::string n = name_of(a.who);
+    if (a.detail == chat_code::kTopic && copy_systems_.life != nullptr) {
+        // M2: the chat with a topic, with its answers if it cuts.
+        const std::span<const LifeSystem::TalkLine> talks = copy_systems_.life->talks();
+        for (std::size_t i = 0; i < talks.size(); ++i) {
+            if (talks[i].slot == a.slot) {
+                std::string words = talk_words(talks[i], i, a.cuts);
+                if (!words.empty() && words.back() == '.') words.pop_back();
+                return words;
+            }
+        }
+    }
     switch (a.detail) {
         case chat_code::kWorking: return n + " se pone a tu lado y charláis mientras trabajáis";
         case chat_code::kWeather: return n + " se para contigo a hablar del tiempo";

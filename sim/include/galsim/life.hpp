@@ -40,6 +40,7 @@
 #include "galsim/fixed.hpp"
 #include "galsim/json.hpp"
 #include "galsim/needs.hpp"
+#include "galsim/talk.hpp"
 #include "galsim/world.hpp"
 
 namespace galsim {
@@ -47,6 +48,7 @@ namespace galsim {
 class AssemblySystem;
 class ConstructionSystem;
 class FoodSystem;
+class ZonesSystem;
 
 namespace play_mode {
 inline constexpr std::uint8_t kCommon = 0;  // "El común"
@@ -85,7 +87,8 @@ inline constexpr std::uint8_t kStays = 6;    // "N se queda un rato contigo"
 inline constexpr std::uint8_t kHearth = 7;   // "N se sienta contigo junto al fuego" (her house, at home)
 inline constexpr std::uint8_t kPokes = 8;    // "N te habla mientras atiza el fuego" (her house, at home)
 inline constexpr std::uint8_t kBedtime = 9;  // "N se queda contigo un rato antes de dormir" (her house, at home, evening)
-inline constexpr std::uint8_t kCodes = 10;
+inline constexpr std::uint8_t kTopic = 10;   // M2: a chat with a topic (the words are those of the kTalk)
+inline constexpr std::uint8_t kCodes = 11;
 }  // namespace chat_code
 // Why the house asks "¿cómo estás?" (detail of kHowAreYou, P547), from the
 // mildest: a new one comes before como_esta_rearme days only if it is worse.
@@ -157,8 +160,41 @@ struct LifeParams {
     std::array<Fixed, approach_code::kMotives> chance{};  // p_<motive> (chat: per slot)
 };
 
+// M2 (conversacion.md §7.3): what a promise is about. Fixed codes: only append.
+namespace promise_kind {
+inline constexpr std::uint8_t kVisit = 1;  // go to see someone (in the castro that evening)
+inline constexpr std::uint8_t kWork = 2;   // a hand in a house's work
+inline constexpr std::uint8_t kReap = 3;   // help a house reap
+inline constexpr std::uint8_t kWood = 4;   // bring a load of wood
+}  // namespace promise_kind
+namespace promise_state {
+inline constexpr std::uint8_t kOpen = 1;
+inline constexpr std::uint8_t kKept = 2;
+inline constexpr std::uint8_t kBroken = 3;
+inline constexpr std::uint8_t kVoid = 4;  // she could not (ill, the activity is not possible): no cost
+}  // namespace promise_state
+// M2: the effect of an answer (kTalkAnswer value >> 8). Fixed codes: only append.
+namespace talk_effect {
+inline constexpr std::uint8_t kNothing = 0;
+inline constexpr std::uint8_t kKnows = 1;
+inline constexpr std::uint8_t kPromise = 2;
+inline constexpr std::uint8_t kTrust = 3;    // a trust change (kTrustChange beside it)
+inline constexpr std::uint8_t kPardon = 4;
+inline constexpr std::uint8_t kSoftNo = 5;   // a request left without answer: no cost
+}  // namespace talk_effect
+constexpr std::int64_t talk_value(std::uint8_t topic, std::uint8_t tmpl, std::uint8_t text, std::size_t slot) noexcept {
+    return topic | (static_cast<std::int64_t>(tmpl) << 8) | (static_cast<std::int64_t>(text) << 16) |
+           (static_cast<std::int64_t>(slot) << 24);
+}
+constexpr std::uint8_t talk_topic_of(std::int64_t v) noexcept { return static_cast<std::uint8_t>(v & 0xFF); }
+constexpr std::uint8_t talk_template_of(std::int64_t v) noexcept { return static_cast<std::uint8_t>((v >> 8) & 0xFF); }
+constexpr std::uint8_t talk_text_of(std::int64_t v) noexcept { return static_cast<std::uint8_t>((v >> 16) & 0xFF); }
+constexpr std::uint8_t talk_slot_of(std::int64_t v) noexcept { return static_cast<std::uint8_t>((v >> 24) & 0xFF); }
+
 struct LifeData {
     LifeParams params;
+    // The chats' topics (charla.json, M2); without it, chats have no topic (M1).
+    std::optional<TalkData> talk;
     // ayuda_actividades (P546): by agenda activity code, whether one may ask
     // her for a hand with it. A new activity is never in it by itself.
     std::vector<bool> help_activities;
@@ -226,6 +262,68 @@ public:
         bool cuts = true;
         std::uint8_t detail = 0;  // kHowAreYou: how_code; kHelp: the activity asked (agenda code); kChat: chat_code
     };
+    // ---- M2: the topics of the chats (conversacion.md §3-§7, §12).
+    // A fact that may become a topic (from the log of the day before, or of
+    // the state of today), copied the day it happened.
+    struct TalkFact {
+        std::int64_t day = 0;    // of the fact (validity counts from it)
+        std::int64_t until = 0;  // last day it may be told
+        std::uint8_t source = 0; // talk_source
+        std::uint8_t tmpl = 0xFF;  // fixed template, or 0xFF: chosen by who tells it
+        bool with_you = false;     // topic 7 "contigo"
+        PersonId about = kNobody;  // the person it is about (or the reference of the house)
+        PersonId house = kNobody;  // a member of the house concerned (kNobody: none)
+        PersonId other = kNobody;  // a second person (the partner, the one infected, who asks...)
+        std::int64_t value = 0;    // by source: crop, cause, task, zone kind, line...
+        std::uint64_t key = 0;     // the matter (no repeating, what she knows)
+    };
+    struct TalkLine {
+        PersonId who = kNobody;
+        std::uint8_t slot = 0;
+        std::uint8_t topic = 0;
+        std::uint8_t tmpl = 0;
+        std::uint8_t text = 0;
+        bool cuts = false;
+        bool grave = false;        // cuts after the first (§6)
+        std::uint8_t grade = 0;    // 1 she saw it ("lo vio"), 2 she was told ("se dice")
+        std::uint8_t answer = 0;   // 1-3 given (0: the default at night)
+        TalkFact fact;
+    };
+    struct Known {
+        std::int64_t day = 0;
+        std::uint64_t key = 0;
+        std::uint8_t topic = 0;
+        std::uint8_t tmpl = 0;
+        std::uint8_t grade = 0;  // 1 she was told by who saw it, 2 "se dice"
+        PersonId teller = kNobody;
+        PersonId about = kNobody;
+    };
+    struct Promise {
+        std::int64_t day = 0;   // the day it is due
+        std::uint8_t slot = 0;
+        std::uint8_t kind = 0;  // promise_kind
+        std::uint8_t activity = agenda_code::kNone;  // what the routine does then (kNone: just be in the castro)
+        std::uint8_t place = agenda_code::kHome;
+        PersonId with = kNobody;  // who asked (a member of the house)
+        std::uint64_t key = 0;
+    };
+    // The chats of the last day lived (derived), in slot order.
+    std::span<const TalkLine> talks() const noexcept { return talks_; }
+    std::span<const Known> known() const noexcept { return known_; }
+    std::span<const Promise> promises() const noexcept { return promises_; }
+    // The promise due in `slot` of `day`, if any (the agenda puts it on her plan like a routine).
+    const Promise* promise_in(std::int64_t day, std::size_t slot) const noexcept;
+    // Whether a condition of the closed list holds for a chat of today (also
+    // for the front-end: the words of the answers and the replies).
+    bool talk_holds(const World& world, std::uint8_t condition, const TalkLine& line) const;
+    // The trust her chats added to a house (by person, written in all members).
+    std::int32_t talk_trust(PersonId id) const noexcept {
+        return id != kNobody && id <= trust_.size() ? trust_[id - 1] : 0;
+    }
+    void set_zones(const ZonesSystem* zones) noexcept { zones_ = zones; }
+    void set_talk_enabled(bool on) noexcept { talk_on_ = on; }  // tools only: M1 chats (no topics)
+    bool talk_enabled() const noexcept { return talk_on_ && data_.talk.has_value(); }
+
     // The approaches of the last day lived (derived: also in the event log).
     std::span<const Approach> today() const noexcept { return today_; }
     std::int64_t today_day() const noexcept { return today_day_; }
@@ -243,6 +341,20 @@ private:
     // and when the led person changes).
     void take_outlook(const World& world, std::int64_t for_day);
     void draw_approaches(World& world);
+    // M2.
+    void collect_facts(World& world);
+    void add_fact(const TalkFact& fact);
+    void draw_talk(World& world, std::size_t slot, std::span<const PersonId> who, Rng& rng, bool& chosen_topic,
+                   PersonId& chosen);
+    void settle_talks(World& world);
+    void settle_promises(World& world);
+    void change_trust(World& world, PersonId who, std::int32_t delta, std::uint32_t cause, PersonId object);
+    std::uint8_t template_for(const World& world, const TalkFact& fact, PersonId speaker) const;
+    Fixed speaker_factor(const World& world, PersonId speaker) const;
+    Fixed speaker_weight(const World& world, const TalkFact& fact, PersonId speaker, std::uint8_t tmpl, Fixed factor) const;
+    bool same_house(PersonId a, PersonId b) const noexcept;
+    bool grave_talk(const World& world, const TalkLine& line) const;
+    std::uint8_t tmpl_code(std::string_view id) const noexcept;
 
     LifeData data_;
     const AgendaSystem* agenda_;
@@ -269,6 +381,24 @@ private:
         PersonId food_asker = kNobody;    // head of the house shortest of food, if hers has to spare
     };
     Outlook outlook_;
+
+    // M2 state (saved at the end of the block; one of before loads without it).
+    std::vector<TalkFact> facts_;       // live topics from the log
+    std::vector<Known> known_;          // what she knows (§7.2)
+    std::vector<Promise> promises_;     // open promises (§7.3)
+    std::vector<std::pair<std::int64_t, std::uint64_t>> said_;  // (day, key) talked about within dias_sin_repetir
+    std::vector<std::int32_t> trust_;   // trust added by her chats, by person (§7.1)
+    // M2 derived.
+    const ZonesSystem* zones_ = nullptr;
+    bool talk_on_ = true;
+    std::vector<TalkFact> day_facts_;   // today's facts of the state (weather, chores): not saved
+    std::vector<TalkLine> talks_;
+    std::vector<std::pair<std::size_t, std::uint8_t>> answers_;  // order 607 of today: (chat number, answer)
+    std::int64_t answers_day_ = -1;
+    std::uint8_t act_reap_ = agenda_code::kNone, act_sow_ = agenda_code::kNone, act_build_ = agenda_code::kNone,
+                 act_carry_ = agenda_code::kNone;
+    std::uint8_t place_fields_ = agenda_code::kHome, place_wood_ = agenda_code::kHome,
+                 place_out_ = agenda_code::kHome;
 
     // Derived.
     std::vector<Approach> today_;

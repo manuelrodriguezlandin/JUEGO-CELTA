@@ -186,6 +186,22 @@ LifeSystem::LifeSystem(LifeData data, const AgendaSystem* agenda, const Assembly
     if (agenda_ != nullptr) {
         const Activity* build = agenda_->data().find_activity("construir");
         if (build != nullptr) build_activity_ = static_cast<std::uint8_t>(build - agenda_->data().activities.data());
+        const AgendaData& ad = agenda_->data();
+        const auto act = [&](std::string_view id) {
+            const Activity* a = ad.find_activity(id);
+            return a != nullptr ? static_cast<std::uint8_t>(a - ad.activities.data()) : agenda_code::kNone;
+        };
+        const auto place = [&](std::string_view id) {
+            const AgendaPlace* pl = ad.find_place(id);
+            return pl != nullptr ? static_cast<std::uint8_t>(pl - ad.places.data()) : agenda_code::kHome;
+        };
+        act_reap_ = act("segar_trillar");
+        act_sow_ = act("sembrar_escardar");
+        act_build_ = act("construir");
+        act_carry_ = act("acarrear");
+        place_fields_ = place("campos");
+        place_wood_ = place("bosque");
+        place_out_ = place("fuera");
     }
 }
 
@@ -223,9 +239,27 @@ std::uint32_t LifeSystem::veto(const World& /*world*/, const Order& order) const
 }
 
 OrderResult LifeSystem::on_order(World& world, const Order& order) {
-    if (order.kind != order_kind::kPersonRoutine && order.kind != order_kind::kPersonLead) return OrderResult::not_mine();
+    if (order.kind != order_kind::kPersonRoutine && order.kind != order_kind::kPersonLead &&
+        order.kind != order_kind::kTalkAnswer) {
+        return OrderResult::not_mine();
+    }
     if (mode_ != play_mode::kLife) return OrderResult::rejected(order_reason::kNotInMode);
     const std::array<std::int64_t, kOrderParams>& q = order.params;
+    if (order.kind == order_kind::kTalkAnswer) {
+        // 607 (M2): p0 the chat of the day (0 = first), p1 the answer 1-3; kept for today only.
+        if (order.target != led_ || led_ == kNobody) return OrderResult::rejected(order_reason::kInvalidTarget);
+        if (q[0] < 0 || q[0] > 8 || q[1] < 1 || q[1] > 3 || q[2] != 0 || q[3] != 0) {
+            return OrderResult::rejected(order_reason::kInvalidParams);
+        }
+        const std::int64_t today = world.days_elapsed();
+        if (answers_day_ != today) {
+            answers_.clear();
+            answers_day_ = today;
+        }
+        std::erase_if(answers_, [&](const auto& a) { return a.first == static_cast<std::size_t>(q[0]); });
+        answers_.emplace_back(static_cast<std::size_t>(q[0]), static_cast<std::uint8_t>(q[1]));
+        return OrderResult::applied();
+    }
     if (order.kind == order_kind::kPersonLead) {
         if (!can_lead(world, order.target)) return OrderResult::rejected(order_reason::kInvalidTarget);
         if (q[0] != 0 || q[1] != 0 || q[2] != 0 || q[3] != 0) return OrderResult::rejected(order_reason::kInvalidParams);
@@ -532,7 +566,29 @@ void LifeSystem::draw_approaches(World& world) {
                    (house_chats >= p.house_chats_day && ours(id));
         });
         if (who.empty()) continue;
-        const PersonId chosen = pick(who, rng);
+        // M2: first the topic, then who brings it (§3); without any, a chat without
+        // content only with p_charla_sin_tema (P530).
+        PersonId chosen = kNobody;
+        bool topic = false;
+        if (talk_enabled()) {
+            Rng trng = world.stream(talk_stream_key(1 + slot, led_, today));
+            draw_talk(world, slot, who, trng, topic, chosen);
+            if (!topic) {
+                if (!trng.chance(data_.talk->params.p_no_topic)) continue;
+                chosen = pick(who, rng);
+                const std::uint8_t none = tmpl_code("sin_tema");
+                if (none != 0xFF) {
+                    TalkLine line;
+                    line.who = chosen;
+                    line.slot = static_cast<std::uint8_t>(slot);
+                    line.tmpl = none;
+                    line.text = static_cast<std::uint8_t>(trng.uniform_int(
+                        0, static_cast<std::int64_t>(data_.talk->templates[none].texts.size()) - 1));
+                    talks_.push_back(line);
+                }
+            }
+        }
+        if (chosen == kNobody) chosen = pick(who, rng);
         const bool hearth = mine->place == agenda_code::kHome && ours(chosen);
         house_chats += ours(chosen) ? 1 : 0;
         // The words (P588, with Iria's conditions): at home, by the fire (the
@@ -557,7 +613,7 @@ void LifeSystem::draw_approaches(World& world) {
         const std::uint8_t phrase =
             fresh[static_cast<std::size_t>(rng.uniform_int(0, static_cast<std::int64_t>(fresh.size()) - 1))];
         phrases_used.push_back(phrase);
-        add(approach_code::kChat, chosen, slot, phrase);
+        add(approach_code::kChat, chosen, slot, topic ? chat_code::kTopic : phrase);
     }
     std::sort(today_.begin(), today_.end(), [](const Approach& a, const Approach& b) { return a.slot < b.slot; });
     // Only the first charlas_que_cortan chats from outside her house stop the
@@ -567,6 +623,23 @@ void LifeSystem::draw_approaches(World& world) {
     for (Approach& a : today_) {
         if (a.motive == approach_code::kHowAreYou) a.cuts = !body_cut;
         if (a.motive != approach_code::kChat) continue;
+        if (talk_enabled()) {
+            // M2 (§6): the first chats with a topic from outside her house cut; after
+            // them, only the grave ones; a chat without topic never.
+            TalkLine* line = nullptr;
+            for (TalkLine& l : talks_) {
+                if (l.slot == a.slot) line = &l;
+            }
+            if (line == nullptr || line->topic == talk_topic::kNone) {
+                a.cuts = false;
+                continue;
+            }
+            line->grave = grave_talk(world, *line);
+            a.cuts = (!ours(a.who) && chats < p.chats_that_cut) || line->grave;
+            line->cuts = a.cuts;
+            chats += ours(a.who) ? 0 : 1;
+            continue;
+        }
         if (ours(a.who)) {
             a.cuts = false;
             continue;
@@ -586,7 +659,14 @@ void LifeSystem::on_day(World& world) {
         led_ = kNobody;
         routines_ = {};
     }
+    talks_.clear();
+    if (talk_enabled() && can_lead(world, led_)) collect_facts(world);
     draw_approaches(world);
+    if (talk_enabled() && can_lead(world, led_)) {
+        std::sort(talks_.begin(), talks_.end(), [](const TalkLine& a, const TalkLine& b) { return a.slot < b.slot; });
+        settle_talks(world);
+        settle_promises(world);
+    }
     take_outlook(world, world.days_elapsed() + 1);
 }
 
@@ -720,6 +800,30 @@ std::uint64_t LifeSystem::state_hash() const noexcept {
     h = hash_mix(h, outlook_.bedridden.size());
     for (const PersonId id : outlook_.bedridden) h = hash_mix(h, id);
     h = hash_mix(h, outlook_.food_asker);
+    // M2 (only when there is something: M1 games keep their hash).
+    for (const TalkFact& f : facts_) {
+        for (const std::uint64_t v : {static_cast<std::uint64_t>(f.day), static_cast<std::uint64_t>(f.until), std::uint64_t{f.source},
+                                      std::uint64_t{f.tmpl}, std::uint64_t{f.with_you}, std::uint64_t{f.about}, std::uint64_t{f.house},
+                                      std::uint64_t{f.other}, static_cast<std::uint64_t>(f.value), f.key}) {
+            h = hash_mix(h, v);
+        }
+    }
+    for (const Known& k : known_) {
+        for (const std::uint64_t v : {static_cast<std::uint64_t>(k.day), k.key, std::uint64_t{k.topic}, std::uint64_t{k.tmpl},
+                                      std::uint64_t{k.grade}, std::uint64_t{k.teller}, std::uint64_t{k.about}}) {
+            h = hash_mix(h, v);
+        }
+    }
+    for (const Promise& pr : promises_) {
+        for (const std::uint64_t v : {static_cast<std::uint64_t>(pr.day), std::uint64_t{pr.slot}, std::uint64_t{pr.kind},
+                                      std::uint64_t{pr.activity}, std::uint64_t{pr.place}, std::uint64_t{pr.with}, pr.key}) {
+            h = hash_mix(h, v);
+        }
+    }
+    for (const auto& [day, key] : said_) h = hash_mix(hash_mix(h, static_cast<std::uint64_t>(day)), key);
+    for (std::size_t i = 0; i < trust_.size(); ++i) {
+        if (trust_[i] != 0) h = hash_mix(hash_mix(h, i), static_cast<std::uint64_t>(static_cast<std::int64_t>(trust_[i])));
+    }
     return h;
 }
 
@@ -740,11 +844,64 @@ void LifeSystem::save(Writer& out) const {
     for (const PersonId id : outlook_.bedridden) out.u32(id);
     out.u32(outlook_.food_asker);
     out.u32(community_last_);  // P594; a block of before ends above
+    // M2 (conversacion.md §12.3): only if there is something, so an M1 block stays as it was.
+    const bool any_trust = std::any_of(trust_.begin(), trust_.end(), [](std::int32_t t) { return t != 0; });
+    if (facts_.empty() && known_.empty() && promises_.empty() && said_.empty() && !any_trust) return;
+    out.u64(data_.talk ? data_.talk->fingerprint : 0);
+    out.u32(static_cast<std::uint32_t>(facts_.size()));
+    for (const TalkFact& f : facts_) {
+        out.i64(f.day);
+        out.i64(f.until);
+        out.u8(f.source);
+        out.u8(f.tmpl);
+        out.u8(f.with_you ? 1 : 0);
+        out.u32(f.about);
+        out.u32(f.house);
+        out.u32(f.other);
+        out.i64(f.value);
+        out.u64(f.key);
+    }
+    out.u32(static_cast<std::uint32_t>(known_.size()));
+    for (const Known& k : known_) {
+        out.i64(k.day);
+        out.u64(k.key);
+        out.u8(k.topic);
+        out.u8(k.tmpl);
+        out.u8(k.grade);
+        out.u32(k.teller);
+        out.u32(k.about);
+    }
+    out.u32(static_cast<std::uint32_t>(promises_.size()));
+    for (const Promise& pr : promises_) {
+        out.i64(pr.day);
+        out.u8(pr.slot);
+        out.u8(pr.kind);
+        out.u8(pr.activity);
+        out.u8(pr.place);
+        out.u32(pr.with);
+        out.u64(pr.key);
+    }
+    out.u32(static_cast<std::uint32_t>(said_.size()));
+    for (const auto& [day, key] : said_) {
+        out.i64(day);
+        out.u64(key);
+    }
+    out.u32(static_cast<std::uint32_t>(trust_.size()));
+    for (const std::int32_t t : trust_) out.i32(t);
 }
 
 bool LifeSystem::load(Reader& in) {
     today_.clear();
     today_day_ = -1;
+    talks_.clear();
+    day_facts_.clear();
+    answers_.clear();
+    answers_day_ = -1;
+    facts_.clear();
+    known_.clear();
+    promises_.clear();
+    said_.clear();
+    trust_.clear();
     if (in.at_end()) {
         mode_ = play_mode::kCommon;
         castro_ = kNoSettlement;
@@ -782,6 +939,74 @@ bool LifeSystem::load(Reader& in) {
     outlook.food_asker = in.u32();
     const OrderId community = in.ok() && !in.at_end() ? in.u32() : kNoOrder;
     if (!in.ok()) return false;
+    if (!in.at_end()) {
+        // M2.
+        if (!data_.talk || in.u64() != data_.talk->fingerprint) return false;
+        const std::size_t templates = data_.talk->templates.size();
+        const auto count_ok = [&](std::uint32_t n, std::size_t limit, std::size_t bytes) {
+            return in.ok() && n <= limit && n * bytes <= in.remaining();
+        };
+        std::uint32_t n = in.u32();
+        if (!count_ok(n, 4096, 51)) return false;
+        for (std::uint32_t i = 0; i < n; ++i) {
+            TalkFact f;
+            f.day = in.i64();
+            f.until = in.i64();
+            f.source = in.u8();
+            f.tmpl = in.u8();
+            const std::uint8_t with_you = in.u8();
+            f.with_you = with_you == 1;
+            f.about = in.u32();
+            f.house = in.u32();
+            f.other = in.u32();
+            f.value = in.i64();
+            f.key = in.u64();
+            if (!in.ok() || f.source >= talk_source::kSources || (f.tmpl != 0xFF && f.tmpl >= templates) || with_you > 1) return false;
+            facts_.push_back(f);
+        }
+        n = in.u32();
+        if (!count_ok(n, 4096, 31)) return false;
+        for (std::uint32_t i = 0; i < n; ++i) {
+            Known k;
+            k.day = in.i64();
+            k.key = in.u64();
+            k.topic = in.u8();
+            k.tmpl = in.u8();
+            k.grade = in.u8();
+            k.teller = in.u32();
+            k.about = in.u32();
+            if (!in.ok() || k.topic >= talk_topic::kTopics || k.tmpl >= templates || k.grade > 2) return false;
+            known_.push_back(k);
+        }
+        n = in.u32();
+        if (!count_ok(n, 64, 24)) return false;
+        for (std::uint32_t i = 0; i < n; ++i) {
+            Promise pr;
+            pr.day = in.i64();
+            pr.slot = in.u8();
+            pr.kind = in.u8();
+            pr.activity = in.u8();
+            pr.place = in.u8();
+            pr.with = in.u32();
+            pr.key = in.u64();
+            if (!in.ok() || pr.slot >= agenda_code::kSlots || pr.kind == 0 || pr.kind > promise_kind::kWood ||
+                (pr.activity != agenda_code::kNone && pr.activity >= activities)) {
+                return false;
+            }
+            promises_.push_back(pr);
+        }
+        n = in.u32();
+        if (!count_ok(n, 4096, 16)) return false;
+        for (std::uint32_t i = 0; i < n; ++i) {
+            const std::int64_t day = in.i64();
+            said_.emplace_back(day, in.u64());
+        }
+        n = in.u32();
+        if (!count_ok(n, 1U << 24, 4)) return false;
+        trust_.resize(n);
+        for (std::int32_t& t : trust_) t = in.i32();
+        if (!in.ok() || !in.at_end()) return false;
+    }
     community_last_ = community;
     mode_ = mode;
     castro_ = castro;
