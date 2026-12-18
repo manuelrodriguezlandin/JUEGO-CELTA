@@ -639,3 +639,38 @@ Variables como en §12.5: `{casa}` la ofendida, `{casa2}` la señalada, ya con e
 - **Huellas:** ninguna fijada cambia (todo es con conflictos encendidos; `ctest` debug completo en verde, la de oro igual). Pruebas nuevas: escalera, tope de peleas con guardar y cargar, invariantes de P803–P805 en 3 años (`test_conflicts.cpp`); cortes (`test_life.cpp`); nombres de casa, QC8 con las semillas 8 y 1, y C1/C13 en Una vida (`test_text_game.cpp`); parte 4 en `test_robustness.cpp`.
 - **Para Iria:** las palabras del corte («tu casa ha acabado a golpes con otra», «las demás casas dejan aparte a tu casa») son mías; la frase del códice de P805 no la he puesto (el códice es suyo); en Una vida, si la persona llevada es quien ofende, la línea la nombra («Camalus ofendió…») en vez de «tú». Aparte: `dias N` en Una vida no cuenta noches, así que tampoco conflictos (como antes).
 - **Choques con la 4a:** ninguno.
+
+### 18.6 La escalera de «se va» como hecho (Roi, 18-12-2026; provisionales P934–P939)
+
+**Por qué falla la de §18.1.** El recelo es una cifra que se desliza: una ruptura de peso 1–2 deja 70 con olvido leve (1–3 años, lineal), así que baja de 60 entre los 2 y los 5 meses. La escalera solo estaba abierta en el hueco más corto y, además, quien juega no la ve (el recelo no sale fuera de `--pruebas`). Bajar el umbral la alarga, pero sigue siendo invisible y deja pasar casas que se van por un solo apartar reciente. **La escalera tiene que ser lo mismo que ve quien juega: algo que pasó entre esas dos casas y que `gente` enseña.** Detalle sobre P800/P801 (provisionales míos): no va al director. **Sin medir:** los objetivos van abajo.
+
+1. **La escalera es un hecho (P934).** Al sortear M3 de un conflicto de dentro entre las casas X e Y, «se va» solo es posible si, **antes de este conflicto** y dentro de la ventana del punto 2, entre X e Y hubo:
+   - **(a) una ruptura** (desenlace `ruptura` de otro conflicto entre ellas, en cualquier sentido), **o**
+   - **(b) dos pasos graves de conflictos distintos**: pelea o apartar, en cualquier combinación y sentido (dos peleas, pelea y apartar, dos apartar).
+   Una sola pelea o un solo apartar **no** abren la escalera: es la «riña de un día». La pelea que abre su injuria (P727) cuenta una vez, como su conflicto. El recelo deja de mirarse para esto: **se retira `se_va_recelo_min`** (de `conflictos.json`, del validador y de `ConflictParams`). Siguen igual `se_va_desde_dias` (365, el primer año) y que, sin escalera, el peso de «se va» pase a ruptura; y P729 (que haya adónde irse).
+2. **Ventana: ni en caliente ni de hace mucho (P935).** Cada paso cuenta si se cerró hace **al menos `se_va_escalera_dias_min` (60) días** y **como mucho `se_va_escalera_anios` (5) años**. Los 60 días dan a quien juega tiempo de ver la marca en `gente` y de mediar (etapa 5) antes de que pueda llegar la marcha; los 5 años son el plazo en que la gente aún dice «desde lo de…». Es más largo que el olvido leve a propósito: el recelo pesa en cada sorteo; la escalera, solo en el último paso de M3.
+3. **Hacer las paces cierra la escalera (P936).** Un conflicto entre X e Y cerrado con **arreglo, compensación, juramento o zanjado** después de un paso borra los pasos anteriores a ese cierre. Así la escalera no es un contador que solo sube: hay una salida, y en la etapa 5 la de quien juega (mediar, zanjar) tendrá efecto visible. «Se apaga» no cierra nada: no es una paz, es dejarlo estar.
+4. **Multiplicador (P937).** Con la escalera abierta, «se va» **×5** (`se_va_escalera_mult` pasa de 3 a 5). Cuenta de servilleta: en M3 de A los pesos base son apartar 0,024, pelea 0,05, ruptura 0,036 y «se va» 0,005; ×5 lleva «se va» a cerca de 1 de cada 6 cierres con escalera, antes de factores. Si la escalera se abre unas 2–4 veces por siglo de castro, salen 0,3–0,7 casas por siglo. **Calibración de Antía (equilibrio, sin volver a mí):** si QC2 sale bajo 0,3, subir el multiplicador hasta 8; si sale sobre 2, bajarlo hasta 3. Si con 8 no llega o con 3 se pasa, me lo pasas con las cifras de QC2c. No se toca el reparto base de «se va» (0,005, §5.2).
+5. **Lo que ve quien juega (P938).** La marca de `gente` (P808) pasa a ser la escalera misma, no el recelo:
+   - «no se habla con {casa}» mientras cuente una ruptura del punto 1a (ventana de 5 años y sin paces después); hoy dura lo que el recelo (1–3 años) y se apaga antes de que la marcha sea posible;
+   - **nueva:** «a malas con {casa}» mientras cuenten dos pasos del 1b y no haya ruptura (si la hay, gana «no se habla»). **Para Iria:** la frase es mía; cámbiala si suena mal. Sigue el tope de P808: una línea por casa y dos marcas como mucho (apartada y una de estas).
+   - Las marcas salen desde el día del paso (sin esperar los 60 días): quien juega tiene que ver la escalera antes de que se abra.
+   - Las frases de la marcha (§18.4.4) no cambian: «con {casa} ya no se hablaban» con ruptura previa en la ventana; «después de todo lo de {casa}» con la escalera del 1b. El texto debe leer la misma definición que el núcleo (una sola función, como `open_refusal` en P685), no buscar rupturas por su cuenta.
+
+**Para Antía (lista exacta):**
+
+- `data/conflictos.json`, al final, con su gemela en `tools/validar_datos.py` y en `kParameters`: `se_va_escalera_anios` 5 (`anios`), `se_va_escalera_dias_min` 60 (`dias`); `se_va_escalera_mult` 3 → 5; **quitar** `se_va_recelo_min`. Notas con «P934–P937, ADR 0063 §18.6». Todos `equilibrio`.
+- `conflicts.cpp`: `leave_ladder` sin `distrust_houses_before`; lee los pasos del par (ruptura, pelea, apartar y paces, con su día de cierre y su conflicto) y aplica los puntos 1–3. Una sola función pública de solo lectura (p. ej. `ladder_of(x, y, hoy)` → ninguna, ruptura o dos pasos, con el día del último paso) que usan el sorteo, `house_conflict_marks` y la frase de la marcha. Si sale de recorrer `conflicts()` cerrados, vale (solo se llama en M3 y al pintar `gente`); si CF20 sube más de 3 ns por persona-día, índice por par como `pair_fights_`. Si guardas estado nuevo, en una parte 5 al final del bloque (uno de antes carga) y en `test_robustness.cpp`.
+- `conflicts_text.cpp`: `house_conflict_marks` y la frase de la marcha con esa función (punto 5); «a malas con {casa}» nueva.
+- `galsim_conflict_criteria`:
+
+| N.º | Qué | Objetivo |
+|---|---|---|
+| QC1 | Casas que se van: en el primer año del castro · sin escalera (P934–P936) en su M3 | 0 · 0 (con 200 × 10 años y con `--largas`) |
+| QC2 | Casas que se van (`--largas 40 --anios 50`: 20 siglos de castro, para que el ruido no decida) | 0,3–2 por siglo; ninguna la de la persona llevada |
+| QC2b | Días entre el último paso de la escalera y la marcha | ninguno < 60; mediana y reparto (ruptura / dos pasos) para mí |
+| QC2c | Escaleras abiertas por siglo · cierres en M3 con escalera · escaleras cerradas por paces | se enseñan, sin juzgar (las uso para calibrar) |
+| QC2d | CF3 A con `--largas`: «se va» sobre los cierres A | ≤ 1 %, y los demás desenlaces A siguen en su tolerancia |
+
+- **Siguen cumpliendo:** QC1, QC3–QC8, CF2, CF3 A (a 10 años), CF20 y G7-3 (con más casas que se van salen más vacas: que no empeore más de 2 puntos la media de vacas ni pase de 15 de 300 bajo el 25 %). La huella de oro no cambia; las del texto y `galsim --agenda` con conflictos, si cambian, a propósito.
+- **QC8 se amplía:** en `test_text_game.cpp`, una partida de prueba con escalera forzada (ganchos de prueba) enseña «no se habla con…» o «a malas con…» en `gente` antes de la marcha.
