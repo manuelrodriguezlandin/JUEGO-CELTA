@@ -1,6 +1,7 @@
 # Conversación · Banco de frases de M2 (temas de charla de Una vida)
 
 **Estado:** primera versión de Iria (17-12-2026), escrita para `conversacion.md` §5 (Roi, P530–P538) y P457 (al menos 6 textos por plantilla). Las frases siguen la guía de habla (`historia/guia-de-habla.md`) y no salen de lo que el núcleo registra. Las doy por revisadas como autora; conviene una pasada en modo revisión (otra instancia) antes de marcar `revisado_iria: true` en `data/charla.json`.
+**M2b (Iria, 18-12-2026, P793–P794):** 1k, 1l, la coletilla `con_dote` de 3b, 7h–7l, 8g y el tema 10 (§13), con sus huecos (§0) y condiciones nuevas (§12). Sin revisar en modo revisión.
 **No toca `data/`:** el esquema lo hace Antía al programar M2 (P537). Las plantillas llevan un `id` propuesto y su `fuente` (los nombres de §8.1 o, si no existen, uno descriptivo que Antía puede renombrar).
 
 ## 0. Cómo leer este archivo
@@ -38,12 +39,22 @@
 | `{cuando}` | Día y franja que vienen | «mañana por la mañana», «esta tarde» |
 | `{cuando_dia}`, `{franja_pasada}` | Día o franja pasados | «hoy», «ayer»; «ayer por la tarde» |
 | `{dias}` | Duración en palabras, nunca en cifras | «dos días», «tres días», «unos días», «muchos días» |
+| `{los_de_ofendida}` | En 7h–7l, la casa ofendida como gente (la dice un pariente que no vive en ella) | «los de Medamus» |
+| `{los_de2}` | En el tema 10, la segunda casa (la señalada; en 10f, la que se va) | «los de Burnus» |
+| `{sitio}` | Sitio de `zonas.json` del suceso 67, con artículo (contraer «de el» → «del») | «las tierras de abajo» |
+| `{pastor}` | Quien llevaba el ganado (7h); `{o\|a}` concuerda con él o ella en esa plantilla | «Albura» |
+| `{muerto}` | El muerto cuyo ganado se reclama o se reparte (7k, 8g, 10) | «Camalus» |
+| `{por_que}` | Causa del tema 10, en corto: «por el ganado que se les metió en el sembrado», «por la linde de {sitio}», «por los días de trabajo», «por lo que pasó en {fiesta}», «por el ganado de {muerto}», «por la leña», «por la pelea» | — |
+| `{lado}` | La casa con la que está la de quien habla, como gente (réplica del tema 10) | «los de Camalus» |
+| `{especie}` | Las especies del suceso 75 o 76, con artículo y en palabras | «las vacas», «las ovejas y las cabras», «los cerdos» |
+| `{ganado_dote}` | Lo que se lleva en la dote (suceso 74), sin cifras | «una vaca», «unas cabras», «unas ovejas», «unos cerdos», «una vaca y unas cabras» |
 
 **Reglas para Antía al montar las frases:**
 - Si una frase empieza por un hueco, se pone en mayúscula la primera letra («{cultivo}, dentro» → «La escanda, dentro»).
 - Las comillas dentro de una frase van con “ ” (8e).
 - Nada de cifras: `{dias}` pasa de «cinco días» a «unos días» y de diez a «muchos días».
 - Las notas entre paréntesis después de una frase (*callada*, *audaz*, *solo si…*) son condiciones, no texto.
+- **Tema 10 y «los nuestros»:** si una de las dos casas es la de quien habla, `{los_de}` o `{los_de2}` se dice «los nuestros»; si es la de tu persona y quien habla no vive en ella, «los tuyos». Todas las frases del tema 10 van en plural para que eso concuerde.
 
 **Carácter** (§3 de `conversacion.md`): las frases marcadas *callada* van a quien tiene `habladora` baja, las *habladora*, a la alta; *audaz* y *tímida* siguen a `boldness_of`. Las demás valen para cualquiera. Ninguna plantilla depende de esas marcas para llegar a 6.
 
@@ -162,6 +173,27 @@ Año malo (`bellota_mala`):
 6. «Los cerdos lo van a notar: no hay bellota.» [R, como la 6 del año bueno]
 7. «Mal año de bellota.» (*callada*)
 
+### 1k `matanza_corta` · `kHerdRebuild` (75) del castro (P694, P741; 7 días desde la selección o la matanza)
+`{especie}`, del valor del suceso. Las casas que pasan hambre matan como siempre: ninguna frase dice «todas las casas».
+Marca común: [R] la revisión de otoño como modelo (Columela VI 22, 1; `ganado-rebanos-y-manejo.md`, reproducción); el mes de la matanza, [SIN VERIFICAR] (calendario).
+1. «Este otoño se mata poco. Hay que rehacer el rebaño.»
+2. «Este año {especie} se quedan para criar.»
+3. «Quedan pocas cabezas. Mejor guardarlas y que críen.»
+4. «Este invierno habrá menos carne, pero en primavera habrá más crías.»
+5. «Si matamos como siempre, nos quedamos sin rebaño.»
+6. «Casi todas las casas dejan vivo lo que pueden este año.»
+7. «Este año, poca matanza.» (*callada*)
+
+### 1l `matanza_larga` · `kHerdSurplus` (76) del castro (P704, P741; 7 días)
+Marca común: [R] el rebaño lo limita el forraje del invierno y el excedente se sacrifica en otoño (`ganado-rebanos-y-manejo.md`, modelo de crecimiento).
+1. «Hay más cabezas de las que el pasto da en invierno. Habrá que matar más.»
+2. «Sobran animales. Este año {especie} van a dar mucha carne.»
+3. «Mejor matar ahora que verlos flacos al final del invierno.»
+4. «Este invierno habrá carne para rato.»
+5. «El rebaño ha crecido mucho. Hay que aligerarlo.»
+6. «Este año se mata más que otros años. Hay de sobra.»
+7. «Mucha matanza este año.» (*callada*)
+
 ### Respuestas del jugador (tema 1)
 1. «¿Y la vuestra cómo viene?» → réplica según las reservas de su casa (`FoodSystem`):
    - va bien: «Bien. Este año llegamos.» · «No nos podemos quejar.» · «Va bien, si no se tuerce.»
@@ -258,6 +290,11 @@ Año malo (`bellota_mala`):
 6. «{persona} y {pareja} se han juntado. Que les vaya bien.»
 7. «{persona} se va a vivir con {fuera}. Allí tendrá su casa.» (*solo si la unión es con otro castro, `kNeighbourMarriage`*)
 - Las dos personas son siempre adultas (la edad mínima de unión es 18; regla de contenido). Nada del cortejo: el núcleo no lo tiene (§5.3).
+- **Coletilla `con_dote`** (suceso 74 de la unión, P693; se añade detrás de la frase, una al azar). [R: el ganado como dote, Parcero 1995: 133, en `cooperacion-y-conflicto.md` §6; el hijo lleva su parte al unirse, `residencia-y-herencia.md` §4.5 y §4.6, analogía de la Galicia moderna]
+  - «{El|Ella} se lleva {ganado_dote} de los suyos.»
+  - «Y no va con las manos vacías: lleva {ganado_dote}.»
+  - «Los suyos le dan {ganado_dote} para la casa nueva.»
+  - «Viene de {fuera} y trae {ganado_dote}.» (*solo si llega de otro castro, 74 `kIn`*)
 
 ### 3c `muerte` · `kDeath` de alguien de 14 años o más
 1. «Se nos ha ido {persona}. Su {pariente_suyo} no ha dicho palabra en todo el día.» (*solo si tiene ese pariente vivo en el castro*)
@@ -477,6 +514,86 @@ Según el tipo de zona (se suman a las generales):
 6. «Se notó lo que trajeron {los_de} a {fiesta}: poco.»
 - [C sobre el texto] Estrabón III 3, 7 habla de banquetes con los parientes; que cada casa ponga su parte es [R] (biblia `cooperacion-y-conflicto.md`, ocasiones de banquete).
 
+#### 7h–7l · «Lo que ha pasado» (67) de los conflictos de dentro (P792–P794; vigencia 14 días)
+**Quién habla y qué texto toma** (regla de plantilla, como 2b): sin queja, solo alguien de la casa ofendida, en confianza → textos sin condición y `sin_queja`. Con queja y quien habla vive en la casa ofendida → sin condición y `con_queja`. Con queja y quien habla es pariente que no vive en ella → sin condición y `pariente_ofendida`. Así cada caso tiene 6. `{los_de}` y `{casa}` son la casa señalada, como en 7a–7d. Ninguna frase dice «pleito», «juicio», «multa», «herencia» ni «legítima» (biblia `cooperacion-y-conflicto.md` §9.11).
+Marca común: [RECONSTRUCCIÓN] causas y quejas (biblia §5.1, §9.3, §9.11); las lindes y la herencia como motivo de disputa, por César VI 13 (*de hereditate, de finibus*), que habla de la Galia: analogía.
+
+##### 7h `ganado_en_sembrado` · causa ganado en lo ajeno
+1. «El ganado de {los_de} se metió en el sembrado de {sitio}. Lo dejó pisado.»
+2. «Quien lleva el ganado tiene que mirar dónde lo mete. {los_de} no miran.»
+3. «Lo que pisó el ganado de {los_de} en {sitio} ya no se levanta.»
+4. «Ya se lo hemos dicho a {los_de}: su ganado se nos metió en el sembrado.» (*con_queja*)
+5. «Hemos ido a {casa} a quejarnos. El sembrado de {sitio} es lo que comemos.» (*con_queja*)
+6. «{pastor} dejó entrar el ganado en lo nuestro. Que {los_de} respondan.» (*con_queja*) [R: responde la casa del pastor, biblia §9.5]
+7. «El ganado de {los_de} entró en nuestro sembrado. En casa dicen que lo dejemos estar.» (*sin_queja*)
+8. «No vamos a decir nada, por no reñir. Pero el sembrado de {sitio} lo han dejado mal.» (*sin_queja*)
+9. «Que quede entre nosotros: el ganado de {los_de} nos pisó el sembrado.» (*sin_queja*)
+10. «El ganado de {los_de} se metió en el sembrado de {los_de_ofendida}. Con razón se quejan.» (*pariente_ofendida*)
+11. «{los_de_ofendida} se han quejado a {los_de}, y hacen bien: les pisaron el sembrado.» (*pariente_ofendida*)
+12. «Si fuera mi sembrado, yo también me quejaría.» (*pariente_ofendida*)
+13. «{pastor} aún es pequeñ{o|a}. La culpa es de {los_de}, que le dan tanto ganado.» (*pastor_nino*; se suma a las demás, no cuenta para las 6)
+- Nada de «vezeira»: es palabra moderna y en el códice va como analogía (biblia §9.11).
+
+##### 7i `lindes` · causa lindes
+1. «{los_de} labran más allá de su linde en {sitio}.»
+2. «La linde de {sitio} siempre ha estado donde está. {los_de} la quieren mover.»
+3. «Por un palmo de tierra en {sitio}, ya hay malas caras con {los_de}.»
+4. «Les hemos dicho a {los_de} que la linde de {sitio} no va donde ellos dicen.» (*con_queja*)
+5. «Que vengan los mayores y digan dónde va la linde de {sitio}.» (*con_queja*) [R: los mayores como memoria y mediadores, biblia §9.5; sin fuente del Hierro]
+6. «Nos hemos quejado a {los_de}: nos comen la tierra de {sitio} poco a poco.» (*con_queja*)
+7. «{los_de} se han metido en lo nuestro en {sitio}. En casa dicen que lo dejemos estar.» (*sin_queja*)
+8. «No queremos reñir por la linde, pero {los_de} se pasan.» (*sin_queja*)
+9. «No lo vayas contando: la linde de {sitio} la han movido {los_de}.» (*sin_queja*)
+10. «{los_de_ofendida} y {los_de} andan mal por la linde de {sitio}.» (*pariente_ofendida*)
+11. «{los_de_ofendida} dicen que {los_de} les quitan tierra en {sitio}. Yo los creo.» (*pariente_ofendida*)
+12. «Lo de la linde de {sitio} lo sabe todo el castro. {los_de_ofendida} tienen razón.» (*pariente_ofendida*)
+- Sin mojones con letras (*termini*, romanos) ni «deslinde» (biblia §9.11).
+
+##### 7j `rina_fiesta` · causa injurias, honra y peleas
+`{persona}` es quien ofendió, de la casa señalada. [R: las riñas en los banquetes, Tácito, *Germ.* 22, analogía lejana, biblia §9.10]
+1. «En {fiesta}, {persona} dijo cosas que no se dicen.»
+2. «Una cosa es beber en {fiesta} y otra faltar a la gente. {persona} faltó.»
+3. «Lo que dijo {persona} en {fiesta} no se olvida tan pronto.»
+4. «Hemos ido a {casa}: lo que nos dijo {persona} en {fiesta} no se queda así.» (*con_queja*)
+5. «{persona} nos ofendió delante de todos. Que {los_de} lo arreglen.» (*con_queja*)
+6. «Ya les hemos dicho a {los_de} que lo de {fiesta} no lo dejamos pasar.» (*con_queja*)
+7. «Lo que dijo {persona} en {fiesta}… En casa dicen que fue la cerveza y que lo dejemos.» (*sin_queja*) [C sobre el texto: Estrabón III 3, 7, la cerveza (*zythos*) / DEBATIDO su alcance]
+8. «No vamos a ir a {casa} por unas palabras. Pero dolieron.» (*sin_queja*)
+9. «Entre tú y yo: {persona} se pasó en {fiesta}.» (*sin_queja*)
+10. «En {fiesta}, {persona} les faltó a {los_de_ofendida}. Hacen bien en no dejarlo pasar.» (*pariente_ofendida*)
+11. «{los_de_ofendida} están dolidos con {los_de} por lo de {fiesta}.» (*pariente_ofendida*)
+12. «En {fiesta} lo oyó medio castro. {los_de_ofendida} tienen razón.» (*pariente_ofendida*)
+- El núcleo solo pone hombres de 16 a 45 en esta causa (equilibrio); las frases no dicen que solo ellos se ofendan (biblia §9.11).
+
+##### 7k `herencia_reclamada` · causa herencia
+`{muerto}` es el muerto; `{los_de}`, la casa que se quedó su ganado. Tono contenido: hay un muerto reciente. [R: la reclamación de lo que se espera a la muerte, analogía de la Galicia moderna (Fernández Cortizo 2015: 220; Sobrado Correa 2001: 301), biblia §9.11]
+1. «El ganado de {muerto} se lo han quedado {los_de}. Todo.»
+2. «{muerto} tenía más familia que {los_de}.»
+3. «Con el ganado de {muerto} se ha visto quién es quién.»
+4. «Hemos ido a {casa}: del ganado de {muerto} también nos toca una parte.» (*con_queja*)
+5. «{muerto} era de los nuestros. Algo de lo suyo tiene que venir a esta casa.» (*con_queja*)
+6. «Se lo hemos dicho a {los_de}: no es justo quedarse con todo lo de {muerto}.» (*con_queja*)
+7. «Del ganado de {muerto} no hemos visto nada. En casa dicen que lo dejemos, que bastante pena hay.» (*sin_queja*)
+8. «No es momento de reñir con {los_de}. Pero algo de lo de {muerto} nos tocaba.» (*sin_queja*)
+9. «No lo vayas contando: {los_de} se han quedado con todo el ganado de {muerto}.» (*sin_queja*)
+10. «{los_de_ofendida} esperaban algo del ganado de {muerto}, y {los_de} no les han dado nada.» (*pariente_ofendida*)
+11. «{los_de_ofendida} tienen razón: {muerto} también era de los suyos.» (*pariente_ofendida*)
+12. «Lo del ganado de {muerto} va a traer cola entre {los_de_ofendida} y {los_de}.» (*pariente_ofendida*)
+
+##### 7l `lena_de_mas` · causa leña (no aportar a lo común; en el códice, «trabajo y deudas», biblia §9.11)
+1. «{los_de} queman más leña de la que traen.»
+2. «En {casa} el fuego no se apaga nunca, y a por leña van otros.»
+3. «La leña es de quien la trae. {los_de} se calientan con la de los demás.»
+4. «Se lo hemos dicho a {los_de}: si queman tanta leña, que vayan a por ella.» (*con_queja*)
+5. «Nosotros vamos al monte y {los_de} se calientan. Ya nos hemos quejado.» (*con_queja*)
+6. «Hemos ido a {casa} por lo de la leña. A ver si cambian.» (*con_queja*)
+7. «{los_de} gastan mucha leña y traen poca. En casa dicen que por leña no se riñe.» (*sin_queja*)
+8. «No lo vamos a decir en voz alta, pero la leña que traemos nosotros la queman {los_de}.» (*sin_queja*)
+9. «Entre tú y yo: {los_de} no cargan ni un haz y tienen el mejor fuego.» (*sin_queja*)
+10. «{los_de_ofendida} no paran de ir a por leña, y {los_de} la queman.» (*pariente_ofendida*)
+11. «Con razón se quejan {los_de_ofendida}: {los_de} queman lo que traen otros.» (*pariente_ofendida*)
+12. «Lo de la leña de {los_de} lo sabe todo el castro. {los_de_ofendida} se han cansado.» (*pariente_ofendida*)
+
 #### Respuestas del jugador (entre casas)
 1. «Tienes razón.»
 2. «No es para tanto.»
@@ -574,6 +691,17 @@ Reglas de §5.8 que cumplen todas: `{persona}` tiene 14 años o más; nada de in
 5. «Por lo visto, {persona} no quiere ir {a_encargo}.»
 6. «Si le pides a {persona} que vaya {a_encargo}, ya sabes lo que te dirá.»
 
+### 8g `chisme_herencia` · `kHerdInherited` (73) con `kToKin` o `kToCastro`
+`{muerto}` es quien murió; `{los_de}` y `{casa}`, la casa que recibe. Nunca la parte de un menor (P747, el núcleo no la anota). **Excepción a §5.8:** hay una muerte, pero ya es pública (3c) y el chisme es del ganado, no de ella; sin una palabra de cómo murió. [R: a quién va el ganado sin heredero de siempre es regla del estudio (P692); el rebaño es de la casa, `residencia-y-herencia.md` §4.6]
+1. «Dicen que el ganado de {muerto} ha ido a parar a {los_de}.»
+2. «Por lo visto, lo de {muerto} no se queda en su casa: se lo llevan {los_de}.»
+3. «Como {muerto} no tenía a nadie cerca, su ganado ha ido a {los_de}.»
+4. «Quién iba a decir que el ganado de {muerto} acabaría en {casa}.»
+5. «A {los_de} les ha venido ganado de donde no lo esperaban.»
+6. «Lo de {muerto} ya tiene dueño: {los_de}.»
+7. «{los_de} eran los parientes más cercanos que le quedaban a {muerto}. Su ganado es para ellos.» (*herencia_pariente*)
+8. «El ganado de {muerto} se lo han dado a {los_de}, que tienen poco.» (*herencia_castro*)
+
 ### Respuestas del jugador (tema 8)
 1. «¿Quién te lo ha dicho?» → réplica según el grado: lo vio: «Lo vi yo.» · «Estaba allí.» · se dice: «Se dice por ahí.» · «Me lo contaron.»
 2. «No me gusta hablar de los demás.»
@@ -661,6 +789,11 @@ Respuesta única: «Ya ves.»
 9. **@Antía:** cada propuesta de `asamblea.json` necesita una forma corta («lo del muro») para `{propuesta}`, y las razones «Me fío de tu juicio» y «No sé si fiarme de ti» solo valen si propone tu persona (§5).
 10. **@Antía, validador (guía §3.8):** si busca «sin tildes», el aviso «mas» salta en cada «más» (hay más de veinte aquí). Para esa palabra hay que comparar con la tilde: solo «mas» sin tilde es el arcaísmo.
 11. **Condiciones:** las notas *(solo si…)* de cada frase son parte del dato (una condición por texto); cada plantilla tiene al menos 6 textos **sin condición** o con la condición de la propia plantilla, salvo 2b (punto 7).
+12. **M2b, quién habla en 7h–7l (@Roi):** §13.3 dice que con queja también hablan los parientes. Para que las frases no mezclen «nos» y «les», separo `con_queja` (quien habla vive en la casa ofendida) de `pariente_ofendida` (pariente de fuera). Si prefieres no añadir condición, basta con que Antía elija el grupo por quién habla, como en 2b.
+13. **M2b, tema 10 en primera persona (@Antía):** quien habla puede ser de una de las dos casas (pesa ×2); en vez de duplicar frases, `{los_de}`/`{los_de2}` dicen «los nuestros» o «los tuyos» (§0). Todas van en plural para que concuerde.
+14. **M2b, 8g y la regla de §5.8 (@Roi):** el chisme de una herencia lleva una muerte, que §5.8 excluye; lo dejo como excepción porque la muerte ya es pública y la frase habla del ganado. Si no te convence, que 8g salga solo pasados unos días de la muerte (por ejemplo, desde el 8.º).
+15. **M2b, el lado en el tema 10 (@Roi):** la respuesta 1 dice que «sabes de qué lado está su casa», pero el núcleo no tiene ese lado. Propongo: la casa de las dos con más parentesco con la de quien habla (`kinship`), y ninguna si empatan o no hay parentesco ≤ 4.
+16. **M2b, C11 de 0063 §18:** en boca de la gente, Alto do Castro sigue siendo «el castro viejo» (guía §4.5): 10f lo usa así. «Los de Alto do Castro» solo en la voz del juego (el parte).
 
 ## 12. Condiciones (lista cerrada, para `"si"` en `data/charla.json`)
 
@@ -730,7 +863,94 @@ Una condición por texto, como mucho (`"si": "<nombre>"`); un texto sin `"si"` v
 | `lo_vio` | quien cuenta el chisme lo vio (grado) | réplica de «¿Quién te lo ha dicho?» |
 | `se_dice` | se lo contaron (grado) | ídem |
 | `actividad_con_haz` | la actividad de la ayuda lleva haz (leña, matorral, cubierta) | 9e-1 |
+| `con_queja` | M2b: hubo queja (`grievance_complained`) **y quien habla vive en la casa ofendida** | 7h–7l, 4 a 6 |
+| `sin_queja` | M2b: no hubo queja (solo habla alguien de la casa ofendida) | 7h–7l, 7 a 9 |
+| `pariente_ofendida` | M2b: hubo queja y quien habla es pariente de la casa ofendida sin vivir en ella | 7h–7l, 10 a 12 |
+| `pastor_nino` | M2b: `{pastor}` es menor de `pastor_nino_edad` | 7h-13 |
+| `con_dote` | M2b: suceso 74 de la unión | coletilla de 3b |
+| `con_pago` | M2b: desenlace compensación que no es deslinde | 10b-7 |
+| `deslinde` | M2b: compensación en lindes | 10b-8 |
+| `arreglo_herencia` | M2b: arreglo en la causa herencia (mueve una cabeza) | 10b-9 |
+| `se_apaga` / `juramento` / `ruptura` | M2b: el desenlace del 54 | 10c-5 a 10c-10 |
+| `herencia_pariente` / `herencia_castro` | M2b: el 73 con `kToKin` / `kToCastro` | 8g-7, 8g-8 |
+| `lado_propio` / `sin_lado` | M2b: quien habla es de una de las dos casas / su casa no está con ninguna | réplica 1 del tema 10 |
 
-Total: **62 condiciones**.
+Total: **62 condiciones** de M2 y **15 de M2b** (`con_queja`, `sin_queja` y `con_dote` de Roi; las demás, mías, para que Roi les ponga regla y dato en §13 de `conversacion.md`).
 
 **Umbrales y dato del núcleo de cada una:** `conversacion.md` §13 (Roi, 18-12, P785–P792). Condiciones nuevas para M2b: `con_queja`, `sin_queja` y `con_dote` (§13.3, P793–P794); las de la luna, `luna_nueva` y `luna_llena` (P695).
+
+## 13. Un pleito entre casas (tema 10; M2b, P793–P794)
+
+Sucesos 52, 54, 55 y 68 de escala A (`conversacion.md` §13.3). `{los_de}` es la casa que se queja y `{los_de2}`, la señalada, como `{casa}` y `{casa2}` en el parte (ADR 0063 §12.5); en 10f, `{los_de2}` es la que se va. «Los nuestros» y «los tuyos», en §0. El nombre de la plantilla es solo para el diseño: ninguna frase dice «pleito», «juicio», «multa», «sentencia» ni «conflicto». Nada de heridas. 10g y 10h (robos) esperan a la etapa 4.
+Marca común: [RECONSTRUCCIÓN] causas, desenlaces y mediación por parientes (biblia `cooperacion-y-conflicto.md` §5.3, §9.4–§9.6, §9.11).
+
+### 10a `pleito_abierto` · `kConflictOpened` (52)
+1. «{los_de} y {los_de2} andan a malas {por_que}.»
+2. «Lo de {los_de} y {los_de2} {por_que} va en serio.»
+3. «{los_de} les piden cuentas a {los_de2} {por_que}.»
+4. «Entre {los_de} y {los_de2} hay malas caras {por_que}.»
+5. «{los_de} no quieren dejar pasar lo de {los_de2}.»
+6. «A ver cómo acaba lo de {los_de} y {los_de2}. Los parientes de las dos casas ya andan hablando.» [R: median los parientes, biblia §9.5]
+7. «{los_de} y {los_de2}, a malas.» (*callada*)
+
+### 10b `pleito_arreglado` · `kConflictClosed` (54) con arreglo, compensación o deslinde
+1. «{los_de} y {los_de2} lo han arreglado. Mejor así.»
+2. «Lo de {los_de} y {los_de2} ya está hablado y arreglado.»
+3. «Los parientes de las dos casas se juntaron y lo arreglaron.»
+4. «{los_de} y {los_de2} han quedado en paz.»
+5. «Al final, {los_de} y {los_de2} se han entendido.»
+6. «{los_de} y {los_de2} han hecho las paces.»
+7. «{los_de2} les han dado algo a {los_de}, y quedaron en paz.» (*con_pago*) [R: la compensación, biblia §5.3]
+8. «Han vuelto a marcar con piedras la linde de {sitio}, con los mayores delante.» (*deslinde*) [R sin fuente del Hierro; nada de *termini*, biblia §9.11]
+9. «Lo del ganado de {muerto} se ha arreglado: {los_de2} les han dado un animal a {los_de}.» (*arreglo_herencia*)
+
+### 10c `pleito_sin_arreglo` · `kConflictClosed` (54) con se apaga, juramento o ruptura
+Cuatro textos valen para los tres desenlaces; cada desenlace añade dos (6 por caso).
+1. «Lo de {los_de} y {los_de2} se queda así, sin arreglar.»
+2. «{los_de} y {los_de2} no se han entendido.»
+3. «Lo de {los_de} y {los_de2} no ha acabado bien.»
+4. «Entre {los_de} y {los_de2} queda algo sin cerrar.»
+5. «Lo de {los_de} y {los_de2} se ha quedado en nada. Ya nadie habla de ello.» (*se_apaga*)
+6. «Lo de {los_de} y {los_de2} se va olvidando.» (*se_apaga*)
+7. «{los_de2} juraron delante de todos que no fue así. {los_de} no se lo creen.» (*juramento*) [R: el juramento como salida, biblia §5.3; sin dioses nombrados]
+8. «Han jurado, sí. Pero {los_de} siguen sin creérselo.» (*juramento*)
+9. «{los_de} y {los_de2} ya no se hablan.» (*ruptura*)
+10. «Si ves juntos a {los_de} y a {los_de2}, mira para otro lado: ya no se hablan.» (*ruptura*)
+
+### 10d `pleito_a_golpes` · desenlace pelea (P727)
+Sin heridas, sangre ni quién pegó a quién. [R: peleas raras y casi nunca mortales, biblia §6 y §9.10, con Tácito, *Germ.* 22, como analogía]
+1. «Lo de {los_de} y {los_de2} acabó a golpes. Los separaron los parientes.»
+2. «Hubo empujones y golpes entre {los_de} y {los_de2}.»
+3. «{los_de} y {los_de2} llegaron a las manos. Mala cosa.»
+4. «De las palabras pasaron a los golpes. Ahora será peor.»
+5. «Por algo así no se llega a las manos. Pero {los_de} y {los_de2} llegaron.»
+6. «{los_de} y {los_de2} a golpes, y los demás separándolos. Lo vio medio castro.»
+
+### 10e `casa_apartada` · `kSetAside` (68) al empezar
+[R: apartar a quien no acata lo acordado, César VI 13 (la Galia) y Vilarinho (Dias 1948: 92), analogías; biblia §9.1 y §9.11]
+1. «Como {los_de2} no quisieron arreglarlo, las demás casas los dejan aparte.»
+2. «A {los_de2} nadie les echa una mano ahora.»
+3. «Las casas han dejado solos a {los_de2}. Hasta que cambien.»
+4. «Mientras {los_de2} no lo arreglen con {los_de}, que no cuenten con nadie.»
+5. «A {los_de2} les va a pesar no tener a quién pedir ayuda.»
+6. «Da pena ver a {los_de2} así, pero se lo han buscado.»
+7. «A los niños de {los_de2} no se les deja solos. Lo de apartar es con los mayores.» [R: biblia §9.11, el matiz de P505 c)]
+
+### 10f `casa_se_va` · se va (P729)
+«El castro viejo» es Alto do Castro en boca de la gente (guía §4.5; el nombre real solo en la voz del juego). [R: volver al castro de origen, la fisión, Sastre 2004: 102, 105; biblia §9.11]
+1. «{los_de2} se van al castro viejo, con los suyos.»
+2. «Después de lo de {los_de}, {los_de2} no quieren seguir aquí.»
+3. «Se van {los_de2}, con todo su ganado.»
+4. «{los_de2} recogen sus cosas. Al castro viejo, dicen.»
+5. «Una casa menos. Mala cosa para todos.»
+6. «Nunca pensé que {los_de2} se irían por esto.»
+7. «{los_de2} se van.» (*callada*)
+
+### Respuestas del jugador (tema 10)
+Las de Roi (`conversacion.md` §13.3), revisadas: van bien y no delatan otra época.
+1. «¿Y vosotros de parte de quién estáis?» → réplica según el lado de su casa (quién decide el lado es de Roi):
+   - quien habla es de una de las dos (`lado_propio`): «¿Tú qué crees? Con los nuestros.» · «Con los nuestros, claro.»
+   - con lado: «Con {lado}.» · «Si hay que estar con alguien, con {lado}.» · «En casa estamos con {lado}.»
+   - sin lado (`sin_lado`): «Con ninguno. Que lo arreglen ellos.» · «Nosotros no nos metemos.»
+2. «Que lo arreglen entre parientes.» → réplica: «Eso digo yo.» · «A ver si es verdad.»
+3. «No me meto.» (por defecto)

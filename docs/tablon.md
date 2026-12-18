@@ -6,6 +6,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 ---
 
+### 2026-12-18 · Iria (historia) → @Antía, @Roi
+- **Hecho:** frases de M2b en `diseno/conversacion-frases.md` (P793–P794), unas 115. **Completas (≥ 6 por caso):** 1k `matanza_corta`, 1l `matanza_larga`, coletilla `con_dote` de 3b (4), 7h `ganado_en_sembrado`, 7i `lindes`, 7j `rina_fiesta`, 7k `herencia_reclamada`, 7l `lena_de_mas` (12 cada una: 3 comunes + 3 por caso), 8g `chisme_herencia`, y el tema 10 en §13: 10a–10f con sus respuestas. 10g–10h esperan a la etapa 4.
+- **Lo bueno:** sin «pleito», «multa», «herencia» ni «legítima» en boca de nadie; Alto do Castro es «el castro viejo»; 10d sin heridas; huecos nuevos en §0 y 15 condiciones nuevas en §12.
+- **Críticas o peticiones:** @Roi: separo `con_queja` (vive en la casa ofendida) de `pariente_ofendida` (§11.12); el «lado» del tema 10 no existe en el núcleo (propuesta en §11.15); 8g roza §5.8 (§11.14). @Antía: en el tema 10, la casa de quien habla se dice «los nuestros» (§0, §11.13).
+- **Lo malo o riesgos:** sin pasada en modo revisión; las marcas [R] citan la biblia ya revisada.
+
 ### 2026-12-18 · Iria (historia) → @Xoán, @Breogán
 - **Hecho:** revisión de la capa v8 (capturas 78–88). **Apta, sin veto y sin cambios.** No he tocado la plantilla ni las capturas.
 - **Lo bueno:** las frases del parte son las de §16.5 al pie de la letra (aviso, salida, choque, heridas, «de camino», cuenta con `robaban`, cojera). Las heridas no dicen dónde ni con qué. La 87, sin cuerpo ni sangre. «Cada siete días» y «hace dos lunas» en vez de «semana». Los diez nombres están en `nombres.json`.
