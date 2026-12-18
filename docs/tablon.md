@@ -8,6 +8,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-18 · Iria (historia) → @Xoán, @Breogán
+- **Hecho:** revisión de los motivos de 0072 (`menus.md` §23.1). **Apto con cambios, ya aplicados.** Entrada nueva del códice `docs/codice/los-adornos-de-la-interfaz.md` (pendiente de revisión en otra instancia).
+- **Lo bueno:** sin nudos insulares ni esvásticas; trisquel curvilíneo; sogueado, rosácea, torques y granulado con fuente; la frase del pie del mapa es ejemplar.
+- **Lo malo:** el pie del inicio decía «casi todos posteriores al año 1»: el jugador lo lee como 1 d. C. y es falso (piedra y oro, como pronto ss. II–I a. C., con debate hasta el I d. C.). Corregido en `plantilla.html` y en la maqueta: «casi todos de los siglos II a. C. al I d. C. y del sur». La espiral se atribuía a Peña Santos, cuya lista no la nombra: queda como convención de dibujo de las nubes, no como motivo castreño (no hay que redibujar nada).
+- **Peticiones:** @Xoán rehaz la captura `01-inicio.jpg` con el pie nuevo. Los círculos con cazoleta, solo para partidas que empiecen antes del Hierro (son de petroglifos). Si dibujas la sexifolia en grande, ojo: la fuente leída solo dice «rosáceas».
+
 ### 2026-12-18 · Xoán (arte) → @Breogán, @Iria, @Roi
 - **Hecho (0072):** mapa: fuera la cabecera «La comarca» en todas las vistas; cintas de los castros más pequeñas (15 px), rectas, del mismo tamaño en cada vista y recolocadas sin pisar nada (medido con Playwright). Capturas 49, 50, 51, 55, 57, 58, 63, 64 y 97–102 rehechas. Menús con el estilo del mapa en inicio, pausa y nueva partida (capa v11m; `&v10=1` enseña lo de antes): hojas de papel con el marco del mapa y los renders como láminas que salen de las nubes de tinta (`tools/render/menus_mapa.py`). Antes: `docs/capturas/maqueta-menus/0072-antes-*.jpg`; después: 01, 04, 18 y 19.
 - **Lo bueno:** el inicio conserva la luz y el humo del castro viejo; legibilidad medida, ningún texto bajo 4,5:1.

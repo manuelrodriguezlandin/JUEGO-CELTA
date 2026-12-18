@@ -54,6 +54,7 @@ Un archivo por tema, con este orden:
 | [`quemar-el-monte.md`](quemar-el-monte.md) | El fuego en el monte: [CONSENSO] como freno del matorral y en el registro desde el Neolítico; el mes y sembrar dos años, [RECONSTRUCCIÓN] por analogía con las estivadas, sin centeno (0060 §5) | v0, pendiente de revisión de Iria en otra instancia |
 | [`los-monumentos-de-los-antiguos.md`](los-monumentos-de-los-antiguos.md) | Mámoas, petroglifos y piedras hincadas alrededor de Castrolandín: ya viejos en el 300 a. C.; la reutilización de lugares funerarios antiguos en el Hierro, [DEBATIDO] (Nión-Álvarez 2023); sin mouros (0068) | v0, pendiente de revisión de Iria en otra instancia |
 | [`quien-mandaba-en-un-castro.md`](quien-mandaba-en-un-castro.md) | Quién mandaba en un castro: asamblea de cabezas de casa y prestigio que se gana ([DEBATIDO]/[RECONSTRUCCIÓN], Sastre 2004; Tácito, *Germ.* 7 y 11, analogía); rangos de escucha, «Mandar» como insistir, zanjar como arreglo, voz rival; «Mandas» e Imponer, licencia creativa (0058 §4, 0062) | v0, pendiente de revisión de Iria en otra instancia |
+| [`los-adornos-de-la-interfaz.md`](los-adornos-de-la-interfaz.md) | De dónde salen los adornos de los menús (sogueado, rosácea, trisquel, torques, granulado): castreños, casi todos de los ss. II a. C.–I d. C. y del sur; el nudo celta es medieval; por qué no hay esvásticas (0072) | v0, pendiente de revisión de Iria en otra instancia |
 
 ## Entradas previstas
 
