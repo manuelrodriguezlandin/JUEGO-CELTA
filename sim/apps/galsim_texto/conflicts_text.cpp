@@ -2,7 +2,8 @@
 // one line in the parte when a conflict opens and one when it closes, with
 // Iria's phrases (18-12-2026), and the «cuentas» block of --pruebas with the
 // exact numbers. The neighbours stay off in the normal text until stage 4
-// (P684): this is seen with --vecinos --pruebas.
+// (P684): this is seen with --vecinos --pruebas. The causes inside (3b, ADR
+// 0063 §12.5, P722) are on in the normal text: Iria's phrases of §12.5.
 
 #include <array>
 #include <cstddef>
@@ -11,9 +12,12 @@
 #include <string>
 #include <vector>
 
+#include "galsim/agenda.hpp"
 #include "galsim/conflicts.hpp"
 #include "galsim/event_kinds.hpp"
+#include "galsim/life.hpp"
 #include "galsim/neighbours.hpp"
+#include "galsim/zones.hpp"
 #include "text_game.hpp"
 
 namespace galsim::text {
@@ -97,9 +101,25 @@ std::string TextGame::conflict_event_line(const Event& e) const {
                                      e.kind == event_kind::kConflictClosed
                                  ? conflict_value::id_of(e.value)
                                  : 0;
+    const auto& who = neighbours_->neighbours().neighbours;
+    // {casa} of a house of ours: «tu casa» in Una vida (ADR 0063 §12.5).
+    const auto house_name = [&](PersonId house) {
+        if (vida() && agenda_ != nullptr && life_->led() != kNobody && agenda_->household_of(life_->led()) == house) {
+            return std::string("tu casa");
+        }
+        const PersonId head = house_head(house);
+        return "la casa de " + plain_name(head != kNobody ? head : house);
+    };
+    if (e.kind == event_kind::kSetAside) {
+        // The start is the line of the outcome; this is the way back.
+        if (e.value != 0 || e.subject < 1) return {};
+        return capital(house_name(static_cast<PersonId>(e.subject))) + " vuelve a contar para todos.";
+    }
     const Conflict* c = conflicts_->get(id);
     if (c == nullptr) return {};
-    const auto& who = neighbours_->neighbours().neighbours;
+    if (c->cause != conflict_code::kCauseTheft && c->cause != conflict_code::kCauseRevenge) {
+        return inside_conflict_line(e, *c);
+    }
     const std::string fuera = people(who[c->neighbour].speech);
     // {casa}: «la casa de» + who heads it today (its own name if it is gone).
     std::string casa;
@@ -172,6 +192,126 @@ std::string TextGame::conflict_event_line(const Event& e) const {
     }
 }
 
+std::string TextGame::inside_conflict_line(const Event& e, const Conflict& c) const {
+    using namespace conflict_code;
+    const auto& who = neighbours_->neighbours().neighbours;
+    const auto house_name = [&](PersonId house) {
+        if (vida() && agenda_ != nullptr && life_->led() != kNobody && agenda_->household_of(life_->led()) == house) {
+            return std::string("tu casa");
+        }
+        const PersonId head = house_head(house);
+        return "la casa de " + plain_name(head != kNobody ? head : house);
+    };
+    // Scale A: {casa} complains about {casa2}. Scale B inside: {fuera} about {casa2}.
+    const bool a = c.inside();
+    const std::string casa = a ? house_name(c.house) : std::string{};
+    const std::string casa2 = house_name(a ? c.accused : c.house);
+    const std::string fuera = a ? std::string{} : people(who[c.neighbour].speech);
+    const std::string them = a ? casa : fuera;  // the one who complains
+    std::string sitio = "el sitio";
+    if (zones_ != nullptr && c.site < zones_->data().sites.size()) sitio = zones_->data().sites[c.site].name;
+    const auto pay = [&]() {
+        if (count(c.paid) > 0) return some_heads(c.paid);
+        const ConflictParams& p = conflicts_->data().params;
+        const std::int32_t days = c.weight <= 1 ? p.light_gift_days : p.compensation_2_days;
+        return std::string("comida para ") + (days == 1 ? std::string("un día") : number_word(days, false) + " días");
+    };
+    if (e.kind == event_kind::kConflictOpened) {
+        std::string person = c.who != kNobody ? plain_name(c.who) : std::string("alguien");
+        // Two people of the same name (a child of another house): say whose it is.
+        if (c.cause == kCauseStrayCattle && c.who != kNobody && a && casa == "la casa de " + person && house_head(c.house) != c.who) {
+            person += ", de " + casa2 + ",";
+        }
+        switch (c.cause) {
+            case kCauseStrayCattle:
+                return capital(them) + (a ? " se queja a " : " se quejan a ") + casa2 + ": el ganado que llevaba " + person +
+                       " se les metió en el sembrado.";
+            case kCauseBorders:
+                if (!a) return capital(fuera) + " dicen que tienen tanta parte como nosotros en " + sitio + ".";
+                return capital(casa) + " y " + casa2 + " discuten por la linde de sus campos " + de(sitio) + ".";
+            case kCauseWork: return capital(casa) + " se queja de que " + casa2 + " no ha dado sus días esta estación.";
+            case kCauseInsults: {
+                if (c.who == kNobody || c.whom == kNobody) {
+                    return capital(casa) + " no deja pasar lo que le dijeron los de " + casa2 + ".";
+                }
+                return "En " + feast_name(c.site) + ", " + plain_name(c.who) + ", " + de(casa2) + ", ofendió a " +
+                       plain_name(c.whom) + "; " + casa + " no lo deja pasar.";
+            }
+            case kCauseInheritance:
+                return capital(casa) + " dice que del ganado de " + person + " también le toca una parte, y se lo ha quedado " +
+                       casa2 + ".";
+            case kCauseTrespass:
+                if (!a) return capital(fuera) + " se quejan de que " + casa2 + " saca " + de(sitio) + " más de lo que le toca.";
+                return capital(casa) + " se queja de que " + casa2 + " quema más leña de la que trae.";
+            default: return {};
+        }
+    }
+    if (e.kind != event_kind::kConflictClosed) return {};
+    const std::uint8_t outcome = conflict_value::outcome_of(e.value);
+    if (!a) {
+        // Scale B inside (only with the neighbours, --vecinos until stage 4): Antía's lines, for Iria.
+        switch (outcome) {
+            case kFadeAway: return "Lo de " + casa2 + " con " + fuera + " se ha quedado en nada.";
+            case kAgreement: return capital(casa2) + " y " + fuera + " lo arreglaron, con parientes de por medio.";
+            case kCompensation:
+                if (c.cause == kCauseBorders) {
+                    return capital(casa2) + " y " + fuera + " volvieron a marcar con piedras la linde " + de(sitio) +
+                           ", con los mayores delante.";
+                }
+                return capital(casa2) + " dio " + pay() + " " + to(fuera) + ", y quedaron en paz.";
+            case kOath: return "Los de " + casa2 + " juraron ante " + fuera + " que no fue así.";
+            case kFight: return "Lo de " + casa2 + " con " + fuera + " acabó a golpes; los separaron los parientes.";
+            case kBreak: return "Con " + fuera + " ya no hay trato desde lo " + de(sitio) + ".";
+            default: return {};
+        }
+    }
+    switch (outcome) {
+        case kFadeAway: return "Lo de " + casa + " y " + casa2 + " se ha quedado en nada.";
+        case kAgreement: {
+            std::string line = capital(casa) + " y " + casa2 + " lo arreglaron entre ellas, con parientes de las dos";
+            if (c.cause == kCauseInheritance && count(c.paid) > 0) line += "; " + casa2 + " le dio " + some_heads(c.paid);
+            return line + ".";
+        }
+        case kCompensation:
+            if (c.cause == kCauseBorders) {
+                return capital(casa) + " y " + casa2 + " volvieron a marcar con piedras la linde " + de(sitio) +
+                       ", con los mayores delante.";
+            }
+            return capital(casa2) + " dio " + pay() + " a " + casa + ", y quedaron en paz.";
+        case kOath: return "Los de " + casa2 + " juraron delante de todos que no fue así; " + casa + " no se lo cree.";
+        case kShunning:
+            return "Como " + casa2 + " no quiso arreglarlo, las demás casas la dejan aparte: nadie le echa una mano.";
+        case kFight: return "Lo de " + casa + " y " + casa2 + " acabó a golpes; los separaron los parientes.";
+        case kBreak: return capital(casa) + " y " + casa2 + " ya no se hablan.";
+        case kLeaves: {
+            // The one of the two that went (P729): the house whose people live elsewhere now.
+            const Person* first = world_.people().find(c.house);
+            const bool house_left = first != nullptr && first->home != castro_;
+            const PersonId gone = house_left ? c.house : c.accused;
+            const PersonId stays = house_left ? c.accused : c.house;
+            const Person* g = world_.people().find(gone);
+            const std::string where = g != nullptr ? settlement_name(g->home) : std::string("Alto do Castro");
+            // The house that went is no longer a house of ours: its name, not its head of today.
+            const std::string gone_name = "la casa de " + plain_name(gone);
+            return "Los de " + gone_name + " se van " + to(where) + ", con los suyos: después de lo de " + house_name(stays) +
+                   ", no quieren seguir aquí.";
+        }
+        default: return {};
+    }
+}
+
+// The feast of a conflict of insults (its index in actividades.json): Antía's names, for Iria.
+std::string TextGame::feast_name(std::uint8_t index) const {
+    if (agenda_ == nullptr || index >= agenda_->data().feasts.size()) return "la fiesta";
+    const std::string& id = agenda_->data().feasts[index].id;
+    if (id == "solsticio_de_invierno") return "la fiesta del invierno";
+    if (id == "solsticio_de_verano") return "la fiesta del verano";
+    if (id == "fin_de_la_siega") return "la fiesta del fin de la siega";
+    if (id == "fiesta_de_la_matanza") return "la fiesta de la matanza";
+    if (id == "primeros_pastos") return "la fiesta de los primeros pastos";
+    return "la fiesta";
+}
+
 void TextGame::conflict_test_view(std::ostream& out) const {
     if (conflicts_ == nullptr || neighbours_ == nullptr || !conflicts_->enabled()) return;
     const auto& who = neighbours_->neighbours().neighbours;
@@ -181,14 +321,16 @@ void TextGame::conflict_test_view(std::ostream& out) const {
         if (!c.open()) continue;
         any = true;
         out << "  conflicto " << c.id << ": ";
-        if (c.house == kNobody) {
+        if (c.inside()) {
+            out << "casa " << c.house << " contra casa " << c.accused;
+        } else if (c.house == kNobody) {
             out << kNeighbourIds[c.complainant] << " contra " << kNeighbourIds[c.neighbour];
         } else if (c.ours_complain) {
             out << "casa " << c.house << " contra " << kNeighbourIds[c.neighbour];
         } else {
             out << kNeighbourIds[c.neighbour] << " contra casa " << c.house;
         }
-        out << " · " << kConflictCauseIds[c.cause] << " · escala " << (c.scale == conflict_scale::kB ? "B" : "C")
+        out << " · " << kConflictCauseIds[c.cause] << " · escala " << (c.inside() ? "A" : c.scale == conflict_scale::kB ? "B" : "C")
             << " · peso " << int{c.weight} << " · M" << int{c.moment} << " el día " << c.due
             << (c.witnesses ? " · con testigos" : " · sin testigos") << " · eslabón " << int{c.chain};
         if (c.mediator != conflict_value::kNoNeighbour) out << " · media " << kNeighbourIds[c.mediator];
@@ -200,6 +342,17 @@ void TextGame::conflict_test_view(std::ostream& out) const {
         out << "\n";
     }
     if (!any) out << "  ningún conflicto abierto\n";
+    // 3b (ADR 0063 §12.5): the distrust of each pair of houses with some, and the houses set aside.
+    const std::int64_t today = world_.days_elapsed();
+    for (const HouseGrudge& g : conflicts_->house_grudges()) {
+        if (g.until <= today) continue;
+        out << "  recelo entre las casas " << g.a << " y " << g.b << ": " << conflicts_->distrust_houses(g.a, g.b, today)
+            << " (parte del conflicto " << g.conflict << ", hasta el día " << g.until << ")\n";
+    }
+    for (const SetAside& a : conflicts_->set_aside_houses()) {
+        out << "  casa " << a.house << " apartada (conflicto " << a.conflict << ", " << a.members.size()
+            << " personas) hasta el día " << a.until << "\n";
+    }
     for (std::uint8_t n = 0; n < neighbour_code::kCount; ++n) {
         if (!neighbours_->exists(world_, n, world_.date().year)) continue;
         out << "  " << kNeighbourIds[n] << " («" << who[n].speech << "»): fama " << neighbours_->state(n).fame
