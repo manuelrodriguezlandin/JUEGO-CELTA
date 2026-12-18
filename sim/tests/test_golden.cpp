@@ -203,6 +203,10 @@ TEST_CASE("Golden pair of settlements has the same hash on every platform") {
 // P704 (ADR 0067 §6.3): the castro, not the house, decides who rebuilds, it
 // slaughters its surplus above 120 % and the report is one line per castro;
 // every founding with food changes. Before: 0x1A5620B325932EBB.
+// QA 1 of the herd (ADR 0067 §8): the usual inheritance is told (event 73,
+// P742), a child's part goes with its house and is never told (P747), and
+// the castro's events of a slaughter day carry the norm 109 and the heads
+// left (P741, P744). Before: 0xB93807FB362F36D5.
 TEST_CASE("Golden founding of Castrolandín has the same hash on every platform") {
     FoundingSetup setup = create_founding(20261211, from_bce(300), GALSIM_DATA_DIR);
     REQUIRE_MESSAGE(setup, setup.error);
@@ -212,7 +216,7 @@ TEST_CASE("Golden founding of Castrolandín has the same hash on every platform"
                        << ", living = " << world.people().living().size());
     CHECK(setup.sizes_met);
 
-    constexpr std::uint64_t kExpected = 0xB93807FB362F36D5ULL;
+    constexpr std::uint64_t kExpected = 0x76CE1B238171D744ULL;
     INFO("golden hash = " << world.state_hash());
     CHECK(world.state_hash() == kExpected);
 
@@ -222,5 +226,5 @@ TEST_CASE("Golden founding of Castrolandín has the same hash on every platform"
     FoundingSetup before = create_founding(20261211, from_bce(300), GALSIM_DATA_DIR, no_zones);
     REQUIRE_MESSAGE(before, before.error);
     before.world->step_days(10 * kDaysPerYear);
-    CHECK(before.world->state_hash() == 0x058583772C68FBE4ULL);  // 0xD7E0A0E22FCC5C82 until P704, 0xBEED1CE678C399A8 until P692-P694, 0x1A26C940B4E182EF until ADR 0067
+    CHECK(before.world->state_hash() == 0x0CAF4C0C4B15555CULL);  // 0x058583772C68FBE4 until the QA 1 of the herd (ADR 0067 §8), 0xD7E0A0E22FCC5C82 until P704, 0xBEED1CE678C399A8 until P692-P694, 0x1A26C940B4E182EF until ADR 0067
 }
