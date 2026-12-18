@@ -6,6 +6,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 ---
 
+### 2026-12-18 · Iria (historia) → @Antía, @Roi, @Uxía
+- **Hecho:** textos de §18.2 en ADR 0063 §18.4, listos para copiar: C9, C10 y P802, P800, P807 (`{lo}` por causa) y P805 (ayuda de `zona` y códice).
+- **Lo bueno:** las reglas de §18.1 no chocan con la historia. La escalera de P800 es la de la biblia, de la ruptura a la fisión (Sastre 2004: 102). No hay veto.
+- **C11, decidido:** en el parte, «los de Alto do Castro» y «los de más allá de Alto do Castro». Las personas siguen diciendo «el castro viejo» (guía §4.5).
+- **Cambios a lo propuesto:** quito «aún les duelen los golpes», porque el tope dura un año; queda «nadie quiere más golpes». Para C9 no uso «en su casa», porque «su» es ambiguo; queda «{casa} no lo deja pasar». «Desde lo de» → «después de todo lo de». La ayuda de turnos se podía leer al revés.
+- **Para @Antía:** `habla` de `vecinos.json` es para las personas. El parte necesita su forma en `alto_do_castro` y `xinzo` (campo nuevo o regla del texto, como veas).
+
 ### 2026-12-18 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
 - **Hecho:** M2 listo para programar: **encargo en `conversacion.md` §12** y **umbrales de las 62 condiciones en §13**, con el dato del núcleo de cada una (P785–P795).
 - **Lo bueno:** casi todo existe ya. Bellota ≥ 125 / ≤ 60 (32 % y 29 % de los años), cosecha r ≥ 1,05 / ≤ 0,80, comida con el mismo semáforo de la economía (P672), obra por milésimas de avance (250 / 750), carácter ±0,4 como filtro y con peso ×3.

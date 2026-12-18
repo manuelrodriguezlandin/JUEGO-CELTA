@@ -517,3 +517,27 @@ Sobre el informe de Uxía (`docs/qa/qa1-conflictos-dentro.md`, C1–C13). El rit
 - **Siguen cumpliendo:** CF1, CF2 (si ganado o trabajo se salen, recalibrar sus `_prob`), CF3 A, CF4, CF5, CF12, CF25 (el pastor niño ≥ 2× sigue: el rearme es por casa y no por edad), CF26; G7-3 no debe empeorar (menos «se va», menos vacas que salen).
 - **Coste:** CF20 sin subir más de 3 ns por persona-día (todo es por par o por casa, nunca persona contra población).
 - Las huellas del texto y de `galsim --agenda` cambian a propósito; la de oro, no.
+
+### 18.4 Textos de Iria (18-12-2026; §18.2, listos para copiar)
+
+Variables como en §12.5: `{casa}` la ofendida, `{casa2}` la señalada, ya con el nombre del día y `unique_name` (C2, C6). Todo es voz del juego (el parte, `gente`, la ayuda), no lo que dice una persona: por eso puede nombrar Alto do Castro (guía de habla §1 y §4.5). **Ninguna regla de §18.1 choca con la historia; no hay veto.** P800 sigue la escala que propone la biblia, de la ruptura a la fisión (`04-hierro-castreno/cooperacion-y-conflicto.md`, tabla «Escala de resolución» y §2.1; Sastre 2004: 102). Es **[RECONSTRUCCIÓN]**, igual que el resto de §12.5.
+
+1. **C11 · Vecinos en el parte.** Decido **«los de Alto do Castro»**: en el parte, `{fuera}` de `alto_do_castro` es «los de Alto do Castro» (sin contraer: «de Alto do Castro», nunca «del Alto»). El de Xinzo es **«los de más allá de Alto do Castro»**. Los demás siguen con su forma de §4.5 («los de abajo», «los del paso»…). En boca de una persona del castro (charlas), se sigue diciendo «el castro viejo»; esto no cambia la guía, que ya lo permite en la voz del juego. **Para Antía:** el campo `habla` de `vecinos.json` vale para las personas; el parte necesita su propia forma. Un campo `parte` en esos dos registros, o la regla en el texto, como prefieras (es dato y no diseño). La contracción «de/a el castro viejo» → «del/al» deja de hacer falta en esos dos.
+2. **C9 · Injuria cuando quien ofende es la cabeza de `{casa2}`** (o se llama igual que ella): «En {fiesta}, {persona} ofendió a {persona2}; {casa} no lo deja pasar.» Si no lo es, sigue la de §12.5 («{persona}, de {casa2}, ofendió…»). **No uso la de Uxía**, «y en su casa no lo dejan pasar», porque «su» puede ser la casa de quien ofende o la de quien recibe la ofensa.
+3. **C10 y P802 · Lo que se apaga tras una pelea.** Quito «aún les duelen los golpes»: el tope dura un año, y a los diez meses ya no duelen. La razón que se da es que nadie quiere otra pelea.
+   - Injuria nacida de la pelea (P727), cuando el peso de pelea pasa a «se apaga»: «{casa} y {casa2} dejaron estar lo que se dijeron en la pelea: nadie quiere más golpes.»
+   - Cualquier otra causa del mismo par dentro de `pelea_par_dias`: «{casa} y {casa2} dejaron estar {lo}: después de la pelea, nadie quiere más golpes.» (`{lo}` como en el punto 5).
+   - La injuria nacida de una pelea que se apaga sola (por su peso y no por el tope), para que no parezca la pelea misma (C10): «Lo que se dijeron {casa} y {casa2} en la pelea se ha quedado en nada.»
+4. **P800 · Se va.**
+   - Con ruptura previa del par: «Los de {casa2} se van a Alto do Castro, con los suyos: con {casa} ya no se hablaban, y no quieren seguir aquí.»
+   - Sin ella (apartar y pelea): «Los de {casa2} se van a Alto do Castro, con los suyos: después de todo lo de {casa}, ya no quieren seguir aquí.» Uso «después de todo lo de» y no «desde lo de»: con la escalera son varios pasos, no uno.
+5. **P807 · Apartar:** «Como {casa2} no quiso arreglar {lo} con {casa}, las demás casas la dejan aparte: nadie le echa una mano.» Según la causa, `{lo}` es:
+   - ganado: «lo del ganado»;
+   - lindes: «lo de la linde de {sitio}», con la contracción de §12.5;
+   - trabajo: «lo de los días que no dio» (como en la queja, «no ha dado sus días»; mejor que «los turnos»);
+   - injuria: «lo que se dijo en {fiesta}»;
+   - injuria de pelea: «lo que se dijeron en la pelea»;
+   - herencia: «lo del ganado de {muerto}» (mejor que «la herencia», que suena a escribano);
+   - leña: «lo de la leña».
+6. **P805 · Ayuda de `zona` y códice:** «Repartir turnos trae quejas: alguna casa dirá que otra no ha dado sus días.» La frase de §18.1 («quejas de quien da menos») se puede leer al revés: como que se queja la casa que da menos. En el códice: «Los turnos y las quejas contra quien no cumple vienen de las juntas de vecinos de Vilarinho da Furna, en los años cuarenta del siglo XX (Dias 1948). Es una analogía, no algo que se sepa del Hierro.» **[RECONSTRUCCIÓN]**
+7. **Comprobado:** ninguna lleva palabras de la lista de §3.8 de la guía, salvo Alto do Castro, que es voz del juego. Tampoco llevan «pleito», «juicio», «multa», «sentencia» ni «conflicto».
