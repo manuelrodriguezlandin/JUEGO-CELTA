@@ -553,7 +553,9 @@ int main(int argc, char** argv) {
     constexpr std::array<std::uint8_t, 6> kCausesA = {conflict_code::kCauseStrayCattle, conflict_code::kCauseBorders,
                                                       conflict_code::kCauseWork, conflict_code::kCauseInsults,
                                                       conflict_code::kCauseInheritance, conflict_code::kCauseTrespass};
-    constexpr std::array<double, 6> kTargetCauseA = {29, 18, 18, 18, 12, 6};
+    // P758: the inheritance at 2-8 % (centre 5, +-3); the others +-5.
+    constexpr std::array<double, 6> kTargetCauseA = {29, 18, 18, 18, 5, 6};
+    constexpr std::array<double, 6> kSpreadCauseA = {5, 5, 5, 5, 3, 5};
     constexpr std::array<std::uint8_t, 4> kCausesB = {conflict_code::kCauseStrayCattle, conflict_code::kCauseBorders,
                                                       conflict_code::kCauseTrespass, conflict_code::kCauseTheft};
     constexpr std::array<double, 4> kTargetCauseB = {42, 33, 8, 17};
@@ -582,7 +584,7 @@ int main(int argc, char** argv) {
         std::printf("  CF2 A (%lld): ", static_cast<long long>(na));
         for (std::size_t i = 0; i < kCausesA.size(); ++i) {
             const double v = pct(calm.a_cause[kCausesA[i]], na);
-            const bool fine = v >= kTargetCauseA[i] - 5 && v <= kTargetCauseA[i] + 5;
+            const bool fine = v >= kTargetCauseA[i] - kSpreadCauseA[i] && v <= kTargetCauseA[i] + kSpreadCauseA[i];
             cf2 = cf2 && fine;
             std::printf("%s %.1f (%.0f)%s · ", std::string(kConflictCauseIds[kCausesA[i]]).c_str(), v, kTargetCauseA[i], fine ? "" : " ✗");
         }

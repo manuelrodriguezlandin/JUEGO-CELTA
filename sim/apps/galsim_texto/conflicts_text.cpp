@@ -238,7 +238,9 @@ std::string TextGame::inside_conflict_line(const Event& e, const Conflict& c) co
                        plain_name(c.whom) + "; " + casa + " no lo deja pasar.";
             }
             case kCauseInheritance:
-                return capital(casa) + " dice que del ganado de " + person + " también le toca una parte, y se lo ha quedado " +
+                // The core always names the dead (c.who); only a hand-edited
+                // save could leave it empty: never «de alguien» (Iria).
+                return capital(casa) + " dice que del ganado " + (c.who != kNobody ? "de " + person : std::string("del difunto")) + " también le toca una parte, y se lo ha quedado " +
                        casa2 + ".";
             case kCauseTrespass:
                 if (!a) return capital(fuera) + " se quejan de que " + casa2 + " saca " + de(sitio) + " más de lo que le toca.";

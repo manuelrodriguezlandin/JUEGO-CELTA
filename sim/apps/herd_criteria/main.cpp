@@ -38,7 +38,8 @@
 //    stage 3a), every species per mouth over its level at the end: mean >=
 //    50 % and no game < 25 % (games left empty apart); shown, checked from
 //    stage 4 (P719). G7-3 (P719), checked: cattle mean >= 55 % and <= 3 % of
-//    the games < 25 %; sheep mean >= 80 % and none < 25 %. W1 and W2 are
+//    the games < 25 % (with the conflicts of stage 3b, P759, until stage 4:
+//    mean >= 60 %, the worst >= 15 % and <= 5 % of the games < 25 %); sheep mean >= 80 % and none < 25 %. W1 and W2 are
 //    galsim_conflict_criteria --anios 50 --comprobar.
 //  - G8 (P694): without neighbours, heads per mouth at the end between 80 %
 //    and 130 % of the level (mean of the games).
@@ -681,9 +682,18 @@ int main(int argc, char** argv) {
                          (n > 0 && mean >= 0.5 && low >= 0.25 ? "cumple" : "no cumple aún (etapa 4)"));
             // G7-3 (P719): what the claim of stage 3a fixes alone.
             if (k == food_code::kCattle) {
-                verdicts.emplace_back("G7-3 vacas por boca con reclamación (media >= 55 %, <= 3 partidas de 100 < 25 %)",
-                                      n > 0 && mean >= 0.55 &&
-                                          static_cast<double>(under) <= 0.03 * static_cast<double>(n));
+                if (g_no_conflicts) {
+                    verdicts.emplace_back("G7-3 vacas por boca con reclamación (media >= 55 %, <= 3 partidas de 100 < 25 %)",
+                                          n > 0 && mean >= 0.55 &&
+                                              static_cast<double>(under) <= 0.03 * static_cast<double>(n));
+                } else {
+                    // P759: with the conflicts of stage 3b, until the pursuit
+                    // (stage 4) brings it back to <= 3.
+                    verdicts.emplace_back("G7-3 vacas por boca con conflictos (media >= 60 %, la peor >= 15 %, <= 5 partidas de "
+                                          "100 < 25 %; provisional hasta la persecución, etapa 4)",
+                                          n > 0 && mean >= 0.60 && low >= 0.15 &&
+                                              static_cast<double>(under) <= 0.05 * static_cast<double>(n));
+                }
             }
             if (k == food_code::kSheep) {
                 verdicts.emplace_back("G7-3 ovejas por boca con reclamación (media >= 80 %, ninguna < 25 %)",
