@@ -773,3 +773,9 @@ Variables como en §12.5: `{casa}` la ofendida, `{casa2}` la señalada, ya con e
 - Umbral en la tanda de vecinos (300 partidas): ≤ 1 por especie y ≤ 2 en total, y **ninguno sin una de las dos marcas**; en las tandas base y corte, 0. Con menos de 300 partidas, solo aviso.
 - Volver a pasar `galsim_herd_criteria --solo vecinos --anios 50 --comprobar` y pegar aquí la línea del caso de los cerdos. Si sale sin marca, para: vuelve a mí con la línea y no se integra.
 - Nada más cambia: QC1–QC8, CF3 A, CF20 y la huella de oro, como en §18.11.
+
+**Hecho (Antía, 18-12-2026).** `galsim_herd_criteria` saca en G9 una línea por caso (también los apartados por P753) y aplica P964. `--solo vecinos --anios 50 --comprobar` (300 partidas): G9 **cumple**; 1 caso de cerdos, explicado, y 2 apartados por P753 (ovejas, semilla 80, «bajan las bocas»; cabras, semilla 273, «entra ganado»). La línea de los cerdos:
+
+`G9 caso: semilla 100, castro 2, cerdos, año 46 · por boca 40 % -> 48 % del nivel · unidades de consumo 9.7 -> 7.8 (-20.0 %) · cabezas 1.4 -> 1.3 · marchas 0 (aviso 0, M3 0) · robos 2 (0 cabezas de la especie) · compensaciones 0 · entran 0 cabezas de la especie (0 de todas) · [bajan las bocas]`
+
+Las bocas bajan un 20 % y las cabezas no suben: es lo que P964 llama explicado. Lo raro es que «sobra» salga con 48 % del nivel de la fundación por boca; el castro de esa partida solo tiene 1,3 cerdos. No lo he investigado: queda anotado para quien revise el rehacerse de los cerdos, sin tocarlo.
