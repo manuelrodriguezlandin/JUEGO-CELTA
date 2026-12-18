@@ -17,6 +17,7 @@
 #include "galsim/life.hpp"
 #include "galsim/naming.hpp"
 #include "galsim/needs.hpp"
+#include "galsim/conflicts.hpp"
 #include "galsim/neighbours.hpp"
 #include "galsim/prestige.hpp"
 #include "galsim/zones.hpp"
@@ -38,6 +39,7 @@ struct CastroSetup {
     ZonesSystem* zones = nullptr;            // Owned by the world; on from the first zone or errand order (ADR 0055).
     PrestigeSystem* prestige = nullptr;      // Owned by the world; on only where enabled (ADR 0062).
     NeighbourSystem* neighbours = nullptr;   // Owned by the world; on only where enabled (ADR 0063).
+    ConflictSystem* conflicts = nullptr;     // Owned by the world; on only where enabled (ADR 0063 §11).
     SettlementId settlement = kNoSettlement; // Home of the founders (none if founders == 0).
     std::string error;                       // Human-readable reason on failure.
     explicit operator bool() const noexcept { return demography != nullptr; }
@@ -136,6 +138,10 @@ struct FoundingOptions {
     // The neighbours of the founded castro and their cattle thefts (ADR 0063
     // stage 2). Off by default so that the hashes of before stay; needs the food.
     bool neighbours = false;
+    // The conflicts of the thefts (ADR 0063 stage 3a): claims, outcomes,
+    // revenge, distrust. Off by default so that the hashes of before stay;
+    // needs the neighbours.
+    bool conflicts = false;
     std::uint8_t forced_first_year = food_code::kAnyYear;
     std::uint32_t forced_first_events = 0;
     std::string mother_name = "Alto do Castro";
@@ -156,6 +162,7 @@ struct FoundingSetup {
     ZonesSystem* zones = nullptr;            // Owned by the world; on for `founded` if options.zones (or from the first zone order).
     PrestigeSystem* prestige = nullptr;      // Owned by the world; on for `founded` if options.prestige (El común).
     NeighbourSystem* neighbours = nullptr;   // Owned by the world; on for `founded` if options.neighbours.
+    ConflictSystem* conflicts = nullptr;     // Owned by the world; on for `founded` if options.conflicts.
     SettlementId mother = kNoSettlement;
     SettlementId founded = kNoSettlement;
     std::int64_t start_day = 0;   // Day of the departure: the game starts here.

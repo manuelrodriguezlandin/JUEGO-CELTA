@@ -179,7 +179,11 @@
       "entrega": "C1",
       "certeza": "equilibrio",
       "documento": "docs/diseno/conflictos.md",
-      "nota": "Se apaga solo: recelo leve, 1–3 años. Reparto: objetivo de §5.2 sin jugador (P562). Recelo que deja (0–100): confirmado por Roi (P665); el recelo entre las mismas dos partes se suma, con tope 100 sobre §5.4."
+      "nota": "Se apaga solo: recelo leve, 1–3 años. Reparto: objetivo de §5.2 sin jugador (P562). Recelo que deja (0–100): confirmado por Roi (P665); el recelo entre las mismas dos partes se suma, con tope 100 sobre §5.4. «ajuste»: calibración por escala del peso base de cada paso para que, con los factores de §5.3 encendidos, el total dé §5.2 (CF3; ADR 0063 §11.1, etapa 3a; equilibrio medido con galsim_conflict_criteria).",
+      "ajuste": {
+        "B": 0.74,
+        "C": 0.74
+      }
     },
     {
       "id": "arreglo",
@@ -195,7 +199,11 @@
       "entrega": "C1",
       "certeza": "equilibrio",
       "documento": "docs/diseno/conflictos.md",
-      "nota": "Arreglo entre las casas. Reparto: objetivo de §5.2 sin jugador (P562). Recelo que deja (0–100): confirmado por Roi (P665); el recelo entre las mismas dos partes se suma, con tope 100 sobre §5.4."
+      "nota": "Arreglo entre las casas. Reparto: objetivo de §5.2 sin jugador (P562). Recelo que deja (0–100): confirmado por Roi (P665); el recelo entre las mismas dos partes se suma, con tope 100 sobre §5.4. «ajuste»: calibración por escala del peso base de cada paso para que, con los factores de §5.3 encendidos, el total dé §5.2 (CF3; ADR 0063 §11.1, etapa 3a; equilibrio medido con galsim_conflict_criteria).",
+      "ajuste": {
+        "B": 1.4,
+        "C": 2.2
+      }
     },
     {
       "id": "compensacion",
@@ -211,7 +219,11 @@
       "entrega": "C1",
       "certeza": "equilibrio",
       "documento": "docs/diseno/conflictos.md",
-      "nota": "Mediación y compensación (o deslinde). Reparto: objetivo de §5.2 sin jugador (P562). Recelo que deja (0–100): confirmado por Roi (P665); el recelo entre las mismas dos partes se suma, con tope 100 sobre §5.4."
+      "nota": "Mediación y compensación (o deslinde). Reparto: objetivo de §5.2 sin jugador (P562). Recelo que deja (0–100): confirmado por Roi (P665); el recelo entre las mismas dos partes se suma, con tope 100 sobre §5.4. «ajuste»: calibración por escala del peso base de cada paso para que, con los factores de §5.3 encendidos, el total dé §5.2 (CF3; ADR 0063 §11.1, etapa 3a; equilibrio medido con galsim_conflict_criteria).",
+      "ajuste": {
+        "B": 1.23,
+        "C": 1.19
+      }
     },
     {
       "id": "juramento",
@@ -226,7 +238,10 @@
       "entrega": "C1",
       "certeza": "equilibrio",
       "documento": "docs/diseno/conflictos.md",
-      "nota": "Juramento ante testigos: cerrado, con recelo. Reparto: objetivo de §5.2 sin jugador (P562). Recelo que deja (0–100): confirmado por Roi (P665); el recelo entre las mismas dos partes se suma, con tope 100 sobre §5.4."
+      "nota": "Juramento ante testigos: cerrado, con recelo. Reparto: objetivo de §5.2 sin jugador (P562). Recelo que deja (0–100): confirmado por Roi (P665); el recelo entre las mismas dos partes se suma, con tope 100 sobre §5.4. «ajuste»: calibración por escala del peso base de cada paso para que, con los factores de §5.3 encendidos, el total dé §5.2 (CF3; ADR 0063 §11.1, etapa 3a; equilibrio medido con galsim_conflict_criteria).",
+      "ajuste": {
+        "B": 0.5
+      }
     },
     {
       "id": "apartar",
@@ -256,7 +271,11 @@
       "entrega": "C1",
       "certeza": "equilibrio",
       "documento": "docs/diseno/conflictos.md",
-      "nota": "Pelea o represalia: abre otro conflicto. Reparto: objetivo de §5.2 sin jugador (P562). Recelo que deja (0–100): confirmado por Roi (P665); el recelo entre las mismas dos partes se suma, con tope 100 sobre §5.4."
+      "nota": "Pelea o represalia: abre otro conflicto. Reparto: objetivo de §5.2 sin jugador (P562). Recelo que deja (0–100): confirmado por Roi (P665); el recelo entre las mismas dos partes se suma, con tope 100 sobre §5.4. «ajuste»: calibración por escala del peso base de cada paso para que, con los factores de §5.3 encendidos, el total dé §5.2 (CF3; ADR 0063 §11.1, etapa 3a; equilibrio medido con galsim_conflict_criteria).",
+      "ajuste": {
+        "B": 1.04,
+        "C": 1.0
+      }
     },
     {
       "id": "ruptura",
@@ -272,7 +291,11 @@
       "entrega": "C1",
       "certeza": "equilibrio",
       "documento": "docs/diseno/conflictos.md",
-      "nota": "Ruptura: no se ayudan ni se casan. Reparto: objetivo de §5.2 sin jugador (P562). Recelo que deja (0–100): confirmado por Roi (P665); el recelo entre las mismas dos partes se suma, con tope 100 sobre §5.4."
+      "nota": "Ruptura: no se ayudan ni se casan. Reparto: objetivo de §5.2 sin jugador (P562). Recelo que deja (0–100): confirmado por Roi (P665); el recelo entre las mismas dos partes se suma, con tope 100 sobre §5.4. «ajuste»: calibración por escala del peso base de cada paso para que, con los factores de §5.3 encendidos, el total dé §5.2 (CF3; ADR 0063 §11.1, etapa 3a; equilibrio medido con galsim_conflict_criteria).",
+      "ajuste": {
+        "B": 1.02,
+        "C": 1.12
+      }
     },
     {
       "id": "se_va",
@@ -1045,6 +1068,42 @@
       "certeza": "equilibrio",
       "documento": "docs/diseno/conflictos.md",
       "nota": "Muertes violentas por mil personas y año (30a): margen de calibración, no dato medido; base [RECONSTRUCCIÓN] débil en crisis-demograficas.md §4. Se resta del fondo como P403."
+    },
+    {
+      "id": "devolucion_pelea",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.5,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "Parte de lo robado que vuelve cuando el robo acaba en pelea (la casa robada y sus parientes van a por lo suyo), redondeando hacia arriba por especie: con una sola cabeza vuelve entera (P711; ADR 0063 §11.1)."
+    },
+    {
+      "id": "compensacion_robo_menores",
+      "tipo": "parametro",
+      "unidad": "cabezas",
+      "valor": 1,
+      "certeza": "equilibrio",
+      "documento": "docs/historia/04-hierro-castreno/cooperacion-y-conflicto.md",
+      "nota": "Cabezas menores que se dan por la ofensa además de devolver todo lo robado en una compensación: siempre una cantidad fija, nunca un múltiplo de lo robado (P711; Iria, 18-12). [RECONSTRUCCIÓN], analogía lejana con Tácito, Germ. 12; nada del Noroeste (biblia §9.4 bis)."
+    },
+    {
+      "id": "regalo_mediador_dias",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 1,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Días de comida de la casa que se queja que se regalan al vecino que media; salen del castro (P716; §8.2)."
+    },
+    {
+      "id": "hambre_robado",
+      "tipo": "parametro",
+      "unidad": "hambre",
+      "valor": 5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Hambre que suma un vecino robado por otro hasta la siega si no le devuelven ni le compensan (P717; §8.4)."
     }
   ]
 }

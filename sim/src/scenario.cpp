@@ -29,6 +29,7 @@ struct CastroData {
     std::optional<PrestigeData> prestige;
     std::optional<NeighbourData> neighbours;
     std::optional<WarData> war;
+    std::optional<ConflictData> conflicts;
     std::string error;
 };
 
@@ -117,8 +118,14 @@ CastroData load_castro_data(const std::string& data_dir) {
         data.error = war.error;
         return data;
     }
+    ConflictLoadResult conflicts = load_conflicts(data_dir + "/conflictos.json");
+    if (!conflicts) {
+        data.error = conflicts.error;
+        return data;
+    }
     data.neighbours = std::move(neighbours.data);
     data.war = std::move(war.data);
+    data.conflicts = std::move(conflicts.data);
     data.zones = std::move(zones.data);
     data.needs = std::move(needs.data);
     data.construction = std::move(construction.data);
@@ -187,6 +194,11 @@ CastroSetup add_castro_systems(World& world, const CastroData& data) {
     setup.neighbours = static_cast<NeighbourSystem*>(
         world.add_system(std::make_unique<NeighbourSystem>(*data.neighbours, *data.war, setup.food)));
     setup.food->set_neighbours(setup.neighbours);
+    // The conflicts (ADR 0063 stage 3a), the last: no state until enabled.
+    setup.conflicts = static_cast<ConflictSystem*>(world.add_system(std::make_unique<ConflictSystem>(
+        *data.conflicts, setup.food, setup.neighbours, setup.assembly, setup.demography)));
+    setup.neighbours->set_conflicts(setup.conflicts);
+    setup.food->set_conflicts(setup.conflicts);
     return setup;
 }
 
@@ -408,6 +420,8 @@ FoundingSetup create_founding(std::uint64_t seed, std::int32_t start_year, const
         }
         // The neighbours (ADR 0063 stage 2): they need the food to steal from.
         if (options.neighbours && options.food) systems.neighbours->enable(world, founded, mother);
+        // The conflicts (ADR 0063 stage 3a): they need the neighbours.
+        if (options.conflicts && systems.neighbours->enabled()) systems.conflicts->enable(world, founded);
         result.world.emplace(std::move(world));
         result.demography = systems.demography;
         result.naming = systems.naming;
@@ -422,6 +436,7 @@ FoundingSetup create_founding(std::uint64_t seed, std::int32_t start_year, const
         result.zones = systems.zones;
         result.prestige = systems.prestige;
         result.neighbours = systems.neighbours;
+        result.conflicts = systems.conflicts;
         result.mother = mother;
         result.founded = founded;
         result.start_day = result.world->days_elapsed();

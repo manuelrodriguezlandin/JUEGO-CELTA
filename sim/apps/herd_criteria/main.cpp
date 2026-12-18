@@ -33,9 +33,12 @@
 //    was left to 90 % of the level in <= 11 years the cattle, <= 6 the sheep,
 //    <= 2 the goats and <= 1 the pigs, and at 90 % in <= 20, 12, 3 and 2; no
 //    house grows in a year more than its crecimiento_maximo + 0.5 points.
-//  - G7 (P694, P706): with the neighbours, every species per mouth over its
-//    level at the end: mean >= 50 % and no game < 25 % (games left empty
-//    apart). W1 and W2 are galsim_conflict_criteria --anios 50 --comprobar.
+//  - G7 (P694, P706): with the neighbours (and their conflicts, ADR 0063
+//    stage 3a), every species per mouth over its level at the end: mean >=
+//    50 % and no game < 25 % (games left empty apart); shown, checked from
+//    stage 4 (P719). G7-3 (P719), checked: cattle mean >= 55 % and <= 3 % of
+//    the games < 25 %; sheep mean >= 80 % and none < 25 %. W1 and W2 are
+//    galsim_conflict_criteria --anios 50 --comprobar.
 //  - G8 (P694): without neighbours, heads per mouth at the end between 80 %
 //    and 130 % of the level (mean of the games).
 //  - G9 (P708): in no set does a castro go, in a species, from "rebuilds" to
@@ -163,9 +166,12 @@ double ledger_weight(const HerdLedger::Heads& a) {
     return w;
 }
 
+bool g_no_conflicts = false;  // --sin-conflictos: the neighbours of stage 2 alone, to compare
+
 bool play(std::uint64_t seed, std::int32_t years, Mode mode, Game& g) {
     FoundingOptions options;
     options.neighbours = mode == Mode::kNeighbours;  // the thefts are a cause (ADR 0063)
+    options.conflicts = mode == Mode::kNeighbours && !g_no_conflicts;  // and the claim brings some back (stage 3a, G7-3)
     FoundingSetup setup = create_founding(seed, from_bce(300), GALSIM_DATA_DIR, options);
     if (!setup) {
         std::fprintf(stderr, "semilla %llu: %s\n", static_cast<unsigned long long>(seed), setup.error.c_str());
@@ -463,10 +469,12 @@ int main(int argc, char** argv) {
             check = true;
         } else if (a == "--vecinos") {
             only_neighbours = true;
+        } else if (a == "--sin-conflictos") {
+            g_no_conflicts = true;
         } else if (a == "--solo" && i + 1 < argc) {
             only = argv[++i];
         } else {
-            std::fprintf(stderr, "uso: galsim_herd_criteria [--semillas N] [--anios Y] [--comprobar] [--vecinos] "
+            std::fprintf(stderr, "uso: galsim_herd_criteria [--semillas N] [--anios Y] [--comprobar] [--vecinos] [--sin-conflictos] "
                                  "[--solo base|vecinos|corte]\n");
             return 2;
         }
@@ -493,6 +501,7 @@ int main(int argc, char** argv) {
         ok = ok && pass;
     };
     std::vector<std::pair<std::string, bool>> verdicts;
+    std::vector<std::string> g7;  // shown only (stage 4)
     std::int64_t total_rebounds = 0;
     const auto add_rebounds = [&total_rebounds](const std::vector<Game>& games) {
         const std::array<std::int64_t, kS> r = rebounds(games);
@@ -564,8 +573,19 @@ int main(int argc, char** argv) {
             mean = n > 0 ? mean / static_cast<double>(n) : 0.0;
             if (n == 0) low = 0.0;
             std::printf(" %s %.0f · %.0f · %lld;", kNames[k], 100.0 * mean, 100.0 * low, static_cast<long long>(under));
-            verdicts.emplace_back(std::string("G7 con vecinos, ") + kNames[k] + " por boca (media >= 50 %, ninguna < 25 %)",
-                                  n > 0 && mean >= 0.5 && low >= 0.25);
+            // G7 whole waits for stage 4 (P719): shown, not checked.
+            g7.push_back(std::string("G7 con vecinos, ") + kNames[k] + " por boca (media >= 50 %, ninguna < 25 %): " +
+                         (n > 0 && mean >= 0.5 && low >= 0.25 ? "cumple" : "no cumple aún (etapa 4)"));
+            // G7-3 (P719): what the claim of stage 3a fixes alone.
+            if (k == food_code::kCattle) {
+                verdicts.emplace_back("G7-3 vacas por boca con reclamación (media >= 55 %, <= 3 partidas de 100 < 25 %)",
+                                      n > 0 && mean >= 0.55 &&
+                                          static_cast<double>(under) <= 0.03 * static_cast<double>(n));
+            }
+            if (k == food_code::kSheep) {
+                verdicts.emplace_back("G7-3 ovejas por boca con reclamación (media >= 80 %, ninguna < 25 %)",
+                                      n > 0 && mean >= 0.8 && under == 0);
+            }
         }
         std::printf("\n");
         add_rebounds(games);
@@ -629,6 +649,7 @@ int main(int argc, char** argv) {
     }
     verdicts.emplace_back("G9 ningún castro pasa de «se rehace» a «sobra» al otoño siguiente (0 casos)", total_rebounds == 0);
     if (!check) return 0;
+    for (const std::string& line : g7) std::printf("%s\n", line.c_str());
     for (const auto& [name, pass] : verdicts) verdict(name, pass);
     return ok ? 0 : 1;
 }
