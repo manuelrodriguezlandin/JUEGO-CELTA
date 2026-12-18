@@ -417,7 +417,7 @@ Lo que Antía necesita para G1, junto con C1 de [`conflictos.md`](conflictos.md)
 | **Encuentro** | **Pelear** · **Hablar** (con Alto do Castro o un vecino cercano: devuelven la mitad o más) · **Asustarlos** (si sois 1,5 veces más: huyen dejando el ganado con un 60 %) · **Dejarlo** | Lo decide quien encabeza, con su carácter | Sí |
 | **Cuentas** | Lo de C1: reclamar, compensación, rescate, fama | El conflicto sigue su curso | Según su peso |
 
-- **Alcanzarlos** (propuesta): 80 % saliendo ya, −20 puntos por cada franja de retraso, −1 punto por cada 3 minutos de distancia del vecino; nunca por debajo del 10 % ni por encima del 90 %. El ganado va despacio: lejos, gana el que tarda.
+- **Alcanzarlos** (P763, sustituye la de P608): 60 % saliendo ya, −25 puntos por cada franja de retraso y hasta +25 cuanto más lejos esté su tierra (todo a partir de 2 h); nunca por debajo del 10 % ni por encima del 90 %. El ganado va a medio paso: manda la ventaja que llevan, y lejos hay más camino para alcanzarlos. Encargo completo de la etapa 4: ADR 0063 §16.
 - **Quien encabeza la partida:** de los que salen, el de más prestigio de persona (27a); hasta que lo haya, el hombre de 25–45 con más nivel de caza y, a igualdad, el de la casa robada. Si es tu persona, decides tú las tarjetas.
 
 **3. El choque resuelto** (núcleo, determinista, flujo propio; el mismo que usará la vista táctica en G3):
@@ -473,7 +473,7 @@ Lo que Antía necesita para G1, junto con C1 de [`conflictos.md`](conflictos.md)
 | Pedir ir: tope | 60 % | 40–70 % | Equilibrio (P596) | Ídem |
 | Pedir ir sin jugador (la más audaz con caza ≥ 5) | 5 % por partida | 2–10 % | Equilibrio (P596) | Ídem |
 | Detección de un robo: base · Atentos · pastor con el ganado · dentro del recinto | 30 % · +30 · +20 · 70 % | — | Equilibrio (P608) | Sin fuente |
-| Alcanzar a los ladrones saliendo ya | 80 %, −20 por franja de retraso | 10–90 % | Equilibrio (P608) | Sin fuente |
+| Alcanzar a los ladrones | 60 %, −25 por franja de retraso, +25 si su tierra está a 2 h o más (P763 sustituye la regla de distancia de P608) | 10–90 % | Equilibrio (P608, P763) | Sin fuente |
 | Ladrones en un robo de ganado | 2–6 | 1–8 | Equilibrio | Sin base; menor que una incursión |
 | Intentos de robo por año, castros emparentados | < 0,05 | 0–0,1 | Equilibrio, sin base | `cooperacion-y-conflicto.md` §9.7 (Iria); 23a; P573 |
 | Intentos de robo por año, vecinos de la comarca sin mucho parentesco | 0,1–0,2 | 0,05–0,3 | Equilibrio, sin base | Ídem |

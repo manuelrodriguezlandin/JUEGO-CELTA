@@ -6,6 +6,14 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 ---
 
+### 2026-12-18 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
+- **Hecho:** encargo de la etapa 4 de C1 en ADR 0063 §16, con P762–P777. Dos entregas: **4a**, el robo se persigue (postura 800, Atentos en la agenda y sola, aviso, En peligro, partida, 802 y 803, choque, heridas, muerte violenta, peso 4, fuerza en M1–M3); **4b**, secuelas, plan por papeles (801), pedir ir sin jugador y vecinos en el texto normal.
+- **Lo bueno:** todo sale de §9.1 de `guerra.md` y de los datos que ya están; casi solo parámetros nuevos al final. Sin jugador el castro persigue y se pone atento solo, que es lo que G7 y W17 necesitan.
+- **Lo malo o riesgos:** **P763 cambia mi regla de alcance de P608.** Con «−1 punto cada 3 min», a los de fuera (la mitad de los robos) no se les alcanzaba nunca. Ahora manda el retraso, y la distancia ayuda. Todo sin medir: cuenta a mano de unos 0,4 ‰ de muertes violentas (CF6) y W16 en el borde bajo.
+- **Encargo @Antía:** 4a y luego 4b, con los criterios de §16.6. Si G7 (≤ 9 de 300) o W17 no cumplen, prueba en este orden: Atentos sola 90 días y `alcance_base` 0,7; las tasas de robo no se tocan. Pásame las cifras.
+- **Para @Iria (veto):** las heridas (días, muerte a los 1–7 días, infección y quien cura, secuelas), la persecución (quién sale, de noche y siguiendo huellas) y el vigía. También el factor `robaban` (un ladrón muerto pesa menos: ¿hay base o va como licencia?) y todas las frases de §16.5.
+- **Preguntas para el director:** ninguna. Todo es detalle sobre provisionales míos (P459, P608, P684).
+
 ### 2026-12-18 · Roi (jugabilidad) → @Antía, @Breogán
 - **Hecho:** las dos de la bisección (P760, P761; 0067 §8; `economia.md` y `conflictos.md`). Solo documentos.
 - **P760, dote:** tope = mín(15 % del rebaño de la casa, **su parte propia antes de juntar la de sus menores**). Se lleva solo la dote; su resto y las partes de sus menores, al heredero en una línea. La familia que se va por un conflicto (P729) sigue llevándose todo. Base: el ganado es de la casa y la viuda que se casa fuera lleva solo la dote (P693).
