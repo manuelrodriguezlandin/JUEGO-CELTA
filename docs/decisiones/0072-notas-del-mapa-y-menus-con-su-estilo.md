@@ -36,3 +36,7 @@ Lo que hoy se tiene por «estilo celta» (los nudos entrelazados) es arte irland
 ## Licencia aprobada (18-12, tarde)
 
 9. **Decoración de piedra y oro en los menús como licencia creativa.** Esos motivos son de los siglos II a. C.–I d. C. y del sur, posteriores al inicio de la partida (300 a. C.); solo adornan el marco del juego, no el mundo. Pregunta del estudio con dos opciones (a, usarla como licencia explicada en el códice ★; b, solo adornos anteriores al 300 a. C.). El director: «si puedes usar la decoracion de piedra y oro» → a. Queda explicada en el códice (`codice/los-adornos-de-la-interfaz.md`, «Licencias creativas»).
+
+## Portada elegida (18-12, tarde)
+
+10. **Portada a sangre** (camino 1 de `diseno/menus.md` §23.3: la imagen a pantalla completa y el menú en una hoja de papel a la izquierda), **sin la cinta «Alto do Castro»** de abajo a la derecha. El director: «Me gusta el primero que mandaste, la pantalla completa. Lo único que quitaría es el icono de Alto Castro. Allá abajo lo quitaría. Y nada, por ahora es suficiente.» Los caminos 2 y 3 quedan en la maqueta solo para comparar. Los menús se dan por buenos por ahora.

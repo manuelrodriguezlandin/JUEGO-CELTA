@@ -5474,7 +5474,7 @@ fromHash();
     if(!isS1&&!scr.classList.contains('p13d'))return;
     const cs=getComputedStyle(lam),x=parseFloat(cs.left),y=parseFloat(cs.top),w=Math.round(parseFloat(cs.width)),h=Math.round(parseFloat(cs.height));
     const ct=(lam.dataset.cart||'').split('|')[0],big=h>700,seed=11+17*(k++);
-    if(P==='1'){if(isS1)cinta(lam.parentNode,1600-44-110,900-40,ct);return;}
+    if(P==='1')return;   // 0072 §10: the director chose this way, without the «Alto do Castro» ribbon
     const ins=Math.round((big?46:28)),disp=Math.round((big?170:110)),soft=Math.round(big?16:10);
     const box=(c)=>{const d=document.createElement('div');d.className=c;Object.assign(d.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px',
       backgroundImage:cs.backgroundImage,backgroundPosition:cs.backgroundPosition});lam.before(d);return d;};
