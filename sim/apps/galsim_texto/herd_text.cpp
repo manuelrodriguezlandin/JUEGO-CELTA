@@ -104,10 +104,12 @@ std::string state_word(const HerdView& v, std::size_t k) {
     return pig ? "los justos" : "las justas";
 }
 
-// «15-X»: a slaughter day as Roi wrote it (P754).
+// «15 de octubre»: a slaughter day (P754), written out as in the rest of the
+// report (zones_text.cpp) instead of the design notes' «15-X».
 std::string short_date(std::int32_t day_of_year) {
-    constexpr const char* kRoman[12] = {"I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"};
-    return std::to_string(day_of_month(day_of_year)) + "-" + kRoman[month_of(day_of_year)];
+    constexpr const char* kMonths[12] = {"enero", "febrero", "marzo",      "abril",   "mayo",      "junio",
+                                         "julio", "agosto",  "septiembre", "octubre", "noviembre", "diciembre"};
+    return std::to_string(day_of_month(day_of_year)) + " de " + kMonths[month_of(day_of_year)];
 }
 
 // «Las vacas y las ovejas» (P754): the plural article agrees with each species.

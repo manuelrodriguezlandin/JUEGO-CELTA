@@ -740,9 +740,9 @@ TEST_CASE("The herd after its QA 1: ganado, gente, the assembly, one line per sl
     const std::string after_title = probe.substr(probe.find('\n') + 1, probe.find('\n', probe.find('\n') + 1) - probe.find('\n') - 1);
     CHECK((after_title.find("El castro tiene") != std::string::npos || after_title.find("alcanza") != std::string::npos ||
            after_title.find("le sobran") != std::string::npos || after_title.find("están al límite") != std::string::npos));
-    // P754: a species at the limit says so, with the slaughter day as «15-X».
+    // P754: a species at the limit says so, with the slaughter day written out («15 de octubre»).
     if (after_title.find("al límite para tanta gente") != std::string::npos) {
-        CHECK(after_title.find("si de aquí al 15-X nace, se casa o muere alguien, puede que haya que guardar crías.") !=
+        CHECK(after_title.find("si de aquí al 15 de octubre nace, se casa o muere alguien, puede que haya que guardar crías.") !=
               std::string::npos);
     }
     // P741: with «Sacrificar más» the castro does not say it keeps its young.
