@@ -100,7 +100,7 @@
 |---|---|---|---|
 | Se apaga | No vuelve nada; lo robado pasa a ser suyo | −10 | Recelo 10 |
 | Arreglo | **Vuelve todo** lo robado | +10 | — |
-| Compensación | **Vuelve todo** y **1 cabeza menor más** (`compensacion_robo_menores`, nueva, 1) | +10 | Recelo 5 |
+| Compensación | **Vuelve todo** y **1 cabeza menor más** por la ofensa (`compensacion_robo_menores`, nueva, 1; [RECONSTRUCCIÓN], analogía lejana con Tácito, *Germ.* 12; Iria, 18-12, biblia `cooperacion-y-conflicto.md` §9.4 bis) | +10 | Recelo 5 |
 | Juramento | No vuelve nada | 0 (reclamamos) | Recelo 15 |
 | Pelea (represalia) | **Vuelve la mitad**, redondeando hacia arriba (`devolucion_pelea`, nueva, 0,5) | +10 | Recelo 40; abre la venganza del vecino (P715) |
 | Ruptura | No vuelve nada | −10 | Recelo 70; su cuenta sigue abierta 1–3 años, con el robo ×`robo_cuentas` (P714) |
@@ -143,14 +143,19 @@
 
 - **Los vecinos siguen apagados en el texto normal hasta la etapa 4** (P684): que te roben sin poder perseguir ni intervenir no es un juego. La 3a se ve con `galsim_texto --pruebas` y los vecinos encendidos (la opción que elija Antía), y en la guía de demostración interna.
 - **El parte**, sin cortar el tiempo (los cortes son de la etapa 7), da una línea al abrirse un conflicto y otra al cerrarse. Las frases van a Iria, con la guía de habla: solo «los de abajo», «los del paso»… y nunca los nombres del mapa.
-  - Al abrirse: «La casa de Burnus reclama a los de abajo las dos vacas que se llevaron».
-  - Se apaga: «Lo de las vacas de Burnus se queda así: no han vuelto».
-  - Arreglo: «Los de abajo devolvieron a Burnus sus dos vacas; lo hablaron los parientes».
-  - Compensación: «Los de abajo devolvieron las dos vacas a Burnus y dieron una oveja por la ofensa» (+ «… con los del paso de por medio», si medió un vecino).
-  - Juramento: «Los de abajo juraron que no fueron ellos; las vacas no han vuelto».
-  - Pelea: «Los mozos de Burnus fueron a por ellas y trajeron una de las dos. Los de abajo no lo olvidarán».
-  - Ruptura: «Con los de abajo ya no se habla: no devolvieron las vacas».
-  - Venganza pagada: «La casa de Burnus dio una vaca a los de abajo por lo de la represalia».
+  - **Revisadas por Iria (18-12-2026).** Variables: `{casa}` = «la casa de» + quien la encabeza (puede ser una mujer); `{fuera}`, la forma de la guía §4.5; `{lo}` = lo robado con número y especie («la vaca», «las dos vacas», «las tres ovejas»), y `{los}`/`{las}`, el pronombre que concuerda; `{menor}` = la cabeza menor con su artículo («una oveja», «una cabra», «un cerdo»). Con una sola cabeza, la pelea la recupera entera (la mitad redondeada hacia arriba): va su propia frase. La primera letra de la línea, en mayúscula («Los de abajo…»). Ninguna lleva «represalia», «multa», «pleito», «juicio», «sentencia» ni «indemnización» (palabras de juristas o de otra época; guía §2).
+  - Al abrirse: «{casa} reclama a {fuera} {lo} que se llevaron.»
+  - Se apaga: «Lo de {lo} de {casa} se queda así: no han vuelto.»
+  - Arreglo: «{fuera} devolvieron a {casa} {lo}; lo hablaron los parientes.»
+  - Compensación: «{fuera} devolvieron {lo} a {casa} y dieron {menor} por la ofensa.» Si medió un vecino, en vez de «por la ofensa»: «…{menor} por la ofensa, con {mediador} de por medio.»
+  - Mediación (suceso 61, al ofrecerse): «{mediador} se ofrecen a hablar entre {casa} y {fuera}.»
+  - Juramento: «{fuera} juraron que no fueron ellos; {lo} no han vuelto.» (Con una cabeza: «no ha vuelto».)
+  - Pelea, con más de una cabeza: «Los de {casa} y sus parientes fueron a por {las} y trajeron {n_vuelven} de {n_robadas}. {fuera} no lo olvidarán.» Con una: «Los de {casa} y sus parientes fueron a por ella y la trajeron. {fuera} no lo olvidarán.»
+  - Ruptura: «Con {fuera} ya no hay trato: no devolvieron {lo}.»
+  - Venganza, al abrirse: «{fuera} reclaman a {casa} por los golpes de cuando fueron a por {lo}.»
+  - Venganza pagada: «{casa} dio {pago} a {fuera} por los golpes de cuando fueron a por {lo}.» Si no llegó (P721): «…; no tenían con qué pagarlo todo.»
+  - Entre vecinos (noticia, sin nombres de casa): «Dicen que {fuera} se llevaron ganado de {fuera2}.»
+  - Marca del códice: los desenlaces y lo que mueven son **[RECONSTRUCCIÓN]** (biblia `cooperacion-y-conflicto.md` §9.4 y §9.4 bis); la cabeza «por la ofensa», analogía lejana (Tácito, *Germ.* 12), nada del Noroeste.
 - **`--pruebas`:** un bloque «cuentas» con id, partes, causa, peso, momento, día del vencimiento y los pesos exactos del paso siguiente; y, por vecino, fama, recelo y cuentas abiertas.
 
 ### 11.5 Criterios de la 3a (`galsim_conflict_criteria --semillas 200 --anios 10 --comprobar`, salvo donde se dice)

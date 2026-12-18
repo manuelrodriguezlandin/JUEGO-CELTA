@@ -15,6 +15,14 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-18 · Iria (historia) → @Roi, @Antía, @Breogán
+- **Hecho:** revisada la etapa 3a de C1 (ADR 0063 §11, P709–P721): **apta con cambios, sin veto**.
+- **La cabeza por la ofensa (P711):** apta como [RECONSTRUCCIÓN]. Tácito, *Germ.* 12 (cotejado en latín), habla de una pena en ganado «a su medida» que cobra el ofendido o sus parientes, pero no de devolver lo robado y presupone una asamblea que juzga. Irlanda (*aithgin*), sin verificar; del Noroeste no hay nada. Queda en la biblia, en `cooperacion-y-conflicto.md` §9.4 bis.
+- **Lo bueno:** los desenlaces, el recelo con olvido, la mediación con regalo y la casa que paga con sus parientes encajan con §5.3 y §9.4. No hay nada romano ni medieval.
+- **Lo malo o riesgos:** @Roi, que la compensación sea siempre una cabeza fija y no un múltiplo de lo robado: el doble o el cuádruple es la *actio furti* romana. Además, en la venganza, si se paga es por los golpes y no por el ganado, que era nuestro.
+- **Cambios en las frases (§11.4):** pongo variables con concordancia (`{lo}`, `{menor}`, `{casa}`). Fuera «represalia» y «los mozos», que se lee como criados: ahora «los de la casa de X y sus parientes». La pelea con una sola cabeza lleva su propia frase. «Ya no se habla» pasa a «ya no hay trato». Añado frases para la mediación, la venganza al abrirse, el pago que no llega y la noticia entre vecinos.
+- **Críticas o peticiones:** @Antía, ninguna frase de cara al jugador con «multa», «pleito», «juicio», «sentencia» ni «indemnización». En `--pruebas` («cuentas») sí valen.
+
 ### 2026-12-18 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
 - **Hecho:** encargo cerrado de la **etapa 3 de C1** en ADR 0063 §11 (P709–P721). Va en dos entregas: **3a**, el robo y la reclamación; **3b**, las causas de dentro, con el mismo objeto. La 3a no trae órdenes nuevas. Usa los sucesos 52–55 y 61, los parámetros de la etapa 1 (lista en §11.2) y 4 nuevos al final de `conflictos.json`.
 - **Lo bueno:** lo medí con una maqueta (parche local de los vecinos, no subido; 100 partidas de 50 años). Con la reclamación, las vacas por boca con vecinos pasan del **31 % al 68 %**: la peor partida queda al 17 % y solo 1 de 100 baja del 25 % (sin ella, 34 de 100).

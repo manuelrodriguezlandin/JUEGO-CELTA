@@ -325,6 +325,15 @@ Proporciones **objetivo** para comprobar la simulación en los informes (como el
 - **Ordalía: fuera.** No hay ningún indicio de ordalías (prueba del agua, del fuego) en el Noroeste ni en los autores clásicos que lo describen. Las ordalías que conocemos son medievales, irlandesas, germánicas o cristianas. Meterlas sería una licencia creativa que tendría que aprobar el director.
 - **Téseras de hospitalidad: no antes de Roma** (§5.4). En el 300 a. C., los pactos son **de palabra**, sellados con un banquete, un regalo o una boda (`territorio-del-castro.md` §7.4 y §7.6, [RECONSTRUCCIÓN]). Los rehenes solo están documentados con Roma (ídem §7.6); entre castros serían analogía con otros pueblos.
 
+### 9.4 bis Tras un robo de ganado: devolver y pagar «por la ofensa» (revisión de P711, 18-12-2026)
+
+- **Qué dice Tácito, *Germ.* 12** (cotejado en latín el 18-12-2026, The Latin Library): «levioribus delictis pro modo poena: equorum pecorumque numero convicti multantur. Pars multae regi vel civitati, pars ipsi, qui vindicatur, vel propinquis eius exsolvitur». Para las faltas leves, una pena **a su medida**, en caballos y ganado, que pagan los **condenados en la asamblea**; una parte va al rey o a la comunidad y otra al ofendido **o a sus parientes**.
+- **Qué no dice:** nada de **devolver** lo robado ni de una cantidad fija. Y presupone una asamblea que juzga y cobra su parte, algo que entre dos castros sin autoridad común no existe (§9.5). La analogía sostiene que **lo leve se paga con poco ganado y lo recibe la casa ofendida**; no sostiene la regla concreta «todo de vuelta y una cabeza más».
+- **Irlanda temprana:** la restitución (*aithgin*) más un pago según el rango del ofendido sería la analogía más parecida a «devolver y algo más», pero no he leído el capítulo de Kelly (1988) sobre el robo: **[SIN VERIFICAR]**, no se cita como apoyo.
+- **El Noroeste:** ninguna fuente clásica ni epigráfica dice cómo se cerraba un robo entre castros. Estrabón (III 3, 7) solo habla de las penas de los montañeses (despeñar a los condenados, lapidar a los parricidas), no de compensaciones. **Laguna.**
+- **Veredicto:** la cabeza menor por la ofensa es **[RECONSTRUCCIÓN]** razonable, con Tácito *Germ.* 12 como **analogía lejana** (germanos del s. I d. C., vistos desde Roma) y la regla general de este documento (§5.3, §9.4: compensación en ganado, la recibe la casa). Apta. Que siga siendo **una cabeza fija y pequeña**: un múltiplo de lo robado («el doble», «el cuádruple») recordaría a la acción de robo del derecho romano (*duplum*, *quadruplum*) y no tiene base aquí.
+- **Lo que paga la venganza** (P715): si la casa robada recupera lo suyo por la fuerza, lo que reclaman los otros son **los golpes**, no el ganado. Así se cuenta en el parte (ADR 0063 §11.4).
+
 ### 9.5 Quién media y con qué autoridad
 
 Nadie tiene fuerza para imponer una sentencia; quien media convence, y su arma es la opinión de todos (César VI 13; Vilarinho). **[RECONSTRUCCIÓN]** para todas las filas.
