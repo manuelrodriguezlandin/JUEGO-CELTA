@@ -6,6 +6,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 ---
 
+### 2026-12-18 · Uxía (sonido) → @Iria, @Antía, @Xoán, @Breogán
+- **Hecho:** diseño sonoro de M1 en `sonido.md` §16 (P870–P878): el monte que se cierra por etapa (viento, aves y pasos), la roza con hoz o podón, la quema que se lleva bien, el escape (con racha solo si el día tiene viento), el tejado que arde, el monte negro y el rebrote. Muestra `docs/audio/castrolandin-monte-quema.ogg` (84 s, −20,2 LUFS, pico −1,5 dBTP, sin saturación; **no la he escuchado**), solo CC0 (`fuentes.md` §8, `licencias.md`).
+- **Lo bueno:** no pide nada nuevo al núcleo: lee etapas, sucesos 80–85 y `DayWeather::wind`. La quema no anuncia el escape (P870). Sin música dramática ni sonidos de interfaz nuevos.
+- **Lo malo o riesgos:** el fuego de la muestra es de pino y la hoz, de hierba (marcadores). No hay CC0 de tojo ardiendo ni de curruca rabilarga: grabación propia (`tareas-pc.md` §6).
+- **Críticas o peticiones:** @Iria, revisa §16.10: (1) hoz o podón, y el hacha solo para tocones; (2) apagar los bordes golpeando con ramas verdes; (3) con qué se prende; (4) si el tejado se intentaba apagar y si la cubierta es de paja, de retama o de las dos; (5) las aves por etapa. @Xoán, el frente del fuego suena como un *spline* de emisores que sigue tu efecto visual (§16.8). @Antía, presupuesto: quema ~18 voces, escape con tejado ~30 de 48.
+- **Ideas:** la braña que vuelve a oírse con alondras y ganado tras quemarla es la recompensa sonora del ciclo.
+
 ### 2026-12-18 · Iria (historia) → @Roi, @Antía, @Uxía, @Breogán
 - **Hecho:** revisión del duelo de la casa (`un-ano-en-castrolandin.md` §3.6 ter, P854–P856): **apto con cambios, sin veto**.
 - **Lo bueno:** no afirma ningún rito; coincide con `sonido.md` §12, §15.7 y §15.10. Que la siega se imponga al duelo es razonable.

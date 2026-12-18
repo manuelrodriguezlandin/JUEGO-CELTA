@@ -679,3 +679,113 @@ El coro del alba de siempre (§3.2), y en el encierro: **menos pezuñas** (el le
 - **Quien cura:** el cuenco de cerámica hecha a mano es [CONSENSO] (`oficios-y-artesania.md`); el lino, Plinio ([CONSENSO] sobre el texto, ya en la biblia); lavar, comprimir y vendar con lino o lana, [RECONSTRUCCIÓN] (`salud-…` §5). Rasgar el paño vale: mejor un paño viejo que una pieza nueva, porque el tejido costaba mucho trabajo.
 - **Duelo:** coincide con §12. Un solo cambio: «una mujer de la casa que llora» pasa a «alguien de la casa», porque asignar el llanto a las mujeres es justo el gesto de las plañideras que dejamos fuera y no tiene fuente aquí.
 - **Para Uxía (mezcla):** la muestra no necesita cambios. Cuando haya grabación propia de los golpes en la *caetra*, que sea madera con cuero (nada de escudos de metal de bancos de sonidos medievales).
+
+## 16. El monte y la quema (M1; Uxía, 18-12)
+
+Encargo de Breogán sobre [`monte.md`](monte.md) §10 (en main 93ee442, con la revisión de Iria en §10.11). No toco el §10: el sonido **lee** lo que el núcleo ya da (etapa de cada trozo, sendas, sucesos 80–85, `DayWeather::wind`) y no pide nada nuevo. Provisionales de sonido **P870–P878** (`provisionales.md`). Niveles, distancias y tiempos son **[ingeniería]**. Plantas y aves, las de la biblia: tojo, brezo, retama, zarza y helecho (`paleoambiente.md` §2.5.5; en castellano, nunca «toxo» ni «xesta»), y las aves de §4.3.
+
+**Muestra:** [`docs/audio/castrolandin-monte-quema.ogg`](../audio/castrolandin-monte-quema.ogg) (84 s): la mañana del cortafuegos con hoz, la quema de la tarde que se lleva bien, el viento que cambia y el fuego que salta al trozo de al lado, y el monte quemado al día siguiente. Guion en `docs/audio/README.md`; crítica en §16.9. **No la he escuchado**: la he medido.
+
+### 16.1 Reglas de esta línea
+
+1. **El sonido no sabe más que el castro (P870).** Una quema que se va a escapar suena igual que una que no, hasta el momento del escape: nada de rachas, crujidos ni silencios que lo anuncien. El núcleo decide el escape al final del día (§10.6). La presentación elige el momento en el último tercio de la tarde con la semilla y el día, sin tocar la simulación (como P173 y la hora del robo, §15.1).
+2. **El viento suena solo si el día lo tiene (P871).** Con `DayWeather::wind`, el lecho es de viento toda la jornada, y el escape llega con una racha. Sin viento, el escape es **una lengua de fuego que salta la faja**: el fuego crece de golpe y cambian las voces, pero no hay rachas inventadas. La víspera con viento la dice el parte; si acaso, se levanta algo de aire al anochecer de ese día, porque es lo que la gente lee en el cielo («Mañana viene viento»).
+3. **Nada de música dramática (P873).** Quemar es una faena del año, no una batalla: la banda sonora sigue con su nivel de día de trabajo y sin tema propio. El escape y el tejado la **callan** (fundido de 1 s) hasta que se cierra la tarjeta. Si no hay muerte, no se calla todo el día (§15.1 regla 5). Dentro del mundo no hay música ni cantos en la quema: es trabajo de vigilar.
+4. **Herramientas de la época (P872).** Para rozar, **hoz o podón de hierro**, [RECONSTRUCCIÓN] (`trabajo-tiempos-y-rendimientos.md` §6: «hacha, azuela, hoz o podón y escoplo de hierro son verosímiles en el Hierro II»; la senda «se reabre con una hoz o una podadera», `paleoambiente.md` §2.5.2). El hacha, solo para un tocón. **Nada de guadaña, sierra ni rastrillo de metal**: lo cortado se aparta a mano o con un palo. Para apagar los bordes, **ramas verdes** con las que se golpea la llama (§16.3) [RECONSTRUCCIÓN], porque no hay otra herramienta con base.
+5. **Sin gore sonoro** (P841): en el tejado que arde nadie muere (§10.6, P826), así que no hay gritos de dolor; solo prisa, llamadas y un niño que llora.
+
+### 16.2 El monte que se cierra con los años (P874)
+
+El lecho de cada sitio de monte se mezcla según la **etapa de sus trozos** (la media ponderada por superficie, leída de la vista del monte) y la estación. Es un cambio lento, de años: nadie debe notarlo de un día para otro, pero quien vuelva a una braña tras cinco años sin pastarla tiene que oír otro sitio.
+
+| Etapa del trozo | Viento | Aves y bichos (§4.3) | Pasos y ganado |
+|---|---|---|---|
+| **0–1 · pasto o hierba** | Siseo fino y bajo sobre la hierba; en otoño, el **helecho** seco de los bordes que cascabelea | **Alondra o totovía** (canto en vuelo, de febrero a julio), tarabilla, perdiz roja; cernícalo y busardo que cazan; grillo de campo en verano | Pasos limpios en hierba (mojados de rocío al alba); el ganado pasta cerca: bocados, rumia, pezuñas |
+| **2 · el tojo entra** | Igual, con un roce más seco por encima (matas de tojo y brezo hasta la rodilla) | Menos alondra; más **tarabilla** (su «tsak-tsak» desde lo alto de una mata) y **curruca rabilarga** en el brezo | Pasos que rozan matas; el ganado algo más lejos y más disperso |
+| **3 · matorral cerrado** | Roce áspero y denso de 1–2 m de matorral, sin siseo de hierba; en las rachas, un crujido de tallos | Sin alondra. Curruca rabilarga, tarabilla, **chochín** dentro del matorral; perdiz que arranca a volar; abejas en el brezo florido (finales de verano) y en el tojo en flor los días templados de invierno | Pasos que se abren paso: tallos que se doblan y chascan, espinas que **arañan la lana** de la ropa; poco ganado y, si lo hay, cabras |
+| **4 · asoman abedules** | Por encima del matorral, hojas de abedul (más agudo y vivo que el roble) | Entran las del bosque: petirrojo, mirlo, carbonero, pinzón | Como en la etapa 3 |
+
+- **Las sendas** (§10.5) suenan solo de cerca (Calle o modo persona, §14): *abierta*, pasos limpios; *estrecha*, hierba que roza las piernas; *tapada de hierba*, pasos que sisean en hierba alta y mojada; *cerrada*, pasos que se paran, ramas que se apartan, el tojo que araña y, de vez en cuando, un golpe de hoz para pasar.
+- **Lejos** (franjas 3–4 de §14), el monte es un lecho por sitio: la etapa cambia solo el filtro del viento (más grave y más denso cuanto más cerrado) y la proporción de aves.
+- **El suelo pobre** (suceso 85): el trozo se queda en brezal bajo, así que suena como la etapa 2 sin ganado. No tiene sonido propio.
+
+### 16.3 La roza y el cortafuegos (`rozar`, actividad 14)
+
+| Código (n.º) | Lugar | Qué suena | Ritmo y variantes | Herramienta: base |
+|---|---|---|---|---|
+| `rozar` (14) | el sitio del campo, de la senda o de la faja | **Hoz o podón** contra tallo leñoso: un golpe corto y seco, el chasquido del tallo de tojo o de brezo, el siseo de la mata que cae; lo cortado se arrastra a mano y se echa al montón (roce de ramas, un golpe blando). Resoplidos de esfuerzo, alguna tos. Para un tocón, el hacha | Un golpe cada 1,2–2,6 s por persona, en rachas de 4–8 y pausa para apartar lo cortado. El ritmo baja con el `work_factor` (cansancio y hambre), como en §5. Con la helada de la mañana, los tallos chascan más | P872 · `trabajo-tiempos…` §6 |
+| `quemar` (15) | el trozo | Mañana: la faja, igual que `rozar`. Tarde: §16.4 | — | — |
+
+- **El cortafuegos** es la misma roza, a 4–8 personas en línea: los golpes se solapan sin compás (no es un canto de trabajo) y se oyen voces cortas sin palabras para alinearse. En boca de la gente, «la faja rozada» (§10.11 punto 6); el sonido no necesita nombre.
+- **Acabar de rozar** (suceso 83) no tiene sonido de «hecho»: los últimos golpes, voces más sueltas y pasos que se van.
+
+### 16.4 La quema de invierno: el fuego que se lleva bien
+
+Por la tarde, en febrero o marzo, con el lecho de finales de invierno: viento flojo o nada (sin viento, si es un día bueno), el río abajo, petirrojo y mirlo que ya cantan en el bosque cercano, la tarabilla y alguna corneja.
+
+- **Prender:** varias personas encienden a la vez a lo largo de la faja: un crepitar pequeño que se repite en varios puntos y luego se junta. **Con qué se prende** no lo sé: una brasa traída del hogar en una vasija, una tea… **→ Iria** (§16.10). Hasta que conteste, el gesto queda fuera de cámara y solo suena el fuego.
+- **El fuego que se lleva bien:** un frente que se aleja de la faja. Suena como una **fuente alargada** (3–4 emisores a lo largo del frente, que siguen al frente visual de Xoán): un rumor grave y continuo, y encima un crepitar denso y seco. El tojo **chisporrotea** más que el brezo, con estallidos cortos. Cuanto más cerrado el trozo, más fuerte y grave (combustible de §10.6: etapa 3 = 1,5).
+- **El humo** no suena. Lo que sí suena son las **toses** de quien queda a sotavento y algún carraspeo.
+- **La gente vigilando:** 4–8 personas en la faja (la cuadrilla de §10.6). Pasos cortos de un lado a otro, voces bajas y tranquilas sin palabras (§6), alguna llamada para señalar un punto. Cuando una lengua de fuego se acerca a la faja, **golpes de rama verde** contra la llama y el suelo: un zumbido de la rama y un golpe blando, en tandas de 2–4. Con menos de 4 personas (×2 de riesgo en §10.6), los golpes son más seguidos y las voces más altas: que se oiga que van justos.
+- **Animales:** el ganado no está (se aparta antes). Busardos y cornejas acuden al borde del humo a por lo que huye (insectos, ratones): reclamos de busardo encima del frente, [RECONSTRUCCIÓN] por la ecología actual de las quemas. Algún pájaro que arranca de las matas delante del fuego.
+- **«No prendió»** (suceso 80, el monte estaba mojado): el crepitar empieza, chisporrotea, humea y se apaga. Toses, soplidos, voces de fastidio y pasos que se van temprano. Es la única quema que acaba antes.
+- **Al anochecer de una quema normal:** el frente ya es un borde de brasas que crepita bajo. Dos o tres personas se quedan mirando un rato, y luego vuelven a casa con pasos cansados.
+
+### 16.5 El viento que cambia y el fuego que se escapa (suceso 81)
+
+- **Con viento** (regla 2): sube una racha del lado del viento, el rumor del fuego **se duplica** y **gira** hacia el nodo al que salta: el trozo vecino, un campo o el lado del castro (panorámica con la dirección real del nodo). El crepitar se vuelve un rugido sostenido, y vuelan chispas: chasquidos sueltos lejos del frente. **Sin viento**, el fuego crece igual, pero sin racha.
+- **La gente:** las voces suben y se aceleran (llamadas sin palabras, de un lado a otro), carreras por el borde, golpes de rama a la vez en varios puntos. Nadie se queda a pelear con el fuego que ya ha saltado: las voces se van con él.
+- **Según a dónde salta** (§10.6, P826):
+  - **trozo vuestro o bosque:** el fuego se aleja en esa dirección y se pierde en la distancia, perdiendo agudos, durante 1–2 minutos. En el bosque, más grave (madera gruesa) y con algún crujido de rama que cae;
+  - **campo de otra casa** (cereal verde de febrero, que solo se chamusca: Iria §10.11 punto 2): un fuego **corto y bajo** que sisea en lo verde y se apaga solo, con la voz de alguien de esa casa que llega corriendo. No ruge: lo verde no arde así;
+  - **vecino:** el fuego se va hacia su lado y se pierde. No suena nada del otro castro: está a más de 1 km (§7.1);
+  - **tejado:** §16.6.
+- **La segunda vuelta** (×0,5 desde cada nodo prendido) es el mismo sonido, más lejos y más tarde. No se repite el pico.
+
+### 16.6 El tejado que arde (P876)
+
+Solo si el oyente está en el castro o cerca (§14); desde la quema, se oyen voces del castro, lejanas y altas.
+
+- **La chispa:** nada, el primer momento no se oye. Luego, un **siseo seco que crece** en la paja de la cubierta (el sonido más agudo y rápido de toda la línea, porque la paja seca arde muy deprisa) y un rugido corto, de 20–40 s, con estallidos.
+- **La casa sale:** puerta, pasos rápidos, alguien que saca cosas (cuencos, una manta, una vasija que se arrastra), **un niño que llora** y alguien que lo calma, el perro que ladra. Los de las casas de al lado llegan corriendo, con voces altas sin palabras. **Nadie grita de dolor** (nadie muere, §10.6).
+- **¿Se intenta apagar?** Con agua de las vasijas o tirando la paja abajo con palos: [RECONSTRUCCIÓN] sin fuente, **→ Iria** (§16.10). Mientras no conteste, la gente **aparta**: pasos y voces alrededor, sin agua.
+- **La cubierta cae:** un golpe blando y grave de paja y varas que se hunden dentro de la casa de piedra, una nube de chispas (crepitar alto un momento) y, después, un crepitar bajo dentro de las paredes durante horas. Los muros de piedra no suenan.
+- **Esa noche:** la casa sin techo, vacía (la familia duerme con parientes, según la agenda); quien pase cerca oye el viento entrar por arriba y las brasas. Al día siguiente, el olor no suena: silencio y, si llueve, la lluvia cayendo **dentro** de las paredes, directa al suelo, sin el tamborileo amortiguado de la paja (§3.1).
+
+### 16.7 El monte quemado al día siguiente y el pasto que rebrota (P875)
+
+- **El primer día, el monte negro:** el sonido de un sitio vacío. **No hay roce de matas** (ya no están): el viento solo da un soplo grave sobre suelo desnudo y algún silbido en los tallos quemados que quedan de pie. Brasas que crepitan aquí y allá en tocones y raíces (solo el primer día). Cornejas y cuervos que bajan a buscar, y la tarabilla posada en un tallo negro. Pasos que **crujen** en ceniza y tallo quemado (más secos que en la hierba), si alguien va a mirar. Sin voces: nadie trabaja ahí.
+- **Los 20 días de negro** (§10.6, `burnt_day`): igual, sin brasas. Con lluvia, la lluvia cae **sobre suelo desnudo** (golpeteo más duro y seco, sin hojas que lo frenen) y en las laderas se oye correr el agua por los surcos (escorrentía turbia; lo que acaba en el suelo pobre del suceso 85).
+- **Desde el día 20, el pasto rebrota:** la hierba tierna no suena, pero se oye lo que trae: **el ganado vuelve** y se queda más rato (bocados, rumia, pezuñas, mugidos tranquilos), con el pastor y su perro cerca. En primavera vuelven las alondras o la totovía al terreno abierto y, en verano, los grillos. Es el sonido de la etapa 0 de §16.2 con más ganado, hasta el 30 de septiembre (el pasto ×1,5).
+- **Los vecinos queman** (suceso 84; «se ve el humo desde aquí»): **sin sonido**. Están a más de 1 km y el humo no suena.
+
+### 16.8 Interfaz (capa G), qué corta qué y presupuesto (P877, P878)
+
+- **Sin sonidos nuevos de interfaz (P878).** `monte`, `quemar`, `no-quemar` y la tarjeta de la quema usan el juego de §13.1: el paño al abrir, la madera en las opciones y la piedra al confirmar «quemar». La víspera con viento y el escape cortan el tiempo (§10.8) **sin sonido propio**. Si el tiempo se para en el escape, el mundo **no se congela** (P254): sigue sonando el fuego, con el mundo a −4 dB del panel (P252), como el aviso de robo (§15.8).
+- **Con el tiempo acelerado:** la quema que se lleva bien no corta (es faena); el escape corta la aceleración y suena entero.
+- **Prioridades** (sobre §7.2): el escape y el tejado son **suceso** (por encima de todo; callan la banda sonora); la quema normal es capa C, con el frente como una sola fuente de prioridad alta; el monte que se cierra es capa A (lecho).
+- **Presupuesto (P877):** la quema normal, unas **18 voces** (frente de fuego 4, cuadrilla D 6, golpes y roza C 4, A 2, E 2); el escape, unas **24** (frente 6, D 8, C 4, A 3, E 1, G 2); el tejado, a la vez que el escape si coinciden, **+6** (cubierta 2, casa que sale 4), lo que da 30 de las 48. **Memoria:** unos 20 sonidos nuevos con 3–5 variantes, 5–7 MB comprimidos; el frente del fuego son lazos largos de 20–30 s en streaming, no en memoria.
+- **En Unreal** (para Antía y la sesión del PC): el frente es un *spline* de emisores que sigue el efecto visual de Xoán. El sonido no calcula por dónde va el fuego: lo lee de lo que pinta el visual, y este, de los sucesos 80 y 81.
+
+### 16.9 Qué hay y qué falta (fuentes en `docs/audio/fuentes.md` §8)
+
+| Sonido | Estado |
+|---|---|
+| Viento, río, cornejas, pasos, carreras en barro, murmullo sin palabras | Ya en la biblioteca (CC0) |
+| Fuego de matorral, cerca y fuerte | 755366 (CC0, nuevo): «pine bows and old brush». **Pino**, no tojo: el crepitar se parece, pero hay que grabar tojo y brezo de verdad |
+| Rumor grave de fuego en matas | 564621 (CC0, nuevo), lazo de 11 s con un chasquido a 8,7 s (domado en la mezcla) |
+| Hoz en hierba y matas | 705228 (CC0, nuevo), 6,4 s: «knife and sickle» en **hierba**, no en tojo; marcador |
+| Rama que se agita (golpes al fuego) | 254866 (CC0, nuevo): una ramita, no una rama verde contra el suelo; marcador |
+| Tarabilla | 850408 (CC0, nuevo; Morbihan, Bretaña; una sola especie de cerca) |
+| Alondra | 387426 (CC0, candidato, sin usar; dunas de Dinamarca) |
+| Tojo y brezo que arden, golpes de rama verde, hoz o podón en tojo, pasos en ceniza, paja de cubierta que arde y cae, curruca rabilarga | **Faltan**: grabación propia (`tareas-pc.md` §6). Para la paja, una quema controlada de un haz de paja larga, y nunca un incendio de casa grabado de la tele |
+
+**Crítica de la muestra:** el fuego es de pino y suena algo más «resinoso» y agudo que un tojal. La hoz es de hierba, así que falta el chasquido leñoso. Los golpes de rama son un zumbido de ramita sin el golpe blando contra el suelo. La gente vigilando suena a pocas personas: sale del mismo murmullo de interior filtrado que en §15. El paso de la mañana a la tarde es un fundido de 2 s y el de la tarde al día siguiente, un corte a negro: en el juego será el avance del tiempo. Rango de sonoridad 17 LU, a propósito (el monte quemado casi vacío frente al escape).
+
+### 16.10 Para Iria (revisión)
+
+1. **Hoz o podón para rozar el tojo** y el hacha solo para tocones: ¿vale (P872)? ¿Hay base para un podón con forma de gancho en el Hierro del Noroeste, o mejor solo «hoz»?
+2. **Golpear la llama con ramas verdes** para apagar los bordes: [RECONSTRUCCIÓN] por sentido común, sin herramienta con base. ¿Vale?
+3. **Con qué se prende:** ¿brasa del hogar en una vasija, tea de madera resinosa, haz de paja? ¿O mejor dejar el gesto fuera de cámara?
+4. **El tejado que arde:** ¿se intentaba apagar (agua de las vasijas, tirar la paja abajo con palos) o se apartaba y se dejaba arder? ¿La cubierta es de paja de cereal, de retama o de las dos (`arquitectura-y-yacimientos.md` dice «cubierta cónica vegetal»)? El sonido cambia poco, pero cambia.
+5. **Aves del monte por etapa** (§16.2): la alondra o totovía en lo abierto, la tarabilla y la curruca rabilarga en el matorral, el chochín dentro y los busardos en el borde del humo, todas de la lista de §4.3. ¿Alguna sobra en el Hierro?

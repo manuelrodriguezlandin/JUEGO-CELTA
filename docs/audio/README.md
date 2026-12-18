@@ -178,3 +178,20 @@ Todas son CC0 o síntesis propia: esta muestra no exige atribución. Licencias l
 - **Duración:** 82 s · Ogg Vorbis, 44,1 kHz, estéreo (1 MB). **Nivel:** −19,9 LUFS integrados (la noche, a propósito más baja que las de día), pico real −4,8 dBFS, rango de sonoridad 21 LU (a propósito), sin saturación ni NaN (`ebur128`, `astats`).
 - **Solo grabaciones** CC0, sin síntesis (`docs/licencias.md`, `fuentes.md` §7).
 - **Cómo rehacerla:** decodificar las vistas previas a `<id>.raw` y `interfaz/mundo_cuerno_asamblea.ogg` a `cuerno.raw` (float32 estéreo, 44,1 kHz), `python3 -I mezcla_atentos.py <dir> atentos.raw` y codificar con `volume=5.3dB,aresample=176400,alimiter=limit=0.79:level=false,aresample=44100` y Vorbis `-q:a 4`. Con auriculares: el perro y el arreo a la derecha, el cárabo a la izquierda.
+
+## `castrolandin-monte-quema.ogg`
+
+**M1 en sonido** (`sonido.md` §16): la mañana del cortafuegos, la quema de invierno que se lleva bien, el viento que cambia y el fuego que salta al trozo de al lado, y el monte quemado al día siguiente. Oyente: uno de la cuadrilla, en la faja.
+
+| Segundos | Qué suena |
+|---|---|
+| 0–17 | **La mañana:** viento flojo, el río lejos, dos personas rozando con hoz (una cerca a la izquierda, otra más lejos a la derecha), la tarabilla (2,5 y 9), cornejas lejos (12), voces bajas sin palabras |
+| 16–19 | Fundido (en el juego, la mañana pasa a la tarde) |
+| 19–44 | **La quema que se lleva bien:** el fuego prende y crece delante (rumor grave y crepitar), la cuadrilla con voces tranquilas, golpes de rama en los bordes (27, 33,5, 39), la tarabilla más lejos |
+| 44–58 | **El viento cambia:** sube una racha desde la derecha, el fuego ruge y gira a la derecha (salta al trozo de al lado), voces más altas, carreras por el borde y golpes de rama a la vez; el fuego se aleja a la derecha |
+| 58,5–63 | Corte a negro (en el juego, la noche pasa) |
+| 63–84 | **El monte quemado:** un soplo grave sin roce de matas, el río, brasas que crepitan muy bajo, cornejas que bajan (68), la tarabilla (73 y 79), pasos lentos de alguien que va a mirar (76) |
+
+- **Duración:** 84 s · Ogg Vorbis, 44,1 kHz, estéreo (1,2 MB). **Nivel:** −20,2 LUFS integrados, pico real −1,5 dBFS, rango de sonoridad 17 LU (a propósito), sin saturación (factor plano 0) ni NaN (`ebur128`, `astats`). **No la he escuchado**: medida y cribada por análisis.
+- **Solo grabaciones** CC0, sin síntesis (`docs/licencias.md`, `fuentes.md` §8). El fuego es de pino y la hoz, de hierba: marcadores.
+- **Cómo rehacerla:** decodificar las vistas previas a `<id>.raw` (float32 estéreo, 44,1 kHz), `python3 -I mezcla_quema.py <dir> quema.raw` y codificar con `volume=13.6dB,aresample=176400,alimiter=limit=0.79:level=false,aresample=44100` y Vorbis `-q:a 4`. Con auriculares: el fuego se va a la derecha al escaparse.
