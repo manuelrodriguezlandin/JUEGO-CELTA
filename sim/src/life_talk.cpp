@@ -95,7 +95,18 @@ bool LifeSystem::grave_talk(const World& world, const TalkLine& line) const {
     return k && k->up_a + k->up_b <= 3;
 }
 
+void LifeSystem::funnel(std::size_t stage, const TalkFact& f) {
+    if (!funnel_on_ || f.source >= talk_source::kSources) return;
+    std::vector<std::uint64_t>& keys = funnel_keys_[stage];
+    if (std::find(keys.begin(), keys.end(), f.key) != keys.end()) return;
+    keys.push_back(f.key);
+    std::array<std::int64_t, talk_source::kSources>& count =
+        stage == 0 ? funnel_.created : (stage == 1 ? funnel_.tellable : funnel_.told);
+    ++count[f.source];
+}
+
 void LifeSystem::add_fact(const TalkFact& fact) {
+    funnel(0, fact);
     for (TalkFact& f : facts_) {
         if (f.key == fact.key) {
             f.until = std::max(f.until, fact.until);
@@ -192,6 +203,45 @@ void LifeSystem::collect_facts(World& world) {
             day_facts_.push_back(make(talk_source::kAskWork, "pedir_obra", w.owner, w.owner, kNobody, open + 1, today, 0, true));
         }
     }
+    // Today's harvests (P923), the same day: r in permille above the crop (cosecha_buena/mala).
+    if (food_ != nullptr) {
+        for (const FoodSystem::Harvested& h : food_->harvested_today()) {
+            if (!lives_in(world, h.house, castro_)) continue;
+            const std::int64_t permille = std::clamp<std::int64_t>((h.ratio * Fixed::from_int(1000)).floor_int(), 0, 0xFFFFFF);
+            add_fact(make(talk_source::kHarvest, "", h.house, h.house, kNobody, h.crop | (permille << 8), today, validity(1), false));
+        }
+    }
+    // 4g and 9c (P923): a work of a house of the castro that found no loads in the pile today.
+    if (construction_ != nullptr) {
+        for (const ConstructionSystem::PileShort& ps : construction_->pile_short()) {
+            const ConstructionSystem::Work* w = construction_->find(ps.work);
+            if (w == nullptr || w->owner == kNobody || w->settlement != castro_) continue;
+            const std::int64_t v = (std::int64_t{ps.task} + 1) | (std::int64_t{ps.material} << 16);
+            add_fact(make(talk_source::kNoMaterial, "obra_falta_material", w->owner, w->owner, kNobody, v, today,
+                          validity(talk_topic::kWork), true));
+            day_facts_.push_back(make(talk_source::kNoMaterial, "pedir_carga", w->owner, w->owner, kNobody, v | (std::int64_t{1} << 40),
+                                      today, 0, false));
+        }
+    }
+    // 9a (P923, P505 d): a small child for whom someone of the house was put to "cuidar" today
+    // (the agenda will need it again tomorrow): the house asks for a hand with the child.
+    if (agenda_ != nullptr && food_ != nullptr && act_care_ != agenda_code::kNone) {
+        for (const HouseFood& h : food_->houses(world, castro_)) {
+            for (const PersonId c : h.members) {
+                const std::int64_t age = age_of(world, c, today);
+                if (age < 1 || age >= agenda_->data().params.work_age) continue;
+                for (const std::size_t s : {agenda_code::kMorning, agenda_code::kAfternoon}) {
+                    const PersonId m = agenda_->minder_of(c, s);
+                    const SlotPlan* mp = m != kNobody ? agenda_->plan(m, s) : nullptr;
+                    if (mp == nullptr || mp->activity != act_care_ || m == led_) continue;
+                    day_facts_.push_back(make(talk_source::kMindChild, "pedir_cuidar", c, m, kNobody, static_cast<std::int64_t>(s),
+                                              today, 0, true));
+                    break;
+                }
+            }
+        }
+    }
+    for (const TalkFact& f : day_facts_) funnel(0, f);
     if (today < 1) return;
     // The log of the day before (a copy: nothing is recorded while reading).
     const std::span<const Event> logged = world.events().between(today - 1, today - 1);
@@ -222,9 +272,7 @@ void LifeSystem::collect_facts(World& world) {
                 }
                 break;
             }
-            case event_kind::kHarvest:
-                if (ours(subject)) add_fact(make(talk_source::kHarvest, "", subject, subject, kNobody, static_cast<std::int64_t>(e.object), d, validity(1), false));
-                break;
+            // kHarvest: told from today's harvests (food's harvested_today, above), with r.
             case event_kind::kAcornYear: {
                 if (e.subject != castro_) break;
                 const Fixed factor = Fixed::from_int(static_cast<std::int32_t>(std::clamp<std::int64_t>(e.value, 0, 100000))) / Fixed::from_int(100);
@@ -415,13 +463,16 @@ Fixed LifeSystem::speaker_weight(const World& world, const TalkFact& fact, Perso
         case talk_source::kChore: w = w * p.mult_chore; break;
         case talk_source::kErrandSeen:
             if (speaker == fact.about) w = w * p.mult_affected;
-            else if (!in_house) return Fixed::zero();
             break;
         case talk_source::kWood:
             if (!in_house || mine) return Fixed::zero();  // a request of another house (hers would come as "ayuda")
             break;
         case talk_source::kAskWork:
+        case talk_source::kMindChild:
             if (!in_house) return Fixed::zero();  // who needs the hands asks
+            break;
+        case talk_source::kNoMaterial:
+            if (t.topic == talk_topic::kRequest && !in_house) return Fixed::zero();
             break;
         case talk_source::kNeglected:
         case talk_source::kBrokenPromise:
@@ -436,7 +487,12 @@ Fixed LifeSystem::speaker_weight(const World& world, const TalkFact& fact, Perso
             }
             break;
     }
-    if (t.topic == talk_topic::kWork && !in_house) return Fixed::zero();  // the house of the work tells it (§5.4)
+    // The house of the work tells it (§5.4), and what was seen on an errand; P924: also a close
+    // kin of that house (generations summed <= 3), as «se dice».
+    if ((t.topic == talk_topic::kWork || fact.source == talk_source::kErrandSeen) && !in_house && fact.house != kNobody) {
+        const std::optional<Kinship> k = kinship(world.people(), fact.house, speaker, 3);
+        if (!k || k->up_a + k->up_b > 3) return Fixed::zero();
+    }
     if (t.topic == talk_topic::kGossip) {
         if (in_house || speaker == fact.other) return Fixed::zero();  // never of their own house
         const Fixed h = talkativeness(world, speaker);
@@ -509,7 +565,12 @@ bool LifeSystem::talk_holds(const World& world, std::uint8_t c, const TalkLine& 
         const std::optional<HouseFood> h = house_food(who);
         return h && h->area_m2[name == "mijo_sembrado" ? food_code::kMillet : food_code::kFoxtail] > 0;
     }
-    if (name == "cultivo_escanda") return f.source == talk_source::kHarvest && f.value == static_cast<std::int64_t>(food_code::kSpelt);
+    if (name == "cultivo_escanda") return f.source == talk_source::kHarvest && (f.value & 0xFF) == static_cast<std::int64_t>(food_code::kSpelt);
+    if (name == "cosecha_buena" || name == "cosecha_mala") {
+        if (f.source != talk_source::kHarvest) return false;
+        const std::int64_t permille = f.value >> 8;
+        return name == "cosecha_buena" ? permille >= (p.harvest_good * Fixed::from_int(1000)).floor_int() : permille <= (p.harvest_bad * Fixed::from_int(1000)).floor_int();
+    }
     if (name == "bellota_buena" || name == "bellota_mala") {
         if (f.source != talk_source::kAcornYear) return false;
         const Fixed factor = Fixed::from_int(static_cast<std::int32_t>(std::clamp<std::int64_t>(f.value, 0, 100000))) / Fixed::from_int(100);
@@ -666,6 +727,7 @@ void LifeSystem::draw_talk(World& world, std::size_t slot, std::span<const Perso
             const Fixed w = speaker_weight(world, *facts[i], id, tmpl, factor);
             if (w <= Fixed::zero()) continue;
             pairs.push_back(Pair{id, i, tmpl, w});
+            funnel(1, *facts[i]);
             total += w;
         }
     }
@@ -718,6 +780,7 @@ void LifeSystem::draw_talk(World& world, std::size_t slot, std::span<const Perso
         y -= w;
     }
     said_.emplace_back(today, line.fact.key);
+    funnel(2, line.fact);
     talks_.push_back(line);
     chosen_topic = true;
     chosen = line.who;
@@ -861,7 +924,10 @@ void LifeSystem::settle_talks(World& world) {
                     effect = talk_effect::kSoftNo;
                 } else if (answer == 1) {
                     if (line.fact.source == talk_source::kAskWork) promise(promise_kind::kWork, act_build_, agenda_code::kMorning);
-                    else promise(promise_kind::kWood, act_carry_, agenda_code::kMorning);
+                    else if (line.fact.source == talk_source::kNoMaterial) promise(promise_kind::kLoad, act_carry_, agenda_code::kMorning);
+                    else if (line.fact.source == talk_source::kMindChild) {
+                        promise(promise_kind::kMind, act_care_, static_cast<std::size_t>(line.fact.value & 0xFF));
+                    } else promise(promise_kind::kWood, act_carry_, agenda_code::kMorning);
                 } else if (answer == 3) {
                     trust(-1, event_kind::trust_cause::kTalk);
                     TalkFact f;

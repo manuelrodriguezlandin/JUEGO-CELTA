@@ -2194,7 +2194,7 @@ def check_life(rel, records: list, errors: list[str]) -> None:
 
 # Twin of kTalkParameters in sim/src/talk.cpp (M2, conversacion.md §8.1, §13).
 TALK_PARAMETERS = {
-    "p_charla_sin_tema": ("probabilidad", 0, 1, "num"), "max_peticiones_dia": ("peticiones", 0, 3, "int"),
+    "p_charla_sin_tema": ("probabilidad", 0, 1, "num"), "p_compania": ("probabilidad", 0, 1, "num"), "max_peticiones_dia": ("peticiones", 0, 3, "int"),
     "mult_casa": ("factor", 0, 10, "num"), "mult_pariente": ("factor", 0, 10, "num"),
     "mult_ya_sabido": ("factor", 0, 1, "num"), "mult_mayor": ("factor", 0, 10, "num"),
     "mult_afectado": ("factor", 0, 10, "num"), "mult_confianza": ("factor", 0, 10, "num"),

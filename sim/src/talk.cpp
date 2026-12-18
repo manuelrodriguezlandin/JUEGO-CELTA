@@ -45,6 +45,7 @@ using TP = TalkParams;
 // Twin of TALK_PARAMETERS in tools/validar_datos.py: a new parameter goes in both.
 constexpr ParamSlot kTalkParameters[] = {
     {"p_charla_sin_tema", "probabilidad", nullptr, &TP::p_no_topic, Fixed::lit(0), Fixed::lit(1)},
+    {"p_compania", "probabilidad", nullptr, &TP::p_company, Fixed::lit(0), Fixed::lit(1)},
     {"max_peticiones_dia", "peticiones", &TP::max_requests_day, nullptr, Fixed::lit(0), Fixed::lit(3)},
     {"mult_casa", "factor", nullptr, &TP::mult_house, Fixed::lit(0), Fixed::lit(10)},
     {"mult_pariente", "factor", nullptr, &TP::mult_kin, Fixed::lit(0), Fixed::lit(10)},

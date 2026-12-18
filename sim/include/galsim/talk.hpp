@@ -170,6 +170,7 @@ struct TalkTemplate {
 
 struct TalkParams {
     Fixed p_no_topic = Fixed::lit(0.1);
+    Fixed p_company = Fixed::lit(0.5);  // P926: the company line of M1 when there is no topic
     std::int32_t max_requests_day = 1;
     Fixed mult_house = Fixed::lit(2.0);
     Fixed mult_kin = Fixed::lit(1.5);

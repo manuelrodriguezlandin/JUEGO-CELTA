@@ -199,6 +199,7 @@ LifeSystem::LifeSystem(LifeData data, const AgendaSystem* agenda, const Assembly
         act_sow_ = act("sembrar_escardar");
         act_build_ = act("construir");
         act_carry_ = act("acarrear");
+        act_care_ = act("cuidar");
         place_fields_ = place("campos");
         place_wood_ = place("bosque");
         place_out_ = place("fuera");
@@ -573,8 +574,11 @@ void LifeSystem::draw_approaches(World& world) {
         if (talk_enabled()) {
             Rng trng = world.stream(talk_stream_key(1 + slot, led_, today));
             draw_talk(world, slot, who, trng, topic, chosen);
-            if (!topic) {
-                if (!trng.chance(data_.talk->params.p_no_topic)) continue;
+            if (!topic && !trng.chance(data_.talk->params.p_no_topic)) {
+                // P926: no candidate and no chat without content: the company line of M1
+                // (P588) with p_compania, a line in passing that never cuts and asks nothing.
+                if (!trng.chance(data_.talk->params.p_company)) continue;
+            } else if (!topic) {
                 chosen = pick(who, rng);
                 const std::uint8_t none = tmpl_code("sin_tema");
                 if (none != 0xFF) {
@@ -585,6 +589,7 @@ void LifeSystem::draw_approaches(World& world) {
                     line.text = static_cast<std::uint8_t>(trng.uniform_int(
                         0, static_cast<std::int64_t>(data_.talk->templates[none].texts.size()) - 1));
                     talks_.push_back(line);
+                    topic = true;  // a line of the bank (tema 0): its words are the talk's
                 }
             }
         }

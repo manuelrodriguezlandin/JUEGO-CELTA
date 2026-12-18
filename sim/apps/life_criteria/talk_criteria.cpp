@@ -48,6 +48,8 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check)
     std::array<std::int64_t, 4> character{};
     std::int64_t people = 0;
     std::map<std::string, std::int64_t> by_template;
+    std::int64_t helps = 0, company = 0, company_cuts = 0;
+    std::array<std::int64_t, talk_source::kSources> funnel_created{}, funnel_tellable{}, funnel_told{};
     FoundingOptions options;
     options.mode = play_mode::kLife;
     for (int seed = 1; seed <= seeds; ++seed) {
@@ -60,6 +62,7 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check)
         LifeSystem& life = *s.life;
         if (!life.data().talk) return 1;
         const TalkData& talk = *life.data().talk;
+        life.set_talk_funnel(true);
         for (const PersonId id : w.people().living()) {
             if (!life.can_lead(w, id)) continue;
             OrderRequest r;
@@ -142,6 +145,13 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check)
                     }
                 }
             }
+            for (const LifeSystem::Approach& a : life.today()) {
+                if (a.motive == approach_code::kHelp) ++helps;
+                if (a.motive == approach_code::kChat && a.detail != chat_code::kTopic) {
+                    ++company;
+                    company_cuts += a.cuts ? 1 : 0;
+                }
+            }
             std::erase_if(recent, [&](const auto& r) { return r.first <= today - 7; });
             for (const Event& e : w.events().between(today, today)) {
                 if (e.kind == event_kind::kPromise) {
@@ -176,6 +186,12 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check)
                 trust_year.clear();
             }
         }
+        const LifeSystem::TalkFunnel& f = life.talk_funnel();
+        for (std::size_t k = 0; k < talk_source::kSources; ++k) {
+            funnel_created[k] += f.created[k];
+            funnel_tellable[k] += f.tellable[k];
+            funnel_told[k] += f.told[k];
+        }
         // Character of the castro's people (CT13).
         for (const PersonId id : w.people().living()) {
             if (w.people().all()[id - 1].home != life.castro()) continue;
@@ -191,7 +207,9 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check)
     const double ch1 = pct(topic_talks, talks);
     const double ch2 = weeks > 0 ? static_cast<double>(topics_week_sum) / static_cast<double>(weeks) : 0;
     const double ch4 = days > 0 ? 7.0 * static_cast<double>(unexpected) / static_cast<double>(days) : 0;
-    const double ct7a = days > 0 ? static_cast<double>(requests) / static_cast<double>(days) : 0;
+    // CT7 (P928): the requests of topic 9 and the hand asked now («ayuda», P546, the 9e).
+    const double ct7a = days > 0 ? static_cast<double>(requests + helps) / static_cast<double>(days) : 0;
+    const double ct15 = days > 0 ? static_cast<double>(company) / static_cast<double>(days) : 0;
     const double ct7b = pct(kept, closed);
     std::printf("== Charlas con tema (M2): %d semillas x %d años, la mitad responde por defecto y la otra al azar ==\n", seeds, years);
     std::printf("Charlas al día %.2f (con tema %.2f). Por tema:", static_cast<double>(talks) / static_cast<double>(days),
@@ -199,12 +217,19 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check)
     for (std::size_t t = 1; t < talk_topic::kTopics; ++t) std::printf(" %zu:%.0f%%", t, pct(by_topic[t], topic_talks));
     std::printf("\nPlantillas:");
     for (const auto& [k, n] : by_template) std::printf(" %s:%lld", k.c_str(), static_cast<long long>(n));
+    std::printf("\nEmbudo por fuente (hechos creados / con quien podía contarlo / contados):");
+    for (std::size_t k = 0; k < talk_source::kSources; ++k) {
+        if (funnel_created[k] == 0 && funnel_told[k] == 0) continue;
+        std::printf(" %s %lld/%lld/%lld", std::string(kTalkSourceNames[k]).c_str(), static_cast<long long>(funnel_created[k]),
+                    static_cast<long long>(funnel_tellable[k]), static_cast<long long>(funnel_told[k]));
+    }
     std::printf("\n");
     const bool ch1_ok = ch1 >= 85;
     const bool ch2_ok = ch2 >= 4 && ch2_top <= 0.35;
     const bool ch3_ok = ch3_matter == 0 && p95 <= 3;
     const bool ch4_ok = ch4 >= 2 && ch4 <= 4;
-    const bool ct7_ok = ct7a >= 0.3 && ct7a <= 1 && ct7b >= 90;
+    const bool ct7_ok = ct7a >= 0.2 && ct7a <= 1 && ct7b >= 90;
+    const bool ct15_ok = ct15 <= 1 && company_cuts == 0;
     const bool ct8_ok = ct8_max <= 10;
     std::printf("CH1 con tema %.1f %% (>= 85) %s\n", ch1, ch1_ok ? "CUMPLE" : "NO CUMPLE");
     std::printf("CH2 temas distintos cada 7 días %.2f (>= 4); el más frecuente de un año %.0f %% (<= 35) %s\n", ch2, 100 * ch2_top,
@@ -212,8 +237,11 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check)
     std::printf("CH3 mismo tema y asunto en 7 días %lld (0); mismo tema en 7 días, p95 %lld (<= 3) %s\n",
                 static_cast<long long>(ch3_matter), static_cast<long long>(p95), ch3_ok ? "CUMPLE" : "NO CUMPLE");
     std::printf("CH4 inesperadas cada 7 días %.2f (2-4) %s\n", ch4, ch4_ok ? "CUMPLE" : "NO CUMPLE");
-    std::printf("CT7 peticiones nuevas al día %.2f (0,3-1); compromisos cumplidos %.0f %% de %lld (>= 90) %s\n", ct7a, ct7b,
-                static_cast<long long>(closed), ct7_ok ? "CUMPLE" : "NO CUMPLE");
+    std::printf("CT7 peticiones nuevas y «ayuda» al día %.2f (0,2-1; ayuda %.2f); compromisos cumplidos %.0f %% de %lld (>= 90) %s\n", ct7a,
+                days > 0 ? static_cast<double>(helps) / static_cast<double>(days) : 0.0, ct7b, static_cast<long long>(closed),
+                ct7_ok ? "CUMPLE" : "NO CUMPLE");
+    std::printf("CT15 líneas de compañía al día %.2f (<= 1); que cortan %lld (0) %s\n", ct15, static_cast<long long>(company_cuts),
+                ct15_ok ? "CUMPLE" : "NO CUMPLE");
     std::printf("CT8 subida de confianza de una casa en un año solo por charlas: máx. %d (<= 10) %s\n", ct8_max,
                 ct8_ok ? "CUMPLE" : "NO CUMPLE");
     std::printf("CT9 la misma frase de la misma persona en 10 días %lld (0) %s\n", static_cast<long long>(ct9), ct9 == 0 ? "CUMPLE" : "NO CUMPLE");
@@ -221,7 +249,7 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check)
                 ct14 == 0 ? "CUMPLE" : "NO CUMPLE");
     // CT12: coverage (on the chats' lines; character, of the people at the end).
     static const std::set<std::string> kNoData = {
-        "causa_violencia", "propone_tu_persona", "cosecha_buena", "cosecha_mala", "tras_un_no", "pariente_con_menos_nivel",
+        "causa_violencia", "propone_tu_persona", "tras_un_no", "pariente_con_menos_nivel",
         "con_queja", "sin_queja", "pariente_ofendida", "pastor_nino", "con_dote", "con_pago", "deslinde", "arreglo_herencia",
         "se_apaga", "juramento", "ruptura", "herencia_pariente", "herencia_castro", "apartada_con_ninos", "lado_propio",
         "sin_lado"};
@@ -243,8 +271,8 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check)
                 pct(acorn_good, acorn_years), pct(acorn_bad, acorn_years), static_cast<long long>(acorn_years), pct(food[0], food_n),
                 pct(food[1], food_n), pct(food[2], food_n), pct(work[0], work_n), pct(work[1], work_n), pct(work[2], work_n),
                 pct(character[0], people), pct(character[1], people), pct(character[2], people), pct(character[3], people));
-    const bool all = ch1_ok && ch2_ok && ch3_ok && ch4_ok && ct7_ok && ct8_ok && ct9 == 0 && ct14 == 0;
-    std::printf("%s CH1-CH4, CT7-CT9, CT14 (CT12 y CT13 se enseñan sin juzgar: sin datos de M2b ni de harvested_today)\n",
+    const bool all = ch1_ok && ch2_ok && ch3_ok && ch4_ok && ct7_ok && ct8_ok && ct9 == 0 && ct14 == 0 && ct15_ok;
+    std::printf("%s CH1-CH4, CT7-CT9, CT14, CT15 (CT12 y CT13 se enseñan sin juzgar: sin datos de M2b ni de harvested_today)\n",
                 all ? "CUMPLE" : "NO CUMPLE");
     return check && !all ? 1 : 0;
 }

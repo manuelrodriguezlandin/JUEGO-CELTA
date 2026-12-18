@@ -166,6 +166,8 @@ inline constexpr std::uint8_t kVisit = 1;  // go to see someone (in the castro t
 inline constexpr std::uint8_t kWork = 2;   // a hand in a house's work
 inline constexpr std::uint8_t kReap = 3;   // help a house reap
 inline constexpr std::uint8_t kWood = 4;   // bring a load of wood
+inline constexpr std::uint8_t kLoad = 5;   // bring a load of the pile for a house's work (9c)
+inline constexpr std::uint8_t kMind = 6;   // mind a house's child (9a)
 }  // namespace promise_kind
 namespace promise_state {
 inline constexpr std::uint8_t kOpen = 1;
@@ -322,6 +324,15 @@ public:
     }
     void set_zones(const ZonesSystem* zones) noexcept { zones_ = zones; }
     void set_talk_enabled(bool on) noexcept { talk_on_ = on; }  // tools only: M1 chats (no topics)
+    // The funnel of each source (§12.7, criteria tool only; derived, not saved nor hashed):
+    // facts created, facts someone at her place could have told in some slot, facts told.
+    struct TalkFunnel {
+        std::array<std::int64_t, talk_source::kSources> created{};
+        std::array<std::int64_t, talk_source::kSources> tellable{};
+        std::array<std::int64_t, talk_source::kSources> told{};
+    };
+    void set_talk_funnel(bool on) noexcept { funnel_on_ = on; }
+    const TalkFunnel& talk_funnel() const noexcept { return funnel_; }
     bool talk_enabled() const noexcept { return talk_on_ && data_.talk.has_value(); }
 
     // The approaches of the last day lived (derived: also in the event log).
@@ -391,12 +402,16 @@ private:
     // M2 derived.
     const ZonesSystem* zones_ = nullptr;
     bool talk_on_ = true;
+    bool funnel_on_ = false;
+    TalkFunnel funnel_;
+    std::array<std::vector<std::uint64_t>, 3> funnel_keys_;  // created, tellable, told
+    void funnel(std::size_t stage, const TalkFact& f);
     std::vector<TalkFact> day_facts_;   // today's facts of the state (weather, chores): not saved
     std::vector<TalkLine> talks_;
     std::vector<std::pair<std::size_t, std::uint8_t>> answers_;  // order 607 of today: (chat number, answer)
     std::int64_t answers_day_ = -1;
     std::uint8_t act_reap_ = agenda_code::kNone, act_sow_ = agenda_code::kNone, act_build_ = agenda_code::kNone,
-                 act_carry_ = agenda_code::kNone;
+                 act_carry_ = agenda_code::kNone, act_care_ = agenda_code::kNone;
     std::uint8_t place_fields_ = agenda_code::kHome, place_wood_ = agenda_code::kHome,
                  place_out_ = agenda_code::kHome;
 

@@ -105,8 +105,14 @@ std::string TextGame::talk_fill(const LifeSystem::TalkLine& line, std::string te
         replace_all(text, "{pariente_suyo}", m ? "madre" : "padre");
     }
     replace_all(text, "{pariente}", "tu pariente");
-    if (f.source == talk_source::kHarvest && f.value >= 0 && f.value < static_cast<std::int64_t>(std::size(kCrops))) {
-        replace_all(text, "{cultivo}", std::string(kCrops[static_cast<std::size_t>(f.value)]));
+    if (f.source == talk_source::kHarvest && f.value >= 0 && (f.value & 0xFF) < static_cast<std::int64_t>(std::size(kCrops))) {
+        replace_all(text, "{cultivo}", std::string(kCrops[static_cast<std::size_t>(f.value & 0xFF)]));
+        // {como}: r in permille (P923), with the thresholds of cosecha_buena / cosecha_mala.
+        if (copy_systems_.life != nullptr && copy_systems_.life->data().talk) {
+            const TalkParams& tp = copy_systems_.life->data().talk->params;
+            const std::int64_t permille = f.value >> 8;
+            replace_all(text, "{como}", permille >= (tp.harvest_good * Fixed::from_int(1000)).floor_int() ? "bien" : permille <= (tp.harvest_bad * Fixed::from_int(1000)).floor_int() ? "poco" : "justo");
+        }
     }
     replace_all(text, "{como}", "lo suyo");
     if (f.source == talk_source::kChore && f.value > 0 && f.value < static_cast<std::int64_t>(std::size(kChores))) {

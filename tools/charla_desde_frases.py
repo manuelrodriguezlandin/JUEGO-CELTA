@@ -163,8 +163,9 @@ def P(pid, valor, unidad, nota):
 
 PARAMS = [
     P("p_charla_sin_tema", 0.1, "probabilidad", "Si no hay ningún tema candidato, alguien comenta algo sin contenido (§3)."),
+    P("p_compania", 0.8, "probabilidad", "Sin tema ni charla sin contenido: la línea de compañía de M1 al pasar, que no corta (P926; 0,8 por R2)."),
     P("max_peticiones_dia", 1, "peticiones", "Peticiones nuevas al día, como mucho (§3)."),
-    P("mult_casa", 2.0, "factor", "Quien habla es de tu casa (§3)."),
+    P("mult_casa", 1.3, "factor", "Quien habla es de tu casa (§3; 1,3 desde P927)."),
     P("mult_pariente", 1.5, "factor", "Pariente cercano: kinship con generaciones sumadas <= 3 (§3)."),
     P("mult_ya_sabido", 0.2, "factor", "Tu persona ya lo sabe (§3)."),
     P("mult_mayor", 1.5, "factor", "Tema 1: quien habla tiene 50 años o más (§5.1)."),

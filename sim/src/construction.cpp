@@ -694,6 +694,7 @@ void ConstructionSystem::on_day(World& world) {
     if (settlements_.empty() || agenda_ == nullptr) return;
     today_.clear();
     pile_today_.clear();
+    pile_short_.clear();
     worked_day_ = world.days_elapsed();
     people_.resize(world.people().size());
     if (agenda_->planned_day() != worked_day_) return;  // the agenda is off: nobody plans, nothing happens
@@ -1004,6 +1005,15 @@ void ConstructionSystem::process(World& world, SettlementId settlement) {
                         stats_.pile_loads += loads;
                         effective = boosted;
                         ++stats_.pile_slots;
+                    } else if (std::none_of(pile_short_.begin(), pile_short_.end(), [&](const PileShort& ps) { return ps.work == chosen; })) {
+                        std::uint8_t material = 0;
+                        for (const auto& [m, amount] : task.materials) {
+                            if (m < data_.materials.size() && data_.materials[m].from_pile) {
+                                material = static_cast<std::uint8_t>(m);
+                                break;
+                            }
+                        }
+                        pile_short_.push_back(PileShort{chosen, data_.works[w.type].tasks[static_cast<std::size_t>(pos)], material});
                     }
                 }
             }
