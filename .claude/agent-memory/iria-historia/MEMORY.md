@@ -161,3 +161,6 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 
 ## 17-12 (banco de frases de M2, `diseno/conversacion-frases.md`)
 - Vigilar en frases: fases de la luna como fecha (el núcleo no las tiene), «parva»/era (sin era conocida), ritos funerarios (desconocidos), y que la frase no afirme fauna o caudal que el núcleo no simula. El validador de §3.8 sin tildes confunde «más» con «mas».
+
+## 18-12 (C1 etapa 3a de Roi: robo y reclamación)
+- Apta con cambios. Tácito *Germ.* 12 cotejado: pena en ganado «pro modo», pagan los «convicti» en asamblea, parte al rey/civitas; NO habla de restitución. Irlanda *aithgin* sin verificar (Kelly no accesible). Vigilar: compensación como múltiplo de lo robado = *duplum* romano.
