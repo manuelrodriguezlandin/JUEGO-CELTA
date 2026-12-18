@@ -5,7 +5,9 @@
 #include <algorithm>
 #include <array>
 #include <cstdint>
+#include <iterator>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -475,4 +477,106 @@ TEST_CASE("Talk: the work told by who lent a hand (P957) and the reproach only f
     CHECK(helped > 0U);
     CHECK(saved_witnesses > 0U);
     CHECK(kept_unwarned > 0U);
+}
+
+// P966 (§12.11): the morning of a promise, if the task of her house in that slot is not the
+// one warned of, the promise keeps the new one (kRewarned), the dawn cuts once and her house
+// reproaches only that task; a game saved the eve of a promise goes on identical. Iria
+// (§12.11): the first-person words of a work only from its house; «ajena» from the others,
+// «ajena_de_oidas» only as heard; a «Hoy … hemos …» has its pair for later.
+TEST_CASE("Talk: the warning corrected at dawn (P966) and the work in the third person from other houses") {
+    const std::uint8_t own = talk_condition_code("de_la_casa");
+    const std::uint8_t other = talk_condition_code("ajena");
+    const std::uint8_t heard = talk_condition_code("ajena_de_oidas");
+    REQUIRE(own != kNoCondition);
+    REQUIRE(other != kNoCondition);
+    REQUIRE(heard != kNoCondition);
+    std::size_t rewarned = 0, dawn_days = 0, eves_saved = 0, own_lines = 0, other_lines = 0;
+    for (const std::uint64_t seed : {7ULL, 11ULL, 42ULL}) {
+        FoundingSetup s = life_game(seed);
+        FoundingSetup copy = life_game(seed + 100);
+        Rng rng(seed);
+        const TalkData& talk = *s.life->data().talk;
+        if (seed == 7) {
+            REQUIRE(talk.rhythm.dawn_warning.size() >= 1U);
+            static constexpr std::string_view kPerfect[] = {" he ", " ha ", " hemos ", " han "};
+            for (const TalkTemplate& t : talk.templates) {
+                for (const TalkText& x : t.texts) {
+                    // The pairs of «Hoy» with a perfect (Iria): the bank's five have one.
+                    const bool perfect = std::any_of(std::begin(kPerfect), std::end(kPerfect),
+                                                     [&](std::string_view v) { return x.text.find(v) != std::string::npos; });
+                    if (x.text.starts_with("Hoy ") && perfect) {
+                        CHECK_MESSAGE((!x.later.empty() || x.today_only), x.text);
+                    }
+                    if (!x.later.empty()) CHECK(x.later.starts_with("Ayer "));
+                }
+            }
+        }
+        for (int d = 0; d < 300; ++d) {
+            answer_tomorrow(*s.world, *s.life, rng);
+            const std::int64_t tomorrow = s.world->days_elapsed() + 1;
+            const bool eve = eves_saved < 4 && std::any_of(s.life->promises().begin(), s.life->promises().end(),
+                                                           [&](const LifeSystem::Promise& p) { return p.day == tomorrow; });
+            if (eve) {
+                REQUIRE(copy.world->load(s.world->save()));
+                // The same orders on both (the answers of tomorrow are already in the queue saved).
+            }
+            s.world->step_days(1);
+            if (eve) {
+                copy.world->step_days(1);
+                CHECK(copy.world->state_hash() == s.world->state_hash());
+                ++eves_saved;
+            }
+            const std::int64_t today = s.world->days_elapsed();
+            const PersonId led = s.life->led();
+            std::vector<std::pair<std::int64_t, std::int64_t>> corrected;  // (slot, task)
+            std::vector<std::pair<std::int64_t, std::int64_t>> closed;     // (slot, warned)
+            for (const Event& e : s.world->events().between(today, today)) {
+                if (e.kind != event_kind::kPromise || static_cast<PersonId>(e.subject) != led) continue;
+                const std::int64_t state = (e.value >> 8) & 0xFF;
+                if (state == promise_state::kRewarned) corrected.emplace_back((e.value >> 16) & 0xFF, promise_warned_of(e.value));
+                if (state == promise_state::kKept || state == promise_state::kBroken || state == promise_state::kVoid) {
+                    closed.emplace_back((e.value >> 16) & 0xFF, promise_warned_of(e.value));
+                }
+            }
+            bool with_task = false;
+            for (const auto& [slot, task] : corrected) {
+                INFO("seed " << seed << ", day " << today << ", slot " << slot);
+                ++rewarned;
+                with_task = with_task || task != agenda_code::kNone;
+                // The promise closes the same day with the corrected warning.
+                CHECK(std::any_of(closed.begin(), closed.end(), [&](const auto& c) { return c.first == slot && c.second == task; }));
+            }
+            std::size_t dawn = 0;
+            for (const TimeCut& c : s.life->life_cuts(*s.world, DayStart{})) {
+                if (c.kind != cut_code::kPromiseTask) continue;
+                ++dawn;
+                CHECK(c.slot == 0);
+            }
+            CHECK(dawn == (with_task ? 1U : 0U));
+            dawn_days += dawn;
+            for (const LifeSystem::TalkLine& l : s.life->talks()) {
+                if (l.fact.source != talk_source::kTaskDone) continue;
+                const std::uint8_t c = talk.templates[l.tmpl].texts[l.text].condition;
+                const bool same = s.agenda->household_of(l.who) == s.agenda->household_of(l.fact.house);
+                INFO("seed " << seed << ", day " << today << ", text " << int{l.text});
+                if (c == own) {
+                    CHECK(same);
+                    ++own_lines;
+                }
+                if (c == other || c == heard) {
+                    CHECK_FALSE(same);
+                    ++other_lines;
+                }
+                if (c == heard) CHECK(l.grade == 2);
+            }
+        }
+    }
+    MESSAGE("dawn corrections " << rewarned << " (dawn cuts " << dawn_days << "), eves saved " << eves_saved << ", work lines of the house "
+                                << own_lines << " and of others " << other_lines);
+    CHECK(rewarned > 0U);
+    CHECK(dawn_days > 0U);
+    CHECK(eves_saved > 0U);
+    CHECK(own_lines > 0U);
+    CHECK(other_lines > 0U);
 }

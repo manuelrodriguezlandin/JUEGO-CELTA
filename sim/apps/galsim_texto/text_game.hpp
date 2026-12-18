@@ -344,6 +344,8 @@ private:
     std::string talk_answer_words(const LifeSystem::TalkLine& line, std::size_t answer) const;
     std::string talk_reply(const LifeSystem::TalkLine& line, std::size_t answer) const;
     std::string talk_words(const LifeSystem::TalkLine& line, std::size_t number, bool cuts) const;
+    // P966: the dawn lines of the day lived («Hoy te toca la siega: si vas con …, la dejas.»).
+    std::vector<std::string> dawn_lines() const;
     bool talk_command(std::span<const std::string_view> rest, std::ostream& out);
     void show_known(std::ostream& out) const;
     std::string name_of(PersonId id) const;

@@ -112,6 +112,7 @@ inline constexpr std::uint8_t kChestIll = 8;     // El común: a mal de pecho (w
 inline constexpr std::uint8_t kAssemblyEve = 9;  // El común: tomorrow is the assembly
 inline constexpr std::uint8_t kFoodLow = 10;     // El común: a house is left with food for detail days (who: the house)
 inline constexpr std::uint8_t kConflict = 11;    // Una vida: her house in a fight or set aside (detail: cut_conflict; P806)
+inline constexpr std::uint8_t kPromiseTask = 12; // Una vida: the dawn of a promise whose task of her house changed (P966; who: with whom)
 }  // namespace cut_code
 namespace cut_conflict {
 inline constexpr std::uint8_t kFight = 1;     // a conflict of her house ended in a fight (who: the conflict)
@@ -181,6 +182,10 @@ inline constexpr std::uint8_t kOpen = 1;
 inline constexpr std::uint8_t kKept = 2;
 inline constexpr std::uint8_t kBroken = 3;
 inline constexpr std::uint8_t kVoid = 4;  // she could not (ill, the activity is not possible): no cost
+// P966: the dawn of the promise's day, the task of her house in that slot is not the one
+// warned of when she accepted; the value carries the new one (agenda_code::kNone: no task
+// of her house any more, and no line). Not a closing state: the promise stays open.
+inline constexpr std::uint8_t kRewarned = 5;
 }  // namespace promise_state
 // P961: the task the warning named, in the kPromise value (bits 24-31; agenda_code::kNone
 // if there was no warning).
@@ -324,7 +329,8 @@ public:
         std::uint64_t key = 0;
         // P961: the task of her house the warning named when she accepted («(dejarás
         // {tarea})», promise_leaves then); agenda_code::kNone: no warning. Her house
-        // reproaches the slot (7e) only for that task.
+        // reproaches the slot (7e) only for that task. P966: corrected the dawn of the
+        // promise's day if the task changed (promise_state::kRewarned).
         std::uint8_t warned = agenda_code::kNone;
     };
     // The chats of the last day lived (derived), in slot order.
@@ -391,6 +397,9 @@ private:
                    PersonId& chosen);
     void settle_talks(World& world);
     void settle_promises(World& world);
+    // P966: the dawn of the promise's day, with today's real plan, the warning of each
+    // promise due today is set to the task of her house it leaves now (kRewarned).
+    void rewarn_promises(World& world);
     void change_trust(World& world, PersonId who, std::int32_t delta, std::uint32_t cause, PersonId object);
     std::uint8_t template_for(const World& world, const TalkFact& fact, PersonId speaker) const;
     Fixed speaker_factor(const World& world, PersonId speaker) const;

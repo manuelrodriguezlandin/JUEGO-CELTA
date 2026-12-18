@@ -64,6 +64,8 @@ inline constexpr std::string_view kTalkConditions[] = {
     "nace_vivo",
     // P957: who speaks is not of the house and worked on that work that day
     "echo_una_mano",
+    // Iria (§12.11): who speaks is / is not of the fact's house; and not of it, told as heard
+    "de_la_casa", "ajena", "ajena_de_oidas",
 };
 inline constexpr std::size_t kTalkConditionCount = std::size(kTalkConditions);
 inline constexpr std::uint8_t kNoCondition = 0xFF;
@@ -134,6 +136,11 @@ struct TalkText {
     std::string text;
     std::uint8_t condition = kNoCondition;
     bool first_time = false;  // "primera_vez" (P925): only if she did not know it; never in a second voice
+    // Iria (§12.11): a «Hoy» with «he/hemos + participio» told a day or more after the fact
+    // takes its pair with the preterite («despues», «Ayer dejamos listo…»; the front-end says
+    // «El otro día» from two days on); without a pair it is «solo_hoy»: never told later.
+    std::string later;
+    bool today_only = false;
 };
 
 struct TalkReply {
@@ -227,6 +234,7 @@ struct TalkRhythm {
     std::vector<std::string> reason_reproach; // P950: the house's reproach that names the promise ({persona}, {tarea})
     std::vector<std::string> kept;            // P952: the line of a promise kept ({persona})
     std::vector<std::string> thanks;          // P952: the thanks, a company line
+    std::vector<std::string> dawn_warning;    // P966: the dawn of a promise whose task changed ({tarea}, {la}, {persona})
 };
 
 struct TalkData {

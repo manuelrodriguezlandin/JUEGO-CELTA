@@ -754,7 +754,10 @@ void LifeSystem::on_day(World& world) {
         routines_ = {};
     }
     talks_.clear();
-    if (talk_enabled() && can_lead(world, led_)) collect_facts(world);
+    if (talk_enabled() && can_lead(world, led_)) {
+        rewarn_promises(world);  // P966: before the day's chats and cuts read it
+        collect_facts(world);
+    }
     draw_approaches(world);
     if (talk_enabled() && can_lead(world, led_)) {
         std::sort(talks_.begin(), talks_.end(), [](const TalkLine& a, const TalkLine& b) { return a.slot < b.slot; });
@@ -798,6 +801,15 @@ std::vector<TimeCut> LifeSystem::life_cuts(const World& world, const DayStart& s
         }
     }
     if (assembly_ != nullptr && assembly_->is_assembly_day(world, castro_, today)) cut(0, cut_code::kAssembly, 0, 0);
+    // P966: the task of her house changed in the slot of a promise of today: the dawn says
+    // it (once a day, however many promises).
+    for (const Event& e : world.events().between(today, today)) {
+        if (e.kind == event_kind::kPromise && static_cast<PersonId>(e.subject) == led_ &&
+            ((e.value >> 8) & 0xFF) == promise_state::kRewarned && promise_warned_of(e.value) != agenda_code::kNone) {
+            cut(0, cut_code::kPromiseTask, 0, static_cast<std::uint64_t>(e.object));
+            break;
+        }
+    }
     // P806 (QA 1 of 3b): a fight in which her house is a party, or her house
     // set aside, cuts the evening (the conflicts run at the end of the day).
     for (const Event& e : world.events().between(today, today)) {

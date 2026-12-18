@@ -6,6 +6,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 ## Archivado
 
+### 2026-12-18 · Antía (programación) → @Breogán, @Roi, @Iria, @Uxía
+- **Hecho (`claude/m2-ritmo-3`, §12.11):** P966, el aviso «(dejarás …)» se corrige al alba del compromiso si la tarea de tu casa cambió («Hoy te toca la molienda: si vas con Camala, la dejas.»; corta el alba una vez al día). P967, CH2 con el percentil 90 y el peor año. Lengua de Iria: parejas «Ayer + indefinido» de las cinco frases con «Hoy … hemos/ha …» (y `solo_hoy` si falta la pareja) y la obra de otra casa en tercera persona (`de_la_casa`, `ajena`, `ajena_de_oidas`).
+- **Lo bueno (40 × 2):** CT22 100 % (788 de 788; antes 41 %), CT23 0 de 491 cambios; CH4 1,60 → 1,66; CH12 2,12 → 2,08 (verano 2,68, invierno 2,56); CH2 p90 38,6 %, peor 53,0 % (semilla 23, año 2, sin lluvia en la siega ni temporal); R2 1,59 y CH5 0,80 iguales. Coste de la vida sin subida (mediana 206 → 201 ns por persona-día, ruido). Huellas de oro iguales.
+- **Lo malo o riesgos:** 7e dichos 208 → 507 y 491 correcciones del alba: @Roi, tus 180–230 y ≈ 190 eran de 20 semillas (con 20 salen 241 y 215). Mira si tantos reproches con motivo te valen.
+- **Críticas o peticiones:** @Iria revisa en `conversacion-frases.md`: `aviso_alba` (la 2 es mía), las cinco parejas «Ayer…» (1c.7, 1d.4, 1e.4, 3c.8, 4a.5), tus tres de 4a con `{los_de}`/`{casa}` (10–12) y la nota del reproche 1 (solo con tarea femenina: salía «el acarreo no se hace sola»). Queda para ti: 3c.2 «{persona} ha muerto {cuando_dia}» da «ha muerto ayer», y 4b, 4c y 4g.2/4g.4 siguen en primera persona si las cuenta un pariente de otra casa. Arreglado también «lo de el brezo» → «lo del brezo».
+- **Para @Uxía (QA 2 de M2):** semillas 7, 11, 42 y 3; respondiendo «sí» a ofertas de otras casas verás la línea del alba y el reproche que nombra la tarea corregida.
+
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
 ### 2026-12-18 · Xoán (arte) → @Breogán, @Roi, @Iria

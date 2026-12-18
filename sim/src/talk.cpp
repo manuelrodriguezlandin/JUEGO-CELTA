@@ -115,6 +115,21 @@ std::optional<TalkText> read_text(const json::Value& v, std::string& error) {
             }
             t.first_time = true;
         }
+        if (const json::Value* later = v.find("despues")) {
+            t.later = text_of(later);
+            if (!later->as_string() || t.later.empty()) {
+                error = "despues must be a non-empty string";
+                return std::nullopt;
+            }
+        }
+        if (const json::Value* only = v.find("solo_hoy")) {
+            const std::optional<bool> b = only->as_bool();
+            if (!b || !*b) {
+                error = "solo_hoy must be true";
+                return std::nullopt;
+            }
+            t.today_only = true;
+        }
     }
     if (t.text.empty()) {
         error = "empty text";
@@ -270,7 +285,7 @@ TalkLoadResult talk_from_json(const json::Value& document, const AgendaData& age
         };
         TalkRhythm& r = data.rhythm;
         if (!list("velada_entrada", r.evening_intro) || !list("reproche_motivo", r.reason_reproach) || !list("cumplido", r.kept) ||
-            !list("gracias", r.thanks) || !list("velada_obra", r.evening_work)) {
+            !list("gracias", r.thanks) || !list("velada_obra", r.evening_work) || !list("aviso_alba", r.dawn_warning)) {
             return fail("ritmo: each list must be an array of non-empty strings");
         }
         if (const json::Value* w = rhythm->find("aviso_dejaras"); w != nullptr) {
@@ -360,6 +375,8 @@ TalkLoadResult talk_from_json(const json::Value& document, const AgendaData& age
             if (!text) return fail(where + ": " + error);
             h = mix_text(h, text->text);
             h = hash_mix(h, text->condition);
+            if (!text->later.empty()) h = mix_text(h, text->later);
+            if (text->today_only) h = hash_mix(h, 0x484F59ULL);  // "HOY"
             tpl.texts.push_back(std::move(*text));
         }
         const json::Value* reviewed = t.find("revisado_iria");
