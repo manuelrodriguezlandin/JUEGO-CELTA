@@ -35,6 +35,7 @@
 #include "galsim/wild_foods.hpp"
 #include "galsim/world.hpp"
 #include "galsim/zones.hpp"
+#include "galsim/conflicts.hpp"
 #include "galsim/neighbours.hpp"
 #include "galsim/prestige.hpp"
 #include "galsim/conflict_data.hpp"
@@ -408,9 +409,10 @@ TEST_CASE("Corrupt agendas in a save are rejected or still run") {
     // Then the way of playing (ADR 0053), El común: u32 name length, "life", u64 size 0.
     // Then the zones (ADR 0055), off: u32 name length, "zones", u64 size and a u32 0.
     // Then the command (ADR 0062), off: u32 name length, "prestige", u64 size 0.
-    // Last, the neighbours (ADR 0063), off: u32 name length, "neighbours", u64 size 0.
+    // Then the neighbours (ADR 0063), off: u32 name length, "neighbours", u64 size 0.
+    // Last, the conflicts (ADR 0063 §11), off: u32 name length, "conflicts", u64 size 0.
     REQUIRE(first + count * 9 + 4 + 8 + 8 + 12 + 4 + 4 + 8 + 4 + 4 + 6 + 8 + 1 + 4 + 12 + 8 + 4 + 4 + 5 + 8 + 1 + 4 + 4 + 8 +
-                4 + 5 + 8 + 4 + 4 + 8 + 8 + 4 + 10 + 8 ==
+                4 + 5 + 8 + 4 + 4 + 8 + 8 + 4 + 10 + 8 + 4 + 9 + 8 ==
             save.size());
     // A living person's plan as saved is the one the system reports.
     const PersonId someone = original.people().living().back();
@@ -1030,6 +1032,72 @@ TEST_CASE("Corrupt neighbour blocks in a save are rejected or still run (ADR 006
         CHECK(target.days_elapsed() > 0);
     }
     MESSAGE("corrupt neighbour blocks: " << rejected << " of 200 rejected");
+    CHECK(rejected > 0);
+}
+
+TEST_CASE("Corrupt conflict blocks in a save are rejected or still run (ADR 0063 §11)") {
+    FoundingOptions options;
+    options.neighbours = true;
+    options.conflicts = true;
+    FoundingSetup setup = create_founding(9, from_bce(300), GALSIM_DATA_DIR, options);
+    REQUIRE_MESSAGE(setup, setup.error);
+    REQUIRE(setup.conflicts != nullptr);
+    World& original = *setup.world;
+    // Until a conflict is open with a few behind it (or eight years).
+    const auto open = [&]() {
+        for (const Conflict& c : setup.conflicts->conflicts()) {
+            if (c.open()) return true;
+        }
+        return false;
+    };
+    for (int d = 0; d < 8 * 365 && !(open() && setup.conflicts->conflicts().size() >= 3); ++d) original.step_days(1);
+    REQUIRE(setup.conflicts->has_state());
+    CHECK(open());
+    const std::vector<std::byte> save = original.save();
+
+    // The conflicts are the last blob: u32 name length, the name, u64 size, then its block.
+    const std::string name(setup.conflicts->name());
+    std::vector<std::byte> tag(4 + name.size());
+    put_le(tag, 0, name.size(), 4);
+    for (std::size_t i = 0; i < name.size(); ++i) tag[4 + i] = static_cast<std::byte>(name[i]);
+    const auto found = std::search(save.begin(), save.end(), tag.begin(), tag.end());
+    REQUIRE(found != save.end());
+    const std::size_t blob = static_cast<std::size_t>(found - save.begin()) + tag.size() + 8;
+    REQUIRE(blob < save.size());
+
+    const auto refused = [](const std::vector<std::byte>& bad) {
+        World target = castro_world(0);
+        const std::uint64_t before = target.state_hash();
+        if (target.load(std::span<const std::byte>(bad))) return false;
+        CHECK(target.state_hash() == before);
+        return true;
+    };
+    {
+        World target = castro_world(0);
+        REQUIRE(target.load(std::span<const std::byte>(save)));
+        CHECK(target.state_hash() == original.state_hash());
+    }
+    std::vector<std::byte> bad = save;
+    bad.resize(save.size() - 3);  // cut short
+    CHECK(refused(bad));
+    Rng rng(64);
+    int rejected = 0;
+    for (int i = 0; i < 200; ++i) {
+        bad = save;
+        const auto pos = static_cast<std::size_t>(
+            rng.uniform_int(static_cast<std::int64_t>(blob), static_cast<std::int64_t>(save.size()) - 1));
+        bad[pos] ^= std::byte{static_cast<unsigned char>(1U << rng.uniform_int(0, 7))};
+        INFO("mutation " << i << " at byte " << pos);
+        if (refused(bad)) {
+            ++rejected;
+            continue;
+        }
+        World target = castro_world(0);
+        REQUIRE(target.load(std::span<const std::byte>(bad)));
+        target.step_days(100);
+        CHECK(target.days_elapsed() > 0);
+    }
+    MESSAGE("corrupt conflict blocks: " << rejected << " of 200 rejected");
     CHECK(rejected > 0);
 }
 

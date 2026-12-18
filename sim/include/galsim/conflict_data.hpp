@@ -256,6 +256,10 @@ struct ConflictOutcome {
     ScaleShares shares;
     std::int32_t distrust = 0;  // 0-100 left between the two
     bool opens_conflict = false;
+    // "ajuste" (stage 3a, ADR 0063 §11.1): calibration of the base weight of
+    // the outcome by scale, so that with the factors on the total gives the
+    // shares of §5.2 (CF3); 1 where the file says nothing.
+    std::array<Fixed, conflict_scale::kCount> adjust{Fixed::one(), Fixed::one(), Fixed::one()};
     std::uint8_t delivery = conflict_code::kC1;
 };
 
@@ -339,6 +343,11 @@ struct ConflictParams {
     std::int32_t wounded_age_min = 16;  // herido_edad_min
     std::int32_t wounded_age_max = 45;  // herido_edad_max
     Fixed violent_deaths_permille;  // muertes_violentas_permil
+    // Stage 3a (ADR 0063 §11.2; P711, P716, P717).
+    Fixed fight_returned;  // devolucion_pelea
+    std::int32_t offence_small_heads = 1;  // compensacion_robo_menores
+    std::int32_t mediator_gift_days = 1;  // regalo_mediador_dias
+    std::int32_t robbed_hunger = 5;  // hambre_robado
 };
 
 struct ConflictData {

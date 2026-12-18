@@ -179,15 +179,28 @@ inline constexpr std::uint32_t kRivalVoice = 51;
 // Conflicts, neighbours and war of C1 + G1 (ADR 0063 §4), reserved 52-69:
 // nothing records them yet; each stage fixes its subject, object and value
 // here when it starts recording.
+// Stage 3a (conflicts.hpp, conflict_value): 52 a conflict opened and 54 one
+// closed: subject = the house of ours that complains (0 if a neighbour does),
+// object = the accused (a neighbour code, or our house in a revenge), value =
+// conflict_value::pack (id, cause, weight, scale, complainant neighbour + 1,
+// outcome on 54).
 inline constexpr std::uint32_t kConflictOpened = 52;
+// 53 a moment passed: subject = conflict id, object = the moment now due
+// (conflict_value::kM2, kM3), value = its due day.
 inline constexpr std::uint32_t kConflictStep = 53;
 inline constexpr std::uint32_t kConflictClosed = 54;
+// 55 heads that change hands: subject = our house (the one robbed, or the
+// one that pays a revenge), object = the neighbour code, value =
+// conflict_value::pack_heads (heads, kReturned/kOffence/kPaid, missing, id).
 inline constexpr std::uint32_t kCompensationPaid = 55;
 inline constexpr std::uint32_t kIntervention = 56;
 inline constexpr std::uint32_t kWound = 57;
 inline constexpr std::uint32_t kLifeGrievance = 58;
 inline constexpr std::uint32_t kRevenge = 59;
 inline constexpr std::uint32_t kNeighbourMarriage = 60;
+// 61 (stage 3a): a near neighbour offers to mediate: subject = our house
+// that complains (0 otherwise), object = the mediator's code, value =
+// conflict id | kcal of the gift << 32 (P716).
 inline constexpr std::uint32_t kNeighbourMediation = 61;
 // kCattleTheft (stage 2, neighbours.hpp): a theft attempt of a neighbour;
 // subject = the house robbed (its lowest member) or 0 when the victim is

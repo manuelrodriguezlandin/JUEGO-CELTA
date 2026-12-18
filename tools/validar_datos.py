@@ -2318,6 +2318,10 @@ CONFLICT_PARAMETERS = {
     "herido_edad_min": ("anios", 0, 100, "int"),
     "herido_edad_max": ("anios", 0, 100, "int"),
     "muertes_violentas_permil": ("por_mil_anio", 0, 10, "num"),
+    "devolucion_pelea": ("parte", 0, 1, "num"),
+    "compensacion_robo_menores": ("cabezas", 0, 10, "int"),
+    "regalo_mediador_dias": ("dias", 0, 30, "int"),
+    "hambre_robado": ("hambre", 0, 100, "int"),
 }
 
 WAR_PARAMETERS = {
@@ -2530,6 +2534,10 @@ def check_conflicts(rel, records: list, errors: list[str]) -> None:
                     errors.append(f"{where}: 'recelo' debe ser 0-100")
                 if not isinstance(rec.get("abre_conflicto"), bool):
                     errors.append(f"{where}: 'abre_conflicto' debe ser true o false")
+                adj = rec.get("ajuste", {})
+                if not isinstance(adj, dict) or any(k not in SCALES or not number_between(v, 0, 10)
+                                                    for k, v in adj.items()):
+                    errors.append(f"{where}: 'ajuste' lleva escalas A, B o C con multiplicadores 0-10")
         for scale, values in sums.items():
             if values and abs(sum(values) - 1) > 1e-6:
                 errors.append(f"{rel}: el reparto de '{tipo}' en la escala {scale} suma {sum(values):.4f}, no 1")

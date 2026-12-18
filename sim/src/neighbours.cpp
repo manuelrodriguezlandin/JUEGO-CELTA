@@ -5,6 +5,7 @@
 #include <utility>
 
 #include "galsim/calendar.hpp"
+#include "galsim/conflicts.hpp"
 #include "galsim/event_kinds.hpp"
 
 namespace galsim {
@@ -16,6 +17,7 @@ constexpr std::uint64_t kPurposeDay = 1;     // the attempts of the day, neighbo
 constexpr std::uint64_t kPurposeTheft = 2;   // the theft of one neighbour on one night (P660)
 constexpr std::uint64_t kPurposeHunger = 3;  // the hunger offsets of an agricultural year
 constexpr std::uint64_t kPurposeBetween = 4; // a theft between neighbours (matiz 1a)
+constexpr std::uint64_t kPurposeForced = 5;  // a theft a revenge's fight brings between neighbours (P715)
 
 constexpr std::int32_t kYearStartDay = 273;  // 1 October (the food's agricultural year)
 constexpr std::int32_t kMaxStolen = 4096;    // stolen herds kept (a save refuses more)
@@ -142,6 +144,11 @@ std::int32_t NeighbourSystem::hunger_of(std::uint8_t code, std::int32_t month) c
     return clamp100(static_cast<std::int64_t>(base) + state_[code].hunger_offset);
 }
 
+bool NeighbourSystem::grievance(std::uint8_t code) const noexcept {
+    if (conflicts_ != nullptr && conflicts_->enabled()) return conflicts_->open_with(code) > 0;
+    return state_[code].open_conflicts > 0;
+}
+
 Fixed NeighbourSystem::theft_chance(const World& world, std::uint8_t code) const noexcept {
     if (!enabled_ || code >= neighbour_code::kCount) return Fixed::zero();
     const std::int32_t year = world.date().year;
@@ -169,7 +176,7 @@ Fixed NeighbourSystem::theft_chance(const World& world, std::uint8_t code) const
     }
     if (s.kinship >= p.kinship_high) rate = rate * p.theft_kinship;
     if (s.hunger >= p.hunger_threshold) rate = rate * p.theft_hunger;
-    if (s.open_conflicts > 0) rate = rate * p.theft_grievance;
+    if (grievance(code)) rate = rate * p.theft_grievance;
     if (autumn_winter(month_of(world.date().day_of_year))) rate = rate * p.theft_season;
     if (s.fame >= p.fame_high) rate = rate * p.theft_fame_high;
     if (s.fame <= p.fame_low) rate = rate * p.theft_fame_low;
@@ -278,6 +285,7 @@ void NeighbourSystem::neighbours_rob(World& world, Rng& rng) {
             if (pair_kinship_[t][v] >= p.kinship_high) rate = rate * p.theft_kinship;
             if (state_[t].hunger >= p.hunger_threshold) rate = rate * p.theft_hunger;
             if (season) rate = rate * p.theft_season;
+            if (conflicts_ != nullptr && conflicts_->pair_open(t, v)) rate = rate * p.theft_grievance;  // P717
             rates[t] = rate.raw();
             total += rate.raw();
         }
@@ -307,6 +315,27 @@ void NeighbourSystem::neighbours_rob(World& world, Rng& rng) {
     }
 }
 
+void NeighbourSystem::rob_between(World& world, std::uint8_t thief, std::uint8_t victim) {
+    // A revenge's fight between two neighbours (P715, P717): one theft out of
+    // the daily draw, with the rules of neighbours_rob.
+    const WarParams& w = war_.params;
+    const std::int64_t today = world.days_elapsed();
+    const std::int32_t year = world.date().year;
+    if (thief == victim || !exists(world, thief, year) || !exists(world, victim, year)) return;
+    NeighbourState& vs = state_[victim];
+    if (vs.last_robbed >= 0 && today - vs.last_robbed < data_.params.theft_gap_days) return;
+    Rng theft = world.stream(stream_key(kPurposeForced, victim, static_cast<std::uint64_t>(today)));
+    vs.last_robbed = today;
+    TheftValue tv;
+    tv.heard = theft.chance(w.detect_base);
+    std::int32_t n = static_cast<std::int32_t>(theft.uniform_int(w.stolen_cattle_min, w.stolen_cattle_max));
+    if (tv.heard) n = static_cast<std::int32_t>((Fixed::from_int(n) * w.heard_taken).floor_int());
+    tv.cattle = static_cast<std::uint8_t>(n);
+    tv.thieves = static_cast<std::uint8_t>(theft.uniform_int(w.thieves_min, w.thieves_max));
+    tv.victim = static_cast<std::uint8_t>(victim + 1);
+    world.record_event(event_kind::kCattleTheft, 0, thief, tv.pack());
+}
+
 void NeighbourSystem::on_day(World& world) {
     if (!enabled_) return;
     const Date date = world.date();
@@ -328,7 +357,21 @@ void NeighbourSystem::on_day(World& world) {
             for (NeighbourState& s : state_) s.kinship = std::max(0, s.kinship - 1);
         }
     }
-    for (std::size_t c = 0; c < neighbour_code::kCount; ++c) state_[c].hunger = hunger_of(static_cast<std::uint8_t>(c), month);
+    // What the conflicts left yesterday (ADR 0063 §11.1): the fame (P712).
+    const bool conflicts = conflicts_ != nullptr && conflicts_->enabled() && conflicts_->outputs_day() == today - 1;
+    if (conflicts) {
+        const std::span<const std::int32_t> fame = conflicts_->fame_changes();
+        for (std::size_t c = 0; c < neighbour_code::kCount && c < fame.size(); ++c) {
+            state_[c].fame = clamp100(static_cast<std::int64_t>(state_[c].fame) + fame[c]);
+        }
+    }
+    for (std::size_t c = 0; c < neighbour_code::kCount; ++c) {
+        state_[c].hunger = hunger_of(static_cast<std::uint8_t>(c), month);
+        if (conflicts_ != nullptr && conflicts_->enabled()) {
+            state_[c].hunger = clamp100(static_cast<std::int64_t>(state_[c].hunger) +
+                                        conflicts_->extra_hunger(static_cast<std::uint8_t>(c), today));
+        }
+    }
     tonight_.clear();
     thefts_day_ = today;
     Rng rng = world.stream(stream_key(kPurposeDay, static_cast<std::uint64_t>(today), 0));
@@ -337,6 +380,19 @@ void NeighbourSystem::on_day(World& world) {
         if (chance > Fixed::zero() && rng.chance(chance)) try_theft(world, c);
     }
     neighbours_rob(world, rng);
+    // The thefts a revenge's fight brought (P715), after the daily draw.
+    if (conflicts) {
+        for (const ConflictSystem::ForcedTheft& f : conflicts_->forced_thefts()) {
+            if (f.victim == conflict_value::kNoNeighbour) {
+                NeighbourState& s = state_[f.thief];
+                if (f.thief >= neighbour_code::kCount || !exists(world, f.thief, date.year)) continue;
+                if (s.last_theft >= 0 && today - s.last_theft < p.theft_gap_days) continue;
+                try_theft(world, f.thief);
+            } else if (f.thief < neighbour_code::kCount && f.victim < neighbour_code::kCount) {
+                rob_between(world, f.thief, f.victim);
+            }
+        }
+    }
 }
 
 // ------------------------------------------------------------------ save

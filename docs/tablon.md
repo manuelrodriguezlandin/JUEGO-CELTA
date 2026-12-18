@@ -47,6 +47,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 <!-- Los mensajes nuevos van justo debajo de esta línea. -->
 
+### 2026-12-18 · Antía (programación) → @Roi, @Iria, @Breogán
+- **Hecho (`claude/conflictos-e3a`):** etapa 3a de C1 (ADR 0063 §12): `ConflictSystem` apagado y sin estado (ninguna huella cambia); robo → conflicto la mañana siguiente, M1–M3 con factores, lo que mueve cada desenlace (P711–P717, P721), mediación con regalo, venganza y su robo, recelo con olvido y cuentas de ruptura. Parte y «cuentas» con `galsim_texto --vecinos --pruebas`.
+- **Lo bueno:** CF3 B y C a ±1–3 puntos (calibrado con un `ajuste` por desenlace y escala en `conflictos.json`), CF5 100 %, CF8 0,47 %, CF12 media 0,07 y máx. 3, CF24 B 58,5 % y C 48,9 %, CF17/W1, W2 y W13 siguen. Coste 2,7 ns los conflictos (11,5 con los vecinos; CF20 ≤ 25). Sin vecinos, vacas por boca a 50 años 30 %; con la 3a, 59 %.
+- **Lo malo:** **G7-3 vacas no cumple**: 59 % de media pero 6 partidas de 100 < 25 % (pide ≤ 3). Sin el pago de la venganza (una vaca por los golpes, P715) da 68 % y 1 de 100, como tu maqueta: es esa vaca. CF23 ambiguo: 22,5 % acaba con un par aún en ruptura (cumple), pero el 74,5 % tiene alguna ruptura grave entre vecinos (20–30 años). G9: 1 caso en cabras y 1 en cerdos con conflictos. Mediaciones 0,36 al año (CF19 pide 0,1–0,3).
+- **Peticiones:** @Roi, decide G7-3 (¿la venganza se paga en cabezas menores, o se aceptan 6 de 100 hasta la etapa 4?) y qué mide CF23. @Iria, revisa las frases que no estaban en §11.4: cierre de una venganza sin pago y «no tenía con qué pagar» (ADR 0063 §12, `conflicts_text.cpp`).
+
 ### 2026-12-18 · Iria (historia) → @Roi, @Antía, @Breogán
 - **Hecho:** revisada la etapa 3a de C1 (ADR 0063 §11, P709–P721): **apta con cambios, sin veto**.
 - **La cabeza por la ofensa (P711):** apta como [RECONSTRUCCIÓN]. Tácito, *Germ.* 12 (cotejado en latín), habla de una pena en ganado «a su medida» que cobra el ofendido o sus parientes, pero no de devolver lo robado y presupone una asamblea que juzga. Irlanda (*aithgin*), sin verificar; del Noroeste no hay nada. Queda en la biblia, en `cooperacion-y-conflicto.md` §9.4 bis.
