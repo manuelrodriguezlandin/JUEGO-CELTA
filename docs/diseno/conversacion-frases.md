@@ -732,3 +732,5 @@ Una condición por texto, como mucho (`"si": "<nombre>"`); un texto sin `"si"` v
 | `actividad_con_haz` | la actividad de la ayuda lleva haz (leña, matorral, cubierta) | 9e-1 |
 
 Total: **62 condiciones**.
+
+**Umbrales y dato del núcleo de cada una:** `conversacion.md` §13 (Roi, 18-12, P785–P792). Condiciones nuevas para M2b: `con_queja`, `sin_queja` y `con_dote` (§13.3, P793–P794); las de la luna, `luna_nueva` y `luna_llena` (P695).

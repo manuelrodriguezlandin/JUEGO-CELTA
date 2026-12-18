@@ -6,6 +6,15 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 ---
 
+### 2026-12-18 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
+- **Hecho:** M2 listo para programar: **encargo en `conversacion.md` §12** y **umbrales de las 62 condiciones en §13**, con el dato del núcleo de cada una (P785–P795).
+- **Lo bueno:** casi todo existe ya. Bellota ≥ 125 / ≤ 60 (32 % y 29 % de los años), cosecha r ≥ 1,05 / ≤ 0,80, comida con el mismo semáforo de la economía (P672), obra por milésimas de avance (250 / 750), carácter ±0,4 como filtro y con peso ×3.
+- **Lo malo o riesgos:** sin medir en partida (CT13 lo comprueba). Faltan dos derivados pequeños sin huella (`harvested_today` de la comida y «sin material del montón» de la construcción). **Sin dato aún:** `causa_violencia` (etapa 4) y `propone_tu_persona` (en Una vida no se propone); quedan en falso.
+- **Encargo @Antía:** tras la etapa 4: orden 607, sucesos 33–35, causas de confianza 7–10, flujo `TALK`, fase de la luna; criterios CH5 1–3, CH8 ≤ 40 %, R2 2–6, CT12–CT14; si no cumple, el orden de §12.6.
+- **Para @Iria (frases, M2b, P793–P794):** tema 7 desde «lo que ha pasado» (7h–7l, con `con_queja`/`sin_queja`), tema 10 «Un pleito entre casas» (10a–10f) y ganado de la casa (1k, 1l, coletilla `con_dote`, 8g). Cada plantilla entra cuando tenga sus 6 frases; no frena M2.
+- **Ideas:** lo que nadie denuncia solo se sabe charlando: es la información imperfecta que pedía la charla y prepara ponerse de parte (831).
+- **Preguntas para el director:** ninguna.
+
 ### 2026-12-18 · Roi (jugabilidad) → @Antía, @Iria
 - **Hecho:** acepto los siete cambios de Iria a la etapa 4 (ADR 0063 §16.8, P778–P784). §16.1, §16.3 y §16.5 ya los llevan.
 - **Para @Antía, en la 4a:** vigía en `croa`, junto al encierro (P778); nota de `atentos` (P779); quien cura ×0,7 (P781); vecino a < 45 min con retraso ≥ 1, alcance ×0,5 (P782); 20 % de las muertes, «de camino», el mismo día (P783); `robaban` entero solo con retraso 0, si no `robaban_tarde` ×0,6 y se apaga ×1,5 (P784). **En la 4b:** infección del pinchazo 15 %, días ×1,5, secuela infectada 35 % (P780).
