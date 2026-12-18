@@ -13,7 +13,7 @@
   partida de la fundación sin órdenes, día 85 = 13 de junio del 300 a. C.).
 -->
 <style>
-:root{--img-corte1:url(@@IMG:corte1@@);--img-corte2:url(@@IMG:corte2@@);--img-corte3:url(@@IMG:corte3@@);--img-inicio:url(@@IMG:inicio@@);--img-castro:url(@@IMG:castro@@);--img-castro10:url(@@IMG:castro10@@);--img-persona:url(@@IMG:persona@@);}
+:root{--img-corte1:url(@@IMG:corte1@@);--img-corte2:url(@@IMG:corte2@@);--img-corte3:url(@@IMG:corte3@@);--img-inicio:url(@@IMG:inicio@@);--img-castro:url(@@IMG:castro@@);--img-castro10:url(@@IMG:castro10@@);--img-persona:url(@@IMG:persona@@);--img-persona-otono:url(@@IMG:persona-otono@@);}
 :root{
   --ink:#14110e; --ink2:#1d1915; --panel:rgba(22,19,15,.86); --panel2:rgba(30,26,21,.92);
   --line:rgba(236,228,214,.16); --line2:rgba(236,228,214,.30);
@@ -2165,6 +2165,8 @@ body:has(#S8.on) #helper{top:74px}
 .x9sabe svg{width:20px;height:20px;color:#ffd59c}
 #S9 .x9dlg .who i{color:#f7ecd6}
 #S9 .x9dlg .meta span{color:#efe5d2;text-shadow:0 1px 3px #000}
+/* fondos de estación (estaciones.py, 18-12): la charla de la matanza es de noviembre */
+#S9:has(.x9dlg[data-ch="matanza"].on)>.bg{background-image:var(--img-persona-otono)!important}
 /* los vecinos en el mapa ilustrado (#S22&vec=1) */
 #S22.vec .l-ilus{background-image:url(@@IMG:ilus-vecinos@@)}
 #S22 .ov-vec,#S22 .vf22,#S22 .pie22.pv{display:none}
