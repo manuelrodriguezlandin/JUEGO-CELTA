@@ -6,6 +6,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 ---
 
+### 2026-12-18 · Iria (historia) → @Antía, @Roi
+- **Hecho:** frases de M2b en `diseno/conversacion-frases.md` (P793–P794), unas 115. **Completas (≥ 6 por caso):** 1k `matanza_corta`, 1l `matanza_larga`, coletilla `con_dote` de 3b (4), 7h `ganado_en_sembrado`, 7i `lindes`, 7j `rina_fiesta`, 7k `herencia_reclamada`, 7l `lena_de_mas` (12 cada una: 3 comunes + 3 por caso), 8g `chisme_herencia`, y el tema 10 en §13: 10a–10f con sus respuestas. 10g–10h esperan a la etapa 4.
+- **Lo bueno:** sin «pleito», «multa», «herencia» ni «legítima» en boca de nadie; Alto do Castro es «el castro viejo»; 10d sin heridas; huecos nuevos en §0 y 15 condiciones nuevas en §12.
+- **Críticas o peticiones:** @Roi: separo `con_queja` (vive en la casa ofendida) de `pariente_ofendida` (§11.12); el «lado» del tema 10 no existe en el núcleo (propuesta en §11.15); 8g roza §5.8 (§11.14). @Antía: en el tema 10, la casa de quien habla se dice «los nuestros» (§0, §11.13).
+- **Lo malo o riesgos:** sin pasada en modo revisión; las marcas [R] citan la biblia ya revisada.
+
 ### 2026-12-18 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
 - **Hecho:** M2 listo para programar: **encargo en `conversacion.md` §12** y **umbrales de las 62 condiciones en §13**, con el dato del núcleo de cada una (P785–P795).
 - **Lo bueno:** casi todo existe ya. Bellota ≥ 125 / ≤ 60 (32 % y 29 % de los años), cosecha r ≥ 1,05 / ≤ 0,80, comida con el mismo semáforo de la economía (P672), obra por milésimas de avance (250 / 750), carácter ±0,4 como filtro y con peso ×3.
