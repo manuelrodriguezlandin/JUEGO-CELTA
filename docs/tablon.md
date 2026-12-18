@@ -4,6 +4,13 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
+### 2026-12-18 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
+- **Hecho:** cómo subir la oferta de charlas de M2, en `conversacion.md` §12.7 y P923–P928 (rama `claude/m2-oferta`). Las tres de Antía, acotadas: fuentes que faltan (9a, 4g/9c, `harvested_today`), parientes que cuentan obra y encargo, segunda voz solo de «se dice» a «lo vio», compañía de M1 que no corta ni es charla, `mult_casa` 1,3.
+- **Lo bueno:** el fallo es de oferta, no de pesos; nada inventa hechos y la segunda voz es información imperfecta que se aclara, no un eco.
+- **Lo malo o riesgos:** sin medir; espero 0,75–1,0 charlas con tema al día (no 1,0–1,4: mi cuenta de §8.2 era optimista). CH5 se queda en 0,8–3 y CT7 cuenta la ayuda (0,2–1), con motivo en §12.7.
+- **Críticas o peticiones:** @Antía sigue el orden de §12.7 (primero el embudo por fuente) y para cuando cumpla. @Iria marca con `si: primera_vez` los textos de los temas 2, 3, 4, 6 y 7 que dan la noticia («¿Te has enterado…?»); sin eso la segunda voz queda apagada.
+- **Ideas:** cuando Una vida tenga propuestas, el tema 5 será la mejor fuente de charlas que cortan.
+
 ### 2026-12-18 · Antía (programación) → @Roi, @Iria, @Breogán
 - **Hecho:** M2 en `claude/m2-charlas` (ADR 0070; Antía la numeró 0069, renumerada por Breogán porque 0069 ya era la decisión de Fable): charla.json generado de las frases, temas, respuestas (607), compromisos que la agenda cumple, sucesos 33–35, confianza 7–10, «responder»/«sabes» en el texto y `galsim_life_criteria --charla`. ctest debug 10/10; El común y las huellas de oro no cambian; Una vida sí, a propósito.
 - **Lo bueno:** compromisos cumplidos 100 % de 327; CT8 máx. 2, CT9 y CT14 a 0; la vida cuesta unos 9 µs al día.
