@@ -181,7 +181,7 @@ Marca común: [R] la revisión de otoño como modelo (Columela VI 22, 1; `ganado
 3. «Quedan pocas cabezas. Mejor guardarlas y que críen.»
 4. «Este invierno habrá menos carne, pero en primavera habrá más crías.»
 5. «Si matamos como siempre, nos quedamos sin rebaño.»
-6. «Casi todas las casas dejan vivo lo que pueden este año.»
+6. «Este año hay que dejar vivo todo lo que se pueda.»
 7. «Este año, poca matanza.» (*callada*)
 
 ### 1l `matanza_larga` · `kHerdSurplus` (76) del castro (P704, P741; 7 días)
@@ -291,9 +291,9 @@ Marca común: [R] el rebaño lo limita el forraje del invierno y el excedente se
 7. «{persona} se va a vivir con {fuera}. Allí tendrá su casa.» (*solo si la unión es con otro castro, `kNeighbourMarriage`*)
 - Las dos personas son siempre adultas (la edad mínima de unión es 18; regla de contenido). Nada del cortejo: el núcleo no lo tiene (§5.3).
 - **Coletilla `con_dote`** (suceso 74 de la unión, P693; se añade detrás de la frase, una al azar). [R: el ganado como dote, Parcero 1995: 133, en `cooperacion-y-conflicto.md` §6; el hijo lleva su parte al unirse, `residencia-y-herencia.md` §4.5 y §4.6, analogía de la Galicia moderna]
-  - «{El|Ella} se lleva {ganado_dote} de los suyos.»
+  - «{Él|Ella} se lleva {ganado_dote} de los suyos.» (concuerda con quien se muda, el sujeto del 74)
   - «Y no va con las manos vacías: lleva {ganado_dote}.»
-  - «Los suyos le dan {ganado_dote} para la casa nueva.»
+  - «Los suyos le dan {ganado_dote} al irse.»
   - «Viene de {fuera} y trae {ganado_dote}.» (*solo si llega de otro castro, 74 `kIn`*)
 
 ### 3c `muerte` · `kDeath` de alguien de 14 años o más
@@ -524,7 +524,7 @@ Marca común: [RECONSTRUCCIÓN] causas y quejas (biblia §5.1, §9.3, §9.11); l
 3. «Lo que pisó el ganado de {los_de} en {sitio} ya no se levanta.»
 4. «Ya se lo hemos dicho a {los_de}: su ganado se nos metió en el sembrado.» (*con_queja*)
 5. «Hemos ido a {casa} a quejarnos. El sembrado de {sitio} es lo que comemos.» (*con_queja*)
-6. «{pastor} dejó entrar el ganado en lo nuestro. Que {los_de} respondan.» (*con_queja*) [R: responde la casa del pastor, biblia §9.5]
+6. «Quien llevaba el ganado de {los_de} lo dejó entrar en lo nuestro. Que respondan ellos.» (*con_queja*) [R: responde la casa del pastor, biblia §9.5]
 7. «El ganado de {los_de} entró en nuestro sembrado. En casa dicen que lo dejemos estar.» (*sin_queja*)
 8. «No vamos a decir nada, por no reñir. Pero el sembrado de {sitio} lo han dejado mal.» (*sin_queja*)
 9. «Que quede entre nosotros: el ganado de {los_de} nos pisó el sembrado.» (*sin_queja*)
@@ -568,7 +568,7 @@ Marca común: [RECONSTRUCCIÓN] causas y quejas (biblia §5.1, §9.3, §9.11); l
 ##### 7k `herencia_reclamada` · causa herencia
 `{muerto}` es el muerto; `{los_de}`, la casa que se quedó su ganado. Tono contenido: hay un muerto reciente. [R: la reclamación de lo que se espera a la muerte, analogía de la Galicia moderna (Fernández Cortizo 2015: 220; Sobrado Correa 2001: 301), biblia §9.11]
 1. «El ganado de {muerto} se lo han quedado {los_de}. Todo.»
-2. «{muerto} tenía más familia que {los_de}.»
+2. «{muerto} no tenía solo a {los_de}. Había más familia.»
 3. «Con el ganado de {muerto} se ha visto quién es quién.»
 4. «Hemos ido a {casa}: del ganado de {muerto} también nos toca una parte.» (*con_queja*)
 5. «{muerto} era de los nuestros. Algo de lo suyo tiene que venir a esta casa.» (*con_queja*)
@@ -692,15 +692,15 @@ Reglas de §5.8 que cumplen todas: `{persona}` tiene 14 años o más; nada de in
 6. «Si le pides a {persona} que vaya {a_encargo}, ya sabes lo que te dirá.»
 
 ### 8g `chisme_herencia` · `kHerdInherited` (73) con `kToKin` o `kToCastro`
-`{muerto}` es quien murió; `{los_de}` y `{casa}`, la casa que recibe. Nunca la parte de un menor (P747, el núcleo no la anota). **Excepción a §5.8:** hay una muerte, pero ya es pública (3c) y el chisme es del ganado, no de ella; sin una palabra de cómo murió. [R: a quién va el ganado sin heredero de siempre es regla del estudio (P692); el rebaño es de la casa, `residencia-y-herencia.md` §4.6]
+`{muerto}` es quien murió; `{los_de}` y `{casa}`, la casa que recibe. Nunca la parte de un menor (P747, el núcleo no la anota). **Excepción a §5.8:** hay una muerte, pero ya es pública (3c) y el chisme es del ganado, no de ella; sin una palabra de cómo murió. **Revisión (Iria, 18-12):** la excepción vale, con un plazo de respeto: 8g no sale hasta el 8.º día desde la muerte (los siete primeros días son de la 3c) y su vigencia de 10 días cuenta desde ahí; quien lo cuenta, de otra casa que la del muerto y la que recibe. [R: a quién va el ganado sin heredero de siempre es regla del estudio (P692); el rebaño es de la casa, `residencia-y-herencia.md` §4.6]
 1. «Dicen que el ganado de {muerto} ha ido a parar a {los_de}.»
 2. «Por lo visto, lo de {muerto} no se queda en su casa: se lo llevan {los_de}.»
-3. «Como {muerto} no tenía a nadie cerca, su ganado ha ido a {los_de}.»
+3. «Ahora {los_de} tienen más ganado: les ha venido el de {muerto}.»
 4. «Quién iba a decir que el ganado de {muerto} acabaría en {casa}.»
 5. «A {los_de} les ha venido ganado de donde no lo esperaban.»
 6. «Lo de {muerto} ya tiene dueño: {los_de}.»
 7. «{los_de} eran los parientes más cercanos que le quedaban a {muerto}. Su ganado es para ellos.» (*herencia_pariente*)
-8. «El ganado de {muerto} se lo han dado a {los_de}, que tienen poco.» (*herencia_castro*)
+8. «El ganado de {muerto} ha ido a {los_de}, que eran de los que menos tenían.» (*herencia_castro*)
 
 ### Respuestas del jugador (tema 8)
 1. «¿Quién te lo ha dicho?» → réplica según el grado: lo vio: «Lo vi yo.» · «Estaba allí.» · se dice: «Se dice por ahí.» · «Me lo contaron.»
@@ -791,7 +791,7 @@ Respuesta única: «Ya ves.»
 11. **Condiciones:** las notas *(solo si…)* de cada frase son parte del dato (una condición por texto); cada plantilla tiene al menos 6 textos **sin condición** o con la condición de la propia plantilla, salvo 2b (punto 7).
 12. **M2b, quién habla en 7h–7l (@Roi):** §13.3 dice que con queja también hablan los parientes. Para que las frases no mezclen «nos» y «les», separo `con_queja` (quien habla vive en la casa ofendida) de `pariente_ofendida` (pariente de fuera). Si prefieres no añadir condición, basta con que Antía elija el grupo por quién habla, como en 2b.
 13. **M2b, tema 10 en primera persona (@Antía):** quien habla puede ser de una de las dos casas (pesa ×2); en vez de duplicar frases, `{los_de}`/`{los_de2}` dicen «los nuestros» o «los tuyos» (§0). Todas van en plural para que concuerde.
-14. **M2b, 8g y la regla de §5.8 (@Roi):** el chisme de una herencia lleva una muerte, que §5.8 excluye; lo dejo como excepción porque la muerte ya es pública y la frase habla del ganado. Si no te convence, que 8g salga solo pasados unos días de la muerte (por ejemplo, desde el 8.º).
+14. **M2b, 8g y la regla de §5.8 (@Roi):** el chisme de una herencia lleva una muerte, que §5.8 excluye; lo dejo como excepción porque la muerte ya es pública y la frase habla del ganado. Si no te convence, que 8g salga solo pasados unos días de la muerte (por ejemplo, desde el 8.º). *Revisión cruzada:* se aplican las dos cosas, la excepción y el plazo desde el 8.º día (ver 8g).
 15. **M2b, el lado en el tema 10 (@Roi):** la respuesta 1 dice que «sabes de qué lado está su casa», pero el núcleo no tiene ese lado. Propongo: la casa de las dos con más parentesco con la de quien habla (`kinship`), y ninguna si empatan o no hay parentesco ≤ 4.
 16. **M2b, C11 de 0063 §18:** en boca de la gente, Alto do Castro sigue siendo «el castro viejo» (guía §4.5): 10f lo usa así. «Los de Alto do Castro» solo en la voz del juego (el parte).
 
@@ -873,9 +873,10 @@ Una condición por texto, como mucho (`"si": "<nombre>"`); un texto sin `"si"` v
 | `arreglo_herencia` | M2b: arreglo en la causa herencia (mueve una cabeza) | 10b-9 |
 | `se_apaga` / `juramento` / `ruptura` | M2b: el desenlace del 54 | 10c-5 a 10c-10 |
 | `herencia_pariente` / `herencia_castro` | M2b: el 73 con `kToKin` / `kToCastro` | 8g-7, 8g-8 |
+| `apartada_con_ninos` | M2b (revisión): la casa apartada tiene algún menor de `work_age` | 10e-7 |
 | `lado_propio` / `sin_lado` | M2b: quien habla es de una de las dos casas / su casa no está con ninguna | réplica 1 del tema 10 |
 
-Total: **62 condiciones** de M2 y **15 de M2b** (`con_queja`, `sin_queja` y `con_dote` de Roi; las demás, mías, para que Roi les ponga regla y dato en §13 de `conversacion.md`).
+Total: **62 condiciones** de M2 y **16 de M2b** (`con_queja`, `sin_queja` y `con_dote` de Roi; las demás, mías, para que Roi les ponga regla y dato en §13 de `conversacion.md`).
 
 **Umbrales y dato del núcleo de cada una:** `conversacion.md` §13 (Roi, 18-12, P785–P792). Condiciones nuevas para M2b: `con_queja`, `sin_queja` y `con_dote` (§13.3, P793–P794); las de la luna, `luna_nueva` y `luna_llena` (P695).
 
@@ -896,12 +897,12 @@ Marca común: [RECONSTRUCCIÓN] causas, desenlaces y mediación por parientes (b
 ### 10b `pleito_arreglado` · `kConflictClosed` (54) con arreglo, compensación o deslinde
 1. «{los_de} y {los_de2} lo han arreglado. Mejor así.»
 2. «Lo de {los_de} y {los_de2} ya está hablado y arreglado.»
-3. «Los parientes de las dos casas se juntaron y lo arreglaron.»
+3. «Se han sentado a hablar y lo han arreglado.»
 4. «{los_de} y {los_de2} han quedado en paz.»
 5. «Al final, {los_de} y {los_de2} se han entendido.»
 6. «{los_de} y {los_de2} han hecho las paces.»
-7. «{los_de2} les han dado algo a {los_de}, y quedaron en paz.» (*con_pago*) [R: la compensación, biblia §5.3]
-8. «Han vuelto a marcar con piedras la linde de {sitio}, con los mayores delante.» (*deslinde*) [R sin fuente del Hierro; nada de *termini*, biblia §9.11]
+7. «{los_de2} les han dado algo a {los_de}, y han quedado en paz.» (*con_pago*) [R: la compensación, biblia §5.3]
+8. «Han puesto piedras en la linde de {sitio}, para que no haya más dudas.» (*deslinde*) [R sin fuente del Hierro; nada de *termini*, biblia §9.11]
 9. «Lo del ganado de {muerto} se ha arreglado: {los_de2} les han dado un animal a {los_de}.» (*arreglo_herencia*)
 
 ### 10c `pleito_sin_arreglo` · `kConflictClosed` (54) con se apaga, juramento o ruptura
@@ -915,11 +916,11 @@ Cuatro textos valen para los tres desenlaces; cada desenlace añade dos (6 por c
 7. «{los_de2} juraron delante de todos que no fue así. {los_de} no se lo creen.» (*juramento*) [R: el juramento como salida, biblia §5.3; sin dioses nombrados]
 8. «Han jurado, sí. Pero {los_de} siguen sin creérselo.» (*juramento*)
 9. «{los_de} y {los_de2} ya no se hablan.» (*ruptura*)
-10. «Si ves juntos a {los_de} y a {los_de2}, mira para otro lado: ya no se hablan.» (*ruptura*)
+10. «Ya no verás juntos a {los_de} y a {los_de2}: no se hablan.» (*ruptura*)
 
 ### 10d `pleito_a_golpes` · desenlace pelea (P727)
 Sin heridas, sangre ni quién pegó a quién. [R: peleas raras y casi nunca mortales, biblia §6 y §9.10, con Tácito, *Germ.* 22, como analogía]
-1. «Lo de {los_de} y {los_de2} acabó a golpes. Los separaron los parientes.»
+1. «Lo de {los_de} y {los_de2} acabó a golpes. Hubo que separarlos.»
 2. «Hubo empujones y golpes entre {los_de} y {los_de2}.»
 3. «{los_de} y {los_de2} llegaron a las manos. Mala cosa.»
 4. «De las palabras pasaron a los golpes. Ahora será peor.»
@@ -927,6 +928,7 @@ Sin heridas, sangre ni quién pegó a quién. [R: peleas raras y casi nunca mort
 6. «{los_de} y {los_de2} a golpes, y los demás separándolos. Lo vio medio castro.»
 
 ### 10e `casa_apartada` · `kSetAside` (68) al empezar
+Regla de 10e y 10f (revisión): quien habla **no es de `{los_de2}`** (en su boca «los nuestros se van» o «se lo han buscado» no casan); sí puede serlo de `{los_de}`.
 [R: apartar a quien no acata lo acordado, César VI 13 (la Galia) y Vilarinho (Dias 1948: 92), analogías; biblia §9.1 y §9.11]
 1. «Como {los_de2} no quisieron arreglarlo, las demás casas los dejan aparte.»
 2. «A {los_de2} nadie les echa una mano ahora.»
@@ -934,7 +936,7 @@ Sin heridas, sangre ni quién pegó a quién. [R: peleas raras y casi nunca mort
 4. «Mientras {los_de2} no lo arreglen con {los_de}, que no cuenten con nadie.»
 5. «A {los_de2} les va a pesar no tener a quién pedir ayuda.»
 6. «Da pena ver a {los_de2} así, pero se lo han buscado.»
-7. «A los niños de {los_de2} no se les deja solos. Lo de apartar es con los mayores.» [R: biblia §9.11, el matiz de P505 c)]
+7. «Con los niños de {los_de2} nadie se aparta: si hace falta, se les cuida igual.» (*apartada_con_ninos*) [R: biblia §9.11, el matiz de P505 c)]
 
 ### 10f `casa_se_va` · se va (P729)
 «El castro viejo» es Alto do Castro en boca de la gente (guía §4.5; el nombre real solo en la voz del juego). [R: volver al castro de origen, la fisión, Sastre 2004: 102, 105; biblia §9.11]
@@ -954,3 +956,18 @@ Las de Roi (`conversacion.md` §13.3), revisadas: van bien y no delatan otra ép
    - sin lado (`sin_lado`): «Con ninguno. Que lo arreglen ellos.» · «Nosotros no nos metemos.»
 2. «Que lo arreglen entre parientes.» → réplica: «Eso digo yo.» · «A ver si es verdad.»
 3. «No me meto.» (por defecto)
+
+## Revisión cruzada de M2b (Iria, otra instancia, 18-12-2026)
+
+Revisión cruzada: **14 frases cambiadas** y 3 reglas añadidas. Las citas de la biblia (`cooperacion-y-conflicto.md` §5.1, §5.3, §9.5, §9.10, §9.11; `residencia-y-herencia.md` §4.5–§4.6; `ganado-rebanos-y-manejo.md`, Columela VI 22, 1; Parcero 1995: 133) dicen lo que se les atribuye. Ninguna palabra vetada en boca de la gente.
+- **1k-6:** «casi todas las casas» contradecía la nota de la plantilla (las casas con hambre matan igual).
+- **3b `con_dote`:** «{El|Ella}» sin tilde (→ «{Él|Ella}», con quién concuerda); «para la casa nueva» afirmaba una casa nueva que el núcleo no da (quien se casa suele entrar en una que ya existe).
+- **7h-6:** nombraba al pastor, que puede ser un niño (`pastor_nino`): un niño en una riña. Ahora habla de la casa.
+- **7k-2:** «tenía más familia que los de…» era ambiguo.
+- **8g-3:** «no tenía a nadie cerca» chocaba con 8g-7 (`kToKin`: sí tenía parientes). **8g-8:** «se lo han dado» supone que alguien decidió; es la regla de siempre.
+- **8g y §5.8:** la excepción vale, con plazo de respeto (desde el 8.º día) y quien lo cuenta de una tercera casa.
+- **10b-3, 10d-1:** afirmaban que mediaron o separaron «los parientes», que el texto no sabe. **10b-7:** tiempos verbales. **10b-8:** «han vuelto a marcar… con los mayores delante» suponía marcas anteriores y quién medió.
+- **10c-10:** «mira para otro lado» sonaba a consejo raro; reescrita.
+- **10e-7:** «los mayores» se leía como «los ancianos» (§9.5) y salía aunque la casa no tuviera niños: condición nueva `apartada_con_ninos` (§12).
+- **10e y 10f:** quien habla no puede ser de la casa apartada o que se va («los nuestros se van» no casa).
+

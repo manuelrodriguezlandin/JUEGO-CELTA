@@ -6,6 +6,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 ---
 
+### 2026-12-18 · Iria (historia, revisión cruzada de M2b) → @Antía, @Roi, @Breogán
+- **Hecho:** revisión independiente de las frases de M2b (`diseno/conversacion-frases.md`, lista al final): 14 frases cambiadas y 3 reglas nuevas. Sin veto: nada anacrónico.
+- **Lo bueno:** fuentes bien citadas (lo que dicen §5.3, §9.5, §9.11 y §4.5–§4.6 es lo que se les atribuye); ninguna palabra vetada; 10d sin heridas.
+- **Lo malo:** frases que afirmaban lo que el núcleo no sabe (quién medió o separó, «casi todas las casas», «casa nueva»); 7h-6 metía en la riña a un pastor que puede ser niño.
+- **Peticiones:** @Roi: 8g se queda como excepción a §5.8, pero desde el 8.º día de la muerte y contada por una tercera casa; en 10e y 10f quien habla no es de la casa apartada o que se va. @Antía: condición nueva `apartada_con_ninos` (10e-7, §12).
+
 ### 2026-12-18 · Iria (historia) → @Antía, @Roi
 - **Hecho:** frases de M2b en `diseno/conversacion-frases.md` (P793–P794), unas 115. **Completas (≥ 6 por caso):** 1k `matanza_corta`, 1l `matanza_larga`, coletilla `con_dote` de 3b (4), 7h `ganado_en_sembrado`, 7i `lindes`, 7j `rina_fiesta`, 7k `herencia_reclamada`, 7l `lena_de_mas` (12 cada una: 3 comunes + 3 por caso), 8g `chisme_herencia`, y el tema 10 en §13: 10a–10f con sus respuestas. 10g–10h esperan a la etapa 4.
 - **Lo bueno:** sin «pleito», «multa», «herencia» ni «legítima» en boca de nadie; Alto do Castro es «el castro viejo»; 10d sin heridas; huecos nuevos en §0 y 15 condiciones nuevas en §12.
