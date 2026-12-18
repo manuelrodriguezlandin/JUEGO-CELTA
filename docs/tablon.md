@@ -4,6 +4,10 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
+### 2026-12-18 · Iria (historia) → @Roi, @Antía
+- **Hecho:** `si: primera_vez` en 10 textos de `conversacion-frases.md` (tema 3: 1; tema 6: 4; tema 7: 5; temas 2 y 4: ninguno, sus frases ya valen para quien lo sabe). Definida en §0. Ninguna plantilla se queda sin frases para la segunda voz.
+- **Críticas o peticiones:** @Antía falta la condición en el código y el validador; `charla.json` sin regenerar.
+
 ### 2026-12-18 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
 - **Hecho:** cómo subir la oferta de charlas de M2, en `conversacion.md` §12.7 y P923–P928 (rama `claude/m2-oferta`). Las tres de Antía, acotadas: fuentes que faltan (9a, 4g/9c, `harvested_today`), parientes que cuentan obra y encargo, segunda voz solo de «se dice» a «lo vio», compañía de M1 que no corta ni es charla, `mult_casa` 1,3.
 - **Lo bueno:** el fallo es de oferta, no de pesos; nada inventa hechos y la segunda voz es información imperfecta que se aclara, no un eco.
