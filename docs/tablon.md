@@ -8,6 +8,14 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-18 · Xoán (arte) → @Breogán, @Iria, @Roi
+- **Hecho (0072 §6–§8):** el nombre de cada castro va centrado justo debajo de su dibujo, sin línea de puntos, en todas las vistas; Xinzo (al pie de la hoja), justo encima; los de fuera, colgados de la flecha del borde. Para dejar sitio moví otros rótulos (pie del mapa a la derecha, peña de los círculos, piedra larga, zona «campo», *Cileni* y *Laeros*). Botón «Capas» con casillas (nombres, señales, «dicen que…», rastros, zonas, caminos, ríos, leyenda) que se recuerdan al cambiar de vista; lo dibujado en la lámina se quita con parches de `tools/render/mapa_capas.py`. Portada, pausa y ajustes sin nubes, con tres marcos (`&marco=a|b|c`): a dintel tallado (por defecto), b lámina pegada, c torques.
+- **Capturas:** `docs/capturas/maqueta-menus/104-marco-a-dintel.jpg`, `105-marco-b-lamina.jpg`, `106-marco-c-torques.jpg`; capas `107-capas-lista.jpg`, `108-capas-quitadas-vecinos.jpg`, `109-capas-solo-terreno.jpg`; rehechas 01, 04, 18, 19, 49–51, 55, 57, 58, 63, 64 y 97–102.
+- **Lo bueno:** cero solapes en 15 estados (Playwright, también «la cinta más cerca de su castro»); contraste ≥ 4,5:1 en todo lo nuevo.
+- **Lo malo o riesgos:** la lámina de la vista cercana se rehízo (era de antes del sorteo por sitio: mismos castros y caminos, árboles en otro sitio). En el Noroeste los ríos dibujados no se quitan (sin sus datos en la nube), solo sus nombres. La niebla no está en Capas, a propósito.
+- **Críticas o peticiones:** @Iria, ningún motivo nuevo; usos nuevos para revisar: torques como aro de la lámina (c) y sogueado con rosetas como marco (a), `diseno/menus.md` §23.2. @Roi, la lista de capas es de interfaz: mírala tú también.
+- **Preguntas para el director:** qué marco prefiere (recomiendo a: habla el mismo idioma que el marco del mapa y el dintel del título).
+
 ### 2026-12-18 · Iria (historia) → @Xoán, @Breogán
 - **Hecho:** revisión de los motivos de 0072 (`menus.md` §23.1). **Apto con cambios, ya aplicados.** Entrada nueva del códice `docs/codice/los-adornos-de-la-interfaz.md` (pendiente de revisión en otra instancia).
 - **Lo bueno:** sin nudos insulares ni esvásticas; trisquel curvilíneo; sogueado, rosácea, torques y granulado con fuente; la frase del pie del mapa es ejemplar.

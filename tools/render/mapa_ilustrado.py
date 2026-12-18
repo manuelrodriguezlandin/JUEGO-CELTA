@@ -595,7 +595,10 @@ def person(d, x, y, s, cloth=(150, 92, 60), load=None, tool=None):
 
 
 # ---------------------------------------------------------------- one view
-def render(world, name, seed=0, patch=False):
+def render(world, name, seed=0, patch=False, skip=(), as_image=False):
+    """Draw one view. `skip` leaves out drawn layers ("caminos", "rios", "senales") for the map's layer filter (0072, 2nd
+    round): everything else is drawn exactly the same (the trees still leave the rides and the banks open), and
+    with `as_image` the image is returned instead of saved, so mapa_capas.py can cut the difference out as a patch."""
     x0, x1, y0, y1 = VIEWS[name]
     mpp = (x1 - x0) / W                                         # metres per pixel
     near = name in ("cerca", "persona")
@@ -733,13 +736,14 @@ def render(world, name, seed=0, patch=False):
         p = chaikin([P(*q) for q in pts], 3)
         a = np.interp(np.linspace(0, 1, len(p)), np.linspace(0, 1, len(accs)), accs)
         pix_chains.append((p, a))
-    for p, a in pix_chains:                                   # ink banks, then the water on top
+    draw_water = "rios" not in skip
+    for p, a in (pix_chains if draw_water else []):           # ink banks, then the water on top
         for i in range(0, len(p) - 1, 2):
             thick(d, p[i:i + 3], wpx(a[i]) + 2.6 * k, INK + (255,))
-    for p, a in pix_chains:
+    for p, a in (pix_chains if draw_water else []):
         for i in range(0, len(p) - 1, 2):
             thick(d, p[i:i + 3], wpx(a[i]), (118, 150, 160, 255))
-    for p, a in pix_chains:                                   # a light ripple line on the wider water
+    for p, a in (pix_chains if draw_water else []):           # a light ripple line on the wider water
         if a.max() > 20:
             q = [tuple(v) for v, aa in zip(p, a) if aa > 20]
             if len(q) > 3:
@@ -779,6 +783,8 @@ def render(world, name, seed=0, patch=False):
         w_ = (5.5 if main else 4.0) * k
         if pname in ("A-NE", "C-SW") or pname.startswith("V-"):   # known only by hearsay beyond a point; to the neighbours
             w_ *= 0.85
+        if "caminos" in skip:
+            continue
         thick(d, p, w_ + 2.4 * k, (78, 56, 34, 255))
         thick(d, p, w_, (228, 214, 180, 255))
 
@@ -1018,7 +1024,7 @@ def render(world, name, seed=0, patch=False):
                 d.line(pts, fill=(88, 84, 78), width=max(1, int(1.6 * k)), joint="curve")
 
     # ---- the monuments of the ancients that your people know (SIGNS): ink and wash, no glow, no aura
-    if vec:
+    if vec and "senales" not in skip:
         srng = np.random.default_rng(68)
         for s in SIGNS.values():
             if s["known"] != 1:
@@ -1085,6 +1091,8 @@ def render(world, name, seed=0, patch=False):
     arr[..., :3] *= (1 + 0.04 * acuarela.noise(H, W, 2, 90) + 0.03 * acuarela.noise(H, W, 40, 91))[..., None]
     out = Image.fromarray((np.clip(arr[..., :3], 0, 1) * 255).astype(np.uint8))
     out = out.filter(ImageFilter.UnsharpMask(radius=1.2, percent=60, threshold=2))
+    if as_image:
+        return out
     path = os.path.join(DEST, f"ilus-{name}.jpg")
     if patch:                                                 # only the patch round the laguna (P941 sample)
         x_, y_, w_, h_ = LAGUNA_PATCH
