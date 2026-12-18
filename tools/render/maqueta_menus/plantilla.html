@@ -1954,6 +1954,113 @@ body:has(#S8.on) #helper{top:74px}
 #S8 .v6c.robo .xrelato{font-size:20px;line-height:1.45;color:#fff;font-style:italic;margin:6px 0 10px;border-left:2px solid rgba(255,201,138,.6);padding-left:16px}
 #S8 .v6c.robo .xpres{font-family:var(--sans);font-size:15px;color:#cfe9b4;margin-bottom:6px}
 #S8.rb2 .v6c.robo{width:520px}
+/* ================= v8 (0063 §16, 18-12, encargo de Breogán): la etapa 4 de C1, perseguir el robo y las heridas =================
+   #S8&e4=postura · sola · aviso · alba · partida · encuentro · choque · heridas · despues · muerte · decide.
+   Mismas tarjetas de cristal oscuro que el robo de la v6 (.v6c); las piezas nuevas llevan prefijo x8. Frases del parte,
+   las de §16.5 tal cual (revisadas por Iria); los textos de ayuda, nuevos (lista para Iria en el tablón). */
+#S8.e4 .v6c.e4c{display:none}
+#S8.e4 .v6c.e4c.on{display:block}
+#S8.e4 .v6c.e4c.x8left{right:auto;left:56px;top:122px}
+#S8.e4n .bg{filter:brightness(.40) saturate(.5) hue-rotate(195deg) contrast(1.05)}
+#S8.e4d .bg{filter:brightness(.58) saturate(.65) sepia(.3)}
+#S8.e4a .bg{filter:brightness(.66) saturate(.72) sepia(.18)}
+#S8.e4m .bg{filter:brightness(.36) saturate(.25) contrast(1.02)}
+#S8 .x8lab{position:absolute;z-index:6;transform:translate(-50%,-100%);padding:3px 10px;border-radius:7px;background:rgba(14,10,6,.78);
+  border:1px solid rgba(255,213,156,.65);font-family:var(--sans);font-size:14px;color:#fff;white-space:nowrap;display:none}
+#S8 .x8lab::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:34px;background:rgba(255,226,184,.8)}
+#S8 .x8lab b{color:#ffd59c;font-weight:500}
+#S8.e4-postura .x8lab.vig{display:block}
+#S8 .v6c.e4c .choice{display:grid;grid-template-columns:30px 1fr;gap:14px;align-items:start;padding:10px 2px;border-top:1px solid var(--gline);cursor:pointer}
+#S8 .v6c.e4c .choice .l{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--ambar);display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--ambar)}
+#S8 .v6c.e4c .choice .c{font-size:18.5px;color:#fff}
+#S8 .v6c.e4c .choice .e{font-family:var(--sans);font-size:14.5px;color:#efe5d2;line-height:1.35}
+#S8 .v6c.e4c .choice.off{cursor:default}
+#S8 .v6c.e4c .choice.off .c{color:#e6dccb;font-style:italic}
+#S8 .v6c.e4c .choice.off .l{border-style:dashed;color:#e6dccb;border-color:#e6dccb}
+#S8 .x8pos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 10px}
+#S8 .x8pos>div{border:1px solid rgba(255,236,210,.38);border-radius:12px;padding:10px 12px 10px;cursor:pointer}
+#S8 .x8pos>div b{display:block;font-family:var(--title);font-weight:normal;font-size:21px;color:#fff;letter-spacing:.03em}
+#S8 .x8pos>div span{display:block;font-family:var(--sans);font-size:14px;line-height:1.35;color:#efe5d2;margin-top:3px}
+#S8 .x8pos>div.on{border:2px solid #ffd59c;background:rgba(255,201,138,.12)}
+#S8 .x8pos>div.on b::after{content:" ✓";color:#ffd59c;font-size:17px}
+#S8 .x8kv{display:grid;grid-template-columns:30px 1fr;gap:8px 12px;margin:6px 0 8px;align-items:start}
+#S8 .x8kv svg{width:26px;height:26px;color:var(--ambar);margin-top:1px}
+#S8 .x8kv div{font-size:16.5px;line-height:1.38;color:#f6eddc}
+#S8 .x8kv div b{font-family:var(--sans);font-weight:500;color:#fff}
+#S8 .x8kv div small{display:block;font-family:var(--sans);font-size:14px;color:#efe5d2;margin-top:1px}
+#S8 .x8parte{font-size:20px;line-height:1.42;color:#fff;margin:8px 0 10px;border-left:2px solid rgba(255,201,138,.6);padding-left:16px}
+#S8 .x8parte.sm{font-size:17.5px}
+#S8 .x8parte .xd{display:block;font-family:var(--sans);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--ambar);margin-bottom:2px}
+#S8 .x8sel{display:inline-flex;gap:4px;margin-left:8px;vertical-align:middle}
+#S8 .x8sel span{min-width:26px;height:26px;border-radius:13px;border:1px solid rgba(255,236,210,.55);display:inline-flex;align-items:center;justify-content:center;
+  font-family:var(--sans);font-size:14px;color:#f6eddc;padding:0 4px}
+#S8 .x8sel span.on{background:var(--crema);color:#1d140b;border-color:var(--crema);font-weight:600}
+#S8 .x8adv{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 4px;font-family:var(--sans);font-size:14.5px;color:#efe5d2}
+#S8 .x8adv b{color:#fff;font-weight:500;margin-right:4px}
+#S8 .x8adv span{padding:3px 11px;border-radius:13px;border:1px solid rgba(255,236,210,.5);color:#f6eddc}
+#S8 .x8adv span.on{border:1.5px solid #ffd59c;color:#ffe2b8;background:rgba(255,201,138,.12)}
+#S8 .x8adv span.no{border-style:dashed;color:#e6dccb;font-style:italic}
+#S8 .x8grp{font-family:var(--sans);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--ambar);margin:10px 0 4px}
+#S8 .x8ppl{display:grid;gap:2px 18px;grid-template-columns:1fr 1fr}
+#S8 .x8ppl>div.lead{grid-column:1/-1}
+#S8 .v6c.e4c .xsmall2{font-family:var(--sans);font-size:14.5px;line-height:1.4;color:#efe5d2;margin:2px 0 6px}
+#S8 .x8ppl>div{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;padding:3px 0}
+#S8 .x8ppl .x8ini{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--title);font-size:18px;color:#fff;
+  background:rgba(255,236,210,.10);box-shadow:0 0 0 1.5px rgba(255,213,156,.6)}
+#S8 .x8ppl .retr.sm{width:36px;height:36px}
+#S8 .x8ppl b{font-family:var(--sans);font-weight:500;font-size:16px;color:#fff}
+#S8 .x8ppl i{display:block;font-family:var(--sans);font-style:normal;font-size:14px;color:#efe5d2}
+#S8 .x8ppl em{font-family:var(--sans);font-style:normal;font-size:14px;color:#ffd59c;text-align:right}
+#S8 .x8ppl .no b{color:#efe5d2;font-weight:400}
+#S8 .x8ppl .no em{color:#e6dccb;font-style:italic}
+#S8 .x8ppl .lead .x8ini,#S8 .x8ppl .lead .retr{box-shadow:0 0 0 2.5px #ffd59c}
+#S8 .x8force{display:grid;grid-template-columns:120px 1fr 64px;gap:6px 12px;align-items:center;margin:6px 0 10px;font-family:var(--sans);font-size:14.5px;color:#f6eddc}
+#S8 .x8force .tr{height:10px;border-radius:5px;background:rgba(255,236,210,.14);position:relative;overflow:hidden}
+#S8 .x8force .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:#ffd59c}
+#S8 .x8force .tr i.ot{background:#e6dccb}
+#S8 .x8force b{font-weight:500;color:#fff}
+#S8 .x8ast{display:grid;grid-template-columns:118px repeat(3,1fr);gap:6px 10px;align-items:center;margin:6px 0 10px;font-family:var(--sans);font-size:14px;color:#efe5d2}
+#S8 .x8ast .h{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--ambar)}
+#S8 .x8ast .w{font-weight:500;color:#fff;font-size:15px}
+#S8 .x8ast .c{display:flex;gap:4px;align-items:center}
+#S8 .x8ast .c i{width:13px;height:13px;border-radius:50%;border:1.5px solid #ffd59c}
+#S8 .x8ast .c i.f{background:#ffd59c}
+#S8 .x8ast .c i.e{border-color:rgba(255,236,210,.55)}
+#S8 .x8ast .c u{text-decoration:none;margin-left:6px;color:#fff;font-size:13.5px;display:inline-flex;align-items:center;gap:3px}
+#S8 .x8ast .c u svg{width:17px;height:17px;color:#ffb9a3}
+#S8 .x8ast .c.ced{color:#ffb9a3;font-style:italic}
+#S8 .x8her{display:grid;gap:2px;margin:6px 0 8px}
+#S8 .x8her>div{display:grid;grid-template-columns:44px 1fr 170px;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--gline)}
+#S8 .x8her .q{font-size:17px;line-height:1.38;color:#fff}
+#S8 .x8her .q small{display:block;font-family:var(--sans);font-size:14px;color:#efe5d2;margin-top:2px}
+#S8 .x8her .q small b{color:#ffd59c;font-weight:500}
+#S8 .x8her .d{font-family:var(--sans);font-size:13.5px;color:#efe5d2}
+#S8 .x8her .d .bar{display:block;height:8px;border-radius:4px;background:rgba(255,236,210,.14);margin:4px 0 3px;position:relative;overflow:hidden}
+#S8 .x8her .d .bar i{position:absolute;left:0;top:0;bottom:0;background:#ffd59c;border-radius:4px}
+#S8 .x8her .d .bar i.bad{background:#ffb9a3}
+#S8 .x8her .x8ini{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--title);font-size:18px;color:#fff;
+  background:rgba(255,236,210,.10);box-shadow:0 0 0 1.5px rgba(255,213,156,.6)}
+#S8 .x8her .retr.sm{width:40px;height:40px}
+#S8 .x8cura{display:flex;align-items:center;gap:12px;margin:8px 0 6px;padding:9px 12px;border-radius:10px;background:rgba(255,236,210,.06)}
+#S8 .x8cura svg{width:26px;height:26px;color:var(--ambar);flex:none}
+#S8 .x8cura div{font-size:16px;line-height:1.38;color:#f6eddc;flex:1}
+#S8 .x8cura div b{font-family:var(--sans);font-weight:500;color:#fff}
+#S8 .x8cura div small{display:block;font-family:var(--sans);font-size:14px;color:#efe5d2}
+#S8 .x8log{display:grid;gap:0;margin:4px 0 8px}
+#S8 .x8log>div{display:grid;grid-template-columns:116px 1fr;gap:12px;padding:8px 0;border-top:1px solid var(--gline);align-items:baseline}
+#S8 .x8log .t{font-family:var(--sans);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--ambar)}
+#S8 .x8log .l{font-size:17.5px;line-height:1.4;color:#fff}
+#S8 .x8log .l small{display:block;font-family:var(--sans);font-size:14px;color:#efe5d2;margin-top:2px}
+#S8 .x8news{display:flex;gap:18px;align-items:center;margin:10px 0 8px}
+#S8 .x8news .vin{width:104px;height:104px;border-radius:50%;background-size:cover;background-position:50% 50%;flex:none;filter:grayscale(1) brightness(.85);
+  box-shadow:0 0 0 2px #2a170a,0 0 0 3.5px rgba(230,220,203,.7)}
+#S8 .x8news p{font-size:21px;line-height:1.42;color:#fff;margin:0}
+#S8 .x8dec{display:grid;grid-template-columns:150px 1fr;gap:0 14px;margin:6px 0 8px}
+#S8 .x8dec>div{padding:8px 0;border-top:1px solid var(--gline);font-size:16px;line-height:1.38;color:#f6eddc}
+#S8 .x8dec .s{font-family:var(--sans);font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--ambar);padding-top:11px}
+#S8 .x8dec b{font-family:var(--sans);font-weight:500;color:#fff}
+#S8 .x8dec small{display:block;font-family:var(--sans);font-size:14px;color:#efe5d2;margin-top:2px}
+#S8 .x8dec .alt{color:#e6dccb;font-style:italic}
 /* los vecinos en el mapa ilustrado (#S22&vec=1) */
 #S22.vec .l-ilus{background-image:url(@@IMG:ilus-vecinos@@)}
 #S22 .ov-vec,#S22 .vf22,#S22 .pie22.pv{display:none}
@@ -2736,6 +2843,161 @@ body:has(#S8.on) #helper{top:74px}
       <div class="choice"><span class="l">c</span><div><div class="c">Plantarte</div><div class="e">El castro, «Atentos». Si sois más fuertes, es más fácil que paguen; si no pagan y no haces nada, pierdes prestigio.</div></div></div>
       <div class="choice"><span class="l">d</span><div><div class="c">Dejarlo</div><div class="e">Queda el recelo con los del otro lado del río, y puede volver.</div></div></div>
     </div>
+  </div>
+
+  <!-- v8 (0063 §16, etapa 4 de C1): la postura, la partida, el encuentro, el choque y las heridas; #S8&e4=… (ver la capa CSS v8) -->
+  <div class="x8lab vig" style="left:981px;top:236px">Andergus, 12 · <b>vela junto al encierro</b> · al anochecer</div>
+  <div class="v6c e4c x8left" data-e4="postura">
+    <div class="k"><svg><use href="#ic-defensa"/></svg><span>Defensa del castro</span><span class="xsp"></span><span class="xwhen">al anochecer</span></div>
+    <h2>Cómo duerme el castro</h2>
+    <div class="x8pos">
+      <div><b>Tranquilos</b><span>Nadie vela. El ganado sale y vuelve a su hora.</span></div>
+      <div class="on"><b>Atentos</b><span>Alguien vela cada noche junto al encierro.</span></div>
+      <div><b>En peligro</b><span>Solo mientras hay gente fuera tras un robo.</span></div>
+    </div>
+    <div class="x8parte sm"><span class="xd">Lo que dirá el parte</span>Desde hoy alguien vela de noche y el ganado se recoge antes y sale más tarde.</div>
+    <div class="x8kv">
+      <svg><use href="#ic-vigia"/></svg><div><b>Esta noche vela Andergus</b>, 12, de la casa de Boutius, junto al encierro, desde donde se ve el camino.<small>Por turno de casa: primero los de 12 a 15 años y los de 50 o más; nunca dos noches seguidas la misma persona, ni quien está en cama o herido. Quien vela descansa peor esa noche.</small></div>
+      <svg><use href="#ic-comida"/></svg><div><b>Algo menos de leche</b>, una décima parte: el ganado pasta menos horas.</div>
+      <svg><use href="#ic-caza"/></svg><div><b>Es más fácil oírlos llegar</b>, y se atreven menos a robaros.</div>
+      <svg><use href="#ic-concordia"/></svg><div><b>Si lo pones tú sin motivo, cansa.</b> Treinta días sin robos ni cuentas abiertas con nadie, y cada siete días las casas te escuchan un poco menos.<small>Motivo ahora: ninguno; el último robo fue hace dos lunas. Si llega a quejarse: «Las casas se quejan: llevan treinta días velando sin que pase nada.»</small></div>
+    </div>
+    <div class="xacts"><button class="btn primary">Ponerse atentos</button><button class="btn">Dejarlo como está</button></div>
+    <div class="xfoot"><span>«Nadie solo lejos» llegará cuando haya peligro en el monte. Vigía, turnos y cifras: <span class="cert recons">Reconstruido</span></span></div>
+  </div>
+  <div class="v6c e4c" data-e4="sola">
+    <div class="k"><svg><use href="#ic-defensa"/></svg><span>Defensa · lo decidió la gente</span><span class="xsp"></span><span class="xwhen">al día siguiente del robo</span></div>
+    <h2>El castro se pone atento</h2>
+    <div class="x8parte">Después de lo de la casa de Camalus, el castro se pone atento: alguien vela cada noche.</div>
+    <div class="x8kv">
+      <svg><use href="#ic-concordia"/></svg><div><b>No te cuesta confianza:</b> lo ha decidido la gente.<small>Si lo quitas y luego lo vuelves a poner, cuenta como tuyo.</small></div>
+      <svg><use href="#ic-estacion"/></svg><div><b>Vuelve solo a Tranquilos en 45 días.</b> Cada robo nuevo, o una venganza contra vosotros, alarga el plazo.<small>Al acabar, el parte dirá: «El castro vuelve a dormir tranquilo.»</small></div>
+      <svg><use href="#ic-vigia"/></svg><div><b>Esta noche vela Andergus</b>, junto al encierro. El ganado se recoge antes y sale más tarde: algo menos de leche.</div>
+    </div>
+    <div class="xacts"><button class="btn primary">Dejarlo así</button><button class="btn">Volver a Tranquilos</button></div>
+    <div class="xfoot"><span>Si no dices nada: sigue atento hasta que pase el plazo.</span></div>
+  </div>
+  <div class="v6c e4c" data-e4="aviso">
+    <div class="k"><svg><use href="#ic-defensa"/></svg><span>Robo de ganado · el tiempo se ha parado</span><span class="xsp"></span><span class="xwhen">de noche</span></div>
+    <div class="xsteps"><span class="now">Aviso</span><span>Partida</span><span>Encuentro</span><span>Lo que pasó</span></div>
+    <div class="x8parte">De noche se oyó al ganado de la casa de Camalus: se llevaban dos vacas. Serían unos cuatro.</div>
+    <div class="xsmall2">Las huellas van hacia donde viven los de abajo, a unos 40 minutos. El castro pasa a <b>En peligro</b> mientras la partida esté fuera.</div>
+    <div class="choice sel"><span class="l">a</span><div><div class="c">Salir ya</div><div class="e">«Camalus sale tras ellos con Vereus y Veroblius.» De noche y con el ganado a medio paso: lo más probable es alcanzarlos antes de su tierra.</div></div></div>
+    <div class="choice"><span class="l">b</span><div><div class="c">Juntar gente y salir al alba <span class="x8sel"><span>3</span><span>4</span><span class="on">5</span><span>6</span><span>7</span><span>8</span></span></div><div class="e">Seréis más, pero tendrán la noche por delante: puede que sí, puede que no.</div></div></div>
+    <div class="choice"><span class="l">c</span><div><div class="c">Dejarlo</div><div class="e">«Nadie sale tras ellos: la casa de Camalus lo reclamará.»</div></div></div>
+    <div class="x8adv"><b>Si los alcanzáis:</b><span class="on">Que decida Camalus</span><span>Pelear</span><span>Hablar</span><span>Asustarlos</span><span>Dejarlo</span></div>
+    <div class="xfoot"><span>Si no dices nada: Camalus es de los audaces, y las vacas son de su casa: sale ya.</span></div>
+  </div>
+  <div class="v6c e4c" data-e4="alba">
+    <div class="k"><svg><use href="#ic-caza"/></svg><span>Robo de ganado · el tiempo se ha parado</span><span class="xsp"></span><span class="xwhen">al alba</span></div>
+    <div class="xsteps"><span class="now">Aviso</span><span>Partida</span><span>Encuentro</span><span>Lo que pasó</span></div>
+    <div class="x8parte">Al alba, a la casa de Camalus le faltan dos vacas; las huellas van hacia donde viven los de abajo.</div>
+    <div class="xsmall2">Nadie los oyó: no hay «En peligro», y el ganado sale como cada día.</div>
+    <div class="choice"><span class="l">a</span><div><div class="c">Salir ya, por la mañana</div><div class="e">Llevan una noche de ventaja y su tierra está cerca: lo más probable es llegar tarde.</div></div></div>
+    <div class="choice"><span class="l">b</span><div><div class="c">Juntar gente y salir por la tarde <span class="x8sel"><span>3</span><span>4</span><span class="on">5</span><span>6</span><span>7</span><span>8</span></span></div><div class="e">Muy difícil alcanzarlos: ya estarán en su tierra con las vacas.</div></div></div>
+    <div class="choice"><span class="l">c</span><div><div class="c">Dejarlo</div><div class="e">«Nadie sale tras ellos: la casa de Camalus lo reclamará.»</div></div></div>
+    <div class="xprob"><span class="xw">Ojo</span>si los alcanzáis tan cerca de su casa, será en su tierra y con el ganado ya dentro: nadie sorprende a nadie.</div>
+    <div class="xfoot"><span>Si no dices nada: Camalus sale ya. Las vacas son de su casa.</span></div>
+  </div>
+  <div class="v6c e4c" data-e4="partida">
+    <div class="k"><svg><use href="#ic-gente"/></svg><span>Robo de ganado · la partida</span><span class="xsp"></span><span class="xwhen">de noche</span></div>
+    <div class="xsteps"><span class="done">Aviso</span><span class="now">Partida</span><span>Encuentro</span><span>Lo que pasó</span></div>
+    <div class="x8parte sm">Camalus junta gente para salir al alba.<span class="x8sel"><span>3</span><span>4</span><span class="on">5</span><span>6</span><span>7</span><span>8</span></span></div>
+    <div class="x8grp">De la casa robada</div>
+    <div class="x8ppl"><div class="lead"><span class="x8ini">C</span><div><b>Camalus, 26 · encabeza</b><i>el que más sabe de caza · audaz</i></div><em>sale</em></div></div>
+    <div class="x8grp">De sus casas parientes</div>
+    <div class="x8ppl">
+      <div><span class="x8ini">V</span><div><b>Vereus, 22</b><i>su primo · buen rastreador</i></div><em>sale</em></div>
+      <div><span class="x8ini">V</span><div><b>Veroblius, 30</b><i>marido de su hermana</i></div><em>sale</em></div></div>
+    <div class="x8grp">Los demás</div>
+    <div class="x8ppl">
+      <div><span class="retr sm" style="background-image:var(--ret-boutius)"></span><div><b>Boutius, 31</b><i>sabe algo de caza</i></div><em>sale</em></div>
+      <div><span class="x8ini">M</span><div><b>Medamus, 40</b><i>sabe algo de caza</i></div><em>sale</em></div>
+      <div class="no"><span class="x8ini">R</span><div><b>Reburrus, 34</b><i>en cama, con catarro</i></div><em>no puede</em></div>
+      <div class="no"><span class="x8ini">V</span><div><b>Vecius, 29</b><i>apenas ha dormido</i></div><em>no puede</em></div>
+      <div class="no"><span class="retr sm" style="background-image:var(--ret-burnus)"></span><div><b>Burnus, 48</b><i>ya no sale tras nadie</i></div><em>se queda</em></div></div>
+    <div class="x8parte sm" style="margin-top:10px">Mientras Camalus y los suyos están fuera, el ganado se queda dentro y nadie va a trabajar lejos.</div>
+    <div class="xfoot"><span>Salen hombres de 16 a 45 años sanos: primero la casa robada, luego sus parientes, después los demás; con menos de dos, no se puede perseguir. <span class="cert recons">Reconstruido</span></span></div>
+  </div>
+  <div class="v6c e4c" data-e4="encuentro">
+    <div class="k"><svg><use href="#ic-defensa"/></svg><span>Robo de ganado · el tiempo se ha parado</span><span class="xsp"></span><span class="xwhen">a media mañana</span></div>
+    <div class="xsteps"><span class="done">Aviso</span><span class="done">Partida</span><span class="now">Encuentro</span><span>Lo que pasó</span></div>
+    <h2>En la vega</h2>
+    <p>Los alcanzáis en la linde de la vega, con las dos vacas. Son cuatro de los de abajo; vosotros, cinco.</p>
+    <div class="x8force"><span>Los nuestros</span><span class="tr"><i style="width:72%"></i></span><b>5</b><span>Los de abajo</span><span class="tr"><i class="ot" style="width:56%"></i></span><b>4</b></div>
+    <div class="choice"><span class="l">a</span><div><div class="c">Pelear</div><div class="e">Sois algo más fuertes. Puede haber heridos de los dos lados.</div></div></div>
+    <div class="choice"><span class="l">b</span><div><div class="c">Hablar</div><div class="e">Hubo alguna boda entre los dos castros. Lo más probable, que devuelvan una de las dos vacas; la otra se reclama luego, y es más fácil que se arregle.</div></div></div>
+    <div class="choice off"><span class="l">c</span><div><div class="c">Asustarlos</div><div class="e">Para que huyeran sin pelear tendríais que ser bastantes más que ellos.</div></div></div>
+    <div class="choice"><span class="l">d</span><div><div class="c">Dejarlo</div><div class="e">Volvéis sin las vacas; la casa de Camalus las reclama a sus mayores.</div></div></div>
+    <div class="xfoot"><span>Si no dices nada: no sois tantos como para asustarlos, y Camalus es audaz: pelea.</span></div>
+  </div>
+  <div class="v6c e4c" data-e4="choque">
+    <div class="k"><svg><use href="#ic-concordia"/></svg><span>Robo de ganado · lo que pasó</span><span class="xsp"></span><span class="xwhen">a mediodía</span></div>
+    <div class="xsteps"><span class="done">Aviso</span><span class="done">Partida</span><span class="done">Encuentro</span><span class="now">Lo que pasó</span></div>
+    <h2>Vuelven con las vacas</h2>
+    <div class="x8parte">Los alcanzaron y hubo golpes; los de abajo huyeron y dejaron las dos vacas.</div>
+    <div class="x8grp">Cómo fue el choque</div>
+    <div class="x8ast">
+      <span></span><span class="h">Primero</span><span class="h">Segundo</span><span class="h">Tercero</span>
+      <span class="w">Los nuestros</span><span class="c"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="e"></i></span><span class="c"><i class="f"></i><i class="f"></i><i class="f"></i><i class="e"></i><i class="e"></i><u><svg><use href="#ic-herida"/></svg>uno</u></span><span class="c"><i class="f"></i><i class="f"></i><i class="f"></i><i class="e"></i><i class="e"></i><u><svg><use href="#ic-herida"/></svg>otro</u></span>
+      <span class="w">Los de abajo</span><span class="c"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="e"></i></span><span class="c"><i class="f"></i><i class="f"></i><i class="f"></i><i class="e"></i><i class="e"></i><u><svg><use href="#ic-herida"/></svg>uno</u></span><span class="c ced"><i class="f"></i><i class="f"></i><i class="e"></i><i class="e"></i><i class="e"></i>&nbsp;ceden</span>
+    </div>
+    <div class="xsmall2">Los círculos son el ánimo de cada lado: el que se queda sin él, o con muchos heridos, cede.</div>
+    <div class="x8her">
+      <div><span class="retr sm" style="background-image:var(--ret-boutius)"></span><div class="q">Boutius volvió con un golpe; unos días rendirá menos.</div><div class="d">rinde menos<span class="bar"><i style="width:30%"></i></span>unos 5 días</div></div>
+      <div><span class="x8ini">V</span><div class="q">Veroblius trae un corte; tardará en curarse.</div><div class="d">rinde la mitad<span class="bar"><i style="width:60%"></i></span>de 7 a 21 días</div></div>
+      <div><span class="x8ini">?</span><div class="q">Uno de los de abajo quedó malherido.</div><div class="d">no sabemos más</div></div>
+    </div>
+    <div class="xfoot"><span>Las vacas vuelven a la casa de Camalus. Como hubo heridos suyos, los de abajo os guardarán rencor. <span class="cert recons">Reconstruido</span></span></div>
+  </div>
+  <div class="v6c e4c" data-e4="heridas">
+    <div class="k"><svg><use href="#ic-herida"/></svg><span>Heridos del castro</span><span class="xsp"></span><span class="xwhen">cuatro días después</span></div>
+    <h2>Dos heridos</h2>
+    <div class="x8parte sm">A Veroblius se le ha puesto mala la herida: le arde el cuerpo y guarda cama.</div>
+    <div class="x8her">
+      <div><span class="x8ini">V</span><div class="q">Veroblius · corte que se ha puesto malo<small><b>En cama</b> la primera parte; después, unos días rindiendo la mitad.</small></div><div class="d">tardará el doble<span class="bar"><i class="bad" style="width:16%"></i></span>todavía de 10 a 38 días</div></div>
+      <div><span class="retr sm" style="background-image:var(--ret-boutius)"></span><div class="q">Boutius · golpe<small>Trabaja, pero rinde menos.</small></div><div class="d">casi bien<span class="bar"><i style="width:80%"></i></span>uno o dos días</div></div>
+    </div>
+    <div class="x8cura"><span class="retr sm" style="background-image:var(--ret-deocena)"></span><svg><use href="#ic-curar"/></svg><div><b>Lo cuida Deocena</b>, que sabe curar: lavó y vendó el corte el primer día.<small>Con quien sabe curar, una herida se pone mala algo menos a menudo; no hay nada que la cure seguro.</small></div></div>
+    <div class="x8kv">
+      <svg><use href="#ic-tarea"/></svg><div>Mientras Veroblius guarda cama, alguien de su casa se queda a cuidarlo y ese día no va al trabajo.</div>
+    </div>
+    <div class="xacts"><button class="btn">Ver la casa de Veroblius</button><button class="btn">Que cure otra persona…</button><span class="qs small" style="align-self:center;margin-left:8px">¿Qué se sabe? · Heridas y curas</span></div>
+    <div class="xfoot"><span>Tipos de herida, días e infección: <span class="cert recons">Reconstruido</span> Una herida que se pone mala puede matar; el juego lo cuenta dentro de las heridas mortales.</span></div>
+  </div>
+  <div class="v6c e4c" data-e4="despues">
+    <div class="k"><svg><use href="#ic-cronica"/></svg><span>Crónica · lo que dejó el robo</span><span class="xsp"></span><span class="xwhen">desde el día del robo</span></div>
+    <h2>Lo que vino después</h2>
+    <div class="x8log">
+      <div><span class="t">Día 1</span><span class="l">Uno de los de abajo quedó malherido.</span></div>
+      <div><span class="t">Día 5</span><span class="l">Boutius ya está bien de la herida.</span></div>
+      <div><span class="t">Día 6</span><span class="l">Llega la noticia de que uno de los de abajo murió de la herida. Esto no lo olvidarán.</span></div>
+      <div><span class="t">Día 8</span><span class="l">Los de abajo reclaman a la casa de Camalus por la vida de uno de los suyos, aunque venía a robar.<small>Una cuenta de una vida: la pagan la casa y sus parientes. Como venía a robar, piden menos que por otra muerte.</small></span></div>
+      <div><span class="t">Día 34</span><span class="l">Veroblius se curó, pero cojea desde entonces.<small>Para siempre: anda más despacio y rinde algo menos en lo que se hace de pie o cargando. Puede seguir velando, pero ya no sale tras nadie.</small></span></div>
+    </div>
+    <div class="xacts"><button class="btn primary">Ver la cuenta con los de abajo</button><span class="qs small" style="align-self:center;margin-left:8px">¿Qué se sabe? · Matar a un ladrón</span></div>
+    <div class="xfoot"><span>Lo que queda en el cuerpo, en la segunda entrega de la etapa. Cuentas y secuelas: <span class="cert recons">Reconstruido</span></span></div>
+  </div>
+  <div class="v6c e4c" data-e4="muerte">
+    <div class="k"><svg><use href="#ic-herida"/></svg><span>Noticia · otra partida</span><span class="xsp"></span><span class="xwhen">al caer la tarde</span></div>
+    <div class="x8parte sm">Los alcanzaron y hubo golpes, pero los nuestros tuvieron que volverse sin el ganado.</div>
+    <div class="x8news"><span class="vin" style="background-image:var(--vin-muerte)"></span><p>Vereus venía malherido y murió de camino.</p></div>
+    <div class="x8kv">
+      <svg><use href="#ic-concordia"/></svg><div><b>Se abre una cuenta de una vida</b> entre la casa de Vereus y los de abajo. Hasta que se pague o se arregle, no se olvida.</div>
+      <svg><use href="#ic-gente"/></svg><div>La casa de Vereus guarda luto. El castro sigue atento.</div>
+    </div>
+    <div class="xacts"><button class="btn primary">Seguir</button><button class="btn">Ver la casa de Vereus</button></div>
+    <div class="xfoot"><span>Muy rara vez muere alguien en una persecución: casi siempre se vuelve con golpes o sin nada. <span class="cert recons">Reconstruido</span></span></div>
+  </div>
+  <div class="v6c e4c" data-e4="decide">
+    <div class="k"><svg><use href="#ic-gente"/></svg><span>Si no dices nada · decide quien encabeza</span></div>
+    <div class="xwho"><span class="x8ini" style="width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--title);font-size:22px;color:#fff;background:rgba(255,236,210,.10);box-shadow:0 0 0 2.5px #ffd59c">C</span><div><b>Camalus, 26 · encabeza la partida</b><i>el de 25 a 45 años que más sabe de caza; a igualdad, el de la casa robada · es audaz</i></div></div>
+    <div class="x8dec">
+      <div class="s">Al aviso</div><div><b>Sale ya:</b> es audaz, y las vacas son de su casa.<small class="alt">Un prudente que no fuera de la casa robada juntaría gente; si solo faltara una oveja o una cabra, lo dejaría y se reclamaría.</small></div>
+      <div class="s">Al alcanzarlos</div><div><b>Pelea:</b> no sois tantos como para asustarlos, y él es audaz.<small class="alt">Siendo bastantes más, los asustaría. Un prudente con parientes allí hablaría, y sin parientes lo dejaría. Quien no es ni una cosa ni otra pelea si no sois claramente menos.</small></div>
+      <div class="s">No decide</div><div>Quién sale (primero su casa y sus parientes) ni cómo duerme el castro.<small>En el aviso puedes dar las dos órdenes a la vez: salir y «si los alcanzáis…». En Una vida, siempre decide quien encabeza.</small></div>
+    </div>
+    <div class="xfoot"><span>Su carácter es el mismo que enseña la asamblea: audaz, prudente o ni una cosa ni otra.</span></div>
   </div>
 
   <!-- suceso -->
@@ -4004,6 +4266,23 @@ fromHash();
     if(/[#&]tip=1/.test(h)) setTimeout(()=>d.focus(),50);
   s8.querySelectorAll('#v7desp td.c').forEach(c=>c.addEventListener('click',()=>{
     s8.querySelectorAll('#v7desp td.c').forEach(x=>x.classList.toggle('sel',x===c));s8.classList.remove('eco-despensa');s8.classList.add('eco-celda');}));
+})();
+/* v8 (0063 §16, etapa 4 de C1): #S8&e4=postura|sola|aviso|alba|partida|encuentro|choque|heridas|despues|muerte|decide */
+(function(){
+  const s8=document.getElementById('S8'), k=(location.hash.match(/[#&]e4=([a-z]+)/)||[])[1]; if(!s8||!k) return;
+  const card=s8.querySelector('.e4c[data-e4="'+k+'"]'); if(!card) return;
+  const light={postura:'e4d',sola:'e4a',aviso:'e4n',alba:'e4a',partida:'e4n',encuentro:'e4a',choque:'e4a',heridas:'',despues:'',muerte:'e4m',decide:'e4n'}[k];
+  s8.classList.add('v6','e4','e4-'+k); if(light) s8.classList.add(light); card.classList.add('on');
+  const st={postura:'Atentos',sola:'Atentos',aviso:'En peligro',alba:'Atentos',partida:'En peligro',encuentro:'En peligro',choque:'Atentos',heridas:'Atentos',despues:'Atentos',muerte:'Atentos',decide:'En peligro'}[k];
+  const d=[...s8.querySelectorAll('.ind.pillar')].find(x=>x.textContent.includes('Defensa'));
+  if(d){d.querySelector('b').textContent=st;d.classList.add('warn');}
+  const when={postura:'anochecer',aviso:'noche',partida:'noche',decide:'noche',alba:'alba',
+    encuentro:'media mañana',choque:'mediodía',muerte:'tarde'}[k];
+  const di=s8.querySelector('.ind.date .v i'); if(di&&when) di.textContent='300 a. C. · '+when;
+  card.querySelectorAll('.x8pos>div').forEach(o=>o.addEventListener('click',()=>card.querySelectorAll('.x8pos>div').forEach(x=>x.classList.toggle('on',x===o))));
+  card.querySelectorAll('.x8sel span').forEach(o=>o.addEventListener('click',e=>{e.stopPropagation();o.parentNode.querySelectorAll('span').forEach(x=>x.classList.toggle('on',x===o));}));
+  card.querySelectorAll('.choice:not(.off)').forEach(c=>c.addEventListener('click',()=>card.querySelectorAll('.choice').forEach(x=>x.classList.toggle('sel',x===c))));
+  card.querySelectorAll('.x8adv span:not(.no)').forEach(o=>o.addEventListener('click',()=>o.parentNode.querySelectorAll('span').forEach(x=>x.classList.toggle('on',x===o))));
 })();
 </script>
 </body>

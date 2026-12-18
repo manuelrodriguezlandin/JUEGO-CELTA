@@ -81,7 +81,7 @@ def main():
                  "Alto do Castro", "LICENCIA · SOLO MUESTRA"):
         if must not in text:
             sys.exit(f"missing required name: {must}")
-    for banned in (r"Como fue", r"\b[Jj]untas?\b", r"\bCONSENSO\b", r"RECONSTRUCCIÓN", r"\bDEBATIDO\b", r"SIN VERIFICAR"):
+    for banned in (r"Como fue", r"\b[Jj]untas?\b(?! gente)", r"\bCONSENSO\b", r"RECONSTRUCCIÓN", r"\bDEBATIDO\b", r"SIN VERIFICAR"):
         if re.search(banned, text):
             sys.exit(f"banned word in the template: {banned}")
     # Option b of question 15 (insular interlace) only on the comparison sheet, never in a game screen.
