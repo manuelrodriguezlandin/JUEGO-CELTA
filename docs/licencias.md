@@ -106,6 +106,16 @@ El molino de vaivén, los golpes de cantería y las reverberaciones son **sínte
 | [438152](https://freesound.org/people/craigsmith/sounds/438152/) «G17-06-Cattle Roundup.wav» | craigsmith | CC0 1.0 | Pezuñas de vacuno (solo 47–56 s, filtrado) | — |
 | [770097](https://freesound.org/people/Vrymaa/sounds/770097/) «Footsteps Mud - Walk & run» | Vrymaa | CC0 1.0 | Carreras en barro (vigía, partida) | — |
 
+**Muestra de M1: el monte y la quema** (`docs/audio/castrolandin-monte-quema.ogg`, 2026-12-18; `docs/audio/mezcla_quema.py`; `sonido.md` §16): solo grabaciones CC0, sin síntesis. Reutiliza 276294, 446019, 56234, 465699, 231317 y 770097 (ya arriba). Nuevas, con la licencia leída en su página el 2026-12-18:
+
+| Sonido (Freesound) | Autor | Licencia | Uso | Atribución |
+|---|---|---|---|---|
+| [755366](https://freesound.org/people/goochiano/sounds/755366/) «Wild fire. Large» | goochiano | CC0 1.0 | Crepitar del fuego de matorral (marcador: es pino) | — |
+| [564621](https://freesound.org/people/Nox_Sound/sounds/564621/) «Ambiance_Fire_Bushes_Loop_Stereo.wav» | Nox_Sound | CC0 1.0 | Rumor grave del frente del fuego | — |
+| [705228](https://freesound.org/people/hadescolossus/sounds/705228/) «to cut and drag the grass with a knife and sickle.aif» | hadescolossus | CC0 1.0 | Hoz de la roza (marcador: es hierba) | — |
+| [254866](https://freesound.org/people/blukotek/sounds/254866/) «swish twig.wav» | blukotek | CC0 1.0 | Rama contra la llama (marcador) | — |
+| [850408](https://freesound.org/people/bruno.auzet/sounds/850408/) «stonechat» | bruno.auzet | CC0 1.0 | Tarabilla | — |
+
 **Muestra de niveles de detalle según la cámara** (`docs/audio/castrolandin-camara-niveles.ogg`, 2026-12-16; `docs/audio/camara_lod.py`): solo grabaciones, sin síntesis. Usa 835316, 188208 y 512741 de la tabla anterior y reutiliza de la tabla de las muestras 446019, 276294, 440865, 753925, 56234, 465699, 179365, 535629, 371377, 210511, 163727, 414767, 418425 y 231317 (todas CC0). No lleva material CC BY.
 
 ### Retratos y figura de la maqueta v4 (`tools/render/humano.py`, `figura.py`, `retratos.py`, `tu_figura.py`; `docs/maquetas/menus/v4/`, 2026-12-16, decisión 0044)

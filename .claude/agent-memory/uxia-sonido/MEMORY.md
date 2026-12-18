@@ -43,3 +43,8 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 - Hecho sonido.md §15 y muestra castrolandin-atentos-robo-alba.ogg (mezcla_atentos.py). Provisionales con nombre de trabajo S1–S9 (P800–P809 ya ocupados: mirar el último P de provisionales.md antes de numerar).
 - Freesound: preview = cdn.freesound.org/previews/<id//1000>/<id>_<userid>-hq.mp3; el userid sale de la página. Descripción: div `soundDescriptionSection`. Cribar sin oír: planitud espectral 200–4000 Hz por segundo (<0,05 = tono: cencerro, motor, silbido).
 - Pendiente de Iria: cuerno como aviso de robo, golpes en caetra, material de la caetra.
+
+## M1, monte y quema (18-12)
+- Hecho sonido.md §16 (P870–P878) y muestra castrolandin-monte-quema.ogg (mezcla_quema.py). Fuego CC0: 755366 (pino, de cerca), 564621 (lazo con chasquido a 8,7 s). Freesound no tiene CC0 de «dartford warbler», «billhook», «gorse fire» ni «heather burning».
+- Mezcla: el viento 276294 es muy bajo (−51 dB RMS, la mitad <100 Hz): en los lechos va a +8/+14 dB. Domar crestas de fuego y ramas con tanh a 10–14 dB sobre su RMS (`tame`) antes del limitador; buscar el pico con argmax si el limitador va a trabajar mucho.
+- Pendiente de Iria: §16.10 (hoz/podón, ramas verdes, con qué se prende, apagar el tejado, aves por etapa).

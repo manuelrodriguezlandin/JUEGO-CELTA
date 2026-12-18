@@ -189,3 +189,23 @@ Licencia **leída en la página de cada sonido** el 18-12 (enlace a `creativecom
 | [431119](https://freesound.org/people/BillyPalmer/sounds/431119/) | Pouring Water In Bowl.wav | BillyPalmer | CC0 1.0 | Descartado | Cuenco de vidrio (pyrex): queremos cerámica |
 
 **Falta (grabación propia, `tareas-pc.md` §6):** ganado de noche en un encierro (rumia, resoplidos), una vaca que llama sola, gritos sin palabras al aire libre, agua en cuenco de cerámica, lino que se rasga y se escurre, golpes en un escudo pequeño de madera o cuero (*caetra*, material → Iria), quejido corto y llanto contenido (sin actuación).
+
+## 8. El monte y la quema (Uxía, 18-12; `sonido.md` §16)
+
+Licencia **leída en la página de cada sonido** el 18-12 (enlace a `creativecommons.org/publicdomain/zero/1.0/`). Buscador sin cuenta con filtro CC0. Cribados por análisis (planitud espectral 200–4000 Hz por segundo, sin tonos fijos), no escuchados.
+
+| Id | Título | Autor | Licencia | Uso | Notas |
+|---|---|---|---|---|---|
+| [755366](https://freesound.org/people/goochiano/sounds/755366/) | Wild fire. Large | goochiano | CC0 1.0 | **Crepitar del fuego** (muestra de la quema) | «Pine bows and old brush burning hot and fast», de cerca, 37 s. Pino, no tojo: marcador. Crestas de 24 dB: domadas en la mezcla |
+| [755367](https://freesound.org/people/goochiano/sounds/755367/) | Wild fire. Small | goochiano | CC0 1.0 | Reserva | La ficha avisa de que habla una persona en los 5 primeros segundos |
+| [564621](https://freesound.org/people/Nox_Sound/sounds/564621/) | Ambiance_Fire_Bushes_Loop_Stereo.wav | Nox_Sound | CC0 1.0 | **Rumor grave del frente** | «Close recording of a fire in bushes (loop)», 11 s; un chasquido a 8,7 s |
+| [705228](https://freesound.org/people/hadescolossus/sounds/705228/) | to cut and drag the grass with a knife and sickle.aif | hadescolossus | CC0 1.0 | **Hoz** (roza y cortafuegos) | 6,4 s, en hierba: marcador |
+| [254866](https://freesound.org/people/blukotek/sounds/254866/) | swish twig.wav | blukotek | CC0 1.0 | **Rama contra la llama** | «Waving a twig», 7,6 s; solo 2,9–4,7 s |
+| [850408](https://freesound.org/people/bruno.auzet/sounds/850408/) | stonechat | bruno.auzet | CC0 1.0 | **Tarabilla** | Saint-Dolay (Morbihan), de cerca, una sola especie; fondo a −60 dB |
+| [387426](https://freesound.org/people/Kinoton/sounds/387426/) | Single Skylark | Kinoton | CC0 1.0 | Candidato: alondra (§16.2) | Dunas del oeste de Dinamarca, 75 s; sin usar |
+| [535096](https://freesound.org/people/djz/sounds/535096/) | 200912 Burning brush (with wind noise) - raw.wav | djz | CC0 1.0 | Descartado | Tráfico de fondo, según la ficha |
+| [659951](https://freesound.org/people/Legand569/sounds/659951/) | Trees and bush burning in a wildfire.OWI.wav | Legand569 | CC0 1.0 | Descartado | Es foley de bolsa de patatas, papel y apio, no fuego |
+| [327894](https://freesound.org/people/Kreastricon62/sounds/327894/) | Bush Cut.wav | Kreastricon62 | CC0 1.0 | Descartado | Montaje de efectos, 0,5 s |
+| [484610](https://freesound.org/people/SpaceJoe/sounds/484610/) | Trimming a Tree.wav | SpaceJoe | CC0 1.0 | Descartado | 459 s sin decir con qué se corta (podría ser una herramienta moderna) |
+
+**Falta (grabación propia, `tareas-pc.md` §6):** tojo y brezo ardiendo, golpes de rama verde contra la llama y el suelo, hoz o podón en tojo, pasos en ceniza, paja larga de cubierta que arde y se hunde, curruca rabilarga (no hay CC0 en Freesound), viento en un tojal cerrado.
