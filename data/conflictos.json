@@ -557,15 +557,15 @@
       "escala": "A",
       "heridos_min": 1,
       "heridos_max": 2,
-      "golpe": 0.805,
+      "golpe": 0.815,
       "corte": 0.17,
       "pinchazo": 0.0,
-      "muerte": 0.025,
+      "muerte": 0.015,
       "muerte_min": 0.01,
       "muerte_max": 0.04,
       "certeza": "equilibrio",
       "documento": "docs/diseno/conflictos.md",
-      "nota": "Dentro: 80 · 17 · 0 · 2,5 % en P599; el golpe lleva el 0,5 % que faltaba para sumar 1. Se calibra con CF6 y W3 (§5.6)."
+      "nota": "Dentro: 80 · 17 · 0 · 2,5 % en P599; el golpe lleva el 0,5 % que faltaba para sumar 1. Se calibra con CF6 y W3 (§5.6). Etapa 4a: muerte 0,025 → 0,015 (dentro de 1–4 %) por CF6 y CF21 en un castro de ~30; el golpe recoge la diferencia."
     },
     {
       "id": "violencia_b",
@@ -573,15 +573,15 @@
       "escala": "B",
       "heridos_min": 1,
       "heridos_max": 3,
-      "golpe": 0.55,
+      "golpe": 0.56,
       "corte": 0.3,
       "pinchazo": 0.12,
-      "muerte": 0.03,
+      "muerte": 0.02,
       "muerte_min": 0.02,
       "muerte_max": 0.05,
       "certeza": "equilibrio",
       "documento": "docs/diseno/conflictos.md",
-      "nota": "Entre castros (P599). Se calibra con CF6 y W3 (§5.6)."
+      "nota": "Entre castros (P599). Se calibra con CF6 y W3 (§5.6). Etapa 4a: muerte 0,03 → 0,02 (el mínimo de 2–5 %) por CF6; el golpe recoge la diferencia."
     },
     {
       "id": "violencia_c",
@@ -589,15 +589,15 @@
       "escala": "C",
       "heridos_min": 1,
       "heridos_max": 4,
-      "golpe": 0.5,
+      "golpe": 0.515,
       "corte": 0.3,
       "pinchazo": 0.15,
-      "muerte": 0.05,
+      "muerte": 0.035,
       "muerte_min": 0.03,
       "muerte_max": 0.07,
       "certeza": "equilibrio",
       "documento": "docs/diseno/conflictos.md",
-      "nota": "Con los de fuera (P599). Se calibra con CF6 y W3 (§5.6)."
+      "nota": "Con los de fuera (P599). Se calibra con CF6 y W3 (§5.6). Etapa 4a: muerte 0,05 → 0,035 (dentro de 3–7 %) por CF6; el golpe recoge la diferencia."
     },
     {
       "id": "objetivo_anio_a",
@@ -1309,6 +1309,107 @@
       "certeza": "equilibrio",
       "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
       "nota": "Tope de conflictos abiertos a la vez con el castro (A, B y C, CF12): una causa de dentro que llega con el tope lleno queda en lo que ha pasado (suceso 67) sin abrir (provisional técnico de la 3b)."
+    },
+    {
+      "id": "recuperado",
+      "tipo": "desenlace",
+      "codigo": 10,
+      "reparto": {},
+      "recelo": 10,
+      "abre_conflicto": false,
+      "entrega": "C1",
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "Todo el ganado vuelve con la partida (huyen, asustados o tras un choque ganado): cierra el conflicto sin pasar por M1–M3; recelo 10, o el de la pelea si hubo choque (ADR 0063 §16.1.6). No sale en el sorteo."
+    },
+    {
+      "id": "hablado",
+      "tipo": "factor",
+      "codigo": 12,
+      "efectos": {
+        "arreglo": 2
+      },
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "En el encuentro se habló y devolvieron una parte: el resto se arregla mejor (P765)."
+    },
+    {
+      "id": "robaban",
+      "tipo": "factor",
+      "codigo": 13,
+      "efectos": {
+        "compensacion": 0.3,
+        "apagarse": 2
+      },
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "La muerte de uno que venía a robar, cogido de noche en el acto: su casa reclama, pero menos (analogía de las XII Tablas, VIII; Iria, §16.7 punto 4; P784)."
+    },
+    {
+      "id": "robaban_tarde",
+      "tipo": "factor",
+      "codigo": 14,
+      "efectos": {
+        "compensacion": 0.6,
+        "apagarse": 1.5
+      },
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "Ídem, alcanzados al alba o más tarde (P784)."
+    },
+    {
+      "id": "fama_fuerza",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 1.25,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "La fama alta multiplica la fuerza de quien la tiene en M1–M3 (P772)."
+    },
+    {
+      "id": "fuerza_ventaja",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 1.5,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "La parte que se queja es más fuerte si su fuerza llega a esto por la otra (P772)."
+    },
+    {
+      "id": "fuerza_fuerte_a",
+      "tipo": "parametro",
+      "unidad": "personas",
+      "valor": 3,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "Las dos partes son fuertes en A con esta fuerza cada una (P772)."
+    },
+    {
+      "id": "fuerza_fuerte_bc",
+      "tipo": "parametro",
+      "unidad": "personas",
+      "valor": 8,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "Ídem con un vecino (B y C) (P772)."
+    },
+    {
+      "id": "violencia_fondo_hombres",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.0015,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "Muertes violentas esperadas al año de un hombre de 16–45: su parte de la mortalidad de fondo se resta (como P403; P770, ADR 0063 §16.1.8), porque esas muertes ya las dan las peleas y los choques."
+    },
+    {
+      "id": "violencia_fondo_resto",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.0001,
+      "certeza": "equilibrio",
+      "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
+      "nota": "Ídem del resto."
     }
   ]
 }

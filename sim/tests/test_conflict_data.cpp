@@ -123,7 +123,7 @@ TEST_CASE("Conflict data: causes and outcomes add up by scale, and the rest load
     CHECK(d.compensation[3].typical_min == 3);
     CHECK(d.compensation[3].typical_max == 6);
     CHECK(d.compensation[1].workdays_max == 6);
-    CHECK(d.violence[conflict_scale::kC].death == Fixed::ratio(5, 100));
+    CHECK(d.violence[conflict_scale::kC].death == Fixed::ratio(35, 1000));  // stage 4a calibration (ADR 0063 §17)
     CHECK(d.params.settle_price_life == 25);
     CHECK(d.params.vote_kin_stance == Fixed::ratio(1, 2));
     CHECK(d.params.vote_party_pull == Fixed::zero());
@@ -135,7 +135,7 @@ TEST_CASE("Conflict data: causes and outcomes add up by scale, and the rest load
     const auto parse = [](const std::string& text) { return conflicts_from_json(parsed(text)); };
     CHECK(parse(read_file(kDataDir + "/conflictos.json")).data->fingerprint == d.fingerprint);
     CHECK_FALSE(parse(with("conflictos.json", "\"A\": 0.3,", "\"A\": 0.35,")));  // A no longer adds up
-    CHECK_FALSE(parse(with("conflictos.json", "\"golpe\": 0.55", "\"golpe\": 0.5")));
+    CHECK_FALSE(parse(with("conflictos.json", "\"golpe\": 0.56", "\"golpe\": 0.5")));
     CHECK_FALSE(parse(with("conflictos.json", "\"apartar\": 3", "\"nada\": 3")));
     CHECK_FALSE(parse(with("conflictos.json", "\"disparador\": \"fiesta\"", "\"disparador\": \"boda\"")));
     // P750: the revenge's payment, missing or out of range.
@@ -162,7 +162,8 @@ TEST_CASE("Conflict data: the war of G1 loads with P608, P660 and P661") {
     // Roi's review (P665, P666): «aviso» from 14; the infected cut lasts twice
     // as long, a week in bed; sequels by wound.
     CHECK(d.roles[war_code::kRoleRunner].age_min == 14);
-    CHECK(d.wounds[war_code::kCut].infection_days == 2);
+    CHECK(d.wounds[war_code::kCut].infection_days == Fixed::from_int(2));
+    CHECK(d.wounds[war_code::kStab].infection_days == Fixed::ratio(3, 2));  // P780
     CHECK(d.wounds[war_code::kCut].infection_bed_days == 7);
     CHECK(d.wounds[war_code::kCut].sequel == Fixed::ratio(5, 100));
     CHECK(d.wounds[war_code::kCut].sequel_infected == Fixed::ratio(15, 100));
@@ -185,8 +186,10 @@ TEST_CASE("Conflict data: the war of G1 loads with P608, P660 and P661") {
 TEST_CASE("Conflict data: the codes of C1 + G1 are reserved and still unknown to the world") {
     // Orders 800-809, 820-839 and the proposal 113 are reserved (ADR 0063 §3):
     // no system takes them yet, so the world keeps rejecting them as unknown.
+    // Since stage 4a, 800, 802 and 803 are designed (the stance, the chase, the encounter).
     for (std::uint32_t kind = order_kind::kFirstWar; kind <= order_kind::kLastWar; ++kind) {
-        CHECK_FALSE(order_kind::is_designed(kind));
+        const bool stage_4a = kind == order_kind::kStance || kind == order_kind::kChase || kind == order_kind::kEncounter;
+        CHECK(order_kind::is_designed(kind) == stage_4a);
     }
     for (std::uint32_t kind = order_kind::kFirstConflict; kind <= order_kind::kLastConflict; ++kind) {
         CHECK_FALSE(order_kind::is_designed(kind));

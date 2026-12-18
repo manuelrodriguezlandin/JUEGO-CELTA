@@ -212,9 +212,9 @@ std::string parse_activity(const json::Value& record, const std::string& where, 
     if (activity.slot_mask == 0) return where + ": \"franjas\" must list known slots, each once";
     const json::Value* evening = record.find("peso_velada");
     if (activity.allowed_in(kEvening)) {
-        if (!fixed_in(evening, Fixed::zero(), kMaxWeight, activity.evening_weight) ||
-            activity.evening_weight == Fixed::zero()) {
-            return where + ": an evening activity needs \"peso_velada\" above 0";
+        // 0: only by assignment (the night watch, ADR 0063 §16.1.1), never chosen freely.
+        if (!fixed_in(evening, Fixed::zero(), kMaxWeight, activity.evening_weight)) {
+            return where + ": an evening activity needs \"peso_velada\" between 0 and the maximum";
         }
     } else if (evening != nullptr) {
         return where + ": \"peso_velada\" only for evening activities";
@@ -607,6 +607,7 @@ constexpr std::uint64_t kPurposeTalk = 5;                         // the answers
 constexpr std::uint64_t kPurposeZone = 6;                         // who a zone takes (ADR 0055)
 constexpr std::uint64_t kPurposeMinding = 7;                      // who minds a small child (P505)
 constexpr std::uint64_t kPurposeWood = 8;                         // who goes for wood when the woodpile is short (P510)
+constexpr std::uint64_t kPurposeDanger = 9;                       // a slot «En peligro» at home (ADR 0063 §16.1.4)
 
 std::uint64_t stream_key(std::uint64_t purpose, std::uint64_t a, std::uint64_t b) {
     return hash_mix(hash_mix(hash_mix(kHashSeed, kAgendaStreamTag | purpose), a), b);
@@ -961,6 +962,14 @@ AgendaSystem::AgendaSystem(AgendaData data, const DemographySystem* demography)
     if (herd != nullptr) herd_activity_ = static_cast<std::uint8_t>(herd - data_.activities.data());
     const Activity* care = data_.find_activity("cuidar");
     if (care != nullptr) care_activity_ = static_cast<std::uint8_t>(care - data_.activities.data());
+    const Activity* watch = data_.find_activity("vigilar_noche");
+    if (watch != nullptr) watch_activity_ = static_cast<std::uint8_t>(watch - data_.activities.data());
+    const Activity* chase = data_.find_activity("perseguir");
+    if (chase != nullptr) chase_activity_ = static_cast<std::uint8_t>(chase - data_.activities.data());
+    const AgendaPlace* croa = data_.find_place("croa");
+    if (croa != nullptr) croa_place_ = static_cast<std::uint8_t>(croa - data_.places.data());
+    const AgendaPlace* out = data_.find_place("fuera");
+    if (out != nullptr) out_place_ = static_cast<std::uint8_t>(out - data_.places.data());
 }
 
 void AgendaSystem::set_enabled(bool enabled) {
@@ -1364,6 +1373,19 @@ void AgendaSystem::plan_today(const World& world) {
     for (const PersonId id : people.living()) {
         if (facts[id].planned && with_needs(id) && needs_->bedridden(id)) assign(id, 0b111, kRest, kHome);
     }
+    // ---- stage 4a of C1: the party out after a theft (§16.1.3): perseguir
+    // «fuera» in its slots; back for the evening.
+    const bool defence = conflicts_ != nullptr && conflicts_->defence_on() && chase_activity_ != kNone &&
+                         out_place_ != kNone;
+    if (defence) {
+        for (const Chase& c : conflicts_->chases()) {
+            if (c.theft_day != today - 1 || c.slots == 0) continue;
+            for (const PersonId m : c.members) {
+                if (m == kNobody || m > all.size() || !facts[m].planned || !free_in(m, c.slots)) continue;
+                assign(m, c.slots, chase_activity_, out_place_);
+            }
+        }
+    }
     // ---- people on an errand (ADR 0055): all day at its place; the evening
     // too (they eat what they carried). Their house has one pair of arms less.
     if (zones_ != nullptr) {
@@ -1523,6 +1545,7 @@ void AgendaSystem::plan_today(const World& world) {
                 const Fixed person_score = score(id, activity);
                 if (person_score <= Fixed::zero()) continue;
                 if (s == kEvening) {
+                    if (activity.evening_weight <= Fixed::zero()) continue;  // only by assignment
                     // The evening is by the hearth: the first workable variant near home.
                     for (const ActivityVariant& v : activity.variants) {
                         if (!data_.places[v.place].near_home) continue;
@@ -1796,6 +1819,96 @@ void AgendaSystem::plan_today(const World& world) {
         std::sort(wood_runners_.begin(), wood_runners_.end());
     }
 
+    // ---- «En peligro» (§16.1.4, P769): in its slots nobody works away from
+    // the castro; the task of the house instead (drawn like the rain's).
+    if (defence) {
+        const std::uint8_t danger = conflicts_->danger_mask(today);
+        if (danger != 0) {
+            std::vector<std::pair<std::uint8_t, std::uint8_t>>& home_choices = choices;
+            std::vector<Fixed>& weights = candidate_weights;
+            for (const PersonId id : people.living()) {
+                const Facts& f = facts[id];
+                if (!f.planned || all[id - 1].home != conflicts_->settlement()) continue;
+                std::optional<Rng> danger_rng;
+                for (std::size_t s = 0; s < agenda_code::kEvening; ++s) {
+                    if (!has_slot(danger, s)) continue;
+                    SlotPlan& slot = plans_[id - 1][s];
+                    if (slot.activity == kNone || slot.activity == chase_activity_ || slot.place == kHome ||
+                        data_.places[slot.place].near_home) {
+                        continue;
+                    }
+                    home_choices.clear();
+                    weights.clear();
+                    for (std::size_t a = 0; a < data_.activities.size(); ++a) {
+                        const Activity& activity = data_.activities[a];
+                        if (activity.evening_weight <= Fixed::zero()) continue;
+                        const Fixed person_score = score(id, activity);
+                        if (person_score <= Fixed::zero()) continue;
+                        for (const ActivityVariant& v : activity.variants) {
+                            if (v.place != kHome || (a != kRest && !workable(id, activity, v))) continue;
+                            if (a == kRest && !v.active_in(month)) continue;
+                            home_choices.emplace_back(static_cast<std::uint8_t>(a), kHome);
+                            weights.push_back(activity.evening_weight * person_score);
+                            break;
+                        }
+                    }
+                    if (!danger_rng) {
+                        danger_rng.emplace(world.stream(stream_key(kPurposeDanger, id, static_cast<std::uint64_t>(today))));
+                    }
+                    const std::size_t i = pick_weighted(weights, *danger_rng);
+                    slot.activity = i < home_choices.size() ? home_choices[i].first : kRest;
+                    slot.place = kHome;
+                    slot.secondary = kRest;
+                }
+            }
+        }
+    }
+
+    // ---- the night watch of «Atentos» (§16.1.1, P778): one person at the
+    // croa in the evening, by turn of house (the day picks the house, then the
+    // next ones); first 12-15 or 50 and over, then any sound adult; never in
+    // bed nor wounded nor out with the party. One house alone: by turn of its
+    // candidates, so nobody watches two nights in a row if there are two.
+    watcher_ = kNobody;
+    if (defence && watch_activity_ != kNone && croa_place_ != kNone && conflicts_->lookout()) {
+        std::vector<std::size_t> houses;
+        for (std::size_t k = 0; k < families.size(); ++k) {
+            if (!families[k].members.empty() && families[k].home == conflicts_->settlement()) houses.push_back(k);
+        }
+        const auto sound = [&](PersonId m) {
+            const Facts& f = facts[m];
+            if (!f.planned || f.age < 12 || plans_[m - 1][kEvening].activity == chase_activity_) return false;
+            if (conflicts_->party_slots(m, today) != 0) return false;
+            return !(with_needs(m) && (needs_->bedridden(m) || needs_->wounded(m)));
+        };
+        for (std::size_t step = 0; step < houses.size() && watcher_ == kNobody; ++step) {
+            const Family& family = families[houses[static_cast<std::size_t>((today + static_cast<std::int64_t>(step)) %
+                                                                            static_cast<std::int64_t>(houses.size()))]];
+            std::vector<PersonId> first;
+            std::vector<PersonId> second;
+            for (const PersonId m : family.members) {
+                if (!sound(m)) continue;
+                const std::int64_t age = facts[m].age;
+                if ((age >= 12 && age <= 15) || age >= 50) {
+                    first.push_back(m);
+                } else if (age >= 16) {
+                    second.push_back(m);
+                }
+            }
+            const std::vector<PersonId>& pool = !first.empty() ? first : second;
+            if (pool.empty()) continue;
+            const std::int64_t turn = houses.size() == 1 ? today : today / static_cast<std::int64_t>(houses.size());
+            watcher_ = pool[static_cast<std::size_t>(turn % static_cast<std::int64_t>(pool.size()))];
+        }
+        if (watcher_ != kNobody) {
+            SlotPlan& evening = plans_[watcher_ - 1][kEvening];
+            evening.activity = watch_activity_;
+            evening.place = croa_place_;
+            evening.secondary = kRest;
+            free_[watcher_ - 1] = static_cast<std::uint8_t>(free_[watcher_ - 1] & ~(1U << kEvening));
+        }
+    }
+
     // ---- the weather and the ill (ADR 0049; contract §25, §28.3)
     if (needs_ != nullptr) {
         const NeedsData& nd = needs_->data();
@@ -1887,7 +2000,7 @@ void AgendaSystem::plan_today(const World& world) {
             std::int32_t need = 0;
             for (const PersonId m : family.members) {
                 const NeedsSystem::PersonNeeds* n = needs_->person(m);
-                if (n != nullptr && n->health == needs_code::kChest) need = 2;
+                if (n != nullptr && (n->health == needs_code::kChest || needs_->wound_in_bed(m))) need = 2;
                 if (n != nullptr && n->health == needs_code::kFever) need = std::max(need, 1);
             }
             if (need == 0) continue;

@@ -1820,6 +1820,12 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
             }
             milk_day = (litres_kcal / Fixed::from_int(p.day_milk_to - p.day_milk_from + 1)).floor_int();
         }
+        // Stage 4a of C1 (P779): «Atentos» gathers the herd earlier and lets
+        // it out later: the milk of the castro with the defence × its pasto.
+        if (conflicts_ != nullptr && conflicts_->defence_on() && conflicts_->settlement() == castro.id &&
+            neighbours_ != nullptr && neighbours_->pasture() < Fixed::one()) {
+            milk_day = mul(milk_day, neighbours_->pasture());
+        }
         if (in_window(doy, p.day_milk_from, p.day_milk_to)) {
             const std::int64_t milk = milk_day;
             t.food += milk;

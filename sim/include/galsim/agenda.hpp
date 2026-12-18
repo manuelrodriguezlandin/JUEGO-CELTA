@@ -75,6 +75,7 @@ class DemographySystem;
 class NeedsSystem;
 class LifeSystem;
 class SkillsSystem;
+class ConflictSystem;
 class ZonesSystem;
 
 // What the agenda counted for a zone in a day slot (ADR 0055; derived, not
@@ -374,6 +375,11 @@ public:
     // stream), and a field zone takes one of its house. The agenda reads the
     // zones as they were at the start of the day and still writes nothing.
     void set_zones(const ZonesSystem* zones) noexcept { zones_ = zones; }
+    // Stage 4a of C1, through set_conflicts below: the party out (perseguir,
+    // «fuera»), the slots «En peligro» (nobody works away from the castro)
+    // and the night watch of «Atentos» (vigilar_noche at the croa, a house's turn).
+    // Who watches tonight (kNobody: nobody). Derived, never saved.
+    PersonId watcher() const noexcept { return watcher_; }
     // The conflicts (owned by the same world, may be null; ADR 0063 §12.1.6,
     // P728): a house set aside gets no kin of another house to mind its small
     // children unless nobody of the house can (Iria), and its people go last
@@ -464,6 +470,11 @@ private:
     std::vector<PersonId> wood_runners_;                   // derived, not saved (P510)
     std::uint8_t herd_activity_ = agenda_code::kNone;  // "pastorear"
     std::uint8_t care_activity_ = agenda_code::kNone;  // "cuidar"
+    std::uint8_t watch_activity_ = agenda_code::kNone;  // "vigilar_noche"
+    std::uint8_t chase_activity_ = agenda_code::kNone;  // "perseguir"
+    std::uint8_t croa_place_ = agenda_code::kNone;
+    std::uint8_t out_place_ = agenda_code::kNone;      // "fuera"
+    PersonId watcher_ = kNobody;
 
     // The orders of the led person for today (taken in on_order, used by the
     // plan of the same day; never saved: a world is saved between days).

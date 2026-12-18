@@ -34,15 +34,20 @@ FoundingSetup founding(std::uint64_t seed, bool conflicts = true, bool neighbour
     return setup;
 }
 
-// What a closed theft from us must have given back (P711).
+// What a closed theft from us must have given back (P711): what the party
+// brought back (4a, P763) and, of what was still missing, all or half.
 Heads expected_back(const ConflictData& data, const Conflict& c) {
-    Heads out{};
+    Heads out = c.chased;
     const Heads stolen = c.stolen();
     for (std::size_t k = 0; k < out.size(); ++k) {
-        if (c.outcome == conflict_code::kAgreement || c.outcome == conflict_code::kCompensation) out[k] = stolen[k];
+        const std::int32_t missing = stolen[k] - c.chased[k];
+        if (c.outcome == conflict_code::kAgreement || c.outcome == conflict_code::kCompensation ||
+            c.outcome == conflict_code::kRecovered) {
+            out[k] += missing;
+        }
         if (c.outcome == conflict_code::kFight) {
-            const Fixed share = Fixed::from_int(stolen[k]) * data.params.fight_returned;
-            out[k] = static_cast<std::int32_t>((share.raw() + Fixed::one().raw() - 1) >> Fixed::kFracBits);
+            const Fixed share = Fixed::from_int(missing) * data.params.fight_returned;
+            out[k] += static_cast<std::int32_t>((share.raw() + Fixed::one().raw() - 1) >> Fixed::kFracBits);
         }
     }
     return out;
@@ -99,6 +104,15 @@ TEST_CASE("Conflicts: every theft opens one the morning after, traced to its eve
             CHECK((origin.kind == event_kind::kGrievance ||
                    (c.cause == conflict_code::kCauseInsults && origin.kind == event_kind::kConflictClosed)));
             CHECK(c.opened >= origin.day);
+        } else if (c.life) {
+            // 4a (P771): a violent death opens a conflict of weight 4, or joins one.
+            // Our dead (kDeath), or theirs: the clash (64) or the wound of a fight (57).
+            CHECK((origin.kind == event_kind::kDeath || origin.kind == event_kind::kClash ||
+                   origin.kind == event_kind::kWound));
+            CHECK(c.weight == conflict_code::kWeights);
+        } else if (origin.kind == event_kind::kClash) {
+            // 4a (P715): their wounded in a clash with a party are owed a revenge.
+            CHECK(c.weight >= 3);
         } else {
             CHECK(origin.kind == event_kind::kConflictClosed);
             CHECK(conflict_value::outcome_of(origin.value) == conflict_code::kFight);

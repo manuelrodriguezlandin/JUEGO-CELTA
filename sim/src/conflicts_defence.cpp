@@ -1,0 +1,998 @@
+// Stage 4a of C1 + G1, the theft is chased (ADR 0063 §16.1; P762-P784): the
+// party, the chase, the encounter, the clash, the wounds and the accounts of a
+// life. Members of ConflictSystem (conflicts.hpp); only with the neighbours on.
+
+#include <algorithm>
+#include <cstddef>
+#include <utility>
+
+#include "galsim/agenda.hpp"
+#include "galsim/assembly.hpp"
+#include "galsim/calendar.hpp"
+#include "galsim/conflicts.hpp"
+#include "galsim/demography.hpp"
+#include "galsim/event_kinds.hpp"
+#include "galsim/needs.hpp"
+#include "galsim/neighbours.hpp"
+#include "galsim/skills.hpp"
+
+namespace galsim {
+
+namespace {
+
+constexpr std::uint64_t kStreamTag = 0x434E464C00000000ULL;  // "CNFL", as conflicts.cpp
+constexpr std::uint64_t kPurposeChase = 4;  // a party: (its theft's event, the day)
+constexpr std::uint64_t kPurposeFight = 5;  // the wounds of a fight of M3: (conflict, day)
+constexpr std::uint64_t kPurposeSize = 6;   // how many go «ya»: (its theft's event, the night)
+constexpr std::int64_t kMenMin = 16;        // los que salen (guerra.json, papel)
+constexpr std::int64_t kMenMax = 45;
+constexpr std::int64_t kLeaderMin = 25;     // encabeza
+constexpr std::int64_t kFighterMax = 60;    // a fight inside (A): 16-60
+constexpr std::size_t kMaxMortal = 4096;
+
+std::uint64_t stream_key(std::uint64_t purpose, std::uint64_t a, std::uint64_t b) {
+    return hash_mix(hash_mix(hash_mix(kStreamTag, purpose), a), b);
+}
+
+std::int32_t total(const std::array<std::int32_t, food_code::kSpecies>& heads) {
+    std::int32_t n = 0;
+    for (const std::int32_t h : heads) n += h;
+    return n;
+}
+
+// 1 bold, 2 cautious, 0 neither (thirds of the assembly's boldness, as house_character).
+std::uint8_t character_of(const AssemblySystem* assembly, const World& world, PersonId id) {
+    if (assembly == nullptr || id == kNobody) return 0;
+    const Fixed b = assembly->boldness_of(world, id);
+    const Fixed third = Fixed::from_raw(Fixed::one().raw() / 3);
+    if (b >= third) return 1;
+    if (b <= -third) return 2;
+    return 0;
+}
+
+}  // namespace
+
+bool ConflictSystem::defence_on() const noexcept {
+    return enabled_ && neighbours_ != nullptr && neighbours_->enabled();
+}
+
+const WarData* ConflictSystem::war() const noexcept {
+    return neighbours_ != nullptr ? &neighbours_->war() : nullptr;
+}
+
+bool ConflictSystem::wounded(PersonId id) const noexcept {
+    if (needs_ != nullptr && needs_->wounded(id)) return true;
+    return std::any_of(wounds_.begin(), wounds_.end(), [id](const WoundOut& w) { return w.person == id; });
+}
+
+Fixed ConflictSystem::hunting_strength(PersonId id) const noexcept {
+    const std::int32_t level = skills_ != nullptr ? skills_->level(id, skill_code::kHunting) : 0;
+    const std::int32_t divisor = std::max(1, neighbours_->war().params.hunting_divisor);
+    return Fixed::one() + Fixed::from_raw(Fixed::from_int(level).raw() / divisor);
+}
+
+bool ConflictSystem::healer_in_castro(const World& world) const {
+    if (skills_ == nullptr) return false;
+    const std::span<const Person> all = world.people().all();
+    const std::int32_t level = neighbours_->war().params.infection_heal_level;
+    for (const PersonId id : world.people().living()) {
+        if (all[id - 1].home == settlement_ && !wounded(id) && skills_->level(id, skill_code::kHealing) >= level) {
+            return true;
+        }
+    }
+    return false;
+}
+
+std::uint8_t ConflictSystem::danger_mask(std::int64_t day) const noexcept {
+    if (!defence_on()) return 0;
+    std::uint8_t mask = neighbours_->stance() == war_code::kDanger ? 0b011 : 0;
+    for (const Chase& c : chases_) {
+        if (c.theft_day == day - 1 && c.heard && c.mode != chase_code::kLeave && c.members.size() >= 2) {
+            mask = static_cast<std::uint8_t>(mask | c.slots);
+        }
+    }
+    return mask;
+}
+
+bool ConflictSystem::lookout() const noexcept {
+    if (!defence_on()) return false;
+    const std::uint8_t s = neighbours_->stance();
+    return s < war_code::kStances && neighbours_->war().stances[s].lookout;
+}
+
+std::uint8_t ConflictSystem::party_slots(PersonId id, std::int64_t day) const noexcept {
+    std::uint8_t mask = 0;
+    for (const Chase& c : chases_) {
+        if (c.theft_day != day - 1 || c.mode == chase_code::kLeave || c.members.size() < 2) continue;
+        if (std::find(c.members.begin(), c.members.end(), id) != c.members.end()) {
+            mask = static_cast<std::uint8_t>(mask | c.slots);
+        }
+    }
+    return mask;
+}
+
+bool ConflictSystem::night_out(PersonId id, std::int64_t day) const noexcept {
+    for (const Chase& c : chases_) {
+        if (c.theft_day != day - 1 || !c.heard || c.mode != chase_code::kNow || c.members.size() < 2) continue;
+        if (std::find(c.members.begin(), c.members.end(), id) != c.members.end()) return true;
+    }
+    return false;
+}
+
+void ConflictSystem::dying_today(std::int64_t today, std::vector<PersonId>& out) const {
+    if (outputs_day_ != today - 1) return;
+    for (const WoundOut& w : wounds_) {
+        if (w.die_day >= 0 && w.die_day <= today) out.push_back(w.person);
+    }
+}
+
+bool ConflictSystem::revenge_against_us_on(const World& world, std::int64_t day) const {
+    if (!enabled_ || day < 0) return false;
+    for (const Event& e : world.events().between(day, day)) {
+        if (e.kind != event_kind::kConflictOpened) continue;
+        const Conflict* c = get(conflict_value::id_of(e.value));
+        if (c != nullptr && c->cause == conflict_code::kCauseRevenge && c->house != kNobody && !c->ours_complain &&
+            !c->inside()) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// ------------------------------------------------------------------ the party
+
+// Who goes and who leads (§16.1.3): men of 16-45, sound (no wound, not in bed,
+// rested >= umbral_agotada this morning), the house robbed first, then its kin
+// houses, then the rest, each group by hunting.
+void ConflictSystem::pick_party(const World& world, Chase& chase) const {
+    const std::int64_t today = world.days_elapsed();
+    const std::span<const Person> all = world.people().all();
+    const WarParams& w = neighbours_->war().params;
+    chase.members.clear();
+    chase.leader = kNobody;
+    chase.can = false;
+    if (agenda_ == nullptr) return;
+    const PersonId robbed = agenda_->household_of(current_house(world, chase.house));
+    // The houses of the castro and their heads (a few: built once).
+    std::vector<std::pair<PersonId, std::vector<PersonId>>> houses;
+    for (const PersonId id : world.people().living()) {
+        if (all[id - 1].home != settlement_) continue;
+        const PersonId h = agenda_->household_of(id);
+        if (h == kNobody) continue;
+        auto it = std::find_if(houses.begin(), houses.end(), [h](const auto& e) { return e.first == h; });
+        if (it == houses.end()) {
+            houses.emplace_back(h, std::vector<PersonId>{});
+            it = houses.end() - 1;
+        }
+        it->second.push_back(id);
+    }
+    PersonId robbed_head = kNobody;
+    for (const auto& [h, members] : houses) {
+        if (h == robbed && assembly_ != nullptr) robbed_head = assembly_->head_of(world, members, today);
+    }
+    struct Candidate {
+        std::uint8_t group = 2;
+        std::int32_t hunting = 0;
+        PersonId id = kNobody;
+        std::int64_t age = 0;
+    };
+    std::vector<Candidate> candidates;
+    const Fixed rested = needs_ != nullptr ? needs_->data().params.level_exhausted : Fixed::zero();
+    for (const auto& [h, members] : houses) {
+        std::uint8_t group = 2;
+        if (h == robbed) {
+            group = 0;
+        } else if (robbed_head != kNobody && assembly_ != nullptr) {
+            const PersonId head = assembly_->head_of(world, members, today);
+            if (head != kNobody && assembly_->related_houses(world, robbed_head, head)) group = 1;
+        }
+        for (const PersonId id : members) {
+            const Person& p = all[id - 1];
+            const std::int64_t age = People::age_years(p, today);
+            if (p.sex != Sex::Male || age < kMenMin || age > kMenMax || wounded(id)) continue;
+            if (needs_ != nullptr && needs_->bedridden(id)) continue;
+            if (needs_ != nullptr) {
+                const std::optional<Fixed> level = needs_->morning_level(id);
+                if (level && *level < rested) continue;
+            }
+            Candidate c;
+            c.group = group;
+            c.hunting = skills_ != nullptr ? skills_->level(id, skill_code::kHunting) : 0;
+            c.id = id;
+            c.age = age;
+            candidates.push_back(c);
+        }
+    }
+    std::sort(candidates.begin(), candidates.end(), [](const Candidate& a, const Candidate& b) {
+        if (a.group != b.group) return a.group < b.group;
+        if (a.hunting != b.hunting) return a.hunting > b.hunting;
+        return a.id < b.id;
+    });
+    if (candidates.size() < 2) {
+        chase.mode = chase_code::kLeave;
+        return;
+    }
+    chase.can = true;
+    // The leader: of 25-45 with the most hunting among those who could go; on
+    // a tie, the house robbed (it is sorted first).
+    const std::size_t pool = std::min<std::size_t>(candidates.size(), static_cast<std::size_t>(std::max(2, w.party_max)));
+    const Candidate* leader = nullptr;
+    for (std::size_t i = 0; i < pool; ++i) {
+        const Candidate& c = candidates[i];
+        if (c.age < kLeaderMin || c.age > kMenMax) continue;
+        if (leader == nullptr || c.hunting > leader->hunting) leader = &c;
+    }
+    if (leader == nullptr) leader = &candidates.front();
+    chase.leader = leader->id;
+    if (!chase.ordered) {
+        // §16.1.3: «ya» if the leader is bold or the house robbed is his;
+        // else «juntar»; one small head with a cautious leader: let it be.
+        const std::uint8_t character = character_of(assembly_, world, chase.leader);
+        const bool one_small = total(chase.heads) == 1 && chase.heads[food_code::kCattle] == 0;
+        if (one_small && character == 2) {
+            chase.mode = chase_code::kLeave;
+        } else if (character == 1 || leader->group == 0) {
+            chase.mode = chase_code::kNow;
+        } else {
+            chase.mode = chase_code::kGather;
+        }
+    }
+    if (chase.mode == chase_code::kLeave) return;
+    std::int32_t size = 0;
+    if (chase.mode == chase_code::kNow) {
+        Rng rng = world.stream(stream_key(kPurposeSize, static_cast<std::uint64_t>(chase.origin),
+                                          static_cast<std::uint64_t>(chase.theft_day)));
+        size = static_cast<std::int32_t>(rng.uniform_int(w.chase_now_min, w.chase_now_max));
+    } else {
+        size = chase.gather > 0 ? chase.gather : w.gather_default;
+    }
+    size = std::clamp(size, 2, std::max(2, w.party_max));
+    size = std::min(size, static_cast<std::int32_t>(candidates.size()));
+    for (std::int32_t i = 0; i < size; ++i) chase.members.push_back(candidates[static_cast<std::size_t>(i)].id);
+    if (std::find(chase.members.begin(), chase.members.end(), chase.leader) == chase.members.end()) {
+        chase.members.back() = chase.leader;
+    }
+    const Neighbour& n = neighbours_->neighbours().neighbours[chase.neighbour];
+    const std::int32_t minutes = (n.walk_min + n.walk_max) / 2;
+    chase.delay = static_cast<std::uint8_t>((chase.heard ? 0 : 1) + (chase.mode == chase_code::kGather ? w.gather_delay : 0));
+    chase.slots = static_cast<std::uint8_t>(1U | (chase.delay >= 2 || minutes > w.danger_far_minutes ? 2U : 0U));
+}
+
+// The thefts against us tonight (the neighbours ran before): the party of tomorrow.
+void ConflictSystem::plan_chases(World& world) {
+    const std::int64_t today = world.days_elapsed();
+    const std::span<const Event> all = world.events().events();
+    const std::span<const Event> day = world.events().between(today, today);
+    if (day.empty()) return;
+    const std::size_t base = static_cast<std::size_t>(day.data() - all.data());
+    std::vector<std::pair<std::size_t, Event>> thefts;
+    for (std::size_t i = 0; i < day.size(); ++i) {
+        if (day[i].kind == event_kind::kCattleTheft && day[i].subject != 0) thefts.emplace_back(base + i, day[i]);
+    }
+    for (const auto& [index, e] : thefts) {
+        const TheftValue v = TheftValue::unpack(e.value);
+        if (v.heads() <= 0 || e.object >= neighbour_code::kCount) continue;
+        Chase c;
+        c.theft_day = today;
+        c.origin = static_cast<std::int64_t>(index);
+        c.house = e.subject;
+        c.neighbour = static_cast<std::uint8_t>(e.object);
+        c.heads[food_code::kCattle] = v.cattle;
+        c.heads[food_code::kSheep] = v.sheep;
+        c.heads[food_code::kGoat] = v.goats;
+        c.thieves = std::max<std::uint8_t>(1, v.thieves);
+        c.heard = v.heard;
+        pick_party(world, c);
+        // P769: with the warning at night and a party going, «En peligro» from now.
+        if (c.heard && c.mode != chase_code::kLeave && c.members.size() >= 2) {
+            world.record_event(event_kind::kStanceChange, settlement_, war_code::kDanger,
+                               stance_reason::value(neighbours_->stance(), stance_reason::kWarning));
+        }
+        chases_.push_back(std::move(c));
+    }
+}
+
+OrderResult ConflictSystem::on_order(World& world, const Order& order) {
+    if (order.kind != order_kind::kChase && order.kind != order_kind::kEncounter) return OrderResult::not_mine();
+    if (!defence_on()) return OrderResult::rejected(order_reason::kNotPossible);
+    const std::int64_t today = world.days_elapsed();
+    const std::array<std::int64_t, kOrderParams>& q = order.params;
+    Chase* chase = nullptr;
+    for (Chase& c : chases_) {
+        if (c.theft_day == today - 1 && (order.target == 0 || order.target == c.house)) {
+            chase = &c;
+            break;
+        }
+    }
+    if (chase == nullptr) return OrderResult::rejected(order_reason::kNotPossible);  // nothing to chase
+    if (order.kind == order_kind::kChase) {
+        const WarParams& w = neighbours_->war().params;
+        if (q[0] < chase_code::kNow || q[0] > chase_code::kLeave || q[1] < 0 || q[1] > w.party_max || q[2] != 0 ||
+            q[3] != 0 || (q[0] != chase_code::kGather && q[1] != 0) || (q[0] == chase_code::kGather && q[1] == 1)) {
+            return OrderResult::rejected(order_reason::kInvalidParams);
+        }
+        Chase next = *chase;
+        next.mode = static_cast<std::uint8_t>(q[0]);
+        next.gather = static_cast<std::uint8_t>(q[1]);
+        next.ordered = true;
+        pick_party(world, next);
+        if (q[0] != chase_code::kLeave && (!next.can || next.members.size() < 2)) {
+            return OrderResult::rejected(order_reason::kNotPossible);  // fewer than two can go
+        }
+        if (next.mode == chase_code::kLeave) next.members.clear();
+        *chase = std::move(next);
+        return OrderResult::applied();
+    }
+    if (q[0] < chase_code::kFight || q[0] > chase_code::kLetGo || q[1] != 0 || q[2] != 0 || q[3] != 0) {
+        return OrderResult::rejected(order_reason::kInvalidParams);
+    }
+    if (q[0] == chase_code::kTalk && neighbours_->neighbours().neighbours[chase->neighbour].scale != conflict_scale::kB) {
+        return OrderResult::rejected(order_reason::kNotPossible);  // talking only with the near ones
+    }
+    chase->encounter = static_cast<std::uint8_t>(q[0]);
+    return OrderResult::applied();
+}
+
+// ------------------------------------------------------------------ the chase
+
+void ConflictSystem::return_heads(World& world, Conflict* c, PersonId house, std::uint8_t neighbour,
+                                  const std::array<std::int32_t, food_code::kSpecies>& heads) {
+    if (total(heads) <= 0) return;
+    const PersonId to = current_house(world, house);
+    if (to != kNobody) {
+        Transfer t;
+        t.house = to;
+        t.heads = heads;
+        transfers_.push_back(t);
+    }
+    if (c != nullptr) {
+        for (std::size_t k = 0; k < heads.size(); ++k) {
+            c->chased[k] += heads[k];
+            c->returned[k] += heads[k];
+            std::int32_t left = heads[k];
+            for (ConflictClaim& claim : c->claims) {
+                if (claim.house != house) continue;
+                const std::int32_t n = std::min(left, claim.heads[k]);
+                claim.heads[k] -= n;
+                left -= n;
+            }
+            for (ConflictClaim& claim : c->claims) {  // joined thefts of other houses: the rest
+                const std::int32_t n = std::min(left, claim.heads[k]);
+                claim.heads[k] -= n;
+                left -= n;
+            }
+        }
+    }
+    world.record_event(event_kind::kCompensationPaid, house, neighbour,
+                       conflict_value::pack_heads(heads, conflict_value::kReturned, 0, c != nullptr ? c->id : 0));
+}
+
+void ConflictSystem::resolve_chases(World& world) {
+    const std::int64_t today = world.days_elapsed();
+    for (Chase& chase : chases_) {
+        if (chase.theft_day == today - 1) resolve(world, chase);
+    }
+    std::erase_if(chases_, [today](const Chase& c) { return c.theft_day < today; });
+    std::erase_if(open_, [this](std::uint32_t id) { return !conflicts_[id - 1].open(); });
+}
+
+void ConflictSystem::resolve(World& world, Chase& chase) {
+    using namespace chase_code;
+    const std::int64_t today = world.days_elapsed();
+    const WarParams& w = neighbours_->war().params;
+    const Neighbour& n = neighbours_->neighbours().neighbours[chase.neighbour];
+    // The theft's conflict, opened this morning (or the one it joined).
+    Conflict* c = nullptr;
+    for (auto it = conflicts_.rbegin(); it != conflicts_.rend() && it->opened >= today - 1; ++it) {
+        if (it->origin == chase.origin && it->open()) c = &*it;
+    }
+    if (c == nullptr) {
+        for (const std::uint32_t id : open_) {
+            Conflict& k = conflicts_[id - 1];
+            if (k.open() && k.cause == conflict_code::kCauseTheft && k.house != kNobody && k.neighbour == chase.neighbour &&
+                std::any_of(k.claims.begin(), k.claims.end(), [&](const ConflictClaim& cl) { return cl.house == chase.house; })) {
+                c = &k;
+            }
+        }
+    }
+    const std::uint32_t cid = c != nullptr ? c->id : 0;
+    // Who still goes (someone may have died this morning).
+    std::vector<PersonId> party;
+    const std::span<const Person> all = world.people().all();
+    for (const PersonId id : chase.members) {
+        if (id >= 1 && id <= all.size() && !all[id - 1].is_dead()) party.push_back(id);
+    }
+    const bool out = chase.mode != kLeave && party.size() >= 2;
+    if (chase.heard && chase.mode != kLeave && chase.members.size() >= 2) {
+        // The end of «En peligro» (P769): the party is back.
+        world.record_event(event_kind::kStanceChange, settlement_, neighbours_->stance(),
+                           stance_reason::value(war_code::kDanger, stance_reason::kEnd));
+    }
+    if (!out) {
+        world.record_event(event_kind::kChase, kNobody, chase.neighbour,
+                           chase_value(kLeave, chase.delay, 0, false, chase.heard, chase.ordered, kUnsaid, cid));
+        return;
+    }
+    Rng rng = world.stream(stream_key(kPurposeChase, static_cast<std::uint64_t>(chase.origin), static_cast<std::uint64_t>(today)));
+    // P763, P782: the reach.
+    const std::int32_t minutes = (n.walk_min + n.walk_max) / 2;
+    Fixed reach = w.reach_base - w.reach_slot * Fixed::from_int(chase.delay);
+    const std::int32_t far = std::min(minutes, w.reach_far_minutes);
+    reach += Fixed::from_raw(w.reach_far.raw() / w.reach_far_minutes * far);
+    if (chase.delay >= 1 && minutes < w.reach_near_minutes) reach = reach * w.reach_near_mult;
+    reach = std::clamp(reach, w.reach_min, w.reach_max);
+    const bool caught = rng.chance(reach);
+    std::uint8_t encounter = kUnsaid;
+    if (!caught) {
+        world.record_event(event_kind::kChase, chase.leader, chase.neighbour,
+                           chase_value(chase.mode, chase.delay, static_cast<std::uint8_t>(party.size()), false, chase.heard,
+                                       chase.ordered, kUnsaid, cid));
+        return;
+    }
+    // P766: the strength of each side.
+    const std::size_t slot = chase.delay >= 2 ? agenda_code::kAfternoon : agenda_code::kMorning;
+    Fixed ours;
+    for (const PersonId id : party) {
+        Fixed f = hunting_strength(id);
+        if (needs_ != nullptr) f = f * needs_->work_factor_today(world, id, slot);
+        ours += f;
+    }
+    if (chase.delay == 0) ours = ours * w.surprise;
+    Fixed theirs;
+    const std::int32_t divisor = std::max(1, w.hunting_divisor);
+    for (std::int32_t i = 0; i < chase.thieves; ++i) {
+        const std::int64_t level = rng.uniform_int(w.neighbour_hunting_min, w.neighbour_hunting_max);
+        theirs += Fixed::one() + Fixed::from_raw(Fixed::from_int(static_cast<std::int32_t>(level)).raw() / divisor);
+    }
+    // P765: what to do, as ordered (if it can be) or as the leader decides.
+    const std::uint8_t character = character_of(assembly_, world, chase.leader);
+    const bool near = n.scale == conflict_scale::kB;
+    encounter = chase.encounter;
+    if (encounter == kTalk && !near) encounter = kUnsaid;
+    if (encounter == kScare && ours < theirs * w.scare_ratio) encounter = kUnsaid;
+    if (encounter == kUnsaid) {
+        const NeighbourParams& np = neighbours_->neighbours().params;
+        if (ours >= theirs * w.scare_ratio) {
+            encounter = kScare;
+        } else if (near && (neighbours_->state(chase.neighbour).kinship >= np.kinship_high || character == 2)) {
+            encounter = kTalk;
+        } else if (character == 1) {
+            encounter = kFight;
+        } else if (character == 2) {
+            encounter = kLetGo;
+        } else {
+            encounter = ours >= theirs * w.fight_minimum ? kFight : kLetGo;
+        }
+    }
+    world.record_event(event_kind::kChase, chase.leader, chase.neighbour,
+                       chase_value(chase.mode, chase.delay, static_cast<std::uint8_t>(party.size()), true, chase.heard,
+                                   chase.ordered, encounter, cid));
+    const std::array<std::int32_t, food_code::kSpecies> heads = chase.heads;
+    if (encounter == kScare && rng.chance(w.scare_flee)) {
+        return_heads(world, c, chase.house, chase.neighbour, heads);
+        if (c != nullptr && total(c->stolen()) == total(c->chased)) close(world, *c, conflict_code::kRecovered);
+        return;
+    }
+    if (encounter == kTalk) {
+        std::array<std::int32_t, food_code::kSpecies> back{};
+        for (std::size_t k = 0; k < back.size(); ++k) {
+            const Fixed share = Fixed::from_int(heads[k]) * w.talk_returned;
+            back[k] = static_cast<std::int32_t>(
+                std::min<std::int64_t>(heads[k], (share.raw() + Fixed::one().raw() - 1) >> Fixed::kFracBits));
+        }
+        return_heads(world, c, chase.house, chase.neighbour, back);
+        if (c != nullptr) {
+            if (total(heads) == 1) {
+                close(world, *c, conflict_code::kAgreement);
+            } else {
+                c->talked = true;
+                if (total(c->stolen()) == total(c->chased)) close(world, *c, conflict_code::kRecovered);
+            }
+        }
+        return;
+    }
+    if (encounter == kLetGo) return;
+    std::int32_t back = 0;
+    (void)clash(world, chase, c, ours, theirs, party, rng, back);
+}
+
+// P766: the clash in rounds; returns who gave way.
+std::uint8_t ConflictSystem::clash(World& world, Chase& chase, Conflict* c, Fixed ours, Fixed theirs,
+                                   const std::vector<PersonId>& fighters, Rng& rng, std::int32_t& back) {
+    using namespace chase_code;
+    const WarParams& w = neighbours_->war().params;
+    const std::int32_t n_ours = static_cast<std::int32_t>(fighters.size());
+    const std::int32_t n_theirs = chase.thieves;
+    Fixed morale_ours = Fixed::one();
+    Fixed morale_theirs = Fixed::one();
+    std::vector<bool> hit(fighters.size(), false);
+    std::int32_t hit_ours = 0;
+    std::int32_t hit_theirs = 0;
+    const Fixed ratio_theirs = ours > Fixed::zero() ? theirs / ours : Fixed::from_int(10);  // against us
+    const Fixed ratio_ours = theirs > Fixed::zero() ? ours / theirs : Fixed::from_int(10);  // against them
+    const Fixed p_ours = w.wound_round * std::min(w.wound_round_cap, ratio_theirs);
+    const Fixed p_theirs = w.wound_round * std::min(w.wound_round_cap, ratio_ours);
+    const auto noise = [&]() {
+        return Fixed::one() - w.morale_noise + rng.uniform_fixed() * (w.morale_noise + w.morale_noise);
+    };
+    std::uint8_t yielded = 0;
+    std::int32_t rounds = 0;
+    const auto gives_way = [&](Fixed morale, std::int32_t hurt, std::int32_t people) {
+        return morale <= w.flee_morale || Fixed::from_int(hurt) >= w.flee_wounded * Fixed::from_int(people);
+    };
+    for (std::int32_t r = 1; r <= std::max(1, w.rounds_max); ++r) {
+        rounds = r;
+        morale_ours -= w.morale_round * ratio_theirs * noise();
+        morale_theirs -= w.morale_round * ratio_ours * noise();
+        for (std::size_t i = 0; i < fighters.size(); ++i) {
+            if (!hit[i] && rng.chance(p_ours)) {
+                hit[i] = true;
+                ++hit_ours;
+            }
+        }
+        for (std::int32_t i = hit_theirs; i < n_theirs; ++i) {
+            if (rng.chance(p_theirs)) ++hit_theirs;
+        }
+        const bool o = gives_way(morale_ours, hit_ours, n_ours);
+        const bool t = gives_way(morale_theirs, hit_theirs, n_theirs);
+        if (o || t) {
+            yielded = o && t ? (morale_ours < morale_theirs ? kOursYield : kTheirsYield) : o ? kOursYield : kTheirsYield;
+            break;
+        }
+    }
+    if (yielded == 0) yielded = morale_ours < morale_theirs ? kOursYield : kTheirsYield;
+    back = yielded == kTheirsYield ? total(chase.heads) : 0;
+    const std::size_t clash_event = world.events().size();
+    const auto tenths = [](Fixed f) { return static_cast<std::int32_t>((f * Fixed::from_int(10)).round_int()); };
+    world.record_event(event_kind::kClash, chase.leader, chase.neighbour,
+                       clash_value(rounds, yielded, hit_ours, hit_theirs, back, tenths(ours), tenths(theirs)));
+    const std::uint32_t cid = c != nullptr ? c->id : 0;
+    const std::uint8_t scale = neighbours_->neighbours().neighbours[chase.neighbour].scale;
+    for (std::size_t i = 0; i < fighters.size(); ++i) {
+        if (hit[i]) wound_person(world, fighters[i], scale, chase.neighbour, kNobody, cid, rng);
+    }
+    const std::uint8_t thieves_flag = chase.delay == 0 ? 1 : 2;
+    for (std::int32_t i = 0; i < hit_theirs; ++i) {
+        wound_theirs(world, scale, chase.neighbour, chase.house, cid, thieves_flag, static_cast<std::int64_t>(clash_event), rng);
+    }
+    if (c == nullptr) {
+        if (yielded == kTheirsYield) return_heads(world, nullptr, chase.house, chase.neighbour, chase.heads);
+        return yielded;
+    }
+    const std::uint32_t id = c->id;
+    if (hit_theirs > 0) {
+        // P715: their wounded are owed a revenge, max(3, the theft's weight).
+        Conflict r;
+        r.cause = conflict_code::kCauseRevenge;
+        r.scale = c->scale;
+        r.weight = std::max<std::uint8_t>(3, c->weight);
+        r.witnesses = true;
+        r.origin = static_cast<std::int64_t>(clash_event);
+        r.parent = c->id;
+        r.chain = static_cast<std::uint8_t>(std::min(255, c->chain + 1));
+        r.root = c->root;
+        r.house = c->claims.empty() ? c->house : c->claims.front().house;
+        r.neighbour = c->neighbour;
+        r.ours_complain = false;
+        spawn_.push_back(std::move(r));
+    }
+    if (yielded == kTheirsYield) {
+        return_heads(world, &conflicts_[id - 1], chase.house, chase.neighbour, chase.heads);
+        Conflict& k = conflicts_[id - 1];
+        if (k.open() && total(k.stolen()) == total(k.chased)) {
+            after_clash_ = true;
+            close(world, k, conflict_code::kRecovered);
+            after_clash_ = false;
+        }
+    } else {
+        // Lost: the distrust of a fight; the conflict follows M1-M3.
+        const ConflictParams& p = data_.params;
+        add_grudge(conflict_value::kNoNeighbour, chase.neighbour, data_.outcomes[conflict_code::kFight].distrust,
+                   world.days_elapsed(), static_cast<std::int32_t>(rng.uniform_int(p.forget_light_years_min, p.forget_light_years_max)),
+                   id);
+        recompute_distrust(world.days_elapsed());
+    }
+    return yielded;
+}
+
+// ------------------------------------------------------------------ wounds
+
+void ConflictSystem::wound_person(World& world, PersonId id, std::uint8_t scale, std::uint8_t neighbour, PersonId other,
+                                  std::uint32_t conflict, Rng& rng) {
+    const WarData& war = neighbours_->war();
+    const WarParams& w = war.params;
+    const Violence& v = data_.violence[std::min<std::uint8_t>(scale, conflict_scale::kC)];
+    const std::int64_t today = world.days_elapsed();
+    const Fixed r = rng.uniform_fixed();
+    WoundOut out;
+    out.person = id;
+    out.conflict = conflict;
+    bool mortal = false;
+    if (r < v.blow) {
+        out.type = war_code::kBlow;
+    } else if (r < v.blow + v.cut) {
+        out.type = war_code::kCut;
+    } else if (r < v.blow + v.cut + v.stab) {
+        out.type = war_code::kStab;
+    } else {
+        mortal = true;
+        out.type = scale == conflict_scale::kA ? war_code::kCut : war_code::kStab;
+    }
+    bool on_way = false;
+    if (mortal) {
+        on_way = rng.chance(w.death_on_way);
+        out.die_day = today + (on_way ? 1 : rng.uniform_int(w.death_days_min, w.death_days_max));
+        out.days = static_cast<std::int32_t>(out.die_day - today);
+        out.bed_days = out.days;
+    } else {
+        const Wound& kind = war.wounds[out.type];
+        out.days = static_cast<std::int32_t>(rng.uniform_int(kind.days_min, kind.days_max));
+        Fixed chance = kind.infection;
+        if (chance > Fixed::zero() && healer_in_castro(world)) chance = chance * w.infection_heal_mult;
+        out.infected = chance > Fixed::zero() && rng.chance(chance);
+        if (out.infected) out.days = static_cast<std::int32_t>((Fixed::from_int(out.days) * kind.infection_days).floor_int());
+        out.bed_days = kind.bed ? out.days : out.infected ? std::min(out.days, kind.infection_bed_days) : 0;
+    }
+    world.record_event(event_kind::kWound, id, neighbour != conflict_value::kNoNeighbour ? neighbour : other,
+                       chase_code::wound_value(out.type, mortal ? chase_code::kPhaseMortal : chase_code::kPhaseWound, conflict,
+                                               on_way));
+    if (mortal && mortal_.size() < kMaxMortal) {
+        MortalWound m;
+        m.person = id;
+        m.neighbour = neighbour;
+        m.other = other;
+        m.die_day = out.die_day;
+        m.conflict = conflict;
+        mortal_.push_back(m);
+    }
+    wounds_.push_back(out);
+}
+
+void ConflictSystem::wound_theirs(World& world, std::uint8_t scale, std::uint8_t neighbour, PersonId house,
+                                  std::uint32_t conflict, std::uint8_t thieves, std::int64_t origin, Rng& rng) {
+    const Violence& v = data_.violence[std::min<std::uint8_t>(scale, conflict_scale::kC)];
+    const Fixed r = rng.uniform_fixed();
+    const bool mortal = r >= v.blow + v.cut + v.stab;
+    const std::uint8_t type = r < v.blow ? war_code::kBlow : r < v.blow + v.cut ? war_code::kCut : war_code::kStab;
+    world.record_event(event_kind::kWound, 0, neighbour,
+                       chase_code::wound_value(type, mortal ? chase_code::kPhaseMortal : chase_code::kPhaseWound, conflict));
+    if (!mortal || neighbour >= neighbour_code::kCount) return;
+    ++neighbour_deaths_[neighbour];
+    // P771, P784: they claim the life of one of theirs from the house.
+    Conflict c;
+    c.cause = conflict_code::kCauseRevenge;
+    c.scale = neighbours_->neighbours().neighbours[neighbour].scale;
+    c.weight = conflict_code::kWeights;
+    c.house = house;
+    c.neighbour = neighbour;
+    c.ours_complain = false;
+    c.witnesses = true;
+    c.origin = origin;
+    c.thieves = thieves;
+    c.life = true;
+    if (const Conflict* parent = get(conflict); parent != nullptr) {
+        c.parent = parent->id;
+        c.root = parent->root;
+        c.chain = static_cast<std::uint8_t>(std::min(255, parent->chain + 1));
+    }
+    open_life(world, std::move(c));
+}
+
+// The fights of M3 (A, B and C) bring wounds (§16.1.8): heridos_min-max of
+// the scale, each of one side at 50 %.
+void ConflictSystem::fight_wounds(World& world, Conflict& c, Rng& outer) {
+    (void)outer;
+    if (!defence_on() || c.house == kNobody) return;
+    const std::int64_t today = world.days_elapsed();
+    Rng rng = world.stream(stream_key(kPurposeFight, c.id, static_cast<std::uint64_t>(today)));
+    const Violence& v = data_.violence[std::min<std::uint8_t>(c.scale, conflict_scale::kC)];
+    const std::int32_t count = static_cast<std::int32_t>(rng.uniform_int(v.wounded_min, std::max(v.wounded_min, v.wounded_max)));
+    const std::span<const Person> all = world.people().all();
+    const std::uint32_t id = c.id;
+    const std::uint8_t scale = c.scale;
+    const std::uint8_t neighbour = c.neighbour;
+    if (c.inside()) {
+        // One side or the other; a person of 16-60 of the house, the men of
+        // 16-45 x4; in insults, first the two of the feast.
+        const PersonId house_a = c.house;
+        const PersonId house_b = c.accused;
+        const PersonId first_a = c.whom;
+        const PersonId first_b = c.who;
+        std::vector<PersonId> used;
+        for (std::int32_t i = 0; i < count; ++i) {
+            const bool side_a = rng.chance(Fixed::from_raw(Fixed::one().raw() / 2));
+            const PersonId house = side_a ? house_a : house_b;
+            const PersonId other = side_a ? house_b : house_a;
+            PersonId who = kNobody;
+            const PersonId first = side_a ? first_a : first_b;
+            if (first != kNobody && first <= all.size() && !all[first - 1].is_dead() &&
+                std::find(used.begin(), used.end(), first) == used.end()) {
+                who = first;
+            } else {
+                std::vector<PersonId> pool;
+                std::vector<std::int64_t> weights;
+                std::int64_t sum = 0;
+                for (const PersonId q : members_of(world, house)) {
+                    const Person& p = all[q - 1];
+                    const std::int64_t age = People::age_years(p, today);
+                    if (age < kMenMin || age > kFighterMax || std::find(used.begin(), used.end(), q) != used.end()) continue;
+                    const std::int64_t wgt = p.sex == Sex::Male && age <= kMenMax ? 4 : 1;
+                    pool.push_back(q);
+                    weights.push_back(wgt);
+                    sum += wgt;
+                }
+                if (sum <= 0) continue;
+                std::int64_t pick = rng.uniform_int(0, sum - 1);
+                for (std::size_t k = 0; k < pool.size(); ++k) {
+                    if (pick < weights[k]) {
+                        who = pool[k];
+                        break;
+                    }
+                    pick -= weights[k];
+                }
+            }
+            if (who == kNobody) continue;
+            used.push_back(who);
+            wound_person(world, who, scale, conflict_value::kNoNeighbour, current_house(world, other), id, rng);
+        }
+        return;
+    }
+    // With a neighbour: ours from the house and its kin houses, as the party.
+    Chase like;
+    like.house = c.house;
+    like.neighbour = c.neighbour;
+    like.ordered = true;
+    like.mode = chase_code::kGather;
+    like.gather = static_cast<std::uint8_t>(std::max(2, neighbours_->war().params.party_max));
+    like.theft_day = today;
+    pick_party(world, like);
+    std::vector<PersonId> used;
+    for (std::int32_t i = 0; i < count; ++i) {
+        if (rng.chance(Fixed::from_raw(Fixed::one().raw() / 2))) {
+            PersonId who = kNobody;
+            for (const PersonId q : like.members) {
+                if (std::find(used.begin(), used.end(), q) == used.end()) {
+                    who = q;
+                    break;
+                }
+            }
+            if (who == kNobody) continue;
+            used.push_back(who);
+            wound_person(world, who, scale, neighbour, kNobody, id, rng);
+        } else {
+            wound_theirs(world, scale, neighbour, c.house, id, 0, static_cast<std::int64_t>(world.events().size()), rng);
+        }
+    }
+}
+
+// ------------------------------------------------------------------ accounts of a life
+
+void ConflictSystem::open_life(World& world, Conflict c) {
+    (void)world;
+    life_spawn_.push_back(std::move(c));
+}
+
+void ConflictSystem::flush_life(World& world) {
+    std::vector<Conflict> pending = std::move(life_spawn_);
+    life_spawn_.clear();
+    for (Conflict& c : pending) {
+        // Already one open between them: it goes up to weight 4 (P771).
+        bool joined = false;
+        for (const std::uint32_t id : open_) {
+            Conflict& old = conflicts_[id - 1];
+            if (!old.open() || old.inside() != c.inside()) continue;
+            const bool same = c.inside() ? ((old.house == c.house && old.accused == c.accused) ||
+                                            (old.house == c.accused && old.accused == c.house))
+                                         : old.house != kNobody && old.neighbour == c.neighbour;
+            if (!same) continue;
+            old.weight = conflict_code::kWeights;
+            old.life = true;
+            old.thieves = std::max(old.thieves, c.thieves);
+            joined = true;
+            break;
+        }
+        if (!joined) {
+            // A conflict of a life always opens (the cap of P714 counts the others).
+            const std::uint32_t id = open_conflict(world, std::move(c));
+            (void)id;
+        }
+    }
+}
+
+void ConflictSystem::read_deaths(World& world) {
+    const std::int64_t today = world.days_elapsed();
+    if (mortal_.empty()) return;
+    const std::span<const Event> all = world.events().events();
+    const std::span<const Event> day = world.events().between(today, today);
+    const std::size_t base = day.empty() ? 0 : static_cast<std::size_t>(day.data() - all.data());
+    std::vector<std::pair<std::size_t, PersonId>> dead;
+    for (std::size_t i = 0; i < day.size(); ++i) {
+        if (day[i].kind == event_kind::kDeath && static_cast<std::int64_t>(day[i].value) == death_cause::kViolence) {
+            dead.emplace_back(base + i, day[i].subject);
+        }
+    }
+    for (const auto& [index, person] : dead) {
+        auto it = std::find_if(mortal_.begin(), mortal_.end(), [person](const MortalWound& m) { return m.person == person; });
+        if (it == mortal_.end()) continue;
+        const MortalWound m = *it;
+        mortal_.erase(it);
+        Conflict c;
+        c.cause = conflict_code::kCauseRevenge;
+        c.weight = conflict_code::kWeights;
+        c.witnesses = true;
+        c.origin = static_cast<std::int64_t>(index);
+        c.life = true;
+        const PersonId house = current_house(world, person);
+        if (house == kNobody) continue;
+        if (m.neighbour == conflict_value::kNoNeighbour) {
+            const PersonId other = current_house(world, m.other);
+            if (other == kNobody || other == house) continue;
+            c.scale = conflict_scale::kA;
+            c.house = house;
+            c.accused = other;
+            c.neighbour = 0;
+        } else {
+            c.scale = neighbours_->neighbours().neighbours[m.neighbour].scale;
+            c.house = house;
+            c.neighbour = m.neighbour;
+            c.ours_complain = true;
+        }
+        if (const Conflict* parent = get(m.conflict); parent != nullptr) {
+            c.parent = parent->id;
+            c.root = parent->root;
+            c.chain = static_cast<std::uint8_t>(std::min(255, parent->chain + 1));
+        }
+        open_life(world, std::move(c));
+    }
+    std::erase_if(mortal_, [today](const MortalWound& m) { return m.die_day < today; });
+}
+
+// P771: the compensation of a life, compensacion_4 tipico_min cows (3 small
+// heads for each cow missing), paid by the house and its kin houses (P721).
+void ConflictSystem::settle_life(World& world, Conflict& c, std::uint8_t outcome) {
+    if (outcome != conflict_code::kCompensation) return;
+    const Compensation& comp = data_.compensation[conflict_code::kWeights - 1];
+    const std::int32_t cows = std::max(0, comp.typical_min);
+    if (!c.inside() && c.ours_complain) {
+        // They pay us.
+        std::array<std::int32_t, food_code::kSpecies> heads{};
+        heads[food_code::kCattle] = cows;
+        const PersonId to = current_house(world, c.house);
+        if (to != kNobody) {
+            Transfer t;
+            t.house = to;
+            t.heads = heads;
+            transfers_.push_back(t);
+        }
+        for (std::size_t k = 0; k < heads.size(); ++k) c.paid[k] += heads[k];
+        world.record_event(event_kind::kCompensationPaid, c.house, c.neighbour,
+                           conflict_value::pack_heads(heads, conflict_value::kReturned, 0, c.id));
+        return;
+    }
+    // A house of ours pays: the one pointed at (A) or the one claimed (B, C).
+    const PersonId payer = current_house(world, c.inside() ? c.accused : c.house);
+    const PersonId receiver = c.inside() ? current_house(world, c.house) : kNobody;
+    const std::vector<HouseFood> houses = food_->houses(world, settlement_);
+    std::vector<const HouseFood*> order;
+    const HouseFood* first = nullptr;
+    for (const HouseFood& h : houses) {
+        if (h.house == payer) first = &h;
+    }
+    if (first == nullptr) return;
+    order.push_back(first);
+    const PersonId head = assembly_ != nullptr ? assembly_->head_of(world, first->members, world.days_elapsed()) : kNobody;
+    for (const HouseFood& h : houses) {
+        if (&h == first || head == kNobody || h.house == receiver) continue;
+        const PersonId other = assembly_->head_of(world, h.members, world.days_elapsed());
+        if (other != kNobody && assembly_->related_houses(world, head, other)) order.push_back(&h);
+    }
+    const auto available = [&](const HouseFood& h, std::size_t k) {
+        std::int32_t n = static_cast<std::int32_t>(std::clamp<std::int64_t>(h.heads[k].floor_int(), 0, 1 << 20));
+        for (const Transfer& t : transfers_) {
+            if (t.house == h.house) n += t.heads[k];
+        }
+        return std::max(0, n);
+    };
+    std::int32_t owe_cows = cows;
+    std::int32_t owe_small = 0;
+    std::vector<std::pair<PersonId, std::array<std::int32_t, food_code::kSpecies>>> paid;
+    const auto take = [&](const HouseFood& h, std::size_t k, std::int32_t& owe) {
+        const std::int32_t n = std::min(owe, available(h, k));
+        if (n <= 0) return;
+        owe -= n;
+        auto it = std::find_if(paid.begin(), paid.end(), [&](const auto& e) { return e.first == h.house; });
+        if (it == paid.end()) {
+            paid.emplace_back(h.house, std::array<std::int32_t, food_code::kSpecies>{});
+            it = paid.end() - 1;
+        }
+        it->second[k] += n;
+        Transfer t;
+        t.house = h.house;
+        t.heads[k] = -n;
+        transfers_.push_back(t);
+    };
+    for (const HouseFood* h : order) take(*h, food_code::kCattle, owe_cows);
+    owe_small = 3 * owe_cows;
+    for (const HouseFood* h : order) {
+        take(*h, food_code::kSheep, owe_small);
+        take(*h, food_code::kGoat, owe_small);
+    }
+    c.missing = std::min(255, owe_small);
+    std::array<std::int32_t, food_code::kSpecies> sum{};
+    for (const auto& [house, heads] : paid) {
+        for (std::size_t k = 0; k < heads.size(); ++k) {
+            sum[k] += heads[k];
+            c.paid[k] += heads[k];
+        }
+        world.record_event(event_kind::kCompensationPaid, house, c.inside() ? receiver : c.neighbour,
+                           conflict_value::pack_heads(heads, c.inside() ? conflict_value::kInside : conflict_value::kPaid,
+                                                      0, c.id));
+    }
+    if (receiver != kNobody && total(sum) > 0) {
+        Transfer t;
+        t.house = receiver;
+        t.heads = sum;
+        transfers_.push_back(t);
+    }
+}
+
+// ------------------------------------------------------------------ strength in M1-M3
+
+std::int32_t ConflictSystem::men_of(const World& world, const std::vector<PersonId>& houses) const {
+    const std::span<const Person> all = world.people().all();
+    const std::int64_t today = world.days_elapsed();
+    std::int32_t n = 0;
+    for (const PersonId h : houses) {
+        for (const PersonId q : members_of(world, h)) {
+            const Person& p = all[q - 1];
+            const std::int64_t age = People::age_years(p, today);
+            if (p.sex != Sex::Male || age < kMenMin || age > kMenMax || wounded(q)) continue;
+            if (needs_ != nullptr && needs_->bedridden(q)) continue;
+            ++n;
+        }
+    }
+    return n;
+}
+
+std::pair<Fixed, Fixed> ConflictSystem::strengths(const World& world, const Conflict& c) const {
+    if (!defence_on() || c.house == kNobody) return {Fixed::zero(), Fixed::zero()};
+    const std::int64_t today = world.days_elapsed();
+    if (c.inside()) {
+        // A house and its kin houses (the assembly's kinship).
+        const auto side = [&](PersonId house) {
+            std::vector<PersonId> houses{house};
+            const std::vector<PersonId> members = members_of(world, house);
+            const PersonId head = assembly_ != nullptr && !members.empty() ? assembly_->head_of(world, members, today) : kNobody;
+            if (head != kNobody) {
+                for (const HouseFood& h : food_->houses(world, settlement_)) {
+                    if (std::find(h.members.begin(), h.members.end(), head) != h.members.end()) continue;
+                    const PersonId other = assembly_->head_of(world, h.members, today);
+                    if (other != kNobody && assembly_->related_houses(world, head, other)) houses.push_back(h.house);
+                }
+            }
+            return Fixed::from_int(men_of(world, houses));
+        };
+        return {side(c.house), side(c.accused)};
+    }
+    // With a neighbour: the men of our castro against its size x jovenes_parte
+    // (a group, ladrones_max); the fame multiplies ours.
+    const std::span<const Person> all = world.people().all();
+    std::int32_t men = 0;
+    for (const PersonId q : world.people().living()) {
+        const Person& p = all[q - 1];
+        if (p.home != settlement_ || p.sex != Sex::Male) continue;
+        const std::int64_t age = People::age_years(p, today);
+        if (age < kMenMin || age > kMenMax || wounded(q) || (needs_ != nullptr && needs_->bedridden(q))) continue;
+        ++men;
+    }
+    Fixed ours = Fixed::from_int(men);
+    if (neighbours_->state(c.neighbour).fame >= neighbours_->neighbours().params.fame_high) ours = ours * data_.params.fame_strength;
+    const Neighbour& n = neighbours_->neighbours().neighbours[c.neighbour];
+    const WarParams& w = neighbours_->war().params;
+    const Fixed theirs = n.kind == neighbour_code::kGroup || neighbours_->state(c.neighbour).size <= 0
+                             ? Fixed::from_int(w.thieves_max)
+                             : Fixed::from_int(neighbours_->state(c.neighbour).size) * w.young_men_share;
+    return c.ours_complain ? std::pair<Fixed, Fixed>{ours, theirs} : std::pair<Fixed, Fixed>{theirs, ours};
+}
+
+}  // namespace galsim

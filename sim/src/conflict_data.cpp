@@ -278,6 +278,12 @@ constexpr ParamSlot<ConflictParams> kConflictParameters[] = {
     {"compensacion_2_dias", "dias", &ConflictParams::compensation_2_days, nullptr, 0, 365},
     {"apartar_dias", "dias", &ConflictParams::shunning_days, nullptr, 1, 3650},
     {"abiertos_castro_max", "conflictos", &ConflictParams::inside_open_max, nullptr, 1, 20},
+    {"fama_fuerza", "multiplicador", nullptr, &ConflictParams::fame_strength, 0, 5},
+    {"fuerza_ventaja", "multiplicador", nullptr, &ConflictParams::strength_advantage, 1, 10},
+    {"fuerza_fuerte_a", "personas", nullptr, &ConflictParams::strong_a, 0, 100},
+    {"fuerza_fuerte_bc", "personas", nullptr, &ConflictParams::strong_bc, 0, 1000},
+    {"violencia_fondo_hombres", "parte", nullptr, &ConflictParams::violence_men, 0, 1},
+    {"violencia_fondo_resto", "parte", nullptr, &ConflictParams::violence_rest, 0, 1},
 };
 
 constexpr ParamSlot<WarParams> kWarParameters[] = {
@@ -343,6 +349,24 @@ constexpr ParamSlot<WarParams> kWarParameters[] = {
     {"pedir_sin_jugador_caza", "nivel", &WarParams::ask_unplayed_hunting, nullptr, 0, 10},
     {"pedir_comentario_dias", "dias", &WarParams::ask_talk_days, nullptr, 0, 3650},
     {"pedir_prestigio_vuelta", "prestigio", &WarParams::ask_prestige_back, nullptr, 0, 100},
+    {"alcance_lejos", "parte", nullptr, &WarParams::reach_far, 0, 1},
+    {"alcance_lejos_minutos", "minutos", &WarParams::reach_far_minutes, nullptr, 1, 1440},
+    {"juntar_retraso", "franjas", &WarParams::gather_delay, nullptr, 0, 3},
+    {"juntar_defecto", "personas", &WarParams::gather_default, nullptr, 2, 50},
+    {"peligro_lejos_minutos", "minutos", &WarParams::danger_far_minutes, nullptr, 0, 1440},
+    {"pelear_minimo", "multiplicador", nullptr, &WarParams::fight_minimum, 0, 10},
+    {"animo_asalto", "parte", nullptr, &WarParams::morale_round, 0, 1},
+    {"animo_azar", "parte", nullptr, &WarParams::morale_noise, 0, 1},
+    {"herida_asalto", "parte", nullptr, &WarParams::wound_round, 0, 1},
+    {"herida_asalto_tope", "multiplicador", nullptr, &WarParams::wound_round_cap, 0, 10},
+    {"atentos_auto_dias", "dias", &WarParams::alert_auto_days, nullptr, 0, 3650},
+    {"infeccion_curar_nivel", "nivel", &WarParams::infection_heal_level, nullptr, 0, 10},
+    {"infeccion_curar_mult", "multiplicador", nullptr, &WarParams::infection_heal_mult, 0, 1},
+    {"muerte_dias_min", "dias", &WarParams::death_days_min, nullptr, 1, 365},
+    {"muerte_dias_max", "dias", &WarParams::death_days_max, nullptr, 1, 365},
+    {"muerte_camino", "parte", nullptr, &WarParams::death_on_way, 0, 1},
+    {"alcance_cerca_minutos", "minutos", &WarParams::reach_near_minutes, nullptr, 0, 1440},
+    {"alcance_cerca_mult", "multiplicador", nullptr, &WarParams::reach_near_mult, 0, 1},
 };
 
 template <class P, std::size_t N>
@@ -852,7 +876,7 @@ WarLoadResult war_from_json(const json::Value& document) {
             const std::optional<bool> bed = bool_of(r.find("cama"));
             const std::optional<Fixed> infection = fixed_in(r.find("infeccion"), 0, 1);
             const std::optional<Fixed> sequel = fixed_in(r.find("secuela"), 0, 1);
-            const std::optional<std::int32_t> inf_days = int_in(r.find("infeccion_dias"), 1, 10);
+            const std::optional<Fixed> inf_days = fixed_in(r.find("infeccion_dias"), 1, 10);
             const std::optional<std::int32_t> inf_bed = int_in(r.find("infeccion_cama_dias"), 0, 365);
             const std::optional<Fixed> sequel_inf = fixed_in(r.find("secuela_infectada"), 0, 1);
             if (!lo || !hi || *lo > *hi || !work || !bed || !infection || !sequel || !inf_days || !inf_bed ||
@@ -867,7 +891,7 @@ WarLoadResult war_from_json(const json::Value& document) {
             h = mix_int(h, w.bed ? 1 : 0);
             h = mix_fixed(h, w.infection);
             h = mix_fixed(h, w.sequel);
-            h = mix_int(h, w.infection_days);
+            h = mix_fixed(h, w.infection_days);
             h = mix_int(h, w.infection_bed_days);
             h = mix_fixed(h, w.sequel_infected);
         } else {
@@ -885,7 +909,7 @@ WarLoadResult war_from_json(const json::Value& document) {
         {p.stolen_small_min, p.stolen_small_max}, {p.chase_now_min, p.chase_now_max},
         {p.neighbour_hunting_min, p.neighbour_hunting_max}, {p.defence_prestige_min, p.defence_prestige_max},
         {p.ask_hunting_mid, p.ask_hunting_high}, {p.ask_prestige_mid, p.ask_prestige_high},
-        {p.ask_age_min, p.ask_young_max}};
+        {p.ask_age_min, p.ask_young_max}, {p.death_days_min, p.death_days_max}};
     for (const auto& [lo, hi] : ranges) {
         if (lo > hi) return fail<R>("guerra: every _min must be <= its _max");
     }

@@ -12,6 +12,7 @@
 #include "galsim/event_kinds.hpp"
 #include "galsim/food.hpp"
 #include "galsim/kinship.hpp"
+#include "galsim/neighbours.hpp"
 #include "galsim/prestige.hpp"
 
 namespace galsim {
@@ -932,8 +933,14 @@ std::uint32_t AssemblySystem::vote(const World& world, const Order& order, Sessi
 }
 
 std::int32_t AssemblySystem::effective_trust(std::int32_t base, PersonId head) const noexcept {
-    if (prestige_ == nullptr) return base;
-    return std::clamp(base + prestige_->trust_offset(head), 0, 100);
+    std::int32_t trust = base;
+    if (prestige_ != nullptr) trust += prestige_->trust_offset(head);
+    if (neighbours_ != nullptr && neighbours_->enabled()) {
+        // The neighbours run after us: today is the day after their last.
+        trust -= neighbours_->stance_trust_cost(neighbours_->thefts_day() + 1);
+    }
+    if (prestige_ == nullptr && trust == base) return base;
+    return std::clamp(trust, 0, 100);
 }
 
 Fixed AssemblySystem::against_share(const AssemblyDecision& decision, Fixed neutral_band) noexcept {

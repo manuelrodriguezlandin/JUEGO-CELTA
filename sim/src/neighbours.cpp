@@ -72,6 +72,9 @@ bool NeighbourSystem::enable(World& world, SettlementId settlement, SettlementId
     mother_ = mother;
     stance_ = war_code::kCalm;
     stance_day_ = world.days_elapsed();
+    by_player_ = false;
+    auto_until_ = -1;
+    last_motive_ = -1;
     enabled_day_ = world.days_elapsed();
     kin_year_ = world.date().year;
     for (std::size_t c = 0; c < neighbour_code::kCount; ++c) {
@@ -102,10 +105,69 @@ bool NeighbourSystem::enable(World& world, SettlementId settlement, SettlementId
 bool NeighbourSystem::set_test_stance(World& world, std::uint8_t stance) {
     if (!enabled_ || stance > war_code::kDanger) return false;
     if (stance == stance_) return true;
-    world.record_event(event_kind::kStanceChange, settlement_, stance, stance_);
+    change_stance(world, stance, stance_reason::kTest);
+    by_player_ = false;
+    auto_until_ = -1;
+    return true;
+}
+
+void NeighbourSystem::change_stance(World& world, std::uint8_t stance, std::uint8_t reason) {
+    if (stance == stance_) return;
+    world.record_event(event_kind::kStanceChange, settlement_, stance, stance_reason::value(stance_, reason));
     stance_ = stance;
     stance_day_ = world.days_elapsed();
-    return true;
+}
+
+OrderResult NeighbourSystem::on_order(World& world, const Order& order) {
+    if (order.kind != order_kind::kStance) return OrderResult::not_mine();
+    if (!enabled_) return OrderResult::rejected(order_reason::kNotPossible);
+    if (order.target != 0 && order.target != settlement_) return OrderResult::rejected(order_reason::kInvalidTarget);
+    const std::array<std::int64_t, kOrderParams>& q = order.params;
+    if (q[0] < war_code::kCalm || q[0] > war_code::kDanger || q[1] != 0 || q[2] != 0 || q[3] != 0) {
+        return OrderResult::rejected(order_reason::kInvalidParams);
+    }
+    const auto stance = static_cast<std::uint8_t>(q[0]);
+    // P768: quitting «Atentos sola» ends its term; setting a stance makes it the player's.
+    by_player_ = stance != war_code::kCalm;
+    auto_until_ = -1;
+    if (stance == stance_) {
+        stance_day_ = world.days_elapsed();  // the player's from today (the trust counts from here)
+    } else {
+        change_stance(world, stance, stance_reason::kOrder);
+    }
+    return OrderResult::applied();
+}
+
+std::int32_t NeighbourSystem::stance_trust_cost(std::int64_t today) const noexcept {
+    if (!enabled_ || !by_player_ || stance_ >= war_code::kStances) return 0;
+    const Stance& s = war_.stances[stance_];
+    if (s.trust_week <= 0) return 0;
+    const std::int64_t since = today - std::max(last_motive_, stance_day_);
+    if (since <= s.idle_days) return 0;
+    // Day idle_days + 1 costs the first week, idle_days + 8 the second... (AT2).
+    const std::int64_t weeks = (since - s.idle_days + 6) / 7;
+    return static_cast<std::int32_t>(std::min<std::int64_t>(100, weeks * s.trust_week));
+}
+
+Fixed NeighbourSystem::pasture() const noexcept {
+    if (!enabled_ || stance_ >= war_code::kStances) return Fixed::one();
+    return war_.stances[stance_].pasture;
+}
+
+// P768: a motive puts the castro «Atentos» from the next day, or lengthens
+// the term of «Atentos sola»; a stance the player set stays the player's (the
+// motive only restarts its trust count).
+void NeighbourSystem::auto_alert(World& world, std::int64_t today) {
+    last_motive_ = today;
+    const std::int64_t until = today + 1 + war_.params.alert_auto_days;
+    if (stance_ == war_code::kCalm) {
+        change_stance(world, war_code::kAlert, stance_reason::kAuto);
+        stance_day_ = today + 1;
+        by_player_ = false;
+        auto_until_ = until;
+    } else if (!by_player_ && auto_until_ >= 0) {
+        auto_until_ = std::max(auto_until_, until);
+    }
 }
 
 void NeighbourSystem::new_year(World& world, std::int32_t year, bool first) {
@@ -364,6 +426,23 @@ void NeighbourSystem::on_day(World& world) {
         for (std::size_t c = 0; c < neighbour_code::kCount && c < fame.size(); ++c) {
             state_[c].fame = clamp100(static_cast<std::int64_t>(state_[c].fame) + fame[c]);
         }
+        // Stage 4a: each of theirs dead of a wound takes one off their size (§16.1.8).
+        const std::span<const std::int32_t> dead = conflicts_->neighbour_deaths();
+        for (std::size_t c = 0; c < neighbour_code::kCount && c < dead.size(); ++c) {
+            const Neighbour& n = data_.neighbours[c];
+            if (dead[c] > 0 && n.kind == neighbour_code::kCastro) {
+                state_[c].size = std::clamp(state_[c].size - dead[c], n.size_min, n.size_max);
+            }
+        }
+        // P768: a revenge opened against us yesterday is a motive (from today).
+        if (conflicts_->revenge_against_us_on(world, today - 1)) auto_alert(world, today - 1);
+    }
+    // P767: an open revenge against us or an open account of a break is a motive.
+    if (conflicts_ != nullptr && conflicts_->enabled() && conflicts_->motive_open()) last_motive_ = today;
+    // P768: the term of «Atentos sola» is over.
+    if (!by_player_ && stance_ == war_code::kAlert && auto_until_ >= 0 && today >= auto_until_) {
+        change_stance(world, war_code::kCalm, stance_reason::kEnd);
+        auto_until_ = -1;
     }
     for (std::size_t c = 0; c < neighbour_code::kCount; ++c) {
         state_[c].hunger = hunger_of(static_cast<std::uint8_t>(c), month);
@@ -390,6 +469,17 @@ void NeighbourSystem::on_day(World& world) {
                 try_theft(world, f.thief);
             } else if (f.thief < neighbour_code::kCount && f.victim < neighbour_code::kCount) {
                 rob_between(world, f.thief, f.victim);
+            }
+        }
+    }
+    // P768: a theft against us tonight (any attempt with a house) is a motive:
+    // «Atentos» from tomorrow. Only with the conflicts (stage 4a); without
+    // them the stance is the test hook's, as in stage 2.
+    if (conflicts_ != nullptr && conflicts_->enabled()) {
+        for (const Event& e : world.events().between(today, today)) {
+            if (e.kind == event_kind::kCattleTheft && e.subject != 0) {
+                auto_alert(world, today);
+                break;
             }
         }
     }
@@ -426,6 +516,11 @@ std::uint64_t NeighbourSystem::state_hash() const noexcept {
         h = hash_mix(h, st.house);
         h = hash_mix(h, st.neighbour);
         for (const std::int32_t n : st.heads) h = hash_mix(h, static_cast<std::uint64_t>(static_cast<std::int64_t>(n)));
+    }
+    if (by_player_ || auto_until_ != -1 || last_motive_ != -1) {
+        h = hash_mix(h, by_player_ ? 1U : 0U);
+        h = hash_mix(h, static_cast<std::uint64_t>(auto_until_));
+        h = hash_mix(h, static_cast<std::uint64_t>(last_motive_));
     }
     h = hash_mix(h, static_cast<std::uint64_t>(thefts_day_));
     h = hash_mix(h, tonight_.size());
@@ -480,6 +575,12 @@ void NeighbourSystem::save(Writer& out) const {
         out.u8(t.neighbour);
         for (const std::int32_t n : t.heads) out.i32(n);
     }
+    // The second part (stage 4a): only when it says something.
+    if (by_player_ || auto_until_ != -1 || last_motive_ != -1) {
+        out.boolean(by_player_);
+        out.i64(auto_until_);
+        out.i64(last_motive_);
+    }
 }
 
 bool NeighbourSystem::load(Reader& in) {
@@ -494,6 +595,9 @@ bool NeighbourSystem::load(Reader& in) {
         stolen_.clear();
         tonight_.clear();
         thefts_day_ = -1;
+        by_player_ = false;
+        auto_until_ = -1;
+        last_motive_ = -1;
         return true;
     }
     if (in.u64() != data_.fingerprint || in.u64() != war_.fingerprint) return false;
@@ -565,7 +669,19 @@ bool NeighbourSystem::load(Reader& in) {
         }
         if (!in.ok() || t.house == kNobody || t.neighbour >= neighbour_code::kCount) return false;
     }
+    bool by_player = false;
+    std::int64_t auto_until = -1;
+    std::int64_t last_motive = -1;
+    if (!in.at_end()) {
+        by_player = in.boolean();
+        auto_until = in.i64();
+        last_motive = in.i64();
+        if (!in.ok() || auto_until < -1 || last_motive < -1 || (by_player && stance == war_code::kCalm)) return false;
+    }
     if (!in.ok() || !in.at_end()) return false;
+    by_player_ = by_player;
+    auto_until_ = auto_until;
+    last_motive_ = last_motive;
     enabled_ = true;
     settlement_ = settlement;
     mother_ = mother;

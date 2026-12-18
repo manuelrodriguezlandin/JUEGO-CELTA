@@ -194,7 +194,8 @@ inline constexpr std::uint8_t kBreak = 6;
 inline constexpr std::uint8_t kLeaves = 7;
 inline constexpr std::uint8_t kChallenge = 8;  // C2
 inline constexpr std::uint8_t kSettled = 9;    // by the player (P597)
-inline constexpr std::uint8_t kOutcomes = 10;
+inline constexpr std::uint8_t kRecovered = 10; // the chase brought everything back (stage 4a, §16.1.6)
+inline constexpr std::uint8_t kOutcomes = 11;
 // Factors (§5.3).
 inline constexpr std::uint8_t kFactorKinship = 0;
 inline constexpr std::uint8_t kFactorWitnesses = 1;
@@ -208,7 +209,10 @@ inline constexpr std::uint8_t kFactorThirdTime = 8;
 inline constexpr std::uint8_t kFactorBold = 9;
 inline constexpr std::uint8_t kFactorCautious = 10;
 inline constexpr std::uint8_t kFactorWinterFar = 11;
-inline constexpr std::uint8_t kFactors = 12;
+inline constexpr std::uint8_t kFactorTalked = 12;       // stage 4a (P765)
+inline constexpr std::uint8_t kFactorThieves = 13;      // the dead came to rob, caught at night (P784)
+inline constexpr std::uint8_t kFactorThievesLate = 14;  // ... caught at dawn or later
+inline constexpr std::uint8_t kFactors = 15;
 // Triggers of a cause ("disparador").
 inline constexpr std::uint8_t kTriggers = 10;
 // What a compensation is paid in ("especie").
@@ -229,10 +233,11 @@ inline constexpr std::array<std::string_view, conflict_code::kTriggers> kConflic
     "pastoreo_sembrado", "campos_mismo_sitio", "obra_eludida", "fiesta", "cortejo", "herencia", "zona_ajena",
     "quema_escapada", "robo_vecino", "conflicto_previo"};
 inline constexpr std::array<std::string_view, conflict_code::kOutcomes> kConflictOutcomeIds = {
-    "apagarse", "arreglo", "compensacion", "juramento", "apartar", "pelea", "ruptura", "se_va", "desafio", "zanjado"};
+    "apagarse", "arreglo", "compensacion", "juramento", "apartar", "pelea", "ruptura", "se_va", "desafio", "zanjado",
+    "recuperado"};
 inline constexpr std::array<std::string_view, conflict_code::kFactors> kConflictFactorIds = {
     "parentesco", "testigos", "sin_testigos", "regalo", "fuerza_queja", "fuerza_ambas", "hambre", "reincidencia",
-    "reincidencia_tercera", "audaz", "prudente", "invierno_lejos"};
+    "reincidencia_tercera", "audaz", "prudente", "invierno_lejos", "hablado", "robaban", "robaban_tarde"};
 
 // Target share by scale (A, B, C); `present` false is the design's «—».
 struct ScaleShares {
@@ -371,6 +376,13 @@ struct ConflictParams {
     std::int32_t compensation_2_days = 0;  // compensacion_2_dias
     std::int32_t shunning_days = 0;  // apartar_dias
     std::int32_t inside_open_max = 0;  // abiertos_castro_max (CF12)
+    // Stage 4a (ADR 0063 §16.3).
+    Fixed fame_strength;  // fama_fuerza
+    Fixed strength_advantage;  // fuerza_ventaja
+    Fixed strong_a;  // fuerza_fuerte_a
+    Fixed strong_bc;  // fuerza_fuerte_bc
+    Fixed violence_men;  // violencia_fondo_hombres (a year)
+    Fixed violence_rest;  // violencia_fondo_resto (a year)
 };
 
 struct ConflictData {
@@ -458,7 +470,7 @@ struct Wound {
     Fixed sequel;  // share that leaves a lasting sequel (matiz 2a of 0058, P666; used in stage 4)
     // P665: an infected wound lasts infection_days x as long, in bed the first
     // infection_bed_days, and leaves a sequel with sequel_infected.
-    std::int32_t infection_days = 1;
+    Fixed infection_days = Fixed::one();  // stage 4a: 1.5 for the stab (P780)
     std::int32_t infection_bed_days = 0;
     Fixed sequel_infected;
 };
@@ -526,6 +538,25 @@ struct WarParams {
     std::int32_t ask_unplayed_hunting = 5;  // pedir_sin_jugador_caza
     std::int32_t ask_talk_days = 30;  // pedir_comentario_dias
     std::int32_t ask_prestige_back = 5;  // pedir_prestigio_vuelta
+    // Stage 4a (ADR 0063 §16.3).
+    Fixed reach_far;  // alcance_lejos
+    std::int32_t reach_far_minutes = 120;  // alcance_lejos_minutos
+    std::int32_t gather_delay = 1;  // juntar_retraso
+    std::int32_t gather_default = 5;  // juntar_defecto
+    std::int32_t danger_far_minutes = 90;  // peligro_lejos_minutos
+    Fixed fight_minimum;  // pelear_minimo
+    Fixed morale_round;  // animo_asalto
+    Fixed morale_noise;  // animo_azar
+    Fixed wound_round;  // herida_asalto
+    Fixed wound_round_cap;  // herida_asalto_tope
+    std::int32_t alert_auto_days = 45;  // atentos_auto_dias
+    std::int32_t infection_heal_level = 5;  // infeccion_curar_nivel
+    Fixed infection_heal_mult;  // infeccion_curar_mult
+    std::int32_t death_days_min = 1;  // muerte_dias_min
+    std::int32_t death_days_max = 7;  // muerte_dias_max
+    Fixed death_on_way;  // muerte_camino
+    std::int32_t reach_near_minutes = 45;  // alcance_cerca_minutos
+    Fixed reach_near_mult;  // alcance_cerca_mult
 };
 
 struct WarData {

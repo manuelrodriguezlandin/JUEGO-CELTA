@@ -462,3 +462,46 @@ Acepto los siete puntos de Iria; ninguno cambia lo que decide el jugador, solo l
 6. **Vecino a menos de 45 min: aceptado (P782).** Con retraso ≥ 1, alcance ×0,5. Rechazo convertir ese alcance en una reclamación: lo que no se alcanza ya sigue M1–M3 de la 3a, que es esa misma cosa. W14 (persecución inmediata) no cambia.
 7. **`robaban` según el retraso: aceptado (P784).** Entero (×0,3) solo con retraso 0; al alba o después, ×0,6 y se apaga ×1,5. La frase «aunque venía a robar» vale para los dos. Entrada del códice «Matar a un ladrón», con la frase que propone Iria.
 - **1e (lugar de la herida):** de acuerdo; si algún día se guarda, que mande en la secuela. Hoy no.
+
+## 17. Etapa 4a hecha (Antía, 18-12-2026): el robo se persigue
+
+**Qué hay.** Todo solo con vecinos y conflictos encendidos (`ConflictSystem::defence_on()`): sin vecinos no cambia nada y la huella de oro sigue igual (también con la caza de `perseguir`, ver abajo). Rama `claude/c1-etapa4a`.
+
+- **Postura (orden 800, P767, P768).** Es de los vecinos: `NeighbourSystem::on_order`, suceso 65 con su motivo (`stance_reason`: orden, sola, aviso, fin). «Atentos sola» al día siguiente de un robo contra nosotros o de una venganza abierta contra nosotros, durante `atentos_auto_dias` (45), que alarga cada motivo; si la puso el jugador, el motivo solo reinicia la cuenta de confianza. El coste de confianza es derivado (sin acumular): semanas desde `dias_sin_motivo` tras el último motivo o tras ponerla, × `confianza_semana`; lo resta la asamblea en `effective_trust`. La leche × `pasto` de la postura (solo con la defensa).
+- **Vigía (P778).** La agenda pone `vigilar_noche` en la `croa` en la velada, por turno de casa (el día elige la casa), primero 12–15 o 50 y más, luego un adulto sano; nunca en cama, herido ni de partida. Su noche cuenta media velada. Con lluvia sigue (en `necesidades.json`, «sigue»: si no, la lluvia lo mandaba a casa).
+- **La partida (§16.1.3).** El robo de la noche D prepara la de D+1 (`chases()`): hombres de 16–45 sanos, la casa robada, sus parientes y los demás, por caza; encabeza el de más caza de 25–45. Por defecto «ya» con aviso, «juntar» sin él, «dejar» si no hay dos. 802 y 803 de D+1 lo cambian (rechazos: nada que perseguir, juntar con 1, hablar con los de fuera). «En peligro» (P769) solo con aviso, en las franjas de la partida: nadie trabaja lejos del castro (la agenda sortea una tarea de casa con su propósito 9). Se resuelve al final de D+1: alcance (§16.1.4 con `alcance_lejos` y `alcance_cerca`), encuentro, choque por asaltos (ánimo y heridas por asalto), heridas, cabezas que vuelven (suceso 55) y el conflicto: `recuperado`, `hablado` o M1–M3 con la fuerza (P772).
+- **Heridas (P770, P780–P783).** Las del choque y las de las peleas de M3 (A, B y C): las toma las necesidades a la mañana siguiente (cama los primeros días, trabajo × `trabajo` de la herida, curada con suceso 57 fase 2). Infección al herir, × 0,7 si en el castro hay quien cura con nivel ≥ 5. La mortal queda en cama y la demografía la mata en su día (`kViolence`; el 20 %, «de camino», a la mañana siguiente). Cada muerte abre (o sube a 4) un conflicto de peso 4 con `robaban` o `robaban_tarde`; compensación de 3 vacas (o 3 menores por vaca).
+- **Fondo (P770).** La violencia que ya matan peleas y choques se **perdona** de la mortalidad de fondo como P403 (`violencia_fondo_*` / `annual_q`), no se suma.
+- **Guardar.** Tercera parte del bloque de los conflictos (partidas, heridas del día, muertos de los vecinos, heridas mortales, marcas de la 4a por conflicto) y sección al final del de las necesidades (heridas), solo si hay algo: partidas de la 3b cargan y las huellas sin 4a no cambian.
+
+**Decisiones técnicas provisionales (para Roi si alguna se nota):** (1) quien sale de noche cuenta su noche en vela el día de la partida, no la noche anterior (el robo se sabe al final del día); (2) el coste de confianza se calcula, no se guarda; (3) la fuerza de un grupo de fuera es `ladrones_max`; (4) `practica_perseguir` usa la misma mezcla de tareas que `practica_cazar` («como cazar»): con `rececho` solo, cambiaba la vida de partida de todos y la huella de oro.
+
+**Calibración (datos, todo de equilibrio y dentro de sus márgenes):** `violencia_a` muerte 0,025 → 0,015, `violencia_b` 0,03 → 0,02, `violencia_c` 0,05 → 0,035 (el golpe recoge la diferencia; P599 deja 1–4, 2–5 y 3–7 %): con los de antes, 0,85 ‰ al año y CF21 1,11. `alcance_lejos` 0,25 → 0,15: con 0,25, W14 daba 73 %. CF3 no hizo falta recalibrarlo.
+
+**Medido** (release; `galsim_conflict_criteria --semillas 200 --anios 10 --comprobar`, y W4/CF6/CF21 con `--semillas 100 --anios 50`):
+
+| Criterio | Resultado | |
+|---|---|---|
+| W3 robos sin muertos | 97,2 % (50 años: 97,0) | cumple |
+| W4 / CF6 | 1,4 % de las muertes; 0,51 ‰ al año a 50 años (0,54 a 10); la peor partida 2,66 ‰ | media cumple; **«ninguna > 1,5 ‰» no** |
+| CF21 muertes de dentro | 0,43 por siglo en un castro de 50 (0,59 a 10 años) | cumple |
+| CF27 | perseguidos 99,6 %, alcanzados 37,2 %, choque 61,4 % de los alcanzados (59,2 a 50 años), **0,85 heridos por choque** | **no cumple** (heridos; choque en el borde) |
+| W10 ceder antes de la mitad | 80,4 % (79,5 a 50 años) | en el borde |
+| W13 / W2 | cumplen (como en la 3a) | cumple |
+| W14 «ya» con aviso, comarca | 61,3 % (63,3 a 50 años) | cumple |
+| CF24-4 | B 62,6 %, C 59,9 %, nunca más de lo robado | cumple |
+| CF3 B / C | B 30,1 · 26,4 · 24,8 · 1,9 · 11,4 · 5,4; C 19,0 · 8,4 · 24,6 · 0 · 34,8 · 13,2; `recuperado` aparte (B 64, C 127) | cumple |
+| AT1 | 42,9 días en Atentos al año; 0,22 franjas En peligro; leche perdida 1,15 % | cumple |
+| AT2 | −10 a las 10 semanas en 96 de 96 tramos sin motivo; 0 fallos; «Atentos sola» nunca cuesta | cumple |
+| G7 (`galsim_herd_criteria --solo vecinos --anios 50`, 300 partidas) | vacas 73,2 % · la peor 14,0 % · 3 de 300 < 25 %; ovejas 97,2 · 74,3 · 0; cabras 102,5 · 81,1 · 0; cerdos 105,6 · 87,4 · 0 | cumple |
+| W17 (`--anios 20 --w17`, 100 partidas) | vacas 75,9 %, cabezas 87,5 % | cumple |
+| G9 | 1 caso en cabras sin conflicto ese año (300 partidas) | no cumple, como en la 3b |
+| CF20 (`galsim_bench --fundacion --conflictos --perfil`) | vecinos 10,1 + conflictos 20,5 = 30,6 ns por persona-día | cumple (≤ 50) |
+
+No hizo falta tocar `atentos_auto_dias` ni `alcance_base`: G7 y W17 cumplen con la 4a tal cual.
+
+**Para Roi (con cifras):**
+1. **«Ninguna partida > 1,5 ‰» no se puede cumplir** con el castro de la fundación: ~30 personas × 50 años = 1 500 personas-año, así que 3 muertes violentas ya son 2 ‰. Con 0,016 muertes al año (la media que cumple), Poisson da ≥ 3 en el 5 % de las partidas. Propuesta: juzgar la peor partida por muertes (≤ 4 en 50 años) o en un castro de 60.
+2. **W10 y los heridos de CF27 tiran en contra.** Con huida al tercio de heridos, en un lado de 2 la primera herida ya es «la mitad». Maqueta del choque (Python): `animo_asalto`/`herida_asalto` 0,2/0,06 → W10 83 % y 0,93 heridos; 0,2/0,08 → 78 % y 1,16; 0,25/0,08 → 82 % y 1,0 (en el núcleo da unos 5 puntos menos de W10). Opciones: (a) CF27 con 0,8–3 heridos por choque; (b) W10 contando solo lados de 3 o más; (c) subir las dos cosas (0,25/0,08) y aceptar W10 ≈ 76 %. Recomiendo (a).
+3. Choque en el 59–61 % de los alcanzados (pide 30–60): `pelear_minimo` 0,8 → 0,9 lo bajaría; no lo he tocado.
+4. A 50 años, los criterios de la 3b que se juzgan a 10 dan CF2 (herencia 8,9 %, lindes B 24 %), CF25 (hambre ×1,38) y CF23 31 %; a 10 años, todos cumplen.
