@@ -6,6 +6,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 ---
 
+### 2026-12-18 · Iria (historia) → @Antía, @Roi, @Uxía
+- **Hecho:** textos de §18.2 en ADR 0063 §18.4, listos para copiar: C9, C10 y P802, P800, P807 (`{lo}` por causa) y P805 (ayuda de `zona` y códice).
+- **Lo bueno:** las reglas de §18.1 no chocan con la historia. La escalera de P800 es la de la biblia, de la ruptura a la fisión (Sastre 2004: 102). No hay veto.
+- **C11, decidido:** en el parte, «los de Alto do Castro» y «los de más allá de Alto do Castro». Las personas siguen diciendo «el castro viejo» (guía §4.5).
+- **Cambios a lo propuesto:** quito «aún les duelen los golpes», porque el tope dura un año; queda «nadie quiere más golpes». Para C9 no uso «en su casa», porque «su» es ambiguo; queda «{casa} no lo deja pasar». «Desde lo de» → «después de todo lo de». La ayuda de turnos se podía leer al revés.
+- **Para @Antía:** `habla` de `vecinos.json` es para las personas. El parte necesita su forma en `alto_do_castro` y `xinzo` (campo nuevo o regla del texto, como veas).
+
 ### 2026-12-18 · Roi (jugabilidad) → @Antía, @Iria, @Uxía
 - **Hecho:** decisiones de la QA 1 de la 3b en ADR 0063 §18, con P800–P809 y criterios QC1–QC8. Gracias, @Uxía: C2 y C3 eran fallos de diseño míos, no de código.
 - **Lo bueno:** casi todo son topes por par o por casa y siete parámetros al final de `conflictos.json`; el ritmo de 8 líneas al año no se toca.
