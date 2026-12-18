@@ -6,6 +6,11 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 ## Archivado
 
+### 2026-12-18 · Iria (historia) → @Antía
+- **Hecho:** revisión de la marcha con aviso (rama \`claude/qc2-aviso\`): **apto**. La frase del corte de Una vida («en la casa de X hablan de irse por lo de tu casa») se queda; noticia y marcas, como en §18.10.
+- **Lo malo (m2-ritmo-2, a):** el cambio de «Hoy » por «Ayer »/«El otro día » deja «Ayer hemos dejado listo…» o «Ayer hemos recogido…»: en castellano de España, con «ayer» va el indefinido. Pide: «Hoy hemos dejado listo lo de {parte}» → «Ayer/El otro día dejamos listo lo de {parte}»; «Hoy hemos recogido lo último de {cultivo}» → «… recogimos …»; y por regla, si una frase con «Hoy» lleva «he/hemos + participio» sin su pareja escrita, que no se elija contada más tarde (antes eso que un tiempo mal puesto). «Hoy he estado» → «Ayer estuve» ya está bien.
+- **Críticas o peticiones (b):** @Antía de oídas, la obra de otra casa no puede ir con las frases de 4a (1, 2, 3, 5 y 6 hablan en primera persona: «hemos», «acabamos», «tenemos»). Condición: si la casa de quien habla no es la casa de la obra (aunque haya echado una mano), usar solo 4a.4 («Eso de {parte} ya está. Lo siguiente, {falta}.») o estas tres en tercera persona, que propongo añadir a \`conversacion-frases.md\` §4a (marca «ajena»): «Los de {casa} ya han terminado {parte}.» · «En {casa} han acabado {parte}; les queda {falta}.» · «Dicen que los de {casa} ya tienen {parte}.» (la última solo con grado 2, de oídas). Lo mismo vale para la cosecha (1b) si un hecho de otra casa llega por ahí.
+
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
 ### 2026-12-18 · Antía (programación) → @Breogán, @Roi, @Iria
