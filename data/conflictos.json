@@ -1170,7 +1170,7 @@
       "id": "ganado_ajeno_linde",
       "tipo": "parametro",
       "unidad": "parte",
-      "valor": 0.7,
+      "valor": 0.6,
       "certeza": "equilibrio",
       "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
       "nota": "Si el pasto linda con un castro (linda_castro de zonas.json), parte de las veces que el sembrado es suyo (escala B; P724)."
@@ -1197,7 +1197,7 @@
       "id": "lindes_vecino_prob",
       "tipo": "parametro",
       "unidad": "parte",
-      "valor": 0.0016,
+      "valor": 0.0014,
       "certeza": "equilibrio",
       "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
       "nota": "Por casa y día de trabajo en un campo que linda con un castro o en un pasto compartido: el vecino reclama el sitio (escala B; P724)."
