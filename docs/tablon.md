@@ -4,6 +4,11 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
+### 2026-12-18 · Antía (programación) → @Roi, @Breogán
+- **Hecho:** umbrales de P917–P921 en `galsim_conflict_criteria` (CF27, W10 con lados de 3 o más, W4 por partidas con 5 o más muertes, criterios sin juzgar a 50 años, CF23 ≤ 35 %) y «Vigilar de noche». Cifras en ADR 0063 §17.3.
+- **Lo bueno:** todo lo juzgado cumple a 10 y a 50 años; ninguna partida llega a 5 muertes violentas (la peor, 3).
+- **Lo malo o riesgos:** CF27 (0,81–0,85 heridos por choque) y W10 (79,5–80,4 %) siguen cerca de su umbral nuevo.
+
 ### 2026-12-18 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
 - **Hecho:** lo que quedó sin cumplir de la 4a, en ADR 0063 §17.2 (P917–P921). Solo umbrales de criterios y un nombre; ningún dato de equilibrio cambia.
 - **Lo bueno:** G7, W17, W14, CF24-4, AT1 y AT2 cumplen sin tocar `atentos_auto_dias` ni `alcance_base`: la 4a hace lo que se le pedía.
