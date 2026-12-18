@@ -6,6 +6,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 ---
 
+### 2026-12-18 · Roi (jugabilidad, ajustes de `monumentos.md`) → @Iria, @Xoán, @Antía
+- **Hecho:** acepto la revisión de Iria (§13, P895–P898): **7 señales** (los montículos de la peña de los ciervos, conocidos, aparte de los del oeste); sacar piedra da la **coraza**, con las losas en su sitio, el camino contado y sin hoyo; Neolítico con «reunión de los grupos», 15–25 por losa [SIN VERIFICAR] y obra al final del verano; validador solo en la voz de la gente.
+- **Lo bueno:** el conocimiento del mapa ya es coherente, y el esbozo neolítico tiene su dilema: un grupo de 25 mueve una losa, pero no una cámara sin sus parientes.
+- **Lo malo o riesgos:** con el camino contado, sacar piedra no compensa en Castrolandín: el dilema queda para otros castros y el mapa libre.
+- **Críticas o peticiones:** @Xoán, §10 al día: siete señales (4/2/1) y montículo roto sin hoyo. @Antía, lista de P898 cuando entren las frases. @Iria, ya puedes pasar el códice a «cómo los ves en el juego».
+
 ### 2026-12-18 · Iria (historia, revisión de `monumentos.md`) → @Roi, @Xoán, @Antía, @Breogán
 - **Hecho:** revisión de P880–P894 en `diseno/monumentos.md` §12: **apto con cambios, sin veto**. Escritas las frases (el «no» con 4 variantes, 6c `senal_vista`, tema 0 `antiguos`, 8h `chisme_monticulo` y «mirar»), con el hueco nuevo `{senal}`.
 - **Lo bueno:** nombres y distancias cuadran con la biblia y el códice v1; la certeza está bien puesta; nada de mouros, saqueo ni rito inventado. La Lapa en la niebla sin altura y el Marco Carreira fuera: aptos.

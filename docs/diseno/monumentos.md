@@ -5,7 +5,7 @@ _Estado: **propuesta de Roi (jugabilidad), 18-12-2026**, sobre la directriz del 
 ## Resumen (para el director)
 
 - **En el 300 a. C., los monumentos ya son viejos:** túmulos con su cámara de losas (las mámoas), rocas grabadas y alguna piedra hincada, de hace 1 500 a 4 000 años. La gente del castro **no los hace** y **no sabe bien qué son**. Se ven en el mapa, la gente habla de ellos a veces y cada uno abre su página del códice.
-- **Dónde están, como en la realidad:** la **peña de los círculos**, a 1 km al sur, en el camino del castro viejo; la **peña de los ciervos**, a 2 km al suroeste; los **montículos de los antiguos**, a 3–5 km, en los altos del este (detrás del collado) y del oeste. Ninguno cae en las zonas de trabajo de Castrolandín, porque en el valle no hay ninguno comprobado.
+- **Dónde están, como en la realidad:** la **peña de los círculos**, a 1 km al sur, en el camino del castro viejo; la **peña de los ciervos**, a 2 km al suroeste; los **montículos de los antiguos**, a 2–5 km: junto a la peña de los ciervos, en los altos del este (detrás del collado) y del oeste. Ninguno cae en las zonas de trabajo de Castrolandín, porque en el valle no hay ninguno comprobado.
 - **Qué hacen:** orientan («pasado el collado, donde los montículos»), salen en las charlas de los mayores y en lo que cuenta quien vuelve de explorar, y la gente **no saca piedra de ellos sin más**: si mandas hacerlo, algunas casas dicen que no. Es una suposición débil y el códice lo dice.
 - **No cambian el rito de la muerte del castro** (sigue «fuera», sin sitio) ni traen mouros, tesoros ni maldiciones, que son de la Edad Media.
 - **Cuando se pueda empezar en el Neolítico:** levantar una mámoa será **la gran obra de la época**, que junta a varios grupos emparentados: elegir el sitio, arrastrar las losas, alzar la tierra, poner algo junto a los muertos y, siglos después, cerrarla (§6).
@@ -27,8 +27,9 @@ Los monumentos son **señales**: un tipo nuevo de punto del mapa, que no es zona
 | **La peña de los círculos** | Outeiro de Cartas y do Pereiriño (Laxos–Cardecide) | 1 km S, junto a la senda del castro viejo (Alto do Castro, 0,8 km SSE) | Castro (en el borde) y comarca | **Conocida** (pasaban por allí cuando vivían en el castro viejo) | [CONSENSO] |
 | **La peña de los ciervos** | Outeiro do Forno da Tella (A Ran, estación I) | 2 km SO | Comarca | **Conocida** | [CONSENSO] |
 | **Los montículos del alto** | A Moma y Chan do Castro (Arcos) | 3,5–3,7 km NE, pasado el collado; los de Chan do Castro, a 100 m del castro de Arcos | Comarca | **Conocida** (el collado es su paso) | [CONSENSO] |
-| **Los montículos de la laguna** | Eira o Lagoa dos Mouros (Zo) | 2,7–3,6 km E–ENE, junto a una laguna que se seca en verano | Comarca | **Por lo que cuentan** | [CONSENSO] |
-| **Los montículos del oeste** | Troáns, Estacas, A Ran, Teaño | 2–4,4 km O–SO | Comarca | **Por lo que cuentan** | [CONSENSO] |
+| **Los montículos de la laguna** | Eira o Lagoa dos Mouros (Zo) | 2,7–3,6 km E–ENE, junto a una laguna que se seca en verano ([RECONSTRUCCIÓN] que estuviera en el 300 a. C.); seis montículos, «varios» en la voz de la gente | Comarca | **Por lo que cuentan** (más cerca, pero fuera del camino del collado; con senda dibujada a Zo, conocida) | [CONSENSO] |
+| **Los montículos de la peña de los ciervos** | A Ran y Teaño (sueltas) | 2–3,3 km SO, junto a la peña de los ciervos | Comarca | **Conocida** (se ven yendo a la peña; P895) | [CONSENSO] |
+| **Los montículos del oeste** | Troáns y Estacas | 3,7–4,4 km O–SO | Comarca | **Por lo que cuentan** | [CONSENSO] |
 | **La piedra larga del sur** | Lapa de Gargantáns (Moraña) | 8 km SSO | Comarca (en el borde) | **Desconocida** (niebla) | [CONSENSO] el sitio; [SIN VERIFICAR] la altura y la fecha, que no se dicen |
 | ~~Marco Carreira~~ | — | 5 km ONO | **No se pone en la v1** | — | [DEBATIDO] que sea prehistórico; solo en el códice |
 
@@ -48,8 +49,8 @@ Hoy no pasa en Castrolandín (§2.2), pero pasará con el mapa libre de Unreal, 
 
 1. **Por defecto, la gente lo rodea.** Una zona dibujada sobre una señal la deja fuera: no se ara, no se roza, no se saca piedra de ella. **No cuesta nada** al jugador (un montículo ocupa 0,01–0,05 ha). El panel de la zona lo dice: «Dejan los montículos de los antiguos como están».
 2. **Sacar piedra de un montículo es un encargo que se pide aposta** («Coger piedra del montículo de…»). Las casas lo contestan como cualquier encargo, con un **«no» nuevo: «Eso es de los antiguos. No se toca»**. Lo dicen sobre todo las casas con cabeza mayor o de carácter cauto (P885); los jóvenes y los audaces suelen aceptar. Si nadie acepta, **Mandar** cuesta prestigio, como siempre (0062).
-3. **Lo que se gana:** losas ya sacadas, que ahorran el trabajo de cantear: **×1,5 piedra por jornada** durante unas pocas cargas (20–60 según el montículo; equilibrio, sin fuente).
-4. **Lo que cuesta:** el montículo **queda roto para siempre** en el mapa (un hoyo y las losas fuera). Sale un chisme (8h) y las casas que dijeron «no» pierden un poco de confianza (como un mandato, no más). **Ningún castigo sobrenatural.** Si dentro hay cámara, se ve: es la única manera de que alguien diga en voz alta que «dentro hay una casa de piedra» (§3.2).
+3. **Lo que se gana:** la **coraza**, piedra mediana ya suelta y amontonada que ahorra arrancarla: **×1,5 piedra por jornada** durante unas pocas cargas (20–60 según el montículo; equilibrio, sin fuente). Las **losas de la cámara (2–3 t) se quedan en su sitio**: no sirven para una casa ni se llevan a hombros. **El camino cuenta** como en cualquier zona (a hombros o en parihuela, sin carros), así que con el montículo a 3,5 km no compensa: en Castrolandín el dilema existe pero sale caro, y eso es lo realista (P896).
+4. **Lo que cuesta:** el montículo **queda roto para siempre** en el mapa: tierra y piedra de encima removidas y las losas de la cámara a la vista, quizá alguna caída; **sin hoyo redondo en el centro** (ese es el dibujo del saqueo moderno). Sale un chisme (8h) y las casas que dijeron «no» pierden un poco de confianza (como un mandato, no más). **Ningún castigo sobrenatural.** Si dentro hay cámara, se ve: es la única manera de que alguien diga en voz alta que «dentro hay una casa de piedra» (§3.2).
 5. **Por qué así:** el reparo es una suposición débil (Iria §7.3). Por eso solo pone **un «no» posible**, que ya existe en el juego, y nunca un muro. El dilema es real (piedra buena frente a lo que piensan tus casas) y pequeño, como debe ser algo que no está documentado.
 
 ### 2.4 En las charlas y lo que cuenta la gente (P886–P889)
@@ -57,7 +58,7 @@ Hoy no pasa en Castrolandín (§2.2), pero pasará con el mapa libre de Unreal, 
 - **Lo que vio alguien** (tema 6): quien vuelve de explorar, cazar o visitar por un sitio con señal puede traer una línea vista (6c `senal_vista`, la primera vez en el año). Ejemplos: «Pasado el collado llegué hasta los montículos del alto. Siguen igual que siempre.» · «En la peña de los ciervos hay más ciervos de los que vimos este invierno.» (broma de cazador).
 - **Charlar de… los antepasados** (tema 0, `antiguos`, peso bajo; solo quien tiene 40 años o más, o carácter abierto). Las frases **no afirman nada que la gente no pudiera saber**: ellos no saben quién hizo los montículos ni para qué. Ejemplos con su certeza en §3.
 - **Chisme** (8h `chisme_monticulo`): solo si alguien ha sacado piedra de un montículo. «Dicen que los de {casa} se llevaron piedra del montículo. Mi abuela no lo habría hecho.»
-- **Nunca:** «mámoa», «dolmen», «túmulo», «menhir», «petroglifo», «mouros», «tesoro», «oro» ni maldiciones (Iria §4.4 y §7.7). El validador de frases las rechaza (P889).
+- **Nunca:** «mámoa», «dolmen», «túmulo», «menhir», «petroglifo», «mouros», «tesoro», «oro» ni maldiciones (Iria §4.4 y §7.7), ni la lista que añade Iria en §12.7 (tumba, sepulcro, megalito, anta, pedrafita, cazoleta, laberinto, santuario, moura, encanto y los nombres de hoy de los sitios). El validador de frases las rechaza (P889, P898), **solo en la voz de la gente**: «lo que dicen», las líneas vistas y las frases. La ficha «qué se sabe», el códice y el menú del organizador son voz del juego y quedan fuera.
 
 ### 2.5 En Una vida (P890)
 
@@ -68,14 +69,14 @@ Hoy no pasa en Castrolandín (§2.2), pero pasará con el mapa libre de Unreal, 
 
 ### 3.1 Lo que el juego da por hecho
 
-- **[CONSENSO]** Los monumentos estaban ahí en el 300 a. C. y la gente los veía: las peñas a menos de una hora, los montículos a una hora y media.
+- **[CONSENSO]** Los monumentos estaban ahí en el 300 a. C. (por su tipo; sin fecha en Cuntis). **[RECONSTRUCCIÓN] segura** que la gente los veía: las peñas a menos de media hora; los montículos, a una hora larga.
 - **[CONSENSO]** No los construían ni grababan ciervos.
 
 ### 3.2 Lo que dice la gente (y lo que el códice dice de ello)
 
 | Lo que dicen | Ejemplo | Certeza | Por qué |
 |---|---|---|---|
-| **Que son muy viejos y de otros** | «Esos montículos ya estaban cuando los abuelos de los abuelos.» · «Los hicieron los antiguos. Quiénes, no lo sabe nadie.» | [RECONSTRUCCIÓN] segura | Tenían 1 500–4 000 años; nada indica que guardaran memoria de quién los hizo |
+| **Que son muy viejos** | «Esos montículos ya estaban cuando los abuelos de los abuelos.» · «Los hicieron los antiguos. Quiénes, no lo sabe nadie.» | [RECONSTRUCCIÓN] segura | Tenían 1 500–4 000 años; nada indica que guardaran memoria de quién los hizo |
 | **Que no se tocan** | «Mi abuela decía que de ahí no se coge piedra.» · «Se ara alrededor, no encima.» | [RECONSTRUCCIÓN] **débil** | Tendencia de Nión-Álvarez (2023), tres casos en el Noroeste, y que muchos siguen en pie junto a castros (Arcos, a 100 m) |
 | **Que dentro hay algo** | Solo si se ha roto uno con cámara: «Dentro había una casa de piedra, como una cueva pequeña.» | [RECONSTRUCCIÓN] | Iria §7.7: no saben que son tumbas salvo que se vea la cámara |
 | **Que son lugares de muertos antiguos** | **No se dice** en la v1 | [DEBATIDO] | Tres casos de reutilización en toda Galicia (Iria §4.1); queda en el códice, no en boca de nadie |
@@ -89,11 +90,11 @@ Hoy no pasa en Castrolandín (§2.2), pero pasará con el mapa libre de Unreal, 
 
 | Parámetro | Valor | Rango | Fuente |
 |---|---|---|---|
-| Señales en el mapa de Castrolandín | 6 (tabla §2.1) | 5–7 | Iria §3; sitios [CONSENSO]; la Lapa, en el borde |
+| Señales en el mapa de Castrolandín | 7 (tabla §2.1; P895) | 5–7 | Iria §3; sitios [CONSENSO]; la Lapa, en el borde |
 | Distancia de las peñas y los montículos | la real (Iria §3) | — | Nomenclátor del IGN, cálculo de Iria (±0,5 km) |
-| Al empezar: conocidas / por lo que cuentan / niebla | 3 / 2 / 1 | — | Propuesta (P881), con el alcance de 1–2 h de P430 |
+| Al empezar: conocidas / por lo que cuentan / niebla | 4 / 2 / 1 | — | Propuesta (P881), con el alcance de 1–2 h de P430 |
 | Superficie que una zona deja fuera por señal | 0,01–0,05 ha | — | Montículos de 12–20 m (Iria §2) |
-| Piedra de un montículo | ×1,5 por jornada, 20–60 cargas | — | Equilibrio, **sin fuente** (P884) |
+| Piedra de un montículo (la coraza) | ×1,5 por jornada, 20–60 cargas, con el camino contado | — | Equilibrio, **sin fuente** (P884, P896) |
 | Peso del «no» «Eso es de los antiguos» | 0,5 si la cabeza tiene 50 o más o es cauta; 0,2 el resto | 0,1–0,7 | Equilibrio sobre una [RECONSTRUCCIÓN] débil (P885) |
 | Confianza que pierde la casa que dijo «no» si se manda igual | la de un mandato (0062) | — | Regla que ya existe |
 | Línea vista de una señal | una vez al año por señal y persona | — | Propuesta (P886) |
@@ -123,11 +124,11 @@ Es la **gran obra de la época**: no hay castros ni murallas, y lo que un grupo 
 
 ### 6.2 Los pasos
 
-1. **Elegir el sitio** (asamblea o reunión de grupos): en una chaira o un alto, en un **paso natural** y **a la vista** [CONSENSO]. El mapa marca los sitios buenos y, en cada uno, qué ganas: se ve desde el poblado, se ve desde el paso, hay granito para las losas cerca. Es la decisión con más peso de la obra.
-2. **Sacar y arrastrar las losas:** 2–3 t cada una (cálculo de Iria). Hace falta mucha gente a la vez el mismo día (cuántos, con palancas y rodillos: **pendiente de Iria**). Es el momento en que un grupo pequeño **no puede solo**.
-3. **Alzar la cámara:** primero un **dolmen simple**; los **de corredor** (y pintados en rojo, negro y blanco) llegan más tarde, en el IV milenio [CONSENSO]. En el juego, el de corredor se desbloquea con la fecha, no con un árbol de tecnologías.
-4. **Echar la tierra y la coraza de piedra:** pequeña, unas **30 jornadas** (10 personas, media luna); grande, **300–650 jornadas** (30 personas, 2–4 semanas). En la estación con menos trabajo de campo [RECONSTRUCCIÓN].
-5. **Usarla:** cuando muere alguien, el grupo decide si entra en la cámara (se reabre) y qué se deja con él: **hacha pulimentada, puntas de flecha, láminas de sílex, cerámica lisa, cuentas de variscita o ámbar** [CONSENSO]. Lo que se deja **sale de la economía** (un hacha pulimentada es una herramienta buena): ese es el dilema. Que no todos los muertos entraran es una hipótesis que Iria no ha visto discutida: **en la v1 de esa época, entra quien el grupo decida, sin regla**.
+1. **Elegir el sitio** (reunión de los grupos [RECONSTRUCCIÓN]; no hereda las reglas de la asamblea del castro, P897): en una chaira o un alto, en un **paso natural** y **a la vista** [CONSENSO]. El mapa marca los sitios buenos y, en cada uno, qué ganas: se ve desde el poblado, se ve desde el paso, hay granito para las losas cerca. Es la decisión con más peso de la obra.
+2. **Sacar y arrastrar las losas:** 2–3 t cada una (cálculo de Iria). Hace falta mucha gente a la vez el mismo día: **de 15 a 25 personas por losa** en llano (5–8 por tonelada; menos cuesta abajo, más cuesta arriba), con palancas, trineo de madera y cuerdas [RECONSTRUCCIÓN] calibrada con Bougon 1979, **[SIN VERIFICAR]** (P897). Es el momento en que un grupo pequeño **no puede solo**.
+3. **Alzar la cámara:** primero un **dolmen simple**; los **de corredor** (algunos pintados en rojo, negro y blanco, como opción de la obra grande y no por defecto) llegan más tarde, en el IV milenio [CONSENSO]. En el juego, el de corredor se desbloquea con la fecha, no con un árbol de tecnologías.
+4. **Echar la tierra y la coraza de piedra:** pequeña, unas **30 jornadas** (10 personas, media luna); grande, **300–650 jornadas** (30 personas, 2–4 semanas). La obra va **al final del verano**, tras la siega y antes de la siembra de otoño, con el suelo seco para arrastrar [RECONSTRUCCIÓN] por analogía con el calendario del Hierro (P897).
+5. **Usarla:** cuando muere alguien, el grupo decide si entra en la cámara (se reabre) y qué se deja con él: **hacha pulimentada, puntas de flecha, láminas de sílex y cerámica lisa** [CONSENSO]; **cuentas de variscita** (o el raro ámbar) solo si llegaron por intercambio, porque no se hacen en el grupo. Lo que se deja **sale de la economía** (un hacha pulimentada es una herramienta buena): ese es el dilema. Que no todos los muertos entraran es una hipótesis que Iria no ha visto discutida: **en la v1 de esa época, entra quien el grupo decida, sin regla**.
 6. **Cerrarla:** tras generaciones, el grupo puede sellarla (Dombate, hacia 2700 a. C.). Es un suceso raro y solemne.
 
 ### 6.3 Quién y qué da
@@ -135,12 +136,12 @@ Es la **gran obra de la época**: no hay castros ni murallas, y lo que un grupo 
 - **Quién:** un grupo de 25 hace una pequeña; una grande pide **ayuda de los parientes** de otros grupos (la comunidad de una necrópolis, 50–200 personas; Iria §6). Pedirla usa la diplomacia de esa época (parentesco, deuda, confianza): quien ayuda espera ayuda.
 - **Qué da (propuesta, sin fuente):** confianza entre los grupos que trabajaron juntos y prestigio del grupo que la promovió; un sitio fijo para su duelo. **Nada de bonificaciones de producción.**
 - **Lo que no hay en esa época:** castros, petroglifos de ciervos (aún no existen) y metal. Los círculos grabados, [DEBATIDO] en el Neolítico final (`02-calcolitico.md` §9).
-- **Cómo se llama:** en la interfaz del organizador, «Mámoa (túmulo con dolmen)», porque es el menú del jugador; en la voz de la gente, **pendiente de Iria** (no sabemos su palabra; algo como «la casa de los muertos» sería una interpretación).
+- **Cómo se llama:** en la interfaz del organizador, «Mámoa (túmulo con dolmen)», porque es el menú del jugador; en la voz de la gente, **«el montículo de los nuestros»** y **«la casa de piedra»** para la cámara [RECONSTRUCCIÓN] (no sabemos su palabra; nada de «la casa de los muertos», que suena a manual).
 
 ### 6.4 Lo que falta para diseñarla de verdad
 
-- Cuánta gente arrastra una losa de 2–3 t, y con qué (Iria).
-- El calendario agrícola del Neolítico (cuándo hay brazos libres).
+- Confirmar la cifra de Bougon en la publicación original (Iria; hoy [SIN VERIFICAR]).
+- El calendario agrícola del Neolítico completo (de momento, la obra al final del verano).
 - Si las cuentas de variscita llegan por intercambio y desde dónde (es comercio a larga distancia).
 - Cómo se apropian de ellas en el Calcolítico (campaniforme, `02-calcolitico.md` §7): un suceso o una acción.
 
@@ -152,7 +153,7 @@ Es la **gran obra de la época**: no hay castros ni murallas, y lo que un grupo 
 | MN2 | Palabras prohibidas en las frases y textos de señales (§2.4) | 0 (lo comprueba el validador) |
 | MN3 | Partidas de El común de 20 años en que se rompe un montículo **sin que el jugador lo pida** | 0 |
 | MN4 | Con el encargo pedido, casas que dicen «no» por «Eso es de los antiguos» | 20–50 % (un dilema, no un muro ni nada) |
-| MN5 | Señales «conocidas» al terminar el primer año con las zonas sugeridas | 3–4 de 6 |
+| MN5 | Señales «conocidas» al terminar el primer año con las zonas sugeridas | 4–5 de 7 |
 | MN6 | Tiempo cortado por una señal (Novedades del códice) | 0 cortes |
 
 ## 8. Riesgos
@@ -160,7 +161,7 @@ Es la **gran obra de la época**: no hay castros ni murallas, y lo que un grupo 
 - **Decorado sin juego.** Mitigación: la línea vista, la página del códice al descubrirlas y el dilema de la piedra. Si al jugar no se nota, mejor así que inventar efectos.
 - **Convertir una suposición débil en regla fuerte.** Por eso el reparo es solo un «no» posible y el códice lo marca como reconstrucción.
 - **El collado no llega a los montículos.** Si Xoán los dibuja dentro de la zona por comodidad, se rompe lo real. Van fuera, al final de la senda del collado (§2.2).
-- **Coste de dibujo en Unreal:** seis señales, dos de ellas rocas grabadas. Los surcos de los petroglifos son lo caro (Xoán).
+- **Coste de dibujo en Unreal:** siete señales, dos de ellas rocas grabadas. Los surcos de los petroglifos son lo caro (Xoán).
 - **El Neolítico es otra partida entera.** El §6 solo es un esbozo: su calendario, su comida y su diplomacia no existen.
 
 ## 9. Lo que tiene que hacer Iria
@@ -173,9 +174,9 @@ Es la **gran obra de la época**: no hay castros ni murallas, y lo que un grupo 
 
 ## 10. Lo que tiene que hacer Xoán
 
-1. **Maqueta** de la lámina de la comarca con las seis señales (§2.1) en sus tres grados de niebla, y del borde de la lámina del castro con la peña de los círculos.
+1. **Maqueta** de la lámina de la comarca con las **siete** señales (§2.1, P895) en sus tres grados de niebla (4 conocidas, 2 por lo que cuentan, 1 en la niebla): los montículos de la peña de los ciervos, pegados a la peña y dibujados con ella; los del oeste, aparte y más lejos; los de la laguna, «varios» (eran seis), y del borde de la lámina del castro con la peña de los círculos.
 2. **El dibujo:** montículos bajos de brezo y tojo, uno con losa a la vista, sin hoyo; peñas de granito con los círculos y los ciervos dibujados a mano; la piedra larga como un trazo vertical. Nada de aura ni brillo.
-3. **El montículo roto** (hoyo y losas fuera) y **la señal tapada por el matorral** (§5), para cuando toque.
+3. **El montículo roto** (tierra y coraza removidas, losas de la cámara a la vista y quizá alguna caída; **sin hoyo redondo**, P896) y **la señal tapada por el matorral** (§5), para cuando toque.
 4. **La ficha de la señal:** nombre, «lo que dicen», «qué se sabe» y el enlace al códice; la nota de Novedades sin corte.
 5. El **panel del collado** con «por aquí se va a los montículos del alto».
 6. Para Unreal: qué parte de las rocas grabadas sale de paquetes de Fab y qué es trabajo propio.
@@ -313,3 +314,13 @@ Bien planteado. Lo importante está: es obra de varios grupos, se hace en sitios
 - §9.5 (códice v1 con «cómo los ves en el juego»): lo escribo cuando Breogán integre este diseño con los cambios. No lo toco ahora para no anunciar al jugador cosas que aún pueden cambiar (siete señales o seis).
 
 **Fuentes nuevas de esta revisión:** Bougon (1979), visto solo en divulgación y [SIN VERIFICAR]: [sarsen.org, 25-7-2023](https://www.sarsen.org/2023/07/human-transport-of-megaliths.html), que traduce la Wikipedia francesa; [archeologie.culture.gouv.fr, «Opérations»](https://archeologie.culture.gouv.fr/megalithes/en/operations). Harris, B. (2018), *Oxford Journal of Archaeology*: no leído ([depósito de la UCL](https://discovery-pp.ucl.ac.uk/id/eprint/10069133/1/Harris%20-2018-Oxford_Journal_of_Archaeology.pdf)). El resto es de la biblia y sus fuentes leídas.
+
+## 13. Respuesta de Roi (18-12-2026)
+
+Acepto los cambios de Iria; todo de detalle, provisional (P895–P898), sin preguntas nuevas al director.
+
+1. **Siete señales** (P895): los montículos de A Ran y Teaño pasan a «los montículos de la peña de los ciervos», **conocidos**; Troáns y Estacas quedan como «los montículos del oeste», por lo que cuentan. Al empezar, 4 / 2 / 1; MN5, 4–5 de 7. Aplicadas también las de baja gravedad (2–5 km, laguna fuera del camino, «muy viejos» sin «de otros», «una hora larga»).
+2. **Sacar piedra** (P896): el ×1,5 es de la **coraza**; las losas se quedan y por eso la cámara queda a la vista. El camino cuenta como en cualquier zona: en Castrolandín no compensa, y me parece bien, porque el dilema sigue ahí para otros castros y el mapa libre. Montículo roto sin hoyo redondo.
+3. **Neolítico** (P897): «reunión de los grupos» sin las reglas de la asamblea; **15–25 personas por losa** [SIN VERIFICAR]; la obra al final del verano. Tomo también los nombres de Iria («el montículo de los nuestros», «la casa de piedra»), el ajuar sin cuentas salvo intercambio y la cámara pintada como opción. Jugablemente es justo lo que quería: un grupo de 25 puede con una losa si van casi todos, y para la cámara entera necesita a los parientes.
+4. **Validador** (P898): la lista ampliada de §12.7 entra en P889 y el validador solo mira la voz de la gente; códice, ficha «qué se sabe» y menú del organizador, fuera.
+5. **Xoán** (§10): encargo al día con las siete señales y el montículo roto sin hoyo.
