@@ -1,6 +1,6 @@
 {
 	"FileVersion": 3,
-	"EngineAssociation": "5.8",
+	"EngineAssociation": "5.9",
 	"Category": "",
 	"Description": "Lethes: Terra Castrexa. Unreal presentation layer over the galsim simulation core (ADR 0001, 0045).",
 	"Modules": [
