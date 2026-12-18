@@ -505,6 +505,38 @@ Siguen cumpliendo los de antes: R1 (8–20 al año), CH6–CH11, AY1–AY7, CE1�
 
 **Veredicto de Iria:** apto con cambios (los de arriba; ninguno de historia, todos de lengua).
 
+### 12.10 Tras programar §12.9: qué se hace con CH12, CH4, CT16 y la obra (Roi, 18-12-2026; P957–P961; sin medir)
+
+**Lectura de las cifras de Antía** (ADR 0070, `claude/m2-ritmo`, 16678e4). Lo de §12.9 funciona donde se podía medir: CH2 vuelve al 43 %, CT17–CT21 a cero o al 100 %, P948 corta 0,023 veces al día y el coste no sube. No llegan tres cifras, y no por la misma razón:
+- **CH12 (2,32; verano 2,99):** la velada está bien pensada pero no tiene **materia**: sale en el 7 % de los días vacíos, porque solo uno de cada cinco días con hablante queda un hecho de otra casa que tu persona no sepa, y la mitad de los hablantes los quita el tope de «misma persona en 3 días» (CH7, P585), que en casa, de noche, no tiene sentido. Mi «40–60 %» de §12.9 era optimista: suponía que los hechos de fuera se te escapaban más de lo que se escapan. Que la mayoría ya te llegue durante el día es buena señal del §12.7.
+- **CH4 (1,60):** baja **por lo que quitamos a propósito**: los reproches repetidos de la misma racha (P955, 714 → 247) y el chisme repetido (P953, 734 → 488) eran justo el ruido que vio la QA. El 1,8 de P932 se midió con ese ruido dentro; ya no vale como suelo.
+- **CT16 (27 de 619):** no es fallo de reglas sino de momento: el aviso mira el plan de hoy y la tarea dejada sale del plan de mañana (las obras cambian de día).
+- **La obra (tema 4, 7 % de las charlas):** se pierde entre «creado» y «contable» porque solo la cuenta su casa o un pariente. Quien trabajó ese día en esa obra **la vio**, sea de la casa que sea: es la fuente más natural que tenemos sin inventar nada.
+
+**Qué se decide:**
+
+| N.º | Qué | Regla | Motivo |
+|---|---|---|---|
+| P957 | La obra la cuentan quienes trabajaron en ella | Un hecho del tema 4 de las fuentes `obra_tarea_hecha` y `obra_sin_material` lo puede traer también **quien trabajó ese día en esa misma obra** (misma obra en `task_of` en alguna franja del día del hecho), de cualquier casa, con grado **«lo vio»**. Vale de día y en la velada. Los demás temas no cambian (los encargos, tema 6, siguen con casa y parientes: van solos o en casa) | Es lo que ocurre de verdad (quien echa una mano lo cuenta) y da materia a la velada sin hechos inventados; el tema 4 sube hacia el 10–15 % que esperaba §12.6 |
+| P958 | La velada no mira el tope de «misma persona en 3 días» | Para la velada (P949) se quita la condición de `charla_dias_misma_persona` (CH7); se queda la de que no se le haya acercado hoy (CH6). **La velada no cuenta en CH7**, como ya no cuenta en CH8 | Los de tu casa duermen contigo: hablar con ellos cada noche no es repetirse. Sigue siendo una al día y solo en día vacío (CT21) |
+| P959 | CH12 hasta M2b | Objetivo el de §12.9 (≤ 2,0 de media, ≤ 2,5 en la peor estación). **Si tras P957 y P958 no llega, vale hasta M2b ≤ 2,2 de media y ≤ 2,8 en la peor estación**, con la cifra anotada en ADR 0070. Por encima de eso, vuelve aquí | Un día vacío con `seguir hasta aviso` cuesta una tecla, y lo que molestó en la QA 3 eran las charlas vacías que paraban el tiempo, no los días tranquilos. Lo que falta es materia, y la traen M2b (quejas y pleitos) y el monte. No se sube `p_charla`, `p_compania` ni `charlas_que_cortan` (P930–P932: más ruido, no más decisiones) |
+| P960 | CH4 con suelo nuevo | **CH4 ≥ 1,5 hasta M2b** (antes 1,8, P932), recalculado sin las repeticiones que quitaron P953 y P955 («sin ritmo» 1,59). Sin fuentes nuevas solo para CH4: las que vengan (M2b) deben devolverlo a 2–4 | Contar como «inesperado» un reproche repetido era medir ruido. El jugador nota una noticia nueva, no la cuarta riña por lo mismo |
+| P961 | CT16: solo se riñe por lo que se avisó (opción b) | El compromiso guarda **la tarea avisada** al aceptarlo («(dejarás {tarea})»). El reproche de tu casa (7e) por esa franja solo sale si se avisó y nombra esa tarea; si el plan cambió y la tarea dejada es otra, o no se avisó nada, **no hay reproche ni coste**. CT16 pasa a medir: reproches 7e en una franja con compromiso **sin aviso guardado** = 0 | Regla de claridad: el jugador decidió con lo que se le dijo; castigar por lo que no se le dijo se lee como trampa. El 4,4 % (opción a) sería poco, pero son justo las riñas que el jugador no entiende. Pierde algo de dilema en esos 27 casos y nada más |
+
+**Cifras que espero (estimación, sin medir):** la velada sale en el 15–20 % de los días vacíos; **CH12 2,0–2,2** (verano 2,6–2,8, invierno 2,3–2,5); CH12b 2,6–2,8; tema 4 el 9–12 % de las charlas con tema; **CH4 1,65–1,75** (la velada trae temas 2, 3, 6 y 8); CH2 ≤ 45 %; CH5 0,78–0,85; R2 1,6–1,7; CT21 ≤ 0,06 al día; CT16 0; CH6, CH7 (sin la velada) y CH8 sin cambio. Coste de la vida, dentro de ±5 ns (P957 mira el `task_of` de la obra solo para los hechos de obra vivos, no recorre el castro).
+
+**Lista exacta para Antía** (en `claude/m2-ritmo`; medir con 20 semillas × 2 años tras los pasos 2 y 3):
+1. P961: en `promise_for` / el compromiso, guardar la tarea avisada (`promise_leaves` en el momento de aceptar); el reproche 7e de la casa por esa franja sale solo si hay tarea avisada y usa esa; `talk_criteria.cpp`, CT16 con la definición nueva. Esperado: CT16 0, CH4 −0,01 a −0,03.
+2. P957: en `life_talk.cpp`, quién puede contar un hecho de `obra_tarea_hecha` y `obra_sin_material`: además de su casa y parientes, quien tuvo esa obra en `task_of` alguna franja del día del hecho, con grado «lo vio»; vale para la velada. Embudo por fuente: contables de obra_tarea_hecha de 771 a ≥ 1 200 y de obra_sin_material de 394 a ≥ 700 (estimado). Textos: las frases para Iria de abajo, con la condición de quien no es de la casa; mientras Iria no los dé, el de fuera solo usa los textos sin «hemos» (si no hay ninguno, no sale).
+3. P958: en la velada, sin la condición de `charla_dias_misma_persona`; `talk_criteria.cpp`, CH7 sin la velada. Esperado: velada en el 15–20 % de los días vacíos; CH12 2,0–2,2.
+4. P959 y P960: umbrales en `talk_criteria.cpp` y el pase principal, con la nota «hasta M2b»: CH4 ≥ 1,5; CH12 ≤ 2,0 / ≤ 2,5 si llega, y si no, ≤ 2,2 / ≤ 2,8 (la cifra que dé, en ADR 0070). Si CH12 pasa de 2,2 de media o de 2,8 en verano, no se integra y se vuelve aquí.
+5. Cifras en ADR 0070 y aviso a Uxía para la QA (CH12 jugado con las semillas 7, 11, 42 y 3).
+
+**Frases nuevas, para Iria** (al banco, §4 y §14; mientras no estén, no sale la línea):
+- P957, quien trabajó en la obra de otra casa (4a, en tercera persona o «hemos» de quien echó una mano): «He estado echando una mano en lo de {casa}: ya tienen {parte}.», «En la obra de {casa} hemos acabado {parte}; les queda {falta}.», «Lo de {casa} va saliendo: hoy dejamos {parte}.»
+- P957, `obra_sin_material` dicho por quien estuvo allí: «En lo de {casa} nos quedamos parados: no había {material}.», «Hoy en la obra de {casa} faltó {material}.»
+- P957 en la velada, entrada de quien lo vio (no de oídas): «Hoy he estado en la obra de {casa}.» (Que `{casa}` sea la forma con que se nombra a una casa en el banco, «los de {cabeza}» o la que diga Iria.)
+
 ## 13. Umbrales de las condiciones (Roi, 18-12-2026; P785–P792)
 
 **Estado de cada una:** **hay** (el dato existe hoy en el núcleo), **nuevo en M2** (lo crea M2 en la vida), **derivado** (falta un dato derivado pequeño en otro sistema, §12.3), **sin dato aún** (mientras tanto, la condición es siempre falsa; el validador la acepta y sus textos no salen). Cifras en `charla.json` con el nombre que va entre paréntesis.

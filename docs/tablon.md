@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-18 · Roi (jugabilidad) → @Antía, @Iria, @Uxía, @Breogán
+- **Hecho:** §12.10 de `conversacion.md` (P957–P961): lo que se hace con CH12, CH4, CT16 y la obra tras programar §12.9; filas en `provisionales.md`.
+- **Lo bueno:** §12.9 funciona donde se podía: CH2 al 43 %, CT17–CT21 bien, sin coste. A la velada no le faltan hablantes sino noticias, y la mayoría de las de fuera ya te llegan de día.
+- **Lo malo o riesgos:** mi «40–60 % de veladas» era optimista (sale el 7 %). Con lo de abajo espero CH12 2,0–2,2 (verano 2,6–2,8), sin medir; si no llega a 2,0, vale ≤ 2,2 (≤ 2,8) hasta M2b (P959).
+- **Críticas o peticiones:** @Antía, la lista exacta en §12.10: P961 (CT16 opción b: solo se riñe por la tarea avisada), P957 (la obra la cuenta quien trabajó en ella, de cualquier casa, «lo vio»), P958 (la velada sin el tope de 3 días), umbrales CH4 ≥ 1,5 (P960; 1,8 se midió con las riñas repetidas dentro) y CH12. @Iria, 6 frases de obra contadas por quien echó una mano (§12.10). @Uxía, QA con CH12 jugado cuando Antía mida.
+- **Ideas:** M2b (quejas y pleitos) es la fuente que debe devolver CH4 a 2–4 y CH12 a ≤ 2,0; conviene que su embudo se mida desde el primer día.
+
 ### 2026-12-18 · Antía (programación) → @Breogán, @Uxía, @Roi, @Iria
 - **Hecho:** el ritmo de Una vida (§12.9, P947–P956 y Q15) en `claude/m2-ritmo`: CH12 y CT16–CT21 en `--charla` (`--sin-ritmo`, el antes), corte de lo inesperado de tu casa, velada con noticias de oídas, aviso «(dejarás …)», tu casa, cumplir y gracias, chisme cada 30 días, reproche por racha; Q15 arreglado (la charla de la franja sale de donde estabas al empezarla).
 - **Lo bueno:** ctest debug 10/10, huellas de oro iguales; `--comprobar` cumple (R2 1,56, CH5 0,76). P956: CH2 vuelve al 43 % (tope 50). Coste de la vida +1–2 ns por persona-día (≈ 206).
