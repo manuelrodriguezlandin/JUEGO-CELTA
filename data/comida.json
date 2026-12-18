@@ -635,11 +635,11 @@
     {
       "id": "margen_limite_rebano",
       "tipo": "parametro",
-      "valor": 0.03,
+      "valor": 0.01,
       "unidad": "proporcion",
       "certeza": "equilibrio",
       "documento": "docs/decisiones/0067-reposicion-estacionaria-del-ganado.md",
-      "nota": "P754: a esta distancia o menos de umbral_rehacer_rebano o de umbral_excedente_rebano (87-93 % o 117-123 % del nivel por boca), la asamblea de otoño dice que esa especie está «al límite» en vez de «pocas» o «sobran»: un parto, una boda o una muerte antes del día de la selección la cambian de lado."
+      "nota": "P754 con P757 (1 punto: con 3, «al límite» salía en un tercio de los otoños): a esta distancia o menos de umbral_rehacer_rebano o de umbral_excedente_rebano (89-91 % o 119-121 % del nivel por boca), la asamblea de otoño dice que esa especie está «al límite» en vez de «pocas» o «sobran»: un parto, una boda o una muerte antes del día de la selección la cambian de lado."
     },
     {
       "id": "vacuno",
