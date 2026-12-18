@@ -537,6 +537,26 @@ Siguen cumpliendo los de antes: R1 (8–20 al año), CH6–CH11, AY1–AY7, CE1�
 - P957, `obra_sin_material` dicho por quien estuvo allí: «En lo de {casa} nos quedamos parados: no había {material}.», «Hoy en la obra de {casa} faltó {material}.»
 - P957 en la velada, entrada de quien lo vio (no de oídas): «Hoy he estado en la obra de {casa}.» (Que `{casa}` sea la forma con que se nombra a una casa en el banco, «los de {cabeza}» o la que diga Iria.)
 
+**Frases de Iria (18-12-2026, P957; para el banco, §4 y §14):**
+
+Cómo se nombra a la otra casa: con **`{los_de}`** («los de Camalus»), no con `{casa}`. Hoy `talk_text.cpp` rellena `{casa}` como «la casa de X», y «la obra de {casa}» o «lo de {casa}» daría «la obra de la casa de Camalus» o «lo de la casa de Camalus»; «la obra de los de Camalus» es como se dice en el campo. Si la obra resulta ser de la casa de tu persona, el código ya da «los de tu casa», que vale. Quien habla no es de la casa: nada de «hemos» ni «nuestra»; lo que se hizo es de ellos («les», «tienen»), y quien habla solo dice lo que vio o hizo él.
+
+4a `obra_tarea_hecha`, dicho por quien echó una mano (*solo si quien habla no es de la casa y trabajó ese día en esa obra; grado `lo_vio`*):
+1. «He estado echando una mano a {los_de}: ya tienen {parte}.»
+2. «{los_de} ya tienen {parte}. Les queda {falta}.»
+3. «La obra de {los_de} va saliendo. Hoy se acabó con {parte}.»
+
+4g `obra_falta_material`, dicho por quien estuvo allí (*mismas condiciones*):
+4. «Fui a echar una mano a {los_de}, pero no se pudo hacer nada: no había {material}.»
+5. «Hoy en la obra de {los_de} no había {material}. Así no avanzan.»
+
+`velada_entrada` (§14), entrada de quien lo vio (*solo si quien habla trabajó ese día en esa obra; no es de oídas*):
+6. «Hoy he estado en la obra de {los_de}.»
+
+Notas: `{material}` va siempre tras «no había», que no concuerda en número («no había varas», «no había barro»). Ninguna lleva «tú»: no se dirigen a tu persona más que como oyente. Sin anacronismos: la obra es la cabaña de postes, varas y barro del tema 4 [R, biblia `arquitectura-y-yacimientos.md`].
+
+**Veredicto de Iria:** visto bueno histórico y de habla a P957 con estas seis frases y `{los_de}` como nombre de la otra casa; ningún veto.
+
 ## 13. Umbrales de las condiciones (Roi, 18-12-2026; P785–P792)
 
 **Estado de cada una:** **hay** (el dato existe hoy en el núcleo), **nuevo en M2** (lo crea M2 en la vida), **derivado** (falta un dato derivado pequeño en otro sistema, §12.3), **sin dato aún** (mientras tanto, la condición es siempre falsa; el validador la acepta y sus textos no salen). Cifras en `charla.json` con el nombre que va entre paréntesis.
