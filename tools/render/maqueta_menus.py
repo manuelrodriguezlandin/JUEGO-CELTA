@@ -48,6 +48,7 @@ IMAGES["ilus-vecinos"] = "v5/ilus-vecinos.jpg"   # v6 (0060): the comarca with i
 IMAGES["ilus-laguna"] = "v5/ilus-laguna-conocida.jpg"   # v10 (P941): the laguna once seen, a patch (mapa_ilustrado.py --laguna)
 # v11 (0072): the cloud banks round the plates (menus_mapa.py) are out since the second round (the director did not
 # like them): the plates have frames drawn in the page (&marco=a|b|c). docs/maquetas/menus/v11/ stays as it was.
+# v13 (0072, 3rd round): no frames; three ways for the start plate (&portada=1|2|3, default 1: full bleed), done in the page.
 # v12 (0072, 2nd round): the map's layer filter; what is drawn into the sheet comes off with patches (mapa_capas.py)
 for _v in ("comarca", "vecinos", "cerca"):
     for _c in ("caminos", "rios", "ambos"):

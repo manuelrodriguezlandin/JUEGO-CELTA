@@ -135,6 +135,12 @@ const shots = [
   ['104-marco-a-dintel', 'S1&marco=a'],
   ['105-marco-b-lamina', 'S1&marco=b'],
   ['106-marco-c-torques', 'S1&marco=c'],
+  // v13 (0072, 3rd round): three ways for the start plate with no frame (the default is 1), and the pause and settings with it
+  ['110-portada-1-a-sangre', 'S1&portada=1'],
+  ['111-portada-2-aguada', 'S1&portada=2'],
+  ['112-portada-3-tinta-a-color', 'S1&portada=3'],
+  ['113-pausa-por-defecto', 'S10a'],
+  ['114-ajustes-por-defecto', 'S4'],
   ['107-capas-lista', 'S22&capas=1'],
   ['108-capas-quitadas-vecinos', 'S22&vec=1&capas=1,-caminos,-rios,-cuentan,-senales'],
   ['109-capas-solo-terreno', 'S22&capas=-castros,-zonas,-rastros,-cuentan,-leyenda'],

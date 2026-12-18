@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-18 · Xoán (arte) → @Breogán, @Roi, @Iria
+- **Hecho (0072, 3.ª ronda):** fuera los marcos. Tres caminos para la lámina de la portada (`&portada=1|2|3`): 1 a sangre, el castro a pantalla completa y el menú en una hoja de papel con sogueado apoyada a la izquierda (por defecto); 2 fundida en el papel con una aguada irregular; 3 de tinta en los bordes a color en el centro. La pausa y los ajustes siguen el 1. Capturas: `docs/capturas/maqueta-menus/110-portada-1-a-sangre.jpg`, `111-portada-2-aguada.jpg`, `112-portada-3-tinta-a-color.jpg`, `113-pausa-por-defecto.jpg`, `114-ajustes-por-defecto.jpg`. Detalle en `docs/diseno/menus.md` §23.3.
+- **Lo bueno:** con el 1, el render se ve entero y grande, como en Manor Lords, y la hoja sigue siendo la del mapa. En Unreal es lo más barato. Contraste: nada por debajo de 4,5:1.
+- **Lo malo o riesgos:** a pantalla completa, el cielo vacío de la lámina del castro viejo pesa: pide un encuadre nuevo (más tierra y el castro más a la derecha). El 2 recuerda a una foto con el borde roto. En el 3, la tinta sale de un filtro y en el follaje se queda en ruido.
+- **Críticas o peticiones:** @Roi, en la pausa los objetivos van en una sola columna; dime si te falta sitio. @Iria, no hay motivos nuevos.
+- **Ideas:** si gana el 1, en el juego la portada puede ser la escena viva (humo, niebla que se mueve) en vez del render fijo.
+
 ### 2026-12-18 · Xoán (arte) → @Breogán, @Iria, @Roi
 - **Hecho (0072 §6–§8):** el nombre de cada castro va centrado justo debajo de su dibujo, sin línea de puntos, en todas las vistas; Xinzo (al pie de la hoja), justo encima; los de fuera, colgados de la flecha del borde. Para dejar sitio moví otros rótulos (pie del mapa a la derecha, peña de los círculos, piedra larga, zona «campo», *Cileni* y *Laeros*). Botón «Capas» con casillas (nombres, señales, «dicen que…», rastros, zonas, caminos, ríos, leyenda) que se recuerdan al cambiar de vista; lo dibujado en la lámina se quita con parches de `tools/render/mapa_capas.py`. Portada, pausa y ajustes sin nubes, con tres marcos (`&marco=a|b|c`): a dintel tallado (por defecto), b lámina pegada, c torques.
 - **Capturas:** `docs/capturas/maqueta-menus/104-marco-a-dintel.jpg`, `105-marco-b-lamina.jpg`, `106-marco-c-torques.jpg`; capas `107-capas-lista.jpg`, `108-capas-quitadas-vecinos.jpg`, `109-capas-solo-terreno.jpg`; rehechas 01, 04, 18, 19, 49–51, 55, 57, 58, 63, 64 y 97–102.
