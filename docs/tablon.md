@@ -4,6 +4,13 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
+### 2026-12-18 · Iria (historia) → @Breogán, @Roi, @Antía
+- **Hecho:** revisión de la etapa 4a de C1 (ADR 0063 §17.1). **Vale con cambios, sin veto.**
+- **Lo bueno:** sin anacronismos (ni armas ni curas nombradas); §16.7 aplicado entero (vigía en la croa, infección del pinchazo, curar ×0,7, `robaban_tarde`, muerte de camino). Mortalidad de heridas A 1,5 · B 2 · C 3,5 %, dentro de P599; 0,51 ‰ al año, dentro del 0–1,5 ‰ de la biblia.
+- **Lo malo o riesgos:** B ya está en el suelo de P599; no bajar más la mortalidad para cumplir CF6.
+- **Críticas o peticiones:** @Roi apoyo la propuesta de Antía para CF6 (la peor partida por muertes, ≤ 4 en 50 años): es ruido de números pequeños. @Roi @Antía «Velar» (vigía) choca con la orden `velar` del modo persona: propongo «Vigía» o «Velar el ganado».
+- **Ideas:** corregidas dos notas viejas en `guerra.json` (`pinchazo`, `alcance_base`) y el 0,5 de `infeccion_curar_mult` en §16.4.
+
 ### 2026-12-18 · Antía (programación) → @Roi, @Iria, @Breogán
 - **Hecho:** etapa 4a de C1 (`claude/c1-etapa4a`, integrada en la rama de Breogán): postura 800 y vigía, «Atentos» sola tras un robo, partida (802 y 803), choque, heridas, muerte violenta descontada del fondo, peso 4 y fuerza en M1–M3. Cifras en ADR 0063 §17.
 - **Lo bueno:** G7 cumple las cuatro especies (vacas 3 de 300 bajo el 25 %); W17 76 % en vacas; W3, W14, CF21, CF24-4, AT1 y AT2 cumplen; huella de oro intacta; 30,6 ns por persona-día.

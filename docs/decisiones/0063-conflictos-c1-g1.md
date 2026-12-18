@@ -376,7 +376,7 @@ Medido con los dos cambios de datos puestos a mano en una copia (sin tocar el n�
 
 ### 16.3 Datos
 
-- **`guerra.json`, al final y con su gemela del validador:** `alcance_lejos` 0,25 y `alcance_lejos_minutos` 120; `juntar_retraso` 1 y `juntar_defecto` 5; `peligro_lejos_minutos` 90; `pelear_minimo` 0,8; `animo_asalto` 0,2, `animo_azar` 0,2, `herida_asalto` 0,06 y `herida_asalto_tope` 2; `atentos_auto_dias` 45; `infeccion_curar_nivel` 5 y `infeccion_curar_mult` 0,5; `muerte_dias_min` 1 y `muerte_dias_max` 7; `muerte_camino` 0,2; `alcance_cerca_minutos` 45 y `alcance_cerca_mult` 0,5 (§16.8). **Cambian (§16.8):** el `pinchazo` con `infeccion` 0,15, `infeccion_dias` 1,5 y `secuela_infectada` 0,35; la nota de `atentos` («se recoge antes y sale más tarde, y no se queda en el monte»). **Cambian:** `alcance_base` 0,8 → 0,6 y `alcance_franja` 0,2 → 0,25; `alcance_minutos_punto` se queda sin uso (los códigos no se quitan). Todos de equilibrio.
+- **`guerra.json`, al final y con su gemela del validador:** `alcance_lejos` 0,25 y `alcance_lejos_minutos` 120; `juntar_retraso` 1 y `juntar_defecto` 5; `peligro_lejos_minutos` 90; `pelear_minimo` 0,8; `animo_asalto` 0,2, `animo_azar` 0,2, `herida_asalto` 0,06 y `herida_asalto_tope` 2; `atentos_auto_dias` 45; `infeccion_curar_nivel` 5 y `infeccion_curar_mult` 0,5 (0,7 tras §16.8, P781); `muerte_dias_min` 1 y `muerte_dias_max` 7; `muerte_camino` 0,2; `alcance_cerca_minutos` 45 y `alcance_cerca_mult` 0,5 (§16.8). **Cambian (§16.8):** el `pinchazo` con `infeccion` 0,15, `infeccion_dias` 1,5 y `secuela_infectada` 0,35; la nota de `atentos` («se recoge antes y sale más tarde, y no se queda en el monte»). **Cambian:** `alcance_base` 0,8 → 0,6 y `alcance_franja` 0,2 → 0,25; `alcance_minutos_punto` se queda sin uso (los códigos no se quitan). Todos de equilibrio.
 - **`conflictos.json`, al final:** desenlace `recuperado` (sin reparto: no sale en M1–M3; recelo 10, o 40 con choque); factores `hablado` (arreglo ×2), `robaban` (compensación ×0,3, se apaga ×2; solo con retraso 0) y `robaban_tarde` (×0,6, se apaga ×1,5); `fama_fuerza` 1,25, `fuerza_ventaja` 1,5, `fuerza_fuerte_a` 3 y `fuerza_fuerte_bc` 8; `violencia_fondo_hombres` 0,0015 y `violencia_fondo_resto` 0,0001. Todos de equilibrio.
 - **`actividades.json`, al final:** `vigilar_noche` (velada, `croa`, junto al encierro) y `perseguir` (mañana y tarde, `fuera`); su `dureza` en `necesidades.json` (baja y alta). **`habilidades.json`:** `perseguir` practica caza (como cazar).
 - **Ya están:** posturas, papeles, heridas con secuela e infección, `violencia_a/b/c`, `compensacion_4`, `fuerza_queja`, `fuerza_ambas`, `asustar_*`, `hablar_devuelven`, `asaltos_max`, `sorpresa`, `caza_*`, `huida_*`, `salir_ya_*`, `partida_max`, `pedir_*`.
@@ -505,6 +505,31 @@ No hizo falta tocar `atentos_auto_dias` ni `alcance_base`: G7 y W17 cumplen con 
 2. **W10 y los heridos de CF27 tiran en contra.** Con huida al tercio de heridos, en un lado de 2 la primera herida ya es «la mitad». Maqueta del choque (Python): `animo_asalto`/`herida_asalto` 0,2/0,06 → W10 83 % y 0,93 heridos; 0,2/0,08 → 78 % y 1,16; 0,25/0,08 → 82 % y 1,0 (en el núcleo da unos 5 puntos menos de W10). Opciones: (a) CF27 con 0,8–3 heridos por choque; (b) W10 contando solo lados de 3 o más; (c) subir las dos cosas (0,25/0,08) y aceptar W10 ≈ 76 %. Recomiendo (a).
 3. Choque en el 59–61 % de los alcanzados (pide 30–60): `pelear_minimo` 0,8 → 0,9 lo bajaría; no lo he tocado.
 4. A 50 años, los criterios de la 3b que se juzgan a 10 dan CF2 (herencia 8,9 %, lindes B 24 %), CF25 (hambre ×1,38) y CF23 31 %; a 10 años, todos cumplen.
+### 17.1 Revisión de Iria (historia, 18-12-2026)
+
+**Veredicto: vale con cambios, sin veto.** No hay anacronismos para un castro del s. III a. C.: ni armas (los datos no nombran ninguna; la herida no dice con qué, §16.7 punto 5), ni curas (solo la habilidad `curar` como rebaja de la infección, sin remedios concretos), ni términos de otra época. Lo de §16.7 que tocaba a la 4a está aplicado tal como lo aceptó Roi (P778–P784). Todo sigue siendo **[RECONSTRUCCIÓN]** o equilibrio; las etiquetas `certeza: equilibrio` de lo nuevo son correctas, porque ningún número sale de una fuente.
+
+| Punto | Veredicto | Motivo |
+|---|---|---|
+| Mortalidad de las heridas: A 1,5 %, B 2 %, C 3,5 % | Vale | Dentro de los márgenes de P599 (1–4, 2–5, 3–7 %); B queda en el suelo, así que no se puede bajar más sin una decisión nueva. Resultado: 0,51 ‰ al año de media, dentro del rango de la biblia (0–1,5 ‰, central 0,4 ‰; `crisis-demograficas.md` §4, `cooperacion-y-conflicto.md` tabla), algo por encima del central: aceptable, porque el 0,4 es [RECONSTRUCCIÓN] débil |
+| `violencia_fondo_*` (1,5 ‰ hombres de 16–45; 0,1 ‰ el resto) | Vale | Cuadra con el 0,4 ‰ de la población entera (≈ 20 % de hombres de 16–45 × 1,5 ‰ + el resto × 0,1 ‰ ≈ 0,38 ‰) y con el techo de 1,5 ‰ de la biblia |
+| CF6 «ninguna partida > 1,5 ‰» (§17, punto 1 para Roi) | Apoyo la propuesta de Antía | Con ~30 personas, 3 muertes en 50 años ya pasan el techo: es ruido de números pequeños, no un castro irreal. Juzgar la peor partida por muertes (≤ 4 en 50 años) es históricamente equivalente. Lo que **no** apoyaría es bajar más la mortalidad para cumplirlo |
+| Vigía (`vigilar_noche`, 12+ años, en `croa`) | Vale | P778 aplicado: junto al encierro. Ningún menor de 12 vela; los de 12–15, solo de vigía, nunca en la partida (contenido) |
+| Persecución (`perseguir`, 16+, de hombres) | Vale | [RECONSTRUCCIÓN] por analogía (Tácito, *Germ.* 7; César, *BG* VI 23), como en §16.7 punto 2a |
+| Infección del pinchazo 15 %, ×1,5 días, secuela 35 % (P780); quien cura ×0,7 (P781) | Vale | Lo que pedí en §16.7 1c y 1d; ×0,7 cuadra con la rebaja del 30 % de `salud-medicina-y-curacion.md` |
+| `robaban` y `robaban_tarde` | Vale | Analogía de las XII Tablas (VIII) bien citada como analogía romana, no como derecho del Noroeste |
+| `alcance_base` 0,6, `alcance_franja` 0,25, `alcance_lejos` 0,15 | Vale | Equilibrio sin fuente posible; el alcance con retraso sigue siendo bajo, coherente con 2c y 2d de §16.7 |
+| `practica_perseguir` con la mezcla de la caza | Vale (técnico) | Seguir un rastro sí se parece a cazar; que enseñe «lazos» es un atajo técnico, no histórico. El códice no debe decir que perseguir enseña a poner lazos |
+
+**Corregido por mí (solo texto):**
+1. `guerra.json`, nota del `pinchazo`: seguía diciendo que solo el corte se infecta; ahora explica P780 y que la muerte del reparto ya incluye la infección.
+2. `guerra.json`, nota de `alcance_base`: decía «80 %» con el valor ya en 0,6.
+3. Este ADR, §16.4: `infeccion_curar_mult` figuraba como 0,5; anotado el 0,7 de P781.
+
+**Para Roi y Antía (baja):** el nombre visible de `vigilar_noche` es «Velar», la misma palabra que la orden `velar` del modo persona (pasar la noche en vela). Propongo «Vigía» o «Velar el ganado» para que el jugador no los confunda; no lo cambio yo por si alguna prueba lee el nombre.
+
+**Para el códice:** las heridas, la infección y la muerte de camino, como [RECONSTRUCCIÓN] sin paleopatología castreña; la frase de §16.7 sobre las XII Tablas; y que la cifra de muertes violentas es una hipótesis débil (0,4 ‰, rango 0–1,5 ‰).
+
 ## 18. QA 1 de la 3b: decisiones (Roi, 18-12-2026; provisionales P800–P809)
 
 Sobre el informe de Uxía (`docs/qa/qa1-conflictos-dentro.md`, C1–C13). El ritmo general (unas 8 líneas al año) y las frases funcionan; lo que falla es que **lo grave llega sin escalera** y que **dos cadenas se realimentan** (pelea → injuria → pelea, y el mismo pastor). Todo es detalle sobre provisionales míos (P722–P733): ninguna pregunta al director. **Todo sin medir**; los objetivos van en §18.3.

@@ -224,7 +224,7 @@
       "secuela_infectada": 0.35,
       "certeza": "equilibrio",
       "documento": "docs/diseno/guerra.md",
-      "nota": "Un pinchazo: en cama; la muerte por herido va en conflictos.json (violencia). Días de conflictos.md §5.6 y guerra.md §7.1 (P469); rendimiento e infección, confirmados por Roi (P665). Secuela para siempre al curarse (cojera, mano torpe, pecho flojo; matiz 2a de 0058): corte 5 % (15 % infectado), pinchazo 20 % (Roi, P666; se usa en la etapa 4). Infección del corte (P665): los días ×2 y en cama la primera semana; no añade muertes."
+      "nota": "Un pinchazo: en cama; la muerte por herido va en conflictos.json (violencia). Días de conflictos.md §5.6 y guerra.md §7.1 (P469); rendimiento e infección, confirmados por Roi (P665). Secuela para siempre al curarse (cojera, mano torpe, pecho flojo; matiz 2a de 0058): corte 5 % (15 % infectado), pinchazo 20 % (35 % infectado; Roi, P666, P780). Infección del pinchazo (P780): 15 %, más que el corte porque una herida de punta se infecta más; los días ×1,5 (ya guarda cama); no añade muertes: la muerte del reparto (conflictos.json) ya la incluye, y el códice lo dice. [RECONSTRUCCIÓN]: no hay paleopatología castreña de heridas (salud-medicina-y-curacion.md §1.1)."
     },
     {
       "id": "ladrones_min",
@@ -368,7 +368,7 @@
       "valor": 0.6,
       "certeza": "equilibrio",
       "documento": "docs/diseno/guerra.md",
-      "nota": "Alcanzar a los ladrones saliendo ya (80 %, P608)."
+      "nota": "Alcanzar a los ladrones saliendo ya: 80 % en P608, 60 % desde la etapa 4a (§16.1.4; más alcance_lejos con un vecino lejano). Equilibrio: no hay fuente de cómo se perseguía un robo en el Noroeste (ADR 0063 §16.7)."
     },
     {
       "id": "alcance_franja",
