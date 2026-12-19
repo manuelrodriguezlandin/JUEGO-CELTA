@@ -188,7 +188,8 @@ Va en orden de prioridad. Lo que no dé tiempo pasa a la jornada siguiente.
      - **El portátil:** un i7 con una gráfica floja, según el director. Mide qué tarjeta es y ajusta la calidad.
      - **Ramas abiertas al mudarse:**
        - `claude/conflictos-4b-texto`: **Antía sigue terminándola en la nube** (la sesión de Breogán en la nube, `claude/vigilant-euler-9wrezh`, sigue abierta hasta integrarla en main). No la retomes en el portátil: espera a verla en main o a que aquí ponga que la nube la dejó. Sube su trabajo a la rama a menudo.
-       - **Dos sesiones a la vez, sin pisarse:** la nube solo toca la 4b y lo que haga falta para integrarla; el portátil, la instalación, Unreal y lo siguiente de la lista. Antes de subir a main, `git fetch` y juntar (los conflictos del tablón con `tools/estudio/`).
+       - **Director (19-12, noche): «seguid trabajando en el proyecto, luego vemos lo del Unreal».** No se le vuelve a pedir nada de instalación ni de Unreal hasta que él lo saque. **La nube sigue con todo el proyecto completo** (la lista de abajo, salvo U1); el portátil, si sigue abierto, solo instala y prueba Unreal, sin tocar `sim/`, `data/` ni `docs/diseno/`.
+       - **Dos sesiones a la vez, sin pisarse:** lo de arriba. Antes de subir a main, `git fetch` y juntar (los conflictos del tablón con `tools/estudio/`).
        - Las demás ramas de este 19-12 ya están en main.
      - **Pendiente, en este orden:**
        1. La 4b en el texto (W12, W15, W16, `robo.txt`): la termina la nube (ver arriba).
