@@ -280,6 +280,7 @@ bool World::load_unchecked(std::span<const std::byte> data) {
             return false;
         }
     }
+    for (const auto& system : systems_) system->after_load(*this);
     return true;
 }
 

@@ -972,6 +972,7 @@ void TextGame::mountain_test_hook(const std::string& command, std::span<const st
         return;
     }
     mountain_->set_field_for_test(world_, *field, who[0], static_cast<std::int32_t>(*days));
+    real_bytes_day_ = -1;  // the world changed outside the queue: the next copy is taken again
     out << "(pruebas) El campo de " << mountain_house(who[0]) << " lleva " << *days
         << " días sin trabajo: " << field_word(mountain_->field_stage(world_, mountain_->fields()[*field]))
         << " (cambia el mundo fuera de las órdenes: la partida no se repite desde ellas).\n";

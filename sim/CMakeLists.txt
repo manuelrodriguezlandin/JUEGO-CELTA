@@ -355,6 +355,17 @@ if(GALSIM_BUILD_TESTS)
         -DTEXTO_OPTS=
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_guardar.cmake)
 
+    # RB1 (ADR 0063 §20.8, Q1 of the QA 1 of the 4b in the text): the day of
+    # the chase lived with «llevar» tells the same chase as the parte, and the
+    # hash is that of robo.txt.
+    add_test(NAME texto_robo_llevar
+      COMMAND ${CMAKE_COMMAND}
+        -DTEXTO=$<TARGET_FILE:galsim_texto>
+        -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/robo_llevar.txt
+        -DBASE=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/robo.txt
+        -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_robo_llevar
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_robo_llevar.cmake)
+
     # The larder in sight (ADR 0076, E-M12): the year of un_ano.txt looking at
     # the larder every season ends with the same hash as without looking; and
     # repeated from its orders as texto_repeticion does.

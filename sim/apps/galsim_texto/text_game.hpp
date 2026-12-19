@@ -370,6 +370,8 @@ private:
     };
     const PartySeen* party_seen(std::int64_t theft_day, PersonId leader) const;
     void note_parties();
+    std::vector<PersonId> party_went(const World& w, const AgendaSystem& agenda, PersonId leader,
+                                     const std::vector<PersonId>& hint) const;
     // W15: the stop of a theft (a party to prepare for tomorrow; with
     // `forced`, also a theft nobody can go after, P1084: only «seguir» and
     // «seguir hasta aviso»), and the steps of El común that end on it: days
@@ -515,6 +517,7 @@ private:
     CastroSetup copy_systems_;
     std::vector<std::byte> real_bytes_;   // World::save of the real world (cached for its day)
     std::int64_t real_bytes_day_ = -1;
+    std::size_t real_bytes_orders_ = 0;  // orders in the queue when real_bytes_ was taken (Q1)
     std::array<Fixed, 3> copy_levels_{};  // the led person's level at the start of each slot
     NeedsSystem::Exposure copy_exposure_{};
     std::size_t copy_events_from_ = 0;    // the copy's events of the day lived start here

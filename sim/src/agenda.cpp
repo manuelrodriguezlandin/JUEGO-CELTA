@@ -2739,7 +2739,10 @@ std::uint8_t AgendaSystem::rain_moved(PersonId id, std::size_t slot) const noexc
 }
 
 void AgendaSystem::rebuild_households(const World& world) {
-    if (!enabled_ || planned_day_ != world.days_elapsed()) return;
+    if (!enabled_ || planned_day_ != world.days_elapsed()) {
+        household_.clear();  // nothing of another world or day (kNobody until the next plan)
+        return;
+    }
     // As plan_today: each house is named by its first living member with a home.
     const std::vector<PersonId> house_of = provisional_households(world, data_.params, demography_, planned_day_);
     const std::span<const Person> all = world.people().all();

@@ -677,13 +677,46 @@ const TextGame::PartySeen* TextGame::party_seen(std::int64_t theft_day, PersonId
     return nullptr;
 }
 
+// Who did «perseguir» in the day planned by `agenda` (of `w`): the leader
+// first, then in the order of `hint` (the party prepared at the stop), then by
+// id. One definition for the parte (note_parties) and the night of the day
+// lived (the copy), so both name the same people (QA 1 of the 4b, Q1 and Q8).
+std::vector<PersonId> TextGame::party_went(const World& w, const AgendaSystem& agenda, PersonId leader,
+                                           const std::vector<PersonId>& hint) const {
+    std::vector<PersonId> went;
+    const AgendaData& data = agenda.data();
+    const Activity* chase = data.find_activity("perseguir");
+    if (chase == nullptr) return went;
+    const auto code = static_cast<std::uint8_t>(chase - data.activities.data());
+    for (const PersonId id : w.people().living()) {
+        if (w.people().all()[id - 1].home != castro_) continue;
+        for (std::size_t slot = 0; slot < agenda_code::kEvening; ++slot) {
+            const SlotPlan* plan = agenda.plan(id, slot);
+            if (plan != nullptr && plan->activity == code) {
+                went.push_back(id);
+                break;
+            }
+        }
+    }
+    std::vector<PersonId> ordered;
+    if (std::find(went.begin(), went.end(), leader) != went.end()) ordered.push_back(leader);
+    for (const PersonId id : hint) {
+        if (id != leader && std::find(went.begin(), went.end(), id) != went.end()) ordered.push_back(id);
+    }
+    for (const PersonId id : went) {
+        if (std::find(ordered.begin(), ordered.end(), id) == ordered.end()) ordered.push_back(id);
+    }
+    return ordered;
+}
+
 // After every day stepped with the war on: the parties prepared tonight (the
 // default ones) and, the day they are out, who really went (the agenda's
 // perseguir, which an order 802 or a «sí» to asking to go may have changed).
+// A party is kept until its parte was shown (a «seguir» of months shows it late).
 void TextGame::note_parties() {
     if (conflicts_ == nullptr || !conflicts_->defence_on() || agenda_ == nullptr) return;
     const std::int64_t today = world_.days_elapsed();
-    std::erase_if(parties_, [today](const PartySeen& p) { return p.theft_day < today - 60; });
+    std::erase_if(parties_, [this](const PartySeen& p) { return p.theft_day + 1 < reported_until_; });
     for (const Chase& c : conflicts_->chases()) {
         if (c.theft_day != today) continue;
         PartySeen p;
@@ -702,35 +735,13 @@ void TextGame::note_parties() {
             seen = &p;
         }
     }
-    const AgendaData& data = agenda_->data();
-    const Activity* chase = data.find_activity("perseguir");
-    if (out_today != 1 || chase == nullptr) return;
-    const auto code = static_cast<std::uint8_t>(chase - data.activities.data());
-    std::vector<PersonId> went;
-    for (const PersonId id : world_.people().living()) {
-        if (world_.people().all()[id - 1].home != castro_) continue;
-        for (std::size_t slot = 0; slot < agenda_code::kEvening; ++slot) {
-            const SlotPlan* plan = agenda_->plan(id, slot);
-            if (plan != nullptr && plan->activity == code) {
-                went.push_back(id);
-                break;
-            }
-        }
-    }
-    if (went.empty()) return;
+    if (out_today != 1) return;
     // The leader (of the event 63, recorded tonight) first, then in the order chosen.
     for (const Event& e : world_.events().between(today, today)) {
         if (e.kind == event_kind::kChase && e.subject != 0) seen->leader = static_cast<PersonId>(e.subject);
     }
-    std::vector<PersonId> ordered;
-    if (std::find(went.begin(), went.end(), seen->leader) != went.end()) ordered.push_back(seen->leader);
-    for (const PersonId id : seen->members) {
-        if (id != seen->leader && std::find(went.begin(), went.end(), id) != went.end()) ordered.push_back(id);
-    }
-    for (const PersonId id : went) {
-        if (std::find(ordered.begin(), ordered.end(), id) == ordered.end()) ordered.push_back(id);
-    }
-    seen->members = std::move(ordered);
+    std::vector<PersonId> went = party_went(world_, *agenda_, seen->leader, seen->members);
+    if (!went.empty()) seen->members = std::move(went);
 }
 
 // W15 (§16.2.4): a theft against us tonight with a party to prepare stops
@@ -912,10 +923,17 @@ std::string TextGame::war_event_line(const Event& e, const ConflictSystem* from,
                        (chase_code::chase_delay_of(e.value) >= 2 ? "por la tarde" : "a media mañana") + ". ";
             } else {
                 std::vector<std::string> names;
-                if (const PartySeen* p = party_seen(e.day - 1, static_cast<PersonId>(e.subject)); p != nullptr) {
-                    for (const PersonId id : p->members) {
-                        if (id != static_cast<PersonId>(e.subject)) names.push_back(unique_name(id));
-                    }
+                std::vector<PersonId> party;
+                if (lived != nullptr && copy_systems_.agenda != nullptr && lived->days_elapsed() == e.day) {
+                    // The night of the day lived: who went in the copy (Q1, Q8).
+                    const PartySeen* p = party_seen(e.day - 1, kNobody);
+                    party = party_went(*lived, *copy_systems_.agenda, static_cast<PersonId>(e.subject),
+                                      p != nullptr ? p->members : std::vector<PersonId>{});
+                } else if (const PartySeen* p = party_seen(e.day - 1, static_cast<PersonId>(e.subject)); p != nullptr) {
+                    party = p->members;
+                }
+                for (const PersonId id : party) {
+                    if (id != static_cast<PersonId>(e.subject)) names.push_back(unique_name(id));
                 }
                 line = leader + " salió tras ellos con " + (names.empty() ? std::string("los suyos") : join(names)) + ". ";
             }

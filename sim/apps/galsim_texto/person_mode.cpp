@@ -211,9 +211,12 @@ bool TextGame::rebuild_copy() {
             return false;
         }
     }
-    if (real_bytes_day_ != world_.days_elapsed()) {
+    // The cache is for a day and a queue: an order given after the last copy
+    // (the 802 of the theft stop, QA 1 of the 4b in the text, Q1) must be in it.
+    if (real_bytes_day_ != world_.days_elapsed() || real_bytes_orders_ != world_.orders().all().size()) {
         real_bytes_ = world_.save();
         real_bytes_day_ = world_.days_elapsed();
+        real_bytes_orders_ = world_.orders().all().size();
     }
     if (!copy_->load(real_bytes_)) return false;
     for (const OrderRequest& r : decisions_) (void)copy_->submit_order(r);
