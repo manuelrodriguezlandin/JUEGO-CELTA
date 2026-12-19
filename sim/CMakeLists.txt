@@ -296,15 +296,17 @@ if(GALSIM_BUILD_TESTS)
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_mando_guardar
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_guardar.cmake)
 
-    # The mountain that comes back (ADR 0075, M1a): a year of fields, patches
-    # and paths; repeated from its orders and saved, quit and loaded halfway.
+    # The mountain that comes back (ADR 0075, M1a and M1b): a year of fields,
+    # patches and paths, a path opened and two burns of the castro's mountain
+    # (one «mañana», one «el primer día bueno»); repeated from its orders and
+    # saved, quit and loaded halfway.
     add_test(NAME texto_monte
       COMMAND ${CMAKE_COMMAND}
         -DTEXTO=$<TARGET_FILE:galsim_texto>
         -DGALSIM=$<TARGET_FILE:galsim_cli>
         -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/monte.txt
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_monte
-        "-DNEEDLES=EL MONTE · Castrolandín;el sitio: ;Pasto: ;Se han tapado de hierba las sendas;Campos:"
+        "-DNEEDLES=EL MONTE · Castrolandín;el sitio: ;Pasto: ;Se han tapado de hierba las sendas;Campos:;Ya está abierta la senda del regato;Se quemó el monte del castro. El humo se vio desde todo el valle;quemado: aún negro"
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_repeticion.cmake)
     add_test(NAME monte_guardar
       COMMAND ${CMAKE_COMMAND}

@@ -234,6 +234,9 @@ CastroSetup add_castro_systems(World& world, const CastroData& data) {
     setup.zones->set_mountain(setup.mountain);
     setup.agenda->set_mountain(setup.mountain);
     setup.food->set_mountain(setup.mountain);
+    // M1b: the 114 of the shared mountain (the assembly asks, the mountain reads the votes).
+    setup.mountain->set_assembly(setup.assembly);
+    setup.assembly->set_mountain(setup.mountain);
     return setup;
 }
 

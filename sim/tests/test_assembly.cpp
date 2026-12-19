@@ -81,7 +81,7 @@ AssemblyLoadResult parse_text(const std::string& text) {
 
 TEST_CASE("asamblea.json loads with the catalogue of the design") {
     const AssemblyData data = real_data();
-    CHECK(data.proposals.size() == 13);
+    CHECK(data.proposals.size() == 14);  // 100-112 and the mountain's 114 (M1b)
     CHECK(data.phrases.size() == 23);
     CHECK(data.params.proposals_per_assembly == 3);
     CHECK(data.params.inertia == Fixed::lit(0.0));

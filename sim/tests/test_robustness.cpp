@@ -958,6 +958,47 @@ TEST_CASE("Corrupt mountain blocks in a save are rejected or still run (ADR 0075
     CHECK(rejected > 0);
 }
 
+TEST_CASE("Corrupt burns of the mountain in a save are rejected or still run (M1b, ADR 0075)") {
+    // Saved on the eve of a window with burns waiting (the custom's 114 of
+    // the shared mountain): the burns' part is the end of the mountain's
+    // block, the last of the save. Mutations there, then the window is lived.
+    FoundingOptions options;
+    options.mountain = true;
+    FoundingSetup setup = create_founding(3, from_bce(300), GALSIM_DATA_DIR, options);
+    REQUIRE_MESSAGE(setup, setup.error);
+    World& original = *setup.world;
+    while (original.date().year < from_bce(297) || original.date().day_of_year < 29) original.step_days(1);
+    REQUIRE_FALSE(setup.mountain->pending().empty());
+    const std::vector<std::byte> save = original.save();
+    const auto refused = [](const std::vector<std::byte>& bad) {
+        World target = castro_world(0);
+        const std::uint64_t before = target.state_hash();
+        if (target.load(std::span<const std::byte>(bad))) return false;
+        CHECK(target.state_hash() == before);
+        return true;
+    };
+    Rng rng(80);
+    int rejected = 0;
+    const std::size_t tail = std::min<std::size_t>(save.size(), 400);
+    for (int i = 0; i < 120; ++i) {
+        std::vector<std::byte> bad = save;
+        const auto pos = static_cast<std::size_t>(rng.uniform_int(static_cast<std::int64_t>(save.size() - tail),
+                                                                  static_cast<std::int64_t>(save.size()) - 1));
+        bad[pos] ^= std::byte{static_cast<unsigned char>(1U << rng.uniform_int(0, 7))};
+        INFO("mutation " << i << " at byte " << pos);
+        if (refused(bad)) {
+            ++rejected;
+            continue;
+        }
+        World target = castro_world(0);
+        REQUIRE(target.load(std::span<const std::byte>(bad)));
+        target.step_days(70);
+        CHECK(target.days_elapsed() > 0);
+    }
+    MESSAGE("corrupt mountain burns: " << rejected << " of 120 rejected");
+    CHECK(rejected > 0);
+}
+
 TEST_CASE("Corrupt command blocks in a save are rejected or still run (ADR 0062)") {
     FoundingOptions options;
     options.prestige = true;

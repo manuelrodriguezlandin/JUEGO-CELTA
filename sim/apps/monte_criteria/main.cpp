@@ -1,9 +1,11 @@
-// Criteria of the mountain that comes back, M1a (ADR 0075; design monte.md
-// §10.9, P829; §10.14, P982-P984): MV1, MV3-MV7, MV4b, MV17 and MV18. MV8
-// (the cost) is measured with galsim_bench --fundacion --perfil --monte.
+// Criteria of the mountain that comes back, M1a and M1b (ADR 0075; design
+// monte.md §10.9, P829; §10.14, P982-P984; P985, P987): MV1, MV3-MV7, MV4b,
+// MV9, MV9b, MV13, MV14, MV14b, MV16, MV17 and MV18. MV8 (the cost without
+// burning) is measured with galsim_bench --fundacion --perfil --monte; MV16
+// (the cost of a burn day) here, timing the mountain with an observer.
 //
 //   galsim_monte_criteria [--semillas N] [--anios Y] [--largas M] [--anios-largas Y]
-//                         [--crisis-semillas N] [--solo corta|larga|crisis] [--detalle SEMILLA] [--comprobar]
+//                         [--crisis-semillas N] [--solo corta|larga|crisis|nunca|cada|lena] [--detalle SEMILLA] [--comprobar]
 //
 // Tandas (the founding with everything on and no orders: «la costumbre»):
 //  - corta: N seeds x Y years (100 x 10), each one also without the mountain
@@ -15,11 +17,20 @@
 // MV4 (P982) counts the sites walked in 3 or more of the last 12 months (the
 // tool keeps the months, the core does not); MV4b the seasonal ones (1-2).
 // Houses that clear (P984) are reported without a target.
+// M1b, automatic players (§10.9): «costumbre» (no orders), «nunca» (720 p2 2
+// on the common mountain every year and a 114 «no» for each shared one at the
+// winter assembly) and «cada año» (720 on the castro's mountain every year).
+// Tandas: «nunca» with the seeds of the corta (MV9b), «cada año» and «leña»
+// (a wood zone on the castro's mountain from the first day; MV14b), 20 x 10.
+// MV18 of the spring (P987) judges only the houses with 2 free adults in the
+// mornings of November to March (on average, adults of 14-65 not minding
+// anyone nor building); the rest are reported.
 // Output in Spanish; logic integers and Fixed, doubles only for the report.
 
 #include <algorithm>
 #include <array>
 #include <bit>
+#include <chrono>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -33,7 +44,9 @@
 #include "galsim/demography.hpp"
 #include "galsim/event_kinds.hpp"
 #include "galsim/food.hpp"
+#include "galsim/assembly.hpp"
 #include "galsim/mountain.hpp"
+#include "galsim/orders.hpp"
 #include "galsim/scenario.hpp"
 #include "galsim/zones.hpp"
 
@@ -41,6 +54,22 @@ using namespace galsim;
 using namespace galsim::mountain_code;
 
 namespace {
+
+enum class Player { kCustom, kNever, kEveryYear };
+
+// MV16: the time of the mountain's day, on days with a burn and without.
+class Timer final : public SystemObserver {
+public:
+    std::size_t index = SIZE_MAX;
+    std::chrono::steady_clock::time_point start;
+    std::int64_t last_ns = 0;
+    void before(std::size_t i) override {
+        if (i == index) start = std::chrono::steady_clock::now();
+    }
+    void after(std::size_t i) override {
+        if (i == index) last_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now() - start).count();
+    }
+};
 
 struct Run {
     bool ok = false;
@@ -74,6 +103,10 @@ struct Run {
         std::size_t field = 0;
         std::int64_t taken_day = 0;
         bool two_adults = false;
+        PersonId owner = kNobody;
+        std::int64_t free_mornings = 0;  // P987: adults not minding nor building, summed over the mornings
+        std::int64_t two_free = 0;       // mornings with 2 or more of them
+        std::int64_t mornings = 0;
         double winter = -1;  // per person, / the houses without a field to clear
         double spring = 2;   // the part open on the eve of each spring sowing (the lower)
         bool lost = false;   // the field changed hands before the spring
@@ -92,6 +125,21 @@ struct Run {
     double pasture_mean = 0;
     std::int64_t pasture_n = 0;
     std::int64_t living_end = 0;
+    // M1b
+    std::int64_t burns = 0;                 // MV9: burns of the castro (event 80, burnt)
+    std::array<std::int64_t, 8> by_origin{};
+    std::int64_t no_catch = 0, no_crew = 0, window_over = 0, neighbour = 0;
+    std::int64_t custom_votes = 0, custom_passed = 0;  // MV9b: the custom's 114
+    std::int64_t player_votes = 0, player_passed = 0;  // MV9b with «nunca»: the player's «no»
+    double tender_sum = 0;                   // MV13: burnt / not burnt, May-September
+    std::int64_t tender_n = 0;
+    std::int64_t home_scrub_days = 0;        // MV14, MV14b: the castro's mountain in stage 3
+    std::int32_t soil_first_year = 0;        // MV14: the year of the first soil loss and of the third (0 = none)
+    std::int32_t soil_third_year = 0;
+    std::int32_t soil_first_burns = 0;       // the castro's mountain's burns when it first lost soil (the rule: 3)
+    std::int32_t home_burns = 0;
+    double burn_day_ns = 0, quiet_day_ns = 0;  // MV16
+    std::int64_t burn_days = 0, quiet_days = 0;
 };
 
 // The adults (clear_age_min to clear_age_max) of a person's house.
@@ -109,7 +157,8 @@ std::int32_t house_adults(const World& world, const AgendaSystem& agenda, Settle
     return n;
 }
 
-Run play(std::uint64_t seed, std::int32_t years, bool mountain, std::int32_t crisis_year, bool detail) {
+Run play(std::uint64_t seed, std::int32_t years, bool mountain, std::int32_t crisis_year, bool detail,
+         Player player = Player::kCustom, bool wood = false, bool timed = false) {
     Run r;
     r.seed = seed;
     FoundingOptions options;
@@ -127,6 +176,38 @@ Run play(std::uint64_t seed, std::int32_t years, bool mountain, std::int32_t cri
     const FoodParams& fp = setup.food->data().params;
     const Activity* clear_activity = ad.find_activity("rozar");
     const auto clear_code = clear_activity != nullptr ? static_cast<std::uint8_t>(clear_activity - ad.activities.data()) : 0xFF;
+    const auto code_of = [&](const char* id) {
+        const Activity* a = ad.find_activity(id);
+        return a != nullptr ? static_cast<std::uint8_t>(a - ad.activities.data()) : std::uint8_t{0xFF};
+    };
+    const std::uint8_t mind_code = code_of("cuidar");
+    const std::uint8_t build_code = code_of("construir");
+    const ZonesData& zd = m.zones()->data();
+    std::uint8_t home_site = 0xFF;  // the castro's own mountain (MV14)
+    for (std::size_t s = 0; s < zd.sites.size(); ++s) {
+        if (zd.sites[s].id == "monte_del_castro") home_site = static_cast<std::uint8_t>(s);
+    }
+    Timer timer;
+    if (timed && mountain) {
+        for (std::size_t i = 0; i < world.system_count(); ++i) {
+            if (world.system_name(i) == "mountain") timer.index = i;
+        }
+        world.set_observer(&timer);
+    }
+    if (mountain && wood && home_site != 0xFF) {
+        OrderRequest o;
+        o.day = world.days_elapsed() + 1;
+        o.kind = order_kind::kZoneMark;
+        o.target = castro;
+        o.params = {zone_code::kWood, home_site, 0, 0};
+        (void)world.submit_order(o);
+    }
+    const std::int32_t winter_doy = [] {
+        for (std::int32_t d = 1; d < kDaysPerYear; ++d) {
+            if (season_of(d) == Season::Winter && season_of(d - 1) != Season::Winter) return d;
+        }
+        return 0;
+    }();
     std::vector<PersonId> clear_houses;
     if (mountain) {
         for (const MountainField& f : m.fields()) {
@@ -158,8 +239,37 @@ Run play(std::uint64_t seed, std::int32_t years, bool mountain, std::int32_t cri
             }
         }
         for (std::int32_t d = 0; d < kDaysPerYear; ++d) {
+            // The players' orders, for tomorrow (M1b).
+            if (mountain && player != Player::kCustom) {
+                const std::int32_t next_doy = date_from_days(world.config().start_year, world.days_elapsed() + 1).day_of_year;
+                OrderRequest o;
+                o.day = world.days_elapsed() + 1;
+                o.target = castro;
+                if (next_doy == 0 && home_site != 0xFF) {  // 1 January: the common mountain
+                    o.kind = order_kind::kBurn;
+                    o.params = {home_site, 0, player == Player::kNever ? kNotThisYear : kFirstGoodDay, 0};
+                    (void)world.submit_order(o);
+                }
+                if (next_doy == winter_doy && player == Player::kNever) {  // the winter assembly: «no» to each shared 114
+                    for (std::size_t s = 0; s < zd.sites.size(); ++s) {
+                        if (zd.sites[s].shared_with == 0) continue;
+                        o.kind = order_kind::kBurnShared;
+                        o.params = {static_cast<std::int64_t>(s), 0, 0, 0};
+                        if (setup.assembly->probe(world, o).reason == order_reason::kNotPossible) continue;  // not our turn
+                        (void)world.submit_order(o);
+                    }
+                }
+            }
             world.step_days(1);
             const std::int64_t today = world.days_elapsed();
+            if (timer.index != SIZE_MAX) {
+                bool burnt_today = false;
+                for (const Event& e : world.events().between(today, today)) {
+                    burnt_today = burnt_today || e.kind == event_kind::kBurn || e.kind == event_kind::kNeighbourBurn;
+                }
+                (burnt_today ? r.burn_day_ns : r.quiet_day_ns) += static_cast<double>(timer.last_ns);
+                ++(burnt_today ? r.burn_days : r.quiet_days);
+            }
             const std::span<const Person> all = world.people().all();
             for (const PersonId id : world.people().living()) {
                 const Person& person = all[id - 1];
@@ -172,10 +282,58 @@ Run play(std::uint64_t seed, std::int32_t years, bool mountain, std::int32_t cri
             if (!mountain) continue;
             const std::int32_t doy = world.date().day_of_year;
             const std::int32_t month = month_of(doy);
+            // MV9, MV9b, MV14: the burns, the votes and the soil.
+            const bool soil_before = r.soil_first_year > 0;
+            for (const Event& e : world.events().between(today, today)) {
+                if (e.kind == event_kind::kBurn && static_cast<SettlementId>(e.object) == castro) {
+                    const std::uint8_t result = mountain_value::stage_of(e.value);
+                    if (result == kBurnt) {
+                        ++r.burns;
+                        ++r.by_origin[mountain_value::origin_of(e.value) & 7U];
+                        if (mountain_value::kind_of(e.value) == kPatch && mountain_value::site_of(e.value) == home_site) ++r.home_burns;
+                    }
+                    r.no_catch += result == kNoCatch ? 1 : 0;
+                    r.no_crew += result == kNoCrew ? 1 : 0;
+                    r.window_over += result == kWindowOver ? 1 : 0;
+                } else if (e.kind == event_kind::kNeighbourBurn) {
+                    ++r.neighbour;
+                } else if (e.kind == event_kind::kSoilLoss && mountain_value::site_of(e.value) == home_site) {
+                    const std::uint8_t lost = mountain_value::stage_of(e.value);
+                    if (r.soil_first_year == 0) r.soil_first_year = y + 1;
+                    if (lost >= 30 && r.soil_third_year == 0) r.soil_third_year = y + 1;
+                }
+            }
+            if (!soil_before && r.soil_first_year > 0) r.soil_first_burns = r.home_burns;
+            for (const AssemblyDecision& dec : setup.assembly->decisions()) {
+                if (dec.day != today || dec.kind != order_kind::kBurnShared) continue;
+                const bool passed = dec.outcome == assembly_outcome::kPassed || dec.outcome == assembly_outcome::kReduced;
+                if (dec.order == kNoOrder) {
+                    ++r.custom_votes;
+                    r.custom_passed += passed ? 1 : 0;
+                } else {
+                    ++r.player_votes;
+                    r.player_passed += passed ? 1 : 0;
+                }
+            }
+            // MV13: a burnt patch from May to September, against the same without the burn.
+            if (month >= 4 && month <= 8) {
+                for (const MountainPatch& patch : m.patches()) {
+                    if (patch.kind != kPatch || patch.burns[0] == MountainPatch::kNeverBurnt || today - patch.burns[0] > 240) continue;
+                    const MountainParams& mp = m.data().params;
+                    const Fixed base = std::max(Fixed::zero(), mp.pasture[m.patch_stage(world, patch)] -
+                                                                   std::min(mp.soil_cap, mp.soil_loss * Fixed::from_int(patch.soil)));
+                    if (base <= Fixed::zero()) continue;
+                    r.tender_sum += m.patch_pasture(world, patch, today).to_double() / base.to_double();
+                    ++r.tender_n;
+                }
+            }
+            for (const MountainPatch& patch : m.patches()) {
+                if (patch.site == home_site && patch.kind == kPatch && m.patch_stage(world, patch) == kScrub) ++r.home_scrub_days;
+            }
             // P984: the houses that clear.
             for (const AgendaSystem::Clearer& c : setup.agenda->clearers()) {
-                const SlotPlan* plan = setup.agenda->plan(c.person, agenda_code::kMorning);
-                if (plan == nullptr || plan->activity != clear_code) continue;
+                const SlotPlan* plan = setup.agenda->plan(c.person, c.slot);
+                if (plan == nullptr || plan->activity != clear_code || c.path) continue;
                 const PersonId house = setup.agenda->household_of(c.person);
                 if (std::find(clear_houses.begin(), clear_houses.end(), house) == clear_houses.end()) clear_houses.push_back(house);
             }
@@ -188,7 +346,30 @@ Run play(std::uint64_t seed, std::int32_t years, bool mountain, std::int32_t cri
                     t.field = i;
                     t.taken_day = today;
                     t.two_adults = house_adults(world, *setup.agenda, castro, f.owner, p) >= 2;
+                    t.owner = f.owner;
                     r.takers.push_back(t);
+                }
+            }
+            // P987: the free adults of each taker's house in the mornings of
+            // November to March (not minding anyone, not building).
+            if (!r.takers.empty() && (month >= 10 || month <= 2)) {
+                for (Run::Taker& t : r.takers) {
+                    if (t.lost || today - t.taken_day > 200) continue;
+                    const MountainField& f = m.fields()[t.field];
+                    if (f.owner == kNobody || f.taken_day != t.taken_day) continue;
+                    const PersonId house = setup.agenda->household_of(f.owner);
+                    std::int64_t free_today = 0;
+                    for (const PersonId id : world.people().living()) {
+                        const Person& person = world.people().all()[id - 1];
+                        if (person.home != castro || setup.agenda->household_of(id) != house) continue;
+                        const std::int64_t age = People::age_years(person, today);
+                        if (age < p.clear_age_min || age > p.clear_age_max) continue;
+                        const SlotPlan* plan = setup.agenda->plan(id, agenda_code::kMorning);
+                        if (plan != nullptr && plan->activity != mind_code && plan->activity != build_code) ++free_today;
+                    }
+                    t.free_mornings += free_today;
+                    t.two_free += free_today >= 2 ? 1 : 0;
+                    ++t.mornings;
                 }
             }
             if (!r.takers.empty()) {
@@ -328,6 +509,10 @@ Run play(std::uint64_t seed, std::int32_t years, bool mountain, std::int32_t cri
         for (const MountainPath& path : m.paths()) r.path_closed = r.path_closed || m.path_state(path, today) >= kCovered;
     }
     r.clear_houses = static_cast<std::int64_t>(clear_houses.size());
+    // P987: 2 free adults (not minding anyone, not building) in 3 of each 4
+    // mornings of November to March.
+    for (Run::Taker& t : r.takers) t.two_adults = t.mornings > 0 && t.two_free * 4 >= t.mornings * 3;
+    world.set_observer(nullptr);
     for (const PersonId id : world.people().living()) r.living_end += world.people().all()[id - 1].home == castro ? 1 : 0;
     (void)start;
     r.ok = true;
@@ -374,10 +559,54 @@ struct Totals {
     std::int64_t pasture_n = 0;
     std::int64_t runs = 0;
     std::int64_t crisis_ok = 0;
+    // M1b
+    std::int64_t burns = 0;
+    std::array<std::int64_t, 8> by_origin{};
+    std::int64_t no_catch = 0, no_crew = 0, window_over = 0, neighbour = 0;
+    std::int64_t years = 0;
+    std::int64_t custom_votes = 0, custom_passed = 0, player_votes = 0, player_passed = 0;
+    double tender_sum = 0;
+    std::int64_t tender_n = 0;
+    std::int64_t home_scrub_days = 0;
+    std::int64_t soil_runs = 0;           // runs with some soil loss on the castro's mountain
+    std::int32_t soil_first_max = 0;      // the latest first loss (0 = some run without)
+    std::int32_t soil_third_max = 0;
+    std::int64_t soil_first_missing = 0, soil_third_missing = 0;
+    std::int64_t soil_at_third = 0;       // runs whose first loss came with the third burn (the rule)
+    std::array<std::int64_t, 12> soil_first_years{};  // by year of the first loss
+    std::int64_t home_burns = 0;
+    double burn_day_ns = 0, quiet_day_ns = 0;
+    std::int64_t burn_days = 0, quiet_days = 0;
 };
 
 void add(Totals& t, const Run& with, const Run* without) {
     ++t.runs;
+    t.burns += with.burns;
+    for (std::size_t k = 0; k < t.by_origin.size(); ++k) t.by_origin[k] += with.by_origin[k];
+    t.no_catch += with.no_catch;
+    t.no_crew += with.no_crew;
+    t.window_over += with.window_over;
+    t.neighbour += with.neighbour;
+    t.years += static_cast<std::int64_t>(with.milk.size());
+    t.custom_votes += with.custom_votes;
+    t.custom_passed += with.custom_passed;
+    t.player_votes += with.player_votes;
+    t.player_passed += with.player_passed;
+    t.tender_sum += with.tender_sum;
+    t.tender_n += with.tender_n;
+    t.home_scrub_days += with.home_scrub_days;
+    t.soil_runs += with.soil_first_year > 0 ? 1 : 0;
+    t.soil_first_missing += with.soil_first_year == 0 ? 1 : 0;
+    t.soil_third_missing += with.soil_third_year == 0 ? 1 : 0;
+    t.soil_first_max = std::max(t.soil_first_max, with.soil_first_year);
+    t.soil_third_max = std::max(t.soil_third_max, with.soil_third_year);
+    t.soil_at_third += with.soil_first_burns == 3 ? 1 : 0;
+    if (with.soil_first_year > 0) ++t.soil_first_years[static_cast<std::size_t>(std::min(with.soil_first_year, 11))];
+    t.home_burns += with.home_burns;
+    t.burn_day_ns += with.burn_day_ns;
+    t.quiet_day_ns += with.quiet_day_ns;
+    t.burn_days += with.burn_days;
+    t.quiet_days += with.quiet_days;
     t.scrub_years.insert(t.scrub_years.end(), with.scrub_years.begin(), with.scrub_years.end());
     t.scrub_fast_years.insert(t.scrub_fast_years.end(), with.scrub_fast_years.begin(), with.scrub_fast_years.end());
     t.scrub_seen += with.scrub_seen;
@@ -468,7 +697,7 @@ int main(int argc, char** argv) {
         else {
             std::fprintf(stderr,
                          "uso: galsim_monte_criteria [--semillas N] [--anios Y] [--largas M] [--anios-largas Y] "
-                         "[--crisis-semillas N] [--solo corta|larga|crisis] [--detalle SEMILLA] [--comprobar]\n");
+                         "[--crisis-semillas N] [--solo corta|larga|crisis|nunca|cada|lena] [--detalle SEMILLA] [--comprobar]\n");
             return 2;
         }
     }
@@ -484,7 +713,7 @@ int main(int argc, char** argv) {
         Totals t;
         std::printf("Tanda %s: %d semillas x %d años (con y sin el monte)\n", name, n, y);
         for (std::int32_t s = 1; s <= n; ++s) {
-            const Run with = play(static_cast<std::uint64_t>(s), y, true, 0, false);
+            const Run with = play(static_cast<std::uint64_t>(s), y, true, 0, false, Player::kCustom, false, true);
             const Run without = play(static_cast<std::uint64_t>(s), y, false, 0, false);
             if (!with.ok || !without.ok) continue;
             add(t, with, &without);
@@ -559,9 +788,88 @@ int main(int argc, char** argv) {
                       100.0 * milk_mean, t.milk_ratio.empty() ? 0.0 : 100.0 * milk_low,
                       t.pasture_n > 0 ? t.pasture_sum / static_cast<double>(t.pasture_n) : 1.0);
         all_ok &= verdict("MV17", milk_mean >= 0.85 && milk_low >= 0.70, line);
+        // ---- M1b, the burn
+        const double per_year = t.years > 0 ? static_cast<double>(t.burns) / static_cast<double>(t.years) : 0.0;
+        std::snprintf(line, sizeof line,
+                      "quemas al año de vuestro castro: %.2f (orden 720 %lld, asamblea 114 %lld, costumbre del monte del "
+                      "castro %lld, casas %lld, orden 721 %lld; no prendió %lld, sin gente %lld, ventana sin día bueno %lld; "
+                      "del castro viejo %lld)",
+                      per_year, static_cast<long long>(t.by_origin[kOriginOrder]), static_cast<long long>(t.by_origin[kOriginAssembly]),
+                      static_cast<long long>(t.by_origin[kOriginCustom]), static_cast<long long>(t.by_origin[kOriginHouse]),
+                      static_cast<long long>(t.by_origin[kOriginAsked]), static_cast<long long>(t.no_catch),
+                      static_cast<long long>(t.no_crew), static_cast<long long>(t.window_over), static_cast<long long>(t.neighbour));
+        all_ok &= verdict("MV9", per_year >= 0.5 && per_year <= 2.0, line);
+        std::snprintf(line, sizeof line, "la 114 de vuestro turno, con la costumbre: aprobada en %lld de %lld turnos (%.1f %%; objetivo >= 90 %%)",
+                      static_cast<long long>(t.custom_passed), static_cast<long long>(t.custom_votes),
+                      t.custom_votes > 0 ? 100.0 * static_cast<double>(t.custom_passed) / static_cast<double>(t.custom_votes) : 0.0);
+        all_ok &= verdict("MV9b", t.custom_votes > 0 && t.custom_passed * 10 >= t.custom_votes * 9, line);
+        const double tender = t.tender_n > 0 ? t.tender_sum / static_cast<double>(t.tender_n) - 1.0 : 0.0;
+        std::snprintf(line, sizeof line, "pasto de un trozo quemado de mayo a septiembre frente al mismo sin quemar: %+.1f %% (%lld trozo-días)",
+                      100.0 * tender, static_cast<long long>(t.tender_n));
+        all_ok &= verdict("MV13", t.tender_n > 0 && tender >= 0.30 && tender <= 0.60, line);
+        std::snprintf(line, sizeof line,
+                      "monte del castro con la costumbre: %lld días en matorral cerrado, %lld partidas con suelo perdido; %lld quemas en %lld partidas",
+                      static_cast<long long>(t.home_scrub_days), static_cast<long long>(t.soil_runs),
+                      static_cast<long long>(t.home_burns), static_cast<long long>(t.runs));
+        all_ok &= verdict("MV14", t.home_scrub_days == 0 && t.soil_runs == 0, line);
+        if (t.burn_days > 0 && t.quiet_days > 0) {
+            const double burn_ns = t.burn_day_ns / static_cast<double>(t.burn_days);
+            const double quiet_ns = t.quiet_day_ns / static_cast<double>(t.quiet_days);
+            std::snprintf(line, sizeof line,
+                          "el monte, un día sin quema %.0f ns; un día de quema %.0f ns: la quema añade %.2f µs (%lld días de quema; "
+                          "medir en release)",
+                          quiet_ns, burn_ns, (burn_ns - quiet_ns) / 1000.0, static_cast<long long>(t.burn_days));
+            all_ok &= verdict("MV16", burn_ns - quiet_ns <= 2000.0, line);
+        }
+    };
+    // M1b: the other players and the wood on the castro's mountain.
+    const auto played = [&](const char* name, std::int32_t n, std::int32_t y, Player player, bool wood) {
+        Totals t;
+        std::printf("Tanda %s: %d semillas x %d años\n", name, n, y);
+        for (std::int32_t s = 1; s <= n; ++s) {
+            const Run with = play(static_cast<std::uint64_t>(s), y, true, 0, false, player, wood);
+            if (with.ok) add(t, with, nullptr);
+        }
+        return t;
     };
     if (only.empty() || only == "corta") report("corta", tanda("corta", seeds, years));
     if (only.empty() || only == "larga") report("larga", tanda("larga", long_seeds, long_years));
+    if (only.empty() || only == "nunca") {
+        const Totals t = played("nunca (720 «no quemar» y «no» a la 114)", seeds, years, Player::kNever, false);
+        char line[300];
+        std::snprintf(line, sizeof line,
+                      "el «no» del jugador a la 114 sale en %lld de %lld turnos (%.1f %%); la 114 de la costumbre, sin tu «no», en "
+                      "%lld de %lld; quemas al año %.2f (casas %lld)",
+                      static_cast<long long>(t.player_passed), static_cast<long long>(t.player_votes),
+                      t.player_votes > 0 ? 100.0 * static_cast<double>(t.player_passed) / static_cast<double>(t.player_votes) : 0.0,
+                      static_cast<long long>(t.custom_passed), static_cast<long long>(t.custom_votes),
+                      t.years > 0 ? static_cast<double>(t.burns) / static_cast<double>(t.years) : 0.0,
+                      static_cast<long long>(t.by_origin[kOriginHouse]));
+        std::printf("  MV9b  %-9s %s\n", "(informa)", line);
+    }
+    if (only.empty() || only == "cada") {
+        const Totals t = played("cada año (720 en el monte del castro)", long_seeds, years, Player::kEveryYear, false);
+        char line[400];
+        std::string years_text;
+        for (std::size_t k = 1; k < t.soil_first_years.size(); ++k) {
+            if (t.soil_first_years[k] > 0) years_text += " año " + std::to_string(k) + ": " + std::to_string(t.soil_first_years[k]) + ";";
+        }
+        // The rule (§3.6): the third burn in 10 years loses soil. «A los 3 años»
+        // only if every window burns: a window without a good day puts it off a year.
+        std::snprintf(line, sizeof line,
+                      "monte del castro quemado cada año: pierde suelo con la tercera quema en %lld de %lld partidas "
+                      "(primera pérdida por años:%s), la tercera pérdida (-0,3) como tarde el año %d (%lld sin ella); %lld quemas",
+                      static_cast<long long>(t.soil_at_third), static_cast<long long>(t.runs), years_text.c_str(), t.soil_third_max,
+                      static_cast<long long>(t.soil_third_missing), static_cast<long long>(t.home_burns));
+        all_ok &= verdict("MV14", t.runs > 0 && t.soil_at_third == t.runs && t.soil_third_missing == 0 && t.soil_third_max < 8, line);
+    }
+    if (only.empty() || only == "lena") {
+        const Totals t = played("leña (una zona de leña en el monte del castro todo el año)", long_seeds, years, Player::kCustom, true);
+        char line[240];
+        std::snprintf(line, sizeof line, "monte del castro con su leña: %lld días en matorral cerrado, %lld quemas de la costumbre allí",
+                      static_cast<long long>(t.home_scrub_days), static_cast<long long>(t.by_origin[kOriginCustom]));
+        all_ok &= verdict("MV14b", t.home_scrub_days == 0, line);
+    }
     if (only.empty() || only == "crisis") {
         std::printf("Tanda crisis: %d semillas x 15 años; a los 5 años muere un tercio del castro\n", crisis_seeds);
         Totals t;
@@ -579,8 +887,8 @@ int main(int argc, char** argv) {
         char mv18[400];
         std::snprintf(mv18, sizeof mv18,
                       "casas que cogen el 1-X un campo en etapa 2-3: %lld; siembra de invierno igual a la de sin campo "
-                      "en %lld (la más baja %.1f %%); primavera >= 95 %% en %lld de %lld con 2 o más adultos (la más baja %.1f %%); "
-                      "el resto, %lld casas, %.1f %% de media; %lld cambian de manos antes",
+                      "en %lld (la más baja %.1f %%); primavera >= 95 %% en %lld de %lld con 2 adultos libres 3 de cada 4 mañanas (P987; "
+                      "la más baja %.1f %%); el resto, %lld casas, %.1f %% de media (sin juzgar); %lld cambian de manos antes",
                       static_cast<long long>(t.takers), static_cast<long long>(t.winter_equal),
                       t.takers > 0 ? 100.0 * t.winter_low : 0.0, static_cast<long long>(t.spring_ok),
                       static_cast<long long>(t.two_adults), t.two_adults > 0 ? 100.0 * t.spring_low : 0.0,
@@ -589,7 +897,7 @@ int main(int argc, char** argv) {
         all_ok &= verdict("MV18", t.takers > 0 && t.winter_equal == t.takers && t.spring_ok == t.two_adults, mv18);
         if (!t.spring_short.empty()) std::printf("        primavera por debajo del 95 %%:%s\n", t.spring_short.c_str());
     }
-    std::printf("MV8 (coste): galsim_bench --fundacion --perfil --monte\n");
+    std::printf("MV8 (coste sin quema): galsim_bench --fundacion --perfil --monte\n");
     if (check && !all_ok) {
         std::printf("Algún criterio NO CUMPLE.\n");
         return 1;

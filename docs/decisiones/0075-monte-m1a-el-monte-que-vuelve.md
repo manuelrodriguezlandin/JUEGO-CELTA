@@ -86,3 +86,51 @@ Lo que Roi decidió sobre «Lo que queda para Roi» (arriba), programado:
 - **Zonas** (`galsim_zone_criteria --comprobar`): todo cumple salvo **Z11 (109 de 156, 69,9 %)**, que ya fallaba en `main`; no es del monte ni de este cierre.
 - **Huellas:** la de oro no cambia (`test_golden.cpp` sin tocar). Cambia a propósito la del monte encendido (`taken_day`, `taken_stage` en `state_hash`): texto y `galsim --agenda`.
 - **Pruebas:** ctest debug 12 de 12 (tras cambiar la aguja de `texto_monte`), `ctest -L lento` en release 3 de 3 (6 000 con sistemas, 17,7 s), sanitize de `Mountain*` y robustez 8 de 8, `clang++ -fsyntax-only -Wall -Wextra -Werror` limpio en los 6 `.cpp` tocados.
+
+## M1b · La quema (19-12, rama `claude/monte-m1b`; §10.1, §10.6–§10.9, Iria §10.11, Roi §10.13–§10.14)
+
+### Qué entra
+
+- **Viento del día** (P820): `DayWeather::wind`, con `viento` en cada `dia_mes` de `clima.json` (los valores de §10.6, equilibrio) y su **propio flujo `WIND`** (año agrícola, día): ninguna lluvia, helada ni calor cambia, y la huella de oro tampoco. Se sabe la víspera (`weather_tomorrow`).
+- **Ventana y día bueno** (P821): `quema_mes_desde`/`hasta` (febrero y marzo). Al final de cada día D el monte decide si mañana se quema lo pendiente: «el primer día bueno» = mañana sin viento, D seco con `dry_run` ≥ 2, sin sequía (`dry_run` < 10 y sin calor) y mañana sin fiesta; «mañana» = solo sin fiesta. Al final del día de la quema: con lluvia de mañana o tarde, o la víspera poco seca, **no prende** (sigue pendiente); con menos de `gente_min` en `quemar` por la tarde, **se aplaza**. Al acabar la ventana, el suceso 80 lo dice y se borra. Una quema al día por castro (la del vecino aparte).
+- **Órdenes** (libres y comprobadas: 720–722 no las usaba nadie y la 114 tampoco): 720 `kBurn`, 721 `kAskHouseField`, 722 `kOpenPath` (`is_mountain`, en `is_designed`; Una vida las veta) y la propuesta **114 `kBurnShared`** **en `is_proposal`** (la 113 sigue fuera): la asamblea la vota como las demás. La 720 en un sitio compartido, también con p2 = 2, se rechaza con `kNotPossible`; fuera de la ventana espera al 1-II; «mañana» aplicada dentro de la ventana quema ese mismo día si no hay otra.
+- **La costumbre** (`custom_window`, la víspera del 1-II): el trozo comunal más cerrado (etapa ≥ 2, pastado, 5 años desde su última quema, nunca con una zona de leña abierta en el sitio); el castro viejo en sus años (impares) con `vecino_quema_prob` (suceso 84; resetea el trozo y nunca se escapa); el campo cerrado de cada casa (cuadrilla de su casa y sus parientes de dos generaciones, hasta 6). Lo compartido de nuestro turno (años pares), **solo por la 114** de la asamblea de invierno (P860).
+- **Efectos:** trozo a 0; pasto tierno ×1,5 desde el día 20 hasta el 30-IX; caza ×0,5 los 60 días siguientes (`hunt_factor`, la leen las zonas); las zonas de leña del sitio pierden 1/trozos el día siguiente (`wood_kept`); campo quemado = campo de monte (¼ de su roza); la tercera quema en 3 650 días de un trozo de ladera, −0,1 de pasto para siempre (tope −0,3; suceso 85).
+- **Agenda:** actividad **`quemar` (código 17)**, propósito de azar **11**: la cuadrilla va por la tarde (el fuego) y, si tiene la mañana libre, también por la mañana (la faja); en lo común, una persona por casa y vuelta, las casas con más brazos libres primero; en lo de una casa, su casa y luego sus parientes. «Rozar ya» (721) y las sendas de la 722 van por `clear_jobs` (la de la 722, con adultos de todo el castro).
+- **Sucesos** 80 `kBurn` (`mountain_value::burn`: nodo, resultado, origen y gente), 84 `kNeighbourBurn` y 85 `kSoilLoss`. El 81 queda para M1c.
+- **Texto** (§10.8 con las frases de Iria, sin cifras): `quemar <sitio> [trozo] [mañana]`, `no-quemar <sitio>`, `abrir-senda <sitio>`, `encargo <persona> quemar|rozar`, `proponer quema_compartida a|b <sitio> [trozo]`; la víspera en el parte; «Mañana viene viento.» en la línea del tiempo; «Quemas previstas» y «quemado: aún negro» / «rebrota tierno» en `monte`; la 114 de la costumbre en el menú de la asamblea de invierno. Guion `monte.txt`: abre la senda del regato, quema el monte del castro «mañana» (4-II) y otra vez «el primer día bueno» (8-II); `texto_monte` lo busca.
+
+### Decisiones técnicas (y lo que no se podía programar tal cual)
+
+1. **El viento va en `clima.json`** (dentro de cada `dia_mes`), como dice §10.6, y se sortea en `weather_year` con un flujo aparte: el tiempo de antes sale bit a bit.
+2. **«Se pasta» de un sitio compartido cuenta el ganado del vecino** (`carga_vecino`): sin zonas, vuestro ganado no sube a la braña ni al collado y, con la carga propia, la costumbre no los quemaba nunca (MV9 = 0,01). Así lo compartido «se pasta» siempre. **→ Roi:** confirmar.
+3. **La 114 de la costumbre se vota sin el jugador** (P860): la asamblea de invierno de nuestro turno la vota sola en su `on_day` (sin voz, sin la confianza en ti y sin inercia, porque es la costumbre) y **sale salvo que «no salga»** (en contra la mayoría o el apoyo por debajo de −umbral); queda en el registro con `order` = 0 y su sitio y trozo en `approved`. Si llevas una 114 de ese sitio, sustituye a la de la costumbre; si la tuya pierde, queda la costumbre (perder una votación no quita lo de siempre). **→ Roi:** §10.6 dice «sustituye»; yo leo que, si pierde, sigue la costumbre.
+4. **Una 114 por monte compartido y asamblea** (no una por tipo, como las demás): con una sola, el jugador «nunca» solo podía parar uno de los dos montes compartidos por invierno.
+5. **Parámetros «libres» en `asamblea.json`** (`"libre": true`): sitio y trozo de la 114 los pone la orden (como el castro de las propuestas con vecino); el validador los conoce.
+6. **La cuadrilla real es pequeña:** en febrero casi todos los adultos tienen la tarde ocupada; la cuadrilla de lo común sale de 2 a 5, casi nunca 6. Cuenta para M1c (el escape ×2 con menos de 4). **→ Roi.**
+7. **721:** responde con `yes_chance` de las zonas (la confianza de la casa) y sin brazos, «no»; **no está enlazada con Mandar (750)**: la 750 solo manda encargos. **→ Roi**, si quiere que se pueda mandar.
+8. **Parte 3 al final del bloque del monte** (quemas de cada trozo y su suelo, campos quemados y con prisa, sendas por abrir, lo pendiente, la quema decidida, los sitios parados y las quemas hechas); un bloque de M1a carga sin quemas. Caso nuevo en `test_robustness.cpp` (guardado la víspera de una ventana con quemas pendientes: 70 de 120 mutaciones rechazadas, el resto sigue 70 días sin fallos).
+9. **Fuera de M1b** (lo dejo dicho): Una vida, `hacer quemar` y `hacer rozar` con la condición de §10.8 (hoy valen como cualquier `hacer`) y el corte del tiempo en la víspera con viento; el fuego que se escapa y todo lo suyo (M1c).
+
+### Cifras (`galsim_monte_criteria --comprobar`, release, 19-12)
+
+| N.º | Corta (100 × 10) | Larga (20 × 50) | Veredicto |
+|---|---|---|---|
+| MV9 | 0,78 quemas al año (779 de la 114, 3 del monte del castro, 1 de casas); no prendió 351, sin gente 100, ventana sin día bueno 5; del castro viejo 386 | 0,97 (956, 3, 11) | cumple (0,5–2) |
+| MV9b | la 114 de la costumbre sale en 780 de 780 turnos | 956 de 956 | cumple (≥ 90 %) |
+| MV9b «nunca» | tu «no» sale en 538 de 1 000 turnos (53,8 %); quemas al año 0,37 | — | se informa |
+| MV13 | +50,0 % (166 520 trozo-días) | +50,0 % | cumple (+30 a +60 %) |
+| MV14 | monte del castro: 0 días en etapa 3, sin pérdida de suelo; 3 quemas en 100 partidas | igual (3 en 20) | cumple |
+| MV14 «cada año» (20 × 10) | pierde suelo con la 3.ª quema en 20 de 20 (año 3 en 19, año 4 en 1: una ventana sin día bueno); −0,3 como tarde el año 6 | — | cumple |
+| MV14b «leña» (20 × 10) | 0 días en etapa 3; la costumbre no lo quema | — | cumple |
+| MV16 | el monte, 955 ns un día sin quema; un día de quema añade 1,12 µs | 1,28 µs | cumple (≤ 2 µs) |
+| MV17 | leche 99,8 %, peor año **85,0 %** | 99,9 %, 85,0 % | cumple |
+| MV18 (crisis) | invierno igual en 66 de 66; primavera ≥ 95 % en 15 de 15 con 2 adultos libres 3 de cada 4 mañanas (P987); el resto, 43 casas, 90,7 % (sin juzgar) | — | cumple |
+
+- **P985 (MV17):** con la quema el peor año seguía en el 75,0 % (el monte del castro, con pocas cabras, se queda en etapa 2 y la costumbre casi nunca lo quema: 3 quemas en 100 partidas, porque el freno de las cabras lo deja en etapa 1 casi siempre). Así que **`pasto_etapa_2` sube de 0,75 a 0,85** (§10.10): peor año 85,0 %. MV1–MV7 y MV6 no cambian.
+- **P987 (MV18):** «2 adultos libres por la mañana» = 2 adultos de 14–65 años que no están en `cuidar` ni en `construir` en 3 de cada 4 mañanas de noviembre a marzo. Con la media de 2 (más estricto) solo entraban 3 casas.
+- **MV14 «cada año»:** «−0,1 a los 3 años» se cumple solo si todas las ventanas queman; lo que se juzga es la regla (pierde con la tercera quema) y −0,3 antes de 8 años. **→ Roi:** confirmar que vale así.
+- **Coste (MV8, sin quema):** el monte, 11,8–13,8 ns por persona-día (`galsim_bench --fundacion --perfil --monte`, tres pases; el año de la fundación no quema).
+- **Comida con el monte** (`galsim_food_criteria --semillas 200 --pares 500 --comprobar --monte`): C1–C9 como antes (C1a 0,921; C3d +20,3 %; C9 0 descuadres); pendientes de siempre C5c y C6b. **Vida** (`galsim_life_criteria --semillas 20 --anios 2 --comprobar`): cumple todo (R2 1,59; CH5 0,80). **Asamblea** (`galsim_assembly_criteria --semillas 200 --comprobar`, que no sondea la 114 sin monte): cumple todo (sale tal cual 60,3 %; de alguna forma 83,1 %; no sale 5,9 %).
+- **Huellas:** la de oro no cambia (`test_golden.cpp` sin tocar). Cambian a propósito las del monte encendido (texto y `galsim --agenda`).
+- **Pruebas:** ctest debug 12 de 12; `ctest -L lento` en release 3 de 3 (6 000 con sistemas, 16,0 s); sanitize (GCC) de `Mountain*`, robustez del monte, oro, asamblea y órdenes 28 de 28 y `texto_monte`/`monte_guardar` 2 de 2; `clang++ -fsyntax-only -Wall -Wextra -Werror` limpio en los 17 `.cpp` tocados; `validar_datos.py` válido.

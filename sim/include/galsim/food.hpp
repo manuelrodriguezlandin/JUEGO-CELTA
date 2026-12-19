@@ -242,6 +242,7 @@ struct DayClimate {
     Fixed rain_days;
     Fixed frost_days;
     Fixed heat_days;
+    Fixed wind;  // chance of a windy day (weather.hpp; M1b of the mountain)
 };
 
 struct WeatherEventDef {

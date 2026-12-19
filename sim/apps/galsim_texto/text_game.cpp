@@ -115,6 +115,8 @@ constexpr KindInfo kCatalog[] = {
      "p0 superficie en décimas de hectárea (5-20)"},
     {order_kind::kSolsticeFeast, "banquete", "Banquete del solsticio", "invierno",
      "p0 días de comida que aporta cada casa (1-3)"},
+    {order_kind::kBurnShared, "quema-compartida", "Quemar el monte que compartís con el castro viejo", "invierno",
+     "p0 sitio (compartido), p1 trozo (0 = el de la costumbre, 1-6), p2 1 quemar el primer día bueno / 0 no este año"},
     {order_kind::kDilemmaSpringGap, "dilema-hueco", "Dilema 1 · El hueco de primavera", "cuando se abra",
      "sujeto: la casa; p0 número del dilema, p1 opción (1-4), p2 cantidad"},
     {order_kind::kDilemmaRainOnCrop, "dilema-lluvia", "Dilema 2 · Lluvia sobre la mies", "cuando se abra",
@@ -151,6 +153,11 @@ constexpr KindInfo kCatalog[] = {
      "sujeto: la persona; p0 encargo (0 explorar ... 5 vigilar), p1 lugar, p2 días"},
     {order_kind::kErrandRecall, "volver", "Llamar de vuelta a quien está de encargo", "cuando quieras",
      "sujeto: la persona"},
+    {order_kind::kBurn, "quemar", "Quemar un trozo del monte de lo común", "cuando quieras (se quema en febrero y marzo)",
+     "sujeto: el castro; p0 sitio, p1 trozo (0 = el más cerrado, 1-6), p2 0 el primer día bueno, 1 mañana, 2 no quemar este año"},
+    {order_kind::kAskHouseField, "quemar-campo", "Pedir a una casa que queme o roce su campo cerrado", "cuando quieras",
+     "sujeto: una persona de la casa; p0 0 quemarlo en la ventana, 1 rozarlo ya"},
+    {order_kind::kOpenPath, "abrir-senda", "Abrir una senda tapada o cerrada", "cuando quieras", "sujeto: el castro; p0 sitio"},
     {order_kind::kCommandErrand, "mandar", "Mandar un encargo rechazado (con prestigio)", "cuando quieras",
      "sujeto: la persona; p0 encargo, p1 lugar, p2 días (como «encargo»)"},
     {order_kind::kImpose, "imponer", "Imponer una votación perdida (con «Mandas»)", "hasta la próxima asamblea",
@@ -828,6 +835,7 @@ void TextGame::report(std::ostream& out) {
     if (const std::string bar = prestige_bar(); !bar.empty()) out << bar << "\n";
     const std::string weather = weather_line();
     if (!weather.empty()) out << weather << "\n";
+    if (const std::string eve = mountain_eve_line(); !eve.empty()) out << eve << "\n";
     // The houses that sleep with much cold (P382), one line.
     if (needs_ != nullptr) {
         std::vector<PersonId> cold;
@@ -1047,6 +1055,11 @@ void TextGame::report(std::ostream& out) {
             case event_kind::kSeasonClose:
             case event_kind::kCommandFailed:
                 if (const std::string line = command_event_line(e); !line.empty()) lines.push_back(when + line);
+                break;
+            case event_kind::kBurn:
+            case event_kind::kNeighbourBurn:
+            case event_kind::kSoilLoss:
+                if (const std::string line = mountain_event_line(e); !line.empty()) lines.push_back(when + line);
                 break;
             case event_kind::kMountainStage:
             case event_kind::kCleared:
@@ -1432,7 +1445,8 @@ void TextGame::show_houses(std::ostream& out) const {
 bool TextGame::applied(std::uint32_t kind) const {
     // The food carries out its norms (ADR 0031) and the construction the norm 100 (ADR 0043; QA 4 of 0050).
     return (food_ != nullptr && food_->enabled_for(castro_) && FoodSystem::executes(kind)) ||
-           (construction_ != nullptr && construction_->enabled_for(castro_) && ConstructionSystem::executes(kind));
+           (construction_ != nullptr && construction_->enabled_for(castro_) && ConstructionSystem::executes(kind)) ||
+           (kind == order_kind::kBurnShared && mountain_ != nullptr && mountain_->enabled_for(castro_));
 }
 
 std::string TextGame::house_label(const HouseFood& house) const {
@@ -1526,6 +1540,7 @@ void TextGame::show_assembly_menu(std::ostream& out) const {
             // P745: what the herd is like and what each option brings.
             if (const std::string herd = herd_assembly_text(); !herd.empty()) out << "      " << herd << "\n";
         }
+        if (p.kind == order_kind::kBurnShared) out << mountain_assembly_lines(day);
     }
     std::size_t queued = 0;
     for (const Order& o : world_.orders().all()) {
@@ -1682,7 +1697,8 @@ void TextGame::show_decision(const AssemblyDecision& d, std::ostream& out) const
     const Proposal* p = assembly_->data().find(d.kind);
     if (p == nullptr) return;
     const ProposalOption& option = p->options[d.option];
-    out << "  «" << p->name << "»: " << option.text << (d.insisted ? " (insististe)" : "") << "\n  → ";
+    out << "  «" << p->name << "»: " << option.text << (d.insisted ? " (insististe)" : "") << mountain_decision_words(d)
+        << "\n  → ";
     switch (d.outcome) {
         case assembly_outcome::kPassed: out << "SALE ADELANTE."; break;
         case assembly_outcome::kReduced: out << "SALE, PERO A MEDIAS: " << option.reduction_text << "."; break;
@@ -1707,6 +1723,29 @@ void TextGame::propose(std::span<const std::string_view> words, bool send, std::
         return;
     }
     const AssemblyData& data = assembly_->data();
+    // The 114 (M1b) takes the site and, if you want, the patch: «proponer quema_compartida b collado».
+    std::string site_word;
+    std::int64_t patch_number = 0;
+    std::vector<std::string_view> rest;
+    if (words.size() >= 3) {
+        std::string first = lower_ascii(words[0]);
+        for (char& c : first) {
+            if (c == '-') c = '_';
+        }
+        const Proposal* shared = data.find(order_kind::kBurnShared);
+        if (shared != nullptr && (first == shared->id || first == "114")) {
+            site_word = std::string(words[2]);
+            rest.assign(words.begin(), words.end());
+            rest.erase(rest.begin() + 2);
+            if (rest.size() >= 3) {
+                if (const std::optional<std::int64_t> n = to_int(rest[2]); n && *n >= 1 && *n <= 6) {
+                    patch_number = *n;
+                    rest.erase(rest.begin() + 2);
+                }
+            }
+            words = rest;
+        }
+    }
     if (words.size() < 2 || words.size() > 3) {
         out << "Escribe «" << (send ? "proponer" : "sondear")
             << " <propuesta> <letra> [insistir]», por ejemplo «" << (send ? "proponer" : "sondear")
@@ -1755,6 +1794,16 @@ void TextGame::propose(std::span<const std::string_view> words, bool send, std::
     for (std::size_t i = 0; i < proposal->params.size(); ++i) {
         request.params[i] = proposal->params[i].neighbour ? static_cast<std::int64_t>(mother_) : option->params[i];
     }
+    if (proposal->kind == order_kind::kBurnShared) {
+        const std::optional<std::uint8_t> site = site_word.empty() ? std::nullopt : mountain_site(site_word);
+        if (!site) {
+            out << "Di qué monte compartido: «" << (send ? "proponer" : "sondear") << " " << proposal->id << " "
+                << option->id << " <sitio> [trozo]» (la braña o el collado).\n";
+            return;
+        }
+        request.params[0] = *site;
+        request.params[1] = patch_number;
+    }
     request.params[kOrderParams - 1] = insist ? 1 : 0;
     if (request.day < 0) {
         out << "No hay ninguna asamblea a la vista.\n";
@@ -1768,6 +1817,10 @@ void TextGame::propose(std::span<const std::string_view> words, bool send, std::
         case order_reason::kPostponed:
         case order_reason::kDeclined: break;
         case order_reason::kNotPossible:
+            if (proposal->kind == order_kind::kBurnShared && proposal->in_season(season)) {
+                out << "Este año les toca quemar a los del castro viejo.\n";
+                return;
+            }
             out << "Eso no se trata en la asamblea de " << season_word(season) << " (" << format_date_es(held) << ").\n";
             return;
         case order_reason::kNoRoom: {
@@ -1779,7 +1832,13 @@ void TextGame::propose(std::span<const std::string_view> words, bool send, std::
             return;
         }
         case order_reason::kInvalidTarget: out << "Ese castro no es vecino vuestro.\n"; return;
-        default: out << "Eso no se puede proponer así.\n"; return;
+        default:
+            if (proposal->kind == order_kind::kBurnShared) {
+                out << "Ese monte no lo compartís, o no tiene ese trozo.\n";
+                return;
+            }
+            out << "Eso no se puede proponer así.\n";
+            return;
     }
     const std::string when = request.day == world_.days_elapsed() + 1 ? "mañana" : "el " + format_date_es(held);
     if (!send) {
@@ -2141,7 +2200,9 @@ std::string TextGame::weather_line() const {
     if (w.heat) parts.emplace_back("aprieta el calor por la tarde");
     std::string text = parts.empty() ? std::string("seco") : join(parts, "; ");
     text[0] = static_cast<char>(text[0] - 'a' + 'A');
-    return "Tiempo de hoy: " + text + ".";
+    // The wind of tomorrow (M1b; known the day before, P820).
+    const bool windy = mountain_ != nullptr && mountain_->enabled_for(castro_) && needs_->weather_tomorrow(world_).wind;
+    return "Tiempo de hoy: " + text + "." + (windy ? " Mañana viene viento." : "");
 }
 
 void TextGame::show_people(std::ostream& out) const {
@@ -2720,6 +2781,9 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
                "  gente          quién vive en cada castro, casa por casa, dónde duerme y cómo está su casa\n"
                "  ganado         las cabezas del castro y de cada casa, si son pocas o sobran y qué se hará el día de sacrificio\n"
                "  monte          el monte, los campos y las sendas: lo que se cierra porque nadie lo trabaja\n"
+               "  quemar <sitio> [trozo] [mañana]   quema un trozo del monte de lo común en febrero o marzo: el primer día\n"
+               "                 bueno, o mañana aunque sople («no-quemar <sitio>»: este año no) · abrir-senda <sitio>\n"
+               "  encargo <persona> quemar|rozar   pide a su casa que queme su campo cerrado, o que lo roce ya\n"
                "  obras          las obras de Castrolandín: quién dirige, por dónde van y dónde duerme cada casa\n"
                "  obra <n.º>     una obra tarea a tarea: qué está hecho, quién trabajó hoy y cómo quedó\n"
                "  sugerir-obra <casa> cabaña|abrigo|reparar [x y] [diámetro] [paja|brezo|retama|junco]\n"
@@ -2826,6 +2890,10 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
     }
     if (command == "monte") {
         show_mountain(out);
+        return true;
+    }
+    if (command == "quemar" || command == "no-quemar" || command == "abrir-senda") {
+        mountain_command(command, rest, out);
         return true;
     }
     if (command == "cuentas" && options_.details && conflicts_ != nullptr && conflicts_->enabled()) {

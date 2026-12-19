@@ -248,6 +248,8 @@ void TextGame::zone_command(const std::string& command, std::span<const std::str
             send_build(r, out);
             return;
         }
+        // «encargo <persona> quemar|rozar»: the house's closed field (order 721, M1b).
+        if (mountain_ask(words, out)) return;
         // «encargo <qué> <lugar>»: who could go, with the sure "no" in grey (P518).
         if (words.size() == 2) {
             std::optional<std::uint8_t> errand;

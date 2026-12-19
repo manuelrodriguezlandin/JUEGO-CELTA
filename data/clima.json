@@ -1,7 +1,7 @@
 {
   "esquema": "clima",
   "version": 1,
-  "descripcion": "Generador del tiempo de cada año agrícola y respuesta de los cultivos (docs/historia/04-hierro-castreno/tiempo-anual-y-cosechas.md; P5, P6, P8; ADR 0031). El mismo tiempo para toda la comarca; la tormenta y el ruido, por castro y por casa.",
+  "descripcion": "Generador del tiempo de cada año agrícola y respuesta de los cultivos (docs/historia/04-hierro-castreno/tiempo-anual-y-cosechas.md; P5, P6, P8; ADR 0031). El mismo tiempo para toda la comarca; la tormenta y el ruido, por castro y por casa. «viento» de cada «dia_mes» (M1b del monte, ADR 0075; monte.md §10.6, P820): probabilidad de un día de viento que no deja quemar, equilibrio sin fuente.",
   "registros": [
     {
       "id": "p_normal_a_lluvioso",
@@ -498,6 +498,7 @@
       "dias_lluvia": 15.5,
       "dias_helada": 4.1,
       "dias_calor": 0,
+      "viento": 0.25,
       "certeza": "reconstruccion",
       "documento": "docs/historia/paleoambiente.md",
       "fuentes": [
@@ -512,6 +513,7 @@
       "dias_lluvia": 13,
       "dias_helada": 3,
       "dias_calor": 0,
+      "viento": 0.25,
       "certeza": "reconstruccion",
       "documento": "docs/historia/paleoambiente.md",
       "fuentes": [
@@ -526,6 +528,7 @@
       "dias_lluvia": 12,
       "dias_helada": 1.5,
       "dias_calor": 0,
+      "viento": 0.2,
       "certeza": "reconstruccion",
       "documento": "docs/historia/paleoambiente.md",
       "fuentes": [
@@ -540,6 +543,7 @@
       "dias_lluvia": 13,
       "dias_helada": 0.2,
       "dias_calor": 0,
+      "viento": 0.15,
       "certeza": "reconstruccion",
       "documento": "docs/historia/paleoambiente.md",
       "fuentes": [
@@ -554,6 +558,7 @@
       "dias_lluvia": 12,
       "dias_helada": 0,
       "dias_calor": 0.5,
+      "viento": 0.1,
       "certeza": "reconstruccion",
       "documento": "docs/historia/paleoambiente.md",
       "fuentes": [
@@ -568,6 +573,7 @@
       "dias_lluvia": 7,
       "dias_helada": 0,
       "dias_calor": 1.5,
+      "viento": 0.1,
       "certeza": "reconstruccion",
       "documento": "docs/historia/paleoambiente.md",
       "fuentes": [
@@ -582,6 +588,7 @@
       "dias_lluvia": 5,
       "dias_helada": 0,
       "dias_calor": 3,
+      "viento": 0.1,
       "certeza": "reconstruccion",
       "documento": "docs/historia/paleoambiente.md",
       "fuentes": [
@@ -596,6 +603,7 @@
       "dias_lluvia": 5.5,
       "dias_helada": 0,
       "dias_calor": 3,
+      "viento": 0.1,
       "certeza": "reconstruccion",
       "documento": "docs/historia/paleoambiente.md",
       "fuentes": [
@@ -610,6 +618,7 @@
       "dias_lluvia": 9,
       "dias_helada": 0,
       "dias_calor": 1,
+      "viento": 0.1,
       "certeza": "reconstruccion",
       "documento": "docs/historia/paleoambiente.md",
       "fuentes": [
@@ -624,6 +633,7 @@
       "dias_lluvia": 14,
       "dias_helada": 0.2,
       "dias_calor": 0,
+      "viento": 0.15,
       "certeza": "reconstruccion",
       "documento": "docs/historia/paleoambiente.md",
       "fuentes": [
@@ -638,6 +648,7 @@
       "dias_lluvia": 15.5,
       "dias_helada": 1,
       "dias_calor": 0,
+      "viento": 0.25,
       "certeza": "reconstruccion",
       "documento": "docs/historia/paleoambiente.md",
       "fuentes": [
@@ -652,6 +663,7 @@
       "dias_lluvia": 16.5,
       "dias_helada": 3.3,
       "dias_calor": 0,
+      "viento": 0.25,
       "certeza": "reconstruccion",
       "documento": "docs/historia/paleoambiente.md",
       "fuentes": [

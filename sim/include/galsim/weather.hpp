@@ -23,6 +23,9 @@
 //  - Frost and heat: each day with days of the month / days of the month.
 //  - The streak: days in a row with rain in some period, counted from
 //    1 October (it does not cross the start of the agricultural year).
+//  - The wind (M1b of the mountain, monte.md §10.6, P820): a windy day with
+//    "viento" of its month, from a stream of its own (tag "WIND"), so adding
+//    it moved no rain, frost or heat. It is known the day before (the text).
 // Each day draws from its own stream (tag "WDAY", agricultural year, day), so a
 // day never depends on who asked first. The year is a pure function of the
 // seed, the data and the weather of the year: it is derived, never saved, and
@@ -56,6 +59,7 @@ struct DayWeather {
     std::array<std::uint8_t, weather_code::kPeriods> rain{};  // weather_code::kDry...
     bool frost = false;          // at dawn
     bool heat = false;           // in the afternoon
+    bool wind = false;           // a windy day: no burning (M1b of the mountain; stream "WIND", ADR 0075)
     std::int32_t streak = 0;     // days in a row with rain in some period, this one included (0 if dry)
     std::int32_t dry_run = 0;    // days in a row without rain, this one included (0 if it rains)
     std::int32_t ended_streak = 0;  // on the first dry day after rain, the streak it ended (0 otherwise)

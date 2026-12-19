@@ -372,6 +372,10 @@ std::string parse_climate(const json::Value& document, FoodData& data) {
                 !fixed_in(record.find("dias_calor"), Fixed::zero(), days, d.heat_days)) {
                 return where + ": \"dias_lluvia\", \"dias_helada\" and \"dias_calor\" must be in 0..31";
             }
+            // The wind of the day (M1b of the mountain, ADR 0075): the chance of a windy day.
+            if (!fixed_in(record.find("viento"), Fixed::zero(), Fixed::one(), d.wind)) {
+                return where + ": \"viento\" must be in 0..1";
+            }
         } else if (type == "respuesta") {
             const std::string crop = text_of(record.find("cultivo"));
             std::size_t code = kCrops;
