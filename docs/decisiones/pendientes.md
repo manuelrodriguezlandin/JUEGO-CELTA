@@ -40,7 +40,7 @@ _La ronda 18–22 (los dos modos) se respondió el 2026-12-17 → [0054](0054-ro
 
 ### Ronda 6 y 40–43 · la primera demo en Unreal (preparada el 19-12 por Roi; sin enviar)
 
-_Base: [`diseno/demo-unreal.md`](../diseno/demo-unreal.md). Responder en orden, por ejemplo «6a, 40a, 41b, 42a, 43a». La 6 es la del ritmo, que esperaba a la demo en texto: como el director juega en Unreal, toca ahora (su texto antiguo queda abajo como referencia). **Posturas:** las de Roi y Xoán están escritas; Antía, Uxía e Iria no se han consultado aún (Breogán las recoge antes de enviarla o la envía con «pendiente»)._
+_Base: [`diseno/demo-unreal.md`](../diseno/demo-unreal.md). Responder en orden, por ejemplo «6a, 40a, 41b, 42a, 43a». La 6 es la del ritmo, que esperaba a la demo en texto: como el director juega en Unreal, toca ahora (su texto antiguo queda abajo como referencia). **Posturas:** escritas las de Roi e Iria; Antía, Xoán y Uxía no se han consultado aún (Breogán las recoge antes de enviarla o la envía con «pendiente»)._
 
 #### 6. En la demo de Unreal, ¿el tiempo corre o se para por estaciones?
 
@@ -53,7 +53,8 @@ _Base: [`diseno/demo-unreal.md`](../diseno/demo-unreal.md). Responder en orden, 
 - **Postura de cada departamento:**
   - **Roi (jugabilidad): a ★.** Es la que da sentido a una demo bonita: mirar es parte del juego. La b convierte Unreal en un dibujo del texto.
   - Xoán (arte): **a ★**. Un mundo que se mira vivir es lo que hace bonita la demo (luz que cambia, humo, gente yendo al campo); el precio en arte es que nadie puede «patinar» ni quedarse en pose, así que pido el gesto genérico de «trabajar» y el fundido de P1036 desde U2.
-  - Antía, Uxía e Iria: pendiente.
+  - Iria (historia): **a ★.** Con el tiempo corriendo se ve si la gente hace lo que haría alguien de su época, que es donde el rigor se nota; lo que pare por grave (una muerte, sobre todo la de un niño) se cuenta con un aviso sobrio, sin plano.
+  - Antía y Uxía: pendiente.
 
 #### 40. ¿Qué abarca la primera demo jugable en Unreal?
 
@@ -66,7 +67,8 @@ _Base: [`diseno/demo-unreal.md`](../diseno/demo-unreal.md). Responder en orden, 
 - **Postura de cada departamento:**
   - **Roi (jugabilidad): a ★.** Lo que te enamoró del proyecto es poder bajar a una persona; la b lo deja fuera y la c pone el inventario antes que la belleza.
   - Xoán (arte): **a ★, con una condición**. Una vida en tercera persona pone la cámara a 3 m de una cara y su ropa, que es lo más caro de todo el arte; lo acepto si se dice desde ya que de cerca las personas estarán por debajo de *KCD II* (riesgo 10 del plan) y si, en U2, con 6 caras y la ropa medidas, se puede recortar a «Una vida con cámara alta» sin cambiar el resto. La c es inviable en arte para abril (objetos cogibles = cada objeto con su gesto de coger).
-  - Antía, Uxía e Iria: pendiente.
+  - Iria (historia): **a ★.** Todo lo que enseña tiene base revisada (cabañas del año 1, ganado, quema, asamblea); la c pondría de cerca, en primera persona, decenas de objetos aún sin revisar, que es donde más fácil se cuela un anacronismo. Condición: el relieve del año 1 sin el parapeto y los fosos de hoy (`demo-unreal.md` §12, R1).
+  - Antía y Uxía: pendiente.
 
 #### 41. ¿Hay presupuesto para arte?
 
@@ -79,7 +81,8 @@ _Base: [`diseno/demo-unreal.md`](../diseno/demo-unreal.md). Responder en orden, 
 - **Postura de cada departamento:**
   - **Roi (jugabilidad): b ★.**
   - Xoán (arte): **b ★, pero sin la memoria dentro** (la memoria es la 42 y no es arte). Orden de gasto: 1.º un pack de animación de trabajo de campo, solo si trae de rodillas, acarrear y cavar aprovechables (es donde más semanas ahorra); 2.º Marvelous Designer un mes, solo si las dos primeras prendas en Blender no caen bien sobre MetaHuman; **Ultra Dynamic Sky, no**: el cielo lo manda el tiempo del núcleo y lo controlamos mejor con lo de Unreal. Calculo gastar 100–200 € de los 300. La a vale si el director prefiere, a costa de gestos más rígidos y unas 3 semanas.
-  - Antía, Uxía e Iria: pendiente.
+  - Iria (historia): **b ★, con un matiz:** los packs de «campesino medieval» solo como movimiento, sin sus objetos ni su ropa (guadaña, horca de hierro, capuchas, calzas), y cada gesto revisado (§12, R6).
+  - Antía y Uxía: pendiente.
 
 #### 42. ¿Cuántas horas puede estar el PC conectado, y le ponemos más memoria?
 
@@ -91,8 +94,9 @@ _Base: [`diseno/demo-unreal.md`](../diseno/demo-unreal.md). Responder en orden, 
   - c) **Como a), y la memoria ya.** *Qué notarías:* una o dos semanas antes si de verdad falta; dinero gastado sin medir si no.
 - **Postura de cada departamento:**
   - **Roi (jugabilidad): a ★.**
-  - Antía (técnica): pendiente (es quien más lo sufre). Uxía e Iria: pendiente.
+  - Antía (técnica): pendiente (es quien más lo sufre). Uxía: pendiente.
   - Xoán (arte): **a ★, midiendo antes**. Para el arte, el PC es el único sitio donde se ve de verdad cómo queda un recurso (en la nube solo veo Blender): cada noche conectada es una vuelta más de importar, mirar y corregir. La memoria la mediría la primera semana de enero, no al final de U1: MetaHuman, Megascans y la compilación de sombreadores a la vez son justo lo que llena 16 GB.
+  - Iria (historia): sin postura: no me afecta.
 
 #### 43. Mientras se hace la demo, ¿qué hace el núcleo?
 
@@ -105,7 +109,8 @@ _Base: [`diseno/demo-unreal.md`](../diseno/demo-unreal.md). Responder en orden, 
 - **Postura de cada departamento:**
   - **Roi (jugabilidad): a ★.** Lo que no se ve no se juega; la demo además dirá qué falta de verdad en el núcleo.
   - Xoán (arte): **a ★**. Lo que más retrasa el arte en Unreal no es modelar, es integrarlo; sin Antía en el PC, lo que haga en Blender se queda sin ver en el motor.
-  - Antía, Uxía e Iria: pendiente.
+  - Iria (historia): **a ★.** La investigación y la revisión siguen en la nube sin quitarle tiempo a Antía, y lo que más pesa para el rigor estos meses es revisar cada pieza que entra en Unreal; los arreglos del núcleo que salgan de jugar y cambien algo histórico pasan por mí.
+  - Antía y Uxía: pendiente.
 
 ### Ronda 5, 7 y 8 · respondida el 18-12 («1a, 2c, 3a, 4b, 5a»): ver [0073](0073-ronda-5-7-8-arco-roma-y-fechas-de-inicio.md)
 
