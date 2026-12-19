@@ -195,6 +195,7 @@ Va en orden de prioridad. Lo que no dé tiempo pasa a la jornada siguiente.
        2. Las visitas de Una vida y P971–P978: diseño de Roi en `conversacion.md` §12.14 y frases de Iria en §17 del banco.
        3. La parada U1 de la demo (`diseno/demo-unreal.md` §3): vegetación, cabañas del año 1 y maniquí. Las licencias de Fab, Megascans y MetaHuman ya se leyeron en el PC, en `docs/informes/fab-especies-2026-12-19.md` y `licencias.md`.
        4. M2b, la roga (P965) y la E2 de la economía.
+       5. Roi: los tres puntos de Iria sobre `cultivos.json` tras leer Tereso et al. 2016 (tablón, 19-12): la doble cosecha sigue sin fuente, falta un trigo vestido en `hierro_i` y la nota del mijo dice «varios castros gallegos». La biblia ya está corregida en main (2d3de96).
      - **Herramientas del tablón:** `tools/estudio/tablon_resolver.py` y `tools/estudio/tablon_archivado_arriba.py`, para los conflictos al juntar ramas.
      - **Integración en main:** siempre que pase ctest. Pasa también `validar_datos.py` y `validar_unreal.py`.
   00. **Cambio de equipo (19-12, noche):** el director deja el PC de su hermano y sigue en **su portátil**. Está todo en GitHub y el PC ya está limpio: carpeta vaciada y suspensión como antes. El director desinstala a mano Unreal, Visual Studio, Git, Python y Claude. **Siguiente, en el portátil:** comprobar el hardware (`tareas-pc.md` §1), decidir con el director si llega para Unreal con calidad alta (si no, alternativas) y rehacer la instalación con lo aprendido (§2–§3, §0, §3.8).
