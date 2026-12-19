@@ -38,7 +38,7 @@ _La 17 (dirección visual de los menús) se respondió el 2026-12-16 por la noch
 
 _La ronda 18–22 (los dos modos) se respondió el 2026-12-17 → [0054](0054-ronda-18-22-modos-mando-guerra-historias-conversacion-mapa.md): 18 b; 19, mezcla de mando y encargos que diseña el estudio; 20, El común organiza la guerra y se puede luchar como persona (lo militar, desde cero y con más preguntas); 21 a con pequeñas historias y misiones; 22 a con conversación cotidiana e inesperada._
 
-### 44. Dentro del castro, ¿quién se presta y quién se cambia las cosas? (preparada el 19-12; sin enviar)
+### 44. Dentro del castro, ¿quién se presta y quién se cambia las cosas? (preparada y enviada el 19-12, noche)
 
 **Contexto.** Tu decisión 34a dice: «entre parientes y vecinos, ayuda y deuda; con quien no hay lazo, trueque». Al medirlo hemos visto que en Castrolandín (unas 8 casas) **9 de cada 10 parejas de casas no son parientes**, así que cómo se lea «vecinos» cambia mucho lo que ve quien juega (`economia.md` §17.1, §17.4 y §17.13).
 
