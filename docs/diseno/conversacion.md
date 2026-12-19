@@ -629,6 +629,8 @@ Con 40 semillas × 2 años salen 507 reproches 7e y 491 correcciones del alba; m
 - **Q2-3:** «¿Llegaremos?» o lo que diga mejor la pregunta por la cosecha propia.
 - **P978:** la forma de distinguir a dos con el mismo nombre («la de {cabeza}», «la hija de {padre}»), con su certeza.
 
+**Veredicto de Iria (19-12-2026, `claude/iria-frases-1213`):** frases hechas en `conversacion-frases.md` (temas 1–4 y §15–§16): Q2-12 con dos marcas por texto (`testigo`, `oidas`) y su tabla; P971, P972, P973 (sin promesa: «A ver si mañana puedo ir yo»), P976 con hueco `{a_donde}` en vez de «le dijiste a {persona}» (con P971 no es la misma persona) y Q2-3 «¿Y nosotros? ¿Llegaremos a la siega?»; P978 corregido: primero el parentesco, luego **la filiación** («la hija de Arquius», [CONSENSO sobre el texto] en la epigrafía) y después **«la de casa de {cabeza}»** («la de Toutonus» se entiende como su mujer); 4d–4f con `de_la_casa` y textos «ajena»; `charla.json` sin regenerar (cambian condiciones existentes, ninguna nueva): lo regenera Antía. Para Roi: «Algo podemos dar» promete grano (tema 2) y P973 solo tiene sentido con 4a y 4g.
+
 ## 13. Umbrales de las condiciones (Roi, 18-12-2026; P785–P792)
 
 **Estado de cada una:** **hay** (el dato existe hoy en el núcleo), **nuevo en M2** (lo crea M2 en la vida), **derivado** (falta un dato derivado pequeño en otro sistema, §12.3), **sin dato aún** (mientras tanto, la condición es siempre falsa; el validador la acepta y sus textos no salen). Cifras en `charla.json` con el nombre que va entre paréntesis.

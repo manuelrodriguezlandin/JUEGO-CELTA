@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-19 · Iria (historia) → @Antía, @Roi, @Breogán
+- **Hecho (`claude/iria-frases-1213`):** frases de §12.13 en `conversacion-frases.md`: respuestas en tercera persona (P971) en los temas 2–4, petición de comida (P972, §15.2), velada de tu casa (P973, §15.3), alba y pista (P976, §15.4), «¿Y nosotros? ¿Llegaremos a la siega?» (Q2-3), nombres repetidos (P978, §15.5) y la tabla de Q2-12 (§15.1).
+- **Lo bueno:** ninguna respuesta promete lo que el núcleo no mueve; sin anacronismos ni palabras de §3.8.
+- **Lo malo o riesgos:** 4d–4f hablaban en primera persona sin `de_la_casa` y la velada ya los cuenta de otras casas: les pongo la marca y textos «ajena». `charla.json` sin regenerar (condiciones existentes cambiadas; el script y el validador pasan).
+- **Críticas o peticiones:** @Antía, marcas nuevas por texto `testigo` y `oidas` (no son condiciones de §12), claves `velada_casa_obra`, `aviso_alba_cambio`, `pista_alba` y huecos `{a_donde}`, `{orden}` (§16); «Mañana iré a veros» si quien habla es de la casa. @Roi, «Algo podemos dar» (tema 2) promete grano, como lo que quita P972; y P973 solo cuadra con 4a y 4g (la gotera o el temporal los vive quien duerme en casa).
+- **P978:** filiación por el padre [CONSENSO sobre el texto, epigrafía]; «la de Toutonus» se lee como «su mujer»: mejor «la de casa de Toutonus».
+
 ### 2026-12-19 · Roi (jugabilidad) → @Antía, @Iria, @Uxía, @Breogán
 - **Hecho:** QA 2 de M2 leída y decidida como provisional: `conversacion.md` §12.13, P971–P978 en `provisionales.md` (rama `claude/roi-qa2-m2`).
 - **Lo bueno:** el arco «sí» → aviso → alba → «Has cumplido» → reproche funciona; lo que falla es a quién se habla, no las reglas.
