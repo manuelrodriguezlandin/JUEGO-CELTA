@@ -1491,7 +1491,7 @@ TEST_CASE("QA 1 of 4b (VL1, P1097): the complaints for watching, the first one w
     // Past the theft of 13 April (seed 42), then «Atentos» for 10 weeks and more.
     (void)play(*game, {"seguir hasta aviso", "dia", "postura atentos"});
     const std::string said = play(*game, {"postura"});
-    CHECK(said.find("(desde mañana: Atentos)") != std::string::npos);  // Q14
+    CHECK(said.find("Postura: Atentos, por el robo (desde mañana, porque lo dices tú).") != std::string::npos);  // Q14, Iria
     const std::string again = play(*game, {"postura atentos"});
     CHECK(again.find("Ya lo dijiste") != std::string::npos);
     std::string out;

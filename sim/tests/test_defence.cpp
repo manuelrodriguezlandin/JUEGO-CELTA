@@ -252,7 +252,7 @@ TEST_CASE("Defence 4a: same seed, same world; save, load and continue is identic
     CHECK(systems.neighbours->state_hash() == a.neighbours->state_hash());
 }
 
-TEST_CASE("Defence 4a: in Una vida the orders 800, 802 and 803 are the organiser's") {
+TEST_CASE("Defence 4a: in Una vida the order 800 is the organiser's; 802 and 803 need a theft to chase (P1100)") {
     FoundingOptions options;
     options.neighbours = true;
     options.conflicts = true;
@@ -267,5 +267,10 @@ TEST_CASE("Defence 4a: in Una vida the orders 800, 802 and 803 are the organiser
     for (const Event& e : s.world->events().between(s.world->days_elapsed(), s.world->days_elapsed())) {
         if (e.kind == event_kind::kOrderRejected && event_kind::order_reason_of(e.value) == order_reason::kNotInMode) ++vetoed;
     }
-    CHECK(vetoed == 3);
+    CHECK(vetoed == 1);  // 800; the 802 and the 803 pass to the conflicts (P1100), and today there is nothing to chase
+    std::size_t nothing = 0;
+    for (const Event& e : s.world->events().between(s.world->days_elapsed(), s.world->days_elapsed())) {
+        if (e.kind == event_kind::kOrderRejected && event_kind::order_reason_of(e.value) == order_reason::kNotPossible) ++nothing;
+    }
+    CHECK(nothing == 2);
 }

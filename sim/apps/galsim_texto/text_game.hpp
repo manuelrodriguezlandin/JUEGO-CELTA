@@ -387,8 +387,11 @@ private:
     mutable bool last_line_yours_ = false;  // the last chase_line was in second person (Una vida, P1099)
     std::string strength_words(Fixed ratio) const;
     std::string go_block_words(PersonId id, std::uint8_t block) const;
-    std::string stop_default_lines(const Chase& c, bool you) const;
-    std::string stop_risk_lines(const Chase& c) const;
+    // `w`, `cs`, `ag`: the real world, or the copy of the day lived (the night
+    // of a theft heard in Una vida, P1100).
+    std::string stop_default_lines(const Chase& c, bool you, const World& w, const ConflictSystem& cs,
+                                   const AgendaSystem* ag) const;
+    std::string stop_risk_lines(const Chase& c, const World& world, const ConflictSystem& cs) const;
     bool forced_stop_ = false;  // the report after a «seguir» stopped by a forced «dejar» (P1084)
     // The parte's line of events 57 and 62-66 (empty: nothing, or said elsewhere).
     std::string war_event_line(const Event& event, const ConflictSystem* from = nullptr, const World* lived = nullptr) const;
@@ -415,6 +418,29 @@ private:
     bool in_party(std::size_t slot) const;
     std::string party_dawn_line() const;
     std::string theft_dawn_line() const;  // Iria §19.4.1: the theft nobody heard, at dawn in Una vida
+    // P1100 (P1183; Iria §20.11.10): in Una vida, the theft whose party the
+    // person you live leads, while it can still be decided: at night a theft
+    // heard (from the copy of the day lived), at dawn one nobody heard or
+    // whose night was not seen (from the real world). Its orders 802 and 803
+    // go with her decisions, for the day of the party.
+    struct LeadStop {
+        const Chase* chase = nullptr;
+        const World* world = nullptr;
+        const ConflictSystem* conflicts = nullptr;
+        const AgendaSystem* agenda = nullptr;
+        std::int64_t order_day = 0;
+        bool night = false;
+    };
+    LeadStop lead_stop() const;
+    void show_lead_stop(std::ostream& out);
+    // perseguir and encuentro in Una vida.
+    void lead_command(const std::string& command, std::span<const std::string_view> words, std::ostream& out);
+    // «dias»: tonight's theft in the real world has a party she leads.
+    bool lead_stop_today() const;
+    // The chase of the real world as her decisions of today leave it (a 802
+    // said at dawn in Una vida, P1100); the same chase without them.
+    Chase decided_chase(const Chase& c) const;
+    std::int64_t lead_night_seen_ = -1;  // the night of a theft heard whose stop was shown (derived, not saved)
     std::string commanded_line(const Event& answer) const;
     std::string refusal_options(PersonId id, std::uint8_t errand, std::uint8_t place, std::int64_t days,
                                 std::uint8_t reason) const;

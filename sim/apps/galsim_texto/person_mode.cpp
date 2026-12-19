@@ -207,7 +207,8 @@ std::string TextGame::slot_activity_name(PersonId id, std::size_t slot, std::uin
     const AgendaData& data = agenda_->data();
     if (activity >= data.activities.size()) return "nada";
     if (slot == agenda_code::kMorning && activity == chase_activity() && conflicts_ != nullptr) {
-        for (const Chase& c : conflicts_->chases()) {
+        for (const Chase& raw : conflicts_->chases()) {
+            const Chase c = decided_chase(raw);  // P1100: what she said at dawn
             if (c.theft_day == world_.days_elapsed() && c.delay >= 2 &&
                 std::find(c.members.begin(), c.members.end(), id) != c.members.end()) {
                 return "Juntar gente";
@@ -560,6 +561,7 @@ void TextGame::show_slot(std::ostream& out) {
         // Stage 4b (ADR 0063 §16.2.4): she goes with the party of last night's theft.
         if (const std::string line = party_dawn_line(); !line.empty()) out << line << "\n";
         if (const std::string line = theft_dawn_line(); !line.empty()) out << line << "\n";
+        show_lead_stop(out);  // P1100: last night's theft, if she leads the party
     }
     // How she is: the level at the start of this slot, the meals, last night.
     const NeedsSystem::PersonNeeds* n = needs_->person(led_);
@@ -838,6 +840,7 @@ void TextGame::show_night(std::ostream& out) {
         // C13: in Una vida there is no «soltar»; her house votes with its head.
         out << (vida() ? "Mañana hay asamblea; tu casa vota con su cabeza.\n" : "Mañana hay asamblea: si quieres proponer algo, «soltar».\n");
     }
+    show_lead_stop(out);  // P1100: a theft heard tonight, if she leads the party
     out << (vida() ? "> dormir · dormir-aqui · velar · casa · yo\n" : "> dormir · dormir-aqui · velar · casa · yo · soltar\n");
 }
 
@@ -1342,6 +1345,10 @@ bool TextGame::execute_person(std::string_view command_view, std::span<const std
         return true;
     }
     if (command == "responder") return talk_command(rest, out);
+    if (vida() && (command == "perseguir" || command == "encuentro")) {
+        lead_command(command, rest, out);  // P1100: only if she leads the party
+        return true;
+    }
     if (command == "sabes") {
         show_known(out);
         return true;
@@ -1361,6 +1368,10 @@ bool TextGame::execute_person(std::string_view command_view, std::span<const std
             out << "  " << date << ": " << agenda_slot(led_, 0) << " | " << agenda_slot(led_, 1) << " | "
                 << agenda_slot(led_, 2) << "; acabas " << rest_words(needs_->person(led_)->evening_level, female) << "\n";
             (void)before;
+            if (lead_stop_today()) {  // P1100: a theft tonight whose party she leads
+                out << "(Se corta el tiempo: esta noche se han llevado ganado y encabezas tú.)\n";
+                break;
+            }
         }
         if (led_ != kNobody && rebuild_copy()) show_slot(out);
         return true;

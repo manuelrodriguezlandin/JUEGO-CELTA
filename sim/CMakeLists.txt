@@ -209,6 +209,7 @@ if(GALSIM_BUILD_TESTS)
     tests/test_c_api.cpp
     tests/test_golden.cpp
     tests/test_text_game.cpp
+    tests/test_text_lead.cpp
     tests/test_person_mode.cpp
   )
   target_include_directories(galsim_tests SYSTEM PRIVATE
@@ -280,6 +281,22 @@ if(GALSIM_BUILD_TESTS)
         -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/visita.txt
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_visita
         "-DNEEDLES=Velada: a casa de los de Alluquius, a ver a Vereus.;Vereus está junto al fuego.;Vereus [87] te dice: «;Le dices: «Mañana iré a verlos.»;En casa de los de Vecius no hay nadie. Vuelves a casa.;Has ido a ver a Vereus, como dijiste.;(Vas a ver a Vereus. Para quedarte: hacer cuidar.)"
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
+
+    # P1100 (ADR 0063 §20.13): in Una vida, the night of a theft heard whose
+    # party she leads (seed 9, Veroblius): she decides the chase and the
+    # encounter; repeated from its orders (also by galsim --vecinos --modo
+    # vida) and saved in that night, quit and loaded.
+    add_test(NAME texto_robo_vida
+      COMMAND ${CMAKE_COMMAND}
+        -DTEXTO=$<TARGET_FILE:galsim_texto>
+        -DGALSIM=$<TARGET_FILE:galsim_cli>
+        -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/robo_vida.txt
+        -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_robo_vida
+        -DTEXTO_OPTS=
+        -DGALSIM_OPTS=--vecinos
+        -DSEED=9
+        "-DNEEDLES=ROBO DE ESTA NOCHE · Tu casa · la vaca;· Encabezas tú.;Si no dices nada: sales tras ellos esta noche con;lo decide tu carácter;Juntas gente y salís más tarde;Si los alcanzáis, hablarás con ellos;juntas gente para salir;Juntaste gente y salisteis;hablaste con ellos y la devolvieron"
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
 
     # The same with a year of zones and errands (ADR 0055): repeated from its

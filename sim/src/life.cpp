@@ -233,13 +233,14 @@ std::uint32_t LifeSystem::veto(const World& /*world*/, const Order& order) const
     // "Una vida": the organiser has no voice (0054, question 18b), and the
     // person orders are only for the person the player is.
     // The zones and errands (ADR 0055) are the organiser's too.
+    // The chase and the encounter (802, 803) pass: the conflicts take them
+    // only from the person who leads the party (P1100, P1183).
     if (order_kind::is_zone(order.kind) && order.id != kNoOrder && order.id <= community_last_) {
         return order_reason::kNone;  // the community's zones of the first day (P594)
     }
     if (order_kind::is_proposal(order.kind) || order_kind::is_dilemma(order.kind) || order_kind::is_build(order.kind) ||
         order_kind::is_zone(order.kind) || order_kind::is_command(order.kind) || order_kind::is_mountain(order.kind) ||
-        order.kind == order_kind::kStance ||
-        order.kind == order_kind::kChase || order.kind == order_kind::kEncounter) {
+        order.kind == order_kind::kStance) {
         return order_reason::kNotInMode;
     }
     if (order_kind::is_person(order.kind) && order.kind != order_kind::kPersonLead && order.target != led_) {
