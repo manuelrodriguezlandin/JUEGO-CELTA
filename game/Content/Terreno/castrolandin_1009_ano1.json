@@ -1,0 +1,141 @@
+{
+  "variant": "ano1",
+  "base": "castrolandin_1009",
+  "what": "Difference from the base heightmap: v_ano1 = v_base + (v - 32768); same units (1/128 m)",
+  "source": "IGN MDT05 heightmap of tools/unreal/heightmap_castrolandin.py (CC BY 4.0, (c) Instituto Geografico Nacional); roads of the IGN INSPIRE transport WMS and rivers of the IGN Base map (CC BY 4.0, (c) IGN); edge of the croa from tools/render/planta.py (PNOA orthophoto)",
+  "certainty": "RECONSTRUCCION (docs/arte/relieve-ano-1.md)",
+  "parameters": {
+    "S_IN_M": 8.0,
+    "ARCS": [
+      [
+        330.0,
+        50.0,
+        24.0,
+        "norte: hombro del parapeto (Ayan coord. 2002: 51); el MDT05 no lo separa de la ladera"
+      ],
+      [
+        50.0,
+        150.0,
+        60.0,
+        "este: foso y contrafoso medidos en el MDT05 (s = 26-37 m), el pequeno foso al este"
+      ],
+      [
+        150.0,
+        215.0,
+        40.0,
+        "sur: rellano de s = 10-30 m, acceso de vehiculos y pista que corta las defensas"
+      ]
+    ],
+    "ROAD_HALF_M": 8.0,
+    "ROAD_MAX_M": 3.0,
+    "EDGE_KEEP_M": 80.0,
+    "DITCH_LINE": [
+      [
+        70.0,
+        30.0
+      ],
+      [
+        80.0,
+        34.0
+      ],
+      [
+        90.0,
+        36.0
+      ],
+      [
+        100.0,
+        36.0
+      ],
+      [
+        110.0,
+        32.0
+      ],
+      [
+        120.0,
+        27.0
+      ],
+      [
+        130.0,
+        23.0
+      ]
+    ],
+    "TRENCH_AZ": [
+      84.0,
+      118.0
+    ],
+    "TRENCH_DEPTH_M": 1.2,
+    "TRENCH_TOP_HALF_M": 2.0,
+    "TRENCH_FLOOR_HALF_M": 0.8,
+    "BANK_OFFSET_M": 4.6,
+    "BANK_HALF_M": 2.6,
+    "BULKING": 1.15,
+    "trench": true
+  },
+  "summary": {
+    "castro_band": {
+      "px": 3155,
+      "area_m2": 12620,
+      "cut_m3": 460,
+      "fill_m3": 9397,
+      "max_up_m": 3.7,
+      "max_down_m": -0.96,
+      "mean_abs_m": 0.78
+    },
+    "roads": {
+      "px": 144283,
+      "area_m2": 577132,
+      "cut_m3": 5101,
+      "fill_m3": 10862,
+      "max_up_m": 0.8,
+      "max_down_m": -0.38,
+      "mean_abs_m": 0.03
+    },
+    "works": {
+      "trench_m3": 108,
+      "bank_m3": 124,
+      "bank_crest_m": 1.07,
+      "trench_line_local_m": [
+        [
+          57.8,
+          21.2
+        ],
+        [
+          62.9,
+          11.7
+        ],
+        [
+          66.1,
+          1.0
+        ],
+        [
+          66.8,
+          -10.4
+        ],
+        [
+          62.7,
+          -21.0
+        ],
+        [
+          56.3,
+          -30.2
+        ],
+        [
+          49.7,
+          -38.9
+        ]
+      ]
+    },
+    "solver": {
+      "iterations": 712,
+      "relative_residual": 1e-07,
+      "road_cells_capped": 0
+    },
+    "border_max_change_m": 0.0,
+    "sites_change_m": {
+      "castrolandin": 0.0,
+      "alto_do_castro": 0.0
+    },
+    "changed_px": 122788,
+    "size": 1009
+  }
+}

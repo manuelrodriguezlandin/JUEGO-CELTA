@@ -12,6 +12,8 @@
 #    (CsvProfile), takes a screenshot with the on-screen text 20 s after the founding
 #    (game\Saved\Capturas\primera_juego.png), quits by itself after -SegundosJuego and prints the
 #    mean and p95 of the frame, game thread, render thread and GPU, and the LogGalSim errors.
+# -Relieve ano1 builds the level on the year-1 relief (tools/unreal/relieve_ano1.py, the defences and
+# modern roads taken out); the default, -Relieve actual, is the MDT05 of today.
 # Logs: game\Saved\Logs\Primera_<modo>.log and Primera_juego.log. Windows PowerShell 5.1; this
 # file must stay ASCII.
 param(
@@ -21,7 +23,9 @@ param(
     [switch]$SinCompilar,
     [int]$Minutos = 40,
     [switch]$Jugar,
-    [int]$SegundosJuego = 120
+    [int]$SegundosJuego = 120,
+    [ValidateSet("actual", "ano1")]
+    [string]$Relieve = "actual"
 )
 
 $ErrorActionPreference = "Stop"
@@ -48,6 +52,8 @@ if (-not $SinCompilar) {
     & $Build LethesEditor Win64 Development ("-Project=" + $Proyecto) -WaitMutex
     if ($LASTEXITCODE -ne 0) { Fail ("Build.bat salio con " + $LASTEXITCODE + ": mira el error del compilador arriba") }
 }
+
+$env:LETHES_RELIEVE = $Relieve     # read by primera_nivel.py
 
 # Runs Unreal once; returns the last "PRIMERA:" line of its log ("" if there is none).
 function Invoke-Primera([string]$Mode) {

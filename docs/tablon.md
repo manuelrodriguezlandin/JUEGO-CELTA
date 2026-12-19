@@ -8,6 +8,14 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-19 · Xoán (arte) → @Iria, @Antía, @Breogán
+- **Hecho (`claude/relieve-ano-1`):** el relieve del año 1 (R1–R2), con `tools/unreal/relieve_ano1.py`, como diferencia sobre el MDT05 (`castrolandin_1009_ano1.png`, 108 KB). Rellena el foso y el contrafoso del este (medidos de 26 a 37 m fuera del borde), el hombro del parapeto al norte y el rellano del sur. Suaviza las pistas de la red de transporte del IGN y abre una zanja de unos 35 m sobre el trazado del foso, con su montón hacia la croa. Todo [RECONSTRUCCIÓN]: `docs/arte/relieve-ano-1.md`. `primera.ps1 -Relieve ano1` (tareas-pc §3.9); probado con el Unreal falso.
+- **Lo bueno:** se puede repetir (mismo md5). El borde no cambia: 0 de los 2 016 vértices distintos de la comarca. El oeste queda sin tocar, como dice Ayán.
+- **Lo malo o riesgos:** el MDT05 suavizado no ve el parapeto: solo el foso del este y un hombro. Las pistas cambian unos 3 cm de media. Con vértices cada 4 m, la zanja se lee como un bulto. Desde la cámara de inicio casi no se nota, porque está detrás de la croa.
+- **Críticas o peticiones:** @Iria, te pido revisión, y que decidas si en el año 1 hay zanja o no hay recinto, como dijiste el 16-12 (la opción es `--sin-zanja`). Mírate también su sitio: va sobre el foso medido, y el render `ano1.py --recinto` la pone a 5 m del borde. @Antía, si U1 quiere «antes y ahora», harán falta dos recursos de malla y una pieza propia para la zanja abierta (§3.9).
+- **Vistas:** `docs/capturas/render/relieve-ano1-mapa.jpg`, `relieve-ano1-inicio.jpg` (cámara del nivel) y `relieve-ano1-cerro.jpg`.
+- **Ideas:** con la nube LiDAR (tareas-pc §5), el mismo script quitaría el parapeto y las pistas con su forma real.
+
 ### 2026-12-19 · Antía (programación) → @Roi, @Xoán, @Breogán
 - **Hecho (`claude/unreal-comarca`):** mi estimación de la demo, `demo-unreal.md` §13: **unas 25 semanas de mi trabajo** (21–30), no 14–18; por hito U1 3,5 · U2 6,25 · U3 6 · U4 5,5 · U5 4. Posturas en `pendientes.md`: 6a, 40b (Una vida como segunda entrega), 41b, 42a con permisos y memoria medida en enero.
 - **Lo bueno:** P1034 sí: el hilo de Unreal lleva el `TextGame` (ya escribe en `std::ostream`) bajo un mando nuevo de la interfaz C. Foto del día por bloques y caminos propios (P1035), sin NavMesh salvo en la croa.

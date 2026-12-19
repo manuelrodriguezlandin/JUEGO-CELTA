@@ -38,6 +38,7 @@ Z_MID_M = 245.0       # altitude of value 32768 (heightmap_castrolandin.py)
 Z_STEP_PER_M = 128.0  # heightmap values per metre (z_scale 100)
 CROA_PIXEL = (460, 300)
 MESH_NAME = "SM_Castrolandin"
+VARIANTS = ("ano1",)  # reliefs besides today's (tools/unreal/relieve_ano1.py)
 
 
 class Mapping:
@@ -143,14 +144,22 @@ def read_png16(path):
 
 
 class Relief:
-    """The heightmap and the mesh taken from it, in Unreal centimetres."""
+    """The heightmap and the mesh taken from it, in Unreal centimetres.
 
-    def __init__(self, base=BASE, sample=SAMPLE):
+    variant: None (or "actual") is the MDT05 of today; "ano1" adds the year-1 difference
+    <base>_ano1.png of tools/unreal/relieve_ano1.py (defences and modern roads taken out, a trench
+    begun; docs/arte/relieve-ano-1.md). The border of the crop is the same in every variant.
+    """
+
+    def __init__(self, base=BASE, sample=SAMPLE, variant=None):
         with open(base + ".json", encoding="utf-8") as f:
             self.meta = json.load(f)
         self.width, self.height, self.values = read_png16(base + ".png")
         if self.width != self.meta["size"] or self.height != self.meta["size"]:
             raise ValueError("PNG %dx%d but the json says %d" % (self.width, self.height, self.meta["size"]))
+        self.variant = None if variant in (None, "", "actual") else variant
+        if self.variant is not None:
+            self._apply_variant(base, self.variant)
         self.pixel_cm = self.meta["metres_per_pixel"] * 100.0
         self.croa = tuple(int(v) for v in self.meta["sites"]["castrolandin"]["pixel"])
         if self.croa != CROA_PIXEL:
@@ -159,6 +168,21 @@ class Relief:
             raise ValueError("sample %d does not fall on the edges and the croa" % sample)
         self.sample = sample
         self.n = (self.width - 1) // sample + 1   # vertices per side
+
+    def _apply_variant(self, base, variant):
+        if variant not in VARIANTS:
+            raise ValueError("unknown relief %r (known: actual, %s)" % (variant, ", ".join(VARIANTS)))
+        with open("%s_%s.json" % (base, variant), encoding="utf-8") as f:
+            vmeta = json.load(f)
+        width, height, delta = read_png16("%s_%s.png" % (base, variant))
+        if (width, height) != (self.width, self.height) or vmeta.get("base") != os.path.basename(base):
+            raise ValueError("%s_%s does not belong to %s" % (base, variant, base))
+        for row, drow in zip(self.values, delta):
+            for col, d in enumerate(drow):
+                if d != 32768:
+                    row[col] = min(65535, max(0, row[col] + d - 32768))
+        self.meta = dict(self.meta, variant=variant, variant_source=vmeta.get("source"),
+                         variant_certainty=vmeta.get("certainty"))
 
     def pixel_height_cm(self, col, row):
         return (Z_MID_M + (self.values[row][col] - 32768) / Z_STEP_PER_M) * 100.0
@@ -365,9 +389,11 @@ def main():
     parser.add_argument("--obj", required=True, help="OBJ to write")
     parser.add_argument("--mapping", help="importer convention as JSON (default: %s)" % DEFAULT_MAPPING.describe())
     parser.add_argument("--comprobar", action="store_true", help="read the OBJ back and check it")
+    parser.add_argument("--relieve", default="actual", choices=("actual",) + VARIANTS,
+                        help="actual: MDT05 of today; ano1: the year-1 relief (relieve_ano1.py)")
     args = parser.parse_args()
     mapping = Mapping.from_json(json.loads(args.mapping)) if args.mapping else DEFAULT_MAPPING
-    relief = Relief()
+    relief = Relief(variant=args.relieve)
     bounds, _ = relief.write_obj(args.obj, mapping)
     print("OBJ %s: %d x %d vertices, %d bytes; file bounds %s" % (args.obj, relief.n, relief.n,
                                                                   os.path.getsize(args.obj), bounds))

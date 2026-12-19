@@ -294,6 +294,23 @@ Con este archivo, el estudio puede ejecutar cualquier orden en la carpeta Lethes
 
 **Que el PC no se suspenda:** hecho por el estudio el 19-12 con `powercfg /change standby-timeout-ac 0`: enchufado ya no se suspende nunca (antes, a los 15 min). La pantalla se sigue apagando a los 5 min, y eso no para el PC. Para volver a lo de antes: `powercfg /change standby-timeout-ac 15`. Sí hay que dejar abierta la aplicación de Claude con Remote Control.
 
+### 3.9 ⏳ El relieve del año 1 en `Primera` (Xoán, 19-12-2026; rama `claude/relieve-ano-1`; la misma orden de §3.7 con una opción)
+
+Condición de Iria para U1 (`demo-unreal.md` §12, R1 y R2): el relieve fino es el de hoy, con las defensas acabadas y las pistas modernas. `tools/unreal/relieve_ano1.py` escribe la versión del 300 a. C. como una diferencia sobre el mapa de alturas (`game/Content/Terreno/castrolandin_1009_ano1.png`, 108 KB): el foso del este y el hombro del parapeto rellenados, las pistas suavizadas y una zanja empezada con su montón de tierra. Todo es reconstrucción: `docs/arte/relieve-ano-1.md`. El borde del recorte no cambia, así que la comarca sigue cosida.
+
+**Hecho y probado con el Unreal falso de la nube:**
+- `primera_nivel.py` lee la variable `LETHES_RELIEVE` (`actual` por defecto, o `ano1`; otro valor da ERROR), construye `SM_Castrolandin` con ese relieve y pone en el `ReliefNote` del actor «relieve actual» o «relieve del año 1, reconstruido» (no hace falta compilar: es una propiedad que ya existe). La línea del veredicto dice qué relieve lleva: `PRIMERA: OK … relieve ano1, 505 x 505 …`.
+- `primera.ps1 -Relieve ano1` pone esa variable. Sin la opción, todo sigue como en §3.7.
+- La malla conserva su nombre: el nivel lleva el relieve de la última vez que se construyó.
+
+**En el PC** (PowerShell, en `C:\Users\javie\Desktop\Lethes`, tras `git pull` de la rama):
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1 -SinCompilar -Relieve ano1 -Jugar
+```
+**Qué buscar:** la línea verde con `relieve ano1`; en la captura, el texto «Castrolandin 300 a. C. (relieve del año 1, reconstruido)». Desde la cámara de inicio el cambio casi no se ve (está al este, detrás de la croa). Para comparar, la misma orden con `-Relieve actual`.
+
+**Para Antía (propuesta, no hecha):** si U1 necesita los dos relieves a la vez (por ejemplo, para un botón de «antes y ahora» del códice), dos recursos, `SM_Castrolandin` y `SM_Castrolandin_Ano1`, en lugar de sustituir el mismo. Y una pieza propia para la zanja abierta: con vértices cada 4 m se lee como un bulto.
+
 ## 4. 💤 Leer fuentes que la nube no puede abrir (para una sesión de Claude Code en el PC)
 
 Desde la nube, Dialnet, CORE, OJS de la Universitat de València, Minerva (USC) y PubMed Central **cortan la conexión o devuelven 403** a los accesos automáticos aunque la red del entorno los permite (comprobado el 9-12-2026). Digital.CSIC sí funciona desde el 11-12-2026 (se descargaron las memorias *TAPA* 29 y 37). La base epigráfica de Heidelberg (EDH) está permitida en la red, pero su protección contra robots bloquea las descargas automáticas: sus fichas hay que leerlas desde el PC. Persée y Wikipedia sí responden. Por eso muchas fuentes de `docs/historia/` solo se han comprobado por su registro o resumen y en `data/fuentes.json` figuran con `"verificada": false`.

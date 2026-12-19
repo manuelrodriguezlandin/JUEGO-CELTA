@@ -29,6 +29,11 @@ What it does, in order (it can be run again: it replaces what it made the time b
 7. a vertical ray at Castrolandin and Alto do Castro against the altitudes of the heightmap;
 8. saves the level and the assets, and writes one line: "PRIMERA: OK ..." or "PRIMERA: ERROR ...".
 
+Which relief (environment variable LETHES_RELIEVE, primera.ps1 -Relieve): "actual" (default), the
+MDT05 of today with the finished defences and modern tracks; "ano1", the year-1 relief of
+tools/unreal/relieve_ano1.py (docs/arte/relieve-ano-1.md). The mesh keeps its name (SM_Castrolandin):
+the last run decides which one the level has, and the actor's ReliefNote says it on screen.
+
 Only stable names of the Python API (4.27-5.x); every call that changed between versions has a
 fallback, and what is missing is written to the log rather than guessed.
 """
@@ -67,6 +72,9 @@ FOG_INSCATTERING = (0.45, 0.50, 0.55)        # grey of the sky at the horizon (t
 FOG_SUN_INSCATTERING = (0.25, 0.20, 0.13)    # soft warm glow towards the sun
 RAY_TOLERANCE_CM = 100.0
 MAX_IMPORTS = 3
+# LETHES_RELIEVE -> (relief variant of relieve_castrolandin.Relief, ReliefNote shown on screen)
+RELIEFS = {"actual": (None, "relieve actual"), "ano1": ("ano1", "relieve del a\u00f1o 1, reconstruido")}
+RELIEF_ALIASES = {"": "actual", "hoy": "actual", "mdt05": "actual", "a\u00f1o1": "ano1", "1": "ano1", "300": "ano1"}
 
 
 class Failure(Exception):
@@ -549,7 +557,16 @@ def place_relief(actors, mesh, material):
     return actor
 
 
-def place_actor(actors, z_cm):
+def relief_choice():
+    """(key, variant, note) from LETHES_RELIEVE; an unknown value is an error, not a silent default."""
+    key = os.environ.get("LETHES_RELIEVE", "").strip().lower()
+    key = RELIEF_ALIASES.get(key, key)
+    if key not in RELIEFS:
+        raise Failure("LETHES_RELIEVE=%r: use one of %s" % (key, ", ".join(sorted(RELIEFS))))
+    return (key,) + RELIEFS[key]
+
+
+def place_actor(actors, z_cm, relief_note):
     cls = getattr(unreal, "GalSimTestActor", None)
     if cls is None:
         try:
@@ -560,6 +577,7 @@ def place_actor(actors, z_cm):
         raise Failure("GalSimTestActor not found: compile LethesEditor first (Build.bat)")
     actor = spawn(actors, cls, (0.0, 0.0, z_cm), "Lethes_GalSim")
     try_set(actor, "viewer_offset_cm", unreal.Vector(*VIEW_OFFSET_CM), "GalSimTestActor")
+    try_set(actor, "relief_note", relief_note, "GalSimTestActor")
     view = (VIEW_OFFSET_CM[0], VIEW_OFFSET_CM[1], z_cm + VIEW_OFFSET_CM[2])
     horizontal = (VIEW_OFFSET_CM[0] ** 2 + VIEW_OFFSET_CM[1] ** 2) ** 0.5
     pitch = -math.degrees(math.atan2(VIEW_OFFSET_CM[2], horizontal))
@@ -620,7 +638,9 @@ def main():
         log("start (Unreal %s)" % unreal.SystemLibrary.get_engine_version())
     except Exception:  # noqa: BLE001
         log("start")
-    relief = rc.Relief()
+    relief_key, variant, relief_note = relief_choice()
+    relief = rc.Relief(variant=variant)
+    log("relief: %s (%s)" % (relief_key, relief_note))
     actors = actor_subsystem()
     open_level()
     clear_previous(actors)
@@ -646,7 +666,7 @@ def main():
         slots, far_collision = place_comarca(actors, far, material, sea)
         far_report = "comarca %d triangulos (%s; %s)" % (len(ring.tris), slots, far_collision)
     actor_z = relief.max_height_cm(ACTOR_RADIUS_M) + ACTOR_CLEARANCE_CM
-    pitch = place_actor(actors, actor_z)
+    pitch = place_actor(actors, actor_z, relief_note)
     problems, rays = check_rays(world, relief)
     save_level(world)
     unreal.EditorAssetLibrary.save_directory(MESH_DIR, True, True)
@@ -654,9 +674,9 @@ def main():
         problems.append(far_error + " (el nivel se ha guardado con el relieve fino)")
     if problems:
         raise Failure("; ".join(problems))
-    unreal.log("PRIMERA: OK nivel %s guardado; relieve %d x %d vertices cada %d m (%s); caras %s; colision %s; "
+    unreal.log("PRIMERA: OK nivel %s guardado; relieve %s, %d x %d vertices cada %d m (%s); caras %s; colision %s; "
                "%s; %s; camara %.1f grados; GalSimTestActor en Z %.0f cm (croa %.0f cm); rayos: %s" % (
-                   LEVEL, relief.n, relief.n, relief.sample * relief.pixel_cm / 100, mapping.describe(),
+                   LEVEL, relief_key, relief.n, relief.n, relief.sample * relief.pixel_cm / 100, mapping.describe(),
                    "comprobadas" if faces_checked else "SIN COMPROBAR (material a dos caras)",
                    "compleja" if collision else "NINGUNA", far_report, fog, pitch, actor_z,
                    relief.meta["sites"]["castrolandin"]["unreal_cm"][2], ", ".join(rays)))
