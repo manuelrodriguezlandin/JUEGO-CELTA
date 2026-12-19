@@ -417,7 +417,8 @@ TEST_CASE("Talk: deciding in the slot keeps the chat said at its start (Q15)") {
 
 // P957: a task done or a pile short of a work is told also by who worked on it that
 // day, of any house, as «lo vio» and only with the words of who lent a hand (rare: the
-// huts are built by their own house; seeds 20 and 33 have it within 300 days, and the
+// huts are built by their own house; seeds 60 and 24 have it within 300 days since the visits
+// of §12.14 (20 and 33 before), and the
 // witnesses go through a save). P961: her house reproaches a slot she spent on a
 // promise only for the task the warning named.
 TEST_CASE("Talk: the work told by who lent a hand (P957) and the reproach only for what was warned (P961)") {
@@ -427,7 +428,7 @@ TEST_CASE("Talk: the work told by who lent a hand (P957) and the reproach only f
     const std::uint8_t helped_cond = talk_condition_code("echo_una_mano");
     REQUIRE(helped_cond != kNoCondition);
     std::size_t saved_witnesses = 0;
-    for (const std::uint64_t seed : {20ULL, 33ULL, 7ULL, 11ULL}) {
+    for (const std::uint64_t seed : {60ULL, 24ULL, 7ULL, 11ULL}) {
         FoundingSetup s = life_game(seed);
         FoundingSetup copy = life_game(seed + 100);
         Rng rng(seed);
