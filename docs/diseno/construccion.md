@@ -760,7 +760,62 @@ Tandas: **corta**, 200 × 10 años, y **pares**, las mismas semillas con *roga* 
 8. **Frases** del parte (§14.7), de Una vida (§14.8: la petición, las tres respuestas, «díselo», «Mañana voy a echar una mano…», las gracias de una *roga* y «Ya estamos en paz.»).
 9. **El códice:** entrada «Ayudarse entre vecinos» (`cooperacion-y-conflicto.md`, «Implicaciones para el juego», punto 4) con la *roga* en las obras, el plato a cargo de quien recibe y la advertencia de que es analogía de 1909.
 
-### 14.14 Riesgos
+### 14.14 Revisión de Iria (19-12-2026)
+
+**Veredicto: apta con cambios, sin veto.** Nada pone en el mundo algo que no tenga (ni jornaleros, ni moneda, ni contratos) y la regla nace de la fuente que tenemos. Lo que pido es de **certeza y citas** (qué dice García Ramos y qué ponemos nosotros), una justificación del olvido que no tiene fuente y unas frases. Antía puede programar RGa con lo de abajo; los cambios de texto entran con RGb.
+
+**Lo que he comprobado (punto 1 de §14.13).** He vuelto al OCR de archive.org de García Ramos (1909), *Estilos consuetudinarios…*, «Auxilios cooperativos», §I (sin número de página visible en el OCR; hacia la p. 49 según la biblia). El párrafo que abre la sección dice que el auxilio mutuo entre labradores es sobre todo «para la siembra y recolección», «aunque también se extiende al acarreo de materiales para la edificación ó reconstrucción de viviendas, etc.» (cita literal). Es decir:
+- **[RECONSTRUCCIÓN] con analogía directa:** que los vecinos ayuden a **llevar materiales** para levantar o rehacer una casa (piedra, madera, paja) **sí está** en la etnografía gallega de 1909.
+- **Extensión nuestra [RECONSTRUCCIÓN]:** que ayuden a **levantarla o cubrirla** (poner postes, tejer la cubierta) y que esa ayuda se **cuente** como la del campo. García Ramos describe el *emparzar* en el párrafo de la *roga* de las labores del campo (trilla, *malla*, preparar la tierra), no en el de las casas; no dice si el acarreo se contaba. No he encontrado otra etnografía comprobada de ayuda contada para cubrir una casa; Dias (1953), *Rio de Onor*, podría tenerla, **[SIN VERIFICAR]** (no lo he leído).
+- **Dos detalles más del mismo pasaje** (leídos en paráfrasis de la herramienta, no en cita literal): la petición se hace **en persona y de palabra**, y la *roga* **dura lo que dura la labor** para la que se pidió. Lo primero respalda la charla que corta de §14.8; lo segundo, que el trato sea por obra y no por un plazo fijo (la semana de §14.2 es equilibrio y está bien así).
+
+**Cambios** (texto actual → propuesta):
+
+| # | Dónde | Gravedad | Texto actual | Propuesta | Por qué |
+|---|---|---|---|---|---|
+| 1 | §14.1, «Es» | Media | «(García Ramos 1909: «tienen que concurrir á la roga tantas personas cuantas facilitó el vecino», *emparzar*; «de cuenta del que recibe el servicio es la manutención de los rogados»; `cooperacion-y-conflicto.md` §3.1; analogía [RECONSTRUCCIÓN]).» | «(García Ramos 1909: la ayuda entre vecinos «se extiende al acarreo de materiales para la edificación ó reconstrucción de viviendas»; la cuenta, «tantas personas cuantas facilitó el vecino», *emparzar*, y la comida, «de cuenta del que recibe el servicio», son de la *roga* del campo y aquí se llevan a la obra; `cooperacion-y-conflicto.md` §3.1. Todo [RECONSTRUCCIÓN]: el acarreo, con analogía directa; trabajar en la casa ajena y contarlo, extensión del estudio).» | Que no parezca que García Ramos cuenta jornadas de obra: cuenta las del campo y solo nombra el acarreo para las casas |
+| 2 | §14.1, «No es: el campo» | Baja | «García Ramos habla sobre todo de siembra, siega y malla…» | Añadir al final: «Ojo: en 1909 la *roga* era **sobre todo** del campo; la obra es su uso secundario. El códice lo dice para que nadie crea que era cosa de casas.» | Coherencia con la entrada del códice |
+| 3 | §14.4, 2 (familia) | Baja | «(reciprocidad entre familia cercana, Sahlins 1972, analogía [RECONSTRUCCIÓN]; …)» | «(entre parientes cercanos se da sin llevar la cuenta: la «reciprocidad generalizada» de Sahlins, *Stone Age Economics*, 1972, cap. 5, citada y **sin cotejar**; [RECONSTRUCCIÓN] del estudio: García Ramos habla de «convecinos» y no dice si los parientes *emparzaban*)» | La idea es apta (punto 3), pero no he leído ese capítulo: la biblia solo cotejó de Sahlins las tablas de los caps. 2–3 (`trabajo-tiempos-y-rendimientos.md`) |
+| 4 | §14.4, 3 | Baja | «(la ayuda caritativa de García Ramos §II, que allí eran precisamente jornadas; …)» | «(la ayuda caritativa de García Ramos §II: los vecinos trabajan las tierras de quien no puede, «una pobre viuda», «huérfanos desvalidos», sin devolución; allí eran labores del campo, aquí la obra; …)» | Precisar que §II es campo |
+| 5 | §14.5, «Nunca pudo» | Media | «se **perdona** (suceso 114, «no pudo»): a quien no puede no se le pide (García Ramos §II).» | «se **perdona** (suceso 114, «no pudo»). [RECONSTRUCCIÓN]: García Ramos §II no habla de perdonar deudas, sino de ayudar sin devolución a quien no puede trabajar; perdonar a quien nunca pudo es llevar esa idea a la cuenta.» | La cita no dice lo que se le atribuye |
+| 6 | §14.5, «Olvido» | Media | «las cabañas duran entre 10 y 20 años y una deuda de hace cinco ya no la recuerda nadie con exactitud. **Propuesta**, [→ IRIA].» | «ninguna fuente da un plazo, y en las aldeas las cuentas de trabajo se recordaban años; el olvido es **equilibrio** (`certeza: "equilibrio"`), para que no queden cuentas que el jugador ya no se cree. Si se quiere una razón para el mundo, es esta: cuando pasan años sin otra obra, las dos casas ya se han ayudado de otras maneras (comida, siega, bodas) y nadie la reclama.» | La frase sobre la memoria es una afirmación sin fuente; la cifra de 5 años es plausible como regla de juego. La cubierta se rehace cada 12 años (8–20; `arquitectura-y-yacimientos.md`), así que 5 años no choca con nada |
+| 7 | §14.6, jornaleros | — (apto) | «en el Hierro no hay jornaleros a sueldo, así que en el juego no existe esa salida; [→ IRIA]» | Igual, y añadir: «Tampoco hay sustituto: no hay pruebas de esclavos ni dependientes dentro de las comunidades castreñas antes de Roma (`sociedad-y-demografia.md` §5, [CONSENSO], con la cautela de que la falta de pruebas no demuestra que no los hubiera). Si algún día se quiere, la única salida con sentido sería que **un pariente de otra casa vaya en tu lugar** (y la deuda pase entre las casas de la familia), [RECONSTRUCCIÓN]; no hace falta ahora.» | Punto 4 |
+| 8 | §14.8, «Palabras» | — (apto) | — | Apto tal cual. «Jornada» vale **solo** en la voz del organizador (el parte, `obras`, `deudas`): es castellano de siempre y el códice y el parte son la voz del juego (`guia-de-habla.md` §1). En boca de la gente, «días» y «medio día». «Pleito», como en `conflictos.md`. | Punto 7 |
+| 9 | §14.8, petición | Media | Una sola frase, con «invierno» y «cabaña sin cubrir» | Las variantes por obra y momento de abajo (la reparación de marzo no puede hablar del invierno que llega) | Coherencia de estación |
+
+**Puntos 2, 5 y 6 de §14.13:**
+- **2 · La unidad.** Apta. *Emparzar* es «reciprocidad de número»: cuenta personas, no rendimiento. Contar personas-franja es la misma idea llevada a medios días; que un aprendiz y una maestra deban lo mismo es justo lo que dice la fuente.
+- **5 · Olvido y perdón.** Plausibles como reglas de juego, con los cambios 5 y 6.
+- **6 · La comida.** Apta: que la casa que recibe dé de comer es de la fuente. **No afirmar qué se come.** Si algún texto llega a nombrarlo, solo lo de la biblia para el 300 a. C. (gachas o pan de mijo, de bellota o de trigo, habas, leche; `economia-dieta-y-calendario.md`), nunca lo de las *esfolladas* de 1909 (patatas, pan de maíz, aguardiente), y nada de banquete: es la comida de un día de trabajo.
+
+**Frases definitivas para Antía** (`{la_obra}` = «la cabaña», «el abrigo» o «la cubierta»; `{los_de}` = «los de Boutius»):
+
+*El parte (voz del juego):*
+- Pide: «La casa de Boutius pide ayuda para {la_obra}: van los de Burnus (2 jornadas) y los de Tridia (3).» · Familia: «La casa de Boutius pide ayuda para {la_obra}: van sus hermanos, los de Burnus.» (o «sus padres», «sus hijos»).
+- Nadie va: «La casa de Boutius pidió ayuda para {la_obra} y no fue nadie: {motivo}.» con los motivos «no tienen brazos», «están con lo suyo», «dijeron que no», «aún les debe lo de otra vez» (el «les debéis» de §14.3, en la voz del parte), «hay pleito», «ya van a otra obra».
+- Cierre: «Los de Burnus han echado 4 jornadas en {la_obra} de Boutius; ahora Boutius les debe 4 jornadas.» · Devolver: «Los de Burnus han echado 4 jornadas en {la_obra} de Boutius: ya no se deben nada.» (o «…: aún les deben 2 jornadas.») · Familia: «Los de Burnus han echado 4 jornadas en {la_obra} de Boutius, como familia.» · Sin devolver: «Los vecinos han echado 4 jornadas en {la_obra} de Boutius, que no tiene brazos.»
+- Vencida: «Los de Burnus no han ido a {la_obra} de Boutius, y le debían 5 jornadas.»
+- Dejada: «La casa de Boutius deja las jornadas que le debía la de Tridia: {no tienen brazos · no queda nadie de esa casa · hace años de aquello · se lo pediste}.»
+- Junta: «Tres casas echan una mano en {la_obra} de Boutius.»
+
+*Una vida (en boca de la gente):*
+- `sabes`: «A los de Burnus les debemos tres días de {la_obra}.» · «Los de Tridia nos deben medio día.» · «Con los de Burnus estamos en paz.»
+- Plan: «Mañana: a {la_obra} de los de Boutius, a echarles una mano (comes allí).» · «Mañana: a {la_obra} de los de Boutius; les debemos tres días (comes allí).»
+- Va tarde: cabaña o abrigo, «A este paso, {la_obra} no estará antes del invierno.»; reparación, «A este paso, la cubierta no estará antes de que lleguen las lluvias.» (en marzo, «antes de la siembra»).
+- **La petición** (charla que corta): cabaña sin techo en otoño, «Se nos echa encima el invierno y la cabaña sin cubrir. ¿Nos echáis una mano estos días?»; cabaña o abrigo en otro momento, «Con {la_obra} no damos abasto. ¿Nos echáis una mano estos días?»; reparación, «La cubierta se nos llueve. ¿Nos echáis una mano a rehacerla?». Si le debéis, se añade: «Nosotros fuimos a lo vuestro.»
+- Respuestas (414): «Sí, iremos.» · «Podemos ir un día.» · «Ahora no podemos.» Aviso antes de elegir, si debéis y tenéis brazos: «(les debéis tres días: si no vais, se acordarán)». Si no encabezas: «Hay que ir.» / «Mejor no.» (en vez de «Vamos.», que puede sonar a que te vas ya), y la línea «Se lo dices a {cabeza}.».
+- Pedir (413), si no encabezas: «Se lo dices a {cabeza}: que pida ayuda a los de Burnus.»
+- Ir (415): «Mañana voy a echar una mano a lo de los de Boutius.»
+- Perdonar (906, p1 = 1): «Lo de los días que nos debéis, dejadlo: estamos en paz.» (en vez de «Lo que nos debéis, dejadlo: ya está.», que no dice de qué se habla si también hay grano).
+- **Gracias de una *roga*** (`kThanks`, lista propia): «Gracias por lo de {la_obra}.» · «Sin vuestras manos no llegábamos.» · «Ya os tocará a vosotros, y allí estaremos.» · «Comed, que bien lo habéis ganado.» (al mediodía, en su casa). La de «Sin vosotros no la cubríamos.» solo con la cabaña y la cubierta.
+- Al llegar a 0: «Ya estamos en paz.» (sin gracias: es lo debido).
+- Familia (grado 1), en lugar de las gracias: «Para eso estamos.» (lo dice quien fue, si la llevada es de la casa de la obra).
+
+**La entrada del códice:** `docs/codice/ayudarse-entre-vecinos.md` (v0), con lo que se sabe, lo que se discute y lo reconstruido; y una línea en `cooperacion-y-conflicto.md` §3.1 con el acarreo para las casas.
+
+**Para Roi:** cambios 1 a 9 (los de texto, sobre todo 1, 5 y 6). **Para Antía:** la nota de los datos de `construccion.json` dice «García Ramos 1909: acarreo para la edificación; cuenta y comida de la roga del campo; [RECONSTRUCCIÓN]»; `roga_olvido_anios` y `roga_perdon_anios`, `certeza: "equilibrio"`.
+
+### 14.15 Riesgos
 
 - **Todos construyen para todos:** si la *roga* es muy fácil, las cabañas salen antes y la cuenta se vuelve ruido (RG2 con techo y K2 lo vigilan).
 - **Deudas que nunca se llaman:** con pocas obras, las deudas viven años sin que pase nada y el jugador deja de creérselas (RG4, el olvido).
