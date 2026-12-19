@@ -1266,8 +1266,12 @@ void TextGame::war_command(const std::string& command, std::span<const std::stri
     }
     const std::uint32_t fits = conflicts_->role_fits(world_, id, role);
     if (fits == order_reason::kInvalidTarget) {
-        out << unique_name(id) << " no puede ser " << kRoleSentence[role < war_code::kRoles ? role : 0]
-            << ": no tiene la edad, o no vive en " << settlement_name(castro_) << ".\n";
+        const Person& p = world_.people().all()[id - 1];
+        if (p.is_dead() || p.home != castro_ || role >= war_code::kRoles) {
+            out << unique_name(id) << (p.is_dead() ? " ha muerto" : " no vive en " + settlement_name(castro_)) << ".\n";
+        } else {
+            out << unique_name(id) << " no puede ser " << kRoleSentence[role] << ": no tiene la edad.\n";
+        }
         return;
     }
     if (fits == order_reason::kNotPossible) {

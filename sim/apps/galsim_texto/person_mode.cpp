@@ -847,6 +847,7 @@ void TextGame::close_day(std::ostream& out, bool quiet) {
     });
     decisions_.clear();
     world_.step_days(1);
+    note_parties();  // the party of a theft, as step_checked (no-op without the war; ADR 0063 §19.2)
     reported_until_ = world_.days_elapsed();
     slot_ = 0;
     shown_expected_.clear();
