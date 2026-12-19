@@ -38,6 +38,22 @@ _La 17 (dirección visual de los menús) se respondió el 2026-12-16 por la noch
 
 _La ronda 18–22 (los dos modos) se respondió el 2026-12-17 → [0054](0054-ronda-18-22-modos-mando-guerra-historias-conversacion-mapa.md): 18 b; 19, mezcla de mando y encargos que diseña el estudio; 20, El común organiza la guerra y se puede luchar como persona (lo militar, desde cero y con más preguntas); 21 a con pequeñas historias y misiones; 22 a con conversación cotidiana e inesperada._
 
+### 44. Dentro del castro, ¿quién se presta y quién se cambia las cosas? (preparada el 19-12; sin enviar)
+
+**Contexto.** Tu decisión 34a dice: «entre parientes y vecinos, ayuda y deuda; con quien no hay lazo, trueque». Al medirlo hemos visto que en Castrolandín (unas 8 casas) **9 de cada 10 parejas de casas no son parientes**, así que cómo se lea «vecinos» cambia mucho lo que ve quien juega (`economia.md` §17.1, §17.4 y §17.13).
+
+- **a) ★ Se prestan los parientes (y las casas que ya se prestaron y devolvieron); las demás casas del castro se cambian las cosas.** Una casa sin parientes que va justa sale del apuro cambiando lo que tiene (dos ovejas por grano).
+  - Pros: da al jugador el juego de los tratos que pediste en la 33 (lo que vale una oveja cambia con el año, la mesa de Una vida); se distinguen las casas con familia de las que no; es lo que ya está diseñado y revisado (E2, *roga* y E3).
+  - Contras: casi todo el castro se trata como si fueran extraños; una casa sin parientes en un año malo tiene que dar su ganado para comer.
+- **b) Todas las casas del castro son «vecinas»: se prestan entre todas (los parientes primero) y el trueque queda para cuando nadie presta y para el trato con otros castros.**
+  - Pros: se pega más a la letra de 34a y a una comunidad de unas 30 personas, donde todos se conocen.
+  - Contras: dentro del castro casi no habría tratos (el trueque se vería sobre todo con los vecinos, en la E4); más préstamos y más deudas que seguir; pide rehacer el lazo de la E2 y medir de nuevo la E2 y la *roga*.
+
+**Posturas:**
+- **Roi (jugabilidad): a.** Con b, la E3 quedaría casi vacía dentro del castro y los tratos, que son una decisión con coste y la parte más viva de la economía, se irían a la E4. Con a, la red de parientes sigue siendo lo que salva en un mal año, y quien no la tiene puede negociar.
+- **Iria (historia): recomienda a** (§17.13). Las dos son [RECONSTRUCCIÓN] y defendibles; b se pega más a la letra de 34a, pero a pide menos cambios y da al jugador el juego de los tratos que pidió en la 33. Con a, los consuegros cuentan como parientes (P1138), y el códice explica la lectura.
+- **Mientras respondes:** la ★ a queda como provisional (P1126) y la E3 se programa así.
+
 ### Ronda 6 y 40–43 · respondida el 19-12 («6a, 40a, 41b, 42a»; la 43 en 0077): ver [0078](0078-ronda-demo-unreal-ritmo-alcance-presupuesto-y-pc.md)
 
 ### Ronda 5, 7 y 8 · respondida el 18-12 («1a, 2c, 3a, 4b, 5a»): ver [0073](0073-ronda-5-7-8-arco-roma-y-fechas-de-inicio.md)
