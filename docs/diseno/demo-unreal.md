@@ -426,6 +426,67 @@ Ronda 6, 40–43 (la 6 es la que dejamos para después de la demo en texto: como
 
 ---
 
+## 12. Revisión de Iria (historia), 19-12-2026
+
+**Veredicto: apto con cambios.** El plan parte de lo que dice la biblia (año 1 vegetal y en obra, ganado antiguo, lista de §6) y no trae ningún anacronismo escrito. Los cambios son de **lo que el plan no dice** y que, sin cuidarlo, se colaría en U1: el relieve de hoy y el plano del castro de hoy. Lo que no se cumpla en un hito no se enseña al director sin decirlo en el pie; si llega a `main` como «Castrolandín en el 300 a. C.», lo veto.
+
+### 12.1 Lo que está bien
+
+- **Cabañas de postes, barro y brezo en el año 1, sin piedra (P1030):** correcto. [CONSENSO] en lo publicado: la fase más antigua conocida de Castrolandín tiene un **fondo de cabaña de materiales perecederos** y una pequeña construcción oval de piedra (Parcero-Oubiña et al. 2009: 100), aunque fechada «probablemente» en el s. II a. C. La fundación en el s. IV a. C. es [SIN VERIFICAR] (póster de 2015 y divulgación; `historia/castros/castrolandin.md` §3.2–3.3). Que el castro exista en el 300 a. C. es una **decisión del director** (0009) con su lectura alternativa en el códice; su aspecto, [RECONSTRUCCIÓN]. Las casas de piedra que se ven hoy son posteriores en cualquiera de las dos lecturas.
+- **Cubierta:** brezo, xesta o junco en el año 1 y paja de escanda o cebada cuando la haya (de la primera cosecha o traída de Alto do Castro): [RECONSTRUCCIÓN] (biblia §4.1). Nunca centeno.
+- **Ganado, ropa y anacronismos:** el plan remite a la biblia §2.5, §3.4 y §6, que ya están revisadas. La gaita dentro del mundo es **licencia aprobada** (0032 §2): vale, con su entrada del códice.
+
+### 12.2 Lo que falta en el plan (riesgos de rigor)
+
+| # | Riesgo | Por qué | Qué lo arregla | Gravedad |
+|---|---|---|---|---|
+| R1 | **El relieve fino es el de hoy**, con el parapeto de 5–7 m y los fosos de Castrolandín ya acabados | El MDT05 recoge las defensas tal como quedaron al final (`castrolandin.md`, parámetros: 7 m de media según Ayán coord. 2002: 51). Su fecha no se conoce [SIN VERIFICAR] y en el año 1 las defensas están **a medio hacer** (biblia §4.2). Enseñar el parapeto entero en la primavera del 300 a. C. es un anacronismo de terreno | En U1, el castro del año 1 sobre un relieve **retocado**: parapeto y fosos rebajados a una zanja abierta con su montón de tierra (lo que diga la obra del núcleo), o, si no da tiempo, el relieve de hoy con el pie «defensas de fases posteriores» | **Alta** |
+| R2 | **Huellas modernas en el MDT y la ortofoto** | La ficha recoge un acceso para vehículos hasta la croa, una pista por el norte que corta el parapeto, extracción de piedra y catas (`castrolandin.md`); además carreteras, el pueblo de Cuntis, canteras y plantaciones. La ortofoto enseña el parcelario y los eucaliptos de hoy | Borrar o suavizar en el relieve fino las pistas, taludes de carretera y canteras; usar la ortofoto **solo** para la hidrografía y la forma del terreno, **nunca** para el uso del suelo (que sale de las reglas de §3.1 de la biblia y de la simulación) | Alta (en el fino); baja (en la comarca, con bruma) |
+| R3 | «Las 13 cabañas **en su solar real**» (U1-4) | No se conoce ningún solar de cabaña del 300 a. C. en Castrolandín. El plano de las casas de piedra excavadas es de los ss. I a. C.–I d. C. [CONSENSO en lo publicado] y no sirve para el año 1 | Llamarlo «solar reconstruido»; que no calque el plano de las casas de piedra de hoy | Media |
+| R4 | **Trece cabañas** para 28–35 personas | La biblia da 5–8 cabañas en la croa del año 1 y la ficha de Castrolandín 8 (4–10) [RECONSTRUCCIÓN]; con unas 5 personas por casa, el grupo son 6–7 casas | Si las 13 son viviendas, sobran; si incluyen abrigos, leñeras y cercados, que la ficha de cada una diga qué es. Lo cuadra Roi con el núcleo | Media |
+| R5 | **Alto do Castro «al sur»** (§2.5) | Castrolandín está a unos 750 m **al noroeste** de Alto do Castro (Cobas y Parcero 2006: 81) [CONSENSO]; desde Castrolandín, Alto do Castro queda al **sur-sureste** (0,75–0,85 km) | Corregir la dirección y colocarlo con las coordenadas de la ficha | Baja |
+| R6 | **Bibliotecas de «campesino medieval»** (§4.2 y §4.3) para gestos y animales | Traen guadaña, horca y pala de hierro, cubo de duelas, capucha, calzas y bueyes o cerdos de raza moderna; escalar un animal no le cambia la forma | Solo como esqueleto de movimiento, sin sus objetos ni su ropa; cada gesto y cada animal, revisado contra la biblia §3.4 y §6 | Media |
+| R7 | **MetaHuman trae la cara de hoy**: cejas depiladas, dientes perfectos, cortes de pelo modernos, afeitados, maquillaje, piel limpia | La biblia pide caras del Noroeste (0014 §4), pelo largo en todos (Estrabón III 3, 7: los hombres llevan el pelo largo como las mujeres [CONSENSO sobre el texto]), piel curtida y estatura de 155 y 163 cm | Plantillas de cara y pelo revisadas por mí en U2 antes de hacer las 30; ningún «celta» de cine (pelirrojos en mayoría, trenzas vikingas, pintura) | Media |
+| R8 | **Los campos del año 1** | El grupo llega en primavera: no hay escanda de invierno sembrada en Castrolandín, salvo que el núcleo la traiga de antes | El campo que se ve en julio es el que diga el núcleo (cebada, mijo, panizo, haba); nada de escanda dorada si no se sembró | Baja |
+| R9 | **Arar** en la lista de gestos (U2-3) | El arado de madera con yunta es [RECONSTRUCCIÓN] para el castro (`trabajo-tiempos-y-rendimientos.md`); en el año 1, con pocos bueyes y rozas recién abiertas, lo normal es **cavar** con azada o laya | En la demo, «cavar» como gesto principal; arar solo si el núcleo da una yunta a la casa, con arado sin vertedera | Baja |
+| R10 | **Temas duros a la vista** (matanza, heridas, muerte de un niño, «lo grave para el tiempo») | Reglas de `<contenido>` | La matanza, fuera de plano o con el corte antes; heridas sin exagerar; la muerte de un niño como aviso sobrio, sin plano | Media |
+
+### 12.3 Alto do Castro en el 300 a. C. (la pregunta de Roi)
+
+Base: `historia/castros/alto-do-castro.md`, con la memoria de 1993 leída a texto completo (Cobas y Parcero 2006; Parcero en Ayán coord. 2002).
+
+- **[CONSENSO]** Está en su **fase 2** (ss. IV–III a. C.), la de más actividad: **todo el recinto habitado**, un espolón de 120 × 140 m a 272 m de altitud sobre el valle del Gallo, con una croa de 50 × 40 m arriba y **terrazas habitadas en la ladera oeste**.
+- **[CONSENSO]** **Defensa de tierra, no muralla de piedra:** un parapeto que va de oeste a sur pasando por el norte y el este (unas tres cuartas partes del anillo), **doblado en alto y ancho a comienzos del s. IV a. C.**, con un foso nuevo, mayor y más alejado; otro foso al pie del escarpe sur. El arco suroeste lo cierran terrazas. Hacia el 300 a. C. la defensa tiene «casi exactamente» la apariencia final.
+- **[CONSENSO]** Casas **circulares**; un hogar con base de piedra. **[RECONSTRUCCIÓN]** el material de las paredes (no se publica en lo leído): de lejos, conos de cubierta vegetal con humo, que es lo que se ve a 0,8 km. Más viejo y gastado que Castrolandín: paja gris, caminos marcados, sin tocones recientes.
+- **[CONSENSO] en la interpretación de los excavadores** Fuera: terrazas de cultivo hacia el valle y un paisaje que se abre (roble sin bosque cerrado, más brezo y gramíneas, cultivo y pasto en el polen; Cobas y Parcero 2006: 81).
+- **[RECONSTRUCCIÓN]** Unas 60–70 personas antes de la salida del grupo (Parcero 2000: 92), así que unas 35–40 después: de 7 a 10 humos.
+- **Silueta para Xoán:** un espolón con un **anillo de tierra** alto y verde-pardo por el norte, conos de paja escalonados en la ladera oeste, humo, y campos en terraza debajo. Nada de muralla de piedra ni de casas de piedra. Falta comprobar en el MDT si se ve desde la croa de Castrolandín (intervisibilidad).
+
+### 12.4 La quema de febrero
+
+- **[CONSENSO]** El fuego para mantener el monte abierto y dar rebrote al ganado (Izco et al. 2006: 17–18) y quemas en el registro del Hierro (`paleoambiente.md` §2.3).
+- **Sin fuente:** que sea **a finales de invierno** (ventana 1-II a 31-III) es una **elección del estudio** (`monte.md` §3.6), razonable por la analogía con el uso moderno del monte. El códice lo dice así, y el vídeo de U5 no la llama «la quema tradicional de febrero».
+- **Cómo se ve:** fuego bajo de matorral que avanza a favor de pendiente y viento, con gente con ramas verdes o varas para guiarlo; humo blanco-gris. Nada de antorchas ni de aspecto de ritual (no hay base para un rito de la quema).
+
+### 12.5 Especies, gestos, ropa y caras: qué miro
+
+- **Especies (U1):** las 12 de la biblia §3.1 por nombre científico, no por parecido; los paquetes de Megaplants o Megascans traen especies de otros continentes con el mismo nombre común («oak», «heather», «gorse»): solo *Quercus robur*, *Ulex europaeus* (y *U. gallii*/*minor*), *Cytisus scoparius*, *Erica*, *Calluna*, *Pteridium*, *Alnus glutinosa*, *Corylus avellana*, *Fraxinus*, *Salix*, *Rubus*, *Sambucus*. Ni pino, ni eucalipto, ni castaño cerca del castro.
+- **Gestos (U2):** moler **de rodillas** en el molino de vaivén [CONSENSO: molinos planos en Alto do Castro]; hilar con huso y fusayola, también andando; segar **con hoz** a media caña o espiga [CONSENSO: filos de hoz de hierro en Alto do Castro], nunca guadaña; acarrear a la espalda o en la cabeza, sin carretilla ni carro de radios; hacha de hierro **poca y cuidada**. La asamblea en la croa es [RECONSTRUCCIÓN] (0028): gente de pie o sentada en el suelo, sin tribuna ni gesto de orador romano.
+- **Ropa (U2 provisional, U4 definitiva):** la lista §6. Ojo con Estrabón III 3, 7: los hombres van de oscuro con sayo, y la ropa de las mujeres es *anthinaí*, «florida» o de color vivo [CONSENSO sobre el texto] (`indumentaria-y-aspecto.md`): el texto **no** pide a las mujeres ropa gris; la biblia §2.2 ya lo recoge (algún paño con dibujo, nunca tartán).
+- **Caras (U2):** ver R7.
+
+### 12.6 Qué vigilo en cada hito para que pase
+
+| Hito | Para pasar mi veto |
+|---|---|
+| U1 | R1, R2, R3 y R5; las especies por nombre científico; ninguna piedra labrada ni casa de piedra; el pie de cada captura con «300 a. C., reconstrucción» y qué es dato (relieve) y qué no |
+| U2 | Gestos de la lista (12.5), con la hoz y el molino bien; caras y pelo (R7); ropa provisional sin nada de §6 (ni pantalones ni lino blanco ni capuchas); R4 cuadrado con el núcleo |
+| U3 | Campos de su mes (R8, biblia §3.2); ganado con los tamaños y colores de §3.4 y sin cencerros; matanza sin gore (R10) |
+| U4 | Ropa definitiva; las charlas en pantalla con las mismas frases revisadas (P1034) y sin palabras que delaten otra época (guía de habla) |
+| U5 | Pase completo sobre el vídeo y las 20 capturas; códice de la demo con al menos: cabaña del año 1 (y las dos lecturas de la fundación), la quema (fecha sin fuente), la gaita (licencia, 0032), el castellano (licencia, 0020 §5) y Alto do Castro |
+
+---
+
 ## Fuentes de las licencias (consultadas el 19-12-2026 desde la nube; ninguna es el texto oficial)
 
 - Megascans gratis otra vez: [CG Channel, 11-2026](https://cgchannel.com/2026/11/epic-has-made-megascans-free-again-for-good-this-time), [Digital Production, 13-11-2026](https://digitalproduction.com/2026/11/13/quixel-megascans-free-again), [80.lv](https://80.lv/articles/entire-quixel-megascans-library-now-available-for-free/). **Falta leer** la licencia estándar de Fab en fab.com.

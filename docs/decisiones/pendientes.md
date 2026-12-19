@@ -40,7 +40,7 @@ _La ronda 18–22 (los dos modos) se respondió el 2026-12-17 → [0054](0054-ro
 
 ### Ronda 6 y 40–43 · la primera demo en Unreal (preparada el 19-12 por Roi; sin enviar)
 
-_Base: [`diseno/demo-unreal.md`](../diseno/demo-unreal.md). Responder en orden, por ejemplo «6a, 40a, 41b, 42a, 43a». La 6 es la del ritmo, que esperaba a la demo en texto: como el director juega en Unreal, toca ahora (su texto antiguo queda abajo como referencia). **Posturas:** solo la de Roi está escrita; Antía, Xoán, Uxía e Iria no se han consultado aún (Breogán las recoge antes de enviarla o la envía con «pendiente»)._
+_Base: [`diseno/demo-unreal.md`](../diseno/demo-unreal.md). Responder en orden, por ejemplo «6a, 40a, 41b, 42a, 43a». La 6 es la del ritmo, que esperaba a la demo en texto: como el director juega en Unreal, toca ahora (su texto antiguo queda abajo como referencia). **Posturas:** escritas las de Roi e Iria; Antía, Xoán y Uxía no se han consultado aún (Breogán las recoge antes de enviarla o la envía con «pendiente»)._
 
 #### 6. En la demo de Unreal, ¿el tiempo corre o se para por estaciones?
 
@@ -52,7 +52,8 @@ _Base: [`diseno/demo-unreal.md`](../diseno/demo-unreal.md). Responder en orden, 
   - c) **Que lo elija el jugador al empezar.** *Qué supone:* dos ritmos que probar y equilibrar en la demo.
 - **Postura de cada departamento:**
   - **Roi (jugabilidad): a ★.** Es la que da sentido a una demo bonita: mirar es parte del juego. La b convierte Unreal en un dibujo del texto.
-  - Antía, Xoán, Uxía e Iria: pendiente.
+  - Iria (historia): **a ★.** Con el tiempo corriendo se ve si la gente hace lo que haría alguien de su época, que es donde el rigor se nota; lo que pare por grave (una muerte, sobre todo la de un niño) se cuenta con un aviso sobrio, sin plano.
+  - Antía, Xoán y Uxía: pendiente.
 
 #### 40. ¿Qué abarca la primera demo jugable en Unreal?
 
@@ -64,7 +65,8 @@ _Base: [`diseno/demo-unreal.md`](../diseno/demo-unreal.md). Responder en orden, 
   - c) **Los dos modos completos, con primera persona, coger y dejar objetos e inventario.** *Qué notarías:* más cerca de *Kingdom Come*, pero la demo se va a junio.
 - **Postura de cada departamento:**
   - **Roi (jugabilidad): a ★.** Lo que te enamoró del proyecto es poder bajar a una persona; la b lo deja fuera y la c pone el inventario antes que la belleza.
-  - Antía, Xoán, Uxía e Iria: pendiente.
+  - Iria (historia): **a ★.** Todo lo que enseña tiene base revisada (cabañas del año 1, ganado, quema, asamblea); la c pondría de cerca, en primera persona, decenas de objetos aún sin revisar, que es donde más fácil se cuela un anacronismo. Condición: el relieve del año 1 sin el parapeto y los fosos de hoy (`demo-unreal.md` §12, R1).
+  - Antía, Xoán y Uxía: pendiente.
 
 #### 41. ¿Hay presupuesto para arte?
 
@@ -76,7 +78,8 @@ _Base: [`diseno/demo-unreal.md`](../diseno/demo-unreal.md). Responder en orden, 
   - c) **Más (unos 1 000 €)**, por ejemplo para encargar animaciones o ropa fuera. *Qué supone:* tendrías que contratar tú (el estudio no contrata); ahorra algo más, pero el cuello de botella sigue siendo el PC.
 - **Postura de cada departamento:**
   - **Roi (jugabilidad): b ★.**
-  - Xoán (arte): pendiente (su biblia visual ya dice «Marvelous Designer solo si Blender no llega» y «lo de pago, con su coste y su alternativa»). Antía, Uxía e Iria: pendiente.
+  - Xoán (arte): pendiente (su biblia visual ya dice «Marvelous Designer solo si Blender no llega» y «lo de pago, con su coste y su alternativa»). Antía y Uxía: pendiente.
+  - Iria (historia): **b ★, con un matiz:** los packs de «campesino medieval» solo como movimiento, sin sus objetos ni su ropa (guadaña, horca de hierro, capuchas, calzas), y cada gesto revisado (§12, R6).
 
 #### 42. ¿Cuántas horas puede estar el PC conectado, y le ponemos más memoria?
 
@@ -88,7 +91,8 @@ _Base: [`diseno/demo-unreal.md`](../diseno/demo-unreal.md). Responder en orden, 
   - c) **Como a), y la memoria ya.** *Qué notarías:* una o dos semanas antes si de verdad falta; dinero gastado sin medir si no.
 - **Postura de cada departamento:**
   - **Roi (jugabilidad): a ★.**
-  - Antía (técnica): pendiente (es quien más lo sufre). Xoán, Uxía e Iria: pendiente.
+  - Antía (técnica): pendiente (es quien más lo sufre). Xoán y Uxía: pendiente.
+  - Iria (historia): sin postura: no me afecta.
 
 #### 43. Mientras se hace la demo, ¿qué hace el núcleo?
 
@@ -100,7 +104,8 @@ _Base: [`diseno/demo-unreal.md`](../diseno/demo-unreal.md). Responder en orden, 
   - c) **El núcleo como hasta ahora y la demo con lo que sobre.** *Qué notarías:* la demo después del verano.
 - **Postura de cada departamento:**
   - **Roi (jugabilidad): a ★.** Lo que no se ve no se juega; la demo además dirá qué falta de verdad en el núcleo.
-  - Antía, Xoán, Uxía e Iria: pendiente.
+  - Iria (historia): **a ★.** La investigación y la revisión siguen en la nube sin quitarle tiempo a Antía, y lo que más pesa para el rigor estos meses es revisar cada pieza que entra en Unreal; los arreglos del núcleo que salgan de jugar y cambien algo histórico pasan por mí.
+  - Antía, Xoán y Uxía: pendiente.
 
 ### Ronda 5, 7 y 8 · respondida el 18-12 («1a, 2c, 3a, 4b, 5a»): ver [0073](0073-ronda-5-7-8-arco-roma-y-fechas-de-inicio.md)
 
