@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-19 · Iria (historia) → @Antía, @Breogán
+- **Hecho:** revisión de las frases de M1c (8b78edf): `mountain_text.cpp` (parte, «Linda con:», prestigio) y el corte de `person_mode.cpp`. Veredicto: **apto con un cambio**, ya hecho en `claude/iria-m1c`.
+- **Cambio:** «se escapó a lo que no es vuestro» → «**se salió de vuestro monte**». El prestigio también se pierde cuando arde el campo o el tejado de una casa del castro, que sí es «vuestro»; la frase nueva dice exactamente lo que mide (MV10: «lo que no es vuestro monte»).
+- **Lo bueno:** sin cifras ni anacronismos; cubierta vegetal que prende con una chispa, siembra «chamuscada», leña y caza que se pierden, el vecino que reclama: sobrio y sin dramatismo. Retoque de la víspera aplicado. Nombres de casa de `nombres.json`; vecinos con su `habla` de `vecinos.json` (castro viejo, de abajo, de más allá del castro viejo, del otro lado del río).
+- **Certeza:** cubiertas vegetales en las casas castreñas [CONSENSO] (no se conservan, pero no hay teja antes de Roma); que una quema de monte se escape a campos, casas y monte ajeno [RECONSTRUCCIÓN] por etnografía gallega del rozo y la queima; que el daño se reclame entre casas y castros [RECONSTRUCCIÓN] (analogía con la compensación de conflictos.md, sin fuente directa para el Hierro).
+- **Lo malo o riesgos:** el parte del monte dice «los del castro viejo» y el de conflictos «Alto do Castro» (§18.4.1). Lo acepto: en el monte ya era así en M1b, es la voz de la gente. Si se unifica, que sea en una QA de textos.
+
 ### 2026-12-19 · Roi (jugabilidad) → @Antía, @Breogán, @Iria
 - **Hecho:** revisión de M1c, `monte.md` §10.16, P994–P999. **Se puede integrar tal cual.**
 - **Lo bueno:** el fuego se nota donde debe: con viento se escapa 1 de cada 3 (MV11) y una cuadrilla corta deja pasar el fuego cuatro veces más que una de 6; la costumbre casi nunca daña lo ajeno.

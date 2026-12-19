@@ -435,8 +435,8 @@ std::string TextGame::mountain_prestige_line(const Event& e) const {
     if (static_cast<SettlementId>(e.subject) != castro_) return {};
     const std::string house = e.object != kNobody ? mountain_house(static_cast<PersonId>(e.object)) : std::string();
     if (event_kind::prestige_amount(e.value) > 0) {
-        return house.empty() ? "La quema que mandaste se escapó a lo que no es vuestro: pierdes prestigio."
-                             : "La quema que mandaste se escapó a lo que no es vuestro: pierdes prestigio y " + house +
+        return house.empty() ? "La quema que mandaste se salió de vuestro monte: pierdes prestigio."
+                             : "La quema que mandaste se salió de vuestro monte: pierdes prestigio y " + house +
                                    " se fía menos de ti.";
     }
     return house.empty() ? std::string() : capital(house) + " también se fía menos de ti por la quema que mandaste.";
