@@ -307,6 +307,8 @@ int main(int argc, char** argv) {
             std::vector<PersonId> came;
             std::vector<std::uint8_t> phrases;
             for (const LifeSystem::Approach& a : s.life->today()) {
+                // P1049: the thanks of a visit are the visit itself, not someone who comes up to her (CH6, CH7, CH10).
+                if (a.motive == approach_code::kChat && a.detail == chat_code::kVisitThanks) continue;
                 ch6 += std::find(came.begin(), came.end(), a.who) != came.end() ? 1 : 0;
                 came.push_back(a.who);
                 if (a.motive == approach_code::kChat) {

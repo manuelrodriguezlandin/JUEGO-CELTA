@@ -83,7 +83,8 @@ if(GALSIM_BUILD_CLI OR GALSIM_BUILD_TESTS)
   add_library(galsim_text STATIC apps/galsim_texto/text_game.cpp apps/galsim_texto/person_mode.cpp
               apps/galsim_texto/zones_text.cpp apps/galsim_texto/command_text.cpp
               apps/galsim_texto/conflicts_text.cpp apps/galsim_texto/herd_text.cpp apps/galsim_texto/larder_text.cpp
-              apps/galsim_texto/talk_text.cpp apps/galsim_texto/mountain_text.cpp)
+              apps/galsim_texto/talk_text.cpp apps/galsim_texto/mountain_text.cpp
+              apps/galsim_texto/visit_text.cpp)
   target_include_directories(galsim_text PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/apps/galsim_texto)
   target_link_libraries(galsim_text PUBLIC galsim::core PRIVATE galsim_build_flags)
 endif()
@@ -269,6 +270,16 @@ if(GALSIM_BUILD_TESTS)
         -DGALSIM=$<TARGET_FILE:galsim_cli>
         -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/una_vida.txt
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_vida
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
+    # The visits of Una vida (conversacion.md §12.14, P1046-P1051): one kept and one in
+    # vain, repeated from its orders and saved, quit and loaded with a visit promised.
+    add_test(NAME texto_visita
+      COMMAND ${CMAKE_COMMAND}
+        -DTEXTO=$<TARGET_FILE:galsim_texto>
+        -DGALSIM=$<TARGET_FILE:galsim_cli>
+        -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/visita.txt
+        -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_visita
+        "-DNEEDLES=Velada: a casa de los de Alluquius, a ver a Vereus.;Vereus está junto al fuego.;Vereus [87] te dice: «;Le dices: «Mañana iré a verlos.»;En casa de los de Vecius no hay nadie. Vuelves a casa.;Has ido a ver a Vereus, como dijiste.;(Vas a ver a Vereus. Para quedarte: hacer cuidar.)"
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
 
     # The same with a year of zones and errands (ADR 0055): repeated from its

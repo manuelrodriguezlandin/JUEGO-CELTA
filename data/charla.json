@@ -346,6 +346,95 @@
   "aviso_alba": [
    "Hoy te toca {tarea}: {la} dejas si vas con {persona}.",
    "Hoy en casa cuentan contigo para {tarea}: si vas con {persona}, faltarás."
+  ],
+  "velada_casa_obra": [
+   "Hoy he estado en la obra.",
+   "Hoy he echado el día en la obra.",
+   "Vengo de la obra. Ya te cuento."
+  ],
+  "cumplido_visita": [
+   "Has ido a ver a {persona}, como dijiste.",
+   "Has ido a casa de {los_de}, como dijiste."
+  ],
+  "aviso_alba_p976": [
+   "Hoy te toca {tarea}, pero dijiste que irías {a_donde}.",
+   "Hoy te toca {tarea}, pero dijiste que te quedarías con {nino}."
+  ],
+  "aviso_alba_cambio": [
+   "Al final hoy te toca {tarea}, y dijiste que irías {a_donde}.",
+   "Al final hoy te toca {tarea}, y dijiste que te quedarías con {nino}."
+  ],
+  "pista_alba": [
+   "(Vas {a_donde}. Para quedarte: hacer {orden}.)",
+   "(Te quedas con {nino}. Para ir a lo tuyo: hacer {orden}.)"
+  ],
+  "comida_respuesta": [
+   "Lo hablaré en casa.",
+   "Nosotros también vamos justos."
+  ],
+  "comida_replica_1": [
+   "Te lo agradezco.",
+   "Con eso me basta.",
+   "Que no se te olvide."
+  ],
+  "comida_replica_2": [
+   "Ya. Mal año para todos.",
+   "Ya lo sé.",
+   "Ya."
+  ],
+  "comida_replica_3": [
+   "Ya veo.",
+   "Bueno. Lo entiendo."
+  ],
+  "visita_plan": [
+   "Velada: a casa de {los_de}, a ver a {persona}.",
+   "Velada: a casa de {persona}, a ver{lo|la}.",
+   "Velada: a casa de {los_de}."
+  ],
+  "visita_llegada": [
+   "{persona} está en la cama.",
+   "{persona} está junto al fuego.",
+   "{los_de} están junto al fuego."
+  ],
+  "visita_donde": [
+   "está de vigía",
+   "ha salido del castro",
+   "está en {fiesta}",
+   "está donde se juntan las casas",
+   "anda por el castro",
+   "sigue en el campo",
+   "sigue en el monte",
+   "sigue en el bosque",
+   "ha bajado al agua",
+   "sigue en el barrero"
+  ],
+  "visita_balde": [
+   "{persona} no está: {donde}.",
+   "{persona} no está: {donde}. Te sientas con {los_de}.",
+   "En casa de {los_de} no hay nadie. Vuelves a casa.",
+   "Vuelves a casa."
+  ],
+  "gracias_visita": [
+   "Bien hiciste en venir.",
+   "Me alegra que vengas.",
+   "Se agradece la visita.",
+   "Gracias por venir a verme.",
+   "Siéntate, que hay sitio junto al fuego."
+  ],
+  "gracias_luto": [
+   "Gracias por venir.",
+   "Siéntate con nosotros.",
+   "Bien hiciste en venir."
+  ],
+  "obra_sin_tarea": [
+   "En la obra de {los_de} no hay en qué ayudar: {motivo_obra}.",
+   "Vuelves a lo tuyo."
+  ],
+  "motivo_obra": [
+   "no hay {material}",
+   "ya la han acabado",
+   "lo que queda pide más oficio",
+   "hoy no se trabaja en ella"
   ]
  },
  "temas": [
@@ -471,17 +560,37 @@
      "id": "ire_a_ver",
      "textos": [
       "Iré a ver{lo|la}.",
-      "Pasaré por su casa."
+      "Pasaré por su casa.",
+      {
+       "texto": "Mañana iré a ver{lo|la}.",
+       "si": "ajena"
+      },
+      {
+       "texto": "Mañana pasaré por su casa.",
+       "si": "ajena"
+      }
      ]
     },
     {
      "id": "algo_podemos_dar",
      "textos": [
       {
-       "texto": "Algo podemos dar.",
+       "texto": "Veré qué podemos hacer.",
        "si": "tu_casa_encabezas"
       },
-      "Lo hablaré en casa."
+      "Lo hablaré en casa.",
+      {
+       "texto": "¿Y nosotros qué podemos hacer?",
+       "si": "ajena"
+      },
+      {
+       "texto": "Veré qué podemos hacer.",
+       "si": "ajena"
+      },
+      {
+       "texto": "Habrá que decirlo en casa.",
+       "si": "ajena"
+      }
      ]
     },
     {
@@ -509,13 +618,25 @@
        "texto": "Que os vaya bien juntos.",
        "si": "hablas_con_la_pareja"
       },
-      "Lo siento mucho."
+      "Lo siento mucho.",
+      {
+       "texto": "Lo siento por los suyos.",
+       "si": "ajena"
+      }
      ]
     },
     {
      "id": "ire_a_verlos",
      "textos": [
-      "Iré a verlos."
+      "Iré a verlos.",
+      {
+       "texto": "Mañana iré a verlos.",
+       "si": "ajena"
+      },
+      {
+       "texto": "Mañana iré a veros.",
+       "si": "de_la_casa"
+      }
      ]
     },
     {
@@ -597,13 +718,29 @@
     {
      "id": "mano_manana",
      "textos": [
-      "Mañana os echo una mano."
+      "Mañana os echo una mano.",
+      {
+       "texto": "Mañana iré a echarles una mano.",
+       "si": "ajena"
+      },
+      {
+       "texto": "A ver si mañana puedo ir yo.",
+       "si": "de_tu_casa"
+      }
      ]
     },
     {
      "id": "cuanto_falta",
      "textos": [
-      "¿Cuánto os falta?"
+      "¿Cuánto os falta?",
+      {
+       "texto": "¿Cuánto les falta?",
+       "si": "ajena"
+      },
+      {
+       "texto": "¿Cuánto nos falta?",
+       "si": "de_tu_casa"
+      }
      ],
      "replicas": [
       {
@@ -617,13 +754,34 @@
        "si": "obra_a_medias",
        "textos": [
         "A medias.",
-        "Falta {falta} y algo más."
+        "Estamos con {falta}, y aún hay más."
        ]
       },
       {
        "si": "obra_empezada",
        "textos": [
         "Casi todo. Acabamos de empezar.",
+        "Mucho todavía."
+       ]
+      },
+      {
+       "si": "obra_casi_acabada",
+       "textos": [
+        "Poco: {falta}.",
+        "Lo último."
+       ]
+      },
+      {
+       "si": "obra_a_medias",
+       "textos": [
+        "A medias.",
+        "Están con {falta}, y aún hay más."
+       ]
+      },
+      {
+       "si": "obra_empezada",
+       "textos": [
+        "Casi todo. Acaban de empezar.",
         "Mucho todavía."
        ]
       }
@@ -633,7 +791,15 @@
      "id": "bien_va",
      "textos": [
       "Bien va.",
-      "Mala suerte."
+      "Mala suerte.",
+      {
+       "texto": "Bien les va.",
+       "si": "ajena"
+      },
+      {
+       "texto": "Mala suerte.",
+       "si": "ajena"
+      }
      ],
      "por_defecto": true
     }
@@ -1307,7 +1473,7 @@
      "si": "de_la_casa"
     },
     {
-     "texto": "Hemos acabado {parte}. Ahora toca {falta}.",
+     "texto": "Hemos acabado {parte}. Ahora vamos con {falta}.",
      "si": "de_la_casa"
     },
     {
@@ -1321,7 +1487,7 @@
      "despues": "Ayer dejamos listo lo de {parte}."
     },
     {
-     "texto": "Poco a poco. Ya tenemos {parte}; nos queda {falta}.",
+     "texto": "Poco a poco. Ya tenemos {parte}; ahora vamos con {falta}.",
      "si": "de_la_casa"
     },
     {
@@ -1329,7 +1495,7 @@
      "si": "echo_una_mano"
     },
     {
-     "texto": "{los_de} ya tienen {parte}. Les queda {falta}.",
+     "texto": "{los_de} ya tienen {parte}. Ahora van con {falta}.",
      "si": "echo_una_mano"
     },
     {
@@ -1341,7 +1507,7 @@
      "si": "ajena"
     },
     {
-     "texto": "En {casa} han acabado {parte}; les queda {falta}.",
+     "texto": "En {casa} han acabado {parte}; ahora van con {falta}.",
      "si": "ajena"
     },
     {
@@ -1516,7 +1682,7 @@
      "si": "de_la_casa"
     },
     {
-     "texto": "Aún falta {falta}, pero ya se duerme dentro.",
+     "texto": "Aún hay que hacer {falta}, pero ya se duerme dentro.",
      "si": "casa_habitable"
     },
     {
@@ -1984,8 +2150,8 @@
     "¿Nos echas una mano {cuando} con {falta}? Solos no llegamos.",
     "Para {falta} hace falta más gente. ¿Puedes venir {cuando}?",
     "Si {cuando} tienes un rato, ven a la obra. Hay que hacer {falta}.",
-    "{cuando} nos toca {falta}, y somos pocos.",
-    "Con uno más, {falta} sale antes. ¿Te vienes {cuando}?"
+    "{cuando} nos ponemos con {falta}, y somos pocos.",
+    "Con uno más, acabamos antes con {falta}. ¿Te vienes {cuando}?"
    ],
    "revisado_iria": false
   },
