@@ -1903,7 +1903,10 @@
     {
      "texto": "No quiero hablar mal de nadie, pero {los_de} casi no van {a_zona}.",
      "si": "timida"
-    }
+    },
+    "Esta estación hemos puesto nosotros más días que nadie. {los_de}, pocos.",
+    "Unos ponemos los días y otros no. {los_de}, casi ninguno.",
+    "Para lo de todos, {los_de} siempre tienen algo mejor que hacer."
    ],
    "revisado_iria": false
   },
