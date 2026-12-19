@@ -40,6 +40,9 @@ Bloqueados (no insistir; lo necesario va a `tareas-pc.md` §4): dle.rae.es, doct
 - Tereso et al. 2016: «escanda» del informe del PC = *T. dicoccum* (escanda menor en la biblia). «two crops a year» no implica el mismo campo. Nada sobre castros del Hierro.
 - Okmok: McConnell et al. 2020, no Sigl 2015. P31 (enfermos en el camino) = tópico babilonio (Estrabón XVI 1, 20).
 
+- Plutarco *Solón* 23, 3 (Perrin, LacusCurtius `Plutarch/Lives/Solon*.html`): oveja = 1 dracma = una medida de grano; buey 5 (Demetrio). Gelio XI 1, 2 (Latin Library `gellius/gellius11.shtml`): lex Aternia, oveja 10 ases, buey 100. Corbett 1988 (WD 16(9)) y opendocs.ids.ac.uk, bloqueados.
+- Grano en boca de la gente (E3, 19-12): medio cesto 5 kg, cesto 10, carga 30 (guía §4.2). E2 grado 1 ya incluye a la pareja de quien encabeza (P1066).
+
 ## Errores recurrentes que vigilar (en todos los departamentos)
 Historia y certeza:
 - Crastoeiro es Hierro, no Bronce. Estatuas de guerreros: fecha [DEBATIDO], no «fase final». [CONSENSO] puesto a un solo hallazgo o a lo que solo tiene el fuego como base.

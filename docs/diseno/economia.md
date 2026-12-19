@@ -1091,7 +1091,67 @@ Tandas: las de E2 (**corta**, 100 × 10 años; **años malos**, 200 × 4) y **pa
 5. **Las frases** del parte, `trueque` y la ficha (§17.6) y las de Una vida (§17.7), con la lista de palabras prohibidas (§17.8); y si «trueque» vale en la voz del organizador.
 6. **El códice:** una entrada «¿Cómo se cambiaban las cosas dentro del castro?» que diga que no hay equivalencias documentadas, que el juego valora por lo que da cada cosa y por lo que falta a cada parte, y que el trueque entre casas es [RECONSTRUCCIÓN] (o una sección nueva en «El oro castreño» si lo ves mejor allí).
 
-### 17.13 Riesgos
+### 17.13 Revisión de Iria (19-12-2026)
+
+**Veredicto: apta con cambios. Sin veto.** No hay anacronismos: ni moneda, ni ferias, ni precios fijos, ni jornales; la certeza está bien puesta (equivalencias [CONSENSO sobre la ausencia], todo lo demás [RECONSTRUCCIÓN] y `equilibrio`). Los cambios son de palabras, de un orden en el hambre y de una lectura de 34a que conviene enseñar al director.
+
+**Respuestas a §17.12:**
+
+1. **Las cantidades.** No se conoce ninguna medida de grano del Noroeste prerromano [CONSENSO sobre la ausencia]: los cestos, sacos y cajas no se conservan, y de las vasijas no sabemos si medían. La guía ya tiene «cesto» y «carga» (`guia-de-habla.md` §4.2); les pongo kilos, todo [RECONSTRUCCIÓN] y `equilibrio` (sin densidades con fuente, `tareas-pc.md` §4.20):
+
+   | En boca de la gente | Kilos de grano o habas | Redondeo |
+   |---|---|---|
+   | «un poco» | < 3 | — |
+   | «medio cesto» | 5 | de 3 a 7 |
+   | «un cesto», «cesto y medio», «dos cestos» | 10 por cesto | al medio cesto, hasta 25 kg |
+   | «una carga» (lo que una persona lleva a la espalda), «carga y media», «dos cargas»… | 30 por carga | a la media carga, desde 25 kg |
+
+   Ni «saco» (no es anacrónico, pero evoca el saco moderno de peso fijo), ni «fanega», «ferrado», «almud» o «celemín» (medidas medievales y modernas; guía §3.4 y §3.8). En la voz del organizador, los kilos redondeados (37a). **«Trueque» vale en la voz del organizador** (es la palabra descriptiva, como «trato»); en boca de la gente, «cambiar».
+
+2. **Vaca : oveja.** Hay dos contrastes comprobados, los dos de ciudades con dinero y tasas fijadas, no tratos: Plutarco, *Solón* 23, 3 (Atenas arcaica: una oveja, una dracma, lo mismo que una medida de grano; un buey, cinco, según Demetrio de Falero: **5 : 1**) y Aulo Gelio XI 1, 2 (la *lex Aternia* romana: diez ases por oveja y cien por buey: **10 : 1**). El ≈ 5 de §17.2 cae en esa horquilla; se queda. Lo de Irlanda (*sét*, *cumal*) no lo cito sin Kelly. Nota para los datos: el valor no cuenta crías, lana ni el trabajo del buey; que lo diga la nota de §17.8.
+
+3. **Grado 1 no trueca, grado 2 sí: defendible** como lectura de 34a y coherente con el códice «¿Se ayudaban entre vecinos?» («entre familia cercana no se lleva la cuenta», [RECONSTRUCCIÓN]); la idea de reciprocidad según la distancia de parentesco es de Sahlins (1972, cap. 5), **sin cotejar** (`tareas-pc.md` §4.21). Que el cambio no deje deuda ni confianza también es defendible: es un cambio cerrado en el acto, a diferencia del préstamo. **Pero 34a dice «entre parientes y vecinos, ayuda y deuda»**, y con el 93 % de los pares sin lazo (§17.1) casi todo el castro se trata como si fueran extraños. En una comunidad de unas 30 personas, la lectura «todo el castro es vecino» es al menos igual de plausible. No es un veto: es una interpretación que nota el jugador, y la llevo a Breogán como pregunta (abajo).
+
+4. **El ganado hasta la última cabeza con hambre: plausible.** El ganado como reserva que se guarda mientras se puede encaja con Tácito, *Germ.* 5 («su única y más querida riqueza»); que en las hambrunas las familias vendan primero lo pequeño y lo último los animales de cría y de trabajo es lo que se cita de Corbett (1988), **sin cotejar** (registro comprobado, texto no; `tareas-pc.md` §4.21). No conozco nada de que el ganado de cría no se cambiara **nunca**. Los suelos de §17.2 (90 %, 50 % y solo con hambre la última) ya siguen ese orden; falta el orden entre especies (cambio C2).
+
+5. **Las frases:** cambios C3–C5 y la lista definitiva abajo.
+
+6. **El códice:** `docs/codice/cambiar-dentro-del-castro.md`, entrada propia (no en «El oro castreño», que es de otra cosa), con su fila en el README.
+
+**Cambios (texto actual → propuesta):**
+
+- **C1 · §17.4, grado 2 (baja).** «Grado 2 (primos, o un préstamo devuelto en 3 años)» → «Grado 2 (primos, **consuegros** —casas cuyos hijos forman pareja entre sí, con `partners_of`—, o un préstamo devuelto en 3 años)». El grado 1 ya cuenta a la pareja de quien encabeza (P1066); los consuegros son el lazo por boda que falta, y en un castro pequeño las bodas atan casas. Si cuesta, se queda para M2b.
+- **C2 · §17.5, «Qué ofrece» (media).** «lo que menos le cuesta a ella frente a lo que vale para la otra» → añadir: «**con la comida en rojo, las cabezas salen por este orden: ovejas, cabras y cerdos antes que el vacuno**; la última vaca de la casa solo con hambre». Razón: la vaca es el animal de más leche y el de la yunta; es lo último que se deja (punto 4). Lo mide E-M25 igual.
+- **C3 · §17.1, la bellota (baja).** «nadie la daría por algo» → «es comida de la casa y en el juego no se cambia». Estrabón (III 3, 7) dice que los montañeses comen pan de bellota dos tercios del año: no era solo de último recurso. La regla queda; cambia el porqué.
+- **C4 · §17.8, palabras (baja).** Añadir a la lista prohibida «barato», «caro», «negocio» y «ganancia»; «pagar» queda solo para las compensaciones («pagar con ganado» una muerte o un robo), que no son un trato. Las cantidades, con la tabla del punto 1 (ya en `guia-de-habla.md` §3.5 y §4.2).
+- **C5 · §17.6 y §17.7, frases (baja).** Las de la lista siguiente sustituyen a las del texto.
+- **C6 · §17.8, nota de los datos (baja).** Añadir: «Contraste, no dato: en Atenas y Roma, tasas de 5 y 10 ovejas por buey (Plutarco, *Solón* 23; Gelio XI 1); sin crías, lana ni trabajo».
+
+**Frases definitivas para Antía** (las de `{…}` se rellenan; cantidades en boca de la gente con la tabla del punto 1; en la voz del organizador, kilos):
+
+| Dónde | Texto actual | Definitiva |
+|---|---|---|
+| Parte y «Lo que se mueve» | «La casa de Burnus cambia 2 ovejas a la de Clutamus por unos 30 kg de cebada.» | «La casa de {A} da {2 ovejas} a la de {B} a cambio de {unos 30 kg de cebada}.» |
+| Parte, sin trato con hambre | «La casa de Vecius buscó quien le cambiara grano por ganado y nadie quiso.» | «La casa de {A} buscó quien le diera {grano} a cambio de {su ganado}, y nadie quiso.» (la frase actual se lee al revés) |
+| Parte, varias | «Tres casas cambian ganado por grano.» | igual |
+| `trueque`, cabecera | «LO QUE SE MUEVE (las últimas 4 semanas)» | «LO QUE SE MUEVE (los últimos 28 días)» (sin «semana», como en el parte) |
+| `trueque`, razones de la flecha | «el grano escasea antes de la siega», «a dos casas les falta», «llega la siega» | igual |
+| Ficha de la casa | «Este año ha cambiado: 3 ovejas por grano (primavera), 40 kg de cebada por simiente de mijo.» | «Este año ha dado {3 ovejas} por grano (en primavera) y {unos 40 kg de cebada} por mijo para sembrar.» |
+| Una vida, acepta | «Hecho. Mañana os llevamos la cebada.» | «Hecho. Mañana os llevamos {la cebada}.» |
+| Una vida, contraoferta | «Si añadís una cabra, sí.» | igual; con cantidad: «Por {dos ovejas}, {un cesto} de {cebada}; más no.» |
+| Una vida, no le interesa | «Ovejas tenemos.» · «Cebada no nos sobra.» | igual |
+| Una vida, se ofende | «¿Todo eso por dos ovejas? Eso no se le pide a un vecino.» | «¿Todo eso por {dos ovejas}? Eso no se le pide a un vecino.» |
+| Una vida, preguntar | «¿Qué nos daríais por dos ovejas?» | igual, con `{…}` |
+| Una vida, se acaba | «Lo dejamos aquí.» | igual |
+| Oferta a tu casa | «Nos falta grano hasta la siega. ¿Nos daríais cebada por dos ovejas?» | «Nos falta grano hasta la siega. ¿Nos daríais {una carga} de {cebada} por {dos ovejas}?» |
+| Respuesta (914) | «Trato hecho.» / «Por eso, no.» | igual |
+| Si no encabezas | «Dales el trato.» / «Mejor no.» | «Haz el trato con ellos.» / «Mejor no.» |
+| Grado 1 | «Entre nosotros no se cambia: si os hace falta, os lo dejamos.» | Si pides grano o habas, igual. Si pides ganado: «Entre nosotros no se cambia.» (la E2 no presta ganado: la frase no promete lo que el núcleo no hace) |
+| `sabes` | «A los de Camalus les sobran ovejas y andan cortos de cebada.» | «Dicen que a los de {Camalus} les sobran {ovejas} y les falta {cebada}.» (de otra casa solo se sabe de oídas) |
+
+**Pregunta para el director (vía Breogán; rumbo, porque interpreta su 34a):** «Dentro del castro, entre parientes y vecinos, ayuda y deuda; con quien no hay lazo, trueque.» a) **[recomendada]** Como lo lee Roi: se prestan los parientes (y quien ya se prestó), y las demás casas del castro se cambian las cosas; con C1 y la lista de §17.4 en el códice. b) Todas las casas del castro son «vecinas»: se prestan entre todas (los parientes antes), y el trueque queda para cuando nadie presta y para otros castros. Históricamente las dos son [RECONSTRUCCIÓN]; b se pega más a la letra de 34a y a una comunidad de 30 personas, a pide menos cambios y da al jugador el juego de los tratos que pidió en 33.
+
+### 17.14 Riesgos
 
 - **El mercado por la puerta de atrás:** si el trueque crece, las casas dejan de necesitar a sus parientes y el castro parece una plaza. Lo vigilan E-M23 (con techo), E-M24 y el tope de un trato por semana; y que sin necesidad no hay trato (§17.3).
 - **El ganado como banco:** las casas ricas en grano acaban con el ganado de las pobres en los años malos. Es realista y es una consecuencia que se ve, pero no debe ser una espiral (E-M7b, E-M25).

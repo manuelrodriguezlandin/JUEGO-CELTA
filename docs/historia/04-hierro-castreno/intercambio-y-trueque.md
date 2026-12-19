@@ -59,6 +59,9 @@
   - al irse, se le da lo que pida y se pide a cambio con la misma facilidad; y, lo más interesante, «se alegran de los regalos, pero ni cuentan lo que dan ni quedan obligados por lo que reciben» (*nec data imputant nec acceptis obligantur*). Es lo contrario del regalo que obliga: en el juego, la hospitalidad con el de fuera puede ser generosa sin crear deuda.
 - **César, *Guerra de las Galias* V 12, 4** (latín, cotejado), sobre los britanos: usan bronce, moneda de oro o **barras de hierro de peso fijo** en lugar de moneda. Metal a peso como medida, en una sociedad atlántica del s. I a. C.
 - **Homero, *Ilíada*** (trad. de Murray, Perseus, cotejada): una armadura de oro vale «cien bueyes» frente a la de bronce, que vale «nueve» (VI 234–236); un trípode grande, «doce bueyes» (XXIII 702–703). El buey como medida de cuenta, aunque no se pague en bueyes.
+- **Plutarco, *Solón* 23, 3** (trad. de Perrin, Loeb, LacusCurtius, cotejada el 19-12-2026; el griego, no): en las tasas de las ofrendas de Atenas, «una oveja y una medida de grano [*bushel*] se cuentan por una dracma»; el premio por un lobo, cinco dracmas, que según Demetrio de Falero era lo que valía un buey, frente a una dracma por una oveja. **Buey : oveja = 5 : 1**, y una oveja ≈ una medida de grano (el medimno, si la palabra griega es esa: [SIN VERIFICAR] en el original).
+- **Aulo Gelio, *Noches áticas* XI 1, 2** (latín, The Latin Library, cotejado el 19-12-2026): la *lex Aternia* fijó las multas en ganado «*in oves singulas aeris deni, in boves aeris centeni*». **Buey : oveja = 10 : 1.**
+- Las dos son **tasas fijadas por una ciudad con dinero**, no tratos; sirven solo de contraste para la razón vaca : oveja de E3 (≈ 5, `diseno/economia.md` §17.13).
 - **Lectura crítica.** Son textos griegos y romanos sobre otros pueblos, con sus tópicos (el «bárbaro» sencillo). Se usan porque describen sociedades sin moneda, con ganado como riqueza y casas emparentadas, como la que reconstruye la biblia; no porque el Noroeste fuera igual.
 
 ## 3. Equivalencias de valor
@@ -144,6 +147,8 @@
 - Estrabón, *Geografía* III 3, 7. Trad. de H. L. Jones, Loeb, vol. II, p. 75. https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/3C*.html
 - Tácito, *Germania* 5, 15, 21 y 22 (latín). https://www.thelatinlibrary.com/tacitus/tac.ger.shtml
 - César, *De bello Gallico* V 12, 4 (latín). https://www.thelatinlibrary.com/caesar/gall5.shtml
+- Plutarco, *Solón* 23, 3. Trad. de B. Perrin (Loeb), en LacusCurtius: https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Plutarch/Lives/Solon*.html (cotejado el 19-12-2026).
+- Aulo Gelio, *Noctes Atticae* XI 1, 2 (latín). https://www.thelatinlibrary.com/gellius/gellius11.shtml (cotejado el 19-12-2026).
 - Homero, *Ilíada* VI 234–236 y XXIII 700–705. Trad. de A. T. Murray (Loeb, 1924), en Perseus: https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.01.0134
 
 ### Citadas a través de otros documentos de la biblia
