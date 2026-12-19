@@ -1021,3 +1021,148 @@ Una partida cargada **dice lo mismo** que la de corrido, no solo da la misma hue
 ### 20.10 Para Iria (lengua y voz; nada de esto es de reglas)
 
 Frases nuevas o cambiadas, todas provisionales mías: la parada del robo oído («si salen ya, los cogen de noche») y el «Si no dices nada» con su porqué; los escalones de alcance y de fuerza de P1095; las causas de «Llegaron tarde» (P1096); el carácter de quien encabeza en `plan`; «{dado} no puede ir ({razón}): encabeza {otro}»; las quejas por velar, la línea del cierre y `postura` (P1097); todo lo de Una vida en segunda persona y «Juntar gente» (P1099), y las palabras del corte de P1100; «la reclamación queda en nada» (Q15); la pelea de M3 antes de «no se dan por pagados» (Q16); las sustituciones de Q12 y Q14; `mis-ordenes` con palabras (Q11). Y una consulta: **¿una madre de pecho velando de noche junto al encierro tiene alguna base que contradiga P1093?** Si la hay, se cambia.
+
+### 20.11 Frases de Iria (historia y realismo, 19-12-2026; para §20.10)
+
+**Veredicto: apta con cambios.** Las decisiones de §20 no tienen anacronismos. Cambio cuatro frases de las propuestas: «los cogen de noche» afirma antes de tiempo lo que puede no pasar, en contra de la regla de §20; «semana» no va en el texto del juego: la semana de siete días no es una cuenta que haya hacia el 300 a. C. (guía de habla; se dice «siete días»); «prudente» no vale para quien no es ni atrevido ni prudente; y «decidido» lo cambio por «atrevido», la palabra que ya usa la asamblea (`asamblea.json`, `cual` «atrevida»/«prudente»). Las frases son la voz del juego, no la de un personaje, y salvo P1093 no afirman nada del mundo. Notación: `{lo}` = `the_heads` («la vaca», «dos ovejas»); `{casa}` = `conflict_house`; `{fuera}` = `people(told_speech)`; `{Casa}` y `{Fuera}`, con mayúscula. Las frases están escritas para no depender de la concordancia de `{lo}`.
+
+#### 20.11.1 P1093 · La vigía de noche y la crianza: apta, como [RECONSTRUCCIÓN]
+
+- **No hay fuente directa** sobre quién velaba el ganado de noche en un castro, ni en la arqueología ni en los clásicos.
+- El único texto clásico que podría leerse en contra es **Estrabón III 4, 17** (comprobado en LacusCurtius): las mujeres trabajan la tierra y, después de parir, acuestan al marido en su lugar y lo cuidan. Es un tópico romano sobre la dureza de los pueblos del norte (la inversión de los papeles) y no habla de vigilar. Leído con espíritu crítico, no contradice P1093.
+- **Por comparación [RECONSTRUCCIÓN]:** Brown 1970 («A Note on the Division of Labor by Sex», *American Anthropologist* 72(5): 1073–1078; he comprobado la referencia, no el texto) explica la división del trabajo por lo que es compatible con el embarazo, la lactancia y el cuidado de los niños. Según los trabajos que la resumen, son compatibles las tareas que pueden interrumpirse, no son peligrosas y se hacen cerca de casa [SIN VERIFICAR en el original]. La vigía está cerca de casa, pero pide atención sin cortes y, si llegan los ladrones, trae peligro. Además, quien da el pecho de noche ya despierta a menudo.
+- **Mi postura:** P1093 se queda. Lo que da algo de base en contra es que una madre de pecho está despierta de noche y puede ser la primera en oír el ganado. Eso es oír sin estar de guardia, y no choca con la regla. Si algún día interesa, puede ser una línea de ambiente («Lo oyó {madre}, que estaba dando el pecho»), nunca un papel. Ni el «no» ni el códice deben presentarlo como una costumbre o un tabú del castro: es una razón práctica.
+- **El «no» de `papel … vigia` (Q13: solo la razón que toca):** «espera una criatura» · «acaba de parir» · «tiene una criatura de pecho». Se sustituye «espera una criatura o tiene una de pecho».
+
+#### 20.11.2 La parada del robo oído (P1094, P1091)
+
+- **Cabecera con aviso:** «ROBO DE ESTA NOCHE · {Casa} · {lo} · se fueron hacia donde viven {fuera} (se oyó: aún se puede salir tras ellos esta noche)». **Sin aviso:** se queda «(nadie lo ha oído: se sabrá al alba)».
+- **«Si no dices nada», con su porqué.** Las razones son las de la regla de §16.1.3: «ya» si quien encabeza es atrevido o la casa robada es la suya; si no, «juntar»; y «dejar» con una sola cabeza menor y quien encabeza prudente.
+  - ya, por atrevido: «Si no dices nada: {encabeza} sale tras ellos esta noche con {nombres}: es atrevido.»
+  - ya, por la casa: «Si no dices nada: {encabeza} sale tras ellos esta noche con {nombres}: la casa robada es la suya.»
+  - ya, por las dos razones: «…: es atrevido y la casa robada es la suya.»
+  - juntar, prudente: «Si no dices nada: {encabeza} junta gente para salir a media mañana|por la tarde ({n} en total): es prudente y la casa robada no es la suya.»
+  - juntar, ni atrevido ni prudente: «…({n} en total): la casa robada no es la suya y no saldrá sin más gente.»
+  - dejar: «Si no dices nada: nadie sale tras ellos. {Encabeza} es prudente y no arriesga a nadie por {lo}; {casa} lo reclamará.»
+  - Sin dos que puedan ir: se queda la de P1084.
+  - Si quien encabeza fuese mujer (pidió ir y es la dada), «atrevida» y «prudente».
+- **Lo que arriesga cada opción (P1095).** Va debajo, con este rótulo y una línea por opción:
+  ```
+    Lo que arriesga cada opción:
+    ya: lo más probable es que los alcancen; irían dos o tres, más débiles que ellos.
+    juntar 5: lo más probable es que lleguen tarde; si los alcanzan, irían cinco, bastante más fuertes que ellos (podrían asustarlos).
+    dejar: nadie sale; la casa de Vecius lo reclamará.
+  ```
+  - **Alcance**, cinco escalones simétricos. Cambio los de Roi porque «quizá los alcancen» se lee como menos de la mitad:
+    - ≥ 80 %: «casi seguro que los alcanzan»;
+    - 60–80 %: «lo más probable es que los alcancen»;
+    - 40–60 %: «tanto pueden alcanzarlos como llegar tarde»;
+    - 20–40 %: «lo más probable es que lleguen tarde»;
+    - < 20 %: «casi seguro que llegan tarde».
+  - **Fuerza.** Propongo los cortes que ya usa el núcleo, para que las palabras digan qué se puede hacer: ≥ 1,5 (`asustar_ventaja`), «bastante más fuertes que ellos (podrían asustarlos)»; de 0,8 (`pelear_minimo`) a 1,5, «igualados»; < 0,8, «más débiles que ellos». Si Roi prefiere otros cortes, las palabras sirven igual.
+  - Cuántos: «ya», «irían dos o tres»; «juntar N», «irían {N}» en palabras.
+  - **Robo sin aviso:** el número de ladrones es supuesto, así que la fuerza lleva «seguramente»: «…si los alcanzan, seguramente irían igualados.»
+  - «si los alcanzan» va solo en las opciones cuyo alcance esté por debajo del 60 %.
+- **Encuentro, la línea de siempre** (sin cambios): «(qué hacer si los alcanzáis; si no dices nada, decide {encabeza})».
+
+#### 20.11.3 «Encabeza» en el plan y en el parte (P1091, P1092)
+
+- **`plan`:** «encabeza: Veroblius [39] (atrevido)» · «(prudente)» · sin paréntesis si no es ninguna de las dos cosas.
+- **El dado no puede ir:** «{dado} no puede ir ({razón}): encabeza {otro}.» La razón:
+  - herido: «tiene una herida»;
+  - en cama: «guarda cama»;
+  - sin descanso: «está rendido»;
+  - fuera de la edad o de los que salen: «no es de los que pueden salir»;
+  - otra: sin paréntesis.
+- **Quien cura se queda (P1092; opcional, en la salida):** «{cura} se queda para curar a los que vuelvan.»
+
+#### 20.11.4 La salida y «En peligro» al día siguiente (P1094)
+
+En el parte del día siguiente y solo si salieron, **en pasado**, como la salida (§19.4.5): «Mientras {encabeza} y los que salieron estuvieron fuera, el ganado se quedó dentro y nadie fue a trabajar lejos.» Así no queda «y los suyos», que sonaba a cuadrilla.
+
+#### 20.11.5 «Llegaron tarde» con su causa (P1096)
+
+Se leen del suceso 63. Va primero la causa que más pesa:
+
+| Causa | Frase |
+|---|---|
+| Vecino muy cerca (con retraso ≥ 1) | «Llegaron tarde: {fuera} viven muy cerca y ya estaban en su tierra con {lo}.» |
+| Sin aviso y además juntando | «Llegaron tarde: con una noche de ventaja y lo que tardaron en juntarse, {fuera} ya estaban en su tierra con {lo}.» |
+| Sin aviso | «Llegaron tarde: con una noche de ventaja, {fuera} ya estaban en su tierra con {lo}.» |
+| Con aviso, juntando | «Llegaron tarde: mientras se juntaba gente, {fuera} llegaron a su tierra con {lo}.» |
+| Con aviso y «ya» (retraso 0: falló el sorteo) | «Salieron de noche, pero no dieron con ellos: {fuera} llegaron a su tierra con {lo}.» |
+
+Nada de «si hubierais…» (como dice Roi). Cada frase dice lo que el núcleo sabe; ninguna da una causa que no haya decidido el núcleo (el rastro, el río, la niebla).
+
+#### 20.11.6 Velar cuesta (P1097)
+
+- **Día 31 sin motivo (no se recorta):** «Las casas empiezan a quejarse: llevan treinta días velando sin que pase nada. Mientras siga así, confiarán un poco menos cada siete días.»
+- **Cada 28 días:** «Siguen las quejas por velar sin motivo: la confianza de cada casa ha bajado {n} desde que empezaron.»
+- **Cierre de estación:** «velar sin motivo: −{n}».
+- **`postura`:**
+  - puesta por ti, menos de 30 días sin motivo: «Atentos (la pusiste tú; {d} días sin motivo: a los treinta empezará a costar confianza).»
+  - desde el día 31: «Atentos (la pusiste tú; {d} días sin motivo: −{n} por casa, y −1 más cada siete días).»
+  - «Atentos sola»: «Atentos (se puso sola tras lo de {casa}; no cuesta confianza; hasta el {fecha}).» La fecha vale en la voz del juego.
+  - con cambio pedido para mañana: «Atentos (desde mañana: En peligro).»
+
+#### 20.11.7 Lo último que dices manda (Q12, Q14; P1102)
+
+- **Segundo papel:** «{nombre} deja de {antes}: ahora {después}.»
+
+  | Papel | {antes} | {después} |
+  |---|---|---|
+  | encabeza | encabezar | encabeza |
+  | salen | ser de los que salen | es de los que salen |
+  | vigía | ser vigía | es vigía |
+  | cura | ser quien cura | es quien cura |
+
+  Ejemplo: «Corollea deja de ser vigía: ahora es quien cura.»
+- **Segunda `postura` el mismo día:** «Cambias lo dicho: desde mañana, {Nueva} (no {Anterior}).»
+
+#### 20.11.8 `mis-ordenes` (Q11)
+
+- «papel: Corollea [67], vigía»; con los demás papeles, «encabeza», «sale», «cura».
+- «perseguir: ya» · «perseguir: juntar cinco» · «perseguir: dejarlo».
+- «encuentro: pelear» · «hablar» · «asustar» · «dejarlo».
+- «postura: tranquilos» · «atentos» · «en peligro».
+- Detrás va el estado de siempre, en palabras: «(pendiente)», «(hecha)» o «(no se pudo: {razón})».
+
+#### 20.11.9 La reclamación que queda en nada y la pelea de M3 (Q15, Q16)
+
+- **Q15:** «Con {lo} de vuelta, {casa} deja la reclamación.»
+  - Si la vuelta es solo una parte y el conflicto sigue abierto: «{Casa} sigue reclamando lo que falta.»
+  - Con «hablar», solo la línea de la persecución, como dice Roi.
+- **Q16**, en este orden:
+  1. la pelea: «Hubo golpes entre {casa} y {fuera}: la reclamación acabó en pelea.»;
+  2. las heridas;
+  3. «{Fuera} no se dan por pagados de los golpes: vendrán a por ganado.»
+
+#### 20.11.10 Una vida en «tú» (P1099) y el corte de quien encabeza (P1100)
+
+Cuando la casa es la tuya, se dice **«tu casa»**. Cuando estás en la partida, se usa **«tú» y «vosotros»**. **Nunca «quien encabeza» suelto.**
+
+- **Robo:** «De noche se oyó al ganado de tu casa: se llevaban {lo}. Serían unos {n}.» · Sin aviso: «Esta noche, sin que nadie lo oiga, se llevan {lo} de tu casa; al alba veréis las huellas hacia donde viven {fuera}.»
+- **Atentos:** «Después de lo de tu casa, el castro se pone atento: alguien vela cada noche.»
+- **Salida, si encabezas:** al contarla, «Sales tras ellos con {nombres}.»; en el parte, «Saliste tras ellos con {nombres}.»; juntando, «Juntaste gente y salisteis a media mañana|por la tarde.»
+- **Salida, si vas sin encabezar:** «Saliste tras ellos con {encabeza} y {otros}.» · «{encabeza} juntó gente y salisteis por la tarde.»
+- **Desenlace:**
+  - en general: «Llegasteis tarde: …» (con la causa de §20.11.5), «Los alcanzasteis; …»;
+  - asustar: «al ver que erais tantos, {fuera} huyeron y dejaron {lo}»;
+  - choque perdido: «Los alcanzasteis y hubo golpes, pero tuvisteis que volveros sin el ganado.»;
+  - si encabezas: «hablaste con ellos y…» · «Los alcanzasteis, pero eran más; mandaste volver.» · «…, pero no quisiste arriesgar a los demás y mandaste volver.»;
+  - si no encabezas: el nombre de quien encabeza, en tercera persona.
+- **«En peligro», si saliste:** «Mientras estuviste fuera con los demás, el ganado se quedó dentro y nadie fue a trabajar lejos.»
+- **Heridas:**
+  - golpe: «Vuelves con un golpe; unos días rendirás menos.»; de la pelea: «Sales de la pelea con un golpe; …»;
+  - corte: «Traes un corte; tardará en curarse.»;
+  - herida honda: «Tienes una herida honda y guardas cama.»;
+  - infectada: «Se te ha puesto mala la herida: te arde el cuerpo y guardas cama.»;
+  - curada: «Ya estás bien de la herida.»;
+  - secuelas: «Te curaste, pero cojeas desde entonces.» · «…, pero no has vuelto a mover bien la mano.» · «…, pero te ha quedado el pecho flojo: te cansas y toses.»
+- **Reclamación:** «Tu casa reclama a {fuera} …» · Q15: «Con {lo} de vuelta, tu casa deja la reclamación.» · «Nadie sale tras ellos: tu casa lo reclamará.»
+- **Franja de la mañana cuando se sale por la tarde:** «Juntar gente».
+- **El corte de P1100**, si encabezas:
+  - cabecera: «ROBO DE ESTA NOCHE · {Tu casa|Casa} · {lo} · … · Encabezas tú.»;
+  - «Si no dices nada»: «sales tras ellos esta noche con {nombres}: eres atrevido» · «juntas gente para salir a media mañana ({n} en total): eres prudente y la casa robada no es la tuya» · «no sales: {tu casa|casa} lo reclamará»;
+  - lo que arriesga cada opción: las mismas líneas de §20.11.2;
+  - encuentro: «(qué harás si los alcanzáis; si no dices nada, lo decide tu carácter)».

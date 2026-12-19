@@ -72,3 +72,4 @@ Habla y frases:
 - La *roga*/*emparzar* (García Ramos 1909) es reciprocidad de jornadas, no de comida: vigilar que no se cite para préstamos de grano.
 - Wikipedia: «Vicia faba» da 340 kcal/100 g (seca, cruda); «Barley» es cebada cocida y «Proso millet», harina. apeda.gov.in no resuelve desde la nube.
 - Textos del parte: vigilar que un suceso de la noche D no se cuente como ya sabido en el parte del día D (robo sin aviso, 4b).
+- 4b texto (§20.11): «semana» fuera también en `postura` y quejas («siete días»). Carácter de quien encabeza = «atrevido»/«prudente» (palabras de la asamblea). Estrabón III 4, 17 comprobado (mujeres paren y acuestan al marido: tópico). Brown 1970 AA 72(5): 1073–1078, referencia comprobada, contenido no leído (escholarship.org bloqueado).
