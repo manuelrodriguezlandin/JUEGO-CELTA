@@ -43,8 +43,10 @@ Términos técnicos e históricos que aparecen en la documentación y en los men
 - **Porción vertical (*vertical slice*):** un trozo pequeño del juego terminado de punta a punta, con gráficos, sonido y mecánicas finales (aquí, Castrolandín y su entorno con el grupo fundador durante un año), para comprobar que todo encaja antes de crecer.
 - **Fotogrametría:** técnica que convierte cientos de fotos de un objeto real (una piedra, un muro) en un modelo 3D con su textura; así se "escanea" la piedra de un castro.
 - **Función pura:** cálculo que da siempre el mismo resultado con los mismos datos y no guarda nada; el tiempo de cada día (lluvia, helada, calor) se calcula así y no hace falta guardarlo en la partida (ADR 0049).
+- **EULA (contrato de licencia de usuario final):** el texto legal que dice qué se puede hacer con un programa o un recurso: el de Unreal fija las regalías y el de Fab, si un recurso se puede repartir.
 - **MetaHuman:** herramienta de Epic Games para crear personas digitales muy realistas (cara, cuerpo, pelo y animación) dentro de Unreal.
 - **PCG (generación procedural de Unreal):** herramienta de Unreal que reparte plantas, piedras y objetos por el terreno siguiendo reglas (pendiente, altura, distancia al río), en vez de colocarlos uno a uno.
+- **Megaplants:** plantas y árboles de Quixel hechos para Nanite, con viento; se reparten en Fab junto a Megascans.
 - **Quixel Megascans / Poly Haven:** bibliotecas de rocas, suelos, plantas y objetos escaneados de la realidad con fotografía. Megascans se distribuye en Fab, la tienda de Epic; Poly Haven es CC0, libre del todo.
 - **Mapa (o árbol) de habilidades:** esquema de las ventajas que una persona puede ir eligiendo a medida que sube de nivel en un oficio o habilidad; cada elección abre unas y cierra otras.
 - **Modelo epidemiológico SEIR:** forma clásica de simular una epidemia contando a cada persona como susceptible (puede enfermar), expuesta (contagiada, aún sin síntomas), infectada (enferma y contagiosa) o recuperada (curada, con o sin inmunidad). En *Lethes* se aplicará persona a persona, con los contactos reales de la simulación.

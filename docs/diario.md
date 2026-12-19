@@ -4,6 +4,15 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 
 ---
 
+## 2026-12-19 (tarde-noche) · Sesión con el PC conectado: licencias, especies de Fab y primeras fuentes
+
+- **Qué pasó:** el director abrió el encargo del PC (`tareas-pc.md` §0) en una sesión de la nube; la nube se conectó a la carpeta Lethes del PC. Leer y escribir archivos allí no pide permiso, pero cada orden sí («Permitir una vez», §3.8), y el director no quiere aprobar nada: se juntó todo en un solo script y se le dejó propuesta una sesión local de Claude Code en el PC para lo que queda.
+- **§7.1 Licencias** (`licencias.md`): EULA de Unreal, actualización 23 (10-12-2026): regalías del 5 % por encima de 1 M$, asientos por encima de 10 M$; MetaHuman incluido en Unreal desde la 5.6; Fab EULA (1-10-2024): nada suelto en el GitHub público; Megascans a 0 $ el 19-12.
+- **§7.3 Especies** (`informes/fab-especies-2026-12-19.md`): 7 de 12 gratis en Quixel; **no hay tojo** en Fab; xesta, *Erica* y silva, de pago.
+- **§7.7 Copernicus:** licencia leída; el pie del mapa del Noroeste debe usar la frase de «datos modificados».
+- **§4 Fuentes** (`informes/pc-fuentes-2026-12-19.md`): comprobados Orosio V 5, 12 y VI 21, Mela III 11, Carrera y Fábregas 2008 (marcada `verificada`), McConnell 2020, IDSA 2008, Mytum y Meek 2020, AEMET Santiago, Vega 2024 y *Remote Sensing* 2022 y el tablero de Viladonga. Correcciones para Iria: el frío del Okmok (hasta 7 °C, no 1–4), la vida de las casas experimentales (35 y 30 años en Castell Henllys) y tres matices del Neolítico.
+- **Sigue:** Iria integra las correcciones; Xoán cambia la frase de Copernicus del mapa y decide qué hacer con el tojo; la sesión local del PC reintenta las fuentes que no abrieron.
+
 ## 2026-12-19 (tarde) · La demo bonita en Unreal, decidida; secuelas de las heridas
 
 - **Director:**

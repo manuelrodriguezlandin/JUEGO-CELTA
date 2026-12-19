@@ -22,7 +22,7 @@
 | Altura del muro (hasta el arranque del tejado) | 1,8 m | 1,2–2,5 m | [SIN VERIFICAR] | Sin dato comprobado; necesario para el modelado 3D. |
 | Volumen de mampostería de una casa de 5 m | ≈ 19 m³ (≈ 40–45 t de piedra) | 10–35 m³ | [RECONSTRUCCIÓN] | Cálculo propio: perímetro medio × altura × grosor. |
 | Trabajo para construir una casa (piedra + tejado) | 150 jornadas de trabajo | 80–300 | [RECONSTRUCCIÓN] / [SIN VERIFICAR] | Sin base experimental comprobada; solo para equilibrio. |
-| Renovación de la cubierta vegetal | cada 12 años | 8–20 | [RECONSTRUCCIÓN] / [SIN VERIFICAR] | Analogía con tejados de paja tradicionales. |
+| Renovación de la cubierta vegetal | cada 12 años | 8–20 | [RECONSTRUCCIÓN] | Analogía con tejados de paja tradicionales; en Castell Henllys (Gales), una cubierta rehecha entera dos veces en 35 años, aprovechando la paja vieja (Mytum y Meek 2020, leído; `trabajo-tiempos-y-rendimientos.md`). |
 | Edificios por unidad doméstica (fase final, sur) | 3 | 1–5 | [RECONSTRUCCIÓN] sobre base [CONSENSO] | Recintos con patio en los *oppida*. |
 | Superficie de un castro pequeño | 0,5–1 ha | 0,1–2 ha | [RECONSTRUCCIÓN] | Recintos medievales comparables de unos 0,3 ha se consideran de tamaño parecido a muchos castros (estudio de la USC sobre *castronelas*). |
 | Superficie de un *oppidum* del sur | 15–20 ha | 10–25 ha | [CONSENSO] en el orden de magnitud | Fichas de yacimientos más abajo. |

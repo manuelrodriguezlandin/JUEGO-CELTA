@@ -13,8 +13,8 @@
       "id": "carrera_fabregas_2008",
       "cita": "Carrera Ramírez, F.; Fábregas Valcarce, R. (2008). «Últimas dataciones directas en el noroeste de la Península Ibérica». PH Boletín 67: 78–83.",
       "url": "https://www.iaph.es/revistaph/index.php/revistaph/article/view/2608/2608",
-      "verificada": false,
-      "nota": "Fechas de las primeras mámoas (docs/historia/01-neolitico.md); falta leer el texto completo."
+      "verificada": true,
+      "nota": "Fechas de las primeras mámoas (docs/historia/01-neolitico.md). Leído entero el 19-12-2026 desde el PC (PDF del IAPH): pp. 79–80, primeras muestras megalíticas en el último tercio del V milenio a. C.; tabla 6, 11 fechas AMS sobre pigmento negro. Correcciones para la biblia en docs/informes/pc-fuentes-2026-12-19.md."
     },
     {
       "id": "prieto_martinez_2023",
@@ -98,8 +98,8 @@
       "id": "vallejo_lusitania",
       "cita": "Vallejo, J. M.ª (2021). «Lengua lusitana y onomástica de Lusitania. 25 años después». Palaeohispanica 21: 369–395. doi:10.36707/palaeohispanica.v21i0.409.",
       "url": "https://ifc.dpz.es/recursos/publicaciones/39/22/19VALLEJO.pdf",
-      "verificada": false,
-      "nota": "Recuentos del Atlas antroponímico de la Lusitania romana (2003), con los femeninos incluidos: Tancinus, -a 113; Boutius, -a 77; Rebur(r)us 46; Camalus, -a 45. Leídas las pp. 369–379 en la revisión."
+      "verificada": true,
+      "nota": "Recuentos del Atlas antroponímico de la Lusitania romana (2003), con los femeninos incluidos (p. 374): Tancinus, -a 113 (solo en Lusitania); Boutius, -a 77; Rebur(r)us 46 (y 14 más entre los nombres nuevos desde 2003); Camalus, -a 45. Leídas las pp. 369–379 y la 386 (mapa 2; Portas, n.º 22, sin la forma indígena) el 19-12-2026, PDF de la IFC."
     },
     {
       "id": "abascal_1994",
@@ -192,7 +192,7 @@
       "cita": "Fernández Rodríguez, C. (1996). La ganadería y la caza desde la Edad del Hierro hasta los inicios de la Edad Media en el noroeste. Férvedes 3: 201–216 (número monográfico «Arqueometría y paleoecología del Norte de la Península Ibérica», coordinado por P. Ramil Rego y C. Fernández Rodríguez).",
       "url": "https://portalcientifico.unileon.es/documentos/5f94cd0d2999521ddf0b9e02",
       "verificada": false,
-      "nota": "Autoría según Dialnet (registro 6171478): solo C. Fernández Rodríguez; Ramil Rego y él coordinan el número. Visto solo el registro bibliográfico; proporciones de especies por cotejar."
+      "nota": "Autoría según Dialnet (registro 6171478): solo C. Fernández Rodríguez; Ramil Rego y él coordinan el número. Visto el registro y el resumen (19-12-2026: compara castros costeros e interiores y centros romanos, especie por especie); sin texto completo, proporciones de especies por cotejar."
     },
     {
       "id": "estrabon_geografia_iii",

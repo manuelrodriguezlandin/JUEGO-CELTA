@@ -185,7 +185,9 @@ Textos cotejados este día en latín (The Latin Library) o en la traducción de 
 | 2. Mujeres en las incursiones | Silio Itálico, *Punica* III 344–353 (cotejado en latín): los jóvenes galaicos cantan y danzan golpeando sus *caetrae*, eso es su descanso; el resto lo hace la mujer, que siembra y ara: «quicquid duro sine Marte gerendum, / Callaici coniunx obit». Justino 44, 3, 7 dice lo mismo. Apiano, *Iber.* 71–72: las brácaras luchan frente a Bruto (§6) | [CONSENSO] sobre los textos, tópico romano de la mujer bárbara que trabaja; ninguna fuente pone mujeres en una incursión | Defensa: todos (§6). Incursión: hombres; la excepción de una mujer que pide ir no tiene fuente a favor y va al códice como **licencia menor** |
 
 - **Edad de 16 para salir con la partida:** ningún texto da cifra (§6); es decisión de diseño y así se dice. Vigías de 12–15: [RECONSTRUCCIÓN] razonable.
-- **Juegos de mesa:** hay noticia de un posible tablero de cerámica con fichas en Castro Curbín (Arzúa) publicado en *Lucentum* 43 y de otro en el museo de Viladonga, sin fecha leída [SIN VERIFICAR; `rua.ua.es` bloqueado, `../../tareas-pc.md` §4]. Hasta leerlos, fuera del 300 a. C.
+- **Juegos de mesa:**
+  - **[CONSENSO] sobre la pieza; galaicorromana, no prerromana.** El museo de Viladonga expone un **tablero de pizarra** gris oscura de 36,5 × 32,5 cm con una cuadrícula irregular **incisa**, junto con **19 fichas de piedra** (*calculi*), en contexto **galaicorromano** (ficha del museo, «Board with chips or calculi», `viladonga.xunta.gal/en/node/502`, leída el 19-12-2026). No sirve para el 300 a. C.: Viladonga es un castro sobre todo de época romana. Si un día el juego llega a la fase romana, es una pieza con base.
+  - **[SIN VERIFICAR]** Posible tablero de cerámica con fichas en Castro Curbín (Arzúa), publicado en *Lucentum* 43 (`rua.ua.es` bloqueado, `../../tareas-pc.md` §4). Hasta leerlo, **ningún juego de tablero antes de Roma**.
 
 ## Implicaciones para el juego
 

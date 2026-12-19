@@ -18,7 +18,7 @@
 | Parámetro | Valor | Rango | Certeza | Fuente |
 |---|---|---|---|---|
 | Fin de la guerra en el Noroeste | 19 a. C. (Agripa) | — | [CONSENSO] | Dión LIV 11 *(leído)* |
-| Primeras rendiciones con condiciones documentadas | Talábriga, c. 137 a. C. (lusitana, al sur del Duero) | 138–136 a. C. | [CONSENSO] sobre el texto; (cotejar) | Apiano, *Iber.* 73 (en `05-conquista-romana.md` §3) |
+| Primeras rendiciones con condiciones documentadas | Talábriga, c. 137 a. C. (lusitana, al sur del Duero) | 138–136 a. C. | [CONSENSO] sobre el texto | Apiano, *Iber.* 73 *(leído en la traducción de White, Perseus, 19-12-2026)*; `05-conquista-romana.md` §3 |
 | Comunidades ya encuadradas en *civitates*, con cargas e inmunidades | 15 a. C. | — | [DEBATIDO] (depende de la autenticidad del Edicto del Bierzo) | EDH HD033614 *(leído)*; Sánchez-Palencia et al. 2017: 866 *(leído)* |
 | Castros habitados en la conquista que siguen habitados en el s. I d. C. | «La mayor parte» | — | [CONSENSO] en la tendencia | Sánchez-Pardo 2010: 132–133 y 139 *(leído)* |
 | Castros que pasan a aldea abierta en el mismo sitio frente a los que se trasladan cerca (ss. I–II d. C.) | ≈ 1 de cada 2 / ≈ 1 de cada 2 | — | [RECONSTRUCCIÓN] del autor para dos comarcas (As Mariñas y Terra de Celanova), con arqueología, toponimia y documentos | Sánchez-Pardo 2010: 137–138 *(leído)* |
@@ -50,7 +50,7 @@ La palabra «Roma» no significa lo mismo en 137 a. C. que en 25 a. C. Lo que pa
 
 - **Qué se sabe [CONSENSO].**
   - La *deditio* era entregarse sin condiciones a la *fides* del general, que después decidía. El mejor ejemplo escrito de la península es el **Bronce de Alcántara** (104 a. C.): los *Seanoc[i]* se rinden y el general les **devuelve tierras, edificios y leyes** tras consultar a su consejo (`05-conquista-romana.md` §10).
-  - **Talábriga** (c. 137 a. C.) se rinde a Bruto, que le exige armas, rehenes y desertores, le quita caballos, víveres y el dinero público, y **le devuelve la ciudad** (Apiano, *Iber.* 73; **cotejar**).
+  - **Talábriga** (c. 137 a. C.) pide perdón y se rinde a discreción. Bruto le exige **desertores, prisioneros, armas y rehenes**, la hace **salir con mujeres e hijos**, la rodea con el ejército y la reprende, le quita caballos, víveres, el dinero público y los demás recursos comunes, y **le devuelve la ciudad** (Apiano, *Iber.* 73, cotejado en Perseus el 19-12-2026).
   - **Lancia** (25 a. C.): Carisio impide que sus soldados la incendien y «exigió a los bárbaros la voluntad de rendirse» (*a barbaris uoluntatem deditionis exegit*), porque quería dejar la ciudad «entera e intacta» como testigo de su victoria (Orosio VI 21, 10, *leído*). Floro (II 33, 57–58) lo cuenta igual: Lancia fue tomada y el general consiguió a duras penas que no la quemaran. Ojo: Dión (LIII 25, 8, *leído*) dice que Carisio tomó Lancia «después de que la abandonaran». Las fuentes no coinciden en si hubo rendición o abandono [DEBATIDO].
   - Para el equipo del CSIC, las **comunidades peregrinas** (no ciudadanas) del Noroeste nacen de la *deditio*: Roma respeta la libertad de los sometidos y les reconoce su territorio **a cambio de un tributo sobre el suelo** (Sánchez-Palencia et al. 2017: 866, *leído*).
 - **Qué se discute [DEBATIDO].** Cuánto se negociaba. En derecho, el vencido no ponía condiciones; en la práctica, rendirse pronto, antes del asedio, daba mejores términos (Lancia frente a los cántabros vendidos). No hay ningún texto de una *deditio* concreta de una comunidad galaica.
@@ -59,14 +59,14 @@ La palabra «Roma» no significa lo mismo en 137 a. C. que en 25 a. C. Lo que pa
 ### 2.2 Rehenes
 
 - **Qué se sabe [CONSENSO] sobre los textos.**
-  - Talábriga entrega rehenes a Bruto (Apiano, *Iber.* 73; cotejar).
+  - Talábriga entrega rehenes a Bruto (Apiano, *Iber.* 73, cotejado en Perseus el 19-12-2026).
   - Tras el Medulio, Augusto «a unos los bajó de los montes, a otros **los ató con rehenes** y a otros los vendió como esclavos por derecho de guerra» (*hos deduxit montibus, hos obsidibus astrinxit, hos sub corona iure belli venundedit*; Floro II 33, 52, *leído*). Floro lo pone en la guerra cántabra.
 - **Qué se discute.** Quiénes eran los rehenes en el Noroeste: ningún texto lo dice. En el mundo romano solían ser hijos de las familias principales, criados lejos de casa [RECONSTRUCCIÓN por analogía general; no he leído un caso del Noroeste].
 - **[RECONSTRUCCIÓN] Para el juego:** entregar a uno o dos jóvenes de las casas principales como garantía; si el castro se rebela, los rehenes pagan. Es un objetivo de negociación natural: cuántos y de qué casas.
 
 ### 2.3 Desarme y entrega de bienes
 
-- **[CONSENSO] sobre los textos.** Talábriga entrega armas, caballos, víveres y el dinero público (Apiano 73; cotejar). Agripa, en 19 a. C., «mató a casi todos los enemigos en edad militar, **quitó las armas al resto** y les obligó a bajar de sus fortalezas y a vivir en el llano» (Dión LIV 11, 5, *leído*; son los cántabros).
+- **[CONSENSO] sobre los textos.** Talábriga entrega armas, desertores y prisioneros, y pierde caballos, víveres y el dinero público (Apiano, *Iber.* 73, cotejado en Perseus el 19-12-2026). Agripa, en 19 a. C., «mató a casi todos los enemigos en edad militar, **quitó las armas al resto** y les obligó a bajar de sus fortalezas y a vivir en el llano» (Dión LIV 11, 5, *leído*; son los cántabros).
 - **[RECONSTRUCCIÓN] Para el juego:** perder las lanzas, las *caetrae* y los caballos debilita el castro frente a los vecinos y frente al robo de ganado. Es un coste que se nota.
 
 ### 2.4 Tributo y cargas (*munera*)
@@ -234,7 +234,6 @@ Propuestas para Roi, que decide las mecánicas con el director. Todas son [RECON
 - **Castrolandín en época romana:** fecha y naturaleza del edificio rectangular, del abandono y de la posible ocupación extramuros (memorias de *El Museo de Pontevedra* 60 y 61, no leídas).
 - **Alto do Castro galaicorromano en la ladera:** solo por la cita de Sánchez-Pardo a Parcero (2000b); hay que leer Parcero 2000 (*Trabajos de Prehistoria* 57; `tp.revistas.csic.es` no respondió hoy).
 - **Núcleo romano de Cuntis:** fecha (Pérez Losada 2002; González Soutelo y Méndez 2023).
-- **Apiano, *Iber.* 73:** sigue sin cotejar (livius.org y cts.perseids.org bloqueados).
 - **Mano de obra de las minas:** leer a Mangas y Orejas (1999) y a Orejas y Sastre (1999), y alguna postura contraria publicada.
 - **Fecha de la primera leva galaica** y duración del servicio auxiliar en el s. I d. C.
 - **Edicto del Bierzo:** leer a Canto (2001) y a Alföldy (2000) directamente.
@@ -248,7 +247,7 @@ Propuestas para Roi, que decide las mecánicas con el director. Todas son [RECON
 - Floro, *Epitome* II 33 (§ 46–60). Texto y trad. E. S. Forster, Loeb (1929), en LacusCurtius: https://penelope.uchicago.edu/Thayer/L/Roman/Texts/Florus/Epitome/2I*.html; texto de The Latin Library: https://www.thelatinlibrary.com/florus2.html.
 - Orosio, *Historias* VI 21. The Latin Library: https://www.thelatinlibrary.com/orosius/orosius6.shtml.
 - Plinio, *Historia natural* III 28 y 30. The Latin Library: https://www.thelatinlibrary.com/pliny.nh3.html.
-- Apiano, *Iberiké* 73: sin cotejar en esta sesión (ver `../05-conquista-romana.md`).
+- Apiano, *Iberiké* 71–74. Trad. H. White, en Perseus (`App. Hisp. 12.71`–`12.74`), leída el 19-12-2026 (`../../informes/pc-fuentes-2026-12-19.md`).
 
 ### Epigrafía (EDH, Epigraphic Database Heidelberg, consultada por su API el 16-12-2026)
 
