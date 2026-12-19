@@ -77,7 +77,7 @@ const char* field_word(std::uint8_t stage) {
     switch (stage) {
         case kWorked: return "bien cuidado";
         case kBramble: return "se le mete la zarza";
-        case kGorse: return "se cierra de tojo";
+        case kGorse: return "se le mete el tojo";
         default: return "matorral: hay que rozar antes de arar";
     }
 }
@@ -360,7 +360,7 @@ void TextGame::show_mountain(std::ostream& out) const {
         const char* who = b.origin == kOriginOrder      ? "lo mandaste tú"
                           : b.origin == kOriginAssembly ? "lo decidió la asamblea"
                           : b.origin == kOriginCustom   ? "es la costumbre"
-                          : b.origin == kOriginNeighbour ? "les toca a los del castro viejo"
+                          : b.origin == kOriginNeighbour ? "les toca a los de Alto do Castro"
                                                          : "lo quiere la casa";
         // QM14: what you asked for, and when it goes.
         const char* when = tomorrow ? (b.when == kTomorrow ? "mañana, haga el día que haga" : "el primer día bueno: mañana")
@@ -470,8 +470,8 @@ std::string TextGame::mountain_event_line(const Event& e) const {
     if (kind == kField) {
         const bool owned = e.subject != kNobody;
         if (stage == kGorse) {
-            return owned ? "El campo que dejó " + mountain_house(e.subject) + " se cierra de tojo."
-                         : "El campo libre " + of(name) + " se cierra de tojo.";
+            return owned ? "El campo que dejó " + mountain_house(e.subject) + " se llena de tojo nuevo."
+                         : "El campo libre " + of(name) + " se llena de tojo nuevo.";
         }
         if (stage == kScrub) {
             return owned ? "El campo de " + mountain_house(e.subject) + " ya es matorral cerrado: hay que rozarlo antes de arar."
@@ -486,7 +486,7 @@ std::string TextGame::mountain_event_line(const Event& e) const {
         }
         const std::string patch = mountain_->data().patch_name(index, count);
         const std::string where = patch.empty() ? capital(name) : "En " + name + ", el trozo " + patch;
-        if (stage == kGorse) return where + " se cierra de tojo: el ganado encuentra menos pasto.";
+        if (stage == kGorse) return where + " se llena de tojo nuevo: el ganado encuentra menos pasto.";
         if (stage == kScrub) return where + " ya es matorral cerrado: el ganado apenas encuentra pasto.";
     }
     return {};
