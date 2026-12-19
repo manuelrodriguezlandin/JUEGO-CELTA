@@ -387,6 +387,12 @@ bool TextGame::decide(const OrderRequest& request, std::ostream& out) {
             children.push_back(Child{id, agenda.minder_of(id, slot), plan != nullptr ? plan->place : agenda_code::kHome});
         }
     }
+    // Stage 4b (§16.2.4): she goes with the party; staying is for stage 6
+    // (Antía's rule, for Roi: until then the core would count her in the party).
+    if (slot_order && request.params[1] != static_cast<std::int64_t>(chase_activity()) && in_party(slot)) {
+        out << "Sales con los que van tras el ganado: hoy no puedes quedarte para otra cosa.\n";
+        return false;
+    }
     std::erase_if(decisions_, same);
     decisions_.push_back(request);
     if (!rebuild_copy()) {
@@ -519,6 +525,8 @@ void TextGame::show_slot(std::ostream& out) {
     // P966: at dawn, a promise of today whose task of her house changed since she said yes.
     if (slot_ == agenda_code::kMorning && vida()) {
         for (const std::string& line : dawn_lines()) out << line << "\n";
+        // Stage 4b (ADR 0063 §16.2.4): she goes with the party of last night's theft.
+        if (const std::string line = party_dawn_line(); !line.empty()) out << line << "\n";
     }
     // How she is: the level at the start of this slot, the meals, last night.
     const NeedsSystem::PersonNeeds* n = needs_->person(led_);
@@ -639,16 +647,25 @@ void TextGame::show_night(std::ostream& out) {
                kind == event_kind::kCompensationPaid || kind == event_kind::kNeighbourMediation ||
                kind == event_kind::kGrievance || kind == event_kind::kSetAside || kind == event_kind::kLeaveWarning;
     };
+    // Stage 4 of C1 (ADR 0063 §16.2.4): the theft, the stance, the chase and the wounds.
+    const auto war_kind = [](std::uint32_t kind) {
+        return kind == event_kind::kCattleTheft || kind == event_kind::kChase || kind == event_kind::kStanceChange ||
+               kind == event_kind::kAskToGo || kind == event_kind::kWound;
+    };
     for (std::size_t i = copy_events_from_; i < events.size(); ++i) {
         const Event& e = events[i];
-        if (!conflict_kind(e.kind) || copy_systems_.conflicts == nullptr) continue;
-        const std::string line = conflict_event_line(e, copy_systems_.conflicts, &copy);
+        if ((!conflict_kind(e.kind) && !war_kind(e.kind)) || copy_systems_.conflicts == nullptr) continue;
+        if (e.kind == event_kind::kStanceChange && static_cast<SettlementId>(e.subject) != castro_) continue;
+        const std::string line = war_kind(e.kind) ? war_event_line(e, copy_systems_.conflicts, &copy)
+                                                  : conflict_event_line(e, copy_systems_.conflicts, &copy);
         if (line.empty() || std::find(said.begin(), said.end(), line) != said.end()) continue;
         // Her house is a party when the line says «tu casa» (conflict_house).
         const bool ours = line.find("tu casa") != std::string::npos;
-        const bool here = (e.subject >= 1 && e.subject <= copy.people().size() &&
+        const bool here = e.kind == event_kind::kStanceChange ||
+                          (e.subject >= 1 && e.subject <= copy.people().size() &&
                            copy.people().all()[e.subject - 1].home == castro_) ||
-                          (e.object >= 1 && e.object <= copy.people().size() &&
+                          (e.kind != event_kind::kCattleTheft && e.kind != event_kind::kChase && e.kind != event_kind::kWound &&
+                           e.object >= 1 && e.object <= copy.people().size() &&
                            copy.people().all()[e.object - 1].home == castro_);
         if (!ours && !here) continue;
         said.push_back(line);
@@ -1815,15 +1832,24 @@ void TextGame::routine_command(std::span<const std::string_view> rest, std::ostr
 // P1004, P1005: «seguir» stops with the fire and the eve of a common burn
 // (the cuts of the mountain of common_cuts), day by day while the mountain counts.
 void TextGame::follow_to(std::int64_t day, std::ostream& out) {
-    if (life_ == nullptr || mountain_ == nullptr || !mountain_->enabled_for(castro_)) {
+    const bool mountain = life_ != nullptr && mountain_ != nullptr && mountain_->enabled_for(castro_);
+    if (!mountain && !war_on()) {
         advance(day - world_.days_elapsed(), out);
         return;
     }
     for (std::int64_t d = 0; world_.days_elapsed() < day; ++d) {
         world_.step_days(1);
         std::string why;
-        for (const TimeCut& c : life_->common_cuts(world_, castro_)) {
-            if (c.kind == cut_code::kFireEscape || c.kind == cut_code::kBurnEve) why += (why.empty() ? "" : "; ") + cut_words(c);
+        if (mountain) {
+            for (const TimeCut& c : life_->common_cuts(world_, castro_)) {
+                if (c.kind == cut_code::kFireEscape || c.kind == cut_code::kBurnEve) why += (why.empty() ? "" : "; ") + cut_words(c);
+            }
+        }
+        // W15 (ADR 0063 §16.2.4): a theft stops the time at the end of its day.
+        note_parties();
+        if (theft_stop()) {
+            ++stats_.theft_stops;
+            why += (why.empty() ? "" : "; ") + std::string("esta noche se han llevado ganado");
         }
         if (why.empty()) continue;
         out << "(Se corta el tiempo tras " << d + 1 << (d == 0 ? " día" : " días") << ": " << why << ".)\n";
@@ -1840,9 +1866,15 @@ void TextGame::follow_until_warning(std::ostream& out) {
     for (std::int64_t d = 0; d < kDaysPerYear; ++d) {
         world_.step_days(1);
         const std::vector<TimeCut> cuts = life_->common_cuts(world_, castro_);
-        if (cuts.empty()) continue;
+        note_parties();
+        const bool theft = theft_stop();  // W15 (ADR 0063 §16.2.4)
+        if (cuts.empty() && !theft) continue;
         std::string why;
         for (const TimeCut& c : cuts) why += (why.empty() ? "" : "; ") + cut_words(c);
+        if (theft) {
+            ++stats_.theft_stops;
+            why += (why.empty() ? "" : "; ") + std::string("esta noche se han llevado ganado");
+        }
         out << "(Se corta el tiempo tras " << d + 1 << (d == 0 ? " día" : " días") << ": " << why << ".)\n";
         report(out);
         return;

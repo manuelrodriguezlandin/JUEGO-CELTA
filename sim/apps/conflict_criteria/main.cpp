@@ -3,6 +3,7 @@
 // claim (the conflicts of the thefts, on unless --sin-conflictos).
 //
 //   galsim_conflict_criteria [--semillas N] [--anios Y] [--comprobar] [--detalle SEMILLA] [--sin-conflictos] [--datos DIR]
+//   galsim_conflict_criteria --w15 [--semillas N] [--anios Y] [--comprobar]   W15 only: the text of El común (4b)
 //
 // Every seed is played twice from the same founding with the neighbours on:
 // «Tranquilos» all the game and «Atentos» all the game (test hook until order
@@ -84,6 +85,8 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <memory>
+#include <sstream>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -99,6 +102,7 @@
 #include "galsim/orders.hpp"
 #include "galsim/scenario.hpp"
 #include "galsim/zones.hpp"
+#include "text_game.hpp"
 
 using namespace galsim;
 
@@ -872,6 +876,55 @@ double per_year(std::int64_t n, std::int64_t years) {
 
 }  // namespace
 
+// W15 (ADR 0063 §16.2.4, §16.6): the text of El común played with «seguir
+// hasta aviso» and the neighbours on, as galsim_texto: the stops by a theft
+// against the nights with a theft to chase (a party prepared). One per night;
+// never more than two.
+int run_w15(std::int64_t seeds, std::int32_t years, bool check) {
+    std::int64_t nights = 0;
+    std::int64_t stops = 0;
+    std::int64_t worst = 0;  // the most stops of one game over its theft nights
+    std::int64_t unmatched = 0;  // games where stops != nights
+    for (std::int64_t s = 1; s <= seeds; ++s) {
+        galsim::text::GameOptions o;
+        o.seed = static_cast<std::uint64_t>(s);
+        o.data_dir = g_data;
+        o.founding.neighbours = true;
+        std::string error;
+        std::unique_ptr<galsim::text::TextGame> game = galsim::text::TextGame::create(o, error);
+        if (game == nullptr) {
+            std::fprintf(stderr, "semilla %lld: %s\n", static_cast<long long>(s), error.c_str());
+            return 1;
+        }
+        std::ostringstream sink;
+        const std::int64_t start = game->world().days_elapsed();
+        const std::int64_t end = start + static_cast<std::int64_t>(years) * kDaysPerYear;
+        for (int guard = 0; guard < 100000 && game->world().days_elapsed() < end; ++guard) {
+            sink.str({});
+            (void)game->execute("seguir hasta aviso", sink);
+        }
+        std::vector<std::int64_t> days;
+        for (const Event& e : game->world().events().between(start + 1, game->world().days_elapsed())) {
+            if (e.kind != event_kind::kCattleTheft || e.subject == 0) continue;
+            if (TheftValue::unpack(e.value).heads() <= 0) continue;
+            if (days.empty() || days.back() != e.day) days.push_back(e.day);
+        }
+        const auto n = static_cast<std::int64_t>(days.size());
+        nights += n;
+        stops += game->stats().theft_stops;
+        if (game->stats().theft_stops != n) ++unmatched;
+        if (n > 0) worst = std::max(worst, (game->stats().theft_stops + n - 1) / n);
+    }
+    const double per = nights > 0 ? static_cast<double>(stops) / static_cast<double>(nights) : 0.0;
+    std::printf("W15 (texto, El común, «seguir hasta aviso», %lld partidas de %d años): %lld noches con robo que perseguir, "
+                "%lld paradas por robo (%.2f por robo; partidas donde no cuadra: %lld; la peor, %lld por robo)\n",
+                static_cast<long long>(seeds), years, static_cast<long long>(nights), static_cast<long long>(stops), per,
+                static_cast<long long>(unmatched), static_cast<long long>(worst));
+    const bool ok = nights > 0 && stops == nights && worst <= 2;
+    if (check) std::printf("W15 cortes por robo (1 por robo, <= 2): %s\n", ok ? "cumple" : "NO CUMPLE");
+    return check && !ok ? 1 : 0;
+}
+
 int main(int argc, char** argv) {
     std::int64_t seeds = 50;
     std::int32_t years = 20;
@@ -879,6 +932,7 @@ int main(int argc, char** argv) {
     std::int64_t detail = -1;
     std::int64_t long_seeds = 0;
     std::int32_t long_years = 50;
+    bool w15 = false;
     for (int i = 1; i < argc; ++i) {
         const std::string_view a = argv[i];
         const bool more = i + 1 < argc;
@@ -898,12 +952,15 @@ int main(int argc, char** argv) {
             long_seeds = std::atoll(argv[++i]);
         } else if (a == "--anios-largas" && more) {
             long_years = std::atoi(argv[++i]);
+        } else if (a == "--w15") {
+            w15 = true;
         } else {
-            std::fprintf(stderr, "uso: galsim_conflict_criteria [--semillas N] [--anios Y] [--comprobar] [--detalle SEMILLA] [--sin-conflictos] [--largas N] [--anios-largas Y] [--datos DIR]\n");
+            std::fprintf(stderr, "uso: galsim_conflict_criteria [--semillas N] [--anios Y] [--comprobar] [--detalle SEMILLA] [--sin-conflictos] [--largas N] [--anios-largas Y] [--datos DIR] [--w15]\n");
             return 2;
         }
     }
     if (seeds < 1 || years < 1) return 2;
+    if (w15) return run_w15(seeds, years, check);
     if (detail >= 0) {
         Count c;
         std::printf("Semilla %lld, %d años, «Tranquilos»:\n", static_cast<long long>(detail), years);

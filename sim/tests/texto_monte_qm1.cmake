@@ -3,9 +3,19 @@
 # most once and loses no soil; a black patch is refused when written.
 #   cmake -DTEXTO=... -DGUION=... -DWORK=... -P texto_monte_qm1.cmake
 
+# TEXTO_OPTS (optional): options of every galsim_texto run; by default
+# --sin-vecinos, so the scripts of before stage 4b keep their hashes (ADR 0063
+# §16.2.4). GALSIM_OPTS (optional): extra options of galsim --ordenes.
+if(NOT DEFINED TEXTO_OPTS)
+  set(TEXTO_OPTS --sin-vecinos)
+endif()
+if(NOT DEFINED GALSIM_OPTS)
+  set(GALSIM_OPTS "")
+endif()
+
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}")
-execute_process(COMMAND "${TEXTO}" --guion "${GUION}" --grabar "${WORK}/ordenes.json"
+execute_process(COMMAND "${TEXTO}" ${TEXTO_OPTS} --guion "${GUION}" --grabar "${WORK}/ordenes.json"
   OUTPUT_VARIABLE played ERROR_VARIABLE played_err RESULT_VARIABLE result)
 file(WRITE "${WORK}/partida.txt" "${played}")
 if(NOT result EQUAL 0)

@@ -829,3 +829,42 @@ Diseño de detalle sobre provisionales míos (P666, P773–P775) y de Antía: ni
 - Medir: `galsim_conflict_criteria --semillas 200 --anios 10 --comprobar` y `--semillas 100 --anios 50 --comprobar`, con la condición del punto 4.
 - `docs/diseno/guerra.md` §4.2 ya dice «la más audaz» sin umbral (cambiado aquí).
 - Segunda entrega (el texto): el «(por defecto)» del punto 2.
+
+### 19.2 Etapa 4b, segunda entrega: el texto (Antía, 19-12-2026; rama `claude/conflictos-4b-texto`)
+
+**Lo de §19.1.** `guerra.json`: `pedir_sin_jugador_caza` 0 (P1041; la caza solo multiplica el sí) y `secuela` del corte 0,08 (P1044), con sus notas. **P1044 se queda:** con `--semillas 100 --anios 50`, W16 da 0,66 en un castro de 50 (0,45 en el de 34 de media) y la peor partida 4 a la vez; con 0,05 y la misma P1041, 0,57. Los demás criterios, como en §19 (tabla abajo).
+
+**El texto** (todo en `sim/apps/galsim_texto/conflicts_text.cpp`, salvo lo que se engancha en `text_game.cpp` y `person_mode.cpp`):
+- **Vecinos encendidos** en `galsim_texto` (P684, P776). `--sin-vecinos` los apaga; `--vecinos` sigue valiendo. `GameOptions` los deja apagados, así que las pruebas de la biblioteca no cambian. `galsim --agenda --vecinos` repite una partida del texto. Los guiones de ctest de antes corren con `--sin-vecinos` (`TEXTO_OPTS` de los `.cmake`, por defecto): **sus huellas no cambian** (comprobado contra `origin/main`: `un_ano`, `zonas`, `mando`, `monte`, `despensa`, `monte_qm1` y `una_vida`).
+- **Comandos** (El común; Una vida los veta como antes): `postura tranquilos|atentos|peligro` (800); `perseguir ya|juntar <n>|dejar [persona]` y `encuentro pelear|hablar|asustar|dejar [persona]` (802 y 803, en la parada del robo, para el día siguiente; con dos robos la misma noche, la persona dice cuál); `plan` (cada papel con su gente; lo puesto por defecto lleva «(por defecto)» y lo dado por el jugador no, P1042); `papel <persona> salen|vigia|cura|avisa|encabeza|puerta|ganado|refugio|defecto` (801). El texto comprueba lo mismo que el núcleo: `role_fits` y los «no» seguros de `role_answer` (en cama, criatura de pecho o embarazo, sin otro adulto en casa); el «no quiere» lo sortea el núcleo al aplicarla y el parte lo dice con su razón.
+- **Frases de §16.5** en el parte: aviso (con y sin aviso; {n} con ±1, nunca menos de dos), postura (por orden, sola, fin y la queja por la confianza), salida, rastro, encuentro y choque (una línea por partida, leyendo el 64 y el 55 del mismo día), heridas (también la infectada), muertes «de la herida que le hicieron {cuándo}» y «de camino», las del otro lado, la cuenta de una vida (con «aunque venía a robar»), secuelas y pedir ir. En `gente`, «cojea», «mano torpe» o «pecho flojo». En `--pruebas` (`cuentas` y `gente`): postura con su motivo y días, vigía, partidas, quién va por pedirlo, heridas y secuelas.
+- **La parada del robo (W15):** `dia`, `semana`, `seguir` y `seguir hasta aviso` paran al final del día de un robo con partida que preparar, una vez por noche, y enseñan «ROBO DE ESTA NOCHE» con lo que pasa si no dices nada y lo que puedes decir. `Stats::theft_stops`.
+- **Una vida:** las líneas de la guerra en la noche (las de su casa con «tu casa»); si sale con la partida, al alba se le dice («Esta noche … se llevaron … : sales tras ellos con …») y no puede cambiar esas franjas con `hacer` (ver Roi, 2).
+- **`robo.txt`** con un robo de verdad (semilla 42, la noche del 13 de abril, los del norte y la vaca de la casa de Vecius) y no con un gancho: así se repite desde sus órdenes, también con `galsim --vecinos` (`texto_robo`), y se guarda en la parada, se sale y se sigue con `--cargar` (`texto_robo_guardar`). Pruebas nuevas en `test_text_game.cpp`.
+- **Demos `monte_casa.txt` y `monte_viento.txt`:** la parada del robo cortaba sus `dia N`; llevan un `seguir` y un `dia` más tras la parada y dan lo mismo que antes (el fuego del 8 de febrero y el tejado de Nicer).
+
+**Huellas.** La de oro y las de los guiones de antes, iguales. Cambian las partidas con vecinos y conflictos: los datos (ahora se pide ir y hay más secuelas) y, en el texto, las paradas, que dejan las órdenes siguientes en otro día.
+
+**Medido** (release; `galsim_conflict_criteria`, con P1041 y P1044):
+
+| Criterio | Resultado | |
+|---|---|---|
+| W12 piden ir sin jugador (200 × 10) | 86 peticiones, van 8: 0,040 cada 10 años; a 50 años, 202 y 19 (0,038) | cumple |
+| W16 vivos con secuela (100 × 50) | **antes (0,05): 0,57**; **después (0,08): 0,66** en un castro de 50; la peor, 4 a la vez | cumple (0,6–1,2 de P1044) |
+| W15 cortes por robo (`--w15`, 20 × 10, «seguir hasta aviso») | 146 noches con robo, 146 paradas: 1,00 por robo; ninguna partida con más | cumple |
+| 3a, 3b y 4a a 10 años (200 × 10) | todos cumplen: W3 96,4 %, W4/CF6 0,57 ‰ y 0 de 200 con 5 o más, CF21 0,67, CF27 99,7 · 38,0 · 60,7 % · 0,84 heridos por choque, W10 81,2 %, W14 57,1 %, AT1 43,5 días · 0,23 franjas · 1,16 % | cumple |
+| 50 años (100 × 50), lo que se juzga (P920) | W3 97,1 %, W4/CF6 0,54 ‰ y 0 de 100 con 5 o más, CF21 0,59, CF23 28 % | cumple |
+| 50 años, lo demás | CF24-4 B **58,7 %** (60) y CF12 **máximo 6** (5): no cumplen; con 0,05, 59,4 % y 6; en `main` (sin P1041), 60,7 % y 5 | ver Roi, 4 |
+| CF20 (`galsim_bench --fundacion --perfil --conflictos`, dos pasadas) | vecinos 11,7 y 10,4 + conflictos 21,7 y 25,4 = 33,4 y 35,8 ns por persona-día | cumple (≤ 50) |
+| Vida (`galsim_life_criteria --semillas 20 --anios 2 --comprobar --texto`) | todo cumple, como antes (el texto de las pruebas va sin vecinos) | cumple |
+
+El texto no añade coste al núcleo: con los vecinos avanza día a día (lo mismo que `step_days(n)`) y mira la lista de partidas del día, vacía casi siempre.
+
+**Frases nuevas mías, provisionales, para Iria:** robo oído sin nada («alguien quiso llevárselo, pero huyó sin nada»); «En peligro» por orden; el bloque «ROBO DE ESTA NOCHE» y el corte «esta noche se han llevado ganado»; heridas de una pelea de dentro («salió de la pelea con un golpe/corte»); la cuenta de una vida nuestra o de dentro y sus cierres («por la vida de {muerto}», «pagaron … por la muerte de …»); «{persona} murió de una herida» (sin la herida en el registro); las respuestas de `postura`, `perseguir`, `encuentro` y `papel`, los nombres de los papeles y «nadie (aún no hace nada)»; el «no» de una casa a la 801 («está en cama», «espera una criatura o cría una de pecho», «no hay otro adulto en casa para los pequeños», «no quiere»); las marcas de `gente`; y en Una vida, la línea del alba y «Sales con los que van tras el ganado: hoy no puedes quedarte para otra cosa».
+
+**Para Roi (con cifras):**
+1. **`dia N` y `semana N` también paran en un robo**, como en la víspera de una asamblea: si no, el jugador pierde la única decisión de la partida, que es para el día siguiente. Alternativa: que solo paren `seguir` y `seguir hasta aviso`.
+2. **Una vida: no puede quedarse si sale con la partida.** El núcleo la contaría en la partida aunque hiciera otra cosa (la agenda pone sus órdenes encima, pero `resolve` usa la lista de la noche). Para «quedarse en casa y que salga otro» (§16.2.4) hace falta rehacer la partida en el núcleo con su orden 600: propongo dejarlo para la etapa 6, con «pedir ir» de tu persona.
+3. **«Eran más» al dejarlos:** el núcleo no guarda la fuerza cuando se deja ir; el texto compara los ladrones con los que salieron. Vale como regla del texto o lo guardo en el suceso 63.
+4. **CF24-4 y CF12 a 50 años:** con P1041 (se pide ir), B baja de 60,7 a 59,4 % y el máximo de conflictos abiertos sube de 5 a 6; con P1044 encima, 58,7 %. P920 los juzga a 10 años (cumplen), pero la herramienta los juzga también a 50. ¿Se enseñan sin juzgar a 50, como CF2 y CF25?
+5. **La parada con «dejar» forzado** (no hay dos que puedan ir) también para: es el mismo robo y la gente lo sabe. Si prefieres que no pare, es una línea.

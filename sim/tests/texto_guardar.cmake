@@ -5,12 +5,22 @@
 # save and a missing one are refused with a clear message.
 #   cmake -DTEXTO=... -DGUION=... -DWORK=... -P texto_guardar.cmake
 
+# TEXTO_OPTS (optional): options of every galsim_texto run; by default
+# --sin-vecinos, so the scripts of before stage 4b keep their hashes (ADR 0063
+# §16.2.4). GALSIM_OPTS (optional): extra options of galsim --ordenes.
+if(NOT DEFINED TEXTO_OPTS)
+  set(TEXTO_OPTS --sin-vecinos)
+endif()
+if(NOT DEFINED GALSIM_OPTS)
+  set(GALSIM_OPTS "")
+endif()
+
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}")
 set(marker "# Mitad del año")
 
 function(play out_var)
-  execute_process(COMMAND "${TEXTO}" ${ARGN}
+  execute_process(COMMAND "${TEXTO}" ${TEXTO_OPTS} ${ARGN}
     WORKING_DIRECTORY "${WORK}"
     OUTPUT_VARIABLE played ERROR_VARIABLE played_err RESULT_VARIABLE result)
   if(NOT result EQUAL 0)
@@ -86,7 +96,7 @@ foreach(case "${GUION}|no es una partida guardada" "${WORK}/no-existe.partida|no
   string(REPLACE "|" ";" parts "${case}")
   list(GET parts 0 path)
   list(GET parts 1 needle)
-  execute_process(COMMAND "${TEXTO}" --cargar "${path}" --guion "${WORK}/segunda.txt"
+  execute_process(COMMAND "${TEXTO}" ${TEXTO_OPTS} --cargar "${path}" --guion "${WORK}/segunda.txt"
     WORKING_DIRECTORY "${WORK}" OUTPUT_VARIABLE out ERROR_VARIABLE err RESULT_VARIABLE result)
   string(FIND "${err}" "${needle}" at)
   if(result EQUAL 0 OR at EQUAL -1)

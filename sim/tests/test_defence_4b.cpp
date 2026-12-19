@@ -256,10 +256,9 @@ TEST_CASE("Defence 4b: a role given changes who goes and who watches; without or
 }
 
 TEST_CASE("Defence 4b: asking to go without a player (W12): only who can, and who is told yes goes") {
-    // With the data of today nobody who may ask has caza >= pedir_sin_jugador_caza
-    // (5): women hardly hunt and the young of 14-15 are at 1-2 (open question
-    // for Roi). The mechanism is checked on a copy of data/ where anyone of
-    // them asks at every party.
+    // The mechanism is checked on a copy of data/ where anyone who may ask asks
+    // at every party (pedir_sin_jugador 1; the hunting threshold is 0 since
+    // P1041, set here as well).
     const std::filesystem::path dir = std::filesystem::temp_directory_path() / "galsim_defence_4b_w12";
     std::filesystem::remove_all(dir);
     std::filesystem::create_directories(dir);

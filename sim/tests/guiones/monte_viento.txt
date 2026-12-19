@@ -11,6 +11,10 @@
 #
 # 29 de enero de 299 a. C.: mandas quemar el monte del castro (orden 720). Va «el primer día bueno».
 dia 315
+# La noche del 3 de noviembre hay un robo y el tiempo se para (W15; ADR 0063 §16.2.4). Sin decir nada (sale
+# la partida por defecto), se sigue hasta el 29 de enero.
+seguir
+dia 40
 quemar monte
 # «seguir» se para la víspera de un día de viento. Mirar el corte: «mañana viene viento: el monte del castro
 # espera a un día sin viento», y en el parte la víspera con sus dos salidas («quemar monte mañana» o

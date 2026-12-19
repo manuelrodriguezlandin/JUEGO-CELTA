@@ -192,7 +192,7 @@
       "cicatriz": false,
       "certeza": "equilibrio",
       "documento": "docs/diseno/guerra.md",
-      "nota": "Un golpe: rinde menos 3–7 días. Días de conflictos.md §5.6 y guerra.md §7.1 (P469); rendimiento e infección, confirmados por Roi (P665). Secuela para siempre al curarse (cojera, mano torpe, pecho flojo; matiz 2a de 0058): corte 5 % (15 % infectado), pinchazo 20 % (Roi, P666; se usa en la etapa 4). Infección del corte (P665): los días ×2 y en cama la primera semana; no añade muertes."
+      "nota": "Un golpe: rinde menos 3–7 días. Días de conflictos.md §5.6 y guerra.md §7.1 (P469); rendimiento e infección, confirmados por Roi (P665). Secuela para siempre al curarse (cojera, mano torpe, pecho flojo; matiz 2a de 0058): corte 8 % (15 % infectado; P1044), pinchazo 20 % (Roi, P666; se usa en la etapa 4). Infección del corte (P665): los días ×2 y en cama la primera semana; no añade muertes."
     },
     {
       "id": "corte",
@@ -203,7 +203,7 @@
       "rendimiento": 0.5,
       "cama": false,
       "infeccion": 0.1,
-      "secuela": 0.05,
+      "secuela": 0.08,
       "infeccion_dias": 2,
       "infeccion_cama_dias": 7,
       "secuela_infectada": 0.15,
@@ -214,7 +214,7 @@
       "cicatriz": true,
       "certeza": "equilibrio",
       "documento": "docs/diseno/guerra.md",
-      "nota": "Un corte: 1–3 semanas, con riesgo de que se ponga malo. Días de conflictos.md §5.6 y guerra.md §7.1 (P469); rendimiento e infección, confirmados por Roi (P665). Secuela para siempre al curarse (cojera, mano torpe, pecho flojo; matiz 2a de 0058): corte 5 % (15 % infectado), pinchazo 20 % (Roi, P666; se usa en la etapa 4). Infección del corte (P665): los días ×2 y en cama la primera semana; no añade muertes."
+      "nota": "Un corte: 1–3 semanas, con riesgo de que se ponga malo. Días de conflictos.md §5.6 y guerra.md §7.1 (P469); rendimiento e infección, confirmados por Roi (P665). Secuela para siempre al curarse (cojera, mano torpe, pecho flojo; matiz 2a de 0058): corte 8 % (15 % infectado; P1044), pinchazo 20 % (Roi, P666; se usa en la etapa 4). Infección del corte (P665): los días ×2 y en cama la primera semana; no añade muertes."
     },
     {
       "id": "pinchazo",
@@ -236,7 +236,7 @@
       "cicatriz": true,
       "certeza": "equilibrio",
       "documento": "docs/diseno/guerra.md",
-      "nota": "Un pinchazo: en cama; la muerte por herido va en conflictos.json (violencia). Días de conflictos.md §5.6 y guerra.md §7.1 (P469); rendimiento e infección, confirmados por Roi (P665). Secuela para siempre al curarse (cojera, mano torpe, pecho flojo; matiz 2a de 0058): corte 5 % (15 % infectado), pinchazo 20 % (35 % infectado; Roi, P666, P780). Infección del pinchazo (P780): 15 %, más que el corte porque una herida de punta se infecta más; los días ×1,5 (ya guarda cama); no añade muertes: la muerte del reparto (conflictos.json) ya la incluye, y el códice lo dice. [RECONSTRUCCIÓN]: no hay paleopatología castreña de heridas (salud-medicina-y-curacion.md §1.1)."
+      "nota": "Un pinchazo: en cama; la muerte por herido va en conflictos.json (violencia). Días de conflictos.md §5.6 y guerra.md §7.1 (P469); rendimiento e infección, confirmados por Roi (P665). Secuela para siempre al curarse (cojera, mano torpe, pecho flojo; matiz 2a de 0058): corte 8 % (15 % infectado; P1044), pinchazo 20 % (35 % infectado; Roi, P666, P780). Infección del pinchazo (P780): 15 %, más que el corte porque una herida de punta se infecta más; los días ×1,5 (ya guarda cama); no añade muertes: la muerte del reparto (conflictos.json) ya la incluye, y el códice lo dice. [RECONSTRUCCIÓN]: no hay paleopatología castreña de heridas (salud-medicina-y-curacion.md §1.1)."
     },
     {
       "id": "ladrones_min",
@@ -767,16 +767,16 @@
       "valor": 0.05,
       "certeza": "equilibrio",
       "documento": "docs/diseno/guerra.md",
-      "nota": "Sin jugador, la más audaz con caza ≥ pedir_sin_jugador_caza lo pide (2–10 %)."
+      "nota": "Sin jugador, la más audaz de las que pueden lo pide (2–10 %); la caza solo multiplica el sí (P1041)."
     },
     {
       "id": "pedir_sin_jugador_caza",
       "tipo": "parametro",
       "unidad": "nivel",
-      "valor": 5,
+      "valor": 0,
       "certeza": "equilibrio",
       "documento": "docs/diseno/guerra.md",
-      "nota": "Ídem."
+      "nota": "Sin umbral (P1041, Roi 19-12-2026): con 5 nadie podía pedir (la agenda casi no manda a cazar a quien puede pedir); la caza solo multiplica el sí (guerra.md §4.2.1)."
     },
     {
       "id": "pedir_comentario_dias",

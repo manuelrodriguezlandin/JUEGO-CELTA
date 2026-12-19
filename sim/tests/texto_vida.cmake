@@ -4,12 +4,22 @@
 # when cut at «# Mitad» with guardar, quit and --cargar.
 #   cmake -DTEXTO=... -DGALSIM=... -DGUION=... -DWORK=... -P texto_vida.cmake
 
+# TEXTO_OPTS (optional): options of every galsim_texto run; by default
+# --sin-vecinos, so the scripts of before stage 4b keep their hashes (ADR 0063
+# §16.2.4). GALSIM_OPTS (optional): extra options of galsim --ordenes.
+if(NOT DEFINED TEXTO_OPTS)
+  set(TEXTO_OPTS --sin-vecinos)
+endif()
+if(NOT DEFINED GALSIM_OPTS)
+  set(GALSIM_OPTS "")
+endif()
+
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}")
 set(marker "# Mitad")
 
 function(play out_var)
-  execute_process(COMMAND "${TEXTO}" ${ARGN}
+  execute_process(COMMAND "${TEXTO}" ${TEXTO_OPTS} ${ARGN}
     WORKING_DIRECTORY "${WORK}"
     OUTPUT_VARIABLE played ERROR_VARIABLE played_err RESULT_VARIABLE result)
   if(NOT result EQUAL 0)
@@ -43,7 +53,7 @@ endforeach()
 play(replayed --modo vida --repetir "${WORK}/ordenes.json" --dias "${days}")
 file(WRITE "${WORK}/repeticion.txt" "${replayed}")
 final_hash("${replayed}" hash_replayed _)
-execute_process(COMMAND "${GALSIM}" --seed 42 --start-bce 300 --alto 70 --grupo 28 --agenda --modo vida
+execute_process(COMMAND "${GALSIM}" ${GALSIM_OPTS} --seed 42 --start-bce 300 --alto 70 --grupo 28 --agenda --modo vida
                         --days "${days}" --ordenes "${WORK}/ordenes.json"
   OUTPUT_VARIABLE batch ERROR_VARIABLE batch_err RESULT_VARIABLE result)
 file(WRITE "${WORK}/galsim.txt" "${batch}")

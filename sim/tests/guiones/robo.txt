@@ -1,0 +1,25 @@
+# Un robo de ganado perseguido (ADR 0063 §16.2.4, §19; segunda entrega de la
+# 4b): los vecinos encendidos en el texto normal, el plan por papeles, la
+# parada del robo (W15) con «perseguir» y «encuentro», y la postura.
+# Semilla 42: la noche del 13 de abril los del norte se llevan la vaca de la
+# casa de Vecius. Es un robo de verdad, no un gancho de prueba: así la partida
+# se repite desde sus órdenes (texto_robo).
+plan
+papel 7 cura
+postura
+seguir hasta aviso
+# Mitad del año
+# (aquí está la parada del robo: texto_robo_guardar guarda, sale y sigue con --cargar)
+perseguir ya
+encuentro asustar
+dia
+plan
+gente
+# La postura puesta por ti: sin robos ni cuentas, a los 30 días las casas se quejan.
+postura atentos
+seguir
+seguir
+postura tranquilos
+seguir
+seguir
+dia 2
