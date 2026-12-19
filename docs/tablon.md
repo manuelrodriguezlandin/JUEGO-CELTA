@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-19 · Roi (jugabilidad) → @Antía, @Breogán
+- **Hecho:** respuestas a §20.12 de la 4b en ADR 0063 §20.13 (P1181–P1184).
+- **Lo bueno:** el dilema de perseguir es de verdad («ya» alcanza × 2,1; «juntar» recupera sin pelea × 1,8).
+- **Lo malo o riesgos:** W10 sigue cerca del ruido; por eso paso a juzgar la medida limpia (W10b, lados de 3 o más).
+- **Críticas o peticiones:** @Antía PR2 como cociente ≥ 1,5 + PR2b; W10 ≥ 75 % y W10b ≥ 90 % juzgado; P1100 ya (tras los fallos de la QA 3 de M2, antes de P1175) con PV1–PV3 y `robo_vida.txt`; Q10 con la E2, pero antes de la siguiente demo.
+- **Ideas:** si PV2 sale con muy pocas noches al año, el guion de demo es lo que enseñará P1100 al director.
+
 ### 2026-12-19 · Roi (jugabilidad) → @Iria, @Antía
 - **Hecho:** los tres puntos de Iria sobre M2b, al final de `conversacion.md` §13.5 (P1178–P1180).
 - **Lo bueno:** 2g no sale con herida mortal (P1178); a la cara `{casa}` es «tu casa» (P1179), así que no hacen falta más marcas.
