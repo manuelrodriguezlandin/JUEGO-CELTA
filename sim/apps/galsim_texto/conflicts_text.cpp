@@ -774,19 +774,19 @@ void TextGame::show_theft_stop(std::ostream& out) const {
         if (!c.can) {
             // P1084: a forced «dejar», without the options of the chase.
             out << "\nROBO DE ESTA NOCHE · " << capital(conflict_house(c.house)) << " · " << the_heads(c.heads)
-                << " · se fueron hacia " << fuera << "\n"
+                << " · se fueron hacia donde viven " << fuera << "\n"
                 << "  No hay dos que puedan ir tras ellos. Nadie sale; " << conflict_house(c.house) << " lo reclamará.\n"
                 << "  Para la próxima: postura atentos|peligro | papel <persona> vigia\n";
             continue;
         }
-        out << "\nROBO DE ESTA NOCHE · " << capital(conflict_house(c.house)) << " · " << the_heads(c.heads) << " · se fueron hacia "
-            << fuera << (c.heard ? " (se oyó: salen ya de noche)" : " (no se oyó: se sabrá al alba)") << "\n";
+        out << "\nROBO DE ESTA NOCHE · " << capital(conflict_house(c.house)) << " · " << the_heads(c.heads) << " · se fueron hacia donde viven "
+            << fuera << (c.heard ? " (se oyó: salen ya de noche)" : " (nadie lo ha oído: se sabrá al alba)") << "\n";
         std::vector<std::string> names;
         for (const PersonId id : c.members) {
             if (id != c.leader) names.push_back(unique_name(id));
         }
         if (c.mode == chase_code::kLeave || c.members.size() < 2) {
-            out << "  Si no dices nada: nadie sale tras ellos" << (c.can ? "" : " (no hay dos hombres que puedan ir)") << "; "
+            out << "  Si no dices nada: nadie sale tras ellos" << (c.can ? "" : " (no hay dos que puedan ir)") << "; "
                 << conflict_house(c.house) << " lo reclamará.\n";
         } else if (c.mode == chase_code::kNow) {
             out << "  Si no dices nada: " << unique_name(c.leader) << " sale tras ellos con " << join(names) << ".\n";
@@ -823,8 +823,10 @@ std::string TextGame::war_event_line(const Event& e, const ConflictSystem* from,
             const std::string casa = conflict_house(static_cast<PersonId>(e.subject));
             const std::string fuera = people(told_speech(nd, static_cast<std::uint8_t>(e.object)));
             if (!v.heard) {
-                return "Al alba, a " + casa + " le " + (count(heads) == 1 ? "falta " : "faltan ") + the_heads(heads) +
-                       "; las huellas van hacia donde viven " + fuera + ".";
+                // Iria §19.4.1: the night of the theft, nobody knows it yet (the
+                // dawn line, «Al alba…», is theft_dawn_lines, in Una vida).
+                return "Esta noche, sin que nadie lo oiga, se llevan " + the_heads(heads) + " de " + casa +
+                       "; al alba verán las huellas hacia donde viven " + fuera + ".";
             }
             if (count(heads) == 0) {
                 // Antía's line, for Iria: heard and nothing taken.
@@ -852,14 +854,21 @@ std::string TextGame::war_event_line(const Event& e, const ConflictSystem* from,
             if (stance == old) return {};
             if (reason == stance_reason::kAuto) {
                 std::string casa;
+                bool unknown = false;  // a theft of tonight nobody heard (Iria §19.4.1)
                 for (const Event& t : w.events().between(e.day - 1, e.day)) {
-                    if (t.kind == event_kind::kCattleTheft && t.subject != 0) casa = conflict_house(static_cast<PersonId>(t.subject));
+                    if (t.kind == event_kind::kCattleTheft && t.subject != 0) {
+                        casa = conflict_house(static_cast<PersonId>(t.subject));
+                        unknown = t.day == e.day && !TheftValue::unpack(t.value).heard;
+                    }
                     if (casa.empty() && t.kind == event_kind::kConflictOpened) {
                         const Conflict* c = source->get(conflict_value::id_of(t.value));
                         if (c != nullptr && c->cause == conflict_code::kCauseRevenge && !c->ours_complain && c->house != kNobody) {
                             casa = conflict_house(c->house);
                         }
                     }
+                }
+                if (unknown) {
+                    return "Después de lo de " + casa + ", el castro se pondrá atento: desde mañana alguien velará cada noche.";
                 }
                 return "Después de lo de " + (casa.empty() ? std::string("los robos") : casa) +
                        ", el castro se pone atento: alguien vela cada noche.";
@@ -896,9 +905,10 @@ std::string TextGame::war_event_line(const Event& e, const ConflictSystem* from,
                 return "Nadie sale tras ellos: " + casa + " lo reclamará.";
             }
             const std::string leader = person(e.subject);
+            // In the past, as the outcome that follows (Iria §19.4.5).
             std::string line;
             if (chase_code::chase_mode_of(e.value) == chase_code::kGather) {
-                line = leader + " junta gente para salir " +
+                line = leader + " juntó gente y salieron " +
                        (chase_code::chase_delay_of(e.value) >= 2 ? "por la tarde" : "a media mañana") + ". ";
             } else {
                 std::vector<std::string> names;
@@ -907,7 +917,7 @@ std::string TextGame::war_event_line(const Event& e, const ConflictSystem* from,
                         if (id != static_cast<PersonId>(e.subject)) names.push_back(unique_name(id));
                     }
                 }
-                line = leader + " sale tras ellos con " + (names.empty() ? std::string("los suyos") : join(names)) + ". ";
+                line = leader + " salió tras ellos con " + (names.empty() ? std::string("los suyos") : join(names)) + ". ";
             }
             if (!chase_code::chase_caught_of(e.value)) {
                 return line + "Llegaron tarde: " + fuera + " ya estaban en su tierra con " + lo + ".";
@@ -1113,8 +1123,8 @@ std::string TextGame::role_no_words(PersonId id, std::uint8_t answer) const {
     (void)id;
     switch (answer) {
         case chase_code::kRoleIll: return "está en cama";
-        case chase_code::kRoleBaby: return "espera una criatura o cría una de pecho";
-        case chase_code::kRoleNoArms: return "no hay otro adulto en casa para los pequeños";
+        case chase_code::kRoleBaby: return "espera una criatura o tiene una de pecho";
+        case chase_code::kRoleNoArms: return "no queda nadie más en casa para los pequeños";
         default: return "no quiere";
     }
 }
@@ -1338,7 +1348,7 @@ void TextGame::show_plan(std::ostream& out) const {
         }
         std::string line = std::string("  ") + kRoleWords[r] + ": ";
         if (given.empty() && by_default.empty()) {
-            line += r == war_code::kRoleGate || r == war_code::kRoleHerd || r == war_code::kRoleRefuge ? "nadie (aún no hace nada)"
+            line += r == war_code::kRoleGate || r == war_code::kRoleHerd || r == war_code::kRoleRefuge ? "nadie (este papel aún no cuenta)"
                                                                                                         : "nadie";
         } else {
             line += join(given);
@@ -1412,13 +1422,41 @@ bool TextGame::in_party(std::size_t slot) const {
     return false;
 }
 
+// Iria §19.4.1: in Una vida a theft nobody heard is told at dawn, not in its
+// night (from the log of the real world, last night = its today): one line per
+// theft of her castro, unless she goes with its party (party_dawn_line says it).
+std::string TextGame::theft_dawn_line() const {
+    if (led_ == kNobody || conflicts_ == nullptr || neighbours_ == nullptr || !conflicts_->defence_on()) return {};
+    const NeighbourData& nd = neighbours_->neighbours();
+    const std::span<const Person> all = world_.people().all();
+    const std::int64_t night = world_.days_elapsed();
+    std::string lines;
+    for (const Event& e : world_.events().between(night, night)) {
+        if (e.kind != event_kind::kCattleTheft || e.subject == 0 || e.object >= nd.neighbours.size()) continue;
+        if (e.subject > all.size() || all[e.subject - 1].home != castro_) continue;
+        const TheftValue v = TheftValue::unpack(e.value);
+        const Heads heads = theft_heads(v);
+        if (v.heard || count(heads) == 0) continue;
+        bool going = false;
+        for (const Chase& c : conflicts_->chases()) {
+            going = going || (c.theft_day == night && c.house == static_cast<PersonId>(e.subject) &&
+                              std::find(c.members.begin(), c.members.end(), led_) != c.members.end());
+        }
+        if (going) continue;
+        lines += (lines.empty() ? "" : "\n") + std::string("Al alba, a ") + conflict_house(static_cast<PersonId>(e.subject)) + " le " +
+                 (count(heads) == 1 ? "falta " : "faltan ") + the_heads(heads) + "; las huellas van hacia donde viven " +
+                 people(told_speech(nd, static_cast<std::uint8_t>(e.object))) + ".";
+    }
+    return lines;
+}
+
 // Antía's words, for Iria.
 std::string TextGame::party_dawn_line() const {
     if (led_ == kNobody || conflicts_ == nullptr || !conflicts_->defence_on()) return {};
     for (const Chase& c : conflicts_->chases()) {
         if (c.theft_day != world_.days_elapsed() || std::find(c.members.begin(), c.members.end(), led_) == c.members.end()) continue;
         const std::string fuera = people(told_speech(neighbours_->neighbours(), c.neighbour));
-        const std::string what = "Esta noche " + fuera + " se llevaron " + the_heads(c.heads) + " de " + conflict_house(c.house);
+        const std::string what = "Esta noche " + fuera + " se han llevado " + the_heads(c.heads) + " de " + conflict_house(c.house);
         if (c.leader == led_) return what + ": sales tú delante, tras ellos.";
         return what + ": sales tras ellos con " + unique_name(c.leader) + ".";
     }

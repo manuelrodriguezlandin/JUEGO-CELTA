@@ -527,6 +527,7 @@ void TextGame::show_slot(std::ostream& out) {
         for (const std::string& line : dawn_lines()) out << line << "\n";
         // Stage 4b (ADR 0063 §16.2.4): she goes with the party of last night's theft.
         if (const std::string line = party_dawn_line(); !line.empty()) out << line << "\n";
+        if (const std::string line = theft_dawn_line(); !line.empty()) out << line << "\n";
     }
     // How she is: the level at the start of this slot, the meals, last night.
     const NeedsSystem::PersonNeeds* n = needs_->person(led_);
@@ -656,6 +657,15 @@ void TextGame::show_night(std::ostream& out) {
         const Event& e = events[i];
         if ((!conflict_kind(e.kind) && !war_kind(e.kind)) || copy_systems_.conflicts == nullptr) continue;
         if (e.kind == event_kind::kStanceChange && static_cast<SettlementId>(e.subject) != castro_) continue;
+        // Iria §19.4.1: in Una vida a theft nobody heard is not known tonight (theft_dawn_line).
+        if (vida() && e.kind == event_kind::kCattleTheft && !TheftValue::unpack(e.value).heard) continue;
+        if (vida() && e.kind == event_kind::kStanceChange && ((e.value >> 8) & 0xFF) == stance_reason::kAuto) {
+            bool unknown = false;  // «Atentos sola» after that theft: neither is known tonight
+            for (const Event& t : copy.events().between(e.day, e.day)) {
+                unknown = unknown || (t.kind == event_kind::kCattleTheft && t.subject != 0 && !TheftValue::unpack(t.value).heard);
+            }
+            if (unknown) continue;
+        }
         const std::string line = war_kind(e.kind) ? war_event_line(e, copy_systems_.conflicts, &copy)
                                                   : conflict_event_line(e, copy_systems_.conflicts, &copy);
         if (line.empty() || std::find(said.begin(), said.end(), line) != said.end()) continue;

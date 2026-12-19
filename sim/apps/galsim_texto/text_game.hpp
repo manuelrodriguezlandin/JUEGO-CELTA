@@ -397,6 +397,7 @@ private:
     std::uint8_t chase_activity() const;
     bool in_party(std::size_t slot) const;
     std::string party_dawn_line() const;
+    std::string theft_dawn_line() const;  // Iria §19.4.1: the theft nobody heard, at dawn in Una vida
     std::string commanded_line(const Event& answer) const;
     std::string refusal_options(PersonId id, std::uint8_t errand, std::uint8_t place, std::int64_t days,
                                 std::uint8_t reason) const;
