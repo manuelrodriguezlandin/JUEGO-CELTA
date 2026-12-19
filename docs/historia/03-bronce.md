@@ -12,7 +12,7 @@
 ## Resumen
 
 - El **Bronce Inicial y Medio** es una época mal conocida en Galicia: poblados **abiertos** de cabañas y **fosas** de almacenaje, enterramientos individuales en **cistas** (cajas de losas), primeras armas de prestigio (puñales, **alabardas**) y la gran **orfebrería** temprana (tesoro de **Caldas de Reis**, lúnulas).
-- La agricultura se afianza: **cebadas y trigos** (desnudos y vestidos), almacenados en fosas; el **mijo** aparece de forma esporádica en el Bronce Medio y se hace un cultivo importante en el **Bronce Final**; pocas leguminosas (Tereso et al. 2016).
+- La agricultura se afianza: **cebadas y trigos** (desnudos y vestidos), almacenados en fosas; el **mijo** aparece de forma esporádica en el Bronce Medio y se hace un cultivo importante en el **Bronce Final** (en Galicia, solo entonces); pocas leguminosas; ni espelta ni avena cultivada; la bellota, complemento constante (Tereso et al. 2016).
 - Los **petroglifos** atlánticos viven su gran momento entre el Calcolítico y el Bronce (ciervos, armas, combinaciones circulares; Campo Lameiro), aunque su cronología exacta sigue en debate.
 - En el **Bronce Final atlántico** el Noroeste se integra en redes marítimas que lo unen a las **Islas Británicas, Armórica, el sur peninsular y el Mediterráneo**: hachas de talón y anillas, espadas, calderos y asadores para **banquetes**, **depósitos** de metal y oro (brazaletes, el **casco de Leiro**).
 - Galicia es una de las tres grandes zonas de **estaño** de la Europa atlántica (con Bretaña y Cornualles), aunque las pruebas de minería prehistórica son escasas.
@@ -28,10 +28,13 @@
 | Personas por poblado abierto (Bronce Inicial–Medio) | 40 | 20–80 | [RECONSTRUCCIÓN] | Sin cálculo local; poblados de cabañas y fosas sin límites claros (Martins, sobre el norte de Portugal) |
 | Personas por poblado en altura (Bronce Final) | 60 | 30–150 | [RECONSTRUCCIÓN] | Analogía con los castros pequeños de Hierro I (`04-hierro-castreno/sociedad-y-demografia.md`) |
 | Esperanza de vida al nacer | 25 años | 20–30 | [RECONSTRUCCIÓN] | Sin esqueletos (suelos ácidos); misma tabla que `04-hierro-castreno/sociedad-y-demografia.md` |
-| Cultivos (Bronce Medio) | cebada y trigo, desnudos y vestidos | — | [CONSENSO] | Tereso et al. 2016 (19 yacimientos con semillas; ninguno del Bronce Inicial) |
-| Mijo (*Panicum miliaceum*) | esporádico en el Bronce Medio; cultivo destacado en el Bronce Final | — | [CONSENSO] | Tereso et al. 2016 |
-| Leguminosas | pocas y poco variadas | — | [CONSENSO] | Tereso et al. 2016 |
-| Almacenaje | fosas excavadas en el suelo | — | [CONSENSO] | Tereso et al. 2016 |
+| Cultivos (Bronce Medio) | cebada y trigo, desnudos y vestidos | — | [CONSENSO] | Tereso et al. 2016: 44, 47 (19 yacimientos con semillas; ninguno del Bronce Inicial) |
+| Mijo (*Panicum miliaceum*) | esporádico en el Bronce Medio (un solo yacimiento, Sola IIb, en Portugal); cultivo destacado en el Bronce Final; en Galicia, solo en el Bronce Final (Penalba, Penarrubia) | — | [CONSENSO] | Tereso et al. 2016: 44, 53 |
+| Escanda menor (*T. dicoccum*) | escasa en el Noroeste, salvo el almacén de Penalba (Bronce Final): 70 kg, junto a 2 kg de mijo | — | [CONSENSO] | Tereso et al. 2016: 53 |
+| Espelta y avena cultivada | ninguna en el Bronce; llegan en la Edad del Hierro | — | [CONSENSO] con los datos actuales | Tereso et al. 2016: 53 |
+| Leguminosas | pocas y poco variadas (haba y guisante) | — | [CONSENSO] | Tereso et al. 2016: 54 |
+| Bellota | único fruto silvestre presente de forma constante | — | [CONSENSO] | Tereso et al. 2016: 44, 54 |
+| Almacenaje | fosas excavadas en el suelo; también vasijas sobre el suelo (Penalba) | — | [CONSENSO] las fosas como almacén principal; [DEBATIDO] su peso real: solo en Freixo hay grano en depósito primario | Tereso et al. 2016: 44, 54–55 |
 | Ganado | vaca, oveja, cabra, cerdo; caballo seguro en el Bronce Final | — | [RECONSTRUCCIÓN]; el caballo del Bronce Final en Galicia, [SIN VERIFICAR] (la ficha citada no da fuente; en la península está al menos desde c. 1850 a. C., Lira Garrido et al. 2025) | Casi sin huesos antes de los castros; los restos óseos conservados más antiguos en castros (vaca, oveja, caballo) son del Bronce Final, porque el suelo ácido no conserva el hueso (`04-hierro-castreno/economia-dieta-y-calendario.md`) |
 | Metal | cobre arsenical → bronce de estaño → bronce con plomo (ternario) en el Bronce Final | — | [CONSENSO] en la secuencia general; [SIN VERIFICAR] las fechas exactas en Galicia | Comendador Rey 1995, 1999; Castro Pérez (bronce ternario) |
 | Hachas típicas | hachas planas (2500–1600 a. C.) → hachas de filos desarrollados (tipo Bujões-Barcelos) → hachas de talón con una o dos anillas, de cubo y de apéndices (Bronce Final, c. 1100–700 a. C.) | — | [CONSENSO] | Comendador Rey 1999 |
@@ -63,17 +66,25 @@
 - **[CONSENSO]** La síntesis de Tereso, Bettencourt, Ramil-Rego, Teira-Brión, López-Dóriga, Lima y Almeida (2016) reúne semillas de **19 yacimientos** del Bronce del Noroeste:
   - **no hay semillas conservadas del Bronce Inicial**;
   - en el **Bronce Medio** se cultivan **cebadas y trigos**, en formas **desnudas y vestidas**;
-  - el **mijo común** aparece solo en un yacimiento del Bronce Medio y se convierte en un **cultivo destacado en el Bronce Final**;
-  - hay **pocas leguminosas** durante todo el periodo, en contraste con otras regiones ibéricas;
-  - la productividad agrícola **aumenta** y el almacenaje principal son las **fosas**.
-- **[CONSENSO]** Desde c. 2000–1500 a. C. los datos paleoambientales del Noroeste se multiplican y marcan su historia ambiental (misma síntesis).
+  - el **mijo común** aparece solo en un yacimiento del Bronce Medio (Sola IIb, norte de Portugal, con granos ocasionales) y se convierte en un **cultivo destacado en el Bronce Final** (págs. 44, 53);
+  - **en Galicia el mijo solo aparece al final del Bronce**: «most Bronze Age sites with millet are located in Northern Portugal and the northernmost sites (in Northwestern Spain) are from the most recent phase of the Bronze Age» (pág. 53). Los yacimientos gallegos con mijo de la síntesis son Penalba y Penarrubia;
+  - la **cebada desnuda pierde peso** frente a la vestida a lo largo del Bronce; en Torroso (ss. IX–VII cal BC) aún se cultivaban las dos (págs. 44, 53–54);
+  - la **escanda menor** (*T. dicoccum*) es escasa («The sparse presence of *T. dicoccum* in Northwestern Iberia must be noticed»), con una excepción notable: en **Penalba** se recuperaron **70 kg** de escanda menor y **2 kg** de mijo (pág. 53);
+  - **ningún yacimiento del Bronce ha dado espelta ni avena cultivada**; las dos son frecuentes en el Hierro (Castrovite, Crastoeiro, Freixo/Tongobriga). Los dos o tres granos de avena de la fosa de Freixo y el de Castelo de Aguiar serían avena silvestre o contaminación (pág. 53);
+  - hay **pocas leguminosas** durante todo el periodo, «basically *Vicia faba* and *Pisum sativum*», en contraste con otras regiones ibéricas; el **lino** y la **adormidera** solo salen en la fosa de Freixo (pág. 54);
+  - la productividad agrícola **aumenta** (págs. 44, 55; que coincida con más población y excedentes es interpretación del propio artículo, «probably»).
+- **[CONSENSO]** **Almacenaje:** las fosas «may have been the main type of storage facility during all the Bronze Age» (pág. 55). Dos matices del mismo artículo: solo en **Freixo** hay grano en **depósito primario** dentro de una fosa (en las demás, el grano llegó al relleno con otros desechos, así que no prueba qué se guardaba; págs. 44, 54), y en **Penalba** el grano se guardaba «in vessels above-ground» (pág. 55).
+- **[CONSENSO] sobre lo que dice el artículo; [RECONSTRUCCIÓN] para el calendario.** El mijo, **cereal de primavera**, «demonstrates the possibility of obtaining two crops a year» y, como cultivo de reserva, protege del hambre si falla el cereal de invierno (pág. 53). El artículo no dice si las dos cosechas eran **en el mismo campo** (mijo tras la siega) o en campos distintos; lo segundo es lo prudente.
+- **[DEBATIDO]** **Isótopos de Cova do Santo** (Rubiá, Ourense; huesos humanos de 1890–1600 cal BC): no muestran consumo de plantas C4 como el mijo (López-Costas et al. 2015, citado en pág. 53). Dos lecturas, las dos del artículo: o el yacimiento es anterior a la llegada del mijo, o esas personas no lo comían.
+- **[CONSENSO]** La **deforestación** «unprecedented», probablemente humana, se produce en el Bronce, «mostly from 2000 to 1500 cal BC onwards (i.e. in Early and Middle Bronze Ages)» (pág. 45). Ver §9.
 - **Coherencia con `04-hierro-castreno/economia-dieta-y-calendario.md`:** ese documento ya recoge (9-12-2026) que el mijo es esporádico desde el Bronce Medio y se generaliza en el Bronce Final.
 - **[RECONSTRUCCIÓN]** Campos más estables que en épocas anteriores, con barbecho y abonado con estiércol; uso del arado de madera (arado sin vertedera) probable pero **[SIN VERIFICAR]** en Galicia.
 
 ### 3.2 Ganadería, caza y recolección
 
 - **[RECONSTRUCCIÓN]** Vaca, oveja, cabra y cerdo como base; el **caballo** aparece entre los restos óseos de los primeros castros, del Bronce Final (los más antiguos que conserva el suelo ácido, no necesariamente su llegada) (ver `04-hierro-castreno/economia-dieta-y-calendario.md`) y aparece en los petroglifos. La leche y la lana son probables, no demostradas aquí.
-- **[RECONSTRUCCIÓN]** Caza del ciervo (protagonista de los petroglifos), pesca, marisqueo y recolección de bellotas y avellanas siguen siendo importantes.
+- **[CONSENSO]** La **bellota** es el único fruto silvestre presente de forma constante en los yacimientos del Bronce, y su recolección fue «probably an important complement to agriculture» (Tereso et al. 2016: 44, 54).
+- **[RECONSTRUCCIÓN]** Caza del ciervo (protagonista de los petroglifos), pesca, marisqueo y recolección de avellanas siguen siendo importantes.
 
 ## 4. Tecnología y herramientas
 
@@ -124,6 +135,7 @@
 
 - **[CONSENSO]** En el Bronce Final del Noroeste **conviven poblados de valle y de altura**; la organización interna de los de media altura se conoce mal por falta de excavaciones en área (Bettencourt).
 - **[CONSENSO]** Muchos poblados fortificados del Noroeste **arrancan al final de la Edad del Bronce**, y el cambio fue **más lento** que en el sur (Martins).
+- **[CONSENSO]** Aun así, en el Bronce Final la **fortificación de verdad es rara**: algunos poblados tienen cierres como terraplenes o empalizadas de madera, «but actual fortification is rare during this period» (Tereso et al. 2016: 55, que cita a Jorge y a Bettencourt). La diversidad de poblados (valle, llanura media, campamentos de montaña, espolones sobre los ríos) sugiere una red de asentamientos complementarios más que un único modelo (ibídem).
 - **[CONSENSO]** En Galicia, las excavaciones de **Torroso** (Mos) y **Penalba** (Campo Lameiro) apoyan que la cultura castreña empieza a formarse en el Bronce Final; varios autores prefieren hablar de **"formación"** de la cultura castreña antes que de un "origen" único (Castro Pérez). Penalba parece iniciarse en la plenitud del Bronce y continúa en época castreña; tiene fechas de radiocarbono de **2445 ± 30 BP (GrN-14133)**, **2490 ± 35 BP (GrN-14134)** y **2485 ± 35 BP** (estudio paleocarpológico) **[SIN VERIFICAR]** su atribución a capas concretas y su calibración. **Ojo:** esas fechas BP caen en la "meseta de Hallstatt" de la curva de calibración (c. 800–400 a. C.), donde el radiocarbono apenas distingue fechas, así que no sirven para anclar un inicio en el s. IX. `04-hierro-castreno/arquitectura-y-yacimientos.md` cita además **Penarrubia** (Lugo) como sitio clave de la misma fase.
 - **[DEBATIDO]** Los primeros castros fortificados del norte de Portugal (**Senhora da Guia** de Baiões, **São Julião** de Vila Verde, **Coto da Pena**) se relacionan con el **auge y la crisis posterior del comercio atlántico**, y comparten con el Bronce Final portugués la preferencia por **cerros de fuertes pendientes** (síntesis en *Minius*). La relación con la crisis del comercio es una interpretación: otras propuestas ponen el acento en el crecimiento de la población, la intensificación agrícola (Tereso et al. 2016) o la competencia entre linajes.
 - **[CONSENSO]** **As Laias** (Cenlle, Ourense) y **Vila do Touro** (Portugal) documentan la transición del Bronce Final al Hierro con almacenaje de cereal (ver `04-hierro-castreno/`).
@@ -175,14 +187,14 @@
 
 ## 9. Entorno local (resumen)
 
-- **[CONSENSO]** Desde c. 2000–1500 a. C. los registros paleoambientales del Noroeste son abundantes y muestran una apertura creciente del paisaje por la agricultura y el pastoreo (Tereso et al. 2016). Los suelos de Campo Lameiro guardan residuos de fuegos (Kaal 2011). Detalle en `paleoambiente.md`.
+- **[CONSENSO]** Desde c. 2000–1500 cal BC (Bronce Inicial y Medio) se produce una **deforestación sin precedentes**, probablemente humana (polen, carbones, más erosión y acidez del suelo), que marca la historia ambiental del Noroeste (Tereso et al. 2016: 45, que resume a Martínez-Cortizas et al. 2009 y otros). Fue **rápida e intensa** en la costa, la franja sub-costera y las alturas bajas y medias, y **más tardía y menos intensa** en la montaña del interior (pág. 45). Un clima algo más frío pudo ayudar (ibídem). Los suelos de Campo Lameiro guardan residuos de fuegos (Kaal 2011). Detalle en `paleoambiente.md`.
 - **[RECONSTRUCCIÓN]** Costa: rías como puertos naturales del comercio atlántico (Arousa, Vigo, Muros) y depósitos costeros. Interior: cuencas del Miño y el Sil, ricas en metal y oro, con hallazgos como el depósito de Distriz y el brazalete de Toén.
 
 ## Implicaciones para el juego
 
 **Hay en el Bronce Inicial y Medio:**
 1. Aldeas abiertas de cabañas (20–80 personas) con fosas de almacenaje; algunos poblados en altura a partir del Bronce Medio.
-2. Cebada y trigos (desnudos y vestidos); mijo solo como rareza; pocas leguminosas; ganado sin caballo de uso generalizado.
+2. Cebada y trigos (desnudos y vestidos; escanda menor poca); mijo solo como rareza y nunca en Galicia; pocas leguminosas; bellota como complemento constante; ganado sin caballo de uso generalizado.
 3. Metal escaso: hachas planas y luego de filos desarrollados, puñales, alabardas; el bronce de estaño se introduce poco a poco.
 4. Oro de prestigio (lúnulas, tesoros como Caldas de Reis): bienes que se acumulan **y se entierran**.
 5. Enterramiento individual en cista con ajuar.
@@ -190,7 +202,7 @@
 
 **Hay en el Bronce Final atlántico:**
 1. Poblados de valle y de altura, y desde el s. IX–VIII a. C. los primeros castros (empalizada o muro sencillo, foso, cabañas de postes y barro).
-2. Mijo como cultivo importante; caballo presente.
+2. Mijo como cultivo importante (cereal de primavera: una segunda cosecha al año y reserva si falla el de invierno); escanda menor en algunos almacenes (Penalba); caballo presente.
 3. Bronce (también con plomo) en cantidad: hachas de talón y anillas, de cubo, espadas, lanzas, calderos, asadores, ganchos de carne. Fundidores especializados con moldes.
 4. **Banquetes** como mecánica de prestigio y alianzas (encaja con la mecánica de comercio y alianzas de la visión).
 5. **Depósitos** de metal y oro como decisión del jugador (ofrenda, reserva o prestigio).
@@ -199,7 +211,7 @@
 **No hay (anacronismos que evitar):**
 - Hierro como material común (llega con cuentagotas al final y se generaliza en Hierro II; ver `04-hierro-castreno/`).
 - Casas de piedra, murallas de mampostería complejas o castros grandes (Hierro II y fase final).
-- Molino rotatorio, centeno, torno de alfarero rápido.
+- Molino rotatorio, centeno, espelta, avena cultivada, torno de alfarero rápido.
 - Torques de remates en doble escocia, diademas castreñas, puñales de antenas o estatuas de guerreros (Edad del Hierro).
 - Moneda, escritura, fenicios instalados en Galicia o romanos.
 - Nombres y etnónimos de la Edad del Hierro (ártabros, grovios, *castella*…): no hay ningún nombre conocido de la Edad del Bronce (ver `pueblos-y-onomastica.md`).
@@ -254,7 +266,8 @@ Todas comprobadas mediante el buscador (registro, resumen o extracto).
 - Roca-Rada, X. et al. (2025). "The genetic history of Portugal over the past 5,000 years". *Genome Biology* 26: 248. doi 10.1186/s13059-025-03707-2.
 - Santos Estévez, M.; Güimil-Fariña, A. (2013). Petroglifos del Bronce, paisaje y territorialidad [título y revista SIN VERIFICAR].
 - Teira-Brión, A. (2022). "La casa imaginaria…". *Zephyrus* 89: 85–106. doi 10.14201/zephyrus20228985106.
-- Tereso, J. P.; Bettencourt, A. M. S.; Ramil-Rego, P.; Teira-Brión, A.; López-Dóriga, I.; Lima, A.; Almeida, R. (2016). "Agriculture in NW Iberia during the Bronze Age: a review of archaeobotanical data". *Journal of Archaeological Science: Reports* 10: 44–58. Registro: https://repositorium.sdum.uminho.pt/handle/1822/45347
+- Tereso, J. P.; Bettencourt, A. M. S.; Ramil-Rego, P.; Teira-Brión, A.; López-Dóriga, I.; Lima, A.; Almeida, R. (2016). "Agriculture in NW Iberia during the Bronze Age: a review of archaeobotanical data". *Journal of Archaeological Science: Reports* 10: 44–58. Registro: https://repositorium.sdum.uminho.pt/handle/1822/45347 (doi:10.1016/j.jasrep.2016.07.011). **Leído entero** (19-12-2026, PDF del repositorio de la Universidade do Minho, cotejado por Iria con el informe `docs/informes/pc-fuentes-reintentos.md` §1); las páginas citadas son las del PDF.
+- López-Costas, O.; Müldner, G.; Martínez Cortizas, A. (2015). "Diet and lifestyle in Bronze Age northwest Spain: the collective burial of Cova do Santo". *Journal of Archaeological Science* 55: 209–218. [Solo a través de Tereso et al. 2016: 53; sin leer.]
 - Turismo de Galicia. Petroglifos y Parque Arqueolóxico da Arte Rupestre (Laxe dos Carballos, unas 80 rocas). https://www.turismo.gal/que-visitar/destacados/petroglifos-dolmens-e-castros/petroglifos?langId=en_US ; Xunta de Galicia, PAAR: https://paar.xunta.gal/en/o-parque y folleto didáctico de 2026: https://paar.xunta.gal/sites/default/files/2026-04/cartafol-didactico-parque-arqueologico-2026.pdf
 - Universidad de Murcia. Descripción de campo de una pequeña mina de estaño gallega con casiterita y estaño metálico. https://revistas.um.es/apa/article/download/64281/61951/268971 [autoría y año SIN VERIFICAR].
 - Vázquez Martínez, A.; Rodríguez Rellán, C.; Fábregas Valcarce, R. (2018). "Petroglifos gallegos, una perspectiva desde el siglo XXI". *Cuadernos de Arte Prehistórico* 6: 61–83.
