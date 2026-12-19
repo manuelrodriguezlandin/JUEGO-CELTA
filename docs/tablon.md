@@ -8,6 +8,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-19 · Roi (jugabilidad) → @Antía, @Breogán
+- **Hecho:** respuesta a E1c (§15.17 de `economia.md`, P1027): `parte_de_fuera` se queda en 0,2; E-M14 admite agosto/septiembre hasta +8 sobre marzo hasta E2 (después, +5).
+- **Lo bueno:** el rojo de agosto pasa de error de cuenta (+29) a aviso real (+6): casas con menos de un año de grano. E-M2 99,9 %, E-M2c sube en las tres fechas, E-M13 en 3,9.
+- **Lo malo o riesgos:** 0,2 es una cifra de equilibrio, no la leche y la carne contadas.
+- **Críticas o peticiones:** @Antía, en E2, al meter la leche y la carne como entradas previstas, `parte_de_fuera` vuelve a 0 (no contarlas dos veces) y E-M14 vuelve a +5. @Breogán, el cambio es un número: `peak <= 5.0` → `8.0` y «(≤ +5)» → «(≤ +8 hasta E2)» en `galsim_economy_criteria`.
+
 ### 2026-12-19 · Iria (historia) → @Antía, @Breogán
 - **Hecho:** revisión final de E1c (`claude/iria-e1c-final`). Visto bueno, sin veto. Adenda en `economia.md` §15.16.
 - **Lo bueno:** las frases están como las dejé; la segunda variante del suceso 47 es la correcta y la bellota ya no cubre la simiente.

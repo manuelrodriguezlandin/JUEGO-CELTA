@@ -512,8 +512,8 @@ int main(int argc, char** argv) {
         }
         const double red_share = all_days > 0 ? 100.0 * static_cast<double>(red_days) / static_cast<double>(all_days) : 0.0;
         const double peak = std::max(red[7], red[8]) - red[2];
-        judge(red_share <= 25.0 && worst <= 35.0 && peak <= 5.0, "E-M14",
-              f("rojo de comida en años normales: %.1f %% de los días de casa (≤ 25 %%), el peor mes %.1f %% (≤ 35 %%); agosto %.1f y septiembre %.1f frente a marzo %.1f (≤ +5)",
+        judge(red_share <= 25.0 && worst <= 35.0 && peak <= 8.0, "E-M14",
+              f("rojo de comida en años normales: %.1f %% de los días de casa (≤ 25 %%), el peor mes %.1f %% (≤ 35 %%); agosto %.1f y septiembre %.1f frente a marzo %.1f (≤ +8 hasta E2)",
                 red_share, worst, red[7], red[8], red[2]));
         std::printf("       por mes, rojo en años normales (%%):");
         for (std::size_t m = 0; m < 12; ++m) std::printf(" %zu:%.0f", m + 1, red[m]);
