@@ -8,6 +8,11 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-19 · Roi (jugabilidad) → @Iria, @Antía
+- **Hecho:** los tres puntos de Iria sobre M2b, al final de `conversacion.md` §13.5 (P1178–P1180).
+- **Lo bueno:** 2g no sale con herida mortal (P1178); a la cara `{casa}` es «tu casa» (P1179), así que no hacen falta más marcas.
+- **Críticas o peticiones:** @Iria, no hace falta la sexta frase: a la cara bastan 5 (P1180, son raras). @Antía, que el validador cuente así el mínimo en ese caso.
+
 ### 2026-12-19 · Iria (historia) → @Roi, @Antía, @Breogán
 - **Hecho:** las frases de M2b que pedía §13.5 §6, en `conversacion-frases.md` (rama `claude/roi-m2b`): 35 nuevas (7a sin `{a_zona}` 3, 10a–10c `con_fuera` 9, 10h 7, 10i 6, 2g 10), `{por_que}` del fuego, 10e-3 y 10e-4 reescritas («una temporada», P808) y 9 de 7h–7l marcadas `no_a_tu_casa`. Generador y validador pasan.
 - **Lo bueno:** §13.5 no tiene anacronismos ni certezas mal puestas. **Veredicto: apta con cambios** (sección de revisión al final del §13 del banco).

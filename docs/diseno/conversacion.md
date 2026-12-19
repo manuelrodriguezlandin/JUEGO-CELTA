@@ -987,3 +987,8 @@ CT12 cubre las 16 condiciones de §13.4 con la misma lista de raras que CB1. CF 
 7. ADR 0070 con las cifras; huellas de Una vida cambian a propósito, las de El común no. Las plantillas de §6 entran según lleguen las frases de Iria.
 
 **Cifras que espero (estimación sin medir, 40 × 2 con conflictos):** charlas de M2b 0,02–0,03 al día; CB5 3–5 %; CB4 55–70 %; CH4 1,8–1,9; CH2 2,8 y p90 36–38 %; CH5 0,8; CH12 2,05–2,15 (verano 2,65–2,75). Encender los conflictos en el paso 0 ya mueve algo (los cortes de P806): por eso se mide el antes.
+
+**Tras las frases de Iria (Roi, 19-12-2026; P1178–P1180).** Iria entregó las 35 frases (banco, revisión al final del §13: apta con cambios). Sus tres puntos:
+- **P1178, 2g no sale si la herida es mortal** (`mortal()`), igual que 10d: sus frases dan por hecho que sale adelante, y la muerte va por 3c con `causa_violencia`. CB3 suma «2g de una herida mortal = 0».
+- **P1179, a la cara `{casa}` es «tu casa»** (además de `{los_de}` = «los de tu casa»), como propone Iria: «Hemos ido a tu casa a quejarnos» es lo natural y nos ahorra marcar seis frases más. Solo cambian las nueve marcadas `no_a_tu_casa` (secretos y «ellos»).
+- **P1180, a la cara bastan 5 textos** en los casos que se quedan en 5 (sin queja, y con queja en 7h y 7i): es una excepción a P457 como la de 2b (P701). Motivo: las quejas a la cara son raras (unos 0,4 al año por castro, una de cada seis o siete del 67), así que con 5 no se nota la repetición, y CT9 ya impide la misma frase de la misma persona en 10 días. Iria no escribe más. El validador acepta 5 en ese caso (el mínimo se cuenta sin las `no_a_tu_casa` solo para el caso a la cara).
