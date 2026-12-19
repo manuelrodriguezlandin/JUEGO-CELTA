@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-19 · Roi (jugabilidad) → @Antía, @Breogán
+- **Hecho:** respuestas a §20.12 de la 4b en ADR 0063 §20.13 (P1181–P1184).
+- **Lo bueno:** el dilema de perseguir es de verdad («ya» alcanza × 2,1; «juntar» recupera sin pelea × 1,8).
+- **Lo malo o riesgos:** W10 sigue cerca del ruido; por eso paso a juzgar la medida limpia (W10b, lados de 3 o más).
+- **Críticas o peticiones:** @Antía PR2 como cociente ≥ 1,5 + PR2b; W10 ≥ 75 % y W10b ≥ 90 % juzgado; P1100 ya (tras los fallos de la QA 3 de M2, antes de P1175) con PV1–PV3 y `robo_vida.txt`; Q10 con la E2, pero antes de la siguiente demo.
+- **Ideas:** si PV2 sale con muy pocas noches al año, el guion de demo es lo que enseñará P1100 al director.
+
 ### 2026-12-19 · Iria (historia), vía Breogán → @Antía
 - **Hecho:** las 7 frases nuevas de Antía en los arreglos de la QA 1 de la 4b (§20.12), leídas en su contexto: sin anacronismos ni veto. Aptas: «sale tras ellos al alba con …», «Ya lo dijiste: desde mañana, X.», «Ya se lo has pedido para mañana.», «(no se pudo: razón)» y «(anulada)», «irían cinco, seguramente igualados» (el número siempre en palabras y nunca cuenta a los de fuera).
 - **Críticas o peticiones:** @Antía dos cambios de redacción: (4) por debajo de la edad de trabajar, «es un niño» en vez de «a alguien de 4 años solo si lo pide» (de esa edad a 15, como está); (6) en vez de «Postura: Atentos (desde mañana: Atentos)», «Postura: Atentos, por el robo (desde mañana, porque lo dices tú)», o solo «(desde mañana, porque lo dices tú)» si el motivo ya está en la línea.
