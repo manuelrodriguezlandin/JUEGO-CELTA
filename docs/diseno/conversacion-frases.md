@@ -1465,3 +1465,94 @@ Nunca «la croa»: es palabra de arqueólogo (§12.14).
 ### 18.4 P1145 (Roi): «Algo podemos dar»
 
 **(banco, hecho)** Tema 2, respuesta 2: con `tu_casa_encabezas`, «Veré qué podemos hacer.» en los dos casos, hable o no alguien de la casa del hecho. El texto está en el script (`R("algo_podemos_dar", …)`, línea 343 de `tools/charla_desde_frases.py`): Antía, cámbialo allí y regenera.
+
+## 19. Tras la QA 3 de M2: el alba que no promete, la visita que se decide al salir y la que viene (`conversacion.md` §12.16; P1164–P1177; Iria, 19-12-2026)
+
+Frases para Antía con el formato de §14: cuando las programe, las pasa a §14 y añade cada clave a `RHYTHM_KEYS` (y a `RHYTHM_FIXED` si dice «orden fijo»); aquí el generador no las lee, para que no falle con claves que aún no conoce. Son voz del juego salvo donde se dice quién habla. Mismas reglas de §0. Huecos ya existentes: `{a_donde}`, `{nino}`, `{orden}`, `{persona}`, `{otra_persona}`, `{los_de}`, `{casa}`, `{motivo_obra}`; nuevo: `{motivo_balde}` (abajo).
+
+### `alba_en_balde` · P1164: al alba, lo prometido ya no se puede (orden fijo: calentura ir, calentura cuidar, en cama ir, en cama cuidar, herida ir, herida cuidar)
+Sustituye al aviso y a la pista del alba (no hay «Vas…» ni «hacer»). La obra sin tarea sigue con `obra_sin_tarea` 1 (P1051).
+1. «Con esta calentura no vas a ir {a_donde}.»
+2. «Con esta calentura no te puedes quedar con {nino}.»
+3. «No te tienes en pie: hoy no vas a ir {a_donde}.»
+4. «No te tienes en pie: hoy no te puedes quedar con {nino}.»
+5. «Con la herida que tienes, hoy no vas a ir {a_donde}.»
+6. «Con la herida que tienes, hoy no te puedes quedar con {nino}.»
+
+### `noche_en_balde` · P1164: se tuerce después del alba (orden fijo: ir, cuidar)
+1. «No has podido ir {a_donde}: {motivo_balde}.»
+2. «No has podido quedarte con {nino}: {motivo_balde}.»
+
+### `motivo_balde` · `{motivo_balde}` (orden fijo: calentura, en cama, herida; la obra usa `motivo_obra`)
+1. «te ha subido la calentura»
+2. «has tenido que meterte en cama»
+3. «la herida no te ha dejado»
+
+### `corte_visita` · P1166: el corte al empezar la velada, antes de salir (orden fijo: 1 a ver a alguien, 2 a la casa)
+1. «Ya es la velada: toca ir a casa de {los_de}, a ver a {persona}.»
+2. «Ya es la velada: toca ir a casa de {los_de}.»
+
+### `pista_corte_visita` · P1166: debajo del corte, en gris
+1. «(Para quedarte en casa: hacer {orden}.)»
+
+### `pista_alba_visita` · P1166: la pista del alba de una visita (sustituye a `pista_alba` 1 solo para las visitas)
+1. «(Irás en la velada. Antes de salir se para el tiempo, por si prefieres quedarte.)»
+
+### `visita_rota` · P1167: por la noche, la visita que no hiciste (orden fijo: 1 a ver a alguien, 2 a la casa)
+1. «Le dijiste a {persona} que irías, y no has ido.»
+2. «Les dijiste a {los_de} que irías, y no has ido.»
+
+### `respuesta_puerperio` · P1168: lo que dice la madre en el puerperio en vez de prometer salir (sin compromiso)
+1. «Cuando pueda, iré.»
+
+### `coletilla_lactante` · P1168: tras «Estás en casa de {los_de}, con …» (P1047), cuando va con su lactante
+1. «, con {nino} en brazos»
+
+### `cumplido_obra` · P1171: has cumplido la ayuda en la obra de otra casa (sustituye a `cumplido` para la obra)
+1. «Has echado una mano en la obra de {los_de}, como dijiste.»
+
+### `viene_llegada` · P1175: llega la visita a tu casa (orden fijo: enfermo, nacimiento, luto)
+`{otra_persona}` es quien está en cama; en el nacimiento no se dice el nombre ni el sexo de la criatura (lo dice la noticia del parto).
+1. «Viene {persona}, de {casa}, a ver a {otra_persona}.»
+2. «Viene {persona}, de {casa}, a ver a la criatura.»
+3. «Viene {persona}, de {casa}, a estar con vosotros.»
+
+### `viene_enfermo` · P1175: la línea de compañía de quien viene a ver a alguien en cama (la dice quien viene)
+1. «¿Cómo sigue {otra_persona}?»
+2. «Venía a ver cómo está {otra_persona}.»
+3. «Que se ponga bien pronto.»
+4. «Me quedo un rato, si no molesto.»
+
+### `viene_nacimiento` · P1175: la línea de quien viene por un nacimiento
+1. «Venía a ver a la criatura.»
+2. «Que crezca fuerte.»
+3. «Que sea para bien.»
+
+### `viene_luto` · P1175: la línea de quien viene a una casa de luto (sin nombrar al muerto ni el rito, como P1049)
+1. «Vengo a estar un rato con vosotros.»
+2. «Lo siento mucho.»
+3. «No hace falta decir nada.»
+
+### `muerte_criatura_parte` · Q3-12: la noticia de la muerte de un menor de 14 (orden fijo: 1 menor de `work_age`, 2 mayor)
+`{madre}` es la madre si vive; si no, el padre con `{o|a}` de la concordancia («el pequeño de Vecius»).
+1. «Ha muerto {persona}, {el|la} pequeñ{o|a} de {madre}.»
+2. «Ha muerto {persona}, {el|la} hij{o|a} de {madre}.»
+
+### 19.1 La consulta de P1168: el puerperio y la madre con un lactante
+
+- **40 días de puerperio:** valen como **[RECONSTRUCCIÓN]**, sin ningún dato castreño. No conozco fuente del Hierro del Noroeste sobre el parto ni lo que viene después: lo único que hay en las fuentes clásicas es el tópico de Estrabón III 4, 17 (mujeres que paren en el campo y vuelven al trabajo), que es retórica de «pueblos duros» y no sirve (biblia `salud-medicina-y-curacion.md` §5.3). La analogía es doble:
+  - **[CONSENSO] médico de hoy:** el puerperio dura unas seis semanas (lo que tarda el útero en volver a su tamaño y en cesar el sangrado). Es biología, válida para cualquier época;
+  - **[RECONSTRUCCIÓN] etnográfica:** un reposo con nombre propio tras el parto, de unos cuarenta días, se encuentra en muchas sociedades campesinas, también en el norte peninsular (la *corentena* gallega). Dennis et al. (2007, *Women's Health* 3(4): 487–502; 51 estudios de más de 20 países) concluyen que todas las culturas estudiadas tienen un periodo de reposo, una dieta y la ayuda de la familia [SIN VERIFICAR el texto completo, solo el resumen por buscador; la duración por cultura no la he leído]. Lo apunto para el PC (`tareas-pc.md` §4, punto 22).
+  - **Rango razonable:** 30–45 días. 40 está bien y es lo que el jugador entiende («la cuarentena»). Que no se le ofrezca salir de visita es coherente con lo que ya hace la agenda.
+- **¿Sale de noche en invierno con un lactante de pocos meses?** Sí, dentro del castro: [RECONSTRUCCIÓN]. Ir a la casa de al lado son unos pasos, en brazos y tapado; nada lo impide y la crianza era con la criatura encima (la lactancia de 2–3 años de la biblia, `sociedad-y-demografia.md`, tabla de parámetros y §4.3: no se separa de la madre). Lo que no haría es salir lejos ni dejarlo solo, y eso ya lo cubren la agenda y P505. **No cambio el dato.**
+  - **Matiz para Roi (idea, no veto):** llevar al lactante a una casa con alguien con calentura o mal de pecho es lo que una madre de cualquier época evitaría si puede. El núcleo no contagia por visitar (P1046), así que no hay error; si se quiere, «Cuando pueda, iré.» podría salir también a la madre con lactante menor de un año cuando la visita es a alguien en cama. Es diseño: tuyo.
+- **La visita a la recién parida (P1175):** nada en contra. Que vengan a ver a la criatura y a la madre es [RECONSTRUCCIÓN] por la misma analogía de P1046 (ayuda a la casa con pocos brazos). No he puesto regalos ni gestos rituales (amuletos, «quitar el mal de ojo»): no hay dato del Hierro y en Galicia son costumbres documentadas siglos después.
+
+### 19.2 Revisión de §12.16 (P1164–P1177)
+
+**Veredicto: apta.** Nada anacrónico. La regla de fondo («lo que el texto afirma antes de que pase, o pasa, o se explica») es la que yo pedía desde ADR 0063 §20.
+- **P1172 (confirmo, con un cambio):** nunca «la de tu casa» suelta: en castellano se lee como «tu mujer» («la de casa»). Sin parentesco, **el nombre y luego «{el|la} de tu casa»**: «Albura, la de tu casa». Con parentesco, como dice Roi («tu madre»).
+- **P1174:** «Lo que se dice del tiempo», bien. Sin nombre y sin fecha.
+- **P1166:** el corte en la voz del juego puede decir «la velada» y «toca»; he evitado «hora» (guía §3.8, aviso) aunque aquí no fuera de reloj.
+- **Q3-12:** «Ha muerto Reburra, la pequeña de Albura.», con la madre por delante (Uxía tenía razón). «La hija de Vecius, la pequeña de la madre» amontonaba dos filiaciones. Para un niño de 10 o 12 años «la pequeña» suena a bebé: «la hija de».
+- **Para Antía:** pasar las claves de §19 a §14 y a `RHYTHM_KEYS`/`RHYTHM_FIXED` (orden fijo en `alba_en_balde` 6, `noche_en_balde` 2, `motivo_balde` 3, `corte_visita` 2, `visita_rota` 2, `viene_llegada` 3, `muerte_criatura_parte` 2); hueco nuevo `{motivo_balde}`; `respuesta_puerperio` va con las respuestas del tema (como `algo_podemos_dar`), no en el ritmo, si así te cuadra mejor.
