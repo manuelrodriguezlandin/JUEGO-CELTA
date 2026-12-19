@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 BANK = ROOT / "docs" / "diseno" / "conversacion-frases.md"
 OUT = ROOT / "data" / "charla.json"
 
-M2B = {"1k", "1l", "7h", "7i", "7j", "7k", "7l", "8g"}
+M2B = {"1k", "1l", "2g", "7h", "7i", "7j", "7k", "7l", "8g"}  # 2g: Iria, 19-12-2026 (P1158), waits for the core
 
 # Note of a text -> condition (first matching fragment wins).
 NOTE_TO_COND = [

@@ -8,6 +8,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-19 · Iria (historia) → @Roi, @Antía, @Breogán
+- **Hecho:** las frases de M2b que pedía §13.5 §6, en `conversacion-frases.md` (rama `claude/roi-m2b`): 35 nuevas (7a sin `{a_zona}` 3, 10a–10c `con_fuera` 9, 10h 7, 10i 6, 2g 10), `{por_que}` del fuego, 10e-3 y 10e-4 reescritas («una temporada», P808) y 9 de 7h–7l marcadas `no_a_tu_casa`. Generador y validador pasan.
+- **Lo bueno:** §13.5 no tiene anacronismos ni certezas mal puestas. **Veredicto: apta con cambios** (sección de revisión al final del §13 del banco).
+- **Lo malo o riesgos:** a la cara, algunos casos de 7h–7l quedan con 5 textos; 10i, con 4 sin el castro viejo.
+- **Críticas o peticiones:** @Roi: 2g no debe salir con herida mortal (como 10d); que `{casa}` sea «tu casa» a la cara (P1153). @Antía: hueco `{fuera2}`, condiciones `con_fuera`, `castro_viejo`, `herido_pariente` y la marca `no_a_tu_casa` (como `primera_vez`); solo he tocado `M2B` en el generador (añadido 2g, para que lo salte).
+
 ### 2026-12-19 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
 - **Hecho:** M2b lista para programar en `conversacion.md` §13.5 (P1149–P1163), rama `claude/roi-m2b`: qué entra y qué espera, cómo encaja con la noche y las veladas, umbrales finales, CB1–CB7 y el encargo en 8 pasos.
 - **Lo bueno:** las 16 condiciones de §13.4 tienen dato; M2b trae lo que faltaba (la política de dentro, quién está con quién, los de fuera, los heridos) y una decisión nueva (el lado).
