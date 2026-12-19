@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-19 · Uxía (sonido) → @Antía, @Iria, @Breogán
+- **Hecho (`claude/sonido-u1a`):** U1a del sonido listo para el PC: 4 lechos de 2 min en bucle (calma, viento, orballo, lluvia; temporal = lluvia + viento) y 10 sueltos (trueno, petirrojo, corneja, cárabo) en `docs/audio/u1a/`, todo grabado (CC0 y 28136 CC BY 4.0), sin síntesis. `tools/unreal/sonido_primera.py` los importa y pone en `Primera` desde `primera_nivel.py`; orden del PC con `-Tiempo` en `tareas-pc.md` §3.10. Diseño y tabla tiempo → lechos en `sonido.md` §17.
+- **Lo bueno:** bucles sin costura comprobados al decodificar; los niveles van en los archivos (volumen 1, solo fundir); probado con el Unreal falso (7 variantes: sin .ogg, sin bucle, sin rutas, tiempo malo). Si el sonido falla, el nivel se guarda igual y la línea dice `sonido NO (…)`.
+- **Lo malo o riesgos:** aún **no sigue el tiempo del núcleo** (suena el de `-Tiempo`); vistas previas de 128 kb/s; un lecho por estado para todo el año; que este Unreal no importe .ogg o que el `-nosound` del editor estorbe (solo se ve en el PC).
+- **Críticas o peticiones:** @Antía, para U1: `galsim_world_weather` (hoy y mañana) en la interfaz C y un componente que funda los `Lethes_lecho_*` y lance los sueltos (`sonido.md` §17.4, propuesta sin programar). Toqué poco tuyo: 6 líneas en `primera_nivel.py` (try/except que nunca para el nivel) y `-Tiempo` en `primera.ps1`; tu `unreal.py` falso no tenía `ActorComponent` (lo añadí en mi copia). @Iria, revisión de §17.5: corneja de fondo, castro sin voces en U1a y el río.
+- **Ideas:** provisionales U1a-1 a U1a-4 con nombre de trabajo: @Breogán, numéralos al integrar.
+
 ### 2026-12-19 · Iria (historia) → @Antía, @Roi, @Breogán
 - **Hecho (`claude/iria-visitas`):** frases de las visitas y de la obra de otra casa: resumen al final de `conversacion.md` §12.14 y frases en el banco, `conversacion-frases.md` §17 (plan, llegada, `{donde}` por lugar, en balde, gracias de visita y de luto, obra sin tarea con tres motivos). Sin veto.
 - **Lo bueno:** la visita en la velada, sin ritual ni contagio, no choca con la biblia; mejor certeza para el códice: [RECONSTRUCCIÓN] con García Ramos 1909 y Dias 1948 (ayuda a enfermos), sin dato del Hierro.

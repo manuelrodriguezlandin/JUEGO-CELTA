@@ -361,6 +361,20 @@ powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1 -SinCompilar -
 
 **Para Antía (propuesta, no hecha):** si U1 necesita los dos relieves a la vez (por ejemplo, para un botón de «antes y ahora» del códice), dos recursos, `SM_Castrolandin` y `SM_Castrolandin_Ano1`, en lugar de sustituir el mismo. Para el capítulo 4, una pieza propia para la zanja abierta: con vértices cada 4 m se lee como un bulto.
 
+### 3.10 ⏳ El primer vuelo con sonido: lechos del tiempo (U1a; Uxía, 19-12-2026; rama `claude/sonido-u1a`; la misma orden de §3.9 con una opción)
+
+Cuatro lechos de 2 minutos en bucle, uno por tiempo del núcleo (calma, viento, orballo, lluvia; el temporal son lluvia y viento juntos), y diez sueltos (petirrojo, corneja, cárabo, trueno) para cuando Unreal siga el tiempo del día. Están en `docs/audio/u1a/` (Ogg Vorbis, 6,9 MB); qué es cada uno, con su licencia, en `docs/audio/README.md` y `sonido.md` §17.
+
+**Hecho y probado con el Unreal falso de la nube:** `primera_nivel.py` llama a `tools/unreal/sonido_primera.py`, que importa los `.ogg` a `/Game/Sonido/U1a` (los lechos en bucle; no se suben, como el relieve) y pone en `Primera` un AmbientSound sin posición por lecho, con el volumen del tiempo que diga `-Tiempo`. Si el sonido falla, el nivel se guarda igual y la línea verde dice `sonido NO (motivo)`.
+
+**En el PC** (PowerShell, en `C:\Users\javie\Desktop\Lethes`, tras `git pull`), una sola orden:
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1 -SinCompilar -Relieve ano1 -Tiempo lluvia -Jugar
+```
+**Qué buscar:** en la línea verde, `sonido lluvia (4 lechos, 4 en bucle, 10 sueltos)`. Con auriculares, mientras dura el juego (120 s), la lluvia sin cortes al dar la vuelta el bucle (a los 2 minutos; con `-SegundosJuego 150` se oye la vuelta). Para comparar, otra sesión con `-Tiempo calma`, `viento` u `orballo` o `temporal`.
+
+**Riesgos que solo se ven en el PC:** que este Unreal no importe `.ogg` (Unreal 5 lo hace; si no, la línea lo dice y se pasan a WAV en la nube); que la importación falle por el `-nosound` del editor sin ventana (entonces, `-Modo editor`); que no quede en bucle (dice `0 en bucle`: el lecho calla a los 2 minutos). Todavía **no sigue el tiempo del núcleo**: eso necesita el tiempo del día en la interfaz C y un componente que funda los lechos (`sonido.md` §17.4, para Antía, en U1).
+
 ## 4. 💤 Leer fuentes que la nube no puede abrir (para una sesión de Claude Code en el PC)
 
 Desde la nube, Dialnet, CORE, OJS de la Universitat de València, Minerva (USC) y PubMed Central **cortan la conexión o devuelven 403** a los accesos automáticos aunque la red del entorno los permite (comprobado el 9-12-2026). Digital.CSIC sí funciona desde el 11-12-2026 (se descargaron las memorias *TAPA* 29 y 37). La base epigráfica de Heidelberg (EDH) está permitida en la red, pero su protección contra robots bloquea las descargas automáticas: sus fichas hay que leerlas desde el PC. Persée y Wikipedia sí responden. Por eso muchas fuentes de `docs/historia/` solo se han comprobado por su registro o resumen y en `data/fuentes.json` figuran con `"verificada": false`.

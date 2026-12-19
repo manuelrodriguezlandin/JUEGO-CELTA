@@ -803,3 +803,70 @@ Solo si el oyente está en el castro o cerca (§14); desde la quema, se oyen voc
 4. **El tejado:** no se intenta apagar la casa que arde; se salvan las cosas y se protegen las cubiertas vecinas (palos, ramas y alguna vasija de agua), [RECONSTRUCCIÓN] sin fuente. **La cubierta:** la biblia da paja de trigo o cebada, junco, retama o brezo, todo [RECONSTRUCCIÓN] (`arquitectura-y-yacimientos.md` §5). Para Castrolandín, **paja de cereal** por defecto (el sonido de la muestra), y la retama como variante posible, no segura. La paja de mijo no sirve para cubrir. **Para Uxía (mezcla):** cambiar «la gente aparta, sin agua» por golpes de palo en paja, alguna vasija vaciada y voces de aviso sobre las otras casas.
 5. **Aves:** ninguna sobra; todas son de la lista de §4.3 y su reparto por etapas es coherente (alondra y totovía en lo abierto; tarabilla y curruca rabilarga en el matorral; chochín dentro; petirrojo, mirlo, carbonero y pinzón con los abedules). Como toda la lista, es [RECONSTRUCCIÓN] con la avifauna actual: no hay restos de aves publicados en los castros. Los busardos en el borde del humo valen con la misma marca. Ojo solo con las grabaciones: tarabilla de Bretaña y alondra de Dinamarca valen si son una sola especie identificada (regla de §4.3).
 6. **Lo demás:** sin anacronismos. Lana en la ropa, perro, vasijas, cuencos y manta, bien. El cereal verde de febrero que solo se chamusca coincide con §10.11 punto 2. «Tojo», «brezo», «retama», sin «toxo» ni «xesta», bien.
+
+## 17. U1a de la demo de Unreal: el primer vuelo con el tiempo del núcleo (Uxía, 19-12-2026)
+
+Para la parada U1a (`demo-unreal.md` §3 y §4.7): que el vuelo sobre Castrolandín no sea mudo. Solo la capa A (lechos, §2) y los sucesos del tiempo (capa B), **sin posición**; las fuentes con sitio llegan en U2. Mezcla en `docs/audio/mezcla_u1a.py` y `render_u1a.sh`; archivos en `docs/audio/u1a/`; licencias en `docs/licencias.md`.
+
+### 17.1 Qué hay
+
+| Archivo | Qué es | Fuentes (Freesound) | Nivel |
+|---|---|---|---|
+| `lecho_calma` (120 s, bucle) | Día seco sin viento: hojas que apenas se mueven y el Gallo abajo en el valle, sin agudos | 276294, 446019 | −30 LUFS |
+| `lecho_viento` (120 s, bucle) | Día de viento (`DayWeather::wind`): rachas en el matorral y los robles, el río tapado | 656680, 276294, 446019 | −23 LUFS |
+| `lecho_orballo` (120 s, bucle) | Llovizna: siseo fino, goteo de las hojas, el río aún se oye | **28136 (CC BY 4.0)**, 459983, 446019, 276294 | −27 LUFS |
+| `lecho_lluvia` (120 s, bucle) | Lluvia; con `lecho_viento` encima es el temporal | 26220, 446019 | −22 LUFS |
+| `trueno_1`…`3` (14–28 s) | Trueno que rueda, a tres distancias | 778374 | −24 LUFS |
+| `petirrojo_1`…`3`, `corneja_1`…`2` (2–3 s) | Aves de día, lejos (todo el año: §4.3) | 418425, 56234 | −30 / −28 LUFS |
+| `carabo_1`…`2` (2 s) | Cárabo de noche, en el robledal | 688869 | −30 LUFS |
+
+Todo grabado (CC0 salvo 28136), sin síntesis (0040 §5). Bucles sin costura (cruce de 6 s a potencia constante, comprobado: el salto de la vuelta queda por debajo del 99,9 % de los saltos normales del archivo), sin saturación ni NaN, pico real ≤ −7,8 dBTP en los lechos. Los truenos de fondo de 28136 y 26220 se quitan (tramo y filtro), para que el único trueno sea el suelto. Ogg Vorbis q3, 6,9 MB en total.
+
+**Provisional y dicho así:** son **vistas previas de 128 kb/s** (los originales necesitan la cuenta del director, `tareas-pc.md` §6; para U1a valen); **un solo lecho por estado**, igual en todas las estaciones (la primavera y las estaciones llegan en U5, §4.7); el río es el mismo en todos; **no hay niebla, helada ni calor** propios (suenan como calma) **no hay lluvia sobre paja** (no hay grabación libre, §4.7), y **no cruza «suelo» y «altura»** con la altura de la cámara (§14.6): el lecho está mezclado para la cámara de inicio de `Primera` (unos 40 m sobre el suelo, a 200 m de la croa, franja Castro); el cruce llega en U2 con el oyente entre cámara y foco.
+
+### 17.2 Niveles
+
+Los archivos ya llevan su nivel relativo, así que el juego los toca a volumen 1 y solo funde. La calma es baja a propósito (el silencio de fondo de §3.1); la lluvia y el viento tapan (§7.1). El temporal (lluvia + viento) queda hacia −19,5 LUFS.
+
+### 17.3 Del tiempo del núcleo a los lechos (provisionales U1a-1 a U1a-4, nombres de trabajo)
+
+- **U1a-1 · Qué lluvia manda:** la de la franja que se ve (`rain[mañana, tarde, velada, noche]` de `DayWeather`, con los minutos de cada franja de `SlotMinutes`).
+- **U1a-2 · Tabla:** seco sin viento → calma; seco con viento → viento; orballo → orballo (+ viento a −6 dB si hay viento); lluvia → lluvia (+ viento a −6 dB); temporal (`kStorm`) → lluvia + viento, haya o no viento. La tabla está en `tools/unreal/sonido_primera.py` (`BED_GAINS`), la misma para la orden del PC y para el componente.
+- **U1a-3 · Fundidos:** 10 s entre estados, a potencia constante; si la franja siguiente trae lluvia, el cambio empieza 30 s antes (las aves callan antes, §3.1). A ×2–×3 el lecho no se acelera (P1036).
+- **U1a-4 · Sueltos:** petirrojo cada 20–60 s y corneja cada 40–120 s, de día y sin lluvia ni viento (con orballo, el petirrojo a la mitad); cárabo cada 60–180 s en la velada y la noche, en calma; trueno cada 20–90 s solo con `kStorm`, nunca dos seguidos iguales. Cada uno con su lado al azar (−0,7 a 0,7) y ±3 dB. Son 2 voces de la capa B (§7.2), más las 2–4 de los lechos en el fundido.
+
+### 17.4 Lo que necesita Unreal para seguir el tiempo (para Antía, U1)
+
+Hoy la interfaz C **no da el tiempo** (ni `c_api.h` ni `c_frontend.h`): solo la fecha, las personas, la agenda y las obras. El núcleo lo tiene en `NeedsSystem::weather_today` y `weather_tomorrow` (función pura del año, sin estado). Es parte del bloque 1 de `demo-unreal.md` §5.1. Propuesta, sin programar:
+
+```c
+#define GALSIM_RAIN_DRY 0u
+#define GALSIM_RAIN_DRIZZLE 1u
+#define GALSIM_RAIN_RAIN 2u
+#define GALSIM_RAIN_STORM 3u
+#define GALSIM_PERIOD_NIGHT 3u   /* rain[0..2] = GALSIM_SLOT_..., rain[3] = night */
+
+typedef struct galsim_weather {
+    uint8_t rain[4];     /* GALSIM_RAIN_... of each period */
+    uint8_t frost;       /* 1 = frost at dawn */
+    uint8_t heat;        /* 1 = hot afternoon */
+    uint8_t wind;        /* 1 = windy day */
+    uint8_t reserved;    /* 0: no padding (memcmp in c_frontend_sequence) */
+    int32_t streak;      /* days in a row with rain, this one included */
+    int32_t dry_run;     /* days in a row without rain, this one included */
+} galsim_weather;
+
+/* day 0 = today, 1 = tomorrow (what the text already knows); returns 1, or 0 for worlds without
+ * the castro systems or a NULL argument (out untouched). */
+int galsim_world_weather(const galsim_world* world, uint32_t day, galsim_weather* out);
+```
+
+- En la foto del día (`FGalSimSnapshot`), `Weather` y `WeatherTomorrow`, leídos por el hilo `FGalSimWorker` en la secuencia de `c_frontend.h` (y su prueba `c_frontend_sequence`).
+- Un componente del juego (`ULethesAmbience`, o en el `GalSimTestActor` mientras no haya otro) que, con cada foto nueva y la hora de la presentación, elige el estado con la tabla de 17.3, funde los cuatro AmbientSound del nivel (`Lethes_lecho_*`, `AdjustVolume(10 s, ganancia)`) y lanza los sueltos de `/Game/Sonido/U1a` con sus esperas. Unas 60–80 líneas; nada de esto toca el núcleo en el fotograma (0041).
+- La niebla, la helada y el calor quedan en la estructura para el cielo de Xoán y para el sonido de U5.
+
+### 17.5 Para Iria (revisión)
+
+1. **Fauna:** petirrojo y corneja de día, cárabo de noche, todo el año. ¿Vale la corneja (*Corvus corone*) como ave de fondo del valle en el Hierro? Las tres están en §4.3 y ya pasaron tu revisión en otras muestras.
+2. **Lo que no suena a propósito:** ni gente, ni ganado, ni perro, ni hogar en U1a (llegan con su sitio en U2): el castro se oye vacío. ¿Te parece aceptable para un primer vuelo o prefieres un murmullo lejano sin palabras (465699, ya revisado)?
+3. **El río:** el Gallo con el caudal de una grabación de hoy (446019). ¿Algo que objetar a un río de valle con ese caudal en el 300 a. C.?

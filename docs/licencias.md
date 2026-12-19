@@ -126,6 +126,21 @@ El molino de vaivén, los golpes de cantería y las reverberaciones son **sínte
 
 **Muestra de niveles de detalle según la cámara** (`docs/audio/castrolandin-camara-niveles.ogg`, 2026-12-16; `docs/audio/camara_lod.py`): solo grabaciones, sin síntesis. Usa 835316, 188208 y 512741 de la tabla anterior y reutiliza de la tabla de las muestras 446019, 276294, 440865, 753925, 56234, 465699, 179365, 535629, 371377, 210511, 163727, 414767, 418425 y 231317 (todas CC0). No lleva material CC BY.
 
+**Lechos y sueltos de U1a para Unreal** (`docs/audio/u1a/*.ogg`, 2026-12-19; `docs/audio/mezcla_u1a.py` y `render_u1a.sh`; `sonido.md` §17): solo grabaciones de la tabla de arriba, sin síntesis y sin sonidos nuevos (licencias leídas el 16-12 y el 18-12). Vistas previas de 128 kb/s; los originales, con la cuenta del director (`tareas-pc.md` §6). En Unreal se importan a `/Game/Sonido/U1a` en el PC (no se suben).
+
+| Archivo | Fuentes | Licencia |
+|---|---|---|
+| `lecho_calma.ogg` | 276294 (Sandermotions), 446019 (BurghRecords) | CC0 |
+| `lecho_viento.ogg` | 656680 (Kinoton), 276294, 446019 | CC0 |
+| `lecho_orballo.ogg` | **28136 (HerbertBoland)**, 459983 (florianreichelt), 446019, 276294 | **CC BY 4.0** (28136) y CC0 |
+| `lecho_lluvia.ogg` | 26220 (Walter_Odington), 446019 | CC0 |
+| `trueno_1.ogg`, `trueno_2.ogg`, `trueno_3.ogg` | 778374 (BlondPanda) | CC0 |
+| `petirrojo_1.ogg`, `petirrojo_2.ogg`, `petirrojo_3.ogg` | 418425 (naturenotesuk) | CC0 |
+| `corneja_1.ogg`, `corneja_2.ogg` | 56234 (Q.K.) | CC0 |
+| `carabo_1.ogg`, `carabo_2.ogg` | 688869 (Elanor1995) | CC0 |
+
+**Atribución obligatoria de `lecho_orballo.ogg` (CC BY 4.0), en los créditos del juego y de la demo:** «Regen_inhet_Bos_kort.wav» de HerbertBoland, https://freesound.org/people/HerbertBoland/sounds/28136/, licencia https://creativecommons.org/licenses/by/4.0/. Recortado, filtrado, en bucle y mezclado.
+
 ### Retratos y figura de la maqueta v4 (`tools/render/humano.py`, `figura.py`, `retratos.py`, `tu_figura.py`; `docs/maquetas/menus/v4/`, 2026-12-16, decisión 0044)
 
 | Recurso | Autor | Licencia | Ubicación | Uso |
