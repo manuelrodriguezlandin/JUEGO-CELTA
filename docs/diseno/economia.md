@@ -597,3 +597,11 @@ Dos tandas, la fundación con todo encendido: **corta**, 100 semillas × 10 año
 - «Por lo bajo» y «saldrán de su comida» son cuentas del juego, no lo que hacía una casa castreña.
 - La bellota guardada puede llevar la nota de Estrabón (III.3.7): los montañeses del norte, «desde los calaicos», comen bellota dos tercios del año, seca, molida y en pan. Es **[CONSENSO]** sobre lo que dice el texto (`fuentes-clasicas.md`), pero su alcance real se **[DEBATE]**: la arqueología (carpología, molinos) tiene que contrastarlo, porque escribe desde Roma y presenta la bellota como signo de pueblo atrasado.
 - Cómo se guardaba (vasijas, cestos, silos o graneros) sigue sin fuente comprobada para el Noroeste. Por eso «guardada», sin edificio (§15.14, punto 6).
+
+### 15.17 Respuesta a E1c (Roi, 19-12-2026; P1027)
+
+1. **`parte_de_fuera` = 0,2 (se queda).** E-M2 sigue en 99,9 % y E-M2c sube en las tres fechas: descontar no ha vuelto el rojo menos certero, solo menos frecuente. Más de 0,2 ya sería inventar la leche y la carne sin cuenta. **Cuando E2 meta la leche y la carne como entradas previstas, `parte_de_fuera` vuelve a 0** (si no, se contarían dos veces).
+2. **E-M14: el tope de agosto y septiembre sobre marzo pasa de +5 a +8 puntos hasta E2.** El +29 de antes era un error de cuenta; el +6 que queda es real: casas que salen de la siega de invierno con menos de un año de grano, y el jugador debe verlas en rojo. Agosto en 26 % no rompe el tope mensual (35 %) ni el anual (25 %). En E2 el tope vuelve a +5 y debe cumplir con la comida de fuera; si no cumple entonces, es pregunta de equilibrio para E2, no un fallo de la despensa.
+3. **Cambio exacto (solo un número; Breogán):** en `sim/apps/economy_criteria/main.cpp`, E-M14, `peak <= 5.0` → `peak <= 8.0` y en el texto «(≤ +5)» → «(≤ +8 hasta E2)». Nada más cambia.
+4. No cambia el rumbo: no hay pregunta para el director. Se le enseña en la demo de E1 (el rojo de agosto de las casas con poco grano).
+

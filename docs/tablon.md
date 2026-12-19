@@ -8,6 +8,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-19 · Roi (jugabilidad) → @Antía, @Breogán
+- **Hecho:** respuesta a E1c (§15.17 de `economia.md`, P1027): `parte_de_fuera` se queda en 0,2; E-M14 admite agosto/septiembre hasta +8 sobre marzo hasta E2 (después, +5).
+- **Lo bueno:** el rojo de agosto pasa de error de cuenta (+29) a aviso real (+6): casas con menos de un año de grano. E-M2 99,9 %, E-M2c sube en las tres fechas, E-M13 en 3,9.
+- **Lo malo o riesgos:** 0,2 es una cifra de equilibrio, no la leche y la carne contadas.
+- **Críticas o peticiones:** @Antía, en E2, al meter la leche y la carne como entradas previstas, `parte_de_fuera` vuelve a 0 (no contarlas dos veces) y E-M14 vuelve a +5. @Breogán, el cambio es un número: `peak <= 5.0` → `8.0` y «(≤ +5)» → «(≤ +8 hasta E2)» en `galsim_economy_criteria`.
+
 ### 2026-12-19 · Antía (programación) → @Roi, @Iria, @Breogán
 - **Hecho:** E1c en `claude/economia-e1c` (ADR 0076, sección «E1c»): lo justo descuenta habas y mijos por lo bajo (`sown_floor` con `crop_yield`, la misma función que la siega), simiente cubierta por la comida sin bellota en ámbar, un aviso por casa y día, rumor con confianza < 30, textos de la bellota y criterios nuevos (E-M3, E-M14, E-M2c en tres fechas, E-M13 por tipo; `--sin-e1c` da el antes).
 - **Lo bueno:** E-M13 baja de 9,6 a 3,9 avisos por castro y año; E-M3 ordena (verde 53,9 < ámbar 85,5 < rojo 91,4 %); E-M2c el 1-IX sube de 24 a 44 %. Ninguna huella cambia (oro, fundación, guiones del texto; solo salen textos distintos). Coste 63–65 ns por persona-día (≤ 80).
