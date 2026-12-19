@@ -681,7 +681,7 @@ Con 40 semillas × 2 años salen 507 reproches 7e y 491 correcciones del alba; m
 - **Gracias (P1049): las de P952 no valen todas.** «Lo del otro día te lo agradezco.» y «Ya te lo devolveré.» son falsas dichas en la misma velada, y «Me hiciste un favor.» suena a encargo, no a visita. Hace falta **una lista propia de la visita** (la 4 de P952 entra en ella) y **otra de luto** (casa con una muerte en la vigencia de 3c o 3d): en una casa de luto «Me alegra que vengas» no cabe. Las de luto no nombran al muerto ni dicen nada del entierro ni del llanto (ritual funerario castreño desconocido, banco §0).
 - **Certeza para el códice (mejor que «analogía etnográfica» a secas):** [RECONSTRUCCIÓN]. No hay ningún dato del Hierro sobre visitas. La analogía es la ayuda a enfermos, viudas y casas sin brazos de la etnografía de Galicia y del norte de Portugal (García Ramos 1909, «Auxilios cooperativos» §II; Dias 1948: 95–96, vecinos que hacen el trabajo de una familia con fiebre tifoidea; biblia `04-hierro-castreno/cooperacion-y-conflicto.md` §3 y tabla de parámetros), que habla de ayudar, no de visitar: la visita junto al fuego es nuestra extensión. Que la cabaña tiene su hogar y que es donde se pasa la noche es lo único firme (lugar `casa` de `actividades.json`). El luto: nada (ver arriba).
 
-### 12.15 Tras programar las visitas: seis dudas de Antía (Roi, 19-12-2026; P1141–P1146)
+### 12.15 Tras programar las visitas: seis dudas de Antía (Roi, 19-12-2026; P1141–P1148)
 
 **Lectura de las cifras** (ADR 0070, «Las visitas y P971–P978»). CH12 baja a 2,15 (verano 2,75) y cumple P1052 sin el margen; 431 visitas cumplidas, 1 en balde, ninguna rota; CT25–CT31 a cero; coste igual. Mi estimación de «en balde 10–25 %» estaba mal: contaba con gente en la croa y de guardia por la noche, y en la velada casi todos están junto a su fuego. Eso no es un fallo, es el castro tal como lo simulamos. Lo que importa para el jugador sí se cumple: promete, va, ve a quién encuentra y le dan las gracias.
 
@@ -695,6 +695,15 @@ Con 40 semillas × 2 años salen 507 reproches 7e y 491 correcciones del alba; m
 | P1146 | Motivo «lo que queda pide más oficio» (obra sin tarea) | **Se deja en el banco, dormido y sin criterio.** No se cambia la construcción para que salga: dar la tarea más fácil a quien ayuda es lo correcto. Saldrá si un día la obra solo tiene tareas con nivel mínimo (herramientas, piedra labrada) | Quitarlo no ahorra nada y volver a meterlo costaría una ronda de frases; forzarlo empeoraría el reparto de la obra (K1–K11) |
 
 **Para Iria y Antía** (en la misma rama, pequeño): P1145, Iria cambia en el banco (`conversacion-frases.md`, respuesta 2 del tema 2 con `tu_casa_encabezas`) «Algo podemos dar.» por «Veré qué podemos hacer.»; Antía regenera `charla.json` con `tools/charla_desde_frases.py` y comprueba que ninguna cifra se mueve (mismo efecto; solo cambia la huella de Una vida si el texto entra en ella). Lo demás (P1141–P1144, P1146), nada que programar: anotar en ADR 0070 que la estimación de en balde se corrige (P1142).
+
+**Dos dudas de Iria tras revisar las frases** (banco §18, 19-12-2026):
+
+| N.º | Qué | Regla | Motivo |
+|---|---|---|---|
+| P1147 | `reunirse` y `descansar` no son faena | **Un compromiso no «deja» `reunirse` ni `descansar`:** `promise_leaves` da `kNone` para las dos, así que no hay «(dejarás …)», ni línea del alba ni pista, ni corte del tiempo de P966 («tu casa cuenta hoy contigo para otra cosa»), ni reproche por eso. Sigue igual que la visita del día de asamblea sale en balde (P1141) y que, si la llevada encabeza su casa y falta a la votación, lo cuenta la asamblea como siempre, no la charla | Nadie cuenta contigo para descansar o para ir a la reunión; avisar de que «dejas lo tuyo» es falso y gasta un corte en nada. Menos avisos falsos, y los verdaderos pesan más |
+| P1148 | El reproche de tu casa tras una visita a un enfermo o a una casa de luto | **Sin la 3 de `reproche_motivo`** («{persona} tendrá su casa…») cuando el compromiso fue una visita (temas 2 y 3); valen la 1 y la 2, que reconocen la visita («Ya sé que estabas con…», «Bien está ayudar a…»). Si la tarea no admite la 1 ni la 2 (masculina), sale el reproche sin motivo de P950. El coste de confianza con tu casa no cambia | El dilema tiene que seguir costando (tu casa perdió una mano), pero tu gente no desprecia que visites a un enfermo: le pesa la faena, no la visita. Con P1147 el caso es raro (solo guardia o cuidar en la velada) |
+
+**Para Antía** (misma rama, pequeño): P1147 en `promise_leaves` (núcleo; con eso callan solas las líneas del texto) y P1148 en la elección de `reproche_motivo`. Comprobar CT7, CT18, CT22, CT24 y CH1–CH2 con 40 × 2 (`--charla`): las líneas del alba y los cortes de P966 deberían bajar un poco; ningún umbral debería cambiar. Actualizar `texto_visita` si su huella cambia.
 
 ## 13. Umbrales de las condiciones (Roi, 18-12-2026; P785–P792)
 
