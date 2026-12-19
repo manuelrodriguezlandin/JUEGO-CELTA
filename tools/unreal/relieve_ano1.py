@@ -9,15 +9,20 @@ heightmap exactly as shipped and nothing else is re-derived:
 1. Defences of today (castro band): the band around the edge of the croa (planta.RING, the top of the
    parapet traced on the PNOA orthophoto) is filled with the smoothest surface that meets the terrain
    around it (biharmonic fill: no bumps, and it keeps the slope at the edges of the band). Only on the
-   arcs in ARCS: north (shoulder of the parapet), east (the ditch and counterscarp the MDT05 shows,
-   s = 26-37 m outside the edge, the "small ditch to the east" of Ayan coord. 2002: 51) and south (the
+   arcs in ARCS: north (shoulder of the parapet), east (the hollow the MDT05 shows at s = 26-37 m
+   outside the edge, probably the "small ditch to the east" of Ayan coord. 2002: 51; what rises behind
+   it, natural neck or counterscarp, unknown) and south (the
    flat bench where the vehicle access and the modern cut reach the croa). The west arc is left alone:
    there the parapet "disappears, taking advantage of the steep slope" (Ayan coord. 2002: 51).
 2. Modern roads and tracks: the road network of the IGN (INSPIRE transport WMS, CC BY 4.0)
    rasterised to the heightmap grid (castrolandin_1009_huellas.png, --bajar-huellas) and widened by
    ROAD_HALF_M, filled the same way; rivers stay fixed; change capped at ROAD_MAX_M.
-3. Year-1 works: a trench being dug along the line of today's eastern ditch (TRENCH_AZ) with its spoil
-   heaped on the inside, where the parapet will rise (bank volume = BULKING x trench volume).
+   The face of the croa is kept: it may hold part of the parapet (Ayan's 7 m), but the MDT05 cannot
+   separate it from the slope, so it is not touched until the LiDAR.
+3. Only with --zanja (start of chapter 4, not the year 1: the core has no defence work in year 1, the
+   enclosure is the chapter-4 work; Iria's review of 19-12): a trench being dug along the line of
+   today's eastern ditch (TRENCH_AZ) with its spoil heaped on the inside, where the parapet will rise
+   (bank volume = BULKING x trench volume).
 4. Nothing changes within EDGE_KEEP_M of the crop's edge, so the 2016 border vertices the comarca ring
    (relieve_lejano.py) is sewn to stay identical (checked).
 
@@ -27,10 +32,11 @@ sources and what changed). Everything is [RECONSTRUCCION]: docs/arte/relieve-ano
 
 Needs numpy (the render venv; Pillow only for --previa). Usage:
   python tools/unreal/relieve_ano1.py --bajar-huellas         # once: road and river mask from the IGN
-  python tools/unreal/relieve_ano1.py                          # writes the year-1 difference
+  python tools/unreal/relieve_ano1.py                          # writes the year-1 difference (no trench)
   python tools/unreal/relieve_ano1.py --previa DIR             # plus before/after relief images
   python tools/unreal/relieve_ano1.py --png-completo FILE.png  # plus the whole year-1 heightmap
-  python tools/unreal/relieve_ano1.py --sin-zanja              # today's works out, no trench begun
+  python tools/unreal/relieve_ano1.py --zanja                  # start of chapter 4: plus the trench begun
+                                                               # (overwrites the same files: not for Unreal's year 1)
 """
 from __future__ import annotations
 
@@ -65,7 +71,7 @@ RING_SUB = 8                                   # as tools/render/build.py
 S_IN_M = 8.0
 ARCS = (
     (330.0, 50.0, 24.0, "norte: hombro del parapeto (Ayan coord. 2002: 51); el MDT05 no lo separa de la ladera"),
-    (50.0, 150.0, 60.0, "este: foso y contrafoso medidos en el MDT05 (s = 26-37 m), el pequeno foso al este"),
+    (50.0, 150.0, 60.0, "este: hondonada medida en el MDT05 (s = 26-37 m), probablemente el pequeno foso de Ayan; lo que sube detras, sin saber"),
     (150.0, 215.0, 40.0, "sur: rellano de s = 10-30 m, acceso de vehiculos y pista que corta las defensas"),
 )
 # West, 215-330: untouched (no parapet there, Ayan coord. 2002: 51).
@@ -339,7 +345,7 @@ def drop_specks(mask, min_px):
 
 # ------------------------------------------------------------------------------------- build
 
-def build(trench=True):
+def build(trench=False):
     v = load_base()
     n = v.shape[0]
     h = heights_m(v.astype(float))
@@ -519,11 +525,12 @@ def main():
     ap.add_argument("--bajar-huellas", action="store_true", help="download the IGN Base road and river mask")
     ap.add_argument("--previa", metavar="DIR", help="write before/after relief images here")
     ap.add_argument("--png-completo", metavar="FILE", help="also write the whole year-1 heightmap (16-bit PNG)")
-    ap.add_argument("--sin-zanja", action="store_true", help="only take out today's works: no trench begun")
+    ap.add_argument("--zanja", action="store_true",
+                    help="start of chapter 4: add the trench begun and its spoil (not the year 1)")
     args = ap.parse_args()
     if args.bajar_huellas:
         download_mask()
-    r = build(trench=not args.sin_zanja)
+    r = build(trench=args.zanja)
     meta = write(r)
     print(json.dumps(meta["summary"], indent=2))
     if meta["summary"]["border_max_change_m"] != 0.0:

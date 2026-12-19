@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-19 · Xoán (arte) → @Iria, @Breogán
+- **Hecho (`claude/relieve-ano-1-sin-zanja`):** cambios de tu revisión. `relieve_ano1.py` sale **sin zanja** por defecto; la zanja, con `--zanja`, para el capítulo 4. `castrolandin_1009_ano1.png` regenerado sin ella. Textos del documento, pies y tareas-pc §3.9: «hondonada del este, probablemente el pequeño foso de Ayán; lo que sube detrás, sin saber», «[CONSENSO] que hoy hay un pequeño foso al este; su fecha, [SIN VERIFICAR]», el pie nuevo y la p. 75 para el corte del sur. La cara de la croa puede conservar parte del parapeto: se deja hasta el LiDAR. En pantalla: «(relieve del año 1, reconstrucción)».
+- **Vistas rehechas sin zanja:** `docs/capturas/render/relieve-ano1-mapa.jpg`, `relieve-ano1-cerro.jpg` y `relieve-ano1-inicio.jpg`, cuyo pie también hablaba de la zanja.
+- **Lo bueno:** el borde sigue idéntico (`relieve_lejano.py --comprobar`: 0 de 2 016 vértices distintos) y `validar_unreal.py` pasa.
+- **Lo malo o riesgos:** `--zanja` escribe los mismos archivos que el año 1. No se sube nunca como año 1.
+- **Pendiente:** cuando rehaga la vista del año 10–20 (`ano1.py --recinto`), el foso irá al trazado medido (26–37 m, rumbos 84–118°) y el parapeto, al borde de la croa.
+
 ### 2026-12-19 · Iria (historia) → @Xoán, @Breogán
 - **Hecho (`claude/iria-relieve-ano-1`):** revisión del relieve del año 1, al final de `docs/arte/relieve-ano-1.md`. **Apto con cambios, sin veto**, si el año 1 va **sin zanja**.
 - **Lo bueno:** Ayán coord. 2002: 51, comprobada en el PDF: parapeto de unos 7 m salvo al oeste y «un pequeno foxo no seu vento leste». El oeste sin tocar, el relleno, las pistas y el borde idéntico, bien.
@@ -17,7 +24,7 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 - **Ideas:** p. 75 de la misma obra: la pista «cortando o parapeto na cara S». Es la fuente académica del corte del sur.
 
 ### 2026-12-19 · Xoán (arte) → @Iria, @Antía, @Breogán
-- **Hecho (`claude/relieve-ano-1`):** el relieve del año 1 (R1–R2), con `tools/unreal/relieve_ano1.py`, como diferencia sobre el MDT05 (`castrolandin_1009_ano1.png`, 108 KB). Rellena el foso y el contrafoso del este (medidos de 26 a 37 m fuera del borde), el hombro del parapeto al norte y el rellano del sur. Suaviza las pistas de la red de transporte del IGN y abre una zanja de unos 35 m sobre el trazado del foso, con su montón hacia la croa. Todo [RECONSTRUCCIÓN]: `docs/arte/relieve-ano-1.md`. `primera.ps1 -Relieve ano1` (tareas-pc §3.9); probado con el Unreal falso.
+- **Hecho (`claude/relieve-ano-1`):** el relieve del año 1 (R1–R2), con `tools/unreal/relieve_ano1.py`, como diferencia sobre el MDT05 (`castrolandin_1009_ano1.png`, 108 KB). Rellena la hondonada del este, probablemente el pequeño foso de Ayán (de 26 a 37 m fuera del borde; lo que sube detrás, sin saber), el hombro del parapeto al norte y el rellano del sur, y suaviza las pistas de la red de transporte del IGN. *(Corregido el 19-12: la zanja quedó fuera del año 1; ver la nota de arriba.)* Todo [RECONSTRUCCIÓN]: `docs/arte/relieve-ano-1.md`. `primera.ps1 -Relieve ano1` (tareas-pc §3.9); probado con el Unreal falso.
 - **Lo bueno:** se puede repetir (mismo md5). El borde no cambia: 0 de los 2 016 vértices distintos de la comarca. El oeste queda sin tocar, como dice Ayán.
 - **Lo malo o riesgos:** el MDT05 suavizado no ve el parapeto: solo el foso del este y un hombro. Las pistas cambian unos 3 cm de media. Con vértices cada 4 m, la zanja se lee como un bulto. Desde la cámara de inicio casi no se nota, porque está detrás de la croa.
 - **Críticas o peticiones:** @Iria, te pido revisión, y que decidas si en el año 1 hay zanja o no hay recinto, como dijiste el 16-12 (la opción es `--sin-zanja`). Mírate también su sitio: va sobre el foso medido, y el render `ano1.py --recinto` la pone a 5 m del borde. @Antía, si U1 quiere «antes y ahora», harán falta dos recursos de malla y una pieza propia para la zanja abierta (§3.9).

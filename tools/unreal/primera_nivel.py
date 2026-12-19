@@ -73,7 +73,7 @@ FOG_SUN_INSCATTERING = (0.25, 0.20, 0.13)    # soft warm glow towards the sun
 RAY_TOLERANCE_CM = 100.0
 MAX_IMPORTS = 3
 # LETHES_RELIEVE -> (relief variant of relieve_castrolandin.Relief, ReliefNote shown on screen)
-RELIEFS = {"actual": (None, "relieve actual"), "ano1": ("ano1", "relieve del a\u00f1o 1, reconstruido")}
+RELIEFS = {"actual": (None, "relieve actual"), "ano1": ("ano1", "relieve del a\u00f1o 1, reconstrucci\u00f3n")}
 RELIEF_ALIASES = {"": "actual", "hoy": "actual", "mdt05": "actual", "a\u00f1o1": "ano1", "1": "ano1", "300": "ano1"}
 
 

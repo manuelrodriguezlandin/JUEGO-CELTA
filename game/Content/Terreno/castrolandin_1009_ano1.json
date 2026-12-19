@@ -17,7 +17,7 @@
         50.0,
         150.0,
         60.0,
-        "este: foso y contrafoso medidos en el MDT05 (s = 26-37 m), el pequeno foso al este"
+        "este: hondonada medida en el MDT05 (s = 26-37 m), probablemente el pequeno foso de Ayan; lo que sube detras, sin saber"
       ],
       [
         150.0,
@@ -69,17 +69,17 @@
     "BANK_OFFSET_M": 4.6,
     "BANK_HALF_M": 2.6,
     "BULKING": 1.15,
-    "trench": true
+    "trench": false
   },
   "summary": {
     "castro_band": {
-      "px": 3155,
-      "area_m2": 12620,
+      "px": 3245,
+      "area_m2": 12980,
       "cut_m3": 460,
-      "fill_m3": 9397,
+      "fill_m3": 10412,
       "max_up_m": 3.7,
       "max_down_m": -0.96,
-      "mean_abs_m": 0.78
+      "mean_abs_m": 0.84
     },
     "roads": {
       "px": 144283,
@@ -91,9 +91,9 @@
       "mean_abs_m": 0.03
     },
     "works": {
-      "trench_m3": 108,
-      "bank_m3": 124,
-      "bank_crest_m": 1.07,
+      "trench_m3": 0,
+      "bank_m3": 0,
+      "bank_crest_m": 0.0,
       "trench_line_local_m": [
         [
           57.8,
