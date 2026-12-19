@@ -7,6 +7,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <filesystem>
 #include <memory>
 #include <sstream>
 #include <string>
@@ -53,6 +54,25 @@ std::string without_larder(const std::string& text) {
     return out;
 }
 
+// Saved with «guardar» into a file and loaded as galsim_texto --cargar does
+// (its intro is that of a loaded game: the report, or the slot being lived).
+std::unique_ptr<text::TextGame> save_and_load(text::TextGame& game, const text::GameOptions& o, const std::string& name,
+                                              std::string& intro) {
+    const std::filesystem::path dir = std::filesystem::temp_directory_path() / "galsim_texto_cg1";
+    std::filesystem::create_directories(dir);
+    const std::string path = (dir / name).string();
+    std::ostringstream said;
+    REQUIRE(game.execute("guardar " + path, said));
+    REQUIRE(said.str().find("Partida guardada") != std::string::npos);
+    std::string error;
+    std::unique_ptr<text::TextGame> loaded = text::TextGame::load_file(o, path + ".partida", error);
+    REQUIRE_MESSAGE(loaded != nullptr, error);
+    std::ostringstream out;
+    loaded->intro(out);
+    intro = out.str();
+    return loaded;
+}
+
 // From the first line that starts with `mark` to the end.
 std::string from(const std::string& text, std::string_view mark) {
     const std::size_t at = text.find(mark);
@@ -73,13 +93,11 @@ TEST_CASE("CG1 (P1101, P1184): saved at the stop of a theft and loaded, the stop
         for (int i = 0; i < 400 && game->stats().theft_stops == 0; ++i) stop = run(*game, {"seguir hasta aviso"});
         REQUIRE(game->stats().theft_stops == 1);
         REQUIRE(stop.find("ROBO DE ESTA NOCHE") != std::string::npos);
-        const std::vector<std::byte> bytes = game->save();
-        const std::unique_ptr<text::TextGame> resumed = text::TextGame::load(o, bytes, error);
-        REQUIRE_MESSAGE(resumed != nullptr, error);
-        std::ostringstream intro;
-        resumed->intro(intro);
-        // The report of the day of the stop, from its date line («== …»).
-        CHECK(without_larder(from(intro.str(), "\n== ")) == without_larder(from(stop, "\n== ")));
+        std::string intro;
+        const std::unique_ptr<text::TextGame> resumed = save_and_load(*game, o, "robo" + std::to_string(seed), intro);
+        // The stop itself, word by word (the rest of the report is that of a
+        // new session: the table in full, the news of that day only).
+        CHECK(from(intro, "\nROBO DE ESTA NOCHE") == from(stop, "\nROBO DE ESTA NOCHE"));
         const std::string straight = run(*game, {"dia"});
         const std::string loaded = run(*resumed, {"dia"});
         CHECK(without_larder(loaded) == without_larder(straight));
@@ -101,15 +119,17 @@ TEST_CASE("P1100, CG1: in Una vida the night of a theft heard whose party you le
     CHECK(night.find("Lo que arriesga cada opción:") != std::string::npos);
     CHECK(night.find("(qué harás si los alcanzáis; si no dices nada, lo decide tu carácter)") != std::string::npos);
     // Saved in the night and loaded: the same night, word by word.
-    const std::vector<std::byte> bytes = game->save();
-    const std::unique_ptr<text::TextGame> resumed = text::TextGame::load(o, bytes, error);
-    REQUIRE_MESSAGE(resumed != nullptr, error);
-    std::ostringstream intro;
-    resumed->intro(intro);
-    CHECK(from(intro.str(), "— Noche") == from(night, "— Noche"));
+    std::string intro;
+    const std::unique_ptr<text::TextGame> resumed = save_and_load(*game, o, "robo_vida", intro);
+    const auto told = [](const std::string& text) {  // the night, up to its prompt
+        const std::string rest = from(text, "— Noche");
+        return rest.substr(0, rest.find("\n> dormir"));
+    };
+    CHECK(told(intro) == told(night));
+    CHECK_FALSE(told(night).empty());
     // Deciding: the last «perseguir» counts; the next day both tell the same.
     const std::vector<std::string_view> decide = {"perseguir ya", "encuentro hablar", "perseguir juntar 3", "dormir",
-                                                  "seguir", "seguir", "seguir"};
+                                                  "seguir", "seguir", "seguir", "dormir"};
     const std::string straight = run(*game, decide);
     const std::string loaded = run(*resumed, decide);
     CHECK(loaded == straight);

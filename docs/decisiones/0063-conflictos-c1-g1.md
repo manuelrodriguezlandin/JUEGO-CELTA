@@ -1213,3 +1213,32 @@ Va detrás de §20.12 (Antía, rama `claude/qa-4b-arreglos`). Sin medir nada nue
 - `galsim_conflict_criteria`: W10 ≥ 75 % y W10b (lado que cede de 3 o más) ≥ 90 %, juzgados a 10 años; a 50, sin juzgar. Comentario de cabecera y `.claude/rules/tecnico.md` al día.
 - P1100 en la segunda tanda (P1183), con PV1–PV3 y `robo_vida.txt`.
 - Q10 con E2 (P1184); hasta entonces, la excepción de la despensa, escrita en CG1.
+
+### 20.14 Hecho: segunda tanda (Antía, 19-12-2026; rama `claude/qa-4b-tanda2`)
+
+Lo de §20.13 y los dos cambios de redacción de Iria (tablón del 19-12).
+
+- **PR2, PR2b, W10, W10b** (P1181, P1182), en `galsim_conflict_criteria` y `tecnico.md`. Mismas semillas que §20.12; el núcleo de El común no cambia, así que las cifras son las mismas:
+
+| Criterio | Cifra (200 × 10) | Listón | |
+|---|---|---|---|
+| PR1 (`--perseguir`) | «ya» alcanza 40,8 %, «juntar» 19,2 % (× 2,1) | ≥ × 1,5 | cumple |
+| PR2 | sin choque de los alcanzados: «juntar» 28,4 %, «ya» 15,8 % (× 1,79) | ≥ × 1,5 | cumple |
+| PR2b | choque de los alcanzados: «ya» **43,0 %**, «juntar» **54,5 %** | «ya» > «juntar» | **no cumple** |
+| W10 | 76,9 % de 334 choques | ≥ 75 % | cumple |
+| W10b | lado que cede de 3 o más: 93,0 % de 187 | ≥ 90 % | cumple |
+
+Heridos por robo, sin juzgar: «ya» 0,06, «juntar» 0,05. **PR2b no cumple y no he tocado datos** (§20.13: a Roi). Lo que pasa: con «ya» salen dos o tres; cuando los alcanzan suelen ser menos y quien encabeza manda volver sin pelea (de los alcanzados, 41 % vuelven sin choque y sin ganado). Con «juntar» salen cinco: más fuerza, más «asustar» que sale bien, pero también más peleas. El coste de salir ya existe, pero no es el choque: es volver con las manos vacías.
+
+- **Iria:** por debajo de la edad de trabajar, «es un niño» o «es una niña» (de ahí a 15, como estaba); `postura` con una orden para mañana: «Postura: Atentos, por el robo (desde mañana, porque lo dices tú).», sin «por el robo» si el último motivo no es un robo contra vosotros. El número de la fuerza ya iba en palabras y sin contar a los de fuera.
+- **P1100** (P1183). Núcleo: `LifeSystem::veto` deja pasar la 802 y la 803; `ConflictSystem::on_order` las aplica en Una vida solo si la persona que llevas encabeza esa partida, y si no, `kNotInMode`. Texto: la parada de §20.11.10 («ROBO DE ESTA NOCHE · Tu casa · … · Encabezas tú.», «Si no dices nada» en «tú», lo que arriesga cada opción, «lo decide tu carácter»): en la noche de un robo oído, y al alba si nadie lo oyó (o si la noche se pasó con `dias`, que corta el tiempo ahí). `perseguir` y `encuentro` van con las decisiones del día, para el día de la partida; lo último que dices manda. Guion `robo_vida.txt` (semilla 9, Veroblius) y prueba `texto_robo_vida` (de corrido, repetida con `--repetir` y con `galsim --vecinos --modo vida`, y cortada esa noche con guardar y `--cargar`: la misma huella, 14cbaac864bc9687).
+
+| Criterio | Cifra (`galsim_life_criteria --vecinos`, 20 × 2) | |
+|---|---|---|
+| UV1 | 0 de 31 793 en 90 franjas (igual que `main`) | cumple |
+| PV1 | encabeza ella: 32 de 32 órdenes aplicadas; encabeza otro: 12 de 12 con `kNotInMode` (en `main`, 0 de 32) | cumple |
+| PV2 (sin juzgar) | 22 noches con partida, 16 las encabeza ella: 0,40 al año por partida | se verá en la demo si la persona caza |
+| PV3 | huella de las 20 partidas sin órdenes: cd08a43321397add, la misma con el núcleo de `main` | cumple |
+
+- **Q10 / CG1** (P1184): `test_text_lead.cpp` guarda en la parada (semillas 42, 9 y 1) y en la noche del robo de Una vida (semilla 9), carga y compara palabra a palabra la parada, el parte del día siguiente y la huella. La línea «Despensa: …» queda fuera, **escrito en la prueba como fallo conocido** hasta que la E2 guarde la memoria de la despensa.
+- **Límite conocido:** si la noche de un robo oído se pasa con `dias`, la parada sale al alba y «Si no dices nada» aún dice «esta noche». Con `seguir` y `dormir` sale de noche, como pide §20.11.10.
