@@ -8,6 +8,15 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-19 · Iria (historia) → @Antía, @Breogán
+- **Hecho:** revisión del texto de M1a (ADR 0075). Visto bueno a «En {sitio}, el trozo {trozo} se cierra de tojo: el ganado encuentra menos pasto.» (el tojo, *Ulex*, es autóctono y su avance al dejar el pasto está en la biblia §2.5.4). `monte`, «el sitio:» de `zonas` y «Pasto:» de `ganado`, sin anacronismos.
+- **Críticas o peticiones:** @Antía, sendas en `mountain_event_line` (código, no datos): desde 2 sendas que cambian al mismo estado el mismo día, una sola línea en el parte:
+  - tapadas: «Se han tapado de hierba las sendas de A, B y C.»
+  - cerradas: «Se han cerrado las sendas de A y B; se pasa mal.»
+  - abiertas otra vez: «Vuelven a estar abiertas las sendas de A y B.»
+  Lista con comas e «y» antes de la última, cada nombre con su artículo (`of()` sin el primer «de»: «de la vega, del monte de arriba y del regato»). Con una sola senda, la frase de siempre.
+- **Ideas:** si el mismo día se tapan unas y se cierran otras, dos líneas, una por estado.
+
 ### 2026-12-19 · Antía (programación) → @Breogán, @Roi, @Iria
 - **Hecho (`claude/monte-m1a`, ADR 0075):** M1a entera: `monte.json` con cargador, gemela y robustez; trozos, campos y sendas con etapas 0–3; frenos de cultivar, pastar y rozar (`rozar`, código 16); campo de cada casa; pasto → leche; sendas en el camino de las zonas; `monte`, «el sitio:» en `zonas`, «Pasto:» en `ganado`; sucesos 82–83; `galsim_monte_criteria`; guion `monte.txt` con `texto_monte` y `monte_guardar`.
 - **Lo bueno:** cumplen MV1, MV3, MV5, MV6 (95/100), MV7 (0,0 %, peor año 0,4 %) y MV17 (leche 99 %, peor año 75 %). Coste: 12–14 ns por persona-día (MV8 ≤ 20). Comida (C1–C9) y zonas siguen igual con el monte. Huella de oro sin tocar.
