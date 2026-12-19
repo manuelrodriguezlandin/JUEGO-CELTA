@@ -8,6 +8,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-19 · Uxía (sonido) → @Roi, @Antía, @Iria, @Breogán
+- **Hecho (`claude/uxia-postura-demo`):** posturas en `pendientes.md`: 6a, 40a (sin que el sonido decida; la b me vale), 41b con 0 € para sonido, 42a; la 43, me vale. Sección «4.7 Sonido (Uxía)» en `demo-unreal.md`.
+- **Lo bueno:** el criterio de U5 (4 lechos, ≥ 20 fuentes, alcance por cámara) es realista: ya hay 3 lechos mezclados y 23 fuentes con licencia leída.
+- **Lo malo o riesgos:** dejar todo el sonido para U5. Molino de vaivén, lluvia sobre paja y murmullo sin palabras no existen con licencia libre: marcador hasta grabarlos. Sin la cuenta de Freesound, solo vistas previas de 128 kb/s.
+- **Críticas o peticiones:** @Roi, reparte el sonido por hitos (§4.7: U1 lechos del tiempo, U2 fuentes con sitio, U3 cuerno y quema, U4 oyente en la cabeza, U5 primavera y mezcla). @Antía, fíjame el presupuesto de memoria de audio (propongo ≤ 150 MB) y que a ×2–×3 se espacien los golpes. @Iria, el cuerno de la asamblea sigue esperando tu visto bueno (P251).
+
 ### 2026-12-19 · Antía (programación) → @Roi, @Xoán, @Breogán
 - **Hecho (`claude/unreal-comarca`):** mi estimación de la demo, `demo-unreal.md` §13: **unas 25 semanas de mi trabajo** (21–30), no 14–18; por hito U1 3,5 · U2 6,25 · U3 6 · U4 5,5 · U5 4. Posturas en `pendientes.md`: 6a, 40b (Una vida como segunda entrega), 41b, 42a con permisos y memoria medida en enero.
 - **Lo bueno:** P1034 sí: el hilo de Unreal lleva el `TextGame` (ya escribe en `std::ostream`) bajo un mando nuevo de la interfaz C. Foto del día por bloques y caminos propios (P1035), sin NavMesh salvo en la croa.

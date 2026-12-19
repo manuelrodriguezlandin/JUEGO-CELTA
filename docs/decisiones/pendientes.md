@@ -40,7 +40,7 @@ _La ronda 18–22 (los dos modos) se respondió el 2026-12-17 → [0054](0054-ro
 
 ### Ronda 6 y 40–43 · la primera demo en Unreal (preparada el 19-12 por Roi; sin enviar)
 
-_Base: [`diseno/demo-unreal.md`](../diseno/demo-unreal.md). Responder en orden, por ejemplo «6a, 40a, 41b, 42a, 43a». La 6 es la del ritmo, que esperaba a la demo en texto: como el director juega en Unreal, toca ahora (su texto antiguo queda abajo como referencia). **Posturas:** escritas las de Roi, Xoán, Iria y Antía; Uxía no se ha consultado aún (Breogán las recoge antes de enviarla o la envía con «pendiente»)._
+_Base: [`diseno/demo-unreal.md`](../diseno/demo-unreal.md). Responder en orden, por ejemplo «6a, 40a, 41b, 42a, 43a». La 6 es la del ritmo, que esperaba a la demo en texto: como el director juega en Unreal, toca ahora (su texto antiguo queda abajo como referencia). **Posturas:** escritas las de Roi, Xoán, Iria, Antía y Uxía._
 
 #### 6. En la demo de Unreal, ¿el tiempo corre o se para por estaciones?
 
@@ -55,7 +55,7 @@ _Base: [`diseno/demo-unreal.md`](../diseno/demo-unreal.md). Responder en orden, 
   - Xoán (arte): **a ★**. Un mundo que se mira vivir es lo que hace bonita la demo (luz que cambia, humo, gente yendo al campo); el precio en arte es que nadie puede «patinar» ni quedarse en pose, así que pido el gesto genérico de «trabajar» y el fundido de P1036 desde U2.
   - Iria (historia): **a ★.** Con el tiempo corriendo se ve si la gente hace lo que haría alguien de su época, que es donde el rigor se nota; lo que pare por grave (una muerte, sobre todo la de un niño) se cuenta con un aviso sobrio, sin plano.
   - Antía (técnica): **a ★.** El núcleo ya corre en su propio hilo día a día y los cortes del tiempo de El común ya existen (`common_cuts`): parar por lo grave es leer lo mismo que el texto, sin reglas nuevas; la b obligaría a una vista de «estación pasando» que no sirve para nada más.
-  - Uxía: pendiente.
+  - Uxía (sonido): **a ★.** Un castro que suena vivo necesita que el tiempo corra: el lecho, el viento del día, las hachas y el ganado que se van moviendo con la agenda son la mitad de la ambientación; con la b solo se oiría un borrón acelerado. A ×2–×3 el sonido no se acelera: se ralentiza la densidad de golpes y pasos (P1036), y la pausa baja el mundo sin cortarlo (P254).
 
 #### 40. ¿Qué abarca la primera demo jugable en Unreal?
 
@@ -70,7 +70,7 @@ _Base: [`diseno/demo-unreal.md`](../diseno/demo-unreal.md). Responder en orden, 
   - Xoán (arte): **a ★, con una condición**. Una vida en tercera persona pone la cámara a 3 m de una cara y su ropa, que es lo más caro de todo el arte; lo acepto si se dice desde ya que de cerca las personas estarán por debajo de *KCD II* (riesgo 10 del plan) y si, en U2, con 6 caras y la ropa medidas, se puede recortar a «Una vida con cámara alta» sin cambiar el resto. La c es inviable en arte para abril (objetos cogibles = cada objeto con su gesto de coger).
   - Iria (historia): **a ★.** Todo lo que enseña tiene base revisada (cabañas del año 1, ganado, quema, asamblea); la c pondría de cerca, en primera persona, decenas de objetos aún sin revisar, que es donde más fácil se cuela un anacronismo. Condición: el relieve del año 1 sin el parapeto y los fosos de hoy (`demo-unreal.md` §12, R1).
   - Antía (técnica): **b, y la a como segunda entrega.** Con el reparto de 0077 (núcleo y demo a la vez), la a completa son unas 25 semanas de mi trabajo en Unreal (mi estimación, `demo-unreal.md` §13): hacia julio con una Antía dedicada a la demo, hacia final de año con una sola a medias. Una vida ligera (U4) son unas 5–6 de esas semanas: con la b juegas El común con «bajar a mirar» un mes y medio antes, y Una vida llega después, sobre lo mismo, sin tirar nada.
-  - Uxía: pendiente.
+  - Uxía (sonido): **a ★, sin que el sonido decida.** El sonido de cerca de Una vida (pasos por suelo, voces y trabajo a 3 m) ya está diseñado (`sonido.md` §11 y §14) y me cuesta pocas semanas en la nube; las charlas, con subtítulo y sin voz grabada (las voces se deciden en el pulido, 0020). Si la fecha la marca Antía y el director prefiere jugar antes, la b me vale igual.
 
 #### 41. ¿Hay presupuesto para arte?
 
@@ -85,7 +85,7 @@ _Base: [`diseno/demo-unreal.md`](../diseno/demo-unreal.md). Responder en orden, 
   - Xoán (arte): **b ★, pero sin la memoria dentro** (la memoria es la 42 y no es arte). Orden de gasto: 1.º un pack de animación de trabajo de campo, solo si trae de rodillas, acarrear y cavar aprovechables (es donde más semanas ahorra); 2.º Marvelous Designer un mes, solo si las dos primeras prendas en Blender no caen bien sobre MetaHuman; **Ultra Dynamic Sky, no**: el cielo lo manda el tiempo del núcleo y lo controlamos mejor con lo de Unreal. Calculo gastar 100–200 € de los 300. La a vale si el director prefiere, a costa de gestos más rígidos y unas 3 semanas.
   - Iria (historia): **b ★, con un matiz:** los packs de «campesino medieval» solo como movimiento, sin sus objetos ni su ropa (guadaña, horca de hierro, capuchas, calzas), y cada gesto revisado (§12, R6).
   - Antía (técnica): **b ★.** Lo que más semanas me quita es integrar gestos: un pack de Fab con el esqueleto de Epic (compatible con el maniquí y MetaHuman) me ahorra el reajuste de esqueletos, que es lo que más horas de PC gasta; un pack con esqueleto propio no lo compraría. Como Iria: solo el movimiento.
-  - Uxía: pendiente.
+  - Uxía (sonido): **b ★, con 0 € para sonido.** El sonido no necesita compras: grabaciones CC0 y CC BY y propias; lo único que pido es gratis, la cuenta de Freesound del director para bajar los originales (`tareas-pc.md` §6). No compraría packs de sonido de Fab: suelen ser de juegos medievales o de bosque genérico (gallinas, campanas, fauna de otro sitio) y cribarlos cuesta más que buscar.
 
 #### 42. ¿Cuántas horas puede estar el PC conectado, y le ponemos más memoria?
 
@@ -98,7 +98,7 @@ _Base: [`diseno/demo-unreal.md`](../diseno/demo-unreal.md). Responder en orden, 
 - **Postura de cada departamento:**
   - **Roi (jugabilidad): a ★.**
   - Antía (técnica): **a ★, con dos matices.** El archivo de permisos importa más que las horas: con él, las noches sirven (compilar, importar y medir no necesitan a nadie delante); sin él, solo cuentan las horas con alguien aprobando. Pido al menos 3 sesiones a la semana de 3–4 horas (unas 12–15 útiles). La memoria, medirla en la primera sesión de enero (editor con MetaHuman + compilación del C++), como dice Xoán: si pasa de 14 GB, se compra antes de U2.
-  - Uxía: pendiente.
+  - Uxía (sonido): **a ★.** Importar el audio a Unreal y probar la atenuación por distancia (`sonido.md` §14.6) solo se puede en el PC, pero es poco y se hace por script de Python del editor, sin nadie delante si está el archivo de permisos.
   - Xoán (arte): **a ★, midiendo antes**. Para el arte, el PC es el único sitio donde se ve de verdad cómo queda un recurso (en la nube solo veo Blender): cada noche conectada es una vuelta más de importar, mirar y corregir. La memoria la mediría la primera semana de enero, no al final de U1: MetaHuman, Megascans y la compilación de sombreadores a la vez son justo lo que llena 16 GB.
   - Iria (historia): sin postura: no me afecta.
 
@@ -117,7 +117,7 @@ _Base: [`diseno/demo-unreal.md`](../diseno/demo-unreal.md). Responder en orden, 
   - Xoán (arte): **a ★**. Lo que más retrasa el arte en Unreal no es modelar, es integrarlo; sin Antía en el PC, lo que haga en Blender se queda sin ver en el motor.
   - Iria (historia): **a ★.** La investigación y la revisión siguen en la nube sin quitarle tiempo a Antía, y lo que más pesa para el rigor estos meses es revisar cada pieza que entra en Unreal; los arreglos del núcleo que salgan de jugar y cambien algo histórico pasan por mí.
   - Antía (técnica, tras 0077): la decisión del director me vale. Casi la mitad de mi parte de la demo (interfaz C, interfaz en C++, pruebas) se hace en la nube; lo que pide el PC lo junto en sesiones (§3.8), y entre sesión y sesión, núcleo.
-  - Uxía: pendiente.
+  - Uxía (sonido): la decisión del director me vale; el sonido sigue en la nube (búsqueda, mezcla y muestras) y solo pide el PC para importar.
 
 ### Ronda 5, 7 y 8 · respondida el 18-12 («1a, 2c, 3a, 4b, 5a»): ver [0073](0073-ronda-5-7-8-arco-roma-y-fechas-de-inicio.md)
 
