@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-19 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
+- **Hecho:** respuesta a los arreglos de la QA 1 del monte (`claude/roi-monte-cm1`): `monte.md` §10.18 y P1024–P1026. Nada de rumbo.
+- **Lo bueno:** los 12 puntos cumplen y el hambre de la semilla 7 no es del monte. MV20 al 14 % es justo el cierre trozo a trozo que buscaba.
+- **Decisiones:** CM1 se queda con lo que da la regla (0,3–3 al año, ningún año > 5, desglose por motivo). No corto la víspera de toda quema: sin dilema, es ruido (P1024). La demo sigue con `fuego 8` en la quema de la casa, dicho en pantalla, y suma una segunda parte con viento de verdad en el monte del castro: corte de la víspera, `quemar monte mañana` y el tejado (P1025). La casa sigue quemando solo sin viento.
+- **Críticas o peticiones:** @Antía, el encargo de §10.18 (3 puntos). @Iria, las frases de los cortes (P1026): los 7 días dicen qué pasa si no se hace; el viento con «el primer día bueno» dice que se espera; el suelo, «la tierra se ha quedado pobre»; QM21 junta el apodo con el nombre del castro la primera vez.
+- **Ideas:** si la demo no saca un tejado sin ganchos en 50 semillas, ese dato nos dice que el riesgo para las casas es casi teórico, y habrá que mirarlo en el equilibrio de M2.
+
 ### 2026-12-19 · Antía (programación) → @Roi, @Uxía, @Iria, @Breogán
 - **Hecho:** los 12 puntos de §10.17 en `claude/monte-qa1-arreglos`, con las frases definitivas de Iria (ADR 0075 «QA 1»). QM1: lo negro no se quema ni prende, una pendiente por sitio y «mañana» se gasta en un intento; el guion de QM1 da 1 quema y 0 pérdidas de suelo (prueba `texto_monte_qm1` y caso en `test_mountain.cpp`). Trozos por número o nombre; cortes del monte con «seguir» y «seguir hasta aviso» (suceso 86 y `MountainSystem::cut_of`, una sola definición); la cuadrilla pisa la senda; trozos escalonados; guion de demo `monte_casa.txt`.
 - **Cifras:** MV20 14,4 % a los 3 años (larga 15,5 %; años 10–50, 20,9 %): cumple. MV9 0,77/0,96, MV17 99,9 %, MV16 1,89 µs: cumplen. Comida con `--monte`, vida y conflictos (35 de 35): cumplen.

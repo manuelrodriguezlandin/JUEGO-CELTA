@@ -710,3 +710,23 @@ Revisadas el 19-12-2026 contra las de `sim/apps/galsim_texto/mountain_text.cpp`.
 - **Laderas que se empobrecen al quemarlas de más:** [CONSENSO] sobre el registro (erosión en las laderas quemadas y aradas, Cruz do Bocelo; paleoambiente.md); el ritmo de «tres veces en pocos años» es [RECONSTRUCCIÓN] de juego.
 - **Lo recién quemado frena el fuego (cortafuegos):** [RECONSTRUCCIÓN] por el sentido físico y la práctica tradicional; no tiene fuente arqueológica.
 - **Reclamar al vecino el fuego que pasa a su monte:** [RECONSTRUCCIÓN], igual que la reclamación de los robos (ADR 0063).
+
+### 10.18 Respuesta a los arreglos de la QA 1 (Roi, 19-12-2026; P1024–P1026, provisionales)
+
+Sobre `claude/monte-qa1-arreglos` (72d9868). Nada cambia el rumbo; ninguna cifra de `monte.json` cambia.
+
+**1. CM1 (P1024): se acepta lo que da la regla; ni la a) tal cual ni la b).** La b) cortaría la víspera de toda quema decidida, y casi siempre no hay nada que decidir: la costumbre solo quema en un día bueno (sin viento) y casi nunca pasa nada (MV15). Sería un corte al año que el jugador aprende a saltarse, justo lo contrario de P1004 («un corte por quema con dilema»). Lo que el jugador tiene que decidir ya corta: el viento con una quema pendiente, los 7 últimos días y lo irreversible (escape a lo de otros, suelo perdido). Mi 0,5 era una cifra sin medir. **CM1 queda:** media de 0,3 a 3 cortes del monte al año en El común con la costumbre, ningún año > 5 (el suelo vigila que el monte no se quede mudo y el techo, que no se llene de avisos), y el desglose por motivo (viento, 7 días, escape, suelo) se enseña sin juzgar.
+
+**2. Demo `monte_casa.txt` (P1025): vale como primera parte, con una segunda parte sin trampas para el viento.** Que la quema de una casa espere a un día sin viento es lo sensato y no se toca: el riesgo con viento lo elige el organizador, no la IA. Pero `fuego 8` enseña el salto, no la decisión. El dilema central del sistema (viento mañana: ¿quemar igual?) y el tejado salen solos con el monte del castro, que linda con las casas: la víspera con viento corta el tiempo y el jugador ordena `quemar monte mañana`. Así se ven el corte de P1004, la frase «vais a quemar … igual», el tejado y el coste de prestigio y confianza de la 720, con el viento de verdad. La primera parte (campo cerrado, 721, conflictos A y B) sigue con `fuego 8`, y el guion lo dice en pantalla («aquí se fuerza lo que pasa pocas veces»).
+
+**3. Frases (P1026; las cierra Iria).** Lo que tienen que decir, no cómo:
+- Los 7 días: qué pasa si no se hace («si no, se queda para el año que viene») y, en un sitio que se quema solo, las dos salidas, como la víspera con viento.
+- El corte por viento: lo que va a pasar si el jugador no hace nada; con «el primer día bueno», que se espera («mañana viene viento; {sitio} espera a un día sin viento»), no «queda por quemar».
+- El corte por suelo: la misma fórmula que el parte y P1002 («la tierra se ha quedado pobre»), con el sitio y el trozo; no «sin suelo».
+- «… responderá {casa}, que quemaba su campo»: vale.
+- **QM21**, los vecinos la primera vez en «Linda con:»: tiene que juntar su apodo (el de la gente, «los de abajo») con el nombre que sale en `cuentas` (el castro), una vez por pantalla, para que el jugador sepa con quién abrirá la cuenta si el fuego pasa. Después, solo el apodo.
+
+**Encargo para Antía (en este orden):**
+1. **P1024, CM1:** cambiar el criterio a 0,3–3 de media y ningún año > 5, y añadir el desglose por motivo (sin veredicto). **Criterio:** `galsim_monte_criteria --comprobar` cumple en la corta y en la larga.
+2. **P1025, demo:** segunda parte de `monte_casa.txt` (o un `monte_viento.txt`) con el monte del castro: «seguir» hasta el corte de la víspera con viento y `quemar monte mañana`. Elegir la semilla o el año en que el fuego llegue a un tejado sin ganchos; si no aparece en las semillas 1–50 en los 3 primeros años, usar `fuego` solo en esa quema y que el guion lo diga. **Criterio:** se juega de principio a fin sin errores con `--vecinos --pruebas`, y enseña el corte de la víspera, la quema con viento, un tejado y la pérdida de prestigio. Los comentarios del guion dicen qué mirar, como en la primera parte.
+3. **P1026, frases:** cuando Iria las cierre, las de los 7 días, el viento, el suelo y QM21.
