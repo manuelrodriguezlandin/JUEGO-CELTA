@@ -271,6 +271,16 @@ if(GALSIM_BUILD_TESTS)
         -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/una_vida.txt
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_vida
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
+    # The visits of Una vida (conversacion.md §12.14, P1046-P1051): one kept and one in
+    # vain, repeated from its orders and saved, quit and loaded with a visit promised.
+    add_test(NAME texto_visita
+      COMMAND ${CMAKE_COMMAND}
+        -DTEXTO=$<TARGET_FILE:galsim_texto>
+        -DGALSIM=$<TARGET_FILE:galsim_cli>
+        -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/visita.txt
+        -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_visita
+        "-DNEEDLES=Velada: a casa de los de Alluquius, a ver a Vereus.;Vereus está junto al fuego.;Vereus [87] te dice: «;Le dices: «Mañana iré a verlos.»;En casa de los de Vecius no hay nadie. Vuelves a casa.;Has cumplido lo que le dijiste a Burnus.;(Vas a casa de los de Vecius."
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
 
     # The same with a year of zones and errands (ADR 0055): repeated from its
     # orders, and saved, quit and loaded halfway.

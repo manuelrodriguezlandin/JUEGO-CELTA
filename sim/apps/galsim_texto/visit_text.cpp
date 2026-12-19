@@ -72,14 +72,23 @@ std::string TextGame::said_name(PersonId id) const {
     const PersonId twin_father = all[twin - 1].father;
     if (p.father != kNobody && p.father <= all.size() &&
         (twin_father == kNobody || plain_name(twin_father) != plain_name(p.father))) {
-        return mine + (female ? ", la hija de " : ", el hijo de ") + plain_name(p.father);
+        return mine + (female ? ", la hija de " : ", el hijo de ") + plain_name(p.father) + ",";
     }
     const PersonId head = house_head(id);
     if (head != kNobody && head != id && head != house_head(twin)) {
-        return mine + (female ? ", la de casa de " : ", el de casa de ") + plain_name(head);
+        return mine + (female ? ", la de casa de " : ", el de casa de ") + plain_name(head) + ",";
     }
     const bool older = p.birth_day < all[twin - 1].birth_day || (p.birth_day == all[twin - 1].birth_day && id < twin);
-    return mine + (female ? (older ? ", la mayor" : ", la joven") : (older ? ", el mayor" : ", el joven"));
+    return mine + (female ? (older ? ", la mayor," : ", la joven,") : (older ? ", el mayor," : ", el joven,"));
+}
+
+// P978: the closing comma of «Comea, la hija de Arquius,» before a stop or another comma goes.
+std::string TextGame::tidy_commas(std::string text) {
+    for (const std::string_view bad : {",.", ",?", ",!", ",:", ",;", ",»", ",)", ",,"}) {
+        for (std::size_t at = text.find(bad); at != std::string::npos; at = text.find(bad, at)) text.erase(at, 1);
+    }
+    while (!text.empty() && text.back() == ',') text.pop_back();
+    return text;
 }
 
 namespace {
@@ -113,7 +122,7 @@ std::string TextGame::visit_plan_line() const {
     put(line, "{los_de}", los_de(head != kNobody ? plain_name(head) : std::string("otra casa")));
     put(line, "{persona}", said_name(v.target));
     put(line, "{lo|la}", female ? "la" : "lo");
-    return line;
+    return tidy_commas(line);
 }
 
 // P1050: where the visited person is this evening, by her plan ({donde}, banco §14 visita_donde).
@@ -150,7 +159,7 @@ std::vector<std::string> TextGame::visit_evening_lines() const {
     const auto fill = [&](std::string text) {
         put(text, "{los_de}", their);
         put(text, "{persona}", said_name(v.target));
-        return text;
+        return tidy_commas(text);
     };
     if (v.state == promise_state::kKept) {
         const bool one = v.words == visit_words::kOne;

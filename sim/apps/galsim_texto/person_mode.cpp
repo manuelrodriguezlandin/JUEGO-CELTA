@@ -1553,6 +1553,7 @@ std::string TextGame::cut_words(const TimeCut& c) const {
                                                     : "las demás casas dejan aparte a tu casa";
         // P966: the dawn of a promise whose task of her house changed (the line itself, dawn_lines).
         case cut_code::kPromiseTask: return "tu casa cuenta hoy contigo para otra cosa";
+        case cut_code::kVisit: return "vas a casa de los de " + plain_name(house_head(static_cast<PersonId>(c.who)));
         case cut_code::kFireEscape:  // M1c, P1004, P1005 (Iria §10.19)
         case cut_code::kBurnEve: return mountain_cut_words(c);
         case cut_code::kFoodLow:

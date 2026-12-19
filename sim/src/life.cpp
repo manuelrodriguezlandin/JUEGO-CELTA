@@ -869,6 +869,10 @@ std::vector<TimeCut> LifeSystem::life_cuts(const World& world, const DayStart& s
             cut(agenda_code::kSlots - 1, cut_code::kConflict, cut_conflict::kFight, conflict_value::id_of(e.value));
         }
     }
+    // P1050: the evening of a visit stops the time (where she goes and who is there).
+    if (today_day_ == today && visit_.day == today && visit_.went) {
+        cut(agenda_code::kEvening, cut_code::kVisit, visit_.state, visit_.target);
+    }
     // Slot by slot: who comes, the storm, the body.
     const DayWeather* w = needs_ != nullptr ? &needs_->weather_today(world) : nullptr;
     const NeedsParams* np = needs_ != nullptr ? &needs_->data().params : nullptr;

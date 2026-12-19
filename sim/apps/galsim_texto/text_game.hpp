@@ -473,6 +473,7 @@ private:
     // living people of the castro share it; the visit (P1046-P1050) and the work of another
     // house (P1051) in words; the request for food and its answers (P972).
     std::string said_name(PersonId id) const;
+    static std::string tidy_commas(std::string text);
     std::string visit_plan_line() const;
     std::vector<std::string> visit_evening_lines() const;
     std::string visit_thanks_words(const LifeSystem::Approach& a) const;

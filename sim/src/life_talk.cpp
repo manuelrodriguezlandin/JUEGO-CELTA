@@ -967,6 +967,11 @@ void LifeSystem::draw_talk(World& world, std::size_t slot, std::span<const Perso
         const Fixed factor = speaker_factor(world, id);
         for (std::size_t i = 0; i < facts.size(); ++i) {
             if (neglect_held && facts[i]->source == talk_source::kNeglected) continue;
+            // P1049: in the house she visits, not the news that brought her (she came for it).
+            if (slot == agenda_code::kEvening && visit_.went && visit_.host != kNobody &&
+                (facts[i]->key == visit_.key || (facts[i]->about == visit_.target && is_personal_source(facts[i]->source)))) {
+                continue;
+            }
             const std::uint8_t tmpl = template_for(world, *facts[i], id);
             if (tmpl == kAny) continue;
             const std::uint8_t topic = talk.templates[tmpl].topic;
@@ -1322,6 +1327,7 @@ LifeSystem::VisitDay LifeSystem::visit_for(const World& world, const Promise& pr
     v.day = world.days_elapsed();
     v.words = pr.visit_words;
     v.target = pr.visit != kNobody ? pr.visit : pr.with;
+    v.key = pr.key;
     v.state = promise_state::kVoid;
     if (agenda_ == nullptr || !can_lead(world, led_)) return v;
     const SlotPlan* real = agenda_->plan(led_, pr.slot);

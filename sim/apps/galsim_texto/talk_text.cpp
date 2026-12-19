@@ -345,7 +345,7 @@ std::string TextGame::talk_fill(const LifeSystem::TalkLine& line, std::string te
     replace_all(text, "{pariente_suyo}", "madre");
     replace_all(text, " de el ", " del ");  // §12.9 (P955): «lo del otro día»; «lo del brezo» (4a told later)
     replace_all(text, " a el ", " al ");
-    return upper_first(sentence_case(text));
+    return upper_first(sentence_case(tidy_commas(text)));
 }
 
 // The answer words of a chat (§2), by its context: the topic's three, with
@@ -507,7 +507,7 @@ std::vector<std::string> TextGame::dawn_lines() const {
             replace_all(line, "{a_donde}", where);
             replace_all(line, "{nino}", "la criatura de " + theirs);
             replace_all(line, "{orden}", typed_word(act.id, act.name));
-            lines.push_back(line);
+            lines.push_back(tidy_commas(line));
         }
     }
     return lines;

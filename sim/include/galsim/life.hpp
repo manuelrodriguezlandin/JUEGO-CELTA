@@ -115,6 +115,7 @@ inline constexpr std::uint8_t kFoodLow = 10;     // El común: a house is left w
 inline constexpr std::uint8_t kConflict = 11;    // Una vida: her house in a fight or set aside (detail: cut_conflict; P806)
 inline constexpr std::uint8_t kPromiseTask = 12; // Una vida: the dawn of a promise whose task of her house changed (P966; who: with whom)
 inline constexpr std::uint8_t kFireEscape = 13;  // El común: the fire reached a field, a roof or a neighbour (detail mountain_code::kCutEscape; who: the house that answers) or a patch lost soil (kCutSoil)
+inline constexpr std::uint8_t kVisit = 15;       // Una vida: the evening of a visit (P1050; detail: promise_state; who: whom she visits)
 inline constexpr std::uint8_t kBurnEve = 14;     // El común: the eve of a common burn (detail kCutWind or kCutLate; who: the event 86's value)
 }  // namespace cut_code
 namespace cut_conflict {
@@ -374,6 +375,7 @@ public:
         std::uint8_t state = 0;
         bool went = false;          // her evening was the visit (reunirse at home, applied)
         PersonId host = kNobody;    // who receives her (the visited, or someone of that house); kNobody: nobody
+        std::uint64_t key = 0;      // the fact the visit answered (not told again in that house that evening)
         std::vector<PersonId> there;  // that house at home in the evening, old enough to talk (not in bed)
     };
     const VisitDay& visit_today() const noexcept { return visit_; }
