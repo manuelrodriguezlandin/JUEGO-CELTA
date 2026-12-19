@@ -1,0 +1,432 @@
+# La primera demo jugable y bonita en Unreal · plan
+
+_Estado: **propuesta de Roi (jugabilidad), 19-12-2026**, a petición de Breogán tras ver el director el nivel `Primera` en su PC («yo quiero llegar a jugar una demo bonita, ¿cuándo crees que la tendremos?»). La estimación técnica es **mía, pendiente de Antía** (preguntas en el tablón, §7.4); la estrategia de arte sale de lo que Xoán ya tiene escrito (biblia visual §5, `tareas-pc.md` §3.7 y §7), **sin su postura aún**. Provisionales P1028–P1040; preguntas al director 6 y 40–43 en `decisiones/pendientes.md`._
+
+_Cómo leerlo: **Decidido** = lo aprobó el director (con su decisión). **Provisional (Pnnn)** = recomendación del estudio que se aplica y se enseña en la demo (0020 §2). **Propuesta** = mía, sin decidir. **Por verificar** = licencia o precio que no he podido leer en su fuente. **Sin medir** = cifra que no sale aún de una medida._
+
+---
+
+## Resumen en una página (para el director)
+
+**Qué jugarás:** tu primer año en Castrolandín, desde que el grupo llega de Alto do Castro en primavera del 300 a. C. hasta la primavera siguiente, **en el relieve real**, con cabañas de postes, barro y brezo que la gente levanta, personas que viven su día, el ganado, el monte y las cuatro estaciones. Lo juegas desde arriba (**El común**: miras, encargas, propones en la asamblea) y **bajas a una persona cuando quieras**, en tercera persona, para vivir su día. **Una vida** (empezar siendo una persona) entra en una versión ligera.
+
+**Cuándo:** **a principios de abril de 2027** (unas 15 semanas), con cinco paradas en tu PC cada 2–3 semanas: el 8-1 verás el castro de verdad; el 29-1, a la gente con su día; el 19-2 ya jugarás El común; el 12-3, Una vida; y el 2-4, la demo pulida y empaquetada para abrir con doble clic. **Horquilla: de mediados de marzo** (con todo lo que acelera, §6) **a mayo** (si el PC está poco conectado o el núcleo sigue creciendo a la vez).
+
+**Por qué no antes:** el núcleo ya tiene casi toda la demo (agenda, comida, obras, asamblea, zonas, monte, Una vida…); lo que falta es **enseñarlo**: unas 40 animaciones, la gente con cara y ropa de la época, la vegetación de cada estación y una interfaz de verdad. Lo más lento son **las personas** (cara, ropa y gestos que no existen en ninguna biblioteca: moler, hilar, segar con hoz).
+
+**Lo que más acelera (§6):** que el PC esté encendido y conectado muchas horas (sobre todo de noche), el archivo de permisos (§3.8 de `tareas-pc.md`), **16 GB más de memoria** (más que el disco), un presupuesto pequeño de arte (150–300 €, por verificar) y dejar el núcleo **solo para lo que pida la demo** durante estos meses.
+
+**Lo que te pregunto** (5, en `pendientes.md`): el ritmo del tiempo (6), qué abarca la demo (40), el presupuesto de arte (41), las horas del PC y la memoria (42) y qué hace el núcleo mientras tanto (43).
+
+---
+
+## 1. Objetivo y sensación de juego
+
+**Objetivo:** que en una hora de juego el director sienta la visión entera en pequeño: un castro que vive solo, gente con su día, un año que pasa por sus estaciones, decisiones con coste (la asamblea, la leña, la quema) y la posibilidad de bajar a una persona y mirar el mundo con sus ojos.
+
+**Sensación que buscamos** (por orden de las prioridades de 0040: gráficos, decoración, ambientación, mecánicas y fluidez):
+1. **«Esto es Galicia y es de verdad»:** el relieve real hasta el horizonte (§3.7 de Xoán), la bruma de los valles, el robledal aclarado, el tojo y el brezo, el humo saliendo por la paja.
+2. **«Esta gente vive»:** cada persona está donde dice su agenda, haciendo lo que dice, con un gesto reconocible; nadie está por estar (0014).
+3. **«Mis decisiones pesan, pero no lo decido todo»:** la asamblea vota casa por casa; los encargos se pueden negar; el monte vuelve si no lo cuidas.
+4. **«Puedo bajar ahí»:** Tab, y estás en la croa al lado de Camala moliendo.
+
+**Lo que no buscamos en esta demo:** construcción libre bloque a bloque, guerra, comercio, mapa de Galicia, campaña con historia. Están diseñados o en camino, pero meterlos alargaría la demo meses sin hacerla más bonita.
+
+---
+
+## 2. Alcance: qué hace el jugador y qué se ve
+
+### 2.1 El bucle
+
+**Bucle corto (minutos):** mirar el castro → ver un aviso (la leñera va corta, una casa va justa, viene viento) → abrir la ficha o el panel → encargar, marcar una zona o preparar una propuesta → dejar correr el tiempo y ver el efecto en el mundo (gente que va al monte, la pila de leña que crece).
+
+**Bucle de estación (10–20 minutos):** la asamblea al empezar cada estación (sondear, proponer, insistir) → las tareas de la estación se ven en el paisaje (siembra, siega, matanza, quema) → la despensa sube o baja → la siguiente asamblea.
+
+**Bucle de la persona (cuando quieras):** Tab sobre alguien → vives su franja en tercera persona → alguien se te acerca y habla (charlas con tema, M2) → respondes, ayudas o sigues con lo tuyo → Tab y vuelves arriba, o te quedas.
+
+**Duración:** un año a ×3 son unos 18 minutos de reloj (`menus.md` §4.4); con asambleas, fichas y bajadas a personas, **la demo completa dura de 1 a 2 horas**. Se puede seguir jugando después del año, pero el pulido solo se garantiza en el primero (P1028).
+
+### 2.2 Lo que ya existe y se enseña
+
+| Sistema del núcleo | En el texto hoy | Qué se ve en Unreal | Imprescindible |
+|---|---|---|---|
+| Fundación y demografía (0010) | `gente`, parte | 28 personas que llegan; nacimientos y muertes como avisos | Sí |
+| Agenda por franjas (0026) y niños nunca solos (P505) | `agenda`, `hoy` | Cada persona en su lugar y con su gesto, franja a franja; los niños con alguien | Sí |
+| Necesidades, tiempo del día y salud (0047, 0049) | `gente`, Una vida | Lluvia, viento y niebla del día; gente mojada que vuelve; alguien en cama | Sí (tiempo); salud, deseable |
+| Obras de cabañas (0043) | `obras`, `obra` | Las cabañas suben de verdad: postes → entramado → barro → cubierta | Sí |
+| Comida y despensa E1 (0031, 0076) | `despensa`, parte | Panel de la despensa con su semáforo; campos que se siembran y se siegan | Sí |
+| Asamblea (0028) | `asamblea`, `sondear`, `proponer` | La gente que se junta en la croa y la ventana de la asamblea | Sí |
+| Zonas, encargos, leña, piedra y bellota (0055, 0059) | `zonas`, `encargo` | Zonas pintadas en el suelo; gente que va y vuelve con haces; la leñera que crece | Sí |
+| Mando y prestigio (0062) | `mandar`, `imponer` | El rango y el prestigio en la barra; «Mandar» ante un «no» | Sí (lectura); mandar, deseable |
+| Monte y quema (0075) | `monte`, `quemar` | El tojo que se mete en los campos; la quema de febrero con fuego y humo; el fuego que se escapa | Sí (quema); escape, deseable |
+| Ganado (0067) | `ganado` | Vacas, ovejas, cabras y cerdos en el pasto y en el cercado | Sí |
+| Habilidades (0037) | `oficios` | En la ficha de la persona | Deseable |
+| Vecinos, robo y persecución (0063) | `--vecinos` | Un robo de noche y la partida que sale | Deseable (fuera si aprieta) |
+| Una vida y charlas M2 (0053, 0070) | `--modo vida`, `llevar` | Tercera persona, quien se acerca y habla, respuestas | Sí (ligera) |
+
+### 2.3 El común en la demo
+
+**Imprescindible:**
+- Cámara libre desde arriba sobre el relieve real (§5.3), con pausa, tres velocidades y «hasta el próximo aviso».
+- **Seleccionar** una persona, una casa, una obra, una zona o un rebaño con el ratón y ver su ficha.
+- **Barra de arriba** (estación, año, hora y tiempo en palabras; gente; comida en horquilla; próxima asamblea; rango y prestigio) y **avisos** a la derecha que llevan la cámara a su sitio (`menus.md` §4.1).
+- **Asamblea** cada estación: sondear, proponer (hasta 3), insistir; resultado casa por casa con su razón (0028).
+- **Despensa** con el semáforo por casa (E1).
+- **Zonas y encargos**: marcar zona en el suelo, sugerir, encargar a alguien (con su «no» y su razón).
+- **Quemar** un trozo del monte (orden 720) y ver la quema.
+- **Llevar** (Tab o doble clic): bajar a la persona y volver.
+- Guardar y cargar.
+
+**Deseable:** «Mandar» e «Imponer»; la vista por capas (Z: sin techos) para ver dentro de las cabañas; el mapa de la comarca (M) con la lámina ilustrada de Xoán; la crónica (R); el códice (L) con 5–10 entradas.
+
+**Fuera:** el libro de planos (trazar obras), la campaña y sus objetivos, el comercio, la guerra.
+
+### 2.4 Una vida en la demo
+
+**Imprescindible (versión ligera, P1029):**
+- Elegir a la persona al empezar, de una lista con su retrato, su casa y una línea («Camala, 23 años, casa de Boutius; muele y teje»).
+- **Tercera persona**: andar (WASD), correr, mirar; el nombre y el parentesco al mirar a alguien (P53).
+- **La rueda (Q)**: seguir con la tarea (F), hacer otra cosa, ir a…, hablar con…, dormir; lo que hoy hace `galsim_texto --modo vida` (`menus.md` §5.2).
+- **Quien se acerca y habla** (suceso 32 y charlas M2): la frase sale como subtítulo con su retrato y las respuestas en 2–3 botones.
+- El tiempo de Una vida: 1 h de juego = 4 min; la tarea larga, a ×3 en tercera persona hasta que pasa algo (`modos-de-juego.md`).
+
+**Deseable:** primera persona (V) con las manos; la ficha «Tú» (I) con lo que sientes, sabes y lo de hoy, en papel.
+
+**Fuera:** coger y dejar objetos con la mano, el inventario real (`objetos-e-inventario.md`), pedir u ofrecer tratos, la persona propia personalizada (S6).
+
+### 2.5 Qué se ve: la escena
+
+| Elemento | Imprescindible | Deseable |
+|---|---|---|
+| Relieve | El fino (2 × 2 km) con capas de suelo (hierba, tierra pisada, barro, roca, brezal) y la comarca hasta el horizonte con bruma | El Landscape definitivo (§3.5 de `tareas-pc.md`) |
+| Vegetación | Robledal aclarado con tocones, tojo, xesta, brezo, helecho, alisos en el río, campos pequeños; colocada por reglas (pendiente, altura, distancia al río, uso de la simulación) | Hierba y matorral que se mueven con el viento del día |
+| Estaciones | Cuatro estados de la vegetación y de los campos (biblia §3.2): brote, verde, siega y rastrojo, invierno pardo; luz y altura del sol del día | Los 12 meses con su floración |
+| Tiempo | Sol, nubes, lluvia y niebla del día del núcleo (`weather.hpp`); charcos y barro en otoño e invierno | Viento en el humo y la vegetación |
+| Castro año 1 | Cabañas de postes, barro y cubierta de brezo o paja según su avance; abrigos de varas; leñera, montón de piedra y tierra; cercados de ramas; humo por la paja | Interior de una cabaña con la puerta como única luz y humo bajo el cono (biblia §4.1) |
+| Alto do Castro | A 0,8 km al sur, como silueta de castro habitado (la madre) | Entrar en él |
+| Personas | 28–35 personas con cara, pelo y ropa de la biblia (dos armarios: hombre, mujer, niños), andando entre lugares y con su gesto | Ropa con desgaste por persona; heridas y embarazo visibles |
+| Animales | Vacas, ovejas, cabras y cerdos pequeños de la biblia, pastando y en el cercado | Perros; fauna salvaje lejana (corzo, jabalí) |
+| Fuego | Hogares, fuegos al aire libre y la quema del monte con humo | El fuego que salta a un tejado |
+| Sonido (Uxía) | Ambiente por estación y distancia de la cámara (0040 §5), pasos, hacha, molino, voces lejanas sin palabras | Instrumentos dentro del mundo (gaita como licencia) |
+
+**Base histórica:** el castro del año 1 es vegetal y está en obra: **no hay casas de piedra** ni calles empedradas ni decoración en piedra (biblia §4.2, Iria). Las casas de piedra que se asocian a los castros son posteriores y llegarán cuando la partida avance años; la demo enseña la piedra en el **montón** de la obra, en el zócalo de tierra y piedra y en los petroglifos del monte. Lo digo aquí porque el encargo hablaba de «casas de piedra»: **es una buena noticia para el calendario**, porque una cabaña de postes y barro se modela antes que un muro de piedra irregular (P1030).
+
+---
+
+## 3. Hitos
+
+Cinco paradas, cada una **vista o jugada por el director en su PC**, con criterios medibles. Fechas orientativas, contando las fiestas de Navidad y que el PC esté conectado al menos unas 25 horas a la semana (§6.1).
+
+**Reglas de medida en todos los hitos (P1031):**
+- **FPS:** 1080p, calidad alta, en el PC del hermano; **p95 del fotograma ≤ 33,3 ms** (0074) en **tres planos fijos**: A, la vista inicial del gestor (cabeceo −10°, horizonte a la vista); B, la croa a pie con todas las personas en pantalla; C, el interior de una cabaña con hogar y humo (desde U3). 1 800 fotogramas por plano con `CsvProfile`, como en §3.6 de `tareas-pc.md`. Se anotan también la media, el hilo del juego, la GPU y la memoria de vídeo (≤ 7 GB de 8).
+- **El núcleo** sigue en su hilo y fuera del fotograma (0041, 0045): coste por día ≤ 5 ms con todo encendido.
+- **Arranque:** de doble clic a jugar ≤ 60 s (la primera vez, con sombreadores, aparte).
+- **Iria:** la lista de anacronismos de la biblia §6 pasa en cada captura y vídeo antes de enseñarlo.
+
+### U0 · Hecho (19-12-2026): el relieve real con cajas y cilindros
+
+`Primera`: el relieve de Castrolandín, 13 cajas y 27 cilindros sobre el suelo; 4,40 ms de media y 4,71 ms de p95 (≈ 227 FPS).
+
+### U1 · «El castro de verdad» (viernes 8-1-2027) · se ve
+
+**Qué ve el director:** un vuelo de 1–2 minutos por Castrolandín en la mañana de un día de primavera y otro de otoño con lluvia, y la misma escena moviendo la cámara él mismo.
+
+**Criterios:**
+1. Suelo hasta el horizonte en todas las direcciones, sin franja azul ni rendija en el borde del recorte (§3.7); al oeste-suroeste, el valle del Umia hasta la ría, casi borrado por la bruma.
+2. El relieve fino con **al menos 5 capas de suelo** pintadas por reglas (hierba, tierra pisada en la croa y los caminos, barro, roca, brezal) y la ortofoto o máscaras del IGN como guía.
+3. **Vegetación colocada por reglas** con al menos 8 de las 12 especies de la biblia (§3.1); ninguna especie de la lista prohibida (§6: eucalipto, pino, castaño…).
+4. Las 13 cabañas del núcleo como **cabañas de verdad** (las de Blender de los renders, exportadas) en su solar real, con su estado de obra en 4 pasos (postes, entramado, barro, cubierta).
+5. Las personas, aún sin cara: figuras de Blender de la biblia (hombre, mujer, niño) con andar y estar de pie, en sus lugares según la agenda.
+6. Cámara del gestor con WASD, rueda, Q/E y límites de altura (§5.3).
+7. Ciclo del día (sol y SkyLight) y tiempo del día leído del núcleo: al menos sol, nublado y lluvia.
+8. **FPS:** planos A y B con p95 ≤ 33,3 ms.
+
+### U2 · «La gente con su día» (viernes 29-1-2027) · se ve y se toca
+
+**Qué hace el director:** deja correr el tiempo a ×1, ×2 y ×3; pincha en personas y cabañas y lee sus fichas; ve una mañana entera de la croa.
+
+**Criterios:**
+1. **Interfaz C ampliada** (§5.1, bloques 1–3) y leída por la capa sin tocar el núcleo en el fotograma.
+2. **Cada persona va andando a su lugar** por caminos sobre el relieve (no en línea recta por el aire) y llega a tiempo en ×1: en 20 días de prueba, ≥ 95 % de las personas están en el lugar de su franja a los 2 minutos de juego de empezarla (a ×2–×3, ver P1036).
+3. **12 gestos de la agenda** como mínimo (moler, acarrear, cavar o arar, segar, cuidar el ganado, cortar leña, amasar barro, poner postes, cuidar a un niño, comer, sentarse junto al fuego, dormir); cada actividad de `actividades.json` tiene un gesto o el de «trabajar» genérico, y ninguna persona se queda en la pose de referencia.
+4. **Primeras caras MetaHuman** (si la licencia está leída y anotada, §4.2): al menos 6 personas distintas, con la estatura de la biblia (155 y 163 cm de media) y ropa provisional.
+5. **Selección:** clic en persona, cabaña, obra o rebaño abre su ficha en ≤ 0,2 s; doble clic en persona centra la cámara.
+6. **Barra de arriba y avisos** (`menus.md` §4.1) con las frases del texto; un aviso pulsado lleva la cámara a su sitio.
+7. Velocidades: pausa, ×1, ×2, ×3 y «hasta el próximo aviso».
+8. **FPS:** A y B con p95 ≤ 33,3 ms con las 28 personas animadas.
+
+### U3 · «El común se juega» (viernes 19-2-2027) · se juega
+
+**Qué hace el director:** juega de la primavera al otoño en El común: una asamblea, encargos, zonas, la siega y la despensa.
+
+**Criterios:**
+1. **Asamblea** completa en su ventana: catálogo de la estación, sondear (de solo lectura), proponer hasta 3, insistir con su coste escrito, resultado casa por casa con la razón; la gente se junta en la croa mientras dura.
+2. **Despensa** con el semáforo por casa y la línea de lo que falta (E1).
+3. **Zonas:** marcar una zona sobre el suelo, ver quién va hoy y por qué no; **encargo** a una persona que puede decir que no, con su razón.
+4. **Estaciones:** la vegetación y los campos cambian en al menos 4 estados; el campo sembrado, crecido, segado y en rastrojo se ve.
+5. **Guardar y cargar** desde la pausa: misma huella del núcleo tras cargar (la prueba `texto_guardar` en Unreal).
+6. **Plano C** (interior con hogar, humo y Lumen) con p95 ≤ 33,3 ms; A y B siguen en verde.
+7. **Una partida de prueba** de 6 meses de juego sin cuelgues ni errores de `LogGalSim`, con las mismas órdenes repetidas dos veces ⇒ misma huella (repetición, ADR 0027).
+
+### U4 · «Una vida» (viernes 12-3-2027) · se juega
+
+**Qué hace el director:** empieza una partida en Una vida como una persona del grupo, vive una semana, habla con quien se le acerca; y en El común baja a una persona y vuelve.
+
+**Criterios:**
+1. **Cambio entre organizador e individuo** (H1.10): Tab baja a la persona en ≤ 1 s de corte (más un vuelo de 2–3 s que se puede saltar) **sin pausar la simulación**; la persona sigue sujeta a las mismas reglas.
+2. Tercera persona con WASD, correr y mirar; **la rueda (Q)** con sus 7 sectores; seguir con la tarea (F) acelera hasta que pasa algo.
+3. **Charlas** (M2): quien se acerca habla con subtítulo y retrato; 2–3 respuestas; la respuesta queda en el registro y cambia lo que dice el parte. Las frases son las del texto, revisadas por Iria (P1034).
+4. Ninguna charla corta más de lo que pide el ritmo del texto (CH1–CH12 de `galsim_life_criteria --charla` siguen cumpliendo).
+5. **Todas las personas con cara MetaHuman** y la ropa de la biblia (dos armarios: hombre y mujer adultos, niños), con LOD para que el plano B no pase de su presupuesto.
+6. **FPS:** A, B y C en verde, y un plano D nuevo: tercera persona en la croa a la hora de comer (todas las personas cerca).
+
+### U5 · «La demo bonita» (viernes 2-4-2027) · se juega entera
+
+**Qué hace el director:** abre `Lethes.exe` con doble clic desde el inicio con la portada a sangre (0072 §10), elige modo y juega un año.
+
+**Criterios:**
+1. **Paquete** del juego (sin editor) que arranca en ≤ 60 s.
+2. Menús: inicio (portada a sangre, sin la cinta de Alto do Castro), elegir modo y persona, pausa, guardar, cargar, opciones mínimas (resolución, calidad, volumen), con el estilo del mapa (0072).
+3. **Un año entero** jugado sin cuelgues en 5 partidas de prueba (2 en Una vida), con la quema de febrero vista y la asamblea de las cuatro estaciones.
+4. **Sonido** por estación y distancia de la cámara (0040 §5): 4 lechos de ambiente y al menos 20 fuentes sueltas.
+5. **Pase de anacronismos** de Iria sobre un vídeo de 10 minutos y 20 capturas: ningún veto pendiente.
+6. **Pase de QA** (Uxía como jugadora): ningún fallo crítico; los importantes, con arreglo o en la lista de la siguiente versión.
+7. **FPS:** los cuatro planos en verde y un recorrido grabado de 10 minutos con p95 ≤ 33,3 ms.
+8. Guía de la demo para el director (`docs/demos/unreal-v1.md`): qué hacer en 10 pasos y en qué fijarse.
+
+---
+
+## 4. Estrategia de arte (con lo que ha escrito Xoán; su postura, pendiente)
+
+### 4.1 Regla general
+
+**Lo genérico, de bibliotecas gratuitas; lo de la época, nuestro; nada comprado sin el visto bueno del director.** Es la regla de la biblia visual §5.1–5.2: solo CC0, CC BY con atribución, la licencia de Fab leída el día de la descarga y anotada en `docs/licencias.md`, o material propio; nada de otros juegos. Lo de pago se propone con su coste y su alternativa gratuita.
+
+### 4.2 Pieza a pieza
+
+| Pieza | De dónde sale | Licencia (estado) | Coste | Revisa Iria |
+|---|---|---|---|---|
+| Relieve fino y comarca | MDT05, MDT25 y MDT200 del IGN | CC BY 4.0 (**verificada**, en `licencias.md`) | 0 | No |
+| Guía del suelo | Ortofoto PNOA del IGN y máscaras propias (pendiente, altura, río) | CC BY 4.0 (la de los renders de ADR 0013; **comprobar que está anotada** como recurso del juego, no solo de los renders) | 0 | Uso del suelo del 300 a. C. |
+| Materiales de suelo (tierra, barro, hierba, roca, brezal) | Megascans en Fab; alternativa, Poly Haven o ambientCG | Megascans: según la prensa de noviembre de 2026, **gratis otra vez y para siempre**, con la licencia estándar de Fab, que permite cualquier motor (**por verificar** en fab.com desde el PC: desde la nube no abre). Poly Haven y ambientCG: CC0 (**conocida; anotarla** al bajar el primer recurso) | 0 | La roca: granitoide del Grupo de Lage (no mármol ni basalto) |
+| Vegetación | Megascans y Megaplants (Unreal 5.7 en adelante) **solo por especie** de la biblia §3.1; lo que falte, propio en Blender (como en los renders) | Megascans: ver arriba. Megaplants: **por verificar** licencia y especies | 0 | **Sí, cada especie** (una planta «parecida» de otro continente es un anacronismo) |
+| Cabañas del año 1, abrigos, cercados, leñera, montón | **Propias**: la escena procedural de Blender de los renders (`tools/render/`), exportada a FBX o glTF con sus 4 estados de obra | Propia | 0 | **Sí** (postes, barro, brezo o paja de escanda o cebada, nunca centeno; sin piedra labrada) |
+| Texturas de paja, barro, madera | Megascans o Poly Haven; o propias | Ver arriba | 0 | El color de la paja nueva y vieja |
+| Personas: cara, cuerpo y pelo | **MetaHuman** (dentro de Unreal desde la 5.6) | Según la prensa (junio de 2025) y la página de MetaHuman, desde la 5.6 se rige por el **EULA de Unreal**: gratis por debajo de 1 M$ de ingresos y usable en cualquier motor (**por verificar** en el texto del EULA: `metahuman.com` pide sesión y `unrealengine.com` no abre desde la nube) | 0 | **Sí:** caras del Noroeste (0014 §4), pelo largo en todos, sin tatuajes ni pintura |
+| Ropa | **Propia** en Blender con simulación de tela, según las 11 fichas de la biblia §2.5 | Propia | 0; o **Marvelous Designer** (unos 40–50 € al mes, **por verificar**), 1–2 meses | **Sí:** lana basta, colores apagados, sayo y túnica corta, vestido largo y manto; sin lino blanco ni pantalones |
+| Locomoción (andar, correr, girar, estar) | **Game Animation Sample** de Epic (motion matching, esqueleto compatible con MetaHuman) | Contenido de Epic para proyectos de Unreal (**por verificar** el texto) | 0 | No |
+| Gestos de la época (moler, hilar, segar, cavar, acarrear, poner postes, amasar barro…) | **Propios**: a mano en Blender con referencias, o grabados en vídeo y pasados por una herramienta de captura con cámara (Rokoko Vision, Move One, Cascadeur; **todas por verificar** licencia y si piden cuenta) | Propia | 0; o **packs de Fab** de «campesino medieval» adaptados (unos 20–80 € cada uno, **por verificar**) | **Sí, cada gesto** (moler de rodillas en el molino de vaivén; siega con hoz, no guadaña) |
+| Animales | **Propios** (vaca, oveja, cerdo, cabra ya modelados en Blender, `animales-300ac.jpg`) con 4–6 animaciones; o un pack de Fab escalado y retocado (**por verificar**; 30–60 €) | Propia o Fab | 0–60 € | **Sí:** tamaños de la biblia (vacas de 1,08 m, ovejas de 50 cm de colores mezclados, cerdos con aire de jabalí); sin cencerros |
+| Objetos (molino, telar, vasijas, hoz, hacha, cestos, pieles) | **Propios** en Blender (biblia §5.3, ya empezados) | Propia | 0 | **Sí** (cerámica a mano y oscura; hierro poco y cuidado) |
+| Fuego, humo, lluvia | Niagara y niebla volumétrica de Unreal | Incluido | 0 | El humo por la paja, no por chimenea |
+| Cielo y clima | SkyAtmosphere y nubes volumétricas de Unreal, gobernados por el tiempo del núcleo | Incluido; alternativa de pago, Ultra Dynamic Sky (**por verificar**, unos 30–100 €) | 0 | No |
+| Interfaz | **Propia**: los motivos y papeles de la maqueta v11 (`motivos.py`, SVG procedural) como texturas | Propia | 0 | **Sí** (ya revisados; licencia de piedra y oro, 0072 §9) |
+| Sonido | Uxía: grabaciones CC0 y CC BY de Freesound y propias | Leídas una a una (`docs/audio/fuentes.md`); falta la cuenta de Freesound del director (§6 de `tareas-pc.md`) | 0 | Sí (lo hace ya con Uxía) |
+| Piedra real del cerro (deseable) | Fotogrametría propia en Castrolandín (200–400 fotos con el móvil; biblia §5.4) | Propia | 0 (un viaje a Cuntis) | No |
+
+### 4.3 Qué habría que comprar (nada es imprescindible)
+
+| Compra | Para qué | Coste aproximado | Alternativa gratis | Cuánto ahorra (mi estimación) |
+|---|---|---|---|---|
+| **16 GB más de memoria** para el PC (32 GB en total) | El editor con MetaHuman, la vegetación y la compilación a la vez no caben bien en 16 GB: cada cuelgue o compilación lenta es una sesión perdida | 50–100 € (**por verificar**: la memoria ha subido mucho en 2026) | Trabajar con menos cosas abiertas y escenas por partes | 1–2 semanas, y menos sustos |
+| SSD de 1 TB en vez de 500 GB | Unreal 5.9 (≈ 37 GB), su caché (20–50 GB), Megascans y MetaHuman (50–150 GB) y los paquetes de prueba | 20–40 € más que el de 500 GB (**por verificar**) | 500 GB alcanzan para la demo si se limpia la caché | Nada en la demo; evita quedarse sin sitio después |
+| Packs de animación de Fab (2–3) | Gestos de trabajo y de estar que retocamos a la época | 50–150 € | Hacerlos a mano en Blender o con vídeo | 2–3 semanas |
+| Marvelous Designer (1–2 meses) | Ropa de lana con caída realista | 40–100 € | Tela simulada en Blender | 1 semana |
+| Ultra Dynamic Sky | Cielo, lluvia y estaciones listos | 30–100 € | Lo de Unreal, configurado por nosotros | Unos días |
+
+**Mi recomendación (pregunta 41):** **un presupuesto único de hasta 300 €**, gastado solo en lo que el estudio justifique pieza a pieza con su alternativa, empezando por la memoria y las animaciones. Con 0 € la demo sale igual de bonita, pero unas 3–4 semanas más tarde, casi todo en gestos y ropa.
+
+### 4.4 Qué hacemos nosotros (y dónde)
+
+- **En la nube (Xoán, Blender):** cabañas en 4 estados, abrigos, cercados, leñera, objetos, animales, ropa según las fichas, máscaras de vegetación desde el MDT, láminas de estación para fijar colores antes de Unreal, y las texturas de la interfaz. Todo exportado a FBX o glTF con un script que lo deja listo para importar en el PC.
+- **En el PC (Antía y Xoán por turnos):** importar por script (como `primera_nivel.py`), MetaHuman, Megascans, PCG de la vegetación, Lumen, materiales, animaciones y medir los FPS.
+- **Gestos:** se graban en vídeo de referencia (puede hacerlo cualquiera en casa: moler de rodillas, segar, acarrear un haz) y se pasan a animación. Es lo más lento y lo único que el director o alguien cercano puede adelantar con su móvil (§6.6).
+
+### 4.5 Lo que revisa Iria, por hito
+
+| Hito | Qué revisa |
+|---|---|
+| U1 | Especies y su reparto; cabañas del año 1 y su obra; uso del suelo; Alto do Castro en el 300 a. C. (qué silueta tenía: **pregunta para Iria**) |
+| U2 | Gestos de trabajo; caras y estaturas; la ropa provisional (que no se cuele nada de la lista §6) |
+| U3 | Campos y estaciones; ganado; la asamblea en la croa (quién va, dónde se ponen) |
+| U4 | Ropa definitiva por persona; las charlas en pantalla (mismas frases revisadas) |
+| U5 | Pase completo de anacronismos y el pie de cada captura («reconstrucción»); códice de la demo |
+
+---
+
+## 5. Interfaz y trabajo técnico
+
+### 5.1 Ampliar la interfaz C (estimación de Roi, pendiente de Antía)
+
+Hoy Unreal lee de cada persona su nombre, sexo, edad, casa, dónde duerme y su actividad, lugar y obra por franja, y de cada obra su estado (ADR 0045). Para la demo falta, en cinco bloques:
+
+| Bloque | Qué lee Unreal | Del núcleo | Hito |
+|---|---|---|---|
+| 1. El mundo del día | Tiempo del día (lluvia, viento, temperatura), estación, hora; estado de cada campo; trozos del monte y su etapa; sendas; leñera, montón y bellota por casa; rebaño por casa y dónde pasta | `weather.hpp`, `MountainSystem`, `ZonesSystem`, `FoodSystem::herd_view` | U1–U2 |
+| 2. Las personas | Necesidades en palabras (cansancio, hambre, frío, mojada, en cama), heridas, quién cuida a cada niño, oficios | `NeedsSystem`, `AgendaSystem::minder_of`, `SkillsSystem` | U2 |
+| 3. Los textos | Las frases del parte, los avisos con su causa, las fichas y los paneles **tal como los escribe el texto** (puente de textos, P1034) | `galsim_text` | U2 |
+| 4. El común | Asamblea (catálogo, sondeo, votación, razones), despensa con su semáforo, zonas y encargos con sus «no», prestigio y rango; enviar sus órdenes | `AssemblySystem`, `larder`, `ZonesSystem`, `PrestigeSystem`, `submit_order` (ya existe) | U3 |
+| 5. Una vida | Quién se acerca y qué dice, las respuestas posibles, el día vivido por delante en una copia (ADR 0050), órdenes 600–607 | `LifeSystem`, `TextGame` | U4 |
+
+**La clave técnica que propongo a Antía (P1034):** que el hilo de Unreal no lleve un `galsim_world` suelto, sino **lo mismo que lleva `galsim_texto`** (el `TextGame`: la copia del día de Una vida, las órdenes, los textos revisados por Iria, guardar y cargar), con una interfaz C encima. Así Unreal no repite ninguna regla, cada frase ya revisada sale igual en las dos versiones y las pruebas del texto valen para Unreal. Si Antía ve que el `TextGame` no se presta (por cómo escribe en la consola), la alternativa es sacar de él una capa común sin consola. **Es su decisión técnica.**
+
+### 5.2 Lo demás del trabajo técnico (estimación de Roi en semanas de una persona; pendiente de Antía)
+
+| Trabajo | Qué es | Semanas (mi estimación) | Hito |
+|---|---|---|---|
+| Interfaz C, bloques 1–5 | §5.1, con pruebas en la nube como `c_frontend_sequence` | 2–3 | U1–U4 |
+| Lugares sobre el terreno | Tabla de datos con un punto o un área sobre el relieve real para cada lugar de la agenda (casa, croa, campos, pasto, bosque, río, fuera) y cada sitio de las zonas, más los caminos; la hacen Xoán y Roi con Iria y la lee Unreal (P1035) | 0,5 | U1 |
+| Personas que andan | Navegación sobre la malla del relieve, caminos que salen del tránsito, llegar a tiempo; aceleración a ×2–×3 (P1036) | 1,5–2 | U2 |
+| Gestos | Tabla de actividad → gesto (datos), máquina de estados, objetos en la mano | 1–1,5 (más el arte) | U2–U4 |
+| Cámara del gestor y selección | §5.3; rayos de selección; seguir con la cámara | 1 | U1–U2 |
+| Interfaz del gestor | Barra, avisos, fichas, paneles de asamblea, despensa, zonas y encargos, con el estilo de 0051 y 0072 | 3 | U2–U3 |
+| Estaciones y tiempo | Parámetros de los materiales de vegetación y campos según el mes y el tiempo del día; lluvia, charcos, niebla | 1 (con Xoán) | U1–U3 |
+| Una vida | Personaje en tercera persona, rueda, charlas en pantalla, cambio de vista sin pausar | 2–3 | U4 |
+| Menús, guardar y cargar, paquete | Inicio, pausa, opciones, partidas guardadas, empaquetar | 1–1,5 | U3–U5 |
+| Medidas y arreglos de rendimiento | LOD de MetaHuman, vegetación lejana, Lumen en interiores | 1 | todos |
+| **Total** | | **14–18 semanas de programación** | |
+
+**Lectura:** con Antía casi a tiempo completo en Unreal y Xoán en paralelo con el arte, encaja en las 15 semanas del plan; si Antía reparte su tiempo con el núcleo, se va a mayo o junio (pregunta 43).
+
+### 5.3 Controles, cámara y selección (P1032, P1033)
+
+- **Cámara del gestor:** WASD y flechas para moverse, rueda para acercar, Q/E para girar, botón central para orbitar, Mayús rápida; **altura de 5 a 400 m** sobre el suelo y cabeceo de −8° a −70°; **empieza con −10°** para que el horizonte entre en el primer plano (idea de Xoán, `comarca-inicio.jpg`). No atraviesa el suelo ni sale del recorte de 2 × 2 km.
+- **Selección:** clic izquierdo, ficha; doble clic en una persona, llevarla; clic derecho, menú corto (llevar, ficha, seguir con la cámara, ¿qué se sabe?); **no hay clic derecho para mandar** (`menus.md` §4.2).
+- **Atajos:** los de `menus.md` §12 (C castro, J asamblea, N zonas, R crónica, Tab llevar, Espacio pausa, 1–4 velocidades, F5/F9).
+- **Una vida:** WASD, Mayús, E hablar o usar, Q la rueda, F seguir con la tarea, Tab subir (en El común), V primera persona (deseable).
+
+### 5.4 Pantallas: cuáles pasan a la demo (P1037)
+
+| Pantalla (`menus.md`) | Demo | Cómo |
+|---|---|---|
+| S0 arranque, S1 inicio | **Sí** | Portada a sangre con el menú en papel a la izquierda (0072 §10), sin la cinta de Alto do Castro; solo Nueva partida, Continuar, Cargar, Opciones, Salir |
+| S2–S3 campañas, S20 tutorial | No | La campaña está aparcada (0040 §3); en su lugar, ayudas de una línea la primera vez que se abre cada panel |
+| S4 ajustes | **Mínima** | Modo (El común o Una vida) y semilla; época, lugar y dificultad fijos (300 a. C., Castrolandín) |
+| S5 ¿quién eres tú? | **Sí** (Una vida) | Lista del grupo con retrato y una línea |
+| S6 personalizar | No | Fuera de la demo |
+| S7 estampa de carga | **Sí** | Una lámina de los renders de Xoán y 3–5 líneas |
+| S8 gestor | **Sí** | Barra, avisos, ficha, botones Castro (Casas, Despensa, Gente, Ganado), Asamblea, Zonas, Monte (dentro de Zonas), Crónica (deseable), Mapa (deseable, la lámina ilustrada), Llevar |
+| S9 persona | **Sí** (ligera) | Nombre al mirar, línea de la franja, rueda, subtítulos de las charlas |
+| S10 pausa | **Sí** | Con el estilo del mapa (0072) |
+| S11–S12 guardar y cargar | **Sí** | Lista de partidas con fecha de juego y lámina |
+| S13 opciones | **Mínima** | Resolución, calidad, volumen, densidad de la interfaz |
+| S14 códice | Deseable | 5–10 entradas de lo que se ve en la demo (cabaña del año 1, quema, asamblea, ganado) |
+| S15–S17 historia y finales | No | Sin campaña |
+| S18 ¿con quién sigues? | Deseable | Solo si muere tu persona en Una vida (raro en un año) |
+| S19 confirmar salida | **Sí** | |
+| «Tú» (I), vista por capas (Z), mapa de la persona | Deseable | «Tú» sin inventario; Z con «sin techos» |
+
+**Estilo:** «cine limpio» para jugar (0051) y papel con el encuadre del mapa para menús, pausa, fichas largas y Una vida (0072). Las maquetas aprobadas (v11) son la referencia; Xoán pasa sus piezas (motivos, papeles, iconos) a texturas para la interfaz de Unreal.
+
+---
+
+## 6. Qué acelera el trabajo
+
+Sin créditos de pago (0065): **lo que manda es el uso semanal del estudio y las horas del PC conectado**. Lo que hay en la nube (diseño, núcleo, arte en Blender, sonido, revisión histórica) no necesita el PC; lo de Unreal, sí.
+
+| # | Qué | Efecto (mi estimación, sin medir) | Quién |
+|---|---|---|---|
+| 6.1 | **Horas con el PC conectado** (encendido, Remote Control abierto) | Es el cuello de botella de Unreal. Con ≥ 25 h por semana (noches incluidas) el plan aguanta; con solo los fines de semana, **+4 a +6 semanas** (mayo) | Director |
+| 6.2 | **Permisos** (archivo de §3.8 de `tareas-pc.md`) | Sin él, cada orden en el PC espera a que alguien la apruebe: de noche no se avanza. Con él, el estudio trabaja de noche. **De 1 a 3 semanas** sobre el total | Director (2 minutos) |
+| 6.3 | **16 GB más de memoria** | Menos cuelgues y esperas con MetaHuman y la vegetación. **1–2 semanas**. Propongo medirlo en U1: si el editor pasa de 14 GB, se compra | Director |
+| 6.4 | SSD de 500 GB | Evita quedarse sin disco (hoy hay unos 110–180 GB libres) y deja instalar Megascans y MetaHuman sin borrar nada. **No acelera, desbloquea**; de 1 TB si cuesta poco más | Director (ya lo va a comprar) |
+| 6.5 | **Presupuesto de arte** (hasta 300 €) | **3–4 semanas** menos, sobre todo en gestos y ropa (§4.3) | Director |
+| 6.6 | **Vídeos de gestos** con el móvil (moler de rodillas, segar con hoz, acarrear un haz, amasar barro; 10–20 s cada uno, con ropa holgada) | Referencia real para animar; **1 semana**. Opcional | Director o alguien cercano |
+| 6.7 | **Paralelizar:** Antía en el PC (Unreal) y Xoán en la nube (Blender) a la vez; Uxía e Iria en tandas cortas | Es lo que ya supone el plan. Más de dos departamentos a la vez gasta el uso semanal más deprisa y no hay dos sesiones a la vez en el PC | Breogán |
+| 6.8 | **El núcleo, solo lo que pida la demo** (pregunta 43) | Antía casi entera en Unreal: **sin esto, la demo se va a mayo o junio** | Director |
+
+---
+
+## 7. Interacción con otros sistemas y departamentos
+
+### 7.1 Con el núcleo
+
+La demo **no cambia ninguna regla**: Unreal solo lee y envía órdenes (ADR 0022, 0045). Lo que la demo pide al núcleo en estos meses: la interfaz C (§5.1), la E2 de la despensa si se quiere la leche y la carne contadas (deseable), y los arreglos que salgan de jugar (QA). M2b, la 4b de los conflictos y el comercio esperan si la pregunta 43 va con la ★.
+
+### 7.2 Con el tiempo continuo (pregunta 6)
+
+El texto para por estaciones; en Unreal el tiempo corre. Lo diseñado (`menus.md` §4.2–4.4): **el tiempo corre**, la asamblea y los dilemas llegan como avisos que paran solo si son graves o si el jugador quiere, y la asamblea de cada estación para. Es la pregunta 6 de `pendientes.md`, que dejamos para después de la demo en texto; como el director juega en Unreal, se le hace ahora.
+
+### 7.3 Con la velocidad
+
+A ×3 un día dura 3 segundos: nadie puede andar de casa al campo en ese tiempo sin parecer un dibujo acelerado. **P1036:** a ×1 se ve todo andando; a ×2 y ×3 la gente que va lejos se funde por el camino (aparece en su lugar con un fundido corto) y la que trabaja hace su gesto a velocidad normal; en «hasta el próximo aviso» solo se mueve el sol. Sin medir: se mide en U2 que nadie «patine».
+
+### 7.4 Preguntas para Antía (en el tablón)
+
+1. ¿Te parece bien que el hilo de Unreal lleve el `TextGame` (o una capa común sin consola) en vez de un `galsim_world` suelto (§5.1)?
+2. Tu estimación de la tabla §5.2, por filas: ¿dónde me quedo corto?
+3. ¿La interfaz C se amplía con funciones de lectura por sistema (como hasta ahora) o con una foto del día en una sola estructura?
+4. ¿Navegación con NavMesh sobre la malla del relieve, o caminos propios entre los lugares (P1035)?
+5. ¿Qué necesitas del PC por semana para el plan (horas, y si de noche sirve)?
+
+---
+
+## 8. Métricas para comprobarlo
+
+| Código | Qué se mide | Objetivo | Cómo |
+|---|---|---|---|
+| DU1 | p95 del fotograma en los planos A–D | ≤ 33,3 ms | `CsvProfile Frames=1800` por plano |
+| DU2 | Memoria de vídeo y RAM del juego | ≤ 7 GB y ≤ 12 GB | `stat memory`, administrador de tareas |
+| DU3 | Personas en su lugar a tiempo (×1) | ≥ 95 % a los 2 min de juego de empezar la franja | Registro de la capa frente a `galsim_world_agenda` |
+| DU4 | Actividades con gesto propio | ≥ 12 en U2; todas las de la demo en U5 (o «trabajar») | Tabla de gestos frente a `actividades.json` |
+| DU5 | Cambio de vista | ≤ 1 s sin pausar (más el vuelo saltable) | Cronómetro en el registro |
+| DU6 | Repetición | Mismas órdenes ⇒ misma huella | Prueba de repetición en Unreal (ADR 0027) |
+| DU7 | Guardar y cargar | Misma huella tras cargar | Como `texto_guardar` |
+| DU8 | Estabilidad | 5 años de juego sin cuelgues ni errores de `LogGalSim` | Partida automática a ×3 de noche |
+| DU9 | Ritmo de Una vida | CH1–CH12 y CT7–CT24 cumplen igual que en el texto | `galsim_life_criteria --charla` (no cambia: es el núcleo) |
+| DU10 | Anacronismos | 0 vetos de Iria en U5 | Biblia §6 sobre capturas y vídeo |
+| DU11 | Primer minuto (propuesta) | El director, sin ayuda, abre una ficha, deja correr el tiempo y baja a una persona en ≤ 3 minutos | Prueba con Uxía como jugadora y luego con el director |
+
+---
+
+## 9. Riesgos
+
+1. **Las personas.** MetaHuman con 28–35 personas, ropa propia y 8 GB de vídeo puede no caber en el plano B. Mitigación: LOD agresivo en la vista del gestor, figuras simplificadas lejos, medir en U2 con 6 caras antes de hacer 30.
+2. **Los gestos de la época** no existen en ninguna biblioteca. Mitigación: genérico de «trabajar» para lo que falte, vídeos de referencia (§6.6), packs adaptados si hay presupuesto.
+3. **Licencias sin leer** (Megascans, Megaplants, MetaHuman, Game Animation Sample, herramientas de captura). Mitigación: nada se descarga sin leer el texto en el PC y anotarlo en `licencias.md` (biblia §5.2); si una falla, hay alternativa propia o CC0 en cada fila de §4.2.
+4. **El PC es del hermano** y no siempre está: el calendario depende de §6.1. Mitigación: el arte y la interfaz C avanzan en la nube; el PC se usa para integrar y medir.
+5. **El uso semanal sin créditos de pago.** Si se agota, se para (0065). Mitigación: dos departamentos a la vez como mucho, encargos acotados.
+6. **Una vida en primera persona** tienta a crecer (coger objetos, inventario, tratos). Mitigación: la versión ligera de §2.4 y todo lo demás como deseable.
+7. **Unreal y el núcleo divergen** si Unreal reescribe reglas para «verse bien». Mitigación: P1034 (los textos y las reglas salen del núcleo y del texto; Unreal solo dibuja).
+8. **Lumen en interiores** puede pasar del presupuesto. Mitigación: plano C medido desde U3; si no cabe, la luz del interior con un truco local (luces falsas de rebote).
+9. **Navegación sobre la malla del relieve** (no es Landscape): puede dar huecos. Mitigación: caminos propios entre lugares como plan B (§7.4, pregunta 4).
+10. **Expectativa:** «bonita» para el director es *Kingdom Come* (0014). La demo de abril será bonita en paisaje y luz; las personas estarán por debajo de *KCD II* de cerca. Se le dice así en cada hito, con capturas.
+
+---
+
+## 10. Preguntas para el director (en `pendientes.md`)
+
+Ronda 6, 40–43 (la 6 es la que dejamos para después de la demo en texto: como vas a jugar en Unreal, toca ahora).
+
+- **6. ¿El tiempo corre o se para por estaciones?** ★ a) corre con pausa y velocidades; la asamblea y lo grave paran.
+- **40. ¿Qué abarca la primera demo?** ★ a) un año en El común con «bajar a una persona» y Una vida ligera, en tercera persona.
+- **41. ¿Presupuesto de arte?** ★ b) hasta 300 €, pieza a pieza y justificada.
+- **42. ¿Cuántas horas puede estar el PC conectado, y la memoria?** ★ a) noches y fines de semana enchufado, y 16 GB más si en U1 se ve que hace falta.
+- **43. ¿Qué hace el núcleo mientras tanto?** ★ a) solo lo que pida la demo.
+
+---
+
+## 11. Provisionales de detalle (P1028–P1040)
+
+| P | Qué | Dónde se ve |
+|---|---|---|
+| P1028 | La demo empieza el día de la fundación (300 a. C., primavera) y su pulido se garantiza un año; se puede seguir jugando después | Toda la demo |
+| P1029 | Una vida ligera: tercera persona, rueda, charlas; sin objetos, inventario ni tratos | §2.4 |
+| P1030 | El castro del año 1 sin casas de piedra (biblia §4.2); la piedra, en el montón, el zócalo y los petroglifos | §2.5 |
+| P1031 | Reglas de medida: 1080p alta, p95 ≤ 33,3 ms en planos fijos A–D, 1 800 fotogramas, VRAM ≤ 7 GB, arranque ≤ 60 s | §3 |
+| P1032 | Cámara del gestor: 5–400 m, cabeceo −8° a −70°, empieza en −10°, dentro del recorte | §5.3 |
+| P1033 | Selección y atajos de `menus.md` §4.2 y §12, con N para Zonas y el monte dentro de Zonas | §5.3 |
+| P1034 | Unreal no repite reglas ni frases: textos y lógica salen del núcleo y del texto (puente de textos; propuesta técnica para Antía) | §5.1 |
+| P1035 | Lugares de la agenda y sitios de las zonas como datos sobre el relieve real (punto o área y caminos), revisados por Iria | §5.2 |
+| P1036 | A ×2–×3 la gente que va lejos se funde por el camino; el gesto, a velocidad normal; en «hasta el próximo aviso» solo se mueve el sol | §7.3 |
+| P1037 | Pantallas de la demo: las de §5.4; sin campaña ni tutorial, con ayudas de una línea la primera vez | §5.4 |
+| P1038 | Estaciones en 4 estados de vegetación y campos en la demo; los 12 meses, deseable | §2.5 |
+| P1039 | Sonido en la demo: 4 lechos por estación y ≥ 20 fuentes, con alcance por distancia de cámara (Uxía) | U5 |
+| P1040 | Cada hito se entrega con una guía corta para el director (qué hacer, en qué fijarse) y un vídeo de 1–2 minutos | §3 |
+
+---
+
+## Fuentes de las licencias (consultadas el 19-12-2026 desde la nube; ninguna es el texto oficial)
+
+- Megascans gratis otra vez: [CG Channel, 11-2026](https://cgchannel.com/2026/11/epic-has-made-megascans-free-again-for-good-this-time), [Digital Production, 13-11-2026](https://digitalproduction.com/2026/11/13/quixel-megascans-free-again), [80.lv](https://80.lv/articles/entire-quixel-megascans-library-now-available-for-free/). **Falta leer** la licencia estándar de Fab en fab.com.
+- MetaHuman bajo el EULA de Unreal desde la 5.6: [CG Channel, 4-6-2025](https://www.cgchannel.com/2025/06/you-can-now-sell-metahumans-or-use-them-in-unity-or-godot/); la página oficial (`metahuman.com/license`) pide iniciar sesión y `unrealengine.com` no abre desde la nube. **Falta leer** el EULA en el PC.
