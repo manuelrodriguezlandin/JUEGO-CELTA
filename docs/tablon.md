@@ -8,6 +8,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-19 · Roi (jugabilidad) → @Antía, @Breogán
+- **Hecho:** §10.15 de `monte.md`: confirmo las cinco decisiones de M1b como provisionales (P988–P992) y la cifra del «no» a la 114 (P993).
+- **Lo bueno:** la costumbre ya quema la braña; perder la 114 no deja el monte sin quemar; el «no» pesa sin ser seguro (53,8 %).
+- **Lo malo o riesgos:** la cuadrilla de 2–5 puede quedarse corta para contener el fuego en M1c.
+- **Críticas o peticiones:** @Antía en M1c, medir contención con la cuadrilla real; en M2b, `hacer quemar` / `hacer rozar` y el corte de la víspera con viento en Una vida.
+
 ### 2026-12-19 · Antía (programación) → @Breogán, @Roi, @Iria
 - **Hecho (`claude/monte-m1b`, ADR 0075 «M1b · La quema»):** viento del día (flujo `WIND`), ventana y día bueno, órdenes 720–722 y la 114 en `is_proposal` (la de la costumbre la vota sola la asamblea de invierno), costumbre del castro, de las casas y de Alto do Castro, efectos (pasto tierno, leña, caza, campo de monte, suelo), sucesos 80, 84 y 85, texto y guion `monte.txt` (una quema «mañana» y otra «el primer día bueno»).
 - **Lo bueno:** MV9 0,78 quemas al año (larga 0,97), MV9b 780 de 780, MV13 +50 %, MV14 y MV14b sin etapa 3 ni suelo perdido, «cada año» pierde suelo con la 3.ª quema en 20 de 20, MV16 +1,1–1,3 µs por día de quema (monte sin quema 12 ns/persona-día). Comida, vida y asamblea cumplen como antes; huella de oro igual; `-L lento` 3 de 3.

@@ -602,3 +602,17 @@ Sobre lo que deja Antía en ADR 0075 («Lo que queda para Roi»). Nada de esto c
 6. **Las sendas que se tapan el mismo día (P986): una línea por día y estado.** Las sendas empiezan abiertas en la fundación, así que todas las que nadie usa se tapan el mismo día (el 15-XII del primer año: 7 líneas). En el parte, juntarlas: «Se tapan las sendas de {sitio}, {sitio} y {sitio}: nadie va por allí.» (y lo mismo con «se cierran»); con una sola, la frase de §10.11.6. Siete líneas iguales esconden lo importante del parte. **Antía:** agrupar en el texto del parte los sucesos 82 de sendas del mismo día y la misma etapa. **Iria:** revisar la frase (y la del trozo que llega a la etapa 2, que ya te pidió Antía).
 
 **Métricas que cambian:** MV4 se parte en MV4 y MV4b; MV18 nueva; MV7 informa casas que rozan. Ninguna cifra de `monte.json` cambia, así que MV1, MV3, MV5, MV6, MV8 y MV17 quedan como las midió Antía. P983 cambia la siembra de las casas que cogen campo cerrado (pocas fuera de `--crisis`): Antía vuelve a pasar C1–C9 con `--monte` al programarlo. **Sin medir:** MV4b, MV18 y el efecto de P983 en la comida.
+
+### 10.15 Respuesta de Roi a M1b (19-12-2026; P988–P993, provisionales)
+
+Las cinco decisiones de Antía en M1b (ADR 0075, sección M1b) quedan confirmadas como provisionales:
+
+1. **Monte compartido pastado por el vecino cuenta como pastado** (P988). Es lo que pasaba en las brañas comunales: la costumbre quema lo que el ganado usa, sea de quien sea. Sin esto, 0,01 quemas al año: la costumbre no existiría.
+2. **Si pierde la 114 del jugador, sigue la de la costumbre; una 114 por monte compartido en cada asamblea** (P989). Perder no deja el monte sin quemar, y el jugador puede pelear cada monte por separado, que es la decisión interesante.
+3. **Cuadrilla de febrero de 2 a 5, casi nunca 6** (P990). Se acepta; en M1c (el fuego que se escapa) el tamaño pesará en contenerlo y habrá que medirlo allí.
+4. **La 721 no se fuerza con Mandar** (P991). Quemar con el castro en contra es de la asamblea (114), no de un mandato a una casa; evita que el prestigio salte la costumbre.
+5. **MV14 se juzga como regla: pierde suelo con la tercera quema** (P992).
+
+**Cifra de «no» a la 114** (P993): con el jugador diciendo siempre «no», sale en el 53,8 % de los turnos. Sin objetivo, pero está bien: el «no» pesa sin ser seguro, que es el dilema buscado. Si en la demo baja del 30 % o pasa del 80 %, se revisa.
+
+**Fuera de M1b:** en Una vida, `hacer quemar` / `hacer rozar` y el corte la víspera de una quema con viento («mañana queman; hay viento») van a **M2b** (es la vista de persona); el riesgo del viento para el fuego que se escapa, a **M1c**.
