@@ -107,7 +107,7 @@ _Cómo leerlo: **Decidido** = lo aprobó el director (con su decisión). **Provi
 | Personas | 28–35 personas con cara, pelo y ropa de la biblia (dos armarios: hombre, mujer, niños), andando entre lugares y con su gesto | Ropa con desgaste por persona; heridas y embarazo visibles |
 | Animales | Vacas, ovejas, cabras y cerdos pequeños de la biblia, pastando y en el cercado | Perros; fauna salvaje lejana (corzo, jabalí) |
 | Fuego | Hogares, fuegos al aire libre y la quema del monte con humo | El fuego que salta a un tejado |
-| Sonido (Uxía) | Ambiente por estación y distancia de la cámara (0040 §5), pasos, hacha, molino, voces lejanas sin palabras | Instrumentos dentro del mundo (gaita como licencia) |
+| Sonido (Uxía) | Ambiente por estación y distancia de la cámara (0040 §5), pasos, hacha, molino (con marcador hasta grabarlo, ver «Sonido (Uxía)»), voces lejanas sin palabras | Instrumentos dentro del mundo (gaita como licencia): fuera de esta demo, no hay grabación libre |
 
 **Base histórica:** el castro del año 1 es vegetal y está en obra: **no hay casas de piedra** ni calles empedradas ni decoración en piedra (biblia §4.2, Iria). Las casas de piedra que se asocian a los castros son posteriores y llegarán cuando la partida avance años; la demo enseña la piedra en el **montón** de la obra, en el zócalo de tierra y piedra y en los petroglifos del monte. Lo digo aquí porque el encargo hablaba de «casas de piedra»: **es una buena noticia para el calendario**, porque una cabaña de postes y barro se modela antes que un muro de piedra irregular (P1030).
 
@@ -270,6 +270,22 @@ Cinco paradas, cada una **vista o jugada por el director en su PC**, con criteri
 **Licencias (lo que he podido comprobar el 19-12):** el resumen oficial de la **licencia estándar de Fab** (fab.com/eula, leído desde la nube) permite uso comercial, modificar, distribuir el juego con los recursos dentro y **usarlos con cualquier herramienta, no solo Unreal**; prohíbe revenderlos o redistribuirlos sueltos, y no obliga a citar. Falta, en el PC: que Megascans sea gratis (precio de cada pack), el EULA de Unreal para MetaHuman (unrealengine.com no abre desde la nube) y la del Game Animation Sample. **Consecuencia:** los recursos de Fab y MetaHuman **no se suben al repositorio** si es público (sería «redistribuirlos sueltos»): van fuera de git, como el relieve, con su lista exacta (nombre, id de Fab y fecha) en `licencias.md` para que otro PC los pueda bajar igual.
 
 **Ultra Dynamic Sky:** lo quito de las compras. El tiempo lo manda el núcleo (`weather.hpp`) y lo traducimos nosotros a SkyAtmosphere y nubes volumétricas; un cielo de pago trae su propio reloj y estaciones que habría que desmontar.
+
+### 4.7 Sonido (Uxía, 19-12-2026)
+
+**Veredicto:** el criterio de U5 (4 lechos por estación, ≥ 20 fuentes, alcance por distancia de cámara) es realista; lo que no lo es, es dejar todo el sonido para U5. Ya hay tres lechos mezclados (otoño, invierno, verano en `docs/audio/`) y 23 fuentes con licencia leída (`docs/audio/fuentes.md`); falta la primavera y la integración en Unreal.
+
+1. **Repartirlo por hitos** (poco trabajo del PC cada vez, casi todo por script de Python del editor: importar, clases, atenuación):
+   - **U1:** un lecho por estado del tiempo (calma, lluvia, viento) que siga el tiempo del núcleo, sin posición. El vuelo del director ya no es mudo, y es lo que más ambienta por menos.
+   - **U2:** las fuentes con sitio (hacha, cantería, ganado, río, hogar) atadas al gesto de la agenda, con la atenuación de `sonido.md` §14.6 y el oyente entre cámara y foco. Pasos solo en tierra y hierba.
+   - **U3:** el cuerno de la asamblea (P251, pendiente del visto bueno de Iria), la quema (`sonido.md` §16) y las mezclas `Pausa` e `Interior`.
+   - **U4:** el oyente en la cabeza en tercera persona y la franja de cerca (§14); las charlas, con subtítulo y **sin voz grabada** (0020: las voces se deciden en el pulido).
+   - **U5:** el lecho de primavera, las cuatro estaciones con su fundido, la mezcla final y medir voces (≤ 48, §7.2) y memoria (≤ 150 MB de audio cargado, provisional hasta que Antía fije el presupuesto).
+2. **Originales de Freesound** (`tareas-pc.md` §6): con la cuenta gratuita del director, antes de U2; sin ella, la demo suena con las vistas previas (128 kb/s), que valen para enseñar pero no para el juego final.
+3. **Lo que no existe con licencia libre:** molino de vaivén, lluvia sobre paja y murmullo de pueblo sin palabras. Hasta grabarlos (se propondrá al director en el pulido), van con marcador sintético señalado en `fuentes.md`, como permite 0040 §5. Si el director no quiere marcadores en la demo, el molino sale del criterio de U5.
+4. **Velocidades (P1036):** a ×2–×3 el sonido no se acelera; se espacian golpes y pasos (como mucho los de ×1 por minuto real) y el lecho sigue igual. En pausa, el mundo baja y se filtra sin cortarse (P254).
+5. **Nada que comprar para sonido** (pregunta 41): 0 € de los 300.
+6. **Iria revisa** en cada hito lo que suena con la biblia §6 y la lista de lo que nunca suena (`sonido.md` §1: sin gallinas, campanas ni cencerros; aves del robledal), igual que las capturas.
 
 ---
 
