@@ -29,6 +29,91 @@ enum class EGalSimWorkStatus : uint8
 	Closed = 3
 };
 
+// Rain of a period of the day (GALSIM_RAIN_...).
+UENUM(BlueprintType)
+enum class EGalSimRain : uint8
+{
+	Dry = 0,
+	Drizzle = 1, // orballo
+	Rain = 2,
+	Storm = 3 // temporal
+};
+
+// Sound bed of a period (GALSIM_FE_BED_..., sonido.md 17.3; BED_GAINS of tools/unreal/sonido_primera.py).
+UENUM(BlueprintType)
+enum class EGalSimBed : uint8
+{
+	Calm = 0,
+	Wind = 1,
+	Drizzle = 2,
+	DrizzleWind = 3,
+	Rain = 4,
+	RainWind = 5,
+	Storm = 6
+};
+
+// The weather of one day (galsim_world_weather): the same for the whole district.
+USTRUCT(BlueprintType)
+struct GALSIMRUNTIME_API FGalSimWeather
+{
+	GENERATED_BODY()
+
+	// False when the core gave no weather (then everything reads as a calm dry day).
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	bool bValid = false;
+
+	// Rain of each period: the three agenda slots and the night.
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	EGalSimRain RainMorning = EGalSimRain::Dry;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	EGalSimRain RainAfternoon = EGalSimRain::Dry;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	EGalSimRain RainEvening = EGalSimRain::Dry;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	EGalSimRain RainNight = EGalSimRain::Dry;
+
+	// Sound bed of each period (the same order), from the rain and the wind.
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<EGalSimBed> Beds;
+
+	// Frost at dawn, hot afternoon, windy day.
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	bool bFrost = false;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	bool bHeat = false;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	bool bWind = false;
+
+	// Days in a row with rain (0 if dry) and without rain (0 if it rains), this one included.
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 RainStreak = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 DryRun = 0;
+
+	// Rain of a period: 0..2 the slots, 3 the night.
+	EGalSimRain RainOf(int32 Period) const
+	{
+		switch (Period)
+		{
+		case 0: return RainMorning;
+		case 1: return RainAfternoon;
+		case 2: return RainEvening;
+		default: return RainNight;
+		}
+	}
+
+	EGalSimBed BedOf(int32 Period) const
+	{
+		return Beds.IsValidIndex(Period) ? Beds[Period] : EGalSimBed::Calm;
+	}
+};
+
 USTRUCT(BlueprintType)
 struct GALSIMRUNTIME_API FGalSimDate
 {
@@ -179,6 +264,8 @@ struct FGalSimSnapshot
 	TArray<FGalSimPerson> People; // living people of the player's castro, by id
 	TArray<FGalSimWork> Works;    // every work, by id (closed ones included)
 	int32 SlotMinutes[3] = {0, 0, 0};
+	FGalSimWeather Weather;         // today (the day of Date)
+	FGalSimWeather WeatherTomorrow; // tomorrow, for the change that starts before the next period
 	double StepMilliseconds = 0.0; // cost of the day in the core
 	double ReadMilliseconds = 0.0; // cost of building this snapshot
 };

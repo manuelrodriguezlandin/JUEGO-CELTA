@@ -17,6 +17,7 @@
 class FEvent;
 class FRunnableThread;
 struct galsim_world;
+struct galsim_weather;
 
 DECLARE_LOG_CATEGORY_EXTERN(LogGalSim, Log, All);
 
@@ -47,6 +48,7 @@ public:
 
 private:
 	void Publish(double StepMilliseconds);
+	static void CopyWeather(const galsim_weather& In, FGalSimWeather& Out);
 	FName AgendaLabel(TMap<uint32, FName>& Cache, uint32 What, uint32 Code) const;
 	FName WorkLabel(uint32 Type);
 	const FString& PersonName(uint32 Id);

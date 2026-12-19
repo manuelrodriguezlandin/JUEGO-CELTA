@@ -166,6 +166,36 @@ const FString& FGalSimWorker::PersonName(uint32 Id)
 	return Names.Add(Id, Name);
 }
 
+static_assert(static_cast<uint32>(EGalSimRain::Storm) == GALSIM_RAIN_STORM, "EGalSimRain is GALSIM_RAIN_...");
+static_assert(static_cast<uint32>(EGalSimBed::DrizzleWind) == GALSIM_FE_BED_DRIZZLE_WIND &&
+	static_cast<uint32>(EGalSimBed::RainWind) == GALSIM_FE_BED_RAIN_WIND &&
+	static_cast<uint32>(EGalSimBed::Storm) == GALSIM_FE_BED_STORM, "EGalSimBed is GALSIM_FE_BED_...");
+
+static EGalSimRain ToRain(uint8 Code)
+{
+	return Code <= GALSIM_RAIN_STORM ? static_cast<EGalSimRain>(Code) : EGalSimRain::Dry;
+}
+
+void FGalSimWorker::CopyWeather(const galsim_weather& In, FGalSimWeather& Out)
+{
+	Out.bValid = true;
+	Out.RainMorning = ToRain(In.rain[GALSIM_SLOT_MORNING]);
+	Out.RainAfternoon = ToRain(In.rain[GALSIM_SLOT_AFTERNOON]);
+	Out.RainEvening = ToRain(In.rain[GALSIM_SLOT_EVENING]);
+	Out.RainNight = ToRain(In.rain[GALSIM_PERIOD_NIGHT]);
+	Out.Beds.SetNum(static_cast<int32>(GALSIM_WEATHER_PERIODS));
+	for (uint32 Period = 0; Period < GALSIM_WEATHER_PERIODS; ++Period)
+	{
+		const uint32 Bed = galsim_fe_bed_state(&In, Period);
+		Out.Beds[static_cast<int32>(Period)] = Bed < GALSIM_FE_BED_STATES ? static_cast<EGalSimBed>(Bed) : EGalSimBed::Calm;
+	}
+	Out.bFrost = In.frost != 0;
+	Out.bHeat = In.heat != 0;
+	Out.bWind = In.wind != 0;
+	Out.RainStreak = In.streak;
+	Out.DryRun = In.dry_run;
+}
+
 void FGalSimWorker::Publish(double StepMilliseconds)
 {
 	const double ReadStart = FPlatformTime::Seconds();
@@ -244,6 +274,17 @@ void FGalSimWorker::Publish(double StepMilliseconds)
 		Out.Roof = static_cast<float>(Work.roof) / 1000.0f;
 		Out.Posts = static_cast<float>(Work.posts) / 1000.0f;
 		Out.bPaused = Work.paused != 0;
+	}
+
+	// The weather of today and tomorrow (the same calls as the C test).
+	galsim_weather Today;
+	galsim_weather Tomorrow;
+	FMemory::Memzero(&Today, sizeof(Today));
+	FMemory::Memzero(&Tomorrow, sizeof(Tomorrow));
+	if (galsim_fe_read_weather(World, &Today, &Tomorrow) != 0)
+	{
+		CopyWeather(Today, Snapshot->Weather);
+		CopyWeather(Tomorrow, Snapshot->WeatherTomorrow);
 	}
 
 	Snapshot->StepMilliseconds = StepMilliseconds;

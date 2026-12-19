@@ -407,7 +407,48 @@ powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1 -SinCompilar -
 ```
 **Qué buscar:** en la línea verde, `sonido lluvia (4 lechos, 4 en bucle, 8 sueltos)`. Con auriculares, mientras dura el juego (120 s), la lluvia sin cortes al dar la vuelta el bucle (a los 2 minutos; con `-SegundosJuego 150` se oye la vuelta). Para comparar, otra sesión con `-Tiempo calma`, `viento` u `orballo` o `temporal`.
 
-**Riesgos que solo se ven en el PC:** que este Unreal no importe `.ogg` (Unreal 5 lo hace; si no, la línea lo dice y se pasan a WAV en la nube); que la importación falle por el `-nosound` del editor sin ventana (entonces, `-Modo editor`); que no quede en bucle (dice `0 en bucle`: el lecho calla a los 2 minutos). Todavía **no sigue el tiempo del núcleo**: eso necesita el tiempo del día en la interfaz C y un componente que funda los lechos (`sonido.md` §17.4, para Antía, en U1).
+**Riesgos que solo se ven en el PC:** que este Unreal no importe `.ogg` (Unreal 5 lo hace; si no, la línea lo dice y se pasan a WAV en la nube); que la importación falle por el `-nosound` del editor sin ventana (entonces, `-Modo editor`); que no quede en bucle (dice `0 en bucle`: el lecho calla a los 2 minutos). Todavía **no sigue el tiempo del núcleo**: eso necesita el tiempo del día en la interfaz C y un componente que funda los lechos (`sonido.md` §17.4, para Antía, en U1). **Actualización (Antía, 19-12, `claude/unreal-u1a`):** ya lo sigue; en el portátil se prueba con §3.11, y `-Tiempo` pasa a fijar un lecho solo para escuchar (por defecto, `nucleo`).
+
+### 3.11 ⏳ El portátil: la primera medida en calidad baja, con el sonido que sigue al tiempo del núcleo (U1a; Antía, 19-12-2026; rama `claude/unreal-u1a`)
+
+**Antes:**
+- el hardware (§1), para saber qué tarjeta hay;
+- la instalación de §2–§3: Unreal, Visual Studio y la biblioteca del núcleo con `cmake --preset unreal && cmake --build --preset unreal`.
+
+La biblioteca hay que **recompilarla**: la interfaz C trae una función nueva, `galsim_world_weather`. Sin ella, el editor no enlaza (error LNK2019).
+
+**La primera orden en el portátil** (PowerShell, en la carpeta Lethes, tras `git pull`). Compila el editor, porque hay un componente nuevo, rehace `Primera` con el relieve del año 1 y mide en **calidad baja**:
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1 -Relieve ano1 -Calidad baja -Jugar
+```
+Si sale bien y el p95 de `FrameTime` es de 33,3 ms o menos, repite en media sin recompilar ni rehacer el nivel:
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1 -SinCompilar -Relieve ano1 -Calidad media -Jugar
+```
+Se queda la calidad más alta que cumpla 0074 (p95 ≤ 33,3 ms). Si baja no cumple, se apuntan las cifras tal cual y lo decide el estudio.
+
+**Qué buscar en la salida:**
+1. **`Tarjeta:`**
+   - Tiene que ser la gráfica dedicada (NVIDIA o AMD), no la integrada (Intel UHD o Iris Xe).
+   - Si sale la Intel en un portátil con dos tarjetas: *Configuración → Sistema → Pantalla → Gráficos*, añadir `UnrealEditor.exe` con «Alto rendimiento» y repetir.
+   - Siempre enchufado a la corriente: con batería, la gráfica va más lenta.
+2. **`Calidad baja: r.ScreenPercentage = "50" … LastSetBy: Console`** (y lo mismo para `r.DynamicGlobalIlluminationMethod`, `r.VolumetricFog` y `r.Shadow.Virtual.Enable`, a 0). Si dice otra cosa, `-ExecCmds` no se aplicó y la medida no vale.
+3. **Cifras:**
+   - `FrameTime`, `GameThreadTime`, `RenderThreadTime` y `GPUTime`, con su media y su p95.
+   - Si `GPUTime` ≈ `FrameTime`, manda la gráfica: bajar calidad sirve.
+   - Si manda `GameThreadTime`, el cuello es la CPU: se apunta para Antía.
+   - El CSV queda como `game\Saved\Profiling\Primera_baja_<fecha>.csv` y la captura como `game\Saved\Capturas\primera_juego_baja.png`.
+4. **`Sonido: Lethes sound: 4 of 4 beds, 3+2+3 one-shots, forced bed -1`:** los cuatro lechos y los ocho sueltos encontrados. Si dice 0 lechos, `sonido_primera.py` no los puso: mira la línea verde de `PRIMERA`.
+5. **Con auriculares:**
+   - la segunda línea de texto de la pantalla dice el tiempo de la franja y el lecho que suena (`Tiempo: lluvia, viento | lecho lluvia_viento`);
+   - al cambiar el tiempo, el lecho se funde en unos 10 s, sin cortes ni silencios;
+   - de día y en calma, algún petirrojo cada 20–60 s; en la velada y en calma, el cárabo; con temporal, truenos;
+   - para oír un estado fijo: `-Tiempo lluvia` (o calma, viento, orballo, temporal).
+
+**Riesgos que solo se ven aquí:**
+- **Que un lecho bajado a 0 se pare** y no vuelva al subir. Pasaría con la virtualización de Unreal: el lecho no vuelve tras un cambio de tiempo, y la línea de la pantalla dice un lecho que no se oye.
+- **Que los sueltos suenen en el centro** y no a un lado.
+- **Que el portátil no llegue ni en baja.** Entonces se prueba `-ResX`/`-ResY` más pequeños (hoy 1600×900) y se apunta.
 
 ## 4. ⏳ Leer fuentes que la nube no puede abrir (para una sesión de Claude Code en el PC)
 

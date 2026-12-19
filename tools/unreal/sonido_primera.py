@@ -9,8 +9,10 @@ works on the level that is open).
    LethesPrimera so the next run of primera_nivel.py removes them, with the volume of the weather in
    LETHES_TIEMPO (primera.ps1 -Tiempo: calma, viento, orballo, lluvia, temporal; default calma);
 3. returns one short line for the verdict of primera_nivel.py.
-Until the C interface gives the weather of the day (sonido.md 17.4, Antia), the beds stay at the volume
-of -Tiempo; the component that follows the core fades them with the same table (BED_GAINS).
+The level keeps the volumes of -Tiempo (calma when the game follows the core); in the game,
+LethesAmbienceComponent (on the GalSimTestActor) finds the beds by their sound (lecho_*), fades them
+with the weather of the core and the same table (BED_GAINS; tools/validar_unreal.py checks that both
+agree) and plays the one-shots of /Game/Sonido/U1a by their names (petirrojo_N, carabo_N, trueno_N).
 Only stable names of the Python API, with fallbacks; what is missing goes to the log, never guessed.
 """
 import os

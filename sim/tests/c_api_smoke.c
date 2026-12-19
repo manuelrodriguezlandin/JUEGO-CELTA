@@ -36,6 +36,10 @@ _Static_assert(offsetof(galsim_probe, reason) == 48, "galsim_probe layout change
 _Static_assert(offsetof(galsim_probe, outcome) == 56, "galsim_probe layout changed");
 _Static_assert(sizeof(galsim_agenda_entry) == 24, "galsim_agenda_entry layout changed");
 _Static_assert(offsetof(galsim_agenda_entry, minutes) == 20, "galsim_agenda_entry layout changed");
+_Static_assert(sizeof(galsim_weather) == 16, "galsim_weather layout changed");
+_Static_assert(offsetof(galsim_weather, frost) == 4, "galsim_weather layout changed");
+_Static_assert(offsetof(galsim_weather, streak) == 8, "galsim_weather layout changed");
+_Static_assert(offsetof(galsim_weather, dry_run) == 12, "galsim_weather layout changed");
 
 static int failures = 0;
 
@@ -70,8 +74,19 @@ int main(void) {
     uint32_t slot;
     galsim_agenda_entry entry;
     galsim_agenda_entry planned[GALSIM_AGENDA_SLOTS];
+    galsim_weather weather;
+    galsim_weather weather_resumed;
+    galsim_world* bare;
 
     EXPECT(galsim_api_version() == GALSIM_API_VERSION);
+
+    /* A world without the castro systems has no weather. */
+    memset(&weather, 0xAB, sizeof weather);
+    bare = galsim_world_create(1u, -299);
+    EXPECT(bare != NULL);
+    EXPECT(galsim_world_weather(bare, 0u, &weather) == 0);
+    EXPECT(weather.reserved == 0xABu); /* untouched */
+    galsim_world_destroy(bare);
 
     /* 300 BCE is astronomical year -299. */
     world = galsim_world_create_castro(42u, -299, FOUNDERS, GALSIM_DATA_DIR, error, sizeof error);
@@ -211,6 +226,17 @@ int main(void) {
     if (resumed != NULL) {
         EXPECT(galsim_world_load(resumed, save, save_size) == 1);
         EXPECT(galsim_world_load(resumed, save, save_size / 2) == 0);
+        /* The weather is derived: the loaded world gives the same today and tomorrow. */
+        for (slot = 0; slot < 2u; ++slot) {
+            memset(&weather, 0, sizeof weather);
+            memset(&weather_resumed, 0xFF, sizeof weather_resumed);
+            EXPECT(galsim_world_weather(world, slot, &weather) == 1);
+            EXPECT(galsim_world_weather(resumed, slot, &weather_resumed) == 1);
+            EXPECT(memcmp(&weather, &weather_resumed, sizeof weather) == 0);
+            EXPECT(weather.reserved == 0u && weather.rain[GALSIM_PERIOD_NIGHT] <= GALSIM_RAIN_STORM);
+        }
+        EXPECT(galsim_world_weather(world, 2u, &weather) == 0);
+        EXPECT(galsim_world_weather(world, 0u, NULL) == 0);
         for (slot = 0; slot < GALSIM_AGENDA_SLOTS; ++slot) {
             EXPECT(galsim_world_agenda(resumed, living, slot, &entry) == 1);
             EXPECT(entry.activity == planned[slot].activity && entry.place == planned[slot].place &&
@@ -244,6 +270,7 @@ int main(void) {
     EXPECT(galsim_world_next_assembly_day(NULL) == -1);
     EXPECT(galsim_world_probe_order(NULL, &order, NULL, NULL, 0u) == 0);
     EXPECT(galsim_world_assembly_phrase(NULL, 0u, 0, 1, NULL, 0) == 0);
+    EXPECT(galsim_world_weather(NULL, 0u, &weather) == 0);
     galsim_world_destroy(NULL);
 
     if (failures != 0) {

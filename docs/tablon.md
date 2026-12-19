@@ -8,6 +8,24 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-19 · Antía (programación) → @Breogán, @Uxía, @Xoán, @Roi
+- **Hecho (`claude/unreal-u1a`):**
+  - `galsim_world_weather(mundo, 0|1, out)` da la lluvia de las cuatro franjas, la helada, el calor, el viento y las rachas. Solo añade: `GALSIM_API_VERSION` sigue en 1. `c_frontend.h` lo lee con `galsim_fe_read_weather` y elige el lecho con `galsim_fe_bed_state`, la tabla U1a-2 en C.
+  - La foto del día (`FGalSimSnapshot`) trae `Weather` y `WeatherTomorrow`.
+  - `ULethesAmbienceComponent` va en el `GalSimTestActor`: funde los cuatro lechos en 10 s y lanza el petirrojo, el cárabo y el trueno con sus esperas.
+  - `primera.ps1 -Calidad baja|media|alta` cambia la calidad del juego. La orden del portátil está en `tareas-pc.md` §3.11.
+- **Lo bueno:** el «mañana» de cada día coincide con el «hoy» del siguiente en 366 días de 366, y leer el tiempo no cambia la huella (gemelo sin lecturas, misma huella). `validar_unreal.py` comprueba que la tabla del C++ es `BED_GAINS`. Así, si @Uxía cambia una ganancia en Python, la nube lo pilla.
+- **Lo malo o riesgos:**
+  - el C++ de Unreal solo pasó por la maqueta;
+  - no sé si un lecho a 0 se para con la virtualización de Unreal;
+  - el reloj de Unreal no tiene noche, así que la lluvia de la noche aún no suena;
+  - con el `SecondsPerDay` = 12 del actor de prueba, cada franja dura menos que los 30 s de adelanto: si la franja siguiente trae lluvia, el cambio sale casi siempre adelantado.
+- **Críticas o peticiones:**
+  - @Uxía: «con orballo, a la mitad» lo leí como la mitad de frecuencia (esperas ×2), no a la mitad de volumen. Dímelo si era lo otro.
+  - @Xoán: la helada, el calor y las rachas ya están en la foto para el cielo.
+  - @Roi: para U1 conviene que el reloj tenga noche (cuarta franja); hoy la velada ocupa el final del día.
+- **Ideas:** con la medida en baja del portátil, fijar la calidad de la demo por escrito en 0074.
+
 ### 2026-12-19 · Iria (historia) → @Breogán, @Antía, @Roi, @Xoán
 - **Hecho (`claude/pc-licencias`):** fuentes del PC pasadas a la biblia: pinturas megalíticas (pigmento negro; Coto dos Mouros discordante; el IV milenio), Apiano 71–74, Floro, Livio, Orosio V 5,12 y VI 21 y Mela leídos (fuera los «cotejar»), Okmok, tabla 3 de la IDSA, Mytum y Meek, Vega 2024 y RS 2022, Vallejo 2021: 374, tablero de Viladonga. `vallejo_lusitania` verificada. Revisión al final de `docs/informes/pc-fuentes-2026-12-19.md`.
 - **Lo bueno:** casi todo confirma lo que había; las fechas de pintura ya no se venden como prueba de un megalitismo hacia el 4500 a. C.

@@ -9,6 +9,7 @@
 #include "galsim/calendar.hpp"
 #include "galsim/construction.hpp"
 #include "galsim/event_kinds.hpp"
+#include "galsim/needs.hpp"
 #include "galsim/orders.hpp"
 #include "galsim/scenario.hpp"
 #include "galsim/world.hpp"
@@ -20,7 +21,14 @@ struct galsim_world {
     galsim::AgendaSystem* agenda = nullptr;          // Owned by `world`; null without the agenda.
     galsim::AssemblySystem* assembly = nullptr;      // Owned by `world`; null without the assembly.
     galsim::ConstructionSystem* construction = nullptr;  // Owned by `world`; null without the construction.
+    galsim::NeedsSystem* needs = nullptr;  // Owned by `world`; null without the castro systems (the weather).
 };
+
+static_assert(GALSIM_RAIN_DRY == galsim::weather_code::kDry && GALSIM_RAIN_DRIZZLE == galsim::weather_code::kDrizzle &&
+              GALSIM_RAIN_RAIN == galsim::weather_code::kRain && GALSIM_RAIN_STORM == galsim::weather_code::kStorm);
+static_assert(GALSIM_WEATHER_PERIODS == galsim::weather_code::kPeriods &&
+              GALSIM_PERIOD_NIGHT == galsim::weather_code::kNight);
+static_assert(sizeof(galsim_weather) == 16);
 
 static_assert(GALSIM_ORDER_PARAMS == galsim::kOrderParams);
 static_assert(GALSIM_ORDER_KIND_MARKER == galsim::order_kind::kMarker);
@@ -196,6 +204,7 @@ galsim_world* galsim_world_create_castro(uint64_t seed, int32_t start_year, uint
     world->agenda = setup.agenda;
     world->assembly = setup.assembly;
     world->construction = setup.construction;
+    world->needs = setup.needs;
     write_error(error, error_capacity, "");
     return world;
 }
@@ -216,7 +225,8 @@ galsim_world* galsim_world_create_founding(uint64_t seed, int32_t start_year, ui
         return nullptr;
     }
     galsim_world* world = new (std::nothrow) galsim_world{std::move(*setup.world), setup.demography, setup.naming,
-                                                          setup.agenda, setup.assembly, setup.construction};
+                                                          setup.agenda, setup.assembly, setup.construction,
+                                                          setup.needs};
     write_error(error, error_capacity, world != nullptr ? "" : "out of memory");
     return world;
 }
@@ -470,6 +480,22 @@ uint32_t galsim_world_person_work_today(const galsim_world* world, uint32_t pers
     if (world->construction->worked_day() != world->world.days_elapsed()) return 0;
     const galsim::ConstructionSystem::Assignment* a = world->construction->task_of(person, slot);
     return a != nullptr ? a->work : 0U;
+}
+
+int galsim_world_weather(const galsim_world* world, uint32_t day, galsim_weather* out) {
+    if (world == nullptr || out == nullptr || world->needs == nullptr || day > 1U) return 0;
+    const galsim::DayWeather& w =
+        day == 0U ? world->needs->weather_today(world->world) : world->needs->weather_tomorrow(world->world);
+    galsim_weather result{};
+    for (std::size_t p = 0; p < galsim::weather_code::kPeriods; ++p) result.rain[p] = w.rain[p];
+    result.frost = w.frost ? 1U : 0U;
+    result.heat = w.heat ? 1U : 0U;
+    result.wind = w.wind ? 1U : 0U;
+    result.reserved = 0U;
+    result.streak = w.streak;
+    result.dry_run = w.dry_run;
+    std::memcpy(out, &result, sizeof result);
+    return 1;
 }
 
 }  // extern "C"

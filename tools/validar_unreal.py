@@ -15,12 +15,15 @@ What the cloud can check before the first build on the PC:
   ones the editor scripts need (Python, editor scripting) are enabled;
 - the maps of Config/DefaultEngine.ini exist in Content/ or a script of tools/unreal builds them;
 - the scripts of tools/unreal compile (Python) and the PowerShell ones are pure ASCII (Windows
-  PowerShell 5.1 reads a file without BOM as ANSI).
+  PowerShell 5.1 reads a file without BOM as ANSI);
+- the bed table of LethesAmbienceComponent.cpp is BEDS and BED_GAINS of tools/unreal/sonido_primera.py,
+  in the order of EGalSimBed (sonido.md 17.3).
 
 Standard library only. Exit code 0 if everything is right; each problem is printed.
 """
 from __future__ import annotations
 
+import ast
 import json
 import re
 import sys
@@ -120,6 +123,35 @@ def check_cpp(all_modules: dict[str, Path]) -> None:
         for literal in re.findall(r'TEXT\("((?:[^"\\]|\\.)*)"\)', text):
             if any(ord(c) > 127 for c in literal):
                 problem(f"{rel}: TEXT(\"{literal}\") con caracteres no ASCII")
+
+
+def check_ambience() -> None:
+    """The bed table of the sound component is BED_GAINS of sonido_primera.py (sonido.md 17.3)."""
+    component = GAME / "Source" / "Lethes" / "LethesAmbienceComponent.cpp"
+    script = TOOLS_UNREAL / "sonido_primera.py"
+    if not component.is_file() or not script.is_file():
+        return
+    tree = ast.parse(script.read_text(encoding="utf-8"))
+    values = {}
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
+            if node.targets[0].id in {"BEDS", "BED_GAINS"}:
+                values[node.targets[0].id] = ast.literal_eval(node.value)
+    beds, gains = values.get("BEDS"), values.get("BED_GAINS")
+    if beds is None or gains is None:
+        problem("sonido_primera.py: no encuentro BEDS ni BED_GAINS")
+        return
+    text = component.read_text(encoding="utf-8")
+    names = re.search(r"BedNames\[\d+\]\s*=\s*\{([^}]*)\}", text)
+    if names is None or re.findall(r'TEXT\("([^"]+)"\)', names.group(1)) != list(beds):
+        problem(f"{component.relative_to(ROOT)}: BedNames no es BEDS de sonido_primera.py ({list(beds)})")
+    rows = re.findall(r'\{TEXT\("([a-z_]+)"\),\s*\{([^}]*)\}\}', text)
+    table = {state: [float(v.strip().rstrip("f")) for v in cells.split(",")] for state, cells in rows}
+    expected = {state: [float(bed_gains.get(bed, 0.0)) for bed in beds] for state, bed_gains in gains.items()}
+    order = ["calma", "viento", "orballo", "orballo_viento", "lluvia", "lluvia_viento", "temporal"]
+    if [state for state, _ in rows] != order or table != expected:
+        problem(f"{component.relative_to(ROOT)}: la tabla de lechos no es BED_GAINS de sonido_primera.py "
+                f"en el orden de EGalSimBed ({order})")
 
 
 def check_maps() -> None:
@@ -226,6 +258,7 @@ def main() -> int:
                 problem(f"CMakePresets.json: falta el preset {preset}")
 
     check_cpp(modules)
+    check_ambience()
 
     if problems:
         for text in problems:

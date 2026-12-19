@@ -4,7 +4,8 @@
  * thread (game/Plugins/GalSim/Source/GalSimRuntime/Private/GalSimSubsystem.cpp),
  * so that the cloud proves the sequence works before Unreal compiles it:
  * found Castrolandín, simulate a year day by day reading every person and every
- * work after each day, and save, load and continue identically.
+ * work after each day, and the weather of today and tomorrow, and save, load
+ * and continue identically.
  * Exit code 0 on success; each failure is printed.
  */
 #include <stddef.h>
@@ -25,6 +26,7 @@ _Static_assert(offsetof(galsim_work, id) == 16, "galsim_work layout changed");
 _Static_assert(offsetof(galsim_work, x_dm) == 36, "galsim_work layout changed");
 _Static_assert(offsetof(galsim_work, work_class) == 68, "galsim_work layout changed");
 _Static_assert(sizeof(galsim_fe_person) == 88, "galsim_fe_person has padding");
+_Static_assert(sizeof(galsim_weather) == 16, "galsim_weather has padding");
 
 static int failures = 0;
 
@@ -114,6 +116,47 @@ static day_view read_day(const galsim_world* world, int check_progress) {
     return view;
 }
 
+/* What the year of weather looked like (sonido.md 17.4). */
+typedef struct weather_tally {
+    uint32_t rainy_days;
+    uint32_t windy_days;
+    uint32_t storm_periods;
+    uint32_t frost_days;
+    uint32_t heat_days;
+    uint32_t beds[GALSIM_FE_BED_STATES];
+    uint32_t tomorrow_mismatch; /* yesterday's "tomorrow" that is not today */
+} weather_tally;
+
+static void check_weather(const galsim_weather* w) {
+    uint32_t period;
+    int rains = 0;
+    EXPECT(w->reserved == 0u);
+    EXPECT(w->frost <= 1u && w->heat <= 1u && w->wind <= 1u);
+    for (period = 0u; period < GALSIM_WEATHER_PERIODS; ++period) {
+        EXPECT(w->rain[period] <= GALSIM_RAIN_STORM);
+        if (w->rain[period] != GALSIM_RAIN_DRY) rains = 1;
+        EXPECT(galsim_fe_bed_state(w, period) < GALSIM_FE_BED_STATES);
+    }
+    EXPECT(rains ? (w->streak >= 1 && w->dry_run == 0) : (w->streak == 0 && w->dry_run >= 1));
+}
+
+static void tally_weather(const galsim_weather* today, const galsim_weather* yesterday_tomorrow,
+                          weather_tally* tally) {
+    uint32_t period;
+    int rains = 0;
+    check_weather(today);
+    if (yesterday_tomorrow != NULL && memcmp(today, yesterday_tomorrow, sizeof *today) != 0) ++tally->tomorrow_mismatch;
+    for (period = 0u; period < GALSIM_WEATHER_PERIODS; ++period) {
+        if (today->rain[period] != GALSIM_RAIN_DRY) rains = 1;
+        if (today->rain[period] == GALSIM_RAIN_STORM) ++tally->storm_periods;
+        ++tally->beds[galsim_fe_bed_state(today, period)];
+    }
+    if (rains) ++tally->rainy_days;
+    if (today->wind) ++tally->windy_days;
+    if (today->frost) ++tally->frost_days;
+    if (today->heat) ++tally->heat_days;
+}
+
 static int same_people(const galsim_world* a, const galsim_world* b) {
     uint32_t id;
     uint64_t count = galsim_world_person_count(a);
@@ -153,6 +196,12 @@ int main(void) {
     uint32_t most_own_roof = 0u;
     uint32_t most_dwellings = 0u;
     galsim_date date;
+    galsim_world* twin;
+    galsim_weather today;
+    galsim_weather tomorrow;
+    galsim_weather bed_case;
+    weather_tally tally;
+    uint32_t state;
     clock_t started;
     double seconds;
 
@@ -183,11 +232,44 @@ int main(void) {
     EXPECT(galsim_world_household(world, 0u) == 0u);
     EXPECT(galsim_world_person_work_today(world, 1u, 7u) == 0u);
 
+    /* The bed of each kind of period (sonido.md 17.3, the table of BED_GAINS). */
+    memset(&bed_case, 0, sizeof bed_case);
+    EXPECT(galsim_fe_bed_state(&bed_case, 0u) == GALSIM_FE_BED_CALM);
+    EXPECT(galsim_fe_bed_state(NULL, 0u) == GALSIM_FE_BED_CALM);
+    bed_case.rain[GALSIM_PERIOD_NIGHT] = GALSIM_RAIN_STORM;
+    EXPECT(galsim_fe_bed_state(&bed_case, GALSIM_PERIOD_NIGHT) == GALSIM_FE_BED_STORM);
+    EXPECT(galsim_fe_bed_state(&bed_case, 99u) == GALSIM_FE_BED_STORM); /* out of range: the night */
+    bed_case.rain[0] = GALSIM_RAIN_DRIZZLE;
+    bed_case.rain[1] = GALSIM_RAIN_RAIN;
+    EXPECT(galsim_fe_bed_state(&bed_case, 0u) == GALSIM_FE_BED_DRIZZLE);
+    EXPECT(galsim_fe_bed_state(&bed_case, 1u) == GALSIM_FE_BED_RAIN);
+    EXPECT(galsim_fe_bed_state(&bed_case, 2u) == GALSIM_FE_BED_CALM);
+    bed_case.wind = 1u;
+    EXPECT(galsim_fe_bed_state(&bed_case, 0u) == GALSIM_FE_BED_DRIZZLE_WIND);
+    EXPECT(galsim_fe_bed_state(&bed_case, 1u) == GALSIM_FE_BED_RAIN_WIND);
+    EXPECT(galsim_fe_bed_state(&bed_case, 2u) == GALSIM_FE_BED_WIND);
+    EXPECT(galsim_fe_bed_state(&bed_case, GALSIM_PERIOD_NIGHT) == GALSIM_FE_BED_STORM);
+
+    /* The weather of the founding day. */
+    memset(&tally, 0, sizeof tally);
+    memset(&today, 0, sizeof today);
+    memset(&tomorrow, 0, sizeof tomorrow);
+    EXPECT(galsim_fe_read_weather(NULL, &today, &tomorrow) == 0);
+    EXPECT(galsim_fe_read_weather(world, &today, NULL) == 0);
+    EXPECT(galsim_world_weather(world, 2u, &today) == 0);
+    EXPECT(galsim_fe_read_weather(world, &today, &tomorrow) == 1);
+    tally_weather(&today, NULL, &tally);
+    check_weather(&tomorrow);
+
     /* A year, one day at a time, as the worker thread does. */
     started = clock();
     for (day = 0; day < 365; ++day) {
+        galsim_weather yesterday_tomorrow = tomorrow;
         galsim_world_step_days(world, 1);
         view = read_day(world, 1);
+        EXPECT(galsim_fe_read_weather(world, &today, &tomorrow) == 1);
+        tally_weather(&today, &yesterday_tomorrow, &tally);
+        check_weather(&tomorrow);
         EXPECT(view.without_house == 0u);
         builders += view.builders;
         if (view.own_roof > most_own_roof) most_own_roof = view.own_roof;
@@ -201,6 +283,26 @@ int main(void) {
     EXPECT(most_own_roof > 0u);
     printf("a year with reads: %.3f s; builder slots %u, most dwellings %u, most under own roof %u, works %u\n",
            seconds, builders, most_dwellings, most_own_roof, galsim_world_work_count(world));
+    printf("weather of 366 days: %u rainy, %u windy, %u storm periods, %u frost, %u heat; beds", tally.rainy_days,
+           tally.windy_days, tally.storm_periods, tally.frost_days, tally.heat_days);
+    for (state = 0u; state < GALSIM_FE_BED_STATES; ++state) printf(" %u", tally.beds[state]);
+    printf("; tomorrow != next today: %u\n", tally.tomorrow_mismatch);
+    /* A Galician year: rain on a third to two thirds of the days, some wind,
+     * frost and heat, every day's "tomorrow" is the next day's "today". */
+    EXPECT(tally.rainy_days >= 100u && tally.rainy_days <= 260u);
+    EXPECT(tally.windy_days > 0u && tally.windy_days < 200u);
+    EXPECT(tally.frost_days > 0u && tally.heat_days > 0u);
+    EXPECT(tally.beds[GALSIM_FE_BED_CALM] > 0u && tally.beds[GALSIM_FE_BED_RAIN] + tally.beds[GALSIM_FE_BED_RAIN_WIND] > 0u);
+    EXPECT(tally.tomorrow_mismatch == 0u);
+
+    /* Reading the weather changes nothing: the same year without reads. */
+    twin = galsim_fe_start(42u, GALSIM_DATA_DIR, error, sizeof error);
+    EXPECT(twin != NULL);
+    if (twin != NULL) {
+        galsim_world_step_days(twin, 365);
+        EXPECT(galsim_world_state_hash(twin) == galsim_world_state_hash(world));
+        galsim_world_destroy(twin);
+    }
 
     /* Save, load into a castro with no founders, continue: identical. */
     save_size = galsim_world_save(world, NULL, 0);
