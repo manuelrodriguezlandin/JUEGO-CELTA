@@ -68,3 +68,7 @@ Habla y frases:
 - El mes de quemar el monte no tiene fuente.
 - Señales de los antiguos (monumentos §14): de oídas, una señal por zona vale; al conocerse, una por grupo. Losas a la vista solo documentadas en Zo; el S14 de la maqueta resume el códice v2 (revisar si cambia).
 - «croa» no va en texto del juego (término arqueológico; en `actividades.json` es todo el recinto). Las gracias genéricas de P952 hablan de un favor pasado: no valen en el mismo momento. Banco: claves nuevas fuera de §14 (el generador para con claves desconocidas).
+- Dosis de simiente: Columela II 9–10 en The Latin Library (adoreum 9–10 modios/yugada, cebada 5–6, haba 6, mijo/panizo ~4 sextarios). Yugada ≈ 0,252 ha, modio ≈ 8,7 L; densidades kg/L sin fuente.
+- La *roga*/*emparzar* (García Ramos 1909) es reciprocidad de jornadas, no de comida: vigilar que no se cite para préstamos de grano.
+- Wikipedia: «Vicia faba» da 340 kcal/100 g (seca, cruda); «Barley» es cebada cocida y «Proso millet», harina. apeda.gov.in no resuelve desde la nube.
+- Textos del parte: vigilar que un suceso de la noche D no se cuente como ya sabido en el parte del día D (robo sin aviso, 4b).
