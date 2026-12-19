@@ -578,6 +578,11 @@ void TextGame::larder_card(const LarderHouse& house, std::ostream& out) const {
             const std::int64_t kg = short_g / 1000;
             if (kg < d.params.almost_nothing_seed_kg) {
                 out << " · falta menos de un kilo; saldrá de su comida";
+            } else if (!exact && kg < 10) {
+                // Iria, E1c final: a few kilos told exactly under rounded
+                // figures («unos 30 … lo justo: unos 40 … falta 1 kg») reads
+                // as a contradiction and is more precise than the card.
+                out << " · falta poco; saldrá de su comida";
             } else if (kg == 1) {
                 out << " · falta 1 kg; saldrá de su comida";
             } else {
