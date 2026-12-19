@@ -24,6 +24,11 @@ El director quiere que el estudio trabaje en su PC sin aprobar cada orden. Las �
   - No subas `.claude/settings.local.json` ni nada con claves.
 - **Si algo falla y no está en «Si falla» de la tarea,** apúntalo tal cual en la tarea y súbelo. Breogán lo verá en la nube.
 
+**19-12-2026, tarde (sesión de la nube con el PC conectado):** el director pidió la sesión del PC, pero la abrió en la nube; la nube se conectó a la carpeta Lethes del PC (Remote Control) e hizo §7.1, §7.3, §7.7 y una primera tanda de §4 (rama `claude/pc-licencias`). Lo que se aprendió:
+- leer, escribir y buscar archivos del PC desde la nube **no pide permiso**; cada orden de Bash o PowerShell **sí**, aunque `settings.local.json` lo permita todo (§3.8). Por eso, en una sesión así, todo lo que necesite órdenes va en **un solo script** (como `build/pc-web/bin/lote.py`) y el resto se lee con archivos;
+- **Edge sin ventana** (`msedge --headless=new --dump-dom`, con un perfil propio en `build/pc-web/`) abre webs que cortan a `curl` (unrealengine.com, fab.com y su API de búsqueda, PNAS); no pasa la protección Anubis (Pleiades, EDH);
+- se dejó propuesta al director una sesión **local** de Claude Code en el PC (tarjeta en la aplicación) para los reintentos de §4: esa sí trabaja con las reglas del PC y no pregunta.
+
 ---
 
 ## 1. ✅ Comprobar el hardware del PC (lo hace el estudio en la primera sesión en el PC)
@@ -385,6 +390,12 @@ powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1 -SinCompilar -
 
 ## 4. ⏳ Leer fuentes que la nube no puede abrir (para una sesión de Claude Code en el PC)
 
+**Primera tanda (19-12-2026, sesión de la nube con el PC conectado):** informe completo en [`informes/pc-fuentes-2026-12-19.md`](informes/pc-fuentes-2026-12-19.md).
+- **Leídas:** Orosio V 5, 12 y VI 21 (60 000 galaicos, 50 000 muertos y 6 000 cautivos; foso de **15 millas** en el Medulio, junto al Miño) y Mela III 11 (*turris Augusti* junto al Sar), en The Latin Library desde la nube; Carrera y Fábregas 2008 (confirma el último tercio del V milenio; **marcada `verificada`** en `data/fuentes.json`, con 4 correcciones para `01-neolitico.md`); McConnell et al. 2020 (43 y 42 a. C., 2.º y 8.º años más fríos; hasta **7 °C** menos en el Mediterráneo, no 1–4); la tabla 3 de la IDSA 2008 (neumonía sin antibiótico: 12 %, 32 % y 62 % por edades); Mytum y Meek 2020 (Castell Henllys 35 y 30 años, Butser 13 por el arriendo, St Fagans hasta 20: corrige el punto 11); AEMET Santiago 1981–2010 (tabla mensual, punto 12); Vega et al. 2024 y *Remote Sensing* 2022 (monte, punto 16); el tablero de Viladonga (punto 14).
+- **Bajadas sin leer:** Luján 2009, Vallejo 2021, Bejega 2015, *Estudios Humanísticos* 470 (en `build/pc-web/dl/fuentes/` del PC).
+- **No abrieron ni desde el PC:** ojs.uv.es (429), Pleiades y EDH (antirrobots Anubis), core.ac.uk, ler.letras.up.pt, archive.unu.edu y la RAH. Encargadas a la sesión local del PC (rama `claude/pc-fuentes-reintentos`).
+- **Pendiente para Iria:** pasar las correcciones a la biblia y decidir las marcas `verificada` del resto (punto 3).
+
 Desde la nube, Dialnet, CORE, OJS de la Universitat de València, Minerva (USC) y PubMed Central **cortan la conexión o devuelven 403** a los accesos automáticos aunque la red del entorno los permite (comprobado el 9-12-2026). Digital.CSIC sí funciona desde el 11-12-2026 (se descargaron las memorias *TAPA* 29 y 37). La base epigráfica de Heidelberg (EDH) está permitida en la red, pero su protección contra robots bloquea las descargas automáticas: sus fichas hay que leerlas desde el PC. Persée y Wikipedia sí responden. Por eso muchas fuentes de `docs/historia/` solo se han comprobado por su registro o resumen y en `data/fuentes.json` figuran con `"verificada": false`.
 
 Para una sesión de Claude Code en el PC del director (no hace falta que el director haga nada a mano):
@@ -501,16 +512,19 @@ Alternativa sin cuenta: la API de Freesound también exige registrarse. Sin orig
 
 Pendiente también, sin prisa: **grabaciones propias** de lo que no existe con licencia libre (molino de vaivén de piedra, telar de pesas, lluvia sobre paja, murmullo de pueblo sin palabras; del monte, tojo y brezo ardiendo, hoz o podadera en tojo, un haz de paja larga que arde, tierra echada con pala de madera sobre brasas, el soplido sobre una brasa y el brezo que prende, un palo contra paja de cubierta, agua de una vasija de barro y voces de aviso sin palabras: `sonido.md` §16.9). Se propondrán al director con su coste en la fase de pulido.
 
-## 7. ⏳ Arte en el PC: licencias, MetaHuman, vegetación y luz (Xoán, biblia visual §5.4; 16-12-2026)
+## 7. ⏳ Arte en el PC: licencias, MetaHuman, vegetación y luz (Xoán, biblia visual §5.4; 16-12-2026; puntos 1, 3 y 7 hechos el 19-12)
 
 Para una sesión de Claude Code en el PC, salvo el punto 5, que es opcional y a mano:
-1. **Licencias, antes de descargar nada.** Leer el EULA de Unreal en lo que toca a MetaHuman y la licencia estándar de Fab para Megascans, y anotarlos en `docs/licencias.md`. Según la prensa, MetaHuman es gratis por debajo de 1 M$ desde la 5.6 y Megascans vuelve a ser gratis desde noviembre de 2026. Está [SIN VERIFICAR] porque desde la nube no abren fab.com, cgchannel.com ni digitalproduction.com.
+1. ✅ **Licencias, antes de descargar nada.** Leer el EULA de Unreal en lo que toca a MetaHuman y la licencia estándar de Fab para Megascans, y anotarlos en `docs/licencias.md`. Según la prensa, MetaHuman es gratis por debajo de 1 M$ desde la 5.6 y Megascans vuelve a ser gratis desde noviembre de 2026. Está [SIN VERIFICAR] porque desde la nube no abren fab.com, cgchannel.com ni digitalproduction.com.
+   - **Resultado (19-12):** anotado en `docs/licencias.md`, «Unreal Engine, MetaHuman, Fab y Megascans». EULA de Unreal, **actualización 23 (10-12-2026)**: 5 % de regalías por encima de 1 M$ por producto, asientos solo por encima de **10 M$** al año. MetaHuman, incluido en la licencia de Unreal desde la 5.6 (**confirmado**); la restricción de IA se quitó en la actualización 22. Fab EULA (1-10-2024): uso comercial sin atribución, prohibido repartir los recursos sueltos salvo a colaboradores en un repositorio privado. Megascans: **las 169 fichas encontradas cuestan 0 $** en los dos niveles (confirmado por precio, sin anuncio oficial localizado).
 2. **Cara de prueba con MetaHuman.** Instalar el plugin y hacer una cara con la estatura de la biblia: 155 cm las mujeres y 163 cm los hombres de media.
-3. **Inventario de especies en Fab, cada una con su licencia:** *Quercus robur*, *Ulex*, *Cytisus*, *Erica*, *Calluna*, *Pteridium*, *Alnus*, *Corylus*, *Fraxinus*, *Salix*, *Rubus* y *Sambucus*.
+3. ✅ **Inventario de especies en Fab, cada una con su licencia:** *Quercus robur*, *Ulex*, *Cytisus*, *Erica*, *Calluna*, *Pteridium*, *Alnus*, *Corylus*, *Fraxinus*, *Salix*, *Rubus* y *Sambucus*.
+   - **Resultado (19-12):** [`informes/fab-especies-2026-12-19.md`](informes/fab-especies-2026-12-19.md). Gratis de Quixel: carballo, queiruga, fento, amieiro, abeleira, salgueiro (*S. caprea*) y sabugueiro; fresno a medias. **No hay tojo** en Fab, ni pagando; xesta, *Erica arborea* y silva, solo de pago (unos 60–70 $ en total, sin comprar nada). Las Megaplants indican UE 5.7–5.8 y el proyecto está en la 5.9: probar antes.
 4. **Prueba de luz en Unreal.** Una cabaña de 4 m cuya única luz sean la puerta y el hogar, con humo bajo el cono. Medir el coste de Lumen y de la niebla volumétrica: es la base del presupuesto de rendimiento de Antía.
 5. **Opcional, a mano: fotogrametría** de las piedras de Castrolandín, si alguien puede ir a Cuntis. Hacen falta 200–400 fotos con el móvil, con luz nublada y sin tocar nada.
 6. **Red de la nube.** `www.fab.com` no resolvía desde la nube aunque está permitido (0020 §3), y `www.metahuman.com` no está permitido. Se propondrá al director.
-7. **Licencia del Copernicus DEM (17-12, mapa del Noroeste).** Abrir el PDF de la licencia del GLO-90 (enlazado desde `registry.opendata.aws/copernicus-dem` o en `documentation.dataspace.copernicus.eu`) y confirmar en `docs/licencias.md` que permite uso comercial y modificación y cuál es la frase exacta de atribución. Desde la nube los datos bajan (`copernicus-dem-90m.s3.amazonaws.com`), pero esas dos páginas no resuelven.
+7. ✅ **Licencia del Copernicus DEM (17-12, mapa del Noroeste).** Abrir el PDF de la licencia del GLO-90 (enlazado desde `registry.opendata.aws/copernicus-dem` o en `documentation.dataspace.copernicus.eu`) y confirmar en `docs/licencias.md` que permite uso comercial y modificación y cuál es la frase exacta de atribución. Desde la nube los datos bajan (`copernicus-dem-90m.s3.amazonaws.com`), pero esas dos páginas no resuelven.
+   - **Resultado (19-12):** leído el PDF *Copernicus Contributing Mission Data Access* (ESA, 21-2-2025), anexo «COP-DEM-GLO-90-F», págs. 19–21: gratis, mundial, sin límite de tiempo; permite reproducir, distribuir y **modificar**, sin restringir el uso comercial. Con datos modificados, la frase es «produced using Copernicus WorldDEM™-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved»: **el pie del mapa del Noroeste usa la de los datos sin modificar y hay que cambiarla** (Xoán). Anotado en `docs/licencias.md`.
 
 ## 8. ✅ Hacer público el repositorio en GitHub (hecho el 16-12; 0032 §1)
 
