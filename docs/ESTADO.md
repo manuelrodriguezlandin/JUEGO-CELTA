@@ -197,7 +197,10 @@ Va en orden de prioridad. Lo que no dé tiempo pasa a la jornada siguiente.
        2. ✅ Las visitas de Una vida y P971–P978, en main (562ec74).
        3. La parada U1 de la demo (`diseno/demo-unreal.md` §3): vegetación, cabañas del año 1 y maniquí. Las licencias de Fab, Megascans y MetaHuman ya se leyeron en el PC, en `docs/informes/fab-especies-2026-12-19.md` y `licencias.md`.
        4. La E2 de la economía: el encargo está en main (`economia.md` §16, P1057–P1090, revisado por Iria en §16.13): E2a, E2b, E2s (la simiente del mijo, P1089), E2c y E2d. **Antía la programa en la nube** (`claude/economia-e2`). Después, M2b y la roga: ✅ **encargo de la roga en main** (`construccion.md` §14, P1103–P1120, Iria apta con cambios hechos en §14.14, códice «Ayudarse entre vecinos» v0), etapas RGa y RGb.
-       6. **En la nube a la vez (19-12 noche, «a tope»):** Antía ×3: visitas (`claude/vida-visitas`), arreglos de la QA 1 de la 4b (`claude/qa-4b-arreglos`, ADR 0063 §20, P1091–P1102, frases de Iria §20.11) y E2 (`claude/economia-e2`).
+       6. **En la nube a la vez (19-12 noche, «a tope»):**
+          - ✅ En main: arreglos de la QA 1 de la 4b, primera tanda (e88f9c3; ctest 18/18; Q1 era del núcleo: `System::after_load`); QA 3 de M2 (Uxía) con las decisiones de Roi (§12.16, P1164–P1177) y las frases de Iria (banco §19); M2b lista para programar (§13.5, P1149–P1163, P1178–P1180) con las 35 frases de Iria; E3, el trueque (`economia.md` §17, P1121–P1140; decisión 0080, «44a»).
+          - Antía ×3: E2 (`claude/economia-e2`, E2a y E2b ya subidas, ADR 0079), QA 3 de las visitas + la visita que viene + M2b (`claude/vida-qa3-m2b`) y la segunda tanda de la 4b (`claude/qa-4b-tanda2`: §20.13, P1181–P1184, P1100 en Una vida).
+          - Después: el trueque (E3) cuando esté la E2, y la roga (RGa, RGb).
        5. Roi: los tres puntos de Iria sobre `cultivos.json` tras leer Tereso et al. 2016 (tablón, 19-12): la doble cosecha sigue sin fuente, falta un trigo vestido en `hierro_i` y la nota del mijo dice «varios castros gallegos». La biblia ya está corregida en main (2d3de96).
      - **Herramientas del tablón:** `tools/estudio/tablon_resolver.py` y `tools/estudio/tablon_archivado_arriba.py`, para los conflictos al juntar ramas.
      - **Integración en main:** siempre que pase ctest. Pasa también `validar_datos.py` y `validar_unreal.py`.
