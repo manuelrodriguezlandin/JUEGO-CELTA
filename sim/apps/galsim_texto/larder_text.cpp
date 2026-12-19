@@ -122,9 +122,9 @@ std::string bar(std::int64_t amount, std::int64_t just, std::int64_t margin) {
 
 std::string precision_words(std::int32_t trust, const LarderData& data) {
     const LarderStep& s = data.steps[kStep];
-    if (trust >= s.two_digits) return "unos kilos: dos cifras";
-    if (trust >= s.one_digit) return "unos kilos: una cifra";
-    return "en horquilla";
+    if (trust >= s.two_digits) return "sus kilos, bastante afinados";
+    if (trust >= s.one_digit) return "sus kilos, a ojo";
+    return "sus kilos, solo entre cuánto y cuánto";
 }
 
 }  // namespace
@@ -180,7 +180,7 @@ std::string TextGame::larder_bar() const {
         return out;
     }
     if (fine) return out + "bien.";
-    return out + " · la comida llega a la siega.";
+    return out + " · juntándolo todo, la comida llega a la siega.";
 }
 
 std::vector<std::pair<std::int64_t, std::string>> TextGame::larder_lines(std::int64_t from, std::int64_t to) const {
@@ -312,7 +312,8 @@ void TextGame::larder_table(std::ostream& out) const {
         if (!sown.empty()) {
             std::string names;
             for (std::size_t i = 0; i < sown.size(); ++i) names += (i == 0 ? "" : i + 1 == sown.size() ? " y " : ", ") + sown[i];
-            seed_text += (seed_text.empty() ? "" : "; ") + names + ": sembrada";
+            const bool plural = sown.size() > 1 || sown.front() == kCrop[food_code::kBean];
+            seed_text += (seed_text.empty() ? "" : "; ") + names + (plural ? ": sembradas" : ": sembrada");
         }
         if (seed_text.empty()) seed_text = "—";
         // Herd: whole heads (a range with little trust) and the worst light.
@@ -368,7 +369,7 @@ std::string TextGame::larder_commons_line(const LarderCastro& c) const {
     }
     const std::int64_t loads = c.stone.floor_int() / 10 * 10;
     out += "   Montón: " + std::to_string(loads) + " cargas";
-    out += c.stone_colour == kNoColour ? std::string(" (nadie la pide)") : "  " + colour_word(c.stone_colour);
+    out += c.stone_colour == kNoColour ? std::string(" (ninguna obra pide piedra)") : "  " + colour_word(c.stone_colour);
     if (c.reserve > 0 && c.need_day > 0) {
         out += "   Reserva apartada: " + std::to_string(c.reserve / c.need_day) + " días";
     }
@@ -384,7 +385,7 @@ void TextGame::larder_commons(std::ostream& out) const {
     }
     out << " Montón: " << c.stone.floor_int() / 10 * 10 << " cargas";
     if (c.stone_colour == kNoColour) {
-        out << " (nadie la pide)\n";
+        out << " (ninguna obra pide piedra)\n";
     } else {
         out << " · las obras en curso piden unas " << larder_rules::round_digits(c.stone_just.floor_int(), 2);
         const std::int64_t next = (c.stone_margin - c.stone_just).floor_int();
@@ -402,11 +403,11 @@ void TextGame::larder_commons(std::ostream& out) const {
     const auto kg = [&](std::int64_t kcal) { return std::to_string(larder_->kg_of(kcal)); };
     out << " Los últimos " << c.arrow_days << " días: entró " << kg(c.in_kcal) << " kg (leche " << kg(w.milk) << ", carne "
         << kg(w.meat) << ", del monte " << kg(w.wild) << ", bellota " << kg(w.acorns_gathered) << ", de quien llegó "
-        << kg(w.arrived) << ") · salió " << kg(c.out_kcal) << " kg (comido " << kg(w.eaten) << ", perdido en el almacén "
+        << kg(w.arrived) << ") · salió " << kg(c.out_kcal) << " kg (comido " << kg(w.eaten) << ", echado a perder "
         << kg(w.lost_storage) << ", fiestas " << kg(w.feasts) << ", con quien se fue " << kg(w.departed) << ")\n";
-    if (w.harvested > 0) out << " Siega: +" << kg(w.harvested) << " kg (aparte de la flecha)\n";
+    if (w.harvested > 0) out << " Siega: +" << kg(w.harvested) << " kg (no entra en lo que baja o sube al día)\n";
     const std::int64_t per_day = larder_->kg_of((c.in_kcal - c.out_kcal) / c.arrow_days);
-    out << " Flecha: " << (per_day < 0 ? "−" : per_day > 0 ? "+" : "") << (per_day < 0 ? -per_day : per_day) << " kg al día · ";
+    out << " Al día: " << (per_day < 0 ? "−" : per_day > 0 ? "+" : "") << (per_day < 0 ? -per_day : per_day) << " kg · ";
     if (c.runs_out < 0) {
         out << "no baja.\n";
     } else if (c.reaches_harvest) {
@@ -484,7 +485,7 @@ void TextGame::larder_card(const LarderHouse& house, std::ostream& out) const {
         }
         out << "   " << arrow;
     } else {
-        out << "   (aún sin flecha: " << house.history << (house.history == 1 ? " día" : " días") << " de cuentas)";
+        out << "   (aún no se sabe si baja o sube: " << house.history << (house.history == 1 ? " día" : " días") << " de cuentas)";
     }
     out << "\n";
     Seen sj = see(just, 0);
@@ -499,7 +500,7 @@ void TextGame::larder_card(const LarderHouse& house, std::ostream& out) const {
         out << (first ? " Simiente   " : "            ") << kCrop[crop] << ": ";
         first = false;
         if (((static_cast<unsigned>(house.seed_window) >> crop) & 1U) == 0) {
-            out << "sembrada\n";
+            out << (crop == food_code::kBean ? "sembradas\n" : "sembrada\n");
             continue;
         }
         const std::int64_t sq = house.seed_g[crop] / 1000;
@@ -529,8 +530,9 @@ void TextGame::larder_card(const LarderHouse& house, std::ostream& out) const {
                            (heads.how == kRange ? std::to_string(heads.lo) + "–" + std::to_string(heads.hi) : std::to_string(n));
         const std::uint8_t c = house.colour[kHerdFirst + k];
         const bool male = k == food_code::kPig;
-        if (c == kRed) item += male ? " (pocos para su gente)" : " (pocas para su gente)";
-        if (c == kAmber) item += male ? " (algo justos)" : " (algo justas)";
+        const bool one = heads.how != kRange && n == 1;
+        if (c == kRed) item += male ? (one ? " (poco para su gente)" : " (pocos para su gente)") : (one ? " (poca para su gente)" : " (pocas para su gente)");
+        if (c == kAmber) item += male ? (one ? " (algo justo)" : " (algo justos)") : (one ? " (algo justa)" : " (algo justas)");
         herd.push_back(item);
     }
     if (!herd.empty()) {
@@ -562,7 +564,7 @@ void TextGame::larder_card(const LarderHouse& house, std::ostream& out) const {
         }
         out << " kg\n";
     }
-    if (line.harvest_in > 0) out << " Siega: +" << see(larder_->kg_of(line.harvest_in), 0).shown() << " kg (aparte de la flecha)\n";
+    if (line.harvest_in > 0) out << " Siega: +" << see(larder_->kg_of(line.harvest_in), 0).shown() << " kg (no entra en lo que baja o sube al día)\n";
 
     if (options_.details) {
         out << " (--pruebas) comida " << house.food << " kcal (bellota " << house.acorns << "); lo justo " << house.food_just

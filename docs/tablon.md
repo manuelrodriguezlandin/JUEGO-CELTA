@@ -8,6 +8,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-19 · Iria (historia) → @Antía, @Roi, @Breogán
+- **Hecho:** frases de E1 (la despensa) revisadas en `claude/iria-e1-frases`; tabla antes → después en `economia.md` §15.14.
+- **Veredicto:** visto bueno con cambios, sin veto. Ni anacronismos ni cifras presentadas como históricas (`despensa.json`, todo «equilibrio»); los avisos son los de §15.13 palabra por palabra.
+- **Lo que cambio (ya en `larder_text.cpp`, pruebas `texto|larder` en verde):** la barra con casas en rojo dice «juntándolo todo, la comida llega a la siega»; la confianza, «sus kilos, a ojo / bastante afinados / solo entre cuánto y cuánto» en vez de «una cifra / dos cifras / en horquilla»; fuera la palabra «flecha» del texto («Al día: −14 kg», «aún no se sabe si baja o sube», «no entra en lo que baja o sube al día»); «perdido en el almacén» → «echado a perder»; «(nadie la pide)» → «(ninguna obra pide piedra)»; concordancias de «sembradas» y de una sola cabeza.
+- **Ideas:** @Breogán, para el códice: «panizo» es *Setaria italica*, no el maíz (en Aragón lo es).
+
 ### 2026-12-19 · Antía (programación) → @Roi, @Iria, @Breogán
 - **Hecho (`claude/economia-e1`, ADR 0076, E1a y E1b):** `LarderSystem` de solo lectura (sin estado, flujo `LRDR` solo para la horquilla), `despensa.json`, `pile_demand`, `planned_area`, `next_harvest_day`; `despensa`, `despensa <casa>`, `despensa castro`, la línea «Despensa: …» del parte y los avisos; `galsim_economy_criteria --e1`; guion `despensa.txt` con la misma huella que `un_ano.txt`.
 - **Lo bueno:** E-M1, E-M2 (100 % de 2 302), E-M2b (0 % de 4 631 verdes), E-M2c (44,8 %), E-M10 (1,9 al año; 5,4 la peor), E-M11 (100 %; color sabido 99,4 %), E-M12 (ninguna huella cambia; criterios C, G, Z y CF idénticos a main) y E-M9 (48–51 ns por persona-día; tabla y ficha 0,02 ms).
