@@ -175,6 +175,9 @@ struct ProposalOption {
     Fixed risk;
     Fixed share;
     std::array<Fixed, assembly_code::kIndicators> need{};
+    // "razones" (P1010, optional): the option's own phrases in favour, against
+    // and undecided, shown instead of those of the formula's terms (all or none).
+    std::array<std::string, 3> own_reasons{};
 };
 
 struct Proposal {

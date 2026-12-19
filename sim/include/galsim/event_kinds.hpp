@@ -322,6 +322,12 @@ inline constexpr std::uint32_t kNeighbourBurn = 84;
 // pasture for good. subject 0, object = settlement, value =
 // mountain_value::pack(kPatch, site, index, loss in tenths: 1-3).
 inline constexpr std::uint32_t kSoilLoss = 85;
+// kBurnWarning (QA 1, P1004): the eve of a pending burn of the common (720,
+// 114 or the custom of the common patch) with wind tomorrow, once a burn, or
+// still pending 7 days before the window ends. subject 0, object =
+// settlement, value = mountain_value::pack(kPatch, site, index or
+// kMostClosed, mountain_code::kWarnWind or kWarnLate). Cuts the time in El común.
+inline constexpr std::uint32_t kBurnWarning = 86;
 inline constexpr std::uint32_t kLastMountainEvent = 89;
 
 // Kinds in [kTestFirst, kTestLast] are reserved for the automated tests.

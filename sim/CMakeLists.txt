@@ -307,8 +307,16 @@ if(GALSIM_BUILD_TESTS)
         -DGALSIM=$<TARGET_FILE:galsim_cli>
         -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/monte.txt
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_monte
-        "-DNEEDLES=EL MONTE · Castrolandín;el sitio: ;Pasto: ;Se han tapado de hierba las sendas;Campos:;Ya está abierta la senda del regato;Se quemó el monte del castro. El humo se vio desde todo el valle;quemado: aún negro;El fuego saltó al campo de la casa de;Linda con: "
+        "-DNEEDLES=EL MONTE · Castrolandín;el sitio: ;Pasto: ;Se han tapado de hierba las sendas;Campos:;Ya está abierta la senda del vado;no hace falta abrirla;Se quemó el monte del castro. El humo se vio desde todo el valle;aún está negro y no queda qué quemar;Sustituye a la quema que estaba prevista;El fuego saltó al campo de la casa de;Linda con: "
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_repeticion.cmake)
+    # QA 1 of the mountain, QM1 (P1000, P1001): «quemar monte mañana» every
+    # day from 2 February burns at most once and loses no soil.
+    add_test(NAME texto_monte_qm1
+      COMMAND ${CMAKE_COMMAND}
+        -DTEXTO=$<TARGET_FILE:galsim_texto>
+        -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/monte_qm1.txt
+        -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_monte_qm1
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_monte_qm1.cmake)
     add_test(NAME monte_guardar
       COMMAND ${CMAKE_COMMAND}
         -DTEXTO=$<TARGET_FILE:galsim_texto>

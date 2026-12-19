@@ -964,7 +964,7 @@ def check_proposal(where, rec, errors: list[str], kinds: set[int]) -> None:
         if values is not None and amounts_ok(values, "parametros"):
             amounts.append(comparable(values))
         if default:
-            for k in ("rebaja", "texto_rebaja", "esfuerzo", "riesgo", "reparto", "necesidad"):
+            for k in ("rebaja", "texto_rebaja", "esfuerzo", "riesgo", "reparto", "necesidad", "razones"):
                 if k in opt:
                     errors.append(f"{at}: la opción por defecto no lleva '{k}'")
             continue
@@ -991,6 +991,11 @@ def check_proposal(where, rec, errors: list[str], kinds: set[int]) -> None:
                     errors.append(f"{at}: indicador desconocido '{k}'")
                 elif not is_number(v) or not -1 <= v <= 1:
                     errors.append(f"{at}: la necesidad debe estar entre -1 y 1")
+        if "razones" in opt:  # P1010: las frases propias de la opción, las tres o ninguna
+            own = opt["razones"]
+            if (not isinstance(own, dict) or set(own) != {"a_favor", "en_contra", "sin_decidir"}
+                    or any(not isinstance(v, str) or not v.strip() for v in own.values())):
+                errors.append(f"{at}: 'razones' debe tener 'a_favor', 'en_contra' y 'sin_decidir' con texto")
     if defaults != 1:
         errors.append(f"{where}: debe haber exactamente una opción 'por_defecto'")
     if len(set(amounts)) != len(amounts):

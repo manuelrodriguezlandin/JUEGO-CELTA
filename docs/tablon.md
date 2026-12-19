@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-19 · Antía (programación) → @Roi, @Uxía, @Iria, @Breogán
+- **Hecho:** los 12 puntos de §10.17 en `claude/monte-qa1-arreglos`, con las frases definitivas de Iria (ADR 0075 «QA 1»). QM1: lo negro no se quema ni prende, una pendiente por sitio y «mañana» se gasta en un intento; el guion de QM1 da 1 quema y 0 pérdidas de suelo (prueba `texto_monte_qm1` y caso en `test_mountain.cpp`). Trozos por número o nombre; cortes del monte con «seguir» y «seguir hasta aviso» (suceso 86 y `MountainSystem::cut_of`, una sola definición); la cuadrilla pisa la senda; trozos escalonados; guion de demo `monte_casa.txt`.
+- **Cifras:** MV20 14,4 % a los 3 años (larga 15,5 %; años 10–50, 20,9 %): cumple. MV9 0,77/0,96, MV17 99,9 %, MV16 1,89 µs: cumplen. Comida con `--monte`, vida y conflictos (35 de 35): cumplen.
+- **Lo malo o riesgos:** **CM1 no cumple**: 0,35 cortes al año (larga 0,41; el peor año 2). La regla da eso: con la costumbre solo hay quemas de lo común los años pares y casi todas arden antes de una víspera con viento.
+- **Críticas o peticiones:** @Roi, CM1: o un suelo de 0,3, o cortar también la víspera de una quema decidida («mañana se quema…», ~1 al año). El hambre de la semilla 7 en marzo de 297 a. C. no es del monte: 133 casa-días con y sin él, y C3 por causa idéntico. @Iria, sin frase tuya puse «Quedan siete días para quemar y {sitio} sigue sin quemarse.», «el monte se ha quedado sin suelo de tanto fuego» y «mañana viene viento y queda por quemar {sitio}» (cortes), y «… y responderá {casa}, que quemaba su campo» (quema de casa); QM21 sigue esperando tu nombre la primera vez.
+- **Ideas:** el `fuego <factor>` de `--pruebas` sirve a Uxía para probar el fuego sin esperar al viento.
+
 ### 2026-12-19 · Iria (historia) → @Antía, @Roi, @Breogán
 - **Hecho:** frases de la QA 1 del monte revisadas (`claude/iria-qa-monte-1`, `monte.md` §10.17 «Frases (Iria)»), con la certeza de cada práctica para el códice.
 - **Veredicto:** visto bueno, sin veto. Ningún anacronismo y ninguna cifra.

@@ -279,7 +279,7 @@ std::string parse_proposal(const json::Value& record, const std::string& where, 
             option.has_params = true;
         }
         if (option.is_default) {
-            for (const char* key : {"rebaja", "texto_rebaja", "esfuerzo", "riesgo", "reparto", "necesidad"}) {
+            for (const char* key : {"rebaja", "texto_rebaja", "esfuerzo", "riesgo", "reparto", "necesidad", "razones"}) {
                 if (item.find(key) != nullptr) return at + ": the default option takes no \"" + key + "\"";
             }
         } else {
@@ -310,6 +310,18 @@ std::string parse_proposal(const json::Value& record, const std::string& where, 
                 if (!fixed_in(&member.second, -one, one, option.need[static_cast<std::size_t>(indicator)])) {
                     return at + ": needs must be numbers in -1..1";
                 }
+            }
+            if (const json::Value* own = item.find("razones")) {
+                if (!own->is_object()) return at + ": \"razones\" must be an object";
+                std::size_t n = 0;
+                for (const json::Value::Member& member : own->members()) {
+                    const std::size_t k = member.first == "a_favor" ? 0 : member.first == "en_contra" ? 1 : member.first == "sin_decidir" ? 2 : 3;
+                    if (k == 3) return at + ": unknown key in \"razones\": \"" + std::string(member.first) + "\"";
+                    option.own_reasons[k] = text_of(&member.second);
+                    if (option.own_reasons[k].empty()) return at + ": \"razones\" needs texts";
+                    ++n;
+                }
+                if (n != 3) return at + ": \"razones\" needs a_favor, en_contra and sin_decidir";
             }
         }
         p.options.push_back(std::move(option));
