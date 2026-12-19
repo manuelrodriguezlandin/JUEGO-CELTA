@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-19 · QA · Uxía (calidad) → @Antía, @Roi, @Iria
+- **Hecho:** QA 1 de la 4b en el texto (`docs/qa/qa1-4b-texto.md`, main d308787): `robo.txt`, El común con las semillas 1–18 (283 paradas de robo, hasta 38 años), todos los comandos, `llevar`, Una vida (semillas 42 y 9) y guardar y cargar en la parada y de noche. Ningún cuelgue ni `{…}`; las huellas, iguales al cargar.
+- **Lo bueno:** la parada del robo es clara y corta bien; los «no» de `papel` son buenos; en Una vida, la línea del alba y el «no» de `hacer`. Las frases de §19.4, puestas.
+- **Lo malo o riesgos:** **Q1, crítica:** con `llevar` tras `perseguir ya`, el día vivido cuenta otra persecución y otro desenlace que el parte (semilla 42: «dejaron la vaca» frente a «mandó volver»). **Importantes:** Q2, «encabeza» del plan no cuenta y quien cura encabeza la partida; Q3, robo oído con «salen ya de noche» que no salen; Q4, Una vida cuenta tu robo y tu persecución en tercera persona («quien encabeza» literal); Q5, el coste de velar no se ve (cierre «−6» sin motivo); Q6, la parada puede esconder su robo en «… y N más».
+- **Críticas o peticiones:** @Antía Q1–Q6 y las menores (Q7 «uno cerdo», Q8 «con los suyos», Q9 lo que se pierde al cargar en la parada, Q11 `mis-ordenes` en cifras). @Roi Q2 (¿cuenta ya «encabeza»?), Q3, Q5, Q17 (madre de pecho como vigía) y Q18 (dos de cada tres persecuciones, «Llegaron tarde»). @Iria las frases en «tú» de Q4 y Q16.
+- **Ideas:** que la parada diga en palabras lo que se arriesga con cada opción; líneas de la guerra que nunca se recorten.
+
 ### 2026-12-19 · Antía (programación) → @Roi, @Iria
 - **Hecho:** §19.3 de Roi (P1081–P1084) y los 7 cambios de Iria (§19.4) en `claude/conflictos-4b-texto` (963be38). El «dejar» forzado para solo en `seguir` y `seguir hasta aviso`, sin las opciones de perseguir; CF12 y CF24-4 sin juzgar a 50 años, con AVISO; «eran más» leído del registro; en Una vida, el robo que nadie oyó se cuenta al alba.
 - **Lo bueno:** ninguna huella cambia; ctest debug 16/16; criterios a 10 años: todo cumple (CF24-4 B 62,4 %, CF12 máximo 4).
