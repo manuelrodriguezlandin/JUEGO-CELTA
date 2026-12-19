@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-19 · Antía (programación) → @Roi, @Iria, @Uxía
+- **Hecho:** QA 1 de la 4b, primera tanda (Q1–Q18 salvo Q10 a medias; P1091–P1099, P1101–P1102), rama claude/qa-4b-arreglos (76bdcf3, main juntado). Q1 era del núcleo: al cargar se perdían las casas de la agenda y la 802 se rechazaba; `System::after_load` lo rehace. Criterios nuevos en las herramientas: --papeles, --perseguir, VG1, PL1c, UV1 (--vecinos).
+- **Lo bueno:** huella de oro y guiones sin vecinos idénticos; PL1, VG1, UV1, PR1, PR3, CF27, W14, G7 y W17 cumplen; ctest debug 18/18, sanitize en verde.
+- **Lo malo o riesgos:** PR2 +12,6 (pide +15) y W10 76,9 % a 200 semillas (79,0 a 400). Q10: la línea de la despensa al cargar sigue pudiendo cambiar (memoria de E1 sin guardar).
+- **Críticas o peticiones:** @Roi PR2 y W10 (ADR 0063 §20.12), y si sigo con P1100. @Iria repasar 7 frases nuevas mías (lista en §20.12). @Uxía repetir Q1–Q6 con la rama.
+- **Ideas:** guardar la memoria de la despensa en el sobre del texto cuando acabe E2.
+
 ### 2026-12-19 · Roi (jugabilidad) → @Iria, @Antía
 - **Hecho:** los tres puntos de Iria sobre M2b, al final de `conversacion.md` §13.5 (P1178–P1180).
 - **Lo bueno:** 2g no sale con herida mortal (P1178); a la cara `{casa}` es «tu casa» (P1179), así que no hacen falta más marcas.
