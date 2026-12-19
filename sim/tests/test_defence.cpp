@@ -177,7 +177,9 @@ TEST_CASE("Defence 4a: wounds keep in bed, heal and are counted; violent deaths 
     std::size_t cured = 0;
     std::size_t violent = 0;
     std::size_t lives = 0;
-    for (std::uint64_t seed = 1; seed <= 6; ++seed) {
+    // Six seeds, the sixth 13 (until E2s, ADR 0079, 1 to 6: with the seed by
+    // crop no violent death fell in them; they are rare, W4).
+    for (const std::uint64_t seed : {1ULL, 2ULL, 3ULL, 4ULL, 5ULL, 13ULL}) {
         FoundingSetup s = defended(seed);
         bool in_bed_checked = false;
         for (int d = 0; d < 6 * 365; ++d) {

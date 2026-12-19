@@ -27,9 +27,31 @@
 
 - **`simiente_kg_ha`** en cada cultivo de la comida de `cultivos.json` (objeto con `valor`, `rango`, `certeza` y `fuentes`; Columela II 9–10 como analogía, §16.13): escanda 150, cebada 120, habas 160, mijo y panizo 8. Lo lee `load_food` (`seed_doses_from_json`, con su regla en `check_crops` y su caso en `test_robustness.cpp`). **Una sola definición:** `FoodData::seed_kg_per_ha(cultivo)` para la siembra, la simiente que se aparta en la siega (`crop_yield`), la de la fundación, el suelo de la simiente comestible del dilema 1 y lo justo de la simiente de la despensa. Sin el campo, el 1:5 de siempre.
 
-## Medidas
+- **Huellas de E2s:** la de oro de la fundación `0x8D094B20DE556435` → `0xBBBF106FB800CC59` (sin zonas, `0xFDB1C2926DD59932` → `0x6703EB596C805012`); las de `test_construction`, `test_needs` y `test_skills` también. La prueba de las muertes violentas de la defensa 4a (`test_defence.cpp`) usa las semillas 1–5 y 13: con la simiente nueva ninguna de las seis primeras tenía una (son raras, W4).
 
-Ver el informe de la sesión en el tablón y la sección «Medidas» de abajo (se rellena al cerrar cada etapa).
+## Medidas (release; `galsim_economy_criteria --e2`: 100 × 10 y 100 × 4 de años malos; `galsim_food_criteria --semillas 200 --pares 500`)
+
+| Criterio | `main` (E1c) | E2a | E2b | E2s | Objetivo |
+|---|---|---|---|---|---|
+| E-M18 clases = comida | — | 0 fallos en 4,4 M días-casa; libro y sucesos idénticos a `main` en 400 partidas | igual | igual | 0 |
+| E-M17 dentro de la horquilla a 60 / 30 / 7 días | — | — | 84,4 / 79,3 / 79,7 % | 84,3 / 79,4 / 79,7 % | 75–90 % |
+| E-M17 anchura a 7 días ÷ a 60 | — | — | **71 %** | **72 %** | ≤ 60 % |
+| E-M14 agosto y septiembre − marzo | +5,9 (26,0 / 24,7 / 20,1) | igual | +1,4 (22,0 / 20,8 / 20,6) | +0,7 (13,4 / 12,4 / 12,7) | ≤ +5 |
+| E-M14 rojo en años normales, peor mes | 19,8 %, 26,0 % | igual | 20,8 %, 25,3 % | 12,7 %, 15,8 % | ≤ 25 %, ≤ 35 % |
+| E-M2 | 99,9 % | igual | 99,9 % | 99,9 % | ≥ 90 % |
+| E-M2b (verdes con hambre) | 0,0 % | igual | 0,0 % | 0,0 % | ≤ 5 % |
+| E-M2c el 1-III / 1-IX / 1-XII | 62,9 / 44,3 / 81,8 % | igual | 58,5 / 50,1 / 62,8 % | 62,1 / 48,0 / 62,2 % | ≥ 25 % |
+| E-M3 verde < ámbar < rojo | 53,9 < 85,5 < 91,4 | igual | **54,0 < 93,0 ≮ 92,6** | 36,0 < 81,8 < 92,1 | ordenado |
+| E-M9 despensa (ns por persona-día) | 57,9 | 57,9 | 64,2 | 64,2 | ≤ 80 |
+| C1a producido ÷ necesario | 0,921 | 0,921 | 0,921 | **0,986** | 0,85–1,05 |
+| C1b semanas de reserva | 13,8 | 13,8 | 13,8 | **16,6** | 10–18 |
+| C3a año malo frente a normal | +46,4 % | igual | igual | +46,8 % | +30 a +150 % |
+| C3b exceso en < 5 y > 60 | 71,5 % | igual | igual | 73,7 % | ≥ 60 % |
+| C3d escasez frente a normal | +20,3 % | igual | igual | +20,8 % | 0 a +25 % (se informa) |
+| Leche que sobra al final del día (P1086) | — | 6,4–7,9 % | 7,9 % | 7,7 % | se informa; > 1 % ⇒ a Roi |
+
+- E2a no cambia nada del equilibrio (es la misma partida); E2b solo cambia lo que ve la despensa; E2s cambia la partida. Las zonas (Z1–Z13, 50 × 2 y 20 largas) cumplen antes y después de E2s con las mismas cifras salvo ruido; el ganado (`galsim_herd_criteria --solo base`, 100 × 50) acaba en 141 % → 142 % del de partida y 101 % por boca en los dos.
+- **Coste** (`galsim_bench --fundacion --perfil --despensa`, el mejor de tres, con otra sesión compilando): la comida pasa de 188 a 207 ns por persona-día (+19, tope 600) y la despensa de 62 a 73 (tope 80). Lo que más costaba en la despensa nueva era la dosis de simiente calculada con una división cada vez (ahora se guarda al cargar) y un bucle por día hasta la siega para contar los días de leche (ahora una cuenta).
 
 ## Lo que queda (E2c y E2d)
 

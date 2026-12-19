@@ -199,7 +199,8 @@ TEST_CASE("Without the construction the founding keeps the hash it had before it
     // 0x98DA564D590617B8 until P708 (rebuilding up to the level, ADR 0067 §6.6).
     // 0xF0488C9BCC548222 until the QA 1 of the herd (the usual inheritance told, P742; a child's part goes with its house, P747; the castro's day with the 109 and the heads, P741, P744; ADR 0067 §8).
     // 0xA952EA4D831D9F75 until E2a of the economy (the eight classes of the food, new state; ADR 0079).
-    CHECK(setup.world->state_hash() == 0x53DC6CB7308EBD07ULL);
+    // 0x53DC6CB7308EBD07 until E2s of the economy (the seed of each crop, P1089; ADR 0079).
+    CHECK(setup.world->state_hash() == 0x143E46C5C2FCDB3DULL);
 }
 
 TEST_CASE("Build orders 400-403 are applied, rejected or declined with a reason") {

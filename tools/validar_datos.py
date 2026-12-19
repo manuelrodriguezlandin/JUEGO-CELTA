@@ -248,6 +248,30 @@ def check_crops(rel, records: list, errors: list[str]) -> None:
         if rec.get("ciclo") not in CROP_CYCLES:
             errors.append(f"{where}: 'ciclo' debe ser uno de {sorted(CROP_CYCLES)}")
         check_id_list(where, rec, "epocas", epochs, "época", errors)
+        # E2s (ADR 0079): the seed dose of the crops of the food, mirrored by
+        # galsim::seed_doses_from_json (sim/src/food.cpp).
+        dose = rec.get("simiente_kg_ha")
+        if dose is None:
+            continue
+        if rec.get("id") not in FOOD_CROP_IDS:
+            errors.append(f"{where}: 'simiente_kg_ha' solo en los cultivos de la comida {sorted(FOOD_CROP_IDS)}")
+            continue
+        if not isinstance(dose, dict):
+            errors.append(f"{where}: 'simiente_kg_ha' debe ser un objeto")
+            continue
+        value = dose.get("valor")
+        rng = dose.get("rango")
+        if not is_number(value) or not 0 < value <= 1000:
+            errors.append(f"{where}: 'simiente_kg_ha.valor' debe estar en (0, 1000]")
+        elif not (isinstance(rng, list) and len(rng) == 2 and all(is_number(x) for x in rng) and 0 < rng[0] <= value <= rng[1]):
+            errors.append(f"{where}: 'simiente_kg_ha.rango' debe ser [mín, máx] con el valor dentro")
+        if dose.get("certeza") not in VALID_CERTAINTY:
+            errors.append(f"{where}: 'simiente_kg_ha.certeza' debe ser una de {sorted(VALID_CERTAINTY)}")
+        if not isinstance(dose.get("fuentes"), list) or not dose.get("fuentes"):
+            errors.append(f"{where}: 'simiente_kg_ha' necesita 'fuentes'")
+
+
+FOOD_CROP_IDS = {"espelta", "cebada", "mijo", "panizo", "haba"}
 
 
 def check_species(rel, records: list, errors: list[str]) -> None:
@@ -3286,6 +3310,12 @@ def main() -> int:
                 for sid in sources:
                     if sid not in source_ids:
                         errors.append(f"{where} ({rid}): fuente desconocida '{sid}'")
+            # Nested sources (simiente_kg_ha of cultivos.json, ADR 0079).
+            nested = rec.get("simiente_kg_ha")
+            if isinstance(nested, dict) and isinstance(nested.get("fuentes"), list):
+                for sid in nested["fuentes"]:
+                    if sid not in source_ids:
+                        errors.append(f"{where} ({rid}): fuente desconocida '{sid}' en simiente_kg_ha")
 
     if errors:
         print("Datos NO válidos:")

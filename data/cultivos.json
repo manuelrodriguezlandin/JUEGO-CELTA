@@ -19,7 +19,19 @@
         "cobas_parcero_2006"
       ],
       "nota": "Escanda = espelta (Triticum spelta); no confundir con la escanda menor o escaña (T. dicoccum). La espelta es el trigo dominante en las fosas de Crastoeiro y en As Laias, del Hierro II, y llega al Noroeste en la Edad del Hierro; la escanda menor sale en más yacimientos, pero casi siempre en poca cantidad (Seabra et al. 2018, §5.2). En Penalba (Bronce Final–Hierro I) se guardaba escanda menor en vasijas (ibídem), y es el trigo de Alto do Castro en su fase de los ss. II–I a. C. (Cobas y Parcero 2006). El juego junta los dos trigos vestidos en este cultivo, con las cifras de la espelta [RECONSTRUCCIÓN]. Tendencia oeste–este: trigos vestidos al oeste, desnudos al interior (Tereso et al. 2020). Se guardaba en espiguillas, sin descascarillar (fosas de Crastoeiro; estructuras de As Laias). Trigos vestidos ya en el Bronce (Tereso et al. 2016); la espelta en el Hierro I, sin cotejar.",
-      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md"
+      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md",
+      "simiente_kg_ha": {
+        "valor": 150,
+        "rango": [
+          120,
+          180
+        ],
+        "certeza": "reconstruccion",
+        "fuentes": [
+          "columela_ii_9_10"
+        ],
+        "nota": "Columela II 9: 9–10 modios por yugada de escanda (adoreum); cálculo de Iria (§16.13): 310–350 L/ha × 0,45 kg/L de espiguilla vestida [SIN VERIFICAR] ≈ 140–160 kg/ha, en espiguilla. Italia, s. I d. C.: analogía. Cuadra con el 1:5 de antes (140 kg/ha)."
+      }
     },
     {
       "id": "trigo_desnudo",
@@ -55,7 +67,19 @@
         "tereso_2020"
       ],
       "nota": "La vestida es frecuente y la desnuda, rara (Crastoeiro). Se siembra en otoño o en primavera.",
-      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md"
+      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md",
+      "simiente_kg_ha": {
+        "valor": 120,
+        "rango": [
+          100,
+          140
+        ],
+        "certeza": "reconstruccion",
+        "fuentes": [
+          "columela_ii_9_10"
+        ],
+        "nota": "Columela II 9: 5 modios por yugada (la segunda clase, 6); 170–210 L/ha × 0,62 kg/L [SIN VERIFICAR] ≈ 105–130 kg/ha (Iria, §16.13). Analogía."
+      }
     },
     {
       "id": "mijo",
@@ -74,7 +98,19 @@
         "tereso_2020"
       ],
       "nota": "Esporádico desde el Bronce Medio y generalizado desde el Bronce Final; no tolera la helada, así que se siembra en primavera. Atestiguado sobre todo en el norte de Portugal y el interior (Castelinho, Vila do Touro); en Galicia, en Penalba y Penarrubia, del Bronce Final (Tereso et al. 2016: 53). En los castros gallegos del Hierro, sin verificar. Nombre gallego tradicional sin verificar (millo miúdo o paínzo: el uso local varía y las fuentes no coinciden).",
-      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md"
+      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md",
+      "simiente_kg_ha": {
+        "valor": 8,
+        "rango": [
+          5,
+          25
+        ],
+        "certeza": "reconstruccion",
+        "fuentes": [
+          "columela_ii_9_10"
+        ],
+        "nota": "Columela II 9: unos 4 sextarios (≈ 2,2 L) por yugada de mijo y panizo ⇒ ≈ 9 L/ha, unos 6–7 kg/ha; el techo de 25 kg/ha es la siembra a voleo de hoy, sin cotejar [SIN VERIFICAR] (Iria, §16.13). Con el 1:5 común el juego ponía unos 140 kg/ha, veinte veces más (P1089, E2s)."
+      }
     },
     {
       "id": "panizo",
@@ -90,7 +126,19 @@
         "seabra_2018"
       ],
       "nota": "Cultivo secundario (Crastoeiro). Nombre gallego tradicional sin verificar.",
-      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md"
+      "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md",
+      "simiente_kg_ha": {
+        "valor": 8,
+        "rango": [
+          5,
+          25
+        ],
+        "certeza": "reconstruccion",
+        "fuentes": [
+          "columela_ii_9_10"
+        ],
+        "nota": "Como el mijo: Columela II 9 da la misma dosis para mijo y panizo (Iria, §16.13; P1089, E2s)."
+      }
     },
     {
       "id": "haba",
@@ -106,7 +154,19 @@
         "alvarez_laias_2020"
       ],
       "nota": "En los contenedores de As Laias (Cenlle, Ourense), ss. IV–III a. C., junto a cereales y bellota (fig. 14). En Castrolandín solo la cita el resumen de un póster (Martín-Seijo, Otero y Abad-Vidal 2015), sin cotejar. El ciclo (siembra en otoño o a finales del invierno) es [RECONSTRUCCIÓN] con la biología de la planta; el calendario de la biblia la pone en marzo.",
-      "documento": "docs/historia/04-hierro-castreno/caza-pesca-recoleccion-y-fauna.md"
+      "documento": "docs/historia/04-hierro-castreno/caza-pesca-recoleccion-y-fauna.md",
+      "simiente_kg_ha": {
+        "valor": 160,
+        "rango": [
+          130,
+          200
+        ],
+        "certeza": "reconstruccion",
+        "fuentes": [
+          "columela_ii_9_10"
+        ],
+        "nota": "Columela II 10: 6 modios por yugada en suelo graso; 210 L/ha × 0,75–0,8 kg/L [SIN VERIFICAR] ≈ 155–165 kg/ha (Iria, §16.13). Analogía."
+      }
     },
     {
       "id": "guisante",
