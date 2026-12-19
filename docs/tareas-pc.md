@@ -14,7 +14,7 @@ El director quiere que el estudio trabaje en su PC sin aprobar cada orden. Las �
 - **Quién eres:** el brazo del estudio en el PC, no el productor. Breogán, el productor, sigue en la nube y es quien habla con el director, integra en main y decide. Tú ejecutas lo de este archivo.
 - **Cada vez que empieces:**
   1. `git fetch origin` y `git checkout --detach origin/main`. Si hay cambios del editor en `game/Config`, primero `git stash push -u -m "editor-ini-<fecha>" -- game/Config`.
-  2. Haz las tareas ⏳ de este archivo, en orden, empezando por §3. Si una tarea pide recompilar el núcleo, el CMake está en `C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe`, porque `cmake` no está en el PATH.
+  2. Haz las tareas ⏳ de este archivo en este orden: **primero §7, puntos 1, 3 y 7** (licencias e inventario de especies en Fab; la demo los necesita para enero, ADR 0078), **después §4** (las fuentes que la nube no puede abrir, para Iria) y luego las nuevas que vaya añadiendo el estudio. Si una tarea pide recompilar el núcleo, el CMake está en `C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe`, porque `cmake` no está en el PATH.
   3. Apunta el resultado en la tarea: qué salió, cifras y rutas de las capturas.
   4. Súbelo en una rama propia, `claude/pc-<tema>`, con commit y push; nunca a main. La primera vez, git pedirá iniciar sesión en GitHub en el navegador.
 - **Qué no hacer:**
@@ -26,7 +26,7 @@ El director quiere que el estudio trabaje en su PC sin aprobar cada orden. Las �
 
 ---
 
-## 1. ⏳ Comprobar el hardware del PC (lo hace el estudio en la primera sesión en el PC)
+## 1. ✅ Comprobar el hardware del PC (lo hace el estudio en la primera sesión en el PC)
 
 > **16-12 (0040 §7):** el PC de trabajo es el **del hermano del director**. El del director no da la talla para Unreal 5 con calidad alta. Todo lo de este documento se hace en el PC del hermano.
 
@@ -66,7 +66,7 @@ Si el director prefiere adelantarlo, puede seguir la opción manual de abajo.
 
 Fuente de la columna de Epic: https://dev.epicgames.com/documentation/unreal-engine/hardware-and-software-specifications-for-unreal-engine (consultada el 2026-12-08). La columna del estudio es una estimación propia para un mundo abierto grande con Nanite y Lumen; se afinará con mediciones reales.
 
-## 2. ⏳ Primera sesión de Unreal (adelantada al viernes 18-12-2026 por la tarde, aviso del director a las 13:25; antes, fin de semana 19–20 en el PC del hermano; 0044 §4)
+## 2. ✅ Primera sesión de Unreal (adelantada al viernes 18-12-2026 por la tarde, aviso del director a las 13:25; antes, fin de semana 19–20 en el PC del hermano; 0044 §4)
 
 **Qué es:** la primera sesión de Unreal. Tú (o tu hermano) dejáis el PC preparado y el estudio hace el resto: mide el PC, compila el núcleo, crea el proyecto de Unreal y abre la primera escena de Castrolandín. Calcula 2–4 h de instalaciones (casi todo esperar descargas) y 2–3 h de sesión del estudio.
 
@@ -91,7 +91,7 @@ Medir el PC (§1), compilar el núcleo y sus pruebas con el preset `unreal` y me
 - **Antes de nada**, mira los datos de tu PC con los pasos del §1 (procesador, memoria, gráfica con su VRAM y disco libre) y pásaselos al estudio. Con menos de 16 GB de RAM o 4 GB de VRAM, Unreal irá muy justo.
 - **Después**, los mismos pasos de [`guia-unreal-paso-a-paso.md`](guia-unreal-paso-a-paso.md) en tu PC. La carpeta puede ser `C:\Lethes` o la que tengas sitio para ella, en un disco con al menos 150 GB libres (Unreal y Visual Studio ocupan mucho).
 
-## 3. ⏳ Integrar el núcleo en Unreal: pasos de la sesión del sábado (ADR 0045)
+## 3. ✅ Integrar el núcleo en Unreal: pasos de la sesión del sábado (ADR 0045)
 
 Para la sesión de Claude Code en el PC, no para el director. Todo está escrito en la rama `claude/unreal-esqueleto` (o en `main`, si Breogán ya la ha integrado): proyecto `game/Lethes.uproject`, plugin `game/Plugins/GalSim` (módulos `GalSimCore` y `GalSimRuntime`), módulo de juego `Lethes` con el actor de prueba, y el preset de CMake `unreal`. Lo que la nube ya ha comprobado y lo que no está en 0045, §9 y «Consecuencias». Calcula 1–2 h si no sale nada raro.
 
@@ -154,7 +154,7 @@ build\unreal\sim\Release\galsim_bench.exe --castro 1500 --sistemas --years 1 --p
 3. Evaluar el plugin MCP experimental de UE 5.8, los scripts de Python del editor y los *commandlets*, para automatizar el editor.
 4. Sustituir el actor de prueba por la escena de Xoán (relieve de §5, cabañas), sin tocar el subsistema.
 
-### 3.5 ⏳ El relieve real de Castrolandín como Landscape (Xoán, 18-12-2026; 15 minutos)
+### 3.5 💤 (sustituido por la malla de §3.6) El relieve real de Castrolandín como Landscape (Xoán, 18-12-2026; 15 minutos)
 El mapa de alturas ya está hecho y en el repositorio: `game/Content/Terreno/castrolandin_1009.png` (16 bits en gris, 1009 × 1009, MDT05 del IGN; las cifras, en el `.json` de al lado). Abarca un cuadrado de **2 016 m de lado** con Castrolandín y Alto do Castro dentro. Lo regenera `tools/unreal/heightmap_castrolandin.py` (en la nube, con los datos de `tools/render/bajar_datos.py`). La API de Python del editor no tiene una función fiable para crear un Landscape desde un archivo, así que la importación es a mano y un script hace el resto. **Para el nivel `Primera` automático, ver §3.6** (malla en vez de Landscape); este Landscape a mano sigue siendo el camino del terreno definitivo.
 
 1. Nivel nuevo vacío (*File → New Level → Empty Open World* o *Basic*; si es *Basic*, borrar el suelo).
@@ -334,7 +334,7 @@ powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1 -SinCompilar -
 - La línea verde, `PRIMERA: OK … colision compleja (Nanite quitado); comarca 177928 triangulos (ranuras Tierra/Mar, mar en 1; sin colision) …`, y después `JUEGO: OK` con el tiempo de fotograma. Sin Nanite, el relieve fino son 510 000 triángulos normales; en §3.6 el fotograma era de 4,40 ms. Si sube más de 1 ms, apúntalo.
 - En `/Game/Terreno/Relieve` quedan `Tierra` y `Mar` de esta prueba. No estorban (ningún actor los usa) y se pueden borrar a mano cuando se quiera.
 
-### 3.8 ⏳ Que el PC no pida permiso por cada orden del estudio (el director, 2 minutos; 19-12-2026)
+### 3.8 ✅ (resuelto con la sesión del PC, §0) Que el PC no pida permiso por cada orden del estudio (el director, 2 minutos; 19-12-2026)
 El director dio permiso para todo el 19-12 («os doy todos los permisos, no necesitáis que apruebe nada»). El PC no deja que la sesión de la nube cambie sus ajustes de Claude Code, así que este archivo tiene que crearlo el director en el PC:
 1. Abre el **Bloc de notas**.
 2. Pega este texto tal cual:
@@ -383,7 +383,7 @@ powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1 -SinCompilar -
 
 **Para Antía (propuesta, no hecha):** si U1 necesita los dos relieves a la vez (por ejemplo, para un botón de «antes y ahora» del códice), dos recursos, `SM_Castrolandin` y `SM_Castrolandin_Ano1`, en lugar de sustituir el mismo. Para el capítulo 4, una pieza propia para la zanja abierta: con vértices cada 4 m se lee como un bulto.
 
-## 4. 💤 Leer fuentes que la nube no puede abrir (para una sesión de Claude Code en el PC)
+## 4. ⏳ Leer fuentes que la nube no puede abrir (para una sesión de Claude Code en el PC)
 
 Desde la nube, Dialnet, CORE, OJS de la Universitat de València, Minerva (USC) y PubMed Central **cortan la conexión o devuelven 403** a los accesos automáticos aunque la red del entorno los permite (comprobado el 9-12-2026). Digital.CSIC sí funciona desde el 11-12-2026 (se descargaron las memorias *TAPA* 29 y 37). La base epigráfica de Heidelberg (EDH) está permitida en la red, pero su protección contra robots bloquea las descargas automáticas: sus fichas hay que leerlas desde el PC. Persée y Wikipedia sí responden. Por eso muchas fuentes de `docs/historia/` solo se han comprobado por su registro o resumen y en `data/fuentes.json` figuran con `"verificada": false`.
 
@@ -501,7 +501,7 @@ Alternativa sin cuenta: la API de Freesound también exige registrarse. Sin orig
 
 Pendiente también, sin prisa: **grabaciones propias** de lo que no existe con licencia libre (molino de vaivén de piedra, telar de pesas, lluvia sobre paja, murmullo de pueblo sin palabras; del monte, tojo y brezo ardiendo, hoz o podadera en tojo, un haz de paja larga que arde, tierra echada con pala de madera sobre brasas, el soplido sobre una brasa y el brezo que prende, un palo contra paja de cubierta, agua de una vasija de barro y voces de aviso sin palabras: `sonido.md` §16.9). Se propondrán al director con su coste en la fase de pulido.
 
-## 7. 💤 Arte en el PC: licencias, MetaHuman, vegetación y luz (Xoán, biblia visual §5.4; 16-12-2026)
+## 7. ⏳ Arte en el PC: licencias, MetaHuman, vegetación y luz (Xoán, biblia visual §5.4; 16-12-2026)
 
 Para una sesión de Claude Code en el PC, salvo el punto 5, que es opcional y a mano:
 1. **Licencias, antes de descargar nada.** Leer el EULA de Unreal en lo que toca a MetaHuman y la licencia estándar de Fab para Megascans, y anotarlos en `docs/licencias.md`. Según la prensa, MetaHuman es gratis por debajo de 1 M$ desde la 5.6 y Megascans vuelve a ser gratis desde noviembre de 2026. Está [SIN VERIFICAR] porque desde la nube no abren fab.com, cgchannel.com ni digitalproduction.com.
