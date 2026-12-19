@@ -1,7 +1,7 @@
 {
   "esquema": "monte",
   "version": 1,
-  "descripcion": "El monte que vuelve (M1a; diseño docs/diseno/monte.md §10, provisionales P574–P581 y P810–P830; ADR 0075): cuántos días sin trabajo tarda cada trozo de monte, campo o senda en cerrarse, lo que lo frena (cultivar, pastar, rozar), lo que cuesta reabrirlo y el pasto que deja. Casi todo es equilibrio sin medir: lo mide galsim_monte_criteria. La quema (M1b) añade la ventana, el día bueno, la cuadrilla y lo que deja; el fuego que se escapa (M1c) añadirá los suyos.",
+  "descripcion": "El monte que vuelve (M1a; diseño docs/diseno/monte.md §10, provisionales P574–P581 y P810–P830; ADR 0075): cuántos días sin trabajo tarda cada trozo de monte, campo o senda en cerrarse, lo que lo frena (cultivar, pastar, rozar), lo que cuesta reabrirlo y el pasto que deja. Casi todo es equilibrio sin medir: lo mide galsim_monte_criteria. La quema (M1b) añade la ventana, el día bueno, la cuadrilla y lo que deja; el fuego que se escapa (M1c), la fórmula del escape, lo que quema y lo que cuesta.",
   "registros": [
     {
       "id": "etapa1_dias",
@@ -491,6 +491,240 @@
       "certeza": "equilibrio",
       "documento": "docs/diseno/monte.md",
       "nota": "Adultos de la casa que rozan con la orden 721 «rozar ya», también por la tarde y en cualquier mes (P822)."
+    },
+    {
+      "id": "escape_base",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 0.02,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Probabilidad base de que el fuego de una quema salte a un nodo que linda, por linde y quema (P825, §10.6). Elección del estudio, sin fuente: que el fuego se escape es de sentido común, la cifra no (Iria §10.11.1)."
+    },
+    {
+      "id": "escape_combustible_0",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 0.2,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Combustible de un campo trabajado o sembrado (etapa 0) y de un trozo en etapa 0 (§10.6)."
+    },
+    {
+      "id": "escape_combustible_1",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 0.3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Combustible de la etapa 1, la zarza (§10.6)."
+    },
+    {
+      "id": "escape_combustible_2",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 1,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Combustible de la etapa 2, el tojo (§10.6)."
+    },
+    {
+      "id": "escape_combustible_3",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 1.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Combustible de la etapa 3, el matorral cerrado (§10.6)."
+    },
+    {
+      "id": "escape_bosque",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 0.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Combustible del bosque, húmedo en invierno (§10.6)."
+    },
+    {
+      "id": "escape_tejado",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 0.1,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Combustible de los tejados (solo lindan con el trozo junto a las casas; §10.6, MV12)."
+    },
+    {
+      "id": "escape_vecino",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 1,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Combustible de lo de otro castro que linda (§10.6)."
+    },
+    {
+      "id": "escape_viento",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 4,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "El escape con viento del día (×4; §10.6)."
+    },
+    {
+      "id": "escape_sequia",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "El escape con sequía (sequia_dias o más sin llover, o calor; ×3; §10.6)."
+    },
+    {
+      "id": "escape_poca_gente",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 2,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "El escape con menos de gente_poca en la quema (×2; §10.6, P990)."
+    },
+    {
+      "id": "escape_mucha_gente",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 0.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "El escape con gente_buena o más en la quema (×0,5; §10.6)."
+    },
+    {
+      "id": "escape_sin_cortafuegos",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Hacia otro trozo de vuestro monte, sin faja rozada (×3, solo en la primera vuelta; P603, §3.6)."
+    },
+    {
+      "id": "escape_segunda_vuelta",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 0.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Desde lo que ha prendido, una vuelta más a la mitad (§10.6); la noche y el relente lo apagan."
+    },
+    {
+      "id": "escape_por_rio",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 0.1,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Hacia un castro que linda cruzando el río (Montesandeu; ×0,1; vecinos-de-castrolandin.md §2 y §4)."
+    },
+    {
+      "id": "gente_poca",
+      "tipo": "parametro",
+      "unidad": "personas",
+      "valor": 4,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Por debajo de esta gente en la quema (la tarde), el fuego se escapa el doble (§10.6)."
+    },
+    {
+      "id": "siembra_perdida_min",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 0.1,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Parte mínima de la siembra de invierno que chamusca el fuego que salta a un campo sembrado (P863). [RECONSTRUCCIÓN] por agronomía general, [SIN VERIFICAR] (Iria §10.11.2)."
+    },
+    {
+      "id": "siembra_perdida_max",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 0.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Parte máxima de la siembra de invierno chamuscada (P863): en febrero el cereal está verde y rebrota."
+    },
+    {
+      "id": "bosque_lena_perdida",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 0.3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Lo que pierden las zonas de leña de un bosque al que llega el fuego (§10.6)."
+    },
+    {
+      "id": "prestigio_escape",
+      "tipo": "parametro",
+      "unidad": "puntos",
+      "valor": -5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Prestigio que pierdes si se escapa una quema que ordenaste (720) a lo que no es vuestro monte (27a, §3.6)."
+    },
+    {
+      "id": "confianza_escape",
+      "tipo": "parametro",
+      "unidad": "puntos",
+      "valor": -5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Confianza que pierde en ti la casa cuyo campo o tejado alcanzó una quema que ordenaste (§3.6, §10.6)."
+    },
+    {
+      "id": "peso_campo_sembrado",
+      "tipo": "parametro",
+      "unidad": "peso",
+      "valor": 2,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Peso del conflicto A por el fuego en el campo sembrado de otra casa (§3.6; conflictos.md §4.1)."
+    },
+    {
+      "id": "peso_campo",
+      "tipo": "parametro",
+      "unidad": "peso",
+      "valor": 1,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Peso del conflicto A por el fuego en el campo sin sembrar de otra casa (§3.6)."
+    },
+    {
+      "id": "peso_tejado",
+      "tipo": "parametro",
+      "unidad": "peso",
+      "valor": 3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Peso del conflicto A por el tejado quemado de otra casa (§3.6)."
+    },
+    {
+      "id": "peso_vecino_monte",
+      "tipo": "parametro",
+      "unidad": "peso",
+      "valor": 1,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Peso del conflicto B por el fuego en el monte o el bosque de otro castro (§10.6)."
+    },
+    {
+      "id": "peso_vecino_campo",
+      "tipo": "parametro",
+      "unidad": "peso",
+      "valor": 2,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Peso del conflicto B por el fuego en las tierras de otro castro (un sitio de campo; §10.6)."
     },
     {
       "id": "meses_rozar",

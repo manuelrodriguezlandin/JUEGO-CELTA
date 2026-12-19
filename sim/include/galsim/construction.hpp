@@ -89,6 +89,7 @@ class ConflictSystem;
 class DemographySystem;
 class FoodSystem;
 class NeedsSystem;
+class MountainSystem;
 class ZonesSystem;
 
 using WorkId = std::uint32_t;
@@ -405,6 +406,10 @@ public:
     // zones take today's loads out of the pile at the end of the day
     // (pile_taken). Nothing is written in the zones.
     void set_zones(const ZonesSystem* zones) noexcept { zones_ = zones; }
+    // The mountain (owned by the same world, may be null; M1c, ADR 0075): a
+    // roof caught by the fire of a burn yesterday loses its cover this morning
+    // (kWorkDamage with work_damage::kFire); the repair opens as after a storm.
+    void set_mountain(const MountainSystem* mountain) noexcept { mountain_ = mountain; }
     // The conflicts (may be null; ADR 0063 §12.1.6, P728): the hut of a house
     // set aside gets no help of its kin houses.
     void set_conflicts(const ConflictSystem* conflicts) noexcept { conflicts_ = conflicts; }
@@ -521,6 +526,7 @@ private:
     const SkillsSystem* skills_ = nullptr;
     const NeedsSystem* needs_ = nullptr;
     const ZonesSystem* zones_ = nullptr;
+    const MountainSystem* mountain_ = nullptr;
     const ConflictSystem* conflicts_ = nullptr;
     // Loads taken from the pile today, by settlement (derived, cleared each day).
     std::vector<std::pair<SettlementId, Fixed>> pile_today_;

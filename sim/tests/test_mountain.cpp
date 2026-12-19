@@ -1,4 +1,4 @@
-// The mountain that comes back, M1a and M1b (ADR 0075; design monte.md §10).
+// The mountain that comes back, M1a, M1b and M1c (ADR 0075; design monte.md §10).
 
 #include <doctest.h>
 
@@ -13,11 +13,14 @@
 #include "galsim/agenda.hpp"
 #include "galsim/assembly.hpp"
 #include "galsim/calendar.hpp"
+#include "galsim/conflicts.hpp"
+#include "galsim/construction.hpp"
 #include "galsim/event_kinds.hpp"
 #include "galsim/food.hpp"
 #include "galsim/json.hpp"
 #include "galsim/mountain.hpp"
 #include "galsim/orders.hpp"
+#include "galsim/prestige.hpp"
 #include "galsim/scenario.hpp"
 #include "galsim/zones.hpp"
 
@@ -477,4 +480,271 @@ TEST_CASE("Mountain M1b: the castro's mountain burnt every year loses soil on th
     CHECK(count_events(world, event_kind::kSoilLoss, 0) == 1);
     const MountainParams& mp = m.data().params;
     CHECK(m.patch_pasture(world, p, world.days_elapsed()) <= mp.pasture[m.patch_stage(world, p)] * mp.burnt_pasture - mp.soil_loss);
+}
+
+// ---------------------------------------------------------------- M1c, the fire that escapes
+
+namespace {
+
+// Equal but for the rounding of the products (a few raw units of Fixed).
+bool near(Fixed a, Fixed b) { return a.raw() - b.raw() <= 256 && b.raw() - a.raw() <= 256; }
+
+std::size_t patch_of(const MountainSystem& m, std::uint8_t site, std::uint8_t index) {
+    for (std::size_t i = 0; i < m.patches().size(); ++i) {
+        if (m.patches()[i].site == site && m.patches()[i].index == index) return i;
+    }
+    FAIL("no patch");
+    return 0;
+}
+
+// Steps day by day until a burn of `origin` catches (the evening of its day); its day, or nothing.
+std::optional<std::int64_t> step_to_burn(World& world, std::uint8_t origin, std::int32_t days) {
+    for (std::int32_t d = 0; d < days; ++d) {
+        world.step_days(1);
+        const std::int64_t today = world.days_elapsed();
+        for (const Event& e : world.events().between(today, today)) {
+            if (e.kind == event_kind::kBurn && mountain_value::stage_of(e.value) == kBurnt && mountain_value::origin_of(e.value) == origin) {
+                return today;
+            }
+        }
+    }
+    return std::nullopt;
+}
+
+}  // namespace
+
+TEST_CASE("Mountain M1c: the links of the fire and their chance follow §10.6") {
+    FoundingSetup setup = founding(7);
+    const World& world = *setup.world;
+    const MountainSystem& m = *setup.mountain;
+    const ZonesData& zd = m.zones()->data();
+    const MountainParams& p = m.data().params;
+    const std::uint8_t home = site_code(zd, "monte_del_castro");
+    const std::uint8_t collado = site_code(zd, "collado");
+    const std::uint8_t vaguada = site_code(zd, "robledal_vaguada");
+    std::vector<MountainSystem::FireLink> links;
+    m.fire_links(world, kPatch, patch_of(m, home, 0), false, false, p.crew_good, false, links);
+    bool to_collado = false, to_wood = false, to_roof = false, to_alto = false;
+    std::size_t fields = 0;
+    for (const MountainSystem::FireLink& l : links) {
+        const Fixed common = p.escape_base * p.escape_many;  // a crew of gente_buena
+        if (l.kind == kPatch) {
+            CHECK(l.site == collado);
+            CHECK(l.index == 0);
+            CHECK(l.own);  // our own mountain, without firebreak
+            CHECK(l.chance == common * p.escape_fuel[m.patch_stage(world, m.patches()[l.node])] * p.escape_no_firebreak);
+            to_collado = true;
+        } else if (l.kind == kWood) {
+            CHECK(l.site == vaguada);
+            CHECK(l.chance == common * p.escape_wood);
+            to_wood = true;
+        } else if (l.kind == kRoof) {
+            CHECK(l.chance == common * p.escape_roof);
+            to_roof = true;
+        } else if (l.kind == kNeighbour) {
+            CHECK(kNeighbourIds[l.index] == "alto_do_castro");
+            CHECK(l.chance == common * p.escape_neighbour);
+            to_alto = true;
+        } else {
+            REQUIRE(l.kind == kField);
+            CHECK(m.fields()[l.node].owner != kNobody);  // free fields are not nodes
+            CHECK_FALSE(l.own);
+            ++fields;
+        }
+    }
+    CHECK(to_collado);
+    CHECK(to_wood);
+    CHECK(to_roof);
+    CHECK(to_alto);
+    CHECK(fields >= 1);
+    // Wind, drought, few people: x4, x3, x2 instead of x0.5; the second round x0.5, without the firebreak.
+    std::vector<MountainSystem::FireLink> worse;
+    m.fire_links(world, kPatch, patch_of(m, home, 0), true, true, p.crew_min, false, worse);
+    REQUIRE(worse.size() == links.size());
+    for (std::size_t k = 0; k < links.size(); ++k) {
+        CHECK(near(worse[k].chance, links[k].chance / p.escape_many * p.escape_wind * p.escape_drought * p.escape_few));
+    }
+    std::vector<MountainSystem::FireLink> second;
+    m.fire_links(world, kPatch, patch_of(m, home, 0), false, false, p.crew_good, true, second);
+    for (std::size_t k = 0; k < links.size(); ++k) {
+        CHECK(near(second[k].chance, (links[k].own ? links[k].chance / p.escape_no_firebreak : links[k].chance) * p.escape_second));
+    }
+    // Across the river (Montesandeu from the vega) x escape_por_rio; never Castroloureiro, Castrovite nor those from outside.
+    for (std::size_t i = 0; i < m.fields().size(); ++i) {
+        if (m.fields()[i].owner == kNobody) continue;
+        m.fire_links(world, kField, i, false, false, p.crew_good, false, links);
+        for (const MountainSystem::FireLink& l : links) {
+            if (l.kind != kNeighbour) continue;
+            const std::string_view id = kNeighbourIds[l.index];
+            CHECK((id == "alto_do_castro" || id == "meira" || id == "xinzo" || id == "montesandeu"));
+            if (id == "montesandeu") CHECK(near(l.chance, p.escape_base * p.escape_many * p.escape_neighbour * p.escape_river));
+        }
+    }
+}
+
+TEST_CASE("Mountain M1c: an ordered burn that escapes; the food, the construction, the prestige and the conflicts the next morning; saved that evening") {
+    FoundingOptions options;
+    options.mountain = true;
+    options.neighbours = true;
+    options.conflicts = true;
+    options.prestige = true;
+    FoundingSetup setup = create_founding(7, from_bce(300), kDataDir, options);
+    REQUIRE_MESSAGE(setup, setup.error);
+    World& world = *setup.world;
+    MountainSystem& m = *setup.mountain;
+    const SettlementId castro = setup.founded;
+    const std::uint8_t home = site_code(m.zones()->data(), "monte_del_castro");
+    m.set_fire_for_test(1000);  // every link catches
+    step_to(world, from_bce(298), doy_of(2, 3));
+    const std::int32_t prestige_before = setup.prestige->available(world, castro);
+    (void)world.submit_order(order_for(world, order_kind::kBurn, castro, {home, 0, kTomorrow, 0}));
+    const std::optional<std::int64_t> day = step_to_burn(world, kOriginOrder, 20);
+    REQUIRE(day);
+    // The evening of the burn: an event 81 for each node reached.
+    std::vector<Event> fires;
+    for (const Event& e : world.events().between(*day, *day)) {
+        if (e.kind == event_kind::kFireEscape) fires.push_back(e);
+    }
+    REQUIRE_FALSE(fires.empty());
+    CHECK(m.escapes() == static_cast<std::int64_t>(fires.size()));
+    CHECK(m.fire_on(*day));
+    bool patch = false, wood = false, neighbour = false;
+    std::vector<std::pair<PersonId, std::uint16_t>> sown;  // a member of the house and its loss
+    PersonId roof = kNobody;
+    for (const Event& e : fires) {
+        const std::uint8_t kind = mountain_value::kind_of(e.value);
+        CHECK(mountain_value::fire_origin(e.value) == kOriginOrder);
+        patch = patch || kind == kPatch;
+        wood = wood || kind == kWood;
+        neighbour = neighbour || kind == kNeighbour;
+        if (kind == kField) {
+            const std::uint16_t loss = mountain_value::fire_loss(e.value);
+            CHECK(mountain_value::fire_weight(e.value) == (loss > 0 ? 2 : 1));
+            if (loss > 0) {
+                CHECK(loss >= 100);
+                CHECK(loss <= 500);
+                sown.emplace_back(static_cast<PersonId>(e.object), loss);
+            }
+        }
+        if (kind == kRoof) roof = static_cast<PersonId>(e.object);
+    }
+    CHECK(patch);
+    CHECK(wood);
+    CHECK(neighbour);
+    // The prestige: -5 now (counted before it is applied), once.
+    CHECK(setup.prestige->available(world, castro) == std::max(0, prestige_before + m.data().params.prestige_escape));
+    // The winter sowing of a house reached, before.
+    std::vector<std::int64_t> area_before;
+    for (const auto& [member, loss] : sown) {
+        const HouseFood h = setup.food->group(world, std::array<PersonId, 1>{member}, world.days_elapsed());
+        (void)loss;
+        area_before.push_back(h.area_m2[food_code::kSpelt] + h.area_m2[food_code::kBarley]);
+    }
+
+    // Saved that evening, loaded in another world, continued: identical (the readers of the next morning).
+    const std::vector<std::byte> save = world.save();
+    WorldConfig config;
+    config.seed = 999;
+    config.start_year = from_bce(250);
+    World loaded(config);
+    const CastroSetup systems = setup_castro(loaded, 0, kDataDir);
+    REQUIRE_MESSAGE(systems, systems.error);
+    REQUIRE(loaded.load(save));
+    CHECK(loaded.state_hash() == world.state_hash());
+    world.step_days(2);
+    loaded.step_days(2);
+    CHECK(loaded.state_hash() == world.state_hash());
+    CHECK(systems.mountain->state_hash() == m.state_hash());
+
+    // The next morning: the wood loses its part, the conflict B with the castro viejo, the trust and the roof.
+    const std::int64_t next = *day + 1;
+    bool conflict_b = false, trust = false, roof_damage = false;
+    for (const Event& e : world.events().between(next, next)) {
+        if (e.kind == event_kind::kConflictOpened && ((static_cast<std::uint64_t>(e.value) >> 32) & 0xFF) == conflict_code::kCauseFire) {
+            conflict_b = conflict_b || ((static_cast<std::uint64_t>(e.value) >> 48) & 0xFF) != 0;
+        }
+        if (e.kind == event_kind::kTrustChange && event_kind::trust_cause_of(e.value) == event_kind::trust_cause::kFireOnYours) {
+            CHECK(event_kind::trust_delta(e.value) < 0);
+            trust = true;
+        }
+        if (e.kind == event_kind::kWorkDamage && static_cast<std::uint32_t>(static_cast<std::uint64_t>(e.value) >> 32) == event_kind::work_damage::kFire) {
+            roof_damage = true;
+        }
+    }
+    CHECK(conflict_b);
+    CHECK(trust == (!sown.empty() || roof != kNobody ||
+                    std::any_of(fires.begin(), fires.end(), [](const Event& e) { return mountain_value::kind_of(e.value) == kField; })));
+    CHECK(roof_damage == (roof != kNobody));
+    for (std::size_t k = 0; k < sown.size(); ++k) {
+        const HouseFood h = setup.food->group(world, std::array<PersonId, 1>{sown[k].first}, world.days_elapsed());
+        const std::int64_t after = h.area_m2[food_code::kSpelt] + h.area_m2[food_code::kBarley];
+        CHECK(after < area_before[k]);
+        CHECK(after <= area_before[k] * (1000 - sown[k].second) / 1000 + 20);  // the split among the members rounds
+    }
+    for (const MountainPatch& p : m.patches()) {
+        if (p.kind == kWood && p.burns[0] == *day) CHECK(m.wood_kept(p.site, *day + 1) == Fixed::one() - m.data().params.wood_loss);
+    }
+}
+
+TEST_CASE("Mountain M1c: a house's burn that reaches another house's field opens a conflict A; the same day twice is identical") {
+    FoundingOptions options;
+    options.mountain = true;
+    options.conflicts = true;
+    const auto play = [&](std::vector<Event>& out) {
+        // Seed 3: the house's crew comes (most houses find nobody free in February; ADR 0075, M1c).
+        FoundingSetup setup = create_founding(3, from_bce(300), kDataDir, options);
+        REQUIRE_MESSAGE(setup, setup.error);
+        World& world = *setup.world;
+        MountainSystem& m = *setup.mountain;
+        m.set_fire_for_test(1000);
+        // Two fields of the same site for two houses: the first closed (the custom of its house burns it).
+        std::optional<std::size_t> a, b;
+        for (std::size_t i = 0; i < m.fields().size() && !b; ++i) {
+            for (std::size_t j = i + 1; j < m.fields().size(); ++j) {
+                if (m.fields()[i].site == m.fields()[j].site) {
+                    a = i;
+                    b = j;
+                    break;
+                }
+            }
+        }
+        REQUIRE(b);
+        std::vector<PersonId> houses;
+        for (const MountainField& f : m.fields()) {
+            if (f.owner != kNobody && std::find(houses.begin(), houses.end(), setup.agenda->household_of(f.owner)) == houses.end()) {
+                houses.push_back(setup.agenda->household_of(f.owner));
+            }
+        }
+        REQUIRE(houses.size() >= 2);
+        step_to(world, from_bce(299), doy_of(1, 30));
+        m.set_field_for_test(world, *b, houses[1], 0);
+        m.set_field_for_test(world, *a, houses[0], 6 * kDaysPerYear);
+        REQUIRE(m.fields()[*a].need > Fixed::zero());
+        const std::optional<std::int64_t> day = step_to_burn(world, kOriginHouse, 59);
+        REQUIRE(day);
+        world.step_days(1);
+        bool reached = false;
+        for (const Event& e : world.events().between(*day, *day + 1)) {
+            if (e.kind == event_kind::kFireEscape || e.kind == event_kind::kGrievance || e.kind == event_kind::kConflictOpened) out.push_back(e);
+            reached = reached || (e.kind == event_kind::kFireEscape && mountain_value::kind_of(e.value) == kField &&
+                                  setup.agenda->household_of(static_cast<PersonId>(e.object)) == houses[1]);
+        }
+        CHECK(reached);
+        bool grievance = false;
+        for (const Event& e : world.events().between(*day + 1, *day + 1)) {
+            if (e.kind == event_kind::kGrievance && conflict_value::grievance_cause(e.value) == conflict_code::kCauseFire) {
+                grievance = true;
+                CHECK(e.object == houses[0]);  // the house that burnt, pointed at
+            }
+        }
+        CHECK(grievance);
+    };
+    std::vector<Event> first, again;
+    play(first);
+    play(again);
+    REQUIRE(first.size() == again.size());
+    for (std::size_t k = 0; k < first.size(); ++k) {
+        CHECK(first[k].kind == again[k].kind);
+        CHECK(first[k].value == again[k].value);
+    }
 }

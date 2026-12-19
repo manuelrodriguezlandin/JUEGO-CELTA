@@ -13,6 +13,7 @@
 #include "galsim/calendar.hpp"
 #include "galsim/event_kinds.hpp"
 #include "galsim/food.hpp"
+#include "galsim/mountain.hpp"
 #include "galsim/zones.hpp"
 
 namespace galsim {
@@ -211,6 +212,20 @@ std::int32_t PrestigeSystem::available(const World& world, SettlementId settleme
             if (e.kind == event_kind::kPrestigeSpent && e.subject == settlement) left -= event_kind::prestige_amount(e.value);
         }
     }
+    // M1c: a burn you ordered that escaped is recorded after the prestige's
+    // day and applied the next morning: count it meanwhile.
+    if (mountain_ != nullptr) {
+        const auto late = [&](std::int64_t day) {
+            for (const Event& e : world.events().between(day, day)) {
+                if (e.kind == event_kind::kPrestigeSpent && e.subject == settlement &&
+                    event_kind::prestige_cause(e.value) == prestige_code::kBurnEscaped) {
+                    left -= event_kind::prestige_amount(e.value);
+                }
+            }
+        };
+        if (c->spent_day >= today && mountain_->fire_on(today)) late(today);
+        if (c->spent_day < today && mountain_->fire_on(today - 1)) late(today - 1);
+    }
     return clamp100(left);
 }
 
@@ -272,6 +287,15 @@ void PrestigeSystem::apply_today(World& world) {
     // A copy: recording trust changes below may move the log.
     const std::span<const Event> logged = world.events().between(today, today);
     std::vector<Event> todays;
+    // M1c: the burns you ordered that escaped yesterday (the mountain records
+    // them after the prestige's day).
+    if (mountain_ != nullptr && mountain_->fire_on(today - 1)) {
+        for (const Event& e : world.events().between(today - 1, today - 1)) {
+            if (e.kind == event_kind::kPrestigeSpent && event_kind::prestige_cause(e.value) == prestige_code::kBurnEscaped) {
+                todays.push_back(e);
+            }
+        }
+    }
     for (const Event& e : logged) {
         if (e.kind == event_kind::kErrandAnswer || e.kind == event_kind::kPrestigeSpent) todays.push_back(e);
     }
@@ -291,11 +315,14 @@ void PrestigeSystem::apply_today(World& world) {
         const std::uint32_t cause = event_kind::prestige_cause(e.value);
         c->prestige = clamp100(std::int64_t{c->prestige} - amount);
         if (cause < prestige_code::kCauses) c->account[cause] -= amount;
-        c->spent += amount;
+        if (cause != prestige_code::kBurnEscaped) c->spent += amount;  // a loss, not a spending
         if (cause == prestige_code::kCommanded) ++c->commands;
         if (cause == prestige_code::kImposed) ++c->impositions;
         if (agenda_ == nullptr || assembly_ == nullptr) continue;
-        if (cause != prestige_code::kCommanded && cause != prestige_code::kImposed) continue;
+        if (cause != prestige_code::kCommanded && cause != prestige_code::kImposed &&
+            !(cause == prestige_code::kBurnEscaped && e.object != kNobody && mountain_ != nullptr)) {
+            continue;
+        }
         if (houses.empty()) {
             houses = provisional_households(world, agenda_->data().params, demography_, today);
             votes_houses = assembly_->houses(world, today);
@@ -307,7 +334,13 @@ void PrestigeSystem::apply_today(World& world) {
             }
             return nullptr;
         };
-        if (cause == prestige_code::kCommanded) {
+        if (cause == prestige_code::kBurnEscaped) {
+            // The house whose field or roof the fire reached (M1c).
+            if (const AssemblyHouse* h = house_of(e.object)) {
+                change_house_trust(world, houses, h->house, h->head, h->base_trust, mountain_->data().params.trust_escape,
+                                   event_kind::trust_cause::kFireOnYours);
+            }
+        } else if (cause == prestige_code::kCommanded) {
             if (const AssemblyHouse* h = house_of(e.object)) {
                 // Commanding the same house again in a season costs more (§7.6, P653).
                 std::int32_t before = 0;

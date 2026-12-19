@@ -1057,6 +1057,7 @@ void TextGame::report(std::ostream& out) {
                 if (const std::string line = command_event_line(e); !line.empty()) lines.push_back(when + line);
                 break;
             case event_kind::kBurn:
+            case event_kind::kFireEscape:
             case event_kind::kNeighbourBurn:
             case event_kind::kSoilLoss:
                 if (const std::string line = mountain_event_line(e); !line.empty()) lines.push_back(when + line);

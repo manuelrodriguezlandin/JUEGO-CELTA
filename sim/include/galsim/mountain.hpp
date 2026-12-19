@@ -1,6 +1,6 @@
 #pragma once
 
-// The mountain that comes back, stages M1a and M1b (design monte.md §10,
+// The mountain that comes back, stages M1a, M1b and M1c (design monte.md §10,
 // P810-P830, P860-P867; decisions 0057 §4 and 0060; ADR 0075).
 //
 // Every piece of the castro's land that people stop working closes, slowly:
@@ -57,7 +57,26 @@
 // half the hunting for caza_dias, the wood zones of the site lose the
 // patch's share, a field burnt needs campo_monte_reabrir of its clearing,
 // and the third burn in suelo_dias of a patch on a slope loses soil for good.
-// The fire that escapes is M1c.
+//
+// The fire that escapes (M1c, §10.6, P825-P826): once, at the end of the day
+// of a burn that caught, in a fixed order of nodes and with its own stream
+// (MONT, the node and the day), the fire jumps to each node linked to the
+// node burnt with escape_base x the fuel of that node x the wind (today) x
+// the drought x the crew (fewer than gente_poca, or gente_buena or more in the
+// afternoon) x escape_sin_cortafuegos towards a patch of our own mountain x
+// escape_por_rio across the river; then, from each node caught, one round
+// more at escape_segunda_vuelta (without the firebreak factor), never twice
+// the same node. The links (fire_links): the patches of a site in a row; the
+// fields of a site among themselves; between the sites of linda_con, their
+// patch 0 and all their fields; the roofs with the patch 0 of a site
+// junto_casas; each castro of linda_castro with every node of the site. What
+// it does: a patch of ours burns as if burnt; a wood loses bosque_lena_perdida
+// of its wood zones and half the hunting; the field of a house with winter
+// sowing loses siembra_perdida of it (the food, the next morning); a roof (a
+// house drawn among those sleeping under their own) loses its cover (the
+// construction, the next morning); another castro's land, the conflict B.
+// Event 81 for each node; with the order 720, the prestige and the trust of
+// the house hurt (event 48, read the next morning by the prestige).
 //
 // Who writes what: nobody writes in another system. The zones read the paths
 // of yesterday (path_minutes); the agenda the clearing jobs of yesterday; the
@@ -92,6 +111,7 @@
 namespace galsim {
 
 class AgendaSystem;
+class ConstructionSystem;
 class DemographySystem;
 class FoodSystem;
 class NeedsSystem;
@@ -102,6 +122,9 @@ inline constexpr std::uint8_t kPatch = 0;  // a patch of mountain (trozo de mont
 inline constexpr std::uint8_t kField = 1;
 inline constexpr std::uint8_t kPath = 2;
 inline constexpr std::uint8_t kWood = 3;   // a patch of wood: fixed in M1
+// Nodes only of the fire that escapes (M1c, event 81).
+inline constexpr std::uint8_t kRoof = 4;       // the roofs of the castro (site: the one by the houses)
+inline constexpr std::uint8_t kNeighbour = 5;  // another castro's land (site: ours it borders; index: its code)
 // Stages (§3.1; M1 stops at 3).
 inline constexpr std::uint8_t kWorked = 0;
 inline constexpr std::uint8_t kBramble = 1;  // «se le mete la zarza»
@@ -157,6 +180,22 @@ constexpr std::int64_t burn(std::uint8_t kind, std::uint8_t site, std::uint8_t i
 }
 constexpr std::uint8_t origin_of(std::int64_t v) noexcept { return static_cast<std::uint8_t>((v >> 32) & 0xFF); }
 constexpr std::uint8_t people_of(std::int64_t v) noexcept { return static_cast<std::uint8_t>((v >> 40) & 0xFF); }
+// Event 81 (M1c): the node the fire reached (kind, site, index, as pack: a
+// field's index is its index in its site), the weight of the conflict it can
+// open (0: none), the origin of the burn, the loss of the winter sowing per
+// mille and the site and index of the node it jumped from.
+constexpr std::int64_t fire(std::uint8_t kind, std::uint8_t site, std::uint8_t index, std::uint8_t weight,
+                            std::uint8_t origin, std::uint16_t loss, std::uint8_t from_site, std::uint8_t from_index) noexcept {
+    return static_cast<std::int64_t>(std::uint64_t{kind} | std::uint64_t{site} << 8 | std::uint64_t{index} << 16 |
+                                     std::uint64_t{static_cast<std::uint8_t>(weight & 0x0F)} << 24 |
+                                     std::uint64_t{static_cast<std::uint8_t>(origin & 0x0F)} << 28 | std::uint64_t{loss} << 32 |
+                                     std::uint64_t{from_site} << 48 | std::uint64_t{static_cast<std::uint8_t>(from_index & 0x7F)} << 56);
+}
+constexpr std::uint8_t fire_weight(std::int64_t v) noexcept { return static_cast<std::uint8_t>((static_cast<std::uint64_t>(v) >> 24) & 0x0F); }
+constexpr std::uint8_t fire_origin(std::int64_t v) noexcept { return static_cast<std::uint8_t>((static_cast<std::uint64_t>(v) >> 28) & 0x0F); }
+constexpr std::uint16_t fire_loss(std::int64_t v) noexcept { return static_cast<std::uint16_t>((static_cast<std::uint64_t>(v) >> 32) & 0xFFFF); }
+constexpr std::uint8_t fire_from_site(std::int64_t v) noexcept { return static_cast<std::uint8_t>((static_cast<std::uint64_t>(v) >> 48) & 0xFF); }
+constexpr std::uint8_t fire_from_index(std::int64_t v) noexcept { return static_cast<std::uint8_t>((static_cast<std::uint64_t>(v) >> 56) & 0x7F); }
 }  // namespace mountain_value
 
 // Named parameters ("parametro"; kParameters in mountain.cpp, MOUNTAIN_PARAMETERS in tools/validar_datos.py).
@@ -208,6 +247,30 @@ struct MountainParams {
     Fixed neighbour_burn;              // vecino_quema_prob
     Fixed path_days_10min;             // senda_jornadas_10min
     std::int32_t clearers_order = 3;   // rozadores_orden
+    // M1c, the fire that escapes (§10.6, P825-P826)
+    Fixed escape_base;                 // escape_base
+    std::array<Fixed, mountain_code::kStages> escape_fuel{};  // escape_combustible by stage (fields and patches)
+    Fixed escape_wood;                 // escape_bosque
+    Fixed escape_roof;                 // escape_tejado
+    Fixed escape_neighbour;            // escape_vecino
+    Fixed escape_wind;                 // escape_viento
+    Fixed escape_drought;              // escape_sequia
+    Fixed escape_few;                  // escape_poca_gente (fewer than gente_poca)
+    Fixed escape_many;                 // escape_mucha_gente (gente_buena or more)
+    Fixed escape_no_firebreak;         // escape_sin_cortafuegos (to a patch of our own mountain, first round)
+    Fixed escape_second;               // escape_segunda_vuelta
+    Fixed escape_river;                // escape_por_rio
+    std::int32_t crew_few = 4;         // gente_poca
+    Fixed sown_loss_min;               // siembra_perdida_min
+    Fixed sown_loss_max;               // siembra_perdida_max
+    Fixed wood_loss;                   // bosque_lena_perdida
+    std::int32_t prestige_escape = -5; // prestigio_escape (order 720)
+    std::int32_t trust_escape = -5;    // confianza_escape (order 720; the house hurt)
+    std::int32_t weight_sown = 2;      // peso_campo_sembrado (conflict A)
+    std::int32_t weight_field = 1;     // peso_campo
+    std::int32_t weight_roof = 3;      // peso_tejado
+    std::int32_t weight_mountain = 1;  // peso_vecino_monte (conflict B)
+    std::int32_t weight_land = 2;      // peso_vecino_campo
 };
 
 class MountainData {
@@ -440,6 +503,37 @@ public:
     std::int64_t burns_done() const noexcept { return burns_done_; }
     // Test hook (the criteria only): every crew of a common burn asks for this many (0 = gente_buena).
     void set_crew_for_test(std::int32_t people) noexcept { crew_test_ = people; }
+
+    // ---- M1c, the fire that escapes (§10.6)
+    // The construction of the same world (may be null): the roofs the fire can reach.
+    void set_construction(const ConstructionSystem* construction) noexcept { construction_ = construction; }
+    // A link of the fire from a node: the node it can reach and its chance.
+    struct FireLink {
+        std::uint8_t kind = mountain_code::kPatch;  // kPatch, kWood, kField, kRoof or kNeighbour
+        std::uint8_t site = 0;
+        std::uint8_t index = 0;   // in its site (a neighbour: its code)
+        std::uint16_t node = 0;   // index into patches() or fields() (patches, woods, fields)
+        Fixed chance;
+        bool own = false;         // a patch of our own mountain, without firebreak
+    };
+    // The links of a node (`kind` kPatch or kWood with `node` into patches(),
+    // kField into fields()), in their fixed order, with the chance of each with
+    // or without wind and drought and the crew of the afternoon; `second`, the
+    // second round (x escape_segunda_vuelta, without the firebreak factor).
+    void fire_links(const World& world, std::uint8_t kind, std::size_t node, bool wind, bool drought, std::int32_t crew,
+                    bool second, std::vector<FireLink>& out) const;
+    // The day of the last fire that escaped (event 81).
+    bool fire_on(std::int64_t day) const noexcept { return enabled_ && day == last_fire_; }
+    // Read by the food the next morning: the part (per mille) of the winter
+    // sowing of the house (`members`) that the fire of yesterday took.
+    std::int32_t burnt_sown(const World& world, SettlementId settlement, std::span<const PersonId> members) const;
+    // Read by the construction the next morning: the houses (the event's
+    // member) whose roof caught yesterday.
+    void roof_fires(const World& world, SettlementId settlement, std::vector<PersonId>& out) const;
+    // Nodes the fire reached since enabled (events 81).
+    std::int64_t escapes() const noexcept { return escapes_; }
+    // Test hook (the tests only): every chance of the fire x `factor` (not saved).
+    void set_fire_for_test(std::int32_t factor) noexcept { fire_test_ = factor; }
     // Jornadas cleared since enabled (fields; MV7) and the half days spent.
     Fixed cleared_total() const noexcept { return cleared_total_; }
     std::int64_t clear_slots() const noexcept { return clear_slots_; }
@@ -477,6 +571,11 @@ private:
     void decide(World& world);
     void record_burn(World& world, const MountainBurn& b, std::uint8_t result, std::int32_t people);
     std::int32_t crew_count(std::int64_t today) const;
+    // M1c
+    void escape(World& world, const MountainBurn& b, std::uint8_t kind, std::size_t node, std::int32_t crew);
+    PersonId crew_house(std::int64_t today) const;
+    PersonId roof_house(const World& world, Rng& rng) const;
+    std::vector<PersonId> house_members(const World& world, PersonId member) const;
 
     MountainData data_;
     const ZonesSystem* zones_ = nullptr;
@@ -485,6 +584,7 @@ private:
     const NeedsSystem* needs_ = nullptr;
     const DemographySystem* demography_ = nullptr;
     const AssemblySystem* assembly_ = nullptr;
+    const ConstructionSystem* construction_ = nullptr;
     std::uint8_t clear_activity_ = 0xFF;  // "rozar"
     std::uint8_t burn_activity_ = 0xFF;   // "quemar" (M1b)
     std::uint8_t wood_place_ = 0xFF;      // "bosque"
@@ -509,7 +609,19 @@ private:
     std::int32_t next_dry_ = 0;                   // the eve's dry run
     std::vector<std::pair<std::uint8_t, std::int32_t>> blocks_;  // (site, window year)
     std::int64_t burns_done_ = 0;
+    // M1c, saved (part 4, only after the first escape): nodes reached and the day of the last.
+    std::int64_t escapes_ = 0;
+    std::int64_t last_fire_ = MountainPatch::kNeverBurnt;
     std::int32_t crew_test_ = 0;  // test hook, not saved
+    std::int32_t fire_test_ = 1;  // test hook, not saved
+    // Scratch of the fire (M1c; not saved): no allocation on the day of a burn.
+    struct FireCaught {
+        FireLink link;
+        std::uint8_t from_site = 0;
+        std::uint8_t from_index = 0;
+    };
+    std::vector<FireLink> fire_scratch_;
+    std::vector<FireCaught> fire_caught_;
     std::vector<std::int64_t> site_burnt_;  // derived: the last burn of each site
     mutable DailyWeather today_weather_;   // derived caches
     mutable DailyWeather ahead_weather_;

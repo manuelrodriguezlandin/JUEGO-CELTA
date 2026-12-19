@@ -2529,6 +2529,22 @@ MOUNTAIN_PARAMETERS = {
     "suelo_tope": ("proporcion", 0, 1, "num"), "costumbre_anios_min": ("anios", 1, 40, "int"),
     "vecino_quema_prob": ("proporcion", 0, 1, "num"), "senda_jornadas_10min": ("jornadas", 0, 50, "num"),
     "rozadores_orden": ("personas", 1, 8, "int"),
+    # M1c, the fire that escapes (monte.md §10.6-§10.7)
+    "escape_base": ("proporcion", 0, 1, "num"),
+    "escape_combustible_0": ("factor", 0, 5, "num"), "escape_combustible_1": ("factor", 0, 5, "num"),
+    "escape_combustible_2": ("factor", 0, 5, "num"), "escape_combustible_3": ("factor", 0, 5, "num"),
+    "escape_bosque": ("factor", 0, 5, "num"), "escape_tejado": ("factor", 0, 5, "num"),
+    "escape_vecino": ("factor", 0, 5, "num"), "escape_viento": ("factor", 1, 10, "num"),
+    "escape_sequia": ("factor", 1, 10, "num"), "escape_poca_gente": ("factor", 1, 10, "num"),
+    "escape_mucha_gente": ("factor", 0, 1, "num"), "escape_sin_cortafuegos": ("factor", 1, 10, "num"),
+    "escape_segunda_vuelta": ("factor", 0, 1, "num"), "escape_por_rio": ("factor", 0, 1, "num"),
+    "gente_poca": ("personas", 1, 12, "int"),
+    "siembra_perdida_min": ("proporcion", 0, 1, "num"), "siembra_perdida_max": ("proporcion", 0, 1, "num"),
+    "bosque_lena_perdida": ("proporcion", 0, 1, "num"),
+    "prestigio_escape": ("puntos", -100, 0, "int"), "confianza_escape": ("puntos", -100, 0, "int"),
+    "peso_campo_sembrado": ("peso", 1, 4, "int"), "peso_campo": ("peso", 1, 4, "int"),
+    "peso_tejado": ("peso", 1, 4, "int"), "peso_vecino_monte": ("peso", 1, 4, "int"),
+    "peso_vecino_campo": ("peso", 1, 4, "int"),
 }
 MOUNTAIN_MONTH_DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 MOUNTAIN_SPECIES = ["vacuno", "ovino", "caprino", "porcino", "caballo"]  # twin of mountain_code::kSpeciesIds
@@ -2602,6 +2618,10 @@ def check_mountain(rel, records: list, errors: list[str]) -> None:
             errors.append(f"{rel}: pasto_hasta_dia no cabe en su mes")
         if seen["suelo_perdida"] > seen["suelo_tope"]:
             errors.append(f"{rel}: suelo_perdida no puede pasar de suelo_tope")
+        if seen["siembra_perdida_min"] > seen["siembra_perdida_max"]:
+            errors.append(f"{rel}: siembra_perdida_min no puede pasar de siembra_perdida_max")
+        if not seen["gente_min"] <= seen["gente_poca"] <= seen["gente_buena"]:
+            errors.append(f"{rel}: gente_poca debe estar entre gente_min y gente_buena")
         if seen["pasto_castro_min"] > seen["pasto_castro_max"]:
             errors.append(f"{rel}: pasto_castro_min no puede ser mayor que pasto_castro_max")
         if seen["senda_tapada_dias"] >= seen["senda_cerrada_dias"]:

@@ -291,12 +291,21 @@ inline constexpr std::uint32_t kHerdRebuild = 75;
 inline constexpr std::uint32_t kHerdSurplus = 76;
 inline constexpr std::uint32_t kLastHerdEvent = 79;  // 77-79 reserved
 
-// The mountain that comes back (ADR 0075; monte.md §10.7). 80-89 are this line;
-// 81 (a fire that escapes) is reserved for M1c.
+// The mountain that comes back (ADR 0075; monte.md §10.7). 80-89 are this line.
 // kBurn (M1b): a burn of the castro, done or not. subject = the house that
 // burnt (a member) or 0 for the common, object = settlement, value =
 // mountain_value::burn(node kind, site, index, result, origin, people).
 inline constexpr std::uint32_t kBurn = 80;
+// kFireEscape (M1c): the fire of a burn reached a node that was not burnt
+// (one event per node). subject = the house that answers (a member: the
+// field's house, or for the common the house with most people in the crew),
+// object = the house hurt (a member; a field or a roof), the neighbour's code
+// in vecinos.json (mountain_code::kNeighbour) or the settlement (a patch or a
+// wood of ours), value = mountain_value::fire(node, weight, origin, loss per
+// mille of the winter sowing, the node it jumped from). Read the next morning
+// by the food (the sowing), the construction (the roof), the conflicts (A
+// and B, cause 7) and the text.
+inline constexpr std::uint32_t kFireEscape = 81;
 // kMountainStage: a patch or a field reaches stage 2 or 3, or a path is
 // covered or closed (never the way back: the log does not flood). subject =
 // the house that has the field (its member) or 0, object = settlement, value
@@ -336,6 +345,7 @@ inline constexpr std::uint32_t kUndone = 4;    // a shelter at the end of its li
 // Cause of the damage of a roof (high half of a kWorkDamage value). Never renumber.
 namespace work_damage {
 inline constexpr std::uint32_t kStorm = 1;
+inline constexpr std::uint32_t kFire = 2;  // a spark of a burn that escaped (M1c, ADR 0075)
 }  // namespace work_damage
 
 // Why a house declined an order of the construction (value of kWorkDeclined). Never renumber.
@@ -386,6 +396,8 @@ inline constexpr std::uint32_t kTalk = 7;           // an answer in a chat (capp
 inline constexpr std::uint32_t kPromiseKept = 8;
 inline constexpr std::uint32_t kPromiseBroken = 9;
 inline constexpr std::uint32_t kPardon = 10;
+// The mountain (M1c, ADR 0075; recorded by the prestige system, object = settlement).
+inline constexpr std::uint32_t kFireOnYours = 11;  // the burn you ordered (720) escaped to the house's field or roof
 }  // namespace trust_cause
 
 constexpr std::int64_t proposal_value(std::uint32_t kind, std::uint32_t outcome) noexcept {

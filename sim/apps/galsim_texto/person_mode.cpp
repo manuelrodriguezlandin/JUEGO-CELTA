@@ -1440,6 +1440,19 @@ std::vector<TimeCut> TextGame::cuts_in(std::size_t slot) const {
             t.who = w.members.front();
         }
     }
+    // M1c (ADR 0075, §10.8): the fire of a burn of her castro escaped, the night it is told.
+    if (slot == agenda_code::kSlots - 1) {
+        const std::int64_t day = copy_->days_elapsed();
+        const std::span<const Person> all = copy_->people().all();
+        for (const Event& e : copy_->events().between(day, day)) {
+            if (e.kind != event_kind::kFireEscape || e.subject == kNobody || e.subject > all.size() || all[e.subject - 1].home != castro_) continue;
+            TimeCut& t = cuts.emplace_back();
+            t.slot = static_cast<std::uint8_t>(slot);
+            t.kind = cut_code::kFireEscape;
+            t.who = e.subject;
+            break;
+        }
+    }
     return cuts;
 }
 
@@ -1479,6 +1492,7 @@ std::string TextGame::cut_words(const TimeCut& c) const {
                                                     : "las demás casas dejan aparte a tu casa";
         // P966: the dawn of a promise whose task of her house changed (the line itself, dawn_lines).
         case cut_code::kPromiseTask: return "tu casa cuenta hoy contigo para otra cosa";
+        case cut_code::kFireEscape: return "el fuego de la quema se ha escapado";  // M1c (→ Iria)
         case cut_code::kFoodLow:
             return "a la casa de " + plain_name(house_head(static_cast<PersonId>(c.who))) + " le queda comida para " +
                    (c.detail == 7    ? std::string("una semana")

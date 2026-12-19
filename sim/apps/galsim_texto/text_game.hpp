@@ -273,6 +273,12 @@ private:
     std::string mountain_decision_words(const AssemblyDecision& d) const;
     std::optional<std::uint8_t> mountain_site(std::string_view word) const;
     std::string mountain_patch_place(std::uint8_t site, std::uint8_t index) const;  // «el trozo de arriba del collado»
+    // M1c: a node the fire can reach, in words («el campo de la casa de Camalus»), and
+    // the line of a burn you ordered that escaped (event 48, prestigio).
+    std::string mountain_fire_node(std::uint8_t kind, std::uint8_t site, std::uint8_t index) const;
+    std::string mountain_prestige_line(const Event& event) const;
+    // M1c: «Linda con: …» of a burn waiting (and, with --pruebas, the chance of each link).
+    std::string mountain_links_line(const MountainBurn& burn) const;
     // The acorns (P512): «Bellota en el almacén: unas N semanas» from October
     // to March, and the words of the year's factor (kAcornYear).
     std::string acorn_bar() const;

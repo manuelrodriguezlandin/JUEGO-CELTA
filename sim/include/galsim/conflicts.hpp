@@ -681,6 +681,8 @@ private:
     };
 
     void read_thefts(World& world);
+    // M1c (ADR 0075): yesterday's fire that escaped (event 81), cause 7.
+    void read_fires(World& world);
     // The weights of step_weights; `quelled`, the part of «se apaga» that is
     // the weight of a fight the pair cannot have (P802).
     std::array<Fixed, conflict_code::kOutcomes> weights(const World& world, const Conflict& c, Fixed* quelled) const;

@@ -1884,6 +1884,14 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
             world.record_event(event_kind::kHerdRebuild, house, sid, herd_value::rebuild(0, short_of_food));
         }
 
+        // The fire that escaped yesterday (M1c, ADR 0075): a part of the winter
+        // cereal in the ground of the house, chamuscado.
+        if (mountain_ != nullptr && mountain_->enabled_for(sid)) {
+            if (const std::int32_t lost = mountain_->burnt_sown(world, sid, members); lost > 0) {
+                for (const std::size_t crop : {kSpelt, kBarley}) t.area_m2[crop] -= t.area_m2[crop] * lost / 1000;
+            }
+        }
+
         // Sowing: the seed kept; short seed out of the food, spare seed back to it.
         const auto sow = [&](std::size_t crop, Fixed hectares) {
             std::int64_t want = mul(1, hectares * seed_g_per_ha);

@@ -345,6 +345,7 @@ std::string TextGame::command_event_line(const Event& e) const {
             }
         }
         case event_kind::kPrestigeSpent: {
+            if (event_kind::prestige_cause(e.value) == prestige_code::kBurnEscaped) return mountain_prestige_line(e);
             if (static_cast<SettlementId>(e.subject) != castro_ ||
                 event_kind::prestige_cause(e.value) != prestige_code::kImposed) {
                 return {};  // the commanded errands are told with their answer

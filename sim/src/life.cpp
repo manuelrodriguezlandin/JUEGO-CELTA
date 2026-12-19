@@ -879,6 +879,11 @@ std::vector<TimeCut> LifeSystem::common_cuts(const World& world, SettlementId ca
         const bool here = e.subject >= 1 && e.subject <= all.size() && all[e.subject - 1].home == castro;
         if (here && e.kind == event_kind::kDeath) cuts.push_back(TimeCut{0, cut_code::kDeath, 0, e.subject});
         if (here && e.kind == event_kind::kChestIllness) cuts.push_back(TimeCut{0, cut_code::kChestIll, 0, e.subject});
+        // M1c (ADR 0075): the fire of a burn escaped (once a day).
+        if (here && e.kind == event_kind::kFireEscape &&
+            std::none_of(cuts.begin(), cuts.end(), [](const TimeCut& c) { return c.kind == cut_code::kFireEscape; })) {
+            cuts.push_back(TimeCut{0, cut_code::kFireEscape, 0, e.subject});
+        }
     }
     if (assembly_ != nullptr && assembly_->is_assembly_day(world, castro, today + 1)) {
         cuts.push_back(TimeCut{0, cut_code::kAssemblyEve, 0, 0});

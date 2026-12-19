@@ -15,6 +15,7 @@
 #include "galsim/event_kinds.hpp"
 #include "galsim/food.hpp"
 #include "galsim/kinship.hpp"
+#include "galsim/mountain.hpp"
 #include "galsim/zones.hpp"
 
 namespace galsim {
@@ -1123,6 +1124,23 @@ void ConstructionSystem::process(World& world, SettlementId settlement) {
         if (w.status == kHabitable && done == all_tasks) {
             w.status = kFinished;
             w.finished_day = today;
+        }
+    }
+
+    // 3b. The roofs the fire of a burn caught yesterday (M1c): the whole cover.
+    if (mountain_ != nullptr) {
+        std::vector<PersonId> fired;
+        mountain_->roof_fires(world, settlement, fired);
+        for (const PersonId member : fired) {
+            const PersonState* ps = person(member);
+            if (ps == nullptr || ps->sleeps_in == kNoWork || ps->sleeps_in > works_.size()) continue;
+            Work& w = works_[ps->sleeps_in - 1];
+            if (w.settlement != settlement || !is_dwelling(w) || w.status == kClosed || w.roof <= Fixed::zero()) continue;
+            const Fixed damage = w.roof;
+            w.roof = Fixed::zero();
+            world.record_event(event_kind::kWorkDamage, w.id, 0,
+                               event_kind::damage_value(static_cast<std::uint32_t>((damage * Fixed::from_int(1000)).floor_int()),
+                                                        event_kind::work_damage::kFire));
         }
     }
 

@@ -1,5 +1,6 @@
-# El monte que vuelve (M1a y M1b, ADR 0075): un año con los campos, los trozos de monte, las sendas
+# El monte que vuelve (M1a, M1b y M1c, ADR 0075): un año con los campos, los trozos de monte, las sendas
 # y, en febrero y marzo, la quema: una «mañana», aunque sople, y otra «el primer día bueno».
+# El 4-II el fuego de la primera se escapa al campo de una casa (M1c).
 # Lo usan las pruebas texto_monte y monte_guardar de ctest y la demo.
 # Las líneas que empiezan por # no se leen.
 #
@@ -29,8 +30,11 @@ quemar monte mañana
 dia 2
 monte
 # Después, otra vez, «el primer día bueno»: la gente espera un día sin viento y con la tierra seca.
+# Al día siguiente, «monte» enseña la quema prevista y con qué linda el trozo: adónde podría saltar el fuego.
 quemar monte
-dia 20
+dia
+monte
+dia 19
 monte
 seguir
 # Víspera de la primavera siguiente: un día más y se cumple el año.

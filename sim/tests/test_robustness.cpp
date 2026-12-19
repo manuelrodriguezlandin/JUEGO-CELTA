@@ -999,6 +999,60 @@ TEST_CASE("Corrupt burns of the mountain in a save are rejected or still run (M1
     CHECK(rejected > 0);
 }
 
+TEST_CASE("Corrupt fire of the mountain in a save is rejected or still runs (M1c, ADR 0075)") {
+    // Saved the evening of a burn whose fire escaped (the test hook makes
+    // every link catch): the fire's part is the end of the mountain's block,
+    // the last of the save, and the readers of the next morning come after.
+    FoundingOptions options;
+    options.mountain = true;
+    options.conflicts = true;
+    FoundingSetup setup = create_founding(7, from_bce(300), GALSIM_DATA_DIR, options);
+    REQUIRE_MESSAGE(setup, setup.error);
+    World& original = *setup.world;
+    setup.mountain->set_fire_for_test(1000);
+    while (original.date().year < from_bce(298) || original.date().day_of_year < 33) original.step_days(1);
+    std::uint8_t home = 0;
+    for (std::size_t s = 0; s < setup.zones->data().sites.size(); ++s) {
+        if (setup.zones->data().sites[s].id == "monte_del_castro") home = static_cast<std::uint8_t>(s);
+    }
+    OrderRequest burn;
+    burn.day = original.days_elapsed() + 1;
+    burn.kind = order_kind::kBurn;
+    burn.target = setup.founded;
+    burn.params = {home, 0, mountain_code::kTomorrow, 0};
+    (void)original.submit_order(burn);
+    for (int d = 0; d < 20 && setup.mountain->escapes() == 0; ++d) original.step_days(1);
+    REQUIRE(setup.mountain->escapes() > 0);
+    const std::vector<std::byte> save = original.save();
+    const auto refused = [](const std::vector<std::byte>& bad) {
+        World target = castro_world(0);
+        const std::uint64_t before = target.state_hash();
+        if (target.load(std::span<const std::byte>(bad))) return false;
+        CHECK(target.state_hash() == before);
+        return true;
+    };
+    Rng rng(81);
+    int rejected = 0;
+    const std::size_t tail = std::min<std::size_t>(save.size(), 60);
+    for (int i = 0; i < 80; ++i) {
+        std::vector<std::byte> bad = save;
+        const auto pos = static_cast<std::size_t>(rng.uniform_int(static_cast<std::int64_t>(save.size() - tail),
+                                                                  static_cast<std::int64_t>(save.size()) - 1));
+        bad[pos] ^= std::byte{static_cast<unsigned char>(1U << rng.uniform_int(0, 7))};
+        INFO("mutation " << i << " at byte " << pos);
+        if (refused(bad)) {
+            ++rejected;
+            continue;
+        }
+        World target = castro_world(0);
+        REQUIRE(target.load(std::span<const std::byte>(bad)));
+        target.step_days(5);
+        CHECK(target.days_elapsed() > 0);
+    }
+    MESSAGE("corrupt mountain fire: " << rejected << " of 80 rejected");
+    CHECK(rejected > 0);
+}
+
 TEST_CASE("Corrupt command blocks in a save are rejected or still run (ADR 0062)") {
     FoundingOptions options;
     options.prestige = true;

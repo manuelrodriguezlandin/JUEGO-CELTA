@@ -11,9 +11,11 @@
 #include "galsim/agenda.hpp"
 #include "galsim/assembly.hpp"
 #include "galsim/calendar.hpp"
+#include "galsim/construction.hpp"
 #include "galsim/demography.hpp"
 #include "galsim/event_kinds.hpp"
 #include "galsim/needs.hpp"
+#include "galsim/prestige.hpp"
 #include "galsim/serialization.hpp"
 
 namespace galsim {
@@ -107,12 +109,40 @@ constexpr ParamDef kParameters[] = {
     {"vecino_quema_prob", "proporcion", 0, 1, false, [](MP& p, Fixed v) { p.neighbour_burn = v; }},
     {"senda_jornadas_10min", "jornadas", 0, 50, false, [](MP& p, Fixed v) { p.path_days_10min = v; }},
     {"rozadores_orden", "personas", 1, 8, true, [](MP& p, Fixed v) { p.clearers_order = static_cast<std::int32_t>(v.floor_int()); }},
+    // M1c, the fire that escapes (monte.md §10.6-§10.7)
+    {"escape_base", "proporcion", 0, 1, false, [](MP& p, Fixed v) { p.escape_base = v; }},
+    {"escape_combustible_0", "factor", 0, 5, false, [](MP& p, Fixed v) { p.escape_fuel[0] = v; }},
+    {"escape_combustible_1", "factor", 0, 5, false, [](MP& p, Fixed v) { p.escape_fuel[1] = v; }},
+    {"escape_combustible_2", "factor", 0, 5, false, [](MP& p, Fixed v) { p.escape_fuel[2] = v; }},
+    {"escape_combustible_3", "factor", 0, 5, false, [](MP& p, Fixed v) { p.escape_fuel[3] = v; }},
+    {"escape_bosque", "factor", 0, 5, false, [](MP& p, Fixed v) { p.escape_wood = v; }},
+    {"escape_tejado", "factor", 0, 5, false, [](MP& p, Fixed v) { p.escape_roof = v; }},
+    {"escape_vecino", "factor", 0, 5, false, [](MP& p, Fixed v) { p.escape_neighbour = v; }},
+    {"escape_viento", "factor", 1, 10, false, [](MP& p, Fixed v) { p.escape_wind = v; }},
+    {"escape_sequia", "factor", 1, 10, false, [](MP& p, Fixed v) { p.escape_drought = v; }},
+    {"escape_poca_gente", "factor", 1, 10, false, [](MP& p, Fixed v) { p.escape_few = v; }},
+    {"escape_mucha_gente", "factor", 0, 1, false, [](MP& p, Fixed v) { p.escape_many = v; }},
+    {"escape_sin_cortafuegos", "factor", 1, 10, false, [](MP& p, Fixed v) { p.escape_no_firebreak = v; }},
+    {"escape_segunda_vuelta", "factor", 0, 1, false, [](MP& p, Fixed v) { p.escape_second = v; }},
+    {"escape_por_rio", "factor", 0, 1, false, [](MP& p, Fixed v) { p.escape_river = v; }},
+    {"gente_poca", "personas", 1, 12, true, [](MP& p, Fixed v) { p.crew_few = static_cast<std::int32_t>(v.floor_int()); }},
+    {"siembra_perdida_min", "proporcion", 0, 1, false, [](MP& p, Fixed v) { p.sown_loss_min = v; }},
+    {"siembra_perdida_max", "proporcion", 0, 1, false, [](MP& p, Fixed v) { p.sown_loss_max = v; }},
+    {"bosque_lena_perdida", "proporcion", 0, 1, false, [](MP& p, Fixed v) { p.wood_loss = v; }},
+    {"prestigio_escape", "puntos", -100, 0, true, [](MP& p, Fixed v) { p.prestige_escape = static_cast<std::int32_t>(v.floor_int()); }},
+    {"confianza_escape", "puntos", -100, 0, true, [](MP& p, Fixed v) { p.trust_escape = static_cast<std::int32_t>(v.floor_int()); }},
+    {"peso_campo_sembrado", "peso", 1, 4, true, [](MP& p, Fixed v) { p.weight_sown = static_cast<std::int32_t>(v.floor_int()); }},
+    {"peso_campo", "peso", 1, 4, true, [](MP& p, Fixed v) { p.weight_field = static_cast<std::int32_t>(v.floor_int()); }},
+    {"peso_tejado", "peso", 1, 4, true, [](MP& p, Fixed v) { p.weight_roof = static_cast<std::int32_t>(v.floor_int()); }},
+    {"peso_vecino_monte", "peso", 1, 4, true, [](MP& p, Fixed v) { p.weight_mountain = static_cast<std::int32_t>(v.floor_int()); }},
+    {"peso_vecino_campo", "peso", 1, 4, true, [](MP& p, Fixed v) { p.weight_land = static_cast<std::int32_t>(v.floor_int()); }},
 };
 
 constexpr std::uint64_t kStreamTag = 0x4D4F4E5400000000ULL;  // "MONT"
 constexpr std::uint64_t kPurposeScrub = 1;                   // the stage-3 threshold of a node
 constexpr std::uint64_t kPurposeNeighbour = 2;               // whether the neighbour burns in its year (M1b)
 constexpr std::uint64_t kPurposeAsk = 3;                     // the answer of a house to the order 721 (M1b)
+constexpr std::uint64_t kPurposeFire = 4;                    // the fire that escapes, per burnt node and day (M1c)
 
 std::uint64_t stream_key(std::uint64_t purpose, std::uint64_t a, std::uint64_t b) {
     return hash_mix(hash_mix(hash_mix(kStreamTag, purpose), a), b);
@@ -259,6 +289,8 @@ MountainLoadResult mountain_from_json(const json::Value& document) {
         if (p.pasture_until_day > kMonthDays[p.pasture_until_month - 1]) return fail("pasto_hasta_dia does not fit its month");
     }
     if (p.soil_loss > p.soil_cap) return fail("suelo_perdida must be <= suelo_tope");
+    if (p.sown_loss_min > p.sown_loss_max) return fail("siembra_perdida_min must be <= siembra_perdida_max");
+    if (p.crew_few < p.crew_min || p.crew_few > p.crew_good) return fail("gente_poca must be within gente_min-gente_buena");
     data.fingerprint = h;
     MountainLoadResult result;
     result.data = std::move(data);
@@ -902,7 +934,13 @@ Fixed MountainSystem::hunt_factor(std::uint8_t site, std::int64_t today) const n
 Fixed MountainSystem::wood_kept(std::uint8_t site, std::int64_t today) const noexcept {
     if (!enabled_ || site >= site_burnt_.size() || site_burnt_[site] != today - 1) return Fixed::one();
     std::int32_t count = 0;
-    for (const MountainPatch& p : patches_) count += p.site == site ? 1 : 0;
+    bool wood = false;
+    for (const MountainPatch& p : patches_) {
+        count += p.site == site ? 1 : 0;
+        wood = wood || (p.site == site && p.kind == kWood);
+    }
+    // A wood reached by the fire that escaped (M1c): bosque_lena_perdida.
+    if (wood) return Fixed::one() - data_.params.wood_loss;
     return count > 0 ? Fixed::one() - Fixed::from_raw(Fixed::one().raw() / count) : Fixed::one();
 }
 
@@ -1217,6 +1255,12 @@ void MountainSystem::resolve(World& world) {
             }
             record_burn(world, b, kBurnt, crew);
             ++burns_done_;
+            // M1c: the fire that escapes, from the node burnt.
+            if (b.kind == kPatch) {
+                if (const std::optional<std::size_t> i = patch_at(b.site, b.index)) escape(world, b, kPatch, *i, crew);
+            } else {
+                escape(world, b, kField, b.index, crew);
+            }
         }
     }
     if (neighbour_next_) {
@@ -1233,6 +1277,262 @@ void MountainSystem::resolve(World& world) {
     next_.reset();
     neighbour_next_.reset();
     next_day_ = -1;
+}
+
+// ------------------------------------------------------------------ the fire that escapes (M1c)
+
+void MountainSystem::fire_links(const World& world, std::uint8_t kind, std::size_t node, bool wind, bool drought,
+                                std::int32_t crew, bool second, std::vector<FireLink>& out) const {
+    out.clear();
+    if (!enabled_) return;
+    const MountainParams& p = data_.params;
+    const ZonesData& zd = zones_->data();
+    std::uint8_t site = 0;
+    bool border = false;  // a node that links with the other sites: a patch 0 or a field
+    if (kind == kPatch || kind == kWood) {
+        if (node >= patches_.size()) return;
+        site = patches_[node].site;
+        border = patches_[node].index == 0;
+    } else if (kind == kField) {
+        if (node >= fields_.size()) return;
+        site = fields_[node].site;
+        border = true;
+    } else {
+        return;
+    }
+    Fixed common = p.escape_base;
+    if (wind) common = common * p.escape_wind;
+    if (drought) common = common * p.escape_drought;
+    if (crew < p.crew_few) common = common * p.escape_few;
+    else if (crew >= p.crew_good) common = common * p.escape_many;
+    if (second) common = common * p.escape_second;
+    if (fire_test_ != 1) common = common * Fixed::from_int(fire_test_);
+    const bool from_own = kind == kPatch;
+    const auto add = [&](std::uint8_t k, std::uint8_t s, std::uint8_t index, std::size_t n, Fixed fuel, bool own, bool river) {
+        FireLink l;
+        l.kind = k;
+        l.site = s;
+        l.index = index;
+        l.node = static_cast<std::uint16_t>(n);
+        l.own = own;
+        l.chance = common * fuel;
+        if (own && !second) l.chance = l.chance * p.escape_no_firebreak;
+        if (river) l.chance = l.chance * p.escape_river;
+        out.push_back(l);
+    };
+    // The stages with the cached thresholds (a stream per node otherwise; MV16).
+    const auto patch_stage_of = [&](std::size_t i) {
+        const MountainPatch& q = patches_[i];
+        return stage(q.days, i < patch_scrub_.size() ? patch_scrub_[i] : scrub_days(world, q.kind, q.site, q.index));
+    };
+    const auto field_stage_of = [&](std::size_t i) {
+        const MountainField& f = fields_[i];
+        return stage(f.days, i < field_scrub_.size() ? field_scrub_[i] : scrub_days(world, kField, f.site, f.index));
+    };
+    const auto add_patch = [&](std::size_t i) {
+        const MountainPatch& q = patches_[i];
+        const Fixed fuel = q.kind == kWood ? p.escape_wood : p.escape_fuel[patch_stage_of(i)];
+        add(q.kind, q.site, q.index, i, fuel, from_own && q.kind == kPatch, false);
+    };
+    const auto add_fields = [&](std::uint8_t s) {
+        for (std::size_t i = 0; i < fields_.size(); ++i) {
+            const MountainField& f = fields_[i];
+            if (f.site != s || f.owner == kNobody || (kind == kField && i == node)) continue;
+            add(kField, f.site, f.index, i, p.escape_fuel[field_stage_of(i)], false, false);
+        }
+    };
+    // 1. Within the site: the patches in a row (data order: by site, then index), the fields among themselves.
+    if (kind == kPatch || kind == kWood) {
+        if (node > 0 && patches_[node - 1].site == site) add_patch(node - 1);
+        if (node + 1 < patches_.size() && patches_[node + 1].site == site) add_patch(node + 1);
+    } else {
+        add_fields(site);
+    }
+    // 2. The sites of linda_con: their patch 0 and all their fields.
+    if (border) {
+        const std::uint32_t with = zd.sites[site].border_sites;
+        for (std::size_t t = 0; t < zd.sites.size() && t < 32; ++t) {
+            if (((with >> t) & 1U) == 0 || t == site) continue;
+            for (std::size_t i = 0; i < patches_.size(); ++i) {
+                if (patches_[i].site == t && patches_[i].index == 0) add_patch(i);
+            }
+            add_fields(static_cast<std::uint8_t>(t));
+        }
+    }
+    // 3. The roofs, from the patch 0 of a site by the houses.
+    if ((kind == kPatch || kind == kWood) && border && zd.sites[site].near_houses) add(kRoof, site, 0, 0, p.escape_roof, false, false);
+    // 4. The castros of linda_castro, from every node of the site.
+    const std::uint16_t borders = zd.sites[site].borders;
+    for (std::uint8_t n = 0; n < 16; ++n) {
+        if (((static_cast<unsigned>(borders) >> n) & 1U) == 0) continue;
+        add(kNeighbour, site, n, 0, p.escape_neighbour, false, ((static_cast<unsigned>(zd.sites[site].across_river) >> n) & 1U) != 0);
+    }
+}
+
+// The house that answers for a burn of the common: the one with most people
+// in the afternoon's crew (ties: the lowest house).
+PersonId MountainSystem::crew_house(std::int64_t today) const {
+    std::vector<std::pair<PersonId, std::int32_t>> houses;
+    for (const PersonId id : agenda_->burners()) {
+        const SlotPlan* plan = agenda_->plan(id, agenda_code::kAfternoon);
+        if (plan == nullptr || plan->activity != burn_activity_ || agenda_->planned_day() != today) continue;
+        const PersonId h = agenda_->household_of(id);
+        if (h == kNobody) continue;
+        auto it = std::find_if(houses.begin(), houses.end(), [&](const auto& x) { return x.first == h; });
+        if (it == houses.end()) houses.emplace_back(h, 1);
+        else ++it->second;
+    }
+    PersonId best = kNobody;
+    std::int32_t most = 0;
+    for (const auto& [h, n] : houses) {
+        if (n > most || (n == most && h < best)) {
+            best = h;
+            most = n;
+        }
+    }
+    return best;
+}
+
+std::vector<PersonId> MountainSystem::house_members(const World& world, PersonId member) const {
+    std::vector<PersonId> out;
+    const std::span<const Person> all = world.people().all();
+    if (!lives_in(all, member, settlement_)) return out;
+    const PersonId h = agenda_->household_of(member);
+    for (const PersonId id : world.people().living()) {
+        if (all[id - 1].home == settlement_ && agenda_->household_of(id) == h) out.push_back(id);
+    }
+    return out;
+}
+
+// A house whose roof catches (§10.6): drawn among the houses that sleep
+// under their own roof (the construction), kNobody without any.
+PersonId MountainSystem::roof_house(const World& world, Rng& rng) const {
+    if (construction_ == nullptr || !construction_->enabled_for(settlement_)) return kNobody;
+    const std::span<const Person> all = world.people().all();
+    std::vector<PersonId> houses;
+    for (const PersonId id : world.people().living()) {
+        if (all[id - 1].home != settlement_ || agenda_->household_of(id) != id) continue;
+        const ConstructionSystem::PersonState* ps = construction_->person(id);
+        if (ps == nullptr || (ps->housing != build_code::kOwnHabitable && ps->housing != build_code::kOwnFinished)) continue;
+        const ConstructionSystem::Work* w = construction_->find(ps->sleeps_in);
+        if (w == nullptr || w->condition == build_code::kRoofless || w->status == build_code::kClosed) continue;
+        houses.push_back(id);
+    }
+    if (houses.empty()) return kNobody;
+    return houses[static_cast<std::size_t>(rng.uniform_int(0, static_cast<std::int64_t>(houses.size()) - 1))];
+}
+
+void MountainSystem::escape(World& world, const MountainBurn& b, std::uint8_t kind, std::size_t node, std::int32_t crew) {
+    const MountainParams& p = data_.params;
+    const std::int64_t today = world.days_elapsed();
+    const DayWeather& w = weather_on(world, 0);
+    const bool wind = w.wind;
+    const bool drought = w.dry_run >= p.drought_days || w.heat;
+    const std::uint8_t src_site = kind == kField ? fields_[node].site : patches_[node].site;
+    const std::uint8_t src_index = kind == kField ? fields_[node].index : patches_[node].index;
+    Rng rng = world.stream(stream_key(kPurposeFire, node_key(kind, src_site, src_index), static_cast<std::uint64_t>(today)));
+    std::vector<FireCaught>& caught = fire_caught_;
+    caught.clear();
+    const auto seen = [&](const FireLink& l) {
+        if (l.kind == kind && l.site == src_site && l.index == src_index) return true;
+        return std::any_of(caught.begin(), caught.end(), [&](const FireCaught& c) {
+            return c.link.kind == l.kind && c.link.site == l.site && c.link.index == l.index;
+        });
+    };
+    const auto chance = [](Fixed c) { return std::min(c, Fixed::one()); };
+    std::vector<FireLink>& links = fire_scratch_;
+    fire_links(world, kind, node, wind, drought, crew, false, links);
+    for (const FireLink& l : links) {
+        if (!seen(l) && rng.chance(chance(l.chance))) caught.push_back(FireCaught{l, src_site, src_index});
+    }
+    const std::size_t first = caught.size();
+    for (std::size_t k = 0; k < first; ++k) {
+        const FireLink from = caught[k].link;
+        if (from.kind != kPatch && from.kind != kWood && from.kind != kField) continue;
+        fire_links(world, from.kind, from.node, wind, drought, crew, true, links);
+        for (const FireLink& l : links) {
+            if (!seen(l) && rng.chance(chance(l.chance))) caught.push_back(FireCaught{l, from.site, from.index});
+        }
+    }
+    if (caught.empty()) return;
+    // Who answers: the house of the field, or of the crew for the common.
+    const PersonId answers = b.kind == kField ? b.house : crew_house(today);
+    const ZonesData& zd = zones_->data();
+    bool spent = false;
+    std::vector<PersonId> hurt;  // houses already told to the prestige
+    for (const FireCaught& c : caught) {
+        const FireLink& l = c.link;
+        std::uint32_t object = settlement_;
+        std::uint8_t weight = 0;
+        std::uint16_t loss = 0;
+        PersonId house = kNobody;
+        if (l.kind == kPatch) {
+            burn_patch(world, l.node, today);
+        } else if (l.kind == kWood) {
+            MountainPatch& q = patches_[l.node];
+            q.burns = {today, q.burns[0], q.burns[1]};
+            if (q.site < site_burnt_.size()) site_burnt_[q.site] = std::max(site_burnt_[q.site], today);
+        } else if (l.kind == kField) {
+            const MountainField& f = fields_[l.node];
+            house = f.owner;
+            object = f.owner;
+            bool sown = false;
+            if (food_ != nullptr && food_->enabled_for(settlement_)) {
+                const std::vector<PersonId> members = house_members(world, f.owner);
+                const HouseFood food = food_->group(world, members, today);
+                sown = food.area_m2[food_code::kSpelt] + food.area_m2[food_code::kBarley] > 0;
+            }
+            weight = static_cast<std::uint8_t>(sown ? p.weight_sown : p.weight_field);
+            if (sown) {
+                const Fixed part = p.sown_loss_min + rng.uniform_fixed() * (p.sown_loss_max - p.sown_loss_min);
+                loss = static_cast<std::uint16_t>(std::clamp<std::int64_t>((part * Fixed::from_int(1000)).round_int(), 0, 1000));
+            }
+        } else if (l.kind == kRoof) {
+            house = roof_house(world, rng);
+            if (house == kNobody) continue;  // nobody sleeps under a roof of their own: nothing catches
+            object = house;
+            weight = static_cast<std::uint8_t>(p.weight_roof);
+        } else {
+            object = l.index;
+            const bool land = ((zd.sites[l.site].kinds >> zone_code::kField) & 1U) != 0;
+            weight = static_cast<std::uint8_t>(land ? p.weight_land : p.weight_mountain);
+        }
+        const std::uint8_t index = l.kind == kField ? fields_[l.node].index : l.index;
+        world.record_event(event_kind::kFireEscape, answers, object,
+                           mountain_value::fire(l.kind, l.site, index, weight, b.origin, loss, c.from_site, c.from_index));
+        ++escapes_;
+        last_fire_ = today;
+        // The order 720 (§10.6): the prestige, once, and the trust of each house hurt.
+        const bool not_ours = l.kind == kField || l.kind == kRoof || l.kind == kNeighbour;
+        if (b.origin != kOriginOrder || !not_ours) continue;
+        if (house != kNobody && std::find(hurt.begin(), hurt.end(), agenda_->household_of(house)) != hurt.end()) continue;
+        if (house == kNobody && spent) continue;
+        if (house != kNobody) hurt.push_back(agenda_->household_of(house));
+        world.record_event(event_kind::kPrestigeSpent, settlement_, house,
+                           event_kind::prestige_value(spent ? 0 : -p.prestige_escape, prestige_code::kBurnEscaped));
+        spent = true;
+    }
+}
+
+std::int32_t MountainSystem::burnt_sown(const World& world, SettlementId settlement, std::span<const PersonId> members) const {
+    const std::int64_t yesterday = world.days_elapsed() - 1;
+    if (!enabled_ || settlement != settlement_ || !fire_on(yesterday) || members.empty()) return 0;
+    std::int64_t kept = 1000;
+    for (const Event& e : world.events().between(yesterday, yesterday)) {
+        if (e.kind != event_kind::kFireEscape || mountain_value::kind_of(e.value) != kField) continue;
+        if (std::find(members.begin(), members.end(), static_cast<PersonId>(e.object)) == members.end()) continue;
+        kept = kept * (1000 - std::min<std::int64_t>(1000, mountain_value::fire_loss(e.value))) / 1000;
+    }
+    return static_cast<std::int32_t>(1000 - kept);
+}
+
+void MountainSystem::roof_fires(const World& world, SettlementId settlement, std::vector<PersonId>& out) const {
+    out.clear();
+    const std::int64_t yesterday = world.days_elapsed() - 1;
+    if (!enabled_ || settlement != settlement_ || !fire_on(yesterday)) return;
+    for (const Event& e : world.events().between(yesterday, yesterday)) {
+        if (e.kind == event_kind::kFireEscape && mountain_value::kind_of(e.value) == kRoof) out.push_back(static_cast<PersonId>(e.object));
+    }
 }
 
 // The evening of a day: whether tomorrow burns what is pending (§10.6, P821).
@@ -1453,6 +1753,11 @@ std::uint64_t MountainSystem::state_hash() const noexcept {
         h = hash_mix(h, static_cast<std::uint64_t>(static_cast<std::int64_t>(year)));
     }
     h = hash_mix(h, static_cast<std::uint64_t>(burns_done_));
+    // M1c (only after the first escape: the hashes of before keep).
+    if (escapes_ > 0) {
+        h = hash_mix(h, static_cast<std::uint64_t>(escapes_));
+        h = hash_mix(h, static_cast<std::uint64_t>(last_fire_));
+    }
     return h;
 }
 
@@ -1543,6 +1848,13 @@ void MountainSystem::save(Writer& out) const {
         out.i32(year);
     }
     out.i64(burns_done_);
+    // Part 4 (M1c): the fire that escaped, only after the first escape. A
+    // block without it loads with none.
+    if (escapes_ > 0) {
+        out.u8(4);
+        out.i64(escapes_);
+        out.i64(last_fire_);
+    }
 }
 
 bool MountainSystem::load(Reader& in) {
@@ -1630,6 +1942,8 @@ bool MountainSystem::load(Reader& in) {
     next_dry_ = 0;
     blocks_.clear();
     burns_done_ = 0;
+    escapes_ = 0;
+    last_fire_ = MountainPatch::kNeverBurnt;
     if (!in.at_end()) {
         if (in.u8() != 2) return false;
         for (MountainField& f : fields_) {
@@ -1710,6 +2024,12 @@ bool MountainSystem::load(Reader& in) {
         }
         burns_done_ = in.i64();
         if (!in.ok() || burns_done_ < 0) return false;
+    }
+    if (!in.at_end()) {
+        if (in.u8() != 4) return false;
+        escapes_ = in.i64();
+        last_fire_ = in.i64();
+        if (!in.ok() || escapes_ <= 0 || last_fire_ < 0 || last_fire_ > last_day) return false;
     }
     enabled_ = true;
     settlement_ = settlement;
