@@ -32,7 +32,9 @@
 // hectareas_campo_casa; its house clears it the free mornings of meses_rozar
 // (the agenda reads clear_jobs at the start of the day; activity «rozar»),
 // and the food sows it x the part open (field_open_share). A field taken in
-// stage 1 yields cosecha_etapa1 its first harvest.
+// stage 1 yields cosecha_etapa1 its first harvest; one taken in stage 2 or 3
+// on 1 October sows that autumn's winter cereal as a house without a field
+// (P983, winter_grace).
 //
 // Pasture: each pasture site yields x the mean of pasto_etapa of its patches;
 // the castro's factor, weighted by last month's herding slots, multiplies the
@@ -185,6 +187,10 @@ struct MountainField {
     Fixed need;                // jornadas of clearing it needs (0: open)
     Fixed done;                // jornadas cleared
     bool first_short = false;  // taken in stage 1: its first harvest yields cosecha_etapa1
+    // The day its house took it and the stage it had then (P983: the grace of
+    // the first sowing). -1: free, or taken before the save had it (no grace).
+    std::int64_t taken_day = -1;
+    std::uint8_t taken_stage = 0;
     friend bool operator==(const MountainField&, const MountainField&) = default;
 };
 
@@ -247,6 +253,12 @@ public:
     // ---- read by the food (yesterday's state)
     // The part of the house's field that is open (1 without a field or off).
     Fixed field_open_share(SettlementId settlement, std::span<const PersonId> members) const noexcept;
+    // P983, the grace of the first sowing: the house took its field in stage 2
+    // or 3 on or after this year's 1 October (asked from October to December)
+    // and has not finished clearing it, so
+    // its winter sowing of this autumn is that of a house without a field
+    // (part 1). Not for a field of its own that closed (it was not taken).
+    bool winter_grace(const World& world, SettlementId settlement, std::span<const PersonId> members) const noexcept;
     // cosecha_etapa1 for the first harvest of a field taken in stage 1, else 1.
     Fixed harvest_factor(SettlementId settlement, std::span<const PersonId> members) const noexcept;
     // The castro's pasture: multiplies the milk (1 off).
@@ -308,6 +320,7 @@ private:
     Fixed pasture_ = Fixed::one();
     Fixed cleared_total_;
     std::int64_t clear_slots_ = 0;
+    std::int32_t october_doy_ = 0;  // day of the year of 1 October (derived)
     std::uint16_t grazed_ = 0;  // bit m: month m of the last 12 had the herd out (the mean of the loads)
     std::vector<MountainPatch> patches_;  // data order: by site, then index
     std::vector<MountainField> fields_;

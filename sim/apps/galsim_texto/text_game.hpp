@@ -259,6 +259,9 @@ private:
     std::string mountain_zone_word(const Zone& zone) const;
     std::string pasture_line() const;
     std::string mountain_event_line(const Event& event) const;
+    // P986: the paths of `sites` that changed to `state` the same day (open:
+    // cleared again), in one line; with one path, the line of its event.
+    std::string mountain_paths_line(std::uint8_t state, std::span<const std::uint8_t> sites) const;
     std::string mountain_house(PersonId owner) const;  // «la casa de Camalus»
     // The acorns (P512): «Bellota en el almacén: unas N semanas» from October
     // to March, and the words of the year's factor (kAcornYear).

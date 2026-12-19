@@ -304,7 +304,7 @@ if(GALSIM_BUILD_TESTS)
         -DGALSIM=$<TARGET_FILE:galsim_cli>
         -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/monte.txt
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_monte
-        "-DNEEDLES=EL MONTE · Castrolandín;el sitio: ;Pasto: ;está tapada de hierba;Campos:"
+        "-DNEEDLES=EL MONTE · Castrolandín;el sitio: ;Pasto: ;Se han tapado de hierba las sendas;Campos:"
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_repeticion.cmake)
     add_test(NAME monte_guardar
       COMMAND ${CMAKE_COMMAND}

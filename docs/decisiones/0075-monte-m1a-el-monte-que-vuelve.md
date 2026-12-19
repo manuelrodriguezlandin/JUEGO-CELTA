@@ -58,3 +58,31 @@
 - **El freno** (decisión 1) y la frase nueva del trozo que llega a la etapa 2 («En {sitio}, el trozo {trozo} se cierra de tojo: el ganado encuentra menos pasto.»), que no estaba en §10.11.6 (→ Iria).
 
 **Revisión histórica (Iria, 2026-12-19):** visto bueno, sin anacronismos en `monte`, «el sitio:» ni la frase del trozo en etapa 2 (tojo, zarza, rozar, senda tapada: vocabulario de monte atlántico); queda pendiente para Antía juntar las sendas del mismo día en una línea (tablón).
+
+## Cierre de M1a (19-12, rama `claude/monte-m1a-cierre`; Roi §10.14, P981–P986, e Iria)
+
+Lo que Roi decidió sobre «Lo que queda para Roi» (arriba), programado:
+
+- **P981 (el freno):** sin cambios; ya era así.
+- **P982 (MV4 y MV4b):** `galsim_monte_criteria` lleva por senda los meses con algún día pisado de los últimos 12 (en la herramienta, con `last_walked`; el núcleo no cambia). MV4 juzga los sitios con ≥ 3 meses; MV4b los de temporada (1–2 meses): ≤ 45 días tapada en un año por sitio y ningún día cerrada, con el peor año (semilla, año y sitio).
+- **P983 (gracia de la primera siembra):** `MountainField` guarda `taken_day` y `taken_stage` (lo pone `take`; `release` los borra). `MountainSystem::winter_grace(mundo, castro, miembros)`: de octubre a diciembre, el campo de la casa se cogió en etapa ≥ 2 desde el 1-X de ese año y aún le falta rozar ⇒ la comida siembra el cereal de invierno con parte 1. El campo propio que se cierra no tiene `taken_day` nuevo, así que no la tiene. Van en la huella y en una **parte 2 al final del bloque del monte** (uno de antes carga sin gracia; el validador de la carga exige `taken_day` −1 en un campo libre). Prueba nueva en `test_mountain.cpp` (cogido el 1-X: igual por persona que otra casa ±0,5 %; el 30-IX: 0) con guardar y cargar.
+- **P984:** casas que rozan por partida, sin objetivo.
+- **P985:** nada hasta M1b.
+- **P986 + Iria:** el parte junta los sucesos 82 de sendas del mismo día y estado (`TextGame::mountain_paths_line`): «Se han tapado de hierba las sendas de A, B y C.», «Se han cerrado las sendas de A y B; se pasa mal.», «Vuelven a estar abiertas las sendas de A y B.»; con una sola, la frase de antes. El 15-XII del guion `monte.txt`: 7 líneas → 1. La aguja de `texto_monte` pasa a «Se han tapado de hierba las sendas».
+
+**Cifras** (`galsim_monte_criteria --comprobar`, release; MV1, MV3, MV5, MV6, MV7 y MV17 iguales que arriba):
+
+| N.º | Corta (100 × 10) | Larga (20 × 50) | Crisis (100 × 15) |
+|---|---|---|---|
+| MV4 | 100 % de 2 156 656 días · cumple | 100 % de 2 182 271 · cumple | — |
+| MV4b | 26 052 días, 0 tapada, 0 cerrada · cumple | 6 292 días, 105 tapada, 0 cerrada; **peor año 35 días** (semilla 8, año 42, la vega) · cumple | — |
+| Casas que rozan | 0,17 por partida (máx. 2) | 2,10 (máx. 6) | 0,62 (máx. 3) |
+| MV18 | — | — | **no cumple** (abajo) |
+
+- **MV18:** 66 casas cogen el 1-X un campo en etapa 2–3. **Invierno: las 66 siembran igual que una casa sin campo** (la más baja, 99,9 % por persona: redondeo de la simiente). **Primavera** (la parte abierta la víspera de cada siembra de primavera, que es lo que multiplica la comida frente a sin campo): ≥ 95 % en **35 de 44** casas con 2 o más adultos (la más baja, 38,9 %); las otras 14, 83,2 % de media; 1 cambia de manos antes.
+- **Por qué fallan las 9** (rastreadas día a día, las 9): son casas de dos adultos en las que uno pasa ~60–68 mañanas de noviembre a marzo en `cuidar` (un niño pequeño o un enfermo; no lo he desglosado) y el otro ~110 en `moler`; 5 de las 9 además levantan su cabaña (`construir`, 27–108 mañanas). Rozan con menos de un adulto y no acaban 22,5 jornadas (etapa 3) antes del 1-IV. No es un fallo de código: es el «si la casa no tiene brazos» de §10.14.3, que con 2 adultos sobre el papel también pasa. **Para Roi:** (a) [recomendada] MV18 de primavera solo para casas con 2 adultos libres por la mañana (sin nadie a quien cuidar ni cabaña en obra), y el resto informado; (b) ayuda de los parientes para rozar, como la cuadrilla de la quema (P823) — mecánica nueva; (c) rozar desde octubre (ya descartado en P983).
+- **Comida con el monte** (`galsim_food_criteria --semillas 200 --pares 500 --comprobar --monte`, 5 min): C1–C9 cumplen como antes (C1a 0,921; C3d +20,3 %; C9 0 descuadres); pendientes de siempre C5c y C6b.
+- **Vida** (`galsim_life_criteria --semillas 20 --anios 2 --comprobar`): cumple todo (R2 1,59; CH5 0,80).
+- **Zonas** (`galsim_zone_criteria --comprobar`): todo cumple salvo **Z11 (109 de 156, 69,9 %)**, que ya fallaba en `main`; no es del monte ni de este cierre.
+- **Huellas:** la de oro no cambia (`test_golden.cpp` sin tocar). Cambia a propósito la del monte encendido (`taken_day`, `taken_stage` en `state_hash`): texto y `galsim --agenda`.
+- **Pruebas:** ctest debug 12 de 12 (tras cambiar la aguja de `texto_monte`), `ctest -L lento` en release 3 de 3 (6 000 con sistemas, 17,7 s), sanitize de `Mountain*` y robustez 8 de 8, `clang++ -fsyntax-only -Wall -Wextra -Werror` limpio en los 6 `.cpp` tocados.

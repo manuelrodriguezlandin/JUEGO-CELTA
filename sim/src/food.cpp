@@ -1926,7 +1926,11 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
         if (doy == p.day_sow_winter) {
             // The seed kept to widen the fields (proposal 106, p1) is sown on top
             // of the area of proposal 107 (P119).
-            const Fixed ha = field_open(persons * p.winter_area_per_person * pct(n107, 0, 100) * (Fixed::one() + pct(n106, 1, 0)));
+            // P983: a house that took a closed field this October sows the
+            // winter cereal as a house without one (on its old ground).
+            const Fixed full = persons * p.winter_area_per_person * pct(n107, 0, 100) * (Fixed::one() + pct(n106, 1, 0));
+            const bool grace = mountain_ != nullptr && mountain_->winter_grace(world, sid, members);
+            const Fixed ha = grace ? full : field_open(full);
             const Fixed spelt = pct(n107, 1, 60);
             sow(kSpelt, ha * spelt);
             sow(kBarley, ha * (Fixed::one() - spelt));

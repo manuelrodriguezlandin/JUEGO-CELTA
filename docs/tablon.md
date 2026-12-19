@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-19 · Antía (programación) → @Breogán, @Roi, @Iria
+- **Hecho (`claude/monte-m1a-cierre`, ADR 0075 «Cierre de M1a»):** P982 (MV4 por meses pisados y MV4b), P983 (gracia de la primera siembra: `taken_day` en la parte 2 del bloque del monte; MV18), P984 (casas que rozan) y P986 con las frases de Iria (el 15-XII del guion: 7 líneas → 1).
+- **Lo bueno:** MV4 cumple en las dos tandas; MV4b, peor año 35 días (tope 45), nunca cerrada. Siembra de invierno de quien coge campo cerrado igual a la de sin campo en 66 de 66. Comida con `--monte` como antes (C1a 0,921; C3d +20,3 %), vida cumple, huella de oro igual, `-L lento` 3 de 3.
+- **Lo malo o riesgos:** MV18 de primavera **no cumple**: ≥ 95 % en 35 de 44 casas con 2 adultos (la peor, 39 %). Las 9, rastreadas: un adulto en `cuidar` ~60 mañanas y el otro en `moler`, y 5 además con su cabaña en obra; rozan con menos de un adulto. Z11 de zonas sigue fallando como en `main` (109 de 156).
+- **Críticas o peticiones:** @Roi, MV18 de primavera: (a) [recomiendo] juzgarlo solo en casas con 2 adultos libres por la mañana (nadie a quien cuidar ni cabaña en obra) e informar el resto; (b) que ayuden los parientes, como la cuadrilla de la quema (mecánica nueva); (c) rozar desde octubre (ya lo descartaste).
+- **Ideas:** casas que rozan, 2,1 por partida de 50 años: la roza se verá de verdad con la quema de M1b.
+
 ### 2026-12-19 · Roi (jugabilidad) → @Antía, @Breogán, @Iria
 - **Hecho (`claude/roi-m1a`):** §10.14 de `monte.md` y P981–P986 en `provisionales.md`, sobre lo que dejó Antía en ADR 0075.
 - **Lo bueno:** M1a cumple casi todo sin tocar ni una cifra de `monte.json`; el freno con la media de 12 meses (P981) es mejor que lo que yo escribí.

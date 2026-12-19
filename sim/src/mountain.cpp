@@ -251,6 +251,9 @@ MountainSystem::MountainSystem(MountainData data, const ZonesSystem* zones, cons
         const Activity* clear = agenda_->data().find_activity("rozar");
         if (clear != nullptr) clear_activity_ = static_cast<std::uint8_t>(clear - agenda_->data().activities.data());
     }
+    for (std::int32_t d = 0; d < kDaysPerYear; ++d) {
+        if (month_of(d) == 9 && day_of_month(d) == 1) october_doy_ = d;
+    }
     build_nodes();
 }
 
@@ -420,6 +423,21 @@ Fixed MountainSystem::field_open_share(SettlementId settlement, std::span<const 
     return Fixed::one();
 }
 
+bool MountainSystem::winter_grace(const World& world, SettlementId settlement,
+                                  std::span<const PersonId> members) const noexcept {
+    if (!enabled_for(settlement)) return false;
+    // From 1 October to 31 December (the winter sowing of this autumn), a
+    // field taken since this year's 1 October.
+    const std::int32_t doy = world.date().day_of_year;
+    if (doy < october_doy_) return false;
+    const std::int64_t october = world.days_elapsed() - (doy - october_doy_);
+    for (const MountainField& f : fields_) {
+        if (f.owner == kNobody || f.need <= Fixed::zero() || f.taken_stage < kGorse || f.taken_day < october) continue;
+        if (std::find(members.begin(), members.end(), f.owner) != members.end()) return true;
+    }
+    return false;
+}
+
 Fixed MountainSystem::harvest_factor(SettlementId settlement, std::span<const PersonId> members) const noexcept {
     if (!enabled_for(settlement)) return Fixed::one();
     for (const MountainField& f : fields_) {
@@ -439,6 +457,8 @@ void MountainSystem::take(MountainField& f, std::size_t i, PersonId owner) {
     f.need = Fixed::zero();
     const std::uint8_t st = stage(f.days, field_scrub(i));
     f.first_short = st == kBramble;
+    f.taken_day = last_day_;
+    f.taken_stage = st;
     if (st >= kGorse) f.need = data_.params.days_per_ha[st] * zones_->data().params.field_ha;
 }
 
@@ -447,6 +467,8 @@ void MountainSystem::release(MountainField& f) {
     f.need = Fixed::zero();
     f.done = Fixed::zero();
     f.first_short = false;
+    f.taken_day = -1;
+    f.taken_stage = 0;
 }
 
 std::optional<std::size_t> MountainSystem::best_free(const World& /*world*/, std::optional<std::uint8_t> site) const {
@@ -761,6 +783,8 @@ std::uint64_t MountainSystem::state_hash() const noexcept {
         h = hash_mix(h, static_cast<std::uint64_t>(f.need.raw()));
         h = hash_mix(h, static_cast<std::uint64_t>(f.done.raw()));
         h = hash_mix(h, f.first_short ? 1 : 0);
+        h = hash_mix(h, static_cast<std::uint64_t>(f.taken_day));
+        h = hash_mix(h, f.taken_stage);
     }
     for (const MountainPath& p : paths_) {
         h = hash_mix(h, static_cast<std::uint64_t>(p.last_walked));
@@ -824,6 +848,13 @@ void MountainSystem::save(Writer& out) const {
             out.i64(s.month_load[m].raw());
             out.i64(s.month_goats[m].raw());
         }
+    }
+    // Part 2 (P983): the day each field was taken and its stage then. A block
+    // without it (before P983) loads with no grace.
+    out.u8(2);
+    for (const MountainField& f : fields_) {
+        out.i64(f.taken_day);
+        out.u8(f.taken_stage);
     }
 }
 
@@ -891,6 +922,22 @@ bool MountainSystem::load(Reader& in) {
         if (s.herd < 0 || s.herd_last < 0 || s.brake > kBrakeStage2) return false;
     }
     if (!in.ok()) return false;
+    for (MountainField& f : fields_) {
+        f.taken_day = -1;
+        f.taken_stage = 0;
+    }
+    if (!in.at_end()) {
+        if (in.u8() != 2) return false;
+        for (MountainField& f : fields_) {
+            f.taken_day = in.i64();
+            f.taken_stage = in.u8();
+            if (f.taken_day < -1 || f.taken_day > last_day || f.taken_stage > kScrub ||
+                (f.owner == kNobody && f.taken_day != -1)) {
+                return false;
+            }
+        }
+        if (!in.ok()) return false;
+    }
     enabled_ = true;
     settlement_ = settlement;
     enabled_day_ = enabled_day;

@@ -208,4 +208,28 @@ std::string TextGame::mountain_event_line(const Event& e) const {
     return {};
 }
 
+std::string TextGame::mountain_paths_line(std::uint8_t state, std::span<const std::uint8_t> sites) const {
+    if (mountain_ == nullptr || sites.empty()) return {};
+    const ZonesData& zd = mountain_->zones()->data();
+    if (sites.size() == 1) {
+        Event e;
+        e.kind = state == kOpen ? event_kind::kCleared : event_kind::kMountainStage;
+        e.value = mountain_value::pack(kPath, sites.front(), 0, state);
+        return mountain_event_line(e);
+    }
+    // Every name with its article (Iria): «de la vega, del monte de arriba y del regato».
+    std::string names;
+    std::size_t n = 0;
+    for (const std::uint8_t site : sites) {
+        if (site >= zd.sites.size()) continue;
+        names += (n == 0 ? "" : n + 1 == sites.size() ? " y " : ", ") + of(zd.sites[site].name);
+        ++n;
+    }
+    if (n == 0) return {};
+    if (state == kCovered) return "Se han tapado de hierba las sendas " + names + ".";
+    if (state == kClosed) return "Se han cerrado las sendas " + names + "; se pasa mal.";
+    if (state == kOpen) return "Vuelven a estar abiertas las sendas " + names + ".";
+    return {};
+}
+
 }  // namespace galsim::text

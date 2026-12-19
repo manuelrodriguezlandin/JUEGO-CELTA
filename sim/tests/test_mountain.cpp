@@ -188,6 +188,59 @@ TEST_CASE("Mountain: a house clears a closed field in the winter mornings and so
     MESSAGE("22.5 jornadas cleared in " << days << " days, " << m.clear_slots() << " mornings");
 }
 
+TEST_CASE("Mountain: a house that takes a closed field on 1 October sows its winter cereal as without one (P983)") {
+    const auto winter_per_person = [](const World& world, const FoundingSetup& setup, PersonId member) -> std::int64_t {
+        for (const HouseFood& h : setup.food->houses(world, setup.founded)) {
+            if (std::find(h.members.begin(), h.members.end(), member) == h.members.end()) continue;
+            return (h.area_m2[food_code::kSpelt] + h.area_m2[food_code::kBarley]) / static_cast<std::int64_t>(h.members.size());
+        }
+        return -1;
+    };
+    for (const bool on_october : {true, false}) {
+        CAPTURE(on_october);
+        FoundingSetup setup = founding(23);
+        World& world = *setup.world;
+        MountainSystem& m = *setup.mountain;
+        const PersonId owner = m.fields().front().owner;
+        const PersonId other = m.fields()[1].owner;
+        REQUIRE(owner != kNobody);
+        REQUIRE(other != kNobody);
+        REQUIRE(setup.agenda->household_of(owner) != setup.agenda->household_of(other));
+        // Taken on 1 October (the grace) or the day before (a field of its own
+        // that was already closed: no grace).
+        const std::int32_t day = on_october ? 1 : 30;
+        const std::int32_t month = on_october ? 9 : 8;
+        while (month_of(world.date().day_of_year) != month || day_of_month(world.date().day_of_year) != day) world.step_days(1);
+        const std::size_t last = m.fields().size() - 1;
+        m.set_field_for_test(world, last, owner, 9 * kDaysPerYear);
+        const std::array<PersonId, 1> members{owner};
+        CHECK(m.winter_grace(world, setup.founded, members) == on_october);
+        const std::array<PersonId, 1> others{other};
+        CHECK_FALSE(m.winter_grace(world, setup.founded, others));
+        while (world.date().day_of_year != setup.food->data().params.day_sow_winter) world.step_days(1);
+        REQUIRE(m.fields()[last].need > Fixed::zero());  // the clearing starts in November
+        const std::int64_t mine = winter_per_person(world, setup, owner);
+        const std::int64_t theirs = winter_per_person(world, setup, other);
+        REQUIRE(theirs > 0);
+        if (on_october) {
+            // Equal per person, but for the rounding of the seed (a few m²).
+            CHECK(mine * 1000 >= theirs * 995);
+            CHECK(mine * 1000 <= theirs * 1005);
+        } else {
+            CHECK(mine == 0);
+        }
+        // Save and load keep the day it was taken (part 2 of the block).
+        const std::vector<std::byte> save = world.save();
+        WorldConfig config;
+        World loaded(config);
+        const CastroSetup systems = setup_castro(loaded, 0, kDataDir);
+        REQUIRE_MESSAGE(systems, systems.error);
+        REQUIRE(loaded.load(save));
+        CHECK(systems.mountain->fields()[last].taken_day == m.fields()[last].taken_day);
+        CHECK(loaded.state_hash() == world.state_hash());
+    }
+}
+
 TEST_CASE("Mountain: a free field closes on its own and a path nobody walks is covered, then closed") {
     FoundingSetup setup = founding(31);
     World& world = *setup.world;

@@ -21,6 +21,7 @@
 #include "galsim/event_kinds.hpp"
 #include "galsim/food.hpp"
 #include "galsim/kinship.hpp"
+#include "galsim/mountain.hpp"
 #include "galsim/naming.hpp"
 #include "galsim/serialization.hpp"
 #include "galsim/skills.hpp"
@@ -855,6 +856,8 @@ void TextGame::report(std::ostream& out) {
     // the colds are gathered after the other events).
     std::vector<std::int64_t> line_day;
     std::vector<const Event*> firewood;  // gathered after the loop (P510)
+    // P986: the paths that change to the same state the same day, one line: (day, state) -> sites.
+    std::map<std::pair<std::int64_t, std::uint8_t>, std::vector<std::uint8_t>> mountain_paths;
     // The houses that rebuild their herd, by (day, value), gathered after the loop (P694).
     std::map<std::pair<std::int64_t, std::int64_t>, std::vector<PersonId>> rebuilds;
     // P746: today's move lines, to join the herd's lines to them.
@@ -1047,6 +1050,12 @@ void TextGame::report(std::ostream& out) {
                 break;
             case event_kind::kMountainStage:
             case event_kind::kCleared:
+                if (mountain_value::kind_of(e.value) == mountain_code::kPath) {
+                    const std::uint8_t state =
+                        e.kind == event_kind::kCleared ? mountain_code::kOpen : mountain_value::stage_of(e.value);
+                    mountain_paths[{e.day, state}].push_back(mountain_value::site_of(e.value));
+                    break;
+                }
                 if (const std::string line = mountain_event_line(e); !line.empty()) lines.push_back(when + line);
                 break;
             case event_kind::kZoneMarked:
@@ -1196,6 +1205,12 @@ void TextGame::report(std::ostream& out) {
             default:
                 break;
         }
+    }
+    for (const auto& [key, sites] : mountain_paths) {
+        const std::string line = mountain_paths_line(key.second, sites);
+        if (line.empty()) continue;
+        tag_lines(key.first);
+        lines.push_back(format_date_es(date_from_days(world_.config().start_year, key.first)) + ": " + line);
     }
     for (const auto& [day, line] : firewood_lines(firewood)) {
         tag_lines(day);
