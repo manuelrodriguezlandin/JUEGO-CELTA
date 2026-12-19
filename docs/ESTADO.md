@@ -187,10 +187,11 @@ Va en orden de prioridad. Lo que no dé tiempo pasa a la jornada siguiente.
        4. Haz la prueba de `primera.ps1 -Relieve ano1 -Calidad baja -Jugar` (§3.11) y enséñale al director la captura y los FPS.
      - **El portátil:** un i7 con una gráfica floja, según el director. Mide qué tarjeta es y ajusta la calidad.
      - **Ramas abiertas al mudarse:**
-       - `claude/conflictos-4b-texto`: Antía la estaba terminando en la nube. Mira si llegó a subir el final, y si no, retómala desde su último commit.
+       - `claude/conflictos-4b-texto`: **Antía sigue terminándola en la nube** (la sesión de Breogán en la nube, `claude/vigilant-euler-9wrezh`, sigue abierta hasta integrarla en main). No la retomes en el portátil: espera a verla en main o a que aquí ponga que la nube la dejó. Sube su trabajo a la rama a menudo.
+       - **Dos sesiones a la vez, sin pisarse:** la nube solo toca la 4b y lo que haga falta para integrarla; el portátil, la instalación, Unreal y lo siguiente de la lista. Antes de subir a main, `git fetch` y juntar (los conflictos del tablón con `tools/estudio/`).
        - Las demás ramas de este 19-12 ya están en main.
      - **Pendiente, en este orden:**
-       1. La 4b en el texto (W12, W15, W16, `robo.txt`).
+       1. La 4b en el texto (W12, W15, W16, `robo.txt`): la termina la nube (ver arriba).
        2. Las visitas de Una vida y P971–P978: diseño de Roi en `conversacion.md` §12.14 y frases de Iria en §17 del banco.
        3. La parada U1 de la demo (`diseno/demo-unreal.md` §3): vegetación, cabañas del año 1 y maniquí. Las licencias de Fab, Megascans y MetaHuman ya se leyeron en el PC, en `docs/informes/fab-especies-2026-12-19.md` y `licencias.md`.
        4. M2b, la roga (P965) y la E2 de la economía.
