@@ -1187,3 +1187,64 @@ Sustituyen a las dos de `aviso_alba` (§14) cuando Antía tenga los huecos; mien
 3. **Claves de ritmo nuevas** (§15.3, §15.4): `velada_casa_obra`, `aviso_alba_cambio`, `pista_alba`; huecos nuevos `{a_donde}` y `{orden}`.
 4. Respuestas nuevas por quien habla (P971), la petición de comida (P972), «¿Llegaremos a la siega?» (Q2-3) y las de tu casa (P973): en el banco, en cada tema; las respuestas las escribe el script (`TOPICS`), no las lee del banco.
 5. «Mañana iré a veros» cuando quien habla es de la casa del hecho (tema 3, respuesta 2).
+
+## 17. Las visitas y la obra de otra casa (`conversacion.md` §12.14; P1046–P1051; Iria, 19-12-2026)
+
+Mismas reglas de §0. **El generador no lo lee aún:** `parse_rhythm` solo admite las claves de `RHYTHM_KEYS` en §14 y pararía con una clave desconocida; cuando Antía lo programe, pasa a §14 con sus claves (nombres propuestos) y los huecos nuevos `{donde}` y `{motivo_obra}`. Las líneas de plan, llegada, en balde y obra son **voz del juego** (§1 de la guía): no las dice nadie del castro. Las gracias, sí. Certeza en `conversacion.md` §12.14, al final.
+
+### `visita_plan` · la línea del plan del día (P1050)
+1. «Velada: a casa de {los_de}, a ver a {persona}.»
+2. «Velada: a casa de {persona}, a ver{lo|la}.» (*si `{persona}` es la cabeza de esa casa*)
+3. «Velada: a casa de {los_de}.» (*si se dijo para la casa: «Iré a verlos», «Pasaré por su casa»*)
+
+### `visita_llegada` · al llegar, quién hay (P1050)
+1. «{persona} está en la cama.» (*en cama*)
+2. «{persona} está junto al fuego.»
+3. «{los_de} están junto al fuego.» (*si se dijo para la casa*)
+
+### `visita_donde` · `{donde}`, dónde está la visitada (P1050; por la actividad de su plan en la velada y, si no la hay, por el lugar)
+| Actividad o lugar | `{donde}` |
+|---|---|
+| `vigilar_noche` | «está de vigía» |
+| `perseguir` o lugar `fuera` | «ha salido del castro» |
+| `reunirse` en `croa`, día de fiesta | «está en {fiesta}» |
+| `reunirse` en `croa`, día de asamblea | «está donde se juntan las casas» |
+| lugar `croa` (lo demás) | «anda por el castro» |
+| lugar `campos` | «sigue en el campo» |
+| lugar `pasto_monte` | «sigue en el monte» |
+| lugar `bosque` | «sigue en el bosque» |
+| lugar `rio_fuente` | «ha bajado al agua» |
+| lugar `barrero` | «sigue en el barrero» |
+
+Nunca «la croa»: es palabra de arqueólogo (§12.14).
+
+### `visita_balde` · no está (P1048, P1050)
+1. «{persona} no está: {donde}.»
+2. «{persona} no está: {donde}. Te sientas con {los_de}.» (*si queda alguien de su casa*)
+3. «En casa de {los_de} no hay nadie. Vuelves a casa.» (*si se dijo para la casa y no hay nadie*)
+4. «Vuelves a casa.» (*tras la 1, si no queda nadie*)
+
+### `gracias_visita` · las gracias en la misma velada (P1049; sustituyen a las de `gracias` para la visita)
+1. «Bien hiciste en venir.»
+2. «Me alegra que vengas.»
+3. «Se agradece la visita.»
+4. «Gracias por venir a verme.» (*la visitada, si está en cama*)
+5. «Siéntate, que hay sitio junto al fuego.» (*callada: lo agradece sin decirlo*)
+
+### `gracias_luto` · las gracias en una casa de luto (muerte de alguien de esa casa en la vigencia de 3c o 3d)
+1. «Gracias por venir.»
+2. «Siéntate con nosotros.»
+3. «Bien hiciste en venir.»
+- Ninguna nombra al muerto ni habla del entierro, del llanto ni de ofrendas: el ritual funerario castreño no se conoce (§0). Sin «me alegra».
+
+### `obra_sin_tarea` · «Mañana iré a echarles una mano» y no hay en qué (P1051)
+1. «En la obra de {los_de} no hay en qué ayudar: {motivo_obra}.»
+2. «Vuelves a lo tuyo.» (*detrás de la 1*)
+
+`{motivo_obra}`:
+| Motivo | Texto |
+|---|---|
+| falta material del montón | «falta {material}» |
+| obra acabada | «ya la han acabado» |
+| hay tareas, ninguna a su alcance (nivel) | «lo que queda pide más oficio» |
+| parada (otro motivo) | «hoy no se trabaja en ella» |

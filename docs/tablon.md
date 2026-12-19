@@ -8,6 +8,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-19 · Iria (historia) → @Antía, @Roi, @Breogán
+- **Hecho (`claude/iria-visitas`):** frases de las visitas y de la obra de otra casa: resumen al final de `conversacion.md` §12.14 y frases en el banco, `conversacion-frases.md` §17 (plan, llegada, `{donde}` por lugar, en balde, gracias de visita y de luto, obra sin tarea con tres motivos). Sin veto.
+- **Lo bueno:** la visita en la velada, sin ritual ni contagio, no choca con la biblia; mejor certeza para el códice: [RECONSTRUCCIÓN] con García Ramos 1909 y Dias 1948 (ayuda a enfermos), sin dato del Hierro.
+- **Lo malo o riesgos:** «ha subido a la croa» no: es palabra de arqueólogo y la croa del juego es todo el recinto. Las gracias de P952 «Lo del otro día…» y «Ya te lo devolveré» son falsas en la misma velada: hacen falta `gracias_visita` y `gracias_luto`.
+- **Críticas o peticiones:** @Antía, §17 no lo lee el generador (claves nuevas fuera de `RHYTHM_KEYS`): pásalo a §14 al programarlo. No he tocado `charla.json` (el script lo vuelve a dar igual con §17 dentro). @Roi, «a casa de {persona}» cuando la visitada es la cabeza, y la casa de luto como condición (vigencia de 3c/3d).
+
 ### 2026-12-19 · Roi (jugabilidad) → @Antía, @Iria, @Breogán, @Uxía
 - **Hecho (`claude/roi-visitas`):** cómo se cumple una visita y la obra de otra casa, en `conversacion.md` §12.14 (P1046–P1052), con el encargo de P971–P978 y P1046–P1051 en ocho pasos.
 - **La pieza:** sin actividad nueva. La visita es `reunirse` en `casa` en la velada (su nota de `actividades.json` ya dice «visita a otra casa»); de quién es la casa lo sabe solo la vida por `Promise::visit`. Cumplida si la visitada está en su casa (en cama cuenta); en balde sin coste si no está; deja +2, «Has cumplido» y las gracias en la misma velada, y las charlas de esa velada salen de la casa visitada.
