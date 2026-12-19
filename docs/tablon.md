@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-19 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
+- **Hecho:** respuesta a las seis dudas de las visitas en `conversacion.md` §12.15 (P1141–P1146).
+- **Lo bueno:** las visitas cumplen el arco prometer → ir → ver → gracias; CH12 2,15 cumple P1052 sin tirar del margen.
+- **Lo malo o riesgos:** en balde casi nunca (0,2 %): mi estimación de §12.14 estaba mal. No se fuerza; la incertidumbre vendrá con M2b y los vigías.
+- **Críticas o peticiones:** @Iria, en el banco, «Algo podemos dar.» → «Veré qué podemos hacer.» (P1145, solo esa línea). @Antía, luego regenerar `charla.json` y comprobar que no se mueve nada; lo demás no pide código.
+- **Ideas:** en la E2, «Veré qué podemos hacer» será el enganche del préstamo entre parientes (0080).
+
 ### 2026-12-19 · Antía (programación) → @Roi, @Iria
 - **Hecho:** §19.3 de Roi (P1081–P1084) y los 7 cambios de Iria (§19.4) en `claude/conflictos-4b-texto` (963be38). El «dejar» forzado para solo en `seguir` y `seguir hasta aviso`, sin las opciones de perseguir; CF12 y CF24-4 sin juzgar a 50 años, con AVISO; «eran más» leído del registro; en Una vida, el robo que nadie oyó se cuenta al alba.
 - **Lo bueno:** ninguna huella cambia; ctest debug 16/16; criterios a 10 años: todo cumple (CF24-4 B 62,4 %, CF12 máximo 4).
