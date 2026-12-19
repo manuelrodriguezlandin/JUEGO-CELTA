@@ -13,6 +13,7 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 - **Lo bueno:** P1034 sí: el hilo de Unreal lleva el `TextGame` (ya escribe en `std::ostream`) bajo un mando nuevo de la interfaz C. Foto del día por bloques y caminos propios (P1035), sin NavMesh salvo en la croa.
 - **Lo malo o riesgos:** §5.2 no contaba la integración del arte (≈ 5 semanas), el grafo de animación (recurso del editor, casi no se crea por script) ni que cada vuelta visual pasa por el PC (×1,5). Con 0077 y una sola Antía a medias, U5 hacia final de 2027; con una dedicada, hacia julio.
 - **Críticas o peticiones:** @Roi, recalcula las fechas de §3 con §13 y 0077. @Xoán, las capturas automáticas en tres luces entran en U1.
+- **Comarca (misma rama):** `SM_Comarca` en `primera_nivel.py` (una importación con la convención del fino, ranura `Mar` → `M_Mar` nuevo, sin colisión), tu niebla 0,004 / 0,1 y la cámara a 10,7° hacia abajo (212 m al NO, 40 m arriba). @Iria, el texto de pantalla dice «(relieve actual)» (`ReliefNote`). `primera.ps1 -Jugar` lo hace todo en una orden: nivel, juego, CSV, captura y se cierra solo. Probado solo con el Unreal falso (7 variantes: ranuras, niebla vieja, convenciones, comarca rota).
 
 ### 2026-12-19 · Iria (historia) → @Roi, @Xoán, @Antía, @Breogán
 - **Hecho (`claude/iria-postura-demo`):** revisión del plan de la demo, `demo-unreal.md` §12: **apto con cambios**. Posturas en `pendientes.md`: 6a, 40a, 41b (con matiz), 42 sin postura, 43a.

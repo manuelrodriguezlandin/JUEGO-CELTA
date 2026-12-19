@@ -7,14 +7,21 @@
 #    (-run=pythonscript -AllowCommandletRendering, so the relief material compiles) and, if
 #    that does not end in "PRIMERA: OK", as the editor without
 #    rendering (-ExecutePythonScript -nullrhi). Choose one with -Modo commandlet|editor;
-# 3. prints the verdict line of the log and exits with 0 (OK) or 1 (ERROR).
-# Logs: game\Saved\Logs\Primera_<modo>.log. Windows PowerShell 5.1; this file must stay ASCII.
+# 3. prints the verdict line of the log and exits with 0 (OK) or 1 (ERROR);
+# 4. with -Jugar, after an OK: opens the game in a window on the level, measures 1 800 frames
+#    (CsvProfile), takes a screenshot with the on-screen text 20 s after the founding
+#    (game\Saved\Capturas\primera_juego.png), quits by itself after -SegundosJuego and prints the
+#    mean and p95 of the frame, game thread, render thread and GPU, and the LogGalSim errors.
+# Logs: game\Saved\Logs\Primera_<modo>.log and Primera_juego.log. Windows PowerShell 5.1; this
+# file must stay ASCII.
 param(
     [string]$Motor = "C:\Program Files\Epic Games\UE_5.9",
     [ValidateSet("auto", "commandlet", "editor")]
     [string]$Modo = "auto",
     [switch]$SinCompilar,
-    [int]$Minutos = 40
+    [int]$Minutos = 40,
+    [switch]$Jugar,
+    [int]$SegundosJuego = 120
 )
 
 $ErrorActionPreference = "Stop"
@@ -22,6 +29,7 @@ $Repo = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 $Proyecto = Join-Path $Repo "game\Lethes.uproject"
 $Script = Join-Path $PSScriptRoot "primera_nivel.py"
 $Cmd = Join-Path $Motor "Engine\Binaries\Win64\UnrealEditor-Cmd.exe"
+$Game = Join-Path $Motor "Engine\Binaries\Win64\UnrealEditor.exe"
 $Build = Join-Path $Motor "Engine\Build\BatchFiles\Build.bat"
 $Logs = Join-Path $Repo "game\Saved\Logs"
 
@@ -95,6 +103,70 @@ function Invoke-Primera([string]$Mode) {
     return $Verdict
 }
 
+# Mean and 95th percentile of one column of an Unreal CSV profile ("" if the column is missing).
+function Get-CsvStat([string[]]$Lines, [string]$Column) {
+    if ($Lines.Count -lt 2) { return "" }
+    $Header = $Lines[0].Split(",")
+    $Index = [Array]::IndexOf($Header, $Column)
+    if ($Index -lt 0) { return "" }
+    $Values = New-Object System.Collections.Generic.List[double]
+    foreach ($Line in $Lines[1..($Lines.Count - 1)]) {
+        $Cells = $Line.Split(",")
+        $Value = 0.0
+        if ($Cells.Count -gt $Index -and [double]::TryParse($Cells[$Index], [Globalization.NumberStyles]::Float,
+                [Globalization.CultureInfo]::InvariantCulture, [ref]$Value)) { $Values.Add($Value) }
+    }
+    if ($Values.Count -eq 0) { return "" }
+    $Sorted = $Values.ToArray()
+    [Array]::Sort($Sorted)
+    $Mean = ($Sorted | Measure-Object -Average).Average
+    $P95 = $Sorted[[Math]::Min($Sorted.Count - 1, [int][Math]::Ceiling(0.95 * $Sorted.Count) - 1)]
+    return ("{0}: media {1:N2} ms, p95 {2:N2} ms ({3} fotogramas)" -f $Column, $Mean, $P95, $Sorted.Count)
+}
+
+# Opens the game on the level, measures, takes the screenshot and quits by itself.
+function Invoke-Juego {
+    $Log = Join-Path $Logs "Primera_juego.log"
+    $Csv = Join-Path $Repo "game\Saved\Profiling\CSV"
+    $Shot = Join-Path $Repo "game\Saved\Capturas\primera_juego.png"
+    foreach ($Old in @($Log, $Shot)) { if (Test-Path $Old) { Remove-Item $Old -Force } }
+    $Start = Get-Date
+    $Arguments = @(('"' + $Proyecto + '"'), "-game", "-windowed", "-ResX=1600", "-ResY=900", "-nosplash",
+        ('-abslog="' + $Log + '"'), '-ExecCmds="stat fps,stat unit,CsvProfile Frames=1800"',
+        "-LethesCaptura=20", ("-LethesSalir=" + $SegundosJuego))
+    Write-Host ("3/3 El juego en Primera (" + $SegundosJuego + " s y se cierra solo; registro: " + $Log + ")")
+    $Process = Start-Process -FilePath $Game -ArgumentList $Arguments -PassThru
+    $null = $Process.Handle
+    if (-not $Process.WaitForExit(1000 * ($SegundosJuego + 300))) {
+        Stop-Process -Id $Process.Id -Force
+        Write-Host "   El juego no se ha cerrado solo: lo cierro." -ForegroundColor Yellow
+    }
+    if (-not (Test-Path $Log)) { Write-Host "JUEGO: ERROR sin registro" -ForegroundColor Red; return $false }
+    $Lines = @(Get-Content -Path $Log)
+    $Founding = $Lines | Select-String -Pattern "founding created in.*" | Select-Object -Last 1
+    $Errors = @($Lines | Select-String -Pattern "LogGalSim: Error")
+    $Map = $Lines | Select-String -Pattern "LoadMap.*Primera" | Select-Object -First 1
+    Write-Host ("   Mapa: " + $(if ($Map) { "Primera" } else { "NO ES Primera" }) + "; fundacion: " +
+        $(if ($Founding) { $Founding.Matches[0].Value } else { "NO" }) + "; errores de LogGalSim: " + $Errors.Count)
+    foreach ($Line in $Errors | Select-Object -First 5) { Write-Host ("   " + $Line.Line) -ForegroundColor Yellow }
+    $Newest = Get-ChildItem -Path $Csv -Filter "*.csv" -Recurse -ErrorAction SilentlyContinue |
+        Where-Object { $_.LastWriteTime -gt $Start } | Sort-Object LastWriteTime | Select-Object -Last 1
+    if ($Newest) {
+        $CsvLines = @(Get-Content -Path $Newest.FullName)
+        Write-Host ("   CSV: " + $Newest.FullName)
+        foreach ($Column in @("FrameTime", "GameThreadTime", "RenderThreadTime", "GPUTime")) {
+            $Stat = Get-CsvStat $CsvLines $Column
+            if ($Stat) { Write-Host ("   " + $Stat) }
+        }
+    } else {
+        Write-Host "   Sin CSV nuevo en game\Saved\Profiling\CSV (no se llego a 1 800 fotogramas?)" -ForegroundColor Yellow
+    }
+    Write-Host ("   Captura: " + $(if (Test-Path $Shot) { $Shot } else { "NO (" + $Shot + ")" }))
+    $Ok = $Map -and $Founding -and $Errors.Count -eq 0
+    if ($Ok) { Write-Host "JUEGO: OK" -ForegroundColor Green } else { Write-Host "JUEGO: ERROR" -ForegroundColor Red }
+    return $Ok
+}
+
 $Modes = if ($Modo -eq "auto") { @("commandlet", "editor") } else { @($Modo) }
 $Verdict = ""
 foreach ($Mode in $Modes) {
@@ -102,6 +174,10 @@ foreach ($Mode in $Modes) {
     if ($Verdict -like "PRIMERA: OK*") {
         Write-Host $Verdict -ForegroundColor Green
         Write-Host ("Modo que ha funcionado: " + $Mode + ". Registro: " + (Join-Path $Logs ("Primera_" + $Mode + ".log")))
+        if ($Jugar) {
+            if (-not (Test-Path $Game)) { Fail ("no existe " + $Game) }
+            if (-not (Invoke-Juego)) { exit 1 }
+        }
         exit 0
     }
     if ($Verdict) { Write-Host $Verdict -ForegroundColor Yellow } else {

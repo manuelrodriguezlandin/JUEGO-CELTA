@@ -15,11 +15,19 @@ What it does, in order (it can be run again: it replaces what it made the time b
    is kept in game/Saved/Terreno/importador.json for the next run). The Landscape is not used: the
    editor's Python has no supported call that creates one from a heightmap (docs/tareas-pc.md 3.5);
 3. a two-sided material (grass on the flat, bare ground on the slopes) and complex collision;
-4. sun (DirectionalLight), SkyAtmosphere, SkyLight (real-time capture) and ExponentialHeightFog;
-5. the GalSimTestActor on the croa (the game mode only spawns one when the level has none) and a
-   PlayerStart where the actor puts the camera;
-6. a vertical ray at Castrolandin and Alto do Castro against the altitudes of the heightmap;
-7. saves the level and the assets, and writes one line: "PRIMERA: OK ..." or "PRIMERA: ERROR ...".
+4. the comarca to the horizon (docs/tareas-pc.md 3.7): tools/unreal/relieve_lejano.py writes the
+   rings around the crop for the convention learnt in 2 and it is imported once as
+   /Game/Terreno/Relieve/SM_Comarca; its slots get M_Relieve (land, "Tierra") and M_Mar (sea, "Mar"),
+   and it has no collision (nobody walks out of the crop and the ground rays stay on the fine
+   relief). A failure here still saves the level, but the verdict is ERROR;
+5. sun (DirectionalLight), SkyAtmosphere, SkyLight (real-time capture) and ExponentialHeightFog,
+   thin enough to see 60 km (density 0.004, height falloff 0.1, grey-blue inscattering and a warm
+   glow towards the sun);
+6. the GalSimTestActor on the croa (the game mode only spawns one when the level has none) and a
+   PlayerStart where the actor puts the camera: 212 m to the north-west, 40 m up, about 10.7
+   degrees down so the horizon is in the first frame;
+7. a vertical ray at Castrolandin and Alto do Castro against the altitudes of the heightmap;
+8. saves the level and the assets, and writes one line: "PRIMERA: OK ..." or "PRIMERA: ERROR ...".
 
 Only stable names of the Python API (4.27-5.x); every call that changed between versions has a
 fallback, and what is missing is written to the log rather than guessed.
@@ -35,6 +43,7 @@ import unreal
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import relieve_castrolandin as rc  # noqa: E402
+import relieve_lejano as rl  # noqa: E402
 
 GAME_DIR = os.path.normpath(os.path.join(HERE, "..", "..", "game"))
 SAVED_DIR = os.path.join(GAME_DIR, "Saved", "Terreno")
@@ -44,10 +53,18 @@ LEVEL_FILE = os.path.join(GAME_DIR, "Content", "Maps", "Primera.umap")
 MESH_DIR = "/Game/Terreno/Relieve"
 MATERIAL_NAME = "M_Relieve"
 MATERIAL_FILE = os.path.join(GAME_DIR, "Content", "Terreno", "Relieve", MATERIAL_NAME + ".uasset")
+SEA_MATERIAL_NAME = "M_Mar"
+SEA_MATERIAL_FILE = os.path.join(GAME_DIR, "Content", "Terreno", "Relieve", SEA_MATERIAL_NAME + ".uasset")
+FAR_BOUNDS_TOLERANCE_CM = 50.0
 TAG = "LethesPrimera"
 ACTOR_RADIUS_M = 100.0     # the test actor draws people and works up to ~90 m from its origin
 ACTOR_CLEARANCE_CM = 10.0
-VIEW_OFFSET_CM = (-7000.0, -7000.0, 6000.0)   # where GalSimTestActor puts the camera (bPlaceViewer)
+VIEW_OFFSET_CM = (-15000.0, -15000.0, 4000.0)  # = GalSimTestActor::ViewerOffsetCm (bPlaceViewer)
+# The fog of docs/tareas-pc.md 3.7 (Xoan): ~10-18 % at 2 km, ~50 % at 10 km, ~90 % at 25 km.
+FOG = (("fog_density", 0.004), ("fog_height_falloff", 0.1), ("start_distance", 0.0), ("fog_max_opacity", 1.0),
+       ("directional_inscattering_exponent", 8.0), ("directional_inscattering_start_distance", 200000.0))
+FOG_INSCATTERING = (0.45, 0.50, 0.55)        # grey of the sky at the horizon (to adjust by eye)
+FOG_SUN_INSCATTERING = (0.25, 0.20, 0.13)    # soft warm glow towards the sun
 RAY_TOLERANCE_CM = 100.0
 MAX_IMPORTS = 3
 
@@ -186,11 +203,11 @@ def store_mapping(mapping):
         json.dump(mapping.to_json(), f, indent=2)
 
 
-def import_obj(path):
+def import_obj(path, name=rc.MESH_NAME):
     task = unreal.AssetImportTask()
     task.set_editor_property("filename", path)
     task.set_editor_property("destination_path", MESH_DIR)
-    task.set_editor_property("destination_name", rc.MESH_NAME)
+    task.set_editor_property("destination_name", name)
     task.set_editor_property("replace_existing", True)
     task.set_editor_property("automated", True)
     task.set_editor_property("save", True)
@@ -205,9 +222,11 @@ def import_obj(path):
         # Some importers do not fill the list: look in the folder, preferring the expected name.
         for p in unreal.EditorAssetLibrary.list_assets(MESH_DIR, True, False):
             asset = unreal.load_asset(str(p))
-            if isinstance(asset, unreal.StaticMesh):
+            # Not the other relief of this folder; the expected name first.
+            others = {rc.MESH_NAME, rl.MESH_NAME} - {name}
+            if isinstance(asset, unreal.StaticMesh) and asset.get_name() not in others:
                 meshes.append(asset)
-        meshes.sort(key=lambda m: m.get_name() != rc.MESH_NAME)
+        meshes.sort(key=lambda m: m.get_name() != name)
     if not meshes:
         raise Failure("the import of %s produced no StaticMesh (paths: %s)" % (path, paths))
     if len(meshes) > 1:
@@ -313,6 +332,32 @@ def import_relief(relief):
     raise Failure("the relief is still wrong after %d imports" % MAX_IMPORTS)
 
 
+def make_sea_material():
+    """M_Mar: flat dark sea, two-sided like M_Relieve (it is only seen far away, through the fog)."""
+    path = MESH_DIR + "/" + SEA_MATERIAL_NAME
+    if os.path.isfile(SEA_MATERIAL_FILE):
+        return unreal.load_asset(path)
+    try:
+        tools = unreal.AssetToolsHelpers.get_asset_tools()
+        material = tools.create_asset(SEA_MATERIAL_NAME, MESH_DIR, unreal.Material, unreal.MaterialFactoryNew())
+        mel = unreal.MaterialEditingLibrary
+        try_set(material, "two_sided", True, "sea material")
+        colour = mel.create_material_expression(material, unreal.MaterialExpressionConstant3Vector, -500, -200)
+        colour.set_editor_property("constant", unreal.LinearColor(0.02, 0.035, 0.045, 1.0))
+        rough = mel.create_material_expression(material, unreal.MaterialExpressionConstant, -500, 200)
+        rough.set_editor_property("r", 0.25)
+        links = (mel.connect_material_property(colour, "", unreal.MaterialProperty.MP_BASE_COLOR),
+                 mel.connect_material_property(rough, "", unreal.MaterialProperty.MP_ROUGHNESS))
+        if not all(links):
+            warn("a connection of M_Mar failed %r" % (links,))
+        mel.recompile_material(material)
+        unreal.EditorAssetLibrary.save_loaded_asset(material, False)
+        return material
+    except Exception as error:  # noqa: BLE001
+        warn("M_Mar not created (%s): the sea gets the land material" % error)
+        return None
+
+
 def make_material():
     """Two-sided, so the relief is lit from above even if the side of the faces could not be checked."""
     path = MESH_DIR + "/" + MATERIAL_NAME
@@ -357,6 +402,98 @@ def make_material():
         return None
 
 
+# --- comarca (far relief) ------------------------------------------------------------------------
+
+def import_comarca(relief, mapping):
+    """SM_Comarca, written for the convention the fine relief has just confirmed: one import."""
+    ring = rl.Ring(relief=relief)
+    obj = os.path.join(SAVED_DIR, rl.MESH_NAME + ".obj")
+    ring.write_obj(obj, mapping)
+    log("comarca: %s (%d bytes, %d triangles), written for: %s" % (obj, os.path.getsize(obj), len(ring.tris),
+                                                                  mapping.describe()))
+    mesh = import_obj(obj, rl.MESH_NAME)
+    observed = mesh_bounds(mesh)
+    expected = ring.expected_bounds()
+    log("comarca: %s bounds %s, expected %s" % (mesh.get_path_name(),
+                                               [tuple(round(v) for v in b) for b in observed],
+                                               [tuple(round(v) for v in b) for b in expected]))
+    if not rc.bounds_match(observed, expected, FAR_BOUNDS_TOLERANCE_CM):
+        raise Failure("comarca: the import does not have the bounds of the ring (the importer moved the "
+                      "pivot or read the file with another convention): %s" % observed)
+    return mesh, ring
+
+
+def no_collision_asset(mesh):
+    """No collision data for SM_Comarca: complex collision on 178 000 triangles is only cooking time."""
+    try:
+        body = mesh.get_editor_property("body_setup")
+        if body is not None:
+            try_set(body, "collision_trace_flag", unreal.CollisionTraceFlag.CTF_USE_SIMPLE_AS_COMPLEX, "comarca")
+        unreal.EditorAssetLibrary.save_loaded_asset(mesh, False)
+    except Exception as error:  # noqa: BLE001
+        warn("comarca: collision of the asset not changed (%s); the actor has none anyway" % error)
+
+
+def slot_names(mesh, component):
+    """Material slot names of the import, in slot order ([] if they cannot be read)."""
+    try:
+        names = [str(n) for n in component.get_material_slot_names()]
+        if names:
+            return names
+    except Exception as error:  # noqa: BLE001
+        warn("get_material_slot_names failed (%s)" % error)
+    try:
+        return [str(m.get_editor_property("material_slot_name")) for m in mesh.get_editor_property("static_materials")]
+    except Exception as error:  # noqa: BLE001
+        warn("static_materials not readable (%s)" % error)
+    return []
+
+
+def is_sea_slot(name):
+    """The OBJ groups are "Tierra" and "Mar"; the importer may decorate the name (Mar_1, M_Mar...)."""
+    low = name.lower()
+    return any(part == "mar" for part in low.replace("-", "_").replace(".", "_").split("_")) or low == "mar"
+
+
+def assign_far_materials(mesh, component, land, sea):
+    """Land slots -> M_Relieve, sea slot -> M_Mar. Returns a short report for the verdict line."""
+    names = slot_names(mesh, component)
+    log("comarca: material slots %s" % names)
+    if len(names) <= 1:
+        warn("comarca: the importer made %d slot(s): the sea gets the land material" % len(names))
+        if land is not None:
+            component.set_material(0, land)
+        return "una ranura (mar con M_Relieve)"
+    sea_slots = [i for i, n in enumerate(names) if is_sea_slot(n)]
+    if not sea_slots:
+        # write_obj writes the land group first and the sea second.
+        warn("comarca: no slot is called Mar; taking the second one as the sea")
+        sea_slots = [1]
+    for i in range(len(names)):
+        material = sea if (i in sea_slots and sea is not None) else land
+        if material is not None:
+            component.set_material(i, material)
+    return "ranuras %s, mar en %s" % ("/".join(names), ",".join(str(i) for i in sea_slots))
+
+
+def place_comarca(actors, mesh, land, sea):
+    actor = spawn(actors, unreal.StaticMeshActor, (0.0, 0.0, 0.0), "Lethes_Relieve_Comarca")
+    component = actor.get_component_by_class(unreal.StaticMeshComponent)
+    component.set_static_mesh(mesh)
+    slots = assign_far_materials(mesh, component, land, sea)
+    collision = "sin colision"
+    try:
+        component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+    except Exception as error:  # noqa: BLE001
+        warn("comarca: set_collision_enabled failed (%s)" % error)
+        collision = "colision SIN QUITAR"
+    try:
+        component.set_collision_profile_name("NoCollision")
+    except Exception as error:  # noqa: BLE001
+        warn("comarca: set_collision_profile_name failed (%s)" % error)
+    return slots, collision
+
+
 # --- level ----------------------------------------------------------------------------------------
 
 def place_lights(actors):
@@ -372,7 +509,35 @@ def place_lights(actors):
         make_movable(sky_light, "sky light")
         try_set(sky_light, "real_time_capture", True, "sky light")
     # Fog from the valley floor (the lowest point of the crop is ~151 m).
-    spawn(actors, unreal.ExponentialHeightFog, (0.0, 0.0, 15000.0), "Lethes_Niebla")
+    fog = spawn(actors, unreal.ExponentialHeightFog, (0.0, 0.0, 15000.0), "Lethes_Niebla")
+    return configure_fog(fog)
+
+
+def set_first(obj, names, value, what):
+    """Set the first property of `names` that exists (they were renamed between versions)."""
+    for name in names:
+        try:
+            obj.set_editor_property(name, value)
+            return True
+        except Exception:  # noqa: BLE001 - try the next name
+            continue
+    warn("%s: none of %s could be set" % (what, names))
+    return False
+
+
+def configure_fog(fog):
+    component = fog.get_component_by_class(unreal.ExponentialHeightFogComponent)
+    if component is None:
+        warn("fog: no ExponentialHeightFogComponent; default fog (too thick for the comarca)")
+        return "niebla POR DEFECTO"
+    done = [name for name, value in FOG if try_set(component, name, value, "fog")]
+    colour = set_first(component, ("fog_inscattering_luminance", "fog_inscattering_color"),
+                       unreal.LinearColor(*(FOG_INSCATTERING + (1.0,))), "fog")
+    sun = set_first(component, ("directional_inscattering_luminance", "directional_inscattering_color"),
+                    unreal.LinearColor(*(FOG_SUN_INSCATTERING + (1.0,))), "fog")
+    if len(done) < len(FOG) or not colour or not sun:
+        return "niebla A MEDIAS (%d de %d)" % (len(done) + colour + sun, len(FOG) + 2)
+    return "niebla 0.004/0.1"
 
 
 def place_relief(actors, mesh, material):
@@ -393,12 +558,14 @@ def place_actor(actors, z_cm):
             cls = None
     if cls is None:
         raise Failure("GalSimTestActor not found: compile LethesEditor first (Build.bat)")
-    spawn(actors, cls, (0.0, 0.0, z_cm), "Lethes_GalSim")
+    actor = spawn(actors, cls, (0.0, 0.0, z_cm), "Lethes_GalSim")
+    try_set(actor, "viewer_offset_cm", unreal.Vector(*VIEW_OFFSET_CM), "GalSimTestActor")
     view = (VIEW_OFFSET_CM[0], VIEW_OFFSET_CM[1], z_cm + VIEW_OFFSET_CM[2])
     horizontal = (VIEW_OFFSET_CM[0] ** 2 + VIEW_OFFSET_CM[1] ** 2) ** 0.5
     pitch = -math.degrees(math.atan2(VIEW_OFFSET_CM[2], horizontal))
     yaw = math.degrees(math.atan2(-VIEW_OFFSET_CM[1], -VIEW_OFFSET_CM[0]))
     spawn(actors, unreal.PlayerStart, view, "Lethes_Inicio", pitch=pitch, yaw=yaw)
+    return pitch
 
 
 def check_rays(world, relief):
@@ -461,22 +628,37 @@ def main():
     mesh, mapping, faces_checked = import_relief(relief)
     collision = configure_mesh(mesh)
     material = make_material()
+    far, far_error = None, None
+    try:
+        far, ring = import_comarca(relief, mapping)
+        no_collision_asset(far)
+        sea = make_sea_material()
+    except Failure as error:
+        far_error = str(error)
+    except Exception:  # noqa: BLE001 - keep the fine relief and the level; report at the end
+        far_error = "comarca: excepcion de Python:\n%s" % traceback.format_exc()
 
     world = editor_world()
-    place_lights(actors)
+    fog = place_lights(actors)
     place_relief(actors, mesh, material)
+    far_report = "comarca NO"
+    if far is not None:
+        slots, far_collision = place_comarca(actors, far, material, sea)
+        far_report = "comarca %d triangulos (%s; %s)" % (len(ring.tris), slots, far_collision)
     actor_z = relief.max_height_cm(ACTOR_RADIUS_M) + ACTOR_CLEARANCE_CM
-    place_actor(actors, actor_z)
+    pitch = place_actor(actors, actor_z)
     problems, rays = check_rays(world, relief)
     save_level(world)
     unreal.EditorAssetLibrary.save_directory(MESH_DIR, True, True)
+    if far_error:
+        problems.append(far_error + " (el nivel se ha guardado con el relieve fino)")
     if problems:
         raise Failure("; ".join(problems))
     unreal.log("PRIMERA: OK nivel %s guardado; relieve %d x %d vertices cada %d m (%s); caras %s; colision %s; "
-               "GalSimTestActor en Z %.0f cm (croa %.0f cm); rayos: %s" % (
+               "%s; %s; camara %.1f grados; GalSimTestActor en Z %.0f cm (croa %.0f cm); rayos: %s" % (
                    LEVEL, relief.n, relief.n, relief.sample * relief.pixel_cm / 100, mapping.describe(),
                    "comprobadas" if faces_checked else "SIN COMPROBAR (material a dos caras)",
-                   "compleja" if collision else "NINGUNA", actor_z,
+                   "compleja" if collision else "NINGUNA", far_report, fog, pitch, actor_z,
                    relief.meta["sites"]["castrolandin"]["unreal_cm"][2], ", ".join(rays)))
 
 

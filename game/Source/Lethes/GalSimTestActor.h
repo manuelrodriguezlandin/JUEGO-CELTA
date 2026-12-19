@@ -53,6 +53,17 @@ public:
 	UPROPERTY(EditAnywhere, Category = "GalSim")
 	bool bPlaceViewer = true;
 
+	// Where the pawn starts, from the actor (cm). 212 m to the north-west and 40 m up, looking at
+	// the actor: about 10.7 degrees down, so the horizon is in the first frame (docs/tareas-pc.md
+	// 3.7). tools/unreal/primera_nivel.py puts the PlayerStart at the same place.
+	UPROPERTY(EditAnywhere, Category = "GalSim")
+	FVector ViewerOffsetCm = FVector(-15000.0, -15000.0, 4000.0);
+
+	// Said on screen after the date while the relief is today's MDT05 (finished rampart and ditches,
+	// modern tracks), not the relief of year 1 (demo-unreal.md 12, R1). Empty it when that changes.
+	UPROPERTY(EditAnywhere, Category = "GalSim")
+	FString ReliefNote = TEXT("relieve actual");
+
 	UPROPERTY(EditAnywhere, Category = "GalSim")
 	bool bShowOnScreenInfo = true;
 
@@ -94,6 +105,16 @@ private:
 
 	UPROPERTY()
 	TObjectPtr<UMaterialInterface> ShapeMaterial;
+
+	// -LethesCaptura=S and -LethesSalir=S on the command line (tools/unreal/primera.ps1 -Jugar):
+	// a screenshot with the on-screen text S seconds after the first snapshot, and quit S seconds
+	// after it. Negative = off.
+	void CaptureAndQuit();
+	float CaptureAfterSeconds = -1.0f;
+	float QuitAfterSeconds = -1.0f;
+	double FirstSnapshotSeconds = -1.0;
+	bool bCaptureRequested = false;
+	bool bQuitRequested = false;
 
 	TMap<int32, FVector> Positions; // current position of each person (actor space)
 	int32 ShownDay = -1;
