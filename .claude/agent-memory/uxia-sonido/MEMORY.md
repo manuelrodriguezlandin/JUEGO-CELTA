@@ -60,3 +60,7 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 - Unreal falso propio: scratchpad/uxia_mock (mock = mock2 de Antía + audio + ActorComponent; run.py; variables MOCK_NO_OGG, MOCK_NO_LOOPING, MOCK_NO_PATHS).
 - La interfaz C no da el tiempo; propuesta galsim_world_weather en §17.4 para Antía. Riesgo: -nosound del editor y la importación de .ogg, solo se ve en el PC.
 - Arreglos U1a (19-12, tras Iria): lluvia 651189 (Harz, CC0) por 26220 (canalón); corneja fuera (56234 sin especie). Corneja CC0 candidata: 181088 (Rabenkrähe, sin país). showspectrumpic con `stop=` pinta una banda falsa ~700 Hz: confirmar tonos con numpy. Detectar goteo regular: autocorrelación del tren de golpes (envolvente 5 ms, 1,5–8 kHz).
+
+## QA 3 de M2, visitas (19-12)
+- Informe docs/qa/qa3-m2-visitas.md (rama claude/qa3-m2-visitas). Scripts en scratchpad/qa3/ (drive.py con FOOD=n para `responder comida n`; days.py cuenta también «responder comida» y la línea del alba; names.py busca nombres repetidos).
+- Casos: 42 Reburra 5-I visita a Condisa (cumplida), 15-I a Adronus (anulada en silencio por calentura); 11 Medama 4-VII obra en la siega (anulada en silencio); primavera = `dias 60` (obras ajenas en 11 y 3). Romper la visita: `hacer cuidar` ya en la casa visitada (por la mañana no sirve).
