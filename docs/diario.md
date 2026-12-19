@@ -4,6 +4,25 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 
 ---
 
+## 2026-12-19 (tarde) · La demo bonita en Unreal, decidida; secuelas de las heridas
+
+- **Director:**
+  - prefiere esperar a jugar en Unreal y quiere «una demo bonita»;
+  - decide que la demo y el proyecto completo avancen a la vez ([0077](decisiones/0077-demo-de-unreal-y-proyecto-completo-en-paralelo.md));
+  - responde la ronda de la demo, «6a, 40a, 41b, 42a» ([0078](decisiones/0078-ronda-demo-unreal-ritmo-alcance-presupuesto-y-pc.md)): el tiempo corre; primer año en El común con Una vida ligera; hasta 300 € de arte; PC de noche y fines de semana.
+  - Se intentó quitar los avisos del PC: el archivo de permisos, «Aceptar ediciones» y `claude apply-project-settings`. Siguen saliendo, y se queda así (`tareas-pc.md` §3.8).
+- **Roi:** plan de la demo (`diseno/demo-unreal.md`, P1028–P1040).
+- **Antía:** estima 25 semanas de Unreal (§13).
+- **Xoán:** la comarca hasta el horizonte (60 km, 178 000 triángulos) y el relieve del año 1, sin defensas de hoy ni pistas, sin zanja tras la revisión de Iria.
+- **Iria:** apta con cambios. Encuentra en Ayán 2002 (p. 75) que el corte sur del parapeto es de la pista moderna.
+- **Uxía:** el sonido de la demo por hitos (§4.7), sin compras.
+- **En main:** los arreglos de la QA 2 de las charlas (2cf09b6) y la 4b de los conflictos, primera entrega: secuelas, orden 801 y pedir ir (487caaa; W12 no cumple, Roi decide el umbral). ctest dio 14/14 las dos veces.
+- **PC:** el núcleo se recompiló para Unreal (0,9 min) y el relieve del año 1 se importó bien. La comarca falló: el importador la partió en dos mallas y los rayos chocan con una malla más baja. Antía lo arregla en `claude/unreal-comarca-arreglo`.
+- **Sigue:**
+  - Roi: el umbral de W12 y el calendario U1–U5.
+  - Antía: la comarca y, después, la 4b en el texto.
+  - Una nueva sesión en el PC con una sola orden.
+
 ## 2026-12-19 (mañana) · La despensa a la vista y el monte revisado
 
 - **Director:** duerme; el PC del hermano sigue apagado.
