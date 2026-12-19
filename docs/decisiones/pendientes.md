@@ -100,6 +100,8 @@ _Base: [`diseno/demo-unreal.md`](../diseno/demo-unreal.md). Responder en orden, 
 
 #### 43. Mientras se hace la demo, ¿qué hace el núcleo?
 
+> **Respondida por el director el 19-12 (14:25), → [0077](0077-demo-de-unreal-y-proyecto-completo-en-paralelo.md):** la demo y el proyecto completo en paralelo; sin Unreal, todo el esfuerzo al proyecto completo. Sale de la ronda.
+
 - **Por qué es de rumbo:** cambia el orden aprobado de las fases y la fecha de la demo.
 - **Contexto:** la demo necesita a Antía casi entera en Unreal unos tres meses (mi estimación, pendiente de la suya: 14–18 semanas de programación). En la cola del núcleo esperan M2b, la etapa 4b de los conflictos, la E2 de la despensa (leche y carne), la roga y el comercio.
 - **Opciones:**
