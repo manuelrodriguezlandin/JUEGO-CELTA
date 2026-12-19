@@ -78,4 +78,30 @@ Nada de esto es lectura del texto. Sirve para saber qué buscar cuando se abran:
 - **RAH:** la dirección nueva, `historia-hispanica.rah.es`.
 - **Dónde hacerlo:** dos caminos.
   - En la nube, permitiendo `minerva.usc.gal`, `ddd.uab.cat`, `historia-hispanica.rah.es` y `web.archive.org` (lo decide el director en los ajustes del entorno).
-  - En el PC, con un solo script (una sola aprobación), como `lote.py`. El PC no tiene `pdftoppm` y no puede leer los PDF con la herramienta de lectura: el script tendría que sacar el texto con Python. No se lanzó porque el director paró la sesión.
+  - En el PC, con un solo script (una sola aprobación), como `lote.py`. El director eligió este camino (ver §3).
+
+## 3. El script para el PC (preparado, sin ejecutar)
+
+El director eligió el PC. El script está en esta rama, en [`tools/pc/reintentos.py`](../../tools/pc/reintentos.py), con su lector de PDF [`tools/pc/pdftext.py`](../../tools/pc/pdftext.py). Solo usa la biblioteca estándar de Python y el `curl` de Windows.
+- **Qué hace, por fuente y en orden:**
+  - Minerva por su API: Fábregas y Suárez Otero, Prieto.
+  - Copias de la Wayback Machine, sacadas de su índice (CDX): las tres de Valencia, la UNU (página y portada del libro), CORE, `ler.letras.up.pt` y la EDH (tanto `edh.ub` como el dominio antiguo, `edh-www.adw`).
+  - El repositorio de la UAB: las dos partes del trabajo del Macizo Central Ourensano.
+  - La dirección nueva de la RAH. Si `curl` recibe la página sin la biografía, la abre con Edge, y solo en ese caso.
+  - Reintenta además una vez las tres direcciones de Valencia, con más de un minuto entre una y otra, para dejar constancia.
+  - Nunca intenta saltar una página de Anubis o de Cloudflare: la anota como «BLOQUEO antirrobots» y pasa a la siguiente vía.
+- **Qué deja:** todo en `build/pc-web/dl/reintentos/`, fuera del repositorio. Cada documento (`.pdf` o `.html`) va con su texto en `.txt`, más `informe.tsv`, `registro.txt` y las páginas fallidas en `fallos/`. Tarda unos 5 minutos y tiene un tope de 9.
+- **El lector de PDF:** el PC no tiene `pdftoppm` ni `pypdf`, y no se instaló nada. El lector se probó en la nube con tres PDF (Tereso 2016, de Elsevier; Vallejo 2021 e Olivares 2022, de InDesign). Recupera el 97–98 % de las palabras que saca `pdftotext` y conserva tildes y eñes.
+- **Prueba en la nube:** se ejecutó con los dominios que la nube permite. Bajó y leyó el PDF de Tereso, marcó la página de Anubis de la EDH como bloqueo y anotó cada fallo en `informe.tsv`.
+- **Por qué no se ejecutó:** cuando iba a copiarlo al PC, la sesión de la nube se reinició y «javi» quedó **fuera de línea**. No llegó a escribirse nada en el PC.
+- **Para lanzarlo:** con Claude abierto en el PC (sesión local o conectada) y desde la carpeta Lethes, con esta rama traída:
+
+  ```bash
+  python -I tools/pc/reintentos.py
+  ```
+
+  Después hay que leer los `.txt` de `build/pc-web/dl/reintentos/` y completar §1 y §2.1 de este informe.
+
+## 4. De paso
+
+- **Olivares Pedreño 2022** (`olivares_2022` en `data/fuentes.json`, que duda entre «231–247 o 235–251»): el PDF de *Complutum*, bajado en la nube para probar el lector, lleva en la cabecera «Complutum 33(1) 2022: 231-247». **Son las págs. 231–247.**
