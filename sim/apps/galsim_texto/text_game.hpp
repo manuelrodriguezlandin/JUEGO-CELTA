@@ -148,6 +148,8 @@ public:
     // the hooks of ConflictSystem (ADR 0063 §18; the text never writes in them).
     World& world_for_test() noexcept { return world_; }
     ConflictSystem* conflicts_for_test() const noexcept { return conflicts_; }
+    // Tests only: the needs of the real world, to give sequels (add_sequel_for_test).
+    NeedsSystem* needs_for_test() noexcept { return const_cast<NeedsSystem*>(needs_); }
     // Tests only: the line of the parte for an event of the real world.
     std::string conflict_line_for_test(const Event& event) const { return conflict_event_line(event); }
     // Tests only: the gaps of a chat's phrase filled as the player reads them (QA 1 of M2, Q3),
@@ -368,11 +370,14 @@ private:
     };
     const PartySeen* party_seen(std::int64_t theft_day, PersonId leader) const;
     void note_parties();
-    // W15: the stop of a theft (a party to prepare for tomorrow), and the
-    // steps of El común that end on it: days stepped (≤ days).
-    bool theft_stop() const;
+    // W15: the stop of a theft (a party to prepare for tomorrow; with
+    // `forced`, also a theft nobody can go after, P1084: only «seguir» and
+    // «seguir hasta aviso»), and the steps of El común that end on it: days
+    // stepped (≤ days).
+    bool theft_stop(bool forced = false) const;
     std::int64_t step_checked(std::int64_t days);
     void show_theft_stop(std::ostream& out) const;
+    bool forced_stop_ = false;  // the report after a «seguir» stopped by a forced «dejar» (P1084)
     // The parte's line of events 57 and 62-66 (empty: nothing, or said elsewhere).
     std::string war_event_line(const Event& event, const ConflictSystem* from = nullptr, const World* lived = nullptr) const;
     bool wound_infected(PersonId id, std::int64_t day, const ConflictSystem* source) const;

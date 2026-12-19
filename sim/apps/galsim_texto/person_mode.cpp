@@ -1848,7 +1848,7 @@ void TextGame::follow_to(std::int64_t day, std::ostream& out) {
         }
         // W15 (ADR 0063 §16.2.4): a theft stops the time at the end of its day.
         note_parties();
-        if (theft_stop()) {
+        if (theft_stop(true)) {  // also a forced «dejar» (P1084)
             ++stats_.theft_stops;
             why += (why.empty() ? "" : "; ") + std::string("esta noche se han llevado ganado");
         }
@@ -1856,7 +1856,9 @@ void TextGame::follow_to(std::int64_t day, std::ostream& out) {
         out << "(Se corta el tiempo tras " << d + 1 << (d == 0 ? " día" : " días") << ": " << why << ".)\n";
         break;
     }
+    forced_stop_ = true;
     report(out);
+    forced_stop_ = false;
 }
 
 void TextGame::follow_until_warning(std::ostream& out) {
@@ -1868,7 +1870,7 @@ void TextGame::follow_until_warning(std::ostream& out) {
         world_.step_days(1);
         const std::vector<TimeCut> cuts = life_->common_cuts(world_, castro_);
         note_parties();
-        const bool theft = theft_stop();  // W15 (ADR 0063 §16.2.4)
+        const bool theft = theft_stop(true);  // W15 (ADR 0063 §16.2.4); also a forced «dejar» (P1084)
         if (cuts.empty() && !theft) continue;
         std::string why;
         for (const TimeCut& c : cuts) why += (why.empty() ? "" : "; ") + cut_words(c);
@@ -1877,7 +1879,9 @@ void TextGame::follow_until_warning(std::ostream& out) {
             why += (why.empty() ? "" : "; ") + std::string("esta noche se han llevado ganado");
         }
         out << "(Se corta el tiempo tras " << d + 1 << (d == 0 ? " día" : " días") << ": " << why << ".)\n";
+        forced_stop_ = true;
         report(out);
+        forced_stop_ = false;
         return;
     }
     out << "(Un año entero sin nada grave.)\n";

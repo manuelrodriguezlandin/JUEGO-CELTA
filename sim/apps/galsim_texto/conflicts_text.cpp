@@ -734,12 +734,14 @@ void TextGame::note_parties() {
 }
 
 // W15 (§16.2.4): a theft against us tonight with a party to prepare stops
-// the time of El común at the end of the day (one stop per night).
-bool TextGame::theft_stop() const {
+// the time of El común at the end of the day (one stop per night). A theft
+// nobody can go after (a forced «dejar») stops only «seguir» and «seguir
+// hasta aviso» (`forced`; P1084): nothing to decide, a loss to see.
+bool TextGame::theft_stop(bool forced) const {
     if (!war_on()) return false;
     const std::int64_t today = world_.days_elapsed();
     for (const Chase& c : conflicts_->chases()) {
-        if (c.theft_day == today) return true;
+        if (c.theft_day == today && (c.can || forced)) return true;
     }
     return false;
 }
@@ -763,12 +765,20 @@ std::int64_t TextGame::step_checked(std::int64_t days) {
 // The stop of a theft: what will happen if you say nothing, and what you can
 // say (Antía's words, for Iria).
 void TextGame::show_theft_stop(std::ostream& out) const {
-    if (!theft_stop()) return;
+    if (!theft_stop(forced_stop_)) return;
     const std::int64_t today = world_.days_elapsed();
     const WarParams& w = neighbours_->war().params;
     for (const Chase& c : conflicts_->chases()) {
-        if (c.theft_day != today) continue;
+        if (c.theft_day != today || (!c.can && !forced_stop_)) continue;
         const std::string fuera = people(told_speech(neighbours_->neighbours(), c.neighbour));
+        if (!c.can) {
+            // P1084: a forced «dejar», without the options of the chase.
+            out << "\nROBO DE ESTA NOCHE · " << capital(conflict_house(c.house)) << " · " << the_heads(c.heads)
+                << " · se fueron hacia " << fuera << "\n"
+                << "  No hay dos que puedan ir tras ellos. Nadie sale; " << conflict_house(c.house) << " lo reclamará.\n"
+                << "  Para la próxima: postura atentos|peligro | papel <persona> vigia\n";
+            continue;
+        }
         out << "\nROBO DE ESTA NOCHE · " << capital(conflict_house(c.house)) << " · " << the_heads(c.heads) << " · se fueron hacia "
             << fuera << (c.heard ? " (se oyó: salen ya de noche)" : " (no se oyó: se sabrá al alba)") << "\n";
         std::vector<std::string> names;
@@ -935,12 +945,26 @@ std::string TextGame::war_event_line(const Event& e, const ConflictSystem* from,
                            " de " + number_word(n, all_feminine(stolen)) + ".";
                 }
                 case chase_code::kLetGo: {
-                    // «Eran más» when the thieves outnumbered the party (the theft's event 62): Antía's rule, for Roi.
+                    // «Eran más» when the thieves outnumbered the party (P1082, a rule of
+                    // the text): both numbers from the log, the thieves of the event 62
+                    // (the conflict's origin or, without it, the only theft of that
+                    // neighbour the night before) and who went of this event 63, so it
+                    // reads the same after loading. Without the thieves, nothing is said.
                     std::int32_t thieves = 0;
-                    if (c != nullptr && c->origin >= 0 && static_cast<std::size_t>(c->origin) < w.events().events().size()) {
-                        const Event& t = w.events().events()[static_cast<std::size_t>(c->origin)];
-                        if (t.kind == event_kind::kCattleTheft) thieves = TheftValue::unpack(t.value).thieves;
+                    const std::span<const Event> log = w.events().events();
+                    if (c != nullptr && c->origin >= 0 && static_cast<std::size_t>(c->origin) < log.size() &&
+                        log[static_cast<std::size_t>(c->origin)].kind == event_kind::kCattleTheft) {
+                        thieves = TheftValue::unpack(log[static_cast<std::size_t>(c->origin)].value).thieves;
+                    } else {
+                        std::int32_t found = 0;
+                        for (const Event& t : w.events().between(e.day - 1, e.day - 1)) {
+                            if (t.kind != event_kind::kCattleTheft || t.subject == 0 || t.object != e.object) continue;
+                            ++found;
+                            thieves = TheftValue::unpack(t.value).thieves;
+                        }
+                        if (found != 1) thieves = 0;
                     }
+                    if (thieves == 0) return line + "Los alcanzaron, pero " + leader + " mandó volver.";
                     if (thieves > went) return line + "Los alcanzaron, pero eran más; " + leader + " mandó volver.";
                     return line + "Los alcanzaron, pero " + leader + " no quiso arriesgar a los suyos y mandó volver.";
                 }
