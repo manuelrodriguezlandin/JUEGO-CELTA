@@ -178,3 +178,37 @@ Con lo medido (0,46 charlas con tema al día) la oferta no llega. Decisión de d
 
   Todo el cambio de CH12 es la petición de comida (contándola, sale lo de antes): el verano pasa el tope de M2b por 0,01 y `--charla --comprobar` da NO CUMPLE. Según P974 se juzga tras P971–P973; si no llega, vale hasta M2b con esta cifra. Las visitas casi nunca se cumplen: la agenda no lleva a nadie a casa ajena, así que «Iré a verla» ya no da un «Has cumplido» falso, pero tampoco uno verdadero: es lo que P971 tiene que resolver (estar con la persona esa franja).
 - **Cierre (Antía, 19-12-2026, misma rama):** `origin/main` metido con merge dos veces (el monte, la despensa, E1c y lo que entró mientras; chocaron el tablón y, la segunda vez, el final de `test_text_game.cpp`: se quedan las dos pruebas). `charla.json` regenerado: main traía en el banco las frases de Iria de §12.13 sin regenerar (los textos de 4d–4f con `de_la_casa`, `ajena` y `ajena_de_oidas`, dos de fiebre) y faltaba la respuesta de Q2-3. Cifras tras el merge, 40 semillas × 2 años: CH12 **2,20 (verano 2,81; invierno 2,64)**, contando la petición de comida 2,09 (2,69; 2,56); CH12c 2,61 (3,30; 3,10; 17 de 45 llevadas); visitas 1 cumplida, 313 en balde; CT7 100 % de 985; CT16 0; CT17 0; CT18 100 % de 984 (gracias 145); CT22 100 % (792); CT23 0 de 488; CT24 5,66; R2 1,59 (`--comprobar`, 20 × 2). El verano de CH12 queda 0,01 por encima del tope de M2b: **conocido hasta P971–P973** (P974), sin tocar `p_charla` ni la compañía. Las visitas no se cumplen hasta que la agenda sepa llevar a alguien a otra casa (P971, Roi).
+
+## Las visitas y P971–P978 (Antía, 19-12-2026; rama `claude/vida-visitas`; `conversacion.md` §12.13–§12.14)
+
+- **La visita (P1046–P1050):** el compromiso de visita es `reunirse` en `casa` en la velada (`promise_for`), y la agenda lo pone como cualquier compromiso. La vida lee esa velada como la casa de la visitada: `LifeSystem::visit_for` da el estado (cumplida si sigue con `reunirse` en casa y la visitada está en casa o en cama, o, dicho para la casa, alguien de ella de `edad_trabajo`; **en balde**, estado nuevo 6 `promise_state::kInVain`, sin coste, si fue y no la encontró; rota si cambió la franja o está fuera; anulada si no podía) y `visit_today()` (derivado, sin guardar: quién la recibe y quién hay). Las charlas de esa velada salen de esa casa (sin la noticia que la llevó allí), los abordajes de su casa en la velada caen, no hay velada del día vacío (P949) y la velada corta el tiempo (`cut_code::kVisit` 15). En balde con alguien más de esa casa, se sienta con ellos; sin nadie, vuelve a la suya.
+- **Lo que deja (P1049):** +2 de confianza con la casa visitada; las gracias esa misma velada, línea de compañía nueva `chat_code::kVisitThanks` (12), que no corta ni pregunta y no cuenta en CH6, CH7 ni CH10; ninguna gracia de P952 en los 7 días siguientes por una visita.
+- **La obra de otra casa (P1051):** `ConstructionSystem::set_life`; la llevada con un compromiso de obra con otra casa toma primero una tarea de una obra de esa casa (`LifeSystem::promised_work_house`). Cumplido solo si `task_of` es de esa casa; si no había tarea posible, en balde. Sin cambios fuera de Una vida (K1–K11 no se tocan).
+- **P971:** el compromiso es con la casa del hecho (`Promise::with`, la visitada o la casa de la obra), y `Promise::told` guarda quién lo contó (sección nueva al final del bloque de la vida, solo si hay; bits 32–63 del suceso 35, `promise_told_of`). P951 pasa a mirar la casa del compromiso: lo que su casa cuenta de otra casa (la velada) sí promete con esa casa. La casa de una muerte es la de alguien cercano vivo en el castro (`visit_target`), no la del muerto. Las respuestas en tercera persona, `Mañana iré a veros` y las de su casa (P973) van en `charla.json` con `ajena`, `de_la_casa` y `de_tu_casa`; el texto elige el grupo según quién habla.
+- **P972:** la misma casa pide comida una vez cada `comida_dias_misma_casa` (14, `vida.json`) y, antes, solo una vez más por debajo de `aviso_comida_dias_ultimo` (`LifeSystem::food_request`, leído del registro). Respuestas con la orden 607 y `p2 = 1`: «Lo hablaré en casa» (lo sabe, confianza +1 con esa casa), «Nosotros también vamos justos» (−1 si su casa tiene de sobra), callar (no suave). CH12 vuelve a contarla.
+- **P973:** la velada cuenta de su casa solo 4a, 4g (quien trabajó en la obra ese día y ella no; los testigos de P957 apuntan ahora también a los de su casa) y 6 (quien fue), con la entrada `velada_casa_obra`.
+- **P975–P978 (texto):** «(dejarás…)» solo en la lista; la línea del alba de todo compromiso con tarea de su casa y su pista (`aviso_alba_p976`, `aviso_alba_cambio`, `pista_alba`); lo que cuenta la velada queda en `sabes`; dos vivos con el mismo nombre: parentesco, filiación, casa o edad (`said_name`).
+- **Frases:** las de Iria de §15 y §17 del banco pasan a §14 (claves nuevas en `RHYTHM_KEYS`, con tamaño fijo las que se leen por posición; el cargador y el validador lo comprueban).
+- **Cifras** (`galsim_life_criteria --semillas 40 --anios 2 --charla`; R2 y CH5 de `--semillas 20 --anios 2 --comprobar`):
+
+  | Criterio | Antes | Después | Umbral |
+  |---|---|---|---|
+  | CH12 media (verano; invierno) | 2,20 (2,81; 2,64) | **2,15 (2,75; 2,59)** | ≤ 2,2 (≤ 2,8), P1052 |
+  | CH12 sin la petición de comida | 2,20 | 2,17 (2,78; 2,60) | sin juzgar |
+  | CH12c | 2,61 (3,30; 3,10) | 2,57 (3,25; 3,08) | sin juzgar |
+  | CT27 visitas cumplidas / en balde / rotas | 1 / 313 / 0 | **431 / 1 / 0** (99,8 %; 0,10 por semana; tema 2: 358, tema 3: 74) | ≥ 70 %; rotas ≤ 10 % |
+  | CT28, CT29, CT30 | — | 0; 100 % de 431 y 0; 0 y 0 | 0; 100 %; 0 |
+  | CT31 obra de otra casa | — | 226 cumplidas (0 en otra obra), 41 en balde sin coste | 0 |
+  | CT25 compromisos de la velada con quien habla | — | 0 de 153 | 0 |
+  | CT26 | — | 0 de 166 peticiones (81 respondidas) | 0 |
+  | CH4 | 1,65 | 1,69 | ≥ 1,5 |
+  | CT7 | 100 % de 985 | 100 % de 1 490 (en balde cuenta como no rota) | ≥ 90 % |
+  | CT17, CT16, CT23 | 0 | 0 | 0 |
+  | CT18 | 100 % de 984 | 100 % de 1 448 | 100 % |
+  | CT22 | 100 % (792) | 100 % (977) | ≥ 95 % |
+  | CT24 media | 5,66 | 6,92 | ≤ 8 |
+  | R2 · CH5 | 1,59 · 0,79 | 1,57 · 0,77 | ≥ 1,5 · ≥ 0,7 |
+  | Peticiones de comida al día | 0,028 | 0,005 | |
+
+  Las visitas casi siempre se cumplen: en la velada casi todo el mundo está en su casa. El caso en balde sale el día de una asamblea (la casa está donde se juntan las casas) y lo enseña el guion `visita.txt`.
+- **Coste:** `galsim_bench --fundacion --perfil --vida`, tres pases intercalados: la vida 213,4 / 215,5 / 208,5 ns por persona-día antes y 220,7 / 211,7 / 209,8 después (mejor 208,5 → 209,8: dentro de ±5 ns). Las huellas de oro de El común y la de `un_ano.txt` no cambian; las de Una vida, sí (promesas, testigos y sucesos nuevos).
