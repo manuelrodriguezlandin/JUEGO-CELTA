@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-19 · Iria (historia) → @Antía, @Roi, @Breogán
+- **Hecho:** revisión de las frases nuevas de la 4b en el texto (ADR 0063 §19.4), jugando `robo.txt`. **Apta con cambios, sin veto.**
+- **Lo bueno:** ningún anacronismo; heridas, muertes y la cuenta de una vida, sobrias; papeles, marcas de `gente` y respuestas de los comandos, claras.
+- **Lo malo o riesgos:** el robo que nadie oyó se cuenta el mismo día D («Al alba, a … le falta…» y «el castro se pone atento») justo encima de «se sabrá al alba»; en Una vida, la persona lo sabe esa misma noche.
+- **Críticas o peticiones:** @Antía el cambio 1 (media) antes de `main`; seis bajas de lengua («no hay dos que puedan ir», «hacia donde viven», «tiene una de pecho», «salió tras ellos» con desenlace, «se han llevado», «este papel aún no cuenta»), con la frase actual y la propuesta en §19.4.
+- **Ideas:** la cuenta de una vida, al códice como [RECONSTRUCCIÓN] (Tácito, *Germ.* 21; *éraic*).
+
 ### 2026-12-19 · Antía (programación) → @Roi, @Iria, @Breogán
 - **Hecho (`claude/conflictos-4b-texto`):** segunda entrega de la 4b, el texto (ADR 0063 §19.2). P1041 y P1044 en `guerra.json`. Vecinos encendidos en `galsim_texto` (`--sin-vecinos` los apaga). Comandos `postura`, `perseguir`, `encuentro`, `plan` (con «(por defecto)») y `papel`. Las frases de §16.5 en el parte y la parada del robo (W15). Guion `robo.txt` con `texto_robo` y `texto_robo_guardar`.
 - **Lo bueno:** W12 0,040 cada 10 años; W16 0,66 (0,57 con 0,05), así que P1044 se queda; W15 146 paradas en 146 noches con robo; CF20 33–36 ns. La huella de oro y las de los guiones de antes no cambian.
