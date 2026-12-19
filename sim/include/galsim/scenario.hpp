@@ -15,6 +15,7 @@
 #include "galsim/demography.hpp"
 #include "galsim/food.hpp"
 #include "galsim/life.hpp"
+#include "galsim/larder.hpp"
 #include "galsim/mountain.hpp"
 #include "galsim/naming.hpp"
 #include "galsim/needs.hpp"
@@ -42,6 +43,7 @@ struct CastroSetup {
     NeighbourSystem* neighbours = nullptr;   // Owned by the world; on only where enabled (ADR 0063).
     ConflictSystem* conflicts = nullptr;     // Owned by the world; on only where enabled (ADR 0063 §11).
     MountainSystem* mountain = nullptr;      // Owned by the world; on only where enabled (ADR 0075).
+    LarderSystem* larder = nullptr;          // Owned by the world; read-only, on only where enabled (ADR 0076).
     SettlementId settlement = kNoSettlement; // Home of the founders (none if founders == 0).
     std::string error;                       // Human-readable reason on failure.
     explicit operator bool() const noexcept { return demography != nullptr; }
@@ -149,6 +151,11 @@ struct FoundingOptions {
     // before stay; the text game and `galsim --agenda` switch it on. Needs the
     // zones and the agenda (in Una vida too).
     bool mountain = false;
+    // The larder in sight (ADR 0076, E1 of the economy): read-only (no state,
+    // no hash), but it costs a pass over the houses a day. Off by default so
+    // that the batch tools do not pay it; the text game and `galsim --agenda`
+    // switch it on. Needs the food.
+    bool larder = false;
     std::uint8_t forced_first_year = food_code::kAnyYear;
     std::uint32_t forced_first_events = 0;
     std::string mother_name = "Alto do Castro";
@@ -171,6 +178,7 @@ struct FoundingSetup {
     NeighbourSystem* neighbours = nullptr;   // Owned by the world; on for `founded` if options.neighbours.
     ConflictSystem* conflicts = nullptr;     // Owned by the world; on for `founded` if options.conflicts.
     MountainSystem* mountain = nullptr;      // Owned by the world; on for `founded` if options.mountain.
+    LarderSystem* larder = nullptr;          // Owned by the world; on for `founded` if options.larder (ADR 0076).
     SettlementId mother = kNoSettlement;
     SettlementId founded = kNoSettlement;
     std::int64_t start_day = 0;   // Day of the departure: the game starts here.

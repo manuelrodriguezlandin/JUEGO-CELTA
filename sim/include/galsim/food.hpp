@@ -512,6 +512,12 @@ public:
 
     // The houses of a settlement on the last day processed, in house-id order.
     std::vector<HouseFood> houses(const World& world, SettlementId settlement) const;
+    // The houses as the food grouped them today, with their shares at the end
+    // of its day (derived: empty if the food did not process `settlement`
+    // today, e.g. after loading). Without the castro's herd marks (rebuilding,
+    // surplus). For the larder (ADR 0076), which reads them once a day: it
+    // saves a second pass over the provisional households.
+    std::vector<HouseFood> houses_processed(const World& world, SettlementId settlement) const;
     // The house food of an arbitrary group of living people (their shares
     // summed), with the need of `day`. For the assembly, whose houses are those
     // of its own day.
@@ -599,6 +605,13 @@ public:
     // Test hook (G6 of galsim_herd_criteria): every share of `settlement`
     // keeps `factor` of its heads of every species (the rest just vanishes).
     void scale_herds_for_test(const World& world, SettlementId settlement, Fixed factor);
+    // E1 of the economy (economia.md §15.2; ADR 0076), derived and read-only:
+    // the hectares of `crop` the house of `members` would sow today with the
+    // sowing rule (the same function the sowing uses: one definition), and the
+    // world day of the next winter harvest strictly after `day` (fecha_cosecha_invierno).
+    Fixed planned_area(const World& world, SettlementId settlement, std::span<const PersonId> members,
+                       std::size_t crop) const;
+    std::int64_t next_harvest_day(const World& world, std::int64_t day) const;
     // Kcal of one consumption unit a day in `settlement` (0 if off).
     std::int64_t unit_kcal(SettlementId settlement) const noexcept;
     const YearWeather& weather() const noexcept { return weather_; }
@@ -654,6 +667,9 @@ private:
         std::array<std::int64_t, 3> params{};
     };
     Norm norm(std::uint32_t kind, SettlementId settlement, std::int64_t day) const;
+    // Hectares of `crop` a house sows with the norms given (process and planned_area).
+    Fixed sowing_area(const World& world, SettlementId sid, std::span<const PersonId> members, std::size_t crop,
+                      const Norm& n101, const Norm& n106, const Norm& n107) const;
     void draw_year(World& world, std::int32_t year);
     void process(World& world, CastroFood& castro, std::vector<PersonId>& hungry_deaths);
     // Hands the shares of today's dead and departed to an heir; returns the
@@ -678,6 +694,14 @@ private:
     const ConflictSystem* conflicts_ = nullptr;
     const MountainSystem* mountain_ = nullptr;
     std::vector<Harvested> harvested_today_;  // derived: today's harvests (P923)
+    struct Processed {
+        SettlementId settlement = kNoSettlement;
+        std::int64_t day = -1;
+        std::vector<std::vector<PersonId>> groups;
+        std::vector<std::int64_t> need;        // kcal at full ration, as group() counts it
+        std::vector<std::int64_t> units_x100;
+    };
+    std::vector<Processed> processed_;     // derived: today's groups of each castro (ADR 0076)
     std::vector<PersonId> acorns_filled_;  // derived: houses whose acorn store filled today (P592)
     std::vector<Inherited> inherited_;     // derived: today's herds of the dead (ADR 0063 §12.2)
     std::int64_t inherited_day_ = -1;

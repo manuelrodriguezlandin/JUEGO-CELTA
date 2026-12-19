@@ -1703,6 +1703,40 @@ bool ConstructionSystem::load(Reader& in) {
     return true;
 }
 
+ConstructionSystem::PileDemand ConstructionSystem::pile_demand(SettlementId settlement) const noexcept {
+    PileDemand out;
+    bool next_found = false;
+    const Fixed hours_per_day = Fixed::from_int(data_.params.hours_per_day);
+    for (const Work& w : works_) {
+        if (w.settlement != settlement || w.closed_day >= 0 ||
+            (w.status != build_code::kBuilding && w.status != build_code::kHabitable)) {
+            continue;
+        }
+        const std::vector<std::uint8_t>& task_ids = data_.works[w.type].tasks;
+        bool begun = w.real_hours > Fixed::zero();
+        Fixed loads;
+        for (std::size_t pos = 0; pos < w.tasks.size() && pos < task_ids.size(); ++pos) {
+            const TaskState& t = w.tasks[pos];
+            begun = begun || t.done > Fixed::zero();
+            const BuildTaskDef& task = data_.tasks[task_ids[pos]];
+            if (task.haul_share <= Fixed::zero() || task.haul_share >= Fixed::one() || task.days <= Fixed::zero()) continue;
+            Fixed kg;
+            for (const auto& [m, amount] : task.materials) {
+                if (m < data_.materials.size() && data_.materials[m].from_pile) kg += amount * data_.materials[m].carry_kg;
+            }
+            if (kg <= Fixed::zero() || t.required <= t.done) continue;
+            loads += (t.required - t.done) * kg / (task.days * hours_per_day * Fixed::from_int(zone_code::kLoadKg));
+        }
+        if (begun) {
+            out.in_progress += loads;
+        } else if (!next_found && loads > Fixed::zero()) {
+            out.next = loads;
+            next_found = true;
+        }
+    }
+    return out;
+}
+
 Fixed ConstructionSystem::pile_taken(SettlementId settlement) const noexcept {
     for (const auto& [s, loads] : pile_today_) {
         if (s == settlement) return loads;

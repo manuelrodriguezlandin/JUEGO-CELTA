@@ -54,6 +54,7 @@ struct GameOptions {
         f.prestige = true;
         f.conflicts = true;
         f.mountain = true;  // the mountain that comes back (ADR 0075)
+        f.larder = true;    // the larder in sight (ADR 0076), read-only
         return f;
     }();
     std::string data_dir;
@@ -330,6 +331,19 @@ private:
     std::int32_t pending_command_spend() const;
     bool command_pending(std::uint32_t kind, std::uint32_t target) const;
 
+    // The larder in sight (larder_text.cpp; E1 of the economy, ADR 0076):
+    // «despensa» (the table), «despensa <casa>» (the house's card), «despensa
+    // castro» (the commons and the week), the bar of the report and the
+    // warnings of the parte, with the exact figures in --pruebas.
+    void show_larder(std::span<const std::string_view> words, std::ostream& out) const;
+    std::string larder_bar() const;
+    std::vector<std::pair<std::int64_t, std::string>> larder_lines(std::int64_t from, std::int64_t to) const;
+    void larder_table(std::ostream& out) const;
+    void larder_card(const LarderHouse& house, std::ostream& out) const;
+    void larder_commons(std::ostream& out) const;
+    std::string larder_commons_line(const LarderCastro& castro) const;
+    std::string larder_house_name(const LarderHouse& house) const;
+
     // The herd (herd_text.cpp; P740-P746): «ganado», the line of «gente», the
     // test view, the parte of a slaughter day and the autumn assembly.
     void show_herd(std::ostream& out) const;
@@ -400,6 +414,7 @@ private:
     const NeighbourSystem* neighbours_ = nullptr;  // off in the text until stage 4 (P684); --vecinos
     ConflictSystem* conflicts_ = nullptr;          // with the neighbours (ADR 0063 §11); mutable only for the tests' hooks
     const MountainSystem* mountain_ = nullptr;     // the mountain that comes back (ADR 0075)
+    LarderSystem* larder_ = nullptr;               // the larder in sight (ADR 0076); only its derived memory changes
     std::optional<DeathCauseTable> causes_;  // P104; none: no cause is told
     SettlementId mother_ = kNoSettlement;
     SettlementId castro_ = kNoSettlement;

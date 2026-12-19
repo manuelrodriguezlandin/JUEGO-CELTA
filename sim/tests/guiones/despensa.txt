@@ -1,0 +1,49 @@
+# La despensa a la vista (E1 de la economía, ADR 0076): el año de un_ano.txt con «despensa»,
+# «despensa <casa>» y «despensa castro» cada estación. Solo lectura: la prueba texto_despensa exige
+# la misma huella que un_ano.txt (E-M12).
+#
+# Día 0: la llegada al cerro. Mañana (día 1) es la asamblea de primavera: el
+# parte ya enseña las casas que votan y el menú.
+agenda Reburrus
+orden marca
+sondear techo c
+sondear techo c insistir
+proponer techo c insistir
+sondear racion b
+proponer racion b
+proponer yunta a
+# La asamblea de primavera se celebra al empezar el día 1.
+dia
+semana 2
+despensa
+despensa Reburrus
+despensa castro
+seguir
+# Víspera del verano.
+sondear esfuerzo_siega a
+proponer esfuerzo_siega a
+proponer guardar c
+despensa
+despensa Reburrus
+despensa castro
+seguir
+# Víspera del otoño.
+proponer siembra_invierno c
+# Mitad del año: la prueba texto_guardar corta aquí, guarda, sale, carga y sigue.
+proponer bellota b
+despensa
+despensa Reburrus
+despensa castro
+seguir
+# Víspera del invierno.
+proponer obra b1
+proponer banquete a
+despensa
+despensa Reburrus
+despensa castro
+seguir
+# Víspera de la primavera siguiente: un día más y se cumple el año.
+dia
+mis-ordenes
+huella
+fin

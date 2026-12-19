@@ -31,6 +31,7 @@ struct CastroData {
     std::optional<WarData> war;
     std::optional<ConflictData> conflicts;
     std::optional<MountainData> mountain;
+    std::optional<LarderData> larder;
     std::string error;
 };
 
@@ -135,6 +136,12 @@ CastroData load_castro_data(const std::string& data_dir) {
         data.error = mountain.error;
         return data;
     }
+    LarderLoadResult larder = load_larder(data_dir + "/despensa.json");
+    if (!larder) {
+        data.error = larder.error;
+        return data;
+    }
+    data.larder = std::move(larder.data);
     data.mountain = std::move(mountain.data);
     data.neighbours = std::move(neighbours.data);
     data.war = std::move(war.data);
@@ -242,6 +249,9 @@ CastroSetup add_castro_systems(World& world, const CastroData& data) {
     setup.mountain->set_construction(setup.construction);
     setup.construction->set_mountain(setup.mountain);
     setup.prestige->set_mountain(setup.mountain);
+    // The larder in sight (ADR 0076), the last: read-only, never any state.
+    setup.larder = static_cast<LarderSystem*>(world.add_system(std::make_unique<LarderSystem>(
+        *data.larder, setup.food, setup.zones, setup.construction, setup.assembly)));
     return setup;
 }
 
@@ -470,6 +480,8 @@ FoundingSetup create_founding(std::uint64_t seed, std::int32_t start_year, const
         }
         // The mountain (ADR 0075): with the zones on, in both modes.
         if (options.mountain && systems.zones->enabled_for(founded)) systems.mountain->enable(world, founded);
+        // The larder in sight (ADR 0076): read-only, where the food is on.
+        if (options.larder && options.food) systems.larder->enable(founded);
         result.world.emplace(std::move(world));
         result.demography = systems.demography;
         result.naming = systems.naming;
@@ -486,6 +498,7 @@ FoundingSetup create_founding(std::uint64_t seed, std::int32_t start_year, const
         result.neighbours = systems.neighbours;
         result.conflicts = systems.conflicts;
         result.mountain = systems.mountain;
+        result.larder = systems.larder;
         result.mother = mother;
         result.founded = founded;
         result.start_day = result.world->days_elapsed();

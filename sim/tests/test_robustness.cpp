@@ -27,6 +27,7 @@
 #include "galsim/farming.hpp"
 #include "galsim/json.hpp"
 #include "galsim/livestock.hpp"
+#include "galsim/larder.hpp"
 #include "galsim/mountain.hpp"
 #include "galsim/names.hpp"
 #include "galsim/orders.hpp"
@@ -414,9 +415,10 @@ TEST_CASE("Corrupt agendas in a save are rejected or still run") {
     // Then the command (ADR 0062), off: u32 name length, "prestige", u64 size 0.
     // Then the neighbours (ADR 0063), off: u32 name length, "neighbours", u64 size 0.
     // Then the conflicts (ADR 0063 §11), off: u32 name length, "conflicts", u64 size 0.
-    // Last, the mountain (ADR 0075), off: u32 name length, "mountain", u64 size 0.
+    // Then the mountain (ADR 0075), off: u32 name length, "mountain", u64 size 0.
+    // Last, the larder (ADR 0076), never any state: u32 name length, "larder", u64 size 0.
     REQUIRE(first + count * 9 + 4 + 8 + 8 + 12 + 4 + 4 + 8 + 4 + 4 + 6 + 8 + 1 + 4 + 12 + 8 + 4 + 4 + 5 + 8 + 1 + 4 + 4 + 8 +
-                4 + 5 + 8 + 4 + 4 + 8 + 8 + 4 + 10 + 8 + 4 + 9 + 8 + 4 + 8 + 8 ==
+                4 + 5 + 8 + 4 + 4 + 8 + 8 + 4 + 10 + 8 + 4 + 9 + 8 + 4 + 8 + 8 + 4 + 6 + 8 ==
             save.size());
     // A living person's plan as saved is the one the system reports.
     const PersonId someone = original.people().living().back();
@@ -1522,7 +1524,8 @@ TEST_CASE("Corrupt data files are rejected or loaded without crashing") {
                                  "yacimientos.json", "ganado_ciclo.json", "actividades.json",
                                  "asamblea.json", "causas_muerte.json", "comida.json", "clima.json",
                                  "habilidades.json", "construccion.json", "necesidades.json", "vida.json", "zonas.json", "charla.json",
-                                 "mando.json", "vecinos.json", "conflictos.json", "guerra.json", "monte.json"};
+                                 "mando.json", "vecinos.json", "conflictos.json", "guerra.json", "monte.json",
+                                 "despensa.json"};
     const json::ParseResult crops = json::parse(read_text(dir + "/cultivos.json"));
     const json::ParseResult species = json::parse(read_text(dir + "/ganado.json"));
     const json::ParseResult calendar = json::parse(read_text(dir + "/calendario.json"));
@@ -1613,6 +1616,9 @@ TEST_CASE("Corrupt data files are rejected or loaded without crashing") {
                 if (!r) CHECK_FALSE(r.error.empty());
             } else if (file == "monte.json") {
                 const MountainLoadResult r = mountain_from_json(doc);
+                if (!r) CHECK_FALSE(r.error.empty());
+            } else if (file == "despensa.json") {
+                const LarderLoadResult r = larder_from_json(doc);
                 if (!r) CHECK_FALSE(r.error.empty());
             } else if (file == "mando.json") {
                 const PrestigeLoadResult r = prestige_from_json(doc);

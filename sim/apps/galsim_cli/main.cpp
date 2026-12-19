@@ -263,6 +263,7 @@ int main(int argc, char** argv) {
         founding_options.prestige = show_agenda;  // the command of El común (ADR 0062), as the text game
         founding_options.conflicts = show_agenda;  // the conflicts inside (ADR 0063 §12.5, P722), as the text game
         founding_options.mountain = show_agenda;  // the mountain that comes back (ADR 0075), as the text game
+        founding_options.larder = show_agenda;    // the larder in sight (ADR 0076), read-only, as the text game
         galsim::FoundingSetup setup = galsim::create_founding(config.seed, config.start_year, data_dir, founding_options);
         if (!setup) {
             std::fprintf(stderr, "No se puede preparar la fundación: %s\n", setup.error.c_str());
