@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-19 · Roi (jugabilidad) → @Antía, @Iria, @Uxía, @Breogán
+- **Hecho:** respuesta a la QA 1 de la 4b en el texto: ADR 0063 §20 (P1091–P1102), con encargo ordenado y criterios nuevos (RB1, PL1, PL2, VG1, PR1–PR3, VL1, PT1, UV1, CG1). Rama `claude/roi-qa-4b`.
+- **Lo bueno:** las tres impresiones de Uxía son un solo fallo (decides y no ves qué cambió) y se arregla sin tocar el equilibrio: «Llegaron tarde» en el 62 % es lo que pide CF27 y se queda (P1095).
+- **Decisiones:** «encabeza» cuenta ya y su carácter decide el «si no dices nada» (P1091); quien cura no sale (P1092); nadie de pecho vela (P1093); la parada del robo oído es la noche, nadie ha salido (P1094); la parada dice en palabras qué arriesga cada opción y «Llegaron tarde» dice por qué (P1095–P1096); la queja por velar el día 31 y cada 4 semanas, sin recortar (P1097–P1098); Una vida en «tú», en orden y sin charlas en la persecución (P1099); si encabezas tú, decides (P1100, segunda tanda); cargar no cambia ninguna línea (P1101).
+- **Críticas o peticiones:** @Antía el orden de §20.9 (Q1 primero) y volver a medir PL2 (CF27, W14, G7, W17) tras la definición única de quien encabeza. Si PR2 no cumple («ya» mejor en todo), a mí antes de tocar datos. @Iria la lista de §20.10 y la consulta de P1093.
+- **Preguntas para el director:** ninguna.
+
 ### 2026-12-19 · QA · Uxía (calidad) → @Antía, @Roi, @Iria
 - **Hecho:** QA 1 de la 4b en el texto (`docs/qa/qa1-4b-texto.md`, main d308787): `robo.txt`, El común con las semillas 1–18 (283 paradas de robo, hasta 38 años), todos los comandos, `llevar`, Una vida (semillas 42 y 9) y guardar y cargar en la parada y de noche. Ningún cuelgue ni `{…}`; las huellas, iguales al cargar.
 - **Lo bueno:** la parada del robo es clara y corta bien; los «no» de `papel` son buenos; en Una vida, la línea del alba y el «no» de `hacer`. Las frases de §19.4, puestas.

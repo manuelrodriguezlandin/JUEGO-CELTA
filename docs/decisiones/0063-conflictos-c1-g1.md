@@ -912,3 +912,112 @@ Todo es detalle de la interfaz y de los criterios: **ninguna pregunta al directo
 **Contenido:** sobrio, sin sangre ni detalle; heridas y muertes con el mismo tono de §16.5. Cumple `CLAUDE.md` `<contenido>`.
 
 **Ni veto ni licencia.** El cambio 1 es el único que conviene hacer antes de `main` (en Una vida da a la persona un saber que no tiene); los demás pueden ir en la misma tanda o después.
+
+## 20. QA 1 de la 4b en el texto: decisiones (Roi, 19-12-2026; provisionales P1091–P1102)
+
+Respuesta a `docs/qa/qa1-4b-texto.md` (Uxía, main c4d00b8). Todo es detalle sobre provisionales míos (P762–P784, P1041–P1042, P1080–P1084): **ninguna pregunta al director.** Lo que se cambia en el núcleo (quién encabeza, quién cura, la vigía de noche) cambia huellas con vecinos a propósito y no toca ningún dato de equilibrio; se vuelve a medir.
+
+**La idea de fondo.** Las tres impresiones de Uxía son el mismo fallo: **el jugador decide y no ve qué cambió su decisión.** El reparto de la persecución está bien (§20.4); lo que falta es que la parada diga qué arriesga cada opción, que el desenlace diga por qué pasó, que lo que eliges en el plan se cumpla y que en Una vida el robo te pase a ti. Regla para todo lo de abajo: **lo que el texto afirma antes de que pase, o pasa, o no se afirma.**
+
+### 20.1 Cada hallazgo: qué se hace y quién
+
+| N.º | Qué se hace | Quién | P |
+|---|---|---|---|
+| Q1 crítica | Fallo, sin diseño: la copia del día vivido lleva las órdenes ya en cola para ese día (la 802 y la 803 de la parada). Prueba `texto_robo_llevar` (RB1) | Antía | — |
+| Q2 | **«Encabeza» cuenta ya** y **quien cura no sale** (§20.2) | Antía | P1091, P1092 |
+| Q3 | **La parada del robo oído es la noche:** aún no ha salido nadie (§20.3) | Antía; frases, Iria | P1094 |
+| Q4 | **Una vida en segunda persona, en orden y sin charlas en la persecución** (§20.6); si encabezas tú, decides (segunda tanda) | Antía; frases, Iria | P1099, P1100 |
+| Q5 | **El coste de velar a la vista:** primera queja sin recortar, luego cada 4 semanas, y su línea en el cierre y en `postura` (§20.5) | Antía; frases, Iria | P1097 |
+| Q6 | **Las líneas de la guerra nunca se recortan** (robo, postura, salida y desenlace, heridas, muertes, secuelas, quejas por velar), como las muertes | Antía | P1098 |
+| Q7 | «un cerdo»: concordancia de `some_heads` | Antía | — |
+| Q8 | «con los suyos» solo si de verdad no se sabe quiénes; si la parada los nombró, los nombres (leídos del registro, como P1082) | Antía | — |
+| Q9, Q10 | **Cargar no cambia ninguna línea** (§20.7, CG1): ni el bloque de la parada, ni el parte, ni la despensa. Cómo (rehacer del registro o guardar en el sobre del texto) es técnico | Antía | P1101 |
+| Q11 | `mis-ordenes` con palabras: «papel: Corollea [67], vigía», «perseguir: ya», «encuentro: hablar», «postura: atentos» | Antía; voz del juego, Iria | — |
+| Q12, Q14 | **Lo último que dices manda y se dice:** un segundo papel a la misma persona sustituye al primero («Corollea deja de ser vigía: ahora es quien cura»); dos `postura` el mismo día, la segunda sustituye a la primera; `postura` enseña «(desde mañana: …)» | Antía; frases, Iria | P1102 |
+| Q13 | El «no» da solo la razón que toca (mujer, edad o cojera) | Antía | — |
+| Q15 | La reclamación que se cierra porque la persecución lo recuperó tiene su línea («…, y la reclamación queda en nada: la vaca ya está en casa»); con «hablar», una sola línea, la de la persecución | Antía; frase, Iria | — |
+| Q16 | Una pelea de M3 con heridos se cuenta **antes** que «no se dan por pagados de los golpes» (una línea: «Hubo golpes entre {casa} y {fuera} por lo de …») | Antía; frase, Iria | — |
+| Q17 | **Una madre con criatura de pecho, o con embarazo avanzado, no vela de noche** (§20.2) | Antía | P1093 |
+| Q18 | **El reparto se queda; se hace visible** (§20.4) | Antía; frases, Iria | P1095, P1096 |
+
+### 20.2 El plan que se cumple (Q2, Q17, impresión 2; P1091–P1093)
+
+1. **P1091 · «Encabeza» cuenta desde ya.** §16.2.2 lo dejaba para G3, pero es lo primero que toca quien juega y un «dijo que sí» que no se cumple le quita la confianza en todo el menú. Es barato y tiene sentido de juego: **el carácter de quien encabeza decide lo que pasa si no dices nada** (audaz: «ya» y pelea; prudente: «juntar», hablar o dejarlo; §16.1.3 y §16.1.6), así que elegirlo es elegir cómo se persigue.
+   - Si quien tiene el papel puede ir ese día (las condiciones de los que salen de §16.1.3), **va y encabeza** aunque no esté entre los primeros del orden; si no puede (herido, en cama, cansado), encabeza el de por defecto y el parte lo dice: «{dado} no puede ir ({razón}): encabeza {otro}.»
+   - **Una sola definición del de por defecto** para `plan()` y para la partida: de los que podrían ir hoy, el hombre de 25–45 con más caza, sin papel distinto de salen o encabeza; a igualdad, el de la casa robada (la partida) o el de menor id (el plan). Hoy la partida lo busca solo entre los 8 primeros, ordenados por casa: eso desaparece. `role_fits` de encabeza: los que salen y 25–45.
+   - `plan` enseña junto a quien encabeza **cómo es, en palabras**, con la misma lectura de carácter de la asamblea (frase para Iria; idea: «decidido» / «prudente» / nada), y la línea «Hoy solo cuentan…» pasa a decir «quien encabeza, los que salen, los vigías y quien cura». La línea de la parada «Si no dices nada» dice el porqué: «…junta gente para salir a media mañana: {encabeza} es prudente y la vaca no es de su casa.»
+2. **P1092 · Quien cura no sale** (dado o por defecto) mientras queden al menos dos más que puedan ir; si no, sale el último. Se queda para curar a los que vuelvan. Los demás con otro papel, como en §16.2.2 (salen después).
+3. **P1093 · La vigía de noche, nunca a quien tiene embarazo avanzado, posparto o criatura de pecho** (las mismas condiciones que la agenda ya usa para «cerca de casa»): ni por defecto (hoy puede tocarle en el turno de los adultos) ni dada con `papel … vigia`, que da el «no» de siempre («espera una criatura o tiene una de pecho»). Quien cría ya duerme poco; la vigía es para quien puede perder esa noche. Quien cura sí puede serlo.
+
+### 20.3 La parada del robo oído (Q3; P1094)
+
+La parada **es la noche del robo**: lo oyeron, se está decidiendo y aún no ha salido nadie. Por eso `perseguir dejar` vale y no anula nada.
+- La parada no dice «(se oyó: salen ya de noche)»; dice lo que se puede hacer: «(se oyó: si salen ya, los cogen de noche)», y debajo el «Si no dices nada» de verdad, con su porqué (P1091).
+- El parte del día del robo no dice «Mientras … están fuera». La línea de «En peligro» va en el parte del día siguiente y **solo si salieron**, junto a la salida.
+- Sin aviso, igual que ya decidió Iria (§19.4.1): «se sabrá al alba».
+
+### 20.4 «Llegaron tarde» (Q18, impresión 1; P1095, P1096)
+
+**Las cifras.** CF27 pide de los perseguidos alcanzados 35–60 % y la 4b da **38,0 %** (§19.2), así que **un 62 % llega tarde por diseño**; Uxía cuenta 65 % (153 de 236) en el texto, lo mismo. Viene de §16.1.5: sin aviso (la mayoría de los robos) se sale con una noche de ventaja, y «juntar», lo de por defecto con quien encabeza no audaz y de otra casa, suma otra franja. Con la comarca: Meira 43 % saliendo al alba, 18 % juntando; con aviso y «ya», W14 57 %.
+
+**P1095 · El reparto se queda.** Que la mayoría de los robos acaben en reclamación es lo realista (el ganado robado de noche casi siempre llega antes a su tierra, §16.7 2b–2d) y es lo que sostiene G7 y W17; además el robo no acaba en «Llegaron tarde»: sigue con la reclamación de la 3a, que es otra decisión. Subir el alcance haría de la persecución un trámite que siempre funciona. **Lo que falta es que el dilema se vea**, y existe: «ya» alcanza el doble de veces, pero con dos o tres, que si los alcanzan no asustan a nadie y tienen que pelear o volverse; «juntar» llega tarde más a menudo, pero cuando llega, son más que ellos y casi siempre huyen.
+- **La parada dice en palabras lo que arriesga cada opción**, con la **misma función** que usa el núcleo para el alcance (con la ventaja, la distancia y cuántos van, sin el azar) y la fuerza contra los ladrones que se oyeron o se suponen. Cinco escalones de alcance: «casi seguro que los alcanzan» (≥ 80 %), «lo más fácil es alcanzarlos» (60–80), «quizá los alcancen» (40–60), «lo más fácil es llegar tarde» (20–40), «casi imposible alcanzarlos» (< 20); y la fuerza: «si los alcanzan, serán más que ellos» / «parecidos» / «menos que ellos». Ejemplo: «ya: quizá los alcancen, pero irían dos o tres, menos que ellos · juntar 5: lo más fácil es llegar tarde; si los alcanzan, serán más que ellos · dejar: la casa lo reclama». Información imperfecta a propósito: escalones, no porcentajes (los porcentajes, en `--pruebas`).
+- **P1096 · El desenlace dice por qué.** «Llegaron tarde» lleva su causa, leída del suceso 63 (retraso, decisión, vecino): con una noche de ventaja / mientras se juntaba gente / su tierra está muy cerca. Y los demás desenlaces, cuando quepa, la fuerza: «al ver que eran tantos» ya lo hace. Nada de «si hubierais…»: la causa basta para que el jugador aprenda la próxima vez.
+- **Comprobar que el dilema es de verdad (PR1, PR2 en §20.8).** Si «ya» resulta mejor en todo, el dilema es falso: me lo pasáis con las cifras antes de tocar nada.
+
+### 20.5 Velar cuesta y se ve (Q5; P1097)
+
+AT2 cumple (−1 por casa y semana desde el día 31 sin motivo); el fallo es que el jugador no lo ve. **No cada semana:** una queja repetida que no cambia se vuelve ruido y acaba recortada, que es lo que pasó.
+- **El día 31 sin motivo,** una línea que no se recorta nunca, con la regla: «Las casas empiezan a quejarse: llevan treinta días velando sin que pase nada. Mientras siga así, cada semana confiarán un poco menos.» Sin parar el tiempo: no hay plazo (P1024).
+- **Después, una cada 4 semanas** con lo perdido: «Siguen quejándose de velar: ya confían {n} menos.» Y al volver a haber motivo, nada (ya lo dice el robo).
+- **El cierre de estación** lleva su línea con la causa: «velar sin motivo: −{n}», junto a las demás.
+- **`postura`** enseña quién la puso, los días sin motivo y el coste: «Atentos (la pusiste tú; 41 días sin motivo: −2 por casa, y −1 cada semana más).» «Atentos sola» dice que no cuesta.
+
+### 20.6 El robo en Una vida (Q4, impresión 3; P1099, P1100)
+
+**P1099 · Te pasa a ti.** Con lo que hay, en esta tanda:
+- **Segunda persona y «tu casa»** en todas las líneas de la guerra de su casa y de su persona: el robo, «Atentos», la salida («Sales tras ellos con …» / «Saliste tras ellos con …»), el encuentro («hablaste con ellos»), las heridas («Vuelves con un golpe…»). **Nunca «quien encabeza» suelto:** el nombre, o «tú».
+- **En orden:** el robo, la salida, el encuentro y lo que vuelve, y la reclamación (o que queda en nada, Q15). Una línea que cuenta lo de mañana no va hoy.
+- **Las horas cuadran:** si la partida sale por la tarde, la mañana se llama «Juntar gente» (la actividad sigue siendo `perseguir` en el núcleo: están buscando a los que van; solo cambia el nombre que lee el texto), y la tarde «Perseguir».
+- **Nadie se acerca a charlar ni a pedir ayuda en una franja de `perseguir`** (ni en la vigía de noche): ni charlas, ni velada, ni ayuda. Lo que corte al día siguiente, corta.
+- Ya está bien y se queda: la línea del alba y el «no» de `hacer` (P1081).
+
+**P1100 · Si encabezas tú, decides (segunda tanda, tras lo crítico).** Una vida es vivir una persona: si tu persona es quien encabeza, perseguir y el encuentro **son decisiones suyas**. El corte de la noche del robo le ofrece `perseguir ya|juntar <n>|dejar` y `encuentro …`, con las mismas palabras de P1095; si no dices nada, decide su carácter, como siempre. Si no encabezas, lo vives sin decidir (G2: relato), y «pedir ir» o quedarte siguen en la etapa 6 (P1081). Técnico para Antía: la 802 y la 803 dejan de vetarse en Una vida **solo si quien las da es quien encabeza esa partida**; el resto, `kNotInMode` como hoy.
+
+### 20.7 Cargar no cambia lo que se lee (Q9, Q10; P1101)
+
+Una partida cargada **dice lo mismo** que la de corrido, no solo da la misma huella: el bloque de la parada (con «Si no dices nada»), el parte del día y la línea de la despensa. Lo que no se pueda rehacer del registro va al sobre del texto (sube `TextGame::kSaveVersion`); la despensa es de E1 (ADR 0076), pero la regla es la misma.
+
+### 20.8 Criterios nuevos o cambiados
+
+| N.º | Qué | Objetivo | Cómo |
+|---|---|---|---|
+| **RB1** (Q1) | `robo.txt` con `perseguir ya` y `llevar 39` antes del día de la persecución | La noche de la persona y el parte dicen el mismo encabeza, la misma salida y el mismo desenlace; la huella, la misma que sin `llevar` | prueba `texto_robo_llevar` |
+| **PL1** (P1091, P1092) | Papeles dados en las partidas, con un jugador automático que cada año da `encabeza` al hombre de 25–45 de **menos** caza y `cura` a alguien que podría salir (200 × 10) | Encabeza el dado en el 100 % de las partidas en que podía ir; quien cura sale 0 veces con dos más disponibles; `plan` y la partida, el mismo por defecto el mismo día en el 100 % | `galsim_conflict_criteria --papeles` |
+| **PL2** (P1091–P1093) | Lo de la 4a y la 4b tras la definición única | CF27, W14, W10, AT1 a 10 años y G7 (`--solo vecinos`, 300 × 50) y W17 cumplen como en §19.2 | herramientas de siempre |
+| **VG1** (P1093) | Vigías de noche con embarazo avanzado, posparto o criatura de pecho (200 × 10) | 0 | contador en `galsim_conflict_criteria` |
+| **PR1** (P1095) | Jugadores automáticos «siempre ya» y «siempre juntar» (200 × 10, mismas semillas), robos **sin aviso** | Alcanzados con «ya» ≥ 1,5 × con «juntar» | `--perseguir ya|juntar` |
+| **PR2** (P1095) | Lo mismo, de los alcanzados | Recuperado **sin choque** (huyen o los asustan): «juntar» ≥ «ya» + 15 puntos; heridos por robo perseguido de cada uno, sin juzgar | ídem |
+| **PR3** (P1095) | Las palabras de la parada | El escalón dicho contiene la probabilidad que usa el núcleo en el 100 % (prueba con 50 robos de semillas distintas) | prueba de la biblioteca |
+| **VL1** (P1097) | `atentos` puesta y 10 semanas sin motivo, en el texto | La queja del día 31 sale sin recortar; luego ≤ 1 cada 28 días; el cierre lleva «velar sin motivo»; AT2 sigue cumpliendo | prueba del texto |
+| **PT1** (P1098) | Líneas de la guerra en un parte largo (semilla 1, 17-XII-300) | Ninguna dentro de «… y N más» | prueba del texto |
+| **UV1** (P1099) | Una vida, semillas 9 y 42 (Veroblius, Vecius) y 20 semillas con vecinos y una persona de la partida | 0 charlas, veladas o peticiones de ayuda en franjas de `perseguir` o de vigía; ninguna línea de su casa con «la casa de {su cabeza}» ni «quien encabeza» | prueba y `galsim_life_criteria` con vecinos |
+| **CG1** (P1101) | Guardar en la parada (semillas 42, 9 y 1) y en la noche del robo en Una vida | El texto de la parada y el del parte del día siguiente, iguales palabra a palabra con y sin cargar (también la despensa) | `texto_robo_guardar` ampliada |
+| CF27, W15, AT2 | — | Sin cambios | — |
+
+### 20.9 Encargo para Antía (en este orden)
+
+1. **Q1 (crítica):** la copia del día vivido con las órdenes en cola; RB1.
+2. **P1091 y P1092 (núcleo):** el dado encabeza si puede; una sola definición del de por defecto para `plan()` y la partida; quien cura no sale; el parte cuando el dado no puede; `role_fits` de encabeza; `plan` con el carácter en palabras y la línea «Hoy solo cuentan…». PL1, y volver a medir PL2 y apuntar las cifras aquí.
+3. **P1094 (Q3):** la parada del robo oído y la línea de «En peligro» al día siguiente, solo si salen.
+4. **P1098 (Q6):** las líneas de la guerra fuera del recorte; PT1.
+5. **P1097 (Q5):** las quejas, el cierre y `postura`; VL1.
+6. **P1099 (Q4):** Una vida en segunda persona, en orden, la mañana «Juntar gente», sin charlas en la persecución; UV1.
+7. **P1093 (Q17):** la vigía de noche; VG1.
+8. **P1095 y P1096 (Q18):** las palabras de la parada con la función del núcleo y la causa de «Llegaron tarde»; los jugadores automáticos `--perseguir ya|juntar`; PR1–PR3. Si PR2 no cumple, a mí antes de tocar nada.
+9. **Menores:** Q7, Q8, Q9–Q10 (P1101, CG1), Q11, Q12 y Q14 (P1102), Q13, Q15, Q16.
+10. **P1100 (segunda tanda):** la 802 y la 803 de quien encabeza en Una vida, con su corte.
+
+### 20.10 Para Iria (lengua y voz; nada de esto es de reglas)
+
+Frases nuevas o cambiadas, todas provisionales mías: la parada del robo oído («si salen ya, los cogen de noche») y el «Si no dices nada» con su porqué; los escalones de alcance y de fuerza de P1095; las causas de «Llegaron tarde» (P1096); el carácter de quien encabeza en `plan`; «{dado} no puede ir ({razón}): encabeza {otro}»; las quejas por velar, la línea del cierre y `postura` (P1097); todo lo de Una vida en segunda persona y «Juntar gente» (P1099), y las palabras del corte de P1100; «la reclamación queda en nada» (Q15); la pelea de M3 antes de «no se dan por pagados» (Q16); las sustituciones de Q12 y Q14; `mis-ordenes` con palabras (Q11). Y una consulta: **¿una madre de pecho velando de noche junto al encierro tiene alguna base que contradiga P1093?** Si la hay, se cambia.
