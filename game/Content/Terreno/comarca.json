@@ -1,0 +1,56 @@
+{
+  "source": "IGN MDT25 and MDT200 (CC BY 4.0, (c) Instituto Geografico Nacional), elevation WCS servicios.idee.es",
+  "frame": "tools/render/geo.py local metres; Unreal metres x east, y south, origin at the centre of the croa",
+  "encoding": {
+    "sea": 0,
+    "land": "v = round((h + 50) * 40), h >= 0.5 m",
+    "z_offset_m": 50.0,
+    "z_step_per_m": 40.0
+  },
+  "centre_m": [
+    88.0,
+    408.0
+  ],
+  "grids": {
+    "a": {
+      "file": "comarca_a.png",
+      "size": 361,
+      "step_m": 25.0,
+      "x0_m": -4412.0,
+      "y0_m": -4092.0,
+      "source": "Elevacion4258_25",
+      "prefilter_sigma_cells": 0.0,
+      "height_min_m": 117.0,
+      "height_max_m": 736.0,
+      "sea_pixels": 0,
+      "filled_pixels": 0
+    },
+    "b": {
+      "file": "comarca_b.png",
+      "size": 421,
+      "step_m": 100.0,
+      "x0_m": -20912.0,
+      "y0_m": -20592.0,
+      "source": "Elevacion4258_25",
+      "prefilter_sigma_cells": 2.0,
+      "height_min_m": 0.5,
+      "height_max_m": 1007.3,
+      "sea_pixels": 2376,
+      "filled_pixels": 29
+    },
+    "c": {
+      "file": "comarca_c.png",
+      "size": 321,
+      "step_m": 400.0,
+      "x0_m": -63912.0,
+      "y0_m": -63592.0,
+      "source": "Elevacion4258_200",
+      "prefilter_sigma_cells": 1.0,
+      "height_min_m": 0.5,
+      "height_max_m": 1254.5,
+      "sea_pixels": 22785,
+      "filled_pixels": 281
+    }
+  },
+  "filled": "[RECONSTRUCCION] cells where the IGN grid is 0 but not open sea (Portugal, south-east corner) take the mean of the land around them"
+}
