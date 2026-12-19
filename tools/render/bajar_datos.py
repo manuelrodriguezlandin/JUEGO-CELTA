@@ -3,6 +3,8 @@
 - MDT05 (5 m) around the castro and MDT25 (25 m) for the horizon, from the IGN
   elevation WCS (servicios.idee.es). Elevations come as whole metres.
 - PNOA orthophotos of the croa (www.ign.es WMS), used to digitise the plan.
+- For the far relief of Unreal (--lejano): MDT25 (+-21 km) and MDT200 (+-65 km) around the croa
+  (tools/unreal/heightmap_lejano.py).
 - For the map of the whole Northwest (mapa_noroeste.py, --noroeste): MDT200 of the same WCS for
   41.2-43.9 N, 10.2-3.7 W (Spain only: the IGN grid is 0 over the sea and over Portugal), and the
   Copernicus DEM GLO-90 tiles of northern Portugal (copernicus-dem-90m.s3.amazonaws.com, float32
@@ -71,6 +73,26 @@ def mdt25(out):
     print("MDT25", a.shape, a.min(), a.max())
 
 
+LEJANO_25 = "Lat(42.44,42.83)&SUBSET=Long(-8.82,-8.28)"      # +-21 km around the croa
+LEJANO_200 = "Lat(42.05,43.23)&SUBSET=Long(-9.36,-7.74)"    # +-65 km around the croa
+
+
+def lejano(out):
+    """MDT25 (+-21 km) and MDT200 (+-65 km) for the far relief of Unreal (tools/unreal/heightmap_lejano.py)."""
+    import tifffile
+    for name, cov, box in (("lejano25", "Elevacion4258_25", LEJANO_25), ("lejano200", "Elevacion4258_200", LEJANO_200)):
+        url = WCS + f"&COVERAGEID={cov}&SUBSET={box}&FORMAT=image/tiff"
+        with tifffile.TiffFile(io.BytesIO(strip_multipart(fetch(url), b"II*\x00"))) as tf:
+            page = tf.pages[0]
+            a = page.asarray()
+            sx, sy = page.tags["ModelPixelScaleTag"].value[:2]
+            lon_left, lat_top = page.tags["ModelTiepointTag"].value[3:5]
+        np.save(os.path.join(out, name + ".npy"), a)
+        json.dump(dict(lat_top=lat_top, lon_left=lon_left, dlat=sy, dlon=sx, coverage=cov),
+                  open(os.path.join(out, name + "_hdr.json"), "w"))
+        print(cov, a.shape, a.min(), a.max())
+
+
 def ortho(out):
     for name, bbox, w, h in (("croa.jpg", "42.6362,-8.5534,42.6376,-8.5515", 1260, 1260),
                              ("orto.jpg", "42.6342,-8.5557,42.6396,-8.5484", 1200, 1100)):
@@ -107,8 +129,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
     ap.add_argument("--noroeste", action="store_true", help="only the grids of the whole Northwest")
+    ap.add_argument("--lejano", action="store_true", help="only the MDT25 and MDT200 of the far relief (Unreal)")
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
+    if args.lejano:
+        lejano(args.out)
+        return
     if args.noroeste:
         noroeste(args.out)
         return
