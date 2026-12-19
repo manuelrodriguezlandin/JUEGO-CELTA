@@ -1226,3 +1226,36 @@ TEST_CASE("QA 1 of M2 (Q1, Q2): a promise to mind a child and long lists still p
         CHECK(loaded->world().state_hash() == game->world().state_hash());
     }
 }
+
+// ---- QA 1 of the mountain, remate (P1025, P1026, QM21; monte.md §10.18-§10.19) ----
+
+TEST_CASE("QA 1 of the mountain: the windy eve and the fire's cuts in Iria's words, the neighbours named once") {
+    text::GameOptions o = options(30);
+    o.founding.neighbours = true;
+    o.founding.conflicts = true;
+    o.details = true;  // the «fuego» hook of the demo monte_viento.txt
+    std::string error;
+    const auto run = [&](const char* factor) {
+        const std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
+        REQUIRE_MESSAGE(game != nullptr, error);
+        return play(*game, {"dia 315", "quemar monte", "seguir", "monte", factor, "quemar monte mañana", "seguir", "cuentas"});
+    };
+    // Seed 30: the order waits for a good day; the windy eve cuts and says what happens if nothing is done.
+    const std::string one = run("fuego 8");
+    CHECK(one.find("(Se corta el tiempo tras 4 días: mañana viene viento: el monte del castro espera a un día sin viento.)") !=
+          std::string::npos);
+    CHECK(one.find("Mañana viene viento: no es día de quemar; el monte del castro espera a un día sin viento.") != std::string::npos);
+    // One place reached: the cut names it, Alto do Castro by its name (never «el castro viejo» in the parte).
+    CHECK(one.find("(Se corta el tiempo tras 1 día: el fuego de la quema ha pasado al monte de los de Alto do Castro.)") !=
+          std::string::npos);
+    CHECK(one.find("los del castro viejo") == std::string::npos);
+    // «cuentas» gives each neighbour's castro as the mountain names it (QM21).
+    CHECK(one.find("alto_do_castro (Alto do Castro) («") != std::string::npos);
+    CHECK(one.find("meira (Meira) («los de abajo»)") != std::string::npos);
+    // More than one place (a roof and the neighbour): the general cut; the parte tells each.
+    const std::string many = run("fuego 20");
+    CHECK(many.find("(Se corta el tiempo tras 1 día: el fuego de la quema se ha escapado.)") != std::string::npos);
+    CHECK(many.find("Una chispa prendió la cubierta de la casa de Nicer.") != std::string::npos);
+    CHECK(many.find("La quema que mandaste se salió de vuestro monte: pierdes prestigio") != std::string::npos);
+    CHECK(many.find("Prestigio: 73") != std::string::npos);
+}

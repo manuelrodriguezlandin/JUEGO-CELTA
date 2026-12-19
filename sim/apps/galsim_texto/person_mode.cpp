@@ -1498,17 +1498,8 @@ std::string TextGame::cut_words(const TimeCut& c) const {
                                                     : "las demás casas dejan aparte a tu casa";
         // P966: the dawn of a promise whose task of her house changed (the line itself, dawn_lines).
         case cut_code::kPromiseTask: return "tu casa cuenta hoy contigo para otra cosa";
-        case cut_code::kFireEscape:  // M1c, P1005 (→ Iria)
-            return c.detail == mountain_code::kCutSoil ? "el monte se ha quedado sin suelo de tanto fuego"
-                                                       : "el fuego de la quema se ha escapado";
-        case cut_code::kBurnEve: {  // P1004 (→ Iria)
-            const std::string site = mountain_ != nullptr && mountain_value::site_of(static_cast<std::int64_t>(c.who)) <
-                                                                 mountain_->zones()->data().sites.size()
-                                         ? mountain_->zones()->data().sites[mountain_value::site_of(static_cast<std::int64_t>(c.who))].name
-                                         : std::string("el monte");
-            return c.detail == mountain_code::kCutLate ? "quedan siete días para quemar " + site
-                                                       : "mañana viene viento y queda por quemar " + site;
-        }
+        case cut_code::kFireEscape:  // M1c, P1004, P1005 (Iria §10.19)
+        case cut_code::kBurnEve: return mountain_cut_words(c);
         case cut_code::kFoodLow:
             return "a la casa de " + plain_name(house_head(static_cast<PersonId>(c.who))) + " le queda comida para " +
                    (c.detail == 7    ? std::string("una semana")
