@@ -1192,7 +1192,9 @@ Cuando la casa es la tuya, se dice **«tu casa»**. Cuando estás en la partida,
 | PR2 (ídem) | — | sin choque: «ya» 15,8 %, «juntar» 28,4 % (+12,6); heridos por robo 0,06 y 0,05 | **no cumple** (+15) |
 | UV1 (`galsim_life_criteria --vecinos`, 20 × 2) | — | 0 de 31 934 acercamientos y charlas en 90 franjas de perseguir o vigía | cumple |
 | PR3 (prueba, 50 paradas) | — | el escalón de «ya» es el de `reach_of` y la 802 sale con ese retraso | cumple |
+| G7 (`galsim_herd_criteria --solo vecinos --anios 50`, 300) | vacas 74,1 · la peor 17,9 · 3 bajo el 25 %; ovejas 97,8; cabras 103,5; cerdos 106,0 | vacas 74,4 · 17,1 · 4; ovejas 98,1; cabras 103,5; cerdos 106,6 | cumple |
+| W17 (`--anios 20 --semillas-vecinos 100 --w17`) | vacas 76,9 % · cabezas 89,2 % | vacas 75,9 % · cabezas 88,8 % | cumple (≥ 70) |
 
-G7 y W17: ver la nota de cierre del tablón (se miden al final de la sesión).
+G9 de la misma tanda no cumple **ni antes ni después** (casos «aparte» con ganado de un conflicto por encima de 1 por especie en 100): no es de esta tanda.
 
 **Para Roi.** (1) **PR2 no cumple por 2,4 puntos**, pero el dilema no es falso: «juntar» recupera sin choque casi el doble que «ya» y «ya» alcanza el doble; no he tocado datos (§20.4). (2) **W10** baja 1,9 puntos con 400 semillas (80,9 → 79,0) y a 200 queda en 76,9: cambia quién va (quien cura se queda, el que encabeza puede venir de más atrás). Con 400 cumple; ¿se juzga con 400, o se mira la composición de la partida?
