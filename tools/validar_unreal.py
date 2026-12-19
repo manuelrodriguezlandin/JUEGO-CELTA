@@ -10,7 +10,12 @@ What the cloud can check before the first build on the PC:
   six folders up) and at the library paths of the CMake presets "unreal" and "windows";
 - the headers with UCLASS/USTRUCT/UENUM include their .generated.h last, and the
   project's own includes exist;
-- c_api.h is only included by the plugin, never by the game module.
+- c_api.h is only included by the plugin, never by the game module;
+- the plugins of Lethes.uproject are in game/Plugins or are engine plugins on the list below, and the
+  ones the editor scripts need (Python, editor scripting) are enabled;
+- the maps of Config/DefaultEngine.ini exist in Content/ or a script of tools/unreal builds them;
+- the scripts of tools/unreal compile (Python) and the PowerShell ones are pure ASCII (Windows
+  PowerShell 5.1 reads a file without BOM as ANSI).
 
 Standard library only. Exit code 0 if everything is right; each problem is printed.
 """
@@ -27,6 +32,15 @@ MODULE_TYPES = {"Runtime", "RuntimeNoCommandlet", "Developer", "Editor", "Editor
                 "ServerOnly", "ClientOnly", "UncookedOnly"}
 LOADING_PHASES = {"EarliestPossible", "PostConfigInit", "PostSplashScreen", "PreEarlyLoadingScreen",
                   "PreLoadingScreen", "PreDefault", "Default", "PostDefault", "PostEngineInit", "None"}
+
+# Engine plugins the project enables, and why. Adding one here is a decision: say what uses it.
+ENGINE_PLUGINS = {
+    "PythonScriptPlugin": "editor Python, tools/unreal/*.py",
+    "EditorScriptingUtilities": "EditorAssetLibrary and friends, tools/unreal/primera_nivel.py",
+    "ProceduralMeshComponent": "get_section_from_static_mesh, checks the side of the relief's faces",
+}
+REQUIRED_PLUGINS = ("PythonScriptPlugin", "EditorScriptingUtilities")
+TOOLS_UNREAL = ROOT / "tools" / "unreal"
 
 problems: list[str] = []
 
@@ -108,6 +122,34 @@ def check_cpp(all_modules: dict[str, Path]) -> None:
                 problem(f"{rel}: TEXT(\"{literal}\") con caracteres no ASCII")
 
 
+def check_maps() -> None:
+    """Every /Game/... map of DefaultEngine.ini exists in Content/ or a tools/unreal script makes it."""
+    ini = GAME / "Config" / "DefaultEngine.ini"
+    if not ini.is_file():
+        return
+    scripts = " ".join(p.read_text(encoding="utf-8") for p in sorted(TOOLS_UNREAL.glob("*.py")))
+    for key, value in re.findall(r"^\s*(EditorStartupMap|GameDefaultMap)\s*=\s*(\S+)", ini.read_text(encoding="utf-8"),
+                                 re.MULTILINE):
+        package = value.split(".")[0]
+        if not package.startswith("/Game/"):
+            continue
+        umap = GAME / "Content" / (package[len("/Game/"):] + ".umap")
+        if not umap.is_file() and f'"{package}"' not in scripts:
+            problem(f"DefaultEngine.ini: {key}={value} no existe ni lo crea ningún script de tools/unreal")
+
+
+def check_tools() -> None:
+    for script in sorted(TOOLS_UNREAL.glob("*.py")):
+        try:
+            compile(script.read_text(encoding="utf-8"), str(script), "exec")
+        except SyntaxError as error:
+            problem(f"{script.relative_to(ROOT)}: no compila ({error})")
+    for script in sorted(TOOLS_UNREAL.glob("*.ps1")):
+        data = script.read_bytes()
+        if any(b > 127 for b in data):
+            problem(f"{script.relative_to(ROOT)}: caracteres no ASCII (PowerShell 5.1 los lee mal)")
+
+
 def main() -> int:
     uproject = GAME / "Lethes.uproject"
     if not uproject.is_file():
@@ -131,9 +173,18 @@ def main() -> int:
             if not isinstance(plugin.get(field), str):
                 problem(f"{uplugin.relative_to(ROOT)}: falta {field}")
         plugin_modules += check_modules(plugin, uplugin, uplugin.parent / "Source")
+    enabled = set()
     for entry in project.get("Plugins", []):
-        if entry.get("Name") not in plugin_names:
-            problem(f"Lethes.uproject: el plugin {entry.get('Name')} no está en game/Plugins")
+        name = entry.get("Name")
+        if entry.get("Enabled"):
+            enabled.add(name)
+        if name not in plugin_names and name not in ENGINE_PLUGINS:
+            problem(f"Lethes.uproject: el plugin {name} no está en game/Plugins ni en ENGINE_PLUGINS")
+    for name in REQUIRED_PLUGINS:
+        if name not in enabled:
+            problem(f"Lethes.uproject: falta activar {name} (lo necesitan los scripts de tools/unreal)")
+    check_maps()
+    check_tools()
 
     modules = build_cs_files()
     for target in (GAME / "Source").glob("*.Target.cs"):
