@@ -2175,6 +2175,7 @@ LIFE_PARAMETERS = {
     "como_esta_rearme": ("dias", 0, 30, "int"),
     "charla_dias_misma_persona": ("dias", 0, 30, "int"),
     "charlas_casa_dia": ("charlas", 0, 3, "int"),
+    "comida_dias_misma_casa": ("dias", 0, 120, "int"),
 }
 LIFE_LISTS = {"ayuda_actividades"}
 
@@ -2349,13 +2350,21 @@ def check_talk(rel, doc: dict, errors: list[str]) -> None:
         if not isinstance(rhythm, dict):
             errors.append(f"{rel}: 'ritmo' debe ser un objeto")
         else:
-            for key in ("velada_entrada", "reproche_motivo", "cumplido", "gracias", "velada_obra", "aviso_alba"):
+            # §12.13-§12.14: lists read by position have a fixed size (twin of talk.cpp and the generator).
+            fixed = {"aviso_alba_p976": 2, "aviso_alba_cambio": 2, "pista_alba": 2, "comida_respuesta": 2,
+                     "visita_plan": 3, "visita_llegada": 3, "visita_donde": 10, "visita_balde": 4, "gracias_visita": 5,
+                     "obra_sin_tarea": 2, "motivo_obra": 4}
+            lists = ("velada_entrada", "reproche_motivo", "cumplido", "gracias", "velada_obra", "aviso_alba",
+                     "velada_casa_obra", "comida_replica_1", "comida_replica_2", "comida_replica_3", "gracias_luto") + tuple(fixed)
+            for key in lists:
                 v = rhythm.get(key, [])
                 if not isinstance(v, list) or any(not isinstance(t, str) or not t for t in v):
                     errors.append(f"{rel}: ritmo.{key} debe ser una lista de frases")
+                elif key in fixed and v and len(v) != fixed[key]:
+                    errors.append(f"{rel}: ritmo.{key} lleva {fixed[key]} frases (orden fijo)")
             if "aviso_dejaras" in rhythm and not isinstance(rhythm["aviso_dejaras"], str):
                 errors.append(f"{rel}: ritmo.aviso_dejaras debe ser una frase")
-            unknown = set(rhythm) - {"velada_entrada", "aviso_dejaras", "reproche_motivo", "cumplido", "gracias", "velada_obra", "aviso_alba"}
+            unknown = set(rhythm) - set(lists) - {"aviso_dejaras"}
             if unknown:
                 errors.append(f"{rel}: ritmo con claves desconocidas {sorted(unknown)}")
     agenda = load(DATA / "actividades.json", [])

@@ -109,7 +109,8 @@ inline constexpr std::uint32_t kPersonWet = 604;    // p0 slot, p1 0 dry first /
 inline constexpr std::uint32_t kPersonRoutine = 605;  // p0 slot, p1 activity, p2 place, p3 0 set / 1 remove
 inline constexpr std::uint32_t kPersonLead = 606;     // target: the person the player is from that day
 // "Una vida" (M2, conversacion.md §12.3): the answer to a chat of the day being
-// lived. p0 the number of the chat of the day (0 = first), p1 the answer 1-3.
+// lived. p0 the number of the chat of the day (0 = first), p1 the answer 1-3. P972: with
+// p2 = 1, the answer to the request for food of the day (p0 = 0).
 inline constexpr std::uint32_t kTalkAnswer = 607;
 inline constexpr std::uint32_t kFirstPerson = kPersonSlot;
 inline constexpr std::uint32_t kLastPerson = kTalkAnswer;

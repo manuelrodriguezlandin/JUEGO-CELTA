@@ -62,10 +62,11 @@ std::uint64_t key_of(std::uint8_t source, std::uint64_t about, std::int64_t day,
                     static_cast<std::uint64_t>(value));
 }
 constexpr std::size_t kMaxWitnesses = 256;
-// The kPromise value (event_kinds.hpp): kind | state << 8 | slot << 16 | warned << 24 (P961).
+// The kPromise value (event_kinds.hpp): kind | state << 8 | slot << 16 | warned << 24 (P961) |
+// who told her << 32 (P971).
 std::int64_t promise_value(const LifeSystem::Promise& pr, std::uint8_t state) {
     return pr.kind | (std::int64_t{state} << 8) | (static_cast<std::int64_t>(pr.slot) << 16) |
-           (static_cast<std::int64_t>(pr.warned) << 24);
+           (static_cast<std::int64_t>(pr.warned) << 24) | static_cast<std::int64_t>(std::uint64_t{pr.told} << 32);
 }
 
 }  // namespace
@@ -250,11 +251,16 @@ void LifeSystem::collect_facts(World& world) {
     }
     // P957: who worked today on a work of the castro, not of its house, saw what happened to
     // it today: the pile short (told from today) and a task done (told from tomorrow, from
-    // the log, with the same key).
+    // the log, with the same key). P973: and who of her own house (she too) worked on a work
+    // of her house, so the evening can tell her what she did not see.
+    const auto saw = [&](const ConstructionSystem::Assignment& a, PersonId owner) {
+        if (!same_house(a.person, owner)) return a.person != led_;  // P957
+        return same_house(owner, led_);                              // P973
+    };
     const auto lent_a_hand = [&] {
         for (const ConstructionSystem::Assignment& a : construction_->today()) {
             const ConstructionSystem::Work* w = construction_->find(a.work);
-            if (w != nullptr && w->owner != kNobody && a.person != led_ && !same_house(a.person, w->owner)) return true;
+            if (w != nullptr && w->owner != kNobody && saw(a, w->owner)) return true;
         }
         return false;
     };
@@ -262,7 +268,7 @@ void LifeSystem::collect_facts(World& world) {
     if (construction_ != nullptr && construction_->worked_day() == today && lent_a_hand()) {
         const auto witness = [&](WorkId work, PersonId owner, std::uint64_t key) {
             for (const ConstructionSystem::Assignment& a : construction_->today()) {
-                if (a.work != work || a.person == led_ || same_house(a.person, owner)) continue;
+                if (a.work != work || !saw(a, owner)) continue;
                 if (std::any_of(witnesses_.begin(), witnesses_.end(),
                                 [&](const Witness& x) { return x.key == key && x.person == a.person && x.day == today; })) {
                     continue;
@@ -396,8 +402,12 @@ void LifeSystem::collect_facts(World& world) {
                     if (k && k->up_a + k->up_b <= 3) break;
                 }
                 const bool child = age_of(world, subject, today) < kChildAge;
-                add_fact(make(talk_source::kDeath, child ? "muerte_criatura" : "muerte", subject, subject, kNobody, e.value, d,
-                              14, false));
+                // P971: the house of a death is that of someone close to the dead, alive in the
+                // castro (visit_target): who speaks is of it or not, and a visit goes there.
+                TalkFact death = make(talk_source::kDeath, child ? "muerte_criatura" : "muerte", subject, subject, kNobody, e.value, d,
+                                      14, false);
+                death.house = visit_target(world, death);
+                add_fact(death);
                 break;
             }
             case event_kind::kWorkTaskDone:
@@ -1070,12 +1080,13 @@ void LifeSystem::draw_evening(World& world, const SlotPlan& evening, std::span<c
     std::vector<const TalkFact*> facts;
     for (const TalkFact& f : facts_) {
         if (f.day > today || f.with_you || f.house == kNobody) continue;
-        // §12.9, «si no cumple» 1: also the work (4) and what was seen on an errand (6) of
-        // her own house, as «lo vio» (the topic is checked with who tells it, below).
-        if (same_house(f.house, led_) && f.source != talk_source::kTaskDone && f.source != talk_source::kDamage &&
-            f.source != talk_source::kCondition && f.source != talk_source::kHousing && f.source != talk_source::kNoMaterial &&
-            f.source != talk_source::kErrandSeen) {
-            continue;
+        // P973: also what her own house did in the work (4a, 4g) or saw on an errand (6) that she
+        // did not see, told by who did it, as «lo vio» (who tells it is checked below). Not the
+        // damage, the leaks, the posts nor the roof: whoever sleeps in the house lives them.
+        if (same_house(f.house, led_)) {
+            const bool work = f.source == talk_source::kTaskDone || f.source == talk_source::kNoMaterial;
+            if (!work && f.source != talk_source::kErrandSeen) continue;
+            if (work && worked_on(led_, f)) continue;  // she was there
         }
         if (is_personal_source(f.source) && (f.about == led_ || f.other == led_)) continue;
         if (f.source == talk_source::kSkill && gossip_said(today, f.about, f.value)) continue;
@@ -1102,9 +1113,11 @@ void LifeSystem::draw_evening(World& world, const SlotPlan& evening, std::span<c
                 topic != talk_topic::kErrand && topic != talk_topic::kGossip) {
                 continue;
             }
-            if (id == f->about || id == f->other) continue;
             const bool own = same_house(f->house, led_);
             if (own && topic != talk_topic::kWork && topic != talk_topic::kErrand) continue;
+            // P973: her house's errand is told by who went; its work, by who worked on it.
+            if (own && topic == talk_topic::kErrand ? id != f->about : (id == f->about || id == f->other)) continue;
+            if (own && topic == talk_topic::kWork && !worked_on(id, *f)) continue;
             if (topic == talk_topic::kGossip && age_of(world, id, today) < kChildAge) continue;
             Fixed w = talk.topics[topic].weight;
             const std::int64_t span = talk.topics[topic].validity_days;
@@ -1174,9 +1187,6 @@ void LifeSystem::change_trust(World& world, PersonId who, std::int32_t delta, st
 
 std::optional<LifeSystem::Promise> LifeSystem::promise_for(const World& world, const TalkLine& line, std::uint8_t answer) const {
     if (!data_.talk || line.topic == talk_topic::kNone || line.fact.with_you) return std::nullopt;
-    // P951: with her own house a promise only answers a request (who needs it asks): an
-    // offer to her own house is her work already.
-    if (line.topic != talk_topic::kRequest && same_house(line.who, led_)) return std::nullopt;
     Promise pr;
     pr.day = world.days_elapsed() + 1;
     pr.with = line.who;
@@ -1191,9 +1201,11 @@ std::optional<LifeSystem::Promise> LifeSystem::promise_for(const World& world, c
             if (answer != 2 || line.tmpl != tmpl_code("siega_lluvia")) return std::nullopt;
             set(promise_kind::kReap, act_reap_, agenda_code::kMorning);
             break;
+        // P1046: a visit is «reunirse» at home in the evening; the life reads that home as the
+        // visited house's.
         case talk_topic::kIllHungry:
             if (answer != 1) return std::nullopt;
-            set(promise_kind::kVisit, agenda_code::kNone, agenda_code::kEvening);
+            set(promise_kind::kVisit, act_meet_, agenda_code::kEvening);
             // Q2-11: «Iré a ver{lo|la}», or «Pasaré por su casa» with hunger (talk_answer_words).
             pr.visit_words = line.fact.source == talk_source::kShortage || line.fact.source == talk_source::kHungerDays
                                  ? visit_words::kByHouse
@@ -1202,7 +1214,7 @@ std::optional<LifeSystem::Promise> LifeSystem::promise_for(const World& world, c
             break;
         case talk_topic::kLifeEvent:
             if (answer != 2) return std::nullopt;
-            set(promise_kind::kVisit, agenda_code::kNone, agenda_code::kEvening);
+            set(promise_kind::kVisit, act_meet_, agenda_code::kEvening);
             pr.visit_words = visit_words::kHouse;  // «Iré a verlos»
             pr.visit = visit_target(world, line.fact);
             break;
@@ -1220,8 +1232,20 @@ std::optional<LifeSystem::Promise> LifeSystem::promise_for(const World& world, c
             break;
         default: return std::nullopt;
     }
+    // P971: the promise is with the house of the fact (the visited, the work's house), not with
+    // who told it; a request is with who asks (who needs it, §5.9).
+    if (line.topic != talk_topic::kRequest) {
+        pr.with = fact_house_member(world, line);
+        if (pr.with == kNobody) return std::nullopt;
+        if (pr.with != line.who) pr.told = line.who;
+    }
+    // P951: with her own house a promise only answers a request (who needs it asks): an
+    // offer to her own house is her work already.
+    if (line.topic != talk_topic::kRequest && same_house(pr.with, led_)) return std::nullopt;
     pr.place = agenda_code::kHome;
-    if (pr.activity != agenda_code::kNone && agenda_ != nullptr && pr.activity < agenda_->data().activities.size()) {
+    if (pr.kind == promise_kind::kVisit) {
+        // At home (P1046); no other variant: «reunirse» at the croa is the assembly.
+    } else if (pr.activity != agenda_code::kNone && agenda_ != nullptr && pr.activity < agenda_->data().activities.size()) {
         const std::int32_t month = month_of(date_from_days(world.config().start_year, world.days_elapsed()).day_of_year);
         for (const ActivityVariant& v : agenda_->data().activities[pr.activity].variants) {
             if (v.active_in(month)) {
@@ -1272,29 +1296,172 @@ PersonId LifeSystem::visit_target(const World& world, const TalkFact& fact) cons
     return kNobody;
 }
 
-// Q2-5 b: she spent the slot where the visited person (kOne) or someone of that house is: the
-// same place of the castro, as the agenda's «together» (QA 3 of Uxía, 2). Never in her own
-// house (sleeping at home keeps nothing), and the home of another house is not a place she can
-// be in: at home it is never kept.
-bool LifeSystem::visit_kept(const World& world, const Promise& pr) const {
-    if (agenda_ == nullptr) return false;
-    const SlotPlan* mine = agenda_->plan(led_, pr.slot);
-    if (mine == nullptr || mine->place == agenda_code::kHome || mine->place == place_out_) return false;
-    const PersonId target = pr.visit != kNobody ? pr.visit : pr.with;
-    if (!alive(world, target) || same_house(target, led_)) return false;
-    const auto with = [&](PersonId id) {
-        const SlotPlan* theirs = agenda_->plan(id, pr.slot);
-        return id != led_ && theirs != nullptr && theirs->place == mine->place && lives_in(world, id, castro_) &&
-               !same_house(id, led_);
-    };
-    if (pr.visit_words == visit_words::kOne && pr.visit != kNobody) return with(target);
-    const PersonId house = agenda_->household_of(target);
-    if (house == kNobody || food_ == nullptr) return with(target);
-    for (const HouseFood& h : food_->houses(world, castro_)) {
-        if (std::find(h.members.begin(), h.members.end(), target) == h.members.end()) continue;
-        return std::any_of(h.members.begin(), h.members.end(), with);
+// P971: the member of the house of the fact a promise answering this line is with.
+PersonId LifeSystem::fact_house_member(const World& world, const TalkLine& line) const {
+    if (line.topic == talk_topic::kIllHungry || line.topic == talk_topic::kLifeEvent) return visit_target(world, line.fact);
+    const PersonId house = line.fact.house != kNobody ? line.fact.house : line.fact.about;
+    return house != led_ && alive(world, house) && lives_in(world, house, castro_) ? house : kNobody;
+}
+
+PersonId LifeSystem::promised_work_house(std::int64_t day, std::size_t slot) const noexcept {
+    for (const Promise& p : promises_) {
+        if (p.day == day && p.slot == slot && p.kind == promise_kind::kWork && p.with != kNobody && !same_house(p.with, led_)) {
+            return p.with;
+        }
     }
-    return with(target);
+    return kNobody;
+}
+
+// P1046-P1048: the visit of a promise due today. Kept if her evening is still «reunirse» at
+// home and the visited person is at home (in bed counts: that is where she is), or, if she said
+// it for the house, someone of it of working age; in vain if she went and did not find them
+// (no cost; someone else of that house at home receives her, or she goes back home); broken if
+// she changed the slot or spends the evening out of the castro; void if she could not.
+LifeSystem::VisitDay LifeSystem::visit_for(const World& world, const Promise& pr, const SlotPlan* start) const {
+    VisitDay v;
+    v.day = world.days_elapsed();
+    v.words = pr.visit_words;
+    v.target = pr.visit != kNobody ? pr.visit : pr.with;
+    v.state = promise_state::kVoid;
+    if (agenda_ == nullptr || !can_lead(world, led_)) return v;
+    const SlotPlan* real = agenda_->plan(led_, pr.slot);
+    const bool ill = needs_ != nullptr && needs_->bedridden(led_);
+    if (real == nullptr || ill || !alive(world, v.target) || !lives_in(world, v.target, castro_) || same_house(v.target, led_)) {
+        return v;
+    }
+    const SlotPlan* first = start != nullptr ? start : real;
+    const auto visiting = [&](const SlotPlan* p) { return p->activity == act_meet_ && p->place == agenda_code::kHome; };
+    v.went = visiting(first);
+    const bool stayed = visiting(real);
+    const std::int64_t today = world.days_elapsed();
+    const PersonId house = agenda_->household_of(v.target);
+    const auto at_home = [&](PersonId id) {
+        const SlotPlan* theirs = agenda_->plan(id, pr.slot);
+        return (theirs != nullptr && theirs->place == agenda_code::kHome) || (needs_ != nullptr && needs_->bedridden(id));
+    };
+    // That house at home this evening (one pass over the living, only on the day of a visit).
+    std::vector<PersonId> members;
+    if (house != kNobody) {
+        for (const PersonId id : world.people().living()) {
+            if (id != led_ && agenda_->household_of(id) == house) members.push_back(id);
+        }
+    }
+    for (const PersonId id : members) {
+        if (at_home(id) && age_of(world, id, today) >= data_.params.approach_min_age && !(needs_ != nullptr && needs_->bedridden(id))) {
+            v.there.push_back(id);
+        }
+    }
+    if (stayed) {
+        if (pr.visit_words == visit_words::kOne && pr.visit != kNobody) {
+            if (at_home(v.target)) v.host = v.target;
+        } else {
+            const std::int32_t adult = agenda_->data().params.work_age;
+            if (at_home(v.target) && age_of(world, v.target, today) >= adult) v.host = v.target;
+            for (const PersonId id : members) {
+                if (v.host == kNobody && at_home(id) && age_of(world, id, today) >= adult) v.host = id;
+            }
+        }
+        v.state = v.host != kNobody ? promise_state::kKept : promise_state::kInVain;
+        // In vain: whoever of that house is at home receives her; nobody, she goes back home.
+        if (v.host == kNobody && !v.there.empty()) v.host = v.there.front();
+        return v;
+    }
+    if (!v.went) v.there.clear();
+    if (real->place == place_out_) {
+        v.state = promise_state::kBroken;
+    } else {
+        const bool possible = agenda_->check_slot(world, led_, pr.slot, act_meet_, agenda_code::kHome) == slot_check::kOk;
+        v.state = possible ? promise_state::kBroken : promise_state::kVoid;
+    }
+    return v;
+}
+
+// P1051: a hand promised in the work of another house is kept only on that work (the
+// construction puts her first on a task of it); in vain if she went to build and that work had
+// no task she could do (no cost); broken if she changed the slot.
+std::uint8_t LifeSystem::work_state(const World& world, const Promise& pr) const {
+    const SlotPlan* plan = agenda_->plan(led_, pr.slot);
+    if (plan == nullptr) return promise_state::kVoid;
+    if (plan->activity != pr.activity) {
+        const bool possible = agenda_->check_slot(world, led_, pr.slot, pr.activity, pr.place) == slot_check::kOk;
+        return possible ? promise_state::kBroken : promise_state::kVoid;
+    }
+    const ConstructionSystem::Assignment* a = construction_ != nullptr ? construction_->task_of(led_, pr.slot) : nullptr;
+    const ConstructionSystem::Work* w = a != nullptr ? construction_->find(a->work) : nullptr;
+    return w != nullptr && w->owner != kNobody && same_house(w->owner, pr.with) ? promise_state::kKept : promise_state::kInVain;
+}
+
+// P972: the same house asks her for food once in comida_dias_misma_casa days; before that,
+// only once more, when it is left below aviso_comida_dias_ultimo days of food. Read from the
+// log (the approaches of the last days), no state of its own.
+std::optional<std::uint8_t> LifeSystem::food_request(const World& world, PersonId asker) const {
+    if (food_ == nullptr || agenda_ == nullptr) return std::nullopt;
+    const LifeParams& p = data_.params;
+    const std::int64_t today = world.days_elapsed();
+    const PersonId house = agenda_->household_of(asker);
+    bool low = false;
+    for (const HouseFood& h : food_->houses(world, castro_)) {
+        if (std::find(h.members.begin(), h.members.end(), asker) == h.members.end()) continue;
+        low = h.need_day > 0 && h.food + h.acorns + h.reserve < h.need_day * p.food_warn_last_days;
+    }
+    bool recent = false, low_asked = false;
+    for (const Event& e : world.events().between(today - p.food_same_house_days + 1, today - 1)) {
+        if (e.kind != event_kind::kApproach || e.object != led_ || approach_code::motive_of(e.value) != approach_code::kFood) continue;
+        if (house == kNobody || agenda_->household_of(static_cast<PersonId>(e.subject)) != house) continue;
+        recent = true;
+        low_asked = low_asked || approach_code::detail_of(e.value) == 1;
+    }
+    if (!recent) return static_cast<std::uint8_t>(low ? 1 : 0);
+    if (low && !low_asked) return static_cast<std::uint8_t>(1);
+    return std::nullopt;
+}
+
+// P972: what her answer to today's request for food leaves. «Lo hablaré en casa»: she knows
+// (the house is short) and trust +1 with that house; «Nosotros también vamos justos»: nothing,
+// or -1 if her house has to spare; silence: a soft no (P954). Nothing promises grain.
+void LifeSystem::settle_food(World& world) {
+    const std::int64_t today = world.days_elapsed();
+    const Approach* asked = nullptr;
+    for (const Approach& a : today_) {
+        if (a.motive == approach_code::kFood) asked = &a;
+    }
+    if (asked == nullptr || today_day_ != today || food_ == nullptr) return;
+    const PersonId who = asked->who;
+    const std::uint8_t answer = answers_day_ == today ? food_answer_ : 0;
+    if (answer == 0 || answer == 3) {
+        if (answer == 3) world.record_event(event_kind::kTalkAnswer, led_, who, 3 | (std::int64_t{talk_effect::kSoftNo} << 8) |
+                                                                                    (static_cast<std::int64_t>(kFoodAnswerChat) << 16));
+        return;
+    }
+    const TalkParams& p = data_.talk->params;
+    std::uint8_t effect = talk_effect::kNothing;
+    const std::vector<HouseFood> houses = food_->houses(world, castro_);
+    const auto house_of = [&](PersonId id) -> const HouseFood* {
+        for (const HouseFood& h : houses) {
+            if (std::find(h.members.begin(), h.members.end(), id) != h.members.end()) return &h;
+        }
+        return nullptr;
+    };
+    if (answer == 1) {
+        if (const HouseFood* h = house_of(who); h != nullptr && tmpl_code("hambre_casa_otra") != kAny) {
+            const std::uint64_t key = key_of(talk_source::kShortage, h->house, 0, 0);
+            if (std::none_of(known_.begin(), known_.end(), [&](const Known& k) { return k.key == key; })) {
+                if (known_.size() >= static_cast<std::size_t>(p.max_known)) known_.erase(known_.begin());
+                known_.push_back(Known{today, key, talk_topic::kIllHungry, tmpl_code("hambre_casa_otra"), 1, who, who});
+            }
+        }
+        change_trust(world, who, 1, event_kind::trust_cause::kTalk, who);
+        effect = talk_effect::kKnows;
+    } else {
+        const HouseFood* mine = house_of(led_);
+        const std::int64_t spare_x10 = (data_.params.spare_weeks * Fixed::from_int(10)).floor_int();
+        if (mine != nullptr && mine->weeks_x10() >= spare_x10) {
+            change_trust(world, who, -1, event_kind::trust_cause::kTalk, who);
+            effect = talk_effect::kTrust;
+        }
+    }
+    world.record_event(event_kind::kTalkAnswer, led_, who,
+                       answer | (std::int64_t{effect} << 8) | (static_cast<std::int64_t>(kFoodAnswerChat) << 16));
 }
 
 bool LifeSystem::answer_open(const TalkLine& line, std::uint8_t answer) const {
@@ -1345,6 +1512,10 @@ void LifeSystem::settle_talks(World& world) {
         const auto promise = [&] {
             std::optional<Promise> pr = promise_for(world, line, answer);
             if (!pr || promises_.size() >= static_cast<std::size_t>(p.max_promises)) return;
+            // One promise a slot: a second one for the same slot would never be done.
+            if (std::any_of(promises_.begin(), promises_.end(), [&](const Promise& q) { return q.day == pr->day && q.slot == pr->slot; })) {
+                return;
+            }
             pr->warned = promise_leaves(world, *pr);  // P961: what the warning said, kept
             promises_.push_back(*pr);
             world.record_event(event_kind::kPromise, led_, line.who, promise_value(*pr, promise_state::kOpen));
@@ -1426,6 +1597,12 @@ void LifeSystem::settle_talks(World& world) {
                 break;
             default: break;
         }
+        // P977: what the evening tells stays in what she knows, whatever she answers.
+        if (line.evening && std::none_of(known_.begin(), known_.end(), [&](const Known& k) { return k.key == line.fact.key; })) {
+            const std::uint8_t kept = effect;
+            knows();
+            effect = kept;
+        }
         if (given) {
             world.record_event(event_kind::kTalkAnswer, led_, line.who,
                                answer | (std::int64_t{effect} << 8) | (static_cast<std::int64_t>(n) << 16));
@@ -1465,12 +1642,10 @@ void LifeSystem::settle_promises(World& world) {
             const SlotPlan* plan = agenda_->plan(led_, pr.slot);
             const bool ill = needs_ != nullptr && needs_->bedridden(led_);
             if (plan != nullptr && !ill && pr.kind == promise_kind::kVisit) {
-                // Q2-5 b: kept only with the visited person (or her house) in the same place; away
-                // from the castro, broken; else void: the agenda cannot take her into another
-                // house's home, so not finding them there costs nothing.
-                state = visit_kept(world, pr) ? promise_state::kKept
-                        : plan->place == place_out_ ? promise_state::kBroken
-                                                    : promise_state::kVoid;
+                // P1046-P1048: the visit, in the visited house (visit_for).
+                state = visit_for(world, pr, nullptr).state;
+            } else if (plan != nullptr && !ill && pr.kind == promise_kind::kWork && !same_house(pr.with, led_)) {
+                state = work_state(world, pr);  // P1051: only on that work
             } else if (plan != nullptr && !ill) {
                 const bool kept = pr.activity == agenda_code::kNone ? plan->place != place_out_ : plan->activity == pr.activity;
                 const bool possible = pr.activity == agenda_code::kNone ||

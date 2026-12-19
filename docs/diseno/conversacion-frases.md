@@ -1095,6 +1095,95 @@ La 1 es de Roi; la 2 es de Antía. Revisadas por Iria (18-12-2026): en la 1, «{
 1. «Hoy te toca {tarea}: {la} dejas si vas con {persona}.»
 2. «Hoy en casa cuentan contigo para {tarea}: si vas con {persona}, faltarás.»
 
+### Pasadas aquí por Antía (19-12-2026) desde §15 y §17 para que el generador las lea
+
+Las frases de Iria de §15.2–§15.4 (P972, P973, P976) y §17 (P1046–P1051), sin cambiar una palabra. Las listas con orden fijo lo dicen en su título: el núcleo y el texto eligen por la posición, y el generador comprueba cuántas hay. `{a_donde}` («a ver a Condisa», «a casa de los de Adronus», «a la obra de los de Adronus»), `{orden}` (lo que escribe el jugador, «hacer acarrear»), `{nino}`, `{donde}` y `{motivo_obra}` los rellena el texto.
+
+### `velada_casa_obra` · la velada de lo de tu casa: quien estuvo en la obra y tu persona no (P973; §15.3)
+1. «Hoy he estado en la obra.»
+2. «Hoy he echado el día en la obra.»
+3. «Vengo de la obra. Ya te cuento.»
+
+### `aviso_alba_p976` · al alba de un compromiso con tarea de tu casa (P976; §15.4; orden fijo: 1 lo demás, 2 cuidar)
+1. «Hoy te toca {tarea}, pero dijiste que irías {a_donde}.»
+2. «Hoy te toca {tarea}, pero dijiste que te quedarías con {nino}.»
+
+### `aviso_alba_cambio` · al alba, la tarea de tu casa ya no es la avisada (P966 y P976; §15.4; orden fijo: 1 lo demás, 2 cuidar)
+1. «Al final hoy te toca {tarea}, y dijiste que irías {a_donde}.»
+2. «Al final hoy te toca {tarea}, y dijiste que te quedarías con {nino}.»
+
+### `pista_alba` · la pista del texto, en gris, debajo de las dos anteriores (P976; §15.4; orden fijo: 1 lo demás, 2 cuidar)
+1. «(Vas {a_donde}. Para quedarte: hacer {orden}.)»
+2. «(Te quedas con {nino}. Para ir a lo tuyo: hacer {orden}.)»
+
+### `comida_respuesta` · las respuestas a la petición de comida (P972; §15.2; orden fijo; la 3, callar, es del texto: «(No dices nada.)»)
+1. «Lo hablaré en casa.»
+2. «Nosotros también vamos justos.»
+
+### `comida_replica_1` · réplica a «Lo hablaré en casa» (P972)
+1. «Te lo agradezco.»
+2. «Con eso me basta.»
+3. «Que no se te olvide.»
+
+### `comida_replica_2` · réplica a «Nosotros también vamos justos» (P972)
+1. «Ya. Mal año para todos.»
+2. «Ya lo sé.»
+3. «Ya.»
+
+### `comida_replica_3` · réplica al silencio (P972; una de cada tres, ninguna: se va)
+1. «Ya veo.»
+2. «Bueno. Lo entiendo.»
+
+### `visita_plan` · la línea del plan del día (P1050; §17; orden fijo: 1 a ver a alguien, 2 si es la cabeza de esa casa, 3 para la casa)
+1. «Velada: a casa de {los_de}, a ver a {persona}.»
+2. «Velada: a casa de {persona}, a ver{lo|la}.»
+3. «Velada: a casa de {los_de}.»
+
+### `visita_llegada` · al llegar, quién hay (P1050; §17; orden fijo: 1 en cama, 2 junto al fuego, 3 para la casa)
+1. «{persona} está en la cama.»
+2. «{persona} está junto al fuego.»
+3. «{los_de} están junto al fuego.»
+
+### `visita_donde` · `{donde}` (P1050; §17; orden fijo: vigía, fuera del castro, fiesta, asamblea, otro sitio del castro, campos, monte, bosque, agua, barrero)
+1. «está de vigía»
+2. «ha salido del castro»
+3. «está en {fiesta}»
+4. «está donde se juntan las casas»
+5. «anda por el castro»
+6. «sigue en el campo»
+7. «sigue en el monte»
+8. «sigue en el bosque»
+9. «ha bajado al agua»
+10. «sigue en el barrero»
+
+### `visita_balde` · no está (P1048, P1050; §17; orden fijo)
+1. «{persona} no está: {donde}.»
+2. «{persona} no está: {donde}. Te sientas con {los_de}.»
+3. «En casa de {los_de} no hay nadie. Vuelves a casa.»
+4. «Vuelves a casa.»
+
+### `gracias_visita` · las gracias en la misma velada (P1049; §17; la 4, solo si la visitada está en cama; la 5, callada)
+1. «Bien hiciste en venir.»
+2. «Me alegra que vengas.»
+3. «Se agradece la visita.»
+4. «Gracias por venir a verme.»
+5. «Siéntate, que hay sitio junto al fuego.»
+
+### `gracias_luto` · las gracias en una casa de luto (P1049; §17)
+1. «Gracias por venir.»
+2. «Siéntate con nosotros.»
+3. «Bien hiciste en venir.»
+
+### `obra_sin_tarea` · la obra de otra casa sin nada que hacer (P1051; §17; orden fijo)
+1. «En la obra de {los_de} no hay en qué ayudar: {motivo_obra}.»
+2. «Vuelves a lo tuyo.»
+
+### `motivo_obra` · `{motivo_obra}` (P1051; §17; orden fijo: material, acabada, oficio, parada)
+1. «falta {material}»
+2. «ya la han acabado»
+3. «lo que queda pide más oficio»
+4. «hoy no se trabaja en ella»
+
 ## 15. Tras la QA 2 de M2 (`conversacion.md` §12.13; Iria, 19-12-2026)
 
 Las respuestas de P971, P973 y Q2-3 van en su tema (1, 2, 3 y 4, «Respuestas del jugador»); las plantillas 4d, 4e y 4f ganan la marca `de_la_casa` y textos «ajena», y 2a dos textos sin detalle de testigo. Aquí va lo que no es de una plantilla. **Nada de esta sección lo lee aún el generador:** cuando Antía lo programe, pasa a §14 (claves nuevas en `RHYTHM_KEYS`) o al script.
@@ -1157,7 +1246,7 @@ Claves nuevas de ritmo (propuestas): `velada_casa_obra`. Quien habla es de tu ca
 ### 15.4 P976 · la línea del alba y su pista
 
 `{a_donde}` es hueco nuevo (a dónde dijiste que irías, con preposición: «a ver a Condisa», «a la obra de los de Adronus», «a {lugar} a por {material}», «a por leña»); `{orden}`, la actividad que escribe el jugador («acarrear»). Uso `{a_donde}` y no «le dijiste a {persona}» porque con P971 el compromiso es con la casa del hecho, no con quien te lo contó: «le dijiste a Veroblius que irías» y «Vas con Veroblius» serían falsos si a quien vas a ver es Condisa.
-Sustituyen a las dos de `aviso_alba` (§14) cuando Antía tenga los huecos; mientras, §14 sigue como está.
+Sustituyen a las dos de `aviso_alba` (§14) cuando Antía tenga los huecos (hecho el 19-12-2026: en §14 como `aviso_alba_p976`, `aviso_alba_cambio` y `pista_alba`; `aviso_alba` queda sin uso).
 
 `aviso_alba` (P976):
 1. «Hoy te toca {tarea}, pero dijiste que irías {a_donde}.»
@@ -1190,7 +1279,7 @@ Sustituyen a las dos de `aviso_alba` (§14) cuando Antía tenga los huecos; mien
 
 ## 17. Las visitas y la obra de otra casa (`conversacion.md` §12.14; P1046–P1051; Iria, 19-12-2026)
 
-Mismas reglas de §0. **El generador no lo lee aún:** `parse_rhythm` solo admite las claves de `RHYTHM_KEYS` en §14 y pararía con una clave desconocida; cuando Antía lo programe, pasa a §14 con sus claves (nombres propuestos) y los huecos nuevos `{donde}` y `{motivo_obra}`. Las líneas de plan, llegada, en balde y obra son **voz del juego** (§1 de la guía): no las dice nadie del castro. Las gracias, sí. Certeza en `conversacion.md` §12.14, al final.
+Mismas reglas de §0. **Pasadas a §14 por Antía (19-12-2026)** con estas mismas claves; el generador lee las de §14 (si se cambia una, cambiarla allí). Las líneas de plan, llegada, en balde y obra son **voz del juego** (§1 de la guía): no las dice nadie del castro. Las gracias, sí. Certeza en `conversacion.md` §12.14, al final.
 
 ### `visita_plan` · la línea del plan del día (P1050)
 1. «Velada: a casa de {los_de}, a ver a {persona}.»
