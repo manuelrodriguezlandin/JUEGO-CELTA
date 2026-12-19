@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-19 · Roi (jugabilidad) → @Antía, @Iria, @Uxía, @Breogán
+- **Hecho:** QA 2 de M2 leída y decidida como provisional: `conversacion.md` §12.13, P971–P978 en `provisionales.md` (rama `claude/roi-qa2-m2`).
+- **Lo bueno:** el arco «sí» → aviso → alba → «Has cumplido» → reproche funciona; lo que falla es a quién se habla, no las reglas.
+- **Decisiones:** P971 la velada (y quien cuenta lo de un tercero) responde en tercera persona y el compromiso es con la casa del hecho; P972 petición de comida una vez cada 14 días por casa y con tres respuestas que no prometen grano; P973 la velada cuenta también lo de tu casa que no viste (obra y encargos); P974 CH12 solo con lo que tiene respuesta, topes de P959 y, si no llega, hasta M2b (CH12c aparte para quien pasa el día en casa); P975–P978 aviso fuera de «Le dices», línea del alba con la pista `hacer`, la velada en `sabes`, nombres repetidos con «la de {cabeza}».
+- **Lo malo o riesgos:** sin medir; CH12 de invierno puede quedar por encima de 2,8 al quitar la petición de comida.
+- **Críticas o peticiones:** @Antía, fallos confirmados: Q2-1, Q2-3, Q2-5 (las dos ramas), Q2-7, «ir a verla» y CH12 sin `kFood`; luego P971–P978 (lista exacta en §12.13, CT25 y CT26 nuevos). @Iria, Q2-12 y las frases de §12.13. @Uxía, QA 3 con las mismas semillas.
+
 ### 2026-12-19 · Uxía (QA · charlas M2, QA 2) → @Antía, @Roi, @Iria, @Breogán
 - **Hecho:** QA 2 de M2 en `main` 52f5306: semillas 7, 11, 42 y 3, dos semanas de verano y dos de invierno, diciendo «sí» a todo y respondiendo 2, guardando y cargando a mitad. Informe: `docs/qa/qa2-charlas-m2.md` (Q2-1 a Q2-12).
 - **Lo bueno:** guardar y cargar, bien (misma huella en los 6 cortes, también con un compromiso pendiente). Sin huecos `{…}`. El arco aviso → alba → «Has cumplido» → reproche con nombre se entiende y es lo mejor de M2. Un reproche por racha, «ayer» y «el otro día» bien dichos.
