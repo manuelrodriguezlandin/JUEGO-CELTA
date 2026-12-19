@@ -216,6 +216,27 @@ Opciones del paso 1: `-SinCompilar` (si ya compilaste), `-Modo commandlet` o `-M
 | 2 | Cilindros flotando o enterrados | Apunta dónde (croa, anillo de lugares, Alto do Castro) y la línea `rayos:` del paso 1 |
 
 
+### 3.7 ⏳ Que el PC no pida permiso por cada orden del estudio (el director, 2 minutos; 19-12-2026)
+El director dio permiso para todo el 19-12 («os doy todos los permisos, no necesitáis que apruebe nada»). El PC no deja que la sesión de la nube cambie sus ajustes de Claude Code, así que este archivo tiene que crearlo el director en el PC:
+1. Abre el **Bloc de notas**.
+2. Pega este texto tal cual:
+   ```json
+   {
+     "permissions": {
+       "allow": ["PowerShell", "Bash", "Read", "Edit", "Write", "Glob", "Grep"]
+     }
+   }
+   ```
+3. Elige **Archivo → Guardar como**.
+   - En «Tipo», elige **Todos los archivos (\*.\*)**.
+   - En «Codificación», elige **UTF-8**.
+   - En «Nombre», escribe: `C:\Users\javie\Desktop\Lethes\.claude\settings.local.json`
+4. Cierra la sesión de Remote Control del PC y vuelve a abrirla, para que lea el archivo.
+
+Con este archivo, el estudio puede ejecutar cualquier orden en la carpeta Lethes sin preguntar. El archivo no se sube a GitHub, porque ya está en `.git/info/exclude` del PC. Para volver a aprobar cada orden, basta con borrarlo.
+
+**Que el PC no se suspenda:** hecho por el estudio el 19-12 con `powercfg /change standby-timeout-ac 0`: enchufado ya no se suspende nunca (antes, a los 15 min). La pantalla se sigue apagando a los 5 min, y eso no para el PC. Para volver a lo de antes: `powercfg /change standby-timeout-ac 15`. Sí hay que dejar abierta la aplicación de Claude con Remote Control.
+
 ## 4. 💤 Leer fuentes que la nube no puede abrir (para una sesión de Claude Code en el PC)
 
 Desde la nube, Dialnet, CORE, OJS de la Universitat de València, Minerva (USC) y PubMed Central **cortan la conexión o devuelven 403** a los accesos automáticos aunque la red del entorno los permite (comprobado el 9-12-2026). Digital.CSIC sí funciona desde el 11-12-2026 (se descargaron las memorias *TAPA* 29 y 37). La base epigráfica de Heidelberg (EDH) está permitida en la red, pero su protección contra robots bloquea las descargas automáticas: sus fichas hay que leerlas desde el PC. Persée y Wikipedia sí responden. Por eso muchas fuentes de `docs/historia/` solo se han comprobado por su registro o resumen y en `data/fuentes.json` figuran con `"verificada": false`.
