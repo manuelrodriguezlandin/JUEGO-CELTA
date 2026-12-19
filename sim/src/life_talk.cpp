@@ -1518,7 +1518,7 @@ void LifeSystem::settle_talks(World& world) {
             }
             pr->warned = promise_leaves(world, *pr);  // P961: what the warning said, kept
             promises_.push_back(*pr);
-            world.record_event(event_kind::kPromise, led_, line.who, promise_value(*pr, promise_state::kOpen));
+            world.record_event(event_kind::kPromise, led_, pr->with, promise_value(*pr, promise_state::kOpen));  // P971: with the house of the fact
             effect = talk_effect::kPromise;
         };
         const auto trust = [&](std::int32_t d, std::uint32_t cause) {

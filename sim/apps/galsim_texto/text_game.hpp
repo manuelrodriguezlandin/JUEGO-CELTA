@@ -466,8 +466,23 @@ private:
     std::string talk_answer_words(const LifeSystem::TalkLine& line, std::size_t answer) const;
     std::string talk_reply(const LifeSystem::TalkLine& line, std::size_t answer) const;
     std::string talk_words(const LifeSystem::TalkLine& line, std::size_t number, bool cuts) const;
-    // P966: the dawn lines of the day lived («Hoy te toca la siega: si vas con …, la dejas.»).
+    // P966, P976: the dawn lines of the day lived («Hoy te toca la siega, pero dijiste que irías a
+    // ver a Condisa.» and the hint below it).
     std::vector<std::string> dawn_lines() const;
+    // §12.13-§12.14 (visit_text.cpp): P978, a name as it is said, with whose it is when two
+    // living people of the castro share it; the visit (P1046-P1050) and the work of another
+    // house (P1051) in words; the request for food and its answers (P972).
+    std::string said_name(PersonId id) const;
+    std::string visit_plan_line() const;
+    std::vector<std::string> visit_evening_lines() const;
+    std::string visit_thanks_words(const LifeSystem::Approach& a) const;
+    std::string visit_state_words() const;  // --pruebas
+    std::vector<std::string> work_no_task_lines() const;
+    std::string food_answers_words() const;
+    bool food_answer_command(std::size_t answer, std::ostream& out);
+    // P971: the answers of a chat by who speaks; P975: «(dejarás …)» only in the list.
+    std::string talk_answer_words(const LifeSystem::TalkLine& line, std::size_t answer, bool warning) const;
+    std::string promise_warning(const LifeSystem::TalkLine& line, std::size_t answer) const;
     bool talk_command(std::span<const std::string_view> rest, std::ostream& out);
     void show_known(std::ostream& out) const;
     std::string name_of(PersonId id) const;

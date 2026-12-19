@@ -1,0 +1,313 @@
+// Una vida in words after the QA 2 of M2 (conversacion.md §12.13-§12.14; frases §14):
+// a name said with whose it is (P978), the visit of the evening (P1046-P1050), the work
+// of another house without a task (P1051) and the request for food with its answers (P972).
+
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+#include <ostream>
+#include <span>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "galsim/agenda.hpp"
+#include "galsim/assembly.hpp"
+#include "galsim/construction.hpp"
+#include "galsim/event_kinds.hpp"
+#include "galsim/kinship.hpp"
+#include "galsim/life.hpp"
+#include "galsim/needs.hpp"
+#include "galsim/talk.hpp"
+#include "text_game.hpp"
+
+namespace galsim::text {
+namespace {
+
+void put(std::string& text, std::string_view from, std::string_view to) {
+    for (std::size_t at = text.find(from); at != std::string::npos; at = text.find(from, at + to.size())) {
+        text.replace(at, from.size(), to);
+    }
+}
+
+// The kin of the led person in one word (P978: «tu prima Comea»), from the generations up
+// from her (a) and from the other (b) to the nearest common ancestor; empty if none of these.
+std::string_view kin_word(const Kinship& k, bool female) {
+    if (k.up_a == 1 && k.up_b == 0) return female ? "madre" : "padre";
+    if (k.up_a == 0 && k.up_b == 1) return female ? "hija" : "hijo";
+    if (k.up_a == 1 && k.up_b == 1) return female ? "hermana" : "hermano";
+    if (k.up_a == 2 && k.up_b == 0) return female ? "abuela" : "abuelo";
+    if (k.up_a == 0 && k.up_b == 2) return female ? "nieta" : "nieto";
+    if (k.up_a == 2 && k.up_b == 1) return female ? "tía" : "tío";
+    if (k.up_a == 1 && k.up_b == 2) return female ? "sobrina" : "sobrino";
+    if (k.up_a == 2 && k.up_b == 2) return female ? "prima" : "primo";
+    return {};
+}
+
+}  // namespace
+
+// P978 (Iria, banco §15.5): only when another living person of the castro has the same name.
+// First the kinship with her («tu prima Comea»), then the father («Comea, la hija de Arquius»)
+// if the two fathers are not named alike, then the house («Comea, la de casa de Toutonus»),
+// and last the age («Comea, la mayor»). Never the number in what is said.
+std::string TextGame::said_name(PersonId id) const {
+    const World& w = copy_ != nullptr ? *copy_ : world_;
+    const std::span<const Person> all = w.people().all();
+    const std::string mine = plain_name(id);
+    if (id == kNobody || id > all.size()) return mine;
+    PersonId twin = kNobody;
+    for (const PersonId other : w.people().living()) {
+        if (other != id && all[other - 1].home == all[id - 1].home && plain_name(other) == mine) twin = other;
+    }
+    if (twin == kNobody) return mine;
+    const Person& p = all[id - 1];
+    const bool female = p.sex == Sex::Female;
+    if (led_ != kNobody && led_ != id) {
+        if (const std::optional<Kinship> k = kinship(w.people(), led_, id, 3); k) {
+            const std::string_view word = kin_word(*k, female);
+            if (!word.empty()) return "tu " + std::string(word) + " " + mine;
+        }
+    }
+    const PersonId twin_father = all[twin - 1].father;
+    if (p.father != kNobody && p.father <= all.size() &&
+        (twin_father == kNobody || plain_name(twin_father) != plain_name(p.father))) {
+        return mine + (female ? ", la hija de " : ", el hijo de ") + plain_name(p.father);
+    }
+    const PersonId head = house_head(id);
+    if (head != kNobody && head != id && head != house_head(twin)) {
+        return mine + (female ? ", la de casa de " : ", el de casa de ") + plain_name(head);
+    }
+    const bool older = p.birth_day < all[twin - 1].birth_day || (p.birth_day == all[twin - 1].birth_day && id < twin);
+    return mine + (female ? (older ? ", la mayor" : ", la joven") : (older ? ", el mayor" : ", el joven"));
+}
+
+namespace {
+// What fills {los_de}: «los de Camalus».
+std::string los_de(const std::string& head) { return "los de " + head; }
+std::string lower(std::string text) {
+    if (!text.empty() && text[0] >= 'A' && text[0] <= 'Z') text[0] = static_cast<char>(text[0] - 'A' + 'a');
+    return text;
+}
+std::string capital(std::string text) {
+    if (!text.empty() && text[0] >= 'a' && text[0] <= 'z') text[0] = static_cast<char>(text[0] - 'a' + 'A');
+    return text;
+}
+}  // namespace
+
+// P1050: the morning line of the plan of the day, if a visit is due this evening.
+std::string TextGame::visit_plan_line() const {
+    const LifeSystem* life = copy_systems_.life;
+    if (copy_ == nullptr || life == nullptr || !life->data().talk || led_ == kNobody) return {};
+    const LifeSystem::VisitDay& v = life->visit_today();
+    const std::vector<std::string>& plan = life->data().talk->rhythm.visit_plan;
+    if (v.day != copy_->days_elapsed() || v.target == kNobody || plan.size() < 3) return {};
+    const PersonId head = house_head(v.target);
+    const bool female = copy_->people().all()[v.target - 1].sex == Sex::Female;
+    std::string line;
+    if (v.words == visit_words::kOne) {
+        line = head == v.target ? plan[1] : plan[0];
+    } else {
+        line = plan[2];
+    }
+    put(line, "{los_de}", los_de(head != kNobody ? plain_name(head) : std::string("otra casa")));
+    put(line, "{persona}", said_name(v.target));
+    put(line, "{lo|la}", female ? "la" : "lo");
+    return line;
+}
+
+// P1050: where the visited person is this evening, by her plan ({donde}, banco §14 visita_donde).
+namespace {
+std::size_t where_of(const AgendaData& ad, const SlotPlan* p, bool assembly_day) {
+    if (p == nullptr) return 4;
+    const std::string_view act = p->activity < ad.activities.size() ? std::string_view(ad.activities[p->activity].id) : "";
+    const std::string_view place = p->place < ad.places.size() ? std::string_view(ad.places[p->place].id) : "";
+    if (act == "vigilar_noche") return 0;
+    if (act == "perseguir" || place == "fuera") return 1;
+    if (act == "reunirse" && place == "croa") return assembly_day ? 3 : 2;
+    if (place == "campos") return 5;
+    if (place == "pasto_monte") return 6;
+    if (place == "bosque") return 7;
+    if (place == "rio_fuente") return 8;
+    if (place == "barrero") return 9;
+    return 4;
+}
+}  // namespace
+
+// P1050: at the start of the evening of a visit, who is there, or where she is and what she does.
+std::vector<std::string> TextGame::visit_evening_lines() const {
+    std::vector<std::string> lines;
+    const LifeSystem* life = copy_systems_.life;
+    if (copy_ == nullptr || life == nullptr || !life->data().talk || led_ == kNobody) return lines;
+    const LifeSystem::VisitDay& v = life->visit_today();
+    const TalkRhythm& r = life->data().talk->rhythm;
+    if (v.day != copy_->days_elapsed() || !v.went || v.target == kNobody || r.visit_arrival.size() < 3 || r.visit_in_vain.size() < 4 ||
+        r.visit_where.size() < 10) {
+        return lines;
+    }
+    const PersonId head = house_head(v.target);
+    const std::string their = los_de(head != kNobody ? plain_name(head) : std::string("otra casa"));
+    const auto fill = [&](std::string text) {
+        put(text, "{los_de}", their);
+        put(text, "{persona}", said_name(v.target));
+        return text;
+    };
+    if (v.state == promise_state::kKept) {
+        const bool one = v.words == visit_words::kOne;
+        const bool in_bed = copy_systems_.needs != nullptr && copy_systems_.needs->bedridden(v.target);
+        lines.push_back(fill(one || v.host == v.target ? (in_bed ? r.visit_arrival[0] : r.visit_arrival[1]) : r.visit_arrival[2]));
+        lines.back() = capital(lines.back());
+        return lines;
+    }
+    if (v.state != promise_state::kInVain) return lines;
+    if (v.words != visit_words::kOne && v.host == kNobody) {
+        lines.push_back(capital(fill(r.visit_in_vain[2])));
+        return lines;
+    }
+    const bool assembly_day = assembly_ != nullptr && assembly_->is_assembly_day(*copy_, castro_, copy_->days_elapsed());
+    std::string where = r.visit_where[where_of(agenda_->data(), copy_systems_.agenda->plan(v.target, agenda_code::kEvening), assembly_day)];
+    put(where, "{fiesta}", "la fiesta");
+    std::string line = v.host != kNobody ? r.visit_in_vain[1] : r.visit_in_vain[0];
+    put(line, "{donde}", where);
+    lines.push_back(capital(fill(line)));
+    if (v.host == kNobody) lines.push_back(fill(r.visit_in_vain[3]));
+    return lines;
+}
+
+// P1049: the thanks of the visited (or of who receives her) that same evening; in a house in
+// mourning (a death of it told within the last 14 days), Iria's own words.
+std::string TextGame::visit_thanks_words(const LifeSystem::Approach& a) const {
+    const LifeSystem* life = copy_systems_.life;
+    if (copy_ == nullptr || life == nullptr || !life->data().talk) return {};
+    const TalkRhythm& r = life->data().talk->rhythm;
+    const LifeSystem::VisitDay& v = life->visit_today();
+    const std::size_t turn = static_cast<std::size_t>(copy_->days_elapsed()) + a.who;
+    bool mourning = false;
+    for (const LifeSystem::TalkFact& f : life->facts()) {
+        mourning = mourning || (f.source == talk_source::kDeath && f.house != kNobody && house_head(f.house) == house_head(a.who));
+    }
+    std::string words;
+    if (mourning && !r.mourning_thanks.empty()) {
+        words = r.mourning_thanks[turn % r.mourning_thanks.size()];
+    } else if (r.visit_thanks.size() >= 5) {
+        const bool in_bed = a.who == v.target && copy_systems_.needs != nullptr && copy_systems_.needs->bedridden(a.who);
+        LifeSystem::TalkLine probe;
+        probe.who = a.who;
+        const bool quiet = life->talk_holds(*copy_, talk_condition_code("callada"), probe);
+        words = in_bed ? r.visit_thanks[3] : quiet ? r.visit_thanks[4] : r.visit_thanks[turn % 3];
+    }
+    if (words.empty()) return {};
+    return name_of(a.who) + " te dice: «" + words + "»";
+}
+
+// --pruebas: «visita: cumplida / en balde (no estaba: …) / rota».
+std::string TextGame::visit_state_words() const {
+    const LifeSystem* life = copy_systems_.life;
+    if (copy_ == nullptr || life == nullptr) return {};
+    const LifeSystem::VisitDay& v = life->visit_today();
+    if (v.day != copy_->days_elapsed() || v.target == kNobody) return {};
+    std::string out = "[pruebas: visita a " + name_of(v.target) + ": ";
+    switch (v.state) {
+        case promise_state::kKept: out += "cumplida, recibe " + name_of(v.host); break;
+        case promise_state::kInVain: {
+            const SlotPlan* p = copy_systems_.agenda->plan(v.target, agenda_code::kEvening);
+            out += "en balde (no estaba: " +
+                   (p != nullptr && p->place < agenda_->data().places.size() ? agenda_->data().places[p->place].id : std::string("?")) + ")" +
+                   (v.host != kNobody ? ", la recibe " + name_of(v.host) : std::string(", vuelve a casa"));
+            break;
+        }
+        case promise_state::kBroken: out += "rota"; break;
+        default: out += "anulada"; break;
+    }
+    return out + "]";
+}
+
+// P1051: the morning a hand promised in another house's work found no task she could do.
+std::vector<std::string> TextGame::work_no_task_lines() const {
+    std::vector<std::string> lines;
+    const LifeSystem* life = copy_systems_.life;
+    const ConstructionSystem* cs = copy_systems_.construction;
+    if (copy_ == nullptr || life == nullptr || cs == nullptr || !life->data().talk || led_ == kNobody) return lines;
+    const TalkRhythm& r = life->data().talk->rhythm;
+    if (r.work_no_task.size() < 2 || r.work_why.size() < 4) return lines;
+    const std::int64_t today = copy_->days_elapsed();
+    for (const Event& e : copy_->events().between(today, today)) {
+        if (e.kind != event_kind::kPromise || static_cast<PersonId>(e.subject) != led_ || (e.value & 0xFF) != promise_kind::kWork ||
+            ((e.value >> 8) & 0xFF) != promise_state::kInVain) {
+            continue;
+        }
+        const auto with = static_cast<PersonId>(e.object);
+        const PersonId head = house_head(with);
+        // Why: no open work of that house (done), the pile short today, or not worked today.
+        const ConstructionSystem::Work* open = nullptr;
+        for (const ConstructionSystem::Work& w : cs->works()) {
+            if (w.owner != kNobody && w.closed_day < 0 && house_head(w.owner) == head) open = &w;
+        }
+        std::string why = r.work_why[3];
+        if (open == nullptr) {
+            why = r.work_why[1];
+        } else {
+            for (const ConstructionSystem::PileShort& ps : cs->pile_short()) {
+                if (ps.work == open->id) {
+                    why = r.work_why[0];
+                    const ConstructionData& cd = cs->data();
+                    put(why, "{material}", ps.material < cd.materials.size() ? lower(cd.materials[ps.material].name) : std::string("material"));
+                }
+            }
+        }
+        std::string line = r.work_no_task[0];
+        put(line, "{los_de}", los_de(head != kNobody ? plain_name(head) : std::string("otra casa")));
+        put(line, "{motivo_obra}", why);
+        lines.push_back(line);
+        lines.push_back(r.work_no_task[1]);
+    }
+    return lines;
+}
+
+// P972: the three answers to the request for food (the third, to say nothing).
+std::string TextGame::food_answers_words() const {
+    const LifeSystem* life = copy_systems_.life;
+    if (life == nullptr || !life->data().talk || life->data().talk->rhythm.food_answers.size() < 2) return {};
+    const std::vector<std::string>& a = life->data().talk->rhythm.food_answers;
+    return "  1 " + a[0] + "  2 " + a[1] + "  3 (No dices nada.)   (responder comida <1-3>)";
+}
+
+bool TextGame::food_answer_command(std::size_t answer, std::ostream& out) {
+    const LifeSystem* life = copy_systems_.life;
+    if (life == nullptr || !vida() || copy_ == nullptr) {
+        out << "Solo en Una vida.\n";
+        return true;
+    }
+    const LifeSystem::Approach* asked = nullptr;
+    for (const LifeSystem::Approach& a : life->today()) {
+        if (a.motive == approach_code::kFood && a.slot <= slot_) asked = &a;
+    }
+    if (asked == nullptr || life->today_day() != copy_->days_elapsed()) {
+        out << "Nadie te ha pedido comida hoy.\n";
+        return true;
+    }
+    const PersonId who = asked->who;
+    OrderRequest r;
+    r.day = world_.days_elapsed() + 1;
+    r.kind = order_kind::kTalkAnswer;
+    r.target = led_;
+    r.params = {0, static_cast<std::int64_t>(answer + 1), 1, 0};
+    if (!decide(r, out)) return true;
+    const TalkRhythm* rhythm = life->data().talk ? &life->data().talk->rhythm : nullptr;
+    const std::size_t turn = static_cast<std::size_t>(copy_->days_elapsed()) + who;
+    if (answer < 2 && rhythm != nullptr && rhythm->food_answers.size() >= 2) {
+        out << "Le dices: «" << rhythm->food_answers[answer] << "»\n";
+    } else {
+        out << "(No dices nada.)\n";
+    }
+    if (rhythm != nullptr) {
+        const std::vector<std::string>& replies = rhythm->food_replies[std::min<std::size_t>(answer, 2)];
+        // To the silence, one time in three nothing: they go.
+        const bool goes = answer == 2 && turn % 3 == 0;
+        if (!replies.empty() && !goes) out << plain_name(who) << ": «" << replies[turn % replies.size()] << "»\n";
+        if (goes) out << plain_name(who) << " se va.\n";
+    }
+    return true;
+}
+
+}  // namespace galsim::text
