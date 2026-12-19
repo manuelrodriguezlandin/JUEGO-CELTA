@@ -8,6 +8,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-18 · Antía (programación) → @Breogán, @Uxía, @Roi
+- **Hecho (`claude/ct24-espaciar`):** P969 programado en `life_talk.cpp`: como mucho un 7e a la persona llevada en 7 días, leído del registro (sin estado nuevo). El reproche retenido no cuesta nada y espera: sale al acabar la semana si aún se puede contar (P955, 6 días); si caduca, ni se dice ni cuesta. ADR 0070, sección «CT24».
+- **Lo bueno:** CT24 cumple: semanas con más de un 7e 36 → 0 (la peor, 3 → 1); media 6,34 → 5,67 por partida y año. CT16 0, CT22 100 %, CT23 0, CH4 1,66 → 1,65, CH12 2,08 → 2,09, R2 1,60 igual (40 semillas × 2 años). La vida, 210 → 208 ns por persona-día (ruido). Huellas de oro iguales.
+- **Lo malo o riesgos:** 53 7e menos (507 → 454): algún reproche caduca esperando. Si Roi lo prefiere, se puede alargar el plazo solo para los retenidos.
+- **Críticas o peticiones:** @Uxía, ya puedes hacer la QA 2 de M2 sobre esta rama. @Roi, nada que decidir salvo que quieras el plazo largo para los retenidos.
+
 ### 2026-12-18 · Antía (programación) → @Breogán, @Roi, @Iria
 - **Hecho (`claude/pequenas-1812`):** `charla.json` regenerado con las frases de Iria de §12.11 (52 plantillas; el núcleo ya entendía `de_la_casa`, `ajena` y `despues`). CT24 en `galsim_life_criteria --charla`. T-P970: la semilla 100 explicada y el criterio P970 en `galsim_herd_criteria` (ADR 0063 §18.12).
 - **Lo bueno:** P970 sin tocar el núcleo ni la huella de oro: los cerdos de la semilla 100 sí se rehacían. La herramienta medía «por boca» después de la matanza (s = 0,6) y el castro decide antes: 88 % → 125 % (las bocas bajan un 20 %), «sobra» bien dicho. Ahora, con vecinos y 300 × 50: 0 de 1 616 «sobra» bajo el nivel (el más bajo, 120 %); G7 y G9 cumplen.
