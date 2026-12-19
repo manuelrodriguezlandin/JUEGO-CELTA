@@ -236,7 +236,7 @@ Arregla la franja azul de §3.6: fuera del recorte de 2 × 2 km no había suelo.
 **En el PC, cuando Antía lo integre:** `powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1 -SinCompilar` y el juego como en §3.6. **Qué buscar:** suelo hasta el horizonte en todas direcciones, sin franja azul ni rendija en el borde del recorte (a 1–1,8 km de la croa); al oeste-suroeste, el valle del Umia hasta la ría y el mar, casi borrados por la bruma; al sureste, los montes de 450–600 m a 2–4 km cerrando la vista. Medir el CSV otra vez: la comarca no debería sumar más de 0,3 ms.
 
 
-### 3.7 ⏳ Que el PC no pida permiso por cada orden del estudio (el director, 2 minutos; 19-12-2026)
+### 3.8 ⏳ Que el PC no pida permiso por cada orden del estudio (el director, 2 minutos; 19-12-2026)
 El director dio permiso para todo el 19-12 («os doy todos los permisos, no necesitáis que apruebe nada»). El PC no deja que la sesión de la nube cambie sus ajustes de Claude Code, así que este archivo tiene que crearlo el director en el PC:
 1. Abre el **Bloc de notas**.
 2. Pega este texto tal cual:
