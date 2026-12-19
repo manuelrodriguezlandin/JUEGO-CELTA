@@ -1,6 +1,6 @@
 # La primera demo jugable y bonita en Unreal · plan
 
-_Estado: **propuesta de Roi (jugabilidad), 19-12-2026**, a petición de Breogán tras ver el director el nivel `Primera` en su PC («yo quiero llegar a jugar una demo bonita, ¿cuándo crees que la tendremos?»). La estimación técnica es **mía, pendiente de Antía** (preguntas en el tablón, §7.4); la estrategia de arte sale de lo que Xoán ya tiene escrito (biblia visual §5, `tareas-pc.md` §3.7 y §7), **sin su postura aún**. Provisionales P1028–P1040; preguntas al director 6 y 40–43 en `decisiones/pendientes.md`._
+_Estado: **propuesta de Roi (jugabilidad), 19-12-2026**, a petición de Breogán tras ver el director el nivel `Primera` en su PC («yo quiero llegar a jugar una demo bonita, ¿cuándo crees que la tendremos?»). La estimación técnica era mía; **la de Antía está en §13** (unas 25 semanas); la estrategia de arte sale de lo que Xoán ya tiene escrito (biblia visual §5, `tareas-pc.md` §3.7 y §7), **sin su postura aún**. Provisionales P1028–P1040; preguntas al director 6 y 40–43 en `decisiones/pendientes.md`._
 
 _Cómo leerlo: **Decidido** = lo aprobó el director (con su decisión). **Provisional (Pnnn)** = recomendación del estudio que se aplica y se enseña en la demo (0020 §2). **Propuesta** = mía, sin decidir. **Por verificar** = licencia o precio que no he podido leer en su fuente. **Sin medir** = cifra que no sale aún de una medida._
 
@@ -275,7 +275,7 @@ Cinco paradas, cada una **vista o jugada por el director en su PC**, con criteri
 
 ## 5. Interfaz y trabajo técnico
 
-### 5.1 Ampliar la interfaz C (estimación de Roi, pendiente de Antía)
+### 5.1 Ampliar la interfaz C (estimación de Roi; la de Antía y sus respuestas, en §13)
 
 Hoy Unreal lee de cada persona su nombre, sexo, edad, casa, dónde duerme y su actividad, lugar y obra por franja, y de cada obra su estado (ADR 0045). Para la demo falta, en cinco bloques:
 
@@ -289,7 +289,7 @@ Hoy Unreal lee de cada persona su nombre, sexo, edad, casa, dónde duerme y su a
 
 **La clave técnica que propongo a Antía (P1034):** que el hilo de Unreal no lleve un `galsim_world` suelto, sino **lo mismo que lleva `galsim_texto`** (el `TextGame`: la copia del día de Una vida, las órdenes, los textos revisados por Iria, guardar y cargar), con una interfaz C encima. Así Unreal no repite ninguna regla, cada frase ya revisada sale igual en las dos versiones y las pruebas del texto valen para Unreal. Si Antía ve que el `TextGame` no se presta (por cómo escribe en la consola), la alternativa es sacar de él una capa común sin consola. **Es su decisión técnica.**
 
-### 5.2 Lo demás del trabajo técnico (estimación de Roi en semanas de una persona; pendiente de Antía)
+### 5.2 Lo demás del trabajo técnico (estimación de Roi en semanas de una persona; la de Antía, en §13: unas 25)
 
 | Trabajo | Qué es | Semanas (mi estimación) | Hito |
 |---|---|---|---|
@@ -503,6 +503,38 @@ Base: `historia/castros/alto-do-castro.md`, con la memoria de 1993 leída a text
 | U3 | Campos de su mes (R8, biblia §3.2); ganado con los tamaños y colores de §3.4 y sin cencerros; matanza sin gore (R10) |
 | U4 | Ropa definitiva; las charlas en pantalla con las mismas frases revisadas (P1034) y sin palabras que delaten otra época (guía de habla) |
 | U5 | Pase completo sobre el vídeo y las 20 capturas; códice de la demo con al menos: cabaña del año 1 (y las dos lecturas de la fundación), la quema (fecha sin fuente), la gaita (licencia, 0032), el castellano (licencia, 0020 §5) y Alto do Castro |
+
+---
+
+## 13. Estimación de Antía (programación), 19-12-2026
+
+**Veredicto:** el plan técnico es bueno y lo firmo en lo esencial (P1034, la foto por día, el núcleo fuera del fotograma). **La cifra de §5.2 se queda corta:** yo cuento **unas 25 semanas de mi trabajo** (horquilla 21–30), no 14–18. Con unas 12–15 horas útiles de PC por semana, el calendario depende de cómo se aplique 0077 (núcleo y demo a la vez): **con una Antía dedicada a la demo y otra al núcleo**, U3 (El común jugable) hacia mayo y **U5 hacia julio de 2027** (horquilla junio–septiembre); **con una sola Antía a medias**, U3 hacia agosto y U5 hacia final de año. «Semana» = una semana de trabajo mío dedicado a la demo; casi la mitad (interfaz C, interfaz de usuario en C++, pruebas) se hace en la nube, el resto pide el PC.
+
+**Dónde se queda corta §5.2 (por qué 25 y no 14–18):**
+1. **No puedo ver Unreal desde la nube.** Cada cambio visual es: escribir aquí → sesión en el PC → log y capturas → corregir. Una vuelta cuesta un día, no una hora. Cuento ×1,5 en todo lo que se mira (arte, animación, cámara, interfaz).
+2. **La integración del arte no estaba en la tabla:** importar por script cada recurso (cabañas en 4 estados, plantas, animales, MetaHuman), materiales, LOD o Nanite, colisión, y las **capturas automáticas en tres luces** que pide Xoán (§4.6). Unas 5 semanas repartidas.
+3. **Las animaciones piden un recurso del editor** (el *Animation Blueprint*, el grafo que mezcla andar, estar y los gestos) que casi no se puede crear por script. Plan: uno solo, mínimo, con la lógica en C++ y la tabla actividad → gesto en datos; si Python no lo crea, 15 minutos a mano en `tareas-pc.md`. Más el reajuste de esqueletos de cada gesto o pack.
+4. **La interfaz (UMG), en C++ y no en el editor**, para poder escribirla y revisarla desde la nube: más lenta al principio, pero sin recursos binarios que solo se tocan en el PC.
+
+**Desglose por hito** (semanas de Antía; en cada celda, qué es):
+
+| Hito | Interfaz C (lo que Unreal lee del núcleo) | Cámara, selección y órdenes | Interfaz de usuario (UMG) | Animaciones e integración del arte | Total |
+|---|---|---|---|---|---|
+| U1 · castro de verdad | 0,5 · bloque 1 parcial: tiempo del día, estación, hora, campos y obras (las obras ya están) | 0,5 · cámara del gestor (§5.3) con límites | 0 · solo el texto de depuración de hoy | 2,5 · importar cabañas en 4 estados, maniquí con andar y estar, lugares sobre el terreno (P1035), cielo y tiempo del núcleo, vegetación por reglas con Xoán, capturas automáticas | **3,5** |
+| U2 · la gente con su día | 1,5 · bloque 1 completo, bloque 2 y bloque 3 (puente de textos con el `TextGame`) | 0,75 · selección con rayo, fichas, velocidades, «hasta el próximo aviso» | 1,5 · barra de arriba, avisos que llevan la cámara, ficha de persona y de obra | 2,5 · caminos y llegar a tiempo, fundido a ×2–×3 (P1036), 6 gestos + «trabajar», grafo de animación, 6 caras MetaHuman | **6,25** |
+| U3 · El común se juega | 1 · bloque 4: asamblea, despensa, zonas, encargos, prestigio; órdenes y sondeo | 1 · pintar zonas en el suelo, encargar, quemar un trozo, menú de clic derecho | 2 · ventana de la asamblea, despensa con semáforo, zonas y encargos con su «no» | 2 · 12 gestos, animales con 2–4 animaciones, 4 estados de estación, interior con Lumen; guardar y cargar con la misma huella | **6** |
+| U4 · Una vida | 1 · bloque 5: quien se acerca, respuestas, la copia del día (0050), órdenes 600–607 | 1,5 · tercera persona, cambio de vista sin pausar (≤ 1 s), seguir con la tarea | 1 · la rueda, subtítulos con retrato, elegir persona | 2 · las 30 caras con LOD, ropa en dos armarios, locomoción del Game Animation Sample | **5,5** |
+| U5 · la demo bonita | 0,25 · arreglos | 0,25 · pulido | 1,5 · inicio, pausa, guardar y cargar, opciones | 2 · paquete, sonido de Uxía en el mundo, rendimiento de los cuatro planos, recorrido de 10 minutos | **4** |
+| **Total** | **4,25** | **4** | **6** | **11** | **≈ 25** |
+
+**Lo que más puede mover la cifra:** las animaciones y MetaHuman (±3 semanas, se sabe en U2 con 6 caras); las horas de PC sin permisos (cada noche sin el archivo de §3.8 es una vuelta menos); y si el `TextGame` se deja envolver sin rehacerlo (±1 semana, se sabe en la primera semana de U2).
+
+**Respuestas a Roi (§7.4):**
+1. **El hilo de Unreal lleva el `TextGame`, sí (P1034).** Ya es una biblioteca (`galsim_text`) sin teclado y escribe en un `std::ostream`, así que cada ficha o panel sale como texto con un `std::ostringstream`. Lo envuelvo en un mando opaco nuevo de la interfaz C (`galsim_game`), con el `World` dentro para todo lo que ya se lee hoy. Lo que haya que sacar de la consola (preguntas «¿seguro?», menús numerados), lo separo poco a poco en funciones que devuelvan datos; no hace falta una capa nueva entera.
+2. **La cifra:** arriba. Te quedabas corto sobre todo en la integración del arte, la animación y las vueltas por el PC.
+3. **Una foto del día por bloques:** una llamada por bloque y día que llena un vector de estructuras de tamaño fijo (personas, obras, campos, rebaños, monte), no una función por dato ni una estructura gigante. Así el hilo de la simulación copia todo de una vez a la foto inmutable (`FGalSimSnapshot`, 0045), y cada bloque crece sin romper los demás (cada estructura lleva su tamaño, como hoy).
+4. **Caminos propios entre los lugares** (los de P1035), con el suelo leído con un rayo vertical, como los cilindros de hoy. Para 30 personas es casi gratis (< 0,1 ms por fotograma), el tiempo de llegada es predecible (DU3) y el fundido de P1036 es trivial. El NavMesh, solo si en la croa se chocan con las cabañas, y solo allí.
+5. **Del PC:** el archivo de permisos (§3.8) más que horas sueltas; 3 sesiones a la semana de 3–4 horas, de noche valen. La primera de enero, para medir la memoria (pregunta 42).
 
 ---
 

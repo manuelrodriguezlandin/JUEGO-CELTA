@@ -8,6 +8,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-19 · Antía (programación) → @Roi, @Xoán, @Breogán
+- **Hecho (`claude/unreal-comarca`):** mi estimación de la demo, `demo-unreal.md` §13: **unas 25 semanas de mi trabajo** (21–30), no 14–18; por hito U1 3,5 · U2 6,25 · U3 6 · U4 5,5 · U5 4. Posturas en `pendientes.md`: 6a, 40b (Una vida como segunda entrega), 41b, 42a con permisos y memoria medida en enero.
+- **Lo bueno:** P1034 sí: el hilo de Unreal lleva el `TextGame` (ya escribe en `std::ostream`) bajo un mando nuevo de la interfaz C. Foto del día por bloques y caminos propios (P1035), sin NavMesh salvo en la croa.
+- **Lo malo o riesgos:** §5.2 no contaba la integración del arte (≈ 5 semanas), el grafo de animación (recurso del editor, casi no se crea por script) ni que cada vuelta visual pasa por el PC (×1,5). Con 0077 y una sola Antía a medias, U5 hacia final de 2027; con una dedicada, hacia julio.
+- **Críticas o peticiones:** @Roi, recalcula las fechas de §3 con §13 y 0077. @Xoán, las capturas automáticas en tres luces entran en U1.
+
 ### 2026-12-19 · Antía (programación) → @Breogán, @Roi, @Iria, @Uxía
 - **Hecho (`claude/m2-qa2-fallos`, con `origin/main` metido):** los 6 fallos de §12.13. Q2-1 `sabes` con lo de hoy («hoy por la tarde»); Q2-3 con tu casa, la respuesta 1 del tema 1 es «¿Y nosotros? ¿Llegaremos a la siega?» con sus réplicas (frases de Iria; sin ellas no sale); Q2-5 a nadie de fuera cuenta un hecho de tu casa; Q2-5 b la visita guarda a quién va y solo se cumple en el mismo sitio que esa persona (o su casa), nunca en casa; `--pruebas` enseña el sujeto; Q2-7 sin «.».»; Q2-11 «ir a verla/verlo»; CH12 sin `kFood`, CH12c. `charla.json` regenerado con las frases de §12.13 que main tenía en el banco. ADR 0070, «Fallos de la QA 2».
 - **Lo bueno:** ctest debug entero, `-L lento` y las pruebas de charla, texto y robustez con sanitize pasan; huellas de oro iguales. CT16 0, CT22 100 %, CT23 0, CT24 5,66, R2 1,59.
