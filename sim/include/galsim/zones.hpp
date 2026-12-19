@@ -239,6 +239,19 @@ struct ZoneSite {
     std::uint16_t shared_with = 0;
     std::uint16_t borders = 0;
     std::uint16_t across_river = 0;
+    // The mountain (monte.md §10.7, ADR 0075; optional, defaults below): the
+    // sites it borders ("linda_con", bit s = site s, symmetric), whether it
+    // borders the roofs ("junto_casas"), is a slope ("ladera"), closes faster
+    // ("acelera": wet meadows and mountain edges), the firebreak in metres
+    // ("cortafuegos_m") and the years without work at the founding
+    // ("anios_sin_trabajo", its patches).
+    std::vector<std::string> border_ids;  // as in the file (resolved into border_sites)
+    std::uint32_t border_sites = 0;
+    bool near_houses = false;
+    bool slope = false;
+    bool accelerates = false;
+    std::int32_t firebreak_m = 0;
+    std::int32_t idle_years = 0;
 };
 
 // Where people go without a zone (by agenda place).
@@ -402,6 +415,8 @@ struct CastroZones {
     friend bool operator==(const CastroZones&, const CastroZones&) = default;
 };
 
+class MountainSystem;
+
 class ZonesSystem final : public System {
 public:
     ZonesSystem(ZonesData data, const AgendaSystem* agenda, const DemographySystem* demography);
@@ -426,6 +441,23 @@ public:
     // The command (ADR 0062): order 750 asks again and, if the "no" can be
     // commanded, sends the person for the price in prestige.
     void set_prestige(const PrestigeSystem* prestige) noexcept { prestige_ = prestige; }
+    // The mountain (ADR 0075): the walk to a site goes through its path as it
+    // was at the end of yesterday (MountainSystem::path_minutes).
+    void set_mountain(const MountainSystem* mountain) noexcept { mountain_ = mountain; }
+
+    // ---- read by the mountain the same day (derived, not saved)
+    // Who was on each site today (any slot, in a zone, an errand or where it
+    // falls: the default site of its place and kind) and how many herding
+    // slots it had. Empty for a castro without zones.
+    struct SiteDay {
+        std::uint8_t slots = 0;  // person-slots there (capped at 255)
+        std::uint16_t herd = 0;  // of them, herding (pastorear)
+    };
+    std::span<const SiteDay> site_days(SettlementId settlement) const noexcept;
+    // Where the work "where it falls" of a kind at an agenda place is counted
+    // (§10.2): the nearest site of that place that allows the kind (the lowest
+    // code on a tie); 0xFF if none.
+    std::uint8_t default_site(std::uint8_t place, std::uint8_t kind) const noexcept;
 
     // ---- read by the agenda at the start of the day
     std::span<const Zone> zones() const noexcept { return zones_; }
@@ -562,6 +594,7 @@ private:
     const AssemblySystem* assembly_ = nullptr;
     const ConstructionSystem* construction_ = nullptr;
     const PrestigeSystem* prestige_ = nullptr;
+    const MountainSystem* mountain_ = nullptr;
     std::vector<CastroZones> castros_;   // sorted by id
     std::vector<Zone> zones_;            // index = id - 1
     std::vector<Errand> errands_;        // active (and waiting), in order of arrival
@@ -569,6 +602,8 @@ private:
     std::vector<PersonId> pending_ids_;  // people with pending kcal (derived from people_)
     // Derived, not saved: the zone each person worked in each day slot today.
     std::vector<std::array<ZoneId, 2>> worked_;
+    // Derived, not saved: today's site days (castro index x site).
+    std::vector<SiteDay> site_days_;
 };
 
 }  // namespace galsim

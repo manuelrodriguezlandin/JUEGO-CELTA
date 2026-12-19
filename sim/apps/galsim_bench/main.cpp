@@ -21,6 +21,7 @@
 //   --vida       with --fundacion: Una vida (ADR 0053), someone led, to measure the life system.
 //   --mando      with --fundacion: the command of El común on (prestige, ADR 0062), as the text game.
 //   --conflictos with --fundacion: the neighbours, their thefts and the conflicts on (ADR 0063 stages 2 and 3a).
+//   --monte      with --fundacion: the mountain that comes back on (ADR 0075), as the text game.
 //   --texto      with --fundacion: what the commands «dia», «semana» and
 //                «seguir» of galsim_texto take, report included.
 //
@@ -139,6 +140,7 @@ int run(int argc, char** argv) {
     bool no_zones = false;
     bool command = false;
     bool conflicts = false;
+    bool mountain = false;
     std::string data_dir = GALSIM_DATA_DIR;
     for (int i = 1; i < argc; ++i) {
         const char* arg = argv[i];
@@ -186,6 +188,10 @@ int run(int argc, char** argv) {
             conflicts = true;
             continue;
         }
+        if (std::strcmp(arg, "--monte") == 0) {
+            mountain = true;
+            continue;
+        }
         if (i + 1 >= argc) {
             std::fprintf(stderr, "Falta el valor de %s\n", arg);
             return 2;
@@ -207,7 +213,7 @@ int run(int argc, char** argv) {
             group = std::strtoll(value, nullptr, 10);
         } else {
             std::fprintf(stderr,
-                         "Uso: galsim_bench [--castro N | --fundacion [--alto N] [--grupo N] [--texto] [--sin-obras] [--sin-necesidades] [--vida] [--zonas] [--mando] [--conflictos]] [--sistemas]\n"
+                         "Uso: galsim_bench [--castro N | --fundacion [--alto N] [--grupo N] [--texto] [--sin-obras] [--sin-necesidades] [--vida] [--zonas] [--mando] [--conflictos] [--monte]] [--sistemas]\n"
                          "                  [--perfil] [--years N] [--seed N] [--tope-s S] [--datos dir]\n");
             return 2;
         }
@@ -314,6 +320,7 @@ int run(int argc, char** argv) {
         options.prestige = command;
         options.neighbours = conflicts;
         options.conflicts = conflicts;
+        options.mountain = mountain;
         galsim::FoundingSetup setup = galsim::create_founding(static_cast<std::uint64_t>(seed), galsim::from_bce(300),
                                                               data_dir, options);
         if (!setup) {

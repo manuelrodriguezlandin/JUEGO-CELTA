@@ -22,6 +22,7 @@ add_library(galsim_core STATIC
   src/weather.cpp
   src/wild_foods.cpp
   src/zones.cpp
+  src/mountain.cpp
   src/prestige.cpp
   src/conflict_data.cpp
   src/neighbours.cpp
@@ -80,7 +81,7 @@ if(GALSIM_BUILD_CLI OR GALSIM_BUILD_TESTS)
   add_library(galsim_text STATIC apps/galsim_texto/text_game.cpp apps/galsim_texto/person_mode.cpp
               apps/galsim_texto/zones_text.cpp apps/galsim_texto/command_text.cpp
               apps/galsim_texto/conflicts_text.cpp apps/galsim_texto/herd_text.cpp
-              apps/galsim_texto/talk_text.cpp)
+              apps/galsim_texto/talk_text.cpp apps/galsim_texto/mountain_text.cpp)
   target_include_directories(galsim_text PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/apps/galsim_texto)
   target_link_libraries(galsim_text PUBLIC galsim::core PRIVATE galsim_build_flags)
 endif()
@@ -139,6 +140,11 @@ if(GALSIM_BUILD_CLI)
   target_link_libraries(galsim_conflict_criteria PRIVATE galsim::core galsim_build_flags)
   target_compile_definitions(galsim_conflict_criteria PRIVATE GALSIM_DATA_DIR="${PROJECT_SOURCE_DIR}/data")
 
+  # Criteria of the mountain that comes back (ADR 0075): galsim_monte_criteria --comprobar.
+  add_executable(galsim_monte_criteria apps/monte_criteria/main.cpp)
+  target_link_libraries(galsim_monte_criteria PRIVATE galsim::core galsim_build_flags)
+  target_compile_definitions(galsim_monte_criteria PRIVATE GALSIM_DATA_DIR="${PROJECT_SOURCE_DIR}/data")
+
   # Criteria of the command of El común (ADR 0062): galsim_prestige_criteria --comprobar.
   add_executable(galsim_prestige_criteria apps/prestige_criteria/main.cpp)
   target_link_libraries(galsim_prestige_criteria PRIVATE galsim::core galsim_build_flags)
@@ -167,6 +173,7 @@ if(GALSIM_BUILD_TESTS)
     tests/test_life.cpp
     tests/test_talk.cpp
     tests/test_zones.cpp
+    tests/test_mountain.cpp
     tests/test_prestige.cpp
     tests/test_conflict_data.cpp
     tests/test_neighbours.cpp
@@ -287,6 +294,23 @@ if(GALSIM_BUILD_TESTS)
         -DTEXTO=$<TARGET_FILE:galsim_texto>
         -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/mando.txt
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_mando_guardar
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_guardar.cmake)
+
+    # The mountain that comes back (ADR 0075, M1a): a year of fields, patches
+    # and paths; repeated from its orders and saved, quit and loaded halfway.
+    add_test(NAME texto_monte
+      COMMAND ${CMAKE_COMMAND}
+        -DTEXTO=$<TARGET_FILE:galsim_texto>
+        -DGALSIM=$<TARGET_FILE:galsim_cli>
+        -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/monte.txt
+        -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_monte
+        "-DNEEDLES=EL MONTE · Castrolandín;el sitio: ;Pasto: ;está tapada de hierba;Campos:"
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_repeticion.cmake)
+    add_test(NAME monte_guardar
+      COMMAND ${CMAKE_COMMAND}
+        -DTEXTO=$<TARGET_FILE:galsim_texto>
+        -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/monte.txt
+        -DWORK=${CMAKE_CURRENT_BINARY_DIR}/monte_guardar
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_guardar.cmake)
 
     # Performance tests (ADR 0029, ADR 0041), timed against a budget. Only in

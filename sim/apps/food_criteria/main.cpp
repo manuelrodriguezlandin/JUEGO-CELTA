@@ -93,12 +93,14 @@ bool g_construction = true;  // --sin-obras
 bool g_skills = true;        // --sin-habilidades
 bool g_needs = true;  // --sin-necesidades: without rest, cold and health (ADR 0047, 0049), to compare
 bool g_zones = true;  // --sin-zonas: the castro without the zones (ADR 0059), to compare
+bool g_mountain = false;  // --monte: the mountain that comes back on (ADR 0075, MV17)
 
 RunResult run(std::uint64_t seed, const RunOptions& opts, const std::string& data_dir, bool detail = false) {
     RunResult r;
     FoundingOptions fo;
     fo.agenda = true;
     fo.zones = g_zones;
+    fo.mountain = g_mountain;
     fo.needs = g_needs;
     fo.construction = g_construction;
     fo.skills = g_skills;
@@ -274,6 +276,8 @@ int main(int argc, char** argv) {
             g_skills = false;
         } else if (arg == "--sin-zonas") {
             g_zones = false;
+        } else if (arg == "--monte") {
+            g_mountain = true;
         } else if (arg == "--solo" && i + 1 < argc) {
             only = argv[++i];
         } else if (arg == "--detalle" && i + 1 < argc) {

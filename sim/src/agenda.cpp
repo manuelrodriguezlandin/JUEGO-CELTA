@@ -17,6 +17,7 @@
 #include "galsim/demography.hpp"
 #include "galsim/event_kinds.hpp"
 #include "galsim/kinship.hpp"
+#include "galsim/mountain.hpp"
 #include "galsim/needs.hpp"
 #include "galsim/skills.hpp"
 #include "galsim/weather.hpp"
@@ -608,6 +609,7 @@ constexpr std::uint64_t kPurposeZone = 6;                         // who a zone 
 constexpr std::uint64_t kPurposeMinding = 7;                      // who minds a small child (P505)
 constexpr std::uint64_t kPurposeWood = 8;                         // who goes for wood when the woodpile is short (P510)
 constexpr std::uint64_t kPurposeDanger = 9;                       // a slot «En peligro» at home (ADR 0063 §16.1.4)
+constexpr std::uint64_t kPurposeMountain = 10;                    // who clears a field (ADR 0075)
 
 std::uint64_t stream_key(std::uint64_t purpose, std::uint64_t a, std::uint64_t b) {
     return hash_mix(hash_mix(hash_mix(kHashSeed, kAgendaStreamTag | purpose), a), b);
@@ -966,6 +968,8 @@ AgendaSystem::AgendaSystem(AgendaData data, const DemographySystem* demography)
     if (watch != nullptr) watch_activity_ = static_cast<std::uint8_t>(watch - data_.activities.data());
     const Activity* chase = data_.find_activity("perseguir");
     if (chase != nullptr) chase_activity_ = static_cast<std::uint8_t>(chase - data_.activities.data());
+    const Activity* clear = data_.find_activity("rozar");
+    if (clear != nullptr) clear_activity_ = static_cast<std::uint8_t>(clear - data_.activities.data());
     const AgendaPlace* croa = data_.find_place("croa");
     if (croa != nullptr) croa_place_ = static_cast<std::uint8_t>(croa - data_.places.data());
     const AgendaPlace* out = data_.find_place("fuera");
@@ -1817,6 +1821,49 @@ void AgendaSystem::plan_today(const World& world) {
             }
         }
         std::sort(wood_runners_.begin(), wood_runners_.end());
+    }
+
+    // ---- the fields to clear (ADR 0075, P817): each free morning of the
+    // clearing months, up to `people` adults of the field's house (from what
+    // can wait, as the wood runners; never someone very tired), drawn from
+    // the field's own stream, «rozar» at the field's place.
+    clearers_.clear();
+    if (mountain_ != nullptr && clear_activity_ != kNone && zones_ != nullptr && feast == nullptr) {
+        std::vector<MountainSystem::ClearJob> jobs;
+        mountain_->clear_jobs(month, jobs);
+        const Activity& activity = data_.activities[clear_activity_];
+        const MountainParams& mp = mountain_->data().params;
+        const std::uint32_t movable = zones_->data().movable_by_month[static_cast<std::size_t>(month)];
+        std::vector<std::pair<std::uint64_t, PersonId>> pool;
+        for (const MountainSystem::ClearJob& job : jobs) {
+            if (job.owner == kNobody || job.owner > all.size()) continue;
+            const PersonId house = house_of[job.owner - 1];
+            if (house == kNobody || !facts[job.owner].planned || facts[job.owner].family >= families.size()) continue;
+            pool.clear();
+            Rng rng = world.stream(stream_key(kPurposeMountain, job.field, static_cast<std::uint64_t>(today)));
+            for (const PersonId id : families[facts[job.owner].family].members) {
+                const Facts& f = facts[id];
+                if (!f.planned || house_of[id - 1] != house) continue;
+                if (f.age < mp.clear_age_min || f.age > mp.clear_age_max || f.age < activity.min_age) continue;
+                if ((f.no_strength && activity.effort == Effort::Strength) || f.near_home_only) continue;
+                if (!has_slot(free_[id - 1], kMorning) || (!zone_tag_.empty() && zone_tag_[id - 1][kMorning] != 0)) continue;
+                const SlotPlan& plan = plans_[id - 1][kMorning];
+                if (plan.activity >= 32 || ((movable >> plan.activity) & 1U) == 0) continue;
+                if (needs_ != nullptr) {
+                    const std::optional<Fixed> level = needs_->morning_level(id);
+                    if (level && *level < needs_->data().params.level_very) continue;
+                }
+                pool.emplace_back(rng.next_u64(), id);
+            }
+            std::sort(pool.begin(), pool.end());
+            for (std::size_t k = 0; k < pool.size() && k < job.people; ++k) {
+                SlotPlan& plan = plans_[pool[k].second - 1][kMorning];
+                plan.activity = clear_activity_;
+                plan.place = job.place;
+                plan.secondary = kRest;
+                clearers_.push_back(Clearer{pool[k].second, job.field});
+            }
+        }
     }
 
     // ---- «En peligro» (§16.1.4, P769): in its slots nobody works away from
@@ -2674,6 +2721,7 @@ bool AgendaSystem::load(Reader& in) {
     zone_tag_.clear();
     zone_day_.clear();
     wood_runners_.clear();
+    clearers_.clear();
     return true;
 }
 

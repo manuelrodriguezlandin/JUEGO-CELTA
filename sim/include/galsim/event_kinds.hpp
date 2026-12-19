@@ -291,6 +291,19 @@ inline constexpr std::uint32_t kHerdRebuild = 75;
 inline constexpr std::uint32_t kHerdSurplus = 76;
 inline constexpr std::uint32_t kLastHerdEvent = 79;  // 77-79 reserved
 
+// The mountain that comes back (ADR 0075; monte.md §10.7). 80-89 are this line:
+// 80 the burn, 81 a fire that escapes, 84 a neighbour's burn and 85 the soil
+// lost are reserved for M1b and M1c.
+// kMountainStage: a patch or a field reaches stage 2 or 3, or a path is
+// covered or closed (never the way back: the log does not flood). subject =
+// the house that has the field (its member) or 0, object = settlement, value
+// = mountain_value::pack(node kind, site, index, stage or path state).
+inline constexpr std::uint32_t kMountainStage = 82;
+// kCleared: a field cleared (subject = a member of its house) or a path
+// opened (subject 0, M1b), object = settlement, value = mountain_value::pack.
+inline constexpr std::uint32_t kCleared = 83;
+inline constexpr std::uint32_t kLastMountainEvent = 89;
+
 // Kinds in [kTestFirst, kTestLast] are reserved for the automated tests.
 inline constexpr std::uint32_t kTestFirst = 0xFFFF0000U;
 inline constexpr std::uint32_t kTestLast = 0xFFFFFFFFU;

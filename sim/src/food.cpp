@@ -7,6 +7,7 @@
 
 #include "galsim/construction.hpp"
 #include "galsim/agenda.hpp"
+#include "galsim/mountain.hpp"
 #include "galsim/needs.hpp"
 #include "galsim/conflicts.hpp"
 #include "galsim/neighbours.hpp"
@@ -1827,6 +1828,11 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
             neighbours_ != nullptr && neighbours_->pasture() < Fixed::one()) {
             milk_day = mul(milk_day, neighbours_->pasture());
         }
+        // The mountain (ADR 0075, P818): the pasture of last month.
+        if (mountain_ != nullptr && mountain_->enabled_for(castro.id)) {
+            const Fixed pasture = mountain_->pasture_factor(castro.id);
+            if (pasture != Fixed::one()) milk_day = mul(milk_day, pasture);
+        }
         if (in_window(doy, p.day_milk_from, p.day_milk_to)) {
             const std::int64_t milk = milk_day;
             t.food += milk;
@@ -1903,18 +1909,24 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
             return lost > Fixed::zero() ? hectares * (Fixed::one() - construction_->data().params.sowing_cost * lost)
                                         : hectares;
         };
+        // The mountain (ADR 0075, P817): the house's field sows x its part open.
+        const auto field_open = [&](Fixed hectares) {
+            if (mountain_ == nullptr || !mountain_->enabled_for(sid)) return hectares;
+            const Fixed open = mountain_->field_open_share(sid, members);
+            return open < Fixed::one() ? hectares * open : hectares;
+        };
         if (doy == p.day_sow_beans) {
-            sow(kBean, field_cost(0, persons * p.spring_area_per_person * pct(n101, 1, 24) * pct(n101, 2, 100)));
+            sow(kBean, field_open(field_cost(0, persons * p.spring_area_per_person * pct(n101, 1, 24) * pct(n101, 2, 100))));
         }
         if (doy == p.day_sow_millets) {
-            const Fixed ha = field_cost(1, persons * p.spring_area_per_person * pct(n101, 0, 76) * pct(n101, 2, 100));
+            const Fixed ha = field_open(field_cost(1, persons * p.spring_area_per_person * pct(n101, 0, 76) * pct(n101, 2, 100)));
             sow(kMillet, ha * p.millet_share);
             sow(kFoxtail, ha * (Fixed::one() - p.millet_share));
         }
         if (doy == p.day_sow_winter) {
             // The seed kept to widen the fields (proposal 106, p1) is sown on top
             // of the area of proposal 107 (P119).
-            const Fixed ha = persons * p.winter_area_per_person * pct(n107, 0, 100) * (Fixed::one() + pct(n106, 1, 0));
+            const Fixed ha = field_open(persons * p.winter_area_per_person * pct(n107, 0, 100) * (Fixed::one() + pct(n106, 1, 0)));
             const Fixed spelt = pct(n107, 1, 60);
             sow(kSpelt, ha * spelt);
             sow(kBarley, ha * (Fixed::one() - spelt));
@@ -1946,6 +1958,11 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
                                               static_cast<std::uint64_t>(static_cast<std::int64_t>(year)) * kCrops + crop));
             const Fixed noise = std::clamp(rng.normal_fixed(Fixed::one(), data_.climate.crop_noise), Fixed::lit(0.5),
                                            Fixed::lit(1.5));
+            // The first harvest of a field taken with brambles (ADR 0075, P817).
+            if (mountain_ != nullptr && mountain_->enabled_for(sid)) {
+                const Fixed first = mountain_->harvest_factor(sid, members);
+                if (first < Fixed::one()) m = m * first;
+            }
             const Fixed ha = Fixed::ratio(t.area_m2[crop], kM2PerHa);
             const Fixed kg = ha * data_.economy.yield_per_hectare.value * m * noise;
             t.area_m2[crop] = 0;

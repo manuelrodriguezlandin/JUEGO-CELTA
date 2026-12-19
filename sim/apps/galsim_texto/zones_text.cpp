@@ -644,6 +644,8 @@ void TextGame::show_zones(std::ostream& out) const {
                     << (k.quota * Fixed::from_int(100)).floor_int() << " % de lo que hay";
             }
         }
+        // The mountain (ADR 0075): the field, the pasture, the path.
+        if (const std::string m = mountain_zone_word(z); !m.empty()) out << "\n     el sitio: " << m;
         out << "\n";
         // What the zone saved against going where it falls (QA 3, the director's «más eficaces»).
         if (z.season_slots > 0) {

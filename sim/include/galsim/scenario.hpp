@@ -15,6 +15,7 @@
 #include "galsim/demography.hpp"
 #include "galsim/food.hpp"
 #include "galsim/life.hpp"
+#include "galsim/mountain.hpp"
 #include "galsim/naming.hpp"
 #include "galsim/needs.hpp"
 #include "galsim/conflicts.hpp"
@@ -40,6 +41,7 @@ struct CastroSetup {
     PrestigeSystem* prestige = nullptr;      // Owned by the world; on only where enabled (ADR 0062).
     NeighbourSystem* neighbours = nullptr;   // Owned by the world; on only where enabled (ADR 0063).
     ConflictSystem* conflicts = nullptr;     // Owned by the world; on only where enabled (ADR 0063 §11).
+    MountainSystem* mountain = nullptr;      // Owned by the world; on only where enabled (ADR 0075).
     SettlementId settlement = kNoSettlement; // Home of the founders (none if founders == 0).
     std::string error;                       // Human-readable reason on failure.
     explicit operator bool() const noexcept { return demography != nullptr; }
@@ -142,6 +144,11 @@ struct FoundingOptions {
     // revenge, distrust. Off by default so that the hashes of before stay;
     // needs the neighbours.
     bool conflicts = false;
+    // The mountain that comes back (ADR 0075, M1a): fields, patches and paths
+    // that close when nobody works them. Off by default so that the hashes of
+    // before stay; the text game and `galsim --agenda` switch it on. Needs the
+    // zones and the agenda (in Una vida too).
+    bool mountain = false;
     std::uint8_t forced_first_year = food_code::kAnyYear;
     std::uint32_t forced_first_events = 0;
     std::string mother_name = "Alto do Castro";
@@ -163,6 +170,7 @@ struct FoundingSetup {
     PrestigeSystem* prestige = nullptr;      // Owned by the world; on for `founded` if options.prestige (El común).
     NeighbourSystem* neighbours = nullptr;   // Owned by the world; on for `founded` if options.neighbours.
     ConflictSystem* conflicts = nullptr;     // Owned by the world; on for `founded` if options.conflicts.
+    MountainSystem* mountain = nullptr;      // Owned by the world; on for `founded` if options.mountain.
     SettlementId mother = kNoSettlement;
     SettlementId founded = kNoSettlement;
     std::int64_t start_day = 0;   // Day of the departure: the game starts here.

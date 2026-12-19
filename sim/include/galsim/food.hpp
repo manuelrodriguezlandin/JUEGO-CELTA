@@ -71,6 +71,7 @@ class DemographySystem;
 class NeedsSystem;
 class NeighbourSystem;
 class ConflictSystem;
+class MountainSystem;
 class SkillsSystem;
 class ZonesSystem;
 
@@ -549,6 +550,11 @@ public:
     // of the house's lowest member of that day; if it is gone, to a member of
     // its house; heads out are what the house had the day they were decided.
     void set_conflicts(const ConflictSystem* conflicts) noexcept { conflicts_ = conflicts; }
+    // The mountain (owned by the same world, may be null; ADR 0075): the
+    // sowing of a house with a field to clear x its part open, its first
+    // harvest of a field taken in stage 1 x cosecha_etapa1, and the milk x the
+    // castro's pasture; all as the mountain left them yesterday.
+    void set_mountain(const MountainSystem* mountain) noexcept { mountain_ = mountain; }
     // The houses (lowest member) whose acorn store filled today with what the
     // zones brought (P592; derived, read by the zones the same day).
     std::span<const PersonId> acorns_filled() const noexcept { return acorns_filled_; }
@@ -669,6 +675,7 @@ private:
     const ZonesSystem* zones_ = nullptr;
     const NeighbourSystem* neighbours_ = nullptr;
     const ConflictSystem* conflicts_ = nullptr;
+    const MountainSystem* mountain_ = nullptr;
     std::vector<Harvested> harvested_today_;  // derived: today's harvests (P923)
     std::vector<PersonId> acorns_filled_;  // derived: houses whose acorn store filled today (P592)
     std::vector<Inherited> inherited_;     // derived: today's herds of the dead (ADR 0063 §12.2)

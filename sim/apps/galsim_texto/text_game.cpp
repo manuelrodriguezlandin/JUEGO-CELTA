@@ -543,6 +543,7 @@ std::unique_ptr<TextGame> TextGame::load(const GameOptions& options, std::span<c
     setup.prestige = systems.prestige;
     setup.neighbours = systems.neighbours;
     setup.conflicts = systems.conflicts;
+    setup.mountain = systems.mountain;
     setup.mother = mother;
     setup.founded = castro;
     setup.start_day = start_day;
@@ -693,6 +694,7 @@ TextGame::TextGame(const GameOptions& options, FoundingSetup&& setup)
       prestige_(setup.prestige),
       neighbours_(setup.neighbours),
       conflicts_(setup.conflicts),
+      mountain_(setup.mountain),
       mother_(setup.mother),
       castro_(setup.founded),
       start_day_(setup.start_day),
@@ -1042,6 +1044,10 @@ void TextGame::report(std::ostream& out) {
             case event_kind::kSeasonClose:
             case event_kind::kCommandFailed:
                 if (const std::string line = command_event_line(e); !line.empty()) lines.push_back(when + line);
+                break;
+            case event_kind::kMountainStage:
+            case event_kind::kCleared:
+                if (const std::string line = mountain_event_line(e); !line.empty()) lines.push_back(when + line);
                 break;
             case event_kind::kZoneMarked:
             case event_kind::kZoneOffered:
@@ -2698,6 +2704,7 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
                "  agenda [quién] qué hace hoy cada persona de Castrolandín, o una (nombre o número)\n"
                "  gente          quién vive en cada castro, casa por casa, dónde duerme y cómo está su casa\n"
                "  ganado         las cabezas del castro y de cada casa, si son pocas o sobran y qué se hará el día de sacrificio\n"
+               "  monte          el monte, los campos y las sendas: lo que se cierra porque nadie lo trabaja\n"
                "  obras          las obras de Castrolandín: quién dirige, por dónde van y dónde duerme cada casa\n"
                "  obra <n.º>     una obra tarea a tarea: qué está hecho, quién trabajó hoy y cómo quedó\n"
                "  sugerir-obra <casa> cabaña|abrigo|reparar [x y] [diámetro] [paja|brezo|retama|junco]\n"
@@ -2800,6 +2807,10 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
     }
     if (command == "ganado") {
         show_herd(out);
+        return true;
+    }
+    if (command == "monte") {
+        show_mountain(out);
         return true;
     }
     if (command == "cuentas" && options_.details && conflicts_ != nullptr && conflicts_->enabled()) {

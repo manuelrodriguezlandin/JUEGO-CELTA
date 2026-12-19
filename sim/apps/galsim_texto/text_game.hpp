@@ -53,6 +53,7 @@ struct GameOptions {
         FoundingOptions f;
         f.prestige = true;
         f.conflicts = true;
+        f.mountain = true;  // the mountain that comes back (ADR 0075)
         return f;
     }();
     std::string data_dir;
@@ -251,6 +252,14 @@ private:
     // when it does not matter) and the parte's lines of the kFirewood events
     // since the last report, gathered (day, line).
     std::string wood_bar() const;
+    // The mountain (mountain_text.cpp; ADR 0075): «monte», the word of a
+    // zone's row (its field, its pasture, its path; empty if nothing to say),
+    // the pasture line of «ganado» and the parte's line of events 82-83.
+    void show_mountain(std::ostream& out) const;
+    std::string mountain_zone_word(const Zone& zone) const;
+    std::string pasture_line() const;
+    std::string mountain_event_line(const Event& event) const;
+    std::string mountain_house(PersonId owner) const;  // «la casa de Camalus»
     // The acorns (P512): «Bellota en el almacén: unas N semanas» from October
     // to March, and the words of the year's factor (kAcornYear).
     std::string acorn_bar() const;
@@ -371,6 +380,7 @@ private:
     const PrestigeSystem* prestige_ = nullptr;  // the command of El común (ADR 0062)
     const NeighbourSystem* neighbours_ = nullptr;  // off in the text until stage 4 (P684); --vecinos
     ConflictSystem* conflicts_ = nullptr;          // with the neighbours (ADR 0063 §11); mutable only for the tests' hooks
+    const MountainSystem* mountain_ = nullptr;     // the mountain that comes back (ADR 0075)
     std::optional<DeathCauseTable> causes_;  // P104; none: no cause is told
     SettlementId mother_ = kNoSettlement;
     SettlementId castro_ = kNoSettlement;

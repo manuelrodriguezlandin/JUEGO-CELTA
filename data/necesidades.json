@@ -1326,6 +1326,16 @@
       "nota": "Dureza alta: andar deprisa tras el ganado, a veces con golpes (ADR 0063 §16.1.3)."
     },
     {
+      "id": "rozar",
+      "tipo": "dureza",
+      "valor": 1.0,
+      "lluvia": "aplaza",
+      "orballo": "sigue",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Como labrar (monte.md §10.7): de fuerza, doblado con la hoz o la podadera; con lluvia se deja para otro día."
+    },
+    {
       "id": "cabana_acabada",
       "tipo": "dormir",
       "calidad": 1.0,

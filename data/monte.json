@@ -1,0 +1,378 @@
+{
+  "esquema": "monte",
+  "version": 1,
+  "descripcion": "El monte que vuelve (M1a; diseño docs/diseno/monte.md §10, provisionales P574–P581 y P810–P830; ADR 0075): cuántos días sin trabajo tarda cada trozo de monte, campo o senda en cerrarse, lo que lo frena (cultivar, pastar, rozar), lo que cuesta reabrirlo y el pasto que deja. Casi todo es equilibrio sin medir: lo mide galsim_monte_criteria. La quema y el fuego (M1b, M1c) añadirán sus parámetros.",
+  "registros": [
+    {
+      "id": "etapa1_dias",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 240,
+      "certeza": "equilibrio",
+      "documento": "docs/historia/paleoambiente.md",
+      "nota": "Días sin trabajo hasta «se le mete la zarza» (etapa 1; §10.3, P812). 8 meses: un campo cultivado no llega nunca (entre siega y siembra hay menos). Biblia: 0–1 año (Iria §2.5.4), [RECONSTRUCCIÓN]; la cifra, equilibrio."
+    },
+    {
+      "id": "etapa2_dias",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 730,
+      "certeza": "equilibrio",
+      "documento": "docs/historia/paleoambiente.md",
+      "nota": "Días sin trabajo hasta los brotes de tojo (etapa 2; §10.3). Biblia: 2–4 años (Iria §2.5.4), [RECONSTRUCCIÓN]; la cifra, equilibrio."
+    },
+    {
+      "id": "etapa3_anios_min",
+      "tipo": "parametro",
+      "unidad": "anios",
+      "valor": 4,
+      "certeza": "equilibrio",
+      "documento": "docs/historia/paleoambiente.md",
+      "nota": "Matorral cerrado (etapa 3): años sin trabajo sorteados una vez por trozo o campo entre este mínimo y el máximo (flujo MONT, sin estado; §10.3). Biblia: 5–8 años, rango 4–8 (Iria §2.5.4)."
+    },
+    {
+      "id": "etapa3_anios_max",
+      "tipo": "parametro",
+      "unidad": "anios",
+      "valor": 8,
+      "certeza": "equilibrio",
+      "documento": "docs/historia/paleoambiente.md",
+      "nota": "Máximo del sorteo de la etapa 3 (§10.3)."
+    },
+    {
+      "id": "acelera_factor",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 0.8,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Los sitios con «acelera» (vegas húmedas y bordes de monte) llegan antes al matorral cerrado: el umbral de la etapa 3 × este factor (§3.1: ×1,25 de velocidad)."
+    },
+    {
+      "id": "trozo_ha",
+      "tipo": "parametro",
+      "unidad": "hectareas",
+      "valor": 25,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Cada sitio de monte o bosque se parte en trozos de unas 25 ha (P603, §10.3)."
+    },
+    {
+      "id": "trozos_max",
+      "tipo": "parametro",
+      "unidad": "trozos",
+      "valor": 6,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Como mucho 6 trozos por sitio (P603)."
+    },
+    {
+      "id": "carga_freno",
+      "tipo": "parametro",
+      "unidad": "cabezas_ha",
+      "valor": 0.2,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Pastar: con esta carga de ganado (cabezas equivalentes por hectárea, el mes anterior) el trozo no pasa de la etapa 2 (P814). Equilibrio."
+    },
+    {
+      "id": "carga_freno_cabras",
+      "tipo": "parametro",
+      "unidad": "cabezas_ha",
+      "valor": 0.1,
+      "certeza": "reconstruccion",
+      "documento": "docs/diseno/monte.md",
+      "fuentes": [
+        "rigueiro_2002"
+      ],
+      "nota": "Pastar con cabras y caballos (freno equivalente por hectárea): el trozo no pasa de la etapa 1. Con la cabra a 0,2 es 1 cabra cada 2 ha; el caballo a 0,4, 1 cada 4 ha: el borde prudente de Rigueiro et al. 2002: 115–116 (P814, P864)."
+    },
+    {
+      "id": "carga_vecino",
+      "tipo": "parametro",
+      "unidad": "cabezas_ha",
+      "valor": 0.1,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "En los sitios compartidos se suma el ganado del otro castro: tantas cabezas equivalentes por hectárea (P814). Equilibrio."
+    },
+    {
+      "id": "rozadores",
+      "tipo": "parametro",
+      "unidad": "personas",
+      "valor": 2,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Cada mañana libre de los meses de rozar, hasta tantos adultos de la casa rozan su campo (P817)."
+    },
+    {
+      "id": "rozar_edad_min",
+      "tipo": "parametro",
+      "unidad": "anios",
+      "valor": 14,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Edad mínima para rozar (como quien va por leña; P817)."
+    },
+    {
+      "id": "rozar_edad_max",
+      "tipo": "parametro",
+      "unidad": "anios",
+      "valor": 65,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Edad máxima para rozar (P817)."
+    },
+    {
+      "id": "jornadas_ha_1",
+      "tipo": "parametro",
+      "unidad": "jornadas",
+      "valor": 3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Jornadas de rozar por hectárea en etapa 1 (§3.5, P577; sin fuente: Sobrado Correa 2023 está cerrado)."
+    },
+    {
+      "id": "jornadas_ha_2",
+      "tipo": "parametro",
+      "unidad": "jornadas",
+      "valor": 10,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Jornadas de rozar por hectárea en etapa 2 (§3.5). Un campo de casa (0,75 ha): 7,5."
+    },
+    {
+      "id": "jornadas_ha_3",
+      "tipo": "parametro",
+      "unidad": "jornadas",
+      "valor": 30,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Jornadas de rozar por hectárea en etapa 3 (§3.5). Un campo de casa: 22,5. Lo que se toca primero si MV7 sale alto (§10.10)."
+    },
+    {
+      "id": "jornadas_ha_4",
+      "tipo": "parametro",
+      "unidad": "jornadas",
+      "valor": 60,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Jornadas de rozar por hectárea en etapa 4 (§3.5; «monte 2»: en M1a no hay etapa 4)."
+    },
+    {
+      "id": "cosecha_etapa1",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 0.9,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Un campo cogido en etapa 1 (con zarza y malas hierbas) rinde esto en su primera cosecha (§3.1: −10 % si no se escarda; P817)."
+    },
+    {
+      "id": "pasto_etapa_0",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 1,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Pasto de un trozo en etapa 0 (P818)."
+    },
+    {
+      "id": "pasto_etapa_1",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 1,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Pasto de un trozo en etapa 1 (P818)."
+    },
+    {
+      "id": "pasto_etapa_2",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 0.75,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Pasto de un trozo en etapa 2: se mete el tojo (§3.1, P818). Si MV17 sale bajo, de 0,75 a 0,85 (§10.10)."
+    },
+    {
+      "id": "pasto_etapa_3",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 0.4,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Pasto de un trozo en matorral cerrado (§3.1, P818)."
+    },
+    {
+      "id": "pasto_castro_min",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 0.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Límite inferior del factor de pasto del castro, que multiplica la leche de abril a agosto (P818)."
+    },
+    {
+      "id": "pasto_castro_max",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 1.25,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Límite superior del factor de pasto del castro (P818; por encima de 1 solo con el pasto tierno de la quema, M1b)."
+    },
+    {
+      "id": "senda_abierta_dias",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 12,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Una senda pisada al menos estos días en el mes en curso o en el anterior está abierta (P819)."
+    },
+    {
+      "id": "senda_tapada_dias",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 270,
+      "certeza": "equilibrio",
+      "documento": "docs/historia/paleoambiente.md",
+      "nota": "Sin pisar tantos días, la senda queda tapada de hierba (P819; biblia: «la primera primavera», Iria §2.5.2)."
+    },
+    {
+      "id": "senda_cerrada_dias",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 1095,
+      "certeza": "equilibrio",
+      "documento": "docs/historia/paleoambiente.md",
+      "nota": "Sin pisar tantos días, la senda se cierra en el monte (P819; biblia: 2–5 años, Iria §2.5.2)."
+    },
+    {
+      "id": "senda_bosque_factor",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 2,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "En un sitio de bosque, la senda tarda tantas veces más en cerrarse (P819, §3.3)."
+    },
+    {
+      "id": "senda_factor_estrecha",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 1.1,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Minutos de camino por una senda estrecha (P819, §3.3)."
+    },
+    {
+      "id": "senda_factor_tapada",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 1.25,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Minutos de camino por una senda tapada (P819)."
+    },
+    {
+      "id": "senda_factor_cerrada",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 1.6,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Minutos de camino por una senda cerrada (P819)."
+    },
+    {
+      "id": "meses_rozar",
+      "tipo": "meses",
+      "meses": [
+        11,
+        12,
+        1,
+        2,
+        3
+      ],
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "La costumbre de la casa roza su campo las mañanas libres de noviembre a marzo, en la temporada baja (P817)."
+    },
+    {
+      "id": "vacuno",
+      "tipo": "especie_monte",
+      "cabeza": 1,
+      "freno": 0,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Una vaca cuenta como una cabeza equivalente en la carga del pasto; no frena el tojo (P814)."
+    },
+    {
+      "id": "ovino",
+      "tipo": "especie_monte",
+      "cabeza": 0.2,
+      "freno": 0,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Una oveja cuenta 0,2 (P814)."
+    },
+    {
+      "id": "caprino",
+      "tipo": "especie_monte",
+      "cabeza": 0.2,
+      "freno": 0.2,
+      "certeza": "reconstruccion",
+      "documento": "docs/diseno/monte.md",
+      "fuentes": [
+        "rigueiro_2002"
+      ],
+      "nota": "Una cabra cuenta 0,2 en la carga y 0,2 en el freno de la etapa 1: come también el tojo (Rigueiro et al. 2002: 115; P814)."
+    },
+    {
+      "id": "porcino",
+      "tipo": "especie_monte",
+      "cabeza": 0,
+      "freno": 0,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "El cerdo va al robledal: no cuenta en el pasto (P814)."
+    },
+    {
+      "id": "caballo",
+      "tipo": "especie_monte",
+      "cabeza": 1,
+      "freno": 0.4,
+      "certeza": "reconstruccion",
+      "documento": "docs/diseno/monte.md",
+      "fuentes": [
+        "rigueiro_2002"
+      ],
+      "nota": "Un caballo cuenta 1 en la carga y 0,4 en el freno de la etapa 1 (Rigueiro et al. 2002: 115–116; P864). Sin efecto mientras el núcleo no tenga caballos (comida.json no los lleva)."
+    },
+    {
+      "id": "nombres_trozo",
+      "tipo": "nombres_trozo",
+      "dos": [
+        "de abajo",
+        "de arriba"
+      ],
+      "tres": [
+        "de abajo",
+        "del medio",
+        "de arriba"
+      ],
+      "muchos": [
+        "de abajo",
+        "de la fuente",
+        "del medio",
+        "de la solana",
+        "de las peñas",
+        "de arriba"
+      ],
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Nombres de los trozos por número de trozos del sitio (P830, revisados por Iria §10.11.5). Con uno, ninguno. Con 4–6, los primeros de «muchos» que hagan falta y «de arriba» siempre el último."
+    }
+  ]
+}
