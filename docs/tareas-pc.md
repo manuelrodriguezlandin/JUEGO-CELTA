@@ -14,7 +14,7 @@ El director quiere que el estudio trabaje en su PC sin aprobar cada orden. Las �
 - **Quién eres:** el brazo del estudio en el PC, no el productor. Breogán, el productor, sigue en la nube y es quien habla con el director, integra en main y decide. Tú ejecutas lo de este archivo.
 - **Cada vez que empieces:**
   1. `git fetch origin` y `git checkout --detach origin/main`. Si hay cambios del editor en `game/Config`, primero `git stash push -u -m "editor-ini-<fecha>" -- game/Config`.
-  2. Haz las tareas ⏳ de este archivo en este orden: **primero §7, puntos 1, 3 y 7** (licencias e inventario de especies en Fab; la demo los necesita para enero, ADR 0078), **después §4** (las fuentes que la nube no puede abrir, para Iria) y luego las nuevas que vaya añadiendo el estudio. Si una tarea pide recompilar el núcleo, el CMake está en `C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe`, porque `cmake` no está en el PATH.
+  2. Haz las tareas ⏳ de este archivo en este orden: **primero §7, puntos 1, 3 y 7** (licencias e inventario de especies en Fab; la demo los necesita para enero, ADR 0078), **después §3.10** (el primer vuelo con sonido), **después §4** (las fuentes que la nube no puede abrir, para Iria) y luego las nuevas que vaya añadiendo el estudio. Si una tarea pide recompilar el núcleo, el CMake está en `C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe`, porque `cmake` no está en el PATH.
   3. Apunta el resultado en la tarea: qué salió, cifras y rutas de las capturas.
   4. Súbelo en una rama propia, `claude/pc-<tema>`, con commit y push; nunca a main. La primera vez, git pedirá iniciar sesión en GitHub en el navegador.
 - **Qué no hacer:**
@@ -382,6 +382,20 @@ powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1 -SinCompilar -
 **Qué buscar:** la línea verde con `relieve ano1`; en la captura, el texto «Castrolandin 300 a. C. (relieve del año 1, reconstrucción)». Desde la cámara de inicio el cambio casi no se ve (está al este, detrás de la croa). Para comparar, la misma orden con `-Relieve actual`.
 
 **Para Antía (propuesta, no hecha):** si U1 necesita los dos relieves a la vez (por ejemplo, para un botón de «antes y ahora» del códice), dos recursos, `SM_Castrolandin` y `SM_Castrolandin_Ano1`, en lugar de sustituir el mismo. Para el capítulo 4, una pieza propia para la zanja abierta: con vértices cada 4 m se lee como un bulto.
+
+### 3.10 ⏳ El primer vuelo con sonido: lechos del tiempo (U1a; Uxía, 19-12-2026; rama `claude/sonido-u1a`; la misma orden de §3.9 con una opción)
+
+Cuatro lechos de 2 minutos en bucle, uno por tiempo del núcleo (calma, viento, orballo, lluvia; el temporal son lluvia y viento juntos), y ocho sueltos (petirrojo, cárabo, trueno) para cuando Unreal siga el tiempo del día. Están en `docs/audio/u1a/` (Ogg Vorbis, 6,8 MB); qué es cada uno, con su licencia, en `docs/audio/README.md` y `sonido.md` §17.
+
+**Hecho y probado con el Unreal falso de la nube:** `primera_nivel.py` llama a `tools/unreal/sonido_primera.py`, que importa los `.ogg` a `/Game/Sonido/U1a` (los lechos en bucle; no se suben, como el relieve) y pone en `Primera` un AmbientSound sin posición por lecho, con el volumen del tiempo que diga `-Tiempo`. Si el sonido falla, el nivel se guarda igual y la línea verde dice `sonido NO (motivo)`.
+
+**En el PC** (PowerShell, en `C:\Users\javie\Desktop\Lethes`, tras `git pull`), una sola orden:
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1 -SinCompilar -Relieve ano1 -Tiempo lluvia -Jugar
+```
+**Qué buscar:** en la línea verde, `sonido lluvia (4 lechos, 4 en bucle, 8 sueltos)`. Con auriculares, mientras dura el juego (120 s), la lluvia sin cortes al dar la vuelta el bucle (a los 2 minutos; con `-SegundosJuego 150` se oye la vuelta). Para comparar, otra sesión con `-Tiempo calma`, `viento` u `orballo` o `temporal`.
+
+**Riesgos que solo se ven en el PC:** que este Unreal no importe `.ogg` (Unreal 5 lo hace; si no, la línea lo dice y se pasan a WAV en la nube); que la importación falle por el `-nosound` del editor sin ventana (entonces, `-Modo editor`); que no quede en bucle (dice `0 en bucle`: el lecho calla a los 2 minutos). Todavía **no sigue el tiempo del núcleo**: eso necesita el tiempo del día en la interfaz C y un componente que funda los lechos (`sonido.md` §17.4, para Antía, en U1).
 
 ## 4. ⏳ Leer fuentes que la nube no puede abrir (para una sesión de Claude Code en el PC)
 

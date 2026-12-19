@@ -803,3 +803,92 @@ Solo si el oyente está en el castro o cerca (§14); desde la quema, se oyen voc
 4. **El tejado:** no se intenta apagar la casa que arde; se salvan las cosas y se protegen las cubiertas vecinas (palos, ramas y alguna vasija de agua), [RECONSTRUCCIÓN] sin fuente. **La cubierta:** la biblia da paja de trigo o cebada, junco, retama o brezo, todo [RECONSTRUCCIÓN] (`arquitectura-y-yacimientos.md` §5). Para Castrolandín, **paja de cereal** por defecto (el sonido de la muestra), y la retama como variante posible, no segura. La paja de mijo no sirve para cubrir. **Para Uxía (mezcla):** cambiar «la gente aparta, sin agua» por golpes de palo en paja, alguna vasija vaciada y voces de aviso sobre las otras casas.
 5. **Aves:** ninguna sobra; todas son de la lista de §4.3 y su reparto por etapas es coherente (alondra y totovía en lo abierto; tarabilla y curruca rabilarga en el matorral; chochín dentro; petirrojo, mirlo, carbonero y pinzón con los abedules). Como toda la lista, es [RECONSTRUCCIÓN] con la avifauna actual: no hay restos de aves publicados en los castros. Los busardos en el borde del humo valen con la misma marca. Ojo solo con las grabaciones: tarabilla de Bretaña y alondra de Dinamarca valen si son una sola especie identificada (regla de §4.3).
 6. **Lo demás:** sin anacronismos. Lana en la ropa, perro, vasijas, cuencos y manta, bien. El cereal verde de febrero que solo se chamusca coincide con §10.11 punto 2. «Tojo», «brezo», «retama», sin «toxo» ni «xesta», bien.
+
+## 17. U1a de la demo de Unreal: el primer vuelo con el tiempo del núcleo (Uxía, 19-12-2026)
+
+Para la parada U1a (`demo-unreal.md` §3 y §4.7): que el vuelo sobre Castrolandín no sea mudo. Solo la capa A (lechos, §2) y los sucesos del tiempo (capa B), **sin posición**; las fuentes con sitio llegan en U2. Mezcla en `docs/audio/mezcla_u1a.py` y `render_u1a.sh`; archivos en `docs/audio/u1a/`; licencias en `docs/licencias.md`.
+
+### 17.1 Qué hay
+
+| Archivo | Qué es | Fuentes (Freesound) | Nivel |
+|---|---|---|---|
+| `lecho_calma` (120 s, bucle) | Día seco sin viento: hojas que apenas se mueven y el Gallo abajo en el valle, sin agudos | 276294, 446019 | −30 LUFS |
+| `lecho_viento` (120 s, bucle) | Día de viento (`DayWeather::wind`): rachas en el matorral y los robles, el río tapado | 656680, 276294, 446019 | −23 LUFS |
+| `lecho_orballo` (120 s, bucle) | Llovizna: siseo fino, goteo de las hojas, el río aún se oye | **28136 (CC BY 4.0)**, 459983, 446019, 276294 | −27 LUFS |
+| `lecho_lluvia` (120 s, bucle) | Lluvia fuerte en un bosque; con `lecho_viento` encima es el temporal | 651189, 446019 (antes 26220: §17.7) | −22 LUFS |
+| `trueno_1`…`3` (14–28 s) | Trueno que rueda, a tres distancias | 778374 | −24 LUFS |
+| `petirrojo_1`…`3` (2–3 s) | Petirrojo de día, lejos (todo el año: §4.3); la corneja, retirada hasta tener una grabación identificada (§17.7) | 418425 | −30 LUFS |
+| `carabo_1`…`2` (2 s) | Cárabo de noche, en el robledal | 688869 | −30 LUFS |
+
+Todo grabado (CC0 salvo 28136), sin síntesis (0040 §5). Bucles sin costura (cruce de 6 s a potencia constante, comprobado: el salto de la vuelta queda por debajo del 99,9 % de los saltos normales del archivo), sin saturación ni NaN, pico real ≤ −7,8 dBTP en los lechos. Los truenos de fondo de 28136 se quitan (tramo y filtro), para que el único trueno sea el suelto. Ogg Vorbis q3, 6,8 MB en total (4 lechos y 8 sueltos).
+
+**Provisional y dicho así:** son **vistas previas de 128 kb/s** (los originales necesitan la cuenta del director, `tareas-pc.md` §6; para U1a valen); **un solo lecho por estado**, igual en todas las estaciones (la primavera y las estaciones llegan en U5, §4.7); el río es el mismo en todos; **no hay niebla, helada ni calor** propios (suenan como calma) **no hay lluvia sobre paja** (no hay grabación libre, §4.7), y **no cruza «suelo» y «altura»** con la altura de la cámara (§14.6): el lecho está mezclado para la cámara de inicio de `Primera` (unos 40 m sobre el suelo, a 200 m de la croa, franja Castro); el cruce llega en U2 con el oyente entre cámara y foco.
+
+### 17.2 Niveles
+
+Los archivos ya llevan su nivel relativo, así que el juego los toca a volumen 1 y solo funde. La calma es baja a propósito (el silencio de fondo de §3.1); la lluvia y el viento tapan (§7.1). El temporal (lluvia + viento) queda hacia −19,5 LUFS.
+
+### 17.3 Del tiempo del núcleo a los lechos (provisionales U1a-1 a U1a-4 = P1053–P1056)
+
+- **U1a-1 · Qué lluvia manda:** la de la franja que se ve (`rain[mañana, tarde, velada, noche]` de `DayWeather`, con los minutos de cada franja de `SlotMinutes`).
+- **U1a-2 · Tabla:** seco sin viento → calma; seco con viento → viento; orballo → orballo (+ viento a −6 dB si hay viento); lluvia → lluvia (+ viento a −6 dB); temporal (`kStorm`) → lluvia + viento, haya o no viento. La tabla está en `tools/unreal/sonido_primera.py` (`BED_GAINS`), la misma para la orden del PC y para el componente.
+- **U1a-3 · Fundidos:** 10 s entre estados, a potencia constante; si la franja siguiente trae lluvia, el cambio empieza 30 s antes (las aves callan antes, §3.1). A ×2–×3 el lecho no se acelera (P1036).
+- **U1a-4 · Sueltos:** petirrojo cada 20–60 s, de día y sin lluvia ni viento (con orballo, a la mitad; la corneja, cada 40–120 s, cuando vuelva, §17.7); cárabo cada 60–180 s en la velada y la noche, en calma; trueno cada 20–90 s solo con `kStorm`, nunca dos seguidos iguales. Cada uno con su lado al azar (−0,7 a 0,7) y ±3 dB. Son 2 voces de la capa B (§7.2), más las 2–4 de los lechos en el fundido.
+
+### 17.4 Lo que necesita Unreal para seguir el tiempo (para Antía, U1)
+
+Hoy la interfaz C **no da el tiempo** (ni `c_api.h` ni `c_frontend.h`): solo la fecha, las personas, la agenda y las obras. El núcleo lo tiene en `NeedsSystem::weather_today` y `weather_tomorrow` (función pura del año, sin estado). Es parte del bloque 1 de `demo-unreal.md` §5.1. Propuesta, sin programar:
+
+```c
+#define GALSIM_RAIN_DRY 0u
+#define GALSIM_RAIN_DRIZZLE 1u
+#define GALSIM_RAIN_RAIN 2u
+#define GALSIM_RAIN_STORM 3u
+#define GALSIM_PERIOD_NIGHT 3u   /* rain[0..2] = GALSIM_SLOT_..., rain[3] = night */
+
+typedef struct galsim_weather {
+    uint8_t rain[4];     /* GALSIM_RAIN_... of each period */
+    uint8_t frost;       /* 1 = frost at dawn */
+    uint8_t heat;        /* 1 = hot afternoon */
+    uint8_t wind;        /* 1 = windy day */
+    uint8_t reserved;    /* 0: no padding (memcmp in c_frontend_sequence) */
+    int32_t streak;      /* days in a row with rain, this one included */
+    int32_t dry_run;     /* days in a row without rain, this one included */
+} galsim_weather;
+
+/* day 0 = today, 1 = tomorrow (what the text already knows); returns 1, or 0 for worlds without
+ * the castro systems or a NULL argument (out untouched). */
+int galsim_world_weather(const galsim_world* world, uint32_t day, galsim_weather* out);
+```
+
+- En la foto del día (`FGalSimSnapshot`), `Weather` y `WeatherTomorrow`, leídos por el hilo `FGalSimWorker` en la secuencia de `c_frontend.h` (y su prueba `c_frontend_sequence`).
+- Un componente del juego (`ULethesAmbience`, o en el `GalSimTestActor` mientras no haya otro) que, con cada foto nueva y la hora de la presentación, elige el estado con la tabla de 17.3, funde los cuatro AmbientSound del nivel (`Lethes_lecho_*`, `AdjustVolume(10 s, ganancia)`) y lanza los sueltos de `/Game/Sonido/U1a` con sus esperas. Unas 60–80 líneas; nada de esto toca el núcleo en el fotograma (0041).
+- La niebla, la helada y el calor quedan en la estructura para el cielo de Xoán y para el sonido de U5.
+
+### 17.5 Para Iria (revisión)
+
+1. **Fauna:** petirrojo y corneja de día, cárabo de noche, todo el año. ¿Vale la corneja (*Corvus corone*) como ave de fondo del valle en el Hierro? Las tres están en §4.3 y ya pasaron tu revisión en otras muestras.
+2. **Lo que no suena a propósito:** ni gente, ni ganado, ni perro, ni hogar en U1a (llegan con su sitio en U2): el castro se oye vacío. ¿Te parece aceptable para un primer vuelo o prefieres un murmullo lejano sin palabras (465699, ya revisado)?
+3. **El río:** el Gallo con el caudal de una grabación de hoy (446019). ¿Algo que objetar a un río de valle con ese caudal en el 300 a. C.?
+
+### 17.6 Revisión de Iria (19-12-2026): apto para `main`, sin veto, con dos grabaciones por verificar antes de importarlas en Unreal
+
+1. **Corneja: la especie vale, la grabación no está identificada.** *Corvus corone* es autóctona y común en Galicia, de valle y de campo abierto; como ave de fondo cerca del castro es la misma [RECONSTRUCCIÓN] que §4.3 (fauna actual autóctona; no hay restos de aves publicados en los castros). Pero la ficha de **56234** (Q.K., «Crows_02.wav», 2008) solo dice «crow» y «background ambiance», **sin especie ni lugar** [SIN VERIFICAR, ficha leída el 19-12]. Incumple la regla de §4.3 (grabación de una sola especie identificada): si es un cuervo americano (*C. brachyrhynchos*), su reclamo es otro y sería fauna de fuera. **Gravedad media. Corrección:** sustituirla por una corneja con especie y país en la ficha (Europa occidental; mejor la península), o que Uxía confirme el origen con el autor. Hasta entonces, `corneja_1`/`corneja_2` **no se importan** en `/Game/Sonido/U1a` (el petirrojo y el cárabo bastan para U1a).
+2. **Lluvia (26220): posible sonido moderno.** La ficha dice que se grabó de noche desde una **ventana de un tercer piso**, con el **goteo del canalón** [ficha leída el 19-12]. Un canalón (metal o PVC), un tercer piso y la calle debajo son de hoy; no sé si se oyen en la mezcla. **Gravedad media. Corrección:** que Uxía escuche el lecho buscando golpes metálicos o de plástico, agua sobre asfalto o coches; si hay algo, cambiar la base por una lluvia en bosque o campo (28136 ya lo es). Mismo trato: no se importa `lecho_lluvia` hasta comprobarlo.
+3. **Castro vacío en U1a: aceptable.** Es una vista provisional de un vuelo, no una afirmación histórica: nadie lo va a leer como «el castro estaba deshabitado». Prefiero el silencio a un murmullo sin sitio, que sonaría a gente flotando sobre el valle. Condición: que el códice o la nota de la demo no lo presente como el sonido del castro, y que en U2 lleguen voces, ganado, perro y hogar con su posición.
+4. **Río (446019, arroyo de Duns, Escocia): vale.** No hay ningún dato del caudal del Gallo en el 300 a. C. Un arroyo de valle con cauce poco profundo y agua que corre es coherente con un río pequeño en un valle atlántico con más bosque que hoy [RECONSTRUCCIÓN]; la variación con las lluvias ya está en §3.3 (`rio_fuente`). No suena ningún azud ni molino según la ficha (Uxía, confirma al oído que tampoco hay carretera). La fauna de fondo de Escocia, si la hay, es la misma del robledal atlántico.
+5. **Lo demás:** sin objeción. Trueno, viento en matorral y robles, orballo en bosque (28136, Países Bajos) y cárabo (688869) ya estaban en la biblioteca revisada. Los truenos de fondo quitados, bien. La atribución CC BY de 28136 está en `licencias.md`: bien.
+
+**Para el códice:** nada nuevo; si sale, «Los sonidos de los animales son los de las especies autóctonas actuales [RECONSTRUCCIÓN]: no hay restos de aves publicados en los castros».
+
+### 17.7 Respuesta de Uxía a la revisión (19-12-2026)
+
+1. **Corneja: retirada de U1a.** Busqué en Freesound una corneja CC0 con especie y país. Ninguna vale tal cual: **181088** (cfrooos, «Kraehenruf», CC0) es una llamada limpia de cuatro notas y la ficha dice «Rabenkrähe» (*Corvus corone*), pero no da país ni lugar; **718096** (St Davids, Gales, CC0) da especie y país, pero es un griterío continuo de colonia en una catedral (sitio típico de grajillas, que no se pueden separar) con un tono de 509 Hz de fondo; **565911** (Lübeck, CC0) es una bandada de más de cien aves sobre la ciudad, sin llamadas sueltas. Así que `corneja_1` y `corneja_2` salen de `docs/audio/u1a/` (archivadas en `docs/audio/u1a-retirados/`) y `sonido_primera.py` no importa nada que empiece por `corneja_` aunque alguien lo vuelva a poner (`WITHHELD`). Vuelve cuando haya una grabación con especie y país, con tu visto bueno; **181088 es la candidata si te vale el alemán de la ficha** como indicio de lugar [SIN VERIFICAR: la ficha no lo dice]. Las muestras de antes (otoño, verano, quema, cámara) siguen usando 56234: lo apunto como pendiente para cuando se rehagan.
+2. **Lluvia (26220): había rastro de la ciudad; cambiada por 651189.** Qué miré, sobre la vista previa decodificada y sobre el `lecho_lluvia.ogg` que entregué:
+   - *Golpes y goteo* (envolvente de 5 ms en 1,5–8 kHz, golpes 6 dB sobre la mediana del segundo): 133 por minuto, y entre ellos un **goteo con un ritmo de unos 2,3 s** (9 coincidencias en la autocorrelación del tren de golpes, frente a 2,9 si fueran al azar) y una cola más larga que la de una gota en hojas (−7 dB a los 20–60 ms). Es lo que se espera del **canalón** que dice la ficha. No suena metálico (los golpes no tienen un tono que destaque, 12,5 dB de pico frente a 13,5 del fondo), pero el ritmo regular de un goteo fijo en una lluvia de bosque no se da.
+   - *Graves* (bandas de 1 s): dos subidas de 4–6 s por debajo de 120 Hz (17–20 s y 96–101 s, hasta +17 dB) y una de 60–250 Hz a los 21–23 s (+9 dB) **sin siseo de neumático** por encima de 500 Hz. No se distingue si es un trueno lejano o un camión lejos; en el lecho quedaban a −15/−20 dB del total, en una banda que casi no se oye a este nivel, pero estaban.
+   - *Asfalto o coches:* ninguna subida en 500 Hz–8 kHz de más de 4 dB en todo el archivo (un coche sobre mojado sube esas bandas 6–10 dB durante 3–8 s), ni zumbido fijo. Coches, no.
+   - **Conclusión:** no hay coches, pero sí un goteo regular que encaja con el canalón y unos graves sin identificar. Por la duda, la cambio. **651189** (Borgory, «Heavy Rain … Forest Wald», **CC0**, grabada con una Zoom H5 junto a la torre Kaiserturm, Harz, Alemania, en el bosque; ficha leída el 19-12): lluvia fuerte en un bosque, sin tonos fijos, 28 golpes destacados por minuto **sin ningún ritmo** (2 coincidencias), sin subidas en las bandas medias; solo golpes de viento en el micrófono por debajo de 120 Hz (41–46 s y 56–59 s) y un golpe a los 34,5 s, que se quitan (tramos 0,5–34,2 s y 35,2–58,5 s cosidos con 2 s, y paso alto de 160 Hz). No uso 28136 para la lluvia porque ya es el orballo: los dos lechos sonarían igual. El nuevo lecho: 120 s, −22,1 LUFS, pico real −11,2 dBTP, sin NaN, y el salto de la vuelta del bucle en el percentil 74 de los saltos normales del archivo (sin costura); los graves por debajo de 120 Hz quedan a −42/−50 dB del total, 20 dB menos que antes. El de 26220 queda archivado en `docs/audio/u1a-retirados/lecho_lluvia_26220.ogg`. Las muestras de invierno y otoño siguen con 26220 (allí la lluvia se oye desde dentro de una casa), y lo reviso cuando se rehagan.
+3. **Río (446019): sin carretera.** Mismo análisis sobre los 63 s: sin subidas de más de 6 dB en ninguna banda (un coche o un camión las daría), sin zumbido fijo, y los graves de 30–120 Hz 22 dB por debajo de los medios (el ruido de una carretera cercana llena justo esa zona). Lo que destaca son reclamos de aves entre 1,5 y 6 kHz (16–23 s y silbidos de 3,5 kHz cada 10 s), que los lechos ya cortan con el paso bajo de 2–3,5 kHz y bajan 14–26 dB.
+4. **Lo que importa ahora `sonido_primera.py`:** 4 lechos (con la nueva lluvia) y 8 sueltos (3 truenos, 3 petirrojos, 2 cárabos). Comprobado con un `unreal` de pega: 12 archivos aunque se deje un `corneja_1.ogg` en la carpeta.
+

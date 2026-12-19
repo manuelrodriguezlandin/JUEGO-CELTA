@@ -30,6 +30,9 @@ What it does, in order (it can be run again: it replaces what it made the time b
 6. the GalSimTestActor on the croa (the game mode only spawns one when the level has none) and a
    PlayerStart where the actor puts the camera: 212 m to the north-west, 40 m up, about 10.7
    degrees down so the horizon is in the first frame;
+6b. the U1a weather beds (tools/unreal/sonido_primera.py, sonido.md section 17): imports
+   docs/audio/u1a/*.ogg and places one 2D AmbientSound per bed at the volume of LETHES_TIEMPO
+   (primera.ps1 -Tiempo). A failure here never stops the level: the verdict says "sonido NO (...)";
 7. a vertical ray at Castrolandin and Alto do Castro against the altitudes of the heightmap (the
    log says which actor, component and mesh each ray hit);
 8. saves the level and the assets, and writes one line: "PRIMERA: OK ..." or "PRIMERA: ERROR ...".
@@ -54,6 +57,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import relieve_castrolandin as rc  # noqa: E402
 import relieve_lejano as rl  # noqa: E402
+import sonido_primera as sp  # noqa: E402
 
 GAME_DIR = os.path.normpath(os.path.join(HERE, "..", "..", "game"))
 SAVED_DIR = os.path.join(GAME_DIR, "Saved", "Terreno")
@@ -778,6 +782,11 @@ def main():
             problems_before.append("comarca: the far relief keeps its collision")
     actor_z = relief.max_height_cm(ACTOR_RADIUS_M) + ACTOR_CLEARANCE_CM
     pitch = place_actor(actors, actor_z, relief_note)
+    try:
+        sound = sp.place(actors, (0.0, 0.0, actor_z))
+    except Exception as error:  # noqa: BLE001 - the level does not depend on the sound
+        sound = "sonido NO (%s)" % error
+        warn(sound)
     problems, rays = check_rays(world, relief)
     problems = problems_before + problems
     save_level(world)
@@ -787,10 +796,10 @@ def main():
     if problems:
         raise Failure("; ".join(problems))
     unreal.log("PRIMERA: OK nivel %s guardado; relieve %s, %d x %d vertices cada %d m (%s); caras %s; colision %s (Nanite %s); "
-               "%s; %s; camara %.1f grados; GalSimTestActor en Z %.0f cm (croa %.0f cm); rayos: %s" % (
+               "%s; %s; %s; camara %.1f grados; GalSimTestActor en Z %.0f cm (croa %.0f cm); rayos: %s" % (
                    LEVEL, relief_key, relief.n, relief.n, relief.sample * relief.pixel_cm / 100, mapping.describe(),
                    "comprobadas" if faces_checked else "SIN COMPROBAR (material a dos caras)",
-                   "compleja" if collision else "NINGUNA", nanite, far_report, fog, pitch, actor_z,
+                   "compleja" if collision else "NINGUNA", nanite, far_report, fog, sound, pitch, actor_z,
                    relief.meta["sites"]["castrolandin"]["unreal_cm"][2], ", ".join(rays)))
 
 

@@ -198,3 +198,14 @@ Todas son CC0 o síntesis propia: esta muestra no exige atribución. Licencias l
 - **Duración:** 106 s · Ogg Vorbis, 44,1 kHz, estéreo (1,5 MB). **Nivel:** −19,9 LUFS integrados, pico real −1,7 dBFS, rango de sonoridad 16 LU (a propósito), sin saturación (factor plano 0) ni NaN, y sin más silencio que el corte de 83–84 (`ebur128`, `astats`, `silencedetect` de ffmpeg). **No la he escuchado**: medida y cribada por análisis.
 - **Solo grabaciones** CC0, sin síntesis (`docs/licencias.md`, `fuentes.md` §8). El fuego es de pino, la hoz es de hierba, la tierra cae de una pala (probablemente de metal: solo se usa la caída), el soplido es de soplar polvo de una lente, los golpes son de palo en hierba alta y el agua cae sobre césped: todo marcadores hasta la grabación propia.
 - **Cómo rehacerla:** decodificar las vistas previas a `<id>.raw` (float32 estéreo, 44,1 kHz), `python3 -I mezcla_quema.py <dir> quema.raw` y codificar con `volume=13.6dB,aresample=176400,alimiter=limit=0.79:level=false,aresample=44100` y Vorbis `-q:a 4`. Con auriculares: el fuego se va a la derecha al escaparse, y en el tejado los palos y el agua están a la izquierda.
+
+## `u1a/`: lechos del tiempo para el primer vuelo en Unreal (19-12)
+
+Cuatro lechos de **120 s en bucle sin costura** (calma, viento, orballo, lluvia; el temporal es lluvia + viento) y ocho sueltos (tres truenos, tres petirrojos, dos cárabos) para la parada U1a de la demo (`sonido.md` §17). No son una escena: es material para que Unreal lo funda según el tiempo del núcleo.
+
+- **Formato:** Ogg Vorbis q3, 44,1 kHz, estéreo; 6,8 MB en total (cada lecho, 1,5–1,6 MB).
+- **Cambios tras la revisión de Iria (19-12, `sonido.md` §17.7):** la lluvia es ahora 651189 (bosque del Harz) en vez de 26220 (tercer piso, con canalón), y las dos cornejas (56234, sin especie ni lugar) salen hasta tener una grabación identificada. Lo retirado, en `u1a-retirados/`.
+- **Nivel:** calma −30, orballo −27, viento −23, lluvia −22 LUFS; truenos −24, aves −30. Pico real de los lechos ≤ −7,8 dBTP; sin saturación ni NaN. La vuelta del bucle, comprobada al decodificar (sin escalón de nivel en ventanas de 50 ms ni salto de muestra fuera de lo normal).
+- **Cómo rehacerlo:** `python3 -I docs/audio/mezcla_u1a.py <rawdir> <tmp>` (vistas previas decodificadas a `<id>.raw`, float32 estéreo 44,1 kHz) y `sh docs/audio/render_u1a.sh <tmp> docs/audio/u1a` (ganancia a su nivel y Vorbis; sin limitador, para no romper el bucle).
+- **Licencias:** `docs/licencias.md` («Lechos y sueltos de U1a»). `lecho_orballo.ogg` lleva **CC BY 4.0** (28136, HerbertBoland): atribución obligatoria.
+- **Crítica propia:** un solo lecho por estado en todo el año; el río es el mismo en los cuatro; vistas previas de 128 kb/s; la calma, sin aves dentro del bucle (las ponen los sueltos, para que a los 2 minutos no se oiga repetir el mismo canto).

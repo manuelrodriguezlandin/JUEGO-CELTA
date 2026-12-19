@@ -54,3 +54,9 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 - Informe docs/qa/qa1-charlas-m2.md (rama claude/qa-m2). Scripts en scratchpad/qam2/ (drive.py SEMILLA 'elegir N' SALTO DÍAS SALIDA, env ANSWER=1|2|cycle, NIGHT=sabes, EXTRA=--pruebas, BIN; days.py cuenta días sin decidir).
 - Verano = `dias 105` (4-VII), invierno = `dias 290` (5-I). En Una vida «seguir hasta aviso» = «seguir».
 - Fallos para revisar en la QA 2: load de LifeSystem (kind>kWood, count_ok 51/31), {nino} sin rellenar, te cuentan lo tuyo (seed 42 Reburra parto 9-I), sabes con ids internos.
+
+## U1a de Unreal (19-12)
+- Hecho sonido.md §17, docs/audio/u1a (4 lechos 120 s en bucle + 10 sueltos), mezcla_u1a.py + render_u1a.sh (sin limitador: tame en numpy para no romper el bucle). tools/unreal/sonido_primera.py, llamado desde primera_nivel.py; primera.ps1 -Tiempo.
+- Unreal falso propio: scratchpad/uxia_mock (mock = mock2 de Antía + audio + ActorComponent; run.py; variables MOCK_NO_OGG, MOCK_NO_LOOPING, MOCK_NO_PATHS).
+- La interfaz C no da el tiempo; propuesta galsim_world_weather en §17.4 para Antía. Riesgo: -nosound del editor y la importación de .ogg, solo se ve en el PC.
+- Arreglos U1a (19-12, tras Iria): lluvia 651189 (Harz, CC0) por 26220 (canalón); corneja fuera (56234 sin especie). Corneja CC0 candidata: 181088 (Rabenkrähe, sin país). showspectrumpic con `stop=` pinta una banda falsa ~700 Hz: confirmar tonos con numpy. Detectar goteo regular: autocorrelación del tren de golpes (envolvente 5 ms, 1,5–8 kHz).
