@@ -72,3 +72,39 @@ En la nube no hay Unreal. Para que la sesión del sábado sea «compilar, correg
 - La CI no compila Unreal: `game/` no entra en el CMake del núcleo. Solo la validan `validar_unreal.py` y la prueba `c_frontend_sequence`.
 - Cambiar una firma de `c_frontend.h` obliga a cambiar el hilo de Unreal y la prueba a la vez. Es lo que se busca.
 - Lo que solo se sabrá el sábado: que UBT acepte los descriptores con la 5.8 (o la que instale el lanzador), que el enlace de la estática no dé LNK2038 y que se copien los datos. También que `BasicShapeMaterial` tenga el parámetro `Color` y que `FTickableGameObject` siga con la misma firma. Los errores probables y su arreglo están en `docs/tareas-pc.md` §3.
+
+## Ampliación U1a (Antía, 19-12-2026): el tiempo del día y la calidad del portátil
+
+**El tiempo cruza la frontera.** El sonido y el cielo de U1 necesitan el tiempo del núcleo (`sonido.md` §17.4).
+- **Interfaz C:** `galsim_world_weather(mundo, día, out)`, con día 0 = hoy y 1 = mañana. Rellena `galsim_weather` (16 bytes, sin relleno): la lluvia de las cuatro franjas (`GALSIM_RAIN_DRY…STORM`; la cuarta es la noche), la helada, el calor, el viento y las rachas de días con y sin lluvia. Lee `NeedsSystem::weather_today`/`weather_tomorrow`, que son una función pura: leerlo no cambia la huella ni el azar. Devuelve 0 en un mundo sin los sistemas del castro.
+- **`GALSIM_API_VERSION` sigue en 1:** el cambio solo añade. Ninguna estructura ni función de antes cambia de tamaño ni de firma, así que lo ya compilado sigue valiendo.
+- **`c_frontend.h`:**
+  - `galsim_fe_read_weather` lee hoy y mañana;
+  - `galsim_fe_bed_state` es la tabla U1a-2 de los lechos (calma, viento, orballo y lluvia, con y sin viento, y temporal). En C, para que la nube la pruebe.
+- **Lo comprueban:**
+  - `c_frontend_sequence`: el «mañana» de cada día coincide con el «hoy» del siguiente durante 366 días, leerlo no cambia la huella, salen rachas y lechos coherentes y la tabla da lo esperado caso a caso;
+  - `test_c_api.cpp`: compara la estructura campo a campo con `NeedsSystem` de un mundo gemelo durante 400 días;
+  - `c_api_smoke`: el tamaño, los desplazamientos y que un mundo cargado da el mismo tiempo.
+- **Unreal:**
+  - el hilo copia hoy y mañana en `FGalSimSnapshot::Weather` y `WeatherTomorrow` (`FGalSimWeather`, con el lecho de cada franja);
+  - `UGalSimSubsystem::GetWeather` lo da a Blueprint;
+  - `ULethesAmbienceComponent` (módulo de juego, en el `GalSimTestActor` mientras no haya otro actor) solo lee la foto. Encuentra los `AmbientSound` de `sonido_primera.py` por su sonido (`lecho_*`), porque la etiqueta del actor no existe fuera del editor, y los funde con `AdjustVolume` en curva de potencia constante. Lanza los sueltos con sus esperas;
+  - su tabla de ganancias es `BED_GAINS` de `sonido_primera.py`, y `validar_unreal.py` comprueba que coinciden.
+- **La franja que se oye es la del reloj del subsistema:** mañana, tarde o velada. El reloj todavía no tiene noche, así que la lluvia de la noche solo cuenta para la nube y el sonido de más adelante. Después de la velada viene la mañana de mañana (`WeatherTomorrow`).
+
+**La calidad para un portátil flojo.** `primera.ps1 -Jugar -Calidad baja|media|alta` (por defecto alta, lo que midió la RX 7600):
+- fija la escalabilidad `sg.*` (0, 2 o 3) y el porcentaje de pantalla (50, 67 o 100 % por lado);
+- en baja apaga Lumen (GI y reflejos), la niebla volumétrica y las sombras virtuales; en media, la niebla va más gruesa;
+- lo hace con `-ExecCmds`, que tiene prioridad de consola: ningún grupo de escalabilidad deshace los `r.*` que van detrás;
+- la salida dice la calidad, la tarjeta que eligió Unreal (un portátil puede tener dos) y los cvars con los que acabó;
+- el CSV se copia como `Primera_<calidad>_<fecha>.csv`, con la calidad también en sus metadatos.
+
+El objetivo de 0074 (30 FPS) se juzga en la calidad que pueda dar el equipo del director.
+
+**Sin probar en Unreal** (solo contra la maqueta de la nube):
+- que `AdjustVolume` a 0 no pare el lecho;
+- que el panorama de los sueltos con una atenuación solo de espacialización suene a un lado;
+- que `-ExecCmds` aplique los `sg.*` antes de medir;
+- que el registro traiga la línea de la tarjeta.
+
+Está en `tareas-pc.md` §3.11.

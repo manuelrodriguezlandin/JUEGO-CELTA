@@ -15,6 +15,7 @@
 class UInstancedStaticMeshComponent;
 class UMaterialInterface;
 class UGalSimSubsystem;
+class ULethesAmbienceComponent;
 
 UCLASS()
 class LETHES_API AGalSimTestActor : public AActor
@@ -105,6 +106,10 @@ private:
 
 	UPROPERTY()
 	TObjectPtr<UMaterialInterface> ShapeMaterial;
+
+	// Weather beds and one-shots of U1a (sonido.md 17.4).
+	UPROPERTY(VisibleAnywhere, Category = "GalSim")
+	TObjectPtr<ULethesAmbienceComponent> Ambience;
 
 	// -LethesCaptura=S and -LethesSalir=S on the command line (tools/unreal/primera.ps1 -Jugar):
 	// a screenshot with the on-screen text S seconds after the first snapshot, and quit S seconds

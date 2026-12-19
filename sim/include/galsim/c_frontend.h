@@ -11,8 +11,10 @@
  *   2. Each simulated day: galsim_world_step_days(world, 1), then read the
  *      date, every person of the player's castro (galsim_fe_read_person) and
  *      every work (galsim_world_work).
+ *      Then the weather of today and tomorrow (galsim_fe_read_weather).
  *   3. Within the day the front-end owns the clock: galsim_fe_slot_at turns a
- *      fraction of the day into the agenda slot to show.
+ *      fraction of the day into the agenda slot to show, and galsim_fe_bed_state
+ *      the weather of that period into the sound bed (sonido.md 17.3).
  */
 #ifndef GALSIM_C_FRONTEND_H
 #define GALSIM_C_FRONTEND_H
@@ -133,6 +135,47 @@ static inline uint32_t galsim_fe_slot_at(const galsim_fe_person* person, uint32_
         if (at < sum) return slot;
     }
     return GALSIM_AGENDA_SLOTS - 1u;
+}
+
+/* Today's and tomorrow's weather (galsim_world_weather, days 0 and 1). Returns
+ * 1 and fills both; returns 0 and leaves them untouched when the world has no
+ * weather (or a NULL argument). */
+static inline int galsim_fe_read_weather(const galsim_world* world, galsim_weather* today, galsim_weather* tomorrow) {
+    galsim_weather first;
+    galsim_weather second;
+    memset(&first, 0, sizeof first);
+    memset(&second, 0, sizeof second);
+    if (today == NULL || tomorrow == NULL) return 0;
+    if (galsim_world_weather(world, 0u, &first) == 0 || galsim_world_weather(world, 1u, &second) == 0) return 0;
+    memcpy(today, &first, sizeof first);
+    memcpy(tomorrow, &second, sizeof second);
+    return 1;
+}
+
+/* Sound bed of one period of a day (sonido.md 17.3, U1a-2; the same table as
+ * BED_GAINS in tools/unreal/sonido_primera.py): dry without wind -> calm; dry
+ * with wind -> wind; drizzle or rain, with the wind at half if the day is
+ * windy; storm -> rain and wind, windy or not. */
+#define GALSIM_FE_BED_CALM 0u
+#define GALSIM_FE_BED_WIND 1u
+#define GALSIM_FE_BED_DRIZZLE 2u
+#define GALSIM_FE_BED_DRIZZLE_WIND 3u
+#define GALSIM_FE_BED_RAIN 4u
+#define GALSIM_FE_BED_RAIN_WIND 5u
+#define GALSIM_FE_BED_STORM 6u
+#define GALSIM_FE_BED_STATES 7u
+
+static inline uint32_t galsim_fe_bed_state(const galsim_weather* weather, uint32_t period) {
+    uint32_t rain;
+    int windy;
+    if (weather == NULL) return GALSIM_FE_BED_CALM;
+    if (period >= GALSIM_WEATHER_PERIODS) period = GALSIM_PERIOD_NIGHT;
+    rain = weather->rain[period];
+    windy = weather->wind != 0u;
+    if (rain == GALSIM_RAIN_STORM) return GALSIM_FE_BED_STORM;
+    if (rain == GALSIM_RAIN_RAIN) return windy ? GALSIM_FE_BED_RAIN_WIND : GALSIM_FE_BED_RAIN;
+    if (rain == GALSIM_RAIN_DRIZZLE) return windy ? GALSIM_FE_BED_DRIZZLE_WIND : GALSIM_FE_BED_DRIZZLE;
+    return windy ? GALSIM_FE_BED_WIND : GALSIM_FE_BED_CALM;
 }
 
 #ifdef __cplusplus

@@ -353,6 +353,36 @@ uint32_t galsim_world_household(const galsim_world* world, uint32_t person);
  * the agenda's "construir"), or 0 if none. */
 uint32_t galsim_world_person_work_today(const galsim_world* world, uint32_t person, uint32_t slot);
 
+/*
+ * Weather of the day (galsim/weather.hpp, ADR 0049; for the sound and the sky
+ * of the Unreal layer, sonido.md 17.4). A pure function of the seed, the data
+ * and the weather of the year: reading it changes nothing (no hash, no draw).
+ * The same for every castro of the district.
+ */
+#define GALSIM_RAIN_DRY 0u
+#define GALSIM_RAIN_DRIZZLE 1u /* orballo */
+#define GALSIM_RAIN_RAIN 2u
+#define GALSIM_RAIN_STORM 3u   /* temporal */
+#define GALSIM_WEATHER_PERIODS 4u
+#define GALSIM_PERIOD_NIGHT 3u /* rain[0..2] = GALSIM_SLOT_..., rain[3] = the night */
+
+typedef struct galsim_weather {
+    uint8_t rain[GALSIM_WEATHER_PERIODS]; /* GALSIM_RAIN_... of each period */
+    uint8_t frost;    /* 1 = frost at dawn */
+    uint8_t heat;     /* 1 = hot afternoon */
+    uint8_t wind;     /* 1 = windy day */
+    uint8_t reserved; /* 0: no padding (memcmp-able) */
+    int32_t streak;   /* days in a row with rain, this one included (0 if dry) */
+    int32_t dry_run;  /* days in a row without rain, this one included (0 if it rains) */
+} galsim_weather;
+
+/* Fills `out` with the weather of `day` days after the last day simulated
+ * (0 = today, the day galsim_world_date gives; 1 = tomorrow, with the
+ * modifiers of the year as the core has them today) and returns 1; returns 0
+ * and leaves `out` untouched for any other day, a NULL argument or a world
+ * without the castro systems (galsim_world_create). */
+int galsim_world_weather(const galsim_world* world, uint32_t day, galsim_weather* out);
+
 #ifdef __cplusplus
 }
 #endif

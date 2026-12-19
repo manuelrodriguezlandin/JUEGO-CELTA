@@ -83,6 +83,10 @@ public:
 	UFUNCTION(BlueprintPure, Category = "GalSim")
 	int32 GetCurrentSlot() const;
 
+	// The weather of the day shown (bTomorrow: of the next day); a calm dry day before the first.
+	UFUNCTION(BlueprintPure, Category = "GalSim")
+	FGalSimWeather GetWeather(bool bTomorrow = false) const;
+
 	UFUNCTION(BlueprintCallable, Category = "GalSim")
 	TArray<FGalSimPerson> GetPeople() const;
 

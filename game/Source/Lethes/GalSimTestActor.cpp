@@ -22,6 +22,7 @@
 
 #include "GalSimSubsystem.h"
 #include "GalSimTypes.h"
+#include "LethesAmbienceComponent.h"
 
 namespace GalSimTestScene
 {
@@ -46,6 +47,8 @@ AGalSimTestActor::AGalSimTestActor()
 
 	SceneRoot = CreateDefaultSubobject<USceneComponent>(TEXT("SceneRoot"));
 	RootComponent = SceneRoot;
+	// The weather beds of U1a follow the core here until the scene has an actor of its own (sonido.md 17.4).
+	Ambience = CreateDefaultSubobject<ULethesAmbienceComponent>(TEXT("Ambience"));
 
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> CylinderMesh(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeMesh(TEXT("/Engine/BasicShapes/Cube.Cube"));
@@ -169,6 +172,15 @@ void AGalSimTestActor::Tick(float DeltaSeconds)
 				Date.DisplayYear, Date.bBCE ? TEXT("a. C.") : TEXT("d. C."), *Note, Date.DayOfYear + 1,
 				GalSimTestScene::SlotName(Slot), Snapshot->People.Num(), OpenWorks, Snapshot->StepMilliseconds,
 				Snapshot->ReadMilliseconds));
+		// The weather of the period shown and the bed that sounds (sonido.md 17.4), to check by ear.
+		static const TCHAR* const RainNames[4] = {TEXT("seco"), TEXT("orballo"), TEXT("lluvia"), TEXT("temporal")};
+		const FGalSimWeather& Weather = Snapshot->Weather;
+		GEngine->AddOnScreenDebugMessage(4502, 0.0f, FColor::White,
+			FString::Printf(TEXT("Tiempo: %s%s%s%s  |  lecho %s"),
+				Weather.bValid ? RainNames[static_cast<int32>(Weather.RainOf(Slot)) & 3] : TEXT("sin dato"),
+				Weather.bWind ? TEXT(", viento") : TEXT(""), Weather.bFrost ? TEXT(", helada al alba") : TEXT(""),
+				Weather.bHeat ? TEXT(", calor por la tarde") : TEXT(""),
+				Ambience != nullptr ? ULethesAmbienceComponent::BedName(Ambience->CurrentBed) : TEXT("-")));
 	}
 	CaptureAndQuit();
 }

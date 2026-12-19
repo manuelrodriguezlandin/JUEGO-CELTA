@@ -199,6 +199,15 @@ int32 UGalSimSubsystem::GetCurrentSlot() const
 	return static_cast<int32>(galsim_fe_slot_at(&Lengths, Permille));
 }
 
+FGalSimWeather UGalSimSubsystem::GetWeather(bool bTomorrow) const
+{
+	if (!Snapshot.IsValid())
+	{
+		return FGalSimWeather();
+	}
+	return bTomorrow ? Snapshot->WeatherTomorrow : Snapshot->Weather;
+}
+
 TArray<FGalSimPerson> UGalSimSubsystem::GetPeople() const
 {
 	return Snapshot.IsValid() ? Snapshot->People : TArray<FGalSimPerson>();

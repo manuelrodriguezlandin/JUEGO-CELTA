@@ -1,5 +1,7 @@
 #include <doctest.h>
 
+#include <cstddef>
+#include <cstdint>
 #include <string>
 #include <vector>
 
@@ -7,6 +9,7 @@
 #include "galsim/c_frontend.h"
 #include "galsim/calendar.hpp"
 #include "galsim/construction.hpp"
+#include "galsim/needs.hpp"
 #include "galsim/scenario.hpp"
 
 TEST_CASE("C API creates, steps and destroys a world") {
@@ -269,6 +272,36 @@ TEST_CASE("C API reads the works, the houses and where they sleep as the core ha
     CHECK(galsim_world_work_label(castro, 0, nullptr, 0) > 0);  // the data is loaded even if switched off
     galsim_world_destroy(castro);
     CHECK(galsim_world_work_label(nullptr, 0, nullptr, 0) == 0);
+    galsim_world_destroy(world);
+}
+
+TEST_CASE("C API gives the weather of today and tomorrow as the core has it (sonido.md 17.4)") {
+    char error[256] = "";
+    galsim_world* world = galsim_world_create_founding(7, galsim::from_bce(300), 70, 28, GALSIM_DATA_DIR, error,
+                                                       sizeof error);
+    REQUIRE(world != nullptr);
+    galsim::FoundingSetup twin = galsim::create_founding(7, galsim::from_bce(300), GALSIM_DATA_DIR, {});
+    REQUIRE(twin);
+    REQUIRE(twin.needs != nullptr);
+    for (int step = 0; step < 400; ++step) {
+        galsim_world_step_days(world, 1);
+        twin.world->step_days(1);
+        for (std::uint32_t day = 0; day < 2; ++day) {
+            const galsim::DayWeather& w =
+                day == 0 ? twin.needs->weather_today(*twin.world) : twin.needs->weather_tomorrow(*twin.world);
+            galsim_weather out{};
+            REQUIRE(galsim_world_weather(world, day, &out) == 1);
+            for (std::size_t p = 0; p < galsim::weather_code::kPeriods; ++p) CHECK(out.rain[p] == w.rain[p]);
+            CHECK(out.frost == (w.frost ? 1U : 0U));
+            CHECK(out.heat == (w.heat ? 1U : 0U));
+            CHECK(out.wind == (w.wind ? 1U : 0U));
+            CHECK(out.streak == w.streak);
+            CHECK(out.dry_run == w.dry_run);
+            CHECK(out.reserved == 0U);
+        }
+    }
+    // Reading it changed nothing: the world that was read every day and the twin are the same.
+    CHECK(galsim_world_state_hash(world) == twin.world->state_hash());
     galsim_world_destroy(world);
 }
 

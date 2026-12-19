@@ -14,8 +14,14 @@
 #    mean and p95 of the frame, game thread, render thread and GPU, and the LogGalSim errors.
 # -Relieve ano1 builds the level on the year-1 relief (tools/unreal/relieve_ano1.py, the defences and
 # modern roads taken out); the default, -Relieve actual, is the MDT05 of today.
-# -Tiempo calma|viento|orballo|lluvia|temporal chooses which weather bed sounds (docs/audio/u1a,
-# tools/unreal/sonido_primera.py) until the game follows the weather of the core; default calma.
+# -Tiempo nucleo (default): the game follows the weather of the core (LethesAmbienceComponent, sonido.md
+# 17.4); calma|viento|orballo|lluvia|temporal (and orballo_viento, lluvia_viento) fix one bed for a
+# listening test (the level is built with it and the game gets -LethesTiempo=<it>).
+# -Calidad baja|media|alta (default alta) sets the scalability of the game run with -Jugar (sg.*, Lumen,
+# volumetric fog, virtual shadows and screen percentage; see $Quality below) and names the measure:
+# the output says the quality, the adapter Unreal chose and the cvars it ended with, and the CSV is
+# copied to game\Saved\Profiling\Primera_<calidad>_<date>.csv (the target of ADR 0074, 30 FPS, is
+# judged in the quality the PC can give).
 # Logs: game\Saved\Logs\Primera_<modo>.log and Primera_juego.log. Windows PowerShell 5.1; this
 # file must stay ASCII.
 param(
@@ -28,9 +34,37 @@ param(
     [int]$SegundosJuego = 120,
     [ValidateSet("actual", "ano1")]
     [string]$Relieve = "actual",
-    [ValidateSet("calma", "viento", "orballo", "orballo_viento", "lluvia", "lluvia_viento", "temporal")]
-    [string]$Tiempo = "calma"
+    [ValidateSet("nucleo", "calma", "viento", "orballo", "orballo_viento", "lluvia", "lluvia_viento", "temporal")]
+    [string]$Tiempo = "nucleo",
+    [ValidateSet("baja", "media", "alta")]
+    [string]$Calidad = "alta"
 )
+
+# Console commands of each quality, run in this order when the game starts (-ExecCmds; set by console,
+# so the scalability groups never undo the r.* after them).
+#   baja: every group Low, no Lumen (no dynamic GI, no Lumen reflections), no volumetric fog, shadow maps
+#         instead of virtual shadows, half the pixels per side (TSR brings it back to the window).
+#   media: groups High (Lumen at its cheaper setting), coarser volumetric fog, two thirds per side.
+#   alta: groups Epic, everything at full resolution (what the RX 7600 measured on 19-12-2026).
+$Groups = @("sg.ViewDistanceQuality", "sg.AntiAliasingQuality", "sg.ShadowQuality", "sg.GlobalIlluminationQuality",
+    "sg.ReflectionQuality", "sg.PostProcessQuality", "sg.TextureQuality", "sg.EffectsQuality", "sg.FoliageQuality",
+    "sg.ShadingQuality")
+function Get-QualityCommands([string]$Level) {
+    $Value = @{ "baja" = 0; "media" = 2; "alta" = 3 }[$Level]
+    $Percent = @{ "baja" = 50; "media" = 67; "alta" = 100 }[$Level]
+    $Commands = @($Groups | ForEach-Object { $_ + " " + $Value })
+    $Commands += @(("sg.ResolutionQuality " + $Percent), ("r.ScreenPercentage " + $Percent))
+    if ($Level -eq "baja") {
+        $Commands += @("r.DynamicGlobalIlluminationMethod 0", "r.ReflectionMethod 0", "r.VolumetricFog 0",
+            "r.Shadow.Virtual.Enable 0")
+    } elseif ($Level -eq "media") {
+        $Commands += @("r.VolumetricFog.GridPixelSize 16")
+    }
+    return $Commands
+}
+# Cvars echoed into the log at the end (a cvar with no value prints itself), to see what really applied.
+$Echoed = @("r.ScreenPercentage", "r.DynamicGlobalIlluminationMethod", "r.VolumetricFog", "r.Shadow.Virtual.Enable",
+    "sg.ShadowQuality")
 
 $ErrorActionPreference = "Stop"
 $Repo = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
@@ -58,7 +92,8 @@ if (-not $SinCompilar) {
 }
 
 $env:LETHES_RELIEVE = $Relieve     # read by primera_nivel.py
-$env:LETHES_TIEMPO = $Tiempo       # read by sonido_primera.py
+# read by sonido_primera.py: the volumes the level keeps until the game follows the core
+$env:LETHES_TIEMPO = $(if ($Tiempo -eq "nucleo") { "calma" } else { $Tiempo })
 
 # Runs Unreal once; returns the last "PRIMERA:" line of its log ("" if there is none).
 function Invoke-Primera([string]$Mode) {
@@ -142,10 +177,13 @@ function Invoke-Juego {
     $Shot = Join-Path $Repo "game\Saved\Capturas\primera_juego.png"
     foreach ($Old in @($Log, $Shot)) { if (Test-Path $Old) { Remove-Item $Old -Force } }
     $Start = Get-Date
+    $Exec = @(Get-QualityCommands $Calidad) + @("stat fps", "stat unit", "CsvProfile Frames=1800") + $Echoed
     $Arguments = @(('"' + $Proyecto + '"'), "-game", "-windowed", "-ResX=1600", "-ResY=900", "-nosplash",
-        ('-abslog="' + $Log + '"'), '-ExecCmds="stat fps,stat unit,CsvProfile Frames=1800"',
+        ('-abslog="' + $Log + '"'), ('-ExecCmds="' + ($Exec -join ",") + '"'), ("-csvMetadata=Calidad=" + $Calidad),
         "-LethesCaptura=20", ("-LethesSalir=" + $SegundosJuego))
-    Write-Host ("3/3 El juego en Primera (" + $SegundosJuego + " s y se cierra solo; registro: " + $Log + ")")
+    if ($Tiempo -ne "nucleo") { $Arguments += ("-LethesTiempo=" + $Tiempo) }
+    Write-Host ("3/3 El juego en Primera, calidad " + $Calidad + ", tiempo " + $Tiempo + " (" + $SegundosJuego +
+        " s y se cierra solo; registro: " + $Log + ")")
     $Process = Start-Process -FilePath $Game -ArgumentList $Arguments -PassThru
     $null = $Process.Handle
     if (-not $Process.WaitForExit(1000 * ($SegundosJuego + 300))) {
@@ -160,11 +198,23 @@ function Invoke-Juego {
     Write-Host ("   Mapa: " + $(if ($Map) { "Primera" } else { "NO ES Primera" }) + "; fundacion: " +
         $(if ($Founding) { $Founding.Matches[0].Value } else { "NO" }) + "; errores de LogGalSim: " + $Errors.Count)
     foreach ($Line in $Errors | Select-Object -First 5) { Write-Host ("   " + $Line.Line) -ForegroundColor Yellow }
+    # Which graphics card Unreal chose (a laptop may have two) and what the quality cvars ended at.
+    $Adapter = @($Lines | Select-String -Pattern "Chosen D3D1[12] Adapter|RHI Adapter Info|LogInit:\s+Name:" |
+        Select-Object -First 3)
+    foreach ($Line in $Adapter) { Write-Host ("   Tarjeta: " + $Line.Line.Trim()) }
+    if ($Adapter.Count -eq 0) { Write-Host "   Tarjeta: el registro no dice cual (busca 'Adapter' en el)" -ForegroundColor Yellow }
+    $Applied = @($Lines | Select-String -Pattern '(r\.ScreenPercentage|r\.DynamicGlobalIlluminationMethod|r\.VolumetricFog|r\.Shadow\.Virtual\.Enable|sg\.ShadowQuality) = ' |
+        Select-Object -Last 5)
+    foreach ($Line in $Applied) { Write-Host ("   Calidad " + $Calidad + ": " + $Line.Line.Trim()) }
+    $Sound = $Lines | Select-String -Pattern "Lethes sound: .*" | Select-Object -Last 1
+    Write-Host ("   Sonido: " + $(if ($Sound) { $Sound.Matches[0].Value } else { "sin linea 'Lethes sound' (componente sin compilar?)" }))
     $Newest = Get-ChildItem -Path $Csv -Filter "*.csv" -Recurse -ErrorAction SilentlyContinue |
         Where-Object { $_.LastWriteTime -gt $Start } | Sort-Object LastWriteTime | Select-Object -Last 1
     if ($Newest) {
         $CsvLines = @(Get-Content -Path $Newest.FullName)
-        Write-Host ("   CSV: " + $Newest.FullName)
+        $Named = Join-Path $Repo ("game\Saved\Profiling\Primera_" + $Calidad + "_" + (Get-Date -Format "yyyyMMdd-HHmm") + ".csv")
+        Copy-Item -Path $Newest.FullName -Destination $Named -Force
+        Write-Host ("   CSV, calidad " + $Calidad + ": " + $Named)
         foreach ($Column in @("FrameTime", "GameThreadTime", "RenderThreadTime", "GPUTime")) {
             $Stat = Get-CsvStat $CsvLines $Column
             if ($Stat) { Write-Host ("   " + $Stat) }
@@ -172,7 +222,13 @@ function Invoke-Juego {
     } else {
         Write-Host "   Sin CSV nuevo en game\Saved\Profiling\CSV (no se llego a 1 800 fotogramas?)" -ForegroundColor Yellow
     }
-    Write-Host ("   Captura: " + $(if (Test-Path $Shot) { $Shot } else { "NO (" + $Shot + ")" }))
+    if (Test-Path $Shot) {
+        $ShotNamed = Join-Path (Split-Path $Shot) ("primera_juego_" + $Calidad + ".png")
+        Copy-Item -Path $Shot -Destination $ShotNamed -Force
+        Write-Host ("   Captura: " + $ShotNamed)
+    } else {
+        Write-Host ("   Captura: NO (" + $Shot + ")")
+    }
     $Ok = $Map -and $Founding -and $Errors.Count -eq 0
     if ($Ok) { Write-Host "JUEGO: OK" -ForegroundColor Green } else { Write-Host "JUEGO: ERROR" -ForegroundColor Red }
     return $Ok
