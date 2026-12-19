@@ -11,7 +11,10 @@ Estado: ⏳ pendiente · ✅ hecho · 💤 todavía no hace falta
 > - La carpeta Lethes del PC está vaciada.
 > - La suspensión del PC vuelve a los 15 min.
 >
-> El director desinstala a mano Unreal y Epic Games Launcher, Visual Studio 2026, Git, Python y Claude, y borra `C:\Users\javie\.claude`. Lo que sigue en este archivo valía para javi. Para el portátil hay que comprobar el hardware (§1) y rehacer la instalación (§2–§3) con lo aprendido.
+> **Limpieza hecha por el estudio el 19-12 (18:00–18:15), con el director delante para el aviso de administrador:**
+> - Quitados Unreal Engine 5.9, Visual Studio Community 2026 con su instalador, Python y Python Launcher, y las cachés de Unreal. Después, Git y Claude, con un último script que también borra la carpeta Lethes; deja su registro en `%TEMP%\lethes-limpieza-final.log`.
+> - **No** se quitan Epic Games Launcher ni Epic Online Services, porque los usan los juegos del hermano (Among Us y GTA V).
+> - **Falta, a mano:** borrar `C:\Users\javie\.claude`. Tiene los ajustes y las credenciales de Claude Code, y el PC no deja que una sesión de la nube toque esa carpeta. Lo que sigue en este archivo valía para javi. Para el portátil hay que comprobar el hardware (§1) y rehacer la instalación (§2–§3) con lo aprendido.
 
 ## 0. La sesión de Claude Code que trabaja en el PC (desde el 19-12-2026)
 
