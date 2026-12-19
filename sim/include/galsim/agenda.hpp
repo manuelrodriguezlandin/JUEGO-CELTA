@@ -452,6 +452,7 @@ public:
     // derived and not saved): a front-end that reads them before the next
     // day calls it once after loading. Changes nothing else.
     void rebuild_households(const World& world);
+    void after_load(const World& world) override { rebuild_households(world); }
     // Only for galsim_agenda_criteria --ninos (Q2 of P505): false puts small
     // children with their mother as before P505. Not saved, out of the hash.
     void set_minding(bool on) noexcept { minding_ = on; }

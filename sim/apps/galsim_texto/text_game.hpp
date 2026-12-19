@@ -163,6 +163,9 @@ public:
     // Longest game a save may hold (as galsim_texto --dias): more is a damaged file.
     static constexpr std::int64_t kMaxGameDays = 1000 * kDaysPerYear;
 
+    // P1095 (Iria §20.11.2): the five steps of the chance to catch the thieves (PR3).
+    static std::string reach_words(Fixed reach);
+
 private:
     TextGame(const GameOptions& options, FoundingSetup&& setup);
 
@@ -370,6 +373,8 @@ private:
     };
     const PartySeen* party_seen(std::int64_t theft_day, PersonId leader) const;
     void note_parties();
+    std::vector<PersonId> party_went(const World& w, const AgendaSystem& agenda, PersonId leader,
+                                     const std::vector<PersonId>& hint) const;
     // W15: the stop of a theft (a party to prepare for tomorrow; with
     // `forced`, also a theft nobody can go after, P1084: only «seguir» and
     // «seguir hasta aviso»), and the steps of El común that end on it: days
@@ -377,12 +382,24 @@ private:
     bool theft_stop(bool forced = false) const;
     std::int64_t step_checked(std::int64_t days);
     void show_theft_stop(std::ostream& out) const;
+    std::string slot_activity_name(PersonId id, std::size_t slot, std::uint8_t activity) const;
+    std::string chase_line(const Event& e, const ConflictSystem& source, const World& w, bool lived) const;
+    mutable bool last_line_yours_ = false;  // the last chase_line was in second person (Una vida, P1099)
+    std::string strength_words(Fixed ratio) const;
+    std::string go_block_words(PersonId id, std::uint8_t block) const;
+    std::string stop_default_lines(const Chase& c, bool you) const;
+    std::string stop_risk_lines(const Chase& c) const;
     bool forced_stop_ = false;  // the report after a «seguir» stopped by a forced «dejar» (P1084)
     // The parte's line of events 57 and 62-66 (empty: nothing, or said elsewhere).
     std::string war_event_line(const Event& event, const ConflictSystem* from = nullptr, const World* lived = nullptr) const;
     bool wound_infected(PersonId id, std::int64_t day, const ConflictSystem* source) const;
     std::string violent_death_line(const Event& death) const;
-    std::string stance_cost_line() const;
+    std::vector<std::pair<std::int64_t, std::string>> stance_cost_lines(std::int64_t from, std::int64_t to) const;
+    std::string watch_cost_note(std::int64_t day) const;
+    static std::string days_words(std::int64_t n);
+    std::string stance_words(std::uint8_t pending) const;
+    std::string not_party_words(PersonId id) const;
+    std::string war_order_words(const Order& o) const;
     std::string war_order_line(const Event& event) const;
     bool followed() const;  // «Te siguen» or more: a role without an errand
     std::string role_no_words(PersonId id, std::uint8_t answer) const;
@@ -534,6 +551,8 @@ private:
     CastroSetup copy_systems_;
     std::vector<std::byte> real_bytes_;   // World::save of the real world (cached for its day)
     std::int64_t real_bytes_day_ = -1;
+    std::int64_t larder_quiet_until_ = -1;  // the day of a load: the larder's lines start after it (Q9, Q10)
+    std::size_t real_bytes_orders_ = 0;  // orders in the queue when real_bytes_ was taken (Q1)
     std::array<Fixed, 3> copy_levels_{};  // the led person's level at the start of each slot
     NeedsSystem::Exposure copy_exposure_{};
     std::size_t copy_events_from_ = 0;    // the copy's events of the day lived start here

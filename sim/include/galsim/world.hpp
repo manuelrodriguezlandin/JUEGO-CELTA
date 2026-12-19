@@ -45,6 +45,11 @@ public:
     // input; the world then restores its previous state.
     virtual void save(Writer& /*out*/) const {}
     virtual bool load(Reader& /*in*/) { return true; }
+    // After every system of a World::load took its block: rebuild what is
+    // derived and not saved but read before the next on_day (the orders of
+    // tomorrow read the houses of the agenda; QA 1 of the 4b in the text, Q1).
+    // Changes nothing saved nor hashed.
+    virtual void after_load(const World& /*world*/) {}
     // A player order due today (see orders.hpp), offered before any system's
     // on_day. Return OrderResult::not_mine() for kinds this system does not
     // handle; otherwise apply or reject it. The world logs the outcome after
