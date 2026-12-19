@@ -10,6 +10,7 @@
 #include <string>
 #include <vector>
 
+#include "galsim/assembly.hpp"
 #include "galsim/food.hpp"
 #include "galsim/json.hpp"
 #include "galsim/larder.hpp"
@@ -31,6 +32,16 @@ FoundingSetup founding(std::uint64_t seed, bool larder, bool mountain = true) {
     REQUIRE_MESSAGE(setup, setup.error);
     REQUIRE(setup.larder != nullptr);
     return setup;
+}
+
+// floor(value x f) for non-negative values (as the larder's and the food's).
+std::int64_t times(std::int64_t value, Fixed f) {
+    if (value <= 0 || f <= Fixed::zero()) return 0;
+    const std::int64_t whole = f.floor_int();
+    const std::int64_t frac = f.raw() - (whole << Fixed::kFracBits);
+    const std::int64_t hi = value >> 20;
+    const std::int64_t lo = value & ((std::int64_t{1} << 20) - 1);
+    return value * whole + ((hi * frac) >> 12) + ((lo * frac) >> 32);
 }
 
 LarderData data() {
@@ -197,4 +208,92 @@ TEST_CASE("Larder: the seed is lit from its harvest to its sowing, and the pile 
     REQUIRE(c != nullptr);
     CHECK(c->stone_margin >= c->stone_just);
     CHECK(c->harvest_day > s.world->days_elapsed());
+}
+
+TEST_CASE("Larder E1c: lo justo less the sown floor, the seed the food covers, one warning per house and day") {
+    FoundingSetup s = founding(7, true);
+    World& w = *s.world;
+    const LarderData& d = s.larder->data();
+    const FoodParams& fp = s.food->data().params;
+    const Fixed kcal_per_g = fp.kcal_per_kg / Fixed::from_int(1000);
+    bool april_seen = false;
+    bool august_floor = false;
+    std::int64_t warnings = 0;
+    for (std::int64_t day = 0; day < 2 * kDaysPerYear; ++day) {
+        w.step_days(1);
+        const std::int32_t doy = w.date().day_of_year;
+        const std::int64_t today = w.days_elapsed();
+        for (const LarderHouse& h : s.larder->houses(s.founded)) {
+            // P1015: lo justo = need x days to the harvest - the floor, never below the minimum.
+            const std::int64_t to_harvest = times(h.need_day * h.days_to_harvest, Fixed::one() - d.params.outside_share);
+            CHECK(h.food_just == std::max(to_harvest - h.sown_floor, h.need_day * d.params.min_food_days));
+            CHECK(h.sown_floor >= 0);
+            CHECK(((static_cast<unsigned>(h.sown_crops) >> food_code::kSpelt) & 1U) == 0U);
+            CHECK(((static_cast<unsigned>(h.sown_crops) >> food_code::kBarley) & 1U) == 0U);
+            // Beans in April are reaped after the winter harvest: not counted.
+            if (doy == 100) {
+                april_seen = true;
+                CHECK(h.sown_crops == 0);
+                CHECK(h.sown_floor == 0);
+            }
+            // In early August the beans and millets in the ground count by the low count.
+            if (doy == 214 && h.sown_crops != 0) {
+                august_floor = august_floor || h.sown_floor > 0;
+                const HouseFood* hf = nullptr;
+                const std::vector<HouseFood> food_houses = s.food->houses(w, s.founded);
+                for (const HouseFood& x : food_houses) {
+                    if (x.house == h.house) hf = &x;
+                }
+                REQUIRE(hf != nullptr);
+                // The low count is below what an ordinary year would give.
+                std::int64_t ordinary = 0;
+                for (const std::size_t c : {food_code::kBean, food_code::kMillet, food_code::kFoxtail}) {
+                    if (((static_cast<unsigned>(h.sown_crops) >> c) & 1U) == 0) continue;
+                    ordinary += s.food->crop_yield(hf->area_m2[c], Fixed::one(), Fixed::one(), Fixed::zero()).kcal;
+                }
+                CHECK(h.sown_floor < ordinary);
+            }
+            // P1017: a covered seed is amber, with the food (acorns aside) above lo justo by what is short.
+            std::int64_t spare = h.food - h.acorns - h.food_just;
+            for (std::size_t c = 0; c < food_code::kCrops; ++c) {
+                const bool lit = ((static_cast<unsigned>(h.seed_window) >> c) & 1U) != 0;
+                const bool covered = ((static_cast<unsigned>(h.seed_covered) >> c) & 1U) != 0;
+                if (!lit) {
+                    CHECK_FALSE(covered);
+                    continue;
+                }
+                CHECK(h.seed_short_g[c] == std::max<std::int64_t>(0, h.seed_just_g[c] - h.seed_g[c]));
+                // What is short in kcal, as the larder counts it (floor of g x kcal/g).
+                const std::int64_t short_kcal = (Fixed::from_int(static_cast<std::int32_t>(h.seed_short_g[c])) * kcal_per_g).floor_int();
+                if (covered) {
+                    CHECK(h.colour[kSeedFirst + c] == kAmber);
+                    CHECK(spare >= short_kcal - 1);
+                    spare -= short_kcal;
+                } else if (h.colour[kSeedFirst + c] == kRed) {
+                    // Red only if the food (acorns aside) cannot cover it.
+                    CHECK(spare < short_kcal + 1);
+                }
+            }
+        }
+        // P1021: the trust of the rumour is the one a session of the assembly gives.
+        if (today % 61 == 0) {
+            for (const AssemblyHouse& a : s.assembly->houses(w, today)) {
+                const LarderHouse* h = s.larder->house(s.founded, a.house);
+                if (h == nullptr) continue;
+                CHECK(s.assembly->house_trust(w, a.head, h->members) == a.trust);
+            }
+        }
+        // P1018: at most one warning per house and day.
+        const std::vector<LarderWarning> ws = s.larder->warnings(s.founded, today, today);
+        for (std::size_t i = 0; i < ws.size(); ++i) {
+            ++warnings;
+            if (ws[i].kind == kWarnSeed || ws[i].kind == kWarnBoth) CHECK(ws[i].crops != 0);
+            for (std::size_t j = i + 1; j < ws.size(); ++j) {
+                if (ws[i].kind != kWarnCastro && ws[j].kind != kWarnCastro) CHECK(ws[i].house != ws[j].house);
+            }
+        }
+    }
+    CHECK(april_seen);
+    CHECK(august_floor);
+    MESSAGE("warnings in two years: " << warnings);
 }

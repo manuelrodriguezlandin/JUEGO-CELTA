@@ -280,7 +280,7 @@ private:
     std::string mountain_prestige_line(const Event& event) const;
     // M1c: «Linda con: …» of a burn waiting (and, with --pruebas, the chance of each link).
     std::string mountain_links_line(const MountainBurn& burn) const;
-    // The acorns (P512): «Bellota en el almacén: unas N semanas» from October
+    // The acorns (P512, P1023): «Bellota guardada: unas N semanas» from October
     // to March, and the words of the year's factor (kAcornYear).
     std::string acorn_bar() const;
     std::string acorn_year_line(const Event& event) const;
