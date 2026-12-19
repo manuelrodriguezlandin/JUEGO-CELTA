@@ -255,6 +255,15 @@ El director dio permiso para todo el 19-12 («os doy todos los permisos, no nece
 
 Con este archivo, el estudio puede ejecutar cualquier orden en la carpeta Lethes sin preguntar. El archivo no se sube a GitHub, porque ya está en `.git/info/exclude` del PC. Para volver a aprobar cada orden, basta con borrarlo.
 
+**Resultado (19-12, 14:20):**
+- **Lo que se probó, por orden:**
+  - el archivo `settings.local.json` en Lethes;
+  - el modo «Aceptar ediciones» en la conversación («Auto» no está disponible en esta cuenta);
+  - el mismo archivo en `C:\Users\javie\.claude\settings.json`;
+  - aceptar los dos archivos con `claude apply-project-settings`. Se usó el `claude-2.1.353-win32-x64.exe` que dejó el instalador en `~\.claude\downloads`, porque la instalación no terminó. Las flechas solo funcionaron con el teclado en pantalla (Windows + Ctrl + O).
+- **Lo que pasó:** el PC sigue pidiendo «Permitir una vez» para cada orden que llega desde la nube.
+- **Decisión:** se deja así. El estudio junta el trabajo de cada sesión de PC en pocos scripts y avisa antes al director. Si una versión nueva de Claude lo cambia, se vuelve a probar.
+
 **Que el PC no se suspenda:** hecho por el estudio el 19-12 con `powercfg /change standby-timeout-ac 0`: enchufado ya no se suspende nunca (antes, a los 15 min). La pantalla se sigue apagando a los 5 min, y eso no para el PC. Para volver a lo de antes: `powercfg /change standby-timeout-ac 15`. Sí hay que dejar abierta la aplicación de Claude con Remote Control.
 
 ## 4. 💤 Leer fuentes que la nube no puede abrir (para una sesión de Claude Code en el PC)
