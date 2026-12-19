@@ -4,6 +4,18 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 
 ---
 
+## 2026-12-19 (amanecer) · La despensa a la vista y el monte revisado
+
+- **Director:** duerme; el PC del hermano sigue apagado.
+- **Uxía:** QA 1 del monte (`docs/informes/qa-monte-1.md`): 23 puntos (1 crítico: se podía requemar el mismo trozo).
+- **Roi:** respuesta a la QA (P1000–P1013, §10.17), a E1 (P1014–P1023, `economia.md` §15.15) y a los arreglos (P1024–P1026, §10.18). Ninguna pregunta de rumbo.
+- **Iria:** frases de la QA, de E1 (§15.14), de E1c (§15.16) y de los arreglos (§10.19). Sin vetos. «Echado a perder» en lugar de «perdido en el almacén» (el almacén común no está documentado). Los vecinos se nombran con su castro del mapa la primera vez.
+- **Antía:**
+  - **E1, la despensa a la vista** (ADR 0076): colores por casa, avisos, `despensa`, `despensa <casa>`, `despensa castro`. Ninguna huella cambia; 48–51 ns por persona-día. E-M3 y E-M13 no cumplían por diseño; Roi los rehízo.
+  - **Arreglos de la QA 1 del monte:** lo negro no se quema, una quema pendiente por sitio, trozos por nombre, el fuego corta el tiempo, la cuadrilla pisa la senda, el monte se cierra escalonado. MV20 cumple; CM1 (0,35 cortes al año) queda para el remate. El hambre de la semilla 7 no es del monte.
+- **Breogán:** E1 (203a17f) y los arreglos del monte (ca61351) en main, con ctest 13/13 y 14/14; `validar_datos` (27) y `validar_unreal` correctos.
+- **Sigue:** E1c (Antía, `claude/economia-e1c`), remate del monte (Antía, `claude/monte-qa1-remate`), los arreglos de la QA 2 de M2 parados por un permiso, y por la mañana el relieve en el PC (`claude/unreal-primera`).
+
 ## 2026-12-19 (madrugada) · El monte entero: vuelve, se quema y el fuego se escapa
 
 - **Director:** duerme; dejó permiso para seguir toda la noche. El PC del hermano está apagado.

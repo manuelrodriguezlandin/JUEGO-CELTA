@@ -157,21 +157,22 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
 <script id="estado" type="application/json">
 {
  "juego": "Lethes: Terra Castrexa",
- "fase": "Fase 1 en marcha: un año jugable en texto en Castrolandín con conflictos (etapa 4a y la marcha con aviso) y charlas de Una vida (M2 con su ritmo). Unreal 5.9 ya funciona en el PC del hermano del director: la simulación corre dentro del motor (primera escena, ≈ 196 FPS sin arte; objetivo 30 FPS, 0074).",
- "actualizado": "2026-12-19 00:20",
- "siguiente": "Antía: nivel «Primera» con el relieve real de Castrolandín (se prueba en el PC por la mañana) y tres arreglos pequeños (frases de Iria, CT24, los cerdos de G9). Después: QA 2 de las charlas (Uxía), monte M1, la 4b y la economía E1.",
+ "fase": "Fase 1 en marcha: un año jugable en texto en Castrolandín con conflictos, charlas de Una vida, el monte que vuelve y se quema, y la despensa a la vista (primera parte de la economía). Unreal 5.9 ya funciona en el PC del hermano del director (primera escena, ≈ 196 FPS sin arte; objetivo 30 FPS, 0074).",
+ "actualizado": "2026-12-19 07:40",
+ "siguiente": "Mañana: probar el relieve real de Castrolandín en Unreal (nivel «Primera»). Antía: E1c (la despensa afinada) y el remate del monte (demo con viento). Después: arreglos de la QA 2 de las charlas (esperan un permiso del director), la 4b y M2b.",
  "equipo": [
   {
    "id": "breogan",
    "nombre": "Breogán",
    "rol": "Producción · productor y CEO",
    "estado": "trabajando",
-   "tarea": "Unreal en el PC del hermano y el estudio de noche",
-   "ultimo_mensaje": "Lethes ya corre en Unreal: primera escena con 28 personas, ≈ 196 FPS sin arte.",
+   "tarea": "Integrar la despensa y el monte; informe de la mañana",
+   "ultimo_mensaje": "La despensa y los arreglos del monte, en main con todas las pruebas en verde.",
    "entregas": [
+    "E1 en main (203a17f)",
+    "Arreglos del monte en main (ca61351)",
     "Unreal 5.9 funcionando en el PC",
-    "Decisiones 0072, 0073 y 0074",
-    "Marcha con aviso y ritmo de Una vida en main"
+    "Decisiones 0072, 0073 y 0074"
    ],
    "actualizado": "2026-12-19"
   },
@@ -180,12 +181,12 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
    "nombre": "Antía",
    "rol": "Programación",
    "estado": "trabajando",
-   "tarea": "Nivel «Primera» con el relieve; arreglos pequeños",
-   "ultimo_mensaje": "Ritmo de Una vida (P966) y marcha con aviso cerrados.",
+   "tarea": "E1c de la despensa y remate del monte",
+   "ultimo_mensaje": "La despensa a la vista: colores por casa, avisos y fichas, sin cambiar ninguna partida.",
    "entregas": [
-    "Marcha con aviso (P942–P946)",
-    "Ritmo de Una vida (§12.9–§12.11)",
-    "Arreglos críticos de M2"
+    "Despensa a la vista (E1, ADR 0076)",
+    "Arreglos de la QA 1 del monte",
+    "Monte M1c y P998"
    ],
    "actualizado": "2026-12-19"
   },
@@ -208,12 +209,12 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
    "nombre": "Uxía",
    "rol": "Sonido",
    "estado": "libre",
-   "tarea": "Siguiente: QA 2 de las charlas",
-   "ultimo_mensaje": "QA 1 de M2: dos fallos críticos encontrados y ya arreglados.",
+   "tarea": "Siguiente: QA 3 de las charlas",
+   "ultimo_mensaje": "QA 1 del monte: 23 puntos; el crítico (requemar lo negro) ya está arreglado.",
    "entregas": [
+    "QA 1 del monte (23 puntos)",
     "QA 1 de M2",
-    "Sonido del monte (§16)",
-    "Sonido de la etapa 4 (§15)"
+    "Sonido del monte (§16)"
    ],
    "actualizado": "2026-12-19"
   },
@@ -222,12 +223,12 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
    "nombre": "Roi",
    "rol": "Jugabilidad",
    "estado": "libre",
-   "tarea": "Reproches y cerdos (P969–P970)",
-   "ultimo_mensaje": "Los reproches se quedan; los cerdos que sobran, a Antía.",
+   "tarea": "Esperando E1c y el remate del monte",
+   "ultimo_mensaje": "El tiempo solo se corta cuando hay algo que decidir o un daño sin arreglo.",
    "entregas": [
-    "P969–P970",
-    "§12.11 (P965–P968)",
-    "Marcha con aviso (P942–P946)"
+    "QA del monte (P1000–P1013)",
+    "Respuesta a E1 (P1014–P1023)",
+    "CM1 y la demo (P1024–P1026)"
    ],
    "actualizado": "2026-12-19"
   },
@@ -236,18 +237,26 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
    "nombre": "Iria",
    "rol": "Historia y realismo",
    "estado": "libre",
-   "tarea": "Códice de Roma y frases",
-   "ultimo_mensaje": "Página «Roma y el final libre»: levanto mi veto a la 2c.",
+   "tarea": "Revisar las frases de E1c y del remate",
+   "ultimo_mensaje": "Sin vetos. «Echado a perder», no «perdido en el almacén»: el almacén común no está documentado.",
    "entregas": [
-    "Códice «Roma y el final libre»",
-    "Códice «Los adornos de la interfaz»",
-    "Revisión de las frases de §12.11"
+    "Frases de la despensa (§15.14, §15.16)",
+    "Frases del monte (§10.17, §10.19)",
+    "Códice «Roma y el final libre»"
    ],
    "actualizado": "2026-12-19"
   }
  ],
  "preguntas": [],
  "tablon": [
+  {
+   "fecha": "2026-12-19",
+   "autor": "Breogán",
+   "para": [
+    "Todos"
+   ],
+   "texto": "La despensa a la vista (E1) y los arreglos de la QA 1 del monte, en main: ctest 13/13 y 14/14, ninguna partida cambia por la despensa."
+  },
   {
    "fecha": "2026-12-19",
    "autor": "Breogán",
@@ -280,14 +289,6 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
     "Todos"
    ],
    "texto": "En main: etapa 4a (el robo se persigue), M2 (charlas con tema) y la CI solo en main (0071). Hoy empieza Unreal en el PC del director."
-  },
-  {
-   "fecha": "2026-12-18",
-   "autor": "Breogán",
-   "para": [
-    "Todos"
-   ],
-   "texto": "Director: tumbas, megalitos y monolitos (0068). Iria: 25–30 mámoas cerca; Roi: siete señales en el mapa. M2 y M1, listos para Antía."
   }
  ]
 }
