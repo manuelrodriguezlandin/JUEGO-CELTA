@@ -353,7 +353,7 @@ Ninguna bloquea: todo va como provisional (P530–P538) y se le enseña en la de
 ### 12.1 Qué entra y qué no
 
 - **Entra:** los temas 0–9 de §4 con el banco de Iria (`conversacion-frases.md`, 49 plantillas, 1j incluida), las condiciones de su §12 con los umbrales de §13 de aquí, la «habladora» (§3), lo que sabes (§7.2), los compromisos (§7.3), el perdón (§7.4), la confianza con tope (§7.1), los cortes de §6 y la fase de la luna (P695).
-- **Entra si llegan las frases a tiempo (M2b, P793–P794; cada plantilla entra cuando tiene sus 6 textos revisados, como 1j, sin frenar el resto):** el tema 7 leído de «lo que ha pasado» de los conflictos de dentro, el tema 10 «Un pleito entre casas» y los cuatro del ganado de la casa (§13.3).
+- **Entra si llegan las frases a tiempo (M2b, P793–P794; **lista para programar en §13.5, P1149–P1163**; cada plantilla entra cuando tiene sus 6 textos revisados, como 1j, sin frenar el resto):** el tema 7 leído de «lo que ha pasado» de los conflictos de dentro, el tema 10 «Un pleito entre casas» y los cuatro del ganado de la casa (§13.3).
 - **No entra:** rumores que se deforman (P455), el panel «Lo que se dice» de El común, la charla del fuego, las maneras de convencer, el olvido de una habilidad (P700) y nada que mueva un conflicto (ponerse de parte es la orden 831, etapa 5 de C1).
 
 ### 12.2 Datos
@@ -802,3 +802,115 @@ Mismo formato que §13.1. «Casa» es la casa provisional de quien habla el día
 **El lado de la respuesta 1 del tema 10 (P851).** Si quien habla no es de ninguna de las dos casas, su casa «está con» la de las dos que tiene el parentesco más cercano con ella: para cada una, la menor suma de generaciones de `kinship` entre un adulto de la casa de quien habla y un miembro de esa casa (≤ 4). Gana la de menor suma; si empatan, o ninguna llega a 4, `sin_lado`. Se calcula una vez, al salir la réplica (unas 5 × 5 llamadas a `kinship`). `{lado}` es «los de {cabeza}» de esa casa. Es lo que se **sabe** (§7.2) y lo que leerá ponerse de parte (831) en la etapa 5.
 
 **8g y §5.8 (P852).** 8g es la única excepción a «nunca sobre una muerte»: no sale hasta el 8.º día desde la muerte (la vigencia de 10 días cuenta desde ahí) y nunca lo cuenta nadie de la casa del muerto ni de la que recibe. Sin una palabra de cómo murió.
+
+### 13.5 M2b lista para programar (Roi, 19-12-2026; P1149–P1163; equilibrio sin medir salvo las fuentes)
+
+**Por qué hace falta repasarla.** M2b se diseñó el 18-12 (§13.3–§13.4) antes de la escalera de «se va» y la marcha con aviso, la 4a y la 4b, el ritmo y las veladas, las visitas, la herencia y la dote del ganado, el monte y la despensa. Tres cosas cambian el encargo:
+1. **La noche de Una vida ya cuenta todos los conflictos del castro** (`person_mode.cpp`: 52, 54, 61, 68, 69, robos oídos, partidas y heridas de cualquier casa). Si se deja así, el tema 10 repite el parte, y lo que §13.3 quería (que lo que se habla entre casas solo se sepa charlando) no existe.
+2. **`galsim_life_criteria --charla` juega sin vecinos ni conflictos** (las opciones por defecto), y `galsim_texto` con ellos: hoy los criterios de la charla no ven ni una fuente de M2b.
+3. **Hay menos materia de la que suponía §12.6.** Medido (40 partidas-año de Una vida con vecinos, conflictos, monte y despensa, como el texto; herramienta propia, 20 semillas × 2 años):
+
+| Fuente | Al año por castro | Lo que da |
+|---|---|---|
+| 67 «lo que ha pasado» dentro | 2,6 con queja (ganado 1,1, injurias 0,6, lindes 0,3, trabajo 0,2, leña 0,1, herencia 0,1); **sin queja 0,3** | 7a, 7h–7l |
+| 52 / 54 de escala A | 2,6 abiertos; cerrados: se apaga 0,7, arreglo 0,75, compensación 0,5, pelea 0,17, apartar 0,1, juramento 0,07, ruptura 0,05; se va 0 | 10a–10f |
+| 52 de escala B con una casa nuestra (Alto do Castro se queja) | 1,8 abiertos (ganado 0,8, lindes 0,6, injurias 0,25, leña 0,2) | 10a–10c «con los de fuera» (nuevo) |
+| 62 entre vecinos (noticia) · 62 a una casa nuestra | 2,55 · 0,9 | 10h · (10g espera) |
+| 57 heridas de gente nuestra (fase herida) | 1,4 | 2g (nuevo) |
+| 69 aviso de irse · 68 apartar | 0 en 2 años · 0,1 | 10i (nuevo) · 10e |
+| 75 del castro · 76 | 0,17 · 0 en 2 años | 1k · 1l |
+| 74 dote (de 0,85 uniones) · 73 a pariente / al castro | 0,35 · **0** / 0,17 | coletilla `con_dote` · 8g |
+
+Son **unos 12–14 hechos por castro y año**, frente a unos 300 de M2. Contando los que tu persona no oye y los de su propia casa, **M2b añade 0,02–0,03 charlas con tema al día** (+4 %; hoy 0,66). No cambia la densidad de Una vida: aporta **lo que faltaba de contenido** (la política de dentro, quién está con quién, los de fuera) y una decisión nueva (de qué lado está la casa de quien te habla). Los umbrales «hasta M2b» no se arreglan con M2b; se fijan abajo (P1160).
+
+**1. Qué entra ahora y qué espera (P1149, P1150).** Cada plantilla entra cuando tiene sus 6 textos (P457) y no frena a las demás.
+
+| Entra (fuente → plantilla) | Estado de las frases |
+|---|---|
+| 75/76 del castro → **1k**, **1l** | En el banco (revisadas) |
+| 74 `kOut`/`kIn` el día de la unión → coletilla **`con_dote`** de 3b | En el banco |
+| 67 causa trabajo → **7a** (cablear: la fuente `lo_que_ha_pasado` existe y nadie la crea) | En el banco; faltan 3 sin `{a_zona}` [→ IRIA] |
+| 67 dentro, causas ganado, lindes, injurias, herencia, leña → **7h–7l** | En el banco |
+| 73 `kToKin`/`kToCastro` → **8g** | En el banco |
+| 52/54/68 de escala A → **10a–10f**; 54 `kLeaves` y 69 `kWarnLeft` → 10f | En el banco; `{por_que}` del fuego [→ IRIA]; dos frases de 10e [→ IRIA] |
+| 52/54 de escala B con una casa nuestra → **10a–10c `con_fuera`** | Nuevas [→ IRIA] |
+| 69 `kWarned` de otra casa → **10i `hablan_de_irse`** | Nuevas [→ IRIA] |
+| 62 entre vecinos → **10h `robo_vecinos`** | Nuevas [→ IRIA] |
+| 57 fase herida de gente del castro → **2g `herido`** | Nuevas [→ IRIA] |
+
+| Espera | Por qué |
+|---|---|
+| **10g** (robo a una casa nuestra) | La noche (si se oyó) y el alba (si no) ya lo cuentan, y la persecución es de El común; sin decisión nueva para tu persona hasta la etapa 5 (830–834) |
+| Lo de la **E2** (préstamos y deudas: chisme «les deben», queja «no devuelven», 7b con `kLoanRefused`) | Sin sucesos 90–95 en main. La E2 ya trae su petición que corta (0080, §16.6); los temas, en una M2c cuando esté medida (E-M21) |
+| Lo de la **roga** (jornadas que no se devuelven, quién ayudó a quién) | Ya tiene su charla que corta y la comida en la casa ajena (P1116); los temas, con la M2c |
+| Las **visitas entre casas que no lleva el jugador** y las de otras casas a la tuya (P1047 las dejaba «con M2b») | Necesitan un lugar «casa de otro» en la agenda (huella de oro, `necesidades.json`). La roga ya pone gente en casa ajena con motivo: se miran después de RGb, con su QA |
+| El **monte** como tema (la quema, el fuego que se escapó) | El fuego ya corta el tiempo por sí; solo entra aquí su `{por_que}` en el tema 10 (el conflicto que abre). Tema propio, M2c |
+| Pleitos con los de fuera por robo o venganza (B por robo, C) · parejas (C2) · ponerse de parte (831) | La noche los cuenta y son de El común; las parejas no existen; el lado sabido (P1156) ya queda guardado para la etapa 5 |
+
+**2. Que no se repita lo que ya se cuenta (P1151, P1152).**
+- **P1151, la noche cuenta lo que ve todo el castro; lo que se habla entre casas, se sabe charlando.** En Una vida la noche **sigue contando** todo lo de **su casa** (QC7 no cambia), lo **público** de cualquier casa (pelea, apartar y su vuelta, «se va»), los robos oídos a casas nuestras, las partidas y las heridas. **Deja de contar** de las demás casas, en cuanto entra la plantilla que lo dice: 52 abierto, 54 con se apaga, arreglo, compensación, juramento o ruptura, 61 mediación y 69 aviso (→ 10a–10c, 10i), y el 62 entre vecinos (→ 10h). Es lo que ya hace Iria §19.4.1 con el robo que nadie oyó. El común no cambia.
+- Lo público que también es tema (10d, 10e, 10f, 2g): la charla trae la **opinión o la decisión** (ir a verlo, de qué lado están), nunca la noticia: sin textos `primera_vez`. Como ya pasa con las muertes (3c).
+- **P1152, un hecho, una noticia.** El 67 con queja y el 52 que abre el mismo día son el mismo hecho: **misma clave** (el id del conflicto). La casa ofendida y sus parientes lo cuentan como 7h–7l (su voz: «nos», «les»); los demás, como 10a. Si tu persona ya lo sabe por una, la otra pesa × `mult_ya_sabido` y sin `primera_vez`. El cierre (10b, 10c) es otro hecho, con su clave. Un 67 sin queja no tiene conflicto: solo 7.
+- **Veladas (P1154).** La velada del día vacío (P949) admite, de otras casas y de oídas (`velada_entrada`): 10a–10c, 10e, 10f, 10h, 10i y 8g; de su casa (P973, lo vio): 7a y 7h–7l cuando la casa ofendida es la suya (el «En casa dicen que lo dejemos estar» es justo una frase de junto al fuego). Nunca 1k, 1l ni 2g de su casa (tema 1 fuera; la herida de su casa ya corta como `cut_house`).
+
+**3. Reglas de detalle (P1153, P1155–P1159).**
+
+| N.º | Qué | Regla |
+|---|---|---|
+| P1153 | Tu persona dentro del hecho | 7h–7l **no salen** si tu persona es `{pastor}` o `{persona}` (quien lo hizo): la noche ya se lo dice en segunda persona (Iria §18.7.3). Si la casa señalada es **la suya**, sí salen, con `{los_de}` = «los de tu casa» (es una queja a la cara): cuentan como inesperadas y cortan; las respuestas, las de entre casas. Tema 10: corta si su casa es una de las dos y quien habla es de fuera de ella, salvo que ese conflicto ya cortara ese día por P806 (un hecho, un corte). El tema 10 entra en la lista de inesperados (CH4 y el segundo corte de P930, la misma definición). 10d no sale si la pelea dejó una herida mortal o una muerte: eso va por 3c con `causa_violencia` |
+| P1155 | Ganado de la casa | 1k/1l: solo del 75/76 del castro (sujeto 0), vigencia 7 días desde el suceso, cualquiera de 14 años o más; tema 1, sin corte. La noche de Una vida no cuenta el ganado: es noticia nueva. `con_dote`: el hecho de la unión lleva el 74 de esa persona y ese día; una coletilla al azar de las que cumplan (`kIn` solo la de «Viene de {fuera}»). 8g: P852 tal cual. `herencia_pariente` no ha salido en 40 partidas-año: queda en el banco, dormida, como P1146 |
+| P1156 | Lo que deja el tema 10 | Respuesta 1: **sabes** el lado de su casa (P851), guardado con el hecho (id del conflicto y casa) y visible en `sabes` («Los de Camalus están con los de Burnus»); es lo que leerá la 831. Respuesta 2: confianza +1 con la casa de quien habla si es parte (dentro del tope de §7.1). Respuesta 3 (por defecto): nada. Nada mueve el conflicto |
+| P1157 | 7a, turnos | Del 67 de trabajo; solo lo trae quien vive en la casa ofendida, con queja o sin ella (las frases son «nosotros»). `{a_zona}`: la zona común donde más turnos dio la casa ofendida esa estación; sin ninguna, solo los textos sin `{a_zona}` (Iria) |
+| P1158 | 2g, herido | Del 57 fase herida de alguien del castro que no es tu persona; vigencia mientras esté en cama y 3 días más. Tema 2: sus respuestas en tercera persona (P971), la visita de P1046 con la persona herida y grave si es pariente (§6). Ni la herida ni quién la hizo |
+| P1159 | 10h y 10i | 10h: del 62 entre vecinos; vigencia 10 días; × `mult_fuera_castro` (1,5, nuevo) si quien habla salió del castro ayer u hoy (pasto, encargo, partida); no corta. 10i: del 69 avisado de otra casa; quien habla no es de esa casa (regla de 10e y 10f); vigencia hasta que el aviso acabe o 14 días; corta si su casa es la otra parte |
+| P1163 | La comida en las condiciones | `comida_no_llega`, `comida_va_justa` y `comida_va_bien` leen el **color de la despensa** (ADR 0076, una sola definición) cuando está encendida; sin despensa, como ahora (§13.1 ya lo pedía). Que el vecino no diga «llegamos» con la despensa en rojo |
+
+**4. Umbrales finales (P1160).** Con lo medido, M2b no da la materia que suponían P931, P932, P959 y P960. Los objetivos de §8.2 se escribieron antes de saber cuánto produce el castro; el director ha pedido (0078, 6a) que el tiempo corra y se pare solo lo grave. Desde M2b, sin «hasta»:
+
+| Criterio | Hoy (40 × 2, sin conflictos) | Hasta M2b | **Final** | Motivo |
+|---|---|---|---|---|
+| CH2 | 2,73 temas/semana; p90 38,6 %, peor 53 % | ≥ 2,5; p90 ≤ 50 %, peor ≤ 58 % | **≥ 2,7; p90 ≤ 45 %; peor ≤ 58 %** | Con ~4,6 charlas a la semana, 4 temas no caben (P931). Que el tiempo sea la charla de fondo de una aldea es realista; lo que se vigila es el año típico |
+| CH4 | 1,69 | ≥ 1,5 | **1,7–4** | M2b suma +0,1–0,2 (estimado); el 2 de §8.2 contaba reproches repetidos que se quitaron a propósito (P960) |
+| CH5 | 0,77 | ≥ 0,7 | **0,75–3** | Seis cortes con contenido a la semana bastan (P929); más cortes vacíos fue lo que se quejó la QA 3 |
+| CH12 | 2,15 (verano 2,75) | ≤ 2,2; ≤ 2,8 (2,81–2,9 tolerado, P1052) | **≤ 2,2 de media; ≤ 2,8 en la peor estación, sin margen** | M2b lo baja poco (−0,05 a −0,1); E2 y la roga traen peticiones que cortan y ya tienen «CH12 no empeora más de 0,1» (E-M21, RG7) |
+| R2 (CT6) | 1,57 | ≥ 1,5 (P928) | **≥ 1,5** | Lo mismo: lo que falta son hechos, no líneas |
+
+CH12b y CH12c siguen sin juzgar. Si una cifra final no se cumple tras M2b, **no se integra con otro «hasta»**: vuelve aquí con el embudo por fuente.
+
+**5. Criterios nuevos (P1161), en `galsim_life_criteria --charla`:**
+
+| Código | Qué mide | Objetivo |
+|---|---|---|
+| CB1 | Cada plantilla de M2b sale al menos una vez: 40 × 2; las raras (8g, 10b-9, 10e, 10f, 10i, `deslinde`, `juramento`, `ruptura`, `apartada_con_ninos`) en una tanda **`--m2b-largo`** de 20 × 6 años | Todas, salvo `herencia_pariente` (P1155) |
+| CB2 | Repetición noche y charla: líneas de la noche sobre hechos que P1151 pasa a la charla; textos `primera_vez` sobre un hecho que la noche ya contó | 0 · 0 |
+| CB3 | Quién no debe hablar: 7h–7l con tu persona como `{pastor}`/`{persona}`; 10e, 10f o 10i dichos por alguien de `{los_de2}`; 8g antes del 8.º día o por la casa del muerto o la que recibe; 10d tras una herida mortal | 0 en cada uno |
+| CB4 | **Te enteras, pero no de todo:** conflictos A y B de dentro de otras casas que tu persona llega a saber (lo que sabes) antes de que acabe su vigencia | 40–80 % |
+| CB5 | Quejas de dentro y pleitos (temas 7 de un 67, 10 y 2g) entre las charlas con tema | 2–8 % (§12.6 decía 6–10 %, sin medir la oferta) |
+| CB6 | El lado (P1156): réplicas con `lado_propio`, con lado y `sin_lado` | Sin juzgar; que se vea si el parentesco decide |
+| CB7 | Coste de la vida con `galsim_bench --fundacion --perfil --vida` | La cifra actual ± 5 ns (lee del registro de ayer, que ya recorre; el lado, 25 `kinship` por réplica) |
+
+CT12 cubre las 16 condiciones de §13.4 con la misma lista de raras que CB1. CF y G no cambian (la charla no escribe en nadie).
+
+**6. Frases [→ IRIA]** (al banco, §13 y donde toque; cada plantilla entra con sus 6):
+1. **7a** sin `{a_zona}` (la queja es de «sus días» de la estación, no de una zona): 3 textos.
+2. **`{por_que}` del fuego** (52 causa 7, P994–P999): «por el fuego que se les escapó» o lo que diga Iria.
+3. **10e-3 y 10e-4** («Hasta que cambien», «Mientras no lo arreglen…»): apartar acaba **en su día** (P808, CF26), no cuando arreglan. Revisar o marcar.
+4. **10a–10c `con_fuera`** (Alto do Castro u otro vecino se queja de una casa nuestra; `{fuera}` en vez de `{los_de}`): 3 por plantilla.
+5. **10h `robo_vecinos`** («Dicen que los de … se llevaron ganado de los de …»): 6 y una *callada*.
+6. **10i `hablan_de_irse`** (una casa habla de volver al castro viejo; quien habla no es de ella): 6.
+7. **2g `herido`** (sin herida, sangre ni quién la hizo; con la persona por su nombre): 6, más una que valga para pariente.
+8. **7h–7l con `{los_de}` = «los de tu casa»** (P1153): decir cuáles no se leen bien dichas a la cara y marcarlas `no_a_tu_casa`.
+- **Sobran:** ninguna. `herencia_pariente` (8g-7) se queda dormida (P1155).
+- **Comprobado** contra las condiciones de hoy: las 16 de §13.4 tienen dato en el núcleo; `causa_violencia` ya lo tiene (4a); `{fiesta}` sale de `feast_name`; `{sitio}` del 67; `{especie}` de `herd_value::castro_day`. 10f-1 y 10f-4 dicen «castro viejo»: solo si el destino es `old_castro()`.
+
+**7. Encargo para Antía, en orden** (medir 40 × 2 tras los pasos 0, 3 y 6):
+0. **Criterios como se juega (P1162):** `--charla` y el pase principal con vecinos, conflictos, monte y despensa encendidos (como `galsim_texto`; nunca el mando en Una vida). Medir el **antes** (CH2, CH4, CH5, CH12, R2, CH8 y el embudo) y anotarlo en ADR 0070.
+1. **Datos:** en `tools/charla_desde_frases.py`, quitar `M2B` y el salto del 10 para las plantillas con 6 textos; tema 10 al final de `TOPICS` (peso 1,3, vigencia 14 días, cerrado 14; respuestas de §13.3 con sus réplicas por lado); fuentes nuevas solo al final de `kTalkSourceNames` (`pleito`, `pleito_cerrado`, `apartada`, `se_va`, `hablan_de_irse`, `robo_vecinos`, `herido`, `matanza`, `herencia_ganado`) y las 16 condiciones de §13.4 en `kTalkConditions` y su gemela del validador; parámetros `herencia_dias_respeto` 7, `mult_fuera_castro` 1,5.
+2. **Núcleo** (`life_talk.cpp`, `collect_facts`, del registro de ayer): los hechos de §1 con la clave de P1152; quién habla (P1153, P1157–P1159, regla de 10e/10f, P852); P1156 (el lado en lo que sabes, sección al final del bloque de la vida solo si hay); P1163.
+3. **Cortes:** tema 10 en la lista de inesperados (CH4 y P930) y el corte de P1153 sin doblar el de P806.
+4. **Velada:** P1154.
+5. **Texto:** el filtro de la noche de P1151 (solo para las plantillas que ya están); huecos `{los_de2}`, `{los_de_ofendida}`, `{por_que}`, `{lado}`, `{sitio}`, `{pastor}`, `{muerto}`, `{especie}`, `{ganado_dote}`; «los nuestros»/«los tuyos» (banco §0); `sabes` con el lado; `--pruebas` con el suceso de origen. Guion **`sim/tests/guiones/pleito.txt`** en Una vida (una semilla con un conflicto A de otra casa en los primeros meses: te lo cuentan, preguntas de qué lado están y lo ves en `sabes`), para la demo.
+6. **Criterios:** CB1–CB7, CT12 con las raras, umbrales finales de P1160 (sin «hasta M2b» en `talk_criteria.cpp`); la tanda `--m2b-largo`.
+7. ADR 0070 con las cifras; huellas de Una vida cambian a propósito, las de El común no. Las plantillas de §6 entran según lleguen las frases de Iria.
+
+**Cifras que espero (estimación sin medir, 40 × 2 con conflictos):** charlas de M2b 0,02–0,03 al día; CB5 3–5 %; CB4 55–70 %; CH4 1,8–1,9; CH2 2,8 y p90 36–38 %; CH5 0,8; CH12 2,05–2,15 (verano 2,65–2,75). Encender los conflictos en el paso 0 ya mueve algo (los cortes de P806): por eso se mide el antes.

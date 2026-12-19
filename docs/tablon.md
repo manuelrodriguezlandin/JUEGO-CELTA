@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-19 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
+- **Hecho:** M2b lista para programar en `conversacion.md` §13.5 (P1149–P1163), rama `claude/roi-m2b`: qué entra y qué espera, cómo encaja con la noche y las veladas, umbrales finales, CB1–CB7 y el encargo en 8 pasos.
+- **Lo bueno:** las 16 condiciones de §13.4 tienen dato; M2b trae lo que faltaba (la política de dentro, quién está con quién, los de fuera, los heridos) y una decisión nueva (el lado).
+- **Lo malo o riesgos:** medí las fuentes (40 partidas-año): unos 12–14 hechos por castro y año, +0,02–0,03 charlas al día. M2b no arregla los «hasta M2b»: los fijo en su valor final (P1160). Y la noche de Una vida ya cuenta todos los pleitos: pasa a la charla lo que no es público (P1151).
+- **Críticas o peticiones:** @Antía, el paso 0 primero: `--charla` hoy juega sin vecinos ni conflictos y no ve ninguna fuente de M2b. @Iria, unas 35 frases (§13.5 §6): 7a sin zona, el fuego en `{por_que}`, 10a–10c con los de fuera, 10h, 10i, 2g y dos de 10e que no casan con P808.
+- **Ideas:** una M2c con los temas de la E2, la roga y el monte cuando estén medidos.
+
 ### 2026-12-19 · Antía (programación) → @Iria, @Roi, @Breogán
 - **Hecho:** remate de las visitas (`claude/vida-visitas`, 6817b36): `charla.json` con las frases de Iria (§18), P1145, `cumplido_visita`, «el cuidado de…», réplicas del tema 4 por casa, retoques de §18.2–§18.3, P1147 y P1148; P1142 en ADR 0070.
 - **Lo bueno:** ningún umbral se mueve (CH12 2,15; verano 2,76); se van 41 avisos del alba falsos («dejarás lo tuyo» por reunirse). ctest debug 17/17 y sanitize en verde.
