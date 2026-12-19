@@ -280,7 +280,7 @@ Sin detalle de quien lo vio (Iria, 19-12-2026, Q2-12): para que la velada de oí
 
 ### Respuestas del jugador (tema 2)
 1. Enfermo o agotado: «Iré a ver{lo|la}.» Hambre de una casa: «Pasaré por su casa.»
-2. Solo con hambre. Si tu persona encabeza su casa: «Algo podemos dar.» Si no: «Lo hablaré en casa.» (mismo efecto que en §5.2: **sabes** y la noticia va a tu casa).
+2. Solo con hambre. Si tu persona encabeza su casa: «Veré qué podemos hacer.» (P1145, Roi, 19-12-2026: antes «Algo podemos dar», que prometía grano que el núcleo no mueve). Si no: «Lo hablaré en casa.» (mismo efecto que en §5.2: **sabes** y la noticia va a tu casa).
 3. Por defecto. Enfermo: «Que se cuide.» Hambre: «Que haya suerte.» (no «que se cuide», que no pega con una casa sin grano).
 
 Cuando quien habla **no es de la casa del hecho** (P971, Iria 19-12-2026). El compromiso de la 1 es con la casa del hecho (la persona enferma o la casa con hambre), no con quien habla.
@@ -290,7 +290,7 @@ Cuando quien habla **no es de la casa del hecho** (P971, Iria 19-12-2026). El co
    - si tu persona encabeza su casa: «Veré qué podemos hacer.»;
    - si no: «Habrá que decirlo en casa.»
 3. Por defecto: igual que arriba («Que se cuide.» / «Que haya suerte.»).
-- **«Algo podemos dar» (la 2 de arriba, con `tu_casa_encabezas`) promete grano que el núcleo no mueve** (lo mismo que P972 quita en la petición de comida). Propongo cambiarla también cuando quien habla es de la casa del hecho por «Veré qué podemos hacer.» hasta que haya reparto entre casas. @Roi.
+- **«Algo podemos dar» ya no se usa** (P1145, Roi, 19-12-2026): prometía grano que el núcleo no mueve. Con `tu_casa_encabezas` es «Veré qué podemos hacer.» en los dos casos, sea o no de la casa del hecho quien habla, hasta que haya reparto entre casas. El texto lo escribe `tools/charla_desde_frases.py` (`R("algo_podemos_dar", …)`), no lo lee de aquí: cambiarlo allí y regenerar (Antía).
 
 ---
 
@@ -368,20 +368,20 @@ Marca de todo el tema: [R] la cabaña de postes, paredes de varas con barro y cu
 
 ### 4a `obra_tarea_hecha` · `kWorkTaskDone`
 1. «Ya hemos terminado {parte}. Si el tiempo deja, en unos días ponemos {falta}.» (*solo si quien habla es de la casa*)
-2. «Hemos acabado {parte}. Ahora toca {falta}.» (*solo si quien habla es de la casa*)
+2. «Hemos acabado {parte}. Ahora vamos con {falta}.» (*solo si quien habla es de la casa*)
 3. «Acabamos {parte}. Va saliendo.» (*solo si quien habla es de la casa*)
 4. «Eso de {parte} ya está. Lo siguiente, {falta}.»
 5. «Hoy hemos dejado listo lo de {parte}.» (*solo si quien habla es de la casa; contada más tarde: «Ayer dejamos listo lo de {parte}.»*)
-6. «Poco a poco. Ya tenemos {parte}; nos queda {falta}.» (*solo si quien habla es de la casa*)
+6. «Poco a poco. Ya tenemos {parte}; ahora vamos con {falta}.» (*solo si quien habla es de la casa*)
 
 Dicho por quien echó una mano en la obra de otra casa (Iria, 18-12-2026, P957; `conversacion.md` §12.10). Quien habla no es de la casa: nada de «hemos»; si lo cuenta un día después, el texto cambia «Hoy» por «Ayer» o «El otro día».
 7. «He estado echando una mano a {los_de}: ya tienen {parte}.» (*solo si quien habla no es de la casa y echó una mano ese día en esa obra*)
-8. «{los_de} ya tienen {parte}. Les queda {falta}.» (*solo si quien habla no es de la casa y echó una mano ese día en esa obra*)
+8. «{los_de} ya tienen {parte}. Ahora van con {falta}.» (*solo si quien habla no es de la casa y echó una mano ese día en esa obra*)
 9. «La obra de {los_de} va saliendo. Hoy se acabó con {parte}.» (*solo si quien habla no es de la casa y echó una mano ese día en esa obra*)
 
 De otra casa, contado por quien no es de ella y no echó una mano (Iria, 18-12-2026, tablón; `conversacion.md` §12.11; marca «ajena»). Las 1, 2, 3, 5 y 6 hablan en primera persona y solo las dice alguien de la casa; la 4 vale para todos. `{los_de}` en vez de «los de {casa}», que daría «los de la casa de…».
 10. «{los_de} ya han terminado {parte}.» (*ajena: solo si quien habla no es de la casa de la obra*)
-11. «En {casa} han acabado {parte}; les queda {falta}.» (*ajena: solo si quien habla no es de la casa de la obra*)
+11. «En {casa} han acabado {parte}; ahora van con {falta}.» (*ajena: solo si quien habla no es de la casa de la obra*)
 12. «Dicen que {los_de} ya tienen {parte}.» (*ajena, de oídas: solo si quien habla no es de la casa de la obra y lo sabe de oídas*)
 
 ### 4b `obra_dano` · `kWorkDamage` (temporal)
@@ -442,7 +442,7 @@ De otra casa (Iria, 19-12-2026; marca «ajena»): la 1, la 4 y la 6 solo las dic
 1. «Ya dormimos en la casa nueva.» (*solo si quien habla es de la casa*)
 2. «Por fin bajo nuestro techo.» (*solo si quien habla es de la casa*)
 3. «Esta noche, por primera vez, en casa propia.» (*solo si quien habla es de la casa*)
-4. «Aún falta {falta}, pero ya se duerme dentro.» (*solo `kHousing` 4*)
+4. «Aún hay que hacer {falta}, pero ya se duerme dentro.» (*solo `kHousing` 4*)
 5. «La casa ya está acabada del todo.» (*solo `kHousing` 5*)
 6. «Se duerme de otra manera bajo techo propio.»
 7. «Ya tenemos casa.» (*solo si quien habla es de la casa*)
@@ -472,12 +472,12 @@ De otra casa, sin haber echado una mano (Iria, 18-12-2026, §12.11; marca «ajen
 
 ### Respuestas del jugador (tema 4)
 1. «Mañana os echo una mano.»
-2. «¿Cuánto os falta?» → réplica según la obra: casi acabada: «Poco: {falta}.» · «Lo último.» · a medias: «A medias.» · «Falta {falta} y algo más.» · recién empezada: «Casi todo. Acabamos de empezar.» · «Mucho todavía.»
+2. «¿Cuánto os falta?» → réplica según la obra: casi acabada: «Poco: {falta}.» · «Lo último.» · a medias: «A medias.» · «Estamos con {falta}, y aún hay más.» · recién empezada: «Casi todo. Acabamos de empezar.» · «Mucho todavía.»
 3. Por defecto. Si la obra avanza (4a, 4f): «Bien va.» Si es un daño o falta algo (4b–4e, 4g): «Mala suerte.»
 
 Cuando quien habla **no es de la casa de la obra** (P971, Iria 19-12-2026; la velada siempre, y de día la «ajena» y lo que cuenta un tercero). El compromiso de la 1 es una franja en esa obra.
 1. «Mañana iré a echarles una mano.»
-2. «¿Cuánto les falta?» → réplica (`obra_*`, como arriba): casi acabada: «Poco: {falta}.» · «Lo último.» · a medias: «A medias.» · «Les falta {falta} y algo más.» · recién empezada: «Casi todo. Acaban de empezar.» · «Mucho todavía.»
+2. «¿Cuánto les falta?» → réplica (`obra_*`, como arriba): casi acabada: «Poco: {falta}.» · «Lo último.» · a medias: «A medias.» · «Están con {falta}, y aún hay más.» · recién empezada: «Casi todo. Acaban de empezar.» · «Mucho todavía.»
 3. Por defecto. Avanza: «Bien les va.» Daño o falta algo: «Mala suerte.»
 
 Lo de **tu propia casa**, contado en la velada por quien estuvo (P973, Iria 19-12-2026). Sin compromiso (P951): ninguna dice «iré».
@@ -813,8 +813,8 @@ Reglas de §5.8 que cumplen todas: `{persona}` tiene 14 años o más; nada de in
 2. «¿Nos echas una mano {cuando} con {falta}? Solos no llegamos.»
 3. «Para {falta} hace falta más gente. ¿Puedes venir {cuando}?»
 4. «Si {cuando} tienes un rato, ven a la obra. Hay que hacer {falta}.»
-5. «{cuando} nos toca {falta}, y somos pocos.»
-6. «Con uno más, {falta} sale antes. ¿Te vienes {cuando}?»
+5. «{cuando} nos ponemos con {falta}, y somos pocos.»
+6. «Con uno más, acabamos antes con {falta}. ¿Te vienes {cuando}?»
 
 ### 9c `pedir_carga` · barro o piedra del montón (P511)
 1. «Si {cuando} vas a {lugar}, tráeme una carga de {material}, que yo no llego.»
@@ -917,7 +917,7 @@ Una condición por texto, como mucho (`"si": "<nombre>"`); un texto sin `"si"` v
 | `casa_con_bellota` | la casa afectada tiene bellota guardada | 2c-5, 2d-5 |
 | `hay_menores_en_casa` | la casa de quien habla tiene menores de `work_age` | 2d-4 |
 | `tras_simiente_comida` | esa casa tiene un `kSeedEaten` vigente | 2d-6 |
-| `tu_casa_encabezas` | tu persona es cabeza de su casa | respuesta 2 del tema 2 («Algo podemos dar» / «Lo hablaré en casa») |
+| `tu_casa_encabezas` | tu persona es cabeza de su casa | respuesta 2 del tema 2 («Veré qué podemos hacer» / «Lo hablaré en casa»; P1145) |
 | `criatura_vive` | el recién nacido sigue vivo a la mañana siguiente | 3a-1 |
 | `union_con_otro_castro` | la unión es con otro castro (`kNeighbourMarriage`) | 3b-7 |
 | `hablas_con_la_pareja` | quien habla es uno de los dos que se unen | respuesta 1 del tema 3 («Que os vaya bien juntos») |
@@ -1179,7 +1179,7 @@ Las frases de Iria de §15.2–§15.4 (P972, P973, P976) y §17 (P1046–P1051),
 2. «Vuelves a lo tuyo.»
 
 ### `motivo_obra` · `{motivo_obra}` (P1051; §17; orden fijo: material, acabada, oficio, parada)
-1. «falta {material}»
+1. «no hay {material}»
 2. «ya la han acabado»
 3. «lo que queda pide más oficio»
 4. «hoy no se trabaja en ella»
@@ -1333,7 +1333,55 @@ Nunca «la croa»: es palabra de arqueólogo (§12.14).
 `{motivo_obra}`:
 | Motivo | Texto |
 |---|---|
-| falta material del montón | «falta {material}» |
+| falta material del montón | «no hay {material}» |
 | obra acabada | «ya la han acabado» |
 | hay tareas, ninguna a su alcance (nivel) | «lo que queda pide más oficio» |
 | parada (otro motivo) | «hoy no se trabaja en ella» |
+
+## 18. Revisión de las visitas y P971–P978 en el texto (rama `claude/vida-visitas`, 2426026; Iria, 19-12-2026)
+
+**Veredicto: apta con cambios. Sin veto:** no hay anacronismos ni palabras de otra época; lo que falla es concordancia y algún hueco mal rellenado. Revisado leyendo `visit_text.cpp`, el diff de `talk_text.cpp` y `person_mode.cpp`, y jugando `visita.txt` (la prueba `texto_visita` pasa). Lo marcado **(banco, hecho)** ya está cambiado en este archivo y llega a `charla.json` al regenerar; el resto es para Antía (texto actual → propuesta).
+
+### 18.1 Las cinco preguntas de Antía
+
+1. **Variante de `cumplido` para la visita: sí.** Clave nueva `cumplido_visita` (orden fijo: 1 a ver a alguien, 2 para la casa), con `{persona}` por `said_name` de la visitada:
+   1. «Has ido a ver a {persona}, como dijiste.»
+   2. «Has ido a casa de {los_de}, como dijiste.»
+   La de siempre («Has cumplido lo que le dijiste a {persona}.», con quien te lo contó, P971) queda para los demás compromisos. Una visita en balde no lleva ninguna (no se ha cumplido ni roto). No la pongo en §14 para no romper el generador con una clave que aún no está en `RHYTHM_KEYS`: pásala tú.
+2. **`{nino}` como «la criatura de los de X»: vale.** «Criatura» no dice sexo ni edad y en castellano de España es el niño pequeño; «de los de X» es habla de pueblo. Lo ideal (si es barato) es guardar en el compromiso el id del niño de 9a y decir su nombre, como en la petición («te quedarías con Adronus»); no lo pido para esta entrega.
+3. **«Te toca los pequeños» no concuerda, y `cuidar` no siempre es de niños** (en `actividades.json`, cuidar es también de enfermos y ancianos; ADR 0049 pone a alguien a `cuidar` a quien está en cama). En la tabla de faenas (`chore_words`, `talk_text.cpp`):
+   - `cuidar` y `cuidado_de_los_ninos`: «los pequeños» → **«el cuidado de los pequeños»** si la casa tiene menores de `work_age`; **«el cuidado del enfermo»/«de la enferma»** si alguien de la casa está en cama (esto primero); si no, **«el cuidado de la casa»**. Todas masculinas y en singular: «Hoy te toca el cuidado de los pequeños», «(dejarás el cuidado de los pequeños)», `{la}` = «lo»; las 1 y 2 de `reproche_motivo` (solo femeninas) quedan fuera, como debe.
+   - `reunirse` y `descansar`: **no son faena**, nadie cuenta contigo para ellas. Sin «(dejarás …)», sin línea del alba ni pista. Hoy sale «Al final hoy te toca lo tuyo, y dijiste que irías a casa de los de Vecius.» y «Mañana os echo una mano (dejarás lo tuyo)» el día de la asamblea (`texto_visita`, cargada). Propuesta: que `promise_leaves` dé `kNone` para las dos (así tampoco corta el tiempo con P966, «tu casa cuenta hoy contigo para otra cosa», que es falso). Eso toca al núcleo y a lo que nota el jugador: **@Roi**, decídelo; si no, que el texto al menos calle las líneas.
+   - «lo tuyo» queda para las faenas sin nombre que sí son de la casa.
+4. **Réplicas del tema 4 en tercera persona: la idea vale, pero «Les falta {falta}» y «Falta {falta}» no concuerdan** con `{falta}` en plural («las paredes», «los postes»). En `tools/charla_desde_frases.py` (`rep("obra_a_medias", …)`), y como textos `ajena` en lugar del reemplazo de cadenas de `talk_reply`:
+   - «Falta {falta} y algo más.» → **«Estamos con {falta}, y aún hay más.»**
+   - (ajena) «Les falta {falta} y algo más.» → **«Están con {falta}, y aún hay más.»**
+   - (ajena) «Casi todo. Acabamos de empezar.» → «Casi todo. Acaban de empezar.» (bien).
+   - Que la réplica use el mismo papel que la respuesta (`role` de `talk_answer_words`: de la casa del hecho o no), no solo `ajena`: en la velada de alguien de otra casa preguntas «¿Cuánto les falta?» y hoy la réplica puede salir en primera persona.
+   - **(banco, hecho)** El mismo fallo de número en otras frases con `{falta}`: 4a-2 «Ahora toca {falta}.» → «Ahora vamos con {falta}.»; 4a-6 «nos queda {falta}» → «ahora vamos con {falta}»; 4a-8 «Les queda {falta}.» → «Ahora van con {falta}.»; 4a-11 «les queda {falta}» → «ahora van con {falta}»; 4f-4 «Aún falta {falta}, pero…» → «Aún hay que hacer {falta}, pero…»; 9b-5 «nos toca {falta}» → «nos ponemos con {falta}»; 9b-6 «{falta} sale antes» → «acabamos antes con {falta}». En el guion salía «Ahora toca lo último», que pasaba, pero con «las paredes» no.
+5. **«Boutius, el mayor, está junto al fuego.»: bien.** Es una aposición explicativa y va entre comas; quitar la de cierre ante punto, dos puntos, coma o comilla (`tidy_commas`) es lo correcto. Con «y» detrás («Comea, la hija de Arquius, y Reburrus») también es correcto.
+
+### 18.2 Las líneas nuevas de `visit_text.cpp` y el resto
+
+| Dónde | Texto actual | Propuesta | Gravedad |
+|---|---|---|---|
+| `work_no_task_lines`, `{material}` | «…no hay en qué ayudar: falta barro (xabre y tierra de los agujeros).» (el nombre de `construccion.json` entero) | **(banco, hecho)** `motivo_obra` 1 «falta {material}» → «no hay {material}» (con «varas» o «postes», «falta» no concuerda). En el código, el nombre hasta el paréntesis: «no hay barro». | media |
+| `where_of` | `reunirse` en la croa un día que no es de asamblea → «está en {fiesta}» | Solo si hoy hay fiesta en el calendario; si no, la 5, «anda por el castro». Hoy la croa en la velada solo sale en fiestas y asambleas (peso 0), pero si mañana entra otra reunión (P1048…) diría «fiesta» sin haberla. | baja |
+| `visit_evening_lines`, `{fiesta}` | «está en la fiesta» | El nombre reconstruido del calendario, como manda el hueco (§0: «la fiesta de la siega»); «la fiesta» solo si no lo hay. | baja |
+| `los_de` sin cabeza | «a casa de los de otra casa» | «a otra casa» (frase entera de reserva, no «los de» + «otra casa»). | baja |
+| `food_answer_command`, réplica | «Burnus: «…»» con `plain_name` | `said_name` (P978), como en el resto de líneas nuevas. | baja |
+| `dawn_lines`, `{a_donde}` | «irías a ayudar a segar a los de X», «a por una carga del montón para los de X», «a llevar leña a los de X», «donde dijiste» | **Bien**: son voz del juego y dicen a dónde, no con quién (§15.4). | — |
+| `visit_thanks_words` | luto si hay un hecho `kDeath` de esa casa en los hechos vivos | **Bien**; las de `gracias_luto` no nombran al muerto (§17). | — |
+| `talk_words`, velada de oídas (no es de esta rama) | «Se dice por el castro que… Los de Vecius ya han terminado la cubierta.» | Tras «que…» la frase sigue: minúscula, «que… los de Vecius». La mayúscula la pone `sentence_case`/`upper_first` del texto de detrás. | baja |
+| `reproche_motivo` 3 tras una visita a un enfermo | «Vereus tendrá su casa. Aquí el otro día por la noche faltaban manos.» | Correcto y humano; solo aviso a @Roi de que suena duro con un enfermo o una casa de luto. Si quiere, sin la 3 cuando el compromiso fue una visita (quedan la 1 y la 2). | baja |
+
+### 18.3 P978, cómo se distingue a dos vivos con el mismo nombre
+
+`said_name` sigue §15.5 en el orden correcto (parentesco, filiación por el padre si los padres no se llaman igual, casa, edad), solo con otro vivo del mismo castro y nunca con el número. La tabla de `kin_word` está bien orientada (comprobada: (1,0) madre, (2,1) tía, (1,2) sobrina, (2,2) prima). Dos retoques:
+- **Padre y madre sin nombre** (baja): «tu madre Comea» → **«tu madre»**. Solo hay una; el nombre detrás suena a presentación. Abuelos, tíos, primos y demás, con nombre («tu prima Comea»).
+- **«el joven» / «la joven»** (baja): bien para el texto; «el mozo» sería más de pueblo, pero también más de una época concreta. Lo dejo como está.
+- La filiación es [CONSENSO sobre el texto] en la epigrafía (nombre + padre); que se dijera así de palabra en el castro es [RECONSTRUCCIÓN] (§15.5). Nada que cambiar.
+
+### 18.4 P1145 (Roi): «Algo podemos dar»
+
+**(banco, hecho)** Tema 2, respuesta 2: con `tu_casa_encabezas`, «Veré qué podemos hacer.» en los dos casos, hable o no alguien de la casa del hecho. El texto está en el script (`R("algo_podemos_dar", …)`, línea 343 de `tools/charla_desde_frases.py`): Antía, cámbialo allí y regenera.
