@@ -415,6 +415,17 @@ public:
     void set_conflicts(const ConflictSystem* conflicts) noexcept { conflicts_ = conflicts; }
     // Loads taken from a settlement's pile today (derived, not saved).
     Fixed pile_taken(SettlementId settlement) const noexcept;
+    // E1 of the economy (economia.md §15.2; ADR 0076), derived and read-only:
+    // the loads of the pile the open works of `settlement` still want for
+    // their tasks with materials "del_monton" (the reckoning of the hauling,
+    // what is left of each task): `in_progress` for the works already begun,
+    // `next` for the first one approved and not begun that wants
+    // loads (lowest id).
+    struct PileDemand {
+        Fixed in_progress;
+        Fixed next;
+    };
+    PileDemand pile_demand(SettlementId settlement) const noexcept;
     // The works that needed loads of the pile today and did not find them (derived, not
     // saved nor hashed; conversacion.md §12.3, P923): the work, its task (index in
     // ConstructionData::tasks) and the first material of the pile it needed.

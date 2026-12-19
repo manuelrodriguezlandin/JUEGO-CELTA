@@ -513,3 +513,25 @@ Dos tandas, la fundación con todo encendido: **corta**, 100 semillas × 10 año
 | 7 | Simiente por debajo de 10 kg | Apto con cambios (coherencia) | §15.4 dice «casi nada» por debajo de 10 kg, pero el ejemplo enseña «mijo 8 kg» y «mijo 5–9 kg». La simiente de una casa para un cultivo pequeño puede ser de pocos kilos y es precisamente lo que importa; con «casi nada» el rojo de simiente nunca diría cuánto. Propuesta: el umbral de «casi nada» solo para la comida; para la simiente, **por debajo de 1 kg**. Decide Roi (es equilibrio de interfaz). Aparte, para E2: la simiente por hectárea sale hoy de un rendimiento por semilla de 1:5 común; el mijo rinde mucho más por grano sembrado [SIN VERIFICAR la cifra], así que su simiente estaría sobrestimada. Lo miro con fuente cuando E2 separe los cultivos |
 
 **Lagunas:** la energía de la bellota de *Q. robur* (punto 3) y la fecha de la siega de la escanda (punto 2) siguen sin fuente comprobada; las dos están marcadas y son parámetros de datos, así que no bloquean E1.
+
+### 15.14 Revisión de Iria de E1 (19-12-2026, rama `claude/economia-e1`)
+
+**Veredicto: visto bueno con cambios. Sin veto.** Ningún anacronismo, ninguna cifra que se presente como dato histórico (todo `despensa.json` es `certeza: "equilibrio"`) y ningún término de otra época en boca de nadie: todo lo nuevo es voz del organizador, donde los kilos, los meses, los colores y las semanas son lectura de interfaz (37a; §15.13 puntos 5 y 6). Los avisos coinciden palabra por palabra con §15.13 (1a, 1b, 1d) y con §15.6 (el del castro). Los cambios son de claridad y de concordancia; ya están en `larder_text.cpp`.
+
+| # | Dónde | Antes | Después | Por qué |
+|---|---|---|---|---|
+| 1 | Barra del parte | «Despensa: 6 casas en ROJO · la comida llega a la siega.» | «Despensa: 6 casas en ROJO · **juntándolo todo,** la comida llega a la siega.» | Con casas en rojo, «la comida llega» parecía contradecirlas: la cifra es la del castro sumado. Corrige mi propio texto de §15.13 1e. «Despensa: bien.» y el caso «se acaba», sin cambios |
+| 2 | Ficha, confianza | «(unos kilos: dos cifras)» · «(unos kilos: una cifra)» · «(en horquilla)» | «(sus kilos, bastante afinados)» · «(sus kilos, a ojo)» · «(sus kilos, solo entre cuánto y cuánto)» | «Una cifra» es jerga de redondeo: el jugador no sabe qué significa |
+| 3 | Ficha, flecha | «(aún sin flecha: N días de cuentas)» | «(aún no se sabe si baja o sube: N días de cuentas)» | En el texto no hay flecha dibujada; «flecha» queda como nombre de diseño |
+| 4 | Ficha y `despensa castro` | «Siega: +N kg (aparte de la flecha)» | «Siega: +N kg (no entra en lo que baja o sube al día)» | Lo mismo |
+| 5 | `despensa castro` | «Flecha: −14 kg al día · …» | «Al día: −14 kg · …» | Lo mismo |
+| 6 | `despensa castro` | «perdido en el almacén» | «echado a perder» | «Almacén» sugiere un edificio de guardar que no está documentado en el castro: se guarda en cada casa (vasijas, cestos; los graneros elevados son **[DEBATIDO]** y su fuente para el Noroeste, **[SIN VERIFICAR]**, `economia-dieta-y-calendario.md`). «Echado a perder» dice lo que es (moho, ratones, humedad) sin suponer el edificio |
+| 7 | Tabla y `despensa castro` | «Montón: N cargas (nadie la pide)» | «Montón: N cargas (ninguna obra pide piedra)» | «La» no tenía a qué referirse (el montón es masculino) |
+| 8 | Tabla y ficha | «escanda, cebada y habas: sembrada» · «habas: sembrada» | «… : sembradas» (más de un cultivo o habas) · «escanda: sembrada» | Concordancia |
+| 9 | Ficha, ganado | «cerdo 1 (algo justos)» · «vaca 1 (pocas para su gente)» | «cerdo 1 (algo justo)» · «vaca 1 (poca para su gente)» | Concordancia con una sola cabeza (en horquilla, plural) |
+
+**Sin cambios y aptos:** «baja/sube unos N kg al día · para unos N días», «se mantiene», «Últimas N semanas», «entró … (leche, carne, del monte, bellota, de quien llegó) · salió … (comido, fiestas, con quien se fue)», «lo justo», «el margen», «Reserva apartada», «Leñera: para N días», «Bellota: N semanas (la norma pide N semanas)», «siembra: a mediados de mayo» y los avisos.
+
+**Nombres de la tabla.** Escanda, cebada, mijo, panizo y habas; vacas, ovejas, cabras y cerdos; bellota, leña y piedra: todos documentados en el Hierro del Noroeste (`economia-dieta-y-calendario.md`; `caza-pesca-recoleccion-y-fauna.md`) y ninguno anacrónico (ni maíz, ni centeno, ni gallina, ni castaña). Un aviso para el códice, no un cambio: **«panizo»** es aquí *Setaria italica* (primera acepción del DLE), pero en Aragón y otras zonas «panizo» es el maíz. La ficha del cultivo en el códice debe decir «panizo (*Setaria italica*), no el maíz, que llega de América en el siglo XVI» **[CONSENSO]**. Que «paínzo» sea su nombre gallego tradicional sigue **[SIN VERIFICAR]** (`cultivos.json`).
+
+**Para el códice:** la fecha de la siega que enseña la barra («a finales de julio») es **[RECONSTRUCCIÓN]** (§15.13 punto 2). Las cantidades de lo justo y el margen son equilibrio de interfaz, no datos de la época: el códice no debe presentarlas como lo que guardaba una casa castreña.

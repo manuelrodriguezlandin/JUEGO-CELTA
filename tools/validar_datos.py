@@ -3112,6 +3112,72 @@ def check_war(rel, records: list, errors: list[str]) -> None:
             errors.append(f"{rel}: al menos un ladrón, y no más perseguidores que partida_max")
 
 
+LARDER_PARAMETERS = {
+    "dias_minimos_comida": ("dias", 0, 365, "int"), "parte_de_fuera": ("proporcion", 0, 0.9, "num"),
+    "margen_comida": ("proporcion", 0, 2, "num"), "margen_simiente": ("proporcion", 0, 2, "num"),
+    "ganado_rojo": ("proporcion", 0, 2, "num"), "ganado_ambar": ("proporcion", 0, 2, "num"),
+    "lena_margen_invierno": ("dias", 0, 120, "int"), "lena_margen_resto": ("dias", 0, 120, "int"),
+    "histeresis": ("proporcion", 0, 0.5, "num"), "horquilla_desvio": ("proporcion", 0, 0.5, "num"),
+    "casi_nada_kg": ("kg", 0, 1000, "int"), "casi_nada_simiente_kg": ("kg", 0, 1000, "int"),
+    "flecha_dias": ("dias", 1, 28, "int"), "flecha_minimo_dias": ("dias", 1, 28, "int"),
+    "historia_dias": ("dias", 7, 365, "int"), "aviso_dias": ("dias", 0, 365, "int"),
+}
+LARDER_STEPS = ("mas_llevadero", "realista", "sin_ayudas")
+
+
+def check_larder(rel, records: list, errors: list[str]) -> None:
+    """Rules mirrored by galsim::larder_from_json (sim/src/larder.cpp), file despensa.json (ADR 0076)."""
+    seen: dict = {}
+    months = False
+    steps: dict = {}
+    for i, rec in enumerate(records):
+        if not isinstance(rec, dict):
+            continue
+        where = f"{rel}[{i}] ({rec.get('id')})"
+        kind = rec.get("tipo")
+        if kind == "parametro":
+            check_named_parameters(rel, where, rec, LARDER_PARAMETERS, seen, errors)
+        elif kind == "meses":
+            if rec.get("id") != "meses_invierno_lena" or months:
+                errors.append(f"{where}: un solo registro 'meses', meses_invierno_lena")
+            months = True
+            m = rec.get("meses")
+            if not isinstance(m, list) or not m or not all(is_int(x) and 1 <= x <= 12 for x in m) or len(set(m)) != len(m):
+                errors.append(f"{where}: 'meses' debe ser una lista de meses 1-12 sin repetir")
+        elif kind == "escalon":
+            rid = rec.get("id")
+            if rid not in LARDER_STEPS or rid in steps:
+                errors.append(f"{where}: escalón desconocido o repetido (uno de {list(LARDER_STEPS)})")
+                continue
+            ok = True
+            for key in ("dos_cifras", "una_cifra", "bajo"):
+                if not is_int(rec.get(key)) or not 0 <= rec.get(key) <= 101:
+                    errors.append(f"{where}: '{key}' debe ser una confianza entera de 0 a 101")
+                    ok = False
+            for key in ("ancho", "ancho_bajo"):
+                if not is_number(rec.get(key)) or not 0 < rec.get(key) <= 0.9:
+                    errors.append(f"{where}: '{key}' debe ser un número mayor que 0 y no mayor que 0.9")
+                    ok = False
+            if ok and not rec["dos_cifras"] >= rec["una_cifra"] >= rec["bajo"]:
+                errors.append(f"{where}: debe ser dos_cifras >= una_cifra >= bajo")
+            steps[rid] = True
+        else:
+            errors.append(f"{where}: 'tipo' debe ser parametro, meses o escalon")
+    for rid in LARDER_PARAMETERS:
+        if rid not in seen:
+            errors.append(f"{rel}: falta el parámetro {rid}")
+    if not months:
+        errors.append(f"{rel}: falta meses_invierno_lena")
+    for rid in LARDER_STEPS:
+        if rid not in steps:
+            errors.append(f"{rel}: falta el escalón {rid}")
+    if len(seen) == len(LARDER_PARAMETERS):
+        if seen["ganado_rojo"] > seen["ganado_ambar"]:
+            errors.append(f"{rel}: ganado_rojo no puede ser mayor que ganado_ambar")
+        if seen["flecha_minimo_dias"] > seen["flecha_dias"] or seen["flecha_dias"] > seen["historia_dias"]:
+            errors.append(f"{rel}: debe ser flecha_minimo_dias <= flecha_dias <= historia_dias")
+
+
 SCHEMA_CHECKS = {
     "epoca": check_epochs, "demografia": check_demography, "nombre": check_names,
     "cultivo": check_crops, "especie": check_species, "tarea_estacional": check_tasks,
@@ -3122,6 +3188,7 @@ SCHEMA_CHECKS = {
     "construccion": check_construction, "necesidades": check_needs, "vida": check_life,
     "zonas": check_zones, "mando": check_prestige, "monte": check_mountain,
     "vecinos": check_neighbours, "conflictos": check_conflicts, "guerra": check_war,
+    "despensa": check_larder,
 }
 
 

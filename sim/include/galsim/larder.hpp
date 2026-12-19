@@ -1,0 +1,332 @@
+#pragma once
+
+// The larder in sight, E1 of the economy (design docs/diseno/economia.md §15,
+// P900-P915; ADR 0076): for each house of the player's castro and each thing
+// the core already counts (food with the acorns, the reserve, the seed of
+// each crop, the heads of each species) and for the castro's commons (the
+// woodpile, the pile of stone and clay), what is "just enough" (lo justo),
+// the safety margin (el margen) and the traffic light (red, amber, green)
+// with hysteresis; the 7-day arrow, "for how many days" and the day the
+// castro's food runs out against the harvest; the warnings when a house goes
+// red; and the rounding of what the player knows of each house by its trust
+// in them (decided, 37a), with the draw of the range (stream LRDR).
+//
+// Read-only: the larder sends no orders, records no events and draws from
+// nobody's stream. It has no state of the game (has_state() == false): what it
+// keeps (the last historia_dias days of each house, the castro's ledger of the
+// last days, yesterday's colours and the warnings) is derived memory, out of
+// the hash and of the save; it starts empty after loading (the arrow says
+// nothing until it has flecha_minimo_dias days). It is registered the last,
+// after the mountain, and only switched on for the player's castro when the
+// food is on there (FoundingOptions::larder; the text game and galsim
+// --agenda), so that the batch tools do not pay for it.
+//
+// Units: the core counts kcal; the larder turns them into "kilos of grain or
+// its equivalent" (kcal_por_kg of comida.json) until E2 splits the food by
+// kind. Logic in integers and Fixed only.
+
+#include <array>
+#include <cstdint>
+#include <optional>
+#include <span>
+#include <string>
+#include <string_view>
+#include <utility>
+#include <vector>
+
+#include "galsim/fixed.hpp"
+#include "galsim/food.hpp"
+#include "galsim/json.hpp"
+#include "galsim/people.hpp"
+#include "galsim/world.hpp"
+
+namespace galsim {
+
+class AssemblySystem;
+class ConstructionSystem;
+class ZonesSystem;
+
+namespace larder_code {
+// Colours (a light per thing).
+inline constexpr std::uint8_t kRed = 0;
+inline constexpr std::uint8_t kAmber = 1;
+inline constexpr std::uint8_t kGreen = 2;
+inline constexpr std::uint8_t kNoColour = 3;  // no light: nobody asks for it, out of its window...
+// Things of a house: index in LarderHouse::colour.
+inline constexpr std::size_t kFood = 0;
+inline constexpr std::size_t kSeedFirst = 1;                                // + crop (food_code::kSpelt...)
+inline constexpr std::size_t kHerdFirst = kSeedFirst + food_code::kCrops;   // + species (food_code::kCattle...)
+inline constexpr std::size_t kThings = kHerdFirst + food_code::kSpecies;
+// Difficulty steps of the rounding (§3.3, P908): index of LarderData::steps.
+inline constexpr std::size_t kEasier = 0;     // mas_llevadero
+inline constexpr std::size_t kRealistic = 1;  // realista (the one of E1)
+inline constexpr std::size_t kNoHelp = 2;     // sin_ayudas
+inline constexpr std::size_t kSteps = 3;
+// How a quantity is seen (§15.4).
+inline constexpr std::uint8_t kExact = 0;
+inline constexpr std::uint8_t kTwoDigits = 1;
+inline constexpr std::uint8_t kOneDigit = 2;
+inline constexpr std::uint8_t kRange = 3;
+inline constexpr std::uint8_t kAlmostNothing = 4;
+// Warnings (P913).
+inline constexpr std::uint8_t kWarnFood = 1;    // a house goes red in food
+inline constexpr std::uint8_t kWarnSeed = 2;    // a house goes red in the seed of a crop
+inline constexpr std::uint8_t kWarnCastro = 3;  // the castro's food no longer lasts until the harvest
+}  // namespace larder_code
+
+// Named parameters (kLarderParameters in larder.cpp, LARDER_PARAMETERS in
+// tools/validar_datos.py).
+struct LarderParams {
+    std::int32_t min_food_days = 14;   // dias_minimos_comida
+    Fixed outside_share;               // parte_de_fuera
+    Fixed food_margin;                 // margen_comida
+    Fixed seed_margin;                 // margen_simiente
+    Fixed herd_red;                    // ganado_rojo
+    Fixed herd_amber;                  // ganado_ambar
+    std::int32_t wood_margin_winter = 14;  // lena_margen_invierno
+    std::int32_t wood_margin_rest = 10;    // lena_margen_resto
+    Fixed hysteresis;                  // histeresis
+    Fixed range_shift;                 // horquilla_desvio
+    std::int32_t almost_nothing_kg = 10;       // casi_nada_kg
+    std::int32_t almost_nothing_seed_kg = 1;   // casi_nada_simiente_kg
+    std::int32_t arrow_days = 7;       // flecha_dias
+    std::int32_t arrow_min_days = 3;   // flecha_minimo_dias
+    std::int32_t history_days = 56;    // historia_dias
+    std::int32_t warn_days = 30;       // aviso_dias
+};
+
+// A difficulty step of the rounding ("escalon"): two digits from `two_digits`
+// of trust, one digit from `one_digit`, a range below; the range is ±`width`,
+// or ±`width_low` below `low`.
+struct LarderStep {
+    std::int32_t two_digits = 60;
+    std::int32_t one_digit = 30;
+    std::int32_t low = 0;
+    Fixed width;
+    Fixed width_low;
+};
+
+struct LarderData {
+    LarderParams params;
+    std::array<LarderStep, larder_code::kSteps> steps{};
+    std::uint16_t wood_winter_months = 0;  // bit m = month m (0 = January)
+    std::uint64_t fingerprint = 0;
+};
+
+struct LarderLoadResult {
+    std::optional<LarderData> data;
+    std::string error;
+    explicit operator bool() const noexcept { return data.has_value(); }
+};
+
+// Builds the data from data/despensa.json ({"esquema": "despensa"}). Mirrors
+// check_larder of tools/validar_datos.py.
+LarderLoadResult larder_from_json(const json::Value& document);
+LarderLoadResult load_larder(const std::string& path);
+
+// What the one who looks knows of a quantity (§15.4).
+struct Seen {
+    std::uint8_t how = larder_code::kExact;
+    std::int64_t value = 0;  // exact or rounded (kExact, kTwoDigits, kOneDigit)
+    std::int64_t lo = 0;     // the range (kRange): always contains the real amount
+    std::int64_t hi = 0;
+    bool known_colour = true;  // false: the range touches two colours («?»)
+    // What the castro's total adds: the value, or the middle of the range.
+    std::int64_t shown() const noexcept { return how == larder_code::kRange ? (lo + hi) / 2 : value; }
+};
+
+// Pure rules of §15.3-§15.4 (also for the criteria and the tests).
+namespace larder_rules {
+// `value` to `digits` significant digits, halves up (value >= 0).
+std::int64_t round_digits(std::int64_t value, std::int32_t digits) noexcept;
+// One significant digit, down and up.
+std::int64_t floor_one_digit(std::int64_t value) noexcept;
+std::int64_t ceil_one_digit(std::int64_t value) noexcept;
+// The traffic light with hysteresis (P906): red below `just`, amber up to
+// `margin`, green above; to leave red takes just x (1 + h), to leave amber
+// upwards margin x (1 + h). `previous` kNoColour: no hysteresis.
+std::uint8_t colour(std::int64_t amount, std::int64_t just, std::int64_t margin, std::uint8_t previous,
+                    Fixed hysteresis) noexcept;
+// An amount in kg seen with `trust` (0-100) at `step`; `shift` in [-1, 1) is
+// the house's draw of the week (centre = amount x (1 + horquilla_desvio x shift)).
+Seen see_amount(const LarderData& data, std::size_t step, std::int64_t amount, std::int32_t trust, Fixed shift,
+                std::int64_t almost_nothing) noexcept;
+// Whole heads seen with `trust` (§15.4: exact with 30 or more of trust; a
+// range below: ±1 under 5 heads, ±30 % above).
+Seen see_heads(const LarderData& data, std::size_t step, std::int64_t heads, std::int32_t trust) noexcept;
+// The colour of what is seen (§15.4): of the rounded figure, with the
+// hysteresis of the exact colour of yesterday; with a range, red if its top
+// is below `just`, green if its bottom is above `margin`, amber with «?» if not.
+std::uint8_t seen_colour(Seen& seen, std::int64_t just, std::int64_t margin, std::uint8_t previous,
+                         Fixed hysteresis) noexcept;
+}  // namespace larder_rules
+
+// A house as the larder sees it at the end of the last day processed (exact
+// figures; the text rounds them with larder_rules).
+struct LarderHouse {
+    PersonId house = kNobody;  // lowest member (FoodSystem::houses)
+    std::vector<PersonId> members;
+    std::int64_t need_day = 0;   // kcal
+    std::int64_t units_x100 = 0;
+    std::int32_t ration_pct = 100;
+    std::int32_t max_hunger = 0;  // the food's hunger days of its hungriest member (P106)
+    // Food (food + acorns of the house, kcal), acorns and the reserve.
+    std::int64_t food = 0;
+    std::int64_t acorns = 0;
+    std::int64_t reserve = 0;
+    std::int64_t food_just = 0;    // kcal: lo justo (§15.3, P902)
+    std::int64_t food_margin = 0;  // kcal: el margen
+    std::int64_t days_to_harvest = 0;
+    // Weeks of the norm 108 in force (-1: none) and of the norm 106 (0: none).
+    std::int64_t acorn_weeks = -1;
+    std::int64_t reserve_weeks = 0;
+    // Seed per crop (g), lo justo and el margen (g) and the planned hectares.
+    std::array<std::int64_t, food_code::kCrops> seed_g{};
+    std::array<std::int64_t, food_code::kCrops> seed_just_g{};
+    std::array<std::int64_t, food_code::kCrops> seed_margin_g{};
+    std::array<Fixed, food_code::kCrops> planned_ha{};
+    std::uint8_t seed_window = 0;   // bit c: between its harvest and its sowing (light on)
+    std::uint8_t seed_planned = 0;  // bit c: the house sows it this year (in the table)
+    // Heads per species and per consumption unit over the castro's level, in
+    // thousandths (-1: unknown level or no heads at all: «—»).
+    std::array<Fixed, food_code::kSpecies> heads{};
+    std::array<std::int64_t, food_code::kSpecies> herd_per_mille{};
+    // The lights of today with hysteresis (exact).
+    std::array<std::uint8_t, larder_code::kThings> colour{};
+    // Yesterday's exact lights (the hysteresis of what is seen, §15.4).
+    std::array<std::uint8_t, larder_code::kThings> previous{};
+    // The arrow (§15.5): kcal over `arrow_days` days without the harvest
+    // days (0 days: no arrow yet), and the days of history since it started.
+    std::int64_t arrow_kcal = 0;
+    std::int32_t arrow_days = 0;
+    std::int32_t history = 0;
+};
+
+// The castro as the larder sees it (commons exact, §3.3).
+struct LarderCastro {
+    SettlementId id = kNoSettlement;
+    std::int64_t day = -1;  // the day processed
+    std::int64_t harvest_day = 0;          // world day of the next winter harvest
+    std::int64_t wood_days = -1;           // -1: no woodpile
+    std::int64_t wood_just = 0;
+    std::int64_t wood_margin = 0;
+    std::uint8_t wood_colour = larder_code::kNoColour;
+    Fixed stone;                           // loads in the pile
+    Fixed stone_just;                      // pile_demand: in progress
+    Fixed stone_margin;                    // + the next work
+    std::uint8_t stone_colour = larder_code::kNoColour;
+    std::int64_t stores = 0;               // FoodLedger::stores()
+    std::int64_t reserve = 0;              // sum of the houses' reserves
+    std::int64_t need_day = 0;             // sum of the houses' needs
+    // The arrow of the castro from the ledger (§15.5), over `arrow_days` days:
+    // what entered without the harvest (milk, meat, wild, acorns, arrived) and
+    // what left (eaten, lost, feasts, departed), and its parts.
+    std::int32_t arrow_days = 0;
+    std::int64_t in_kcal = 0;
+    std::int64_t out_kcal = 0;
+    FoodLedger week;                       // the differences of the ledger over those days
+    // The day the stores run out at that pace (-1: the arrow does not go down).
+    std::int64_t runs_out = -1;
+    bool reaches_harvest = true;
+};
+
+// A warning of the larder (P913), in the order they happened.
+struct LarderWarning {
+    std::int64_t day = 0;
+    std::uint8_t kind = 0;      // larder_code::kWarn...
+    PersonId house = kNobody;   // kWarnFood, kWarnSeed
+    std::uint8_t crop = 0;      // kWarnSeed
+    std::int64_t runs_out = 0;  // kWarnCastro: the world day the food runs out
+};
+
+class LarderSystem final : public System {
+public:
+    // `food` none may be null; `zones`, `construction` and `assembly` may be.
+    LarderSystem(LarderData data, const FoodSystem* food, const ZonesSystem* zones,
+                 const ConstructionSystem* construction, const AssemblySystem* assembly);
+
+    std::string_view name() const noexcept override { return "larder"; }
+    void on_day(World& world) override;
+    // No state of the game ever (§15.2): out of the hash and of the blocks.
+    bool has_state() const noexcept override { return false; }
+
+    // Switches the larder on for `settlement` (the player's castro; the food
+    // must be on there). Not saved: a front end switches it on again after
+    // loading. Idempotent.
+    void enable(SettlementId settlement);
+    bool enabled_for(SettlementId settlement) const noexcept;
+    // Reads today's world into the memory if it has not been read yet (after
+    // loading, so that the view is not empty until the next day). Only the
+    // larder's derived memory changes.
+    void observe(const World& world);
+
+    // The view of the last day processed (empty if off or never processed).
+    std::span<const LarderHouse> houses(SettlementId settlement) const noexcept;
+    const LarderHouse* house(SettlementId settlement, PersonId house) const noexcept;
+    const LarderCastro* castro(SettlementId settlement) const noexcept;
+    // The food of a house at the end of each of the last weeks, oldest first
+    // (§15.6, «Últimas 8 semanas»; only the weeks with history), and what
+    // entered on the harvest days of its history (kcal; «Siega: +1450 kg»).
+    // Only on demand.
+    struct Timeline {
+        std::vector<std::int64_t> weeks;
+        std::int64_t harvest_in = 0;
+    };
+    Timeline timeline(SettlementId settlement, PersonId house) const;
+    // The warnings of days [from, to] (kept historia_dias days).
+    std::vector<LarderWarning> warnings(SettlementId settlement, std::int64_t from, std::int64_t to) const;
+    // The trust of each house in the player (0-100), from the assembly (with
+    // the command's offset), as (house id, trust) in house order. Only on
+    // demand (one session of the assembly). Empty without assembly.
+    std::vector<std::pair<PersonId, std::int32_t>> trusts(const World& world) const;
+    // The draw of the range of a house this week, in [-1, 1) (stream LRDR:
+    // seed, house, week; no state, nobody else's stream).
+    Fixed range_draw(const World& world, PersonId house) const noexcept;
+    // Kilos of grain or its equivalent of `kcal` (kcal_por_kg of comida.json).
+    std::int64_t kg_of(std::int64_t kcal) const noexcept;
+
+    const LarderData& data() const noexcept { return data_; }
+
+private:
+    struct Memory {
+        PersonId house = kNobody;
+        std::vector<PersonId> members;
+        std::int64_t since = 0;     // first day of the current history
+        std::int64_t last = -1;     // last day stored
+        std::vector<std::int64_t> food;     // ring, index day % history_days
+        std::vector<std::uint8_t> harvest;  // ring: a harvest day (out of the arrow)
+        std::array<std::uint8_t, larder_code::kThings> colour{};
+        std::array<bool, larder_code::kThings> warned{};
+        std::array<std::int64_t, larder_code::kThings> out_since{};  // first day out of red since the last warning
+        bool seen = false;
+        // The planned hectares of the crops in their window (bit c read on planned_day).
+        std::array<Fixed, food_code::kCrops> planned{};
+        std::uint8_t planned_mask = 0;
+        std::int64_t planned_day = 0;
+    };
+    struct Castro {
+        LarderCastro view;
+        std::vector<LarderHouse> houses;
+        std::vector<Memory> memory;            // sorted by house
+        std::vector<FoodLedger> ledger;        // ring of the castro's ledger, index day % (arrow_days + 1)
+        std::vector<std::int64_t> ledger_day;  // the day of each slot (-1: empty)
+        std::vector<LarderWarning> warnings;
+        bool castro_warned = false;
+        std::int64_t castro_out_since = 0;
+        std::uint8_t wood_previous = larder_code::kNoColour;
+        std::uint8_t stone_previous = larder_code::kNoColour;
+    };
+    void process(const World& world, Castro& castro);
+    void warn(Castro& castro, Memory& memory, std::size_t thing, std::uint8_t colour, std::int64_t today,
+              PersonId house);
+    const Castro* find(SettlementId settlement) const noexcept;
+
+    LarderData data_;
+    const FoodSystem* food_ = nullptr;
+    const ZonesSystem* zones_ = nullptr;
+    const ConstructionSystem* construction_ = nullptr;
+    const AssemblySystem* assembly_ = nullptr;
+    std::vector<Castro> castros_;  // sorted by settlement
+};
+
+}  // namespace galsim

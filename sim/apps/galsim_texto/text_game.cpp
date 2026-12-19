@@ -552,6 +552,7 @@ std::unique_ptr<TextGame> TextGame::load(const GameOptions& options, std::span<c
     setup.neighbours = systems.neighbours;
     setup.conflicts = systems.conflicts;
     setup.mountain = systems.mountain;
+    setup.larder = systems.larder;
     setup.mother = mother;
     setup.founded = castro;
     setup.start_day = start_day;
@@ -559,6 +560,11 @@ std::unique_ptr<TextGame> TextGame::load(const GameOptions& options, std::span<c
     std::unique_ptr<TextGame> game(new TextGame(loaded, std::move(setup)));
     game->causes_ = std::move(causes.table);
     game->reported_until_ = game->world_.days_elapsed();  // a save is made after the report of its day
+    // The larder has no state (ADR 0076): on again, with today's view (its memory starts here).
+    if (game->larder_ != nullptr && game->food_ != nullptr && game->food_->enabled_for(castro)) {
+        game->larder_->enable(castro);
+        game->larder_->observe(game->world_);
+    }
     // The orders given, as they were recorded: every order of the queue was
     // accepted by submit_order during play.
     for (const Order& o : game->world_.orders().all()) {
@@ -703,6 +709,7 @@ TextGame::TextGame(const GameOptions& options, FoundingSetup&& setup)
       neighbours_(setup.neighbours),
       conflicts_(setup.conflicts),
       mountain_(setup.mountain),
+      larder_(setup.larder),
       mother_(setup.mother),
       castro_(setup.founded),
       start_day_(setup.start_day),
@@ -830,6 +837,7 @@ void TextGame::report(std::ostream& out) {
     }
 
     show_food(out);
+    if (const std::string bar = larder_bar(); !bar.empty()) out << bar << "\n";
     if (const std::string bar = wood_bar(); !bar.empty()) out << bar << "\n";
     if (const std::string bar = acorn_bar(); !bar.empty()) out << bar << "\n";
     if (const std::string bar = prestige_bar(); !bar.empty()) out << bar << "\n";
@@ -1227,6 +1235,10 @@ void TextGame::report(std::ostream& out) {
         lines.push_back(format_date_es(date_from_days(world_.config().start_year, key.first)) + ": " + line);
     }
     for (const auto& [day, line] : firewood_lines(firewood)) {
+        tag_lines(day);
+        lines.push_back(format_date_es(date_from_days(world_.config().start_year, day)) + ": " + line);
+    }
+    for (const auto& [day, line] : larder_lines(reported_until_ + 1, today)) {
         tag_lines(day);
         lines.push_back(format_date_es(date_from_days(world_.config().start_year, day)) + ": " + line);
     }
@@ -2781,6 +2793,7 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
                "  agenda [quién] qué hace hoy cada persona de Castrolandín, o una (nombre o número)\n"
                "  gente          quién vive en cada castro, casa por casa, dónde duerme y cómo está su casa\n"
                "  ganado         las cabezas del castro y de cada casa, si son pocas o sobran y qué se hará el día de sacrificio\n"
+               "  despensa [casa|castro]  lo que tiene cada casa frente a lo justo y el margen; la ficha de una casa; lo común y la semana\n"
                "  monte          el monte, los campos y las sendas: lo que se cierra porque nadie lo trabaja\n"
                "  quemar <sitio> [trozo] [mañana]   quema un trozo del monte de lo común en febrero o marzo: el primer día\n"
                "                 bueno, o mañana aunque sople («no-quemar <sitio>»: este año no) · abrir-senda <sitio>\n"
@@ -2891,6 +2904,10 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
     }
     if (command == "monte") {
         show_mountain(out);
+        return true;
+    }
+    if (command == "despensa") {
+        show_larder(rest, out);
         return true;
     }
     if (command == "quemar" || command == "no-quemar" || command == "abrir-senda") {

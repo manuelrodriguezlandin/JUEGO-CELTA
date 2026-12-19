@@ -23,6 +23,7 @@ add_library(galsim_core STATIC
   src/wild_foods.cpp
   src/zones.cpp
   src/mountain.cpp
+  src/larder.cpp
   src/prestige.cpp
   src/conflict_data.cpp
   src/neighbours.cpp
@@ -80,7 +81,7 @@ endif()
 if(GALSIM_BUILD_CLI OR GALSIM_BUILD_TESTS)
   add_library(galsim_text STATIC apps/galsim_texto/text_game.cpp apps/galsim_texto/person_mode.cpp
               apps/galsim_texto/zones_text.cpp apps/galsim_texto/command_text.cpp
-              apps/galsim_texto/conflicts_text.cpp apps/galsim_texto/herd_text.cpp
+              apps/galsim_texto/conflicts_text.cpp apps/galsim_texto/herd_text.cpp apps/galsim_texto/larder_text.cpp
               apps/galsim_texto/talk_text.cpp apps/galsim_texto/mountain_text.cpp)
   target_include_directories(galsim_text PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/apps/galsim_texto)
   target_link_libraries(galsim_text PUBLIC galsim::core PRIVATE galsim_build_flags)
@@ -140,6 +141,10 @@ if(GALSIM_BUILD_CLI)
   target_link_libraries(galsim_conflict_criteria PRIVATE galsim::core galsim_build_flags)
   target_compile_definitions(galsim_conflict_criteria PRIVATE GALSIM_DATA_DIR="${PROJECT_SOURCE_DIR}/data")
 
+  # Criteria of the economy, E1 the larder in sight (ADR 0076): galsim_economy_criteria --e1 --comprobar.
+  add_executable(galsim_economy_criteria apps/economy_criteria/main.cpp)
+  target_link_libraries(galsim_economy_criteria PRIVATE galsim::core galsim_build_flags)
+  target_compile_definitions(galsim_economy_criteria PRIVATE GALSIM_DATA_DIR="${PROJECT_SOURCE_DIR}/data")
   # Criteria of the mountain that comes back (ADR 0075): galsim_monte_criteria --comprobar.
   add_executable(galsim_monte_criteria apps/monte_criteria/main.cpp)
   target_link_libraries(galsim_monte_criteria PRIVATE galsim::core galsim_build_flags)
@@ -174,6 +179,7 @@ if(GALSIM_BUILD_TESTS)
     tests/test_talk.cpp
     tests/test_zones.cpp
     tests/test_mountain.cpp
+    tests/test_larder.cpp
     tests/test_prestige.cpp
     tests/test_conflict_data.cpp
     tests/test_neighbours.cpp
@@ -315,6 +321,18 @@ if(GALSIM_BUILD_TESTS)
         -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/monte.txt
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/monte_guardar
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_guardar.cmake)
+
+    # The larder in sight (ADR 0076, E-M12): the year of un_ano.txt looking at
+    # the larder every season ends with the same hash as without looking; and
+    # repeated from its orders as texto_repeticion does.
+    add_test(NAME texto_despensa
+      COMMAND ${CMAKE_COMMAND}
+        -DTEXTO=$<TARGET_FILE:galsim_texto>
+        -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/despensa.txt
+        -DBASE=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/un_ano.txt
+        -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_despensa
+        "-DNEEDLES=DESPENSA DE CASTROLANDÍN;CASA DE REBURRUS;LO COMÚN DE CASTROLANDÍN;Despensa: ;lo justo: ;no le llega la comida hasta la siega"
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_despensa.cmake)
 
     # Performance tests (ADR 0029, ADR 0041), timed against a budget. Only in
     # optimized builds: debug builds cross-check the fast paths against full
