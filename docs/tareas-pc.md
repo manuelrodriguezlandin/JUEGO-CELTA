@@ -6,6 +6,13 @@ Estado: ⏳ pendiente · ✅ hecho · 💤 todavía no hace falta
 
 ---
 
+> **19-12-2026, noche: cambio de equipo.** El director deja el PC de su hermano («javi») y pasa a **su portátil**. Ya está hecho:
+> - Todo el trabajo está en GitHub, incluida la rama `claude/pc-licencias` de la sesión del PC, integrada en main.
+> - La carpeta Lethes del PC está vaciada.
+> - La suspensión del PC vuelve a los 15 min.
+>
+> El director desinstala a mano Unreal y Epic Games Launcher, Visual Studio 2026, Git, Python y Claude, y borra `C:\Users\javie\.claude`. Lo que sigue en este archivo valía para javi. Para el portátil hay que comprobar el hardware (§1) y rehacer la instalación (§2–§3) con lo aprendido.
+
 ## 0. La sesión de Claude Code que trabaja en el PC (desde el 19-12-2026)
 
 El director quiere que el estudio trabaje en su PC sin aprobar cada orden. Las órdenes que llegan desde la sesión de la nube piden siempre «Permitir una vez» (§3.8). Por eso, el trabajo de Unreal lo hace una **sesión de Claude Code que corre en el propio PC**, abierta por el director en la aplicación de Claude (pestaña Code, carpeta `C:\Users\javie\Desktop\Lethes`). En una sesión local valen las reglas de `.claude/settings.local.json` del PC y las de `.claude/settings.json` del repositorio, así que no pregunta.
