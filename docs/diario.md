@@ -4,7 +4,7 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 
 ---
 
-## 2026-12-19 (amanecer) · La despensa a la vista y el monte revisado
+## 2026-12-19 (mañana) · La despensa a la vista y el monte revisado
 
 - **Director:** duerme; el PC del hermano sigue apagado.
 - **Uxía:** QA 1 del monte (`docs/informes/qa-monte-1.md`): 23 puntos (1 crítico: se podía requemar el mismo trozo).
