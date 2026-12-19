@@ -304,9 +304,9 @@ Tras ADR 0067 el rebaño de la comida ya no se acaba solo, pero sigue bajando po
 | E-M2 | El semáforo avisa a tiempo | En el 90 % de las casas que pasan hambre (< 80 % de ración), su comida estuvo en rojo ≥ 30 días antes | Sin medir (E1) |
 | E-M3 | El margen sirve | Con todas las casas en verde al empezar el invierno, hambre en un año malo en ≤ 10 % de las partidas; con todas en ámbar, en 30–60 % | Sin medir (E1) |
 | E-M4 | Ayuda y deuda salvan vidas | Muertes por hambre con ayuda entre parientes, un 30–60 % menos que sin ella (mismas semillas); deudas devueltas a tiempo ≥ 70 % | Sin medir (E2) |
-| E-M5 | Sin ganancia en círculo | Ningún ciclo de tratos (jugador automático que compra y vende en círculo 100 veces) gana más del 5 % de aprecio | Sin medir (E3) |
+| E-M5 | Sin ganancia en círculo | Ningún ciclo de tratos (jugador automático que trata en círculo 100 veces) gana más del 5 % de aprecio | Sin medir (E3; regla exacta en §17.9) |
 | E-M6 | Las equivalencias se mueven con sentido | El grano, en la primavera de un año malo, ×1,5–3 frente a la del agosto anterior | Sin medir (E3) |
-| E-M7 | Trueque sin el jugador | 5–30 tratos al año entre casas en un castro de 30; ninguna casa acaba con todo | Sin medir (E3) |
+| E-M7 | Trueque sin el jugador | 3–20 tratos al año entre casas en un castro de 30 (revisado en §17.9); ninguna casa acaba con todo | Sin medir (E3) |
 | E-M8 | Tratos con vecinos | Con un jugador automático que trata lo que le falta: 60–85 % de lo apalabrado pasa la asamblea | Sin medir (E4) |
 | E-M9 | Coste | ≤ 100 ns por persona-día (la semana de trueque, repartida) | Sin medir |
 
@@ -484,7 +484,7 @@ Dos tandas, la fundación con todo encendido: **corta**, 100 semillas × 10 año
 ### 15.11 Lo que queda para E2–E5
 
 - **E2 · Comida por clases y ayuda entre casas** (encargo en §16): la comida junta se separa (grano por cultivo, legumbre, carne curada, queso, bellota en kilos con la cifra de Iria); la previsión de la cosecha en horquilla (§3.2); ayuda y deuda entre casas con lazo (§7.1), que sustituye o amplía la ayuda de P118 (`ayuda_dias`); el encargo «presta grano» (órdenes 900–909); E-M4.
-- **E3 · Trueque dentro del castro:** el aprecio con la necesidad del semáforo de E1 (§4.1), las equivalencias semanales (§4.4), la pestaña «Lo que se mueve»; E-M5, E-M6, E-M7.
+- **E3 · Trueque dentro del castro** (encargo en §17): el aprecio con la necesidad del semáforo de E1 (§4.1), las equivalencias semanales (§4.4), la pestaña «Lo que se mueve»; E-M5, E-M6, E-M7.
 - **E4 · Trato con un vecino:** la mesa (§5), la propuesta 115, la entrega con camino y riesgo, regalos y huéspedes, las causas de prestigio 11–16 de `modos-de-juego.md` §4.10.2 bis; E-M8.
 - **E5 · Oro y orfebrería** (§8), con la zona «bateo» y la rama Orfebrería.
 - **Para Xoán, no para Antía:** la pestaña Despensa, la barra de dos marcas y el color de la maqueta (§3.4) con lo de §15.6 como modelo; el color con forma (no solo color) para quien no distingue rojo y verde.
@@ -617,7 +617,7 @@ Dos tandas, la fundación con todo encendido: **corta**, 100 semillas × 10 año
 ### 16.1 Qué entra y qué no (P1060)
 
 - **Entra:** la comida junta se separa en clases (§16.2); la simiente de cada cultivo sale del grano de ese cultivo; la previsión de la cosecha en horquilla (§16.3) y lo justo de E1 con ella, con la leche y la carne previstas (`parte_de_fuera` vuelve a 0, P1027); la ayuda y la deuda entre casas con lazo (§16.4); las órdenes 900–906 y los sucesos 90–95 (§16.7); las causas de prestigio 11, 12, 15 y 16 de P671 (§16.5); el texto (despensa por clases, `deudas`, el parte) y, en Una vida, la petición de un pariente como charla que corta (§16.6); `galsim_economy_criteria --e2` (§16.8).
-- **No entra:** el trueque sin lazo, las equivalencias y la pestaña «Lo que se mueve» (E3); **devolver en jornadas** (la *roga*: necesita que la agenda mande gente al campo de otra casa, y va con E3 y el intercambio de jornadas de 0018 §6); los turnos de pastoreo (0018 §6c, con el ganado por animal); la sal, el queso como cosa aparte si Iria no lo confirma (§16.2) y las herramientas; el trato con vecinos (E4) y el oro (E5).
+- **No entra:** el trueque sin lazo, las equivalencias y la pestaña «Lo que se mueve» (E3); **devolver en jornadas** (la *roga*: necesita que la agenda mande gente al campo de otra casa, y va con E3 y el intercambio de jornadas de 0018 §6); **actualizado (P1112):** la *roga* va con la construcción, en las obras de casa (`construccion.md` §14), y comparte con E2 el lazo, la marca de vencida, `deudas` y las órdenes 902 y 906 (con p1 = 1, jornadas); los turnos de pastoreo (0018 §6c, con el ganado por animal); la sal, el queso como cosa aparte si Iria no lo confirma (§16.2) y las herramientas; el trato con vecinos (E4) y el oro (E5).
 - **La ayuda caritativa de P118 se queda** como último recurso, sin deuda: una casa con menos de un día de comida recibe 7 días de la que más tiene. Es la «ayuda a quien no puede trabajar» de 0018 §6 y la red de quien no tiene parientes hasta que llegue el trueque. Con E2 debe saltar mucho menos (E-M16).
 
 ### 16.2 Las clases de la comida (P1061–P1062)
@@ -871,3 +871,299 @@ Todo aplicado en el encargo (§16.2–§16.10); ninguna pregunta al director.
 - **P1058:** en el Hierro I el cultivo se llamará «escanda» a secas, y la nota de Penalba sigue a Iria (ver `provisionales.md`).
 - **Nota de Iria sobre el mijo y la certeza** (`consenso` en `cultivos.json` con «sin verificar» en Galicia): se queda así para el Noroeste, y el códice lo dice. Cuando Antía toque `cultivos.json` por P1058, que no cambie la certeza.
 
+
+## 17. Encargo E3 para Antía: el trueque dentro del castro (Roi, 19-12-2026; P1121–P1137; sin medir)
+
+**Orden:** después de la E2 (`claude/economia-e2`, §16) y de la *roga* (`construccion.md` §14), porque lee las clases de la comida, el lazo, la marca de vencida y los conflictos de dentro tal como los dejan esas dos. **Rumbo:** una sola cosa va al director, la **pregunta 44** (`pendientes.md`): con quién se presta y con quién se trueca dentro del castro (la lectura de 34a, §17.4). Hasta que responda, la ★ a es provisional y la E3 se programa así. El resto no cambia el rumbo: el trueque por oferta y demanda, sin medida única y entre las dos partes, está decidido (33 de 0064); que dentro del castro, sin lazo, se trueque y con lazo se preste, también (34a); que las casas truequen solas sin el jugador, en P680 (§7.2); y que el gestor no mueva cosas de una casa a otra, en §7.3. Todo lo de aquí es **provisional** (0020 §2) y **sin medir** (salvo lo dicho en §17.1): lo mide Antía con §17.9 y, si algo no cumple, mueve lo que dice §17.10 antes de tocar reglas. Lo marcado **[→ IRIA]** lo revisa Iria antes de integrar (§17.12; revisada en §17.13 y aplicada en §17.15).
+
+**La idea de fondo:** en E2 una casa en apuros vive de sus parientes; en E3 **puede salir de un apuro con lo que tiene**, aunque no tenga parientes: cambia dos ovejas por grano en primavera, o grano por la simiente de mijo que no guardó. El jugador descubre que **lo que vale una oveja cambia con el año** y que el ganado es también la despensa de reserva de la casa. La decisión no es fijar precios (no hay señor ni mercado): en El común es **juntar a dos casas** que se necesitan; en Una vida, **sentarse a la mesa** y saber cuándo apretar y cuándo ceder.
+
+### 17.1 Qué entra y qué no (P1121)
+
+- **Se truecan las cosas que ya existen en el núcleo tras la E2, y que son de una casa:**
+
+| Código (`trade_good`) | Cosa | Se cuenta en | Base |
+|---|---|---|---|
+| 0–3 | grano de escanda, cebada, mijo y panizo (las clases 0–3 de §16.2) | kg | §16.2 |
+| 4 | habas | kg | §16.2 |
+| 5 | carne | kg; **solo en las ofertas de Una vida** (las casas solas no la truecan: se come antes que nada, P1062, y por kcal vale lo mismo que el grano) | §16.2 |
+| 6–9 | una cabeza de vacuno, ovino, caprino o porcino | cabezas **enteras** (las de la casa son `Fixed`; se mueve 1,0 por cabeza y nunca se deja a una casa con menos de 0) | ADR 0067 |
+| 10– | reservados (sal, hierro, adornos, tejidos: E4 y E5, cuando existan) | | |
+
+- **No se truecan:** la **bellota** (es comida de la casa y en el juego no se cambia: Estrabón, III 3, 7, dice que los montañeses comen pan de bellota dos tercios del año, así que no era solo de último recurso; su valor ya va en la comida de quien la tiene); la **leche** y **lo del monte** (no se guardan); la **simiente apartada** y la **reserva** (están apartadas: se trueca el grano de comer, que puede servir de simiente, §17.2); la **leña** y la **piedra** (son del montón común); las **jornadas** (son de la *roga* y se devuelven en jornadas: cambiar trabajo por grano sería un jornal, y en el Hierro no hay jornaleros; `construccion.md` §14.6, Iria §14.14); las **herramientas**, la sal, los tejidos y el oro (no existen en el núcleo).
+- **Medido (19-12, Roi, programa de prueba fuera del repositorio con `galsim_core` de main, 20 semillas de la fundación):** las casas de Castrolandín son unas **8**, con unas **30 parejas de casas**; de ellas, **el 93–95 % no tienen lazo de parentesco** en los 10 primeros años (5–7 % de grado 1, casi ninguna de grado 2), y **el 84 %** a los 20 años (14 % de grado 1). Es decir: **los préstamos de E2 tienen muy pocos pares donde caer y el trueque sin lazo es la red de casi todas las casas.** Eso hace de E3 una pieza importante, no un adorno (y pide cuidar que no se vuelva un mercado, §17.9).
+
+### 17.2 Lo que vale cada cosa para una casa (P1122–P1123)
+
+Es §4.1 hecho regla exacta. **Cada casa valora con lo suyo exacto** (como el donante de E2: sabe lo que tiene); las cifras redondas son solo para quien mira (§15.4).
+
+**El valor de uso (P1122)**, la base de cada cosa, en kcal (solo cuenta interna; nunca se enseña como medida):
+- **Grano, habas y carne:** sus kcal (las de `kcal_por_kg` de cada clase, §16.2).
+- **Una cabeza viva:** su carne (`kg_carne_por_cabeza` × `kcal_por_kg_carne`, `comida.json`) **más `anios_leche_valor` (2) años de su leche** (`partos_por_cabeza` × `leche_litros_por_parto` × `kcal_por_litro`). Es el «tiempo de trabajo» y lo que da el animal (Iria, `intercambio-y-trueque.md` §3.2), contado con los datos que ya hay. Con los de hoy: **vaca ≈ 390 000 kcal, oveja ≈ 75 000, cabra ≈ 88 000, cerdo ≈ 100 000** (una vaca por unas 5 ovejas). [RECONSTRUCCIÓN], `certeza: "equilibrio"`. **[→ IRIA]** si hay alguna razón vaca:oveja de una sociedad sin moneda que sirva de contraste (sin que sea dato del Noroeste).
+- **Grano que sirve de simiente:** el grano del cultivo X, **hasta lo que le falta de simiente de X** (desde `pedir_simiente_dias` antes de su siembra, como E2), vale su kcal × `factor_simiente` (2): sin simiente no hay cosecha.
+
+**La necesidad, por tramos (P1123).** El aprecio de recibir o dar una cantidad es el valor de uso por la necesidad **de cada tramo que atraviesa** (no la del punto de partida): recibir llena de abajo arriba; dar vacía de arriba abajo.
+
+| Tramo de esa cosa en la casa | Necesidad | Comida (total, §15.3) | Ganado de una especie (cabezas por unidad de consumo frente al nivel del castro, §15.3) | Simiente de X |
+|---|---|---|---|---|
+| Por debajo de lo justo | ×3 | < lo justo | < 50 % (`ganado_rojo`) | < lo justo de simiente |
+| De lo justo al margen | ×1,5 | lo justo–margen | 50–90 % | lo justo–margen |
+| Del margen al doble del margen | ×1 | margen–2 × margen | 90–180 % | > margen (el grano de X vuelve a ser comida) |
+| Más del doble del margen («le sobra») | ×0,5 | > 2 × margen | > 180 % | — |
+
+Las cuatro cifras son las de §4.1 (P676). Por tramos, **ningún trato puede dar la vuelta y ganar**: lo que una casa recibe pasa a valerle menos y lo que da le vale cada vez más (E-M5). Son cuatro tramos por cosa, así que el cálculo es de unas pocas multiplicaciones.
+
+**Lo que nunca se da (suelos):** una casa no da **comida** por debajo de su margen, ni **simiente** por debajo de su margen de simiente, ni **cabezas** por debajo de su margen de ganado (90 %). Solo la casa que **pide porque tiene la comida en rojo** puede dar cabezas por debajo, hasta `ganado_rojo` (50 %), y, **si ya pasa hambre** (ración < 80 % esa semana), hasta la última cabeza: es el único caso en que una casa se queda sin ganado por un trato, y tiene motivo (E-M25).
+
+### 17.3 Cuándo acepta una casa y en cuánto queda (P1124–P1125)
+
+**La exigencia (P1124).** Una casa acepta un trato si **lo que recibe le vale más que lo que da, por su exigencia**:
+
+aprecio(lo que recibe) ≥ aprecio(lo que da) × exigencia
+
+| Pieza | Exigencia | Base |
+|---|---|---|
+| De partida (sin lazo) | `exigencia_base` 1,10 | §4.2 (de ×1,0 a ×1,3) |
+| Quien encabeza es generosa / celosa | 1,05 / 1,20 (en vez de 1,10) | el carácter de la asamblea (`peso_razon_solidaridad`) |
+| Lazo de grado 2 (primos, o un préstamo devuelto) | −0,10 | §5.2 |
+| Hubo un conflicto de dentro entre las dos, cerrado dentro de la ventana de la escalera de «se va» | +0,20 | `ladder_of`, de solo lectura |
+| La otra tiene una deuda vencida (de comida o de jornadas) con cualquiera | +0,10 («se comenta») | `has_overdue`, la de E2 y la *roga* |
+| Ánimo de la semana | ± `exigencia_ruido` 0,05, sorteado una vez por casa y semana (flujo nuevo **`TRDE`**: casa, semana) | información imperfecta: ni el jugador ni la otra casa lo saben del todo |
+
+**Nunca tratan:** dos casas de **grado 1** (§17.4), dos casas con un **conflicto de dentro abierto** entre ellas, ni una casa con quien tiene **una deuda vencida con ella**.
+
+**En cuánto queda: el punto medio (P1125).** Para una cesta que da una casa, hay una cantidad mínima de lo que pide que le hace aceptar (Xmín, la suya) y una máxima que la otra está dispuesta a dar (Xmáx, la de la otra). Si Xmín > Xmáx, no hay trato. Si no, el trato queda en la **media geométrica** de las dos, √(Xmín × Xmáx): ninguna se lleva todo lo que gana el trato, y la cifra no depende de quién propone. Con cabezas, se redondea al entero que cumple las dos condiciones más cerca del punto medio (si no hay ninguno, no hay trato).
+- **La Palabra** (`habilidades.md`): el punto medio se corre hacia la casa cuyo cabeza tiene más nivel de Palabra, `palabra_paso` (2 %) por nivel de diferencia, hasta `palabra_max` (10 %), sin salirse de [Xmín, Xmáx]. En Una vida es la Palabra de tu persona. Así el oficio de hablar se nota también en la despensa.
+- **Cuenta a mano (sin medir; casa media de unas 3,6 personas, ≈ 7000 kcal al día):** A va en rojo de comida (×3) y tiene las ovejas en verde (×1); B tiene grano «de sobra» (×0,5) y ovejas en ámbar (×1,5). A acepta desde 8 kg de grano por oveja; B da hasta 62 kg; **el punto medio, unos 23 kg por oveja**. En la primavera de un año malo, el grano de B baja a ×1 (sigue sobre el margen, pero no le sobra): **unos 16 kg por oveja**. En el agosto anterior, con A ya fuera del rojo (×1) y B con grano de sobra: **unos 39 kg**. El grano vale en primavera **unas 2,4 veces** lo que en agosto (E-M6 pide 1,5–3). **Y si ninguna de las dos necesita nada** (las dos en verde, ×1), no hay trato: Xmín (83 000 kcal) > Xmáx (68 000). El trueque solo aparece donde hay necesidad: eso es lo que impide el mercado.
+
+### 17.4 Con quién se trueca: el lazo (P1126)
+
+Es la lectura del estudio de 34a («entre parientes y vecinos, ayuda y deuda; con quien no hay lazo, trueque») con el lazo de E2 (P1066):
+- **Grado 1 (padres, hijos, hermanos): no truecan.** Se prestan (E2). Si una le ofrece un trato a otra en Una vida: si pide grano o habas, «Entre nosotros no se cambia: si os hace falta, os lo dejamos.» (y el texto ofrece la 903); si pide ganado, «Entre nosotros no se cambia.» (la E2 no presta ganado: la frase no promete lo que el núcleo no hace). Es la nota de Iria: «entre parientes cercanos no se regatea» (`intercambio-y-trueque.md` §6, [RECONSTRUCCIÓN]).
+- **Grado 2 (primos, consuegros —casas cuyos hijos forman pareja entre sí, con `partners_of`—, o un préstamo devuelto en 3 años): truecan**, con exigencia −0,10, **después** de la E2: la E2 solo presta grano y habas, así que ganado por grano o por simiente es trueque también entre primos.
+- **Sin lazo: truecan**, con la exigencia de partida. Es lo normal (§17.1: 9 de cada 10 pares de casas).
+- **Lo que deja el trueque:** **nada**. Es un cambio en el acto: no crea deuda, ni lazo, ni confianza entre casas. Así no se pisa con la E2 (que deja deuda y lazo) ni con la *roga* (que deja jornadas debidas). Iria (§6): «un trueque con un pariente que sale caro para él daña la relación»; en el juego, con el punto medio ninguno sale caro, y la exigencia del grado 2 ya es más baja. Si algún día se quiere ese daño, irá con las opiniones entre casas de M2b.
+
+### 17.5 Quién propone, cuándo y qué (P1127–P1128)
+
+**Una vez por semana**, el día del castro con `día % 7 == 5` (`trueque_dia_semana`; la E2 usa el 0 y la *roga* el 3: una casa que pidió grano el lunes y no lo tuvo puede cambiarlo el sábado), solo con las casas de ese castro.
+
+**Quién busca un trato (P1127)** — quien encabeza la casa, con una **falta**, por este orden de urgencia (la casa trata solo su falta más urgente, y las casas, por ese orden y después por número):
+1. **Hambre:** comida en rojo y ración < 80 % esa semana.
+2. **Comida en rojo** (no llega a la siega, el rojo exacto de E1).
+3. **Simiente de X en rojo**, desde `pedir_simiente_dias` antes de su siembra (con E2s y E2c, la simiente de X solo sale del grano de X).
+4. **Ganado de una especie en rojo** (< 50 % del nivel) **y comida por encima del margen** (tiene con qué): rehacer el rebaño cambiando grano por cabezas.
+
+**Cuánto pide:** comida, lo que le falta hasta lo justo, **como mucho `trueque_semanas` (3) semanas** de su necesidad; simiente, lo que le falta; ganado, **una cabeza** (dos si son ovejas, cabras o cerdos y le faltan dos o más para el 50 %). Si el punto medio no llega a `trueque_minimo_dias` (3) días de su necesidad, no vale la pena y no se hace.
+
+**Qué ofrece:** de lo que puede dar (sus suelos, §17.2), **lo que menos le cuesta a ella frente a lo que vale para la otra** (el menor cociente aprecio propio ÷ aprecio de la otra, por unidad; empate, el código menor). **Con la comida en rojo, las cabezas salen por este orden: ovejas, cabras y cerdos antes que el vacuno** (entre esas tres, por el cociente); **la última vaca de la casa, solo con hambre** (la vaca es la de más leche y la de la yunta: lo último que se deja; Iria, §17.13 punto 4). Una sola cosa por lado en los tratos que van solos. Para la comida en rojo casi siempre son cabezas; para la simiente, otro grano o habas; para el ganado, grano.
+
+**A quién:** las casas con las que puede tratar (§17.4) que **tienen de sobra** lo que pide por encima de su suelo, de más a menos sobrante; como mucho `trueque_casas` (2) casas por semana. La primera que acepta, trata. **Cada casa trata como mucho una vez por semana como quien pide y una como quien da** (`trueque_por_semana` 1): no se vacía una casa en una tarde.
+
+**El trato (P1128):** se hace **ese mismo día** y se mueve de las partes de unas personas a las de otras, como P118 y los préstamos de E2: **el libro del castro no cambia**. Las cabezas, enteras; el grano, en la clase que pide (para la comida, grano y habas a partes de lo que tiene la que da, como E2). Suceso **100** (§17.8). Si nadie acepta, suceso **101** con el motivo de la primera, y la falta espera a la semana siguiente.
+
+**Sin el jugador** esto ya funciona; con él, se ayuda o se tuerce (§17.6, §17.7). P118 sigue debajo de todo, la E2 antes y la *roga* aparte.
+
+### 17.6 Qué ve y hace quien juega en El común (P1129–P1131)
+
+**Lo que se suele dar (P1129)**, §4.4 hecho regla. Lo calcula la **despensa** (`LarderSystem`, de solo lectura y sin estado: no cambia ninguna huella) al final de cada día de trueque, con las mismas funciones de aprecio que la comida (**una sola definición**, reglas puras en `trade_rules`, como `larder_rules`):
+- Para cada cosa g (las 4 de grano, habas y las 4 especies) y una referencia h: **el grano que más hay en el castro esa semana** («unos 25 kg de cebada») y, si hubo tratos de g por otra cosa en las últimas `equivalencia_semanas` (8), **la que más se cambió por ella** («o 3 cabras»).
+- Cuánto: para cada casa, el cociente de su aprecio de una unidad de g y una de h en el punto en que está. **Oferta** = las casas que pueden dar g (por encima de su suelo); **demanda** = las que la tienen en rojo o ámbar. Lo que se suele dar = la media geométrica de la mediana de la oferta y la de la demanda (el mismo punto medio de §17.3, a escala del castro). Si falta un lado, la mediana de todas; si menos de 2 casas tienen g, «no se sabe».
+- **La flecha** frente a la semana anterior (memoria de la despensa, no se guarda; tras cargar, «desde que se cargó»): sube o baja si cambia más de `equivalencia_flecha` (10 %), con su razón en palabras («el grano escasea antes de la siega», «a dos casas les falta», «llega la siega»: la que más mueve la mediana).
+- Con dos cifras, como lo común (no es lo de una casa: es lo que se dice en el castro).
+
+**Ve (P1130):**
+- **`trueque`** (comando nuevo; en la interfaz, la pestaña «Trueque» del panel Despensa, §3.4, para Xoán):
+```
+LO QUE SE SUELE DAR EN CASTROLANDÍN · primavera, día 40
+ Por            Se suele dar                          Va
+ una vaca       unos 120 kg de cebada · o 5 ovejas    igual
+ una oveja      unos 16 kg de cebada                  baja  (el grano escasea antes de la siega)
+ 10 kg de mijo  unos 14 kg de cebada                  sube  (a dos casas les falta simiente)
+ una cabra      no se sabe (pocas casas tienen)
+LO QUE SE MUEVE (los últimos 28 días)
+ · La casa de Burnus da 2 ovejas a la de Clutamus a cambio de unos 30 kg de cebada.
+ · La casa de Boutius presta unos 60 kg de grano a la de Tridia (son hermanos).      [E2]
+ · Los de Burnus han echado 4 jornadas en la cabaña de Boutius.                       [roga]
+ · La casa de Vecius buscó quien le diera grano a cambio de su ganado, y nadie quiso.
+```
+  «Lo que se mueve» lee del registro los sucesos 100, 101 (solo con falta en rojo), 90, 92 y 111 de los últimos 28 días: una sola pestaña para todo lo que pasa entre casas (§7.3). Con `--pruebas`, el aprecio exacto de cada lado, Xmín, Xmáx, el punto medio, la exigencia y sus piezas.
+- **El parte:** una línea por trato («La casa de {A} da {2 ovejas} a la de {B} a cambio de {unos 30 kg de cebada}.»); si una casa en hambre no encontró trato, «La casa de {A} buscó quien le diera {grano} a cambio de {su ganado}, y nadie quiso.»; varias del mismo día se juntan («Tres casas cambian ganado por grano.»). **Ningún aviso corta el tiempo.**
+- **La ficha de la casa** (`despensa <casa>`): «Este año ha dado {3 ovejas} por grano (en primavera) y {unos 40 kg de cebada} por mijo para sembrar.» Con el redondeo de la confianza (§15.4).
+
+**Hace (P1131):** no fija lo que vale nada ni mueve cosas (§7.3). Una orden:
+- **910 · «Propón a la casa A que cambie con la casa B»** (encargo; destino = A; p0 = B; p1 = la cosa que da A; p2 = la que recibe A; p3 = cuánto recibe A). **Lo que da A lo ponen ellas**, con el punto medio. A escucha con `yes_chance` (la confianza de A en ti, una sola definición); si escucha, el trato sale si las dos ganan (§17.3), aunque no sea día de trueque ni sea la falta más urgente de A, y no cuenta en su tope de la semana. Sirve para lo que la regla no hace sola: juntar a una casa en apuros con la tercera casa a la que nunca habría preguntado, o empujar ganado hacia la casa que quieres que rehaga su rebaño. Lo que cuesta: si a una de las dos lo que le dan le vale menos del 60 % de lo que pide (`ofensa`), **se ofende: −1 de su confianza en ti** (causa nueva **14**, `kTradeOffended`), porque se lo propusiste tú. El texto enseña en gris los «no» seguros (grado 1, pleito abierto, deuda vencida entre ellas, A no tiene lo que da por encima de su suelo, B no tiene de sobra lo que pide). Una 910 por par de casas y semana.
+- **Sin prestigio** en E3 (P1137): juntar casas no es repartir (la 12 es de la E2) y daría prestigio fácil a quien propone tratos sin parar.
+
+### 17.7 Qué ve y hace quien juega en Una vida: la mesa (P1132–P1133)
+
+**La mesa (P1132)** es la de §5.1 y la maqueta v7 (`#S8&eco=trato`), con una cosa por lado en lo que ofreces tú y hasta dos en lo que te contestan:
+- **Ofrecer (912):** «ofrecer {casa} {n} {cosa} por {n} {cosa}» (destino = casa; p0, p1 = lo que das y cuánto; p2, p3 = lo que pides y cuánto). Solo si encabezas tu casa o eres la pareja de quien la encabeza; si no, «se lo dices a {cabeza}» y ella lo ofrece si a su casa le conviene (con su regla). Al día siguiente te contesta alguien de esa casa en una charla que corta, de una de cuatro maneras (§5.1), con su razón en su voz:
+  1. **Acepta:** «Hecho. Mañana os llevamos {la cebada}.» El trato se hace ese día (suceso 100).
+  2. **Pide algo más:** su contraoferta es el punto medio (§17.3), con lo que te pide de más o lo que te da de menos, y, si con lo tuyo no llega, **añade una segunda cosa tuya** que le sirva («Si añadís una cabra, sí.»; con cantidad, «Por {dos ovejas}, {un cesto} de {cebada}; más no.»). La aceptas con **913** (p0 = 1) o la dejas (p0 = 0).
+  3. **No le interesa:** no necesita lo que ofreces (su necesidad de ello es ×0,5) o no le sobra lo que pides: «Ovejas tenemos.» · «Cebada no nos sobra.»
+  4. **Se ofende:** lo que das le vale menos del 60 % de lo que pide: «¿Todo eso por {dos ovejas}? Eso no se le pide a un vecino.» −1 de confianza de esa casa en ti (causa 14) y una vuelta menos de paciencia.
+- **Preguntar qué darían (915):** «¿Qué nos daríais por {dos ovejas}?» (destino = casa; p0, p1 = lo que das y cuánto; p2 = lo que querrías). Contestan con su punto medio como contraoferta (913). Es la forma de saber sin ofender.
+- **La paciencia:** `paciencia_base` 3 vueltas por casa y semana, −1 si quien encabeza es celosa, +1 con lazo de grado 2, +1 si tu Palabra es alta (`habilidades.md`, el nivel de §5.1), entre 2 y 4 (§5.1); ofenderse quita una más. Al agotarse: «Lo dejamos aquí.», y esa casa no trata contigo hasta la semana siguiente.
+- **Lo que sabes:** lo de tu casa, exacto; lo de la otra, **en horquilla** (la mesa enseña «para ellos, unos 12–18 días de comida» con ±35 %: no ves su casa por dentro). Lo que se suele dar (§17.6) se oye en el castro y lo ves igual que el gestor, como ayuda de lectura.
+- **El sentido:** como no hay medida, la mesa es donde se aprende que una oveja vale lo que vale **para ellos ahora**; quien lleva a una persona con buena Palabra y sabe quién va justo de qué saca mejores tratos. Y puede hacer tratos malos para su casa: es su decisión (E-M25 no la cuenta).
+
+**Cuando otra casa os ofrece un trato (P1133).** Si el trato de la semana (§17.5) cae en **tu casa como la que da** y encabezas tu casa o eres su pareja, no se hace solo: llega como **charla que corta** de alguien de esa casa: «Nos falta grano hasta la siega. ¿Nos daríais {una carga} de {cebada} por {dos ovejas}?» Respondes con **914** (destino = casa que ofrece; p0 = 1 «Trato hecho.» / 0 «Por eso, no.»); la cantidad es la del punto medio y el texto la enseña («unos 30 kg de cebada por 2 ovejas»). Decir que no **no cuesta** nada (no es un préstamo: nadie queda debiendo); la otra casa prueba con la siguiente. Si no encabezas, la oyes y decides con «Haz el trato con ellos.» / «Mejor no.», que pesa ×1,3 / ×0,7 en la regla de quien encabeza (`dicho_factor`, el de E2). Cuenta en CH8 y CH9; si en la semana ya hay una charla que corta de esa casa, va dentro de ella; se esperan **≤ 2 al año** (E-M27).
+- **Si es tu casa la que tiene la falta** y la encabezas, el trato de la semana **no sale solo**: en `sabes` aparece, una vez por semana como mucho, lo que se oye («Dicen que a los de {Camalus} les sobran {ovejas} y les falta {cebada}.»: de otra casa solo se sabe de oídas; la casa con más sobrante de lo que os falta), y decides tú con 912 o 915. Si no la encabezas, lo hace quien la encabeza con la regla.
+- **Lo que no puedes:** Una vida veta la 910 (`kNotInMode`) y El común veta 912–915.
+
+### 17.8 Datos, órdenes y sucesos (P1134–P1135)
+
+**Palabras (P1134).** En boca de la gente, **nunca «precio», «vender», «comprar», «mercado», «valor», «barato», «caro», «negocio» ni «ganancia»**; **«pagar» solo para las compensaciones** («pagar con ganado» una muerte o un robo), que no son un trato (la lista de Iria, `intercambio-y-trueque.md` §8 punto 7, y §17.13 C4); ni kilos con cifras: «cambiar», «dar por», «a cambio de», «lo que pedís», «lo que dais a cambio», «trato hecho», «no nos sobra», «nos falta». **Cantidades en boca de la gente** (Iria, §17.13 punto 1; `guia-de-habla.md` §3.5 y §4.2; [RECONSTRUCCIÓN], `equilibrio`): «un poco» (< 3 kg); **«medio cesto» 5 kg** (de 3 a 7); **«un cesto» 10 kg** («cesto y medio», «dos cestos»; al medio cesto, hasta 25 kg); **«una carga» 30 kg** (lo que una persona lleva a la espalda; «carga y media», «dos cargas»; a la media carga, desde 25 kg). Ni «saco» ni medidas medievales (fanega, ferrado, almud, celemín). En `despensa.json`: `cesto_kg` 10 y `carga_kg` 30. En la voz del organizador valen «trueque», «trato», «lo que se suele dar» y los kilos redondeados (37a).
+
+**Datos.** En **`comida.json`** (reglas de la comida, junto a las de E2; con sus gemelos del validador; todos `certeza: "equilibrio"`): `trueque_dia_semana` 5, `anios_leche_valor` 2, `factor_simiente` 2, `necesidad_tramos` [3; 1,5; 1; 0,5], `ganado_sobra` 1,8 (180 % del nivel), `exigencia_base` 1,10, `exigencia_generosa` 1,05, `exigencia_celosa` 1,20, `exigencia_grado2` −0,10, `exigencia_pleito` 0,20, `exigencia_vencida` 0,10, `exigencia_ruido` 0,05, `trueque_semanas` 3, `trueque_minimo_dias` 3, `trueque_casas` 2, `trueque_por_semana` 1, `ofensa` 0,6, `palabra_paso` 0,02, `palabra_max` 0,10, `paciencia_base` 3. En **`despensa.json`** (solo para enseñar): `equivalencia_semanas` 8, `equivalencia_flecha` 0,10. La nota de los datos: «Sin equivalencias documentadas en el Noroeste [CONSENSO sobre la ausencia]; valor por lo que da cada cosa (carne y leche) y por la necesidad de cada parte (decisión 33); todo equilibrio. Contraste, no dato: en Atenas y Roma, tasas de 5 y 10 ovejas por buey (Plutarco, *Solón* 23; Gelio XI 1); sin crías, lana ni trabajo».
+
+**Opción:** `FoundingOptions::trade` (por defecto `true` donde está la comida con la E2 en el texto y en `galsim --agenda`; `--sin-e3` en `galsim_economy_criteria` y `galsim_bench`). Sin ella, nada cambia respecto de la E2 (E-M29); con ella, las huellas de la fundación cambian a propósito. Las pruebas con huellas de antes la apagan.
+
+**Órdenes** (910–919, `is_economy`; las de El común las veta Una vida y al revés, con `kNotInMode`):
+
+| N.º | Nombre | Modo | Parámetros |
+|---|---|---|---|
+| 910 | `kAskTrade` | El común (encargo) | destino = casa A; p0 = casa B; p1 = cosa que da A; p2 = cosa que recibe A; p3 = cuánto recibe A |
+| 911 | reservada (E3) | | |
+| 912 | `kLifeOffer` | Una vida | destino = casa; p0 = cosa que das; p1 = cuánto; p2 = cosa que pides; p3 = cuánto |
+| 913 | `kLifeCounterAnswer` | Una vida | p0 = 1 acepto / 0 lo dejo (la contraoferta viva) |
+| 914 | `kLifeTradeAnswer` | Una vida | destino = casa que ofrece; p0 = 1 sí / 0 no (o «díselo», si no encabezas) |
+| 915 | `kLifeAskOffer` | Una vida | destino = casa; p0 = cosa que das; p1 = cuánto; p2 = cosa que querrías |
+| 916–919 | reservadas | | |
+
+Las cosas, con los códigos `trade_good` de §17.1 (fijos, solo se añaden); las cantidades, en kg o cabezas enteras.
+
+**Sucesos** (100–109 eran de E3–E5; **E3 usa 100–102 y reserva 103**; 104–109 siguen para E4 y E5):
+- **100 `kTrade`**: sujeto = quien encabeza la casa que pidió, objeto = quien encabeza la otra; valor: cosa y cantidad que dio cada una, origen (la regla, 910, 912/913, 914) y la falta (hambre, comida, simiente, ganado). Una vida lo lee para las gracias de §12.12 si se quiere (no hace falta en E3).
+- **101 `kTradeRefused`**: quien dijo que no (o la primera a la que se preguntó), quien pidió; motivo: no le sobra, no le interesa (Xmín > Xmáx), se ofende, pleito, deuda vencida, grado 1, ya trató esta semana, no te escuchó (910).
+- **102 `kTradeOffer`** (solo Una vida): una oferta tuya o a tu casa y su respuesta (acepta, contraoferta, no le interesa, se ofende, lo dejamos aquí, sí, no). El texto lo lee para las charlas.
+- El empaquetado, de Antía. **Confianza:** causa nueva **14** (`kTradeOffended`, −1). **Prestigio:** ninguna.
+
+**Estado y partida guardada:** los tratos que van solos **no dejan estado** (se hacen en el día). Solo hay estado en Una vida: la negociación viva (casa, paciencia que queda, contraoferta, semana) y la oferta a tu casa que espera respuesta (casa, cesta, día); en una **parte nueva al final del bloque de la comida, solo si hay alguna** (uno de antes carga sin ellas). Lo que se suele dar es memoria de la despensa (sin huella). El ánimo de la semana sale del flujo `TRDE` sin guardarse.
+
+### 17.9 Criterios (`galsim_economy_criteria --e3 --comprobar`; P1136)
+
+Tandas: las de E2 (**corta**, 100 × 10 años; **años malos**, 200 × 4) y **pares**, las mismas semillas con E3 y con `--sin-e3` (todo lo de E2 encendido); **Una vida**, 40 × 2 años (`galsim_life_criteria --charla`). «Un castro de 30» es el de la fundación.
+
+| N.º | Qué | Objetivo |
+|---|---|---|
+| **E-M23** | El trueque quita hambre | Años malos, E3 frente a `--sin-e3`: **días de hambre** de las casas un **10–35 % menos**; muertes por hambre, se informan (y no suben). **Más del 35 % también falla:** el trueque estaría haciendo de granero común |
+| **E-M24** | No es un mercado | Años normales: lo que se mueve por trueque (en kcal de valor de uso) ≤ **5 %** de lo que come el castro en el año; en años malos, ≤ **12 %**. Casas que truecan más de 6 veces en un año ≤ 10 %. «Vueltas» (la misma cosa vuelve entre las mismas casas en 8 semanas) ≤ 5 % de los tratos |
+| E-M7 | Trueque sin el jugador (revisado) | **3–20 tratos al año** en años normales en un castro de 30 (§10 decía 5–30, antes de medir que hay unas 8 casas); en años malos, ≥ 1,3 veces los normales. Se informa el reparto por falta (hambre, comida, simiente, ganado) y por lazo (grado 2, sin lazo) |
+| **E-M25** | Nadie se arruina sin motivo | **0 tratos** en que una casa que no es la del jugador pierda aprecio (por construcción; se comprueba). Casas que **no** estaban en rojo de comida y pierden > 25 % de su ganado (en valor de uso) por trueque en un año: **0**. Casas que se quedan **sin ninguna cabeza** por trueque: ≤ 2 % de los años-casa, y todas con hambre esa semana |
+| E-M7b | Nadie acaba con todo | El 1-III, la parte del ganado del castro (en valor de uso) que tiene la casa más rica, con E3, ≤ la de `--sin-e3` + 5 puntos; la razón P90/P10 de las semanas de comida, entre el 70 % y el 130 % de la de `--sin-e3` (ni iguala ni concentra) |
+| E-M5 | Sin ganancia en círculo | Jugador automático de Una vida que ofrece en círculo A→B→C→A, 100 vueltas, aceptando cada contraoferta: lo que gana su casa (en valor de uso) desde la vuelta 10 ≤ **5 %**. Ganar algo en las primeras es legítimo (llevar de donde sobra a donde falta); seguir ganando sería una fuente de riqueza sin trabajo |
+| E-M6 | Lo que se suele dar se mueve con sentido | Una oveja en grano: en la primavera (1-IV a 31-V) de un año malo, **entre 1,5 y 3 veces menos** grano que en el agosto anterior (cuenta a mano: 2,4) |
+| **E-M26** | Lo que se suele dar es honesto | En el ≥ 70 % de los tratos, la razón del trato cae dentro de ±50 % de lo que se suele dar esa semana para ese par |
+| E-M19b | La simiente sin parientes | Casas que siembran menos por falta de simiente (suceso 95), E3 frente a `--sin-e3`: ≥ 30 % menos; se informa la superficie salvada |
+| **E-M27** | En Una vida, con medida | Ofertas a tu casa ≤ 2 al año de media y ≤ 4 en el peor año; CH12 no empeora más de 0,1 frente a la E2 |
+| E-M28 | Lo demás no se mueve | G1–G10 del ganado y C1a, C1b, C3a, C3b de la comida, dentro de su ruido; E-M4a, E-M4b, E-M15 y E-M16 de la E2 siguen cumpliendo; RG1–RG10 de la *roga*, sin cambios |
+| **E-M29** | Sin E3, la E2 tal cual | Con `--sin-e3`, el `FoodLedger`, las muertes, los sucesos y la huella **idénticos** a la E2 en 200 semillas |
+| E-M9 | Coste | La semana de trueque, repartida, ≤ **30 ns** por persona-día; lo que se suele dar, ≤ 20 ns; `trueque` ≤ 2 ms y la mesa ≤ 1 ms (`galsim_bench --fundacion --perfil --despensa`, `--texto`). Nada que recorra a toda la población: solo las casas del castro el día de trueque |
+
+### 17.10 Qué tocar si no cumple (en este orden)
+
+- **E-M23 corto** (quita poco hambre) → `trueque_semanas` 3 → 4; después, el suelo del ganado de quien pide en rojo, de 50 % a 30 %; después `trueque_casas` 2 → 3. **E-M23 largo** (> 35 %) o **E-M24 alto** → `trueque_semanas` 3 → 2 y `exigencia_base` 1,10 → 1,20.
+- **E-M7 bajo** → mirar el reparto por falta: si falla por la simiente o el ganado, `factor_simiente` 2 → 3; si por que nadie tiene de sobra, me lo pasáis (sería el tramo «le sobra» de 2 × margen, una regla). **E-M7 alto** → `exigencia_base` arriba antes que nada.
+- **E-M25 no cumple** → es un error (los suelos son por construcción): se informa con `--detalle`.
+- **E-M7b** → si concentra, `ganado_sobra` 1,8 → 1,5 (las casas ricas dan antes); si iguala, `trueque_por_semana` se queda en 1 y `trueque_semanas` baja.
+- **E-M5 alto** → la paciencia y el tope de la semana ya frenan; si aun así, `exigencia_base` para la casa que ya trató con el jugador esa estación +0,10, y me lo pasáis.
+- **E-M6 fuera** → la necesidad por tramos es la palanca: de [3; 1,5; 1; 0,5] a [3; 1,5; 1; 0,33] (sobra más barata en agosto) y me lo pasáis con la cifra.
+- **E-M26 bajo** → lo que se suele dar con la mediana de los tratos de las 8 semanas cuando haya 3 o más, y la cuenta de §17.6 solo cuando no.
+- **E-M27 alto** → la oferta a tu casa solo con las faltas 1 y 2 (hambre y comida en rojo); las demás, a otra casa.
+- **E-M9 alto** → el aprecio de cada casa una vez por día de trueque (no por par), técnico de Antía.
+
+### 17.11 Etapas de programación (cada una compila, pasa sus pruebas y se integra)
+
+| Etapa | Qué entra | Criterios |
+|---|---|---|
+| **E3a · El núcleo** | `trade_rules` (valor de uso, tramos, suelos, exigencia, punto medio, Palabra); la semana de trueque en la comida; sucesos 100 y 101; `FoundingOptions::trade`, `--sin-e3`; `galsim_economy_criteria --e3` | E-M23, E-M24, E-M7, E-M7b, E-M25, E-M6, E-M19b, E-M28, E-M29, E-M9 |
+| **E3b · Lo que se ve** | Lo que se suele dar en la despensa; `trueque` con «Lo que se mueve»; el parte; la ficha; `--pruebas` | E-M26, E-M9 (el texto) |
+| **E3c · La mesa** | Órdenes 910, 912–915; la causa de confianza 14; la negociación y la oferta a tu casa en Una vida (estado, charlas, suceso 102); guion `sim/tests/guiones/trueque.txt` con la misma huella al repetirlo y al cortarlo con guardar | E-M5, E-M27, el guion |
+
+### 17.12 [→ IRIA]
+
+1. **Cantidades en boca de la gente** (§17.8): cómo diría alguien del Hierro «unos 30 kg de cebada» (saco, cesto, carga, «medio saco»…), y cuántos kilos haríamos que fuera cada una.
+2. **El valor de una cabeza viva** (§17.2): carne más dos años de leche; si hay alguna razón vaca:oveja de una sociedad sin moneda que sirva de contraste (Irlanda temprana, los germanos), como analogía.
+3. **Grado 1 no trueca, grado 2 sí** (§17.4): que la lectura de 34a con tu §6 («entre parientes cercanos no se regatea») sea defendible, y que un trueque no deje lazo ni confianza.
+4. **Cambiar ganado por grano en un año malo** hasta quedarse sin ninguna cabeza si hay hambre (§17.2): si es plausible o si hay algo (etnografía, analogía) de que el ganado de cría no se cambiara nunca.
+5. **Las frases** del parte, `trueque` y la ficha (§17.6) y las de Una vida (§17.7), con la lista de palabras prohibidas (§17.8); y si «trueque» vale en la voz del organizador.
+6. **El códice:** una entrada «¿Cómo se cambiaban las cosas dentro del castro?» que diga que no hay equivalencias documentadas, que el juego valora por lo que da cada cosa y por lo que falta a cada parte, y que el trueque entre casas es [RECONSTRUCCIÓN] (o una sección nueva en «El oro castreño» si lo ves mejor allí).
+
+### 17.13 Revisión de Iria (19-12-2026)
+
+**Veredicto: apta con cambios. Sin veto.** No hay anacronismos: ni moneda, ni ferias, ni precios fijos, ni jornales; la certeza está bien puesta (equivalencias [CONSENSO sobre la ausencia], todo lo demás [RECONSTRUCCIÓN] y `equilibrio`). Los cambios son de palabras, de un orden en el hambre y de una lectura de 34a que conviene enseñar al director.
+
+**Respuestas a §17.12:**
+
+1. **Las cantidades.** No se conoce ninguna medida de grano del Noroeste prerromano [CONSENSO sobre la ausencia]: los cestos, sacos y cajas no se conservan, y de las vasijas no sabemos si medían. La guía ya tiene «cesto» y «carga» (`guia-de-habla.md` §4.2); les pongo kilos, todo [RECONSTRUCCIÓN] y `equilibrio` (sin densidades con fuente, `tareas-pc.md` §4.20):
+
+   | En boca de la gente | Kilos de grano o habas | Redondeo |
+   |---|---|---|
+   | «un poco» | < 3 | — |
+   | «medio cesto» | 5 | de 3 a 7 |
+   | «un cesto», «cesto y medio», «dos cestos» | 10 por cesto | al medio cesto, hasta 25 kg |
+   | «una carga» (lo que una persona lleva a la espalda), «carga y media», «dos cargas»… | 30 por carga | a la media carga, desde 25 kg |
+
+   Ni «saco» (no es anacrónico, pero evoca el saco moderno de peso fijo), ni «fanega», «ferrado», «almud» o «celemín» (medidas medievales y modernas; guía §3.4 y §3.8). En la voz del organizador, los kilos redondeados (37a). **«Trueque» vale en la voz del organizador** (es la palabra descriptiva, como «trato»); en boca de la gente, «cambiar».
+
+2. **Vaca : oveja.** Hay dos contrastes comprobados, los dos de ciudades con dinero y tasas fijadas, no tratos: Plutarco, *Solón* 23, 3 (Atenas arcaica: una oveja, una dracma, lo mismo que una medida de grano; un buey, cinco, según Demetrio de Falero: **5 : 1**) y Aulo Gelio XI 1, 2 (la *lex Aternia* romana: diez ases por oveja y cien por buey: **10 : 1**). El ≈ 5 de §17.2 cae en esa horquilla; se queda. Lo de Irlanda (*sét*, *cumal*) no lo cito sin Kelly. Nota para los datos: el valor no cuenta crías, lana ni el trabajo del buey; que lo diga la nota de §17.8.
+
+3. **Grado 1 no trueca, grado 2 sí: defendible** como lectura de 34a y coherente con el códice «¿Se ayudaban entre vecinos?» («entre familia cercana no se lleva la cuenta», [RECONSTRUCCIÓN]); la idea de reciprocidad según la distancia de parentesco es de Sahlins (1972, cap. 5), **sin cotejar** (`tareas-pc.md` §4.21). Que el cambio no deje deuda ni confianza también es defendible: es un cambio cerrado en el acto, a diferencia del préstamo. **Pero 34a dice «entre parientes y vecinos, ayuda y deuda»**, y con el 93 % de los pares sin lazo (§17.1) casi todo el castro se trata como si fueran extraños. En una comunidad de unas 30 personas, la lectura «todo el castro es vecino» es al menos igual de plausible. No es un veto: es una interpretación que nota el jugador, y la llevo a Breogán como pregunta (abajo).
+
+4. **El ganado hasta la última cabeza con hambre: plausible.** El ganado como reserva que se guarda mientras se puede encaja con Tácito, *Germ.* 5 («su única y más querida riqueza»); que en las hambrunas las familias vendan primero lo pequeño y lo último los animales de cría y de trabajo es lo que se cita de Corbett (1988), **sin cotejar** (registro comprobado, texto no; `tareas-pc.md` §4.21). No conozco nada de que el ganado de cría no se cambiara **nunca**. Los suelos de §17.2 (90 %, 50 % y solo con hambre la última) ya siguen ese orden; falta el orden entre especies (cambio C2).
+
+5. **Las frases:** cambios C3–C5 y la lista definitiva abajo.
+
+6. **El códice:** `docs/codice/cambiar-dentro-del-castro.md`, entrada propia (no en «El oro castreño», que es de otra cosa), con su fila en el README.
+
+**Cambios (texto actual → propuesta):**
+
+- **C1 · §17.4, grado 2 (baja).** «Grado 2 (primos, o un préstamo devuelto en 3 años)» → «Grado 2 (primos, **consuegros** —casas cuyos hijos forman pareja entre sí, con `partners_of`—, o un préstamo devuelto en 3 años)». El grado 1 ya cuenta a la pareja de quien encabeza (P1066); los consuegros son el lazo por boda que falta, y en un castro pequeño las bodas atan casas. Si cuesta, se queda para M2b.
+- **C2 · §17.5, «Qué ofrece» (media).** «lo que menos le cuesta a ella frente a lo que vale para la otra» → añadir: «**con la comida en rojo, las cabezas salen por este orden: ovejas, cabras y cerdos antes que el vacuno**; la última vaca de la casa solo con hambre». Razón: la vaca es el animal de más leche y el de la yunta; es lo último que se deja (punto 4). Lo mide E-M25 igual.
+- **C3 · §17.1, la bellota (baja).** «nadie la daría por algo» → «es comida de la casa y en el juego no se cambia». Estrabón (III 3, 7) dice que los montañeses comen pan de bellota dos tercios del año: no era solo de último recurso. La regla queda; cambia el porqué.
+- **C4 · §17.8, palabras (baja).** Añadir a la lista prohibida «barato», «caro», «negocio» y «ganancia»; «pagar» queda solo para las compensaciones («pagar con ganado» una muerte o un robo), que no son un trato. Las cantidades, con la tabla del punto 1 (ya en `guia-de-habla.md` §3.5 y §4.2).
+- **C5 · §17.6 y §17.7, frases (baja).** Las de la lista siguiente sustituyen a las del texto.
+- **C6 · §17.8, nota de los datos (baja).** Añadir: «Contraste, no dato: en Atenas y Roma, tasas de 5 y 10 ovejas por buey (Plutarco, *Solón* 23; Gelio XI 1); sin crías, lana ni trabajo».
+
+**Frases definitivas para Antía** (las de `{…}` se rellenan; cantidades en boca de la gente con la tabla del punto 1; en la voz del organizador, kilos):
+
+| Dónde | Texto actual | Definitiva |
+|---|---|---|
+| Parte y «Lo que se mueve» | «La casa de Burnus cambia 2 ovejas a la de Clutamus por unos 30 kg de cebada.» | «La casa de {A} da {2 ovejas} a la de {B} a cambio de {unos 30 kg de cebada}.» |
+| Parte, sin trato con hambre | «La casa de Vecius buscó quien le cambiara grano por ganado y nadie quiso.» | «La casa de {A} buscó quien le diera {grano} a cambio de {su ganado}, y nadie quiso.» (la frase actual se lee al revés) |
+| Parte, varias | «Tres casas cambian ganado por grano.» | igual |
+| `trueque`, cabecera | «LO QUE SE MUEVE (las últimas 4 semanas)» | «LO QUE SE MUEVE (los últimos 28 días)» (sin «semana», como en el parte) |
+| `trueque`, razones de la flecha | «el grano escasea antes de la siega», «a dos casas les falta», «llega la siega» | igual |
+| Ficha de la casa | «Este año ha cambiado: 3 ovejas por grano (primavera), 40 kg de cebada por simiente de mijo.» | «Este año ha dado {3 ovejas} por grano (en primavera) y {unos 40 kg de cebada} por mijo para sembrar.» |
+| Una vida, acepta | «Hecho. Mañana os llevamos la cebada.» | «Hecho. Mañana os llevamos {la cebada}.» |
+| Una vida, contraoferta | «Si añadís una cabra, sí.» | igual; con cantidad: «Por {dos ovejas}, {un cesto} de {cebada}; más no.» |
+| Una vida, no le interesa | «Ovejas tenemos.» · «Cebada no nos sobra.» | igual |
+| Una vida, se ofende | «¿Todo eso por dos ovejas? Eso no se le pide a un vecino.» | «¿Todo eso por {dos ovejas}? Eso no se le pide a un vecino.» |
+| Una vida, preguntar | «¿Qué nos daríais por dos ovejas?» | igual, con `{…}` |
+| Una vida, se acaba | «Lo dejamos aquí.» | igual |
+| Oferta a tu casa | «Nos falta grano hasta la siega. ¿Nos daríais cebada por dos ovejas?» | «Nos falta grano hasta la siega. ¿Nos daríais {una carga} de {cebada} por {dos ovejas}?» |
+| Respuesta (914) | «Trato hecho.» / «Por eso, no.» | igual |
+| Si no encabezas | «Dales el trato.» / «Mejor no.» | «Haz el trato con ellos.» / «Mejor no.» |
+| Grado 1 | «Entre nosotros no se cambia: si os hace falta, os lo dejamos.» | Si pides grano o habas, igual. Si pides ganado: «Entre nosotros no se cambia.» (la E2 no presta ganado: la frase no promete lo que el núcleo no hace) |
+| `sabes` | «A los de Camalus les sobran ovejas y andan cortos de cebada.» | «Dicen que a los de {Camalus} les sobran {ovejas} y les falta {cebada}.» (de otra casa solo se sabe de oídas) |
+
+**Pregunta para el director (vía Breogán; rumbo, porque interpreta su 34a):** «Dentro del castro, entre parientes y vecinos, ayuda y deuda; con quien no hay lazo, trueque.» a) **[recomendada]** Como lo lee Roi: se prestan los parientes (y quien ya se prestó), y las demás casas del castro se cambian las cosas; con C1 y la lista de §17.4 en el códice. b) Todas las casas del castro son «vecinas»: se prestan entre todas (los parientes antes), y el trueque queda para cuando nadie presta y para otros castros. Históricamente las dos son [RECONSTRUCCIÓN]; b se pega más a la letra de 34a y a una comunidad de 30 personas, a pide menos cambios y da al jugador el juego de los tratos que pidió en 33.
+
+### 17.14 Riesgos
+
+- **El mercado por la puerta de atrás:** si el trueque crece, las casas dejan de necesitar a sus parientes y el castro parece una plaza. Lo vigilan E-M23 (con techo), E-M24 y el tope de un trato por semana; y que sin necesidad no hay trato (§17.3).
+- **El ganado como banco:** las casas ricas en grano acaban con el ganado de las pobres en los años malos. Es realista y es una consecuencia que se ve, pero no debe ser una espiral (E-M7b, E-M25).
+- **La mesa tediosa:** cuatro vueltas por cada oveja cansan. Por eso la contraoferta la hace la otra casa (un paso para aceptarla), «¿qué nos daríais?» evita las ofensas y los tratos que van solos no piden nada al jugador.
+- **Lo que se suele dar que miente:** si el jugador ve «una oveja, unos 16 kg» y luego le piden 40, deja de creer la tabla (E-M26).
+- **Ruido en Una vida:** las ofertas a tu casa son decisiones de verdad, pero suman a CH12; si E-M27 sale alto, se filtran por falta.
+
+### 17.15 Respuesta de Roi a la revisión de Iria (19-12-2026; P1138–P1140)
+
+Todo aplicado en §17.1–§17.8. **Una pregunta al director, la 44** (`pendientes.md`), con la postura de Iria y la mía; hasta que responda, la ★ a es provisional y la E3 se programa así.
+- **C1 · consuegros (P1138):** entran en el grado 2 del lazo. Como el lazo es **una sola definición** (`house_bond`, P1066), cuentan también para los préstamos de la E2 y para la *roga*: @Antía, si la E2 ya está integrada, es un cambio de su lazo, y E-M4a, E-M15, E-M16 y RG1–RG10 se vuelven a medir con él. Si cuesta, se aparca para M2b, como dice Iria.
+- **C2 · el orden de las cabezas (P1139):** con la comida en rojo, ovejas, cabras y cerdos antes que la vaca; la última vaca, solo con hambre. Lo mide E-M25.
+- **C3 · la bellota:** la misma regla, con el porqué de Estrabón.
+- **C4 y C5 · palabras, cantidades y frases (P1140):** las de Iria; «medio cesto» 5 kg, «un cesto» 10 y «una carga» 30. Sus frases sustituyen a las mías (la de «nadie quiso» se leía al revés; «los últimos 28 días» en `trueque`; «Dicen que…» en `sabes`).
+- **C6 · la nota de los datos:** con las tasas de Atenas y Roma como contraste, no como dato.

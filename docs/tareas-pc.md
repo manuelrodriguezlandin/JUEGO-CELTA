@@ -552,6 +552,7 @@ Alternativa sin el PC: permitir en el entorno de la nube estos dominios, que la 
    - Mañana-Borrazás et al. (2020), Guidoiro Areoso: el contexto de los objetos del Hierro sobre la Mámoa 4;
    - Santos Estévez, *Petroglifos y paisaje social* (CSIC), capítulo de los petroglifos y los castros del Hierro.
 20. Comida por clases de E2 (Iria, 19-12-2026, `diseno/economia.md` §16.13). Bloqueado desde la nube: `apeda.gov.in` (portal de mijos) o la tabla IFCT 2017 (NIN-ICMR): energía del panizo (*Setaria italica*), hoy 331 kcal/100 g solo vista en resúmenes. Y, si se encuentran, densidad aparente de la espiguilla de escanda y del mijo (kg/L) para pasar las dosis de Columela a kilos.
+21. Trueque de E3 (Iria, 19-12-2026, `diseno/economia.md` §17.13; códice `cambiar-dentro-del-castro.md`). Bloqueado desde la nube: `opendocs.ids.ac.uk` (Davies 1993, «Are coping strategies a cop out?», *IDS Bulletin* 24(4)) y ScienceDirect (Corbett, J. 1988, «Famine and household coping strategies», *World Development* 16(9): 1099–1112; registro comprobado, texto no): ¿el orden en que las familias venden ganado pequeño, ganado de cría y bienes productivos en una hambruna? Y Sahlins, M. (1972), *Stone Age Economics*, cap. 5 (reciprocidad generalizada, equilibrada y negativa según la distancia de parentesco): comprobar que dice lo que citamos.
 
 ## 5. ⏳ Bajar la nube LiDAR de Castrolandín (5 minutos, a mano en el navegador)
 

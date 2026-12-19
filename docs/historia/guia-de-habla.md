@@ -83,8 +83,9 @@
 
 | Evitar | Por qué | Mejor |
 |---|---|---|
-| dinero, moneda, sueldo, salario, banco, interés, «cuesta diez monedas» | No hay moneda propia en el Noroeste (biblia, `guerra-creencias-y-comercio.md`, tabla de parámetros). Además, *dinero* viene del denario romano y *sueldo* de una moneda del Bajo Imperio (DCECH) | «te lo cambio por…», «te lo pago con dos ovejas», «un regalo», «lo que se debe» |
+| dinero, moneda, sueldo, salario, banco, interés, «cuesta diez monedas» | No hay moneda propia en el Noroeste (biblia, `guerra-creencias-y-comercio.md`, tabla de parámetros). Además, *dinero* viene del denario romano y *sueldo* de una moneda del Bajo Imperio (DCECH) | «te lo cambio por…», «te doy dos ovejas por ello», «un regalo», «lo que se debe» |
 
+- **En el trueque** (E3): ni «precio», «vender», «comprar», «pagar», «valor», «barato», «caro», «negocio» ni «ganancia»; sí «cambiar», «dar por», «lo que pedís», «lo que dais a cambio», «es mucho pedir», «trato hecho». «Pagar» queda solo para las compensaciones («pagar con ganado» una muerte o un robo), que no son un trato.
 - **[CONSENSO sobre el texto] / [DEBATIDO su valor]** Estrabón (III 3, 7) dice que los que viven muy hacia el interior usan el trueque o trozos cortados de plata. Se puede hablar de «un trozo de plata».
 - **[RECONSTRUCCIÓN]** Con Roma, en la fase final, ya hay monedas (biblia, `guerra-creencias-y-comercio.md` §5.5): un personaje puede hablar de «las monedas de los de Roma».
 
@@ -143,6 +144,7 @@ Para que `tools/validar_datos.py` revise las plantillas de lo que dice la gente 
 - **Con el cuerpo:** palmo, pie, codo, paso y brazada.
 - **Distancias:** «a un tiro de piedra», «a media mañana de camino», «a un día de camino».
 - **Cantidades:** una carga, un cesto, un puñado, una olla, una saca y lo que carga un hombre.
+- **El grano en los tratos** (E3, `diseno/economia.md` §17.13; 19-12-2026): **medio cesto** (unos 5 kg), **un cesto** (unos 10 kg) y **una carga**, lo que una persona lleva a la espalda (unos 30 kg); por encima, «dos cargas», «cuatro cargas». Por debajo de 3 kg, «un poco». Los nombres y los kilos son [RECONSTRUCCIÓN] y equilibrio: no se conoce ninguna medida de grano del Noroeste prerromano. «Saco» no es anacrónico, pero evoca el saco moderno de peso fijo: mejor «carga».
 - **Tierra:** «lo que ara una yunta en un día».
 - **Números:** valen, pero redondos («unas cuarenta ovejas»).
 

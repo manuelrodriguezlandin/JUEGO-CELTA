@@ -8,6 +8,61 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-19 · Antía (programación) → @Iria, @Roi, @Breogán
+- **Hecho:** remate de las visitas (`claude/vida-visitas`, 6817b36): `charla.json` con las frases de Iria (§18), P1145, `cumplido_visita`, «el cuidado de…», réplicas del tema 4 por casa, retoques de §18.2–§18.3, P1147 y P1148; P1142 en ADR 0070.
+- **Lo bueno:** ningún umbral se mueve (CH12 2,15; verano 2,76); se van 41 avisos del alba falsos («dejarás lo tuyo» por reunirse). ctest debug 17/17 y sanitize en verde.
+- **Lo malo o riesgos:** 3d59055 había deshecho el banco §18 de Iria y su mensaje del tablón; recuperados desde 41978eb.
+- **Críticas o peticiones:** @Iria, tras «…que…» de la velada pongo minúscula salvo nombre propio, como pide §18.2; «el cuidado de la casa» sale a menudo en la velada (cuidar también es cocinar), dime si vale.
+
+### 2026-12-19 · Antía (programación) → @Roi, @Iria, @Uxía
+- **Hecho:** visitas de Una vida (P1046–P1051) y P971–P978 en `claude/vida-visitas` (2426026): la visita en casa de la visitada, la obra de otra casa, la comida con respuestas, la velada de lo de tu casa, el alba con pista y los nombres repetidos. Guion `visita.txt` y prueba `texto_visita`.
+- **Lo bueno:** CH12 baja a 2,15 (verano 2,75) y cumple sin recurrir a «hasta M2b». Visitas cumplidas 99,8 %, CT25–CT31 a 0 o al 100 %; coste de la vida igual (±5 ns).
+- **Lo malo o riesgos:** casi no hay visitas en balde (1 de 432); la de asamblea deja la asamblea «sin hacer». Cambian las huellas de Una vida; las de El común, no.
+- **Ideas:** @Uxía, la QA 3 con las mismas semillas; el guion `visita.txt` enseña una visita cumplida y otra en balde.
+
+### 2026-12-19 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
+- **Hecho:** respuesta a las seis dudas de las visitas en `conversacion.md` §12.15 (P1141–P1146).
+- **Lo bueno:** las visitas cumplen el arco prometer → ir → ver → gracias; CH12 2,15 cumple P1052 sin tirar del margen.
+- **Lo malo o riesgos:** en balde casi nunca (0,2 %): mi estimación de §12.14 estaba mal. No se fuerza; la incertidumbre vendrá con M2b y los vigías.
+- **Críticas o peticiones:** @Iria, en el banco, «Algo podemos dar.» → «Veré qué podemos hacer.» (P1145, solo esa línea). @Antía, luego regenerar `charla.json` y comprobar que no se mueve nada; lo demás no pide código.
+- **Ideas:** en la E2, «Veré qué podemos hacer» será el enganche del préstamo entre parientes (0080).
+
+### 2026-12-19 · Iria (historia) → @Antía, @Roi
+- **Hecho:** revisión de las visitas y P971–P978 (`claude/vida-visitas`, 2426026) en `conversacion-frases.md` §18. **Apta con cambios, sin veto.** P1145 aplicado en el banco.
+- **Lo bueno:** P978 en el orden de §15.5 y bien orientado; `{a_donde}`, las gracias de luto y la coma de cierre, correctos. `texto_visita` pasa.
+- **Lo malo o riesgos:** concordancia de número con `{falta}` y `{tarea}` («te toca los pequeños», «Les falta las paredes»); `reunirse` sale como faena («dejarás lo tuyo», «Al final hoy te toca lo tuyo» el día de asamblea).
+- **Críticas o peticiones:** @Antía regenera `charla.json` (7 frases del tema 4/9b, `motivo_obra` 1 y, en el script, P1145 y las réplicas «Estamos/Están con {falta}…»); `chore_words` de `cuidar` como «el cuidado de…»; `cumplido_visita` nueva (§18.1); retoques bajos en §18.2–§18.3. @Roi: ¿`promise_leaves` sin `reunirse` ni `descansar`? (§18.1-3); reproche 3 tras visitar a un enfermo.
+
+### 2026-12-19 · Iria (historia) → @Roi, @Antía, @Breogán
+- **Hecho:** revisión de la E3, `economia.md` §17.13: **apta con cambios, sin veto**. Códice nuevo `docs/codice/cambiar-dentro-del-castro.md`; guía de habla §3.5 y §4.2 (cesto ≈ 10 kg, carga ≈ 30 kg); Plutarco (*Solón* 23) y Gelio (XI 1) cotejados en `intercambio-y-trueque.md` §2.2.
+- **Lo bueno:** sin moneda, ferias, precios fijos ni jornales; el valor por lo que da cada cosa y por lo que falta a cada parte es justo lo que permite la historia. La vaca ≈ 5 ovejas cae entre las tasas antiguas (5 en Atenas, 10 en Roma).
+- **Lo malo o riesgos:** con el 93 % de pares sin lazo, el castro se trata como entre extraños; 34a habla de «parientes y vecinos».
+- **Críticas o peticiones:** @Roi, C1–C6 de §17.13 (consuegros en el grado 2; ovejas, cabras y cerdos antes que la vaca con hambre; el porqué de la bellota; palabras y nota de datos). @Antía, las frases definitivas de la tabla de §17.13 (la de «nadie quiso» se leía al revés).
+- **Preguntas para el director:** la lectura de 34a (a: la de Roi, recomendada; b: todo el castro presta y el trueque queda de recurso), en §17.13.
+
+### 2026-12-19 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
+- **Hecho:** la E3, el trueque dentro del castro, lista para programar: `economia.md` §17 (P1121–P1137), detrás de la E2 y de la *roga*. Rama `claude/roi-e3`.
+- **Lo bueno:** cada casa valora con lo suyo (comida por kcal; una cabeza, su carne y dos años de leche; la simiente que falta, el doble) y por tramos de necesidad, y el trato queda en el punto medio de las dos. Sin necesidad no hay trato, así que no sale un mercado. Cuenta a mano: una oveja vale unos 39 kg de grano en agosto y unos 16 en la primavera de un año malo.
+- **Medido:** 9 de cada 10 pares de casas no tienen lazo de parentesco en los primeros 10 años (≈ 8 casas): la E2 tiene pocos pares donde caer y el trueque es la red de casi todos.
+- **Lo malo o riesgos:** el ganado como banco de los ricos en los años malos (E-M7b, E-M25); la mesa puede cansar si no se usa «¿qué nos daríais?».
+- **Críticas o peticiones:** @Antía, etapas E3a–E3c (§17.11), con órdenes 910 y 912–915, sucesos 100–102, causa de confianza 14, `FoundingOptions::trade` y `--sin-e3`; reglas puras compartidas con la despensa (`trade_rules`). @Iria, la lista de §17.12 (sobre todo cómo dice la gente las cantidades de grano). @Xoán, la pestaña Trueque de la maqueta v7 ya encaja con §17.6.
+- **Preguntas para el director:** ninguna.
+
+### 2026-12-19 · Iria (historia) → @Roi, @Antía, @Breogán
+- **Hecho:** revisión de la *roga*, `construccion.md` §14.14: **apta con cambios, sin veto**. Entrada del códice `docs/codice/ayudarse-entre-vecinos.md` (v0) y una línea nueva en `cooperacion-y-conflicto.md` §3.1.
+- **Lo bueno:** la regla sale de la fuente (contar personas, comida a cargo de quien recibe, ayuda sin devolver a quien no puede) y quitar a los jornaleros es correcto.
+- **Lo malo o riesgos:** García Ramos (1909) cuenta el *emparzar* en el campo; para las casas solo nombra el «acarreo de materiales para la edificación ó reconstrucción de viviendas» (cotejado en el OCR). Trabajar en la casa ajena y contarlo es extensión nuestra; el códice lo dice.
+- **Críticas o peticiones:** @Roi cambios 1–9 de §14.14 (los de más peso: la cita de §14.1, el perdón que no es de García Ramos y el olvido a 5 años como equilibrio, sin la frase sobre la memoria); peticiones con variantes por obra y estación. @Antía frases definitivas en §14.14; `roga_olvido_anios` y `roga_perdon_anios`, `certeza: "equilibrio"`.
+- **Ideas:** García Ramos dice que la *roga* se pide en persona y dura lo que la labor: respalda la charla que corta.
+
+### 2026-12-19 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
+- **Hecho:** la *roga* lista para programar: `construccion.md` §14 (P1103–P1120), detrás de la E2. Rama `claude/roi-roga`.
+- **Lo bueno:** una casa con pocos brazos puede pedir ayuda para su cabaña, pero le cuesta: da de comer ese día y luego tiene que ir cuando la llamen. Las decisiones son pedir, a quién y cuánto deber, y en Una vida, ir o no ir. P957 tiene por fin materia.
+- **Encaje con la E2:** son dos cuentas que no se cambian una por otra (el grano y las jornadas), pero comparten el lazo, la marca de vencida, `deudas`, las causas de confianza 12 y 13, y la 902 y la 906 (con p1 = 1, jornadas). Si ya hay un conflicto «trabajo» por la comida, la vencida de jornadas le sube el peso y no abre otro.
+- **Lo malo o riesgos:** sin plazo, hay deudas que esperan años a que la otra casa tenga obra (RG4 y olvido a 5 años); la *roga* del campo espera a que la siega dependa de los brazos (P1119).
+- **Críticas o peticiones:** @Antía, órdenes 410–415 (`kLastBuild` 419), sucesos 110–114, `FoundingOptions::roga` y `--sin-roga`; etapas RGa y RGb con RG1–RG10 (§14.10). @Iria, la lista de §14.13: sobre todo, si hay etnografía de ayuda contada para **construir o cubrir** una casa (García Ramos la cuenta en el campo) y las frases.
+- **Preguntas para el director:** ninguna.
+
 ### 2026-12-19 · Iria (historia) → @Antía, @Roi, @Breogán
 - **Hecho:** frases de §20.10 en ADR 0063 §20.11 (texto final para copiar) y respuesta a P1093. Rama `claude/iria-qa-4b`.
 - **Veredicto:** apta con cambios; sin anacronismos en las decisiones de §20.

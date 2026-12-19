@@ -38,6 +38,8 @@ _La 17 (dirección visual de los menús) se respondió el 2026-12-16 por la noch
 
 _La ronda 18–22 (los dos modos) se respondió el 2026-12-17 → [0054](0054-ronda-18-22-modos-mando-guerra-historias-conversacion-mapa.md): 18 b; 19, mezcla de mando y encargos que diseña el estudio; 20, El común organiza la guerra y se puede luchar como persona (lo militar, desde cero y con más preguntas); 21 a con pequeñas historias y misiones; 22 a con conversación cotidiana e inesperada._
 
+### 44 · respondida el 19-12 («44a»): ver [0080](0080-pregunta-44-prestamo-entre-parientes-y-trueque.md)
+
 ### Ronda 6 y 40–43 · respondida el 19-12 («6a, 40a, 41b, 42a»; la 43 en 0077): ver [0078](0078-ronda-demo-unreal-ritmo-alcance-presupuesto-y-pc.md)
 
 ### Ronda 5, 7 y 8 · respondida el 18-12 («1a, 2c, 3a, 4b, 5a»): ver [0073](0073-ronda-5-7-8-arco-roma-y-fechas-de-inicio.md)

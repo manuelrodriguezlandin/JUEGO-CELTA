@@ -494,6 +494,15 @@ void TextGame::show_slot(std::ostream& out) {
         out << "Hoy no tienes nada que hacer.\n";
         return;
     }
+    // P1046-P1050: the evening of a visit is spent in the visited house (who receives her).
+    const LifeSystem::VisitDay* visit = vida() && copy_systems_.life != nullptr &&
+                                                copy_systems_.life->visit_today().day == copy.days_elapsed() ? &copy_systems_.life->visit_today()
+                                                                                                             : nullptr;
+    const bool visiting = slot_ == agenda_code::kEvening && visit != nullptr && visit->went && visit->host != kNobody;
+    const PersonId hosts = visiting ? agenda.household_of(visit->host) : house;
+    if (slot_ == agenda_code::kEvening && visit != nullptr && visit->went) {
+        for (const std::string& line : visit_evening_lines()) out << line << "\n";
+    }
     // Where, with whom and what they do.
     std::string with;
     std::size_t shown = 0;
@@ -510,7 +519,7 @@ void TextGame::show_slot(std::ostream& out) {
         if (id == led_ || copy.people().all()[id - 1].home != me.home) continue;
         const SlotPlan* theirs = agenda.plan(id, slot_);
         if (theirs == nullptr || theirs->place != mine->place) continue;
-        if (mine->place == agenda_code::kHome && agenda.household_of(id) != house) continue;
+        if (mine->place == agenda_code::kHome && agenda.household_of(id) != hosts) continue;
         if (shown == 6) {
             ++others;
             continue;
@@ -520,7 +529,8 @@ void TextGame::show_slot(std::ostream& out) {
         ++shown;
     }
     if (others > 0) with += " y " + std::to_string(others) + " más";
-    out << "Estás " << place_words(mine->place) << (with.empty() ? ", sin nadie de los tuyos" : ", con " + with)
+    const std::string here = visiting ? "en casa de los de " + plain_name(house_head(visit->host)) : place_words(mine->place);
+    out << "Estás " << here << (with.empty() ? (visiting ? std::string(", sin nadie más") : std::string(", sin nadie de los tuyos")) : ", con " + with)
         << ". Haces: " << lower_first(slot_activity_name(led_, slot_, mine->activity));
     if (mine->secondary != agenda_code::kRest) out << " y, a la vez, " << lower_first(data.activities[mine->secondary].name);
     out << ".\n";
@@ -544,6 +554,9 @@ void TextGame::show_slot(std::ostream& out) {
     // P966: at dawn, a promise of today whose task of her house changed since she said yes.
     if (slot_ == agenda_code::kMorning && vida()) {
         for (const std::string& line : dawn_lines()) out << line << "\n";
+        // P1050, P1051: the visit of this evening and a work of another house with nothing to do.
+        if (const std::string line = visit_plan_line(); !line.empty()) out << line << "\n";
+        for (const std::string& line : work_no_task_lines()) out << line << "\n";
         // Stage 4b (ADR 0063 §16.2.4): she goes with the party of last night's theft.
         if (const std::string line = party_dawn_line(); !line.empty()) out << line << "\n";
         if (const std::string line = theft_dawn_line(); !line.empty()) out << line << "\n";
@@ -590,6 +603,9 @@ void TextGame::show_slot(std::ostream& out) {
     }
     // Who comes up to her in this slot (Una vida, P474).
     // A chat after the first of the day is said in passing, without stopping the time (P501).
+    if (options_.details && slot_ == agenda_code::kEvening && visit != nullptr) {
+        if (const std::string line = visit_state_words(); !line.empty()) out << line << "\n";
+    }
     if (vida() && copy_systems_.life != nullptr && copy_systems_.life->today_day() == copy_->days_elapsed()) {
         for (const LifeSystem::Approach& a : copy_systems_.life->today()) {
             if (a.slot != slot_) continue;
@@ -768,8 +784,23 @@ void TextGame::show_night(std::ostream& out) {
                     copy_systems_.life->data().talk && !copy_systems_.life->data().talk->rhythm.kept.empty()) {
                     const std::vector<std::string>& kept = copy_systems_.life->data().talk->rhythm.kept;
                     line = kept[(static_cast<std::size_t>(e.day) + e.object) % kept.size()];
+                    // P971: «lo que le dijiste» to who told her, if not the house it was with.
+                    const PersonId told = promise_told_of(e.value) != kNobody ? promise_told_of(e.value) : static_cast<PersonId>(e.object);
                     const std::size_t at = line.find("{persona}");
-                    if (at != std::string::npos) line.replace(at, 9, plain_name(static_cast<PersonId>(e.object)));
+                    if (at != std::string::npos) line.replace(at, 9, said_name(told));
+                    // Iria (§18.1-1): a visit kept says where she went («Has ido a ver a …, como dijiste.»).
+                    const std::vector<std::string>& visit = copy_systems_.life->data().talk->rhythm.visit_kept;
+                    const LifeSystem::VisitDay& v = copy_systems_.life->visit_today();
+                    const PersonId head = v.target != kNobody ? house_head(v.target) : kNobody;
+                    if ((e.value & 0xFF) == promise_kind::kVisit && visit.size() >= 2 && v.day == e.day && v.target != kNobody &&
+                        (v.words == visit_words::kOne || head != kNobody)) {
+                        line = v.words == visit_words::kOne ? visit[0] : visit[1];
+                        const std::size_t p = line.find("{persona}");
+                        if (p != std::string::npos) line.replace(p, 9, said_name(v.target));
+                        const std::size_t q = line.find("{los_de}");
+                        if (q != std::string::npos) line.replace(q, 8, "los de " + plain_name(head));
+                    }
+                    line = tidy_commas(line);
                 }
                 break;
             default: break;
@@ -1578,6 +1609,7 @@ std::string TextGame::cut_words(const TimeCut& c) const {
                                                     : "las demás casas dejan aparte a tu casa";
         // P966: the dawn of a promise whose task of her house changed (the line itself, dawn_lines).
         case cut_code::kPromiseTask: return "tu casa cuenta hoy contigo para otra cosa";
+        case cut_code::kVisit: return "vas a casa de los de " + plain_name(house_head(static_cast<PersonId>(c.who)));
         case cut_code::kFireEscape:  // M1c, P1004, P1005 (Iria §10.19)
         case cut_code::kBurnEve: return mountain_cut_words(c);
         case cut_code::kFoodLow:
@@ -1602,6 +1634,9 @@ std::string TextGame::chat_phrase(const LifeSystem::Approach& a) const {
                 return words;
             }
         }
+    }
+    if (a.detail == chat_code::kVisitThanks) {
+        if (std::string words = visit_thanks_words(a); !words.empty()) return words;  // P1049
     }
     if (a.detail == chat_code::kThanks && copy_systems_.life != nullptr && copy_systems_.life->data().talk) {
         // P952: the thanks for a promise kept, a company line.
@@ -1647,9 +1682,12 @@ std::string TextGame::approach_words(const LifeSystem::Approach& a) const {
             const bool female = world_.people().all()[led_ - 1].sex == Sex::Female;
             return text + (female ? ": «¿Cómo estás? Se te ve rendida.»" : ": «¿Cómo estás? Se te ve rendido.»");
         }
-        case approach_code::kFood:
-            return text + ", de la casa de " + plain_name(house_head(who)) +
-                   ": «Nos queda poca comida. ¿Podéis darnos algo?» (dar comida de casa a casa llegará con el comercio)";
+        case approach_code::kFood: {
+            // P972: three answers, none promises grain (giving food from house to house comes with trade).
+            const std::string answers = food_answers_words();
+            return text + ", de la casa de " + plain_name(house_head(who)) + ": «Nos queda poca comida. ¿Podéis darnos algo?»" +
+                   (answers.empty() ? std::string(" (dar comida de casa a casa llegará con el comercio)") : "\n " + answers);
+        }
         case approach_code::kHelp: {
             // P546: whoever is with her asks her to change to their task here, now.
             const SlotPlan* theirs = copy_systems_.agenda->plan(who, a.slot);

@@ -1548,7 +1548,10 @@ TEST_CASE("Corrupt visits of Una vida are rejected or still run (QA 2 of M2)") {
     std::uint64_t blob_size = 0;
     for (std::size_t i = 0; i < 8; ++i) blob_size |= static_cast<std::uint64_t>(save[size_at + i]) << (8 * i);
     const std::size_t end = size_at + 8 + static_cast<std::size_t>(blob_size);
-    const std::size_t section = 4 + 5 * setup.life->promises().size();
+    // The visits' part (Q2-5) and, after it, who told each promise (P971), if any: both go.
+    const bool told = std::any_of(setup.life->promises().begin(), setup.life->promises().end(),
+                                  [](const LifeSystem::Promise& p) { return p.told != kNobody; });
+    const std::size_t section = 4 + 5 * setup.life->promises().size() + (told ? 4 + 4 * setup.life->promises().size() : 0);
     REQUIRE(blob_size > section);
     Rng rng(58);
     std::size_t rejected = 0;

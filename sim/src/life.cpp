@@ -73,6 +73,7 @@ constexpr ParamSlot kLifeParameters[] = {
     {"como_esta_rearme", "dias", &LP::how_rearm_days, nullptr, -1, Fixed::lit(0), Fixed::lit(30)},
     {"charla_dias_misma_persona", "dias", &LP::chat_same_person_days, nullptr, -1, Fixed::lit(0), Fixed::lit(30)},
     {"charlas_casa_dia", "charlas", &LP::house_chats_day, nullptr, -1, Fixed::lit(0), Fixed::lit(3)},
+    {"comida_dias_misma_casa", "dias", &LP::food_same_house_days, nullptr, -1, Fixed::lit(0), Fixed::lit(120)},
 };
 constexpr std::string_view kHelpList = "ayuda_actividades";
 
@@ -206,6 +207,7 @@ LifeSystem::LifeSystem(LifeData data, const AgendaSystem* agenda, const Assembly
         act_care_ = act("cuidar");
         act_chase_ = act("perseguir");
         act_watch_ = act("vigilar_noche");
+        act_meet_ = act("reunirse");
         place_fields_ = place("campos");
         place_wood_ = place("bosque");
         place_out_ = place("fuera");
@@ -255,14 +257,20 @@ OrderResult LifeSystem::on_order(World& world, const Order& order) {
     const std::array<std::int64_t, kOrderParams>& q = order.params;
     if (order.kind == order_kind::kTalkAnswer) {
         // 607 (M2): p0 the chat of the day (0 = first), p1 the answer 1-3; kept for today only.
+        // P972: p2 = 1, the answer to the request for food (p0 = 0).
         if (order.target != led_ || led_ == kNobody) return OrderResult::rejected(order_reason::kInvalidTarget);
-        if (q[0] < 0 || q[0] > 8 || q[1] < 1 || q[1] > 3 || q[2] != 0 || q[3] != 0) {
+        if (q[0] < 0 || q[0] > 8 || q[1] < 1 || q[1] > 3 || q[2] < 0 || q[2] > 1 || (q[2] == 1 && q[0] != 0) || q[3] != 0) {
             return OrderResult::rejected(order_reason::kInvalidParams);
         }
         const std::int64_t today = world.days_elapsed();
         if (answers_day_ != today) {
             answers_.clear();
+            food_answer_ = 0;
             answers_day_ = today;
+        }
+        if (q[2] == 1) {
+            food_answer_ = static_cast<std::uint8_t>(q[1]);
+            return OrderResult::applied();
         }
         std::erase_if(answers_, [&](const auto& a) { return a.first == static_cast<std::size_t>(q[0]); });
         answers_.emplace_back(static_cast<std::size_t>(q[0]), static_cast<std::uint8_t>(q[1]));
@@ -351,6 +359,7 @@ void LifeSystem::draw_approaches(World& world) {
     const std::int64_t today = world.days_elapsed();
     today_.clear();
     today_day_ = today;
+    visit_ = VisitDay{};
     if (agenda_ == nullptr || !agenda_->enabled() || agenda_->planned_day() != today || !can_lead(world, led_)) return;
     const LifeParams& p = data_.params;
     const std::span<const Person> all = world.people().all();
@@ -394,8 +403,9 @@ void LifeSystem::draw_approaches(World& world) {
     std::vector<PersonId> owed;
     const bool thanks_on = talk_enabled() && !data_.talk->rhythm.thanks.empty();
     for (const Event& e : world.events().between(today - look_back, today - 1)) {
+        // P1049: a visit is thanked that same evening, never later.
         if (thanks_on && e.kind == event_kind::kPromise && e.subject == led_ && e.day >= today - 7 &&
-            ((e.value >> 8) & 0xFF) == promise_state::kKept) {
+            ((e.value >> 8) & 0xFF) == promise_state::kKept && (e.value & 0xFF) != promise_kind::kVisit) {
             const auto with = static_cast<PersonId>(e.object);
             if (world.stream(talk_stream_key(kThanksPurpose, with, e.day)).chance(Fixed::lit(0.5))) owed.push_back(with);
         }
@@ -469,6 +479,18 @@ void LifeSystem::draw_approaches(World& world) {
         busy[s] = start[s] && start[s]->activity != agenda_code::kNone &&
                   (start[s]->activity == act_chase_ || start[s]->activity == act_watch_);
     }
+    // P1046-P1048: the visit of this evening, if one is due: where she is at the start of the
+    // evening (Q15) says whether she went; her real plan, whether it was kept.
+    if (talk_enabled()) {
+        if (const Promise* pr = promise_in(today, agenda_code::kEvening); pr != nullptr && pr->kind == promise_kind::kVisit) {
+            visit_ = visit_for(world, *pr, start[agenda_code::kEvening] ? &*start[agenda_code::kEvening] : nullptr);
+        }
+    }
+    // She spends the evening in the visited house (kept, or in vain with someone of it there).
+    const bool away_evening = visit_.went && visit_.host != kNobody;
+    const auto in_visited = [&](PersonId id) {
+        return id == visit_.host || std::find(visit_.there.begin(), visit_.there.end(), id) != visit_.there.end();
+    };
     const Ancestry mine_kin(world.people(), led_, std::min(p.help_kinship, Ancestry::kMaxDepth));
     // Who may ask her for a hand in `slot` (P546): someone at her place with a
     // task of ayuda_actividades (not a combined one), from her house or near
@@ -549,7 +571,12 @@ void LifeSystem::draw_approaches(World& world) {
                 case approach_code::kFood:
                     if (outlook_.food_asker != led_ && alive_in(world, outlook_.food_asker, castro_) &&
                         agenda_->household_of(outlook_.food_asker) != house) {
-                        who.push_back(outlook_.food_asker);
+                        // P972: the same house once in comida_dias_misma_casa days, and before only
+                        // below aviso_comida_dias_ultimo days of food (once).
+                        if (const std::optional<std::uint8_t> d = food_request(world, outlook_.food_asker); d) {
+                            who.push_back(outlook_.food_asker);
+                            detail = *d;
+                        }
                     }
                     break;
                 case approach_code::kHelp: {
@@ -586,6 +613,7 @@ void LifeSystem::draw_approaches(World& world) {
     // the afternoon and a chat from someone at home). It only reads the plans
     // of its own slot, so a slot already lived never changes.
     const auto same_place = [&](PersonId who, std::size_t slot) {
+        if (slot == agenda_code::kEvening && away_evening) return in_visited(who);  // P1046: in that house
         const SlotPlan* mine = start[slot] ? &*start[slot] : nullptr;  // Q15: where she was at the start of the slot
         const SlotPlan* theirs = agenda_->plan(who, slot);
         return mine != nullptr && theirs != nullptr && mine->place == theirs->place;
@@ -595,6 +623,12 @@ void LifeSystem::draw_approaches(World& world) {
         if (fall) taken[a.slot] = false;
         return fall;
     });
+    // P1049: a visit kept is thanked that same evening by the visited (or who receives her), a
+    // company line that neither cuts nor asks; the thanks of P952 for this visit.
+    if (visit_.went && visit_.state == promise_state::kKept && visit_.host != kNobody) {
+        today_.push_back(Approach{visit_.host, approach_code::kChat, static_cast<std::uint8_t>(agenda_code::kEvening), false,
+                                  chat_code::kVisitThanks});
+    }
     // Chats, slot by slot: someone at the same place as she really is (at
     // home, only the house). Nobody who came up to her today already or chatted
     // within charla_dias_misma_persona days (P585), and from her own house at
@@ -608,7 +642,10 @@ void LifeSystem::draw_approaches(World& world) {
         if (!start[slot]) continue;
         const SlotPlan* mine = &*start[slot];
         std::vector<PersonId> who;
-        if (mine->place == agenda_code::kHome) {
+        const bool visiting = slot == agenda_code::kEvening && away_evening;
+        if (visiting) {
+            who = visit_.there;  // P1049: the chats of that evening come from the visited house
+        } else if (mine->place == agenda_code::kHome) {
             for (const PersonId id : housemates) {
                 const SlotPlan* theirs = agenda_->plan(id, slot);
                 if (theirs != nullptr && theirs->place == agenda_code::kHome) who.push_back(id);
@@ -668,7 +705,7 @@ void LifeSystem::draw_approaches(World& world) {
             }
         }
         if (chosen == kNobody) chosen = pick(who, rng);
-        const bool hearth = mine->place == agenda_code::kHome && ours(chosen);
+        const bool hearth = (mine->place == agenda_code::kHome && ours(chosen)) || visiting;
         house_chats += ours(chosen) ? 1 : 0;
         // The words (P588, with Iria's conditions): at home, by the fire (the
         // bedtime one only in the evening); elsewhere, «mientras trabajáis» only
@@ -676,7 +713,9 @@ void LifeSystem::draw_approaches(World& world) {
         const SlotPlan* theirs = agenda_->plan(chosen, slot);
         const bool working = mine->activity != agenda_code::kRest && theirs != nullptr && theirs->activity != agenda_code::kRest;
         std::vector<std::uint8_t> phrases;
-        if (hearth) {
+        if (visiting) {
+            phrases = {chat_code::kHearth, chat_code::kPokes, chat_code::kStays};  // by the fire of the house she visits
+        } else if (hearth) {
             phrases = {chat_code::kHearth, chat_code::kPokes};
             if (slot == agenda_code::kEvening) phrases.push_back(chat_code::kBedtime);
         } else {
@@ -694,7 +733,8 @@ void LifeSystem::draw_approaches(World& world) {
         phrases_used.push_back(phrase);
         add(approach_code::kChat, chosen, slot, topic ? chat_code::kTopic : phrase);
     }
-    std::sort(today_.begin(), today_.end(), [](const Approach& a, const Approach& b) { return a.slot < b.slot; });
+    // Stable: two approaches of one slot (P1049's thanks and a chat) keep their order on every platform.
+    std::stable_sort(today_.begin(), today_.end(), [](const Approach& a, const Approach& b) { return a.slot < b.slot; });
     // Only the first charlas_que_cortan chats from outside her house stop the
     // time (P501, P586), and "¿cómo estás?" only on a day her body did not cut
     // already (P547).
@@ -709,7 +749,7 @@ void LifeSystem::draw_approaches(World& world) {
     };
     for (Approach& a : today_) {
         if (a.motive == approach_code::kHowAreYou) a.cuts = !body_cut;
-        if (a.motive != approach_code::kChat) continue;
+        if (a.motive != approach_code::kChat || a.detail == chat_code::kVisitThanks) continue;
         if (talk_enabled()) {
             // M2 (§6): the first chats with a topic from outside her house cut; after
             // them, only the grave ones; a chat without topic never.
@@ -749,7 +789,8 @@ void LifeSystem::draw_approaches(World& world) {
         ++chats;
     }
     // P949: a day with nothing to decide so far ends with the evening's news.
-    if (evening_on_ && talk_enabled() && start[agenda_code::kEvening] && !busy[agenda_code::kEvening] &&
+    // P1049: not on the day of a visit (she is not at home); P1099: not out chasing or watching.
+    if (evening_on_ && talk_enabled() && start[agenda_code::kEvening] && !visit_.went && !busy[agenda_code::kEvening] &&
         !day_has_something(world, body_cut)) {
         draw_evening(world, *start[agenda_code::kEvening], housemates);
     }
@@ -774,6 +815,7 @@ void LifeSystem::on_day(World& world) {
     if (talk_enabled() && can_lead(world, led_)) {
         std::sort(talks_.begin(), talks_.end(), [](const TalkLine& a, const TalkLine& b) { return a.slot < b.slot; });
         settle_talks(world);
+        settle_food(world);
         settle_promises(world);
     }
     take_outlook(world, world.days_elapsed() + 1);
@@ -836,6 +878,10 @@ std::vector<TimeCut> LifeSystem::life_cuts(const World& world, const DayStart& s
             (object_house && housemate(static_cast<PersonId>(e.object)))) {
             cut(agenda_code::kSlots - 1, cut_code::kConflict, cut_conflict::kFight, conflict_value::id_of(e.value));
         }
+    }
+    // P1050: the evening of a visit stops the time (where she goes and who is there).
+    if (today_day_ == today && visit_.day == today && visit_.went) {
+        cut(agenda_code::kEvening, cut_code::kVisit, visit_.state, visit_.target);
     }
     // Slot by slot: who comes, the storm, the body.
     const DayWeather* w = needs_ != nullptr ? &needs_->weather_today(world) : nullptr;
@@ -964,6 +1010,7 @@ std::uint64_t LifeSystem::state_hash() const noexcept {
         }
         if (pr.warned != agenda_code::kNone) h = hash_mix(h, std::uint64_t{pr.warned});  // P961
         if (pr.visit != kNobody || pr.visit_words != visit_words::kHouse) h = hash_mix(hash_mix(h, std::uint64_t{pr.visit}), std::uint64_t{pr.visit_words});  // Q2-5
+        if (pr.told != kNobody) h = hash_mix(h, std::uint64_t{pr.told});  // P971
     }
     for (const Witness& x : witnesses_) {  // P957
         h = hash_mix(hash_mix(hash_mix(h, static_cast<std::uint64_t>(x.day)), x.key), std::uint64_t{x.person});
@@ -1063,14 +1110,16 @@ void LifeSystem::save(Writer& out) const {
     const bool visits = std::any_of(promises_.begin(), promises_.end(), [](const Promise& pr) {
         return pr.visit != kNobody || pr.visit_words != visit_words::kHouse;
     });
-    if (gossip_.empty() && witnesses_.empty() && !warned && !visits) return;
+    // P971: who told her, last and only if any.
+    const bool told = std::any_of(promises_.begin(), promises_.end(), [](const Promise& pr) { return pr.told != kNobody; });
+    if (gossip_.empty() && witnesses_.empty() && !warned && !visits && !told) return;
     out.u32(static_cast<std::uint32_t>(gossip_.size()));
     for (const Gossip& g : gossip_) {
         out.i64(g.day);
         out.u32(g.about);
         out.i64(g.value);
     }
-    if (witnesses_.empty() && !warned && !visits) return;
+    if (witnesses_.empty() && !warned && !visits && !told) return;
     out.u32(static_cast<std::uint32_t>(promises_.size()));
     for (const Promise& pr : promises_) out.u8(pr.warned);
     out.u32(static_cast<std::uint32_t>(witnesses_.size()));
@@ -1079,12 +1128,15 @@ void LifeSystem::save(Writer& out) const {
         out.u64(x.key);
         out.u32(x.person);
     }
-    if (!visits) return;
+    if (!visits && !told) return;
     out.u32(static_cast<std::uint32_t>(promises_.size()));
     for (const Promise& pr : promises_) {
         out.u32(pr.visit);
         out.u8(pr.visit_words);
     }
+    if (!told) return;
+    out.u32(static_cast<std::uint32_t>(promises_.size()));
+    for (const Promise& pr : promises_) out.u32(pr.told);
 }
 
 bool LifeSystem::load(Reader& in) {
@@ -1094,6 +1146,8 @@ bool LifeSystem::load(Reader& in) {
     day_facts_.clear();
     answers_.clear();
     answers_day_ = -1;
+    food_answer_ = 0;
+    visit_ = VisitDay{};
     facts_.clear();
     known_.clear();
     promises_.clear();
@@ -1248,6 +1302,12 @@ bool LifeSystem::load(Reader& in) {
                 pr.visit_words = in.u8();
                 if (pr.visit_words > visit_words::kLast) return false;  // `visit` is checked where it is read
             }
+        }
+        if (in.ok() && !in.at_end()) {
+            // P971: who told her the fact of each promise.
+            n = in.u32();
+            if (!in.ok() || n != promises_.size() || n * 4ULL > in.remaining()) return false;
+            for (Promise& pr : promises_) pr.told = in.u32();  // checked where it is read
         }
         if (!in.ok() || !in.at_end()) return false;
     }
