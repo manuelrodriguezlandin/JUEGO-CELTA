@@ -1,6 +1,6 @@
 # Economía · Lo que hay, lo que entra, lo que falta y el trueque (propuesta)
 
-_Estado: **propuesta de Roi (jugabilidad), 17-12-2026 (noche)**, sobre la directriz del director [0064](../decisiones/0064-directriz-economia-visible-comercio-y-oro.md) (economía a la vista, comercio por oferta y demanda, el oro) con la ronda 33–36 respondida (33 ampliada: trueque sin medida única; comercio entre castros con «quien habla por él» y la asamblea; 34a, 35a, 36a) y el matiz 6 de [0058](../decisiones/0058-ronda-23-28-guerra-mando-y-zonas.md) (prestigio por la economía, que está en [`modos-de-juego.md`](modos-de-juego.md) §4.10.2 bis). Sin revisar por Iria, Antía ni Xoán. **Lo histórico fino (oro, equivalencias, lugares de intercambio, sal) lo investiga Iria ahora: va en huecos marcados `[→ IRIA]`, sin datos inventados.** Provisionales **P672–P680**; **encargo de E1 para Antía en §15 (P900–P915, 18-12)**. **Puesta al día (17-12, noche) con la ronda 37–39 del director ([0066](../decisiones/0066-ronda-37-39-cifras-de-las-casas-oro-y-orfebre.md)):** 37a cifras redondas en kilos o gramos (§3.3), 38b algo de oro en el río en verano (§8) y 39b orfebre de visita muy rara y oficio aprendible desde los ss. II–I a. C. (§8)._
+_Estado: **propuesta de Roi (jugabilidad), 17-12-2026 (noche)**, sobre la directriz del director [0064](../decisiones/0064-directriz-economia-visible-comercio-y-oro.md) (economía a la vista, comercio por oferta y demanda, el oro) con la ronda 33–36 respondida (33 ampliada: trueque sin medida única; comercio entre castros con «quien habla por él» y la asamblea; 34a, 35a, 36a) y el matiz 6 de [0058](../decisiones/0058-ronda-23-28-guerra-mando-y-zonas.md) (prestigio por la economía, que está en [`modos-de-juego.md`](modos-de-juego.md) §4.10.2 bis). Sin revisar por Iria, Antía ni Xoán. **Lo histórico fino (oro, equivalencias, lugares de intercambio, sal) lo investiga Iria ahora: va en huecos marcados `[→ IRIA]`, sin datos inventados.** Provisionales **P672–P680**; **encargo de E1 para Antía en §15 (P900–P915, 18-12)** y **de E2 en §16 (P1060–P1079, 19-12)**. **Puesta al día (17-12, noche) con la ronda 37–39 del director ([0066](../decisiones/0066-ronda-37-39-cifras-de-las-casas-oro-y-orfebre.md)):** 37a cifras redondas en kilos o gramos (§3.3), 38b algo de oro en el río en verano (§8) y 39b orfebre de visita muy rara y oficio aprendible desde los ss. II–I a. C. (§8)._
 
 _Cómo leerlo: **Decidido** = lo aprobó el director. **Provisional (Pnnn)** = recomendación del estudio que se aplica y se enseña en la demo (0020 §2). **Propuesta** = regla de Roi. **Sin medir** = todo lo de este documento._
 
@@ -331,7 +331,7 @@ En [`provisionales.md`](../decisiones/provisionales.md): las cosas que se cuenta
 
 **→ Iria:** §6.4 y §8 (lugares de intercambio, comercio exterior al interior, láminas de plata, sal, equivalencias, oro); que «quien habla por» y «los mayores de» valgan en los textos; que la ayuda y la deuda entre parientes (§7.1) cuadren con `cooperacion-y-conflicto.md`.
 
-**→ Antía:** el encargo de E1 está en §15 (P900–P915); etapas E2–E5 (§9 y §15.11) y la propuesta de trato con un vecino (115: la 114 ya es la quema compartida). Lo justo y el margen se calculan en el núcleo, derivados y sin guardar (§15.2).
+**→ Antía:** el encargo de E1 está en §15 (P900–P915) y el de E2 en §16 (P1060–P1079); etapas E3–E5 (§9 y §15.11) y la propuesta de trato con un vecino (115: la 114 ya es la quema compartida). Lo justo y el margen se calculan en el núcleo, derivados y sin guardar (§15.2).
 
 **→ Xoán:** las pantallas de §3.4 para la maqueta (lista en el tablón del 17-12).
 
@@ -483,7 +483,7 @@ Dos tandas, la fundación con todo encendido: **corta**, 100 semillas × 10 año
 
 ### 15.11 Lo que queda para E2–E5
 
-- **E2 · Comida por clases y ayuda entre casas:** la comida junta se separa (grano por cultivo, legumbre, carne curada, queso, bellota en kilos con la cifra de Iria); la previsión de la cosecha en horquilla (§3.2); ayuda y deuda entre casas con lazo (§7.1), que sustituye o amplía la ayuda de P118 (`ayuda_dias`); el encargo «presta grano» (órdenes 900–909); E-M4.
+- **E2 · Comida por clases y ayuda entre casas** (encargo en §16): la comida junta se separa (grano por cultivo, legumbre, carne curada, queso, bellota en kilos con la cifra de Iria); la previsión de la cosecha en horquilla (§3.2); ayuda y deuda entre casas con lazo (§7.1), que sustituye o amplía la ayuda de P118 (`ayuda_dias`); el encargo «presta grano» (órdenes 900–909); E-M4.
 - **E3 · Trueque dentro del castro:** el aprecio con la necesidad del semáforo de E1 (§4.1), las equivalencias semanales (§4.4), la pestaña «Lo que se mueve»; E-M5, E-M6, E-M7.
 - **E4 · Trato con un vecino:** la mesa (§5), la propuesta 115, la entrega con camino y riesgo, regalos y huéspedes, las causas de prestigio 11–16 de `modos-de-juego.md` §4.10.2 bis; E-M8.
 - **E5 · Oro y orfebrería** (§8), con la zona «bateo» y la rama Orfebrería.
@@ -606,4 +606,268 @@ Dos tandas, la fundación con todo encendido: **corta**, 100 semillas × 10 año
 2. **E-M14: el tope de agosto y septiembre sobre marzo pasa de +5 a +8 puntos hasta E2.** El +29 de antes era un error de cuenta; el +6 que queda es real: casas que salen de la siega de invierno con menos de un año de grano, y el jugador debe verlas en rojo. Agosto en 26 % no rompe el tope mensual (35 %) ni el anual (25 %). En E2 el tope vuelve a +5 y debe cumplir con la comida de fuera; si no cumple entonces, es pregunta de equilibrio para E2, no un fallo de la despensa.
 3. **Cambio exacto (solo un número; Breogán):** en `sim/apps/economy_criteria/main.cpp`, E-M14, `peak <= 5.0` → `peak <= 8.0` y en el texto «(≤ +5)» → «(≤ +8 hasta E2)». Nada más cambia.
 4. No cambia el rumbo: no hay pregunta para el director. Se le enseña en la demo de E1 (el rojo de agosto de las casas con poco grano).
+
+
+## 16. Encargo E2 para Antía: comida por clases y ayuda entre casas (Roi, 19-12-2026; P1060–P1079)
+
+**Orden:** después de la etapa 4b de los conflictos y de las visitas (P1046–P1051). **Rumbo: nada de E2 lo cambia,** así que no hay pregunta para el director: la ayuda y la deuda entre parientes están decididas (34a de 0064; 0018 §6, opción c), las clases y la previsión de la cosecha son detalle de la economía a la vista (0064, 37a de 0066; §3.1–§3.2) y el prestigio por la economía también (0058 matiz 6, P671). Todo lo de aquí es **provisional** (0020 §2) y **sin medir**: lo mide Antía con §16.8 y, si algo no cumple, mueve lo que dice §16.9 antes de tocar reglas. Lo marcado **[→ IRIA]** lo revisa Iria antes de integrar (lista en §16.11). **Lo que habría sido de rumbo y no lo es:** quitar la ayuda de P118 (dejaría morir de hambre a las casas sin parientes hasta E3) o dejar que el gestor mueva comida de una casa a otra (lo prohíbe §7.3). Ninguna de las dos entra.
+
+**La idea de fondo:** en E1 el jugador ve quién va justo; en E2 ve **qué tiene cada casa y quién la saca del apuro**, y descubre que la red de parientes es lo que separa un mal año de una muerte. La decisión del jugador no es mover sacos (no hay señor): es **pedir, apretar o perdonar**, con su coste de confianza y prestigio. Sin el jugador, las casas ya se ayudan; con él, se ayudan mejor o peor.
+
+### 16.1 Qué entra y qué no (P1060)
+
+- **Entra:** la comida junta se separa en clases (§16.2); la simiente de cada cultivo sale del grano de ese cultivo; la previsión de la cosecha en horquilla (§16.3) y lo justo de E1 con ella, con la leche y la carne previstas (`parte_de_fuera` vuelve a 0, P1027); la ayuda y la deuda entre casas con lazo (§16.4); las órdenes 900–906 y los sucesos 90–95 (§16.7); las causas de prestigio 11, 12, 15 y 16 de P671 (§16.5); el texto (despensa por clases, `deudas`, el parte) y, en Una vida, la petición de un pariente como charla que corta (§16.6); `galsim_economy_criteria --e2` (§16.8).
+- **No entra:** el trueque sin lazo, las equivalencias y la pestaña «Lo que se mueve» (E3); **devolver en jornadas** (la *roga*: necesita que la agenda mande gente al campo de otra casa, y va con E3 y el intercambio de jornadas de 0018 §6); los turnos de pastoreo (0018 §6c, con el ganado por animal); la sal, el queso como cosa aparte si Iria no lo confirma (§16.2) y las herramientas; el trato con vecinos (E4) y el oro (E5).
+- **La ayuda caritativa de P118 se queda** como último recurso, sin deuda: una casa con menos de un día de comida recibe 7 días de la que más tiene. Es la «ayuda a quien no puede trabajar» de 0018 §6 y la red de quien no tiene parientes hasta que llegue el trueque. Con E2 debe saltar mucho menos (E-M16).
+
+### 16.2 Las clases de la comida (P1061–P1062)
+
+Lo que hoy es `food` (kcal juntas por persona, ADR 0031) pasa a **ocho clases**, con códigos fijos (`food_code::kClass…`, solo se añaden). La bellota (`acorns`), la reserva apartada (`reserve`) y la simiente (`seed_g`) siguen como están.
+
+| Código | Clase (texto) | Qué entra | Se ve en | kcal por kg (solo para enseñar) | Orden al comer |
+|---|---|---|---|---|---|
+| 0 | escanda | su siega; la simiente sobrante de escanda | kg | 3380 (biblia §4.1, USDA vía fuente secundaria) | 5 (grano, a partes) |
+| 1 | cebada | ídem | kg | 3540 ([SIN VERIFICAR], biblia §4.1) | 5 |
+| 2 | mijo | ídem | kg | 3780 ([SIN VERIFICAR], biblia §4.1) | 5 |
+| 3 | panizo | ídem | kg | **3310** (3300–3500), [SIN VERIFICAR] (tablas indias NIN-ICMR vistas en resúmenes; Iria, §16.13) | 5 |
+| 4 | habas | ídem | kg | **3410** (haba seca; USDA vía fuente secundaria; Iria, §16.13) | 4 |
+| 5 | carne | la selección de otoño, la matanza del cerdo, la caza y la pesca de las zonas | kg | la media de `kcal_por_kg_carne` de las especies de `comida.json` (una sola fuente) | 2 |
+| 6 | leche | la leche del día (abril–agosto); **no se guarda en E2** (P1086) | días de la casa | — (queso y manteca, con su propia clase cuando haya transformación, E3 o después; la manteca está en Estrabón III 3, 7) | 1 |
+| 7 | del monte | lo recolectado de las zonas (sin la bellota, que es aparte) | días de la casa | — | 3 |
+
+- **Las cuentas no cambian (P1061).** Lo que se come, se pierde en el almacén, se da en fiestas o se presta se calcula **sobre el total, como hoy**, y después se reparte entre las clases con división entera exacta (el resto, a la clase de menor código que tenga). Así, con la ayuda apagada, el `FoodLedger`, las muertes y todos los sucesos de antes salen **idénticos bit a bit** a los de main (E-M18): E2a es un refinamiento de la cuenta, no un cambio de equilibrio. La huella cambia solo porque las clases son estado nuevo.
+- **Orden al comer (P1062):** lo que se estropea antes, primero: leche → carne → del monte → habas → grano (las cuatro clases de grano a partes, en proporción a lo que hay). La bellota sigue su regla (`acorn_ration_share`) y la reserva, la suya (norma o emergencia). **Pérdidas del almacén (P1087):** el mismo tanto para todas las clases (`storage_loss_per_year`, 12 %, [RECONSTRUCCIÓN] de la biblia), repartido en proporción a lo que hay. No hay ninguna cifra con fuente por clase (Iria, §16.13); el orden al comer ya recoge lo que se estropea antes.
+- **La comida de la fundación** se reparte entre clases con la mezcla de un año normal en esa fecha (la superficie de partida de cada cultivo × su rendimiento; carne y leche, 0; del monte, 0), **con las habas a la mitad de su parte** (P1088: con el orden al comer de P1062, el 1-III ya se habrían comido antes que el grano; lo que se quita va al grano a partes). Una partida guardada de antes carga igual: su `food` va a las clases con esa mezcla.
+- **La escanda se ve en kilos de grano limpio** (3380 kcal/kg), aunque se guardaba en espiguilla, que pesa más por la misma comida (2000–2400 kcal/kg, [SIN VERIFICAR]); el códice lo dice, para que nadie lo compare con el peso de lo guardado (Iria, §16.13).
+- **La leche que sobra (P1086):** hoy la leche del día entra en la comida y se come ese mismo día; si a una casa le sobra (más leche que necesidad), lo que sobra queda guardado. En **E2a** sigue igual, para que el libro salga idéntico (E-M18), y la herramienta informa de cuánta leche sobra al final del día. Desde **E2c**, lo que sobra al final del día **se echa a perder** (pérdida del almacén), porque en E2 no se hace queso ni manteca. Si lo que sobra pasa del 1 % de la leche, se informa como un cambio de equilibrio.
+- **Lo que trae quien llega y se lleva quien se va,** por clases, como su parte de hoy.
+- **La reserva apartada no se separa por cultivo:** es grano apartado tras la siega (norma 106) y se ve en días y en kg a `kcal_por_kg` (3300). Se aparta en proporción al grano de la siega.
+- **Simiente por cultivo (P1062, con E2c, no con E2a, porque cambia el equilibrio).** Hoy, la simiente que falta sale de la comida junta. Con clases, **la simiente de un cultivo solo sale del grano de ese cultivo** (riesgo de Iria en §15.16: de la bellota o de la cebada no se siembra escanda). Si no llega: la casa **pide simiente** a una con lazo (§16.4, `pedir_simiente_dias` antes de la siembra); si nadie le da, **siembra menos** de ese cultivo (la superficie que cubre su simiente) y lo anota (suceso 95). Lo que sobra de simiente vuelve a la clase de su cultivo. La dosis por hectárea pasa a ser **por cultivo** (`simiente_kg_ha` en `cultivos.json`, con las cifras de Iria de §16.13, todas [RECONSTRUCCIÓN] con Columela II 9–10 como analogía): **escanda 150** (120–180, en espiguilla), **cebada 120** (100–140), **habas 160** (130–200), **mijo y panizo 8** (5–25). Hoy todas salen del 1:5 común (700 kg/ha ÷ 5 = 140 kg/ha), que cuadra con la escanda y la cebada y **pone en el mijo y el panizo unas veinte veces lo que dice Columela**. La corrección del mijo va en su propio paso y con sus criterios (§16.3 bis, P1089).
+
+### 16.3 La previsión de la cosecha (P1063–P1065)
+
+**Qué ve el jugador (P1063).** Desde la siembra hasta la siega, cada cultivo en el campo lleva una horquilla: «Escanda en el campo: se espera entre 900 y 1300 kg (si se siega a tiempo)», y una palabra para el que no lee cifras: **buena**, **normal**, **floja** o **mala** (el centro de la horquilla frente a lo que daría un año normal: ≥ 105 %, 85–105 %, 60–85 %, < 60 %, con los umbrales de clase de año de P105). La horquilla **se estrecha** a medida que pasan los sucesos del año. Es P4 llevado a cifras: el jugador no ve el tiempo que viene, ve lo que ya ha pasado y lo que aún puede pasar.
+
+**Cómo se calcula (una sola función, pura, sin azar ni estado: `harvest_forecast(castro, casa, cultivo, día)`).**
+- Lo que **ya se sabe**: la superficie en el campo hoy (tras fuegos, P983, y el monte, `harvest_factor`), el rendimiento, y los sucesos del año agrícola que **ya se han visto** (los de `clima.json` cuyo día ya pasó; un suceso que no salió en su día ya no saldrá).
+- Lo que **aún no**: los sucesos cuyo día no ha llegado, con su probabilidad de `clima.json` (condicionada al tipo de año, que no se ve: se pesa con lo visto, dos ramas, lluvioso o normal) y el ruido de la casa (`crop_noise`) y el temporal local.
+- La horquilla es el **percentil 10 y el 90** (`prevision_percentiles` 10–90) de esa distribución, que Antía puede calcular exacta (como mucho 2 × 2⁸ combinaciones de sucesos por cultivo y un ruido discretizado) una vez al día por castro y solo si cambió algo (día de un suceso, siembra, fuego); lo de cada casa es su superficie por el factor del castro. «Si se siega a tiempo»: la previsión no cuenta lo que se pierde por segar tarde (suceso E y brazos), porque eso depende del jugador.
+- **Con la confianza (37a):** los dos extremos con el redondeo de §15.4; con confianza < 30, la horquilla se abre un 35 % por cada lado y queda «?». Lo del castro, la suma de lo que se ve.
+
+**Lo justo de E1 con la previsión (P1064).** El descuento de lo sembrado por lo bajo (P1015: × `umbral_anio_malo`) pasa a ser **el percentil 10 de la previsión** de los cultivos que se siegan antes de la siega grande: una sola definición para lo que se ve y lo que se cuenta. En marzo dará algo parecido a hoy; en junio, menos ancho y más justo.
+
+**La leche y la carne previstas (P1065).** Lo justo descuenta también, hasta la siega grande: la **leche** que darán las hembras de la casa (días de leche que quedan × litros por cabeza y día × kcal por litro, con los datos de `comida.json`) y la **carne** de los días de sacrificio que caigan antes (la tasa de `plan_castro_herd`, la misma cuenta que el día de sacrificio), las dos **× `prevision_ganado_bajo` 0,8** (por lo bajo: un parto que falla, una vaca robada). Con eso **`parte_de_fuera` vuelve a 0** (P1027: si no, se contaría dos veces) y **E-M14 vuelve a +5 puntos**. Lo del monte (caza, pesca, recolección) no se prevé: es el margen.
+
+### 16.3 bis La simiente del mijo y el panizo (P1089)
+
+**Qué cambia.** Con 8 kg/ha en lugar de 140, la casa aparta de su cosecha de mijos unos 130 kg/ha menos de simiente, que pasan a la comida. Con la superficie de hoy (0,16 ha de primavera por persona, el 76 % de mijos), son **unos 16 kg de grano por persona y año, cerca del 6–7 % de lo que se come**. El campo rinde lo mismo; lo que cambia es lo que queda para comer. Lo notará quien juega: un poco menos de hambre en primavera y un poco más de reserva.
+
+**Por qué es provisional y no de rumbo.** Es un dato que estaba mal (el 1:5 común aplicado a una planta de grano diminuto) y ahora tiene fuente (Columela, como analogía). El efecto es un ajuste de equilibrio y no cambia ningún sistema ni ninguna decisión del jugador. Se le enseña al director en la demo de E2 con la cifra medida. **Solo pasa a pregunta** si hace falta compensarlo con algo sin fuente (bajar el rendimiento del mijo o la superficie de primavera): entonces se le llevan las dos posturas.
+
+**Cómo se mete.** Va en **un paso propio, E2s**, entre E2b y E2c, para medir solo este cambio (las huellas cambian a propósito; la de oro también si su castro siembra mijo):
+- `simiente_kg_ha` por cultivo en `cultivos.json`; la siembra, la simiente apartada en la siega y `planned_area` de la despensa leen esa dosis (una sola definición: `seed_kg_per_ha(cultivo)`). Sin el campo en un cultivo, el 1:5 de hoy.
+- **Criterios (E-M22):** con `galsim_food_criteria --semillas 200 --pares 500 --comprobar`, antes y después:
+  - **C1a** (producido ÷ necesario en año normal) sigue en 0,85–1,05 (hoy 0,92; se espera ≈ 0,97);
+  - **C1b** (semanas de reserva a fin de año) sigue en 10–18 (hoy 14);
+  - **C3a** (año malo frente a normal: +30 a +150 % de muertes) y **C3b** siguen cumpliendo (con menos hambre de fondo, C3a puede bajar: si cae por debajo de +30 %, **se para y me lo pasáis**);
+  - **C3d** (escasez frente a normal, 0 a +25 %; hoy +39 %, el fallo conocido de P610) se informa: debería mejorar;
+  - E-M2, E-M2b, E-M2c y E-M14 de la despensa siguen; **G1–G10** del ganado y los de las zonas, sin cambios fuera de su ruido.
+- **Si C1a pasa de 1,05 o C1b de 18:** no se toca el mijo (el dato tiene fuente). Se mira primero `superficie_primavera_persona` (0,16 ha, equilibrio) y me lo pasáis con la cifra; eso sí sería pregunta para el director (§16.3 bis, «solo pasa a pregunta»).
+
+### 16.4 Ayuda y deuda entre casas (P1066–P1074)
+
+Base: 0018 §6 (intercambio de jornadas con la cuenta guardada y ayuda a quien no puede trabajar), 34a de 0064 (se da y se devuelve; quien no devuelve pierde confianza; de aquí sale la comida prestada) y `cooperacion-y-conflicto.md` §3 y §9.1. **Ojo con las fuentes (P1085):** la *roga* de García Ramos (1909) se devolvía **en jornadas**, no en comida («tantas personas cuantas facilitó el vecino»: eso es el *emparzar*); aquí se lleva a la comida **por analogía**. La ayuda sin devolver a la viuda, al huérfano y al impedido sí está en García Ramos (§II), aunque allí eran jornadas en sus tierras. **Que quien no devuelve se quede sin ayuda es [RECONSTRUCCIÓN] del estudio:** en Vilarinho quedaba fuera del trabajo y los rebaños comunes quien desobedecía a la comunidad, no quien debía (Dias 1948: 92). El lazo por parentesco (la casa paga y cobra) tiene la analogía lejana de Tácito, *Germ.* 21, e Irlanda temprana (`cooperacion-y-conflicto.md` §9.1). **El códice lo dice así:** «Prestar comida entre parientes y devolverla tras la siega es una reconstrucción de sentido común; la *roga* gallega de 1909 se devolvía en jornadas, y el juego la tendrá con E3». Todo **[RECONSTRUCCIÓN]**; las cifras, `equilibrio`.
+
+**Quién tiene lazo (P1066).** Entre dos casas (las provisionales de siempre, con su cabeza según 0012 §3):
+- **Grado 1:** sus cabezas (o sus parejas) son parientes cercanos: suma de generaciones ≤ `parentesco_casa_pariente` (2: padres, hijos, hermanos), **la misma función que la asamblea** (una sola definición).
+- **Grado 2:** parientes hasta suma 4 (primos hermanos, tíos y sobrinos), **o** casas entre las que hubo un préstamo devuelto en los últimos `lazo_ayuda_anios` (3) años, en cualquier sentido. Así la red crece con el uso: quien devuelve, gana un lazo.
+- **Sin lazo:** nada en E2 (el trueque es E3), salvo P118.
+
+**Quién pide y cuánto (P1067–P1068).** Una vez por semana (el día del castro con `día % 7 == 0`, sin recorrer a nadie más que las casas de ese castro), una casa **pide comida** si sus semanas de comida (comida + bellota, sin simiente ni reserva) son menos de `pedir_semanas` (3) **y** no llega a la siega (rojo exacto de E1). Pide lo que le falta para llegar a la siega, **como mucho `prestamo_semanas` (4) semanas** de su necesidad. **Pide simiente** `pedir_simiente_dias` (21) antes de la siembra de un cultivo si su simiente más el grano de ese cultivo no llegan: lo que le falta, en grano de ese cultivo. No pide si ya debe más de `deuda_max_semanas` (8) semanas de su necesidad (le queda P118).
+
+**Quién da (P1069).** Las casas con lazo, primero las de grado 1 y, dentro de cada grado, la que más le sobra **por encima de su margen** (el exacto de E1: el donante sabe lo suyo). Cada una dice sí con probabilidad `si_grado1` (0,9) o `si_grado2` (0,6), × 1,1 si quien encabeza es generosa y × 0,8 si es celosa (el carácter de la asamblea), × `si_con_deuda_vencida` (0,3) si quien pide tiene una deuda vencida con cualquiera ([RECONSTRUCCIÓN] del estudio, ver la base), y **0** si la tiene con esa misma casa. Azar con un flujo nuevo, **`LEND`** (casa que pide, día). Como mucho `pedir_casas` (2) casas por semana; si las dos dicen que no o no les sobra, la casa espera a la semana siguiente.
+
+**Qué se da (P1070).** Lo que **sobra por encima del margen**, nunca más, y como mucho lo pedido: de **grano y habas** a partes (lo que se guarda y se devuelve igual); nunca simiente, reserva, carne, leche ni lo del monte (se estropea). Para la simiente, grano de ese cultivo. Se mueve de la parte de unas personas a otras ese mismo día, como P118, así que el libro del castro no cambia.
+
+**La deuda (P1071).** Queda apuntada: **quién dio y quién recibió** (las personas que encabezan cada casa ese día), cuánto (kcal), la clase que más se dio (para el texto), el día, el grado y la causa (pedido, encargo 900, reserva 901, simiente, Una vida). **Sin interés:** se devuelve lo mismo (reciprocidad exacta, como el *emparzar* de las jornadas de la *roga*, García Ramos 1909, que aquí se lleva a la comida por analogía). La deuda **va con lo de la casa**: si muere o se va quien la encabezaba, pasa a quien hereda su parte de la comida (la misma regla que la comida); si de la casa no queda nadie en el castro, se perdona (suceso 94, «no queda nadie»). Si es quien dio el que falta, la cobra su heredero; sin heredero, se acaba.
+
+**Devolver (P1072).** En el mismo repaso semanal, la casa que debe devuelve **lo que pueda sin bajar de su lo justo** (exacto): toda la deuda o una parte. Devuelve en la clase que recibió si la tiene y, si no, en grano y habas a partes («lo mismo o su equivalente en grano»). En la práctica, devuelve tras la siega. **Quien puede y no devuelve:** si quien encabeza es celosa, en cada repaso en que podría hay `no_devuelve_celosa` (0,25) de que lo deje para más adelante; se anota que **pudo** (estado de la deuda).
+
+**El plazo (P1073).** **Un año** desde el préstamo (`plazo_dias` 365).
+- **Devuelta a tiempo** → suceso 92, y las dos casas quedan con lazo de grado 2 tres años.
+- **Sin devolver y pudo alguna vez** → suceso 93 (vencida): quien la debe tiene ×0,3 al pedir a cualquiera y 0 a esa casa hasta que la pague; con los conflictos encendidos, **un conflicto de causa «trabajo» (2)** entre las dos casas, de peso 1, o 2 si lo que debe pasa de 30 días de su necesidad (los conflictos lo leen del registro de ayer, como el fuego); y si el préstamo fue un encargo tuyo (900), la casa que dio pierde **2 de confianza en ti** (causa de confianza nueva 12, «lo que pediste que prestaran no ha vuelto»).
+- **Sin devolver y nunca pudo** → el plazo se alarga un año sin ruido; a los `perdon_anios` (2) se perdona (suceso 94, «no pudo»): a quien no puede no se le cobra (García Ramos, §II).
+- Una vencida sigue viva hasta que se paga o se perdona.
+
+**La ayuda a quien no puede trabajar (P1074).** Una casa sin nadie entre `work_age` y 60 años que pueda trabajar (viudas viejas, huérfanos, enfermos) recibe los préstamos **sin deuda** (suceso 90 con la causa «sin devolver»): es la ayuda caritativa de 0018 §6. P118 sigue igual debajo de todo.
+
+### 16.5 Qué ve y hace quien juega en El común (P1075–P1076)
+
+**Ve (P1075):**
+- **El parte**, una línea por préstamo: «La casa de Boutius presta unos 60 kg de grano a la casa de Burnus (son hermanos).»; con otro parentesco, «(Burnus es primo de Boutius)», entre los que encabezan cada casa Las negativas, solo si nadie dio: «La casa de Burnus pidió grano a sus parientes y nadie le dio.» (vale para «no le sobra» y para «dijo que no») Devuelta: «La casa de Burnus devuelve a la de Boutius lo que le prestó en primavera.» Vencida: «La casa de Burnus no ha devuelto a la de Boutius lo de la primavera pasada, y tenía con qué.» Perdonada, según el motivo del suceso 94: «La casa de Boutius le perdona a la de Tridia lo que le debe: no tienen con qué.» · «La casa de Boutius deja lo que le debía la casa de Tridia: no queda nadie de ella en el castro.» · «La casa de Boutius le perdona a la de Tridia lo que le debe, porque se lo pediste.» (902). Frases revisadas por Iria (§16.13, P1090).
+- **`despensa`**: la columna Comida enseña el total y, en la ficha (`despensa <casa>`), una línea por clase con sus kilos («escanda unos 300 kg · cebada unos 120 kg · habas unos 40 kg · carne unos 30 kg · leche y del monte: unos 5 días»), la previsión de cada cultivo en el campo y sus deudas («Debe a la casa de Boutius unos 60 kg de grano, desde la primavera»; «Le deben…»). Con el redondeo de la confianza (§15.4); las deudas, como lo cuenta la casa (con < 30, «debe algo a la casa de Boutius»).
+- **`deudas`** (comando nuevo): las deudas vivas del castro, una por línea, con quién, cuánto, desde cuándo y si está vencida; con `--pruebas`, kcal exactas, grado, causa y si pudo.
+- **Avisos sin pausa:** una deuda que vence pudiendo; una casa que pide y nadie le da. Ninguno corta el tiempo.
+
+**Hace (P1076):** no mueve sacos (§7.3). Tres órdenes, con lo que cuestan:
+- **900 · «Pide a la casa A que preste a la casa B»** (encargo, como los de las zonas: puede decir que no). Le pides que dé **hasta su lo justo**, no solo lo que le sobra por encima del margen: es la palanca del jugador y su riesgo. Dice sí con la probabilidad de su grado (sin lazo, 0,3) × la confianza de A en ti (la de `yes_chance` de las zonas, una sola definición), y el texto enseña en gris los «no» seguros (A no tiene nada por encima de su lo justo). Si dice que sí: causa de prestigio **12** (repartir a una casa en apuros) y la deuda es de B con A; si no vuelve, pierdes confianza con A (P1073).
+- **901 · «Abre la reserva a la casa B»** (ordenar, con la norma 106 en vigor): sale de la reserva apartada de todas las casas a partes, hasta `prestamo_semanas`; la deuda es **con el castro** (vuelve a las reservas tras la siega, con las mismas reglas). Cuesta prestigio como un mandato (`coste_abrir_reserva`, el de Mandar de `mando.json`) y da la causa 12.
+- **902 · «Pide a la casa A que perdone lo de la casa B»** (encargo): sí con 0,5 × la confianza de A en ti; si perdona, suceso 94 («perdonada»), y la casa B te lo agradece (+1 de confianza, causa de confianza 13).
+
+**Prestigio por la economía (P671; con E2d):** la **11** (reservas al cerrar el otoño), la **12** (repartir, con 900, 901 y un reparto aprobado), la **15** (acaparar: una casa 14 días bajo lo justo mientras la reserva o lo que sobraba a otras por encima de su margen podía cubrirla) y la **16** (hambre evitable: el mismo cálculo el día de la muerte), con las cifras y topes de `modos-de-juego.md` §4.10.2 bis. «Lo que sobraba a otras casas» es la suma de lo que tienen por encima de su margen exacto: la misma cuenta que usan los préstamos. La 13 y la 14 llegan con E4.
+
+### 16.6 Qué ve y hace quien juega en Una vida (P1077)
+
+- **Lo de casa:** exacto, por clases y con kilos enteros; sus deudas en palabras («A la casa de Clutamus le debemos el grano de la primavera»).
+- **Cuando un pariente pide a tu casa** y tú la encabezas o eres la pareja de quien la encabeza: llega como **charla que corta** (como «ayuda», P546), de alguien de esa casa: «No nos llega hasta la siega. ¿Nos dejáis algo de grano? Os lo devolvemos después de segar.» Respondes (orden **905**): **«Sí, os dejamos lo que pedís.»** (hasta tu margen), **«Os podemos dejar la mitad.»** o **«No podemos: no nos sobra.»** Decir que no tiene coste: esa casa te dirá que no a ti durante un año si eres tú quien pide (la reciprocidad, guardada en la deuda como «se negó»; sin estado nuevo fuera de ella). Si no encabezas la casa, la petición la oyes, pero decide quien la encabeza con la regla de §16.4; puedes **decírselo** («Dales algo.», «No les des.») con la misma orden y pesa ×1,3 o ×0,7 en su sí.
+- **Pedir (903):** tu casa pide a otra (con lazo o no); responde la regla de §16.4 (sin lazo, 0,3). Si no encabezas tu casa, «se lo dices a {cabeza}» y ella decide si pide.
+- **Devolver ya (904):** «Os devolvemos lo de la primavera.»; lo que quieras, **hasta los 14 días de comida de tu casa** (`dias_minimos_comida`); devolver antes de tiempo da +1 de confianza con esa casa en la charla (causa de confianza 8, la de «has cumplido»).
+- **Perdonar (906):** «Lo que nos debéis, dejadlo: ya está.»; suceso 94 («perdonada»).
+- **Ritmo:** la petición corta como una charla de su casa y cuenta en CH8 y CH9 (es una decisión de verdad); se espera ≤ 3 al año de media (E-M21). Si en la semana hay ya una charla que corta de esa casa, la petición va dentro de ella.
+- **Palabras (P1090):** en boca de la gente nada de «despensa», «margen», «reserva apartada», «préstamo» con número, **«deuda», «plazo», «interés» ni «cobrar»** (suenan a cuenta de hoy); sí «prestar», «dejar», «devolver», «deber», «lo que nos disteis», «lo de la primavera», «no nos llega hasta la siega». La previsión en boca de la gente: «la escanda viene buena», «viene como otros años», «viene floja», «viene mala»; nunca «normal» ni cifras (Iria, §16.13). «Deuda» y «plazo» siguen valiendo en la voz del organizador (`deudas`, la ficha).
+
+### 16.7 Datos, órdenes y sucesos (P1078)
+
+**Datos.** En **`comida.json`** (reglas de la comida; con sus gemelos del validador): `pedir_semanas` 3, `prestamo_semanas` 4, `deuda_max_semanas` 8, `pedir_casas` 2, `pedir_simiente_dias` 21, `si_grado1` 0,9, `si_grado2` 0,6, `si_sin_lazo` 0,3, `si_con_deuda_vencida` 0,3, `factor_generosa` 1,1, `factor_celosa` 0,8, `no_devuelve_celosa` 0,25, `plazo_dias` 365, `perdon_anios` 2, `lazo_ayuda_anios` 3, `parentesco_lazo2` 4, `prevision_ganado_bajo` 0,8, `prevision_percentiles` [10, 90]; todos `certeza: "equilibrio"`. En **`despensa.json`** (solo para enseñar): `kcal_por_kg` por clase (§16.2) y `kcal_por_kg_bellota` 3300 (2800–3800, `equilibrio`, la propuesta de Iria en §15.13 punto 3: un parámetro propio, aunque hoy coincida con el del grano). **La bellota pasa a verse en kilos** en E2. En **`cultivos.json`**, `simiente_kg_ha` por cultivo: escanda 150, cebada 120, habas 160, mijo 8, panizo 8, con rango, `certeza: "reconstruccion"` y la fuente de Columela (§16.13; el paso E2s, §16.3 bis). Los kcal por kg del panizo (3310, [SIN VERIFICAR]) y la haba (3410), en `despensa.json`, con la fuente de §16.13.
+
+**Órdenes** (dentro de 900–909, `is_economy`; las de El común las veta Una vida y al revés, con `kNotInMode`):
+
+| N.º | Nombre | Modo | Parámetros |
+|---|---|---|---|
+| 900 | `kAskLend` | El común (encargo) | destino = casa que da; p0 = casa que recibe; p1 = semanas (1–8) |
+| 901 | `kOpenReserve` | El común (ordenar) | p0 = casa; p1 = semanas (1–8) |
+| 902 | `kAskForgive` | El común (encargo) | destino = casa a la que se debe; p0 = casa que debe |
+| 903 | `kLifeAskLoan` | Una vida | p0 = casa a la que se pide; p1 = semanas; p2 = 0 comida / cultivo + 1 simiente |
+| 904 | `kLifeRepay` | Una vida | p0 = casa a la que se devuelve; p1 = % de la deuda (1–100) |
+| 905 | `kLifeLendAnswer` | Una vida | p0 = casa que pide; p1 = 0 no / 1 la mitad / 2 sí (o «díselo», si no encabezas) |
+| 906 | `kLifeForgive` | Una vida | p0 = casa que debe |
+| 907–909 | reservadas para E2 | | |
+
+**Sucesos** (dentro de 90–109; 96–99 reservados para E2, 100–109 para E3–E5): **90 `kLoan`** (sujeto = quien da, objeto = quien recibe; valor: kcal, clase principal, grado, causa: pedido, encargo, reserva, simiente, Una vida, sin devolver); **91 `kLoanRefused`** (quien dice que no, quien pide, motivo: no le sobra, dijo que no, deuda vencida, se negaron antes); **92 `kRepaid`** (quien devuelve, a quién, kcal, a tiempo o tarde, toda o parte); **93 `kDebtOverdue`** (quien debe, a quién, kcal que quedan, pudo); **94 `kDebtForgiven`** (motivo: no pudo, no queda nadie, perdonada por quien dio, encargo 902); **95 `kSownLess`** (casa, cultivo, m² que no se sembraron por falta de simiente). El empaquetado, de Antía. **Confianza:** causas nuevas 12 (`kLoanUnpaid`) y 13 (`kForgivenAsked`). **Prestigio:** las causas 11, 12, 15 y 16 de P671 (los códigos los fija Antía detrás de los que haya; `kCauses` crece y dimensiona la cuenta guardada).
+
+**Estado y partida guardada:** las clases van en la parte de cada persona (8 enteros más); las deudas, en una lista por castro (ids densos que no se reutilizan, como las obras), en una sección al final del bloque de la comida, **solo si hay alguna**. Un bloque de antes carga con su `food` repartido con la mezcla de la fundación. El índice de lazos (pares de casas y grado) es derivado: no se guarda ni entra en la huella y se rehace tras cargar.
+
+### 16.8 Criterios (`galsim_economy_criteria --e2 --comprobar`; P1079)
+
+Tandas: las de E1 (**corta**, 100 × 10 años; **años malos**, 100 × 4) y **pares**, las mismas semillas con E2 y con `--sin-e2` (ayuda apagada: solo P118). Para las muertes por hambre, la tanda de años malos con **200 semillas**: hoy salen unas 0,5 muertes por hambre por castro en un año malo (`galsim_food_criteria --semillas 50 --pares 20 --solo C3`: 11 en 20 pares, medido el 19-12), así que con 200 hay unas 100 y la comparación tiene sentido.
+
+| N.º | Qué | Objetivo |
+|---|---|---|
+| **E-M4a** | La ayuda salva vidas | Años malos, E2 frente a `--sin-e2`: **días de hambre** de las casas (ración < 80 %) entre un 30 % y un 60 % menos; **muertes por hambre**, un 30–60 % menos si la tanda sin E2 tiene ≥ 30 (si no, se informa). **Más del 60 % también falla:** querría decir que el castro es un granero común y no una red de casas |
+| **E-M4b** | Se devuelve | De las deudas cuya casa pudo devolver, ≥ 70 % devueltas a tiempo y ≥ 85 % devueltas al final; perdonadas ≤ 15 % de todas |
+| E-M15 | La ayuda no iguala | Corta, el 1-III: la razón entre las semanas de comida de la casa del percentil 90 y la del 10 con E2 es ≥ 50 % de la de `--sin-e2`; y 0 casas que pasen a rojo por haber prestado (por construcción) |
+| E-M16 | Cuántos préstamos | Años normales: 1–8 préstamos al año en un castro de unas 30 personas; años malos, ≥ 1,5 veces los normales; negativas, 10–40 % de lo pedido; P118 salta al menos un 50 % menos que sin E2 |
+| E-M17 | La previsión es honesta | Lo segado de cada casa y cultivo cae dentro de la horquilla vista a 60, 30 y 7 días de la siega en un 75–90 % de los casos (P10–P90 debería dar 80 %), y la horquilla a 7 días mide ≤ 60 % de la de 60 días. Sin contar las casas que segaron tarde (suceso E sin brazos) |
+| E-M18 | Las clases cuadran | Cada día, la suma de las clases = la comida junta de antes, al entero; con la ayuda y la simiente por cultivo apagadas, el `FoodLedger`, las muertes y los sucesos de antes **idénticos** a main en 200 semillas |
+| E-M19 | Simiente por cultivo | Casas que siembran menos por falta de simiente ≤ 5 % de los años-casa en años normales; se informa la superficie perdida y cuántas se salvaron con un préstamo de simiente |
+| E-M20 | Las deudas no incendian | Con conflictos: conflictos por deudas ≤ 1 cada 5 años por castro en años normales, y la causa «trabajo» sigue cerca de su parte de `conflictos.md` §4.1 (10–15 %) |
+| E-M21 | En Una vida, con medida | Peticiones a tu casa ≤ 3 al año de media y ≤ 6 en el peor año; CH12 no empeora más de 0,1 frente a P1052 |
+| E-M22 | La simiente del mijo (E2s) | C1a 0,85–1,05, C1b 10–18, C3a y C3b siguen cumpliendo; C3d se informa; E-M2, E-M2b, E-M2c y E-M14 siguen (§16.3 bis) |
+| E-M14 | Sin pico tras la siega (vuelve, P1027) | Con `parte_de_fuera` = 0 y la leche y la carne previstas: agosto y septiembre ≤ **+5** puntos sobre marzo; los topes del 25 % y el 35 % siguen |
+| E-M2, E-M2b, E-M2c, E-M3, E-M10–E-M13 | Lo de E1 sigue | Los mismos objetivos de §15.8 y §15.15 |
+| E-M9 | Coste | La comida con clases y la semana de préstamos sigue ≤ 600 ns por persona-día (0041; la semana, repartida); la previsión ≤ 50 ns por persona-día de media; `despensa` ≤ 2 ms, la ficha y `deudas` ≤ 1 ms (`galsim_bench --fundacion --perfil --despensa`, `--texto`) |
+
+### 16.9 Qué tocar si no cumple (en este orden)
+
+- **E-M4a corto** (la ayuda salva poco) → `pedir_semanas` 3 → 4; después `prestamo_semanas` 4 → 6; después `si_grado2` 0,6 → 0,75. **E-M4a largo** (más del 60 %) → `deuda_max_semanas` 8 → 6 y `si_grado2` 0,6 → 0,45.
+- **E-M4b bajo** → `no_devuelve_celosa` 0,25 → 0,15; si aún falla, mirar si es que el lo justo de quien debe no deja nunca devolver (se informa con `--detalle`).
+- **E-M15 bajo** (la ayuda iguala) → el donante da solo por encima de su margen × 1,1; si no, me lo pasas: sería una regla, no un parámetro.
+- **E-M16 alto** → `pedir_semanas` abajo. **P118 no baja** → mirar si las casas que saltan no tienen lazo; eso es E3 (se informa).
+- **E-M17 fuera** → primero comprobar que la previsión y la siega usan la misma función de rendimiento; después ensanchar o estrechar con `prevision_percentiles`.
+- **E-M14 alto** → `prevision_ganado_bajo` 0,8 → 0,9; si aún no, `parte_de_fuera` 0,1 y me lo pasas.
+- **E-M19 alto** → `pedir_simiente_dias` 21 → 35.
+- **E-M9 alto** → la previsión solo el día de un suceso o de una siembra; las clases, ya repartidas por casa (no por persona) si Antía lo ve mejor (técnico).
+
+### 16.10 Etapas de programación (cada una compila, pasa sus pruebas y se integra)
+
+| Etapa | Qué entra | Criterios |
+|---|---|---|
+| **E2a · Las clases** | Ocho clases en la parte de cada persona; repartos de lo comido, lo perdido, las fiestas, las llegadas y las marchas; la fundación y la carga de una partida de antes; `despensa` con kilos por clase y la bellota en kilos | E-M18, E-M1, E-M12 de E1 (sin cambiar lo que se ve de la tabla), E-M9 |
+| **E2b · La previsión** | `harvest_forecast`, su texto y su palabra; lo justo con el P10 (P1064) y con la leche y la carne previstas (P1065); `parte_de_fuera` = 0 | E-M17, E-M14, E-M2, E-M2b, E-M2c, E-M3 |
+| **E2s · La simiente del mijo** | `simiente_kg_ha` por cultivo (§16.3 bis), sin nada más | E-M22 |
+| **E2c · Ayuda y deuda** | Lazos, petición semanal, sí o no, deudas, devolver, plazo, perdón, la ayuda sin deuda (P1074), la simiente por cultivo y sus préstamos; sucesos 90–95; el conflicto por deuda vencida | E-M4a, E-M4b, E-M15, E-M16, E-M19, E-M20 |
+| **E2d · Lo que hace el jugador** | Órdenes 900–906, `deudas`, la ficha con deudas, el parte, la charla de Una vida, las causas de confianza 12 y 13 y las de prestigio 11, 12, 15 y 16; guion `sim/tests/guiones/deudas.txt` | E-M21, el guion con la misma huella al repetirlo y al cortarlo con guardar |
+
+### 16.11 [→ IRIA]
+
+_Respondida en §16.13 (Iria, 19-12) y aplicada en §16.14._
+
+1. kcal por kg del panizo y de la haba seca (§16.2), y si las de la cebada y el mijo se pueden verificar.
+2. Si la leche que sobra se guardaba (queso, manteca: Estrabón III 3, 7) o se perdía; con eso, la clase 6 se llama «leche y queso» o «leche» y cambia (o no) su pérdida.
+3. Pérdidas de almacén por clase (carne curada sin sal de la costa, mijo, bellota), si hay algo con fuente; si no, todas iguales.
+4. Dosis de simiente por hectárea de cada cultivo (§15.13 punto 7), sobre todo el mijo.
+5. Que la ayuda y la deuda (lazo por parentesco y por haber devuelto, sin interés, perdón al que no puede, la ayuda sin deuda a quien no puede trabajar) cuadren con `cooperacion-y-conflicto.md` §3 y con 0018 §6; y que el códice las presente como [RECONSTRUCCIÓN] por la *roga* de 1909, no como costumbre del Hierro.
+6. Las frases del parte (§16.5), de `deudas` y de la ficha, y las de Una vida (§16.6), con las palabras prohibidas en boca de la gente (§15.13 punto 5).
+7. La previsión y su palabra (buena, normal, floja, mala): que «se espera» y «si se siega a tiempo» suenen a lo que dirían los mayores, no a un parte meteorológico.
+8. Que la composición de la comida de la fundación (la mezcla de un año normal; sin carne ni leche guardadas a primeros de marzo) sea plausible.
+
+### 16.12 Riesgos
+
+- **El granero común:** si la ayuda es demasiado generosa, todas las casas acaban iguales y el jugador deja de ver casas pobres y ricas (E-M15 y el techo de E-M4a lo vigilan).
+- **Ruido en el parte:** una línea por préstamo puede ser mucho en un año malo; si E-M16 sale alto en años malos, las líneas de un mismo día se juntan («Tres casas prestan grano a sus parientes»).
+- **La deuda que no se entiende:** si el jugador ve conflictos por deudas sin haber visto la deuda, parece arbitrario; por eso la vencida avisa antes de abrir el conflicto (el conflicto se abre al día siguiente del aviso).
+- **Doble cuenta de la leche y la carne:** P1065 obliga a poner `parte_de_fuera` a 0; si se olvida, el rojo desaparece (E-M2 caería).
+
+### 16.13 Revisión de Iria (19-12-2026; §16.11 y P1057–P1059)
+
+**Veredicto: apta con cambios, sin veto.** Nada de E2 pone en boca de la gente algo que su mundo no tenga, y las clases, la previsión y la ayuda entre parientes son reconstrucciones razonables. Lo que pido es de **fuentes mal atribuidas** (la *roga* no habla de prestar comida), de cifras que ya se pueden dar con fuente (simiente, panizo, haba) y de unas frases. (La numeré 16.13 porque la §16.12 ya es «Riesgos».)
+
+**Cifras para los datos** (Antía las pone; certeza y fuente con cada una):
+
+| Dato | Valor | Rango | Certeza | Fuente y nota |
+|---|---|---|---|---|
+| `kcal_por_kg` haba seca | **3410** | 3400–3410 | [CONSENSO de tabla], vista en fuente secundaria | USDA, *Broad beans (fava beans), mature seeds, raw*: 340–341 kcal/100 g, 11 % de agua (Wikipedia en inglés, «*Vicia faba*», cuadro nutricional; consultada el 19-12-2026; la ficha del USDA no la he abierto). La cifra de Roi vale |
+| `kcal_por_kg` panizo (*Setaria italica*) | **3310** | 3300–3500 | [SIN VERIFICAR] | 331 kcal/100 g de las tablas indias (NIN-ICMR, *Nutritive value of Indian foods*), visto solo en resúmenes del buscador (portal de mijos del APEDA, que la red de la nube no resuelve; anotarlo en `tareas-pc.md` §4); algún estudio da hasta 349. El 3780 provisional es del mijo común y sobra para el panizo |
+| `kcal_por_kg` cebada y mijo | sin cambios (3540, 3780) | — | [SIN VERIFICAR] | No he podido verificarlas: el cuadro de Wikipedia «Barley» es de cebada **cocida** (123 kcal) y el de «Proso millet» es de **harina** de mijo (382 kcal/100 g, USDA), que cuadra con 378 pero no es el grano |
+| `simiente_kg_ha` escanda | **150** | 120–180 (en espiguilla) | [RECONSTRUCCIÓN] | Columela II 9: «adorei modios novem, si est laetum solum; si mediocre, decem» por yugada (cotejado en The Latin Library). Cálculo propio: 1 yugada ≈ 0,252 ha y 1 modio ≈ 8,7 L ⇒ 310–350 L/ha; con 0,45 kg/L para la espiguilla vestida ([SIN VERIFICAR]), 140–160 kg/ha. Es Italia, s. I d. C.: analogía. Cuadra con el 1:5 de hoy (700 kg/ha ⇒ 140 kg) |
+| `simiente_kg_ha` cebada | **120** | 100–140 | [RECONSTRUCCIÓN] | Columela II 9: «Iugerum quinque modii occupabunt» (la segunda clase, seis). 170–210 L/ha × 0,62 kg/L ([SIN VERIFICAR]) ≈ 105–130 kg/ha |
+| `simiente_kg_ha` habas | **160** | 130–200 | [RECONSTRUCCIÓN] | Columela II 10: «fabae sex occupant modii, si solum pingue sit». 210 L/ha × 0,75–0,8 kg/L ([SIN VERIFICAR]) ≈ 155–165 kg/ha |
+| `simiente_kg_ha` mijo y panizo | **8** | 5–25 | [RECONSTRUCCIÓN] | Columela II 9: «[milium et panicum] sextariis fere quattuor iugerum implent»: 4 sextarios (≈ 2,2 L) por yugada ⇒ ≈ 9 L/ha, unos 6–7 kg/ha. El techo de 25 kg/ha es la siembra a voleo de hoy, que no he cotejado ([SIN VERIFICAR]). **Con el 1:5 de hoy, el juego pone unos 140 kg/ha: veinte veces más.** Es el cambio que más importa |
+
+- **Una nota para la ficha (baja, @Roi):** la escanda se guardaba **en espiguilla** (biblia `economia-dieta-y-calendario.md` §4.1: Crastoeiro, As Laias), y el kilo de espiguilla da bastante menos que el de grano limpio (2000–2400 kcal, [SIN VERIFICAR]). Si la ficha enseña «escanda unos 300 kg» con 3380 kcal/kg, son kilos de **grano limpio**; que el códice lo diga para que nadie compare con el peso de lo guardado.
+
+**Leche, almacén y fundación:**
+- **Queso y manteca (punto 2):** la **manteca** está en Estrabón III 3, 7 ([CONSENSO sobre el texto]; escribe desde Roma, sobre «los montañeses»); el **queso** en el Noroeste, solo por las placas y coladores que cita Santos Yanguas, sin cotejar ([SIN VERIFICAR], `caza-pesca-recoleccion-y-fauna.md` §5.3), y las vasijas perforadas de La Campa Torres (Asturias; Liesau y García 2005). Que sobrara leche en verano y se hiciera manteca o queso es **[RECONSTRUCCIÓN]** muy probable, pero no hay cifra de cuánto ni cuánto duraba. **Propuesta:** en E2, la clase sigue llamándose **«leche»** y no se guarda (como hoy); queso y manteca, cuando se haga la transformación (con E3 o después), con su propia clase. El códice puede decir ya que los montañeses usaban manteca.
+- **Pérdidas por clase (punto 3):** no he encontrado ninguna cifra con fuente para la carne curada, el mijo o la bellota. **Que todas sigan iguales** (`storage_loss_per_year`, 12 %, [RECONSTRUCCIÓN] de la biblia). El orden al comer (leche → carne → del monte → habas → grano) ya recoge lo que se estropea antes. Dos notas para el códice: Estrabón III 3, 7 cita **sal gema rojiza** entre los montañeses ([CONSENSO sobre el texto]), así que «carne curada sin sal» no hace falta suponerlo; y que el mijo se guarde años es tradición agronómica que no he cotejado ([SIN VERIFICAR]).
+- **La comida de la fundación (punto 8):** plausible: el 1-III lo guardado es grano de la siega pasada, mijos de septiembre y habas; carne y leche a 0 sirve (algo de la matanza ahumada podría quedar, [RECONSTRUCCIÓN], sin cifra). Un matiz (baja, @Roi): con el orden al comer de P1062 las habas se comen antes que el grano, así que en marzo quedarían **menos habas** que la mezcla de la siega; con la mitad de su parte se acerca más. Es equilibrio: decide Roi.
+
+**Ayuda y deuda (punto 5): apta con cambios de atribución (gravedad media).**
+- **La *roga* no es un préstamo de comida.** García Ramos (1909) habla de **jornadas**: «tienen que concurrir á la roga tantas personas cuantas facilitó el vecino» y a esa reciprocidad **de número de personas** la llaman *emparzar* (biblia `cooperacion-y-conflicto.md` §3.1). §16.4 la usa para la comida («se devuelve lo mismo, “emparzar”»). Cambio: en §16.4, «Sin interés: se devuelve lo mismo (reciprocidad exacta, como el *emparzar* de las jornadas de la *roga*, García Ramos 1909, que aquí se lleva a la comida por analogía)». El códice: «Prestar comida entre parientes y devolverla tras la siega es una reconstrucción de sentido común; la *roga* gallega de 1909 se devolvía en jornadas, y el juego la tendrá con E3».
+- **«Quien no devuelve queda fuera de la ayuda»** no está en García Ramos: en la biblia es una reconstrucción propia (`cooperacion-y-conflicto.md` §1.4, para quien elude la obra común: «queda fuera de la ayuda mutua») apoyada en la expulsión de Vilarinho, que es por desobedecer a la comunidad, no por deber (Dias 1948: 92). Cambio en la cita de §16.4: «(reconstrucción del estudio; en Vilarinho, quien desobedecía quedaba fuera del trabajo y los rebaños comunes, Dias 1948: 92)».
+- **Lo que sí cuadra:** el lazo por parentesco (la casa paga y cobra, `cooperacion-y-conflicto.md` §9.1: Tácito, *Germ.* 21, e Irlanda temprana, como analogía lejana), la ayuda sin devolver a la viuda, al huérfano y al impedido (García Ramos §II; allí eran jornadas en sus tierras, aquí comida: analogía) y el perdón a quien no puede. «Sin interés» entre parientes es razonable; el préstamo de ganado «á media ganancia» (`ganado-rebanos-y-manejo.md` §6) sí repartía el aumento, pero es otra cosa y no entra en E2. Con 0018 §6 encaja: allí se decidió la *roga* (jornadas, E3) y la ayuda a quien no puede trabajar; la comida prestada viene de 34a de 0064.
+- **Idea (baja, @Roi):** en muchas sociedades sin Estado, entre parientes muy cercanos se da sin contar y con los lejanos se cuenta (la idea de la «reciprocidad generalizada» y «equilibrada» de Sahlins, *Stone Age Economics*, 1972; no la he cotejado en esta sesión). Si algún día se quiere, el grado 1 podría perdonar más fácil. No hace falta para E2.
+
+**Frases (puntos 6 y 7)** (actual → propuesta; todas valen como voz del juego salvo donde digo):
+
+| Dónde | Actual | Propuesta | Por qué |
+|---|---|---|---|
+| Parte, préstamo | «… a la casa de Burnus (su hermano).» | «… a la casa de Burnus (Burnus es hermano de Boutius).» o «(son hermanos)» | «su hermano» no dice de quién |
+| Parte, sin préstamo | «… pidió grano a sus parientes y nadie pudo darle.» | «… pidió grano a sus parientes y nadie le dio.» | Cubre «no le sobra» y «dijo que no» (suceso 91); «nadie pudo» es falso si alguien se negó |
+| Parte, perdonada | «La casa de Boutius no le pide nada a la de Tridia: no tienen con qué.» | «La casa de Boutius le perdona a la de Tridia lo que le debe: no tienen con qué.» Y por motivo: «… lo que le debía la casa de Tridia: no queda nadie de ella en el castro.» · «… se lo perdona porque se lo pediste.» (902) | «no le pide nada» se lee como que nunca pidió |
+| Devuelta y vencida | «… devuelve a la de Boutius lo que le prestó en primavera.» · «… no ha devuelto … y tenía con qué.» | Sin cambios | Claras |
+| Una vida, petición | «No nos llega hasta la siega. ¿Nos podéis dar algo de grano?» | «No nos llega hasta la siega. ¿Nos dejáis algo de grano? Os lo devolvemos después de segar.» | «dar» parece regalo; «dejar» y «devolver» dicen que es prestado, sin la palabra «préstamo» |
+| Una vida, respuestas (905) | sí · la mitad · no | «Sí, os dejamos lo que pedís.» · «Os podemos dejar la mitad.» · «No podemos: no nos sobra.» Y «díselo» si no encabeza: «Dales algo.» · «No les des.» | Boca de la gente: sin cifras ni «despensa» |
+| Una vida, devolver y perdonar (904, 906) | — | «Os devolvemos lo de la primavera.» · «Lo que nos debéis, dejadlo: ya está.» | Ídem |
+| Palabras en boca de la gente | Roi: nada de «despensa», «margen», «reserva apartada» ni «préstamo» con número | De acuerdo, y añado **«deuda», «plazo», «interés» y «cobrar»** (suenan a cuenta de hoy); valen «prestar», «dejar», «devolver», «deber», «lo que nos disteis», «lo de la primavera» | Guía de habla §1 y §3.8 |
+| Previsión (El común) | «Escanda en el campo: se espera entre 900 y 1300 kg (si se siega a tiempo)» · buena / normal / floja / mala | Sin cambios | Es voz del juego, no suena a parte del tiempo |
+| Previsión en boca de la gente | — | «La escanda viene buena» · «viene como otros años» · «viene floja» · «viene mala»; nunca «normal» ni cifras | «normal» en boca de alguien suena a hoy |
+
+**P1057–P1059 (cultivos):**
+- **P1057 (doble cosecha como P28): apta.** Bien quitado Tereso 2016 como apoyo; la etnografía de Teira-Brión (2022: 267) y la duda de Saavedra (2018: 55) dejan la costa como [DEBATIDO].
+- **P1058 (la espelta cubre `hierro_i`): apta con cambios (baja).** (a) La nota dice «Penalba, Bronce Final–Hierro I (Tereso et al. 2016: 53)», pero Tereso lo da como **Bronce Final**; «Hierro I» viene de Seabra et al. 2018 y sus fechas de radiocarbono caen en la meseta de Hallstatt (c. 800–400 a. C.; `03-bronce.md`), así que no distinguen. Nota: «En Penalba, del Bronce Final según Tereso et al. 2016: 53 (Bronce Final–Hierro I en Seabra et al. 2018; sus fechas no permiten afinar), se guardaron 70 kg de escanda menor (*T. dicoccum*).» (b) **El nombre por época:** llamarlo «escanda menor» en el Hierro I afirma más de lo que se sabe: Tereso dice que el *dicoccum* es escaso en el Noroeste y Penalba es un solo almacén; que la espelta no estuviera en el Hierro I no está probado (está «sin cotejar»). Propuesta: en el Hierro I, el cultivo se llama **«escanda»** a secas (el nombre castellano de los trigos vestidos), con la nota de qué especie es [DEBATIDO]. Y recordar en la nota que el trigo de **Alto do Castro** en los ss. II–I a. C. es escanda menor (Cobas y Parcero 2006, ya en la nota): es nuestro vecino, en el Hierro II.
+- **P1059 (nota del mijo): apta.** Una incoherencia menor para cuando se revise `cultivos.json` (baja): el registro del mijo lleva `certeza: consenso` en `hierro_i`–`fase_final` y la nota dice «en los castros gallegos del Hierro, sin verificar». Vale como consenso para el **Noroeste** (norte de Portugal); para Galicia queda pendiente cotejar Teira-Brión (2022) y las memorias de los castros, y el códice debe decirlo así.
+
+**Para `tareas-pc.md` §4:** el portal de mijos del APEDA (dominio que la nube no resuelve) para la cifra del panizo, o la tabla IFCT 2017 en papel.
+
+### 16.14 Respuesta de Roi a la revisión de Iria (19-12-2026; P1085–P1090)
+
+Todo aplicado en el encargo (§16.2–§16.10); ninguna pregunta al director.
+- **Fuentes (P1085):** la base de §16.4 dice ya que la *roga* y el *emparzar* son jornadas, llevadas a la comida por analogía, y que quedarse sin ayuda por no devolver es [RECONSTRUCCIÓN] del estudio (Vilarinho es por desobedecer). El texto del códice, el de Iria.
+- **Leche (P1086):** la clase se llama «leche» y no se guarda: en E2a como hoy (para que el libro salga idéntico) y desde E2c la que sobra al final del día se echa a perder. Queso y manteca, con la transformación (E3 o después).
+- **Pérdidas (P1087):** iguales para todas.
+- **Habas de la fundación (P1088):** a la mitad de su parte, como sugiere Iria; lo que se quita va al grano.
+- **Simiente (P1089):** las dosis de Iria entran en el encargo. **El mijo se corrige en E2, en un paso propio (E2s) y medido con E-M22:** es un dato que estaba mal y ahora tiene fuente, da unos 16 kg más de grano por persona y año (≈ 6–7 % de lo que se come) y no cambia ningún sistema. Solo sería pregunta de rumbo si hubiera que compensarlo con algo sin fuente.
+- **Frases (P1090):** las de Iria, y «deuda», «plazo», «interés» y «cobrar» fuera de boca de la gente.
+- **P1058:** en el Hierro I el cultivo se llamará «escanda» a secas, y la nota de Penalba sigue a Iria (ver `provisionales.md`).
+- **Nota de Iria sobre el mijo y la certeza** (`consenso` en `cultivos.json` con «sin verificar» en Galicia): se queda así para el Noroeste, y el códice lo dice. Cuando Antía toque `cultivos.json` por P1058, que no cambie la certeza.
 
