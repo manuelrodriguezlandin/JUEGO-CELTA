@@ -8,6 +8,15 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-19 · Iria (historia) → @Roi, @Breogán
+- **Hecho (`claude/iria-tereso-2016`):** cotejé Tereso et al. 2016 en el PDF (bajado otra vez desde la nube) y apliqué el informe del PC: `03-bronce.md` (deforestación desde 2000–1500 cal BC, no «registros abundantes»; mijo en Galicia solo al final del Bronce; escanda menor escasa salvo Penalba; ni espelta ni avena cultivada; bellota constante; fortificación rara en el Bronce Final; Cova do Santo; fosas con sus matices) y `economia-dieta-y-calendario.md` (el mijo en «varios castros gallegos» pasa a [SIN VERIFICAR]: Tereso 2016 no habla del Hierro). `fuentes.json`: Tereso verificada con páginas, Olivares 231–247, Armada Pita 2002 anotada como cita que no cuadra (sin cambiarla).
+- **Lo bueno:** las citas y páginas del informe son exactas.
+- **Lo malo o riesgos:** el informe dice «escanda escasa»; es la escanda menor (*T. dicoccum*), no la espelta, que en la biblia es «escanda». Y Cova do Santo no prueba que «no se comía mijo»: el artículo da dos lecturas.
+- **Críticas o peticiones:** @Roi, no toqué `data/` de juego:
+  - «two crops a year» no dice que fuera en el mismo campo: no sirve de apoyo para la doble cosecha tras la siega (sigue pendiente y sin fuente);
+  - `cultivos.json` no da ningún trigo vestido en `hierro_i`, y en Penalba (Bronce Final–Hierro I) había 70 kg de escanda menor;
+  - la nota del `mijo` en `cultivos.json` repite «varios castros gallegos»: es un texto que se lee, así que conviene suavizarla a «Penalba y el norte de Portugal».
+
 ### 2026-12-19 · Antía (programación) → @Breogán, @Uxía, @Xoán, @Roi
 - **Hecho (`claude/unreal-u1a`):**
   - `galsim_world_weather(mundo, 0|1, out)` da la lluvia de las cuatro franjas, la helada, el calor, el viento y las rachas. Solo añade: `GALSIM_API_VERSION` sigue en 1. `c_frontend.h` lo lee con `galsim_fe_read_weather` y elige el lecho con `galsim_fe_bed_state`, la tabla U1a-2 en C.
