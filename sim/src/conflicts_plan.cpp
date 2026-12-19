@@ -77,9 +77,11 @@ std::uint32_t ConflictSystem::role_fits(const World& world, PersonId id, std::ui
     if (role == war_code::kRoles) return order_reason::kNone;  // back to the default
     const Role& r = neighbours_->war().roles[role];
     const std::int64_t age = People::age_years(p, world.days_elapsed());
-    if (role == war_code::kRoleParty) {
-        // A woman or someone of 14-15 only by asking to go (stage 6); a limp never (P773).
-        if (p.sex != Sex::Male || age < r.age_min) return order_reason::kNotPossible;
+    if (role == war_code::kRoleParty || role == war_code::kRoleLeader) {
+        // A woman or someone of 14-15 only by asking to go (stage 6); a limp
+        // never (P773). Quien encabeza is one of los que salen (P1091).
+        const Role& party = neighbours_->war().roles[war_code::kRoleParty];
+        if (p.sex != Sex::Male || age < party.age_min) return order_reason::kNotPossible;
         if (needs_ != nullptr && !needs_->goes_out(id)) return order_reason::kNotPossible;
     }
     if (age < r.age_min || (r.age_max != 0 && age > r.age_max)) return order_reason::kInvalidTarget;
@@ -98,9 +100,11 @@ std::uint8_t ConflictSystem::role_answer(const World& world, PersonId id, std::u
         // A role away from home (los que salen, aviso): not with a late
         // pregnancy or a baby at the breast, nor leaving small children alone.
         const bool away = role == war_code::kRoleParty || role == war_code::kRoleRunner;
-        if (away && p.sex == Sex::Female && demography_ != nullptr) {
+        // P1093: the night watch neither (late pregnancy, postpartum, a baby at the breast).
+        const bool night = role == war_code::kRoleLookout;
+        if ((away || night) && p.sex == Sex::Female && demography_ != nullptr) {
             const std::int64_t due = demography_->days_to_birth(id, today);
-            if (due >= 0 && due <= ap.late_pregnancy_days) return kRoleBaby;
+            if (due >= 0 && due <= ap.late_pregnancy_days) return kRoleExpecting;
         }
         const PersonId house = agenda_->household_of(id);
         std::int32_t arms = 0;
@@ -109,7 +113,9 @@ std::uint8_t ConflictSystem::role_answer(const World& world, PersonId id, std::u
             if (house == kNobody || agenda_->household_of(m) != house) continue;
             const Person& q = all[m - 1];
             const std::int64_t age = People::age_years(q, today);
-            if (away && q.mother == id && today - q.birth_day < ap.nursing_days) return kRoleBaby;
+            if ((away || night) && q.mother == id && today - q.birth_day < ap.nursing_days) {
+                return today - q.birth_day < ap.postpartum_days ? kRoleBirth : kRoleBaby;
+            }
             if (m != id && age >= ap.adult_age) ++arms;
             if (age < ap.work_age) ++small;
         }
@@ -152,6 +158,73 @@ OrderResult ConflictSystem::on_role(World& world, const Order& order) {
     return OrderResult::applied();
 }
 
+std::uint8_t ConflictSystem::go_block(const World& world, PersonId id) const {
+    using namespace chase_code;
+    if (id == kNobody || id > world.people().size()) return kGoNotParty;
+    const Person& p = world.people().all()[id - 1];
+    const std::int64_t age = People::age_years(p, world.days_elapsed());
+    const Role& r = neighbours_->war().roles[war_code::kRoleParty];
+    if (p.is_dead() || p.home != settlement_ || p.sex != Sex::Male || age < r.age_min || (r.age_max != 0 && age > r.age_max)) {
+        return kGoNotParty;
+    }
+    if (needs_ != nullptr && !needs_->goes_out(id)) return kGoNotParty;  // a limp never goes (P773)
+    if (wounded(id)) return kGoWounded;
+    if (needs_ != nullptr) {
+        if (needs_->bedridden(id)) return kGoBed;
+        const std::optional<Fixed> level = needs_->morning_level(id);
+        if (level && *level < needs_->data().params.level_exhausted) return kGoTired;
+    }
+    return kGoes;
+}
+
+PersonId ConflictSystem::given_leader(const World& world) const {
+    const std::span<const Person> all = world.people().all();
+    for (const RoleSet& r : roles_) {  // sorted by person: the lowest id first
+        if (r.role == war_code::kRoleLeader && r.person <= all.size() && !all[r.person - 1].is_dead() &&
+            all[r.person - 1].home == settlement_) {
+            return r.person;
+        }
+    }
+    return kNobody;
+}
+
+PersonId ConflictSystem::default_leader(const World& world, PersonId robbed, PersonId exclude) const {
+    if (!defence_on()) return kNobody;
+    const std::span<const Person> all = world.people().all();
+    const std::int64_t today = world.days_elapsed();
+    PersonId best = kNobody;
+    std::int32_t best_hunting = 0;
+    bool best_robbed = false;
+    for (const PersonId id : world.people().living()) {
+        if (id == exclude || all[id - 1].home != settlement_) continue;
+        const std::int64_t age = People::age_years(all[id - 1], today);
+        if (age < kLeaderMin || age > kLeaderMax) continue;
+        const std::uint8_t given = role_given(id);
+        if (given != war_code::kRoles && given != war_code::kRoleParty) continue;
+        if (go_block(world, id) != chase_code::kGoes) continue;
+        const std::int32_t h = skills_ != nullptr ? skills_->level(id, skill_code::kHunting) : 0;
+        const bool r = robbed != kNobody && agenda_ != nullptr && agenda_->household_of(id) == robbed;
+        if (best == kNobody || h > best_hunting || (h == best_hunting && r && !best_robbed)) {
+            best = id;
+            best_hunting = h;
+            best_robbed = r;
+        }
+    }
+    return best;
+}
+
+PersonId ConflictSystem::healer(const World& world) const {
+    const std::span<const Person> all = world.people().all();
+    for (const RoleSet& r : roles_) {
+        if (r.role == war_code::kRoleHealer && r.person <= all.size() && !all[r.person - 1].is_dead() &&
+            all[r.person - 1].home == settlement_) {
+            return r.person;
+        }
+    }
+    const auto p = plan(world);
+    return p[war_code::kRoleHealer].empty() ? kNobody : p[war_code::kRoleHealer].front();
+}
+
 std::array<std::vector<PersonId>, war_code::kRoles> ConflictSystem::plan(const World& world) const {
     std::array<std::vector<PersonId>, war_code::kRoles> out{};
     if (!defence_on()) return out;
@@ -169,15 +242,10 @@ std::array<std::vector<PersonId>, war_code::kRoles> ConflictSystem::plan(const W
     }
     const auto take = [&](PersonId id) { free.erase(std::find(free.begin(), free.end(), id)); };
     const auto hunting = [&](PersonId id) { return skills_ != nullptr ? skills_->level(id, skill_code::kHunting) : 0; };
-    // Quien encabeza: a man of 25-45 who can go, with the most hunting (as the party, P608).
+    // Quien encabeza: the one of the party (P1091: one definition, default_leader).
     if (out[war_code::kRoleLeader].empty()) {
-        PersonId best = kNobody;
-        for (const PersonId id : free) {
-            const std::int64_t age = People::age_years(all[id - 1], today);
-            if (!default_role(world, id, war_code::kRoleParty) || age < kLeaderMin || age > kLeaderMax) continue;
-            if (best == kNobody || hunting(id) > hunting(best)) best = id;
-        }
-        if (best != kNobody) {
+        const PersonId best = default_leader(world, kNobody, kNobody);
+        if (best != kNobody && std::find(free.begin(), free.end(), best) != free.end()) {
             out[war_code::kRoleLeader].push_back(best);
             take(best);
         }

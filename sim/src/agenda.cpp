@@ -2046,6 +2046,8 @@ void AgendaSystem::plan_today(const World& world) {
         const auto sound = [&](PersonId m) {
             const Facts& f = facts[m];
             if (!f.planned || f.age < 12 || plans_[m - 1][kEvening].activity == chase_activity_) return false;
+            // P1093: never a late pregnancy, a postpartum or a baby at the breast (given or not).
+            if (f.near_home_only) return false;
             if (conflicts_->party_slots(m, today) != 0) return false;
             return !(with_needs(m) && (needs_->bedridden(m) || needs_->wounded(m)));
         };

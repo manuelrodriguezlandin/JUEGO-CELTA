@@ -379,6 +379,14 @@ private:
     bool theft_stop(bool forced = false) const;
     std::int64_t step_checked(std::int64_t days);
     void show_theft_stop(std::ostream& out) const;
+    std::string slot_activity_name(PersonId id, std::size_t slot, std::uint8_t activity) const;
+    std::string chase_line(const Event& e, const ConflictSystem& source, const World& w, bool lived) const;
+    mutable bool last_line_yours_ = false;  // the last chase_line was in second person (Una vida, P1099)
+    static std::string reach_words(Fixed reach);
+    std::string strength_words(Fixed ratio) const;
+    std::string go_block_words(PersonId id, std::uint8_t block) const;
+    std::string stop_default_lines(const Chase& c, bool you) const;
+    std::string stop_risk_lines(const Chase& c) const;
     bool forced_stop_ = false;  // the report after a «seguir» stopped by a forced «dejar» (P1084)
     // The parte's line of events 57 and 62-66 (empty: nothing, or said elsewhere).
     std::string war_event_line(const Event& event, const ConflictSystem* from = nullptr, const World* lived = nullptr) const;

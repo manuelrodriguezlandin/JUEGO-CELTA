@@ -201,6 +201,22 @@ std::string TextGame::place_list() const {
     return text;
 }
 
+// P1099 (Iria §20.11.10): the morning of a party that goes out in the
+// afternoon is «Juntar gente» (the core's activity is still perseguir).
+std::string TextGame::slot_activity_name(PersonId id, std::size_t slot, std::uint8_t activity) const {
+    const AgendaData& data = agenda_->data();
+    if (activity >= data.activities.size()) return "nada";
+    if (slot == agenda_code::kMorning && activity == chase_activity() && conflicts_ != nullptr) {
+        for (const Chase& c : conflicts_->chases()) {
+            if (c.theft_day == world_.days_elapsed() && c.delay >= 2 &&
+                std::find(c.members.begin(), c.members.end(), id) != c.members.end()) {
+                return "Juntar gente";
+            }
+        }
+    }
+    return data.activities[activity].name;
+}
+
 bool TextGame::rebuild_copy() {
     const auto start = std::chrono::steady_clock::now();
     if (copy_ == nullptr) {
@@ -500,12 +516,12 @@ void TextGame::show_slot(std::ostream& out) {
             continue;
         }
         with += (shown == 0 ? "" : ", ") + plain_name(id) + " [" + std::to_string(id) + "] (" +
-                data.activities[theirs->activity].name + ")";
+                slot_activity_name(id, slot_, theirs->activity) + ")";
         ++shown;
     }
     if (others > 0) with += " y " + std::to_string(others) + " más";
     out << "Estás " << place_words(mine->place) << (with.empty() ? ", sin nadie de los tuyos" : ", con " + with)
-        << ". Haces: " << lower_first(data.activities[mine->activity].name);
+        << ". Haces: " << lower_first(slot_activity_name(led_, slot_, mine->activity));
     if (mine->secondary != agenda_code::kRest) out << " y, a la vez, " << lower_first(data.activities[mine->secondary].name);
     out << ".\n";
     // The weather of this slot.
@@ -522,7 +538,7 @@ void TextGame::show_slot(std::ostream& out) {
             << place_words(expected->place) << ".\n";
         shown_expected_.push_back(expected->activity);
     } else {
-        out << "Se espera de ti: " << lower_first(data.activities[mine->activity].name) << ".\n";
+        out << "Se espera de ti: " << lower_first(slot_activity_name(led_, slot_, mine->activity)) << ".\n";
         shown_expected_.push_back(mine->activity);
     }
     // P966: at dawn, a promise of today whose task of her house changed since she said yes.
@@ -608,7 +624,7 @@ void TextGame::show_night(std::ostream& out) {
     out << "Hoy has hecho:";
     for (std::size_t s = 0; s < agenda_code::kSlots; ++s) {
         const SlotPlan* p = agenda.plan(led_, s);
-        out << (s == 0 ? " " : " · ") << (p != nullptr ? lower_first(data.activities[p->activity].name) : std::string("nada"));
+        out << (s == 0 ? " " : " · ") << (p != nullptr ? lower_first(slot_activity_name(led_, s, p->activity)) : std::string("nada"));
     }
     out << ".\n";
     const NeedsSystem::PersonNeeds* n = copy_systems_.needs->person(led_);
@@ -646,6 +662,7 @@ void TextGame::show_night(std::ostream& out) {
     // C1 (QA 1 of 3b, P806): the conflicts of the day. Those of her house
     // always and first (with «tu casa»); the others like the castro's news.
     std::vector<std::string> house_lines;
+    std::vector<std::uint8_t> house_rank;
     const auto conflict_kind = [](std::uint32_t kind) {
         return kind == event_kind::kConflictOpened || kind == event_kind::kConflictStep || kind == event_kind::kConflictClosed ||
                kind == event_kind::kCompensationPaid || kind == event_kind::kNeighbourMediation ||
@@ -669,11 +686,15 @@ void TextGame::show_night(std::ostream& out) {
             }
             if (unknown) continue;
         }
-        const std::string line = war_kind(e.kind) ? war_event_line(e, copy_systems_.conflicts, &copy)
-                                                  : conflict_event_line(e, copy_systems_.conflicts, &copy);
+        last_line_yours_ = false;
+        std::string line = war_kind(e.kind) ? war_event_line(e, copy_systems_.conflicts, &copy)
+                                            : conflict_event_line(e, copy_systems_.conflicts, &copy);
+        std::replace(line.begin(), line.end(), '\n', ' ');  // Q16: the fight and «no se dan por pagados», one line
         if (line.empty() || std::find(said.begin(), said.end(), line) != said.end()) continue;
-        // Her house is a party when the line says «tu casa» (conflict_house).
-        const bool ours = line.find("tu casa") != std::string::npos;
+        // Her house is a party when the line says «tu casa» (conflict_house), or
+        // she went with the party or was wounded (second person, P1099).
+        const bool ours = line.find("tu casa") != std::string::npos || (e.kind == event_kind::kChase && last_line_yours_) ||
+                          (e.kind == event_kind::kWound && e.subject == led_);
         const bool here = e.kind == event_kind::kStanceChange ||
                           (e.subject >= 1 && e.subject <= copy.people().size() &&
                            copy.people().all()[e.subject - 1].home == castro_) ||
@@ -683,6 +704,25 @@ void TextGame::show_night(std::ostream& out) {
         if (!ours && !here) continue;
         said.push_back(line);
         (ours ? house_lines : others).push_back(line);
+        if (ours) {
+            // P1099 (§20.6): in order: the theft, the stance, the chase and what
+            // came back, the wounds, and then the claim (or that it ends in nothing).
+            const std::uint8_t rank = e.kind == event_kind::kCattleTheft      ? 0
+                                      : e.kind == event_kind::kStanceChange   ? 1
+                                      : e.kind == event_kind::kChase          ? 2
+                                      : e.kind == event_kind::kWound          ? 3
+                                      : e.kind == event_kind::kConflictOpened ? 4
+                                                                              : 5;
+            house_rank.push_back(rank);
+        }
+    }
+    {
+        std::vector<std::size_t> order(house_lines.size());
+        for (std::size_t i = 0; i < order.size(); ++i) order[i] = i;
+        std::stable_sort(order.begin(), order.end(), [&](std::size_t a, std::size_t b) { return house_rank[a] < house_rank[b]; });
+        std::vector<std::string> sorted;
+        for (const std::size_t i : order) sorted.push_back(house_lines[i]);
+        house_lines = std::move(sorted);
     }
     for (std::size_t i = copy_events_from_; i < events.size(); ++i) {
         const Event& e = events[i];
@@ -1759,7 +1799,7 @@ void TextGame::run(Run how, PersonId whom, std::ostream& out) {
         }
         static constexpr const char* kRainWords[] = {"", ", con orballo", ", con lluvia", ", con lluvia fuerte"};
         out << "  " << kSlotTitle[slot_] << ": "
-            << (mine != nullptr ? lower_first(data.activities[mine->activity].name) + " " +
+            << (mine != nullptr ? lower_first(slot_activity_name(led_, slot_, mine->activity)) + " " +
                                       place_words(mine->place)
                                 : std::string("nada"))
             << leaves << kRainWords[w.rain[slot_]] << (passing.empty() ? ", sin novedad.\n" : with_stop(passing) + "\n");

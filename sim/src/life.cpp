@@ -204,6 +204,8 @@ LifeSystem::LifeSystem(LifeData data, const AgendaSystem* agenda, const Assembly
         act_build_ = act("construir");
         act_carry_ = act("acarrear");
         act_care_ = act("cuidar");
+        act_chase_ = act("perseguir");
+        act_watch_ = act("vigilar_noche");
         place_fields_ = place("campos");
         place_wood_ = place("bosque");
         place_out_ = place("fuera");
@@ -460,6 +462,13 @@ void LifeSystem::draw_approaches(World& world) {
             start[s] = before;
         }
     }
+    // P1099 (§20.6): nobody comes to chat, ask for a hand or tell the evening's
+    // news in a slot she is out with a party or watching at night.
+    std::array<bool, agenda_code::kSlots> busy{};
+    for (std::size_t s = 0; s < agenda_code::kSlots; ++s) {
+        busy[s] = start[s] && start[s]->activity != agenda_code::kNone &&
+                  (start[s]->activity == act_chase_ || start[s]->activity == act_watch_);
+    }
     const Ancestry mine_kin(world.people(), led_, std::min(p.help_kinship, Ancestry::kMaxDepth));
     // Who may ask her for a hand in `slot` (P546): someone at her place with a
     // task of ayuda_actividades (not a combined one), from her house or near
@@ -513,7 +522,7 @@ void LifeSystem::draw_approaches(World& world) {
         for (const std::int8_t s : kSlotsOf[motive]) {
             if (s < 0) break;
             const auto slot = static_cast<std::size_t>(s);
-            if (taken[slot]) continue;
+            if (taken[slot] || busy[slot]) continue;
             std::vector<PersonId> who;
             std::uint8_t detail = 0;
             bool slot_done = false;  // no other slot for this motive today
@@ -593,7 +602,7 @@ void LifeSystem::draw_approaches(World& world) {
     const auto ours = [&](PersonId id) { return house != kNobody && agenda_->household_of(id) == house; };
     std::int32_t house_chats = 0;
     for (std::size_t slot = 0; slot < agenda_code::kSlots && count < p.max_per_day; ++slot) {
-        if (taken[slot]) continue;
+        if (taken[slot] || busy[slot]) continue;
         Rng rng = world.stream(stream_key(16 + slot, led_, today));
         if (!rng.chance(p.chance[approach_code::kChat])) continue;
         if (!start[slot]) continue;
@@ -740,7 +749,8 @@ void LifeSystem::draw_approaches(World& world) {
         ++chats;
     }
     // P949: a day with nothing to decide so far ends with the evening's news.
-    if (evening_on_ && talk_enabled() && start[agenda_code::kEvening] && !day_has_something(world, body_cut)) {
+    if (evening_on_ && talk_enabled() && start[agenda_code::kEvening] && !busy[agenda_code::kEvening] &&
+        !day_has_something(world, body_cut)) {
         draw_evening(world, *start[agenda_code::kEvening], housemates);
     }
     for (const Approach& a : today_) {

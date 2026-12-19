@@ -513,6 +513,8 @@ private:
     std::int64_t answers_day_ = -1;
     std::uint8_t act_reap_ = agenda_code::kNone, act_sow_ = agenda_code::kNone, act_build_ = agenda_code::kNone,
                  act_carry_ = agenda_code::kNone, act_care_ = agenda_code::kNone;
+    // perseguir and vigilar_noche: nobody comes in those slots (P1099).
+    std::uint8_t act_chase_ = agenda_code::kNone, act_watch_ = agenda_code::kNone;
     std::uint8_t place_fields_ = agenda_code::kHome, place_wood_ = agenda_code::kHome,
                  place_out_ = agenda_code::kHome;
 
