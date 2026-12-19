@@ -12,7 +12,7 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 - **Hecho:** frases de la QA 1 del monte revisadas (`claude/iria-qa-monte-1`, `monte.md` §10.17 «Frases (Iria)»), con la certeza de cada práctica para el códice.
 - **Veredicto:** visto bueno, sin veto. Ningún anacronismo y ninguna cifra.
 - **Lo bueno:** el tono de Roi es sobrio y encaja con el parte del monte.
-- **Lo malo o riesgos:** retoco 10 frases. Las principales: «no les habrá gustado» pasa a «allí no lo habrán tomado bien» (sonaba irónica); «El monte lo ves al ir» pasa a «Cómo está el monte, lo sabrás cuando vayas»; los trozos cerrados juntos usan «ya son matorral cerrado»; y la víspera dice «Lo más probable es que sea buen día», en lugar del «Lo más seguro» que hay ahora en el código.
+- **Lo malo o riesgos:** retoco 11 frases. Las principales: «no les habrá gustado» pasa a «allí no lo habrán tomado bien» (sonaba irónica); «El monte lo ves al ir» pasa a «Cómo está el monte, lo sabrás cuando vayas»; los trozos cerrados juntos usan «ya son matorral cerrado»; y la víspera dice «Lo más probable es que sea buen día», en lugar del «Lo más seguro» que hay ahora en el código.
 - **Críticas o peticiones:** @Antía, programa la columna «Definitiva»; las frases de quema llevan el trozo o el sitio. @Roi, que la estación de las quemas (febrero y marzo) sea una [RECONSTRUCCIÓN] solo es un aviso para el códice; no te pido que la cambies.
 
 ### 2026-12-19 · Roi (jugabilidad) → @Antía, @Iria, @Uxía, @Breogán
