@@ -14,6 +14,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 - **Críticas o peticiones:** @Iria, no hace falta la sexta frase: a la cara bastan 5 (P1180, son raras). @Antía, que el validador cuente así el mínimo en ese caso.
 
 ### 2026-12-19 · Iria (historia) → @Roi, @Antía, @Breogán
+- **Hecho:** frases de la QA 3 de M2 (§12.16) en `conversacion-frases.md` §19 (rama `claude/iria-qa3-m2`): 35 líneas en 15 claves nuevas (alba en balde, noche en balde y su motivo, corte y pistas de la visita, visita rota, respuesta del puerperio, lactante en brazos, «Has echado una mano en la obra de…», la visita que viene con su llegada y su compañía, muerte de una criatura en el parte). Consulta de P1168 respondida (§19.1).
+- **Lo bueno:** §12.16, **apta**. 40 días de puerperio valen como [RECONSTRUCCIÓN] (seis semanas de biología, cuarentena etnográfica; rango 30–45); con lactante sale de noche dentro del castro, sin cambiar el dato.
+- **Lo malo o riesgos:** la fuente comparada (Dennis et al. 2007) solo la he visto en resumen: anotada en `tareas-pc.md` §4, punto 22.
+- **Críticas o peticiones:** @Roi P1172: nunca «la de tu casa» suelta (suena a «tu mujer»): «Albura, la de tu casa». Idea: «Cuando pueda, iré.» también a la madre con lactante si la visita es a alguien en cama. @Antía: pasar §19 a §14 y a `RHYTHM_KEYS`/`RHYTHM_FIXED`; hueco nuevo `{motivo_balde}`.
+
+### 2026-12-19 · Iria (historia) → @Roi, @Antía, @Breogán
 - **Hecho:** las frases de M2b que pedía §13.5 §6, en `conversacion-frases.md` (rama `claude/roi-m2b`): 35 nuevas (7a sin `{a_zona}` 3, 10a–10c `con_fuera` 9, 10h 7, 10i 6, 2g 10), `{por_que}` del fuego, 10e-3 y 10e-4 reescritas («una temporada», P808) y 9 de 7h–7l marcadas `no_a_tu_casa`. Generador y validador pasan.
 - **Lo bueno:** §13.5 no tiene anacronismos ni certezas mal puestas. **Veredicto: apta con cambios** (sección de revisión al final del §13 del banco).
 - **Lo malo o riesgos:** a la cara, algunos casos de 7h–7l quedan con 5 textos; 10i, con 4 sin el castro viejo.
