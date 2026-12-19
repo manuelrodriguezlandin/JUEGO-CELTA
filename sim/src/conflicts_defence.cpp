@@ -75,6 +75,14 @@ bool ConflictSystem::healer_in_castro(const World& world) const {
     if (skills_ == nullptr) return false;
     const std::span<const Person> all = world.people().all();
     const std::int32_t level = neighbours_->war().params.infection_heal_level;
+    // Stage 4b (P774): with someone given the role of quien cura, it is their curar.
+    bool given = false;
+    for (const RoleSet& r : roles_) {
+        if (r.role != war_code::kRoleHealer || all[r.person - 1].is_dead() || all[r.person - 1].home != settlement_) continue;
+        given = true;
+        if (!wounded(r.person) && skills_->level(r.person, skill_code::kHealing) >= level) return true;
+    }
+    if (given) return false;
     for (const PersonId id : world.people().living()) {
         if (all[id - 1].home == settlement_ && !wounded(id) && skills_->level(id, skill_code::kHealing) >= level) {
             return true;
@@ -171,6 +179,7 @@ void ConflictSystem::pick_party(const World& world, Chase& chase) const {
         if (h == robbed && assembly_ != nullptr) robbed_head = assembly_->head_of(world, members, today);
     }
     struct Candidate {
+        std::uint8_t other_role = 0;  // stage 4b: given a role other than los que salen (goes after)
         std::uint8_t group = 2;
         std::int32_t hunting = 0;
         PersonId id = kNobody;
@@ -190,12 +199,14 @@ void ConflictSystem::pick_party(const World& world, Chase& chase) const {
             const Person& p = all[id - 1];
             const std::int64_t age = People::age_years(p, today);
             if (p.sex != Sex::Male || age < kMenMin || age > kMenMax || wounded(id)) continue;
-            if (needs_ != nullptr && needs_->bedridden(id)) continue;
+            if (needs_ != nullptr && (needs_->bedridden(id) || !needs_->goes_out(id))) continue;  // a limp never goes (P773)
             if (needs_ != nullptr) {
                 const std::optional<Fixed> level = needs_->morning_level(id);
                 if (level && *level < rested) continue;
             }
             Candidate c;
+            const std::uint8_t given = roles_.empty() ? war_code::kRoles : role_given(id);
+            c.other_role = given < war_code::kRoles && given != war_code::kRoleParty ? 1 : 0;
             c.group = group;
             c.hunting = skills_ != nullptr ? skills_->level(id, skill_code::kHunting) : 0;
             c.id = id;
@@ -204,6 +215,7 @@ void ConflictSystem::pick_party(const World& world, Chase& chase) const {
         }
     }
     std::sort(candidates.begin(), candidates.end(), [](const Candidate& a, const Candidate& b) {
+        if (a.other_role != b.other_role) return a.other_role < b.other_role;
         if (a.group != b.group) return a.group < b.group;
         if (a.hunting != b.hunting) return a.hunting > b.hunting;
         return a.id < b.id;
@@ -252,6 +264,14 @@ void ConflictSystem::pick_party(const World& world, Chase& chase) const {
     if (std::find(chase.members.begin(), chase.members.end(), chase.leader) == chase.members.end()) {
         chase.members.back() = chase.leader;
     }
+    // W12 (stage 4b): who asked to go and was told yes goes too.
+    for (const PartyAsk& a : asks_) {
+        if (a.theft_day == chase.theft_day && a.origin == chase.origin && static_cast<std::int32_t>(chase.members.size()) < w.party_max &&
+            std::find(chase.members.begin(), chase.members.end(), a.who) == chase.members.end() &&
+            !world.people().all()[a.who - 1].is_dead()) {
+            chase.members.push_back(a.who);
+        }
+    }
     const Neighbour& n = neighbours_->neighbours().neighbours[chase.neighbour];
     const std::int32_t minutes = (n.walk_min + n.walk_max) / 2;
     chase.delay = static_cast<std::uint8_t>((chase.heard ? 0 : 1) + (chase.mode == chase_code::kGather ? w.gather_delay : 0));
@@ -283,6 +303,7 @@ void ConflictSystem::plan_chases(World& world) {
         c.thieves = std::max<std::uint8_t>(1, v.thieves);
         c.heard = v.heard;
         pick_party(world, c);
+        ask_to_go(world, c);  // W12 (stage 4b)
         // P769: with the warning at night and a party going, «En peligro» from now.
         if (c.heard && c.mode != chase_code::kLeave && c.members.size() >= 2) {
             world.record_event(event_kind::kStanceChange, settlement_, war_code::kDanger,
@@ -293,6 +314,7 @@ void ConflictSystem::plan_chases(World& world) {
 }
 
 OrderResult ConflictSystem::on_order(World& world, const Order& order) {
+    if (order.kind == order_kind::kRole) return on_role(world, order);
     if (order.kind != order_kind::kChase && order.kind != order_kind::kEncounter) return OrderResult::not_mine();
     if (!defence_on()) return OrderResult::rejected(order_reason::kNotPossible);
     const std::int64_t today = world.days_elapsed();
@@ -373,6 +395,7 @@ void ConflictSystem::resolve_chases(World& world) {
         if (chase.theft_day == today - 1) resolve(world, chase);
     }
     std::erase_if(chases_, [today](const Chase& c) { return c.theft_day < today; });
+    std::erase_if(asks_, [today](const PartyAsk& a) { return a.theft_day < today; });
     std::erase_if(open_, [this](std::uint32_t id) { return !conflicts_[id - 1].open(); });
 }
 

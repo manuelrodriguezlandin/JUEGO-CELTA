@@ -1109,7 +1109,10 @@ void ConflictSystem::on_day(World& world) {
     // §18.9: the leaving announced, on the first day of a season (after M3).
     season_warnings(world);
     // Stage 4a: tonight's thefts against us, the party of tomorrow.
-    if (defence_on()) plan_chases(world);
+    if (defence_on()) {
+        prune_plan(world);  // stage 4b: the roles of whoever died or left
+        plan_chases(world);
+    }
     refresh_open(today);
     refresh_aside(world);
 }
@@ -2312,6 +2315,21 @@ std::uint64_t ConflictSystem::state_hash() const noexcept {
             for (const PersonId q : w.others) h = hash_mix(h, q);
         }
     }
+    // Stage 4b, only with roles given or someone who asked to go.
+    if (plan_state()) {
+        h = hash_mix(h, 0x4B4BULL);
+        h = hash_mix(h, roles_.size());
+        for (const RoleSet& r : roles_) {
+            h = hash_mix(h, r.person);
+            h = hash_mix(h, r.role);
+        }
+        h = hash_mix(h, asks_.size());
+        for (const PartyAsk& a : asks_) {
+            h = hash_mix(h, static_cast<std::uint64_t>(a.theft_day));
+            h = hash_mix(h, static_cast<std::uint64_t>(a.origin));
+            h = hash_mix(h, a.who);
+        }
+    }
     return h;
 }
 
@@ -2443,7 +2461,8 @@ void ConflictSystem::save(Writer& out) const {
     }
     // The third part (stage 4a, ADR 0063 §16): only when it says something
     // (or the fourth follows it).
-    const bool warned = warning_count_ > 0;  // the fifth part follows the third and the fourth
+    const bool planned = plan_state();  // the sixth part (4b) follows the third, the fourth and the fifth
+    const bool warned = warning_count_ > 0 || planned;  // the fifth part follows the third and the fourth
     const bool qa = qa_state() || warned;
     if (!defence_state() && !qa) return;
     std::uint32_t n_marked = 0;
@@ -2541,6 +2560,19 @@ void ConflictSystem::save(Writer& out) const {
             for (const PersonId q : *list) out.u32(q);
         }
     }
+    // The sixth part (stage 4b): the roles given and who asked to go.
+    if (!planned) return;
+    out.u32(static_cast<std::uint32_t>(roles_.size()));
+    for (const RoleSet& r : roles_) {
+        out.u32(r.person);
+        out.u8(r.role);
+    }
+    out.u32(static_cast<std::uint32_t>(asks_.size()));
+    for (const PartyAsk& a : asks_) {
+        out.i64(a.theft_day);
+        out.i64(a.origin);
+        out.u32(a.who);
+    }
 }
 
 bool ConflictSystem::defence_state() const noexcept {
@@ -2567,6 +2599,8 @@ bool ConflictSystem::load(Reader& in) {
         rearm_.clear();
         warnings_.clear();
         warning_count_ = 0;
+        roles_.clear();
+        asks_.clear();
         conflicts_.clear();
         open_.clear();
         grudges_.clear();
@@ -2963,7 +2997,10 @@ bool ConflictSystem::load(Reader& in) {
     if (!in.at_end()) {
         warning_count = in.u32();
         const std::uint32_t n = in.u32();
-        if (!in.ok() || warning_count == 0 || n > warning_count || n > 4096 || n > in.remaining() / 37) return false;
+        // No warning yet only before the sixth part (stage 4b).
+        if (!in.ok() || (warning_count == 0 && in.at_end()) || n > warning_count || n > 4096 || n > in.remaining() / 37) {
+            return false;
+        }
         warnings.resize(n);
         std::uint32_t last = 0;
         for (LeaveWarning& w : warnings) {
@@ -2992,7 +3029,39 @@ bool ConflictSystem::load(Reader& in) {
             }
         }
     }
+    // The sixth part (stage 4b); a block of before ends before it.
+    std::vector<RoleSet> roles;
+    std::vector<PartyAsk> asks;
+    if (!in.at_end()) {
+        const std::uint32_t n_roles = in.u32();
+        if (!in.ok() || n_roles > kMaxPeople || n_roles > in.remaining() / 5) return false;
+        roles.resize(n_roles);
+        for (std::size_t i = 0; i < roles.size(); ++i) {
+            roles[i].person = in.u32();
+            roles[i].role = in.u8();
+            if (!in.ok() || roles[i].person == kNobody || roles[i].person > kMaxPeople || roles[i].role >= war_code::kRoles ||
+                (i > 0 && roles[i - 1].person >= roles[i].person)) {
+                return false;
+            }
+        }
+        const std::uint32_t n_asks = in.u32();
+        if (!in.ok() || n_asks > chases.size() || n_asks > in.remaining() / 20) return false;
+        asks.resize(n_asks);
+        for (PartyAsk& a : asks) {
+            a.theft_day = in.i64();
+            a.origin = in.i64();
+            a.who = in.u32();
+            if (!in.ok() || a.who == kNobody || a.who > kMaxPeople ||
+                std::none_of(chases.begin(), chases.end(),
+                             [&](const Chase& c) { return c.theft_day == a.theft_day && c.origin == a.origin; })) {
+                return false;
+            }
+        }
+        if (roles.empty() && asks.empty()) return false;  // written only when there is something
+    }
     if (!in.ok() || !in.at_end()) return false;
+    roles_ = std::move(roles);
+    asks_ = std::move(asks);
     warnings_ = std::move(warnings);
     warning_count_ = warning_count;
     build_slots_ = std::move(build_slots);

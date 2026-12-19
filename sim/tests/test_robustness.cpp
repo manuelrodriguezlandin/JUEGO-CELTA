@@ -1201,10 +1201,11 @@ namespace {
 
 // With the neighbours (B and C, and A) or only the causes inside (3b), the
 // last with a house set aside and a boundary marked.
-void corrupt_conflict_blocks(bool neighbours, bool defence = false) {
+void corrupt_conflict_blocks(bool neighbours, bool defence = false, bool plan = false) {
     FoundingOptions options;
     options.neighbours = neighbours;
     options.conflicts = true;
+    options.prestige = plan;
     FoundingSetup setup = create_founding(9, from_bce(300), GALSIM_DATA_DIR, options);
     REQUIRE_MESSAGE(setup, setup.error);
     REQUIRE(setup.conflicts != nullptr);
@@ -1247,6 +1248,28 @@ void corrupt_conflict_blocks(bool neighbours, bool defence = false) {
         chased = chased || !setup.conflicts->chases().empty();
     }
     if (defence) REQUIRE(!setup.needs->wounds().empty());
+    if (plan) {
+        // Stage 4b: a sequel (the needs' block after the wounds) and a role
+        // given (the conflicts' sixth part).
+        PersonId man = kNobody;
+        for (const PersonId id : original.people().living()) {
+            const Person& p = original.people().all()[id - 1];
+            const std::int64_t age = People::age_years(p, original.days_elapsed());
+            if (p.home == setup.founded && p.sex == Sex::Male && age >= 16 && age <= 45 && man == kNobody) man = id;
+        }
+        REQUIRE(man != kNobody);
+        setup.needs->add_sequel_for_test(man, war_code::kLame);
+        REQUIRE(setup.prestige->set_test_rank(setup.founded, prestige_code::kFollowed, 60));
+        OrderRequest o;
+        o.day = original.days_elapsed() + 1;
+        o.kind = order_kind::kRole;
+        o.target = man;
+        o.params[0] = war_code::kRoleLookout;
+        REQUIRE(original.submit_order(o) != kNoOrder);
+        original.step_days(1);
+        REQUIRE(!setup.conflicts->roles_given().empty());
+        REQUIRE(!setup.needs->sequels().empty());
+    }
     REQUIRE(setup.conflicts->has_state());
     CHECK(open());
     if (!neighbours) CHECK(!setup.conflicts->leave_warnings().empty());  // the fifth part in the save
@@ -1311,6 +1334,10 @@ TEST_CASE("Corrupt conflict blocks with the causes inside are rejected or still 
 
 TEST_CASE("Corrupt wounds and chases of stage 4a are rejected or still run (ADR 0063 §16)") {
     corrupt_conflict_blocks(true, true);
+}
+
+TEST_CASE("Corrupt sequels and roles of stage 4b are rejected or still run (ADR 0063 §16.2)") {
+    corrupt_conflict_blocks(true, true, true);
 }
 
 TEST_CASE("Corrupt life blocks of Una vida are rejected or still run (ADR 0053)") {

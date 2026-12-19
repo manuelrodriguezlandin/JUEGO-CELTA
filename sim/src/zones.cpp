@@ -1010,8 +1010,13 @@ void ZonesSystem::on_day(World& world) {
             const bool same = plans[other]->place == plan.place;
             const std::int32_t trips = s == 0 ? (same ? 1 : 2) : (same ? 1 : 2);
             const std::int32_t minutes = agenda_->slot_minutes(s, month);
+            // Stage 4b (P773): a limp walks slower and works less where it is
+            // on its feet and carrying (needs' sequels; 1 without them).
+            const bool sequel = needs_ != nullptr && !needs_->sequels().empty() && needs_->sequels_of(id) != 0;
+            if (sequel) walk = static_cast<std::int32_t>((Fixed::from_int(walk) * needs_->sequel_walk(id)).round_int());
             const std::int32_t walked = std::min(minutes, walk * trips);
-            const std::int32_t effective = minutes - walked;
+            std::int32_t effective = minutes - walked;
+            if (sequel) effective = static_cast<std::int32_t>((Fixed::from_int(effective) * needs_->sequel_work(id, plan.activity)).floor_int());
             if (kind == kWood && errand == nullptr && agenda_->wood_runner(id)) {
                 c->run_minutes += minutes;
                 ++c->run_slots;

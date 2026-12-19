@@ -495,6 +495,7 @@ Fixed daily_hazard(Fixed total, std::int32_t days) noexcept {
 
 // Stream ids of the health: a fixed tag, the person and the day. Never renumber.
 constexpr std::uint64_t kHealthTag = 0x484C5448ULL;  // "HLTH"
+constexpr std::uint64_t kSequelTag = 0x5345514CULL;  // "SEQL": the sequel of a wound when it heals (stage 4b)
 
 constexpr std::string_view kForestPlace = "bosque";
 
@@ -621,6 +622,117 @@ Fixed NeedsSystem::wound_factor(PersonId id) const noexcept {
     return conflicts_->war()->wounds[w->type].work;
 }
 
+// ------------------------------------------------------------------ sequels (stage 4b)
+
+void NeedsSystem::add_sequels(PersonId id, std::uint8_t mask) {
+    auto it = std::lower_bound(sequels_.begin(), sequels_.end(), id,
+                               [](const SequelState& q, PersonId p) { return q.person < p; });
+    if (it != sequels_.end() && it->person == id) {
+        it->mask = static_cast<std::uint8_t>(it->mask | mask);
+    } else {
+        sequels_.insert(it, SequelState{id, mask});
+    }
+}
+
+void NeedsSystem::add_sequel_for_test(PersonId id, std::uint8_t code) {
+    if (id != kNobody && code < war_code::kSequels) add_sequels(id, static_cast<std::uint8_t>(1U << code));
+}
+
+std::uint8_t NeedsSystem::sequels_of(PersonId id) const noexcept {
+    if (sequels_.empty()) return 0;
+    const auto it = std::lower_bound(sequels_.begin(), sequels_.end(), id,
+                                     [](const SequelState& q, PersonId p) { return q.person < p; });
+    return it != sequels_.end() && it->person == id ? it->mask : 0;
+}
+
+const NeedsSystem::SequelTable& NeedsSystem::sequel_table() const noexcept {
+    if (sequel_table_.ready) return sequel_table_;
+    const WarData* war = conflicts_ != nullptr ? conflicts_->war() : nullptr;
+    if (war == nullptr || agenda_ == nullptr) return sequel_table_;  // stays not ready: every factor is 1
+    const AgendaData& ad = agenda_->data();
+    for (std::size_t k = 0; k < war_code::kSequels; ++k) {
+        for (const std::string& id : war->sequels[k].activities) {
+            for (std::size_t a = 0; a < ad.activities.size() && a < 64; ++a) {
+                if (ad.activities[a].id == id) sequel_table_.activities[k] |= std::uint64_t{1} << a;
+            }
+        }
+    }
+    sequel_table_.war = war;
+    sequel_table_.ready = true;
+    return sequel_table_;
+}
+
+Fixed NeedsSystem::sequel_work(PersonId id, std::uint8_t activity) const noexcept {
+    const std::uint8_t mask = sequels_of(id);
+    if (mask == 0 || activity >= 64) return Fixed::one();
+    const SequelTable& t = sequel_table();
+    if (!t.ready) return Fixed::one();
+    Fixed f = Fixed::one();
+    for (std::size_t k = 0; k < war_code::kSequels; ++k) {
+        if ((mask >> k & 1U) != 0 && (t.activities[k] >> activity & 1U) != 0) f = f * t.war->sequels[k].work;
+    }
+    return f;
+}
+
+std::int32_t NeedsSystem::sequel_quality(PersonId id, std::uint8_t activity) const noexcept {
+    const std::uint8_t mask = sequels_of(id);
+    if (mask == 0 || activity >= 64) return 0;
+    const SequelTable& t = sequel_table();
+    if (!t.ready) return 0;
+    std::int32_t grades = 0;
+    for (std::size_t k = 0; k < war_code::kSequels; ++k) {
+        if ((mask >> k & 1U) != 0 && (t.activities[k] >> activity & 1U) != 0) grades += t.war->sequels[k].quality;
+    }
+    return grades;
+}
+
+Fixed NeedsSystem::sequel_agenda(PersonId id, std::uint8_t activity) const noexcept {
+    const std::uint8_t mask = sequels_of(id);
+    if (mask == 0 || activity >= 64) return Fixed::one();
+    const SequelTable& t = sequel_table();
+    if (!t.ready) return Fixed::one();
+    Fixed f = Fixed::one();
+    for (std::size_t k = 0; k < war_code::kSequels; ++k) {
+        if ((mask >> k & 1U) != 0 && (t.activities[k] >> activity & 1U) != 0) f = f * t.war->sequels[k].agenda_weight;
+    }
+    return f;
+}
+
+Fixed NeedsSystem::sequel_walk(PersonId id) const noexcept {
+    const std::uint8_t mask = sequels_of(id);
+    if (mask == 0) return Fixed::one();
+    const SequelTable& t = sequel_table();
+    if (!t.ready) return Fixed::one();
+    Fixed f = Fixed::one();
+    for (std::size_t k = 0; k < war_code::kSequels; ++k) {
+        if ((mask >> k & 1U) != 0) f = f * t.war->sequels[k].walk;
+    }
+    return f;
+}
+
+Fixed NeedsSystem::sequel_scalar(PersonId id, bool chest) const noexcept {
+    const std::uint8_t mask = sequels_of(id);
+    if (mask == 0) return Fixed::one();
+    const SequelTable& t = sequel_table();
+    if (!t.ready) return Fixed::one();
+    Fixed f = Fixed::one();
+    for (std::size_t k = 0; k < war_code::kSequels; ++k) {
+        if ((mask >> k & 1U) != 0) f = f * (chest ? t.war->sequels[k].chest : t.war->sequels[k].rest_cost);
+    }
+    return f;
+}
+
+bool NeedsSystem::goes_out(PersonId id) const noexcept {
+    const std::uint8_t mask = sequels_of(id);
+    if (mask == 0) return true;
+    const SequelTable& t = sequel_table();
+    if (!t.ready) return true;
+    for (std::size_t k = 0; k < war_code::kSequels; ++k) {
+        if ((mask >> k & 1U) != 0 && !t.war->sequels[k].goes_out) return false;
+    }
+    return true;
+}
+
 Fixed NeedsSystem::work_factor_today(const World& world, PersonId id, std::size_t slot) const noexcept {
     if (person(id) == nullptr) return wound_factor(id);
     return factor_for(level_today(world, id, slot)) * wound_factor(id);
@@ -632,12 +744,32 @@ void NeedsSystem::take_wounds(World& world) {
     if (wounds_.empty() && (conflicts_ == nullptr || conflicts_->wounds().empty())) return;
     const std::int64_t today = world.days_elapsed();
     const std::span<const Person> all = world.people().all();
+    const WarData* war = conflicts_ != nullptr ? conflicts_->war() : nullptr;
     for (WoundState& w : wounds_) {
         --w.days;
         w.bed_days = std::max(0, w.bed_days - 1);
         if (w.days <= 0 && !all[w.person - 1].is_dead()) {
+            // Stage 4b (P666, P773): the sequel is drawn when it heals, for
+            // ever; a cut or a stab always leaves its scar.
+            std::uint8_t gained = 0;
+            if (war != nullptr) {
+                const Wound& kind = war->wounds[w.type];
+                const Fixed share = w.infected ? kind.sequel_infected : kind.sequel;
+                if (share > Fixed::zero() && kind.sequel_count > 0) {
+                    Rng rng = world.stream(hash_mix(hash_mix(hash_mix(kHashSeed, kSequelTag), w.person),
+                                                    static_cast<std::uint64_t>(today)));
+                    if (rng.chance(share)) {
+                        const std::int64_t pick = rng.uniform_int(0, kind.sequel_count - 1);
+                        gained = static_cast<std::uint8_t>(1U << kind.sequels[static_cast<std::size_t>(pick)]);
+                    }
+                }
+                if (kind.scar) gained = static_cast<std::uint8_t>(gained | (1U << war_code::kScar));
+            }
+            const bool lasting = (gained & ~(1U << war_code::kScar)) != 0;
             world.record_event(event_kind::kWound, w.person, 0,
-                               chase_code::wound_value(w.type, chase_code::kPhaseCured, w.conflict, false));
+                               chase_code::wound_value(w.type, lasting ? chase_code::kPhaseSequel : chase_code::kPhaseCured,
+                                                       w.conflict, false, gained));
+            if (gained != 0) add_sequels(w.person, gained);
         }
     }
     std::erase_if(wounds_, [&](const WoundState& w) { return w.days <= 0 || all[w.person - 1].is_dead(); });
@@ -701,6 +833,8 @@ Fixed NeedsSystem::run_day(const World& world, PersonId id, Fixed level, std::si
     const Fixed hundred = Fixed::from_int(100);
     const bool heat = until > agenda_code::kAfternoon && heat_today;
     bool reaps = false;
+    // Stage 4b: a weak chest tires more in the hard tasks.
+    const Fixed chest_cost = sequels_.empty() ? Fixed::one() : sequel_scalar(id, false);
     for (std::size_t s = 0; s < until && s < agenda_code::kSlots; ++s) {
         const SlotPlan* plan = agenda_->plan(id, s);
         if (plan == nullptr || plan->activity >= data_.hardness.size()) continue;
@@ -713,6 +847,7 @@ Fixed NeedsSystem::run_day(const World& world, PersonId id, Fixed level, std::si
                 data_.hardness[plan->activity] >= p.heat_hardness_min) {
                 cost = cost * p.heat_cost;
             }
+            if (chest_cost != Fixed::one() && data_.hardness[plan->activity] >= p.heat_hardness_min) cost = cost * chest_cost;
             level = level - (minor ? cost * p.minor_cost : cost);
             reaps = reaps || (s != agenda_code::kEvening && plan->activity == reap_activity_);
         }
@@ -956,6 +1091,10 @@ Fixed NeedsSystem::work_factor(const World& world, PersonId id, std::size_t slot
     if (n->health == kCough) f = f * data_.params.cough_factor;
     if (n->health == kConvalescent) f = f * data_.params.convalescent_factor;
     if (!wounds_.empty()) f = f * wound_factor(id);
+    // Stage 4b: a lasting sequel in the activities it touches.
+    if (!sequels_.empty() && slot < agenda_code::kSlots && agenda_ != nullptr) {
+        if (const SlotPlan* plan = agenda_->plan(id, slot); plan != nullptr) f = f * sequel_work(id, plan->activity);
+    }
     // Out with fever or the mal de pecho, against the advice (§31): half.
     if (slot < agenda_code::kSlots && bedridden(id) && out_of_bed(id)) f = f * Fixed::lit(0.5);
     return f;
@@ -964,9 +1103,17 @@ Fixed NeedsSystem::work_factor(const World& world, PersonId id, std::size_t slot
 std::int32_t NeedsSystem::quality_penalty(const World& world, PersonId id, std::size_t slot) const noexcept {
     if (person(id) == nullptr) return 0;
     const Fixed level = level_at(world, id, slot);
-    if (level < data_.params.level_exhausted) return data_.params.grades_exhausted;
-    if (level < data_.params.level_very) return data_.params.grades_very;
-    return 0;
+    std::int32_t grades = 0;
+    if (level < data_.params.level_exhausted) {
+        grades = data_.params.grades_exhausted;
+    } else if (level < data_.params.level_very) {
+        grades = data_.params.grades_very;
+    }
+    // Stage 4b: a clumsy hand loses a grade more in the crafts of the hand.
+    if (!sequels_.empty() && slot < agenda_code::kSlots && agenda_ != nullptr) {
+        if (const SlotPlan* plan = agenda_->plan(id, slot); plan != nullptr) grades += sequel_quality(id, plan->activity);
+    }
+    return grades;
 }
 
 Fixed NeedsSystem::accident_risk(const World& world, PersonId id, std::size_t slot) const noexcept {
@@ -1164,6 +1311,7 @@ Fixed NeedsSystem::complication(const World& world, PersonId id, const PersonNee
         }
     }
     if (n.evening_level < p.level_exhausted) comp = comp * p.comp_exhausted;
+    if (!sequels_.empty()) comp = comp * sequel_scalar(id, true);  // stage 4b: a weak chest
     const std::int32_t mean_days = std::max(1, (p.fever_days_min + p.fever_days_max) / 2);
     return daily_hazard(std::min(comp, Fixed::one()), mean_days);
 }
@@ -1424,6 +1572,14 @@ std::uint64_t NeedsSystem::state_hash() const noexcept {
             h = hash_mix(h, w.conflict);
         }
     }
+    // Stage 4b: the lasting sequels, only when there are.
+    if (!sequels_.empty()) {
+        h = hash_mix(h, sequels_.size());
+        for (const SequelState& q : sequels_) {
+            h = hash_mix(h, q.person);
+            h = hash_mix(h, q.mask);
+        }
+    }
     return h;
 }
 
@@ -1461,8 +1617,10 @@ void NeedsSystem::save(Writer& out) const {
         out.u8(n.cared);
         out.i32(n.weather_mood);
     }
-    // Stage 4a: the wounds, only when there are (a block of before ends here).
-    if (wounds_.empty()) return;
+    // Stage 4a: the wounds, only when there are (a block of before ends
+    // here); stage 4b: then the sequels, only when there are (with them, the
+    // count of the wounds may be 0).
+    if (wounds_.empty() && sequels_.empty()) return;
     out.u32(static_cast<std::uint32_t>(wounds_.size()));
     for (const WoundState& w : wounds_) {
         out.u32(w.person);
@@ -1471,6 +1629,12 @@ void NeedsSystem::save(Writer& out) const {
         out.i32(w.bed_days);
         out.boolean(w.infected);
         out.u32(w.conflict);
+    }
+    if (sequels_.empty()) return;
+    out.u32(static_cast<std::uint32_t>(sequels_.size()));
+    for (const SequelState& q : sequels_) {
+        out.u32(q.person);
+        out.u8(q.mask);
     }
 }
 
@@ -1488,6 +1652,7 @@ bool NeedsSystem::load(Reader& in) {
         people_.clear();
         dying_.clear();
         wounds_.clear();
+        sequels_.clear();
         return true;
     }
     const std::uint8_t version = in.u8();
@@ -1555,9 +1720,11 @@ bool NeedsSystem::load(Reader& in) {
     }
     if (!in.ok()) return false;
     std::vector<WoundState> wounds;
+    std::vector<SequelState> sequels;
     if (!in.at_end()) {
         const std::uint32_t n_wounds = in.u32();
-        if (!in.ok() || n_wounds == 0 || n_wounds > size || n_wounds > in.remaining() / 18) return false;
+        // 0 wounds only before the sequels (stage 4b).
+        if (!in.ok() || (n_wounds == 0 && in.at_end()) || n_wounds > size || n_wounds > in.remaining() / 18) return false;
         wounds.resize(n_wounds);
         for (WoundState& w : wounds) {
             w.person = in.u32();
@@ -1572,11 +1739,26 @@ bool NeedsSystem::load(Reader& in) {
                 return false;
             }
         }
-        if (!in.at_end()) return false;
+        if (!in.at_end()) {
+            const std::uint32_t n_sequels = in.u32();
+            if (!in.ok() || n_sequels == 0 || n_sequels > size || n_sequels > in.remaining() / 5) return false;
+            sequels.resize(n_sequels);
+            for (SequelState& q : sequels) {
+                q.person = in.u32();
+                q.mask = in.u8();
+                if (!in.ok() || q.person == kNobody || q.person > size || q.mask == 0 ||
+                    q.mask >= (1U << war_code::kSequels) ||
+                    (&q != &sequels.front() && (&q - 1)->person >= q.person)) {
+                    return false;
+                }
+            }
+            if (!in.at_end()) return false;
+        }
     }
     settlements_ = std::move(settlements);
     people_ = std::move(people);
     wounds_ = std::move(wounds);
+    sequels_ = std::move(sequels);
     dying_.clear();
     for (std::size_t i = 0; i < people_.size(); ++i) {
         if ((people_[i].flags & kDying) != 0) dying_.push_back(static_cast<PersonId>(i + 1));

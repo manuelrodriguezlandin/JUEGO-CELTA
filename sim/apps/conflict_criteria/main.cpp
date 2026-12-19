@@ -2,7 +2,7 @@
 // §12, guerra.md §11). Stage 2: the neighbours' cattle thefts; stage 3a: the
 // claim (the conflicts of the thefts, on unless --sin-conflictos).
 //
-//   galsim_conflict_criteria [--semillas N] [--anios Y] [--comprobar] [--detalle SEMILLA] [--sin-conflictos]
+//   galsim_conflict_criteria [--semillas N] [--anios Y] [--comprobar] [--detalle SEMILLA] [--sin-conflictos] [--datos DIR]
 //
 // Every seed is played twice from the same founding with the neighbours on:
 // «Tranquilos» all the game and «Atentos» all the game (test hook until order
@@ -53,6 +53,11 @@
 //    automated player keeps «Atentos» all the game (order 800): -1 a house and
 //    week from day 31 without a motive, back to 0 with each motive, and
 //    «Atentos sola» never costs.
+//  - Stage 4b (ADR 0063 §16.6): W12 a woman or someone of 14-15 goes with a
+//    party without a player (event 66): at most 1 every 10 years, and some
+//    in the run; W16 the living with a lasting sequel (not the scar), sampled
+//    each year and scaled to a castro of 50: mean 0.5-1.5, no game above 5
+//    at once (judged with --anios 50).
 //  With --anios above 10 (P920), CF2, CF25, CF27 and W10 are shown without a
 //  verdict (calibrated for the first decade) and CF23 is judged with <= 35 %.
 //  - QA 1 of 3b (ADR 0063 §18.3; P800-P805), with and without the neighbours
@@ -220,6 +225,15 @@ struct Count {
     std::int64_t qc1_warn_bad = 0;            // QC1: gone by the warning without its warning or with the ladder closed
     std::int64_t qc1_warn_unripe = 0;         // QC1: a warning without the ripe ladder or in the first year
     std::vector<std::int64_t> qc2b_warn_gaps; // days from the last step of the ladder to the leaving (the warning's way)
+    // Stage 4b (ADR 0063 §16.6): W12 asking to go, W16 the living with a sequel.
+    std::int64_t asks = 0;                    // events 66
+    std::int64_t asks_yes = 0;                // a woman or someone of 14-15 went with the party
+    std::int64_t sequel_samples = 0;          // castro-years sampled (each year)
+    std::int64_t sequel_living = 0;           // sum of the living with a lasting sequel (not the scar)
+    std::int64_t sequel_people = 0;           // sum of the living of the castro, same samples
+    std::int64_t sequel_worst = 0;            // the most at once in a game
+    std::int64_t sequels_new = 0;             // wounds healed with a lasting sequel (event 57, phase 3)
+    std::int64_t cured = 0;                   // wounds healed (phases 2 and 3)
 };
 
 // Stage 4a: the chase, the clash and the deaths, read from the log.
@@ -585,12 +599,13 @@ std::int64_t castro_heads(const World& world, const FoodSystem& food, Settlement
 }
 
 bool g_conflicts = true;
+std::string g_data = GALSIM_DATA_DIR;  // --datos DIR: a copy of data/ to try values (W12, P775)
 
 bool play(std::uint64_t seed, std::int32_t years, bool alert, Count& c, bool detail, bool neighbours = true) {
     FoundingOptions options;
     options.neighbours = neighbours;
     options.conflicts = g_conflicts;
-    FoundingSetup setup = create_founding(seed, from_bce(300), GALSIM_DATA_DIR, options);
+    FoundingSetup setup = create_founding(seed, from_bce(300), g_data, options);
     if (!setup || setup.neighbours == nullptr || (neighbours && !setup.neighbours->enabled())) {
         std::fprintf(stderr, "semilla %llu: %s\n", static_cast<unsigned long long>(seed), setup.error.c_str());
         return false;
@@ -610,12 +625,27 @@ bool play(std::uint64_t seed, std::int32_t years, bool alert, Count& c, bool det
     const bool inside = setup.conflicts != nullptr && setup.conflicts->enabled();
     const bool defence = setup.conflicts != nullptr && setup.conflicts->defence_on();
     std::int64_t person_years = 0;
+    std::int64_t game_worst_sequel = 0;
     const FoodParams& fp = setup.food->data().params;
     for (std::int32_t y = 0; y <= years; ++y) {
         bool hungry_year = false;
         const std::int64_t year_start = world.days_elapsed();
         if (y < years) {
             for (const PersonId id : world.people().living()) person_years += world.people().all()[id - 1].home == setup.founded ? 1 : 0;
+        }
+        if (defence && !alert && y > 0 && setup.needs != nullptr) {
+            // W16: the living of the castro with a lasting sequel (the scar does not count), each year.
+            std::int64_t with = 0;
+            std::int64_t people = 0;
+            for (const PersonId id : world.people().living()) {
+                if (world.people().all()[id - 1].home != setup.founded) continue;
+                ++people;
+                with += (setup.needs->sequels_of(id) & ~(1U << war_code::kScar)) != 0 ? 1 : 0;
+            }
+            c.sequel_living += with;
+            c.sequel_people += people;
+            ++c.sequel_samples;
+            game_worst_sequel = std::max(game_worst_sequel, with);
         }
         if (y % 10 == 0 && y / 10 < static_cast<std::int32_t>(c.herd.size())) {
             c.herd[static_cast<std::size_t>(y / 10)] += castro_heads(world, *setup.food, setup.founded);
@@ -726,6 +756,26 @@ bool play(std::uint64_t seed, std::int32_t years, bool alert, Count& c, bool det
                         e.subject, v.cattle, v.sheep, v.goats, v.heard ? ", los oyeron" : "", v.thieves);
         }
     }
+    if (defence && !alert) {
+        c.sequel_worst = std::max(c.sequel_worst, game_worst_sequel);
+        for (const Event& e : world.events().between(start + 1, world.days_elapsed())) {
+            if (e.kind == event_kind::kAskToGo) {
+                ++c.asks;
+                c.asks_yes += chase_code::ask_answer_of(e.value) == chase_code::kAskYes ? 1 : 0;
+                if (detail) {
+                    const Date d = date_from_days(world.config().start_year, e.day);
+                    std::printf("  %s: %u pide ir con la partida de %u: %s (%d ‰)\n", format_date_es(d).c_str(), e.subject,
+                                e.object, chase_code::ask_answer_of(e.value) == chase_code::kAskYes ? "sí" : "no",
+                                chase_code::ask_permille_of(e.value));
+                }
+            }
+            if (e.kind == event_kind::kWound && e.subject != 0) {
+                const std::uint8_t phase = chase_code::wound_phase_of(e.value);
+                c.cured += phase == chase_code::kPhaseCured || phase == chase_code::kPhaseSequel ? 1 : 0;
+                c.sequels_new += phase == chase_code::kPhaseSequel ? 1 : 0;
+            }
+        }
+    }
     if (defence) {
         const std::int64_t violent = count_defence(world, *setup.conflicts, setup.founded, start, c);
         c.person_years += person_years;
@@ -781,7 +831,7 @@ bool play_at2(std::uint64_t seed, std::int32_t years, At2& r) {
     FoundingOptions options;
     options.neighbours = true;
     options.conflicts = g_conflicts;
-    FoundingSetup setup = create_founding(seed, from_bce(300), GALSIM_DATA_DIR, options);
+    FoundingSetup setup = create_founding(seed, from_bce(300), g_data, options);
     if (!setup || !setup.neighbours->enabled()) return false;
     World& world = *setup.world;
     OrderRequest o;
@@ -842,12 +892,14 @@ int main(int argc, char** argv) {
             detail = std::atoll(argv[++i]);
         } else if (a == "--sin-conflictos") {
             g_conflicts = false;
+        } else if (a == "--datos" && i + 1 < argc) {
+            g_data = argv[++i];
         } else if (a == "--largas" && more) {
             long_seeds = std::atoll(argv[++i]);
         } else if (a == "--anios-largas" && more) {
             long_years = std::atoi(argv[++i]);
         } else {
-            std::fprintf(stderr, "uso: galsim_conflict_criteria [--semillas N] [--anios Y] [--comprobar] [--detalle SEMILLA] [--sin-conflictos] [--largas N] [--anios-largas Y]\n");
+            std::fprintf(stderr, "uso: galsim_conflict_criteria [--semillas N] [--anios Y] [--comprobar] [--detalle SEMILLA] [--sin-conflictos] [--largas N] [--anios-largas Y] [--datos DIR]\n");
             return 2;
         }
     }
@@ -1177,6 +1229,22 @@ int main(int argc, char** argv) {
                     static_cast<long long>(at2.windows), static_cast<long long>(at2.at_ten), static_cast<long long>(at2.wrong),
                     static_cast<long long>(calm.auto_cost_days));
     }
+    // Stage 4b (ADR 0063 §16.6).
+    double w12_decade = 0, w16_mean = 0, w16_50 = 0;
+    if (g_conflicts) {
+        w12_decade = 10.0 * per_year(calm.asks_yes, calm.years);
+        w16_mean = calm.sequel_samples > 0 ? static_cast<double>(calm.sequel_living) / static_cast<double>(calm.sequel_samples) : 0.0;
+        // W16 is for a castro of 50: the mean scaled by the castro's mean size.
+        const double size = calm.sequel_samples > 0 ? static_cast<double>(calm.sequel_people) / static_cast<double>(calm.sequel_samples) : 0.0;
+        w16_50 = size > 0 ? w16_mean * 50.0 / size : 0.0;
+        std::printf("\nEtapa 4b · lo que queda en el cuerpo:\n");
+        std::printf("  W12 piden ir sin jugador %lld veces; van %lld (%.3f cada 10 años; <= 1, y alguna)\n",
+                    static_cast<long long>(calm.asks), static_cast<long long>(calm.asks_yes), w12_decade);
+        std::printf("  W16 vivos con secuela a la vez: %.2f (castro de %.1f de media), %.2f en un castro de 50 (0,5–1,5); la peor "
+                    "partida %lld a la vez (<= 5); heridas curadas %lld, con secuela %lld\n",
+                    w16_mean, size, w16_50, static_cast<long long>(calm.sequel_worst), static_cast<long long>(calm.cured),
+                    static_cast<long long>(calm.sequels_new));
+    }
     if (!check) return 0;
     bool ok = true;
     const auto verdict = [&ok](const char* name, bool pass) {
@@ -1258,6 +1326,14 @@ int main(int argc, char** argv) {
         judged("W10 se cede antes de la mitad (>= 78 %, P917)", w10 >= 78.0);
         verdict("W14 «ya» con aviso, comarca (40–70 %)", w14 >= 40 && w14 <= 70);
         verdict("AT1 coste de estar atentos", at1_days >= 20 && at1_days <= 70 && at1_danger <= 3 && at1_milk <= 1.5);
+        verdict("W12 piden ir sin jugador (<= 1 cada 10 años; alguna en la tanda)", w12_decade <= 1.0 && calm.asks_yes >= 1);
+        if (years >= 50) {
+            verdict("W16 vivos con secuela (media 0,5–1,5 en un castro de 50; ninguna partida con más de 5)",
+                    w16_50 >= 0.5 && w16_50 <= 1.5 && calm.sequel_worst <= 5);
+        } else {
+            std::printf("W16 vivos con secuela: %s (se juzga con --anios 50)\n",
+                        w16_50 >= 0.5 && w16_50 <= 1.5 && calm.sequel_worst <= 5 ? "cumpliría" : "no cumpliría");
+        }
         verdict("AT2 coste de confianza de Atentos sin motivo", at2.wrong == 0 && at2.windows > 0 && at2.at_ten == at2.windows &&
                                                                  calm.auto_cost_days == 0);
     }

@@ -443,6 +443,12 @@ inline constexpr std::uint8_t kBlow = 0;
 inline constexpr std::uint8_t kCut = 1;
 inline constexpr std::uint8_t kStab = 2;
 inline constexpr std::uint8_t kWounds = 3;
+// Lasting sequels (stage 4b; ADR 0063 §16.2.1, P666, P773): a mask by person.
+inline constexpr std::uint8_t kLame = 0;
+inline constexpr std::uint8_t kClumsyHand = 1;
+inline constexpr std::uint8_t kWeakChest = 2;
+inline constexpr std::uint8_t kScar = 3;
+inline constexpr std::uint8_t kSequels = 4;
 // Delivery ("entrega").
 inline constexpr std::uint8_t kG1 = 1;
 inline constexpr std::uint8_t kG3 = 3;
@@ -453,6 +459,8 @@ inline constexpr std::array<std::string_view, war_code::kStances> kStanceIds = {
 inline constexpr std::array<std::string_view, war_code::kRoles> kRoleIds = {
     "los_que_salen", "puerta", "vigias", "guarda_ganado", "refugio", "cura", "aviso", "encabeza"};
 inline constexpr std::array<std::string_view, war_code::kWounds> kWoundIds = {"golpe", "corte", "pinchazo"};
+inline constexpr std::array<std::string_view, war_code::kSequels> kSequelIds = {"cojera", "mano_torpe", "pecho_flojo",
+                                                                               "cicatriz"};
 
 struct Stance {
     std::int32_t detection = 0;  // points added to the detection of a theft
@@ -486,6 +494,27 @@ struct Wound {
     Fixed infection_days = Fixed::one();  // stage 4a: 1.5 for the stab (P780)
     std::int32_t infection_bed_days = 0;
     Fixed sequel_infected;
+    // Stage 4b: the sequels drawn at equal shares when one is left
+    // ("secuelas"), and whether it always leaves a scar ("cicatriz").
+    std::array<std::uint8_t, 3> sequels{};
+    std::uint8_t sequel_count = 0;
+    bool scar = false;
+};
+
+// A lasting sequel (stage 4b, guerra.md §7.1.1): its work factor in its
+// activities (ids of actividades.json, resolved by whoever reads them), the
+// walk multiplier, the quality grades lost, the rest cost multiplier of the
+// hard tasks, the mal de pecho multiplier, whether the person can go with
+// the party, and the weight the agenda gives to its activities.
+struct Sequel {
+    Fixed work = Fixed::one();
+    std::vector<std::string> activities;
+    Fixed walk = Fixed::one();
+    std::int32_t quality = 0;
+    Fixed rest_cost = Fixed::one();
+    Fixed chest = Fixed::one();
+    bool goes_out = true;
+    Fixed agenda_weight = Fixed::one();
 };
 
 struct WarParams {
@@ -576,6 +605,7 @@ struct WarData {
     std::array<Stance, war_code::kStances> stances{};
     std::array<Role, war_code::kRoles> roles{};
     std::array<Wound, war_code::kWounds> wounds{};
+    std::array<Sequel, war_code::kSequels> sequels{};
     WarParams params;
     std::uint64_t fingerprint = 0;
 };
