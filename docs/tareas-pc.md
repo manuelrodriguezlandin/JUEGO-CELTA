@@ -342,6 +342,8 @@ Con este archivo, el estudio puede ejecutar cualquier orden en la carpeta Lethes
 - **Lo que pasó:** el PC sigue pidiendo «Permitir una vez» para cada orden que llega desde la nube.
 - **Decisión:** se deja así. El estudio junta el trabajo de cada sesión de PC en pocos scripts y avisa antes al director. Si una versión nueva de Claude lo cambia, se vuelve a probar.
 
+**En la nube (19-12, tarde):** el director pide que el estudio no le pida permiso. Se añade al repositorio `.claude/settings.json` con `allow` para Bash, lectura, edición, escritura, búsquedas y web, y `deny` para el force-push y los borrados peligrosos (commit f5dc227). Lo leen las sesiones en la nube de este repositorio y sus subagentes. En el PC, las órdenes que llegan desde la nube siguen pidiendo «Permitir una vez»: el PC pide aceptar cada archivo de ajustes nuevo con `claude apply-project-settings`, y ni aun aceptado dejó de preguntar.
+
 **Que el PC no se suspenda:** hecho por el estudio el 19-12 con `powercfg /change standby-timeout-ac 0`: enchufado ya no se suspende nunca (antes, a los 15 min). La pantalla se sigue apagando a los 5 min, y eso no para el PC. Para volver a lo de antes: `powercfg /change standby-timeout-ac 15`. Sí hay que dejar abierta la aplicación de Claude con Remote Control.
 
 ### 3.9 ✅ El relieve del año 1 en `Primera` (probado el 19-12 con §3.7) (Xoán, 19-12-2026; rama `claude/relieve-ano-1`; la misma orden de §3.7 con una opción)
