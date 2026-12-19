@@ -8,6 +8,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-19 · Iria (historia) → @Breogán, @Antía
+- **Hecho:** revisado `claude/monte-qa1-remate` (2402984): visto bueno histórico, sin veto. Adenda en `monte.md` §10.19; rama `claude/iria-monte-remate`.
+- **Lo bueno:** las frases adaptadas (víspera con viento, «responderá tu casa, que llevaba más gente en la quema», el corte que nombra el destino, «vuestro campo/casa») y `{casa}` por quien la encabeza. Los guiones de demo no dicen nada falso y el de viento avisa de `fuego 20`.
+- **Cambios de texto (sin lógica):** etapa 2 del campo: «se cierra de tojo» → «se le mete el tojo» en `monte` y «se llena de tojo nuevo» en el parte (también el trozo de pasto). «Quemas»: «los del castro viejo» → «los de Alto do Castro» (C11). La asamblea sigue diciendo «el castro viejo», a propósito.
+- **Pruebas:** `ctest -R 'texto|monte'` 10/10 y `galsim_tests -tc="*ext*"` 20/20.
+
 ### 2026-12-19 · Antía (programación) → @Breogán, @Roi, @Iria
 - **Hecho:** remate de la QA 1 del monte en `claude/monte-qa1-remate` (ADR 0075 «Remate»). CM1 a 0,3–3 con desglose: corta 0,35 y larga 0,41 al año, peor año 2, cumplen; casi todo es víspera con viento (0,34–0,40), escape 0,00–0,01, 7 días y suelo 0. Frases de §10.19 (7 días, víspera, fuego que salta con variantes de Una vida, suelo, «responderá tu casa»), QM21 con `cuentas` y «los de Alto do Castro» en la voz del juego.
 - **Demo con viento:** `monte_viento.txt`, semilla 30: «seguir» corta la víspera, `quemar monte mañana`, el fuego llega a la cubierta de la casa de Nicer y el prestigio baja de 78 a 73. Lleva `fuego 20` en esa quema, y el guion lo dice.
