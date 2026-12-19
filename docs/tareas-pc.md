@@ -264,6 +264,36 @@ Si ya está compilado: añade `-SinCompilar`. Para mirar más tiempo antes de qu
 | Sin CSV o sin captura | Apunta los FPS que se vieron en pantalla; repite con `-SinCompilar -SegundosJuego 300` |
 | La cámara mira al cielo o se mete en el monte | Apunta lo que se ve; el ángulo sale de `ViewerOffsetCm` del actor |
 
+**Prueba en el PC del 19-12 (cfac934, `-Relieve ano1`): ERROR, y arreglo de Antía (rama `claude/unreal-comarca-arreglo`).**
+- **Lo que pasó:** el relieve fino se importó bien a la primera, pero el veredicto fue ERROR por dos cosas:
+  - la comarca salió partida en dos mallas, `Tierra` y `Mar`, y el script solo miró `Tierra`;
+  - los rayos chocaron 5,4 m por debajo del relieve en la croa y 3 m en Alto do Castro.
+- **Causa de las dos mallas (confirmada):** el importador de la 5.9 hace una malla por cada grupo `g` del OBJ. Los límites de `Tierra` del registro son, al centímetro, los de los triángulos de tierra del anillo (Z mínima −42 018 cm); lo más bajo (−52 188 cm) es el mar. El Unreal falso de la nube reproduce el registro del PC byte a byte (10 708 052 bytes, mismos límites).
+- **Causa de los rayos (probable, por confirmar en el PC):**
+  - No es la comarca: con el ERROR de los límites su actor no llegó a ponerse, y el anillo tiene el hueco (0 triángulos sobre la croa y sobre Alto do Castro).
+  - El rayo dio, por tanto, en la colisión del propio relieve fino, que no coincide con su malla. Ya pasaba en la prueba de §3.6: +92 cm entonces y −540 cm ahora.
+  - Lo más probable es Nanite, que la 5.9 enciende al importar: con Nanite, la colisión compleja se hace con la malla simplificada de respaldo, que rebaja las cimas.
+- **Arreglo:**
+  - El OBJ de la comarca ya no lleva grupos `g`, solo `usemtl`: una sola malla con dos ranuras.
+  - Si aun así sale partida, se usan todas las mallas: cada una con su actor sin colisión, `Mar` entera con `M_Mar`, y los límites se comprueban sobre la unión.
+  - Nanite apagado en `SM_Castrolandin` y en la comarca, antes de poner la colisión.
+  - Cada rayo dice en el registro qué actor, componente y malla tocó.
+  - Si la comarca conserva la colisión, el veredicto es ERROR.
+- **Probado con el Unreal falso**, ampliado con lo del PC (mallas por `g` o por `usemtl`, Nanite encendido de serie con la colisión 5,4 m más baja, Nanite que no se deja apagar, una malla vieja con colisión debajo, el anillo sin hueco y la colisión que no se quita). Resultados:
+  - el código viejo da el ERROR del PC;
+  - el nuevo da OK en todos los casos salvo dos, que dan ERROR y dicen por qué: Nanite que no se apaga y colisión que no se quita.
+
+**En el PC: una sola orden** (PowerShell, en `C:\Users\javie\Desktop\Lethes`, con la rama `claude/unreal-comarca-arreglo` ya bajada; solo cambia Python, así que no compila; unos 6 minutos):
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1 -SinCompilar -Jugar -Relieve ano1 -Modo commandlet -Minutos 6 -SegundosJuego 60
+```
+**Qué buscar** en `game\Saved\Logs\Primera_commandlet.log`:
+- `Primera: SM_Castrolandin: Nanite ON after the import`. Si dice `off`, Nanite no era la causa: entonces mira la línea de los rayos.
+- `Primera: comarca: 1 mesh(es), bounds …, expected …`, con las dos ternas iguales; o bien `2 mesh(es)`, si el importador también parte por `usemtl` (vale igual).
+- `Primera: castrolandin: ray … (diff …), hit Lethes_Relieve_Castrolandin / … / SM_Castrolandin`, con la diferencia por debajo de 100 cm. Si el rayo da en otro actor, su nombre dice cuál sobra.
+- La línea verde, `PRIMERA: OK … colision compleja (Nanite quitado); comarca 177928 triangulos (ranuras Tierra/Mar, mar en 1; sin colision) …`, y después `JUEGO: OK` con el tiempo de fotograma. Sin Nanite, el relieve fino son 510 000 triángulos normales; en §3.6 el fotograma era de 4,40 ms. Si sube más de 1 ms, apúntalo.
+- En `/Game/Terreno/Relieve` quedan `Tierra` y `Mar` de esta prueba. No estorban (ningún actor los usa) y se pueden borrar a mano cuando se quiera.
+
 ### 3.8 ⏳ Que el PC no pida permiso por cada orden del estudio (el director, 2 minutos; 19-12-2026)
 El director dio permiso para todo el 19-12 («os doy todos los permisos, no necesitáis que apruebe nada»). El PC no deja que la sesión de la nube cambie sus ajustes de Claude Code, así que este archivo tiene que crearlo el director en el PC:
 1. Abre el **Bloc de notas**.

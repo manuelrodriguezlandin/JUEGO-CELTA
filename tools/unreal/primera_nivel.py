@@ -19,14 +19,19 @@ What it does, in order (it can be run again: it replaces what it made the time b
    rings around the crop for the convention learnt in 2 and it is imported once as
    /Game/Terreno/Relieve/SM_Comarca; its slots get M_Relieve (land, "Tierra") and M_Mar (sea, "Mar"),
    and it has no collision (nobody walks out of the crop and the ground rays stay on the fine
-   relief). A failure here still saves the level, but the verdict is ERROR;
+   relief). If the importer still splits it (UE 5.9 made "Tierra" and "Mar" from the old "g"
+   groups), every mesh gets its actor and the bounds are checked on their union. Nanite is turned
+   off on both reliefs: with it, complex collision comes from the simplified fallback mesh and the
+   rays met the croa 5.4 m low (PC, 19-12). A failure here still saves the level, but the verdict
+   is ERROR;
 5. sun (DirectionalLight), SkyAtmosphere, SkyLight (real-time capture) and ExponentialHeightFog,
    thin enough to see 60 km (density 0.004, height falloff 0.1, grey-blue inscattering and a warm
    glow towards the sun);
 6. the GalSimTestActor on the croa (the game mode only spawns one when the level has none) and a
    PlayerStart where the actor puts the camera: 212 m to the north-west, 40 m up, about 10.7
    degrees down so the horizon is in the first frame;
-7. a vertical ray at Castrolandin and Alto do Castro against the altitudes of the heightmap;
+7. a vertical ray at Castrolandin and Alto do Castro against the altitudes of the heightmap (the
+   log says which actor, component and mesh each ray hit);
 8. saves the level and the assets, and writes one line: "PRIMERA: OK ..." or "PRIMERA: ERROR ...".
 
 Which relief (environment variable LETHES_RELIEVE, primera.ps1 -Relieve): "actual" (default), the
@@ -211,7 +216,8 @@ def store_mapping(mapping):
         json.dump(mapping.to_json(), f, indent=2)
 
 
-def import_obj(path, name=rc.MESH_NAME):
+def import_obj(path, name=rc.MESH_NAME, many=False):
+    """Import an OBJ; the StaticMesh (many=False) or every StaticMesh it gave (many=True)."""
     task = unreal.AssetImportTask()
     task.set_editor_property("filename", path)
     task.set_editor_property("destination_path", MESH_DIR)
@@ -230,16 +236,55 @@ def import_obj(path, name=rc.MESH_NAME):
         # Some importers do not fill the list: look in the folder, preferring the expected name.
         for p in unreal.EditorAssetLibrary.list_assets(MESH_DIR, True, False):
             asset = unreal.load_asset(str(p))
-            # Not the other relief of this folder; the expected name first.
-            others = {rc.MESH_NAME, rl.MESH_NAME} - {name}
+            # Not the other relief of this folder nor what an old split import left; expected name first.
+            others = ({rc.MESH_NAME, rl.MESH_NAME} | set(rl.GROUPS)) - {name}
             if isinstance(asset, unreal.StaticMesh) and asset.get_name() not in others:
                 meshes.append(asset)
         meshes.sort(key=lambda m: m.get_name() != name)
     if not meshes:
         raise Failure("the import of %s produced no StaticMesh (paths: %s)" % (path, paths))
+    if many:
+        if len(meshes) > 1:
+            warn("the import gave %d meshes (%s): all of them are used" % (
+                len(meshes), ", ".join(m.get_name() for m in meshes)))
+        return meshes
     if len(meshes) > 1:
         warn("the import gave %d meshes; using %s" % (len(meshes), meshes[0].get_path_name()))
     return meshes[0]
+
+
+def union_bounds(meshes):
+    boxes = [mesh_bounds(m) for m in meshes]
+    return [(min(b[k][0] for b in boxes), max(b[k][1] for b in boxes)) for k in range(3)]
+
+
+def nanite_off(mesh, what):
+    """Turn Nanite off on an imported mesh; returns "no", "quitado" or "?" for the verdict line.
+
+    With Nanite, complex collision (the ground rays, people's feet) is built from the simplified
+    fallback mesh, not from the triangles of the relief: on the croa a summit comes out metres low.
+    """
+    try:
+        settings = mesh.get_editor_property("nanite_settings")
+    except Exception as error:  # noqa: BLE001 - engines without Nanite
+        log("%s: no nanite_settings (%s)" % (what, error))
+        return "no"
+    try:
+        was = bool(settings.get_editor_property("enabled"))
+    except Exception as error:  # noqa: BLE001
+        warn("%s: nanite_settings.enabled not readable (%s)" % (what, error))
+        return "?"
+    log("%s: Nanite %s after the import" % (what, "ON" if was else "off"))
+    if not was:
+        return "no"
+    try:
+        settings.set_editor_property("enabled", False)
+        mesh.set_editor_property("nanite_settings", settings)
+        unreal.EditorAssetLibrary.save_loaded_asset(mesh, False)
+    except Exception as error:  # noqa: BLE001
+        warn("%s: Nanite could not be turned off (%s)" % (what, error))
+        return "SIGUE"
+    return "quitado"
 
 
 def mesh_bounds(mesh):
@@ -419,20 +464,24 @@ def import_comarca(relief, mapping):
     ring.write_obj(obj, mapping)
     log("comarca: %s (%d bytes, %d triangles), written for: %s" % (obj, os.path.getsize(obj), len(ring.tris),
                                                                   mapping.describe()))
-    mesh = import_obj(obj, rl.MESH_NAME)
-    observed = mesh_bounds(mesh)
+    meshes = import_obj(obj, rl.MESH_NAME, many=True)
+    for mesh in meshes:
+        log("comarca: %s bounds %s" % (mesh.get_path_name(), [tuple(round(v) for v in b) for b in mesh_bounds(mesh)]))
+    # The importer may split the OBJ (one mesh per group or per material): the ring is their union.
+    observed = union_bounds(meshes)
     expected = ring.expected_bounds()
-    log("comarca: %s bounds %s, expected %s" % (mesh.get_path_name(),
-                                               [tuple(round(v) for v in b) for b in observed],
-                                               [tuple(round(v) for v in b) for b in expected]))
+    log("comarca: %d mesh(es), bounds %s, expected %s" % (len(meshes),
+                                                       [tuple(round(v) for v in b) for b in observed],
+                                                       [tuple(round(v) for v in b) for b in expected]))
     if not rc.bounds_match(observed, expected, FAR_BOUNDS_TOLERANCE_CM):
         raise Failure("comarca: the import does not have the bounds of the ring (the importer moved the "
                       "pivot or read the file with another convention): %s" % observed)
-    return mesh, ring
+    return meshes, ring
 
 
 def no_collision_asset(mesh):
     """No collision data for SM_Comarca: complex collision on 178 000 triangles is only cooking time."""
+    nanite_off(mesh, "comarca " + mesh.get_name())
     try:
         body = mesh.get_editor_property("body_setup")
         if body is not None:
@@ -484,22 +533,46 @@ def assign_far_materials(mesh, component, land, sea):
     return "ranuras %s, mar en %s" % ("/".join(names), ",".join(str(i) for i in sea_slots))
 
 
-def place_comarca(actors, mesh, land, sea):
-    actor = spawn(actors, unreal.StaticMeshActor, (0.0, 0.0, 0.0), "Lethes_Relieve_Comarca")
-    component = actor.get_component_by_class(unreal.StaticMeshComponent)
-    component.set_static_mesh(mesh)
-    slots = assign_far_materials(mesh, component, land, sea)
-    collision = "sin colision"
-    try:
-        component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
-    except Exception as error:  # noqa: BLE001
-        warn("comarca: set_collision_enabled failed (%s)" % error)
-        collision = "colision SIN QUITAR"
+def no_collision(component, what):
+    """NoCollision on the component; True if it took (read back when the engine lets us)."""
+    ok = True
     try:
         component.set_collision_profile_name("NoCollision")
     except Exception as error:  # noqa: BLE001
-        warn("comarca: set_collision_profile_name failed (%s)" % error)
-    return slots, collision
+        warn("%s: set_collision_profile_name failed (%s)" % (what, error))
+    try:
+        component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+    except Exception as error:  # noqa: BLE001
+        warn("%s: set_collision_enabled failed (%s)" % (what, error))
+        ok = False
+    try:
+        now = component.get_collision_enabled()
+        if now != unreal.CollisionEnabled.NO_COLLISION:
+            warn("%s: collision is still %s" % (what, now))
+            ok = False
+    except Exception:  # noqa: BLE001 - not readable in this version: trust the setter
+        pass
+    return ok
+
+
+def place_comarca(actors, meshes, land, sea):
+    """One actor per mesh of the import (normally one); a mesh called Mar is all sea."""
+    reports, collision = [], "sin colision"
+    for k, mesh in enumerate(meshes):
+        label = "Lethes_Relieve_Comarca" + ("" if k == 0 else "_" + mesh.get_name())
+        actor = spawn(actors, unreal.StaticMeshActor, (0.0, 0.0, 0.0), label)
+        component = actor.get_component_by_class(unreal.StaticMeshComponent)
+        component.set_static_mesh(mesh)
+        if len(meshes) > 1 and is_sea_slot(mesh.get_name()):
+            for i in range(max(1, len(slot_names(mesh, component)))):
+                if sea is not None:
+                    component.set_material(i, sea)
+            reports.append("%s mar" % mesh.get_name())
+        else:
+            reports.append(assign_far_materials(mesh, component, land, sea))
+        if not no_collision(component, "comarca " + mesh.get_name()):
+            collision = "colision SIN QUITAR"
+    return "; ".join(reports) if len(meshes) == 1 else "%d mallas: %s" % (len(meshes), ", ".join(reports)), collision
 
 
 # --- level ----------------------------------------------------------------------------------------
@@ -612,12 +685,46 @@ def check_rays(world, relief):
             report.append("%s sin lectura" % key)
             continue
         diff = where.z - expected
-        log("%s: ray %.0f cm, mesh %.0f cm, MDT05 %.0f cm (diff %.0f cm)" % (key, where.z, expected,
-                                                                           site["z_mdt05_m"] * 100.0, diff))
+        log("%s: ray %.0f cm, mesh %.0f cm, MDT05 %.0f cm (diff %.0f cm), hit %s" % (
+            key, where.z, expected, site["z_mdt05_m"] * 100.0, diff, hit_what(hit, fields)))
         report.append("%s %.0f cm" % (key, where.z))
         if abs(diff) > RAY_TOLERANCE_CM:
             problems.append("%s: the ray hits at %.0f cm, the relief is at %.0f cm" % (key, where.z, expected))
     return problems, report
+
+
+def hit_what(hit, fields):
+    """"actor label / component / mesh" of a HitResult, or "?" (to tell which surface the ray met)."""
+    actor = component = None
+    for name in ("actor", "hit_actor"):
+        try:
+            actor = hit.get_editor_property(name) or actor
+        except Exception:  # noqa: BLE001
+            pass
+    for name in ("component", "hit_component"):
+        try:
+            component = hit.get_editor_property(name) or component
+        except Exception:  # noqa: BLE001
+            pass
+    for f in fields:
+        if actor is None and isinstance(f, unreal.Actor):
+            actor = f
+        if component is None and isinstance(f, unreal.ActorComponent):
+            component = f
+    parts = []
+    try:
+        parts.append(actor.get_actor_label() if actor is not None else "?")
+    except Exception:  # noqa: BLE001
+        parts.append(str(actor))
+    if component is not None:
+        try:
+            parts.append(component.get_name())
+            mesh = component.get_editor_property("static_mesh")
+            if mesh is not None:
+                parts.append(mesh.get_name())
+        except Exception:  # noqa: BLE001
+            pass
+    return " / ".join(parts)
 
 
 def save_level(world):
@@ -646,12 +753,14 @@ def main():
     clear_previous(actors)
 
     mesh, mapping, faces_checked = import_relief(relief)
+    nanite = nanite_off(mesh, rc.MESH_NAME)
     collision = configure_mesh(mesh)
     material = make_material()
-    far, far_error = None, None
+    far, far_error, sea, problems_before = None, None, None, []
     try:
         far, ring = import_comarca(relief, mapping)
-        no_collision_asset(far)
+        for part in far:
+            no_collision_asset(part)
         sea = make_sea_material()
     except Failure as error:
         far_error = str(error)
@@ -665,20 +774,23 @@ def main():
     if far is not None:
         slots, far_collision = place_comarca(actors, far, material, sea)
         far_report = "comarca %d triangulos (%s; %s)" % (len(ring.tris), slots, far_collision)
+        if far_collision != "sin colision":
+            problems_before.append("comarca: the far relief keeps its collision")
     actor_z = relief.max_height_cm(ACTOR_RADIUS_M) + ACTOR_CLEARANCE_CM
     pitch = place_actor(actors, actor_z, relief_note)
     problems, rays = check_rays(world, relief)
+    problems = problems_before + problems
     save_level(world)
     unreal.EditorAssetLibrary.save_directory(MESH_DIR, True, True)
     if far_error:
         problems.append(far_error + " (el nivel se ha guardado con el relieve fino)")
     if problems:
         raise Failure("; ".join(problems))
-    unreal.log("PRIMERA: OK nivel %s guardado; relieve %s, %d x %d vertices cada %d m (%s); caras %s; colision %s; "
+    unreal.log("PRIMERA: OK nivel %s guardado; relieve %s, %d x %d vertices cada %d m (%s); caras %s; colision %s (Nanite %s); "
                "%s; %s; camara %.1f grados; GalSimTestActor en Z %.0f cm (croa %.0f cm); rayos: %s" % (
                    LEVEL, relief_key, relief.n, relief.n, relief.sample * relief.pixel_cm / 100, mapping.describe(),
                    "comprobadas" if faces_checked else "SIN COMPROBAR (material a dos caras)",
-                   "compleja" if collision else "NINGUNA", far_report, fog, pitch, actor_z,
+                   "compleja" if collision else "NINGUNA", nanite, far_report, fog, pitch, actor_z,
                    relief.meta["sites"]["castrolandin"]["unreal_cm"][2], ", ".join(rays)))
 
 

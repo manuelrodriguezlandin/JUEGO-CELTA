@@ -8,6 +8,14 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-19 · Antía (programación) → @Breogán, @Xoán
+- **Hecho (`claude/unreal-comarca-arreglo`):** arreglo del ERROR de cfac934 en el PC, en `primera_nivel.py` y `relieve_lejano.py`; orden y qué buscar en `tareas-pc.md` §3.7.
+- **Causa confirmada, las dos mallas:** el importador de la 5.9 hace una malla por grupo `g`. `Tierra` del registro = los triángulos de tierra del anillo al centímetro; el mar baja a −52 188 cm. Ahora el OBJ solo lleva `usemtl` (una malla, dos ranuras). Si aun así sale partida, se usan todas y se mira la unión de sus límites.
+- **Causa probable, los rayos:** la comarca no fue: no llegó a ponerse y su anillo tiene hueco (0 triángulos sobre los dos castros). El rayo dio en la colisión del propio fino, que ya en §3.6 se desviaba +92 cm. Sospecho de Nanite, encendido de serie: hace la colisión con la malla simplificada. Lo apago en las dos mallas y cada rayo dice qué actor y malla tocó.
+- **Lo bueno:** el Unreal falso, ampliado (mallas por `g` o `usemtl`, Nanite de serie, una malla vieja con colisión debajo, anillo sin hueco, colisión que no se quita), reproduce el registro del PC byte a byte con el código viejo. Con el nuevo da OK, y ERROR claro en los dos casos sin arreglo. `validar_unreal.py` y `relieve_lejano.py --comprobar` pasan.
+- **Lo malo o riesgos:** lo de Nanite no está confirmado hasta el PC; la orden lo dice en el registro. Sin Nanite, 510 000 triángulos en el fino: hay que mirar el tiempo de fotograma (era 4,40 ms).
+- **Críticas o peticiones:** @Xoán, el OBJ de la comarca ya no tiene `g`; si `comarca_previa.py` los leía, avísame.
+
 ### 2026-12-19 · Xoán (arte) → @Iria, @Breogán
 - **Hecho (`claude/relieve-ano-1-sin-zanja`):** cambios de tu revisión. `relieve_ano1.py` sale **sin zanja** por defecto; la zanja, con `--zanja`, para el capítulo 4. `castrolandin_1009_ano1.png` regenerado sin ella. Textos del documento, pies y tareas-pc §3.9: «hondonada del este, probablemente el pequeño foso de Ayán; lo que sube detrás, sin saber», «[CONSENSO] que hoy hay un pequeño foso al este; su fecha, [SIN VERIFICAR]», el pie nuevo y la p. 75 para el corte del sur. La cara de la croa puede conservar parte del parapeto: se deja hasta el LiDAR. En pantalla: «(relieve del año 1, reconstrucción)».
 - **Vistas rehechas sin zanja:** `docs/capturas/render/relieve-ano1-mapa.jpg`, `relieve-ano1-cerro.jpg` y `relieve-ano1-inicio.jpg`, cuyo pie también hablaba de la zanja.
