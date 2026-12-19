@@ -94,6 +94,13 @@ struct LarderParams {
     std::int32_t arrow_min_days = 3;   // flecha_minimo_dias
     std::int32_t history_days = 56;    // historia_dias
     std::int32_t warn_days = 30;       // aviso_dias
+    // E2a (economia.md §16.2): kilos of each class and of the acorns, only to show them.
+    std::int32_t kcal_kg_spelt = 3380;    // kcal_por_kg_escanda
+    std::int32_t kcal_kg_barley = 3540;   // kcal_por_kg_cebada
+    std::int32_t kcal_kg_millet = 3780;   // kcal_por_kg_mijo
+    std::int32_t kcal_kg_foxtail = 3310;  // kcal_por_kg_panizo
+    std::int32_t kcal_kg_bean = 3410;     // kcal_por_kg_habas
+    std::int32_t kcal_kg_acorn = 3300;    // kcal_por_kg_bellota
 };
 
 // A difficulty step of the rounding ("escalon"): two digits from `two_digits`
@@ -173,6 +180,8 @@ struct LarderHouse {
     std::int32_t max_hunger = 0;  // the food's hunger days of its hungriest member (P106)
     // Food (food + acorns of the house, kcal), acorns and the reserve.
     std::int64_t food = 0;
+    // The food by class without the acorns (E2a, §16.2; kcal).
+    std::array<std::int64_t, food_code::kClasses> classes{};
     std::int64_t acorns = 0;
     std::int64_t reserve = 0;
     std::int64_t food_just = 0;    // kcal: lo justo (§15.3, P902; less the sown floor, P1015)
@@ -183,6 +192,12 @@ struct LarderHouse {
     // and those crops (bit c).
     std::int64_t sown_floor = 0;
     std::uint8_t sown_crops = 0;
+    // E2b (P1065): the milk and the meat expected before the harvest by the
+    // low count (kcal), also taken off lo justo; and the area of each crop in
+    // the ground (m2, for the forecast).
+    std::int64_t expected_milk = 0;
+    std::int64_t expected_meat = 0;
+    std::array<std::int64_t, food_code::kCrops> area_m2{};
     // Weeks of the norm 108 in force (-1: none) and of the norm 106 (0: none).
     std::int64_t acorn_weeks = -1;
     std::int64_t reserve_weeks = 0;
@@ -299,12 +314,20 @@ public:
     Fixed range_draw(const World& world, PersonId house) const noexcept;
     // Kilos of grain or its equivalent of `kcal` (kcal_por_kg of comida.json).
     std::int64_t kg_of(std::int64_t kcal) const noexcept;
+    // E2a (§16.2): kcal per kg of a food class (0 for milk and the wild food,
+    // shown in days of the house), kilos of a class and of the acorns.
+    std::int64_t kcal_per_kg(std::size_t food_class) const noexcept;
+    std::int64_t kg_of_class(std::size_t food_class, std::int64_t kcal) const noexcept;
+    std::int64_t kg_of_acorns(std::int64_t kcal) const noexcept;
 
     const LarderData& data() const noexcept { return data_; }
     // Only for the criteria (the «before» of E1c): without the sown floor
     // (P1015), the seed covered by the food (P1017), the joined warning
     // (P1018) and the rumour (P1021).
     void set_e1c_for_test(bool on) noexcept { e1c_ = on; }
+    // Only for the criteria (the «before» of E2b): without the expected milk
+    // and meat (P1065). The forecast itself is the food's.
+    void set_e2b_for_test(bool on) noexcept { e2b_ = on; }
 
 private:
     struct Memory {
@@ -329,6 +352,7 @@ private:
         std::int64_t floor_harvest = -1;
         std::int64_t floor_day = 0;
         FoodSystem::SownFloor floor;
+        std::array<Fixed, food_code::kSpecies> floor_heads{};
     };
     struct Castro {
         LarderCastro view;
@@ -341,6 +365,9 @@ private:
         std::int64_t castro_out_since = 0;
         std::uint8_t wood_previous = larder_code::kNoColour;
         std::uint8_t stone_previous = larder_code::kNoColour;
+        // E2b: the castro's plan of the herd (P1065), read again weekly.
+        HerdView herd;
+        std::int64_t herd_day = -1;
     };
     void process(const World& world, Castro& castro);
     void warn(Castro& castro, Memory& memory, std::size_t thing, std::uint8_t colour, std::int64_t today,
@@ -354,6 +381,7 @@ private:
     const AssemblySystem* assembly_ = nullptr;
     std::vector<Castro> castros_;  // sorted by settlement
     bool e1c_ = true;
+    bool e2b_ = true;
 };
 
 }  // namespace galsim

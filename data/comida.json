@@ -642,6 +642,42 @@
       "nota": "P754 con P757 (1 punto: con 3, «al límite» salía en un tercio de los otoños): a esta distancia o menos de umbral_rehacer_rebano o de umbral_excedente_rebano (89-91 % o 119-121 % del nivel por boca), la asamblea de otoño dice que esa especie está «al límite» en vez de «pocas» o «sobran»: un parto, una boda o una muerte antes del día de la selección la cambian de lado."
     },
     {
+      "id": "prevision_percentil_bajo",
+      "tipo": "parametro",
+      "valor": 10,
+      "unidad": "percentil",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E2b (§16.3, P1063): el extremo bajo de la horquilla de la previsión de la cosecha (con el alto, P10–P90: debería acertar en un 80 %, E-M17). Es también lo que lo justo descuenta de los cultivos que se siegan antes de la siega grande (P1064)."
+    },
+    {
+      "id": "prevision_percentil_alto",
+      "tipo": "parametro",
+      "valor": 90,
+      "unidad": "percentil",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E2b (§16.3): el extremo alto de la horquilla de la previsión."
+    },
+    {
+      "id": "prevision_buena",
+      "tipo": "parametro",
+      "valor": 1.05,
+      "unidad": "proporcion",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E2b (§16.3): el centro de la horquilla frente a un año normal desde el que la palabra es «buena»; «normal» hasta umbral_escasez, «floja» hasta umbral_anio_malo y «mala» por debajo (clima.json, P105)."
+    },
+    {
+      "id": "prevision_ganado_bajo",
+      "tipo": "parametro",
+      "valor": 0.8,
+      "unidad": "proporcion",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E2b (§16.3, P1065): la leche y la carne previstas hasta la siega grande se cuentan por lo bajo (un parto que falla, una vaca robada). Palanca de E-M14: 0,8 → 0,9 (§16.9)."
+    },
+    {
       "id": "vacuno",
       "tipo": "especie",
       "partos_por_cabeza": 0.6,

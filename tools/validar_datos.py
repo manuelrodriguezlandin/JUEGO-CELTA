@@ -1089,6 +1089,9 @@ FOOD_PARAMETERS = {
     "dias_falta_rebano": ("dias", 0, 365, "int"),
     "umbral_excedente_rebano": ("proporcion", 1, 3, "num"),  # P704
     "margen_limite_rebano": ("proporcion", 0, 0.1, "num"),  # P754
+    # E2b (economia.md §16.3): the forecast of the harvest.
+    "prevision_percentil_bajo": ("percentil", 1, 49, "int"), "prevision_percentil_alto": ("percentil", 51, 99, "int"),
+    "prevision_buena": ("proporcion", 1, 2, "num"), "prevision_ganado_bajo": ("proporcion", 0, 1, "num"),
 }
 CLIMATE_PARAMETERS = {
     # Twin of kClimateParameters in sim/src/food.cpp.
@@ -3149,6 +3152,10 @@ LARDER_PARAMETERS = {
     "casi_nada_kg": ("kg", 0, 1000, "int"), "casi_nada_simiente_kg": ("kg", 0, 1000, "int"),
     "flecha_dias": ("dias", 1, 28, "int"), "flecha_minimo_dias": ("dias", 1, 28, "int"),
     "historia_dias": ("dias", 7, 365, "int"), "aviso_dias": ("dias", 0, 365, "int"),
+    # E2a (economia.md §16.2): kilos of each class, only to show them.
+    "kcal_por_kg_escanda": ("kcal", 1000, 9000, "int"), "kcal_por_kg_cebada": ("kcal", 1000, 9000, "int"),
+    "kcal_por_kg_mijo": ("kcal", 1000, 9000, "int"), "kcal_por_kg_panizo": ("kcal", 1000, 9000, "int"),
+    "kcal_por_kg_habas": ("kcal", 1000, 9000, "int"), "kcal_por_kg_bellota": ("kcal", 1000, 9000, "int"),
 }
 LARDER_STEPS = ("mas_llevadero", "realista", "sin_ayudas")
 

@@ -1747,6 +1747,13 @@ TEST_CASE("Corrupt data files are rejected or loaded without crashing") {
                                       file == "ganado.json" ? doc : *species.value,
                                       file == "calendario.json" ? doc : *calendar.value);
                 if (!r) CHECK_FALSE(r.error.empty());
+                // E2s (ADR 0079): the seed doses of the food come from cultivos.json too.
+                if (file == "cultivos.json") {
+                    FoodData food_data;
+                    const std::string error = seed_doses_from_json(doc, food_data);
+                    (void)error;
+                    for (const Fixed v : food_data.seed_dose) CHECK(v >= Fixed::zero());
+                }
             }
         }
     }

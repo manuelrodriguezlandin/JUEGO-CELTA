@@ -283,6 +283,26 @@
       "nota": "Fuente de orientación sin citas en línea: mareas vivas con luna nueva y llena; las mayores, en los equinoccios."
     },
     {
+      "id": "wikipedia_vicia_faba",
+      "cita": "Wikipedia en inglés: «Vicia faba», cuadro nutricional (USDA, Broad beans (fava beans), mature seeds, raw: 340–341 kcal/100 g, 11 % de agua; consultada el 19-12-2026).",
+      "url": "https://en.wikipedia.org/wiki/Vicia_faba",
+      "verificada": false,
+      "nota": "Cifra del USDA vista en fuente secundaria (Iria, economia.md §16.13); la ficha del USDA no se ha abierto."
+    },
+    {
+      "id": "nin_icmr_ifct",
+      "cita": "National Institute of Nutrition (ICMR), Nutritive value of Indian foods / Indian Food Composition Tables (IFCT 2017): panizo (Setaria italica), 331 kcal/100 g.",
+      "verificada": false,
+      "nota": "Visto solo en resúmenes del buscador (portal de mijos del APEDA, que la red de la nube no resuelve; Iria, economia.md §16.13). Algún estudio da hasta 349. Pendiente en docs/tareas-pc.md §4."
+    },
+    {
+      "id": "columela_ii_9_10",
+      "cita": "Columela, De re rustica II 9–10: dosis de siembra por yugada (escanda 9–10 modios, cebada 5–6, habas 6, mijo y panizo unos 4 sextarios).",
+      "url": "https://www.thelatinlibrary.com/columella/columella.rr2.shtml",
+      "verificada": true,
+      "nota": "Cotejado por Iria en The Latin Library (economia.md §16.13). Italia, s. I d. C.: solo analogía. Conversión a kg/ha de Iria (1 yugada ≈ 0,252 ha, 1 modio ≈ 8,7 L; densidades del grano [SIN VERIFICAR])."
+    },
+    {
       "id": "usda_fdc_sr_legacy",
       "cita": "U.S. Department of Agriculture, Agricultural Research Service. FoodData Central, conjunto SR Legacy: Spelt, uncooked (FDC 169745); Wheat, hard red winter (FDC 168890); Barley, hulled (FDC 170283); Millet, raw (FDC 169702).",
       "url": "https://fdc.nal.usda.gov/",

@@ -153,7 +153,8 @@ TEST_CASE("Without the needs the founding keeps the golden hash of before them (
     // 0xE2B512D1A881634A until P704 (the castro decides, ADR 0067 §6.3).
     // 0x26E09CCDF74F1560 until P708 (rebuilding up to the level, ADR 0067 §6.6).
     // 0xFE8BB42E59B606F8 until the QA 1 of the herd (the usual inheritance told, P742; a child's part goes with its house, P747; the castro's day with the 109 and the heads, P741, P744; ADR 0067 §8).
-    CHECK(setup.world->state_hash() == 0x0ACC0D7D1BF839A3ULL);
+    // 0x0ACC0D7D1BF839A3 until E2a of the economy (the eight classes of the food, new state; ADR 0079).
+    CHECK(setup.world->state_hash() == 0xBD7E60BEB35C393DULL);
 }
 
 TEST_CASE("The needs are deterministic and survive save, load and continue (N11)") {

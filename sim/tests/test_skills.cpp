@@ -235,7 +235,8 @@ TEST_CASE("Without the skills nothing changes and the system stays out of the ha
     // 0x7F3950D0F2DE2CFE until P704 (the castro decides, ADR 0067 §6.3).
     // 0xB2438BF7F90B26AB until P708 (rebuilding up to the level, ADR 0067 §6.6).
     // 0xD0C9F38F8AB02E5C until the QA 1 of the herd (the usual inheritance told, P742; a child's part goes with its house, P747; the castro's day with the 109 and the heads, P741, P744; ADR 0067 §8).
-    CHECK(golden.world->state_hash() == 0xE595384D8CAB2ACFULL);
+    // 0xE595384D8CAB2ACF until E2a of the economy (the eight classes of the food, new state; ADR 0079).
+    CHECK(golden.world->state_hash() == 0x347378628EC96C69ULL);
 }
 
 TEST_CASE("Forgetting: a year of grace, then a level every three years, never more than two (P131)") {

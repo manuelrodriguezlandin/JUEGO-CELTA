@@ -46,6 +46,7 @@
 // Determinism: integers and Fixed only; draws from World::stream keyed by
 // (purpose, entity, day or year); settlements, houses and people in id order.
 
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <optional>
@@ -83,6 +84,18 @@ inline constexpr std::size_t kMillet = 2;   // mijo (spring)
 inline constexpr std::size_t kFoxtail = 3;  // panizo (spring)
 inline constexpr std::size_t kBean = 4;     // haba (spring)
 inline constexpr std::size_t kCrops = 5;
+// Classes of the food (E2 of the economy, economia.md §16.2; fixed codes, only
+// added): the five crops keep their codes (class c = crop c), then meat, milk
+// and what the zones gather (without the acorns, kept apart).
+inline constexpr std::size_t kClassMeat = 5;
+inline constexpr std::size_t kClassMilk = 6;
+inline constexpr std::size_t kClassWild = 7;
+inline constexpr std::size_t kClasses = 8;
+// The order in which a house eats its classes (P1062): what spoils first,
+// first; the four cereals last, in proportion to what there is.
+inline constexpr std::array<std::size_t, 4> kEatFirst = {kClassMilk, kClassMeat, kClassWild, kBean};
+inline constexpr std::uint8_t kGrainMask = 0x0F;   // classes 0-3 (spelt, barley, millet, foxtail)
+inline constexpr std::uint8_t kStoreMask = 0x1F;   // grain and beans: what is lent and given (§16.4)
 // Species (fixed codes; "especie" records of data/comida.json).
 inline constexpr std::size_t kCattle = 0;
 inline constexpr std::size_t kSheep = 1;
@@ -204,6 +217,11 @@ struct FoodParams {
     std::int32_t rebuild_want_days = 30;  // dias_falta_rebano
     Fixed surplus_threshold;        // umbral_excedente_rebano (P704)
     Fixed limit_margin;             // margen_limite_rebano (P754)
+    // The forecast of the harvest (E2b, economia.md §16.3).
+    std::int32_t forecast_low_pct = 10;   // prevision_percentil_bajo
+    std::int32_t forecast_high_pct = 90;  // prevision_percentil_alto
+    Fixed forecast_good;                  // prevision_buena
+    Fixed forecast_herd_low;              // prevision_ganado_bajo
 };
 
 struct ClimateParams {
@@ -272,8 +290,15 @@ public:
     Fixed units_for(std::int64_t age_years, Sex sex) const noexcept;
     // Weight of `age_years` in the hunger excess mortality.
     Fixed hunger_weight(std::int64_t age_years) const noexcept;
-    // Seed needed per hectare (kg): yield per hectare / yield per seed.
+    // Seed needed per hectare (kg): yield per hectare / yield per seed (the
+    // common 1:5 of economia.json).
     Fixed seed_kg_per_ha() const noexcept;
+    // E2s (economia.md §16.3 bis, P1089): the dose of `crop` (simiente_kg_ha
+    // of cultivos.json, Columela II 9-10 as an analogy), or the common 1:5
+    // without it. One definition for the sowing, the seed kept at the harvest,
+    // the founding and the larder's lo justo.
+    Fixed seed_kg_per_ha(std::size_t crop) const noexcept;
+    std::array<Fixed, food_code::kCrops> seed_dose{};  // filled by the loaders (zero: the common 1:5)
 };
 
 struct FoodLoadResult {
@@ -290,7 +315,14 @@ struct FoodLoadResult {
 // with the eight multipliers in 0..1.
 FoodLoadResult food_from_json(const json::Value& food, const json::Value& climate, const EconomyParams& economy);
 
-// Reads comida.json, clima.json and economia.json from `data_dir`.
+// E2s: reads the "simiente_kg_ha" of the crops of the food from cultivos.json
+// ({"esquema": "cultivo"}; ids espelta, cebada, mijo, panizo, haba) into
+// `data`. Mirrors check_crops of tools/validar_datos.py: an object with
+// "valor" (kg, more than 0 and at most 1000) and "rango" [lo, hi] around it.
+// Returns an error message, or empty.
+std::string seed_doses_from_json(const json::Value& crops, FoodData& data);
+
+// Reads comida.json, clima.json, economia.json and (E2s) cultivos.json from `data_dir`.
 FoodLoadResult load_food(const std::string& data_dir);
 
 // The weather of an agricultural year (1 October to 30 September).
@@ -412,6 +444,60 @@ constexpr std::int64_t left_of(std::int64_t value, std::size_t species) noexcept
 }
 }  // namespace herd_value
 
+// The arithmetic of the classes (E2a, economia.md §16.2, P1061): what goes
+// out is counted on the total, as before, and then taken from the classes with
+// exact integer division, so that the classes always sum to the total. Pure
+// functions (also for the tests).
+namespace food_classes {
+using Classes = std::array<std::int64_t, food_code::kClasses>;
+// floor(a x b / c) for a, b >= 0 and c > 0, without overflow.
+std::int64_t mul_div(std::int64_t a, std::int64_t b, std::int64_t c) noexcept;
+std::int64_t total(const Classes& classes) noexcept;
+// Takes `amount` from the classes of `mask` in proportion to what each has
+// (floor, the remainder one by one to the lowest codes that still have some);
+// returns what was taken (at most the sum of the mask). `out` (may be null)
+// adds what left each class.
+std::int64_t take_share(Classes& classes, std::int64_t amount, std::uint8_t mask, Classes* out = nullptr) noexcept;
+// Takes `amount` in the order of eating (P1062): `first` before anything
+// (kClasses: none), then milk, meat, the wild food, the beans and the four
+// cereals in proportion. Returns what was taken.
+std::int64_t take_eat(Classes& classes, std::int64_t amount, std::size_t first = food_code::kClasses,
+                      Classes* out = nullptr) noexcept;
+// What a house gives or lends (P118, the conflicts, §16.4): grain and beans in
+// proportion first, then in the order of eating.
+std::int64_t take_give(Classes& classes, std::int64_t amount, Classes* out = nullptr) noexcept;
+// Adds `amount` to the classes with the weights `mix` (the remainder to the
+// lowest code with weight; all to `fallback` if every weight is zero).
+void add_mix(Classes& classes, std::int64_t amount, const Classes& mix, std::size_t fallback = food_code::kSpelt) noexcept;
+// Splits `whole` among parts that sum to total(whole): part i gets classes
+// summing to parts[i], each class in proportion; every class is given out.
+// `assign(i, classes)`.
+template <typename Fn>
+void split(const Classes& whole, std::span<const std::int64_t> parts, Fn&& assign);
+}  // namespace food_classes
+
+// The words of the forecast (E2b, §16.3): the centre of the range against a
+// normal year.
+namespace forecast_code {
+inline constexpr std::uint8_t kGood = 0;    // buena (>= prevision_buena)
+inline constexpr std::uint8_t kNormal = 1;  // normal
+inline constexpr std::uint8_t kPoor = 2;    // floja (below umbral_escasez)
+inline constexpr std::uint8_t kBad = 3;     // mala (below umbral_anio_malo)
+}  // namespace forecast_code
+
+// What a crop in the ground of a house will give (E2b, §16.3, P1063): the
+// range of the kilos reaped (percentiles prevision_percentil_bajo and _alto of
+// the weather still to come, the house's noise and the local storm), "if it is
+// reaped in time" (the rain at the harvest with every hand at work).
+struct HarvestForecast {
+    bool on = false;            // the crop is in the ground
+    std::int64_t kg_lo = 0;     // kilos reaped
+    std::int64_t kg_hi = 0;
+    std::int64_t kcal_lo = 0;   // the low end to the food, after keeping the seed (P1064)
+    std::uint8_t word = forecast_code::kNormal;
+    std::int64_t harvest_day = 0;  // world day of its harvest
+};
+
 // A house as the food sees it (the last day processed).
 struct HouseFood {
     PersonId house = kNobody;  // provisional household id (lowest member)
@@ -419,6 +505,8 @@ struct HouseFood {
     std::vector<PersonId> members;
     std::int64_t need_day = 0;  // kcal at full ration
     std::int64_t food = 0;
+    // The food by class (kcal; food_code::kClass..., E2 §16.2): sums to `food`.
+    std::array<std::int64_t, food_code::kClasses> classes{};
     std::int64_t acorns = 0;
     std::int64_t reserve = 0;
     std::array<std::int64_t, food_code::kCrops> seed_g{};
@@ -573,6 +661,9 @@ public:
         Fixed ratio;
     };
     std::span<const Harvested> harvested_today() const noexcept { return harvested_today_; }
+    // E2a (P1086), derived: the kcal of today's milk left uneaten at the end of
+    // the day in every castro (what E2c will let spoil). For the criteria.
+    std::int64_t milk_spare_today() const noexcept { return milk_spare_today_; }
     // The herds of today's dead that went to an heir of the castro (ADR 0063
     // §12.2, the inheritance; derived, not saved, empty after loading): read
     // the same day by the conflicts, which run later. Whole heads.
@@ -620,7 +711,8 @@ public:
         std::int64_t keep_g = 0;
         std::int64_t kcal = 0;
     };
-    CropYield crop_yield(std::int64_t area_m2, Fixed m, Fixed noise, Fixed keep_ha) const;
+    // `crop`: its seed dose (E2s, FoodData::seed_kg_per_ha(crop)).
+    CropYield crop_yield(std::int64_t area_m2, Fixed m, Fixed noise, Fixed keep_ha, std::size_t crop) const;
     // E1c of the economy (economia.md §15.15, P1015), derived and read-only:
     // the floor of what the crops in the ground of the house of `members`
     // (`area_m2`, from houses()) give to the food before the next winter
@@ -630,9 +722,40 @@ public:
     struct SownFloor {
         std::int64_t kcal = 0;
         std::uint8_t crops = 0;
+        // E2b (P1065): the milk of the house's females and the meat of the
+        // slaughter days before the next winter harvest, x prevision_ganado_bajo
+        // (kcal; counted apart from `kcal`, which is the crops).
+        std::int64_t milk = 0;
+        std::int64_t meat = 0;
     };
+    // E2b (P1064, P1065): the floor of the crops is the low end of their
+    // forecast (harvest_forecast), and with `heads` the expected milk and meat
+    // of the house are added (the rate of the selection from `herd`, the
+    // castro's plan, P1065; null: the usual rate).
     SownFloor sown_floor(const World& world, SettlementId settlement, std::span<const PersonId> members,
-                         const std::array<std::int64_t, food_code::kCrops>& area_m2) const;
+                         const std::array<std::int64_t, food_code::kCrops>& area_m2,
+                         const std::array<Fixed, food_code::kSpecies>* heads = nullptr, const HerdView* herd = nullptr) const;
+    // E2b (§16.3, P1063): the forecast of `crop` in the ground of the house of
+    // `members` (`area_m2` of it, from houses()) on the last day processed. A
+    // pure function of the weather seen so far this agricultural year (an
+    // event whose day has passed is known; the rest weigh with their chance
+    // given what was seen: wet or normal year), without the draws to come;
+    // cached per castro until something is seen (derived, never saved).
+    HarvestForecast harvest_forecast(const World& world, SettlementId settlement, std::span<const PersonId> members,
+                                     std::int64_t area_m2, std::size_t crop) const;
+    // The factor of `crop` the castro can expect (low, high and centre of the
+    // range, on area x yield per hectare), without the house's own factors.
+    struct ForecastFactor {
+        Fixed lo;
+        Fixed hi;
+        Fixed centre;
+    };
+    ForecastFactor forecast_factor(const World& world, SettlementId settlement, std::size_t crop) const;
+    // E2a (§16.2, P1088): the weights (millionths) of the classes in the food
+    // of the founding, of a newcomer and of a game saved before E2: the
+    // starting area of each crop x its yield, the beans at half their part
+    // (eaten before the grain since the harvest), the rest to the grain.
+    food_classes::Classes founding_mix() const;
     // Kcal of one consumption unit a day in `settlement` (0 if off).
     std::int64_t unit_kcal(SettlementId settlement) const noexcept;
     const YearWeather& weather() const noexcept { return weather_; }
@@ -645,6 +768,8 @@ public:
     // A person's share of their house (see the header comment).
     struct Share {
         std::int64_t food = 0;
+        // The food by class (E2a, §16.2): always sums to `food` exactly.
+        std::array<std::int64_t, food_code::kClasses> classes{};
         std::int64_t acorns = 0;
         std::int64_t reserve = 0;
         std::array<std::int64_t, food_code::kCrops> seed_g{};
@@ -702,6 +827,12 @@ private:
     std::int64_t need_of(const World& world, PersonId id, std::int64_t day, std::int64_t unit) const;
     std::int64_t units_x100(const World& world, PersonId id, std::int64_t day) const;
     Share& share(PersonId id);
+    // Hectares whose seed the harvest keeps for the next sowing (the default
+    // mix of the sowing proposals; one definition for the forecast and the floor).
+    Fixed keep_hectares(Fixed persons, std::size_t crop) const;
+    // Splits `whole` among the members by the food each already holds (E2a):
+    // the classes of each share sum to its food.
+    void put_classes(std::span<const PersonId> members, const food_classes::Classes& whole);
 
     FoodData data_;
     const AgendaSystem* agenda_ = nullptr;
@@ -715,6 +846,18 @@ private:
     const ConflictSystem* conflicts_ = nullptr;
     const MountainSystem* mountain_ = nullptr;
     std::vector<Harvested> harvested_today_;  // derived: today's harvests (P923)
+    std::int64_t milk_spare_today_ = 0;       // derived: P1086
+    // E2b: the forecast factors of a castro for a state of what was seen
+    // (derived, not saved: a pure function of the key).
+    struct ForecastCache {
+        SettlementId settlement = kNoSettlement;
+        std::int32_t year = 0;
+        std::uint32_t seen = 0;    // bit e: the day of event e has passed
+        std::uint32_t happened = 0;  // the events seen that happened
+        std::uint8_t storm = 0;    // 0 unknown, 1 storm in the castro, 2 none
+        std::array<ForecastFactor, food_code::kCrops> crops{};
+    };
+    mutable std::vector<ForecastCache> forecast_cache_;
     struct Processed {
         SettlementId settlement = kNoSettlement;
         std::int64_t day = -1;
@@ -744,5 +887,31 @@ private:
     std::uint8_t forced_year_ = food_code::kAnyYear;
     std::uint32_t forced_events_ = 0;
 };
+
+template <typename Fn>
+void food_classes::split(const Classes& whole, std::span<const std::int64_t> parts, Fn&& assign) {
+    Classes left = whole;
+    std::int64_t remaining = total(whole);
+    for (std::size_t i = 0; i < parts.size(); ++i) {
+        Classes part{};
+        if (i + 1 == parts.size()) {
+            part = left;
+        } else if (remaining > 0 && parts[i] > 0) {
+            std::int64_t given = 0;
+            for (std::size_t c = 0; c < food_code::kClasses; ++c) {
+                part[c] = mul_div(left[c], parts[i], remaining);
+                given += part[c];
+            }
+            for (std::size_t c = 0; c < food_code::kClasses && given < parts[i]; ++c) {
+                const std::int64_t more = std::min(parts[i] - given, left[c] - part[c]);
+                part[c] += more;
+                given += more;
+            }
+        }
+        for (std::size_t c = 0; c < food_code::kClasses; ++c) left[c] -= part[c];
+        remaining -= total(part);
+        assign(i, part);
+    }
+}
 
 }  // namespace galsim
