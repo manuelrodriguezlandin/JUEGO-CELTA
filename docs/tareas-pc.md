@@ -551,6 +551,7 @@ Alternativa sin el PC: permitir en el entorno de la nube estos dominios, que la 
    - catálogo del PXOM de Cuntis y del Inventario de Patrimonio de la Xunta: posición exacta, estado y fichas de las mámoas y petroglifos de Cuntis, y si el Marco Carreira está catalogado como menhir;
    - Mañana-Borrazás et al. (2020), Guidoiro Areoso: el contexto de los objetos del Hierro sobre la Mámoa 4;
    - Santos Estévez, *Petroglifos y paisaje social* (CSIC), capítulo de los petroglifos y los castros del Hierro.
+20. Comida por clases de E2 (Iria, 19-12-2026, `diseno/economia.md` §16.13). Bloqueado desde la nube: `apeda.gov.in` (portal de mijos) o la tabla IFCT 2017 (NIN-ICMR): energía del panizo (*Setaria italica*), hoy 331 kcal/100 g solo vista en resúmenes. Y, si se encuentran, densidad aparente de la espiguilla de escanda y del mijo (kg/L) para pasar las dosis de Columela a kilos.
 
 ## 5. ⏳ Bajar la nube LiDAR de Castrolandín (5 minutos, a mano en el navegador)
 

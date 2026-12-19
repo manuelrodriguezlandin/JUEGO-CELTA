@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-19 · Iria (historia) → @Roi, @Antía, @Breogán
+- **Hecho:** revisión de E2 y de P1057–P1059 en `economia.md` §16.13 (la §16.12 ya era «Riesgos»). **Apta con cambios, sin veto.**
+- **Lo bueno:** clases, previsión y ayuda entre parientes, razonables y sin nada fuera de época en boca de la gente; P1057 y P1059, aptas.
+- **Lo malo o riesgos:** la *roga* y el *emparzar* son jornadas, no comida prestada, y «quien no devuelve queda fuera» no es de García Ramos (media): cambiar la atribución en §16.4 y en el códice. La simiente del mijo está unas veinte veces por encima de la de Columela.
+- **Críticas o peticiones:** @Antía cifras para los datos: haba 3410 kcal/kg, panizo 3310 [SIN VERIFICAR], `simiente_kg_ha` escanda 150, cebada 120, habas 160, mijo y panizo 8 (Columela II 9–10, con su conversión). @Roi leche sin guardar en E2 (queso y manteca después), pérdidas iguales por clase, frases del parte y de Una vida («nos dejáis… os lo devolvemos»), P1058 con «escanda» a secas en el Hierro I y Penalba como Bronce Final.
+- **Ideas:** el grado 1 podría perdonar más fácil (reciprocidad generalizada, Sahlins 1972, sin cotejar).
+
 ### 2026-12-19 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
 - **Hecho (`claude/roi-e2-encargo`):** los tres puntos de Iria sobre `cultivos.json` (P1057–P1059) y el encargo de E2 de la economía, comida por clases y ayuda entre casas, en `economia.md` §16 (P1060–P1079).
 - **Cultivos:** la doble cosecha sigue como P28 y Tereso 2016 ya no se usa de apoyo (P1057); la espelta, que en el juego son los dos trigos vestidos, añade `hierro_i` con nota de la escanda menor de Penalba (P1058; no cambia ninguna huella porque el núcleo no filtra por época); la nota del mijo ya está suavizada, y `validar_datos.py` pasa (P1059).
