@@ -21,6 +21,7 @@ Funcionan:
 - Dialnet `descarga/articulo/N.pdf` y tp.revistas.csic.es: curl falla o corta; WebFetch guarda el PDF y pdftotext lo lee. La búsqueda de Dialnet no va.
 - EDH API: `edh.ub.uni-heidelberg.de/data/api/inschrift/suche?provinz=HIC&limit=5000` (y `fo_modern=`); la búsqueda por texto se ignora.
 - WFS del Nomenclátor del IGN `https://www.ign.es/wfs-inspire/ngbe` (GetFeature, `typeNames=GN:NamedPlace`, bbox lat,lon + `urn:ogc:def:crs:EPSG::4258`; parsear `<gn:text>` y `<gml:pos>`). Sustituye a nominatim.
+- repositorium.uminho.pt (permitido desde el 19-12; `bitstreams/<id>/download` con curl, PDF legible con pdftotext). Tereso et al. 2016 leído así.
 - en.wikipedia (`?action=raw`), archive.org `stream/joanco-2/<archivo>_djvu.txt` para el DCECH (lento; el C–F llega cortado).
 
 Bloqueados (no insistir; lo necesario va a `tareas-pc.md` §4): dle.rae.es, docta.ucm.es, zaguan.unizar.es, uvadoc, ler/ojs.letras.up.pt, pnas.org, fao.org, mapa.gob.es, aemet.es, pmc.ncbi, link.springer.com, mdpi.com, doi.org, doaj.org, api.openalex.org, core.ac.uk (403), pleiades, livius.org, cts/fgh.perseids, museo.depo.gal, musarqourense, gl. y pt.wikipedia, commons.wikimedia, wikidata, nominatim, revistas.uvigo/udc/uned/uma/unav, um.es, ugr.es, rua.ua.es, us.es (Spal), usc.gal y minerva.usc.gal, unirioja, estudiosgallegos y graellsia (CSIC), butserancientfarm, Persée (pide verificación), y webs de concellos y deputaciones. La API de es.wikipedia limita peticiones.
@@ -36,6 +37,7 @@ Bloqueados (no insistir; lo necesario va a `tareas-pc.md` §4): dle.rae.es, doct
 - Alto do Castro: parapeto de W a S pasando por N y E (arco abierto al SO), Cobas y Parcero 2006: 12 y croquis p. 100. Está MÁS ALTO (272 m) que Castrolandín (~245 m): nunca «bajar» al castro viejo.
 - Castrovite: ~21 km ENE (Orazo), fuera de la comarca. «Castro de Beltaine» de es.wikipedia = etimología fantasiosa.
 - Butser = casa de Dunch Hill (2021); 1144 h solo por buscador. Bougon 1979 solo en divulgación.
+- Tereso et al. 2016: «escanda» del informe del PC = *T. dicoccum* (escanda menor en la biblia). «two crops a year» no implica el mismo campo. Nada sobre castros del Hierro.
 - Okmok: McConnell et al. 2020, no Sigl 2015. P31 (enfermos en el camino) = tópico babilonio (Estrabón XVI 1, 20).
 
 ## Errores recurrentes que vigilar (en todos los departamentos)
