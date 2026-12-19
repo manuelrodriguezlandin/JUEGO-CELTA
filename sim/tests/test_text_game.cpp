@@ -1227,6 +1227,59 @@ TEST_CASE("QA 1 of M2 (Q1, Q2): a promise to mind a child and long lists still p
     }
 }
 
+// QA 2 of M2 (Q2-1, Q2-7, Q2-11): `sabes` keeps today's promises until their slot ends, a
+// visit is written with the gender of whom she visits, and a quoted phrase gets no second stop.
+TEST_CASE("QA 2 of M2 (Q2-1, Q2-7, Q2-11): today's promises in sabes, «ir a verla» and no «.».»") {
+    std::size_t today_listed = 0, visits_one = 0;
+    for (const auto& [seed, card] : {std::tuple{7, "elegir 1"}, std::tuple{3, "elegir 1"}, std::tuple{11, "elegir 2"}}) {
+        text::GameOptions o = options(static_cast<std::uint64_t>(seed));
+        o.founding.mode = play_mode::kLife;
+        std::string error;
+        const std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
+        REQUIRE_MESSAGE(game != nullptr, error);
+        std::ostringstream all;
+        game->intro(all);
+        REQUIRE(game->execute(card, all));
+        REQUIRE(game->execute("dias 100", all));
+        bool due_tomorrow = false;
+        for (int d = 0; d < 40; ++d) {
+            INFO("seed " << seed << ", day " << d);
+            std::ostringstream morning;
+            REQUIRE(game->execute("sabes", morning));
+            // Q2-1: a promise for the afternoon or the evening made yesterday is still there.
+            if (due_tomorrow) {
+                CHECK(morning.str().find(", hoy por la") != std::string::npos);
+                today_listed += morning.str().find(", hoy por la") != std::string::npos ? 1U : 0U;
+            }
+            // Up to the night (a chat that cuts stops «seguir»; at night it only says so).
+            for (const char* c : {"seguir", "seguir", "seguir", "seguir", "seguir", "seguir", "responder 1 1", "responder 2 1",
+                                  "responder 3 1"}) {
+                REQUIRE(game->execute(c, all));
+            }
+            std::ostringstream night;
+            REQUIRE(game->execute("sabes", night));
+            const std::string known = night.str();
+            due_tomorrow = known.find("mañana por la tarde") != std::string::npos || known.find("mañana por la noche") != std::string::npos;
+            // Q2-11: «ir a verla» / «ir a verlo» by whom she visits.
+            const LifeSystem* life = game->life_for_test();
+            REQUIRE(life != nullptr);
+            for (const LifeSystem::Promise& p : life->promises()) {
+                if (p.kind != promise_kind::kVisit || p.visit_words != visit_words::kOne || p.visit == kNobody) continue;
+                const bool female = game->world().people().all()[p.visit - 1].sex == Sex::Female;
+                CHECK_MESSAGE(known.find(female ? "ir a verla" : "ir a verlo,") != std::string::npos, known);
+                ++visits_one;
+            }
+            all << morning.str() << known;
+            REQUIRE(game->execute("dormir", all));
+        }
+        // Q2-7: a quoted phrase ends in its own stop.
+        const std::string text = all.str();
+        for (const char* bad : {".».", "?».", "!»."}) CHECK_MESSAGE(text.find(bad) == std::string::npos, bad);
+    }
+    MESSAGE("today's promises listed in the morning: " << today_listed << "; visits to one person: " << visits_one);
+    CHECK(today_listed > 0);
+}
+
 // ---- QA 1 of the mountain, remate (P1025, P1026, QM21; monte.md §10.18-§10.19) ----
 
 TEST_CASE("QA 1 of the mountain: the windy eve and the fire's cuts in Iria's words, the neighbours named once") {

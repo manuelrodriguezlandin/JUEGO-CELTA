@@ -953,6 +953,7 @@ std::uint64_t LifeSystem::state_hash() const noexcept {
             h = hash_mix(h, v);
         }
         if (pr.warned != agenda_code::kNone) h = hash_mix(h, std::uint64_t{pr.warned});  // P961
+        if (pr.visit != kNobody || pr.visit_words != visit_words::kHouse) h = hash_mix(hash_mix(h, std::uint64_t{pr.visit}), std::uint64_t{pr.visit_words});  // Q2-5
     }
     for (const Witness& x : witnesses_) {  // P957
         h = hash_mix(hash_mix(hash_mix(h, static_cast<std::uint64_t>(x.day)), x.key), std::uint64_t{x.person});
@@ -1048,14 +1049,18 @@ void LifeSystem::save(Writer& out) const {
     for (const std::int32_t t : trust_) out.i32(t);
     // P953, and P957 and P961 after it, only if any (a block of before ends above).
     const bool warned = std::any_of(promises_.begin(), promises_.end(), [](const Promise& pr) { return pr.warned != agenda_code::kNone; });
-    if (gossip_.empty() && witnesses_.empty() && !warned) return;
+    // QA 2 of M2 (Q2-5 b, Q2-11): whom each visit is to, last and only if any.
+    const bool visits = std::any_of(promises_.begin(), promises_.end(), [](const Promise& pr) {
+        return pr.visit != kNobody || pr.visit_words != visit_words::kHouse;
+    });
+    if (gossip_.empty() && witnesses_.empty() && !warned && !visits) return;
     out.u32(static_cast<std::uint32_t>(gossip_.size()));
     for (const Gossip& g : gossip_) {
         out.i64(g.day);
         out.u32(g.about);
         out.i64(g.value);
     }
-    if (witnesses_.empty() && !warned) return;
+    if (witnesses_.empty() && !warned && !visits) return;
     out.u32(static_cast<std::uint32_t>(promises_.size()));
     for (const Promise& pr : promises_) out.u8(pr.warned);
     out.u32(static_cast<std::uint32_t>(witnesses_.size()));
@@ -1063,6 +1068,12 @@ void LifeSystem::save(Writer& out) const {
         out.i64(x.day);
         out.u64(x.key);
         out.u32(x.person);
+    }
+    if (!visits) return;
+    out.u32(static_cast<std::uint32_t>(promises_.size()));
+    for (const Promise& pr : promises_) {
+        out.u32(pr.visit);
+        out.u8(pr.visit_words);
     }
 }
 
@@ -1216,6 +1227,16 @@ bool LifeSystem::load(Reader& in) {
                 x.key = in.u64();
                 x.person = in.u32();
                 witnesses_.push_back(x);
+            }
+        }
+        if (in.ok() && !in.at_end()) {
+            // QA 2 of M2 (Q2-5 b, Q2-11): whom each visit is to.
+            n = in.u32();
+            if (!in.ok() || n != promises_.size() || n * 5ULL > in.remaining()) return false;
+            for (Promise& pr : promises_) {
+                pr.visit = in.u32();
+                pr.visit_words = in.u8();
+                if (pr.visit_words > visit_words::kLast) return false;  // `visit` is checked where it is read
             }
         }
         if (!in.ok() || !in.at_end()) return false;

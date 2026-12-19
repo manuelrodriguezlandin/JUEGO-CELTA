@@ -2279,6 +2279,8 @@ TALK_CONDITIONS = [
     "de_la_casa",
     "ajena",
     "ajena_de_oidas",
+    # QA 2 of M2 (Q2-3): who speaks is of her own house (topic 1)
+    "de_tu_casa",
 ]
 CHARACTER_CONDITIONS = {"callada", "habladora", "audaz", "timida"}
 # Twin of kTalkSourceNames in sim/include/galsim/talk.hpp: only append.

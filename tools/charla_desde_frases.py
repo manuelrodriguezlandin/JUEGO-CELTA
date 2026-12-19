@@ -26,6 +26,7 @@ NOTE_TO_COND = [
     ("echó una mano", "echo_una_mano"),  # P957
     ("ajena, de oídas", "ajena_de_oidas"),  # Iria, §12.11: third person, told as heard
     ("ajena:", "ajena"),                    # Iria, §12.11: who speaks is not of the house
+    ("quien habla es de tu casa", "de_tu_casa"),  # QA 2 of M2 (Q2-3): topic 1 with her own house
     ("quien habla es de la casa", "de_la_casa"),  # Iria, §12.11: «hemos» only from the house
     ("helada tardía", "helada_tardia"),
     ("solo escanda", "cultivo_escanda"),
@@ -304,11 +305,18 @@ TOPICS = [
     {"id": "sin_tema", "codigo": 0, "peso": 0.0, "vigencia_dias": 1, "respuestas": [
         R("ya_ves", ["Ya ves."], True), R("ya_ves_2", ["Ya ves."]), R("ya_ves_3", ["Ya ves."])]},
     {"id": "cosecha_tiempo", "codigo": 1, "peso": 0.6, "vigencia_dias": 3, "respuestas": [
-        R("y_la_vuestra", ["¿Y la vuestra cómo viene?"], replicas=[
+        # Q2-3 (Iria, 19-12-2026): with someone of her own house, «¿Y nosotros?…» and its own
+        # replies, listed after the others: the front-end takes the last reply that holds then.
+        R("y_la_vuestra", ["¿Y la vuestra cómo viene?",
+                           {"texto": "¿Y nosotros? ¿Llegaremos a la siega?", "si": "de_tu_casa"}], replicas=[
             rep("comida_va_bien", ["Bien. Este año llegamos.", "No nos podemos quejar.", "Va bien, si no se tuerce."]),
             rep("comida_va_justa", ["Justa. Habrá que mirar cada puñado.", "Llegaremos, pero apretados.", "Ni bien ni mal."]),
             rep("comida_no_llega", ["No llegamos a la siega.", "Mal. Ya miramos los cestos con miedo.",
-                                    "Antes de la siega nos vamos a ver apurados."])]),
+                                    "Antes de la siega nos vamos a ver apurados."]),
+            rep("comida_va_bien", ["Llegamos, y con algo de sobra.", "Si no se tuerce, sí.", "No nos podemos quejar."]),
+            rep("comida_va_justa", ["Llegaremos, pero apretados.", "Por poco.", "Justos. Habrá que mirar cada puñado."]),
+            rep("comida_no_llega", ["Me temo que no.", "No. Antes de la siega nos vamos a ver apurados.",
+                                    "No llegamos. Ya miro los cestos con miedo."])]),
         R("os_ayudo", [{"texto": "Mañana os ayudo a meterla.", "si": "en_siega"}, "Habrá que darse prisa."]),
         R("ya_veremos", ["Ya veremos."], True)]},
     {"id": "hambre_enfermo", "codigo": 2, "peso": 1.6, "vigencia_dias": 7, "respuestas": [

@@ -83,6 +83,15 @@ bool names_it(std::string_view word, std::string_view id, std::string_view name)
     return false;
 }
 
+// A line with its final stop, unless it ends in a quoted phrase, which has its own
+// («Bien hiciste en venir.»; QA 1 of M2 Q11, QA 2 Q2-7) or already has one.
+std::string with_stop(std::string text) {
+    const auto ends = [&](std::string_view tail) {
+        return text.size() >= tail.size() && text.compare(text.size() - tail.size(), tail.size(), tail) == 0;
+    };
+    return ends("»") || ends(".") || ends("?") || ends("!") ? text : text + ".";
+}
+
 // The first letter in lower case, for a name in the middle of a sentence ("Estás en casa").
 std::string lower_first(std::string text) {
     if (!text.empty() && text[0] >= 'A' && text[0] <= 'Z') text[0] = static_cast<char>(text[0] - 'A' + 'a');
@@ -558,7 +567,7 @@ void TextGame::show_slot(std::ostream& out) {
             if (a.slot != slot_) continue;
             out << (a.cuts                                   ? approach_words(a)
                     : a.motive == approach_code::kHowAreYou ? "Al pasar, " + name_of(a.who) + " te pregunta cómo estás."
-                    : a.motive == approach_code::kChat      ? chat_phrase(a) + "."
+                    : a.motive == approach_code::kChat      ? with_stop(chat_phrase(a))
                                                             : approach_words(a))
                 << "\n";
         }
@@ -1580,8 +1589,7 @@ std::string TextGame::approach_words(const LifeSystem::Approach& a) const {
         }
         case approach_code::kChat: {
             // A quoted phrase already ends in its own stop («…cabeza.»), QA 1 of M2 Q11.
-            const std::string chat = chat_phrase(a);
-            return chat.size() >= 2 && chat.compare(chat.size() - 2, 2, "»") == 0 ? chat : chat + ".";
+            return with_stop(chat_phrase(a));
         }
         default: return text + ".";
     }
@@ -1723,7 +1731,7 @@ void TextGame::run(Run how, PersonId whom, std::ostream& out) {
             << (mine != nullptr ? lower_first(data.activities[mine->activity].name) + " " +
                                       place_words(mine->place)
                                 : std::string("nada"))
-            << leaves << kRainWords[w.rain[slot_]] << (passing.empty() ? ", sin novedad.\n" : passing + ".\n");
+            << leaves << kRainWords[w.rain[slot_]] << (passing.empty() ? ", sin novedad.\n" : with_stop(passing) + "\n");
     }
 }
 

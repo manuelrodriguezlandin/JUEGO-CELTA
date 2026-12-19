@@ -150,3 +150,31 @@ Con lo medido (0,46 charlas con tema al día) la oferta no llega. Decisión de d
 
   Salen 53 7e menos: los retenidos que caducaron antes de poder decirse, más el cambio del sorteo. CH4 y CH12 se mueven una centésima (ruido de un sorteo distinto).
 - **Coste:** `galsim_bench --fundacion --vida --perfil`, dos pases intercalados: la vida 209,6 y 210,5 ns por persona-día antes, 207,7 y 209,3 después (dentro de ±5 ns; la lectura del registro solo se hace si hay algún 7e pendiente). Las huellas de oro no cambian.
+
+## Fallos de la QA 2 de M2 (Antía, 19-12-2026; rama `claude/m2-qa2-fallos`; `conversacion.md` §12.13, «Fallos para Antía» 1–6)
+
+- **Q2-1:** `sabes` lista también los compromisos de hoy cuya franja no ha acabado («hoy por la tarde»). La copia del día ya los ha cerrado; salen del mundo de antes de hoy (`life_`), solo los de franja ≥ la que se vive.
+- **Q2-3:** condición nueva `de_tu_casa` (quien habla es de tu casa; lista cerrada del núcleo, el validador y `charla_desde_frases.py` con la nota «quien habla es de tu casa»). `LifeSystem::answer_open`: en el tema 1, con alguien de tu casa, la respuesta 1 solo existe si el banco tiene un texto con esa condición; si no, el texto no la enseña, `responder` la rechaza («Esa respuesta no está») y el núcleo la toma como no dada. Con las frases de Iria (`conversacion-frases.md`, tema 1, 19-12-2026) ya sale: «¿Y nosotros? ¿Llegaremos a la siega?» con sus tres réplicas propias (las reservas de la casa de quien habla, que es la tuya). En `charla.json` van detrás de las de siempre con las mismas condiciones y el texto toma **la última** que se cumple cuando habla tu casa (`TextGame::talk_reply`); así no hace falta una condición doble.
+- **Q2-5 a:** quien no es de tu casa no te cuenta ningún hecho de tu casa, en ningún tema (antes, solo temas 2 y 8).
+- **Q2-5 b:** la visita guarda a quién va (`Promise::visit`: la persona del hecho; tras una muerte, el otro progenitor de un hijo, un hijo, la madre o el padre, el primero vivo en el castro) y cómo se dijo (`visit_words`: «ir a verlo/la», «pasar por su casa», «ir a verlos»). Se cumple solo si esa franja está en el mismo lugar del castro que la persona visitada (o alguien de su casa, si se dijo para la casa), nunca en casa (ni la suya ni la ajena: la agenda no sabe llevarla a otra casa) y nunca con alguien de su casa. Fuera del castro, rota; si no, **en balde** (sin coste). Parte nueva al final del bloque de la vida, solo si hay alguna visita (uno de antes carga; caso nuevo en `test_robustness.cpp`). `--pruebas` enseña el sujeto del hecho («de Comea [10], casa de Toutonus [30]»).
+- **Q2-7:** las líneas de compañía que citan una frase no llevan punto tras las comillas (también en el resumen de la franja).
+- **Q2-11:** «ir a verla» / «ir a verlo» con el sexo de quien se visita.
+- **CH12 (P974):** sin `approach_code::kFood`; CH12c (sin juzgar) para quien pasa en casa 2 de cada 3 franjas; y se enseña el CH12 de antes (con la petición de comida) para comparar.
+- **Cifras (`galsim_life_criteria --semillas 40 --anios 2 --charla`; R2 de `--semillas 20 --anios 2 --comprobar`):**
+
+  | Criterio | Antes (main) | Después | Umbral |
+  |---|---|---|---|
+  | CH12 media (verano; invierno) | 2,09 (2,68; 2,56) | **2,20 (2,81; 2,64)** | ≤ 2,2 (≤ 2,8) |
+  | CH12 contando la petición de comida | — | 2,09 (2,69; 2,56) | sin juzgar |
+  | CH12c, en casa ≥ 2/3 (17 de 45 llevadas) | — | 2,61 (3,30; 3,10) | sin juzgar |
+  | Visitas cumplidas / en balde / rotas | ≈ 309 / 0 / 0 | **1 / 313 / 0** | |
+  | CT7 compromisos cumplidos | 100 % de 1 293 | 100 % de 984 | ≥ 90 % |
+  | CT16 | 0 | 0 | 0 |
+  | CT18 cumplidos con su línea (gracias) | 1 292 (206) | 983 (146) | 100 % |
+  | CT22 | 100 % (791) | 100 % (791) | ≥ 95 % |
+  | CT23 | 0 de 491 | 0 de 487 | 0 |
+  | CT24 media; semanas con más de un 7e | 5,67; 0 | 5,65; 0 | ≤ 8; ≤ 1 |
+  | R2 | 1,59 | 1,59 | ≥ 1,5 |
+
+  Todo el cambio de CH12 es la petición de comida (contándola, sale lo de antes): el verano pasa el tope de M2b por 0,01 y `--charla --comprobar` da NO CUMPLE. Según P974 se juzga tras P971–P973; si no llega, vale hasta M2b con esta cifra. Las visitas casi nunca se cumplen: la agenda no lleva a nadie a casa ajena, así que «Iré a verla» ya no da un «Has cumplido» falso, pero tampoco uno verdadero: es lo que P971 tiene que resolver (estar con la persona esa franja).
+- **Cierre (Antía, 19-12-2026, misma rama):** `origin/main` metido con merge dos veces (el monte, la despensa, E1c y lo que entró mientras; chocaron el tablón y, la segunda vez, el final de `test_text_game.cpp`: se quedan las dos pruebas). `charla.json` regenerado: main traía en el banco las frases de Iria de §12.13 sin regenerar (los textos de 4d–4f con `de_la_casa`, `ajena` y `ajena_de_oidas`, dos de fiebre) y faltaba la respuesta de Q2-3. Cifras tras el merge, 40 semillas × 2 años: CH12 **2,20 (verano 2,81; invierno 2,64)**, contando la petición de comida 2,09 (2,69; 2,56); CH12c 2,61 (3,30; 3,10; 17 de 45 llevadas); visitas 1 cumplida, 313 en balde; CT7 100 % de 985; CT16 0; CT17 0; CT18 100 % de 984 (gracias 145); CT22 100 % (792); CT23 0 de 488; CT24 5,66; R2 1,59 (`--comprobar`, 20 × 2). El verano de CH12 queda 0,01 por encima del tope de M2b: **conocido hasta P971–P973** (P974), sin tocar `p_charla` ni la compañía. Las visitas no se cumplen hasta que la agenda sepa llevar a alguien a otra casa (P971, Roi).

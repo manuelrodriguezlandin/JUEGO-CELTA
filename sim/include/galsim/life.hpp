@@ -180,6 +180,13 @@ inline constexpr std::uint8_t kLoad = 5;   // bring a load of the pile for a hou
 inline constexpr std::uint8_t kMind = 6;   // mind a house's child (9a)
 inline constexpr std::uint8_t kLast = kMind;  // the highest kind; a new kind moves this (save/load check it)
 }  // namespace promise_kind
+// QA 2 of M2 (Q2-5, Q2-11): whom a visit is to and how her answer said it. Fixed codes.
+namespace visit_words {
+inline constexpr std::uint8_t kHouse = 0;    // «Iré a verlos» (topic 3): anyone of the visited house
+inline constexpr std::uint8_t kOne = 1;      // «Iré a ver{lo|la}» (topic 2): the person
+inline constexpr std::uint8_t kByHouse = 2;  // «Pasaré por su casa» (topic 2, hunger): anyone of that house
+inline constexpr std::uint8_t kLast = kByHouse;
+}  // namespace visit_words
 namespace promise_state {
 inline constexpr std::uint8_t kOpen = 1;
 inline constexpr std::uint8_t kKept = 2;
@@ -335,6 +342,12 @@ public:
         // reproaches the slot (7e) only for that task. P966: corrected the dawn of the
         // promise's day if the task changed (promise_state::kRewarned).
         std::uint8_t warned = agenda_code::kNone;
+        // QA 2 of M2 (Q2-5 b, Q2-11): a visit is kept only with the visited person (kOne) or
+        // someone of her house (kHouse, kByHouse) in the same place, never in her own house.
+        // Who: the fact's person, or for a death someone close of the dead (see visit_target).
+        // kNobody (a save of before): the house of `with`.
+        PersonId visit = kNobody;
+        std::uint8_t visit_words = visit_words::kHouse;
     };
     // The chats of the last day lived (derived), in slot order.
     std::span<const TalkLine> talks() const noexcept { return talks_; }
@@ -352,6 +365,10 @@ public:
     // P950: the task of her house a promise would leave (agenda activity), read from
     // what the agenda expects of her in that slot today; agenda_code::kNone if none.
     std::uint8_t promise_leaves(const World& world, const Promise& promise) const;
+    // QA 2 of M2 (Q2-3): whether answer `answer` (1-3) of a chat of today can be given. Topic
+    // 1 with someone of her house: the 1 («¿Y la vuestra…?») only with a text of the bank under
+    // `de_tu_casa` (Iria's «¿Llegaremos?»). An answer not open is not taken (the default).
+    bool answer_open(const TalkLine& line, std::uint8_t answer) const;
     // P949 on/off (tools only, to measure the before): the evening of an empty day.
     void set_evening_news(bool on) noexcept { evening_on_ = on; }
     // P948 on/off (tools only).
@@ -477,6 +494,10 @@ private:
     };
     std::vector<Witness> witnesses_;
     bool worked_on(PersonId speaker, const TalkFact& fact) const noexcept;
+    // QA 2 of M2 (Q2-5 b): whom a visit is to (a living person; kNobody if none), and
+    // whether she spent the promise's slot with that person or her house.
+    PersonId visit_target(const World& world, const TalkFact& fact) const;
+    bool visit_kept(const World& world, const Promise& promise) const;
     // M2 derived.
     const ZonesSystem* zones_ = nullptr;
     bool talk_on_ = true;
