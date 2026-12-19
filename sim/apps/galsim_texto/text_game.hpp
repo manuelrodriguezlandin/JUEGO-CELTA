@@ -163,6 +163,9 @@ public:
     // Longest game a save may hold (as galsim_texto --dias): more is a damaged file.
     static constexpr std::int64_t kMaxGameDays = 1000 * kDaysPerYear;
 
+    // P1095 (Iria §20.11.2): the five steps of the chance to catch the thieves (PR3).
+    static std::string reach_words(Fixed reach);
+
 private:
     TextGame(const GameOptions& options, FoundingSetup&& setup);
 
@@ -382,7 +385,6 @@ private:
     std::string slot_activity_name(PersonId id, std::size_t slot, std::uint8_t activity) const;
     std::string chase_line(const Event& e, const ConflictSystem& source, const World& w, bool lived) const;
     mutable bool last_line_yours_ = false;  // the last chase_line was in second person (Una vida, P1099)
-    static std::string reach_words(Fixed reach);
     std::string strength_words(Fixed ratio) const;
     std::string go_block_words(PersonId id, std::uint8_t block) const;
     std::string stop_default_lines(const Chase& c, bool you) const;

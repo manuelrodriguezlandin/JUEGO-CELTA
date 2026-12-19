@@ -1410,7 +1410,7 @@ std::string TextGame::days_words(std::int64_t n) {
 std::string TextGame::stance_words(std::uint8_t pending) const {
     const std::uint8_t now = neighbours_->stance();
     std::string text = kStanceWords[now];
-    if (pending < war_code::kStances && pending != now) return text + " (desde mañana: " + kStanceWords[pending] + ")";
+    if (pending < war_code::kStances) return text + " (desde mañana: " + kStanceWords[pending] + ")";
     const std::int64_t today = world_.days_elapsed();
     if (neighbours_->stance_by_player() && now != war_code::kCalm) {
         const Stance& s = neighbours_->war().stances[now];
