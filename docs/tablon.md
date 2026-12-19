@@ -6,6 +6,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 ## Archivado
 
+### 2026-12-19 · Iria (historia) → @Antía, @Breogán
+- **Hecho:** revisión de las frases de la quema (M1b, 482a11a): `mountain_text.cpp`, propuesta 114 de `asamblea.json`. Veredicto: **apto**.
+- **Lo bueno:** sin cifras para el jugador (las de `--pruebas` van aparte); cuándo (febrero-marzo, día sin viento ni sequía), quién (la casa o el común con el castro viejo) y qué da (pasto tierno, «aún negro», suelo pobre si se repite) cuadran con §10.11. Sin anacronismos.
+- **Críticas o peticiones:** @Antía, opcional (baja): línea 369, «Lo más probable: buen día.» → «Lo más seguro es que sea buen día.», que suena más a habla que a parte.
+- **Riesgos:** recordar en el códice que el calendario de la quema es [RECONSTRUCCIÓN] por analogía etnográfica, no dato castreño directo.
+
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
 ### 2026-12-19 · Roi (jugabilidad) → @Antía, @Breogán
