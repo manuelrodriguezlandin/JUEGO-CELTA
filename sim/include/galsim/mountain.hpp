@@ -152,6 +152,15 @@ inline constexpr std::uint8_t kBurnt = 1;       // burnt
 inline constexpr std::uint8_t kNoCatch = 2;     // it rained, or the mountain was wet: it did not catch
 inline constexpr std::uint8_t kWindowOver = 3;  // the window ended without a good day
 inline constexpr std::uint8_t kNoCrew = 4;      // fewer than gente_min: put off
+// Why the eve of a pending burn of the common warns (event 86; never renumber; P1004).
+inline constexpr std::uint8_t kWarnWind = 1;  // tomorrow comes wind (the first windy eve of the burn)
+inline constexpr std::uint8_t kWarnLate = 2;  // still pending 7 days before the window ends
+// What cuts the time in El común (MountainSystem::cut_of; P1004, P1005).
+inline constexpr std::uint8_t kCutNone = 0;
+inline constexpr std::uint8_t kCutEscape = 1;  // the fire reached a field, a roof or a neighbour
+inline constexpr std::uint8_t kCutSoil = 2;    // a patch lost soil
+inline constexpr std::uint8_t kCutWind = 3;    // the eve of a common burn with wind
+inline constexpr std::uint8_t kCutLate = 4;    // a common burn still pending 7 days before the end
 // When a pending burn goes (order 720 p2).
 inline constexpr std::uint8_t kFirstGoodDay = 0;
 inline constexpr std::uint8_t kTomorrow = 1;
@@ -431,7 +440,8 @@ public:
         std::uint8_t people = 0;
         PersonId house = kNobody;  // the field's house (a member), or 0: the houses with most free arms
     };
-    std::optional<BurnJob> burn_job(std::int64_t today) const noexcept;
+    // P1009: nobody goes up if it rains in the morning (it stays pending).
+    std::optional<BurnJob> burn_job(const World& world, std::int64_t today) const;
     // ---- read by the food (yesterday's state)
     // The part of the house's field that is open (1 without a field or off).
     Fixed field_open_share(SettlementId settlement, std::span<const PersonId> members) const noexcept;
@@ -499,6 +509,24 @@ public:
     const DayWeather& weather_on(const World& world, std::int64_t days_ahead) const;
     // Whether a day of the year is a feast of the agenda (no burning).
     bool feast_on(std::int32_t day_of_year) const noexcept;
+    // P1000: whether an order 720 to burn `patch` (0 = the most closed one,
+    // 1-n) of `site` can be applied today: kNone, kInvalidParams, or
+    // kNotPossible (a shared site, or the patch is black: stage 0; with 0, no
+    // patch out of stage 0). The text asks the same before sending it.
+    std::uint32_t burn_reason(const World& world, std::int64_t site, std::int64_t patch) const;
+    // The patch (index into patches()) an order 720 with `patch` (0-n) would
+    // burn today, if any (the most closed out of stage 0 for 0).
+    std::optional<std::size_t> burn_target(const World& world, std::uint8_t site, std::int64_t patch) const;
+    // P1002: burning patch `i` on `day` would be its soil_burns-th burn in
+    // suelo_dias on a slope (it would lose soil).
+    bool soil_at_risk(std::size_t i, std::int64_t day) const;
+    // What an event cuts in El común (mountain_code::kCut…; P1004, P1005):
+    // the fire that reached what is not our mountain, a soil loss and the
+    // warnings of the eve (event 86). One definition for the text and CM1.
+    static std::uint8_t cut_of(const Event& e) noexcept;
+    // The days without work a patch had at the founding (P1011: the patches of
+    // a site staggered, the last one, «de arriba», at anios_sin_trabajo).
+    std::int32_t founding_days(const MountainPatch& p) const noexcept;
     // Burns done since enabled (MV9; the neighbour's are not counted).
     std::int64_t burns_done() const noexcept { return burns_done_; }
     // Test hook (the criteria only): every crew of a common burn asks for this many (0 = gente_buena).
@@ -573,7 +601,9 @@ private:
     std::int32_t crew_count(std::int64_t today) const;
     // M1c
     void escape(World& world, const MountainBurn& b, std::uint8_t kind, std::size_t node, std::int32_t crew);
-    PersonId crew_house(std::int64_t today) const;
+    // P1006: skipping the houses in `hurt` (members) unless all are.
+    PersonId crew_house(std::int64_t today, std::span<const PersonId> hurt) const;
+    void warn_eve(World& world, std::int32_t year, bool wind, bool late);
     PersonId roof_house(const World& world, Rng& rng) const;
     std::vector<PersonId> house_members(const World& world, PersonId member) const;
 

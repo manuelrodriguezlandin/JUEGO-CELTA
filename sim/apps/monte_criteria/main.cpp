@@ -1,6 +1,6 @@
 // Criteria of the mountain that comes back, M1a, M1b and M1c (ADR 0075;
 // design monte.md §10.9, P829; §10.14, P982-P984; P985, P987): MV1, MV3-MV7,
-// MV4b, MV9, MV9b, MV10-MV16, MV17, MV18 and MV19. MV8 (the cost without
+// MV4b, MV9, MV9b, MV10-MV16, MV17, MV18, MV19 and (QA 1) MV20 and CM1. MV8 (the cost without
 // burning) is measured with galsim_bench --fundacion --perfil --monte; MV16
 // (the cost of a burn day) here, timing the mountain with an observer.
 //
@@ -165,6 +165,12 @@ struct Run {
     // MV19 (P998): the burns of a house's field, burnt or left at the end of
     // the window, and those left whose last try had too few people.
     std::int64_t field_burnt = 0, field_left = 0, field_left_crew = 0;
+    // MV20 (P1011): the shared patches in stage 3 at 3 years, and by day in the years 10-50.
+    double shared_scrub_3 = -1;
+    double shared_scrub_late = 0;
+    std::int64_t shared_scrub_late_n = 0;
+    // CM1 (P1004, P1005): the days the mountain cuts the time in El común, by year.
+    std::vector<std::int64_t> cuts;
 };
 
 // MV15: the castros the fire never reaches (vecinos.json «fuego» no):
@@ -261,6 +267,7 @@ Run play(std::uint64_t seed, std::int32_t years, bool mountain, std::int32_t cri
     std::int64_t milk_before = setup.food->ledger(castro) != nullptr ? setup.food->ledger(castro)->milk : 0;
     std::int64_t clear_before = m.clear_slots();
     std::int64_t work_slots = 0;
+    std::int64_t year_cuts = 0;
     for (std::int32_t y = 0; y < years; ++y) {
         if (crisis_year > 0 && y == crisis_year) {
             // The crisis (test hook): one house in three dies out, whole, in
@@ -517,7 +524,18 @@ Run play(std::uint64_t seed, std::int32_t years, bool mountain, std::int32_t cri
             if (day_of_month(doy) == 1) {
                 for (std::uint16_t& mask : months) mask = static_cast<std::uint16_t>(mask & ~(1U << month));
             }
+            // P1007: the crew of a burn walks its site's path, but a site walked
+            // only to burn it is not a seasonal use (MV4b): those days do not count.
+            std::uint32_t burn_walk = 0;
+            for (const Event& e : world.events().between(today, today)) {
+                if (e.kind == event_kind::kBurn && static_cast<SettlementId>(e.object) == castro && mountain_value::people_of(e.value) > 0 &&
+                    mountain_value::site_of(e.value) < 32) {
+                    burn_walk |= 1U << mountain_value::site_of(e.value);
+                }
+            }
             for (std::size_t i = 0; i < m.paths().size(); ++i) {
+                const std::uint8_t site = m.paths()[i].site;
+                if (site < 32 && ((burn_walk >> site) & 1U) != 0) continue;
                 if (m.paths()[i].last_walked == today) months[i] = static_cast<std::uint16_t>(months[i] | (1U << month));
             }
             for (std::size_t i = 0; i < m.paths().size(); ++i) {
@@ -567,6 +585,25 @@ Run play(std::uint64_t seed, std::int32_t years, bool mountain, std::int32_t cri
             }
             r.pasture_mean += m.pasture_factor(castro).to_double();
             ++r.pasture_n;
+            // MV20: the shared patches in closed scrub.
+            if ((d == kDaysPerYear - 1 && y == 2) || y >= 9) {
+                std::int64_t shared = 0, scrub = 0;
+                for (const MountainPatch& patch : m.patches()) {
+                    if (patch.kind != kPatch || zd.sites[patch.site].shared_with == 0) continue;
+                    ++shared;
+                    scrub += m.patch_stage(world, patch) == kScrub ? 1 : 0;
+                }
+                const double share = shared > 0 ? static_cast<double>(scrub) / static_cast<double>(shared) : 0.0;
+                if (d == kDaysPerYear - 1 && y == 2) r.shared_scrub_3 = share;
+                if (y >= 9) {
+                    r.shared_scrub_late += share;
+                    ++r.shared_scrub_late_n;
+                }
+            }
+            // CM1: a day the mountain cuts the time (one definition with the text).
+            bool cut = false;
+            for (const Event& e : world.events().between(today, today)) cut = cut || MountainSystem::cut_of(e) != kCutNone;
+            if (cut) ++year_cuts;
         }
         for (std::size_t s = 0; s < covered_year.size(); ++s) {
             if (covered_year[s] > r.season_worst) {
@@ -576,6 +613,8 @@ Run play(std::uint64_t seed, std::int32_t years, bool mountain, std::int32_t cri
             }
         }
         covered_year.fill(0);
+        if (mountain) r.cuts.push_back(year_cuts);
+        year_cuts = 0;
         const std::int64_t milk_now = setup.food->ledger(castro) != nullptr ? setup.food->ledger(castro)->milk : 0;
         r.milk.push_back(milk_now - milk_before);
         milk_before = milk_now;
@@ -695,6 +734,9 @@ struct Totals {
     std::int64_t fire_a = 0, fire_b = 0, fire_forbidden = 0;
     std::int64_t out_max = 0;  // the most burns escaping out in one run
     std::int64_t field_burnt = 0, field_left = 0, field_left_crew = 0;  // MV19
+    double scrub3_sum = 0, scrub3_max = 0, late_sum = 0;  // MV20
+    std::int64_t scrub3_n = 0, late_n = 0;
+    std::int64_t cut_sum = 0, cut_years = 0, cut_max = 0;  // CM1
 };
 
 void add(Totals& t, const Run& with, const Run* without) {
@@ -747,6 +789,18 @@ void add(Totals& t, const Run& with, const Run* without) {
     t.field_burnt += with.field_burnt;
     t.field_left += with.field_left;
     t.field_left_crew += with.field_left_crew;
+    if (with.shared_scrub_3 >= 0) {
+        t.scrub3_sum += with.shared_scrub_3;
+        t.scrub3_max = std::max(t.scrub3_max, with.shared_scrub_3);
+        ++t.scrub3_n;
+    }
+    t.late_sum += with.shared_scrub_late;
+    t.late_n += with.shared_scrub_late_n;
+    for (const std::int64_t c : with.cuts) {
+        t.cut_sum += c;
+        ++t.cut_years;
+        t.cut_max = std::max(t.cut_max, c);
+    }
     t.scrub_years.insert(t.scrub_years.end(), with.scrub_years.begin(), with.scrub_years.end());
     t.scrub_fast_years.insert(t.scrub_fast_years.end(), with.scrub_fast_years.begin(), with.scrub_fast_years.end());
     t.scrub_seen += with.scrub_seen;
@@ -991,6 +1045,23 @@ int main(int argc, char** argv) {
             crew_line += part;
         }
         std::printf("  P990  el fuego por la gente de la quema (por la tarde):%s\n", crew_line.c_str());
+        // ---- QA 1 (P1011, P1004, P1005)
+        if (t.scrub3_n > 0) {
+            const double at3 = t.scrub3_sum / static_cast<double>(t.scrub3_n);
+            const double late = t.late_n > 0 ? t.late_sum / static_cast<double>(t.late_n) : -1.0;
+            char late_text[64] = "";
+            if (late >= 0) std::snprintf(late_text, sizeof late_text, "; años 10-50, %.1f %% (10-50 %%)", 100.0 * late);
+            std::snprintf(line, sizeof line,
+                          "trozos compartidos en matorral cerrado: a los 3 años %.1f %% de media (la peor partida %.1f %%; tope 50 %%)%s",
+                          100.0 * at3, 100.0 * t.scrub3_max, late_text);
+            all_ok &= verdict("MV20", at3 <= 0.50 && (late < 0 || (late >= 0.10 && late <= 0.50)), line);
+        }
+        if (t.cut_years > 0) {
+            const double mean_cuts = static_cast<double>(t.cut_sum) / static_cast<double>(t.cut_years);
+            std::snprintf(line, sizeof line, "cortes del tiempo por el monte en El común con la costumbre: %.2f al año de media, el peor año %lld (0,5-3; tope 5)",
+                          mean_cuts, static_cast<long long>(t.cut_max));
+            all_ok &= verdict("CM1", mean_cuts >= 0.5 && mean_cuts <= 3.0 && t.cut_max <= 5, line);
+        }
         std::printf("        nodos alcanzados: trozos %lld, bosque %lld, campos %lld (con siembra %lld, pérdida media %.0f por mil), "
                     "tejados %lld, vecinos %lld\n",
                     static_cast<long long>(t.nodes[kPatch]), static_cast<long long>(t.nodes[kWood]),

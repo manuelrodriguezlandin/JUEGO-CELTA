@@ -1835,7 +1835,7 @@ void AgendaSystem::plan_today(const World& world) {
     // and, only to reach gente_min, free arms of the other houses (P998).
     burners_.clear();
     if (mountain_ != nullptr && burn_activity_ != kNone && zones_ != nullptr && feast == nullptr) {
-        if (const std::optional<MountainSystem::BurnJob> job = mountain_->burn_job(today)) {
+        if (const std::optional<MountainSystem::BurnJob> job = mountain_->burn_job(world, today)) {
             const SettlementId castro = mountain_->settlement();
             const Activity& activity = data_.activities[burn_activity_];
             const MountainParams& mp = mountain_->data().params;

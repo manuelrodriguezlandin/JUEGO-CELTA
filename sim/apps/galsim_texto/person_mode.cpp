@@ -22,6 +22,7 @@
 #include "galsim/calendar.hpp"
 #include "galsim/event_kinds.hpp"
 #include "galsim/food.hpp"
+#include "galsim/mountain.hpp"
 #include "galsim/needs.hpp"
 #include "text_game.hpp"
 
@@ -1261,7 +1262,12 @@ bool TextGame::execute_person(std::string_view command_view, std::span<const std
         static constexpr const char* kOrganiser[] = {"proponer", "sondear", "orden", "ordenes", "mis-ordenes", "asamblea",
                                                      "gente", "agenda", "oficios", "obras", "obra", "hoy", "parte",
                                                      "sugerir-obra", "prioridad", "dirige", "pausar", "seguir-obra",
-                                                     "dejar", "llevar", "dia", "semana", "estacion", "zona", "zonas", "encargo"};
+                                                     "dejar", "llevar", "dia", "semana", "estacion", "zona", "zonas", "encargo",
+                                                     "quemar", "no-quemar", "abrir-senda"};  // P1012
+        if (command == "monte") {  // P1012 (Iria): until M2b
+            out << "Cómo está el monte, lo sabrás cuando vayas.\n";
+            return true;
+        }
         for (const char* word : kOrganiser) {
             if (command == word) {
                 out << "En «Una vida» no hay organizador: solo ves y haces lo que " << plain_name(led_)
@@ -1492,7 +1498,17 @@ std::string TextGame::cut_words(const TimeCut& c) const {
                                                     : "las demás casas dejan aparte a tu casa";
         // P966: the dawn of a promise whose task of her house changed (the line itself, dawn_lines).
         case cut_code::kPromiseTask: return "tu casa cuenta hoy contigo para otra cosa";
-        case cut_code::kFireEscape: return "el fuego de la quema se ha escapado";  // M1c (→ Iria)
+        case cut_code::kFireEscape:  // M1c, P1005 (→ Iria)
+            return c.detail == mountain_code::kCutSoil ? "el monte se ha quedado sin suelo de tanto fuego"
+                                                       : "el fuego de la quema se ha escapado";
+        case cut_code::kBurnEve: {  // P1004 (→ Iria)
+            const std::string site = mountain_ != nullptr && mountain_value::site_of(static_cast<std::int64_t>(c.who)) <
+                                                                 mountain_->zones()->data().sites.size()
+                                         ? mountain_->zones()->data().sites[mountain_value::site_of(static_cast<std::int64_t>(c.who))].name
+                                         : std::string("el monte");
+            return c.detail == mountain_code::kCutLate ? "quedan siete días para quemar " + site
+                                                       : "mañana viene viento y queda por quemar " + site;
+        }
         case cut_code::kFoodLow:
             return "a la casa de " + plain_name(house_head(static_cast<PersonId>(c.who))) + " le queda comida para " +
                    (c.detail == 7    ? std::string("una semana")
@@ -1795,6 +1811,26 @@ void TextGame::routine_command(std::span<const std::string_view> rest, std::ostr
         << lower_first(data.activities[*activity].name) << " " << place_words(*place)
         << ". Los días que no se pueda (la época, tu estado), haces lo de tu casa; si choca con lo que tu casa espera,"
            " cuenta como dejar su tarea.\n";
+}
+
+// P1004, P1005: «seguir» stops with the fire and the eve of a common burn
+// (the cuts of the mountain of common_cuts), day by day while the mountain counts.
+void TextGame::follow_to(std::int64_t day, std::ostream& out) {
+    if (life_ == nullptr || mountain_ == nullptr || !mountain_->enabled_for(castro_)) {
+        advance(day - world_.days_elapsed(), out);
+        return;
+    }
+    for (std::int64_t d = 0; world_.days_elapsed() < day; ++d) {
+        world_.step_days(1);
+        std::string why;
+        for (const TimeCut& c : life_->common_cuts(world_, castro_)) {
+            if (c.kind == cut_code::kFireEscape || c.kind == cut_code::kBurnEve) why += (why.empty() ? "" : "; ") + cut_words(c);
+        }
+        if (why.empty()) continue;
+        out << "(Se corta el tiempo tras " << d + 1 << (d == 0 ? " día" : " días") << ": " << why << ".)\n";
+        break;
+    }
+    report(out);
 }
 
 void TextGame::follow_until_warning(std::ostream& out) {

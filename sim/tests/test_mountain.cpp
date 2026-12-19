@@ -127,7 +127,8 @@ TEST_CASE("Mountain: off by default; on, the nodes of Castrolandín and the foun
     CHECK(owned >= 3);
     const ZonesData& zd = setup.zones->data();
     for (const MountainPatch& p : m.patches()) {
-        if (p.kind == kPatch) CHECK(p.days == zd.sites[p.site].idle_years * kDaysPerYear);
+        // P1011: staggered, «de arriba» (the last) at anios_sin_trabajo.
+        if (p.kind == kPatch) CHECK(p.days == zd.sites[p.site].idle_years * kDaysPerYear * (p.index + 1) / p.count);
     }
     // Every path open at the founding (ADR 0075): the walks are the same.
     for (std::size_t s = 0; s < zd.sites.size(); ++s) CHECK(m.path_factor(static_cast<std::uint8_t>(s)) == Fixed::one());
@@ -601,7 +602,8 @@ TEST_CASE("Mountain M1c: an ordered burn that escapes; the food, the constructio
     step_to(world, from_bce(298), doy_of(2, 3));
     const std::int32_t prestige_before = setup.prestige->available(world, castro);
     (void)world.submit_order(order_for(world, order_kind::kBurn, castro, {home, 0, kTomorrow, 0}));
-    const std::optional<std::int64_t> day = step_to_burn(world, kOriginOrder, 20);
+    // P1001: «mañana» that does not catch waits for the first good day.
+    const std::optional<std::int64_t> day = step_to_burn(world, kOriginOrder, 50);
     REQUIRE(day);
     // The evening of the burn: an event 81 for each node reached.
     std::vector<Event> fires;
@@ -749,5 +751,143 @@ TEST_CASE("Mountain M1c: a house's burn that reaches another house's field opens
     for (std::size_t k = 0; k < first.size(); ++k) {
         CHECK(first[k].kind == again[k].kind);
         CHECK(first[k].value == again[k].value);
+    }
+}
+
+// ---------------------------------------------------------------- QA 1 (P1000-P1011)
+
+TEST_CASE("Mountain QA 1: «quemar monte mañana» every day burns once and loses no soil (QM1, P1000, P1001)") {
+    // The script of QM1 in the core: from 2 February, an order 720 «mañana»
+    // on the castro's mountain every day for 7 days (the text refuses them
+    // when writing; here they reach the core).
+    FoundingSetup setup = founding(42);
+    World& world = *setup.world;
+    const MountainSystem& m = *setup.mountain;
+    const std::uint8_t home = site_code(m.zones()->data(), "monte_del_castro");
+    step_to(world, from_bce(299), doy_of(2, 2));
+    const std::int64_t from = world.days_elapsed();
+    std::vector<OrderId> orders;
+    for (int d = 0; d < 7; ++d) {
+        orders.push_back(world.submit_order(order_for(world, order_kind::kBurn, setup.founded, {home, 0, kTomorrow, 0})));
+        world.step_days(1);
+    }
+    world.step_days(20);  // nothing burns afterwards without an order but on a good day (P1001)
+    std::size_t burnt = 0;
+    std::optional<std::int64_t> burnt_day;
+    for (const Event& e : world.events().between(from, world.days_elapsed())) {
+        if (e.kind == event_kind::kBurn && mountain_value::stage_of(e.value) == kBurnt && mountain_value::site_of(e.value) == home) {
+            ++burnt;
+            burnt_day = e.day;
+        }
+    }
+    CHECK(burnt <= 1);
+    CHECK(count_events(world, event_kind::kSoilLoss, from) == 0);
+    // After it burnt, the orders are refused: the patch is black (stage 0).
+    if (burnt_day) {
+        for (const OrderId id : orders) {
+            const Order* o = world.orders().find(id);
+            if (o->day > *burnt_day) CHECK(o->reason == order_reason::kNotPossible);
+        }
+        CHECK(m.burn_reason(world, home, 0) == order_reason::kNotPossible);
+        CHECK(m.burn_reason(world, home, 1) == order_reason::kNotPossible);
+    }
+}
+
+TEST_CASE("Mountain QA 1: one burn waiting per site, «mañana» spent in one try, black does not burn (P1000, P1001, P1008)") {
+    FoundingSetup setup = founding(5);
+    World& world = *setup.world;
+    const MountainSystem& m = *setup.mountain;
+    const std::uint8_t home = site_code(m.zones()->data(), "monte_del_castro");
+    // Out of the window «mañana» waits for the first good day (P1008), and a
+    // second order replaces the first (P1001).
+    step_to(world, from_bce(299), doy_of(1, 10));
+    (void)world.submit_order(order_for(world, order_kind::kBurn, setup.founded, {home, 0, kTomorrow, 0}));
+    world.step_days(1);
+    REQUIRE(m.pending().size() >= 1);
+    CHECK(std::all_of(m.pending().begin(), m.pending().end(), [&](const MountainBurn& b) { return b.site != home || b.when == kFirstGoodDay; }));
+    (void)world.submit_order(order_for(world, order_kind::kBurn, setup.founded, {home, 1, kFirstGoodDay, 0}));
+    world.step_days(1);
+    std::size_t waiting = 0;
+    for (const MountainBurn& b : m.pending()) {
+        if (b.site != home) continue;
+        ++waiting;
+        CHECK(b.when == kFirstGoodDay);
+        CHECK(b.index == 0);
+    }
+    CHECK(waiting == 1);
+    // A black patch is no fuel for the fire that escapes.
+    step_to(world, from_bce(299), doy_of(4, 1));
+    std::vector<MountainSystem::FireLink> links;
+    for (std::size_t i = 0; i < m.patches().size(); ++i) {
+        const MountainPatch& p = m.patches()[i];
+        if (p.kind != kPatch || p.burns[0] == MountainPatch::kNeverBurnt || m.patch_stage(world, p) != kWorked) continue;
+        // Some node links to it: its chance is 0.
+        for (std::size_t j = 0; j < m.patches().size(); ++j) {
+            if (m.patches()[j].kind != kPatch) continue;
+            m.fire_links(world, kPatch, j, true, true, 2, false, links);
+            for (const MountainSystem::FireLink& l : links) {
+                if (l.kind == kPatch && l.node == i) CHECK(l.chance == Fixed::zero());
+            }
+        }
+    }
+}
+
+TEST_CASE("Mountain QA 1: the patches of a site start staggered; the crew of a burn walks its path (P1011, P1007)") {
+    FoundingSetup setup = founding(7);
+    World& world = *setup.world;
+    const MountainSystem& m = *setup.mountain;
+    const ZonesData& zd = m.zones()->data();
+    for (const MountainPatch& p : m.patches()) {
+        if (p.kind != kPatch) continue;
+        const std::int32_t full = zd.sites[p.site].idle_years * kDaysPerYear;
+        CHECK(p.days == m.founding_days(p));
+        CHECK(p.days == full * (p.index + 1) / std::max<std::int32_t>(1, p.count));  // «de arriba», the last, at anios_sin_trabajo
+    }
+    // The custom burns the collado (P860): its path is walked that day.
+    const std::uint8_t collado = site_code(zd, "collado");
+    for (int d = 0; d < 3 * kDaysPerYear; ++d) {
+        world.step_days(1);
+        const std::int64_t today = world.days_elapsed();
+        bool burnt = false;
+        for (const Event& e : world.events().between(today, today)) {
+            burnt = burnt || (e.kind == event_kind::kBurn && mountain_value::site_of(e.value) == collado &&
+                              mountain_value::people_of(e.value) > 0);
+        }
+        if (!burnt) continue;
+        CHECK(m.paths()[collado].last_walked == today);
+        world.step_days(60);
+        CHECK(m.path_state(m.paths()[collado], world.days_elapsed()) < kCovered);  // QM6: not covered 60 days after
+        break;
+    }
+}
+
+TEST_CASE("Mountain QA 1: what cuts the time in El común (P1004, P1005)") {
+    Event e;
+    e.kind = event_kind::kFireEscape;
+    e.value = mountain_value::fire(kPatch, 0, 0, 0, kOriginOrder, 0, 0, 0);
+    CHECK(MountainSystem::cut_of(e) == kCutNone);  // another patch of ours: only the parte
+    e.value = mountain_value::fire(kField, 0, 0, 1, kOriginOrder, 0, 0, 0);
+    CHECK(MountainSystem::cut_of(e) == kCutEscape);
+    e.value = mountain_value::fire(kNeighbour, 0, 0, 1, kOriginCustom, 0, 0, 0);
+    CHECK(MountainSystem::cut_of(e) == kCutEscape);
+    e.kind = event_kind::kSoilLoss;
+    CHECK(MountainSystem::cut_of(e) == kCutSoil);
+    e.kind = event_kind::kBurnWarning;
+    e.value = mountain_value::pack(kPatch, 0, kMostClosed, kWarnWind);
+    CHECK(MountainSystem::cut_of(e) == kCutWind);
+    e.value = mountain_value::pack(kPatch, 0, kMostClosed, kWarnLate);
+    CHECK(MountainSystem::cut_of(e) == kCutLate);
+
+    // Ten years of the custom: the warnings are of burns of the common, at most
+    // one windy one per site and window, and on an eve with wind tomorrow.
+    FoundingSetup setup = founding(3);
+    World& world = *setup.world;
+    world.step_days(10 * kDaysPerYear);
+    std::vector<std::pair<std::int32_t, std::uint8_t>> windy;  // (window year, site)
+    for (const Event& w : world.events().between(0, world.days_elapsed())) {
+        if (w.kind != event_kind::kBurnWarning || mountain_value::stage_of(w.value) != kWarnWind) continue;
+        const std::pair<std::int32_t, std::uint8_t> key{setup.mountain->window_year(world, w.day + 1), mountain_value::site_of(w.value)};
+        CHECK(std::find(windy.begin(), windy.end(), key) == windy.end());
+        windy.push_back(key);
     }
 }

@@ -57,6 +57,18 @@ std::string fire_people(std::uint8_t code) {
     return "los de fuera";
 }
 
+// A site answers to its id, its words and (QM12) each word of its name but
+// the articles: «robledal» is both robledales, «río» the vega and the aliseda.
+bool site_named(const ZoneSite& site, std::string_view word) {
+    const std::string w = folded(word);
+    if (w.empty()) return false;
+    bool named = folded(site.id) == w;
+    for (const std::string& x : site.words) named = named || folded(x) == w;
+    if (named || w == "el" || w == "la" || w == "los" || w == "las" || w == "de" || w == "del") return named;
+    const std::string name = "_" + folded(site.name) + "_";
+    return name.find("_" + w + "_") != std::string::npos;
+}
+
 const char* field_word(std::uint8_t stage) {
     switch (stage) {
         case kWorked: return "bien cuidado";
@@ -96,14 +108,15 @@ std::string TextGame::mountain_patch_place(std::uint8_t site, std::uint8_t index
 std::optional<std::uint8_t> TextGame::mountain_site(std::string_view word) const {
     if (mountain_ == nullptr) return std::nullopt;
     const ZonesData& zd = mountain_->zones()->data();
-    const std::string w = folded(word);
+    std::optional<std::uint8_t> found;
     for (std::size_t s = 0; s < zd.sites.size(); ++s) {
-        bool named = folded(zd.sites[s].id) == w;
-        for (const std::string& x : zd.sites[s].words) named = named || folded(x) == w;
-        if (named) return static_cast<std::uint8_t>(s);
+        if (!site_named(zd.sites[s], word)) continue;
+        if (found) return std::nullopt;  // QM12: two sites answer to it (mountain_site_doubt says which)
+        found = static_cast<std::uint8_t>(s);
     }
+    if (found) return found;
     // «monte» alone: the castro's own mountain (the nearest pasture without a neighbour).
-    if (w == "monte") {
+    if (folded(word) == "monte") {
         for (std::size_t s = 0; s < zd.sites.size(); ++s) {
             bool patches = false;
             for (const MountainPatch& p : mountain_->patches()) patches = patches || (p.site == s && p.kind == kPatch);
@@ -111,6 +124,70 @@ std::optional<std::uint8_t> TextGame::mountain_site(std::string_view word) const
         }
     }
     return std::nullopt;
+}
+
+// QM12: «¿Cuál: el robledal de la vaguada o el del valle?» when a word names
+// more than one site (empty if it names one or none).
+std::string TextGame::mountain_site_doubt(std::string_view word) const {
+    if (mountain_ == nullptr) return {};
+    const ZonesData& zd = mountain_->zones()->data();
+    std::vector<std::string> names;
+    for (std::size_t s = 0; s < zd.sites.size(); ++s) {
+        if (site_named(zd.sites[s], word)) names.push_back(zd.sites[s].name);
+    }
+    if (names.size() < 2) return {};
+    std::string text = "¿Cuál: " + names[0];
+    for (std::size_t i = 1; i < names.size(); ++i) {
+        // «el robledal del valle» after «el robledal de la vaguada»: «el del valle».
+        std::string name = names[i];
+        const std::size_t first = names[0].find(' ', 3);
+        if (names[0].rfind("el ", 0) == 0 && first != std::string::npos && name.compare(0, first + 1, names[0], 0, first + 1) == 0) {
+            name = "el " + name.substr(first + 1);
+        }
+        text += (i + 1 == names.size() ? " o " : ", ") + name;
+    }
+    return text + "?";
+}
+
+std::size_t TextGame::mountain_patch_count(std::uint8_t site) const {
+    std::size_t count = 0;
+    for (const MountainPatch& p : mountain_->patches()) count += p.site == site && p.kind == kPatch ? 1 : 0;
+    return count;
+}
+
+// P1003: a patch by its number («3») or its name («solana», «de la solana»,
+// «peñas»): 1-n; 0 if the words are not a patch of the site.
+std::int64_t TextGame::mountain_patch_number(std::uint8_t site, std::span<const std::string_view> words) const {
+    const std::size_t count = mountain_patch_count(site);
+    if (words.empty() || count == 0) return 0;
+    if (words.size() == 1) {
+        if (const std::optional<std::int64_t> n = number(words[0])) return *n >= 1 && static_cast<std::size_t>(*n) <= count ? *n : 0;
+    }
+    std::string typed;
+    for (const std::string_view w : words) typed += (typed.empty() ? "" : "_") + folded(w);
+    const auto bare = [](std::string name) {
+        for (const char* prefix : {"de_la_", "de_las_", "de_los_", "del_", "de_"}) {
+            if (name.rfind(prefix, 0) == 0) return name.substr(std::string_view(prefix).size());
+        }
+        return name;
+    };
+    for (std::size_t i = 0; i < count; ++i) {
+        const std::string name = folded(mountain_->data().patch_name(i, count));
+        if (!name.empty() && (typed == name || typed == bare(name) || bare(typed) == bare(name))) return static_cast<std::int64_t>(i) + 1;
+    }
+    return 0;
+}
+
+// «El collado tiene 6 trozos: 1 de abajo, 2 de la fuente, …» (P1003).
+std::string TextGame::mountain_patch_list(std::uint8_t site) const {
+    const std::size_t count = mountain_patch_count(site);
+    std::string text = capital(mountain_->zones()->data().sites[site].name) + " tiene " + std::to_string(count) +
+                       (count == 1 ? " trozo" : " trozos") + ":";
+    for (std::size_t i = 0; i < count; ++i) {
+        const std::string name = mountain_->data().patch_name(i, count);
+        text += (i == 0 ? " " : ", ") + std::to_string(i + 1) + (name.empty() ? std::string() : " " + name);
+    }
+    return text + ".";
 }
 
 std::string TextGame::mountain_zone_word(const Zone& z) const {
@@ -154,25 +231,32 @@ void TextGame::show_mountain(std::ostream& out) const {
     const std::int64_t today = world_.days_elapsed();
     const bool tests = options_.details;
     out << "EL MONTE · " << settlement_name(castro_) << " (lo que no se trabaja se cierra; lo que se usa se mantiene)\n";
+    out << "Cada monte se quema por trozos: un trozo es lo que una cuadrilla quema en un día.\n";  // P1003 (Iria)
+    // QM10: a patch burnt fewer than pasto_desde_dia days ago is black: that word rules.
+    const auto black = [&](const MountainPatch& p) {
+        return p.burns[0] != MountainPatch::kNeverBurnt && today - p.burns[0] < md.params.pasture_from_day;
+    };
     // Pastures and the mountain: each site with the word of its most closed patch.
     for (std::size_t s = 0; s < zd.sites.size(); ++s) {
         std::uint8_t worst = kWorked;
         std::size_t count = 0;
+        bool all_black = true;
         for (const MountainPatch& p : mountain_->patches()) {
             if (p.site != s || p.kind != kPatch) continue;
             worst = std::max(worst, mountain_->patch_stage(world_, p));
+            all_black = all_black && black(p);
             ++count;
         }
         if (count == 0) continue;
         const MountainSite& site = mountain_->sites()[s];
-        out << "  " << capital(zd.sites[s].name) << ": " << pasture_word(worst);
+        out << "  " << capital(zd.sites[s].name) << ": " << (all_black ? "recién quemado" : pasture_word(worst));
         if (site.brake == kBrakeStage1) out << " · el ganado lo tiene bajo (las cabras comen hasta el tojo)";
         if (site.brake == kBrakeStage2) out << " · el ganado lo frena";
         out << "\n";
         if (count == 1 && !tests) {
             for (const MountainPatch& p : mountain_->patches()) {
                 if (p.site != s || p.kind != kPatch || p.burns[0] == MountainPatch::kNeverBurnt) continue;
-                if (today - p.burns[0] < md.params.pasture_from_day) out << "     quemado: aún negro\n";
+                if (black(p)) out << "     aún negro\n";
                 else if (mountain_->patch_pasture(world_, p, today) > md.params.pasture[mountain_->patch_stage(world_, p)])
                     out << "     rebrota tierno tras la quema\n";
             }
@@ -181,13 +265,12 @@ void TextGame::show_mountain(std::ostream& out) const {
         for (const MountainPatch& p : mountain_->patches()) {
             if (p.site != s || p.kind != kPatch) continue;
             const std::string name = md.patch_name(p.index, p.count);
-            out << "     " << (name.empty() ? "todo" : "el trozo " + name) << ": " << pasture_word(mountain_->patch_stage(world_, p));
-            if (p.burns[0] != MountainPatch::kNeverBurnt) {
-                const std::int64_t since = today - p.burns[0];
+            // P1003: the number first («3 · de la solana»).
+            out << "     " << (name.empty() ? std::string("todo") : std::to_string(p.index + 1) + " · " + name) << ": "
+                << (black(p) ? "recién quemado, aún negro" : pasture_word(mountain_->patch_stage(world_, p)));
+            if (p.burns[0] != MountainPatch::kNeverBurnt && !black(p)) {
                 const Fixed tender = mountain_->patch_pasture(world_, p, today);
-                if (since < md.params.pasture_from_day) {
-                    out << " · quemado: aún negro";
-                } else if (tender > md.params.pasture[mountain_->patch_stage(world_, p)]) {
+                if (tender > md.params.pasture[mountain_->patch_stage(world_, p)]) {
                     out << " · rebrota tierno tras la quema";
                 }
             }
@@ -205,6 +288,12 @@ void TextGame::show_mountain(std::ostream& out) const {
                           site.load.to_double(), site.goats.to_double(), static_cast<int>(site.herd_last));
             out << line;
         }
+    }
+    // QM12: the woods, one line each.
+    for (std::size_t s = 0; s < zd.sites.size(); ++s) {
+        bool wood = false;
+        for (const MountainPatch& p : mountain_->patches()) wood = wood || (p.site == s && p.kind == kWood);
+        if (wood) out << "  " << capital(zd.sites[s].name) << ": bosque; da leña\n";
     }
     // The fields.
     out << "Campos:\n";
@@ -250,18 +339,22 @@ void TextGame::show_mountain(std::ostream& out) const {
                           : b.origin == kOriginCustom   ? "es la costumbre"
                           : b.origin == kOriginNeighbour ? "les toca a los del castro viejo"
                                                          : "lo quiere la casa";
-        const char* when = tomorrow ? "mañana" : b.when == kTomorrow ? "en cuanto se pueda, haga el día que haga" : "el primer día bueno";
+        // QM14: what you asked for, and when it goes.
+        const char* when = tomorrow ? (b.when == kTomorrow ? "mañana, haga el día que haga" : "el primer día bueno: mañana")
+                           : b.when == kTomorrow ? "en cuanto se pueda, haga el día que haga"
+                                                 : "el primer día bueno";
         burns += "  " + capital(where) + ": " + when + " (" + who + ")\n";
         if (b.origin != kOriginNeighbour) burns += mountain_links_line(b);
     };
     if (const std::optional<MountainBurn> next = mountain_->scheduled(today + 1)) burn_line(*next, true);
     for (const MountainBurn& b : mountain_->pending()) burn_line(b, false);
-    if (!burns.empty()) out << "Quemas previstas (en febrero y marzo):\n" << burns;
+    // QM11: its own title, with what will not burn this year.
     for (std::size_t s = 0; s < zd.sites.size(); ++s) {
         if (mountain_->blocked(static_cast<std::uint8_t>(s), mountain_->window_year(world_, today))) {
-            out << "  " << capital(zd.sites[s].name) << ": este año no se quema.\n";
+            burns += "  " + capital(zd.sites[s].name) + ": este año no se quema.\n";
         }
     }
+    if (!burns.empty()) out << "Quemas (en febrero y marzo):\n" << burns;
     if (tests) {
         char line[120];
         std::snprintf(line, sizeof line, "[pasto del castro %.2f; rozado desde que se cuenta: %.1f jornadas]\n",
@@ -310,10 +403,15 @@ std::string TextGame::mountain_event_line(const Event& e) const {
                 return "Una chispa prendió la cubierta de " + house + ". Salieron todos a tiempo, pero se quedan sin techo.";
             }
             case kNeighbour: {
+                // P1006 (Iria): no claim promised without the conflicts; with them, who answers.
                 const bool land = ((zd.sites[site].kinds >> zone_code::kField) & 1U) != 0;
-                const std::string claim = neighbours_ != nullptr ? " Lo van a reclamar." : std::string();
-                return "Desde " + name + ", el fuego pasó " + (land ? "a las tierras de " : "al monte de ") +
-                       fire_people(static_cast<std::uint8_t>(e.object)) + "." + claim;
+                const std::string where = "Desde " + name + ", el fuego pasó " + (land ? "a las tierras de " : "al monte de ") +
+                                          fire_people(static_cast<std::uint8_t>(e.object));
+                if (conflicts_ == nullptr || !conflicts_->enabled()) return where + "; allí no lo habrán tomado bien.";
+                if (e.subject == kNobody) return where + ". Lo reclamarán.";
+                const bool crew = mountain_value::fire_origin(e.value) != kOriginHouse && mountain_value::fire_origin(e.value) != kOriginAsked;
+                return where + ". Lo reclamarán, y responderá " + mountain_house(e.subject) +
+                       (crew ? ", que llevaba más gente en la quema." : ", que quemaba su campo.");
             }
             default: return {};
         }
@@ -324,6 +422,7 @@ std::string TextGame::mountain_event_line(const Event& e) const {
                                                                                                       : "Los vecinos";
         return who + " queman en " + name + "; se ve el humo desde aquí.";
     }
+    if (e.kind == event_kind::kBurnWarning) return {};  // the eve's line, at the top of the parte
     if (e.kind == event_kind::kSoilLoss) {
         return "Tanto fuego en " + name + ": la tierra se ha quedado pobre y ya solo medra el brezo.";
     }
@@ -442,6 +541,47 @@ std::string TextGame::mountain_prestige_line(const Event& e) const {
     return house.empty() ? std::string() : capital(house) + " también se fía menos de ti por la quema que mandaste.";
 }
 
+// P1011 (Iria): «En el collado, los trozos de abajo y de la fuente ya son
+// matorral cerrado: el ganado apenas encuentra pasto.»
+std::string TextGame::mountain_scrub_line(std::uint8_t site, std::span<const std::uint8_t> indices) const {
+    if (mountain_ == nullptr || indices.empty()) return {};
+    const ZonesData& zd = mountain_->zones()->data();
+    if (site >= zd.sites.size()) return {};
+    if (indices.size() == 1) {
+        Event e;
+        e.kind = event_kind::kMountainStage;
+        e.value = mountain_value::pack(kPatch, site, indices.front(), kScrub);
+        return mountain_event_line(e);
+    }
+    const std::size_t count = mountain_patch_count(site);
+    std::string names;
+    for (std::size_t k = 0; k < indices.size(); ++k) {
+        names += (k == 0 ? "" : k + 1 == indices.size() ? " y " : ", ") + mountain_->data().patch_name(indices[k], count);
+    }
+    return "En " + zd.sites[site].name + ", los trozos " + names + " ya son matorral cerrado: el ganado apenas encuentra pasto.";
+}
+
+// QM9: an approved 114 with its site and patch, «hecho el 12 de marzo» once
+// burnt; empty once its window is over (it expires).
+std::string TextGame::mountain_norm_words(const AssemblyDecision& d) const {
+    if (d.kind != order_kind::kBurnShared || mountain_ == nullptr || !mountain_->enabled_for(castro_)) return {};
+    const std::int64_t today = world_.days_elapsed();
+    const std::int32_t year = mountain_->window_year(world_, d.day);
+    if (mountain_->window_year(world_, today) != year) return {};
+    std::int64_t site = d.approved[0];
+    if (d.order != kNoOrder) {
+        if (const Order* o = world_.orders().find(d.order)) site = o->params[0];
+    }
+    std::string words = mountain_decision_words(d);
+    for (const Event& e : world_.events().between(d.day, today)) {
+        if (e.kind == event_kind::kBurn && mountain_value::stage_of(e.value) == kBurnt && mountain_value::site_of(e.value) == site &&
+            mountain_value::origin_of(e.value) == kOriginAssembly) {
+            return words + "; hecho el " + format_date_es(date_from_days(world_.config().start_year, e.day));
+        }
+    }
+    return words.empty() ? std::string(" ·") : words;
+}
+
 std::string TextGame::mountain_paths_line(std::uint8_t state, std::span<const std::uint8_t> sites) const {
     if (mountain_ == nullptr || sites.empty()) return {};
     const ZonesData& zd = mountain_->zones()->data();
@@ -471,23 +611,61 @@ std::string TextGame::mountain_paths_line(std::uint8_t state, std::span<const st
 namespace galsim::text {
 
 // The eve of a burn (§10.8, only with one pending for tomorrow's window).
-std::string TextGame::mountain_eve_line() const {
-    if (mountain_ == nullptr || !mountain_->enabled_for(castro_) || needs_ == nullptr || vida()) return {};
+// P1004, P1008, P1009 (Iria): with wind, the burn that goes anyway names its
+// site; the warnings of the eve (event 86) give the two ways out.
+bool TextGame::mountain_eve_pending() const {
+    if (mountain_ == nullptr || !mountain_->enabled_for(castro_) || vida()) return false;
     const std::int64_t today = world_.days_elapsed();
     const std::int32_t tomorrow = (world_.date().day_of_year + 1) % kDaysPerYear;
-    if (!mountain_->in_window(tomorrow)) return {};
+    if (!mountain_->in_window(tomorrow)) return false;
     const std::int32_t year = mountain_->window_year(world_, today + 1);
     bool waiting = mountain_->scheduled(today + 1).has_value();
     for (const MountainBurn& b : mountain_->pending()) {
         waiting = waiting || (b.year == year && b.origin != kOriginNeighbour);
     }
-    if (!waiting) return {};
+    return waiting;
+}
+
+std::string TextGame::mountain_eve_line() const {
+    if (needs_ == nullptr || !mountain_eve_pending()) return {};
+    const std::int64_t today = world_.days_elapsed();
+    const ZonesData& zd = mountain_->zones()->data();
     const MountainParams& p = mountain_->data().params;
     const DayWeather& now = needs_->weather_today(world_);
-    if (needs_->weather_tomorrow(world_).wind) return "Mañana viene viento: no es día de quemar.";
-    if (now.dry_run >= p.drought_days || now.heat) return "Mañana, sin viento, pero el monte está muy seco.";
-    if (now.dry_run >= p.dry_days_min) return "Mañana, sin viento; la tierra lleva días seca. Lo más seguro es que sea buen día.";
-    return {};
+    const auto place = [&](std::uint8_t site, std::uint8_t index) {
+        return index == kMostClosed ? zd.sites[site].name : mountain_patch_place(site, index);
+    };
+    // The ways out of the warnings of today (a site we burn on our own).
+    std::string outs;
+    std::string late;
+    for (const Event& e : world_.events().between(today, today)) {
+        if (e.kind != event_kind::kBurnWarning) continue;
+        const std::uint8_t site = mountain_value::site_of(e.value);
+        if (site >= zd.sites.size()) continue;
+        if (mountain_value::stage_of(e.value) == kWarnLate) {
+            late += (late.empty() ? "" : "\n") + std::string("Quedan siete días para quemar y ") +
+                    place(site, mountain_value::index_of(e.value)) + " sigue sin quemarse.";  // → Iria
+        }
+        if (zd.sites[site].shared_with != 0) continue;
+        const std::string word = zd.sites[site].words.empty() ? zd.sites[site].id : zd.sites[site].words.front();
+        outs += "\n  (Para quemar igual: «quemar " + word + " mañana»; para dejarlo este año: «no-quemar " + word + "».)";
+    }
+    std::string line;
+    if (needs_->weather_tomorrow(world_).wind) {
+        const std::optional<MountainBurn> next = mountain_->scheduled(today + 1);
+        if (next && next->when == kTomorrow && next->kind == kPatch) {
+            line = "Mañana viene viento, y vais a quemar " + place(next->site, next->index) + " igual.";
+        } else {
+            line = "Mañana viene viento: no es día de quemar.";
+        }
+    } else if (now.dry_run >= p.drought_days || now.heat) {
+        line = "Mañana, sin viento, pero el monte está muy seco.";
+    } else if (now.dry_run >= p.dry_days_min) {
+        line = "Mañana, sin viento; la tierra lleva días seca. Lo más probable es que sea buen día.";
+    }
+    if (!late.empty()) line += (line.empty() ? "" : "\n") + late;
+    if (line.empty()) return {};
+    return line + outs;
 }
 
 // The custom's 114 in the menu of the winter assembly (P860).
@@ -507,6 +685,15 @@ std::string TextGame::mountain_assembly_lines(std::int64_t day) const {
     if (!shared) return {};
     if (lines.empty() && !MountainSystem::ours(mountain_->window_year(world_, day))) {
         lines = "      Este año les toca quemar a los del castro viejo.\n";
+    } else if (lines.empty()) {
+        // QM17 (Iria): nor the custom of the common mountain will burn.
+        bool custom = false;
+        const std::span<const MountainPatch> patches = mountain_->patches();
+        for (std::size_t i = 0; i < patches.size(); ++i) {
+            custom = custom || (patches[i].site < zd.sites.size() && zd.sites[patches[i].site].shared_with == 0 &&
+                                mountain_->custom_candidate(world_, i, day));
+        }
+        if (!custom) lines = "      Este año ningún monte pide fuego.\n";
     }
     return lines + "      (Para pararla o quemar otro trozo: «proponer quema_compartida b <sitio>» o «... a <sitio> <trozo>».)\n";
 }
@@ -534,8 +721,13 @@ void TextGame::mountain_command(const std::string& command, std::span<const std:
         return;
     }
     const ZonesData& zd = mountain_->zones()->data();
+    const std::int64_t today = world_.days_elapsed();
     const std::optional<std::uint8_t> site = words.empty() ? std::nullopt : mountain_site(words[0]);
     if (!site) {
+        if (const std::string doubt = words.empty() ? std::string() : mountain_site_doubt(words[0]); !doubt.empty()) {
+            out << doubt << "\n";  // QM12
+            return;
+        }
         out << "Di qué sitio: «" << command << " <sitio>»" << (command == "quemar" ? " [trozo] [mañana]" : "")
             << " (el monte, la braña, el collado...; mira «monte»).\n";
         return;
@@ -544,8 +736,13 @@ void TextGame::mountain_command(const std::string& command, std::span<const std:
     OrderRequest r;
     r.target = castro_;
     if (command == "abrir-senda") {
-        if (mountain_->path_state(mountain_->paths()[*site], world_.days_elapsed()) == kOpen) {
-            out << "La senda " << of(z.name) << " ya está abierta.\n";
+        // QM18: only a covered or closed path is opened (a narrow one opens with the walking).
+        if (mountain_->path_state(mountain_->paths()[*site], today) < kCovered) {
+            out << "La senda " << of(z.name) << " está abierta: no hace falta abrirla.\n";
+            return;
+        }
+        if (mountain_->paths()[*site].open_need > Fixed::zero()) {
+            out << "La senda " << of(z.name) << " ya se está abriendo.\n";
             return;
         }
         r.kind = order_kind::kOpenPath;
@@ -553,8 +750,7 @@ void TextGame::mountain_command(const std::string& command, std::span<const std:
         send_build(r, out);
         return;
     }
-    std::int64_t count = 0;
-    for (const MountainPatch& p : mountain_->patches()) count += p.site == *site && p.kind == kPatch ? 1 : 0;
+    const std::size_t count = mountain_patch_count(*site);
     if (count == 0) {
         out << "En " << z.name << " no hay monte que quemar.\n";
         return;
@@ -565,25 +761,58 @@ void TextGame::mountain_command(const std::string& command, std::span<const std:
     }
     std::int64_t patch = 0;
     std::int64_t when = command == "no-quemar" ? kNotThisYear : kFirstGoodDay;
-    for (std::size_t i = 1; i < words.size(); ++i) {
-        if (const std::optional<std::int64_t> n = number(words[i]); n && *n >= 1 && *n <= count) {
-            patch = *n;
-        } else if (folded(words[i]) == "manana" && command == "quemar") {
-            when = kTomorrow;
-        } else {
-            out << "No entiendo «" << words[i] << "»: el trozo va con su número (1 a " << count << ") y «mañana» al final.\n";
+    std::vector<std::string_view> patch_words(words.begin() + 1, words.end());
+    if (!patch_words.empty() && folded(patch_words.back()) == "manana" && command == "quemar") {
+        when = kTomorrow;
+        patch_words.pop_back();
+    }
+    if (!patch_words.empty()) {
+        patch = mountain_patch_number(*site, patch_words);
+        if (patch == 0) {
+            out << "No entiendo «";
+            for (std::size_t i = 0; i < patch_words.size(); ++i) out << (i == 0 ? "" : " ") << patch_words[i];
+            out << "». " << mountain_patch_list(*site) << (command == "quemar" ? " «Mañana» va al final." : "") << "\n";
             return;
         }
     }
     r.kind = order_kind::kBurn;
     r.params = {*site, patch, when, 0};
     if (when != kNotThisYear) {
+        // P1000 (Iria): what is black has nothing to burn; the core checks the same.
+        if (mountain_->burn_reason(world_, *site, patch) != order_reason::kNone) {
+            if (patch > 0) {
+                const std::string name = mountain_->data().patch_name(static_cast<std::size_t>(patch - 1), count);
+                out << capital(z.name) << (name.empty() ? std::string() : ", el trozo " + name)
+                    << ": se quemó hace nada; aún está negro y no queda qué quemar.\n";
+            } else {
+                out << capital(z.name) << ": se quemó hace nada; aún está negro y no queda qué quemar.\n";
+            }
+            return;
+        }
         const bool wood = std::any_of(mountain_->zones()->zones().begin(), mountain_->zones()->zones().end(), [&](const Zone& zone) {
             return zone.open && zone.settlement == castro_ && zone.kind == zone_code::kWood && zone.site == *site;
         });
         if (wood) out << "Aquí cortáis la leña: se quema con el monte.\n";
+        // P1002 (Iria): the third burn of a patch on a slope.
+        if (const std::optional<std::size_t> i = mountain_->burn_target(world_, *site, patch); i && mountain_->soil_at_risk(*i, today + 1)) {
+            out << "Es la tercera quema de este trozo en pocos años, y está en cuesta: la tierra se puede quedar pobre.\n";
+        }
+        // P1008 (Iria): out of the window «mañana» waits for February.
+        const std::int32_t applies = (world_.date().day_of_year + 1) % kDaysPerYear;
+        if (when == kTomorrow && !mountain_->in_window(applies)) {
+            out << "Fuera de febrero y marzo no se quema: queda para el primer día bueno de febrero.\n";
+        }
     }
-    send_build(r, out);
+    // P1001 (Iria): one burn waiting per site; the new one replaces it.
+    bool waiting = false;
+    if (const std::optional<MountainBurn> next = mountain_->scheduled(today + 1)) waiting = next->kind == kPatch && next->site == *site;
+    for (const MountainBurn& b : mountain_->pending()) {
+        waiting = waiting || (b.kind == kPatch && b.site == *site && b.origin != kOriginNeighbour &&
+                              b.year == mountain_->window_year(world_, today + 1));
+    }
+    if (waiting) out << "Sustituye a la quema que estaba prevista en " << z.name << ".\n";
+    // QM13: the order in words.
+    send_build(r, out, when == kNotThisYear ? "No quemar este año " + z.name : std::string());
 }
 
 bool TextGame::mountain_ask(std::span<const std::string_view> words, std::ostream& out) {
@@ -608,6 +837,38 @@ bool TextGame::mountain_ask(std::span<const std::string_view> words, std::ostrea
     send_build(r, out);
     out << "Mañana te dirá si " << (what == "quemar" ? "lo quema en febrero o marzo" : "se pone a rozarlo ya") << " (en el parte).\n";
     return true;
+}
+
+void TextGame::mountain_test_hook(const std::string& command, std::span<const std::string_view> words, std::ostream& out) {
+    if (mountain_ == nullptr || !mountain_->enabled_for(castro_)) {
+        out << "En esta partida no se lleva la cuenta del monte.\n";
+        return;
+    }
+    if (command == "fuego") {
+        const std::optional<std::int64_t> factor = words.empty() ? std::nullopt : number(words[0]);
+        if (!factor || *factor < 1 || *factor > 1000) {
+            out << "(pruebas) «fuego <factor>», de 1 a 1000: multiplica la probabilidad de que el fuego salte.\n";
+            return;
+        }
+        mountain_->set_fire_for_test(static_cast<std::int32_t>(*factor));
+        out << "(pruebas) El fuego salta " << *factor << " veces más de lo normal (no se guarda ni se repite).\n";
+        return;
+    }
+    const std::vector<PersonId> who = words.empty() ? std::vector<PersonId>{} : find_people(words[0]);
+    if (who.size() != 1) {
+        out << "(pruebas) «cerrar-campo <persona> [días sin trabajo]» (por defecto 1100: se cierra de tojo).\n";
+        return;
+    }
+    const std::optional<std::int64_t> days = words.size() >= 2 ? number(words[1]) : std::optional<std::int64_t>(1100);
+    const std::optional<std::size_t> field = mountain_->field_of(who[0]);
+    if (!days || *days < 0 || *days > 4000 || !field) {
+        out << "(pruebas) " << capital(mountain_house(who[0])) << " no tiene campo, o los días no valen (0 a 4000).\n";
+        return;
+    }
+    mountain_->set_field_for_test(world_, *field, who[0], static_cast<std::int32_t>(*days));
+    out << "(pruebas) El campo de " << mountain_house(who[0]) << " lleva " << *days
+        << " días sin trabajo: " << field_word(mountain_->field_stage(world_, mountain_->fields()[*field]))
+        << " (cambia el mundo fuera de las órdenes: la partida no se repite desde ellas).\n";
 }
 
 }  // namespace galsim::text

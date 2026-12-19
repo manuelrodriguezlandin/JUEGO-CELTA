@@ -238,12 +238,12 @@
         {"nombre": "1 quemar el primer día bueno; 0 no quemar este año", "minimo": 0, "maximo": 1}
       ],
       "opciones": [
-        {"id": "a", "texto": "Sí, el primer día bueno", "parametros": [0, 0, 1], "rebaja": null, "esfuerzo": 0.1, "riesgo": -0.3, "reparto": 0, "necesidad": {"ganado": 0.5}},
-        {"id": "b", "texto": "No, este año no", "parametros": [0, 0, 0], "rebaja": null, "esfuerzo": -0.1, "riesgo": 0.3, "reparto": 0, "necesidad": {"ganado": -0.5}},
+        {"id": "a", "texto": "Sí, el primer día bueno", "parametros": [0, 0, 1], "rebaja": null, "esfuerzo": 0.1, "riesgo": -0.3, "reparto": 0, "necesidad": {"ganado": 0.5}, "razones": {"a_favor": "El ganado necesita el rebrote.", "en_contra": "Si sopla el viento, se nos va a los campos.", "sin_decidir": "Que lo digan los que suben con el ganado."}},
+        {"id": "b", "texto": "No, este año no", "parametros": [0, 0, 0], "rebaja": null, "esfuerzo": -0.1, "riesgo": 0.3, "reparto": 0, "necesidad": {"ganado": -0.5}, "razones": {"a_favor": "Si sopla el viento, se nos va a los campos.", "en_contra": "El ganado necesita el rebrote.", "sin_decidir": "Que lo digan los que suben con el ganado."}},
         {"id": "c", "texto": "Lo que diga la costumbre (el año que os toca, quemar el trozo más cerrado)", "parametros": null, "por_defecto": true}
       ],
       "certeza": "equilibrio",
       "documento": "docs/diseno/monte.md",
-      "nota": "Monte M1b (monte.md §10.6, P860–P862; ADR 0075). El año que os toca (años pares), la asamblea de invierno lleva sola la «a» con el trozo de la costumbre y sale salvo que las casas la tumben (sin tu voz, ni la confianza ni la inercia); si la llevas tú (la «b» para pararla u otro trozo con la «a»), se vota como las demás y, si pierde, queda la costumbre. Los años del castro viejo se rechaza. Pesos de Roi (§10.6), equilibrio sin medir; la «b» es la «a» con los signos cambiados."}
+      "nota": "Monte M1b (monte.md §10.6, P860–P862; ADR 0075). El año que os toca (años pares), la asamblea de invierno lleva sola la «a» con el trozo de la costumbre y sale salvo que las casas la tumben (sin tu voz, ni la confianza ni la inercia); si la llevas tú (la «b» para pararla u otro trozo con la «a»), se vota como las demás y, si pierde, queda la costumbre. Los años del castro viejo se rechaza. Pesos de Roi (§10.6), equilibrio sin medir; la «b» es la «a» con los signos cambiados. Razones propias de cada opción (P1010, frases de Iria, monte.md §10.17)."}
   ]
 }

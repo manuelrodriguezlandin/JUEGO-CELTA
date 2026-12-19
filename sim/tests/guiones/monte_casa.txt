@@ -1,0 +1,40 @@
+# Demo de la quema de una casa (QA 1 del monte, P1013; ADR 0075): un campo cerrado, la orden 721 («encargo
+# <persona> quemar»), el fuego que salta al campo de otra casa (conflicto A) y a las tierras de los de abajo
+# (conflicto B). Semilla 42, con vecinos y en modo pruebas:
+#   galsim_texto --vecinos --pruebas --guion sim/tests/guiones/monte_casa.txt
+# Dos ganchos de pruebas (solo con --pruebas; cambian el mundo fuera de las órdenes, así que esta partida
+# no se repite desde ellas ni entra en ctest):
+#   cerrar-campo <persona> [días]  deja el campo de su casa sin trabajar esos días (1100: se cierra de tojo);
+#   fuego <factor>                 multiplica la probabilidad de que el fuego salte (aquí, 8).
+# La quema de una casa va siempre «el primer día bueno», sin viento: el «fuego 8» hace las veces del viento
+# para que se vea en la demo lo que en una partida normal pasa pocas veces. Un tejado no sale: solo prende
+# desde el monte que linda con las casas, no desde un campo de la vega. Las líneas que empiezan por # no se leen.
+#
+# Enero de 299 a. C.: el campo de la casa de Camalus (72) en la vega se ha cerrado de tojo.
+dia 290
+cerrar-campo 72
+# Mirar en «Campos:»: «La vega del río (3): de la casa de Camalus · hay que rozarlo antes de arar».
+monte
+# Se le pide que lo queme en febrero o marzo (orden 721). Mirar mañana en el parte si dice que sí («aplicada»).
+encargo 72 quemar
+dia
+fuego 8
+# Víspera de la ventana. Mirar en «Quemas»: «El campo de la casa de Camalus: el primer día bueno (lo quiere
+# la casa)» y debajo «Linda con:», los campos de las otras casas de la vega, los bosques y las tierras de fuera,
+# con la probabilidad de cada salto entre corchetes.
+dia 26
+monte
+# 8 de febrero: el primer intento no prende (llueve); el segundo sí. Mirar en el parte: «La casa de Camalus
+# quemó el matorral de su campo», «El fuego saltó al campo de la casa de Boutius y chamuscó parte de lo
+# sembrado» (conflicto A, entre casas) y «Desde la vega del río, el fuego pasó a las tierras de los de abajo.
+# Lo reclamarán, y responderá la casa de Camalus, que quemaba su campo» (conflicto B, P1006).
+dia 8
+# 9 de febrero: «La casa de Camalus acabó de rozar su campo: ya se puede arar» (lo quemado se roza en una
+# jornada). 11 de febrero: «La casa de Boutius [59] y la casa de Camalus [72] lo arreglaron entre ellas».
+dia 3
+# Las cuentas abiertas: el conflicto B con los de abajo, por el fuego.
+cuentas
+# Un mes después, en «Campos:», el campo de la casa de Camalus está «bien cuidado».
+dia 30
+monte
+fin

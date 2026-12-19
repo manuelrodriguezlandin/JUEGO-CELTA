@@ -1023,7 +1023,8 @@ TEST_CASE("Corrupt fire of the mountain in a save is rejected or still runs (M1c
     burn.target = setup.founded;
     burn.params = {home, 0, mountain_code::kTomorrow, 0};
     (void)original.submit_order(burn);
-    for (int d = 0; d < 20 && setup.mountain->escapes() == 0; ++d) original.step_days(1);
+    // P1001: «mañana» that does not catch waits for the first good day.
+    for (int d = 0; d < 50 && setup.mountain->escapes() == 0; ++d) original.step_days(1);
     REQUIRE(setup.mountain->escapes() > 0);
     const std::vector<std::byte> save = original.save();
     const auto refused = [](const std::vector<std::byte>& bad) {
