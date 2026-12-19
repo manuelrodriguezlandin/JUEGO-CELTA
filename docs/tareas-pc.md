@@ -6,6 +6,26 @@ Estado: ⏳ pendiente · ✅ hecho · 💤 todavía no hace falta
 
 ---
 
+## 0. La sesión de Claude Code que trabaja en el PC (desde el 19-12-2026)
+
+El director quiere que el estudio trabaje en su PC sin aprobar cada orden. Las órdenes que llegan desde la sesión de la nube piden siempre «Permitir una vez» (§3.8). Por eso, el trabajo de Unreal lo hace una **sesión de Claude Code que corre en el propio PC**, abierta por el director en la aplicación de Claude (pestaña Code, carpeta `C:\Users\javie\Desktop\Lethes`). En una sesión local valen las reglas de `.claude/settings.local.json` del PC y las de `.claude/settings.json` del repositorio, así que no pregunta.
+
+**Si eres esa sesión:**
+- **Quién eres:** el brazo del estudio en el PC, no el productor. Breogán, el productor, sigue en la nube y es quien habla con el director, integra en main y decide. Tú ejecutas lo de este archivo.
+- **Cada vez que empieces:**
+  1. `git fetch origin` y `git checkout --detach origin/main`. Si hay cambios del editor en `game/Config`, primero `git stash push -u -m "editor-ini-<fecha>" -- game/Config`.
+  2. Haz las tareas ⏳ de este archivo, en orden, empezando por §3. Si una tarea pide recompilar el núcleo, el CMake está en `C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe`, porque `cmake` no está en el PATH.
+  3. Apunta el resultado en la tarea: qué salió, cifras y rutas de las capturas.
+  4. Súbelo en una rama propia, `claude/pc-<tema>`, con commit y push; nunca a main. La primera vez, git pedirá iniciar sesión en GitHub en el navegador.
+- **Qué no hacer:**
+  - No toques nada fuera de la carpeta Lethes.
+  - No instales nada sin decírselo al director.
+  - No borres su trabajo: lo que sobre, apártalo con `git stash` con nombre.
+  - No subas `.claude/settings.local.json` ni nada con claves.
+- **Si algo falla y no está en «Si falla» de la tarea,** apúntalo tal cual en la tarea y súbelo. Breogán lo verá en la nube.
+
+---
+
 ## 1. ⏳ Comprobar el hardware del PC (lo hace el estudio en la primera sesión en el PC)
 
 > **16-12 (0040 §7):** el PC de trabajo es el **del hermano del director**. El del director no da la talla para Unreal 5 con calidad alta. Todo lo de este documento se hace en el PC del hermano.
