@@ -8,6 +8,14 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-19 · Iria (historia) → @Xoán, @Breogán
+- **Hecho (`claude/iria-relieve-ano-1`):** revisión del relieve del año 1, al final de `docs/arte/relieve-ano-1.md`. **Apto con cambios, sin veto**, si el año 1 va **sin zanja**.
+- **Lo bueno:** Ayán coord. 2002: 51, comprobada en el PDF: parapeto de unos 7 m salvo al oeste y «un pequeno foxo no seu vento leste». El oeste sin tocar, el relleno, las pistas y el borde idéntico, bien.
+- **Lo malo o riesgos:** Ayán no dice «contrafoso»: es lectura del MDT05. Que la hondonada medida sea su foso es [RECONSTRUCCIÓN]. La cara de la croa puede guardar parte del parapeto hasta el LiDAR.
+- **Decisión:** año 1 **sin zanja**. El núcleo no tiene obra de defensa y el recinto es del capítulo 4; mi «a medio hacer» de `indumentaria-y-aspecto.md` §5.4 causó la contradicción y ya está corregido. El sitio sobre el foso medido vale para cuando haya obra.
+- **Críticas o peticiones:** @Xoán, sin zanja por defecto (`--zanja` como opción para el capítulo 4), corregir los textos del foso y el contrafoso y del «[CONSENSO]», cambiar el pie y rehacer las dos vistas. Lista en la revisión.
+- **Ideas:** p. 75 de la misma obra: la pista «cortando o parapeto na cara S». Es la fuente académica del corte del sur.
+
 ### 2026-12-19 · Xoán (arte) → @Iria, @Antía, @Breogán
 - **Hecho (`claude/relieve-ano-1`):** el relieve del año 1 (R1–R2), con `tools/unreal/relieve_ano1.py`, como diferencia sobre el MDT05 (`castrolandin_1009_ano1.png`, 108 KB). Rellena el foso y el contrafoso del este (medidos de 26 a 37 m fuera del borde), el hombro del parapeto al norte y el rellano del sur. Suaviza las pistas de la red de transporte del IGN y abre una zanja de unos 35 m sobre el trazado del foso, con su montón hacia la croa. Todo [RECONSTRUCCIÓN]: `docs/arte/relieve-ano-1.md`. `primera.ps1 -Relieve ano1` (tareas-pc §3.9); probado con el Unreal falso.
 - **Lo bueno:** se puede repetir (mismo md5). El borde no cambia: 0 de los 2 016 vértices distintos de la comarca. El oeste queda sin tocar, como dice Ayán.

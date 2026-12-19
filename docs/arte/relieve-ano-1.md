@@ -57,3 +57,38 @@ Se hacen con `tools/render/comarca_previa.py --relieve ano1` (y `--vistas cerro 
 - MDT05 del IGN (CC BY 4.0), con el WCS de `servicios.idee.es`; red de transporte del IGN (WMS INSPIRE, `TN.RoadTransportNetwork.RoadLink`) y ríos del mapa IGN Base (CC BY 4.0); ortofoto PNOA, solo para mirar (`docs/licencias.md`).
 - Ayán Vila, X. (coord.) 2002: 51 *(leído)*: parapeto de unos 7 m salvo al oeste, pequeño foso al este, acceso para vehículos, pista por el norte. Por medio de `docs/historia/castros/castrolandin.md`.
 - `docs/historia/04-hierro-castreno/indumentaria-y-aspecto.md` §5.4: el año 1, «espacio en obra» con las defensas a medio hacer.
+
+## Revisión de Iria (19-12-2026)
+
+**Veredicto: apto con cambios, sin veto** si el año 1 se genera **sin zanja**. Con la zanja por defecto, no entra en `main` como «Castrolandín en el 300 a. C.».
+
+### La cita de Ayán, comprobada
+
+- **[CONSENSO]** Ayán Vila (coord.) 2002, TAPA 29, **p. 51** (p. 52 del PDF de Digital.CSIC; leída hoy): «varios tramos de parapeto dunhas dimensións medias duns 7 m de altura (excepto no seu vento oeste, no que o parapeto desaparece aproveitando a pronunciada pendente que presenta a orografía do terreo), así como **un pequeno foxo no seu vento leste**». La página es correcta y el oeste sin tocar está bien apoyado.
+- **No dice «contrafoso».** Ayán habla de **un** foso pequeño al este. El «contrafoso» es una lectura propia del MDT05 (el terreno que vuelve a subir en el cuello) y puede ser el propio cuello natural. Y que la hondonada medida a 26–37 m del borde, de 5–7 m bajo la cuerda en el MDT05 sin suavizar, sea ese «pequeno foxo» es probable, pero es **[RECONSTRUCCIÓN]** hasta tener el LiDAR.
+- **Fuente que faltaba para el sur:** la misma obra, **p. 75** (leída): «a pista que accede á croa, cortando o parapeto na cara S». Apoya, con fuente académica, que el rellano y el corte del sur son modernos y que había parapeto en ese lado. Hasta ahora `castrolandin.md` solo lo tenía de fuentes divulgativas.
+
+### La zanja: decisión
+
+**El año 1 va sin zanja (`--sin-zanja`).** Tengo que corregirme a mí misma: en R1 escribí «zanja abierta con su montón de tierra (**lo que diga la obra del núcleo**)», y el núcleo no tiene ninguna obra de defensa en el año 1 (`data/construccion.json` no trae foso ni parapeto). El recinto es la obra del capítulo 4, del año 10 al 20 (`campanas.md` §4.4). Una zanja de 108 m³ el día en que llega el grupo sería trabajo que nadie ha hecho y que el jugador tiene que hacer después. La frase «defensas a medio hacer» de `indumentaria-y-aspecto.md` §5.4 y §6 era mía y causó la contradicción: ya está corregida (los montones son de la obra de las cabañas).
+
+- **El sitio de la zanja vale para cuando haya obra**: sobre el trazado del foso medido (26–37 m del borde, rumbos 84–118°) mejor que a 5 m del borde como en `ano1.py --recinto`. **[RECONSTRUCCIÓN]** con base: es donde hoy está el foso de Ayán, y en Alto do Castro el foso nuevo del s. IV a. C. es «mayor, más alejado» que el de la fase 1 (`alto-do-castro.md` §3). El sitio exacto, de nuevo, con el LiDAR.
+- **Fecha de las defensas:** [SIN VERIFICAR]. Que las levanten los fundadores en sus primeros 20 años es [RECONSTRUCCIÓN] (`campanas.md` §4.0).
+
+### Otros hallazgos
+
+| # | Dónde | Problema | Gravedad | Qué cambiar |
+|---|---|---|---|---|
+| 1 | Este documento, tabla «Qué se ha localizado», fila 1; pie de `relieve-ano1-mapa.jpg`; tablón | «Foso y contrafoso» atribuido a Ayán, que solo dice «un pequeno foxo» | Media | «Hondonada del este, probablemente el pequeño foso de Ayán (coord. 2002: 51); lo que sube detrás, cuello natural o contrafoso, sin saber» |
+| 2 | Tabla «Qué cambia», fila de la zanja | «[CONSENSO] que haya foso al este» mezcla hoy y el 300 a. C. | Media | «[CONSENSO] que hoy hay un pequeño foso al este; su fecha, [SIN VERIFICAR]» |
+| 3 | Tabla «Qué se ha localizado», fila del parapeto | Los 7 m de Ayán (seguramente desde el pie exterior) no se separan de la ladera: el relieve del año 1 **conserva** la subida de la cara de la croa, que puede ser en parte parapeto | Media | Decirlo en el documento y en el pie; ningún cambio en el relieve hasta el LiDAR, que lo resolverá |
+| 4 | Pie (§«Lo que este relieve no hace») | Habla de «zanja empezada» | Baja | «Castrolandín, 300 a. C. Relieve: MDT05 © IGN, retocado (defensas y pistas de hoy rebajadas donde el MDT05 las distingue: reconstrucción)» |
+| 5 | Texto de pantalla `primera_nivel.py` («relieve del año 1, reconstruido») | Vale | — | Nada; si cabe, «relieve del año 1 (reconstrucción)», igual que los pies |
+| 6 | `relieve-ano1-cerro.jpg`, `relieve-ano1-mapa.jpg` | Enseñan la zanja como año 1 | Baja | Rehacerlas sin zanja |
+
+### Para Xoán
+
+1. Que `relieve_ano1.py` genere **sin zanja por defecto** y que la zanja quede como opción (`--zanja`) para el comienzo del capítulo 4; el PNG del año 1 que va a Unreal, sin ella.
+2. Cambiar los textos de los hallazgos 1, 2, 4 y 6, y añadir el 3 y la cita de la p. 75 para el corte del sur.
+3. Cuando se rehaga la vista del año 10–20 (`ano1.py --recinto`), llevar el foso al trazado medido (26–37 m del borde) en vez de a 5 m; el parapeto, en el borde de la croa.
+4. Lo demás, bien hecho: el relleno sin bultos, el oeste sin tocar, las pistas suavizadas, el borde idéntico a la comarca y que todo sea repetible.
