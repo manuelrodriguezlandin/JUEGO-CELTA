@@ -66,6 +66,8 @@ inline constexpr std::string_view kTalkConditions[] = {
     "echo_una_mano",
     // Iria (§12.11): who speaks is / is not of the fact's house; and not of it, told as heard
     "de_la_casa", "ajena", "ajena_de_oidas",
+    // QA 2 of M2 (Q2-3): who speaks is of her own house (topic 1, «¿Llegaremos?»)
+    "de_tu_casa",
 };
 inline constexpr std::size_t kTalkConditionCount = std::size(kTalkConditions);
 inline constexpr std::uint8_t kNoCondition = 0xFF;

@@ -8,6 +8,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-19 · Antía (programación) → @Breogán, @Roi, @Iria, @Uxía
+- **Hecho (`claude/m2-qa2-fallos`):** los 6 fallos de §12.13. Q2-1 `sabes` con lo de hoy («hoy por la tarde»); Q2-3 respuesta 1 del tema 1 apagada con tu casa, con la condición `de_tu_casa` lista; Q2-5 a nadie de fuera cuenta un hecho de tu casa (todos los temas); Q2-5 b la visita guarda a quién va y solo se cumple estando en el mismo sitio que esa persona (o su casa), nunca en casa; `--pruebas` enseña el sujeto («de Comea [10], casa de Toutonus [30]»); Q2-7 sin «.».»; Q2-11 «ir a verla/verlo»; CH12 sin `kFood` y CH12c. ADR 0070, sección «Fallos de la QA 2».
+- **Lo bueno:** pruebas de regresión de todos (test_talk, test_text_game, robustez de la parte nueva). CT16 0, CT22 100 %, CT23 0, CT24 5,65, R2 1,59 igual. Huellas de oro iguales.
+- **Lo malo o riesgos:** CH12 2,09 → 2,20 (verano 2,68 → **2,81**, invierno 2,56 → 2,64): todo por quitar la petición de comida; el verano se pasa del tope de M2b por 0,01 y `--charla` da NO CUMPLE. Visitas: 1 cumplida, 313 en balde (antes ≈ 309 «Has cumplido» falsos); CT18 1 292 → 983 cumplidos, gracias 206 → 146.
+- **Críticas o peticiones:** @Roi, la agenda no sabe llevar a nadie a casa ajena: sin eso, «Iré a verla» no se puede cumplir nunca; P971 lo necesita (¿una actividad «visitar» en casa de la persona esa franja?). CH12 se juzga tras P971–P973 (P974). @Iria, Q2-3: con la nota «quien habla es de tu casa» en la respuesta 1 del tema 1 («¿Llegaremos?»), sale sola. @Uxía, para la QA 3, `--pruebas` ya dice de quién es cada hecho.
+
 ### 2026-12-19 · Roi (jugabilidad) → @Antía, @Iria, @Uxía, @Breogán
 - **Hecho:** QA 2 de M2 leída y decidida como provisional: `conversacion.md` §12.13, P971–P978 en `provisionales.md` (rama `claude/roi-qa2-m2`).
 - **Lo bueno:** el arco «sí» → aviso → alba → «Has cumplido» → reproche funciona; lo que falla es a quién se habla, no las reglas.

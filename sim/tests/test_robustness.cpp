@@ -1287,7 +1287,12 @@ TEST_CASE("Corrupt witnesses and warnings of Una vida are rejected or still run 
     const std::size_t size_at = static_cast<std::size_t>(found - save.begin()) + tag.size();
     std::uint64_t blob_size = 0;
     for (std::size_t i = 0; i < 8; ++i) blob_size |= static_cast<std::uint64_t>(save[size_at + i]) << (8 * i);
-    const std::size_t section = 4 + setup.life->promises().size() + 4 + 20 * setup.life->witness_count();
+    // QA 2 of M2: and the visits' part after it, if any promise has one.
+    const bool visits = std::any_of(setup.life->promises().begin(), setup.life->promises().end(), [](const LifeSystem::Promise& p) {
+        return p.visit != kNobody || p.visit_words != visit_words::kHouse;
+    });
+    const std::size_t section = 4 + setup.life->promises().size() + 4 + 20 * setup.life->witness_count() +
+                                (visits ? 4 + 5 * setup.life->promises().size() : 0);
     REQUIRE(blob_size > section);
     const std::size_t end = blob + static_cast<std::size_t>(blob_size);
     for (int i = 0; i < 100; ++i) {
@@ -1310,6 +1315,79 @@ TEST_CASE("Corrupt witnesses and warnings of Una vida are rejected or still run 
         target.step_days(30);
         CHECK(target.days_elapsed() > 0);
     }
+}
+
+// QA 2 of M2 (Q2-5 b, Q2-11): the visits' part, last in the life block (whom each visit is to
+// and how it was said). Flips there are rejected or run; without it (a block of before), loads.
+TEST_CASE("Corrupt visits of Una vida are rejected or still run (QA 2 of M2)") {
+    FoundingOptions options;
+    options.mode = play_mode::kLife;
+    FoundingSetup setup = create_founding(7, from_bce(300), GALSIM_DATA_DIR, options);
+    REQUIRE_MESSAGE(setup, setup.error);
+    World& original = *setup.world;
+    for (const PersonId id : original.people().living()) {
+        if (!setup.life->can_lead(original, id)) continue;
+        OrderRequest lead;
+        lead.day = original.days_elapsed() + 1;
+        lead.kind = order_kind::kPersonLead;
+        lead.target = id;
+        REQUIRE(original.submit_order(lead) != kNoOrder);
+        break;
+    }
+    const auto has_visit = [&] {
+        return std::any_of(setup.life->promises().begin(), setup.life->promises().end(),
+                           [](const LifeSystem::Promise& p) { return p.kind == promise_kind::kVisit && p.visit != kNobody; });
+    };
+    for (int d = 0; d < 400 && !has_visit(); ++d) {
+        for (int n = 0; n < 3; ++n) {
+            OrderRequest answer;
+            answer.day = original.days_elapsed() + 1;
+            answer.kind = order_kind::kTalkAnswer;
+            answer.target = setup.life->led();
+            answer.params = {n, 1 + (d + n) % 2, 0, 0};  // 1 and 2: the answers that promise a visit
+            (void)original.submit_order(answer);
+        }
+        original.step_days(1);
+    }
+    REQUIRE(has_visit());
+    const std::vector<std::byte> save = original.save();
+    const std::string name(setup.life->name());
+    std::vector<std::byte> tag(4 + name.size());
+    put_le(tag, 0, name.size(), 4);
+    for (std::size_t i = 0; i < name.size(); ++i) tag[4 + i] = static_cast<std::byte>(name[i]);
+    const auto found = std::search(save.begin(), save.end(), tag.begin(), tag.end());
+    REQUIRE(found != save.end());
+    const std::size_t size_at = static_cast<std::size_t>(found - save.begin()) + tag.size();
+    std::uint64_t blob_size = 0;
+    for (std::size_t i = 0; i < 8; ++i) blob_size |= static_cast<std::uint64_t>(save[size_at + i]) << (8 * i);
+    const std::size_t end = size_at + 8 + static_cast<std::size_t>(blob_size);
+    const std::size_t section = 4 + 5 * setup.life->promises().size();
+    REQUIRE(blob_size > section);
+    Rng rng(58);
+    std::size_t rejected = 0;
+    for (int i = 0; i < 100; ++i) {
+        std::vector<std::byte> bad = save;
+        const auto pos = static_cast<std::size_t>(rng.uniform_int(static_cast<std::int64_t>(end - section), static_cast<std::int64_t>(end) - 1));
+        bad[pos] ^= std::byte{static_cast<unsigned char>(1U << rng.uniform_int(0, 7))};
+        INFO("visit mutation " << i << " at byte " << pos);
+        World target = castro_world(0);
+        const std::uint64_t before = target.state_hash();
+        if (!target.load(std::span<const std::byte>(bad))) {
+            CHECK(target.state_hash() == before);
+            ++rejected;
+            continue;
+        }
+        target.step_days(30);
+        CHECK(target.days_elapsed() > 0);
+    }
+    CHECK(rejected > 0);
+    std::vector<std::byte> before(save.begin(), save.begin() + static_cast<std::ptrdiff_t>(end - section));
+    before.insert(before.end(), save.begin() + static_cast<std::ptrdiff_t>(end), save.end());
+    put_le(before, size_at, blob_size - section, 8);
+    World target = castro_world(0);
+    REQUIRE(target.load(std::span<const std::byte>(before)));
+    target.step_days(30);
+    CHECK(target.days_elapsed() > 0);
 }
 
 TEST_CASE("Corrupt text game saves are rejected or still run (ADR 0033)") {

@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cstddef>
 #include <cstdint>
 #include <iterator>
 #include <string>
@@ -579,4 +580,79 @@ TEST_CASE("Talk: the warning corrected at dawn (P966) and the work in the third 
     CHECK(eves_saved > 0U);
     CHECK(own_lines > 0U);
     CHECK(other_lines > 0U);
+}
+
+// QA 2 of M2: nobody of another house tells her a fact of her own house (Q2-5 a); a visit is
+// kept only with the visited person or her house in the same place, never at home (Q2-5 b);
+// and «¿Y la vuestra cómo viene?» is not an answer to her own house (Q2-3).
+TEST_CASE("Talk: QA 2 of M2 (Q2-3, Q2-5): her house's facts, visits kept only together, no «la vuestra» at home") {
+    std::size_t own_facts = 0, visits = 0, visits_kept = 0, own_harvest = 0;
+    for (const std::uint64_t seed : {3ULL, 7ULL, 11ULL, 42ULL}) {
+        FoundingSetup s = life_game(seed);
+        Rng rng(seed * 31U);
+        const std::uint8_t place_out = [&] {
+            const AgendaData& d = s.agenda->data();
+            for (std::size_t i = 0; i < d.places.size(); ++i) {
+                if (d.places[i].id == "fuera") return static_cast<std::uint8_t>(i);
+            }
+            return agenda_code::kHome;
+        }();
+        for (int d = 0; d < 300; ++d) {
+            answer_tomorrow(*s.world, *s.life, rng);
+            const std::vector<LifeSystem::Promise> before(s.life->promises().begin(), s.life->promises().end());
+            s.world->step_days(1);
+            const PersonId led = s.life->led();
+            if (led == kNobody) continue;
+            const std::int64_t today = s.world->days_elapsed();
+            const auto house = [&](PersonId id) { return s.agenda->household_of(id); };
+            INFO("seed " << seed << ", day " << today);
+            for (const LifeSystem::TalkLine& l : s.life->talks()) {
+                if (l.topic == talk_topic::kNone || l.fact.with_you) continue;
+                // Personal facts carry the person as `house` too (the house of the fact).
+                const bool ours = l.fact.house != kNobody && house(l.fact.house) == house(led);
+                if (ours) {
+                    ++own_facts;
+                    CHECK(house(l.who) == house(led));  // Q2-5 a
+                }
+                if (l.topic == talk_topic::kHarvest && house(l.who) == house(led)) {
+                    ++own_harvest;
+                    CHECK_FALSE(s.life->answer_open(l, 1));  // Q2-3: the bank has no «¿Llegaremos?» yet
+                    CHECK(l.answer != 1);
+                }
+            }
+            // Q2-5 b: every visit kept today was with the visited one or her house, in the same place, not at home.
+            for (const Event& e : s.world->events().between(today, today)) {
+                if (e.kind != event_kind::kPromise || static_cast<PersonId>(e.subject) != led || (e.value & 0xFF) != promise_kind::kVisit) continue;
+                const auto state = static_cast<std::uint8_t>((e.value >> 8) & 0xFF);
+                if (state != promise_state::kKept && state != promise_state::kBroken && state != promise_state::kVoid) continue;
+                ++visits;
+                const auto slot = static_cast<std::size_t>((e.value >> 16) & 0xFF);
+                const auto it = std::find_if(before.begin(), before.end(), [&](const LifeSystem::Promise& p) {
+                    return p.day == today && p.slot == slot && p.kind == promise_kind::kVisit && p.with == static_cast<PersonId>(e.object);
+                });
+                REQUIRE(it != before.end());
+                CHECK(it->visit_words <= visit_words::kLast);
+                if (state != promise_state::kKept) continue;
+                ++visits_kept;
+                const SlotPlan* mine = s.agenda->plan(led, slot);
+                REQUIRE(mine != nullptr);
+                CHECK(mine->place != agenda_code::kHome);
+                CHECK(mine->place != place_out);
+                const PersonId target = it->visit != kNobody ? it->visit : it->with;
+                CHECK(house(target) != house(led));
+                bool together = false;
+                for (const PersonId id : s.world->people().living()) {
+                    const SlotPlan* theirs = s.agenda->plan(id, slot);
+                    if (id == led || theirs == nullptr || theirs->place != mine->place) continue;
+                    together = together || id == target || (it->visit_words != visit_words::kOne && house(id) == house(target));
+                }
+                CHECK(together);
+            }
+        }
+    }
+    MESSAGE("facts of her house told: " << own_facts << "; harvest chats of her house: " << own_harvest << "; visits due "
+                                        << visits << ", kept " << visits_kept);
+    CHECK(own_facts > 20);
+    CHECK(own_harvest > 0);
+    CHECK(visits > 0);
 }

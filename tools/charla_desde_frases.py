@@ -26,6 +26,7 @@ NOTE_TO_COND = [
     ("echó una mano", "echo_una_mano"),  # P957
     ("ajena, de oídas", "ajena_de_oidas"),  # Iria, §12.11: third person, told as heard
     ("ajena:", "ajena"),                    # Iria, §12.11: who speaks is not of the house
+    ("quien habla es de tu casa", "de_tu_casa"),  # QA 2 of M2 (Q2-3): topic 1 with her own house
     ("quien habla es de la casa", "de_la_casa"),  # Iria, §12.11: «hemos» only from the house
     ("helada tardía", "helada_tardia"),
     ("solo escanda", "cultivo_escanda"),

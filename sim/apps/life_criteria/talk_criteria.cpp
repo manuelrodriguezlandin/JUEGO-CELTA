@@ -18,8 +18,10 @@
 //   CH12 (§12.9, P947) days with nothing to decide a week: mean <= 2.0, summer (VI-VIII) and
 //        winter (XII-II) <= 2.5 each; until M2b (P959) <= 2.2 and <= 2.8. Something to decide: a chat with a topic (cut or in
 //        passing), an approach that is not a chat, a cut of her body, house, storm, assembly
-//        or conflict; not the company lines, a task done nor the night's news (QA 1 of M2).
+//        or conflict; not the company lines, a task done nor the night's news (QA 1 of M2);
+//        nor the request for food (approach_code::kFood) while it has no answers (P974).
 //   CH12b the same without the weather (topic 1) nor «¿cómo estás?» (shown, not judged)
+//   CH12c (P974) CH12 of the led people who spend at home at least 2 slots in 3 (shown, not judged)
 //   CT16 (P961) 7e reproaches of her house for a slot of a promise kept without a warning kept: 0
 //   CT17 promises to her own house out of topic 9; 7e of her house in a slot promised to it (P951): 0
 //   CT18 promises kept with their line the same day: 100 %; thanks per promise <= 1 (P952)
@@ -104,6 +106,14 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
     std::array<std::int64_t, talk_source::kSources> funnel_created{}, funnel_tellable{}, funnel_told{};
     // §12.9: CH12 by season (0 all, 1 summer VI-VIII, 2 winter XII-II), CH12b, CT16-CT21.
     std::array<std::int64_t, 3> ch12_days{}, ch12_empty{}, ch12b_empty{};
+    // P974: CH12c, by led person (seed, id): slots at home, slots, and days and empty days by season.
+    struct AtHome {
+        std::int64_t home = 0, slots = 0;
+        std::array<std::int64_t, 3> days{}, empty{};
+    };
+    std::map<std::pair<int, PersonId>, AtHome> at_home;
+    std::array<std::int64_t, 3> visits{};
+    std::array<std::int64_t, 3> ch12_food_empty{};  // CH12 counting the request for food (the before of P974)  // Q2-5 b: visits kept, void, broken
     std::int64_t empty_before = 0, evenings = 0, house_cuts = 0;
     std::int64_t ct16 = 0, ct16_warned = 0, ct16_left = 0, ct16_unwarned_left = 0, promises_made = 0, reproach_named = 0, ct16_other_task = 0;
     std::int64_t helped_day = 0, helped_evening = 0, work_topic_evening = 0;  // P957
@@ -209,9 +219,11 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
             ++days;
             if (led_before != kNobody && life.led() == led_before) {
                 // CH12 and CH12b (P947): the day lived, as the QA counts it.
-                bool something = false, something_b = false, something_before = false;
+                bool something = false, something_b = false, something_before = false, food_asked = false;
                 for (const LifeSystem::Approach& a : life.today()) {
-                    if (a.motive == approach_code::kChat) continue;
+                    // P974: nor the request for food, which has no answer yet.
+                    food_asked = food_asked || a.motive == approach_code::kFood;
+                    if (a.motive == approach_code::kChat || a.motive == approach_code::kFood) continue;
                     something = something_before = true;
                     something_b = something_b || a.motive != approach_code::kHowAreYou;
                 }
@@ -235,11 +247,21 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
                 dawn_cut_days += dawn > 0 ? 1 : 0;
                 const std::int32_t month = month_of(date_from_days(w.config().start_year, today).day_of_year);
                 const std::size_t season = month >= 5 && month <= 7 ? 1 : (month == 11 || month <= 1) ? 2 : 3;
+                AtHome& mine = at_home[{seed, led_before}];
+                for (std::size_t sl = 0; sl < agenda_code::kSlots; ++sl) {
+                    const SlotPlan* p = s.agenda->plan(led_before, sl);
+                    if (p == nullptr) continue;
+                    ++mine.slots;
+                    mine.home += p->place == agenda_code::kHome ? 1 : 0;
+                }
                 for (const std::size_t k : {std::size_t{0}, season}) {
                     if (k > 2) continue;
                     ++ch12_days[k];
                     ch12_empty[k] += something ? 0 : 1;
                     ch12b_empty[k] += something_b ? 0 : 1;
+                    ch12_food_empty[k] += something || food_asked ? 0 : 1;
+                    ++mine.days[k];
+                    mine.empty[k] += something ? 0 : 1;
                 }
                 empty_before += something_before ? 0 : 1;
             }
@@ -403,6 +425,9 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
                 }
                 if (e.kind == event_kind::kPromise) {
                     const auto state = static_cast<std::uint8_t>((e.value >> 8) & 0xFF);
+                    if ((e.value & 0xFF) == promise_kind::kVisit && state >= promise_state::kKept && state <= promise_state::kVoid) {
+                        ++visits[state == promise_state::kKept ? 0 : state == promise_state::kVoid ? 1 : 2];
+                    }
                     if (state == promise_state::kKept || state == promise_state::kBroken) {
                         ++closed;
                         kept += state == promise_state::kKept ? 1 : 0;
@@ -546,8 +571,25 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
     const bool ch12_ok = ch12 <= 2.2 && ch12_summer <= 2.8 && ch12_winter <= 2.8;
     std::printf("CH12 días sin nada que decidir por semana: media %.2f; verano %.2f, invierno %.2f (<= 2,2 y <= 2,8 hasta M2b, P959; objetivo <= 2,0 y <= 2,5: %s) %s\n",
                 ch12, ch12_summer, ch12_winter, ch12_goal ? "llega" : "no llega", ch12_ok ? "CUMPLE" : "NO CUMPLE");
+    std::printf("CH12 contando la petición de comida (antes de P974): media %.2f; verano %.2f, invierno %.2f (sin juzgar)\n",
+                week(ch12_food_empty[0], ch12_days[0]), week(ch12_food_empty[1], ch12_days[1]), week(ch12_food_empty[2], ch12_days[2]));
     std::printf("CH12b sin el tiempo ni «¿cómo estás?»: media %.2f; verano %.2f, invierno %.2f (sin juzgar)\n", week(ch12b_empty[0], ch12_days[0]),
                 week(ch12b_empty[1], ch12_days[1]), week(ch12b_empty[2], ch12_days[2]));
+    std::array<std::int64_t, 3> c_days{}, c_empty{};
+    std::int64_t c_people = 0;
+    for (const auto& [who, h] : at_home) {
+        if (h.slots == 0 || h.home * 3 < h.slots * 2) continue;
+        ++c_people;
+        for (std::size_t k = 0; k < 3; ++k) {
+            c_days[k] += h.days[k];
+            c_empty[k] += h.empty[k];
+        }
+    }
+    std::printf("CH12c los que pasan en casa 2 de cada 3 franjas (%lld de %zu personas llevadas, %lld días): media %.2f; verano %.2f, invierno %.2f (sin juzgar, P974)\n",
+                static_cast<long long>(c_people), at_home.size(), static_cast<long long>(c_days[0]), week(c_empty[0], c_days[0]),
+                week(c_empty[1], c_days[1]), week(c_empty[2], c_days[2]));
+    std::printf("Visitas (Q2-5): cumplidas %lld, en balde %lld (no estaba con quien visitaba), rotas %lld (fuera del castro)\n",
+                static_cast<long long>(visits[0]), static_cast<long long>(visits[1]), static_cast<long long>(visits[2]));
     const double ct21 = days > 0 ? static_cast<double>(evenings) / static_cast<double>(days) : 0;
     std::printf("CT21 veladas del día vacío al día %.3f (<= 0,45); salen en el %.0f %% de los días vacíos; P948, cortes de lo inesperado de su casa %.3f/día %s\n",
                 ct21, pct(evenings, empty_before), days > 0 ? static_cast<double>(house_cuts) / static_cast<double>(days) : 0.0,
