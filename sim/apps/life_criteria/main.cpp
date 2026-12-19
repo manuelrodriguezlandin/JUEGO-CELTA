@@ -53,6 +53,8 @@
 #include "galsim/needs.hpp"
 #include "galsim/orders.hpp"
 #include "galsim/scenario.hpp"
+#include "galsim/skills.hpp"
+#include "galsim/agenda.hpp"
 #include "galsim/weather.hpp"
 #include "text_game.hpp"
 
@@ -100,6 +102,72 @@ void lead_someone(World& world, const LifeSystem& life) {
     }
 }
 
+// UV1 (ADR 0063 §20.8, P1099): Una vida with the neighbours, the person led a
+// man of 25-45 with the most hunting (often in the parties). Nobody comes up
+// to her (event 32) nor speaks to her (33) in a slot where her plan is
+// perseguir or vigilar_noche.
+int run_uv1(int seeds, int years, const std::string& data_dir, bool check) {
+    std::int64_t busy_slots = 0;
+    std::int64_t bad = 0;
+    std::int64_t approaches = 0;
+    for (int seed = 1; seed <= seeds; ++seed) {
+        FoundingOptions o;
+        o.mode = play_mode::kLife;
+        o.neighbours = true;
+        o.conflicts = true;
+        FoundingSetup setup = create_founding(static_cast<std::uint64_t>(seed), from_bce(300), data_dir, o);
+        if (!setup || setup.life == nullptr || setup.agenda == nullptr || setup.skills == nullptr) {
+            std::fprintf(stderr, "semilla %d: %s\n", seed, setup.error.c_str());
+            return 1;
+        }
+        World& world = *setup.world;
+        PersonId led = kNobody;
+        for (const PersonId id : world.people().living()) {
+            const Person& p = world.people().all()[id - 1];
+            const std::int64_t age = People::age_years(p, world.days_elapsed());
+            if (p.home != setup.founded || p.sex != Sex::Male || age < 25 || age > 45 || !setup.life->can_lead(world, id)) continue;
+            if (led == kNobody || setup.skills->level(id, skill_code::kHunting) > setup.skills->level(led, skill_code::kHunting)) led = id;
+        }
+        if (led == kNobody) continue;
+        OrderRequest r;
+        r.day = world.days_elapsed() + 1;
+        r.kind = order_kind::kPersonLead;
+        r.target = led;
+        (void)world.submit_order(r);
+        const AgendaData& ad = setup.agenda->data();
+        const Activity* chase = ad.find_activity("perseguir");
+        const Activity* watch = ad.find_activity("vigilar_noche");
+        const auto code = [&](const Activity* a) { return a != nullptr ? static_cast<std::uint8_t>(a - ad.activities.data()) : agenda_code::kNone; };
+        const std::uint8_t c_chase = code(chase);
+        const std::uint8_t c_watch = code(watch);
+        for (std::int64_t d = 0; d < std::int64_t{years} * 365; ++d) {
+            world.step_days(1);
+            const PersonId me = setup.life->led();
+            if (me == kNobody || world.people().all()[me - 1].is_dead()) break;
+            std::array<bool, agenda_code::kSlots> busy{};
+            for (std::size_t sl = 0; sl < agenda_code::kSlots; ++sl) {
+                const SlotPlan* plan = setup.agenda->plan(me, sl);
+                busy[sl] = plan != nullptr && plan->activity != agenda_code::kNone && (plan->activity == c_chase || plan->activity == c_watch);
+                busy_slots += busy[sl] ? 1 : 0;
+            }
+            for (const Event& e : world.events().between(world.days_elapsed(), world.days_elapsed())) {
+                std::size_t slot = agenda_code::kSlots;
+                if (e.kind == event_kind::kApproach && e.object == me) slot = approach_code::slot_of(e.value);
+                if (e.kind == event_kind::kTalk && e.subject != me) slot = talk_slot_of(e.value);
+                if (slot >= agenda_code::kSlots) continue;
+                ++approaches;
+                bad += busy[slot] ? 1 : 0;
+            }
+        }
+    }
+    std::printf("UV1 (Una vida con vecinos, %d partidas de %d años, un hombre de 25-45 de los que más cazan): %lld franjas de "
+                "perseguir o vigilar; %lld acercamientos o charlas en ellas (0) de %lld\n",
+                seeds, years, static_cast<long long>(busy_slots), static_cast<long long>(bad), static_cast<long long>(approaches));
+    const bool ok = bad == 0 && busy_slots > 0;
+    if (check) std::printf("UV1 nadie se acerca en la persecución ni en la vigía: %s\n", ok ? "cumple" : "NO CUMPLE");
+    return check && !ok ? 1 : 0;
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -110,6 +178,7 @@ int main(int argc, char** argv) {
     bool text = false;
     bool talk = false;
     bool rhythm = true;
+    bool neighbours = false;  // --vecinos: UV1 (ADR 0063 §20.8)
     std::string data_dir = GALSIM_DATA_DIR;
     for (int i = 1; i < argc; ++i) {
         if (std::strcmp(argv[i], "--comprobar") == 0) {
@@ -120,6 +189,8 @@ int main(int argc, char** argv) {
             text = true;
         } else if (std::strcmp(argv[i], "--charla") == 0) {
             talk = true;
+        } else if (std::strcmp(argv[i], "--vecinos") == 0) {
+            neighbours = true;
         } else if (std::strcmp(argv[i], "--sin-ritmo") == 0) {
             rhythm = false;  // --charla without P948 and P949 (the before of §12.9)
         } else if (std::strcmp(argv[i], "--semillas") == 0 && i + 1 < argc) {
@@ -129,12 +200,13 @@ int main(int argc, char** argv) {
         } else if (std::strcmp(argv[i], "--datos") == 0 && i + 1 < argc) {
             data_dir = argv[++i];
         } else {
-            std::fprintf(stderr, "Uso: galsim_life_criteria [--semillas N] [--anios N] [--comprobar] [--ayuda] [--texto] [--charla [--sin-ritmo]] [--datos DIR]\n");
+            std::fprintf(stderr, "Uso: galsim_life_criteria [--semillas N] [--anios N] [--comprobar] [--ayuda] [--texto] [--charla [--sin-ritmo]] [--vecinos] [--datos DIR]\n");
             return 2;
         }
     }
     if (seeds < 1 || years < 1) return 2;
     if (talk) return galsim::talk_criteria(seeds, years, data_dir, check, rhythm);  // M2 (conversacion.md §12.5)
+    if (neighbours) return run_uv1(seeds, years, data_dir, check);
 
     // ---- R1: El común.
     std::int64_t cut_days = 0;
