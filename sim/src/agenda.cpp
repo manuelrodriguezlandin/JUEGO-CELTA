@@ -1258,9 +1258,15 @@ void AgendaSystem::plan_today(const World& world) {
         }
         return Fixed::one();
     };
+    // Stage 4b (P773): a clumsy hand is given other tasks if there are (the
+    // weight of its crafts x agenda_peso); 1 without sequels.
+    const bool sequels = needs_ != nullptr && !needs_->sequels().empty();
     const auto score = [&](PersonId id, const Activity& activity) {
         const Facts& f = facts[id];
-        const Fixed tendency = activity.tendency[static_cast<std::size_t>(f.group)];
+        Fixed tendency = activity.tendency[static_cast<std::size_t>(f.group)];
+        if (sequels) {
+            tendency = tendency * needs_->sequel_agenda(id, static_cast<std::uint8_t>(&activity - data_.activities.data()));
+        }
         switch (activity.effort) {
             case Effort::Strength: return tendency * f.strength;
             case Effort::Dexterity: return tendency * f.dexterity;
@@ -2051,7 +2057,9 @@ void AgendaSystem::plan_today(const World& world) {
             for (const PersonId m : family.members) {
                 if (!sound(m)) continue;
                 const std::int64_t age = facts[m].age;
-                if ((age >= 12 && age <= 15) || age >= 50) {
+                // Stage 4b (P774): the vigías of the plan first; by default 12-15 or 50 and over.
+                const std::uint8_t given = conflicts_->roles_given().empty() ? war_code::kRoles : conflicts_->role_given(m);
+                if (given == war_code::kRoleLookout || (given == war_code::kRoles && ((age >= 12 && age <= 15) || age >= 50))) {
                     first.push_back(m);
                 } else if (age >= 16) {
                     second.push_back(m);

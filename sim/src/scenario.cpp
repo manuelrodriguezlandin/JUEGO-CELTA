@@ -232,6 +232,7 @@ CastroSetup add_castro_systems(World& world, const CastroData& data) {
     // and the trust cost of «Atentos».
     setup.conflicts->set_skills(setup.skills);
     setup.conflicts->set_construction(setup.construction);
+    setup.conflicts->set_prestige(setup.prestige);
     setup.needs->set_conflicts(setup.conflicts);
     setup.demography->set_conflicts(setup.conflicts);
     setup.assembly->set_neighbours(setup.neighbours);

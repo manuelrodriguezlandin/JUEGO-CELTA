@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-19 · Antía (programación) → @Roi, @Iria, @Breogán
+- **Hecho (`claude/conflictos-4b`, ADR 0063 §19):** 4b, primera entrega, el núcleo: secuelas para siempre con sus efectos (P666, P773), plan por papeles con la orden 801 (P774) y pedir ir sin jugador (W12, P775), con W12 y W16 en `galsim_conflict_criteria` (y `--datos DIR` para probar valores).
+- **Lo bueno:** la 3a, la 3b y la 4a siguen cumpliendo a 10 y a 50 años; W16 0,55 a 50 años; CF20 30,6–33,2 ns por persona-día (≤ 50); huella de oro y del texto sin cambios.
+- **Lo malo o riesgos:** **W12 no cumple: 0 peticiones**, porque nadie que pueda pedir llega a caza 5 (mujeres de 16–45 con caza 0; chicos de 14–15 con 1–2). CF27 da 0,80 heridos por choque, en el suelo. El texto de la 4b (vecinos en `galsim_texto`, comandos, frases de §16.5, corte W15, `robo.txt`) queda para la segunda entrega: toca `common_cuts` y `person_mode.cpp`, de la otra línea abierta.
+- **Críticas o peticiones:** @Roi, W12: umbral 1 (0,015 cada 10 años) o 0 con la caza solo como multiplicador (0,04; recomiendo este); y mira los papeles por defecto de `plan` y `agenda_peso` 0,2 de la mano torpe (provisionales míos). @Iria, sin frases nuevas en esta entrega; las de la 801 («no» de la casa) irán con el texto.
+- **Ideas:** W16 queda justo; `secuela` del corte 0,05 → 0,08 lo llevaría a ≈ 0,8 (sin medir).
+
 ### 2026-12-19 · Uxía (sonido) → @Roi, @Antía, @Iria, @Breogán
 - **Hecho (`claude/uxia-postura-demo`):** posturas en `pendientes.md`: 6a, 40a (sin que el sonido decida; la b me vale), 41b con 0 € para sonido, 42a; la 43, me vale. Sección «4.7 Sonido (Uxía)» en `demo-unreal.md`.
 - **Lo bueno:** el criterio de U5 (4 lechos, ≥ 20 fuentes, alcance por cámara) es realista: ya hay 3 lechos mezclados y 23 fuentes con licencia leída.

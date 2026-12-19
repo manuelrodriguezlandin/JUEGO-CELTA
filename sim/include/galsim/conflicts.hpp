@@ -103,6 +103,7 @@ class DemographySystem;
 class LifeSystem;
 class NeedsSystem;
 class NeighbourSystem;
+class PrestigeSystem;
 class SkillsSystem;
 class ZonesSystem;
 
@@ -130,11 +131,18 @@ inline constexpr std::uint8_t kPhaseMortal = 4;
 inline constexpr std::uint8_t kPhaseDead = 5;    // died of it (recorded with the death)
 // Event 57 value: wound type (bits 0-7), phase (8-15), sequel (16-23; 4b),
 // on the way (24), conflict id (32-63).
+// The sequel byte is the mask of the sequels the wound left when it healed
+// (war_code::kLame...; phase kPhaseSequel if any but the scar, else kPhaseCured).
 constexpr std::int64_t wound_value(std::uint8_t type, std::uint8_t phase, std::uint32_t conflict,
-                                   bool on_way = false) noexcept {
+                                   bool on_way = false, std::uint8_t sequels = 0) noexcept {
     return static_cast<std::int64_t>(std::uint64_t{type} | std::uint64_t{phase} << 8 |
-                                     std::uint64_t{on_way ? 1U : 0U} << 24 | std::uint64_t{conflict} << 32);
+                                     std::uint64_t{sequels} << 16 | std::uint64_t{on_way ? 1U : 0U} << 24 |
+                                     std::uint64_t{conflict} << 32);
 }
+constexpr std::uint8_t wound_sequels_of(std::int64_t v) noexcept {
+    return static_cast<std::uint8_t>((static_cast<std::uint64_t>(v) >> 16) & 0xFF);
+}
+constexpr bool wound_on_way_of(std::int64_t v) noexcept { return ((static_cast<std::uint64_t>(v) >> 24) & 1U) != 0; }
 constexpr std::uint8_t wound_type_of(std::int64_t v) noexcept { return static_cast<std::uint8_t>(v & 0xFF); }
 constexpr std::uint8_t wound_phase_of(std::int64_t v) noexcept {
     return static_cast<std::uint8_t>((static_cast<std::uint64_t>(v) >> 8) & 0xFF);
@@ -179,6 +187,36 @@ constexpr std::int32_t clash_rounds_of(std::int64_t v) noexcept { return static_
 constexpr std::uint8_t clash_yielded_of(std::int64_t v) noexcept { return static_cast<std::uint8_t>((v >> 4) & 0x3); }
 constexpr std::int32_t clash_ours_of(std::int64_t v) noexcept { return static_cast<std::int32_t>((v >> 8) & 0xFF); }
 constexpr std::int32_t clash_theirs_of(std::int64_t v) noexcept { return static_cast<std::int32_t>((v >> 16) & 0xFF); }
+constexpr std::int32_t clash_back_of(std::int64_t v) noexcept { return static_cast<std::int32_t>((v >> 24) & 0xFF); }
+// Stage 4b (§16.2.3, P775): asking to go with the party (event 66). Who asks:
+inline constexpr std::uint8_t kAskWoman = 0;  // a woman of 16-45
+inline constexpr std::uint8_t kAskBoy = 1;    // a boy of 14-15
+inline constexpr std::uint8_t kAskGirl = 2;   // a girl of 14-15
+// The answer of the leader (guerra.md §4.2.1): yes, or the reason of the no.
+inline constexpr std::uint8_t kAskYes = 0;
+inline constexpr std::uint8_t kAskNotForYou = 1;   // «Esto no es para ti»
+inline constexpr std::uint8_t kAskTooYoung = 2;    // «Eres muy joven»
+inline constexpr std::uint8_t kAskHouseNeeds = 3;  // «Tu casa te necesita aquí»
+inline constexpr std::uint8_t kAskEnough = 4;      // «Ya vamos bastantes»
+// Event 66 value: answer (bits 0-7), who asks (8-15), the chance of yes in
+// thousandths (16-31), the index of the theft's event 62 (32-63). Subject who
+// asks, object the leader.
+constexpr std::int64_t ask_value(std::uint8_t answer, std::uint8_t who, std::int32_t permille,
+                                 std::int64_t theft_event) noexcept {
+    const std::uint64_t p = permille < 0 ? 0 : permille > 1000 ? 1000 : static_cast<std::uint64_t>(permille);
+    const std::uint64_t e = theft_event < 0 ? 0 : static_cast<std::uint64_t>(theft_event) & 0xFFFFFFFFULL;
+    return static_cast<std::int64_t>(std::uint64_t{answer} | std::uint64_t{who} << 8 | p << 16 | e << 32);
+}
+constexpr std::uint8_t ask_answer_of(std::int64_t v) noexcept { return static_cast<std::uint8_t>(v & 0xFF); }
+constexpr std::uint8_t ask_who_of(std::int64_t v) noexcept { return static_cast<std::uint8_t>((v >> 8) & 0xFF); }
+constexpr std::int32_t ask_permille_of(std::int64_t v) noexcept { return static_cast<std::int32_t>((v >> 16) & 0xFFFF); }
+// The answer of a house to an order 801 (P774, P445): yes, or the reason of
+// its no (the text says it).
+inline constexpr std::uint8_t kRoleYes = 0;
+inline constexpr std::uint8_t kRoleIll = 1;       // in bed
+inline constexpr std::uint8_t kRoleBaby = 2;      // late pregnancy or a baby at the breast
+inline constexpr std::uint8_t kRoleNoArms = 3;    // small children and nobody else of age at home
+inline constexpr std::uint8_t kRoleRather = 4;    // the draw of the house's trust
 }  // namespace chase_code
 
 namespace conflict_value {
@@ -537,6 +575,46 @@ public:
     // complains first. Read-only.
     std::pair<Fixed, Fixed> strengths(const World& world, const Conflict& c) const;
 
+    // ---- stage 4b (ADR 0063 §16.2.2-3; P774, P775), only with the neighbours on.
+    // The command (may be null): «Te siguen» gives a role without an errand.
+    void set_prestige(const PrestigeSystem* prestige) noexcept { prestige_ = prestige; }
+    // A role given with an order 801 (target the person, p0 war_code::kRole...,
+    // or war_code::kRoles to go back to the default). Kept until the person
+    // dies or leaves the castro.
+    struct RoleSet {
+        PersonId person = kNobody;
+        std::uint8_t role = 0;
+        friend bool operator==(const RoleSet&, const RoleSet&) = default;
+    };
+    std::span<const RoleSet> roles_given() const noexcept { return roles_; }
+    // The role given to a person, or war_code::kRoles if none.
+    std::uint8_t role_given(PersonId id) const noexcept;
+    // Whether a person is of a role by default, by the ages of guerra.json
+    // (G1, P774): los que salen, men of 16-45 who can go (a limp cannot);
+    // vigías, 12-15 or 50 and over. The other roles are of one person each
+    // (plan()) or wait for G3.
+    bool default_role(const World& world, PersonId id, std::uint8_t role) const;
+    // The plan as `plan` shows it: the people of each role, each person in
+    // one role (the given one; else encabeza, cura and aviso of one person
+    // each, los que salen, vigías). Read-only.
+    std::array<std::vector<PersonId>, war_code::kRoles> plan(const World& world) const;
+    // What the house of `id` answers today to an order 801 putting them in
+    // `role` (chase_code::kRoleYes...): the sure no's and the draw of its
+    // trust (the zones' yes chance). One definition for the core and the text.
+    std::uint8_t role_answer(const World& world, PersonId id, std::uint8_t role) const;
+    // Whether an order 801 can put `id` in `role` at all (order_reason::kNone,
+    // kInvalidTarget or kNotPossible: a woman or someone of 14-15 in los que
+    // salen only by asking to go, stage 6; a limp never goes).
+    std::uint32_t role_fits(const World& world, PersonId id, std::uint8_t role) const;
+    // W12 (P775): who asked to go with a party and was told yes; they go with it.
+    struct PartyAsk {
+        std::int64_t theft_day = 0;
+        std::int64_t origin = -1;
+        PersonId who = kNobody;
+        friend bool operator==(const PartyAsk&, const PartyAsk&) = default;
+    };
+    std::span<const PartyAsk> party_asks() const noexcept { return asks_; }
+
     // Test hook (ADR 0063 §11.3), like set_test_stance until the orders of
     // stage 5: opens a conflict today without an origin event. `house` of
     // ours (kNobody: between `complainant` and `neighbour`), `ours_complain`
@@ -671,6 +749,11 @@ private:
     bool wounded(PersonId id) const noexcept;
     Fixed hunting_strength(PersonId id) const noexcept;
     std::int32_t men_of(const World& world, const std::vector<PersonId>& houses) const;
+    // Stage 4b.
+    OrderResult on_role(World& world, const Order& order);
+    void ask_to_go(World& world, Chase& chase);
+    void prune_plan(const World& world);
+    bool plan_state() const noexcept { return !roles_.empty() || !asks_.empty(); }
 
     struct Link {  // a forced theft that, if it happens, continues a chain
         std::uint8_t thief = 0;
@@ -737,7 +820,11 @@ private:
     const NeedsSystem* needs_ = nullptr;
     const SkillsSystem* skills_ = nullptr;
     const ConstructionSystem* construction_ = nullptr;
+    const PrestigeSystem* prestige_ = nullptr;
     bool enabled_ = false;
+    // Stage 4b (the block's sixth part, only when there is something).
+    std::vector<RoleSet> roles_;   // ascending persons
+    std::vector<PartyAsk> asks_;   // of the parties in chases_
     // Stage 4a (the block's third part).
     std::vector<Chase> chases_;          // prepared for tomorrow, and those out today until resolved
     std::vector<WoundOut> wounds_;       // of outputs_day_

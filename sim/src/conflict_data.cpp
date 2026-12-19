@@ -2,6 +2,7 @@
 
 #include "galsim/conflict_data.hpp"
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdlib>
 #include <iterator>
@@ -823,6 +824,7 @@ WarLoadResult war_from_json(const json::Value& document) {
     std::size_t stances = 0;
     std::size_t roles = 0;
     std::size_t wounds = 0;
+    std::size_t sequels = 0;
     std::uint64_t h = kHashSeed;
     for (std::size_t i = 0; i < records->size(); ++i) {
         const json::Value& r = records->items()[i];
@@ -894,7 +896,29 @@ WarLoadResult war_from_json(const json::Value& document) {
                 return fail<R>(where + ": a wound needs dias_min <= dias_max, rendimiento, cama, infeccion, secuela, "
                                        "infeccion_dias, infeccion_cama_dias and secuela_infectada");
             }
-            w = Wound{*lo, *hi, *work, *bed, *infection, *sequel, *inf_days, *inf_bed, *sequel_inf};
+            w = Wound{*lo, *hi, *work, *bed, *infection, *sequel, *inf_days, *inf_bed, *sequel_inf, {}, 0, false};
+            // Stage 4b: which sequels it leaves (never the scar, that goes apart).
+            const json::Value* drawn = r.find("secuelas");
+            const std::optional<bool> scar = bool_of(r.find("cicatriz"));
+            if (drawn == nullptr || !drawn->is_array() || drawn->size() > w.sequels.size() || !scar) {
+                return fail<R>(where + ": a wound needs \"secuelas\" (at most 3) and \"cicatriz\"");
+            }
+            for (const json::Value& item : drawn->items()) {
+                const std::string sid = text_of(&item);
+                std::uint8_t code = war_code::kSequels;
+                for (std::uint8_t k = 0; k < war_code::kScar; ++k) {
+                    if (kSequelIds[k] == sid) code = k;
+                }
+                for (std::uint8_t k = 0; k < w.sequel_count; ++k) {
+                    if (w.sequels[k] == code) code = war_code::kSequels;
+                }
+                if (code == war_code::kSequels) return fail<R>(where + ": unknown or repeated sequel (not \"cicatriz\")");
+                w.sequels[w.sequel_count++] = code;
+                h = mix_int(h, code);
+            }
+            if (w.sequel_count == 0 && w.sequel > Fixed::zero()) return fail<R>(where + ": a sequel share needs \"secuelas\"");
+            w.scar = *scar;
+            h = mix_int(h, w.scar ? 1 : 0);
             h = mix_int(h, w.days_min);
             h = mix_int(h, w.days_max);
             h = mix_fixed(h, w.work);
@@ -904,12 +928,48 @@ WarLoadResult war_from_json(const json::Value& document) {
             h = mix_fixed(h, w.infection_days);
             h = mix_int(h, w.infection_bed_days);
             h = mix_fixed(h, w.sequel_infected);
+        } else if (kind == "secuela") {
+            if (!code_of(r, kSequelIds, sequels)) return fail<R>(where + ": \"codigo\" and \"id\" must follow war_code");
+            Sequel& q = data.sequels[sequels++];
+            const std::optional<Fixed> work = fixed_in(r.find("rendimiento"), 0, 1);
+            const std::optional<Fixed> walk = fixed_in(r.find("minutos"), 1, 3);
+            const std::optional<std::int32_t> quality = int_in(r.find("calidad"), 0, 3);
+            const std::optional<Fixed> rest = fixed_in(r.find("descanso"), 1, 3);
+            const std::optional<Fixed> chest = fixed_in(r.find("mal_de_pecho"), 1, 5);
+            const std::optional<bool> goes = bool_of(r.find("sale"));
+            const std::optional<Fixed> weight = fixed_in(r.find("agenda_peso"), 0, 1);
+            const json::Value* acts = r.find("actividades");
+            if (!work || !walk || !quality || !rest || !chest || !goes || !weight || acts == nullptr || !acts->is_array() ||
+                acts->size() > 32) {
+                return fail<R>(where + ": a sequel needs rendimiento, actividades, minutos, calidad, descanso, "
+                                       "mal_de_pecho, sale and agenda_peso in range");
+            }
+            q.work = *work;
+            q.walk = *walk;
+            q.quality = *quality;
+            q.rest_cost = *rest;
+            q.chest = *chest;
+            q.goes_out = *goes;
+            q.agenda_weight = *weight;
+            for (const json::Value& item : acts->items()) {
+                const std::string act = text_of(&item);
+                if (act.empty()) return fail<R>(where + ": \"actividades\" are ids");
+                if (std::find(q.activities.begin(), q.activities.end(), act) != q.activities.end()) {
+                    return fail<R>(where + ": repeated activity");
+                }
+                q.activities.push_back(act);
+                h = mix_text(h, act);
+            }
+            for (const Fixed f : {q.work, q.walk, q.rest_cost, q.chest, q.agenda_weight}) h = mix_fixed(h, f);
+            h = mix_int(h, q.quality);
+            h = mix_int(h, q.goes_out ? 1 : 0);
         } else {
             return fail<R>(where + ": unknown \"tipo\"");
         }
     }
-    if (stances != war_code::kStances || roles != war_code::kRoles || wounds != war_code::kWounds) {
-        return fail<R>("guerra: expected every stance, role and wound of war_code");
+    if (stances != war_code::kStances || roles != war_code::kRoles || wounds != war_code::kWounds ||
+        sequels != war_code::kSequels) {
+        return fail<R>("guerra: expected every stance, role, wound and sequel of war_code");
     }
     const std::string missing = missing_param(seen, ids_of(kWarParameters), "guerra");
     if (!missing.empty()) return fail<R>(missing);

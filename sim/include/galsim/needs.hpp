@@ -51,6 +51,7 @@
 #include <vector>
 
 #include "galsim/agenda.hpp"
+#include "galsim/conflict_data.hpp"
 #include "galsim/fixed.hpp"
 #include "galsim/json.hpp"
 #include "galsim/people.hpp"
@@ -456,6 +457,31 @@ public:
     // on_day (level_today), times the wound's: the strength of a party.
     Fixed work_factor_today(const World& world, PersonId id, std::size_t slot) const noexcept;
 
+    // ---- stage 4b of C1 (ADR 0063 §16.2.1, P666, P773): lasting sequels.
+    // Drawn when a wound heals (secuela / secuela_infectada of its wound,
+    // one of its "secuelas" at equal shares; a cut or a stab always leaves
+    // its scar), for ever: a mask of war_code::kLame... by person (saved
+    // after the wounds, only when there are). The others read the effects:
+    // the work (work_factor, here) and quality (quality_penalty) in the
+    // activities of each sequel, the walk of the zones (sequel_walk), the
+    // agenda's weight (sequel_agenda), the rest of the hard tasks and the mal
+    // de pecho (here) and the party (goes_out). All 1 (or 0, true) without
+    // sequels.
+    struct SequelState {
+        PersonId person = kNobody;
+        std::uint8_t mask = 0;
+        friend bool operator==(const SequelState&, const SequelState&) = default;
+    };
+    std::span<const SequelState> sequels() const noexcept { return sequels_; }
+    std::uint8_t sequels_of(PersonId id) const noexcept;
+    Fixed sequel_work(PersonId id, std::uint8_t activity) const noexcept;
+    std::int32_t sequel_quality(PersonId id, std::uint8_t activity) const noexcept;
+    Fixed sequel_agenda(PersonId id, std::uint8_t activity) const noexcept;
+    Fixed sequel_walk(PersonId id) const noexcept;
+    bool goes_out(PersonId id) const noexcept;
+    // Test hook: a sequel for ever, as if a wound had left it.
+    void add_sequel_for_test(PersonId id, std::uint8_t code);
+
     std::uint64_t state_hash() const noexcept override;
     void save(Writer& out) const override;
     bool load(Reader& in) override;
@@ -535,6 +561,19 @@ private:
     const ConflictSystem* conflicts_ = nullptr;
     std::vector<WoundState> wounds_;  // ascending persons; saved after the people only if not empty
     std::uint8_t watch_activity_ = agenda_code::kNone;  // "vigilar_noche"
+    // Stage 4b.
+    void add_sequels(PersonId id, std::uint8_t mask);
+    // The rest cost of the hard tasks (chest = false) or the mal de pecho
+    // multiplier (chest = true) of a person's sequels.
+    Fixed sequel_scalar(PersonId id, bool chest) const noexcept;
+    struct SequelTable {  // derived: the activities of each sequel as a mask of agenda codes
+        bool ready = false;
+        const WarData* war = nullptr;
+        std::array<std::uint64_t, war_code::kSequels> activities{};
+    };
+    const SequelTable& sequel_table() const noexcept;
+    mutable SequelTable sequel_table_;
+    std::vector<SequelState> sequels_;  // ascending persons; saved after the wounds only if not empty
 };
 
 }  // namespace galsim

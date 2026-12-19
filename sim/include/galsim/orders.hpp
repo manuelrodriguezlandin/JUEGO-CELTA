@@ -177,7 +177,8 @@ constexpr bool is_dilemma(std::uint32_t kind) noexcept { return kind >= kFirstDi
 // Kinds defined by a design contract (whether or not a system handles them yet).
 constexpr bool is_designed(std::uint32_t kind) noexcept {
     return kind == kMarker || is_proposal(kind) || is_dilemma(kind) || is_build(kind) || is_person(kind) ||
-           is_zone(kind) || is_command(kind) || is_mountain(kind) || kind == kStance || kind == kChase || kind == kEncounter;
+           is_zone(kind) || is_command(kind) || is_mountain(kind) || kind == kStance || kind == kRole || kind == kChase ||
+           kind == kEncounter;
 }
 
 // Kinds in [kTestFirst, kTestLast] are reserved for the automated tests.

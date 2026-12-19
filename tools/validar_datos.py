@@ -2654,6 +2654,7 @@ CONFLICT_FACTOR_IDS = ["parentesco", "testigos", "sin_testigos", "regalo", "fuer
 STANCE_IDS = ["tranquilos", "atentos", "en_peligro", "cercados"]
 ROLE_IDS = ["los_que_salen", "puerta", "vigias", "guarda_ganado", "refugio", "cura", "aviso", "encabeza"]
 WOUND_IDS = ["golpe", "corte", "pinchazo"]
+SEQUEL_IDS = ["cojera", "mano_torpe", "pecho_flojo", "cicatriz"]  # stage 4b (P666, P773)
 SCALES = ("A", "B", "C")
 
 NEIGHBOUR_PARAMETERS = {
@@ -3079,7 +3080,7 @@ def check_conflicts(rel, records: list, errors: list[str]) -> None:
 
 def check_war(rel, records: list, errors: list[str]) -> None:
     """Rules mirrored by galsim::war_from_json (sim/src/conflict_data.cpp), file guerra.json (ADR 0063)."""
-    seen = check_params_of(rel, records, WAR_PARAMETERS, errors, {"postura", "papel", "herida"})
+    seen = check_params_of(rel, records, WAR_PARAMETERS, errors, {"postura", "papel", "herida", "secuela"})
     for rec in check_codes(rel, records, "postura", STANCE_IDS, errors):
         ok = (int_between(rec.get("deteccion"), 0, 100) and number_between(rec.get("robo"), 0, 5)
               and number_between(rec.get("pasto"), 0, 2) and int_between(rec.get("confianza_semana"), 0, 20)
@@ -3106,6 +3107,26 @@ def check_war(rel, records: list, errors: list[str]) -> None:
         if not ok:
             errors.append(f"{rel} ({rec.get('id')}): una herida necesita dias_min <= dias_max, rendimiento, cama, "
                           "infeccion, secuela, infeccion_dias, infeccion_cama_dias y secuela_infectada")
+        drawn = rec.get("secuelas")
+        if (not isinstance(drawn, list) or len(drawn) > 3 or len(set(map(str, drawn))) != len(drawn)
+                or any(x not in SEQUEL_IDS or x == "cicatriz" for x in drawn) or not isinstance(rec.get("cicatriz"), bool)
+                or (not drawn and isinstance(rec.get("secuela"), (int, float)) and rec.get("secuela") > 0)):
+            errors.append(f"{rel} ({rec.get('id')}): 'secuelas' es una lista sin repetir de secuelas (no 'cicatriz'), "
+                          "no vacía si 'secuela' > 0, y 'cicatriz' es true o false")
+    agenda = load(DATA / "actividades.json", [])
+    agenda_records = agenda.get("registros", []) if isinstance(agenda, dict) else []
+    activities = {a.get("id") for a in agenda_records if isinstance(a, dict) and a.get("tipo") == "actividad"}
+    for rec in check_codes(rel, records, "secuela", SEQUEL_IDS, errors):
+        acts = rec.get("actividades")
+        ok = (number_between(rec.get("rendimiento"), 0, 1) and isinstance(acts, list)
+              and all(isinstance(a, str) and a in activities for a in acts) and len(set(acts)) == len(acts)
+              and number_between(rec.get("minutos"), 1, 3) and int_between(rec.get("calidad"), 0, 3)
+              and number_between(rec.get("descanso"), 1, 3) and number_between(rec.get("mal_de_pecho"), 1, 5)
+              and isinstance(rec.get("sale"), bool) and number_between(rec.get("agenda_peso"), 0, 1))
+        if not ok:
+            errors.append(f"{rel} ({rec.get('id')}): una secuela necesita rendimiento 0-1, actividades de "
+                          "actividades.json sin repetir, minutos 1-3, calidad 0-3, descanso 1-3, mal_de_pecho 1-5, "
+                          "sale y agenda_peso 0-1")
     if len(seen) == len(WAR_PARAMETERS):
         for lo, hi in (("ladrones_min", "ladrones_max"), ("robo_vacas_min", "robo_vacas_max"),
                        ("robo_menores_min", "robo_menores_max"), ("salir_ya_min", "salir_ya_max"),
