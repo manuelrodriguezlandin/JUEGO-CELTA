@@ -65,3 +65,4 @@ Habla y frases:
 - Wikipedia «Milk» no cita fuente: no sirve. Cifras de *éraic/cumal* no citarlas sin Kelly.
 - El mes de quemar el monte no tiene fuente.
 - Señales de los antiguos (monumentos §14): de oídas, una señal por zona vale; al conocerse, una por grupo. Losas a la vista solo documentadas en Zo; el S14 de la maqueta resume el códice v2 (revisar si cambia).
+- «croa» no va en texto del juego (término arqueológico; en `actividades.json` es todo el recinto). Las gracias genéricas de P952 hablan de un favor pasado: no valen en el mismo momento. Banco: claves nuevas fuera de §14 (el generador para con claves desconocidas).

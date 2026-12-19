@@ -30,8 +30,8 @@ Las fechas de Bronce Final y Hierro I se solapan a propósito: los primeros cast
 |---|---|---|---|
 | 4723–4505 a. C. | Monte dos Remedios (Moaña): fecha de hábitat más antigua del sur de Galicia (una sola fecha en un sitio muy reocupado) | [SIN VERIFICAR] | `01-neolitico.md` |
 | mediados del V milenio a. C. | Polen de cereal tras las primeras deforestaciones por fuego | [CONSENSO] | `01-neolitico.md` |
-| 4523–4259 a. C. | Coto dos Mouros: una de las mámoas más antiguas fechadas (tipo de muestra por confirmar; posiblemente pigmento) | [SIN VERIFICAR] | `01-neolitico.md` |
-| IV milenio a. C. | Dólmenes de corredor (Pedra Cuberta 3953–3666 a. C.; Dombate, c. 3900 a. C.) | [CONSENSO] | `01-neolitico.md` |
+| 4540–4240 cal BC | Coto dos Mouros: fecha sobre pigmento negro de la capa antigua de pintura, que los propios autores tienen por discordante (posible contaminación) | [DEBATIDO] | `01-neolitico.md` |
+| IV milenio a. C. | Dólmenes de corredor (Pedra Cuberta, pigmento, 3960–3690 cal BC; Dombate, c. 3900 a. C.) | [CONSENSO] | `01-neolitico.md` |
 | c. 2600 – 1600 a. C. | Uso del campaniforme en Galicia | [CONSENSO] | `02-calcolitico.md` |
 | c. 2500 – 2000 a. C. | Llegada a Iberia de gente con ascendencia esteparia (sin genomas gallegos publicados) | [CONSENSO] para Iberia; sin datos para Galicia | `02-calcolitico.md` |
 | c. 2500 – 1600 a. C. | Hachas planas de cobre (33 en Galicia) | [CONSENSO] | `02-calcolitico.md` |

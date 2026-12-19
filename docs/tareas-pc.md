@@ -6,7 +6,39 @@ Estado: ⏳ pendiente · ✅ hecho · 💤 todavía no hace falta
 
 ---
 
-## 1. ⏳ Comprobar el hardware del PC (lo hace el estudio en la primera sesión en el PC)
+> **19-12-2026, noche: cambio de equipo.** El director deja el PC de su hermano («javi») y pasa a **su portátil**. Ya está hecho:
+> - Todo el trabajo está en GitHub, incluida la rama `claude/pc-licencias` de la sesión del PC, integrada en main.
+> - La carpeta Lethes del PC está vaciada.
+> - La suspensión del PC vuelve a los 15 min.
+>
+> El director desinstala a mano Unreal y Epic Games Launcher, Visual Studio 2026, Git, Python y Claude, y borra `C:\Users\javie\.claude`. Lo que sigue en este archivo valía para javi. Para el portátil hay que comprobar el hardware (§1) y rehacer la instalación (§2–§3) con lo aprendido.
+
+## 0. La sesión de Claude Code que trabaja en el PC (desde el 19-12-2026)
+
+El director quiere que el estudio trabaje en su PC sin aprobar cada orden. Las órdenes que llegan desde la sesión de la nube piden siempre «Permitir una vez» (§3.8). Por eso, el trabajo de Unreal lo hace una **sesión de Claude Code que corre en el propio PC**, abierta por el director en la aplicación de Claude (pestaña Code, carpeta `C:\Users\javie\Desktop\Lethes`). En una sesión local valen las reglas de `.claude/settings.local.json` del PC y las de `.claude/settings.json` del repositorio, así que no pregunta.
+
+**Si eres esa sesión:**
+- **Quién eres:** el brazo del estudio en el PC, no el productor. Breogán, el productor, sigue en la nube y es quien habla con el director, integra en main y decide. Tú ejecutas lo de este archivo.
+- **Cada vez que empieces:**
+  1. `git fetch origin` y `git checkout --detach origin/main`. Si hay cambios del editor en `game/Config`, primero `git stash push -u -m "editor-ini-<fecha>" -- game/Config`.
+  2. Haz las tareas ⏳ de este archivo en este orden: **primero §7, puntos 1, 3 y 7** (licencias e inventario de especies en Fab; la demo los necesita para enero, ADR 0078), **después §3.10** (el primer vuelo con sonido), **después §4** (las fuentes que la nube no puede abrir, para Iria) y luego las nuevas que vaya añadiendo el estudio. Si una tarea pide recompilar el núcleo, el CMake está en `C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe`, porque `cmake` no está en el PATH.
+  3. Apunta el resultado en la tarea: qué salió, cifras y rutas de las capturas.
+  4. Súbelo en una rama propia, `claude/pc-<tema>`, con commit y push; nunca a main. La primera vez, git pedirá iniciar sesión en GitHub en el navegador.
+- **Qué no hacer:**
+  - No toques nada fuera de la carpeta Lethes.
+  - No instales nada sin decírselo al director.
+  - No borres su trabajo: lo que sobre, apártalo con `git stash` con nombre.
+  - No subas `.claude/settings.local.json` ni nada con claves.
+- **Si algo falla y no está en «Si falla» de la tarea,** apúntalo tal cual en la tarea y súbelo. Breogán lo verá en la nube.
+
+**19-12-2026, tarde (sesión de la nube con el PC conectado):** el director pidió la sesión del PC, pero la abrió en la nube; la nube se conectó a la carpeta Lethes del PC (Remote Control) e hizo §7.1, §7.3, §7.7 y una primera tanda de §4 (rama `claude/pc-licencias`). Lo que se aprendió:
+- leer, escribir y buscar archivos del PC desde la nube **no pide permiso**; cada orden de Bash o PowerShell **sí**, aunque `settings.local.json` lo permita todo (§3.8). Por eso, en una sesión así, todo lo que necesite órdenes va en **un solo script** (como `build/pc-web/bin/lote.py`) y el resto se lee con archivos;
+- **Edge sin ventana** (`msedge --headless=new --dump-dom`, con un perfil propio en `build/pc-web/`) abre webs que cortan a `curl` (unrealengine.com, fab.com y su API de búsqueda, PNAS); no pasa la protección Anubis (Pleiades, EDH);
+- se dejó propuesta al director una sesión **local** de Claude Code en el PC (tarjeta en la aplicación) para los reintentos de §4: esa sí trabaja con las reglas del PC y no pregunta.
+
+---
+
+## 1. ✅ Comprobar el hardware del PC (lo hace el estudio en la primera sesión en el PC)
 
 > **16-12 (0040 §7):** el PC de trabajo es el **del hermano del director**. El del director no da la talla para Unreal 5 con calidad alta. Todo lo de este documento se hace en el PC del hermano.
 
@@ -46,7 +78,7 @@ Si el director prefiere adelantarlo, puede seguir la opción manual de abajo.
 
 Fuente de la columna de Epic: https://dev.epicgames.com/documentation/unreal-engine/hardware-and-software-specifications-for-unreal-engine (consultada el 2026-12-08). La columna del estudio es una estimación propia para un mundo abierto grande con Nanite y Lumen; se afinará con mediciones reales.
 
-## 2. ⏳ Primera sesión de Unreal (adelantada al viernes 18-12-2026 por la tarde, aviso del director a las 13:25; antes, fin de semana 19–20 en el PC del hermano; 0044 §4)
+## 2. ✅ Primera sesión de Unreal (adelantada al viernes 18-12-2026 por la tarde, aviso del director a las 13:25; antes, fin de semana 19–20 en el PC del hermano; 0044 §4)
 
 **Qué es:** la primera sesión de Unreal. Tú (o tu hermano) dejáis el PC preparado y el estudio hace el resto: mide el PC, compila el núcleo, crea el proyecto de Unreal y abre la primera escena de Castrolandín. Calcula 2–4 h de instalaciones (casi todo esperar descargas) y 2–3 h de sesión del estudio.
 
@@ -71,7 +103,7 @@ Medir el PC (§1), compilar el núcleo y sus pruebas con el preset `unreal` y me
 - **Antes de nada**, mira los datos de tu PC con los pasos del §1 (procesador, memoria, gráfica con su VRAM y disco libre) y pásaselos al estudio. Con menos de 16 GB de RAM o 4 GB de VRAM, Unreal irá muy justo.
 - **Después**, los mismos pasos de [`guia-unreal-paso-a-paso.md`](guia-unreal-paso-a-paso.md) en tu PC. La carpeta puede ser `C:\Lethes` o la que tengas sitio para ella, en un disco con al menos 150 GB libres (Unreal y Visual Studio ocupan mucho).
 
-## 3. ⏳ Integrar el núcleo en Unreal: pasos de la sesión del sábado (ADR 0045)
+## 3. ✅ Integrar el núcleo en Unreal: pasos de la sesión del sábado (ADR 0045)
 
 Para la sesión de Claude Code en el PC, no para el director. Todo está escrito en la rama `claude/unreal-esqueleto` (o en `main`, si Breogán ya la ha integrado): proyecto `game/Lethes.uproject`, plugin `game/Plugins/GalSim` (módulos `GalSimCore` y `GalSimRuntime`), módulo de juego `Lethes` con el actor de prueba, y el preset de CMake `unreal`. Lo que la nube ya ha comprobado y lo que no está en 0045, §9 y «Consecuencias». Calcula 1–2 h si no sale nada raro.
 
@@ -134,7 +166,7 @@ build\unreal\sim\Release\galsim_bench.exe --castro 1500 --sistemas --years 1 --p
 3. Evaluar el plugin MCP experimental de UE 5.8, los scripts de Python del editor y los *commandlets*, para automatizar el editor.
 4. Sustituir el actor de prueba por la escena de Xoán (relieve de §5, cabañas), sin tocar el subsistema.
 
-### 3.5 ⏳ El relieve real de Castrolandín como Landscape (Xoán, 18-12-2026; 15 minutos)
+### 3.5 💤 (sustituido por la malla de §3.6) El relieve real de Castrolandín como Landscape (Xoán, 18-12-2026; 15 minutos)
 El mapa de alturas ya está hecho y en el repositorio: `game/Content/Terreno/castrolandin_1009.png` (16 bits en gris, 1009 × 1009, MDT05 del IGN; las cifras, en el `.json` de al lado). Abarca un cuadrado de **2 016 m de lado** con Castrolandín y Alto do Castro dentro. Lo regenera `tools/unreal/heightmap_castrolandin.py` (en la nube, con los datos de `tools/render/bajar_datos.py`). La API de Python del editor no tiene una función fiable para crear un Landscape desde un archivo, así que la importación es a mano y un script hace el resto. **Para el nivel `Primera` automático, ver §3.6** (malla en vez de Landscape); este Landscape a mano sigue siendo el camino del terreno definitivo.
 
 1. Nivel nuevo vacío (*File → New Level → Empty Open World* o *Basic*; si es *Basic*, borrar el suelo).
@@ -314,7 +346,7 @@ powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1 -SinCompilar -
 - La línea verde, `PRIMERA: OK … colision compleja (Nanite quitado); comarca 177928 triangulos (ranuras Tierra/Mar, mar en 1; sin colision) …`, y después `JUEGO: OK` con el tiempo de fotograma. Sin Nanite, el relieve fino son 510 000 triángulos normales; en §3.6 el fotograma era de 4,40 ms. Si sube más de 1 ms, apúntalo.
 - En `/Game/Terreno/Relieve` quedan `Tierra` y `Mar` de esta prueba. No estorban (ningún actor los usa) y se pueden borrar a mano cuando se quiera.
 
-### 3.8 ⏳ Que el PC no pida permiso por cada orden del estudio (el director, 2 minutos; 19-12-2026)
+### 3.8 ✅ (resuelto con la sesión del PC, §0) Que el PC no pida permiso por cada orden del estudio (el director, 2 minutos; 19-12-2026)
 El director dio permiso para todo el 19-12 («os doy todos los permisos, no necesitáis que apruebe nada»). El PC no deja que la sesión de la nube cambie sus ajustes de Claude Code, así que este archivo tiene que crearlo el director en el PC:
 1. Abre el **Bloc de notas**.
 2. Pega este texto tal cual:
@@ -342,6 +374,8 @@ Con este archivo, el estudio puede ejecutar cualquier orden en la carpeta Lethes
 - **Lo que pasó:** el PC sigue pidiendo «Permitir una vez» para cada orden que llega desde la nube.
 - **Decisión:** se deja así. El estudio junta el trabajo de cada sesión de PC en pocos scripts y avisa antes al director. Si una versión nueva de Claude lo cambia, se vuelve a probar.
 
+**En la nube (19-12, tarde):** el director pide que el estudio no le pida permiso. Se añade al repositorio `.claude/settings.json` con `allow` para Bash, lectura, edición, escritura, búsquedas y web, y `deny` para el force-push y los borrados peligrosos (commit f5dc227). Lo leen las sesiones en la nube de este repositorio y sus subagentes. En el PC, las órdenes que llegan desde la nube siguen pidiendo «Permitir una vez»: el PC pide aceptar cada archivo de ajustes nuevo con `claude apply-project-settings`, y ni aun aceptado dejó de preguntar.
+
 **Que el PC no se suspenda:** hecho por el estudio el 19-12 con `powercfg /change standby-timeout-ac 0`: enchufado ya no se suspende nunca (antes, a los 15 min). La pantalla se sigue apagando a los 5 min, y eso no para el PC. Para volver a lo de antes: `powercfg /change standby-timeout-ac 15`. Sí hay que dejar abierta la aplicación de Claude con Remote Control.
 
 ### 3.9 ✅ El relieve del año 1 en `Primera` (probado el 19-12 con §3.7) (Xoán, 19-12-2026; rama `claude/relieve-ano-1`; la misma orden de §3.7 con una opción)
@@ -361,7 +395,27 @@ powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1 -SinCompilar -
 
 **Para Antía (propuesta, no hecha):** si U1 necesita los dos relieves a la vez (por ejemplo, para un botón de «antes y ahora» del códice), dos recursos, `SM_Castrolandin` y `SM_Castrolandin_Ano1`, en lugar de sustituir el mismo. Para el capítulo 4, una pieza propia para la zanja abierta: con vértices cada 4 m se lee como un bulto.
 
-## 4. 💤 Leer fuentes que la nube no puede abrir (para una sesión de Claude Code en el PC)
+### 3.10 ⏳ El primer vuelo con sonido: lechos del tiempo (U1a; Uxía, 19-12-2026; rama `claude/sonido-u1a`; la misma orden de §3.9 con una opción)
+
+Cuatro lechos de 2 minutos en bucle, uno por tiempo del núcleo (calma, viento, orballo, lluvia; el temporal son lluvia y viento juntos), y ocho sueltos (petirrojo, cárabo, trueno) para cuando Unreal siga el tiempo del día. Están en `docs/audio/u1a/` (Ogg Vorbis, 6,8 MB); qué es cada uno, con su licencia, en `docs/audio/README.md` y `sonido.md` §17.
+
+**Hecho y probado con el Unreal falso de la nube:** `primera_nivel.py` llama a `tools/unreal/sonido_primera.py`, que importa los `.ogg` a `/Game/Sonido/U1a` (los lechos en bucle; no se suben, como el relieve) y pone en `Primera` un AmbientSound sin posición por lecho, con el volumen del tiempo que diga `-Tiempo`. Si el sonido falla, el nivel se guarda igual y la línea verde dice `sonido NO (motivo)`.
+
+**En el PC** (PowerShell, en `C:\Users\javie\Desktop\Lethes`, tras `git pull`), una sola orden:
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1 -SinCompilar -Relieve ano1 -Tiempo lluvia -Jugar
+```
+**Qué buscar:** en la línea verde, `sonido lluvia (4 lechos, 4 en bucle, 8 sueltos)`. Con auriculares, mientras dura el juego (120 s), la lluvia sin cortes al dar la vuelta el bucle (a los 2 minutos; con `-SegundosJuego 150` se oye la vuelta). Para comparar, otra sesión con `-Tiempo calma`, `viento` u `orballo` o `temporal`.
+
+**Riesgos que solo se ven en el PC:** que este Unreal no importe `.ogg` (Unreal 5 lo hace; si no, la línea lo dice y se pasan a WAV en la nube); que la importación falle por el `-nosound` del editor sin ventana (entonces, `-Modo editor`); que no quede en bucle (dice `0 en bucle`: el lecho calla a los 2 minutos). Todavía **no sigue el tiempo del núcleo**: eso necesita el tiempo del día en la interfaz C y un componente que funda los lechos (`sonido.md` §17.4, para Antía, en U1).
+
+## 4. ⏳ Leer fuentes que la nube no puede abrir (para una sesión de Claude Code en el PC)
+
+**Primera tanda (19-12-2026, sesión de la nube con el PC conectado):** informe completo en [`informes/pc-fuentes-2026-12-19.md`](informes/pc-fuentes-2026-12-19.md).
+- **Leídas:** Orosio V 5, 12 y VI 21 (60 000 galaicos, 50 000 muertos y 6 000 cautivos; foso de **15 millas** en el Medulio, junto al Miño) y Mela III 11 (*turris Augusti* junto al Sar), en The Latin Library desde la nube; Apiano, *Iber.* 71–74 (Perseus), Floro I 33, 12 y Livio, *Per.* 55, que coinciden con la biblia (se pueden quitar sus «cotejar»); Vallejo 2021 (*Reburrus* 46 en Lusitania, pero *Tancinus* 113); Carrera y Fábregas 2008 (confirma el último tercio del V milenio; **marcada `verificada`** en `data/fuentes.json`, con 4 correcciones para `01-neolitico.md`); McConnell et al. 2020 (43 y 42 a. C., 2.º y 8.º años más fríos; hasta **7 °C** menos en el Mediterráneo, no 1–4); la tabla 3 de la IDSA 2008 (neumonía sin antibiótico: 12 %, 32 % y 62 % por edades); Mytum y Meek 2020 (Castell Henllys 35 y 30 años, Butser 13 por el arriendo, St Fagans hasta 20: corrige el punto 11); AEMET Santiago 1981–2010 (tabla mensual, punto 12); Vega et al. 2024 y *Remote Sensing* 2022 (monte, punto 16); el tablero de Viladonga (punto 14).
+- **Bajadas sin leer:** Luján 2009, Bejega 2015, *Estudios Humanísticos* 470 (en `build/pc-web/dl/fuentes/` del PC).
+- **No abrieron ni desde el PC:** ojs.uv.es (429), Pleiades y EDH (antirrobots Anubis), core.ac.uk, ler.letras.up.pt, archive.unu.edu y la RAH. Encargadas a la sesión local del PC (rama `claude/pc-fuentes-reintentos`).
+- **Pendiente para Iria:** pasar las correcciones a la biblia y decidir las marcas `verificada` del resto (punto 3).
 
 Desde la nube, Dialnet, CORE, OJS de la Universitat de València, Minerva (USC) y PubMed Central **cortan la conexión o devuelven 403** a los accesos automáticos aunque la red del entorno los permite (comprobado el 9-12-2026). Digital.CSIC sí funciona desde el 11-12-2026 (se descargaron las memorias *TAPA* 29 y 37). La base epigráfica de Heidelberg (EDH) está permitida en la red, pero su protección contra robots bloquea las descargas automáticas: sus fichas hay que leerlas desde el PC. Persée y Wikipedia sí responden. Por eso muchas fuentes de `docs/historia/` solo se han comprobado por su registro o resumen y en `data/fuentes.json` figuran con `"verificada": false`.
 
@@ -479,16 +533,19 @@ Alternativa sin cuenta: la API de Freesound también exige registrarse. Sin orig
 
 Pendiente también, sin prisa: **grabaciones propias** de lo que no existe con licencia libre (molino de vaivén de piedra, telar de pesas, lluvia sobre paja, murmullo de pueblo sin palabras; del monte, tojo y brezo ardiendo, hoz o podadera en tojo, un haz de paja larga que arde, tierra echada con pala de madera sobre brasas, el soplido sobre una brasa y el brezo que prende, un palo contra paja de cubierta, agua de una vasija de barro y voces de aviso sin palabras: `sonido.md` §16.9). Se propondrán al director con su coste en la fase de pulido.
 
-## 7. 💤 Arte en el PC: licencias, MetaHuman, vegetación y luz (Xoán, biblia visual §5.4; 16-12-2026)
+## 7. ⏳ Arte en el PC: licencias, MetaHuman, vegetación y luz (Xoán, biblia visual §5.4; 16-12-2026; puntos 1, 3 y 7 hechos el 19-12)
 
 Para una sesión de Claude Code en el PC, salvo el punto 5, que es opcional y a mano:
-1. **Licencias, antes de descargar nada.** Leer el EULA de Unreal en lo que toca a MetaHuman y la licencia estándar de Fab para Megascans, y anotarlos en `docs/licencias.md`. Según la prensa, MetaHuman es gratis por debajo de 1 M$ desde la 5.6 y Megascans vuelve a ser gratis desde noviembre de 2026. Está [SIN VERIFICAR] porque desde la nube no abren fab.com, cgchannel.com ni digitalproduction.com.
+1. ✅ **Licencias, antes de descargar nada.** Leer el EULA de Unreal en lo que toca a MetaHuman y la licencia estándar de Fab para Megascans, y anotarlos en `docs/licencias.md`. Según la prensa, MetaHuman es gratis por debajo de 1 M$ desde la 5.6 y Megascans vuelve a ser gratis desde noviembre de 2026. Está [SIN VERIFICAR] porque desde la nube no abren fab.com, cgchannel.com ni digitalproduction.com.
+   - **Resultado (19-12):** anotado en `docs/licencias.md`, «Unreal Engine, MetaHuman, Fab y Megascans». EULA de Unreal, **actualización 23 (10-12-2026)**: 5 % de regalías por encima de 1 M$ por producto, asientos solo por encima de **10 M$** al año. MetaHuman, incluido en la licencia de Unreal desde la 5.6 (**confirmado**); la restricción de IA se quitó en la actualización 22. Fab EULA (1-10-2024): uso comercial sin atribución, prohibido repartir los recursos sueltos salvo a colaboradores en un repositorio privado. Megascans: **las 169 fichas encontradas cuestan 0 $** en los dos niveles (confirmado por precio, sin anuncio oficial localizado).
 2. **Cara de prueba con MetaHuman.** Instalar el plugin y hacer una cara con la estatura de la biblia: 155 cm las mujeres y 163 cm los hombres de media.
-3. **Inventario de especies en Fab, cada una con su licencia:** *Quercus robur*, *Ulex*, *Cytisus*, *Erica*, *Calluna*, *Pteridium*, *Alnus*, *Corylus*, *Fraxinus*, *Salix*, *Rubus* y *Sambucus*.
+3. ✅ **Inventario de especies en Fab, cada una con su licencia:** *Quercus robur*, *Ulex*, *Cytisus*, *Erica*, *Calluna*, *Pteridium*, *Alnus*, *Corylus*, *Fraxinus*, *Salix*, *Rubus* y *Sambucus*.
+   - **Resultado (19-12):** [`informes/fab-especies-2026-12-19.md`](informes/fab-especies-2026-12-19.md). Gratis de Quixel: carballo, queiruga, fento, amieiro, abeleira, salgueiro (*S. caprea*) y sabugueiro; fresno a medias. **No hay tojo** en Fab, ni pagando; xesta, *Erica arborea* y silva, solo de pago (unos 60–70 $ en total, sin comprar nada). Las Megaplants indican UE 5.7–5.8 y el proyecto está en la 5.9: probar antes.
 4. **Prueba de luz en Unreal.** Una cabaña de 4 m cuya única luz sean la puerta y el hogar, con humo bajo el cono. Medir el coste de Lumen y de la niebla volumétrica: es la base del presupuesto de rendimiento de Antía.
 5. **Opcional, a mano: fotogrametría** de las piedras de Castrolandín, si alguien puede ir a Cuntis. Hacen falta 200–400 fotos con el móvil, con luz nublada y sin tocar nada.
 6. **Red de la nube.** `www.fab.com` no resolvía desde la nube aunque está permitido (0020 §3), y `www.metahuman.com` no está permitido. Se propondrá al director.
-7. **Licencia del Copernicus DEM (17-12, mapa del Noroeste).** Abrir el PDF de la licencia del GLO-90 (enlazado desde `registry.opendata.aws/copernicus-dem` o en `documentation.dataspace.copernicus.eu`) y confirmar en `docs/licencias.md` que permite uso comercial y modificación y cuál es la frase exacta de atribución. Desde la nube los datos bajan (`copernicus-dem-90m.s3.amazonaws.com`), pero esas dos páginas no resuelven.
+7. ✅ **Licencia del Copernicus DEM (17-12, mapa del Noroeste).** Abrir el PDF de la licencia del GLO-90 (enlazado desde `registry.opendata.aws/copernicus-dem` o en `documentation.dataspace.copernicus.eu`) y confirmar en `docs/licencias.md` que permite uso comercial y modificación y cuál es la frase exacta de atribución. Desde la nube los datos bajan (`copernicus-dem-90m.s3.amazonaws.com`), pero esas dos páginas no resuelven.
+   - **Resultado (19-12):** leído el PDF *Copernicus Contributing Mission Data Access* (ESA, 21-2-2025), anexo «COP-DEM-GLO-90-F», págs. 19–21: gratis, mundial, sin límite de tiempo; permite reproducir, distribuir y **modificar**, sin restringir el uso comercial. Con datos modificados, la frase es «produced using Copernicus WorldDEM™-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved»: **el pie del mapa del Noroeste usa la de los datos sin modificar y hay que cambiarla** (Xoán). Anotado en `docs/licencias.md`.
 
 ## 8. ✅ Hacer público el repositorio en GitHub (hecho el 16-12; 0032 §1)
 

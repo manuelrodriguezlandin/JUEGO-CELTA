@@ -14,6 +14,8 @@
 #    mean and p95 of the frame, game thread, render thread and GPU, and the LogGalSim errors.
 # -Relieve ano1 builds the level on the year-1 relief (tools/unreal/relieve_ano1.py, the defences and
 # modern roads taken out); the default, -Relieve actual, is the MDT05 of today.
+# -Tiempo calma|viento|orballo|lluvia|temporal chooses which weather bed sounds (docs/audio/u1a,
+# tools/unreal/sonido_primera.py) until the game follows the weather of the core; default calma.
 # Logs: game\Saved\Logs\Primera_<modo>.log and Primera_juego.log. Windows PowerShell 5.1; this
 # file must stay ASCII.
 param(
@@ -25,7 +27,9 @@ param(
     [switch]$Jugar,
     [int]$SegundosJuego = 120,
     [ValidateSet("actual", "ano1")]
-    [string]$Relieve = "actual"
+    [string]$Relieve = "actual",
+    [ValidateSet("calma", "viento", "orballo", "orballo_viento", "lluvia", "lluvia_viento", "temporal")]
+    [string]$Tiempo = "calma"
 )
 
 $ErrorActionPreference = "Stop"
@@ -54,6 +58,7 @@ if (-not $SinCompilar) {
 }
 
 $env:LETHES_RELIEVE = $Relieve     # read by primera_nivel.py
+$env:LETHES_TIEMPO = $Tiempo       # read by sonido_primera.py
 
 # Runs Unreal once; returns the last "PRIMERA:" line of its log ("" if there is none).
 function Invoke-Primera([string]$Mode) {

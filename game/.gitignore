@@ -13,3 +13,4 @@ Plugins/*/Intermediate/
 # Built on each PC by tools/unreal/primera.ps1 (docs/tareas-pc.md 3.6): not committed.
 Content/Maps/Primera.umap
 Content/Terreno/Relieve/
+Content/Sonido/U1a/

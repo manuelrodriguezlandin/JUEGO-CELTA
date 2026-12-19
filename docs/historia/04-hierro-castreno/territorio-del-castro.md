@@ -119,7 +119,7 @@ El director quiere poder «gobernar más de un castro y formar un tipo de dinast
 
 ### 7.6 Rehenes, regalos y banquetes como diplomacia
 
-- **Rehenes [CONSENSO] solo con Roma** (Talábriga, Floro II 33, 52; `../05-roma/si-gana-roma.md` §2.2). Entre castros, **no he encontrado ninguna prueba** [SIN VERIFICAR]; usarlos entre comunidades indígenas sería analogía con otros pueblos.
+- **Rehenes [CONSENSO] solo con Roma** (Talábriga, Apiano, *Iber.* 73; tras el Medulio, Floro II 33, 52; `../05-roma/si-gana-roma.md` §2.2). Entre castros, **no he encontrado ninguna prueba** [SIN VERIFICAR]; usarlos entre comunidades indígenas sería analogía con otros pueblos.
 - **Banquetes [CONSENSO] sobre el texto y los hallazgos:** Estrabón (III 3, 7) con su asiento por edad y rango; vajilla de bronce y calderos en los lugares centrales, ligados a objetos aristocráticos (González Ruibal 2005: 278–279, *leído*); el depósito de jarras de Neixón (`cooperacion-y-conflicto.md` §4). Para González Ruibal, los banquetes son «un mecanismo fundamental en la construcción del poder» en las jefaturas.
 - **Regalos [RECONSTRUCCIÓN]:** orfebrería (torques, arracadas), ganado y objetos de importación como bienes de prestigio que circulan; en Saceda y en los *oppida*, metales preciosos y lingotes (González Ruibal 2005: 278). Que se regalaran entre castros para sellar alianzas no está documentado directamente.
 

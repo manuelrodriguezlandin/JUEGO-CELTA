@@ -60,7 +60,7 @@ Idea abierta: un inicio hacia el 140 a. C. al sur del Limia, para vivir la exped
 
 ### Las subpreguntas
 
-1. **El inicio más temprano: el megalítico (c. 3900 a. C., o c. 4300 si se comprueba Coto dos Mouros), no el Neolítico antiguo.** Del Neolítico antiguo apenas hay nada firme. Su fecha más antigua de hábitat es una sola: Monte dos Remedios, 4723–4505 a. C. [SIN VERIFICAR]. Y muchos «fondos de cabaña» podrían ser hoyos de árboles caídos (Teira-Brión 2022). Habría que inventar casi todo.
+1. **El inicio más temprano: el megalítico (c. 3900 a. C.; la fecha de c. 4300 de Coto dos Mouros es de pigmento y sus autores la tienen por discordante, así que no la sostiene; el último tercio del V milenio sale de otras fechas, Carrera y Fábregas 2008), no el Neolítico antiguo.** Del Neolítico antiguo apenas hay nada firme. Su fecha más antigua de hábitat es una sola: Monte dos Remedios, 4723–4505 a. C. [SIN VERIFICAR]. Y muchos «fondos de cabaña» podrían ser hoyos de árboles caídos (Teira-Brión 2022). Habría que inventar casi todo.
 2. **La ascendencia esteparia, como proceso de fondo, nunca como suceso.** Fueron unos cuatro siglos (c. 2400–2000 a. C. en Iberia). No hay genomas gallegos publicados. Ninguna publicación comprobada describe una conquista violenta, y la genética no es ni lengua ni «celtas» (`02-calcolitico.md` §8).
    - Un suceso del director de eventos («llegan los indoeuropeos») inventaría una invasión con una carga ideológica que la historia no sostiene.
    - En el juego, como mucho, gente nueva que llega en pocas familias o por matrimonio, a veces con objetos campaniformes de prestigio, y el códice explica lo que se sabe.
