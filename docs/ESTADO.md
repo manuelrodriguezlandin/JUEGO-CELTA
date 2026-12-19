@@ -178,6 +178,24 @@ Va en orden de prioridad. Lo que no dé tiempo pasa a la jornada siguiente.
   - Pregunta abierta: **qué portada** (1 a sangre ★, 2 aguada, 3 tinta a color; capturas 110–112). Sigue abierta la ronda 5/7/8.
 - **Siguiente:**
   0. ✅ **Unreal, paso 2: el nivel `Primera` con el relieve real, probado en el PC y en main (19-12, ad810ba).** `PRIMERA: OK` a la primera. La croa sale a 92 cm del MDT05. 4,40 ms por fotograma de media, p95 4,71 (≈ 227 FPS; el objetivo es 30). Las personas van sobre el suelo. El director lo vio en su PC. `primera.ps1` compila ya el material con `-AllowCommandletRendering`. **Siguiente:** el relieve lejano para el horizonte, que ahora se ve azul como si fuera mar (Xoán, `claude/relieve-lejano`); después, casas y personas de verdad (`tareas-pc.md` §3.6);
+  000. **Mudanza del estudio al portátil (19-12, noche). Si eres la sesión que corre en el portátil, empieza aquí.**
+     - **Qué hay:** el director quiere autonomía total. La sesión en la nube no puede conectarse a su portátil, porque quedó atada al PC del hermano, así que el estudio entero pasa a una sesión local del portátil con permiso total. Esa sesión es Breogán, con los departamentos como subagentes (`.claude/agents/`).
+     - **Al empezar:**
+       1. Lee `CLAUDE.md`, este archivo, `docs/tablon.md` y `docs/tareas-pc.md` (nota del cambio de equipo, §0 y §3.11).
+       2. Instala lo que falte en el portátil: Git, Python 3.13, Visual Studio 2026 con las cargas de escritorio y de juegos con C++, Epic Games Launcher y Unreal 5.9. El director solo tiene que iniciar sesión en Epic y GitHub y pulsar «Sí» en los avisos de Windows.
+       3. Compila el núcleo: el preset `debug` para las pruebas y el `unreal` para Unreal. Pasa ctest.
+       4. Haz la prueba de `primera.ps1 -Relieve ano1 -Calidad baja -Jugar` (§3.11) y enséñale al director la captura y los FPS.
+     - **El portátil:** un i7 con una gráfica floja, según el director. Mide qué tarjeta es y ajusta la calidad.
+     - **Ramas abiertas al mudarse:**
+       - `claude/conflictos-4b-texto`: Antía la estaba terminando en la nube. Mira si llegó a subir el final, y si no, retómala desde su último commit.
+       - Las demás ramas de este 19-12 ya están en main.
+     - **Pendiente, en este orden:**
+       1. La 4b en el texto (W12, W15, W16, `robo.txt`).
+       2. Las visitas de Una vida y P971–P978: diseño de Roi en `conversacion.md` §12.14 y frases de Iria en §17 del banco.
+       3. La parada U1 de la demo (`diseno/demo-unreal.md` §3): vegetación, cabañas del año 1 y maniquí. Las licencias de Fab, Megascans y MetaHuman ya se leyeron en el PC, en `docs/informes/fab-especies-2026-12-19.md` y `licencias.md`.
+       4. M2b, la roga (P965) y la E2 de la economía.
+     - **Herramientas del tablón:** `tools/estudio/tablon_resolver.py` y `tools/estudio/tablon_archivado_arriba.py`, para los conflictos al juntar ramas.
+     - **Integración en main:** siempre que pase ctest. Pasa también `validar_datos.py` y `validar_unreal.py`.
   00. **Cambio de equipo (19-12, noche):** el director deja el PC de su hermano y sigue en **su portátil**. Está todo en GitHub y el PC ya está limpio: carpeta vaciada y suspensión como antes. El director desinstala a mano Unreal, Visual Studio, Git, Python y Claude. **Siguiente, en el portátil:** comprobar el hardware (`tareas-pc.md` §1), decidir con el director si llega para Unreal con calidad alta (si no, alternativas) y rehacer la instalación con lo aprendido (§2–§3, §0, §3.8).
   0a. **Parada pedida por el director (19-12, tarde-noche).** Queda a medias:
      - **La 4b de los conflictos en el texto:** en `claude/conflictos-4b-texto`, commit 805230b, guardada tal cual al pararla, sin compilar ni probar. Se retoma desde ahí.
