@@ -680,3 +680,33 @@ Sobre `docs/informes/qa-monte-1.md` (Uxía). Nada cambia el rumbo: todo provisio
 12. **P1012 y P1013:** mensajes de Una vida y el guion `monte_casa.txt` (campo cerrado con el gancho de `--pruebas`, quema de casa con viento, conflicto A y, si sale, un tejado).
 
 Cambian a propósito las huellas del monte encendido (texto, `galsim --agenda`) por P1000, P1001, P1007, P1009 y P1011; la de oro no. Todo **sin medir**: lo mide Antía con los criterios de arriba.
+
+#### Frases (Iria)
+
+Revisadas el 19-12-2026 contra las de `sim/apps/galsim_texto/mountain_text.cpp`. Ningún anacronismo; ninguna lleva cifras. Antía programa **la columna «Definitiva»**.
+
+| P / QM | Propuesta de Roi | Definitiva | Cambio y por qué |
+|---|---|---|---|
+| P1000 | «{Sitio}: se quemó hace nada; no queda qué quemar.» | «{Sitio}, el trozo {t}: se quemó hace nada; aún está negro y no queda qué quemar.» | Nombra el trozo (el rechazo es por trozo) y repite «aún negro» del parte, para que el jugador lo relacione. |
+| P1002 | «Es la tercera vez en pocos años: la tierra se puede quedar pobre.» | «Es la tercera quema de este trozo en pocos años, y está en cuesta: la tierra se puede quedar pobre.» | El aviso solo sale en ladera, así que la frase dice por qué. «Quedar pobre» encaja con «la tierra se ha quedado pobre» del parte. |
+| P1003 | «Cada monte se quema por trozos: un trozo es lo que una cuadrilla quema en un día.» | Igual. | Clara y sin medidas. |
+| P1006 | «Desde {sitio}, el fuego pasó al monte de {fuera}; no les habrá gustado.» | «Desde {sitio}, el fuego pasó al monte de {fuera}; allí no lo habrán tomado bien.» | «No les habrá gustado» suena irónico para un daño serio; la nueva dice lo mismo con sobriedad. |
+| P1006 | «… Lo van a reclamar, y responderá {casa}, que llevaba más gente en la quema.» | «… Lo reclamarán, y responderá {casa}, que llevaba más gente en la quema.» | Más seca; el sentido no cambia. |
+| P1001 | «Sustituye a la quema que había prevista en {sitio}» | «Sustituye a la quema que estaba prevista en {sitio}.» | Corrección gramatical. |
+| P1008 | «Fuera de febrero y marzo no se quema: queda para el primer día bueno de febrero.» | Igual. | Los nombres de los meses entran en la licencia del habla en castellano (0020 §5). |
+| P1008 / P1004 | «Mañana viene viento, y vais a quemar igual.» | «Mañana viene viento, y vais a quemar {sitio} igual.» | Con varias quemas pendientes hace falta saber cuál. Las dos salidas de P1004 van detrás, como las pone Roi. |
+| P1009 | «Lo más probable: buen día» | «Mañana, sin viento; la tierra lleva días seca. Lo más probable es que sea buen día.» | Sustituye a la frase actual («Lo más seguro es…»): una previsión no puede ser «segura», y con P1009 puede llover por la mañana. |
+| QM17 | «Este año ningún monte pide fuego.» | Igual. | Sobria y de la época. |
+| P1012 | «El monte lo ves al ir.» | «Cómo está el monte, lo sabrás cuando vayas.» | La original se entiende mal (parece «lo ves de camino»). |
+| P1011 | «En {sitio} se cierran de matorral los trozos {a} y {b}: el ganado apenas encuentra pasto.» | «En {sitio}, los trozos {a} y {b} ya son matorral cerrado: el ganado apenas encuentra pasto.» | Misma fórmula que la línea de un solo trozo («ya es matorral cerrado»). |
+| P1010 a favor | «El ganado necesita el rebrote.» | Igual. | |
+| P1010 en contra | «Si sopla, se nos va a los campos.» | «Si sopla el viento, se nos va a los campos.» | El sujeto, para que se entienda leída sola en la asamblea. |
+| P1010 sin decidir | «Que lo digan los que suben con el ganado.» | Igual. | |
+| QM18 | «La senda {del sitio} está abierta: no hace falta» | «La senda {del sitio} está abierta: no hace falta abrirla.» | Faltaba el complemento. |
+
+**Certeza de las prácticas que nombran (para el códice):**
+- **Quemar el monte para pasto y abrir terreno:** [CONSENSO] sobre el registro. En el Bronce y el Hierro I hay mucho fuego y mucha presión ganadera (Campo Lameiro: Carrión Marco et al. 2010; Kaal et al. 2013; `docs/historia/paleoambiente.md`). Cómo se organizaba (por trozos, por turnos o en cuadrilla) es [RECONSTRUCCIÓN] por analogía con las estivadas y las rozas de la Galicia moderna (paleoambiente.md §«El monte se rehace»).
+- **Solo a finales del invierno (febrero y marzo):** [RECONSTRUCCIÓN] por analogía etnográfica y climática; ninguna fuente arqueológica da la estación de las quemas castreñas.
+- **Laderas que se empobrecen al quemarlas de más:** [CONSENSO] sobre el registro (erosión en las laderas quemadas y aradas, Cruz do Bocelo; paleoambiente.md); el ritmo de «tres veces en pocos años» es [RECONSTRUCCIÓN] de juego.
+- **Lo recién quemado frena el fuego (cortafuegos):** [RECONSTRUCCIÓN] por el sentido físico y la práctica tradicional; no tiene fuente arqueológica.
+- **Reclamar al vecino el fuego que pasa a su monte:** [RECONSTRUCCIÓN], igual que la reclamación de los robos (ADR 0063).
