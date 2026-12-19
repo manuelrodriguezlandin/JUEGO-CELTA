@@ -886,3 +886,29 @@ Todo es detalle de la interfaz y de los criterios: **ninguna pregunta al directo
 - **Punto 5:** la parada del «dejar» forzado, solo en `seguir` y `seguir hasta aviso`, con el bloque sin opciones de perseguir. `robo.txt` no cambia (su robo tiene partida); si alguna demo (`monte_casa.txt`, `monte_viento.txt`) llevaba un `seguir` o un `dia` de más por un «dejar» forzado, se quita. Frase nueva para Iria: «No hay dos que puedan ir tras ellos.»
 - **Punto 2:** comprobar que `hacer` en las franjas de la partida da la frase de arriba.
 - **Punto 3:** comprobar que «eran más» lee los dos números del registro y que `texto_robo_guardar` lo dice igual tras cargar.
+
+### 19.4 Revisión de Iria (historia, 19-12-2026; frases nuevas de §19.2)
+
+**Veredicto: apta con cambios, sin veto.** No hay anacronismos: ninguna frase lleva palabras de la lista de la guía de habla (§3.8) en boca de una persona; «semana», «Castrolandín» o «papel» solo salen en la voz del juego (interfaz y ayuda), donde valen (guía §1). Lo que pido es de coherencia y de lengua. Jugado con `galsim_texto --vecinos --pruebas --guion sim/tests/guiones/robo.txt` (df8cc9b).
+
+**Cambios para Antía (frase actual → propuesta):**
+
+1. **Media · el robo que nadie oyó se cuenta antes de saberse.** El robo es de la noche del día D y el parte del mismo día D ya dice «13 de abril: Al alba, a la casa de Vecius le falta la vaca…» y «el castro se pone atento», mientras la parada justo debajo dice «(no se oyó: se sabrá al alba)». En Una vida es peor: la línea sale en su noche (`war_kind` de `person_mode.cpp`), así que la persona sabe del robo antes que nadie. Propuesta:
+   - Parte de El común, sin aviso: «Al alba, a {casa} le {falta} {lo}; las huellas van hacia donde viven {fuera}.» → «Esta noche, sin que nadie lo oiga, se llevan {lo} {de casa}; al alba verán las huellas hacia donde viven {fuera}.» (con aviso, «De noche se oyó…», va bien como está).
+   - «Atentos sola» el mismo día: «Después de lo de {casa}, el castro se pone atento: alguien vela cada noche.» → si el robo no se oyó, que salga el día siguiente (o «…el castro se pondrá atento: desde mañana alguien velará cada noche.»).
+   - Una vida: el robo sin aviso no va en la noche; va al alba siguiente (con la frase de siempre, «Al alba, a {casa} le {falta} {lo}…»). El robo oído sí va en la noche.
+   - Parada: «(no se oyó: se sabrá al alba)» → «(nadie lo ha oído: se sabrá al alba)». Es una línea de la voz del juego; solo se lee mejor.
+2. **Baja · «no hay dos hombres que puedan ir»** (parada del robo) → «no hay dos que puedan ir». Pueden ir una mujer o un muchacho de 14–15 que lo pidan (P775), y así dice ya «Al alba salen tras ellos (si hay dos que puedan ir…)».
+3. **Baja · ROBO DE ESTA NOCHE:** «se fueron hacia los del norte» → «se fueron hacia donde viven los del norte» (como el parte; «hacia los del norte» parece que van a juntarse con ellos).
+4. **Baja · el «no» de la 801:** «espera una criatura o cría una de pecho» → «espera una criatura o tiene una de pecho» («cría una de pecho» se lee como «cría una [cosa] de pecho»). «no hay otro adulto en casa para los pequeños» → «no queda nadie más en casa para los pequeños» (más llano). «está en cama» y «no quiere», bien.
+5. **Baja · tiempos mezclados en la salida.** «Reburrus [7] sale tras ellos con Vecius y Boutius [59]. Los alcanzaron y hubo golpes…» (presente y pasado en la misma línea). Cuando la línea lleva el desenlace: «{encabeza} salió tras ellos con {nombres}. Los alcanzaron…» y «{encabeza} juntó gente y salieron {franja}. …». Sin desenlace (la parada, «si no dices nada»), el presente está bien.
+6. **Baja · Una vida, línea del alba:** «Esta noche {fuera} se llevaron {lo} de {casa}: sales tras ellos con {encabeza}.» → «Esta noche {fuera} se han llevado {lo} {de casa}: sales tras ellos con {encabeza}.» (en castellano de España, «esta noche» pide el compuesto).
+7. **Baja · `plan`:** «nadie (aún no hace nada)» se lee como si esa persona no hiciera nada → «nadie (este papel aún no cuenta)», que cuadra con la línea de abajo («los demás, cuando haya asaltos»).
+
+**Van bien, sin cambios:** «alguien quiso llevárselo, pero huyó sin nada»; «En peligro» por orden y las respuestas de `postura` («junto al encierro», «se recoge antes y sale más tarde», como en §16.7 3b–3c); la parada (salvo 1–3) y el corte «esta noche se han llevado ganado» (es la voz del juego, que sabe lo que pasa; el corte no le cuenta nada a una persona); «salió de la pelea con un golpe / con un corte» (en una pelea de dentro hay palos y puñales, `guerra-creencias-y-comercio.md` §1); «{persona} murió de una herida»; las respuestas de `perseguir`, `encuentro` y `papel`; los nombres de los papeles («Puerta», «Refugio», «Quien avisa a los parientes»…); las marcas de `gente` (cojea, mano torpe, pecho flojo); «no vive en Castrolandín», «ha muerto» y «Sales con los que van tras el ganado: hoy no puedes quedarte para otra cosa».
+
+**La cuenta de una vida y sus cierres** («reclama … por la vida de {muerto}», «pagaron a {casa} por la muerte de {muerto}, y quedaron en paz», «no tenían con qué pagar»): bien de lengua, sin «multa» ni «indemnización». Son **[RECONSTRUCCIÓN]** por analogía, y el códice debe decirlo: Tácito, *Germ.* 21 («luitur enim etiam homicidium certo armentorum ac pecorum numero recipitque satisfactionem universa domus») y el *éraic* irlandés (biblia `cooperacion-y-conflicto.md` §9.1 y §9.4); del Noroeste no hay ningún texto que diga cómo se pagaba una muerte.
+
+**Contenido:** sobrio, sin sangre ni detalle; heridas y muertes con el mismo tono de §16.5. Cumple `CLAUDE.md` `<contenido>`.
+
+**Ni veto ni licencia.** El cambio 1 es el único que conviene hacer antes de `main` (en Una vida da a la persona un saber que no tiene); los demás pueden ir en la misma tanda o después.
