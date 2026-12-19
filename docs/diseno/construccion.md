@@ -545,12 +545,12 @@ Cada una es diseño y datos nuevos (`construccion.json`, tareas, plantillas) y p
 
 ### 14.1 Qué es en el juego y qué no (P1103)
 
-- **Es:** gente de otra casa del castro que trabaja en la obra de **una casa** (su cabaña nueva, su abrigo o la reparación de su cubierta) **porque esa casa se lo pidió**. Cada franja trabajada se apunta: la casa de la obra **debe** esas franjas a la casa que vino, y **les da de comer ese día** (García Ramos 1909: «tienen que concurrir á la roga tantas personas cuantas facilitó el vecino», *emparzar*; «de cuenta del que recibe el servicio es la manutención de los rogados»; `cooperacion-y-conflicto.md` §3.1; analogía [RECONSTRUCCIÓN]).
+- **Es:** gente de otra casa del castro que trabaja en la obra de **una casa** (su cabaña nueva, su abrigo o la reparación de su cubierta) **porque esa casa se lo pidió**. Cada franja trabajada se apunta: la casa de la obra **debe** esas franjas a la casa que vino, y **les da de comer ese día** (García Ramos 1909: la ayuda entre vecinos «se extiende al acarreo de materiales para la edificación ó reconstrucción de viviendas»; la cuenta, «tantas personas cuantas facilitó el vecino», *emparzar*, y la comida, «de cuenta del que recibe el servicio», son de la *roga* del campo y aquí se llevan a la obra; `cooperacion-y-conflicto.md` §3.1. Todo [RECONSTRUCCIÓN]: el acarreo, con analogía directa; trabajar en la casa ajena y contarlo, extensión del estudio; Iria, §14.14).
 - **La unidad:** la **franja** de obra (mañana o tarde), la que ya reparte la construcción. **Una jornada son dos franjas.** La cuenta es exacta en franjas; el organizador la ve en jornadas y medias, y la gente en días («nos deben tres días», «medio día»). Es «reciprocidad de número»: cuenta quién vino y cuánto rato, **no** lo que rindió (un aprendiz y una maestra deben lo mismo).
 - **No es:**
   - la **obra común** (parapeto, foso, cercado): allí cada casa pone su parte (0018 §5, etapa 1b) y lo que pase de su parte es servicio al castro (§7.6), sin deuda con nadie;
   - la **ayuda de la familia sin pedirla** de hoy (P310: los parientes de una casa sin techo van solos a su cabaña): se queda igual y **sin cuenta**; es el favor de la familia (§14.4);
-  - el **campo**: García Ramos habla sobre todo de siembra, siega y malla, pero hoy la siega no depende de cuántos brazos hay (es de calendario), así que la *roga* del campo no cambiaría nada. **Entra cuando la siega dependa de los brazos** (P1119); la cuenta será la misma;
+  - el **campo**: García Ramos habla sobre todo de siembra, siega y malla, pero hoy la siega no depende de cuántos brazos hay (es de calendario), así que la *roga* del campo no cambiaría nada. **Entra cuando la siega dependa de los brazos** (P1119); la cuenta será la misma. Ojo: en 1909 la *roga* era **sobre todo** del campo; la obra es su uso secundario. El códice lo dice para que nadie crea que era cosa de casas;
   - la **comida prestada** (E2): otra cuenta, en kcal, con su plazo (§14.6). Una no se paga con la otra.
 
 ### 14.2 Quién pide y cuándo (P1104)
@@ -597,8 +597,8 @@ Las negativas llevan su **motivo** (suceso 110): «no tienen brazos», «están 
 
 **Qué se cuenta (P1108).** Cada franja trabajada en la obra de otra casa cae en **una** de estas cuentas, por este orden:
 1. **Devolver:** si la casa de quien trabaja **debe** franjas a la de la obra, resta de esa deuda (§14.5). Vale **sea cual sea la razón por la que fue** (un trato, la ayuda sin pedir de P310, la promesa de Una vida de P1051 o la orden 415).
-2. **Sin cuenta:** si no debe nada y fue **sin que se lo pidieran** (P310, P1051, la 415), es un favor: no crea deuda (lo deja el agradecimiento, §14.8). Si fue con un trato y la casa de la obra es **de grado 1** (reciprocidad entre familia cercana, Sahlins 1972, analogía [RECONSTRUCCIÓN]; idea de Iria en `economia.md` §16.13), tampoco: se anota como «ayuda de la familia» para el texto, sin deuda. El saldo del año entre familia que pedía P67 («más de 15 jornadas descompensa») **se aparca** (P1120): no hay opinión entre casas donde guardarlo y el jugador no lo vería; vuelve si M2b trae las quejas. La ayuda de **gente de otro castro** (la cuarta fila de P67) va con los vecinos y el trato de la E4.
-3. **Sin devolver por ley:** si la casa de la obra **no tiene a nadie** de `edad_trabajo` a 60 años que pueda trabajar (viuda vieja, huérfanos, enfermos), la ayuda es **sin devolver** (la ayuda caritativa de García Ramos §II, que allí eran precisamente jornadas; 0018 §6; es P1074 de la E2 llevado a jornadas).
+2. **Sin cuenta:** si no debe nada y fue **sin que se lo pidieran** (P310, P1051, la 415), es un favor: no crea deuda (lo deja el agradecimiento, §14.8). Si fue con un trato y la casa de la obra es **de grado 1** (entre parientes cercanos se da sin llevar la cuenta: la «reciprocidad generalizada» de Sahlins, *Stone Age Economics*, 1972, cap. 5, citada y **sin cotejar**; [RECONSTRUCCIÓN] del estudio: García Ramos habla de «convecinos» y no dice si los parientes *emparzaban*), tampoco: se anota como «ayuda de la familia» para el texto, sin deuda. El saldo del año entre familia que pedía P67 («más de 15 jornadas descompensa») **se aparca** (P1120): no hay opinión entre casas donde guardarlo y el jugador no lo vería; vuelve si M2b trae las quejas. La ayuda de **gente de otro castro** (la cuarta fila de P67) va con los vecinos y el trato de la E4.
+3. **Sin devolver por ley:** si la casa de la obra **no tiene a nadie** de `edad_trabajo` a 60 años que pueda trabajar (viuda vieja, huérfanos, enfermos), la ayuda es **sin devolver** (la ayuda caritativa de García Ramos §II: los vecinos trabajan las tierras de quien no puede, «una pobre viuda», «huérfanos desvalidos», sin devolución; allí eran labores del campo, aquí la obra; 0018 §6; es P1074 de la E2 llevado a jornadas).
 4. **Roga:** en todo lo demás, la casa de la obra **debe** esas franjas a la casa de quien trabajó.
 
 La deuda es **neta entre dos casas**: si A debe 6 franjas a B y luego gente de A trabaja 4 en la obra de B, A debe 2. Nunca hay deuda en los dos sentidos a la vez.
@@ -615,9 +615,9 @@ La deuda es **neta entre dos casas**: si A debe 6 franjas a B y luego gente de A
 - **si el trato fue un encargo tuyo** (410 u 411): la casa a la que se debe pierde **2 de confianza en ti** con la causa 12 de la E2, que pasa a llamarse «lo que pediste que dieran no ha vuelto» (una sola causa para comida y jornadas; el objeto del suceso es la orden);
 - una vencida sigue viva hasta que se paga o se perdona; se paga como cualquier deuda (cuando la otra casa vuelve a llamar, o yendo sin que te llamen).
 
-**Nunca pudo (P1111).** Si en cada llamada la que debe no tenía brazos (motivo «no tienen brazos»), no vence nunca; a los `roga_perdon_anios` (2) años desde la primera llamada sin brazos se **perdona** (suceso 114, «no pudo»): a quien no puede no se le pide (García Ramos §II).
+**Nunca pudo (P1111).** Si en cada llamada la que debe no tenía brazos (motivo «no tienen brazos»), no vence nunca; a los `roga_perdon_anios` (2) años desde la primera llamada sin brazos se **perdona** (suceso 114, «no pudo»). [RECONSTRUCCIÓN]: García Ramos §II no habla de perdonar deudas, sino de ayudar sin devolución a quien no puede trabajar; perdonar a quien nunca pudo es llevar esa idea a la cuenta.
 
-**Olvido.** Una deuda que nadie ha llamado en `roga_olvido_anios` (5) años se deja (suceso 114, «se dejó»): las cabañas duran entre 10 y 20 años y una deuda de hace cinco ya no la recuerda nadie con exactitud. **Propuesta**, [→ IRIA].
+**Olvido.** Una deuda que nadie ha llamado en `roga_olvido_anios` (5) años se deja (suceso 114, «se dejó»): ninguna fuente da un plazo, y en las aldeas las cuentas de trabajo se recordaban años; el olvido es **equilibrio** (`certeza: "equilibrio"`), para que no queden cuentas que el jugador ya no se cree. La razón dentro del mundo: cuando pasan años sin otra obra, las dos casas ya se han ayudado de otras maneras (comida, siega, bodas) y nadie la reclama.
 
 **Quién debe cuando cambia la casa.** Como la deuda de comida de E2 (P1071): va con quien encabeza la casa ese día y pasa a quien herede su parte; si de la casa no queda nadie en el castro, se deja (114, «no queda nadie»); si falta quien dio, la cobra su heredero. Cuando dos casas provisionales se juntan (una boda), las deudas de las dos pasan a la nueva y se netean entre ellas.
 
@@ -638,14 +638,14 @@ Que no se pisen ni se dupliquen:
 | Confianza en ti | causas 12 y 13 | las mismas | — |
 | Texto | `deudas`, la ficha | las mismas, con otra línea | §14.7 |
 
-- **No se cambian una por otra:** las jornadas no se pagan con grano ni el grano con jornadas (García Ramos: quien no podía devolver con su gente «suple la diferencia enviando jornaleros á su costa»; en el Hierro no hay jornaleros a sueldo, así que en el juego no existe esa salida; [→ IRIA]).
+- **No se cambian una por otra:** las jornadas no se pagan con grano ni el grano con jornadas (García Ramos: quien no podía devolver con su gente «suple la diferencia enviando jornaleros á su costa»; en el Hierro no hay jornaleros a sueldo, así que en el juego no existe esa salida. Tampoco hay sustituto: no hay pruebas de esclavos ni dependientes dentro de las comunidades castreñas antes de Roma (`sociedad-y-demografia.md` §5, [CONSENSO], con la cautela de que la falta de pruebas no demuestra que no los hubiera). La única salida con sentido, si algún día se quiere, sería que un pariente de otra casa vaya en tu lugar [RECONSTRUCCIÓN]; no entra ahora; Iria, §14.14).
 - **La comida de la *roga*** (P1109) **no es un préstamo**: es el plato de ese día y no deja deuda de comida.
 - **Pedir las dos cosas a la vez:** una casa puede pedir grano el día 0 y jornadas el día 3; cada petición mira las dos cuentas para «les debéis» y «se comenta».
 
 ### 14.7 Qué ve y hace quien juega en El común (P1113–P1114)
 
 **Ve (P1113):**
-- **El parte** (voz del juego; «jornadas» vale en la voz del organizador, no en boca de la gente):
+- **El parte** (voz del juego; «jornadas» vale en la voz del organizador, no en boca de la gente; las frases definitivas, con `{la_obra}` y sus variantes, son las de Iria en §14.14):
   - al pedir: «La casa de Boutius pide ayuda para su cabaña: van los de Burnus (2 jornadas) y los de Tridia (3).»; con la familia: «… van sus hermanos de la casa de Burnus.»;
   - si nadie va: «La casa de Boutius pidió ayuda para su cabaña y nadie fue: {motivo de la primera}.»;
   - al cerrar el trato de la semana (una línea por casa, solo si cambió algo): «Los de Burnus han echado 4 jornadas en la cabaña de Boutius; ahora Boutius les debe 4.» · «… y ya no se deben nada.» (devolver);
@@ -667,18 +667,18 @@ Que no se pisen ni se dupliquen:
 **Ve (P1115):**
 - **Sus deudas** en palabras («A los de Burnus les debemos tres días de la cabaña.»; «Los de Tridia nos deben medio día.»), en `sabes`.
 - **El plan del día:** si la agenda la pone en un trato: «Mañana: a la cabaña de los de Boutius, a echarles una mano (comes allí).» o «…: les debemos tres días.» Al acabar la franja, una línea de lo que se hizo (la de P957, con materia por fin).
-- **Su obra va tarde** (si su casa tiene obra): «A este paso, la cabaña no estará antes del invierno.» en `sabes`, una vez por semana como mucho.
+- **Su obra va tarde** (si su casa tiene obra): «A este paso, {la_obra} no estará antes del invierno.»; la reparación, «… antes de que lleguen las lluvias» (en marzo, «antes de la siembra»); en `sabes`, una vez por semana como mucho.
 
 **Hace (P1115):**
-- **Cuando otra casa pide a la tuya** y tú encabezas o eres la pareja de quien encabeza: llega como **charla que corta** de alguien de esa casa: «Se nos echa encima el invierno y la cabaña sin cubrir. ¿Nos echáis una mano estos días?» (si le debéis: «… Nosotros fuimos a lo vuestro.»). Respondes (orden **414**): «Sí, iremos.» (lo pedido, hasta lo que podáis), «Podemos ir un día.» (la mitad) o «Ahora no podemos.». Si debíais y teníais brazos, «Ahora no podemos.» la deja vencida (§14.5): **el texto lo avisa antes de elegir**, «(les debéis tres días)». Si no encabezas, la oyes y decide quien encabeza con la regla; puedes decírselo («Vamos.» / «Mejor no.»), que pesa ×1,3 o ×0,7. **Si en la semana ya hay una charla que corta de esa casa, la petición va dentro de ella** (como la E2). La petición cuenta en CH8 y CH9.
+- **Cuando otra casa pide a la tuya** y tú encabezas o eres la pareja de quien encabeza: llega como **charla que corta** de alguien de esa casa, con la frase de su obra y su momento (§14.14): cabaña sin techo en otoño, «Se nos echa encima el invierno y la cabaña sin cubrir. ¿Nos echáis una mano estos días?»; cabaña o abrigo en otro momento, «Con {la_obra} no damos abasto. ¿Nos echáis una mano estos días?»; reparación, «La cubierta se nos llueve. ¿Nos echáis una mano a rehacerla?» (si le debéis, se añade «Nosotros fuimos a lo vuestro.»). Respondes (orden **414**): «Sí, iremos.» (lo pedido, hasta lo que podáis), «Podemos ir un día.» (la mitad) o «Ahora no podemos.». Si debíais y teníais brazos, «Ahora no podemos.» la deja vencida (§14.5): **el texto lo avisa antes de elegir**, «(les debéis tres días: si no vais, se acordarán)». Si no encabezas, la oyes y decide quien encabeza con la regla; puedes decírselo («Hay que ir.» / «Mejor no.», con la línea «Se lo dices a {cabeza}.»), que pesa ×1,3 o ×0,7. **Si en la semana ya hay una charla que corta de esa casa, la petición va dentro de ella** (como la E2). La petición cuenta en CH8 y CH9.
 - **Pedir (413):** tu casa pide ayuda a otra (p0 = casa, p1 = jornadas 1–6), si tiene obra; responde la regla de §14.3, al día siguiente. Si no encabezas, «se lo dices a {cabeza}» y ella decide si pide (×1,3 en su regla de §14.2: pide aunque no vaya tan tarde).
 - **Ir a otra obra (415):** «Mañana voy a echar una mano a lo de los de {cabeza}.» (p0 = franja, p1 = obra), como la promesa de P1051 pero sin charla: la construcción te pone primero en esa obra. Resta de lo que debáis o es un favor (§14.4). Si tu casa tenía tarea fija en esa franja, la deja (aviso de P950).
-- **Perdonar (906 de la E2, con p1 = 1):** «Lo que nos debéis, dejadlo: ya está.»
+- **Perdonar (906 de la E2, con p1 = 1):** «Lo de los días que nos debéis, dejadlo: estamos en paz.»
 - **Lo que no puedes:** mandar a nadie (Una vida veta 410 y 411 con `kNotInMode`, y El común veta 413–415).
 
 **Las charlas de M2 (P1116):**
 - **P957 cobra materia:** quien trabaja en la obra de otra casa la cuenta (4g.9, grado «lo vio»), de día y en la velada. Con la *roga* se juzga (§14.10, RG8).
-- **Las gracias:** quien recibió ayuda da las gracias a la llevada **una vez por trato**, el día que ella trabajó en él, con una línea de compañía `chat_code::kThanks` leída del registro (como P952; lista propia [→ IRIA]: «Gracias por lo de la cabaña.», «Sin vosotros no la cubríamos.»). **Si fue a devolver, no hay gracias** (es lo debido): a lo sumo «Ya estamos en paz.» cuando la deuda llega a 0.
+- **Las gracias:** quien recibió ayuda da las gracias a la llevada **una vez por trato**, el día que ella trabajó en él, con una línea de compañía `chat_code::kThanks` leída del registro (como P952; lista propia de Iria en §14.14: «Gracias por lo de {la_obra}.», «Sin vuestras manos no llegábamos.», «Ya os tocará a vosotros, y allí estaremos.», «Comed, que bien lo habéis ganado.» al mediodía, y «Sin vosotros no la cubríamos.» solo con la cabaña y la cubierta; con la familia de grado 1, en su lugar, «Para eso estamos.»). **Si fue a devolver, no hay gracias** (es lo debido): a lo sumo «Ya estamos en paz.» cuando la deuda llega a 0.
 - **La comida en la casa ajena:** el mediodía de un día de *roga* cuenta, para las charlas, **en la obra con los de esa casa** (como la velada de una visita, P1046): quien se le acerca puede ser de la casa de la obra. Sin cambio en las necesidades ni el sueño.
 - **La promesa de obra de P1051** («Mañana iré a echarles una mano») sigue igual y ahora **resta de lo que debéis** si debíais algo a esa casa (§14.4, 1); si no, sigue sin deuda.
 - **Las visitas de §12.14** no cambian: una visita no es *roga* ni deja cuenta.
@@ -686,7 +686,7 @@ Que no se pisen ni se dupliquen:
 
 ### 14.9 Datos, órdenes y sucesos (P1118)
 
-**Datos** (en `construccion.json`, con su gemelo en `tools/validar_datos.py`; todos `certeza: "equilibrio"` salvo lo dicho): `roga_dia_semana` 3, `roga_margen` 0,8, `roga_fecha_cabana` 304 (31-X, día del año), `roga_horas_adulto_semana` 14, `roga_max_jornadas_semana` 6, `roga_deuda_max` 20, `roga_casas` 3, `roga_franjas_por_adulto` 2, `roga_personas_dia` 2, `roga_si_debe` 0,95, `roga_si_grado1` 0,9, `roga_si_grado2` 0,7, `roga_si_sin_lazo` 0,5, `roga_factor_generosa` 1,1, `roga_factor_celosa` 0,8, `roga_si_con_vencida` 0,3, `roga_vencida_parte` 0,5 (menos de la mitad de lo que podía = vencida), `roga_peso_conflicto_jornadas` 10, `roga_perdon_anios` 2, `roga_olvido_anios` 5, `roga_dicho_factor` [0,7, 1,3]. La comida del mediodía no lleva parámetro (la división de `ate_pct`). La nota de los datos cita García Ramos 1909 y dice que la regla es [RECONSTRUCCIÓN] por analogía.
+**Datos** (en `construccion.json`, con su gemelo en `tools/validar_datos.py`; todos `certeza: "equilibrio"` salvo lo dicho): `roga_dia_semana` 3, `roga_margen` 0,8, `roga_fecha_cabana` 304 (31-X, día del año), `roga_horas_adulto_semana` 14, `roga_max_jornadas_semana` 6, `roga_deuda_max` 20, `roga_casas` 3, `roga_franjas_por_adulto` 2, `roga_personas_dia` 2, `roga_si_debe` 0,95, `roga_si_grado1` 0,9, `roga_si_grado2` 0,7, `roga_si_sin_lazo` 0,5, `roga_factor_generosa` 1,1, `roga_factor_celosa` 0,8, `roga_si_con_vencida` 0,3, `roga_vencida_parte` 0,5 (menos de la mitad de lo que podía = vencida), `roga_peso_conflicto_jornadas` 10, `roga_perdon_anios` 2, `roga_olvido_anios` 5, `roga_dicho_factor` [0,7, 1,3]. La comida del mediodía no lleva parámetro (la división de `ate_pct`). La nota de los datos dice «García Ramos 1909: acarreo para la edificación; cuenta y comida de la *roga* del campo; [RECONSTRUCCIÓN]»; `roga_olvido_anios` y `roga_perdon_anios` llevan `certeza: "equilibrio"` (§14.14).
 
 **Opción:** `FoundingOptions::roga` (por defecto `true` con la construcción; `--sin-roga` en `galsim_build_criteria` y `galsim_bench`). Sin ella, nada cambia: la huella de oro sin *roga* es la de antes; con ella, la de la fundación cambia a propósito.
 
@@ -750,6 +750,8 @@ Tandas: **corta**, 200 × 10 años, y **pares**, las mismas semillas con *roga* 
 
 ### 14.13 [→ IRIA]
 
+_Respondida en §14.14 (Iria, 19-12) y aplicada en §14.1–§14.9 (Roi, 19-12): solo citas, certeza y frases; ninguna regla cambia, ningún P nuevo._
+
 1. **¿*Roga* para levantar una casa?** García Ramos (1909) la cuenta en siembra, siega, malla y preparar la tierra. ¿Hay etnografía gallega o del Minho de ayuda contada para **construir o cubrir** una casa (la cubierta de paja, el «tellado»), o queda como extensión nuestra [RECONSTRUCCIÓN]? El códice lo dirá según la respuesta.
 2. **La unidad** («tantas personas cuantas facilitó»): contar personas-franja y no lo que rinden, ¿cuadra con el *emparzar*?
 3. **La familia cercana sin cuenta** (grado 1, §14.4) con Sahlins como analogía: ¿apta? (es tu idea de §16.13).
@@ -757,7 +759,7 @@ Tandas: **corta**, 200 × 10 años, y **pares**, las mismas semillas con *roga* 
 5. **El olvido a los 5 años y el perdón a quien no puede** (§14.5): ¿plausibles?
 6. **La comida del mediodía** en la casa de la obra: sin decir qué se come; ¿algo que no debamos afirmar?
 7. **Palabras** (P1117): «echar una mano», «ir a lo de los de…», «días», «medio día», «nos deben», «estamos en paz»; y si «jornada» vale en la voz del organizador.
-8. **Frases** del parte (§14.7), de Una vida (§14.8: la petición, las tres respuestas, «díselo», «Mañana voy a echar una mano…», las gracias de una *roga* y «Ya estamos en paz.»).
+8. **Frases** (las definitivas son las de Iria en §14.14; las de §14.7 y §14.8 son orientativas) del parte (§14.7), de Una vida (§14.8: la petición, las tres respuestas, «díselo», «Mañana voy a echar una mano…», las gracias de una *roga* y «Ya estamos en paz.»).
 9. **El códice:** entrada «Ayudarse entre vecinos» (`cooperacion-y-conflicto.md`, «Implicaciones para el juego», punto 4) con la *roga* en las obras, el plato a cargo de quien recibe y la advertencia de que es analogía de 1909.
 
 ### 14.14 Revisión de Iria (19-12-2026)
