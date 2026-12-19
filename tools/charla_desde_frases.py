@@ -258,11 +258,11 @@ PARAMS = [
 
 RHYTHM_KEYS = ("velada_entrada", "aviso_dejaras", "reproche_motivo", "cumplido", "gracias", "velada_obra", "aviso_alba",
                # P972-P976 and the visits (§12.13-§12.14), passed from §15 and §17 of the bank.
-               "velada_casa_obra", "aviso_alba_p976", "aviso_alba_cambio", "pista_alba", "comida_respuesta",
+               "velada_casa_obra", "cumplido_visita", "aviso_alba_p976", "aviso_alba_cambio", "pista_alba", "comida_respuesta",
                "comida_replica_1", "comida_replica_2", "comida_replica_3", "visita_plan", "visita_llegada",
                "visita_donde", "visita_balde", "gracias_visita", "gracias_luto", "obra_sin_tarea", "motivo_obra")
 # Lists the core and the text read by position (twin of talk.cpp and validar_datos.py).
-RHYTHM_FIXED = {"aviso_alba_p976": 2, "aviso_alba_cambio": 2, "pista_alba": 2, "comida_respuesta": 2,
+RHYTHM_FIXED = {"cumplido_visita": 2, "aviso_alba_p976": 2, "aviso_alba_cambio": 2, "pista_alba": 2, "comida_respuesta": 2,
                 "visita_plan": 3, "visita_llegada": 3, "visita_donde": 10, "visita_balde": 4, "gracias_visita": 5,
                 "obra_sin_tarea": 2, "motivo_obra": 4}
 
@@ -340,7 +340,7 @@ TOPICS = [
         R("ire_a_ver", ["Iré a ver{lo|la}.", "Pasaré por su casa.",
                         {"texto": "Mañana iré a ver{lo|la}.", "si": "ajena"}, {"texto": "Mañana pasaré por su casa.", "si": "ajena"}]),
         # «ajena», by place: who speaks heads your house, you head yours, anyone else.
-        R("algo_podemos_dar", [{"texto": "Algo podemos dar.", "si": "tu_casa_encabezas"}, "Lo hablaré en casa.",
+        R("algo_podemos_dar", [{"texto": "Veré qué podemos hacer.", "si": "tu_casa_encabezas"}, "Lo hablaré en casa.",
                                {"texto": "¿Y nosotros qué podemos hacer?", "si": "ajena"},
                                {"texto": "Veré qué podemos hacer.", "si": "ajena"},
                                {"texto": "Habrá que decirlo en casa.", "si": "ajena"}]),
@@ -366,8 +366,13 @@ TOPICS = [
         R("cuanto_falta", ["¿Cuánto os falta?", {"texto": "¿Cuánto les falta?", "si": "ajena"},
                            {"texto": "¿Cuánto nos falta?", "si": "de_tu_casa"}], replicas=[
             rep("obra_casi_acabada", ["Poco: {falta}.", "Lo último."]),
-            rep("obra_a_medias", ["A medias.", "Falta {falta} y algo más."]),
-            rep("obra_empezada", ["Casi todo. Acabamos de empezar.", "Mucho todavía."])]),
+            rep("obra_a_medias", ["A medias.", "Estamos con {falta}, y aún hay más."]),
+            rep("obra_empezada", ["Casi todo. Acabamos de empezar.", "Mucho todavía."]),
+            # Iria (banco §18.1-4): the same, said of another house (who speaks is not of the house of
+            # the work, the role of the question); the front-end takes the last that holds then.
+            rep("obra_casi_acabada", ["Poco: {falta}.", "Lo último."]),
+            rep("obra_a_medias", ["A medias.", "Están con {falta}, y aún hay más."]),
+            rep("obra_empezada", ["Casi todo. Acaban de empezar.", "Mucho todavía."])]),
         R("bien_va", ["Bien va.", "Mala suerte.", {"texto": "Bien les va.", "si": "ajena"}, {"texto": "Mala suerte.", "si": "ajena"}], True)]},
     {"id": "asamblea", "codigo": 5, "peso": 1.0, "vigencia_dias": 5, "respuestas": [
         R("tambien", ["Yo también lo veo así.", "Yo diría que sí."]),

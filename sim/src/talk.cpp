@@ -294,7 +294,7 @@ TalkLoadResult talk_from_json(const json::Value& document, const AgendaData& age
             std::string_view key;
             std::vector<std::string>* into;
             std::size_t size;
-        } more[] = {{"velada_casa_obra", &r.evening_house_work, 0}, {"aviso_alba_p976", &r.dawn_promise, 2},
+        } more[] = {{"velada_casa_obra", &r.evening_house_work, 0}, {"cumplido_visita", &r.visit_kept, 2}, {"aviso_alba_p976", &r.dawn_promise, 2},
                     {"aviso_alba_cambio", &r.dawn_changed, 2},      {"pista_alba", &r.dawn_hint, 2},
                     {"comida_respuesta", &r.food_answers, 2},       {"comida_replica_1", &r.food_replies[0], 0},
                     {"comida_replica_2", &r.food_replies[1], 0},    {"comida_replica_3", &r.food_replies[2], 0},

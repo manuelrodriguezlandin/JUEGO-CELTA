@@ -2351,7 +2351,7 @@ def check_talk(rel, doc: dict, errors: list[str]) -> None:
             errors.append(f"{rel}: 'ritmo' debe ser un objeto")
         else:
             # §12.13-§12.14: lists read by position have a fixed size (twin of talk.cpp and the generator).
-            fixed = {"aviso_alba_p976": 2, "aviso_alba_cambio": 2, "pista_alba": 2, "comida_respuesta": 2,
+            fixed = {"cumplido_visita": 2, "aviso_alba_p976": 2, "aviso_alba_cambio": 2, "pista_alba": 2, "comida_respuesta": 2,
                      "visita_plan": 3, "visita_llegada": 3, "visita_donde": 10, "visita_balde": 4, "gracias_visita": 5,
                      "obra_sin_tarea": 2, "motivo_obra": 4}
             lists = ("velada_entrada", "reproche_motivo", "cumplido", "gracias", "velada_obra", "aviso_alba",

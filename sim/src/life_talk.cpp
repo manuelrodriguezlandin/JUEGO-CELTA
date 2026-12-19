@@ -1270,7 +1270,8 @@ std::uint8_t LifeSystem::promise_leaves(const World& /*world*/, const Promise& p
     const SlotPlan* e = agenda_->expected(led_, pr.slot);
     // The agenda counts a task left when the activity or the place change (reaping with
     // another house leaves her own field: «(dejarás la siega)»).
-    if (e == nullptr || e->activity == agenda_code::kRest || e->activity == agenda_code::kNone ||
+    // P1147: «descansar» (kRest) and «reunirse» are no task anybody counts on her for.
+    if (e == nullptr || e->activity == agenda_code::kRest || e->activity == agenda_code::kNone || e->activity == act_meet_ ||
         (e->activity == pr.activity && e->place == pr.place)) {
         return agenda_code::kNone;
     }

@@ -10,10 +10,12 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "galsim/agenda.hpp"
 #include "galsim/assembly.hpp"
+#include "galsim/calendar.hpp"
 #include "galsim/construction.hpp"
 #include "galsim/event_kinds.hpp"
 #include "galsim/kinship.hpp"
@@ -66,6 +68,8 @@ std::string TextGame::said_name(PersonId id) const {
     if (led_ != kNobody && led_ != id) {
         if (const std::optional<Kinship> k = kinship(w.people(), led_, id, 3); k) {
             const std::string_view word = kin_word(*k, female);
+            // Iria (§18.3): there is only one mother and one father: «tu madre», without the name.
+            if (word == "madre" || word == "padre") return "tu " + std::string(word);
             if (!word.empty()) return "tu " + std::string(word) + " " + mine;
         }
     }
@@ -119,6 +123,7 @@ std::string TextGame::visit_plan_line() const {
     } else {
         line = plan[2];
     }
+    if (head == kNobody) put(line, "a casa de {los_de}", "a otra casa");  // Iria (§18.2)
     put(line, "{los_de}", los_de(head != kNobody ? plain_name(head) : std::string("otra casa")));
     put(line, "{persona}", said_name(v.target));
     put(line, "{lo|la}", female ? "la" : "lo");
@@ -127,13 +132,14 @@ std::string TextGame::visit_plan_line() const {
 
 // P1050: where the visited person is this evening, by her plan ({donde}, banco §14 visita_donde).
 namespace {
-std::size_t where_of(const AgendaData& ad, const SlotPlan* p, bool assembly_day) {
+std::size_t where_of(const AgendaData& ad, const SlotPlan* p, bool assembly_day, bool feast_day) {
     if (p == nullptr) return 4;
     const std::string_view act = p->activity < ad.activities.size() ? std::string_view(ad.activities[p->activity].id) : "";
     const std::string_view place = p->place < ad.places.size() ? std::string_view(ad.places[p->place].id) : "";
     if (act == "vigilar_noche") return 0;
     if (act == "perseguir" || place == "fuera") return 1;
-    if (act == "reunirse" && place == "croa") return assembly_day ? 3 : 2;
+    // Iria (§18.2): «está en {fiesta}» only on a feast day; any other gathering is the 5.
+    if (act == "reunirse" && place == "croa" && (assembly_day || feast_day)) return assembly_day ? 3 : 2;
     if (place == "campos") return 5;
     if (place == "pasto_monte") return 6;
     if (place == "bosque") return 7;
@@ -174,8 +180,23 @@ std::vector<std::string> TextGame::visit_evening_lines() const {
         return lines;
     }
     const bool assembly_day = assembly_ != nullptr && assembly_->is_assembly_day(*copy_, castro_, copy_->days_elapsed());
-    std::string where = r.visit_where[where_of(agenda_->data(), copy_systems_.agenda->plan(v.target, agenda_code::kEvening), assembly_day)];
-    put(where, "{fiesta}", "la fiesta");
+    // The feast of today (the calendar of actividades.json), by its name.
+    const AgendaData& ad = agenda_->data();
+    const std::int32_t doy = copy_->date().day_of_year;
+    std::string feast;
+    for (const Feast& f : ad.feasts) {
+        if (f.month != month_of(doy) || f.day != day_of_month(doy)) continue;
+        static constexpr std::pair<std::string_view, std::string_view> kNames[] = {
+            {"solsticio_de_invierno", "la fiesta del solsticio de invierno"}, {"solsticio_de_verano", "la fiesta del solsticio de verano"},
+            {"fin_de_la_siega", "la fiesta del fin de la siega"},           {"fiesta_de_la_matanza", "la fiesta de la matanza"},
+            {"primeros_pastos", "la fiesta de los primeros pastos"}};
+        feast = "la fiesta";
+        for (const auto& [id, name] : kNames) {
+            if (f.id == id) feast = std::string(name);
+        }
+    }
+    std::string where = r.visit_where[where_of(ad, copy_systems_.agenda->plan(v.target, agenda_code::kEvening), assembly_day, !feast.empty())];
+    put(where, "{fiesta}", feast.empty() ? std::string("la fiesta") : feast);
     std::string line = v.host != kNobody ? r.visit_in_vain[1] : r.visit_in_vain[0];
     put(line, "{donde}", where);
     lines.push_back(capital(fill(line)));
@@ -260,7 +281,10 @@ std::vector<std::string> TextGame::work_no_task_lines() const {
                 if (ps.work == open->id) {
                     why = r.work_why[0];
                     const ConstructionData& cd = cs->data();
-                    put(why, "{material}", ps.material < cd.materials.size() ? lower(cd.materials[ps.material].name) : std::string("material"));
+                    // Iria (§18.2): the name up to its explanation («barro», not «barro (xabre y …)»).
+                    std::string material = ps.material < cd.materials.size() ? lower(cd.materials[ps.material].name) : std::string("material");
+                    material = material.substr(0, material.find(" ("));
+                    put(why, "{material}", material);
                 }
             }
         }
@@ -313,8 +337,8 @@ bool TextGame::food_answer_command(std::size_t answer, std::ostream& out) {
         const std::vector<std::string>& replies = rhythm->food_replies[std::min<std::size_t>(answer, 2)];
         // To the silence, one time in three nothing: they go.
         const bool goes = answer == 2 && turn % 3 == 0;
-        if (!replies.empty() && !goes) out << plain_name(who) << ": «" << replies[turn % replies.size()] << "»\n";
-        if (goes) out << plain_name(who) << " se va.\n";
+        if (!replies.empty() && !goes) out << tidy_commas(said_name(who) + ":") << " «" << replies[turn % replies.size()] << "»\n";
+        if (goes) out << tidy_commas(said_name(who)) << " se va.\n";
     }
     return true;
 }

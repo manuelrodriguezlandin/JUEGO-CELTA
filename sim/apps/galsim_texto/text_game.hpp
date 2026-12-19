@@ -473,6 +473,9 @@ private:
     // living people of the castro share it; the visit (P1046-P1050) and the work of another
     // house (P1051) in words; the request for food and its answers (P972).
     std::string said_name(PersonId id) const;
+    std::string task_words(std::size_t act, std::int32_t month) const;     // Q12, §18.1-3: «el cuidado de…»
+    std::string task_or_yours(std::size_t act, std::int32_t month) const;  // or «lo tuyo»
+    std::uint8_t answer_role(const LifeSystem::TalkLine& line) const;  // P971: ajena, de_tu_casa, de_la_casa or none
     static std::string tidy_commas(std::string text);
     std::string visit_plan_line() const;
     std::vector<std::string> visit_evening_lines() const;

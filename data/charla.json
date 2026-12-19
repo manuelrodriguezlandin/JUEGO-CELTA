@@ -352,6 +352,10 @@
    "Hoy he echado el día en la obra.",
    "Vengo de la obra. Ya te cuento."
   ],
+  "cumplido_visita": [
+   "Has ido a ver a {persona}, como dijiste.",
+   "Has ido a casa de {los_de}, como dijiste."
+  ],
   "aviso_alba_p976": [
    "Hoy te toca {tarea}, pero dijiste que irías {a_donde}.",
    "Hoy te toca {tarea}, pero dijiste que te quedarías con {nino}."
@@ -427,7 +431,7 @@
    "Vuelves a lo tuyo."
   ],
   "motivo_obra": [
-   "falta {material}",
+   "no hay {material}",
    "ya la han acabado",
    "lo que queda pide más oficio",
    "hoy no se trabaja en ella"
@@ -571,7 +575,7 @@
      "id": "algo_podemos_dar",
      "textos": [
       {
-       "texto": "Algo podemos dar.",
+       "texto": "Veré qué podemos hacer.",
        "si": "tu_casa_encabezas"
       },
       "Lo hablaré en casa.",
@@ -750,13 +754,34 @@
        "si": "obra_a_medias",
        "textos": [
         "A medias.",
-        "Falta {falta} y algo más."
+        "Estamos con {falta}, y aún hay más."
        ]
       },
       {
        "si": "obra_empezada",
        "textos": [
         "Casi todo. Acabamos de empezar.",
+        "Mucho todavía."
+       ]
+      },
+      {
+       "si": "obra_casi_acabada",
+       "textos": [
+        "Poco: {falta}.",
+        "Lo último."
+       ]
+      },
+      {
+       "si": "obra_a_medias",
+       "textos": [
+        "A medias.",
+        "Están con {falta}, y aún hay más."
+       ]
+      },
+      {
+       "si": "obra_empezada",
+       "textos": [
+        "Casi todo. Acaban de empezar.",
         "Mucho todavía."
        ]
       }
@@ -1448,7 +1473,7 @@
      "si": "de_la_casa"
     },
     {
-     "texto": "Hemos acabado {parte}. Ahora toca {falta}.",
+     "texto": "Hemos acabado {parte}. Ahora vamos con {falta}.",
      "si": "de_la_casa"
     },
     {
@@ -1462,7 +1487,7 @@
      "despues": "Ayer dejamos listo lo de {parte}."
     },
     {
-     "texto": "Poco a poco. Ya tenemos {parte}; nos queda {falta}.",
+     "texto": "Poco a poco. Ya tenemos {parte}; ahora vamos con {falta}.",
      "si": "de_la_casa"
     },
     {
@@ -1470,7 +1495,7 @@
      "si": "echo_una_mano"
     },
     {
-     "texto": "{los_de} ya tienen {parte}. Les queda {falta}.",
+     "texto": "{los_de} ya tienen {parte}. Ahora van con {falta}.",
      "si": "echo_una_mano"
     },
     {
@@ -1482,7 +1507,7 @@
      "si": "ajena"
     },
     {
-     "texto": "En {casa} han acabado {parte}; les queda {falta}.",
+     "texto": "En {casa} han acabado {parte}; ahora van con {falta}.",
      "si": "ajena"
     },
     {
@@ -1657,7 +1682,7 @@
      "si": "de_la_casa"
     },
     {
-     "texto": "Aún falta {falta}, pero ya se duerme dentro.",
+     "texto": "Aún hay que hacer {falta}, pero ya se duerme dentro.",
      "si": "casa_habitable"
     },
     {
@@ -2125,8 +2150,8 @@
     "¿Nos echas una mano {cuando} con {falta}? Solos no llegamos.",
     "Para {falta} hace falta más gente. ¿Puedes venir {cuando}?",
     "Si {cuando} tienes un rato, ven a la obra. Hay que hacer {falta}.",
-    "{cuando} nos toca {falta}, y somos pocos.",
-    "Con uno más, {falta} sale antes. ¿Te vienes {cuando}?"
+    "{cuando} nos ponemos con {falta}, y somos pocos.",
+    "Con uno más, acabamos antes con {falta}. ¿Te vienes {cuando}?"
    ],
    "revisado_iria": false
   },

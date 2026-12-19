@@ -745,6 +745,19 @@ void TextGame::show_night(std::ostream& out) {
                     const PersonId told = promise_told_of(e.value) != kNobody ? promise_told_of(e.value) : static_cast<PersonId>(e.object);
                     const std::size_t at = line.find("{persona}");
                     if (at != std::string::npos) line.replace(at, 9, said_name(told));
+                    // Iria (§18.1-1): a visit kept says where she went («Has ido a ver a …, como dijiste.»).
+                    const std::vector<std::string>& visit = copy_systems_.life->data().talk->rhythm.visit_kept;
+                    const LifeSystem::VisitDay& v = copy_systems_.life->visit_today();
+                    const PersonId head = v.target != kNobody ? house_head(v.target) : kNobody;
+                    if ((e.value & 0xFF) == promise_kind::kVisit && visit.size() >= 2 && v.day == e.day && v.target != kNobody &&
+                        (v.words == visit_words::kOne || head != kNobody)) {
+                        line = v.words == visit_words::kOne ? visit[0] : visit[1];
+                        const std::size_t p = line.find("{persona}");
+                        if (p != std::string::npos) line.replace(p, 9, said_name(v.target));
+                        const std::size_t q = line.find("{los_de}");
+                        if (q != std::string::npos) line.replace(q, 8, "los de " + plain_name(head));
+                    }
+                    line = tidy_commas(line);
                 }
                 break;
             default: break;

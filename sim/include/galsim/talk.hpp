@@ -240,6 +240,7 @@ struct TalkRhythm {
     // §12.13-§12.14 (P972-P976, P1046-P1051; bank §14). Those marked «fixed» are read by
     // position (the loader checks their size: kRhythmFixed in talk.cpp).
     std::vector<std::string> evening_house_work;  // P973: the evening of her house's work she did not see
+    std::vector<std::string> visit_kept;          // P1049, fixed 2: a visit kept (1 to see someone, 2 the house)
     std::vector<std::string> dawn_promise;        // P976, fixed 2: the dawn of a promise (1 the rest, 2 minding)
     std::vector<std::string> dawn_changed;        // P976 (P966), fixed 2: the task of her house changed
     std::vector<std::string> dawn_hint;           // P976, fixed 2: the hint below, in grey
