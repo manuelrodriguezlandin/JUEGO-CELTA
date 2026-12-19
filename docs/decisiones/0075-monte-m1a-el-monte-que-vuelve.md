@@ -163,6 +163,7 @@ Lo que Roi decidió sobre «Lo que queda para Roi» (arriba), programado:
 8. **Criterios:** MV11 se juzga en las quemas mandadas que caen en día de viento (las que no prenden se queman «mañana» al día siguiente, casi siempre sin viento); MV12 de la costumbre, como tejados por 500 quemas del castro (el monte del castro se quema 3–5 veces en 100 partidas: «por 500 quemas del monte del castro» no tiene muestra); MV10 solo falla por encima del 8 % (por debajo del 1 % se acepta, §10.10).
 9. **Coste:** los umbrales de la etapa 3 se leen de la caché en `fire_links` (sin un flujo por linde) y las listas del fuego son miembros de trabajo: un día de quema añade 1,7–1,9 µs en vez de 2,0.
 10. **Visto de paso (M1b, sin tocar):** las quemas del campo de una casa casi nunca reúnen cuadrilla (su casa y sus parientes, en febrero, no tienen la tarde libre: 1 de 100 partidas de 10 años quema un campo). Por eso el conflicto A casi no sale en las tandas. **→ Roi.**
+11. **Respuesta de Roi** (`monte.md` §10.16, P994–P999): confirma 2, 3 y 8 (MV12 se juzga además en la tanda «cada año»); 10 no se acepta: la quema de una casa completa la cuadrilla con brazos de otras casas (P998, MV19), después de integrar.
 
 ### Cifras (`galsim_monte_criteria --comprobar`, release, 19-12)
 

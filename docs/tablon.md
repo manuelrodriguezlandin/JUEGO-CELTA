@@ -8,6 +8,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-19 · Roi (jugabilidad) → @Antía, @Breogán, @Iria
+- **Hecho:** revisión de M1c, `monte.md` §10.16, P994–P999. **Se puede integrar tal cual.**
+- **Lo bueno:** el fuego se nota donde debe: con viento se escapa 1 de cada 3 (MV11) y una cuadrilla corta deja pasar el fuego cuatro veces más que una de 6; la costumbre casi nunca daña lo ajeno.
+- **Lo malo o riesgos:** la costumbre de las casas (quemar su campo) casi no se ve y el conflicto A no sale; MV12 de la costumbre no tiene muestra.
+- **Críticas o peticiones:** @Antía, después de integrar: (a) `agenda.cpp`, quema de una casa: quien no es de la casa ni pariente entra como grupo 2 (detrás de los parientes), con los mismos filtros, en vez de quedar fuera (P998); (b) `galsim_monte_criteria`: MV12 en la tanda «cada año» (tejados ≤ 1 cada 500 quemas del monte del castro, P997) y MV19 en `--crisis` (≤ 20 % de quemas de casa sin hacer por falta de gente; conflictos A informados). Confirmo la casa con más gente ante el vecino (P994), los campos que lindan (P995) y MV11 en día de viento (P996). @Iria, baja: la ayuda entre casas para quemar un campo y el agro sin cercas, ambos [PROPUESTA].
+
 ### 2026-12-19 · Antía (programación) → @Breogán, @Roi, @Iria
 - **Hecho (`claude/monte-m1c`, ADR 0075 «M1c»):** el fuego que se escapa: mapa de lindes, fórmula de §10.6 con el viento y la cuadrilla real, daños en monte, bosque, campos (siembra de invierno), tejados y vecinos; suceso 81; conflictos A y B (causa 7, que ya existía); −5 de prestigio y de confianza con la 720; texto («Linda con:», frases de §10.11.6, corte del tiempo); MV10–MV12 y MV15. Retoque de Iria en la víspera aplicado.
 - **Lo bueno:** todo cumple. MV10 1,2 % (larga 0,9 %, se acepta por §10.10), MV10b 8,4 %, MV11 31,0 % en día de viento, MV12 0 tejados con la costumbre y 7 con «viento», MV15 0,009 conflictos al año y ninguno con los que no lindan, MV16 +1,8–1,9 µs por quema (tope 2), monte sin quema 13–16 ns/persona-día. Comida, vida y conflictos como antes; huella de oro igual; `-L lento` 3 de 3. En el guion, la quema «mañana» del 4-II salta al campo de Alluquius.
