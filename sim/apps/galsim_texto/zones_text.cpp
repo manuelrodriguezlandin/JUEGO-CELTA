@@ -974,12 +974,20 @@ std::string TextGame::acorn_bar() const {
     }
     if (acorns <= 0 || need <= 0) return {};
     const std::int64_t weeks = acorns / (need * 7);
-    return weeks < 1 ? std::string("Bellota en el almacén: menos de una semana")
-                     : "Bellota en el almacén: unas " + std::to_string(weeks) + (weeks == 1 ? " semana" : " semanas");
+    // P1023 (Iria, §15.16): «guardada», without the building.
+    if (weeks < 1) return "Bellota guardada: menos de una semana";
+    if (weeks == 1) return "Bellota guardada: una semana";
+    return "Bellota guardada: unas " + std::to_string(weeks) + " semanas";
 }
 
 std::string TextGame::acorn_full_line(const Event& e) const {
-    return "el almacén de bellota de la casa de " + plain_name(e.subject) + " está lleno: este otoño ya no vuelven al robledal.";
+    // P1023 (Iria, §15.16), the second variant: a player's order can still
+    // send someone of the house to gather in the oak wood (a «recoger»
+    // errand, a zone, the person mode), although nothing of it goes to the
+    // acorn store (zones.cpp: no acorns on an errand nor for a full house),
+    // so «nadie de la casa sale» would not always be true.
+    return "la casa de " + plain_name(e.subject) +
+           " ya tiene toda la bellota que puede guardar: este otoño ya no hace falta salir a cogerla.";
 }
 
 std::string TextGame::acorn_year_line(const Event& e) const {

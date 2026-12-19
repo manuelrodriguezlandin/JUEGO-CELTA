@@ -46,3 +46,31 @@
 1. **El rojo de la comida es el estado normal de media despensa** (34 % de los días de casa; 62 % en agosto): lo justo salta el día de la siega a un año entero de necesidad, y casi ninguna casa guarda un año de grano tras la siega de invierno, porque el mijo, las habas, la carne, la leche y la bellota llegan después. Por eso E-M2 sale al 100 % (todo lo que pasa hambre estaba en rojo) sin decir mucho. Opciones de diseño (de Roi): contar como entradas las siegas de mijo y habas previstas (E2, con la previsión en horquilla), o `parte_de_fuera` > 0 (§15.9).
 2. **E-M3 no se puede cumplir moviendo el margen:** una casa en ámbar tiene lo justo hasta la siega, así que no pasa hambre antes del 31-VII por definición (con `margen_comida` 0,10 sigue en 0 %). El criterio necesita otra ventana (el año siguiente a la siega) u otra definición de lo justo.
 3. **Simiente:** más de la mitad de los avisos son de simiente: un nacimiento sube la superficie prevista de la casa (se siembra por persona, con los niños) y la simiente guardada en la siega ya no llega por unos kilos, que la comida pone en la siembra. Propuesta: avisar de la simiente solo si la casa no puede cubrir lo que falta con su comida, o contar la siembra por adulto (diseño).
+
+## E1c (19-12-2026, rama `claude/economia-e1c`; §15.15 de Roi, P1014–P1023, con las frases de Iria de §15.16)
+
+**Qué entra**
+- **Lo justo descuenta lo sembrado por lo bajo (P1015).** `FoodSystem::sown_floor`: habas y mijos con área en el campo y siega antes de la próxima siega de invierno (habas del 1 al 10-VIII, mijos del 1-VIII al 30-IX; nunca escanda ni cebada), con `FoodSystem::crop_yield`, la misma función que ahora usa la siega (una sola definición: área, rendimiento, lo que se guarda de simiente, la primera siega de un campo con zarzas), el factor del tiempo `umbral_anio_malo` y sin ruido. La despensa lo guarda en `LarderHouse::sown_floor` y `sown_crops` y lo vuelve a leer cuando cambian el área, la gente o la siega, o cada 7 días (`Fixed::ratio` es caro).
+- **Simiente que cubre la comida (P1017):** si lo que falta de una simiente en rojo cabe en la comida de la casa **sin la bellota** por encima de su lo justo, la simiente queda en ámbar (`seed_covered`, `seed_short_g`); varias simientes, en orden de cultivo, cada una con lo que dejó la anterior. Histéresis como antes.
+- **Un aviso por casa y día (P1018):** `kWarnBoth` (4) cuando comida y simiente pasan a rojo el mismo día; dos simientes el mismo día van en uno (`LarderWarning::crops`).
+- **Rumor (P1021):** el día que sale un aviso de una casa, y solo ese día, la despensa lee la confianza de las casas que avisan con `AssemblySystem::house_trust` (la misma regla que `open_session`, sin abrirla: abrir una sesión costaba ~10 ns por persona-día) y marca `rumour` si es menor que `confianza_una_cifra` del escalón «realista». El texto lo dice con «Se dice que a la casa de…»; nunca en Una vida ni en el aviso del castro.
+- **Texto:** la ficha con «ya descontados … que darán por lo bajo {las habas y el mijo} del campo» y «faltan unos N kg; saldrán de su comida» (con sus singulares); el color sabido de una simiente cubierta, ámbar como mucho (tabla, ficha y barra); `--pruebas` da lo sembrado por lo bajo en kcal y lo que falta de cada simiente. Bellota (`zones_text.cpp`): «Bellota guardada: unas N semanas / una semana / menos de una semana» y el suceso 47 con la **segunda variante** de Iria, «este otoño ya no hace falta salir a cogerla»: una orden del jugador (encargo «recoger», una zona de recolección en el robledal, el modo persona) sí puede mandar a alguien de esa casa a recoger al robledal, aunque nada de lo que coja vaya a la bellota guardada (`zones.cpp`: ni en un encargo ni para una casa llena).
+- **Criterios** (`galsim_economy_criteria --e1`): E-M3 nuevo (P1014; la tanda de años malos pasa a 4 años para llegar al 31-VII siguiente), el de antes como informe; E-M14; E-M2c el 1-III, el 1-IX y el 1-XII; E-M13 por tipo y con rumor. `--sin-e1c` (`LarderSystem::set_e1c_for_test`) da el antes con el mismo binario.
+- **Ajuste:** `parte_de_fuera` 0 → 0,1 → **0,2** (§15.15, punto 7). Con 0,2 E-M14 sigue sin cumplir por la cláusula de agosto (+6,0 puntos sobre marzo, objetivo ≤ 5): **parado y pasado a Roi**, como pide el encargo.
+
+**Medidas** (100 semillas × 10 años y 100 × 4 de años malos, release)
+
+| N.º | Antes (E1, `--sin-e1c`) | E1c, `parte_de_fuera` 0 | E1c, 0,2 (lo entregado) | Cumple |
+|---|---|---|---|---|
+| E-M2 | 100 % de 2 612 | 100 % | 99,9 % | Sí |
+| E-M2b | 0 % de 4 631 | 0 % | 0 % de 5 428 | Sí |
+| E-M2c 1-III / 1-IX / 1-XII | 44,8 / **24,0** / 51,1 % | 44,8 / 29,0 / 51,1 % | 63,0 / 44,3 / 81,8 % | Sí |
+| E-M3 (verde < ámbar < rojo) | 38,1 < 70,5 < 90,1 % (112 ámbar) | igual | 53,9 < 85,5 < 91,4 % (145 ámbar; diferencia 31,6) | Sí |
+| E-M10 | 1,9 / 5,4 | 1,6 / 4,9 | 1,2 / 6,3 | Sí |
+| E-M13 (castro y año normal) | **9,6** | 4,6 | 3,9 (comida 2,4, simiente 1,2, juntos 0,1, castro 0,7; 14 de 3 666 con rumor) | Sí |
+| E-M14 rojo / peor mes / ago−mar | **32,5 / 57,7 / +29,0** | **30,5 / 45,6 / +16,9** | 19,9 / 26,1 / **+6,0** | **No** (la última) |
+| E-M9 (`galsim_bench --fundacion --perfil --despensa`, mismo momento) | 56–58 ns | — | 63–68 ns; tabla 0,024 ms, ficha 0,019 ms | Sí |
+
+E-M1, E-M11 y E-M12 cumplen en las tres columnas. El E-M3 de antes (informe): ámbar el 1-XI, 0,9 % de 223.
+
+**Por qué agosto sigue alto:** lo sembrado por lo bajo es poco frente a un año de necesidad (solo habas y mijos, al 60 % de un año normal), y el 1-VIII lo justo salta de unos días a 365. Lo que queda de pico es de las casas que salen de la siega de invierno con menos de un año de grano. Las salidas siguientes ya no son parámetros de la despensa: o la comida de fuera de E2 (leche, carne, bellota como entradas previstas), o aceptar el pico (agosto 26 % no pasa del 35 %).

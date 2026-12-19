@@ -492,6 +492,11 @@ void TextGame::conflict_test_view(std::ostream& out) const {
     const auto day = [&](std::int64_t d) {
         return format_date_es(date_from_days(world_.config().start_year, d)) + " (día " + std::to_string(d) + ")";
     };
+    // QM21 (Iria §10.19): each neighbour's id with its castro as on the map, as the mountain names it.
+    const auto tag = [&](std::uint8_t n) {
+        const std::string castro = neighbour_castro(n);
+        return std::string(kNeighbourIds[n]) + (castro.empty() ? std::string() : " (" + castro + ")");
+    };
     out << "Cuentas (pruebas, ADR 0063 §11.4):\n";
     bool any = false;
     for (const Conflict& c : conflicts_->conflicts()) {
@@ -501,16 +506,16 @@ void TextGame::conflict_test_view(std::ostream& out) const {
         if (c.inside()) {
             out << house(c.house) << " contra " << house(c.accused);
         } else if (c.house == kNobody) {
-            out << kNeighbourIds[c.complainant] << " contra " << kNeighbourIds[c.neighbour];
+            out << tag(c.complainant) << " contra " << tag(c.neighbour);
         } else if (c.ours_complain) {
-            out << house(c.house) << " contra " << kNeighbourIds[c.neighbour];
+            out << house(c.house) << " contra " << tag(c.neighbour);
         } else {
-            out << kNeighbourIds[c.neighbour] << " contra " << house(c.house);
+            out << tag(c.neighbour) << " contra " << house(c.house);
         }
         out << " · " << kConflictCauseIds[c.cause] << " · escala " << (c.inside() ? "A" : c.scale == conflict_scale::kB ? "B" : "C")
             << " · peso " << int{c.weight} << " · M" << int{c.moment} << " el " << day(c.due)
             << (c.witnesses ? " · con testigos" : " · sin testigos") << " · eslabón " << int{c.chain};
-        if (c.mediator != conflict_value::kNoNeighbour) out << " · media " << kNeighbourIds[c.mediator];
+        if (c.mediator != conflict_value::kNoNeighbour) out << " · media " << tag(c.mediator);
         out << "\n    pesos del paso:";
         const auto w = conflicts_->step_weights(world_, c);
         for (std::size_t o = 0; o < w.size(); ++o) {
@@ -545,7 +550,7 @@ void TextGame::conflict_test_view(std::ostream& out) const {
     if (!neighbours_->enabled()) return;
     for (std::uint8_t n = 0; n < neighbour_code::kCount; ++n) {
         if (!neighbours_->exists(world_, n, world_.date().year)) continue;
-        out << "  " << kNeighbourIds[n] << " («" << who[n].speech << "»): fama " << neighbours_->state(n).fame
+        out << "  " << tag(n) << " («" << who[n].speech << "»): fama " << neighbours_->state(n).fame
             << " · recelo " << conflicts_->distrust_us(n) << " · cuentas abiertas " << conflicts_->open_with(n)
             << " · hambre " << neighbours_->state(n).hunger << "\n";
     }

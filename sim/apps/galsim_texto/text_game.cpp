@@ -1015,6 +1015,8 @@ void TextGame::report(std::ostream& out) {
                 break;
             }
             case event_kind::kWorkDamage:
+                // The fire's (M1c) was told the day before by the mountain («Una chispa prendió la cubierta…»).
+                if ((static_cast<std::uint64_t>(e.value) >> 32) == event_kind::work_damage::kFire) break;
                 lines.push_back(when + "un temporal se lleva parte de la cubierta de " + work_label(e.subject) + ".");
                 break;
             case event_kind::kWorkCondition: {
@@ -2825,6 +2827,7 @@ bool TextGame::write_record(std::ostream& out) {
 bool TextGame::execute(std::string_view line, std::ostream& out) {
     const std::vector<std::string_view> words = split(line);
     if (words.empty() || words[0].front() == '#') return true;
+    neighbours_named_ = 0;  // QM21: each screen names the neighbours' castros once
     const std::string command = lower_ascii(words[0]);
     const std::span<const std::string_view> rest = std::span<const std::string_view>(words).subspan(1);
 

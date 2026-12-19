@@ -171,6 +171,8 @@ struct Run {
     std::int64_t shared_scrub_late_n = 0;
     // CM1 (P1004, P1005): the days the mountain cuts the time in El común, by year.
     std::vector<std::int64_t> cuts;
+    // P1024: the days that cut, by motive (mountain_code::kCut…: escape, soil, wind, late).
+    std::array<std::int64_t, 5> cut_kinds{};
 };
 
 // MV15: the castros the fire never reaches (vecinos.json «fuego» no):
@@ -601,9 +603,10 @@ Run play(std::uint64_t seed, std::int32_t years, bool mountain, std::int32_t cri
                 }
             }
             // CM1: a day the mountain cuts the time (one definition with the text).
-            bool cut = false;
-            for (const Event& e : world.events().between(today, today)) cut = cut || MountainSystem::cut_of(e) != kCutNone;
-            if (cut) ++year_cuts;
+            std::array<bool, 5> why{};
+            for (const Event& e : world.events().between(today, today)) why[MountainSystem::cut_of(e)] = true;
+            if (why[kCutEscape] || why[kCutSoil] || why[kCutWind] || why[kCutLate]) ++year_cuts;
+            for (std::size_t k = 1; k < why.size(); ++k) r.cut_kinds[k] += why[k] ? 1 : 0;
         }
         for (std::size_t s = 0; s < covered_year.size(); ++s) {
             if (covered_year[s] > r.season_worst) {
@@ -737,6 +740,7 @@ struct Totals {
     double scrub3_sum = 0, scrub3_max = 0, late_sum = 0;  // MV20
     std::int64_t scrub3_n = 0, late_n = 0;
     std::int64_t cut_sum = 0, cut_years = 0, cut_max = 0;  // CM1
+    std::array<std::int64_t, 5> cut_kinds{};                // CM1, by motive (P1024)
 };
 
 void add(Totals& t, const Run& with, const Run* without) {
@@ -801,6 +805,7 @@ void add(Totals& t, const Run& with, const Run* without) {
         ++t.cut_years;
         t.cut_max = std::max(t.cut_max, c);
     }
+    for (std::size_t k = 0; k < t.cut_kinds.size(); ++k) t.cut_kinds[k] += with.cut_kinds[k];
     t.scrub_years.insert(t.scrub_years.end(), with.scrub_years.begin(), with.scrub_years.end());
     t.scrub_fast_years.insert(t.scrub_fast_years.end(), with.scrub_fast_years.begin(), with.scrub_fast_years.end());
     t.scrub_seen += with.scrub_seen;
@@ -1058,9 +1063,13 @@ int main(int argc, char** argv) {
         }
         if (t.cut_years > 0) {
             const double mean_cuts = static_cast<double>(t.cut_sum) / static_cast<double>(t.cut_years);
-            std::snprintf(line, sizeof line, "cortes del tiempo por el monte en El común con la costumbre: %.2f al año de media, el peor año %lld (0,5-3; tope 5)",
+            std::snprintf(line, sizeof line, "cortes del tiempo por el monte en El común con la costumbre: %.2f al año de media, el peor año %lld (0,3-3; tope 5)",
                           mean_cuts, static_cast<long long>(t.cut_max));
-            all_ok &= verdict("CM1", mean_cuts >= 0.5 && mean_cuts <= 3.0 && t.cut_max <= 5, line);
+            all_ok &= verdict("CM1", mean_cuts >= 0.3 && mean_cuts <= 3.0 && t.cut_max <= 5, line);
+            // P1024: the motives, shown without a verdict (a day may cut for more than one).
+            const auto cut_rate = [&](std::uint8_t k) { return static_cast<double>(t.cut_kinds[k]) / static_cast<double>(t.cut_years); };
+            std::printf("        CM1 por motivo (días al año, sin veredicto): viento %.2f, siete días %.2f, escape %.2f, suelo %.2f\n",
+                        cut_rate(kCutWind), cut_rate(kCutLate), cut_rate(kCutEscape), cut_rate(kCutSoil));
         }
         std::printf("        nodos alcanzados: trozos %lld, bosque %lld, campos %lld (con siembra %lld, pérdida media %.0f por mil), "
                     "tejados %lld, vecinos %lld\n",

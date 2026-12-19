@@ -14,7 +14,14 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
   - **E1, la despensa a la vista** (ADR 0076): colores por casa, avisos, `despensa`, `despensa <casa>`, `despensa castro`. Ninguna huella cambia; 48–51 ns por persona-día. E-M3 y E-M13 no cumplían por diseño; Roi los rehízo.
   - **Arreglos de la QA 1 del monte:** lo negro no se quema, una quema pendiente por sitio, trozos por nombre, el fuego corta el tiempo, la cuadrilla pisa la senda, el monte se cierra escalonado. MV20 cumple; CM1 (0,35 cortes al año) queda para el remate. El hambre de la semilla 7 no es del monte.
 - **Breogán:** E1 (203a17f) y los arreglos del monte (ca61351) en main, con ctest 13/13 y 14/14; `validar_datos` (27) y `validar_unreal` correctos.
-- **Sigue:** E1c (Antía, `claude/economia-e1c`), remate del monte (Antía, `claude/monte-qa1-remate`), los arreglos de la QA 2 de M2 parados por un permiso, y por la mañana el relieve en el PC (`claude/unreal-primera`).
+- **Mediodía:**
+  - E1c y el remate del monte ya están en main (2009b8f y 9a90702), con las decisiones de Roi (P1027) y las frases de Iria. ctest dio 14/14 las dos veces.
+  - El agente de la QA 2 de M2 seguía parado: el director no podía aprobar el permiso que pedía. Lo paré, guardé su trabajo en `claude/m2-qa2-fallos` (4379d10) y lo relancé.
+- **Unreal en el PC (con el director):** el nivel `Primera` con el relieve real da `PRIMERA: OK`. La croa sale a 92 cm del MDT05. El fotograma medio es de 4,40 ms (≈ 227 FPS), con 33 ms de objetivo. El director lo vio en su PC. `primera.ps1` compila ya el material. En main desde ad810ba.
+- **Sigue:**
+  - Xoán prepara el relieve lejano (`claude/relieve-lejano`), porque ahora el horizonte se ve azul.
+  - Antía termina la QA 2 de M2.
+  - Después vienen P971–P980, la 4b, M2b y la roga.
 
 ## 2026-12-19 (madrugada) · El monte entero: vuelve, se quema y el fuego se escapa
 

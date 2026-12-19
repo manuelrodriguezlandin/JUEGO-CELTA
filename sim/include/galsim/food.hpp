@@ -612,6 +612,27 @@ public:
     Fixed planned_area(const World& world, SettlementId settlement, std::span<const PersonId> members,
                        std::size_t crop) const;
     std::int64_t next_harvest_day(const World& world, std::int64_t day) const;
+    // What a crop gives at its harvest (one definition with the harvest): the
+    // kg reaped from `area_m2` with the weather factor `m` and the noise, the
+    // grams kept as seed for `keep_ha` hectares and the kcal that go to the food.
+    struct CropYield {
+        Fixed kg;
+        std::int64_t keep_g = 0;
+        std::int64_t kcal = 0;
+    };
+    CropYield crop_yield(std::int64_t area_m2, Fixed m, Fixed noise, Fixed keep_ha) const;
+    // E1c of the economy (economia.md §15.15, P1015), derived and read-only:
+    // the floor of what the crops in the ground of the house of `members`
+    // (`area_m2`, from houses()) give to the food before the next winter
+    // harvest (beans and millets; never the winter cereal), with crop_yield,
+    // the weather factor umbral_anio_malo and no noise. `crops`: bit c, the
+    // crops counted.
+    struct SownFloor {
+        std::int64_t kcal = 0;
+        std::uint8_t crops = 0;
+    };
+    SownFloor sown_floor(const World& world, SettlementId settlement, std::span<const PersonId> members,
+                         const std::array<std::int64_t, food_code::kCrops>& area_m2) const;
     // Kcal of one consumption unit a day in `settlement` (0 if off).
     std::int64_t unit_kcal(SettlementId settlement) const noexcept;
     const YearWeather& weather() const noexcept { return weather_; }

@@ -38,6 +38,80 @@ _La 17 (dirección visual de los menús) se respondió el 2026-12-16 por la noch
 
 _La ronda 18–22 (los dos modos) se respondió el 2026-12-17 → [0054](0054-ronda-18-22-modos-mando-guerra-historias-conversacion-mapa.md): 18 b; 19, mezcla de mando y encargos que diseña el estudio; 20, El común organiza la guerra y se puede luchar como persona (lo militar, desde cero y con más preguntas); 21 a con pequeñas historias y misiones; 22 a con conversación cotidiana e inesperada._
 
+### Ronda 6 y 40–43 · la primera demo en Unreal (preparada el 19-12 por Roi; sin enviar)
+
+_Base: [`diseno/demo-unreal.md`](../diseno/demo-unreal.md). Responder en orden, por ejemplo «6a, 40a, 41b, 42a, 43a». La 6 es la del ritmo, que esperaba a la demo en texto: como el director juega en Unreal, toca ahora (su texto antiguo queda abajo como referencia). **Posturas:** escritas las de Roi e Iria; Antía, Xoán y Uxía no se han consultado aún (Breogán las recoge antes de enviarla o la envía con «pendiente»)._
+
+#### 6. En la demo de Unreal, ¿el tiempo corre o se para por estaciones?
+
+- **Por qué es de rumbo:** decide cómo se siente todo el juego: un mundo que vive mientras miras o un juego por turnos de estación.
+- **Contexto:** el prototipo en texto para en cada estación para probar la asamblea. La visión y 0004 §2 hablan de tiempo continuo con pausa y velocidades. En Unreal un año a la velocidad más rápida dura unos 18 minutos (`menus.md` §4.4).
+- **Opciones:**
+  - **a) ★ El tiempo corre, con pausa y tres velocidades; la asamblea de cada estación y lo grave (fuego que se escapa, un robo, alguien que se muere) paran el tiempo; lo demás llega como aviso.** *Qué notarías:* ves la vida del castro y decides cuándo mirar; el juego te para solo cuando hay que decidir. *Qué supone:* es lo ya diseñado en `menus.md` §4.2–4.4. **Por qué la ★:** es lo que pide la visión y lo que hace vivir el castro en pantalla; las paradas por lo grave ya están medidas en el texto (cortes del tiempo).
+  - b) **Por estaciones, como el texto:** pones las órdenes y la estación pasa entera. *Qué notarías:* más cómodo de planear, pero la gente se ve pasar a toda prisa y lo bonito se mira poco.
+  - c) **Que lo elija el jugador al empezar.** *Qué supone:* dos ritmos que probar y equilibrar en la demo.
+- **Postura de cada departamento:**
+  - **Roi (jugabilidad): a ★.** Es la que da sentido a una demo bonita: mirar es parte del juego. La b convierte Unreal en un dibujo del texto.
+  - Xoán (arte): **a ★**. Un mundo que se mira vivir es lo que hace bonita la demo (luz que cambia, humo, gente yendo al campo); el precio en arte es que nadie puede «patinar» ni quedarse en pose, así que pido el gesto genérico de «trabajar» y el fundido de P1036 desde U2.
+  - Iria (historia): **a ★.** Con el tiempo corriendo se ve si la gente hace lo que haría alguien de su época, que es donde el rigor se nota; lo que pare por grave (una muerte, sobre todo la de un niño) se cuenta con un aviso sobrio, sin plano.
+  - Antía y Uxía: pendiente.
+
+#### 40. ¿Qué abarca la primera demo jugable en Unreal?
+
+- **Por qué es de rumbo:** fija qué se hace en los próximos tres meses y cuándo la juegas.
+- **Contexto:** el núcleo ya tiene casi todo lo que hace falta (agenda, comida, obras, asamblea, zonas, monte, Una vida con charlas). Lo caro en Unreal es enseñarlo: personas con cara, ropa y gestos, y una interfaz. El plan completo está en `demo-unreal.md` §2–3.
+- **Opciones:**
+  - **a) ★ Tu primer año en Castrolandín en El común (asamblea, despensa, zonas y encargos, la quema), bajando a una persona cuando quieras, y Una vida ligera (tercera persona, la rueda y las charlas; sin coger objetos ni inventario).** *Qué notarías:* en abril de 2027 juegas 1–2 horas con los dos modos. **Por qué la ★:** enseña la visión entera (castro vivo, estaciones, asamblea, organizador y persona) sin meter lo que alargaría meses.
+  - b) **Solo El común, con bajar a una persona para mirar, sin Una vida.** *Qué notarías:* la demo llega unas 3 semanas antes (mediados de marzo), más pulida, pero sin vivir la vida de alguien.
+  - c) **Los dos modos completos, con primera persona, coger y dejar objetos e inventario.** *Qué notarías:* más cerca de *Kingdom Come*, pero la demo se va a junio.
+- **Postura de cada departamento:**
+  - **Roi (jugabilidad): a ★.** Lo que te enamoró del proyecto es poder bajar a una persona; la b lo deja fuera y la c pone el inventario antes que la belleza.
+  - Xoán (arte): **a ★, con una condición**. Una vida en tercera persona pone la cámara a 3 m de una cara y su ropa, que es lo más caro de todo el arte; lo acepto si se dice desde ya que de cerca las personas estarán por debajo de *KCD II* (riesgo 10 del plan) y si, en U2, con 6 caras y la ropa medidas, se puede recortar a «Una vida con cámara alta» sin cambiar el resto. La c es inviable en arte para abril (objetos cogibles = cada objeto con su gesto de coger).
+  - Iria (historia): **a ★.** Todo lo que enseña tiene base revisada (cabañas del año 1, ganado, quema, asamblea); la c pondría de cerca, en primera persona, decenas de objetos aún sin revisar, que es donde más fácil se cuela un anacronismo. Condición: el relieve del año 1 sin el parapeto y los fosos de hoy (`demo-unreal.md` §12, R1).
+  - Antía y Uxía: pendiente.
+
+#### 41. ¿Hay presupuesto para arte?
+
+- **Por qué es de rumbo:** el estudio no compra nada sin ti, y cambia la fecha.
+- **Contexto:** casi todo puede salir gratis (Megascans, MetaHuman, Poly Haven y lo nuestro en Blender; licencias por leer en el PC). Lo que no existe en ninguna biblioteca son los gestos de la época (moler, segar con hoz, acarrear un haz) y la ropa de lana. Compras posibles, con precios por verificar: packs de animación de Fab (50–150 €), un mes o dos de un programa de ropa (40–100 €), cielo y clima listo (30–100 €). La memoria del PC va en la 42.
+- **Opciones:**
+  - a) **0 €: todo gratis o hecho por nosotros.** *Qué notarías:* la misma demo, unas 3–4 semanas más tarde (finales de abril).
+  - **b) ★ Hasta 300 €, gastados pieza a pieza: el estudio te propone cada compra con su alternativa gratis y tú dices sí o no.** *Qué notarías:* la demo a principios de abril y gestos más naturales. **Por qué la ★:** poco dinero donde más tiempo ahorra, y con tu control en cada compra.
+  - c) **Más (unos 1 000 €)**, por ejemplo para encargar animaciones o ropa fuera. *Qué supone:* tendrías que contratar tú (el estudio no contrata); ahorra algo más, pero el cuello de botella sigue siendo el PC.
+- **Postura de cada departamento:**
+  - **Roi (jugabilidad): b ★.**
+  - Xoán (arte): **b ★, pero sin la memoria dentro** (la memoria es la 42 y no es arte). Orden de gasto: 1.º un pack de animación de trabajo de campo, solo si trae de rodillas, acarrear y cavar aprovechables (es donde más semanas ahorra); 2.º Marvelous Designer un mes, solo si las dos primeras prendas en Blender no caen bien sobre MetaHuman; **Ultra Dynamic Sky, no**: el cielo lo manda el tiempo del núcleo y lo controlamos mejor con lo de Unreal. Calculo gastar 100–200 € de los 300. La a vale si el director prefiere, a costa de gestos más rígidos y unas 3 semanas.
+  - Iria (historia): **b ★, con un matiz:** los packs de «campesino medieval» solo como movimiento, sin sus objetos ni su ropa (guadaña, horca de hierro, capuchas, calzas), y cada gesto revisado (§12, R6).
+  - Antía y Uxía: pendiente.
+
+#### 42. ¿Cuántas horas puede estar el PC conectado, y le ponemos más memoria?
+
+- **Por qué es de rumbo:** todo lo de Unreal se hace en ese PC; es lo que más mueve la fecha.
+- **Contexto:** la nube no tiene Unreal. Con el PC enchufado y Remote Control abierto (ya no se suspende, `tareas-pc.md` §3.8) y el archivo de permisos, el estudio trabaja también de noche. El PC tiene 16 GB de memoria: con MetaHuman, la vegetación y la compilación a la vez van justos.
+- **Opciones:**
+  - **a) ★ Noches y fines de semana enchufado y conectado (unas 25 horas o más por semana), el archivo de permisos puesto, y 16 GB más de memoria (unos 50–100 €, por verificar) si en el primer hito se ve que el editor pasa de 14 GB.** *Qué notarías:* el calendario de abril. **Por qué la ★:** es lo que más acelera y casi no te cuesta nada.
+  - b) **Solo cuando estés tú con él.** *Qué notarías:* la demo hacia mayo o junio.
+  - c) **Como a), y la memoria ya.** *Qué notarías:* una o dos semanas antes si de verdad falta; dinero gastado sin medir si no.
+- **Postura de cada departamento:**
+  - **Roi (jugabilidad): a ★.**
+  - Antía (técnica): pendiente (es quien más lo sufre). Uxía: pendiente.
+  - Xoán (arte): **a ★, midiendo antes**. Para el arte, el PC es el único sitio donde se ve de verdad cómo queda un recurso (en la nube solo veo Blender): cada noche conectada es una vuelta más de importar, mirar y corregir. La memoria la mediría la primera semana de enero, no al final de U1: MetaHuman, Megascans y la compilación de sombreadores a la vez son justo lo que llena 16 GB.
+  - Iria (historia): sin postura: no me afecta.
+
+#### 43. Mientras se hace la demo, ¿qué hace el núcleo?
+
+- **Por qué es de rumbo:** cambia el orden aprobado de las fases y la fecha de la demo.
+- **Contexto:** la demo necesita a Antía casi entera en Unreal unos tres meses (mi estimación, pendiente de la suya: 14–18 semanas de programación). En la cola del núcleo esperan M2b, la etapa 4b de los conflictos, la E2 de la despensa (leche y carne), la roga y el comercio.
+- **Opciones:**
+  - **a) ★ Solo lo que pida la demo** (la interfaz C, los arreglos que salgan de jugarla y, si da tiempo, la E2); lo demás espera a abril. *Qué notarías:* la demo a principios de abril; la cola del núcleo, parada tres meses. **Por qué la ★:** tus prioridades (0040) son gráficos, decoración y ambientación; y todo lo que se mejore en el núcleo después se verá ya en Unreal.
+  - b) **Mitad y mitad.** *Qué notarías:* la demo hacia junio y el núcleo creciendo despacio.
+  - c) **El núcleo como hasta ahora y la demo con lo que sobre.** *Qué notarías:* la demo después del verano.
+- **Postura de cada departamento:**
+  - **Roi (jugabilidad): a ★.** Lo que no se ve no se juega; la demo además dirá qué falta de verdad en el núcleo.
+  - Xoán (arte): **a ★**. Lo que más retrasa el arte en Unreal no es modelar, es integrarlo; sin Antía en el PC, lo que haga en Blender se queda sin ver en el motor.
+  - Iria (historia): **a ★.** La investigación y la revisión siguen en la nube sin quitarle tiempo a Antía, y lo que más pesa para el rigor estos meses es revisar cada pieza que entra en Unreal; los arreglos del núcleo que salgan de jugar y cambien algo histórico pasan por mí.
+  - Antía y Uxía: pendiente.
+
 ### Ronda 5, 7 y 8 · respondida el 18-12 («1a, 2c, 3a, 4b, 5a»): ver [0073](0073-ronda-5-7-8-arco-roma-y-fechas-de-inicio.md)
 
 **Cerrada entera:** la 7 queda como licencia creativa confirmada (c, sin aviso en pantalla; página del códice de Iria). El texto de la ronda queda debajo como referencia.
@@ -124,6 +198,8 @@ _Preparada el 18-12 por Roi (jugabilidad), con la postura de Iria (historia) en 
 _Fuera de la ronda (detalle, 0020 §2): **la llegada de ascendencia esteparia en el Calcolítico** irá como **proceso de fondo, nunca como suceso**: como mucho, familias que llegan poco a poco o por matrimonio, a veces con objetos campaniformes, y el códice explica lo que se sabe (no hay genomas gallegos). Roi e Iria coinciden (postura, pregunta 8, punto 2); el jugador no tiene ninguna decisión ahí, y un suceso «llegan los indoeuropeos» inventaría una invasión. Se anota en `provisionales.md` al enviar la ronda._
 
 ### 6. Ritmo del juego completo (después de la demo de «Un año en Castrolandín»)
+
+_19-12: pasa a la ronda 6 y 40–43 (arriba), reformulada para la demo de Unreal. Este texto queda como referencia._
 
 - **Por qué es de rumbo:** decide si el juego es de tiempo continuo o por estaciones.
 - **Contexto:** el prototipo se para por estaciones para probar el bucle; la visión y 0004 §2 hablan de tiempo continuo con pausa y velocidades. Se pregunta tras la demo, con los minutos por año medidos.

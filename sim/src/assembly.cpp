@@ -1194,6 +1194,25 @@ std::optional<std::int32_t> AssemblySystem::trust_of(PersonId id) const noexcept
     return effective_trust(it->second.trust, id);
 }
 
+std::int32_t AssemblySystem::house_trust(const World& world, PersonId head, std::span<const PersonId> members) const {
+    // The same lookup as open_session (the session starts from known_).
+    const auto known = [&](PersonId id) -> const Traits* {
+        const auto it = std::lower_bound(known_.begin(), known_.end(), id,
+                                         [](const std::pair<PersonId, Traits>& entry, PersonId key) { return entry.first < key; });
+        return it != known_.end() && it->first == id && it->second.known ? &it->second : nullptr;
+    };
+    if (const Traits* t = known(head)) return effective_trust(t->trust, head);
+    for (const PersonId id : members) {
+        if (const Traits* t = known(id)) return effective_trust(t->trust, head);
+    }
+    // The first draws of open_session for a new house: boldness, generosity, trust.
+    Rng rng = world.stream(stream_key(kPurposeHouse, head));
+    (void)rng.uniform_fixed();
+    (void)rng.uniform_fixed();
+    const auto trust = static_cast<std::int32_t>(rng.uniform_int(data_.params.trust_initial_min, data_.params.trust_initial_max));
+    return effective_trust(trust, head);
+}
+
 Fixed AssemblySystem::boldness_of(const World& world, PersonId head) const {
     const auto it = std::lower_bound(known_.begin(), known_.end(), head,
                                      [](const std::pair<PersonId, Traits>& entry, PersonId key) { return entry.first < key; });

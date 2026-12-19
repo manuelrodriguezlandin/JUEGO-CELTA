@@ -56,6 +56,12 @@ public:
 	UPROPERTY(EditAnywhere, Category = "GalSim")
 	bool bShowOnScreenInfo = true;
 
+	// Stand people and works on the ground below them (a vertical trace against WorldStatic, as
+	// on the relief of Castrolandin in /Game/Maps/Primera); without a hit they stay at the
+	// actor's height. About 28 traces per frame in the founding.
+	UPROPERTY(EditAnywhere, Category = "GalSim")
+	bool bSnapToGround = true;
+
 private:
 	UGalSimSubsystem* GetSim() const;
 	UInstancedStaticMeshComponent* MakeLayer(const TCHAR* Name, UStaticMesh* Mesh);
@@ -63,6 +69,8 @@ private:
 	void RebuildWorks();
 	void UpdatePeople(float DeltaSeconds);
 	FVector TargetOf(const FGalSimPerson& Person, int32 Slot) const;
+	// Height of the ground under a point in actor space, in actor space (0 without a hit).
+	double GroundZ(const FVector& Local) const;
 
 	UPROPERTY(VisibleAnywhere, Category = "GalSim")
 	TObjectPtr<USceneComponent> SceneRoot;

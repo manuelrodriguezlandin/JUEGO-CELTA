@@ -1,0 +1,37 @@
+# Demo de la quema con viento en el monte del castro (QA 1 del monte, segunda parte, P1025; ADR 0075):
+# la víspera con viento corta el tiempo, mandas quemar igual y el fuego llega a un tejado. Semilla 30, con
+# vecinos y en modo pruebas:
+#   galsim_texto --vecinos --pruebas --seed 30 --guion sim/tests/guiones/monte_viento.txt
+# Aquí se fuerza lo que pasa pocas veces: en las semillas 1-50, en los 3 primeros años, ninguna quema con
+# viento del monte del castro llega sola a un tejado (la cubierta tiene un 0,1 % sin viento ni sequía; con
+# viento, un 0,4 %). Por eso, solo en esa quema, «fuego 20» (gancho de pruebas: multiplica la probabilidad de
+# que el fuego salte; no se guarda ni se repite, así que esta partida no entra en ctest). Todo lo demás (el
+# viento, el corte, la orden, el prestigio y la cuenta con los vecinos) sale de la partida tal cual.
+# Las líneas que empiezan por # no se leen.
+#
+# 29 de enero de 299 a. C.: mandas quemar el monte del castro (orden 720). Va «el primer día bueno».
+dia 315
+quemar monte
+# «seguir» se para la víspera de un día de viento. Mirar el corte: «mañana viene viento: el monte del castro
+# espera a un día sin viento», y en el parte la víspera con sus dos salidas («quemar monte mañana» o
+# «no-quemar monte»).
+seguir
+# En «Quemas», «Linda con:»: los campos de cuatro casas, el collado, el robledal, «las cubiertas de las
+# casas» y «el monte de los de Alto do Castro», con la probabilidad de cada salto entre corchetes.
+monte
+# Quemas igual, con viento (la orden sustituye a la que había). Lo que manda el organizador con viento lo
+# paga él: si se sale de vuestro monte, pierdes prestigio.
+fuego 20
+quemar monte mañana
+# 3 de febrero: «seguir» se para con el fuego. Mirar en el parte: «Se quemó el monte del castro», los saltos
+# al collado y al robledal, «Una chispa prendió la cubierta de la casa de Nicer. Salieron todos a tiempo,
+# pero se quedan sin techo», «La quema que mandaste se salió de vuestro monte: pierdes prestigio y la casa de
+# Nicer se fía menos de ti» y el fuego que pasa al monte de los de Alto do Castro («Lo reclamarán, y
+# responderá …»). La cabecera: el prestigio baja de 78 a 73.
+seguir
+# El fuego vuelve a lo normal. Al día siguiente, la casa de Nicer empieza a arreglar la cubierta.
+fuego 1
+dia
+# Las cuentas abiertas: la de los de Alto do Castro, por el fuego.
+cuentas
+fin

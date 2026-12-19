@@ -353,6 +353,12 @@ public:
     // Trust of the house of a person in the player, if the house already took
     // part in an assembly.
     std::optional<std::int32_t> trust_of(PersonId id) const noexcept;
+    // The trust in the player of the house of `members` headed by `head`, as
+    // a session of the assembly would give it today (the head's, else a
+    // member's in id order, else the first draw of the head's stream, with
+    // the command's offset), without opening one. The larder reads it for its
+    // rumours (E1c, P1021).
+    std::int32_t house_trust(const World& world, PersonId head, std::span<const PersonId> members) const;
     // Whether two houses are kin, as the vote's weight counts them (P659):
     // their heads (or their partners) related up to parentesco_casa_pariente
     // generations. The command uses it for the kin of a commanded house (P689).

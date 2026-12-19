@@ -135,7 +135,7 @@ build\unreal\sim\Release\galsim_bench.exe --castro 1500 --sistemas --years 1 --p
 4. Sustituir el actor de prueba por la escena de Xoán (relieve de §5, cabañas), sin tocar el subsistema.
 
 ### 3.5 ⏳ El relieve real de Castrolandín como Landscape (Xoán, 18-12-2026; 15 minutos)
-El mapa de alturas ya está hecho y en el repositorio: `game/Content/Terreno/castrolandin_1009.png` (16 bits en gris, 1009 × 1009, MDT05 del IGN; las cifras, en el `.json` de al lado). Abarca un cuadrado de **2 016 m de lado** con Castrolandín y Alto do Castro dentro. Lo regenera `tools/unreal/heightmap_castrolandin.py` (en la nube, con los datos de `tools/render/bajar_datos.py`). La API de Python del editor no tiene una función fiable para crear un Landscape desde un archivo, así que la importación es a mano y un script hace el resto.
+El mapa de alturas ya está hecho y en el repositorio: `game/Content/Terreno/castrolandin_1009.png` (16 bits en gris, 1009 × 1009, MDT05 del IGN; las cifras, en el `.json` de al lado). Abarca un cuadrado de **2 016 m de lado** con Castrolandín y Alto do Castro dentro. Lo regenera `tools/unreal/heightmap_castrolandin.py` (en la nube, con los datos de `tools/render/bajar_datos.py`). La API de Python del editor no tiene una función fiable para crear un Landscape desde un archivo, así que la importación es a mano y un script hace el resto. **Para el nivel `Primera` automático, ver §3.6** (malla en vez de Landscape); este Landscape a mano sigue siendo el camino del terreno definitivo.
 
 1. Nivel nuevo vacío (*File → New Level → Empty Open World* o *Basic*; si es *Basic*, borrar el suelo).
 2. Modo **Landscape** (Shift+2) → **Manage → New → Import from File** → *Heightmap File*: el PNG de arriba.
@@ -153,6 +153,109 @@ El mapa de alturas ya está hecho y en el repositorio: `game/Content/Terreno/cas
 5. **Qué debe salir:** «Castrolandin terrain: OK», con Castrolandín a unos **24 255 cm** (242,5 m) en X 0, Y 0, y Alto do Castro a unos **26 984 cm** (269,8 m) en X 17 800, Y 81 800 (178 m al este y 818 m al sur). Mirando desde arriba, el norte es −Y (Unreal: +X este, +Y sur): Castrolandín es el cerro pequeño de cima plana del norte y Alto do Castro está 0,8 km al sur. Comparar con `docs/capturas/terreno-unreal-castrolandin.png` (sombreado de la nube con los dos puntos en rojo).
 
 Escala: 1 unidad = 1 cm; 2 m entre vértices; altura = altitud real en cm (rango representable −11 a 501 m, paso de 7,8 mm; el recorte va de 151 a 451 m). Si el script da error en el rayo, quizá falta construir la colisión: guardar el nivel y repetir. **Por comprobar en el PC:** que 5.9 acepta el PNG de 16 bits (si no, usar el `.r16` que da el script con `--out`), los nombres de los campos del asistente y que el script corre sin errores (`HorizTextAligment` y `HitResult.to_tuple()` son de 5.4–5.6).
+
+### 3.6 ✅ Nivel `Primera` con el relieve y la simulación, sin abrir el editor (Antía, 18-12-2026; 15–25 minutos)
+
+**Hecho en el PC el 19-12-2026 (Breogán, conectado por Remote Control, commit 0d78aea):**
+- **Compilar:** `Build.bat` de LethesEditor, 0,7 min.
+- **Generar el nivel:** `primera.ps1 -SinCompilar -Modo commandlet` acaba en **`PRIMERA: OK`** a la primera, con 2 importaciones: la primera aprende cómo lee el importador el OBJ y la segunda lo corrige.
+- **Alturas comprobadas con el MDT05:**
+  - la croa de Castrolandín sale a 242,55 m en la malla, 242,40 m en el MDT05 y 243,47 m en el rayo (92 cm de diferencia);
+  - Alto do Castro, a 269,80 m en la malla y 270,41 m en el MDT05 (19 cm).
+- **El material:** en modo commandlet con `-nullrhi` el material del relieve no compila («this editor has no renderer») y el relieve se queda con el gris por defecto. Volviendo a lanzarlo con `-AllowCommandletRendering` y sin `-nullrhi` compila. `primera.ps1` ya lo hace así en modo commandlet.
+- **El juego:** `UnrealEditor.exe game\Lethes.uproject -game -windowed -ResX=1600 -ResY=900 -ExecCmds="stat fps,stat unit,CsvProfile Frames=1800"`.
+  - Carga `/Game/Maps/Primera` en 0,09 s y crea la fundación en 154 ms (semilla 42), sin errores de `LogGalSim`.
+  - En los 1 800 fotogramas del CSV:
+
+    | | Media | p95 |
+    |---|---|---|
+    | Fotograma | **4,40 ms** (≈ 227 FPS) | 4,71 ms |
+    | Hilo de juego | 2,75 ms | 2,38 ms |
+    | Render | 5,33 ms | 4,70 ms |
+    | GPU | 3,25 ms | 3,66 ms |
+
+    El objetivo era 30 FPS, es decir 33 ms por fotograma (0074). La pantalla daba 255 FPS, con 59 llamadas de dibujo, 9 424 primitivas y 0,77 GB de VRAM. Las puntas máximas (194 ms) son de la carga.
+- **Lo que se ve** (captura de la ventana del juego en el PC: `game\Saved\primera_juego.png`):
+  - el cerro y los valles de alrededor con el relieve real, en verde pálido;
+  - las 13 casas (cajas) en la croa y las 27 personas (cilindros) de pie en la ladera, ni enterradas ni flotando;
+  - el texto de la simulación arriba («Castrolandín 300 a. C., día 82 | mañana | 27 personas, 13 obras abiertas | núcleo 0,24 ms/día»).
+- **Para Xoán:** fuera del recorte de 2 × 2 km se ve el horizonte azul, que parece mar. Hace falta un anillo de relieve lejano (o niebla) antes de enseñárselo al director como paisaje.
+- Los cambios del editor en `game\Config\DefaultEngine.ini` (ajustes de Android con una clave generada) se guardaron aparte con `git stash` (`lethes-editor-ini-antes-de-primera`) y no se suben.
+
+Rama `claude/unreal-primera`. Un solo script deja hecho el nivel `/Game/Maps/Primera`: sol, cielo (SkyAtmosphere y SkyLight), niebla, el relieve real de Castrolandín y el `GalSimTestActor` en la croa, con la cámara al noroeste mirando al castro. El relieve va como **malla** (StaticMesh de 505 × 505 vértices cada 4 m, 510 048 triángulos) y no como Landscape, porque el Python del editor no crea Landscapes desde un archivo (§3.5); misma escala y mismas coordenadas que el Landscape de §3.5 (1 uu = 1 cm, Z = altitud real, origen en el centro de la croa, +X este, +Y sur), así que se puede cambiar por él más adelante. Los cilindros y las cajas se apoyan en el suelo (un rayo vertical por persona). El nivel y la malla **no se suben** al repositorio (`game/.gitignore`): cada PC los genera con este paso.
+
+**Comandos, en este orden** (PowerShell normal; si Unreal no está en `C:\Program Files\Epic Games\UE_5.9`, añade `-Motor "<carpeta>"` al paso 1):
+```powershell
+cd C:\Users\javie\Desktop\Lethes
+# 1. Compila LethesEditor (cambian GalSimTestActor y los plugins) y crea el nivel sin ventana.
+#    Primero como commandlet; si no acaba en OK, repite solo como editor sin pantalla (-nullrhi).
+powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1
+# 2. El juego en el nivel nuevo (ya es el mapa por defecto) y la medida de 1 800 fotogramas
+& "C:\Program Files\Epic Games\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe" game\Lethes.uproject -game -windowed -ResX=1600 -ResY=900 -log -ExecCmds="stat fps,stat unit,CsvProfile Frames=1800"
+```
+Opciones del paso 1: `-SinCompilar` (si ya compilaste), `-Modo commandlet` o `-Modo editor` (forzar uno), `-Minutos 40` (tope por intento; al pasarlo cierra Unreal a la fuerza).
+
+**Qué buscar:**
+- Paso 1: acaba en verde con `PRIMERA: OK nivel /Game/Maps/Primera guardado; relieve 505 x 505 vertices cada 4 m (…); caras comprobadas; colision compleja; GalSimTestActor en Z 24476 cm (croa 24255 cm); rayos: castrolandin ≈24255 cm, alto_do_castro ≈26980 cm` y código de salida 0. Mientras trabaja enseña las líneas `LogPython: Primera: …`. Registro completo: `game\Saved\Logs\Primera_commandlet.log` (o `Primera_editor.log`). Lo normal es que importe la malla una o dos veces: la primera mide cómo lee el OBJ el importador de Unreal (ejes, unidades, cara visible) y, si no es lo supuesto, la segunda la corrige; lo aprendido queda en `game\Saved\Terreno\importador.json` y las siguientes veces importa una sola.
+- Paso 2: en `game\Saved\Logs\Lethes.log`, `LoadMap` con `/Game/Maps/Primera` y `LogGalSim: galsim: founding created in … ms`, sin `LogGalSim: Error`. En pantalla: cielo con sol, el cerro de Castrolandín en verde con las laderas pardas, los cilindros de pie sobre la croa (ni enterrados ni flotando) y Alto do Castro al fondo, al sur. El CSV queda en `game\Saved\Profiling\CSV\`: apunta fotograma medio y p95, hilo de juego, render y GPU, para compararlos con los 5,10 ms del mapa de plantilla (§3).
+
+**Si falla:**
+| Paso | Síntoma | Qué hacer |
+|---|---|---|
+| 1 | `PRIMERA: ERROR Build.bat salio con …` | Copia el primer `error C…` del compilador. Si es en `GalSimTestActor.cpp` (`GroundZ`, el rayo al suelo), lo arreglo en la nube. Si dice que no encuentra un plugin (`PythonScriptPlugin`, `EditorScriptingUtilities`, `ProceduralMeshComponent`), quítalo de `game\Lethes.uproject` y avísame |
+| 1 | `no existe …UnrealEditor-Cmd.exe` | Unreal en otra carpeta: `-Motor "D:\Epic\UE_5.9"` |
+| 1 | `GalSimTestActor not found` | Se saltó la compilación: repite sin `-SinCompilar` |
+| 1 | El modo commandlet acaba en ERROR o sin línea PRIMERA y el editor sí en OK | Nada: vale el del editor. Apunta cuál funcionó |
+| 1 | `the bounds of the import fit no axis convention` o `still wrong after 3 imports` | El importador movió el pivote o recortó la malla. Mándame las líneas `import N: … bounds` del registro |
+| 1 | `the import … produced no StaticMesh` | El importador de OBJ no está o importa en segundo plano. Mándame el registro; alternativa: §3.5 a mano |
+| 1 | `caras SIN COMPROBAR` | Sale OK igualmente (el material es de dos caras). Si en el juego el relieve se ve oscuro como iluminado desde abajo, cambia el signo de `"kappa"` en `game\Saved\Terreno\importador.json` y repite con `-SinCompilar` |
+| 1 | `colision NINGUNA` o `rayos: … sin impacto` | Sale OK; los cilindros se quedan a la altura de la croa (24 476 cm) en vez de pegarse al suelo. Apúntalo |
+| 1 | No acaba nunca | A los 40 min por intento lo corta solo. Mira la última línea de `Primera_*.log` |
+| 2 | Arranca en el mapa de plantilla o vacío | Pasa el mapa a mano: `UnrealEditor.exe game\Lethes.uproject /Game/Maps/Primera -game …` |
+| 2 | Todo negro o quemado | Exposición automática: espera 2 o 3 s. Si sigue, en la consola `` ` `` escribe `show fog` y `show atmosphere` para ver cuál falla y apúntalo |
+| 2 | Cilindros flotando o enterrados | Apunta dónde (croa, anillo de lugares, Alto do Castro) y la línea `rayos:` del paso 1 |
+
+### 3.7 ⏳ La comarca hasta el horizonte: relieve lejano alrededor del recorte (Xoán, 19-12-2026; falta que Antía lo meta en `primera_nivel.py`)
+
+Arregla la franja azul de §3.6: fuera del recorte de 2 × 2 km no había suelo. Rama `claude/relieve-lejano`.
+- **La malla `SM_Comarca`** (`tools/unreal/relieve_lejano.py`, solo biblioteca estándar, como el fino): anillos cuadrados alrededor del recorte, cada uno con el doble de paso que el de dentro: 28 m junto al recorte, después 56, 112, 224, 448, 896 y 1 792 m, hasta ±62,7 km. **90 112 vértices y 177 928 triángulos** (tope 200 000), OBJ de unos 10 MB que se genera en cada PC (no se sube).
+- **Costura:** el borde interior del primer anillo son los 2 016 vértices del borde del relieve fino, escritos con los mismos números; entre anillos, sin uniones en T. `--comprobar` verifica que cada arista está en dos triángulos salvo el borde fino y el exterior, y con `--fino` que el borde coincide cifra a cifra con el OBJ fino.
+- **Datos:** `game/Content/Terreno/comarca_a.png` (25 m, ±4,5 km, MDT25), `comarca_b.png` (100 m, ±21 km, MDT25) y `comarca_c.png` (400 m, ±64 km, MDT200), con `comarca.json`; 730 KB en total. Los rehace `tools/render/bajar_datos.py --out DIR --lejano` y `tools/unreal/heightmap_lejano.py --datos DIR --out game/Content/Terreno`. Junto al recorte, el MDT25 se ajusta al fino (diferencia en el borde: media −0,8 m, máxima 4,2 m; se funde en 400 m).
+- **Z:** altitud real menos la caída de la curvatura de la Tierra vista desde la croa con refracción normal: 0 en el recorte, 27 m a 20 km y 230 m a 60 km, para que las sierras lejanas queden a la altura a la que se ven (`--sin-curvatura`, la altitud tal cual).
+- **Mar:** los triángulos de mar abierto (ría de Arousa y océano, al oeste-suroeste, que sí se ven desde el castro por el valle del Umia) van en un segundo grupo, `usemtl Mar`; la tierra, en `Tierra`. `--sin-mar` escribe un solo grupo.
+- **Vista previa en la nube:** `docs/capturas/render/comarca-sureste.jpg` y `comarca-oeste.jpg` desde la cámara del nivel (al noroeste de la croa, 60 m por encima), con la niebla propuesta; `comarca-*-sin-anillo.jpg`, el nivel de hoy (la franja oscura bajo el horizonte); `comarca-inicio.jpg`, la vista exacta del `PlayerStart` (cabeceo −31°: no llega a verse el horizonte). La hace `tools/render/comarca_previa.py`.
+
+**Para Antía (propuesta; no he tocado `primera_nivel.py`):**
+1. `import relieve_lejano as rl`; `import_obj(path)` con el nombre del recurso como parámetro (hoy usa `rc.MESH_NAME` en `destination_name` y en la preferencia de la búsqueda).
+2. Tras `import_relief(relief)`, que ya deja la convención del importador: `ring = rl.Ring(relief=relief)`, `ring.write_obj(obj, mapping)` a `game/Saved/Terreno/SM_Comarca.obj` e importarlo como `/Game/Terreno/Relieve/SM_Comarca`. Comprobar `rc.bounds_match(mesh_bounds(mesh), ring.expected_bounds(), 50.0)`; si no, `ERROR` (la convención es la misma del fino, así que no hace falta el bucle de detección). `Ring` tiene `write_obj` y `expected_bounds` con la misma forma que `Relief`.
+3. Materiales por ranura: `Tierra` → `M_Relieve`; `Mar` → un `M_Mar` nuevo (color base lineal 0,02 / 0,035 / 0,045, rugosidad 0,25). Si el importador da una sola ranura, `M_Relieve` en todas o escribir con `sea_group=False`.
+4. Actor `Lethes_Relieve_Comarca` en el origen, con la etiqueta de siempre y **sin colisión** (`NoCollision`: nadie camina fuera del recorte y los rayos de las personas siguen en el fino). Sin LOD automático ni Nanite: 178 000 triángulos lejanos son poco.
+5. Niebla (`ExponentialHeightFog`, el mismo actor a Z 15 000): `fog_density` **0,004** (hoy 0,02 por defecto, demasiado espesa para 60 km), `fog_height_falloff` **0,1** (0,2: más neblina en los valles que en los altos, pero sin cortar), `start_distance` 0, `fog_max_opacity` 1, color de dispersión el gris del cielo en el horizonte (empezar por lineal 0,45 / 0,50 / 0,55 y ajustarlo a ojo hasta que las sierras lejanas se fundan sin banda clara ni oscura), dispersión hacia el sol con exponente 8 desde 2 000 m (`directional_inscattering_start_distance` 200 000) y un color cálido suave. En la vista previa da un 10–18 % de niebla a 2 km, 30–36 % a 5 km, 52 % a 10 km y 90 % a 25 km: un día claro de Galicia con algo de humedad. Si queda corta, antes que más densidad, subir la dispersión de Mie de la `SkyAtmosphere` (de 0,004 a 0,01), que da la bruma azulada por distancia.
+6. La línea del veredicto suma `comarca N triangulos`. Coste: unos 3 s de Python y una importación más.
+
+**En el PC, cuando Antía lo integre:** `powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1 -SinCompilar` y el juego como en §3.6. **Qué buscar:** suelo hasta el horizonte en todas direcciones, sin franja azul ni rendija en el borde del recorte (a 1–1,8 km de la croa); al oeste-suroeste, el valle del Umia hasta la ría y el mar, casi borrados por la bruma; al sureste, los montes de 450–600 m a 2–4 km cerrando la vista. Medir el CSV otra vez: la comarca no debería sumar más de 0,3 ms.
+
+
+### 3.8 ⏳ Que el PC no pida permiso por cada orden del estudio (el director, 2 minutos; 19-12-2026)
+El director dio permiso para todo el 19-12 («os doy todos los permisos, no necesitáis que apruebe nada»). El PC no deja que la sesión de la nube cambie sus ajustes de Claude Code, así que este archivo tiene que crearlo el director en el PC:
+1. Abre el **Bloc de notas**.
+2. Pega este texto tal cual:
+   ```json
+   {
+     "permissions": {
+       "allow": ["PowerShell", "Bash", "Read", "Edit", "Write", "Glob", "Grep"]
+     }
+   }
+   ```
+3. Elige **Archivo → Guardar como**.
+   - En «Tipo», elige **Todos los archivos (\*.\*)**.
+   - En «Codificación», elige **UTF-8**.
+   - En «Nombre», escribe: `C:\Users\javie\Desktop\Lethes\.claude\settings.local.json`
+4. Cierra la sesión de Remote Control del PC y vuelve a abrirla, para que lea el archivo.
+
+Con este archivo, el estudio puede ejecutar cualquier orden en la carpeta Lethes sin preguntar. El archivo no se sube a GitHub, porque ya está en `.git/info/exclude` del PC. Para volver a aprobar cada orden, basta con borrarlo.
+
+**Que el PC no se suspenda:** hecho por el estudio el 19-12 con `powercfg /change standby-timeout-ac 0`: enchufado ya no se suspende nunca (antes, a los 15 min). La pantalla se sigue apagando a los 5 min, y eso no para el PC. Para volver a lo de antes: `powercfg /change standby-timeout-ac 15`. Sí hay que dejar abierta la aplicación de Claude con Remote Control.
 
 ## 4. 💤 Leer fuentes que la nube no puede abrir (para una sesión de Claude Code en el PC)
 

@@ -1,21 +1,21 @@
 {
   "juego": "Lethes: Terra Castrexa",
-  "fase": "Fase 1 en marcha: un año jugable en texto en Castrolandín con conflictos, charlas de Una vida, el monte que vuelve y se quema, y la despensa a la vista (primera parte de la economía). Unreal 5.9 ya funciona en el PC del hermano del director (primera escena, ≈ 196 FPS sin arte; objetivo 30 FPS, 0074).",
-  "actualizado": "2026-12-19 13:20",
-  "siguiente": "Mañana: probar el relieve real de Castrolandín en Unreal (nivel «Primera»). Antía: E1c (la despensa afinada) y el remate del monte (demo con viento). Después: arreglos de la QA 2 de las charlas (esperan un permiso del director), la 4b y M2b.",
+  "fase": "Fase 1 en marcha: un año jugable en texto en Castrolandín con conflictos, charlas de Una vida, el monte que vuelve y se quema, y la despensa a la vista. En Unreal, el relieve real de Castrolandín ya corre en el PC del hermano: ≈ 227 FPS de media sin arte (objetivo 30 FPS, 0074).",
+  "actualizado": "2026-12-19 14:05",
+  "siguiente": "Xoán: el relieve lejano para que el horizonte no parezca mar. Antía: rematar los arreglos de la QA 2 de las charlas. Después: P971–P980, la 4b, M2b y la roga.",
   "equipo": [
     {
       "id": "breogan",
       "nombre": "Breogán",
       "rol": "Producción · productor y CEO",
       "estado": "trabajando",
-      "tarea": "Integrar la despensa y el monte; informe de la mañana",
-      "ultimo_mensaje": "La despensa y los arreglos del monte, en main con todas las pruebas en verde.",
+      "tarea": "Integrar y probar en el PC",
+      "ultimo_mensaje": "El relieve real de Castrolandín ya funciona en Unreal: 4,4 ms por fotograma.",
       "entregas": [
+        "Nivel Primera probado en el PC (ad810ba)",
+        "E1c y remate del monte en main",
         "E1 en main (203a17f)",
-        "Arreglos del monte en main (ca61351)",
-        "Unreal 5.9 funcionando en el PC",
-        "Decisiones 0072, 0073 y 0074"
+        "Arreglos del monte en main (ca61351)"
       ],
       "actualizado": "2026-12-19"
     },
@@ -24,12 +24,12 @@
       "nombre": "Antía",
       "rol": "Programación",
       "estado": "trabajando",
-      "tarea": "E1c de la despensa y remate del monte",
-      "ultimo_mensaje": "La despensa a la vista: colores por casa, avisos y fichas, sin cambiar ninguna partida.",
+      "tarea": "Arreglos de la QA 2 de las charlas",
+      "ultimo_mensaje": "E1c y el remate del monte, hechos: la despensa ya no se pone roja en agosto sin motivo.",
       "entregas": [
-        "Despensa a la vista (E1, ADR 0076)",
-        "Arreglos de la QA 1 del monte",
-        "Monte M1c y P998"
+        "E1c de la despensa",
+        "Remate del monte (demo con viento)",
+        "Despensa a la vista (E1)"
       ],
       "actualizado": "2026-12-19"
     },
@@ -37,9 +37,9 @@
       "id": "xoan",
       "nombre": "Xoán",
       "rol": "Arte y gráficos",
-      "estado": "libre",
-      "tarea": "Relieve de Castrolandín para Unreal",
-      "ultimo_mensaje": "Relieve real del MDT05, 2 × 2 km a 2 m, listo para Unreal.",
+      "estado": "trabajando",
+      "tarea": "Relieve lejano: el horizonte de la comarca",
+      "ultimo_mensaje": "Fuera de los 2 × 2 km se ve azul: toca poner los montes hasta el horizonte.",
       "entregas": [
         "Relieve de Castrolandín (1009²)",
         "Portada a sangre (0072 §10)",
@@ -98,6 +98,14 @@
       "para": [
         "Todos"
       ],
+      "texto": "El nivel Primera con el relieve real de Castrolandín funciona en el PC: PRIMERA OK, 4,40 ms por fotograma (≈ 227 FPS), las personas sobre el suelo. Falta el horizonte lejano."
+    },
+    {
+      "fecha": "2026-12-19",
+      "autor": "Breogán",
+      "para": [
+        "Todos"
+      ],
       "texto": "La despensa a la vista (E1) y los arreglos de la QA 1 del monte, en main: ctest 13/13 y 14/14, ninguna partida cambia por la despensa."
     },
     {
@@ -124,14 +132,6 @@
         "Iria"
       ],
       "texto": "QC2: la marcha también madura sola, con una estación de aviso («habla de irse»); unas paces lo cortan (P942–P946)."
-    },
-    {
-      "fecha": "2026-12-18",
-      "autor": "Breogán",
-      "para": [
-        "Todos"
-      ],
-      "texto": "En main: etapa 4a (el robo se persigue), M2 (charlas con tema) y la CI solo en main (0071). Hoy empieza Unreal en el PC del director."
     }
   ]
 }
