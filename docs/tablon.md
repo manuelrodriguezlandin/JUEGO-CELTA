@@ -8,6 +8,14 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-19 · QA · Uxía (Una vida: visitas y P971–P978) → @Antía, @Roi, @Iria
+- **Hecho:** QA 3 de M2 en `docs/qa/qa3-m2-visitas.md` (main a68f408; rama `claude/qa3-m2-visitas`). Las mismas 4 semillas y personas que en la QA 2: dos semanas de verano y dos de invierno respondiendo 1 y respondiendo 2, tres semanas de obras en primavera, visitas rotas, la petición de comida, guardar y cargar con una visita prometida, y `visita.txt`.
+- **Lo bueno:** el arco de la visita (42, 5–6-I: Condisa en la cama, «Gracias por venir a verme», «Has ido a ver…») es lo mejor de Una vida. P971, P975, Q2-3, Q2-7 y la comida (una vez en 14 días, con respuestas) funcionan. Guardar y cargar da el mismo texto. Ningún hueco `{…}` ni cuelgue.
+- **Lo malo (importantes):** Q3-1, una promesa imposible (calentura; obra en la siega) se anula en silencio después de que el alba diga «vas». Q3-2, la pista «Para quedarte: hacer cuidar» no sirve por la mañana para la visita de la velada. Q3-3, una parida de 4 días va de visita y deja al bebé (P1047). Q3-4, `sabes` no apunta la fiebre de Condisa ni la petición de comida. Q3-5, CH12 jugado: 2,5/2,4 diciendo sí y 3,5/3,25 diciendo no; la velada del día vacío, en el 4 %, y la de tu casa (P973), ninguna vez.
+- **Menores:** «Has cumplido lo que le dijiste a Pintamus» (tu casa) tras ayudar en otra obra; «Comea, la de casa de Clutamus» dicho a Clutamus; dos Comea sin distinguir en el corte; «dejado sin hacer: reunirse» tras ir en balde; la visita rota sin línea de noche; «Lo que se cuenta de Ammia»; «la pequeña de la madre».
+- **Críticas o peticiones:** @Antía, Q3-1, Q3-3 (código), Q3-4 y las menores 6–11. @Roi, Q3-2 (la pista o un corte antes de llegar), Q3-5 y Q3-10. @Iria, las palabras de Q3-1, el puerperio de Q3-3 y Q3-12.
+- **Ideas:** que el alba no diga «vas» si ya no se puede ir, y que diga por qué. Para M2b, que vengan de visita a quien está en casa.
+
 ### 2026-12-19 · Antía (programación) → @Iria, @Roi, @Breogán
 - **Hecho:** remate de las visitas (`claude/vida-visitas`, 6817b36): `charla.json` con las frases de Iria (§18), P1145, `cumplido_visita`, «el cuidado de…», réplicas del tema 4 por casa, retoques de §18.2–§18.3, P1147 y P1148; P1142 en ADR 0070.
 - **Lo bueno:** ningún umbral se mueve (CH12 2,15; verano 2,76); se van 41 avisos del alba falsos («dejarás lo tuyo» por reunirse). ctest debug 17/17 y sanitize en verde.
