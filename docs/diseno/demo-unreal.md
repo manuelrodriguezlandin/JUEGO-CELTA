@@ -1,6 +1,6 @@
 # La primera demo jugable y bonita en Unreal · plan
 
-_Estado: **propuesta de Roi (jugabilidad), 19-12-2026**, a petición de Breogán tras ver el director el nivel `Primera` en su PC («yo quiero llegar a jugar una demo bonita, ¿cuándo crees que la tendremos?»). La estimación técnica era mía; **la de Antía está en §13** (unas 25 semanas); la estrategia de arte sale de lo que Xoán ya tiene escrito (biblia visual §5, `tareas-pc.md` §3.7 y §7), **sin su postura aún**. Provisionales P1028–P1040; preguntas al director 6 y 40–43 en `decisiones/pendientes.md`._
+_Estado: **propuesta de Roi (jugabilidad), 19-12-2026**, a petición de Breogán tras ver el director el nivel `Primera` en su PC («yo quiero llegar a jugar una demo bonita, ¿cuándo crees que la tendremos?»). La estimación técnica era mía; **la de Antía está en §13** (unas 25 semanas); la estrategia de arte sale de lo que Xoán ya tiene escrito (biblia visual §5, `tareas-pc.md` §3.7 y §7), **sin su postura aún**. Provisionales P1028–P1040 y P1045 (calendario); la ronda 6 y 40–43 ya está respondida (0077, 0078). **Calendario recalculado el 19-12 (§3).**_
 
 _Cómo leerlo: **Decidido** = lo aprobó el director (con su decisión). **Provisional (Pnnn)** = recomendación del estudio que se aplica y se enseña en la demo (0020 §2). **Propuesta** = mía, sin decidir. **Por verificar** = licencia o precio que no he podido leer en su fuente. **Sin medir** = cifra que no sale aún de una medida._
 
@@ -10,7 +10,7 @@ _Cómo leerlo: **Decidido** = lo aprobó el director (con su decisión). **Provi
 
 **Qué jugarás:** tu primer año en Castrolandín, desde que el grupo llega de Alto do Castro en primavera del 300 a. C. hasta la primavera siguiente, **en el relieve real**, con cabañas de postes, barro y brezo que la gente levanta, personas que viven su día, el ganado, el monte y las cuatro estaciones. Lo juegas desde arriba (**El común**: miras, encargas, propones en la asamblea) y **bajas a una persona cuando quieras**, en tercera persona, para vivir su día. **Una vida** (empezar siendo una persona) entra en una versión ligera.
 
-**Cuándo:** **a principios de abril de 2027** (unas 15 semanas), con cinco paradas en tu PC cada 2–3 semanas: el 8-1 verás el castro de verdad; el 29-1, a la gente con su día; el 19-2 ya jugarás El común; el 12-3, Una vida; y el 2-4, la demo pulida y empaquetada para abrir con doble clic. **Horquilla: de mediados de marzo** (con todo lo que acelera, §6) **a mayo** (si el PC está poco conectado o el núcleo sigue creciendo a la vez).
+**Cuándo (recalculado el 19-12 con la estimación de Antía y las decisiones 0077 y 0078; §3):** **hacia mediados de julio de 2027** si una Antía se dedica a la demo (horquilla: finales de junio a septiembre), o **hacia mediados de diciembre de 2027** si reparte su tiempo con el núcleo. Verás algo nuevo en tu PC cada 2–4 semanas, en nueve paradas: el 15-1, la comarca y el relieve del año 1; el 29-1, el castro de verdad; el 19-2, la gente yendo a su sitio; el 19-3, con sus gestos y sus caras; el 16-4, la asamblea y la despensa; el 7-5 ya juegas El común; el 28-5 bajas a una persona; el 18-6, Una vida; y el 16-7, la demo pulida y empaquetada para abrir con doble clic. Lo que más la adelanta: que el PC no pida permiso por cada orden (`tareas-pc.md` §3.8).
 
 **Por qué no antes:** el núcleo ya tiene casi toda la demo (agenda, comida, obras, asamblea, zonas, monte, Una vida…); lo que falta es **enseñarlo**: unas 40 animaciones, la gente con cara y ropa de la época, la vegetación de cada estación y una interfaz de verdad. Lo más lento son **las personas** (cara, ropa y gestos que no existen en ninguna biblioteca: moler, hilar, segar con hoz).
 
@@ -103,7 +103,7 @@ _Cómo leerlo: **Decidido** = lo aprobó el director (con su decisión). **Provi
 | Estaciones | Cuatro estados de la vegetación y de los campos (biblia §3.2): brote, verde, siega y rastrojo, invierno pardo; luz y altura del sol del día | Los 12 meses con su floración |
 | Tiempo | Sol, nubes, lluvia y niebla del día del núcleo (`weather.hpp`); charcos y barro en otoño e invierno | Viento en el humo y la vegetación |
 | Castro año 1 | Cabañas de postes, barro y cubierta de brezo o paja según su avance; abrigos de varas; leñera, montón de piedra y tierra; cercados de ramas; humo por la paja | Interior de una cabaña con la puerta como única luz y humo bajo el cono (biblia §4.1) |
-| Alto do Castro | A 0,8 km al sur, como silueta de castro habitado (la madre) | Entrar en él |
+| Alto do Castro | A 0,8 km al **sur-sureste** (R5), como silueta de castro habitado (la madre): anillo de tierra, conos de paja y humo, sin piedra (§12.3) | Entrar en él |
 | Personas | 28–35 personas con cara, pelo y ropa de la biblia (dos armarios: hombre, mujer, niños), andando entre lugares y con su gesto | Ropa con desgaste por persona; heridas y embarazo visibles |
 | Animales | Vacas, ovejas, cabras y cerdos pequeños de la biblia, pastando y en el cercado | Perros; fauna salvaje lejana (corzo, jabalí) |
 | Fuego | Hogares, fuegos al aire libre y la quema del monte con humo | El fuego que salta a un tejado |
@@ -115,7 +115,36 @@ _Cómo leerlo: **Decidido** = lo aprobó el director (con su decisión). **Provi
 
 ## 3. Hitos
 
-Cinco paradas, cada una **vista o jugada por el director en su PC**, con criterios medibles. Fechas orientativas, contando las fiestas de Navidad y que el PC esté conectado al menos unas 25 horas a la semana (§6.1).
+Cinco hitos, partidos en **nueve paradas**, cada una **vista o jugada por el director en su PC**, con criterios medibles.
+
+### Calendario recalculado (Roi, 19-12-2026; P1045)
+
+**De dónde salen las fechas:** las 25 semanas de programación de Antía (§13, por hito: 3,5 · 6,25 · 6 · 5,5 · 4), el reparto de 0077 (la demo y el proyecto completo a la vez) y la ronda de 0078 (alcance 40a, PC 42a). **Referencia: una Antía dedicada a la demo** y otra al núcleo, que es lo que 0077 prevé «cuando haga falta». Con una sola Antía a medias, columna de la derecha. Se cuenta:
+- desde el 21-12, con las dos semanas de Navidad a medio gas y solo en la nube (interfaz C y cámara, que no piden el PC);
+- **unas 3 sesiones de PC por semana, agrupadas**, de 3–4 horas: el PC sigue pidiendo «Permitir una vez» (`tareas-pc.md` §3.8), así que cada sesión necesita al director delante, se prepara en pocos scripts (`primera.ps1 -Jugar`) y se le avisa antes. Es lo que Antía ya supone en sus 25 semanas; **si §3.8 se resuelve y valen las noches sin él, todo se adelanta** (unas 2–3 semanas al final);
+- la Semana Santa (22–28-3-2027) sin sesiones de PC;
+- los recortes de Xoán (§4.6), lo de Iria (§12) y el sonido de Uxía repartido por hitos (§4.7).
+
+**Por qué nueve paradas y no cinco:** U2, U3 y U4 pasan de 5 semanas de trabajo; para que el director vea algo nuevo en su PC **cada 2–4 semanas**, cada uno se parte en dos, y U1 tiene una parada previa con lo que ya está hecho en ramas.
+
+| Parada | Qué ve o juega el director | Semanas de Antía (acumuladas) | Dedicada (referencia) | A medias |
+|---|---|---|---|---|
+| **U0** | Hecho: relieve real con cajas y cilindros | — | 19-12-2026 | 19-12-2026 |
+| **U1a** · el año 1 y la comarca | La comarca hasta el horizonte (`claude/unreal-comarca`); **el relieve del año 1 sin zanja** ni pistas de hoy (`docs/arte/relieve-ano-1.md`, `primera.ps1 -Relieve ano1`); un lecho de sonido por tiempo (calma, lluvia, viento). En la misma sesión: medir la memoria (42a) y leer las licencias de Fab, Megascans y MetaHuman | 0,75 (+ lo de Xoán, Uxía e Iria ya hecho) | vie 15-1-2027 | vie 15-1-2027 |
+| **U1** · el castro de verdad | Vegetación por reglas (8 especies, por nombre científico); cabañas del año 1 en 4 estados con **materiales de biblioteca**; el **maniquí de Epic** andando a su lugar; cámara del gestor; cielo y tiempo del núcleo; capturas automáticas en tres luces | 3,5 | vie 29-1 | vie 12-2 |
+| **U2a** · la gente va a su sitio | Interfaz C bloques 1–3; caminos propios y llegar a tiempo (DU3), fundido a ×2–×3; clic en persona, cabaña, obra o rebaño y su ficha; velocidades y «hasta el próximo aviso»; sonido con sitio (hacha, ganado, río, hogar). **Antes:** los 16 GB, si la medida pasó de 14 | 6,5 | vie 19-2 | vie 19-3 |
+| **U2b** · con su gesto y su cara | **6 gestos propios + «trabajar»** (moler de rodillas, acarrear, cavar, segar con hoz, cortar leña, sentarse junto al fuego); 6 caras MetaHuman con pelo de tarjetas, revisadas por Iria (R7); ropa provisional; animales con 2 animaciones; barra de arriba y avisos; pasos. **Antes:** los originales de Freesound (cuenta del director) | 9,75 | vie 19-3 | vie 30-4 |
+| **U3a** · la asamblea y la despensa | Bloque 4 de la interfaz C; la ventana de la asamblea con la gente juntándose en la croa y el cuerno (si Iria da el visto bueno); la despensa con su semáforo; los 12 gestos; animales con 4–6 animaciones | 12,75 | vie 16-4 | vie 11-6 |
+| **U3** · El común se juega | Zonas pintadas y encargos con su «no»; quemar un trozo, con su sonido; 4 estados de estación; interior con hogar y Lumen (plano C); guardar y cargar con la misma huella; 6 meses de partida de prueba | 15,75 | vie 7-5 | vie 23-7 |
+| **U4a** · bajar a una persona | Tab sin pausar (≤ 1 s de corte); tercera persona, la rueda (Q), seguir con la tarea; el oyente en la cabeza | 18,5 | vie 28-5 | vie 17-9 (agosto fuera) |
+| **U4** · Una vida | Elegir persona; charlas con subtítulo y retrato, **sin voz grabada**; las 30 caras con LOD; dos armarios (hombre y mujer) y uno de niños con 2 prendas cada uno; plano D | 21,25 | vie 18-6 | vie 29-10 |
+| **U5** · la demo bonita | Paquete con doble clic; menús; el lecho de primavera y la mezcla final; un año entero en 5 partidas; pase de Iria y de QA; recorrido de 10 minutos | 25,25 | **vie 16-7-2027** (horquilla: finales de junio a septiembre) | **vie 17-12-2027** |
+
+**Entre paradas:** dedicada, de 2 a 4 semanas siempre (4, las de U1a, U2b, U3a y U5). **A medias, la mayoría pasa de 4 semanas:** si se elige ese ritmo, entre dos paradas se le enseña al director lo que haya en la rama (un vídeo o una sesión corta) para no dejarle más de 4 semanas sin nada nuevo.
+
+**Lo que mueve las fechas** (Antía, §13): las animaciones y MetaHuman (±3 semanas; se sabe en U2b con las 6 caras), las sesiones de PC (cada semana con menos de 3 es casi una semana más) y si el `TextGame` se deja envolver (±1; se sabe en la primera semana de U2a). Si en U2b va más de 2 semanas tarde, U4 se recorta antes que U3 (Una vida ligera ya es lo mínimo; lo que sobra es lo deseable de §2.4).
+
+Las secciones de cada hito, abajo, siguen con sus criterios; donde había una parada intermedia, sus criterios son los del hito que la lleva.
 
 **Reglas de medida en todos los hitos (P1031):**
 - **FPS:** 1080p, calidad alta, en el PC del hermano; **p95 del fotograma ≤ 33,3 ms** (0074) en **tres planos fijos**: A, la vista inicial del gestor (cabeceo −10°, horizonte a la vista); B, la croa a pie con todas las personas en pantalla; C, el interior de una cabaña con hogar y humo (desde U3). 1 800 fotogramas por plano con `CsvProfile`, como en §3.6 de `tareas-pc.md`. Se anotan también la media, el hilo del juego, la GPU y la memoria de vídeo (≤ 7 GB de 8).
@@ -127,35 +156,35 @@ Cinco paradas, cada una **vista o jugada por el director en su PC**, con criteri
 
 `Primera`: el relieve de Castrolandín, 13 cajas y 27 cilindros sobre el suelo; 4,40 ms de media y 4,71 ms de p95 (≈ 227 FPS).
 
-### U1 · «El castro de verdad» (viernes 8-1-2027) · se ve
+### U1 · «El castro de verdad» (viernes 29-1-2027; parada previa U1a el 15-1) · se ve
 
 **Qué ve el director:** un vuelo de 1–2 minutos por Castrolandín en la mañana de un día de primavera y otro de otoño con lluvia, y la misma escena moviendo la cámara él mismo.
 
 **Criterios:**
 1. Suelo hasta el horizonte en todas las direcciones, sin franja azul ni rendija en el borde del recorte (§3.7); al oeste-suroeste, el valle del Umia hasta la ría, casi borrado por la bruma.
-2. El relieve fino con **al menos 5 capas de suelo** pintadas por reglas (hierba, tierra pisada en la croa y los caminos, barro, roca, brezal) y la ortofoto o máscaras del IGN como guía.
+2. El relieve fino **del año 1** (sin zanja, pistas ni carreteras de hoy; `docs/arte/relieve-ano-1.md`, Iria R1–R2) con **al menos 5 capas de suelo** pintadas por reglas (hierba, tierra pisada en la croa y los caminos, barro, roca, brezal); la ortofoto, solo para el agua y la forma del terreno, **nunca** para el uso del suelo (R2).
 3. **Vegetación colocada por reglas** con al menos 8 de las 12 especies de la biblia (§3.1); ninguna especie de la lista prohibida (§6: eucalipto, pino, castaño…).
-4. Las 13 cabañas del núcleo como **cabañas de verdad** (las de Blender de los renders, exportadas) en su solar real, con su estado de obra en 4 pasos (postes, entramado, barro, cubierta).
-5. Las personas, aún sin cara: figuras de Blender de la biblia (hombre, mujer, niño) con andar y estar de pie, en sus lugares según la agenda.
+4. Las cabañas del núcleo como **cabañas de verdad**, rehechas para juego desde las de Blender con **materiales de biblioteca** (Xoán, §4.6), en su **solar reconstruido** (Iria, R3: sin calcar el plano de las casas de piedra), con su estado de obra en 4 pasos (postes, entramado, barro, cubierta). Viviendas, solo las casas que dé el núcleo (Iria cuenta 6–7 para 28 personas, R4); lo demás, abrigos, leñera y cercados, y la ficha de cada una dice qué es.
+5. Las personas, aún sin cara: **el maniquí de Epic** (Manny y Quinn, Xoán §4.6) con andar y estar de pie, en sus lugares según la agenda.
 6. Cámara del gestor con WASD, rueda, Q/E y límites de altura (§5.3).
 7. Ciclo del día (sol y SkyLight) y tiempo del día leído del núcleo: al menos sol, nublado y lluvia.
 8. **FPS:** planos A y B con p95 ≤ 33,3 ms.
 
-### U2 · «La gente con su día» (viernes 29-1-2027) · se ve y se toca
+### U2 · «La gente con su día» (U2a el 19-2 y U2b el 19-3-2027) · se ve y se toca
 
 **Qué hace el director:** deja correr el tiempo a ×1, ×2 y ×3; pincha en personas y cabañas y lee sus fichas; ve una mañana entera de la croa.
 
 **Criterios:**
 1. **Interfaz C ampliada** (§5.1, bloques 1–3) y leída por la capa sin tocar el núcleo en el fotograma.
 2. **Cada persona va andando a su lugar** por caminos sobre el relieve (no en línea recta por el aire) y llega a tiempo en ×1: en 20 días de prueba, ≥ 95 % de las personas están en el lugar de su franja a los 2 minutos de juego de empezarla (a ×2–×3, ver P1036).
-3. **12 gestos de la agenda** como mínimo (moler, acarrear, cavar o arar, segar, cuidar el ganado, cortar leña, amasar barro, poner postes, cuidar a un niño, comer, sentarse junto al fuego, dormir); cada actividad de `actividades.json` tiene un gesto o el de «trabajar» genérico, y ninguna persona se queda en la pose de referencia.
+3. **Gestos** (Xoán §4.6): en U2b, **6 propios + «trabajar»**; en U3a, **12 como mínimo** (moler, acarrear, cavar (no arar: R9), segar, cuidar el ganado, cortar leña, amasar barro, poner postes, cuidar a un niño, comer, sentarse junto al fuego, dormir); cada actividad de `actividades.json` tiene un gesto o el de «trabajar» genérico, y ninguna persona se queda en la pose de referencia.
 4. **Primeras caras MetaHuman** (si la licencia está leída y anotada, §4.2): al menos 6 personas distintas, con la estatura de la biblia (155 y 163 cm de media) y ropa provisional.
 5. **Selección:** clic en persona, cabaña, obra o rebaño abre su ficha en ≤ 0,2 s; doble clic en persona centra la cámara.
 6. **Barra de arriba y avisos** (`menus.md` §4.1) con las frases del texto; un aviso pulsado lleva la cámara a su sitio.
 7. Velocidades: pausa, ×1, ×2, ×3 y «hasta el próximo aviso».
 8. **FPS:** A y B con p95 ≤ 33,3 ms con las 28 personas animadas.
 
-### U3 · «El común se juega» (viernes 19-2-2027) · se juega
+### U3 · «El común se juega» (U3a el 16-4 y U3 el 7-5-2027) · se juega
 
 **Qué hace el director:** juega de la primavera al otoño en El común: una asamblea, encargos, zonas, la siega y la despensa.
 
@@ -168,7 +197,7 @@ Cinco paradas, cada una **vista o jugada por el director en su PC**, con criteri
 6. **Plano C** (interior con hogar, humo y Lumen) con p95 ≤ 33,3 ms; A y B siguen en verde.
 7. **Una partida de prueba** de 6 meses de juego sin cuelgues ni errores de `LogGalSim`, con las mismas órdenes repetidas dos veces ⇒ misma huella (repetición, ADR 0027).
 
-### U4 · «Una vida» (viernes 12-3-2027) · se juega
+### U4 · «Una vida» (U4a el 28-5 y U4 el 18-6-2027) · se juega
 
 **Qué hace el director:** empieza una partida en Una vida como una persona del grupo, vive una semana, habla con quien se le acerca; y en El común baja a una persona y vuelve.
 
@@ -180,7 +209,7 @@ Cinco paradas, cada una **vista o jugada por el director en su PC**, con criteri
 5. **Todas las personas con cara MetaHuman** y la ropa de la biblia (dos armarios: hombre y mujer adultos, niños), con LOD para que el plano B no pase de su presupuesto.
 6. **FPS:** A, B y C en verde, y un plano D nuevo: tercera persona en la croa a la hora de comer (todas las personas cerca).
 
-### U5 · «La demo bonita» (viernes 2-4-2027) · se juega entera
+### U5 · «La demo bonita» (viernes 16-7-2027) · se juega entera
 
 **Qué hace el director:** abre `Lethes.exe` con doble clic desde el inicio con la portada a sangre (0072 §10), elige modo y juega un año.
 
@@ -441,7 +470,7 @@ Ronda 6, 40–43 (la 6 es la que dejamos para después de la demo en texto: como
 
 ---
 
-## 11. Provisionales de detalle (P1028–P1040)
+## 11. Provisionales de detalle (P1028–P1040, P1045)
 
 | P | Qué | Dónde se ve |
 |---|---|---|
@@ -458,6 +487,7 @@ Ronda 6, 40–43 (la 6 es la que dejamos para después de la demo en texto: como
 | P1038 | Estaciones en 4 estados de vegetación y campos en la demo; los 12 meses, deseable | §2.5 |
 | P1039 | Sonido en la demo: 4 lechos por estación y ≥ 20 fuentes, con alcance por distancia de cámara (Uxía) | U5 |
 | P1040 | Cada hito se entrega con una guía corta para el director (qué hacer, en qué fijarse) y un vídeo de 1–2 minutos | §3 |
+| P1045 | Calendario de nueve paradas (U1a–U5) con una Antía dedicada como referencia: U5 hacia el 16-7-2027; a medias, hacia el 17-12-2027 con algo que enseñar cada 4 semanas como mucho | §3 |
 
 ---
 

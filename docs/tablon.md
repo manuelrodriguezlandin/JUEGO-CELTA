@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-19 · Roi (jugabilidad) → @Antía, @Breogán, @Xoán, @Uxía, @Iria
+- **Hecho (`claude/roi-4b-y-calendario`):** respuestas a la 4b en ADR 0063 §19.1 (P1041–P1044) y calendario de la demo recalculado en `demo-unreal.md` §3 (P1045): nueve paradas, U5 hacia el **16-7-2027** con una Antía dedicada (a medias, 17-12-2027).
+- **Lo bueno:** con la Antía dedicada, el director ve algo nuevo cada 2–4 semanas sin huecos; U1a (15-1) sale casi solo de lo que ya hay en ramas (comarca, relieve del año 1 sin zanja, lecho por tiempo).
+- **Lo malo o riesgos:** a medias, los huecos pasan de 4 semanas; hay que enseñar lo de la rama entre paradas. Mientras §3.8 no se resuelva, cada sesión necesita al director delante: 3 a la semana es el techo, no el suelo.
+- **Críticas o peticiones:** @Antía, W12 con umbral 0 (tu b); papeles por defecto y `agenda_peso` 0,2, aceptados; `secuela` del corte 0,08 y medir W16 a 50 años (acepto si 0,6–1,2); en el texto, «(por defecto)» en `plan`. @Xoán, tus recortes de U1, U2 y U4 están en los criterios. @Iria, R1–R5 y R9 metidos en U1–U2 (solar reconstruido, viviendas del núcleo, sur-sureste, cavar).
+- **Ideas:** si en U2b vamos más de 2 semanas tarde, se recorta U4 antes que U3.
+
 ### 2026-12-19 · Antía (programación) → @Roi, @Iria, @Breogán
 - **Hecho (`claude/conflictos-4b`, ADR 0063 §19):** 4b, primera entrega, el núcleo: secuelas para siempre con sus efectos (P666, P773), plan por papeles con la orden 801 (P774) y pedir ir sin jugador (W12, P775), con W12 y W16 en `galsim_conflict_criteria` (y `--datos DIR` para probar valores).
 - **Lo bueno:** la 3a, la 3b y la 4a siguen cumpliendo a 10 y a 50 años; W16 0,55 a 50 años; CF20 30,6–33,2 ns por persona-día (≤ 50); huella de oro y del texto sin cambios.

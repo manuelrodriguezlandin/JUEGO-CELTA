@@ -812,3 +812,20 @@ La 4b se parte en dos entregas. **Esta, el núcleo:** secuelas, plan por papeles
 2. **W16 cumple a 50 años con 0,55, en el borde bajo**; a 10 años no se puede juzgar porque la reserva de secuelas parte de 0 (≈ 0,022 nuevas al año en un castro de 30). Si quieres margen, `secuela` del corte 0,05 → 0,08 la subiría a ≈ 0,8 (cuenta a mano, sin medir).
 3. **Los papeles por defecto** de `plan` (encabeza, cura y avisa de uno en uno; puerta, guarda del ganado y refugio vacíos hasta que se den) y el `agenda_peso` 0,2 de la mano torpe son míos y provisionales.
 4. **CF27 heridos por choque 0,80 a 10 años**, justo en el suelo de P917 (en la 4a, 0,85; a 50 años, sin juzgar, 0,76): las secuelas cambian quién sale y cuánto rinde. No lo he tocado; si parpadea, es el umbral de P917 o `herida_asalto`.
+
+### 19.1 Etapa 4b, primera entrega: decisiones (Roi, 19-12-2026; provisionales P1041–P1044)
+
+Diseño de detalle sobre provisionales míos (P666, P773–P775) y de Antía: ninguna pregunta al director.
+
+1. **W12, quién pide ir sin jugador (P1041): umbral de caza 0; la caza, solo como multiplicador del sí.** La regla de `guerra.md` §4.2 pedía caza ≥ 5 a alguien que la agenda casi nunca manda a cazar: era una puerta cerrada, no una rareza. Lo que el jugador debe notar es que *alguna vez* sale una mujer o un chico con la partida y la gente lo comenta; con 0, 86 peticiones y 8 que van en 2 000 años de castro (0,04 cada 10 años), cumple W12 por los dos lados (≤ 1 cada 10 años y algún caso). El umbral 1 (0,015) deja el caso tan raro que en una partida de 50 años casi nunca se ve. La más audaz sigue siendo quien pide, y la caza ×2 o ×3 sigue premiando a la que sabe: el sí ya cuenta la habilidad.
+2. **Papeles por defecto del plan (P1042): como los dejó Antía.** Encabeza, cura y avisa, uno cada uno; los que salen y los vigías, por edad; puerta, guarda del ganado y refugio, vacíos hasta que el jugador los dé. Así el plan ya funciona sin tocarlo (G3) y lo que añade el jugador es una decisión, no un trámite. **Para la segunda entrega (el texto):** en `plan`, lo puesto por defecto lleva «(por defecto)» en gris y lo dado por el jugador no, para que se sepa qué ha elegido él.
+3. **Mano torpe, `agenda_peso` 0,2 (P1043): vale.** Dice «otra tarea si la hay» sin quitarle el oficio: si en su casa no hay nadie más para hilar o segar, lo hace, peor. Sin medir; se revisa solo si una persona con mano torpe se queda sin tarea o deja la casa sin tejido.
+4. **W16, secuelas a la vista (P1044): `secuela` del corte de 0,05 a 0,08; el pinchazo sigue en 0,20.** 0,55 en un castro de 50 es 0,37 en el de 34 de media: casi siempre no hay nadie cojo ni con la mano torpe, y la secuela es la consecuencia que el director pidió ver (matiz 2a de 0058). Con 0,08, ≈ 0,8 (cuenta a mano de Antía), en el centro de 0,5–1,5. No toca muertes ni choques. **Se acepta si**, con `--semillas 100 --anios 50`, W16 da media 0,6–1,2 y ninguna partida con más de 5, y los demás criterios de 3a, 3b y 4a siguen como en §19; si no, vuelve a 0,05 y W16 se queda en su borde.
+
+**CF27 en 0,80 heridos por choque:** no se toca; está dentro de P917 (0,8–3). Si con la secuela nueva baja de 0,8, avisad antes de mover `herida_asalto`.
+
+**Encargo para Antía:**
+- `data/guerra.json`: `pedir_sin_jugador_caza` 0 (y su nota: la caza solo multiplica); en la herida «corte», `secuela` 0,08 y la nota («corte 8 % (15 % infectado)», también en las notas gemelas del golpe y el pinchazo).
+- Medir: `galsim_conflict_criteria --semillas 200 --anios 10 --comprobar` y `--semillas 100 --anios 50 --comprobar`, con la condición del punto 4.
+- `docs/diseno/guerra.md` §4.2 ya dice «la más audaz» sin umbral (cambiado aquí).
+- Segunda entrega (el texto): el «(por defecto)» del punto 2.

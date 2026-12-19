@@ -164,7 +164,7 @@ La barra de Defensa (P436–P437) tiene **cuatro posturas**, con lo que hacen so
 **Quién puede pedirlo** (P596):
 - En **Una vida**, tu persona, si es mujer de 16–45 o tiene 14–15 años, cuando se forma una partida (la tarjeta del aviso de un robo, o cuando alguien se levanta para una incursión en la asamblea, P506).
 - En **El común**, poner a una de ellas en el papel «Los que salen» del plan (orden de papel, §9.1) es pedirlo por ella: se hace la misma tirada y, si sale que no, el papel se rechaza con la razón.
-- **Sin jugador**, en el castro también lo pide alguna, rara vez: de las que pueden, **la más audaz** con caza ≥ 5 lo pide con un 5 % (2–10 %) cada vez que sale una partida. Así existe en el mundo aunque nadie la juegue (W12).
+- **Sin jugador**, en el castro también lo pide alguna, rara vez: de las que pueden, **la más audaz** lo pide (sin umbral de caza: la caza solo multiplica el sí; P1041) con un 5 % (2–10 %) cada vez que sale una partida. Así existe en el mundo aunque nadie la juegue (W12).
 
 **«No» seguros**, sin tirada (se ven en gris, como los «no» seguros de los encargos): menor de 14; enferma, en cama o por debajo de 35 de descanso (como P546); embarazada visible o con una criatura de pecho de menos de 1 año; la partida ya completa (8 en un castro de 30–70); ya se lo pidió a esa misma persona en los últimos 30 días y le dijo que no.
 
@@ -471,7 +471,7 @@ Lo que Antía necesita para G1, junto con C1 de [`conflictos.md`](conflictos.md)
 | Edad mínima para salir con la partida | 16 (14–15 si lo piden y los aceptan) | — | Decidido (25a) | Ningún texto da cifra (Iria, §6); P461; 0060 |
 | Pedir ir: base mujer · chico de 14–15 · chica de 14–15 | 10 % · 15 % · 5 % | 5–20 % | Equilibrio (P596) | 0060 («rara vez») |
 | Pedir ir: tope | 60 % | 40–70 % | Equilibrio (P596) | Ídem |
-| Pedir ir sin jugador (la más audaz con caza ≥ 5) | 5 % por partida | 2–10 % | Equilibrio (P596) | Ídem |
+| Pedir ir sin jugador (la más audaz, sin umbral de caza; P1041) | 5 % por partida | 2–10 % | Equilibrio (P596) | Ídem |
 | Detección de un robo: base · Atentos · pastor con el ganado · dentro del recinto | 30 % · +30 · +20 · 70 % | — | Equilibrio (P608) | Sin fuente |
 | Alcanzar a los ladrones | 60 %, −25 por franja de retraso, +25 si su tierra está a 2 h o más (P763 sustituye la regla de distancia de P608) | 10–90 % | Equilibrio (P608, P763) | Sin fuente |
 | Ladrones en un robo de ganado | 2–6 | 1–8 | Equilibrio | Sin base; menor que una incursión |
