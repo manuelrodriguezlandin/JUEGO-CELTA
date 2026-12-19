@@ -843,7 +843,7 @@ Son **unos 12–14 hechos por castro y año**, frente a unos 300 de M2. Contando
 | **10g** (robo a una casa nuestra) | La noche (si se oyó) y el alba (si no) ya lo cuentan, y la persecución es de El común; sin decisión nueva para tu persona hasta la etapa 5 (830–834) |
 | Lo de la **E2** (préstamos y deudas: chisme «les deben», queja «no devuelven», 7b con `kLoanRefused`) | Sin sucesos 90–95 en main. La E2 ya trae su petición que corta (0080, §16.6); los temas, en una M2c cuando esté medida (E-M21) |
 | Lo de la **roga** (jornadas que no se devuelven, quién ayudó a quién) | Ya tiene su charla que corta y la comida en la casa ajena (P1116); los temas, con la M2c |
-| Las **visitas entre casas que no lleva el jugador** y las de otras casas a la tuya (P1047 las dejaba «con M2b») | Necesitan un lugar «casa de otro» en la agenda (huella de oro, `necesidades.json`). La roga ya pone gente en casa ajena con motivo: se miran después de RGb, con su QA |
+| Las **visitas entre casas que no lleva el jugador** (P1047 las dejaba «con M2b») | Necesitan un lugar «casa de otro» en la agenda (huella de oro, `necesidades.json`). La roga ya pone gente en casa ajena con motivo: se miran después de RGb, con su QA. **Las de otras casas a la tuya se adelantan** (§12.16, P1175–P1176): van antes de esta M2b, sin la agenda |
 | El **monte** como tema (la quema, el fuego que se escapó) | El fuego ya corta el tiempo por sí; solo entra aquí su `{por_que}` en el tema 10 (el conflicto que abre). Tema propio, M2c |
 | Pleitos con los de fuera por robo o venganza (B por robo, C) · parejas (C2) · ponerse de parte (831) | La noche los cuenta y son de El común; las parejas no existen; el lado sabido (P1156) ya queda guardado para la etapa 5 |
 
@@ -903,7 +903,7 @@ CT12 cubre las 16 condiciones de §13.4 con la misma lista de raras que CB1. CF 
 - **Sobran:** ninguna. `herencia_pariente` (8g-7) se queda dormida (P1155).
 - **Comprobado** contra las condiciones de hoy: las 16 de §13.4 tienen dato en el núcleo; `causa_violencia` ya lo tiene (4a); `{fiesta}` sale de `feast_name`; `{sitio}` del 67; `{especie}` de `herd_value::castro_day`. 10f-1 y 10f-4 dicen «castro viejo»: solo si el destino es `old_castro()`.
 
-**7. Encargo para Antía, en orden** (medir 40 × 2 tras los pasos 0, 3 y 6):
+**7. Encargo para Antía, en orden** (medir 40 × 2 tras los pasos 0, 3 y 6). **Antes de empezar** (P1176, §12.16): los fallos de la QA 3 y la visita que viene (P1175); el paso 0 mide el antes ya con ellos:
 0. **Criterios como se juega (P1162):** `--charla` y el pase principal con vecinos, conflictos, monte y despensa encendidos (como `galsim_texto`; nunca el mando en Una vida). Medir el **antes** (CH2, CH4, CH5, CH12, R2, CH8 y el embudo) y anotarlo en ADR 0070.
 1. **Datos:** en `tools/charla_desde_frases.py`, quitar `M2B` y el salto del 10 para las plantillas con 6 textos; tema 10 al final de `TOPICS` (peso 1,3, vigencia 14 días, cerrado 14; respuestas de §13.3 con sus réplicas por lado); fuentes nuevas solo al final de `kTalkSourceNames` (`pleito`, `pleito_cerrado`, `apartada`, `se_va`, `hablan_de_irse`, `robo_vecinos`, `herido`, `matanza`, `herencia_ganado`) y las 16 condiciones de §13.4 en `kTalkConditions` y su gemela del validador; parámetros `herencia_dias_respeto` 7, `mult_fuera_castro` 1,5.
 2. **Núcleo** (`life_talk.cpp`, `collect_facts`, del registro de ayer): los hechos de §1 con la clave de P1152; quién habla (P1153, P1157–P1159, regla de 10e/10f, P852); P1156 (el lado en lo que sabes, sección al final del bloque de la vida solo si hay); P1163.
