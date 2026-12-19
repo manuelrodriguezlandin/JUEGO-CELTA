@@ -346,7 +346,7 @@ Resume `../paleoambiente.md`, `caza-pesca-recoleccion-y-fauna.md`, `ganado-reban
 
 ### 5.4 La croa
 
-- **[RECONSTRUCCIÓN]** En el año 1, un **espacio en obra**: pocas cabañas (unas 5–8) entre los árboles talados, caminos de tierra pisada y barro, cercados de ramas para el ganado, montones de tierra y piedra de las defensas a medio hacer, fuegos al aire libre para cocinar mientras no hay techo. Sin calles empedradas ni muros de piedra cuidados.
+- **[RECONSTRUCCIÓN]** En el año 1, un **espacio en obra**: pocas cabañas (unas 5–8) entre los árboles talados, caminos de tierra pisada y barro, cercados de ramas para el ganado, montones de tierra y piedra de la obra de las cabañas, fuegos al aire libre para cocinar mientras no hay techo. Sin calles empedradas ni muros de piedra cuidados.
 - **[SIN VERIFICAR]** Las defensas que se ven hoy (parapeto de unos 7 m, fosos y muralla) son de la ocupación posterior; su estado en el 300 a. C. no se conoce (`../castros/castrolandin.md` §3.3 y §4).
 
 ### 5.5 Molinos: de vaivén o rotatorios
@@ -376,7 +376,7 @@ Resume `../paleoambiente.md`, `caza-pesca-recoleccion-y-fauna.md`, `ganado-reban
 7. **Robledal y monte de tojo y xesta**, ribera de alisos; ni eucaliptos, ni pinares, ni castañares, ni maíz.
 8. **Ganado pequeño:** vacas de 1,08 m con cuernos, ovejas de 50 cm y de colores mezclados, cerdos con aspecto de jabalí. Ni gallinas ni gatos.
 9. **Casa de postes, barro y paja**, sin piedra labrada; dentro, hogar en el suelo, bancos, molino de vaivén, telar de pesas, vasijas oscuras hechas a mano, cestos y pieles. Humo y penumbra.
-10. **Castrolandín en obra:** pocas cabañas nuevas, tocones, barro y defensas a medio hacer.
+10. **Castrolandín en obra:** pocas cabañas nuevas, tocones y barro. Sin defensas en el año 1: el recinto es la obra del capítulo 4 (`../../diseno/campanas.md` §4.4; revisión del relieve del año 1, 19-12).
 
 **Dudas que no se pueden resolver hoy** (se enseñan como hipótesis en el códice):
 - Cómo se cortaban las prendas (mangas, largos, cuellos), qué dibujos tenían los paños y qué tintes había.

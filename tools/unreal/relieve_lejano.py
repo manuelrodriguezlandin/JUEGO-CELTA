@@ -19,8 +19,8 @@ refraction, 0.87 * max(0, d - 1500 m)^2 / (2 R): 0 at the crop, 27 m at 20 km, 2
 the far ranges stand where the eye sees them (--sin-curvatura: plain altitude). Next to the crop the
 MDT25 is pulled to the fine relief (the difference on the border fades out over BLEND_M).
 
-Sea: triangles with the three vertices on open sea go to the second material group "Mar" (usemtl);
-the land to "Tierra". The OBJ is written for the importer convention of relieve_castrolandin.Mapping.
+Sea: triangles with the three vertices on open sea go to the second material "Mar" (usemtl);
+the land to "Tierra". One object and no "g" groups (Unreal makes a mesh per group). The OBJ is written for the importer convention of relieve_castrolandin.Mapping.
 """
 from __future__ import annotations
 
@@ -48,6 +48,7 @@ REFRACTION_K = 0.13
 # vertices of the inside edge per cell.
 LEVELS = ((28, 2128), (56, 4256), (112, 8512), (224, 15232), (448, 28672), (896, 50176), (1792, 62720))
 GROUP_LAND, GROUP_SEA = "Tierra", "Mar"
+GROUPS = (GROUP_LAND, GROUP_SEA)
 
 
 class Pyramid:
@@ -301,7 +302,9 @@ class Ring:
             f.write("".join("vt %.5f %.5f\n" % ((p[0] - x0) / (x1 - x0), 1.0 - (p[1] - y0) / (y1 - y0))
                             for p in self.verts))
             for group in ((GROUP_LAND, GROUP_SEA) if sea_group else (GROUP_LAND,)):
-                f.write("g %s\nusemtl %s\n" % (group, group))
+                # Only usemtl, no "g": Unreal 5.9's OBJ importer makes one StaticMesh per group (PC,
+                # 19-12: "Tierra" and "Mar"), while usemtl inside one object is a material slot.
+                f.write("usemtl %s\n" % group)
                 lines = []
                 for t, g in zip(self.tris, self.groups):
                     if sea_group and g != group:

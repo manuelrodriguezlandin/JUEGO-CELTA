@@ -13,7 +13,12 @@
 #include "GameFramework/PlayerController.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
+#include "HAL/PlatformMisc.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
+#include "Misc/Paths.h"
 #include "UObject/ConstructorHelpers.h"
+#include "UnrealClient.h"
 
 #include "GalSimSubsystem.h"
 #include "GalSimTypes.h"
@@ -95,6 +100,9 @@ void AGalSimTestActor::BeginPlay()
 	ColorLayer(WorksBuilding, FLinearColor(0.45f, 0.3f, 0.15f));
 	ColorLayer(WorksDwelling, FLinearColor(0.85f, 0.75f, 0.4f));
 
+	FParse::Value(FCommandLine::Get(), TEXT("LethesCaptura="), CaptureAfterSeconds);
+	FParse::Value(FCommandLine::Get(), TEXT("LethesSalir="), QuitAfterSeconds);
+
 	if (UGalSimSubsystem* Sim = GetSim())
 	{
 		Sim->SecondsPerDay = SecondsPerDay;
@@ -138,7 +146,7 @@ void AGalSimTestActor::Tick(float DeltaSeconds)
 		if (Viewer != nullptr)
 		{
 			const FVector Centre = GetActorLocation();
-			const FVector From = Centre + FVector(-7000.0, -7000.0, 6000.0);
+			const FVector From = Centre + ViewerOffsetCm;
 			Viewer->SetActorLocation(From);
 			Controller->SetControlRotation((Centre - From).Rotation());
 			bViewerPlaced = true;
@@ -154,12 +162,41 @@ void AGalSimTestActor::Tick(float DeltaSeconds)
 		{
 			OpenWorks += Work.Status != EGalSimWorkStatus::Closed ? 1 : 0;
 		}
+		const FString Note = ReliefNote.IsEmpty() ? FString() : FString::Printf(TEXT(" (%s)"), *ReliefNote);
 		GEngine->AddOnScreenDebugMessage(4501, 0.0f, FColor::White,
-			FString::Printf(TEXT("Castrolandin  %d %s, dia %d  |  %s  |  %d personas, %d obras abiertas  |  "
+			FString::Printf(TEXT("Castrolandin  %d %s%s, dia %d  |  %s  |  %d personas, %d obras abiertas  |  "
 			                     "nucleo %.2f ms/dia, lectura %.2f ms"),
-				Date.DisplayYear, Date.bBCE ? TEXT("a. C.") : TEXT("d. C."), Date.DayOfYear + 1,
+				Date.DisplayYear, Date.bBCE ? TEXT("a. C.") : TEXT("d. C."), *Note, Date.DayOfYear + 1,
 				GalSimTestScene::SlotName(Slot), Snapshot->People.Num(), OpenWorks, Snapshot->StepMilliseconds,
 				Snapshot->ReadMilliseconds));
+	}
+	CaptureAndQuit();
+}
+
+void AGalSimTestActor::CaptureAndQuit()
+{
+	if (CaptureAfterSeconds < 0.0f && QuitAfterSeconds < 0.0f)
+	{
+		return;
+	}
+	const double Now = GetWorld()->GetRealTimeSeconds();
+	if (FirstSnapshotSeconds < 0.0)
+	{
+		FirstSnapshotSeconds = Now;
+	}
+	const double Since = Now - FirstSnapshotSeconds;
+	if (!bCaptureRequested && CaptureAfterSeconds >= 0.0f && Since >= CaptureAfterSeconds)
+	{
+		bCaptureRequested = true;
+		const FString Path = FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("Capturas"), TEXT("primera_juego.png"));
+		FScreenshotRequest::RequestScreenshot(Path, true, false);
+		UE_LOG(LogTemp, Display, TEXT("Lethes: captura pedida en %s"), *Path);
+	}
+	if (!bQuitRequested && QuitAfterSeconds >= 0.0f && Since >= QuitAfterSeconds)
+	{
+		bQuitRequested = true;
+		UE_LOG(LogTemp, Display, TEXT("Lethes: salida pedida a los %.0f s"), Since);
+		FPlatformMisc::RequestExit(false);
 	}
 }
 

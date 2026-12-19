@@ -8,7 +8,8 @@ the formula of its shader (HeightFogCommon.ush: density and falloff / 1000 per u
 proposed fog values can be judged before going to the PC. Unreal axes -> Blender: (x, -y, z) / 100.
 
   /tmp/blendenv/bin/python tools/render/comarca_previa.py --out docs/capturas/render/comarca --res 800x450 --samples 16
-  options: --sin-anillo (only the fine relief, the "before"), --vistas inicio,sureste,oeste
+  options: --sin-anillo (only the fine relief, the "before"), --vistas inicio,sureste,oeste,cerro
+           --relieve ano1 (the year-1 relief of tools/unreal/relieve_ano1.py; file names end in -ano1)
 """
 import argparse
 import math
@@ -24,14 +25,49 @@ sys.path.insert(0, os.path.join(HERE, "..", "unreal"))
 import relieve_castrolandin as rc  # noqa: E402
 import relieve_lejano as rl  # noqa: E402
 
-VIEW_OFFSET_CM = (-7000.0, -7000.0, 6000.0)     # primera_nivel.py
+VIEW_OFFSET_CM = (-15000.0, -15000.0, 4000.0)   # primera_nivel.py (GalSimTestActor::ViewerOffsetCm)
 SUN_PITCH, SUN_YAW = -35.0, -45.0                # primera_nivel.py place_lights
 # Proposed ExponentialHeightFog (Unreal units): see docs/tareas-pc.md 3.7.
 FOG = dict(density=0.004, falloff=0.1, height_cm=15000.0, colour=(0.26, 0.28, 0.27), max_opacity=1.0,
            start_cm=0.0, sun_colour=(0.95, 0.85, 0.70), sun_exponent=8.0, sun_start_cm=200000.0)
 # name: (yaw, pitch) in Unreal degrees; None = the PlayerStart of the level.
 VIEWS = {"inicio": None, "sureste": (45.0, -6.0), "oeste": (150.0, -2.0), "norte": (-90.0, -2.0)}
+# Views from their own place: name -> (camera in Unreal cm from the croa centre, point looked at).
+# "cerro": the croa from the north-east, 120 m away and 40 m above the croa, where the defences
+# of today (eastern ditch) and the year-1 trench are.
+PLACED = {"cerro": ((9000.0, -8000.0, 28500.0), (1500.0, 1000.0, 23600.0))}
 # Unreal yaw = compass bearing - 90 (yaw 0 = east, 90 = south).
+
+
+def set_sun(compass_deg, elevation_deg):
+    """Sun at a compass bearing and elevation (preview only; the level keeps its own sun)."""
+    global SUN_PITCH, SUN_YAW
+    SUN_PITCH, SUN_YAW = -elevation_deg, compass_deg + 90.0   # light travels away from the sun
+
+
+def croa_edge(relief, lift_cm=40.0):
+    """Thin pale line on the edge of the croa (tools/render/planta.py), so the castro can be found."""
+    import planta  # noqa: E402 - tools/render
+    import geo  # noqa: E402
+    pts = [geo.ortho_px_to_local(px, py) for px, py in planta.RING]
+    cu = bpy.data.curves.new("borde_croa", "CURVE")
+    cu.dimensions = "3D"
+    cu.bevel_depth = 0.35
+    sp = cu.splines.new("NURBS")
+    sp.points.add(len(pts) - 1)
+    for k, (x, y) in enumerate(pts):
+        z = relief.height_at_cm(x * 100.0, -y * 100.0) + lift_cm
+        sp.points[k].co = (x, y, z / 100.0, 1.0)
+    sp.use_cyclic_u = True
+    sp.order_u = 3
+    m = bpy.data.materials.new("borde")
+    m.use_nodes = True
+    b = m.node_tree.nodes["Principled BSDF"]
+    b.inputs["Base Color"].default_value = (0.85, 0.80, 0.55, 1.0)
+    cu.materials.append(m)
+    ob = bpy.data.objects.new("borde_croa", cu)
+    bpy.context.scene.collection.objects.link(ob)
+    return ob
 
 
 def ue_to_bl(p):
@@ -117,7 +153,13 @@ def setup_world_and_sun():
     return to_sun
 
 
-def camera_ue(relief, yaw_pitch):
+def camera_ue(relief, yaw_pitch, name=None):
+    if name in PLACED:
+        pos, at = PLACED[name]
+        d = [at[k] - pos[k] for k in range(3)]
+        yaw = math.degrees(math.atan2(d[1], d[0]))
+        pitch = math.degrees(math.atan2(d[2], math.hypot(d[0], d[1])))
+        return pos, yaw, pitch
     actor_z = relief.max_height_cm(100.0) + 10.0
     pos = (VIEW_OFFSET_CM[0], VIEW_OFFSET_CM[1], actor_z + VIEW_OFFSET_CM[2])
     if yaw_pitch is None:
@@ -204,12 +246,16 @@ def main():
     ap.add_argument("--vistas", default="inicio,sureste,oeste")
     ap.add_argument("--sin-anillo", action="store_true", help="only the fine relief (as the level is today)")
     ap.add_argument("--sin-niebla", action="store_true")
+    ap.add_argument("--relieve", default="actual", choices=("actual",) + rc.VARIANTS)
+    ap.add_argument("--sol", help="compass bearing,elevation of the sun in degrees (preview only; default: the level's)")
+    ap.add_argument("--exposicion", type=float, default=-1.8)
+    ap.add_argument("--borde-croa", action="store_true", help="draw the edge of the croa as a thin pale line")
     args = ap.parse_args()
     w, h = (int(v) for v in args.res.split("x"))
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
-    relief = rc.Relief()
+    relief = rc.Relief(variant=args.relieve)
     n = relief.n
     verts = [relief.vertex_cm(i, j) for j in range(n) for i in range(n)]
     tris = []
@@ -224,6 +270,10 @@ def main():
         idx = [0 if g == rl.GROUP_LAND else 1 for g in ring.groups]
         mesh_object("SM_Comarca", ring.verts, ring.tris, idx, (ground, sea_material()))
         print("ring: %d vertices, %d triangles" % (len(ring.verts), len(ring.tris)))
+    if args.sol:
+        set_sun(*(float(v) for v in args.sol.split(",")))
+    if args.borde_croa:
+        croa_edge(relief)
     to_sun = setup_world_and_sun()
 
     sc.render.engine = "CYCLES"
@@ -233,11 +283,11 @@ def main():
     sc.render.resolution_x, sc.render.resolution_y = w, h
     sc.render.resolution_percentage = 100
     sc.view_settings.view_transform = "AgX"
-    sc.view_settings.exposure = -1.8
+    sc.view_settings.exposure = args.exposicion
     sc.render.image_settings.file_format = "PNG"
     tmp = args.out + "_tmp.png"
     for name in args.vistas.split(","):
-        pos, yaw, pitch = camera_ue(relief, VIEWS[name])
+        pos, yaw, pitch = camera_ue(relief, VIEWS.get(name), name)
         cam, _ = place_camera(pos, yaw, pitch, w / h)
         sc.render.filepath = tmp
         bpy.ops.render.render(write_still=True)
@@ -251,7 +301,8 @@ def main():
         srgb = np.where(lin <= 0.0031308, lin * 12.92, 1.055 * np.clip(lin, 0, None) ** (1 / 2.4) - 0.055)
         srgb[3::4] = 1.0
         img.pixels[:] = np.clip(srgb, 0, 1).tolist()
-        out = "%s-%s%s.jpg" % (args.out, name, "-sin-anillo" if args.sin_anillo else "")
+        out = "%s-%s%s%s.jpg" % (args.out, name, "-sin-anillo" if args.sin_anillo else "",
+                                 "" if args.relieve == "actual" else "-" + args.relieve)
         img.filepath_raw = out
         img.file_format = "JPEG"
         sc.render.image_settings.file_format = "JPEG"

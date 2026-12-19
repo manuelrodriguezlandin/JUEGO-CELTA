@@ -215,7 +215,27 @@ Opciones del paso 1: `-SinCompilar` (si ya compilaste), `-Modo commandlet` o `-M
 | 2 | Todo negro o quemado | Exposición automática: espera 2 o 3 s. Si sigue, en la consola `` ` `` escribe `show fog` y `show atmosphere` para ver cuál falla y apúntalo |
 | 2 | Cilindros flotando o enterrados | Apunta dónde (croa, anillo de lugares, Alto do Castro) y la línea `rayos:` del paso 1 |
 
-### 3.7 ⏳ La comarca hasta el horizonte: relieve lejano alrededor del recorte (Xoán, 19-12-2026; falta que Antía lo meta en `primera_nivel.py`)
+### 3.7 ✅ La comarca hasta el horizonte: relieve lejano alrededor del recorte (Xoán y Antía, 19-12-2026)
+
+**Probado en el PC el 19-12-2026 a las 16:40.** Breogán lo lanzó desde la nube, con el director aprobando cada orden. Se usó el commit 4fa4dea y una sola orden: `primera.ps1 -SinCompilar -Jugar -Relieve ano1 -Modo commandlet -Minutos 6 -SegundosJuego 60`. Tardó 6,9 min.
+- **`PRIMERA: OK`:**
+  - Relieve del año 1 (sin zanja). La comarca entra como una sola malla de 177 928 triángulos, con las ranuras Tierra y Mar y sin colisión.
+  - Niebla 0,004/0,1. Cámara a −10,7°.
+  - Rayos: la croa sale a 242,55 m y Alto do Castro a 269,80 m, **0 cm de diferencia con la malla**.
+  - La causa del fallo anterior (−5,4 m) era **Nanite**, que la 5.9 enciende al importar. Con Nanite, la colisión se construye sobre una malla simplificada. Ahora se quita antes de poner la colisión.
+- **`JUEGO: OK`:** la fundación tarda 168 ms y no hay errores de `LogGalSim`. En 1 800 fotogramas:
+
+  | | Media | p95 |
+  |---|---|---|
+  | Fotograma | **4,55 ms** (≈ 220 FPS) | 4,91 ms |
+  | Hilo de juego | 2,02 ms | — |
+  | Render | 5,65 ms | — |
+  | GPU | 3,65 ms | 4,00 ms |
+
+  En pantalla, 74 llamadas de dibujo y 4,1 M de primitivas. La comarca y el relieve sin Nanite suman unos 0,15 ms frente a §3.6.
+- **Captura:** `game\Saved\Capturas\primera_juego.png`. Se ven los montes de la comarca hasta el horizonte; la franja azul ha desaparecido. El texto de pantalla dice «Castrolandín 300 a. C. (relieve del año 1, reconstrucción)».
+- **Antes de la prueba** se recompiló el núcleo para Unreal (preset `unreal`, 0,9 min) con el CMake de Visual Studio: `C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe`, porque `cmake` no está en el PATH.
+
 
 Arregla la franja azul de §3.6: fuera del recorte de 2 × 2 km no había suelo. Rama `claude/relieve-lejano`.
 - **La malla `SM_Comarca`** (`tools/unreal/relieve_lejano.py`, solo biblioteca estándar, como el fino): anillos cuadrados alrededor del recorte, cada uno con el doble de paso que el de dentro: 28 m junto al recorte, después 56, 112, 224, 448, 896 y 1 792 m, hasta ±62,7 km. **90 112 vértices y 177 928 triángulos** (tope 200 000), OBJ de unos 10 MB que se genera en cada PC (no se sube).
@@ -233,8 +253,66 @@ Arregla la franja azul de §3.6: fuera del recorte de 2 × 2 km no había suelo.
 5. Niebla (`ExponentialHeightFog`, el mismo actor a Z 15 000): `fog_density` **0,004** (hoy 0,02 por defecto, demasiado espesa para 60 km), `fog_height_falloff` **0,1** (0,2: más neblina en los valles que en los altos, pero sin cortar), `start_distance` 0, `fog_max_opacity` 1, color de dispersión el gris del cielo en el horizonte (empezar por lineal 0,45 / 0,50 / 0,55 y ajustarlo a ojo hasta que las sierras lejanas se fundan sin banda clara ni oscura), dispersión hacia el sol con exponente 8 desde 2 000 m (`directional_inscattering_start_distance` 200 000) y un color cálido suave. En la vista previa da un 10–18 % de niebla a 2 km, 30–36 % a 5 km, 52 % a 10 km y 90 % a 25 km: un día claro de Galicia con algo de humedad. Si queda corta, antes que más densidad, subir la dispersión de Mie de la `SkyAtmosphere` (de 0,004 a 0,01), que da la bruma azulada por distancia.
 6. La línea del veredicto suma `comarca N triangulos`. Coste: unos 3 s de Python y una importación más.
 
-**En el PC, cuando Antía lo integre:** `powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1 -SinCompilar` y el juego como en §3.6. **Qué buscar:** suelo hasta el horizonte en todas direcciones, sin franja azul ni rendija en el borde del recorte (a 1–1,8 km de la croa); al oeste-suroeste, el valle del Umia hasta la ría y el mar, casi borrados por la bruma; al sureste, los montes de 450–600 m a 2–4 km cerrando la vista. Medir el CSV otra vez: la comarca no debería sumar más de 0,3 ms.
+**Integrado por Antía (19-12, rama `claude/unreal-comarca`), probado solo con el Unreal falso de la nube:**
+- `primera_nivel.py` escribe `SM_Comarca.obj` con la convención que acaba de confirmar el relieve fino y lo importa **una vez** como `/Game/Terreno/Relieve/SM_Comarca`; comprueba que sus límites son los del anillo (±50 cm) y, si no, el veredicto es ERROR, pero el nivel se guarda igual con el relieve fino.
+- Ranuras: la que se llama `Mar` (o `Mar_1`, `M_Mar`…) recibe `M_Mar` (nuevo: color lineal 0,02 / 0,035 / 0,045, rugosidad 0,25, a dos caras); las demás, `M_Relieve`. Si el importador da nombres genéricos, la segunda es el mar (el OBJ escribe primero la tierra); si da una sola ranura, todo con `M_Relieve` y lo dice el veredicto.
+- Actor `Lethes_Relieve_Comarca` **sin colisión** (componente y perfil `NoCollision`; el recurso, sin colisión compleja).
+- Niebla de Xoán: densidad 0,004, caída con la altura 0,1, inicio 0, opacidad máxima 1, dispersión gris 0,45 / 0,50 / 0,55, hacia el sol exponente 8 desde 2 km con un cálido suave (0,25 / 0,20 / 0,13). Los nombres de 5.x y los viejos (`…_luminance` y `…_color`), los dos probados.
+- **Cámara de inicio:** 212 m al noroeste de la croa y 40 m por encima, mirando a la croa: **10,7° hacia abajo** (antes, 31°), así que el horizonte entra en el primer fotograma; el rayo hasta la croa pasa al menos 12 m por encima del suelo (medido con el MDT05). Lo hacen a la vez el `PlayerStart` y el `GalSimTestActor` (`ViewerOffsetCm`, nuevo).
+- **El relieve de hoy (condición de Iria, `demo-unreal.md` §12, R1–R2):** el texto de pantalla dice ahora «Castrolandin 300 a. C. **(relieve actual)**, dia …», porque el relieve fino es el MDT05 de hoy, con el parapeto y los fosos acabados y las pistas modernas. Es la propiedad `ReliefNote` del actor: cuando llegue el relieve del año 1, se vacía. Cada captura que se enseñe lleva además en el pie «relieve actual (MDT05), no el del 300 a. C.».
+- `primera.ps1 -Jugar`: tras el OK abre el juego, mide 1 800 fotogramas, hace la captura con el texto de pantalla a los 20 s de la fundación y **se cierra solo** a los 120 s (`-LethesCaptura` y `-LethesSalir`, nuevos en el actor), y escribe medias y p95 del CSV. Así toda la sesión es una sola orden.
 
+**En el PC: una sola orden** (PowerShell, en `C:\Users\javie\Desktop\Lethes`, tras `git pull` de la rama o de `main`; compila porque cambia el `GalSimTestActor`; 10–25 minutos):
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1 -Jugar
+```
+Si ya está compilado: añade `-SinCompilar`. Para mirar más tiempo antes de que se cierre: `-SegundosJuego 300`.
+
+**Qué buscar:**
+- La línea verde `PRIMERA: OK … colision compleja; comarca 177928 triangulos (ranuras Tierra/Mar, mar en 1; sin colision); niebla 0.004/0.1; camara -10.7 grados; GalSimTestActor en Z 24476 cm …`.
+- Después, `Mapa: Primera; fundacion: founding created in … ms; errores de LogGalSim: 0`, las cuatro líneas `FrameTime`, `GameThreadTime`, `RenderThreadTime` y `GPUTime` con media y p95 y `JUEGO: OK`. La comarca no debería sumar más de 0,3 ms al fotograma de §3.6 (4,40 ms de media, 4,71 de p95).
+- La captura `game\Saved\Capturas\primera_juego.png`: suelo hasta el horizonte en todas direcciones, sin franja azul ni rendija en el borde del recorte (a 1–1,8 km de la croa); al oeste-suroeste, el valle del Umia hasta la ría y el mar, casi borrados por la bruma; al sureste, los montes de 450–600 m a 2–4 km; y arriba, el texto con «(relieve actual)».
+
+**Si falla:**
+| Síntoma | Qué hacer |
+|---|---|
+| `PRIMERA: ERROR comarca: the import does not have the bounds of the ring` | El importador movió el pivote del anillo. Mándame las dos líneas `comarca: … bounds` del registro |
+| `comarca … (una ranura (mar con M_Relieve); …)` | Sale OK; el mar se ve verde a lo lejos. Mándame la línea `comarca: material slots` y lo arreglo con `sea_group=False` o con otro material |
+| `niebla A MEDIAS (n de 8)` o `niebla POR DEFECTO` | Sale OK; mándame las líneas `fog: cannot set …` (cambió el nombre de alguna propiedad en la 5.9) |
+| Franja oscura o rendija en el borde del recorte | Apunta en qué dirección; la costura es exacta en el archivo, así que sería del importador (soldar vértices) |
+| `JUEGO: ERROR` con `Mapa: NO ES Primera` | El mapa por defecto cambió: repite con el paso 2 de §3.6 a mano |
+| Sin CSV o sin captura | Apunta los FPS que se vieron en pantalla; repite con `-SinCompilar -SegundosJuego 300` |
+| La cámara mira al cielo o se mete en el monte | Apunta lo que se ve; el ángulo sale de `ViewerOffsetCm` del actor |
+
+**Prueba en el PC del 19-12 (cfac934, `-Relieve ano1`): ERROR, y arreglo de Antía (rama `claude/unreal-comarca-arreglo`).**
+- **Lo que pasó:** el relieve fino se importó bien a la primera, pero el veredicto fue ERROR por dos cosas:
+  - la comarca salió partida en dos mallas, `Tierra` y `Mar`, y el script solo miró `Tierra`;
+  - los rayos chocaron 5,4 m por debajo del relieve en la croa y 3 m en Alto do Castro.
+- **Causa de las dos mallas (confirmada):** el importador de la 5.9 hace una malla por cada grupo `g` del OBJ. Los límites de `Tierra` del registro son, al centímetro, los de los triángulos de tierra del anillo (Z mínima −42 018 cm); lo más bajo (−52 188 cm) es el mar. El Unreal falso de la nube reproduce el registro del PC byte a byte (10 708 052 bytes, mismos límites).
+- **Causa de los rayos (probable, por confirmar en el PC):**
+  - No es la comarca: con el ERROR de los límites su actor no llegó a ponerse, y el anillo tiene el hueco (0 triángulos sobre la croa y sobre Alto do Castro).
+  - El rayo dio, por tanto, en la colisión del propio relieve fino, que no coincide con su malla. Ya pasaba en la prueba de §3.6: +92 cm entonces y −540 cm ahora.
+  - Lo más probable es Nanite, que la 5.9 enciende al importar: con Nanite, la colisión compleja se hace con la malla simplificada de respaldo, que rebaja las cimas.
+- **Arreglo:**
+  - El OBJ de la comarca ya no lleva grupos `g`, solo `usemtl`: una sola malla con dos ranuras.
+  - Si aun así sale partida, se usan todas las mallas: cada una con su actor sin colisión, `Mar` entera con `M_Mar`, y los límites se comprueban sobre la unión.
+  - Nanite apagado en `SM_Castrolandin` y en la comarca, antes de poner la colisión.
+  - Cada rayo dice en el registro qué actor, componente y malla tocó.
+  - Si la comarca conserva la colisión, el veredicto es ERROR.
+- **Probado con el Unreal falso**, ampliado con lo del PC (mallas por `g` o por `usemtl`, Nanite encendido de serie con la colisión 5,4 m más baja, Nanite que no se deja apagar, una malla vieja con colisión debajo, el anillo sin hueco y la colisión que no se quita). Resultados:
+  - el código viejo da el ERROR del PC;
+  - el nuevo da OK en todos los casos salvo dos, que dan ERROR y dicen por qué: Nanite que no se apaga y colisión que no se quita.
+
+**En el PC: una sola orden** (PowerShell, en `C:\Users\javie\Desktop\Lethes`, con la rama `claude/unreal-comarca-arreglo` ya bajada; solo cambia Python, así que no compila; unos 6 minutos):
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1 -SinCompilar -Jugar -Relieve ano1 -Modo commandlet -Minutos 6 -SegundosJuego 60
+```
+**Qué buscar** en `game\Saved\Logs\Primera_commandlet.log`:
+- `Primera: SM_Castrolandin: Nanite ON after the import`. Si dice `off`, Nanite no era la causa: entonces mira la línea de los rayos.
+- `Primera: comarca: 1 mesh(es), bounds …, expected …`, con las dos ternas iguales; o bien `2 mesh(es)`, si el importador también parte por `usemtl` (vale igual).
+- `Primera: castrolandin: ray … (diff …), hit Lethes_Relieve_Castrolandin / … / SM_Castrolandin`, con la diferencia por debajo de 100 cm. Si el rayo da en otro actor, su nombre dice cuál sobra.
+- La línea verde, `PRIMERA: OK … colision compleja (Nanite quitado); comarca 177928 triangulos (ranuras Tierra/Mar, mar en 1; sin colision) …`, y después `JUEGO: OK` con el tiempo de fotograma. Sin Nanite, el relieve fino son 510 000 triángulos normales; en §3.6 el fotograma era de 4,40 ms. Si sube más de 1 ms, apúntalo.
+- En `/Game/Terreno/Relieve` quedan `Tierra` y `Mar` de esta prueba. No estorban (ningún actor los usa) y se pueden borrar a mano cuando se quiera.
 
 ### 3.8 ⏳ Que el PC no pida permiso por cada orden del estudio (el director, 2 minutos; 19-12-2026)
 El director dio permiso para todo el 19-12 («os doy todos los permisos, no necesitáis que apruebe nada»). El PC no deja que la sesión de la nube cambie sus ajustes de Claude Code, así que este archivo tiene que crearlo el director en el PC:
@@ -265,6 +343,23 @@ Con este archivo, el estudio puede ejecutar cualquier orden en la carpeta Lethes
 - **Decisión:** se deja así. El estudio junta el trabajo de cada sesión de PC en pocos scripts y avisa antes al director. Si una versión nueva de Claude lo cambia, se vuelve a probar.
 
 **Que el PC no se suspenda:** hecho por el estudio el 19-12 con `powercfg /change standby-timeout-ac 0`: enchufado ya no se suspende nunca (antes, a los 15 min). La pantalla se sigue apagando a los 5 min, y eso no para el PC. Para volver a lo de antes: `powercfg /change standby-timeout-ac 15`. Sí hay que dejar abierta la aplicación de Claude con Remote Control.
+
+### 3.9 ✅ El relieve del año 1 en `Primera` (probado el 19-12 con §3.7) (Xoán, 19-12-2026; rama `claude/relieve-ano-1`; la misma orden de §3.7 con una opción)
+
+Condición de Iria para U1 (`demo-unreal.md` §12, R1 y R2): el relieve fino es el de hoy, con las defensas acabadas y las pistas modernas. `tools/unreal/relieve_ano1.py` escribe la versión del 300 a. C. como una diferencia sobre el mapa de alturas (`game/Content/Terreno/castrolandin_1009_ano1.png`, 108 KB): la hondonada del este (probablemente el pequeño foso de Ayán), el hombro del parapeto y el rellano del sur rellenados y las pistas suavizadas, **sin zanja** (revisión de Iria del 19-12: el recinto es la obra del capítulo 4; la zanja, solo con `--zanja`). Todo es reconstrucción: `docs/arte/relieve-ano-1.md`. El borde del recorte no cambia, así que la comarca sigue cosida.
+
+**Hecho y probado con el Unreal falso de la nube:**
+- `primera_nivel.py` lee la variable `LETHES_RELIEVE` (`actual` por defecto, o `ano1`; otro valor da ERROR), construye `SM_Castrolandin` con ese relieve y pone en el `ReliefNote` del actor «relieve actual» o «relieve del año 1, reconstrucción» (no hace falta compilar: es una propiedad que ya existe). La línea del veredicto dice qué relieve lleva: `PRIMERA: OK … relieve ano1, 505 x 505 …`.
+- `primera.ps1 -Relieve ano1` pone esa variable. Sin la opción, todo sigue como en §3.7.
+- La malla conserva su nombre: el nivel lleva el relieve de la última vez que se construyó.
+
+**En el PC** (PowerShell, en `C:\Users\javie\Desktop\Lethes`, tras `git pull` de la rama):
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1 -SinCompilar -Relieve ano1 -Jugar
+```
+**Qué buscar:** la línea verde con `relieve ano1`; en la captura, el texto «Castrolandin 300 a. C. (relieve del año 1, reconstrucción)». Desde la cámara de inicio el cambio casi no se ve (está al este, detrás de la croa). Para comparar, la misma orden con `-Relieve actual`.
+
+**Para Antía (propuesta, no hecha):** si U1 necesita los dos relieves a la vez (por ejemplo, para un botón de «antes y ahora» del códice), dos recursos, `SM_Castrolandin` y `SM_Castrolandin_Ano1`, en lugar de sustituir el mismo. Para el capítulo 4, una pieza propia para la zanja abierta: con vértices cada 4 m se lee como un bulto.
 
 ## 4. 💤 Leer fuentes que la nube no puede abrir (para una sesión de Claude Code en el PC)
 
