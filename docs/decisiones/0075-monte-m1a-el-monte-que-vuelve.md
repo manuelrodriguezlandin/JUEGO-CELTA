@@ -56,3 +56,5 @@
 - **MV17, peor año 75 %:** con pocas cabras (menos de unas 17 en el castro) el monte del castro no tiene el freno de la etapa 1 y se queda en la 2 (pasto 0,75). La media no lo nota (99 %); si molesta, §10.10 (`pasto_etapa_2` a 0,85).
 - **Coger campo puede costar comida:** una casa sin campo «siembra como hoy», pero la que coge el 1 de octubre un campo en etapa 2–3 no siembra el cereal de invierno (24 de octubre) hasta rozarlo desde noviembre. Hoy casi no pasa (las 8 casas fundadoras cogen los 8 campos), pero castiga coger campo frente a no tenerlo.
 - **El freno** (decisión 1) y la frase nueva del trozo que llega a la etapa 2 («En {sitio}, el trozo {trozo} se cierra de tojo: el ganado encuentra menos pasto.»), que no estaba en §10.11.6 (→ Iria).
+
+**Revisión histórica (Iria, 2026-12-19):** visto bueno, sin anacronismos en `monte`, «el sitio:» ni la frase del trozo en etapa 2 (tojo, zarza, rozar, senda tapada: vocabulario de monte atlántico); queda pendiente para Antía juntar las sendas del mismo día en una línea (tablón).
