@@ -758,7 +758,7 @@ Tandas: **corta**, 200 × 10 años, y **pares**, las mismas semillas con *roga* 
 6. **La comida del mediodía** en la casa de la obra: sin decir qué se come; ¿algo que no debamos afirmar?
 7. **Palabras** (P1117): «echar una mano», «ir a lo de los de…», «días», «medio día», «nos deben», «estamos en paz»; y si «jornada» vale en la voz del organizador.
 8. **Frases** del parte (§14.7), de Una vida (§14.8: la petición, las tres respuestas, «díselo», «Mañana voy a echar una mano…», las gracias de una *roga* y «Ya estamos en paz.»).
-9. **El códice:** entrada «Ayudarse entre vecinos» (`cooperacion-y-conflicto.md` §4, punto 4) con la *roga* en las obras, el plato a cargo de quien recibe y la advertencia de que es analogía de 1909.
+9. **El códice:** entrada «Ayudarse entre vecinos» (`cooperacion-y-conflicto.md`, «Implicaciones para el juego», punto 4) con la *roga* en las obras, el plato a cargo de quien recibe y la advertencia de que es analogía de 1909.
 
 ### 14.14 Riesgos
 
