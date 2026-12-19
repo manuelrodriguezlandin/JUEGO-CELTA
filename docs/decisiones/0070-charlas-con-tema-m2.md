@@ -122,3 +122,31 @@ Con lo medido (0,46 charlas con tema al día) la oferta no llega. Decisión de d
 
   Las estimaciones de Roi (7e 180–230, ≈ 190 correcciones) estaban hechas sobre 20 semillas: sus «hoy» (107 reproches, 345 franjas, 191 con otra tarea) son las cifras de 20 semillas. Con 20 semillas salen 241 7e y 215 correcciones, y con 40, el doble. CT22 da el 100 % y no el 95 %: la agenda no cambia el plan de la persona llevada después de que la vida lo lea. CT12 sigue sin juzgar, con las mismas siete condiciones de antes.
 - **Coste:** la vida, mediana de 5 pases intercalados de 10 años: 206,1 ns por persona-día antes y 201,3 después (otra tanda: 195,5 y 194,4; la diferencia es ruido de la máquina, no sube; tope de P966: +5 ns). Es una comparación por compromiso que vence hoy. Las huellas de oro no cambian.
+
+## CT24 y las frases de Iria de §12.11 (Antía, 18-12-2026; rama `claude/pequenas-1812`)
+
+- **Frases (§12.11, revisión de Iria):** `charla.json` regenerado (52 plantillas); las condiciones nuevas (`de_la_casa`, `ajena`, `ajena_de_oidas`, pareja `despues`) ya las entendía el núcleo. `validar_datos.py` y ctest pasan.
+- **CT24 (P969):** en `galsim_life_criteria --charla`, ≤ 1 reproche 7e por persona llevada y semana y media ≤ 8 por partida y año. Con 40 semillas × 2 años: 507 7e, media **6,34** por partida y año (cumple), pero **36 semanas** de una persona llevada con más de uno (la peor, 3): **no cumple** el tope semanal. Según P969, se espaciaría por persona y semana; no está hecho (encargo solo del criterio): lo decide Roi.
+
+
+## CT24: el 7e espaciado por persona y semana (Antía, 18-12-2026; rama `claude/ct24-espaciar`; P969)
+
+- **Qué:** en `draw_talk` (`life_talk.cpp`), si en los últimos 7 días (`kNeglectedSpacingDays`, hoy incluido) ya se le dijo a la persona llevada un 7e (suceso 33 `kTalk` sobre ella con la plantilla `tarea_dejada`), ningún hecho de tarea dejada entra en el sorteo. Sin estado nuevo: se lee del registro, como las demás frecuencias de Una vida. Dos 7e quedan siempre a 7 días o más, así que nunca hay dos en una misma semana.
+- **El reproche que no sale no se pierde de cualquier manera:** el hecho sigue vivo y espera, sin coste (el único coste de un 7e es la respuesta 3, −2, y sin decirlo no hay respuesta). Si al acabar la semana aún se puede contar (P955: hasta 6 días, «el otro día»), puede salir; mientras, P955 sigue juntando la racha en él. Si caduca, se queda sin decir y sin coste. Elegido frente a «no se dice pero cuesta igual»: cobrar una riña que el jugador no ha oído es lo mismo que P961 quiso evitar.
+- **P961 y P966 siguen igual:** el hecho solo nace por la tarea avisada (o corregida al alba); el espaciado solo filtra cuándo se dice.
+- **Cifras (`galsim_life_criteria --semillas 40 --anios 2 --charla`; R2 sin `--charla`):**
+
+  | Criterio | Antes | Después | Umbral |
+  |---|---|---|---|
+  | CT24 semanas con más de un 7e (la peor) | 36 (3) | **0 (1)** | ≤ 1 |
+  | CT24 media por partida y año | 6,34 | 5,67 | ≤ 8 |
+  | 7e dichos | 507 | 454 | |
+  | CT16 | 0 | 0 | 0 |
+  | CT22 | 100 % (788) | 100 % (791) | ≥ 95 % |
+  | CT23 | 0 de 491 | 0 de 491 | 0 |
+  | CH4 | 1,66 | 1,65 | 1,5–4 |
+  | CH12 media (verano, invierno) | 2,08 (2,68; 2,56) | 2,09 (2,68; 2,56) | ≤ 2,2 (≤ 2,8) |
+  | R2 | 1,60 | 1,60 | ≥ 1,5 |
+
+  Salen 53 7e menos: los retenidos que caducaron antes de poder decirse, más el cambio del sorteo. CH4 y CH12 se mueven una centésima (ruido de un sorteo distinto).
+- **Coste:** `galsim_bench --fundacion --vida --perfil`, dos pases intercalados: la vida 209,6 y 210,5 ns por persona-día antes, 207,7 y 209,3 después (dentro de ±5 ns; la lectura del registro solo se hace si hay algún 7e pendiente). Las huellas de oro no cambian.

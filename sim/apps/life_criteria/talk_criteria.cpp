@@ -29,6 +29,7 @@
 //   CT22 (P966) slots left with a warning whose task left is the one warned of (after the dawn
 //        correction) >= 95 %
 //   CT23 (P966) promises whose task of her house changed by their day without the dawn line: 0
+//   CT24 (P969) 7e reproaches: <= 1 per led person and week; mean <= 8 per game and year
 //   --sin-ritmo: without P948 and P949 (the before of §12.9).
 
 #include <algorithm>
@@ -112,6 +113,8 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
     // the dawn line, of all changes to a task), the dawn corrections and their cuts.
     std::int64_t ct22_left = 0, ct22_same = 0, ct23 = 0, ct23_changed = 0, rewarned = 0, rewarned_dropped = 0, dawn_cuts = 0,
                  dawn_cut_days = 0;
+    // P969: CT24, the 7e reproaches per led person and week (worst week, weeks over one).
+    std::int64_t ct24_max_week = 0, ct24_weeks_over = 0;
     FoundingOptions options;
     options.mode = play_mode::kLife;
     for (int seed = 1; seed <= seeds; ++seed) {
@@ -166,6 +169,7 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
         std::int64_t year_total = 0;
         bool year_harvest_rain = false, year_storm = false;  // P967
         const std::int64_t first = w.days_elapsed();
+        std::map<std::pair<PersonId, std::int64_t>, std::int64_t> reproach_week;  // CT24: (led, week) -> 7e
         for (std::int64_t d = 0; d < years * kDaysPerYear; ++d) {
             if (random && life.led() != kNobody) {
                 for (int n = 0; n < 3; ++n) {
@@ -266,6 +270,7 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
                 if (l.evening && l.topic == talk_topic::kWork) ++work_topic_evening;
                 if (l.fact.source == talk_source::kNeglected) {
                     ++reproach_7e;
+                    ++reproach_week[{life.led(), d / 7}];
                     const auto slot = static_cast<std::uint8_t>(static_cast<std::uint64_t>(l.fact.value) >> 32);
                     // CT16 (P961): a reproach for a slot of a promise kept that day without a warning kept.
                     for (const auto& [day, sw] : kept_warned) {
@@ -442,6 +447,10 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
             }
         }
         w.set_observer(nullptr);
+        for (const auto& [lw, n] : reproach_week) {
+            ct24_max_week = std::max(ct24_max_week, n);
+            ct24_weeks_over += n > 1 ? 1 : 0;
+        }
         const LifeSystem::TalkFunnel& f = life.talk_funnel();
         for (std::size_t k = 0; k < talk_source::kSources; ++k) {
             funnel_created[k] += f.created[k];
@@ -571,7 +580,11 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
                 " 7e dichos %lld\n",
                 static_cast<long long>(rewarned), static_cast<long long>(rewarned_dropped), static_cast<long long>(dawn_cuts),
                 static_cast<long long>(dawn_cut_days), static_cast<long long>(reproach_7e));
-    const bool rhythm_ok = ct22_ok && ct23 == 0 && ch12_ok && ct21 <= 0.45 && ct16 == 0 && ct17a == 0 && ct17b == 0 && ct18_ok && ct19 == 0 && ct20 == 0 && ct20_default == 0;
+    const double ct24_year = seeds > 0 && years > 0 ? static_cast<double>(reproach_7e) / (static_cast<double>(seeds) * years) : 0.0;
+    const bool ct24_ok = ct24_max_week <= 1 && ct24_year <= 8.0;
+    std::printf("CT24 reproches 7e: semanas de una persona llevada con más de uno %lld (la peor, %lld; <= 1); media %.2f por partida y año (<= 8, P969) %s\n",
+                static_cast<long long>(ct24_weeks_over), static_cast<long long>(ct24_max_week), ct24_year, ct24_ok ? "CUMPLE" : "NO CUMPLE");
+    const bool rhythm_ok = ct24_ok && ct22_ok && ct23 == 0 && ch12_ok && ct21 <= 0.45 && ct16 == 0 && ct17a == 0 && ct17b == 0 && ct18_ok && ct19 == 0 && ct20 == 0 && ct20_default == 0;
     const std::int64_t food_n = food[0] + food[1] + food[2];
     const std::int64_t work_n = work[0] + work[1] + work[2];
     std::printf("CT13 bellota buena %.0f %% / mala %.0f %% de %lld años (25-40 / 20-35); comida bien %.0f / justa %.0f / no llega %.0f %% (>= 5 cada una);"
@@ -580,7 +593,7 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
                 pct(food[1], food_n), pct(food[2], food_n), pct(work[0], work_n), pct(work[1], work_n), pct(work[2], work_n),
                 pct(character[0], people), pct(character[1], people), pct(character[2], people), pct(character[3], people));
     const bool all = ch1_ok && ch2_ok && ch3_ok && ch4_ok && ct7_ok && ct8_ok && ct9 == 0 && ct14 == 0 && ct15_ok && rhythm_ok;
-    std::printf("%s CH1-CH4, CH12, CT7-CT9, CT14-CT23 (CT12 y CT13 se enseñan sin juzgar: sin datos de M2b; CH12b, sin juzgar)%s\n",
+    std::printf("%s CH1-CH4, CH12, CT7-CT9, CT14-CT24 (CT12 y CT13 se enseñan sin juzgar: sin datos de M2b; CH12b, sin juzgar)%s\n",
                 all ? "CUMPLE" : "NO CUMPLE", rhythm ? "" : " [sin P948 ni P949]");
     return check && !all ? 1 : 0;
 }

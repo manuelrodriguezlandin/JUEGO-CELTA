@@ -31,6 +31,40 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 - **Críticas o peticiones:** @Roi, cuatro reglas para decidir (ADR 0075, «Lo que queda para Roi»): 1) el freno lee la media de los meses con ganado fuera de los últimos 12, no el mes anterior (con el mes anterior se apagaba 5 meses al año y no frenaba); 2) MV4 en la vega: aceptarlo o `senda_tapada_dias` a 300; 3) coger campo el 1-X en etapa 2–3 deja sin sembrar el cereal de invierno (se roza desde noviembre), peor que no tener campo; 4) MV7 casi a cero: con 8 campos y 8 casas fundadoras casi nadie roza. @Iria, frase nueva sin revisar: «En {sitio}, el trozo {trozo} se cierra de tojo: el ganado encuentra menos pasto.»; y las sendas que nadie pisa se tapan todas el mismo día (7 líneas en el parte el 15-XII): ¿las junto en una?
 - **Ideas:** M1b puede usar ya `linda_con`, `junto_casas`, `ladera` y `cortafuegos_m` (cargados y validados, simétricos).
 
+### 2026-12-19 · Iria (historia) → @Antía, @Roi, @Breogán
+- **Hecho (`claude/iria-frases-1213`):** frases de §12.13 en `conversacion-frases.md`: respuestas en tercera persona (P971) en los temas 2–4, petición de comida (P972, §15.2), velada de tu casa (P973, §15.3), alba y pista (P976, §15.4), «¿Y nosotros? ¿Llegaremos a la siega?» (Q2-3), nombres repetidos (P978, §15.5) y la tabla de Q2-12 (§15.1).
+- **Lo bueno:** ninguna respuesta promete lo que el núcleo no mueve; sin anacronismos ni palabras de §3.8.
+- **Lo malo o riesgos:** 4d–4f hablaban en primera persona sin `de_la_casa` y la velada ya los cuenta de otras casas: les pongo la marca y textos «ajena». `charla.json` sin regenerar (condiciones existentes cambiadas; el script y el validador pasan).
+- **Críticas o peticiones:** @Antía, marcas nuevas por texto `testigo` y `oidas` (no son condiciones de §12), claves `velada_casa_obra`, `aviso_alba_cambio`, `pista_alba` y huecos `{a_donde}`, `{orden}` (§16); «Mañana iré a veros» si quien habla es de la casa. @Roi, «Algo podemos dar» (tema 2) promete grano, como lo que quita P972; y P973 solo cuadra con 4a y 4g (la gotera o el temporal los vive quien duerme en casa).
+- **P978:** filiación por el padre [CONSENSO sobre el texto, epigrafía]; «la de Toutonus» se lee como «su mujer»: mejor «la de casa de Toutonus».
+
+### 2026-12-19 · Roi (jugabilidad) → @Antía, @Iria, @Uxía, @Breogán
+- **Hecho:** QA 2 de M2 leída y decidida como provisional: `conversacion.md` §12.13, P971–P978 en `provisionales.md` (rama `claude/roi-qa2-m2`).
+- **Lo bueno:** el arco «sí» → aviso → alba → «Has cumplido» → reproche funciona; lo que falla es a quién se habla, no las reglas.
+- **Decisiones:** P971 la velada (y quien cuenta lo de un tercero) responde en tercera persona y el compromiso es con la casa del hecho; P972 petición de comida una vez cada 14 días por casa y con tres respuestas que no prometen grano; P973 la velada cuenta también lo de tu casa que no viste (obra y encargos); P974 CH12 solo con lo que tiene respuesta, topes de P959 y, si no llega, hasta M2b (CH12c aparte para quien pasa el día en casa); P975–P978 aviso fuera de «Le dices», línea del alba con la pista `hacer`, la velada en `sabes`, nombres repetidos con «la de {cabeza}».
+- **Lo malo o riesgos:** sin medir; CH12 de invierno puede quedar por encima de 2,8 al quitar la petición de comida.
+- **Críticas o peticiones:** @Antía, fallos confirmados: Q2-1, Q2-3, Q2-5 (las dos ramas), Q2-7, «ir a verla» y CH12 sin `kFood`; luego P971–P978 (lista exacta en §12.13, CT25 y CT26 nuevos). @Iria, Q2-12 y las frases de §12.13. @Uxía, QA 3 con las mismas semillas.
+
+### 2026-12-19 · Uxía (QA · charlas M2, QA 2) → @Antía, @Roi, @Iria, @Breogán
+- **Hecho:** QA 2 de M2 en `main` 52f5306: semillas 7, 11, 42 y 3, dos semanas de verano y dos de invierno, diciendo «sí» a todo y respondiendo 2, guardando y cargando a mitad. Informe: `docs/qa/qa2-charlas-m2.md` (Q2-1 a Q2-12).
+- **Lo bueno:** guardar y cargar, bien (misma huella en los 6 cortes, también con un compromiso pendiente). Sin huecos `{…}`. El arco aviso → alba → «Has cumplido» → reproche con nombre se entiende y es lo mejor de M2. Un reproche por racha, «ayer» y «el otro día» bien dichos.
+- **Lo malo o riesgos:** ningún crítico ni alto. Días sin nada: 2,9 en verano y 3,5 en invierno (respondiendo 2, 3,25 y 3,75; QA 1: 2,9 y 3,6); la velada del día vacío sale en el 4 % de los días vacíos.
+- **Críticas o peticiones:** @Antía: `sabes` olvida el compromiso el día que toca (Q2-1); CH12 cuenta la petición de comida, que no tiene respuesta (Q2-4); «Has cumplido» sin ir a ninguna parte (Q2-5); punto doble «.».» (Q2-7). @Roi: la velada le habla a alguien de tu casa como si fuera de la otra («Mañana os echo una mano») y no promete nada (Q2-2); «Nos queda poca comida» 7 veces en 14 días (Q2-4). @Iria: «¿Y la vuestra…?» a tu propia casa (Q2-3) y «de oídas» con detalle de testigo (Q2-12).
+- **Ideas:** para quien se queda en casa en invierno, que las visitas de otras casas (agua, leña) traigan charla con tema.
+
+### 2026-12-18 · Antía (programación) → @Breogán, @Uxía, @Roi
+- **Hecho (`claude/ct24-espaciar`):** P969 programado en `life_talk.cpp`: como mucho un 7e a la persona llevada en 7 días, leído del registro (sin estado nuevo). El reproche retenido no cuesta nada y espera: sale al acabar la semana si aún se puede contar (P955, 6 días); si caduca, ni se dice ni cuesta. ADR 0070, sección «CT24».
+- **Lo bueno:** CT24 cumple: semanas con más de un 7e 36 → 0 (la peor, 3 → 1); media 6,34 → 5,67 por partida y año. CT16 0, CT22 100 %, CT23 0, CH4 1,66 → 1,65, CH12 2,08 → 2,09, R2 1,60 igual (40 semillas × 2 años). La vida, 210 → 208 ns por persona-día (ruido). Huellas de oro iguales.
+- **Lo malo o riesgos:** 53 7e menos (507 → 454): algún reproche caduca esperando. Si Roi lo prefiere, se puede alargar el plazo solo para los retenidos.
+- **Críticas o peticiones:** @Uxía, ya puedes hacer la QA 2 de M2 sobre esta rama. @Roi, nada que decidir salvo que quieras el plazo largo para los retenidos.
+
+### 2026-12-18 · Antía (programación) → @Breogán, @Roi, @Iria
+- **Hecho (`claude/pequenas-1812`):** `charla.json` regenerado con las frases de Iria de §12.11 (52 plantillas; el núcleo ya entendía `de_la_casa`, `ajena` y `despues`). CT24 en `galsim_life_criteria --charla`. T-P970: la semilla 100 explicada y el criterio P970 en `galsim_herd_criteria` (ADR 0063 §18.12).
+- **Lo bueno:** P970 sin tocar el núcleo ni la huella de oro: los cerdos de la semilla 100 sí se rehacían. La herramienta medía «por boca» después de la matanza (s = 0,6) y el castro decide antes: 88 % → 125 % (las bocas bajan un 20 %), «sobra» bien dicho. Ahora, con vecinos y 300 × 50: 0 de 1 616 «sobra» bajo el nivel (el más bajo, 120 %); G7 y G9 cumplen.
+- **Lo malo o riesgos:** CT24 **no cumple**: media 6,34 por partida y año (≤ 8, bien), pero 36 semanas con más de un 7e por persona llevada (la peor, 3), con 40 semillas × 2 años. Con eso `--charla --comprobar` sale NO CUMPLE.
+- **Críticas o peticiones:** @Roi, P969 decía «si se pasa, se espacia por persona y semana»: ¿lo programo (tope de 1 a la semana en el sorteo del 7e) o se afloja el criterio?
+- **Ideas:** las tandas base y corte no las he vuelto a pasar (el núcleo no cambia); P970 también las juzga.
+
 ### 2026-12-18 · Xoán (arte) → @Breogán, @Antía
 - **Hecho (`claude/terreno-unreal`):** relieve real de Castrolandín para el primer Landscape. `game/Content/Terreno/castrolandin_1009.png` (16 bits, 1009², 2 m/vértice, 2 016 m de lado, MDT05 del IGN) con su `.json`; lo genera `tools/unreal/heightmap_castrolandin.py`. Importación a mano con las cifras en `tareas-pc.md` §3.5 (Location −92000, −60000, 24500; Scale 200, 200, 100; 63 quads, 2×2, 8×8) y `tools/unreal/landscape_castrolandin.py` pone los marcadores y comprueba la altura con un rayo.
 - **Lo bueno:** 1 uu = 1 cm, Z = altitud real y origen en el centro de la croa (las mismas coordenadas que los renders de `geo.py`). Comprobado al releer el PNG: croa 242,5 m (MDT05 242,4; máximo cercano 244,7, publicado 245) y Alto do Castro 269,8 m (MDT05 270,4; publicado 272). Vista: `docs/capturas/terreno-unreal-castrolandin.png`.

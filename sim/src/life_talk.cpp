@@ -40,6 +40,7 @@ constexpr std::int32_t kTrustUnknown = 50;  // a house that never voted: "bastan
 constexpr std::size_t kMaxFacts = 96;
 constexpr std::int32_t kRepeatExhaustionDays = 14;  // 8d: two in 14 days (§13.2)
 constexpr std::int64_t kNeglectedTellDays = 6;      // P955: «el otro día», up to 6 days after
+constexpr std::int64_t kNeglectedSpacingDays = 7;   // P969: one 7e to the led person in 7 days at most
 constexpr std::uint64_t kEveningPurpose = 8;        // TALK stream of the evening's news (P949)
 
 bool lives_in(const World& world, PersonId id, SettlementId castro) {
@@ -929,11 +930,27 @@ void LifeSystem::draw_talk(World& world, std::size_t slot, std::span<const Perso
     for (const TalkFact& f : day_facts_) facts.push_back(&f);
     std::int32_t requests = 0;
     for (const TalkLine& l : talks_) requests += l.topic == talk_topic::kRequest ? 1 : 0;
+    // P969 (CT24): one reproach for a task left (7e) to the led person in kNeglectedSpacingDays
+    // at most, read from the chats of the log (kTalk, about her, with that template; the
+    // topic rule keeps a second one out of the same day). A reproach held back is not lost:
+    // the fact waits, with no cost, and can come once the week is over if it is still told
+    // (kNeglectedTellDays); P955 merges the runs into it meanwhile.
+    bool neglect_held = false;
+    if (led_ != kNobody && std::any_of(facts.begin(), facts.end(), [](const TalkFact* f) { return f->source == talk_source::kNeglected; })) {
+        const std::uint8_t reproach = tmpl_code("tarea_dejada");
+        for (const Event& e : world.events().between(today - kNeglectedSpacingDays + 1, today)) {
+            if (e.kind == event_kind::kTalk && static_cast<PersonId>(e.object) == led_ && talk_template_of(e.value) == reproach) {
+                neglect_held = true;
+                break;
+            }
+        }
+    }
     std::vector<Pair> pairs;
     Fixed total;
     for (const PersonId id : who) {
         const Fixed factor = speaker_factor(world, id);
         for (std::size_t i = 0; i < facts.size(); ++i) {
+            if (neglect_held && facts[i]->source == talk_source::kNeglected) continue;
             const std::uint8_t tmpl = template_for(world, *facts[i], id);
             if (tmpl == kAny) continue;
             const std::uint8_t topic = talk.templates[tmpl].topic;

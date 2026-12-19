@@ -206,6 +206,13 @@ Marca común: [R] el rebaño lo limita el forraje del invierno y el excedente se
 2. En la siega con lluvia: «Mañana os ayudo a meterla.» Fuera de la siega: «Habrá que darse prisa.»
 3. «Ya veremos.» (por defecto)
 
+Con alguien de tu propia casa (Iria, 19-12-2026, Q2-3; `conversacion.md` §12.13): la respuesta 1 pregunta por lo vuestro, no por «la vuestra». La réplica, con las mismas tres condiciones de siempre (son las reservas de la casa de quien habla, que aquí es la tuya); ninguna promete nada.
+1. «¿Y nosotros? ¿Llegaremos a la siega?» → réplica:
+   - va bien (`comida_va_bien`): «Llegamos, y con algo de sobra.» · «Si no se tuerce, sí.» · «No nos podemos quejar.»
+   - va justa (`comida_va_justa`): «Llegaremos, pero apretados.» · «Por poco.» · «Justos. Habrá que mirar cada puñado.»
+   - no llega (`comida_no_llega`): «Me temo que no.» · «No. Antes de la siega nos vamos a ver apurados.» · «No llegamos. Ya miro los cestos con miedo.»
+- «La siega» es la próxima (`fecha_cosecha_invierno`, la misma S del semáforo de §13.1): vale en cualquier mes, también recién segado.
+
 ---
 
 ## 2. Hambre o un enfermo (tema 2)
@@ -218,6 +225,10 @@ Marca común: [R] el rebaño lo limita el forraje del invierno y el excedente se
 5. «Anoche {persona} no dejó dormir a nadie con la tos.»
 6. «{persona} está con fiebre y no {lo|la} dejan levantarse.»
 7. «{persona}, con fiebre.» (*callada*)
+
+Sin detalle de quien lo vio (Iria, 19-12-2026, Q2-12): para que la velada de oídas tenga más de dos textos de 2a (§15.1).
+8. «{persona} ha caído con fiebre.»
+9. «{persona} está mal: tos y fiebre.»
 
 ### 2b `en_cama` · `kChestIllness` o alguien en cama
 1. «{persona} tiene el mal del pecho. Le cuesta respirar.» (*solo `kChestIllness`*)
@@ -271,6 +282,15 @@ Marca común: [R] el rebaño lo limita el forraje del invierno y el excedente se
 1. Enfermo o agotado: «Iré a ver{lo|la}.» Hambre de una casa: «Pasaré por su casa.»
 2. Solo con hambre. Si tu persona encabeza su casa: «Algo podemos dar.» Si no: «Lo hablaré en casa.» (mismo efecto que en §5.2: **sabes** y la noticia va a tu casa).
 3. Por defecto. Enfermo: «Que se cuide.» Hambre: «Que haya suerte.» (no «que se cuide», que no pega con una casa sin grano).
+
+Cuando quien habla **no es de la casa del hecho** (P971, Iria 19-12-2026). El compromiso de la 1 es con la casa del hecho (la persona enferma o la casa con hambre), no con quien habla.
+1. Enfermo o agotado: «Mañana iré a ver{lo|la}.» Hambre de una casa: «Mañana pasaré por su casa.»
+2. Solo con hambre (efecto el de siempre: **sabes** y la noticia va a tu casa; nada se promete):
+   - si quien habla es la cabeza de tu casa: «¿Y nosotros qué podemos hacer?» (sin réplica);
+   - si tu persona encabeza su casa: «Veré qué podemos hacer.»;
+   - si no: «Habrá que decirlo en casa.»
+3. Por defecto: igual que arriba («Que se cuide.» / «Que haya suerte.»).
+- **«Algo podemos dar» (la 2 de arriba, con `tu_casa_encabezas`) promete grano que el núcleo no mueve** (lo mismo que P972 quita en la petición de comida). Propongo cambiarla también cuando quien habla es de la casa del hecho por «Veré qué podemos hacer.» hasta que haya reparto entre casas. @Roi.
 
 ---
 
@@ -334,6 +354,12 @@ Sobrias, sin causa ni detalle (contenido: hecho demográfico, con respeto).
   - violencia (reservada, 0063): «Una herida que no se cerró.» · «La herida se puso mala.» (guía §3.6)
   - criatura: el texto de `causas_muerte.json` (ADR 0030), sin añadir nada.
 
+Cuando quien habla **no es de la casa del hecho** (P971, Iria 19-12-2026; compromiso de la 2 con la casa del hecho):
+1. Nacimiento: «Que crezca fuerte.» Unión: «Que les vaya bien.» Muerte: «Lo siento por los suyos.»
+2. «Mañana iré a verlos.»
+3. Por defecto: las de arriba (ya van en tercera persona).
+- Cuando quien habla **sí** es de la casa del hecho, la 2 de arriba («Iré a verlos») habla de ellos delante de uno de ellos: debe ser «Mañana iré a veros.» (Iria; el compromiso, como ahora). @Antía.
+
 ---
 
 ## 4. La obra de la cabaña (tema 4)
@@ -385,31 +411,49 @@ De otra casa (Iria, 18-12-2026, §12.11; marca «ajena»): las 1 y 2 solo las di
 9. «Dicen que a {los_de} les entra el agua por la cubierta.» (*ajena, de oídas: solo si quien habla no es de la casa de la obra y lo sabe de oídas*)
 
 ### 4d `obra_sin_techo` · `kWorkCondition` 2
-1. «Nos hemos quedado sin techo.»
+1. «Nos hemos quedado sin techo.» (*solo si quien habla es de la casa*)
 2. «Sin cubierta no se puede vivir ahí. Hay que hacerla de nuevo.»
 3. «Lo que queda es el armazón y poco más.»
-4. «Dormimos donde podemos hasta tener cubierta otra vez.»
+4. «Dormimos donde podemos hasta tener cubierta otra vez.» (*solo si quien habla es de la casa*)
 5. «La casa está abierta por arriba. Con el frío que viene…» (*solo en otoño*)
 6. «Hay que juntar {material} para la cubierta, y deprisa.»
 7. «Ahora toca empezar otra vez por arriba.»
 
+De otra casa (Iria, 19-12-2026, P971 y P973; marca «ajena», como 4b–4c): la velada ya cuenta 4d–4f de otras casas, y la 1 y la 4 hablaban en primera persona sin marca.
+8. «{los_de} se han quedado sin techo.» (*ajena: solo si quien habla no es de la casa de la obra*)
+9. «A {los_de} no les queda cubierta. Duermen donde pueden.» (*ajena: solo si quien habla no es de la casa de la obra*)
+10. «Dicen que {los_de} tienen la casa abierta por arriba.» (*ajena, de oídas: solo si quien habla no es de la casa de la obra y lo sabe de oídas*)
+
 ### 4e `obra_postes` · `kWorkCondition` 3 (postes torcidos; §5.4 no lo cita, pero el núcleo lo registra)
-1. «Los postes se han torcido. La casa se nos viene abajo.»
+1. «Los postes se han torcido. La casa se nos viene abajo.» (*solo si quien habla es de la casa*)
 2. «Un poste se ha movido; todo el armazón cruje.»
 3. «Hay que cambiar los postes antes de que ceda todo.»
-4. «La casa está ladeada. No me fío de dormir dentro.»
+4. «La casa está ladeada. No me fío de dormir dentro.» (*solo si quien habla es de la casa*)
 5. «Los postes se han podrido por abajo.» [R: la madera hincada en tierra se pudre por la base]
-6. «O cambiamos los postes o nos quedamos sin casa.»
+6. «O cambiamos los postes o nos quedamos sin casa.» (*solo si quien habla es de la casa*)
+
+De otra casa (Iria, 19-12-2026; marca «ajena»): la 1, la 4 y la 6 solo las dice alguien de la casa.
+7. «A {los_de} se les han torcido los postes.» (*ajena: solo si quien habla no es de la casa de la obra*)
+8. «La casa de {los_de} está ladeada. Yo no dormiría dentro.» (*ajena: solo si quien habla no es de la casa de la obra*)
+9. «{los_de} tienen que cambiar los postes, o se quedan sin casa.» (*ajena: solo si quien habla no es de la casa de la obra*)
+10. «Dicen que a {los_de} se les viene la casa abajo.» (*ajena, de oídas: solo si quien habla no es de la casa de la obra y lo sabe de oídas*)
 
 ### 4f `casa_bajo_techo` · `kHousing` 4 o 5
-1. «Ya dormimos en la casa nueva.»
-2. «Por fin bajo nuestro techo.»
-3. «Esta noche, por primera vez, en casa propia.»
-4. «Aún falta {falta}, pero ya dormimos dentro.» (*solo `kHousing` 4*)
-5. «La casa ya está acabada. Ven a verla cuando quieras.» (*solo `kHousing` 5*)
+1. «Ya dormimos en la casa nueva.» (*solo si quien habla es de la casa*)
+2. «Por fin bajo nuestro techo.» (*solo si quien habla es de la casa*)
+3. «Esta noche, por primera vez, en casa propia.» (*solo si quien habla es de la casa*)
+4. «Aún falta {falta}, pero ya se duerme dentro.» (*solo `kHousing` 4*)
+5. «La casa ya está acabada del todo.» (*solo `kHousing` 5*)
 6. «Se duerme de otra manera bajo techo propio.»
-7. «Ya tenemos casa.»
-8. «Ahora sí: casa propia.»
+7. «Ya tenemos casa.» (*solo si quien habla es de la casa*)
+8. «Ahora sí: casa propia.» (*solo si quien habla es de la casa*)
+- La 4 y la 5 (Iria, 19-12-2026) dejan la primera persona («dormimos», «ven a verla»): ya llevan la condición de `kHousing` y no cabe otra.
+
+De otra casa (Iria, 19-12-2026; marca «ajena»).
+9. «{los_de} ya duermen en su casa nueva.» (*ajena: solo si quien habla no es de la casa de la obra*)
+10. «{los_de} ya tienen casa.» (*ajena: solo si quien habla no es de la casa de la obra*)
+11. «En {casa} ya duermen bajo techo propio.» (*ajena: solo si quien habla no es de la casa de la obra*)
+12. «Dicen que {los_de} ya duermen en su casa.» (*ajena, de oídas: solo si quien habla no es de la casa de la obra y lo sabe de oídas*)
 
 ### 4g `obra_falta_material` · el montón (P511)
 1. «No hay {material}. Alguien tendrá que ir a {lugar}.»
@@ -430,6 +474,16 @@ De otra casa, sin haber echado una mano (Iria, 18-12-2026, §12.11; marca «ajen
 1. «Mañana os echo una mano.»
 2. «¿Cuánto os falta?» → réplica según la obra: casi acabada: «Poco: {falta}.» · «Lo último.» · a medias: «A medias.» · «Falta {falta} y algo más.» · recién empezada: «Casi todo. Acabamos de empezar.» · «Mucho todavía.»
 3. Por defecto. Si la obra avanza (4a, 4f): «Bien va.» Si es un daño o falta algo (4b–4e, 4g): «Mala suerte.»
+
+Cuando quien habla **no es de la casa de la obra** (P971, Iria 19-12-2026; la velada siempre, y de día la «ajena» y lo que cuenta un tercero). El compromiso de la 1 es una franja en esa obra.
+1. «Mañana iré a echarles una mano.»
+2. «¿Cuánto les falta?» → réplica (`obra_*`, como arriba): casi acabada: «Poco: {falta}.» · «Lo último.» · a medias: «A medias.» · «Les falta {falta} y algo más.» · recién empezada: «Casi todo. Acaban de empezar.» · «Mucho todavía.»
+3. Por defecto. Avanza: «Bien les va.» Daño o falta algo: «Mala suerte.»
+
+Lo de **tu propia casa**, contado en la velada por quien estuvo (P973, Iria 19-12-2026). Sin compromiso (P951): ninguna dice «iré».
+1. «A ver si mañana puedo ir yo.» (no «Mañana voy yo también»: sonaría a promesa y la agenda decide; es lo que Q2-2 critica)
+2. «¿Cuánto nos falta?» → réplica: las de arriba («Poco: {falta}.», «Casi todo. Acabamos de empezar.»…), que ya hablan como casa.
+3. Por defecto. Avanza: «Bien va.» Daño o falta algo: «Mala suerte.»
 
 ---
 
@@ -1040,3 +1094,96 @@ Frases de Iria del 18-12-2026 (final de §12.9 de `conversacion.md`), pasadas aq
 La 1 es de Roi; la 2 es de Antía. Revisadas por Iria (18-12-2026): en la 1, «{la}» va antes de `{persona}` para que no se lea como «deja a Camala». `{tarea}` con nombre de faena (Q12; sin nombre en la tabla, «lo tuyo»); `{la}` es el pronombre de `{tarea}` (la siega → «la», el ganado → «lo», los pequeños → «los»).
 1. «Hoy te toca {tarea}: {la} dejas si vas con {persona}.»
 2. «Hoy en casa cuentan contigo para {tarea}: si vas con {persona}, faltarás.»
+
+## 15. Tras la QA 2 de M2 (`conversacion.md` §12.13; Iria, 19-12-2026)
+
+Las respuestas de P971, P973 y Q2-3 van en su tema (1, 2, 3 y 4, «Respuestas del jugador»); las plantillas 4d, 4e y 4f ganan la marca `de_la_casa` y textos «ajena», y 2a dos textos sin detalle de testigo. Aquí va lo que no es de una plantilla. **Nada de esta sección lo lee aún el generador:** cuando Antía lo programe, pasa a §14 (claves nuevas en `RHYTHM_KEYS`) o al script.
+
+### 15.1 Q2-12 · qué textos caben tras una entrada de oídas
+
+Dos marcas por texto (no son condiciones de la lista de §12, sino marcas como `primera_vez`; nombres propuestos para Antía):
+- **`testigo`**: el texto lleva un detalle que solo tiene quien lo vio (un gesto, un sonido, «lo vi», «mira la cara que trae»), una pregunta o una llamada a quien escucha («¿Te has enterado?», «Mira lo que vi»), o habla en primera persona de la casa. **Solo con grado `lo_vio`**: nunca tras `velada_entrada` ni con grado `se_dice` de día.
+- **`oidas`**: el texto ya dice que es de oídas («Dicen que…», «Por lo visto…», «…, dicen»). **Nunca tras `velada_entrada`** («Por ahí andan diciendo que… Dicen que…» repite); de día, con cualquier grado, como ahora (que alguien que lo vio diga «dicen» es raro, pero no falso; si Roi quiere, solo con `se_dice`).
+- Lo que no lleva ninguna de las dos admite la entrada de oídas.
+
+| Plantilla | `testigo` | `oidas` | Admiten la entrada de oídas |
+|---|---|---|---|
+| 2a `fiebre` | 1, 2, 3, 4 (el caso de la QA), 5 | — | 6, 7, 8, 9 |
+| 2b `en_cama` | 3, 4 | — | 1, 2, 5, 6, 7 |
+| 2c `hambre_casa_otra` | 2, 4 | — | 1 (las dos partes), 3, 5, 6, 7, 8 |
+| 2d `hambre_casa_propia` | todas (habla su casa: nunca es de oídas) | — | ninguna |
+| 2e `hambre_persona` | 2, 3 | — | 1, 4, 5, 6 |
+| 2f `agotamiento` | 1, 2, 5 | — | 3, 4, 6 |
+| 3a `nacimiento` | 3, 7 | — | 1, 2, 4, 5, 6 |
+| 3b `union` | — | — | todas, con la coletilla |
+| 3c `muerte` | 1, 3 | — | 2, 4, 5, 6, 7, 8 |
+| 3d `muerte_criatura` | 6 | — | 1, 2, 3, 4, 5, 7 |
+| 4a `obra_tarea_hecha` | 1, 2, 3, 5, 6 (de la casa), 7, 8, 9 (echó una mano) | 12 | 4, 10, 11 |
+| 4b `obra_dano` | 1, 2, 3 (de la casa) | 9 | 4, 5, 6, 7, 8 |
+| 4c `obra_gotea` | 1, 2 (de la casa), 5 | 9 | 3, 4, 6, 7, 8 |
+| 4d `obra_sin_techo` | 1, 4 (de la casa) | 10 | 2, 3, 5, 6, 7, 8, 9 |
+| 4e `obra_postes` | 1, 4, 6 (de la casa), 2 | 10 | 3, 5, 7, 8, 9 |
+| 4f `casa_bajo_techo` | 1, 2, 3, 7, 8 (de la casa) | 12 | 4, 5, 6, 9, 10, 11 |
+| 4g `obra_falta_material` | 2, 4 (de la casa), 7, 8 (echó una mano) | — | 1, 3, 5, 6, 9 |
+| 6a `encargo_visto` | 1, 2, 3, 5, 6, 8 | — | 4, 7 |
+| 6b `zona_resiente` | — | — | todas, también las de tipo |
+| 8a `chisme_habilidad` | 2 | 1, 6 | 3, 4, 5, 7, 8 |
+| 8b `chisme_contagio` | — | 1, 2, 3, 5, 6, 8 | 4, 7 |
+| 8c `chisme_simiente` | — | 2, 5, 6 | 1, 3, 4 |
+| 8d `chisme_agotamiento` | 6 | 2, 3 | 1, 4, 5 |
+| 8e `chisme_no_obra` | 4 («¿Sabías que…?») | 6 | 1, 2, 3, 5 |
+| 8f `chisme_no_encargo` | — | 1, 5 | 2, 3, 4, 6 |
+
+- 6a: `{visto}` es siempre lo que alguien vio; tras «Por ahí andan diciendo que…» quedan solo la 4 y la 7, que no dicen quién lo vio. Si el tema 6 de oídas le parece poco a Roi, mejor que no entre en la velada de oídas (sí en la de tu casa, P973, que es «lo vio»).
+- Lo que ya lleva condición (`de_la_casa`, `echo_una_mano`) nunca es de oídas: la marca `testigo` en ellas no cambia nada; la pongo para que la tabla se lea sola.
+
+### 15.2 P972 · las tres respuestas a la petición de comida
+
+Ninguna promete grano. La petición es la del núcleo («Nos queda poca comida. ¿Podéis darnos algo?»).
+1. «Lo hablaré en casa.» → **sabes** y la noticia va a tu casa; confianza +1 con esa casa. Réplica: «Te lo agradezco.» · «Con eso me basta.» · «Que no se te olvide.»
+2. «Nosotros también vamos justos.» → nada (confianza −1 si tu casa va bien, P972). Réplica: «Ya. Mal año para todos.» · «Ya lo sé.» · «Ya.» (*callada*)
+3. Por defecto, callar. En la lista: «(No dices nada.)»; no es texto de tu persona. Réplica: «Ya veo.» · «Bueno. Lo entiendo.» · y, una de cada tres, nada (se va).
+- La réplica de la 2 no delata si mientes: quien pide no sabe lo que hay en tus cestos. Si Roi quiere que se note, haría falta una condición nueva **`tu_comida_va_bien`** (el semáforo de §13.1 con la casa de tu persona, no la de quien habla) y la réplica «Pues no lo parece.»; no la pido ahora.
+
+### 15.3 P973 · la velada de lo de tu casa
+
+Claves nuevas de ritmo (propuestas): `velada_casa_obra`. Quien habla es de tu casa, estuvo en la obra y tu persona no; grado «lo vio». Va delante de los textos `de_la_casa` de **4a y 4g** («Ya hemos terminado {parte}…»).
+1. «Hoy he estado en la obra.»
+2. «Hoy he echado el día en la obra.»
+3. «Vengo de la obra. Ya te cuento.»
+- **Tema 6:** sin entrada. Los textos de 6a ya llevan la suya y son de quien lo vio («Vengo de {lugar}.», «Te cuento lo que he visto hoy.», «Lo vi con mis propios ojos.»); con una entrada delante se repetiría. «Arriba, en el monte» no lo pongo: `{lugar}` ya dice dónde, y no todo encargo es monte.
+- **4b–4f de tu casa (@Roi):** el temporal que se lleva la cubierta, la gotera, los postes o dormir bajo techo los vive quien duerme en la casa; tu persona no puede «no haberlos visto». Propongo que P973 cuente de tu casa solo **4a y 4g** (lo que se hizo o faltó en la obra una franja en que tu persona estaba en otro sitio). Si no, hacen falta otras entradas («¿No te has dado cuenta? …»), que no recomiendo.
+
+### 15.4 P976 · la línea del alba y su pista
+
+`{a_donde}` es hueco nuevo (a dónde dijiste que irías, con preposición: «a ver a Condisa», «a la obra de los de Adronus», «a {lugar} a por {material}», «a por leña»); `{orden}`, la actividad que escribe el jugador («acarrear»). Uso `{a_donde}` y no «le dijiste a {persona}» porque con P971 el compromiso es con la casa del hecho, no con quien te lo contó: «le dijiste a Veroblius que irías» y «Vas con Veroblius» serían falsos si a quien vas a ver es Condisa.
+Sustituyen a las dos de `aviso_alba` (§14) cuando Antía tenga los huecos; mientras, §14 sigue como está.
+
+`aviso_alba` (P976):
+1. «Hoy te toca {tarea}, pero dijiste que irías {a_donde}.»
+2. «Hoy te toca {tarea}, pero dijiste que te quedarías con {nino}.» (*compromiso de 9a, cuidar*)
+
+`aviso_alba_cambio` (P966, la tarea de tu casa ya no es la avisada):
+1. «Al final hoy te toca {tarea}, y dijiste que irías {a_donde}.»
+2. «Al final hoy te toca {tarea}, y dijiste que te quedarías con {nino}.» (*cuidar*)
+
+`pista_alba` (en gris, debajo de las dos; es del texto, no de tu persona):
+1. «(Vas {a_donde}. Para quedarte: hacer {orden}.)»
+2. «(Te quedas con {nino}. Para ir a lo tuyo: hacer {orden}.)» (*cuidar*)
+- La 1 y la 2 de cada clave se eligen por el tipo de compromiso (como `R("os_ayudo")` en el script), no con condición de §12.
+
+### 15.5 P978 · dos vivos con el mismo nombre
+
+**Confirmo la filiación, pero como primera forma, y corrijo la de la casa.**
+- **Filiación por el padre: «Comea, la hija de Arquius»** (masculino: «Adronus, el hijo de Camalus»). [CONSENSO sobre el texto] la epigrafía del Noroeste distingue a las personas por el nombre y el **nombre del padre** (*Camali f.*), y las filiaciones maternas son raras excepciones (`pueblos-y-onomastica.md` §4.2; `parentesco-y-parejas.md` §2.4, Gallego Franco 2024: 45–47). [RECONSTRUCCIÓN] que así se dijera de palabra en el castro: la epigrafía es de época romana y formal, pero es lo único escrito y la forma más neutra. Vale con el padre vivo o muerto (la inscripción no distingue).
+- **«La de Toutonus» no:** en el castellano del campo «la de Fulano» se entiende como **su mujer** (o su hija), y confundiría si Toutonus es su suegro o su cuñado. La forma por la casa es **«Comea, la de casa de Toutonus»** («el de casa de…»). [RECONSTRUCCIÓN, analogía] nombrar por la casa es costumbre del campo gallego moderno; para el Hierro, no hay dato.
+- **Orden:** 1) si es pariente de tu persona, el parentesco («tu prima Comea», como `{pariente}`), que ya distingue; 2) la filiación, si el padre está en el registro y los dos padres no se llaman igual; 3) la casa, si es otra que la de la otra Comea; 4) como último recurso, la edad: «Comea, la mayor» / «Comea, la joven» (sin más dato; [RECONSTRUCCIÓN]).
+- Solo cuando hay ambigüedad, como dice Roi; nunca el número en lo que se dice (el número, solo en `--pruebas` y la cabecera).
+
+## 16. Lo que dejo para Antía (§12.13)
+
+1. **No regenero `charla.json`:** cambian condiciones de textos que ya existían (`de_la_casa` en 4d-1, 4d-4, 4e-1, 4e-4, 4e-6, 4f-1 a 4f-3, 4f-7 y 4f-8; textos nuevos con `ajena` y `ajena_de_oidas` en 4d–4f y sin condición en 2a). Todas son condiciones que ya están en la lista; no hay ninguna nueva de §12. El script lo lee sin cambios (comprobado).
+2. **Marcas nuevas** `testigo` y `oidas` (§15.1): por texto, como `primera_vez`; habría que escribirlas en el banco con una nota que el script entienda (propongo `(*testigo*)` y `(*oidas*)` junto a la condición, como «si: primera_vez») y en el validador. No las he puesto en las líneas para no romper el script.
+3. **Claves de ritmo nuevas** (§15.3, §15.4): `velada_casa_obra`, `aviso_alba_cambio`, `pista_alba`; huecos nuevos `{a_donde}` y `{orden}`.
+4. Respuestas nuevas por quien habla (P971), la petición de comida (P972), «¿Llegaremos a la siega?» (Q2-3) y las de tu casa (P973): en el banco, en cada tema; las respuestas las escribe el script (`TOPICS`), no las lee del banco.
+5. «Mañana iré a veros» cuando quien habla es de la casa del hecho (tema 3, respuesta 2).

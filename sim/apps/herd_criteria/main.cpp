@@ -48,6 +48,8 @@
 //    galsim_conflict_criteria --anios 50 --comprobar.
 //  - G8 (P694): without neighbours, heads per mouth at the end between 80 %
 //    and 130 % of the level (mean of the games).
+//  - P970: «sobra» only with the castro at or above its level per mouth,
+//    counted before the slaughter (0 in every set).
 //  - G9 (P708, P753, P964): without neighbours and with the cut, no castro
 //    goes, in a species, from "rebuilds" to "surplus" in the next autumn (0
 //    cases); with neighbours (P964), at most 1 per species and 2 in all in
@@ -100,7 +102,8 @@ enum class Mode { kBase, kNeighbours, kCut };
 // G9 (P964): one autumn of a species, and what happened since the one before.
 struct Autumn {
     std::int32_t year = 0;
-    double per_mouth = 0;  // heads per consumption unit over the level
+    double per_mouth = 0;  // heads per consumption unit over the level, after the slaughter
+    double per_mouth_before = 0;  // P970: the same before it (what the castro decides on)
     double units = 0;      // consumption units of the castro
     double heads = 0;
 };
@@ -165,6 +168,11 @@ struct Game {
     // or the offence's head) since the autumn before, apart.
     std::array<std::int64_t, kS> rebounds_back{};
     std::uint8_t back_since_autumn = 0;
+    // P970: «sobra» autumns, those below the level per mouth before the
+    // slaughter (must be 0) and the lowest per mouth of them.
+    std::array<std::int64_t, kS> surplus_autumns{};
+    std::array<std::int64_t, kS> surplus_below_level{};
+    double surplus_lowest = 1e9;
     // P964: the last autumn of each species, what happened since, and the cases.
     std::array<Autumn, kS> autumn{};
     std::array<Between, kS> between{};
@@ -371,6 +379,9 @@ bool play(std::uint64_t seed, std::int32_t years, Mode mode, Game& g) {
             const std::size_t houses = autumn_houses.size();
             const std::array<double, kS> per_mouth = to_level(autumn_houses, food, castro);
             const std::array<double, kS> heads_now = species(autumn_houses);
+            // P970: the castro decides on the heads before the slaughter (the eve's houses).
+            const std::array<double, kS> heads_eve = species(before);
+            const std::array<Fixed, kS> level = food.herd_level(castro);
             const double unit = static_cast<double>(food.unit_kcal(castro));
             double units = 0;
             for (const HouseFood& h : autumn_houses) units += static_cast<double>(h.need_day) / unit;
@@ -382,7 +393,13 @@ bool play(std::uint64_t seed, std::int32_t years, Mode mode, Game& g) {
                 const unsigned kept_k = (static_cast<unsigned>(castro_kept) >> k) & 1U;
                 const unsigned thinned = (static_cast<unsigned>(castro_mask & ~castro_kept) >> k) & 1U;
                 const int state = kept_k != 0 ? 1 : (thinned != 0 ? 2 : 0);
-                const Autumn here{year, per_mouth[k], units, heads_now[k]};
+                const double before_k = units > 0 && level[k] > Fixed::zero() ? heads_eve[k] / units / level[k].to_double() : 0.0;
+                const Autumn here{year, per_mouth[k], before_k, units, heads_now[k]};
+                if (state == 2) {
+                    ++g.surplus_autumns[k];
+                    g.surplus_below_level[k] += before_k < 1.0 ? 1 : 0;
+                    g.surplus_lowest = std::min(g.surplus_lowest, before_k);
+                }
                 if (g.last_autumn[k] == 1 && state == 2) {
                     const bool back = ((static_cast<unsigned>(g.back_since_autumn) >> k) & 1U) != 0;
                     if (back) {
@@ -672,11 +689,13 @@ void print_case(std::uint64_t seed, SettlementId castro, const ReboundCase& c) {
                         : c.fewer_mouths()                 ? "bajan las bocas"
                         : c.heads_came()                   ? "entra ganado"
                                                            : "SIN MARCA";
-    std::printf("    G9 caso%s: semilla %llu, castro %u, %s, año %d · por boca %.0f %% -> %.0f %% del nivel · unidades de "
+    std::printf("    G9 caso%s: semilla %llu, castro %u, %s, año %d · por boca antes de la matanza %.0f %% -> %.0f %% del nivel "
+                "(después %.0f %% -> %.0f %%) · unidades de "
                 "consumo %.1f -> %.1f (%+.1f %%) · cabezas %.1f -> %.1f · marchas %d (aviso %d, M3 %d) · robos %d (%lld "
                 "cabezas de la especie) · compensaciones %d · entran %lld cabezas de la especie (%lld de todas) · [%s]\n",
                 c.back ? " aparte (P753)" : "", static_cast<unsigned long long>(seed), static_cast<unsigned>(castro),
-                kNames[c.species], c.surplus.year, 100.0 * c.rebuilt.per_mouth, 100.0 * c.surplus.per_mouth, c.rebuilt.units,
+                kNames[c.species], c.surplus.year, 100.0 * c.rebuilt.per_mouth_before, 100.0 * c.surplus.per_mouth_before,
+                100.0 * c.rebuilt.per_mouth, 100.0 * c.surplus.per_mouth, c.rebuilt.units,
                 c.surplus.units, c.rebuilt.units > 0 ? 100.0 * (c.surplus.units / c.rebuilt.units - 1.0) : 0.0,
                 c.rebuilt.heads, c.surplus.heads, b.warned_left + b.m3_left, b.warned_left, b.m3_left, b.thefts,
                 static_cast<long long>(b.stolen), b.compensations, static_cast<long long>(b.heads_in),
@@ -749,6 +768,7 @@ int main(int argc, char** argv) {
     std::vector<std::pair<std::string, bool>> verdicts;
     std::vector<std::string> g7;  // shown only (stage 4)
     std::int64_t total_rebounds = 0;  // without neighbours and with the cut: 0
+    std::int64_t surplus_below = 0;  // P970
     bool back_ok = true;  // P753: at most 1 per species in 100 games with a conflict's heads
     bool neighbours_ok = true;  // P964
     std::string neighbours_warning;
@@ -761,6 +781,22 @@ int main(int argc, char** argv) {
         }
         const std::int64_t cap = std::max<std::int64_t>(1, static_cast<std::int64_t>(games.size()) / 100);
         for (const std::int64_t v : b) back_ok = back_ok && v <= cap;
+        // P970: «sobra» only at or above the level per mouth (before the slaughter), in every set.
+        std::array<std::int64_t, kS> sa{}, sb{};
+        double lowest = 1e9;
+        for (const Game& g : games) {
+            for (std::size_t k = 0; k < kS; ++k) {
+                sa[k] += g.surplus_autumns[k];
+                sb[k] += g.surplus_below_level[k];
+            }
+            lowest = std::min(lowest, g.surplus_lowest);
+        }
+        std::printf("  P970, otoños con «sobra» por debajo del nivel por boca (antes de la matanza; 0):");
+        for (std::size_t k = 0; k < kS; ++k) {
+            std::printf(" %s %lld de %lld", kNames[k], static_cast<long long>(sb[k]), static_cast<long long>(sa[k]));
+            surplus_below += sb[k];
+        }
+        std::printf("; el más bajo %.0f %%\n", lowest < 1e8 ? 100.0 * lowest : 0.0);
         if (mode != Mode::kNeighbours) {
             for (const std::int64_t v : r) total_rebounds += v;
             return;
@@ -1009,6 +1045,8 @@ int main(int argc, char** argv) {
                           "«entra ganado», P964; con ganado devuelto por un conflicto, como mucho 1 por especie en 100 "
                           "partidas, P753)",
                           total_rebounds == 0 && back_ok && neighbours_ok);
+    verdicts.emplace_back("P970 «sobra» solo con el rebaño por boca al 100 % del nivel o más (antes de la matanza), en todas las tandas",
+                          surplus_below == 0);
     if (!check) return 0;
     for (const std::string& line : g7) std::printf("%s\n", line.c_str());
     if (!neighbours_warning.empty()) std::printf("%s\n", neighbours_warning.c_str());
