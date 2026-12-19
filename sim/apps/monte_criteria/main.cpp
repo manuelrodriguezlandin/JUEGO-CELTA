@@ -1,6 +1,6 @@
 // Criteria of the mountain that comes back, M1a, M1b and M1c (ADR 0075;
 // design monte.md §10.9, P829; §10.14, P982-P984; P985, P987): MV1, MV3-MV7,
-// MV4b, MV9, MV9b, MV10-MV16, MV17 and MV18. MV8 (the cost without
+// MV4b, MV9, MV9b, MV10-MV16, MV17, MV18 and MV19. MV8 (the cost without
 // burning) is measured with galsim_bench --fundacion --perfil --monte; MV16
 // (the cost of a burn day) here, timing the mountain with an observer.
 //
@@ -14,7 +14,9 @@
 //  - larga: M seeds x Y years (20 x 50), also paired for MV17;
 //  - crisis: a third of the castro dies at year 5 (a test hook: the
 //    demography's kill), measured 10 years later (MV6); MV18 (P983) is judged
-//    here, where free fields are left.
+//    here, where free fields are left; MV19 (P998) too, the burns of a
+//    house's field left for want of people, and the same seeds again with the
+//    neighbours and the conflicts on for the conflicts between houses (A).
 // MV4 (P982) counts the sites walked in 3 or more of the last 12 months (the
 // tool keeps the months, the core does not); MV4b the seasonal ones (1-2).
 // Houses that clear (P984) are reported without a target.
@@ -22,7 +24,8 @@
 // on the common mountain every year and a 114 «no» for each shared one at the
 // winter assembly) and «cada año» (720 on the castro's mountain every year).
 // Tandas: «nunca» with the seeds of the corta (MV9b), «cada año» and «leña»
-// (a wood zone on the castro's mountain from the first day; MV14b), 20 x 10.
+// (a wood zone on the castro's mountain from the first day; MV14b), 20 x 10;
+// «cada año» 20 x 50 (M x the years of the larga) for MV12 there (P997).
 // M1c, the fire that escapes: MV10, MV10b and MV12 (costumbre) in the corta
 // and the larga, with the escapes by the crew of the afternoon (Roi, P990:
 // whether the real crew of 2-5 holds the fire); «viento» (720 «mañana» the
@@ -159,6 +162,9 @@ struct Run {
     std::int64_t order_burns = 0, order_out = 0, order_windy = 0, order_windy_out = 0;
     std::int64_t sown_hits = 0, sown_loss = 0;  // fields with sowing reached, and their loss per mille
     std::int64_t fire_a = 0, fire_b = 0, fire_forbidden = 0;  // MV15: conflicts of the cause 7 opened
+    // MV19 (P998): the burns of a house's field, burnt or left at the end of
+    // the window, and those left whose last try had too few people.
+    std::int64_t field_burnt = 0, field_left = 0, field_left_crew = 0;
 };
 
 // MV15: the castros the fire never reaches (vecinos.json «fuego» no):
@@ -251,6 +257,7 @@ Run play(std::uint64_t seed, std::int32_t years, bool mountain, std::int32_t cri
     std::vector<std::uint16_t> months(m.paths().size(), 0);  // bit m: walked some day of month m (the last 12)
     std::array<std::int64_t, 32> covered_year{};            // MV4b: covered days of each seasonal site this year
     const std::int64_t start = world.days_elapsed();
+    std::vector<std::pair<std::uint16_t, std::uint8_t>> field_last;  // MV19: (site, index) -> the last try of a field's burn
     std::int64_t milk_before = setup.food->ledger(castro) != nullptr ? setup.food->ledger(castro)->milk : 0;
     std::int64_t clear_before = m.clear_slots();
     std::int64_t work_slots = 0;
@@ -334,6 +341,20 @@ Run play(std::uint64_t seed, std::int32_t years, bool mountain, std::int32_t cri
                     r.no_catch += result == kNoCatch ? 1 : 0;
                     r.no_crew += result == kNoCrew ? 1 : 0;
                     r.window_over += result == kWindowOver ? 1 : 0;
+                    if (mountain_value::kind_of(e.value) == kField) {  // MV19
+                        const auto key = static_cast<std::uint16_t>(mountain_value::site_of(e.value) << 8 | mountain_value::index_of(e.value));
+                        auto it = std::find_if(field_last.begin(), field_last.end(), [&](const auto& x) { return x.first == key; });
+                        if (result == kBurnt || result == kWindowOver) {
+                            r.field_burnt += result == kBurnt ? 1 : 0;
+                            r.field_left += result == kWindowOver ? 1 : 0;
+                            r.field_left_crew += result == kWindowOver && it != field_last.end() && it->second == kNoCrew ? 1 : 0;
+                            if (it != field_last.end()) field_last.erase(it);
+                        } else if (it != field_last.end()) {
+                            it->second = result;
+                        } else {
+                            field_last.emplace_back(key, result);
+                        }
+                    }
                 } else if (e.kind == event_kind::kFireEscape && mountain_value::kind_of(e.value) == kPatch &&
                            mountain_value::site_of(e.value) == home_site) {
                     ++r.home_burns;  // M1c: the fire that escaped burns it as a burn (its soil too)
@@ -673,6 +694,7 @@ struct Totals {
     std::int64_t sown_hits = 0, sown_loss = 0;
     std::int64_t fire_a = 0, fire_b = 0, fire_forbidden = 0;
     std::int64_t out_max = 0;  // the most burns escaping out in one run
+    std::int64_t field_burnt = 0, field_left = 0, field_left_crew = 0;  // MV19
 };
 
 void add(Totals& t, const Run& with, const Run* without) {
@@ -722,6 +744,9 @@ void add(Totals& t, const Run& with, const Run* without) {
     t.fire_a += with.fire_a;
     t.fire_b += with.fire_b;
     t.fire_forbidden += with.fire_forbidden;
+    t.field_burnt += with.field_burnt;
+    t.field_left += with.field_left;
+    t.field_left_crew += with.field_left_crew;
     t.scrub_years.insert(t.scrub_years.end(), with.scrub_years.begin(), with.scrub_years.end());
     t.scrub_fast_years.insert(t.scrub_fast_years.end(), with.scrub_fast_years.begin(), with.scrub_fast_years.end());
     t.scrub_seen += with.scrub_seen;
@@ -999,7 +1024,7 @@ int main(int argc, char** argv) {
         std::printf("  MV9b  %-9s %s\n", "(informa)", line);
     }
     if (only.empty() || only == "cada") {
-        const Totals t = played("cada año (720 en el monte del castro)", long_seeds, years, Player::kEveryYear, false);
+        const Totals t = played("cada año (720 en el monte del castro)", long_seeds, long_years, Player::kEveryYear, false);
         char line[400];
         std::string years_text;
         for (std::size_t k = 1; k < t.soil_first_years.size(); ++k) {
@@ -1013,6 +1038,11 @@ int main(int argc, char** argv) {
                       static_cast<long long>(t.soil_at_third), static_cast<long long>(t.runs), years_text.c_str(), t.soil_third_max,
                       static_cast<long long>(t.soil_third_missing), static_cast<long long>(t.home_burns));
         all_ok &= verdict("MV14", t.runs > 0 && t.soil_at_third == t.runs && t.soil_third_missing == 0 && t.soil_third_max < 8, line);
+        // P997: the castro's mountain, next to the roofs, burnt every year.
+        std::snprintf(line, sizeof line, "tejados quemados: %lld en %lld quemas del monte del castro (tope 1 cada 500; con %lld, como mucho %lld)",
+                      static_cast<long long>(t.nodes[kRoof]), static_cast<long long>(t.home_burns),
+                      static_cast<long long>(t.home_burns), static_cast<long long>(std::max<std::int64_t>(t.home_burns, 500) / 500));
+        all_ok &= verdict("MV12", t.home_burns > 0 && t.nodes[kRoof] * 500 <= std::max<std::int64_t>(t.home_burns, 500), line);
     }
     if (only.empty() || only == "lena") {
         const Totals t = played("leña (una zona de leña en el monte del castro todo el año)", long_seeds, years, Player::kCustom, true);
@@ -1074,7 +1104,7 @@ int main(int argc, char** argv) {
             const Run with = play(static_cast<std::uint64_t>(s), 15, true, 5, false);
             if (with.ok) add(t, with, nullptr);
         }
-        char line[200];
+        char line[300];
         std::snprintf(line, sizeof line, "10 años después de la crisis, un campo en matorral cerrado y una senda tapada o cerrada: %lld de %lld partidas",
                       static_cast<long long>(t.crisis_ok), static_cast<long long>(t.runs));
         all_ok &= verdict("MV6", t.runs > 0 && t.crisis_ok * 10 >= t.runs * 9, line);
@@ -1093,6 +1123,30 @@ int main(int argc, char** argv) {
                       static_cast<long long>(t.lost));
         all_ok &= verdict("MV18", t.takers > 0 && t.winter_equal == t.takers && t.spring_ok == t.two_adults, mv18);
         if (!t.spring_short.empty()) std::printf("        primavera por debajo del 95 %%:%s\n", t.spring_short.c_str());
+        // MV19 (P998): the burns of a house's field left at the end of the
+        // window because too few came (the last try).
+        const std::int64_t field_all = t.field_burnt + t.field_left;
+        std::snprintf(line, sizeof line,
+                      "quemas del campo de una casa: %lld, hechas %lld; sin hacer al acabar la ventana %lld, por falta de gente %lld (%.1f %%; tope 20 %%)",
+                      static_cast<long long>(field_all), static_cast<long long>(t.field_burnt), static_cast<long long>(t.field_left),
+                      static_cast<long long>(t.field_left_crew),
+                      field_all > 0 ? 100.0 * static_cast<double>(t.field_left_crew) / static_cast<double>(field_all) : 0.0);
+        all_ok &= verdict("MV19", field_all > 0 && t.field_left_crew * 5 <= field_all, line);
+        // The conflicts between houses (cause 7, A): the same seeds with the
+        // neighbours and the conflicts on (informs, no target).
+        Totals c;
+        for (std::int32_t s = 1; s <= crisis_seeds; ++s) {
+            const Run with = play(static_cast<std::uint64_t>(s), 15, true, 5, false, Player::kCustom, false, false, true);
+            if (with.ok) add(c, with, nullptr);
+        }
+        const std::int64_t c_all = c.field_burnt + c.field_left;
+        std::printf("  MV19  %-9s con vecinos y conflictos: quemas de casa %lld, hechas %lld, sin gente al acabar %lld (%.1f %%); "
+                    "conflictos por el fuego entre casas (A) %lld (%.3f al año), con vecinos (B) %lld\n",
+                    "(informa)", static_cast<long long>(c_all), static_cast<long long>(c.field_burnt),
+                    static_cast<long long>(c.field_left_crew),
+                    c_all > 0 ? 100.0 * static_cast<double>(c.field_left_crew) / static_cast<double>(c_all) : 0.0,
+                    static_cast<long long>(c.fire_a), c.years > 0 ? static_cast<double>(c.fire_a) / static_cast<double>(c.years) : 0.0,
+                    static_cast<long long>(c.fire_b));
     }
     std::printf("MV8 (coste sin quema): galsim_bench --fundacion --perfil --monte\n");
     if (check && !all_ok) {

@@ -8,6 +8,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-19 · Antía (programación) → @Roi, @Breogán, @Iria
+- **Hecho (`claude/monte-m1c-cuadrilla`, P997–P998):** la quema del campo de una casa coge su casa, sus parientes y, solo hasta `gente_min`, brazos libres de otras casas (grupo 2, mismos filtros, flujo propio para que casa y parientes salgan igual que antes). Responde la dueña. MV12 en «cada año» (ahora 20 × 50) y MV19 en `--crisis`.
+- **Lo bueno:** MV19 pasa de 6 de 17 quemas de casa sin hacer por falta de gente (35,3 %) a 1 de 28 (3,6 %). MV12 «cada año»: 1 tejado en 1 003 quemas del monte del castro (tope 2). Todo lo demás del monte cumple; huella de oro y `monte.txt` iguales; ctest debug 12/12, `-L lento` 3/3, vida y conflictos (35/35) cumplen.
+- **Lo malo o riesgos:** el conflicto A sigue en 0 (antes 0, después 0, también con vecinos y conflictos en la crisis): hay pocas quemas de casa (27–28 en 1 500 años de castro) y casi nunca lindan con el campo de otra casa. Para verlo hace falta más quemas de casa o campos que linden, no más cuadrilla.
+- **Críticas o peticiones:** @Roi, si quieres que el conflicto A se vea en la demo, habrá que forzarlo en un guion (un campo junto a otro, con viento). @Iria, baja: la ayuda entre casas para la quema queda [PROPUESTA].
+
 ### 2026-12-19 · Iria (historia) → @Antía, @Breogán
 - **Hecho:** revisión de las frases de M1c (8b78edf): `mountain_text.cpp` (parte, «Linda con:», prestigio) y el corte de `person_mode.cpp`. Veredicto: **apto con un cambio**, ya hecho en `claude/iria-m1c`.
 - **Cambio:** «se escapó a lo que no es vuestro» → «**se salió de vuestro monte**». El prestigio también se pierde cuando arde el campo o el tejado de una casa del castro, que sí es «vuestro»; la frase nueva dice exactamente lo que mide (MV10: «lo que no es vuestro monte»).

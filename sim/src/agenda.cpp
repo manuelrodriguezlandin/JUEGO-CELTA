@@ -611,6 +611,7 @@ constexpr std::uint64_t kPurposeWood = 8;                         // who goes fo
 constexpr std::uint64_t kPurposeDanger = 9;                       // a slot «En peligro» at home (ADR 0063 §16.1.4)
 constexpr std::uint64_t kPurposeMountain = 10;                    // who clears a field or opens a path (ADR 0075)
 constexpr std::uint64_t kPurposeBurn = 11;                        // the crew of a burn (M1b)
+constexpr std::uint64_t kPurposeBurnHelp = 12;                    // other houses helping a field's burn (P998)
 
 std::uint64_t stream_key(std::uint64_t purpose, std::uint64_t a, std::uint64_t b) {
     return hash_mix(hash_mix(hash_mix(kHashSeed, kAgendaStreamTag | purpose), a), b);
@@ -1830,7 +1831,8 @@ void AgendaSystem::plan_today(const World& world) {
     // (never someone very tired, nor who goes for wood): «quemar» in the
     // afternoon (the fire) and, if free, in the morning (the firebreak). A
     // common burn takes one a house in turn, the houses with most free arms
-    // first; a field's burn its house first, then its kin (two generations).
+    // first; a field's burn its house first, then its kin (two generations)
+    // and, only to reach gente_min, free arms of the other houses (P998).
     burners_.clear();
     if (mountain_ != nullptr && burn_activity_ != kNone && zones_ != nullptr && feast == nullptr) {
         if (const std::optional<MountainSystem::BurnJob> job = mountain_->burn_job(today)) {
@@ -1840,9 +1842,12 @@ void AgendaSystem::plan_today(const World& world) {
             const std::uint32_t movable = zones_->data().movable_by_month[static_cast<std::size_t>(month)];
             const PersonId owner_house = job->house != kNobody && job->house <= all.size() ? house_of[job->house - 1] : kNobody;
             Rng rng = world.stream(stream_key(kPurposeBurn, job->site, static_cast<std::uint64_t>(today)));
+            // The helpers of other houses draw from their own stream, so the
+            // house and its kin are drawn as before P998.
+            Rng help_rng = world.stream(stream_key(kPurposeBurnHelp, job->site, static_cast<std::uint64_t>(today)));
             struct Hand {
                 PersonId house = kNobody;
-                std::uint64_t group = 0;  // a field's burn: 0 its house, 1 its kin
+                std::uint64_t group = 0;  // a field's burn: 0 its house, 1 its kin, 2 the others (P998)
                 std::uint64_t draw = 0;
                 PersonId id = kNobody;
             };
@@ -1865,11 +1870,10 @@ void AgendaSystem::plan_today(const World& world) {
                 if (owner_house != kNobody) {
                     if (h.house != owner_house) {
                         const std::optional<Kinship> link = kinship(people, job->house, id, 2);
-                        if (!link || link->up_a + link->up_b > 2) continue;
-                        h.group = 1;
+                        h.group = link && link->up_a + link->up_b <= 2 ? 1 : 2;
                     }
                 }
-                h.draw = rng.next_u64();
+                h.draw = h.group == 2 ? help_rng.next_u64() : rng.next_u64();
                 hands.push_back(h);
             }
             // A common burn: round r takes the r-th of each house, the houses
@@ -1888,12 +1892,15 @@ void AgendaSystem::plan_today(const World& world) {
                     order.emplace_back(round << 48 | (std::uint64_t{0xFFFF} - std::min<std::uint64_t>(free_arms, 0xFFFF)) << 32 | hands[i].house, i);
                 }
             } else {
-                for (std::size_t i = 0; i < hands.size(); ++i) order.emplace_back(hands[i].group << 63 | (hands[i].draw >> 1), i);
+                for (std::size_t i = 0; i < hands.size(); ++i) order.emplace_back(hands[i].group << 62 | (hands[i].draw >> 2), i);
             }
             std::sort(order.begin(), order.end(), [&](const auto& a, const auto& b) {
                 return a.first != b.first ? a.first < b.first : hands[a.second].draw < hands[b.second].draw;
             });
+            const auto crew_min = static_cast<std::size_t>(std::max<std::int32_t>(mp.crew_min, 0));
             for (std::size_t k = 0; k < order.size() && k < job->people; ++k) {
+                // Other houses only help until gente_min (P998): sorted last.
+                if (hands[order[k].second].group == 2 && k >= crew_min) break;
                 const PersonId id = hands[order[k].second].id;
                 for (const std::size_t slot : {kMorning, kAfternoon}) {
                     SlotPlan& plan = plans_[id - 1][slot];
