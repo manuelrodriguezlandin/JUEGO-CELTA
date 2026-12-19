@@ -60,3 +60,7 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 - Unreal falso propio: scratchpad/uxia_mock (mock = mock2 de Antía + audio + ActorComponent; run.py; variables MOCK_NO_OGG, MOCK_NO_LOOPING, MOCK_NO_PATHS).
 - La interfaz C no da el tiempo; propuesta galsim_world_weather en §17.4 para Antía. Riesgo: -nosound del editor y la importación de .ogg, solo se ve en el PC.
 - Arreglos U1a (19-12, tras Iria): lluvia 651189 (Harz, CC0) por 26220 (canalón); corneja fuera (56234 sin especie). Corneja CC0 candidata: 181088 (Rabenkrähe, sin país). showspectrumpic con `stop=` pinta una banda falsa ~700 Hz: confirmar tonos con numpy. Detectar goteo regular: autocorrelación del tren de golpes (envolvente 5 ms, 1,5–8 kHz).
+
+## QA 4b texto (19-12)
+- Informe docs/qa/qa1-4b-texto.md (rama claude/qa-4b-texto). Scripts y salidas en scratchpad/qa4b/. Robo de semilla 42: 13-IV (no oído, casa de Vecius [39]); semilla 9: 21-III, oído (Veroblius). `seguir` ×200 ≈ 38 años en 1 min.
+- Para revisar en la QA 2: Q1 (`llevar` tras `perseguir ya` cuenta otra persecución), Q2 (papel encabeza/cura y pick_party), Q3 (robo oído «salen ya de noche»), Q4 (Una vida en tercera persona), «uno cerdo».
