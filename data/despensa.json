@@ -16,10 +16,10 @@
       "id": "parte_de_fuera",
       "tipo": "parametro",
       "unidad": "proporcion",
-      "valor": 0,
+      "valor": 0.2,
       "certeza": "equilibrio",
       "documento": "docs/diseno/economia.md",
-      "nota": "Parte de lo justo que se espera de fuera de la despensa hasta la siega (leche, carne, monte) y se descuenta; 0 de partida: el margen es para eso (§15.3; palanca de E-M2c)."
+      "nota": "Parte de lo justo que se espera de fuera de la despensa hasta la siega (leche, carne, monte) y se descuenta; 0 de partida (§15.3). E1c (§15.15, punto 7): 0,2, el último paso del orden de Roi para E-M14 (rojo de agosto); con 0,1 el peor mes daba 36 % (≤ 35)."
     },
     {
       "id": "margen_comida",

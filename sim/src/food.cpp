@@ -1638,6 +1638,54 @@ std::int64_t FoodSystem::next_harvest_day(const World& world, std::int64_t day) 
     return day + (ahead == 0 ? kDaysPerYear : ahead);
 }
 
+FoodSystem::CropYield FoodSystem::crop_yield(std::int64_t area_m2, Fixed m, Fixed noise, Fixed keep_ha) const {
+    const Fixed seed_g_per_ha = data_.seed_kg_per_ha() * Fixed::from_int(1000);
+    const Fixed kcal_per_g = data_.params.kcal_per_kg / Fixed::from_int(1000);
+    CropYield out;
+    const Fixed ha = Fixed::ratio(area_m2, kM2PerHa);
+    out.kg = ha * data_.economy.yield_per_hectare.value * m * noise;
+    const std::int64_t grams = mul(1000, out.kg);
+    out.keep_g = std::min(grams, mul(1, keep_ha * seed_g_per_ha));
+    out.kcal = mul(grams - out.keep_g, kcal_per_g);
+    return out;
+}
+
+FoodSystem::SownFloor FoodSystem::sown_floor(const World& world, SettlementId settlement, std::span<const PersonId> members,
+                                             const std::array<std::int64_t, kCrops>& area_m2) const {
+    SownFloor out;
+    if (!enabled_for(settlement) || members.empty()) return out;
+    const FoodParams& p = data_.params;
+    const std::int32_t doy = world.date().day_of_year;
+    std::int64_t to_winter = days_until(doy, p.day_harvest_winter);
+    if (to_winter == 0) to_winter = kDaysPerYear;
+    // The same keep and losses as the harvest (process): the default mix of
+    // the sowing proposals and the first harvest of a field with brambles.
+    const Fixed persons = Fixed::from_int(static_cast<std::int32_t>(members.size()));
+    Fixed m = data_.climate.bad_threshold;
+    bool first_read = false;
+    for (const std::size_t crop : {kBean, kMillet, kFoxtail}) {
+        if (area_m2[crop] <= 0) continue;
+        const std::int32_t day = crop == kBean ? p.day_harvest_beans : p.day_harvest_millets;
+        const std::int64_t ahead = days_until(doy, day);
+        if (ahead == 0 || ahead >= to_winter) continue;
+        if (!first_read && mountain_ != nullptr && mountain_->enabled_for(settlement)) {
+            const Fixed first = mountain_->harvest_factor(settlement, members);
+            if (first < Fixed::one()) m = m * first;
+        }
+        first_read = true;
+        Fixed keep_ha;
+        if (crop == kBean) {
+            keep_ha = persons * p.spring_area_per_person * default_mix(assembly_, order_kind::kSpringSowing, 1, 24);
+        } else {
+            const Fixed ha = persons * p.spring_area_per_person * default_mix(assembly_, order_kind::kSpringSowing, 0, 76);
+            keep_ha = crop == kMillet ? ha * p.millet_share : ha * (Fixed::one() - p.millet_share);
+        }
+        out.kcal += crop_yield(area_m2[crop], m, Fixed::one(), keep_ha).kcal;
+        out.crops = static_cast<std::uint8_t>(out.crops | (1U << crop));
+    }
+    return out;
+}
+
 void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>& deaths) {
     const std::int64_t today = world.days_elapsed();
     const std::int32_t doy = world.date().day_of_year;
@@ -2063,13 +2111,11 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
                 const Fixed first = mountain_->harvest_factor(sid, members);
                 if (first < Fixed::one()) m = m * first;
             }
-            const Fixed ha = Fixed::ratio(t.area_m2[crop], kM2PerHa);
-            const Fixed kg = ha * data_.economy.yield_per_hectare.value * m * noise;
+            const CropYield yield = crop_yield(t.area_m2[crop], m, noise, keep_ha);
+            const Fixed kg = yield.kg;
             t.area_m2[crop] = 0;
-            const std::int64_t grams = mul(1000, kg);
-            const std::int64_t keep = std::min(grams, mul(1, keep_ha * seed_g_per_ha));
-            t.seed_g[crop] += keep;
-            const std::int64_t kcal = mul(grams - keep, kcal_per_g);
+            t.seed_g[crop] += yield.keep_g;
+            const std::int64_t kcal = yield.kcal;
             t.food += kcal;
             ledger.harvested += kcal;
             world.record_event(event_kind::kHarvest, house, static_cast<std::uint32_t>(crop), kg.floor_int());

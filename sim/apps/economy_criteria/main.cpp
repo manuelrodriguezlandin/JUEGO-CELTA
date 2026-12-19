@@ -1,17 +1,21 @@
 // Criteria of the economy, E1 «la despensa a la vista» (ADR 0076; design
-// economia.md §15.8, P915): E-M1, E-M2, E-M2b, E-M2c, E-M3, E-M9, E-M10,
-// E-M11, E-M12 and E-M13.
+// economia.md §15.8, P915, and §15.15, P1014-P1023, of E1c): E-M1, E-M2,
+// E-M2b, E-M2c, E-M3, E-M9, E-M10, E-M11, E-M12, E-M13 and E-M14.
 //
 //   galsim_economy_criteria --e1 [--semillas N] [--anios Y] [--malos N] [--pares N]
-//                           [--solo corta|malos] [--detalle SEMILLA] [--comprobar]
+//                           [--solo corta|malos] [--detalle SEMILLA] [--sin-e1c] [--comprobar]
+//
+// --sin-e1c: the larder without E1c (LarderSystem::set_e1c_for_test), the «before».
 //
 // Tandas (the founding with everything on as the text game: the command, the
 // conflicts inside, the mountain and the larder; no orders):
 //  - corta: N seeds x Y years (100 x 10): E-M1 every day, E-M2, E-M2b and
 //    E-M2c (by year class), E-M10, E-M11 (weekly, with each house's trust),
 //    E-M13 and E-M9 (the larder's time per person-day, with an observer);
-//  - malos: N seeds x 3 years (100), the second agricultural year forced bad
-//    (force_next_year): E-M3 with the lights of 1 November after the bad harvest;
+//  - malos: N seeds x 4 years (100), the second agricultural year forced bad
+//    (force_next_year): E-M3 (P1014) with the lights of 1 March before the bad
+//    harvest and hunger or help (P118) from 1 August to 31 July after it; the
+//    old E-M3 (1 November after the bad harvest to 31 July) as a report;
 //  - E-M12: the first P seeds of the corta (--pares, 5) again with the larder
 //    off: the same hash every day.
 // Hunger (§15.8): a member of the house below 80 % of the need 7 days in a
@@ -68,13 +72,16 @@ struct Totals {
     std::int64_t arrow_fails = 0;
     // E-M2
     Tally foreseen;  // hunger episodes of houses that existed 30 days before: red 30 days before
-    // E-M2b, E-M2c by year class (0 normal, 1 scarce, 2 bad)
+    // E-M2b, E-M2c (1 March) by year class (0 normal, 1 scarce, 2 bad)
     std::array<Tally, 3> green_hungry{};
     std::array<Tally, 3> red_hungry{};
-    // E-M3
-    Tally green_bad;
-    Tally amber_bad;
-    Tally red_bad;
+    // E-M2c of 1 September and 1 December (P1015)
+    Tally red_september;
+    Tally red_december;
+    // E-M3 (P1014): lights of 1 March before the bad harvest, the 12 months after it
+    std::array<Tally, 3> bad_after{};  // by colour
+    // The old E-M3 (report): lights of 1 November after the bad harvest, to 31 July
+    std::array<Tally, 3> bad_old{};
     // E-M10
     std::int64_t changes = 0;
     double house_years = 0;
@@ -86,10 +93,13 @@ struct Totals {
     Tally colour_ok;  // days with trust >= 60
     // E-M13
     std::int64_t house_warnings = 0;
-    std::array<std::int64_t, 4> warning_kinds{};  // by larder_code::kWarn...
+    std::array<std::int64_t, 5> warning_kinds{};  // by larder_code::kWarn...
+    std::int64_t rumours = 0;
     std::int64_t house_days = 0;
     std::array<std::int64_t, 4> colour_days{};  // red, amber, green, none (report)
     std::array<std::array<std::int64_t, 3>, 12> month_colour{};  // by month: red, amber, green
+    // E-M14: the same in normal years only
+    std::array<std::array<std::int64_t, 3>, 12> month_normal{};
     std::array<std::int64_t, 3> castro_warnings{};
     std::array<std::int64_t, 3> class_days{};
     // E-M9
@@ -109,6 +119,8 @@ struct HouseTrack {
     bool hungry = false;            // inside an episode
     std::map<std::int64_t, std::uint8_t> colours;  // day -> colour (for E-M2's 30 days before)
 };
+
+bool g_without_e1c = false;
 
 FoundingOptions options(bool larder) {
     FoundingOptions o;
@@ -132,23 +144,32 @@ bool play(std::uint64_t seed, std::int64_t years, bool bad, bool detail, Totals&
     }
     World& world = *s.world;
     if (bad) s.food->force_next_year(food_code::kBadYear);
+    if (g_without_e1c) s.larder->set_e1c_for_test(false);
     Timer timer;
     timer.index = world.system_count() - 1;  // the larder is the last
     world.set_observer(&timer);
     const LarderData& data = s.larder->data();
     const Fixed hy = data.params.hysteresis;
     std::map<PersonId, HouseTrack> houses;
-    // E-M2b/E-M2c/E-M3: the houses lit on 1 March (or 1 November) and the window up to 31 July.
+    // E-M2b/E-M2c/E-M3: the houses lit on a day and a window [from, until]
+    // where their hunger or help counts.
     struct Watch {
         PersonId house;
         std::uint8_t colour;
-        std::uint8_t year_class;
         bool hungry = false;
         bool helped = false;
     };
-    std::vector<Watch> watch;
-    std::int64_t watch_until = -1;
-    bool watch_bad = false;
+    enum WatchKind : std::uint8_t { kMarch, kSeptember, kDecember, kBadOld, kBadNew };
+    struct WatchSet {
+        WatchKind kind;
+        std::uint8_t year_class;
+        std::int64_t from;
+        std::int64_t until;
+        std::vector<Watch> houses;
+    };
+    std::vector<WatchSet> watches;
+    bool bad_old_open = false;
+    bool bad_new_open = false;
     const std::int64_t end = world.days_elapsed() + years * kDaysPerYear;
     while (world.days_elapsed() < end) {
         world.step_days(1);
@@ -177,8 +198,9 @@ bool play(std::uint64_t seed, std::int64_t years, bool bad, bool detail, Totals&
             ++t.class_days[cls];
             for (const LarderWarning& w : s.larder->warnings(s.founded, today, today)) {
                 ++t.castro_warnings[cls];
-                ++t.warning_kinds[std::min<std::size_t>(w.kind, 3)];
+                ++t.warning_kinds[std::min<std::size_t>(w.kind, 4)];
                 if (w.kind != kWarnCastro) ++t.house_warnings;
+                t.rumours += w.rumour ? 1 : 0;
             }
         }
         // Houses: lights, changes, hunger (E-M2, E-M10).
@@ -203,17 +225,28 @@ bool play(std::uint64_t seed, std::int64_t years, bool bad, bool detail, Totals&
                                     static_cast<long long>(start));
                     }
                 }
-                for (Watch& wt : watch) wt.hungry = wt.hungry || (wt.house == h.house && today <= watch_until);
+                for (WatchSet& ws : watches) {
+                    if (today < ws.from || today > ws.until) continue;
+                    for (Watch& wt : ws.houses) wt.hungry = wt.hungry || wt.house == h.house;
+                }
             }
             if (tr.short_run == 0) tr.hungry = false;
             if (bad) continue;
             ++t.house_days;
             ++t.colour_days[std::min<std::size_t>(h.colour[kFood], 3)];
-            if (h.colour[kFood] < 3) ++t.month_colour[static_cast<std::size_t>(month_of(doy))][h.colour[kFood]];
+            if (h.colour[kFood] < 3) {
+                ++t.month_colour[static_cast<std::size_t>(month_of(doy))][h.colour[kFood]];
+                if (s.food->weather().year_class == food_code::kNormalYear) {
+                    ++t.month_normal[static_cast<std::size_t>(month_of(doy))][h.colour[kFood]];
+                }
+            }
         }
         for (const Event& e : world.events().between(today, today)) {
             if (e.kind != event_kind::kFoodHelp) continue;
-            for (Watch& wt : watch) wt.helped = wt.helped || (wt.house == e.object && today <= watch_until);
+            for (WatchSet& ws : watches) {
+                if (today < ws.from || today > ws.until) continue;
+                for (Watch& wt : ws.houses) wt.helped = wt.helped || wt.house == e.object;
+            }
         }
         // E-M11, weekly with each house's trust.
         if (today % 7 == 0) {
@@ -247,35 +280,60 @@ bool play(std::uint64_t seed, std::int64_t years, bool bad, bool detail, Totals&
                 }
             }
         }
-        // E-M2b/E-M2c (1 March) and E-M3 (1 November after the bad harvest).
+        // E-M2b/E-M2c (1 March, 1 September, 1 December) and E-M3 (1 March
+        // before the bad harvest; the old one, 1 November after it).
         const std::uint8_t year_class = std::min<std::uint8_t>(s.food->weather().year_class, 2);
-        const bool march = doy == 59;
-        const bool november = doy == 304;
-        if (today == watch_until) {
-            for (const Watch& wt : watch) {
-                const bool hit = wt.hungry;
-                if (watch_bad) {
-                    Tally& tl = wt.colour == kGreen ? t.green_bad : wt.colour == kAmber ? t.amber_bad : t.red_bad;
+        for (WatchSet& ws : watches) {
+            if (today != ws.until) continue;
+            for (const Watch& wt : ws.houses) {
+                const bool hit = wt.hungry || wt.helped;
+                const auto add = [&](Tally& tl, bool yes) {
                     ++tl.n;
-                    tl.yes += hit ? 1 : 0;
-                } else if (wt.colour == kGreen) {
-                    ++t.green_hungry[wt.year_class].n;
-                    t.green_hungry[wt.year_class].yes += hit ? 1 : 0;
-                } else if (wt.colour == kRed) {
-                    ++t.red_hungry[wt.year_class].n;
-                    t.red_hungry[wt.year_class].yes += hit || wt.helped ? 1 : 0;
+                    tl.yes += yes ? 1 : 0;
+                };
+                switch (ws.kind) {
+                    case kMarch:
+                        if (wt.colour == kGreen) add(t.green_hungry[ws.year_class], wt.hungry);
+                        if (wt.colour == kRed) add(t.red_hungry[ws.year_class], hit);
+                        break;
+                    case kSeptember:
+                        if (wt.colour == kRed) add(t.red_september, hit);
+                        break;
+                    case kDecember:
+                        if (wt.colour == kRed) add(t.red_december, hit);
+                        break;
+                    case kBadOld:
+                        if (wt.colour < 3) add(t.bad_old[wt.colour], wt.hungry);
+                        break;
+                    case kBadNew:
+                        if (wt.colour < 3) add(t.bad_after[wt.colour], hit);
+                        break;
                 }
             }
-            watch.clear();
         }
-        const bool open_bad = bad && november && s.food->weather().year_class == food_code::kBadYear && watch.empty();
-        if ((!bad && march) || open_bad) {
-            watch.clear();
-            watch_bad = open_bad;
-            // Up to 31 July of the same (March) or the next (November) year.
-            const std::int64_t to_july = (211 - doy + kDaysPerYear) % kDaysPerYear;
-            watch_until = today + to_july;
-            for (const LarderHouse& h : hs) watch.push_back(Watch{h.house, h.colour[kFood], year_class});
+        std::erase_if(watches, [&](const WatchSet& ws) { return today >= ws.until; });
+        const auto open = [&](WatchKind kind, std::int64_t from, std::int64_t until) {
+            WatchSet ws{kind, year_class, from, until, {}};
+            for (const LarderHouse& h : hs) ws.houses.push_back(Watch{h.house, h.colour[kFood]});
+            watches.push_back(std::move(ws));
+        };
+        // Up to the next 31 July (doy 211).
+        const std::int64_t to_july = (211 - doy + kDaysPerYear) % kDaysPerYear;
+        const bool bad_year = s.food->weather().year_class == food_code::kBadYear;
+        if (!bad) {
+            if (doy == 59) open(kMarch, today, today + to_july);
+            if (doy == 243) open(kSeptember, today, today + to_july);
+            if (doy == 334) open(kDecember, today, today + to_july);
+        } else {
+            if (doy == 304 && bad_year && !bad_old_open) {
+                bad_old_open = true;
+                open(kBadOld, today, today + to_july);
+            }
+            // 1 March of the bad agricultural year: the twelve months after its harvest.
+            if (doy == 59 && bad_year && !bad_new_open) {
+                bad_new_open = true;
+                open(kBadNew, today + to_july + 1, today + to_july + kDaysPerYear);
+            }
         }
     }
     world.set_observer(nullptr);
@@ -330,10 +388,11 @@ int main(int argc, char** argv) {
         else if (a == "--pares") pairs = std::atoll(value());
         else if (a == "--solo") only = value();
         else if (a == "--detalle") detail = std::atoll(value());
+        else if (a == "--sin-e1c") g_without_e1c = true;
         else {
             std::fprintf(stderr,
                          "Uso: galsim_economy_criteria --e1 [--semillas N] [--anios Y] [--malos N] [--pares N] "
-                         "[--solo corta|malos] [--detalle SEMILLA] [--comprobar]\n");
+                         "[--solo corta|malos] [--detalle SEMILLA] [--sin-e1c] [--comprobar]\n");
             return 2;
         }
     }
@@ -356,7 +415,7 @@ int main(int argc, char** argv) {
     }
     if (only.empty() || only == "malos") {
         for (std::int64_t k = 0; k < bad_seeds; ++k) {
-            if (!play(static_cast<std::uint64_t>(1000 + k), 3, true, false, t)) return 1;
+            if (!play(static_cast<std::uint64_t>(1000 + k), 4, true, false, t)) return 1;
         }
     }
     const double secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
@@ -371,7 +430,8 @@ int main(int argc, char** argv) {
         std::snprintf(buf, sizeof buf, fmt, v...);
         return std::string(buf);
     };
-    std::printf("Economía E1 · la despensa a la vista: %lld semillas x %lld años, %lld de años malos x 3 (%.0f s)\n\n",
+    std::printf("Economía E1 · la despensa a la vista%s: %lld semillas x %lld años, %lld de años malos x 4 (%.0f s)\n\n",
+                g_without_e1c ? " (sin E1c)" : "",
                 static_cast<long long>(only == "malos" ? 0 : seeds), static_cast<long long>(years),
                 static_cast<long long>(only == "corta" ? 0 : bad_seeds), secs);
     if (only != "malos") {
@@ -393,9 +453,13 @@ int main(int argc, char** argv) {
                 green_all.pct(), static_cast<long long>(green_all.n), t.green_hungry[0].pct(), static_cast<long long>(t.green_hungry[0].n),
                 t.green_hungry[1].pct(), static_cast<long long>(t.green_hungry[1].n), t.green_hungry[2].pct(),
                 static_cast<long long>(t.green_hungry[2].n)));
-        judge(red_all.n == 0 || red_all.pct() >= 25.0, "E-M2c",
-              f("rojas el 1-III con hambre o ayuda antes del 31-VII: %.1f %% de %lld (≥ 25 %%); normales %.1f %%, escasos %.1f %%, malos %.1f %%",
-                red_all.pct(), static_cast<long long>(red_all.n), t.red_hungry[0].pct(), t.red_hungry[1].pct(), t.red_hungry[2].pct()));
+        judge((red_all.n == 0 || red_all.pct() >= 25.0) && (t.red_september.n == 0 || t.red_september.pct() >= 25.0) &&
+                  (t.red_december.n == 0 || t.red_december.pct() >= 25.0),
+              "E-M2c",
+              f("rojas con hambre o ayuda antes del 31-VII (≥ 25 %% en cada fecha): el 1-III %.1f %% de %lld (normales %.1f %%, escasos %.1f %%, malos %.1f %%); el 1-IX %.1f %% de %lld; el 1-XII %.1f %% de %lld",
+                red_all.pct(), static_cast<long long>(red_all.n), t.red_hungry[0].pct(), t.red_hungry[1].pct(), t.red_hungry[2].pct(),
+                t.red_september.pct(), static_cast<long long>(t.red_september.n), t.red_december.pct(),
+                static_cast<long long>(t.red_december.n)));
         const double mean = t.house_years > 0 ? static_cast<double>(t.changes) / t.house_years : 0.0;
         judge(mean <= 6.0 && t.worst_changes <= 12.0, "E-M10",
               f("cambios de color de la comida: %.1f al año de media (≤ 6), %.1f en la peor casa (≤ 12)", mean, t.worst_changes));
@@ -415,9 +479,13 @@ int main(int argc, char** argv) {
         judge(per_30 <= 1.0 && normal <= 8.0, "E-M13",
               f("avisos: %.2f por casa cada 30 días (≤ 1); por castro y año: normales %.1f (≤ 8), escasos %.1f, malos %.1f",
                 per_30, normal, per_year(1), per_year(2)));
-        std::printf("       (sin objetivo) avisos por tipo: comida %lld, simiente %lld, castro %lld\n",
-                    static_cast<long long>(t.warning_kinds[kWarnFood]), static_cast<long long>(t.warning_kinds[kWarnSeed]),
-                    static_cast<long long>(t.warning_kinds[kWarnCastro]));
+        const double years_normal = static_cast<double>(t.class_days[0] + t.class_days[1] + t.class_days[2]) / kDaysPerYear;
+        const auto kind_year = [&](std::size_t k) {
+            return years_normal > 0 ? static_cast<double>(t.warning_kinds[k]) / years_normal : 0.0;
+        };
+        std::printf("       (sin objetivo) avisos por castro y año, todos los años, por tipo: comida %.1f, simiente %.1f, juntos %.1f, castro %.1f; con rumor %lld de %lld\n",
+                    kind_year(kWarnFood), kind_year(kWarnSeed), kind_year(kWarnBoth), kind_year(kWarnCastro),
+                    static_cast<long long>(t.rumours), static_cast<long long>(t.house_warnings));
     }
     if (only != "malos" && t.house_days > 0) {
         const auto share = [&](std::size_t k) { return 100.0 * static_cast<double>(t.colour_days[k]) / static_cast<double>(t.house_days); };
@@ -429,13 +497,40 @@ int main(int argc, char** argv) {
             if (n > 0) std::printf(" %zu:%.0f/%.0f/%.0f", m + 1, 100.0 * static_cast<double>(mc[0]) / n, 100.0 * static_cast<double>(mc[1]) / n, 100.0 * static_cast<double>(mc[2]) / n);
         }
         std::printf("\n");
+        // E-M14 (P1015): no peak after the harvest, in normal years.
+        std::array<double, 12> red{};
+        std::int64_t red_days = 0;
+        std::int64_t all_days = 0;
+        double worst = 0;
+        for (std::size_t m = 0; m < 12; ++m) {
+            const auto& mc = t.month_normal[m];
+            const std::int64_t n = mc[0] + mc[1] + mc[2];
+            red[m] = n > 0 ? 100.0 * static_cast<double>(mc[0]) / static_cast<double>(n) : 0.0;
+            red_days += mc[0];
+            all_days += n;
+            worst = std::max(worst, red[m]);
+        }
+        const double red_share = all_days > 0 ? 100.0 * static_cast<double>(red_days) / static_cast<double>(all_days) : 0.0;
+        const double peak = std::max(red[7], red[8]) - red[2];
+        judge(red_share <= 25.0 && worst <= 35.0 && peak <= 5.0, "E-M14",
+              f("rojo de comida en años normales: %.1f %% de los días de casa (≤ 25 %%), el peor mes %.1f %% (≤ 35 %%); agosto %.1f y septiembre %.1f frente a marzo %.1f (≤ +5)",
+                red_share, worst, red[7], red[8], red[2]));
+        std::printf("       por mes, rojo en años normales (%%):");
+        for (std::size_t m = 0; m < 12; ++m) std::printf(" %zu:%.0f", m + 1, red[m]);
+        std::printf("\n");
     }
     if (only != "corta") {
-        judge((t.green_bad.n == 0 || t.green_bad.pct() <= 10.0) && (t.amber_bad.n == 0 || (t.amber_bad.pct() >= 30.0 && t.amber_bad.pct() <= 60.0)),
-              "E-M3",
-              f("tras una siega mala, hambre antes del 31-VII: verdes el 1-XI %.1f %% de %lld (≤ 10 %%), ámbar %.1f %% de %lld (30–60 %%), rojas %.1f %% de %lld",
-                t.green_bad.pct(), static_cast<long long>(t.green_bad.n), t.amber_bad.pct(), static_cast<long long>(t.amber_bad.n),
-                t.red_bad.pct(), static_cast<long long>(t.red_bad.n)));
+        const Tally& g = t.bad_after[kGreen];
+        const Tally& a = t.bad_after[kAmber];
+        const Tally& r = t.bad_after[kRed];
+        const bool ordered = g.pct() < a.pct() && a.pct() < r.pct() && a.pct() - g.pct() >= 10.0 && a.n >= 50;
+        judge(ordered, "E-M3",
+              f("los colores ordenan el riesgo ante un golpe (color el 1-III antes de la siega mala; hambre o ayuda del 1-VIII al 31-VII siguiente): verdes %.1f %% de %lld < ámbar %.1f %% de %lld < rojas %.1f %% de %lld; ámbar − verde %.1f (≥ 10), ámbar ≥ 50",
+                g.pct(), static_cast<long long>(g.n), a.pct(), static_cast<long long>(a.n), r.pct(), static_cast<long long>(r.n),
+                a.pct() - g.pct()));
+        std::printf("       (sin objetivo) el E-M3 de antes: hambre antes del 31-VII tras la siega mala, por color el 1-XI: verdes %.1f %% de %lld, ámbar %.1f %% de %lld, rojas %.1f %% de %lld\n",
+                    t.bad_old[kGreen].pct(), static_cast<long long>(t.bad_old[kGreen].n), t.bad_old[kAmber].pct(),
+                    static_cast<long long>(t.bad_old[kAmber].n), t.bad_old[kRed].pct(), static_cast<long long>(t.bad_old[kRed].n));
     }
     const double ns = t.person_days > 0 ? static_cast<double>(t.larder_ns) / static_cast<double>(t.person_days) : 0.0;
     judge(ns <= 80.0, "E-M9", f("coste de la despensa: %.1f ns por persona-día (≤ 80; mídelo en release)", ns));

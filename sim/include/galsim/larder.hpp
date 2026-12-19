@@ -72,6 +72,7 @@ inline constexpr std::uint8_t kAlmostNothing = 4;
 inline constexpr std::uint8_t kWarnFood = 1;    // a house goes red in food
 inline constexpr std::uint8_t kWarnSeed = 2;    // a house goes red in the seed of a crop
 inline constexpr std::uint8_t kWarnCastro = 3;  // the castro's food no longer lasts until the harvest
+inline constexpr std::uint8_t kWarnBoth = 4;    // a house goes red in food and seed the same day (P1018)
 }  // namespace larder_code
 
 // Named parameters (kLarderParameters in larder.cpp, LARDER_PARAMETERS in
@@ -174,9 +175,14 @@ struct LarderHouse {
     std::int64_t food = 0;
     std::int64_t acorns = 0;
     std::int64_t reserve = 0;
-    std::int64_t food_just = 0;    // kcal: lo justo (§15.3, P902)
+    std::int64_t food_just = 0;    // kcal: lo justo (§15.3, P902; less the sown floor, P1015)
     std::int64_t food_margin = 0;  // kcal: el margen
     std::int64_t days_to_harvest = 0;
+    // E1c (P1015): the floor of what the beans and millets in the ground give
+    // before the harvest (kcal, FoodSystem::sown_floor), taken off lo justo,
+    // and those crops (bit c).
+    std::int64_t sown_floor = 0;
+    std::uint8_t sown_crops = 0;
     // Weeks of the norm 108 in force (-1: none) and of the norm 106 (0: none).
     std::int64_t acorn_weeks = -1;
     std::int64_t reserve_weeks = 0;
@@ -187,6 +193,11 @@ struct LarderHouse {
     std::array<Fixed, food_code::kCrops> planned_ha{};
     std::uint8_t seed_window = 0;   // bit c: between its harvest and its sowing (light on)
     std::uint8_t seed_planned = 0;  // bit c: the house sows it this year (in the table)
+    // E1c (P1017): bit c, the seed short of lo justo comes out of the house's
+    // food without taking it below its own lo justo (acorns aside): at most
+    // amber, «saldrán de su comida»; and what is short (g).
+    std::uint8_t seed_covered = 0;
+    std::array<std::int64_t, food_code::kCrops> seed_short_g{};
     // Heads per species and per consumption unit over the castro's level, in
     // thousandths (-1: unknown level or no heads at all: «—»).
     std::array<Fixed, food_code::kSpecies> heads{};
@@ -234,8 +245,12 @@ struct LarderCastro {
 struct LarderWarning {
     std::int64_t day = 0;
     std::uint8_t kind = 0;      // larder_code::kWarn...
-    PersonId house = kNobody;   // kWarnFood, kWarnSeed
-    std::uint8_t crop = 0;      // kWarnSeed
+    PersonId house = kNobody;   // kWarnFood, kWarnSeed, kWarnBoth
+    std::uint8_t crop = 0;      // kWarnSeed, kWarnBoth: the first crop
+    std::uint8_t crops = 0;     // kWarnSeed, kWarnBoth: bit c, every crop that went red that day
+    // P1021: the house trusts the player less than confianza_una_cifra (read
+    // only when a warning comes out): the organizer hears it as a rumour.
+    bool rumour = false;
     std::int64_t runs_out = 0;  // kWarnCastro: the world day the food runs out
 };
 
@@ -286,6 +301,10 @@ public:
     std::int64_t kg_of(std::int64_t kcal) const noexcept;
 
     const LarderData& data() const noexcept { return data_; }
+    // Only for the criteria (the «before» of E1c): without the sown floor
+    // (P1015), the seed covered by the food (P1017), the joined warning
+    // (P1018) and the rumour (P1021).
+    void set_e1c_for_test(bool on) noexcept { e1c_ = on; }
 
 private:
     struct Memory {
@@ -303,6 +322,13 @@ private:
         std::array<Fixed, food_code::kCrops> planned{};
         std::uint8_t planned_mask = 0;
         std::int64_t planned_day = 0;
+        // The sown floor (P1015), read again when the area, the people or the
+        // next harvest change, and weekly (Fixed::ratio is dear).
+        std::array<std::int64_t, food_code::kCrops> floor_area{};
+        std::size_t floor_people = 0;
+        std::int64_t floor_harvest = -1;
+        std::int64_t floor_day = 0;
+        FoodSystem::SownFloor floor;
     };
     struct Castro {
         LarderCastro view;
@@ -327,6 +353,7 @@ private:
     const ConstructionSystem* construction_ = nullptr;
     const AssemblySystem* assembly_ = nullptr;
     std::vector<Castro> castros_;  // sorted by settlement
+    bool e1c_ = true;
 };
 
 }  // namespace galsim

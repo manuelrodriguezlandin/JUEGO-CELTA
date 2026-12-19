@@ -7,6 +7,7 @@
 #include <iterator>
 #include <string_view>
 #include <utility>
+#include <vector>
 
 #include "galsim/assembly.hpp"
 #include "galsim/calendar.hpp"
@@ -469,6 +470,7 @@ void LarderSystem::warn(Castro& castro, Memory& memory, std::size_t thing, std::
         w.house = house;
         w.kind = thing == kFood ? kWarnFood : kWarnSeed;
         w.crop = thing == kFood ? 0 : static_cast<std::uint8_t>(thing - kSeedFirst);
+        w.crops = static_cast<std::uint8_t>(thing == kFood ? 0U : 1U << w.crop);
         castro.warnings.push_back(w);
         return;
     }
@@ -492,6 +494,8 @@ void LarderSystem::process(const World& world, Castro& castro) {
     const Fixed seed_g_per_ha = food_->data().seed_kg_per_ha() * Fixed::from_int(1000);
     const std::span<const FoodSystem::Harvested> harvested = food_->harvested_today();
     const Fixed outside = Fixed::one() - lp.outside_share;
+    const Fixed kcal_per_g = fp.kcal_per_kg / Fixed::from_int(1000);
+    bool house_warned = false;
 
     for (Memory& m : castro.memory) m.seen = false;
     castro.houses.clear();
@@ -512,11 +516,7 @@ void LarderSystem::process(const World& world, Castro& castro) {
         reserve += h.reserve;
         need += h.need_day;
         v.days_to_harvest = days_to_harvest;
-        // Food (P902): to the harvest at full ration, never below the minimum days.
-        const std::int64_t to_harvest = times(h.need_day * days_to_harvest, outside);
-        v.food_just = std::max(to_harvest, h.need_day * lp.min_food_days);
         v.reserve_weeks = n106 ? (*n106)[0] : 0;
-        v.food_margin = v.food_just + std::max(times(v.food_just, lp.food_margin), v.reserve_weeks * 7 * h.need_day);
         v.acorn_weeks = n108 ? (*n108)[0] : -1;
         // The memory of the house: same id and the same people (a birth does not count).
         auto it = std::lower_bound(castro.memory.begin(), castro.memory.end(), h.house,
@@ -547,6 +547,23 @@ void LarderSystem::process(const World& world, Castro& castro) {
             m.food.assign(history, 0);
             m.harvest.assign(history, 0);
         }
+        // Food (P902): to the harvest at full ration less the floor of what is
+        // sown and reaped before it (P1015), never below the minimum days.
+        if (e1c_) {
+            if (m.floor_area != h.area_m2 || m.floor_people != h.members.size() || m.floor_harvest != harvest_day ||
+                today - m.floor_day >= 7) {
+                m.floor = food_->sown_floor(world, sid, h.members, h.area_m2);
+                m.floor_area = h.area_m2;
+                m.floor_people = h.members.size();
+                m.floor_harvest = harvest_day;
+                m.floor_day = today;
+            }
+            v.sown_floor = m.floor.kcal;
+            v.sown_crops = m.floor.crops;
+        }
+        const std::int64_t to_harvest = times(h.need_day * days_to_harvest, outside) - v.sown_floor;
+        v.food_just = std::max(to_harvest, h.need_day * lp.min_food_days);
+        v.food_margin = v.food_just + std::max(times(v.food_just, lp.food_margin), v.reserve_weeks * 7 * h.need_day);
         // Seed (P903): lit only from its harvest to its sowing.
         for (std::size_t c = 0; c < food_code::kCrops; ++c) {
             v.seed_g[c] = h.seed_g[c];
@@ -602,21 +619,61 @@ void LarderSystem::process(const World& world, Castro& castro) {
             v.colour[thing] = larder_rules::colour(amount, just, margin, m.colour[thing], lp.hysteresis);
         };
         light(kFood, v.food, v.food_just, v.food_margin);
+        // The seed short of lo justo that the house's food covers without going
+        // below its own lo justo is amber at most (P1017); never the acorns.
+        std::int64_t spare = h.food - v.food_just;
         for (std::size_t c = 0; c < food_code::kCrops; ++c) {
-            if ((static_cast<unsigned>(v.seed_window) >> c) & 1U) light(kSeedFirst + c, v.seed_g[c], v.seed_just_g[c], v.seed_margin_g[c]);
+            if (((static_cast<unsigned>(v.seed_window) >> c) & 1U) == 0) continue;
+            light(kSeedFirst + c, v.seed_g[c], v.seed_just_g[c], v.seed_margin_g[c]);
+            v.seed_short_g[c] = std::max<std::int64_t>(0, v.seed_just_g[c] - v.seed_g[c]);
+            if (!e1c_ || v.colour[kSeedFirst + c] != kRed) continue;
+            const std::int64_t short_kcal = times(v.seed_short_g[c], kcal_per_g);
+            if (spare >= short_kcal) {
+                spare -= short_kcal;
+                v.colour[kSeedFirst + c] = kAmber;
+                v.seed_covered = static_cast<std::uint8_t>(v.seed_covered | (1U << c));
+            }
         }
         const std::int64_t herd_red = (lp.herd_red * Fixed::from_int(1000)).floor_int();
         const std::int64_t herd_amber = (lp.herd_amber * Fixed::from_int(1000)).floor_int();
         for (std::size_t k = 0; k < food_code::kSpecies; ++k) {
             if (v.herd_per_mille[k] >= 0) light(kHerdFirst + k, v.herd_per_mille[k], herd_red, herd_amber);
         }
+        const std::size_t first_warning = castro.warnings.size();
         warn(castro, m, kFood, v.colour[kFood], today, h.house);
         for (std::size_t c = 0; c < food_code::kCrops; ++c) warn(castro, m, kSeedFirst + c, v.colour[kSeedFirst + c], today, h.house);
+        // One warning per house and day (P1018): food and seed together, every crop in it.
+        if (e1c_ && castro.warnings.size() > first_warning + 1) {
+            LarderWarning joined = castro.warnings[first_warning];
+            for (std::size_t i = first_warning; i < castro.warnings.size(); ++i) {
+                const LarderWarning& w = castro.warnings[i];
+                if (w.kind != kWarnSeed) continue;
+                if (joined.crops == 0) joined.crop = w.crop;
+                joined.crops = static_cast<std::uint8_t>(joined.crops | w.crops);
+            }
+            joined.kind = joined.kind == kWarnFood ? kWarnBoth : kWarnSeed;
+            castro.warnings.resize(first_warning);
+            castro.warnings.push_back(joined);
+        }
+        house_warned = house_warned || castro.warnings.size() > first_warning;
         m.colour = v.colour;
         v.members = std::move(h.members);
         castro.houses.push_back(std::move(v));
     }
     std::erase_if(castro.memory, [](const Memory& m) { return !m.seen; });
+    // The rumour (P1021): the trust is read only on the days a house warns,
+    // as a session of the assembly would give it (AssemblySystem::house_trust).
+    if (e1c_ && house_warned && assembly_ != nullptr) {
+        const std::int32_t threshold = data_.steps[kRealistic].one_digit;
+        for (LarderWarning& w : castro.warnings) {
+            if (w.day != today || w.kind == kWarnCastro) continue;
+            const auto at = std::find_if(castro.houses.begin(), castro.houses.end(),
+                                         [&](const LarderHouse& v) { return v.house == w.house; });
+            if (at == castro.houses.end()) continue;
+            const PersonId head = assembly_->head_of(world, at->members, today);
+            if (head != kNobody) w.rumour = assembly_->house_trust(world, head, at->members) < threshold;
+        }
+    }
 
     // The commons (exact, §3.3).
     LarderCastro& view = castro.view;
