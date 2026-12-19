@@ -7,7 +7,7 @@ its events, sonido.md section 7.2):
   lecho_viento   a windy dry day (DayWeather::wind): gusts in the scrub and the oaks, river masked
   lecho_orballo  drizzle (weather_code::kDrizzle): fine hiss, drips from leaves, the river still there
   lecho_lluvia   rain (kRain); with lecho_viento on top it is the storm (kStorm, sonido.md 17.3)
-  trueno_1..3    thunder (storm only), aves: petirrojo_1..3, corneja_1..2 (day), carabo_1..2 (night)
+  trueno_1..3    thunder (storm only), aves: petirrojo_1..3 (day), carabo_1..2 (night)
 Listener: no position (2D beds), between the camera and the croa, a few tens of metres up (the
 PlayerStart of the level Primera); only grabaciones CC0 and one CC BY 4.0 (28136), no synthesis.
 
@@ -136,9 +136,17 @@ def bed_orballo():
 
 
 def bed_lluvia():
-    # 26220 is steady after its first second; the two low bumps at 18 s and 96 s (rumble) go with the
-    # high-pass, so that the only thunder is the one-shots of the storm.
-    rain = spectral(clip(load(26220), 1, 116), lo=160, hi=10000)  # softer top: heard from tens of metres
+    # 651189 (CC0): heavy rain in a wood (Wald) by the Kaiserturm, Harz (Germany), with no
+    # building, gutter or road (sonido.md 17.6; it replaced 26220, recorded from a third floor over a
+    # gutter). Two clean stretches around the knock at 34.5 s; the wind thumps on the microphone
+    # (41-46 s, 56-59 s, below 120 Hz) go with the high-pass.
+    src = load(651189)
+    k = int(2.0 * SR)
+    a, b = clip(src, 0.5, 34.2), clip(src, 35.2, 58.5)
+    up = np.sin(np.linspace(0, np.pi / 2, k))[:, None]
+    down = np.cos(np.linspace(0, np.pi / 2, k))[:, None]
+    joined = np.concatenate([a[:-k], a[-k:] * down + b[:k] * up, b[k:]])
+    rain = spectral(joined, lo=160, hi=10000)  # softer top: heard from tens of metres
     rain = loop_layer(rain, N) * swing(N, 35, 3, 2.5)
     river = width(loop_layer(spectral(clip(load(446019), 0.5, 63.5), lo=80, hi=2000), N), 0.4) * db(-26)
     return tame(rain + river, 12)
@@ -159,9 +167,7 @@ def shots():
     robin = load(418425)
     for i, (a, b) in enumerate([(0.2, 2.6), (5.4, 8.5), (30.9, 33.2)], 1):
         out[f"petirrojo_{i}"] = one_shot(far_bird(clip(robin, a, b), hi=6500, lo=1500), 0.1, 0.3)
-    crows = load(56234)
-    for i, (a, b) in enumerate([(0.2, 2.35), (2.45, 4.3)], 1):
-        out[f"corneja_{i}"] = one_shot(far_bird(clip(crows, a, b), hi=3500, lo=300), 0.05, 0.3)
+    # corneja_1..2 (56234) withdrawn: the recording names no species nor place (sonido.md 17.6)
     owl = load(688869)
     for i, (a, b) in enumerate([(1.9, 3.8), (14.1, 15.9)], 1):
         out[f"carabo_{i}"] = one_shot(far_bird(clip(owl, a, b), hi=2500, lo=250), 0.1, 0.4)

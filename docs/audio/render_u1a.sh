@@ -10,7 +10,7 @@ mkdir -p "$OUT"
 target() {
   case "$1" in
     lecho_calma) echo -30 ;; lecho_orballo) echo -27 ;; lecho_viento) echo -23 ;; lecho_lluvia) echo -22 ;;
-    petirrojo_*|carabo_*) echo -30 ;; corneja_*) echo -28 ;; trueno_*) echo -24 ;;
+    petirrojo_*|carabo_*) echo -30 ;; trueno_*) echo -24 ;;
   esac
 }
 for f in "$RAW"/*.raw; do

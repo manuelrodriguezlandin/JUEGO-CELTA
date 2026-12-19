@@ -34,6 +34,10 @@ BED_GAINS = {
     "lluvia_viento": {"lecho_lluvia": 1.0, "lecho_viento": 0.5},
     "temporal": {"lecho_lluvia": 1.0, "lecho_viento": 1.0},
 }
+# Sounds held back by the historical review (sonido.md 17.6): never imported, even if a file with that
+# prefix is put back in docs/audio/u1a. corneja_: the old recording named no species nor place (56234);
+# it comes back only with a recording that names Corvus corone and its country, and Iria's go-ahead.
+WITHHELD = ("corneja_",)
 ALIASES = {"": "calma", "despejado": "calma", "sol": "calma", "llovizna": "orballo", "tormenta": "temporal"}
 
 
@@ -60,7 +64,7 @@ def weather_choice():
 def audio_files():
     if not os.path.isdir(AUDIO_DIR):
         raise SoundFailure("no existe %s" % AUDIO_DIR)
-    files = sorted(f for f in os.listdir(AUDIO_DIR) if f.endswith(".ogg"))
+    files = sorted(f for f in os.listdir(AUDIO_DIR) if f.endswith(".ogg") and not f.startswith(WITHHELD))
     missing = [b for b in BEDS if b + ".ogg" not in files]
     if missing:
         raise SoundFailure("faltan %s en %s" % (", ".join(missing), AUDIO_DIR))
