@@ -46,7 +46,7 @@ Otros valores comprobados (AEMET):
 | A Coruña (1387) | Días de lluvia ≥ 1 mm: enero / agosto / año | 14,0 / 5,7 / c. 130 | [CONSENSO] |
 | A Coruña (1387) | Días de helada en enero | 0,1 (lectura de columna deducida del orden estándar de la tabla) | [SIN VERIFICAR] (lectura de columna) |
 | Santiago Aeropuerto (1428, 370 m) | T media enero / julio / año | 7,7 / 18,6 / 13,0 °C | [CONSENSO] |
-| Santiago Aeropuerto (1428) | Lluvia enero / julio / año; días de lluvia al año; días de helada (enero / año) | 210 / 43 / 1787 mm; 139,5; 4,1 / 13,3 | [CONSENSO] |
+| Santiago Aeropuerto (1428) | Lluvia enero / julio / año; días de lluvia al año; días de helada (enero / año) | 210 / 43 / 1787 mm; 139,5; 4,1 o 4,5 / 13,3 | [CONSENSO], salvo las heladas de enero [SIN VERIFICAR]: la lectura del 19-12-2026 (`../informes/pc-fuentes-2026-12-19.md`, con la tabla mensual completa) da 4,5, pero entonces los meses suman 13,8 y no los 13,3 del año; 4,1 coincide con la mínima media de enero. Volver a mirar la columna en el PC |
 | Lugo Aeropuerto (1505) | Lluvia enero / julio / año; días de lluvia enero / julio / año | 114 / 34 / 1052 mm; 14,0 / 4,6 / 126,3 | [CONSENSO] |
 | Lugo Aeropuerto (1505) | Días de niebla al año | c. 94 | [SIN VERIFICAR] (lectura de columna) |
 | Ourense (1690A) | T media / máx. media / mín. media en enero | 8,0 / 12,7 / 3,4 °C | [CONSENSO] |
@@ -219,6 +219,8 @@ Encargo de la directriz 0057: si no se desbroza ni se recoge, el monte crece. Es
 | Sendero sin paso: tapado (se ve y se anda) | 1 año | 0,5–1 | [RECONSTRUCCIÓN] | Sin fuente |
 | Sendero sin paso: cerrado a la marcha (en monte) | 3 años | 2–5 | [RECONSTRUCCIÓN] | Sin fuente |
 | Paso que mantiene abierto un sendero | Una o dos veces al mes | Semanal a mensual | [RECONSTRUCCIÓN] | Sin fuente |
+| Carga de combustible del tojal y del brezal alto a los 10 años (índice de sitio) | tojal 3,8 kg/m² de media; brezal alto 3,7 | tojal 0,84–8,23; brezal alto 1,01–8,25 | [CONSENSO] sobre el dato actual; para el Hierro, [RECONSTRUCCIÓN] | Vega et al. 2024 (*Fire* 7(4): 126, leído el 19-12-2026). Equivale a unas 3,8 t/ha y año de media en la primera década, coherente con las 3 t de Rigueiro et al. 2002 |
+| Matorral que rebrota tras el fuego: cobertura y carga | 100 % de cobertura a los 3 años, pero solo un 33 % de la carga de antes; carga alta a los **6 años** | biomasa en pie de 2,5 a 10 años: 3,1 kg/m² (1,1–5,9) | [CONSENSO] sobre el dato actual; para el Hierro, [RECONSTRUCCIÓN] | *Remote Sensing* 14(23): 6063 (2022), leído el 19-12-2026. Es **rebrote tras quema** (cepas vivas), más rápido que un campo dejado que se cierra por semilla (§2.5.1): no se mezclan |
 | Rebrote de la leña menuda (`zonas.json`) | 25 % del máximo al año (rehecho en 4 años) | 15–35 % | Equilibrio razonable | §2.5.3 |
 | Rebrote de la leña gruesa (si se separa) | 5 % al año | 3–7 % | [RECONSTRUCCIÓN] por analogía | Monte bajo inglés (Wikipedia, «Coppicing») [SIN VERIFICAR] |
 
@@ -328,7 +330,9 @@ Encargo de la directriz 0057: si no se desbroza ni se recoge, el monte crece. Es
 - Rigueiro, A. et al. (2002). «Reducción del riesgo de incendios forestales mediante el pastoreo del caballo gallego de monte». *Cuadernos de la Sociedad Española de Ciencias Forestales* 14: 115–117. https://dialnet.unirioja.es/descarga/articulo/2976134.pdf (leído entero). [`rigueiro_2002`]
 - Izco, J. et al. (2006). «Brezales: biodiversidad, usos y conservación». *Recursos Rurais* 2: 5–24 (pp. 17–19, releídas). [`izco_brezales_2006`]
 - Wikipedia, «Ulex europaeus» y «Coppicing», consultadas el 17-12-2026 (fuente secundaria; [SIN VERIFICAR] en sus fuentes).
-- Vistas solo en el buscador [SIN VERIFICAR]: Vega et al. (2024), *Fire* 7(4): 126 (carga de combustible del tojal por edad); *Remote Sensing* 14(23): 6063 (2022), tojo de 2,5 a 10 años tras el fuego; estudio del Macizo Central Ourensano (core.ac.uk 322909497), «8 años»; Sobrado Correa (2023), *Historia Agraria* 89: 61–94. Pendientes en `../tareas-pc.md` §4, punto 16.
+- Vega, J. A. et al. (2024). Modelos de carga de combustible por edad para tojales y brezales altos de Galicia. *Fire* 7(4): 126 (MDPI; texto completo leído el 19-12-2026 desde el PC, `../informes/pc-fuentes-2026-12-19.md`; título exacto y autores completos [SIN VERIFICAR]).
+- Artículo de *Remote Sensing* 14(23): 6063 (2022) sobre matorrales de 2,5 a 10 años tras el fuego en Galicia (MDPI; texto completo leído el 19-12-2026; autores y título [SIN VERIFICAR]).
+- Vistas solo en el buscador [SIN VERIFICAR]: estudio del Macizo Central Ourensano (core.ac.uk 322909497), «8 años»; Sobrado Correa (2023), *Historia Agraria* 89: 61–94. Pendientes en `../tareas-pc.md` §4, punto 16.
 
 **Autores clásicos** (comprobados solo a través de fuentes secundarias):
 - Estrabón, *Geografía* III 2, 9; III 3, 4–5 y III 3, 7. Traducciones: Gredos, Biblioteca Clásica Gredos 169 (libros III–IV; Meana y Piñero, 1992) y Loeb (H. L. Jones), consultada en LacusCurtius (penelope.uchicago.edu) en la revisión del 9-12-2026.

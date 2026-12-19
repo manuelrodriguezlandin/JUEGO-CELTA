@@ -79,7 +79,7 @@ Se multiplican los sucesos que caen mientras el cultivo está en el campo: si el
 
 ### 1.1 Lluvia
 
-- **[CONSENSO]** (dato instrumental). Santiago Aeropuerto (370 m) recoge unos 1787 mm al año, con 210 mm en enero, 43 en julio y 139,5 días de lluvia (AEMET, en `../paleoambiente.md`). **[SIN VERIFICAR]** En el conjunto de Galicia, el 35 % de la lluvia cae en otoño, el 28 % en invierno, el 24 % en primavera y el 13 % en verano (Wikipedia, «Clima de Galicia», que cita un documento de MeteoGalicia); es un reparto de toda Galicia, no de Santiago ni de Cuntis.
+- **[CONSENSO]** (dato instrumental). Santiago Aeropuerto (370 m) recoge unos 1787 mm al año, con 210 mm en enero, 43 en julio y 139,5 días de lluvia de 1 mm o más (AEMET, valores normales 1981–2010, estación 1428; tabla mensual confirmada el 19-12-2026 en `docs/informes/pc-fuentes-2026-12-19.md`). **[SIN VERIFICAR]** En el conjunto de Galicia, el 35 % de la lluvia cae en otoño, el 28 % en invierno, el 24 % en primavera y el 13 % en verano (Wikipedia, «Clima de Galicia», que cita un documento de MeteoGalicia); es un reparto de toda Galicia, no de Santiago ni de Cuntis.
 - **[CONSENSO]** En muchas estaciones gallegas de clima templado hay un **período corto de sequía en verano** (la «variante submediterránea»), y en la mayor parte de las clasificaciones climáticas «una parte de las Rías Baixas y del interior de Ourense» salen como de clima mediterráneo; para Rodríguez Guitián y Ramil-Rego, el mediterráneo verdadero se limita al extremo sureste (Sil, Quiroga, Valdeorras) (2007: 34 y 40). El verano seco es lo normal; el suceso F es un verano mucho más seco de lo normal.
 - **[SIN VERIFICAR] Dispersión de un año a otro.** No se ha podido leer ninguna serie con su desviación típica (MeteoGalicia y AEMET estaban bloqueados).
   - En la serie de Ourense de 1952–1991, el año más lluvioso recogió 2,65 veces lo que el más seco (estudio de *Minius*, solo un extracto del buscador). **[RECONSTRUCCIÓN]** Si los totales anuales siguen una distribución normal, en 40 años el rango cubre unas 4,3 desviaciones típicas, y una razón de 2,65 corresponde a un **coeficiente de variación de ≈ 0,21** (cálculo propio). Coincide con el 0,20 de `../paleoambiente.md`.
@@ -116,8 +116,8 @@ Se multiplican los sucesos que caen mientras el cultivo está en el campo: si el
 - **[RECONSTRUCCIÓN]** **No se ha encontrado ningún registro del Noroeste con resolución anual para el I milenio a. C.**, tampoco en esta búsqueda específica. La varianza interanual se toma del clima actual, y la Pequeña Edad de Hielo sirve de techo.
 - **[SIN VERIFICAR] Años extremos con fecha en la fachada atlántica y el hemisferio.**
   - Los robles irlandeses, con cronología anual, tienen un episodio de anillos muy estrechos hacia el **208–207 a. C.** que Baillie interpretó como un deterioro ambiental de gran escala (Wikipedia, «Mike Baillie»; la causa es discutida).
-  - Quince de los dieciséis veranos más fríos entre el 500 a. C. y el 1000 d. C. siguieron a grandes erupciones volcánicas (Sigl et al. 2015, extracto). La erupción del Okmok (Alaska), a comienzos del **43 a. C.**, hizo de 43 y 42 a. C. de los años más fríos de los últimos 2500, con 1–4 °C menos en el Mediterráneo (Wikipedia, «Okmok Caldera», que cita a McConnell et al. 2020).
-  - **[SIN VERIFICAR]** la cifra de 1–4 °C: hay que cotejarla con McConnell et al. (2020, *PNAS* 117: 15443–15449). Su efecto en Galicia **no está documentado**. Servirían como sucesos fechados del director de eventos (pregunta 4), no como base del generador.
+  - Quince de los dieciséis veranos más fríos entre el 500 a. C. y el 1000 d. C. siguieron a grandes erupciones volcánicas (Sigl et al. 2015, extracto).   - **[CONSENSO]** sobre el dato; **leído** McConnell et al. (2020, *PNAS* 117: 15443–15449, texto completo, 19-12-2026): la erupción Okmok II (Alaska) es de comienzos del **43 a. C.**; en los anillos de árboles, el **43 y el 42 a. C. son el 2.º y el 8.º año más fríos** del hemisferio norte en 2500 años, y la década 43–34 a. C. la 4.ª más fría; en Escandinavia y Austria, más de 3 °C y 2,5 °C menos en verano. Las **simulaciones** del clima dan en regiones del Mediterráneo temperaturas de estación de **«as much as 7 °C below normal»** en los dos años siguientes, con condiciones muy húmedas. Corrige el «1–4 °C menos en el Mediterráneo» que venía de la Wikipedia.
+  - **[RECONSTRUCCIÓN]** Ojo al leerlo: los 7 °C son el **máximo** de un modelo, por estación y en las regiones más afectadas del Mediterráneo, no una medida ni una media; Galicia es atlántica y su efecto aquí **no está documentado**. Para un suceso fechado del director de eventos (pregunta 4), dos años fríos y muy húmedos con 7 °C como cota alta, no como valor central; nunca como base del generador.
 
 ## 3. Sensibilidad de cada cultivo
 
@@ -257,7 +257,6 @@ De esa definición depende cuándo sube la mortalidad por hambre (`crisis-demogr
 - **Leer en texto completo:** García et al. (2005, *Atmósfera* 18(1), NAO y lluvia en Galicia), Gómez-Gesteira et al. (2011, *Climate Research* 48: 109–144), deCastro et al. (2025, *Climate of the Past* 21: 593–607), Bernárdez et al. (2008, *Journal of Marine Systems* 72: 366–382), Olsen et al. (2012) y Sigl et al. (2015). También el estudio de la serie de Ourense en *Minius* y el documento GAIA del SPI de Santiago.
 - **Rogativas de Pontevedra** (Fernández Cortizo 2005, citado en Fernández Cortizo 2016: 18 y 24), más cerca de Cuntis que Santiago: el artículo de 2016 ya adelanta algunas cifras (§4), pero la serie completa de 1586–1783 daría la frecuencia de años lluviosos de las Rías Baixas. No se ha localizado el texto.
 - **Rodrigo (2007)**, «El clima de Andalucía a través de los registros históricos»: es de donde Fernández Cortizo toma las citas de 1677 (mijos y granizadas); hay que ver de qué archivo salen.
-- **McConnell et al. (2020)**, *PNAS* 117: 15443–15449, para la cifra de frío del Okmok (pmc.ncbi.nlm.nih.gov está bloqueado desde la nube).
 - **Diezmos con volumen de grano**, no solo con el valor del remate, para medir la caída real de la cosecha: Pérez García (1979, Lanzada, remates de 1568–1805, citado en Fernández Cortizo 2016: 16) y las monografías de `crisis-demograficas.md`.
 - **Agronomía de los cultivos antiguos:** pérdidas por lluvia en la siega de trigos vestidos frente a desnudos (no se ha encontrado ningún estudio), tolerancia del panizo a la sequía y a la helada, y ensayos de cultivo experimental (Butser, Reynolds) con datos año a año.
 - **Proporción de cada cultivo en un castro:** ninguna fuente comprobada la da; la mezcla de la cuenta es reconstrucción.
@@ -272,13 +271,15 @@ De esa definición depende cuándo sube la mortalidad por hambre (`crisis-demogr
 - Rodríguez Guitián, M. A.; Ramil-Rego, P. (2007). «Clasificaciones climáticas aplicadas a Galicia: revisión desde una perspectiva biogeográfica». *Recursos Rurais* 1(3): 31–53. https://revistas.usc.gal/index.php/rr/article/view/5318/5730 (pp. 31–34 y 36–40). `rodriguez_guitian_ramil_2007`.
 - Seabra, L.; Tereso, J. P.; Bettencourt, A. M. S.; Dinis, A. (2018). «Crop diversity and storage structures in the settlement of Crastoeiro (Northwest Iberia): new approaches». *Trabajos de Prehistoria* 75(2): 361–378. doi:10.3989/tp.2018.12221. https://tp.revistas.csic.es/index.php/tp/article/download/788/812/868 (pp. 371–375 en esta sesión; ya en la biblia como `seabra_2018`).
 
+- McConnell, J. R. et al. (2020). «Extreme climate after massive eruption of Alaska's Okmok volcano in 43 BCE and effects on the late Roman Republic and Ptolemaic Kingdom». *PNAS* 117: 15443–15449 (texto completo, leído el 19-12-2026 desde el PC; `docs/informes/pc-fuentes-2026-12-19.md`). [Título según la revista, SIN VERIFICAR palabra por palabra.]
+
 **Solo resumen:**
 - Campbell, B. M. S.; Ó Gráda, C. (2011). «Harvest Shortfalls, Grain Prices, and Famines in Preindustrial England». *The Journal of Economic History* 71(4): 859–886. doi:10.1017/S0022050711002178 (resumen en Cambridge Core).
 
 **Vistas a través de la Wikipedia** (consultadas el 11-12-2026; las obras citadas en ellas no se han leído):
 - «Clima de Galicia» (es), que cita un documento de MeteoGalicia.
 - «Proso millet» (Hanna, Baltensperger y Seetharam 2004; Graybosch y Baltensperger 2009), «Spelt», «Vicia faba» (Etemadi et al. 2019, *Horticultural Plant Journal* 5(4): 170–182), «Pea», «Barley» y «Lodging (agriculture)» (Berry 2018).
-- «Okmok Caldera» (McConnell et al. 2020) y «Mike Baillie».
+- «Okmok Caldera» (McConnell et al. 2020; su cifra de 1–4 °C queda sustituida por la del artículo) y «Mike Baillie».
 
 **Vistas solo en resultados del buscador** **[SIN VERIFICAR]**:
 - Bernárdez, P. et al. (2008). «Late Holocene history of the rainfall in the NW Iberian peninsula — Evidence from a marine record». *Journal of Marine Systems* 72: 366–382. doi:10.1016/j.jmarsys.2007.03.009 (la referencia sí está cotejada en la bibliografía de Fernández Cortizo 2016: 33).

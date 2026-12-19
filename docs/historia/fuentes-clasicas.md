@@ -81,7 +81,7 @@ Mismas etiquetas que el resto de la biblia (`README.md`). **(cotejar)** signific
 ### Tito Livio, *Ab urbe condita* y *Periochae*
 
 - **Fecha.** Livio vive entre 59 a. C. y 17 d. C. Los libros sobre las guerras de Hispania del siglo II a. C. y las de Augusto se han perdido; quedan los resúmenes (*Periochae*), de autor y fecha posteriores **[CONSENSO]**.
-- **Qué dice del Noroeste.** Las *Periochae* 55–56 recogen la campaña de Bruto (el Lethe/*Oblivio*, la victoria sobre los galaicos) **[CONSENSO]** sobre la existencia del relato en la tradición liviana (cotejar el texto exacto).
+- **Qué dice del Noroeste.** Las *Periochae* 55–56 recogen la campaña de Bruto (el Lethe/*Oblivio*, la victoria sobre los galaicos) **[CONSENSO]** sobre el texto (*Per.* 55 leída en The Latin Library el 19-12-2026): «cum flumen Obliuionem transire nollent, raptum signifero signum ipse transtulit»; en el mismo resumen, Bruto da tierras y una ciudad, *Valentia*, a los que habían luchado con Viriato. La *Per.* 56 sigue sin cotejar.
 - **Importancia.** Floro y Orosio dependen de Livio (y de epítomes), así que su coincidencia no es independiente **[CONSENSO]**.
 
 ### Pomponio Mela, *De Chorographia*
@@ -89,7 +89,7 @@ Mismas etiquetas que el resto de la biblia (`README.md`). **(cotejar)** signific
 - **Fecha.** Escribe hacia 43–44 d. C. Es natural de Tingentera, en la Bética **[CONSENSO]**. No es el único autor hispano de la lista: Orosio nació probablemente en *Gallaecia*.
 - **Qué dice del Noroeste** (libro III, en torno a III.10–13, cotejar):
   - Toda la costa la habitan **célticos**, salvo los **grovios** **[CONSENSO]** sobre el texto.
-  - Menciona a los ártabros y, en la costa, las **aras Sextianas** y una ***turris Augusti***. Coloca las aras en la costa astur, a diferencia de Plinio y Ptolomeo **[DEBATIDO]** su localización.
+  - Menciona a los ártabros y, en la costa, las **aras Sextianas** y una ***turris Augusti***. Coloca las aras en la costa astur (III 13) y la torre junto al Sar, entre los *Praesamarchi* (*Sars iuxta turrem Augusti titulo memorabilem*, III 11), a diferencia de Plinio y Ptolomeo **[CONSENSO]** sobre el texto (leído en The Latin Library el 19-12-2026) y **[DEBATIDO]** su localización real.
 - **Sesgos.** Estructura de periplo (de cabo en cabo), sin interés etnográfico profundo; compila fuentes anteriores.
 - **Traducción.** Edición latina en línea: **[SIN VERIFICAR]**.
 
@@ -182,7 +182,7 @@ Mismas etiquetas que el resto de la biblia (`README.md`). **(cotejar)** signific
 
 - **Fecha y fuentes.** Presbítero nacido probablemente en *Gallaecia* (quizá en Bracara) **[DEBATIDO]**. Usa a Livio, epítomes y la *Crónica* de Jerónimo, que es su principal fuente cronológica **[CONSENSO]** según la bibliografía consultada.
 - **Qué dice del Noroeste:**
-  - V.5.12: Bruto aplasta a 60.000 galaicos que habían acudido en ayuda de los lusitanos **[CONSENSO]** sobre el texto; cifra **[DEBATIDO]**.
+  - V.5.12: Bruto aplasta a 60.000 galaicos que habían acudido en ayuda de los lusitanos; 50.000 muertos, 6000 cautivos y pocos huidos **[CONSENSO]** sobre el texto (leído en The Latin Library el 19-12-2026); cifras **[DEBATIDO]**.
   - VI.21: guerras cántabras y astures. Antistio y Firmio someten las "partes ulteriores de *Gallaecia*", y el **monte Medulio** "junto al río Minio", rodeado por un foso de 15 millas (Floro da 18), donde los sitiados se dan muerte por miedo a la esclavitud **[CONSENSO]** sobre el texto. Cotejado en The Latin Library (VI 21, 7–8): *Medullium montem Minio flumini inminentem*, *per quindecim milia passuum fossa circumsaeptum*, *seruitutis timore*, y mueren *igne ferro ac ueneno*, sin nombrar el tejo (https://www.thelatinlibrary.com/orosius/orosius6.shtml).
 - **Sesgos.**
   - **Apologética cristiana**: acumula las calamidades de la época pagana para mostrar que el presente cristiano es mejor.

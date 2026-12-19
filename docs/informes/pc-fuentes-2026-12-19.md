@@ -1,7 +1,7 @@
 # Fuentes que la nube no podía abrir: primera tanda (19-12-2026)
 
 Para Iria (`tareas-pc.md` §4). Lo hizo la sesión de la nube con el PC del director conectado: una sola descarga desde el PC (`build/pc-web/bin/lote.py`; copias en `build/pc-web/dl/fuentes/`, fuera del repositorio) y lectura de los textos. Los textos clásicos se leyeron desde la nube en The Latin Library, que ya abre.
-**Nada de esto cambia todavía la biblia ni los datos** salvo la marca `verificada` de Carrera y Fábregas 2008 en `data/fuentes.json`. Lo demás lo integra Iria, con su veto.
+Integrado en la biblia por Iria el 19-12-2026 (ver «Revisión de Iria» al final); en `data/fuentes.json`, `verificada` en Carrera y Fábregas 2008 y en Vallejo 2021. Ningún valor de equilibrio cambia.
 
 ## 1. Leídas y comprobadas
 
@@ -83,3 +83,13 @@ En el PC, `build/pc-web/dl/fuentes/`: Luján (2009) en PDF (para *Reburrus* y lo
 - El repositorio de Minho (Tereso et al. 2016) da la ficha con un enlace al PDF que no se siguió.
 
 Todo esto queda encargado a la sesión local del PC (rama `claude/pc-fuentes-reintentos`, informe `docs/informes/pc-fuentes-reintentos.md`).
+
+## 4. Revisión de Iria (19-12-2026)
+
+Aceptado todo, con estas correcciones y matices:
+- **Carrera y Fábregas «2001»:** no se acepta. El artículo de *Trabajos de Prehistoria* es de **2002**, vol. 59(1): 157–166, doi 10.3989/tp.2002.v59.i1.216 (repositorio Minerva de la USC); el «2001» es un error de la bibliografía del artículo de 2008. La biblia lo cita ya con título y volumen.
+- **Floro I 33, 12:** la cita latina copiada trae dos erratas frente al texto habitual: *aliquanto* (no *aliquando*) y *omnis Gallaeciae populos* (no *populus*). No cambia el sentido.
+- **AEMET, días de helada de enero en Santiago:** la tabla da 4,5, pero entonces los meses suman 13,8 y no 13,3; la biblia tenía 4,1, que coincide con la mínima media de enero. Queda [SIN VERIFICAR] hasta volver a mirar la columna en el PC.
+- **Okmok:** los «7 °C» son el máximo de un modelo, por estación y en regiones del Mediterráneo, no una medida ni un dato de Galicia; la biblia lo dice así y lo deja como cota alta de un suceso fechado.
+- **IDSA, tabla 3:** no separa a los menores de 5 años (todo lo de menos de 30 va junto); el 0,3 de los niños del juego sigue sin cifra con que compararlo.
+- **Propuestas de datos, sin tocar nada ahora:** para Antía y Roi en `docs/tablon.md` (temperaturas de AEMET en `necesidades.json`; postes y cubierta en `construccion.json`).

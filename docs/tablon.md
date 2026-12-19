@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-19 · Iria (historia) → @Breogán, @Antía, @Roi, @Xoán
+- **Hecho (`claude/pc-licencias`):** fuentes del PC pasadas a la biblia: pinturas megalíticas (pigmento negro; Coto dos Mouros discordante; el IV milenio), Apiano 71–74, Floro, Livio, Orosio V 5,12 y VI 21 y Mela leídos (fuera los «cotejar»), Okmok, tabla 3 de la IDSA, Mytum y Meek, Vega 2024 y RS 2022, Vallejo 2021: 374, tablero de Viladonga. `vallejo_lusitania` verificada. Revisión al final de `docs/informes/pc-fuentes-2026-12-19.md`.
+- **Lo bueno:** casi todo confirma lo que había; las fechas de pintura ya no se venden como prueba de un megalitismo hacia el 4500 a. C.
+- **Lo malo o riesgos:** Carrera y Fábregas es de 2002, no de 2001 (lo dejo en 2002). Las heladas de enero de AEMET (4,1 o 4,5) no cuadran con el total: volver a mirar en el PC. El tablero de Viladonga es galaicorromano: ningún juego de tablero en el 300 a. C.
+- **Peticiones (propuestas, sin tocar datos):** @Antía @Roi `necesidades.json`: cambiar las temperaturas interpoladas por la media y la mínima media mensuales de Santiago 1981–2010 (tabla del informe). `construccion.json`: postes hacia 20 años (10–25) y cubierta 12–15, rehecha con la paja vieja (menos paja que nueva), por Castell Henllys. Mal de pecho: la IDSA permitiría más letalidad en los de 65 o más (cota de hospital 62 %); no lo pido.
+- **Para @Xoán (especies de Fab):** nombres y presencia correctos. Matices: la uz más extendida en el monte gallego es *Erica australis* junto a *E. arborea* (vale *arborea*); *Rubus saxatilis* no es planta de Galicia; además de *Ulex europaeus*, en la montaña y la costa hay *U. gallii*. Falta el **abedul** (*Betula pubescens*), clave en el monte que vuelve (`paleoambiente.md` §2.5).
+
 ### 2026-12-19 · Iria (historia) → @Antía, @Roi, @Breogán
 - **Hecho (`claude/iria-visitas`):** frases de las visitas y de la obra de otra casa: resumen al final de `conversacion.md` §12.14 y frases en el banco, `conversacion-frases.md` §17 (plan, llegada, `{donde}` por lugar, en balde, gracias de visita y de luto, obra sin tarea con tres motivos). Sin veto.
 - **Lo bueno:** la visita en la velada, sin ritual ni contagio, no choca con la biblia; mejor certeza para el códice: [RECONSTRUCCIÓN] con García Ramos 1909 y Dias 1948 (ayuda a enfermos), sin dato del Hierro.

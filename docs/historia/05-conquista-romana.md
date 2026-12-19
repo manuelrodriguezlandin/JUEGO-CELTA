@@ -20,7 +20,7 @@
 |---|---|---|---|
 | Primera entrada militar romana al norte del Duero | 138–136 a. C. (tradicionalmente 137) | [CONSENSO] en el periodo; [DEBATIDO] el año exacto | Apiano, *Iber.* 71–73; San Vicente 2013–2014 |
 | Duración de la presencia de Bruto | 1–2 campañas, sin guarnición permanente | [CONSENSO] | Alonso Troncoso 1996 |
-| Combatientes galaicos según Orosio | 60.000 | [DEBATIDO]: cifra retórica, probablemente inflada | Orosio V.5.12 (cotejar) |
+| Combatientes galaicos según Orosio | 60.000 (50.000 muertos, 6000 cautivos, «pocos» huidos) | [DEBATIDO]: cifras retóricas de un autor del s. V, probablemente infladas | Orosio V.5.12 (leído) |
 | Expedición naval de César | 61 a. C. (propretura en la Ulterior, 61–60 a. C.) | [CONSENSO] | Dión Casio XXXVII.52–53 (cotejar) |
 | Fase final de conquista | 29–19 a. C.; fase dura 26–19 a. C. | [CONSENSO] | Síntesis historiográficas; Dión Casio LIII–LIV (cotejar) |
 | Legiones implicadas en las guerras cántabras | unas 7 | [DEBATIDO] la lista exacta | Bibliografía en Morillo 2003 |
@@ -42,7 +42,7 @@
 
 - Las guerras lusitanas enfrentan a Roma con los pueblos al sur del Duero durante décadas. Viriato, el caudillo lusitano, es asesinado por los suyos en 139 a. C. (Apiano, *Iber.* 74, según el índice de la traducción de Livius.org) **[CONSENSO]**.
 - Tras su muerte sigue la guerrilla. Roma la combate con una política de castigo a quienes la apoyan, y esto lleva las armas romanas hacia el norte **[CONSENSO]** (Alonso Troncoso 1996).
-- Según Orosio, los galaicos acudieron con 60.000 hombres en ayuda de los lusitanos (Orosio V.5.12, cotejar) **[CONSENSO]** sobre el texto y **[DEBATIDO]** sobre la cifra.
+- Según Orosio, los galaicos acudieron con 60.000 hombres en ayuda de los lusitanos (Orosio V.5.12, leído) **[CONSENSO]** sobre el texto y **[DEBATIDO]** sobre la cifra.
 
 ## 3. Décimo Junio Bruto "Callaico" (c. 138–136 a. C.)
 
@@ -56,12 +56,12 @@
 | Desenlace | Victorias, saqueo y rendiciones; Roma no ocupa el territorio | [CONSENSO] |
 
 **El relato.**
-- **Contraguerrilla al sur del Duero.** Bruto ataca las bases y los abastecimientos de la guerrilla lusitana, y luego cruza el Duero (Apiano, *Iber.* 71–72) **[CONSENSO]** (cotejar).
-- **Talábriga.** La ciudad se rinde. Bruto le exige armas, rehenes y desertores, después le quita los caballos, los víveres y el dinero público, y le devuelve la ciudad para que la habiten (Apiano, *Iber.* 73) **[CONSENSO]** sobre el texto (cotejar). Su localización, en algún punto de la costa portuguesa al sur del Duero, es **[SIN VERIFICAR]**. Es el mejor ejemplo literario de una **rendición** (*deditio*, ver §10): sin condiciones en la forma; lo que Roma devuelve después lo decide ella (corregido el 17-12-2026: antes decía «negociada»).
+- **Contraguerrilla al sur del Duero.** Bruto ataca las bases y los abastecimientos de la guerrilla lusitana, y luego cruza el Duero tomando rehenes (Apiano, *Iber.* 71–72; cotejado el 19-12-2026 en la traducción de H. White, Perseus) **[CONSENSO]** sobre el texto.
+- **Talábriga.** La ciudad pide perdón y se rinde a discreción. Bruto le exige **desertores, prisioneros, armas y rehenes**; la hace **salir entera, con mujeres e hijos**, la rodea con el ejército y la reprende; le quita los caballos, los víveres, el dinero público y los demás recursos comunes, y le devuelve la ciudad para que la habiten (Apiano, *Iber.* 73, cotejado en Perseus el 19-12-2026) **[CONSENSO]** sobre el texto. La escena de la población rodeada es un acto de intimidación, no una matanza. Su localización, en algún punto de la costa portuguesa al sur del Duero, es **[SIN VERIFICAR]**. Es el mejor ejemplo literario de una **rendición** (*deditio*, ver §10): sin condiciones en la forma; lo que Roma devuelve después lo decide ella (corregido el 17-12-2026: antes decía «negociada»).
 - **El Lethe, "río del Olvido".** Bruto es el primer romano que piensa en cruzarlo (Apiano, *Iber.* 72) **[CONSENSO]**. Los romanos tradujeron su nombre como *Oblivio*, y se identifica con el **Limia** **[CONSENSO]**. Los soldados se negaron a cruzarlo, así que Bruto arrebató la enseña al portaestandarte y cruzó solo, y los soldados lo siguieron (Livio, *Periochae* 55) **[CONSENSO]** sobre el texto. Floro (I.33.12) no cuenta el episodio: solo habla del "temido río del Olvido" (*formidatumque militibus flumen Oblivionis*). Estrabón explica el nombre del río por una expedición conjunta de célticos y túrdulos que se peleó tras cruzarlo y, al morir su jefe, se dispersó (Estrabón III.3.5) **[CONSENSO]** sobre el texto (cotejado en Loeb).
-- **El Miño y el Océano.** Apiano llama *Nimis* a un río que probablemente es el Miño **[DEBATIDO]**. Floro añade que Bruto recorrió la costa del Océano y no dio media vuelta hasta ver el sol hundirse en el mar, "no sin cierto temor a cometer sacrilegio" (Floro I.33.12) **[CONSENSO]** sobre el texto (cotejar).
-- **Los brácaros.** Bruto los ataca porque le habían saqueado un convoy de víveres. Sus mujeres combatieron y murieron junto a los hombres. De las capturadas, unas se suicidaron y otras mataron a sus propios hijos, porque preferían la muerte al cautiverio (Apiano, *Iber.* 72; la lucha de las mujeres aparece también en el cap. 71; cotejado en Perseus) **[CONSENSO]** sobre el contenido del texto, **[DEBATIDO]** su literalidad: el suicidio ante el cautiverio es un tópico recurrente en los relatos romanos sobre bárbaros. Que Orosio también mencione a las mujeres no se ha podido confirmar **[SIN VERIFICAR]**.
-- **La gran batalla.** Bruto aplasta a los 60.000 galaicos que habían acudido en ayuda de los lusitanos (Orosio V.5.12) **[DEBATIDO]**. Según la tradición del texto latino, el mismo pasaje de Orosio da 50.000 muertos, 6000 prisioneros y "pocos" huidos (*quinquaginta milia… caesa, sex milia capta*), pero no se ha podido abrir una edición **[SIN VERIFICAR]**: cotejar con prioridad (Zangemeister, o Gredos, BCG 54).
+- **El Miño y el Océano.** Apiano llama *Nimis* a un río que probablemente es el Miño **[DEBATIDO]**. Floro añade que Bruto recorrió la costa del Océano y no dio media vuelta hasta ver el sol hundirse en el mar, "no sin cierto temor a cometer sacrilegio" (Floro I.33.12, *leído en The Latin Library el 19-12-2026, `docs/informes/pc-fuentes-2026-12-19.md`*) **[CONSENSO]** sobre el texto.
+- **Los brácaros.** Bruto los ataca porque le habían saqueado un convoy de víveres. Sus mujeres combatieron y murieron junto a los hombres. De las capturadas, unas se suicidaron y otras mataron a sus propios hijos, porque preferían la muerte al cautiverio (Apiano, *Iber.* 72; la lucha de las mujeres aparece también en el cap. 71; cotejado en Perseus) **[CONSENSO]** sobre el contenido del texto, **[DEBATIDO]** su literalidad: el suicidio ante el cautiverio es un tópico recurrente en los relatos romanos sobre bárbaros. **Orosio no las menciona**: en V.5.12 solo da las cifras de la batalla; las madres que matan a sus hijos de Orosio son las de cimbrios y teutones (V.16), no las galaicas (*leído en The Latin Library el 19-12-2026, `docs/informes/pc-fuentes-2026-12-19.md`*).
+- **La gran batalla.** Bruto aplasta a los 60.000 galaicos que habían acudido en ayuda de los lusitanos (Orosio V.5.12) **[DEBATIDO]**. El mismo pasaje da **50.000 muertos, 6000 cautivos y "pocos" huidos**: *quorum in eo proelio L milia occisa, sex milia capta referuntur, pauci fuga euaserunt* (*leído en The Latin Library el 19-12-2026, `docs/informes/pc-fuentes-2026-12-19.md`*). Orosio sitúa la batalla «in ulteriore Hispania» y dice que Bruto los rodeó «aunque desprevenidos» (*quamuis incautos*). **[CONSENSO]** sobre el texto; **[DEBATIDO]** las cifras, que escribe un apologista cristiano del s. V, siglos después y con interés en abultar las desgracias del pasado pagano.
 - **Sobrenombre y triunfo.** Recibe el cognomen *Callaicus/Callaecus* **[CONSENSO]**. Ovidio (*Fastos* VI.461–462) lo recuerda: *Tum sibi Callaico Brutus cognomen ab hoste / fecit et Hispanam sanguine tinxit humum* **[CONSENSO]** sobre el texto. Ovidio no da el día: el 9 de junio se deduce de que el pasaje está en la entrada de las Vestalia **[RECONSTRUCCIÓN]**.
 - **Fuente de Estrabón.** Según Lasserre, la información de Estrabón sobre Galicia y Lusitania procedería de testigos de la expedición de Bruto **[DEBATIDO]**.
 
@@ -118,7 +118,7 @@ Los mandos: C. Antistio Veto (26–24), L. Emilio (24–22) y C. Furnio (22–19
 
 ### 6.2 El frente galaico
 
-- Orosio (VI.21, cotejar) dice que Antistio y Firmio sometieron "con grandes y graves guerras" las partes más remotas de *Gallaecia*, "cubiertas de montes y bosques y limitadas por el Océano" **[CONSENSO]** sobre el texto. Es la única noticia directa de una campaña en la Galicia actual durante estas guerras.
+- Orosio (VI.21, leído en The Latin Library) dice que Antistio y Firmio sometieron "con grandes y graves guerras" las partes más remotas de *Gallaecia*, "cubiertas de montes y bosques y limitadas por el Océano" **[CONSENSO]** sobre el texto. Es la única noticia directa de una campaña en la Galicia actual durante estas guerras.
 - La documentación arqueológica (campamentos de campaña del oriente de Lugo, el sur de Ourense y el occidente de Asturias, ver §8.3) apoya movimientos de tropas en el territorio galaico **[CONSENSO]** en su existencia y **[DEBATIDO]** en su fecha, porque no todos son necesariamente de las guerras de 29–19 a. C.
 
 ### 6.3 El monte Medulio
@@ -167,7 +167,7 @@ Los mandos: C. Antistio Veto (26–24), L. Emilio (24–22) y C. Furnio (22–19
 - **Aras Sextianas.** Altares dedicados a Augusto y ligados a L. Sestio Quirinal, citados por Mela, Plinio (IV.111) y Ptolomeo (II.6) **[CONSENSO]** sobre su existencia literaria. Su lugar se discute **[DEBATIDO]**:
   - Mela las sitúa en la costa asturiana; un trabajo en *Archivo Español de Arqueología* 78 (2005) las relaciona con la **Campa Torres** (Gijón).
   - Plinio y Ptolomeo las ponen en los finisterres gallegos: Plinio al norte del Tambre, Ptolomeo entre el promontorio Nerio y A Coruña. Se han propuesto Fisterra y el cabo Touriñán, entre otros puntos.
-- ***Turris Augusti*** **[DEBATIDO]**. Mela (III.11, sin cotejar) parece situarla junto al Sar (*Sars iuxta Turrem Augusti*), al sur del Tambre, mientras que Plinio pone las aras al norte del Tambre, entre los *Supertamarci*. En la Campa Torres (Gijón) se ha interpretado como "Torre de Augusto" una dedicatoria epigráfica (*AEspA* 78, 2005), lo que contradice la ubicación del propio Mela; otra tradición la quiere en Touriñán.
+- ***Turris Augusti*** **[DEBATIDO]**. Mela (III.11, *leído en The Latin Library el 19-12-2026, `docs/informes/pc-fuentes-2026-12-19.md`*) la sitúa junto al Sar: *Sars iuxta turrem Augusti titulo memorabilem* (el Sar, «junto a la torre famosa por el título de Augusto»), en tierra de los *Praesamarchi*; el texto es claro, lo debatido es dónde estaba y si Mela acierta, al sur del Tambre, mientras que Plinio pone las aras al norte del Tambre, entre los *Supertamarci*. En la Campa Torres (Gijón) se ha interpretado como "Torre de Augusto" una dedicatoria epigráfica (*AEspA* 78, 2005), lo que contradice la ubicación del propio Mela; otra tradición la quiere en Touriñán.
 - **Encaje provincial.** Estrabón (III.4.20, cotejado en Loeb) describe un gobernador con tres legiones y legados, uno de ellos encargado de la tierra al norte del Duero, "la de los antes llamados lusitanos y ahora calaicos" **[CONSENSO]** sobre el texto. Hay un problema de lectura en otro punto del pasaje: A. M.ª Canto rechaza la palabra *togátoi* **[DEBATIDO]**.
 - **Las tres legiones de Tiberio.** Un artículo de *Gerión* data hacia 17–18 d. C. la decisión de Tiberio de establecer de forma permanente tres legiones en la Península **[DEBATIDO]**.
 
@@ -301,7 +301,7 @@ Criterio general: cada suceso se activa cuando el año de la partida está en su
 ## Lagunas y preguntas abiertas
 
 - **Textos clásicos**: hay que cotejar contra edición o traducción fiable todos los pasajes marcados "(cotejar)". En esta sesión no se pudo acceder a LacusCurtius ni a Perseus. Hay que pedir al director que permita penelope.uchicago.edu, perseus.tufts.edu, livius.org, thelatinlibrary.com, topostext.org y attalus.org en el entorno.
-- Cifras de Orosio sobre Bruto (muertos y prisioneros): sin verificar.
+- Cifras de Orosio sobre Bruto: leídas el 19-12-2026 (§3).
 - Fecha del triunfo de Craso, fragmento de Salustio sobre Cale y pasaje de Plutarco (*César* 12): sin verificar.
 - Medulio: fecha (26–25 o 22 a. C.), mandos y lugar siguen abiertos; hace falta bibliografía académica reciente (por ejemplo, revisiones de Floro II.33 y Orosio VI.21).
 - Operaciones romanas entre 60 y 29 a. C. en el Noroeste (triunfos *ex Hispania* de esos años): sin investigar.
@@ -311,7 +311,7 @@ Criterio general: cada suceso se activa cuando el año de la partida está en su
 
 ## Fuentes
 
-### Fuentes primarias (todas pendientes de cotejar con edición crítica)
+### Fuentes primarias (pendientes de cotejar con edición crítica salvo lo marcado como leído; el 19-12-2026 se leyeron Apiano 71–74 en la traducción de White, Perseus, y Floro I.33.12, Livio *Per.* 55, Orosio V.5.12 y VI.21 y Mela III.11 en The Latin Library)
 
 - Apiano, *Iberiké* (*Guerras de Hispania*) 71–75. Traducción inglesa: Livius.org, <https://www.livius.org/sources/content/appian/appian-the-spanish-wars/>; Perseids, <https://cts.perseids.org/read/greekLit/tlg0551/tlg007/perseus-eng2/12.67-12.72>.
 - Dión Casio, *Historia romana* XXXVII.52–53; LIII.25–29; LIV.5, 11.
