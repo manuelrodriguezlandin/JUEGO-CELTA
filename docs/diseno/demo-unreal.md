@@ -196,7 +196,7 @@ Cinco paradas, cada una **vista o jugada por el director en su PC**, con criteri
 
 ---
 
-## 4. Estrategia de arte (con lo que ha escrito Xoán; su postura, pendiente)
+## 4. Estrategia de arte (con lo que ha escrito Xoán; su revisión, en §4.6)
 
 ### 4.1 Regla general
 
@@ -251,6 +251,25 @@ Cinco paradas, cada una **vista o jugada por el director en su PC**, con criteri
 | U3 | Campos y estaciones; ganado; la asamblea en la croa (quién va, dónde se ponen) |
 | U4 | Ropa definitiva por persona; las charlas en pantalla (mismas frases revisadas) |
 | U5 | Pase completo de anacronismos y el pie de cada captura («reconstrucción»); códice de la demo |
+
+### 4.6 Revisión de Xoán (19-12-2026)
+
+**Veredicto:** la regla de §4.1 (lo genérico de biblioteca, lo de la época nuestro) es la buena y la firmo. El reparto de §4.2 me vale con los cambios de abajo. El calendario es alcanzable en U3–U5; **U1 y U2 están apretados en el arte de personas** y los recorto sin mover las fechas.
+
+**Lo que el plan no cuenta y cuesta semanas:**
+1. **Los renders de Blender no son recursos de juego.** Las cabañas, el brezo, la vegetación y los animales de `tools/render/` usan sombreadores procedurales de Cycles, miles de instancias y pelo en curvas: nada de eso pasa a Unreal tal cual. Cada pieza hay que **rehacerla para juego**: malla con LOD (o Nanite), materiales con texturas de biblioteca o horneadas, colisión. Cuento 1–2 días por cabaña tipo (no por cabaña: las 13 salen de 2–3 tipos) y 2–3 días por animal con su esqueleto.
+2. **La vuelta de revisión pasa por el PC.** Desde la nube veo Blender, no Unreal: cada recurso necesita importar, mirar con Lumen y corregir. Pido a Antía que el script de importación (como `primera_nivel.py`) saque **capturas automáticas** de cada recurso en tres luces (mañana, mediodía nublado, interior) y las suba, para revisarlas desde la nube sin gastar horas del PC.
+3. **El pelo largo de todos** (Estrabón; biblia §2) con MetaHuman: el pelo de hebras (*groom*) ×30 no cabe en 8 GB de vídeo. Propongo **pelo de tarjetas** en todos menos la persona llevada en Una vida.
+4. **La ropa sobre MetaHuman:** cada prenda se modela, se ajusta al cuerpo y se pesa al esqueleto (2–3 días cada una las primeras, menos después). Tela simulada en tiempo real (*Chaos Cloth*) **solo en mantos y faldas largas, y solo cerca de la cámara**.
+
+**Cambios en los hitos (sin mover fechas):**
+- **U1:** personas con el maniquí de Epic (Manny y Quinn) con andar y estar, en vez de las figuras de Blender: rigar las nuestras para tirarlas en U2 no compensa. Cabañas en sus 4 estados, pero con materiales de biblioteca (barro, madera, brezo) y no los procedurales. Vegetación: 8 especies, valiendo modelos propios simplificados donde Megascans no tenga la especie atlántica (tojo y xesta son los dudosos; robles, brezo y helecho es probable que sí estén, **por comprobar especie a especie**).
+- **U2:** **6 gestos propios + el genérico de «trabajar»** (moler, acarrear, cavar, segar, cortar leña, sentarse junto al fuego); los 12 de DU4, en U3. Animales con 2 animaciones (pastar, andar); las 4–6, en U3.
+- **U4:** dos armarios (hombre y mujer adultos) y uno de niños con 2 prendas cada uno; las 11 fichas completas, después de la demo.
+
+**Licencias (lo que he podido comprobar el 19-12):** el resumen oficial de la **licencia estándar de Fab** (fab.com/eula, leído desde la nube) permite uso comercial, modificar, distribuir el juego con los recursos dentro y **usarlos con cualquier herramienta, no solo Unreal**; prohíbe revenderlos o redistribuirlos sueltos, y no obliga a citar. Falta, en el PC: que Megascans sea gratis (precio de cada pack), el EULA de Unreal para MetaHuman (unrealengine.com no abre desde la nube) y la del Game Animation Sample. **Consecuencia:** los recursos de Fab y MetaHuman **no se suben al repositorio** si es público (sería «redistribuirlos sueltos»): van fuera de git, como el relieve, con su lista exacta (nombre, id de Fab y fecha) en `licencias.md` para que otro PC los pueda bajar igual.
+
+**Ultra Dynamic Sky:** lo quito de las compras. El tiempo lo manda el núcleo (`weather.hpp`) y lo traducimos nosotros a SkyAtmosphere y nubes volumétricas; un cielo de pago trae su propio reloj y estaciones que habría que desmontar.
 
 ---
 
