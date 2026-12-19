@@ -345,7 +345,7 @@ if(GALSIM_BUILD_TESTS)
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_robo
         -DTEXTO_OPTS=
         -DGALSIM_OPTS=--vecinos
-        "-DNEEDLES=EL PLAN SI VIENEN;(por defecto);Reburrus [7] será quien cure;(Se corta el tiempo tras 24 días: esta noche se han llevado ganado.);ROBO DE ESTA NOCHE · La casa de Vecius;Esta noche, sin que nadie lo oiga, se llevan la vaca de la casa de Vecius;el castro se pondrá atento: desde mañana;salió tras ellos con;Los alcanzaron y hubo golpes;volvió con un golpe;ya está bien de la herida;Las casas se quejan: llevan;El castro vuelve a dormir tranquilo"
+        "-DNEEDLES=EL PLAN SI VIENEN;(por defecto);Reburrus [7] será quien cure;(Se corta el tiempo tras 24 días: esta noche se han llevado ganado.);ROBO DE ESTA NOCHE · La casa de Vecius;Esta noche, sin que nadie lo oiga, se llevan la vaca de la casa de Vecius;el castro se pondrá atento: desde mañana;salió tras ellos con;Los alcanzaron y hubo golpes;volvió con un golpe;ya está bien de la herida;Las casas empiezan a quejarse: llevan treinta días;Siguen las quejas por velar sin motivo;velar sin motivo: −;Lo que arriesga cada opción:;Reburrus [7] se queda para curar a los que vuelvan.;El castro vuelve a dormir tranquilo"
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_repeticion.cmake)
     add_test(NAME texto_robo_guardar
       COMMAND ${CMAKE_COMMAND}

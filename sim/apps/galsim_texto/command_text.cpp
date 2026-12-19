@@ -191,7 +191,8 @@ std::string TextGame::season_close_text(const Event& e) const {
     }
     text += indent + "Confianza media " + std::to_string(mean) + " (" +
             (mean == old_mean ? std::string("igual que") : signed_text(mean - old_mean) + " desde") +
-            " la estación pasada): «" + rank_words(rank) + "»; " + rank_progress(rank, mean, mean < old_mean) + ".";
+            " la estación pasada" + watch_cost_note(e.day) + "): «" + rank_words(rank) + "»; " +
+            rank_progress(rank, mean, mean < old_mean) + ".";
     // Every close, each resentful house and what it still lacks (P702).
     for (const Event& h : world_.events().between(e.day, e.day)) {
         if (h.kind != event_kind::kHouseSeason || static_cast<SettlementId>(h.object) != castro_) continue;

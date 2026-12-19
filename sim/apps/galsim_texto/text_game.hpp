@@ -392,7 +392,12 @@ private:
     std::string war_event_line(const Event& event, const ConflictSystem* from = nullptr, const World* lived = nullptr) const;
     bool wound_infected(PersonId id, std::int64_t day, const ConflictSystem* source) const;
     std::string violent_death_line(const Event& death) const;
-    std::string stance_cost_line() const;
+    std::vector<std::pair<std::int64_t, std::string>> stance_cost_lines(std::int64_t from, std::int64_t to) const;
+    std::string watch_cost_note(std::int64_t day) const;
+    static std::string days_words(std::int64_t n);
+    std::string stance_words(std::uint8_t pending) const;
+    std::string not_party_words(PersonId id) const;
+    std::string war_order_words(const Order& o) const;
     std::string war_order_line(const Event& event) const;
     bool followed() const;  // «Te siguen» or more: a role without an errand
     std::string role_no_words(PersonId id, std::uint8_t answer) const;
@@ -525,6 +530,7 @@ private:
     CastroSetup copy_systems_;
     std::vector<std::byte> real_bytes_;   // World::save of the real world (cached for its day)
     std::int64_t real_bytes_day_ = -1;
+    std::int64_t larder_quiet_until_ = -1;  // the day of a load: the larder's lines start after it (Q9, Q10)
     std::size_t real_bytes_orders_ = 0;  // orders in the queue when real_bytes_ was taken (Q1)
     std::array<Fixed, 3> copy_levels_{};  // the led person's level at the start of each slot
     NeedsSystem::Exposure copy_exposure_{};

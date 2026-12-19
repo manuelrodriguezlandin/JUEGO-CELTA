@@ -103,6 +103,7 @@
 #include "galsim/neighbours.hpp"
 #include "galsim/orders.hpp"
 #include "galsim/scenario.hpp"
+#include "galsim/skills.hpp"
 #include "galsim/zones.hpp"
 #include "text_game.hpp"
 
@@ -111,6 +112,15 @@ using namespace galsim;
 namespace {
 
 struct Count {
+    // QA 1 of the 4b in the text (ADR 0063 §20.8): VG1, the night watch to a
+    // mother (late pregnancy, postpartum, a baby at the breast); PL1c, the
+    // leader by default of plan() and of the party the same night.
+    std::int64_t watch_nights = 0;
+    std::int64_t watch_mothers = 0;
+    std::int64_t lead_compared = 0;
+    std::int64_t lead_same = 0;
+    std::int64_t lead_tie = 0;      // a different one of the same hunting (the house robbed first, allowed)
+    std::int64_t lead_wrong = 0;
     std::array<std::int64_t, neighbour_code::kCount> attempts{};
     std::int64_t success = 0;   // not heard, something taken
     std::int64_t heard = 0;
@@ -667,6 +677,29 @@ bool play(std::uint64_t seed, std::int32_t years, bool alert, Count& c, bool det
             }
             world.step_days(1);
             if (defence && !alert) {
+                // VG1 (P1093): who watches tonight.
+                if (const PersonId wt = setup.agenda->watcher(); wt != kNobody) {
+                    ++c.watch_nights;
+                    c.watch_mothers += setup.agenda->near_home_only(wt) ? 1 : 0;
+                }
+                // PL1c (P1091): the leader of tonight's party, as plan() says it.
+                for (const Chase& ch : setup.conflicts->chases()) {
+                    if (ch.theft_day != world.days_elapsed() || !ch.can || ch.leader == kNobody) continue;
+                    const auto pl = setup.conflicts->plan(world);
+                    if (pl[war_code::kRoleLeader].empty()) continue;
+                    const PersonId lp = pl[war_code::kRoleLeader].front();
+                    ++c.lead_compared;
+                    if (lp == ch.leader) {
+                        ++c.lead_same;
+                    } else if (setup.skills != nullptr &&
+                               setup.skills->level(lp, skill_code::kHunting) == setup.skills->level(ch.leader, skill_code::kHunting)) {
+                        ++c.lead_tie;
+                    } else {
+                        ++c.lead_wrong;
+                    }
+                }
+            }
+            if (defence && !alert) {
                 // AT1: the days «Atentos» (or more), the slots «En peligro», the milk lost.
                 const NeighbourSystem& n = *setup.neighbours;
                 const std::int64_t today = world.days_elapsed();
@@ -876,6 +909,192 @@ double per_year(std::int64_t n, std::int64_t years) {
     return years > 0 ? static_cast<double>(n) / static_cast<double>(years) : 0.0;
 }
 
+// PL1 (ADR 0063 §20.8, P1091-P1092): an automated player who, every year,
+// gives encabeza to the man of 25-45 with the least hunting and cura to a man
+// who could go. Each night with a party: the given leader leads whenever he
+// can go; quien cura never goes while two others can.
+struct Pl1 {
+    std::int64_t parties = 0;
+    std::int64_t given_can = 0;      // the given leader could go
+    std::int64_t given_leads = 0;    // ... and leads
+    std::int64_t given_cannot = 0;   // the given leader could not go (the default leads)
+    std::int64_t cure_could_stay = 0;  // quien cura could go and two others too
+    std::int64_t cure_went = 0;      // ... and went
+};
+
+bool play_pl1(std::uint64_t seed, std::int32_t years, Pl1& r) {
+    FoundingOptions options;
+    options.neighbours = true;
+    options.conflicts = g_conflicts;
+    FoundingSetup setup = create_founding(seed, from_bce(300), g_data, options);
+    if (!setup || !setup.neighbours->enabled() || !setup.conflicts->defence_on()) return false;
+    World& world = *setup.world;
+    ConflictSystem& cs = *setup.conflicts;
+    for (std::int32_t y = 0; y < years; ++y) {
+        for (std::int32_t d = 0; d < kDaysPerYear; ++d) {
+            if (d == 0) {
+                // The roles of this year (the house may say no: it is drawn, P445).
+                const std::int64_t today = world.days_elapsed();
+                PersonId weakest = kNobody;
+                PersonId cure = kNobody;
+                for (const PersonId id : world.people().living()) {
+                    const Person& p = world.people().all()[id - 1];
+                    if (p.home != setup.founded || p.sex != Sex::Male) continue;
+                    const std::int64_t age = People::age_years(p, today);
+                    if (age < 16 || age > 45 || !setup.needs->goes_out(id)) continue;
+                    const std::int32_t h = setup.skills->level(id, skill_code::kHunting);
+                    if (age >= 25 && (weakest == kNobody || h < setup.skills->level(weakest, skill_code::kHunting))) weakest = id;
+                }
+                for (const PersonId id : world.people().living()) {
+                    const Person& p = world.people().all()[id - 1];
+                    const std::int64_t age = People::age_years(p, today);
+                    if (id == weakest || p.home != setup.founded || p.sex != Sex::Male || age < 16 || age > 45 ||
+                        !setup.needs->goes_out(id)) {
+                        continue;
+                    }
+                    if (cure == kNobody || setup.skills->level(id, skill_code::kHunting) > setup.skills->level(cure, skill_code::kHunting)) {
+                        cure = id;
+                    }
+                }
+                for (const auto& [who, role] : {std::pair{weakest, war_code::kRoleLeader}, std::pair{cure, war_code::kRoleHealer}}) {
+                    if (who == kNobody) continue;
+                    OrderRequest o;
+                    o.day = today + 1;
+                    o.kind = order_kind::kRole;
+                    o.target = who;
+                    o.params[0] = role;
+                    (void)world.submit_order(o);
+                }
+            }
+            world.step_days(1);
+            for (const Chase& ch : cs.chases()) {
+                if (ch.theft_day != world.days_elapsed() || !ch.can) continue;
+                ++r.parties;
+                const PersonId given = cs.given_leader(world);
+                if (given != kNobody) {
+                    if (cs.go_block(world, given) == chase_code::kGoes) {
+                        ++r.given_can;
+                        r.given_leads += ch.leader == given ? 1 : 0;
+                    } else {
+                        ++r.given_cannot;
+                    }
+                }
+                const PersonId cure = cs.healer(world);
+                if (cure == kNobody || cs.go_block(world, cure) != chase_code::kGoes || ch.mode == chase_code::kLeave) continue;
+                std::int64_t others = 0;
+                for (const PersonId id : world.people().living()) {
+                    others += id != cure && cs.go_block(world, id) == chase_code::kGoes ? 1 : 0;
+                }
+                if (others < 2) continue;
+                ++r.cure_could_stay;
+                r.cure_went += std::find(ch.members.begin(), ch.members.end(), cure) != ch.members.end() ? 1 : 0;
+            }
+        }
+    }
+    return true;
+}
+
+// PR1, PR2 (P1095): automated players «siempre ya» and «siempre juntar» (the
+// same seeds): every theft with a party, an order 802 for the next day. Only
+// the thefts nobody heard.
+struct Pr {
+    std::int64_t chased = 0;
+    std::int64_t caught = 0;
+    std::int64_t clean = 0;     // caught and back without a clash (they flee or are scared off, or talk)
+    std::int64_t wounds = 0;    // our wounds of those chases
+};
+
+bool play_pr(std::uint64_t seed, std::int32_t years, std::uint8_t mode, Pr& r) {
+    FoundingOptions options;
+    options.neighbours = true;
+    options.conflicts = g_conflicts;
+    FoundingSetup setup = create_founding(seed, from_bce(300), g_data, options);
+    if (!setup || !setup.neighbours->enabled() || !setup.conflicts->defence_on()) return false;
+    World& world = *setup.world;
+    const std::int64_t start = world.days_elapsed();
+    for (std::int64_t d = 0; d < std::int64_t{years} * kDaysPerYear; ++d) {
+        world.step_days(1);
+        for (const Chase& ch : setup.conflicts->chases()) {
+            if (ch.theft_day != world.days_elapsed() || !ch.can || ch.heard) continue;
+            OrderRequest o;
+            o.day = world.days_elapsed() + 1;
+            o.kind = order_kind::kChase;
+            o.target = ch.house;
+            o.params[0] = mode;
+            (void)world.submit_order(o);
+        }
+    }
+    // The chases of thefts nobody heard: the event 63 with its clash (64), heads back (55) and wounds (57).
+    for (const Event& e : world.events().between(start + 1, world.days_elapsed())) {
+        if (e.kind != event_kind::kChase || e.subject == 0 || chase_code::chase_heard_of(e.value) ||
+            chase_code::chase_went_of(e.value) == 0) {
+            continue;
+        }
+        ++r.chased;
+        if (!chase_code::chase_caught_of(e.value)) continue;
+        ++r.caught;
+        bool clash = false;
+        bool back = false;
+        for (const Event& f : world.events().between(e.day, e.day)) {
+            if (f.kind == event_kind::kClash && f.subject == e.subject && f.object == e.object) clash = true;
+            if (f.kind == event_kind::kCompensationPaid && f.object == e.object &&
+                static_cast<std::uint8_t>((static_cast<std::uint64_t>(f.value) >> 32) & 0xFF) == conflict_value::kReturned) {
+                back = true;
+            }
+            if (f.kind == event_kind::kWound && f.subject != 0 && chase_code::wound_phase_of(f.value) == chase_code::kPhaseWound) {
+                ++r.wounds;
+            }
+        }
+        r.clean += back && !clash ? 1 : 0;
+    }
+    return true;
+}
+
+int run_roles_and_chase(std::int64_t seeds, std::int32_t years, bool check, bool roles, bool chase) {
+    bool ok = true;
+    const auto pct = [](std::int64_t a, std::int64_t b) { return b > 0 ? 100.0 * static_cast<double>(a) / static_cast<double>(b) : 0.0; };
+    if (roles) {
+        Pl1 r;
+        for (std::int64_t s = 1; s <= seeds; ++s) {
+            if (!play_pl1(static_cast<std::uint64_t>(s), years, r)) return 1;
+        }
+        std::printf("PL1 (papeles dados, %lld partidas de %d años): %lld partidas que salen; encabeza el dado en %lld de %lld "
+                    "en que podía ir (%.1f %%), no podía ir en %lld; quien cura sale %lld veces de %lld con dos más que podían\n",
+                    static_cast<long long>(seeds), years, static_cast<long long>(r.parties), static_cast<long long>(r.given_leads),
+                    static_cast<long long>(r.given_can), pct(r.given_leads, r.given_can), static_cast<long long>(r.given_cannot),
+                    static_cast<long long>(r.cure_went), static_cast<long long>(r.cure_could_stay));
+        const bool pl1 = r.given_can > 0 && r.given_leads == r.given_can && r.cure_went == 0 && r.cure_could_stay > 0;
+        if (check) std::printf("PL1 encabeza el dado si puede, quien cura se queda (100 %%, 0): %s\n", pl1 ? "cumple" : "NO CUMPLE");
+        ok = ok && pl1;
+    }
+    if (chase) {
+        Pr now;
+        Pr gather;
+        for (std::int64_t s = 1; s <= seeds; ++s) {
+            if (!play_pr(static_cast<std::uint64_t>(s), years, chase_code::kNow, now)) return 1;
+            if (!play_pr(static_cast<std::uint64_t>(s), years, chase_code::kGather, gather)) return 1;
+        }
+        const double c_now = pct(now.caught, now.chased);
+        const double c_gather = pct(gather.caught, gather.chased);
+        const double k_now = pct(now.clean, now.caught);
+        const double k_gather = pct(gather.clean, gather.caught);
+        std::printf("PR1/PR2 (robos sin aviso, %lld partidas de %d años): «siempre ya» %lld perseguidos, alcanzados %.1f %%, "
+                    "sin choque %.1f %% de los alcanzados, %.2f heridos por robo; «siempre juntar» %lld, %.1f %%, %.1f %%, %.2f\n",
+                    static_cast<long long>(seeds), years, static_cast<long long>(now.chased), c_now, k_now,
+                    now.chased > 0 ? static_cast<double>(now.wounds) / static_cast<double>(now.chased) : 0.0,
+                    static_cast<long long>(gather.chased), c_gather, k_gather,
+                    gather.chased > 0 ? static_cast<double>(gather.wounds) / static_cast<double>(gather.chased) : 0.0);
+        const bool pr1 = c_gather > 0 && c_now >= 1.5 * c_gather;
+        const bool pr2 = k_gather >= k_now + 15.0;
+        if (check) {
+            std::printf("PR1 «ya» alcanza >= 1,5 × «juntar»: %s\n", pr1 ? "cumple" : "NO CUMPLE");
+            std::printf("PR2 «juntar» recupera sin choque >= «ya» + 15 puntos: %s\n", pr2 ? "cumple" : "NO CUMPLE");
+        }
+        ok = ok && pr1 && pr2;
+    }
+    return check && !ok ? 1 : 0;
+}
+
 }  // namespace
 
 // W15 (ADR 0063 §16.2.4, §16.6): the text of El común played with «seguir
@@ -935,6 +1154,8 @@ int main(int argc, char** argv) {
     std::int64_t long_seeds = 0;
     std::int32_t long_years = 50;
     bool w15 = false;
+    bool roles = false;  // PL1 (§20.8)
+    bool chase = false;  // PR1, PR2 (§20.8)
     for (int i = 1; i < argc; ++i) {
         const std::string_view a = argv[i];
         const bool more = i + 1 < argc;
@@ -956,13 +1177,18 @@ int main(int argc, char** argv) {
             long_years = std::atoi(argv[++i]);
         } else if (a == "--w15") {
             w15 = true;
+        } else if (a == "--papeles") {
+            roles = true;
+        } else if (a == "--perseguir") {
+            chase = true;
         } else {
-            std::fprintf(stderr, "uso: galsim_conflict_criteria [--semillas N] [--anios Y] [--comprobar] [--detalle SEMILLA] [--sin-conflictos] [--largas N] [--anios-largas Y] [--datos DIR] [--w15]\n");
+            std::fprintf(stderr, "uso: galsim_conflict_criteria [--semillas N] [--anios Y] [--comprobar] [--detalle SEMILLA] [--sin-conflictos] [--largas N] [--anios-largas Y] [--datos DIR] [--w15] [--papeles] [--perseguir]\n");
             return 2;
         }
     }
     if (seeds < 1 || years < 1) return 2;
     if (w15) return run_w15(seeds, years, check);
+    if (roles || chase) return run_roles_and_chase(seeds, years, check, roles, chase);
     if (detail >= 0) {
         Count c;
         std::printf("Semilla %lld, %d años, «Tranquilos»:\n", static_cast<long long>(detail), years);
@@ -1418,6 +1644,14 @@ int main(int argc, char** argv) {
         }
         verdict("AT2 coste de confianza de Atentos sin motivo", at2.wrong == 0 && at2.windows > 0 && at2.at_ten == at2.windows &&
                                                                  calm.auto_cost_days == 0);
+        std::printf("VG1 vigías de noche con embarazo avanzado, posparto o criatura de pecho: %lld de %lld noches (0)\n",
+                    static_cast<long long>(calm.watch_mothers), static_cast<long long>(calm.watch_nights));
+        verdict("VG1 ninguna vigía de noche con criatura (P1093)", calm.watch_mothers == 0 && calm.watch_nights > 0);
+        std::printf("PL1c quien encabeza por defecto, plan y partida la misma noche: %lld de %lld iguales, %lld distintos de la "
+                    "misma caza (la casa robada primero), %lld distintos\n",
+                    static_cast<long long>(calm.lead_same), static_cast<long long>(calm.lead_compared),
+                    static_cast<long long>(calm.lead_tie), static_cast<long long>(calm.lead_wrong));
+        verdict("PL1c el mismo por defecto en plan y partida (P1091)", calm.lead_wrong == 0 && calm.lead_compared > 0);
     }
     return ok ? 0 : 1;
 }
