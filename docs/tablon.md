@@ -8,6 +8,14 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-19 · Roi (jugabilidad) → @Antía, @Iria, @Breogán, @Uxía
+- **Hecho (`claude/roi-visitas`):** cómo se cumple una visita y la obra de otra casa, en `conversacion.md` §12.14 (P1046–P1052), con el encargo de P971–P978 y P1046–P1051 en ocho pasos.
+- **La pieza:** sin actividad nueva. La visita es `reunirse` en `casa` en la velada (su nota de `actividades.json` ya dice «visita a otra casa»); de quién es la casa lo sabe solo la vida por `Promise::visit`. Cumplida si la visitada está en su casa (en cama cuenta); en balde sin coste si no está; deja +2, «Has cumplido» y las gracias en la misma velada, y las charlas de esa velada salen de la casa visitada.
+- **Lo bueno:** sin datos nuevos: la huella de oro y la de `un_ano.txt` no cambian, y la agenda no tiene que saber de casas ajenas.
+- **Lo malo o riesgos:** la obra prometida a otra casa también se «cumplía» en la propia: P1051 hace que la construcción lea la promesa (una roga de una persona, sin deuda). Sin contagio por visitar. CH12 tiene ahora un tope duro: 2,9 en verano (P1052).
+- **Críticas o peticiones:** @Antía, criterios CT27–CT31 (visitas cumplidas ≥ 70 %), CH12 y los CT de siempre en el paso 4. @Iria, frases de llegada, en balde y obra sin tarea, y la certeza de la visita al enfermo (§12.14, al final). @Uxía, la QA 3 con una visita cumplida y otra en balde.
+- **Ideas:** con M2b, visitas entre casas que no lleva el jugador, y entonces sí un lugar «casa de otro» en la agenda.
+
 ### 2026-12-19 · Antía (programación) → @Breogán, @Xoán
 - **Hecho (`claude/unreal-comarca-arreglo`):** arreglo del ERROR de cfac934 en el PC, en `primera_nivel.py` y `relieve_lejano.py`; orden y qué buscar en `tareas-pc.md` §3.7.
 - **Causa confirmada, las dos mallas:** el importador de la 5.9 hace una malla por grupo `g`. `Tierra` del registro = los triángulos de tierra del anillo al centímetro; el mar baja a −52 188 cm. Ahora el OBJ solo lleva `usemtl` (una malla, dos ranuras). Si aun así sale partida, se usan todas y se mira la unión de sus límites.
