@@ -4,6 +4,19 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 
 ---
 
+## 2026-12-19 (noche) · Del PC del hermano al portátil; Unreal, aparcado; la 4b en el texto y el encargo de la E2
+
+- **Director:**
+  - deja el PC de su hermano (limpio: Unreal, Visual Studio, Python, Git, Claude y la carpeta, fuera; se quedan Epic y sus juegos) y sigue en **su portátil** (i7, gráfica floja);
+  - quiere autonomía total. La sesión de la nube no llega al portátil (quedó atada al PC del hermano), así que abrió una sesión local en el portátil en modo **Auto** (el «Bypass» no sale en su plan), con el arranque del punto 000 de ESTADO;
+  - pide archivar las sesiones que sobran: 4 archivadas desde aquí; 2 («Instalar Lethes en el portátil…» y «sesión del PC (reintentos)») solo puede archivarlas él;
+  - **«seguid trabajando en el proyecto, luego vemos lo del Unreal»**: no se le pide nada más de instalación ni de Unreal hasta que lo saque él.
+- **Técnico:** `PowerShell` en los permisos del repositorio (`.claude/settings.json`), con las mismas prohibiciones de forzar subidas.
+- **Iria:** cotejó Tereso et al. 2016 (leído entero por la sesión del PC) y corrigió la biblia del Bronce (deforestación desde 2000–1500 cal BC; mijo en Galicia solo al final del Bronce; ni espelta ni avena cultivada en el Bronce); en main (2d3de96).
+- **Roi:** cultivos tras Tereso (P1057–P1059) y el **encargo de la E2** de la economía (`economia.md` §16, P1060–P1079: ocho clases de comida, previsión de la cosecha en horquilla, ayuda y deuda entre casas, órdenes 900–906, sucesos 90–95, E-M4a y E-M15–E-M21), sin preguntas de rumbo. Respondió las cinco dudas de Antía de la 4b (§19.3, P1080–P1084).
+- **Antía:** la 4b en el texto terminada (df8cc9b): W12, W15 y W16 cumplen; CF24-4 y CF12 a 50 años no (vienen de P1041; se enseñan con aviso, P1083); ctest debug 16/16, lentas 3/3, sanitize de lo tocado sin fallos.
+- **Sigue:** Iria revisa las frases de la 4b (§19.4) y la E2 (§16.12); Antía aplica §19.3 y §19.4; ctest y a main. Después, las visitas de Una vida (P971–P978) y la E2.
+
 ## 2026-12-19 (tarde-noche) · Sesión con el PC conectado: licencias, especies de Fab y primeras fuentes
 
 - **Qué pasó:** el director abrió el encargo del PC (`tareas-pc.md` §0) en una sesión de la nube; la nube se conectó a la carpeta Lethes del PC. Leer y escribir archivos allí no pide permiso, pero cada orden sí («Permitir una vez», §3.8), y el director no quiere aprobar nada: se juntó todo en un solo script y se le dejó propuesta una sesión local de Claude Code en el PC para lo que queda.
