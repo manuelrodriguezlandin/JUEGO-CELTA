@@ -188,13 +188,13 @@ Va en orden de prioridad. Lo que no dé tiempo pasa a la jornada siguiente.
      - **El portátil:** un i7 con una gráfica floja, según el director. Mide qué tarjeta es y ajusta la calidad.
      - **Ramas abiertas al mudarse:**
        - `claude/conflictos-4b-texto`: ✅ **en main** (c49b83e, 19-12 noche): la 4b en el texto entera, con §19.3 de Roi (P1080–P1084) y §19.4 de Iria (apta con cambios hechos); ctest debug 16/16. CF24-4 y CF12 a 50 años, con AVISO (P1083; la tanda de 100 × 50 sin medir).
-       - `claude/vida-visitas`: **Antía, en la nube**, las visitas de Una vida y P971–P978 (§12.13–§12.14). No la retomes en el portátil.
+       - `claude/vida-visitas`: ✅ **en main** (562ec74): las visitas de Una vida y P971–P978 (§12.13–§12.15, P1141–P1148; Iria banco §18); CH12 2,15 cumple; ctest debug 17/17.
        - **Director (19-12, noche): «seguid trabajando en el proyecto, luego vemos lo del Unreal».** No se le vuelve a pedir nada de instalación ni de Unreal hasta que él lo saque. **La nube sigue con todo el proyecto completo** (la lista de abajo, salvo U1); el portátil, si sigue abierto, solo instala y prueba Unreal, sin tocar `sim/`, `data/` ni `docs/diseno/`.
        - **Dos sesiones a la vez, sin pisarse:** lo de arriba. Antes de subir a main, `git fetch` y juntar (los conflictos del tablón con `tools/estudio/`).
        - Las demás ramas de este 19-12 ya están en main.
      - **Pendiente, en este orden:**
        1. ✅ La 4b en el texto, en main (c49b83e).
-       2. Las visitas de Una vida y P971–P978 (Antía en la nube, `claude/vida-visitas`): diseño de Roi en `conversacion.md` §12.13–§12.14 y frases de Iria en §17 del banco.
+       2. ✅ Las visitas de Una vida y P971–P978, en main (562ec74).
        3. La parada U1 de la demo (`diseno/demo-unreal.md` §3): vegetación, cabañas del año 1 y maniquí. Las licencias de Fab, Megascans y MetaHuman ya se leyeron en el PC, en `docs/informes/fab-especies-2026-12-19.md` y `licencias.md`.
        4. La E2 de la economía: el encargo está en main (`economia.md` §16, P1057–P1090, revisado por Iria en §16.13): E2a, E2b, E2s (la simiente del mijo, P1089), E2c y E2d. **Antía la programa en la nube** (`claude/economia-e2`). Después, M2b y la roga: ✅ **encargo de la roga en main** (`construccion.md` §14, P1103–P1120, Iria apta con cambios hechos en §14.14, códice «Ayudarse entre vecinos» v0), etapas RGa y RGb.
        6. **En la nube a la vez (19-12 noche, «a tope»):** Antía ×3: visitas (`claude/vida-visitas`), arreglos de la QA 1 de la 4b (`claude/qa-4b-arreglos`, ADR 0063 §20, P1091–P1102, frases de Iria §20.11) y E2 (`claude/economia-e2`).
