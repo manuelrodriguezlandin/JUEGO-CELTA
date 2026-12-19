@@ -137,6 +137,7 @@ public:
         std::int64_t waits = 0;              // esperar and dormir by day
         std::int64_t chat_cuts_waiting = 0;  // CH11: the time cut by a chat while waiting or sleeping
         std::int64_t left_unshown = 0;       // PA1: a task left that was never shown as expected
+        std::int64_t theft_stops = 0;        // W15: the time of El común stopped by a theft (ADR 0063 §16.2.4)
     };
     const Stats& stats() const noexcept { return stats_; }
     // The systems of the real world (tests).
@@ -147,6 +148,8 @@ public:
     // the hooks of ConflictSystem (ADR 0063 §18; the text never writes in them).
     World& world_for_test() noexcept { return world_; }
     ConflictSystem* conflicts_for_test() const noexcept { return conflicts_; }
+    // Tests only: the needs of the real world, to give sequels (add_sequel_for_test).
+    NeedsSystem* needs_for_test() noexcept { return const_cast<NeedsSystem*>(needs_); }
     // Tests only: the line of the parte for an event of the real world.
     std::string conflict_line_for_test(const Event& event) const { return conflict_event_line(event); }
     // Tests only: the gaps of a chat's phrase filled as the player reads them (QA 1 of M2, Q3),
@@ -350,6 +353,51 @@ private:
     std::string warning_line(const Event& e, const ConflictSystem& source, const World& lived) const;
     std::string feast_name(std::uint8_t index) const;
     void conflict_test_view(std::ostream& out) const;
+    // Stage 4 of C1 in the text (conflicts_text.cpp; ADR 0063 §16.2.4, §16.5,
+    // §19): the war is on in El común with the neighbours (Una vida: only its
+    // lines and the morning cut of a party she goes with).
+    bool war_on() const noexcept;
+    std::string life_dead_name(const Conflict& conflict, const World& lived) const;
+    std::string life_conflict_line(const Event& event, const Conflict& conflict, const ConflictSystem& source,
+                                   const World& lived) const;
+    // The party of a theft as the text saw it (derived, not saved): the
+    // default one the night of the theft, who really went the day after.
+    struct PartySeen {
+        std::int64_t theft_day = 0;
+        PersonId leader = kNobody;
+        PersonId house = kNobody;
+        std::vector<PersonId> members;
+    };
+    const PartySeen* party_seen(std::int64_t theft_day, PersonId leader) const;
+    void note_parties();
+    // W15: the stop of a theft (a party to prepare for tomorrow; with
+    // `forced`, also a theft nobody can go after, P1084: only «seguir» and
+    // «seguir hasta aviso»), and the steps of El común that end on it: days
+    // stepped (≤ days).
+    bool theft_stop(bool forced = false) const;
+    std::int64_t step_checked(std::int64_t days);
+    void show_theft_stop(std::ostream& out) const;
+    bool forced_stop_ = false;  // the report after a «seguir» stopped by a forced «dejar» (P1084)
+    // The parte's line of events 57 and 62-66 (empty: nothing, or said elsewhere).
+    std::string war_event_line(const Event& event, const ConflictSystem* from = nullptr, const World* lived = nullptr) const;
+    bool wound_infected(PersonId id, std::int64_t day, const ConflictSystem* source) const;
+    std::string violent_death_line(const Event& death) const;
+    std::string stance_cost_line() const;
+    std::string war_order_line(const Event& event) const;
+    bool followed() const;  // «Te siguen» or more: a role without an errand
+    std::string role_no_words(PersonId id, std::uint8_t answer) const;
+    // postura, perseguir, encuentro, plan, papel.
+    void war_command(const std::string& command, std::span<const std::string_view> words, std::ostream& out);
+    void show_plan(std::ostream& out) const;
+    void war_test_view(std::ostream& out) const;
+    std::string sequel_words(PersonId id) const;  // «cojea», «mano torpe»... for «gente»
+    // Una vida (§16.2.4): the agenda's «perseguir», whether the led person goes
+    // with tomorrow's party in `slot` (the world's chase of tonight) and the
+    // morning's line that says so.
+    std::uint8_t chase_activity() const;
+    bool in_party(std::size_t slot) const;
+    std::string party_dawn_line() const;
+    std::string theft_dawn_line() const;  // Iria §19.4.1: the theft nobody heard, at dawn in Una vida
     std::string commanded_line(const Event& answer) const;
     std::string refusal_options(PersonId id, std::uint8_t errand, std::uint8_t place, std::int64_t days,
                                 std::uint8_t reason) const;
@@ -440,7 +488,7 @@ private:
     const LifeSystem* life_ = nullptr;    // the way of playing (ADR 0053)
     const ZonesSystem* zones_ = nullptr;  // on from the first zone or errand order (ADR 0055)
     const PrestigeSystem* prestige_ = nullptr;  // the command of El común (ADR 0062)
-    const NeighbourSystem* neighbours_ = nullptr;  // off in the text until stage 4 (P684); --vecinos
+    const NeighbourSystem* neighbours_ = nullptr;  // on in galsim_texto since stage 4b (P684); off with --sin-vecinos
     ConflictSystem* conflicts_ = nullptr;          // with the neighbours (ADR 0063 §11); mutable only for the tests' hooks
     mutable std::uint32_t neighbours_named_ = 0;    // QM21: neighbours already named with their castro on this screen
     MountainSystem* mountain_ = nullptr;           // the mountain that comes back (ADR 0075); mutable only for the --pruebas hooks (P1013)
@@ -477,6 +525,7 @@ private:
     std::int64_t night_told_day_ = -1;
     std::int64_t sleep_warned_ = -1;  // day * 4 + slot of the last warning of «dormir» by day (P589)
     Stats stats_;
+    std::vector<PartySeen> parties_;  // derived (note_parties): not saved
 };
 
 // «Te oyen», «Te escuchan», «Te siguen», «Mandas» (prestige_code ranks).

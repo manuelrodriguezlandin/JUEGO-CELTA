@@ -565,6 +565,7 @@ std::unique_ptr<TextGame> TextGame::load(const GameOptions& options, std::span<c
         game->larder_->enable(castro);
         game->larder_->observe(game->world_);
     }
+    game->note_parties();  // the party of a theft saved at its stop (derived, not in the save)
     // The orders given, as they were recorded: every order of the queue was
     // accepted by submit_order during play.
     for (const Order& o : game->world_.orders().all()) {
@@ -911,6 +912,10 @@ void TextGame::report(std::ostream& out) {
                                         : years < 1      ? "a las " + std::to_string(days_old / 7) + " semanas de nacer"
                                         : years == 1     ? "de 1 año"
                                                          : "de " + std::to_string(years) + " años";
+                if (e.value == death_cause::kViolence && p.home == castro_) {
+                    lines.push_back(when + violent_death_line(e));  // stage 4a (§16.5, P783)
+                    break;
+                }
                 std::string line = when + "muere " + name_of(e.subject) + ", " + age + ", en " + settlement_name(p.home);
                 if (e.value == death_cause::kChildbirth) {
                     line += ", al dar a luz";
@@ -1103,6 +1108,17 @@ void TextGame::report(std::ostream& out) {
             case event_kind::kLeaveWarning:
                 if (const std::string line = conflict_event_line(e); !line.empty()) lines.push_back(when + line);
                 break;
+            case event_kind::kCattleTheft:
+            case event_kind::kChase:
+            case event_kind::kStanceChange:
+            case event_kind::kAskToGo:
+            case event_kind::kWound:
+                // Stage 4 of C1 (§16.5): each line once a day (two of theirs wounded say it once).
+                if (const std::string line = war_event_line(e); !line.empty() &&
+                                                                std::find(lines.begin(), lines.end(), when + line) == lines.end()) {
+                    lines.push_back(when + line);
+                }
+                break;
             case event_kind::kFirewood:
                 firewood.push_back(&e);
                 break;
@@ -1208,6 +1224,11 @@ void TextGame::report(std::ostream& out) {
                 break;
             case event_kind::kOrderApplied:
                 if (order_kind::is_proposal(static_cast<std::uint32_t>(e.value))) break;  // in the assembly block
+                if (static_cast<std::uint32_t>(e.value) >= order_kind::kStance &&
+                    static_cast<std::uint32_t>(e.value) <= order_kind::kEncounter) {
+                    if (const std::string line = war_order_line(e); !line.empty()) lines.push_back(when + line);
+                    break;
+                }
                 if (order_kind::is_zone(static_cast<std::uint32_t>(e.value))) break;      // the zone's own line
                 if (order_kind::is_command(static_cast<std::uint32_t>(e.value))) break;   // the errand's or the imposition's line
                 lines.push_back(when + "orden " + std::to_string(e.subject) + " («" +
@@ -1224,6 +1245,11 @@ void TextGame::report(std::ostream& out) {
                      event_kind::order_kind_of(e.value) == order_kind::kCommandErrand) &&
                     event_kind::order_reason_of(e.value) == order_reason::kDeclined) {
                     break;  // the house's own words (kWorkDeclined, kErrandAnswer)
+                }
+                if (event_kind::order_kind_of(e.value) >= order_kind::kStance &&
+                    event_kind::order_kind_of(e.value) <= order_kind::kEncounter) {
+                    if (const std::string line = war_order_line(e); !line.empty()) lines.push_back(when + line);
+                    break;
                 }
                 {
                     // QM18: the mountain's rejections with their reason.
@@ -1324,6 +1350,11 @@ void TextGame::report(std::ostream& out) {
             lines.push_back(when + "en la casa de " + plain_name(key.second) + " cogen un catarro " + names + ".");
         }
     }
+    // The trust a stance without a motive costs (§16.5, AT2): when it goes up.
+    if (const std::string cost = stance_cost_line(); !cost.empty()) {
+        tag_lines(today);
+        lines.push_back(format_date_es(date_from_days(world_.config().start_year, today)) + ": " + cost);
+    }
     tag_lines(today);
     for (const auto& [route, count] : founders) {
         lines.push_back(std::to_string(count) + " personas dejan " + settlement_name(route.first) + " para fundar " +
@@ -1370,6 +1401,7 @@ void TextGame::report(std::ostream& out) {
         show_norms(out);
         show_assembly_menu(out);
     }
+    show_theft_stop(out);  // W15: the stop of a theft (ADR 0063 §16.2.4)
 }
 
 void TextGame::show_today(std::ostream& shown, bool full) {
@@ -1958,7 +1990,12 @@ void TextGame::propose(std::span<const std::string_view> words, bool send, std::
 }
 
 void TextGame::advance(std::int64_t days, std::ostream& out) {
-    world_.step_days(days);
+    // W15 (ADR 0063 §16.2.4): a theft stops the time at the end of its day.
+    const std::int64_t stepped = step_checked(days);
+    if (stepped < days) {
+        out << "(Se corta el tiempo tras " << stepped << (stepped == 1 ? " día" : " días")
+            << ": esta noche se han llevado ganado.)\n";
+    }
     report(out);
 }
 
@@ -2330,12 +2367,14 @@ void TextGame::show_people(std::ostream& out) const {
             if (partner != kNobody) out << "; pareja de " << name_of(partner);
             const std::string note = needs_note(id);
             if (!note.empty()) out << "; " << note;
+            if (const std::string sequel = sequel_words(id); !sequel.empty()) out << "; " << sequel;  // 4b (P666)
             out << "\n";
         }
     }
     if (options_.details) {
         command_test_view(out);
         conflict_test_view(out);
+        war_test_view(out);
         herd_test_view(out);
     }
 }
@@ -2853,10 +2892,12 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
     if (command == "ayuda" || command == "?") {
         out << "Qué puedes hacer:\n"
                "  seguir         avanza hasta la siguiente parada: la víspera de la próxima asamblea («estacion» es lo mismo);\n"
-               "                 frena antes si el fuego de una quema se escapa o la víspera de una quema de lo común con viento\n"
+               "                 frena antes si el fuego de una quema se escapa, la víspera de una quema de lo común con viento\n"
+               "                 o la noche de un robo\n"
                "  seguir hasta aviso   avanza día a día y frena solo con lo grave: una muerte, un mal de pecho, la asamblea,\n"
-               "                 el fuego de una quema que se escapa y la víspera con viento de una quema de lo común\n"
+               "                 el fuego de una quema que se escapa, la víspera con viento de una quema de lo común y un robo\n"
                "  dia [N]        avanza N días (1 si no dices nada) y da el parte; se para en la víspera de una asamblea\n"
+               "                 y la noche de un robo\n"
                "  semana [N]     avanza N semanas (igual)\n"
                "  parte          repite el parte de hoy, con la tabla entera de lo que se hace\n"
                "  hoy            lo que se hace hoy en Castrolandín, franja a franja\n"
@@ -2888,6 +2929,13 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
                "  mandar <persona>   tras un «no» a un encargo (en los últimos 7 días), va porque lo mandas, pagando\n"
                "                 prestigio (desde «Te escuchan»; el precio sale en el parte, junto al «no»)\n"
                "  imponer <n.º>  con «Mandas», impón una propuesta que perdió en la asamblea de esta estación\n"
+            << (war_on() ? "  postura tranquilos|atentos|peligro   si alguien vela de noche y el ganado se recoge antes (cuesta leche y,\n"
+                           "                 sin motivo, confianza)\n"
+                           "  perseguir ya|juntar <n>|dejar   ·   encuentro pelear|hablar|asustar|dejar   en la parada de un robo:\n"
+                           "                 qué hace la partida al alba y qué hacer si los alcanzan\n"
+                           "  plan           quién encabeza, quién sale, quién vela y quién cura si vienen («(por defecto)»: lo que sale solo)\n"
+                           "  papel <persona> <papel>   salen, vigia, cura, avisa, encabeza, puerta, ganado, refugio o defecto\n"
+                         : "")
             << command_help()
             << "  oficios [quién]   quién destaca en cada oficio y quién aprende; con un nombre o número, su ficha\n"
                "  llevar <quién> vive el día de mañana como esa persona, franja a franja (modo persona; «soltar» vuelve)\n"
@@ -2995,6 +3043,11 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
     }
     if (command == "cuentas" && options_.details && conflicts_ != nullptr && conflicts_->enabled()) {
         conflict_test_view(out);
+        war_test_view(out);
+        return true;
+    }
+    if (command == "postura" || command == "perseguir" || command == "encuentro" || command == "plan" || command == "papel") {
+        war_command(command, rest, out);  // stage 4 of C1 (ADR 0063 §16.2.4)
         return true;
     }
     if (command == "obras") {
@@ -3073,7 +3126,8 @@ void TextGame::finish(std::ostream& out) {
         out << "Las órdenes están en " << options_.record_path << ". Para repetir la partida:\n"
             << "  galsim_texto --seed " << options_.seed << " --start-year " << options_.start_year << " --alto "
             << options_.founding.mother_size << " --grupo " << options_.founding.group_size << " --historia "
-            << options_.founding.history_years << (vida() ? " --modo vida" : "") << " --repetir " << options_.record_path << " --dias " << day()
+            << options_.founding.history_years << (vida() ? " --modo vida" : "")
+            << (neighbours_ == nullptr || !neighbours_->enabled() ? " --sin-vecinos" : "") << " --repetir " << options_.record_path << " --dias " << day()
             << "\n";
     }
 }

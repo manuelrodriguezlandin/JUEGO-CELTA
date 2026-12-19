@@ -146,6 +146,9 @@ public:
     OrderResult on_order(World& world, const Order& order) override;
     bool stance_by_player() const noexcept { return by_player_; }
     std::int64_t alert_until() const noexcept { return auto_until_; }
+    // The day the stance was set (or set again by the player): the text's
+    // «llevan {n} días velando» counts from it or from the last motive.
+    std::int64_t stance_day() const noexcept { return stance_day_; }
     // The last day with a motive (a theft against us, an open revenge against
     // us or an open account of a break with a neighbour); -1 none.
     std::int64_t last_motive() const noexcept { return last_motive_; }

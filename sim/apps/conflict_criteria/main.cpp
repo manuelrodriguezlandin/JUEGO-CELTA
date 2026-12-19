@@ -3,6 +3,7 @@
 // claim (the conflicts of the thefts, on unless --sin-conflictos).
 //
 //   galsim_conflict_criteria [--semillas N] [--anios Y] [--comprobar] [--detalle SEMILLA] [--sin-conflictos] [--datos DIR]
+//   galsim_conflict_criteria --w15 [--semillas N] [--anios Y] [--comprobar]   W15 only: the text of El común (4b)
 //
 // Every seed is played twice from the same founding with the neighbours on:
 // «Tranquilos» all the game and «Atentos» all the game (test hook until order
@@ -59,7 +60,9 @@
 //    each year and scaled to a castro of 50: mean 0.5-1.5, no game above 5
 //    at once (judged with --anios 50).
 //  With --anios above 10 (P920), CF2, CF25, CF27 and W10 are shown without a
-//  verdict (calibrated for the first decade) and CF23 is judged with <= 35 %.
+//  verdict (calibrated for the first decade) and CF23 is judged with <= 35 %;
+//  so are CF12 and CF24-4 (P1083), with «AVISO» if B < 55 % or a maximum of
+//  CF12 above 6 (their invariants are still judged).
 //  - QA 1 of 3b (ADR 0063 §18.3; P800-P805), with and without the neighbours
 //    (and the long games): QC1 no house leaves in the castro's first year or
 //    without the ladder (ConflictSystem::ladder_of, P934-P936); QC2 (--largas
@@ -84,6 +87,8 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <memory>
+#include <sstream>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -99,6 +104,7 @@
 #include "galsim/orders.hpp"
 #include "galsim/scenario.hpp"
 #include "galsim/zones.hpp"
+#include "text_game.hpp"
 
 using namespace galsim;
 
@@ -872,6 +878,55 @@ double per_year(std::int64_t n, std::int64_t years) {
 
 }  // namespace
 
+// W15 (ADR 0063 §16.2.4, §16.6): the text of El común played with «seguir
+// hasta aviso» and the neighbours on, as galsim_texto: the stops by a theft
+// against the nights with a theft to chase (a party prepared). One per night;
+// never more than two.
+int run_w15(std::int64_t seeds, std::int32_t years, bool check) {
+    std::int64_t nights = 0;
+    std::int64_t stops = 0;
+    std::int64_t worst = 0;  // the most stops of one game over its theft nights
+    std::int64_t unmatched = 0;  // games where stops != nights
+    for (std::int64_t s = 1; s <= seeds; ++s) {
+        galsim::text::GameOptions o;
+        o.seed = static_cast<std::uint64_t>(s);
+        o.data_dir = g_data;
+        o.founding.neighbours = true;
+        std::string error;
+        std::unique_ptr<galsim::text::TextGame> game = galsim::text::TextGame::create(o, error);
+        if (game == nullptr) {
+            std::fprintf(stderr, "semilla %lld: %s\n", static_cast<long long>(s), error.c_str());
+            return 1;
+        }
+        std::ostringstream sink;
+        const std::int64_t start = game->world().days_elapsed();
+        const std::int64_t end = start + static_cast<std::int64_t>(years) * kDaysPerYear;
+        for (int guard = 0; guard < 100000 && game->world().days_elapsed() < end; ++guard) {
+            sink.str({});
+            (void)game->execute("seguir hasta aviso", sink);
+        }
+        std::vector<std::int64_t> days;
+        for (const Event& e : game->world().events().between(start + 1, game->world().days_elapsed())) {
+            if (e.kind != event_kind::kCattleTheft || e.subject == 0) continue;
+            if (TheftValue::unpack(e.value).heads() <= 0) continue;
+            if (days.empty() || days.back() != e.day) days.push_back(e.day);
+        }
+        const auto n = static_cast<std::int64_t>(days.size());
+        nights += n;
+        stops += game->stats().theft_stops;
+        if (game->stats().theft_stops != n) ++unmatched;
+        if (n > 0) worst = std::max(worst, (game->stats().theft_stops + n - 1) / n);
+    }
+    const double per = nights > 0 ? static_cast<double>(stops) / static_cast<double>(nights) : 0.0;
+    std::printf("W15 (texto, El común, «seguir hasta aviso», %lld partidas de %d años): %lld noches con robo que perseguir, "
+                "%lld paradas por robo (%.2f por robo; partidas donde no cuadra: %lld; la peor, %lld por robo)\n",
+                static_cast<long long>(seeds), years, static_cast<long long>(nights), static_cast<long long>(stops), per,
+                static_cast<long long>(unmatched), static_cast<long long>(worst));
+    const bool ok = nights > 0 && stops == nights && worst <= 2;
+    if (check) std::printf("W15 cortes por robo (1 por robo, <= 2): %s\n", ok ? "cumple" : "NO CUMPLE");
+    return check && !ok ? 1 : 0;
+}
+
 int main(int argc, char** argv) {
     std::int64_t seeds = 50;
     std::int32_t years = 20;
@@ -879,6 +934,7 @@ int main(int argc, char** argv) {
     std::int64_t detail = -1;
     std::int64_t long_seeds = 0;
     std::int32_t long_years = 50;
+    bool w15 = false;
     for (int i = 1; i < argc; ++i) {
         const std::string_view a = argv[i];
         const bool more = i + 1 < argc;
@@ -898,12 +954,15 @@ int main(int argc, char** argv) {
             long_seeds = std::atoll(argv[++i]);
         } else if (a == "--anios-largas" && more) {
             long_years = std::atoi(argv[++i]);
+        } else if (a == "--w15") {
+            w15 = true;
         } else {
-            std::fprintf(stderr, "uso: galsim_conflict_criteria [--semillas N] [--anios Y] [--comprobar] [--detalle SEMILLA] [--sin-conflictos] [--largas N] [--anios-largas Y] [--datos DIR]\n");
+            std::fprintf(stderr, "uso: galsim_conflict_criteria [--semillas N] [--anios Y] [--comprobar] [--detalle SEMILLA] [--sin-conflictos] [--largas N] [--anios-largas Y] [--datos DIR] [--w15]\n");
             return 2;
         }
     }
     if (seeds < 1 || years < 1) return 2;
+    if (w15) return run_w15(seeds, years, check);
     if (detail >= 0) {
         Count c;
         std::printf("Semilla %lld, %d años, «Tranquilos»:\n", static_cast<long long>(detail), years);
@@ -1265,11 +1324,29 @@ int main(int argc, char** argv) {
         verdict("CF3 desenlaces B y C (±5 puntos)", cf3);
         verdict("CF5 trazabilidad (100 %)", calm.traced == calm.conflicts);
         verdict("CF8 cadenas de más de 3 eslabones (< 5 %)", pct(calm.long_chains, calm.roots) < 5.0);
-        verdict("CF12 abiertos a la vez (media <= 2, máximo <= 5, ninguno por encima del tope)",
-                calm.days > 0 && static_cast<double>(calm.open_days) / static_cast<double>(calm.days) <= 2.0 &&
-                    calm.open_max <= 5 && calm.over_cap == 0);
-        verdict("CF24-4 devolución con persecución (B >= 60 %, C >= 45 %, nunca más de lo robado)",
-                b24 >= 60 && c24 >= 45 && calm.returned_too_much == 0);
+        const bool decade = years <= 10;  // P920: CF2, CF25, CF27, W10, CF12 and CF24-4 are judged at 10 years
+        // P1083: at more than 10 years CF12 and CF24-4 are shown without a
+        // verdict (their limits are those of the first decade), with an
+        // «AVISO» if B < 55 % or the maximum of CF12 is above 6; what must
+        // never happen (over the cap, two for one cause, more than stolen)
+        // is still judged.
+        const auto shown = [&](const char* name, bool pass, bool alarm) {
+            std::printf("%s: %s (sin juzgar a más de 10 años, P1083)%s\n", name, pass ? "cumpliría" : "no cumpliría",
+                        alarm ? " AVISO" : "");
+        };
+        const double cf12_mean = calm.days > 0 ? static_cast<double>(calm.open_days) / static_cast<double>(calm.days) : 0.0;
+        if (decade) {
+            verdict("CF12 abiertos a la vez (media <= 2, máximo <= 5, ninguno por encima del tope)",
+                    calm.days > 0 && cf12_mean <= 2.0 && calm.open_max <= 5 && calm.over_cap == 0);
+            verdict("CF24-4 devolución con persecución (B >= 60 %, C >= 45 %, nunca más de lo robado)",
+                    b24 >= 60 && c24 >= 45 && calm.returned_too_much == 0);
+        } else {
+            shown("CF12 abiertos a la vez (media <= 2, máximo <= 5; AVISO con máximo > 6)",
+                  calm.days > 0 && cf12_mean <= 2.0 && calm.open_max <= 5, calm.open_max > 6);
+            verdict("CF12 ninguno por encima del tope", calm.over_cap == 0);
+            shown("CF24-4 devolución con persecución (B >= 60 %, C >= 45 %; AVISO con B < 55 %)", b24 >= 60 && c24 >= 45, b24 < 55);
+            verdict("CF24-4 nunca más de lo robado", calm.returned_too_much == 0);
+        }
         // P751: a pair still in a break at the end (its account open), at 10
         // and at 50 years (run it with --anios 50); the grave breaks (20-30
         // years) are shown without a limit (they are the news).
@@ -1277,7 +1354,6 @@ int main(int argc, char** argv) {
                            : "CF23 pares de vecinos aún en ruptura al final (<= 30 % de las partidas, P751)",
                 pct(calm.open_break_games, calm.games) <= (years > 10 ? 35.0 : 30.0));
         verdict("CF1 conflictos al año (A 2,7–4,1 con y sin vecinos; B <= 3; C 0,2–1)", cf1);
-        const bool decade = years <= 10;  // P920: CF2, CF25, CF27 and W10 are judged at 10 years
         const auto judged = [&](const char* name, bool pass) {
             if (decade) {
                 verdict(name, pass);
@@ -1289,8 +1365,14 @@ int main(int argc, char** argv) {
         verdict("CF3 A desenlaces (±5 puntos; apartar 1–4 %, se va <= 1 %)", cf3a);
         verdict("CF4 A sin pelea (>= 90 %)", no_fight >= 90.0);
         verdict("CF5 con suceso de origen (67, 62 o 54 de una pelea)", calm.traced == calm.conflicts && alone.traced == alone.conflicts);
-        verdict("CF12 todas las escalas (media <= 2, máximo <= 5, nunca dos por la misma causa entre las mismas casas)",
-                all_mean <= 2.0 && calm.all_open_max <= 5 && calm.dup_days == 0 && alone.dup_days == 0);
+        if (decade) {
+            verdict("CF12 todas las escalas (media <= 2, máximo <= 5, nunca dos por la misma causa entre las mismas casas)",
+                    all_mean <= 2.0 && calm.all_open_max <= 5 && calm.dup_days == 0 && alone.dup_days == 0);
+        } else {
+            shown("CF12 todas las escalas (media <= 2, máximo <= 5; AVISO con máximo > 6)", all_mean <= 2.0 && calm.all_open_max <= 5,
+                  calm.all_open_max > 6);
+            verdict("CF12 nunca dos por la misma causa entre las mismas casas", calm.dup_days == 0 && alone.dup_days == 0);
+        }
         verdict("CF19 mediaciones (0,1–0,3 al año; alguna en el 80 % de las partidas)",
                 med_year >= 0.1 && med_year <= 0.3 && (years < 10 || med_games >= 80.0));
         judged("CF25 el porqué se nota (x2 los niños; x1,5 con hambre)",

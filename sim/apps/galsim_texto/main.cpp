@@ -52,8 +52,8 @@ void print_usage() {
                  "  --modo M         comun (El común: organizas el castro; por defecto) o vida (Una vida:\n"
                  "                   eres una persona del castro y eliges quién al empezar)\n"
                  "  --pruebas        vista de pruebas: sondeo exacto, con todas las razones y las cifras\n"
-                 "  --vecinos        enciende los vecinos, sus robos y las reclamaciones (pruebas hasta la\n"
-                 "                   etapa 4; con --pruebas, «cuentas» da las cifras)\n"
+                 "  --sin-vecinos    apaga los vecinos, sus robos y su persecución (encendidos desde la etapa 4b;\n"
+                 "                   para las pruebas que guardan las huellas de antes; con --pruebas, «cuentas» da las cifras)\n"
                  "  --help           muestra esta ayuda\n"
                  "Dentro de la partida, escribe «ayuda».\n";
 }
@@ -75,6 +75,10 @@ int main(int argc, char** argv) {
     SetConsoleCP(CP_UTF8);
 #endif
     galsim::text::GameOptions options;
+    // ADR 0063 §16.2.4 (P684, P776): the neighbours, their thefts and the
+    // chase are on in the normal text since stage 4b; --sin-vecinos turns them
+    // off (GameOptions keeps them off for the library's tests).
+    options.founding.neighbours = true;
     options.data_dir = GALSIM_DATA_DIR;
     options.record_path = "ordenes-partida.json";
     std::string script_path;
@@ -94,10 +98,13 @@ int main(int argc, char** argv) {
             continue;
         }
         if (std::strcmp(arg, "--vecinos") == 0) {
-            // ADR 0063 §11.4 (P718): the neighbours and their conflicts, for
-            // the tests and the internal demo until stage 4.
+            // Kept for the old scripts: they are on by default since stage 4b.
             options.founding.neighbours = true;
             options.founding.conflicts = true;
+            continue;
+        }
+        if (std::strcmp(arg, "--sin-vecinos") == 0) {
+            options.founding.neighbours = false;
             continue;
         }
         if (has_value && std::strcmp(arg, "--datos") == 0) {

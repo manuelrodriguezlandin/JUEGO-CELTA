@@ -3,11 +3,21 @@
 # galsim_texto --repetir and by galsim --ordenes (same state hash).
 #   cmake -DTEXTO=... -DGALSIM=... -DGUION=... -DWORK=... -P texto_repeticion.cmake
 
+# TEXTO_OPTS (optional): options of every galsim_texto run; by default
+# --sin-vecinos, so the scripts of before stage 4b keep their hashes (ADR 0063
+# §16.2.4). GALSIM_OPTS (optional): extra options of galsim --ordenes.
+if(NOT DEFINED TEXTO_OPTS)
+  set(TEXTO_OPTS --sin-vecinos)
+endif()
+if(NOT DEFINED GALSIM_OPTS)
+  set(GALSIM_OPTS "")
+endif()
+
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}")
 set(orders "${WORK}/ordenes.json")
 
-execute_process(COMMAND "${TEXTO}" --guion "${GUION}" --grabar "${orders}"
+execute_process(COMMAND "${TEXTO}" ${TEXTO_OPTS} --guion "${GUION}" --grabar "${orders}"
   OUTPUT_VARIABLE played ERROR_VARIABLE played_err RESULT_VARIABLE result)
 file(WRITE "${WORK}/partida.txt" "${played}")
 if(NOT result EQUAL 0)
@@ -37,7 +47,7 @@ if(NOT EXISTS "${orders}")
   message(FATAL_ERROR "the game did not record its orders in ${orders}")
 endif()
 
-execute_process(COMMAND "${TEXTO}" --repetir "${orders}" --dias "${days}"
+execute_process(COMMAND "${TEXTO}" ${TEXTO_OPTS} --repetir "${orders}" --dias "${days}"
   OUTPUT_VARIABLE replayed ERROR_VARIABLE replayed_err RESULT_VARIABLE result)
 file(WRITE "${WORK}/repeticion.txt" "${replayed}")
 if(NOT result EQUAL 0)
@@ -46,7 +56,7 @@ endif()
 string(REGEX MATCH "Huella final: ([0-9a-f]+)" _ "${replayed}")
 set(hash_replayed "${CMAKE_MATCH_1}")
 
-execute_process(COMMAND "${GALSIM}" --seed 42 --start-bce 300 --alto 70 --grupo 28 --agenda
+execute_process(COMMAND "${GALSIM}" ${GALSIM_OPTS} --seed 42 --start-bce 300 --alto 70 --grupo 28 --agenda
                         --days "${days}" --ordenes "${orders}"
   OUTPUT_VARIABLE batch ERROR_VARIABLE batch_err RESULT_VARIABLE result)
 file(WRITE "${WORK}/galsim.txt" "${batch}")

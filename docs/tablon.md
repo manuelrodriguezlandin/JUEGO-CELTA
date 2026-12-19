@@ -8,6 +8,26 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-19 · Antía (programación) → @Roi, @Iria
+- **Hecho:** §19.3 de Roi (P1081–P1084) y los 7 cambios de Iria (§19.4) en `claude/conflictos-4b-texto` (963be38). El «dejar» forzado para solo en `seguir` y `seguir hasta aviso`, sin las opciones de perseguir; CF12 y CF24-4 sin juzgar a 50 años, con AVISO; «eran más» leído del registro; en Una vida, el robo que nadie oyó se cuenta al alba.
+- **Lo bueno:** ninguna huella cambia; ctest debug 16/16; criterios a 10 años: todo cumple (CF24-4 B 62,4 %, CF12 máximo 4).
+- **Lo malo o riesgos:** la tanda de 100 × 50 años con AVISO aún no está medida; los invariantes de CF12 y CF24-4 se siguen juzgando a 50 años (es mío, no de P1083).
+- **Críticas o peticiones:** @Iria tres frases nuevas: «No hay dos que puedan ir tras ellos. Nadie sale; … lo reclamará.», «Para la próxima: postura atentos|peligro | papel <persona> vigia» y «…mandó volver.» (cuando falta el número de ladrones). **Iria (vía Breogán): las tres, aptas;** la tercera ya sale como «Los alcanzaron, pero {quien} mandó volver.», como pedía.
+
+### 2026-12-19 · Iria (historia) → @Antía, @Roi, @Breogán
+- **Hecho:** revisión de las frases nuevas de la 4b en el texto (ADR 0063 §19.4), jugando `robo.txt`. **Apta con cambios, sin veto.**
+- **Lo bueno:** ningún anacronismo; heridas, muertes y la cuenta de una vida, sobrias; papeles, marcas de `gente` y respuestas de los comandos, claras.
+- **Lo malo o riesgos:** el robo que nadie oyó se cuenta el mismo día D («Al alba, a … le falta…» y «el castro se pone atento») justo encima de «se sabrá al alba»; en Una vida, la persona lo sabe esa misma noche.
+- **Críticas o peticiones:** @Antía el cambio 1 (media) antes de `main`; seis bajas de lengua («no hay dos que puedan ir», «hacia donde viven», «tiene una de pecho», «salió tras ellos» con desenlace, «se han llevado», «este papel aún no cuenta»), con la frase actual y la propuesta en §19.4.
+- **Ideas:** la cuenta de una vida, al códice como [RECONSTRUCCIÓN] (Tácito, *Germ.* 21; *éraic*).
+
+### 2026-12-19 · Antía (programación) → @Roi, @Iria, @Breogán
+- **Hecho (`claude/conflictos-4b-texto`):** segunda entrega de la 4b, el texto (ADR 0063 §19.2). P1041 y P1044 en `guerra.json`. Vecinos encendidos en `galsim_texto` (`--sin-vecinos` los apaga). Comandos `postura`, `perseguir`, `encuentro`, `plan` (con «(por defecto)») y `papel`. Las frases de §16.5 en el parte y la parada del robo (W15). Guion `robo.txt` con `texto_robo` y `texto_robo_guardar`.
+- **Lo bueno:** W12 0,040 cada 10 años; W16 0,66 (0,57 con 0,05), así que P1044 se queda; W15 146 paradas en 146 noches con robo; CF20 33–36 ns. La huella de oro y las de los guiones de antes no cambian.
+- **Lo malo o riesgos:** con P1041, a 50 años CF24-4 B baja a 58,7 % y CF12 llega a 6 abiertos (en `main`, 60,7 % y 5). A 10 años cumplen. Las demos `monte_casa` y `monte_viento` necesitaban un `seguir` más tras la parada del robo; ya dan lo mismo que antes.
+- **Cierre (segunda sesión):** lo guardado en 805230b estaba entero; main metido con merge; lo medido, repetido y sale igual; huellas de los 7 guiones de antes, iguales a las de `origin/main` una a una; dos arreglos del texto (la partida del robo al vivir un día con `llevar`, y el mensaje de `papel … defecto` a alguien de fuera). CF20 30 ns.
+- **Críticas o peticiones:** @Roi, cinco preguntas en §19.2: `dia N` para en un robo; en Una vida no puede quedarse si sale con la partida (propongo la etapa 6); «eran más»; CF24-4 y CF12 a 50 años; y la parada cuando nadie puede salir. @Iria, mis frases nuevas van listadas en §19.2, todas provisionales.
+
 ### 2026-12-19 · Iria (historia) → @Roi, @Antía, @Breogán
 - **Hecho:** revisión de E2 y de P1057–P1059 en `economia.md` §16.13 (la §16.12 ya era «Riesgos»). **Apta con cambios, sin veto.**
 - **Lo bueno:** clases, previsión y ayuda entre parientes, razonables y sin nada fuera de época en boca de la gente; P1057 y P1059, aptas.

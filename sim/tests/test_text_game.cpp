@@ -17,9 +17,11 @@
 #include <vector>
 
 #include "galsim/calendar.hpp"
+#include "galsim/conflict_data.hpp"
 #include "galsim/conflicts.hpp"
 #include "galsim/event_kinds.hpp"
 #include "galsim/life.hpp"
+#include "galsim/needs.hpp"
 #include "galsim/talk.hpp"
 #include "galsim/food.hpp"
 #include "galsim/orders.hpp"
@@ -1291,7 +1293,9 @@ TEST_CASE("QA 1 of the mountain: the windy eve and the fire's cuts in Iria's wor
     const auto run = [&](const char* factor) {
         const std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
         REQUIRE_MESSAGE(game != nullptr, error);
-        return play(*game, {"dia 315", "quemar monte", "seguir", "monte", factor, "quemar monte mañana", "seguir", "cuentas"});
+        // The theft of the night of 3 November stops «dia 315» (W15, ADR 0063 §16.2.4): on to 29 January.
+        return play(*game, {"dia 315", "seguir", "dia 40", "quemar monte", "seguir", "monte", factor, "quemar monte mañana", "seguir",
+                            "cuentas"});
     };
     // Seed 30: the order waits for a good day; the windy eve cuts and says what happens if nothing is done.
     const std::string one = run("fuego 8");
@@ -1311,4 +1315,141 @@ TEST_CASE("QA 1 of the mountain: the windy eve and the fire's cuts in Iria's wor
     CHECK(many.find("Una chispa prendió la cubierta de la casa de Nicer.") != std::string::npos);
     CHECK(many.find("La quema que mandaste se salió de vuestro monte: pierdes prestigio") != std::string::npos);
     CHECK(many.find("Prestigio: 73") != std::string::npos);
+}
+
+// ---- Stage 4b of C1, the text (ADR 0063 §16.2.4, §19.2) ----
+
+TEST_CASE("Stage 4b text: a theft stops the time once (W15), the party is told and the plan marks its defaults") {
+    text::GameOptions o = options(42);
+    o.founding.neighbours = true;  // as galsim_texto without --sin-vecinos
+    std::string error;
+    const std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
+    REQUIRE_MESSAGE(game != nullptr, error);
+    // Seed 42: the night of 13 April the people of the north take the cow of Vecius's house.
+    const std::string before = play(*game, {"plan", "papel 7 cura", "seguir hasta aviso"});
+    CHECK(before.find("(por defecto)") != std::string::npos);
+    CHECK(before.find("Quien cura: Comea (por defecto)") != std::string::npos);
+    CHECK(before.find("(Se corta el tiempo tras 24 días: esta noche se han llevado ganado.)") != std::string::npos);
+    CHECK(before.find("Esta noche, sin que nadie lo oiga, se llevan la vaca de la casa de Vecius; al alba verán las huellas hacia donde viven los del norte.") !=
+          std::string::npos);
+    CHECK(before.find("ROBO DE ESTA NOCHE · La casa de Vecius") != std::string::npos);
+    CHECK(game->stats().theft_stops == 1);
+    // The stop: tomorrow's orders 802 and 803; talking is refused with the far ones.
+    const std::string orders = play(*game, {"encuentro hablar", "perseguir ya", "encuentro asustar"});
+    CHECK(orders.find("Con los del norte no se habla: son de lejos.") != std::string::npos);
+    std::size_t sent = 0;
+    for (const ScriptedOrder& r : game->recorded()) {
+        sent += r.kind == order_kind::kChase || r.kind == order_kind::kEncounter ? 1U : 0U;
+    }
+    CHECK(sent == 2);
+    const std::string after = play(*game, {"dia", "plan"});
+    CHECK(after.find("Reburrus [7] salió tras ellos con Vecius y Boutius [59].") != std::string::npos);
+    CHECK(after.find("Quien cura: Reburrus [7]\n") != std::string::npos);  // given by the player: no «(por defecto)»
+    CHECK(game->stats().theft_stops == 1);
+}
+
+TEST_CASE("Stage 4b text: without the neighbours nothing stops and the commands say why") {
+    const std::unique_ptr<text::TextGame> game = [] {
+        std::string error;
+        auto g = text::TextGame::create(options(42), error);
+        REQUIRE_MESSAGE(g != nullptr, error);
+        return g;
+    }();
+    const std::string out = play(*game, {"seguir hasta aviso", "postura atentos", "plan"});
+    CHECK(out.find("esta noche se han llevado ganado") == std::string::npos);
+    CHECK(out.find("Sin los vecinos no hay robos que perseguir") != std::string::npos);
+    CHECK(game->stats().theft_stops == 0);
+}
+
+// ---- Roi's answer to the text of 4b (ADR 0063 §19.3, P1081, P1082, P1084) ----
+
+TEST_CASE("Stage 4b text (P1084): a theft nobody can go after stops only «seguir», without the chase") {
+    // Seed 42: the night of 13 April, the cow of Vecius's house. Every man of
+    // the castro lame: nobody can go after them (a forced «dejar»).
+    const auto lame_game = [] {
+        text::GameOptions o = options(42);
+        o.founding.neighbours = true;
+        std::string error;
+        std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
+        REQUIRE_MESSAGE(game != nullptr, error);
+        World& world = game->world_for_test();
+        const SettlementId castro = game->conflicts_for_test()->settlement();
+        for (const PersonId id : world.people().living()) {
+            const Person& p = world.people().all()[id - 1];
+            if (p.home == castro && p.sex == Sex::Male) game->needs_for_test()->add_sequel_for_test(id, war_code::kLame);
+        }
+        return game;
+    };
+    const std::unique_ptr<text::TextGame> followed = lame_game();
+    const std::string out = play(*followed, {"seguir hasta aviso"});
+    CHECK(out.find("(Se corta el tiempo tras 24 días: esta noche se han llevado ganado.)") != std::string::npos);
+    CHECK(out.find("ROBO DE ESTA NOCHE · La casa de Vecius · la vaca") != std::string::npos);
+    CHECK(out.find("  No hay dos que puedan ir tras ellos. Nadie sale; la casa de Vecius lo reclamará.") != std::string::npos);
+    CHECK(out.find("  Para la próxima: postura atentos|peligro | papel <persona> vigia") != std::string::npos);
+    CHECK(out.find("perseguir ya") == std::string::npos);
+    CHECK(out.find("encuentro pelear") == std::string::npos);
+    CHECK(followed->stats().theft_stops == 1);
+    // «dia N» does not stop there: nothing to decide for tomorrow.
+    const std::unique_ptr<text::TextGame> days = lame_game();
+    const std::string stepped = play(*days, {"dia 30"});
+    CHECK(stepped.find("esta noche se han llevado ganado") == std::string::npos);
+    CHECK(stepped.find("ROBO DE ESTA NOCHE") == std::string::npos);
+    CHECK(days->stats().theft_stops == 0);
+    CHECK(days->world().days_elapsed() == followed->world().days_elapsed() + 6);
+}
+
+TEST_CASE("Stage 4b text (P1081): in Una vida, «hacer» in the slots of the party is answered") {
+    text::GameOptions o = options(42);
+    o.founding.mode = play_mode::kLife;
+    o.founding.neighbours = true;
+    std::string error;
+    const std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
+    REQUIRE_MESSAGE(game != nullptr, error);
+    // Reburrus [7] leads the party of the morning of 14 April.
+    const std::string out = play(*game, {"llevar 7", "dias 24", "hacer construir", "descansar"});
+    CHECK(out.find("Esta noche los del norte se han llevado la vaca de la casa de Vecius: sales tú delante, tras ellos.") !=
+          std::string::npos);
+    const std::string said = "Sales con los que van tras el ganado: hoy no puedes quedarte para otra cosa.";
+    const std::size_t first = out.find(said);
+    CHECK(first != std::string::npos);
+    CHECK(out.find(said, first + 1) != std::string::npos);  // «descansar» too
+}
+
+TEST_CASE("Stage 4b text (P1082): «eran más» reads the log and says the same after loading") {
+    // Seed 9: the theft of 22 March; a party of two that lets them go.
+    text::GameOptions o = options(9);
+    o.founding.neighbours = true;
+    std::string error;
+    const std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
+    REQUIRE_MESSAGE(game != nullptr, error);
+    std::ostringstream sink;
+    for (int i = 0; i < 40 && game->stats().theft_stops == 0; ++i) REQUIRE(game->execute("seguir hasta aviso", sink));
+    REQUIRE(game->stats().theft_stops == 1);
+    REQUIRE(game->execute("perseguir juntar 2", sink));
+    REQUIRE(game->execute("encuentro dejar", sink));
+    const std::vector<std::byte> bytes = game->save();
+    const std::unique_ptr<text::TextGame> resumed = text::TextGame::load(o, bytes, error);
+    REQUIRE_MESSAGE(resumed != nullptr, error);
+    const std::string straight = play(*game, {"dia"});
+    const std::string loaded = play(*resumed, {"dia"});
+    const std::string line = "Veroblius juntó gente y salieron a media mañana. Los alcanzaron, pero eran más; Veroblius mandó volver.";
+    CHECK(straight.find(line) != std::string::npos);
+    CHECK(loaded.find(line) != std::string::npos);
+    CHECK(game->world().state_hash() == resumed->world().state_hash());
+}
+
+TEST_CASE("Stage 4b text (Iria §19.4.1): in Una vida a theft nobody heard is told at dawn, not in its night") {
+    text::GameOptions o = options(42);
+    o.founding.mode = play_mode::kLife;
+    o.founding.neighbours = true;
+    std::string error;
+    const std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
+    REQUIRE_MESSAGE(game != nullptr, error);
+    // Comea [51] does not go with the party of 14 April.
+    const std::string out = play(*game, {"llevar 51", "dias 23", "seguir", "seguir", "seguir", "dormir"});
+    const std::size_t dawn = out.find("— Mañana · 14 de abril de 300 a. C.");
+    REQUIRE(dawn != std::string::npos);
+    CHECK(out.find("Vecius") > dawn);  // neither the theft nor «Atentos sola» in the night of 13 April
+    CHECK(out.find("Al alba, a la casa de Vecius le falta la vaca; las huellas van hacia donde viven los del norte.", dawn) !=
+          std::string::npos);
 }

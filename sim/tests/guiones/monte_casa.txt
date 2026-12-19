@@ -12,6 +12,12 @@
 #
 # Enero de 299 a. C.: el campo de la casa de Camalus (72) en la vega: se le ha metido el tojo.
 dia 290
+# La noche del 13 de abril los del norte se llevan una vaca y el tiempo se para (el robo, W15; ADR 0063 §16.2.4).
+# Sin decir nada (sale la partida por defecto), se sigue hasta el 4 de enero de 299 a. C.
+seguir
+seguir
+seguir
+dia 15
 cerrar-campo 72
 # Mirar en «Campos:»: «La vega del río (3): de la casa de Camalus [72] · hay que rozarlo antes de arar».
 # (Las casas van por quien las encabeza, como en las cuentas; con el número si el nombre se repite.)

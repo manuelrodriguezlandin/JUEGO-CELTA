@@ -165,7 +165,7 @@ TEST_CASE("Conflict data: the war of G1 loads with P608, P660 and P661") {
     CHECK(d.wounds[war_code::kCut].infection_days == Fixed::from_int(2));
     CHECK(d.wounds[war_code::kStab].infection_days == Fixed::ratio(3, 2));  // P780
     CHECK(d.wounds[war_code::kCut].infection_bed_days == 7);
-    CHECK(d.wounds[war_code::kCut].sequel == Fixed::ratio(5, 100));
+    CHECK(d.wounds[war_code::kCut].sequel == Fixed::ratio(8, 100));  // P1044 (ADR 0063 §19.1)
     CHECK(d.wounds[war_code::kCut].sequel_infected == Fixed::ratio(15, 100));
     CHECK(d.wounds[war_code::kStab].sequel == Fixed::ratio(20, 100));
     CHECK(d.wounds[war_code::kBlow].sequel == Fixed::zero());

@@ -48,6 +48,7 @@ void print_usage() {
         "  --ordenes RUTA   órdenes del jugador (JSON; \"dia\" 1 = el día siguiente al inicio)\n"
         "  --agenda         activa la agenda diaria (y, en la fundación, las habilidades) y muestra la del último día\n"
         "                   (qué hace y dónde cada persona en la mañana, la tarde y la velada)\n"
+        "  --vecinos        con --agenda, enciende los vecinos y su persecución, como galsim_texto (ADR 0063 §16.2.4)\n"
         "  --help           muestra esta ayuda");
 }
 
@@ -176,6 +177,7 @@ int main(int argc, char** argv) {
     std::string export_path;
     std::string orders_path;
     bool show_agenda = false;
+    bool neighbours = false;
 
     for (int i = 1; i < argc; ++i) {
         const char* arg = argv[i];
@@ -187,6 +189,10 @@ int main(int argc, char** argv) {
         }
         if (std::strcmp(arg, "--agenda") == 0) {
             show_agenda = true;
+            continue;
+        }
+        if (std::strcmp(arg, "--vecinos") == 0) {
+            neighbours = true;
             continue;
         }
         if (has_value && std::strcmp(arg, "--datos") == 0) {
@@ -264,6 +270,7 @@ int main(int argc, char** argv) {
         founding_options.conflicts = show_agenda;  // the conflicts inside (ADR 0063 §12.5, P722), as the text game
         founding_options.mountain = show_agenda;  // the mountain that comes back (ADR 0075), as the text game
         founding_options.larder = show_agenda;    // the larder in sight (ADR 0076), read-only, as the text game
+        founding_options.neighbours = show_agenda && neighbours;  // as galsim_texto without --sin-vecinos (ADR 0063 §16.2.4)
         galsim::FoundingSetup setup = galsim::create_founding(config.seed, config.start_year, data_dir, founding_options);
         if (!setup) {
             std::fprintf(stderr, "No se puede preparar la fundación: %s\n", setup.error.c_str());
