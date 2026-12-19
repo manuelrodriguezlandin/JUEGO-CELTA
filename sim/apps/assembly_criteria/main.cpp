@@ -188,7 +188,9 @@ int main(int argc, char** argv) {
                     headed_by_women += world.people().all()[h.head - 1].sex == Sex::Female ? 1 : 0;
                 }
                 for (const Proposal& p : assembly->data().proposals) {
-                    if (!p.in_season(season)) continue;
+                    // The 114 is the mountain's (M1b, ADR 0075): without the mountain it is not voted;
+                    // galsim_monte_criteria measures it (MV9b).
+                    if (!p.in_season(season) || p.kind == order_kind::kBurnShared) continue;
                     for (const ProposalOption& o : p.options) {
                         if (o.is_default) continue;
                         const AssemblyProbe probe = assembly->probe(world, request_for(*assembly, p, o, day, neighbour, false));

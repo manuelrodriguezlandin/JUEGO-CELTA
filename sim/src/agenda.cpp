@@ -609,7 +609,8 @@ constexpr std::uint64_t kPurposeZone = 6;                         // who a zone 
 constexpr std::uint64_t kPurposeMinding = 7;                      // who minds a small child (P505)
 constexpr std::uint64_t kPurposeWood = 8;                         // who goes for wood when the woodpile is short (P510)
 constexpr std::uint64_t kPurposeDanger = 9;                       // a slot «En peligro» at home (ADR 0063 §16.1.4)
-constexpr std::uint64_t kPurposeMountain = 10;                    // who clears a field (ADR 0075)
+constexpr std::uint64_t kPurposeMountain = 10;                    // who clears a field or opens a path (ADR 0075)
+constexpr std::uint64_t kPurposeBurn = 11;                        // the crew of a burn (M1b)
 
 std::uint64_t stream_key(std::uint64_t purpose, std::uint64_t a, std::uint64_t b) {
     return hash_mix(hash_mix(hash_mix(kHashSeed, kAgendaStreamTag | purpose), a), b);
@@ -970,6 +971,8 @@ AgendaSystem::AgendaSystem(AgendaData data, const DemographySystem* demography)
     if (chase != nullptr) chase_activity_ = static_cast<std::uint8_t>(chase - data_.activities.data());
     const Activity* clear = data_.find_activity("rozar");
     if (clear != nullptr) clear_activity_ = static_cast<std::uint8_t>(clear - data_.activities.data());
+    const Activity* burn = data_.find_activity("quemar");
+    if (burn != nullptr) burn_activity_ = static_cast<std::uint8_t>(burn - data_.activities.data());
     const AgendaPlace* croa = data_.find_place("croa");
     if (croa != nullptr) croa_place_ = static_cast<std::uint8_t>(croa - data_.places.data());
     const AgendaPlace* out = data_.find_place("fuera");
@@ -1823,10 +1826,98 @@ void AgendaSystem::plan_today(const World& world) {
         std::sort(wood_runners_.begin(), wood_runners_.end());
     }
 
+    // ---- the burn of today (M1b, §10.6, P823): the crew, from what can wait
+    // (never someone very tired, nor who goes for wood): «quemar» in the
+    // afternoon (the fire) and, if free, in the morning (the firebreak). A
+    // common burn takes one a house in turn, the houses with most free arms
+    // first; a field's burn its house first, then its kin (two generations).
+    burners_.clear();
+    if (mountain_ != nullptr && burn_activity_ != kNone && zones_ != nullptr && feast == nullptr) {
+        if (const std::optional<MountainSystem::BurnJob> job = mountain_->burn_job(today)) {
+            const SettlementId castro = mountain_->settlement();
+            const Activity& activity = data_.activities[burn_activity_];
+            const MountainParams& mp = mountain_->data().params;
+            const std::uint32_t movable = zones_->data().movable_by_month[static_cast<std::size_t>(month)];
+            const PersonId owner_house = job->house != kNobody && job->house <= all.size() ? house_of[job->house - 1] : kNobody;
+            Rng rng = world.stream(stream_key(kPurposeBurn, job->site, static_cast<std::uint64_t>(today)));
+            struct Hand {
+                PersonId house = kNobody;
+                std::uint64_t group = 0;  // a field's burn: 0 its house, 1 its kin
+                std::uint64_t draw = 0;
+                PersonId id = kNobody;
+            };
+            std::vector<Hand> hands;
+            for (const PersonId id : people.living()) {
+                const Facts& f = facts[id];
+                if (!f.planned || all[id - 1].home != castro) continue;
+                if (f.age < mp.clear_age_min || f.age > mp.clear_age_max || f.age < activity.min_age) continue;
+                if ((f.no_strength && activity.effort == Effort::Strength) || f.near_home_only || wood_runner(id)) continue;
+                if (!has_slot(free_[id - 1], kAfternoon) || (!zone_tag_.empty() && zone_tag_[id - 1][kAfternoon] != 0)) continue;
+                const SlotPlan& plan = plans_[id - 1][kAfternoon];
+                if (plan.activity >= 32 || ((movable >> plan.activity) & 1U) == 0) continue;
+                if (needs_ != nullptr) {
+                    const std::optional<Fixed> level = needs_->morning_level(id);
+                    if (level && *level < needs_->data().params.level_very) continue;
+                }
+                Hand h;
+                h.house = house_of[id - 1];
+                h.id = id;
+                if (owner_house != kNobody) {
+                    if (h.house != owner_house) {
+                        const std::optional<Kinship> link = kinship(people, job->house, id, 2);
+                        if (!link || link->up_a + link->up_b > 2) continue;
+                        h.group = 1;
+                    }
+                }
+                h.draw = rng.next_u64();
+                hands.push_back(h);
+            }
+            // A common burn: round r takes the r-th of each house, the houses
+            // with most free arms first (then by house id).
+            std::vector<std::pair<std::uint64_t, std::size_t>> order;  // (key, index)
+            if (owner_house == kNobody) {
+                std::vector<std::pair<PersonId, std::uint64_t>> by_house;  // (house, draw) sorted
+                for (const Hand& h : hands) by_house.emplace_back(h.house, h.draw);
+                std::sort(by_house.begin(), by_house.end());
+                for (std::size_t i = 0; i < hands.size(); ++i) {
+                    const auto first = std::lower_bound(by_house.begin(), by_house.end(), std::pair<PersonId, std::uint64_t>{hands[i].house, 0});
+                    const auto mine = std::lower_bound(by_house.begin(), by_house.end(), std::pair<PersonId, std::uint64_t>{hands[i].house, hands[i].draw});
+                    const auto last = std::upper_bound(by_house.begin(), by_house.end(), std::pair<PersonId, std::uint64_t>{hands[i].house, UINT64_MAX});
+                    const auto round = static_cast<std::uint64_t>(mine - first);
+                    const auto free_arms = static_cast<std::uint64_t>(last - first);
+                    order.emplace_back(round << 48 | (std::uint64_t{0xFFFF} - std::min<std::uint64_t>(free_arms, 0xFFFF)) << 32 | hands[i].house, i);
+                }
+            } else {
+                for (std::size_t i = 0; i < hands.size(); ++i) order.emplace_back(hands[i].group << 63 | (hands[i].draw >> 1), i);
+            }
+            std::sort(order.begin(), order.end(), [&](const auto& a, const auto& b) {
+                return a.first != b.first ? a.first < b.first : hands[a.second].draw < hands[b.second].draw;
+            });
+            for (std::size_t k = 0; k < order.size() && k < job->people; ++k) {
+                const PersonId id = hands[order[k].second].id;
+                for (const std::size_t slot : {kMorning, kAfternoon}) {
+                    SlotPlan& plan = plans_[id - 1][slot];
+                    if (slot == kMorning && (!has_slot(free_[id - 1], kMorning) || plan.activity >= 32 ||
+                                             ((movable >> plan.activity) & 1U) == 0 ||
+                                             (!zone_tag_.empty() && zone_tag_[id - 1][kMorning] != 0))) {
+                        continue;
+                    }
+                    plan.activity = burn_activity_;
+                    plan.place = job->place;
+                    plan.secondary = kRest;
+                }
+                burners_.push_back(id);
+            }
+            std::sort(burners_.begin(), burners_.end());
+        }
+    }
+
     // ---- the fields to clear (ADR 0075, P817): each free morning of the
     // clearing months, up to `people` adults of the field's house (from what
     // can wait, as the wood runners; never someone very tired), drawn from
-    // the field's own stream, «rozar» at the field's place.
+    // the field's own stream, «rozar» at the field's place. With «rozar ya»
+    // (721, M1b) in any month, also in the afternoon; a path to open (722)
+    // takes adults of the castro.
     clearers_.clear();
     if (mountain_ != nullptr && clear_activity_ != kNone && zones_ != nullptr && feast == nullptr) {
         std::vector<MountainSystem::ClearJob> jobs;
@@ -1835,33 +1926,50 @@ void AgendaSystem::plan_today(const World& world) {
         const MountainParams& mp = mountain_->data().params;
         const std::uint32_t movable = zones_->data().movable_by_month[static_cast<std::size_t>(month)];
         std::vector<std::pair<std::uint64_t, PersonId>> pool;
-        for (const MountainSystem::ClearJob& job : jobs) {
-            if (job.owner == kNobody || job.owner > all.size()) continue;
-            const PersonId house = house_of[job.owner - 1];
-            if (house == kNobody || !facts[job.owner].planned || facts[job.owner].family >= families.size()) continue;
-            pool.clear();
-            Rng rng = world.stream(stream_key(kPurposeMountain, job.field, static_cast<std::uint64_t>(today)));
-            for (const PersonId id : families[facts[job.owner].family].members) {
-                const Facts& f = facts[id];
-                if (!f.planned || house_of[id - 1] != house) continue;
-                if (f.age < mp.clear_age_min || f.age > mp.clear_age_max || f.age < activity.min_age) continue;
-                if ((f.no_strength && activity.effort == Effort::Strength) || f.near_home_only) continue;
-                if (!has_slot(free_[id - 1], kMorning) || (!zone_tag_.empty() && zone_tag_[id - 1][kMorning] != 0)) continue;
-                const SlotPlan& plan = plans_[id - 1][kMorning];
-                if (plan.activity >= 32 || ((movable >> plan.activity) & 1U) == 0) continue;
-                if (needs_ != nullptr) {
-                    const std::optional<Fixed> level = needs_->morning_level(id);
-                    if (level && *level < needs_->data().params.level_very) continue;
-                }
-                pool.emplace_back(rng.next_u64(), id);
+        const auto can = [&](PersonId id, std::size_t slot) {
+            const Facts& f = facts[id];
+            if (!f.planned) return false;
+            if (f.age < mp.clear_age_min || f.age > mp.clear_age_max || f.age < activity.min_age) return false;
+            if ((f.no_strength && activity.effort == Effort::Strength) || f.near_home_only) return false;
+            if (!has_slot(free_[id - 1], slot) || (!zone_tag_.empty() && zone_tag_[id - 1][slot] != 0)) return false;
+            const SlotPlan& plan = plans_[id - 1][slot];
+            if (plan.activity >= 32 || ((movable >> plan.activity) & 1U) == 0) return false;
+            if (needs_ != nullptr) {
+                const std::optional<Fixed> level = needs_->morning_level(id);
+                if (level && *level < needs_->data().params.level_very) return false;
             }
-            std::sort(pool.begin(), pool.end());
-            for (std::size_t k = 0; k < pool.size() && k < job.people; ++k) {
-                SlotPlan& plan = plans_[pool[k].second - 1][kMorning];
-                plan.activity = clear_activity_;
-                plan.place = job.place;
-                plan.secondary = kRest;
-                clearers_.push_back(Clearer{pool[k].second, job.field});
+            return true;
+        };
+        for (const MountainSystem::ClearJob& job : jobs) {
+            for (const std::size_t slot : {kMorning, kAfternoon}) {
+                if (slot == kAfternoon && !job.afternoon) continue;
+                pool.clear();
+                const std::uint64_t key = job.path ? 0x100U + job.field : job.field;
+                Rng rng = world.stream(stream_key(kPurposeMountain, key + (slot == kAfternoon ? 0x10000U : 0U),
+                                                  static_cast<std::uint64_t>(today)));
+                if (job.path) {
+                    const SettlementId castro = mountain_->settlement();
+                    for (const PersonId id : people.living()) {
+                        if (all[id - 1].home != castro || !can(id, slot)) continue;
+                        pool.emplace_back(rng.next_u64(), id);
+                    }
+                } else {
+                    if (job.owner == kNobody || job.owner > all.size()) continue;
+                    const PersonId house = house_of[job.owner - 1];
+                    if (house == kNobody || !facts[job.owner].planned || facts[job.owner].family >= families.size()) continue;
+                    for (const PersonId id : families[facts[job.owner].family].members) {
+                        if (house_of[id - 1] != house || !can(id, slot)) continue;
+                        pool.emplace_back(rng.next_u64(), id);
+                    }
+                }
+                std::sort(pool.begin(), pool.end());
+                for (std::size_t k = 0; k < pool.size() && k < job.people; ++k) {
+                    SlotPlan& plan = plans_[pool[k].second - 1][slot];
+                    plan.activity = clear_activity_;
+                    plan.place = job.place;
+                    plan.secondary = kRest;
+                    clearers_.push_back(Clearer{pool[k].second, job.field, static_cast<std::uint8_t>(slot), job.path});
+                }
             }
         }
     }

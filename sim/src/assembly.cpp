@@ -12,6 +12,7 @@
 #include "galsim/event_kinds.hpp"
 #include "galsim/food.hpp"
 #include "galsim/kinship.hpp"
+#include "galsim/mountain.hpp"
 #include "galsim/neighbours.hpp"
 #include "galsim/prestige.hpp"
 
@@ -180,7 +181,7 @@ std::string parse_amounts(const json::Value& list, const Proposal& proposal,
 bool same_amounts(const Proposal& proposal, const std::array<std::int64_t, kMaxProposalParams>& a,
                   const std::array<std::int64_t, kMaxProposalParams>& b) {
     for (std::size_t i = 0; i < proposal.params.size(); ++i) {
-        if (!proposal.params[i].neighbour && a[i] != b[i]) return false;
+        if (!proposal.params[i].neighbour && !proposal.params[i].free && a[i] != b[i]) return false;
     }
     return true;
 }
@@ -195,8 +196,8 @@ std::string parse_proposal(const json::Value& record, const std::string& where, 
     p.id = text_of(record.find("id"));
     const json::Value* code = record.find("codigo");
     const std::optional<std::int64_t> kind = code != nullptr ? code->as_int() : std::nullopt;
-    if (!kind || *kind < order_kind::kFirstProposal || *kind > order_kind::kLastProposal) {
-        return where + ": \"codigo\" must be a proposal kind (100-112)";
+    if (!kind || !order_kind::is_proposal(static_cast<std::uint32_t>(std::clamp<std::int64_t>(*kind, 0, 0xFFFF)))) {
+        return where + ": \"codigo\" must be a proposal kind (100-112, 114)";
     }
     p.kind = static_cast<std::uint32_t>(*kind);
     if (data.find(p.kind) != nullptr) return where + ": repeated \"codigo\"";
@@ -241,6 +242,10 @@ std::string parse_proposal(const json::Value& record, const std::string& where, 
             }
             param.min = *min;
             param.max = *max;
+            if (const json::Value* free = item.find("libre")) {
+                if (free->as_bool() != std::optional<bool>(true)) return where + ": \"libre\" can only be true";
+                param.free = true;
+            }
         }
         p.params.push_back(std::move(param));
     }
@@ -551,6 +556,7 @@ struct AssemblySystem::Session {
     std::vector<std::vector<PersonId>> members; // of each voting house
     std::vector<Traits> traits;                 // index = PersonId - 1; synced with the houses
     std::vector<std::uint32_t> kinds;           // proposals already voted that day
+    std::vector<std::int64_t> burn_sites;       // the sites of the 114 already voted that day (one a site, M1b)
 };
 
 AssemblySystem::AssemblySystem(AssemblyData data, const AgendaSystem* agenda, const DemographySystem* demography)
@@ -577,7 +583,12 @@ AssemblySystem::Session AssemblySystem::open_session(const World& world, std::in
     session.day = day;
     session.settlement = settlement;
     for (const AssemblyDecision& d : decisions_) {
-        if (d.day == day && d.settlement == settlement) session.kinds.push_back(d.kind);
+        if (d.day != day || d.settlement != settlement || d.order == kNoOrder) continue;  // the custom's 114 takes no room
+        if (d.kind == order_kind::kBurnShared) {
+            const Order* o = world.orders().find(d.order);
+            session.burn_sites.push_back(o != nullptr ? o->params[0] : -1);
+        }
+        session.kinds.push_back(d.kind);
     }
     const People& people = world.people();
     const std::span<const Person> all = people.all();
@@ -712,7 +723,7 @@ AssemblySystem::Session AssemblySystem::open_session(const World& world, std::in
 }
 
 std::uint32_t AssemblySystem::vote(const World& world, const Order& order, Session& session,
-                                   AssemblyDecision& out) const {
+                                   AssemblyDecision& out, bool custom) const {
     const Proposal* proposal = data_.find(order.kind);
     if (proposal == nullptr) return order_reason::kUnknownKind;
     if (player_ == kNoSettlement || order.target != player_ || order.target != session.settlement) {
@@ -731,6 +742,9 @@ std::uint32_t AssemblySystem::vote(const World& world, const Order& order, Sessi
             continue;
         }
         amounts[i] = order.params[i];
+        if (proposal->params[i].free && (order.params[i] < proposal->params[i].min || order.params[i] > proposal->params[i].max)) {
+            return order_reason::kInvalidParams;
+        }
         if (proposal->params[i].neighbour) {
             const std::int64_t castro = order.params[i];
             if (castro < 1 || castro > 0xFFFFFFFFLL || castro == order.target ||
@@ -747,8 +761,17 @@ std::uint32_t AssemblySystem::vote(const World& world, const Order& order, Sessi
     if (chosen == proposal->options.size() || proposal->options[chosen].is_default) {
         return order_reason::kInvalidParams;
     }
-    if (std::find(session.kinds.begin(), session.kinds.end(), order.kind) != session.kinds.end() ||
-        session.kinds.size() >= static_cast<std::size_t>(data_.params.proposals_per_assembly)) {
+    // The shared mountain (M1b): its site and patch, and our turn (P862).
+    if (order.kind == order_kind::kBurnShared) {
+        if (mountain_ == nullptr) return order_reason::kNotPossible;
+        const std::uint32_t reason = mountain_->proposal_reason(world, order.day, order.params[0], order.params[1]);
+        if (reason != order_reason::kNone) return reason;
+    }
+    // One proposal of a kind an assembly; the 114, one a shared mountain (M1b).
+    const bool repeated = order.kind == order_kind::kBurnShared
+                              ? std::find(session.burn_sites.begin(), session.burn_sites.end(), order.params[0]) != session.burn_sites.end()
+                              : std::find(session.kinds.begin(), session.kinds.end(), order.kind) != session.kinds.end();
+    if (!custom && (repeated || session.kinds.size() >= static_cast<std::size_t>(data_.params.proposals_per_assembly))) {
         return order_reason::kNoRoom;
     }
 
@@ -782,8 +805,8 @@ std::uint32_t AssemblySystem::vote(const World& world, const Order& order, Sessi
         terms[kEffort] = -(p.weight_effort * option.effort * (p.effort_base + house.indicators[kFewArms]));
         terms[kRisk] = p.weight_risk * option.risk * house.boldness;
         terms[kSolidarity] = p.weight_solidarity * option.share * house.generosity;
-        terms[kTrust] = p.weight_trust * Fixed::ratio(house.trust - 50, 50);
-        terms[kInertia] = -p.inertia;
+        terms[kTrust] = custom ? Fixed::zero() : p.weight_trust * Fixed::ratio(house.trust - 50, 50);
+        terms[kInertia] = custom ? Fixed::zero() : -p.inertia;
         Fixed sum;
         for (const Fixed t : terms) sum += t;
         const Fixed posture = std::clamp(sum, -Fixed::one(), Fixed::one());
@@ -839,14 +862,14 @@ std::uint32_t AssemblySystem::vote(const World& world, const Order& order, Sessi
         weighted_trust += house.weight * Fixed::ratio(house.trust, 100);
         support += house.weight * posture;
     }
-    out.voice = p.voice_share * weighted_trust;
+    out.voice = custom ? Fixed::zero() : p.voice_share * weighted_trust;
     if (out.insisted) out.voice = out.voice * p.insist_voice;
     out.support = support + out.voice;
     out.threshold = p.pass_threshold * total_weight;
     const auto with_castro = [&](const std::array<std::int64_t, kMaxProposalParams>& values) {
         std::array<std::int64_t, kMaxProposalParams> result = values;
         for (std::size_t i = 0; i < proposal->params.size(); ++i) {
-            if (proposal->params[i].neighbour) result[i] = amounts[i];
+            if (proposal->params[i].neighbour || proposal->params[i].free) result[i] = amounts[i];
         }
         return result;
     };
@@ -894,6 +917,14 @@ std::uint32_t AssemblySystem::vote(const World& world, const Order& order, Sessi
         } else if (for_pulled < majority) {
             cap = option.has_reduction ? assembly_outcome::kReduced : assembly_outcome::kPostponed;
         }
+        if (custom) {
+            // The custom (P860): it goes unless the houses turn it down. It
+            // keeps its site and patch in `approved` either way (the mountain reads them).
+            const bool down = out.support < -out.threshold || (against_weight >= majority && against_weight > Fixed::zero());
+            out.outcome = down ? assembly_outcome::kDeclined : assembly_outcome::kPassed;
+            out.approved = with_castro(option.params);
+            cap = out.outcome;
+        }
         // Outcomes go from kPassed (best) to kDeclined (worst).
         if (cap > out.outcome) {
             out.outcome = cap;
@@ -928,8 +959,56 @@ std::uint32_t AssemblySystem::vote(const World& world, const Order& order, Sessi
             house.trust = effective_trust(base, house.head);
         }
     }
-    session.kinds.push_back(order.kind);
+    if (!custom) {
+        session.kinds.push_back(order.kind);
+        if (order.kind == order_kind::kBurnShared) session.burn_sites.push_back(order.params[0]);
+    }
     return order_reason::kNone;
+}
+
+void AssemblySystem::commit(const Session& session) {
+    known_.clear();
+    for (std::size_t i = 0; i < session.traits.size(); ++i) {
+        if (session.traits[i].known) known_.emplace_back(static_cast<PersonId>(i + 1), session.traits[i]);
+    }
+}
+
+void AssemblySystem::on_day(World& world) {
+    if (mountain_ == nullptr || player_ == kNoSettlement || !mountain_->enabled_for(player_)) return;
+    const std::int64_t today = world.days_elapsed();
+    const std::int32_t doy = world.date().day_of_year;
+    if (season_of(doy) != Season::Winter || doy == 0 || season_of(doy - 1) == Season::Winter ||
+        !is_assembly_day(world, player_, today) || data_.find(order_kind::kBurnShared) == nullptr) {
+        return;
+    }
+    const ZonesData& zd = mountain_->zones()->data();
+    std::optional<Session> session;
+    for (std::size_t s = 0; s < zd.sites.size() && s < 255; ++s) {
+        if (zd.sites[s].shared_with == 0) continue;
+        // A 114 of the player for this site replaces the custom's vote.
+        bool brought = false;
+        for (const AssemblyDecision& d : decisions_) {
+            if (d.day != today || d.kind != order_kind::kBurnShared || d.order == kNoOrder) continue;
+            const Order* o = world.orders().find(d.order);
+            brought = brought || (o != nullptr && o->params[0] == static_cast<std::int64_t>(s));
+        }
+        if (brought) continue;
+        const std::optional<std::uint8_t> patch = mountain_->custom_shared(world, today, static_cast<std::uint8_t>(s));
+        if (!patch) continue;
+        if (!session) session = open_session(world, today, player_);
+        Order order;
+        order.day = today;
+        order.kind = order_kind::kBurnShared;
+        order.target = player_;
+        order.params = {static_cast<std::int64_t>(s), std::int64_t{*patch} + 1, 1, 0};
+        order.submitted_day = today;
+        AssemblyDecision decision;
+        if (vote(world, order, *session, decision, true) != order_reason::kNone) continue;
+        commit(*session);
+        world.record_event(event_kind::kProposalResult, kNoOrder, player_,
+                           event_kind::proposal_value(order.kind, decision.outcome));
+        decisions_.push_back(std::move(decision));
+    }
 }
 
 std::int32_t AssemblySystem::effective_trust(std::int32_t base, PersonId head) const noexcept {
@@ -1001,7 +1080,7 @@ OrderResult AssemblySystem::on_order(World& world, const Order& order) {
         imposed.outcome = assembly_outcome::kPassed;
         imposed.approved = proposal->options[lost->option].params;
         for (std::size_t i = 0; i < proposal->params.size() && i < kMaxProposalParams; ++i) {
-            if (proposal->params[i].neighbour) imposed.approved[i] = original->params[i];
+            if (proposal->params[i].neighbour || proposal->params[i].free) imposed.approved[i] = original->params[i];
         }
         const SettlementId settlement = imposed.settlement;
         decisions_.push_back(std::move(imposed));
@@ -1016,10 +1095,7 @@ OrderResult AssemblySystem::on_order(World& world, const Order& order) {
     if (invalid != order_reason::kNone) return OrderResult::rejected(invalid);
 
     // Commit: the houses' character and trust, then the decision.
-    known_.clear();
-    for (std::size_t i = 0; i < session.traits.size(); ++i) {
-        if (session.traits[i].known) known_.emplace_back(static_cast<PersonId>(i + 1), session.traits[i]);
-    }
+    commit(session);
     for (const HouseVote& v : decision.votes) {
         if (v.trust_lost > 0) {
             world.record_event(event_kind::kTrustChange, v.head, order.id,
@@ -1300,7 +1376,8 @@ bool AssemblySystem::load(Reader& in) {
         const Proposal* proposal = data_.find(d.kind);
         if (!in.ok() || proposal == nullptr || d.option >= proposal->options.size() ||
             proposal->options[d.option].is_default || insisted > 1 || d.outcome < assembly_outcome::kPassed ||
-            d.outcome > assembly_outcome::kDeclined || d.order == kNoOrder || d.settlement == kNoSettlement ||
+            d.outcome > assembly_outcome::kDeclined || (d.order == kNoOrder && d.kind != order_kind::kBurnShared) ||
+            d.settlement == kNoSettlement ||
             d.day < 0 || (!decisions.empty() && d.day < decisions.back().day) || votes > in.remaining() / kVoteBytes) {
             return false;
         }

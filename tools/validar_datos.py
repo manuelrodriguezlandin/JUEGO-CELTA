@@ -888,8 +888,8 @@ def check_assembly(rel, records: list, errors: list[str]) -> None:
 
 def check_proposal(where, rec, errors: list[str], kinds: set[int]) -> None:
     code = rec.get("codigo")
-    if not is_int(code) or not 100 <= code <= 112:
-        errors.append(f"{where}: 'codigo' debe ser un tipo de propuesta (100-112)")
+    if not is_int(code) or not (100 <= code <= 112 or code == 114):
+        errors.append(f"{where}: 'codigo' debe ser un tipo de propuesta (100-112, 114)")
     elif code in kinds:
         errors.append(f"{where}: 'codigo' repetido")
     else:
@@ -915,6 +915,8 @@ def check_proposal(where, rec, errors: list[str], kinds: set[int]) -> None:
             ranges.append(None)
         elif is_int(prm.get("minimo")) and is_int(prm.get("maximo")) and prm["minimo"] <= prm["maximo"]:
             ranges.append((prm["minimo"], prm["maximo"]))
+            if "libre" in prm and prm["libre"] is not True:
+                errors.append(f"{where}: 'libre' solo puede ser true")
         else:
             errors.append(f"{where}: el parámetro {j} necesita enteros 'minimo' <= 'maximo'")
             ranges.append(None)
@@ -930,7 +932,8 @@ def check_proposal(where, rec, errors: list[str], kinds: set[int]) -> None:
         return True
 
     def comparable(values):
-        return tuple(v for v, prm in zip(values, params) if not (isinstance(prm, dict) and "castro" in prm))
+        return tuple(v for v, prm in zip(values, params)
+                     if not (isinstance(prm, dict) and ("castro" in prm or prm.get("libre") is True)))
 
     options = rec.get("opciones")
     if not isinstance(options, list) or not 2 <= len(options) <= 16:
@@ -1241,6 +1244,8 @@ def check_climate(rel, records: list, errors: list[str]) -> None:
             for field in ("dias_lluvia", "dias_helada", "dias_calor"):
                 if not is_number(rec.get(field)) or not 0 <= rec[field] <= 31:
                     errors.append(f"{where}: '{field}' debe estar entre 0 y 31")
+            if not is_number(rec.get("viento")) or not 0 <= rec["viento"] <= 1:
+                errors.append(f"{where}: 'viento' debe estar entre 0 y 1 (monte M1b, ADR 0075)")
         elif kind == "respuesta":
             crop = rec.get("cultivo")
             if crop not in CLIMATE_CROPS:
@@ -2511,7 +2516,21 @@ MOUNTAIN_PARAMETERS = {
     "senda_cerrada_dias": ("dias", 31, 7300, "int"), "senda_bosque_factor": ("proporcion", 1, 5, "num"),
     "senda_factor_estrecha": ("proporcion", 1, 5, "num"), "senda_factor_tapada": ("proporcion", 1, 5, "num"),
     "senda_factor_cerrada": ("proporcion", 1, 5, "num"),
+    # M1b, the burn (monte.md §10.6-§10.7)
+    "quema_mes_desde": ("mes", 1, 12, "int"), "quema_mes_hasta": ("mes", 1, 12, "int"),
+    "dias_secos_min": ("dias", 0, 30, "int"), "sequia_dias": ("dias", 1, 60, "int"),
+    "gente_min": ("personas", 1, 12, "int"), "gente_buena": ("personas", 1, 12, "int"),
+    "gente_max": ("personas", 1, 12, "int"), "gente_casa": ("personas", 1, 12, "int"),
+    "pasto_quemado": ("proporcion", 1, 3, "num"), "pasto_desde_dia": ("dias", 0, 120, "int"),
+    "pasto_hasta_mes": ("mes", 1, 12, "int"), "pasto_hasta_dia": ("dia", 1, 31, "int"),
+    "caza_factor": ("proporcion", 0, 1, "num"), "caza_dias": ("dias", 0, 365, "int"),
+    "campo_monte_reabrir": ("proporcion", 0, 1, "num"), "suelo_quemas": ("quemas", 2, 3, "int"),
+    "suelo_dias": ("dias", 1, 7300, "int"), "suelo_perdida": ("proporcion", 0, 1, "num"),
+    "suelo_tope": ("proporcion", 0, 1, "num"), "costumbre_anios_min": ("anios", 1, 40, "int"),
+    "vecino_quema_prob": ("proporcion", 0, 1, "num"), "senda_jornadas_10min": ("jornadas", 0, 50, "num"),
+    "rozadores_orden": ("personas", 1, 8, "int"),
 }
+MOUNTAIN_MONTH_DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 MOUNTAIN_SPECIES = ["vacuno", "ovino", "caprino", "porcino", "caballo"]  # twin of mountain_code::kSpeciesIds
 
 
@@ -2571,6 +2590,18 @@ def check_mountain(rel, records: list, errors: list[str]) -> None:
             errors.append(f"{rel}: acelera_factor debe ser mayor que 0")
         if seen["rozar_edad_min"] > seen["rozar_edad_max"]:
             errors.append(f"{rel}: rozar_edad_min no puede ser mayor que rozar_edad_max")
+        if seen["quema_mes_desde"] > seen["quema_mes_hasta"]:
+            errors.append(f"{rel}: quema_mes_desde no puede ser mayor que quema_mes_hasta")
+        if not seen["gente_min"] <= seen["gente_buena"] <= seen["gente_max"]:
+            errors.append(f"{rel}: debe ser gente_min <= gente_buena <= gente_max")
+        if seen["gente_casa"] > seen["gente_max"] or seen["gente_casa"] < seen["gente_min"]:
+            errors.append(f"{rel}: gente_casa debe estar entre gente_min y gente_max")
+        if seen["dias_secos_min"] >= seen["sequia_dias"]:
+            errors.append(f"{rel}: dias_secos_min debe ser menor que sequia_dias")
+        if seen["pasto_hasta_dia"] > MOUNTAIN_MONTH_DAYS[seen["pasto_hasta_mes"] - 1]:
+            errors.append(f"{rel}: pasto_hasta_dia no cabe en su mes")
+        if seen["suelo_perdida"] > seen["suelo_tope"]:
+            errors.append(f"{rel}: suelo_perdida no puede pasar de suelo_tope")
         if seen["pasto_castro_min"] > seen["pasto_castro_max"]:
             errors.append(f"{rel}: pasto_castro_min no puede ser mayor que pasto_castro_max")
         if seen["senda_tapada_dias"] >= seen["senda_cerrada_dias"]:

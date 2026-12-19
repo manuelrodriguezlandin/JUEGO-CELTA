@@ -1,5 +1,6 @@
-# El monte que vuelve (M1a, ADR 0075): un año con los campos, los trozos de monte y las sendas.
-# Lo usan las pruebas texto_monte y monte_guardar de ctest y la demo. La quema (M1b) llegará aquí.
+# El monte que vuelve (M1a y M1b, ADR 0075): un año con los campos, los trozos de monte, las sendas
+# y, en febrero y marzo, la quema: una «mañana», aunque sople, y otra «el primer día bueno».
+# Lo usan las pruebas texto_monte y monte_guardar de ctest y la demo.
 # Las líneas que empiezan por # no se leen.
 #
 # Día 0: la llegada. Cada casa fundadora tiene su campo, recién rozado; los libres son monte por abrir.
@@ -16,9 +17,21 @@ seguir
 # Mitad del año: la prueba monte_guardar corta aquí, guarda, sale, carga y sigue.
 monte
 seguir
-# El invierno: las sendas que nadie pisa se tapan de hierba.
+# El invierno: las sendas que nadie pisa se tapan de hierba. La del regato se abre a mano.
 monte
 zonas
+abrir-senda regato
+dia 20
+monte
+# Febrero: la ventana de quemar. Primero el monte del castro «mañana», haga el día que haga.
+dia 25
+quemar monte mañana
+dia 2
+monte
+# Después, otra vez, «el primer día bueno»: la gente espera un día sin viento y con la tierra seca.
+quemar monte
+dia 20
+monte
 seguir
 # Víspera de la primavera siguiente: un día más y se cumple el año.
 dia

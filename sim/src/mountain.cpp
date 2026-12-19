@@ -9,6 +9,7 @@
 #include <utility>
 
 #include "galsim/agenda.hpp"
+#include "galsim/assembly.hpp"
 #include "galsim/calendar.hpp"
 #include "galsim/demography.hpp"
 #include "galsim/event_kinds.hpp"
@@ -82,10 +83,36 @@ constexpr ParamDef kParameters[] = {
     {"senda_factor_estrecha", "proporcion", 1, 5, false, [](MP& p, Fixed v) { p.path_factor[kNarrow] = v; }},
     {"senda_factor_tapada", "proporcion", 1, 5, false, [](MP& p, Fixed v) { p.path_factor[kCovered] = v; }},
     {"senda_factor_cerrada", "proporcion", 1, 5, false, [](MP& p, Fixed v) { p.path_factor[kClosed] = v; }},
+    // M1b, the burn (monte.md §10.6-§10.7)
+    {"quema_mes_desde", "mes", 1, 12, true, [](MP& p, Fixed v) { p.burn_month_from = static_cast<std::int32_t>(v.floor_int()); }},
+    {"quema_mes_hasta", "mes", 1, 12, true, [](MP& p, Fixed v) { p.burn_month_to = static_cast<std::int32_t>(v.floor_int()); }},
+    {"dias_secos_min", "dias", 0, 30, true, [](MP& p, Fixed v) { p.dry_days_min = static_cast<std::int32_t>(v.floor_int()); }},
+    {"sequia_dias", "dias", 1, 60, true, [](MP& p, Fixed v) { p.drought_days = static_cast<std::int32_t>(v.floor_int()); }},
+    {"gente_min", "personas", 1, 12, true, [](MP& p, Fixed v) { p.crew_min = static_cast<std::int32_t>(v.floor_int()); }},
+    {"gente_buena", "personas", 1, 12, true, [](MP& p, Fixed v) { p.crew_good = static_cast<std::int32_t>(v.floor_int()); }},
+    {"gente_max", "personas", 1, 12, true, [](MP& p, Fixed v) { p.crew_max = static_cast<std::int32_t>(v.floor_int()); }},
+    {"gente_casa", "personas", 1, 12, true, [](MP& p, Fixed v) { p.crew_house = static_cast<std::int32_t>(v.floor_int()); }},
+    {"pasto_quemado", "proporcion", 1, 3, false, [](MP& p, Fixed v) { p.burnt_pasture = v; }},
+    {"pasto_desde_dia", "dias", 0, 120, true, [](MP& p, Fixed v) { p.pasture_from_day = static_cast<std::int32_t>(v.floor_int()); }},
+    {"pasto_hasta_mes", "mes", 1, 12, true, [](MP& p, Fixed v) { p.pasture_until_month = static_cast<std::int32_t>(v.floor_int()); }},
+    {"pasto_hasta_dia", "dia", 1, 31, true, [](MP& p, Fixed v) { p.pasture_until_day = static_cast<std::int32_t>(v.floor_int()); }},
+    {"caza_factor", "proporcion", 0, 1, false, [](MP& p, Fixed v) { p.hunt_factor = v; }},
+    {"caza_dias", "dias", 0, 365, true, [](MP& p, Fixed v) { p.hunt_days = static_cast<std::int32_t>(v.floor_int()); }},
+    {"campo_monte_reabrir", "proporcion", 0, 1, false, [](MP& p, Fixed v) { p.field_reopen = v; }},
+    {"suelo_quemas", "quemas", 2, 3, true, [](MP& p, Fixed v) { p.soil_burns = static_cast<std::int32_t>(v.floor_int()); }},
+    {"suelo_dias", "dias", 1, 7300, true, [](MP& p, Fixed v) { p.soil_days = static_cast<std::int32_t>(v.floor_int()); }},
+    {"suelo_perdida", "proporcion", 0, 1, false, [](MP& p, Fixed v) { p.soil_loss = v; }},
+    {"suelo_tope", "proporcion", 0, 1, false, [](MP& p, Fixed v) { p.soil_cap = v; }},
+    {"costumbre_anios_min", "anios", 1, 40, true, [](MP& p, Fixed v) { p.custom_years_min = static_cast<std::int32_t>(v.floor_int()); }},
+    {"vecino_quema_prob", "proporcion", 0, 1, false, [](MP& p, Fixed v) { p.neighbour_burn = v; }},
+    {"senda_jornadas_10min", "jornadas", 0, 50, false, [](MP& p, Fixed v) { p.path_days_10min = v; }},
+    {"rozadores_orden", "personas", 1, 8, true, [](MP& p, Fixed v) { p.clearers_order = static_cast<std::int32_t>(v.floor_int()); }},
 };
 
 constexpr std::uint64_t kStreamTag = 0x4D4F4E5400000000ULL;  // "MONT"
 constexpr std::uint64_t kPurposeScrub = 1;                   // the stage-3 threshold of a node
+constexpr std::uint64_t kPurposeNeighbour = 2;               // whether the neighbour burns in its year (M1b)
+constexpr std::uint64_t kPurposeAsk = 3;                     // the answer of a house to the order 721 (M1b)
 
 std::uint64_t stream_key(std::uint64_t purpose, std::uint64_t a, std::uint64_t b) {
     return hash_mix(hash_mix(hash_mix(kStreamTag, purpose), a), b);
@@ -223,6 +250,15 @@ MountainLoadResult mountain_from_json(const json::Value& document) {
         return fail("senda_factor_* must go up");
     }
     if (p.brake_goats > p.brake_load) return fail("carga_freno_cabras must be <= carga_freno");
+    if (p.burn_month_from > p.burn_month_to) return fail("quema_mes_desde must be <= quema_mes_hasta");
+    if (p.crew_min > p.crew_good || p.crew_good > p.crew_max) return fail("gente_min <= gente_buena <= gente_max");
+    if (p.crew_house < p.crew_min || p.crew_house > p.crew_max) return fail("gente_casa must be within gente_min-gente_max");
+    if (p.dry_days_min >= p.drought_days) return fail("dias_secos_min must be < sequia_dias");
+    {
+        constexpr std::int32_t kMonthDays[12] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+        if (p.pasture_until_day > kMonthDays[p.pasture_until_month - 1]) return fail("pasto_hasta_dia does not fit its month");
+    }
+    if (p.soil_loss > p.soil_cap) return fail("suelo_perdida must be <= suelo_tope");
     data.fingerprint = h;
     MountainLoadResult result;
     result.data = std::move(data);
@@ -250,9 +286,20 @@ MountainSystem::MountainSystem(MountainData data, const ZonesSystem* zones, cons
     if (agenda_ != nullptr) {
         const Activity* clear = agenda_->data().find_activity("rozar");
         if (clear != nullptr) clear_activity_ = static_cast<std::uint8_t>(clear - agenda_->data().activities.data());
+        const Activity* burn = agenda_->data().find_activity("quemar");
+        if (burn != nullptr) burn_activity_ = static_cast<std::uint8_t>(burn - agenda_->data().activities.data());
     }
+    const MountainParams& p = data_.params;
+    window_from_ = kDaysPerYear;
     for (std::int32_t d = 0; d < kDaysPerYear; ++d) {
-        if (month_of(d) == 9 && day_of_month(d) == 1) october_doy_ = d;
+        const std::int32_t m = month_of(d);
+        if (m == 9 && day_of_month(d) == 1) october_doy_ = d;
+        if (m + 1 >= p.burn_month_from && m + 1 <= p.burn_month_to) {
+            window_from_ = std::min(window_from_, d);
+            window_to_ = d;
+        }
+        if (m + 1 == p.pasture_until_month && day_of_month(d) == p.pasture_until_day) pasture_until_ = d;
+        if (d > 0 && season_of(d) == Season::Winter && season_of(d - 1) != Season::Winter) winter_doy_ = d;
     }
     build_nodes();
 }
@@ -304,6 +351,7 @@ void MountainSystem::build_nodes() {
         paths_.push_back(path);
         sites_.emplace_back();
     }
+    site_burnt_.assign(sites_.size(), MountainPatch::kNeverBurnt);
 }
 
 std::int32_t MountainSystem::scrub_days(const World& world, std::uint8_t kind, std::uint8_t site, std::uint8_t index) const {
@@ -376,12 +424,25 @@ std::int32_t MountainSystem::path_minutes(SettlementId settlement, std::uint8_t 
     return static_cast<std::int32_t>((Fixed::from_int(minutes) * data_.params.path_factor[state]).round_int());
 }
 
+Fixed MountainSystem::patch_pasture(const World& world, const MountainPatch& p, std::int64_t day) const {
+    const MountainParams& m = data_.params;
+    Fixed value = m.pasture[patch_stage(world, p)];
+    // The tender pasture after a burn (M1b): from pasto_desde_dia to the 30 September of its year.
+    if (p.burns[0] != MountainPatch::kNeverBurnt && day - p.burns[0] >= m.pasture_from_day) {
+        const std::int32_t burnt_doy = date_from_days(world.config().start_year, p.burns[0]).day_of_year;
+        if (burnt_doy <= pasture_until_ && day <= p.burns[0] + (pasture_until_ - burnt_doy)) value = value * m.burnt_pasture;
+    }
+    if (p.soil > 0) value = std::max(Fixed::zero(), value - std::min(m.soil_cap, m.soil_loss * Fixed::from_int(p.soil)));
+    return value;
+}
+
 Fixed MountainSystem::site_pasture(const World& world, std::uint8_t site) const {
     Fixed sum;
     std::int32_t n = 0;
+    const std::int64_t today = world.days_elapsed();
     for (const MountainPatch& p : patches_) {
         if (p.site != site || p.kind != kPatch) continue;
-        sum += data_.params.pasture[patch_stage(world, p)];
+        sum += patch_pasture(world, p, today);
         ++n;
     }
     return n > 0 ? sum / Fixed::from_int(n) : data_.params.pasture[kWorked];
@@ -399,16 +460,28 @@ std::optional<std::size_t> MountainSystem::field_of(PersonId member) const noexc
 
 void MountainSystem::clear_jobs(std::int32_t month, std::vector<ClearJob>& out) const {
     out.clear();
-    if (!enabled_ || month < 0 || month > 11 || ((data_.clear_months >> month) & 1U) == 0) return;
+    if (!enabled_ || month < 0 || month > 11) return;
+    const bool season = ((data_.clear_months >> month) & 1U) != 0;
     const ZonesData& zd = zones_->data();
     for (std::size_t i = 0; i < fields_.size(); ++i) {
         const MountainField& f = fields_[i];
-        if (f.owner == kNobody || f.need <= Fixed::zero() || f.done >= f.need) continue;
+        if (f.owner == kNobody || f.need <= Fixed::zero() || f.done >= f.need || (!season && !f.rush)) continue;
         ClearJob job;
         job.owner = f.owner;
         job.place = zd.sites[f.site].place;
         job.field = static_cast<std::uint8_t>(i);
+        job.people = static_cast<std::uint8_t>(f.rush ? data_.params.clearers_order : data_.params.clearers);
+        job.afternoon = f.rush;
+        out.push_back(job);
+    }
+    // The paths to open (order 722): adults of the castro, the free mornings.
+    for (const MountainPath& path : paths_) {
+        if (path.open_need <= Fixed::zero() || path.open_done >= path.open_need) continue;
+        ClearJob job;
+        job.place = zd.sites[path.site].place;
+        job.field = path.site;
         job.people = static_cast<std::uint8_t>(data_.params.clearers);
+        job.path = true;
         out.push_back(job);
     }
 }
@@ -455,6 +528,8 @@ void MountainSystem::take(MountainField& f, std::size_t i, PersonId owner) {
     f.owner = owner;
     f.done = Fixed::zero();
     f.need = Fixed::zero();
+    f.burnt = false;
+    f.rush = false;
     const std::uint8_t st = stage(f.days, field_scrub(i));
     f.first_short = st == kBramble;
     f.taken_day = last_day_;
@@ -467,6 +542,8 @@ void MountainSystem::release(MountainField& f) {
     f.need = Fixed::zero();
     f.done = Fixed::zero();
     f.first_short = false;
+    f.burnt = false;
+    f.rush = false;
     f.taken_day = -1;
     f.taken_stage = 0;
 }
@@ -499,15 +576,29 @@ bool MountainSystem::enable(World& world, SettlementId settlement) {
     last_day_ = enabled_day_;
     pasture_ = Fixed::one();
     grazed_ = 0;
+    pending_.clear();
+    next_.reset();
+    neighbour_next_.reset();
+    next_day_ = -1;
+    next_dry_ = 0;
+    blocks_.clear();
+    burns_done_ = 0;
     ensure_thresholds(world);
     const ZonesData& zd = zones_->data();
-    for (MountainPatch& p : patches_) p.days = zd.sites[p.site].idle_years * kDaysPerYear;
+    for (MountainPatch& p : patches_) {
+        p.days = zd.sites[p.site].idle_years * kDaysPerYear;
+        p.burns.fill(MountainPatch::kNeverBurnt);
+        p.soil = 0;
+    }
+    derive_burnt();
     for (MountainField& f : fields_) {
         release(f);
         f.days = 3 * kDaysPerYear;  // P816: the free fields, mountain to open (stage 2)
     }
     for (MountainPath& p : paths_) {
         // Open at the founding: the group walked them from Alto do Castro (ADR 0075).
+        p.open_need = Fixed::zero();
+        p.open_done = Fixed::zero();
         p.last_walked = enabled_day_;
         p.this_month = static_cast<std::uint8_t>(std::min(255, data_.params.path_open_days));
         p.last_month = p.this_month;
@@ -659,19 +750,40 @@ void MountainSystem::on_day(World& world) {
         if (days[s].slots > 0) walked |= 1U << s;
         sites_[s].herd += days[s].herd;
     }
-    // Whoever cleared a field today (the agenda's clearers, still at it).
+    // Whoever cleared a field or a path today (the agenda's clearers, still at it).
     for (const AgendaSystem::Clearer& c : agenda_->clearers()) {
-        const SlotPlan* plan = agenda_->plan(c.person, agenda_code::kMorning);
-        if (plan == nullptr || plan->activity != clear_activity_ || c.field >= fields_.size()) continue;
-        MountainField& f = fields_[c.field];
-        if (f.owner == kNobody || f.need <= Fixed::zero()) continue;
+        const SlotPlan* plan = agenda_->plan(c.person, c.slot);
+        if (plan == nullptr || plan->activity != clear_activity_) continue;
+        Fixed* done = nullptr;
+        std::uint8_t site = 0;
+        if (c.path) {
+            if (c.field >= paths_.size() || paths_[c.field].open_need <= Fixed::zero()) continue;
+            done = &paths_[c.field].open_done;
+            site = c.field;
+        } else {
+            if (c.field >= fields_.size()) continue;
+            MountainField& f = fields_[c.field];
+            if (f.owner == kNobody || f.need <= Fixed::zero()) continue;
+            done = &f.done;
+            site = f.site;
+        }
         Fixed factor = food_ != nullptr ? food_->work_factor(c.person) : Fixed::one();
-        if (needs_ != nullptr) factor = factor * needs_->work_factor(world, c.person, agenda_code::kMorning);
+        if (needs_ != nullptr) factor = factor * needs_->work_factor(world, c.person, c.slot);
         const Fixed half = Fixed::from_raw(factor.raw() / 2);
-        f.done += half;
-        cleared_total_ += half;
-        ++clear_slots_;
-        if (f.site < 32) walked |= 1U << f.site;
+        *done += half;
+        if (!c.path) {
+            cleared_total_ += half;
+            ++clear_slots_;
+        }
+        if (site < 32) walked |= 1U << site;
+    }
+    // A path opened (order 722): open, and walked today (§10.5).
+    for (MountainPath& path : paths_) {
+        if (path.open_need <= Fixed::zero() || path.open_done < path.open_need) continue;
+        path.open_need = Fixed::zero();
+        path.open_done = Fixed::zero();
+        path.this_month = static_cast<std::uint8_t>(std::max<std::int32_t>(path.this_month, std::min(255, p.path_open_days)));
+        world.record_event(event_kind::kCleared, kNobody, settlement_, mountain_value::pack(kPath, path.site, 0, kOpen));
     }
     for (std::size_t i = 0; i < fields_.size(); ++i) {
         MountainField& f = fields_[i];
@@ -681,6 +793,8 @@ void MountainSystem::on_day(World& world) {
         f.done = Fixed::zero();
         f.days = 0;
         f.first_short = false;
+        f.burnt = false;
+        f.rush = false;
         world.record_event(event_kind::kCleared, f.owner, settlement_, mountain_value::pack(kField, f.site, f.index, kWorked));
     }
 
@@ -763,6 +877,506 @@ void MountainSystem::on_day(World& world) {
             world.record_event(event_kind::kMountainStage, kNobody, settlement_, mountain_value::pack(kPath, path.site, 0, now));
         }
     }
+
+    // ---- the burn (M1b): the winter assembly's 114, today's burn, tomorrow's
+    read_assembly(world);
+    resolve(world);
+    decide(world);
+}
+
+// ------------------------------------------------------------------ the burn (M1b)
+
+void MountainSystem::derive_burnt() {
+    site_burnt_.assign(sites_.size(), MountainPatch::kNeverBurnt);
+    for (const MountainPatch& p : patches_) {
+        if (p.site < site_burnt_.size()) site_burnt_[p.site] = std::max(site_burnt_[p.site], p.burns[0]);
+    }
+}
+
+Fixed MountainSystem::hunt_factor(std::uint8_t site, std::int64_t today) const noexcept {
+    if (!enabled_ || site >= site_burnt_.size() || site_burnt_[site] == MountainPatch::kNeverBurnt) return Fixed::one();
+    const std::int64_t since = today - site_burnt_[site];
+    return since >= 1 && since <= data_.params.hunt_days ? data_.params.hunt_factor : Fixed::one();
+}
+
+Fixed MountainSystem::wood_kept(std::uint8_t site, std::int64_t today) const noexcept {
+    if (!enabled_ || site >= site_burnt_.size() || site_burnt_[site] != today - 1) return Fixed::one();
+    std::int32_t count = 0;
+    for (const MountainPatch& p : patches_) count += p.site == site ? 1 : 0;
+    return count > 0 ? Fixed::one() - Fixed::from_raw(Fixed::one().raw() / count) : Fixed::one();
+}
+
+std::int32_t MountainSystem::window_year(const World& world, std::int64_t day) const noexcept {
+    const Date d = date_from_days(world.config().start_year, day);
+    return d.day_of_year <= window_to_ ? d.year : d.year + 1;
+}
+
+bool MountainSystem::in_window(std::int32_t day_of_year) const noexcept {
+    return day_of_year >= window_from_ && day_of_year <= window_to_;
+}
+
+bool MountainSystem::feast_on(std::int32_t day_of_year) const noexcept {
+    if (agenda_ == nullptr) return false;
+    const std::int32_t month = month_of(day_of_year);
+    const std::int32_t mday = day_of_month(day_of_year);
+    for (const Feast& f : agenda_->data().feasts) {
+        if (f.month == month && f.day == mday) return true;
+    }
+    return false;
+}
+
+const DayWeather& MountainSystem::weather_on(const World& world, std::int64_t days_ahead) const {
+    static const DayWeather kDryDay{};
+    if (food_ == nullptr) return kDryDay;
+    if (days_ahead == 0) return today_weather_.today(world, food_->data(), &food_->weather());
+    return ahead_weather_.ahead(world, food_->data(), &food_->weather(), days_ahead);
+}
+
+std::int64_t MountainSystem::since_burn(const MountainPatch& p, std::int64_t day) const noexcept {
+    if (p.burns[0] != MountainPatch::kNeverBurnt) return day - p.burns[0];
+    const ZonesData& zd = zones_->data();
+    const std::int64_t before = p.site < zd.sites.size() ? std::int64_t{zd.sites[p.site].idle_years} * kDaysPerYear : 0;
+    return day - enabled_day_ + before;
+}
+
+bool MountainSystem::custom_candidate(const World& world, std::size_t i, std::int64_t day) const {
+    if (i >= patches_.size()) return false;
+    const MountainPatch& p = patches_[i];
+    if (p.kind != kPatch || stage(p.days, patch_scrub(i)) < kGorse) return false;
+    if (since_burn(p, day) < std::int64_t{data_.params.custom_years_min} * kDaysPerYear) return false;
+    // Grazed in the last year: its load (the mean of the months with the herd
+    // out, plus the neighbour's cattle on a shared mountain, carga_vecino).
+    (void)world;
+    return sites_[p.site].load > Fixed::zero();
+}
+
+std::optional<std::size_t> MountainSystem::most_closed(const World& world, std::uint8_t site, bool custom,
+                                                       std::int64_t day) const {
+    std::optional<std::size_t> best;
+    for (std::size_t i = 0; i < patches_.size(); ++i) {
+        const MountainPatch& p = patches_[i];
+        if (p.site != site || p.kind != kPatch || (custom && !custom_candidate(world, i, day))) continue;
+        if (!best || p.days > patches_[*best].days) best = i;
+    }
+    return best;
+}
+
+std::optional<std::size_t> MountainSystem::patch_at(std::uint8_t site, std::uint8_t index) const noexcept {
+    for (std::size_t i = 0; i < patches_.size(); ++i) {
+        if (patches_[i].site == site && patches_[i].index == index && patches_[i].kind == kPatch) return i;
+    }
+    return std::nullopt;
+}
+
+bool MountainSystem::blocked(std::uint8_t site, std::int32_t year) const noexcept {
+    return std::find(blocks_.begin(), blocks_.end(), std::pair<std::uint8_t, std::int32_t>{site, year}) != blocks_.end();
+}
+
+std::optional<MountainBurn> MountainSystem::scheduled(std::int64_t day) const noexcept {
+    if (day != next_day_) return std::nullopt;
+    return next_;
+}
+
+std::optional<MountainSystem::BurnJob> MountainSystem::burn_job(std::int64_t today) const noexcept {
+    if (!enabled_ || today != next_day_ || !next_) return std::nullopt;
+    BurnJob job;
+    job.site = next_->site;
+    job.place = zones_->data().sites[next_->site].place;
+    job.house = next_->kind == kField ? next_->house : kNobody;
+    const std::int32_t wanted = job.house != kNobody ? data_.params.crew_house
+                                : crew_test_ > 0      ? crew_test_
+                                                      : data_.params.crew_good;
+    job.people = static_cast<std::uint8_t>(std::clamp(wanted, 1, data_.params.crew_max));
+    return job;
+}
+
+std::uint32_t MountainSystem::proposal_reason(const World& world, std::int64_t day, std::int64_t site,
+                                              std::int64_t patch) const {
+    if (!enabled_) return order_reason::kNotPossible;
+    const ZonesData& zd = zones_->data();
+    if (site < 0 || site >= static_cast<std::int64_t>(zd.sites.size()) || zd.sites[static_cast<std::size_t>(site)].shared_with == 0) {
+        return order_reason::kInvalidParams;
+    }
+    std::int64_t count = 0;
+    for (const MountainPatch& p : patches_) count += p.site == site && p.kind == kPatch ? 1 : 0;
+    if (count == 0 || patch < 0 || patch > count) return order_reason::kInvalidParams;
+    // In the neighbour's years the shared mountain is theirs (P862).
+    if (!ours(window_year(world, day))) return order_reason::kNotPossible;
+    return order_reason::kNone;
+}
+
+std::optional<std::uint8_t> MountainSystem::custom_shared(const World& world, std::int64_t day, std::uint8_t site) const {
+    if (!enabled_ || site >= zones_->data().sites.size() || zones_->data().sites[site].shared_with == 0) return std::nullopt;
+    const std::int32_t year = window_year(world, day);
+    if (!ours(year) || blocked(site, year)) return std::nullopt;
+    const std::optional<std::size_t> i = most_closed(world, site, true, day);
+    if (!i) return std::nullopt;
+    return patches_[*i].index;
+}
+
+void MountainSystem::add_pending(MountainBurn burn) {
+    std::erase_if(pending_, [&](const MountainBurn& b) {
+        return b.kind == burn.kind && b.site == burn.site && b.year == burn.year && b.origin != kOriginNeighbour &&
+               (b.kind == kPatch || b.index == burn.index);
+    });
+    pending_.push_back(burn);
+}
+
+void MountainSystem::record_burn(World& world, const MountainBurn& b, std::uint8_t result, std::int32_t people) {
+    const std::uint8_t index = b.kind == kField && b.index < fields_.size() ? fields_[b.index].index : b.index;
+    world.record_event(event_kind::kBurn, b.house, settlement_,
+                       mountain_value::burn(b.kind, b.site, index, result, b.origin,
+                                            static_cast<std::uint8_t>(std::clamp(people, 0, 255))));
+}
+
+void MountainSystem::burn_patch(World& world, std::size_t i, std::int64_t day) {
+    MountainPatch& p = patches_[i];
+    const MountainParams& m = data_.params;
+    p.days = 0;
+    p.burns = {day, p.burns[0], p.burns[1]};
+    // The soil (§3.6, P574): the third burn in suelo_dias of a patch on a slope.
+    const ZoneSite& site = zones_->data().sites[p.site];
+    const std::int64_t oldest = p.burns[static_cast<std::size_t>(m.soil_burns - 1)];
+    if (site.slope && oldest != MountainPatch::kNeverBurnt && day - oldest < m.soil_days &&
+        m.soil_loss * Fixed::from_int(p.soil) < m.soil_cap) {
+        ++p.soil;
+        const Fixed lost = std::min(m.soil_cap, m.soil_loss * Fixed::from_int(p.soil));
+        world.record_event(event_kind::kSoilLoss, kNobody, settlement_,
+                           mountain_value::pack(kPatch, p.site, p.index,
+                                                static_cast<std::uint8_t>((lost * Fixed::from_int(100)).round_int())));
+    }
+    if (p.site < site_burnt_.size()) site_burnt_[p.site] = std::max(site_burnt_[p.site], day);
+}
+
+// The proposals 114 of today (P860-P862). At the winter assembly of our
+// turn the custom's patch burns unless the assembly said no; a 114 of the
+// player replaces the custom's vote (passed: its patch, or none with «no»;
+// lost: the custom stands). A 114 imposed later (order 751) counts the day
+// it is imposed.
+void MountainSystem::read_assembly(World& world) {
+    if (assembly_ == nullptr) return;
+    const std::int64_t today = world.days_elapsed();
+    const bool winter = world.date().day_of_year == winter_doy_;
+    const std::span<const AssemblyDecision> all = assembly_->decisions();
+    std::size_t from = all.size();
+    while (from > 0 && all[from - 1].day == today) --from;
+    if (from == all.size() && !winter) return;
+    const std::int32_t year = window_year(world, today);
+    const ZonesData& zd = zones_->data();
+    for (std::size_t s = 0; s < zd.sites.size() && s < 255; ++s) {
+        const auto site = static_cast<std::uint8_t>(s);
+        if (zd.sites[s].shared_with == 0) continue;
+        const std::optional<std::uint8_t> custom = custom_shared(world, today, site);
+        bool any = false;
+        bool custom_vote = false;
+        std::optional<std::uint8_t> burn;
+        bool stopped = false;
+        for (std::size_t k = from; k < all.size(); ++k) {
+            const AssemblyDecision& d = all[k];
+            if (d.kind != order_kind::kBurnShared || d.settlement != settlement_) continue;
+            // Passed (and the custom's vote): the site is in `approved`; a lost
+            // vote approves nothing, so its order says where.
+            const bool passed = d.outcome == assembly_outcome::kPassed || d.outcome == assembly_outcome::kReduced;
+            std::int64_t at = d.approved[0];
+            if (!passed && d.order != kNoOrder) {
+                const Order* o = world.orders().find(d.order);
+                at = o != nullptr ? o->params[0] : -1;
+            }
+            if (at != site) continue;
+            any = true;
+            custom_vote = custom_vote || d.order == kNoOrder;
+            if (!passed) continue;
+            if (d.approved[2] == 1) {
+                burn = d.approved[1] == 0 ? custom : std::optional<std::uint8_t>(static_cast<std::uint8_t>(d.approved[1] - 1));
+                stopped = false;
+            } else {
+                stopped = true;
+                burn.reset();
+            }
+        }
+        if (!any) continue;
+        if (winter && !burn && !stopped && !custom_vote) burn = custom;  // the player's 114 lost: the custom stands
+        if (stopped) {
+            blocks_.emplace_back(site, year);
+            std::erase_if(pending_, [&](const MountainBurn& b) { return b.site == site && b.year == year; });
+        } else if (burn) {
+            std::erase_if(blocks_, [&](const std::pair<std::uint8_t, std::int32_t>& b) { return b.first == site && b.second == year; });
+            MountainBurn b;
+            b.kind = kPatch;
+            b.site = site;
+            b.index = *burn;
+            b.origin = kOriginAssembly;
+            b.year = year;
+            add_pending(b);
+        }
+    }
+}
+
+// The custom of a window (§10.6), the evening before its first day: the
+// common patch of each site not shared, the neighbour in its years and the
+// field of each house that has to be opened.
+void MountainSystem::custom_window(World& world, std::int32_t year) {
+    const std::int64_t today = world.days_elapsed();
+    const ZonesData& zd = zones_->data();
+    std::erase_if(blocks_, [&](const std::pair<std::uint8_t, std::int32_t>& b) { return b.second < year; });
+    for (std::size_t s = 0; s < zd.sites.size() && s < 255; ++s) {
+        const auto site = static_cast<std::uint8_t>(s);
+        const ZoneSite& z = zd.sites[s];
+        if (z.shared_with != 0) {
+            if (ours(year)) continue;  // ours goes through the winter assembly
+            Rng rng = world.stream(stream_key(kPurposeNeighbour, site, static_cast<std::uint64_t>(static_cast<std::int64_t>(year))));
+            if (!rng.chance(data_.params.neighbour_burn)) continue;
+            const std::optional<std::size_t> i = most_closed(world, site, true, today);
+            if (!i) continue;
+            MountainBurn b;
+            b.site = site;
+            b.index = patches_[*i].index;
+            b.origin = kOriginNeighbour;
+            b.year = year;
+            pending_.push_back(b);
+            continue;
+        }
+        if (blocked(site, year)) continue;
+        if (std::any_of(pending_.begin(), pending_.end(), [&](const MountainBurn& b) { return b.kind == kPatch && b.site == site && b.year == year; })) continue;
+        // Never where the castro cuts its wood (the people do not burn their own wood).
+        const bool wood = std::any_of(zones_->zones().begin(), zones_->zones().end(), [&](const Zone& zone) {
+            return zone.open && zone.settlement == settlement_ && zone.kind == zone_code::kWood && zone.site == site;
+        });
+        if (wood) continue;
+        const std::optional<std::size_t> i = most_closed(world, site, true, today);
+        if (!i) continue;
+        MountainBurn b;
+        b.site = site;
+        b.index = patches_[*i].index;
+        b.origin = kOriginCustom;
+        b.year = year;
+        pending_.push_back(b);
+    }
+    // Each house with its field in stage 2 or more, not cleared yet.
+    for (std::size_t i = 0; i < fields_.size(); ++i) {
+        const MountainField& f = fields_[i];
+        if (f.owner == kNobody || f.need <= Fixed::zero() || f.done >= f.need || f.burnt) continue;
+        if (std::any_of(pending_.begin(), pending_.end(), [&](const MountainBurn& b) { return b.kind == kField && b.index == i && b.year == year; })) continue;
+        MountainBurn b;
+        b.kind = kField;
+        b.site = f.site;
+        b.index = static_cast<std::uint8_t>(i);
+        b.origin = kOriginHouse;
+        b.year = year;
+        b.house = f.owner;
+        pending_.push_back(b);
+    }
+}
+
+bool MountainSystem::good_tomorrow(const World& world) const {
+    const MountainParams& m = data_.params;
+    const DayWeather& today = weather_on(world, 0);
+    if (today.dry_run < m.dry_days_min || today.dry_run >= m.drought_days || today.heat) return false;
+    return !weather_on(world, 1).wind;
+}
+
+std::int32_t MountainSystem::crew_count(std::int64_t today) const {
+    std::int32_t n = 0;
+    for (const PersonId id : agenda_->burners()) {
+        const SlotPlan* plan = agenda_->plan(id, agenda_code::kAfternoon);
+        n += plan != nullptr && plan->activity == burn_activity_ && agenda_->planned_day() == today ? 1 : 0;
+    }
+    return n;
+}
+
+// The end of the day of a burn: it catches, it does not, or nobody came.
+void MountainSystem::resolve(World& world) {
+    const std::int64_t today = world.days_elapsed();
+    if (next_day_ != today) return;
+    const DayWeather& w = weather_on(world, 0);
+    const bool wet = w.rain[agenda_code::kMorning] != weather_code::kDry || w.rain[agenda_code::kAfternoon] != weather_code::kDry;
+    if (next_) {
+        const MountainBurn b = *next_;
+        const std::int32_t crew = crew_count(today);
+        bool valid = true;
+        if (b.kind == kField) {
+            const MountainField& f = fields_[b.index];
+            valid = f.owner != kNobody && f.need > Fixed::zero() && f.done < f.need && !f.burnt;
+        }
+        if (!valid) {
+            // The field changed hands or was opened meanwhile: nothing to burn.
+        } else if (wet || next_dry_ < data_.params.dry_days_min) {
+            record_burn(world, b, kNoCatch, crew);
+            pending_.insert(pending_.begin(), b);
+        } else if (crew < data_.params.crew_min) {
+            record_burn(world, b, kNoCrew, crew);
+            pending_.insert(pending_.begin(), b);
+        } else {
+            if (b.kind == kPatch) {
+                if (const std::optional<std::size_t> i = patch_at(b.site, b.index)) burn_patch(world, *i, today);
+            } else {
+                // Campo de monte (§10.4): a quarter of its clearing left.
+                MountainField& f = fields_[b.index];
+                f.burnt = true;
+                f.need = f.need * data_.params.field_reopen;
+            }
+            record_burn(world, b, kBurnt, crew);
+            ++burns_done_;
+        }
+    }
+    if (neighbour_next_) {
+        const MountainBurn b = *neighbour_next_;
+        if (wet) {
+            pending_.insert(pending_.begin(), b);
+        } else if (const std::optional<std::size_t> i = patch_at(b.site, b.index)) {
+            burn_patch(world, *i, today);
+            const std::uint16_t with = zones_->data().sites[b.site].shared_with;
+            const std::uint32_t code = with != 0 ? static_cast<std::uint32_t>(std::countr_zero(static_cast<unsigned>(with))) : 0;
+            world.record_event(event_kind::kNeighbourBurn, kNobody, code, mountain_value::pack(kPatch, b.site, b.index, 0));
+        }
+    }
+    next_.reset();
+    neighbour_next_.reset();
+    next_day_ = -1;
+}
+
+// The evening of a day: whether tomorrow burns what is pending (§10.6, P821).
+void MountainSystem::decide(World& world) {
+    const std::int64_t today = world.days_elapsed();
+    const std::int32_t doy = world.date().day_of_year;
+    // The window over: what did not burn stays as it is.
+    if (doy == window_to_) {
+        const std::int32_t year = world.date().year;
+        for (const MountainBurn& b : pending_) {
+            if (b.year == year && b.origin != kOriginNeighbour) record_burn(world, b, kWindowOver, 0);
+        }
+        std::erase_if(pending_, [&](const MountainBurn& b) { return b.year == year; });
+    }
+    const std::int32_t tomorrow = (doy + 1) % kDaysPerYear;
+    if (!in_window(tomorrow) || next_day_ == today + 1) return;
+    const std::int32_t year = window_year(world, today + 1);
+    if (tomorrow == window_from_) custom_window(world, year);
+    if (pending_.empty() || feast_on(tomorrow)) return;
+    const bool good = good_tomorrow(world);
+    for (std::size_t k = 0; k < pending_.size(); ++k) {
+        MountainBurn& b = pending_[k];
+        if (b.year != year || b.origin == kOriginNeighbour || (!good && b.when != kTomorrow)) continue;
+        if (b.kind == kPatch && b.index == kMostClosed) {
+            const std::optional<std::size_t> i = most_closed(world, b.site, false, today);
+            if (!i) continue;
+            b.index = patches_[*i].index;
+        }
+        next_ = b;
+        pending_.erase(pending_.begin() + static_cast<std::ptrdiff_t>(k));
+        break;
+    }
+    if (good) {
+        for (std::size_t k = 0; k < pending_.size(); ++k) {
+            if (pending_[k].year != year || pending_[k].origin != kOriginNeighbour) continue;
+            neighbour_next_ = pending_[k];
+            pending_.erase(pending_.begin() + static_cast<std::ptrdiff_t>(k));
+            break;
+        }
+    }
+    if (next_ || neighbour_next_) {
+        next_day_ = today + 1;
+        next_dry_ = weather_on(world, 0).dry_run;
+    }
+}
+
+OrderResult MountainSystem::on_order(World& world, const Order& order) {
+    if (!order_kind::is_mountain(order.kind)) return OrderResult::not_mine();
+    if (!enabled_) return OrderResult::rejected(order_reason::kNotPossible);
+    const ZonesData& zd = zones_->data();
+    const std::int64_t today = world.days_elapsed();
+    const std::int32_t year = window_year(world, today);
+    if (order.kind == order_kind::kBurn || order.kind == order_kind::kOpenPath) {
+        if (order.target != settlement_) return OrderResult::rejected(order_reason::kInvalidTarget);
+        const std::int64_t site = order.params[0];
+        if (site < 0 || site >= static_cast<std::int64_t>(zd.sites.size())) return OrderResult::rejected(order_reason::kInvalidParams);
+        const auto s = static_cast<std::uint8_t>(site);
+        if (order.kind == order_kind::kOpenPath) {
+            if (order.params[1] != 0 || order.params[2] != 0 || order.params[3] != 0) return OrderResult::rejected(order_reason::kInvalidParams);
+            MountainPath& path = paths_[s];
+            if (path_state(path, today) == kOpen || path.open_need > Fixed::zero()) return OrderResult::rejected(order_reason::kNotPossible);
+            path.open_need = data_.params.path_days_10min * Fixed::ratio(zd.sites[s].minutes, 10);
+            path.open_done = Fixed::zero();
+            if (path.open_need <= Fixed::zero()) path.open_need = Fixed::from_raw(1);
+            return OrderResult::applied();
+        }
+        std::int64_t count = 0;
+        for (const MountainPatch& p : patches_) count += p.site == s && p.kind == kPatch ? 1 : 0;
+        const std::int64_t patch = order.params[1];
+        const std::int64_t when = order.params[2];
+        if (count == 0 || patch < 0 || patch > count || when < kFirstGoodDay || when > kNotThisYear || order.params[3] != 0) {
+            return OrderResult::rejected(order_reason::kInvalidParams);
+        }
+        // The shared mountain goes through the assembly (P861), «no» included.
+        if (zd.sites[s].shared_with != 0) return OrderResult::rejected(order_reason::kNotPossible);
+        std::erase_if(pending_, [&](const MountainBurn& b) { return b.kind == kPatch && b.site == s && b.year == year; });
+        std::erase_if(blocks_, [&](const std::pair<std::uint8_t, std::int32_t>& b) { return b.first == s && b.second == year; });
+        if (when == kNotThisYear) {
+            blocks_.emplace_back(s, year);
+            if (next_ && next_day_ == today && next_->kind == kPatch && next_->site == s) next_.reset();
+            return OrderResult::applied();
+        }
+        MountainBurn b;
+        b.site = s;
+        b.index = patch == 0 ? kMostClosed : static_cast<std::uint8_t>(patch - 1);
+        b.when = static_cast<std::uint8_t>(when);
+        b.origin = kOriginOrder;
+        b.year = year;
+        // «Tomorrow» given yesterday burns today, if today is a day of the
+        // window and no burn is set for it (the agenda reads it after the orders).
+        const std::int32_t doy = world.date().day_of_year;
+        if (when == kTomorrow && in_window(doy) && !feast_on(doy) && next_day_ != today) {
+            if (b.index == kMostClosed) {
+                const std::optional<std::size_t> i = most_closed(world, s, false, today);
+                if (i) b.index = patches_[*i].index;
+            }
+            if (b.index != kMostClosed) {
+                next_ = b;
+                next_day_ = today;
+                next_dry_ = weather_on(world, -1).dry_run;
+                return OrderResult::applied();
+            }
+        }
+        add_pending(b);
+        return OrderResult::applied();
+    }
+    // 721: a house with its field closed (stage 2 or more), asked to burn it or to clear it now.
+    const std::span<const Person> all = world.people().all();
+    if (!lives_in(all, order.target, settlement_)) return OrderResult::rejected(order_reason::kInvalidTarget);
+    if ((order.params[0] != 0 && order.params[0] != 1) || order.params[1] != 0 || order.params[2] != 0 || order.params[3] != 0) {
+        return OrderResult::rejected(order_reason::kInvalidParams);
+    }
+    const std::optional<std::size_t> field = field_of(order.target);
+    if (!field) return OrderResult::rejected(order_reason::kNotPossible);
+    MountainField& f = fields_[*field];
+    if (f.need <= Fixed::zero() || f.done >= f.need || (order.params[0] == 0 && f.burnt)) {
+        return OrderResult::rejected(order_reason::kNotPossible);
+    }
+    // The answer, like a field offer (P514): no arms, no; else yes by the house's trust.
+    const PersonId house = agenda_->household_of(order.target);
+    std::int32_t arms = 0;
+    for (const PersonId id : world.people().living()) {
+        if (all[id - 1].home != settlement_ || agenda_->household_of(id) != house) continue;
+        const std::int64_t age = People::age_years(all[id - 1], today);
+        if (age >= data_.params.clear_age_min && age <= data_.params.clear_age_max &&
+            !(needs_ != nullptr && needs_->bedridden(id))) {
+            ++arms;
+        }
+    }
+    Rng rng = world.stream(stream_key(kPurposeAsk, order.target, static_cast<std::uint64_t>(today)));
+    if (arms == 0 || !rng.chance(zones_->yes_chance(order.target))) return OrderResult::rejected(order_reason::kDeclined);
+    if (order.params[0] == 1) {
+        f.rush = true;
+        return OrderResult::applied();
+    }
+    MountainBurn b;
+    b.kind = kField;
+    b.site = f.site;
+    b.index = static_cast<std::uint8_t>(*field);
+    b.origin = kOriginAsked;
+    b.year = year;
+    b.house = f.owner;
+    add_pending(b);
+    return OrderResult::applied();
 }
 
 // ------------------------------------------------------------------ hash and save
@@ -803,6 +1417,42 @@ std::uint64_t MountainSystem::state_hash() const noexcept {
         }
     }
     h = hash_mix(h, grazed_);
+    // M1b
+    const auto mix_burn = [&](const MountainBurn& b) {
+        h = hash_mix(h, b.kind);
+        h = hash_mix(h, b.site);
+        h = hash_mix(h, b.index);
+        h = hash_mix(h, b.when);
+        h = hash_mix(h, b.origin);
+        h = hash_mix(h, static_cast<std::uint64_t>(static_cast<std::int64_t>(b.year)));
+        h = hash_mix(h, b.house);
+    };
+    for (const MountainPatch& p : patches_) {
+        for (const std::int64_t d : p.burns) h = hash_mix(h, static_cast<std::uint64_t>(d));
+        h = hash_mix(h, p.soil);
+    }
+    for (const MountainField& f : fields_) {
+        h = hash_mix(h, f.burnt ? 1 : 0);
+        h = hash_mix(h, f.rush ? 1 : 0);
+    }
+    for (const MountainPath& p : paths_) {
+        h = hash_mix(h, static_cast<std::uint64_t>(p.open_need.raw()));
+        h = hash_mix(h, static_cast<std::uint64_t>(p.open_done.raw()));
+    }
+    h = hash_mix(h, pending_.size());
+    for (const MountainBurn& b : pending_) mix_burn(b);
+    h = hash_mix(h, next_ ? 1 : 0);
+    if (next_) mix_burn(*next_);
+    h = hash_mix(h, neighbour_next_ ? 1 : 0);
+    if (neighbour_next_) mix_burn(*neighbour_next_);
+    h = hash_mix(h, static_cast<std::uint64_t>(next_day_));
+    h = hash_mix(h, static_cast<std::uint64_t>(static_cast<std::int64_t>(next_dry_)));
+    h = hash_mix(h, blocks_.size());
+    for (const auto& [site, year] : blocks_) {
+        h = hash_mix(h, site);
+        h = hash_mix(h, static_cast<std::uint64_t>(static_cast<std::int64_t>(year)));
+    }
+    h = hash_mix(h, static_cast<std::uint64_t>(burns_done_));
     return h;
 }
 
@@ -856,6 +1506,43 @@ void MountainSystem::save(Writer& out) const {
         out.i64(f.taken_day);
         out.u8(f.taken_stage);
     }
+    // Part 3 (M1b): the burns. A block without it loads with nothing burnt or pending.
+    out.u8(3);
+    const auto write_burn = [&](const MountainBurn& b) {
+        out.u8(b.kind);
+        out.u8(b.site);
+        out.u8(b.index);
+        out.u8(b.when);
+        out.u8(b.origin);
+        out.i32(b.year);
+        out.u32(b.house);
+    };
+    for (const MountainPatch& p : patches_) {
+        for (const std::int64_t d : p.burns) out.i64(d);
+        out.u8(p.soil);
+    }
+    for (const MountainField& f : fields_) {
+        out.boolean(f.burnt);
+        out.boolean(f.rush);
+    }
+    for (const MountainPath& p : paths_) {
+        out.i64(p.open_need.raw());
+        out.i64(p.open_done.raw());
+    }
+    out.u32(static_cast<std::uint32_t>(pending_.size()));
+    for (const MountainBurn& b : pending_) write_burn(b);
+    out.boolean(next_.has_value());
+    if (next_) write_burn(*next_);
+    out.boolean(neighbour_next_.has_value());
+    if (neighbour_next_) write_burn(*neighbour_next_);
+    out.i64(next_day_);
+    out.i32(next_dry_);
+    out.u32(static_cast<std::uint32_t>(blocks_.size()));
+    for (const auto& [site, year] : blocks_) {
+        out.u8(site);
+        out.i32(year);
+    }
+    out.i64(burns_done_);
 }
 
 bool MountainSystem::load(Reader& in) {
@@ -925,7 +1612,24 @@ bool MountainSystem::load(Reader& in) {
     for (MountainField& f : fields_) {
         f.taken_day = -1;
         f.taken_stage = 0;
+        f.burnt = false;
+        f.rush = false;
     }
+    for (MountainPatch& p : patches_) {
+        p.burns.fill(MountainPatch::kNeverBurnt);
+        p.soil = 0;
+    }
+    for (MountainPath& p : paths_) {
+        p.open_need = Fixed::zero();
+        p.open_done = Fixed::zero();
+    }
+    pending_.clear();
+    next_.reset();
+    neighbour_next_.reset();
+    next_day_ = -1;
+    next_dry_ = 0;
+    blocks_.clear();
+    burns_done_ = 0;
     if (!in.at_end()) {
         if (in.u8() != 2) return false;
         for (MountainField& f : fields_) {
@@ -938,6 +1642,75 @@ bool MountainSystem::load(Reader& in) {
         }
         if (!in.ok()) return false;
     }
+    if (!in.at_end()) {
+        if (in.u8() != 3) return false;
+        const auto read_burn = [&](MountainBurn& b) {
+            b.kind = in.u8();
+            b.site = in.u8();
+            b.index = in.u8();
+            b.when = in.u8();
+            b.origin = in.u8();
+            b.year = in.i32();
+            b.house = in.u32();
+            if (!in.ok() || (b.kind != kPatch && b.kind != kField) || b.site >= sites_.size() || b.when > kTomorrow ||
+                b.origin < kOriginOrder || b.origin > kOriginNeighbour) {
+                return false;
+            }
+            if (b.kind == kField) return b.index < fields_.size() && b.house != kNobody;
+            return b.index == kMostClosed || patch_at(b.site, b.index).has_value();
+        };
+        for (MountainPatch& p : patches_) {
+            for (std::int64_t& d : p.burns) {
+                d = in.i64();
+                if (d != MountainPatch::kNeverBurnt && (d < 0 || d > last_day)) return false;
+            }
+            p.soil = in.u8();
+            if (p.soil > 10 || p.burns[1] > p.burns[0] || p.burns[2] > p.burns[1]) return false;
+        }
+        for (MountainField& f : fields_) {
+            f.burnt = in.boolean();
+            f.rush = in.boolean();
+            if (f.owner == kNobody && (f.burnt || f.rush)) return false;
+        }
+        for (MountainPath& p : paths_) {
+            p.open_need = Fixed::from_raw(in.i64());
+            p.open_done = Fixed::from_raw(in.i64());
+            if (p.open_need < Fixed::zero() || p.open_done < Fixed::zero() || p.open_need > Fixed::from_int(100000) ||
+                p.open_done > Fixed::from_int(100000)) {
+                return false;
+            }
+        }
+        const std::uint32_t pending = in.u32();
+        if (!in.ok() || pending > 1024) return false;
+        for (std::uint32_t k = 0; k < pending; ++k) {
+            MountainBurn b;
+            if (!read_burn(b)) return false;
+            pending_.push_back(b);
+        }
+        if (in.boolean()) {
+            MountainBurn b;
+            if (!read_burn(b)) return false;
+            next_ = b;
+        }
+        if (in.boolean()) {
+            MountainBurn b;
+            if (!read_burn(b) || b.origin != kOriginNeighbour) return false;
+            neighbour_next_ = b;
+        }
+        next_day_ = in.i64();
+        next_dry_ = in.i32();
+        if (next_day_ < -1 || next_day_ > last_day + 1 || next_dry_ < 0 || ((next_ || neighbour_next_) && next_day_ < 0)) return false;
+        const std::uint32_t blocks = in.u32();
+        if (!in.ok() || blocks > 1024) return false;
+        for (std::uint32_t k = 0; k < blocks; ++k) {
+            const std::uint8_t site = in.u8();
+            const std::int32_t year = in.i32();
+            if (site >= sites_.size()) return false;
+            blocks_.emplace_back(site, year);
+        }
+        burns_done_ = in.i64();
+        if (!in.ok() || burns_done_ < 0) return false;
+    }
     enabled_ = true;
     settlement_ = settlement;
     enabled_day_ = enabled_day;
@@ -946,6 +1719,9 @@ bool MountainSystem::load(Reader& in) {
     cleared_total_ = cleared;
     clear_slots_ = slots;
     grazed_ = grazed;
+    derive_burnt();
+    today_weather_ = DailyWeather{};
+    ahead_weather_ = DailyWeather{};
     return true;
 }
 

@@ -1,8 +1,9 @@
-// The mountain that comes back, M1a (ADR 0075; design monte.md §10).
+// The mountain that comes back, M1a and M1b (ADR 0075; design monte.md §10).
 
 #include <doctest.h>
 
 #include <algorithm>
+#include <array>
 #include <cstddef>
 #include <optional>
 #include <span>
@@ -10,11 +11,13 @@
 #include <vector>
 
 #include "galsim/agenda.hpp"
+#include "galsim/assembly.hpp"
 #include "galsim/calendar.hpp"
 #include "galsim/event_kinds.hpp"
 #include "galsim/food.hpp"
 #include "galsim/json.hpp"
 #include "galsim/mountain.hpp"
+#include "galsim/orders.hpp"
 #include "galsim/scenario.hpp"
 #include "galsim/zones.hpp"
 
@@ -57,7 +60,7 @@ TEST_CASE("Mountain: the data loads, mirrors the validator and the sites carry t
     CHECK(p.stage1_days == 240);
     CHECK(p.stage2_days == 730);
     CHECK(p.days_per_ha[3] == Fixed::from_int(30));
-    CHECK(p.pasture[2] == Fixed::lit(0.75));
+    CHECK(p.pasture[2] == Fixed::lit(0.85));  // P985, M1b
     CHECK(m.data->clear_months == 0b110000000111);  // November to March
     CHECK(m.data->brake[food_code::kGoat] == Fixed::lit(0.2));
     CHECK(m.data->patch_name(0, 1).empty());
@@ -296,4 +299,182 @@ TEST_CASE("Mountain: the cattle keep the castro's mountain from closing; the mil
     CHECK(pasture <= Fixed::one());
     MESSAGE("castro's pasture after 3 years: " << pasture.to_double() << ", load " << m.sites()[monte].load.to_double()
                                                 << ", goats " << m.sites()[monte].goats.to_double());
+}
+
+// ---------------------------------------------------------------- M1b, the burn
+
+namespace {
+
+// Steps until the morning of day `doy` of the astronomical year `year` has been lived.
+void step_to(World& world, std::int32_t year, std::int32_t doy) {
+    while (world.date().year < year || (world.date().year == year && world.date().day_of_year < doy)) world.step_days(1);
+}
+
+std::int32_t doy_of(std::int32_t month, std::int32_t day) {  // month 1-12
+    for (std::int32_t d = 0; d < kDaysPerYear; ++d) {
+        if (month_of(d) == month - 1 && day_of_month(d) == day) return d;
+    }
+    return 0;
+}
+
+OrderRequest order_for(const World& world, std::uint32_t kind, std::uint32_t target, std::array<std::int64_t, 4> params) {
+    OrderRequest r;
+    r.day = world.days_elapsed() + 1;
+    r.kind = kind;
+    r.target = target;
+    r.params = params;
+    return r;
+}
+
+}  // namespace
+
+TEST_CASE("Mountain M1b: the shared mountain by turns, the window's burns, and saving halfway") {
+    FoundingSetup setup = founding(3);
+    World& world = *setup.world;
+    const MountainSystem& m = *setup.mountain;
+    const std::int64_t start = world.days_elapsed();
+    // The castro's first two windows: in 299 a. C. no patch has its 5 years
+    // yet; 298 a. C. is Alto do Castro's (the neighbour may burn, event 84).
+    step_to(world, from_bce(297), doy_of(1, 30));
+    CHECK(count_events(world, event_kind::kBurn, start) == 0);
+    // The winter assembly of 298 a. C. voted the custom's 114 of the braña and the collado.
+    std::size_t custom = 0;
+    for (const AssemblyDecision& d : setup.assembly->decisions()) {
+        if (d.kind == order_kind::kBurnShared && d.order == kNoOrder) {
+            ++custom;
+            CHECK(d.outcome == assembly_outcome::kPassed);
+        }
+    }
+    CHECK(custom == 2);
+    REQUIRE(m.pending().size() >= 2);
+    for (const MountainBurn& b : m.pending()) {
+        CHECK(b.origin == kOriginAssembly);
+        CHECK(b.year == from_bce(297));
+    }
+
+    // Saved on the eve of the window, loaded in another world, continued: identical.
+    const std::vector<std::byte> save = world.save();
+    WorldConfig config;
+    config.seed = 999;
+    config.start_year = from_bce(250);
+    World loaded(config);
+    const CastroSetup systems = setup_castro(loaded, 0, kDataDir);
+    REQUIRE_MESSAGE(systems, systems.error);
+    REQUIRE(loaded.load(save));
+    CHECK(loaded.state_hash() == world.state_hash());
+    world.step_days(60);
+    loaded.step_days(60);
+    CHECK(loaded.state_hash() == world.state_hash());
+    CHECK(systems.mountain->state_hash() == m.state_hash());
+
+    // The burns of the window: done, with their tender pasture and short hunting.
+    CHECK(m.burns_done() >= 1);
+    std::optional<std::int64_t> burnt_day;
+    std::uint8_t burnt_site = 0;
+    for (const Event& e : world.events().between(start, world.days_elapsed())) {
+        if (e.kind == event_kind::kBurn && mountain_value::stage_of(e.value) == kBurnt) {
+            burnt_day = e.day;
+            burnt_site = mountain_value::site_of(e.value);
+        }
+    }
+    REQUIRE(burnt_day);
+    CHECK(m.hunt_factor(burnt_site, *burnt_day + 1) == m.data().params.hunt_factor);
+    CHECK(m.hunt_factor(burnt_site, *burnt_day + m.data().params.hunt_days + 1) == Fixed::one());
+    std::int32_t count = 0;
+    for (const MountainPatch& p : m.patches()) count += p.site == burnt_site ? 1 : 0;
+    CHECK(m.wood_kept(burnt_site, *burnt_day + 1) == Fixed::one() - Fixed::from_raw(Fixed::one().raw() / count));
+    CHECK(m.wood_kept(burnt_site, *burnt_day + 2) == Fixed::one());
+    // After the window nothing of it is left waiting.
+    step_to(world, from_bce(297), doy_of(4, 2));
+    for (const MountainBurn& b : m.pending()) CHECK(b.year != from_bce(297));
+    // Tender pasture from day 20 until 30 September.
+    step_to(world, from_bce(297), doy_of(6, 1));
+    for (const MountainPatch& p : m.patches()) {
+        if (p.site != burnt_site || p.burns[0] != *burnt_day) continue;
+        const MountainParams& mp = m.data().params;
+        CHECK(m.patch_pasture(world, p, world.days_elapsed()) == mp.pasture[m.patch_stage(world, p)] * mp.burnt_pasture);
+    }
+}
+
+TEST_CASE("Mountain M1b: orders 720-722 and the proposal 114 are checked as the design says") {
+    FoundingSetup setup = founding(5);
+    World& world = *setup.world;
+    const MountainSystem& m = *setup.mountain;
+    const ZonesData& zd = m.zones()->data();
+    const std::uint8_t home = site_code(zd, "monte_del_castro");
+    const std::uint8_t brana = site_code(zd, "brana_alta");
+    const std::uint8_t collado = site_code(zd, "collado");
+    const SettlementId castro = setup.founded;
+    const auto reason = [&](OrderId id) { return world.orders().find(id)->reason; };
+    const auto status = [&](OrderId id) { return world.orders().find(id)->status; };
+
+    // The shared mountain goes through the assembly, «not this year» too (P861).
+    const OrderId shared = world.submit_order(order_for(world, order_kind::kBurn, castro, {brana, 0, kFirstGoodDay, 0}));
+    const OrderId shared_no = world.submit_order(order_for(world, order_kind::kBurn, castro, {brana, 0, kNotThisYear, 0}));
+    const OrderId bad = world.submit_order(order_for(world, order_kind::kBurn, castro, {home, 2, kFirstGoodDay, 0}));
+    const OrderId no = world.submit_order(order_for(world, order_kind::kBurn, castro, {home, 0, kNotThisYear, 0}));
+    const OrderId open_path = world.submit_order(order_for(world, order_kind::kOpenPath, castro, {home, 0, 0, 0}));
+    const PersonId someone = m.fields().front().owner;
+    const OrderId ask = world.submit_order(order_for(world, order_kind::kAskHouseField, someone, {0, 0, 0, 0}));
+    world.step_days(1);
+    CHECK(reason(shared) == order_reason::kNotPossible);
+    CHECK(reason(shared_no) == order_reason::kNotPossible);
+    CHECK(reason(bad) == order_reason::kInvalidParams);  // the castro's mountain has one patch
+    CHECK(status(no) == OrderStatus::kApplied);
+    CHECK(m.blocked(home, m.window_year(world, world.days_elapsed())));
+    CHECK(reason(open_path) == order_reason::kNotPossible);  // open at the founding
+    CHECK(reason(ask) == order_reason::kNotPossible);        // its field is open
+
+    // The 114 in Alto do Castro's year is refused (P862); in ours, voted.
+    step_to(world, from_bce(299), doy_of(12, 20));
+    OrderRequest theirs = order_for(world, order_kind::kBurnShared, castro, {collado, 0, 1, 0});
+    CHECK(setup.assembly->probe(world, theirs).reason == order_reason::kNotPossible);
+    step_to(world, from_bce(298), doy_of(12, 20));
+    OrderRequest ours = order_for(world, order_kind::kBurnShared, castro, {collado, 0, 0, 0});  // «no»
+    const AssemblyProbe probe = setup.assembly->probe(world, ours);
+    CHECK((probe.reason == order_reason::kNone || probe.reason == order_reason::kPostponed ||
+           probe.reason == order_reason::kDeclined));
+    const OrderId stop = world.submit_order(ours);
+    world.step_days(1);
+    const bool stopped = status(stop) == OrderStatus::kApplied;
+    // The player's 114 replaced the custom's vote of the collado; if it passed, the collado is stopped.
+    std::size_t custom_collado = 0;
+    for (const AssemblyDecision& d : setup.assembly->decisions()) {
+        custom_collado += d.order == kNoOrder && d.approved[0] == collado && d.day == world.days_elapsed() ? 1U : 0U;
+    }
+    CHECK(custom_collado == 0);
+    CHECK(m.blocked(collado, from_bce(297)) == stopped);
+
+    // «Tomorrow» in the window goes the day it applies, whatever the weather,
+    // unless another burn has that day (then the next).
+    step_to(world, from_bce(297), doy_of(2, 10));
+    const std::int64_t before = world.days_elapsed();
+    (void)world.submit_order(order_for(world, order_kind::kBurn, castro, {home, 0, kTomorrow, 0}));
+    world.step_days(4);
+    bool tried = false;
+    for (const Event& e : world.events().between(before + 1, before + 4)) {
+        tried = tried || (e.kind == event_kind::kBurn && mountain_value::site_of(e.value) == home &&
+                          mountain_value::origin_of(e.value) == kOriginOrder);
+    }
+    CHECK(tried);
+}
+
+TEST_CASE("Mountain M1b: the castro's mountain burnt every year loses soil on the third burn") {
+    FoundingSetup setup = founding(11);
+    World& world = *setup.world;
+    const MountainSystem& m = *setup.mountain;
+    const std::uint8_t home = site_code(m.zones()->data(), "monte_del_castro");
+    std::int32_t burns = 0;
+    for (std::int32_t bce = 299; bce >= 294 && burns < 3; --bce) {
+        step_to(world, from_bce(bce), doy_of(1, 31));
+        (void)world.submit_order(order_for(world, order_kind::kBurn, setup.founded, {home, 0, kFirstGoodDay, 0}));
+        step_to(world, from_bce(bce), doy_of(4, 1));
+        burns = m.patches()[0].burns[2] != MountainPatch::kNeverBurnt ? 3 : burns;
+    }
+    const MountainPatch& p = *std::find_if(m.patches().begin(), m.patches().end(), [&](const MountainPatch& x) { return x.site == home; });
+    REQUIRE(p.burns[2] != MountainPatch::kNeverBurnt);
+    CHECK(p.soil == 1);
+    CHECK(count_events(world, event_kind::kSoilLoss, 0) == 1);
+    const MountainParams& mp = m.data().params;
+    CHECK(m.patch_pasture(world, p, world.days_elapsed()) <= mp.pasture[m.patch_stage(world, p)] * mp.burnt_pasture - mp.soil_loss);
 }

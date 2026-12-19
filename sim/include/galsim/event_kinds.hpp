@@ -291,9 +291,12 @@ inline constexpr std::uint32_t kHerdRebuild = 75;
 inline constexpr std::uint32_t kHerdSurplus = 76;
 inline constexpr std::uint32_t kLastHerdEvent = 79;  // 77-79 reserved
 
-// The mountain that comes back (ADR 0075; monte.md §10.7). 80-89 are this line:
-// 80 the burn, 81 a fire that escapes, 84 a neighbour's burn and 85 the soil
-// lost are reserved for M1b and M1c.
+// The mountain that comes back (ADR 0075; monte.md §10.7). 80-89 are this line;
+// 81 (a fire that escapes) is reserved for M1c.
+// kBurn (M1b): a burn of the castro, done or not. subject = the house that
+// burnt (a member) or 0 for the common, object = settlement, value =
+// mountain_value::burn(node kind, site, index, result, origin, people).
+inline constexpr std::uint32_t kBurn = 80;
 // kMountainStage: a patch or a field reaches stage 2 or 3, or a path is
 // covered or closed (never the way back: the log does not flood). subject =
 // the house that has the field (its member) or 0, object = settlement, value
@@ -302,6 +305,14 @@ inline constexpr std::uint32_t kMountainStage = 82;
 // kCleared: a field cleared (subject = a member of its house) or a path
 // opened (subject 0, M1b), object = settlement, value = mountain_value::pack.
 inline constexpr std::uint32_t kCleared = 83;
+// kNeighbourBurn (M1b): the neighbour of a shared mountain burns a patch of it
+// (news; it never escapes in M1). subject 0, object = the neighbour's code in
+// vecinos.json, value = mountain_value::pack(kPatch, site, index, 0).
+inline constexpr std::uint32_t kNeighbourBurn = 84;
+// kSoilLoss (M1b): a patch on a slope burnt a third time in suelo_dias loses
+// pasture for good. subject 0, object = settlement, value =
+// mountain_value::pack(kPatch, site, index, loss in tenths: 1-3).
+inline constexpr std::uint32_t kSoilLoss = 85;
 inline constexpr std::uint32_t kLastMountainEvent = 89;
 
 // Kinds in [kTestFirst, kTestLast] are reserved for the automated tests.

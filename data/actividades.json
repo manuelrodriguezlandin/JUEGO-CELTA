@@ -782,6 +782,38 @@
       "certeza": "equilibrio",
       "documento": "docs/diseno/monte.md",
       "nota": "Rozar el tojo, la zarza y el brezo de un campo dejado antes de ararlo, con hoz o podadera (monte.md §10.4, P817; Iria en sonido.md §16.10). Solo la pone la costumbre de la casa con su campo por rozar, las mañanas libres de noviembre a marzo: sin peso en la elección libre."
+    },
+    {
+      "id": "quemar",
+      "tipo": "actividad",
+      "codigo": 17,
+      "nombre": "Quemar el monte",
+      "esfuerzo": "fuerza",
+      "edad_min": 14,
+      "tendencia": {
+        "nina": 0.2,
+        "nino": 0.4,
+        "mujer": 0.5,
+        "hombre": 1
+      },
+      "franjas": [
+        "manana",
+        "tarde"
+      ],
+      "variantes": [
+        {
+          "lugar": "pasto_monte",
+          "peso": 0
+        },
+        {
+          "lugar": "campos",
+          "peso": 0
+        }
+      ],
+      "ruido": "suave",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "La quema de un trozo de monte o de un campo cerrado (monte.md §3.6 y §10.6, M1b): por la mañana se roza la faja del lado de riesgo y por la tarde se prende y se vigila con ramas. Solo la pone el monte (la costumbre, la orden 720, la propuesta 114 o la casa con su campo), un día de la ventana de febrero y marzo: sin peso en la elección libre. Quemar el monte es [CONSENSO] (Izco et al. 2006); la ventana y la cuadrilla, elección del estudio."
     }
   ]
 }

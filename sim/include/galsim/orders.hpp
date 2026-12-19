@@ -75,6 +75,11 @@ inline constexpr std::uint32_t kLastProposal = kSolsticeFeast;
 // Reserved for C1 (ADR 0063 §3, P659): «compensar, deslindar o apartar», target
 // the conflict. It joins is_proposal (and asamblea.json) in stage 5.
 inline constexpr std::uint32_t kSettleProposal = 113;
+// The mountain, M1b (monte.md §10.6, ADR 0075): burn a patch of the mountain
+// shared with another castro. p0 site, p1 patch (0 = the one the custom
+// would take; 1-6 = that one), p2 1 burn on the first good day / 0 not this
+// year. Unlike 113 it is a proposal already (is_proposal), voted like the rest.
+inline constexpr std::uint32_t kBurnShared = 114;
 // Answers to a dilemma (p0 dilemma number, p1 option, p2 amount, p3 insist).
 inline constexpr std::uint32_t kDilemmaSpringGap = 200;   // target: the house in need
 inline constexpr std::uint32_t kDilemmaRainOnCrop = 201;  // target: the settlement
@@ -117,6 +122,12 @@ inline constexpr std::uint32_t kErrand = 710;       // target person; p0 errand,
 inline constexpr std::uint32_t kErrandRecall = 711; // target person: back at the end of today
 inline constexpr std::uint32_t kFirstZone = 700;
 inline constexpr std::uint32_t kLastZone = 719;
+// The mountain, M1b (monte.md §10.6-§10.7, ADR 0075; 723-749 left for «monte 2»).
+inline constexpr std::uint32_t kBurn = 720;           // target settlement; p0 site, p1 patch (0 = the most closed, 1-6), p2 0 the first good day / 1 tomorrow / 2 not this year
+inline constexpr std::uint32_t kAskHouseField = 721;  // target person of the house; p0 0 burn its field in the window / 1 clear it now
+inline constexpr std::uint32_t kOpenPath = 722;       // target settlement; p0 site
+inline constexpr std::uint32_t kFirstMountain = 720;
+inline constexpr std::uint32_t kLastMountain = 749;
 // The command of El común (ADR 0062; 720-749 are left to the mountain, monte.md).
 inline constexpr std::uint32_t kCommandErrand = 750;  // target person; p0 errand, p1 place code, p2 days (as 710): asked again, and commanded if the "no" can be (zones)
 inline constexpr std::uint32_t kImpose = 751;         // target: the order id of a lost proposal of this season (assembly)
@@ -157,13 +168,16 @@ constexpr bool is_zone(std::uint32_t kind) noexcept {
            kind == kErrandRecall;
 }
 constexpr bool is_command(std::uint32_t kind) noexcept { return kind == kCommandErrand || kind == kImpose; }
-constexpr bool is_proposal(std::uint32_t kind) noexcept { return kind >= kFirstProposal && kind <= kLastProposal; }
+constexpr bool is_proposal(std::uint32_t kind) noexcept {
+    return (kind >= kFirstProposal && kind <= kLastProposal) || kind == kBurnShared;
+}
+constexpr bool is_mountain(std::uint32_t kind) noexcept { return kind == kBurn || kind == kAskHouseField || kind == kOpenPath; }
 constexpr bool is_build(std::uint32_t kind) noexcept { return kind >= kFirstBuild && kind <= kLastBuild; }
 constexpr bool is_dilemma(std::uint32_t kind) noexcept { return kind >= kFirstDilemma && kind <= kLastDilemma; }
 // Kinds defined by a design contract (whether or not a system handles them yet).
 constexpr bool is_designed(std::uint32_t kind) noexcept {
     return kind == kMarker || is_proposal(kind) || is_dilemma(kind) || is_build(kind) || is_person(kind) ||
-           is_zone(kind) || is_command(kind) || kind == kStance || kind == kChase || kind == kEncounter;
+           is_zone(kind) || is_command(kind) || is_mountain(kind) || kind == kStance || kind == kChase || kind == kEncounter;
 }
 
 // Kinds in [kTestFirst, kTestLast] are reserved for the automated tests.

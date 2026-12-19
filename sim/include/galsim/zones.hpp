@@ -551,6 +551,9 @@ public:
     // organiser knows (a baby, in bed, already out, no arms...; P518), or
     // zone_code::kOk if the answer is still open (trust, the harvest).
     std::uint8_t foreseen_no(const World& world, PersonId id, std::uint8_t errand, std::uint8_t place) const;
+    // The chance a house says yes to the organiser, by its trust (si_mucho...;
+    // the field offer and the errand). Also the mountain's order 721 (M1b).
+    Fixed yes_chance(PersonId id) const noexcept;
 
     const ZonesData& data() const noexcept { return data_; }
 
@@ -583,7 +586,6 @@ private:
     };
     Answer errand_answer(const World& world, PersonId id, std::uint8_t errand, std::uint8_t place) const;
     Answer offer_answer(const World& world, PersonId id, const Zone& zone) const;
-    Fixed yes_chance(PersonId id) const noexcept;
 
     ZonesData data_;
     const AgendaSystem* agenda_ = nullptr;

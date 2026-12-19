@@ -1336,6 +1336,16 @@
       "nota": "Como labrar (monte.md §10.7): de fuerza, doblado con la hoz o la podadera; con lluvia se deja para otro día."
     },
     {
+      "id": "quemar",
+      "tipo": "dureza",
+      "valor": 0.9,
+      "lluvia": "vuelve",
+      "orballo": "vuelve",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Como acarrear (monte.md §10.7): rozar la faja y vigilar el fuego con ramas; con lluvia no prende y se vuelve a casa (M1b)."
+    },
+    {
       "id": "cabana_acabada",
       "tipo": "dormir",
       "calidad": 1.0,

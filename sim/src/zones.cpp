@@ -866,6 +866,15 @@ void ZonesSystem::on_day(World& world) {
                 }
             }
         }
+        // The mountain (M1b, §10.2, P827): the wood zones of a site burnt
+        // yesterday lose the patch's share (the unzoned stock is not touched).
+        if (mountain_ != nullptr && mountain_->enabled_for(c.id)) {
+            for (Zone& z : zones_) {
+                if (!z.open || z.settlement != c.id || z.kind != kWood) continue;
+                const Fixed kept = mountain_->wood_kept(z.site, today);
+                if (kept < Fixed::one()) z.stock = z.stock * kept;
+            }
+        }
         // The acorns of the year (P512), drawn on 1 September.
         const ZoneKind& gather = data_.kinds[kGather];
         if (gather.acorn_sites != 0 && month == 8 && day_of_month(date.day_of_year) == 1 && c.acorn_year != date.year) {
@@ -1053,6 +1062,11 @@ void ZonesSystem::on_day(World& world) {
                                                   : kind == kWood ? skill_code::kWood
                                                                   : skill_code::kBuilding;
                         got = got * skills_->yield_factor(id, skill);
+                    }
+                    // The mountain (M1b): the hunting of a burnt site is short for a while.
+                    if (kind == kHunt && mountain_ != nullptr && site_here < data_.sites.size()) {
+                        const Fixed hunt = mountain_->hunt_factor(site_here, today);
+                        if (hunt < Fixed::one()) got = got * hunt;
                     }
                     if (k.model != kNoStock) {
                         got = std::min(got, *stock);

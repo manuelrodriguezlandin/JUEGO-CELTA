@@ -263,6 +263,16 @@ private:
     // cleared again), in one line; with one path, the line of its event.
     std::string mountain_paths_line(std::uint8_t state, std::span<const std::uint8_t> sites) const;
     std::string mountain_house(PersonId owner) const;  // «la casa de Camalus»
+    // M1b, the burn: «quemar», «no-quemar», «abrir-senda», «encargo <persona>
+    // quemar|rozar» (true if it was that), the eve's line, the custom's 114
+    // in the assembly menu and the words of a 114 decision.
+    void mountain_command(const std::string& command, std::span<const std::string_view> words, std::ostream& out);
+    bool mountain_ask(std::span<const std::string_view> words, std::ostream& out);
+    std::string mountain_eve_line() const;
+    std::string mountain_assembly_lines(std::int64_t day) const;
+    std::string mountain_decision_words(const AssemblyDecision& d) const;
+    std::optional<std::uint8_t> mountain_site(std::string_view word) const;
+    std::string mountain_patch_place(std::uint8_t site, std::uint8_t index) const;  // «el trozo de arriba del collado»
     // The acorns (P512): «Bellota en el almacén: unas N semanas» from October
     // to March, and the words of the year's factor (kAcornYear).
     std::string acorn_bar() const;

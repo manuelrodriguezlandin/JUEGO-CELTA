@@ -1,7 +1,7 @@
 #pragma once
 
-// The mountain that comes back, stage M1a (design monte.md §10, P810-P830;
-// decisions 0057 §4 and 0060; ADR 0075).
+// The mountain that comes back, stages M1a and M1b (design monte.md §10,
+// P810-P830, P860-P867; decisions 0057 §4 and 0060; ADR 0075).
 //
 // Every piece of the castro's land that people stop working closes, slowly:
 // a field left gets brambles (stage 1), gorse (stage 2) and closed scrub
@@ -41,11 +41,32 @@
 // milk from April to August (pasture_factor). Paths: open, narrow, covered or
 // closed, x senda_factor on the walk of the zones (path_minutes).
 //
+// The burn (M1b, §10.6): in the window (quema_mes_desde-hasta) a patch of
+// mountain or a closed field is burnt in one day: the firebreak in the
+// morning, the fire in the afternoon («quemar»). At the end of each day D the
+// mountain decides whether tomorrow burns what is pending, with what is known
+// on D: «the first good day» (tomorrow without wind, today dry for
+// dias_secos_min days, no drought, tomorrow no feast) or «tomorrow» (whatever
+// the weather). At the end of the day of the burn it catches unless it rained
+// in the morning or the afternoon or the eve was not dry enough, and with
+// fewer than gente_min in the afternoon it is put off. What is pending comes
+// from the custom (the common patch, the field of a house, the shared
+// mountain by turns with the neighbour through the winter assembly's 114),
+// the orders 720 and 721 and the proposal 114. What it leaves: the patch at
+// 0, tender pasture (x pasto_quemado from pasto_desde_dia to 30 September),
+// half the hunting for caza_dias, the wood zones of the site lose the
+// patch's share, a field burnt needs campo_monte_reabrir of its clearing,
+// and the third burn in suelo_dias of a patch on a slope loses soil for good.
+// The fire that escapes is M1c.
+//
 // Who writes what: nobody writes in another system. The zones read the paths
 // of yesterday (path_minutes); the agenda the clearing jobs of yesterday; the
 // food the open part, the first harvest and the pasture factor of yesterday.
 // The mountain reads today's plan, the zones' site days, the food's harvests
-// and herd, after everyone (it is registered the last).
+// and herd, after everyone (it is registered the last). M1b: the agenda reads
+// the burn of today (burn_job) and the clearing of fields and paths
+// (clear_jobs); the zones the hunting and the wood of a burnt site; the
+// assembly whether a 114 can be voted and the custom's patch (custom_shared).
 //
 // Off and stateless until enabled (FoundingOptions::mountain): worlds without
 // the mountain keep their hashes. Determinism: integers and Fixed; the
@@ -63,6 +84,8 @@
 #include "galsim/fixed.hpp"
 #include "galsim/food.hpp"
 #include "galsim/json.hpp"
+#include "galsim/orders.hpp"
+#include "galsim/weather.hpp"
 #include "galsim/world.hpp"
 #include "galsim/zones.hpp"
 
@@ -94,6 +117,23 @@ inline constexpr std::uint8_t kClosed = 3;
 inline constexpr std::uint8_t kNoBrake = 0;
 inline constexpr std::uint8_t kBrakeStage1 = 1;  // goats and horses: no further than stage 1
 inline constexpr std::uint8_t kBrakeStage2 = 2;  // cattle: no further than stage 2
+// Where a burn comes from (event 80; never renumber).
+inline constexpr std::uint8_t kOriginOrder = 1;      // order 720
+inline constexpr std::uint8_t kOriginAssembly = 2;   // proposal 114 (the player's or the custom's)
+inline constexpr std::uint8_t kOriginCustom = 3;     // the custom of the common patch
+inline constexpr std::uint8_t kOriginHouse = 4;      // the custom of a house with its field
+inline constexpr std::uint8_t kOriginAsked = 5;      // order 721
+inline constexpr std::uint8_t kOriginNeighbour = 6;  // the neighbour of a shared mountain (event 84)
+// What a burn did (event 80; never renumber).
+inline constexpr std::uint8_t kBurnt = 1;       // burnt
+inline constexpr std::uint8_t kNoCatch = 2;     // it rained, or the mountain was wet: it did not catch
+inline constexpr std::uint8_t kWindowOver = 3;  // the window ended without a good day
+inline constexpr std::uint8_t kNoCrew = 4;      // fewer than gente_min: put off
+// When a pending burn goes (order 720 p2).
+inline constexpr std::uint8_t kFirstGoodDay = 0;
+inline constexpr std::uint8_t kTomorrow = 1;
+inline constexpr std::uint8_t kNotThisYear = 2;
+inline constexpr std::uint8_t kMostClosed = 0xFF;  // a patch to pick when it burns
 // The species of especie_monte (twin of MOUNTAIN_SPECIES in tools/validar_datos.py):
 // the four of the food in food_code order, and the horse (no species in the core yet).
 inline constexpr std::array<std::string_view, 5> kSpeciesIds = {"vacuno", "ovino", "caprino", "porcino", "caballo"};
@@ -109,6 +149,14 @@ constexpr std::uint8_t kind_of(std::int64_t v) noexcept { return static_cast<std
 constexpr std::uint8_t site_of(std::int64_t v) noexcept { return static_cast<std::uint8_t>((v >> 8) & 0xFF); }
 constexpr std::uint8_t index_of(std::int64_t v) noexcept { return static_cast<std::uint8_t>((v >> 16) & 0xFF); }
 constexpr std::uint8_t stage_of(std::int64_t v) noexcept { return static_cast<std::uint8_t>((v >> 24) & 0xFF); }
+// Event 80: the node and the result (pack, stage = result), where it came from and the people.
+constexpr std::int64_t burn(std::uint8_t kind, std::uint8_t site, std::uint8_t index, std::uint8_t result,
+                            std::uint8_t origin, std::uint8_t people) noexcept {
+    return pack(kind, site, index, result) | static_cast<std::int64_t>(origin) << 32 |
+           static_cast<std::int64_t>(people) << 40;
+}
+constexpr std::uint8_t origin_of(std::int64_t v) noexcept { return static_cast<std::uint8_t>((v >> 32) & 0xFF); }
+constexpr std::uint8_t people_of(std::int64_t v) noexcept { return static_cast<std::uint8_t>((v >> 40) & 0xFF); }
 }  // namespace mountain_value
 
 // Named parameters ("parametro"; kParameters in mountain.cpp, MOUNTAIN_PARAMETERS in tools/validar_datos.py).
@@ -136,6 +184,30 @@ struct MountainParams {
     std::int32_t path_closed_days = 1095;
     Fixed path_wood_factor;        // senda_bosque_factor
     std::array<Fixed, 4> path_factor{};  // by path state (open = 1)
+    // M1b, the burn (§10.6-§10.7)
+    std::int32_t burn_month_from = 2;  // quema_mes_desde (1-12)
+    std::int32_t burn_month_to = 3;    // quema_mes_hasta
+    std::int32_t dry_days_min = 2;     // dias_secos_min
+    std::int32_t drought_days = 10;    // sequia_dias
+    std::int32_t crew_min = 2;         // gente_min
+    std::int32_t crew_good = 6;        // gente_buena
+    std::int32_t crew_max = 8;         // gente_max
+    std::int32_t crew_house = 6;       // gente_casa
+    Fixed burnt_pasture;               // pasto_quemado
+    std::int32_t pasture_from_day = 20;
+    std::int32_t pasture_until_month = 9;  // 1-12
+    std::int32_t pasture_until_day = 30;
+    Fixed hunt_factor;                 // caza_factor
+    std::int32_t hunt_days = 60;
+    Fixed field_reopen;                // campo_monte_reabrir
+    std::int32_t soil_burns = 3;       // suelo_quemas (2-3)
+    std::int32_t soil_days = 3650;
+    Fixed soil_loss;                   // suelo_perdida
+    Fixed soil_cap;                    // suelo_tope
+    std::int32_t custom_years_min = 5; // costumbre_anios_min
+    Fixed neighbour_burn;              // vecino_quema_prob
+    Fixed path_days_10min;             // senda_jornadas_10min
+    std::int32_t clearers_order = 3;   // rozadores_orden
 };
 
 class MountainData {
@@ -176,6 +248,11 @@ struct MountainPatch {
     std::uint8_t index = 0;
     std::uint8_t count = 1;   // patches of its site
     std::int32_t days = 0;    // days without work
+    // M1b: the days of its last three burns (the latest first; kNeverBurnt if
+    // none) and the soil it lost (losses of suelo_perdida, up to suelo_tope).
+    static constexpr std::int64_t kNeverBurnt = INT64_MIN / 4;
+    std::array<std::int64_t, 3> burns{kNeverBurnt, kNeverBurnt, kNeverBurnt};
+    std::uint8_t soil = 0;
     friend bool operator==(const MountainPatch&, const MountainPatch&) = default;
 };
 
@@ -191,6 +268,10 @@ struct MountainField {
     // the first sowing). -1: free, or taken before the save had it (no grace).
     std::int64_t taken_day = -1;
     std::uint8_t taken_stage = 0;
+    // M1b: burnt to open it (campo de monte: its clearing x campo_monte_reabrir)
+    // and «rozar ya» (order 721 p0 1: rozadores_orden, also in the afternoon).
+    bool burnt = false;
+    bool rush = false;
     friend bool operator==(const MountainField&, const MountainField&) = default;
 };
 
@@ -199,6 +280,9 @@ struct MountainPath {
     std::int64_t last_walked = 0;  // world day
     std::uint8_t this_month = 0;   // days walked this month (capped at 255)
     std::uint8_t last_month = 0;
+    // Order 722 (M1b): the jornadas to open it and those done (0: no order).
+    Fixed open_need;
+    Fixed open_done;
     friend bool operator==(const MountainPath&, const MountainPath&) = default;
 };
 
@@ -217,6 +301,21 @@ struct MountainSite {
     friend bool operator==(const MountainSite&, const MountainSite&) = default;
 };
 
+// A burn waiting for its day (M1b). Patches: `index` is the patch's index in
+// its site or kMostClosed; fields: `index` is the index into fields().
+struct MountainBurn {
+    std::uint8_t kind = mountain_code::kPatch;  // kPatch or kField
+    std::uint8_t site = 0;
+    std::uint8_t index = mountain_code::kMostClosed;
+    std::uint8_t when = mountain_code::kFirstGoodDay;
+    std::uint8_t origin = mountain_code::kOriginCustom;
+    std::int32_t year = 0;      // astronomical year of its window
+    PersonId house = kNobody;   // the field's house (a member), or 0 for the common
+    friend bool operator==(const MountainBurn&, const MountainBurn&) = default;
+};
+
+class AssemblySystem;
+
 class MountainSystem final : public System {
 public:
     // All owned by the same world; `zones` and `agenda` may not be null (the
@@ -226,6 +325,11 @@ public:
 
     std::string_view name() const noexcept override { return "mountain"; }
     void on_day(World& world) override;
+    // Orders 720-722 (El común; Una vida vetoes them).
+    OrderResult on_order(World& world, const Order& order) override;
+    // The assembly of the same world (may be null): the proposals 114 voted
+    // at the winter assembly, read the same day (it runs before).
+    void set_assembly(const AssemblySystem* assembly) noexcept { assembly_ = assembly; }
     bool has_state() const noexcept override { return enabled_; }
 
     // Switches the mountain on for `settlement` (the player's castro, with the
@@ -247,9 +351,24 @@ public:
         std::uint8_t place = 0;    // agenda place of the field
         std::uint8_t field = 0;    // index into fields()
         std::uint8_t people = 0;   // at most this many of the house
+        bool afternoon = false;    // also in the afternoon («rozar ya», 721)
+        bool path = false;         // a path to open (722): `field` is the site, people of the castro
     };
-    // The fields to clear in `month` (0 = January), in field order.
+    // The fields to clear in `month` (0 = January), in field order, then the
+    // paths to open (order 722; `path`, field = the site). A field with «rozar
+    // ya» (721) in any month, with rozadores_orden and also in the afternoon.
     void clear_jobs(std::int32_t month, std::vector<ClearJob>& out) const;
+    // The burn of `today` (decided at the end of yesterday, or by an order
+    // 720 «tomorrow» applied today), if it needs people: the agenda sends up
+    // to `people` adults (of the house and its kin for a field) to «quemar»
+    // in the morning (the firebreak) and the afternoon (the fire).
+    struct BurnJob {
+        std::uint8_t place = 0;    // agenda place of the site
+        std::uint8_t site = 0;
+        std::uint8_t people = 0;
+        PersonId house = kNobody;  // the field's house (a member), or 0: the houses with most free arms
+    };
+    std::optional<BurnJob> burn_job(std::int64_t today) const noexcept;
     // ---- read by the food (yesterday's state)
     // The part of the house's field that is open (1 without a field or off).
     Fixed field_open_share(SettlementId settlement, std::span<const PersonId> members) const noexcept;
@@ -263,6 +382,19 @@ public:
     Fixed harvest_factor(SettlementId settlement, std::span<const PersonId> members) const noexcept;
     // The castro's pasture: multiplies the milk (1 off).
     Fixed pasture_factor(SettlementId settlement) const noexcept;
+    // ---- read by the zones (M1b; yesterday's burns)
+    // The hunting of a site: caza_factor the caza_dias after a burn, else 1.
+    Fixed hunt_factor(std::uint8_t site, std::int64_t today) const noexcept;
+    // What the wood zones of a site keep the day after one of its patches
+    // burnt (1 - 1/patches of the site), else 1.
+    Fixed wood_kept(std::uint8_t site, std::int64_t today) const noexcept;
+    // ---- read by the assembly (M1b)
+    // Whether a 114 for `site` (shared), `patch` (0 = the custom's, 1-n) can
+    // be voted on `day`: kNone, or the order_reason (not our turn: kNotPossible).
+    std::uint32_t proposal_reason(const World& world, std::int64_t day, std::int64_t site, std::int64_t patch) const;
+    // The patch (index in the site) the custom would burn on the shared
+    // `site` in the window after `day`, if that window is our turn.
+    std::optional<std::uint8_t> custom_shared(const World& world, std::int64_t day, std::uint8_t site) const;
 
     // ---- views (the text, the criteria)
     std::span<const MountainPatch> patches() const noexcept { return patches_; }
@@ -280,6 +412,34 @@ public:
     Fixed site_pasture(const World& world, std::uint8_t site) const;
     // The field a person's house has (its index into fields()), if any.
     std::optional<std::size_t> field_of(PersonId member) const noexcept;
+    // M1b: the burns waiting, the one of a day (if decided) and the sites
+    // whose custom burn was stopped for a window (order 720 p2 2, a 114 «no»).
+    std::span<const MountainBurn> pending() const noexcept { return pending_; }
+    std::optional<MountainBurn> scheduled(std::int64_t day) const noexcept;
+    bool blocked(std::uint8_t site, std::int32_t year) const noexcept;
+    // The window of a day: its year if the day is in or before this year's
+    // window, else next year's; and whether a day of the year is in it.
+    std::int32_t window_year(const World& world, std::int64_t day) const noexcept;
+    bool in_window(std::int32_t day_of_year) const noexcept;
+    // Whether the window of `year` is the castro's turn on the shared mountain
+    // (even astronomical years; the neighbour's, odd).
+    static bool ours(std::int32_t year) noexcept { return ((year % 2) + 2) % 2 == 0; }
+    // Pasture of a patch on a day (pasto_etapa, the tender pasture and the soil).
+    Fixed patch_pasture(const World& world, const MountainPatch& p, std::int64_t day) const;
+    // Whether a patch is a candidate of the custom (stage 2 or more, grazed in
+    // the last year, custom_years_min since its last burn).
+    bool custom_candidate(const World& world, std::size_t patch, std::int64_t day) const;
+    // Days since a patch was last burnt (or since its site's anios_sin_trabajo
+    // before the founding, if never).
+    std::int64_t since_burn(const MountainPatch& p, std::int64_t day) const noexcept;
+    // The weather the burn reads (`days_ahead` 0 today, 1 tomorrow; cached, derived).
+    const DayWeather& weather_on(const World& world, std::int64_t days_ahead) const;
+    // Whether a day of the year is a feast of the agenda (no burning).
+    bool feast_on(std::int32_t day_of_year) const noexcept;
+    // Burns done since enabled (MV9; the neighbour's are not counted).
+    std::int64_t burns_done() const noexcept { return burns_done_; }
+    // Test hook (the criteria only): every crew of a common burn asks for this many (0 = gente_buena).
+    void set_crew_for_test(std::int32_t people) noexcept { crew_test_ = people; }
     // Jornadas cleared since enabled (fields; MV7) and the half days spent.
     Fixed cleared_total() const noexcept { return cleared_total_; }
     std::int64_t clear_slots() const noexcept { return clear_slots_; }
@@ -304,6 +464,19 @@ private:
     std::optional<std::size_t> best_free(const World& world, std::optional<std::uint8_t> site) const;
     void keep_owners(World& world);
     void monthly(World& world);
+    // M1b
+    void derive_burnt();
+    void burn_patch(World& world, std::size_t patch, std::int64_t day);
+    std::optional<std::size_t> most_closed(const World& world, std::uint8_t site, bool custom, std::int64_t day) const;
+    std::optional<std::size_t> patch_at(std::uint8_t site, std::uint8_t index) const noexcept;
+    bool good_tomorrow(const World& world) const;
+    void add_pending(MountainBurn burn);
+    void custom_window(World& world, std::int32_t year);
+    void read_assembly(World& world);
+    void resolve(World& world);
+    void decide(World& world);
+    void record_burn(World& world, const MountainBurn& b, std::uint8_t result, std::int32_t people);
+    std::int32_t crew_count(std::int64_t today) const;
 
     MountainData data_;
     const ZonesSystem* zones_ = nullptr;
@@ -311,7 +484,9 @@ private:
     const FoodSystem* food_ = nullptr;
     const NeedsSystem* needs_ = nullptr;
     const DemographySystem* demography_ = nullptr;
+    const AssemblySystem* assembly_ = nullptr;
     std::uint8_t clear_activity_ = 0xFF;  // "rozar"
+    std::uint8_t burn_activity_ = 0xFF;   // "quemar" (M1b)
     std::uint8_t wood_place_ = 0xFF;      // "bosque"
     bool enabled_ = false;
     SettlementId settlement_ = kNoSettlement;
@@ -321,6 +496,23 @@ private:
     Fixed cleared_total_;
     std::int64_t clear_slots_ = 0;
     std::int32_t october_doy_ = 0;  // day of the year of 1 October (derived)
+    std::int32_t window_from_ = 0;  // M1b: first and last day of the year of the window, the end of the tender pasture (derived)
+    std::int32_t window_to_ = 0;
+    std::int32_t pasture_until_ = 0;
+    std::int32_t winter_doy_ = 0;   // the winter assembly (first day of winter; derived)
+    // M1b, saved: what waits for its day, the burn decided for a day (the
+    // castro's and the neighbour's), the sites stopped for a window, the burns done.
+    std::vector<MountainBurn> pending_;
+    std::optional<MountainBurn> next_;            // the castro's burn of next_day_ (a patch's index resolved)
+    std::optional<MountainBurn> neighbour_next_;  // the neighbour's of next_day_
+    std::int64_t next_day_ = -1;
+    std::int32_t next_dry_ = 0;                   // the eve's dry run
+    std::vector<std::pair<std::uint8_t, std::int32_t>> blocks_;  // (site, window year)
+    std::int64_t burns_done_ = 0;
+    std::int32_t crew_test_ = 0;  // test hook, not saved
+    std::vector<std::int64_t> site_burnt_;  // derived: the last burn of each site
+    mutable DailyWeather today_weather_;   // derived caches
+    mutable DailyWeather ahead_weather_;
     std::uint16_t grazed_ = 0;  // bit m: month m of the last 12 had the herd out (the mean of the loads)
     std::vector<MountainPatch> patches_;  // data order: by site, then index
     std::vector<MountainField> fields_;
