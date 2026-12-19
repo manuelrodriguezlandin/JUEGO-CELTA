@@ -428,7 +428,7 @@ Reparto orientativo de las jornadas totales del catálogo (§4.4) entre las tare
 |---|---|
 | **De su casa** | Es de todos: no hay cuenta (P67). Lo que hace se ve en su casa y en su fama |
 | **Común** (muralla, foso, cercado, fosas) | Cada jornada cuenta para la **parte de su casa** (0018 §5). Lo que pase de esa parte es **servicio al castro**: da prestigio a la persona y a su casa (`cooperacion-y-conflicto.md` §7, el prestigio por servicio, [RECONSTRUCCIÓN]), pero no crea deudas con nadie |
-| **De otra casa** | Es una jornada de *roga*: la otra casa le debe una jornada a la suya, con la cuenta guardada, y le da de comer ese día (P67; 0018 §6) |
+| **De otra casa** | Es una jornada de *roga*: la otra casa le debe una jornada a la suya, con la cuenta guardada, y le da de comer ese día (P67; 0018 §6). Encargo para programar, en §14 (P1103–P1120) |
 
 - **El mérito sale de lo que se ve** (P17): el tramo que aguanta los temporales, la cubierta sin goteras. También al revés: si un tramo suyo se cae, la gente lo recuerda («ese lo levantó él con prisa») y baja algo su opinión.
 - **Cuándo se nota el mérito:** al acabar la obra (el banquete de la obra común, §4.3) se nombra a los que más pusieron; es un momento de reconocimiento, no una puntuación.
@@ -536,3 +536,234 @@ Con la 28b (ADR 0059) el montón de piedra y barro de las zonas ya se gasta en l
 5. Defensas (parapeto y muralla) cuando entren en la construcción.
 
 Cada una es diseño y datos nuevos (`construccion.json`, tareas, plantillas) y pasa por Iria. Métrica: con las obras de piedra, horas ahorradas con montón frente a sin montón, 10–25 % en una casa con zócalo.
+
+## 14. Encargo para Antía: la ayuda de otras casas en la obra (la *roga*) (Roi, 19-12-2026; P1103–P1120; sin medir)
+
+**Orden:** a la cola de la construcción (P965), **después de la E2** de la economía (`economia.md` §16), porque comparte con ella el lazo entre casas, la lista `deudas` y las órdenes 902 y 906. **Rumbo: nada de aquí lo cambia,** así que no hay pregunta para el director: la ayuda mutua con la cuenta guardada está decidida (0018 §6, opción c), su forma en la obra también (P67, P145 en §7.6) y el mando con prestigio (0054 §2, ADR 0062). Todo es **provisional** (0020 §2) y **sin medir**: lo mide Antía con §14.10 y, si algo no cumple, mueve lo que dice §14.11 antes de tocar reglas. Lo marcado **[→ IRIA]** lo revisa Iria antes de integrar (§14.13). Va aquí y no en un §17 de `economia.md` porque lo que se mueve son **jornadas en una obra**: lo cuenta la construcción, lo reparte la agenda y la comida solo pone el plato.
+
+**La idea de fondo:** hoy una casa con pocos brazos levanta su cabaña sola, salvo que esté sin techo y tenga parientes cerca (P310). Con la *roga*, **pedir ayuda tiene precio**: los que vienen comen de tu casa ese día y luego te tocará ir a su obra cuando te llamen, día por día. La decisión del jugador no es mover gente como fichas: es **pedir, a quién y cuánto deber**, y en Una vida, **ir o no ir** cuando te llaman, sabiendo que la casa que no devuelve se queda sola la próxima vez.
+
+### 14.1 Qué es en el juego y qué no (P1103)
+
+- **Es:** gente de otra casa del castro que trabaja en la obra de **una casa** (su cabaña nueva, su abrigo o la reparación de su cubierta) **porque esa casa se lo pidió**. Cada franja trabajada se apunta: la casa de la obra **debe** esas franjas a la casa que vino, y **les da de comer ese día** (García Ramos 1909: «tienen que concurrir á la roga tantas personas cuantas facilitó el vecino», *emparzar*; «de cuenta del que recibe el servicio es la manutención de los rogados»; `cooperacion-y-conflicto.md` §3.1; analogía [RECONSTRUCCIÓN]).
+- **La unidad:** la **franja** de obra (mañana o tarde), la que ya reparte la construcción. **Una jornada son dos franjas.** La cuenta es exacta en franjas; el organizador la ve en jornadas y medias, y la gente en días («nos deben tres días», «medio día»). Es «reciprocidad de número»: cuenta quién vino y cuánto rato, **no** lo que rindió (un aprendiz y una maestra deben lo mismo).
+- **No es:**
+  - la **obra común** (parapeto, foso, cercado): allí cada casa pone su parte (0018 §5, etapa 1b) y lo que pase de su parte es servicio al castro (§7.6), sin deuda con nadie;
+  - la **ayuda de la familia sin pedirla** de hoy (P310: los parientes de una casa sin techo van solos a su cabaña): se queda igual y **sin cuenta**; es el favor de la familia (§14.4);
+  - el **campo**: García Ramos habla sobre todo de siembra, siega y malla, pero hoy la siega no depende de cuántos brazos hay (es de calendario), así que la *roga* del campo no cambiaría nada. **Entra cuando la siega dependa de los brazos** (P1119); la cuenta será la misma;
+  - la **comida prestada** (E2): otra cuenta, en kcal, con su plazo (§14.6). Una no se paga con la otra.
+
+### 14.2 Quién pide y cuándo (P1104)
+
+**Una vez por semana**, el día del castro con `día % 7 == 3` (la E2 usa el 0: no caen el mismo día), solo con las casas de ese castro:
+- Una casa **pide** si tiene una **obra de casa abierta y con tarea posible** (cabaña, abrigo o reparación; prioridad urgente o normal, no «cuando haya tiempo») **y va tarde**: lo que le falta de horas, al ritmo de sus dos últimas semanas (horas de su gente en esa obra / 2; si no hay historia, sus adultos × `roga_horas_adulto_semana`, 14), **no acaba antes de la fecha** × `roga_margen` (0,8). La fecha es el **31 de octubre** para la cabaña y el abrigo (la de K1: techo antes del invierno) y el fin de los meses de reparación para la reparación. **Sin techo pasado el 1 de octubre, pide siempre** (si le falta algo).
+- **No pide** si su comida está en rojo exacto de E1 (no llega a la siega): dar de comer a los que vienen le saldría caro (le queda la familia de P310). Tampoco si ya debe más de `roga_deuda_max` (20 jornadas, 40 franjas) a todas las casas juntas, ni en los meses en que nadie presta (§14.3).
+- **Cuánto pide:** lo que le falta para llegar a la fecha, en franjas, **como mucho `roga_max_jornadas_semana` (6 jornadas, 12 franjas) por semana**. Lo pedido vale para los **7 días siguientes** (el «trato de la semana»); lo que no se llegó a trabajar no cuenta ni se debe.
+- **Quién lo decide:** quien encabeza la casa (0012 §3), con la regla. Lo dice en la asamblea si coincide (sin votarse); no hace falta asamblea.
+
+### 14.3 A quién pide, quién dice sí y por qué (P1105–P1106)
+
+**A quién y en qué orden (P1105).** Como mucho a `roga_casas` (3) casas por semana, por este orden:
+1. las casas que **le deben franjas** (vienen a devolver, §14.5), primero la que más debe;
+2. las de **lazo de grado 1** (padres, hijos, hermanos de quien encabeza o de su pareja: la función de la asamblea, suma ≤ 2, la misma de E2);
+3. las de **grado 2** (hasta primos, suma ≤ 4, o con una deuda devuelta, de comida o de jornadas, en los últimos 3 años: **el mismo lazo de E2**, P1066, ampliado);
+4. **sin lazo**: la *roga* es de vecinos, no solo de parientes.
+Dentro de cada grupo, la que tiene **más adultos libres** esa semana; si empatan, la de menor número.
+
+**Cuánto puede dar cada casa:** `roga_franjas_por_adulto` (2: una jornada) por semana por cada adulto de `edad_trabajo` a 60 años que no esté en cama ni sea madre de un lactante, **como mucho lo pedido**. Sin nadie así, dice «no» con el motivo «no tienen brazos».
+
+**Quién dice sí (P1106).** Cada casa pedida dice sí con probabilidad (flujo nuevo **`ROGA`**: casa pedida, casa que pide, día):
+
+| Situación | Sí |
+|---|---|
+| **Le debe franjas** a la que pide | `roga_si_debe` 0,95 (es devolver) |
+| Grado 1 | `roga_si_grado1` 0,9 |
+| Grado 2 | `roga_si_grado2` 0,7 |
+| Sin lazo | `roga_si_sin_lazo` 0,5 |
+
+y se multiplica por:
+- ×1,1 si quien encabeza es **generosa** y ×0,8 si es **celosa** (el carácter de la asamblea; los mismos cortes que E2);
+- ×`roga_si_con_vencida` (0,3) si **la que pide** tiene una deuda vencida, de comida o de jornadas, **con cualquier casa** («se comenta»); **0** si la tiene con **esta** casa;
+- **0** si entre las dos hay un **conflicto de dentro abierto** (la misma consulta que usa la escalera de «se va»);
+- **0** si la pedida tiene **su propia obra de casa yendo tarde** (§14.2) o ya va a otra *roga* esa semana: motivo «están con lo suyo».
+
+Las negativas llevan su **motivo** (suceso 110): «no tienen brazos», «están con lo suyo», «dijo que no», «les debéis», «hay pleito», «ya van a otra». Si una sola casa no llega a lo pedido, se pide a la siguiente hasta `roga_casas`.
+
+**Cuándo no presta nadie:** en las franjas de **siega y trilla** y en las de campo de la **ventana de siembra** (`ventana_siembra_dias` de la norma 100) nadie va a otra obra: la *roga* solo usa franjas **que la norma 100 podría mover** y que no sean de campo en esa ventana (una sola lista, la de `construccion.json`). Así no le cuesta siembra a nadie (K4).
+
+### 14.4 Quién va, qué se cuenta y la comida (P1107–P1109)
+
+**Quién va (P1107).** Un trato de la semana es «la casa B pone hasta N franjas en la obra de A». **La agenda** lo lee al empezar el día (`roga_jobs(hoy)` de la construcción, como `plan_view`) y pone en `construir`, en la `croa`, a gente de B: adultos libres (§14.3) cuya franja era de las que se pueden mover, **como mucho `roga_personas_dia` (2) personas de B al día**, primero quien más sabe de construcción (la habilidad), hasta llenar lo que queda del trato. Los niños pequeños siguen con alguien (P505, `mind_children` va después). **La construcción**, al repartir tareas, pone primero a esa gente en una tarea de **la obra de A** (como la llevada con su promesa, P1051) y **cuenta las franjas de verdad** (`task_of` en esa obra). Si esa mañana la obra no tiene tarea posible (falta material, llueve sobre el barro), esa franja no cuenta ni se debe: la gente pierde la franja como hoy (K5).
+
+**Qué se cuenta (P1108).** Cada franja trabajada en la obra de otra casa cae en **una** de estas cuentas, por este orden:
+1. **Devolver:** si la casa de quien trabaja **debe** franjas a la de la obra, resta de esa deuda (§14.5). Vale **sea cual sea la razón por la que fue** (un trato, la ayuda sin pedir de P310, la promesa de Una vida de P1051 o la orden 415).
+2. **Sin cuenta:** si no debe nada y fue **sin que se lo pidieran** (P310, P1051, la 415), es un favor: no crea deuda (lo deja el agradecimiento, §14.8). Si fue con un trato y la casa de la obra es **de grado 1** (reciprocidad entre familia cercana, Sahlins 1972, analogía [RECONSTRUCCIÓN]; idea de Iria en `economia.md` §16.13), tampoco: se anota como «ayuda de la familia» para el texto, sin deuda. El saldo del año entre familia que pedía P67 («más de 15 jornadas descompensa») **se aparca** (P1120): no hay opinión entre casas donde guardarlo y el jugador no lo vería; vuelve si M2b trae las quejas. La ayuda de **gente de otro castro** (la cuarta fila de P67) va con los vecinos y el trato de la E4.
+3. **Sin devolver por ley:** si la casa de la obra **no tiene a nadie** de `edad_trabajo` a 60 años que pueda trabajar (viuda vieja, huérfanos, enfermos), la ayuda es **sin devolver** (la ayuda caritativa de García Ramos §II, que allí eran precisamente jornadas; 0018 §6; es P1074 de la E2 llevado a jornadas).
+4. **Roga:** en todo lo demás, la casa de la obra **debe** esas franjas a la casa de quien trabajó.
+
+La deuda es **neta entre dos casas**: si A debe 6 franjas a B y luego gente de A trabaja 4 en la obra de B, A debe 2. Nunca hay deuda en los dos sentidos a la vez.
+
+**La comida (P1109).** Quien trabaja al menos una franja en la obra de otra casa **come al mediodía en esa casa**: la parte de su comida de ese día que corresponde a la comida del mediodía (la misma división en dos comidas que usa `ate_pct`) **sale de la casa de la obra y no de la suya**. La comida lo lee de la construcción a la mañana siguiente (`roga_meals()` del último día procesado, derivado) y lo mueve de una parte a otra, como P118: **el libro del castro no cambia**. Vale para los cuatro casos de arriba (también el favor y la familia: quien recibe da de comer, siempre; P67). Si la casa de la obra no tiene comida, la pone de lo que tenga; si no tiene nada, el ayudante come en su casa como siempre y no pasa nada más (no hay «no nos dieron de comer» en esta etapa).
+
+### 14.5 Devolver, no devolver y perdonar (P1110–P1111)
+
+**Devolver (P1110).** Se devuelve **cuando te llaman**: la casa a la que se debe pide *roga* (§14.2) y pide **primero** a las que le deben (§14.3); el trato con la que debe es, como poco, lo que debe (hasta el tope de la semana), y va con 0,95. Cualquier franja en su obra también resta (§14.4, 1). No hay plazo de un año como en la comida: **la deuda de jornadas espera a que la otra casa tenga obra** (así era: se *emparza* cuando el otro te necesita).
+
+**No devolver pudiendo (P1111).** Cuando una casa que **debe** dice «no» con el motivo «dijo que no» (tenía brazos y no estaba con lo suyo) o llega a menos de la mitad de lo que podía poner esa semana, la deuda queda **vencida** (suceso 113, «pudo y no fue»):
+- **para pedir:** la vencida pesa ×0,3 cuando esa casa pida *roga* o comida a cualquiera, y 0 con la casa a la que debe, **hasta que la pague** (la misma marca para la E2: `has_overdue(casa)` lee las dos cuentas);
+- **con los conflictos encendidos:** un **conflicto de dentro de causa «trabajo» (2)**, de peso 1, o 2 si lo vencido pasa de 10 jornadas, entre las dos casas, abierto a la mañana siguiente del aviso (los conflictos lo leen del registro de ayer, como el fuego y la deuda de comida);
+- **si el trato fue un encargo tuyo** (410 u 411): la casa a la que se debe pierde **2 de confianza en ti** con la causa 12 de la E2, que pasa a llamarse «lo que pediste que dieran no ha vuelto» (una sola causa para comida y jornadas; el objeto del suceso es la orden);
+- una vencida sigue viva hasta que se paga o se perdona; se paga como cualquier deuda (cuando la otra casa vuelve a llamar, o yendo sin que te llamen).
+
+**Nunca pudo (P1111).** Si en cada llamada la que debe no tenía brazos (motivo «no tienen brazos»), no vence nunca; a los `roga_perdon_anios` (2) años desde la primera llamada sin brazos se **perdona** (suceso 114, «no pudo»): a quien no puede no se le pide (García Ramos §II).
+
+**Olvido.** Una deuda que nadie ha llamado en `roga_olvido_anios` (5) años se deja (suceso 114, «se dejó»): las cabañas duran entre 10 y 20 años y una deuda de hace cinco ya no la recuerda nadie con exactitud. **Propuesta**, [→ IRIA].
+
+**Quién debe cuando cambia la casa.** Como la deuda de comida de E2 (P1071): va con quien encabeza la casa ese día y pasa a quien herede su parte; si de la casa no queda nadie en el castro, se deja (114, «no queda nadie»); si falta quien dio, la cobra su heredero. Cuando dos casas provisionales se juntan (una boda), las deudas de las dos pasan a la nueva y se netean entre ellas.
+
+### 14.6 Cómo encaja con la ayuda y la deuda de comida de la E2 (P1112)
+
+Que no se pisen ni se dupliquen:
+
+| Pieza | Comida (E2, `economia.md` §16.4) | Jornadas (esta sección) | Una sola definición |
+|---|---|---|---|
+| Qué se mueve | kcal de grano y habas | franjas de obra | — |
+| Quién guarda la cuenta | la comida (`FoodSystem`) | la construcción (`ConstructionSystem`) | — |
+| Lazo | grado 1, grado 2, sin lazo | el mismo | `house_bond(a, b)` de la E2; el grado 2 cuenta también las deudas de jornadas devueltas en 3 años (la comida lee de la construcción `roga_repaid_since`) |
+| Vencida | un año, pudiendo | dijo que no pudiendo, cuando le llamaron | `has_overdue(casa)` y `overdue_with(a, b)` miran las dos cuentas: quien debe jornadas vencidas tampoco recibe grano, y al revés |
+| Plazo | un año | ninguno (espera a la otra obra) | — |
+| Perdón | `perdon_anios` y la 902/906 | `roga_perdon_anios` y la 902/906 con la clase | las mismas órdenes, con p1 (§14.8) |
+| Ayuda sin devolver | P1074 (casa sin brazos) | §14.4, 3 | la misma prueba de «casa sin nadie que pueda trabajar» |
+| Conflicto | causa «trabajo», peso 1–2 | causa «trabajo», peso 1–2 | un solo conflicto abierto por par y causa: si ya hay uno por la comida, la vencida de jornadas sube su peso en 1 (tope 3) en vez de abrir otro |
+| Confianza en ti | causas 12 y 13 | las mismas | — |
+| Texto | `deudas`, la ficha | las mismas, con otra línea | §14.7 |
+
+- **No se cambian una por otra:** las jornadas no se pagan con grano ni el grano con jornadas (García Ramos: quien no podía devolver con su gente «suple la diferencia enviando jornaleros á su costa»; en el Hierro no hay jornaleros a sueldo, así que en el juego no existe esa salida; [→ IRIA]).
+- **La comida de la *roga*** (P1109) **no es un préstamo**: es el plato de ese día y no deja deuda de comida.
+- **Pedir las dos cosas a la vez:** una casa puede pedir grano el día 0 y jornadas el día 3; cada petición mira las dos cuentas para «les debéis» y «se comenta».
+
+### 14.7 Qué ve y hace quien juega en El común (P1113–P1114)
+
+**Ve (P1113):**
+- **El parte** (voz del juego; «jornadas» vale en la voz del organizador, no en boca de la gente):
+  - al pedir: «La casa de Boutius pide ayuda para su cabaña: van los de Burnus (2 jornadas) y los de Tridia (3).»; con la familia: «… van sus hermanos de la casa de Burnus.»;
+  - si nadie va: «La casa de Boutius pidió ayuda para su cabaña y nadie fue: {motivo de la primera}.»;
+  - al cerrar el trato de la semana (una línea por casa, solo si cambió algo): «Los de Burnus han echado 4 jornadas en la cabaña de Boutius; ahora Boutius les debe 4.» · «… y ya no se deben nada.» (devolver);
+  - vencida: «Los de Burnus no han ido a la cabaña de Boutius, y le debían 5 jornadas.»;
+  - perdonada u olvidada: «La casa de Boutius deja las jornadas que le debía la de Tridia: {no tienen brazos · no queda nadie · hace años · se lo pediste}.»
+  Varias líneas de un mismo día se juntan («Tres casas echan una mano en la cabaña de Boutius.»).
+- **`obras` y la ficha de la obra:** quién trabajó esta semana, de qué casa, y «Ayuda de otras casas: 9 jornadas (6 se deben, 3 de la familia)».
+- **`deudas`** (de la E2): una sola lista, con una columna de **qué** («grano» o «jornadas»); las de jornadas, «Boutius debe 4 jornadas a Burnus, de la cabaña (primavera)», y «vencida» si lo está. Con `--pruebas`, franjas exactas, razón de cada franja (§14.4) y si pudo. La **ficha de la casa** (`despensa <casa>`) añade «Debe 4 jornadas a…» / «Le deben…».
+- **Avisos sin pausa:** una casa sin techo pasado el 1-X que pidió y nadie fue; una vencida. **Ninguno corta el tiempo** (no es urgente: hay días para responder con una orden).
+
+**Hace (P1114):** como en la E2, no mueve gente como fichas: pide, manda pagando o perdona.
+- **410 · «Pide a la casa A que eche una mano en la obra de la casa B»** (encargo; destino = casa A; p0 = obra; p1 = jornadas 1–10). Responde A con la regla de §14.3 (sin la condición de que B lo haya pedido) × la confianza de A en ti (`yes_chance`, una sola definición), y el texto enseña en gris los «no» seguros (sin brazos, con lo suyo, pleito). Si dice sí, es un trato de la semana normal: **B debe** a A. Coste: el de cualquier encargo; si luego B no devuelve pudiendo, pierdes 2 de confianza con A (§14.5).
+- **411 · «Manda a la casa A a la obra de B»** (mandar; destino = casa A; p0 = obra; p1 = jornadas): solo con un «no» de voluntad de A a una 410 en los últimos 7 días y sin un «sí» después (la misma regla que P685, una sola definición), con el rango y el coste de **Mandar** de `mando.json` (causa de prestigio `kCommanded`, la confianza de la casa mandada y la mitad a sus parientes, P689). No vale si el «no» fue «no tienen brazos». La deuda es igual: B debe a A.
+- **902 · «Pide a la casa A que perdone lo de la casa B»** (de la E2) con **p1 = 0 comida / 1 jornadas** (0 por defecto: lo de la E2 sigue igual). Mismas probabilidades y la misma causa 13.
+- **La asamblea no decide *rogas*:** es cosa de casas. La norma 100 («techo o campo») sigue moviendo los brazos de la propia casa. Excluir a una casa de la ayuda (el paso 4 de la escala de 0018 §7, el dilema 202 c) llega con C2 y la obra común (etapa 1b).
+
+### 14.8 Qué ve y hace quien juega en Una vida (P1115–P1116)
+
+**Ve (P1115):**
+- **Sus deudas** en palabras («A los de Burnus les debemos tres días de la cabaña.»; «Los de Tridia nos deben medio día.»), en `sabes`.
+- **El plan del día:** si la agenda la pone en un trato: «Mañana: a la cabaña de los de Boutius, a echarles una mano (comes allí).» o «…: les debemos tres días.» Al acabar la franja, una línea de lo que se hizo (la de P957, con materia por fin).
+- **Su obra va tarde** (si su casa tiene obra): «A este paso, la cabaña no estará antes del invierno.» en `sabes`, una vez por semana como mucho.
+
+**Hace (P1115):**
+- **Cuando otra casa pide a la tuya** y tú encabezas o eres la pareja de quien encabeza: llega como **charla que corta** de alguien de esa casa: «Se nos echa encima el invierno y la cabaña sin cubrir. ¿Nos echáis una mano estos días?» (si le debéis: «… Nosotros fuimos a lo vuestro.»). Respondes (orden **414**): «Sí, iremos.» (lo pedido, hasta lo que podáis), «Podemos ir un día.» (la mitad) o «Ahora no podemos.». Si debíais y teníais brazos, «Ahora no podemos.» la deja vencida (§14.5): **el texto lo avisa antes de elegir**, «(les debéis tres días)». Si no encabezas, la oyes y decide quien encabeza con la regla; puedes decírselo («Vamos.» / «Mejor no.»), que pesa ×1,3 o ×0,7. **Si en la semana ya hay una charla que corta de esa casa, la petición va dentro de ella** (como la E2). La petición cuenta en CH8 y CH9.
+- **Pedir (413):** tu casa pide ayuda a otra (p0 = casa, p1 = jornadas 1–6), si tiene obra; responde la regla de §14.3, al día siguiente. Si no encabezas, «se lo dices a {cabeza}» y ella decide si pide (×1,3 en su regla de §14.2: pide aunque no vaya tan tarde).
+- **Ir a otra obra (415):** «Mañana voy a echar una mano a lo de los de {cabeza}.» (p0 = franja, p1 = obra), como la promesa de P1051 pero sin charla: la construcción te pone primero en esa obra. Resta de lo que debáis o es un favor (§14.4). Si tu casa tenía tarea fija en esa franja, la deja (aviso de P950).
+- **Perdonar (906 de la E2, con p1 = 1):** «Lo que nos debéis, dejadlo: ya está.»
+- **Lo que no puedes:** mandar a nadie (Una vida veta 410 y 411 con `kNotInMode`, y El común veta 413–415).
+
+**Las charlas de M2 (P1116):**
+- **P957 cobra materia:** quien trabaja en la obra de otra casa la cuenta (4g.9, grado «lo vio»), de día y en la velada. Con la *roga* se juzga (§14.10, RG8).
+- **Las gracias:** quien recibió ayuda da las gracias a la llevada **una vez por trato**, el día que ella trabajó en él, con una línea de compañía `chat_code::kThanks` leída del registro (como P952; lista propia [→ IRIA]: «Gracias por lo de la cabaña.», «Sin vosotros no la cubríamos.»). **Si fue a devolver, no hay gracias** (es lo debido): a lo sumo «Ya estamos en paz.» cuando la deuda llega a 0.
+- **La comida en la casa ajena:** el mediodía de un día de *roga* cuenta, para las charlas, **en la obra con los de esa casa** (como la velada de una visita, P1046): quien se le acerca puede ser de la casa de la obra. Sin cambio en las necesidades ni el sueño.
+- **La promesa de obra de P1051** («Mañana iré a echarles una mano») sigue igual y ahora **resta de lo que debéis** si debíais algo a esa casa (§14.4, 1); si no, sigue sin deuda.
+- **Las visitas de §12.14** no cambian: una visita no es *roga* ni deja cuenta.
+- **Palabras (P1117):** «*roga*», «*emparzar*» y «*axuda*» **solo en el códice** (palabras de 1909, Iria en `modos-de-juego-revision-iria.md`); en el parte y los comandos, «ayuda en la obra» y «jornadas»; en boca de la gente, «echar una mano», «ir a lo de los de…», «días», «medio día», «nos deben», «les debemos», «estamos en paz»; nunca «deuda», «plazo», «cobrar», «jornada» ni números con decimales (P1090). [→ IRIA]
+
+### 14.9 Datos, órdenes y sucesos (P1118)
+
+**Datos** (en `construccion.json`, con su gemelo en `tools/validar_datos.py`; todos `certeza: "equilibrio"` salvo lo dicho): `roga_dia_semana` 3, `roga_margen` 0,8, `roga_fecha_cabana` 304 (31-X, día del año), `roga_horas_adulto_semana` 14, `roga_max_jornadas_semana` 6, `roga_deuda_max` 20, `roga_casas` 3, `roga_franjas_por_adulto` 2, `roga_personas_dia` 2, `roga_si_debe` 0,95, `roga_si_grado1` 0,9, `roga_si_grado2` 0,7, `roga_si_sin_lazo` 0,5, `roga_factor_generosa` 1,1, `roga_factor_celosa` 0,8, `roga_si_con_vencida` 0,3, `roga_vencida_parte` 0,5 (menos de la mitad de lo que podía = vencida), `roga_peso_conflicto_jornadas` 10, `roga_perdon_anios` 2, `roga_olvido_anios` 5, `roga_dicho_factor` [0,7, 1,3]. La comida del mediodía no lleva parámetro (la división de `ate_pct`). La nota de los datos cita García Ramos 1909 y dice que la regla es [RECONSTRUCCIÓN] por analogía.
+
+**Opción:** `FoundingOptions::roga` (por defecto `true` con la construcción; `--sin-roga` en `galsim_build_criteria` y `galsim_bench`). Sin ella, nada cambia: la huella de oro sin *roga* es la de antes; con ella, la de la fundación cambia a propósito.
+
+**Órdenes** (410–419, dentro de `is_build`: `kLastBuild` pasa a 419; los huecos sin sistema se rechazan con `kUnknownKind` como hoy):
+
+| N.º | Nombre | Modo | Parámetros |
+|---|---|---|---|
+| 410 | `kAskRoga` | El común (encargo) | destino = casa que va; p0 = obra; p1 = jornadas (1–10) |
+| 411 | `kCommandRoga` | El común (mandar) | destino = casa que va; p0 = obra; p1 = jornadas (1–10) |
+| 412 | reservada (excluir de la ayuda, con C2) | | |
+| 413 | `kLifeAskRoga` | Una vida | p0 = casa a la que se pide; p1 = jornadas (1–6) |
+| 414 | `kLifeRogaAnswer` | Una vida | p0 = casa que pide; p1 = 0 no / 1 un día / 2 sí (o «díselo», si no encabezas) |
+| 415 | `kLifeWorkAt` | Una vida | p0 = franja; p1 = obra |
+| 416–419 | reservadas | | |
+
+Y en la E2: **902** (El común) y **906** (Una vida) con **p1 = 0 comida / 1 jornadas**.
+
+**Sucesos** (110–119; 100–109 siguen para E3–E5):
+- **110 `kRogaAsked`**: sujeto = quien encabeza la casa que pide, objeto = la casa pedida; valor: franjas pedidas, respuesta (sí, parte, no), motivo del «no» (§14.3), origen (la regla, 410, 411, 413).
+- **111 `kRogaWeek`**: al cerrar un trato (7 días): casa que fue, casa de la obra, obra, franjas trabajadas por cuenta (devolver, favor, familia, sin devolver, *roga*) y kcal de la comida que puso la casa de la obra.
+- **112 `kRogaSettled`**: una deuda de jornadas llega a 0 (quién, a quién; «a tiempo» no existe aquí).
+- **113 `kRogaOverdue`**: vencida (quien debe, a quién, franjas que quedan, origen del trato).
+- **114 `kRogaForgiven`**: motivo: no pudo, no queda nadie, se dejó (olvido), la perdonó quien dio, encargo 902, Una vida 906.
+- 115–119 reservados. El empaquetado, de Antía.
+
+**Estado y partida guardada:** los tratos de la semana y las deudas de jornadas (lista por castro de pares con franjas netas, origen, día, vencida y «pudo», primera llamada sin brazos), en una **parte nueva al final del bloque de la construcción, solo si hay alguno** (uno de antes carga sin *roga*). El historial de horas de cada obra para «va tarde» se deriva del registro de las dos últimas semanas o se guarda con la obra (técnico, de Antía). La comida de cada día (`roga_meals`) es derivada, sin huella.
+
+### 14.10 Criterios (`galsim_build_criteria --roga --comprobar`; P1118)
+
+Tandas: **corta**, 200 × 10 años, y **pares**, las mismas semillas con *roga* y con `--sin-roga`; **larga**, 20 × 50 años; **Una vida**, 40 × 2 años (`galsim_life_criteria --charla`, con la persona de siempre).
+
+| N.º | Qué | Objetivo |
+|---|---|---|
+| **RG1** | La cuenta cuadra | Cada día, las franjas trabajadas en obras ajenas = devolver + favor + familia + sin devolver + *roga*, al entero; las deudas netas nunca en los dos sentidos; 0 descuadres en 200 × 10 |
+| **RG2** | Sirve | Pares: casas sin techo propio el 31-X entre las de ≤ 2 adultos, **un 30–70 % menos** que sin *roga*; K1 sigue ≥ 90 % y su peor partida sube; K2 no se adelanta más de 15 días (más sería que todos construyen para todos) |
+| **RG3** | Cuántas | Castro de unas 30 personas: 1–6 tratos al año en años con obras nuevas, 0–3 en los demás; 2–12 jornadas por trato; negativas 15–45 % de lo pedido; nunca más de 2 tratos a la vez por casa que va |
+| **RG4** | Se devuelve | De las deudas llamadas con la que debe con brazos, ≥ 80 % devueltas en esa llamada; vencidas ≤ 10 % de las deudas; perdonadas y dejadas ≤ 25 %; deudas vivas de más de 3 años ≤ 20 % (larga) |
+| **RG5** | No rompe lo demás | Pares: K4 (área sembrada) no baja más de 2 puntos; muertes por hambre (C3) no suben más de +0,5 por 100 partidas; la comida de la *roga* ≤ 1 % de las kcal del castro al año; K5 (franjas perdidas) sigue < 2 % |
+| **RG6** | Las deudas no incendian | Con conflictos: conflictos por jornadas ≤ 1 cada 5 años por castro; con los de la E2, la causa «trabajo» sigue en el 10–15 % de `conflictos.md` §4.1 (E-M20 juntos) |
+| **RG7** | Una vida, con medida | Peticiones de *roga* a tu casa ≤ 2 al año de media y ≤ 4 en el peor; **con las de comida (E-M21), ≤ 4 de media**; CH12 no empeora más de 0,1 |
+| **RG8** | P957 tiene materia | Hechos de obra contados por alguien de otra casa (embudo de P957, fuente `obra_tarea_hecha` de fuera) ≥ 1 por persona y año de media en años con obras; tema 4 en el 9–15 % de las charlas con tema |
+| **RG9** | Huellas | Sin *roga*, la huella de 200 semillas idéntica a main; guardar → cargar a mitad de un trato y con deudas vivas → continuar idéntico; repetir `roga.txt` da la misma huella |
+| **RG10** | Coste | La semana de *roga* y la cuenta diaria: construcción ≤ +15 ns, agenda ≤ +10 ns, comida ≤ +5 ns por persona-día de media (0041; `galsim_bench --fundacion --perfil` con y sin `--sin-roga`); `deudas` y la ficha de la obra ≤ 1 ms; nada recorre a todos los vivos por persona y día (la semana recorre casas × casas del castro, unas 50 parejas) |
+
+### 14.11 Qué tocar si no cumple (en este orden)
+
+- **RG2 corto** → `roga_margen` 0,8 → 1,0 (piden antes); después `roga_si_sin_lazo` 0,5 → 0,65; después `roga_max_jornadas_semana` 6 → 8. **RG2 largo o K2 muy adelantado** → `roga_margen` 0,8 → 0,6 y `roga_casas` 3 → 2.
+- **RG3 alto** → `roga_margen` abajo; **negativas altas** → mirar el motivo (si es «con lo suyo», es que van tarde todas a la vez: se informa, no se toca).
+- **RG4 bajo** (no se devuelve) → `roga_factor_celosa` 0,8 → 0,9; si las deudas se quedan sin llamar, `roga_olvido_anios` 5 → 7 y me lo pasas (sería que hay pocas obras, no una regla mal).
+- **RG5 K4** → revisar que la lista de franjas que se pueden mover no incluya campo en la ventana; **hambre** → que una casa en rojo no pida (§14.2) se cumple.
+- **RG6 alto** → `roga_vencida_parte` 0,5 → 0,33 y peso 1 siempre.
+- **RG7 alto** → solo corta la petición si vas tarde de verdad con ella (en Una vida, la regla con ×0,8 en `roga_margen`); si no basta, me lo pasas.
+- **RG10 alto** → la semana sin recorrer pares sin obra (solo casas con obra que va tarde × las demás).
+
+### 14.12 Etapas de programación (cada una compila, pasa sus pruebas y se integra)
+
+| Etapa | Qué entra | Criterios |
+|---|---|---|
+| **RGa · La cuenta** | Tratos, quién va (agenda), franjas contadas por cuenta, deuda neta, comida del mediodía, devolver al ser llamado, vencida, perdón, olvido, herencia; sucesos 110–114; `--sin-roga` | RG1–RG6, RG9, RG10 |
+| **RGb · Lo que hace el jugador** | Órdenes 410, 411, 413–415 y la p1 de 902 y 906; `deudas` y la ficha con jornadas; el parte; la charla que corta, las gracias, el mediodía en la obra ajena; guion `sim/tests/guiones/roga.txt` (El común: una 410 con «sí» y una vencida) | RG7, RG8, el guion con la misma huella al repetirlo y al cortarlo con guardar |
+
+### 14.13 [→ IRIA]
+
+1. **¿*Roga* para levantar una casa?** García Ramos (1909) la cuenta en siembra, siega, malla y preparar la tierra. ¿Hay etnografía gallega o del Minho de ayuda contada para **construir o cubrir** una casa (la cubierta de paja, el «tellado»), o queda como extensión nuestra [RECONSTRUCCIÓN]? El códice lo dirá según la respuesta.
+2. **La unidad** («tantas personas cuantas facilitó»): contar personas-franja y no lo que rinden, ¿cuadra con el *emparzar*?
+3. **La familia cercana sin cuenta** (grado 1, §14.4) con Sahlins como analogía: ¿apta? (es tu idea de §16.13).
+4. **Sin jornaleros:** quitar la salida de «enviar jornaleros á su costa» porque en el Hierro no los hay; ¿hay algo equivalente (un esclavo, un dependiente) que debamos tener en cuenta para más adelante?
+5. **El olvido a los 5 años y el perdón a quien no puede** (§14.5): ¿plausibles?
+6. **La comida del mediodía** en la casa de la obra: sin decir qué se come; ¿algo que no debamos afirmar?
+7. **Palabras** (P1117): «echar una mano», «ir a lo de los de…», «días», «medio día», «nos deben», «estamos en paz»; y si «jornada» vale en la voz del organizador.
+8. **Frases** del parte (§14.7), de Una vida (§14.8: la petición, las tres respuestas, «díselo», «Mañana voy a echar una mano…», las gracias de una *roga* y «Ya estamos en paz.»).
+9. **El códice:** entrada «Ayudarse entre vecinos» (`cooperacion-y-conflicto.md` §4, punto 4) con la *roga* en las obras, el plato a cargo de quien recibe y la advertencia de que es analogía de 1909.
+
+### 14.14 Riesgos
+
+- **Todos construyen para todos:** si la *roga* es muy fácil, las cabañas salen antes y la cuenta se vuelve ruido (RG2 con techo y K2 lo vigilan).
+- **Deudas que nunca se llaman:** con pocas obras, las deudas viven años sin que pase nada y el jugador deja de creérselas (RG4, el olvido).
+- **La vencida que no se entiende:** por eso el texto de Una vida avisa «(les debéis…)» antes de elegir y el parte dice «y le debían».
+- **El ruido en el parte:** las líneas de un mismo día se juntan y el cierre del trato solo sale si cambió algo.
+- **Dos cuentas que el jugador confunda** (grano y jornadas): una sola lista `deudas` con la columna «qué», y en boca de la gente, «el grano de la primavera» frente a «tres días de la cabaña».
