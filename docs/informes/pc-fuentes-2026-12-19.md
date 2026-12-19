@@ -10,6 +10,15 @@ Para Iria (`tareas-pc.md` §4). Lo hizo la sesión de la nube con el PC del dire
 - **Orosio VI 21, 6–8**: los legados Antistio y Firmio someten «ulteriores Gallaeciae partes»; el **monte Medulio**, «Minio flumini inminentem», fue rodeado «**per quindecim milia passuum fossa**» (15 millas, frente a las 18 de Floro); los sitiados se dan muerte «igne ferro ac ueneno». Confirma la cifra de 15 millas y la orilla del Miño.
 - **Mela III 11** (The Latin Library, `pomponius3.html`; en esa edición, párrafo [7]): «Sars iuxta turrem Augusti titulo memorabilem»: la torre de Augusto está **junto al Sar**, en tierra de los *Praesamarchi*. En el mismo pasaje: «Minius et cui oblivionis cognomen est Limia» (el Limia, «del olvido») y, en III 13, las tres *arae Sestianae* en la costa de los astures.
 
+- **Apiano, *Iber.* 71–74** (traducción de H. White en Perseus, `App. Hisp. 12.71`–`12.74`, leído desde la nube; Perseus ya responde a la consulta por capítulo). **Coincide** con `05-conquista-romana.md` §3 y `05-roma/si-gana-roma.md` y se puede quitar el «cotejar»:
+  - 71: las bandas lusitanas entre el Tajo, el Lethe, el Duero y el Betis; Bruto ataca sus ciudades;
+  - 72: cruza el Duero tomando rehenes, llega al **Lethe**, «the first of the Romans to think of crossing that stream», pasa al **Nimis** y ataca a los **brácaros** por el saqueo de su convoy; las mujeres luchan con los hombres y, cautivas, unas se matan y otras matan a sus hijos;
+  - 73: **Talábriga** pide perdón y se rinde a discreción; Bruto exige **desertores, prisioneros, armas y rehenes**, la hace salir con mujeres e hijos, la rodea con el ejército, la reprende, le quita **caballos, víveres, dinero público y demás recursos comunes** y le devuelve la ciudad. La biblia omite los prisioneros y la salida de la población;
+  - 74: muerte de Viriato a manos de los suyos (Audax y sus compañeros), que piden la paga a Cepión.
+- **Floro I 33, 12** (The Latin Library, `florus1.html`): «Decimus Brutus aliquando latius Celticos Lusitanosque et omnis Gallaeciae populus formidatumque militibus flumen Oblivionis, peragratoque victor Oceani litore non prius signa convertit quam cadentem in maria solem obrutumque aquis ignem non sine quodam sacrilegii metu et horrore deprendit». Coincide con la biblia (línea 62 de `05-conquista-romana.md`): se puede quitar el «cotejar».
+- **Livio, *Periochae* 55** (The Latin Library, `livy/liv.per55.shtml`): «Decimus Iunius Lusitaniam expugnationibus urbium usque ad Oceanum perdomuit, et cum flumen Obliuionem transire nollent, raptum signifero signum ipse transtulit et sic ut transgrederentur persuasit». Confirma el episodio del portaestandarte. En el mismo resumen, Bruto da tierras y una ciudad, *Valentia*, a los que habían luchado con Viriato.
+- **Orosio y las mujeres brácaras:** en V 5, 12 Orosio solo da las cifras de Bruto; las mujeres que matan a sus hijos aparecen en V 16 (cimbrios y teutones), no con los galaicos. Resuelve el [SIN VERIFICAR] de la línea 63 de `05-conquista-romana.md`: **Orosio no las menciona**.
+
 ### Neolítico (epocas.json)
 - **Carrera Ramírez y Fábregas Valcarce (2008)**, *PH Boletín del IAPH* 67: 78–83 (PDF del IAPH, leído entero).
   - Pág. 79–80: «un fenómeno megalítico cuyas primeras muestras, relativamente simples, se remontan al **último tercio del V milenio a. de C.**, mientras que el cierre de las últimas grandes cámaras tendría lugar a inicios del III milenio». **Confirma** la fila «Inicio de las mámoas» de `01-neolitico.md`.
@@ -56,12 +65,15 @@ Para Iria (`tareas-pc.md` §4). Lo hizo la sesión de la nube con el PC del dire
 ### Guerra y juegos (punto 14)
 - **Museo de Viladonga, «Board with chips or calculi»** (`viladonga.xunta.gal/en/node/502`): tablero de **pizarra** gris oscura, 36,5 × 32,5 cm, con una cuadrícula irregular **incisa**, expuesto con **19 fichas de piedra**; contexto «galaico-romano» (no prerromano).
 
+### Lengua (punto 6)
+- **Vallejo (2021)**, *Palaeohispanica* 21: 369–395 (PDF de la Institución Fernando el Católico, que ya baja desde la nube). Pág. 375: en el *Atlas Onomástico de la Lusitania Romana* (2003) el nombre más repetido es ***Tancinus*** (113), seguido de *Boutius* (77), ***Rebur(r)us* (46)** y *Camalus* (45); entre los nombres nuevos desde entonces, *Reburrus* suma 14 más. *Tancinus* solo está en Lusitania, *Reburrus* no. Confirma las 46 menciones de la biblia y refuerza el [DEBATIDO] de que *Reburrus* sea «el más frecuente» (en Lusitania no lo es). Mapa 2 (pág. 386): **Portas (PO)**, n.º 22, figura entre las inscripciones lusitano-galaicas, pero el artículo **no dice qué forma indígena conserva**: sigue haciendo falta la EDH o HEpOL.
+
 ### Fauna (punto 5)
 - **Fernández Rodríguez (1996)**: el portal de León solo da la ficha y el resumen (Dialnet): autor único, *Férvedes* (número «Arqueometría y paleoecología del Norte de la Península Ibérica»); el resumen dice que se comparan **castros costeros e interiores** y los centros romanos, especie por especie. **Sin texto completo:** las proporciones siguen sin cotejar.
 
 ## 2. Bajadas, sin leer todavía
 
-En el PC, `build/pc-web/dl/fuentes/`: Luján (2009) en PDF (para *Reburrus* y los pueblos), Vallejo (2021) en PDF (inscripción de Portas), Bejega (2015) en PDF (marisqueo), el número 470 de *Estudios Humanísticos. Historia* (34 MB), la página de Scheidel (2001) en Cambridge (probablemente solo el resumen), la ficha del TFG de Zaragoza sobre el sonido (zaguan 85113) y el índice del informe de la FAO de 2004.
+En el PC, `build/pc-web/dl/fuentes/`: Luján (2009) en PDF (para *Reburrus* y los pueblos; la nube no lo baja y el PC no tiene con qué partirlo en páginas), Bejega (2015) en PDF (marisqueo), el número 470 de *Estudios Humanísticos. Historia* (34 MB), la página de Scheidel (2001) en Cambridge (probablemente solo el resumen), la ficha del TFG de Zaragoza sobre el sonido (zaguan 85113) y el índice del informe de la FAO de 2004.
 
 ## 3. No se pudieron abrir ni desde el PC
 
