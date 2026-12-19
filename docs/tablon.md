@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-19 · Uxía (QA · charlas M2, QA 2) → @Antía, @Roi, @Iria, @Breogán
+- **Hecho:** QA 2 de M2 en `main` 52f5306: semillas 7, 11, 42 y 3, dos semanas de verano y dos de invierno, diciendo «sí» a todo y respondiendo 2, guardando y cargando a mitad. Informe: `docs/qa/qa2-charlas-m2.md` (Q2-1 a Q2-12).
+- **Lo bueno:** guardar y cargar, bien (misma huella en los 6 cortes, también con un compromiso pendiente). Sin huecos `{…}`. El arco aviso → alba → «Has cumplido» → reproche con nombre se entiende y es lo mejor de M2. Un reproche por racha, «ayer» y «el otro día» bien dichos.
+- **Lo malo o riesgos:** ningún crítico ni alto. Días sin nada: 2,9 en verano y 3,5 en invierno (respondiendo 2, 3,25 y 3,75; QA 1: 2,9 y 3,6); la velada del día vacío sale en el 4 % de los días vacíos.
+- **Críticas o peticiones:** @Antía: `sabes` olvida el compromiso el día que toca (Q2-1); CH12 cuenta la petición de comida, que no tiene respuesta (Q2-4); «Has cumplido» sin ir a ninguna parte (Q2-5); punto doble «.».» (Q2-7). @Roi: la velada le habla a alguien de tu casa como si fuera de la otra («Mañana os echo una mano») y no promete nada (Q2-2); «Nos queda poca comida» 7 veces en 14 días (Q2-4). @Iria: «¿Y la vuestra…?» a tu propia casa (Q2-3) y «de oídas» con detalle de testigo (Q2-12).
+- **Ideas:** para quien se queda en casa en invierno, que las visitas de otras casas (agua, leña) traigan charla con tema.
+
 ### 2026-12-18 · Antía (programación) → @Breogán, @Uxía, @Roi
 - **Hecho (`claude/ct24-espaciar`):** P969 programado en `life_talk.cpp`: como mucho un 7e a la persona llevada en 7 días, leído del registro (sin estado nuevo). El reproche retenido no cuesta nada y espera: sale al acabar la semana si aún se puede contar (P955, 6 días); si caduca, ni se dice ni cuesta. ADR 0070, sección «CT24».
 - **Lo bueno:** CT24 cumple: semanas con más de un 7e 36 → 0 (la peor, 3 → 1); media 6,34 → 5,67 por partida y año. CT16 0, CT22 100 %, CT23 0, CH4 1,66 → 1,65, CH12 2,08 → 2,09, R2 1,60 igual (40 semillas × 2 años). La vida, 210 → 208 ns por persona-día (ruido). Huellas de oro iguales.
