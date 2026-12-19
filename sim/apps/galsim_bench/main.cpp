@@ -21,6 +21,8 @@
 //   --vida       with --fundacion: Una vida (ADR 0053), someone led, to measure the life system.
 //   --mando      with --fundacion: the command of El común on (prestige, ADR 0062), as the text game.
 //   --conflictos with --fundacion: the neighbours, their thefts and the conflicts on (ADR 0063 stages 2 and 3a).
+//   --monte      with --fundacion: the mountain that comes back on (ADR 0075), as the text game.
+//   --despensa   with --fundacion: the larder in sight on (ADR 0076, read-only), as the text game.
 //   --texto      with --fundacion: what the commands «dia», «semana» and
 //                «seguir» of galsim_texto take, report included.
 //
@@ -139,6 +141,8 @@ int run(int argc, char** argv) {
     bool no_zones = false;
     bool command = false;
     bool conflicts = false;
+    bool mountain = false;
+    bool larder = false;
     std::string data_dir = GALSIM_DATA_DIR;
     for (int i = 1; i < argc; ++i) {
         const char* arg = argv[i];
@@ -186,6 +190,14 @@ int run(int argc, char** argv) {
             conflicts = true;
             continue;
         }
+        if (std::strcmp(arg, "--monte") == 0) {
+            mountain = true;
+            continue;
+        }
+        if (std::strcmp(arg, "--despensa") == 0) {
+            larder = true;  // the larder in sight (ADR 0076), read-only
+            continue;
+        }
         if (i + 1 >= argc) {
             std::fprintf(stderr, "Falta el valor de %s\n", arg);
             return 2;
@@ -207,7 +219,7 @@ int run(int argc, char** argv) {
             group = std::strtoll(value, nullptr, 10);
         } else {
             std::fprintf(stderr,
-                         "Uso: galsim_bench [--castro N | --fundacion [--alto N] [--grupo N] [--texto] [--sin-obras] [--sin-necesidades] [--vida] [--zonas] [--mando] [--conflictos]] [--sistemas]\n"
+                         "Uso: galsim_bench [--castro N | --fundacion [--alto N] [--grupo N] [--texto] [--sin-obras] [--sin-necesidades] [--vida] [--zonas] [--mando] [--conflictos] [--monte] [--despensa]] [--sistemas]\n"
                          "                  [--perfil] [--years N] [--seed N] [--tope-s S] [--datos dir]\n");
             return 2;
         }
@@ -279,6 +291,31 @@ int run(int argc, char** argv) {
                 game->execute("soltar", sink);
             }
         }
+        // The larder (ADR 0076, E-M9): the table <= 2 ms, the house's card <= 1 ms.
+        std::vector<double> table_ms;
+        std::vector<double> card_ms;
+        {
+            std::string someone;
+            for (const galsim::PersonId id : game->world().people().living()) {
+                if (game->world().settlements().all().size() > 1 &&
+                    game->world().settlements().all()[1].id == game->world().people().all()[id - 1].home) {
+                    someone = std::to_string(id);
+                    break;
+                }
+            }
+            for (int k = 0; k < 15; ++k) {
+                sink.str(std::string());
+                auto c0 = Clock::now();
+                game->execute("despensa", sink);
+                table_ms.push_back(seconds_since(c0) * 1e3);
+                sink.str(std::string());
+                c0 = Clock::now();
+                game->execute("despensa " + someone, sink);
+                card_ms.push_back(seconds_since(c0) * 1e3);
+            }
+            std::sort(table_ms.begin(), table_ms.end());
+            std::sort(card_ms.begin(), card_ms.end());
+        }
         std::printf("Partida de texto: semilla %lld, %lld → %lld personas, %lld días jugados\n", seed, mother, group,
                     static_cast<long long>(game->day()));
         if (!views.empty()) {
@@ -286,11 +323,17 @@ int run(int argc, char** argv) {
             std::printf("Modo persona: vista de una franja (copia del día) mediana %.2f ms, peor %.2f ms en %zu vistas (tope 2 ms)\n",
                         views[views.size() / 2], views.back(), views.size());
         }
+        std::printf("Despensa: la tabla, mediana %.3f ms (tope 2 ms); la ficha de una casa, mediana %.3f ms (tope 1 ms)\n",
+                    table_ms[table_ms.size() / 2], card_ms[card_ms.size() / 2]);
         std::printf("Fundación (historia incluida): %.3f s\n", setup_s);
         for (const CommandTimes& c : commands) print_command(c);
         std::printf("Tiempo real jugando: %.3f s (tope %.2f s)\n", play_s, budget_s);
         if (play_s > budget_s) {
             std::fprintf(stderr, "FALLO: %.2f s supera el tope de %.2f s\n", play_s, budget_s);
+            return kOverBudget;
+        }
+        if (table_ms[table_ms.size() / 2] > 2.0 || card_ms[card_ms.size() / 2] > 1.0) {
+            std::fprintf(stderr, "FALLO: la despensa tarda más que su tope (2 ms la tabla, 1 ms la ficha)\n");
             return kOverBudget;
         }
         if (!views.empty() && views[views.size() / 2] > 2.0) {
@@ -314,6 +357,8 @@ int run(int argc, char** argv) {
         options.prestige = command;
         options.neighbours = conflicts;
         options.conflicts = conflicts;
+        options.mountain = mountain;
+        options.larder = larder;
         galsim::FoundingSetup setup = galsim::create_founding(static_cast<std::uint64_t>(seed), galsim::from_bce(300),
                                                               data_dir, options);
         if (!setup) {

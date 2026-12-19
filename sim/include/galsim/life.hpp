@@ -113,6 +113,8 @@ inline constexpr std::uint8_t kAssemblyEve = 9;  // El común: tomorrow is the a
 inline constexpr std::uint8_t kFoodLow = 10;     // El común: a house is left with food for detail days (who: the house)
 inline constexpr std::uint8_t kConflict = 11;    // Una vida: her house in a fight or set aside (detail: cut_conflict; P806)
 inline constexpr std::uint8_t kPromiseTask = 12; // Una vida: the dawn of a promise whose task of her house changed (P966; who: with whom)
+inline constexpr std::uint8_t kFireEscape = 13;  // El común: the fire reached a field, a roof or a neighbour (detail mountain_code::kCutEscape; who: the house that answers) or a patch lost soil (kCutSoil)
+inline constexpr std::uint8_t kBurnEve = 14;     // El común: the eve of a common burn (detail kCutWind or kCutLate; who: the event 86's value)
 }  // namespace cut_code
 namespace cut_conflict {
 inline constexpr std::uint8_t kFight = 1;     // a conflict of her house ended in a fight (who: the conflict)

@@ -4,6 +4,36 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 
 ---
 
+## 2026-12-19 (mañana) · La despensa a la vista y el monte revisado
+
+- **Director:** duerme; el PC del hermano sigue apagado.
+- **Uxía:** QA 1 del monte (`docs/informes/qa-monte-1.md`): 23 puntos (1 crítico: se podía requemar el mismo trozo).
+- **Roi:** respuesta a la QA (P1000–P1013, §10.17), a E1 (P1014–P1023, `economia.md` §15.15) y a los arreglos (P1024–P1026, §10.18). Ninguna pregunta de rumbo.
+- **Iria:** frases de la QA, de E1 (§15.14), de E1c (§15.16) y de los arreglos (§10.19). Sin vetos. «Echado a perder» en lugar de «perdido en el almacén» (el almacén común no está documentado). Los vecinos se nombran con su castro del mapa la primera vez.
+- **Antía:**
+  - **E1, la despensa a la vista** (ADR 0076): colores por casa, avisos, `despensa`, `despensa <casa>`, `despensa castro`. Ninguna huella cambia; 48–51 ns por persona-día. E-M3 y E-M13 no cumplían por diseño; Roi los rehízo.
+  - **Arreglos de la QA 1 del monte:** lo negro no se quema, una quema pendiente por sitio, trozos por nombre, el fuego corta el tiempo, la cuadrilla pisa la senda, el monte se cierra escalonado. MV20 cumple; CM1 (0,35 cortes al año) queda para el remate. El hambre de la semilla 7 no es del monte.
+- **Breogán:** E1 (203a17f) y los arreglos del monte (ca61351) en main, con ctest 13/13 y 14/14; `validar_datos` (27) y `validar_unreal` correctos.
+- **Sigue:** E1c (Antía, `claude/economia-e1c`), remate del monte (Antía, `claude/monte-qa1-remate`), los arreglos de la QA 2 de M2 parados por un permiso, y por la mañana el relieve en el PC (`claude/unreal-primera`).
+
+## 2026-12-19 (madrugada) · El monte entero: vuelve, se quema y el fuego se escapa
+
+- **Director:** duerme; dejó permiso para seguir toda la noche. El PC del hermano está apagado.
+- **Antía:**
+  - **M1b, la quema** (ADR 0075): quemas de la costumbre, órdenes 720–722, propuesta 114, viento del día, suelo que se pierde.
+  - **M1c, el fuego que se escapa:**
+    - Lindes y escape con viento, sequía y cuadrilla. Puede alcanzar monte, bosque, siembra, cubiertas o el monte del vecino.
+    - Suceso 81, conflicto de la causa 7, y −5 de prestigio si la quema era mandada.
+    - Cifras: MV10 1,2 %, MV10b 8,4 %, MV11 31 % (con viento), MV15 0,009 conflictos al año, MV16 +1,9 µs.
+    - Todo cumple: ctest 12/12 y `-L lento` 3/3.
+- **Roi:** M1b (P988–P993) y M1c (P994–P999, `monte.md` §10.16). M1c se integra tal cual, salvo la cuadrilla de la quema del campo de una casa: ahora casi nunca se junta. La regla nueva es casa, parientes y brazos libres (P998); MV12 se mide en la tanda «cada año» y entra el criterio nuevo MV19.
+- **Iria:** M1b apta y M1c apta con un cambio, «se salió de vuestro monte».
+- **Breogán:** M1b (922d5e4) y M1c (8564ecd) en main; `validar_datos` (26 archivos) y `validar_unreal` correctos.
+- **Sigue:**
+  - Antía, P998 (`claude/monte-m1c-cuadrilla`).
+  - Arreglos de la QA 2 de M2 (`claude/m2-qa2-fallos`), parados hasta que el director acepte un permiso.
+  - Por la mañana, el nivel `Primera` en el PC (`claude/unreal-primera`).
+
 ## 2026-12-18 (tarde y noche) · Unreal funciona en el PC del hermano; mapa, portada y ronda 5/7/8
 
 - **Director:**

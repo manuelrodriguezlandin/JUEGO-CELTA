@@ -725,13 +725,24 @@ TEST_CASE("The herd after its QA 1: ganado, gente, the assembly, one line per sl
     const std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
     REQUIRE(game != nullptr);
     // Uxía's game (QA 1, G2): «Sacrificar más» carried and insisted at the autumn assembly of 294.
-    std::vector<std::string_view> commands(26, "seguir");
+    // «seguir» to its eve (since the mountain's QA 1 «seguir» also stops with the fire, P1004).
+    std::ostringstream played;
+    game->intro(played);
+    const World& w = game->world();
+    for (int i = 0; i < 200; ++i) {
+        const std::int32_t doy = w.date().day_of_year;
+        if (w.date().year == from_bce(294) && season_of((doy + 1) % kDaysPerYear) == Season::Autumn && season_of(doy) != Season::Autumn) break;
+        REQUIRE(game->execute("seguir", played));
+    }
+    std::vector<std::string_view> commands;
     for (const std::string_view c : {"sondear ganado_invierno c", "proponer ganado_invierno c insistir", "seguir", "ganado",
                                      "gente", "asamblea"}) {
         commands.push_back(c);
     }
     for (int i = 0; i < 8; ++i) commands.emplace_back("seguir");
-    const std::string text = play(*game, commands);
+    for (const std::string_view c : commands) REQUIRE(game->execute(c, played));
+    game->finish(played);
+    const std::string text = played.str();
     // P740: the card, with the castro, every species, the houses and the exact figures.
     CHECK(text.find("EL GANADO · Castrolandín") != std::string::npos);
     for (const std::string_view species : {"  Vacas: ", "  Ovejas: ", "  Cabras: ", "  Cerdos: "}) {

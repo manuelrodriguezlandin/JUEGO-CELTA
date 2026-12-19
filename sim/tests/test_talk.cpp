@@ -584,8 +584,8 @@ TEST_CASE("Talk: the warning corrected at dawn (P966) and the work in the third 
 
 // QA 2 of M2: nobody of another house tells her a fact of her own house (Q2-5 a); a visit is
 // kept only with the visited person or her house in the same place, never at home (Q2-5 b);
-// and «¿Y la vuestra cómo viene?» is not an answer to her own house (Q2-3).
-TEST_CASE("Talk: QA 2 of M2 (Q2-3, Q2-5): her house's facts, visits kept only together, no «la vuestra» at home") {
+// and to her own house the answer 1 of topic 1 is «¿Y nosotros?…», only with its text (Q2-3).
+TEST_CASE("Talk: QA 2 of M2 (Q2-3, Q2-5): her house's facts, visits kept only together, «¿Llegaremos?» at home") {
     std::size_t own_facts = 0, visits = 0, visits_kept = 0, own_harvest = 0;
     for (const std::uint64_t seed : {3ULL, 7ULL, 11ULL, 42ULL}) {
         FoundingSetup s = life_game(seed);
@@ -616,8 +616,8 @@ TEST_CASE("Talk: QA 2 of M2 (Q2-3, Q2-5): her house's facts, visits kept only to
                 }
                 if (l.topic == talk_topic::kHarvest && house(l.who) == house(led)) {
                     ++own_harvest;
-                    CHECK_FALSE(s.life->answer_open(l, 1));  // Q2-3: the bank has no «¿Llegaremos?» yet
-                    CHECK(l.answer != 1);
+                    // Q2-3: open only because the bank has «¿Y nosotros? ¿Llegaremos…?» under `de_tu_casa`.
+                    CHECK(s.life->answer_open(l, 1));
                 }
             }
             // Q2-5 b: every visit kept today was with the visited one or her house, in the same place, not at home.

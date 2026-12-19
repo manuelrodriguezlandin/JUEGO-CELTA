@@ -246,6 +246,7 @@ void TextGame::show_herd(std::ostream& out) const {
         }
         out << "  " << kTitle[k] << ": " << v.heads[k].round_int() << " · " << state_word(v, k) << " · " << plan << "\n";
     }
+    if (const std::string pasture = pasture_line(); !pasture.empty()) out << pasture << "\n";
     out << "Casas:\n";
     for (const HerdView::House& h : v.houses) {
         const PersonId head = assembly_ != nullptr ? assembly_->head_of(world_, h.members, world_.days_elapsed()) : kNobody;

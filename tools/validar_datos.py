@@ -888,8 +888,8 @@ def check_assembly(rel, records: list, errors: list[str]) -> None:
 
 def check_proposal(where, rec, errors: list[str], kinds: set[int]) -> None:
     code = rec.get("codigo")
-    if not is_int(code) or not 100 <= code <= 112:
-        errors.append(f"{where}: 'codigo' debe ser un tipo de propuesta (100-112)")
+    if not is_int(code) or not (100 <= code <= 112 or code == 114):
+        errors.append(f"{where}: 'codigo' debe ser un tipo de propuesta (100-112, 114)")
     elif code in kinds:
         errors.append(f"{where}: 'codigo' repetido")
     else:
@@ -915,6 +915,8 @@ def check_proposal(where, rec, errors: list[str], kinds: set[int]) -> None:
             ranges.append(None)
         elif is_int(prm.get("minimo")) and is_int(prm.get("maximo")) and prm["minimo"] <= prm["maximo"]:
             ranges.append((prm["minimo"], prm["maximo"]))
+            if "libre" in prm and prm["libre"] is not True:
+                errors.append(f"{where}: 'libre' solo puede ser true")
         else:
             errors.append(f"{where}: el parámetro {j} necesita enteros 'minimo' <= 'maximo'")
             ranges.append(None)
@@ -930,7 +932,8 @@ def check_proposal(where, rec, errors: list[str], kinds: set[int]) -> None:
         return True
 
     def comparable(values):
-        return tuple(v for v, prm in zip(values, params) if not (isinstance(prm, dict) and "castro" in prm))
+        return tuple(v for v, prm in zip(values, params)
+                     if not (isinstance(prm, dict) and ("castro" in prm or prm.get("libre") is True)))
 
     options = rec.get("opciones")
     if not isinstance(options, list) or not 2 <= len(options) <= 16:
@@ -961,7 +964,7 @@ def check_proposal(where, rec, errors: list[str], kinds: set[int]) -> None:
         if values is not None and amounts_ok(values, "parametros"):
             amounts.append(comparable(values))
         if default:
-            for k in ("rebaja", "texto_rebaja", "esfuerzo", "riesgo", "reparto", "necesidad"):
+            for k in ("rebaja", "texto_rebaja", "esfuerzo", "riesgo", "reparto", "necesidad", "razones"):
                 if k in opt:
                     errors.append(f"{at}: la opción por defecto no lleva '{k}'")
             continue
@@ -988,6 +991,11 @@ def check_proposal(where, rec, errors: list[str], kinds: set[int]) -> None:
                     errors.append(f"{at}: indicador desconocido '{k}'")
                 elif not is_number(v) or not -1 <= v <= 1:
                     errors.append(f"{at}: la necesidad debe estar entre -1 y 1")
+        if "razones" in opt:  # P1010: las frases propias de la opción, las tres o ninguna
+            own = opt["razones"]
+            if (not isinstance(own, dict) or set(own) != {"a_favor", "en_contra", "sin_decidir"}
+                    or any(not isinstance(v, str) or not v.strip() for v in own.values())):
+                errors.append(f"{at}: 'razones' debe tener 'a_favor', 'en_contra' y 'sin_decidir' con texto")
     if defaults != 1:
         errors.append(f"{where}: debe haber exactamente una opción 'por_defecto'")
     if len(set(amounts)) != len(amounts):
@@ -1241,6 +1249,8 @@ def check_climate(rel, records: list, errors: list[str]) -> None:
             for field in ("dias_lluvia", "dias_helada", "dias_calor"):
                 if not is_number(rec.get(field)) or not 0 <= rec[field] <= 31:
                     errors.append(f"{where}: '{field}' debe estar entre 0 y 31")
+            if not is_number(rec.get("viento")) or not 0 <= rec["viento"] <= 1:
+                errors.append(f"{where}: 'viento' debe estar entre 0 y 1 (monte M1b, ADR 0075)")
         elif kind == "respuesta":
             crop = rec.get("cultivo")
             if crop not in CLIMATE_CROPS:
@@ -2123,6 +2133,29 @@ def check_zones(rel, records: list, errors: list[str]) -> None:
         for p in rec.get("lugares") or []:
             if kind_of.get((rec.get("actividad"), p)) != rec.get("tipo_zona"):
                 errors.append(f"{where}: el encargo no hace el trabajo de su tipo_zona en {p}")
+    # The mountain (ADR 0075; twin of parse_site and zones_from_json in sim/src/zones.cpp), all optional.
+    site_recs = {r.get("id"): r for r in records if isinstance(r, dict) and r.get("tipo") == "sitio"}
+    if len(site_recs) > 32:
+        errors.append(f"{rel}: como mucho 32 sitios")
+    for sid, r in site_recs.items():
+        where = f"{rel} ({sid})"
+        linda = r.get("linda_con", [])
+        if not isinstance(linda, list) or any(not isinstance(s, str) or not s for s in linda) \
+                or len(set(linda)) != len(linda) or sid in linda:
+            errors.append(f"{where}: 'linda_con' debe ser una lista de sitios sin repetir (y no él mismo)")
+            continue
+        for other in linda:
+            if other not in site_recs:
+                errors.append(f"{where}: 'linda_con' con un sitio desconocido '{other}'")
+            elif sid not in (site_recs[other].get("linda_con") or []):
+                errors.append(f"{rel}: 'linda_con' no es simétrico: {sid} y {other}")
+        for key in ("junto_casas", "ladera", "acelera"):
+            if key in r and not isinstance(r[key], bool):
+                errors.append(f"{where}: '{key}' debe ser true o false")
+        if "cortafuegos_m" in r and not (is_int(r["cortafuegos_m"]) and 0 <= r["cortafuegos_m"] <= 600):
+            errors.append(f"{where}: 'cortafuegos_m' debe ser un entero 0-600 (sin quemas de dos días en M1)")
+        if "anios_sin_trabajo" in r and not (is_int(r["anios_sin_trabajo"]) and 0 <= r["anios_sin_trabajo"] <= 100):
+            errors.append(f"{where}: 'anios_sin_trabajo' debe ser un entero 0-100")
 
 
 LIFE_PARAMETERS = {
@@ -2470,6 +2503,141 @@ def check_prestige(rel, records: list, errors: list[str]) -> None:
             errors.append(f"{rel}: imponer_min no puede ser mayor que imponer_max")
         if not seen["rango_te_escuchan"] < seen["rango_te_siguen"] < seen["rango_mandas"]:
             errors.append(f"{rel}: los umbrales de rango deben subir (te_escuchan < te_siguen < mandas)")
+
+MOUNTAIN_PARAMETERS = {
+    # id: (unidad, mínimo, máximo, tipo) — twin of kParameters in sim/src/mountain.cpp (ADR 0075)
+    "etapa1_dias": ("dias", 1, 3650, "int"), "etapa2_dias": ("dias", 1, 7300, "int"),
+    "etapa3_anios_min": ("anios", 1, 40, "int"), "etapa3_anios_max": ("anios", 1, 40, "int"),
+    "acelera_factor": ("proporcion", 0, 1, "num"), "trozo_ha": ("hectareas", 1, 1000, "num"),
+    "trozos_max": ("trozos", 1, 6, "int"), "carga_freno": ("cabezas_ha", 0, 10, "num"),
+    "carga_freno_cabras": ("cabezas_ha", 0, 10, "num"), "carga_vecino": ("cabezas_ha", 0, 10, "num"),
+    "rozadores": ("personas", 1, 8, "int"), "rozar_edad_min": ("anios", 6, 40, "int"),
+    "rozar_edad_max": ("anios", 30, 100, "int"),
+    "jornadas_ha_1": ("jornadas", 0, 500, "num"), "jornadas_ha_2": ("jornadas", 0, 500, "num"),
+    "jornadas_ha_3": ("jornadas", 0, 500, "num"), "jornadas_ha_4": ("jornadas", 0, 500, "num"),
+    "cosecha_etapa1": ("proporcion", 0, 1, "num"),
+    "pasto_etapa_0": ("proporcion", 0, 2, "num"), "pasto_etapa_1": ("proporcion", 0, 2, "num"),
+    "pasto_etapa_2": ("proporcion", 0, 2, "num"), "pasto_etapa_3": ("proporcion", 0, 2, "num"),
+    "pasto_castro_min": ("proporcion", 0, 2, "num"), "pasto_castro_max": ("proporcion", 0, 2, "num"),
+    "senda_abierta_dias": ("dias", 1, 31, "int"), "senda_tapada_dias": ("dias", 31, 3650, "int"),
+    "senda_cerrada_dias": ("dias", 31, 7300, "int"), "senda_bosque_factor": ("proporcion", 1, 5, "num"),
+    "senda_factor_estrecha": ("proporcion", 1, 5, "num"), "senda_factor_tapada": ("proporcion", 1, 5, "num"),
+    "senda_factor_cerrada": ("proporcion", 1, 5, "num"),
+    # M1b, the burn (monte.md §10.6-§10.7)
+    "quema_mes_desde": ("mes", 1, 12, "int"), "quema_mes_hasta": ("mes", 1, 12, "int"),
+    "dias_secos_min": ("dias", 0, 30, "int"), "sequia_dias": ("dias", 1, 60, "int"),
+    "gente_min": ("personas", 1, 12, "int"), "gente_buena": ("personas", 1, 12, "int"),
+    "gente_max": ("personas", 1, 12, "int"), "gente_casa": ("personas", 1, 12, "int"),
+    "pasto_quemado": ("proporcion", 1, 3, "num"), "pasto_desde_dia": ("dias", 0, 120, "int"),
+    "pasto_hasta_mes": ("mes", 1, 12, "int"), "pasto_hasta_dia": ("dia", 1, 31, "int"),
+    "caza_factor": ("proporcion", 0, 1, "num"), "caza_dias": ("dias", 0, 365, "int"),
+    "campo_monte_reabrir": ("proporcion", 0, 1, "num"), "suelo_quemas": ("quemas", 2, 3, "int"),
+    "suelo_dias": ("dias", 1, 7300, "int"), "suelo_perdida": ("proporcion", 0, 1, "num"),
+    "suelo_tope": ("proporcion", 0, 1, "num"), "costumbre_anios_min": ("anios", 1, 40, "int"),
+    "vecino_quema_prob": ("proporcion", 0, 1, "num"), "senda_jornadas_10min": ("jornadas", 0, 50, "num"),
+    "rozadores_orden": ("personas", 1, 8, "int"),
+    # M1c, the fire that escapes (monte.md §10.6-§10.7)
+    "escape_base": ("proporcion", 0, 1, "num"),
+    "escape_combustible_0": ("factor", 0, 5, "num"), "escape_combustible_1": ("factor", 0, 5, "num"),
+    "escape_combustible_2": ("factor", 0, 5, "num"), "escape_combustible_3": ("factor", 0, 5, "num"),
+    "escape_bosque": ("factor", 0, 5, "num"), "escape_tejado": ("factor", 0, 5, "num"),
+    "escape_vecino": ("factor", 0, 5, "num"), "escape_viento": ("factor", 1, 10, "num"),
+    "escape_sequia": ("factor", 1, 10, "num"), "escape_poca_gente": ("factor", 1, 10, "num"),
+    "escape_mucha_gente": ("factor", 0, 1, "num"), "escape_sin_cortafuegos": ("factor", 1, 10, "num"),
+    "escape_segunda_vuelta": ("factor", 0, 1, "num"), "escape_por_rio": ("factor", 0, 1, "num"),
+    "gente_poca": ("personas", 1, 12, "int"),
+    "siembra_perdida_min": ("proporcion", 0, 1, "num"), "siembra_perdida_max": ("proporcion", 0, 1, "num"),
+    "bosque_lena_perdida": ("proporcion", 0, 1, "num"),
+    "prestigio_escape": ("puntos", -100, 0, "int"), "confianza_escape": ("puntos", -100, 0, "int"),
+    "peso_campo_sembrado": ("peso", 1, 4, "int"), "peso_campo": ("peso", 1, 4, "int"),
+    "peso_tejado": ("peso", 1, 4, "int"), "peso_vecino_monte": ("peso", 1, 4, "int"),
+    "peso_vecino_campo": ("peso", 1, 4, "int"),
+}
+MOUNTAIN_MONTH_DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+MOUNTAIN_SPECIES = ["vacuno", "ovino", "caprino", "porcino", "caballo"]  # twin of mountain_code::kSpeciesIds
+
+
+def check_mountain(rel, records: list, errors: list[str]) -> None:
+    """Rules mirrored by galsim::mountain_from_json (sim/src/mountain.cpp), file monte.json (ADR 0075)."""
+    seen: dict = {}
+    species: set = set()
+    months = names = False
+    for i, rec in enumerate(records):
+        if not isinstance(rec, dict):
+            continue
+        where = f"{rel}[{i}] ({rec.get('id')})"
+        kind = rec.get("tipo")
+        if kind == "parametro":
+            check_named_parameters(rel, where, rec, MOUNTAIN_PARAMETERS, seen, errors)
+        elif kind == "meses":
+            if rec.get("id") != "meses_rozar" or months:
+                errors.append(f"{where}: un solo registro 'meses', meses_rozar")
+            months = True
+            m = rec.get("meses")
+            if not isinstance(m, list) or not m or not all(is_int(x) and 1 <= x <= 12 for x in m):
+                errors.append(f"{where}: 'meses' debe ser una lista de meses 1-12")
+        elif kind == "especie_monte":
+            if rec.get("id") not in MOUNTAIN_SPECIES or rec.get("id") in species:
+                errors.append(f"{where}: especie desconocida o repetida")
+            species.add(rec.get("id"))
+            if not all(is_number(rec.get(k)) and 0 <= rec.get(k) <= 5 for k in ("cabeza", "freno")):
+                errors.append(f"{where}: 'cabeza' y 'freno' deben ser números 0-5")
+        elif kind == "nombres_trozo":
+            if rec.get("id") != "nombres_trozo" or names:
+                errors.append(f"{where}: un solo registro 'nombres_trozo'")
+            names = True
+            for key, n in (("dos", 2), ("tres", 3), ("muchos", 6)):
+                v = rec.get(key)
+                if not isinstance(v, list) or len(v) != n or not all(isinstance(s, str) and 0 < len(s) <= 64 for s in v):
+                    errors.append(f"{where}: '{key}' debe tener {n} nombres")
+        else:
+            errors.append(f"{where}: tipo desconocido")
+    for pid in MOUNTAIN_PARAMETERS:
+        if pid not in seen:
+            errors.append(f"{rel}: falta el parámetro {pid}")
+    for sp in MOUNTAIN_SPECIES:
+        if sp not in species:
+            errors.append(f"{rel}: falta la especie {sp}")
+    if not months:
+        errors.append(f"{rel}: falta meses_rozar")
+    if not names:
+        errors.append(f"{rel}: falta nombres_trozo")
+    if len(seen) == len(MOUNTAIN_PARAMETERS):
+        if seen["etapa1_dias"] >= seen["etapa2_dias"]:
+            errors.append(f"{rel}: etapa1_dias debe ser menor que etapa2_dias")
+        if seen["etapa3_anios_min"] > seen["etapa3_anios_max"]:
+            errors.append(f"{rel}: etapa3_anios_min no puede ser mayor que etapa3_anios_max")
+        if seen["etapa3_anios_min"] * 365 <= seen["etapa2_dias"]:
+            errors.append(f"{rel}: la etapa 3 debe llegar después de la 2")
+        if seen["acelera_factor"] <= 0:
+            errors.append(f"{rel}: acelera_factor debe ser mayor que 0")
+        if seen["rozar_edad_min"] > seen["rozar_edad_max"]:
+            errors.append(f"{rel}: rozar_edad_min no puede ser mayor que rozar_edad_max")
+        if seen["quema_mes_desde"] > seen["quema_mes_hasta"]:
+            errors.append(f"{rel}: quema_mes_desde no puede ser mayor que quema_mes_hasta")
+        if not seen["gente_min"] <= seen["gente_buena"] <= seen["gente_max"]:
+            errors.append(f"{rel}: debe ser gente_min <= gente_buena <= gente_max")
+        if seen["gente_casa"] > seen["gente_max"] or seen["gente_casa"] < seen["gente_min"]:
+            errors.append(f"{rel}: gente_casa debe estar entre gente_min y gente_max")
+        if seen["dias_secos_min"] >= seen["sequia_dias"]:
+            errors.append(f"{rel}: dias_secos_min debe ser menor que sequia_dias")
+        if seen["pasto_hasta_dia"] > MOUNTAIN_MONTH_DAYS[seen["pasto_hasta_mes"] - 1]:
+            errors.append(f"{rel}: pasto_hasta_dia no cabe en su mes")
+        if seen["suelo_perdida"] > seen["suelo_tope"]:
+            errors.append(f"{rel}: suelo_perdida no puede pasar de suelo_tope")
+        if seen["siembra_perdida_min"] > seen["siembra_perdida_max"]:
+            errors.append(f"{rel}: siembra_perdida_min no puede pasar de siembra_perdida_max")
+        if not seen["gente_min"] <= seen["gente_poca"] <= seen["gente_buena"]:
+            errors.append(f"{rel}: gente_poca debe estar entre gente_min y gente_buena")
+        if seen["pasto_castro_min"] > seen["pasto_castro_max"]:
+            errors.append(f"{rel}: pasto_castro_min no puede ser mayor que pasto_castro_max")
+        if seen["senda_tapada_dias"] >= seen["senda_cerrada_dias"]:
+            errors.append(f"{rel}: senda_tapada_dias debe ser menor que senda_cerrada_dias")
+        if not seen["senda_factor_estrecha"] <= seen["senda_factor_tapada"] <= seen["senda_factor_cerrada"]:
+            errors.append(f"{rel}: los senda_factor_* deben subir")
+        if seen["carga_freno_cabras"] > seen["carga_freno"]:
+            errors.append(f"{rel}: carga_freno_cabras no puede ser mayor que carga_freno")
+
 
 # ADR 0063 (C1 + G1), stage 1. Twins of conflict_data.hpp / conflict_data.cpp.
 NEIGHBOUR_IDS = ["alto_do_castro", "meira", "xinzo", "montesandeu", "castroloureiro", "castrovite",
@@ -2951,6 +3119,72 @@ def check_war(rel, records: list, errors: list[str]) -> None:
             errors.append(f"{rel}: al menos un ladrón, y no más perseguidores que partida_max")
 
 
+LARDER_PARAMETERS = {
+    "dias_minimos_comida": ("dias", 0, 365, "int"), "parte_de_fuera": ("proporcion", 0, 0.9, "num"),
+    "margen_comida": ("proporcion", 0, 2, "num"), "margen_simiente": ("proporcion", 0, 2, "num"),
+    "ganado_rojo": ("proporcion", 0, 2, "num"), "ganado_ambar": ("proporcion", 0, 2, "num"),
+    "lena_margen_invierno": ("dias", 0, 120, "int"), "lena_margen_resto": ("dias", 0, 120, "int"),
+    "histeresis": ("proporcion", 0, 0.5, "num"), "horquilla_desvio": ("proporcion", 0, 0.5, "num"),
+    "casi_nada_kg": ("kg", 0, 1000, "int"), "casi_nada_simiente_kg": ("kg", 0, 1000, "int"),
+    "flecha_dias": ("dias", 1, 28, "int"), "flecha_minimo_dias": ("dias", 1, 28, "int"),
+    "historia_dias": ("dias", 7, 365, "int"), "aviso_dias": ("dias", 0, 365, "int"),
+}
+LARDER_STEPS = ("mas_llevadero", "realista", "sin_ayudas")
+
+
+def check_larder(rel, records: list, errors: list[str]) -> None:
+    """Rules mirrored by galsim::larder_from_json (sim/src/larder.cpp), file despensa.json (ADR 0076)."""
+    seen: dict = {}
+    months = False
+    steps: dict = {}
+    for i, rec in enumerate(records):
+        if not isinstance(rec, dict):
+            continue
+        where = f"{rel}[{i}] ({rec.get('id')})"
+        kind = rec.get("tipo")
+        if kind == "parametro":
+            check_named_parameters(rel, where, rec, LARDER_PARAMETERS, seen, errors)
+        elif kind == "meses":
+            if rec.get("id") != "meses_invierno_lena" or months:
+                errors.append(f"{where}: un solo registro 'meses', meses_invierno_lena")
+            months = True
+            m = rec.get("meses")
+            if not isinstance(m, list) or not m or not all(is_int(x) and 1 <= x <= 12 for x in m) or len(set(m)) != len(m):
+                errors.append(f"{where}: 'meses' debe ser una lista de meses 1-12 sin repetir")
+        elif kind == "escalon":
+            rid = rec.get("id")
+            if rid not in LARDER_STEPS or rid in steps:
+                errors.append(f"{where}: escalón desconocido o repetido (uno de {list(LARDER_STEPS)})")
+                continue
+            ok = True
+            for key in ("dos_cifras", "una_cifra", "bajo"):
+                if not is_int(rec.get(key)) or not 0 <= rec.get(key) <= 101:
+                    errors.append(f"{where}: '{key}' debe ser una confianza entera de 0 a 101")
+                    ok = False
+            for key in ("ancho", "ancho_bajo"):
+                if not is_number(rec.get(key)) or not 0 < rec.get(key) <= 0.9:
+                    errors.append(f"{where}: '{key}' debe ser un número mayor que 0 y no mayor que 0.9")
+                    ok = False
+            if ok and not rec["dos_cifras"] >= rec["una_cifra"] >= rec["bajo"]:
+                errors.append(f"{where}: debe ser dos_cifras >= una_cifra >= bajo")
+            steps[rid] = True
+        else:
+            errors.append(f"{where}: 'tipo' debe ser parametro, meses o escalon")
+    for rid in LARDER_PARAMETERS:
+        if rid not in seen:
+            errors.append(f"{rel}: falta el parámetro {rid}")
+    if not months:
+        errors.append(f"{rel}: falta meses_invierno_lena")
+    for rid in LARDER_STEPS:
+        if rid not in steps:
+            errors.append(f"{rel}: falta el escalón {rid}")
+    if len(seen) == len(LARDER_PARAMETERS):
+        if seen["ganado_rojo"] > seen["ganado_ambar"]:
+            errors.append(f"{rel}: ganado_rojo no puede ser mayor que ganado_ambar")
+        if seen["flecha_minimo_dias"] > seen["flecha_dias"] or seen["flecha_dias"] > seen["historia_dias"]:
+            errors.append(f"{rel}: debe ser flecha_minimo_dias <= flecha_dias <= historia_dias")
+
+
 SCHEMA_CHECKS = {
     "epoca": check_epochs, "demografia": check_demography, "nombre": check_names,
     "cultivo": check_crops, "especie": check_species, "tarea_estacional": check_tasks,
@@ -2959,8 +3193,9 @@ SCHEMA_CHECKS = {
     "asamblea": check_assembly, "causa_muerte": check_death_causes,
     "comida": check_food, "clima": check_climate, "habilidades": check_skills,
     "construccion": check_construction, "necesidades": check_needs, "vida": check_life,
-    "zonas": check_zones, "mando": check_prestige,
+    "zonas": check_zones, "mando": check_prestige, "monte": check_mountain,
     "vecinos": check_neighbours, "conflictos": check_conflicts, "guerra": check_war,
+    "despensa": check_larder,
 }
 
 

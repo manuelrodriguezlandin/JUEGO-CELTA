@@ -66,6 +66,7 @@ class AgendaSystem;
 class AssemblySystem;
 class DemographySystem;
 class FoodSystem;
+class MountainSystem;
 
 namespace prestige_code {
 // Ranks (fixed: the text and the interface turn them into words).
@@ -87,6 +88,11 @@ inline constexpr std::uint32_t kDefence = 7;      // a defence won or cattle rec
 inline constexpr std::uint32_t kFeast = 8;        // a feast to make peace ("convidar"): +4 to +8
 inline constexpr std::uint32_t kOrderedDeath = 9; // a death caused by an order of yours: -5
 inline constexpr std::uint32_t kEmptyWords = 10;  // empty words, or siding with who was wrong: -5
+// The mountain (M1c, ADR 0075): a burn you ordered (720) escaped to what is
+// not ours. Recorded by the mountain at the end of the day, after the
+// prestige ran: the prestige applies it the next morning (and the trust of the
+// house hurt, the event's object, with trust_cause::kFireOnYours).
+inline constexpr std::uint32_t kBurnEscaped = 20;
 // Causes with a slot in the season's account (saved and hashed): it grows to
 // 11 when stage 5 of ADR 0063 records the new causes, with the account's save
 // section extended at the end.
@@ -197,6 +203,11 @@ public:
     bool has_state() const noexcept override { return !castros_.empty(); }
 
     void set_food(const FoodSystem* food) noexcept { food_ = food; }
+    // The mountain (owned by the same world, may be null; M1c, ADR 0075): the
+    // burns you ordered that escaped (event 48 with kBurnEscaped, recorded at
+    // the end of the day, after the prestige) are applied the next morning,
+    // with confianza_escape of monte.json to each house hurt.
+    void set_mountain(const MountainSystem* mountain) noexcept { mountain_ = mountain; }
 
     // Switches the command on for a castro (the rank from today's trust, the
     // prestige at prestigio_inicial). False if already on or unknown.
@@ -272,6 +283,7 @@ private:
     const DemographySystem* demography_ = nullptr;
     const AssemblySystem* assembly_ = nullptr;
     const FoodSystem* food_ = nullptr;
+    const MountainSystem* mountain_ = nullptr;
     std::vector<CastroPrestige> castros_;  // sorted by id
     std::vector<std::int32_t> offsets_;    // index = PersonId - 1 (trust offset)
     std::vector<PersonSeason> season_;     // index = PersonId - 1

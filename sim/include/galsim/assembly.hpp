@@ -58,6 +58,7 @@ class ConstructionSystem;
 class FoodSystem;
 class NeighbourSystem;
 class PrestigeSystem;
+class MountainSystem;
 
 namespace assembly_code {
 // Indicators of a house (fixed codes: "indicador" records).
@@ -154,6 +155,9 @@ struct AssemblyParams {
 struct ProposalParam {
     std::string name;
     bool neighbour = false;  // "castro": "vecino": the id of another settlement
+    // "libre": true (the mountain's 114: the site and the patch): any value of
+    // the range, given by the order; the options do not fix it.
+    bool free = false;
     std::int64_t min = 0;
     std::int64_t max = 0;
 };
@@ -171,6 +175,9 @@ struct ProposalOption {
     Fixed risk;
     Fixed share;
     std::array<Fixed, assembly_code::kIndicators> need{};
+    // "razones" (P1010, optional): the option's own phrases in favour, against
+    // and undecided, shown instead of those of the formula's terms (all or none).
+    std::array<std::string, 3> own_reasons{};
 };
 
 struct Proposal {
@@ -301,7 +308,11 @@ public:
     AssemblySystem(AssemblyData data, const AgendaSystem* agenda, const DemographySystem* demography);
 
     std::string_view name() const noexcept override { return "assembly"; }
-    void on_day(World& /*world*/) override {}
+    // The winter assembly with the mountain on (M1b, P860): the custom's 114
+    // of each shared mountain in our turn, voted by the houses alone (no
+    // voice, no trust in the player, no inertia: it is the custom) unless the
+    // player brought a 114 for that site; it passes unless declined.
+    void on_day(World& world) override;
     OrderResult on_order(World& world, const Order& order) override;
 
     // No state until the first vote: worlds without proposals keep their hashes.
@@ -360,6 +371,9 @@ public:
     // Stage 4a of C1 (may be null): «Atentos» set by the player costs trust
     // after its idle days without a motive (P767, AT2).
     void set_neighbours(const NeighbourSystem* neighbours) noexcept { neighbours_ = neighbours; }
+    // The mountain (M1b, may be null): whether a 114 can be voted (its site,
+    // its patch, our turn) and the custom's vote at the winter assembly.
+    void set_mountain(const MountainSystem* mountain) noexcept { mountain_ = mountain; }
     // A lost proposal (postponed or declined) of `settlement` that can still be
     // imposed today: voted this season, not imposed yet. Null if none.
     const AssemblyDecision* imposable(const World& world, OrderId order) const noexcept;
@@ -388,7 +402,10 @@ public:
 private:
     struct Session;
     Session open_session(const World& world, std::int64_t day, SettlementId settlement) const;
-    std::uint32_t vote(const World& world, const Order& order, Session& session, AssemblyDecision& out) const;
+    // `custom`: the custom's 114 (on_day): no voice, trust or inertia; passed unless declined.
+    std::uint32_t vote(const World& world, const Order& order, Session& session, AssemblyDecision& out,
+                       bool custom = false) const;
+    void commit(const Session& session);
 
     AssemblyData data_;
     const AgendaSystem* agenda_ = nullptr;
@@ -397,6 +414,7 @@ private:
     const ConstructionSystem* construction_ = nullptr;
     const PrestigeSystem* prestige_ = nullptr;
     const NeighbourSystem* neighbours_ = nullptr;
+    const MountainSystem* mountain_ = nullptr;
     std::int32_t effective_trust(std::int32_t base, PersonId head) const noexcept;
     SettlementId player_ = kNoSettlement;
     std::vector<std::pair<PersonId, Traits>> known_;  // houses that took part, per member; sorted by id

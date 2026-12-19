@@ -1,0 +1,24 @@
+# QA 1 del monte, QM1 (Uxía; P1000 y P1001 de Roi, monte.md §10.17): «quemar monte mañana» y «dia», siete
+# veces desde el 2 de febrero (semilla 42). Antes, el monte del castro ardía cuatro veces en una semana y
+# perdía suelo; ahora arde como mucho una vez, lo negro no se vuelve a quemar y no se pierde suelo.
+# La usa la prueba texto_monte_qm1 de ctest. Las líneas que empiezan por # no se leen.
+dia 319
+quemar monte mañana
+dia
+quemar monte mañana
+dia
+quemar monte mañana
+dia
+quemar monte mañana
+dia
+quemar monte mañana
+dia
+quemar monte mañana
+dia
+quemar monte mañana
+dia
+# Tres semanas más: lo que no prendió no arde solo sin un día bueno.
+dia 21
+monte
+huella
+fin

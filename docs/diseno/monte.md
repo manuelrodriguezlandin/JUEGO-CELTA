@@ -334,7 +334,7 @@ El texto (§10.7) va con cada etapa. Guion nuevo `sim/tests/guiones/monte.txt` (
 
 - En M1 **no hay etapa 4**: el contador sigue contando, pero la etapa se queda en 3.
 - **Lo que vuelve el contador a 0** (P813): en un campo, la siembra o la siega de la casa que lo tiene, o acabar de rozarlo; en un trozo, quemarlo (o que lo quemen los vecinos, si es compartido); en una senda, no hay contador: va por días pisados (§10.5).
-- **Pastar** (P814): el primer día de cada mes, la carga de cada sitio de pasto es la del mes anterior: cabezas del castro (vaca 1, oveja 0,2, cabra 0,2, caballo 1; cerdo 0, que va al robledal) × la parte de las franjas de `pastorear` del castro que fueron a ese sitio ÷ hectáreas del sitio; en los sitios compartidos se suma `carga_vecino` 0,1 por hectárea (el ganado de Alto do Castro). Con carga ≥ `carga_freno` (0,2 por hectárea), el contador de sus trozos **no pasa del último día de la etapa 2**; si además las cabras y los caballos dan ≥ `carga_freno_cabras` (0,1 por hectárea; con su propio peso `freno_equivalente`: cabra 0,2, caballo 0,4), **no pasa del último día de la etapa 1**. Rigueiro et al. 2002: 115–116 da 1 cabra cada 1–2 ha y 1 yegua cada 2–4 ha para el monte de hoy (aquí, 1 cabra cada 2 ha y 1 caballo cada 4: el borde prudente, P864); la conversión a cabezas es equilibrio.
+- **Pastar** (P814; la carga que frena es la media de los meses con ganado fuera de los últimos 12, P981, §10.14): el primer día de cada mes, la carga de cada sitio de pasto es la del mes anterior: cabezas del castro (vaca 1, oveja 0,2, cabra 0,2, caballo 1; cerdo 0, que va al robledal) × la parte de las franjas de `pastorear` del castro que fueron a ese sitio ÷ hectáreas del sitio; en los sitios compartidos se suma `carga_vecino` 0,1 por hectárea (el ganado de Alto do Castro). Con carga ≥ `carga_freno` (0,2 por hectárea), el contador de sus trozos **no pasa del último día de la etapa 2**; si además las cabras y los caballos dan ≥ `carga_freno_cabras` (0,1 por hectárea; con su propio peso `freno_equivalente`: cabra 0,2, caballo 0,4), **no pasa del último día de la etapa 1**. Rigueiro et al. 2002: 115–116 da 1 cabra cada 1–2 ha y 1 yegua cada 2–4 ha para el monte de hoy (aquí, 1 cabra cada 2 ha y 1 caballo cada 4: el borde prudente, P864); la conversión a cabezas es equilibrio.
 - **Al fundar** (P816): los campos de las casas fundadoras, a 0 (se rozaron con la historia previa); los campos libres, a 3 años (etapa 2: monte por abrir); cada trozo, con `anios_sin_trabajo` de su sitio en `zonas.json`.
 
 **El campo de cada casa** (P815):
@@ -589,3 +589,182 @@ MV2 (abedules) es de «monte 2».
 2. **Cifras (P863, P864):** `siembra_perdida` a [0,1, 0,5] y el caballo con 0,4 en el freno de la etapa 1. MV1–MV17: no cambia ningún recuento (MV10–MV12 y MV15 cuentan escapes, no la pérdida); la comida pierde menos (MV17 y C1–C9, mejor o igual). El caballo puede frenar algún trozo más en la etapa 1: más pasto (MV17 ↑) y, si acaso, alguna quema comunal menos (MV9 ↓, despreciable: hay pocos caballos).
 3. **Lindes y «de las peñas» (P865–P867):** tabla de §10.7 corregida y simétrica (comprobado a mano), `ladera_del_sol` con `ladera`. El collado (compartido) ya no toca campos: MV10 baja a ≈ 2–4 % y su suelo pasa a 1 % (P866); MV11, MV12 y MV15 siguen en rango (tejados y vecinos llegan por el monte del castro y la braña). Riesgo de la leña en el monte del castro: MV14b y su arreglo en §10.10 (P867). Nombres y frases, los de §10.11; todo sin medir.
 
+
+### 10.14 Respuesta de Roi a M1a (19-12-2026; P981–P986, provisionales)
+
+Sobre lo que deja Antía en ADR 0075 («Lo que queda para Roi»). Nada de esto cambia el rumbo: todo provisional (0020) y se enseña en la demo del monte.
+
+1. **El freno del pasto (P981): confirmado.** La carga que frena es la **media de los meses con ganado fuera de los últimos 12** (los meses de cuadra no cuentan; sin ningún mes fuera, carga 0). Es lo que pedía §3.2: lo que frena el monte es el pastoreo **sostenido**, no el del último mes; con el mes anterior, el freno se apagaba en la cuadra y en los rastrojos, y eso no lo entendería nadie. Efecto para el jugador: un castro que pierde el ganado no ve volver el tojo hasta un año después (el contador ya pide 240 días para la etapa 1, así que no se nota retraso). **Antía:** nada (ya está así); §10.3 «Pastar» queda sustituida por esta línea. Métrica: MV5 como está.
+2. **MV4 en la vega (P982): se acepta la regla; `senda_tapada_dias` sigue en 270.** Los 270 días salen de la biblia («la primera primavera») y MV3 los mide al día. Un sitio que solo se pisa dos meses al año (los rastrojos de agosto y septiembre) se tapa de verdad las semanas antes de volver: es una consecuencia visible, barata (×1,25 de camino unos 25 días) y con su ritmo de estación. Subir a 300 no lo arregla (de un 30-IX al 1-VIII hay 305 días) y alejaría la regla de su fuente. Lo que está mal es el criterio: MV4 mezclaba sitios de todo el año con sitios de temporada. **Criterio nuevo:** MV4 cuenta solo los sitios con algún día pisado en **≥ 3 de los últimos 12 meses** (100 % abiertas o estrechas, como antes); **MV4b**, los sitios de temporada (1–2 meses pisados de 12): **≤ 45 días tapada al año** y **nunca cerrada**. **Antía, en `galsim_monte_criteria`:** (a) llevar por sitio, en la herramienta, los meses con algún día pisado de los últimos 12 (de `site_days`, sin tocar el núcleo); (b) partir MV4 en MV4 y MV4b con esa clase; (c) imprimir MV4b con el peor año de la tanda larga.
+3. **Coger un campo cerrado no puede salir peor que no tener campo (P983): gracia de la primera siembra.** La casa que coge un campo en etapa 2–3 el 1 de octubre siembra el **cereal de invierno de ese otoño como una casa sin campo** (en la tierra de siempre, «como hoy»; parte 1) y desde la **siembra de primavera** siembra × la parte abierta. Así el coste de un campo cerrado es el que buscábamos: el trabajo de rozarlo en invierno (MV7) y, si la casa no tiene brazos para acabar antes de la primavera, menos siembra en primavera. Es un dilema que el jugador ve (una viuda con un campo cerrado), no un castigo por recibir tierra. La gracia **no** vale para el campo propio que se cierra por dejarlo (ADR 0075, decisión 5): ese coste es merecido. **Antía:** (a) guardar en cada campo el día en que lo cogió su casa (si no se guarda ya; al final del bloque del monte, uno de antes carga con «sin gracia»); (b) en la siembra de invierno de la comida, un campo cogido en etapa ≥ 2 desde el 1 de octubre de ese año agrícola cuenta con parte 1; (c) **MV18** en la tanda `--crisis` (donde quedan campos libres): de las casas que cogen un campo en etapa 2–3, la siembra de invierno de ese año es igual a la de una casa sin campo de su tamaño en el 100 %, y la de primavera ≥ 95 % de la de sin campo en las que tienen ≥ 2 adultos de 14–65 años (se informa el resto).
+4. **MV7 casi a cero (P984): se acepta en M1a.** MV7 es un techo (< 3 %, media < 1 %) y cumple. Que casi nadie roce es honrado: con 8 casas y 8 campos, la tierra no falta hasta que falte (la norma 111, roturar) o hasta que el castro pierda gente (MV6 ya lo enseña). No toco `jornadas_ha` ni los campos por sitio: quitar campos solo dejaría más casas «sembrando como hoy», sin rozar tampoco. La roza se verá con M1b (campo quemado, ¼ de jornadas), con una zona de campo que el jugador abra en un sitio cerrado y con la 111. **Antía:** solo informar en la herramienta, sin objetivo, **casas que rozan por partida** (corta, larga y `--crisis`). **Para el diseño de la 111:** la roza es su coste principal; apuntado.
+5. **Peor año de leche al 75 % con pocas cabras (P985): se acepta; `pasto_etapa[2]` sigue en 0,75.** MV17 cumple (≥ 85 % de media, ningún año < 70 %) y el hecho es correcto: sin cabras que lo frenen, el monte del castro se queda en tojo. La palanca para el jugador es la **quema** de M1b (la costumbre quema el monte del castro cada 5 años o más y da pasto tierno), así que tocar la cifra ahora taparía el problema que M1b viene a resolver. **Antía:** nada ahora; **volver a medir MV17 con M1b** y, si el peor año sigue < 80 % en los castros con menos de ~17 cabras, aplicar §10.10 (`pasto_etapa[2]` a 0,85).
+6. **Las sendas que se tapan el mismo día (P986): una línea por día y estado.** Las sendas empiezan abiertas en la fundación, así que todas las que nadie usa se tapan el mismo día (el 15-XII del primer año: 7 líneas). En el parte, juntarlas: «Se tapan las sendas de {sitio}, {sitio} y {sitio}: nadie va por allí.» (y lo mismo con «se cierran»); con una sola, la frase de §10.11.6. Siete líneas iguales esconden lo importante del parte. **Antía:** agrupar en el texto del parte los sucesos 82 de sendas del mismo día y la misma etapa. **Iria:** revisar la frase (y la del trozo que llega a la etapa 2, que ya te pidió Antía).
+
+**Métricas que cambian:** MV4 se parte en MV4 y MV4b; MV18 nueva; MV7 informa casas que rozan. Ninguna cifra de `monte.json` cambia, así que MV1, MV3, MV5, MV6, MV8 y MV17 quedan como las midió Antía. P983 cambia la siembra de las casas que cogen campo cerrado (pocas fuera de `--crisis`): Antía vuelve a pasar C1–C9 con `--monte` al programarlo. **Sin medir:** MV4b, MV18 y el efecto de P983 en la comida.
+
+### 10.15 Respuesta de Roi a M1b (19-12-2026; P988–P993, provisionales)
+
+Las cinco decisiones de Antía en M1b (ADR 0075, sección M1b) quedan confirmadas como provisionales:
+
+1. **Monte compartido pastado por el vecino cuenta como pastado** (P988). Es lo que pasaba en las brañas comunales: la costumbre quema lo que el ganado usa, sea de quien sea. Sin esto, 0,01 quemas al año: la costumbre no existiría.
+2. **Si pierde la 114 del jugador, sigue la de la costumbre; una 114 por monte compartido en cada asamblea** (P989). Perder no deja el monte sin quemar, y el jugador puede pelear cada monte por separado, que es la decisión interesante.
+3. **Cuadrilla de febrero de 2 a 5, casi nunca 6** (P990). Se acepta; en M1c (el fuego que se escapa) el tamaño pesará en contenerlo y habrá que medirlo allí.
+4. **La 721 no se fuerza con Mandar** (P991). Quemar con el castro en contra es de la asamblea (114), no de un mandato a una casa; evita que el prestigio salte la costumbre.
+5. **MV14 se juzga como regla: pierde suelo con la tercera quema** (P992).
+
+**Cifra de «no» a la 114** (P993): con el jugador diciendo siempre «no», sale en el 53,8 % de los turnos. Sin objetivo, pero está bien: el «no» pesa sin ser seguro, que es el dilema buscado. Si en la demo baja del 30 % o pasa del 80 %, se revisa.
+
+**Fuera de M1b:** en Una vida, `hacer quemar` / `hacer rozar` y el corte la víspera de una quema con viento («mañana queman; hay viento») van a **M2b** (es la vista de persona); el riesgo del viento para el fuego que se escapa, a **M1c**.
+
+### 10.16 Respuesta de Roi a M1c (19-12-2026; P994–P999, provisionales)
+
+Sobre las decisiones 2, 3, 8 y 10 de Antía en M1c (ADR 0075, sección M1c) y sus cifras. Nada cambia el rumbo: todo provisional (0020) y se enseña en la demo del monte. **M1c se puede integrar tal cual**; lo de P998 es un cambio pequeño que va después, sin bloquear.
+
+1. **Ante un vecino responde la casa con más gente en la cuadrilla** (P994): confirmado. Es «los que estaban allí» y el jugador lo entiende sin explicarlo; la frase del parte («Lo van a reclamar») no culpa a ninguna casa. Riesgo aceptado: si el conflicto B acaba en un pago, lo paga esa casa sola por una tarea de todos. Con MV15 en 0,009 al año casi no pasa; se revisa cuando exista la reserva del castro (entonces responde el castro).
+2. **Los campos de un mismo sitio lindan entre sí** (P995): confirmado. Un agro es tierra abierta, sin cercas entre las parcelas de cada casa ([PROPUESTA]; la analogía es etnográfica, → Iria si quiere matizarlo en el códice). §10.6 queda completado con esta línea. Pesa poco: un campo sembrado arde con combustible 0,2.
+3. **Criterios (P996, P997):** MV11 se juzga en las quemas mandadas que caen **en día de viento** (31 %, dentro de 20–45 %): es la decisión que medimos («quemar con viento»), y si no prende y se pasa al día siguiente sin viento ya no es esa decisión. Que de todas las «mañana» mandadas se escape el 17,6 % se informa sin objetivo: es el riesgo real que ve quien manda quemar «mañana» a ciegas. MV12 de la costumbre por 500 quemas del castro se acepta, pero es flojo (casi ninguna quema toca casas). **La prueba de verdad** se hace en la tanda «cada año» (el monte del castro, el que linda con los tejados, quemado todos los años): **tejados por cada 500 quemas del monte del castro ≤ 1** (con 20 × 50, como mucho 2). Si falla, §10.10 (`tejado` a 0,05).
+4. **La quema del campo de una casa no reúne cuadrilla** (P998): **no se acepta**. «Cada casa quema su campo» es una costumbre que el jugador tiene que ver, y es la única vía del conflicto A (la casa que quema y alcanza el campo de otra). Regla: la cuadrilla de la quema de una casa coge **su casa, luego sus parientes y, si aún faltan para `gente_min`, brazos libres de las demás casas** (la ayuda entre vecinos para un trabajo de un día; [PROPUESTA], → Iria), por el mismo orden que la quema de lo común. Sigue respondiendo la casa dueña del campo. **Criterio nuevo MV19** (tanda `--crisis`, donde hay campos cerrados): de las quemas de casa pendientes, «aplazada por falta de gente» al final de la ventana **≤ 20 %**; se informa cuántos conflictos A salen (sin objetivo).
+5. **Contención y MV15** (P999): bien como están; no se toca nada. Con 2–3 en la quema salta a otro trozo vuestro el 16–19 % y con 6 el 3–5 %: la cuadrilla pesa donde debe y el jugador lo ve en «Linda con:». MV15 (0,009 al año) es un techo: el fuego con los vecinos queda como riesgo de quien quema con viento (MV11), no como suceso de fondo, que es lo que queríamos.
+
+**Para Antía (después de integrar M1c):** (a) en `agenda.cpp`, la quema de una casa: quien no es de la casa ni pariente entra como grupo 2 (detrás de los parientes) en vez de quedar fuera, con los mismos filtros de tarea que puede esperar; (b) en `galsim_monte_criteria`: MV12 en la tanda «cada año» (tejados por quemas del monte del castro) y MV19 en `--crisis`. Cambia la huella del monte encendido si alguna casa quema su campo; la de oro no.
+
+### 10.17 Respuesta de Roi a la QA 1 del monte (19-12-2026; P1000–P1013, provisionales)
+
+Sobre `docs/informes/qa-monte-1.md` (Uxía). Nada cambia el rumbo: todo provisional (0020) y se enseña en la demo del monte. **Fallo** = Antía lo arregla tal cual; **regla** = cambio de diseño con su P.
+
+| QM | Qué es | Gravedad | Decisión |
+|---|---|---|---|
+| 1 | Regla | Crítico | P1000–P1002 |
+| 2 | Regla (texto) | Importante | P1003 |
+| 3 | Regla | Importante | P1004 |
+| 4 | Regla | Importante | P1005 |
+| 5 | Regla | Importante | P1006 |
+| 6 | Fallo | Importante | P1007 (ya era la regla, §3.3) |
+| 7 | Regla | Menor | P1008 |
+| 8 | Regla y fallo de frase | Menor | P1009 |
+| 9 | Fallo | Menor | Cada línea de norma con sitio y trozo (las dos líneas son la braña y el collado); la 114 caduca al quemarse («hecho el 12 de marzo») o al acabar la ventana |
+| 10 | Fallo | Menor | Mientras está negro manda «recién quemado»; sin «buen pasto»; «la tierra se ha quedado pobre» se queda |
+| 11 | Fallo | Menor | Título propio «Quemas:»; con todas las sendas abiertas, «Sendas: todas abiertas» |
+| 12 | Fallo | Menor | Los bosques en `monte`, una línea («El robledal de la vaguada: bosque; da leña»); nombre ambiguo: «¿Cuál: el robledal de la vaguada o el del valle?» |
+| 13 | Fallo | Menor | «No quemar este año {sitio}» |
+| 14 | Fallo | Menor | «el primer día bueno: mañana» |
+| 15 | Fallo | Menor | Con quema pendiente, solo la línea de la víspera (sin «Mañana viene viento.» en el tiempo) |
+| 16 | Regla | Menor | P1010 |
+| 17 | Fallo de frase | Menor | Asamblea de invierno sin 114 ni quema de la costumbre: «Este año ningún monte pide fuego.» (→ Iria) |
+| 18 | Fallo | Menor | `abrir-senda` de una senda abierta o estrecha, rechazada al escribirla («La senda {del sitio} está abierta: no hace falta»); el rechazo del núcleo, con su razón. Solo se abren las tapadas y las cerradas (una estrecha se abre sola con el paso), para no gastar jornadas en balde |
+| 19 | Regla provisional | Menor | P1012 (lo demás, M2b) |
+| 20 | Fallo | Menor | La frase y la cifra el mismo día: la frase va en el parte del día en que baja la cabecera (o la cabecera ya rebajada); lo que sea más barato |
+| 21 | Frase | Menor | → Iria: el nombre la primera vez en «Linda con:» |
+| 22 | Equilibrio | Importante | P1011 (MV20) |
+| 23 | Demo | Menor | P1013 |
+
+**Por qué así (lo que cambia para el jugador):**
+- **QM1.** Lo negro no arde: no hay nada que quemar en un trozo quemado hace menos de 8 meses, ni a propósito ni por un escape. Quemar en etapa 1 (año tras año) **sí** se puede: es la decisión con coste que queremos, y por eso avisa (P1002) en lugar de prohibirla. MV14 «cada año» no cambia (quema una vez al año). Una sola quema pendiente por sitio y «mañana» se gasta en un intento: repetir la orden ya no multiplica nada.
+- **QM3 y QM4.** Un corte por quema, no por día de viento: el jugador decide una vez (quemar igual o esperar) y otra al final de la ventana. El escape que toca lo de otros o pierde suelo es grave e irreversible: corta siempre.
+- **QM5.** Que la frase no prometa lo que el texto sin vecinos no hace, y que con vecinos se diga quién responde. La casa que ya perdió su siembra por la quema de todos no carga además con el vecino.
+- **QM22.** Sí busco que el monte se cierre si se deja, pero **trozo a trozo**, no todo a la vez: el arranque igualado de los trozos sincroniza el cierre y el parte se llena. La palanca de lo compartido sigue siendo la asamblea; «quemar en el año del vecino con su permiso» es diplomacia (órdenes 8xx) y queda para después.
+
+**Encargo para Antía (en este orden; ninguna cifra de `monte.json` cambia):**
+1. **P1000:** rechazo de la 720 sobre un trozo en etapa 0 (texto al escribir, núcleo al aplicar, misma comprobación, como P686); trozo 0 = el más cerrado que no esté en etapa 0 (si no hay, rechazo); combustible 0 para un trozo en etapa 0 en el escape. **Criterio:** el guion de QM1 (semilla 42, `quemar monte mañana` + `dia` × 7 desde el 2-II) da como mucho una quema y ninguna pérdida de suelo; MV14 sigue igual en «cada año».
+2. **P1001:** una pendiente por sitio (la nueva sustituye, el texto lo dice); «mañana» que no prende pasa a «el primer día bueno». **Criterio:** en ese guion no arde nada sin orden nueva tras el primer intento de «mañana» salvo un día bueno.
+3. **P1002:** aviso de la tercera quema en ladera al dar la 720.
+4. **P1003:** trozos por número o nombre en `quemar` y `proponer quema_compartida`; número delante en `monte`; error con la lista; línea de qué es un trozo en `monte` y `ayuda`; fuera el mensaje de «insistir» para un trozo mal escrito.
+5. **P1007 (QM6):** `quemar`, `rozar` y abrir la senda cuentan en `site_days`. **Criterio:** MV4 con los sitios quemados; en la semilla 7, la senda del collado no se tapa en los 60 días tras una quema.
+6. **P1004 y P1005:** cortes en `cuts_in` (víspera con viento, una vez por quema y otra a 7 días del fin; escape fuera de vuestro monte y pérdida de suelo) en «seguir» y «seguir hasta aviso»; `ayuda` con el fuego. **Criterio CM1** en `galsim_monte_criteria` (o en `galsim_life_criteria --texto`): cortes del monte por año en El común con la costumbre, media 0,5–3, ninguno > 5.
+7. **P1006:** frase sin conflictos y con quien responde; en `ConflictSystem`, saltar la casa dañada por una quema de lo común en la misma ventana.
+8. **P1011:** escalonar al fundar los trozos de cada sitio (k = 0 el «de arriba», el más cerrado: `anios_sin_trabajo` × (n − k) ÷ n); juntar en el parte las líneas de etapa 3 de un mismo sitio y día. **MV20** en `galsim_monte_criteria` (a los 3 años ≤ 50 % de los trozos compartidos en etapa 3; años 10–50 de la larga, 10–50 %). Volver a pasar MV9, MV17 y C1–C9 con `--monte`. **Además (QM22):** aislar si el monte influye en el hambre de la semilla 7 en marzo de 297 a. C. (`galsim_food_criteria` con y sin `--monte`, C3 por causa) y decírmelo.
+9. **P1008, P1009:** «mañana» fuera de la ventana; la cuadrilla no sale con lluvia de mañana; «Lo más probable: buen día».
+10. **P1010:** razones de la 114 por propuesta (frases de Iria) y sin «Tu voz» en la 114 de la costumbre.
+11. **Fallos de texto:** QM9–QM15, QM17, QM18, QM20 (tabla de arriba); QM12 con el aviso de nombre ambiguo.
+12. **P1012 y P1013:** mensajes de Una vida y el guion `monte_casa.txt` (campo cerrado con el gancho de `--pruebas`, quema de casa con viento, conflicto A y, si sale, un tejado).
+
+Cambian a propósito las huellas del monte encendido (texto, `galsim --agenda`) por P1000, P1001, P1007, P1009 y P1011; la de oro no. Todo **sin medir**: lo mide Antía con los criterios de arriba.
+
+#### Frases (Iria)
+
+Revisadas el 19-12-2026 contra las de `sim/apps/galsim_texto/mountain_text.cpp`. Ningún anacronismo; ninguna lleva cifras. Antía programa **la columna «Definitiva»**.
+
+| P / QM | Propuesta de Roi | Definitiva | Cambio y por qué |
+|---|---|---|---|
+| P1000 | «{Sitio}: se quemó hace nada; no queda qué quemar.» | «{Sitio}, el trozo {t}: se quemó hace nada; aún está negro y no queda qué quemar.» | Nombra el trozo (el rechazo es por trozo) y repite «aún negro» del parte, para que el jugador lo relacione. |
+| P1002 | «Es la tercera vez en pocos años: la tierra se puede quedar pobre.» | «Es la tercera quema de este trozo en pocos años, y está en cuesta: la tierra se puede quedar pobre.» | El aviso solo sale en ladera, así que la frase dice por qué. «Quedar pobre» encaja con «la tierra se ha quedado pobre» del parte. |
+| P1003 | «Cada monte se quema por trozos: un trozo es lo que una cuadrilla quema en un día.» | Igual. | Clara y sin medidas. |
+| P1006 | «Desde {sitio}, el fuego pasó al monte de {fuera}; no les habrá gustado.» | «Desde {sitio}, el fuego pasó al monte de {fuera}; allí no lo habrán tomado bien.» | «No les habrá gustado» suena irónico para un daño serio; la nueva dice lo mismo con sobriedad. |
+| P1006 | «… Lo van a reclamar, y responderá {casa}, que llevaba más gente en la quema.» | «… Lo reclamarán, y responderá {casa}, que llevaba más gente en la quema.» | Más seca; el sentido no cambia. |
+| P1001 | «Sustituye a la quema que había prevista en {sitio}» | «Sustituye a la quema que estaba prevista en {sitio}.» | Corrección gramatical. |
+| P1008 | «Fuera de febrero y marzo no se quema: queda para el primer día bueno de febrero.» | Igual. | Los nombres de los meses entran en la licencia del habla en castellano (0020 §5). |
+| P1008 / P1004 | «Mañana viene viento, y vais a quemar igual.» | «Mañana viene viento, y vais a quemar {sitio} igual.» | Con varias quemas pendientes hace falta saber cuál. Las dos salidas de P1004 van detrás, como las pone Roi. |
+| P1009 | «Lo más probable: buen día» | «Mañana, sin viento; la tierra lleva días seca. Lo más probable es que sea buen día.» | Sustituye a la frase actual («Lo más seguro es…»): una previsión no puede ser «segura», y con P1009 puede llover por la mañana. |
+| QM17 | «Este año ningún monte pide fuego.» | Igual. | Sobria y de la época. |
+| P1012 | «El monte lo ves al ir.» | «Cómo está el monte, lo sabrás cuando vayas.» | La original se entiende mal (parece «lo ves de camino»). |
+| P1011 | «En {sitio} se cierran de matorral los trozos {a} y {b}: el ganado apenas encuentra pasto.» | «En {sitio}, los trozos {a} y {b} ya son matorral cerrado: el ganado apenas encuentra pasto.» | Misma fórmula que la línea de un solo trozo («ya es matorral cerrado»). |
+| P1010 a favor | «El ganado necesita el rebrote.» | Igual. | |
+| P1010 en contra | «Si sopla, se nos va a los campos.» | «Si sopla el viento, se nos va a los campos.» | El sujeto, para que se entienda leída sola en la asamblea. |
+| P1010 sin decidir | «Que lo digan los que suben con el ganado.» | Igual. | |
+| QM18 | «La senda {del sitio} está abierta: no hace falta» | «La senda {del sitio} está abierta: no hace falta abrirla.» | Faltaba el complemento. |
+
+**Certeza de las prácticas que nombran (para el códice):**
+- **Quemar el monte para pasto y abrir terreno:** [CONSENSO] sobre el registro. En el Bronce y el Hierro I hay mucho fuego y mucha presión ganadera (Campo Lameiro: Carrión Marco et al. 2010; Kaal et al. 2013; `docs/historia/paleoambiente.md`). Cómo se organizaba (por trozos, por turnos o en cuadrilla) es [RECONSTRUCCIÓN] por analogía con las estivadas y las rozas de la Galicia moderna (paleoambiente.md §«El monte se rehace»).
+- **Solo a finales del invierno (febrero y marzo):** [RECONSTRUCCIÓN] por analogía etnográfica y climática; ninguna fuente arqueológica da la estación de las quemas castreñas.
+- **Laderas que se empobrecen al quemarlas de más:** [CONSENSO] sobre el registro (erosión en las laderas quemadas y aradas, Cruz do Bocelo; paleoambiente.md); el ritmo de «tres veces en pocos años» es [RECONSTRUCCIÓN] de juego.
+- **Lo recién quemado frena el fuego (cortafuegos):** [RECONSTRUCCIÓN] por el sentido físico y la práctica tradicional; no tiene fuente arqueológica.
+- **Reclamar al vecino el fuego que pasa a su monte:** [RECONSTRUCCIÓN], igual que la reclamación de los robos (ADR 0063).
+
+### 10.18 Respuesta a los arreglos de la QA 1 (Roi, 19-12-2026; P1024–P1026, provisionales)
+
+Sobre `claude/monte-qa1-arreglos` (72d9868). Nada cambia el rumbo; ninguna cifra de `monte.json` cambia.
+
+**1. CM1 (P1024): se acepta lo que da la regla; ni la a) tal cual ni la b).** La b) cortaría la víspera de toda quema decidida, y casi siempre no hay nada que decidir: la costumbre solo quema en un día bueno (sin viento) y casi nunca pasa nada (MV15). Sería un corte al año que el jugador aprende a saltarse, justo lo contrario de P1004 («un corte por quema con dilema»). Lo que el jugador tiene que decidir ya corta: el viento con una quema pendiente, los 7 últimos días y lo irreversible (escape a lo de otros, suelo perdido). Mi 0,5 era una cifra sin medir. **CM1 queda:** media de 0,3 a 3 cortes del monte al año en El común con la costumbre, ningún año > 5 (el suelo vigila que el monte no se quede mudo y el techo, que no se llene de avisos), y el desglose por motivo (viento, 7 días, escape, suelo) se enseña sin juzgar.
+
+**2. Demo `monte_casa.txt` (P1025): vale como primera parte, con una segunda parte sin trampas para el viento.** Que la quema de una casa espere a un día sin viento es lo sensato y no se toca: el riesgo con viento lo elige el organizador, no la IA. Pero `fuego 8` enseña el salto, no la decisión. El dilema central del sistema (viento mañana: ¿quemar igual?) y el tejado salen solos con el monte del castro, que linda con las casas: la víspera con viento corta el tiempo y el jugador ordena `quemar monte mañana`. Así se ven el corte de P1004, la frase «vais a quemar … igual», el tejado y el coste de prestigio y confianza de la 720, con el viento de verdad. La primera parte (campo cerrado, 721, conflictos A y B) sigue con `fuego 8`, y el guion lo dice en pantalla («aquí se fuerza lo que pasa pocas veces»).
+
+**3. Frases (P1026; las cierra Iria).** Lo que tienen que decir, no cómo:
+- Los 7 días: qué pasa si no se hace («si no, se queda para el año que viene») y, en un sitio que se quema solo, las dos salidas, como la víspera con viento.
+- El corte por viento: lo que va a pasar si el jugador no hace nada; con «el primer día bueno», que se espera («mañana viene viento; {sitio} espera a un día sin viento»), no «queda por quemar».
+- El corte por suelo: la misma fórmula que el parte y P1002 («la tierra se ha quedado pobre»), con el sitio y el trozo; no «sin suelo».
+- «… responderá {casa}, que quemaba su campo»: vale.
+- **QM21**, los vecinos la primera vez en «Linda con:»: tiene que juntar su apodo (el de la gente, «los de abajo») con el nombre que sale en `cuentas` (el castro), una vez por pantalla, para que el jugador sepa con quién abrirá la cuenta si el fuego pasa. Después, solo el apodo.
+
+**Encargo para Antía (en este orden):**
+1. **P1024, CM1:** cambiar el criterio a 0,3–3 de media y ningún año > 5, y añadir el desglose por motivo (sin veredicto). **Criterio:** `galsim_monte_criteria --comprobar` cumple en la corta y en la larga.
+2. **P1025, demo:** segunda parte de `monte_casa.txt` (o un `monte_viento.txt`) con el monte del castro: «seguir» hasta el corte de la víspera con viento y `quemar monte mañana`. Elegir la semilla o el año en que el fuego llegue a un tejado sin ganchos; si no aparece en las semillas 1–50 en los 3 primeros años, usar `fuego` solo en esa quema y que el guion lo diga. **Criterio:** se juega de principio a fin sin errores con `--vecinos --pruebas`, y enseña el corte de la víspera, la quema con viento, un tejado y la pérdida de prestigio. Los comentarios del guion dicen qué mirar, como en la primera parte.
+3. **P1026, frases:** cuando Iria las cierre, las de los 7 días, el viento, el suelo y QM21.
+
+### 10.19 Frases de los arreglos (Iria, 19-12-2026; P1026)
+
+Revisado `claude/monte-qa1-arreglos` (72d9868) y §10.18. **Sin veto:** ningún anacronismo. Sustituyen a las provisionales de Antía; Antía las programa. `{lugar}` es lo que ya da `mountain_patch_place` (el trozo con su sitio) o el nombre del sitio si es «el más cerrado»; `{casa}` es la de `mountain_house` («la casa de Camalus»; en Una vida, «tu casa»).
+
+| Dónde | Provisional (Antía) | Definitiva | Por qué |
+|---|---|---|---|
+| Parte, 7 días, sitio vuestro | «Quedan siete días para quemar y {lugar} sigue sin quemarse.» | «Quedan siete días para quemar y {lugar} sigue sin quemarse: si no arde antes, se queda para el año que viene.» (detrás, las dos salidas de siempre) | Dice qué pasa si no se hace (P1026). |
+| Parte, 7 días, sitio compartido con Alto do Castro | Igual | «Quedan siete días para quemar y {lugar} sigue sin quemarse: si no arde antes, no se quemará hasta que os vuelva a tocar.» | Lo compartido se quema un año sí y otro no: no es «el año que viene». |
+| Corte, 7 días | «quedan siete días para quemar {sitio}» | Vuestro: «quedan siete días para quemar {lugar}; si no, se queda para el año que viene». Compartido: «quedan siete días para quemar {lugar}; si no, hasta que os vuelva a tocar» | La misma idea que el parte, en corto. |
+| Corte, víspera con viento, quema «mañana» | «mañana viene viento y queda por quemar {sitio}» | «mañana viene viento, y vais a quemar {lugar} igual» | La misma frase que la víspera del parte (P1008/P1004). |
+| Corte, víspera con viento, «el primer día bueno» | Igual que arriba | «mañana viene viento: {lugar} espera a un día sin viento» | Lo que pasa si no haces nada es esperar (P1026). |
+| Parte, víspera con viento, «el primer día bueno» | «Mañana viene viento: no es día de quemar.» | Se queda. Con una sola quema pendiente puede añadir «; {lugar} espera a un día sin viento.» | Opcional; la de ahora no dice nada falso. |
+| Corte, escape a un campo | «el fuego de la quema se ha escapado» | «el fuego de la quema ha saltado al campo de {casa}» (Una vida, con su casa: «a vuestro campo») | Dice qué es lo grave. |
+| Corte, escape a un tejado | Igual | «el fuego de la quema ha prendido la cubierta de {casa}» (Una vida: «de vuestra casa») | Misma palabra que el parte («cubierta»). |
+| Corte, escape a un vecino | Igual | «el fuego de la quema ha pasado al monte de {vecinos}» (o «a las tierras de», como el parte) | `{vecinos}` en la voz del juego, como QM21. |
+| Corte, varias cosas el mismo día | — | «el fuego de la quema se ha escapado» (la de ahora) | Cuando hay más de un destino; el parte da el detalle. |
+| Corte, suelo | «el monte se ha quedado sin suelo de tanto fuego» | «en {lugar}, la tierra se ha quedado pobre de tanto fuego» | La fórmula del parte y de P1002 (P1026). «Sin suelo» exagera: queda tierra, pero pobre. |
+| Parte, vecino con casa que responde | «… Lo reclamarán, y responderá {casa}, que quemaba su campo.» | **Visto bueno.** En Una vida, con su casa: «… y responderá tu casa, que quemaba vuestro campo.» | Solo falta la concordancia de Una vida. |
+
+**QM21, los vecinos en «Linda con:».** La primera vez en cada pantalla, la gente de la voz del juego y, entre paréntesis, el castro como sale en el mapa; después, solo lo primero:
+
+| Vecino (`vecinos.json`) | Primera vez | Después |
+|---|---|---|
+| `alto_do_castro` | «el monte de los de Alto do Castro» | igual (ya lleva el nombre) |
+| `meira` | «el monte de los de abajo (Meira)» | «el monte de los de abajo» |
+| `xinzo` | «el monte de los de más allá de Alto do Castro (Xinzo)» | «el monte de los de más allá de Alto do Castro» |
+| `montesandeu` (solo `por_rio`) | «el monte de los del otro lado del río (Montesandeu)» | «el monte de los del otro lado del río» |
+
+Con tierras de labor, «las tierras de» en lugar de «el monte de». El nombre del castro es la parte de `nombre_mapa` antes de la coma («Meira», no «Meira, «O Castelo»»); `cuentas` debería enseñar ese mismo nombre junto al id, para que el jugador lo reconozca allí.
+
+**Coherencia con C11 (conflictos, ADR 0063 §18).** En la voz del juego (parte y tarjeta), Alto do Castro va por su nombre; «el castro viejo» es solo de la boca de la gente. Hoy `fire_people` y la línea del humo del vecino (suceso 84) dicen «los del castro viejo» en el parte: deben pasar a «los de Alto do Castro» y a «los de más allá de Alto do Castro» (como `told_speech`). Gravedad baja; no es veto. El menú de la asamblea («con los del castro viejo») puede quedarse: es lo que se dice en la asamblea.
+
+**Certeza para el códice:**
+- **Nombres de los castros vecinos:** no se conoce el nombre antiguo de ninguno [CONSENSO]; el juego usa el topónimo actual del mapa, como con Castrolandín, para que el jugador los sitúe. Los apodos («los de abajo», «los del otro lado del río») son [RECONSTRUCCIÓN] de juego por su posición respecto al castro (`vecinos.json`, `rumbo` y `distancia_m`).
+- **Que lo compartido se queme por turnos con el castro vecino:** [RECONSTRUCCIÓN] (ya en §10.17).
+
+**Demo `monte_casa.txt`:** sus comentarios no dicen nada falso de la época. El tojo en un campo abandonado, quemarlo y rozarlo antes de arar y una siembra de invierno ya nacida en febrero encajan con la biblia (`paleoambiente.md` §«El monte que vuelve», `04-hierro-castreno/economia-dieta-y-calendario.md`). Camalus y Boutius son nombres documentados en la epigrafía del noroeste (`data/nombres.json`). La fecha «299 a. C.» y los meses son la voz del juego (0020 §5). Un matiz (baja): «1100: se cierra de tojo» y «se ha cerrado de tojo» (líneas 7 y 13). Con unos 3 años sin trabajo, la biblia y `monte.json` dan brotes de tojo (etapa 2, 2–4 años); el matorral cerrado llega a los 5–8 años, o algo antes en la vega. Mejor «1100: se le mete el tojo» y «se le ha metido el tojo», salvo que el gancho lo deje de verdad en etapa 3.

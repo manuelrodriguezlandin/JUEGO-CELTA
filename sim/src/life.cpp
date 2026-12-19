@@ -13,6 +13,7 @@
 #include "galsim/event_kinds.hpp"
 #include "galsim/food.hpp"
 #include "galsim/kinship.hpp"
+#include "galsim/mountain.hpp"
 #include "galsim/orders.hpp"
 
 namespace galsim {
@@ -232,7 +233,8 @@ std::uint32_t LifeSystem::veto(const World& /*world*/, const Order& order) const
         return order_reason::kNone;  // the community's zones of the first day (P594)
     }
     if (order_kind::is_proposal(order.kind) || order_kind::is_dilemma(order.kind) || order_kind::is_build(order.kind) ||
-        order_kind::is_zone(order.kind) || order_kind::is_command(order.kind) || order.kind == order_kind::kStance ||
+        order_kind::is_zone(order.kind) || order_kind::is_command(order.kind) || order_kind::is_mountain(order.kind) ||
+        order.kind == order_kind::kStance ||
         order.kind == order_kind::kChase || order.kind == order_kind::kEncounter) {
         return order_reason::kNotInMode;
     }
@@ -878,6 +880,16 @@ std::vector<TimeCut> LifeSystem::common_cuts(const World& world, SettlementId ca
         const bool here = e.subject >= 1 && e.subject <= all.size() && all[e.subject - 1].home == castro;
         if (here && e.kind == event_kind::kDeath) cuts.push_back(TimeCut{0, cut_code::kDeath, 0, e.subject});
         if (here && e.kind == event_kind::kChestIllness) cuts.push_back(TimeCut{0, cut_code::kChestIll, 0, e.subject});
+        // M1c (ADR 0075; P1004, P1005): the fire of a burn that reached a field,
+        // a roof or a neighbour, a soil loss, the eve of a common burn (once a day each).
+        if (const std::uint8_t mc = MountainSystem::cut_of(e); mc != mountain_code::kCutNone) {
+            const bool object_here = e.object >= 1 && e.object <= all.size() && all[e.object - 1].home == castro;
+            const bool mine = e.kind == event_kind::kFireEscape ? here || object_here : static_cast<SettlementId>(e.object) == castro;
+            const std::uint8_t code = mc == mountain_code::kCutWind || mc == mountain_code::kCutLate ? cut_code::kBurnEve : cut_code::kFireEscape;
+            if (mine && std::none_of(cuts.begin(), cuts.end(), [&](const TimeCut& c) { return c.kind == code; })) {
+                cuts.push_back(TimeCut{0, code, mc, code == cut_code::kBurnEve ? static_cast<std::uint64_t>(e.value) : e.subject});
+            }
+        }
     }
     if (assembly_ != nullptr && assembly_->is_assembly_day(world, castro, today + 1)) {
         cuts.push_back(TimeCut{0, cut_code::kAssemblyEve, 0, 0});

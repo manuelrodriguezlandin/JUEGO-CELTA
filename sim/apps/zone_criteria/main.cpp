@@ -152,10 +152,13 @@ void season_of(const ZonesSystem& zones, SettlementId castro, Totals& t) {
 
 enum class Arm { kWithout, kWith, kErrands };
 
+bool g_mountain = false;  // --monte: the mountain that comes back on (ADR 0075, MV17)
+
 // shares: lowest stock / K at the end of a year of the hunting [0] and fishing [1] zones.
 Totals play(std::uint64_t seed, std::int32_t years, Arm arm, std::array<double, 2>* shares = nullptr) {
     FoundingOptions options;
     options.zones = true;
+    options.mountain = g_mountain;
     FoundingSetup setup = create_founding(seed, from_bce(300), GALSIM_DATA_DIR, options);
     Totals total;
     if (!setup) {
@@ -404,8 +407,10 @@ int main(int argc, char** argv) {
             longs = std::atoi(argv[++i]);
         } else if (a == "--comprobar") {
             check = true;
+        } else if (a == "--monte") {
+            g_mountain = true;
         } else {
-            std::fprintf(stderr, "uso: galsim_zone_criteria [--semillas N] [--anios Y] [--largas M] [--comprobar]\n");
+            std::fprintf(stderr, "uso: galsim_zone_criteria [--semillas N] [--anios Y] [--largas M] [--monte] [--comprobar]\n");
             return 2;
         }
     }

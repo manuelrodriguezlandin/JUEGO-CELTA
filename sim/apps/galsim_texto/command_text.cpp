@@ -82,7 +82,9 @@ std::string TextGame::prestige_bar() const {
     // Falling: the last close lowered the mean trust (P703).
     const Event* close = last_close();
     const bool falling = close != nullptr && static_cast<std::int32_t>(close->object) < static_cast<std::int32_t>(close->value & 0xFF);
-    std::string line = "Prestigio: " + std::to_string(c->prestige) + (c->prestige >= 100 ? " (a rebosar)" : "") + " · " +
+    // QM20: what is left today (a burn you ordered that escaped counts the day it is told).
+    const std::int32_t now = std::min<std::int32_t>(c->prestige, prestige_->available(world_, castro_));
+    std::string line = "Prestigio: " + std::to_string(now) + (now >= 100 ? " (a rebosar)" : "") + " · " +
                        rank_words(c->rank) + " (confianza " + std::to_string(c->mean_trust) + "; " +
                        rank_progress(c->rank, c->mean_trust, falling) + ")";
     if (c->rival != kNobody) line += " · voz rival: " + plain_name(c->rival) + " (" + rival_words(c->rival_cause) + ")";
@@ -345,6 +347,7 @@ std::string TextGame::command_event_line(const Event& e) const {
             }
         }
         case event_kind::kPrestigeSpent: {
+            if (event_kind::prestige_cause(e.value) == prestige_code::kBurnEscaped) return mountain_prestige_line(e);
             if (static_cast<SettlementId>(e.subject) != castro_ ||
                 event_kind::prestige_cause(e.value) != prestige_code::kImposed) {
                 return {};  // the commanded errands are told with their answer

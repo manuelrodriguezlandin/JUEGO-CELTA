@@ -429,12 +429,18 @@ std::string TextGame::talk_reply(const LifeSystem::TalkLine& line, std::size_t a
     if (life == nullptr || !life->data().talk || answer >= 3 || line.fact.with_you) return {};
     const TalkAnswer& a = life->data().talk->topics[line.topic].answers[answer];
     const World& w = copy_ != nullptr ? *copy_ : world_;
+    // Q2-3: «¿Y nosotros? ¿Llegaremos…?» to her own house has its own replies, listed after the
+    // others in the bank: then the last one that holds.
+    const bool own = line.topic == talk_topic::kHarvest && answer == 0 && life->talk_holds(w, talk_condition_code("de_tu_casa"), line);
+    const TalkReply* chosen = nullptr;
     for (const TalkReply& r : a.replies) {
         if (r.texts.empty() || !life->talk_holds(w, r.condition, line)) continue;
-        // The death of a child: the told cause of causas_muerte.json (ADR 0030) goes elsewhere; the replies are for adults.
-        return talk_fill(line, r.texts[(static_cast<std::size_t>(w.days_elapsed()) + line.who) % r.texts.size()]);
+        chosen = &r;
+        if (!own) break;
     }
-    return {};
+    if (chosen == nullptr) return {};
+    // The death of a child: the told cause of causas_muerte.json (ADR 0030) goes elsewhere; the replies are for adults.
+    return talk_fill(line, chosen->texts[(static_cast<std::size_t>(w.days_elapsed()) + line.who) % chosen->texts.size()]);
 }
 
 std::string TextGame::talk_words(const LifeSystem::TalkLine& line, std::size_t number, bool cuts) const {

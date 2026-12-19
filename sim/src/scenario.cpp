@@ -30,6 +30,8 @@ struct CastroData {
     std::optional<NeighbourData> neighbours;
     std::optional<WarData> war;
     std::optional<ConflictData> conflicts;
+    std::optional<MountainData> mountain;
+    std::optional<LarderData> larder;
     std::string error;
 };
 
@@ -129,6 +131,18 @@ CastroData load_castro_data(const std::string& data_dir) {
         data.error = conflicts.error;
         return data;
     }
+    MountainLoadResult mountain = load_mountain(data_dir + "/monte.json");
+    if (!mountain) {
+        data.error = mountain.error;
+        return data;
+    }
+    LarderLoadResult larder = load_larder(data_dir + "/despensa.json");
+    if (!larder) {
+        data.error = larder.error;
+        return data;
+    }
+    data.larder = std::move(larder.data);
+    data.mountain = std::move(mountain.data);
     data.neighbours = std::move(neighbours.data);
     data.war = std::move(war.data);
     data.conflicts = std::move(conflicts.data);
@@ -221,6 +235,23 @@ CastroSetup add_castro_systems(World& world, const CastroData& data) {
     setup.needs->set_conflicts(setup.conflicts);
     setup.demography->set_conflicts(setup.conflicts);
     setup.assembly->set_neighbours(setup.neighbours);
+    // The mountain (ADR 0075), the last: no state until enabled.
+    setup.mountain = static_cast<MountainSystem*>(world.add_system(std::make_unique<MountainSystem>(
+        *data.mountain, setup.zones, setup.agenda, setup.food, setup.needs, setup.demography)));
+    setup.zones->set_mountain(setup.mountain);
+    setup.agenda->set_mountain(setup.mountain);
+    setup.food->set_mountain(setup.mountain);
+    // M1b: the 114 of the shared mountain (the assembly asks, the mountain reads the votes).
+    setup.mountain->set_assembly(setup.assembly);
+    setup.assembly->set_mountain(setup.mountain);
+    // M1c: the fire that escapes reaches the roofs (the construction reads it
+    // the next morning) and, with the order 720, the prestige.
+    setup.mountain->set_construction(setup.construction);
+    setup.construction->set_mountain(setup.mountain);
+    setup.prestige->set_mountain(setup.mountain);
+    // The larder in sight (ADR 0076), the last: read-only, never any state.
+    setup.larder = static_cast<LarderSystem*>(world.add_system(std::make_unique<LarderSystem>(
+        *data.larder, setup.food, setup.zones, setup.construction, setup.assembly)));
     return setup;
 }
 
@@ -447,6 +478,10 @@ FoundingSetup create_founding(std::uint64_t seed, std::int32_t start_year, const
         if (options.conflicts && options.food && (options.agenda || systems.neighbours->enabled())) {
             systems.conflicts->enable(world, founded, mother);
         }
+        // The mountain (ADR 0075): with the zones on, in both modes.
+        if (options.mountain && systems.zones->enabled_for(founded)) systems.mountain->enable(world, founded);
+        // The larder in sight (ADR 0076): read-only, where the food is on.
+        if (options.larder && options.food) systems.larder->enable(founded);
         result.world.emplace(std::move(world));
         result.demography = systems.demography;
         result.naming = systems.naming;
@@ -462,6 +497,8 @@ FoundingSetup create_founding(std::uint64_t seed, std::int32_t start_year, const
         result.prestige = systems.prestige;
         result.neighbours = systems.neighbours;
         result.conflicts = systems.conflicts;
+        result.mountain = systems.mountain;
+        result.larder = systems.larder;
         result.mother = mother;
         result.founded = founded;
         result.start_day = result.world->days_elapsed();

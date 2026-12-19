@@ -7,6 +7,7 @@
 
 #include "galsim/construction.hpp"
 #include "galsim/agenda.hpp"
+#include "galsim/mountain.hpp"
 #include "galsim/needs.hpp"
 #include "galsim/conflicts.hpp"
 #include "galsim/neighbours.hpp"
@@ -370,6 +371,10 @@ std::string parse_climate(const json::Value& document, FoodData& data) {
                 !fixed_in(record.find("dias_helada"), Fixed::zero(), days, d.frost_days) ||
                 !fixed_in(record.find("dias_calor"), Fixed::zero(), days, d.heat_days)) {
                 return where + ": \"dias_lluvia\", \"dias_helada\" and \"dias_calor\" must be in 0..31";
+            }
+            // The wind of the day (M1b of the mountain, ADR 0075): the chance of a windy day.
+            if (!fixed_in(record.find("viento"), Fixed::zero(), Fixed::one(), d.wind)) {
+                return where + ": \"viento\" must be in 0..1";
             }
         } else if (type == "respuesta") {
             const std::string crop = text_of(record.find("cultivo"));
@@ -875,6 +880,40 @@ HouseFood FoodSystem::group(const World& world, std::span<const PersonId> member
     }
     for (const std::int64_t u : units) house.units_x100 += u;
     return house;
+}
+
+std::vector<HouseFood> FoodSystem::houses_processed(const World& world, SettlementId settlement) const {
+    std::vector<HouseFood> out;
+    const std::int64_t today = world.days_elapsed();
+    for (const Processed& c : processed_) {
+        if (c.settlement != settlement || c.day != today) continue;
+        out.resize(c.groups.size());
+        for (std::size_t g = 0; g < c.groups.size(); ++g) {
+            HouseFood& house = out[g];
+            const std::vector<PersonId>& members = c.groups[g];
+            house.house = members.front();
+            house.settlement = settlement;
+            house.members = members;
+            house.need_day = c.need[g];
+            house.units_x100 = c.units_x100[g];
+            for (std::size_t i = 0; i < members.size(); ++i) {
+                if (members[i] > shares_.size()) continue;
+                const Share& s = shares_[members[i] - 1];
+                house.food += s.food;
+                house.acorns += s.acorns;
+                house.reserve += s.reserve;
+                for (std::size_t k = 0; k < kCrops; ++k) {
+                    house.seed_g[k] += s.seed_g[k];
+                    house.area_m2[k] += s.area_m2[k];
+                }
+                for (std::size_t k = 0; k < kSpecies; ++k) house.heads[k] += Fixed::from_raw(s.heads[k]);
+                house.max_hunger = std::max(house.max_hunger, s.hunger);
+                if (i == 0) house.ration_pct = s.ration_pct;
+                if (today - s.last_shortage < data_.params.days_between_shortages) house.shortage = true;
+            }
+        }
+    }
+    return out;
 }
 
 std::vector<HouseFood> FoodSystem::houses(const World& world, SettlementId settlement) const {
@@ -1539,6 +1578,66 @@ void FoodSystem::on_day(World& world) {
     if (!deaths.empty()) settle_departures(world, settled);
 }
 
+Fixed FoodSystem::sowing_area(const World& world, SettlementId sid, std::span<const PersonId> members, std::size_t crop,
+                              const Norm& n101, const Norm& n106, const Norm& n107) const {
+    const FoodParams& p = data_.params;
+    const Fixed persons = Fixed::from_int(static_cast<std::int32_t>(members.size()));
+    const auto pct = [](const Norm& n, std::size_t i, std::int64_t fallback) {
+        return Fixed::ratio(n.found ? n.params[i] : fallback, 100);
+    };
+    // The norm 100 (P315; ADR 0043): the spring sowing x (1 - cost x L), L
+    // being the share of the house's field slots that went to the huts.
+    const auto field_cost = [&](std::size_t sowing, Fixed hectares) {
+        if (construction_ == nullptr || !construction_->enabled_for(sid)) return hectares;
+        const Fixed lost = construction_->field_share_lost(members, sowing);
+        return lost > Fixed::zero() ? hectares * (Fixed::one() - construction_->data().params.sowing_cost * lost)
+                                    : hectares;
+    };
+    // The mountain (ADR 0075, P817): the house's field sows x its part open.
+    const auto field_open = [&](Fixed hectares) {
+        if (mountain_ == nullptr || !mountain_->enabled_for(sid)) return hectares;
+        const Fixed open = mountain_->field_open_share(sid, members);
+        return open < Fixed::one() ? hectares * open : hectares;
+    };
+    switch (crop) {
+        case kBean:
+            return field_open(field_cost(0, persons * p.spring_area_per_person * pct(n101, 1, 24) * pct(n101, 2, 100)));
+        case kMillet:
+        case kFoxtail: {
+            const Fixed ha = field_open(field_cost(1, persons * p.spring_area_per_person * pct(n101, 0, 76) * pct(n101, 2, 100)));
+            return crop == kMillet ? ha * p.millet_share : ha * (Fixed::one() - p.millet_share);
+        }
+        case kSpelt:
+        case kBarley: {
+            // The seed kept to widen the fields (proposal 106, p1) is sown on top
+            // of the area of proposal 107 (P119).
+            // P983: a house that took a closed field this October sows the
+            // winter cereal as a house without one (on its old ground).
+            const Fixed full = persons * p.winter_area_per_person * pct(n107, 0, 100) * (Fixed::one() + pct(n106, 1, 0));
+            const bool grace = mountain_ != nullptr && mountain_->winter_grace(world, sid, members);
+            const Fixed ha = grace ? full : field_open(full);
+            const Fixed spelt = pct(n107, 1, 60);
+            return crop == kSpelt ? ha * spelt : ha * (Fixed::one() - spelt);
+        }
+        default:
+            return Fixed::zero();
+    }
+}
+
+Fixed FoodSystem::planned_area(const World& world, SettlementId settlement, std::span<const PersonId> members,
+                               std::size_t crop) const {
+    if (!enabled_for(settlement) || members.empty() || crop >= kCrops) return Fixed::zero();
+    const std::int64_t today = world.days_elapsed();
+    return sowing_area(world, settlement, members, crop, norm(order_kind::kSpringSowing, settlement, today),
+                       norm(order_kind::kHarvestStore, settlement, today), norm(order_kind::kWinterSowing, settlement, today));
+}
+
+std::int64_t FoodSystem::next_harvest_day(const World& world, std::int64_t day) const {
+    const std::int32_t doy = date_from_days(world.config().start_year, day).day_of_year;
+    const std::int64_t ahead = days_until(doy, data_.params.day_harvest_winter);
+    return day + (ahead == 0 ? kDaysPerYear : ahead);
+}
+
 void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>& deaths) {
     const std::int64_t today = world.days_elapsed();
     const std::int32_t doy = world.date().day_of_year;
@@ -1560,6 +1659,15 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
         }
         groups[at].push_back(id);
     }
+    // Derived (not saved nor hashed): the groups of today, for the larder (ADR 0076).
+    std::size_t processed_at = 0;
+    while (processed_at < processed_.size() && processed_[processed_at].settlement != sid) ++processed_at;
+    if (processed_at == processed_.size()) processed_.push_back(Processed{});
+    processed_[processed_at].settlement = sid;
+    processed_[processed_at].day = today;
+    processed_[processed_at].groups = groups;
+    processed_[processed_at].need.assign(groups.size(), 0);
+    processed_[processed_at].units_x100.assign(groups.size(), 0);
 
     // Help to a house left with nothing (P118; 0016 §3, "la ayuda de parientes y
     // vecinos"): the house with most weeks of food, if it has more than
@@ -1690,6 +1798,10 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
         const std::vector<PersonId>& members = groups[g];
         const PersonId house = ids[g];
         const std::vector<std::int64_t> units = member_units(world, data_, demography_, members, today);
+        for (const std::int64_t u : units) {
+            processed_[processed_at].need[g] += u * castro.unit_kcal / 100;
+            processed_[processed_at].units_x100[g] += u;
+        }
         std::int64_t need = 0;
         std::int64_t weight_sum = 0;
         for (const std::int64_t u : units) {
@@ -1827,6 +1939,11 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
             neighbours_ != nullptr && neighbours_->pasture() < Fixed::one()) {
             milk_day = mul(milk_day, neighbours_->pasture());
         }
+        // The mountain (ADR 0075, P818): the pasture of last month.
+        if (mountain_ != nullptr && mountain_->enabled_for(castro.id)) {
+            const Fixed pasture = mountain_->pasture_factor(castro.id);
+            if (pasture != Fixed::one()) milk_day = mul(milk_day, pasture);
+        }
         if (in_window(doy, p.day_milk_from, p.day_milk_to)) {
             const std::int64_t milk = milk_day;
             t.food += milk;
@@ -1874,6 +1991,14 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
             world.record_event(event_kind::kHerdRebuild, house, sid, herd_value::rebuild(0, short_of_food));
         }
 
+        // The fire that escaped yesterday (M1c, ADR 0075): a part of the winter
+        // cereal in the ground of the house, chamuscado.
+        if (mountain_ != nullptr && mountain_->enabled_for(sid)) {
+            if (const std::int32_t lost = mountain_->burnt_sown(world, sid, members); lost > 0) {
+                for (const std::size_t crop : {kSpelt, kBarley}) t.area_m2[crop] -= t.area_m2[crop] * lost / 1000;
+            }
+        }
+
         // Sowing: the seed kept; short seed out of the food, spare seed back to it.
         const auto sow = [&](std::size_t crop, Fixed hectares) {
             std::int64_t want = mul(1, hectares * seed_g_per_ha);
@@ -1895,29 +2020,16 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
         const auto pct = [](const Norm& n, std::size_t i, std::int64_t fallback) {
             return Fixed::ratio(n.found ? n.params[i] : fallback, 100);
         };
-        // The norm 100 (P315; ADR 0043): the spring sowing x (1 - cost x L), L
-        // being the share of the house's field slots that went to the huts.
-        const auto field_cost = [&](std::size_t sowing, Fixed hectares) {
-            if (construction_ == nullptr || !construction_->enabled_for(sid)) return hectares;
-            const Fixed lost = construction_->field_share_lost(members, sowing);
-            return lost > Fixed::zero() ? hectares * (Fixed::one() - construction_->data().params.sowing_cost * lost)
-                                        : hectares;
-        };
-        if (doy == p.day_sow_beans) {
-            sow(kBean, field_cost(0, persons * p.spring_area_per_person * pct(n101, 1, 24) * pct(n101, 2, 100)));
-        }
+        // One definition of the area sown (sowing_area; the larder reads it
+        // through planned_area, E1 of the economy).
+        if (doy == p.day_sow_beans) sow(kBean, sowing_area(world, sid, members, kBean, n101, n106, n107));
         if (doy == p.day_sow_millets) {
-            const Fixed ha = field_cost(1, persons * p.spring_area_per_person * pct(n101, 0, 76) * pct(n101, 2, 100));
-            sow(kMillet, ha * p.millet_share);
-            sow(kFoxtail, ha * (Fixed::one() - p.millet_share));
+            sow(kMillet, sowing_area(world, sid, members, kMillet, n101, n106, n107));
+            sow(kFoxtail, sowing_area(world, sid, members, kFoxtail, n101, n106, n107));
         }
         if (doy == p.day_sow_winter) {
-            // The seed kept to widen the fields (proposal 106, p1) is sown on top
-            // of the area of proposal 107 (P119).
-            const Fixed ha = persons * p.winter_area_per_person * pct(n107, 0, 100) * (Fixed::one() + pct(n106, 1, 0));
-            const Fixed spelt = pct(n107, 1, 60);
-            sow(kSpelt, ha * spelt);
-            sow(kBarley, ha * (Fixed::one() - spelt));
+            sow(kSpelt, sowing_area(world, sid, members, kSpelt, n101, n106, n107));
+            sow(kBarley, sowing_area(world, sid, members, kBarley, n101, n106, n107));
         }
 
         // Harvests.
@@ -1946,6 +2058,11 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
                                               static_cast<std::uint64_t>(static_cast<std::int64_t>(year)) * kCrops + crop));
             const Fixed noise = std::clamp(rng.normal_fixed(Fixed::one(), data_.climate.crop_noise), Fixed::lit(0.5),
                                            Fixed::lit(1.5));
+            // The first harvest of a field taken with brambles (ADR 0075, P817).
+            if (mountain_ != nullptr && mountain_->enabled_for(sid)) {
+                const Fixed first = mountain_->harvest_factor(sid, members);
+                if (first < Fixed::one()) m = m * first;
+            }
             const Fixed ha = Fixed::ratio(t.area_m2[crop], kM2PerHa);
             const Fixed kg = ha * data_.economy.yield_per_hectare.value * m * noise;
             t.area_m2[crop] = 0;
@@ -2251,6 +2368,7 @@ void FoodSystem::save(Writer& out) const {
 }
 
 bool FoodSystem::load(Reader& in) {
+    processed_.clear();  // derived: the groups of a day of the world before
     // The meals of a led person belong to one day of this world (601).
     meals_.clear();
     meals_day_ = -1;

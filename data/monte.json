@@ -1,0 +1,819 @@
+{
+  "esquema": "monte",
+  "version": 1,
+  "descripcion": "El monte que vuelve (M1a; diseño docs/diseno/monte.md §10, provisionales P574–P581 y P810–P830; ADR 0075): cuántos días sin trabajo tarda cada trozo de monte, campo o senda en cerrarse, lo que lo frena (cultivar, pastar, rozar), lo que cuesta reabrirlo y el pasto que deja. Casi todo es equilibrio sin medir: lo mide galsim_monte_criteria. La quema (M1b) añade la ventana, el día bueno, la cuadrilla y lo que deja; el fuego que se escapa (M1c), la fórmula del escape, lo que quema y lo que cuesta.",
+  "registros": [
+    {
+      "id": "etapa1_dias",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 240,
+      "certeza": "equilibrio",
+      "documento": "docs/historia/paleoambiente.md",
+      "nota": "Días sin trabajo hasta «se le mete la zarza» (etapa 1; §10.3, P812). 8 meses: un campo cultivado no llega nunca (entre siega y siembra hay menos). Biblia: 0–1 año (Iria §2.5.4), [RECONSTRUCCIÓN]; la cifra, equilibrio."
+    },
+    {
+      "id": "etapa2_dias",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 730,
+      "certeza": "equilibrio",
+      "documento": "docs/historia/paleoambiente.md",
+      "nota": "Días sin trabajo hasta los brotes de tojo (etapa 2; §10.3). Biblia: 2–4 años (Iria §2.5.4), [RECONSTRUCCIÓN]; la cifra, equilibrio."
+    },
+    {
+      "id": "etapa3_anios_min",
+      "tipo": "parametro",
+      "unidad": "anios",
+      "valor": 4,
+      "certeza": "equilibrio",
+      "documento": "docs/historia/paleoambiente.md",
+      "nota": "Matorral cerrado (etapa 3): años sin trabajo sorteados una vez por trozo o campo entre este mínimo y el máximo (flujo MONT, sin estado; §10.3). Biblia: 5–8 años, rango 4–8 (Iria §2.5.4)."
+    },
+    {
+      "id": "etapa3_anios_max",
+      "tipo": "parametro",
+      "unidad": "anios",
+      "valor": 8,
+      "certeza": "equilibrio",
+      "documento": "docs/historia/paleoambiente.md",
+      "nota": "Máximo del sorteo de la etapa 3 (§10.3)."
+    },
+    {
+      "id": "acelera_factor",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 0.8,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Los sitios con «acelera» (vegas húmedas y bordes de monte) llegan antes al matorral cerrado: el umbral de la etapa 3 × este factor (§3.1: ×1,25 de velocidad)."
+    },
+    {
+      "id": "trozo_ha",
+      "tipo": "parametro",
+      "unidad": "hectareas",
+      "valor": 25,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Cada sitio de monte o bosque se parte en trozos de unas 25 ha (P603, §10.3)."
+    },
+    {
+      "id": "trozos_max",
+      "tipo": "parametro",
+      "unidad": "trozos",
+      "valor": 6,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Como mucho 6 trozos por sitio (P603)."
+    },
+    {
+      "id": "carga_freno",
+      "tipo": "parametro",
+      "unidad": "cabezas_ha",
+      "valor": 0.2,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Pastar: con esta carga de ganado (cabezas equivalentes por hectárea, el mes anterior) el trozo no pasa de la etapa 2 (P814). Equilibrio."
+    },
+    {
+      "id": "carga_freno_cabras",
+      "tipo": "parametro",
+      "unidad": "cabezas_ha",
+      "valor": 0.1,
+      "certeza": "reconstruccion",
+      "documento": "docs/diseno/monte.md",
+      "fuentes": [
+        "rigueiro_2002"
+      ],
+      "nota": "Pastar con cabras y caballos (freno equivalente por hectárea): el trozo no pasa de la etapa 1. Con la cabra a 0,2 es 1 cabra cada 2 ha; el caballo a 0,4, 1 cada 4 ha: el borde prudente de Rigueiro et al. 2002: 115–116 (P814, P864)."
+    },
+    {
+      "id": "carga_vecino",
+      "tipo": "parametro",
+      "unidad": "cabezas_ha",
+      "valor": 0.1,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "En los sitios compartidos se suma el ganado del otro castro: tantas cabezas equivalentes por hectárea (P814). Equilibrio."
+    },
+    {
+      "id": "rozadores",
+      "tipo": "parametro",
+      "unidad": "personas",
+      "valor": 2,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Cada mañana libre de los meses de rozar, hasta tantos adultos de la casa rozan su campo (P817)."
+    },
+    {
+      "id": "rozar_edad_min",
+      "tipo": "parametro",
+      "unidad": "anios",
+      "valor": 14,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Edad mínima para rozar (como quien va por leña; P817)."
+    },
+    {
+      "id": "rozar_edad_max",
+      "tipo": "parametro",
+      "unidad": "anios",
+      "valor": 65,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Edad máxima para rozar (P817)."
+    },
+    {
+      "id": "jornadas_ha_1",
+      "tipo": "parametro",
+      "unidad": "jornadas",
+      "valor": 3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Jornadas de rozar por hectárea en etapa 1 (§3.5, P577; sin fuente: Sobrado Correa 2023 está cerrado)."
+    },
+    {
+      "id": "jornadas_ha_2",
+      "tipo": "parametro",
+      "unidad": "jornadas",
+      "valor": 10,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Jornadas de rozar por hectárea en etapa 2 (§3.5). Un campo de casa (0,75 ha): 7,5."
+    },
+    {
+      "id": "jornadas_ha_3",
+      "tipo": "parametro",
+      "unidad": "jornadas",
+      "valor": 30,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Jornadas de rozar por hectárea en etapa 3 (§3.5). Un campo de casa: 22,5. Lo que se toca primero si MV7 sale alto (§10.10)."
+    },
+    {
+      "id": "jornadas_ha_4",
+      "tipo": "parametro",
+      "unidad": "jornadas",
+      "valor": 60,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Jornadas de rozar por hectárea en etapa 4 (§3.5; «monte 2»: en M1a no hay etapa 4)."
+    },
+    {
+      "id": "cosecha_etapa1",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 0.9,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Un campo cogido en etapa 1 (con zarza y malas hierbas) rinde esto en su primera cosecha (§3.1: −10 % si no se escarda; P817)."
+    },
+    {
+      "id": "pasto_etapa_0",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 1,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Pasto de un trozo en etapa 0 (P818)."
+    },
+    {
+      "id": "pasto_etapa_1",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 1,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Pasto de un trozo en etapa 1 (P818)."
+    },
+    {
+      "id": "pasto_etapa_2",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 0.85,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Pasto de un trozo en etapa 2: se mete el tojo (§3.1, P818). Era 0,75; con la quema de M1b el peor año de MV17 seguía en el 75 % (el monte del castro, con pocas cabras, se queda en etapa 2 y la costumbre casi nunca lo quema), así que sube a 0,85 como dice §10.10 (P985, ADR 0075)."
+    },
+    {
+      "id": "pasto_etapa_3",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 0.4,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Pasto de un trozo en matorral cerrado (§3.1, P818)."
+    },
+    {
+      "id": "pasto_castro_min",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 0.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Límite inferior del factor de pasto del castro, que multiplica la leche de abril a agosto (P818)."
+    },
+    {
+      "id": "pasto_castro_max",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 1.25,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Límite superior del factor de pasto del castro (P818; por encima de 1 solo con el pasto tierno de la quema, M1b)."
+    },
+    {
+      "id": "senda_abierta_dias",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 12,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Una senda pisada al menos estos días en el mes en curso o en el anterior está abierta (P819)."
+    },
+    {
+      "id": "senda_tapada_dias",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 270,
+      "certeza": "equilibrio",
+      "documento": "docs/historia/paleoambiente.md",
+      "nota": "Sin pisar tantos días, la senda queda tapada de hierba (P819; biblia: «la primera primavera», Iria §2.5.2)."
+    },
+    {
+      "id": "senda_cerrada_dias",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 1095,
+      "certeza": "equilibrio",
+      "documento": "docs/historia/paleoambiente.md",
+      "nota": "Sin pisar tantos días, la senda se cierra en el monte (P819; biblia: 2–5 años, Iria §2.5.2)."
+    },
+    {
+      "id": "senda_bosque_factor",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 2,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "En un sitio de bosque, la senda tarda tantas veces más en cerrarse (P819, §3.3)."
+    },
+    {
+      "id": "senda_factor_estrecha",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 1.1,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Minutos de camino por una senda estrecha (P819, §3.3)."
+    },
+    {
+      "id": "senda_factor_tapada",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 1.25,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Minutos de camino por una senda tapada (P819)."
+    },
+    {
+      "id": "senda_factor_cerrada",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 1.6,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Minutos de camino por una senda cerrada (P819)."
+    },
+    {
+      "id": "quema_mes_desde",
+      "tipo": "parametro",
+      "unidad": "mes",
+      "valor": 2,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Primer mes de la ventana de quemar (febrero; §3.6, §10.6, P821). Finales de invierno: elección del estudio, sin fuente (Iria §10.11.1)."
+    },
+    {
+      "id": "quema_mes_hasta",
+      "tipo": "parametro",
+      "unidad": "mes",
+      "valor": 3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Último mes de la ventana (marzo, hasta el último día). Elección del estudio, sin fuente."
+    },
+    {
+      "id": "dias_secos_min",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 2,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Días secos seguidos (contando el de la víspera) para que prenda (P821)."
+    },
+    {
+      "id": "sequia_dias",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 10,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Con tantos días secos seguidos o calor por la tarde, el monte está demasiado seco: la costumbre no quema (P821)."
+    },
+    {
+      "id": "gente_min",
+      "tipo": "parametro",
+      "unidad": "personas",
+      "valor": 2,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Con menos gente en la tarde de la quema, se aplaza al siguiente día que valga (P823)."
+    },
+    {
+      "id": "gente_buena",
+      "tipo": "parametro",
+      "unidad": "personas",
+      "valor": 6,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Gente que pide una quema de lo común, de las casas con más brazos libres (P823; §3.6: 4–8 vigilando con ramas)."
+    },
+    {
+      "id": "gente_max",
+      "tipo": "parametro",
+      "unidad": "personas",
+      "valor": 8,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Tope de la cuadrilla (P823)."
+    },
+    {
+      "id": "gente_casa",
+      "tipo": "parametro",
+      "unidad": "personas",
+      "valor": 6,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Tope de la cuadrilla de la quema de una casa: sus adultos y los de sus casas parientes (P823)."
+    },
+    {
+      "id": "pasto_quemado",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 1.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Pasto de un trozo quemado desde el día pasto_desde_dia hasta el 30 de septiembre (pasto tierno; §3.6, P603). El rebrote tierno es [CONSENSO] cualitativo (Izco et al. 2006: 17–18); la cifra, equilibrio (1,3–1,8)."
+    },
+    {
+      "id": "pasto_desde_dia",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 20,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Días tras la quema hasta que rebrota (antes, negro; §10.6)."
+    },
+    {
+      "id": "pasto_hasta_mes",
+      "tipo": "parametro",
+      "unidad": "mes",
+      "valor": 9,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Mes del último día del pasto tierno (30 de septiembre; §10.6)."
+    },
+    {
+      "id": "pasto_hasta_dia",
+      "tipo": "parametro",
+      "unidad": "dia",
+      "valor": 30,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Día del mes del último día del pasto tierno."
+    },
+    {
+      "id": "caza_factor",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 0.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "La caza de un sitio quemado rinde así los caza_dias siguientes (§3.6; propuesta, equilibrio)."
+    },
+    {
+      "id": "caza_dias",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 60,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Días con la caza a la mitad tras una quema (§3.6)."
+    },
+    {
+      "id": "campo_monte_reabrir",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 0.25,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Un campo quemado en etapa 2 o más necesita esta parte de las jornadas de rozar (campo de monte; §3.6, §10.4, P817). [RECONSTRUCCIÓN] por analogía con las estivadas, sin centeno; la cifra, equilibrio."
+    },
+    {
+      "id": "suelo_quemas",
+      "tipo": "parametro",
+      "unidad": "quemas",
+      "valor": 3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "La quema que hace esta en suelo_dias de un trozo de ladera le quita suelo (§3.6, P574; Iria §2.5.1). Como mucho 3: se guardan las tres últimas quemas de cada trozo."
+    },
+    {
+      "id": "suelo_dias",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 3650,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Ventana de las quemas que cuentan para el suelo (10 años)."
+    },
+    {
+      "id": "suelo_perdida",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 0.1,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Pasto que pierde para siempre un trozo que pierde suelo (brezal en suelo erosionado, [CONSENSO] sobre el registro, §2.5.1; la cifra, equilibrio)."
+    },
+    {
+      "id": "suelo_tope",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 0.3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Tope del pasto perdido por el suelo de un trozo."
+    },
+    {
+      "id": "costumbre_anios_min",
+      "tipo": "parametro",
+      "unidad": "anios",
+      "valor": 5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "La costumbre no quema un trozo comunal (ni propone uno compartido) que se quemó hace menos años (P822)."
+    },
+    {
+      "id": "vecino_quema_prob",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 0.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Probabilidad de que el castro vecino queme lo compartido el año que le toca (P822, P860). Turnos: [RECONSTRUCCIÓN] sin analogía directa (Iria §10.11.3)."
+    },
+    {
+      "id": "senda_jornadas_10min",
+      "tipo": "parametro",
+      "unidad": "jornadas",
+      "valor": 1.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Jornadas para abrir una senda por cada 10 minutos de camino del sitio (orden 722; P819)."
+    },
+    {
+      "id": "rozadores_orden",
+      "tipo": "parametro",
+      "unidad": "personas",
+      "valor": 3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Adultos de la casa que rozan con la orden 721 «rozar ya», también por la tarde y en cualquier mes (P822)."
+    },
+    {
+      "id": "escape_base",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 0.02,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Probabilidad base de que el fuego de una quema salte a un nodo que linda, por linde y quema (P825, §10.6). Elección del estudio, sin fuente: que el fuego se escape es de sentido común, la cifra no (Iria §10.11.1)."
+    },
+    {
+      "id": "escape_combustible_0",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 0.2,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Combustible de un campo trabajado o sembrado (etapa 0) y de un trozo en etapa 0 (§10.6)."
+    },
+    {
+      "id": "escape_combustible_1",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 0.3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Combustible de la etapa 1, la zarza (§10.6)."
+    },
+    {
+      "id": "escape_combustible_2",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 1,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Combustible de la etapa 2, el tojo (§10.6)."
+    },
+    {
+      "id": "escape_combustible_3",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 1.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Combustible de la etapa 3, el matorral cerrado (§10.6)."
+    },
+    {
+      "id": "escape_bosque",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 0.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Combustible del bosque, húmedo en invierno (§10.6)."
+    },
+    {
+      "id": "escape_tejado",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 0.1,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Combustible de los tejados (solo lindan con el trozo junto a las casas; §10.6, MV12)."
+    },
+    {
+      "id": "escape_vecino",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 1,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Combustible de lo de otro castro que linda (§10.6)."
+    },
+    {
+      "id": "escape_viento",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 4,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "El escape con viento del día (×4; §10.6)."
+    },
+    {
+      "id": "escape_sequia",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "El escape con sequía (sequia_dias o más sin llover, o calor; ×3; §10.6)."
+    },
+    {
+      "id": "escape_poca_gente",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 2,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "El escape con menos de gente_poca en la quema (×2; §10.6, P990)."
+    },
+    {
+      "id": "escape_mucha_gente",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 0.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "El escape con gente_buena o más en la quema (×0,5; §10.6)."
+    },
+    {
+      "id": "escape_sin_cortafuegos",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Hacia otro trozo de vuestro monte, sin faja rozada (×3, solo en la primera vuelta; P603, §3.6)."
+    },
+    {
+      "id": "escape_segunda_vuelta",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 0.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Desde lo que ha prendido, una vuelta más a la mitad (§10.6); la noche y el relente lo apagan."
+    },
+    {
+      "id": "escape_por_rio",
+      "tipo": "parametro",
+      "unidad": "factor",
+      "valor": 0.1,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Hacia un castro que linda cruzando el río (Montesandeu; ×0,1; vecinos-de-castrolandin.md §2 y §4)."
+    },
+    {
+      "id": "gente_poca",
+      "tipo": "parametro",
+      "unidad": "personas",
+      "valor": 4,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Por debajo de esta gente en la quema (la tarde), el fuego se escapa el doble (§10.6)."
+    },
+    {
+      "id": "siembra_perdida_min",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 0.1,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Parte mínima de la siembra de invierno que chamusca el fuego que salta a un campo sembrado (P863). [RECONSTRUCCIÓN] por agronomía general, [SIN VERIFICAR] (Iria §10.11.2)."
+    },
+    {
+      "id": "siembra_perdida_max",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 0.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Parte máxima de la siembra de invierno chamuscada (P863): en febrero el cereal está verde y rebrota."
+    },
+    {
+      "id": "bosque_lena_perdida",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 0.3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Lo que pierden las zonas de leña de un bosque al que llega el fuego (§10.6)."
+    },
+    {
+      "id": "prestigio_escape",
+      "tipo": "parametro",
+      "unidad": "puntos",
+      "valor": -5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Prestigio que pierdes si se escapa una quema que ordenaste (720) a lo que no es vuestro monte (27a, §3.6)."
+    },
+    {
+      "id": "confianza_escape",
+      "tipo": "parametro",
+      "unidad": "puntos",
+      "valor": -5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Confianza que pierde en ti la casa cuyo campo o tejado alcanzó una quema que ordenaste (§3.6, §10.6)."
+    },
+    {
+      "id": "peso_campo_sembrado",
+      "tipo": "parametro",
+      "unidad": "peso",
+      "valor": 2,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Peso del conflicto A por el fuego en el campo sembrado de otra casa (§3.6; conflictos.md §4.1)."
+    },
+    {
+      "id": "peso_campo",
+      "tipo": "parametro",
+      "unidad": "peso",
+      "valor": 1,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Peso del conflicto A por el fuego en el campo sin sembrar de otra casa (§3.6)."
+    },
+    {
+      "id": "peso_tejado",
+      "tipo": "parametro",
+      "unidad": "peso",
+      "valor": 3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Peso del conflicto A por el tejado quemado de otra casa (§3.6)."
+    },
+    {
+      "id": "peso_vecino_monte",
+      "tipo": "parametro",
+      "unidad": "peso",
+      "valor": 1,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Peso del conflicto B por el fuego en el monte o el bosque de otro castro (§10.6)."
+    },
+    {
+      "id": "peso_vecino_campo",
+      "tipo": "parametro",
+      "unidad": "peso",
+      "valor": 2,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Peso del conflicto B por el fuego en las tierras de otro castro (un sitio de campo; §10.6)."
+    },
+    {
+      "id": "meses_rozar",
+      "tipo": "meses",
+      "meses": [
+        11,
+        12,
+        1,
+        2,
+        3
+      ],
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "La costumbre de la casa roza su campo las mañanas libres de noviembre a marzo, en la temporada baja (P817)."
+    },
+    {
+      "id": "vacuno",
+      "tipo": "especie_monte",
+      "cabeza": 1,
+      "freno": 0,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Una vaca cuenta como una cabeza equivalente en la carga del pasto; no frena el tojo (P814)."
+    },
+    {
+      "id": "ovino",
+      "tipo": "especie_monte",
+      "cabeza": 0.2,
+      "freno": 0,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Una oveja cuenta 0,2 (P814)."
+    },
+    {
+      "id": "caprino",
+      "tipo": "especie_monte",
+      "cabeza": 0.2,
+      "freno": 0.2,
+      "certeza": "reconstruccion",
+      "documento": "docs/diseno/monte.md",
+      "fuentes": [
+        "rigueiro_2002"
+      ],
+      "nota": "Una cabra cuenta 0,2 en la carga y 0,2 en el freno de la etapa 1: come también el tojo (Rigueiro et al. 2002: 115; P814)."
+    },
+    {
+      "id": "porcino",
+      "tipo": "especie_monte",
+      "cabeza": 0,
+      "freno": 0,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "El cerdo va al robledal: no cuenta en el pasto (P814)."
+    },
+    {
+      "id": "caballo",
+      "tipo": "especie_monte",
+      "cabeza": 1,
+      "freno": 0.4,
+      "certeza": "reconstruccion",
+      "documento": "docs/diseno/monte.md",
+      "fuentes": [
+        "rigueiro_2002"
+      ],
+      "nota": "Un caballo cuenta 1 en la carga y 0,4 en el freno de la etapa 1 (Rigueiro et al. 2002: 115–116; P864). Sin efecto mientras el núcleo no tenga caballos (comida.json no los lleva)."
+    },
+    {
+      "id": "nombres_trozo",
+      "tipo": "nombres_trozo",
+      "dos": [
+        "de abajo",
+        "de arriba"
+      ],
+      "tres": [
+        "de abajo",
+        "del medio",
+        "de arriba"
+      ],
+      "muchos": [
+        "de abajo",
+        "de la fuente",
+        "del medio",
+        "de la solana",
+        "de las peñas",
+        "de arriba"
+      ],
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/monte.md",
+      "nota": "Nombres de los trozos por número de trozos del sitio (P830, revisados por Iria §10.11.5). Con uno, ninguno. Con 4–6, los primeros de «muchos» que hagan falta y «de arriba» siempre el último."
+    }
+  ]
+}

@@ -12,6 +12,7 @@
 #include "galsim/demography.hpp"
 #include "galsim/event_kinds.hpp"
 #include "galsim/life.hpp"
+#include "galsim/mountain.hpp"
 #include "galsim/needs.hpp"
 #include "galsim/neighbours.hpp"
 #include "galsim/zones.hpp"
@@ -522,6 +523,68 @@ void ConflictSystem::read_thefts(World& world) {
     }
 }
 
+// The fire of a burn that escaped yesterday (M1c; monte.md §10.6, P826; the
+// trigger quema_escapada of the cause 7): the field or the roof of a house of
+// ours burnt by a house's burn, conflict A (the common's has nobody to claim
+// from); another castro's land, conflict B with the house that answers. The
+// weight comes in the event; a light one (1) complains by the draw of P725.
+void ConflictSystem::read_fires(World& world) {
+    const std::int64_t today = world.days_elapsed();
+    const std::int64_t yesterday = today - 1;
+    if (yesterday < enabled_day_ || yesterday < 0 || agenda_ == nullptr || agenda_->planned_day() != today) return;
+    const std::span<const Event> all = world.events().events();
+    const std::span<const Event> day = world.events().between(yesterday, yesterday);
+    if (day.empty()) return;
+    const std::size_t base = static_cast<std::size_t>(day.data() - all.data());
+    std::vector<std::pair<std::size_t, Event>> fires;  // a copy: opening conflicts writes in the log
+    for (std::size_t i = 0; i < day.size(); ++i) {
+        if (day[i].kind == event_kind::kFireEscape) fires.emplace_back(base + i, day[i]);
+    }
+    if (fires.empty()) return;
+    const std::span<const Person> people = world.people().all();
+    const auto house_here = [&](std::uint32_t m) -> PersonId {
+        if (m == kNobody || m > people.size() || people[m - 1].is_dead() || people[m - 1].home != settlement_) return kNobody;
+        return agenda_->household_of(m);
+    };
+    for (const auto& [index, e] : fires) {
+        const std::uint8_t kind = mountain_value::kind_of(e.value);
+        const std::uint8_t weight = mountain_value::fire_weight(e.value);
+        const std::uint8_t origin = mountain_value::fire_origin(e.value);
+        const PersonId burner = house_here(e.subject);
+        if (weight == 0 || burner == kNobody) continue;
+        Conflict c;
+        c.cause = conflict_code::kCauseFire;
+        c.weight = std::clamp<std::uint8_t>(weight, 1, conflict_code::kWeights);
+        c.site = mountain_value::site_of(e.value);
+        c.witnesses = true;  // the whole crew saw it
+        if (kind == mountain_code::kNeighbour) {
+            const auto n = static_cast<std::uint8_t>(e.object);
+            if (neighbours_ == nullptr || !neighbours_->enabled() || n >= neighbour_code::kCount ||
+                !neighbours_->exists(world, n, world.date().year)) {
+                continue;
+            }
+            c.scale = neighbours_->neighbours().neighbours[n].scale;
+            c.house = burner;
+            c.neighbour = n;
+            c.ours_complain = false;
+        } else if (kind == mountain_code::kField || kind == mountain_code::kRoof) {
+            if (origin != mountain_code::kOriginHouse && origin != mountain_code::kOriginAsked) continue;
+            const PersonId hurt = house_here(e.object);
+            if (hurt == kNobody || hurt == burner) continue;
+            c.scale = conflict_scale::kA;
+            c.house = hurt;
+            c.accused = burner;
+            c.neighbour = 0;
+            c.ours_complain = true;
+        } else {
+            continue;
+        }
+        Rng rng = world.stream(stream_key(kPurposeInside, std::uint64_t{conflict_code::kCauseFire} << 40 ^ index,
+                                          static_cast<std::uint64_t>(today)));
+        grievance(world, std::move(c), rng, 0);
+    }
+}
+
 std::uint32_t ConflictSystem::open_test_conflict(World& world, std::uint8_t cause, PersonId house,
                                                  std::uint8_t neighbour, std::uint8_t complainant, bool ours_complain,
                                                  std::uint8_t weight,
@@ -1026,6 +1089,7 @@ void ConflictSystem::on_day(World& world) {
     if (day_of_month(world.date().day_of_year) == 1) recompute_distrust(today);
     std::erase_if(links_, [today](const Link& l) { return l.day < today - 1; });
     if (neighbours_ != nullptr && neighbours_->enabled()) read_thefts(world);
+    read_fires(world);
     // Stage 4a: yesterday's theft is chased today; today's deaths of a wound.
     if (defence_on()) {
         resolve_chases(world);

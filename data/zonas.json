@@ -529,6 +529,10 @@
    "compartido_con": [],
    "linda_castro": [],
    "por_rio": [],
+   "linda_con": ["monte_del_castro", "robledal_valle"],
+   "junto_casas": false,
+   "ladera": false,
+   "acelera": false,
    "palabras": [
     "tierras",
     "abajo",
@@ -553,6 +557,10 @@
    "compartido_con": [],
    "linda_castro": ["alto_do_castro"],
    "por_rio": [],
+   "linda_con": ["monte_del_castro"],
+   "junto_casas": false,
+   "ladera": true,
+   "acelera": false,
    "palabras": [
     "ladera",
     "sol"
@@ -577,6 +585,10 @@
    "compartido_con": [],
    "linda_castro": ["meira", "montesandeu"],
    "por_rio": ["montesandeu"],
+   "linda_con": ["aliseda_del_rio", "robledal_valle"],
+   "junto_casas": false,
+   "ladera": false,
+   "acelera": true,
    "palabras": [
     "vega",
     "veiga"
@@ -602,6 +614,12 @@
    "compartido_con": [],
    "linda_castro": ["alto_do_castro"],
    "por_rio": [],
+   "linda_con": ["agra_de_abajo", "ladera_del_sol", "robledal_vaguada", "collado"],
+   "junto_casas": true,
+   "ladera": true,
+   "acelera": false,
+   "cortafuegos_m": 400,
+   "anios_sin_trabajo": 1,
    "palabras": [
     "monte",
     "toxal"
@@ -627,6 +645,12 @@
    "compartido_con": ["alto_do_castro"],
    "linda_castro": ["xinzo"],
    "por_rio": [],
+   "linda_con": ["collado"],
+   "junto_casas": false,
+   "ladera": false,
+   "acelera": false,
+   "cortafuegos_m": 300,
+   "anios_sin_trabajo": 3,
    "palabras": [
     "brana",
     "alta"
@@ -651,6 +675,12 @@
    "compartido_con": ["alto_do_castro"],
    "linda_castro": [],
    "por_rio": [],
+   "linda_con": ["monte_del_castro", "brana_alta"],
+   "junto_casas": false,
+   "ladera": true,
+   "acelera": false,
+   "cortafuegos_m": 500,
+   "anios_sin_trabajo": 4,
    "palabras": [
     "collado",
     "paso"
@@ -676,6 +706,10 @@
    "compartido_con": [],
    "linda_castro": [],
    "por_rio": [],
+   "linda_con": ["monte_del_castro"],
+   "junto_casas": false,
+   "ladera": false,
+   "acelera": false,
    "palabras": [
     "vaguada",
     "carballeira"
@@ -701,6 +735,10 @@
    "compartido_con": [],
    "linda_castro": ["meira", "montesandeu"],
    "por_rio": ["montesandeu"],
+   "linda_con": ["agra_de_abajo", "veiga_del_rio", "aliseda_del_rio"],
+   "junto_casas": false,
+   "ladera": false,
+   "acelera": false,
    "palabras": [
     "robledal",
     "valle"
@@ -725,6 +763,10 @@
    "compartido_con": [],
    "linda_castro": ["meira", "montesandeu"],
    "por_rio": ["montesandeu"],
+   "linda_con": ["veiga_del_rio", "robledal_valle"],
+   "junto_casas": false,
+   "ladera": false,
+   "acelera": true,
    "palabras": [
     "aliseda",
     "ribera"

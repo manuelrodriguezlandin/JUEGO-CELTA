@@ -112,8 +112,8 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
         std::array<std::int64_t, 3> days{}, empty{};
     };
     std::map<std::pair<int, PersonId>, AtHome> at_home;
-    std::array<std::int64_t, 3> visits{};
-    std::array<std::int64_t, 3> ch12_food_empty{};  // CH12 counting the request for food (the before of P974)  // Q2-5 b: visits kept, void, broken
+    std::array<std::int64_t, 3> visits{};           // Q2-5 b: visits kept, void, broken
+    std::array<std::int64_t, 3> ch12_food_empty{};  // CH12 counting the request for food (the before of P974)
     std::int64_t empty_before = 0, evenings = 0, house_cuts = 0;
     std::int64_t ct16 = 0, ct16_warned = 0, ct16_left = 0, ct16_unwarned_left = 0, promises_made = 0, reproach_named = 0, ct16_other_task = 0;
     std::int64_t helped_day = 0, helped_evening = 0, work_topic_evening = 0;  // P957

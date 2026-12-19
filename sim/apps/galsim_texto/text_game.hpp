@@ -53,6 +53,8 @@ struct GameOptions {
         FoundingOptions f;
         f.prestige = true;
         f.conflicts = true;
+        f.mountain = true;  // the mountain that comes back (ADR 0075)
+        f.larder = true;    // the larder in sight (ADR 0076), read-only
         return f;
     }();
     std::string data_dir;
@@ -204,7 +206,8 @@ private:
     void show_works(std::ostream& out) const;
     void show_work(std::string_view number, std::ostream& out) const;
     void build_order(const std::string& command, std::span<const std::string_view> words, std::ostream& out);
-    void send_build(OrderRequest request, std::ostream& out);
+    // `label`: the order in words, if not its kind's title (QM13).
+    void send_build(OrderRequest request, std::ostream& out, const std::string& label = {});
     // "bajo su techo", "en un abrigo"... from `from` (the lived copy at night) or the world's construction.
     std::string sleeps_text(PersonId member, const ConstructionSystem* from = nullptr) const;
     std::string house_state_text(PersonId member, const ConstructionSystem* from = nullptr) const;
@@ -238,6 +241,8 @@ private:
     void routine_command(std::span<const std::string_view> rest, std::ostream& out);
     // El común: «seguir hasta aviso» (§7.2): days until something serious.
     void follow_until_warning(std::ostream& out);
+    // «seguir» to `day`, stopping with the mountain's cuts (P1004, P1005).
+    void follow_to(std::int64_t day, std::ostream& out);
     // Zones and errands of El común (zones_text.cpp; ADR 0055): zona, zonas, encargo.
     void zone_command(const std::string& command, std::span<const std::string_view> words, std::ostream& out);
     void show_zones(std::ostream& out) const;
@@ -251,6 +256,49 @@ private:
     // when it does not matter) and the parte's lines of the kFirewood events
     // since the last report, gathered (day, line).
     std::string wood_bar() const;
+    // The mountain (mountain_text.cpp; ADR 0075): «monte», the word of a
+    // zone's row (its field, its pasture, its path; empty if nothing to say),
+    // the pasture line of «ganado» and the parte's line of events 82-83.
+    void show_mountain(std::ostream& out) const;
+    std::string mountain_zone_word(const Zone& zone) const;
+    std::string pasture_line() const;
+    std::string mountain_event_line(const Event& event) const;
+    // P986: the paths of `sites` that changed to `state` the same day (open:
+    // cleared again), in one line; with one path, the line of its event.
+    std::string mountain_paths_line(std::uint8_t state, std::span<const std::uint8_t> sites) const;
+    std::string mountain_house(PersonId owner) const;  // «la casa de Camalus»
+    // M1b, the burn: «quemar», «no-quemar», «abrir-senda», «encargo <persona>
+    // quemar|rozar» (true if it was that), the eve's line, the custom's 114
+    // in the assembly menu and the words of a 114 decision.
+    void mountain_command(const std::string& command, std::span<const std::string_view> words, std::ostream& out);
+    bool mountain_ask(std::span<const std::string_view> words, std::ostream& out);
+    // P1013, only with --pruebas (the demo monte_casa.txt): «cerrar-campo <persona>
+    // [días]» closes the field of a house, «fuego <factor>» multiplies every chance
+    // of the fire. They change the world outside the orders: a game with them is
+    // not repeated from its orders.
+    void mountain_test_hook(const std::string& command, std::span<const std::string_view> words, std::ostream& out);
+    std::string mountain_eve_line() const;
+    std::string mountain_assembly_lines(std::int64_t day) const;
+    std::string mountain_decision_words(const AssemblyDecision& d) const;
+    std::optional<std::uint8_t> mountain_site(std::string_view word) const;
+    // QA 1 of the mountain: a word that names two sites (QM12), the patches
+    // of a site by number or name (P1003) and the eve's pending burn (QM15).
+    std::string mountain_site_doubt(std::string_view word) const;
+    std::size_t mountain_patch_count(std::uint8_t site) const;
+    std::int64_t mountain_patch_number(std::uint8_t site, std::span<const std::string_view> words) const;
+    std::string mountain_patch_list(std::uint8_t site) const;
+    bool mountain_eve_pending() const;
+    // P1011: the patches of a site that reached closed scrub the same day, in one line.
+    std::string mountain_scrub_line(std::uint8_t site, std::span<const std::uint8_t> indices) const;
+    // QM9: the words of an approved 114 in the norms (empty: expired).
+    std::string mountain_norm_words(const AssemblyDecision& d) const;
+    std::string mountain_patch_place(std::uint8_t site, std::uint8_t index) const;  // «el trozo de arriba del collado»
+    // M1c: a node the fire can reach, in words («el campo de la casa de Camalus»), and
+    // the line of a burn you ordered that escaped (event 48, prestigio).
+    std::string mountain_fire_node(std::uint8_t kind, std::uint8_t site, std::uint8_t index) const;
+    std::string mountain_prestige_line(const Event& event) const;
+    // M1c: «Linda con: …» of a burn waiting (and, with --pruebas, the chance of each link).
+    std::string mountain_links_line(const MountainBurn& burn) const;
     // The acorns (P512): «Bellota en el almacén: unas N semanas» from October
     // to March, and the words of the year's factor (kAcornYear).
     std::string acorn_bar() const;
@@ -301,6 +349,19 @@ private:
     // whether one of `kind` for `target` is already pending (P686).
     std::int32_t pending_command_spend() const;
     bool command_pending(std::uint32_t kind, std::uint32_t target) const;
+
+    // The larder in sight (larder_text.cpp; E1 of the economy, ADR 0076):
+    // «despensa» (the table), «despensa <casa>» (the house's card), «despensa
+    // castro» (the commons and the week), the bar of the report and the
+    // warnings of the parte, with the exact figures in --pruebas.
+    void show_larder(std::span<const std::string_view> words, std::ostream& out) const;
+    std::string larder_bar() const;
+    std::vector<std::pair<std::int64_t, std::string>> larder_lines(std::int64_t from, std::int64_t to) const;
+    void larder_table(std::ostream& out) const;
+    void larder_card(const LarderHouse& house, std::ostream& out) const;
+    void larder_commons(std::ostream& out) const;
+    std::string larder_commons_line(const LarderCastro& castro) const;
+    std::string larder_house_name(const LarderHouse& house) const;
 
     // The herd (herd_text.cpp; P740-P746): «ganado», the line of «gente», the
     // test view, the parte of a slaughter day and the autumn assembly.
@@ -371,6 +432,8 @@ private:
     const PrestigeSystem* prestige_ = nullptr;  // the command of El común (ADR 0062)
     const NeighbourSystem* neighbours_ = nullptr;  // off in the text until stage 4 (P684); --vecinos
     ConflictSystem* conflicts_ = nullptr;          // with the neighbours (ADR 0063 §11); mutable only for the tests' hooks
+    MountainSystem* mountain_ = nullptr;           // the mountain that comes back (ADR 0075); mutable only for the --pruebas hooks (P1013)
+    LarderSystem* larder_ = nullptr;               // the larder in sight (ADR 0076); only its derived memory changes
     std::optional<DeathCauseTable> causes_;  // P104; none: no cause is told
     SettlementId mother_ = kNoSettlement;
     SettlementId castro_ = kNoSettlement;

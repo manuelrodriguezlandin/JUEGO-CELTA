@@ -385,7 +385,11 @@
     {
      "id": "y_la_vuestra",
      "textos": [
-      "¿Y la vuestra cómo viene?"
+      "¿Y la vuestra cómo viene?",
+      {
+       "texto": "¿Y nosotros? ¿Llegaremos a la siega?",
+       "si": "de_tu_casa"
+      }
      ],
      "replicas": [
       {
@@ -410,6 +414,30 @@
         "No llegamos a la siega.",
         "Mal. Ya miramos los cestos con miedo.",
         "Antes de la siega nos vamos a ver apurados."
+       ]
+      },
+      {
+       "si": "comida_va_bien",
+       "textos": [
+        "Llegamos, y con algo de sobra.",
+        "Si no se tuerce, sí.",
+        "No nos podemos quejar."
+       ]
+      },
+      {
+       "si": "comida_va_justa",
+       "textos": [
+        "Llegaremos, pero apretados.",
+        "Por poco.",
+        "Justos. Habrá que mirar cada puñado."
+       ]
+      },
+      {
+       "si": "comida_no_llega",
+       "textos": [
+        "Me temo que no.",
+        "No. Antes de la siega nos vamos a ver apurados.",
+        "No llegamos. Ya miro los cestos con miedo."
        ]
       }
      ]
@@ -1056,7 +1084,9 @@
     {
      "texto": "{persona}, con fiebre.",
      "si": "callada"
-    }
+    },
+    "{persona} ha caído con fiebre.",
+    "{persona} está mal: tos y fiebre."
    ],
    "revisado_iria": false
   },
@@ -1396,16 +1426,34 @@
    "tema": 4,
    "fuente": "obra_estado",
    "textos": [
-    "Nos hemos quedado sin techo.",
+    {
+     "texto": "Nos hemos quedado sin techo.",
+     "si": "de_la_casa"
+    },
     "Sin cubierta no se puede vivir ahí. Hay que hacerla de nuevo.",
     "Lo que queda es el armazón y poco más.",
-    "Dormimos donde podemos hasta tener cubierta otra vez.",
+    {
+     "texto": "Dormimos donde podemos hasta tener cubierta otra vez.",
+     "si": "de_la_casa"
+    },
     {
      "texto": "La casa está abierta por arriba. Con el frío que viene…",
      "si": "en_otono"
     },
     "Hay que juntar {material} para la cubierta, y deprisa.",
-    "Ahora toca empezar otra vez por arriba."
+    "Ahora toca empezar otra vez por arriba.",
+    {
+     "texto": "{los_de} se han quedado sin techo.",
+     "si": "ajena"
+    },
+    {
+     "texto": "A {los_de} no les queda cubierta. Duermen donde pueden.",
+     "si": "ajena"
+    },
+    {
+     "texto": "Dicen que {los_de} tienen la casa abierta por arriba.",
+     "si": "ajena_de_oidas"
+    }
    ],
    "revisado_iria": false
   },
@@ -1415,12 +1463,37 @@
    "tema": 4,
    "fuente": "obra_estado",
    "textos": [
-    "Los postes se han torcido. La casa se nos viene abajo.",
+    {
+     "texto": "Los postes se han torcido. La casa se nos viene abajo.",
+     "si": "de_la_casa"
+    },
     "Un poste se ha movido; todo el armazón cruje.",
     "Hay que cambiar los postes antes de que ceda todo.",
-    "La casa está ladeada. No me fío de dormir dentro.",
+    {
+     "texto": "La casa está ladeada. No me fío de dormir dentro.",
+     "si": "de_la_casa"
+    },
     "Los postes se han podrido por abajo.",
-    "O cambiamos los postes o nos quedamos sin casa."
+    {
+     "texto": "O cambiamos los postes o nos quedamos sin casa.",
+     "si": "de_la_casa"
+    },
+    {
+     "texto": "A {los_de} se les han torcido los postes.",
+     "si": "ajena"
+    },
+    {
+     "texto": "La casa de {los_de} está ladeada. Yo no dormiría dentro.",
+     "si": "ajena"
+    },
+    {
+     "texto": "{los_de} tienen que cambiar los postes, o se quedan sin casa.",
+     "si": "ajena"
+    },
+    {
+     "texto": "Dicen que a {los_de} se les viene la casa abajo.",
+     "si": "ajena_de_oidas"
+    }
    ],
    "revisado_iria": false
   },
@@ -1430,20 +1503,51 @@
    "tema": 4,
    "fuente": "casa_bajo_techo",
    "textos": [
-    "Ya dormimos en la casa nueva.",
-    "Por fin bajo nuestro techo.",
-    "Esta noche, por primera vez, en casa propia.",
     {
-     "texto": "Aún falta {falta}, pero ya dormimos dentro.",
+     "texto": "Ya dormimos en la casa nueva.",
+     "si": "de_la_casa"
+    },
+    {
+     "texto": "Por fin bajo nuestro techo.",
+     "si": "de_la_casa"
+    },
+    {
+     "texto": "Esta noche, por primera vez, en casa propia.",
+     "si": "de_la_casa"
+    },
+    {
+     "texto": "Aún falta {falta}, pero ya se duerme dentro.",
      "si": "casa_habitable"
     },
     {
-     "texto": "La casa ya está acabada. Ven a verla cuando quieras.",
+     "texto": "La casa ya está acabada del todo.",
      "si": "casa_acabada"
     },
     "Se duerme de otra manera bajo techo propio.",
-    "Ya tenemos casa.",
-    "Ahora sí: casa propia."
+    {
+     "texto": "Ya tenemos casa.",
+     "si": "de_la_casa"
+    },
+    {
+     "texto": "Ahora sí: casa propia.",
+     "si": "de_la_casa"
+    },
+    {
+     "texto": "{los_de} ya duermen en su casa nueva.",
+     "si": "ajena"
+    },
+    {
+     "texto": "{los_de} ya tienen casa.",
+     "si": "ajena"
+    },
+    {
+     "texto": "En {casa} ya duermen bajo techo propio.",
+     "si": "ajena"
+    },
+    {
+     "texto": "Dicen que {los_de} ya duermen en su casa.",
+     "si": "ajena_de_oidas"
+    }
    ],
    "revisado_iria": false
   },

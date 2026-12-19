@@ -74,6 +74,7 @@ class ConstructionSystem;
 class DemographySystem;
 class NeedsSystem;
 class LifeSystem;
+class MountainSystem;
 class SkillsSystem;
 class ConflictSystem;
 class ZonesSystem;
@@ -393,6 +394,27 @@ public:
     // Who went for wood on their own today because the woodpile was short
     // (P510; derived, ascending ids).
     std::span<const PersonId> wood_runners() const noexcept { return wood_runners_; }
+    // The mountain (owned by the same world, may be null; ADR 0075): the
+    // fields to clear (MountainSystem::clear_jobs, as at the end of
+    // yesterday) take, each free morning of their months, up to `people`
+    // adults of the house (rozar_edad_min-max, from what can wait, as the
+    // wood runners) to «rozar» at the field's place (purpose 10). Derived,
+    // not saved: who and for which field (field order, then person).
+    void set_mountain(const MountainSystem* mountain) noexcept { mountain_ = mountain; }
+    // M1b: a field with «rozar ya» (721) also in the afternoon, and the paths
+    // to open (722; `path`, field = the site) with adults of the castro.
+    struct Clearer {
+        PersonId person = kNobody;
+        std::uint8_t field = 0;  // index into MountainSystem::fields(), or the site of a path
+        std::uint8_t slot = agenda_code::kMorning;
+        bool path = false;
+    };
+    std::span<const Clearer> clearers() const noexcept { return clearers_; }
+    // The crew of today's burn (MountainSystem::burn_job, M1b; purpose 11):
+    // «quemar» at the site's place in the afternoon and, if free, the morning
+    // (the firebreak); adults of the houses with most free arms, or of the
+    // field's house and its kin (two generations). Derived, ascending ids.
+    std::span<const PersonId> burners() const noexcept { return burners_; }
     bool wood_runner(PersonId id) const noexcept;
     bool has_state() const noexcept override { return enabled_; }
 
@@ -452,6 +474,9 @@ private:
     const LifeSystem* life_ = nullptr;
     const ZonesSystem* zones_ = nullptr;
     const ConflictSystem* conflicts_ = nullptr;
+    const MountainSystem* mountain_ = nullptr;
+    std::vector<Clearer> clearers_;  // derived, not saved (ADR 0075)
+    std::vector<PersonId> burners_;  // derived, not saved (M1b)
     bool enabled_ = false;
     std::int64_t planned_day_ = -1;
     std::vector<DayPlan> plans_;  // index = PersonId - 1
@@ -472,6 +497,8 @@ private:
     std::uint8_t care_activity_ = agenda_code::kNone;  // "cuidar"
     std::uint8_t watch_activity_ = agenda_code::kNone;  // "vigilar_noche"
     std::uint8_t chase_activity_ = agenda_code::kNone;  // "perseguir"
+    std::uint8_t clear_activity_ = agenda_code::kNone;  // "rozar" (ADR 0075)
+    std::uint8_t burn_activity_ = agenda_code::kNone;   // "quemar" (M1b)
     std::uint8_t croa_place_ = agenda_code::kNone;
     std::uint8_t out_place_ = agenda_code::kNone;      // "fuera"
     PersonId watcher_ = kNobody;

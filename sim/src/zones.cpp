@@ -12,6 +12,7 @@
 #include "galsim/demography.hpp"
 #include "galsim/event_kinds.hpp"
 #include "galsim/food.hpp"
+#include "galsim/mountain.hpp"
 #include "galsim/needs.hpp"
 #include "galsim/prestige.hpp"
 #include "galsim/serialization.hpp"
@@ -301,6 +302,34 @@ std::string parse_site(const json::Value& r, const std::string& where, const Age
         if (std::string e = neighbours(key, *mask); !e.empty()) return e;
     }
     if ((s.across_river & ~s.borders) != 0) return where + ": 'por_rio' solo con vecinos de 'linda_castro'";
+    // The mountain (ADR 0075), all optional.
+    if (const json::Value* list = r.find("linda_con")) {
+        if (!list->is_array()) return where + ": 'linda_con' debe ser una lista de sitios";
+        for (const json::Value& v : list->items()) {
+            const std::string id(v.as_string().value_or(""));
+            if (id.empty() || id == s.id || std::find(s.border_ids.begin(), s.border_ids.end(), id) != s.border_ids.end()) {
+                return where + ": 'linda_con' con un sitio vacío, repetido o el mismo";
+            }
+            s.border_ids.push_back(id);
+        }
+    }
+    for (const auto& [key, flag] : {std::pair<const char*, bool*>{"junto_casas", &s.near_houses}, {"ladera", &s.slope},
+                                    {"acelera", &s.accelerates}}) {
+        if (const json::Value* v = r.find(key)) {
+            const std::optional<bool> b = v->as_bool();
+            if (!b) return where + ": '" + key + "' debe ser true o false";
+            *flag = *b;
+        }
+    }
+    std::int64_t n = 0;
+    if (r.find("cortafuegos_m") != nullptr) {
+        if (!int_in(r.find("cortafuegos_m"), 0, 600, n)) return where + ": 'cortafuegos_m' debe ser un entero 0-600";
+        s.firebreak_m = static_cast<std::int32_t>(n);
+    }
+    if (r.find("anios_sin_trabajo") != nullptr) {
+        if (!int_in(r.find("anios_sin_trabajo"), 0, 100, n)) return where + ": 'anios_sin_trabajo' debe ser un entero 0-100";
+        s.idle_years = static_cast<std::int32_t>(n);
+    }
     data.sites.push_back(std::move(s));
     return {};
 }
@@ -520,6 +549,22 @@ ZonesLoadResult zones_from_json(const json::Value& document, const AgendaData& a
     // Months 1-12 in the file, 0-11 in the core.
     data.params.harvest_from -= 1;
     data.params.harvest_to -= 1;
+    // The mountain's borders between sites (ADR 0075): known and symmetric.
+    if (data.sites.size() > 32) return fail("como mucho 32 sitios");
+    for (ZoneSite& s : data.sites) {
+        for (const std::string& id : s.border_ids) {
+            const auto it = std::find_if(data.sites.begin(), data.sites.end(), [&](const ZoneSite& o) { return o.id == id; });
+            if (it == data.sites.end()) return fail("linda_con: sitio desconocido " + id);
+            s.border_sites |= 1U << static_cast<std::uint32_t>(it - data.sites.begin());
+        }
+    }
+    for (std::size_t a = 0; a < data.sites.size(); ++a) {
+        for (std::size_t b = 0; b < data.sites.size(); ++b) {
+            if (((data.sites[a].border_sites >> b) & 1U) != ((data.sites[b].border_sites >> a) & 1U)) {
+                return fail("linda_con no es simétrico: " + data.sites[a].id + " y " + data.sites[b].id);
+            }
+        }
+    }
     for (ZoneKind& k : data.kinds) {
         for (const std::string& id : k.acorn_site_ids) {
             const auto it = std::find_if(data.sites.begin(), data.sites.end(), [&](const ZoneSite& s) { return s.id == id; });
@@ -692,6 +737,25 @@ ZoneId ZonesSystem::worked_zone(PersonId id, std::size_t slot) const noexcept {
     return id != kNobody && id <= worked_.size() && slot < 2 ? worked_[id - 1][slot] : kNoZone;
 }
 
+std::span<const ZonesSystem::SiteDay> ZonesSystem::site_days(SettlementId settlement) const noexcept {
+    const CastroZones* c = castro(settlement);
+    const std::size_t n = data_.sites.size();
+    if (c == nullptr) return {};
+    const auto ci = static_cast<std::size_t>(c - castros_.data());
+    if ((ci + 1) * n > site_days_.size()) return {};
+    return std::span<const SiteDay>(site_days_).subspan(ci * n, n);
+}
+
+std::uint8_t ZonesSystem::default_site(std::uint8_t place, std::uint8_t kind) const noexcept {
+    std::uint8_t best = 0xFF;
+    for (std::size_t s = 0; s < data_.sites.size(); ++s) {
+        const ZoneSite& site = data_.sites[s];
+        if (site.place != place || kind >= kKinds || ((site.kinds >> kind) & 1U) == 0) continue;
+        if (best == 0xFF || site.minutes < data_.sites[best].minutes) best = static_cast<std::uint8_t>(s);
+    }
+    return best;
+}
+
 std::int32_t ZonesSystem::walk_minutes(const Zone& zone) const noexcept {
     return zone.site < data_.sites.size() ? data_.sites[zone.site].minutes : 0;
 }
@@ -781,6 +845,7 @@ void ZonesSystem::on_day(World& world) {
         (acorns ? p.pending_acorns : p.pending) += kcal;
     };
     worked_.assign(all.size(), {kNoZone, kNoZone});
+    site_days_.assign(castros_.size() * data_.sites.size(), SiteDay{});
 
     for (CastroZones& c : castros_) {
         if (c.season != season || c.year != date.year) {
@@ -799,6 +864,15 @@ void ZonesSystem::on_day(World& world) {
                 for (Zone& z : zones_) {
                     if (z.settlement == c.id && z.kind == k) z.year_taken = Fixed::zero();
                 }
+            }
+        }
+        // The mountain (M1b, §10.2, P827): the wood zones of a site burnt
+        // yesterday lose the patch's share (the unzoned stock is not touched).
+        if (mountain_ != nullptr && mountain_->enabled_for(c.id)) {
+            for (Zone& z : zones_) {
+                if (!z.open || z.settlement != c.id || z.kind != kWood) continue;
+                const Fixed kept = mountain_->wood_kept(z.site, today);
+                if (kept < Fixed::one()) z.stock = z.stock * kept;
             }
         }
         // The acorns of the year (P512), drawn on 1 September.
@@ -918,7 +992,20 @@ void ZonesSystem::on_day(World& world) {
             }
             const ZonePlace* zp = data_.place(plan.place);
             const bool acorns = kind == kGather && errand == nullptr && z != nullptr && data_.kinds[kGather].acorns_at(z->site, month);
-            const std::int32_t walk = z != nullptr ? walk_minutes(*z) : zp != nullptr ? zp->minutes : 0;
+            std::int32_t walk = z != nullptr ? walk_minutes(*z) : zp != nullptr ? zp->minutes : 0;
+            // The site of the slot (ADR 0075): its zone's, or the default one
+            // of its place and kind; the mountain's path and the site days.
+            std::uint8_t site_here = z != nullptr ? z->site : kind != kNoKind ? default_site(plan.place, kind) : 0xFF;
+            // Field work without a zone goes to the house's field, if the mountain gave it one.
+            if (z == nullptr && kind == kField && mountain_ != nullptr && mountain_->enabled_for(c->id)) {
+                if (const std::optional<std::size_t> f = mountain_->field_of(id)) site_here = mountain_->fields()[*f].site;
+            }
+            if (site_here < data_.sites.size()) {
+                if (mountain_ != nullptr) walk = mountain_->path_minutes(c->id, site_here, walk);
+                SiteDay& sd = site_days_[ci * data_.sites.size() + site_here];
+                if (sd.slots < 255) ++sd.slots;
+                if (kind == kPasture && sd.herd < 0xFFFF) ++sd.herd;
+            }
             const std::size_t other = 1 - s;
             const bool same = plans[other]->place == plan.place;
             const std::int32_t trips = s == 0 ? (same ? 1 : 2) : (same ? 1 : 2);
@@ -975,6 +1062,11 @@ void ZonesSystem::on_day(World& world) {
                                                   : kind == kWood ? skill_code::kWood
                                                                   : skill_code::kBuilding;
                         got = got * skills_->yield_factor(id, skill);
+                    }
+                    // The mountain (M1b): the hunting of a burnt site is short for a while.
+                    if (kind == kHunt && mountain_ != nullptr && site_here < data_.sites.size()) {
+                        const Fixed hunt = mountain_->hunt_factor(site_here, today);
+                        if (hunt < Fixed::one()) got = got * hunt;
                     }
                     if (k.model != kNoStock) {
                         got = std::min(got, *stock);
@@ -1759,7 +1851,10 @@ Fixed ZonesSystem::site_score(std::uint8_t kind, std::uint8_t site) const noexce
     constexpr std::int32_t kHalfDay = 210;  // minutes of work in a slot, for the comparison only
     const ZoneSite& s = data_.sites[site];
     const ZoneKind& k = data_.kinds[kind];
-    Fixed score = fixed_div(s.quality * Fixed::from_int(kHalfDay), Fixed::from_int(kHalfDay + 2 * s.minutes));
+    // The help counts the walk through the path as it is (ADR 0075): a closed path weighs.
+    const std::int32_t minutes =
+        mountain_ != nullptr ? mountain_->path_minutes(mountain_->settlement(), site, s.minutes) : s.minutes;
+    Fixed score = fixed_div(s.quality * Fixed::from_int(kHalfDay), Fixed::from_int(kHalfDay + 2 * minutes));
     if (k.model != kNoStock && k.useful_ha > Fixed::zero()) score = score * std::min(Fixed::one(), fixed_div(s.hectares, k.useful_ha));
     return score;
 }

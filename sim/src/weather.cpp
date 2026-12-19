@@ -13,6 +13,7 @@ using namespace weather_code;
 // Stream ids: a fixed tag, then the agricultural year and the day. Never
 // renumber: it would change the weather of every saved world.
 constexpr std::uint64_t kWeatherDayTag = 0x57444159ULL;  // "WDAY"
+constexpr std::uint64_t kWindTag = 0x57494E44ULL;        // "WIND"
 
 std::array<std::int32_t, 12> month_lengths() noexcept {
     std::array<std::int32_t, 12> days{};
@@ -101,6 +102,12 @@ std::vector<DayWeather> weather_year(const World& world, const FoodData& data, s
         if (wet) {
             for (std::size_t k = 0; k < kPeriods; ++k) w.rain[k] = falls[k] ? intensity : kDry;
         }
+        // The wind (M1b of the mountain, ADR 0075): its own stream (tag "WIND",
+        // agricultural year, day), so no rain, frost or heat moves.
+        Rng wind = world.stream(hash_mix(hash_mix(hash_mix(kHashSeed, kWindTag),
+                                                  static_cast<std::uint64_t>(static_cast<std::int64_t>(agricultural_year))),
+                                         static_cast<std::uint64_t>(i)));
+        w.wind = wind.chance(data.day_climate[m].wind);
         w.ended_streak = !wet && wet_before ? streak : 0;
         streak = wet ? streak + 1 : 0;
         dry_run = wet ? 0 : dry_run + 1;

@@ -1,0 +1,201 @@
+{
+  "esquema": "despensa",
+  "version": 1,
+  "descripcion": "La despensa a la vista, E1 de la economía (docs/diseno/economia.md §15, P900–P915; ADR 0076): lo justo, el margen y el semáforo de cada casa y cosa, el redondeo por confianza (decidido, 37a) y los avisos. Solo lectura: nada de esto cambia la partida. Todo es equilibrio sin fuente antigua; se mide con galsim_economy_criteria --e1.",
+  "registros": [
+    {
+      "id": "dias_minimos_comida",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 14,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "Lo justo de la comida nunca baja de estos días de necesidad de la casa, aunque la siega esté cerca (§15.3, P902). Palanca de E-M2: 14 → 21."
+    },
+    {
+      "id": "parte_de_fuera",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 0,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "Parte de lo justo que se espera de fuera de la despensa hasta la siega (leche, carne, monte) y se descuenta; 0 de partida: el margen es para eso (§15.3; palanca de E-M2c)."
+    },
+    {
+      "id": "margen_comida",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 0.25,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "El margen de la comida: lo justo más esta parte, o las semanas de la norma 106 si dan más (§3.1: un año malo quita de un tercio a la mitad de la cosecha). Sin medir: E-M2b y E-M3."
+    },
+    {
+      "id": "margen_simiente",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 0.1,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "El margen de la simiente: lo justo × (1 + esto), para resembrar lo que se pierde (§3.1, P903)."
+    },
+    {
+      "id": "ganado_rojo",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 0.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "Cabezas por unidad de consumo de la casa por debajo de esta parte del nivel del castro: rojo (P904)."
+    },
+    {
+      "id": "ganado_ambar",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 0.9,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "Por debajo de esta parte del nivel del castro: ámbar; es el umbral_rehacer_rebano de comida.json (P904)."
+    },
+    {
+      "id": "lena_margen_invierno",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 14,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "El margen de la leñera de noviembre a marzo, en días de lumbre (P905). Lo justo es lena_aviso_dias de zonas.json."
+    },
+    {
+      "id": "lena_margen_resto",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 10,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "El margen de la leñera el resto del año (P905)."
+    },
+    {
+      "id": "histeresis",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 0.05,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "Para salir del rojo hace falta lo justo × (1 + esto) y para salir del ámbar hacia arriba, el margen × (1 + esto): una casa que ronda la raya no parpadea (P906; palanca de E-M10)."
+    },
+    {
+      "id": "horquilla_desvio",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 0.15,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "Con poca confianza, el centro de la horquilla se aparta de la cifra real hasta esta parte, sorteado por casa y semana (flujo LRDR, §15.4)."
+    },
+    {
+      "id": "casi_nada_kg",
+      "tipo": "parametro",
+      "unidad": "kg",
+      "valor": 10,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "Por debajo de estos kilos, la comida se enseña como «casi nada» (§15.4)."
+    },
+    {
+      "id": "casi_nada_simiente_kg",
+      "tipo": "parametro",
+      "unidad": "kg",
+      "valor": 1,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "Por debajo de estos kilos, la simiente se enseña como «casi nada» (Iria, §15.13 punto 7; provisional de Antía hasta que decida Roi)."
+    },
+    {
+      "id": "flecha_dias",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 7,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "Días de la media de la flecha (§15.5)."
+    },
+    {
+      "id": "flecha_minimo_dias",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "Con menos días de historia no hay flecha (§15.5)."
+    },
+    {
+      "id": "historia_dias",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 56,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "Días de historia que guarda la despensa de cada casa (8 semanas de la línea del tiempo, §15.2)."
+    },
+    {
+      "id": "aviso_dias",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 60,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "Una casa avisada no vuelve a avisar de esa cosa hasta pasar estos días fuera del rojo (P913; palanca de E-M13)."
+    },
+    {
+      "id": "meses_invierno_lena",
+      "tipo": "meses",
+      "meses": [
+        11,
+        12,
+        1,
+        2,
+        3
+      ],
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "Meses en que el margen de la leñera es lena_margen_invierno (P905)."
+    },
+    {
+      "id": "mas_llevadero",
+      "tipo": "escalon",
+      "dos_cifras": 30,
+      "una_cifra": 0,
+      "ancho": 0.35,
+      "bajo": 0,
+      "ancho_bajo": 0.35,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "«Más llevadero» (§3.3): dos cifras con 30 o más de confianza, una cifra por debajo; nunca horquilla."
+    },
+    {
+      "id": "realista",
+      "tipo": "escalon",
+      "dos_cifras": 60,
+      "una_cifra": 30,
+      "ancho": 0.35,
+      "bajo": 0,
+      "ancho_bajo": 0.35,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "«Realista» (decidido, 37a): dos cifras con 60 o más, una con 30–59, horquilla de ±35 % por debajo de 30. Es el que usa E1 (el texto aún no tiene dificultad, P908)."
+    },
+    {
+      "id": "sin_ayudas",
+      "tipo": "escalon",
+      "dos_cifras": 101,
+      "una_cifra": 60,
+      "ancho": 0.35,
+      "bajo": 30,
+      "ancho_bajo": 0.7,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "«Sin ayudas» (§3.3): una cifra con 60 o más, horquilla con 30–59 y el doble de ancha por debajo de 30 (dos_cifras 101: nunca)."
+    }
+  ]
+}
