@@ -525,7 +525,7 @@ Dos tandas, la fundación con todo encendido: **corta**, 100 semillas × 10 año
 | 3 | Ficha, flecha | «(aún sin flecha: N días de cuentas)» | «(aún no se sabe si baja o sube: N días de cuentas)» | En el texto no hay flecha dibujada; «flecha» queda como nombre de diseño |
 | 4 | Ficha y `despensa castro` | «Siega: +N kg (aparte de la flecha)» | «Siega: +N kg (no entra en lo que baja o sube al día)» | Lo mismo |
 | 5 | `despensa castro` | «Flecha: −14 kg al día · …» | «Al día: −14 kg · …» | Lo mismo |
-| 6 | `despensa castro` | «perdido en el almacén» | «echado a perder» | En un castro no hay «almacén» común: se guarda en cada casa, en vasijas, cestos y hórreos de madera sobre pies (que no son los de hoy). «Echado a perder» dice lo que es (moho, ratones, humedad) sin suponer un edificio |
+| 6 | `despensa castro` | «perdido en el almacén» | «echado a perder» | «Almacén» sugiere un edificio de guardar que no está documentado en el castro: se guarda en cada casa (vasijas, cestos; los graneros elevados son **[DEBATIDO]** y su fuente para el Noroeste, **[SIN VERIFICAR]**, `economia-dieta-y-calendario.md`). «Echado a perder» dice lo que es (moho, ratones, humedad) sin suponer el edificio |
 | 7 | Tabla y `despensa castro` | «Montón: N cargas (nadie la pide)» | «Montón: N cargas (ninguna obra pide piedra)» | «La» no tenía a qué referirse (el montón es masculino) |
 | 8 | Tabla y ficha | «escanda, cebada y habas: sembrada» · «habas: sembrada» | «… : sembradas» (más de un cultivo o habas) · «escanda: sembrada» | Concordancia |
 | 9 | Ficha, ganado | «cerdo 1 (algo justos)» · «vaca 1 (pocas para su gente)» | «cerdo 1 (algo justo)» · «vaca 1 (poca para su gente)» | Concordancia con una sola cabeza (en horquilla, plural) |
