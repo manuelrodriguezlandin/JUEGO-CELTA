@@ -1166,3 +1166,33 @@ Cuando la casa es la tuya, se dice **«tu casa»**. Cuando estás en la partida,
   - «Si no dices nada»: «sales tras ellos esta noche con {nombres}: eres atrevido» · «juntas gente para salir a media mañana ({n} en total): eres prudente y la casa robada no es la tuya» · «no sales: {tu casa|casa} lo reclamará»;
   - lo que arriesga cada opción: las mismas líneas de §20.11.2;
   - encuentro: «(qué harás si los alcanzáis; si no dices nada, lo decide tu carácter)».
+
+### 20.12 Hecho (Antía, 19-12-2026; rama `claude/qa-4b-arreglos`)
+
+**Primera tanda, cerrada** (§20.9, puntos 1–9). P1100 (segunda tanda) no está hecha: PR2 y W10 quedan para Roi (abajo).
+
+- **Q1 · la causa.** No era la caché de la copia: la 802 sí llegaba a la copia, pero el núcleo la rechazaba (`kNotPossible`) porque tras `World::load` las casas de la agenda (`household_of`, derivado, sin guardar) estaban vacías y `pick_party` no encontraba a nadie. Lo mismo le pasaba a cualquier partida cargada que diera la 802 después de cargar. Arreglo en el núcleo: `System::after_load`, que `World::load` llama al final; la agenda rehace sus casas. La foto de la copia también se toma de nuevo si la cola de órdenes creció (`real_bytes_orders_`). Pruebas: `texto_robo_llevar` (RB1: la noche de la persona y el parte, la misma línea, y la huella de `robo.txt`) y, en `test_defence_4b.cpp`, la 802 tras cargar en la parada en un mundo de otra semilla da la misma huella que de corrido. De paso, Q8: los nombres de la salida salen de la agenda del día (en la copia, de la suya) y la partida se guarda hasta que se cuenta su parte (con un `seguir` de meses se perdía).
+- **P1091–P1093 en el núcleo.** `go_block` (quién puede ir hoy: §16.1.3), `given_leader`, `default_leader` (la misma para `plan()` y la partida; a igualdad, la casa robada o el menor id) y `healer` (dado o por defecto). La partida: el dado encabeza si puede ir, aunque esté fuera de los ocho primeros; quien cura se queda mientras queden dos (si no, sale el último). `role_fits` de encabeza: como los que salen y 25–45. La vigía de noche nunca a quien tiene `near_home_only` (embarazo avanzado, posparto, criatura de pecho), ni dada (el «no» con su razón: «espera una criatura», «acaba de parir», «tiene una criatura de pecho»). **La huella de oro no cambia**; cambian las de las partidas con vecinos.
+- **El texto** (frases de §20.11): la parada (cabecera, «Si no dices nada» con su porqué, «{dado} no puede ir», «se queda para curar», «Lo que arriesga cada opción» con `preview`, `reach_of` y `strength_of` del núcleo y los cortes 1,5 y 0,8; porcentajes en `--pruebas`), «En peligro» al día siguiente y solo si salieron, «Llegaron tarde» con sus cinco causas, las líneas de la guerra y las muertes del castro fuera del recorte, las quejas por velar (día 31, cada 28 días, el cierre y `postura`), Una vida en «tú»/«vosotros» y en orden, «Juntar gente» por la mañana, nadie se acerca en una franja de perseguir o de vigía (núcleo, `LifeSystem`), Q7, Q11–Q16, cargar en la parada (Q9: el parte del día cargado vuelve a salir).
+
+**Medido** (release; las mismas semillas antes, `main` 3484555, y después):
+
+| Criterio | Antes | Después | |
+|---|---|---|---|
+| CF27 (200 × 10) | 99,7 · 38,0 · 60,7 % · 0,84 | 99,5 · 37,1 · 61,7 % · 0,85 | cumple |
+| W14 (200 × 10) | 57,1 % de 56 | 57,1 % de 56 | cumple |
+| W10 (200 × 10) | 81,2 % de 335 | **76,9 % de 334** | **no cumple** (≥ 78) |
+| W10 (400 × 10) | 80,9 % de 633 | 79,0 % de 613 | cumple |
+| AT1 (200 × 10) | 43,5 días · 0,23 · 1,16 % | 43,7 · 0,22 · 1,16 % | cumple |
+| W3, W4/CF6, CF21 (200 × 10) | 96,4 % · 0,57 ‰ · 0,67 | 96,5 % · 0,50 ‰ · 0,67 | cumple |
+| VG1 (200 × 10) | — | 0 de 87 312 noches | cumple |
+| PL1c (200 × 10) | — | 1 245 de 1 460 iguales, 215 de la misma caza (la casa robada), 0 distintos | cumple |
+| PL1 (`--papeles`, 200 × 10) | — | el dado encabeza 1 275 de 1 275 en que podía ir (no podía en 140); quien cura sale 0 de 1 118 | cumple |
+| PR1 (`--perseguir`, 200 × 10, sin aviso) | — | «ya» alcanza 40,8 %, «juntar» 19,2 % (× 2,1) | cumple (≥ 1,5) |
+| PR2 (ídem) | — | sin choque: «ya» 15,8 %, «juntar» 28,4 % (+12,6); heridos por robo 0,06 y 0,05 | **no cumple** (+15) |
+| UV1 (`galsim_life_criteria --vecinos`, 20 × 2) | — | 0 de 31 934 acercamientos y charlas en 90 franjas de perseguir o vigía | cumple |
+| PR3 (prueba, 50 paradas) | — | el escalón de «ya» es el de `reach_of` y la 802 sale con ese retraso | cumple |
+
+G7 y W17: ver la nota de cierre del tablón (se miden al final de la sesión).
+
+**Para Roi.** (1) **PR2 no cumple por 2,4 puntos**, pero el dilema no es falso: «juntar» recupera sin choque casi el doble que «ya» y «ya» alcanza el doble; no he tocado datos (§20.4). (2) **W10** baja 1,9 puntos con 400 semillas (80,9 → 79,0) y a 200 queda en 76,9: cambia quién va (quien cura se queda, el que encabeza puede venir de más atrás). Con 400 cumple; ¿se juzga con 400, o se mira la composición de la partida?
