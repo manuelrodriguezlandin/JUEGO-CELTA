@@ -1408,8 +1408,10 @@ TEST_CASE("Stage 4b text (P1081): in Una vida, «hacer» in the slots of the par
     REQUIRE_MESSAGE(game != nullptr, error);
     // Reburrus [7] leads the party of the morning of 14 April.
     const std::string out = play(*game, {"llevar 7", "dias 24", "hacer construir", "descansar"});
-    CHECK(out.find("Esta noche los del norte se han llevado la vaca de la casa de Vecius: sales tras ellos con Vecius, "
-                   "Boutius [59], Camalus [72] y Alluquius [18].") != std::string::npos);  // Iria §20.11.10
+    // He leads: the stop of P1100 says it at dawn, instead of «sales tras ellos con …» (Iria §20.11.10).
+    CHECK(out.find("ROBO DE ESTA NOCHE · La casa de Vecius · la vaca · se fueron hacia donde viven los del norte · Encabezas tú.") !=
+          std::string::npos);
+    CHECK(out.find("Esta noche los del norte se han llevado la vaca de la casa de Vecius: sales tras ellos") == std::string::npos);
     const std::string said = "Sales con los que van tras el ganado: hoy no puedes quedarte para otra cosa.";
     const std::size_t first = out.find(said);
     CHECK(first != std::string::npos);
