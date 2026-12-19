@@ -298,6 +298,16 @@ private:
     std::string mountain_prestige_line(const Event& event) const;
     // M1c: «Linda con: …» of a burn waiting (and, with --pruebas, the chance of each link).
     std::string mountain_links_line(const MountainBurn& burn) const;
+    // P1026 (Iria §10.19): the words of a cut of the mountain (the eve, the
+    // fire that escapes, the soil), read from the log of the day of the cut.
+    std::string mountain_cut_words(const TimeCut& cut) const;
+    // QM21 (Iria §10.19): the people of a neighbour the fire can reach in the
+    // voice of the game, the first time on each screen with its castro of the
+    // map in brackets («los de abajo (Meira)»); then, only the people.
+    std::string mountain_people(std::uint8_t code) const;
+    // The castro of a neighbour as on the map: «nombre_mapa» before the comma
+    // (empty without the neighbours' data).
+    std::string neighbour_castro(std::uint8_t code) const;
     // The acorns (P512): «Bellota en el almacén: unas N semanas» from October
     // to March, and the words of the year's factor (kAcornYear).
     std::string acorn_bar() const;
@@ -418,6 +428,7 @@ private:
     const PrestigeSystem* prestige_ = nullptr;  // the command of El común (ADR 0062)
     const NeighbourSystem* neighbours_ = nullptr;  // off in the text until stage 4 (P684); --vecinos
     ConflictSystem* conflicts_ = nullptr;          // with the neighbours (ADR 0063 §11); mutable only for the tests' hooks
+    mutable std::uint32_t neighbours_named_ = 0;    // QM21: neighbours already named with their castro on this screen
     MountainSystem* mountain_ = nullptr;           // the mountain that comes back (ADR 0075); mutable only for the --pruebas hooks (P1013)
     std::optional<DeathCauseTable> causes_;  // P104; none: no cause is told
     SettlementId mother_ = kNoSettlement;

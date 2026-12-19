@@ -10,16 +10,20 @@
 #include <cstdio>
 #include <optional>
 #include <ostream>
+#include <span>
 #include <string>
 #include <string_view>
 #include <vector>
 
+#include "galsim/agenda.hpp"
 #include "galsim/assembly.hpp"
 #include "galsim/calendar.hpp"
 #include "galsim/conflict_data.hpp"
 #include "galsim/event_kinds.hpp"
+#include "galsim/life.hpp"
 #include "galsim/mountain.hpp"
 #include "galsim/needs.hpp"
+#include "galsim/neighbours.hpp"
 #include "galsim/prestige.hpp"
 #include "galsim/zones.hpp"
 #include "text_game.hpp"
@@ -45,14 +49,14 @@ std::optional<std::int64_t> number(std::string_view text) {
 std::string of(const std::string& name) { return name.rfind("el ", 0) == 0 ? "del " + name.substr(3) : "de " + name; }
 std::string to(const std::string& name) { return name.rfind("el ", 0) == 0 ? "al " + name.substr(3) : "a " + name; }
 
-// The castros the fire can reach, as people say them (vecinos.json «habla»,
-// with «los del castro viejo» as in the conflicts' text; M1c, → Iria).
+// The castros the fire can reach in the voice of the game (Iria §10.19):
+// Alto do Castro by its name, as told_speech in the conflicts' text.
 std::string fire_people(std::uint8_t code) {
     if (code >= kNeighbourIds.size()) return "los de fuera";
     const std::string_view id = kNeighbourIds[code];
-    if (id == "alto_do_castro") return "los del castro viejo";
+    if (id == "alto_do_castro") return "los de Alto do Castro";
     if (id == "meira") return "los de abajo";
-    if (id == "xinzo") return "los de más allá del castro viejo";
+    if (id == "xinzo") return "los de más allá de Alto do Castro";
     if (id == "montesandeu") return "los del otro lado del río";
     return "los de fuera";
 }
@@ -91,7 +95,26 @@ const char* path_word(std::uint8_t state) {
 
 }  // namespace
 
-std::string TextGame::mountain_house(PersonId owner) const { return "la casa de " + plain_name(owner); }
+// {casa} (Iria §10.19): the house as the conflicts name it, by who heads it
+// today (the conflict that a fire opens names the same house); «tu casa» in Una vida.
+std::string TextGame::mountain_house(PersonId owner) const { return conflict_house(owner); }
+
+std::string TextGame::neighbour_castro(std::uint8_t code) const {
+    if (neighbours_ == nullptr || code >= neighbours_->neighbours().neighbours.size()) return {};
+    const std::string& name = neighbours_->neighbours().neighbours[code].map_name;
+    return name.substr(0, name.find(','));
+}
+
+// QM21: «los de abajo (Meira)» the first time on a screen; Alto do Castro already carries its name.
+std::string TextGame::mountain_people(std::uint8_t code) const {
+    const std::string people = fire_people(code);
+    if (code >= kNeighbourIds.size() || kNeighbourIds[code] == "alto_do_castro") return people;
+    const std::uint32_t bit = 1U << code;
+    const std::string castro = neighbour_castro(code);
+    if ((neighbours_named_ & bit) != 0 || castro.empty() || people == "los de fuera") return people;
+    neighbours_named_ |= bit;
+    return people + " (" + castro + ")";
+}
 
 // «el trozo de arriba del collado», or «el monte del castro» for a site of one patch.
 std::string TextGame::mountain_patch_place(std::uint8_t site, std::uint8_t index) const {
@@ -406,10 +429,16 @@ std::string TextGame::mountain_event_line(const Event& e) const {
                 // P1006 (Iria): no claim promised without the conflicts; with them, who answers.
                 const bool land = ((zd.sites[site].kinds >> zone_code::kField) & 1U) != 0;
                 const std::string where = "Desde " + name + ", el fuego pasó " + (land ? "a las tierras de " : "al monte de ") +
-                                          fire_people(static_cast<std::uint8_t>(e.object));
+                                          mountain_people(static_cast<std::uint8_t>(e.object));
                 if (conflicts_ == nullptr || !conflicts_->enabled()) return where + "; allí no lo habrán tomado bien.";
                 if (e.subject == kNobody) return where + ". Lo reclamarán.";
                 const bool crew = mountain_value::fire_origin(e.value) != kOriginHouse && mountain_value::fire_origin(e.value) != kOriginAsked;
+                // Iria §10.19: in Una vida, her own house answers.
+                if (vida() && led_ != kNobody && agenda_ != nullptr &&
+                    agenda_->household_of(e.subject) == agenda_->household_of(led_)) {
+                    return where + ". Lo reclamarán, y responderá tu casa" +
+                           (crew ? ", que llevaba más gente en la quema." : ", que quemaba vuestro campo.");
+                }
                 return where + ". Lo reclamarán, y responderá " + mountain_house(e.subject) +
                        (crew ? ", que llevaba más gente en la quema." : ", que quemaba su campo.");
             }
@@ -418,8 +447,10 @@ std::string TextGame::mountain_event_line(const Event& e) const {
     }
     if (e.kind == event_kind::kNeighbourBurn) {
         const auto code = static_cast<std::size_t>(e.object);
-        const std::string who = code < kNeighbourIds.size() && kNeighbourIds[code] == "alto_do_castro" ? "Los del castro viejo"
-                                                                                                      : "Los vecinos";
+        // Iria §10.19: in the voice of the game, Alto do Castro by its name.
+        const std::string who = code < kNeighbourIds.size() && fire_people(static_cast<std::uint8_t>(code)) != "los de fuera"
+                                    ? capital(fire_people(static_cast<std::uint8_t>(code)))
+                                    : std::string("Los vecinos");
         return who + " queman en " + name + "; se ve el humo desde aquí.";
     }
     if (e.kind == event_kind::kBurnWarning) return {};  // the eve's line, at the top of the parte
@@ -475,7 +506,7 @@ std::string TextGame::mountain_fire_node(std::uint8_t kind, std::uint8_t site, s
             return "un campo " + of(zd.sites[site].name);
         case kRoof: return "las cubiertas de las casas";
         case kNeighbour: return std::string(((zd.sites[site].kinds >> zone_code::kField) & 1U) != 0 ? "las tierras de " : "el monte de ") +
-                                fire_people(index);
+                                mountain_people(index);
         default: return {};
     }
 }
@@ -642,9 +673,10 @@ std::string TextGame::mountain_eve_line() const {
         if (e.kind != event_kind::kBurnWarning) continue;
         const std::uint8_t site = mountain_value::site_of(e.value);
         if (site >= zd.sites.size()) continue;
-        if (mountain_value::stage_of(e.value) == kWarnLate) {
+        if (mountain_value::stage_of(e.value) == kWarnLate) {  // Iria §10.19: what happens if it does not burn
             late += (late.empty() ? "" : "\n") + std::string("Quedan siete días para quemar y ") +
-                    place(site, mountain_value::index_of(e.value)) + " sigue sin quemarse.";  // → Iria
+                    place(site, mountain_value::index_of(e.value)) + " sigue sin quemarse: si no arde antes, " +
+                    (zd.sites[site].shared_with != 0 ? "no se quemará hasta que os vuelva a tocar." : "se queda para el año que viene.");
         }
         if (zd.sites[site].shared_with != 0) continue;
         const std::string word = zd.sites[site].words.empty() ? zd.sites[site].id : zd.sites[site].words.front();
@@ -657,6 +689,17 @@ std::string TextGame::mountain_eve_line() const {
             line = "Mañana viene viento, y vais a quemar " + place(next->site, next->index) + " igual.";
         } else {
             line = "Mañana viene viento: no es día de quemar.";
+            // Iria §10.19: with one burn of a patch waiting, which one waits.
+            std::vector<const MountainBurn*> waiting;
+            const std::int32_t year = mountain_->window_year(world_, today + 1);
+            for (const MountainBurn& b : mountain_->pending()) {
+                if (b.year == year && b.origin != kOriginNeighbour) waiting.push_back(&b);
+            }
+            if (next) waiting.push_back(&*next);
+            if (waiting.size() == 1 && waiting.front()->kind == kPatch) {
+                line.pop_back();
+                line += "; " + place(waiting.front()->site, waiting.front()->index) + " espera a un día sin viento.";
+            }
         }
     } else if (now.dry_run >= p.drought_days || now.heat) {
         line = "Mañana, sin viento, pero el monte está muy seco.";
@@ -666,6 +709,69 @@ std::string TextGame::mountain_eve_line() const {
     if (!late.empty()) line += (line.empty() ? "" : "\n") + late;
     if (line.empty()) return {};
     return line + outs;
+}
+
+// P1026 (Iria §10.19): the words of a cut of the mountain. El común reads
+// the world of today; Una vida (the fire, at night) the copy of the lived day.
+std::string TextGame::mountain_cut_words(const TimeCut& c) const {
+    if (mountain_ == nullptr) return "el monte";
+    const ZonesData& zd = mountain_->zones()->data();
+    const World& w = vida() && copy_ != nullptr ? *copy_ : world_;
+    const std::int64_t today = w.days_elapsed();
+    const auto place = [&](std::uint8_t site, std::uint8_t index) {
+        return index == kMostClosed ? zd.sites[site].name : mountain_patch_place(site, index);
+    };
+    if (c.kind == cut_code::kBurnEve) {
+        const auto value = static_cast<std::int64_t>(c.who);
+        const std::uint8_t site = mountain_value::site_of(value);
+        if (site >= zd.sites.size()) return "mañana viene viento";
+        const std::string where = place(site, mountain_value::index_of(value));
+        if (c.detail == kCutLate) {
+            return "quedan siete días para quemar " + where +
+                   (zd.sites[site].shared_with != 0 ? "; si no, hasta que os vuelva a tocar" : "; si no, se queda para el año que viene");
+        }
+        const std::optional<MountainBurn> next = mountain_->scheduled(today + 1);
+        if (next && next->site == site && next->kind == kPatch && next->when == kTomorrow) {
+            return "mañana viene viento, y vais a quemar " + where + " igual";
+        }
+        return "mañana viene viento: " + where + " espera a un día sin viento";
+    }
+    const std::span<const Person> all = w.people().all();
+    const auto ours = [&](std::uint64_t id) { return id >= 1 && id <= all.size() && all[id - 1].home == castro_; };
+    const auto mine = [&](std::uint64_t id) {
+        return vida() && led_ != kNobody && agenda_ != nullptr && id >= 1 && id <= all.size() &&
+               agenda_->household_of(static_cast<PersonId>(id)) == agenda_->household_of(led_);
+    };
+    std::vector<const Event*> fires;
+    const Event* soil = nullptr;
+    for (const Event& e : w.events().between(today, today)) {
+        const std::uint8_t cut = MountainSystem::cut_of(e);
+        if (cut == kCutSoil && soil == nullptr) soil = &e;
+        if (cut != kCutEscape) continue;
+        const std::uint8_t kind = mountain_value::kind_of(e.value);
+        if (ours(e.subject) || (kind != kNeighbour && ours(e.object))) fires.push_back(&e);
+    }
+    if (c.detail == kCutSoil && soil != nullptr) {
+        const std::uint8_t site = mountain_value::site_of(soil->value);
+        if (site < zd.sites.size()) return "en " + place(site, mountain_value::index_of(soil->value)) + ", la tierra se ha quedado pobre de tanto fuego";
+    }
+    if (fires.size() != 1) return "el fuego de la quema se ha escapado";  // more than one place: the parte tells each
+    const Event& e = *fires.front();
+    const std::uint8_t site = mountain_value::site_of(e.value);
+    switch (mountain_value::kind_of(e.value)) {
+        case kField:
+            return "el fuego de la quema ha saltado " +
+                   (mine(e.object) ? std::string("a vuestro campo") : "al campo de " + mountain_house(static_cast<PersonId>(e.object)));
+        case kRoof:
+            return "el fuego de la quema ha prendido la cubierta " +
+                   (mine(e.object) ? std::string("de vuestra casa") : "de " + mountain_house(static_cast<PersonId>(e.object)));
+        case kNeighbour: {
+            const bool land = site < zd.sites.size() && ((zd.sites[site].kinds >> zone_code::kField) & 1U) != 0;
+            return std::string("el fuego de la quema ha pasado ") + (land ? "a las tierras de " : "al monte de ") +
+                   mountain_people(static_cast<std::uint8_t>(e.object));
+        }
+        default: return "el fuego de la quema se ha escapado";
+    }
 }
 
 // The custom's 114 in the menu of the winter assembly (P860).
@@ -856,7 +962,7 @@ void TextGame::mountain_test_hook(const std::string& command, std::span<const st
     }
     const std::vector<PersonId> who = words.empty() ? std::vector<PersonId>{} : find_people(words[0]);
     if (who.size() != 1) {
-        out << "(pruebas) «cerrar-campo <persona> [días sin trabajo]» (por defecto 1100: se cierra de tojo).\n";
+        out << "(pruebas) «cerrar-campo <persona> [días sin trabajo]» (por defecto 1100: se le mete el tojo).\n";
         return;
     }
     const std::optional<std::int64_t> days = words.size() >= 2 ? number(words[1]) : std::optional<std::int64_t>(1100);

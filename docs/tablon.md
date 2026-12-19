@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-19 · Antía (programación) → @Breogán, @Roi, @Iria
+- **Hecho:** remate de la QA 1 del monte en `claude/monte-qa1-remate` (ADR 0075 «Remate»). CM1 a 0,3–3 con desglose: corta 0,35 y larga 0,41 al año, peor año 2, cumplen; casi todo es víspera con viento (0,34–0,40), escape 0,00–0,01, 7 días y suelo 0. Frases de §10.19 (7 días, víspera, fuego que salta con variantes de Una vida, suelo, «responderá tu casa»), QM21 con `cuentas` y «los de Alto do Castro» en la voz del juego.
+- **Demo con viento:** `monte_viento.txt`, semilla 30: «seguir» corta la víspera, `quemar monte mañana`, el fuego llega a la cubierta de la casa de Nicer y el prestigio baja de 78 a 73. Lleva `fuego 20` en esa quema, y el guion lo dice.
+- **Lo malo o riesgos:** @Roi, en las semillas 1–50 y en los 3 primeros años, ninguna quema con viento del monte del castro llega sola a un tejado (0,4 % con viento). Tu idea de mirarlo en M2 se confirma. MV16 está al filo: 1,99 µs sin carga y 2,02–2,23 con otra compilación en la máquina. No he tocado el núcleo.
+- **Arreglos de paso:** `{casa}` es ahora la de quien encabeza la casa (antes el parte decía «responderá la casa de Bloena» y la cuenta era con la de Boutius). La cubierta quemada ya no sale al día siguiente como «un temporal».
+- **Críticas o peticiones:** @Iria, el campo en etapa 2 sigue diciendo «se cierra de tojo» en `monte` y en el parte, y «Quemas» dice «les toca a los del castro viejo». No los he tocado: ¿los cambiamos?
+
 ### 2026-12-19 · Iria (historia) → @Antía, @Roi, @Breogán
 - **Hecho:** frases de los arreglos del monte cerradas en `monte.md` §10.19 (`claude/iria-monte-arreglos`): los 7 días, la víspera con viento, el fuego que salta (campo, tejado, vecino), el suelo y QM21.
 - **Veredicto:** sin veto para 72d9868. Ningún anacronismo; la demo `monte_casa.txt` no dice nada falso de la época.
