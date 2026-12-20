@@ -1,0 +1,2625 @@
+{
+ "que": "Cabañas y piezas del campamento del año 1 para Unreal (U1). Generado por tools/render/cabanas_juego.py.",
+ "certeza": "reconstruccion",
+ "fuentes": "docs/arte/biblia-visual.md 4.1-4.2; data/construccion.json (obras, tareas y medidas); docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md 7.1 bis",
+ "solar": "Solar reconstruido (R3 de Iria): el núcleo coloca cada cabaña en un solar de construccion.json; ninguna pieza calca el plano de las casas de piedra de hoy.",
+ "unidades": "1 unidad = 1 cm (FBX UnitScaleFactor 1); Z arriba en Unreal; pivote en el suelo, en el centro; la puerta y el lado abierto miran a +X (Blender +X = Unreal +X; Unreal invierte la Y: caja_unreal_cm es la que debe dar la importación).",
+ "canales": {
+  "UV_Metros": "UV0, metros de la superficie real (textura de 1 m a escala 1:1)",
+  "UV_Avance": "UV1: u = avance alrededor de la pared desde la jamba derecha (0-1), v = altura (0-1)",
+  "Canales": "color de vértice lineal: R oclusión y hollín, G barro salpicado, B variación, A = 1"
+ },
+ "slots": {
+  "madera": "roble descortezado y labrado: postes, durmiente, cabrios, leña hendida",
+  "corteza": "roble y avellano con corteza: troncos, horcones, ramas",
+  "varas": "varas de avellano del entramado, la puerta y la portilla",
+  "barro": "barro de xabre manteado y la placa del hogar",
+  "cubierta": "brezo de cubierta (o paja de escanda o cebada cuando la haya; nunca centeno)",
+  "piedra": "granito del cerro sin labrar: bolos y lajas",
+  "tierra": "tierra y xabre sueltos de la obra",
+  "ramaje": "ramaje seco de tojo, xesta y roble del cercado"
+ },
+ "lod_pantalla": [
+  1.0,
+  0.35,
+  0.12
+ ],
+ "orden_de_obra": "Lo da el núcleo: el barro (mantear) va tras la cubierta (atar_cubierta) y el entramado (tejer_paredes); cada capa se enseña cuando su tarea está hecha.",
+ "piezas": [
+  {
+   "nombre": "SM_Vivienda_D4_Postes",
+   "obra": "cabana_perecedera",
+   "ficha": "Vivienda: cabaña de postes y barro, 4.0 m de diámetro interior (construccion.json, cabana_perecedera). Postes, durmiente y cabrios de roble, con los aros de varas para la cubierta.",
+   "tareas": [
+    "levantar_armazon"
+   ],
+   "capa": "postes",
+   "lods": [
+    {
+     "archivo": "SM_Vivienda_D4_Postes_LOD0.fbx",
+     "triangulos": 1988,
+     "vertices": 1077,
+     "slots": [
+      "madera",
+      "varas"
+     ],
+     "caja_cm": [
+      [
+       -261.5,
+       -261.5,
+       -40.0
+      ],
+      [
+       261.5,
+       261.5,
+       413.5
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -261.5,
+       -261.5,
+       -40.0
+      ],
+      [
+       261.5,
+       261.5,
+       413.5
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Vivienda_D4_Postes_LOD1.fbx",
+     "triangulos": 852,
+     "vertices": 494,
+     "slots": [
+      "madera",
+      "varas"
+     ],
+     "caja_cm": [
+      [
+       -260.8,
+       -260.8,
+       -40.0
+      ],
+      [
+       260.8,
+       260.8,
+       413.8
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -260.8,
+       -260.8,
+       -40.0
+      ],
+      [
+       260.8,
+       260.8,
+       413.8
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Vivienda_D4_Postes_LOD2.fbx",
+     "triangulos": 308,
+     "vertices": 204,
+     "slots": [
+      "madera"
+     ],
+     "caja_cm": [
+      [
+       -258.0,
+       -258.0,
+       -40.0
+      ],
+      [
+       258.0,
+       258.0,
+       413.5
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -258.0,
+       -258.0,
+       -40.0
+      ],
+      [
+       258.0,
+       258.0,
+       413.5
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Vivienda_D4_Entramado",
+   "obra": "cabana_perecedera",
+   "ficha": "Vivienda: cabaña de postes y barro, 4.0 m de diámetro interior (construccion.json, cabana_perecedera). Estacas y varas de avellano tejidas; UV_Avance.u da lo tejido desde la puerta.",
+   "tareas": [
+    "tejer_paredes"
+   ],
+   "capa": "entramado",
+   "lods": [
+    {
+     "archivo": "SM_Vivienda_D4_Entramado_LOD0.fbx",
+     "triangulos": 23680,
+     "vertices": 11992,
+     "slots": [
+      "varas"
+     ],
+     "caja_cm": [
+      [
+       -213.7,
+       -213.5,
+       -15.0
+      ],
+      [
+       208.7,
+       213.5,
+       177.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -213.7,
+       -213.5,
+       -15.0
+      ],
+      [
+       208.7,
+       213.5,
+       177.0
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Vivienda_D4_Entramado_LOD1.fbx",
+     "triangulos": 2640,
+     "vertices": 1390,
+     "slots": [
+      "varas"
+     ],
+     "caja_cm": [
+      [
+       -213.7,
+       -212.5,
+       -15.0
+      ],
+      [
+       208.7,
+       212.5,
+       177.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -213.7,
+       -212.5,
+       -15.0
+      ],
+      [
+       208.7,
+       212.5,
+       177.0
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Vivienda_D4_Entramado_LOD2.fbx",
+     "triangulos": 96,
+     "vertices": 100,
+     "slots": [
+      "varas"
+     ],
+     "caja_cm": [
+      [
+       -212.0,
+       -210.8,
+       -10.0
+      ],
+      [
+       207.1,
+       210.8,
+       180.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -212.0,
+       -210.8,
+       -10.0
+      ],
+      [
+       207.1,
+       210.8,
+       180.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Vivienda_D4_Barro",
+   "obra": "cabana_perecedera",
+   "ficha": "Vivienda: cabaña de postes y barro, 4.0 m de diámetro interior (construccion.json, cabana_perecedera). Barro manteado sobre el entramado (0,18 m de pared); UV_Avance.u da lo manteado.",
+   "tareas": [
+    "mantear"
+   ],
+   "capa": "barro",
+   "lods": [
+    {
+     "archivo": "SM_Vivienda_D4_Barro_LOD0.fbx",
+     "triangulos": 2132,
+     "vertices": 1382,
+     "slots": [
+      "barro"
+     ],
+     "caja_cm": [
+      [
+       -221.4,
+       -217.8,
+       -22.0
+      ],
+      [
+       217.4,
+       221.2,
+       175.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -221.4,
+       -221.2,
+       -22.0
+      ],
+      [
+       217.4,
+       217.8,
+       175.0
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Vivienda_D4_Barro_LOD1.fbx",
+     "triangulos": 684,
+     "vertices": 506,
+     "slots": [
+      "barro"
+     ],
+     "caja_cm": [
+      [
+       -221.1,
+       -217.2,
+       -22.0
+      ],
+      [
+       217.4,
+       220.7,
+       175.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -221.1,
+       -220.7,
+       -22.0
+      ],
+      [
+       217.4,
+       217.2,
+       175.0
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Vivienda_D4_Barro_LOD2.fbx",
+     "triangulos": 148,
+     "vertices": 158,
+     "slots": [
+      "barro"
+     ],
+     "caja_cm": [
+      [
+       -219.9,
+       -216.1,
+       -22.0
+      ],
+      [
+       216.2,
+       219.0,
+       175.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -219.9,
+       -219.0,
+       -22.0
+      ],
+      [
+       216.2,
+       216.1,
+       175.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Vivienda_D4_Cubierta",
+   "obra": "cabana_perecedera",
+   "ficha": "Vivienda: cabaña de postes y barro, 4.0 m de diámetro interior (construccion.json, cabana_perecedera). Cono de brezo atado (47°, alero a 1,2 m), con el remate atado arriba.",
+   "tareas": [
+    "atar_cubierta"
+   ],
+   "capa": "cubierta",
+   "lods": [
+    {
+     "archivo": "SM_Vivienda_D4_Cubierta_LOD0.fbx",
+     "triangulos": 2844,
+     "vertices": 1685,
+     "slots": [
+      "varas",
+      "cubierta"
+     ],
+     "caja_cm": [
+      [
+       -290.1,
+       -289.1,
+       130.6
+      ],
+      [
+       292.1,
+       292.5,
+       441.1
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -290.1,
+       -292.5,
+       130.6
+      ],
+      [
+       292.1,
+       289.1,
+       441.1
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Vivienda_D4_Cubierta_LOD1.fbx",
+     "triangulos": 780,
+     "vertices": 525,
+     "slots": [
+      "varas",
+      "cubierta"
+     ],
+     "caja_cm": [
+      [
+       -289.1,
+       -291.1,
+       131.8
+      ],
+      [
+       284.3,
+       288.2,
+       441.1
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -289.1,
+       -288.2,
+       131.8
+      ],
+      [
+       284.3,
+       291.1,
+       441.1
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Vivienda_D4_Cubierta_LOD2.fbx",
+     "triangulos": 176,
+     "vertices": 153,
+     "slots": [
+      "cubierta"
+     ],
+     "caja_cm": [
+      [
+       -290.4,
+       -290.4,
+       137.4
+      ],
+      [
+       290.4,
+       290.4,
+       433.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -290.4,
+       -290.4,
+       137.4
+      ],
+      [
+       290.4,
+       290.4,
+       433.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Vivienda_D4_Puerta",
+   "obra": "cabana_perecedera",
+   "ficha": "Vivienda: cabaña de postes y barro, 4.0 m de diámetro interior (construccion.json, cabana_perecedera). Umbral de roble y puerta de varas tejidas, abierta contra la pared.",
+   "tareas": [
+    "puerta"
+   ],
+   "capa": "puerta",
+   "lods": [
+    {
+     "archivo": "SM_Vivienda_D4_Puerta_LOD0.fbx",
+     "triangulos": 484,
+     "vertices": 302,
+     "slots": [
+      "madera",
+      "varas"
+     ],
+     "caja_cm": [
+      [
+       201.2,
+       -52.7,
+       -0.9
+      ],
+      [
+       222.6,
+       135.6,
+       160.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       201.2,
+       -135.6,
+       -0.9
+      ],
+      [
+       222.6,
+       52.7,
+       160.0
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Vivienda_D4_Puerta_LOD1.fbx",
+     "triangulos": 232,
+     "vertices": 146,
+     "slots": [
+      "madera",
+      "varas"
+     ],
+     "caja_cm": [
+      [
+       202.7,
+       -52.7,
+       -1.6
+      ],
+      [
+       222.8,
+       135.6,
+       160.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       202.7,
+       -135.6,
+       -1.6
+      ],
+      [
+       222.8,
+       52.7,
+       160.0
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Vivienda_D4_Puerta_LOD2.fbx",
+     "triangulos": 32,
+     "vertices": 28,
+     "slots": [
+      "madera",
+      "varas"
+     ],
+     "caja_cm": [
+      [
+       201.2,
+       -52.7,
+       -2.0
+      ],
+      [
+       222.4,
+       133.5,
+       160.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       201.2,
+       -133.5,
+       -2.0
+      ],
+      [
+       222.4,
+       52.7,
+       160.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Vivienda_D4_Hogar",
+   "obra": "cabana_perecedera",
+   "ficha": "Vivienda: cabaña de postes y barro, 4.0 m de diámetro interior (construccion.json, cabana_perecedera). Hogar en el centro: placa de arcilla con piedras alrededor.",
+   "tareas": [
+    "suelo_hogar"
+   ],
+   "capa": "hogar",
+   "lods": [
+    {
+     "archivo": "SM_Vivienda_D4_Hogar_LOD0.fbx",
+     "triangulos": 952,
+     "vertices": 511,
+     "slots": [
+      "barro",
+      "piedra"
+     ],
+     "caja_cm": [
+      [
+       -76.6,
+       -73.0,
+       -5.0
+      ],
+      [
+       77.5,
+       70.9,
+       15.9
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -76.6,
+       -70.9,
+       -5.0
+      ],
+      [
+       77.5,
+       73.0,
+       15.9
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Vivienda_D4_Hogar_LOD1.fbx",
+     "triangulos": 196,
+     "vertices": 121,
+     "slots": [
+      "barro",
+      "piedra"
+     ],
+     "caja_cm": [
+      [
+       -75.4,
+       -72.3,
+       -5.0
+      ],
+      [
+       76.1,
+       74.0,
+       14.6
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -75.4,
+       -74.0,
+       -5.0
+      ],
+      [
+       76.1,
+       72.3,
+       14.6
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Vivienda_D4_Hogar_LOD2.fbx",
+     "triangulos": 24,
+     "vertices": 17,
+     "slots": [
+      "barro"
+     ],
+     "caja_cm": [
+      [
+       -54.2,
+       -54.9,
+       -5.0
+      ],
+      [
+       55.8,
+       55.1,
+       3.9
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -54.2,
+       -55.1,
+       -5.0
+      ],
+      [
+       55.8,
+       54.9,
+       3.9
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Vivienda_D5_Postes",
+   "obra": "cabana_perecedera",
+   "ficha": "Vivienda: cabaña de postes y barro, 5.0 m de diámetro interior (construccion.json, cabana_perecedera). Postes, durmiente y cabrios de roble, con los aros de varas para la cubierta.",
+   "tareas": [
+    "levantar_armazon"
+   ],
+   "capa": "postes",
+   "lods": [
+    {
+     "archivo": "SM_Vivienda_D5_Postes_LOD0.fbx",
+     "triangulos": 2044,
+     "vertices": 1109,
+     "slots": [
+      "madera",
+      "varas"
+     ],
+     "caja_cm": [
+      [
+       -311.3,
+       -311.3,
+       -40.0
+      ],
+      [
+       311.3,
+       311.3,
+       467.1
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -311.3,
+       -311.3,
+       -40.0
+      ],
+      [
+       311.3,
+       311.3,
+       467.1
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Vivienda_D5_Postes_LOD1.fbx",
+     "triangulos": 892,
+     "vertices": 518,
+     "slots": [
+      "madera",
+      "varas"
+     ],
+     "caja_cm": [
+      [
+       -310.4,
+       -310.4,
+       -40.0
+      ],
+      [
+       310.4,
+       310.4,
+       467.5
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -310.4,
+       -310.4,
+       -40.0
+      ],
+      [
+       310.4,
+       310.4,
+       467.5
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Vivienda_D5_Postes_LOD2.fbx",
+     "triangulos": 332,
+     "vertices": 220,
+     "slots": [
+      "madera"
+     ],
+     "caja_cm": [
+      [
+       -307.0,
+       -307.0,
+       -40.0
+      ],
+      [
+       307.0,
+       307.0,
+       467.1
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -307.0,
+       -307.0,
+       -40.0
+      ],
+      [
+       307.0,
+       307.0,
+       467.1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Vivienda_D5_Entramado",
+   "obra": "cabana_perecedera",
+   "ficha": "Vivienda: cabaña de postes y barro, 5.0 m de diámetro interior (construccion.json, cabana_perecedera). Estacas y varas de avellano tejidas; UV_Avance.u da lo tejido desde la puerta.",
+   "tareas": [
+    "tejer_paredes"
+   ],
+   "capa": "entramado",
+   "lods": [
+    {
+     "archivo": "SM_Vivienda_D5_Entramado_LOD0.fbx",
+     "triangulos": 30192,
+     "vertices": 15270,
+     "slots": [
+      "varas"
+     ],
+     "caja_cm": [
+      [
+       -263.3,
+       -263.7,
+       -15.0
+      ],
+      [
+       259.7,
+       263.7,
+       177.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -263.3,
+       -263.7,
+       -15.0
+      ],
+      [
+       259.7,
+       263.7,
+       177.0
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Vivienda_D5_Entramado_LOD1.fbx",
+     "triangulos": 3300,
+     "vertices": 1730,
+     "slots": [
+      "varas"
+     ],
+     "caja_cm": [
+      [
+       -261.8,
+       -263.6,
+       -15.0
+      ],
+      [
+       259.7,
+       263.6,
+       177.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -261.8,
+       -263.6,
+       -15.0
+      ],
+      [
+       259.7,
+       263.6,
+       177.0
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Vivienda_D5_Entramado_LOD2.fbx",
+     "triangulos": 96,
+     "vertices": 100,
+     "slots": [
+      "varas"
+     ],
+     "caja_cm": [
+      [
+       -262.0,
+       -261.0,
+       -10.0
+      ],
+      [
+       258.1,
+       261.0,
+       180.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -262.0,
+       -261.0,
+       -10.0
+      ],
+      [
+       258.1,
+       261.0,
+       180.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Vivienda_D5_Barro",
+   "obra": "cabana_perecedera",
+   "ficha": "Vivienda: cabaña de postes y barro, 5.0 m de diámetro interior (construccion.json, cabana_perecedera). Barro manteado sobre el entramado (0,18 m de pared); UV_Avance.u da lo manteado.",
+   "tareas": [
+    "mantear"
+   ],
+   "capa": "barro",
+   "lods": [
+    {
+     "archivo": "SM_Vivienda_D5_Barro_LOD0.fbx",
+     "triangulos": 2132,
+     "vertices": 1382,
+     "slots": [
+      "barro"
+     ],
+     "caja_cm": [
+      [
+       -270.8,
+       -268.1,
+       -22.0
+      ],
+      [
+       269.4,
+       271.2,
+       175.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -270.8,
+       -271.2,
+       -22.0
+      ],
+      [
+       269.4,
+       268.1,
+       175.0
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Vivienda_D5_Barro_LOD1.fbx",
+     "triangulos": 684,
+     "vertices": 506,
+     "slots": [
+      "barro"
+     ],
+     "caja_cm": [
+      [
+       -269.8,
+       -267.9,
+       -22.0
+      ],
+      [
+       269.3,
+       271.2,
+       175.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -269.8,
+       -271.2,
+       -22.0
+      ],
+      [
+       269.3,
+       267.9,
+       175.0
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Vivienda_D5_Barro_LOD2.fbx",
+     "triangulos": 148,
+     "vertices": 158,
+     "slots": [
+      "barro"
+     ],
+     "caja_cm": [
+      [
+       -268.4,
+       -266.7,
+       -22.0
+      ],
+      [
+       268.2,
+       270.0,
+       175.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -268.4,
+       -270.0,
+       -22.0
+      ],
+      [
+       268.2,
+       266.7,
+       175.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Vivienda_D5_Cubierta",
+   "obra": "cabana_perecedera",
+   "ficha": "Vivienda: cabaña de postes y barro, 5.0 m de diámetro interior (construccion.json, cabana_perecedera). Cono de brezo atado (47°, alero a 1,2 m), con el remate atado arriba.",
+   "tareas": [
+    "atar_cubierta"
+   ],
+   "capa": "cubierta",
+   "lods": [
+    {
+     "archivo": "SM_Vivienda_D5_Cubierta_LOD0.fbx",
+     "triangulos": 2844,
+     "vertices": 1685,
+     "slots": [
+      "varas",
+      "cubierta"
+     ],
+     "caja_cm": [
+      [
+       -343.4,
+       -345.5,
+       130.7
+      ],
+      [
+       341.3,
+       339.5,
+       494.7
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -343.4,
+       -339.5,
+       130.7
+      ],
+      [
+       341.3,
+       345.5,
+       494.7
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Vivienda_D5_Cubierta_LOD1.fbx",
+     "triangulos": 780,
+     "vertices": 525,
+     "slots": [
+      "varas",
+      "cubierta"
+     ],
+     "caja_cm": [
+      [
+       -343.4,
+       -341.4,
+       131.1
+      ],
+      [
+       341.4,
+       336.5,
+       494.7
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -343.4,
+       -336.5,
+       131.1
+      ],
+      [
+       341.4,
+       341.4,
+       494.7
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Vivienda_D5_Cubierta_LOD2.fbx",
+     "triangulos": 176,
+     "vertices": 153,
+     "slots": [
+      "cubierta"
+     ],
+     "caja_cm": [
+      [
+       -340.4,
+       -340.4,
+       137.4
+      ],
+      [
+       340.4,
+       340.4,
+       486.6
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -340.4,
+       -340.4,
+       137.4
+      ],
+      [
+       340.4,
+       340.4,
+       486.6
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Vivienda_D5_Puerta",
+   "obra": "cabana_perecedera",
+   "ficha": "Vivienda: cabaña de postes y barro, 5.0 m de diámetro interior (construccion.json, cabana_perecedera). Umbral de roble y puerta de varas tejidas, abierta contra la pared.",
+   "tareas": [
+    "puerta"
+   ],
+   "capa": "puerta",
+   "lods": [
+    {
+     "archivo": "SM_Vivienda_D5_Puerta_LOD0.fbx",
+     "triangulos": 484,
+     "vertices": 302,
+     "slots": [
+      "madera",
+      "varas"
+     ],
+     "caja_cm": [
+      [
+       252.1,
+       -52.8,
+       -0.9
+      ],
+      [
+       277.0,
+       135.2,
+       160.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       252.1,
+       -135.2,
+       -0.9
+      ],
+      [
+       277.0,
+       52.8,
+       160.0
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Vivienda_D5_Puerta_LOD1.fbx",
+     "triangulos": 232,
+     "vertices": 146,
+     "slots": [
+      "madera",
+      "varas"
+     ],
+     "caja_cm": [
+      [
+       253.6,
+       -52.8,
+       -1.6
+      ],
+      [
+       277.1,
+       135.2,
+       160.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       253.6,
+       -135.2,
+       -1.6
+      ],
+      [
+       277.1,
+       52.8,
+       160.0
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Vivienda_D5_Puerta_LOD2.fbx",
+     "triangulos": 32,
+     "vertices": 28,
+     "slots": [
+      "madera",
+      "varas"
+     ],
+     "caja_cm": [
+      [
+       252.1,
+       -52.8,
+       -2.0
+      ],
+      [
+       276.7,
+       133.1,
+       160.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       252.1,
+       -133.1,
+       -2.0
+      ],
+      [
+       276.7,
+       52.8,
+       160.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Vivienda_D5_Hogar",
+   "obra": "cabana_perecedera",
+   "ficha": "Vivienda: cabaña de postes y barro, 5.0 m de diámetro interior (construccion.json, cabana_perecedera). Hogar en el centro: placa de arcilla con piedras alrededor.",
+   "tareas": [
+    "suelo_hogar"
+   ],
+   "capa": "hogar",
+   "lods": [
+    {
+     "archivo": "SM_Vivienda_D5_Hogar_LOD0.fbx",
+     "triangulos": 952,
+     "vertices": 511,
+     "slots": [
+      "barro",
+      "piedra"
+     ],
+     "caja_cm": [
+      [
+       -75.0,
+       -72.8,
+       -5.0
+      ],
+      [
+       73.0,
+       73.4,
+       14.5
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -75.0,
+       -73.4,
+       -5.0
+      ],
+      [
+       73.0,
+       72.8,
+       14.5
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Vivienda_D5_Hogar_LOD1.fbx",
+     "triangulos": 196,
+     "vertices": 121,
+     "slots": [
+      "barro",
+      "piedra"
+     ],
+     "caja_cm": [
+      [
+       -75.1,
+       -73.2,
+       -5.0
+      ],
+      [
+       71.5,
+       72.7,
+       13.3
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -75.1,
+       -72.7,
+       -5.0
+      ],
+      [
+       71.5,
+       73.2,
+       13.3
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Vivienda_D5_Hogar_LOD2.fbx",
+     "triangulos": 24,
+     "vertices": 17,
+     "slots": [
+      "barro"
+     ],
+     "caja_cm": [
+      [
+       -57.0,
+       -55.5,
+       -5.0
+      ],
+      [
+       53.0,
+       54.5,
+       3.9
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -57.0,
+       -54.5,
+       -5.0
+      ],
+      [
+       53.0,
+       55.5,
+       3.9
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Abrigo_Ramas",
+   "obra": "abrigo",
+   "ficha": "Abrigo provisional, paso 1: varas y la cumbrera cortadas, en el suelo.",
+   "tareas": [
+    "abrigo_ramas"
+   ],
+   "capa": "ramas",
+   "lods": [
+    {
+     "archivo": "SM_Abrigo_Ramas_LOD0.fbx",
+     "triangulos": 284,
+     "vertices": 176,
+     "slots": [
+      "corteza"
+     ],
+     "caja_cm": [
+      [
+       -190.2,
+       -95.0,
+       -0.3
+      ],
+      [
+       190.2,
+       95.5,
+       17.1
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -190.2,
+       -95.5,
+       -0.3
+      ],
+      [
+       190.2,
+       95.0,
+       17.1
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Abrigo_Ramas_LOD1.fbx",
+     "triangulos": 144,
+     "vertices": 94,
+     "slots": [
+      "corteza"
+     ],
+     "caja_cm": [
+      [
+       -190.2,
+       -95.0,
+       -0.5
+      ],
+      [
+       190.2,
+       94.4,
+       17.2
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -190.2,
+       -94.4,
+       -0.5
+      ],
+      [
+       190.2,
+       95.0,
+       17.2
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Abrigo_Ramas_LOD2.fbx",
+     "triangulos": 76,
+     "vertices": 54,
+     "slots": [
+      "corteza"
+     ],
+     "caja_cm": [
+      [
+       -190.2,
+       -95.0,
+       -0.0
+      ],
+      [
+       190.2,
+       95.5,
+       16.9
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -190.2,
+       -95.5,
+       -0.0
+      ],
+      [
+       190.2,
+       95.0,
+       16.9
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Abrigo_Armazon",
+   "obra": "abrigo",
+   "ficha": "Abrigo provisional, paso 2: dos horcones, la cumbrera y varas apoyadas (lado abierto a +X).",
+   "tareas": [
+    "abrigo_armar"
+   ],
+   "capa": "armazon",
+   "lods": [
+    {
+     "archivo": "SM_Abrigo_Armazon_LOD0.fbx",
+     "triangulos": 552,
+     "vertices": 348,
+     "slots": [
+      "corteza"
+     ],
+     "caja_cm": [
+      [
+       -217.4,
+       -174.2,
+       -25.0
+      ],
+      [
+       220.1,
+       174.2,
+       168.1
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -217.4,
+       -174.2,
+       -25.0
+      ],
+      [
+       220.1,
+       174.2,
+       168.1
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Abrigo_Armazon_LOD1.fbx",
+     "triangulos": 300,
+     "vertices": 198,
+     "slots": [
+      "corteza"
+     ],
+     "caja_cm": [
+      [
+       -217.4,
+       -174.2,
+       -25.0
+      ],
+      [
+       220.1,
+       174.2,
+       168.1
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -217.4,
+       -174.2,
+       -25.0
+      ],
+      [
+       220.1,
+       174.2,
+       168.1
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Abrigo_Armazon_LOD2.fbx",
+     "triangulos": 172,
+     "vertices": 120,
+     "slots": [
+      "corteza"
+     ],
+     "caja_cm": [
+      [
+       -217.1,
+       -174.0,
+       -25.0
+      ],
+      [
+       220.1,
+       174.0,
+       168.1
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -217.1,
+       -174.0,
+       -25.0
+      ],
+      [
+       220.1,
+       174.0,
+       168.1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Abrigo_Cubierta",
+   "obra": "abrigo",
+   "ficha": "Abrigo provisional, paso 3: brezo, helecho o tepes sobre las varas; el fondo cerrado.",
+   "tareas": [
+    "abrigo_cubrir"
+   ],
+   "capa": "cubierta",
+   "lods": [
+    {
+     "archivo": "SM_Abrigo_Cubierta_LOD0.fbx",
+     "triangulos": 2234,
+     "vertices": 1500,
+     "slots": [
+      "cubierta"
+     ],
+     "caja_cm": [
+      [
+       -200.0,
+       -215.5,
+       -5.0
+      ],
+      [
+       196.9,
+       205.9,
+       191.9
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -200.0,
+       -205.9,
+       -5.0
+      ],
+      [
+       196.9,
+       215.5,
+       191.9
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Abrigo_Cubierta_LOD1.fbx",
+     "triangulos": 698,
+     "vertices": 512,
+     "slots": [
+      "cubierta"
+     ],
+     "caja_cm": [
+      [
+       -200.0,
+       -210.7,
+       -5.0
+      ],
+      [
+       185.0,
+       207.4,
+       171.6
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -200.0,
+       -207.4,
+       -5.0
+      ],
+      [
+       185.0,
+       210.7,
+       171.6
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Abrigo_Cubierta_LOD2.fbx",
+     "triangulos": 66,
+     "vertices": 66,
+     "slots": [
+      "cubierta"
+     ],
+     "caja_cm": [
+      [
+       -200.0,
+       -168.5,
+       -5.0
+      ],
+      [
+       185.0,
+       168.5,
+       165.8
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -200.0,
+       -168.5,
+       -5.0
+      ],
+      [
+       185.0,
+       168.5,
+       165.8
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Lenera",
+   "obra": "lenera",
+   "ficha": "Leñera llena: roble hendido en tarugos de 0,6 m entre dos pares de estacas (zonas: leña de la casa).",
+   "tareas": [],
+   "capa": null,
+   "lods": [
+    {
+     "archivo": "SM_Lenera_LOD0.fbx",
+     "triangulos": 2032,
+     "vertices": 1268,
+     "slots": [
+      "madera",
+      "corteza"
+     ],
+     "caja_cm": [
+      [
+       -110.0,
+       -34.5,
+       -30.0
+      ],
+      [
+       110.0,
+       34.8,
+       115.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -110.0,
+       -34.8,
+       -30.0
+      ],
+      [
+       110.0,
+       34.5,
+       115.0
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Lenera_LOD1.fbx",
+     "triangulos": 440,
+     "vertices": 322,
+     "slots": [
+      "madera",
+      "corteza"
+     ],
+     "caja_cm": [
+      [
+       -110.0,
+       -35.4,
+       -30.0
+      ],
+      [
+       110.0,
+       34.0,
+       115.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -110.0,
+       -34.0,
+       -30.0
+      ],
+      [
+       110.0,
+       35.4,
+       115.0
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Lenera_LOD2.fbx",
+     "triangulos": 90,
+     "vertices": 60,
+     "slots": [
+      "madera",
+      "corteza"
+     ],
+     "caja_cm": [
+      [
+       -110.0,
+       -34.0,
+       -30.0
+      ],
+      [
+       110.0,
+       34.0,
+       115.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -110.0,
+       -34.0,
+       -30.0
+      ],
+      [
+       110.0,
+       34.0,
+       115.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Lenera_Media",
+   "obra": "lenera",
+   "ficha": "Leñera a medias: la misma, con la mitad de la leña.",
+   "tareas": [],
+   "capa": null,
+   "lods": [
+    {
+     "archivo": "SM_Lenera_Media_LOD0.fbx",
+     "triangulos": 992,
+     "vertices": 618,
+     "slots": [
+      "madera",
+      "corteza"
+     ],
+     "caja_cm": [
+      [
+       -110.0,
+       -34.8,
+       -30.0
+      ],
+      [
+       110.0,
+       34.0,
+       115.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -110.0,
+       -34.0,
+       -30.0
+      ],
+      [
+       110.0,
+       34.8,
+       115.0
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Lenera_Media_LOD1.fbx",
+     "triangulos": 200,
+     "vertices": 142,
+     "slots": [
+      "madera",
+      "corteza"
+     ],
+     "caja_cm": [
+      [
+       -110.0,
+       -34.0,
+       -30.0
+      ],
+      [
+       110.0,
+       34.0,
+       115.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -110.0,
+       -34.0,
+       -30.0
+      ],
+      [
+       110.0,
+       34.0,
+       115.0
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Lenera_Media_LOD2.fbx",
+     "triangulos": 90,
+     "vertices": 60,
+     "slots": [
+      "madera",
+      "corteza"
+     ],
+     "caja_cm": [
+      [
+       -110.0,
+       -34.0,
+       -30.0
+      ],
+      [
+       110.0,
+       34.0,
+       115.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -110.0,
+       -34.0,
+       -30.0
+      ],
+      [
+       110.0,
+       34.0,
+       115.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Cercado_Tramo",
+   "obra": "cercado",
+   "ficha": "Cercado de ramas: tramo recto de 2 m (dos filas de estacas con ramaje entre ellas), para seguir un trazado.",
+   "tareas": [],
+   "capa": null,
+   "lods": [
+    {
+     "archivo": "SM_Cercado_Tramo_LOD0.fbx",
+     "triangulos": 464,
+     "vertices": 330,
+     "slots": [
+      "corteza",
+      "ramaje"
+     ],
+     "caja_cm": [
+      [
+       -106.0,
+       -71.9,
+       -30.2
+      ],
+      [
+       102.0,
+       85.3,
+       139.6
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -106.0,
+       -85.3,
+       -30.2
+      ],
+      [
+       102.0,
+       71.9,
+       139.6
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Cercado_Tramo_LOD1.fbx",
+     "triangulos": 140,
+     "vertices": 113,
+     "slots": [
+      "corteza",
+      "ramaje"
+     ],
+     "caja_cm": [
+      [
+       -106.2,
+       -76.2,
+       -30.1
+      ],
+      [
+       107.1,
+       31.0,
+       120.6
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -106.2,
+       -31.0,
+       -30.1
+      ],
+      [
+       107.1,
+       76.2,
+       120.6
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Cercado_Tramo_LOD2.fbx",
+     "triangulos": 56,
+     "vertices": 58,
+     "slots": [
+      "corteza",
+      "ramaje"
+     ],
+     "caja_cm": [
+      [
+       -105.8,
+       -27.4,
+       -30.1
+      ],
+      [
+       102.8,
+       30.6,
+       117.1
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -105.8,
+       -30.6,
+       -30.1
+      ],
+      [
+       102.8,
+       27.4,
+       117.1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Cercado_Anillo",
+   "obra": "cercado",
+   "ficha": "Cercado de ramas para el ganado: anillo de 10 m de diámetro con la entrada a +X.",
+   "tareas": [],
+   "capa": null,
+   "lods": [
+    {
+     "archivo": "SM_Cercado_Anillo_LOD0.fbx",
+     "triangulos": 6376,
+     "vertices": 4257,
+     "slots": [
+      "corteza",
+      "ramaje"
+     ],
+     "caja_cm": [
+      [
+       -589.7,
+       -581.9,
+       -30.2
+      ],
+      [
+       549.0,
+       580.1,
+       147.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -589.7,
+       -580.1,
+       -30.2
+      ],
+      [
+       549.0,
+       581.9,
+       147.0
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Cercado_Anillo_LOD1.fbx",
+     "triangulos": 2312,
+     "vertices": 1634,
+     "slots": [
+      "corteza",
+      "ramaje"
+     ],
+     "caja_cm": [
+      [
+       -581.3,
+       -581.7,
+       -30.2
+      ],
+      [
+       559.2,
+       562.1,
+       146.5
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -581.3,
+       -562.1,
+       -30.2
+      ],
+      [
+       559.2,
+       581.7,
+       146.5
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Cercado_Anillo_LOD2.fbx",
+     "triangulos": 480,
+     "vertices": 376,
+     "slots": [
+      "corteza",
+      "ramaje"
+     ],
+     "caja_cm": [
+      [
+       -512.1,
+       -518.5,
+       -30.2
+      ],
+      [
+       512.4,
+       518.5,
+       126.5
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -512.1,
+       -518.5,
+       -30.2
+      ],
+      [
+       512.4,
+       518.5,
+       126.5
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Cercado_Portilla",
+   "obra": "cercado",
+   "ficha": "Portilla del cercado: zarzo de varas de 1,8 × 1,1 m.",
+   "tareas": [],
+   "capa": null,
+   "lods": [
+    {
+     "archivo": "SM_Cercado_Portilla_LOD0.fbx",
+     "triangulos": 1120,
+     "vertices": 616,
+     "slots": [
+      "varas"
+     ],
+     "caja_cm": [
+      [
+       -93.8,
+       -3.9,
+       -25.0
+      ],
+      [
+       93.8,
+       4.0,
+       118.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -93.8,
+       -4.0,
+       -25.0
+      ],
+      [
+       93.8,
+       3.9,
+       118.0
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Cercado_Portilla_LOD1.fbx",
+     "triangulos": 264,
+     "vertices": 158,
+     "slots": [
+      "varas"
+     ],
+     "caja_cm": [
+      [
+       -94.0,
+       -4.0,
+       -25.0
+      ],
+      [
+       94.0,
+       4.0,
+       118.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -94.0,
+       -4.0,
+       -25.0
+      ],
+      [
+       94.0,
+       4.0,
+       118.0
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Cercado_Portilla_LOD2.fbx",
+     "triangulos": 20,
+     "vertices": 20,
+     "slots": [
+      "varas"
+     ],
+     "caja_cm": [
+      [
+       -93.5,
+       -2.0,
+       -25.0
+      ],
+      [
+       93.5,
+       4.0,
+       118.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -93.5,
+       -4.0,
+       -25.0
+      ],
+      [
+       93.5,
+       2.0,
+       118.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Monton_Piedra",
+   "obra": "monton",
+   "ficha": "Montón de piedra de la obra: bolos de granito del cerro sin labrar.",
+   "tareas": [
+    "desbroce",
+    "agujeros_zanja"
+   ],
+   "capa": null,
+   "lods": [
+    {
+     "archivo": "SM_Monton_Piedra_LOD0.fbx",
+     "triangulos": 3020,
+     "vertices": 1593,
+     "slots": [
+      "piedra"
+     ],
+     "caja_cm": [
+      [
+       -127.8,
+       -122.6,
+       -5.0
+      ],
+      [
+       139.9,
+       119.3,
+       49.7
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -127.8,
+       -119.3,
+       -5.0
+      ],
+      [
+       139.9,
+       122.6,
+       49.7
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Monton_Piedra_LOD1.fbx",
+     "triangulos": 350,
+     "vertices": 213,
+     "slots": [
+      "piedra"
+     ],
+     "caja_cm": [
+      [
+       -117.8,
+       -113.6,
+       -5.0
+      ],
+      [
+       107.6,
+       116.5,
+       45.8
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -117.8,
+       -116.5,
+       -5.0
+      ],
+      [
+       107.6,
+       113.6,
+       45.8
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Monton_Piedra_LOD2.fbx",
+     "triangulos": 24,
+     "vertices": 17,
+     "slots": [
+      "piedra"
+     ],
+     "caja_cm": [
+      [
+       -102.4,
+       -114.0,
+       -5.0
+      ],
+      [
+       107.6,
+       96.0,
+       31.7
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -102.4,
+       -96.0,
+       -5.0
+      ],
+      [
+       107.6,
+       114.0,
+       31.7
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Monton_Tierra",
+   "obra": "monton",
+   "ficha": "Montón de tierra y xabre de los agujeros, la zanja y el barrero.",
+   "tareas": [
+    "agujeros_zanja",
+    "sacar_barro"
+   ],
+   "capa": null,
+   "lods": [
+    {
+     "archivo": "SM_Monton_Tierra_LOD0.fbx",
+     "triangulos": 480,
+     "vertices": 257,
+     "slots": [
+      "tierra"
+     ],
+     "caja_cm": [
+      [
+       -127.7,
+       -131.3,
+       -5.0
+      ],
+      [
+       141.6,
+       138.5,
+       65.5
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -127.7,
+       -138.5,
+       -5.0
+      ],
+      [
+       141.6,
+       131.3,
+       65.5
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Monton_Tierra_LOD1.fbx",
+     "triangulos": 112,
+     "vertices": 65,
+     "slots": [
+      "tierra"
+     ],
+     "caja_cm": [
+      [
+       -122.9,
+       -131.3,
+       -5.0
+      ],
+      [
+       137.1,
+       138.5,
+       65.5
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -122.9,
+       -138.5,
+       -5.0
+      ],
+      [
+       137.1,
+       131.3,
+       65.5
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Monton_Tierra_LOD2.fbx",
+     "triangulos": 24,
+     "vertices": 17,
+     "slots": [
+      "tierra"
+     ],
+     "caja_cm": [
+      [
+       -122.9,
+       -121.5,
+       -5.0
+      ],
+      [
+       137.1,
+       138.5,
+       65.5
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -122.9,
+       -138.5,
+       -5.0
+      ],
+      [
+       137.1,
+       121.5,
+       65.5
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Pila_Troncos",
+   "obra": "monton",
+   "ficha": "Troncos de roble para postes, con corteza, apilados sobre dos durmientes.",
+   "tareas": [
+    "cortar_postes"
+   ],
+   "capa": null,
+   "lods": [
+    {
+     "archivo": "SM_Pila_Troncos_LOD0.fbx",
+     "triangulos": 544,
+     "vertices": 294,
+     "slots": [
+      "madera",
+      "corteza"
+     ],
+     "caja_cm": [
+      [
+       -178.3,
+       -75.0,
+       -0.1
+      ],
+      [
+       181.0,
+       75.0,
+       71.4
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -178.3,
+       -75.0,
+       -0.1
+      ],
+      [
+       181.0,
+       75.0,
+       71.4
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Pila_Troncos_LOD1.fbx",
+     "triangulos": 320,
+     "vertices": 182,
+     "slots": [
+      "madera",
+      "corteza"
+     ],
+     "caja_cm": [
+      [
+       -178.3,
+       -75.0,
+       -0.7
+      ],
+      [
+       181.0,
+       75.0,
+       70.6
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -178.3,
+       -75.0,
+       -0.7
+      ],
+      [
+       181.0,
+       75.0,
+       70.6
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Pila_Troncos_LOD2.fbx",
+     "triangulos": 258,
+     "vertices": 151,
+     "slots": [
+      "madera",
+      "corteza"
+     ],
+     "caja_cm": [
+      [
+       -178.3,
+       -75.0,
+       -1.0
+      ],
+      [
+       181.0,
+       75.0,
+       71.4
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -178.3,
+       -75.0,
+       -1.0
+      ],
+      [
+       181.0,
+       75.0,
+       71.4
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Monton_Brezo",
+   "obra": "monton",
+   "ficha": "Haces de brezo cortados para la cubierta.",
+   "tareas": [
+    "recoger_cubierta"
+   ],
+   "capa": null,
+   "lods": [
+    {
+     "archivo": "SM_Monton_Brezo_LOD0.fbx",
+     "triangulos": 896,
+     "vertices": 557,
+     "slots": [
+      "varas",
+      "cubierta"
+     ],
+     "caja_cm": [
+      [
+       -113.8,
+       -126.7,
+       -5.0
+      ],
+      [
+       138.8,
+       134.3,
+       66.8
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -113.8,
+       -134.3,
+       -5.0
+      ],
+      [
+       138.8,
+       126.7,
+       66.8
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Monton_Brezo_LOD1.fbx",
+     "triangulos": 282,
+     "vertices": 196,
+     "slots": [
+      "varas",
+      "cubierta"
+     ],
+     "caja_cm": [
+      [
+       -109.7,
+       -122.9,
+       -5.0
+      ],
+      [
+       138.8,
+       134.3,
+       66.1
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -109.7,
+       -134.3,
+       -5.0
+      ],
+      [
+       138.8,
+       122.9,
+       66.1
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Monton_Brezo_LOD2.fbx",
+     "triangulos": 24,
+     "vertices": 17,
+     "slots": [
+      "cubierta"
+     ],
+     "caja_cm": [
+      [
+       -101.2,
+       -126.7,
+       -5.0
+      ],
+      [
+       138.8,
+       113.3,
+       39.3
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -101.2,
+       -113.3,
+       -5.0
+      ],
+      [
+       138.8,
+       126.7,
+       39.3
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

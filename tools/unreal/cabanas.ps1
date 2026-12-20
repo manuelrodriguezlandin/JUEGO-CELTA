@@ -1,0 +1,51 @@
+# Imports the huts and camp pieces of the year 1 into /Game/Castro/Cabanas (docs/tareas-pc.md 3.12).
+#
+#   powershell -ExecutionPolicy Bypass -File tools\unreal\cabanas.ps1
+#
+# Runs tools/unreal/cabanas_importar.py inside Unreal with no window, as a commandlet
+# (-run=pythonscript -AllowCommandletRendering, so the master material compiles), prints the verdict
+# line of the log ("CABANAS: OK ..." or "CABANAS: ERROR ...") and exits with 0 (OK) or 1 (ERROR).
+# No C++ changes: the editor does not need to be compiled again. The FBX files come from the repository
+# (game/Fuentes/Cabanas, written in the cloud by tools/render/cabanas_juego.py).
+# Log: game\Saved\Logs\Cabanas.log. Windows PowerShell 5.1; this file must stay ASCII.
+param(
+    [string]$Motor = "C:\Program Files\Epic Games\UE_5.9",
+    [int]$Minutos = 20
+)
+$ErrorActionPreference = "Stop"
+$Raiz = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+$Proyecto = Join-Path $Raiz "game\Lethes.uproject"
+$Script = Join-Path $PSScriptRoot "cabanas_importar.py"
+$Cmd = Join-Path $Motor "Engine\Binaries\Win64\UnrealEditor-Cmd.exe"
+$Manifiesto = Join-Path $Raiz "game\Fuentes\Cabanas\manifiesto.json"
+foreach ($Path in @($Proyecto, $Script, $Cmd, $Manifiesto)) {
+    if (-not (Test-Path $Path)) {
+        Write-Host ("CABANAS: ERROR no existe " + $Path) -ForegroundColor Red
+        exit 1
+    }
+}
+$LogDir = Join-Path $Raiz "game\Saved\Logs"
+New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
+$Log = Join-Path $LogDir "Cabanas.log"
+if (Test-Path $Log) { Remove-Item $Log -Force }
+$Arguments = @(('"' + $Proyecto + '"'), "-AllowCommandletRendering", "-run=pythonscript",
+               ('-script="' + $Script + '"'), "-unattended", "-nop4", "-nosplash", ('-abslog="' + $Log + '"'))
+Write-Host ("Importando las cabanas con " + $Cmd)
+$Proc = Start-Process -FilePath $Cmd -ArgumentList $Arguments -PassThru -NoNewWindow
+if (-not $Proc.WaitForExit($Minutos * 60 * 1000)) {
+    $Proc.Kill()
+    Write-Host ("CABANAS: ERROR el editor no acabo en " + $Minutos + " minutos (log: " + $Log + ")") -ForegroundColor Red
+    exit 1
+}
+$Lines = @()
+if (Test-Path $Log) { $Lines = Get-Content $Log }
+$Verdict = $Lines | Where-Object { $_ -match "CABANAS: (OK|ERROR)" } | Select-Object -Last 1
+$Warnings = $Lines | Where-Object { $_ -match "Cabanas: " -and $_ -match "Warning" }
+foreach ($Line in $Warnings) { Write-Host $Line -ForegroundColor Yellow }
+if ($Verdict -and $Verdict -match "CABANAS: OK") {
+    Write-Host $Verdict -ForegroundColor Green
+    exit 0
+}
+if (-not $Verdict) { $Verdict = "CABANAS: ERROR sin linea de veredicto (log: " + $Log + ")" }
+Write-Host $Verdict -ForegroundColor Red
+exit 1
