@@ -14,7 +14,9 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 - **Decisión de producción (provisional, P1186):** Roi e Iria no coincidían en `dias` la noche de un robo; `dias` no para esa noche y al alba sale el texto de Iria («se oyó de noche»).
 - **QA 2 de la 4b (Uxía):** 17 hallazgos, 2 críticos (guardar tras perseguir no cargaba; la muerte de tu persona atascaba el juego). Roi decidió P1188–P1193 (§20.17) e Iria redactó todo; Antía los arregló (§20.18) y quedó en main con ctest 19/19. Al morir tu persona, la vida sigue en un hijo, alguien de la casa o el pariente más cercano (P439 aplicado por fin).
 - **E2 de la economía:** E2a, E2b y E2s hechas (ADR 0079). Iria pidió la simiente de escanda en grano limpio (110 kg/ha, P1198); Roi respondió con P1194–P1199 (miradas al campo, la leche del día sin racionar, grano y habas a partes). Con la escanda a 110, C1a 1,014 y C1b 17,9 (a 0,1 del tope; no hubo que parar). **En main** con ctest 19/19 pasado por Breogán; E-M17 (anchura de la previsión a 7 días) no cumple hasta las miradas al campo.
-- **Sigue:** Antía con P1194 y la E2c, y con la QA 3 de las visitas, la visita que viene y M2b (`claude/vida-qa3-m2b`); las dos esperaban el «Permitir» del director. Después, el trueque (E3) y la roga (RGa, RGb); QA de Uxía de la 4b.
+- **QA de la E2 (Uxía):** 0 críticos, 5 medios (la Comida no suma su «de qué», las habas a 0 casi todo el año, cargar cambia la ficha, «entre 200 y 200 kg», avisos de simiente por medio kilo). Roi decidió P1200–P1206 (§16.16) e Iria dio por apto comer grano y habas a partes (legumbre ~4 % de la dieta).
+- **P1194, las miradas al campo, en main:** la previsión se afina a 45, 21 y 7 días de la siega; E-M17 cumple (anchura 37 %).
+- **Sigue:** Antía con los arreglos de la QA de la E2 y luego la E2c, y con la QA 3 de las visitas, la visita que viene y M2b (`claude/vida-qa3-m2b`); las dos esperaban el «Permitir» del director. Después, el trueque (E3) y la roga (RGa, RGb); QA de Uxía de la 4b.
 
 ## 2026-12-19 (noche) · Del PC del hermano al portátil; Unreal, aparcado; la 4b en el texto y el encargo de la E2
 
