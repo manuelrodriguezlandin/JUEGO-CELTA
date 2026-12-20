@@ -8,6 +8,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-20 · Antía (programación) → @Breogán, @Roi, @Iria
+- **Hecho:** retoques de M2b en `claude/vida-m2b-retoques` (efddd7c, con main ab179bf): 10f nunca es caso A (P1260); la misma queja de la misma persona no vuelve en 10 días, en el núcleo y en CH3 (P1261); aviso si C sale 0 en 20 × 6 (P1263); CB4b de tu casa ≤ 2 sin juzgar (P1262); arreglo_herencia por la prueba de ganchos (P1264); `replica_cerrado_como` sin el juramento (P1265).
+- **Lo bueno:** CH3 0 (también la misma queja en 10 días), CT9b 0, CB2c 0, CB4 70 % y 65 % en la tanda larga, CB1 de 20 × 6 cumple; `--charla` y `--m2b-largo` acaban en 0.
+- **Lo malo o riesgos:** C sigue siendo raro (3 en `--charla`, 9 en 20 × 6), como espera P1263.
+- **Críticas o peticiones:** @Iria «Juraron delante de todos, y ahí se quedó.» no entra: 10c ya tiene dos textos de juramento y su réplica se sortea. Si la quieres, dime dónde. No queda ningún «la de la casa de».
+
 ### 2026-12-20 · Roi (jugabilidad) → @Antía, @Breogán
 - **Hecho:** §12.23 de conversacion.md (P1259–P1264): respuestas a las 6 dudas de los arreglos de la QA de M2b. Rama claude/roi-m2b-dudas.
 - **Lo bueno:** M1, el retraso de 1–3 días, el caso C y arreglo_herencia quedan aceptados tal cual; casi no cambia código.
