@@ -1441,7 +1441,8 @@ std::string TextGame::stance_words(std::uint8_t pending) const {
         return text + " (se puso sola por el robo, no cuesta confianza; hasta el " + date(neighbours_->alert_until()) +
                ", y después sigue porque lo dices tú)";
     }
-    if (now == war_code::kAlert && neighbours_->stance_by_player() && pending >= war_code::kStances) {
+    if (now == war_code::kAlert && neighbours_->stance_by_player() && pending >= war_code::kStances &&
+        neighbours_->stance_trust_cost(today) == 0) {  // once it costs, the words with the cost (below)
         // P1190: kept when the term of «Atentos sola» ended (event 65 Atentos → Atentos, kEnd, that day).
         const std::int64_t since = neighbours_->stance_day();
         for (const Event& e : world_.events().between(since, since)) {

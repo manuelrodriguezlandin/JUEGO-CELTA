@@ -1409,9 +1409,8 @@ TEST_CASE("Stage 4b text (P1081): in Una vida, «hacer» in the slots of the par
     // Reburrus [7] leads the party of the morning of 14 April.
     const std::string out = play(*game, {"llevar 7", "dias 24", "hacer construir", "descansar"});
     // He leads: the stop of P1100 says it at dawn, instead of «sales tras ellos con …» (Iria §20.11.10).
-    CHECK(out.find("ROBO DE ESTA NOCHE · La casa de Vecius · la vaca · se fueron hacia donde viven los del norte · Encabezas tú.") !=
-          std::string::npos);
-    CHECK(out.find("Esta noche los del norte se han llevado la vaca de la casa de Vecius: sales tras ellos") == std::string::npos);
+    CHECK(out.find("ROBO DE ANOCHE · La casa de Vecius · la vaca · se fueron hacia donde viven los del norte") != std::string::npos);
+    CHECK(out.find("Anoche los del norte se llevaron la vaca de la casa de Vecius: sales tras ellos") == std::string::npos);
     const std::string said = "Sales con los que van tras el ganado: hoy no puedes quedarte para otra cosa.";
     const std::size_t first = out.find(said);
     CHECK(first != std::string::npos);
@@ -1493,9 +1492,11 @@ TEST_CASE("QA 1 of 4b (VL1, P1097): the complaints for watching, the first one w
     // Past the theft of 13 April (seed 42), then «Atentos» for 10 weeks and more.
     (void)play(*game, {"seguir hasta aviso", "dia", "postura atentos"});
     const std::string said = play(*game, {"postura"});
-    CHECK(said.find("Postura: Atentos, por el robo (desde mañana, porque lo dices tú).") != std::string::npos);  // Q14, Iria
+    // P1190 (Iria, 20-12): said during «Atentos sola», free until its term, then the player's.
+    CHECK(said.find("Postura: Atentos (se puso sola por el robo, no cuesta confianza; hasta el 29 de mayo de 300 a. C., y después sigue porque lo dices tú).") !=
+          std::string::npos);
     const std::string again = play(*game, {"postura atentos"});
-    CHECK(again.find("Ya lo dijiste") != std::string::npos);
+    CHECK(again.find("Ya está dicho: Atentos seguirá después del 29 de mayo de 300 a. C., porque lo dices tú.") != std::string::npos);
     std::string out;
     for (int i = 0; i < 6; ++i) out += play(*game, {"seguir"});
     const std::int64_t days = game->world().days_elapsed();
