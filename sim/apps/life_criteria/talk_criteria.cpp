@@ -51,7 +51,9 @@
 //   P1170 CT21 and the evenings of her own house (P973) by season (not judged)
 //   VV1  visits that come a week, by season and motive, and how many bring a chat with a topic (not judged)
 //   VV2  incoherences of the visit that comes: 0 each
-//   VV3  CH12c and CH12-no against the before (--sin-visitas): shown, judged by hand (CH12c -0.2)
+//   VV3  CH12c and CH12-no against the before (--sin-visitas): shown, not judged (P1207); only the
+//        mean of CH12 must not rise against --sin-visitas (judged by hand)
+//   P1210 promises void without a line, by motive and kind: not judged if <= 2, else a warning
 //   CT30 extended: a promised visit and a visit that comes the same evening: 0
 //   --sin-visitas: without P1175 (the before of VV3).
 
@@ -101,7 +103,7 @@ private:
 
 }  // namespace
 
-int talk_criteria(int seeds, int years, const std::string& data_dir, bool check, bool rhythm, bool visitors) {
+int talk_criteria(int seeds, int years, const std::string& data_dir, bool check, bool rhythm, bool visitors, bool played) {
     std::int64_t talks = 0, topic_talks = 0, days = 0, unexpected = 0, requests = 0, kept = 0, closed = 0;
     std::int64_t ch3_matter = 0, ct9 = 0, ct14 = 0, weeks = 0, topics_week_sum = 0;
     std::vector<std::int64_t> same_topic_week;
@@ -152,14 +154,24 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
     // QA 3 of M2: P1164, P1165, P1169 (CH12 of the default batch by season), P1170 (CT21 and P973
     // by season), VV1 (by season 0 all/1 summer/2 winter and motive 1-3), VV2, CT30 extended.
     std::int64_t p1164_void = 0, p1164_known = 0, dawn_vain = 0, night_vain = 0, p1165 = 0, ct30c = 0;
+    // P1210: voids by motive (0 she is no longer led, 1 the person died, 2 gone from the castro,
+    // 3 alive in the castro, 4 of them now of her house) and, without a line (2 and 3), by kind.
+    std::array<std::int64_t, 5> p1210{};
+    std::array<std::int64_t, promise_kind::kLast + 1> p1210_kind{};
     std::array<std::int64_t, 3> ch12no_days{}, ch12no_empty{}, ct21_season{}, p973_season{}, season_days{};
     std::array<std::int64_t, 3> vv1_season{};
-    std::array<std::int64_t, 4> vv1_why{};
-    std::int64_t vv1_topic = 0, vv2_plan = 0, vv2_bed = 0, vv2_age = 0, vv2_visited = 0, vv2_fact = 0, vv2_twice = 0, vv2_week = 0;
+    std::array<std::int64_t, 5> vv1_why{};
+    std::int64_t vv1_topic = 0, vv1_you = 0, vv2_plan = 0, vv2_bed = 0, vv2_age = 0, vv2_visited = 0, vv2_fact = 0, vv2_twice = 0, vv2_week = 0;
     // P969: CT24, the 7e reproaches per led person and week (worst week, weeks over one).
     std::int64_t ct24_max_week = 0, ct24_weeks_over = 0;
     FoundingOptions options;
     options.mode = play_mode::kLife;
+    if (played) {  // P1162: as galsim_texto plays Una vida (never the command)
+        options.neighbours = true;
+        options.conflicts = true;
+        options.mountain = true;
+        options.larder = true;
+    }
     for (int seed = 1; seed <= seeds; ++seed) {
         FoundingSetup s = create_founding(static_cast<std::uint64_t>(seed), from_bce(300), data_dir, options);
         if (!s) {
@@ -176,6 +188,7 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
         life.set_visitors(visitors);
         std::map<std::pair<std::uint8_t, PersonId>, std::vector<PersonId>> vv2_came;  // VV2: (why, about) -> houses
         std::vector<std::int64_t> visitor_days;                                       // VV2: days a visit came
+        std::map<PersonId, std::int64_t> last_bed;                                    // VV2 (P1207): last day in bed at dawn
         std::size_t needs_index = w.system_count();
         for (std::size_t i = 0; i < w.system_count(); ++i) {
             if (w.system_name(i) == "needs") needs_index = i;
@@ -263,6 +276,8 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
             for (const PersonId id : start.housemates) {
                 if (s.needs->bedridden(id)) bed_at_dawn.insert(id);
             }
+            if (led_before != kNobody && s.needs->bedridden(led_before)) bed_at_dawn.insert(led_before);  // P1207: she counts
+            for (const PersonId id : bed_at_dawn) last_bed[id] = w.days_elapsed() + 1;
             w.step_days(1);
             const std::int64_t today = w.days_elapsed();
             ++days;
@@ -448,10 +463,17 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
             }
             // P1175: VV1, VV2 and CT30 extended. An illness is one fact while it lasts (a new one
             // after she gets up), read at dawn as the core does.
+            // P1207: in bed and the convalescence after it are the same fact (key why 1).
+            const std::int32_t convalescence = life.data().params.visitor_convalescence_days;
+            const auto convalescent = [&](PersonId id) {
+                const auto it = last_bed.find(id);
+                return it != last_bed.end() && !bed_at_dawn.count(id) && today - it->second <= convalescence;
+            };
             if (led_before != kNobody) {
                 std::erase_if(vv2_came, [&](const auto& kv) {
-                    return kv.first.first == 1 && std::find(start.housemates.begin(), start.housemates.end(), kv.first.second) != start.housemates.end() &&
-                           !bed_at_dawn.count(kv.first.second);
+                    const PersonId about = kv.first.second;
+                    const bool hers = about == led_before || std::find(start.housemates.begin(), start.housemates.end(), about) != start.housemates.end();
+                    return kv.first.first == visitor_why::kBed && hers && !bed_at_dawn.count(about) && !convalescent(about);
                 });
             }
             if (const LifeSystem::Visitor& v = life.visitor_today(); v.day == today && v.who != kNobody && led_before != kNobody) {
@@ -459,7 +481,8 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
                 const std::size_t season = month >= 5 && month <= 7 ? 1 : (month == 11 || month <= 1) ? 2 : 0;
                 ++vv1_season[0];
                 if (season != 0) ++vv1_season[season];
-                ++vv1_why[std::min<std::size_t>(v.why, 3)];
+                ++vv1_why[std::min<std::size_t>(v.why, visitor_why::kLast)];
+                vv1_you += v.about == led_before ? 1 : 0;  // P1207: to see her
                 vv1_topic += std::any_of(life.talks().begin(), life.talks().end(), [&](const LifeSystem::TalkLine& l) {
                     return l.slot == agenda_code::kEvening && l.who == v.who && l.topic != talk_topic::kNone;
                 }) ? 1 : 0;
@@ -474,14 +497,16 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
                 const PersonId led_house = s.agenda->household_of(led_before);
                 const Person& about = w.people().all()[v.about - 1];
                 bool in_force = false;
-                if (v.why == 1) in_force = s.needs->bedridden(v.about) && s.agenda->household_of(v.about) == led_house;
+                const bool hers = v.about == led_before || std::find(start.housemates.begin(), start.housemates.end(), v.about) != start.housemates.end();
+                if (v.why == visitor_why::kBed) in_force = bed_at_dawn.count(v.about) != 0 && hers;
+                if (v.why == visitor_why::kConvalescence) in_force = convalescent(v.about) && hers && !about.is_dead();
                 if (v.why == 2) {
                     in_force = !about.is_dead() && today - about.birth_day < life.data().params.visitor_birth_days &&
                                (about.mother == led_before || s.agenda->household_of(about.mother) == led_house);
                 }
                 if (v.why == 3) in_force = about.is_dead() && today - about.death_day <= 14;
                 vv2_fact += in_force ? 0 : 1;
-                std::vector<PersonId>& houses = vv2_came[{v.why, v.about}];
+                std::vector<PersonId>& houses = vv2_came[{v.why == visitor_why::kConvalescence ? visitor_why::kBed : v.why, v.about}];
                 vv2_twice += std::find(houses.begin(), houses.end(), s.agenda->household_of(v.who)) != houses.end() ? 1 : 0;
                 houses.push_back(s.agenda->household_of(v.who));
                 std::erase_if(visitor_days, [&](std::int64_t d2) { return d2 <= today - 7; });
@@ -496,6 +521,23 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
                 if (state == promise_state::kVoid && with != kNobody && !w.people().all()[with - 1].is_dead() &&
                     w.people().all()[with - 1].home == life.castro() && life.led() == led_before) {
                     ++p1164_void;
+                }
+                if (state == promise_state::kVoid) {
+                    // P1210: every void by motive; without a line, the person alive (in the castro or gone).
+                    const Person* wp = with != kNobody ? &w.people().all()[with - 1] : nullptr;
+                    const std::size_t kind = std::min<std::size_t>(static_cast<std::size_t>(e.value & 0xFF), promise_kind::kLast);
+                    if (life.led() != led_before) {
+                        ++p1210[0];
+                    } else if (wp == nullptr || wp->is_dead()) {
+                        ++p1210[1];
+                    } else if (wp->home != life.castro()) {
+                        ++p1210[2];
+                        ++p1210_kind[kind];
+                    } else {
+                        ++p1210[3];
+                        p1210[4] += s.agenda->household_of(with) == s.agenda->household_of(led_before) ? 1 : 0;
+                        ++p1210_kind[kind];
+                    }
                 }
                 if (state == promise_state::kInVain && promise_vain_why(e.value) != 0) {
                     ++(promise_vain_at_dawn(e.value) ? dawn_vain : night_vain);
@@ -882,11 +924,20 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
     std::printf("P1170 CT21 veladas del día vacío al día: año %.3f, verano %.3f, invierno %.3f; de su casa (P973): %lld, %lld en verano, %lld en invierno (sin juzgar)\n",
                 per_day(ct21_season[0], season_days[0]), per_day(ct21_season[1], season_days[1]), per_day(ct21_season[2], season_days[2]),
                 static_cast<long long>(p973_season[0]), static_cast<long long>(p973_season[1]), static_cast<long long>(p973_season[2]));
-    std::printf("VV1 visitas que vienen por semana: %.2f; verano %.2f, invierno %.2f (espero 0,05-0,2 y 0,2-0,6); por motivo: en cama %lld, nacimiento %lld,"
-                " luto %lld; con charla con tema %lld (sin juzgar)%s\n",
+    std::printf("VV1 visitas que vienen por semana: %.2f; verano %.2f, invierno %.2f (espero 0,05-0,15, P1207); por motivo: en cama %lld, nacimiento %lld,"
+                " luto %lld, convalecencia %lld (a verla a ella %lld); con charla con tema %lld (sin juzgar)%s\n",
                 week(vv1_season[0], season_days[0]), week(vv1_season[1], season_days[1]), week(vv1_season[2], season_days[2]),
                 static_cast<long long>(vv1_why[1]), static_cast<long long>(vv1_why[2]), static_cast<long long>(vv1_why[3]),
-                static_cast<long long>(vv1_topic), visitors ? "" : " [sin visitas]");
+                static_cast<long long>(vv1_why[4]), static_cast<long long>(vv1_you), static_cast<long long>(vv1_topic), visitors ? "" : " [sin visitas]");
+    const std::int64_t p1210_silent = p1210[2] + p1210[3];
+    std::printf("P1210 compromisos anulados: ya no la llevas %lld, la persona murió %lld (con su noticia); sin línea %lld (se fue del castro %lld, viva en el castro %lld,"
+                " de ellos ya de su casa %lld; visita %lld, obra %lld, siega %lld, leña %lld, carga %lld, niño %lld) (sin juzgar si <= 2) %s\n",
+                static_cast<long long>(p1210[0]), static_cast<long long>(p1210[1]), static_cast<long long>(p1210_silent),
+                static_cast<long long>(p1210[2]), static_cast<long long>(p1210[3]), static_cast<long long>(p1210[4]),
+                static_cast<long long>(p1210_kind[promise_kind::kVisit]), static_cast<long long>(p1210_kind[promise_kind::kWork]),
+                static_cast<long long>(p1210_kind[promise_kind::kReap]), static_cast<long long>(p1210_kind[promise_kind::kWood]),
+                static_cast<long long>(p1210_kind[promise_kind::kLoad]), static_cast<long long>(p1210_kind[promise_kind::kMind]),
+                p1210_silent <= 2 ? "" : "AVISO (más de 2: a Roi con el motivo)");
     const std::int64_t vv2 = vv2_plan + vv2_bed + vv2_age + vv2_visited + vv2_fact + vv2_twice + vv2_week;
     std::printf("VV2 incoherencias: fuera de casa o no descansa ni se reúne %lld, en cama %lld, menor de 14 %lld, la visitada %lld, sin hecho vigente %lld,"
                 " dos de la misma casa por el mismo hecho %lld, más de las de la semana %lld (0 cada una) %s\n",

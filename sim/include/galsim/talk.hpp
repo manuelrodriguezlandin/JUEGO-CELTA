@@ -270,6 +270,7 @@ struct TalkRhythm {
     std::vector<std::string> visitor_birth;       // P1175: ... for a birth
     std::vector<std::string> visitor_mourning;    // P1175: ... to a house in mourning
     std::vector<std::string> child_death;         // Q3-12, fixed 2: the news of the death of a child (under work_age, older)
+    std::vector<std::string> child_death_own;     // Iria 20-12, fixed 4: told to its parent (under work_age, older) or sibling (idem)
 };
 
 struct TalkData {

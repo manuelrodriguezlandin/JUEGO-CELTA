@@ -500,6 +500,12 @@
   "muerte_criatura_parte": [
    "Ha muerto {persona}, {el|la} pequeñ{o|a} de {madre}.",
    "Ha muerto {persona}, {el|la} hij{o|a} de {madre}."
+  ],
+  "muerte_criatura_propia": [
+   "Ha muerto {persona}, tu pequeñ{o|a}.",
+   "Ha muerto {persona}, tu hij{o|a}.",
+   "Ha muerto {persona}, tu herman{o|a} pequeñ{o|a}.",
+   "Ha muerto {persona}, tu herman{o|a}."
   ]
  },
  "temas": [

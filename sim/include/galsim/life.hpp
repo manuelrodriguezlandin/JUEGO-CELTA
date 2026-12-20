@@ -173,7 +173,8 @@ struct LifeParams {
     Fixed visitor_chance;                     // visita_viene_prob: each day with a fact of her house in force
     std::int32_t visitor_week_max = 2;        // visita_viene_semana_max: at most this many in any 7 days
     std::int32_t visitor_trust = 60;          // visita_viene_confianza: without kin, the trust of their house at least this
-    std::int32_t visitor_birth_days = 14;     // visita_viene_dias_nacimiento: a birth brings visits these days
+    std::int32_t visitor_birth_days = 40;     // visita_viene_dias_nacimiento: a birth brings visits these days (P1207: the puerperium)
+    std::int32_t visitor_convalescence_days = 5;  // visita_viene_dias_convalecencia: P1207, the days after getting up from bed
     Fixed short_weeks;                   // semanas_escasez: a house below asks for food
     Fixed spare_weeks;                   // semanas_sobra: ... to one with at least this
     std::array<Fixed, approach_code::kMotives> chance{};  // p_<motive> (chat: per slot)
@@ -196,6 +197,14 @@ inline constexpr std::uint8_t kOne = 1;      // «Iré a ver{lo|la}» (topic 2):
 inline constexpr std::uint8_t kByHouse = 2;  // «Pasaré por su casa» (topic 2, hunger): anyone of that house
 inline constexpr std::uint8_t kLast = kByHouse;
 }  // namespace visit_words
+// P1175, P1207: why a visit comes to her house (Visitor::why, HouseNews::why). Fixed codes.
+namespace visitor_why {
+inline constexpr std::uint8_t kBed = 1;            // someone of her house (or she) in bed
+inline constexpr std::uint8_t kBirth = 2;          // a birth (visita_viene_dias_nacimiento days)
+inline constexpr std::uint8_t kDeath = 3;          // a death (the validity of 3c)
+inline constexpr std::uint8_t kConvalescence = 4;  // P1207: up from bed, visita_viene_dias_convalecencia days
+inline constexpr std::uint8_t kLast = kConvalescence;
+}  // namespace visitor_why
 namespace promise_state {
 inline constexpr std::uint8_t kOpen = 1;
 inline constexpr std::uint8_t kKept = 2;
@@ -409,10 +418,12 @@ public:
     struct Visitor {
         std::int64_t day = -1;
         PersonId who = kNobody;    // of another house
-        std::uint8_t why = 0;
-        PersonId about = kNobody;  // the one in bed, the baby, the dead
+        std::uint8_t why = 0;      // visitor_why
+        PersonId about = kNobody;  // the one in bed (or up from it), the baby, the dead
     };
     const Visitor& visitor_today() const noexcept { return visitor_; }
+    // P1175: whether facts of her house that bring a visit are kept (the last section of the block).
+    bool has_house_news() const noexcept { return !news_.empty(); }
     // P1051: the work of another house a promise of `day` and `slot` asks her to work on
     // (the construction puts her first on a task of it): the member of that house
     // (`with`), or kNobody if none.
@@ -560,6 +571,7 @@ private:
         bool recent = false;      // a catarro in the last recent_ill_days days
         bool worn_out = false;    // rest below umbral_muy last evening (kept in the save; P547 reads the slot level)
         bool chest = false;       // P1164: the illness is a mal de pecho (else, with `ill`, the calentura)
+        bool in_bed = false;      // P1207: she is in bed (calentura, mal de pecho or a wound), as `bedridden` for the others
         PersonId house = kNobody; // her provisional household
         std::vector<PersonId> bedridden;  // housemates in bed (ids)
         PersonId food_asker = kNobody;    // head of the house shortest of food, if hers has to spare

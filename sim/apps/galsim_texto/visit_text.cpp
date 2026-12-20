@@ -411,19 +411,28 @@ std::vector<std::string> TextGame::visitor_lines() const {
     const LifeSystem* life = copy_systems_.life;
     if (copy_ == nullptr || life == nullptr || !life->data().talk || led_ == kNobody) return lines;
     const LifeSystem::Visitor& v = life->visitor_today();
-    if (v.day != copy_->days_elapsed() || v.who == kNobody || v.why == 0 || v.why > 3) return lines;
+    if (v.day != copy_->days_elapsed() || v.who == kNobody || v.why == 0 || v.why > visitor_why::kLast) return lines;
     const TalkRhythm& r = life->data().talk->rhythm;
+    // P1207: the convalescence is said as the bed («a ver a {persona}», the words for the ill).
+    const std::uint8_t why = v.why == visitor_why::kConvalescence ? visitor_why::kBed : v.why;
+    const bool you = v.about == led_;  // she is the one in bed: «a verte», and only the words not about a third
     const PersonId head = house_head(v.who);
     const std::string house = head != kNobody && head != v.who ? "casa de " + said_name(head) : std::string("su casa");
     if (r.visitor_arrival.size() == 3) {
-        std::string line = r.visitor_arrival[v.why - 1U];
+        std::string line = r.visitor_arrival[why - 1U];
+        if (you) put(line, "a ver a {otra_persona}", "a verte");
         put(line, "{persona}", said_name(v.who));
         if (head == v.who || head == kNobody) put(line, ", de {casa},", "");  // who heads it: «Viene Camalus, a …»
         put(line, "{casa}", house);
         put(line, "{otra_persona}", said_name(v.about));
         lines.push_back(tidy_commas(line));
     }
-    const std::vector<std::string>& words = v.why == 1 ? r.visitor_ill : v.why == 2 ? r.visitor_birth : r.visitor_mourning;
+    const std::vector<std::string>& all = why == visitor_why::kBed ? r.visitor_ill : why == visitor_why::kBirth ? r.visitor_birth : r.visitor_mourning;
+    std::vector<std::string> words;
+    for (const std::string& w : all) {
+        // To her face, nothing that speaks of the ill in the third person («¿Cómo sigue…?», «Que se ponga…»).
+        if (!you || (w.find("{otra_persona}") == std::string::npos && w.find("se ponga") == std::string::npos)) words.push_back(w);
+    }
     if (!words.empty()) {
         std::string w = words[(static_cast<std::size_t>(copy_->days_elapsed()) + v.who) % words.size()];
         put(w, "{otra_persona}", said_name(v.about));

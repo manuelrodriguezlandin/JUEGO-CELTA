@@ -18,6 +18,7 @@
 #include "galsim/construction.hpp"
 #include "galsim/event_kinds.hpp"
 #include "galsim/life.hpp"
+#include "galsim/needs.hpp"
 #include "galsim/orders.hpp"
 #include "galsim/scenario.hpp"
 #include "galsim/talk.hpp"
@@ -747,4 +748,58 @@ TEST_CASE("Talk: §12.13-§12.14: the request for food spaced and answered (P972
     CHECK(asks > 0);
     CHECK(answered > 0);
     CHECK(works_kept > 0);
+}
+
+TEST_CASE("Talk: P1207, the visit that comes for a bed, the convalescence after it and a birth; saved and loaded identical") {
+    std::int64_t visits = 0, convalescence = 0, births = 0;
+    const std::int32_t days_up = 5;
+    for (const std::uint64_t seed : {3ULL, 7ULL, 11ULL, 42ULL, 5ULL, 9ULL, 13ULL, 21ULL}) {
+        FoundingSetup s = life_game(seed);
+        REQUIRE(s.life->data().params.visitor_convalescence_days == days_up);
+        REQUIRE(s.life->data().params.visitor_birth_days == 40);
+        Rng rng(seed * 31U);
+        std::map<PersonId, std::int64_t> last_bed;  // of her and her house, at dawn
+        for (int d = 0; d < 365; ++d) {
+            const PersonId led = s.life->led();
+            if (led != kNobody) {
+                const PersonId house = s.agenda->household_of(led);
+                for (const PersonId id : s.world->people().living()) {
+                    if ((id == led || (house != kNobody && s.agenda->household_of(id) == house)) && s.needs->bedridden(id)) {
+                        last_bed[id] = s.world->days_elapsed() + 1;
+                    }
+                }
+            }
+            answer_tomorrow(*s.world, *s.life, rng);
+            s.world->step_days(1);
+            const LifeSystem::Visitor& v = s.life->visitor_today();
+            if (v.who == kNobody || v.day != s.world->days_elapsed()) continue;
+            const std::int64_t today = s.world->days_elapsed();
+            INFO("seed " << seed << ", day " << today << ", why " << int{v.why});
+            ++visits;
+            CHECK(v.why >= visitor_why::kBed);
+            CHECK(v.why <= visitor_why::kLast);
+            CHECK(s.agenda->household_of(v.who) != s.agenda->household_of(s.life->led()));
+            if (v.why == visitor_why::kConvalescence) {
+                // Up from bed within the days of convalescence (she or someone of her house).
+                ++convalescence;
+                REQUIRE(last_bed.count(v.about) == 1);
+                CHECK(today - last_bed[v.about] >= 1);
+                CHECK(today - last_bed[v.about] <= days_up);
+            }
+            if (v.why == visitor_why::kBirth) {
+                ++births;
+                CHECK(today - s.world->people().all()[v.about - 1].birth_day < 40);
+            }
+        }
+        // Saved and loaded at the end (the news with the bed of the led, P1207), identical.
+        const std::vector<std::byte> bytes = s.world->save();
+        FoundingSetup t = life_game(seed + 1000);
+        REQUIRE(t.world->load(bytes));
+        s.world->step_days(30);
+        t.world->step_days(30);
+        CHECK(s.world->state_hash() == t.world->state_hash());
+    }
+    MESSAGE("visits that came " << visits << ", for a convalescence " << convalescence << ", for a birth " << births);
+    CHECK(visits > 0);
+    CHECK(convalescence > 0);
 }
