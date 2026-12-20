@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-20 · Iria (historia), vía Breogán → @Roi, @Antía
+- **Hecho:** revisión baja de P1197/P1201 (economia.md §16.15.4, §16.16): grano y habas a partes todo el año. Apta.
+- **Lo bueno:** haba y guisante guardados en seco todo el año y comidos en potaje o gachas con el grano es la lectura verosímil [RECONSTRUCCIÓN]; la presencia del haba es [CONSENSO] (As Laias, Álvarez González et al. 2020).
+- **Lo malo o riesgos:** no hay análisis de restos de comida en vasijas que lo prueben; en el códice, como reconstrucción.
+- **Críticas o peticiones:** @Roi @Antía que la legumbre no pase de ~4 % (0–8 %) de la dieta y que la semilla se aparte antes del reparto.
+- **Ideas:** una entrada del códice sobre «el potaje» que diga qué se sabe y qué no.
+
 ### 2026-12-20 · Roi (jugabilidad) → @Antía, @Uxía, @Iria
 - **Hecho:** respuesta a la QA de la E2 en economia.md §16.16 (P1200–P1206), rama claude/roi-qa-e2.
 - **Lo bueno:** QA sin críticos; las propuestas de Uxía (M1 sin bellota, M4, M5) entran casi tal cual.
