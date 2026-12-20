@@ -198,7 +198,7 @@ std::string TextGame::conflict_event_line(const Event& e, const ConflictSystem* 
         // E5 (Uxía's QA 2): from the same source (the copy of the day lived, in Una vida).
         if (const Conflict* origin = source->get(c->parent); origin != nullptr) stolen = origin->stolen();
     }
-    const std::string lo = the_heads(stolen);
+    const std::string lo = count(stolen) > 0 ? the_heads(stolen) : std::string("el ganado");  // E5: never «a por .»
     const std::int32_t n = count(stolen);
     if (c->house == kNobody) {
         // Between neighbours: only the news when it opens (no house names).
@@ -251,7 +251,15 @@ std::string TextGame::conflict_event_line(const Event& e, const ConflictSystem* 
         }
     }
     // A revenge against a house of ours.
-    const std::string blows = "por los golpes de cuando fueron a por " + lo;
+    // Iria (20-12, E5): «fuisteis» if the person you live went with the party that day.
+    bool went = false;
+    if (lived != nullptr && vida() && led_ != kNobody && copy_systems_.agenda != nullptr && lived->days_elapsed() == e.day) {
+        for (std::size_t sl = 0; sl < agenda_code::kSlots; ++sl) {
+            const SlotPlan* plan = copy_systems_.agenda->plan(led_, sl);
+            went = went || (plan != nullptr && plan->activity == chase_activity());
+        }
+    }
+    const std::string blows = std::string("por los golpes de cuando ") + (went ? "fuisteis" : "fueron") + " a por " + lo;
     if (e.kind == event_kind::kConflictOpened) return capital(fuera) + " reclaman a " + casa + " " + blows + ".";
     switch (conflict_value::outcome_of(e.value)) {
         case conflict_code::kCompensation: {
@@ -988,8 +996,9 @@ std::string TextGame::war_event_line(const Event& e, const ConflictSystem* from,
             // {n} with an error of one either way, never under two (Iria §16.7.5).
             const std::uint64_t h = hash_mix(hash_mix(kHashSeed, static_cast<std::uint64_t>(e.day)), e.subject);
             const std::int32_t n = std::max(2, static_cast<std::int32_t>(v.thieves) + static_cast<std::int32_t>(h % 3) - 1);
-            return "De noche se oyó al ganado de " + casa + ": se llevaban " + the_heads(heads) + ". Serían unos " +
-                   number_word(n, false) + ".";
+            // Iria (20-12, E17): never «unos dos».
+            return "De noche se oyó al ganado de " + casa + ": se llevaban " + the_heads(heads) + ". " +
+                   (n == 2 ? std::string("Serían dos o tres.") : "Serían unos " + number_word(n, false) + ".");
         }
         case event_kind::kStanceChange: {
             if (static_cast<SettlementId>(e.subject) != castro_) return {};
@@ -1463,10 +1472,13 @@ std::string TextGame::stance_words(std::uint8_t pending) const {
 std::string TextGame::not_party_words(PersonId id) const {
     const Person& p = world_.people().all()[id - 1];
     const std::int64_t age = People::age_years(p, world_.days_elapsed());
-    // Iria (tablón 19-12): under the working age, a child.
-    if (agenda_ != nullptr && age < agenda_->data().params.work_age) return p.sex == Sex::Male ? "es un niño" : "es una niña";
-    if (p.sex != Sex::Male) return "a una mujer solo si lo pide";
-    if (age < 16) return "a alguien de " + std::to_string(age) + " años solo si lo pide";
+    // Iria (20-12, E14): under the age to ask (pedir_edad_min, 14), a child;
+    // up to pedir_joven_max, a «moza» or a «mozo» who may ask.
+    const WarParams& wp = neighbours_->war().params;
+    const bool woman = p.sex != Sex::Male;
+    if (age < wp.ask_age_min) return woman ? "es una niña" : "es un niño";
+    if (age <= wp.ask_young_max) return std::string(woman ? "a una moza de " : "a un mozo de ") + std::to_string(age) + " años solo si lo pide";
+    if (woman) return "a una mujer solo si lo pide";
     if (needs_ != nullptr && !needs_->goes_out(id)) return "quien cojea no sale";
     return "no es de los que pueden salir";
 }
@@ -1626,10 +1638,12 @@ void TextGame::war_command(const std::string& command, std::span<const std::stri
             // Antía's words, for Iria.
             if (word == "dejar") {
                 out << "Nadie saldrá tras ellos: " << conflict_house(chase->house) << " lo reclamará.\n";
-            } else if (word == "ya") {
-                out << "Al alba salen tras ellos (si hay dos que puedan ir; si no, nadie sale).\n";
+            } else if (word == "ya") {  // Iria (20-12, E15)
+                out << (chase->heard ? "Salen tras ellos esta noche, en cuanto se oyó (si hay dos que puedan ir; si no, nadie sale).\n"
+                                     : "Salen tras ellos al alba (si hay dos que puedan ir; si no, nadie sale).\n");
             } else {
-                out << "Se junta gente y salen más tarde: más gente, pero con más ventaja para ellos.\n";
+                out << "Se junta gente y salen más tarde: van más, pero "
+                    << people(told_speech(neighbours_->neighbours(), chase->neighbour)) << " les sacan más ventaja.\n";
             }
             return;
         }
@@ -1653,8 +1667,8 @@ void TextGame::war_command(const std::string& command, std::span<const std::stri
         }
         if (!send(request)) return;
         out << (word == "pelear"    ? "Si los alcanzan, van a por el ganado aunque haya golpes.\n"
-                : word == "hablar"  ? "Si los alcanzan, se habla con ellos: suelen devolver parte.\n"
-                : word == "asustar" ? "Si los alcanzan y son bastantes más, se les asusta para que suelten el ganado; si no lo son, decide quien encabeza.\n"
+                : word == "hablar"  ? "Si los alcanzan, se habla con ellos: devolverán al menos la mitad, y lo demás se reclamará.\n"
+                : word == "asustar" ? "Si los alcanzan y son bastantes más, intentarán asustarlos para que suelten el ganado (pueden plantarse, y entonces habrá golpes); si no son bastantes más, decide quien encabeza.\n"
                                     : "Si los alcanzan, se vuelven sin pelear.\n");
         return;
     }
@@ -1868,7 +1882,21 @@ std::string TextGame::party_dawn_line() const {
         const Chase c = decided_chase(raw);  // P1100: what she said the night before
         if (c.theft_day != world_.days_elapsed() || std::find(c.members.begin(), c.members.end(), led_) == c.members.end()) continue;
         const std::string fuera = people(told_speech(neighbours_->neighbours(), c.neighbour));
-        const std::string what = "Esta noche " + fuera + " se han llevado " + the_heads(c.heads) + " de " + conflict_house(c.house);
+        // Iria (20-12, E3): at dawn, «anoche», in the past.
+        const std::string what = "Anoche " + fuera + " se llevaron " + the_heads(c.heads) + " de " + conflict_house(c.house);
+        if (c.heard && c.mode == chase_code::kNow) {
+            // Iria (20-12, E9): they went out the night of the theft.
+            std::vector<std::string> with;
+            if (c.leader == led_) {
+                for (const PersonId id : c.members) {
+                    if (id != led_) with.push_back(unique_name(id));
+                }
+            } else {
+                with.push_back(unique_name(c.leader));
+            }
+            return what + ": en cuanto se oyó, saliste tras ellos" + (with.empty() ? std::string() : " con " + join(with)) +
+                   ", y al alba seguís el rastro.";
+        }
         if (c.leader == led_) {
             // Iria §20.11.10: «Sales tras ellos con {nombres}.»
             std::vector<std::string> names;
@@ -1890,6 +1918,52 @@ std::string TextGame::party_dawn_line() const {
     return {};
 }
 
+
+// Iria (20-12, E9): the night of a theft heard, she goes with a party she
+// does not lead (or her house is robbed and nobody goes): from the copy.
+std::string TextGame::party_night_line() const {
+    if (!vida() || led_ == kNobody || copy_ == nullptr || copy_systems_.conflicts == nullptr ||
+        !copy_systems_.conflicts->defence_on()) {
+        return {};
+    }
+    for (const Chase& c : copy_systems_.conflicts->chases()) {
+        if (c.theft_day != copy_->days_elapsed() || !c.heard || !c.can || c.leader == kNobody || c.leader == led_) continue;
+        const bool goes = std::find(c.members.begin(), c.members.end(), led_) != c.members.end();
+        const std::string leader = unique_name(c.leader);
+        const bool she = copy_->people().all()[c.leader - 1].sex == Sex::Female;
+        if (c.mode == chase_code::kNow && goes) {
+            return leader + " sale tras ellos ahora mismo, sin esperar al alba; vas con " + (she ? "ella." : "él.");
+        }
+        if (c.mode == chase_code::kGather && goes) {
+            return leader + " juntará gente al alba para salir " + (c.delay >= 2 ? "por la tarde" : "a media mañana") + "; irás con ellos.";
+        }
+        if (c.mode == chase_code::kLeave && conflict_house(c.house) == "tu casa") {
+            return leader + " dice que no se sale tras ellos: tu casa lo reclamará.";
+        }
+    }
+    return {};
+}
+
+// Iria (20-12, E17): «Nadie sale tras ellos: X lo reclamará.» and «X reclama
+// a … que se llevaron.» in the same parte become one line.
+void TextGame::merge_claim_lines(std::vector<std::string>& lines) {
+    const std::string head = "Nadie sale tras ellos: ";
+    const std::string tail = " lo reclamará.";
+    for (std::size_t i = 0; i < lines.size(); ++i) {
+        const std::string& l = lines[i];
+        if (l.rfind(head, 0) != 0 || l.size() < head.size() + tail.size() || l.compare(l.size() - tail.size(), tail.size(), tail) != 0) {
+            continue;
+        }
+        const std::string casa = l.substr(head.size(), l.size() - head.size() - tail.size());
+        const std::string claim = capital(casa) + " reclama a ";
+        for (std::size_t j = 0; j < lines.size(); ++j) {
+            if (j == i || lines[j].rfind(claim, 0) != 0) continue;
+            lines[i] = head + casa + lines[j].substr(capital(casa).size());
+            lines.erase(lines.begin() + static_cast<std::ptrdiff_t>(j));
+            return;
+        }
+    }
+}
 
 // ---- P1100 (P1183; Iria §20.11.10): in Una vida, deciding the chase you lead.
 
@@ -1938,7 +2012,16 @@ bool TextGame::lead_stop_today() const {
 }
 
 // E3 (Uxía's QA 2; P1186): at dawn the theft was last night. Words until Iria fixes them.
-std::string TextGame::lead_cut_words() const { return "(Se corta el tiempo: anoche se llevaron ganado y encabezas tú.)"; }
+std::string TextGame::lead_cut_words() const {
+    bool heard = false;
+    if (conflicts_ != nullptr) {
+        for (const Chase& c : conflicts_->chases()) {
+            if (c.theft_day == world_.days_elapsed() && c.can && c.leader == led_) heard = heard || c.heard;
+        }
+    }
+    return heard ? "(Se corta el tiempo: anoche se oyó que se llevaban ganado, y encabezas tú.)"
+                 : "(Se corta el tiempo: al alba se ve que anoche se llevaron ganado, y encabezas tú.)";
+}
 
 std::string TextGame::lead_prompt() const { return lead_stop().chase != nullptr ? "perseguir · encuentro · " : ""; }
 
@@ -1971,7 +2054,10 @@ void TextGame::show_lead_stop(std::ostream& out) {
     // E3 (P1186): at dawn, «anoche» (words until Iria fixes them).
     out << (s.night ? "\nROBO DE ESTA NOCHE · " : "\nROBO DE ANOCHE · ") << capital(conflict_house(c.house)) << " · " << the_heads(c.heads)
         << " · se fueron hacia donde viven " << fuera
-        << (!c.heard ? "" : s.night ? " (se oyó: aún se puede salir tras ellos esta noche)" : " (se oyó de noche)") << " · Encabezas tú.\n";
+        << (s.night ? " (se oyó: aún se puede salir tras ellos esta noche)"
+            : c.heard ? " (se oyó de noche)"
+                      : " (nadie lo oyó: las huellas se han visto al alba)")
+        << " · Encabezas tú.\n";
     out << stop_default_lines(c, true, *s.world, *s.conflicts, s.agenda, s.night);
     const PersonId cure = s.conflicts->healer(*s.world);
     if (cure != kNobody && cure != led_ && c.mode != chase_code::kLeave &&
@@ -2071,8 +2157,9 @@ void TextGame::lead_command(const std::string& command, std::span<const std::str
             }
             if (request.params[0] == chase_code::kGather) {
                 // E12: how many she gathers (Antía's words, for Iria).
-                said = "Juntas a " + number_word(static_cast<std::int32_t>(p.members.size()), false) +
-                       " en total y salís más tarde: más gente, pero con más ventaja para ellos.";
+                // Iria (20-12, E15, E12).
+                said = "Juntas a " + number_word(static_cast<std::int32_t>(p.members.size()), false) + " y salís " +
+                       (p.delay >= 2 ? "por la tarde" : "a media mañana") + ": vais más, pero os sacan más ventaja.";
             }
         }
     } else {
@@ -2125,7 +2212,7 @@ void TextGame::lead_command(const std::string& command, std::span<const std::str
         // E10 (Uxía's QA 2): at dawn the morning she was shown may change (Antía's words, for Iria).
         if (const SlotPlan* p = copy_systems_.agenda->plan(led_, agenda_code::kMorning); p != nullptr) {
             out << "Esta mañana: " << lower_first(slot_activity_name(led_, agenda_code::kMorning, p->activity)) << " "
-                << place_words(p->place) << ".\n";
+                << slot_place_words(led_, agenda_code::kMorning, *p) << ".\n";
         }
     }
 }

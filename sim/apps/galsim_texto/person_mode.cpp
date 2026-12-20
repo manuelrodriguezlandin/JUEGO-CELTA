@@ -218,6 +218,13 @@ std::string TextGame::slot_activity_name(PersonId id, std::size_t slot, std::uin
     return data.activities[activity].name;
 }
 
+// E17 (Iria, 20-12): «Juntar gente» is in the castro, though the core's
+// perseguir is «fuera».
+std::string TextGame::slot_place_words(PersonId id, std::size_t slot, const SlotPlan& plan) const {
+    if (slot_activity_name(id, slot, plan.activity) == "Juntar gente") return "en el castro";
+    return place_words(plan.place);
+}
+
 bool TextGame::rebuild_copy() {
     const auto start = std::chrono::steady_clock::now();
     if (copy_ == nullptr) {
@@ -535,7 +542,7 @@ void TextGame::show_slot(std::ostream& out) {
         ++shown;
     }
     if (others > 0) with += " y " + std::to_string(others) + " más";
-    const std::string here = visiting ? "en casa de los de " + plain_name(house_head(visit->host)) : place_words(mine->place);
+    const std::string here = visiting ? "en casa de los de " + plain_name(house_head(visit->host)) : slot_place_words(led_, slot_, *mine);
     out << "Estás " << here << (with.empty() ? (visiting ? std::string(", sin nadie más") : std::string(", sin nadie de los tuyos")) : ", con " + with)
         << ". Haces: " << lower_first(slot_activity_name(led_, slot_, mine->activity));
     if (mine->secondary != agenda_code::kRest) out << " y, a la vez, " << lower_first(data.activities[mine->secondary].name);
@@ -756,6 +763,8 @@ void TextGame::show_night(std::ostream& out) {
         std::vector<std::string> sorted;
         for (const std::size_t i : order) sorted.push_back(house_lines[i]);
         house_lines = std::move(sorted);
+        merge_claim_lines(house_lines);  // E17
+        if (const std::string line = party_night_line(); !line.empty()) house_lines.push_back(line);  // E9
     }
     for (std::size_t i = copy_events_from_; i < events.size(); ++i) {
         const Event& e = events[i];
@@ -1870,9 +1879,12 @@ void TextGame::run(Run how, PersonId whom, std::ostream& out) {
         static constexpr const char* kRainWords[] = {"", ", con orballo", ", con lluvia", ", con lluvia fuerte"};
         out << "  " << kSlotTitle[slot_] << ": "
             << (mine != nullptr ? lower_first(slot_activity_name(led_, slot_, mine->activity)) + " " +
-                                      place_words(mine->place)
+                                      slot_place_words(led_, slot_, *mine)
                                 : std::string("nada"))
-            << leaves << kRainWords[w.rain[slot_]] << (passing.empty() ? ", sin novedad.\n" : with_stop(passing) + "\n");
+            << leaves << kRainWords[w.rain[slot_]]
+            << (!passing.empty() ? with_stop(passing) + "\n"
+                : mine != nullptr && mine->activity == chase_activity() ? std::string(".\n")  // E17: what happens is told at night
+                                                                        : std::string(", sin novedad.\n"));
     }
 }
 

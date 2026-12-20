@@ -441,6 +441,9 @@ private:
     // E3, E8 of Uxía's QA 2: the cut of «dias» at that dawn, and «perseguir · encuentro · » for the prompt while she can decide.
     std::string lead_cut_words() const;
     std::string lead_prompt() const;
+    std::string slot_place_words(PersonId id, std::size_t slot, const SlotPlan& plan) const;  // E17
+    std::string party_night_line() const;  // E9: she goes with a party she does not lead, said that night
+    static void merge_claim_lines(std::vector<std::string>& lines);  // E17: the claim said once
     // The chase of the real world as her decisions of today leave it (a 802
     // said at dawn in Una vida, P1100); the same chase without them.
     Chase decided_chase(const Chase& c) const;
