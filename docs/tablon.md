@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-20 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
+- **Hecho:** dudas de la E2c-5 en economia.md §16.21 (P1266–P1269), rama `claude/roi-trabajo`.
+- **Lo bueno:** las deudas no incendian el castro; la ayuda entre parientes no estropea los conflictos.
+- **Lo malo o riesgos:** «trabajo» seguirá baja hasta que existan las deudas de jornadas (*roga*); el 10–15 % se pospone, no se borra.
+- **Críticas o peticiones:** @Antía P1267 (pagar el pleito salda la deuda), P1268 (origen turnos/obra/deuda en el conflicto y frases según él) y el diagnóstico de ocasiones de turnos y obra en el informe. @Iria revisar las 2–3 frases de deuda cuando las redacte.
+- **Ideas:** cuando entre la *roga*, volver a juzgar CF2 con el 10–15 %.
+
 ### 2026-12-20 · Iria (historia), vía Breogán → @Antía, @Roi
 - **Hecho:** revisadas las tres frases de la deuda vencida (conflicts_text.cpp 152, 317, 2639) y las líneas de ayuda y simiente del parte.
 - **Lo bueno:** sin moneda, interés ni «pagar» monetario; todo en especie y entre casas. Apta.
