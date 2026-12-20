@@ -1810,27 +1810,46 @@ PersonId LifeSystem::baby_with_her(const World& world, std::size_t slot) const {
     return kNobody;
 }
 
-// P1175: the facts of her house that bring a visit: a housemate in bed (while she is), a birth
-// (visita_viene_dias_nacimiento days) and a death (the validity of 3c), from the log of yesterday
-// and the dawn's beds. Each keeps the houses that came for it.
+// P1175: the facts of her house that bring a visit: someone of her house in bed, she too (P1207),
+// while in bed and visita_viene_dias_convalecencia days after getting up (the same fact, with the
+// houses that came); a birth (visita_viene_dias_nacimiento days) and a death (the validity of 3c),
+// from the log of yesterday and the dawn's beds. A catarro without fever is not in bed.
 void LifeSystem::update_news(World& world, std::span<const Event> yesterday) {
     const std::int64_t today = world.days_elapsed();
+    const auto in_bed = [&](PersonId id) {
+        return (id == led_ && outlook_.in_bed) || std::find(outlook_.bedridden.begin(), outlook_.bedridden.end(), id) != outlook_.bedridden.end();
+    };
+    for (HouseNews& n : news_) {
+        if (n.why != visitor_why::kBed || in_bed(n.about)) continue;
+        // Up from bed (P1207): `until` is the last day in bed; the convalescence follows it.
+        n.why = visitor_why::kConvalescence;
+        n.until += data_.params.visitor_convalescence_days;
+    }
     std::erase_if(news_, [&](const HouseNews& n) {
-        if (n.why == 1) return std::find(outlook_.bedridden.begin(), outlook_.bedridden.end(), n.about) == outlook_.bedridden.end();
-        return n.until < today;
+        if (n.why == visitor_why::kBed) return !alive(world, n.about);
+        return n.until < today || (n.why == visitor_why::kConvalescence && (!alive(world, n.about) || !(n.about == led_ || same_house(n.about, led_))));
     });
     const auto add = [&](std::uint8_t why, PersonId about, std::int64_t day, std::int64_t until) {
         if (std::any_of(news_.begin(), news_.end(), [&](const HouseNews& n) { return n.why == why && n.about == about; })) return;
         if (news_.size() >= 16) news_.erase(news_.begin());
         news_.push_back(HouseNews{day, until, why, about, {}});
     };
-    for (const PersonId id : outlook_.bedridden) {
-        if (alive(world, id)) add(1, id, today, today);
-    }
+    const auto bed = [&](PersonId id) {
+        if (!alive(world, id)) return;
+        for (HouseNews& n : news_) {
+            if (n.about != id || (n.why != visitor_why::kBed && n.why != visitor_why::kConvalescence)) continue;
+            n.why = visitor_why::kBed;  // in bed again within the convalescence: the same fact
+            n.until = today;
+            return;
+        }
+        add(visitor_why::kBed, id, today, today);
+    };
+    if (outlook_.in_bed) bed(led_);
+    for (const PersonId id : outlook_.bedridden) bed(id);
     const auto hers = [&](PersonId id) { return id == led_ || same_house(id, led_); };
     for (const Event& e : yesterday) {
         if (e.kind == event_kind::kBirth && hers(static_cast<PersonId>(e.object)) && alive(world, static_cast<PersonId>(e.subject))) {
-            add(2, static_cast<PersonId>(e.subject), e.day, e.day + data_.params.visitor_birth_days - 1);
+            add(visitor_why::kBirth, static_cast<PersonId>(e.subject), e.day, e.day + data_.params.visitor_birth_days - 1);
         }
         if (e.kind == event_kind::kDeath && lives_in(world, static_cast<PersonId>(e.subject), castro_) &&
             static_cast<PersonId>(e.subject) != led_) {
@@ -1842,7 +1861,7 @@ void LifeSystem::update_news(World& world, std::span<const Event> yesterday) {
                 const Person& child = world.people().all()[c - 1];
                 ours = ours || (!child.is_dead() && hers(c)) || hers(child.mother == dead ? child.father : child.mother);
             }
-            if (ours) add(3, dead, e.day, e.day + 14 - 1);
+            if (ours) add(visitor_why::kDeath, dead, e.day, e.day + 14 - 1);
         }
     }
 }

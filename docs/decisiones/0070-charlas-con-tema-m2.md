@@ -244,3 +244,50 @@ Con lo medido (0,46 charlas con tema al día) la oferta no llega. Decisión de d
   **VV3 no se cumple, ni con `visita_viene_prob` 0,5** (VV1 0,01, CH12c igual). El cuello de botella no es la probabilidad sino los hechos: unos 6 días al año con alguien de su casa en cama, un nacimiento o una muerte vigentes (37 sorteos aprobados en 10 × 2). `visita_viene_prob` se queda en 0,3 (P1177: «nada más»); vuelve a Roi.
 - **Coste (VV4):** `galsim_bench --fundacion --perfil --vida`, mejor de 6 pases: la vida 207,7 ns por persona-día (antes 215,1, mejor de 3): dentro de ±5 ns.
 - **Huellas:** las de El común y las de oro no cambian; las de Una vida, sí (lo sabido, los cierres en balde, `news_`). `visita.txt` lleva un `seguir` más en cada velada de visita y su «# Mitad» está ahora en el corte antes de salir (guardar y `--cargar` ahí da la misma huella).
+
+## Tras los arreglos de la QA 3 (Antía, 20-12-2026; rama `claude/vida-p1207-m2b`; `conversacion.md` §12.17, P1207–P1210)
+
+- **P1207, más motivos para la visita que viene:**
+  - **Tu persona en cama no contaba (fallo, arreglado).** La lista de camas del alba (`Outlook::bedridden`) deja fuera a la persona llevada, y `update_news` solo leía esa lista. Ahora el alba guarda también si ella está en cama (`Outlook::in_bed`, bit 16 de las banderas del bloque; un bloque de antes carga sin él).
+  - **Convalecencia:** el hecho de la cama sigue vivo `visita_viene_dias_convalecencia` (5) días después de levantarse. Es el mismo hecho, así que una casa que ya vino no vuelve. Si recae dentro de esos días, vuelve a ser la cama. El motivo es `visitor_why::kConvalescence` (4). El texto lo dice como la cama, «a ver a {persona}», mientras Iria no dé una frase propia.
+  - Cuando la que está en cama es tu persona, el texto dice «Viene …, a verte.» (el mismo texto de Iria, conjugado) y solo usa las líneas de compañía que no hablan de ella en tercera persona («Me quedo un rato, si no molesto.»). Falta que Iria dé líneas en segunda persona.
+  - **Nacimiento:** `visita_viene_dias_nacimiento` pasa a 40 (todo el puerperio). Los catarros sin fiebre siguen sin contar (no son cama). `visita_viene_prob` ya estaba en 0,3.
+  - **Criterios:** VV1 por motivo, con «convalecencia» y «a verla a ella»; VV2 lee la cama al alba (también la de ella) y la convalecencia; VV3 queda sin juzgar.
+- **P1208** (no ofrecer un compromiso que el cuerpo no deja: `check_slot` con fuerza, cerca de casa o edad) y **P1209** (la velada de una visita también para el tiempo durante `esperar`, una vez por visita) ya estaban hechos en la QA 3. Quedan con su número.
+- **P1210:** contador en `--charla` de los compromisos anulados, por motivo: ya no la llevas, la persona murió (estos dos tienen su noticia) y sin línea (se fue del castro, o sigue viva en el castro), con el tipo de cada uno. Si pasan de 2 en 40 × 2, sale «AVISO».
+- **Frases de Iria (tablón del 20-12):** clave nueva `muerte_criatura_propia` (orden fijo 4: §14 del banco, `RHYTHM_KEYS`/`RHYTHM_FIXED`, `talk.cpp` y validador). Sale en lugar de `muerte_criatura_parte` cuando quien la oye es la madre, el padre o un hermano de la criatura (también medio hermano). En 8a, Palabra es «habla delante de todos». `charla.json` regenerado.
+- **Cifras** (`galsim_life_criteria --charla`, 40 × 2; antes = `origin/main` 861e7db):
+
+  | Criterio | Antes | Después | Objetivo |
+  |---|---|---|---|
+  | VV1 visitas que vienen por semana (verano, invierno) | 0,01 (0,01; 0,01) | 0,02 (0,01; 0,02) | 0,05–0,15 esperado (P1207) |
+  | VV1 por motivo: cama · nacimiento · luto · convalecencia | 25 · 4 · 8 · — | 44 · 5 · 8 · 43 | sin juzgar |
+  | Con charla con tema | 17 | 41 | sin juzgar |
+  | CH12 media (verano, invierno) | 2,19 (2,84; 2,58) | 2,19 (2,85; 2,58) | la media no sube |
+  | CH12c | 2,62 | 2,62 | sin juzgar |
+  | CH12-no | 2,54 | 2,54 | sin juzgar |
+  | P1210 anulados sin línea | — | 0 (ninguno con otro motivo) | aviso si > 2 |
+  | VV2 · P1164 · P1165 | 0 · 0 · 0 | 0 · 0 · 0 | 0 |
+  | R2 · CH5 (20 × 2 `--comprobar`) | 1,56 · 0,76 | 1,56 · 0,76 | ≥ 1,5 · 0,7–3 |
+
+  **VV1 se queda en 0,02 por semana, por debajo del 0,03 que Roi pidió avisar.** Las visitas casi se triplican (de 37 a 100 en 80 partidas-año, y las que traen charla con tema pasan de 17 a 41), pero siguen siendo raras. Casi todo lo nuevo es cama y convalecencia; los nacimientos de su casa apenas suben, porque hay pocos, no porque duren poco. CH12 no se mueve: las visitas caen en días que ya tenían algo que decidir (la cama de alguien de su casa ya trae «¿cómo estás?» y la ayuda). Vuelve a Roi con la cifra.
+- **Coste (VV4):** `galsim_bench --fundacion --perfil --vida`, 7 pases intercalados con `origin/main` y la máquina compartida: mejor pase 221,8 ns por persona-día en main y 227,3 en la rama, con mucho ruido (de 222 a 283 en main). Lo que añade P1207 cabe en el ruido; la ADR 0041 no cambia.
+- **Huellas:** las de El común y las de oro no cambian. Las de Una vida sí, a propósito (la convalecencia, la cama de ella y `charla.json`). Ninguna prueba fija una huella de Una vida; las de repetición y guardar pasan.
+
+## M2b, paso 0: los criterios como se juega (Antía, 20-12-2026; rama `claude/vida-p1207-m2b`; `conversacion.md` §13.5, P1162)
+
+- `galsim_life_criteria` juega ahora Una vida como `galsim_texto`: con vecinos, conflictos, monte y despensa, y nunca con el mando. Esto vale para `--charla`, para el pase principal (R2 y lo que va detrás) y para los pases del texto (estos ya traían conflictos, monte y despensa; ahora también los vecinos). R1, que es El común, no cambia. `--sin-mundo` es el antes (todo apagado).
+- **El antes de M2b** (con P1207 ya hecho; `--charla` 40 × 2, el pase principal 20 × 2):
+
+  | Criterio | Sin mundo (`--sin-mundo`) | Como se juega | Final (P1160) |
+  |---|---|---|---|
+  | CH2 · p90 · peor | 2,74 · 39,7 % · 53,0 % | 2,75 · 39,2 % · 54,1 % | ≥ 2,7 · ≤ 45 % · ≤ 58 % |
+  | CH4 | 1,64 | 1,66 | 1,7–4 |
+  | CH5 | 0,76 | 0,77 | 0,75–3 |
+  | CH12 (verano, invierno) | 2,19 (2,85; 2,58) | 2,17 (2,79; 2,56) | ≤ 2,2; ≤ 2,8 |
+  | CH12c | 2,62 | 2,59 | sin juzgar |
+  | R2 | 1,56 | 1,56 | ≥ 1,5 |
+  | CH8 | 32 % | 32 % | ≤ 40 % |
+  | QC7 (sucesos de conflicto de su casa contados esa noche) | 77 de 77 | 86 de 86 | todos |
+
+  **Embudo**: casi igual en las dos tandas. El cambio grande es el agotamiento (de 16/16/16 a 69/61/63): las partidas y las noches de vigía cansan. Ninguna fuente de M2b produce todavía, porque sus plantillas no están en `charla.json`. Con el mundo encendido, **CH4 se queda en 1,66, por debajo del 1,7 final**. Lo tiene que subir M2b.

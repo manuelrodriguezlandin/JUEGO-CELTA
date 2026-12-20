@@ -748,7 +748,7 @@ Marca común: [RECONSTRUCCIÓN] causas y quejas (biblia §5.1, §9.3, §9.11); l
 Reglas de §5.8 que cumplen todas: `{persona}` tiene 14 años o más; nada de intimidad, embarazos, niños, muertes, enfermedades graves (mal de pecho, hambre de días) ni quién es hijo de quién. Lo incierto va con «dicen» o «por lo visto».
 
 ### 8a `chisme_habilidad` · `kSkillLevel` que sube
-`{oficio}` = la habilidad en tercera persona: «teje», «hila», «trabaja el barro», «hace cestos», «trabaja la madera», «trabaja el bronce», «cura», «caza», «pesca», «sabe de ganado», «habla bien delante de todos» (Palabra).
+`{oficio}` = la habilidad en tercera persona: «teje», «hila», «trabaja el barro», «hace cestos», «trabaja la madera», «trabaja el bronce», «cura», «caza», «pesca», «sabe de ganado», «habla delante de todos» (Palabra; sin «bien», que ya dicen los textos: Iria, 20-12-2026).
 1. «Dicen que {persona} ya {oficio} mejor que su {pariente_suyo}.» (*solo si ese pariente tiene un nivel menor en la misma habilidad*)
 2. «{persona} {oficio} cada vez mejor. Da gusto ver{lo|la}.»
 3. «{persona} ya {oficio} como pocos en el castro.»
@@ -1334,6 +1334,13 @@ Sustituye al aviso y a la pista del alba (no hay «Vas…» ni «hacer»). La ob
 1. «Ha muerto {persona}, {el|la} pequeñ{o|a} de {madre}.»
 2. «Ha muerto {persona}, {el|la} hij{o|a} de {madre}.»
 
+### `muerte_criatura_propia` · la noticia de la muerte de un menor de 14 cuando quien la oye es su madre, su padre o un hermano (Iria, 20-12-2026; orden fijo: 1 madre o padre y menor de `work_age`, 2 madre o padre y mayor, 3 hermano y menor, 4 hermano y mayor)
+Sale en lugar de `muerte_criatura_parte`. La concordancia va con la criatura. Sin causa ni detalle.
+1. «Ha muerto {persona}, tu pequeñ{o|a}.»
+2. «Ha muerto {persona}, tu hij{o|a}.»
+3. «Ha muerto {persona}, tu herman{o|a} pequeñ{o|a}.»
+4. «Ha muerto {persona}, tu herman{o|a}.»
+
 ## 15. Tras la QA 2 de M2 (`conversacion.md` §12.13; Iria, 19-12-2026)
 
 Las respuestas de P971, P973 y Q2-3 van en su tema (1, 2, 3 y 4, «Respuestas del jugador»); las plantillas 4d, 4e y 4f ganan la marca `de_la_casa` y textos «ajena», y 2a dos textos sin detalle de testigo. Aquí va lo que no es de una plantilla. **Nada de esta sección lo lee aún el generador:** cuando Antía lo programe, pasa a §14 (claves nuevas en `RHYTHM_KEYS`) o al script.
@@ -1541,6 +1548,8 @@ Nunca «la croa»: es palabra de arqueólogo (§12.14).
 Frases para Antía con el formato de §14: cuando las programe, las pasa a §14 y añade cada clave a `RHYTHM_KEYS` (y a `RHYTHM_FIXED` si dice «orden fijo»); aquí el generador no las lee, para que no falle con claves que aún no conoce. Son voz del juego salvo donde se dice quién habla. Mismas reglas de §0. Huecos ya existentes: `{a_donde}`, `{nino}`, `{orden}`, `{persona}`, `{otra_persona}`, `{los_de}`, `{casa}`, `{motivo_obra}`; nuevo: `{motivo_balde}` (abajo).
 
 *(Las 15 claves de arriba se pasaron a §14 el 19-12-2026, rama `claude/vida-qa3-m2b`; Antía.)*
+
+*(`muerte_criatura_propia`, del tablón de Iria del 20-12-2026, se pasó a §14 el 20-12-2026, rama `claude/vida-p1207-m2b`; Antía.)*
 
 ### 19.1 La consulta de P1168: el puerperio y la madre con un lactante
 

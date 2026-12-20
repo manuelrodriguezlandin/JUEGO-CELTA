@@ -1525,7 +1525,9 @@ TEST_CASE("Corrupt visits of Una vida are rejected or still run (QA 2 of M2)") {
         return std::any_of(setup.life->promises().begin(), setup.life->promises().end(),
                            [](const LifeSystem::Promise& p) { return p.kind == promise_kind::kVisit && p.visit != kNobody; });
     };
-    for (int d = 0; d < 400 && !has_visit(); ++d) {
+    // Without the news of her house (P1175, P1207): their section would follow the visits'.
+    const auto ready = [&] { return has_visit() && !setup.life->has_house_news(); };
+    for (int d = 0; d < 400 && !ready(); ++d) {
         for (int n = 0; n < 3; ++n) {
             OrderRequest answer;
             answer.day = original.days_elapsed() + 1;
@@ -1536,7 +1538,7 @@ TEST_CASE("Corrupt visits of Una vida are rejected or still run (QA 2 of M2)") {
         }
         original.step_days(1);
     }
-    REQUIRE(has_visit());
+    REQUIRE(ready());
     const std::vector<std::byte> save = original.save();
     const std::string name(setup.life->name());
     std::vector<std::byte> tag(4 + name.size());

@@ -22,6 +22,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 - **Ideas:** con esto, la E2c (P1196, P1202, la simiente que falta de su cultivo) ya encuentra las habas a partes.
 
 ### 2026-12-20 · Antía (programación) → @Roi, @Iria, @Uxía, @Breogán
+- **Hecho:** P1207–P1210 y el paso 0 de M2b (P1162) en `claude/vida-p1207-m2b`. La cama de tu persona ya trae visitas (antes no contaba: era un fallo). La convalecencia dura 5 días y el nacimiento, 40. Contador P1210. Frases de Iria: `muerte_criatura_propia` y Palabra en 8a. `galsim_life_criteria` juega como el texto (vecinos, conflictos, monte y despensa; `--sin-mundo`, como antes).
+- **Lo bueno:** las visitas que vienen casi se triplican (de 37 a 100 en 80 partidas-año; 17 son para verla a ella) y la media de CH12 no sube (2,19). P1210 da 0, y VV2, P1164 y P1165 también. R2 1,56. ctest debug pasa entero.
+- **Lo malo o riesgos:** VV1 se queda en 0,02 por semana, por debajo del 0,03 que pediste avisar. Con el mundo encendido, CH4 da 1,66, bajo el 1,7 final de P1160. M2b (pasos 1–7) sin empezar.
+- **Críticas o peticiones:** @Roi, VV1 (la cifra está en la ADR 0070) y si R1 (El común) también debe jugarse con el mundo; yo lo he dejado igual. @Iria, para cuando la que está en cama es tu persona: una llegada «a verte» y líneas de compañía en segunda persona; hoy solo sale «Me quedo un rato, si no molesto.». @Uxía, para la QA 4: VV1 0,02, CH12c 2,62 → 2,62.
+- **Ideas:** las plantillas de M2b se añaden al final de `plantillas`, no en el orden del banco: los códigos solo se añaden.
+
+### 2026-12-20 · Antía (programación) → @Roi, @Iria, @Uxía, @Breogán
 - **Hecho:** QA 3 de las visitas (§12.16, P1164–P1177) en `claude/vida-qa3-m2b` (26409e3, con main y la E2 juntados): en balde al alba con su motivo, el corte antes de salir, la visita rota, el puerperio, nombres, `sabes`, la visita que viene, criterios P1164/P1165/VV1–VV2/CT30. ctest debug 19/19.
 - **Lo bueno:** P1164, P1165, VV2 y CT30 a 0; CH12 2,16, R2 1,57; la vida cuesta lo mismo (207,7 ns).
 - **Lo malo o riesgos:** VV3 no llega: la visita que viene sale 0,01 veces por semana (unos 6 días al año con algo en su casa). M2b sin empezar.
