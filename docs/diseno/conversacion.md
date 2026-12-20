@@ -778,6 +778,27 @@ Con 40 semillas × 2 años salen 507 reproches 7e y 491 correcciones del alba; m
 
 **Pregunta para el director:** ninguna. Todo es detalle de M2 y adelantar una parte de M2b que ya estaba en el plan (P1047).
 
+### 12.17 Tras los arreglos de la QA 3: cuatro dudas de Antía (Roi, 20-12-2026; P1207–P1210; sin medir)
+
+Todo es de detalle y provisional (0020 §2); nada cambia el rumbo. Se enseña en la demo de M2 / QA 4.
+
+| N.º | Duda | Regla | Motivo |
+|---|---|---|---|
+| P1207 | VV3 no se cumple (0,01 visitas que vienen por semana; CH12c no baja ni con `visita_viene_prob` 0,5) | **Se amplían los motivos solo con lo que en la vida real trae visitas, y se deja de juzgar VV3.** Motivos nuevos: (a) **la convalecencia**: los `visita_viene_dias_convalecencia` (5) días siguientes a levantarse de cama (catarro en cama, mal de pecho o herida), también si es tu persona; (b) **la recién parida**: el nacimiento vale todo `dias_puerperio` (40) y no solo 14 (`visita_viene_dias_nacimiento` pasa a 40). «Alguien de tu casa en cama» ya incluye a tu persona: si no la cuenta, es un fallo y se arregla. **No** cuentan los catarros sin fiebre: nadie va a ver a quien solo moquea, y la visita perdería sentido. `visita_viene_prob` vuelve a 0,3. VV3 pasa a **sin juzgar** (se enseña CH12c antes y después); se juzga solo que **la media de CH12 no sube** | El cuello de botella son los hechos, y está bien que lo sean: una visita sin motivo sería ruido. Los días vacíos del verano los llenará M2b (las visitas entre casas y su vida propia), no inflar este motivo. Espero VV1 de 0,05–0,15 por semana; si sale por debajo de 0,03 me lo decís y lo miro con la cifra |
+| P1208 | No ofrecer un compromiso cuya tarea la agenda no le dejaría hacer (embarazo avanzado, puerperio, edad) | **Vale.** Es la regla de P1165 y P1168 llevada a su raíz: una sola comprobación (la de la agenda) decide qué se ofrece. En su lugar sale la respuesta sin compromiso («Cuando pueda, iré.» o la que toque) | Ofrecer lo que el cuerpo no deja es lo mismo que el alba que dice «vas» y no vas |
+| P1209 | La velada de una visita llega durante `esperar` | **Bien:** el tiempo para antes de salir, como en `seguir` (P1166). Para **una vez** por visita | Decidir si vas es la única decisión de la visita; ninguna tecla de avanzar puede saltársela |
+| P1210 | Compromisos imposibles por otras razones, anulados sin línea | **Se quedan así**, con un contador en los criterios (`P1210`, anulados sin línea por motivo, 40 × 2): sin juzgar si ≤ 2; por encima, aviso y me lo pasáis con el motivo | Muy raro: escribir líneas para casos que no se ven no merece la pena, pero hay que saber si dejan de ser raros |
+
+**Encargo para Antía** (misma rama de la QA 3 o la siguiente; medir con 40 × 2 `--charla` y R1–R2 con 20 × 2 `--comprobar`):
+1. P1207: motivos de convalecencia y puerperio en P1175 (`visita_viene_dias_convalecencia` 5 nuevo y `visita_viene_dias_nacimiento` 40, en `vida.json` y el validador); comprobar que tu persona en cama cuenta; `visita_viene_prob` a 0,3; VV3 sin juzgar salvo «CH12 media no sube». La llegada de la convalecencia usa «a ver a {persona}» (frase de Iria si quiere una propia: «a ver cómo sigue {persona}»).
+2. P1208 y P1209: ya hechos; dejarlos en ADR 0070 con su número.
+3. P1210: el contador en los criterios.
+4. Cifras de VV1 y CH12c (antes y después) en ADR 0070 y a Uxía para la QA 4.
+
+**Para Iria:** si la convalecencia y la visita a la recién parida durante 40 días tienen base o algo en contra (misma [RECONSTRUCCIÓN] que P1046), y la llegada «a ver cómo sigue {persona}».
+
+**Pregunta para el director:** ninguna.
+
 ## 13. Umbrales de las condiciones (Roi, 18-12-2026; P785–P792)
 
 **Estado de cada una:** **hay** (el dato existe hoy en el núcleo), **nuevo en M2** (lo crea M2 en la vida), **derivado** (falta un dato derivado pequeño en otro sistema, §12.3), **sin dato aún** (mientras tanto, la condición es siempre falsa; el validador la acepta y sus textos no salen). Cifras en `charla.json` con el nombre que va entre paréntesis.
