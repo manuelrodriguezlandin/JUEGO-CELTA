@@ -99,7 +99,7 @@ private:
 };
 
 }  // namespace
-namespace galsim { int talk_criteria(int seeds, int years, const std::string& data_dir, bool check, bool rhythm, bool visitors); }
+namespace galsim { int talk_criteria(int seeds, int years, const std::string& data_dir, bool check, bool rhythm, bool visitors, bool played); }
 namespace {
 
 void lead_someone(World& world, const LifeSystem& life) {
@@ -263,6 +263,9 @@ int main(int argc, char** argv) {
     bool rhythm = true;
     bool visitors = true;
     bool neighbours = false;  // --vecinos: UV1 (ADR 0063 §20.8)
+    // P1162 (§13.5 paso 0): Una vida as galsim_texto plays it (neighbours, conflicts, mountain and
+    // larder on; never the command); --sin-mundo, as before (all of them off).
+    bool played = true;
     std::string data_dir = GALSIM_DATA_DIR;
     for (int i = 1; i < argc; ++i) {
         if (std::strcmp(argv[i], "--comprobar") == 0) {
@@ -277,6 +280,8 @@ int main(int argc, char** argv) {
             neighbours = true;
         } else if (std::strcmp(argv[i], "--sin-ritmo") == 0) {
             rhythm = false;  // --charla without P948 and P949 (the before of §12.9)
+        } else if (std::strcmp(argv[i], "--sin-mundo") == 0) {
+            played = false;  // Una vida without neighbours, conflicts, mountain nor larder (the before of P1162)
         } else if (std::strcmp(argv[i], "--sin-visitas") == 0) {
             visitors = false;  // --charla without P1175 (the before of VV3)
         } else if (std::strcmp(argv[i], "--semillas") == 0 && i + 1 < argc) {
@@ -286,12 +291,12 @@ int main(int argc, char** argv) {
         } else if (std::strcmp(argv[i], "--datos") == 0 && i + 1 < argc) {
             data_dir = argv[++i];
         } else {
-            std::fprintf(stderr, "Uso: galsim_life_criteria [--semillas N] [--anios N] [--comprobar] [--ayuda] [--texto] [--charla [--sin-ritmo] [--sin-visitas]] [--vecinos] [--datos DIR]\n");
+            std::fprintf(stderr, "Uso: galsim_life_criteria [--semillas N] [--anios N] [--comprobar] [--ayuda] [--texto] [--charla [--sin-ritmo] [--sin-visitas]] [--sin-mundo] [--vecinos] [--datos DIR]\n");
             return 2;
         }
     }
     if (seeds < 1 || years < 1) return 2;
-    if (talk) return galsim::talk_criteria(seeds, years, data_dir, check, rhythm, visitors);  // M2 (conversacion.md §12.5)
+    if (talk) return galsim::talk_criteria(seeds, years, data_dir, check, rhythm, visitors, played);  // M2 (conversacion.md §12.5)
     if (neighbours) return run_uv1(seeds, years, data_dir, check);
 
     // ---- R1: El común.
@@ -367,6 +372,12 @@ int main(int argc, char** argv) {
     int chat_days = 3;
     FoundingOptions options;
     options.mode = play_mode::kLife;
+    if (played) {
+        options.neighbours = true;
+        options.conflicts = true;
+        options.mountain = true;
+        options.larder = true;
+    }
     for (int seed = 1; seed <= seeds; ++seed) {
         FoundingSetup s = create_founding(static_cast<std::uint64_t>(seed), from_bce(300), data_dir, options);
         if (!s) {
@@ -633,6 +644,7 @@ int main(int argc, char** argv) {
             o.seed = static_cast<std::uint64_t>(seed);
             o.data_dir = data_dir;
             o.founding.mode = play_mode::kLife;
+            o.founding.neighbours = played;  // P1162: as galsim_texto (GameOptions has the rest on)
             std::string error;
             std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
             if (game == nullptr) {
@@ -672,6 +684,7 @@ int main(int argc, char** argv) {
             o.seed = static_cast<std::uint64_t>(seed);
             o.data_dir = data_dir;
             o.founding.mode = play_mode::kLife;
+            o.founding.neighbours = played;  // P1162: as galsim_texto (GameOptions has the rest on)
             std::string error;
             std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
             if (game == nullptr) {
@@ -750,6 +763,7 @@ int main(int argc, char** argv) {
         o.seed = static_cast<std::uint64_t>(seed);
         o.data_dir = data_dir;
         o.founding.mode = play_mode::kLife;
+        o.founding.neighbours = played;  // P1162: as galsim_texto (GameOptions has the rest on)
         std::string error;
         std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
         if (game == nullptr) {

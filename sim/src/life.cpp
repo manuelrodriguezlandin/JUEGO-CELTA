@@ -78,6 +78,7 @@ constexpr ParamSlot kLifeParameters[] = {
     {"visita_viene_semana_max", "visitas", &LP::visitor_week_max, nullptr, -1, Fixed::lit(0), Fixed::lit(7)},
     {"visita_viene_confianza", "confianza", &LP::visitor_trust, nullptr, -1, Fixed::lit(0), Fixed::lit(100)},
     {"visita_viene_dias_nacimiento", "dias", &LP::visitor_birth_days, nullptr, -1, Fixed::lit(0), Fixed::lit(60)},
+    {"visita_viene_dias_convalecencia", "dias", &LP::visitor_convalescence_days, nullptr, -1, Fixed::lit(0), Fixed::lit(30)},
 };
 constexpr std::string_view kHelpList = "ayuda_actividades";
 
@@ -323,6 +324,7 @@ void LifeSystem::take_outlook(const World& world, std::int64_t for_day) {
         outlook_.chest = n->health == needs_code::kChest;
         outlook_.worn_out = n->evening_level < needs_->data().params.level_very;
     }
+    outlook_.in_bed = needs_ != nullptr && needs_->bedridden(led_);
     const std::span<const Event> events = world.events().events();
     for (std::size_t i = events.size(); i > 0; --i) {
         const Event& e = events[i - 1];
@@ -1130,6 +1132,7 @@ std::uint64_t LifeSystem::state_hash() const noexcept {
         h = hash_mix(hash_mix(hash_mix(h, static_cast<std::uint64_t>(g.day)), std::uint64_t{g.about}), static_cast<std::uint64_t>(g.value));
     }
     if (outlook_.chest) h = hash_mix(h, std::uint64_t{0xC4E57});  // P1164
+    if (outlook_.in_bed) h = hash_mix(h, std::uint64_t{0xBED});    // P1207
     for (const HouseNews& n : news_) {  // P1175
         for (const std::uint64_t v : {static_cast<std::uint64_t>(n.day), static_cast<std::uint64_t>(n.until), std::uint64_t{n.why},
                                       std::uint64_t{n.about}, std::uint64_t{n.came.size()}}) {
@@ -1163,7 +1166,7 @@ void LifeSystem::save(Writer& out) const {
         out.i64(r.since);
     }
     out.u8(static_cast<std::uint8_t>((outlook_.ill ? 1U : 0U) | (outlook_.recent ? 2U : 0U) | (outlook_.worn_out ? 4U : 0U) |
-                                     (outlook_.chest ? 8U : 0U)));
+                                     (outlook_.chest ? 8U : 0U) | (outlook_.in_bed ? 16U : 0U)));
     out.u32(outlook_.house);
     out.u32(static_cast<std::uint32_t>(outlook_.bedridden.size()));
     for (const PersonId id : outlook_.bedridden) out.u32(id);
@@ -1311,9 +1314,10 @@ bool LifeSystem::load(Reader& in) {
     outlook.recent = (flags & 2U) != 0;
     outlook.worn_out = (flags & 4U) != 0;
     outlook.chest = (flags & 8U) != 0;
+    outlook.in_bed = (flags & 16U) != 0;
     outlook.house = in.u32();
     const std::uint32_t count = in.u32();
-    if (!in.ok() || mode != play_mode::kLife || castro == kNoSettlement || flags > 15 || count > 4096 ||
+    if (!in.ok() || mode != play_mode::kLife || castro == kNoSettlement || flags > 31 || count > 4096 ||
         count * 4ULL > in.remaining()) {
         return false;
     }
@@ -1449,7 +1453,7 @@ bool LifeSystem::load(Reader& in) {
                 h.why = in.u8();
                 h.about = in.u32();
                 const std::uint32_t came = in.u32();
-                if (!count_ok(came, 256, 4) || h.why == 0 || h.why > 3) return false;
+                if (!count_ok(came, 256, 4) || h.why == 0 || h.why > visitor_why::kLast) return false;
                 for (std::uint32_t c = 0; c < came; ++c) h.came.push_back(in.u32());
                 news_.push_back(std::move(h));
             }
