@@ -67,7 +67,8 @@
 //        P1151 is one definition with the text, TextGame::night_by_chat)
 //   CB3  who must not speak: 7h-7l about the led person; 10e/10f/10i by its house; 8g before the 8th day or by
 //        the dead's or the receiving house; 10d after a mortal wound; 2g of a mortal wound: 0 each
-//   CB4  disputes A and B of other houses she gets to know within their validity: 40-80 %
+//   CB4  disputes A and B of other houses she gets to know within their validity: 60-95 % (P1238); CB4b the
+//        days from the event until she hears of it, median 2-7 (not judged until the QA)
 //   CB5  complaints inside and disputes (7 of a 67, 10, 2g) among the chats with a topic: 2-8 %
 //   CB6  replies to «¿de parte de quién?»: lado_propio, with a side, sin_lado (not judged)
 
@@ -126,6 +127,8 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
     std::array<std::int64_t, 5> cb3{};
     std::array<std::int64_t, 3> cb6{};  // own side, with a side, none
     std::int64_t cb4_all = 0, cb4_known = 0;
+    std::array<std::int64_t, 3> herd8g{};  // P1240: 73 to kin, to the castro, of a dead of the castro
+    std::vector<std::int64_t> cb4b_days;  // P1238: days from the event to the day she hears of it
     std::vector<TalkTemplate> templates_seen;  // the templates (the same data every seed)
     std::int64_t talks = 0, topic_talks = 0, days = 0, unexpected = 0, requests = 0, kept = 0, closed = 0;
     std::int64_t ch3_matter = 0, ct9 = 0, ct14 = 0, weeks = 0, topics_week_sum = 0;
@@ -221,7 +224,7 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
         std::vector<std::int64_t> visitor_days;                                       // VV2: days a visit came
         std::map<PersonId, std::int64_t> last_bed;                                    // VV2 (P1207): last day in bed at dawn
         std::map<std::uint32_t, std::int64_t> cb4_open;                               // CB4: disputes of other houses (id -> day)
-        std::set<std::uint32_t> cb4_heard;
+        std::map<std::uint32_t, std::int64_t> cb4_heard;  // id -> the day she first heard of it (CB4b)
         std::map<std::tuple<std::int64_t, std::uint64_t, std::uint64_t>, std::uint32_t> cb4_of67;  // (day, offended, pointed) -> id
         std::size_t needs_index = w.system_count();
         for (std::size_t i = 0; i < w.system_count(); ++i) {
@@ -317,6 +320,15 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
             ++days;
             // CB4: the disputes of the day between other houses (A) or a neighbour and another house (B).
             for (const Event& e : w.events().between(today - 1, today - 1)) {
+                // P1240: the funnel of 8g, from its events (73 to kin, to the castro; with heads; the dead of the castro).
+                if (e.kind == event_kind::kHerdInherited) {
+                    const std::uint8_t how = herd_value::how(e.value);
+                    const Person* dead = e.subject >= 1 && e.subject <= w.people().all().size() ? &w.people().all()[e.subject - 1] : nullptr;
+                    if (how == herd_value::kToKin || how == herd_value::kToCastro) {
+                        ++herd8g[how == herd_value::kToKin ? 0 : 1];
+                        if (dead != nullptr && dead->home == life.castro()) ++herd8g[2];
+                    }
+                }
                 if (e.kind != event_kind::kConflictOpened) continue;
                 const auto v = static_cast<std::uint64_t>(e.value);
                 const auto cause = static_cast<std::uint8_t>((v >> 32) & 0xFF);
@@ -482,16 +494,16 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
                         }
                     }
                     if (src == talk_source::kWounded && chase_code::wound_phase_of(l.fact.value) != chase_code::kPhaseWound) ++cb3[4];
-                    if (l.topic == talk_topic::kDispute && l.answer == 1) {
+                    if (l.topic == talk_topic::kDispute && l.answer == 1 && talk.templates[l.tmpl].id != "robo_vecinos") {  // P1239: not 10h
                         if (life.talk_holds(w, talk_condition_code("lado_propio"), l)) ++cb6[0];
                         else if (life.talk_holds(w, talk_condition_code("sin_lado"), l)) ++cb6[2];
                         else ++cb6[1];
                     }
                     // CB4: known while open (10a, or the complaint of the same day: one fact, P1152), not by its end.
-                    if (src == talk_source::kDisputeOpen) cb4_heard.insert(conflict_value::id_of(l.fact.value));
+                    if (src == talk_source::kDisputeOpen) cb4_heard.emplace(conflict_value::id_of(l.fact.value), today);
                     if (src == talk_source::kWhatHappened) {
                         const auto it = cb4_of67.find({l.fact.day, l.fact.house, l.fact.other});
-                        if (it != cb4_of67.end()) cb4_heard.insert(it->second);
+                        if (it != cb4_of67.end()) cb4_heard.emplace(it->second, today);
                     }
                 }
                 requests += l.topic == talk_topic::kRequest ? 1 : 0;
@@ -894,7 +906,10 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
         for (const auto& [id, day] : cb4_open) {
             if (day + talk.topics[talk_topic::kDispute].validity_days > w.days_elapsed()) continue;
             ++cb4_all;
-            cb4_known += cb4_heard.count(id) != 0 ? 1 : 0;
+            if (const auto it = cb4_heard.find(id); it != cb4_heard.end()) {
+                ++cb4_known;
+                cb4b_days.push_back(it->second - day);  // CB4b (P1238)
+            }
         }
         // Character of the castro's people (CT13).
         for (const PersonId id : w.people().living()) {
@@ -922,6 +937,8 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
     std::printf("\nPlantillas:");
     for (const auto& [k, n] : by_template) std::printf(" %s:%lld", k.c_str(), static_cast<long long>(n));
     std::printf("\nSegundas voces (P925): %lld", static_cast<long long>(seconds));
+    std::printf("\n8g (P1240): sucesos 73 a un pariente %lld, al castro %lld; de un muerto del castro %lld (el hecho herencia_ganado, en el embudo)",
+                static_cast<long long>(herd8g[0]), static_cast<long long>(herd8g[1]), static_cast<long long>(herd8g[2]));
     std::printf("\nEmbudo por fuente (hechos creados / con quien podía contarlo / contados):");
     for (std::size_t k = 0; k < talk_source::kSources; ++k) {
         if (funnel_created[k] == 0 && funnel_told[k] == 0) continue;
@@ -1145,9 +1162,17 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
                 " 10d tras una herida mortal %lld, 2g de una herida mortal %lld (0 cada uno) %s\n",
                 static_cast<long long>(cb3[0]), static_cast<long long>(cb3[1]), static_cast<long long>(cb3[2]), static_cast<long long>(cb3[3]),
                 static_cast<long long>(cb3[4]), cb3_sum == 0 ? "CUMPLE" : "NO CUMPLE");
-    const bool cb4_ok = cb4_all == 0 || (cb4 >= 40 && cb4 <= 80);
-    std::printf("CB4 pleitos de otras casas que llega a saber en su vigencia: %.0f %% de %lld (40-80) %s\n", cb4, static_cast<long long>(cb4_all),
+    // P1238 (§12.20): 60-95 %; CB4b, the days until she hears of it (median 2-7), not judged yet.
+    const bool cb4_ok = cb4_all == 0 || (cb4 >= 60 && cb4 <= 95);
+    std::printf("CB4 pleitos de otras casas que llega a saber en su vigencia: %.0f %% de %lld (60-95, P1238) %s\n", cb4, static_cast<long long>(cb4_all),
                 cb4_ok ? "CUMPLE" : "NO CUMPLE");
+    std::sort(cb4b_days.begin(), cb4b_days.end());
+    const auto quantile = [&](std::size_t num, std::size_t den) {
+        return cb4b_days.empty() ? 0LL : static_cast<long long>(cb4b_days[(cb4b_days.size() - 1) * num / den]);
+    };
+    std::printf("CB4b días desde el suceso hasta que se entera: mediana %lld (cuartiles %lld y %lld; el mismo día %lld de %zu) (2-7, sin juzgar hasta la QA)\n",
+                quantile(1, 2), quantile(1, 4), quantile(3, 4),
+                static_cast<long long>(std::count(cb4b_days.begin(), cb4b_days.end(), 0)), cb4b_days.size());
     const bool cb5_ok = cb5_pct >= 2 && cb5_pct <= 8;
     std::printf("CB5 quejas de dentro y pleitos (7 de un 67, 10 y 2g) entre las charlas con tema: %.1f %% (2-8) %s\n", cb5_pct, cb5_ok ? "CUMPLE" : "NO CUMPLE");
     std::printf("CB6 réplicas a «¿de parte de quién?»: de una de las dos casas %lld, con lado %lld, sin lado %lld (sin juzgar)\n",

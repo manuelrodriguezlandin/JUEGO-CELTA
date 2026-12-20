@@ -627,6 +627,13 @@ private:
     mutable Stats stats_;  // TP1 counts in the const words of a chat
     mutable PersonId speaker_ = kNobody;   // TP1: who says the chat being filled (said_name speaks from them)
     mutable PersonId listener_ = kNobody;  // TP1: ... and who hears it
+    // P1239: the last reply to 10h (its day, who said the chat, which one), never twice in a row (not saved).
+    struct TheftReply {
+        std::int64_t day = -1;
+        PersonId who = kNobody;
+        std::size_t index = static_cast<std::size_t>(-1);
+    };
+    mutable TheftReply theft_reply_;
     std::vector<PartySeen> parties_;  // derived (note_parties): not saved
 };
 

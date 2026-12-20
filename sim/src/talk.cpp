@@ -324,7 +324,8 @@ TalkLoadResult talk_from_json(const json::Value& document, const AgendaData& age
                     {"coletilla_dote", &r.dowry_tag, 4},
                     {"pista_velada_ocupada", &r.evening_taken_hint, 2}, {"pista_velada_asamblea", &r.evening_assembly_hint, 1},
                     {"alba_en_balde_asamblea", &r.dawn_assembly, 2}, {"muerte_criatura_cuenta_propia", &r.child_death_told_own, 2},
-                    {"nacimiento_propio", &r.birth_own, 2},         {"respuesta_misma_casa", &r.same_house_answer, 0}};
+                    {"nacimiento_propio", &r.birth_own, 2},         {"respuesta_misma_casa", &r.same_house_answer, 0},
+                    {"respuesta_robo_vecinos", &r.theft_answers, 2}, {"robo_vecino_replica", &r.theft_replies, 0}};
         for (const auto& m : more) {
             if (!list(m.key, *m.into)) return fail("ritmo: each list must be an array of non-empty strings");
             if (m.size != 0 && !m.into->empty() && m.into->size() != m.size) {

@@ -3,9 +3,9 @@
 // answers, the replies, and what the led person knows and has promised.
 
 #include <algorithm>
+#include <array>
 #include <cstdio>
 #include <cstdlib>
-#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -18,6 +18,7 @@
 
 #include "galsim/agenda.hpp"
 #include "galsim/calendar.hpp"
+#include "galsim/conflicts.hpp"
 #include "galsim/construction.hpp"
 #include "galsim/event_kinds.hpp"
 #include "galsim/food.hpp"
@@ -463,6 +464,10 @@ std::string TextGame::talk_answer_words(const LifeSystem::TalkLine& line, std::s
         const std::size_t turn = static_cast<std::size_t>(w.days_elapsed()) + line.who;
         return talk.rhythm.same_house_answer[turn % talk.rhythm.same_house_answer.size()];
     };
+    // P1239 (§12.20): 10h, a theft between neighbours, has its own two answers.
+    if (line.topic == talk_topic::kDispute && talk.templates[line.tmpl].id == "robo_vecinos" && talk.rhythm.theft_answers.size() == 2) {
+        return answer < 2 ? talk.rhythm.theft_answers[answer] : std::string();
+    }
     std::size_t pick = 0;
     const auto holds = [&](std::string_view c) { return life->talk_holds(w, talk_condition_code(c), line); };
     // P951: an offer to her own house is not a promise («Mañana os ayudo» would say one).
@@ -655,6 +660,24 @@ std::string TextGame::talk_reply(const LifeSystem::TalkLine& line, std::size_t a
     if (life == nullptr || !life->data().talk || answer >= 3 || line.fact.with_you) return {};
     const TalkAnswer& a = life->data().talk->topics[line.topic].answers[answer];
     const World& w = copy_ != nullptr ? *copy_ : world_;
+    // P1239 (Iria, 20-12-2026): the reply to «¿Y si vienen a por lo nuestro?», drawn with the TALK
+    // stream and never the one said last (the same chat always gets the same reply); «Allá ellos.», none.
+    if (const TalkData& talk = *life->data().talk; line.topic == talk_topic::kDispute && talk.templates[line.tmpl].id == "robo_vecinos" &&
+                                                   talk.rhythm.theft_answers.size() == 2) {
+        const std::vector<std::string>& replies = talk.rhythm.theft_replies;
+        if (answer != 0 || replies.empty()) return {};
+        const std::int64_t day = w.days_elapsed();
+        if (theft_reply_.day != day || theft_reply_.who != line.who) {
+            constexpr std::uint64_t kTheftReplyPurpose = 12;  // TALK purposes 0-4, 8 and 11 are the core's
+            Rng rng = w.stream(talk_stream_key(kTheftReplyPurpose, line.who, day));
+            const auto n = static_cast<std::int64_t>(replies.size());
+            const bool avoid = theft_reply_.index < replies.size() && n > 1;
+            auto pick = static_cast<std::size_t>(rng.uniform_int(0, avoid ? n - 2 : n - 1));
+            if (avoid && pick >= theft_reply_.index) ++pick;
+            theft_reply_ = {day, line.who, pick};
+        }
+        return replies[theft_reply_.index];
+    }
     // Q2-3: «¿Y nosotros? ¿Llegaremos…?» to her own house has its own replies, listed after the
     // others in the bank: then the last one that holds.
     // Iria (§18.1-4): the replies of the work said of another house go after the others too, with
@@ -867,6 +890,15 @@ std::string TextGame::talk_words(const LifeSystem::TalkLine& line, std::size_t n
             const PersonId head = house_head(about);
             out += ", de " + plain_name(about) + " [" + std::to_string(about) + "]" +
                    (head != kNobody ? ", casa de " + plain_name(head) + " [" + std::to_string(head) + "]" : std::string(", sin casa"));
+        }
+        // P1241 (§12.20): where the chat comes from: the fact's source (the event that made it), its
+        // day and, for a dispute, the conflict (the same number as in the parte of El común).
+        if (line.fact.source < talk_source::kSources) {
+            out += ", origen " + std::string(kTalkSourceNames[line.fact.source]) + " del " +
+                   format_date_es(date_from_days(w.config().start_year, line.fact.day));
+            if (line.fact.source == talk_source::kDisputeOpen || line.fact.source == talk_source::kDisputeClosed) {
+                out += " (conflicto " + std::to_string(conflict_value::id_of(line.fact.value)) + ")";
+            }
         }
         out += "]";
     }

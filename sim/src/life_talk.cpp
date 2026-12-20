@@ -1881,6 +1881,8 @@ bool LifeSystem::answer_open(const World& world, const TalkLine& line, std::uint
     if (line.topic == talk_topic::kLifeEvent && answer == 3 && line.fact.source == talk_source::kBirth && line.who == line.fact.other) {
         return false;
     }
+    // P1239: 10h (a theft between neighbours) has two answers only: «¿Y si vienen…?» and «Allá ellos.».
+    if (line.topic == talk_topic::kDispute && answer == 3 && line.tmpl == tmpl_code("robo_vecinos")) return false;
     // P1220: a promise that is not going out (a load, wood, minding) for a slot of tomorrow already
     // promised is not offered (it could never be done); going out, «Cuando pueda, iré.» (answer_soon).
     if (const std::optional<Promise> pr = promise_for(world, line, answer);
@@ -1941,7 +1943,10 @@ void LifeSystem::settle_talks(World& world) {
         }
         if (answer != 0 && !answer_open(world, line, answer)) answer = 0;  // Q2-3, P1165: an answer she was not offered
         const bool said = answer != 0;
-        const std::uint8_t default_answer = static_cast<std::uint8_t>((line.fact.with_you ? topic.with_you_default : topic.default_answer) + 1);
+        // P1239: 10h's default is «Allá ellos.» (its answer 2).
+        const bool theft_news = line.topic == talk_topic::kDispute && line.tmpl == tmpl_code("robo_vecinos");
+        const std::uint8_t default_answer =
+            theft_news ? std::uint8_t{2} : static_cast<std::uint8_t>((line.fact.with_you ? topic.with_you_default : topic.default_answer) + 1);
         if (!said) answer = default_answer;
         line.answer = said ? answer : 0;
         const std::uint8_t told = answer;  // what she said (the record)
@@ -2034,6 +2039,11 @@ void LifeSystem::settle_talks(World& world) {
                 }
                 break;
             case talk_topic::kDispute: {
+                // P1239: 10h leaves nothing but the news (no side, no trust).
+                if (theft_news) {
+                    knows();
+                    break;
+                }
                 // P1156: 1 she knows the side of the speaker's house; 2 trust +1 if that house is a party.
                 const bool party = same_house(line.who, line.fact.house) || same_house(line.who, line.fact.other);
                 if (answer == 1) {

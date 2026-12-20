@@ -301,6 +301,9 @@ struct TalkRhythm {
     std::vector<std::string> child_death_told_own;   // P1225 a, fixed 2: the family tells its child's death (1 a parent, 2 a sibling)
     std::vector<std::string> birth_own;              // P1225 (Q4-8), fixed 2: the mother or the father tell their birth
     std::vector<std::string> same_house_answer;      // Q4-8: «Pasaré por su casa» said to that house (drawn)
+    // M2b (§12.20, P1239): 10h, a theft between neighbours, has its own two answers (Roi) and replies (Iria).
+    std::vector<std::string> theft_answers;          // fixed 2: 1 «¿Y si vienen a por lo nuestro?», 2 «Allá ellos.» (default)
+    std::vector<std::string> theft_replies;          // the reply to the 1 (drawn with TALK, never the last one again)
 };
 
 struct TalkData {

@@ -556,6 +556,16 @@
    "Pasaré a veros.",
    "Iré a veros esta noche."
   ],
+  "respuesta_robo_vecinos": [
+   "¿Y si vienen a por lo nuestro?",
+   "Allá ellos."
+  ],
+  "robo_vecino_replica": [
+   "Por eso digo.",
+   "Habrá que mirar el ganado de noche.",
+   "Los que roban no van lejos a buscar.",
+   "Que no nos encuentren durmiendo."
+  ],
   "coletilla_dote": [
    "{Él|Ella} se lleva {ganado_dote} de los suyos.",
    "Y no va con las manos vacías: lleva {ganado_dote}.",

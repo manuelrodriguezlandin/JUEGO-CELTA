@@ -1384,6 +1384,17 @@ Sin respuesta «¿Qué ha pasado?». La concordancia de `{o|a}` va con la criatu
 1. «Pasaré a veros.»
 2. «Iré a veros esta noche.»
 
+### `respuesta_robo_vecinos` · P1239 (Roi, §12.20): las dos respuestas de 10h, un robo entre vecinos (orden fijo: 1 la pregunta, 2 por defecto)
+Sustituyen a las tres del tema 10 («¿de parte de quién?» y «que lo arreglen entre parientes» no casan con dos castros de fuera). Ninguna deja nada.
+1. «¿Y si vienen a por lo nuestro?»
+2. «Allá ellos.»
+
+### `robo_vecino_replica` · P1239: la réplica a «¿Y si vienen a por lo nuestro?» (Iria, 20-12-2026; se sortea con TALK, sin repetir la última)
+1. «Por eso digo.»
+2. «Habrá que mirar el ganado de noche.»
+3. «Los que roban no van lejos a buscar.»
+4. «Que no nos encuentren durmiendo.»
+
 ## 15. Tras la QA 2 de M2 (`conversacion.md` §12.13; Iria, 19-12-2026)
 
 Las respuestas de P971, P973 y Q2-3 van en su tema (1, 2, 3 y 4, «Respuestas del jugador»); las plantillas 4d, 4e y 4f ganan la marca `de_la_casa` y textos «ajena», y 2a dos textos sin detalle de testigo. Aquí va lo que no es de una plantilla. **Nada de esta sección lo lee aún el generador:** cuando Antía lo programe, pasa a §14 (claves nuevas en `RHYTHM_KEYS`) o al script.
