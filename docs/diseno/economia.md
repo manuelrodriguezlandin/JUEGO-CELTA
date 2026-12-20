@@ -1359,3 +1359,16 @@ De los ~18 500 días de hambre de las casas con lazo en años normales (con la a
 3. Medir 100 × 10 y 200 × 4 con y sin ayuda. **Se enciende en el núcleo** cuando cumplan E-M4a, E-M4a0, E-M4a2, E-M4b, E-M4c, E-M15, E-M16 y E-M21; las huellas cambian a propósito ese día.
 
 **Cifras que espero:** las de la columna «Rojo basta» de P1247 (medidas con el parámetro, sin la línea de P1251, que no cambia lo que pasa); E-M21, sin medir.
+
+### 16.21 Respuesta de Roi a las dudas de la E2c-5: «trabajo», la deuda pagada y Una vida (20-12-2026; ADR 0079; P1266–P1269; provisionales, 0020 §2; sin medir)
+
+**P1266 · La causa «trabajo» no se infla: su 10–15 % se juzga cuando existan las deudas de jornadas.** El 10–15 % de `conflictos.md` §4.1 es un reparto del estudio sin fuente antigua, y casi todo él son deudas de trabajo (*roga* y jornadas sin devolver), que aún no están en el juego. Subir a mano los conflictos de turnos de zona para llegar al objetivo daría peleas por un turno que el jugador no entiende ni puede evitar: ruido, no un dilema. Por eso:
+- E-M20 se juzga con su primera mitad (deudas ≤ 1 cada 5 años por castro en años normales); la segunda pasa a «la causa trabajo no baja respecto a sin ayuda» (0,0 % → 0,7 %, cumple).
+- En CF2, «trabajo» de A se enseña sin juzgar hasta que entre la *roga* (C2); entonces vuelve el 10–15 %.
+- **Sí, un diagnóstico (sin juzgar):** en el informe de `galsim_conflict_criteria`, cuántas estaciones de turnos y cuántas obras comunes hubo en las que una casa quedó por debajo del umbral, y cuántas de esas abrieron conflicto. Si las ocasiones existen y no disparan, es un fallo del disparador y se arregla; si no hay ocasiones, es lo esperado.
+
+**P1267 · Si se paga el conflicto por deuda, la deuda queda saldada.** Para quien juega, un pleito por una deuda que se cierra pagando y la deuda sigue viva es un doble castigo que no se entiende. La regla: en el conflicto por deuda vencida, **lo que se paga es la deuda** (sus kcal, en vez de la compensación de §5.5), suceso 92 `kRepaid` «tarde» y fin de la deuda; si no llega a todo, paga lo que tiene y el resto se perdona (94, motivo «no pudo»), porque el pleito ya se cerró. Si el desenlace es el perdón, suceso 94 «perdonada por quien dio». Se mide que E-M20 siga cumpliendo con el cambio.
+
+**P1268 · Una vida: la causa 2 deja de ser solo «turnos de zona».** Con P1073 la causa 2 tiene dos orígenes, y una charla sobre turnos cuando el pleito es por comida prestada no casa. Antía guarda en el conflicto el origen (turnos, obra o deuda) y `life_talk.cpp` elige las frases por él; las de deuda («Les dimos de comer en invierno y no han devuelto nada…») van al banco de `conversacion-frases.md` (2–3 por caso, Roi las redacta y @Iria las revisa); mientras no estén, el origen «deuda» usa las genéricas del tema 10 (pleito), nunca las de turnos.
+
+**P1269 · Orden para Antía.** P1267 y P1268 (el origen en el conflicto; el banco de frases, aparte). El diagnóstico de P1266 en el informe. Nada de esto bloquea integrar `claude/economia-e2c5`.
