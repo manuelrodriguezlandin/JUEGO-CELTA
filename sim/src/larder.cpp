@@ -285,6 +285,14 @@ std::int64_t ceil_one_digit(std::int64_t value) noexcept {
     return (value + unit - 1) / unit * unit;
 }
 
+std::uint8_t hint(std::uint8_t shown, std::uint8_t plain) noexcept {
+    if (shown == kRed && plain != kRed && plain != kNoColour) return 1;
+    if (shown == kAmber && plain == kGreen) return 2;
+    return 0;
+}
+
+const char* hint_text(std::uint8_t h) noexcept { return h == 1 ? " (aún justo)" : h == 2 ? " (aún al margen)" : ""; }
+
 Range see_range(const LarderData& data, std::size_t step, std::int64_t lo, std::int64_t hi, std::int32_t trust) noexcept {
     Range r;
     const LarderStep& s = data.steps[step];

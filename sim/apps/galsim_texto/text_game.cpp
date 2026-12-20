@@ -1009,6 +1009,15 @@ void TextGame::report(std::ostream& out) {
                     if (!seen) lines.push_back(when + line);
                 }
                 break;
+            case event_kind::kSownLess: {
+                // P1231 (Iria): without cutting the time.
+                static constexpr const char* kSownCrop[food_code::kCrops] = {"escanda", "cebada", "mijo", "panizo", "habas"};
+                const std::span<const Person> all = world_.people().all();
+                if (e.subject < 1 || e.subject > all.size() || all[e.subject - 1].home != castro_ || e.object >= food_code::kCrops) break;
+                lines.push_back(when + "la casa de " + plain_name(e.subject) + " sembró menos " + kSownCrop[e.object] +
+                                ": no le quedaba simiente.");
+                break;
+            }
             case event_kind::kFoodHelp:
                 lines.push_back(when + "la casa de " + plain_name(e.subject) + " ayuda con comida a la de " +
                                 plain_name(e.object) + ", que se había quedado sin nada.");

@@ -331,8 +331,19 @@ inline constexpr std::uint32_t kSoilLoss = 85;
 // kMostClosed, mountain_code::kWarnWind or kWarnLate). Cuts the time in El común.
 inline constexpr std::uint32_t kBurnWarning = 86;
 inline constexpr std::uint32_t kLastMountainEvent = 89;
-// 90-99: E2 of the economy (ADR 0079; economia.md §16.7): loans and debts
-// (90-94, with E2c-2) and:
+// 90-99: E2 of the economy (ADR 0079; economia.md §16.7): loans and debts.
+// Values with loan_value (food.hpp). Houses are their lowest member that day.
+// kLoan: subject = the house that gives, object = the house that receives.
+inline constexpr std::uint32_t kLoan = 90;
+// kLoanRefused: subject = the house asked, object = the house that asks.
+inline constexpr std::uint32_t kLoanRefused = 91;
+// kRepaid: subject = the house that pays back, object = the house paid.
+inline constexpr std::uint32_t kRepaid = 92;
+// kDebtOverdue: subject = the house that owes, object = the house owed.
+inline constexpr std::uint32_t kDebtOverdue = 93;
+// kDebtForgiven: subject = the house owed (0 if none is left), object = the house that owed.
+inline constexpr std::uint32_t kDebtForgiven = 94;
+// And:
 // kSownLess (§16.2, E2c): the seed of a crop comes only from the grain of
 // that crop; without enough, the house sows less. subject = house (lowest
 // member), object = crop (food_code::kSpelt...), value = m2 not sown.
