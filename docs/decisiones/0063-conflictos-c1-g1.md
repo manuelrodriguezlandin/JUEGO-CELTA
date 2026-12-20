@@ -1279,3 +1279,45 @@ Va detrás del informe de Uxía (`docs/qa/qa2-4b-encabezar.md`). Sin medir nada 
 - **JU1** (prueba del texto, no criterio): `juntar` con N ≤ los de «ya» avisa y se aplica; con N > no avisa; sin «ya» posible, nunca avisa.
 - **AT3** (prueba de los vecinos): con «Atentos sola», una 800 Atentos deja el coste en 0 hasta el fin del plazo, y ese día sigue Atentos «por el jugador» con la cuenta desde ese día; sin esa orden, la huella no cambia.
 - **VM1** (nuevo, `galsim_life_criteria --texto`, 20 semillas × 3 años, solo `seguir`, juzgado): 0 atascos (dos mandos seguidos que no avanzan ni la franja ni el día) y cada muerte de tu persona contada al alba de su día; **VM2**, juzgado: el relevo sale del primer círculo de §5.8 con gente en el 100 %. Sin juzgar: muertes y mudanzas por vida y año, y cuántas acaban en «fin de la vida».
+
+### 20.18 Cierre de la QA 2 de la 4b (Antía, 20-12-2026; rama `claude/qa2-4b-arreglos`)
+
+Arreglos del informe de Uxía (`docs/qa/qa2-4b-encabezar.md`), con las reglas de Roi de §20.17 (P1188–P1193) y la redacción de Iria del 20-12, aplicada tal cual.
+
+- **E1 (crítico):** `TextGame::load` aceptaba en las decisiones solo órdenes de persona; ahora también la 802 y la 803 (para mañana o pasado, con la casa robada). Prueba: guardar de noche y al alba después de `perseguir` y `encuentro`, cargar y seguir da el mismo texto y la misma huella, con «Ya has dicho «…».» (E11).
+- **E2 y P1191 (crítico):** si tu persona muere (o se va) en el día que se vive, el día se cierra al alba con cualquier mando, y el relevo es el de §5.8 (`life_relay`): sus hijos de 12 o más; si no, los de su casa; si no, su sangre más cercana; con uno, «Sigues como …», y con varios se elige entre ellos. Si no queda nadie, el cierre de la vida y las tarjetas de todo el castro. Irse del castro va igual, con su línea y «(Seguir su vida fuera del castro… aún no se puede.)». **VM1** y **VM2** (`galsim_life_criteria --texto`, 20 × 3, solo `seguir`): 0 atascos, 0 vidas sin contar y 0 relevos fuera del primer círculo. Pero son solo 2 relevos en 60 años jugados, porque las tarjetas eligen a gente joven; la prueba de la semilla 12 (Albura → Caturo, su hijo) cubre el caso de Uxía.
+- **P1188 (E7, núcleo):** `System::on_dawn`, nuevo, se llama tras las órdenes del día y antes de cualquier `on_day`. `NeedsSystem::on_dawn` deja el alba de quien sale de noche (la partida tras su 802) como tras una noche en vela, y esa noche ya no se cobra; `night_out_at_dawn` es derivado. **NV1** se cumple en 701 de 701 salidas y **NV2** da 0. Descanso medio al alba de la partida, 57,6, y al siguiente, 63,2. En Una vida, la tarjeta dice «No has dormido: pasaste la noche tras ellos.».
+- **P1189 (E13):** `ya_count` (la misma `preview` del núcleo) da los que irían con «ya»; el aviso y la línea de la parada van con las frases de Iria, en los dos modos. Prueba JU1. La demo `robo_vida.txt` junta a cinco: los alcanzan, hablas con ellos y devuelven la vaca.
+- **P1190 (E16, núcleo):** una 800 «Atentos» durante «Atentos sola» la deja gratis hasta su plazo (`keep_after_`, tercera parte del bloque de los vecinos solo si se usa). Ese día sigue Atentos «porque lo dices tú», con un suceso 65 Atentos → Atentos (`kEnd`) y su línea; no sale «vuelve a dormir tranquilo». Prueba AT3, también guardando y cargando. Cuando la postura ya cuesta confianza, `postura` vuelve a dar la cuenta («la pusiste tú; …»).
+- **E3–E6, E8–E10, E12, E14, E15 y E17:**
+  - «anoche» al alba (título, corte y línea del alba);
+  - `dias` no vuelve a cortar tras la parada de noche;
+  - la noche de la persecución va en el orden de El común, con «fuisteis» y nunca «a por .»: la causa era leer el conflicto padre del mundo real en vez de la copia;
+  - `perseguir` no descubre un robo que nadie oyó;
+  - `perseguir · encuentro` en `ayuda` y en la línea de órdenes;
+  - la línea de quien sale sin encabezar esa noche y al alba;
+  - «Esta mañana: …» tras decidir al alba;
+  - una palabra de más no se aplica;
+  - niña o niño por debajo de 14, y moza o mozo de 14 y 15;
+  - las frases del encuentro en El común;
+  - «Serían dos o tres.», sin «sin novedad» en la franja de la partida, «Juntar gente» en el castro (solo en el texto) y la reclamación dicha una vez.
+  - **Contenido:** `pedir_edad_min` tiene ahora un mínimo de 14 en el cargador y en el validador; nadie más joven puede pedir ir, aunque se cambien los datos.
+
+**Medido** (release, 200 × 10 salvo lo dicho):
+
+| Criterio | Antes (§20.16) | Después | |
+|---|---|---|---|
+| PR1 | 40,8 · 19,2 % | 40,9 · 19,0 % | cumple |
+| PR2 | × 1,79 | × 1,95 | cumple |
+| PR2b | × 2,40 | × 2,52 | cumple |
+| NV1 · NV2 | — | 701 de 701 · 0 | cumple |
+| W10 · W10b | 76,9 · 93,0 % | 78,7 · 93,4 % | cumple |
+| W14 | 57,1 % | 59,3 % | cumple |
+| CF27 | 99,5 · 37,1 · 61,7 % · 0,85 | 99,5 · 37,3 · 62,5 % · 0,82 | cumple |
+| VM1 · VM2 (20 × 3) | — | 0 atascos · 0 fuera del círculo (2 relevos) | cumple |
+
+**Huellas:** la de oro y los guiones sin vecinos no cambian: un_ano f12d32ddba82c22c, zonas, mando, monte, una_vida e744ed2ed17b2776 y visita. Las de con vecinos cambian a propósito por P1188: `robo.txt` pasa de bf5ac0b651193b21 a e02d5eaaba5cc1f7, y `robo_vida.txt` pasa de 14cbaac864bc9687 a 5c98fdcd15386fb5, por P1188 y por juntar a cinco.
+
+**Límites:**
+- «Juntar gente en el castro» es solo del texto: el núcleo sigue poniendo `perseguir` en «fuera» esa mañana. Cambiarlo movería la agenda y las huellas.
+- El relevo deja `llevar` libre: con varios en el círculo, `llevar` puede elegir a cualquiera del castro.
