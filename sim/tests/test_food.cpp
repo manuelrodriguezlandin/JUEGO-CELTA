@@ -465,3 +465,25 @@ TEST_CASE("P1194: the looks at the field narrow the forecast, and the noise part
     CHECK(pairs > 5);
     CHECK(narrower * 10 >= pairs * 8);
 }
+
+TEST_CASE("E2c: the seed comes from its own crop, and the milk of the day does not wait") {
+    FoundingSetup a = founding(29);
+    std::int64_t milk_before = 0;
+    for (int day = 0; day < 3 * kDaysPerYear; ++day) {
+        a.world->step_days(1);
+        // P1196: no milk is kept from one day to the next.
+        for (const HouseFood& h : a.food->houses(*a.world, a.founded)) {
+            CHECK(h.classes[food_code::kClassMilk] == 0);
+            CHECK(food_classes::total(h.classes) == h.food);
+        }
+        milk_before += a.food->milk_spare_today();
+    }
+    const FoodLedger& l = *a.food->ledger(a.founded);
+    CHECK(l.stores() == stores_of(a.food->houses(*a.world, a.founded)));
+    CHECK(milk_before * 100 <= l.milk * 3);  // E-M23 measures ≤ 1 % on 100 seeds
+    for (const Event& e : a.world->events().between(0, a.world->days_elapsed())) {
+        if (e.kind != event_kind::kSownLess) continue;
+        CHECK(e.object < food_code::kCrops);
+        CHECK(e.value > 0);
+    }
+}

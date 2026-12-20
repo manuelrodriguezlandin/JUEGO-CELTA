@@ -516,6 +516,33 @@ std::int64_t LarderSystem::food_kg(const LarderHouse& house) const noexcept {
     return (grams + 500) / 1000;
 }
 
+std::int64_t LarderSystem::real_kg(const LarderHouse& house, std::int64_t kcal) const noexcept {
+    if (kcal <= 0) return 0;
+    std::int64_t grams = 0;
+    std::int64_t food_kcal = 0;
+    for (std::size_t c = 0; c <= food_code::kClassMeat; ++c) {
+        grams += class_grams(house, c);
+        food_kcal += std::max<std::int64_t>(0, house.classes[c]);
+    }
+    if (grams <= 0 || food_kcal <= 0) return kg_of(kcal + (food_ != nullptr ? food_->data().params.kcal_per_kg.floor_int() / 2 : 0));
+    return (food_classes::mul_div(kcal, grams, food_kcal) + 500) / 1000;
+}
+
+// What covers lo justo outside «Comida»: the acorns, and the milk and the
+// wild food in the house (shown in days, not in kilos).
+std::int64_t LarderSystem::outside_comida(const LarderHouse& house) const noexcept {
+    return house.acorns + std::max<std::int64_t>(0, house.classes[food_code::kClassMilk]) +
+           std::max<std::int64_t>(0, house.classes[food_code::kClassWild]);
+}
+
+std::int64_t LarderSystem::just_kg(const LarderHouse& house) const noexcept {
+    return real_kg(house, house.food_just - outside_comida(house));
+}
+
+std::int64_t LarderSystem::margin_kg(const LarderHouse& house) const noexcept {
+    return real_kg(house, house.food_margin - outside_comida(house));
+}
+
 std::int64_t LarderSystem::kg_of_acorns(std::int64_t kcal) const noexcept {
     return data_.params.kcal_kg_acorn > 0 ? kcal / data_.params.kcal_kg_acorn : 0;
 }

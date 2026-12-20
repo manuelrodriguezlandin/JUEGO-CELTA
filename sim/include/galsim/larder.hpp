@@ -336,6 +336,18 @@ public:
     std::int64_t class_grams(const LarderHouse& house, std::size_t food_class) const noexcept;
     std::int64_t class_kg(const LarderHouse& house, std::size_t food_class) const noexcept;
     std::int64_t food_kg(const LarderHouse& house) const noexcept;
+    // P1211 (E2c): `kcal` of the house's food turned into real kilos with the
+    // house's factor today (the grams of «Comida» over its kcal; the grain's
+    // kcal_por_kg without food). Rounded to the nearest kilo. Only on demand
+    // (the card, the criteria): never in observe (P1213).
+    std::int64_t real_kg(const LarderHouse& house, std::int64_t kcal) const noexcept;
+    // Lo justo and el margen of the food in real kilos: what the acorns, the
+    // milk and the wild food do not cover, with the factor (so that «Comida ≥ lo justo» is exactly the kcal
+    // of the core, P1211), each rounded once (P1214).
+    // The kcal outside «Comida» that cover lo justo: acorns, milk and the wild food.
+    std::int64_t outside_comida(const LarderHouse& house) const noexcept;
+    std::int64_t just_kg(const LarderHouse& house) const noexcept;
+    std::int64_t margin_kg(const LarderHouse& house) const noexcept;
 
     const LarderData& data() const noexcept { return data_; }
     // Only for the criteria (the «before» of E1c): without the sown floor

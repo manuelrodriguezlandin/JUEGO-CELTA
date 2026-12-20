@@ -671,8 +671,8 @@ public:
         Fixed ratio;
     };
     std::span<const Harvested> harvested_today() const noexcept { return harvested_today_; }
-    // E2a (P1086), derived: the kcal of today's milk left uneaten at the end of
-    // the day in every castro (what E2c will let spoil). For the criteria.
+    // P1196 (E2c), derived: the kcal of milk that spoilt at the end of the
+    // day in every castro (more than the houses' need). For the criteria (E-M23).
     std::int64_t milk_spare_today() const noexcept { return milk_spare_today_; }
     // Derived, for the criteria (Iria, P1197): the kcal eaten today from
     // each class in every castro (the day's ration, without the feasts).

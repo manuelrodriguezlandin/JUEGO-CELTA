@@ -225,6 +225,10 @@ TEST_CASE("Golden pair of settlements has the same hash on every platform") {
 // proportion, and the beans with their whole part in the founding mix; only
 // the classes change (the ledger, the deaths and the events are the same).
 // Before: 0xA5D6A2FF294B6A78 (without the zones, 0x55B1C0666F2D3F9C).
+// E2c (ADR 0079, §16.2, P1196): the seed of a crop only from the grain of that
+// crop (or the house sows less), and the milk of the day eaten before
+// rationing, what is left of it spoiling. Before: 0x06E98E1A2402F031
+// (without the zones, 0x0498901072E4C0F4).
 TEST_CASE("Golden founding of Castrolandín has the same hash on every platform") {
     FoundingSetup setup = create_founding(20261211, from_bce(300), GALSIM_DATA_DIR);
     REQUIRE_MESSAGE(setup, setup.error);
@@ -234,7 +238,7 @@ TEST_CASE("Golden founding of Castrolandín has the same hash on every platform"
                        << ", living = " << world.people().living().size());
     CHECK(setup.sizes_met);
 
-    constexpr std::uint64_t kExpected = 0x06E98E1A2402F031ULL;
+    constexpr std::uint64_t kExpected = 0xF4F8F7BA6B3748DEULL;
     INFO("golden hash = " << world.state_hash());
     CHECK(world.state_hash() == kExpected);
 
@@ -244,5 +248,5 @@ TEST_CASE("Golden founding of Castrolandín has the same hash on every platform"
     FoundingSetup before = create_founding(20261211, from_bce(300), GALSIM_DATA_DIR, no_zones);
     REQUIRE_MESSAGE(before, before.error);
     before.world->step_days(10 * kDaysPerYear);
-    CHECK(before.world->state_hash() == 0x0498901072E4C0F4ULL);  // 0x55B1C0666F2D3F9C until P1197, 0x28B28EC781BA1362 until P1194, 0x6703EB596C805012 until P1198, 0xFDB1C2926DD59932 until E2s, 0x0CAF4C0C4B15555C until E2a (ADR 0079), 0x058583772C68FBE4 until the QA 1 of the herd (ADR 0067 §8), 0xD7E0A0E22FCC5C82 until P704, 0xBEED1CE678C399A8 until P692-P694, 0x1A26C940B4E182EF until ADR 0067
+    CHECK(before.world->state_hash() == 0x07DA954CE1B5FFC6ULL);  // 0x0498901072E4C0F4 until E2c, 0x55B1C0666F2D3F9C until P1197, 0x28B28EC781BA1362 until P1194, 0x6703EB596C805012 until P1198, 0xFDB1C2926DD59932 until E2s, 0x0CAF4C0C4B15555C until E2a (ADR 0079), 0x058583772C68FBE4 until the QA 1 of the herd (ADR 0067 §8), 0xD7E0A0E22FCC5C82 until P704, 0xBEED1CE678C399A8 until P692-P694, 0x1A26C940B4E182EF until ADR 0067
 }
