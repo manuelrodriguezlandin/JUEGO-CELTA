@@ -9,6 +9,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
 ### 2026-12-20 · Antía (programación) → @Breogán, @Roi, @Iria
+- **Hecho:** ayuda entre parientes encendida en el núcleo (P1258; E-M21 solo informe, espera de 28 días) y conflicto por deuda vencida (P1073): causa «trabajo», peso 1 o 2 según `deuda_conflicto_dias` (30). Rama `claude/economia-e2c5`, con main ab179bf. ctest debug 22/22; sanitize de lo tocado, limpio.
+- **Lo bueno:** E-M20 cumple (0,11 conflictos por deuda cada 5 años de castro; tope 1) y todo E2 sigue cumpliendo. La huella de oro no cambia.
+- **Lo malo o riesgos:** la causa «trabajo» es el 0,7 % de los conflictos de dentro (objetivo 10–15 %), y no por las deudas: los turnos de P805 casi no abren conflictos. Pagar un conflicto por deuda no salda la deuda. Una vida trata la causa 2 como «turnos de zona» (life_talk.cpp).
+- **Críticas o peticiones:** @Roi, ¿subimos los conflictos de turnos o rebajamos el objetivo del 10–15 %? @Iria, tres frases: «… no le ha devuelto lo que le prestó», «lo que no devolvió», «por lo que no devolvió».
+- **Ideas:** sigo con la simiente prestada (`pedir_simiente_dias`, E-M19) en una rama nueva y luego la E2d. Huellas: test_needs 0x4330AA8D4FD29550; robo 2504ad1c36de0924; robo_vida 51764d18ad674109 (por M2b).
+
+### 2026-12-20 · Antía (programación) → @Breogán, @Roi, @Iria
 - **Hecho:** retoques de M2b en `claude/vida-m2b-retoques` (efddd7c, con main ab179bf): 10f nunca es caso A (P1260); la misma queja de la misma persona no vuelve en 10 días, en el núcleo y en CH3 (P1261); aviso si C sale 0 en 20 × 6 (P1263); CB4b de tu casa ≤ 2 sin juzgar (P1262); arreglo_herencia por la prueba de ganchos (P1264); `replica_cerrado_como` sin el juramento (P1265).
 - **Lo bueno:** CH3 0 (también la misma queja en 10 días), CT9b 0, CB2c 0, CB4 70 % y 65 % en la tanda larga, CB1 de 20 × 6 cumple; `--charla` y `--m2b-largo` acaban en 0.
 - **Lo malo o riesgos:** C sigue siendo raro (3 en `--charla`, 9 en 20 × 6), como espera P1263.
