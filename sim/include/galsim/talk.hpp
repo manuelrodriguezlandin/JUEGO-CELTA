@@ -309,7 +309,7 @@ struct TalkRhythm {
     std::vector<std::string> theft_replies;          // the reply to the 1 (drawn with TALK, never the last one again)
     // P1242 (§12.21): topic 10 by case (LifeSystem::dispute_case); the last answer of each is the default.
     std::vector<std::string> closed_answers;         // A, 10b, fixed 2: «¿Y cómo quedó la cosa?», «Mejor así.»
-    std::vector<std::string> closed_how_replies;     // A, 10b, fixed 4: by how it closed (compensation, agreement, oath, other)
+    std::vector<std::string> closed_how_replies;     // A, 10b, fixed 3: by how it closed (compensation, agreement, other; P1265)
     std::vector<std::string> unsettled_answers;      // A, 10c, fixed 2: «Eso no está cerrado.», «Mejor dejarlo estar.»
     std::vector<std::string> unsettled_replies;      // A, 10c: drawn
     std::vector<std::string> outside_answers;        // B, fixed 2: «¿Y qué van a hacer {fuera}?», «Ya se calmarán.»

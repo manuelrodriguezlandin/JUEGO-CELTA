@@ -850,8 +850,8 @@ std::int64_t wait_for(FoundingSetup& s, std::string_view id, std::int64_t days) 
 // never by who must not say them, never twice the same phrase of one fact (CT9b), and the rumour
 // of others waits its delay (P1255).
 TEST_CASE("Talk: QA of M2b: 10i, 10f and 8g by their hooks; who tells them, the rumour's delay and CT9b") {
-    std::size_t heard_10i = 0, heard_10f = 0, heard_8g = 0;
-    for (std::uint64_t seed = 1; seed <= 6 && (heard_10i == 0 || heard_10f == 0 || heard_8g == 0); ++seed) {
+    std::size_t heard_10i = 0, heard_10f = 0, heard_8g = 0, heard_inheritance = 0;
+    for (std::uint64_t seed = 1; seed <= 6 && (heard_10i == 0 || heard_10f == 0 || heard_8g == 0 || heard_inheritance == 0); ++seed) {
         FoundingSetup s = played_game(seed);
         World& w = *s.world;
         ConflictSystem& cs = *s.conflicts;
@@ -879,6 +879,22 @@ TEST_CASE("Talk: QA of M2b: 10i, 10f and 8g by their hooks; who tells them, the 
         if (const LeaveWarning* lw = cs.leave_warning_of(w, a); lw != nullptr && !lw->members.empty()) {
             if (cs.end_warning_test(w, lw->members.front(), true)) heard_10f += wait_for(s, "casa_se_va", 20) >= 0 ? 1U : 0U;
         }
+        // P1264: an inheritance between two other houses closed with a payment (10b, arreglo_herencia).
+        if (others.size() > 3) {
+            const std::uint32_t inh = cs.open_test_house_conflict(w, conflict_code::kCauseInheritance, others[2], others[3], 2, true);
+            if (inh != 0 && cs.close_test_conflict(w, inh, conflict_code::kCompensation)) {
+                const TalkData& talk = *s.life->data().talk;
+                for (std::int64_t d = 0; d < 20 && heard_inheritance == 0; ++d) {
+                    w.step_days(1);
+                    for (const LifeSystem::TalkLine& l : s.life->talks()) {
+                        if (l.topic != talk_topic::kNone && talk.templates[l.tmpl].id == "pleito_arreglado" &&
+                            s.life->talk_holds(w, talk_condition_code("arreglo_herencia"), l)) {
+                            ++heard_inheritance;
+                        }
+                    }
+                }
+            }
+        }
         // 8g: a dead of the castro whose herd the castro gives to the poorest house.
         const PersonId c = others.back();
         PersonId dead = kNobody;
@@ -901,7 +917,8 @@ TEST_CASE("Talk: QA of M2b: 10i, 10f and 8g by their hooks; who tells them, the 
             }
         }
     }
-    MESSAGE("10i " << heard_10i << ", 10f " << heard_10f << ", 8g " << heard_8g);
+    MESSAGE("10i " << heard_10i << ", 10f " << heard_10f << ", 8g " << heard_8g << ", arreglo_herencia " << heard_inheritance);
+    CHECK(heard_inheritance > 0);
     CHECK(heard_10i > 0);
     CHECK(heard_10f > 0);
     CHECK(heard_8g > 0);
@@ -943,6 +960,7 @@ TEST_CASE("Talk: QA of M2b: the answers of topic 10 by case, her house's dispute
                 said[key] = {today, l.who};
                 const std::uint8_t c = s.life->dispute_case(w, l);
                 ++cases[c];
+                if (l.fact.source == talk_source::kLeaves) CHECK(c != dispute_case::kClosed);  // P1260: «se va» is never A
                 if (!LifeSystem::is_dispute_source(l.fact.source)) continue;
                 const bool hers = same(l.fact.house, led) || same(l.fact.other, led);
                 CHECK_FALSE((hers && same(l.who, led)));  // M1: not from her own house

@@ -359,3 +359,12 @@ Con lo medido (0,46 charlas con tema al día) la oferta no llega. Decisión de d
 - **Guion `pleito.txt` (prueba `texto_pleito`):** el pleito de antes cambió con el retraso y los casos; ahora es un 10d de Veroblius y Vecius que cuenta Burnus (caso E, semilla 9), con «¿de parte de quién?» y el lado en `sabes` nombrando el pleito.
 - **Cifras** (release; `--charla` 20 × 2, `--m2b-largo` 20 × 6): CT9b 0 y 0; CB2c 0 y 0; CB4 70 % de 126 y 65 % de 394; CB4b ajenos mediana 3 (cuartiles 2 y 4) y 3 (2 y 4), de tu casa 2 (14 y 52 pleitos; Roi esperaba 1: su casa ya no se lo cuenta, lo traen terceros o 7h–7l); CB7 A 308 · B 77 · C 3 · D 11 · E 12 (largo: 989 · 238 · 8 · 32 · 36); CH2 2,96; CH4 1,89; CH12 2,02 (verano 2,62, invierno 2,38). Pase principal y `--texto` (con la tanda 1–5): R1 11,8, R2 1,58, CH5 0,79, TP1 0, todos `EXIT 0`.
 - **Huellas:** cambian las de Una vida con charlas (el suceso 31 lleva la clave, el retraso, las exclusiones). Las de El común y las de oro, no.
+
+## Retoques de M2b (Antía, 20-12-2026; rama `claude/vida-m2b-retoques`; `conversacion.md` §12.23, P1259–P1265)
+
+- **P1259:** se queda lo de M1 (su casa no le cuenta su propio pleito como tema 10).
+- **P1260:** 10f («se va») nunca es caso A: `dispute_case` solo da A a 10b y 10c; la prueba de `test_talk.cpp` lo comprueba.
+- **P1261 (B1):** la misma queja (tema 7, no «contigo») de la misma persona no vuelve en `dias_misma_frase` (10) días: `complaints_told` lee del registro los sucesos 31 del tema 7 con la clave del hecho (sin estado), en `draw_talk` y en la velada. CH3 lo cuenta aparte, juzgado a 0 (0 en `--charla` y en `--m2b-largo`).
+- **P1263:** `--m2b-largo` avisa («AVISO CB7») si el caso C sale 0; hoy sale 9 en 20 × 6 (3 en `--charla`).
+- **P1265 (Iria):** `replica_cerrado_como` pierde la del juramento (el juramento es 10c): 1 compensación, 2 arreglo, 3 lo que no se sabe. «Juraron delante de todos, y ahí se quedó.» no entra: 10c ya tiene dos textos de juramento y la réplica de 10c se sortea. B7: no queda ningún «la de la casa de»; `said_name` ya dice «la de casa de X».
+- **P1262:** CB4b de tu casa se enseña con objetivo ≤ 2, sin juzgar (sale 2). **P1264:** `arreglo_herencia` se da por la prueba de ganchos (un pleito de herencia entre otras dos casas cerrado con pago trae 10b con `arreglo_herencia`), no por la tanda: `--m2b-largo` 20 × 6 cumple (CB1 0).

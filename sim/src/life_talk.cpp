@@ -1251,6 +1251,19 @@ PersonId LifeSystem::side_of(const World& world, PersonId speaker, const TalkFac
     return a < b ? fact.house : fact.other;
 }
 
+// P1261 (§12.23, QA of M2b B1): who told her a complaint (topic 7, not «contigo») within
+// dias_misma_frase days, by (speaker, 24 bits of the fact's key) from the log (no state).
+std::vector<std::pair<PersonId, std::uint32_t>> LifeSystem::complaints_told(const World& world) const {
+    std::vector<std::pair<PersonId, std::uint32_t>> told;
+    const std::int64_t today = world.days_elapsed();
+    for (const Event& e : world.events().between(today - data_.talk->params.same_phrase_days + 1, today)) {
+        if (e.kind == event_kind::kTalk && talk_topic_of(e.value) == talk_topic::kGrievance) {
+            told.emplace_back(static_cast<PersonId>(e.subject), talk_fact_of(e.value));
+        }
+    }
+    return told;
+}
+
 std::uint64_t LifeSystem::dispute_key(std::uint8_t source, std::uint32_t conflict) noexcept { return key_of(source, conflict, 0, 0); }
 
 // P1242-P1243 (§12.21): the case of a chat of topic 10, the first that holds.
@@ -1404,6 +1417,7 @@ void LifeSystem::draw_talk(World& world, std::size_t slot, std::span<const Perso
         if (f.day <= today) facts.push_back(&f);
     }
     for (const TalkFact& f : day_facts_) facts.push_back(&f);
+    const std::vector<std::pair<PersonId, std::uint32_t>> complained = complaints_told(world);  // P1261
     std::vector<std::int64_t> delays(facts.size());  // P1255, once per fact and draw
     for (std::size_t i = 0; i < facts.size(); ++i) delays[i] = rumor_delay(world, *facts[i]);
     std::int32_t requests = 0;
@@ -1440,6 +1454,12 @@ void LifeSystem::draw_talk(World& world, std::size_t slot, std::span<const Perso
             // Never the same topic twice a day; one new request a day at most (§3).
             if (std::any_of(talks_.begin(), talks_.end(), [&](const TalkLine& l) { return l.topic == topic; })) continue;
             if (topic == talk_topic::kRequest && requests >= p.max_requests_day) continue;
+            // P1261: the same complaint from the same person, not again within dias_misma_frase days.
+            if (topic == talk_topic::kGrievance && !facts[i]->with_you &&
+                std::find(complained.begin(), complained.end(), std::make_pair(id, static_cast<std::uint32_t>(facts[i]->key & 0xFFFFFFU))) !=
+                    complained.end()) {
+                continue;
+            }
             const Fixed w = speaker_weight(world, *facts[i], id, tmpl, factor, delays[i]);
             if (w <= Fixed::zero()) continue;
             pairs.push_back(Pair{id, i, tmpl, w});
@@ -1572,6 +1592,7 @@ void LifeSystem::draw_evening(World& world, const SlotPlan& evening, std::span<c
         facts.push_back(&f);
     }
     if (facts.empty()) return;
+    const std::vector<std::pair<PersonId, std::uint32_t>> complained = complaints_told(world);  // P1261
     struct Pair {
         PersonId who;
         const TalkFact* fact;
@@ -1600,6 +1621,10 @@ void LifeSystem::draw_evening(World& world, const SlotPlan& evening, std::span<c
                 continue;  // 10e, 10f, 10i: never who is of that house
             }
             if (f->source == talk_source::kHerdHeir && (same_house(id, f->house) || same_house(id, f->other))) continue;  // P852
+            if (topic == talk_topic::kGrievance &&
+                std::find(complained.begin(), complained.end(), std::make_pair(id, static_cast<std::uint32_t>(f->key & 0xFFFFFFU))) != complained.end()) {
+                continue;  // P1261
+            }
             // P1255: a rumour of others, after its delay and for its whole validity.
             std::int64_t from = f->day;
             if (const std::int64_t delay = rumor_delay(world, *f); delay > 0) {

@@ -1401,12 +1401,11 @@ Las respuestas del tema 10 por casos (P1242, Roi, `conversacion.md` §12.21; ré
 1. «¿Y cómo quedó la cosa?»
 2. «Mejor así.»
 
-### `replica_cerrado_como` · A, 10b: la réplica a «¿Y cómo quedó la cosa?», según cómo se cerró (orden fijo: 1 compensación, 2 arreglo, 3 juramento, 4 no se sabe: deslinde o lo que zanjó otro)
-Sin moneda [CONSENSO]; el juramento, sin dioses [R débil].
+### `replica_cerrado_como` · A, 10b: la réplica a «¿Y cómo quedó la cosa?», según cómo se cerró (orden fijo: 1 compensación, 2 arreglo, 3 no se sabe: deslinde o lo que zanjó otro)
+Sin moneda [CONSENSO]. El juramento no cierra con arreglo (es 10c): su réplica se quita (Iria, P1265, 20-12-2026).
 1. «Dieron una res y en paz.»
 2. «Hablaron los mayores y ya está.»
-3. «Juró que no había sido él, y se dejó.»
-4. «Cada uno cedió algo.»
+3. «Cada uno cedió algo.»
 
 ### `respuesta_no_cerrado` · P1242 A, 10c (orden fijo: 1 la pregunta, 2 por defecto)
 1. «Eso no está cerrado.»

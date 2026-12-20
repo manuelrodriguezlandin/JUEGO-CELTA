@@ -645,6 +645,7 @@ private:
     Fixed speaker_weight(const World& world, const TalkFact& fact, PersonId speaker, std::uint8_t tmpl, Fixed factor,
                          std::int64_t delay) const;
     bool rumor_exempt(const TalkFact& fact, PersonId speaker) const;  // P1255: no delay for this speaker
+    std::vector<std::pair<PersonId, std::uint32_t>> complaints_told(const World& world) const;  // P1261
     bool same_house(PersonId a, PersonId b) const noexcept;
     // The text of a chat (the conditions that hold, not said lately, P925): false if none.
     bool pick_text(const World& world, TalkLine& line, Rng& rng) const;
