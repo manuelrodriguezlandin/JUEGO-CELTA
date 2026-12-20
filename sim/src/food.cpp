@@ -2583,14 +2583,23 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
         // Sowing: the seed kept; short seed out of the food, spare seed back to it.
         const auto sow = [&](std::size_t crop, Fixed hectares) {
             std::int64_t want = mul(1, hectares * seed_g_per_ha(crop));
+            const std::int64_t seed_per_ha = seed_g_per_ha(crop).floor_int();
             if (t.seed_g[crop] < want) {
+                // §16.2 (E2c): the seed of a crop comes only from the grain of
+                // that crop; without enough, the house sows less (event 95).
                 const std::int64_t short_g = want - t.seed_g[crop];
-                const std::int64_t kcal = from_food(mul(short_g, kcal_per_g), crop);
+                const std::int64_t needed = mul(short_g, kcal_per_g);
+                const std::int64_t kcal = std::min(needed, std::max<std::int64_t>(0, t.classes[crop]));
+                t.food -= kcal;
+                t.classes[crop] -= kcal;
                 ledger.seed_from_food += kcal;
                 t.seed_g[crop] += grams_of(kcal);
+                if (kcal < needed && seed_per_ha > 0) {
+                    const std::int64_t lost = (want - t.seed_g[crop]) * kM2PerHa / seed_per_ha;
+                    if (lost > 0) world.record_event(event_kind::kSownLess, house, static_cast<std::uint32_t>(crop), lost);
+                }
                 want = std::min(want, t.seed_g[crop]);
             }
-            const std::int64_t seed_per_ha = seed_g_per_ha(crop).floor_int();
             t.area_m2[crop] += seed_per_ha > 0 ? want * kM2PerHa / seed_per_ha : 0;
             t.seed_g[crop] -= want;
             const std::int64_t spare_kcal = mul(t.seed_g[crop], kcal_per_g);
@@ -2735,9 +2744,14 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
             ledger.feasts += eaten;
             world.record_event(event_kind::kFeast, house, kFirstPasturesFeast, eaten);
         }
-        const std::int64_t target = mul(need_eaten, r);
+        // P1196 (E2c): the milk of the day is not rationed: the house eats the
+        // greater of its ration and today's milk, never more than its need,
+        // and the milk comes before the acorns; what is left of it spoils at
+        // the end of the day (below).
+        const std::int64_t target = std::max(mul(need_eaten, r), std::min(milk_in, need_eaten));
+        const std::int64_t milk_first = std::min(std::max<std::int64_t>(0, t.classes[kClassMilk]), target);
         const Fixed acorn_share = acorns_first ? p.acorn_ration_share : data_.economy.acorn_energy_share.value;
-        std::int64_t eaten_acorns = std::min(t.acorns, mul(target, acorn_share));
+        std::int64_t eaten_acorns = std::min(t.acorns, mul(target - milk_first, acorn_share));
         t.acorns -= eaten_acorns;
         std::int64_t eaten = eaten_acorns + from_food(target - eaten_acorns, kClasses, &eaten_today_);
         const std::int64_t more = std::min(t.acorns, target - eaten);
@@ -2808,7 +2822,15 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
             const std::int64_t total = field_of(t);
             split(total, units, weight_sum, [&](std::size_t i, std::int64_t part) { field_of(share(members[i])) = part; });
         };
-        milk_spare_today_ += std::min(milk_in, t.classes[kClassMilk]);
+        // P1196: what is left of the milk at the end of the day spoils (in E2
+        // there is no cheese nor butter); a loss of the store.
+        if (t.classes[kClassMilk] > 0) {
+            const std::int64_t spoilt = t.classes[kClassMilk];
+            milk_spare_today_ += spoilt;
+            t.classes[kClassMilk] = 0;
+            t.food -= spoilt;
+            ledger.lost_storage += spoilt;
+        }
 #ifndef NDEBUG
         assert(food_classes::total(t.classes) == t.food);
         for (const std::int64_t v : t.classes) assert(v >= 0);

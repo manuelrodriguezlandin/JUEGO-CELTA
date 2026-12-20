@@ -1255,3 +1255,15 @@ Todo aplicado en §17.1–§17.8. **Una pregunta al director, la 44** (`pendient
 - **C3 · la bellota:** la misma regla, con el porqué de Estrabón.
 - **C4 y C5 · palabras, cantidades y frases (P1140):** las de Iria; «medio cesto» 5 kg, «un cesto» 10 y «una carga» 30. Sus frases sustituyen a las mías (la de «nadie quiso» se leía al revés; «los últimos 28 días» en `trueque`; «Dicen que…» en `sabes`).
 - **C6 · la nota de los datos:** con las tasas de Atenas y Roma como contraste, no como dato.
+
+### 16.18 Respuesta de Roi a las dudas de la E2c-1 (20-12-2026; ADR 0079; P1227–P1230)
+
+De detalle y provisional (0020 §2); se enseña en la demo de E2. Sin medir en el jugador.
+
+**P1227 · La histéresis se queda.** P906 existe para que una casa que ronda la raya no cambie de color cada día, y eso vale más que la coincidencia exacta con la cifra. No se recorta a lo justo: sería quitarla justo donde hace falta. Acepto el juicio de Antía: P1215 se mide contra el **color sin histéresis** (el que daría la cifra de hoy), y la histéresis solo puede retrasar un cambio, nunca dar un color que la cifra no haya tenido en los últimos días.
+
+**P1228 · La pista «(aún justo)».** Para que el jugador no lea «Comida 152, lo justo 150» en rojo como un fallo, la ficha en rojo con Comida ≥ lo justo añade «(aún justo)» detrás del color; lo mismo en ámbar por encima del margen: «(aún al margen)». Así el número y el color nunca se contradicen sin explicación. Criterio nuevo de `texto_despensa`: toda ficha cuyo color difiera del color sin histéresis lleva su pista, y ninguna otra la lleva (hoy, unas 3 581 de cada año de fichas, 0,8 %). Frases para Iria.
+
+**P1229 · «El margen» es el umbral.** Corrijo mi P1214: en la ficha, «margen» es el umbral de seguridad de §15.3 (por encima, verde), no «Comida − lo justo». Lo que hizo Antía es lo correcto: un solo redondeo desde las kcal exactas, con el factor de la casa de P1211. La regla de P1214 que sigue valiendo es esa: nunca la resta de dos redondeos.
+
+**P1230 · Sin línea de «lo que sobra».** No la quiero: con Comida, lo justo y el margen en la misma unidad el jugador ya lo ve de un vistazo, y una cuarta cifra alarga la ficha sin dar una decisión nueva. Si en la demo el director la echa en falta, se añade.

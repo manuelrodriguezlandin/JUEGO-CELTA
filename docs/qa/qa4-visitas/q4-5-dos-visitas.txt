@@ -1,0 +1,36 @@
+# QA 4, Q4-4 y Q4-8 (semilla 42, Reburra): galsim_texto --seed 42 --modo vida --pruebas --guion q4-5-dos-visitas.txt
+# 21-XII: dos «Mañana iré…» para la misma velada; la segunda no queda en «sabes» ni sale nada de ella. Anderca habla de sí misma en tercera persona.
+elegir 3
+dias 270
+seguir
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+responder 1 1
+seguir
+responder 2 2
+sabes
+seguir
+seguir
+dormir
+sabes
+seguir
+seguir
+seguir
+dormir

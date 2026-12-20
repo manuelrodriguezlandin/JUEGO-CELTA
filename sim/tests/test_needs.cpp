@@ -158,7 +158,8 @@ TEST_CASE("Without the needs the founding keeps the golden hash of before them (
     // 0x7BB35E30EB62F93F until P1198 (the spelt sown at 110 kg/ha of clean grain; ADR 0079).
     // 0x6112F50F51B1053A until P1194 (the noise of each crop in four parts, the looks at the field; ADR 0079).
     // 0xA6B861E0E53E57E5 until P1197 (grain and beans eaten together; only the classes change; ADR 0079).
-    CHECK(setup.world->state_hash() == 0x0898CAFCAE034629ULL);
+    // 0x0898CAFCAE034629 until E2c (the seed from its own crop and the milk of the day not rationed, P1196; ADR 0079).
+    CHECK(setup.world->state_hash() == 0x95335D3C48951C90ULL);
 }
 
 TEST_CASE("The needs are deterministic and survive save, load and continue (N11)") {

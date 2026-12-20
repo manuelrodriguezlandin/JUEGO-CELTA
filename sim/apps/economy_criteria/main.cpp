@@ -36,6 +36,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <map>
+#include <set>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -105,6 +106,11 @@ struct Totals {
     std::array<std::array<std::int64_t, 3>, 12> month_colour{};  // by month: red, amber, green
     // E-M14: the same in normal years only
     std::array<std::array<std::int64_t, 3>, 12> month_normal{};
+    std::int64_t month_normal_days() const {
+        std::int64_t n = 0;
+        for (const auto& m : month_normal) n += m[0] + m[1] + m[2];
+        return n;
+    }
     std::array<std::int64_t, 3> castro_warnings{};
     std::array<std::int64_t, 3> class_days{};
     // E-M9
@@ -117,6 +123,14 @@ struct Totals {
     std::int64_t class_negative = 0;
     std::int64_t milk_left = 0;   // kcal summed over the days
     std::int64_t milk_total = 0;  // the ledger's milk
+    // E2c: E-M19 (sowing less for lack of seed, normal years: house-years) and
+    // P1215 (what the card shows says what the light says).
+    std::int64_t sown_less_events = 0;
+    std::int64_t sown_less_m2 = 0;
+    std::int64_t sown_less_house_years = 0;  // distinct (house, agricultural year) in normal years
+    std::int64_t units_checks = 0;
+    std::int64_t units_fails = 0;
+    std::int64_t units_hysteresis = 0;  // red kept by the hysteresis above lo justo (report)
     std::array<std::int64_t, food_code::kClasses> class_kcal{};  // 1 March, summed
     // E-M17 (E2b): the harvest inside the range seen 60, 30 and 7 days before,
     // and the width at 7 days over the width at 60.
@@ -213,6 +227,7 @@ bool play(std::uint64_t seed, std::int64_t years, bool bad, bool detail, Totals&
     };
     std::map<std::pair<PersonId, std::uint8_t>, Seen3> ranges;
     static constexpr std::array<std::int64_t, 3> kLeads = {60, 30, 7};
+    std::set<std::pair<std::uint32_t, std::int32_t>> sown_less_seen;
     bool bad_old_open = false;
     bool bad_new_open = false;
     const std::int64_t end = world.days_elapsed() + years * kDaysPerYear;
@@ -404,6 +419,27 @@ bool play(std::uint64_t seed, std::int64_t years, bool bad, bool detail, Totals&
                 if (s.food->weather().year_class == food_code::kNormalYear) {
                     ++t.month_normal[static_cast<std::size_t>(month_of(doy))][h.colour[kFood]];
                 }
+            }
+        }
+        if (!bad && s.food->weather().year_class == food_code::kNormalYear) {
+            for (const Event& e : world.events().between(today, today)) {
+                if (e.kind != event_kind::kSownLess) continue;
+                ++t.sown_less_events;
+                t.sown_less_m2 += e.value;
+                if (sown_less_seen.insert({e.subject, s.food->weather().year}).second) ++t.sown_less_house_years;
+            }
+        }
+        if (!bad && today % 7 == 5) {
+            // P1215: Comida ≥ lo justo (in the kilos seen, ±1 kg) iff the light
+            // without hysteresis is not red.
+            for (const LarderHouse& h : hs) {
+                const std::int64_t q = s.larder->food_kg(h);
+                const std::int64_t just = s.larder->just_kg(h);
+                const std::uint8_t plain = larder_rules::colour(h.food, h.food_just, h.food_margin, kNoColour, data.params.hysteresis);
+                ++t.units_checks;
+                if (q >= just + 1 && plain == kRed) ++t.units_fails;
+                if (q + 1 < just && plain != kRed) ++t.units_fails;
+                if (q >= just + 1 && h.colour[kFood] == kRed) ++t.units_hysteresis;
             }
         }
         for (const Event& e : world.events().between(today, today)) {
@@ -615,8 +651,18 @@ int main(int argc, char** argv) {
             std::printf("       (sin objetivo) la comida el 1-III por clase: escanda %.0f %%, cebada %.0f %%, mijo %.0f %%, panizo %.0f %%, "
                         "habas %.0f %%, carne %.0f %%, leche %.0f %%, del monte %.0f %%\n",
                         pc(0), pc(1), pc(2), pc(3), pc(4), pc(5), pc(6), pc(7));
-            std::printf("       (sin objetivo) leche que sobra al final del día (P1086): %.2f %% de la leche (en E2c se echará a perder)\n",
-                        t.milk_total > 0 ? 100.0 * static_cast<double>(t.milk_left) / static_cast<double>(t.milk_total) : 0.0);
+            const double spoilt = t.milk_total > 0 ? 100.0 * static_cast<double>(t.milk_left) / static_cast<double>(t.milk_total) : 0.0;
+            judge(spoilt <= 1.0, "E-M23", f("la leche no se tira (P1196): se echa a perder el %.2f %% de la leche (≤ 1 %%)", spoilt));
+            const double house_years = static_cast<double>(t.month_normal_days()) / kDaysPerYear;
+            const double sown_pct = house_years > 0 ? 100.0 * static_cast<double>(t.sown_less_house_years) / house_years : 0.0;
+            judge(sown_pct <= 5.0, "E-M19",
+                  f("siembran menos por falta de simiente (§16.2), años normales: %.1f %% de los años-casa (≤ 5 %%), %lld veces, %.1f ha sin sembrar "
+                    "(los préstamos de simiente llegan con la E2c-2)",
+                    sown_pct, static_cast<long long>(t.sown_less_events), static_cast<double>(t.sown_less_m2) / 10000.0));
+            judge(t.units_checks > 0 && t.units_fails == 0, "UNIDADES",
+                  f("la ficha dice lo que dice el color (P1211, P1215): %lld fichas donde Comida y lo justo (±1 kg) no dicen lo mismo que el color sin histéresis, "
+                    "de %lld; rojo que sigue por la histéresis con la Comida por encima de lo justo: %lld (informe)",
+                    static_cast<long long>(t.units_fails), static_cast<long long>(t.units_checks), static_cast<long long>(t.units_hysteresis)));
         }
         {
             const double ratio = t.width_ratio_n > 0 ? 100.0 * t.width_ratio_sum / static_cast<double>(t.width_ratio_n) : 0.0;

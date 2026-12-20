@@ -1,0 +1,14 @@
+# QA 4, Q4-6 (semilla 24, Ammia): galsim_texto --seed 24 --modo vida --guion q4-6-ayuda-ausente.txt
+# 28-XII por la mañana: Cloutia, de otra casa, pide ayuda «en casa» sin estar en la casa de Ammia.
+elegir 2
+dias 280
+seguir
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+casa
+seguir
