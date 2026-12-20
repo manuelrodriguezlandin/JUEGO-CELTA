@@ -1316,7 +1316,9 @@ Arreglos del informe de Uxía (`docs/qa/qa2-4b-encabezar.md`), con las reglas de
 | CF27 | 99,5 · 37,1 · 61,7 % · 0,85 | 99,5 · 37,3 · 62,5 % · 0,82 | cumple |
 | VM1 · VM2 (20 × 3) | — | 0 atascos · 0 fuera del círculo (2 relevos) | cumple |
 
-**Huellas:** la de oro y los guiones sin vecinos no cambian: un_ano f12d32ddba82c22c, zonas, mando, monte, una_vida e744ed2ed17b2776 y visita. Las de con vecinos cambian a propósito por P1188: `robo.txt` pasa de bf5ac0b651193b21 a e02d5eaaba5cc1f7, y `robo_vida.txt` pasa de 14cbaac864bc9687 a 5c98fdcd15386fb5, por P1188 y por juntar a cinco.
+**Huellas:** la de oro y los guiones sin vecinos no cambian: un_ano f12d32ddba82c22c, zonas, mando, monte, una_vida e744ed2ed17b2776 y visita. Las de con vecinos cambian a propósito:
+- `robo.txt` (y `robo_llevar.txt`) pasa de bf5ac0b651193b21 a e3d036b9edc9d3a9, por P1188 y porque, con P1190, «postura tranquilos» va una estación más tarde: el guion debe enseñar las quejas y el cierre «velar sin motivo», que ahora empiezan tras el plazo de «Atentos sola».
+- `robo_vida.txt` pasa de 14cbaac864bc9687 a 5c98fdcd15386fb5, por P1188 y por juntar a cinco.
 
 **Límites:**
 - «Juntar gente en el castro» es solo del texto: el núcleo sigue poniendo `perseguir` en «fuera» esa mañana. Cambiarlo movería la agenda y las huellas.
