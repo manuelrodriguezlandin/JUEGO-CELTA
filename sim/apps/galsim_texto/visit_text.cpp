@@ -271,29 +271,30 @@ std::vector<std::string> TextGame::work_no_task_lines() const {
         }
         // P1164: in vain by her body goes with the dawn or the night (dawn_lines, show_night).
         const std::uint8_t vain = promise_vain_why(e.value);
-        if (vain != 0 && vain != promise_vain::kWork) continue;
+        if (vain != 0 && vain != promise_vain::kWork && vain != promise_vain::kWorkDone && vain != promise_vain::kWorkMaterial) continue;
         const bool dawn = promise_vain_at_dawn(e.value);  // P1164: she did not go: no «Vuelves a lo tuyo»
         const auto with = static_cast<PersonId>(e.object);
         const PersonId head = house_head(with);
-        // Why: no open work of that house (done), the pile short today, or not worked today.
-        const ConstructionSystem::Work* open = nullptr;
-        for (const ConstructionSystem::Work& w : cs->works()) {
-            if (w.owner != kNobody && w.closed_day < 0 && house_head(w.owner) == head) open = &w;
+        // Q4-2 (P1226): the reason the core gave (done, short of a material, not worked today); a
+        // promise of before without it, read from the works as before.
+        std::uint8_t reason = vain;
+        if (reason == 0) {
+            const bool open = std::any_of(cs->works().begin(), cs->works().end(), [&](const ConstructionSystem::Work& w) {
+                return w.owner != kNobody && w.closed_day < 0 && house_head(w.owner) == head;
+            });
+            reason = !open ? promise_vain::kWorkDone : life->work_short_material(*copy_, with) ? promise_vain::kWorkMaterial : promise_vain::kWork;
         }
         std::string why = r.work_why[3];
-        if (open == nullptr) {
+        if (reason == promise_vain::kWorkDone) {
             why = r.work_why[1];
-        } else {
-            for (const ConstructionSystem::PileShort& ps : cs->pile_short()) {
-                if (ps.work == open->id) {
-                    why = r.work_why[0];
-                    const ConstructionData& cd = cs->data();
-                    // Iria (§18.2): the name up to its explanation («barro», not «barro (xabre y …)»).
-                    std::string material = ps.material < cd.materials.size() ? lower(cd.materials[ps.material].name) : std::string("material");
-                    material = material.substr(0, material.find(" ("));
-                    put(why, "{material}", material);
-                }
-            }
+        } else if (reason == promise_vain::kWorkMaterial) {
+            why = r.work_why[0];
+            const ConstructionData& cd = cs->data();
+            const std::optional<std::uint8_t> m = life->work_short_material(*copy_, with);
+            // Iria (§18.2): the name up to its explanation («barro», not «barro (xabre y …)»).
+            std::string material = m && *m < cd.materials.size() ? lower(cd.materials[*m].name) : std::string("material");
+            material = material.substr(0, material.find(" ("));
+            put(why, "{material}", material);
         }
         std::string line = r.work_no_task[0];
         put(line, "{los_de}", los_de(head != kNobody ? said_name(head) : std::string("otra casa")));

@@ -310,14 +310,19 @@ RHYTHM_KEYS = ("velada_entrada", "aviso_dejaras", "reproche_motivo", "cumplido",
                # Iria, 20-12-2026 (tablón): the death of a child told to its mother, father or sibling.
                "muerte_criatura_propia",
                # Iria, 20-12-2026 (P1207): the visit that comes to see the led person in bed (drawn, not fixed).
-               "viene_ti_llegada", "viene_ti_enfermo")
+               "viene_ti_llegada", "viene_ti_enfermo",
+               # Iria, 20-12-2026 (QA 4, §12.19, P1220-P1225): the evening already promised or of the assembly,
+               # the family that tells its own child's death and birth, and the answer to the house of the fact.
+               "pista_velada_ocupada", "pista_velada_asamblea", "alba_en_balde_asamblea", "muerte_criatura_cuenta_propia",
+               "nacimiento_propio", "respuesta_misma_casa")
 # Lists the core and the text read by position (twin of talk.cpp and validar_datos.py).
 RHYTHM_FIXED = {"cumplido_visita": 2, "aviso_alba_p976": 2, "aviso_alba_cambio": 2, "pista_alba": 2, "comida_respuesta": 2,
                 "visita_plan": 3, "visita_llegada": 3, "visita_donde": 10, "visita_balde": 4, "gracias_visita": 5,
                 "obra_sin_tarea": 2, "motivo_obra": 4, "alba_en_balde": 6, "noche_en_balde": 2, "motivo_balde": 3,
                 "corte_visita": 2, "pista_corte_visita": 1, "pista_alba_visita": 1, "visita_rota": 2, "respuesta_puerperio": 1,
                 "coletilla_lactante": 1, "cumplido_obra": 1, "viene_llegada": 3, "muerte_criatura_parte": 2,
-                "muerte_criatura_propia": 4}
+                "muerte_criatura_propia": 4, "pista_velada_ocupada": 2, "pista_velada_asamblea": 1,
+                "alba_en_balde_asamblea": 2, "muerte_criatura_cuenta_propia": 2, "nacimiento_propio": 2}
 
 
 def parse_rhythm(text):

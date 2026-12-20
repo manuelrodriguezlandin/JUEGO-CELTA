@@ -1,0 +1,105 @@
+# QA 4 (Q4-1, P1226; conversacion.md §12.19): Boutia, semilla 1, con vecinos. El 1 de mayo dice «Mañana iré a echarles una mano»
+# a los de Vereus y esa noche coge un catarro. El 2, el alba dice «Con esta calentura no vas a ir a la obra…» y se queda en casa
+# descansando (antes trabajaba en la obra con fiebre). La prueba texto_balde_alba lo juega, lo repite y lo corta en «# Mitad».
+elegir 2
+dias 20
+seguir
+responder 1 1
+seguir
+seguir
+dormir
+seguir
+responder 1 1
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+seguir
+responder 1 1
+seguir
+seguir
+dormir
+responder 1 1
+seguir
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+seguir
+responder 1 1
+seguir
+seguir
+dormir
+responder 1 1
+seguir
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+seguir
+responder 1 1
+seguir
+seguir
+dormir
+seguir
+responder 1 1
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+seguir
+responder 1 1
+# Mitad
+seguir
+seguir
+dormir
+seguir
+seguir

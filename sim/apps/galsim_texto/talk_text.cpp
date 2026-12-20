@@ -410,9 +410,27 @@ std::string TextGame::talk_answer_words(const LifeSystem::TalkLine& line, std::s
     if (!life->answer_open(w, line, static_cast<std::uint8_t>(answer + 1))) return {};
     // P1168: in the puerperium, what would promise going out is «Cuando pueda, iré.» (no promise,
     // no warning); without the words, not shown (the core takes the default's effect anyway).
-    if (life->outing_answer(w, line, static_cast<std::uint8_t>(answer + 1)) && life->puerperium(w)) {
+    // P1220, P1221 a: the same words when that slot of tomorrow is already promised or is the
+    // assembly's evening, with the hint below that says why (Iria, 20-12-2026).
+    if (const std::uint8_t soon_why = life->answer_soon(w, line, static_cast<std::uint8_t>(answer + 1)); soon_why != answer_soon_code::kNone) {
         const std::vector<std::string>& soon = talk.rhythm.puerperium_answer;
-        return soon.empty() ? std::string() : soon[0];
+        if (soon.empty()) return {};
+        std::string hint;
+        const TalkRhythm& r = talk.rhythm;
+        if (soon_why == answer_soon_code::kAssembly && !r.evening_assembly_hint.empty()) {
+            hint = r.evening_assembly_hint[0];
+        } else if (soon_why == answer_soon_code::kTaken && r.evening_taken_hint.size() == 2) {
+            const std::optional<LifeSystem::Promise> pr = life->promise_for(w, line, static_cast<std::uint8_t>(answer + 1));
+            const LifeSystem::Promise* taken = pr ? life->promise_taken(pr->day, pr->slot, pr->key) : nullptr;
+            const PersonId target = taken == nullptr ? kNobody : taken->visit != kNobody ? taken->visit : taken->with;
+            const PersonId head = target != kNobody ? house_head(target) : kNobody;
+            if (taken != nullptr && head != kNobody && (taken->kind == promise_kind::kVisit || taken->kind == promise_kind::kWork)) {
+                hint = r.evening_taken_hint[taken->kind == promise_kind::kVisit ? 0 : 1];
+                replace_all(hint, "{cabeza}", said_name(head));
+                replace_all(hint, "{los_de}", "los de " + said_name(head));
+            }
+        }
+        return tidy_commas(soon[0] + (hint.empty() || !with_warning ? std::string() : " " + hint));
     }
     std::size_t pick = 0;
     const auto holds = [&](std::string_view c) { return life->talk_holds(w, talk_condition_code(c), line); };
@@ -529,10 +547,16 @@ std::vector<std::string> TextGame::dawn_lines() const {
     // with work_no_task_lines, P1051).
     std::array<std::uint8_t, agenda_code::kSlots> vain{};
     for (const Event& e : w.events().between(today, today)) {
-        if (e.kind == event_kind::kPromise && static_cast<PersonId>(e.subject) == led_ &&
-            ((e.value >> 8) & 0xFF) == promise_state::kInVain && promise_vain_at_dawn(e.value)) {
-            const auto slot = static_cast<std::size_t>((e.value >> 16) & 0xFF);
-            if (slot < agenda_code::kSlots) vain[slot] = promise_vain_why(e.value);
+        if (e.kind != event_kind::kPromise || static_cast<PersonId>(e.subject) != led_ || ((e.value >> 8) & 0xFF) != promise_state::kInVain) {
+            continue;
+        }
+        const auto slot = static_cast<std::size_t>((e.value >> 16) & 0xFF);
+        if (slot >= agenda_code::kSlots) continue;
+        if (promise_vain_at_dawn(e.value)) {
+            vain[slot] = promise_vain_why(e.value);
+        } else if ((e.value & 0xFF) == promise_kind::kWork && slot < agenda_code::kEvening) {
+            // Q4-2: the work in vain of the morning is seen at dawn (work_no_task_lines): no «Vas…».
+            vain[slot] = promise_vain::kWork;
         }
     }
     // The promises of today come from the world before today (the copy has closed them).
@@ -562,6 +586,14 @@ std::vector<std::string> TextGame::dawn_lines() const {
                 std::string line = r.dawn_in_vain[(why - 1U) * 2U + k];
                 replace_all(line, "{a_donde}", where);
                 replace_all(line, "{nino}", "la criatura de " + theirs);
+                lines.push_back(tidy_commas(line));
+            }
+            // P1221 b (Iria, 20-12-2026): the visit of the assembly's evening, said at dawn.
+            if (why == promise_vain::kAssembly && pr.kind == promise_kind::kVisit && r.dawn_assembly.size() == 2) {
+                const bool one = pr.visit_words == visit_words::kOne && pr.visit != kNobody;
+                std::string line = r.dawn_assembly[one ? 0 : 1];
+                replace_all(line, "{persona}", one ? said_name(pr.visit) : std::string());
+                replace_all(line, "a casa de {cabeza}", known ? "a casa de " + said_name(head) : std::string("a otra casa"));
                 lines.push_back(tidy_commas(line));
             }
             continue;
@@ -712,11 +744,21 @@ std::string TextGame::talk_words(const LifeSystem::TalkLine& line, std::size_t n
     if (line.topic == talk_topic::kNone) return name_of(line.who) + ": «" + said + "»";
     if (cuts) {
         out = (line.evening ? "Velada: junto al fuego, " : std::string()) + name_of(line.who) + ": «" + said + "»\n ";
+        std::vector<std::size_t> shown;
         for (std::size_t a = 0; a < 3; ++a) {
             const std::string words = talk_answer_words(line, a);
-            if (!words.empty()) out += "  " + std::to_string(a + 1) + " " + words;  // Q2-3: an answer not open is not shown
+            if (words.empty()) continue;  // Q2-3: an answer not open is not shown
+            out += "  " + std::to_string(a + 1) + " " + words;
+            shown.push_back(a + 1);
         }
-        out += "   (responder " + std::to_string(number + 1) + " <1-3>)";
+        // Q4-18: the hint names the answers shown («<2-3>» when the 1 is not offered).
+        std::string range = "<1-3>";
+        if (shown.size() == 2) {
+            range = "<" + std::to_string(shown[0]) + (shown[1] == shown[0] + 1 ? "-" : "|") + std::to_string(shown[1]) + ">";
+        } else if (shown.size() == 1) {
+            range = std::to_string(shown[0]);
+        }
+        out += "   (responder " + std::to_string(number + 1) + " " + range + ")";
     } else {
         out = "Al pasar, " + name_of(line.who) + " te dice: «" + said + "» (responder " + std::to_string(number + 1) +
               " <1-3>, antes de dormir)";

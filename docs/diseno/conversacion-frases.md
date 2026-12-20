@@ -1314,18 +1314,21 @@ Sustituye al aviso y a la pista del alba (no hay «Vas…» ni «hacer»). La ob
 3. «Viene {persona}, de {casa}, a estar con vosotros.»
 
 ### `viene_enfermo` · P1175: la línea de compañía de quien viene a ver a alguien en cama (la dice quien viene)
+La 2 es de Iria (20-12-2026, Q4-14: no repite la llegada).
 1. «¿Cómo sigue {otra_persona}?»
-2. «Venía a ver cómo está {otra_persona}.»
+2. «Ya me han dicho que estaba mal.»
 3. «Que se ponga bien pronto.»
 4. «Me quedo un rato, si no molesto.»
 
 ### `viene_nacimiento` · P1175: la línea de quien viene por un nacimiento
-1. «Venía a ver a la criatura.»
+La 1 es de Iria (20-12-2026, Q4-14: no repite la llegada). P1222: la vecina que viene por el parto usa estas mismas, sin regalos ni ritos.
+1. «¿Duerme bien?»
 2. «Que crezca fuerte.»
 3. «Que sea para bien.»
 
 ### `viene_luto` · P1175: la línea de quien viene a una casa de luto (sin nombrar al muerto ni el rito, como P1049)
-1. «Vengo a estar un rato con vosotros.»
+La 1 es de Iria (20-12-2026, Q4-14: no repite la llegada).
+1. «Aquí estoy, para lo que haga falta.»
 2. «Lo siento mucho.»
 3. «No hace falta decir nada.»
 
@@ -1354,6 +1357,32 @@ Sale en lugar de `muerte_criatura_parte`. La concordancia va con la criatura. Si
 2. «Ha muerto {persona}, tu hij{o|a}.»
 3. «Ha muerto {persona}, tu herman{o|a} pequeñ{o|a}.»
 4. «Ha muerto {persona}, tu herman{o|a}.»
+
+### Pasadas desde el tablón (Iria, 20-12-2026; QA 4, `conversacion.md` §12.19, P1220–P1225; Antía, 20-12-2026)
+
+### `pista_velada_ocupada` · P1220: debajo de «Cuando pueda, iré.» cuando esa velada (o esa franja) de mañana ya está prometida (orden fijo: 1 visita, 2 obra)
+1. «(Mañana ya vas a casa de {cabeza}.)»
+2. «(Mañana ya vas a la obra de {los_de}.)»
+
+### `pista_velada_asamblea` · P1221 a: debajo de «Cuando pueda, iré.» cuando la velada de mañana es de asamblea (orden fijo)
+1. «(Mañana se juntan las casas.)»
+
+### `alba_en_balde_asamblea` · P1221 b: al alba, la visita prometida para la velada de la asamblea (orden fijo: 1 a ver a alguien, 2 a la casa)
+1. «Hoy se juntan las casas: a ver a {persona} irás otro día.»
+2. «Hoy se juntan las casas: a casa de {cabeza} irás otro día.»
+
+### `muerte_criatura_cuenta_propia` · P1225 a: el padre, la madre o un hermano cuentan la muerte de su criatura, en primera persona (orden fijo: 1 padre o madre, 2 hermano)
+Sin respuesta «¿Qué ha pasado?». La concordancia de `{o|a}` va con la criatura.
+1. «Se nos ha ido {persona}.»
+2. «Se nos ha ido {persona}, mi herman{o|a}.»
+
+### `nacimiento_propio` · P1225 (Q4-8): la madre o el padre cuentan su parto, en primera persona (orden fijo: 1 la madre, 2 el padre)
+1. «He tenido {un niño|una niña}.»
+2. «Hemos tenido {un niño|una niña}.»
+
+### `respuesta_misma_casa` · Q4-8: la respuesta 1 de 2 (hambre), dicha a alguien de la casa del hecho (se sortea)
+1. «Pasaré a veros.»
+2. «Iré a veros esta noche.»
 
 ## 15. Tras la QA 2 de M2 (`conversacion.md` §12.13; Iria, 19-12-2026)
 

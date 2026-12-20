@@ -832,6 +832,8 @@ void TextGame::show_night(std::ostream& out) {
                     // when her own baby went with her to the visit.
                     const auto left = static_cast<std::uint8_t>(e.value & 0xFF);
                     if (copy_systems_.life != nullptr && !copy_systems_.life->counts_as_task(left)) break;
+                    // P1219 b: the slot of a promise in vain is not «dejado sin hacer».
+                    if (LifeSystem::slot_in_vain(copy.events().between(e.day, e.day), led_, e.object)) break;
                     if (copy_systems_.life != nullptr && e.object == agenda_code::kEvening && copy_systems_.life->visit_today().day == e.day &&
                         copy_systems_.life->visit_today().went && copy_systems_.life->baby_with_her(copy, agenda_code::kEvening) != kNobody &&
                         data.activities[left].id.rfind("cuida", 0) == 0) {
@@ -878,7 +880,10 @@ void TextGame::show_night(std::ostream& out) {
     for (std::size_t i = events.size(); i > 0; --i) {
         const Event& e = events[i - 1];
         if (e.day + 7 <= copy.days_elapsed()) break;
-        neglected += e.kind == event_kind::kSlotNeglected && e.subject == led_ ? 1 : 0;
+        neglected += e.kind == event_kind::kSlotNeglected && e.subject == led_ &&
+                             !LifeSystem::slot_in_vain(copy.events().between(e.day, e.day), led_, e.object)
+                         ? 1
+                         : 0;
     }
     if (neglected >= 3 && !neglected_tasks.empty()) {  // «hoy», only if she left something today (QA 3 of Uxía, 5)
         out << "Los tuyos no te dicen nada, pero hoy otros han hecho lo que te tocaba a ti (" << neglected

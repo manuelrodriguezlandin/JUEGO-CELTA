@@ -497,17 +497,17 @@
   ],
   "viene_enfermo": [
    "¿Cómo sigue {otra_persona}?",
-   "Venía a ver cómo está {otra_persona}.",
+   "Ya me han dicho que estaba mal.",
    "Que se ponga bien pronto.",
    "Me quedo un rato, si no molesto."
   ],
   "viene_nacimiento": [
-   "Venía a ver a la criatura.",
+   "¿Duerme bien?",
    "Que crezca fuerte.",
    "Que sea para bien."
   ],
   "viene_luto": [
-   "Vengo a estar un rato con vosotros.",
+   "Aquí estoy, para lo que haga falta.",
    "Lo siento mucho.",
    "No hace falta decir nada."
   ],
@@ -532,6 +532,29 @@
    "Ha muerto {persona}, tu hij{o|a}.",
    "Ha muerto {persona}, tu herman{o|a} pequeñ{o|a}.",
    "Ha muerto {persona}, tu herman{o|a}."
+  ],
+  "pista_velada_ocupada": [
+   "(Mañana ya vas a casa de {cabeza}.)",
+   "(Mañana ya vas a la obra de {los_de}.)"
+  ],
+  "pista_velada_asamblea": [
+   "(Mañana se juntan las casas.)"
+  ],
+  "alba_en_balde_asamblea": [
+   "Hoy se juntan las casas: a ver a {persona} irás otro día.",
+   "Hoy se juntan las casas: a casa de {cabeza} irás otro día."
+  ],
+  "muerte_criatura_cuenta_propia": [
+   "Se nos ha ido {persona}.",
+   "Se nos ha ido {persona}, mi herman{o|a}."
+  ],
+  "nacimiento_propio": [
+   "He tenido {un niño|una niña}.",
+   "Hemos tenido {un niño|una niña}."
+  ],
+  "respuesta_misma_casa": [
+   "Pasaré a veros.",
+   "Iré a veros esta noche."
   ],
   "coletilla_dote": [
    "{Él|Ella} se lleva {ganado_dote} de los suyos.",

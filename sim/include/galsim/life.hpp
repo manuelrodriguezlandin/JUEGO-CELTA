@@ -206,6 +206,13 @@ inline constexpr std::uint8_t kDeath = 3;          // a death (the validity of 3
 inline constexpr std::uint8_t kConvalescence = 4;  // P1207: up from bed, visita_viene_dias_convalecencia days
 inline constexpr std::uint8_t kLast = kConvalescence;
 }  // namespace visitor_why
+// P1168, P1220, P1221 a: why an answer is said as «Cuando pueda, iré.» (LifeSystem::answer_soon).
+namespace answer_soon_code {
+inline constexpr std::uint8_t kNone = 0;
+inline constexpr std::uint8_t kPuerperium = 1;  // P1168
+inline constexpr std::uint8_t kTaken = 2;       // P1220: that slot of tomorrow is already promised
+inline constexpr std::uint8_t kAssembly = 3;    // P1221 a: tomorrow's evening is the assembly's
+}  // namespace answer_soon_code
 namespace promise_state {
 inline constexpr std::uint8_t kOpen = 1;
 inline constexpr std::uint8_t kKept = 2;
@@ -226,7 +233,11 @@ namespace promise_vain {
 inline constexpr std::uint8_t kFever = 1;  // the calentura the agenda sends home
 inline constexpr std::uint8_t kBed = 2;    // in bed (mal de pecho)
 inline constexpr std::uint8_t kWound = 3;  // a wound in bed
-inline constexpr std::uint8_t kWork = 4;   // the work of that house has nothing to work on by the calendar, or is done
+inline constexpr std::uint8_t kWork = 4;   // the work of that house has nothing to work on today (calendar, paused)
+// QA 4 (Q4-2, P1226): the work's real reason, said with motivo_obra (2 done, 1 no material).
+inline constexpr std::uint8_t kWorkDone = 5;      // that house has no open work any more
+inline constexpr std::uint8_t kWorkMaterial = 6;  // that house's work is short of a material (work_short_material)
+inline constexpr std::uint8_t kAssembly = 7;      // P1221: the evening of a visit is the assembly's
 inline constexpr std::uint8_t kMarked = 0x80;
 inline constexpr std::uint8_t kAtDawn = 0x40;
 }  // namespace promise_vain
@@ -293,6 +304,9 @@ public:
                const NeedsSystem* needs, const ConstructionSystem* construction);
 
     std::string_view name() const noexcept override { return "life"; }
+    // P1226 (QA 4, Q4-1): what is known at dawn closes today's promises in vain before the
+    // agenda plans the day, so the agenda never puts a closed promise on her plan.
+    void on_dawn(World& world) override;
     void on_day(World& world) override;
     OrderResult on_order(World& world, const Order& order) override;
     std::uint32_t veto(const World& world, const Order& order) const override;
@@ -458,11 +472,28 @@ public:
     // P1164: why a promise due today can no longer be kept, known at dawn (promise_vain; 0: it can).
     // One definition for the core (the dawn closes it in vain) and the criteria.
     std::uint8_t dawn_vain(const World& world, const Promise& promise) const;
+    // P1226: her body at the start of today's slots (the dawn: the needs only change it at
+    // night), as a promise_vain reason (0: nothing keeps her). Read by the dawn and the night.
+    std::uint8_t body_vain(const World& world) const;
+    // P1219 b: whether slot `slot` of `led` went on a promise in vain on the day of `day` (that
+    // day's events): then the slot it left is neither «dejado sin hacer», nor a reproach, nor trust.
+    static bool slot_in_vain(std::span<const Event> day, PersonId led, std::uint64_t slot) noexcept;
+    // Q4-2: the material the work of the house of `member` is short of (the pile short today,
+    // or the fact «se han quedado sin …» still told), or nullopt. One definition for the core
+    // (the reason of a work in vain) and the text («no hay {material}»).
+    std::optional<std::uint8_t> work_short_material(const World& world, PersonId member) const;
     // P1168: the led person is a mother within dias_puerperio of a birth (actividades.json, the
     // agenda's postpartum_days), so an answer promising to go out (a visit, another house's work)
     // is not offered: «Cuando pueda, iré.», with the default's effect.
     bool puerperium(const World& world) const;
     bool outing_answer(const World& world, const TalkLine& line, std::uint8_t answer) const;
+    // P1168, P1220, P1221 a: why an answer that would promise going out is said as «Cuando pueda,
+    // iré.» (no promise, the default's effect; answer_soon_code), 0 if it is not. One definition
+    // for the core (settle_talks), the front-end (the words and the hint) and the criteria.
+    std::uint8_t answer_soon(const World& world, const TalkLine& line, std::uint8_t answer) const;
+    // P1220: the promise already made for the slot of `day` (nullptr: none). `except`: the key of
+    // the fact of the answer being asked about (its own promise is not «already»).
+    const Promise* promise_taken(std::int64_t day, std::size_t slot, std::uint64_t except) const noexcept;
     // P1168: her own baby (alive, under the agenda's nursing days) she has with her in `slot`
     // today (the agenda's minder), or kNobody.
     PersonId baby_with_her(const World& world, std::size_t slot) const;
@@ -552,6 +583,8 @@ private:
     // plan at the start of the evening (Q15; nullptr: the real one).
     VisitDay visit_for(const World& world, const Promise& promise, const SlotPlan* start) const;
     std::uint8_t work_state(const World& world, const Promise& promise) const;  // P1051
+    bool open_work_of(const World& world, PersonId member) const;               // Q4-2
+    std::uint8_t work_vain_reason(const World& world, PersonId member) const;   // Q4-2: promise_vain
     // P966: the dawn of the promise's day, with today's real plan, the warning of each
     // promise due today is set to the task of her house it leaves now (kRewarned).
     void rewarn_promises(World& world);

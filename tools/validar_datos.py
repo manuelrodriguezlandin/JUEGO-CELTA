@@ -2409,11 +2409,13 @@ def check_talk(rel, doc: dict, errors: list[str]) -> None:
                      "obra_sin_tarea": 2, "motivo_obra": 4, "alba_en_balde": 6, "noche_en_balde": 2, "motivo_balde": 3,
                      "corte_visita": 2, "pista_corte_visita": 1, "pista_alba_visita": 1, "visita_rota": 2, "respuesta_puerperio": 1,
                      "coletilla_lactante": 1, "cumplido_obra": 1, "viene_llegada": 3, "muerte_criatura_parte": 2,
-                     "muerte_criatura_propia": 4, "coletilla_dote": 4}
+                     "muerte_criatura_propia": 4, "coletilla_dote": 4, "pista_velada_ocupada": 2,
+                     "pista_velada_asamblea": 1, "alba_en_balde_asamblea": 2, "muerte_criatura_cuenta_propia": 2,
+                     "nacimiento_propio": 2}
             lists = ("velada_entrada", "reproche_motivo", "cumplido", "gracias", "velada_obra", "aviso_alba",
                      "velada_casa_obra", "comida_replica_1", "comida_replica_2", "comida_replica_3", "gracias_luto",
                      "viene_enfermo", "viene_nacimiento", "viene_luto", "viene_ti_llegada",
-                     "viene_ti_enfermo") + tuple(fixed)
+                     "viene_ti_enfermo", "respuesta_misma_casa") + tuple(fixed)
             for key in lists:
                 v = rhythm.get(key, [])
                 if not isinstance(v, list) or any(not isinstance(t, str) or not t for t in v):
