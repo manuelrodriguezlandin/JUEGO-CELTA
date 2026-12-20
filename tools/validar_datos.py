@@ -2232,6 +2232,7 @@ LIFE_PARAMETERS = {
     "visita_viene_confianza": ("confianza", 0, 100, "int"),
     "visita_viene_dias_nacimiento": ("dias", 0, 60, "int"),
     "visita_viene_dias_convalecencia": ("dias", 0, 30, "int"),
+    "visita_viene_confianza_nacimiento": ("confianza", 0, 100, "int"),
 }
 LIFE_LISTS = {"ayuda_actividades"}
 

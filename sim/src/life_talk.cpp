@@ -165,7 +165,10 @@ void LifeSystem::collect_facts(World& world) {
     const std::int64_t today = world.days_elapsed();
     const TalkData& talk = *data_.talk;
     const TalkParams& p = talk.params;
-    std::erase_if(facts_, [&](const TalkFact& f) { return f.until < today; });
+    // Q4-17: «está muy mal» is not told once she is up (or dead: her death is the news).
+    std::erase_if(facts_, [&](const TalkFact& f) {
+        return f.until < today || (f.source == talk_source::kInBed && f.day < today && needs_ != nullptr && !needs_->bedridden(f.about));
+    });
     std::erase_if(said_, [&](const Said& s) { return s.day <= today - p.days_no_repeat; });
     std::erase_if(gossip_, [&](const Gossip& g) { return g.day <= today - p.days_gossip_person; });
     std::erase_if(witnesses_, [&](const Witness& w) { return w.day + talk.topics[talk_topic::kWork].validity_days < today; });
@@ -822,6 +825,8 @@ Fixed LifeSystem::speaker_weight(const World& world, const TalkFact& fact, Perso
     // her by another house as news of «los de <her house>».
     if (!fact.with_you) {
         if (is_personal_source(fact.source) && (fact.about == led_ || fact.other == led_)) return Fixed::zero();
+        // P1225 b: the death of a child is never told to its mother, father or siblings (the night says it).
+        if (fact.source == talk_source::kDeath && child_death_kin(world, fact.about, led_) != 0) return Fixed::zero();
         if ((t.topic == talk_topic::kIllHungry || t.topic == talk_topic::kGossip) && fact.house != kNobody &&
             same_house(fact.house, led_) && !same_house(speaker, led_)) {
             return Fixed::zero();
@@ -1253,10 +1258,21 @@ bool LifeSystem::pick_text(const World& world, TalkLine& line, Rng& rng) const {
             used.push_back(talk_text_of(e.value));
         }
     }
+    // P1225, Q4-8 (Iria's TP1): who the fact is about, or who is of its house, never speaks of
+    // herself or of her house in the third person: not the texts that name them.
+    const bool of_house = fact.house != kNobody && (line.who == fact.house || same_house(line.who, fact.house));
+    const bool is_about = line.who == fact.about && is_personal_source(fact.source);
+    const bool is_other = line.who == fact.other && is_personal_source(fact.source);
+    const auto names_self = [&](const std::string& text) {
+        const auto has = [&](std::string_view gap) { return text.find(gap) != std::string::npos; };
+        return (of_house && (has("{casa}") || has("{los_de}"))) || (is_about && has("{persona}")) ||
+               (is_other && (has("{pareja}") || has("{madre}") || has("{otra_persona}")));
+    };
     std::vector<std::pair<std::uint8_t, Fixed>> texts;
     Fixed sum;
     for (std::size_t i = 0; i < t.texts.size(); ++i) {
         const std::uint8_t c = t.texts[i].condition;
+        if (names_self(t.texts[i].text)) continue;
         if (c != kNoCondition && c != t.own_condition && !talk_holds(world, c, line)) continue;
         if (line.helped && c != helped) continue;  // P957: who lent a hand says only what she saw («les», not «hemos»)
         if (face && t.texts[i].not_to_face) continue;
@@ -1856,6 +1872,15 @@ bool LifeSystem::answer_open(const World& world, const TalkLine& line, std::uint
         const std::uint8_t why = agenda_->check_slot(world, led_, pr->slot, pr->activity, pr->place);
         if (why == slot_check::kStrength || why == slot_check::kNearHome || why == slot_check::kAge) return false;
     }
+    // P1225 a: the family that tells its own child's death is not asked «¿Qué ha pasado?»; Q4-8: the
+    // mother who tells her birth is not asked how she is.
+    if (line.topic == talk_topic::kLifeEvent && answer == 3 && line.fact.source == talk_source::kDeath &&
+        child_death_kin(world, line.fact.about, line.who) != 0) {
+        return false;
+    }
+    if (line.topic == talk_topic::kLifeEvent && answer == 3 && line.fact.source == talk_source::kBirth && line.who == line.fact.other) {
+        return false;
+    }
     // P1220: a promise that is not going out (a load, wood, minding) for a slot of tomorrow already
     // promised is not offered (it could never be done); going out, «Cuando pueda, iré.» (answer_soon).
     if (const std::optional<Promise> pr = promise_for(world, line, answer);
@@ -2134,6 +2159,9 @@ void LifeSystem::settle_promises(World& world) {
                 state = kept ? promise_state::kKept : possible ? promise_state::kBroken : promise_state::kVoid;
             }
         }
+        // QA 4: every in vain carries its reason (a visit with nobody there, kNobody), so the dawn and
+        // the criteria never read its warning (0xFF) as a reason.
+        if (state == promise_state::kInVain && why == 0) why = promise_vain::kNobody;
         world.record_event(event_kind::kPromise, led_, pr.with, why != 0 ? vain_value(pr, why, false) : promise_value(pr, state));
         if (state == promise_state::kKept) change_trust(world, pr.with, p.trust_kept, event_kind::trust_cause::kPromiseKept, pr.with);
         if (state == promise_state::kBroken) {
@@ -2167,6 +2195,16 @@ bool LifeSystem::work_possible(const World& world, PersonId member, std::int64_t
         if (construction_->workable(w, month)) return true;
     }
     return false;
+}
+
+std::uint8_t LifeSystem::child_death_kin(const World& world, PersonId dead, PersonId who) {
+    const std::span<const Person> all = world.people().all();
+    if (dead == kNobody || who == kNobody || dead == who || dead > all.size() || who > all.size()) return 0;
+    const Person& d = all[dead - 1];
+    if (People::age_years(d, d.is_dead() ? d.death_day : world.days_elapsed()) >= 14) return 0;  // 3d: under 14
+    if (d.mother == who || d.father == who) return 1;
+    const Person& w = all[who - 1];
+    return (d.mother != kNobody && d.mother == w.mother) || (d.father != kNobody && d.father == w.father) ? 2 : 0;
 }
 
 bool LifeSystem::slot_in_vain(std::span<const Event> day, PersonId led, std::uint64_t slot) noexcept {
@@ -2294,7 +2332,11 @@ void LifeSystem::update_news(World& world, std::span<const Event> yesterday) {
         n.until += data_.params.visitor_convalescence_days;
     }
     std::erase_if(news_, [&](const HouseNews& n) {
-        if (n.why == visitor_why::kBed) return !alive(world, n.about);
+        // QA 4: a birth whose baby died is no longer a birth (its death is the news that follows).
+        if (n.why == visitor_why::kBed || n.why == visitor_why::kBirth) {
+            if (!alive(world, n.about)) return true;
+            if (n.why == visitor_why::kBed) return false;
+        }
         return n.until < today || (n.why == visitor_why::kConvalescence && (!alive(world, n.about) || !(n.about == led_ || same_house(n.about, led_))));
     });
     const auto add = [&](std::uint8_t why, PersonId about, std::int64_t day, std::int64_t until) {

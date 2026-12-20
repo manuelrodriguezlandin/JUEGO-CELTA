@@ -76,13 +76,25 @@ std::string TextGame::said_name(PersonId id) const {
         // «la de casa de» herself nor «la de tu casa» alone.
         if (house_head(id) != kNobody && house_head(id) == house_head(led_)) return mine + (female ? ", la de tu casa," : ", el de tu casa,");
     }
+    // TP1 (QA 4): in the mouth of its father or mother, «mi hija Corollea»; said to them, «tu hija
+    // Corollea»; and never a form that names who speaks or who listens.
+    if (speaker_ != kNobody && speaker_ != id && (p.father == speaker_ || p.mother == speaker_)) {
+        return std::string(female ? "mi hija " : "mi hijo ") + mine;
+    }
+    if (listener_ != kNobody && listener_ != id && (p.father == listener_ || p.mother == listener_)) {
+        return std::string(female ? "tu hija " : "tu hijo ") + mine;
+    }
+    const auto said_by = [&](PersonId other) {
+        return other != kNobody && ((speaker_ != kNobody && plain_name(other) == plain_name(speaker_)) ||
+                                    (listener_ != kNobody && plain_name(other) == plain_name(listener_)));
+    };
     const PersonId twin_father = all[twin - 1].father;
-    if (p.father != kNobody && p.father <= all.size() &&
+    if (p.father != kNobody && p.father <= all.size() && !said_by(p.father) &&
         (twin_father == kNobody || plain_name(twin_father) != plain_name(p.father))) {
         return mine + (female ? ", la hija de " : ", el hijo de ") + plain_name(p.father) + ",";
     }
     const PersonId head = house_head(id);
-    if (head != kNobody && head != id && head != house_head(twin)) {
+    if (head != kNobody && head != id && head != house_head(twin) && !said_by(head)) {
         return mine + (female ? ", la de casa de " : ", el de casa de ") + plain_name(head) + ",";
     }
     const bool older = p.birth_day < all[twin - 1].birth_day || (p.birth_day == all[twin - 1].birth_day && id < twin);
@@ -305,6 +317,15 @@ std::vector<std::string> TextGame::work_no_task_lines() const {
     return lines;
 }
 
+// P1224: the task expected of her in `slot` today, before her decisions and her promises (the
+// agenda's expected plan); kNone if it is no task (resting, meeting: P1147).
+std::uint8_t TextGame::expected_task(std::size_t slot) const {
+    const LifeSystem* life = copy_systems_.life;
+    if (copy_ == nullptr || life == nullptr || copy_systems_.agenda == nullptr || led_ == kNobody) return agenda_code::kNone;
+    const SlotPlan* p = copy_systems_.agenda->expected(led_, slot);
+    return p != nullptr && life->counts_as_task(p->activity) ? p->activity : agenda_code::kNone;
+}
+
 // P1166: at the start of the evening of a visit, before leaving: where she goes and how to stay.
 std::vector<std::string> TextGame::visit_leaving_lines() const {
     std::vector<std::string> lines;
@@ -324,14 +345,10 @@ std::vector<std::string> TextGame::visit_leaving_lines() const {
     put(line, "{persona}", said_name(v.target));
     lines.push_back(tidy_commas(line));
     if (!r.visit_cut_hint.empty()) {
-        // What she would do at home: the task of her house the promise warned of, or resting.
+        // P1224 (Q4-16): what she would do at home is always the task expected of her in that slot
+        // (expected_task, the same for the dawn and «dormir»); «descansar» only if that was resting.
         std::string hint = r.visit_cut_hint[0];
-        std::uint8_t task = agenda_code::kNone;
-        if (life_ != nullptr) {
-            for (const LifeSystem::Promise& pr : life_->promises()) {
-                if (pr.day == copy_->days_elapsed() && pr.slot == agenda_code::kEvening) task = pr.warned;
-            }
-        }
+        const std::uint8_t task = expected_task(agenda_code::kEvening);
         const AgendaData& ad = agenda_->data();
         if (task != agenda_code::kNone && task < ad.activities.size()) {
             put(hint, "{orden}", typed_word(ad.activities[task].id, ad.activities[task].name));

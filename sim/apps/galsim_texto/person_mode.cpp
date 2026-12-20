@@ -541,6 +541,8 @@ void TextGame::show_slot(std::ostream& out) {
     std::stable_sort(around.begin(), around.end(), [&](PersonId a, PersonId b) { return own_small(a) && !own_small(b); });
     for (const PersonId id : around) {
         if (id == led_ || copy.people().all()[id - 1].home != me.home) continue;
+        // Q4-9: a baby born today is not there yet (the night says «Nace …»), nor without a name.
+        if (copy.people().all()[id - 1].birth_day >= copy.days_elapsed()) continue;
         const SlotPlan* theirs = agenda.plan(id, slot_);
         if (theirs == nullptr || theirs->place != mine->place) continue;
         if (mine->place == agenda_code::kHome && agenda.household_of(id) != hosts) continue;
@@ -561,7 +563,9 @@ void TextGame::show_slot(std::ostream& out) {
         if (const PersonId b = copy_systems_.life->baby_with_her(copy, slot_); b != kNobody) {
             baby = copy_systems_.life->data().talk->rhythm.baby_tag[0];
             const std::size_t at = baby.find("{nino}");
-            if (at != std::string::npos) baby.replace(at, 6, plain_name(b));
+            // Q4-12 (P1168, P1172): «… y con tu hija Deocena en brazos» after the others.
+            if (at != std::string::npos) baby.replace(at, 6, said_name(b));
+            if (!with.empty() && baby.rfind(", con ", 0) == 0) baby.replace(0, 6, " y con ");
         }
     }
     out << tidy_commas("Estás " + here + (with.empty() ? (visiting ? std::string(", sin nadie más") : std::string(", sin nadie de los tuyos")) : ", con " + with) + baby)
@@ -816,7 +820,23 @@ void TextGame::show_night(std::ostream& out) {
                 line = "Nace " + baby + (mother != kNobody && mother <= world_.people().size() ? ", de " + name_of(mother) : "") + ".";
                 break;
             }
-            case event_kind::kDeath: line = "Muere " + told_name(e.subject) + "."; break;
+            case event_kind::kDeath: {
+                line = "Muere " + told_name(e.subject) + ".";
+                // P1225 c (Q4-5, Iria): to the mother, father or a sibling of a child, their own words.
+                const auto dead = static_cast<PersonId>(e.subject);
+                const std::uint8_t kin = vida() ? LifeSystem::child_death_kin(copy, dead, led_) : std::uint8_t{0};
+                const TalkRhythm* r = copy_systems_.life != nullptr && copy_systems_.life->data().talk ? &copy_systems_.life->data().talk->rhythm : nullptr;
+                if (kin != 0 && r != nullptr && r->child_death_own.size() == 4) {
+                    const Person& d = copy.people().all()[dead - 1];
+                    const bool small = People::age_years(d, d.death_day) < agenda.data().params.work_age;
+                    line = r->child_death_own[(kin == 1 ? 0U : 2U) + (small ? 0U : 1U)];
+                    const std::string name = told_name(dead);
+                    for (std::size_t at = line.find("{persona}"); at != std::string::npos; at = line.find("{persona}")) line.replace(at, 9, name);
+                    const std::string_view o = d.sex == Sex::Female ? "a" : "o";
+                    for (std::size_t at = line.find("{o|a}"); at != std::string::npos; at = line.find("{o|a}")) line.replace(at, 5, o);
+                }
+                break;
+            }
             case event_kind::kCatarro:
                 line = e.subject == led_ ? std::string("Has cogido un catarro.") : told_name(e.subject) + " ha cogido un catarro.";
                 break;
@@ -1372,6 +1392,18 @@ bool TextGame::execute_person(std::string_view command_view, std::span<const std
         for (std::size_t s = slot_; s < agenda_code::kSlots; ++s) {
             const SlotPlan* p = copy_systems_.agenda->plan(led_, s);
             if (p == nullptr || p->activity == agenda_code::kRest) continue;
+            // Q4-15: the evening of a visit is the visit, not «reunirse en casa».
+            const LifeSystem::VisitDay& v = copy_systems_.life != nullptr ? copy_systems_.life->visit_today() : LifeSystem::VisitDay{};
+            if (s == agenda_code::kEvening && v.day == copy_->days_elapsed() && v.target != kNobody && p->place == agenda_code::kHome &&
+                data.activities[p->activity].id == "reunirse") {
+                const PersonId head = house_head(v.target);
+                left += std::string(left.empty() ? "" : " · ") +
+                        (v.words == visit_words::kOne ? "ir a ver a " + said_name(v.target)
+                         : head != kNobody            ? "ir a casa de los de " + said_name(head)
+                                                      : std::string("ir a otra casa"));
+                tasks.push_back(p->activity);
+                continue;
+            }
             left += (left.empty() ? "" : " · ") + lower_first(data.activities[p->activity].name) + " " + place_words(p->place);
             tasks.push_back(p->activity);
         }
@@ -1926,7 +1958,8 @@ void TextGame::run(Run how, PersonId whom, std::ostream& out) {
                 if (how == Run::kSleep && a.motive == approach_code::kChat) continue;  // she is lying down (QA 4 of Uxía, 3)
                 // «; al pasar» in lower case after the semicolon (QA 1 of M2, Q11).
                 const std::string chat = a.motive == approach_code::kChat ? chat_phrase(a) : std::string();
-                const bool lower = a.detail <= chat_code::kComes || chat.rfind("Al pasar", 0) == 0;
+                // Q4-13: «; viene Toutonus…» too (the visit that comes).
+                const bool lower = a.detail <= chat_code::kComes || a.detail == chat_code::kVisitor || chat.rfind("Al pasar", 0) == 0;
                 passing += a.motive == approach_code::kChat      ? "; " + (lower ? lower_first(chat) : chat)
                            : a.motive == approach_code::kHowAreYou ? "; al pasar, " + name_of(a.who) + " te pregunta cómo estás"
                            : a.motive == approach_code::kFood ? "; " + name_of(a.who) + " viene a pedir comida para su casa"

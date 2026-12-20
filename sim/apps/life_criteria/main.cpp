@@ -669,6 +669,7 @@ int main(int argc, char** argv) {
         // The text front-end, played by a fixed pattern of commands (P589, P591).
         std::int64_t ch11 = 0;
         std::int64_t pa1 = 0;
+        std::int64_t tp1 = 0;  // Iria (QA 4)
         std::int64_t waits = 0;
         std::int64_t text_days = 0;
         static constexpr const char* kPattern[] = {"esperar noche", "seguir", "dormir", "hasta-que-acabe", "seguir"};
@@ -699,12 +700,15 @@ int main(int argc, char** argv) {
             }
             ch11 += game->stats().chat_cuts_waiting;
             pa1 += game->stats().left_unshown;
+            tp1 += game->stats().third_person;
             waits += game->stats().waits;
         }
         std::printf("CH11 cortes por charla mientras esperas o duermes %lld (en %lld esperas) · PA1 tareas dejadas sin enseñar %lld (%lld días de texto)\n",
                     static_cast<long long>(ch11), static_cast<long long>(waits), static_cast<long long>(pa1),
                     static_cast<long long>(text_days));
-        text_ok = ch11 == 0 && pa1 == 0;
+        std::printf("TP1 charlas que hablan de quien las lee, de quien las dice o de su casa como ajena %lld (0; Iria, QA 4) %s\n",
+                    static_cast<long long>(tp1), tp1 == 0 ? "CUMPLE" : "NO CUMPLE");
+        text_ok = ch11 == 0 && pa1 == 0 && tp1 == 0;
         // VM1, VM2 (P1191, ADR 0063 §20.17): 20 seeds × 3 years of «seguir» only.
         std::int64_t stuck = 0;
         std::int64_t relays = 0;
@@ -855,6 +859,6 @@ int main(int argc, char** argv) {
     std::printf("%s R1 (tope de 20; el suelo de 8 espera a los dilemas y los robos: hoy %s) · %s R2 · %s CH5 · %s CE1-CE4 · %s CH6-CH10 · %s CU1-CU2%s\n",
                 r1_ok ? "CUMPLE" : "NO CUMPLE", r1 >= 8 ? "ya llega" : "no llega", r2_ok ? "CUMPLE" : "NO CUMPLE",
                 ch5_ok ? "CUMPLE" : "NO CUMPLE", ce_ok ? "CUMPLE" : "NO CUMPLE", ch_ok ? "CUMPLE" : "NO CUMPLE",
-                cu_ok ? "CUMPLE" : "NO CUMPLE", text ? (text_ok ? " · CUMPLE CH11, PA1" : " · NO CUMPLE CH11, PA1") : "");
+                cu_ok ? "CUMPLE" : "NO CUMPLE", text ? (text_ok ? " · CUMPLE CH11, PA1, TP1" : " · NO CUMPLE CH11, PA1, TP1") : "");
     return check && !(r1_ok && r2_ok && ch5_ok && ce_ok && ay_ok && ch_ok && cu_ok && text_ok && qc7_ok) ? 1 : 0;
 }

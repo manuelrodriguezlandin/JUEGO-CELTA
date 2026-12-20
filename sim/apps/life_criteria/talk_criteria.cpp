@@ -53,6 +53,9 @@
 //   VV2  incoherences of the visit that comes: 0 each
 //   VV3  CH12c and CH12-no against the before (--sin-visitas): shown, not judged (P1207); only the
 //        mean of CH12 must not rise against --sin-visitas (judged by hand)
+//   VV1 P1222: the neighbours who come for a birth, and the puerperia of her house without any visit (not judged)
+//   P1164b (P1223): the text against the world: in vain and there, kept and not there, in vain at dawn and
+//        there, the slot in vain reproached or costing trust: 0 each
 //   P1210 promises void without a line, by motive and kind: not judged if <= 2, else a warning
 //   CT30 extended: a promised visit and a visit that comes the same evening: 0
 //   --sin-visitas: without P1175 (the before of VV3).
@@ -181,6 +184,13 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
     std::array<std::int64_t, 3> ch12no_days{}, ch12no_empty{}, ct21_season{}, p973_season{}, season_days{};
     std::array<std::int64_t, 3> vv1_season{};
     std::array<std::int64_t, 5> vv1_why{};
+    // QA 4 (§12.19): P1222, the neighbour who comes for a birth and the puerperia without any visit
+    // (baby -> last day of the window, whether anyone came); P1223, P1164b a-d.
+    std::int64_t vv1_neighbour = 0, puerperia = 0, puerperia_alone = 0;
+    std::map<PersonId, std::pair<std::int64_t, bool>> puerperium_open;
+    std::array<std::int64_t, 4> p1164b{};
+    std::vector<std::pair<std::int64_t, std::uint8_t>> vain_slots;  // (day, slot) of her promises in vain
+    std::vector<std::uint64_t> p1164b_facts;                       // reproach facts already counted
     std::int64_t vv1_topic = 0, vv1_you = 0, vv2_plan = 0, vv2_bed = 0, vv2_age = 0, vv2_visited = 0, vv2_fact = 0, vv2_twice = 0, vv2_week = 0;
     // P969: CT24, the 7e reproaches per led person and week (worst week, weeks over one).
     std::int64_t ct24_max_week = 0, ct24_weeks_over = 0;
@@ -559,6 +569,10 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
                 ++vv1_season[0];
                 if (season != 0) ++vv1_season[season];
                 ++vv1_why[std::min<std::size_t>(v.why, visitor_why::kLast)];
+                vv1_neighbour += v.neighbour ? 1 : 0;
+                if (v.why == visitor_why::kBirth) {
+                    if (const auto it = puerperium_open.find(v.about); it != puerperium_open.end()) it->second.second = true;
+                }
                 vv1_you += v.about == led_before ? 1 : 0;  // P1207: to see her
                 vv1_topic += std::any_of(life.talks().begin(), life.talks().end(), [&](const LifeSystem::TalkLine& l) {
                     return l.slot == agenda_code::kEvening && l.who == v.who && l.topic != talk_topic::kNone;
@@ -590,6 +604,65 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
                 visitor_days.push_back(today);
                 vv2_week += static_cast<std::int32_t>(visitor_days.size()) > life.data().params.visitor_week_max ? 1 : 0;
             }
+            // P1222: the puerperia of her house (a birth of yesterday or today, its window of visits)
+            // and how many end without any visit (by her house; only those whose window ends in the run).
+            if (led_before != kNobody && life.led() == led_before) {
+                const PersonId led_house = s.agenda->household_of(led_before);
+                for (const Event& e : w.events().between(today - 1, today)) {
+                    if (e.kind != event_kind::kBirth || puerperium_open.count(static_cast<PersonId>(e.subject)) != 0) continue;
+                    const auto mother = static_cast<PersonId>(e.object);
+                    if (mother != led_before && (led_house == kNobody || s.agenda->household_of(mother) != led_house)) continue;
+                    puerperium_open[static_cast<PersonId>(e.subject)] = {e.day + life.data().params.visitor_birth_days - 1, false};
+                }
+            }
+            for (auto it = puerperium_open.begin(); it != puerperium_open.end();) {
+                if (it->second.first >= today) {
+                    ++it;
+                    continue;
+                }
+                ++puerperia;
+                puerperia_alone += it->second.second ? 0 : 1;
+                it = puerperium_open.erase(it);
+            }
+            // P1223, P1164b: what the text says against where she was in her real plan. a: in vain by
+            // her body or the assembly (or a work in vain) after dawn and she was where she promised;
+            // b: kept without being there; c: in vain at dawn and she was there that slot; d: the slot
+            // in vain reproached or costing trust.
+            if (led_before != kNobody && life.led() == led_before) {
+                const LifeSystem::VisitDay& vt = life.visit_today();
+                for (const Event& e : w.events().between(today, today)) {
+                    if (e.kind != event_kind::kPromise || static_cast<PersonId>(e.subject) != led_before) continue;
+                    const auto state = static_cast<std::uint8_t>((e.value >> 8) & 0xFF);
+                    const auto kind = static_cast<std::uint8_t>(e.value & 0xFF);
+                    const auto slot = static_cast<std::size_t>((e.value >> 16) & 0xFF);
+                    const auto with = static_cast<PersonId>(e.object);
+                    if (state != promise_state::kInVain && state != promise_state::kKept) continue;
+                    const bool other_work = kind == promise_kind::kWork && s.agenda->household_of(with) != s.agenda->household_of(led_before);
+                    if (kind != promise_kind::kVisit && !other_work) continue;
+                    const ConstructionSystem::Assignment* a = s.construction->task_of(led_before, slot);
+                    const ConstructionSystem::Work* wk = a != nullptr ? s.construction->find(a->work) : nullptr;
+                    const bool on_work = wk != nullptr && wk->owner != kNobody && s.agenda->household_of(wk->owner) == s.agenda->household_of(with);
+                    const bool at_visit = vt.day == today && vt.went;
+                    if (state == promise_state::kKept) {
+                        p1164b[1] += (kind == promise_kind::kVisit ? at_visit : on_work) ? 0 : 1;
+                        continue;
+                    }
+                    vain_slots.emplace_back(today, static_cast<std::uint8_t>(slot));
+                    const std::uint8_t why = promise_vain_why(e.value);
+                    // A visit in vain after dawn with nobody there (why 0) is one she went to.
+                    const bool there = kind == promise_kind::kVisit ? at_visit && why != promise_vain::kNobody && why != 0 : on_work;
+                    if (there) ++p1164b[promise_vain_at_dawn(e.value) ? 2 : 0];
+                }
+                std::erase_if(vain_slots, [&](const auto& v) { return v.first < today - 30; });
+                for (const LifeSystem::TalkFact& f : life.facts()) {
+                    if (f.source != talk_source::kNeglected) continue;
+                    const auto slot = static_cast<std::uint8_t>((static_cast<std::uint64_t>(f.value) >> 32) & 0xFF);
+                    const bool vain = std::any_of(vain_slots.begin(), vain_slots.end(), [&](const auto& v) { return v.first == f.day && v.second == slot; });
+                    if (!vain || std::find(p1164b_facts.begin(), p1164b_facts.end(), f.key) != p1164b_facts.end()) continue;
+                    p1164b_facts.push_back(f.key);
+                    ++p1164b[3];
+                }
+            }
             // P1164: what closed today; P1165: the hand offered for tomorrow.
             for (const Event& e : w.events().between(today, today)) {
                 if (e.kind != event_kind::kPromise || static_cast<PersonId>(e.subject) != led_before) continue;
@@ -616,7 +689,7 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
                         ++p1210_kind[kind];
                     }
                 }
-                if (state == promise_state::kInVain && promise_vain_why(e.value) != 0) {
+                if (state == promise_state::kInVain && promise_vain_why(e.value) != 0 && promise_vain_why(e.value) != promise_vain::kNobody) {
                     ++(promise_vain_at_dawn(e.value) ? dawn_vain : night_vain);
                     if (!promise_vain_at_dawn(e.value) && promise_vain_why(e.value) <= promise_vain::kBed &&
                         (start.health == needs_code::kFever || start.health == needs_code::kChest)) {
@@ -758,6 +831,7 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
                             if ((cause == event_kind::trust_cause::kPromiseBroken || cause == event_kind::trust_cause::kPromiseKept) &&
                                 static_cast<PersonId>(t.object) == static_cast<PersonId>(e.object)) {
                                 ++((e.value & 0xFF) == promise_kind::kVisit ? ct28b : ct31b);
+                                ++p1164b[3];
                             }
                         }
                     }
@@ -1012,6 +1086,13 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
                 week(vv1_season[0], season_days[0]), week(vv1_season[1], season_days[1]), week(vv1_season[2], season_days[2]),
                 static_cast<long long>(vv1_why[1]), static_cast<long long>(vv1_why[2]), static_cast<long long>(vv1_why[3]),
                 static_cast<long long>(vv1_why[4]), static_cast<long long>(vv1_you), static_cast<long long>(vv1_topic), visitors ? "" : " [sin visitas]");
+    std::printf("VV1 P1222: vienen como vecinas por el parto %lld; puerperios de su casa %lld, sin ninguna visita %lld (sin juzgar)\n",
+                static_cast<long long>(vv1_neighbour), static_cast<long long>(puerperia), static_cast<long long>(puerperia_alone));
+    const std::int64_t p1164b_sum = p1164b[0] + p1164b[1] + p1164b[2] + p1164b[3];
+    std::printf("P1164b el texto contra el mundo: en balde o «no has podido ir» y sí estuvo %lld; «como dijiste» sin estar %lld; en balde al alba"
+                " y estuvo %lld; la franja en balde con reproche o confianza %lld (0 cada una, P1223) %s\n",
+                static_cast<long long>(p1164b[0]), static_cast<long long>(p1164b[1]), static_cast<long long>(p1164b[2]),
+                static_cast<long long>(p1164b[3]), p1164b_sum == 0 ? "CUMPLE" : "NO CUMPLE");
     const std::int64_t p1210_silent = p1210[2] + p1210[3];
     std::printf("P1210 compromisos anulados: ya no la llevas %lld, la persona murió %lld (con su noticia); sin línea %lld (se fue del castro %lld, viva en el castro %lld,"
                 " de ellos ya de su casa %lld; visita %lld, obra %lld, siega %lld, leña %lld, carga %lld, niño %lld) (sin juzgar si <= 2) %s\n",
@@ -1029,7 +1110,7 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
                 static_cast<long long>(vv2_week), vv2 == 0 ? "CUMPLE" : "NO CUMPLE");
     std::printf("CT30 ampliado: velada de visita prometida con visita que viene %lld (0) %s\n", static_cast<long long>(ct30c),
                 ct30c == 0 ? "CUMPLE" : "NO CUMPLE");
-    const bool qa3_ok = p1164_void == 0 && p1164_known == 0 && p1165 == 0 && vv2 == 0 && ct30c == 0;
+    const bool qa3_ok = p1164_void == 0 && p1164_known == 0 && p1165 == 0 && vv2 == 0 && ct30c == 0 && p1164b_sum == 0;
     const bool rhythm_ok = qa3_ok && visits_ok && ct24_ok && ct22_ok && ct23 == 0 && (ch12_ok || ch12_m2b) && ct21 <= 0.45 && ct16 == 0 && ct17a == 0 && ct17b == 0 && ct18_ok && ct19 == 0 && ct20 == 0 && ct20_default == 0;
     const std::int64_t food_n = food[0] + food[1] + food[2];
     const std::int64_t work_n = work[0] + work[1] + work[2];

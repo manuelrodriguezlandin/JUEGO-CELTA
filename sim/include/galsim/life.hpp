@@ -176,6 +176,7 @@ struct LifeParams {
     std::int32_t visitor_trust = 60;          // visita_viene_confianza: without kin, the trust of their house at least this
     std::int32_t visitor_birth_days = 40;     // visita_viene_dias_nacimiento: a birth brings visits these days (P1207: the puerperium)
     std::int32_t visitor_convalescence_days = 5;  // visita_viene_dias_convalecencia: P1207, the days after getting up from bed
+    std::int32_t visitor_birth_trust = 40;    // visita_viene_confianza_nacimiento: P1222, a neighbour woman for a birth
     Fixed short_weeks;                   // semanas_escasez: a house below asks for food
     Fixed spare_weeks;                   // semanas_sobra: ... to one with at least this
     std::array<Fixed, approach_code::kMotives> chance{};  // p_<motive> (chat: per slot)
@@ -238,16 +239,18 @@ inline constexpr std::uint8_t kWork = 4;   // the work of that house has nothing
 inline constexpr std::uint8_t kWorkDone = 5;      // that house has no open work any more
 inline constexpr std::uint8_t kWorkMaterial = 6;  // that house's work is short of a material (work_short_material)
 inline constexpr std::uint8_t kAssembly = 7;      // P1221: the evening of a visit is the assembly's
+inline constexpr std::uint8_t kNobody = 8;        // P1048: she went and nobody of that house was there
 inline constexpr std::uint8_t kMarked = 0x80;
 inline constexpr std::uint8_t kAtDawn = 0x40;
 }  // namespace promise_vain
 constexpr std::uint8_t promise_vain_why(std::int64_t value) noexcept {
     const auto bits = static_cast<std::uint8_t>((value >> 24) & 0xFF);
-    return (bits & promise_vain::kMarked) != 0 ? static_cast<std::uint8_t>(bits & 0x3F) : 0;
+    // 0xFF: an in vain of before QA 4 without a warning (agenda_code::kNone), not a reason.
+    return (bits & promise_vain::kMarked) != 0 && bits != 0xFF ? static_cast<std::uint8_t>(bits & 0x3F) : 0;
 }
 constexpr bool promise_vain_at_dawn(std::int64_t value) noexcept {
     const auto bits = static_cast<std::uint8_t>((value >> 24) & 0xFF);
-    return (bits & promise_vain::kMarked) != 0 && (bits & promise_vain::kAtDawn) != 0;
+    return (bits & promise_vain::kMarked) != 0 && bits != 0xFF && (bits & promise_vain::kAtDawn) != 0;
 }
 // P971: who told her of the fact a promise answered (bits 32-63 of the kPromise value; 0:
 // the same as the promise's `with`, or a promise of before).
@@ -435,6 +438,7 @@ public:
         PersonId who = kNobody;    // of another house
         std::uint8_t why = 0;      // visitor_why
         PersonId about = kNobody;  // the one in bed (or up from it), the baby, the dead
+        bool neighbour = false;    // P1222: a neighbour woman without kin who comes for a birth (VV1)
     };
     const Visitor& visitor_today() const noexcept { return visitor_; }
     // P1175: whether facts of her house that bring a visit are kept (the last section of the block).
@@ -478,6 +482,9 @@ public:
     // P1219 b: whether slot `slot` of `led` went on a promise in vain on the day of `day` (that
     // day's events): then the slot it left is neither «dejado sin hacer», nor a reproach, nor trust.
     static bool slot_in_vain(std::span<const Event> day, PersonId led, std::uint64_t slot) noexcept;
+    // P1225: `who` is the mother or father (1) or a sibling, half too (2) of `dead`, a child under 14
+    // (the 3d of the bank); 0 otherwise. One definition for the core, the text and the criteria.
+    static std::uint8_t child_death_kin(const World& world, PersonId dead, PersonId who);
     // Q4-2: the material the work of the house of `member` is short of (the pile short today,
     // or the fact «se han quedado sin …» still told), or nullopt. One definition for the core
     // (the reason of a work in vain) and the text («no hay {material}»).

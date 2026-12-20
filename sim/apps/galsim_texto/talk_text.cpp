@@ -3,6 +3,8 @@
 // answers, the replies, and what the led person knows and has promised.
 
 #include <algorithm>
+#include <cstdio>
+#include <cstdlib>
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -199,7 +201,23 @@ std::string TextGame::task_or_yours(std::size_t act, std::int32_t month) const {
     return words.empty() ? std::string("lo tuyo") : words;
 }
 
+namespace {
+// TP1 (QA 4): while the words of a chat are made, the names are said from who speaks (said_name).
+struct SpeakerScope {
+    PersonId& at;
+    PersonId before;
+    SpeakerScope(PersonId& slot, PersonId who) : at(slot), before(slot) { at = who; }
+    SpeakerScope(const SpeakerScope&) = delete;
+    SpeakerScope& operator=(const SpeakerScope&) = delete;
+    ~SpeakerScope() { at = before; }
+};
+}  // namespace
+
 std::string TextGame::talk_fill(const LifeSystem::TalkLine& line, std::string text) const {
+    // TP1 (QA 4): the names said in a chat are said from who speaks (said_name: «mi hija Corollea»,
+    // never «Corollea, la hija de Adronus» in Adronus's mouth).
+    // (unless the caller set who speaks: the answers are hers, talk_answer_words).
+    const SpeakerScope speaking(speaker_, speaker_ != kNobody ? speaker_ : line.who);
     text = m2b_fill(line, std::move(text));  // M2b first: its {los_de} and {casa} are not the fact's house
     const World& w = copy_ != nullptr ? *copy_ : world_;
     const std::span<const Person> all = w.people().all();
@@ -399,6 +417,8 @@ std::uint8_t TextGame::answer_role(const LifeSystem::TalkLine& line) const {
 }
 
 std::string TextGame::talk_answer_words(const LifeSystem::TalkLine& line, std::size_t answer, bool with_warning) const {
+    const SpeakerScope speaking(speaker_, led_);  // TP1: the answers are hers
+    const SpeakerScope hearing(listener_, line.who);
     const LifeSystem* life = copy_systems_.life;
     if (life == nullptr || !life->data().talk || answer >= 3) return {};
     const TalkData& talk = *life->data().talk;
@@ -432,6 +452,17 @@ std::string TextGame::talk_answer_words(const LifeSystem::TalkLine& line, std::s
         }
         return tidy_commas(soon[0] + (hint.empty() || !with_warning ? std::string() : " " + hint));
     }
+    // Q4-8 (Iria, 20-12-2026): «Pasaré por su casa» said to someone of that very house is «Pasaré a
+    // veros.» or «Iré a veros esta noche.» (drawn).
+    const auto to_house = [&](std::string text) {
+        const PersonId fact_house = line.fact.house != kNobody ? line.fact.house : line.fact.about;
+        if (text.find("por su casa") == std::string::npos || talk.rhythm.same_house_answer.empty() || fact_house == kNobody ||
+            house_head(line.who) != house_head(fact_house)) {
+            return text;
+        }
+        const std::size_t turn = static_cast<std::size_t>(w.days_elapsed()) + line.who;
+        return talk.rhythm.same_house_answer[turn % talk.rhythm.same_house_answer.size()];
+    };
     std::size_t pick = 0;
     const auto holds = [&](std::string_view c) { return life->talk_holds(w, talk_condition_code(c), line); };
     // P951: an offer to her own house is not a promise («Mañana os ayudo» would say one).
@@ -455,7 +486,7 @@ std::string TextGame::talk_answer_words(const LifeSystem::TalkLine& line, std::s
         if (line.topic == talk_topic::kLifeEvent && answer == 0 && key != "3c" && key != "3d") group.clear();  // only the death
         if (line.topic == talk_topic::kWork && answer == 2) at = key != "4a" && key != "4f" ? 1 : 0;
         if (!group.empty()) {
-            return join_warning(talk_fill(line, a.texts[group[std::min(at, group.size() - 1)]].text),
+            return join_warning(to_house(talk_fill(line, a.texts[group[std::min(at, group.size() - 1)]].text)),
                                 with_warning ? promise_warning(line, answer) : std::string());
         }
     }
@@ -486,7 +517,7 @@ std::string TextGame::talk_answer_words(const LifeSystem::TalkLine& line, std::s
     }
     pick = std::min(pick, a.texts.size() - 1);
     // The base texts are those of no role (the role ones go after them in the bank).
-    return join_warning(talk_fill(line, a.texts[pick].text), with_warning ? promise_warning(line, answer) : std::string());
+    return join_warning(to_house(talk_fill(line, a.texts[pick].text)), with_warning ? promise_warning(line, answer) : std::string());
 }
 
 // P950: the answer that promises says what of her house it leaves («(dejarás la siega)»); it
@@ -643,7 +674,45 @@ std::string TextGame::talk_reply(const LifeSystem::TalkLine& line, std::size_t a
     return talk_fill(line, reply);
 }
 
+bool TextGame::third_person_slip(const LifeSystem::TalkLine& line, const std::string& said, const std::string& answers) const {
+    const World& w = copy_ != nullptr ? *copy_ : world_;
+    if (led_ == kNobody || line.who == kNobody) return false;
+    // A name only when nobody else of the castro, living or dead, bears it (else it may be the other one).
+    const auto unique = [&](PersonId id) {
+        if (id == kNobody || id > w.people().all().size()) return false;
+        const std::string mine = plain_name(id);
+        if (mine.rfind("Sin nombre", 0) == 0) return false;
+        for (std::size_t k = 0; k < w.people().all().size(); ++k) {
+            const auto other = static_cast<PersonId>(k + 1);
+            if (other != id && w.people().all()[k].home == castro_ && plain_name(other) == mine) return false;
+        }
+        return true;
+    };
+    const auto has_word = [](const std::string& text, const std::string& word) {
+        for (std::size_t at = text.find(word); at != std::string::npos; at = text.find(word, at + 1)) {
+            const auto letter = [](char c) { return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || static_cast<unsigned char>(c) >= 0x80; };
+            const bool before = at == 0 || !letter(text[at - 1]);
+            const bool after = at + word.size() >= text.size() || !letter(text[at + word.size()]);
+            if (before && after) return true;
+        }
+        return false;
+    };
+    if (unique(led_) && has_word(said, plain_name(led_))) return true;                                 // of her, to her
+    if (unique(line.who) && (has_word(said, plain_name(line.who)) || has_word(answers, plain_name(line.who)))) return true;  // of herself
+    const PersonId head = house_head(led_);
+    if (head != kNobody && unique(head)) {
+        const std::string name = plain_name(head);
+        if (has_word(said, "casa de " + name) || has_word(said, "los de " + name) || has_word(answers, "casa de " + name) ||
+            has_word(answers, "los de " + name)) {
+            return true;  // her own house as another's
+        }
+    }
+    return false;
+}
+
 std::string TextGame::talk_words(const LifeSystem::TalkLine& line, std::size_t number, bool cuts) const {
+    const SpeakerScope speaking(speaker_, line.who);  // TP1
+    const SpeakerScope hearing(listener_, led_);
     const LifeSystem* life = copy_systems_.life;
     if (life == nullptr || !life->data().talk || line.tmpl >= life->data().talk->templates.size()) return {};
     const TalkTemplate& t = life->data().talk->templates[line.tmpl];
@@ -685,8 +754,17 @@ std::string TextGame::talk_words(const LifeSystem::TalkLine& line, std::size_t n
     }
     // Q3-12 (Iria, §19.2): the death of a child, with the mother first («Ha muerto Reburra, la
     // pequeña de Albura.»), the father if she is dead; «la hija de» from work_age on.
-    if (line.fact.source == talk_source::kDeath && phrase.find("pequeñ{o|a} de {madre}") != std::string::npos &&
-        rhythm.child_death.size() == 2 && line.fact.about != kNobody && line.fact.about <= w.people().all().size()) {
+    const bool child_death = line.fact.source == talk_source::kDeath && t.key == "3d";
+    // P1225 a (Iria, 20-12-2026): the mother, father or a sibling tell it in the first person, with
+    // their own words instead of any of the bank's («Se nos ha ido Cilenus.»).
+    if (const std::uint8_t kin = child_death ? LifeSystem::child_death_kin(w, line.fact.about, line.who) : std::uint8_t{0};
+        kin != 0 && rhythm.child_death_told_own.size() == 2) {
+        phrase = rhythm.child_death_told_own[kin - 1U];
+        replace_all(phrase, "{persona}", plain_name(line.fact.about));
+        replace_all(phrase, "{o|a}", w.people().all()[line.fact.about - 1].sex == Sex::Female ? "a" : "o");
+    } else if (child_death && rhythm.child_death.size() == 2 && line.fact.about != kNobody && line.fact.about <= w.people().all().size() &&
+               (phrase.find("pequeñ{o|a} de {madre}") != std::string::npos ||
+                LifeSystem::child_death_kin(w, line.fact.about, led_) != 0)) {
         const Person& dead = w.people().all()[line.fact.about - 1];
         const std::int64_t age = People::age_years(dead, dead.is_dead() ? dead.death_day : w.days_elapsed());
         const PersonId mother = dead.mother != kNobody && !w.people().all()[dead.mother - 1].is_dead() ? dead.mother : dead.father;
@@ -696,6 +774,7 @@ std::string TextGame::talk_words(const LifeSystem::TalkLine& line, std::size_t n
         const bool parent = led_ != kNobody && (dead.mother == led_ || dead.father == led_);
         const bool sibling = me != nullptr && led_ != line.fact.about &&
                              ((dead.mother != kNobody && dead.mother == me->mother) || (dead.father != kNobody && dead.father == me->father));
+        // P1225 (Iria): to the family, in place of any of the seven texts of 3d.
         if ((parent || sibling) && rhythm.child_death_own.size() == 4) {
             phrase = rhythm.child_death_own[(parent ? 0U : 2U) + (small ? 0U : 1U)];
             replace_all(phrase, "{persona}", plain_name(line.fact.about));
@@ -704,6 +783,15 @@ std::string TextGame::talk_words(const LifeSystem::TalkLine& line, std::size_t n
             phrase = rhythm.child_death[small ? 0 : 1];
             replace_all(phrase, "{madre}", said_name(mother));
             replace_all(phrase, "{persona}", plain_name(line.fact.about));
+        }
+    }
+    // P1225 (Q4-8, Iria): the mother or the father tell their own birth in the first person.
+    if (line.fact.source == talk_source::kBirth && rhythm.birth_own.size() == 2 && line.fact.about != kNobody &&
+        line.fact.about <= w.people().all().size()) {
+        const Person& baby = w.people().all()[line.fact.about - 1];
+        if (line.who == baby.mother || line.who == baby.father) {
+            phrase = rhythm.birth_own[line.who == baby.mother ? 0 : 1];
+            replace_all(phrase, "{un niño|una niña}", baby.sex == Sex::Female ? "una niña" : "un niño");
         }
     }
     std::string said = talk_fill(line, phrase);
@@ -759,6 +847,7 @@ std::string TextGame::talk_words(const LifeSystem::TalkLine& line, std::size_t n
             range = std::to_string(shown[0]);
         }
         out += "   (responder " + std::to_string(number + 1) + " " + range + ")";
+        if (third_person_slip(line, said, out.substr(out.find("»\n ")))) { ++stats_.third_person; if (std::getenv("GALSIM_TP1") != nullptr) std::fprintf(stderr, "TP1 %s\n", out.c_str()); }
     } else {
         out = "Al pasar, " + name_of(line.who) + " te dice: «" + said + "» (responder " + std::to_string(number + 1) +
               " <1-3>, antes de dormir)";

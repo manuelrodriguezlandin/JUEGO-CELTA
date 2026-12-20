@@ -141,6 +141,7 @@ public:
         std::int64_t theft_stops = 0;        // W15: the time of El común stopped by a theft (ADR 0063 §16.2.4)
         std::int64_t relays = 0;             // P1191: lives that ended (death or leaving) in Una vida
         std::int64_t relay_ends = 0;         // ... with nobody of her house nor her blood (VM2, shown)
+        std::int64_t third_person = 0;       // TP1 (Iria, QA 4): a chat naming her, its speaker or her house as another's
     };
     const Stats& stats() const noexcept { return stats_; }
     std::uint8_t relay_circle() const noexcept { return relay_circle_; }  // P1191 (VM2): 0 children, 1 house, 2 blood, 3 nobody
@@ -530,6 +531,10 @@ private:
     // «responder» and «sabes».
     std::string talk_fill(const LifeSystem::TalkLine& line, std::string text) const;
     std::string talk_answer_words(const LifeSystem::TalkLine& line, std::size_t answer) const;
+    std::uint8_t expected_task(std::size_t slot) const;  // P1224
+    // TP1 (Iria, QA 4): whether a chat line speaks of who reads it in the third person, of who says it,
+    // or of her own house as someone else's («la casa de Boutius» to one of Boutius's house).
+    bool third_person_slip(const LifeSystem::TalkLine& line, const std::string& said, const std::string& answers) const;
     std::string talk_reply(const LifeSystem::TalkLine& line, std::size_t answer) const;
     std::string talk_words(const LifeSystem::TalkLine& line, std::size_t number, bool cuts) const;
     // P966, P976: the dawn lines of the day lived («Hoy te toca la siega, pero dijiste que irías a
@@ -619,7 +624,9 @@ private:
     std::vector<std::uint8_t> shown_expected_;
     std::int64_t night_told_day_ = -1;
     std::int64_t sleep_warned_ = -1;  // day * 4 + slot of the last warning of «dormir» by day (P589)
-    Stats stats_;
+    mutable Stats stats_;  // TP1 counts in the const words of a chat
+    mutable PersonId speaker_ = kNobody;   // TP1: who says the chat being filled (said_name speaks from them)
+    mutable PersonId listener_ = kNobody;  // TP1: ... and who hears it
     std::vector<PartySeen> parties_;  // derived (note_parties): not saved
 };
 
