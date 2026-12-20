@@ -1329,6 +1329,20 @@ Sustituye al aviso y a la pista del alba (no hay «Vas…» ni «hacer»). La ob
 2. «Lo siento mucho.»
 3. «No hace falta decir nada.»
 
+### `viene_ti_llegada` · P1207: llega la visita a tu casa y la que está en cama es tu persona (Iria, 20-12-2026; se sortea)
+Usa los huecos de `viene_llegada` (`{persona}` es quien viene; `{casa}`, la suya). Sin remedios ni ritos (no hay dato del Hierro); [RECONSTRUCCIÓN] por analogía con P1046 y P1175.
+1. «Viene {persona}, de {casa}, a ver cómo sigues.»
+2. «Viene {persona}, de {casa}, a verte.»
+3. «Entra {persona}, de {casa}, a saber de ti.»
+4. «Se acerca {persona}, de {casa}, a estar un rato contigo.»
+
+### `viene_ti_enfermo` · P1207: la línea de compañía de quien viene a verte en cama (Iria, 20-12-2026; se sortea)
+El núcleo no sabe si se vieron ayer: «Tienes mejor cara que ayer» pasa a «Ya tienes mejor cara» (nota de Iria).
+1. «¿Cómo te encuentras hoy?»
+2. «Ya tienes mejor cara.»
+3. «No te levantes, que no hace falta.»
+4. «Me quedo un rato, si no te molesto.»
+
 ### `muerte_criatura_parte` · Q3-12: la noticia de la muerte de un menor de 14 (orden fijo: 1 menor de `work_age`, 2 mayor)
 `{madre}` es la madre si vive; si no, el padre con `{o|a}` de la concordancia («el pequeño de Vecius»).
 1. «Ha muerto {persona}, {el|la} pequeñ{o|a} de {madre}.»
@@ -1569,3 +1583,4 @@ Frases para Antía con el formato de §14: cuando las programe, las pasa a §14 
 - **P1166:** el corte en la voz del juego puede decir «la velada» y «toca»; he evitado «hora» (guía §3.8, aviso) aunque aquí no fuera de reloj.
 - **Q3-12:** «Ha muerto Reburra, la pequeña de Albura.», con la madre por delante (Uxía tenía razón). «La hija de Vecius, la pequeña de la madre» amontonaba dos filiaciones. Para un niño de 10 o 12 años «la pequeña» suena a bebé: «la hija de».
 - **Para Antía:** pasar las claves de §19 a §14 y a `RHYTHM_KEYS`/`RHYTHM_FIXED` (orden fijo en `alba_en_balde` 6, `noche_en_balde` 2, `motivo_balde` 3, `corte_visita` 2, `visita_rota` 2, `viene_llegada` 3, `muerte_criatura_parte` 2); hueco nuevo `{motivo_balde}`; `respuesta_puerperio` va con las respuestas del tema (como `algo_podemos_dar`), no en el ritmo, si así te cuadra mejor.
+- **P1207, la visita a tu persona en cama (Iria, 20-12-2026; pasadas a §14 por Antía):** `viene_ti_llegada` (4) y `viene_ti_enfermo` (4), detrás de `viene_luto`; se sortean (no son de orden fijo) y `viene_llegada` no cambia. «Tienes mejor cara que ayer» queda «Ya tienes mejor cara»: el núcleo no sabe si se vieron ayer.

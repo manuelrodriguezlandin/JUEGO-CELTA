@@ -311,6 +311,20 @@
    "unidad": "dias",
    "certeza": "equilibrio",
    "nota": "El chisme de la misma persona y el mismo oficio, como mucho una vez en estos días (P953)."
+  },
+  {
+   "id": "herencia_dias_respeto",
+   "valor": 7,
+   "unidad": "dias",
+   "certeza": "equilibrio",
+   "nota": "8g no sale hasta el día siguiente a estos desde la muerte (P852: el 8.º día)."
+  },
+  {
+   "id": "mult_fuera_castro",
+   "valor": 1.5,
+   "unidad": "factor",
+   "certeza": "equilibrio",
+   "nota": "10h: quien habla salió del castro hoy (pasto, encargo, partida) (P1159)."
   }
  ],
  "con_haz": [
@@ -497,6 +511,18 @@
    "Lo siento mucho.",
    "No hace falta decir nada."
   ],
+  "viene_ti_llegada": [
+   "Viene {persona}, de {casa}, a ver cómo sigues.",
+   "Viene {persona}, de {casa}, a verte.",
+   "Entra {persona}, de {casa}, a saber de ti.",
+   "Se acerca {persona}, de {casa}, a estar un rato contigo."
+  ],
+  "viene_ti_enfermo": [
+   "¿Cómo te encuentras hoy?",
+   "Ya tienes mejor cara.",
+   "No te levantes, que no hace falta.",
+   "Me quedo un rato, si no te molesto."
+  ],
   "muerte_criatura_parte": [
    "Ha muerto {persona}, {el|la} pequeñ{o|a} de {madre}.",
    "Ha muerto {persona}, {el|la} hij{o|a} de {madre}."
@@ -506,6 +532,12 @@
    "Ha muerto {persona}, tu hij{o|a}.",
    "Ha muerto {persona}, tu herman{o|a} pequeñ{o|a}.",
    "Ha muerto {persona}, tu herman{o|a}."
+  ],
+  "coletilla_dote": [
+   "{Él|Ella} se lleva {ganado_dote} de los suyos.",
+   "Y no va con las manos vacías: lleva {ganado_dote}.",
+   "Los suyos le dan {ganado_dote} al irse.",
+   "Viene de {fuera} y trae {ganado_dote}."
   ]
  },
  "temas": [
@@ -1071,6 +1103,66 @@
      "textos": [
       "No.",
       "Esta vez no."
+     ],
+     "por_defecto": true
+    }
+   ]
+  },
+  {
+   "id": "pleito",
+   "codigo": 10,
+   "peso": 1.3,
+   "vigencia_dias": 14,
+   "respuestas": [
+    {
+     "id": "de_parte",
+     "textos": [
+      "¿Y vosotros de parte de quién estáis?"
+     ],
+     "replicas": [
+      {
+       "si": "",
+       "textos": [
+        "Con {lado}.",
+        "Si hay que estar con alguien, con {lado}.",
+        "En casa estamos con {lado}."
+       ]
+      },
+      {
+       "si": "sin_lado",
+       "textos": [
+        "Con ninguno. Que lo arreglen ellos.",
+        "Nosotros no nos metemos."
+       ]
+      },
+      {
+       "si": "lado_propio",
+       "textos": [
+        "¿Tú qué crees? Con los nuestros.",
+        "Con los nuestros, claro."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "entre_parientes",
+     "textos": [
+      "Que lo arreglen entre parientes."
+     ],
+     "replicas": [
+      {
+       "si": "",
+       "textos": [
+        "Eso digo yo.",
+        "A ver si es verdad."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "no_me_meto",
+     "textos": [
+      "No me meto."
      ],
      "por_defecto": true
     }
@@ -2292,6 +2384,575 @@
     "Los viejos dicen que antes los inviernos eran más duros.",
     "A ver si este año viene bueno.",
     "Me comería ahora mismo un buey entero."
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "matanza_corta",
+   "clave": "1k",
+   "tema": 1,
+   "fuente": "matanza",
+   "textos": [
+    "Este otoño se mata poco. Hay que rehacer el rebaño.",
+    "Este año {especie} se quedan para criar.",
+    "Quedan pocas cabezas. Mejor guardarlas y que críen.",
+    "Este invierno habrá menos carne, pero en primavera habrá más crías.",
+    "Si matamos como siempre, nos quedamos sin rebaño.",
+    "Este año hay que dejar vivo todo lo que se pueda.",
+    {
+     "texto": "Este año, poca matanza.",
+     "si": "callada"
+    }
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "matanza_larga",
+   "clave": "1l",
+   "tema": 1,
+   "fuente": "matanza",
+   "textos": [
+    "Hay más cabezas de las que el pasto da en invierno. Habrá que matar más.",
+    "Sobran animales. Este año {especie} van a dar mucha carne.",
+    "Mejor matar ahora que verlos flacos al final del invierno.",
+    "Este invierno habrá carne para rato.",
+    "El rebaño ha crecido mucho. Hay que aligerarlo.",
+    "Este año se mata más que otros años. Hay de sobra.",
+    {
+     "texto": "Mucha matanza este año.",
+     "si": "callada"
+    }
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "herido",
+   "clave": "2g",
+   "tema": 2,
+   "fuente": "herido",
+   "textos": [
+    "Lo de {persona} ha sido un buen susto.",
+    {
+     "texto": "En {casa} andan preocupados por {persona}.",
+     "si": "ajena"
+    },
+    {
+     "texto": "Habría que pasar a ver a {persona}.",
+     "si": "ajena"
+    },
+    "A ver si {persona} se recupera del todo.",
+    "{persona} es fuerte, pero lo ha pasado mal.",
+    {
+     "texto": "Por lo de {persona}, en {casa} tienen un brazo menos estos días.",
+     "si": "ajena"
+    },
+    "{persona} no se queja, pero se le nota.",
+    {
+     "texto": "En casa estamos pendientes de {persona}.",
+     "si": "de_la_casa"
+    },
+    {
+     "texto": "Con lo de {persona}, en casa vamos cortos de brazos.",
+     "si": "de_la_casa"
+    },
+    {
+     "texto": "{pariente} se alegrará si vas a ver{lo|la}.",
+     "si": "herido_pariente"
+    }
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "ganado_en_sembrado",
+   "clave": "7h",
+   "tema": 7,
+   "fuente": "lo_que_ha_pasado",
+   "textos": [
+    "El ganado de {los_de} se metió en el sembrado de {sitio}. Lo dejó pisado.",
+    "Quien lleva el ganado tiene que mirar dónde lo mete. {los_de} no miran.",
+    "Lo que pisó el ganado de {los_de} en {sitio} ya no se levanta.",
+    {
+     "texto": "Ya se lo hemos dicho a {los_de}: su ganado se nos metió en el sembrado.",
+     "si": "con_queja"
+    },
+    {
+     "texto": "Hemos ido a {casa} a quejarnos. El sembrado de {sitio} es lo que comemos.",
+     "si": "con_queja"
+    },
+    {
+     "texto": "Quien llevaba el ganado de {los_de} lo dejó entrar en lo nuestro. Que respondan ellos.",
+     "si": "con_queja",
+     "no_a_tu_casa": true
+    },
+    {
+     "texto": "El ganado de {los_de} entró en nuestro sembrado. En casa dicen que lo dejemos estar.",
+     "si": "sin_queja"
+    },
+    {
+     "texto": "No vamos a decir nada, por no reñir. Pero el sembrado de {sitio} lo han dejado mal.",
+     "si": "sin_queja"
+    },
+    {
+     "texto": "Que quede entre nosotros: el ganado de {los_de} nos pisó el sembrado.",
+     "si": "sin_queja",
+     "primera_vez": true,
+     "no_a_tu_casa": true
+    },
+    {
+     "texto": "El ganado de {los_de} se metió en el sembrado de {los_de_ofendida}. Con razón se quejan.",
+     "si": "pariente_ofendida"
+    },
+    {
+     "texto": "{los_de_ofendida} se han quejado a {los_de}, y hacen bien: les pisaron el sembrado.",
+     "si": "pariente_ofendida"
+    },
+    {
+     "texto": "Si fuera mi sembrado, yo también me quejaría.",
+     "si": "pariente_ofendida"
+    },
+    {
+     "texto": "{pastor} aún es pequeñ{o|a}. La culpa es de {los_de}, que le dan tanto ganado.",
+     "si": "pastor_nino"
+    }
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "lindes",
+   "clave": "7i",
+   "tema": 7,
+   "fuente": "lo_que_ha_pasado",
+   "textos": [
+    "{los_de} labran más allá de su linde en {sitio}.",
+    "La linde de {sitio} siempre ha estado donde está. {los_de} la quieren mover.",
+    "Por un palmo de tierra en {sitio}, ya hay malas caras con {los_de}.",
+    {
+     "texto": "Les hemos dicho a {los_de} que la linde de {sitio} no va donde ellos dicen.",
+     "si": "con_queja",
+     "no_a_tu_casa": true
+    },
+    {
+     "texto": "Que vengan los mayores y digan dónde va la linde de {sitio}.",
+     "si": "con_queja"
+    },
+    {
+     "texto": "Nos hemos quejado a {los_de}: nos comen la tierra de {sitio} poco a poco.",
+     "si": "con_queja"
+    },
+    {
+     "texto": "{los_de} se han metido en lo nuestro en {sitio}. En casa dicen que lo dejemos estar.",
+     "si": "sin_queja"
+    },
+    {
+     "texto": "No queremos reñir por la linde, pero {los_de} se pasan.",
+     "si": "sin_queja"
+    },
+    {
+     "texto": "No lo vayas contando: la linde de {sitio} la han movido {los_de}.",
+     "si": "sin_queja",
+     "primera_vez": true,
+     "no_a_tu_casa": true
+    },
+    {
+     "texto": "{los_de_ofendida} y {los_de} andan mal por la linde de {sitio}.",
+     "si": "pariente_ofendida"
+    },
+    {
+     "texto": "{los_de_ofendida} dicen que {los_de} les quitan tierra en {sitio}. Yo los creo.",
+     "si": "pariente_ofendida"
+    },
+    {
+     "texto": "Lo de la linde de {sitio} lo sabe todo el castro. {los_de_ofendida} tienen razón.",
+     "si": "pariente_ofendida"
+    }
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "rina_fiesta",
+   "clave": "7j",
+   "tema": 7,
+   "fuente": "lo_que_ha_pasado",
+   "textos": [
+    "En {fiesta}, {persona} dijo cosas que no se dicen.",
+    "Una cosa es beber en {fiesta} y otra faltar a la gente. {persona} faltó.",
+    "Lo que dijo {persona} en {fiesta} no se olvida tan pronto.",
+    {
+     "texto": "Hemos ido a {casa}: lo que nos dijo {persona} en {fiesta} no se queda así.",
+     "si": "con_queja"
+    },
+    {
+     "texto": "{persona} nos ofendió delante de todos. Que {los_de} lo arreglen.",
+     "si": "con_queja"
+    },
+    {
+     "texto": "Ya les hemos dicho a {los_de} que lo de {fiesta} no lo dejamos pasar.",
+     "si": "con_queja"
+    },
+    {
+     "texto": "Lo que dijo {persona} en {fiesta}… En casa dicen que fue la cerveza y que lo dejemos.",
+     "si": "sin_queja"
+    },
+    {
+     "texto": "No vamos a ir a {casa} por unas palabras. Pero dolieron.",
+     "si": "sin_queja"
+    },
+    {
+     "texto": "Entre tú y yo: {persona} se pasó en {fiesta}.",
+     "si": "sin_queja",
+     "primera_vez": true,
+     "no_a_tu_casa": true
+    },
+    {
+     "texto": "En {fiesta}, {persona} les faltó a {los_de_ofendida}. Hacen bien en no dejarlo pasar.",
+     "si": "pariente_ofendida"
+    },
+    {
+     "texto": "{los_de_ofendida} están dolidos con {los_de} por lo de {fiesta}.",
+     "si": "pariente_ofendida"
+    },
+    {
+     "texto": "En {fiesta} lo oyó medio castro. {los_de_ofendida} tienen razón.",
+     "si": "pariente_ofendida"
+    }
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "herencia_reclamada",
+   "clave": "7k",
+   "tema": 7,
+   "fuente": "lo_que_ha_pasado",
+   "textos": [
+    "El ganado de {muerto} se lo han quedado {los_de}. Todo.",
+    "{muerto} no tenía solo a {los_de}. Había más familia.",
+    "Con el ganado de {muerto} se ha visto quién es quién.",
+    {
+     "texto": "Hemos ido a {casa}: del ganado de {muerto} también nos toca una parte.",
+     "si": "con_queja"
+    },
+    {
+     "texto": "{muerto} era de los nuestros. Algo de lo suyo tiene que venir a esta casa.",
+     "si": "con_queja"
+    },
+    {
+     "texto": "Se lo hemos dicho a {los_de}: no es justo quedarse con todo lo de {muerto}.",
+     "si": "con_queja"
+    },
+    {
+     "texto": "Del ganado de {muerto} no hemos visto nada. En casa dicen que lo dejemos, que bastante pena hay.",
+     "si": "sin_queja"
+    },
+    {
+     "texto": "No es momento de reñir con {los_de}. Pero algo de lo de {muerto} nos tocaba.",
+     "si": "sin_queja"
+    },
+    {
+     "texto": "No lo vayas contando: {los_de} se han quedado con todo el ganado de {muerto}.",
+     "si": "sin_queja",
+     "primera_vez": true,
+     "no_a_tu_casa": true
+    },
+    {
+     "texto": "{los_de_ofendida} esperaban algo del ganado de {muerto}, y {los_de} no les han dado nada.",
+     "si": "pariente_ofendida"
+    },
+    {
+     "texto": "{los_de_ofendida} tienen razón: {muerto} también era de los suyos.",
+     "si": "pariente_ofendida"
+    },
+    {
+     "texto": "Lo del ganado de {muerto} va a traer cola entre {los_de_ofendida} y {los_de}.",
+     "si": "pariente_ofendida"
+    }
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "lena_de_mas",
+   "clave": "7l",
+   "tema": 7,
+   "fuente": "lo_que_ha_pasado",
+   "textos": [
+    "{los_de} queman más leña de la que traen.",
+    "En {casa} el fuego no se apaga nunca, y a por leña van otros.",
+    "La leña es de quien la trae. {los_de} se calientan con la de los demás.",
+    {
+     "texto": "Se lo hemos dicho a {los_de}: si queman tanta leña, que vayan a por ella.",
+     "si": "con_queja"
+    },
+    {
+     "texto": "Nosotros vamos al monte y {los_de} se calientan. Ya nos hemos quejado.",
+     "si": "con_queja"
+    },
+    {
+     "texto": "Hemos ido a {casa} por lo de la leña. A ver si cambian.",
+     "si": "con_queja"
+    },
+    {
+     "texto": "{los_de} gastan mucha leña y traen poca. En casa dicen que por leña no se riñe.",
+     "si": "sin_queja"
+    },
+    {
+     "texto": "No lo vamos a decir en voz alta, pero la leña que traemos nosotros la queman {los_de}.",
+     "si": "sin_queja"
+    },
+    {
+     "texto": "Entre tú y yo: {los_de} no cargan ni un haz y tienen el mejor fuego.",
+     "si": "sin_queja",
+     "primera_vez": true,
+     "no_a_tu_casa": true
+    },
+    {
+     "texto": "{los_de_ofendida} no paran de ir a por leña, y {los_de} la queman.",
+     "si": "pariente_ofendida"
+    },
+    {
+     "texto": "Con razón se quejan {los_de_ofendida}: {los_de} queman lo que traen otros.",
+     "si": "pariente_ofendida"
+    },
+    {
+     "texto": "Lo de la leña de {los_de} lo sabe todo el castro. {los_de_ofendida} se han cansado.",
+     "si": "pariente_ofendida"
+    }
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "chisme_herencia",
+   "clave": "8g",
+   "tema": 8,
+   "fuente": "herencia_ganado",
+   "textos": [
+    "Dicen que el ganado de {muerto} ha ido a parar a {los_de}.",
+    "Por lo visto, lo de {muerto} no se queda en su casa: se lo llevan {los_de}.",
+    "Ahora {los_de} tienen más ganado: les ha venido el de {muerto}.",
+    "Quién iba a decir que el ganado de {muerto} acabaría en {casa}.",
+    "A {los_de} les ha venido ganado de donde no lo esperaban.",
+    "Lo de {muerto} ya tiene dueño: {los_de}.",
+    {
+     "texto": "{los_de} eran los parientes más cercanos que le quedaban a {muerto}. Su ganado es para ellos.",
+     "si": "herencia_pariente"
+    },
+    {
+     "texto": "El ganado de {muerto} ha ido a {los_de}, que eran de los que menos tenían.",
+     "si": "herencia_castro"
+    }
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "pleito_abierto",
+   "clave": "10a",
+   "tema": 10,
+   "fuente": "pleito",
+   "textos": [
+    "{los_de} y {los_de2} andan a malas {por_que}.",
+    "Lo de {los_de} y {los_de2} {por_que} va en serio.",
+    "{los_de} les piden cuentas a {los_de2} {por_que}.",
+    "Entre {los_de} y {los_de2} hay malas caras {por_que}.",
+    "{los_de} no quieren dejar pasar lo de {los_de2}.",
+    "A ver cómo acaba lo de {los_de} y {los_de2}. Los parientes de las dos casas ya andan hablando.",
+    {
+     "texto": "{los_de} y {los_de2}, a malas.",
+     "si": "callada"
+    },
+    {
+     "texto": "Han venido {fuera} a quejarse de {los_de2} {por_que}.",
+     "si": "con_fuera"
+    },
+    {
+     "texto": "{fuera} les piden cuentas a {los_de2} {por_que}.",
+     "si": "con_fuera"
+    },
+    {
+     "texto": "Con {fuera} hay malas caras {por_que}. Y lo de {los_de2} nos toca a todos.",
+     "si": "con_fuera"
+    }
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "pleito_arreglado",
+   "clave": "10b",
+   "tema": 10,
+   "fuente": "pleito_cerrado",
+   "textos": [
+    "{los_de} y {los_de2} lo han arreglado. Mejor así.",
+    "Lo de {los_de} y {los_de2} ya está hablado y arreglado.",
+    "Se han sentado a hablar y lo han arreglado.",
+    "{los_de} y {los_de2} han quedado en paz.",
+    "Al final, {los_de} y {los_de2} se han entendido.",
+    "{los_de} y {los_de2} han hecho las paces.",
+    {
+     "texto": "{los_de2} les han dado algo a {los_de}, y han quedado en paz.",
+     "si": "con_pago"
+    },
+    {
+     "texto": "Han puesto piedras en la linde de {sitio}, para que no haya más dudas.",
+     "si": "deslinde"
+    },
+    {
+     "texto": "Lo del ganado de {muerto} se ha arreglado: {los_de2} les han dado un animal a {los_de}.",
+     "si": "arreglo_herencia"
+    },
+    {
+     "texto": "Lo de {fuera} con {los_de2} ya está arreglado.",
+     "si": "con_fuera"
+    },
+    {
+     "texto": "{los_de2} y {fuera} han quedado en paz. Mejor para todos.",
+     "si": "con_fuera"
+    },
+    {
+     "texto": "Al final, {fuera} se han dado por contentos con {los_de2}.",
+     "si": "con_fuera"
+    }
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "pleito_sin_arreglo",
+   "clave": "10c",
+   "tema": 10,
+   "fuente": "pleito_cerrado",
+   "textos": [
+    "Lo de {los_de} y {los_de2} se queda así, sin arreglar.",
+    "{los_de} y {los_de2} no se han entendido.",
+    "Lo de {los_de} y {los_de2} no ha acabado bien.",
+    "Entre {los_de} y {los_de2} queda algo sin cerrar.",
+    {
+     "texto": "Lo de {los_de} y {los_de2} se ha quedado en nada. Ya nadie habla de ello.",
+     "si": "se_apaga"
+    },
+    {
+     "texto": "Lo de {los_de} y {los_de2} se va olvidando.",
+     "si": "se_apaga"
+    },
+    {
+     "texto": "{los_de2} juraron delante de todos que no fue así. {los_de} no se lo creen.",
+     "si": "juramento"
+    },
+    {
+     "texto": "Han jurado, sí. Pero {los_de} siguen sin creérselo.",
+     "si": "juramento"
+    },
+    {
+     "texto": "{los_de} y {los_de2} ya no se hablan.",
+     "si": "ruptura"
+    },
+    {
+     "texto": "Ya no verás juntos a {los_de} y a {los_de2}: no se hablan.",
+     "si": "ruptura"
+    },
+    {
+     "texto": "Lo de {fuera} con {los_de2} se queda sin arreglar.",
+     "si": "con_fuera"
+    },
+    {
+     "texto": "Con {fuera}, lo de {los_de2} no ha acabado bien.",
+     "si": "con_fuera"
+    },
+    {
+     "texto": "{fuera} no se han quedado contentos. Habrá que andar con ojo.",
+     "si": "con_fuera"
+    }
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "pleito_a_golpes",
+   "clave": "10d",
+   "tema": 10,
+   "fuente": "pleito_cerrado",
+   "textos": [
+    "Lo de {los_de} y {los_de2} acabó a golpes. Hubo que separarlos.",
+    "Hubo empujones y golpes entre {los_de} y {los_de2}.",
+    "{los_de} y {los_de2} llegaron a las manos. Mala cosa.",
+    "De las palabras pasaron a los golpes. Ahora será peor.",
+    "Por algo así no se llega a las manos. Pero {los_de} y {los_de2} llegaron.",
+    "{los_de} y {los_de2} a golpes, y los demás separándolos. Lo vio medio castro."
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "casa_apartada",
+   "clave": "10e",
+   "tema": 10,
+   "fuente": "apartada",
+   "textos": [
+    "Como {los_de2} no quisieron arreglarlo, las demás casas los dejan aparte.",
+    "A {los_de2} nadie les echa una mano ahora.",
+    "Las casas han dejado solos a {los_de2} una temporada.",
+    "Por lo de {los_de}, {los_de2} no van a contar con nadie en una temporada.",
+    "A {los_de2} les va a pesar no tener a quién pedir ayuda.",
+    "Da pena ver a {los_de2} así, pero se lo han buscado.",
+    {
+     "texto": "Con los niños de {los_de2} nadie se aparta: si hace falta, se les cuida igual.",
+     "si": "apartada_con_ninos"
+    }
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "casa_se_va",
+   "clave": "10f",
+   "tema": 10,
+   "fuente": "se_va",
+   "textos": [
+    "{los_de2} se van al castro viejo, con los suyos.",
+    "Después de lo de {los_de}, {los_de2} no quieren seguir aquí.",
+    "Se van {los_de2}, con todo su ganado.",
+    "{los_de2} recogen sus cosas. Al castro viejo, dicen.",
+    "Una casa menos. Mala cosa para todos.",
+    "Nunca pensé que {los_de2} se irían por esto.",
+    {
+     "texto": "{los_de2} se van.",
+     "si": "callada"
+    }
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "robo_vecinos",
+   "clave": "10h",
+   "tema": 10,
+   "fuente": "robo_vecinos",
+   "textos": [
+    "Dicen que {fuera} se llevaron ganado de {fuera2}.",
+    "A {fuera2} les han robado ganado. Dicen que fueron {fuera}.",
+    {
+     "texto": "¿Te has enterado de lo de {fuera2}? Dicen que {fuera} les han robado ganado.",
+     "primera_vez": true
+    },
+    "Entre {fuera} y {fuera2} anda la cosa mal, por un ganado que falta.",
+    "Si {fuera} se atreven con {fuera2}, también se pueden atrever con nosotros.",
+    "No se puede dejar el ganado solo. Mira lo de {fuera2}.",
+    {
+     "texto": "A {fuera2} les robaron ganado.",
+     "si": "callada"
+    }
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "hablan_de_irse",
+   "clave": "10i",
+   "tema": 10,
+   "fuente": "hablan_de_irse",
+   "textos": [
+    {
+     "texto": "{los_de2} hablan de irse al castro viejo.",
+     "si": "castro_viejo"
+    },
+    {
+     "texto": "Dicen que {los_de2} quieren volver al castro viejo, con los suyos.",
+     "si": "castro_viejo"
+    },
+    "Con lo de {los_de}, {los_de2} ya no quieren seguir aquí. Hablan de irse.",
+    "Si {los_de2} se van, seremos menos para todo.",
+    "{los_de2} hablan de irse. A lo mejor se lo piensan.",
+    "Que una casa hable de irse no es poca cosa. Y {los_de2} no lo dicen por decir."
    ],
    "revisado_iria": false
   }

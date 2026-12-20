@@ -75,14 +75,14 @@ TEST_CASE("Talk: charla.json loads with its ten topics, three answers each, and 
         CHECK(t.texts.size() >= 6);
         for (const TalkText& x : t.texts) CHECK((x.condition == kNoCondition || x.condition < kTalkConditionCount));
     }
-    // P925: the «primera_vez» texts, only in topics 2, 3, 4, 6 and 7 and never every text of a template.
+    // P925: the «primera_vez» texts, only in topics 2, 3, 4, 6, 7 and 10 (10h, M2b) and never every text of a template.
     std::size_t firsts = 0;
     for (const TalkTemplate& t : talk.data->templates) {
         std::size_t n = 0;
         for (const TalkText& x : t.texts) n += x.first_time ? 1 : 0;
         firsts += n;
         if (n > 0) {
-            CHECK((t.topic == 2 || t.topic == 3 || t.topic == 4 || t.topic == 6 || t.topic == 7));
+            CHECK((t.topic == 2 || t.topic == 3 || t.topic == 4 || t.topic == 6 || t.topic == 7 || t.topic == 10));
             CHECK(n < t.texts.size());
         }
     }

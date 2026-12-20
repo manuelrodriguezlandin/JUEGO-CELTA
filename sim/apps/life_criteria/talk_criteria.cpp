@@ -8,7 +8,7 @@
 //        P967: >= 2.5; the top topic <= 50 % in the 90th percentile of the years and <= 58 %
 //        in the worst, shown with its seed, year and whether it had harvest rain or a storm)
 //   CH3  same topic and matter within 7 days: 0; same topic within 7 days <= 3 (p95)
-//   CH4  unexpected (2 of another house, 3, 6, 7, 8) every 7 days: 2-4 (>= 1.5 until M2b, P960)
+//   CH4  unexpected (2 of another house, 3, 6, 7, 8, 10) every 7 days: 1.7-4 (P1160, P1218)
 //   CT7  new requests a day 0.3-1; promises kept by the default routine >= 90 %
 //   CT8  rise of a house's trust in a year by chats only <= +10
 //   CT9  the same phrase of the same person within 10 days: 0
@@ -56,8 +56,20 @@
 //   P1210 promises void without a line, by motive and kind: not judged if <= 2, else a warning
 //   CT30 extended: a promised visit and a visit that comes the same evening: 0
 //   --sin-visitas: without P1175 (the before of VV3).
+//   M2b (conversacion.md §13.5, P1160-P1161): final thresholds (no «until M2b»): CH2 >= 2.7, p90 <= 45 %,
+//   worst <= 58 %; CH4 1.7-4; CH12 <= 2.2 mean and <= 2.8 the worst season.
+//   CB1  every M2b template said at least once (the rare ones, 1l, 8g, 10e, 10f, 10i, and the texts
+//        deslinde, juramento, ruptura, arreglo_herencia and apartada_con_ninos, only with --m2b-largo, 20 × 6)
+//   CB2  a «primera_vez» text about a fact the night already told (10d-10f, 2g): 0 (the night's filter of
+//        P1151 is one definition with the text, TextGame::night_by_chat)
+//   CB3  who must not speak: 7h-7l about the led person; 10e/10f/10i by its house; 8g before the 8th day or by
+//        the dead's or the receiving house; 10d after a mortal wound; 2g of a mortal wound: 0 each
+//   CB4  disputes A and B of other houses she gets to know within their validity: 40-80 %
+//   CB5  complaints inside and disputes (7 of a 67, 10, 2g) among the chats with a topic: 2-8 %
+//   CB6  replies to «¿de parte de quién?»: lado_propio, with a side, sin_lado (not judged)
 
 #include <algorithm>
+#include <tuple>
 #include <array>
 #include <cstdint>
 #include <cstdio>
@@ -103,7 +115,15 @@ private:
 
 }  // namespace
 
-int talk_criteria(int seeds, int years, const std::string& data_dir, bool check, bool rhythm, bool visitors, bool played) {
+int talk_criteria(int seeds, int years, const std::string& data_dir, bool check, bool rhythm, bool visitors, bool played,
+                  bool m2b_long) {
+    // M2b (P1161): CB1-CB6.
+    std::array<std::int64_t, kTalkConditionCount> cb1_cond{};  // conditions of the texts said in M2b lines
+    std::int64_t cb2 = 0, cb5 = 0;
+    std::array<std::int64_t, 5> cb3{};
+    std::array<std::int64_t, 3> cb6{};  // own side, with a side, none
+    std::int64_t cb4_all = 0, cb4_known = 0;
+    std::vector<TalkTemplate> templates_seen;  // the templates (the same data every seed)
     std::int64_t talks = 0, topic_talks = 0, days = 0, unexpected = 0, requests = 0, kept = 0, closed = 0;
     std::int64_t ch3_matter = 0, ct9 = 0, ct14 = 0, weeks = 0, topics_week_sum = 0;
     std::vector<std::int64_t> same_topic_week;
@@ -182,6 +202,7 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
         LifeSystem& life = *s.life;
         if (!life.data().talk) return 1;
         const TalkData& talk = *life.data().talk;
+        if (templates_seen.empty()) templates_seen = talk.templates;
         life.set_talk_funnel(true);
         life.set_evening_news(rhythm);
         life.set_house_cuts(rhythm);
@@ -189,6 +210,9 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
         std::map<std::pair<std::uint8_t, PersonId>, std::vector<PersonId>> vv2_came;  // VV2: (why, about) -> houses
         std::vector<std::int64_t> visitor_days;                                       // VV2: days a visit came
         std::map<PersonId, std::int64_t> last_bed;                                    // VV2 (P1207): last day in bed at dawn
+        std::map<std::uint32_t, std::int64_t> cb4_open;                               // CB4: disputes of other houses (id -> day)
+        std::set<std::uint32_t> cb4_heard;
+        std::map<std::tuple<std::int64_t, std::uint64_t, std::uint64_t>, std::uint32_t> cb4_of67;  // (day, offended, pointed) -> id
         std::size_t needs_index = w.system_count();
         for (std::size_t i = 0; i < w.system_count(); ++i) {
             if (w.system_name(i) == "needs") needs_index = i;
@@ -281,6 +305,20 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
             w.step_days(1);
             const std::int64_t today = w.days_elapsed();
             ++days;
+            // CB4: the disputes of the day between other houses (A) or a neighbour and another house (B).
+            for (const Event& e : w.events().between(today - 1, today - 1)) {
+                if (e.kind != event_kind::kConflictOpened) continue;
+                const auto v = static_cast<std::uint64_t>(e.value);
+                const auto cause = static_cast<std::uint8_t>((v >> 32) & 0xFF);
+                const auto scale = static_cast<std::uint8_t>((v >> 44) & 0xF);
+                if (cause == conflict_code::kCauseTheft || cause == conflict_code::kCauseRevenge) continue;
+                if (scale != conflict_scale::kA && !(scale == conflict_scale::kB && e.subject == 0 && ((v >> 48) & 0xFF) != 0)) continue;
+                const PersonId mine = life.led() != kNobody ? s.agenda->household_of(life.led()) : kNobody;
+                const auto ours = [&](std::uint64_t id) { return id != 0 && mine != kNobody && s.agenda->household_of(static_cast<PersonId>(id)) == mine; };
+                if (ours(e.subject) || ours(e.object)) continue;
+                cb4_open[conflict_value::id_of(e.value)] = e.day;
+                cb4_of67[{e.day, e.subject, e.object}] = conflict_value::id_of(e.value);
+            }
             if (led_before != kNobody && life.led() == led_before) {
                 // CH12 and CH12b (P947): the day lived, as the QA counts it.
                 bool something = false, something_b = false, something_before = false, food_asked = false, only_food = true;
@@ -406,7 +444,46 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
                 week_topics.insert(l.topic);
                 ++by_template[talk.templates[l.tmpl].key];
                 const bool other_house = l.fact.house == kNobody || s.agenda->household_of(l.fact.house) != s.agenda->household_of(life.led());
-                if ((l.topic == 2 && other_house) || l.topic == 3 || l.topic == 6 || l.topic == 7 || l.topic == 8) ++unexpected;
+                if ((l.topic == 2 && other_house) || l.topic == 3 || l.topic == 6 || l.topic == 7 || l.topic == 8 || l.topic == 10) ++unexpected;
+                // M2b (P1161).
+                {
+                    const std::uint8_t src = l.fact.source;
+                    const TalkText& said_text = talk.templates[l.tmpl].texts[l.text];
+                    const bool m2b = src >= talk_source::kDisputeOpen || src == talk_source::kWhatHappened;
+                    if (m2b && said_text.condition != kNoCondition) ++cb1_cond[said_text.condition];
+                    if (src == talk_source::kWhatHappened || l.topic == talk_topic::kDispute || src == talk_source::kWounded) ++cb5;
+                    const auto same = [&](PersonId a, PersonId b) {
+                        return a != kNobody && b != kNobody && s.agenda->household_of(a) != kNobody && s.agenda->household_of(a) == s.agenda->household_of(b);
+                    };
+                    const bool fight = src == talk_source::kDisputeClosed && conflict_value::outcome_of(l.fact.value) == conflict_code::kFight;
+                    if (said_text.first_time && (src == talk_source::kSetAside || src == talk_source::kLeaves || src == talk_source::kWounded || fight)) ++cb2;
+                    if (src == talk_source::kWhatHappened && l.fact.about != kNobody && l.fact.about == life.led()) ++cb3[0];
+                    if ((src == talk_source::kSetAside || src == talk_source::kLeaves || src == talk_source::kLeaveTalk) && same(l.who, l.fact.other)) ++cb3[1];
+                    if (src == talk_source::kHerdHeir) {
+                        const Person& dead = w.people().all()[l.fact.about - 1];
+                        if (today - dead.death_day < talk.params.inherit_respect_days || same(l.who, l.fact.house) || same(l.who, l.fact.other)) ++cb3[2];
+                    }
+                    if (fight) {
+                        for (const Event& e : w.events().between(l.fact.day, l.fact.day)) {
+                            if (e.kind == event_kind::kWound && chase_code::wound_phase_of(e.value) == chase_code::kPhaseMortal &&
+                                chase_code::wound_conflict_of(e.value) == conflict_value::id_of(l.fact.value)) {
+                                ++cb3[3];
+                            }
+                        }
+                    }
+                    if (src == talk_source::kWounded && chase_code::wound_phase_of(l.fact.value) != chase_code::kPhaseWound) ++cb3[4];
+                    if (l.topic == talk_topic::kDispute && l.answer == 1) {
+                        if (life.talk_holds(w, talk_condition_code("lado_propio"), l)) ++cb6[0];
+                        else if (life.talk_holds(w, talk_condition_code("sin_lado"), l)) ++cb6[2];
+                        else ++cb6[1];
+                    }
+                    // CB4: known while open (10a, or the complaint of the same day: one fact, P1152), not by its end.
+                    if (src == talk_source::kDisputeOpen) cb4_heard.insert(conflict_value::id_of(l.fact.value));
+                    if (src == talk_source::kWhatHappened) {
+                        const auto it = cb4_of67.find({l.fact.day, l.fact.house, l.fact.other});
+                        if (it != cb4_of67.end()) cb4_heard.insert(it->second);
+                    }
+                }
                 requests += l.topic == talk_topic::kRequest ? 1 : 0;
                 for (const auto& [day, kt] : recent) {
                     if (day > today - 7 && kt.first == l.fact.key && !l.second) ++ch3_matter;  // P925: a second voice is not a repeat
@@ -739,6 +816,12 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
             funnel_tellable[k] += f.tellable[k];
             funnel_told[k] += f.told[k];
         }
+        // CB4: the disputes opened with their whole validity inside the game.
+        for (const auto& [id, day] : cb4_open) {
+            if (day + talk.topics[talk_topic::kDispute].validity_days > w.days_elapsed()) continue;
+            ++cb4_all;
+            cb4_known += cb4_heard.count(id) != 0 ? 1 : 0;
+        }
         // Character of the castro's people (CT13).
         for (const PersonId id : w.people().living()) {
             if (w.people().all()[id - 1].home != life.castro()) continue;
@@ -777,21 +860,21 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
     std::sort(year_tops.begin(), year_tops.end(), [](const YearTop& a, const YearTop& b) { return a.share < b.share; });
     const double ch2_p90 = year_tops.empty() ? 0.0 : year_tops[(year_tops.size() * 9 + 9) / 10 - 1].share;
     const YearTop worst = year_tops.empty() ? YearTop{0.0, 0, 0, 0, false, false} : year_tops.back();
-    const bool ch2_ok = ch2 >= 2.5 && ch2_p90 <= 0.50 && worst.share <= 0.58;
+    const bool ch2_ok = ch2 >= 2.7 && ch2_p90 <= 0.45 && worst.share <= 0.58;  // P1160 (final)
     const bool ch3_ok = ch3_matter == 0 && p95 <= 3;
-    const bool ch4_ok = ch4 >= 1.5 && ch4 <= 4;  // P960, until M2b (then 2-4)
+    const bool ch4_ok = ch4 >= 1.7 && ch4 <= 4;  // P1160, P1218 (final)
     const bool ct7_ok = ct7a >= 0.2 && ct7a <= 1 && ct7b >= 90;
     const bool ct15_ok = ct15 <= 1 && company_cuts == 0;
     const bool ct8_ok = ct8_max <= 10;
     std::printf("CH1 con tema %.1f %% (>= 85) %s\n", ch1, ch1_ok ? "CUMPLE" : "NO CUMPLE");
-    std::printf("CH2 temas distintos cada 7 días %.2f (>= 2,5 hasta M2b; luego 4); el más frecuente de un año: percentil 90 %.1f %% (<= 50 hasta M2b, P967),"
+    std::printf("CH2 temas distintos cada 7 días %.2f (>= 2,7, P1160); el más frecuente de un año: percentil 90 %.1f %% (<= 45, P1160),"
                 " el peor %.1f %% (<= 58; tema %zu, semilla %d, año %lld, %s y %s; %zu años) %s\n",
                 ch2, 100 * ch2_p90, 100 * worst.share, worst.topic, worst.seed, static_cast<long long>(worst.year),
                 worst.harvest_rain ? "con lluvia en la siega" : "sin lluvia en la siega", worst.storm ? "con temporal" : "sin temporal",
                 year_tops.size(), ch2_ok ? "CUMPLE" : "NO CUMPLE");
     std::printf("CH3 mismo tema y asunto en 7 días %lld (0); mismo tema en 7 días, p95 %lld (<= 3) %s\n",
                 static_cast<long long>(ch3_matter), static_cast<long long>(p95), ch3_ok ? "CUMPLE" : "NO CUMPLE");
-    std::printf("CH4 inesperadas cada 7 días %.2f (1,5-4 hasta M2b, P960; luego 2-4) %s\n", ch4, ch4_ok ? "CUMPLE" : "NO CUMPLE");
+    std::printf("CH4 inesperadas cada 7 días %.3f (1,7-4, P1160 y P1218; con el tema 10) %s\n", ch4, ch4_ok ? "CUMPLE" : "NO CUMPLE");
     std::printf("CT7 peticiones nuevas y «ayuda» al día %.2f (0,2-1; ayuda %.2f); compromisos cumplidos %.0f %% de %lld (>= 90) %s\n", ct7a,
                 days > 0 ? static_cast<double>(helps) / static_cast<double>(days) : 0.0, ct7b, static_cast<long long>(closed),
                 ct7_ok ? "CUMPLE" : "NO CUMPLE");
@@ -825,11 +908,11 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
                  ch12_winter = week(ch12_empty[2], ch12_days[2]);
     // P959: the goal <= 2.0 and <= 2.5; until M2b, <= 2.2 and <= 2.8.
     const bool ch12_goal = ch12 <= 2.0 && ch12_summer <= 2.5 && ch12_winter <= 2.5;
-    const bool ch12_ok = ch12 <= 2.2 && ch12_summer <= 2.8 && ch12_winter <= 2.8;
+    const bool ch12_ok = ch12 <= 2.2 && ch12_summer <= 2.8 && ch12_winter <= 2.8;  // P1160: final, the 2.81-2.9 of P1052 is gone
     // P1052: between 2.81 and 2.9 in the worst season it is accepted until M2b (with the figure in ADR 0070).
-    const bool ch12_m2b = !ch12_ok && ch12 <= 2.2 && ch12_summer <= 2.9 && ch12_winter <= 2.9;
-    std::printf("CH12 días sin nada que decidir por semana: media %.2f; verano %.2f, invierno %.2f (<= 2,2 y <= 2,8 hasta M2b, P959; 2,81-2,9 vale hasta M2b, P1052;"
-                " objetivo <= 2,0 y <= 2,5: %s) %s\n",
+    const bool ch12_m2b = false;  // P1160: no «until M2b» any more
+    std::printf("CH12 días sin nada que decidir por semana: media %.2f; verano %.2f, invierno %.2f (<= 2,2 de media y <= 2,8 la peor estación, sin margen, P1160;"
+                " objetivo de §8.2 <= 2,0 y <= 2,5: %s) %s\n",
                 ch12, ch12_summer, ch12_winter, ch12_goal ? "llega" : "no llega",
                 ch12_ok ? "CUMPLE" : ch12_m2b ? "CUMPLE hasta M2b (P1052)" : "NO CUMPLE");
     std::printf("CH12 sin la petición de comida (como antes de P972): media %.2f; verano %.2f, invierno %.2f (sin juzgar)\n",
@@ -955,8 +1038,46 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
                 pct(acorn_good, acorn_years), pct(acorn_bad, acorn_years), static_cast<long long>(acorn_years), pct(food[0], food_n),
                 pct(food[1], food_n), pct(food[2], food_n), pct(work[0], work_n), pct(work[1], work_n), pct(work[2], work_n),
                 pct(character[0], people), pct(character[1], people), pct(character[2], people), pct(character[3], people));
-    const bool all = ch1_ok && ch2_ok && ch3_ok && ch4_ok && ct7_ok && ct8_ok && ct9 == 0 && ct14 == 0 && ct15_ok && rhythm_ok;
-    std::printf("%s CH1-CH4, CH12, CT7-CT9, CT14-CT31 (CT12 y CT13 se enseñan sin juzgar: sin datos de M2b; CH12b, sin juzgar)%s\n",
+    // ---- M2b (P1161).
+    std::vector<std::string> cb1_missing;
+    const auto rare_template = [](std::string_view key) { return key == "1l" || key == "8g" || key == "10e" || key == "10f" || key == "10i"; };
+    for (const TalkTemplate& t : templates_seen) {
+        const bool m2b = t.source >= talk_source::kDisputeOpen || (t.source == talk_source::kWhatHappened && t.key != "7a");
+        if (!m2b || (!m2b_long && rare_template(t.key))) continue;
+        if (by_template.count(t.key) == 0) cb1_missing.push_back(t.key);
+    }
+    for (const std::string_view c : {"con_queja", "sin_queja", "pariente_ofendida", "con_pago", "se_apaga", "con_fuera", "herido_pariente",
+                                     "deslinde", "juramento", "ruptura", "arreglo_herencia", "apartada_con_ninos", "herencia_castro"}) {
+        const bool rare = c == "deslinde" || c == "juramento" || c == "ruptura" || c == "arreglo_herencia" || c == "apartada_con_ninos" ||
+                          c == "herencia_castro" || c == "herido_pariente";
+        if ((m2b_long || !rare) && cb1_cond[talk_condition_code(c)] == 0) cb1_missing.emplace_back(c);
+    }
+    const double cb4 = pct(cb4_known, cb4_all);
+    const double cb5_pct = pct(cb5, topic_talks);
+    const std::int64_t cb3_sum = cb3[0] + cb3[1] + cb3[2] + cb3[3] + cb3[4];
+    std::string missing_words;
+    for (const std::string& m : cb1_missing) missing_words += " " + m;
+    std::printf("CB1 plantillas y textos de M2b que no salen%s: %zu%s %s\n", m2b_long ? " (con las raras, --m2b-largo)" : " (sin las raras: 1l, 8g, 10e, 10f, 10i y los textos raros)",
+                cb1_missing.size(), missing_words.c_str(), cb1_missing.empty() ? "CUMPLE" : "NO CUMPLE");
+    std::printf("CB2 «primera_vez» sobre un hecho que la noche ya contó %lld (0) %s\n", static_cast<long long>(cb2), cb2 == 0 ? "CUMPLE" : "NO CUMPLE");
+    std::printf("CB3 quien no debe hablar: 7h-7l de tu persona %lld, 10e/10f/10i por su casa %lld, 8g antes del 8.º día o por la casa del muerto o la que recibe %lld,"
+                " 10d tras una herida mortal %lld, 2g de una herida mortal %lld (0 cada uno) %s\n",
+                static_cast<long long>(cb3[0]), static_cast<long long>(cb3[1]), static_cast<long long>(cb3[2]), static_cast<long long>(cb3[3]),
+                static_cast<long long>(cb3[4]), cb3_sum == 0 ? "CUMPLE" : "NO CUMPLE");
+    const bool cb4_ok = cb4_all == 0 || (cb4 >= 40 && cb4 <= 80);
+    std::printf("CB4 pleitos de otras casas que llega a saber en su vigencia: %.0f %% de %lld (40-80) %s\n", cb4, static_cast<long long>(cb4_all),
+                cb4_ok ? "CUMPLE" : "NO CUMPLE");
+    const bool cb5_ok = cb5_pct >= 2 && cb5_pct <= 8;
+    std::printf("CB5 quejas de dentro y pleitos (7 de un 67, 10 y 2g) entre las charlas con tema: %.1f %% (2-8) %s\n", cb5_pct, cb5_ok ? "CUMPLE" : "NO CUMPLE");
+    std::printf("CB6 réplicas a «¿de parte de quién?»: de una de las dos casas %lld, con lado %lld, sin lado %lld (sin juzgar)\n",
+                static_cast<long long>(cb6[0]), static_cast<long long>(cb6[1]), static_cast<long long>(cb6[2]));
+    const bool m2b_ok = cb1_missing.empty() && cb2 == 0 && cb3_sum == 0 && cb4_ok && cb5_ok;
+    if (m2b_long) {
+        std::printf("%s CB1-CB5 (--m2b-largo: %d semillas x %d años)\n", m2b_ok ? "CUMPLE" : "NO CUMPLE", seeds, years);
+        return check && !m2b_ok ? 1 : 0;
+    }
+    const bool all = ch1_ok && ch2_ok && ch3_ok && ch4_ok && ct7_ok && ct8_ok && ct9 == 0 && ct14 == 0 && ct15_ok && rhythm_ok && m2b_ok;
+    std::printf("%s CH1-CH4, CH12, CT7-CT9, CT14-CT31, CB1-CB5 (CT12, CT13, CB6 y CH12b se enseñan sin juzgar)%s\n",
                 all ? "CUMPLE" : "NO CUMPLE", rhythm ? "" : " [sin P948 ni P949]");
     return check && !all ? 1 : 0;
 }

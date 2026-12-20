@@ -760,6 +760,16 @@ void TextGame::show_night(std::ostream& out) {
                            e.object >= 1 && e.object <= copy.people().size() &&
                            copy.people().all()[e.object - 1].home == castro_);
         if (!ours && !here) continue;
+        // P1151 (M2b): of the other houses, what is talked between houses is known by chatting
+        // (10a-10c, 10i, 10h), not at night; the public (a fight, set aside, «se va») still is.
+        if (vida() && !ours && night_by_chat(e)) {
+            // Her house by the household too (a line may name it without «tu casa»): QC7 counts it.
+            const PersonId my_house = agenda_ != nullptr && led_ != kNobody ? agenda_->household_of(led_) : kNobody;
+            const auto hers = [&](std::uint64_t q) {
+                return my_house != kNobody && q >= 1 && q <= world_.people().size() && agenda_->household_of(static_cast<PersonId>(q)) == my_house;
+            };
+            if (!hers(e.subject) && !(e.kind != event_kind::kCattleTheft && hers(e.object))) continue;
+        }
         said.push_back(line);
         (ours ? house_lines : others).push_back(line);
         if (ours) {

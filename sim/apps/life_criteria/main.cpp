@@ -99,7 +99,10 @@ private:
 };
 
 }  // namespace
-namespace galsim { int talk_criteria(int seeds, int years, const std::string& data_dir, bool check, bool rhythm, bool visitors, bool played); }
+namespace galsim {
+int talk_criteria(int seeds, int years, const std::string& data_dir, bool check, bool rhythm, bool visitors, bool played,
+                  bool m2b_long);
+}
 namespace {
 
 void lead_someone(World& world, const LifeSystem& life) {
@@ -266,6 +269,8 @@ int main(int argc, char** argv) {
     // P1162 (§13.5 paso 0): Una vida as galsim_texto plays it (neighbours, conflicts, mountain and
     // larder on; never the command); --sin-mundo, as before (all of them off).
     bool played = true;
+    bool m2b_long = false;
+    bool seeds_given = false, years_given = false;
     std::string data_dir = GALSIM_DATA_DIR;
     for (int i = 1; i < argc; ++i) {
         if (std::strcmp(argv[i], "--comprobar") == 0) {
@@ -276,6 +281,9 @@ int main(int argc, char** argv) {
             text = true;
         } else if (std::strcmp(argv[i], "--charla") == 0) {
             talk = true;
+        } else if (std::strcmp(argv[i], "--m2b-largo") == 0) {
+            talk = true;  // CB1 with the rare templates (P1161): 20 × 6 unless said otherwise
+            m2b_long = true;
         } else if (std::strcmp(argv[i], "--vecinos") == 0) {
             neighbours = true;
         } else if (std::strcmp(argv[i], "--sin-ritmo") == 0) {
@@ -286,17 +294,23 @@ int main(int argc, char** argv) {
             visitors = false;  // --charla without P1175 (the before of VV3)
         } else if (std::strcmp(argv[i], "--semillas") == 0 && i + 1 < argc) {
             seeds = std::atoi(argv[++i]);
+            seeds_given = true;
         } else if (std::strcmp(argv[i], "--anios") == 0 && i + 1 < argc) {
             years = std::atoi(argv[++i]);
+            years_given = true;
         } else if (std::strcmp(argv[i], "--datos") == 0 && i + 1 < argc) {
             data_dir = argv[++i];
         } else {
-            std::fprintf(stderr, "Uso: galsim_life_criteria [--semillas N] [--anios N] [--comprobar] [--ayuda] [--texto] [--charla [--sin-ritmo] [--sin-visitas]] [--sin-mundo] [--vecinos] [--datos DIR]\n");
+            std::fprintf(stderr, "Uso: galsim_life_criteria [--semillas N] [--anios N] [--comprobar] [--ayuda] [--texto] [--charla [--sin-ritmo] [--sin-visitas]] [--m2b-largo] [--sin-mundo] [--vecinos] [--datos DIR]\n");
             return 2;
         }
     }
     if (seeds < 1 || years < 1) return 2;
-    if (talk) return galsim::talk_criteria(seeds, years, data_dir, check, rhythm, visitors, played);  // M2 (conversacion.md §12.5)
+    if (m2b_long) {
+        if (!seeds_given) seeds = 20;
+        if (!years_given) years = 6;
+    }
+    if (talk) return galsim::talk_criteria(seeds, years, data_dir, check, rhythm, visitors, played, m2b_long);  // M2 (conversacion.md §12.5)
     if (neighbours) return run_uv1(seeds, years, data_dir, check);
 
     // ---- R1: El común.
@@ -304,8 +318,19 @@ int main(int argc, char** argv) {
     std::array<std::int64_t, 16> by_kind{};
     double r1_min = 1e9;
     double r1_max = 0;
+    // P1217: El común as galsim_texto plays it (neighbours, conflicts, mountain, larder and the
+    // command); --sin-mundo, as before. With the world, the night of a theft with a party to
+    // prepare also stops the text (W15, theft_stop): counted as kind 0 here.
+    FoundingOptions common;
+    if (played) {
+        common.neighbours = true;
+        common.conflicts = true;
+        common.mountain = true;
+        common.larder = true;
+        common.prestige = true;
+    }
     for (int seed = 1; seed <= seeds; ++seed) {
-        FoundingSetup s = create_founding(static_cast<std::uint64_t>(seed), from_bce(300), data_dir);
+        FoundingSetup s = create_founding(static_cast<std::uint64_t>(seed), from_bce(300), data_dir, common);
         if (!s) {
             std::fprintf(stderr, "%s\n", s.error.c_str());
             return 1;
@@ -314,8 +339,13 @@ int main(int argc, char** argv) {
         for (std::int64_t d = 0; d < years * kDaysPerYear; ++d) {
             s.world->step_days(1);
             const std::vector<TimeCut> cuts = s.life->common_cuts(*s.world, s.founded);
-            mine += cuts.empty() ? 0 : 1;
+            bool theft = false;
+            if (s.conflicts != nullptr) {
+                for (const Chase& c : s.conflicts->chases()) theft = theft || c.theft_day == s.world->days_elapsed();
+            }
+            mine += cuts.empty() && !theft ? 0 : 1;
             for (const TimeCut& c : cuts) ++by_kind[c.kind];
+            by_kind[0] += theft ? 1 : 0;
         }
         cut_days += mine;
         const double per_year = static_cast<double>(mine) / years;
@@ -323,11 +353,14 @@ int main(int argc, char** argv) {
         r1_max = per_year > r1_max ? per_year : r1_max;
     }
     const double r1 = static_cast<double>(cut_days) / (static_cast<double>(seeds) * years);
-    std::printf("R1  El común, días con corte por año: media %.1f (de %.1f a %.1f; objetivo 8-20)\n", r1, r1_min, r1_max);
-    std::printf("    muertes %lld · males de pecho %lld · vísperas de asamblea %lld · casas con poca comida %lld (P522) (en %d partidas de %d años)\n",
+    std::printf("R1  El común%s, días con corte por año: media %.1f (de %.1f a %.1f; objetivo 8-20) %s\n", played ? " con el mundo (P1217)" : " sin el mundo",
+                r1, r1_min, r1_max, r1 >= 8 && r1 <= 20 ? "CUMPLE" : "FUERA DE RANGO (desglose abajo, a Roi)");
+    std::printf("    muertes %lld · males de pecho %lld · vísperas de asamblea %lld · casas con poca comida %lld (P522) · robos con partida %lld"
+                " · fuego que se escapa %lld · vísperas de quema %lld (en %d partidas de %d años)\n",
                 static_cast<long long>(by_kind[cut_code::kDeath]), static_cast<long long>(by_kind[cut_code::kChestIll]),
                 static_cast<long long>(by_kind[cut_code::kAssemblyEve]), static_cast<long long>(by_kind[cut_code::kFoodLow]),
-                seeds, years);
+                static_cast<long long>(by_kind[0]), static_cast<long long>(by_kind[cut_code::kFireEscape]),
+                static_cast<long long>(by_kind[cut_code::kBurnEve]), seeds, years);
 
     // ---- R2: Una vida, the led person following her house.
     std::int64_t days = 0;

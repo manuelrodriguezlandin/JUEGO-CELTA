@@ -7,8 +7,9 @@ sim/include/galsim/talk.hpp and of TALK_CONDITIONS in tools/validar_datos.py).
 Parameters, topics and answers are written here (conversacion.md §8.1, §12, §13).
 Run: python3 tools/charla_desde_frases.py  (rewrites data/charla.json)
 
-Only M2 templates (49, §12.1); M2b (1k, 1l, 7h-7l, 8g, topic 10) enter when the
-core reads their events. Template codes are their order here: only append.
+M2 templates first, in the order of the bank; then M2b (§13.5, P1149-P1163: 1k, 1l,
+2g, 7h-7l, 8g and topic 10) appended in M2B_ORDER. Template codes are their order
+here: only append.
 """
 import json
 import re
@@ -19,10 +20,29 @@ ROOT = Path(__file__).resolve().parent.parent
 BANK = ROOT / "docs" / "diseno" / "conversacion-frases.md"
 OUT = ROOT / "data" / "charla.json"
 
-M2B = {"1k", "1l", "2g", "7h", "7i", "7j", "7k", "7l", "8g"}  # 2g: Iria, 19-12-2026 (P1158), waits for the core
+# M2b (§13.5): appended after the M2 templates in this order (codes only append).
+M2B_ORDER = ["1k", "1l", "2g", "7h", "7i", "7j", "7k", "7l", "8g", "10a", "10b", "10c", "10d", "10e", "10f", "10h", "10i"]
+M2B = set(M2B_ORDER)
 
 # Note of a text -> condition (first matching fragment wins).
 NOTE_TO_COND = [
+    # M2b (§13.4, conversacion-frases.md §12; Iria 19-12-2026: con_fuera, castro_viejo, herido_pariente)
+    ("herido_pariente", "herido_pariente"),
+    ("pariente_ofendida", "pariente_ofendida"),
+    ("con_queja", "con_queja"),
+    ("sin_queja", "sin_queja"),
+    ("pastor_nino", "pastor_nino"),
+    ("con_pago", "con_pago"),
+    ("deslinde", "deslinde"),
+    ("arreglo_herencia", "arreglo_herencia"),
+    ("se_apaga", "se_apaga"),
+    ("juramento", "juramento"),
+    ("ruptura", "ruptura"),
+    ("herencia_pariente", "herencia_pariente"),
+    ("herencia_castro", "herencia_castro"),
+    ("apartada_con_ninos", "apartada_con_ninos"),
+    ("con_fuera", "con_fuera"),
+    ("castro viejo", "castro_viejo"),
     ("echó una mano", "echo_una_mano"),  # P957
     ("ajena, de oídas", "ajena_de_oidas"),  # Iria, §12.11: third person, told as heard
     ("ajena:", "ajena"),                    # Iria, §12.11: who speaks is not of the house
@@ -84,6 +104,12 @@ SOURCE = {
     "8f": "no_encargo",
     "9a": "pedir_cuidar", "9b": "pedir_obra", "9c": "obra_sin_material", "9d": "lena", "9e": "ayuda",
     "0": "sin_tema",
+    # M2b (§13.5): the new sources, appended to kTalkSourceNames.
+    "1k": "matanza", "1l": "matanza", "2g": "herido",
+    "7h": "lo_que_ha_pasado", "7i": "lo_que_ha_pasado", "7j": "lo_que_ha_pasado", "7k": "lo_que_ha_pasado",
+    "7l": "lo_que_ha_pasado", "8g": "herencia_ganado", "10a": "pleito", "10b": "pleito_cerrado",
+    "10c": "pleito_cerrado", "10d": "pleito_cerrado", "10e": "apartada", "10f": "se_va", "10h": "robo_vecinos",
+    "10i": "hablan_de_irse",
 }
 
 
@@ -100,7 +126,7 @@ def note_cond(note):
     raise SystemExit(f"nota sin condición: {note!r}")
 
 
-def parse_bank(text):
+def parse_bank(text, dowry=None):
     templates = []  # (key, id, texts)
     cur = None
     sub_cond = None  # 1j: año bueno / año malo
@@ -108,9 +134,6 @@ def parse_bank(text):
         m = re.match(r"^#{3,5} (\d+[a-z]) `([a-z_]+)`", line)
         if m:
             sub_cond = None
-            if m.group(1) in M2B or m.group(1).startswith("10"):
-                cur = None
-                continue
             cur = {"key": m.group(1), "id": m.group(2), "texts": []}
             templates.append(cur)
             continue
@@ -129,12 +152,18 @@ def parse_bank(text):
                 sub_cond = "bellota_buena"
             elif line.startswith("Año malo"):
                 sub_cond = "bellota_mala"
+        # 3b: the coletilla con_dote (P1155), fixed order: three for kOut, the fourth for kIn.
+        m = re.match(r"^\s+- «(.*?)»", line)
+        if m and cur["key"] == "3b" and dowry is not None:
+            dowry.append(m.group(1))
+            continue
         m = re.match(r"^(\d+)\. «(.*?)»(.*)$", line)
         if m:
             n, body, rest = int(m.group(1)), m.group(2), m.group(3)
-            note = re.search(r"\(\*(.*?)\*\)", rest)
+            note = re.search(r"\(\*(.*?)\*\)", rest) or re.search(r"\(\*([a-z_]+)\*", rest)
             first = False
             later = None
+            marks = set()
             cond = EXTRA.get((cur["key"], n))
             if note:
                 body_note = note.group(1)
@@ -145,25 +174,33 @@ def parse_bank(text):
                 if "si: primera_vez" in body_note:  # P925: a mark next to the condition, if any
                     first = True
                     body_note = body_note.replace("si: primera_vez", "").strip("*; ")
-                if body_note:
-                    cond = note_cond(body_note)
+                # M2b: several marks «*a*; *b*»; «no_a_tu_casa» is a mark like primera_vez (P1153,
+                # P1179); «se suma a las demás…» is a note, not a condition.
+                parts = [x.strip("*; ") for x in body_note.split("*; *")]
+                if "no_a_tu_casa" in parts:
+                    marks.add("no_a_tu_casa")
+                parts = [x for x in parts if x and x != "no_a_tu_casa" and not x.startswith("se suma")]
+                if len(parts) > 1:
+                    raise SystemExit(f"{cur['key']}-{n}: más de una condición: {parts}")
+                if parts:
+                    cond = note_cond(parts[0])
             if first:
                 cond = (cond, "primera_vez")
             if later:
                 cond = {"cond": cond, "despues": later}
             if cur["key"] == "2c" and n == 1:  # the second sentence only if they skip meals
-                cur["texts"].append(("En {casa} ya casi no les queda grano.", None, sub_cond))
-                cur["texts"].append((body, "se_saltan_comidas", sub_cond))
+                cur["texts"].append(("En {casa} ya casi no les queda grano.", None, sub_cond, marks))
+                cur["texts"].append((body, "se_saltan_comidas", sub_cond, marks))
                 continue
-            cur["texts"].append((body, cond, sub_cond))
+            cur["texts"].append((body, cond, sub_cond, marks))
             continue
         m = re.match(r"^- (leña|pasto|caza|pesca|recolección|piedra y barro): «(.*)»", line)
         if m and cur["key"] == "6b":
-            cur["texts"].append((m.group(2), ZONE_KIND[m.group(1)], None))
+            cur["texts"].append((m.group(2), ZONE_KIND[m.group(1)], None, set()))
     return templates
 
 
-def text_entry(body, cond):
+def text_entry(body, cond, marks=frozenset()):
     later = None
     if isinstance(cond, dict):
         cond, later = cond["cond"], cond["despues"]
@@ -172,7 +209,8 @@ def text_entry(body, cond):
         cond = cond[0]
     # Iria (§12.11): «Hoy … hemos …» without its pair is never told a day later.
     only_today = later is None and today_perfect(body)
-    if not cond and not first and not later and not only_today:
+    face = "no_a_tu_casa" in marks
+    if not cond and not first and not later and not only_today and not face:
         return body
     entry = {"texto": body}
     if cond:
@@ -183,22 +221,24 @@ def text_entry(body, cond):
         entry["despues"] = later
     if only_today:
         entry["solo_hoy"] = True
+    if face:
+        entry["no_a_tu_casa"] = True
     return entry
 
 
 def build_templates(parsed):
     out = []
-    for t in parsed:
-        if t["key"] in M2B or t["key"].startswith("10"):
-            continue
+    by_key = {t["key"]: t for t in parsed}
+    m2 = [t for t in parsed if t["key"] not in M2B]
+    for t in m2 + [by_key[k] for k in M2B_ORDER]:
         if t["key"] == "1j":
             for sub in ("bellota_buena", "bellota_mala"):
                 out.append({"id": f"anio_{sub}", "clave": "1j", "tema": 1, "fuente": SOURCE["1j"], "si": sub,
-                            "textos": [text_entry(b, c) for b, c, s in t["texts"] if s == sub],
+                            "textos": [text_entry(b, c, mk) for b, c, s, mk in t["texts"] if s == sub],
                             "revisado_iria": False})
             continue
         entry = {"id": t["id"], "clave": t["key"], "tema": TOPIC_OF(t["key"]), "fuente": SOURCE[t["key"]]}
-        entry["textos"] = [text_entry(b, c) for b, c, _ in t["texts"]]
+        entry["textos"] = [text_entry(b, c, mk) for b, c, _, mk in t["texts"]]
         entry["revisado_iria"] = False
         out.append(entry)
     return out
@@ -253,6 +293,8 @@ PARAMS = [
     P("fiesta_parte_min", 0.6, "proporcion", "7d (§13.2)."),
     P("pocos_brazos", 1, "personas", "9b: en la obra de su casa ayer (§13.2)."),
     P("dias_chisme_persona", 30, "dias", "El chisme de la misma persona y el mismo oficio, como mucho una vez en estos días (P953)."),
+    P("herencia_dias_respeto", 7, "dias", "8g no sale hasta el día siguiente a estos desde la muerte (P852: el 8.º día)."),
+    P("mult_fuera_castro", 1.5, "factor", "10h: quien habla salió del castro hoy (pasto, encargo, partida) (P1159)."),
 ]
 
 
@@ -266,7 +308,9 @@ RHYTHM_KEYS = ("velada_entrada", "aviso_dejaras", "reproche_motivo", "cumplido",
                "visita_rota", "respuesta_puerperio", "coletilla_lactante", "cumplido_obra", "viene_llegada", "viene_enfermo",
                "viene_nacimiento", "viene_luto", "muerte_criatura_parte",
                # Iria, 20-12-2026 (tablón): the death of a child told to its mother, father or sibling.
-               "muerte_criatura_propia")
+               "muerte_criatura_propia",
+               # Iria, 20-12-2026 (P1207): the visit that comes to see the led person in bed (drawn, not fixed).
+               "viene_ti_llegada", "viene_ti_enfermo")
 # Lists the core and the text read by position (twin of talk.cpp and validar_datos.py).
 RHYTHM_FIXED = {"cumplido_visita": 2, "aviso_alba_p976": 2, "aviso_alba_cambio": 2, "pista_alba": 2, "comida_respuesta": 2,
                 "visita_plan": 3, "visita_llegada": 3, "visita_donde": 10, "visita_balde": 4, "gracias_visita": 5,
@@ -323,6 +367,16 @@ def R(rid, textos, defecto=False, replicas=None):
 def rep(si, textos):
     return {"si": si, "textos": textos}
 
+
+# Topic 10 (§13.3, P851, P1156): the side of the speaker's house; the front-end takes the last
+# reply that holds (lado_propio, else sin_lado, else with a side).
+TOPIC_10 = {"id": "pleito", "codigo": 10, "peso": 1.3, "vigencia_dias": 14, "respuestas": [
+    R("de_parte", ["¿Y vosotros de parte de quién estáis?"], replicas=[
+        rep("", ["Con {lado}.", "Si hay que estar con alguien, con {lado}.", "En casa estamos con {lado}."]),
+        rep("sin_lado", ["Con ninguno. Que lo arreglen ellos.", "Nosotros no nos metemos."]),
+        rep("lado_propio", ["¿Tú qué crees? Con los nuestros.", "Con los nuestros, claro."])]),
+    R("entre_parientes", ["Que lo arreglen entre parientes."], replicas=[rep("", ["Eso digo yo.", "A ver si es verdad."])]),
+    R("no_me_meto", ["No me meto."], True)]}
 
 TOPICS = [
     {"id": "sin_tema", "codigo": 0, "peso": 0.0, "vigencia_dias": 1, "respuestas": [
@@ -409,12 +463,18 @@ TOPICS = [
         R("cuenta_conmigo", ["Sí, cuenta conmigo."], replicas=[rep("", ["Te lo agradezco.", "Bien. Así da gusto.", "Ya sabía yo."])]),
         R("no_puedo", ["{cuando} no puedo: me toca {tarea}."]),
         R("no", ["No.", "Esta vez no."], True)]},
+    TOPIC_10,
 ]
 
 
 def main():
     bank = BANK.read_text(encoding="utf-8")
-    parsed = parse_bank(bank)
+    dowry = []
+    parsed = parse_bank(bank, dowry)
+    if len(dowry) != 4:
+        raise SystemExit(f"3b: la coletilla con_dote lleva 4 frases (orden fijo), no {len(dowry)}")
+    rhythm = parse_rhythm(bank)
+    rhythm["coletilla_dote"] = dowry
     doc = {
         "esquema": "charla",
         "version": 1,
@@ -425,7 +485,7 @@ def main():
         "fuentes_textos": "docs/diseno/conversacion-frases.md",
         "registros": PARAMS,
         "con_haz": ["acarrear", "recolectar", "construir"],
-        "ritmo": parse_rhythm(bank),
+        "ritmo": rhythm,
         "temas": TOPICS,
         "plantillas": build_templates(parsed),
     }

@@ -88,6 +88,8 @@ constexpr ParamSlot kTalkParameters[] = {
     {"fiesta_parte_min", "proporcion", nullptr, &TP::feast_share_min, Fixed::lit(0), Fixed::lit(1)},
     {"pocos_brazos", "personas", &TP::few_hands, nullptr, Fixed::lit(0), Fixed::lit(10)},
     {"dias_chisme_persona", "dias", &TP::days_gossip_person, nullptr, Fixed::lit(0), Fixed::lit(365)},
+    {"herencia_dias_respeto", "dias", &TP::inherit_respect_days, nullptr, Fixed::lit(0), Fixed::lit(60)},
+    {"mult_fuera_castro", "factor", nullptr, &TP::mult_out_castro, Fixed::lit(0), Fixed::lit(10)},
 };
 
 constexpr std::uint64_t kTalkStreamTag = 0x54414C4BULL << 32;  // "TALK"
@@ -129,6 +131,14 @@ std::optional<TalkText> read_text(const json::Value& v, std::string& error) {
                 return std::nullopt;
             }
             t.today_only = true;
+        }
+        if (const json::Value* face = v.find("no_a_tu_casa")) {
+            const std::optional<bool> b = face->as_bool();
+            if (!b || !*b) {
+                error = "no_a_tu_casa must be true";
+                return std::nullopt;
+            }
+            t.not_to_face = true;
         }
     }
     if (t.text.empty()) {
@@ -309,7 +319,9 @@ TalkLoadResult talk_from_json(const json::Value& document, const AgendaData& age
                     {"coletilla_lactante", &r.baby_tag, 1},         {"cumplido_obra", &r.work_kept, 1},
                     {"viene_llegada", &r.visitor_arrival, 3},       {"viene_enfermo", &r.visitor_ill, 0},
                     {"viene_nacimiento", &r.visitor_birth, 0},      {"viene_luto", &r.visitor_mourning, 0},
-                    {"muerte_criatura_parte", &r.child_death, 2},    {"muerte_criatura_propia", &r.child_death_own, 4}};
+                    {"muerte_criatura_parte", &r.child_death, 2},    {"muerte_criatura_propia", &r.child_death_own, 4},
+                    {"viene_ti_llegada", &r.visitor_you_arrival, 0}, {"viene_ti_enfermo", &r.visitor_you_ill, 0},
+                    {"coletilla_dote", &r.dowry_tag, 4}};
         for (const auto& m : more) {
             if (!list(m.key, *m.into)) return fail("ritmo: each list must be an array of non-empty strings");
             if (m.size != 0 && !m.into->empty() && m.into->size() != m.size) {
@@ -330,7 +342,7 @@ TalkLoadResult talk_from_json(const json::Value& document, const AgendaData& age
         const json::Value& t = topics->items()[i];
         const std::string where = "temas[" + std::to_string(i) + "]";
         const std::optional<std::int64_t> code = t.find("codigo") != nullptr ? t.find("codigo")->as_int() : std::nullopt;
-        if (!code || *code < 0 || *code >= talk_topic::kTopics) return fail(where + ": \"codigo\" must be 0-9");
+        if (!code || *code < 0 || *code >= talk_topic::kTopics) return fail(where + ": \"codigo\" must be 0-10");
         const auto c = static_cast<std::size_t>(*code);
         if (topic_seen[c]) return fail(where + ": repeated code");
         topic_seen[c] = true;
@@ -382,7 +394,7 @@ TalkLoadResult talk_from_json(const json::Value& document, const AgendaData& age
         if (tpl.id.empty()) return fail(where + ": missing \"id\"");
         if (data.find(tpl.id) != nullptr) return fail(where + ": repeated id");
         const std::optional<std::int64_t> topic = t.find("tema") != nullptr ? t.find("tema")->as_int() : std::nullopt;
-        if (!topic || *topic < 0 || *topic >= talk_topic::kTopics) return fail(where + ": \"tema\" must be 0-9");
+        if (!topic || *topic < 0 || *topic >= talk_topic::kTopics) return fail(where + ": \"tema\" must be 0-10");
         tpl.topic = static_cast<std::uint8_t>(*topic);
         const std::string source = text_of(t.find("fuente"));
         const auto* it = std::find(std::begin(kTalkSourceNames), std::end(kTalkSourceNames), source);
@@ -405,6 +417,7 @@ TalkLoadResult talk_from_json(const json::Value& document, const AgendaData& age
             h = hash_mix(h, text->condition);
             if (!text->later.empty()) h = mix_text(h, text->later);
             if (text->today_only) h = hash_mix(h, 0x484F59ULL);  // "HOY"
+            if (text->not_to_face) h = hash_mix(h, 0x434152ULL);  // "CAR" (a la cara)
             tpl.texts.push_back(std::move(*text));
         }
         const json::Value* reviewed = t.find("revisado_iria");

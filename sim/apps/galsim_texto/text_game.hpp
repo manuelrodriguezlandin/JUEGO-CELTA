@@ -359,6 +359,10 @@ private:
     std::string leaving_line(std::int64_t day, PersonId gone, PersonId stays, std::uint8_t kind, const World& lived) const;
     std::string warning_line(const Event& e, const ConflictSystem& source, const World& lived) const;
     std::string feast_name(std::uint8_t index) const;
+    // M2b (conversacion.md §13.5): the holes of the chats about the other houses (talk_fill).
+    std::string m2b_fill(const LifeSystem::TalkLine& line, std::string text) const;
+    // P1151: an event of another house the night of Una vida leaves to the chats (and CB2 counts).
+    static bool night_by_chat(const Event& e);
     void conflict_test_view(std::ostream& out) const;
     // Stage 4 of C1 in the text (conflicts_text.cpp; ADR 0063 §16.2.4, §16.5,
     // §19): the war is on in El común with the neighbours (Una vida: only its

@@ -2459,4 +2459,181 @@ void TextGame::life_relay(std::ostream& out, PersonId gone, const std::vector<Pe
     show_cards(out, false);
 }
 
+// ---- M2b (conversacion.md §13.5; banco §0 y §13): the holes of the chats about the other
+// houses' own life. Called by talk_fill before its general holes.
+namespace {
+void put(std::string& text, std::string_view from, const std::string& to) {
+    for (std::size_t at = text.find(from); at != std::string::npos; at = text.find(from, at + to.size())) text.replace(at, from.size(), to);
+}
+std::string head_words(std::uint8_t species, std::int64_t n) {
+    const bool one = n == 1;
+    switch (species) {
+        case food_code::kCattle: return one ? "una vaca" : "unas vacas";
+        case food_code::kSheep: return one ? "una oveja" : "unas ovejas";
+        case food_code::kGoat: return one ? "una cabra" : "unas cabras";
+        default: return one ? "un cerdo" : "unos cerdos";
+    }
+}
+}  // namespace
+
+// P1151: the events of another house the night no longer tells in Una vida, because a chat of
+// M2b tells them: 52 opened and 54 closed by fading, agreement, compensation, oath or a break
+// (of the causes inside, scale A or a neighbour complaining of a house of ours), 61, 69 warned
+// and 62 between neighbours. One definition for the night and the criteria (CB2).
+bool TextGame::night_by_chat(const Event& e) {
+    switch (e.kind) {
+        case event_kind::kConflictOpened:
+        case event_kind::kConflictClosed: {
+            const auto v = static_cast<std::uint64_t>(e.value);
+            const auto cause = static_cast<std::uint8_t>((v >> 32) & 0xFF);
+            if (cause == conflict_code::kCauseTheft || cause == conflict_code::kCauseRevenge) return false;
+            const auto scale = static_cast<std::uint8_t>((v >> 44) & 0xF);
+            if (scale != conflict_scale::kA && !(scale == conflict_scale::kB && e.subject == 0 && ((v >> 48) & 0xFF) != 0)) return false;
+            if (e.kind == event_kind::kConflictOpened) return true;
+            const std::uint8_t out = conflict_value::outcome_of(e.value);
+            return out == conflict_code::kFadeAway || out == conflict_code::kAgreement || out == conflict_code::kCompensation ||
+                   out == conflict_code::kOath || out == conflict_code::kBreak || out == conflict_code::kSettled;
+        }
+        case event_kind::kNeighbourMediation: return true;
+        case event_kind::kLeaveWarning: return conflict_value::warning_phase(e.value) == conflict_value::kWarned;
+        case event_kind::kCattleTheft: return e.subject == 0;
+        default: return false;
+    }
+}
+
+std::string TextGame::m2b_fill(const LifeSystem::TalkLine& line, std::string text) const {
+    const World& w = copy_ != nullptr ? *copy_ : world_;
+    const LifeSystem::TalkFact& f = line.fact;
+    const PersonId me = led_ != kNobody ? led_ : life_ != nullptr ? life_->led() : kNobody;
+    const auto house_of = [&](PersonId id) { return agenda_ != nullptr && id != kNobody ? agenda_->household_of(id) : kNobody; };
+    const PersonId mine = house_of(me);
+    const PersonId speakers = house_of(line.who);
+    const auto same = [&](PersonId a, PersonId b) { return a != kNobody && b != kNobody && house_of(a) != kNobody && house_of(a) == house_of(b); };
+    const auto los_de = [&](PersonId house) {
+        const PersonId head = house_head(house);
+        return "los de " + unique_name(head != kNobody ? head : house);
+    };
+    const NeighbourData* nd = neighbours_ != nullptr ? &neighbours_->neighbours() : nullptr;
+    const auto fuera = [&](std::uint8_t n) {
+        if (nd == nullptr || n >= nd->neighbours.size()) return std::string("los de fuera");
+        return people(nd->neighbours[n].speech);  // Alto do Castro is «los del castro viejo» in the people's mouths
+    };
+    const auto site = [&](std::uint8_t s) {
+        return zones_ != nullptr && s < zones_->data().sites.size() ? lower_first(zones_->data().sites[s].name) : std::string("el sitio");
+    };
+    const std::uint8_t src = f.source;
+    if (src == talk_source::kWhatHappened) {
+        // 7a, 7h-7l: {los_de}/{casa} the house pointed at («los de tu casa», «tu casa» to her face, P1179).
+        const bool face = same(f.other, me);
+        put(text, "{los_de_ofendida}", los_de(f.house));
+        put(text, "{los_de}", face ? "los de tu casa" : los_de(f.other));
+        put(text, "{casa}", face ? "tu casa" : "la casa de " + unique_name(house_head(f.other) != kNobody ? house_head(f.other) : f.other));
+        const std::string who = f.about != kNobody ? unique_name(f.about) : std::string("alguien");
+        put(text, "{pastor}", who);
+        put(text, "{muerto}", who);
+        put(text, "{persona}", who);
+        const std::uint8_t s = conflict_value::grievance_site(f.value);
+        if (conflict_value::grievance_cause(f.value) == conflict_code::kCauseInsults) {
+            put(text, "{fiesta}", feast_name(s));
+        } else {
+            put(text, "{sitio}", site(s));
+        }
+        return text;
+    }
+    if (src == talk_source::kHerdHeir) {
+        put(text, "{muerto}", f.about != kNobody ? unique_name(f.about) : std::string("el difunto"));
+        return text;  // {los_de}, {casa}: the house that takes it (talk_fill)
+    }
+    if (src == talk_source::kSlaughter) {
+        std::vector<std::string> kinds;
+        const std::uint8_t mask = herd_value::species_of(f.value);
+        if ((mask & 1U) != 0) kinds.emplace_back("las vacas");
+        if ((mask & 6U) == 6U) {
+            kinds.emplace_back("las ovejas y las cabras");
+        } else {
+            if ((mask & 2U) != 0) kinds.emplace_back("las ovejas");
+            if ((mask & 4U) != 0) kinds.emplace_back("las cabras");
+        }
+        if ((mask & 8U) != 0) kinds.emplace_back("los cerdos");
+        put(text, "{especie}", kinds.empty() ? std::string("los animales") : join(kinds));
+        return text;
+    }
+    if (src == talk_source::kNeighbourTheft) {
+        put(text, "{fuera2}", fuera(static_cast<std::uint8_t>(((f.value >> 8) & 0xFF) - 1)));
+        put(text, "{fuera}", fuera(static_cast<std::uint8_t>(f.value & 0xFF)));
+        return text;
+    }
+    if (src == talk_source::kUnion && (f.value & 0x100) != 0 && life_ != nullptr && life_->data().talk) {
+        // P1155: the coletilla con_dote (1-3 taken out, 4 brought in), concord with who takes it.
+        const std::vector<std::string>& tags = life_->data().talk->rhythm.dowry_tag;
+        const PersonId carrier = (f.value & 0x400) != 0 ? f.other : f.about;
+        std::int64_t value = 0;
+        for (const Event& e : w.events().between(f.day, f.day)) {
+            if (e.kind == event_kind::kHerdDowry && static_cast<PersonId>(e.subject) == carrier) value = e.value;
+        }
+        std::vector<std::string> parts;
+        for (std::size_t k = 0; k < food_code::kSpecies; ++k) {
+            const std::int64_t n = herd_value::heads(value, k);
+            if (n > 0) parts.push_back(head_words(static_cast<std::uint8_t>(k), n));
+        }
+        if (tags.size() == 4 && !parts.empty()) {
+            const bool in = (f.value & 0x200) != 0;
+            std::string tag = tags[in ? 3 : static_cast<std::size_t>((line.who + static_cast<std::uint64_t>(f.day)) % 3)];
+            const std::span<const Person> all = w.people().all();
+            const bool female = carrier != kNobody && carrier <= all.size() && all[carrier - 1].sex == Sex::Female;
+            put(tag, "{Él|Ella}", female ? "Ella" : "Él");
+            put(tag, "{ganado_dote}", join(parts));
+            put(tag, "{fuera}", "otro castro");
+            text += " " + tag;
+        }
+        return text;
+    }
+    if (!LifeSystem::is_dispute_source(src)) return text;
+    // Topic 10: {los_de} the house that complains, {los_de2} the other («los nuestros» from one of
+    // them; «los tuyos» if it is hers and who speaks is not of it, banco §0).
+    const auto who_words = [&](PersonId house) {
+        if (house == kNobody) return std::string();
+        if (speakers != kNobody && house_of(house) == speakers) return std::string("los nuestros");
+        if (mine != kNobody && house_of(house) == mine) return std::string("los tuyos");
+        return los_de(house);
+    };
+    const bool scale_event = src == talk_source::kDisputeOpen || src == talk_source::kDisputeClosed ||
+                             (src == talk_source::kLeaves && f.value != 0);  // 0: from a 69 (the warning that left)
+    std::uint8_t cause = 0xFF;
+    std::uint32_t id = 0;
+    if (scale_event) {
+        cause = static_cast<std::uint8_t>((static_cast<std::uint64_t>(f.value) >> 32) & 0xFF);
+        id = conflict_value::id_of(f.value);
+        const auto from = static_cast<std::uint8_t>((static_cast<std::uint64_t>(f.value) >> 48) & 0xFF);
+        if (from != 0) put(text, "{fuera}", fuera(static_cast<std::uint8_t>(from - 1)));
+    } else if (src == talk_source::kSetAside) {
+        id = static_cast<std::uint32_t>(f.value);
+    }
+    const Conflict* c = conflicts_ != nullptr && id != 0 ? conflicts_->get(id) : nullptr;
+    if (c != nullptr && cause == 0xFF) cause = c->cause;
+    std::string why;
+    switch (cause) {
+        case conflict_code::kCauseStrayCattle: why = "por el ganado que se les metió en el sembrado"; break;
+        case conflict_code::kCauseBorders: why = "por la linde " + de(c != nullptr ? site(c->site) : std::string("del sitio")); break;
+        case conflict_code::kCauseWork: why = "por los días de trabajo"; break;
+        case conflict_code::kCauseInsults: why = "por lo que pasó en " + (c != nullptr ? feast_name(c->site) : std::string("la fiesta")); break;
+        case conflict_code::kCauseInheritance:
+            why = c != nullptr && c->who != kNobody ? "por el ganado de " + unique_name(c->who) : std::string("por el ganado del difunto");
+            break;
+        case conflict_code::kCauseTrespass: why = "por la leña"; break;
+        case conflict_code::kCauseFire: why = "por el fuego que se escapó de la quema"; break;
+        default: why = "por la pelea"; break;
+    }
+    put(text, "{por_que}", why);
+    put(text, "{sitio}", c != nullptr ? site(c->site) : std::string("el sitio"));
+    put(text, "{muerto}", c != nullptr && c->who != kNobody ? unique_name(c->who) : std::string("el difunto"));
+    put(text, "{los_de2}", who_words(f.other));
+    put(text, "{los_de}", f.house != kNobody ? who_words(f.house) : std::string("los de fuera"));
+    if (text.find("{lado}") != std::string::npos && life_ != nullptr) {
+        const PersonId side = life_->side_of(w, line.who, f);
+        put(text, "{lado}", side != kNobody ? los_de(side) : std::string("nadie"));
+    }
+    return text;
+}
+
 }  // namespace galsim::text

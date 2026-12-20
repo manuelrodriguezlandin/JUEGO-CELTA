@@ -852,6 +852,17 @@ void LifeSystem::draw_approaches(World& world) {
                 f.source == talk_source::kInBed) &&
                (ours(f.house) || ours(f.about));
     };
+    // M2b (P1153): a dispute of her house told by someone from outside it cuts, unless that fact
+    // already cut by P806 (her house's fight or set aside: one fact, one cut); and a complaint
+    // to her face (7h-7l with her house pointed at) cuts too.
+    const auto face_cut = [&](const TalkLine& l) {
+        if (ours(l.who)) return false;
+        const TalkFact& f = l.fact;
+        if (f.source == talk_source::kWhatHappened) return ours(f.other);
+        if (!is_dispute_source(f.source) || !(ours(f.house) || ours(f.other))) return false;
+        if (f.source == talk_source::kSetAside) return false;
+        return !(f.source == talk_source::kDisputeClosed && conflict_value::outcome_of(f.value) == conflict_code::kFight);
+    };
     for (Approach& a : today_) {
         if (a.motive == approach_code::kHowAreYou) a.cuts = !body_cut;
         if (a.motive != approach_code::kChat || a.detail == chat_code::kVisitThanks || a.detail == chat_code::kVisitor) continue;
@@ -872,8 +883,8 @@ void LifeSystem::draw_approaches(World& world) {
             const bool other_house = line->fact.house == kNobody || !ours(line->fact.house);
             const bool unexpected = (line->topic == talk_topic::kIllHungry && other_house) || line->topic == talk_topic::kLifeEvent ||
                                     line->topic == talk_topic::kErrand || line->topic == talk_topic::kGrievance ||
-                                    line->topic == talk_topic::kGossip;
-            a.cuts = (!ours(a.who) && chats < p.chats_that_cut && (chats == 0 || unexpected)) || line->grave;
+                                    line->topic == talk_topic::kGossip || line->topic == talk_topic::kDispute;
+            a.cuts = (!ours(a.who) && chats < p.chats_that_cut && (chats == 0 || unexpected)) || line->grave || face_cut(*line);
             // P948: the unexpected of her own house (topics 2 and 3) cuts too, once a day and
             // outside charlas_que_cortan, unless that fact already cut as her house's.
             if (!a.cuts && house_cuts_on_ && !house_cut && ours(a.who) &&
@@ -1140,6 +1151,11 @@ std::uint64_t LifeSystem::state_hash() const noexcept {
         }
         for (const PersonId c : n.came) h = hash_mix(h, c);
     }
+    for (const Side& x : sides_) {  // P1156
+        for (const std::uint64_t v : {static_cast<std::uint64_t>(x.day), std::uint64_t{x.conflict}, std::uint64_t{x.house}, std::uint64_t{x.side}}) {
+            h = hash_mix(h, v);
+        }
+    }
     return h;
 }
 
@@ -1175,7 +1191,8 @@ void LifeSystem::save(Writer& out) const {
     // M2 (conversacion.md §12.3): only if there is something, so an M1 block stays as it was.
     const bool any_trust = std::any_of(trust_.begin(), trust_.end(), [](std::int32_t t) { return t != 0; });
     // P1175: the news of her house, last and only if any (all the sections before are written then).
-    const bool news = !news_.empty();
+    // P1156: the sides she knows, after the news (which is then written, maybe empty).
+    const bool news = !news_.empty() || !sides_.empty();
     if (facts_.empty() && known_.empty() && promises_.empty() && said_.empty() && !any_trust && gossip_.empty() &&
         witnesses_.empty() && !news) {
         return;
@@ -1266,6 +1283,14 @@ void LifeSystem::save(Writer& out) const {
         out.u32(static_cast<std::uint32_t>(n.came.size()));
         for (const PersonId c : n.came) out.u32(c);
     }
+    if (sides_.empty()) return;
+    out.u32(static_cast<std::uint32_t>(sides_.size()));
+    for (const Side& x : sides_) {
+        out.i64(x.day);
+        out.u32(x.conflict);
+        out.u32(x.house);
+        out.u32(x.side);
+    }
 }
 
 bool LifeSystem::load(Reader& in) {
@@ -1279,6 +1304,7 @@ bool LifeSystem::load(Reader& in) {
     visit_ = VisitDay{};
     visitor_ = Visitor{};
     news_.clear();
+    sides_.clear();
     facts_.clear();
     known_.clear();
     promises_.clear();
@@ -1456,6 +1482,19 @@ bool LifeSystem::load(Reader& in) {
                 if (!count_ok(came, 256, 4) || h.why == 0 || h.why > visitor_why::kLast) return false;
                 for (std::uint32_t c = 0; c < came; ++c) h.came.push_back(in.u32());
                 news_.push_back(std::move(h));
+            }
+        }
+        if (in.ok() && !in.at_end()) {
+            // P1156: the sides she knows.
+            n = in.u32();
+            if (!count_ok(n, 256, 8 + 4 + 4 + 4)) return false;
+            for (std::uint32_t i = 0; i < n; ++i) {
+                Side x;
+                x.day = in.i64();
+                x.conflict = in.u32();
+                x.house = in.u32();
+                x.side = in.u32();
+                sides_.push_back(x);
             }
         }
         if (!in.ok() || !in.at_end()) return false;

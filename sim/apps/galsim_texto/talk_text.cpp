@@ -200,6 +200,7 @@ std::string TextGame::task_or_yours(std::size_t act, std::int32_t month) const {
 }
 
 std::string TextGame::talk_fill(const LifeSystem::TalkLine& line, std::string text) const {
+    text = m2b_fill(line, std::move(text));  // M2b first: its {los_de} and {casa} are not the fact's house
     const World& w = copy_ != nullptr ? *copy_ : world_;
     const std::span<const Person> all = w.people().all();
     const LifeSystem::TalkFact& f = line.fact;
@@ -364,6 +365,17 @@ std::string TextGame::talk_fill(const LifeSystem::TalkLine& line, std::string te
     replace_all(text, "{franja_pasada}", "el otro día");
     replace_all(text, "{compromiso}", "lo que dijiste");
     replace_all(text, "{pariente_suyo}", "madre");
+    // M2b (m2b_fill fills them from the fact; here, never a hole left in sight).
+    replace_all(text, "{los_de_ofendida}", "los de otra casa");
+    replace_all(text, "{los_de2}", "los de otra casa");
+    replace_all(text, "{sitio}", "el sitio");
+    replace_all(text, "{pastor}", "quien llevaba el ganado");
+    replace_all(text, "{muerto}", "el difunto");
+    replace_all(text, "{por_que}", "por lo que pasó");
+    replace_all(text, "{lado}", "los de otra casa");
+    replace_all(text, "{fuera2}", "los de otro castro");
+    replace_all(text, "{especie}", "los animales");
+    replace_all(text, "{ganado_dote}", "unas cabezas");
     replace_all(text, " de el ", " del ");  // §12.9 (P955): «lo del otro día»; «lo del brezo» (4a told later)
     replace_all(text, " a el ", " al ");
     return upper_first(sentence_case(tidy_commas(text)));
@@ -585,7 +597,8 @@ std::string TextGame::talk_reply(const LifeSystem::TalkLine& line, std::size_t a
     // Iria (§18.1-4): the replies of the work said of another house go after the others too, with
     // the role of the question («¿Cuánto les falta?» → «Están con…»).
     const bool own = (line.topic == talk_topic::kHarvest && answer == 0 && life->talk_holds(w, talk_condition_code("de_tu_casa"), line)) ||
-                     (line.topic == talk_topic::kWork && answer == 1 && answer_role(line) == talk_condition_code("ajena"));
+                     (line.topic == talk_topic::kWork && answer == 1 && answer_role(line) == talk_condition_code("ajena")) ||
+                     line.topic == talk_topic::kDispute;  // M2b (P851): lado_propio, else sin_lado, else with a side
     const TalkReply* chosen = nullptr;
     for (const TalkReply& r : a.replies) {
         if (r.texts.empty() || !life->talk_holds(w, r.condition, line)) continue;
@@ -828,6 +841,25 @@ void TextGame::show_known(std::ostream& out) const {
         {"chisme_agotamiento", "que {p} anda agotado una y otra vez"},
         {"chisme_no_obra", "que {c} no quisieron ayudar en una obra"},
         {"chisme_no_encargo", "que {p} dijo que no a un encargo"},
+        // M2b (§13.5).
+        {"matanza_corta", "lo que se dice de la matanza"},
+        {"matanza_larga", "lo que se dice de la matanza"},
+        {"herido", "lo de {p}"},
+        {"turnos_zona", "que una casa no pone sus días"},
+        {"ganado_en_sembrado", "que el ganado de {c} se metió en un sembrado"},
+        {"lindes", "lo de una linde"},
+        {"rina_fiesta", "lo que dijo {p} en una fiesta"},
+        {"herencia_reclamada", "lo del ganado de {p}"},
+        {"lena_de_mas", "lo de la leña de una casa"},
+        {"chisme_herencia", "a quién fue el ganado de {p}"},
+        {"pleito_abierto", "que dos casas andan a malas"},
+        {"pleito_arreglado", "que dos casas lo han arreglado"},
+        {"pleito_sin_arreglo", "que lo de dos casas ha quedado sin arreglar"},
+        {"pleito_a_golpes", "que dos casas llegaron a las manos"},
+        {"casa_apartada", "que han dejado aparte a una casa"},
+        {"casa_se_va", "que una casa se va"},
+        {"robo_vecinos", "lo que se dice de un robo entre los de fuera"},
+        {"hablan_de_irse", "que una casa habla de irse"},
     };
     // P1174: what is nobody's (the weather, the acorns, the chores) by its topic, without a name.
     static constexpr std::pair<std::string_view, std::string_view> kNobodys[] = {
@@ -861,6 +893,19 @@ void TextGame::show_known(std::ostream& out) const {
         lines.emplace_back(what, rest);
     }
     for (const auto& [what, rest] : lines) out << "  - " << upper_first(what) << "; " << rest << "\n";
+    // P1156: the side of each house she asked about (topic 10, answer 1).
+    for (const LifeSystem::Side& x : life->sides()) {
+        const PersonId head = house_head(x.house);
+        const std::string them = "Los de " + (head != kNobody ? plain_name(head) : std::string("una casa"));
+        const PersonId side_head = x.side != kNobody ? house_head(x.side) : kNobody;
+        if (x.side == kNobody) {
+            out << "  - " << them << " no están con ninguna de las dos casas\n";
+        } else if (side_head != kNobody && side_head == head) {
+            out << "  - " << them << " son parte: están con los suyos\n";
+        } else {
+            out << "  - " << them << " están con los de " << (side_head != kNobody ? plain_name(side_head) : std::string("otra casa")) << "\n";
+        }
+    }
     out << "Lo que has prometido:\n";
     // Q2-1: the copy has lived today and closed today's promises; those of today whose slot
     // has not ended yet come from the world before today (life_), the rest from the copy.

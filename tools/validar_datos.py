@@ -2306,6 +2306,7 @@ TALK_PARAMETERS = {
     "escasez_sin_ayuda_dias": ("dias", 0, 365, "int"), "fiesta_parte_min": ("proporcion", 0, 1, "num"),
     "pocos_brazos": ("personas", 0, 10, "int"),
     "dias_chisme_persona": ("dias", 0, 365, "int"),
+    "herencia_dias_respeto": ("dias", 0, 60, "int"), "mult_fuera_castro": ("factor", 0, 10, "num"),
 }
 # Iria (§12.11): a «Hoy» with a perfect («hemos dejado», «ha muerto»); twin of the generator's.
 def TODAY_PERFECT(body):
@@ -2338,6 +2339,8 @@ TALK_CONDITIONS = [
     "ajena_de_oidas",
     # QA 2 of M2 (Q2-3): who speaks is of her own house (topic 1)
     "de_tu_casa",
+    # M2b (Iria, 19-12-2026)
+    "con_fuera", "castro_viejo", "herido_pariente",
 ]
 CHARACTER_CONDITIONS = {"callada", "habladora", "audaz", "timida"}
 # Twin of kTalkSourceNames in sim/include/galsim/talk.hpp: only append.
@@ -2347,6 +2350,8 @@ TALK_SOURCES = [
     "casa_bajo_techo", "obra_sin_material", "asamblea", "encargo_visto", "zona_cambia", "lo_que_ha_pasado",
     "no_comida", "no_ayuda", "fiesta", "tarea_dejada", "compromiso_roto", "no_a_peticion", "habilidad", "contagio",
     "simiente", "agotamiento_repetido", "no_obra", "no_encargo", "pedir_cuidar", "pedir_obra", "lena", "ayuda",
+    "pleito", "pleito_cerrado", "apartada", "se_va", "hablan_de_irse", "robo_vecinos", "herido", "matanza",
+    "herencia_ganado",
 ]
 # guia-de-habla.md §3.8 (P457): words that never enter the mouth of someone of the
 # castro (error) and those a person has to look at (warning). Whole words, without
@@ -2412,10 +2417,11 @@ def check_talk(rel, doc: dict, errors: list[str]) -> None:
                      "obra_sin_tarea": 2, "motivo_obra": 4, "alba_en_balde": 6, "noche_en_balde": 2, "motivo_balde": 3,
                      "corte_visita": 2, "pista_corte_visita": 1, "pista_alba_visita": 1, "visita_rota": 2, "respuesta_puerperio": 1,
                      "coletilla_lactante": 1, "cumplido_obra": 1, "viene_llegada": 3, "muerte_criatura_parte": 2,
-                     "muerte_criatura_propia": 4}
+                     "muerte_criatura_propia": 4, "coletilla_dote": 4}
             lists = ("velada_entrada", "reproche_motivo", "cumplido", "gracias", "velada_obra", "aviso_alba",
                      "velada_casa_obra", "comida_replica_1", "comida_replica_2", "comida_replica_3", "gracias_luto",
-                     "viene_enfermo", "viene_nacimiento", "viene_luto") + tuple(fixed)
+                     "viene_enfermo", "viene_nacimiento", "viene_luto", "viene_ti_llegada",
+                     "viene_ti_enfermo") + tuple(fixed)
             for key in lists:
                 v = rhythm.get(key, [])
                 if not isinstance(v, list) or any(not isinstance(t, str) or not t for t in v):
@@ -2448,10 +2454,12 @@ def check_talk(rel, doc: dict, errors: list[str]) -> None:
             return None
         if cond is not None and cond not in TALK_CONDITIONS:
             errors.append(f"{where}: condición desconocida {cond!r}")
-        if re.search(r"\d", body):
+        if re.search(r"\d", re.sub(r"\{[a-z_]+\d\}", "", body)):  # {los_de2}, {fuera2} are holes
             errors.append(f"{where}: un texto no lleva cifras: {body!r}")
         if isinstance(t, dict) and "primera_vez" in t and t["primera_vez"] is not True:
             errors.append(f"{where}: 'primera_vez' solo puede ser true")
+        if isinstance(t, dict) and "no_a_tu_casa" in t and t["no_a_tu_casa"] is not True:
+            errors.append(f"{where}: 'no_a_tu_casa' solo puede ser true")
         # Iria (§12.11): «Hoy» with «he/hemos + participio» needs its pair told later
         # («despues», with «Ayer» and the preterite) or «solo_hoy».
         later = t.get("despues") if isinstance(t, dict) else None
@@ -2487,24 +2495,24 @@ def check_talk(rel, doc: dict, errors: list[str]) -> None:
     for i, t in enumerate(doc.get("temas") or []):
         where = f"{rel}.temas[{i}] ({t.get('id')})"
         code = t.get("codigo")
-        if not is_int(code) or not 0 <= code <= 9 or code in codes:
-            errors.append(f"{where}: 'codigo' 0-9, una vez cada uno")
+        if not is_int(code) or not 0 <= code <= 10 or code in codes:
+            errors.append(f"{where}: 'codigo' 0-10, una vez cada uno")
         codes.add(code)
         check_answers(f"{where}.respuestas", t.get("respuestas"))
         if "contigo" in t:
             if code != 7:
                 errors.append(f"{where}: solo el tema 7 lleva 'contigo'")
             check_answers(f"{where}.contigo.respuestas", (t.get("contigo") or {}).get("respuestas"))
-    if codes != set(range(10)):
-        errors.append(f"{rel}: faltan temas (0-9)")
+    if codes != set(range(11)):
+        errors.append(f"{rel}: faltan temas (0-10)")
     ids = set()
     for i, tpl in enumerate(doc.get("plantillas") or []):
         where = f"{rel}.plantillas[{i}] ({tpl.get('id')})"
         if tpl.get("id") in ids:
             errors.append(f"{where}: id repetido")
         ids.add(tpl.get("id"))
-        if tpl.get("tema") not in range(10):
-            errors.append(f"{where}: 'tema' 0-9")
+        if tpl.get("tema") not in range(11):
+            errors.append(f"{where}: 'tema' 0-10")
         if tpl.get("fuente") not in TALK_SOURCES:
             errors.append(f"{where}: fuente desconocida {tpl.get('fuente')!r}")
         own = tpl.get("si")
@@ -2512,12 +2520,22 @@ def check_talk(rel, doc: dict, errors: list[str]) -> None:
             errors.append(f"{where}: condición desconocida {own!r}")
         texts = tpl.get("textos") or []
         conds = [check_text(f"{where}.textos[{j}]", t) for j, t in enumerate(texts)]
-        # P925: «primera_vez» only in topics 2, 3, 4, 6 and 7, and never on every text.
+        # P925: «primera_vez» only in topics 2, 3, 4, 6, 7 and 10 (10h, Iria), and never on every text.
         firsts = sum(1 for t in texts if isinstance(t, dict) and t.get("primera_vez") is True)
-        if firsts and tpl.get("tema") not in (2, 3, 4, 6, 7):
-            errors.append(f"{where}: 'primera_vez' solo en los temas 2, 3, 4, 6 y 7 (P925)")
+        if firsts and tpl.get("tema") not in (2, 3, 4, 6, 7, 10):
+            errors.append(f"{where}: 'primera_vez' solo en los temas 2, 3, 4, 6, 7 y 10 (P925)")
         if firsts and firsts == len(texts):
             errors.append(f"{where}: con 'primera_vez' en todos los textos, la segunda voz no tendría qué decir (P925)")
+        # P1153, P1180: «no_a_tu_casa» only in the quejas of «lo que ha pasado» (7h-7l); to the face
+        # each case (con queja, sin queja) keeps at least 5 texts (the three common ones count).
+        faces = [t for t in texts if isinstance(t, dict) and t.get("no_a_tu_casa") is True]
+        if faces and tpl.get("fuente") != "lo_que_ha_pasado":
+            errors.append(f"{where}: 'no_a_tu_casa' solo en las plantillas de «lo que ha pasado» (P1153)")
+        if faces:
+            for case in ("con_queja", "sin_queja"):
+                n = sum(1 for t, c in zip(texts, conds) if c in (None, case) and not (isinstance(t, dict) and t.get("no_a_tu_casa")))
+                if n < 5:
+                    errors.append(f"{where}: a la cara, {case} necesita al menos 5 textos (P1180), tiene {n}")
         # P457: 6 texts to enter. Counted as Iria counts them (all the texts of the
         # template); the stricter count of conversacion.md §12.2 (without condition,
         # of character or the template's own) only warns.
