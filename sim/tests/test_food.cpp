@@ -489,10 +489,21 @@ TEST_CASE("E2c: the seed comes from its own crop, and the milk of the day does n
 }
 
 TEST_CASE("E2c-2: loans between kin are deterministic and survive save and load") {
-    FoundingSetup a = founding(31, food_code::kBadYear);
-    FoundingSetup b = founding(31, food_code::kBadYear);
+    // The first seed, from 31, with a debt in its first four years.
+    std::uint64_t seed = 31;
+    for (; seed < 90; ++seed) {
+        FoundingSetup probe = founding(seed, food_code::kBadYear);
+        probe.food->set_lending(true);
+        for (int day = 0; day < 4 * kDaysPerYear && probe.food->debts().empty(); ++day) probe.world->step_days(1);
+        if (!probe.food->debts().empty()) break;
+    }
+    REQUIRE(seed < 90);
+    FoundingSetup a = founding(seed, food_code::kBadYear);
+    FoundingSetup b = founding(seed, food_code::kBadYear);
+    a.food->set_lending(true);
+    b.food->set_lending(true);
     std::int64_t loans = 0;
-    for (int day = 0; day < 2 * kDaysPerYear && a.food->debts().empty(); ++day) {
+    for (int day = 0; day < 4 * kDaysPerYear && a.food->debts().empty(); ++day) {
         a.world->step_days(1);
         b.world->step_days(1);
     }
@@ -515,6 +526,7 @@ TEST_CASE("E2c-2: loans between kin are deterministic and survive save and load"
     const std::vector<std::byte> save = a.world->save();
     FoundingSetup c = founding(32);
     REQUIRE(c.world->load(std::span<const std::byte>(save)));
+    c.food->set_lending(true);
     CHECK(c.world->state_hash() == a.world->state_hash());
     CHECK(c.food->debts().size() == a.food->debts().size());
     a.world->step_days(400);

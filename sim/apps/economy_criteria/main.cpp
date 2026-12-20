@@ -216,7 +216,7 @@ bool play(std::uint64_t seed, std::int64_t years, bool bad, bool detail, Totals&
     World& world = *s.world;
     if (bad) s.food->force_next_year(food_code::kBadYear);
     if (g_without_e1c) s.larder->set_e1c_for_test(false);
-    if (g_without_e2) s.food->set_lending(false);
+    s.food->set_lending(!g_without_e2);  // E2c-2: off by default in the core until it passes
     Timer timer;
     timer.index = world.system_count() - 1;  // the larder is the last
     world.set_observer(&timer);
