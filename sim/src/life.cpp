@@ -209,6 +209,8 @@ LifeSystem::LifeSystem(LifeData data, const AgendaSystem* agenda, const Assembly
         act_build_ = act("construir");
         act_carry_ = act("acarrear");
         act_care_ = act("cuidar");
+        act_chase_ = act("perseguir");
+        act_watch_ = act("vigilar_noche");
         act_meet_ = act("reunirse");
         place_fields_ = place("campos");
         place_wood_ = place("bosque");
@@ -235,13 +237,14 @@ std::uint32_t LifeSystem::veto(const World& /*world*/, const Order& order) const
     // "Una vida": the organiser has no voice (0054, question 18b), and the
     // person orders are only for the person the player is.
     // The zones and errands (ADR 0055) are the organiser's too.
+    // The chase and the encounter (802, 803) pass: the conflicts take them
+    // only from the person who leads the party (P1100, P1183).
     if (order_kind::is_zone(order.kind) && order.id != kNoOrder && order.id <= community_last_) {
         return order_reason::kNone;  // the community's zones of the first day (P594)
     }
     if (order_kind::is_proposal(order.kind) || order_kind::is_dilemma(order.kind) || order_kind::is_build(order.kind) ||
         order_kind::is_zone(order.kind) || order_kind::is_command(order.kind) || order_kind::is_mountain(order.kind) ||
-        order.kind == order_kind::kStance ||
-        order.kind == order_kind::kChase || order.kind == order_kind::kEncounter) {
+        order.kind == order_kind::kStance) {
         return order_reason::kNotInMode;
     }
     if (order_kind::is_person(order.kind) && order.kind != order_kind::kPersonLead && order.target != led_) {
@@ -549,6 +552,13 @@ void LifeSystem::draw_approaches(World& world) {
             start[s] = before;
         }
     }
+    // P1099 (§20.6): nobody comes to chat, ask for a hand or tell the evening's
+    // news in a slot she is out with a party or watching at night.
+    std::array<bool, agenda_code::kSlots> busy{};
+    for (std::size_t s = 0; s < agenda_code::kSlots; ++s) {
+        busy[s] = start[s] && start[s]->activity != agenda_code::kNone &&
+                  (start[s]->activity == act_chase_ || start[s]->activity == act_watch_);
+    }
     // P1046-P1048: the visit of this evening, if one is due: where she is at the start of the
     // evening (Q15) says whether she went; her real plan, whether it was kept.
     if (talk_enabled()) {
@@ -614,7 +624,7 @@ void LifeSystem::draw_approaches(World& world) {
         for (const std::int8_t s : kSlotsOf[motive]) {
             if (s < 0) break;
             const auto slot = static_cast<std::size_t>(s);
-            if (taken[slot]) continue;
+            if (taken[slot] || busy[slot]) continue;
             std::vector<PersonId> who;
             std::uint8_t detail = 0;
             bool slot_done = false;  // no other slot for this motive today
@@ -715,7 +725,7 @@ void LifeSystem::draw_approaches(World& world) {
     const auto ours = [&](PersonId id) { return house != kNobody && agenda_->household_of(id) == house; };
     std::int32_t house_chats = 0;
     for (std::size_t slot = 0; slot < agenda_code::kSlots && count < p.max_per_day; ++slot) {
-        if (taken[slot]) continue;
+        if (taken[slot] || busy[slot]) continue;
         Rng rng = world.stream(stream_key(16 + slot, led_, today));
         if (!rng.chance(p.chance[approach_code::kChat]) && !(slot == agenda_code::kEvening && visitor_.who != kNobody)) continue;
         if (!start[slot]) continue;
@@ -881,9 +891,10 @@ void LifeSystem::draw_approaches(World& world) {
         ++chats;
     }
     // P949: a day with nothing to decide so far ends with the evening's news.
-    // P1049: not on the day of a visit (she is not at home).
+    // P1049: not on the day of a visit (she is not at home); P1099: not out chasing or watching.
     // P1175: nor when someone came to see her (their chat takes its place).
-    if (evening_on_ && talk_enabled() && start[agenda_code::kEvening] && !visit_.went && visitor_.who == kNobody &&
+    if (evening_on_ && talk_enabled() && start[agenda_code::kEvening] && !visit_.went && !busy[agenda_code::kEvening] &&
+        visitor_.who == kNobody &&
         !day_has_something(world, body_cut)) {
         draw_evening(world, *start[agenda_code::kEvening], housemates);
     }

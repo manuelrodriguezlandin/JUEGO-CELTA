@@ -12,6 +12,7 @@
 #include "galsim/conflicts.hpp"
 #include "galsim/demography.hpp"
 #include "galsim/event_kinds.hpp"
+#include "galsim/life.hpp"
 #include "galsim/needs.hpp"
 #include "galsim/neighbours.hpp"
 #include "galsim/skills.hpp"
@@ -26,7 +27,6 @@ constexpr std::uint64_t kPurposeFight = 5;  // the wounds of a fight of M3: (con
 constexpr std::uint64_t kPurposeSize = 6;   // how many go «ya»: (its theft's event, the night)
 constexpr std::int64_t kMenMin = 16;        // los que salen (guerra.json, papel)
 constexpr std::int64_t kMenMax = 45;
-constexpr std::int64_t kLeaderMin = 25;     // encabeza
 constexpr std::int64_t kFighterMax = 60;    // a fight inside (A): 16-60
 constexpr std::size_t kMaxMortal = 4096;
 
@@ -186,7 +186,6 @@ void ConflictSystem::pick_party(const World& world, Chase& chase) const {
         std::int64_t age = 0;
     };
     std::vector<Candidate> candidates;
-    const Fixed rested = needs_ != nullptr ? needs_->data().params.level_exhausted : Fixed::zero();
     for (const auto& [h, members] : houses) {
         std::uint8_t group = 2;
         if (h == robbed) {
@@ -196,21 +195,16 @@ void ConflictSystem::pick_party(const World& world, Chase& chase) const {
             if (head != kNobody && assembly_->related_houses(world, robbed_head, head)) group = 1;
         }
         for (const PersonId id : members) {
-            const Person& p = all[id - 1];
-            const std::int64_t age = People::age_years(p, today);
-            if (p.sex != Sex::Male || age < kMenMin || age > kMenMax || wounded(id)) continue;
-            if (needs_ != nullptr && (needs_->bedridden(id) || !needs_->goes_out(id))) continue;  // a limp never goes (P773)
-            if (needs_ != nullptr) {
-                const std::optional<Fixed> level = needs_->morning_level(id);
-                if (level && *level < rested) continue;
-            }
+            // §16.1.3: men of 16-45, sound, rested; a limp never goes (P773). One definition (go_block, P1091).
+            if (go_block(world, id) != chase_code::kGoes) continue;
             Candidate c;
             const std::uint8_t given = roles_.empty() ? war_code::kRoles : role_given(id);
-            c.other_role = given < war_code::kRoles && given != war_code::kRoleParty ? 1 : 0;
+            c.other_role =
+                given < war_code::kRoles && given != war_code::kRoleParty && given != war_code::kRoleLeader ? 1 : 0;
             c.group = group;
             c.hunting = skills_ != nullptr ? skills_->level(id, skill_code::kHunting) : 0;
             c.id = id;
-            c.age = age;
+            c.age = People::age_years(all[id - 1], today);
             candidates.push_back(c);
         }
     }
@@ -220,21 +214,31 @@ void ConflictSystem::pick_party(const World& world, Chase& chase) const {
         if (a.hunting != b.hunting) return a.hunting > b.hunting;
         return a.id < b.id;
     });
+    // P1092: quien cura stays to heal those who come back while two others
+    // can go; else they go the last.
+    const PersonId cure = healer(world);
+    const auto cure_at = std::find_if(candidates.begin(), candidates.end(), [cure](const Candidate& c) { return c.id == cure; });
+    if (cure != kNobody && cure_at != candidates.end()) {
+        const Candidate moved = *cure_at;
+        candidates.erase(cure_at);
+        if (candidates.size() < 2) candidates.push_back(moved);
+    }
     if (candidates.size() < 2) {
         chase.mode = chase_code::kLeave;
         return;
     }
     chase.can = true;
-    // The leader: of 25-45 with the most hunting among those who could go; on
-    // a tie, the house robbed (it is sorted first).
-    const std::size_t pool = std::min<std::size_t>(candidates.size(), static_cast<std::size_t>(std::max(2, w.party_max)));
-    const Candidate* leader = nullptr;
-    for (std::size_t i = 0; i < pool; ++i) {
-        const Candidate& c = candidates[i];
-        if (c.age < kLeaderMin || c.age > kMenMax) continue;
-        if (leader == nullptr || c.hunting > leader->hunting) leader = &c;
+    // The leader (P1091): the one given, if he can go today; else the one by
+    // default (default_leader, as plan(): of 25-45 with the most hunting; on a
+    // tie, the house robbed), never quien cura while there is another.
+    PersonId lead = given_leader(world);
+    if (lead != kNobody && go_block(world, lead) != chase_code::kGoes) lead = kNobody;
+    if (lead == kNobody) lead = default_leader(world, robbed, cure);
+    if (lead == kNobody || std::none_of(candidates.begin(), candidates.end(), [lead](const Candidate& c) { return c.id == lead; })) {
+        lead = candidates.front().id;
     }
-    if (leader == nullptr) leader = &candidates.front();
+    const auto leader_at = std::find_if(candidates.begin(), candidates.end(), [lead](const Candidate& c) { return c.id == lead; });
+    const Candidate* leader = &*leader_at;
     chase.leader = leader->id;
     if (!chase.ordered) {
         // §16.1.3: «ya» if the leader is bold or the house robbed is his;
@@ -276,6 +280,43 @@ void ConflictSystem::pick_party(const World& world, Chase& chase) const {
     const std::int32_t minutes = (n.walk_min + n.walk_max) / 2;
     chase.delay = static_cast<std::uint8_t>((chase.heard ? 0 : 1) + (chase.mode == chase_code::kGather ? w.gather_delay : 0));
     chase.slots = static_cast<std::uint8_t>(1U | (chase.delay >= 2 || minutes > w.danger_far_minutes ? 2U : 0U));
+}
+
+// P763, P782: the reach (one definition for the chase and the stop's words, P1095).
+Fixed ConflictSystem::reach_of(const Chase& chase) const {
+    const WarParams& w = neighbours_->war().params;
+    const Neighbour& n = neighbours_->neighbours().neighbours[chase.neighbour];
+    const std::int32_t minutes = (n.walk_min + n.walk_max) / 2;
+    Fixed reach = w.reach_base - w.reach_slot * Fixed::from_int(chase.delay);
+    const std::int32_t far = std::min(minutes, w.reach_far_minutes);
+    reach += Fixed::from_raw(w.reach_far.raw() / w.reach_far_minutes * far);
+    if (chase.delay >= 1 && minutes < w.reach_near_minutes) reach = reach * w.reach_near_mult;
+    return std::clamp(reach, w.reach_min, w.reach_max);
+}
+
+Fixed ConflictSystem::strength_of(const Chase& chase) const {
+    const WarParams& w = neighbours_->war().params;
+    Fixed ours;
+    for (const PersonId id : chase.members) ours += hunting_strength(id);
+    if (chase.delay == 0) ours = ours * w.surprise;
+    const std::int32_t divisor = std::max(1, w.hunting_divisor);
+    // Their hunting at the mean of caza_vecino_min..max (in halves, exact).
+    const std::int64_t halves = std::int64_t{w.neighbour_hunting_min} + w.neighbour_hunting_max;
+    const Fixed one_thief = Fixed::one() + Fixed::from_raw(Fixed::from_int(static_cast<std::int32_t>(halves)).raw() / (2 * divisor));
+    const Fixed theirs = one_thief * Fixed::from_int(std::max<std::int32_t>(1, chase.thieves));
+    return theirs > Fixed::zero() ? ours / theirs : Fixed::from_int(10);
+}
+
+std::uint8_t ConflictSystem::character(const World& world, PersonId id) const { return character_of(assembly_, world, id); }
+
+Chase ConflictSystem::preview(const World& world, const Chase& base, std::uint8_t mode, std::uint8_t gather) const {
+    Chase next = base;
+    next.mode = mode;
+    next.gather = gather;
+    next.ordered = true;
+    if (defence_on()) pick_party(world, next);
+    if (next.mode == chase_code::kLeave) next.members.clear();
+    return next;
 }
 
 // The thefts against us tonight (the neighbours ran before): the party of tomorrow.
@@ -327,6 +368,11 @@ OrderResult ConflictSystem::on_order(World& world, const Order& order) {
         }
     }
     if (chase == nullptr) return OrderResult::rejected(order_reason::kNotPossible);  // nothing to chase
+    // Una vida (P1100, P1183): only the person you live decides, and only if
+    // she leads the party; anyone else's order is not of this mode.
+    if (life_ != nullptr && life_->mode() == play_mode::kLife && (life_->led() == kNobody || chase->leader != life_->led())) {
+        return OrderResult::rejected(order_reason::kNotInMode);
+    }
     if (order.kind == order_kind::kChase) {
         const WarParams& w = neighbours_->war().params;
         if (q[0] < chase_code::kNow || q[0] > chase_code::kLeave || q[1] < 0 || q[1] > w.party_max || q[2] != 0 ||
@@ -437,14 +483,7 @@ void ConflictSystem::resolve(World& world, Chase& chase) {
         return;
     }
     Rng rng = world.stream(stream_key(kPurposeChase, static_cast<std::uint64_t>(chase.origin), static_cast<std::uint64_t>(today)));
-    // P763, P782: the reach.
-    const std::int32_t minutes = (n.walk_min + n.walk_max) / 2;
-    Fixed reach = w.reach_base - w.reach_slot * Fixed::from_int(chase.delay);
-    const std::int32_t far = std::min(minutes, w.reach_far_minutes);
-    reach += Fixed::from_raw(w.reach_far.raw() / w.reach_far_minutes * far);
-    if (chase.delay >= 1 && minutes < w.reach_near_minutes) reach = reach * w.reach_near_mult;
-    reach = std::clamp(reach, w.reach_min, w.reach_max);
-    const bool caught = rng.chance(reach);
+    const bool caught = rng.chance(reach_of(chase));
     std::uint8_t encounter = kUnsaid;
     if (!caught) {
         world.record_event(event_kind::kChase, chase.leader, chase.neighbour,

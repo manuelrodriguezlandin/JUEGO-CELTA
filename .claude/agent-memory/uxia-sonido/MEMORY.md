@@ -68,3 +68,4 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 ## QA 3 de M2, visitas (19-12)
 - Informe docs/qa/qa3-m2-visitas.md (rama claude/qa3-m2-visitas). Scripts en scratchpad/qa3/ (drive.py con FOOD=n para `responder comida n`; days.py cuenta también «responder comida» y la línea del alba; names.py busca nombres repetidos).
 - Casos: 42 Reburra 5-I visita a Condisa (cumplida), 15-I a Adronus (anulada en silencio por calentura); 11 Medama 4-VII obra en la siega (anulada en silencio); primavera = `dias 60` (obras ajenas en 11 y 3). Romper la visita: `hacer cuidar` ya en la casa visitada (por la mañana no sirve).
+- QA 2 de la 4b (20-12), rama claude/uxia-qa2-4b (47ccf52): `docs/qa/qa2-4b-encabezar.md`, 2 críticos (E1 guardar tras 802/803 en Una vida no carga; E2 muerte de tu persona atasca seguir/dormir), 5 medios, 10 bajos; revisar E1–E6 en la siguiente QA.
