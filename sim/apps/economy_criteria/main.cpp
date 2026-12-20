@@ -1,6 +1,10 @@
 // Criteria of the economy, E1 «la despensa a la vista» (ADR 0076; design
 // economia.md §15.8, P915, and §15.15, P1014-P1023, of E1c): E-M1, E-M2,
-// E-M2b, E-M2c, E-M3, E-M9, E-M10, E-M11, E-M12, E-M13 and E-M14.
+// E-M2b, E-M2c, E-M3, E-M9, E-M10, E-M11, E-M12, E-M13 and E-M14; and of E2
+// (ADR 0079; economia.md §16.8): E-M17 (the forecast of the harvest) and E-M18
+// (the classes sum to the food; «identical to main» is checked with two builds),
+// with the milk left at the end of the day (P1086) and the classes of 1 March.
+// --e2 runs the same tandas (E-M14 with the +5 of P1065).
 //
 //   galsim_economy_criteria --e1 [--semillas N] [--anios Y] [--malos N] [--pares N]
 //                           [--solo corta|malos] [--detalle SEMILLA] [--sin-e1c] [--comprobar]
@@ -105,6 +109,20 @@ struct Totals {
     // E-M9
     std::int64_t larder_ns = 0;
     std::int64_t person_days = 0;
+    // E-M18 (E2a): days x houses whose classes do not sum to the food, and the
+    // milk left at the end of the day (P1086: a report until E2c).
+    std::int64_t class_fails = 0;
+    std::int64_t class_checks = 0;
+    std::int64_t class_negative = 0;
+    std::int64_t milk_left = 0;   // kcal summed over the days
+    std::int64_t milk_total = 0;  // the ledger's milk
+    std::array<std::int64_t, food_code::kClasses> class_kcal{};  // 1 March, summed
+    // E-M17 (E2b): the harvest inside the range seen 60, 30 and 7 days before,
+    // and the width at 7 days over the width at 60.
+    std::array<Tally, 3> forecast_in{};
+    double width_ratio_sum = 0;
+    std::int64_t width_ratio_n = 0;
+    std::int64_t forecast_skipped = 0;  // harvests with the rain at the harvest (E)
     // E-M12
     std::int64_t pairs = 0;
     std::int64_t pair_fails = 0;
@@ -168,6 +186,13 @@ bool play(std::uint64_t seed, std::int64_t years, bool bad, bool detail, Totals&
         std::vector<Watch> houses;
     };
     std::vector<WatchSet> watches;
+    // E-M17: the ranges seen before each harvest, by (house, crop): [lead] = {lo, hi}.
+    struct Seen3 {
+        std::array<std::int64_t, 3> lo{-1, -1, -1};
+        std::array<std::int64_t, 3> hi{-1, -1, -1};
+    };
+    std::map<std::pair<PersonId, std::uint8_t>, Seen3> ranges;
+    static constexpr std::array<std::int64_t, 3> kLeads = {60, 30, 7};
     bool bad_old_open = false;
     bool bad_new_open = false;
     const std::int64_t end = world.days_elapsed() + years * kDaysPerYear;
@@ -191,6 +216,63 @@ bool play(std::uint64_t seed, std::int64_t years, bool bad, bool detail, Totals&
         if (c->arrow_days > 0) {
             const FoodLedger& w = c->week;
             if (c->in_kcal - c->out_kcal != w.stores() - w.initial - w.harvested - w.seed_to_food + w.seed_from_food) ++t.arrow_fails;
+        }
+        t.milk_left += s.food->milk_spare_today();
+        // E-M18: the classes of every house sum to its food (E2a).
+        for (const HouseFood& hf : s.food->houses_processed(world, s.founded)) {
+            ++t.class_checks;
+            std::int64_t total = 0;
+            for (const std::int64_t v : hf.classes) {
+                total += v;
+                t.class_negative += v < 0 ? 1 : 0;
+            }
+            if (total != hf.food) ++t.class_fails;
+            if (doy == 59 && !bad) {
+                for (std::size_t k = 0; k < food_code::kClasses; ++k) t.class_kcal[k] += hf.classes[k];
+            }
+        }
+        // E-M17 (§16.8): the forecast 60, 30 and 7 days before each harvest.
+        if (!bad) {
+            const FoodParams& fp = s.food->data().params;
+            for (std::size_t crop = 0; crop < food_code::kCrops; ++crop) {
+                const std::int32_t hday = crop == food_code::kBean ? fp.day_harvest_beans
+                                          : crop == food_code::kMillet || crop == food_code::kFoxtail ? fp.day_harvest_millets
+                                                                                                      : fp.day_harvest_winter;
+                const std::int64_t ahead = (hday - doy + kDaysPerYear) % kDaysPerYear;
+                for (std::size_t li = 0; li < 3; ++li) {
+                    if (ahead != kLeads[li]) continue;
+                    for (const LarderHouse& h : hs) {
+                        if (h.area_m2[crop] <= 0) continue;
+                        const HarvestForecast fc = s.food->harvest_forecast(world, s.founded, h.members, h.area_m2[crop], crop);
+                        if (!fc.on) continue;
+                        Seen3& r = ranges[{h.house, static_cast<std::uint8_t>(crop)}];
+                        r.lo[li] = fc.kg_lo;
+                        r.hi[li] = fc.kg_hi;
+                    }
+                }
+            }
+            const bool rain = s.food->weather().has(food_code::kHarvestRain);
+            for (const Event& e : world.events().between(today, today)) {
+                if (e.kind != event_kind::kHarvest) continue;
+                const auto key = std::make_pair(static_cast<PersonId>(e.subject), static_cast<std::uint8_t>(e.object));
+                const auto it = ranges.find(key);
+                if (it == ranges.end()) continue;
+                const Seen3 r = it->second;
+                ranges.erase(it);
+                if (rain && s.food->data().response[e.object][food_code::kHarvestRain] < Fixed::one()) {
+                    ++t.forecast_skipped;
+                    continue;
+                }
+                for (std::size_t li = 0; li < 3; ++li) {
+                    if (r.lo[li] < 0) continue;
+                    ++t.forecast_in[li].n;
+                    t.forecast_in[li].yes += r.lo[li] <= e.value && e.value <= r.hi[li] + 1 ? 1 : 0;
+                }
+                if (r.lo[0] >= 0 && r.lo[2] >= 0 && r.hi[0] > r.lo[0]) {
+                    t.width_ratio_sum += static_cast<double>(r.hi[2] - r.lo[2]) / static_cast<double>(r.hi[0] - r.lo[0]);
+                    ++t.width_ratio_n;
+                }
+            }
         }
         // E-M13: today's warnings, by the class of the agricultural year.
         if (!bad) {
@@ -337,6 +419,7 @@ bool play(std::uint64_t seed, std::int64_t years, bool bad, bool detail, Totals&
         }
     }
     world.set_observer(nullptr);
+    t.milk_total += s.food->ledger(s.founded)->milk;
     // E-M13: the warnings of the game (kept historia_dias days: read them as they come is the tool's job).
     for (const auto& [id, tr] : houses) {
         if (bad) break;
@@ -380,7 +463,7 @@ int main(int argc, char** argv) {
     for (int i = 1; i < argc; ++i) {
         const std::string_view a = argv[i];
         const auto value = [&]() -> const char* { return i + 1 < argc ? argv[++i] : ""; };
-        if (a == "--e1") e1 = true;
+        if (a == "--e1" || a == "--e2") e1 = true;
         else if (a == "--comprobar") check = true;
         else if (a == "--semillas") seeds = std::atoll(value());
         else if (a == "--anios") years = std::atoll(value());
@@ -430,7 +513,7 @@ int main(int argc, char** argv) {
         std::snprintf(buf, sizeof buf, fmt, v...);
         return std::string(buf);
     };
-    std::printf("Economía E1 · la despensa a la vista%s: %lld semillas x %lld años, %lld de años malos x 4 (%.0f s)\n\n",
+    std::printf("Economía E1 y E2 · la despensa a la vista%s: %lld semillas x %lld años, %lld de años malos x 4 (%.0f s)\n\n",
                 g_without_e1c ? " (sin E1c)" : "",
                 static_cast<long long>(only == "malos" ? 0 : seeds), static_cast<long long>(years),
                 static_cast<long long>(only == "corta" ? 0 : bad_seeds), secs);
@@ -438,6 +521,31 @@ int main(int argc, char** argv) {
         judge(t.book_fails == 0 && t.arrow_fails == 0, "E-M1",
               f("la despensa cuadra con el libro: %lld fallos en %lld días; la flecha del castro, %lld fallos",
                 static_cast<long long>(t.book_fails), static_cast<long long>(t.days), static_cast<long long>(t.arrow_fails)));
+        judge(t.class_fails == 0 && t.class_negative == 0 && t.class_checks > 0, "E-M18",
+              f("las clases cuadran con la comida junta: %lld fallos y %lld clases negativas en %lld días-casa "
+                "(lo idéntico a main con la ayuda apagada se comprueba con dos compilaciones; ADR 0079)",
+                static_cast<long long>(t.class_fails), static_cast<long long>(t.class_negative), static_cast<long long>(t.class_checks)));
+        {
+            std::int64_t all = 0;
+            for (const std::int64_t v : t.class_kcal) all += v;
+            const auto pc = [&](std::size_t k) { return all > 0 ? 100.0 * static_cast<double>(t.class_kcal[k]) / static_cast<double>(all) : 0.0; };
+            std::printf("       (sin objetivo) la comida el 1-III por clase: escanda %.0f %%, cebada %.0f %%, mijo %.0f %%, panizo %.0f %%, "
+                        "habas %.0f %%, carne %.0f %%, leche %.0f %%, del monte %.0f %%\n",
+                        pc(0), pc(1), pc(2), pc(3), pc(4), pc(5), pc(6), pc(7));
+            std::printf("       (sin objetivo) leche que sobra al final del día (P1086): %.2f %% de la leche (en E2c se echará a perder)\n",
+                        t.milk_total > 0 ? 100.0 * static_cast<double>(t.milk_left) / static_cast<double>(t.milk_total) : 0.0);
+        }
+        {
+            const double ratio = t.width_ratio_n > 0 ? 100.0 * t.width_ratio_sum / static_cast<double>(t.width_ratio_n) : 0.0;
+            bool in = t.width_ratio_n > 0;
+            for (const Tally& tl : t.forecast_in) in = in && tl.n > 0 && tl.pct() >= 75.0 && tl.pct() <= 90.0;
+            judge(in && ratio <= 60.0, "E-M17",
+                  f("la previsión es honesta: lo segado dentro de la horquilla vista a 60 días %.1f %% de %lld, a 30 %.1f %% de %lld, "
+                    "a 7 %.1f %% de %lld (75–90 %%); la horquilla a 7 días mide %.0f %% de la de 60 (≤ 60 %%); fuera, %lld siegas con lluvia en la siega",
+                    t.forecast_in[0].pct(), static_cast<long long>(t.forecast_in[0].n), t.forecast_in[1].pct(),
+                    static_cast<long long>(t.forecast_in[1].n), t.forecast_in[2].pct(), static_cast<long long>(t.forecast_in[2].n), ratio,
+                    static_cast<long long>(t.forecast_skipped)));
+        }
         judge(t.foreseen.n == 0 || t.foreseen.pct() >= 90.0, "E-M2",
               f("el rojo avisa a tiempo: %.1f %% de %lld hambres (≥ 90 %%)", t.foreseen.pct(), static_cast<long long>(t.foreseen.n)));
         Tally green_all;
@@ -512,8 +620,8 @@ int main(int argc, char** argv) {
         }
         const double red_share = all_days > 0 ? 100.0 * static_cast<double>(red_days) / static_cast<double>(all_days) : 0.0;
         const double peak = std::max(red[7], red[8]) - red[2];
-        judge(red_share <= 25.0 && worst <= 35.0 && peak <= 8.0, "E-M14",
-              f("rojo de comida en años normales: %.1f %% de los días de casa (≤ 25 %%), el peor mes %.1f %% (≤ 35 %%); agosto %.1f y septiembre %.1f frente a marzo %.1f (≤ +8 hasta E2)",
+        judge(red_share <= 25.0 && worst <= 35.0 && peak <= 5.0, "E-M14",
+              f("rojo de comida en años normales: %.1f %% de los días de casa (≤ 25 %%), el peor mes %.1f %% (≤ 35 %%); agosto %.1f y septiembre %.1f frente a marzo %.1f (≤ +5, P1065)",
                 red_share, worst, red[7], red[8], red[2]));
         std::printf("       por mes, rojo en años normales (%%):");
         for (std::size_t m = 0; m < 12; ++m) std::printf(" %zu:%.0f", m + 1, red[m]);

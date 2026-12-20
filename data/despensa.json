@@ -16,10 +16,10 @@
       "id": "parte_de_fuera",
       "tipo": "parametro",
       "unidad": "proporcion",
-      "valor": 0.2,
+      "valor": 0,
       "certeza": "equilibrio",
       "documento": "docs/diseno/economia.md",
-      "nota": "Parte de lo justo que se espera de fuera de la despensa hasta la siega (leche, carne, monte) y se descuenta; 0 de partida (§15.3). E1c (§15.15, punto 7): 0,2, el último paso del orden de Roi para E-M14 (rojo de agosto); con 0,1 el peor mes daba 36 % (≤ 35)."
+      "nota": "Parte de lo justo que se espera de fuera de la despensa hasta la siega y se descuenta. E1c (§15.15): 0,2. E2b (§16.3, P1065, P1027): vuelve a 0, porque la leche y la carne previstas ya se descuentan (si no, se contarían dos veces); lo del monte no se prevé, es el margen."
     },
     {
       "id": "margen_comida",
@@ -146,6 +146,75 @@
       "certeza": "equilibrio",
       "documento": "docs/diseno/economia.md",
       "nota": "Una casa avisada no vuelve a avisar de esa cosa hasta pasar estos días fuera del rojo (P913; palanca de E-M13)."
+    },
+    {
+      "id": "kcal_por_kg_escanda",
+      "tipo": "parametro",
+      "unidad": "kcal",
+      "valor": 3380,
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "usda_fdc_sr_legacy"
+      ],
+      "documento": "docs/diseno/economia.md",
+      "nota": "Solo para enseñar (E2, §16.2): la escanda se ve en kilos de grano limpio (espelta, USDA vía fuente secundaria; biblia §4.1). Se guardaba en espiguilla, que da menos por kilo (2000–2400 kcal, [SIN VERIFICAR]): el códice lo dice."
+    },
+    {
+      "id": "kcal_por_kg_cebada",
+      "tipo": "parametro",
+      "unidad": "kcal",
+      "valor": 3540,
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "usda_fdc_sr_legacy"
+      ],
+      "documento": "docs/diseno/economia.md",
+      "nota": "Solo para enseñar (§16.2). [SIN VERIFICAR] (biblia §4.1; Iria, §16.13: no se ha podido cotejar)."
+    },
+    {
+      "id": "kcal_por_kg_mijo",
+      "tipo": "parametro",
+      "unidad": "kcal",
+      "valor": 3780,
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "usda_fdc_sr_legacy"
+      ],
+      "documento": "docs/diseno/economia.md",
+      "nota": "Solo para enseñar (§16.2). [SIN VERIFICAR] (biblia §4.1; el USDA de la harina de mijo da 382 kcal/100 g, que cuadra pero no es el grano)."
+    },
+    {
+      "id": "kcal_por_kg_panizo",
+      "tipo": "parametro",
+      "unidad": "kcal",
+      "valor": 3310,
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "nin_icmr_ifct"
+      ],
+      "documento": "docs/diseno/economia.md",
+      "nota": "Solo para enseñar (§16.2). 3300–3500, [SIN VERIFICAR]: tablas indias vistas en resúmenes (Iria, §16.13)."
+    },
+    {
+      "id": "kcal_por_kg_habas",
+      "tipo": "parametro",
+      "unidad": "kcal",
+      "valor": 3410,
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "wikipedia_vicia_faba"
+      ],
+      "documento": "docs/diseno/economia.md",
+      "nota": "Solo para enseñar (§16.2): haba seca, 3400–3410 (USDA vía fuente secundaria; Iria, §16.13)."
+    },
+    {
+      "id": "kcal_por_kg_bellota",
+      "tipo": "parametro",
+      "unidad": "kcal",
+      "valor": 3300,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "Solo para enseñar (§16.7; Iria, §15.13 punto 3): la bellota en kilos. 2800–3800; un parámetro propio, aunque hoy coincida con kcal_por_kg de comida.json. La carne se enseña con la media de kcal_por_kg_carne de las especies de comida.json."
     },
     {
       "id": "meses_invierno_lena",

@@ -248,6 +248,30 @@ def check_crops(rel, records: list, errors: list[str]) -> None:
         if rec.get("ciclo") not in CROP_CYCLES:
             errors.append(f"{where}: 'ciclo' debe ser uno de {sorted(CROP_CYCLES)}")
         check_id_list(where, rec, "epocas", epochs, "época", errors)
+        # E2s (ADR 0079): the seed dose of the crops of the food, mirrored by
+        # galsim::seed_doses_from_json (sim/src/food.cpp).
+        dose = rec.get("simiente_kg_ha")
+        if dose is None:
+            continue
+        if rec.get("id") not in FOOD_CROP_IDS:
+            errors.append(f"{where}: 'simiente_kg_ha' solo en los cultivos de la comida {sorted(FOOD_CROP_IDS)}")
+            continue
+        if not isinstance(dose, dict):
+            errors.append(f"{where}: 'simiente_kg_ha' debe ser un objeto")
+            continue
+        value = dose.get("valor")
+        rng = dose.get("rango")
+        if not is_number(value) or not 0 < value <= 1000:
+            errors.append(f"{where}: 'simiente_kg_ha.valor' debe estar en (0, 1000]")
+        elif not (isinstance(rng, list) and len(rng) == 2 and all(is_number(x) for x in rng) and 0 < rng[0] <= value <= rng[1]):
+            errors.append(f"{where}: 'simiente_kg_ha.rango' debe ser [mín, máx] con el valor dentro")
+        if dose.get("certeza") not in VALID_CERTAINTY:
+            errors.append(f"{where}: 'simiente_kg_ha.certeza' debe ser una de {sorted(VALID_CERTAINTY)}")
+        if not isinstance(dose.get("fuentes"), list) or not dose.get("fuentes"):
+            errors.append(f"{where}: 'simiente_kg_ha' necesita 'fuentes'")
+
+
+FOOD_CROP_IDS = {"espelta", "cebada", "mijo", "panizo", "haba"}
 
 
 def check_species(rel, records: list, errors: list[str]) -> None:
@@ -1089,6 +1113,9 @@ FOOD_PARAMETERS = {
     "dias_falta_rebano": ("dias", 0, 365, "int"),
     "umbral_excedente_rebano": ("proporcion", 1, 3, "num"),  # P704
     "margen_limite_rebano": ("proporcion", 0, 0.1, "num"),  # P754
+    # E2b (economia.md §16.3): the forecast of the harvest.
+    "prevision_percentil_bajo": ("percentil", 1, 49, "int"), "prevision_percentil_alto": ("percentil", 51, 99, "int"),
+    "prevision_buena": ("proporcion", 1, 2, "num"), "prevision_ganado_bajo": ("proporcion", 0, 1, "num"),
 }
 CLIMATE_PARAMETERS = {
     # Twin of kClimateParameters in sim/src/food.cpp.
@@ -3158,6 +3185,10 @@ LARDER_PARAMETERS = {
     "casi_nada_kg": ("kg", 0, 1000, "int"), "casi_nada_simiente_kg": ("kg", 0, 1000, "int"),
     "flecha_dias": ("dias", 1, 28, "int"), "flecha_minimo_dias": ("dias", 1, 28, "int"),
     "historia_dias": ("dias", 7, 365, "int"), "aviso_dias": ("dias", 0, 365, "int"),
+    # E2a (economia.md §16.2): kilos of each class, only to show them.
+    "kcal_por_kg_escanda": ("kcal", 1000, 9000, "int"), "kcal_por_kg_cebada": ("kcal", 1000, 9000, "int"),
+    "kcal_por_kg_mijo": ("kcal", 1000, 9000, "int"), "kcal_por_kg_panizo": ("kcal", 1000, 9000, "int"),
+    "kcal_por_kg_habas": ("kcal", 1000, 9000, "int"), "kcal_por_kg_bellota": ("kcal", 1000, 9000, "int"),
 }
 LARDER_STEPS = ("mas_llevadero", "realista", "sin_ayudas")
 
@@ -3288,6 +3319,12 @@ def main() -> int:
                 for sid in sources:
                     if sid not in source_ids:
                         errors.append(f"{where} ({rid}): fuente desconocida '{sid}'")
+            # Nested sources (simiente_kg_ha of cultivos.json, ADR 0079).
+            nested = rec.get("simiente_kg_ha")
+            if isinstance(nested, dict) and isinstance(nested.get("fuentes"), list):
+                for sid in nested["fuentes"]:
+                    if sid not in source_ids:
+                        errors.append(f"{where} ({rid}): fuente desconocida '{sid}' en simiente_kg_ha")
 
     if errors:
         print("Datos NO válidos:")
