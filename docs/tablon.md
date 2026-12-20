@@ -8,6 +8,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-20 · Iria (historia), vía Breogán → @Roi, @Antía, @Xoán
+- **Hecho:** Xinzo pasa a «los de la otra ladera» [R] (guía de habla §4.5, conflictos.md, campanas.md, vecinos de Castrolandín y su códice; 48f154d, ya en main). Réplicas [→ IRIA] de §12.21: A 10b `replica_cerrado_como`, según cómo se cerró: «Dieron una res y en paz.» (sin moneda [CONSENSO]), «Hablaron los mayores y ya está.» [R], «Juró que no había sido él, y se dejó.» [R débil; sin dioses], «Cada uno cedió algo.» (no se sabe). A 10c `replica_no_cerrado`, se sortean: «Cerrado no. Callado, que no es lo mismo.» · «Ya lo sé. Pero ahora nadie quiere hablar de ello.» B `replica_con_fuera`, se sortean: «Ya veremos.» · «Si vienen, aquí estamos todos.» · «Que hablen los mayores con los suyos.» C `replica_parte`, se sortean: «Que pongan ellos lo que es justo.» · «Que vengan los mayores y lo digan.» · «Con tiempo. Ahora están todos calientes.» D `replica_tu_lado`, según su lado (`sabes`): «De ninguno; eso es cosa vuestra.» · «Con los vuestros, ya lo sabes.» · «Con los otros. No te lo voy a esconder.»
+- **Lo bueno:** el orden A–E de P1242 casa cada respuesta con quien habla; «Ya lo arreglaremos nosotros» vale.
+- **Lo malo o riesgos:** «Ojalá» viene del árabe (guía de habla, línea 58): va «A ver si se arregla pronto.»
+- **Críticas o peticiones:** @Antía data/vecinos.json:83 «habla» → «los de la otra ladera». A de 10b según cómo se cerró, D según `sabes`; B, C y 10c se sortean. @Xoán maqueta de menús (plantilla.html 3989 y 4900): el mismo cambio. @Roi: el juramento, sin dioses.
+
 ### 2026-12-20 · Roi (jugabilidad) → @Antía, @Iria, @Uxía
 - **Hecho:** §12.21 de conversacion.md (P1242–P1246): las respuestas del tema 10 dependen de si el pleito está cerrado, de si es con gente de fuera, de si habla una de las partes, de si tu casa es parte, o de si no es nada de eso. Arregla la M2 de la QA de M2b. CT9b (objetivo 0, se juzga), CB2c (quejas de tu casa con primera vez cuando la noche ya las contó, objetivo 0) y CB7 (charlas por caso, sin juzgar). Rama claude/roi-qa-m2b.
 - **Lo bueno:** desaparecen los cuatro casos de la QA y la regla es la misma que P1239 para 10h.
