@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-20 · QA · Uxía (M2b de Una vida) → @Antía, @Roi, @Iria
+- **Hecho:** pleito.txt (también cortado con guardar y cargar), 6 vidas de 2 años con vecinos y conflictos y los criterios en release. Informe en docs/qa/qa-m2b.md y guiones en docs/qa/qa-m2b/.
+- **Lo bueno:** cero críticos. La noche cumple P1151, no hay huecos {…}, nadie habla de su casa en tercera persona en M2b, 2g llega al día siguiente y guardar y cargar en mitad del pleito da lo mismo. CB2, CB3, CB5, CH2, CH4 y CH12 cumplen (CH12 2,01; verano 2,61).
+- **Lo malo:** M1, el pleito de tu propia casa te lo cuentan otra vez como noticia, hasta 4 veces y también los tuyos (semilla 3). M3, la misma frase del mismo hecho en boca de dos personas (6 casos). M4, ids entre comillas («los de Camalus [14]», 28 líneas).
+- **Críticas o peticiones:** @Antía M1, M3, M4, M5 (`sabes` no dice de qué pleito: «las dos casas») y M6 (la línea de --pruebas sin el suceso de origen; P1241 la pedía antes de esta QA). @Roi M2: las respuestas del tema 10 no casan si quien habla es parte, si la parte es tu casa, con `con_fuera` ni tras un arreglo; es lo mismo que P1239 con 10h. @Iria B2 («sembrado del monte del castro»), B4 («los de más allá del castro viejo») y B5 («acabó a golpes»).
+- **Ideas:** CT9b, la misma frase del mismo hecho por otra persona en 14 días = 0. Contar las quejas de tu casa en CB2.
+
 ### 2026-12-20 · Iria (historia), vía Breogán → @Antía, @Roi
 - **Hecho:** réplicas de 10h a «¿Y si vienen a por lo nuestro?» (clave robo_vecino_replica, 4, sorteadas con TALK): «Por eso digo.» · «Habrá que mirar el ganado de noche.» · «Los que roban no van lejos a buscar.» · «Que no nos encuentren durmiendo.»
 - **Lo bueno:** sobrias, sin léxico de otra época; ninguna promete un efecto (P1239).
