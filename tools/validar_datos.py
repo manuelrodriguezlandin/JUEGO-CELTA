@@ -1242,6 +1242,7 @@ def check_climate(rel, records: list, errors: list[str]) -> None:
     events: set[str] = set()
     crops: set[str] = set()
     day_months: set[int] = set()
+    looks = False
     for i, rec in enumerate(records):
         if not isinstance(rec, dict):
             continue
@@ -1278,6 +1279,19 @@ def check_climate(rel, records: list, errors: list[str]) -> None:
                     errors.append(f"{where}: '{field}' debe estar entre 0 y 31")
             if not is_number(rec.get("viento")) or not 0 <= rec["viento"] <= 1:
                 errors.append(f"{where}: 'viento' debe estar entre 0 y 1 (monte M1b, ADR 0075)")
+        elif kind == "miradas":
+            # P1194 (ADR 0079): the looks at the field, mirrored by parse_climate.
+            if rec.get("id") != "prevision_miradas" or looks:
+                errors.append(f"{where}: un solo registro 'miradas', prevision_miradas")
+                continue
+            looks = True
+            days, weights = rec.get("dias"), rec.get("peso")
+            if not (isinstance(days, list) and len(days) == 3 and all(is_int(x) and 1 <= x <= 300 for x in days)
+                    and days[0] > days[1] > days[2]):
+                errors.append(f"{where}: 'dias' debe ser una lista de tres días 1-300, de más a menos")
+            if not (isinstance(weights, list) and len(weights) == 3 and all(is_number(x) and 0 <= x <= 1 for x in weights)
+                    and sum(weights) <= 1):
+                errors.append(f"{where}: 'peso' debe ser una lista de tres partes 0-1 que no pasen de 1")
         elif kind == "respuesta":
             crop = rec.get("cultivo")
             if crop not in CLIMATE_CROPS:
@@ -1290,9 +1304,11 @@ def check_climate(rel, records: list, errors: list[str]) -> None:
             if not isinstance(mult, dict) or any(not is_number(mult.get(k)) or not 0 <= mult[k] <= 1 for k in "ABCDEFGT"):
                 errors.append(f"{where}: 'multiplicadores' necesita las letras A-G y T, entre 0 y 1")
         else:
-            errors.append(f"{where}: 'tipo' debe ser parametro, suceso, dia_mes o respuesta")
+            errors.append(f"{where}: 'tipo' debe ser parametro, suceso, dia_mes, miradas o respuesta")
     for missing in sorted(set(range(1, 13)) - day_months):
         errors.append(f"{rel}: falta el dia_mes del mes {missing}")
+    if not looks:
+        errors.append(f"{rel}: falta el registro 'prevision_miradas' (P1194)")
     for a, b in (("orballo_frio", "temporal_frio"), ("orballo_calido", "temporal_calido")):
         if a in seen and b in seen and seen[a] + seen[b] > 1:
             errors.append(f"{rel}: '{a}' + '{b}' no puede pasar de 1")

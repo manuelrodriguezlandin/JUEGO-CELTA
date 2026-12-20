@@ -534,6 +534,12 @@ void LarderSystem::process(const World& world, Castro& castro) {
     // the castro's plan of the herd, read once on a day a floor is computed.
     bool weather_day = false;
     for (const WeatherEventDef& e : food_->data().events) weather_day = weather_day || e.day == doy;
+    // P1194: and the days of a look at the field of a crop (the forecast moves).
+    for (const std::int32_t harvest : {fp.day_harvest_beans, fp.day_harvest_millets, fp.day_harvest_winter}) {
+        for (const std::int32_t d : food_->data().climate.look_days) {
+            weather_day = weather_day || (harvest - doy + kDaysPerYear) % kDaysPerYear == d;
+        }
+    }
     HerdView& herd = castro.herd;
     std::int64_t& herd_day = castro.herd_day;
 

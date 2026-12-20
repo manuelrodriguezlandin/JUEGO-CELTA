@@ -30,6 +30,7 @@
 #include <algorithm>
 #include <array>
 #include <chrono>
+#include <cmath>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -123,6 +124,9 @@ struct Totals {
     double width_ratio_sum = 0;
     std::int64_t width_ratio_n = 0;
     std::int64_t forecast_skipped = 0;  // harvests with the rain at the harvest (E)
+    // E-M17b (P1194): the mean error of the centre, |reaped - centre| / reaped, at 60, 30 and 7 days.
+    std::array<double, 3> centre_error{};
+    std::array<std::int64_t, 3> centre_n{};
     // E-M12
     std::int64_t pairs = 0;
     std::int64_t pair_fails = 0;
@@ -265,6 +269,11 @@ bool play(std::uint64_t seed, std::int64_t years, bool bad, bool detail, Totals&
                 }
                 for (std::size_t li = 0; li < 3; ++li) {
                     if (r.lo[li] < 0) continue;
+                    if (e.value > 0) {
+                        const double centre = static_cast<double>(r.lo[li] + r.hi[li]) / 2.0;
+                        t.centre_error[li] += std::abs(static_cast<double>(e.value) - centre) / static_cast<double>(e.value);
+                        ++t.centre_n[li];
+                    }
                     ++t.forecast_in[li].n;
                     t.forecast_in[li].yes += r.lo[li] <= e.value && e.value <= r.hi[li] + 1 ? 1 : 0;
                 }
@@ -545,6 +554,9 @@ int main(int argc, char** argv) {
                     t.forecast_in[0].pct(), static_cast<long long>(t.forecast_in[0].n), t.forecast_in[1].pct(),
                     static_cast<long long>(t.forecast_in[1].n), t.forecast_in[2].pct(), static_cast<long long>(t.forecast_in[2].n), ratio,
                     static_cast<long long>(t.forecast_skipped)));
+            const auto err = [&](std::size_t li) { return t.centre_n[li] > 0 ? 100.0 * t.centre_error[li] / static_cast<double>(t.centre_n[li]) : 0.0; };
+            std::printf("E-M17b (informe) el centro aprende: error medio del centro a 60 días %.1f %%, a 30 %.1f %%, a 7 %.1f %% de lo segado\n",
+                        err(0), err(1), err(2));
         }
         judge(t.foreseen.n == 0 || t.foreseen.pct() >= 90.0, "E-M2",
               f("el rojo avisa a tiempo: %.1f %% de %lld hambres (≥ 90 %%)", t.foreseen.pct(), static_cast<long long>(t.foreseen.n)));

@@ -118,6 +118,23 @@
       "nota": "Ruido no meteorológico de cada cultivo y casa (≈ 0,10)."
     },
     {
+      "id": "prevision_miradas",
+      "tipo": "miradas",
+      "dias": [
+        45,
+        21,
+        7
+      ],
+      "peso": [
+        0.25,
+        0.25,
+        0.25
+      ],
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "P1194 (§16.15): el ruido de cada casa, cultivo y año (ruido_cultivo) en cuatro trozos con estas partes de su varianza; los tres primeros se ven a estos días de la siega de ese cultivo (las miradas al campo) y el último, al segar. [RECONSTRUCCIÓN] de sentido común: quien trabaja el campo ve venir la cosecha (cómo espiga, cómo grana); las fechas y los pesos, equilibrio sin fuente. Palanca de E-M17 (anchura a 7 días): peso [0,3, 0,3, 0,3]."
+    },
+    {
       "id": "fecha_inicio_anio",
       "tipo": "parametro",
       "valor": "10-01",

@@ -319,6 +319,20 @@ std::string parse_food(const json::Value& document, FoodData& data) {
     return {};
 }
 
+// The square root of a Fixed in [0, 1] (load time only: bisection on the raw value).
+Fixed fixed_sqrt(Fixed x) {
+    if (x <= Fixed::zero()) return Fixed::zero();
+    std::int64_t lo = 0;
+    std::int64_t hi = Fixed::one().raw() + 1;
+    while (hi - lo > 1) {
+        const std::int64_t mid = lo + (hi - lo) / 2;
+        const Fixed m = Fixed::from_raw(mid);
+        if (m * m <= x) lo = mid;
+        else hi = mid;
+    }
+    return Fixed::from_raw(lo);
+}
+
 std::string parse_climate(const json::Value& document, FoodData& data) {
     if (text_of(document.find("esquema")) != "clima") return "clima: expected \"esquema\": \"clima\"";
     const json::Value* records = document.find("registros");
@@ -327,6 +341,7 @@ std::string parse_climate(const json::Value& document, FoodData& data) {
     bool event_seen[kEvents] = {};
     bool crop_seen[kCrops] = {};
     bool month_seen[12] = {};
+    bool looks_seen = false;
     for (std::size_t i = 0; i < records->size(); ++i) {
         const json::Value& record = records->items()[i];
         const std::string id = text_of(record.find("id"));
@@ -381,6 +396,29 @@ std::string parse_climate(const json::Value& document, FoodData& data) {
             if (!fixed_in(record.find("viento"), Fixed::zero(), Fixed::one(), d.wind)) {
                 return where + ": \"viento\" must be in 0..1";
             }
+        } else if (type == "miradas") {
+            // P1194: the looks at the field (one record, prevision_miradas).
+            if (id != "prevision_miradas" || looks_seen) return where + ": one \"miradas\" record, prevision_miradas";
+            looks_seen = true;
+            const json::Value* days = record.find("dias");
+            const json::Value* weights = record.find("peso");
+            if (days == nullptr || !days->is_array() || days->size() != 3 || weights == nullptr || !weights->is_array() ||
+                weights->size() != 3) {
+                return where + ": \"dias\" and \"peso\" must be lists of three";
+            }
+            Fixed sum;
+            for (std::size_t k = 0; k < 3; ++k) {
+                const std::optional<std::int64_t> d = days->items()[k].as_int();
+                if (!d || *d < 1 || *d > 300 || (k > 0 && *d >= data.climate.look_days[k - 1])) {
+                    return where + ": \"dias\" must be 1-300 and decreasing";
+                }
+                data.climate.look_days[k] = static_cast<std::int32_t>(*d);
+                if (!fixed_in(&weights->items()[k], Fixed::zero(), Fixed::one(), data.climate.look_weight[k])) {
+                    return where + ": \"peso\" must be in 0..1";
+                }
+                sum += data.climate.look_weight[k];
+            }
+            if (sum > Fixed::one()) return where + ": the \"peso\" must not pass 1";
         } else if (type == "respuesta") {
             const std::string crop = text_of(record.find("cultivo"));
             std::size_t code = kCrops;
@@ -413,6 +451,20 @@ std::string parse_climate(const json::Value& document, FoodData& data) {
     }
     for (std::size_t m = 0; m < 12; ++m) {
         if (!month_seen[m]) return "clima: missing \"dia_mes\" of month " + std::to_string(m + 1);
+    }
+    if (!looks_seen) return "clima: missing \"prevision_miradas\"";
+    {
+        // The share of the variance of each part and of what is left after k looks.
+        ClimateParams& c = data.climate;
+        Fixed rest = Fixed::one();
+        for (std::size_t k = 0; k < 3; ++k) rest -= c.look_weight[k];
+        const std::array<Fixed, 4> share = {c.look_weight[0], c.look_weight[1], c.look_weight[2], rest};
+        Fixed left = Fixed::one();
+        for (std::size_t k = 0; k < 4; ++k) {
+            c.look_sd[k] = fixed_sqrt(share[k]);
+            c.rest_sd[k] = fixed_sqrt(left);
+            left -= share[k];
+        }
     }
     if (data.climate.drizzle_cold + data.climate.storm_cold > Fixed::one() ||
         data.climate.drizzle_warm + data.climate.storm_warm > Fixed::one()) {
@@ -1846,10 +1898,18 @@ FoodSystem::CropYield FoodSystem::crop_yield(std::int64_t area_m2, Fixed m, Fixe
     return out;
 }
 
-FoodSystem::ForecastFactor FoodSystem::forecast_factor(const World& world, SettlementId settlement, std::size_t crop) const {
+namespace {
+// The normal in 21 equal parts (quantiles (k + 1/2) / 21): with fewer, the
+// percentiles jump between points (with 9, P12 gave 71 %).
+constexpr std::array<Fixed, 21> kForecastZ = {
+    Fixed::lit(-1.9808), Fixed::lit(-1.4652), Fixed::lit(-1.1798), Fixed::lit(-0.9674), Fixed::lit(-0.7916), Fixed::lit(-0.6375),
+    Fixed::lit(-0.4972), Fixed::lit(-0.3661), Fixed::lit(-0.2410), Fixed::lit(-0.1196), Fixed::lit(0.0000),  Fixed::lit(0.1196),
+    Fixed::lit(0.2410),  Fixed::lit(0.3661),  Fixed::lit(0.4972),  Fixed::lit(0.6375),  Fixed::lit(0.7916),  Fixed::lit(0.9674),
+    Fixed::lit(1.1798),  Fixed::lit(1.4652),  Fixed::lit(1.9808)};
+}  // namespace
+
+const FoodSystem::ForecastCache& FoodSystem::forecast_state(const World& world, SettlementId settlement) const {
     const ClimateParams& c = data_.climate;
-    const FoodParams& p = data_.params;
-    if (crop >= kCrops || !has_weather_) return ForecastFactor{Fixed::one(), Fixed::one(), Fixed::one()};
     const std::int32_t doy = world.date().day_of_year;
     const std::int64_t now = days_until(c.year_start_day, doy);
     const auto passed = [&](std::int32_t day) { return days_until(c.year_start_day, day) <= now; };
@@ -1866,7 +1926,7 @@ FoodSystem::ForecastFactor FoodSystem::forecast_factor(const World& world, Settl
     for (const ForecastCache& f : forecast_cache_) {
         if (f.settlement == settlement && f.year == weather_.year && f.seen == seen && f.happened == (weather_.events & seen) &&
             f.storm == storm) {
-            return f.crops[crop];
+            return f;
         }
     }
     // The chance of each event in a normal (0) and a wet (1) year, as draw_year.
@@ -1891,27 +1951,14 @@ FoodSystem::ForecastFactor FoodSystem::forecast_factor(const World& world, Settl
         }
     }
     const Fixed storm_house = storm == 0 ? c.p_storm * c.storm_house_share : storm == 1 ? c.storm_house_share : Fixed::zero();
-    // The house's noise in 21 equal parts of the normal (quantiles (k + 1/2) / 21):
-    // with fewer, the percentiles jump between points (with 9, P12 gave 71 %).
-    static constexpr std::array<Fixed, 21> kZ = {
-        Fixed::lit(-1.9808), Fixed::lit(-1.4652), Fixed::lit(-1.1798), Fixed::lit(-0.9674), Fixed::lit(-0.7916), Fixed::lit(-0.6375),
-        Fixed::lit(-0.4972), Fixed::lit(-0.3661), Fixed::lit(-0.2410), Fixed::lit(-0.1196), Fixed::lit(0.0000),  Fixed::lit(0.1196),
-        Fixed::lit(0.2410),  Fixed::lit(0.3661),  Fixed::lit(0.4972),  Fixed::lit(0.6375),  Fixed::lit(0.7916),  Fixed::lit(0.9674),
-        Fixed::lit(1.1798),  Fixed::lit(1.4652),  Fixed::lit(1.9808)};
-    const Fixed ninth = Fixed::ratio(1, static_cast<std::int64_t>(kZ.size()));
     ForecastCache fresh;
     fresh.settlement = settlement;
     fresh.year = weather_.year;
     fresh.seen = seen;
     fresh.happened = weather_.events & seen;
     fresh.storm = storm;
-    struct Point {
-        Fixed value;
-        Fixed weight;
-    };
-    std::vector<Point> points;
     for (std::size_t k = 0; k < kCrops; ++k) {
-        points.clear();
+        std::vector<std::pair<Fixed, Fixed>>& points = fresh.events[k];
         Fixed known = Fixed::one();
         std::array<std::size_t, kStorm> open{};
         std::size_t n_open = 0;
@@ -1923,7 +1970,7 @@ FoodSystem::ForecastFactor FoodSystem::forecast_factor(const World& world, Settl
                 open[n_open++] = e;
             }
         }
-        Fixed total_weight;
+        Fixed total;
         for (std::size_t b = 0; b < 2; ++b) {
             if (branch[b] <= Fixed::zero()) continue;
             for (std::uint32_t subset = 0; subset < (1U << n_open); ++subset) {
@@ -1942,41 +1989,101 @@ FoodSystem::ForecastFactor FoodSystem::forecast_factor(const World& world, Settl
                 for (std::size_t hit = 0; hit < 2; ++hit) {
                     const Fixed ws = w * (hit == 1 ? storm_house : Fixed::one() - storm_house);
                     if (ws <= Fixed::zero()) continue;
-                    const Fixed ms = hit == 1 ? m * data_.response[k][kStorm] : m;
-                    for (const Fixed z : kZ) {
-                        const Fixed noise = std::clamp(Fixed::one() + c.crop_noise * z, Fixed::lit(0.5), Fixed::lit(1.5));
-                        points.push_back(Point{ms * noise, ws * ninth});
-                        total_weight += ws * ninth;
-                    }
+                    points.emplace_back(hit == 1 ? m * data_.response[k][kStorm] : m, ws);
+                    total += ws;
                 }
             }
         }
-        std::sort(points.begin(), points.end(), [](const Point& a, const Point& b) { return a.value < b.value; });
-        const Fixed lo_at = total_weight * Fixed::ratio(p.forecast_low_pct, 100);
-        const Fixed hi_at = total_weight * Fixed::ratio(p.forecast_high_pct, 100);
-        Fixed run;
-        ForecastFactor f{Fixed::one(), Fixed::one(), Fixed::one()};
-        bool lo_set = false;
-        bool hi_set = false;
-        for (const Point& pt : points) {
-            run += pt.weight;
-            if (!lo_set && run >= lo_at) {
-                f.lo = pt.value;
-                lo_set = true;
-            }
-            if (!hi_set && run >= hi_at) {
-                f.hi = pt.value;
-                hi_set = true;
+        // Distinct values, ascending, with their weights normalised.
+        std::sort(points.begin(), points.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
+        std::size_t out = 0;
+        for (std::size_t i = 0; i < points.size(); ++i) {
+            if (out > 0 && points[out - 1].first == points[i].first) {
+                points[out - 1].second += points[i].second;
+            } else {
+                points[out++] = points[i];
             }
         }
-        if (!points.empty() && !hi_set) f.hi = points.back().value;
-        f.centre = (f.lo + f.hi) / Fixed::from_int(2);
-        fresh.crops[k] = f;
+        points.resize(out);
+        if (total > Fixed::zero()) {
+            for (auto& pt : points) pt.second = pt.second / total;
+        }
+        fresh.crops[k] = forecast_range(points, Fixed::zero(), c.rest_sd[0] * c.crop_noise);
     }
     // A few states a year: keep the cache short (the oldest out).
     if (forecast_cache_.size() >= 32) forecast_cache_.erase(forecast_cache_.begin());
-    forecast_cache_.push_back(fresh);
-    return fresh.crops[crop];
+    forecast_cache_.push_back(std::move(fresh));
+    return forecast_cache_.back();
+}
+
+FoodSystem::ForecastFactor FoodSystem::forecast_range(const std::vector<std::pair<Fixed, Fixed>>& events, Fixed known,
+                                                      Fixed sd) const {
+    const FoodParams& p = data_.params;
+    ForecastFactor f{Fixed::one(), Fixed::one(), Fixed::one()};
+    if (events.empty()) return f;
+    // The noise points, ascending (the clamp keeps the order).
+    std::array<Fixed, kForecastZ.size()> noise{};
+    for (std::size_t j = 0; j < kForecastZ.size(); ++j) {
+        noise[j] = std::clamp(Fixed::one() + known + sd * kForecastZ[j], Fixed::lit(0.5), Fixed::lit(1.5));
+    }
+    // Each noise point weighs the same: the weights stay those of the events
+    // (x 21 in the total), with no division in the loop.
+    std::vector<std::pair<Fixed, Fixed>>& points = forecast_points_;
+    points.clear();
+    points.reserve(events.size() * noise.size());
+    Fixed total;
+    for (const auto& [m, w] : events) {
+        for (const Fixed n : noise) points.emplace_back(m * n, w);
+        total += w;
+    }
+    total = Fixed::from_raw(total.raw() * static_cast<std::int64_t>(noise.size()));
+    std::sort(points.begin(), points.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
+    const Fixed lo_at = Fixed::from_raw(total.raw() / 100 * p.forecast_low_pct);
+    const Fixed hi_at = Fixed::from_raw(total.raw() / 100 * p.forecast_high_pct);
+    Fixed run;
+    bool lo_set = false;
+    bool hi_set = false;
+    for (const auto& [value, weight] : points) {
+        run += weight;
+        if (!lo_set && run >= lo_at) {
+            f.lo = value;
+            lo_set = true;
+        }
+        if (!hi_set && run >= hi_at) {
+            f.hi = value;
+            hi_set = true;
+            break;
+        }
+    }
+    if (!lo_set) f.lo = points.front().first;
+    if (!hi_set) f.hi = points.back().first;
+    f.centre = Fixed::from_raw((f.lo.raw() + f.hi.raw()) / 2);
+    return f;
+}
+
+FoodSystem::ForecastFactor FoodSystem::forecast_factor(const World& world, SettlementId settlement, std::size_t crop) const {
+    if (crop >= kCrops || !has_weather_) return ForecastFactor{Fixed::one(), Fixed::one(), Fixed::one()};
+    return forecast_state(world, settlement).crops[crop];
+}
+
+std::array<Fixed, 4> FoodSystem::noise_parts(const World& world, PersonId house, std::int32_t year, std::size_t crop) const {
+    const ClimateParams& c = data_.climate;
+    Rng rng = world.stream(stream_key(kPurposeNoise, house, static_cast<std::uint64_t>(static_cast<std::int64_t>(year)) * kCrops + crop));
+    std::array<Fixed, 4> parts{};
+    for (std::size_t i = 0; i < parts.size(); ++i) parts[i] = rng.normal_fixed(Fixed::zero(), c.crop_noise * c.look_sd[i]);
+    return parts;
+}
+
+std::size_t FoodSystem::looks_made(const World& world, std::size_t crop) const {
+    const FoodParams& p = data_.params;
+    const std::int32_t day = crop == kBean ? p.day_harvest_beans : crop == kMillet || crop == kFoxtail ? p.day_harvest_millets
+                                                                                                    : p.day_harvest_winter;
+    const std::int64_t ahead = days_until(world.date().day_of_year, day);
+    std::size_t looks = 0;
+    for (const std::int32_t d : data_.climate.look_days) {
+        if (ahead > 0 && ahead <= d) ++looks;
+    }
+    return looks;
 }
 
 HarvestForecast FoodSystem::harvest_forecast(const World& world, SettlementId settlement, std::span<const PersonId> members,
@@ -1985,7 +2092,16 @@ HarvestForecast FoodSystem::harvest_forecast(const World& world, SettlementId se
     if (!enabled_for(settlement) || members.empty() || crop >= kCrops || area_m2 <= 0) return out;
     const FoodParams& p = data_.params;
     out.on = true;
-    const ForecastFactor f = forecast_factor(world, settlement, crop);
+    ForecastFactor f = forecast_factor(world, settlement, crop);
+    // P1194: after a look at the field, the part of the house's noise seen
+    // moves the centre and what is left of it keeps the doubt.
+    if (const std::size_t looks = has_weather_ ? looks_made(world, crop) : 0; looks > 0) {
+        const std::array<Fixed, 4> parts = noise_parts(world, members.front(), weather_.year, crop);
+        Fixed known;
+        for (std::size_t i = 0; i < looks; ++i) known += parts[i];
+        const ClimateParams& cp = data_.climate;
+        f = forecast_range(forecast_state(world, settlement).events[crop], known, cp.rest_sd[looks] * cp.crop_noise);
+    }
     Fixed house = Fixed::one();
     if (mountain_ != nullptr && mountain_->enabled_for(settlement)) {
         const Fixed first = mountain_->harvest_factor(settlement, members);
@@ -2523,10 +2639,10 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
                              .chance(data_.climate.storm_house_share)) {
                 m = m * data_.response[crop][kStorm];
             }
-            Rng rng = world.stream(stream_key(kPurposeNoise, house,
-                                              static_cast<std::uint64_t>(static_cast<std::int64_t>(year)) * kCrops + crop));
-            const Fixed noise = std::clamp(rng.normal_fixed(Fixed::one(), data_.climate.crop_noise), Fixed::lit(0.5),
-                                           Fixed::lit(1.5));
+            // P1194: the noise in four parts (the looks at the field see the first three).
+            Fixed noise = Fixed::one();
+            for (const Fixed part : noise_parts(world, house, year, crop)) noise += part;
+            noise = std::clamp(noise, Fixed::lit(0.5), Fixed::lit(1.5));
             // The first harvest of a field taken with brambles (ADR 0075, P817).
             if (mountain_ != nullptr && mountain_->enabled_for(sid)) {
                 const Fixed first = mountain_->harvest_factor(sid, members);

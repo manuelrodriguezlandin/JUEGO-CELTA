@@ -238,7 +238,8 @@ TEST_CASE("Without the skills nothing changes and the system stays out of the ha
     // 0xE595384D8CAB2ACF until E2a of the economy (the eight classes of the food, new state; ADR 0079).
     // 0x347378628EC96C69 until E2s of the economy (the seed of each crop, P1089; ADR 0079).
     // 0xEC00682197B68DC6 until P1198 (the spelt sown at 110 kg/ha of clean grain; ADR 0079).
-    CHECK(golden.world->state_hash() == 0x63B7A74A2DBCDA8EULL);
+    // 0x63B7A74A2DBCDA8E until P1194 (the noise of each crop in four parts, the looks at the field; ADR 0079).
+    CHECK(golden.world->state_hash() == 0xDF1BBD5D9CFC85F3ULL);
 }
 
 TEST_CASE("Forgetting: a year of grace, then a level every three years, never more than two (P131)") {
