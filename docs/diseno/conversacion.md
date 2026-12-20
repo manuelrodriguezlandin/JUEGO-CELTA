@@ -910,6 +910,23 @@ Así desaparecen los cuatro casos de la QA: a una parte nunca se le pregunta el 
 **Para Iria:** las réplicas marcadas [→ IRIA] de A–D, y si «Ya lo arreglaremos nosotros» y «Ojalá se arregle pronto» suenan a su tiempo.
 **Pregunta para el director:** ninguna (detalle, provisional por 0020).
 
+### 12.22 Tras los arreglos de la QA 4: el rumor que tarda y el 8g de las marchas (Roi, 20-12-2026; ADR 0070; P1255–P1256; provisionales, 0020 §2; sin medir)
+
+Lo medido por Antía (rama `claude/vida-qa4-arreglos`): CB4b da mediana 1 día (cuartiles 1 y 3); de los 9 sucesos 73 «al castro» en 20 × 6 años, solo 2 son por una muerte y 7 por marchas.
+
+**P1255 · CB4b: el rumor tarda, salvo en lo de tu casa.** Un día es el mínimo posible (el hecho se recoge del registro de ayer), así que hoy un pleito ajeno llega a tu persona tan rápido como el parte de la noche, y eso le quita sentido a P1151: enterarse por la gente tiene que sentirse como enterarse por la gente. Pero si el pleito es de tu casa, tardar no es realista: lo sabes esa misma noche.
+- Hechos del tema 10 y de 7h–7l: si ninguna de las dos casas es la de tu persona, la vigencia empieza tras un retraso sorteado de **1 a 5 días** más (uniforme, flujo `TALK`, función pura de la semilla y el hecho; derivado, sin guardar), y la vigencia **se corre entera** (no se acorta: 14 días siguen siendo 14).
+- Si una de las dos casas es la tuya, o el que lo cuenta salió con la partida (10h ×1,5), sin retraso.
+- CB4b se mide solo con los pleitos ajenos: **mediana 2–5 días**, sin juzgar hasta la siguiente QA; aparte, la mediana de los de tu casa (espero 1). CB4 debe seguir en 60–95 % (el retraso no quita hechos, solo los corre; si baja de 60, el retraso se acorta a 1–3).
+- Rechazo (b), dar 1 día por bueno: deja el rumor igual que el parte. Rechazo (c), retraso para todo: lo de tu casa no se entera uno tarde.
+
+**P1256 · 8g: la marcha no da el 8g; se acepta raro.** El 8g es el chisme de la herencia de un muerto (P852: «el ganado de un muerto fue a una casa que no es la de siempre», con su respeto de 7 días). Una casa que se va ya tiene sus hechos (10f «se va», 10i «hablan de irse», la coletilla `con_dote`), y meter su ganado en 8g daría un chisme de luto sobre alguien vivo y repetiría lo de 10f.
+- `herencia_castro` se queda solo con muertes y se acepta como raro (2 en 20 × 6), con la prueba de gancho que ya pide P1240.
+- Mi cifra de 0,17 al año (§12.20) contaba marchas y muertes juntas: el embudo de Antía lo aclara y no hay fallo.
+- Idea para la M2c, sin encargo ahora: si las marchas dejan ganado al castro a menudo, una coletilla de 10f («y las vacas se quedan para el castro»), no un hecho nuevo.
+
+**Encargo para Antía:** P1255 en `life_talk.cpp` y CB4b partido (ajenos / de tu casa) en `talk_criteria.cpp`; P1256 no cambia código.
+
 ## 13. Umbrales de las condiciones (Roi, 18-12-2026; P785–P792)
 
 **Estado de cada una:** **hay** (el dato existe hoy en el núcleo), **nuevo en M2** (lo crea M2 en la vida), **derivado** (falta un dato derivado pequeño en otro sistema, §12.3), **sin dato aún** (mientras tanto, la condición es siempre falsa; el validador la acepta y sus textos no salen). Cifras en `charla.json` con el nombre que va entre paréntesis.
