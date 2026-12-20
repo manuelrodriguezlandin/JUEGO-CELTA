@@ -1,0 +1,2338 @@
+# QA M2b (Uxía, 20-12): semilla 42, «--modo vida --seed 42», Alluquius. Ids en la boca («los de Camalus [72]», «los de Deocena [66]») y «sabes» al final: lados sin decir de qué pleito, también de uno con los del castro viejo («las dos casas») (M4, M5).
+elegir 1
+Eres Alluquius [18]. Vives tu día franja a franja; «seguir» deja correr el tiempo hasta que pase algo (escribe «ayuda»).
+seguir
+responder 1 1
+seguir
+responder 2 2
+dormir
+responder 1 3
+seguir
+responder 2 1
+dormir
+seguir
+responder 1 2
+seguir
+dormir
+responder 1 3
+seguir
+responder 2 1
+responder 3 2
+dormir
+responder 1 3
+seguir
+responder 2 1
+responder 3 2
+dormir
+seguir
+responder 1 3
+seguir
+dormir
+seguir
+responder 1 1
+seguir
+dormir
+seguir
+responder 1 2
+seguir
+seguir
+dormir
+responder 1 3
+seguir
+responder 2 1
+seguir
+seguir
+dormir
+responder 1 2
+seguir
+responder 2 3
+seguir
+responder 3 1
+seguir
+dormir
+responder 1 2
+seguir
+dormir
+seguir
+responder 1 3
+seguir
+responder 2 1
+dormir
+seguir
+responder 1 2
+seguir
+responder 2 3
+dormir
+responder 1 1
+seguir
+responder 2 2
+seguir
+dormir
+seguir
+seguir
+responder 2 3
+seguir
+dormir
+responder 1 1
+seguir
+seguir
+dormir
+seguir
+responder 1 2
+seguir
+seguir
+dormir
+responder 1 3
+seguir
+responder 2 1
+seguir
+seguir
+dormir
+responder 1 2
+seguir
+responder 2 3
+seguir
+seguir
+dormir
+seguir
+seguir
+responder 1 1
+dormir
+responder 1 2
+seguir
+dormir
+seguir
+responder 1 3
+dormir
+seguir
+responder 1 1
+seguir
+dormir
+responder 1 2
+seguir
+dormir
+seguir
+responder 1 3
+seguir
+dormir
+responder 1 1
+seguir
+responder 2 2
+seguir
+seguir
+dormir
+responder 1 3
+seguir
+seguir
+dormir
+responder 1 1
+seguir
+responder 2 2
+seguir
+responder 3 3
+seguir
+dormir
+responder 1 1
+seguir
+seguir
+responder 2 2
+seguir
+dormir
+responder 1 3
+seguir
+seguir
+dormir
+responder 1 1
+seguir
+responder 2 2
+seguir
+seguir
+dormir
+responder 1 3
+seguir
+dormir
+responder 1 1
+seguir
+dormir
+responder 1 2
+seguir
+seguir
+seguir
+responder 2 3
+seguir
+dormir
+responder 1 1
+seguir
+dormir
+responder 1 2
+seguir
+responder 2 3
+dormir
+seguir
+responder 1 1
+seguir
+dormir
+responder 1 2
+seguir
+seguir
+dormir
+responder 1 3
+seguir
+responder 2 1
+seguir
+seguir
+dormir
+responder 1 2
+seguir
+seguir
+seguir
+dormir
+responder 1 3
+seguir
+responder 2 1
+dormir
+responder 1 2
+seguir
+responder 2 3
+dormir
+seguir
+responder 1 1
+seguir
+dormir
+seguir
+responder 1 2
+seguir
+dormir
+responder 1 3
+seguir
+responder 2 1
+seguir
+seguir
+dormir
+seguir
+responder 1 2
+seguir
+dormir
+responder 1 3
+seguir
+responder 2 1
+dormir
+responder 1 2
+seguir
+dormir
+seguir
+responder 1 3
+seguir
+responder 2 1
+dormir
+seguir
+responder 1 2
+seguir
+dormir
+seguir
+responder 1 3
+dormir
+seguir
+responder 1 1
+dormir
+seguir
+responder 1 2
+seguir
+dormir
+responder 1 3
+seguir
+dormir
+seguir
+seguir
+responder 2 1
+seguir
+dormir
+seguir
+dormir
+seguir
+responder 1 2
+dormir
+seguir
+responder 1 3
+dormir
+seguir
+seguir
+dormir
+seguir
+seguir
+responder 2 1
+dormir
+seguir
+dormir
+responder 1 2
+seguir
+dormir
+seguir
+responder 1 3
+seguir
+dormir
+seguir
+responder 1 1
+seguir
+dormir
+responder 1 2
+seguir
+responder 2 3
+seguir
+dormir
+seguir
+responder 1 1
+seguir
+responder 2 2
+dormir
+responder 1 3
+seguir
+dormir
+seguir
+responder 1 1
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+seguir
+responder 1 2
+seguir
+dormir
+responder 1 3
+seguir
+dormir
+seguir
+responder 1 1
+seguir
+dormir
+responder 1 2
+seguir
+dormir
+seguir
+responder 1 3
+seguir
+responder 2 1
+dormir
+seguir
+responder 2 2
+seguir
+dormir
+seguir
+responder 1 3
+seguir
+dormir
+seguir
+seguir
+dormir
+seguir
+responder 1 1
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+seguir
+responder 1 2
+dormir
+seguir
+responder 1 3
+seguir
+dormir
+seguir
+responder 1 1
+seguir
+dormir
+seguir
+dormir
+seguir
+responder 1 2
+seguir
+dormir
+responder 1 3
+seguir
+seguir
+seguir
+dormir
+seguir
+responder 1 1
+seguir
+dormir
+seguir
+responder 1 2
+dormir
+responder 1 3
+seguir
+dormir
+responder 1 1
+seguir
+dormir
+seguir
+responder 1 2
+seguir
+dormir
+seguir
+seguir
+dormir
+responder 1 3
+seguir
+dormir
+responder 1 1
+seguir
+responder 2 2
+seguir
+responder 3 3
+seguir
+dormir
+seguir
+responder 1 1
+seguir
+dormir
+seguir
+responder 1 2
+seguir
+dormir
+seguir
+responder 1 3
+dormir
+seguir
+responder 1 1
+seguir
+dormir
+seguir
+responder 1 2
+seguir
+dormir
+seguir
+seguir
+dormir
+seguir
+responder 1 3
+seguir
+dormir
+responder 1 1
+seguir
+dormir
+responder 1 2
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+seguir
+responder 1 3
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+responder 1 1
+seguir
+dormir
+responder 1 2
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+responder 1 3
+seguir
+dormir
+responder 1 1
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+responder 1 2
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+responder 1 3
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+responder 1 1
+seguir
+responder 2 2
+dormir
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+responder 1 3
+seguir
+dormir
+responder 1 1
+seguir
+dormir
+seguir
+dormir
+seguir
+responder 1 2
+seguir
+dormir
+seguir
+responder 1 3
+seguir
+dormir
+seguir
+responder 1 1
+seguir
+dormir
+responder 1 2
+seguir
+dormir
+seguir
+responder 1 3
+seguir
+dormir
+seguir
+dormir
+seguir
+responder 1 1
+seguir
+dormir
+responder 1 2
+seguir
+dormir
+seguir
+dormir
+responder 1 3
+seguir
+dormir
+responder 1 1
+seguir
+dormir
+seguir
+responder 1 2
+seguir
+dormir
+responder 1 3
+seguir
+dormir
+seguir
+dormir
+seguir
+responder 1 1
+seguir
+dormir
+responder 1 2
+seguir
+dormir
+seguir
+responder 1 3
+seguir
+dormir
+responder 1 1
+seguir
+seguir
+dormir
+responder 1 2
+seguir
+dormir
+responder 1 3
+seguir
+dormir
+responder 1 1
+seguir
+dormir
+responder 1 2
+seguir
+dormir
+seguir
+dormir
+responder 1 3
+seguir
+dormir
+seguir
+dormir
+responder 1 1
+seguir
+dormir
+responder 1 2
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+responder 1 3
+seguir
+seguir
+dormir
+responder 1 1
+seguir
+seguir
+dormir
+responder 1 2
+seguir
+dormir
+responder 1 3
+seguir
+dormir
+seguir
+responder 1 1
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+responder 1 2
+seguir
+responder 2 3
+seguir
+dormir
+responder 1 1
+seguir
+responder 2 2
+seguir
+responder 3 3
+dormir
+responder 1 1
+seguir
+seguir
+seguir
+dormir
+seguir
+dormir
+responder 1 2
+seguir
+dormir
+responder 1 3
+seguir
+dormir
+seguir
+responder 1 1
+dormir
+seguir
+dormir
+responder 1 2
+seguir
+dormir
+seguir
+responder 1 3
+seguir
+dormir
+seguir
+responder 1 1
+seguir
+dormir
+seguir
+dormir
+responder 1 2
+seguir
+dormir
+seguir
+seguir
+dormir
+seguir
+responder 1 3
+seguir
+dormir
+responder 1 1
+seguir
+dormir
+responder 1 2
+seguir
+responder 2 3
+dormir
+seguir
+responder 1 1
+seguir
+dormir
+responder 1 2
+seguir
+dormir
+responder 1 3
+seguir
+responder 2 1
+dormir
+seguir
+responder 1 2
+dormir
+responder 1 3
+seguir
+responder 2 1
+dormir
+responder 1 2
+seguir
+responder 2 3
+dormir
+seguir
+responder 1 1
+seguir
+dormir
+responder 1 2
+seguir
+dormir
+responder 1 3
+seguir
+responder 2 1
+dormir
+seguir
+responder 1 2
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+seguir
+responder 1 3
+seguir
+dormir
+responder 1 1
+seguir
+dormir
+responder 1 2
+seguir
+dormir
+seguir
+dormir
+responder 1 3
+seguir
+responder 2 1
+dormir
+responder 1 2
+seguir
+dormir
+seguir
+seguir
+dormir
+seguir
+responder 1 3
+seguir
+dormir
+responder 1 1
+seguir
+responder 2 2
+seguir
+dormir
+responder 1 3
+seguir
+responder 2 1
+seguir
+responder 3 2
+dormir
+seguir
+dormir
+seguir
+responder 1 3
+seguir
+responder 2 1
+dormir
+responder 1 2
+seguir
+dormir
+responder 1 3
+seguir
+dormir
+seguir
+responder 1 1
+seguir
+dormir
+responder 1 2
+seguir
+dormir
+responder 1 3
+seguir
+responder 2 1
+seguir
+seguir
+dormir
+seguir
+dormir
+responder 1 2
+seguir
+seguir
+responder 2 3
+dormir
+responder 1 1
+seguir
+responder 2 2
+dormir
+seguir
+responder 1 3
+seguir
+dormir
+seguir
+responder 1 1
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+responder 1 2
+seguir
+dormir
+seguir
+responder 1 3
+seguir
+dormir
+seguir
+responder 1 1
+seguir
+responder 2 2
+dormir
+seguir
+responder 2 3
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+responder 1 1
+seguir
+dormir
+seguir
+dormir
+responder 1 2
+seguir
+dormir
+responder 1 3
+seguir
+dormir
+seguir
+responder 1 1
+seguir
+dormir
+responder 1 2
+seguir
+dormir
+seguir
+dormir
+seguir
+seguir
+dormir
+seguir
+responder 1 3
+seguir
+dormir
+seguir
+dormir
+responder 1 1
+seguir
+responder 2 2
+responder 3 3
+dormir
+seguir
+responder 1 1
+dormir
+seguir
+dormir
+seguir
+responder 1 2
+seguir
+dormir
+responder 1 3
+seguir
+seguir
+dormir
+seguir
+seguir
+dormir
+seguir
+responder 1 1
+seguir
+dormir
+seguir
+responder 1 2
+seguir
+dormir
+responder 1 3
+seguir
+dormir
+responder 1 1
+seguir
+dormir
+responder 1 2
+seguir
+dormir
+responder 1 3
+seguir
+dormir
+seguir
+dormir
+responder 1 1
+seguir
+responder 2 2
+responder 3 3
+dormir
+responder 1 1
+seguir
+seguir
+seguir
+dormir
+seguir
+responder 1 2
+seguir
+seguir
+seguir
+dormir
+seguir
+responder 1 3
+seguir
+dormir
+seguir
+responder 1 1
+dormir
+seguir
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+responder 1 2
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+seguir
+responder 1 3
+seguir
+dormir
+seguir
+dormir
+seguir
+responder 1 1
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+responder 1 2
+seguir
+dormir
+responder 1 3
+seguir
+dormir
+seguir
+seguir
+dormir
+responder 1 1
+seguir
+responder 2 2
+seguir
+dormir
+seguir
+dormir
+responder 1 3
+seguir
+responder 2 1
+seguir
+seguir
+dormir
+responder 1 2
+seguir
+seguir
+seguir
+dormir
+seguir
+responder 1 3
+seguir
+seguir
+dormir
+seguir
+responder 1 1
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+responder 1 2
+seguir
+responder 2 3
+seguir
+dormir
+seguir
+dormir
+responder 1 1
+seguir
+dormir
+responder 1 2
+seguir
+dormir
+seguir
+dormir
+seguir
+responder 1 3
+seguir
+dormir
+seguir
+seguir
+dormir
+responder 1 1
+seguir
+dormir
+responder 1 2
+seguir
+dormir
+responder 1 3
+seguir
+seguir
+seguir
+dormir
+responder 1 1
+seguir
+responder 2 2
+seguir
+dormir
+seguir
+dormir
+seguir
+seguir
+dormir
+seguir
+dormir
+responder 1 3
+seguir
+dormir
+responder 1 1
+seguir
+dormir
+seguir
+responder 1 2
+seguir
+dormir
+seguir
+dormir
+seguir
+responder 1 3
+dormir
+responder 1 1
+seguir
+dormir
+responder 1 2
+seguir
+seguir
+responder 2 3
+seguir
+dormir
+seguir
+dormir
+responder 1 1
+seguir
+responder 2 2
+responder 3 3
+dormir
+responder 1 1
+seguir
+responder 2 2
+dormir
+seguir
+seguir
+seguir
+dormir
+seguir
+responder 1 3
+seguir
+responder 2 1
+dormir
+seguir
+dormir
+responder 1 2
+seguir
+responder 2 3
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+seguir
+responder 2 1
+seguir
+dormir
+seguir
+responder 1 2
+seguir
+dormir
+seguir
+responder 1 3
+dormir
+seguir
+dormir
+responder 1 1
+seguir
+responder 2 2
+seguir
+responder 3 3
+dormir
+responder 1 1
+seguir
+dormir
+responder 1 2
+seguir
+seguir
+dormir
+seguir
+responder 1 3
+seguir
+dormir
+responder 1 1
+seguir
+dormir
+seguir
+responder 1 2
+seguir
+dormir
+seguir
+seguir
+responder 1 3
+seguir
+dormir
+seguir
+responder 1 1
+seguir
+dormir
+responder 1 2
+seguir
+dormir
+seguir
+responder 1 3
+dormir
+seguir
+dormir
+seguir
+dormir
+responder 1 1
+seguir
+dormir
+responder 1 2
+seguir
+dormir
+seguir
+dormir
+responder 1 3
+seguir
+dormir
+responder 1 1
+seguir
+dormir
+seguir
+responder 1 2
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+responder 1 3
+seguir
+dormir
+seguir
+seguir
+dormir
+seguir
+dormir
+responder 1 1
+seguir
+responder 2 2
+seguir
+dormir
+seguir
+responder 1 3
+seguir
+dormir
+responder 1 1
+seguir
+dormir
+responder 1 2
+seguir
+dormir
+responder 1 3
+seguir
+dormir
+responder 1 1
+seguir
+seguir
+dormir
+responder 1 2
+seguir
+dormir
+seguir
+dormir
+responder 1 3
+seguir
+dormir
+responder 1 1
+seguir
+dormir
+seguir
+dormir
+seguir
+responder 1 2
+dormir
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+responder 1 3
+seguir
+dormir
+seguir
+responder 1 1
+seguir
+dormir
+responder 1 2
+seguir
+dormir
+seguir
+responder 1 3
+dormir
+seguir
+responder 1 1
+dormir
+responder 1 2
+seguir
+responder 2 3
+seguir
+dormir
+responder 1 1
+seguir
+dormir
+seguir
+responder 1 2
+seguir
+dormir
+seguir
+responder 1 3
+dormir
+seguir
+dormir
+seguir
+responder 1 1
+seguir
+dormir
+responder 1 2
+seguir
+dormir
+seguir
+dormir
+seguir
+responder 1 3
+seguir
+dormir
+seguir
+responder 1 1
+dormir
+seguir
+responder 1 2
+seguir
+dormir
+seguir
+dormir
+responder 1 3
+seguir
+responder 2 1
+dormir
+seguir
+dormir
+responder 1 2
+seguir
+dormir
+seguir
+responder 1 3
+seguir
+dormir
+responder 1 1
+seguir
+responder 2 2
+seguir
+dormir
+seguir
+dormir
+responder 1 3
+seguir
+responder 2 1
+dormir
+responder 1 2
+seguir
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+responder 1 3
+seguir
+dormir
+seguir
+dormir
+seguir
+responder 1 1
+seguir
+dormir
+seguir
+dormir
+responder 1 2
+seguir
+dormir
+responder 1 3
+seguir
+dormir
+seguir
+dormir
+responder 1 1
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+responder 1 2
+seguir
+dormir
+seguir
+dormir
+responder 1 3
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+responder 1 1
+seguir
+dormir
+seguir
+seguir
+responder 1 2
+seguir
+dormir
+responder 1 3
+seguir
+dormir
+responder 1 1
+seguir
+dormir
+seguir
+dormir
+seguir
+responder 1 2
+seguir
+dormir
+responder 1 3
+seguir
+responder 2 1
+dormir
+responder 1 2
+seguir
+dormir
+seguir
+dormir
+seguir
+responder 1 3
+seguir
+dormir
+responder 1 1
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+responder 1 2
+seguir
+responder 2 3
+dormir
+seguir
+responder 1 1
+dormir
+responder 1 2
+seguir
+dormir
+seguir
+dormir
+responder 1 3
+seguir
+dormir
+seguir
+responder 1 1
+seguir
+dormir
+seguir
+dormir
+responder 1 2
+seguir
+dormir
+seguir
+responder 1 3
+dormir
+seguir
+dormir
+seguir
+responder 1 1
+dormir
+responder 1 2
+seguir
+dormir
+responder 1 3
+seguir
+dormir
+seguir
+dormir
+responder 1 1
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+seguir
+responder 1 2
+seguir
+dormir
+seguir
+responder 1 3
+seguir
+dormir
+responder 1 1
+seguir
+responder 2 2
+dormir
+seguir
+dormir
+responder 1 3
+seguir
+responder 2 1
+dormir
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+responder 1 2
+seguir
+dormir
+responder 1 3
+seguir
+dormir
+responder 1 1
+seguir
+dormir
+seguir
+seguir
+responder 1 2
+seguir
+dormir
+seguir
+responder 1 3
+dormir
+seguir
+dormir
+seguir
+responder 1 1
+seguir
+dormir
+responder 1 2
+seguir
+responder 2 3
+dormir
+seguir
+dormir
+responder 1 1
+seguir
+dormir
+responder 1 2
+seguir
+seguir
+dormir
+seguir
+seguir
+dormir
+seguir
+responder 1 3
+dormir
+seguir
+responder 1 1
+dormir
+seguir
+responder 1 2
+seguir
+dormir
+responder 1 3
+seguir
+dormir
+seguir
+responder 1 1
+dormir
+responder 1 2
+seguir
+dormir
+seguir
+dormir
+responder 1 3
+seguir
+dormir
+seguir
+seguir
+dormir
+seguir
+seguir
+dormir
+responder 1 1
+seguir
+dormir
+responder 1 2
+seguir
+dormir
+seguir
+dormir
+seguir
+responder 1 3
+dormir
+responder 1 1
+seguir
+responder 2 2
+dormir
+seguir
+dormir
+seguir
+seguir
+dormir
+responder 1 3
+seguir
+responder 2 1
+dormir
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+responder 1 2
+seguir
+responder 2 3
+seguir
+dormir
+responder 1 1
+seguir
+responder 2 2
+responder 3 3
+seguir
+dormir
+responder 1 1
+seguir
+seguir
+seguir
+responder 2 2
+seguir
+dormir
+responder 1 3
+seguir
+seguir
+seguir
+dormir
+seguir
+responder 1 1
+seguir
+responder 2 2
+dormir
+seguir
+seguir
+responder 2 3
+dormir
+responder 1 1
+seguir
+dormir
+seguir
+dormir
+seguir
+responder 1 2
+seguir
+dormir
+seguir
+responder 1 3
+seguir
+responder 2 1
+dormir
+responder 1 2
+seguir
+dormir
+responder 1 3
+seguir
+responder 2 1
+dormir
+seguir
+responder 1 2
+dormir
+seguir
+dormir
+seguir
+dormir
+responder 1 3
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+seguir
+responder 1 1
+dormir
+responder 1 2
+seguir
+dormir
+seguir
+dormir
+seguir
+responder 1 3
+dormir
+seguir
+dormir
+seguir
+dormir
+responder 1 1
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+seguir
+responder 1 2
+dormir
+responder 1 3
+seguir
+dormir
+responder 1 1
+seguir
+dormir
+seguir
+responder 1 2
+seguir
+dormir
+responder 1 3
+seguir
+responder 2 1
+dormir
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+responder 1 2
+seguir
+responder 2 3
+dormir
+seguir
+seguir
+dormir
+seguir
+dormir
+responder 1 1
+seguir
+responder 2 2
+dormir
+seguir
+responder 1 3
+dormir
+seguir
+seguir
+dormir
+responder 1 1
+seguir
+responder 2 2
+seguir
+dormir
+seguir
+responder 1 3
+dormir
+responder 1 1
+seguir
+responder 2 2
+dormir
+seguir
+seguir
+seguir
+dormir
+seguir
+dormir
+responder 1 3
+seguir
+dormir
+responder 1 1
+seguir
+dormir
+seguir
+dormir
+seguir
+responder 1 2
+seguir
+responder 2 3
+dormir
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+responder 1 1
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+responder 1 2
+seguir
+dormir
+responder 1 3
+seguir
+dormir
+seguir
+responder 1 1
+dormir
+seguir
+dormir
+seguir
+dormir
+responder 1 2
+seguir
+dormir
+responder 1 3
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+seguir
+responder 1 1
+seguir
+dormir
+seguir
+dormir
+responder 1 2
+seguir
+dormir
+responder 1 3
+seguir
+dormir
+responder 1 1
+seguir
+dormir
+seguir
+dormir
+responder 1 2
+seguir
+dormir
+responder 1 3
+seguir
+dormir
+responder 1 1
+seguir
+seguir
+dormir
+seguir
+responder 1 2
+seguir
+dormir
+responder 1 3
+seguir
+dormir
+responder 1 1
+seguir
+dormir
+seguir
+responder 1 2
+seguir
+responder 2 3
+dormir
+responder 1 1
+seguir
+seguir
+dormir
+seguir
+responder 1 2
+dormir
+responder 1 3
+seguir
+responder 2 1
+dormir
+responder 1 2
+seguir
+dormir
+responder 1 3
+seguir
+dormir
+responder 1 1
+seguir
+dormir
+responder 1 2
+seguir
+dormir
+responder 1 3
+seguir
+responder 2 1
+dormir
+responder 1 2
+seguir
+dormir
+responder 1 3
+seguir
+responder 2 1
+dormir
+responder 1 2
+seguir
+dormir
+responder 1 3
+seguir
+dormir
+responder 1 1
+seguir
+dormir
+seguir
+dormir
+seguir
+responder 1 2
+dormir
+seguir
+dormir
+responder 1 3
+seguir
+responder 2 1
+dormir
+responder 1 2
+seguir
+dormir
+seguir
+dormir
+responder 1 3
+seguir
+responder 2 1
+dormir
+seguir
+dormir
+responder 1 2
+seguir
+responder 2 3
+seguir
+dormir
+seguir
+dormir
+seguir
+responder 1 1
+dormir
+seguir
+responder 1 2
+seguir
+dormir
+responder 1 3
+seguir
+dormir
+seguir
+responder 1 1
+seguir
+responder 2 2
+dormir
+seguir
+responder 1 3
+dormir
+seguir
+dormir
+responder 1 1
+seguir
+dormir
+seguir
+responder 1 2
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+responder 1 3
+seguir
+responder 2 1
+dormir
+seguir
+dormir
+seguir
+dormir
+responder 1 2
+seguir
+responder 2 3
+dormir
+seguir
+dormir
+responder 1 1
+seguir
+dormir
+seguir
+dormir
+responder 1 2
+seguir
+dormir
+seguir
+seguir
+dormir
+responder 1 3
+seguir
+seguir
+dormir
+seguir
+responder 1 1
+seguir
+responder 2 2
+dormir
+seguir
+dormir
+seguir
+responder 1 3
+seguir
+dormir
+seguir
+responder 1 1
+dormir
+responder 1 2
+seguir
+dormir
+seguir
+dormir
+seguir
+responder 1 3
+dormir
+seguir
+responder 1 1
+dormir
+responder 1 2
+seguir
+dormir
+seguir
+responder 1 3
+seguir
+dormir
+seguir
+responder 1 1
+dormir
+seguir
+dormir
+responder 1 2
+seguir
+dormir
+seguir
+dormir
+seguir
+responder 1 3
+seguir
+dormir
+seguir
+responder 1 1
+dormir
+seguir
+responder 1 2
+seguir
+dormir
+responder 1 3
+seguir
+dormir
+responder 1 1
+seguir
+dormir
+responder 1 2
+seguir
+seguir
+seguir
+dormir
+responder 1 3
+seguir
+dormir
+responder 1 1
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+responder 1 2
+seguir
+dormir
+responder 1 3
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+seguir
+responder 1 1
+dormir
+seguir
+dormir
+seguir
+dormir
+responder 1 2
+seguir
+dormir
+responder 1 3
+seguir
+dormir
+seguir
+dormir
+responder 1 1
+seguir
+dormir
+seguir
+dormir
+responder 1 2
+seguir
+dormir
+seguir
+responder 1 3
+seguir
+dormir
+seguir
+seguir
+dormir
+responder 1 1
+seguir
+dormir
+responder 1 2
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+responder 1 3
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+responder 1 1
+seguir
+dormir
+responder 1 2
+seguir
+dormir
+seguir
+responder 1 3
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+responder 1 1
+seguir
+dormir
+seguir
+dormir
+seguir
+responder 1 2
+seguir
+dormir
+responder 1 3
+seguir
+seguir
+responder 2 1
+dormir
+seguir
+responder 1 2
+seguir
+dormir
+seguir
+dormir
+responder 1 3
+seguir
+responder 2 1
+dormir
+seguir
+dormir
+seguir
+dormir
+seguir
+responder 1 2
+dormir
+seguir
+responder 1 3
+seguir
+dormir
+seguir
+dormir
+responder 1 1
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+responder 1 2
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+responder 1 3
+seguir
+dormir
+seguir
+dormir
+seguir
+responder 1 1
+seguir
+dormir
+responder 1 2
+seguir
+responder 2 3
+dormir
+responder 1 1
+seguir
+dormir
+seguir
+responder 1 2
+dormir
+seguir
+responder 1 3
+seguir
+dormir
+responder 1 1
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+responder 1 2
+seguir
+dormir
+responder 1 3
+seguir
+dormir
+responder 1 1
+seguir
+dormir
+seguir
+responder 1 2
+dormir
+seguir
+dormir
+seguir
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+responder 1 3
+seguir
+dormir
+seguir
+responder 1 1
+seguir
+dormir
+seguir
+seguir
+responder 1 2
+seguir
+dormir
+responder 1 3
+seguir
+responder 2 1
+seguir
+dormir
+seguir
+responder 1 2
+seguir
+responder 2 3
+dormir
+seguir
+responder 1 1
+seguir
+dormir
+seguir
+responder 1 2
+seguir
+dormir
+responder 1 3
+seguir
+dormir
+seguir
+dormir
+seguir
+dormir
+responder 1 1
+seguir
+dormir
+seguir
+responder 2 2
+dormir
+responder 1 3
+seguir
+dormir
+responder 1 1
+seguir
+dormir
+responder 1 2
+seguir
+dormir
+responder 1 3
+seguir
+dormir
+seguir
+responder 1 1
+seguir
+dormir
+responder 1 2
+seguir
+responder 2 3
+seguir
+seguir
+dormir
+responder 1 1
+seguir
+dormir
+seguir
+responder 1 2
+seguir
+dormir
+seguir
+responder 1 3
+seguir
+seguir
+dormir
+responder 1 1
+seguir
+responder 2 2
+dormir
+responder 1 3
+seguir
+dormir
+seguir
+dormir
+seguir
+responder 1 1
+seguir
+dormir
+seguir
+responder 1 2
+dormir
+seguir
+responder 1 3
+dormir
+seguir
+dormir
+seguir
+responder 1 1
+dormir
+seguir
+dormir
+seguir
+seguir
+dormir
+seguir
+dormir
+seguir
+responder 1 2
+seguir
+dormir
+seguir
+dormir
+seguir
+responder 1 3
+seguir
+dormir
+seguir
+responder 1 1
+seguir
+dormir
+responder 1 2
+seguir
+dormir
+responder 1 3
+seguir
+dormir
+seguir
+responder 1 1
+seguir
+dormir
+responder 1 2
+seguir
+dormir
+responder 1 3
+seguir
+seguir
+dormir
+seguir
+dormir
+responder 1 1
+sabes
+fin

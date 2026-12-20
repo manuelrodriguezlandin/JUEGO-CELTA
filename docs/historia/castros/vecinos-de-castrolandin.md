@@ -22,7 +22,7 @@ Distancias y rumbos: cálculo propio desde la croa de Castrolandín con las coor
 |---|---|---|---|---|---|---|---|---|
 | **Alto do Castro** (Laxos, Cuntis) | «el castro viejo» (ya en la guía) | 0,8 km SSE | 15 min | Un arroyo de unos 7 km² a mitad de camino; nada alto | 272 m (más alto que Castrolandín) | 60–70 en el apogeo (Parcero 2000: 92) | **Sí**, fase 2 (ss. IV–III a. C.) [CONSENSO] | Ficha propia. **Sigue persona a persona** |
 | **Meira, «O Castelo»** (Cuntis) | «los de abajo» | 2,1 km SSO (210°) | 35–40 min | Ladera abajo hacia la villa y el valle del río; nada alto | 199 m (el más bajo) | 30–50 (rango 20–60) [RECONSTRUCCIÓN] | [RECONSTRUCCIÓN] probable | Ayán coord. 2002: 50–57 |
-| **Xinzo** (Cuntis) | «los de más allá del castro viejo» | 2,3 km S (178°) | 40–45 min | El arroyo del sur (unos 7 km²) y luego subida; Alto do Castro queda en medio | 305 m | 20–40 («pequeño»; rango 15–50) [RECONSTRUCCIÓN] | [RECONSTRUCCIÓN] probable | Ayán coord. 2002: 50–57 |
+| **Xinzo** (Cuntis) | «los de la otra ladera» | 2,3 km S (178°) | 40–45 min | El arroyo del sur (unos 7 km²) y luego subida; Alto do Castro queda en medio | 305 m | 20–40 («pequeño»; rango 15–50) [RECONSTRUCCIÓN] | [RECONSTRUCCIÓN] probable | Ayán coord. 2002: 50–57 |
 | **Montesandeu** (Cuntis) | «los del otro lado del río» | 3,3 km NO (306°) | 1 h | Un río de unos 26 km² a 1,5 km (por posición, el Gallo [SIN VERIFICAR]), a 162 m; luego subida a 300 m | 333 m | 20–40 («pequeño»; rango 15–50) [RECONSTRUCCIÓN] | [RECONSTRUCCIÓN] | Ayán coord. 2002: 50–57 |
 | **Castroloureiro o A Aurela** (Cuntis) | «los del paso» | 4,5 km NNE (21°) | 1 h 15–1 h 30 | Lomas de unos 300 m y arroyos pequeños (menos de 5 km²); ningún río | 334 m | 50–90 («sen dúbida o máis grande»; rango 40–120) [RECONSTRUCCIÓN] | [RECONSTRUCCIÓN] | Ayán coord. 2002: 50–57 |
 | **Castrovite** (castro de Santa Mariña, Orazo, A Estrada) | «los de más allá del monte» | **unos 21 km ENE** (rumbo 55–58°) | 6–7 h | La sierra de cerca de 500 m al NE de Cuntis (km 2–5), un valle a unos 190 m al este de A Estrada (km 10–11) y tierras altas de 300–450 m | unos 400 m (divulgativa); 465 m el punto más alto a menos de 1 km del lugar (GLO-90) | 40–80 [RECONSTRUCCIÓN]; ningún dato | **Hierro II [CONSENSO]**; justo el 300 a. C., [RECONSTRUCCIÓN] probable | Parcero 2000: 90, tabla I; Nión-Álvarez 2022: 493; IGN (NGBE) |
@@ -89,7 +89,7 @@ Coherente con `monte.md` §3.6: el fuego puede llegar a Alto do Castro, Meira y 
 - **Qué los separa:** nada alto; desde Castrolandín se baja hacia la villa y el valle. En el Nomenclátor del IGN hay un punto llamado **«Os Pasos de Meira»**, de tipo hidrónimo; *pasos* suele nombrar pasaderas de piedra en un río, pero es un nombre de hoy y no dice nada del Hierro **[SIN VERIFICAR]** que corresponda a un paso antiguo.
 - **Nombre en boca de la gente:** «los de abajo». Encaja con el relieve: Meira está a 199 m y Castrolandín a unos 245 m. **Nunca** «los de abajo» para Alto do Castro, que está más alto (272 m).
 
-### 3.4 Xinzo (Cuntis): «los de más allá del castro viejo»
+### 3.4 Xinzo (Cuntis): «los de la otra ladera»
 
 - **[CONSENSO]** Castro catalogado, pequeño, a 305 m, con **antecastro** al sur, cerámica de superficie y algún molino circular (Ayán coord. 2002: 50–57) *(leído)*.
 - **[SIN VERIFICAR]** Sin excavar ni fechar.
@@ -127,7 +127,7 @@ Gente sin parentesco o casi, a más de una mañana de camino, con la que no hay 
 
 1. **Vecinos simplificados:** Meira, Xinzo, Montesandeu y Castroloureiro como vecinos cercanos; Castrovite como vecino lejano (bodas muy raras, sin lindes, sin fuego, incursión de dos días); Sebil como ruina visible (u opcional). Alto do Castro, persona a persona.
 2. **En el mapa y en el códice,** los nombres de hoy, cada uno con «no excavado ni fechado; que estuviera habitado hacia el 300 a. C. es una reconstrucción», salvo Alto do Castro y Castrovite.
-3. **En boca de la gente:** «los de abajo», «los de más allá del castro viejo», «los del otro lado del río», «los del paso», «los de más allá del monte»; y para los de fuera, «los de la costa», «los del norte», «los del sur», «los del monte». Añadido a la guía de habla §4.5.
+3. **En boca de la gente:** «los de abajo», «los de la otra ladera», «los del otro lado del río», «los del paso», «los de más allá del monte»; y para los de fuera, «los de la costa», «los del norte», «los del sur», «los del monte». Añadido a la guía de habla §4.5.
 4. **El fuego escapado** solo puede llegar a Alto do Castro, Meira y Xinzo; a Montesandeu solo cruzando el río (muy raro), y nunca a Castrovite.
 5. **Distancias para los viajes:** las de la tabla de §2; para Castrovite, un día de ida.
 

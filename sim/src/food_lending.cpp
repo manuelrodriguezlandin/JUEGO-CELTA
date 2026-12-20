@@ -104,6 +104,7 @@ void FoodSystem::lend_week(World& world, CastroFood& castro, const std::vector<s
     std::vector<std::int64_t> margin(n, 0);
     const std::int64_t to_harvest = next_harvest_day(world, today) - today;
     const std::int32_t min_days = larder_ != nullptr ? larder_->params.min_food_days : 14;
+    const Fixed hysteresis = larder_ != nullptr ? larder_->params.hysteresis : Fixed::lit(0.05);
     const Fixed food_margin = larder_ != nullptr ? larder_->params.food_margin : Fixed::lit(0.25);
     const std::optional<std::array<std::int64_t, 3>> n106 = norm_in_force(order_kind::kHarvestStore, sid, today);
     const std::int64_t reserve_weeks = n106 ? (*n106)[0] : 0;
@@ -174,7 +175,8 @@ void FoodSystem::lend_week(World& world, CastroFood& castro, const std::vector<s
         // What the borrower can give back without going below its lo justo.
         const std::int64_t can = std::min(house[b].food + house[b].acorns - just[b], store_of(b));
         if (can > 0) {
-            d.could = true;
+            // P1235: «could pay back» is being able to give it all back.
+            if (can >= d.left) d.could = true;
             bool defers = false;
             if (assembly_ != nullptr && assembly_->generosity_of(world, assembly_->head_of(world, groups[b], today)) < Fixed::zero()) {
                 defers = world.stream(lend_key(kPurposeRepay, d.id, static_cast<std::uint64_t>(today))).chance(p.jealous_defers);
@@ -216,10 +218,13 @@ void FoodSystem::lend_week(World& world, CastroFood& castro, const std::vector<s
     for (std::size_t g = 0; g < n; ++g) {
         const std::int64_t need = house[g].need_day;
         if (need <= 0) continue;
-        // Short of weeks and red as E1 counts it (below lo justo): the same
-        // rule as the repayment, so that a loan is not given back at once.
+        // P1248: a house asks whenever it is red as E1 counts it (below lo
+        // justo), whatever weeks it has left: the same line as the repayment.
         const std::int64_t free = house[g].food + house[g].acorns;
-        if (free * 10 >= static_cast<std::int64_t>(p.ask_weeks) * 70 * need || free >= just[g]) continue;
+        if (free >= just[g]) {
+            std::erase(told_, ids[g]);  // P1251: out of the red, the line is rearmed
+            continue;
+        }
         std::int64_t owed = 0;
         bool overdue_any = false;
         for (const Debt& d : debts_) {
@@ -236,6 +241,13 @@ void FoodSystem::lend_week(World& world, CastroFood& castro, const std::vector<s
             const std::int64_t age = People::age_years(all[id - 1], today);
             works = works || (age >= work_age && age < 60);
         }
+        // P1233: what a house can give: grade 1 above lo justo x (1 + histeresis),
+        // grade 2 above its margin; never the acorns, grain and beans only.
+        const auto spare_of = [&](std::size_t d, std::uint8_t grade) {
+            const std::int64_t line = grade == 1 ? just[d] + food_classes::mul_div(just[d], hysteresis.raw(), std::int64_t{1} << Fixed::kFracBits)
+                                                 : margin[d];
+            return std::min(house[d].food - line, store_of(d));
+        };
         // The kin, grade 1 first and, within each grade, the one with most to spare.
         struct Candidate {
             std::size_t g;
@@ -243,12 +255,33 @@ void FoodSystem::lend_week(World& world, CastroFood& castro, const std::vector<s
             std::int64_t spare;
         };
         std::vector<Candidate> kin;
+        bool any_kin = false;
         for (std::size_t d = 0; d < n; ++d) {
             if (d == g) continue;
             const std::uint8_t grade = house_bond(world, groups[g], groups[d]);
             if (grade == 0) continue;
-            kin.push_back(Candidate{d, grade, std::min(house[d].food - margin[d], store_of(d))});
+            // P1236: only the kin with something above their line is asked.
+            const std::int64_t spare = spare_of(d, grade);
+            if (spare > 0) kin.push_back(Candidate{d, grade, spare});
+            else any_kin = true;
         }
+        // P1251: «pidió y nadie le dio», once per streak of red (the counters stay weekly).
+        const auto nobody_gave = [&]() {
+            if (std::find(told_.begin(), told_.end(), ids[g]) != told_.end()) return;
+            told_.push_back(ids[g]);
+            std::sort(told_.begin(), told_.end());
+            world.record_event(event_kind::kLoanRefused, 0, ids[g], loan_value::pack(want, loan_value::kNoSpare));
+        };
+        if (kin.empty()) {
+            // P1236: «nadie de los suyos tenía», told apart (not a refusal).
+            if (any_kin) {
+                ++lending_stats_.none_could;
+                nobody_gave();
+            }
+            continue;
+        }
+        ++lending_stats_.requests;
+        const std::int64_t want_before = want;
         std::sort(kin.begin(), kin.end(), [](const Candidate& x, const Candidate& y) {
             if (x.grade != y.grade) return x.grade < y.grade;
             if (x.spare != y.spare) return x.spare > y.spare;
@@ -267,7 +300,7 @@ void FoodSystem::lend_week(World& world, CastroFood& castro, const std::vector<s
                 world.record_event(event_kind::kLoanRefused, ids[c.g], ids[g], loan_value::pack(want, loan_value::kOverdueHere));
                 continue;
             }
-            const std::int64_t spare = std::min(house[c.g].food - margin[c.g], store_of(c.g));
+            const std::int64_t spare = spare_of(c.g, c.grade);
             if (spare <= 0) {
                 world.record_event(event_kind::kLoanRefused, ids[c.g], ids[g], loan_value::pack(want, loan_value::kNoSpare));
                 continue;
@@ -279,6 +312,7 @@ void FoodSystem::lend_week(World& world, CastroFood& castro, const std::vector<s
             }
             if (overdue_any) yes = yes * p.yes_overdue;
             if (!rng.chance(std::min(yes, Fixed::one()))) {
+                ++lending_stats_.said_no;
                 world.record_event(event_kind::kLoanRefused, ids[c.g], ids[g], loan_value::pack(want, loan_value::kSaidNo));
                 continue;
             }
@@ -301,6 +335,8 @@ void FoodSystem::lend_week(World& world, CastroFood& castro, const std::vector<s
                 debts_.push_back(std::move(debt));
             }
         }
+        if (want < want_before) ++lending_stats_.served;
+        else nobody_gave();
     }
 }
 
