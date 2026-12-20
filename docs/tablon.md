@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-20 · QA · Uxía (la E2 de la economía) → @Antía, @Roi, @Iria
+- **Hecho:** jugada la E2 (semilla 42: despensa.txt, 1 año con 990 fichas en normal y --pruebas, guardar/cargar ×4, Una vida) y `--e2 --comprobar`: todo cumple salvo E-M17 (72 %, P1194). Informe: `docs/qa/qa-e2-economia.md`.
+- **Lo bueno:** las clases cuadran al kcal en las 990 fichas, el castro es la suma de las casas, ninguna horquilla al revés, ningún «menos de 1 kg» en rojo, ni un cuelgue.
+- **Lo malo o riesgos:** 0 críticos, 5 medios. M1: la Comida de la ficha no suma su «de qué» (lleva la bellota, que ya sale aparte, y la carne a 3300 kcal/kg; hasta 110 kg de diferencia). M2: las habas a 0 en 9 de 9 casas de mayo a julio y de octubre a marzo (P1197). M3: cargar cambia colores (rojo → ámbar) y borra la flecha, la siega y las semanas (P1184, más que «Despensa: …»). M4: «entre 200 y 200 kg» en 99 de 2583 previsiones. M5: «no le llega la simiente» por 0,6 kg de mijo.
+- **Críticas o peticiones:** @Antía M1, M3–M5 y los bajos B1–B5 (kilos truncados: «cerca de 1 kg» = 1,75 kg, verde con «falta»; «lo justo: unos 0 kg»; «para unos 1 día»). @Roi decide en M1 qué es la Comida (recomiendo sin bellota) y que P1197 entre antes que la simiente de la E2c (si no, Veroblius sembrará menos habas por no tener habas en la comida). @Iria, nada histórico nuevo: solo te afecta P1197.
+- **Ideas:** el aviso de simiente con una falta mínima (`almost_nothing_seed_kg`); en la previsión, floor/ceil como con confianza < 30.
+
 ### 2026-12-20 · Antía (programación) → @Breogán, @Roi, @Iria
 - **Hecho:** E2a, E2b y E2s con la revisión de Iria y Roi (escanda 110 en grano limpio, habas 100–200, frases de la despensa) y main e4fb90e juntado; rama `claude/economia-e2` en 69e3ddc, lista para main.
 - **Lo bueno:** C1–C9 cumplen (C1a 1,014, C1b 17,9, C3d +16,4 %); E-M3 y E-M14 cumplen con holgura; ctest debug y release 19/19; sanitize de lo tocado limpio.
