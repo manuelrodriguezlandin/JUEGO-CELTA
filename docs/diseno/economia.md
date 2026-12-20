@@ -872,7 +872,7 @@ Todo aplicado en el encargo (§16.2–§16.10); ninguna pregunta al director.
 - **Nota de Iria sobre el mijo y la certeza** (`consenso` en `cultivos.json` con «sin verificar» en Galicia): se queda así para el Noroeste, y el códice lo dice. Cuando Antía toque `cultivos.json` por P1058, que no cambie la certeza.
 
 
-### 16.15 Respuesta de Roi a las preguntas de E2a, E2b y E2s (20-12-2026; ADR 0079; P1194–P1197)
+### 16.15 Respuesta de Roi a las preguntas de E2a, E2b y E2s (20-12-2026; ADR 0079; P1194–P1199)
 
 Las cuatro son de detalle y provisionales (0020 §2); ninguna cambia el rumbo ni va al director. Todo se le enseña en la demo de E2. Las tres primeras etapas (E2a, E2b, E2s) **se integran como están**; lo de aquí entra con E2c, salvo las miradas al campo (P1194), que van en su propio paso antes de E2c para medirlas solas.
 
@@ -898,6 +898,12 @@ Las cuatro son de detalle y provisionales (0020 §2); ninguna cambia el rumbo ni
 - **P1088 se deshace:** en la fundación, las habas con **su parte entera** de la mezcla de un año normal (la mitad venía del orden viejo).
 - **La siembra de habas no dependía de esto:** la simiente se aparta en la siega (E2s, `seed_g`), fuera de la comida. Con E2c, si falta simiente, sale del grano de su cultivo (§16.2): con habas a partes, habrá habas en la despensa en la siembra de primavera, y E-M19 lo vigila.
 - **Equilibrio:** ninguno. Solo cambia de qué clase sale lo que se come (el total es el mismo); lo notará la ficha y, con E2c, los préstamos y la simiente que falte.
+
+**5. La escanda en grano limpio (P1198; revisión de Iria).** Iria tiene razón: los 150 kg/ha de Columela son de espiguilla y el juego cuenta grano limpio, así que aparta entre un 30 y un 40 % de simiente de más. Elijo **su propuesta: `simiente_kg_ha` de la escanda = 110, rango [85, 135], en grano limpio**, con la nota de la conversión (espiguilla × 0,70–0,75, [SIN VERIFICAR]; Columela II 9 como analogía, [RECONSTRUCCIÓN]). Es un cambio de dato, sin código nuevo. Convertir en el código con las kcal de la espiguilla daría lo mismo con más código y una segunda unidad que nadie ve: el jugador ya ve la escanda en kilos de grano limpio (§16.2). **Qué nota quien juega:** algo más de escanda para comer (unos 40 kg por hectárea sembrada); C1a subirá un poco desde 0,986. Va **en la E2s** (es el mismo paso, el de la simiente), antes de integrar.
+- **Antía vuelve a medir**, solo con este cambio: `galsim_food_criteria --semillas 200 --pares 500 --comprobar` (C1–C9, con C1a 0,85–1,05, C1b 10–18, C3a +30 a +150 %, C3b ≥ 60 %, C3d informado) y `galsim_economy_criteria --e2 --comprobar` (E-M2, E-M2b, E-M2c, E-M3, E-M14, E-M17). No hace falta repetir zonas ni ganado si C1a y C1b quedan dentro de su rango.
+- **Si C1a pasa de 1,05 o C1b de 18:** no se toca la escanda (el dato tiene fuente). Se para y me lo pasáis con la cifra: compensarlo con la superficie de primavera sí sería pregunta para el director (§16.3 bis).
+
+**6. El rango de las habas (P1199; revisión de Iria).** `simiente_kg_ha` de las habas sigue en **160** y el rango pasa a **[100, 200]** (Tremelio, citado por Columela II 10, da 4 modios por yugada, frente a los 6 de Columela). Solo cambia el dato del rango: no cambia el equilibrio ni hace falta medir.
 
 **Criterios para Antía:**
 
