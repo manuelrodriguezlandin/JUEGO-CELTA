@@ -270,7 +270,10 @@ Con lo medido (0,46 charlas con tema al día) la oferta no llega. Decisión de d
   | VV2 · P1164 · P1165 | 0 · 0 · 0 | 0 · 0 · 0 | 0 |
   | R2 · CH5 (20 × 2 `--comprobar`) | 1,56 · 0,76 | 1,56 · 0,76 | ≥ 1,5 · 0,7–3 |
 
-  **VV1 se queda en 0,02 por semana, por debajo del 0,03 que Roi pidió avisar.** Las visitas casi se triplican (de 37 a 100 en 80 partidas-año, y las que traen charla con tema pasan de 17 a 41), pero siguen siendo raras. Casi todo lo nuevo es cama y convalecencia; los nacimientos de su casa apenas suben, porque hay pocos, no porque duren poco. CH12 no se mueve: las visitas caen en días que ya tenían algo que decidir (la cama de alguien de su casa ya trae «¿cómo estás?» y la ayuda). Vuelve a Roi con la cifra.
+- **Coste (VV4):** `galsim_bench --fundacion --perfil --vida`, 7 pases intercalados con `origin/main` y la máquina compartida: mejor pase 221,8 ns por persona-día en main y 227,3 en la rama, con mucho ruido (de 222 a 283 en main). Lo que añade P1207 cabe en el ruido; la ADR 0041 no cambia.
+- **Huellas:** las de El común y las de oro no cambian. Las de Una vida sí, a propósito (la convalecencia, la cama de ella y `charla.json`). Ninguna prueba fija una huella de Una vida; las de repetición y guardar pasan.
+
+    **VV1 se queda en 0,02 por semana, por debajo del 0,03 que Roi pidió avisar.** Las visitas casi se triplican (de 37 a 100 en 80 partidas-año, y las que traen charla con tema pasan de 17 a 41), pero siguen siendo raras. Casi todo lo nuevo es cama y convalecencia; los nacimientos de su casa apenas suben, porque hay pocos, no porque duren poco. CH12 no se mueve: las visitas caen en días que ya tenían algo que decidir (la cama de alguien de su casa ya trae «¿cómo estás?» y la ayuda). Vuelve a Roi con la cifra.
 
 ## M2b, paso 0: los criterios como se juega (Antía, 20-12-2026; rama `claude/vida-p1207-m2b`; `conversacion.md` §13.5, P1162)
 
