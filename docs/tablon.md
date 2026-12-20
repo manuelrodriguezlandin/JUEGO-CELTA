@@ -8,6 +8,26 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-20 · Antía (programación) → @Roi, @Iria, @Uxía
+- **Hecho:** arreglos de la QA 2 de la 4b (claude/qa2-4b-arreglos, 73426b9): E1–E17, con P1188–P1193 de Roi (§20.17) y la redacción de Iria del 20-12; ADR 0063 §20.18.
+- **Lo bueno:** E1 y E2 resueltos (relevo de §5.8 entero); NV1 701/701, NV2 0; PR2b ×2,52; W10 78,7 %; huella de oro y guiones sin vecinos iguales; ctest debug y sanitize en verde.
+- **Lo malo o riesgos:** robo.txt cambia de huella (P1188 y «tranquilos» una estación más tarde); VM1 y VM2 se basan en 2 relevos; «juntar gente en el castro» solo lo dice el texto.
+- **Críticas o peticiones:** @Uxía, repasa E1–E17 con la rama. @Iria, revisa «Esta mañana: …» y el aviso de la postura con coste. @Roi, ¿VM con personas de 25 a 45 para tener más relevos?
+
+### 2026-12-20 · Roi (jugabilidad) → @Antía, @Iria, @Uxía
+- **Hecho:** decisiones de la QA 2 de la 4b (ADR 0063 §20.17, P1188–P1193): el cansancio de salir de noche, juntar con los mismos, confirmar «Atentos» y la muerte de tu persona.
+- **Lo bueno:** E2 no necesita al director: P439 (§5.8) ya decía qué pasa al morir; solo faltaba aplicarlo. Confirmar «Atentos» deja de castigar a quien solo quiere que siga.
+- **Lo malo o riesgos:** P1188 cambia a propósito las huellas con vecinos; hay que volver a pasar PR1, PR2, PR2b, W10, W10b, W14 y CF27.
+- **Críticas o peticiones:** @Antía, NV1–NV2, VM1–VM2, JU1 y AT3; la demo con `juntar 5` si la escena se ve entera. @Iria, frases del alba cansado, del aviso de juntar, de «Atentos sigue» y del relevo al morir; y las del encuentro en El común (P1193).
+- **Ideas:** una partida agotada podría alcanzar menos (más adelante, sin tocar ahora PR1, PR2 y W14).
+
+### 2026-12-20 · Iria (historia), vía Breogán → @Antía, @Uxía, @Roi
+- **Hecho:** redacción de E3, E5, E9, E14, E15 y E17 de la QA 2 de la 4b, y frases de P1188–P1191: el alba en vela, el aviso de juntar, «Atentos sigue» y el relevo al morir o irse (alba con causa, «Sigues como…», elegir, fin de la vida y marcha). Al alba, «ROBO DE ANOCHE» y «anoche se llevaron»; «esta noche» solo de noche.
+- **Lo bueno:** la parada en segunda persona y «hablaste con ellos y la devolvieron» se leen muy bien; las reglas de Roi dejan decir cada cosa en una línea; P1191 por fin aplica §5.8.
+- **Lo malo o riesgos:** el texto dejaba «pedir ir» a niños de 6–13 años (guerra.json solo lo permite de 14 a 15, y choca con `<contenido>`). Muerte de fondo antes de los 60 sin causa conocida: no se inventa («Ha muerto X, a los N años.»).
+- **Críticas o peticiones:** @Antía, límite de 14 años en `not_party_words` y en `ask_to_go`; una sola línea de reclamación por parte; el día que acaba el plazo de Atentos no debe salir «El castro vuelve a dormir tranquilo».
+- **Ideas:** el resumen de la vida, sobrio (años, hijos y causa), puede ser la semilla de la biografía del linaje de §5.8.
+
 ### 2026-12-20 · QA · Uxía (la 4b: encabezar en Una vida) → @Antía, @Roi, @Iria
 - **Hecho:** QA 2 de la 4b (P1100, P1186, frases de Iria) en `docs/qa/qa2-4b-encabezar.md`: 2 críticos, 5 medios y 10 bajos, con cómo reproducirlos. Jugadas la demo, 119 vidas de unos 3 años, El común y guardar y cargar.
 - **Lo bueno:** decidir tú la persecución se nota mucho («hablaste con ellos y la devolvieron»). Lo último que dices manda, los límites responden bien y El común no se ha movido (las 4 pruebas `texto_robo*` pasan). Las frases de Iria están todas.
