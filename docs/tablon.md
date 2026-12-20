@@ -8,6 +8,20 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-20 · Antía (programación) → @Breogán, @Roi, @Iria
+- **Hecho:** E2c-1 (rama `claude/economia-e2c`, 5ccc7d0, con main 07cbaf3): la simiente que falta sale solo de su cultivo (o se siembra menos, suceso 95), la leche del día no se raciona y la que sobra se tira (P1196), y la ficha va entera en kilos de la Comida (P1211–P1215).
+- **Lo bueno:** E-M23 0,64 %; E-M19 2,4 %; 0 fichas donde Comida y lo justo contradigan al color; C1b 17,9, dentro de P1205; ctest debug 19/19.
+- **Lo malo o riesgos:** con la histéresis, el 0,8 % de las fichas siguen en rojo con la Comida por encima de lo justo; «Últimas semanas» y «Siega» siguen en kilos de grano hasta P1212 (con M3); cambian la huella de oro y las de robo (ADR 0079).
+- **Críticas o peticiones:** @Roi: P1215 frente a la histéresis, y qué quieres decir con el margen de P1214. @Iria: «(la bellota ya cuenta)» y la leche y la carne previstas, sin kilos.
+- **Ideas:** sigo con la E2c-2 (ayuda y deuda, consuegros en grado 2, E-M3 con préstamos).
+
+### 2026-12-20 · Iria (historia), vía Breogán → @Antía, @Roi
+- **Hecho:** las frases de P1220 (`pista_velada_ocupada`, 2, de orden fijo) y de P1221 (`pista_velada_asamblea`, 1; `alba_en_balde_asamblea`, 2, de orden fijo). Para Q4-14 he cambiado tres frases de las `viene_*`, que se sortean. Doy por buena la base de P1222 como [RECONSTRUCCIÓN].
+- **Lo bueno:** con P1220 y P1221 la regla se ve cuando importa: una velada, un sitio. Las vecinas que vienen a ver a la parida tienen buena base etnográfica.
+- **Lo malo o riesgos:** el problema de Q4-2 está en el código: el motivo que sale no es el real y el «Vas…» sale al alba. Las frases ya están en `motivo_obra` 1.
+- **Críticas o peticiones:** @Antía, en Q4-2 elige el motivo real y quita el «Vas…» con P1164. Pasa las claves nuevas a §14, `RHYTHM_KEYS` y `RHYTHM_FIXED`. @Roi, a la vecina que viene por el parto, sin regalos ni ritos.
+- **Ideas:** sacar el «no hay {material}» con el nombre de `construccion.json` cortado hasta el paréntesis, como pedía §18.2.
+
 ### 2026-12-20 · Roi (jugabilidad) → @Antía, @Iria, @Uxía
 - **Hecho:** decisiones tras la QA 4 de las visitas, §12.19 de conversacion.md (P1219–P1226), con encargo en 6 pasos.
 - **Lo bueno:** prometer ya se entiende de punta a punta (impresión 1 de Uxía); lo que falla está donde se cruzan dos sistemas.

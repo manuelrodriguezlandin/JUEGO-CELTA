@@ -19,7 +19,9 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 - **QA 3 de las visitas, en main:** en balde al alba con su motivo, el corte antes de salir, la visita rota y la visita que viene (P1175, aún rara: VV3 no llega). Roi amplió los motivos (convalecencia y puerperio, P1207) e Iria escribió la noticia de la muerte de una criatura cuando quien la lee es de su familia («tu pequeña»).
 - **Arreglos de la QA de la E2, en main:** habas en la comida todo el año (6 % de lo comido, dentro del rango de Iria), la Comida suma lo que se ve, ninguna horquilla «entre N y N» ni avisos de simiente por gramos. M3 (la memoria de la despensa al guardar) va aparte, con la partida del texto en versión 4.
 - **P1207–P1210, en main:** la persona que llevas, en cama, ya recibe visitas (no contaba: era un fallo); las visitas que vienen casi se triplican sin llenar de más los días. Iria escribió cómo te hablan a ti cuando vienen a verte. M2b, solo el paso 0.
-- **Sigue:** Antía con la E2c, y otra Antía con P1207–P1210, las frases de Iria y M2b. Después, el trueque (E3) y la roga (RGa, RGb); QA 4 de las visitas (Uxía).
+- **QA 4 de las visitas (Uxía):** 1 crítico (con fiebre y obra prometida, el texto decía lo contrario de lo que pasaba), 9 medios y 8 bajos. Roi decidió P1219–P1226 (lo en balde no cuesta, no se ofrece una segunda visita para la misma velada, vienen vecinas a la recién parida) e Iria escribió las frases de la familia («Se nos ha ido», «He tenido una niña»).
+- **E2c-1, en main:** la simiente sale de su cultivo, la leche del día no se tira y la ficha de la despensa va entera en kilos de verdad.
+- **Sigue:** Antía con la E2c-2, y otra Antía con P1207–P1210, las frases de Iria y M2b. Después, el trueque (E3) y la roga (RGa, RGb); QA 4 de las visitas (Uxía).
 
 ## 2026-12-19 (noche) · Del PC del hermano al portátil; Unreal, aparcado; la 4b en el texto y el encargo de la E2
 
