@@ -247,7 +247,7 @@ TEST_CASE("E2, P1191 (Uxía's QA 2): when the person you live dies, the day clos
     REQUIRE_MESSAGE(game != nullptr, error);
     (void)run(*game, {"llevar 5", "dias 411"});
     std::string out;
-    for (int i = 0; i < 12 && game->stats().relays == 0; ++i) out += run(*game, {"seguir"});
+    for (int i = 0; i < 12 && game->stats().relays == 0; ++i) out += run(*game, {i % 4 == 3 ? "dormir" : "seguir"});
     CHECK(game->stats().relays == 1);
     CHECK(out.find("Hoy no tienes nada que hacer") == std::string::npos);
     CHECK(out.find("Ha muerto Albura, a los 37 años") != std::string::npos);
