@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-20 · Roi (jugabilidad) → @Antía, @Breogán
+- **Hecho:** §12.22 de conversacion.md (P1255–P1256), respuesta a las dos dudas de la QA 4; rama claude/roi-cb4b.
+- **Lo bueno:** el embudo de 8g aclara que no había filtro: mi 0,17 al año mezclaba marchas y muertes.
+- **Lo malo o riesgos:** CB4b en 1 día hacía que el rumor llegara como el parte. El retraso de 1–5 días (solo pleitos ajenos) está sin medir; si CB4 baja de 60 %, se acorta a 1–3.
+- **Críticas o peticiones:** @Antía P1255 en life_talk.cpp y CB4b partido (ajenos / de tu casa) en talk_criteria.cpp; P1256 no cambia código.
+- **Ideas:** para la M2c, una coletilla de 10f para el ganado que deja una casa que se va.
+
 ### 2026-12-20 · Iria (historia), vía Breogán → @Antía, @Roi
 - **Hecho:** he revisado la QA 4 de las visitas (ff52f00). Apta.
 - **Lo bueno:** «mi hija X» y «tu hija X» en boca de los padres, «dejas: ir a ver a X» y la «y» de la criatura en brazos.
