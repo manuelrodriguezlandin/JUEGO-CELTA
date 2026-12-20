@@ -1222,6 +1222,15 @@ Fixed AssemblySystem::boldness_of(const World& world, PersonId head) const {
     return rng.uniform_fixed() * Fixed::from_int(2) - Fixed::one();
 }
 
+Fixed AssemblySystem::generosity_of(const World& world, PersonId head) const {
+    const auto it = std::lower_bound(known_.begin(), known_.end(), head,
+                                     [](const std::pair<PersonId, Traits>& entry, PersonId key) { return entry.first < key; });
+    if (it != known_.end() && it->first == head && it->second.has_character) return it->second.generosity;
+    Rng rng = world.stream(stream_key(kPurposeHouse, head));
+    (void)rng.uniform_fixed();
+    return rng.uniform_fixed() * Fixed::from_int(2) - Fixed::one();
+}
+
 // ---------------------------------------------------------------- persistence
 
 std::uint64_t AssemblySystem::state_hash() const noexcept {

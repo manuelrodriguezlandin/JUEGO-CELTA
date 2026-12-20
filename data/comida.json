@@ -678,6 +678,132 @@
       "nota": "E2b (§16.3, P1065): la leche y la carne previstas hasta la siega grande se cuentan por lo bajo (un parto que falla, una vaca robada). Palanca de E-M14: 0,8 → 0,9 (§16.9)."
     },
     {
+      "id": "pedir_semanas",
+      "tipo": "parametro",
+      "valor": 3,
+      "unidad": "semanas",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E2c-2 (§16.4, P1067): una casa pide comida a sus parientes si le quedan menos de estas semanas (comida y bellota) y no llega a la siega. Palanca de E-M4a: 3 → 4."
+    },
+    {
+      "id": "prestamo_semanas",
+      "tipo": "parametro",
+      "valor": 4,
+      "unidad": "semanas",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E2c-2 (P1067): lo más que pide de una vez, en semanas de su necesidad. Palanca de E-M4a: 4 → 6."
+    },
+    {
+      "id": "deuda_max_semanas",
+      "tipo": "parametro",
+      "valor": 8,
+      "unidad": "semanas",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E2c-2 (P1067): no pide si ya debe más de estas semanas de su necesidad (le queda P118)."
+    },
+    {
+      "id": "pedir_casas",
+      "tipo": "parametro",
+      "valor": 2,
+      "unidad": "casas",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E2c-2 (P1069): a cuántas casas pide cada semana como mucho."
+    },
+    {
+      "id": "si_grado1",
+      "tipo": "parametro",
+      "valor": 0.9,
+      "unidad": "proporcion",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E2c-2 (P1069): probabilidad de decir que sí una casa de lazo de grado 1 (padres, hijos, hermanos)."
+    },
+    {
+      "id": "si_grado2",
+      "tipo": "parametro",
+      "valor": 0.6,
+      "unidad": "proporcion",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E2c-2 (P1069): de grado 2 (primos, tíos, consuegros, o un préstamo devuelto en lazo_ayuda_anios). Palanca de E-M4a."
+    },
+    {
+      "id": "si_con_deuda_vencida",
+      "tipo": "parametro",
+      "valor": 0.3,
+      "unidad": "proporcion",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E2c-2 (P1069): por cuánto se multiplica el sí si quien pide tiene una deuda vencida con otra casa ([RECONSTRUCCIÓN] del estudio; 0 con la misma casa)."
+    },
+    {
+      "id": "factor_generosa",
+      "tipo": "parametro",
+      "valor": 1.1,
+      "unidad": "proporcion",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E2c-2 (P1069): el sí de una casa cuyo cabeza es generosa (carácter de la asamblea)."
+    },
+    {
+      "id": "factor_celosa",
+      "tipo": "parametro",
+      "valor": 0.8,
+      "unidad": "proporcion",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E2c-2 (P1069): el sí de una casa cuyo cabeza es celosa."
+    },
+    {
+      "id": "no_devuelve_celosa",
+      "tipo": "parametro",
+      "valor": 0.25,
+      "unidad": "proporcion",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E2c-2 (P1072): en cada repaso en que podría devolver, una casa celosa lo deja para más adelante con esta probabilidad. Palanca de E-M4b: 0,25 → 0,15."
+    },
+    {
+      "id": "plazo_dias",
+      "tipo": "parametro",
+      "valor": 365,
+      "unidad": "dias",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E2c-2 (P1073): el plazo para devolver lo prestado."
+    },
+    {
+      "id": "perdon_anios",
+      "tipo": "parametro",
+      "valor": 2,
+      "unidad": "anios",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E2c-2 (P1073): a quien nunca pudo devolver se le perdona a estos años (García Ramos 1909, §II, como analogía)."
+    },
+    {
+      "id": "lazo_ayuda_anios",
+      "tipo": "parametro",
+      "valor": 3,
+      "unidad": "anios",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E2c-2 (P1066): un préstamo devuelto deja a las dos casas con lazo de grado 2 estos años."
+    },
+    {
+      "id": "parentesco_lazo2",
+      "tipo": "parametro",
+      "valor": 4,
+      "unidad": "generaciones",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E2c-2 (P1066): suma de generaciones de kinship() hasta la que las casas tienen lazo de grado 2 (primos hermanos, tíos y sobrinos)."
+    },
+    {
       "id": "vacuno",
       "tipo": "especie",
       "partos_por_cabeza": 0.6,

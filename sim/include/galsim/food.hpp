@@ -75,6 +75,7 @@ class ConflictSystem;
 class MountainSystem;
 class SkillsSystem;
 class ZonesSystem;
+struct LarderData;
 
 namespace food_code {
 // Crops of the food (fixed codes; data/clima.json has one response per crop).
@@ -222,6 +223,21 @@ struct FoodParams {
     std::int32_t forecast_high_pct = 90;  // prevision_percentil_alto
     Fixed forecast_good;                  // prevision_buena
     Fixed forecast_herd_low;              // prevision_ganado_bajo
+    // Help and debt between kin (E2c-2, economia.md §16.4).
+    std::int32_t ask_weeks = 3;        // pedir_semanas
+    std::int32_t loan_weeks = 4;       // prestamo_semanas
+    std::int32_t debt_max_weeks = 8;   // deuda_max_semanas
+    std::int32_t ask_houses = 2;       // pedir_casas
+    Fixed yes_grade1;                  // si_grado1
+    Fixed yes_grade2;                  // si_grado2
+    Fixed yes_overdue;                 // si_con_deuda_vencida
+    Fixed generous_factor;             // factor_generosa
+    Fixed jealous_factor;              // factor_celosa
+    Fixed jealous_defers;              // no_devuelve_celosa
+    std::int32_t loan_term_days = 365; // plazo_dias
+    std::int32_t forgive_years = 2;    // perdon_anios
+    std::int32_t bond_years = 3;       // lazo_ayuda_anios
+    std::int32_t kin_grade2 = 4;       // parentesco_lazo2
 };
 
 struct ClimateParams {
@@ -508,6 +524,62 @@ struct HarvestForecast {
     std::int64_t harvest_day = 0;  // world day of its harvest
 };
 
+// The values of the events 90-94 (E2c-2, §16.7): kcal in bits 0-39, then
+// 4-bit fields (class, grade, cause or reason, flags).
+namespace loan_value {
+// Causes of a loan (kLoan).
+inline constexpr std::uint8_t kAsked = 0;      // pedido
+inline constexpr std::uint8_t kNoReturn = 5;   // sin devolver (P1074: a house that cannot work)
+// Reasons of a refusal (kLoanRefused).
+inline constexpr std::uint8_t kNoSpare = 0;    // no le sobra
+inline constexpr std::uint8_t kSaidNo = 1;     // dijo que no
+inline constexpr std::uint8_t kOverdueHere = 2;  // deuda vencida con esa casa
+// kRepaid flags: bit 0 in time, bit 1 all of it.
+inline constexpr std::uint8_t kInTime = 1;
+inline constexpr std::uint8_t kAll = 2;
+// kDebtForgiven reasons.
+inline constexpr std::uint8_t kCouldNot = 0;    // no pudo
+inline constexpr std::uint8_t kNobodyLeft = 1;  // no queda nadie de la casa que debía
+inline constexpr std::uint8_t kNoHeir = 2;      // no queda nadie de la casa que prestó
+inline constexpr std::uint8_t kForgiven = 3;    // perdonada por quien dio (Una vida, E2d)
+inline constexpr std::uint8_t kAskedForgive = 4;  // encargo 902 (E2d)
+constexpr std::int64_t pack(std::int64_t kcal, std::uint8_t a, std::uint8_t b = 0, std::uint8_t c = 0, std::uint8_t d = 0) noexcept {
+    const std::uint64_t k = static_cast<std::uint64_t>(kcal < 0 ? 0 : kcal) & ((std::uint64_t{1} << 40) - 1);
+    return static_cast<std::int64_t>(k | (std::uint64_t{a & 0xFU} << 40) | (std::uint64_t{b & 0xFU} << 44) |
+                                     (std::uint64_t{c & 0xFU} << 48) | (std::uint64_t{d & 0xFU} << 52));
+}
+constexpr std::int64_t kcal_of(std::int64_t v) noexcept { return static_cast<std::int64_t>(static_cast<std::uint64_t>(v) & ((std::uint64_t{1} << 40) - 1)); }
+constexpr std::uint8_t field(std::int64_t v, int i) noexcept {
+    return static_cast<std::uint8_t>((static_cast<std::uint64_t>(v) >> (40 + 4 * i)) & 0xFU);
+}
+}  // namespace loan_value
+
+// A debt between two houses (E2c-2, §16.4, P1071): the members of each house
+// the day of the loan (the house is found again by any of them still living
+// in the castro; without one, the debt goes with whoever is left).
+struct Debt {
+    std::uint32_t id = 0;
+    SettlementId settlement = kNoSettlement;
+    std::vector<PersonId> lender;
+    std::vector<PersonId> borrower;
+    std::int64_t given = 0;  // kcal lent
+    std::int64_t left = 0;   // kcal still owed
+    std::int64_t day = 0;
+    std::uint8_t grade = 0;
+    std::uint8_t food_class = 0;  // the class most given
+    bool could = false;           // the borrower could pay back at some review
+    bool overdue = false;         // told overdue (event 93)
+    friend bool operator==(const Debt&, const Debt&) = default;
+};
+
+// A loan paid back: the two houses keep a bond of grade 2 lazo_ayuda_anios.
+struct RepaidBond {
+    std::vector<PersonId> a;
+    std::vector<PersonId> b;
+    std::int64_t day = 0;
+    friend bool operator==(const RepaidBond&, const RepaidBond&) = default;
+};
+
 // A house as the food sees it (the last day processed).
 struct HouseFood {
     PersonId house = kNobody;  // provisional household id (lowest member)
@@ -772,6 +844,20 @@ public:
     std::array<Fixed, 4> noise_parts(const World& world, PersonId house, std::int32_t year, std::size_t crop) const;
     // How many looks at the field of `crop` have been made today (0-3).
     std::size_t looks_made(const World& world, std::size_t crop) const;
+    // E2c-2 (§16.4, P1066, P1138): the bond between two houses (members):
+    // 1 their heads (or partners) close kin (the assembly's related_houses),
+    // 2 kin up to parentesco_lazo2, consuegros (a child of one head partnered
+    // with a child of the other) or a loan paid back in lazo_ayuda_anios; 0 none.
+    std::uint8_t house_bond(const World& world, std::span<const PersonId> a, std::span<const PersonId> b) const;
+    // The debts alive (all castros), in id order; and switching the help on
+    // (off by default until E-M4a and E-M16 pass: the criteria and the tests
+    // switch it on; not state, a front end switches it on again after loading).
+    std::span<const Debt> debts() const noexcept { return debts_; }
+    void set_lending(bool on) noexcept { lending_ = on; }
+    bool lending() const noexcept { return lending_; }
+    // The larder's data (lo justo and el margen of E1 for the help: the
+    // donor knows its own exactly; may be null: 14 days and 25 %).
+    void set_larder_data(const LarderData* larder) noexcept { larder_ = larder; }
     // E2a (§16.2, P1197): the weights (millionths) of the classes in the food
     // of the founding, of a newcomer and of a game saved before E2: the
     // starting area of each crop x its yield (the beans with their whole part).
@@ -847,6 +933,11 @@ private:
     std::int64_t need_of(const World& world, PersonId id, std::int64_t day, std::int64_t unit) const;
     std::int64_t units_x100(const World& world, PersonId id, std::int64_t day) const;
     Share& share(PersonId id);
+    // E2c-2: the weekly review of the help between houses of a castro
+    // (food_lending.cpp): debts paid back, due and forgiven; then who asks
+    // and who gives. Moves food between shares (the ledger does not change).
+    void lend_week(World& world, CastroFood& castro, const std::vector<std::vector<PersonId>>& groups,
+                   const std::vector<PersonId>& ids);
     // Hectares whose seed the harvest keeps for the next sowing (the default
     // mix of the sowing proposals; one definition for the forecast and the floor).
     Fixed keep_hectares(Fixed persons, std::size_t crop) const;
@@ -882,6 +973,11 @@ private:
         std::array<std::vector<std::pair<Fixed, Fixed>>, food_code::kCrops> events{};
     };
     mutable std::vector<ForecastCache> forecast_cache_;
+    std::vector<Debt> debts_;          // E2c-2: in id order (state, section 4 of the block)
+    std::vector<RepaidBond> repaid_;   // E2c-2: loans paid back (state, section 4)
+    std::uint32_t next_debt_ = 1;
+    bool lending_ = false;             // not state: off until the criteria pass (E2c-2, ADR 0079)
+    const LarderData* larder_ = nullptr;
     mutable std::vector<std::pair<Fixed, Fixed>> forecast_points_;  // scratch of forecast_range
     const ForecastCache& forecast_state(const World& world, SettlementId settlement) const;
     // The percentiles of weather x (1 + known + sd x z), z the normal in 21 parts.

@@ -13,6 +13,7 @@ add_library(galsim_core STATIC
   src/epochs.cpp
   src/farming.cpp
   src/food.cpp
+  src/food_lending.cpp
   src/livestock.cpp
   src/names.cpp
   src/needs.cpp

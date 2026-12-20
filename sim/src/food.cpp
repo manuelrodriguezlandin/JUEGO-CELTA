@@ -147,6 +147,20 @@ constexpr Slot<FP> kFoodParameters[] = {
     islot<FP>("prevision_percentil_alto", "percentil", &FP::forecast_high_pct, 51, 99),
     fslot<FP>("prevision_buena", "proporcion", &FP::forecast_good, Fixed::lit(1), Fixed::lit(2)),
     fslot<FP>("prevision_ganado_bajo", "proporcion", &FP::forecast_herd_low, Fixed::lit(0), Fixed::lit(1)),
+    islot<FP>("pedir_semanas", "semanas", &FP::ask_weeks, 0, 52),
+    islot<FP>("prestamo_semanas", "semanas", &FP::loan_weeks, 1, 52),
+    islot<FP>("deuda_max_semanas", "semanas", &FP::debt_max_weeks, 0, 104),
+    islot<FP>("pedir_casas", "casas", &FP::ask_houses, 0, 20),
+    fslot<FP>("si_grado1", "proporcion", &FP::yes_grade1, Fixed::lit(0), Fixed::lit(1)),
+    fslot<FP>("si_grado2", "proporcion", &FP::yes_grade2, Fixed::lit(0), Fixed::lit(1)),
+    fslot<FP>("si_con_deuda_vencida", "proporcion", &FP::yes_overdue, Fixed::lit(0), Fixed::lit(1)),
+    fslot<FP>("factor_generosa", "proporcion", &FP::generous_factor, Fixed::lit(0), Fixed::lit(2)),
+    fslot<FP>("factor_celosa", "proporcion", &FP::jealous_factor, Fixed::lit(0), Fixed::lit(2)),
+    fslot<FP>("no_devuelve_celosa", "proporcion", &FP::jealous_defers, Fixed::lit(0), Fixed::lit(1)),
+    islot<FP>("plazo_dias", "dias", &FP::loan_term_days, 1, 3650),
+    islot<FP>("perdon_anios", "anios", &FP::forgive_years, 0, 20),
+    islot<FP>("lazo_ayuda_anios", "anios", &FP::bond_years, 0, 20),
+    islot<FP>("parentesco_lazo2", "generaciones", &FP::kin_grade2, 2, 8),
 };
 
 // Twin of CLIMATE_PARAMETERS in tools/validar_datos.py.
@@ -2229,6 +2243,8 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
     // vecinos"): the house with most weeks of food, if it has more than
     // ayuda_semanas_minimas, gives it ayuda_dias days of its need. Moves food
     // between shares, so the ledger does not change.
+    // E2c-2 (§16.4): the weekly help between kin, before P118 (the last resort).
+    if (lending_ && p.ask_houses > 0 && today % 7 == 0) lend_week(world, castro, groups, ids);
     if (p.help_days > 0) {
         std::vector<std::int64_t> stock(groups.size()), need_of_house(groups.size());
         for (std::size_t g = 0; g < groups.size(); ++g) {
@@ -2913,6 +2929,30 @@ std::uint64_t FoodSystem::state_hash() const noexcept {
         h = hash_mix(h, static_cast<std::uint64_t>(s.last_short_meal));
         h = hash_mix(h, s.house);
     }
+    // E2c-2: only when there is some (worlds without loans keep their hashes).
+    if (!debts_.empty() || !repaid_.empty() || next_debt_ > 1) {
+        h = hash_mix(h, next_debt_);
+        h = hash_mix(h, debts_.size());
+        for (const Debt& d : debts_) {
+            for (const std::uint64_t v : {std::uint64_t{d.id}, std::uint64_t{d.settlement}, static_cast<std::uint64_t>(d.given),
+                                          static_cast<std::uint64_t>(d.left), static_cast<std::uint64_t>(d.day), std::uint64_t{d.grade},
+                                          std::uint64_t{d.food_class}, std::uint64_t{d.could ? 1U : 0U}, std::uint64_t{d.overdue ? 1U : 0U}}) {
+                h = hash_mix(h, v);
+            }
+            for (const auto* list : {&d.lender, &d.borrower}) {
+                h = hash_mix(h, list->size());
+                for (const PersonId id : *list) h = hash_mix(h, id);
+            }
+        }
+        h = hash_mix(h, repaid_.size());
+        for (const RepaidBond& r : repaid_) {
+            h = hash_mix(h, static_cast<std::uint64_t>(r.day));
+            for (const auto* list : {&r.a, &r.b}) {
+                h = hash_mix(h, list->size());
+                for (const PersonId id : *list) h = hash_mix(h, id);
+            }
+        }
+    }
     h = hash_mix(h, forced_.size());
     for (const ForcedNorm& f : forced_) {
         h = hash_mix(h, static_cast<std::uint64_t>(f.day));
@@ -2967,7 +3007,8 @@ void FoodSystem::save(Writer& out) const {
     // food of the zones, ADR 0055): section 2 = the wild food and the herd of
     // the house (P692-P694); section 3 = section 2 and the classes of each
     // share (E2a, §16.2).
-    out.u8(3);
+    const bool lending_state = !debts_.empty() || !repaid_.empty() || next_debt_ > 1;
+    out.u8(lending_state ? 4 : 3);
     for (const CastroFood& c : settlements_) {
         out.i64(c.ledger.wild);
         for (const std::int64_t v : c.level) out.i64(v);
@@ -2982,6 +3023,34 @@ void FoodSystem::save(Writer& out) const {
     }
     for (const Share& s : shares_) {
         for (const std::int64_t v : s.classes) out.i64(v);
+    }
+    // Section 4 (E2c-2): the debts and the loans paid back, only if any.
+    if (lending_state) {
+        const auto list = [&](const std::vector<PersonId>& ids) {
+            out.u32(static_cast<std::uint32_t>(ids.size()));
+            for (const PersonId id : ids) out.u32(id);
+        };
+        out.u32(next_debt_);
+        out.u32(static_cast<std::uint32_t>(debts_.size()));
+        for (const Debt& d : debts_) {
+            out.u32(d.id);
+            out.u32(d.settlement);
+            list(d.lender);
+            list(d.borrower);
+            out.i64(d.given);
+            out.i64(d.left);
+            out.i64(d.day);
+            out.u8(d.grade);
+            out.u8(d.food_class);
+            out.boolean(d.could);
+            out.boolean(d.overdue);
+        }
+        out.u32(static_cast<std::uint32_t>(repaid_.size()));
+        for (const RepaidBond& r : repaid_) {
+            list(r.a);
+            list(r.b);
+            out.i64(r.day);
+        }
     }
 }
 
@@ -3021,6 +3090,9 @@ bool FoodSystem::load(Reader& in) {
     std::vector<Share> shares;
     std::vector<ForcedNorm> forced;
     bool classes_read = false;
+    std::vector<Debt> debts;
+    std::vector<RepaidBond> repaid;
+    std::uint32_t next_debt = 1;
     if (count > 0) {
         has_weather = in.boolean();
         weather.year = in.i32();
@@ -3079,7 +3151,7 @@ bool FoodSystem::load(Reader& in) {
         }
         if (!in.at_end()) {
             const std::uint8_t section = in.u8();
-            if (section < 1 || section > 3) return false;
+            if (section < 1 || section > 4) return false;
             for (CastroFood& c : castros) {
                 c.ledger.wild = in.i64();
                 if (c.ledger.wild < 0 || c.ledger.wild > kMaxLedger) return false;
@@ -3116,6 +3188,48 @@ bool FoodSystem::load(Reader& in) {
                     if (!in.ok() || food_classes::total(s.classes) != s.food) return false;
                 }
             }
+            if (section >= 4) {
+                const auto list = [&](std::vector<PersonId>& ids) {
+                    const std::uint32_t k = in.u32();
+                    if (!in.ok() || k == 0 || k > 10000 || k > in.remaining() / 4) return false;
+                    ids.resize(k);
+                    for (PersonId& id : ids) {
+                        id = in.u32();
+                        if (id == kNobody || id > shares.size()) return false;
+                    }
+                    return in.ok();
+                };
+                next_debt = in.u32();
+                const std::uint32_t nd = in.u32();
+                if (!in.ok() || nd > kMaxCount || nd > in.remaining() / 16) return false;
+                debts.resize(nd);
+                std::uint32_t last = 0;
+                for (Debt& d : debts) {
+                    d.id = in.u32();
+                    d.settlement = in.u32();
+                    if (!in.ok() || d.id <= last || d.id >= next_debt || !list(d.lender) || !list(d.borrower)) return false;
+                    last = d.id;
+                    d.given = in.i64();
+                    d.left = in.i64();
+                    d.day = in.i64();
+                    d.grade = in.u8();
+                    d.food_class = in.u8();
+                    d.could = in.boolean();
+                    d.overdue = in.boolean();
+                    if (!in.ok() || d.given <= 0 || d.given > kMaxAmount || d.left <= 0 || d.left > d.given || d.day < 0 ||
+                        d.day > (std::int64_t{1} << 40) || d.grade < 1 || d.grade > 2 || d.food_class >= kClasses) {
+                        return false;
+                    }
+                }
+                const std::uint32_t nr = in.u32();
+                if (!in.ok() || nr > kMaxCount || nr > in.remaining() / 16) return false;
+                repaid.resize(nr);
+                for (RepaidBond& r : repaid) {
+                    if (!list(r.a) || !list(r.b)) return false;
+                    r.day = in.i64();
+                    if (!in.ok() || r.day < 0 || r.day > (std::int64_t{1} << 40)) return false;
+                }
+            }
             if (!in.at_end()) return false;
         }
     }
@@ -3130,6 +3244,9 @@ bool FoodSystem::load(Reader& in) {
     }
     settlements_ = std::move(castros);
     shares_ = std::move(shares);
+    debts_ = std::move(debts);
+    repaid_ = std::move(repaid);
+    next_debt_ = next_debt;
     ate_.clear();
     forced_ = std::move(forced);
     weather_ = weather;

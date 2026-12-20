@@ -21,7 +21,8 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 - **P1207–P1210, en main:** la persona que llevas, en cama, ya recibe visitas (no contaba: era un fallo); las visitas que vienen casi se triplican sin llenar de más los días. Iria escribió cómo te hablan a ti cuando vienen a verte. M2b, solo el paso 0.
 - **QA 4 de las visitas (Uxía):** 1 crítico (con fiebre y obra prometida, el texto decía lo contrario de lo que pasaba), 9 medios y 8 bajos. Roi decidió P1219–P1226 (lo en balde no cuesta, no se ofrece una segunda visita para la misma velada, vienen vecinas a la recién parida) e Iria escribió las frases de la familia («Se nos ha ido», «He tenido una niña»).
 - **E2c-1, en main:** la simiente sale de su cultivo, la leche del día no se tira y la ficha de la despensa va entera en kilos de verdad.
-- **Sigue:** Antía con la E2c-2, y otra Antía con P1207–P1210, las frases de Iria y M2b. Después, el trueque (E3) y la roga (RGa, RGb); QA 4 de las visitas (Uxía).
+- **E2c-2 y M2b, en main:** la ayuda entre parientes está hecha pero apagada, porque casi nunca presta nadie (a los parientes tampoco les sobra); Roi decide la regla. Las charlas de la vida de las otras casas (M2b) ya cuentan pleitos, robos, matanzas y herencias; se entera de demasiados pleitos (CB4), y Roi decide.
+- **Sigue:** la regla de los préstamos y CB4 (Roi), los arreglos de la QA 4 de las visitas (Antía) y la QA de M2b (Uxía). Después, la E2d, M3, el trueque (E3) y la roga (RGa, RGb).
 
 ## 2026-12-19 (noche) · Del PC del hermano al portátil; Unreal, aparcado; la 4b en el texto y el encargo de la E2
 

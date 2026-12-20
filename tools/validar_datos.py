@@ -1116,6 +1116,14 @@ FOOD_PARAMETERS = {
     # E2b (economia.md §16.3): the forecast of the harvest.
     "prevision_percentil_bajo": ("percentil", 1, 49, "int"), "prevision_percentil_alto": ("percentil", 51, 99, "int"),
     "prevision_buena": ("proporcion", 1, 2, "num"), "prevision_ganado_bajo": ("proporcion", 0, 1, "num"),
+    # E2c-2 (economia.md §16.4): help and debt between kin.
+    "pedir_semanas": ("semanas", 0, 52, "int"), "prestamo_semanas": ("semanas", 1, 52, "int"),
+    "deuda_max_semanas": ("semanas", 0, 104, "int"), "pedir_casas": ("casas", 0, 20, "int"),
+    "si_grado1": ("proporcion", 0, 1, "num"), "si_grado2": ("proporcion", 0, 1, "num"),
+    "si_con_deuda_vencida": ("proporcion", 0, 1, "num"), "factor_generosa": ("proporcion", 0, 2, "num"),
+    "factor_celosa": ("proporcion", 0, 2, "num"), "no_devuelve_celosa": ("proporcion", 0, 1, "num"),
+    "plazo_dias": ("dias", 1, 3650, "int"), "perdon_anios": ("anios", 0, 20, "int"),
+    "lazo_ayuda_anios": ("anios", 0, 20, "int"), "parentesco_lazo2": ("generaciones", 2, 8, "int"),
 }
 CLIMATE_PARAMETERS = {
     # Twin of kClimateParameters in sim/src/food.cpp.

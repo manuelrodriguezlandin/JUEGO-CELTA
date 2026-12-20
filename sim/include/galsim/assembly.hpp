@@ -367,6 +367,9 @@ public:
     // already headed a house in an assembly, else the draw the assembly will
     // give them (same stream), so other systems read the same character.
     Fixed boldness_of(const World& world, PersonId head) const;
+    // Generosity of the character of a head of house (P103), the same way
+    // (E2c-2 of the economy: whether a house says yes to a loan, §16.4).
+    Fixed generosity_of(const World& world, PersonId head) const;
     // The construction (owned by the same world, may be null): where it is on,
     // sin_techo comes from the house's hut (contract §5.2; ADR 0043) instead of
     // the substitute.

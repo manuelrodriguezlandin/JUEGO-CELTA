@@ -536,6 +536,10 @@ void TextGame::larder_card(const LarderHouse& house, std::ostream& out) const {
     out << " Comida     " << pad(kg_text(food), 22);
     if (food.how != kRange) out << bar(food.how == kAlmostNothing ? 0 : food.value, just, margin) << "  ";
     out << colour_word(fc, food.known_colour);
+    // P1228: a light kept by the hysteresis (P906) says so, so that the figure
+    // and the colour never contradict each other without a word.
+    out << larder_rules::hint_text(larder_rules::hint(fc, larder_rules::colour(house.food, house.food_just, house.food_margin,
+                                                                             kNoColour, hy)));
     if (house.arrow_days > 0) {
         const std::int64_t per_day_kcal = house.arrow_kcal / house.arrow_days;
         const std::int64_t size = larder_->real_kg(house, per_day_kcal < 0 ? -per_day_kcal : per_day_kcal);
@@ -573,12 +577,16 @@ void TextGame::larder_card(const LarderHouse& house, std::ostream& out) const {
     const std::int64_t herd_kg = larder_->real_kg(house, house.expected_milk + house.expected_meat);
     const bool crops_said = house.sown_crops != 0 && floor_kg >= d.params.almost_nothing_kg && food.known_colour;
     const bool herd_said = herd_kg >= d.params.almost_nothing_kg && food.known_colour;
-    const bool acorns_count = house.acorns > 0 && larder_->kg_of_acorns(house.acorns) >= 1;
-    const bool wild_count = house.need_day > 0 && house.classes[food_code::kClassMilk] + house.classes[food_code::kClassWild] >= house.need_day;
-    const std::string acorn_note = acorns_count && wild_count ? " (la bellota y lo del monte ya cuentan)"
-                                   : acorns_count             ? " (la bellota ya cuenta)"
-                                   : wild_count               ? " (lo del monte ya cuenta)"
-                                                              : "";
+    // Iria (E2c-1): what covers lo justo outside «Comida» is named, the milk too.
+    std::vector<std::string> covers;
+    if (house.acorns > 0 && larder_->kg_of_acorns(house.acorns) >= 1) covers.emplace_back("la bellota");
+    if (house.need_day > 0 && house.classes[food_code::kClassMilk] * 2 >= house.need_day) covers.emplace_back("la leche");
+    if (house.need_day > 0 && house.classes[food_code::kClassWild] * 2 >= house.need_day) covers.emplace_back("lo del monte");
+    std::string acorn_note;
+    for (std::size_t i = 0; i < covers.size(); ++i) {
+        acorn_note += (i == 0 ? " (" : i + 1 == covers.size() ? " y " : ", ") + covers[i];
+    }
+    if (!covers.empty()) acorn_note += covers.size() == 1 ? " ya cuenta)" : " ya cuentan)";
     if (crops_said || herd_said) {
         out << "            lo justo: " << kg_text(sj) << acorn_note << " hasta la siega, ya "
             << (crops_said ? "descontados " : "descontado ");

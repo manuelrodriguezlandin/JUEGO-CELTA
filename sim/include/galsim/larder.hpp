@@ -165,6 +165,11 @@ struct Range {
     bool single = false;
     bool known_word = true;
 };
+// P1228: the hint of a light the hysteresis keeps (the shown colour against
+// the colour of today's figure without hysteresis): 0 none, 1 «(aún justo)»
+// (red above lo justo), 2 «(aún al margen)» (amber above the margin).
+std::uint8_t hint(std::uint8_t shown, std::uint8_t plain) noexcept;
+const char* hint_text(std::uint8_t hint) noexcept;
 Range see_range(const LarderData& data, std::size_t step, std::int64_t lo, std::int64_t hi, std::int32_t trust) noexcept;
 // An amount in kg seen with `trust` (0-100) at `step`; `shift` in [-1, 1) is
 // the house's draw of the week (centre = amount x (1 + horquilla_desvio x shift)).

@@ -131,6 +131,24 @@ struct Totals {
     std::int64_t units_checks = 0;
     std::int64_t units_fails = 0;
     std::int64_t units_hysteresis = 0;  // red kept by the hysteresis above lo justo (report)
+    // E2c-2 (§16.8): loans, refusals, P118, repayments and hunger.
+    std::array<std::int64_t, 3> loans{};        // by year class
+    std::array<std::int64_t, 3> loan_days{};    // castro-days by year class (for loans a year)
+    std::int64_t asked = 0;                     // loans + refusals
+    std::int64_t refused = 0;
+    std::array<std::int64_t, 3> refused_why{};  // no spare, said no, overdue here
+    std::int64_t asking_houses = 0;             // distinct (house, week) that asked
+    std::int64_t p118 = 0;
+    std::int64_t repaid_all = 0;
+    std::int64_t repaid_in_time = 0;
+    std::int64_t overdue = 0;
+    std::array<std::int64_t, 5> forgiven{};
+    std::int64_t debts_made = 0;
+    std::int64_t hunger_house_days = 0;   // malos: a member 7 days below 80 %
+    std::int64_t hunger_deaths = 0;       // malos
+    std::vector<double> march_weeks;      // corta: weeks of food of each house on 1 March
+    std::int64_t hints = 0;       // P1228: cards with «(aún justo)» or «(aún al margen)»
+    std::int64_t hint_fails = 0;  // a light kept without its hint, or a hint without one
     std::array<std::int64_t, food_code::kClasses> class_kcal{};  // 1 March, summed
     // E-M17 (E2b): the harvest inside the range seen 60, 30 and 7 days before,
     // and the width at 7 days over the width at 60.
@@ -173,6 +191,7 @@ struct HouseTrack {
 };
 
 bool g_without_e1c = false;
+bool g_without_e2 = false;
 
 FoundingOptions options(bool larder) {
     FoundingOptions o;
@@ -197,6 +216,7 @@ bool play(std::uint64_t seed, std::int64_t years, bool bad, bool detail, Totals&
     World& world = *s.world;
     if (bad) s.food->force_next_year(food_code::kBadYear);
     if (g_without_e1c) s.larder->set_e1c_for_test(false);
+    s.food->set_lending(!g_without_e2);  // E2c-2: off by default in the core until it passes
     Timer timer;
     timer.index = world.system_count() - 1;  // the larder is the last
     world.set_observer(&timer);
@@ -440,10 +460,54 @@ bool play(std::uint64_t seed, std::int64_t years, bool bad, bool detail, Totals&
                 if (q >= just + 1 && plain == kRed) ++t.units_fails;
                 if (q + 1 < just && plain != kRed) ++t.units_fails;
                 if (q >= just + 1 && h.colour[kFood] == kRed) ++t.units_hysteresis;
+                // P1228: every light the hysteresis keeps carries its hint, and no other.
+                const bool differs = h.colour[kFood] != plain;
+                const bool hinted = larder_rules::hint(h.colour[kFood], plain) != 0;
+                t.hints += hinted ? 1 : 0;
+                if (differs != hinted) ++t.hint_fails;
+            }
+        }
+        {
+            const std::size_t cls = std::min<std::size_t>(s.food->weather().year_class, 2);
+            ++t.loan_days[cls];
+            for (const Event& e : world.events().between(today, today)) {
+                switch (e.kind) {
+                    case event_kind::kLoan:
+                        ++t.loans[cls];
+                        ++t.asked;
+                        t.debts_made += loan_value::field(e.value, 2) == loan_value::kAsked ? 1 : 0;
+                        break;
+                    case event_kind::kLoanRefused:
+                        ++t.refused;
+                        ++t.asked;
+                        ++t.refused_why[std::min<std::size_t>(loan_value::field(e.value, 0), 2)];
+                        break;
+                    case event_kind::kFoodHelp:
+                        if (!bad) ++t.p118;
+                        break;
+                    case event_kind::kRepaid:
+                        if ((loan_value::field(e.value, 0) & loan_value::kAll) != 0) {
+                            ++t.repaid_all;
+                            t.repaid_in_time += (loan_value::field(e.value, 0) & loan_value::kInTime) != 0 ? 1 : 0;
+                        }
+                        break;
+                    case event_kind::kDebtOverdue: ++t.overdue; break;
+                    case event_kind::kDebtForgiven: ++t.forgiven[std::min<std::size_t>(loan_value::field(e.value, 0), 4)]; break;
+                    default: break;
+                }
+            }
+            if (bad) {
+                for (const LarderHouse& h : hs) t.hunger_house_days += h.max_hunger >= 7 ? 1 : 0;
+            }
+            if (!bad && doy == 59) {
+                for (const LarderHouse& h : hs) {
+                    if (h.need_day > 0) t.march_weeks.push_back(static_cast<double>(h.food) / static_cast<double>(h.need_day * 7));
+                }
             }
         }
         for (const Event& e : world.events().between(today, today)) {
-            if (e.kind != event_kind::kFoodHelp) continue;
+            // P1195: a loan received counts as help for E-M3, as P118.
+            if (e.kind != event_kind::kFoodHelp && e.kind != event_kind::kLoan) continue;
             for (WatchSet& ws : watches) {
                 if (today < ws.from || today > ws.until) continue;
                 for (Watch& wt : ws.houses) wt.helped = wt.helped || wt.house == e.object;
@@ -548,6 +612,7 @@ bool play(std::uint64_t seed, std::int64_t years, bool bad, bool detail, Totals&
         t.worst_changes = std::max(t.worst_changes, static_cast<double>(tr.changes) / yrs);
     }
     t.larder_ns += timer.total_ns;
+    if (bad) t.hunger_deaths += s.food->ledger(s.founded)->hunger_deaths;
     return true;
 }
 
@@ -591,6 +656,7 @@ int main(int argc, char** argv) {
         else if (a == "--solo") only = value();
         else if (a == "--detalle") detail = std::atoll(value());
         else if (a == "--sin-e1c") g_without_e1c = true;
+        else if (a == "--sin-e2") g_without_e2 = true;
         else {
             std::fprintf(stderr,
                          "Uso: galsim_economy_criteria --e1 [--semillas N] [--anios Y] [--malos N] [--pares N] "
@@ -620,6 +686,25 @@ int main(int argc, char** argv) {
             if (!play(static_cast<std::uint64_t>(1000 + k), 4, true, false, t)) return 1;
         }
     }
+    // E2c-2 (§16.8): the same games without the help (only P118), and the
+    // bad years with 200 seeds both ways (E-M4a).
+    Totals off;
+    Totals bad_on;
+    Totals bad_off;
+    const bool e2_pairs = only.empty() && !g_without_e2;
+    if (e2_pairs) {
+        g_without_e2 = true;
+        for (std::int64_t k = 0; k < seeds; ++k) {
+            if (!play(static_cast<std::uint64_t>(k + 1), years, false, false, off)) return 1;
+        }
+        for (std::int64_t k = 0; k < 200; ++k) {
+            if (!play(static_cast<std::uint64_t>(2000 + k), 4, true, false, bad_off)) return 1;
+        }
+        g_without_e2 = false;
+        for (std::int64_t k = 0; k < 200; ++k) {
+            if (!play(static_cast<std::uint64_t>(2000 + k), 4, true, false, bad_on)) return 1;
+        }
+    }
     const double secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
 
     bool ok = true;
@@ -636,6 +721,56 @@ int main(int argc, char** argv) {
                 g_without_e1c ? " (sin E1c)" : "",
                 static_cast<long long>(only == "malos" ? 0 : seeds), static_cast<long long>(years),
                 static_cast<long long>(only == "corta" ? 0 : bad_seeds), secs);
+    if (e2_pairs) {
+        // E-M4a: the help saves lives (bad years, 200 seeds, with and without).
+        const auto less = [](std::int64_t on, std::int64_t without) {
+            return without > 0 ? 100.0 * static_cast<double>(without - on) / static_cast<double>(without) : 0.0;
+        };
+        const double days_less = less(bad_on.hunger_house_days, bad_off.hunger_house_days);
+        const double deaths_less = less(bad_on.hunger_deaths, bad_off.hunger_deaths);
+        const bool deaths_judged = bad_off.hunger_deaths >= 30;
+        judge(days_less >= 30.0 && days_less <= 60.0 && (!deaths_judged || (deaths_less >= 30.0 && deaths_less <= 60.0)), "E-M4a",
+              f("la ayuda salva vidas (años malos, 200 semillas): días de hambre de las casas %lld frente a %lld sin ayuda (%.1f %% menos; 30–60 %%); "
+                "muertes por hambre %lld frente a %lld (%.1f %% menos%s)",
+                static_cast<long long>(bad_on.hunger_house_days), static_cast<long long>(bad_off.hunger_house_days), days_less,
+                static_cast<long long>(bad_on.hunger_deaths), static_cast<long long>(bad_off.hunger_deaths), deaths_less,
+                deaths_judged ? "; 30–60 %" : "; se informa: menos de 30 sin ayuda"));
+        // E-M4b: what is lent comes back.
+        const std::int64_t closed = t.repaid_all + t.forgiven[loan_value::kCouldNot] + t.forgiven[loan_value::kNobodyLeft] +
+                                    t.forgiven[loan_value::kNoHeir];
+        const double in_time = t.repaid_all + t.overdue > 0 ? 100.0 * static_cast<double>(t.repaid_in_time) / static_cast<double>(t.repaid_all + t.overdue) : 0.0;
+        const double back = closed > 0 ? 100.0 * static_cast<double>(t.repaid_all) / static_cast<double>(closed) : 0.0;
+        const std::int64_t forgiven_all = t.forgiven[0] + t.forgiven[1] + t.forgiven[2];
+        const double forgiven_pct = t.debts_made > 0 ? 100.0 * static_cast<double>(forgiven_all) / static_cast<double>(t.debts_made) : 0.0;
+        judge(in_time >= 70.0 && back >= 85.0 && forgiven_pct <= 15.0, "E-M4b",
+              f("se devuelve: a tiempo %.1f %% de las que pudieron (≥ 70 %%), devueltas %.1f %% de las cerradas (≥ 85 %%), perdonadas %.1f %% de las %lld deudas (≤ 15 %%: no pudo %lld, sin nadie que debiera %lld, sin quien cobre %lld); vencidas %lld",
+                in_time, back, forgiven_pct, static_cast<long long>(t.debts_made), static_cast<long long>(t.forgiven[0]),
+                static_cast<long long>(t.forgiven[1]), static_cast<long long>(t.forgiven[2]), static_cast<long long>(t.overdue)));
+        // E-M15: the help does not make the houses equal (1 March, p90 / p10).
+        const auto ratio = [](std::vector<double> w) {
+            if (w.size() < 10) return 0.0;
+            std::sort(w.begin(), w.end());
+            const double lo = w[w.size() / 10];
+            const double hi = w[w.size() * 9 / 10];
+            return lo > 0 ? hi / lo : 0.0;
+        };
+        const double r_on = ratio(t.march_weeks);
+        const double r_off = ratio(off.march_weeks);
+        judge(r_off > 0 && r_on >= 0.5 * r_off, "E-M15",
+              f("la ayuda no iguala: semanas de comida el 1-III, percentil 90 ÷ 10, %.2f con ayuda frente a %.2f sin ella (≥ 50 %%)", r_on, r_off));
+        // E-M16: how many loans.
+        const auto per_year = [&](std::size_t k) {
+            return t.loan_days[k] > 0 ? static_cast<double>(t.loans[k]) * kDaysPerYear / static_cast<double>(t.loan_days[k]) : 0.0;
+        };
+        const double normal = per_year(0);
+        const double bad_year = bad_on.loan_days[2] > 0 ? static_cast<double>(bad_on.loans[2]) * kDaysPerYear / static_cast<double>(bad_on.loan_days[2]) : 0.0;
+        const double refusals = t.asked > 0 ? 100.0 * static_cast<double>(t.refused) / static_cast<double>(t.asked) : 0.0;
+        const double p118_less = off.p118 > 0 ? 100.0 * static_cast<double>(off.p118 - t.p118) / static_cast<double>(off.p118) : 0.0;
+        judge(normal >= 1.0 && normal <= 8.0 && bad_year >= 1.5 * normal && refusals >= 10.0 && refusals <= 40.0 && p118_less >= 50.0, "E-M16",
+              f("préstamos por castro y año: normales %.1f (1–8), malos %.1f (≥ 1,5 × normales); negativas %.1f %% de lo pedido (10–40 %%: no le sobra %lld, dijo que no %lld, vencida con esa casa %lld); P118 %lld frente a %lld sin ayuda (%.1f %% menos; ≥ 50 %%)",
+                normal, bad_year, refusals, static_cast<long long>(t.refused_why[0]), static_cast<long long>(t.refused_why[1]),
+                static_cast<long long>(t.refused_why[2]), static_cast<long long>(t.p118), static_cast<long long>(off.p118), p118_less));
+    }
     if (only != "malos") {
         judge(t.book_fails == 0 && t.arrow_fails == 0, "E-M1",
               f("la despensa cuadra con el libro: %lld fallos en %lld días; la flecha del castro, %lld fallos",
@@ -663,6 +798,9 @@ int main(int argc, char** argv) {
                   f("la ficha dice lo que dice el color (P1211, P1215): %lld fichas donde Comida y lo justo (±1 kg) no dicen lo mismo que el color sin histéresis, "
                     "de %lld; rojo que sigue por la histéresis con la Comida por encima de lo justo: %lld (informe)",
                     static_cast<long long>(t.units_fails), static_cast<long long>(t.units_checks), static_cast<long long>(t.units_hysteresis)));
+            judge(t.hint_fails == 0, "PISTA",
+                  f("las pistas de la histéresis (P1228): %lld fichas con pista, %lld que la necesitan y no la llevan o al revés",
+                    static_cast<long long>(t.hints), static_cast<long long>(t.hint_fails)));
         }
         {
             const double ratio = t.width_ratio_n > 0 ? 100.0 * t.width_ratio_sum / static_cast<double>(t.width_ratio_n) : 0.0;
