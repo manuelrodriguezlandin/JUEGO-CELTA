@@ -274,3 +274,67 @@ TEST_CASE("Defence 4a: in Una vida the order 800 is the organiser's; 802 and 803
     }
     CHECK(nothing == 2);
 }
+
+TEST_CASE("AT3 (P1190): «Atentos» said during «Atentos sola» is free until its term, then the player's; without it nothing changes") {
+    const auto to_alone = [](FoundingSetup& s) {
+        for (int d = 0; d < 8 * 365; ++d) {
+            s.world->step_days(1);
+            if (s.neighbours->stance() == war_code::kAlert && !s.neighbours->stance_by_player() &&
+                s.neighbours->alert_until() > s.world->days_elapsed() + 2) {
+                return true;
+            }
+        }
+        return false;
+    };
+    FoundingSetup a = defended(5);
+    FoundingSetup b = defended(5);
+    REQUIRE(to_alone(a));
+    REQUIRE(to_alone(b));
+    REQUIRE(a.world->state_hash() == b.world->state_hash());
+    REQUIRE(a.world->submit_order(order(*a.world, order_kind::kStance, 0, war_code::kAlert)) != kNoOrder);
+    a.world->step_days(1);
+    b.world->step_days(1);
+    CHECK(a.neighbours->keeps_alert());
+    CHECK_FALSE(a.neighbours->stance_by_player());
+    // Free until the end of its term (lengthened by any motive, as always).
+    while (a.neighbours->alert_until() >= a.world->days_elapsed() && !a.neighbours->stance_by_player()) {
+        CHECK(a.neighbours->stance_trust_cost(a.world->days_elapsed()) == 0);
+        CHECK(a.neighbours->stance() == war_code::kAlert);
+        a.world->step_days(1);
+    }
+    // That day it stays «Atentos», the player's, with the count from then.
+    CHECK(a.neighbours->stance() == war_code::kAlert);
+    CHECK(a.neighbours->stance_by_player());
+    CHECK_FALSE(a.neighbours->keeps_alert());
+    CHECK(a.neighbours->stance_day() == a.world->days_elapsed());
+    CHECK(a.neighbours->stance_trust_cost(a.world->days_elapsed()) == 0);
+    bool kept = false;
+    for (const Event& e : a.world->events().between(a.world->days_elapsed(), a.world->days_elapsed())) {
+        kept = kept || (e.kind == event_kind::kStanceChange && e.object == war_code::kAlert && (e.value & 0xFF) == war_code::kAlert &&
+                        ((e.value >> 8) & 0xFF) == stance_reason::kEnd);
+    }
+    CHECK(kept);
+    // Without that order the same term ends in «Tranquilos» (or goes on with another motive).
+    while (b.neighbours->stance() == war_code::kAlert && !b.neighbours->stance_by_player() &&
+           b.world->days_elapsed() < a.world->days_elapsed()) {
+        b.world->step_days(1);
+    }
+    CHECK_FALSE(b.neighbours->stance_by_player());
+    // Saved during the term with the confirmation, loaded, the same.
+    FoundingSetup c = defended(5);
+    REQUIRE(to_alone(c));
+    REQUIRE(c.world->submit_order(order(*c.world, order_kind::kStance, 0, war_code::kAlert)) != kNoOrder);
+    c.world->step_days(1);
+    const std::vector<std::byte> bytes = c.world->save();
+    WorldConfig config;
+    config.seed = 77;
+    World loaded(config);
+    const CastroSetup systems = setup_castro(loaded, 0, kDataDir);
+    REQUIRE(loaded.load(bytes));
+    CHECK(systems.neighbours->keeps_alert());
+    for (int d = 0; d < 120; ++d) {
+        c.world->step_days(1);
+        loaded.step_days(1);
+    }
+    CHECK(loaded.state_hash() == c.world->state_hash());
+}

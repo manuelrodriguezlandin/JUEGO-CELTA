@@ -296,7 +296,7 @@ if(GALSIM_BUILD_TESTS)
         -DTEXTO_OPTS=
         -DGALSIM_OPTS=--vecinos
         -DSEED=9
-        "-DNEEDLES=ROBO DE ESTA NOCHE · Tu casa · la vaca;· Encabezas tú.;Si no dices nada: sales tras ellos esta noche con;lo decide tu carácter;Juntas gente y salís más tarde;Si los alcanzáis, hablarás con ellos;juntas gente para salir;Juntaste gente y salisteis;hablaste con ellos y la devolvieron"
+        "-DNEEDLES=ROBO DE ESTA NOCHE · Tu casa · la vaca;· Encabezas tú.;Si no dices nada: sales tras ellos esta noche con;lo decide tu carácter;Juntas a cinco y salís a media mañana;Si los alcanzáis, hablarás con ellos: devolverán al menos la mitad;Anoche los de abajo se llevaron la vaca de tu casa: juntas gente para salir;Juntaste gente y salisteis;hablaste con ellos y la devolvieron"
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
 
     # The same with a year of zones and errands (ADR 0055): repeated from its

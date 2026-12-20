@@ -123,7 +123,7 @@ TEST_CASE("P1100, CG1: in Una vida the night of a theft heard whose party you le
     const std::unique_ptr<text::TextGame> resumed = save_and_load(*game, o, "robo_vida", intro);
     const auto told = [](const std::string& text) {  // the night, up to its prompt
         const std::string rest = from(text, "— Noche");
-        return rest.substr(0, rest.find("\n> dormir"));
+        return rest.substr(0, rest.find("\n> "));
     };
     CHECK(told(intro) == told(night));
     CHECK_FALSE(told(night).empty());
@@ -134,7 +134,7 @@ TEST_CASE("P1100, CG1: in Una vida the night of a theft heard whose party you le
     const std::string loaded = run(*resumed, decide);
     CHECK(loaded == straight);
     CHECK(straight.find("Si los alcanzáis, hablarás con ellos: devolverán al menos la mitad, y lo demás se reclamará.") != std::string::npos);
-    CHECK(straight.find("Esta noche los de abajo se han llevado la vaca de tu casa: juntas gente para salir") != std::string::npos);
+    CHECK(straight.find("Anoche los de abajo se llevaron la vaca de tu casa: juntas gente para salir") != std::string::npos);
     CHECK(straight.find("Juntaste gente y salisteis") != std::string::npos);
     CHECK(straight.find("hablaste con ellos") != std::string::npos);
     CHECK(resumed->world().state_hash() == game->world().state_hash());
@@ -155,13 +155,17 @@ TEST_CASE("P1100: at dawn after a theft nobody heard, the leader decides; anyone
     const std::unique_ptr<text::TextGame> leader = text::TextGame::create(o, error);
     REQUIRE_MESSAGE(leader != nullptr, error);
     const std::string dawn = run(*leader, {"llevar 7", "dias 30"});
-    CHECK(dawn.find("(Se corta el tiempo: esta noche se han llevado ganado y encabezas tú.)") != std::string::npos);
+    CHECK(dawn.find("(Se corta el tiempo: al alba se ve que anoche se llevaron ganado, y encabezas tú.)") != std::string::npos);
     CHECK(dawn.find("— Mañana · 14 de abril de 300 a. C.") != std::string::npos);
-    CHECK(dawn.find("ROBO DE ESTA NOCHE · La casa de Vecius · la vaca") != std::string::npos);
+    // E3 (Iria, 20-12): at dawn, «anoche».
+    CHECK(dawn.find("ROBO DE ANOCHE · La casa de Vecius · la vaca · se fueron hacia donde viven los del norte (nadie lo oyó: las huellas se han visto al alba) · Encabezas tú.") !=
+          std::string::npos);
+    CHECK(dawn.find("> perseguir · encuentro · seguir") != std::string::npos);  // E8
     CHECK(dawn.find("Si no dices nada: juntas gente para salir por la tarde (cinco en total): eres prudente y la casa robada no es la tuya.") !=
           std::string::npos);
     const std::string said = run(*leader, {"perseguir ya", "seguir", "seguir", "seguir"});
     CHECK(said.find("Sales tras ellos al alba.") != std::string::npos);
+    CHECK(said.find("Esta mañana: perseguir fuera.") != std::string::npos);  // E10
     CHECK(said.find("Hoy has hecho: perseguir · perseguir") != std::string::npos);  // not «juntar gente»
     CHECK(said.find("Saliste tras ellos con ") != std::string::npos);
 
@@ -179,8 +183,8 @@ TEST_CASE("P1186: a theft heard whose night passed with «dias» stops at dawn, 
     const std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
     REQUIRE_MESSAGE(game != nullptr, error);
     const std::string out = run(*game, {"llevar Veroblius", "dias 5"});
-    CHECK(out.find("(Se corta el tiempo: esta noche se han llevado ganado y encabezas tú.)") != std::string::npos);
-    const std::string stop = from(out, "ROBO DE ESTA NOCHE");
+    CHECK(out.find("(Se corta el tiempo: anoche se oyó que se llevaban ganado, y encabezas tú.)") != std::string::npos);
+    const std::string stop = from(out, "ROBO DE ANOCHE");
     REQUIRE_FALSE(stop.empty());
     CHECK(stop.find("se fueron hacia donde viven los de abajo (se oyó de noche) · Encabezas tú.") != std::string::npos);
     CHECK(stop.find("Si no dices nada: sales tras ellos de noche, en cuanto se oyó, con ") != std::string::npos);
@@ -195,12 +199,128 @@ TEST_CASE("Iria (tablón 19-12): the stance said for tomorrow, and a child in a 
     const std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
     REQUIRE_MESSAGE(game != nullptr, error);
     const std::string out = run(*game, {"seguir hasta aviso", "dia", "postura atentos", "postura", "postura tranquilos", "postura"});
-    CHECK(out.find("Postura: Atentos, por el robo (desde mañana, porque lo dices tú).") != std::string::npos);
+    CHECK(out.find("Atentos sigue. Hasta el 29 de mayo de 300 a. C. sigue por el robo, sin coste; desde ese día seguirá porque lo dices tú, y si pasan treinta días sin un robo, las casas te escucharán menos.") !=
+          std::string::npos);  // P1190 (Iria, 20-12)
     CHECK(out.find("Postura: Tranquilos (desde mañana, porque lo dices tú).") != std::string::npos);
     CHECK(out.find("(desde mañana: ") == std::string::npos);
-    // Adronus [142], 3 years old, and Meiduena [140], 3: under the working age.
-    const std::string roles = run(*game, {"papel 142 salen", "papel 140 salen", "papel 113 salen"});
+    // E14 (Iria, 20-12): under 14, a child (Adronus [142] and Meiduena [140], 3; Camalus [113], 10; Camala [104], 13).
+    const std::string roles = run(*game, {"papel 142 salen", "papel 140 salen", "papel 113 salen", "papel 104 salen"});
     CHECK(roles.find("Adronus no puede ser de los que salen: es un niño.") != std::string::npos);
     CHECK(roles.find("Meiduena no puede ser de los que salen: es una niña.") != std::string::npos);
-    CHECK(roles.find("a alguien de 10 años solo si lo pide") != std::string::npos);  // 10 to 15, as it was
+    CHECK(roles.find("Camalus [113] no puede ser de los que salen: es un niño.") != std::string::npos);
+    CHECK(roles.find("no puede ser de los que salen: es una niña.\n") != std::string::npos);
+    CHECK(roles.find("a una mujer solo si lo pide") == std::string::npos);
 }
+
+TEST_CASE("E1 (Uxía's QA 2): in Una vida a game saved after «perseguir» and «encuentro» loads and goes on the same") {
+    // Seed 9, Veroblius: the night of the theft heard, and the dawn after a night passed with «dias».
+    for (const bool night : {true, false}) {
+        CAPTURE(night);
+        const text::GameOptions o = lead_options(9, true);
+        std::string error;
+        const std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
+        REQUIRE_MESSAGE(game != nullptr, error);
+        if (night) {
+            (void)run(*game, {"llevar Veroblius", "seguir", "seguir", "seguir"});
+        } else {
+            (void)run(*game, {"llevar Veroblius", "dias 1"});
+        }
+        const std::string said = run(*game, {"perseguir juntar 4", "encuentro hablar"});
+        REQUIRE(said.find("No puede ser") == std::string::npos);
+        std::string intro;
+        const std::unique_ptr<text::TextGame> resumed = save_and_load(*game, o, night ? "e1_noche" : "e1_alba", intro);
+        CHECK(intro.find("Ya has dicho «perseguir: juntar cuatro».") != std::string::npos);  // E11
+        CHECK(intro.find("Ya has dicho «encuentro: hablar».") != std::string::npos);
+        const std::vector<std::string_view> rest = {"dormir", "seguir", "seguir", "seguir", "dormir", "dias 2"};
+        const std::string straight = night ? run(*game, rest) : run(*game, {"seguir", "seguir", "seguir", "dormir", "dias 2"});
+        const std::string loaded = night ? run(*resumed, rest) : run(*resumed, {"seguir", "seguir", "seguir", "dormir", "dias 2"});
+        CHECK(loaded == straight);
+        CHECK(resumed->world().state_hash() == game->world().state_hash());
+    }
+}
+
+TEST_CASE("E2, P1191 (Uxía's QA 2): when the person you live dies, the day closes and her life goes on in her child") {
+    // Seed 12: Albura [5] dies on 7 May 299; her son Caturo [99] is 13.
+    const text::GameOptions o = lead_options(12, true);
+    std::string error;
+    const std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
+    REQUIRE_MESSAGE(game != nullptr, error);
+    (void)run(*game, {"llevar 5", "dias 411"});
+    std::string out;
+    for (int i = 0; i < 12 && game->stats().relays == 0; ++i) out += run(*game, {i % 4 == 3 ? "dormir" : "seguir"});
+    CHECK(game->stats().relays == 1);
+    CHECK(out.find("Hoy no tienes nada que hacer") == std::string::npos);
+    CHECK(out.find("Ha muerto Albura, a los 37 años") != std::string::npos);
+    CHECK(out.find("Sigues como Caturo, su hijo, de 13 años.") != std::string::npos);
+    CHECK(game->led() == 99);
+    CHECK(game->relay_circle() == 0);
+    const std::string next = run(*game, {"seguir", "seguir"});
+    CHECK(next.find("Caturo") != std::string::npos);
+}
+
+TEST_CASE("E4, E6 (Uxía's QA 2): «dias» does not cut again after the stop seen at night; a theft nobody heard is not known at night") {
+    {
+        const text::GameOptions o = lead_options(9, true);
+        std::string error;
+        const std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
+        REQUIRE_MESSAGE(game != nullptr, error);
+        const std::string out = run(*game, {"llevar Veroblius", "seguir", "seguir", "seguir", "perseguir dejar", "dias 3"});
+        CHECK(out.find("Nadie sale tras ellos: tu casa lo reclamará.") != std::string::npos);
+        CHECK(out.find("(Se corta el tiempo") == std::string::npos);
+        CHECK(out.find("ROBO DE ANOCHE") == std::string::npos);
+    }
+    {
+        // Seed 42: the theft of 13 April, nobody heard; Vecius [39] does not lead.
+        const text::GameOptions o = lead_options(42, true);
+        std::string error;
+        const std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
+        REQUIRE_MESSAGE(game != nullptr, error);
+        const std::string night = run(*game, {"llevar 39", "dias 23", "seguir", "seguir", "seguir", "perseguir ya"});
+        REQUIRE(night.find("— Noche · 13 de abril de 300 a. C.") != std::string::npos);
+        CHECK(night.find("No hay ningún robo que perseguir ahora.") != std::string::npos);
+        CHECK(night.find("Eso lo decide") == std::string::npos);
+    }
+}
+
+TEST_CASE("JU1 (P1189): «juntar» with no more than «ya» warns and applies; with more it does not warn; never without «ya»") {
+    {
+        const text::GameOptions o = lead_options(9, true);
+        std::string error;
+        const std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
+        REQUIRE_MESSAGE(game != nullptr, error);
+        const std::string stop = run(*game, {"llevar Veroblius", "seguir", "seguir", "seguir"});
+        CHECK(stop.find("perseguir juntar <n> (para ir más, de cuatro a ocho; salís más tarde)") != std::string::npos);
+        const std::string few = run(*game, {"perseguir juntar 3"});
+        CHECK(few.find("Juntas a tres, pero con «ya» saldríais ahora tres: no ganáis gente, solo salís más tarde. Para ir más, juntar cuatro o más.") !=
+              std::string::npos);
+        const std::string more = run(*game, {"perseguir juntar 5"});
+        CHECK(more.find("Juntas a cinco y salís a media mañana: vais más, pero os sacan más ventaja.") != std::string::npos);
+        std::size_t chases = 0;
+        for (const OrderRequest& r : game->decisions()) chases += r.kind == order_kind::kChase ? 1U : 0U;
+        CHECK(chases == 1);  // applied, the last one
+    }
+    {
+        // Nobody heard (seed 42, Reburrus at dawn): no «ya» to compare with.
+        const text::GameOptions o = lead_options(42, true);
+        std::string error;
+        const std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
+        REQUIRE_MESSAGE(game != nullptr, error);
+        const std::string stop = run(*game, {"llevar 7", "dias 30"});
+        CHECK(stop.find("perseguir juntar <n> (de dos a ocho; salís más tarde)") != std::string::npos);
+        const std::string two = run(*game, {"perseguir juntar 2"});
+        CHECK(two.find("pero con «ya»") == std::string::npos);
+    }
+    {
+        // El común, seed 9: the stop and the answer in third person.
+        const text::GameOptions o = lead_options(9, false);
+        std::string error;
+        const std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
+        REQUIRE_MESSAGE(game != nullptr, error);
+        std::string stop;
+        for (int i = 0; i < 40 && game->stats().theft_stops == 0; ++i) stop = run(*game, {"seguir hasta aviso"});
+        CHECK(stop.find("salen más tarde)") != std::string::npos);
+        const std::string few = run(*game, {"perseguir juntar 2"});
+        CHECK(few.find("Juntarán a dos, pero con «ya» saldrían ahora") != std::string::npos);
+    }
+}
+

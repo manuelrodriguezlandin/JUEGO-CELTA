@@ -12,6 +12,8 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
   - los encargos de la roga (`construccion.md` §14) y del trueque (`economia.md` §17), y M2b lista para programar (§13.5);
   - la QA 1 de la 4b en tres tandas (e88f9c3 y la de hoy, ctest debug 19/19): Q1 era del núcleo (`System::after_load`); PR2 y PR2b miden ahora lo que cuesta perseguir enseguida (volver sin ganado); W10 ≥ 75 y W10b; en Una vida decide quien encabeza (P1100, demo `robo_vida.txt`); 8 cambios de Iria en las frases.
 - **Decisión de producción (provisional, P1186):** Roi e Iria no coincidían en `dias` la noche de un robo; `dias` no para esa noche y al alba sale el texto de Iria («se oyó de noche»).
+- **QA 2 de la 4b (Uxía):** 17 hallazgos, 2 críticos (guardar tras perseguir no cargaba; la muerte de tu persona atascaba el juego). Roi decidió P1188–P1193 (§20.17) e Iria redactó todo; Antía los arregló (§20.18) y quedó en main con ctest 19/19. Al morir tu persona, la vida sigue en un hijo, alguien de la casa o el pariente más cercano (P439 aplicado por fin).
+- **E2 de la economía:** E2a, E2b y E2s hechas (ADR 0079). Iria pidió la simiente de escanda en grano limpio (110 kg/ha, P1198); Roi respondió con P1194–P1199 (miradas al campo, la leche del día sin racionar, grano y habas a partes).
 - **Sigue:** Antía con la E2 (`claude/economia-e2`) y con la QA 3 de las visitas, la visita que viene y M2b (`claude/vida-qa3-m2b`); las dos esperaban el «Permitir» del director. Después, el trueque (E3) y la roga (RGa, RGb); QA de Uxía de la 4b.
 
 ## 2026-12-19 (noche) · Del PC del hermano al portátil; Unreal, aparcado; la 4b en el texto y el encargo de la E2

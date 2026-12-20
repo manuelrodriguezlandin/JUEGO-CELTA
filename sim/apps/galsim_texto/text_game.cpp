@@ -590,8 +590,14 @@ std::unique_ptr<TextGame> TextGame::load(const GameOptions& options, std::span<c
         const std::span<const Person> all = game->world_.people().all();
         bool fits = led <= all.size() && !all[led - 1].is_dead() && all[led - 1].home == castro &&
                     slot <= agenda_code::kSlots && leaving <= 1 && (leaving == 0 || slot == agenda_code::kEvening);
+        const std::int64_t today = game->world_.days_elapsed();
         for (const OrderRequest& r : decisions) {
-            fits = fits && r.day == game->world_.days_elapsed() + 1 && order_kind::is_person(r.kind) && r.target == led;
+            // P1100 (E1 of Uxía's QA 2): her 802 and 803 go with her decisions,
+            // for the day of the party: tomorrow (said at dawn) or the day
+            // after (said the night of the theft); the target is the house robbed.
+            const bool chase = r.kind == order_kind::kChase || r.kind == order_kind::kEncounter;
+            fits = fits && (chase ? (r.day == today + 1 || r.day == today + 2) && r.target >= 1 && r.target <= all.size()
+                                  : r.day == today + 1 && order_kind::is_person(r.kind) && r.target == led);
         }
         if (!fits) {
             error = kDamaged;
