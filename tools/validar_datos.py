@@ -2855,7 +2855,7 @@ WAR_PARAMETERS = {
     "pedir_pariente_generaciones": ("generaciones", 1, 10, "int"),
     "pedir_audaz": ("multiplicador", 0, 5, "num"),
     "pedir_prudente": ("multiplicador", 0, 5, "num"),
-    "pedir_edad_min": ("anios", 0, 100, "int"),
+    "pedir_edad_min": ("anios", 14, 100, "int"),  # <contenido>: nunca un niño (Iria, E14)
     "pedir_joven_max": ("anios", 0, 100, "int"),
     "pedir_mujer_max": ("anios", 0, 100, "int"),
     "pedir_descanso_min": ("descanso", 0, 100, "int"),

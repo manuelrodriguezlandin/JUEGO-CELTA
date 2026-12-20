@@ -106,6 +106,11 @@ std::string capital(std::string s) {
     return s;
 }
 
+std::string lower_first(std::string s) {
+    if (!s.empty() && s[0] >= 'A' && s[0] <= 'Z') s[0] = static_cast<char>(s[0] - 'A' + 'a');
+    return s;
+}
+
 // A neighbour in the parte (QA 1 of 3b, C11; Iria §18.4.1): Alto do Castro by
 // its name, not «el castro viejo», which stays in the people's mouths.
 std::string told_speech(const NeighbourData& data, std::uint8_t n) {
@@ -190,7 +195,8 @@ std::string TextGame::conflict_event_line(const Event& e, const ConflictSystem* 
     // What was stolen: this conflict's, or, for a revenge, the theft it comes from.
     Heads stolen = c->stolen();
     if (c->cause == conflict_code::kCauseRevenge && c->parent != 0) {
-        if (const Conflict* origin = conflicts_->get(c->parent); origin != nullptr) stolen = origin->stolen();
+        // E5 (Uxía's QA 2): from the same source (the copy of the day lived, in Una vida).
+        if (const Conflict* origin = source->get(c->parent); origin != nullptr) stolen = origin->stolen();
     }
     const std::string lo = the_heads(stolen);
     const std::int32_t n = count(stolen);
@@ -1924,10 +1930,17 @@ TextGame::LeadStop TextGame::lead_stop() const {
 bool TextGame::lead_stop_today() const {
     if (!vida() || led_ == kNobody || conflicts_ == nullptr || !conflicts_->defence_on()) return false;
     for (const Chase& c : conflicts_->chases()) {
+        // E4 (Uxía's QA 2): a stop already seen the night of the theft does not cut again.
+        if (c.heard && lead_night_seen_ == c.theft_day) continue;
         if (c.theft_day == world_.days_elapsed() && c.can && c.leader == led_) return true;
     }
     return false;
 }
+
+// E3 (Uxía's QA 2; P1186): at dawn the theft was last night. Words until Iria fixes them.
+std::string TextGame::lead_cut_words() const { return "(Se corta el tiempo: anoche se llevaron ganado y encabezas tú.)"; }
+
+std::string TextGame::lead_prompt() const { return lead_stop().chase != nullptr ? "perseguir · encuentro · " : ""; }
 
 Chase TextGame::decided_chase(const Chase& c) const {
     if (!vida() || conflicts_ == nullptr) return c;
@@ -1955,7 +1968,8 @@ void TextGame::show_lead_stop(std::ostream& out) {
     if (s.night) lead_night_seen_ = c.theft_day;
     const WarParams& w = neighbours_->war().params;
     const std::string fuera = people(told_speech(neighbours_->neighbours(), c.neighbour));
-    out << "\nROBO DE ESTA NOCHE · " << capital(conflict_house(c.house)) << " · " << the_heads(c.heads)
+    // E3 (P1186): at dawn, «anoche» (words until Iria fixes them).
+    out << (s.night ? "\nROBO DE ESTA NOCHE · " : "\nROBO DE ANOCHE · ") << capital(conflict_house(c.house)) << " · " << the_heads(c.heads)
         << " · se fueron hacia donde viven " << fuera
         << (!c.heard ? "" : s.night ? " (se oyó: aún se puede salir tras ellos esta noche)" : " (se oyó de noche)") << " · Encabezas tú.\n";
     out << stop_default_lines(c, true, *s.world, *s.conflicts, s.agenda, s.night);
@@ -1991,6 +2005,8 @@ void TextGame::lead_command(const std::string& command, std::span<const std::str
         PersonId other = kNobody;
         if (cs != nullptr && cs->defence_on()) {
             for (const Chase& c : cs->chases()) {
+                // E6 (Uxía's QA 2): at night, a theft nobody heard is not known yet.
+                if (slot_ >= agenda_code::kSlots && !c.heard) continue;
                 if (c.theft_day == night && c.can && c.leader != kNobody && c.leader != led_) other = c.leader;
             }
         }
@@ -2006,6 +2022,13 @@ void TextGame::lead_command(const std::string& command, std::span<const std::str
     const WarParams& w = neighbours_->war().params;
     const bool near = neighbours_->neighbours().neighbours[c.neighbour].scale == conflict_scale::kB;
     if (words.empty()) {
+        out << (command == "perseguir" ? "perseguir ya | juntar <n> | dejar\n"
+                                       : std::string("encuentro pelear | ") + (near ? "hablar | " : "") + "asustar | dejar\n");
+        return;
+    }
+    // E12 (Uxía's QA 2): no word of more («perseguir ya Vecius»): here there is only one party.
+    const std::size_t most = command == "perseguir" && folded(words[0]) == "juntar" ? 2 : 1;
+    if (words.size() > most) {
         out << (command == "perseguir" ? "perseguir ya | juntar <n> | dejar\n"
                                        : std::string("encuentro pelear | ") + (near ? "hablar | " : "") + "asustar | dejar\n");
         return;
@@ -2033,7 +2056,7 @@ void TextGame::lead_command(const std::string& command, std::span<const std::str
                 }
                 request.params[1] = *n;
             }
-            said = "Juntas gente y salís más tarde: más gente, pero con más ventaja para ellos.";
+            said = "Juntas gente y salís más tarde: más gente, pero con más ventaja para ellos.";  // E12: how many, below
         } else {
             out << "perseguir ya | juntar <n> | dejar\n";
             return;
@@ -2045,6 +2068,11 @@ void TextGame::lead_command(const std::string& command, std::span<const std::str
             if (!p.can || p.members.size() < 2) {
                 out << "No puede ser: no hay otro que pueda ir contigo.\n";
                 return;
+            }
+            if (request.params[0] == chase_code::kGather) {
+                // E12: how many she gathers (Antía's words, for Iria).
+                said = "Juntas a " + number_word(static_cast<std::int32_t>(p.members.size()), false) +
+                       " en total y salís más tarde: más gente, pero con más ventaja para ellos.";
             }
         }
     } else {
@@ -2093,6 +2121,13 @@ void TextGame::lead_command(const std::string& command, std::span<const std::str
         }
     }
     out << said << "\n";
+    if (!s.night && copy_systems_.agenda != nullptr) {
+        // E10 (Uxía's QA 2): at dawn the morning she was shown may change (Antía's words, for Iria).
+        if (const SlotPlan* p = copy_systems_.agenda->plan(led_, agenda_code::kMorning); p != nullptr) {
+            out << "Esta mañana: " << lower_first(slot_activity_name(led_, agenda_code::kMorning, p->activity)) << " "
+                << place_words(p->place) << ".\n";
+        }
+    }
 }
 
 }  // namespace galsim::text

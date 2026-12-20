@@ -484,6 +484,11 @@ void TextGame::show_slot(std::ostream& out) {
     const AgendaData& data = agenda.data();
     const World& copy = *copy_;
     const Person& me = copy.people().all()[led_ - 1];
+    if (me.is_dead()) {
+        // E2 (Uxía's QA 2): she dies at dawn of the day lived; close it, as «dias» does (P439).
+        close_day(out, false);
+        return;
+    }
     const bool female = me.sex == Sex::Female;
     const PersonId house = agenda.household_of(led_);
     const PersonId head = house_head(led_);
@@ -619,7 +624,7 @@ void TextGame::show_slot(std::ostream& out) {
         }
     }
     if (vida()) {
-        out << "> seguir · hasta-que-acabe · esperar <quién|lluvia|noche> · hacer <tarea> [en <lugar>] · ir <lugar>"
+        out << "> " << lead_prompt() << "seguir · hasta-que-acabe · esperar <quién|lluvia|noche> · hacer <tarea> [en <lugar>] · ir <lugar>"
                " · descansar · hablar <persona> como-esta|ayuda|cuidame · rutina · no-comer · comer-poco · secarse"
                " · aguantar · dormir · casa · yo · dias <N> · ayuda\n";
         return;
@@ -681,6 +686,7 @@ void TextGame::show_night(std::ostream& out) {
     // always and first (with «tu casa»); the others like the castro's news.
     std::vector<std::string> house_lines;
     std::vector<std::uint8_t> house_rank;
+    bool her_chase = false;  // she went with a party today: its wounds go with her lines (E5)
     const auto conflict_kind = [](std::uint32_t kind) {
         return kind == event_kind::kConflictOpened || kind == event_kind::kConflictStep || kind == event_kind::kConflictClosed ||
                kind == event_kind::kCompensationPaid || kind == event_kind::kNeighbourMediation ||
@@ -711,8 +717,10 @@ void TextGame::show_night(std::ostream& out) {
         if (line.empty() || std::find(said.begin(), said.end(), line) != said.end()) continue;
         // Her house is a party when the line says «tu casa» (conflict_house), or
         // she went with the party or was wounded (second person, P1099).
-        const bool ours = line.find("tu casa") != std::string::npos || (e.kind == event_kind::kChase && last_line_yours_) ||
-                          (e.kind == event_kind::kWound && e.subject == led_);
+        const bool ours = line.find("tu casa") != std::string::npos || line.rfind("Tu casa", 0) == 0 ||  // E5
+                          (e.kind == event_kind::kChase && last_line_yours_) ||
+                          (e.kind == event_kind::kWound && (e.subject == led_ || her_chase));  // E5: the wounds of her party
+        her_chase = her_chase || (e.kind == event_kind::kChase && last_line_yours_);
         const bool here = e.kind == event_kind::kStanceChange ||
                           (e.subject >= 1 && e.subject <= copy.people().size() &&
                            copy.people().all()[e.subject - 1].home == castro_) ||
@@ -723,13 +731,20 @@ void TextGame::show_night(std::ostream& out) {
         said.push_back(line);
         (ours ? house_lines : others).push_back(line);
         if (ours) {
-            // P1099 (§20.6): in order: the theft, the stance, the chase and what
-            // came back, the wounds, and then the claim (or that it ends in nothing).
+            // P1099 (§20.6), E5 of Uxía's QA 2: in order: the theft, the stance,
+            // the claim of the theft (it opens in the morning), the chase and what
+            // came back, the wounds, the claim closed, and then the new claims
+            // (the blows), as in El común.
+            const Conflict* opened = e.kind == event_kind::kConflictOpened && copy_systems_.conflicts != nullptr
+                                         ? copy_systems_.conflicts->get(conflict_value::id_of(e.value))
+                                         : nullptr;
+            const bool theft_claim = opened != nullptr && opened->cause == conflict_code::kCauseTheft;
             const std::uint8_t rank = e.kind == event_kind::kCattleTheft      ? 0
                                       : e.kind == event_kind::kStanceChange   ? 1
-                                      : e.kind == event_kind::kChase          ? 2
-                                      : e.kind == event_kind::kWound          ? 3
-                                      : e.kind == event_kind::kConflictOpened ? 4
+                                      : theft_claim                           ? 2
+                                      : e.kind == event_kind::kChase          ? 3
+                                      : e.kind == event_kind::kWound          ? 4
+                                      : e.kind == event_kind::kConflictOpened ? 6
                                                                               : 5;
             house_rank.push_back(rank);
         }
@@ -841,7 +856,7 @@ void TextGame::show_night(std::ostream& out) {
         out << (vida() ? "Mañana hay asamblea; tu casa vota con su cabeza.\n" : "Mañana hay asamblea: si quieres proponer algo, «soltar».\n");
     }
     show_lead_stop(out);  // P1100: a theft heard tonight, if she leads the party
-    out << (vida() ? "> dormir · dormir-aqui · velar · casa · yo\n" : "> dormir · dormir-aqui · velar · casa · yo · soltar\n");
+    out << "> " << lead_prompt() << (vida() ? "dormir · dormir-aqui · velar · casa · yo\n" : "dormir · dormir-aqui · velar · casa · yo · soltar\n");
 }
 
 void TextGame::show_me(std::ostream& out) {
@@ -1036,6 +1051,8 @@ bool TextGame::execute_person(std::string_view command_view, std::span<const std
                "                         (de día, «dormir» es echarte hasta mañana: primero te dice qué dejas)\n"
                "  casa · yo              lo que sabes de tu casa y de ti\n"
                "  dias <N>               vives N días siguiendo a tu casa, una línea por día\n"
+               "  perseguir · encuentro  solo si encabezas la partida de un robo: salir ya, juntar gente o dejarlo,\n"
+               "                         y qué haréis si los alcanzáis (P1100)\n"
                "  guardar · cargar · huella · fin\n";
         return true;
     }
@@ -1369,7 +1386,7 @@ bool TextGame::execute_person(std::string_view command_view, std::span<const std
                 << agenda_slot(led_, 2) << "; acabas " << rest_words(needs_->person(led_)->evening_level, female) << "\n";
             (void)before;
             if (lead_stop_today()) {  // P1100: a theft tonight whose party she leads
-                out << "(Se corta el tiempo: esta noche se han llevado ganado y encabezas tú.)\n";
+                out << lead_cut_words() << "\n";
                 break;
             }
         }
@@ -1719,6 +1736,10 @@ void TextGame::run(Run how, PersonId whom, std::ostream& out) {
     const AgendaData& data = agenda_->data();
     const SlotPlan* now = copy_systems_.agenda->plan(led_, slot_);
     if (now == nullptr) {
+        if (copy_->people().all()[led_ - 1].is_dead()) {
+            close_day(out, false);  // E2: the day of her death
+            return;
+        }
         out << "Hoy no tienes nada que hacer.\n";
         return;
     }

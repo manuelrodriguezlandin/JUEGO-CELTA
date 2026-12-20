@@ -438,6 +438,9 @@ private:
     void lead_command(const std::string& command, std::span<const std::string_view> words, std::ostream& out);
     // «dias»: tonight's theft in the real world has a party she leads.
     bool lead_stop_today() const;
+    // E3, E8 of Uxía's QA 2: the cut of «dias» at that dawn, and «perseguir · encuentro · » for the prompt while she can decide.
+    std::string lead_cut_words() const;
+    std::string lead_prompt() const;
     // The chase of the real world as her decisions of today leave it (a 802
     // said at dawn in Una vida, P1100); the same chase without them.
     Chase decided_chase(const Chase& c) const;
