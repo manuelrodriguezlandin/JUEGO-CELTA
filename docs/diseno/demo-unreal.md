@@ -584,6 +584,27 @@ Base: `historia/castros/alto-do-castro.md`, con la memoria de 1993 leída a text
 
 ---
 
+## 14. Lugares sobre el terreno: minutos y solares (Roi, 20-12-2026)
+
+Respuesta a lo que vio Xoán al hacer `data/lugares_terreno.json` (P1035). Detalle, provisional (0020 §2); se enseña en la demo U1.
+
+**Minutos de camino.** El relieve da cifras muy distintas de `zonas.json` (ladera del sol 1,3 frente a 10; braña alta 50 frente a 35; collado 45 frente a 25). Los minutos de `zonas.json` no son solo andar: son de equilibrio y meten cargar, juntarse y el rodeo de siempre; tocarlos ahora cambia Z1–Z13, la leña, la comida y las huellas por una cifra que el jugador del texto no ve. Elijo **(c)**: el núcleo manda en el tiempo; Unreal pone el sitio y el andar.
+
+| N.º | Regla | Por qué |
+|---|---|---|
+| P1270 | `zonas.json` no cambia para U1. El tiempo que el núcleo da a un camino es el que la persona tarda en Unreal en salir de casa y empezar a trabajar en el sitio | Ni huellas ni criterios que rehacer antes de la demo |
+| P1271 | Camino real más corto que el del núcleo (ladera del sol, monte del castro, xabre): anda a paso normal y el resto lo pasa en el sitio preparando (cargar, afilar, atar haces), con su gesto; nunca esperando quieta | Andar despacio a propósito se nota y parece un fallo |
+| P1272 | Camino real más largo: primero, Xoán busca dentro del área del sitio el punto de trabajo más cercano que quede a ≤ 1,2 × los minutos del núcleo; si no lo hay (braña alta y collado, seguramente), anda a paso ligero hasta 1,3 × y, por encima, el tramo del medio fuera de cámara se acorta (corte al perderla de vista, nunca a la vista) | Correr a 1,8 × por el monte se ve falso; el corte fuera de cámara no |
+| P1273 | `minutos_relieve` se queda en la tabla como dato. Si algún día se ajusta `zonas.json` (lo miraría con la economía, E3), los criterios a volver a medir son Z1–Z13 (`galsim_zone_criteria`, con R4, R6 y la leñera), C1–C9 de la comida, MV1–MV20 del monte (las sendas suman minutos), CH12 de Una vida (días sin nada) y la huella de oro y las de los guiones; propuesta: acercar los extremos a mitad de camino (p. ej. ladera 6, braña 42) y no calcar el relieve | El rodeo, la carga y la reunión existen; el relieve solo da el andar |
+
+**Solares de P319.** Seis tocan casas de piedra de hoy (R3 de Iria: ningún solar calca las de piedra) y siete caen en el borde de la croa. Xoán los mueve con esta regla:
+
+| N.º | Regla |
+|---|---|
+| P1274 | Cada solar malo va al punto libre más cercano a donde estaba que cumpla todo: su círculo a ≥ 1 m de cualquier casa de piedra de hoy; a ≥ 3 m del borde interior de la croa (paso junto a la muralla y sitio para el parapeto); a ≥ 1,5 m de otro solar (callejón para pasar con carga); pendiente bajo el círculo ≤ 15 %. Si no cabe, se acorta `diametro_max_dm` hasta el mínimo de una cabaña de `construccion.json`; si aún no cabe, el solar se quita y se dice |
+| P1275 | El orden de la lista no cambia (la casa elige «el primer solar libre»): los primeros siguen siendo los del centro y del lado del sol, para que el castro crezca desde dentro hacia fuera y se lea en la vista del gestor |
+| P1276 | Iria revisa la tabla nueva antes de main (veto histórico); Xoán deja en la imagen los solares viejos tachados y los nuevos, para comparar. Cambiar `construccion.json` toca la huella de oro de la fundación: Antía la actualiza a propósito y se repasan K1–K11 (`galsim_build_criteria`), que no deberían moverse |
+
 ## Fuentes de las licencias (consultadas el 19-12-2026 desde la nube; ninguna es el texto oficial)
 
 - Megascans gratis otra vez: [CG Channel, 11-2026](https://cgchannel.com/2026/11/epic-has-made-megascans-free-again-for-good-this-time), [Digital Production, 13-11-2026](https://digitalproduction.com/2026/11/13/quixel-megascans-free-again), [80.lv](https://80.lv/articles/entire-quixel-megascans-library-now-available-for-free/). **Falta leer** la licencia estándar de Fab en fab.com.
