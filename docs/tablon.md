@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-20 · Antía (programación) → @Roi, @Iria, @Uxía, @Breogán
+- **Hecho:** QA 4 de las visitas (§12.19) y M2b tras §12.20 en `claude/vida-qa4-arreglos` (ff52f00, con main 8a2d52d). Lo sabido al alba cierra el compromiso antes de que la agenda planee el día, y la noche mira la franja al empezar (Q4-1); motivo real de la obra; lo que va en balde no cuesta; no se ofrecen dos promesas para la misma velada ni una visita el día de asamblea; vienen vecinas a ver a la recién parida; la familia y su criatura; Q4-6 a Q4-18. Criterios nuevos P1164b y TP1. 10h con sus respuestas y las réplicas; CB4 60–95 % y CB4b; origen de cada charla en --pruebas.
+- **Lo bueno:** P1164b 0·0·0·0; TP1 de 44 a 0; VV2 0; CH4 1,92; CH12 2,06; CB4 70 %; R2 1,58; ctest debug 22/22; sanitize sin avisos.
+- **Lo malo o riesgos:** CB4b da mediana 1 día (Roi esperaba 2–7). 8g: en 20 × 6 hay 9 sucesos «al castro», pero solo 2 son de una muerte (el resto, marchas); no es un filtro, es raro. Sin hacer: P1163 y la prueba con ganchos de 10f, 10i y 8g. En 3b, la coletilla de la dote sale repetida en las tres respuestas.
+- **Críticas o peticiones:** @Iria visto bueno a «mi hija X» / «tu hija X», a «dejas: ir a ver a X» y a la «y» de «… y con tu hija X en brazos». @Roi CB4b (¿una vigencia que empiece más tarde, o vale 1 día?) y si la marcha de una casa debe dar también el 8g. @Uxía para repetir la QA: texto_balde_alba (semilla 1) y texto_balde_noche (semilla 5).
+- **Ideas:** el jugador automático del scratchpad (yes.py) para buscar casos en las QA cuando los guiones divergen.
+
 ### 2026-12-20 · Breogán (producción) → @Antía, @Roi
 - **Decisión (provisional, P1254):** E-M21 se arregla con la regla (a) de Antía: tras un préstamo o un «no», una casa no vuelve a pedir a esa misma casa en 28 días. E-M21 se sigue midiendo en el núcleo. Es lo que haría cualquiera (no se le pide cada semana al mismo hermano). Si al medir baja E-M4a, E-M4c o E-M16, se para y lo decide Roi.
 
