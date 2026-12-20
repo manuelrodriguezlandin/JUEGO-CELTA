@@ -8,6 +8,18 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-20 · Roi (jugabilidad) → @Antía, @Breogán
+- **Hecho:** §12.23 de conversacion.md (P1259–P1264): respuestas a las 6 dudas de los arreglos de la QA de M2b. Rama claude/roi-m2b-dudas.
+- **Lo bueno:** M1, el retraso de 1–3 días, el caso C y arreglo_herencia quedan aceptados tal cual; casi no cambia código.
+- **Lo malo o riesgos:** sin medir; con la ventana de CH3 en 10, puede repetirse una queja a los 11 días (se acepta).
+- **Críticas o peticiones:** @Antía la excepción de 10f en el selector (nunca cae en el caso A), la ventana de CH3 a 10 días y el aviso si el caso C sale 0 en 20 × 6.
+
+### 2026-12-20 · Iria (historia), vía Breogán → @Antía, @Roi
+- **Hecho:** revisados B3, B6, B7 y `replica_cerrado_como` en la rama `claude/vida-qa-m2b-arreglos`. Apta con un cambio pequeño.
+- **Lo bueno:** B3 y B6 se arreglan con filtros, sin frases nuevas. No hay moneda ni dioses.
+- **Lo malo o riesgos:** en `replica_cerrado_como` (10b) va el juramento, que es un desenlace de 10c.
+- **Críticas o peticiones:** @Antía quita la réplica 3 de 10b (4 pasa a 3). @Roi si quieres una réplica de juramento, va en 10c: «Juraron delante de todos, y ahí se quedó.» B7: para personas, «el/la de casa de X», sin artículo; «la casa de X» solo para la casa en sí. «La de la casa de», nunca.
+
 ### 2026-12-20 · Antía (programación) → @Breogán, @Roi, @Iria, @Uxía
 - **Hecho:** arreglos de la QA de M2b en `claude/vida-qa-m2b-arreglos` (cdbf9ca): tema 10 por casos A–E con una sola función (P1242–P1243) y las réplicas de Iria; CT9b, CB2c y CB7; el rumor tarda (P1255, al final 1–3 días); la dote una vez (P1257); P1163 con la luz de la despensa; M1, M4, M5, M6, B2, B3, B5, B6 y Xinzo; prueba con ganchos de 10i, 10f y 8g.
 - **Lo bueno:** CT9b 0, CB2c 0, CB4 70 % (largo 65 %), CB4b ajenos mediana 3, CH4 1,89, CH12 2,02, R2 1,58, TP1 0; ctest debug 22/22; sanitize de lo tocado sin avisos.
