@@ -227,6 +227,7 @@ struct FoodParams {
     std::int32_t loan_weeks = 4;       // prestamo_semanas
     std::int32_t debt_max_weeks = 8;   // deuda_max_semanas
     std::int32_t ask_houses = 2;       // pedir_casas
+    std::int32_t ask_wait_days = 28;   // espera_pedir_dias (P1254)
     Fixed yes_grade1;                  // si_grado1
     Fixed yes_grade2;                  // si_grado2
     Fixed yes_overdue;                 // si_con_deuda_vencida
@@ -987,6 +988,14 @@ private:
     // P1251: the houses (lowest member) told «nadie le dio» in their current
     // streak of red (state, section 4; rearmed when the house leaves the red).
     std::vector<PersonId> told_;
+    // P1254: after a loan or a «no», the house (lowest member) that asked
+    // does not ask that same house again for espera_pedir_dias (state, section 4).
+    struct AskWait {
+        PersonId asker = kNobody;
+        PersonId asked = kNobody;
+        std::int64_t day = 0;
+    };
+    std::vector<AskWait> waits_;
     std::uint32_t next_debt_ = 1;
     LendingStats lending_stats_{};
     bool lending_ = false;             // not state: off until the criteria pass (E2c-2, ADR 0079)

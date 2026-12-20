@@ -150,6 +150,7 @@ constexpr Slot<FP> kFoodParameters[] = {
     islot<FP>("prestamo_semanas", "semanas", &FP::loan_weeks, 1, 52),
     islot<FP>("deuda_max_semanas", "semanas", &FP::debt_max_weeks, 0, 104),
     islot<FP>("pedir_casas", "casas", &FP::ask_houses, 0, 20),
+    islot<FP>("espera_pedir_dias", "dias", &FP::ask_wait_days, 0, 365),
     fslot<FP>("si_grado1", "proporcion", &FP::yes_grade1, Fixed::lit(0), Fixed::lit(1)),
     fslot<FP>("si_grado2", "proporcion", &FP::yes_grade2, Fixed::lit(0), Fixed::lit(1)),
     fslot<FP>("si_con_deuda_vencida", "proporcion", &FP::yes_overdue, Fixed::lit(0), Fixed::lit(1)),
@@ -2929,7 +2930,13 @@ std::uint64_t FoodSystem::state_hash() const noexcept {
         h = hash_mix(h, s.house);
     }
     // E2c-2: only when there is some (worlds without loans keep their hashes).
-    if (!debts_.empty() || !repaid_.empty() || next_debt_ > 1 || !told_.empty()) {
+    if (!debts_.empty() || !repaid_.empty() || next_debt_ > 1 || !told_.empty() || !waits_.empty()) {
+        h = hash_mix(h, waits_.size());
+        for (const AskWait& w : waits_) {
+            h = hash_mix(h, w.asker);
+            h = hash_mix(h, w.asked);
+            h = hash_mix(h, static_cast<std::uint64_t>(w.day));
+        }
         h = hash_mix(h, told_.size());
         for (const PersonId id : told_) h = hash_mix(h, id);
         h = hash_mix(h, next_debt_);
@@ -3008,7 +3015,7 @@ void FoodSystem::save(Writer& out) const {
     // food of the zones, ADR 0055): section 2 = the wild food and the herd of
     // the house (P692-P694); section 3 = section 2 and the classes of each
     // share (E2a, §16.2).
-    const bool lending_state = !debts_.empty() || !repaid_.empty() || next_debt_ > 1 || !told_.empty();
+    const bool lending_state = !debts_.empty() || !repaid_.empty() || next_debt_ > 1 || !told_.empty() || !waits_.empty();
     out.u8(lending_state ? 4 : 3);
     for (const CastroFood& c : settlements_) {
         out.i64(c.ledger.wild);
@@ -3055,6 +3062,13 @@ void FoodSystem::save(Writer& out) const {
         // P1251, at the end of section 4 (a section 4 without it loads).
         out.u32(static_cast<std::uint32_t>(told_.size()));
         for (const PersonId id : told_) out.u32(id);
+        // P1254, after it (a section 4 without it loads).
+        out.u32(static_cast<std::uint32_t>(waits_.size()));
+        for (const AskWait& w : waits_) {
+            out.u32(w.asker);
+            out.u32(w.asked);
+            out.i64(w.day);
+        }
     }
 }
 
@@ -3097,6 +3111,7 @@ bool FoodSystem::load(Reader& in) {
     std::vector<Debt> debts;
     std::vector<RepaidBond> repaid;
     std::vector<PersonId> told;
+    std::vector<AskWait> waits;
     std::uint32_t next_debt = 1;
     if (count > 0) {
         has_weather = in.boolean();
@@ -3245,6 +3260,20 @@ bool FoodSystem::load(Reader& in) {
                         previous = id;
                     }
                 }
+                if (!in.at_end()) {
+                    const std::uint32_t nw = in.u32();
+                    if (!in.ok() || nw > kMaxCount || nw > in.remaining() / 16) return false;
+                    waits.resize(nw);
+                    for (AskWait& w : waits) {
+                        w.asker = in.u32();
+                        w.asked = in.u32();
+                        w.day = in.i64();
+                        if (!in.ok() || w.asker == kNobody || w.asked == kNobody || w.asker > shares.size() ||
+                            w.asked > shares.size() || w.day < 0 || w.day > (std::int64_t{1} << 40)) {
+                            return false;
+                        }
+                    }
+                }
             }
             if (!in.at_end()) return false;
         }
@@ -3263,6 +3292,7 @@ bool FoodSystem::load(Reader& in) {
     debts_ = std::move(debts);
     repaid_ = std::move(repaid);
     told_ = std::move(told);
+    waits_ = std::move(waits);
     next_debt_ = next_debt;
     ate_.clear();
     forced_ = std::move(forced);

@@ -213,6 +213,11 @@ void FoodSystem::lend_week(World& world, CastroFood& castro, const std::vector<s
         return today - r.day > static_cast<std::int64_t>(p.bond_years) * kDaysPerYear;
     });
 
+    // P1254: the waits still running.
+    std::erase_if(waits_, [&](const AskWait& w) { return today - w.day >= p.ask_wait_days; });
+    const auto waiting = [&](PersonId asker, PersonId asked) {
+        return std::any_of(waits_.begin(), waits_.end(), [&](const AskWait& w) { return w.asker == asker && w.asked == asked; });
+    };
     // 2. Who asks (P1067-P1070, P1074).
     const std::int32_t work_age = agenda_ != nullptr ? agenda_->data().params.work_age : 6;
     for (std::size_t g = 0; g < n; ++g) {
@@ -259,7 +264,7 @@ void FoodSystem::lend_week(World& world, CastroFood& castro, const std::vector<s
         for (std::size_t d = 0; d < n; ++d) {
             if (d == g) continue;
             const std::uint8_t grade = house_bond(world, groups[g], groups[d]);
-            if (grade == 0) continue;
+            if (grade == 0 || waiting(ids[g], ids[d])) continue;
             // P1236: only the kin with something above their line is asked.
             const std::int64_t spare = spare_of(d, grade);
             if (spare > 0) kin.push_back(Candidate{d, grade, spare});
@@ -297,6 +302,7 @@ void FoodSystem::lend_week(World& world, CastroFood& castro, const std::vector<s
                 overdue_here = overdue_here || (d.settlement == sid && d.overdue && group_of(d.borrower) == g && group_of(d.lender) == c.g);
             }
             if (overdue_here) {
+                waits_.push_back(AskWait{ids[g], ids[c.g], today});  // P1254: a «no» too
                 world.record_event(event_kind::kLoanRefused, ids[c.g], ids[g], loan_value::pack(want, loan_value::kOverdueHere));
                 continue;
             }
@@ -313,12 +319,14 @@ void FoodSystem::lend_week(World& world, CastroFood& castro, const std::vector<s
             if (overdue_any) yes = yes * p.yes_overdue;
             if (!rng.chance(std::min(yes, Fixed::one()))) {
                 ++lending_stats_.said_no;
+                waits_.push_back(AskWait{ids[g], ids[c.g], today});
                 world.record_event(event_kind::kLoanRefused, ids[c.g], ids[g], loan_value::pack(want, loan_value::kSaidNo));
                 continue;
             }
             const auto [given, cls] = move(c.g, g, std::min(spare, want));
             if (given <= 0) continue;
             want -= given;
+            waits_.push_back(AskWait{ids[g], ids[c.g], today});
             const std::uint8_t cause = works ? loan_value::kAsked : loan_value::kNoReturn;
             world.record_event(event_kind::kLoan, ids[c.g], ids[g], loan_value::pack(given, cls, c.grade, cause));
             if (works) {

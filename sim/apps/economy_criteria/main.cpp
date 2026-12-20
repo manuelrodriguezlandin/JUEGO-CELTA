@@ -818,10 +818,16 @@ int main(int argc, char** argv) {
         {
             std::int64_t total = 0;
             std::int64_t worst = 0;
+            std::int64_t over = 0;
+            std::int64_t asked_years = 0;
             for (const auto& [key, count] : t.asked_house) {
                 total += count;
                 worst = std::max(worst, count);
+                over += count > 6 ? 1 : 0;
+                ++asked_years;
             }
+            std::printf("       (informe) años-casa con alguna petición recibida: %lld; con más de 6: %lld\n",
+                        static_cast<long long>(asked_years), static_cast<long long>(over));
             const double house_years = static_cast<double>(t.house_days) / kDaysPerYear;
             const double mean = house_years > 0 ? static_cast<double>(total) / house_years : 0.0;
             judge(mean <= 3.0 && worst <= 6, "E-M21",
