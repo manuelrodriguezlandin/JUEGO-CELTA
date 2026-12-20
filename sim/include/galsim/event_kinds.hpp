@@ -331,6 +331,13 @@ inline constexpr std::uint32_t kSoilLoss = 85;
 // kMostClosed, mountain_code::kWarnWind or kWarnLate). Cuts the time in El común.
 inline constexpr std::uint32_t kBurnWarning = 86;
 inline constexpr std::uint32_t kLastMountainEvent = 89;
+// 90-99: E2 of the economy (ADR 0079; economia.md §16.7): loans and debts
+// (90-94, with E2c-2) and:
+// kSownLess (§16.2, E2c): the seed of a crop comes only from the grain of
+// that crop; without enough, the house sows less. subject = house (lowest
+// member), object = crop (food_code::kSpelt...), value = m2 not sown.
+inline constexpr std::uint32_t kSownLess = 95;
+inline constexpr std::uint32_t kLastEconomyE2Event = 99;
 
 // Kinds in [kTestFirst, kTestLast] are reserved for the automated tests.
 inline constexpr std::uint32_t kTestFirst = 0xFFFF0000U;
