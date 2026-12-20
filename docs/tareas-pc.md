@@ -41,7 +41,52 @@ El director quiere que el estudio trabaje en su PC sin aprobar cada orden. Las �
 
 ---
 
-## 1. ✅ Comprobar el hardware del PC (lo hace el estudio en la primera sesión en el PC)
+## 1. ⏳ El portátil del director: comprobar e instalar en un solo paso (decisión 0081; Antía, 20-12-2026)
+
+Lo de §1–§3 de abajo se hizo en el PC del hermano. Para el portátil hay un script que hace casi todo solo: `tools/unreal/instalar_portatil.ps1`. Se puede repetir cuando quieras: lo que ya está instalado no lo toca y nunca borra nada.
+
+### 1.1 Lo que haces tú (15 minutos de tu tiempo; el resto, esperar)
+
+1. **Enchufa el portátil** a la corriente y conéctalo a internet.
+2. **Baja el script.** Abre en el navegador esta dirección:
+   `https://raw.githubusercontent.com/manuelrodriguezlandin/JUEGO-CELTA/main/tools/unreal/instalar_portatil.ps1`
+   Pulsa **Ctrl + S** y guárdalo en **Descargas** con su nombre, `instalar_portatil.ps1`.
+3. **Abre PowerShell:** pulsa la tecla **Windows**, escribe `PowerShell` y pulsa **Intro** (no hace falta «como administrador»).
+4. **Primero, solo mirar** (1 minuto; no instala nada). Pega esto y pulsa **Intro**:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File "$HOME\Downloads\instalar_portatil.ps1" -SoloComprobar
+   ```
+   Al final sale una línea **«Calidad para medir Unreal: …»** y en el escritorio queda un archivo, `lethes-portatil.txt`. **Mándaselo al estudio** (o una foto de la pantalla).
+   - Si dice **ALTA, MEDIA o BAJA**, sigue con el paso 5.
+   - Si dice **NO LLEGA**, para aquí: el estudio te dice qué hacer.
+5. **Instalar** (1–3 horas, casi todo esperar; deja el portátil enchufado). Pega esto y pulsa **Intro**:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File "$HOME\Downloads\instalar_portatil.ps1"
+   ```
+   - Windows te preguntará varias veces **«¿Quieres permitir que esta aplicación haga cambios?»**: pulsa **Sí** cada vez (una por programa).
+   - Instala Git, Python, el lanzador de Epic y Visual Studio con lo que necesita Unreal. Después baja el proyecto a `C:\Lethes`.
+   - Al final sale un **Resumen**. Si hay líneas rojas de **FALLO**, haz una foto y mándala.
+6. **Lo que el script no puede hacer** (también lo escribe al final):
+   1. Abre **Epic Games Launcher** e inicia sesión con tu cuenta de Epic (si no tienes, **Registrarse**; es gratis).
+   2. **Unreal Engine → Biblioteca → «+»** junto a «Versiones del motor» → elige la **5.9** (o la 5.x más nueva) → **Instalar**. En **Opciones**: deja *Core Components* y *Templates*; quita los símbolos del editor y las plataformas (unos 40 GB).
+   3. Acepta la licencia de Unreal cuando la pida el lanzador.
+   4. Si Visual Studio pidió reiniciar, reinicia.
+7. **Avisa al estudio.** La sesión de Claude Code del portátil (§0) hace el resto: compilar el núcleo y el editor (§3.1) y la primera medida (§3.11).
+
+### 1.2 Qué hace el script por dentro (para la sesión del estudio en el PC)
+
+- **Hardware:** procesador, núcleos e hilos; memoria; cada gráfica con su memoria propia (del registro `HardwareInformation.qwMemorySize`, porque `Win32_VideoController` se queda en 4 GB); la gráfica que cuenta (la dedicada con más memoria); disco libre de cada unidad y el tipo del disco de `C:\Lethes` (SSD o HDD); Windows con su versión y compilación.
+- **Semáforo y calidad:** semáforo de la guía (`guia-unreal-paso-a-paso.md` §1.2). Calidad: **alta** con gráfica dedicada de 8 GB o más, 16 GB de memoria y 6 núcleos; **media** con 6–7 GB, o con 8 GB y 4–5 núcleos; **baja** con 4–5 GB o una Intel Arc integrada; **no llega** con cualquier rojo de Windows, núcleos, memoria o gráfica. El disco se avisa aparte, porque se puede liberar. La tabla tiene su prueba: `-ProbarVeredicto` (la pasa la nube con PowerShell 7 en Linux).
+- **winget, sin preguntas:**
+  - `Git.Git`, `Python.Python.3.13` y `EpicGames.EpicGamesLauncher`.
+  - **Visual Studio Community 2026:** prueba `Microsoft.VisualStudio.Community` y, si no existe, `Microsoft.VisualStudio.2026.Community`. **Sin comprobar desde la nube** cuál de los dos es el de la 2026. Lo instala con las cargas *NativeGame*, *NativeDesktop* y *ManagedDesktop*, CMake, ASan, el SDK 10.0.26100 y **MSVC 14.50** (`Microsoft.VisualStudio.Component.VC.14.50.18.0.x86.x64`, el del PC del hermano).
+  - Si Visual Studio ya estaba, lo **modifica** con `setup.exe modify … --passive`, elevado.
+  - Al final comprueba que existe `VC\Tools\MSVC\14.50.*`.
+- **El proyecto:** si `C:\Lethes` no existe, `git clone`. Si existe y está limpio en una rama, `git pull --ff-only`. Si tiene cambios locales o está en una versión suelta, no lo toca. Una carpeta con otra cosa dentro tampoco la toca.
+- **Informe y registro:** el informe va en el escritorio (`lethes-portatil.txt`) y, cuando ya hay proyecto, también en `C:\Lethes\build\portatil\informe.txt`. El registro completo queda en `%TEMP%\lethes-instalar.log`. Opciones: `-Carpeta`, `-Rama`, `-SinVisualStudio`, `-SinEpic` y `-Forzar` (instalar aunque diga «no llega»).
+- **Probado en la nube:** que PowerShell 7 lo lee sin errores, la tabla de calidades y `-SoloComprobar` sin Windows (todo «desconocido», sin fallar). **Falta probarlo en Windows:** la primera ejecución en el portátil es su prueba. Si algo falla, apúntalo aquí tal cual.
+
+## 1b. ✅ Comprobar el hardware del PC del hermano (lo hace el estudio en la primera sesión en el PC)
 
 > **16-12 (0040 §7):** el PC de trabajo es el **del hermano del director**. El del director no da la talla para Unreal 5 con calidad alta. Todo lo de este documento se hace en el PC del hermano.
 
