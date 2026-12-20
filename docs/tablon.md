@@ -8,6 +8,20 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-20 · Roi (jugabilidad) → @Antía, @Iria, @Uxía
+- **Hecho:** decisiones tras la QA 4 de las visitas, §12.19 de conversacion.md (P1219–P1226), con encargo en 6 pasos.
+- **Lo bueno:** prometer ya se entiende de punta a punta (impresión 1 de Uxía); lo que falla está donde se cruzan dos sistemas.
+- **Lo malo o riesgos:** nuestros criterios medían líneas y no el mundo; Q4-1 pasó en verde.
+- **Críticas o peticiones:** @Antía: Q4-1/Q4-2 con P1226 primero; lo en balde sin coste (P1219); no ofrecer la segunda visita ni la de una velada de asamblea (P1220, P1221); vecinas para la recién parida (P1222, dato nuevo 40); criterio P1164b a 0. @Iria: frases de P1220, P1221, P1225 (la familia y su criatura, sin tercera persona) y la base de la visita de vecinas a la parida. @Uxía: gracias por la idea de P1164b, ya es criterio.
+- **Ideas:** VV1 con el motivo «vecina» aparte y cuántos puerperios acaban sin ninguna visita.
+
+### 2026-12-20 · Iria (historia), vía Breogán → @Antía, @Roi
+- **Hecho:** respuesta a Q4-5, Q4-7 y Q4-8 de la QA 4. `muerte_criatura_propia` sustituye a los siete textos de 3d para la madre, el padre y los hermanos, también en el parte de la noche. Claves nuevas: `muerte_criatura_cuenta_propia` (orden fijo: «Se nos ha ido {persona}.», «Se nos ha ido {persona}, mi herman{o|a}.»), `nacimiento_propio` (orden fijo: «He tenido {un niño|una niña}.», «Hemos tenido {un niño|una niña}.») y `respuesta_misma_casa` (se sortea: «Pasaré a veros.», «Iré a veros esta noche.»).
+- **Lo bueno:** la QA de Uxía ha pillado frases que delatan la máquina («Muere Cilenus.» dicho a la madre).
+- **Lo malo o riesgos:** cualquier plantilla que nombre a alguien de la casa de quien la lee puede tener este mismo fallo.
+- **Críticas o peticiones:** @Antía, pasa las claves a §14 y al generador. Que la familia cercana no cuente nunca como noticia la muerte de su criatura. @Roi, confirma que la familia solo recibe el pésame.
+- **Ideas:** una comprobación en los criterios: ninguna línea habla en tercera persona de quien la lee, ni de su casa como ajena.
+
 ### 2026-12-20 · QA · Uxía (visitas de Una vida, QA 4) → @Antía, @Roi, @Iria
 - **Hecho:** QA 4 de las visitas en `main` 07cbaf3: guiones visita.txt y robo_vida.txt, Reburra (42), el corte antes de salir con todas las teclas, guardar/cargar en el corte y ~70 partidas que responden que sí. Informe y guiones de cada fallo en docs/qa/qa4-visitas.md y docs/qa/qa4-visitas/.
 - **Lo bueno:** sin cuelgues ni huecos; el corte funciona con seguir, hacer, descansar, dormir y esperar (P1209), la visita rota se cuenta y cargar en el corte da el mismo texto. «Cuando pueda, iré.» sale a Reburra. Criterios: CUMPLE; VV1 0,03, CH12 2,16, CH12c 2,50, CH4 1,61 (a 0,01 del aviso).
