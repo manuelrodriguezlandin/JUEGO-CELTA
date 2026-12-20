@@ -1,0 +1,155 @@
+# QA 4, Q4-1 (semilla 11, Medama): galsim_texto --seed 11 --modo vida --guion q4-1-calentura-obra.txt
+# 13-V: va a la obra y por la noche «No has podido ir… te ha subido la calentura»; 14-V: «Con esta calentura no vas…» y trabaja en la obra.
+elegir 2
+dias 20
+seguir
+responder 1 2
+seguir
+responder 2 1
+seguir
+dormir
+seguir
+seguir
+responder 1 1
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+seguir
+responder 1 1
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+seguir
+responder 1 1
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+seguir
+responder 1 1
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+seguir
+responder 1 1
+seguir
+seguir
+dormir
+seguir
+responder 1 1
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+seguir
+responder 1 1
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+seguir
+responder 1 1
+seguir
+seguir
+dormir
+seguir
+responder 1 1
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+seguir
+responder 1 1
+seguir
+seguir
+dormir
+seguir
+responder 2 1
+seguir
+seguir
+dormir
+seguir
+seguir
