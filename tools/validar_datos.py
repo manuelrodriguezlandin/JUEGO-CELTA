@@ -3307,6 +3307,107 @@ def check_larder(rel, records: list, errors: list[str]) -> None:
             errors.append(f"{rel}: debe ser flecha_minimo_dias <= flecha_dias <= historia_dias")
 
 
+def _point(value, n=3) -> bool:
+    return isinstance(value, list) and len(value) == n and all(is_number(v) for v in value)
+
+
+def _polygon(value) -> bool:
+    return isinstance(value, list) and len(value) >= 3 and all(_point(p, 2) for p in value)
+
+
+def check_terrain_places(rel, records: list, errors: list[str]) -> None:
+    """lugares_terreno.json (P1035, U1; tools/render/lugares_terreno.py): one record per place of
+    actividades.json, per site of zonas.json and per solar of construccion.json, a path from the croa to
+    every site, points inside the crop unless "fuera_del_recorte". Read by Unreal (no core loader yet)."""
+    agenda = {r.get("id") for r in _records("actividades.json") if r.get("tipo") == "lugar"}
+    zone_sites = {r.get("id"): r for r in _records("zonas.json") if r.get("tipo") == "sitio"}
+    solars = {r.get("id") for r in _records("construccion.json") if r.get("tipo") == "solar"}
+    frame = [r for r in records if isinstance(r, dict) and r.get("tipo") == "marco"]
+    if len(frame) != 1:
+        errors.append(f"{rel}: hace falta un registro 'marco' y solo uno")
+        box = None
+    else:
+        box = frame[0].get("recorte_m")
+        if not (_point(box, 4) and box[0] < box[2] and box[1] < box[3]):
+            errors.append(f"{rel}: 'recorte_m' del marco debe ser [x0, y0, x1, y1] con x0 < x1 e y0 < y1")
+            box = None
+    seen = {"lugar": set(), "sitio": set(), "solar": set(), "camino": set()}
+    for i, rec in enumerate(records):
+        if not isinstance(rec, dict):
+            continue
+        where = f"{rel}[{i}] ({rec.get('id')})"
+        kind = rec.get("tipo")
+        if kind == "marco":
+            continue
+        if kind not in seen:
+            errors.append(f"{where}: 'tipo' debe ser marco, lugar, sitio, solar o camino")
+            continue
+        if kind == "lugar":
+            place = rec.get("lugar")
+            if place not in agenda:
+                errors.append(f"{where}: 'lugar' {place!r} no es un lugar de actividades.json")
+            seen["lugar"].add(place)
+            for sid in rec.get("sitios", []):
+                if zone_sites.get(sid, {}).get("lugar") != place:
+                    errors.append(f"{where}: el sitio {sid!r} no es de este lugar en zonas.json")
+            if rec.get("punto") is not None and not _point(rec["punto"]):
+                errors.append(f"{where}: 'punto' debe ser [x, y, z] o null")
+            if rec.get("area") is not None and not _polygon(rec["area"]):
+                errors.append(f"{where}: 'area' debe ser un polígono de 3 puntos [x, y] o más, o null")
+        elif kind == "sitio":
+            sid = rec.get("sitio")
+            if sid not in zone_sites or rec.get("id") != sid:
+                errors.append(f"{where}: 'sitio' {sid!r} no es un sitio de zonas.json o no es el id")
+                continue
+            seen["sitio"].add(sid)
+            if rec.get("lugar") != zone_sites[sid].get("lugar"):
+                errors.append(f"{where}: 'lugar' no es el de zonas.json ({zone_sites[sid].get('lugar')})")
+            if not _point(rec.get("punto")):
+                errors.append(f"{where}: 'punto' debe ser [x, y, z]")
+            elif box and not rec.get("fuera_del_recorte") and not (
+                    box[0] <= rec["punto"][0] <= box[2] and box[1] <= rec["punto"][1] <= box[3]):
+                errors.append(f"{where}: el punto cae fuera del recorte y no dice 'fuera_del_recorte'")
+            if not isinstance(rec.get("fuera_del_recorte"), bool):
+                errors.append(f"{where}: 'fuera_del_recorte' debe ser true o false")
+            if rec.get("area") is not None and not _polygon(rec["area"]):
+                errors.append(f"{where}: 'area' debe ser un polígono de 3 puntos [x, y] o más, o null")
+            for hole in rec.get("huecos", []):
+                if not _polygon(hole):
+                    errors.append(f"{where}: cada hueco debe ser un polígono de 3 puntos [x, y] o más")
+            if not is_number(rec.get("minutos_relieve")) or rec["minutos_relieve"] <= 0:
+                errors.append(f"{where}: 'minutos_relieve' debe ser un número mayor que 0")
+        elif kind == "solar":
+            if rec.get("solar") not in solars or rec.get("id") != rec.get("solar"):
+                errors.append(f"{where}: 'solar' no es un solar de construccion.json o no es el id")
+            seen["solar"].add(rec.get("solar"))
+            if not _point(rec.get("punto")):
+                errors.append(f"{where}: 'punto' debe ser [x, y, z]")
+        elif kind == "camino":
+            to = rec.get("hasta")
+            if rec.get("desde") != "croa" or (to not in zone_sites and to != "alto_do_castro"):
+                errors.append(f"{where}: un camino va 'desde' la croa 'hasta' un sitio de zonas.json o alto_do_castro")
+            seen["camino"].add(to)
+            pts = rec.get("puntos")
+            if not (isinstance(pts, list) and len(pts) >= 2 and all(_point(p) for p in pts)):
+                errors.append(f"{where}: 'puntos' debe ser una lista de 2 o más [x, y, z]")
+            elif (pts[0][0] ** 2 + pts[0][1] ** 2) ** 0.5 > 20:
+                errors.append(f"{where}: el camino no empieza en la croa (a menos de 20 m del centro)")
+    for name, want, got in (("lugar de actividades.json", agenda, seen["lugar"]),
+                            ("sitio de zonas.json", set(zone_sites), seen["sitio"]),
+                            ("solar de construccion.json", solars, seen["solar"]),
+                            ("camino a un sitio de zonas.json", set(zone_sites), seen["camino"])):
+        for missing in sorted(x for x in want - got if x):
+            errors.append(f"{rel}: falta el {name} {missing!r}")
+
+
+def _records(file_name: str) -> list:
+    try:
+        doc = json.loads((DATA / file_name).read_text(encoding="utf-8"))
+        return [r for r in doc.get("registros", []) if isinstance(r, dict)]
+    except (OSError, json.JSONDecodeError, AttributeError):
+        return []
+
+
 SCHEMA_CHECKS = {
     "epoca": check_epochs, "demografia": check_demography, "nombre": check_names,
     "cultivo": check_crops, "especie": check_species, "tarea_estacional": check_tasks,
@@ -3317,7 +3418,7 @@ SCHEMA_CHECKS = {
     "construccion": check_construction, "necesidades": check_needs, "vida": check_life,
     "zonas": check_zones, "mando": check_prestige, "monte": check_mountain,
     "vecinos": check_neighbours, "conflictos": check_conflicts, "guerra": check_war,
-    "despensa": check_larder,
+    "despensa": check_larder, "lugar_terreno": check_terrain_places,
 }
 
 

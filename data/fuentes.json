@@ -575,6 +575,20 @@
       "nota": "Consultado el 17-12-2026: posición de los lugares de Castrovite y Orazo (A Estrada) y de Castrolandín, Meira, Xinzo y Sebil (Cuntis) (docs/historia/castros/vecinos-de-castrolandin.md)."
     },
     {
+      "id": "ign_mdt05",
+      "cita": "Instituto Geográfico Nacional. Modelo Digital del Terreno MDT05 (malla de 5 m, PNOA-LiDAR) y MDT25, servicio WCS de elevaciones (servicios.idee.es/wcs-inspire/mdt). CC BY 4.0.",
+      "url": "https://servicios.idee.es/wcs-inspire/mdt",
+      "verificada": true,
+      "nota": "Bajado el 14-12-2026 (tools/render/bajar_datos.py); el relieve del juego es este MDT05 remuestreado a 2 m (game/Content/Terreno/castrolandin_1009.png) con los cambios del año 1 (docs/arte/relieve-ano-1.md). Lo usan data/lugares_terreno.json y data/suelo_vegetacion.json."
+    },
+    {
+      "id": "ign_base_hidrografia",
+      "cita": "Instituto Geográfico Nacional. Mapa IGN Base, servicio WMS INSPIRE (www.ign.es/wms-inspire/ign-base, capa IGNBaseTodo-nofondo): líneas de ríos y arroyos. CC BY 4.0.",
+      "url": "https://www.ign.es/wms-inspire/ign-base",
+      "verificada": true,
+      "nota": "Bajado el 19-12-2026 y rasterizado a la malla de 2 m (game/Content/Terreno/castrolandin_1009_huellas.png, valor 2; tools/unreal/relieve_ano1.py). Cauces de hoy: en el 300 a. C. pueden haber cambiado de trazado en la vega [SIN VERIFICAR]."
+    },
+    {
       "id": "copernicus_dem_glo90",
       "cita": "Copernicus DEM GLO-90 (90 m). © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA.",
       "url": "https://copernicus-dem-90m.s3.amazonaws.com/",
