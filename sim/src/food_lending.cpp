@@ -218,10 +218,13 @@ void FoodSystem::lend_week(World& world, CastroFood& castro, const std::vector<s
     for (std::size_t g = 0; g < n; ++g) {
         const std::int64_t need = house[g].need_day;
         if (need <= 0) continue;
-        // Short of weeks and red as E1 counts it (below lo justo): the same
-        // rule as the repayment, so that a loan is not given back at once.
+        // P1248: a house asks whenever it is red as E1 counts it (below lo
+        // justo), whatever weeks it has left: the same line as the repayment.
         const std::int64_t free = house[g].food + house[g].acorns;
-        if (free * 10 >= static_cast<std::int64_t>(p.ask_weeks) * 70 * need || free >= just[g]) continue;
+        if (free >= just[g]) {
+            std::erase(told_, ids[g]);  // P1251: out of the red, the line is rearmed
+            continue;
+        }
         std::int64_t owed = 0;
         bool overdue_any = false;
         for (const Debt& d : debts_) {
@@ -262,11 +265,18 @@ void FoodSystem::lend_week(World& world, CastroFood& castro, const std::vector<s
             if (spare > 0) kin.push_back(Candidate{d, grade, spare});
             else any_kin = true;
         }
+        // P1251: «pidió y nadie le dio», once per streak of red (the counters stay weekly).
+        const auto nobody_gave = [&]() {
+            if (std::find(told_.begin(), told_.end(), ids[g]) != told_.end()) return;
+            told_.push_back(ids[g]);
+            std::sort(told_.begin(), told_.end());
+            world.record_event(event_kind::kLoanRefused, 0, ids[g], loan_value::pack(want, loan_value::kNoSpare));
+        };
         if (kin.empty()) {
             // P1236: «nadie de los suyos tenía», told apart (not a refusal).
             if (any_kin) {
                 ++lending_stats_.none_could;
-                world.record_event(event_kind::kLoanRefused, 0, ids[g], loan_value::pack(want, loan_value::kNoSpare));
+                nobody_gave();
             }
             continue;
         }
@@ -326,6 +336,7 @@ void FoodSystem::lend_week(World& world, CastroFood& castro, const std::vector<s
             }
         }
         if (want < want_before) ++lending_stats_.served;
+        else nobody_gave();
     }
 }
 

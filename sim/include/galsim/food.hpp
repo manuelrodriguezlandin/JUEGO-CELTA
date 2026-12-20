@@ -224,7 +224,6 @@ struct FoodParams {
     Fixed forecast_good;                  // prevision_buena
     Fixed forecast_herd_low;              // prevision_ganado_bajo
     // Help and debt between kin (E2c-2, economia.md §16.4).
-    std::int32_t ask_weeks = 3;        // pedir_semanas
     std::int32_t loan_weeks = 4;       // prestamo_semanas
     std::int32_t debt_max_weeks = 8;   // deuda_max_semanas
     std::int32_t ask_houses = 2;       // pedir_casas
@@ -985,6 +984,9 @@ private:
     mutable std::vector<ForecastCache> forecast_cache_;
     std::vector<Debt> debts_;          // E2c-2: in id order (state, section 4 of the block)
     std::vector<RepaidBond> repaid_;   // E2c-2: loans paid back (state, section 4)
+    // P1251: the houses (lowest member) told «nadie le dio» in their current
+    // streak of red (state, section 4; rearmed when the house leaves the red).
+    std::vector<PersonId> told_;
     std::uint32_t next_debt_ = 1;
     LendingStats lending_stats_{};
     bool lending_ = false;             // not state: off until the criteria pass (E2c-2, ADR 0079)

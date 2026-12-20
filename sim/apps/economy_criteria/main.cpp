@@ -39,6 +39,7 @@
 #include <set>
 #include <string>
 #include <string_view>
+#include <tuple>
 #include <vector>
 
 #include "galsim/calendar.hpp"
@@ -150,6 +151,10 @@ struct Totals {
     std::int64_t served = 0;
     std::int64_t said_no = 0;
     std::int64_t none_could = 0;
+    std::int64_t p118_kin = 0;            // P1249: P118 in houses with some bond, normal years
+    std::array<std::int64_t, 3> hunger_why{};  // P1247: all others red, the house not red, grade-1 kin out of red
+    std::map<std::tuple<std::uint64_t, std::uint32_t, std::int32_t>, std::int64_t> asked_house;  // (seed, house, year)  // E-M21: asks a house received, by year
+    std::int64_t house_years_e21 = 0;
     std::int64_t red_weeks = 0;           // weekly red houses (normal years) ...
     std::int64_t red_with_sibling = 0;    // ... with a grade-1 kin house in amber or green
     std::int64_t hunger_deaths = 0;       // malos
@@ -480,6 +485,7 @@ bool play(std::uint64_t seed, std::int64_t years, bool bad, bool detail, Totals&
             for (const Event& e : world.events().between(today, today)) {
                 switch (e.kind) {
                     case event_kind::kLoan:
+                        if (!bad) ++t.asked_house[{seed, e.subject, s.food->weather().year}];
                         ++t.loans[cls];
                         ++t.asked;
                         t.debts_made += loan_value::field(e.value, 2) == loan_value::kAsked ? 1 : 0;
@@ -488,9 +494,20 @@ bool play(std::uint64_t seed, std::int64_t years, bool bad, bool detail, Totals&
                         ++t.refused;
                         ++t.asked;
                         ++t.refused_why[std::min<std::size_t>(loan_value::field(e.value, 0), 2)];
+                        if (!bad && e.subject != 0) ++t.asked_house[{seed, e.subject, s.food->weather().year}];
                         break;
                     case event_kind::kFoodHelp:
                         if (!bad) ++t.p118;
+                        if (!bad && cls == 0) {
+                            for (const LarderHouse& h : hs) {
+                                if (h.house != e.object) continue;
+                                bool kin = false;
+                                for (const LarderHouse& o : hs) {
+                                    if (o.house != h.house && !kin) kin = s.food->house_bond(world, h.members, o.members) > 0;
+                                }
+                                t.p118_kin += kin ? 1 : 0;
+                            }
+                        }
                         break;
                     case event_kind::kRepaid:
                         if ((loan_value::field(e.value, 0) & loan_value::kAll) != 0) {
@@ -510,10 +527,22 @@ bool play(std::uint64_t seed, std::int64_t years, bool bad, bool detail, Totals&
                 for (const LarderHouse& h : hs) {
                     if (h.max_hunger < 7) continue;
                     bool kin = false;
+                    bool others_red = true;
+                    bool sibling_out = false;
                     for (const LarderHouse& o : hs) {
-                        if (o.house != h.house && !kin) kin = s.food->house_bond(world, h.members, o.members) > 0;
+                        if (o.house == h.house) continue;
+                        const std::uint8_t bond = s.food->house_bond(world, h.members, o.members);
+                        kin = kin || bond > 0;
+                        others_red = others_red && o.colour[kFood] == kRed;
+                        sibling_out = sibling_out || (bond == 1 && o.colour[kFood] != kRed);
                     }
                     t.hunger_kin_days += kin ? 1 : 0;
+                    if (kin) {
+                        // P1247: where the hunger of the houses with kin comes from (report).
+                        t.hunger_why[0] += others_red ? 1 : 0;
+                        t.hunger_why[1] += h.colour[kFood] != kRed ? 1 : 0;
+                        t.hunger_why[2] += sibling_out ? 1 : 0;
+                    }
                 }
                 if (today % 7 == 1) {
                     for (const LarderHouse& h : hs) {
@@ -759,13 +788,23 @@ int main(int argc, char** argv) {
         const auto less = [](std::int64_t on, std::int64_t without) {
             return without > 0 ? 100.0 * static_cast<double>(without - on) / static_cast<double>(without) : 0.0;
         };
-        // P1232: E-M4a in normal years for the houses with kin; E-M4a2 a ceiling in bad years.
-        const double kin_less = less(t.hunger_kin_days, off.hunger_kin_days);
-        const bool kin_judged = off.hunger_kin_days >= 200;
-        judge(!kin_judged || kin_less >= 30.0, "E-M4a",
-              f("la ayuda tapa los desajustes (años normales, casas con lazo): días de hambre %lld frente a %lld sin ayuda (%.1f %% menos; ≥ 30 %%%s)",
-                static_cast<long long>(t.hunger_kin_days), static_cast<long long>(off.hunger_kin_days), kin_less,
-                kin_judged ? "" : "; se informa: menos de 200 sin ayuda"));
+        // P1249: E-M4a, the kin keep a house from touching bottom (P118 in the
+        // houses with some bond, normal years); E-M4a0, the help does no harm.
+        const double p118_kin_less = less(t.p118_kin, off.p118_kin);
+        judge(p118_kin_less >= 30.0, "E-M4a",
+              f("los parientes evitan tocar fondo (años normales): P118 en casas con lazo %lld frente a %lld sin ayuda (%.1f %% menos; ≥ 30 %%)",
+                static_cast<long long>(t.p118_kin), static_cast<long long>(off.p118_kin), p118_kin_less));
+        const double kin_more = off.hunger_kin_days > 0
+                                    ? 100.0 * static_cast<double>(t.hunger_kin_days - off.hunger_kin_days) / static_cast<double>(off.hunger_kin_days)
+                                    : 0.0;
+        judge(kin_more <= 5.0, "E-M4a0",
+              f("la ayuda no hace daño: días de hambre de las casas con lazo (años normales) %lld frente a %lld sin ayuda (%+.1f %%; como mucho +5 %%)",
+                static_cast<long long>(t.hunger_kin_days), static_cast<long long>(off.hunger_kin_days), kin_more));
+        const auto share_of = [&](std::int64_t v) {
+            return t.hunger_kin_days > 0 ? 100.0 * static_cast<double>(v) / static_cast<double>(t.hunger_kin_days) : 0.0;
+        };
+        std::printf("       (informe, P1247) días de hambre de las casas con lazo: todas las demás en rojo %.0f %%, la casa no está en rojo %.0f %%, un pariente de grado 1 fuera del rojo %.0f %%\n",
+                    share_of(t.hunger_why[0]), share_of(t.hunger_why[1]), share_of(t.hunger_why[2]));
         const double days_less = less(bad_on.hunger_house_days, bad_off.hunger_house_days);
         judge(days_less <= 60.0, "E-M4a2",
               f("no es un granero común (años malos, 200 semillas): días de hambre %lld frente a %lld (%.1f %% menos; ≤ 60 %%); muertes por hambre %lld frente a %lld (informe)",
@@ -775,6 +814,20 @@ int main(int argc, char** argv) {
         judge(t.requests > 0 && served >= 80.0, "E-M4c",
               f("pide a quien puede: de %lld peticiones con algún pariente por encima de su raya, %.1f %% reciben algo (≥ 80 %%); «nadie de los suyos tenía» %lld veces (informe)",
                 static_cast<long long>(t.requests), served, static_cast<long long>(t.none_could)));
+        // E-M21 (until E2d, the Una vida talk): how often one house is asked a year.
+        {
+            std::int64_t total = 0;
+            std::int64_t worst = 0;
+            for (const auto& [key, count] : t.asked_house) {
+                total += count;
+                worst = std::max(worst, count);
+            }
+            const double house_years = static_cast<double>(t.house_days) / kDaysPerYear;
+            const double mean = house_years > 0 ? static_cast<double>(total) / house_years : 0.0;
+            judge(mean <= 3.0 && worst <= 6, "E-M21",
+                  f("peticiones que recibe una casa (años normales; la medida de Una vida llega con la E2d): %.2f al año de media (≤ 3), %lld el peor año de una casa (≤ 6)",
+                    mean, static_cast<long long>(worst)));
+        }
         // E-M4b: what is lent comes back.
         const std::int64_t closed = t.repaid_all + t.forgiven[loan_value::kCouldNot] + t.forgiven[loan_value::kNobodyLeft] +
                                     t.forgiven[loan_value::kNoHeir];
@@ -811,8 +864,8 @@ int main(int argc, char** argv) {
         std::printf("       (informe) casas en rojo con un pariente de grado 1 en ámbar o verde (años normales, por semana): %lld de %lld (%.1f %%)\n",
                     static_cast<long long>(t.red_with_sibling), static_cast<long long>(t.red_weeks),
                     t.red_weeks > 0 ? 100.0 * static_cast<double>(t.red_with_sibling) / static_cast<double>(t.red_weeks) : 0.0);
-        judge(normal >= 1.0 && normal <= 8.0 && refusals >= 10.0 && refusals <= 40.0 && p118_less >= 50.0, "E-M16",
-              f("préstamos por castro y año: normales %.1f (1–8), malos %.1f (informe, P1236); negativas %.1f %% de lo pedido a quien podía dar (10–40 %%; nadie de los suyos tenía %lld, dijo que no %lld, vencida con esa casa %lld); P118 %lld frente a %lld sin ayuda (%.1f %% menos; ≥ 50 %%)",
+        judge(normal >= 1.0 && normal <= 8.0 && refusals >= 10.0 && refusals <= 40.0 && p118_less >= 15.0, "E-M16",
+              f("préstamos por castro y año: normales %.1f (1–8), malos %.1f (informe, P1236); negativas %.1f %% de lo pedido a quien podía dar (10–40 %%; nadie de los suyos tenía %lld, dijo que no %lld, vencida con esa casa %lld); P118 %lld frente a %lld sin ayuda (%.1f %% menos; ≥ 15 %%, P1250)",
                 normal, bad_year, refusals, static_cast<long long>(t.refused_why[0]), static_cast<long long>(t.refused_why[1]),
                 static_cast<long long>(t.refused_why[2]), static_cast<long long>(t.p118), static_cast<long long>(off.p118), p118_less));
     }

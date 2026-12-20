@@ -678,15 +678,6 @@
       "nota": "E2b (§16.3, P1065): la leche y la carne previstas hasta la siega grande se cuentan por lo bajo (un parto que falla, una vaca robada). Palanca de E-M14: 0,8 → 0,9 (§16.9)."
     },
     {
-      "id": "pedir_semanas",
-      "tipo": "parametro",
-      "valor": 3,
-      "unidad": "semanas",
-      "certeza": "equilibrio",
-      "documento": "docs/diseno/economia.md",
-      "nota": "E2c-2 (§16.4, P1067): una casa pide comida a sus parientes si le quedan menos de estas semanas (comida y bellota) y no llega a la siega. Palanca de E-M4a: 3 → 4."
-    },
-    {
       "id": "prestamo_semanas",
       "tipo": "parametro",
       "valor": 4,
