@@ -849,6 +849,39 @@ Todo es de detalle y provisional (0020 §2); nada cambia el rumbo. Se enseña en
 
 **Pregunta para el director:** ninguna.
 
+### 12.20 Respuesta de Roi a la M2b programada: CB4, 10h, los raros y lo que falta (20-12-2026; ADR 0070; P1238–P1241; sin medir)
+
+Lo medido por Antía (rama `claude/vida-m2b`): CB4 90 % (40–80 %); con solo las dos casas y sus parientes, 84 %. En 20 × 6 años no salen 10f, 10i ni `herencia_castro`. Lo demás cumple (CH4 1,96, CH2 2,99, CH12 2,03, CB5 7 %).
+
+**P1238 · CB4: cambia el rango, no la regla ni la vigencia.** En un castro de 30 personas, enterarse de nueve de cada diez riñas entre casas es lo realista: casi todos son parientes de alguien y todos se ven cada día. Ni el parentesco ni la vigencia son la palanca buena:
+- **El parentesco**, ya probado: baja a 84 % porque todo el castro es familia.
+- **La vigencia de 14 días** no es la de un rumor suelto: es la de una riña **abierta**, y se habla de ella mientras sigue viva. Bajarla a 7 dejaría sin enterarse sobre todo a quien pasó una semana en el pasto o en cama, que es un azar que el jugador no puede leer ni buscar; y quita charlas de tema 10, que es de lo poco nuevo que trae M2b (CB5, CH4).
+- **Lo imperfecto de la información no está en si te enteras, sino en cuándo y en qué sabes:** te enteras días después y por boca de alguien con su lado, y de qué lado está cada casa solo lo sabes si preguntas (P1156). Eso es lo que hay que medir.
+
+Así que CB4 pasa a **60–95 %** (el tope dice que aún hay riñas que se te escapan) y se añade **CB4b, días desde el suceso hasta que tu persona se entera: mediana 2–7 días**, sin juzgar en esta entrega (se juzga tras la QA de Uxía). Con 1 o menos, lo que se habla entre casas funcionaría como el parte de la noche y P1151 no habría servido.
+
+**P1239 · 10h tiene sus propias respuestas.** «¿Y vosotros de parte de quién estáis?» y «Que lo arreglen entre parientes» son de una riña entre casas de dentro; en un robo entre dos castros de fuera no casan (el lado de P851 sale del parentesco entre casas nuestras, y no hay). Para 10h:
+1. «¿Y si vienen a por lo nuestro?» → réplica [→ IRIA, dos o tres]: del tipo «Por eso digo.» · «Habrá que mirar el ganado.»
+2. «Allá ellos.» (por defecto).
+Ninguna deja nada (la charla no escribe en nadie; vigilar el ganado es de El común, la postura). Es una noticia de fuera con una opinión, como la 3c de las muertes. Si las réplicas de Iria tardan, 10h sale con las dos respuestas y una réplica provisional de las de arriba.
+
+**P1240 · Los raros: 10f y 10i, raros aceptados; `herencia_castro`, mirarlo.**
+- **10f y 10i** salen del 54 `kLeaves`, del 69 `kWarnLeft` y del 69 `kWarned`, y medí 0 de cada uno en 40 partidas-año (§13.5): la escalera de «se va» es rara a propósito (§18.6 de ADR 0063). Se aceptan como raros. Para que no queden sin probar, **una prueba con los ganchos** (`warn_test`, `end_warning_test` o lo que use QC2) que fuerce un aviso y una marcha de otra casa y compruebe que la charla los trae, con las reglas de quién habla (10e/10f) y sin repetir la noche (CB2). CB1 los cuenta por esa prueba y no por la tanda.
+- **`herencia_castro` (8g del 73 `kToCastro`) no es raro:** medí 0,17 al año por castro, así que en 20 × 6 debería haber unos 20 hechos. Que no salga ninguna vez apunta a un filtro (el respeto de 7 días con una vigencia que se acaba antes, quién puede contarlo, o que el sujeto 0 del castro no llega a `collect_facts`). Antía: el embudo de 8g en `--m2b-largo` (sucesos 73 → hechos → candidatos → dichos). Si hay sucesos y se pierden en un filtro, es un fallo; si no hay sucesos, se acepta como raro con la misma prueba de gancho.
+
+**P1241 · Lo que no está hecho.**
+- **P1163 (la comida por el color de la despensa): sí antes de la demo.** Es la contradicción que más se nota: el vecino dice «llegamos bien» y la despensa está en rojo. El color ya existe desde E1 (ADR 0076, `larder_rules`); la E2c no cambia cómo se calcula. Si Antía ve una dependencia real de la E2c (por ejemplo, que en Una vida la despensa no esté encendida), que lo diga y se hace con lo que hay.
+- **La línea de `--pruebas` con el suceso de origen: antes de la QA de Uxía**, no de la demo: sin ella, la QA no puede ver de qué suceso sale cada charla de M2b.
+- **`{a_zona}` de 7a: después.** P1157 ya deja los tres textos sin zona, y la queja de «sus días» se entiende igual.
+
+**Encargo para Antía, en orden:** P1239 (en cuanto lleguen las réplicas, o con la provisional) · P1238 en `talk_criteria.cpp` · el embudo de 8g y la prueba de gancho de 10f/10i (P1240) · P1163 · la línea de `--pruebas`. Con eso, M2b entra en main; `{a_zona}`, con la M2c.
+
+**Para Iria:** las réplicas de 10h (P1239).
+
+**Cifras que espero (sin medir):** CB4 se queda en 85–92 % y CB4b en 3–5 días; nada más cambia.
+
+**Pregunta para el director:** ninguna.
+
 ## 13. Umbrales de las condiciones (Roi, 18-12-2026; P785–P792)
 
 **Estado de cada una:** **hay** (el dato existe hoy en el núcleo), **nuevo en M2** (lo crea M2 en la vida), **derivado** (falta un dato derivado pequeño en otro sistema, §12.3), **sin dato aún** (mientras tanto, la condición es siempre falsa; el validador la acepta y sus textos no salen). Cifras en `charla.json` con el nombre que va entre paréntesis.
