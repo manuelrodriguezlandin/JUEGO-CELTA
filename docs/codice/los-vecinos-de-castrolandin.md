@@ -19,7 +19,7 @@
 
 - **Que estuvieran habitados hacia el 300 a. C.** En el valle del Lérez, al sur, los castros de la segunda Edad del Hierro están en laderas bajas con buenas tierras, a unos 3–4 km unos de otros. Meira, Xinzo, Montesandeu y Castroloureiro encajan con ese modelo.
 - **Cuánta gente vivía en cada uno.** Lo hemos estimado comparando con Alto do Castro y con lo que dice el inventario («pequeño», «el más grande»).
-- **Cómo los llaman.** Por el relieve, como haría cualquiera que no tiene mapas: «los de abajo», «los de más allá del castro viejo», «los del otro lado del río», «los del paso» y, para Castrovite, «los de más allá del monte».
+- **Cómo los llaman.** Por el relieve, como haría cualquiera que no tiene mapas: «los de abajo», «los de la otra ladera», «los del otro lado del río», «los del paso» y, para Castrovite, «los de más allá del monte».
 - **Sebil,** el castro más alto de Cuntis, podría ser más antiguo: en la primera Edad del Hierro los castros buscaban cerros altos. En el juego puede aparecer en ruinas.
 - **Los de fuera.** De la costa de Arousa, de los valles del Ulla y del Lérez y de las tierras altas del este. Los romanos dieron nombre a algunos pueblos de esta zona (los *Cileni*, cerca de Caldas de Reis), pero lo escribieron más de 300 años después, y no sabemos si esos grupos existían hacia el 300 a. C.
 
