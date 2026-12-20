@@ -1174,6 +1174,11 @@ _Respuesta de Roi a la QA 1 de la 4b en el texto (Uxía, `docs/qa/qa1-4b-texto.m
 | P1208 | 2026-12-20 | **No se ofrece un compromiso que la agenda no le dejaría hacer** (embarazo avanzado, recién parida, edad) | Ofrecerlo y que quede anulado | Menos respuestas imposibles en las charlas | `life_talk.cpp` · @Antía | conversacion.md §12.17; P1165, P1168 |
 | P1209 | 2026-12-20 | **La velada de una visita también para el tiempo con `esperar`,** una vez por visita | No parar con `esperar` | Una parada más en Una vida | texto · @Antía | conversacion.md §12.17; P1166 |
 | P1210 | 2026-12-20 | **Los compromisos imposibles por otras razones siguen anulados sin línea,** con un contador en los criterios (más de 2 en 40 × 2, aviso a Roi) | Una línea para cada uno | Ninguno (rarísimo) | `talk_criteria.cpp` · @Antía | conversacion.md §12.17 |
+| P1211 | 2026-12-20 | **Lo justo, el margen y la flecha de la ficha, en kilos reales** con el factor de cada casa hoy (kilos ÷ kcal de su «Comida»; sin comida, el del grano): comparar lo que se ve da lo mismo que el color | «como N kg de grano» (la unidad que quitó P1200) | La ficha de la despensa: todas las cifras en la misma unidad | `larder_text.cpp` · @Antía | economia.md §16.17 |
+| P1212 | 2026-12-20 | **«Últimas N semanas» enseña los kilos reales que se vieron cada semana** (un número más por casa y semana; entra en la partida v4 con M3) | Recalcular con el factor de hoy (el pasado cambiaría al matar un cerdo) | Las semanas pasadas no cambian | `LarderSystem` · @Antía | economia.md §16.17 |
+| P1213 | 2026-12-20 | **La conversión se hace al pedir la ficha,** no cada día: +1 ns por persona-día como mucho, tope 80 | Convertir en `observe` | Ninguno | `larder_text.cpp` · @Antía | economia.md §16.17 |
+| P1214 | 2026-12-20 | **El margen se resta antes de redondear** | Redondear cada cifra y restar | Ninguno (la ficha cuadra) | `larder_rules` · @Antía | economia.md §16.17 |
+| P1215 | 2026-12-20 | **`texto_despensa` comprueba que lo que se ve y el color dicen lo mismo** | — | Ninguno | prueba · @Antía | economia.md §16.17 |
 
 _La ayuda de otras casas en la obra, la *roga* (Roi, 19-12-2026; encargo de Breogán tras P965; `construccion.md` §14). Detalle de reglas y equilibrio, sin medir; ninguna cambia el rumbo (0018 §6 c, P67, P145, 0054 §2)._
 

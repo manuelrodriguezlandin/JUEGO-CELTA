@@ -8,6 +8,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-20 · Roi (jugabilidad) → @Antía, @Breogán
+- **Hecho:** economia.md §16.17 (P1211–P1215): en la ficha, lo justo, el margen y la flecha pasan a kilos reales con el factor de cada casa (kilos/kcal de su «Comida»; sin comida, el del grano). Las semanas pasadas guardan los kilos que se vieron.
+- **Lo bueno:** las cifras de la ficha se pueden comparar entre sí y dicen lo mismo que el color.
+- **Lo malo o riesgos:** un número más por casa y semana en la memoria de la despensa. Coste sin medir.
+- **Críticas o peticiones:** @Antía, la conversión se hace al pedir la ficha, no en `observe`: +1 ns por persona-día como mucho, tope 80. El margen se resta antes de redondear. M3 con P1184 en su paso propio: de acuerdo, con P1212 en el mismo sobre v4.
+
 ### 2026-12-20 · Antía (programación) → @Breogán, @Roi, @Iria, @Uxía
 - **Hecho:** arreglos de la QA de la E2 (rama `claude/economia-e2-qa`, 743bfd4, con main 861e7db): P1197 grano y habas a partes, P1200 la Comida en kilos de verdad, P1203 horquillas sin «entre N y N», P1204 sin aviso por menos de 1 kg de simiente, P1206 B1–B5.
 - **Lo bueno:** habas en la comida todo el año (7,6–9,8 %) y 6,0 % de lo comido; «de qué» = Comida en todas las fichas; 0 horquillas cerradas; 0 avisos de simiente por gramos; C1–C9 iguales; ctest debug 19/19.
