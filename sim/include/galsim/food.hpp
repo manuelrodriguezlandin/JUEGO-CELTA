@@ -849,9 +849,8 @@ public:
     // 2 kin up to parentesco_lazo2, consuegros (a child of one head partnered
     // with a child of the other) or a loan paid back in lazo_ayuda_anios; 0 none.
     std::uint8_t house_bond(const World& world, std::span<const PersonId> a, std::span<const PersonId> b) const;
-    // The debts alive (all castros), in id order; and switching the help on
-    // (off by default until E-M4a and E-M16 pass: the criteria and the tests
-    // switch it on; not state, a front end switches it on again after loading).
+    // The debts alive (all castros), in id order; and switching the help off
+    // (on by default since P1258; the criteria's «before», only P118; not state).
     std::span<const Debt> debts() const noexcept { return debts_; }
     void set_lending(bool on) noexcept { lending_ = on; }
     // Derived counters for the criteria (P1232, P1236; never saved): requests
@@ -998,7 +997,7 @@ private:
     std::vector<AskWait> waits_;
     std::uint32_t next_debt_ = 1;
     LendingStats lending_stats_{};
-    bool lending_ = false;             // not state: off until the criteria pass (E2c-2, ADR 0079)
+    bool lending_ = true;              // not state: the criteria's switch (on since P1258, ADR 0079)
     const LarderData* larder_ = nullptr;
     mutable std::vector<std::pair<Fixed, Fixed>> forecast_points_;  // scratch of forecast_range
     const ForecastCache& forecast_state(const World& world, SettlementId settlement) const;

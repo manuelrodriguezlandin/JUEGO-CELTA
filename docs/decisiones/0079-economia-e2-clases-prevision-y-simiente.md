@@ -132,6 +132,12 @@
 - **Hecho:** `espera_pedir_dias` (28, `comida.json`, «equilibrio», con su regla en el validador): después de un préstamo, un «no» o una negativa por deuda vencida con esa casa, la casa que pidió no vuelve a pedir a esa misma en esos días (`AskWait`, al final de la sección 4 del bloque de la comida; uno de antes carga).
 - **Medido:** E-M4a 40,1 % (≥ 30 %), E-M4a0 +1,7 %, E-M4a2 0,1 %, E-M4c 85,4 %, E-M4b 83,4 % a tiempo, E-M15 y E-M16 (2,3 préstamos por castro y año, 15,5 % de negativas, P118 −20,7 %) cumplen. **E-M21:** media 0,30 al año (≤ 3), pero **18 en el peor año** (≤ 6): de los 747 años-casa en que una casa recibe alguna petición, 129 pasan de 6. Con 28 días, una misma casa puede pedir unas 13 veces al año, y una casa sobrada con dos parientes en rojo recibe de las dos. Pasado a Breogán.
 
+## La ayuda encendida (P1258, 20-12-2026; rama `claude/economia-e2c5`)
+
+- E-M21 en el núcleo queda como informe (media y peor año); el peor año se juzga con la E2d en Una vida. La espera de 28 días se queda. **La ayuda entre parientes se enciende en el núcleo** (`lending_` por defecto `true`; `set_lending(false)` es el antes de los criterios).
+- **Huellas:** la de oro no cambia (en sus 10 años no hay ni un préstamo ni una petición: sus casas no bajan de lo justo con un pariente que pueda dar), ni la de sin zonas; `test_needs` `0x95335D3C48951C90` → `0x4330AA8D4FD29550`. `robo.txt` y `robo_llevar` `a81df12aaf8ab15d` → `2504ad1c36de0924`; `robo_vida.txt` `5d82a6ca057f7feb` → `3c7dccfd07fea95c` (las últimas que conozco de `main`).
+- `test_conflicts` («what each outcome moves») contaba como venganza pagada en cabezas menores también la cuenta de una vida (P771, que paga vacas): ahora la deja fuera (`!c.life`); con la nueva trayectoria apareció una. `test_food` del bloque de antes de E2 apaga la ayuda para seguir midiendo un bloque de la sección 3.
+
 ## Lo que queda (E2c-2 y E2d)
 
 - **E2c:** lazos (`house_bond`, uno para E2, la roga y E3; grado 2 con los consuegros, P1138), petición semanal, deudas (lista por castro, sección al final del bloque de la comida solo si hay alguna), devolver, plazo, perdón, ayuda sin deuda (P1074), simiente por cultivo con préstamos, sucesos 90–95, conflicto por deuda vencida, la leche que sobra se echa a perder.

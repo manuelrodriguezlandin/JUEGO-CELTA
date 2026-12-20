@@ -159,7 +159,8 @@ TEST_CASE("Conflicts: what each outcome moves (P711, P715, P721, P750)") {
                 CHECK(c.offence[food_code::kCattle] == 0);
                 returned += c.returned[0] + c.returned[1] + c.returned[2] > 0 ? 1U : 0U;
             }
-            if (c.cause == conflict_code::kCauseRevenge && c.house != kNobody && !c.ours_complain) {
+            // A conflict of a life (P771) pays cows by its own rule: not this one.
+            if (c.cause == conflict_code::kCauseRevenge && c.house != kNobody && !c.ours_complain && !c.life) {
                 // P750: venganza_pago_menores small heads (sheep, then goats), never a cow.
                 const std::int32_t owed = c.outcome == conflict_code::kCompensation ? data.params.revenge_small_heads : 0;
                 CHECK(c.paid[food_code::kCattle] == 0);

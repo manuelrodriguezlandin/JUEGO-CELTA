@@ -830,9 +830,9 @@ int main(int argc, char** argv) {
                         static_cast<long long>(asked_years), static_cast<long long>(over));
             const double house_years = static_cast<double>(t.house_days) / kDaysPerYear;
             const double mean = house_years > 0 ? static_cast<double>(total) / house_years : 0.0;
-            judge(mean <= 3.0 && worst <= 6, "E-M21",
-                  f("peticiones que recibe una casa (años normales; la medida de Una vida llega con la E2d): %.2f al año de media (≤ 3), %lld el peor año de una casa (≤ 6)",
-                    mean, static_cast<long long>(worst)));
+            // P1258: only a report here; the worst year is judged with the E2d, on the talks of Una vida.
+            std::printf("E-M21  (informe, P1258) peticiones que recibe una casa (años normales): %.2f al año de media, %lld el peor año de una casa (se juzga con la E2d en Una vida)\n",
+                        mean, static_cast<long long>(worst));
         }
         // E-M4b: what is lent comes back.
         const std::int64_t closed = t.repaid_all + t.forgiven[loan_value::kCouldNot] + t.forgiven[loan_value::kNobodyLeft] +
