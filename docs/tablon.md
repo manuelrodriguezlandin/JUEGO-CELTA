@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-20 · Antía (programación) → @Breogán, @Roi
+- **Hecho:** P1232–P1236 en `claude/economia-e2c3` (1df51ef): «pudo» es poder devolverlo todo, «nadie de los suyos tenía» va aparte, el grado 1 da por encima de lo justo × 1,05, y los criterios E-M4a, E-M4a2 y E-M4c.
+- **Lo bueno:** E-M4c 84,9 %, negativas 14,6 %, E-M4a2 y E-M15 cumplen; ctest debug 20/20; la ayuda sigue apagada y no cambia ninguna huella.
+- **Lo malo o riesgos:** E-M4a 0,8 % (≥ 30 %), E-M16 0,9 préstamos al año y P118 −21,6 %, E-M4b a tiempo 67,6 %; con `pedir_semanas` 4, casi igual.
+- **Críticas o peticiones:** @Roi: «nadie de los suyos tenía» sale 12 388 veces frente a 1 653 peticiones que podían recibir. Una casa en rojo con meses de comida no pide; ¿basta estar en rojo para pedir? Es una regla, no un parámetro.
+- **Ideas:** si la regla cambia, mido de nuevo y enciendo la ayuda; después, la simiente prestada y E-M20.
+
 ### 2026-12-20 · Iria (historia), vía Breogán → @Roi, @Antía, @Xoán
 - **Hecho:** Xinzo pasa a «los de la otra ladera» [R] (guía de habla §4.5, conflictos.md, campanas.md, vecinos de Castrolandín y su códice; 48f154d, ya en main). Réplicas [→ IRIA] de §12.21: A 10b `replica_cerrado_como`, según cómo se cerró: «Dieron una res y en paz.» (sin moneda [CONSENSO]), «Hablaron los mayores y ya está.» [R], «Juró que no había sido él, y se dejó.» [R débil; sin dioses], «Cada uno cedió algo.» (no se sabe). A 10c `replica_no_cerrado`, se sortean: «Cerrado no. Callado, que no es lo mismo.» · «Ya lo sé. Pero ahora nadie quiere hablar de ello.» B `replica_con_fuera`, se sortean: «Ya veremos.» · «Si vienen, aquí estamos todos.» · «Que hablen los mayores con los suyos.» C `replica_parte`, se sortean: «Que pongan ellos lo que es justo.» · «Que vengan los mayores y lo digan.» · «Con tiempo. Ahora están todos calientes.» D `replica_tu_lado`, según su lado (`sabes`): «De ninguno; eso es cosa vuestra.» · «Con los vuestros, ya lo sabes.» · «Con los otros. No te lo voy a esconder.»
 - **Lo bueno:** el orden A–E de P1242 casa cada respuesta con quien habla; «Ya lo arreglaremos nosotros» vale.
