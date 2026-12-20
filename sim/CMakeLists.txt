@@ -281,7 +281,35 @@ if(GALSIM_BUILD_TESTS)
         -DGALSIM=$<TARGET_FILE:galsim_cli>
         -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/visita.txt
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_visita
-        "-DNEEDLES=Velada: a casa de los de Alluquius, el mayor, a ver a Vereus.;Vereus está junto al fuego.;Vereus [87] te dice: «;Le dices: «Mañana iré a verlos.»;En casa de los de Vecius no hay nadie. Vuelves a casa.;Has ido a ver a Vereus, como dijiste.;(Irás en la velada. Antes de salir se para el tiempo, por si prefieres quedarte.);Ya es la velada: toca ir a casa de los de Alluquius, el mayor, a ver a Vereus.;(Para quedarte en casa: hacer cuidar.)"
+        "-DNEEDLES=Velada: a casa de los de Alluquius, el mayor, a ver a Vereus.;Vereus está junto al fuego.;Vereus [87] te dice: «;Cuando pueda, iré. (Mañana se juntan las casas.);Has ido a ver a Vereus, como dijiste.;(Irás en la velada. Antes de salir se para el tiempo, por si prefieres quedarte.);Ya es la velada: toca ir a casa de los de Alluquius, el mayor, a ver a Vereus.;(Para quedarte en casa: hacer cuidar.)"
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
+
+    # QA 4 of the visits (Q4-1, P1226): what the dawn knows closes the promise before the
+    # agenda plans the day (seed 1: with fever she stays at home, not at the work), and the
+    # night reads her body at the start of the slot (seed 5: she went, then caught a catarro).
+    add_test(NAME texto_balde_alba
+      COMMAND ${CMAKE_COMMAND}
+        -DTEXTO=$<TARGET_FILE:galsim_texto>
+        -DGALSIM=$<TARGET_FILE:galsim_cli>
+        -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/balde_alba.txt
+        -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_balde_alba
+        -DTEXTO_OPTS=
+        -DGALSIM_OPTS=--vecinos
+        -DSEED=1
+        "-DNEEDLES=Con esta calentura no vas a ir a la obra de los de Vereus.;Hoy has hecho: descansar · descansar · descansar."
+        "-DABSENT=Hoy has hecho: construir · descansar · descansar."
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
+    add_test(NAME texto_balde_noche
+      COMMAND ${CMAKE_COMMAND}
+        -DTEXTO=$<TARGET_FILE:galsim_texto>
+        -DGALSIM=$<TARGET_FILE:galsim_cli>
+        -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/balde_noche.txt
+        -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_balde_noche
+        -DTEXTO_OPTS=
+        -DGALSIM_OPTS=--vecinos
+        -DSEED=5
+        "-DNEEDLES=Has cogido un catarro.;Has ido a ver a Reburrus, como dijiste.;Ya es la velada: toca ir a casa de los de Medamus, el mayor, a ver a Reburrus."
+        "-DABSENT=No has podido ir a ver a Reburrus"
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
 
     # P1100 (ADR 0063 §20.13): in Una vida, the night of a theft heard whose

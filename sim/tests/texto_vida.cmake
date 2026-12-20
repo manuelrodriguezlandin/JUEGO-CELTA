@@ -57,6 +57,14 @@ foreach(needle IN LISTS NEEDLES)
   endif()
 endforeach()
 
+# ABSENT (optional): what the game output must never say (QA 4: the line of the bug it fixes).
+foreach(needle IN LISTS ABSENT)
+  string(FIND "${straight}" "${needle}" at)
+  if(NOT at EQUAL -1)
+    message(FATAL_ERROR "\"${needle}\" must not be in the game output (see ${WORK}/seguida.txt)")
+  endif()
+endforeach()
+
 # 2. Repeated from its orders, by the text and by galsim.
 play(replayed --modo vida --repetir "${WORK}/ordenes.json" --dias "${days}")
 file(WRITE "${WORK}/repeticion.txt" "${replayed}")

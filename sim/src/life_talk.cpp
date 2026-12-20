@@ -165,7 +165,10 @@ void LifeSystem::collect_facts(World& world) {
     const std::int64_t today = world.days_elapsed();
     const TalkData& talk = *data_.talk;
     const TalkParams& p = talk.params;
-    std::erase_if(facts_, [&](const TalkFact& f) { return f.until < today; });
+    // Q4-17: «está muy mal» is not told once she is up (or dead: her death is the news).
+    std::erase_if(facts_, [&](const TalkFact& f) {
+        return f.until < today || (f.source == talk_source::kInBed && f.day < today && needs_ != nullptr && !needs_->bedridden(f.about));
+    });
     std::erase_if(said_, [&](const Said& s) { return s.day <= today - p.days_no_repeat; });
     std::erase_if(gossip_, [&](const Gossip& g) { return g.day <= today - p.days_gossip_person; });
     std::erase_if(witnesses_, [&](const Witness& w) { return w.day + talk.topics[talk_topic::kWork].validity_days < today; });
@@ -477,6 +480,8 @@ void LifeSystem::collect_facts(World& world) {
             }
             case event_kind::kSlotNeglected: {
                 if (subject != led_) break;
+                // P1219 b: a slot lost on a promise in vain is not reproached (nor costs trust).
+                if (slot_in_vain(events, led_, e.object)) break;
                 // P1168: «cuidar» left because her own baby went with her (a visit of that evening).
                 if ((e.value & 0xFF) == act_care_ && e.object == agenda_code::kEvening) {
                     bool visited = false;
@@ -820,6 +825,8 @@ Fixed LifeSystem::speaker_weight(const World& world, const TalkFact& fact, Perso
     // her by another house as news of «los de <her house>».
     if (!fact.with_you) {
         if (is_personal_source(fact.source) && (fact.about == led_ || fact.other == led_)) return Fixed::zero();
+        // P1225 b: the death of a child is never told to its mother, father or siblings (the night says it).
+        if (fact.source == talk_source::kDeath && child_death_kin(world, fact.about, led_) != 0) return Fixed::zero();
         if ((t.topic == talk_topic::kIllHungry || t.topic == talk_topic::kGossip) && fact.house != kNobody &&
             same_house(fact.house, led_) && !same_house(speaker, led_)) {
             return Fixed::zero();
@@ -1251,10 +1258,21 @@ bool LifeSystem::pick_text(const World& world, TalkLine& line, Rng& rng) const {
             used.push_back(talk_text_of(e.value));
         }
     }
+    // P1225, Q4-8 (Iria's TP1): who the fact is about, or who is of its house, never speaks of
+    // herself or of her house in the third person: not the texts that name them.
+    const bool of_house = fact.house != kNobody && (line.who == fact.house || same_house(line.who, fact.house));
+    const bool is_about = line.who == fact.about && is_personal_source(fact.source);
+    const bool is_other = line.who == fact.other && is_personal_source(fact.source);
+    const auto names_self = [&](const std::string& text) {
+        const auto has = [&](std::string_view gap) { return text.find(gap) != std::string::npos; };
+        return (of_house && (has("{casa}") || has("{los_de}"))) || (is_about && has("{persona}")) ||
+               (is_other && (has("{pareja}") || has("{madre}") || has("{otra_persona}")));
+    };
     std::vector<std::pair<std::uint8_t, Fixed>> texts;
     Fixed sum;
     for (std::size_t i = 0; i < t.texts.size(); ++i) {
         const std::uint8_t c = t.texts[i].condition;
+        if (names_self(t.texts[i].text)) continue;
         if (c != kNoCondition && c != t.own_condition && !talk_holds(world, c, line)) continue;
         if (line.helped && c != helped) continue;  // P957: who lent a hand says only what she saw («les», not «hemos»)
         if (face && t.texts[i].not_to_face) continue;
@@ -1707,7 +1725,7 @@ LifeSystem::VisitDay LifeSystem::visit_for(const World& world, const Promise& pr
     v.state = promise_state::kVoid;
     if (agenda_ == nullptr || !can_lead(world, led_)) return v;
     const SlotPlan* real = agenda_->plan(led_, pr.slot);
-    const bool ill = needs_ != nullptr && needs_->bedridden(led_);
+    const bool ill = body_vain(world) != 0;  // P1226: her body at the start of the slot, not tonight's
     if (real == nullptr || ill || !alive(world, v.target) || !lives_in(world, v.target, castro_) || same_house(v.target, led_)) {
         return v;
     }
@@ -1854,6 +1872,23 @@ bool LifeSystem::answer_open(const World& world, const TalkLine& line, std::uint
         const std::uint8_t why = agenda_->check_slot(world, led_, pr->slot, pr->activity, pr->place);
         if (why == slot_check::kStrength || why == slot_check::kNearHome || why == slot_check::kAge) return false;
     }
+    // P1225 a: the family that tells its own child's death is not asked «¿Qué ha pasado?»; Q4-8: the
+    // mother who tells her birth is not asked how she is.
+    if (line.topic == talk_topic::kLifeEvent && answer == 3 && line.fact.source == talk_source::kDeath &&
+        child_death_kin(world, line.fact.about, line.who) != 0) {
+        return false;
+    }
+    if (line.topic == talk_topic::kLifeEvent && answer == 3 && line.fact.source == talk_source::kBirth && line.who == line.fact.other) {
+        return false;
+    }
+    // P1239: 10h (a theft between neighbours) has two answers only: «¿Y si vienen…?» and «Allá ellos.».
+    if (line.topic == talk_topic::kDispute && answer == 3 && line.tmpl == tmpl_code("robo_vecinos")) return false;
+    // P1220: a promise that is not going out (a load, wood, minding) for a slot of tomorrow already
+    // promised is not offered (it could never be done); going out, «Cuando pueda, iré.» (answer_soon).
+    if (const std::optional<Promise> pr = promise_for(world, line, answer);
+        pr && !outing_answer(world, line, answer) && promise_taken(pr->day, pr->slot, pr->key) != nullptr) {
+        return false;
+    }
     // P1165: a hand in another house's work only if that house has a work to work on tomorrow by
     // the calendar (its months, not paused, not done); the pile is not known beforehand.
     if ((line.topic == talk_topic::kWork || (line.topic == talk_topic::kRequest && line.fact.source == talk_source::kAskWork)) &&
@@ -1908,13 +1943,17 @@ void LifeSystem::settle_talks(World& world) {
         }
         if (answer != 0 && !answer_open(world, line, answer)) answer = 0;  // Q2-3, P1165: an answer she was not offered
         const bool said = answer != 0;
-        const std::uint8_t default_answer = static_cast<std::uint8_t>((line.fact.with_you ? topic.with_you_default : topic.default_answer) + 1);
+        // P1239: 10h's default is «Allá ellos.» (its answer 2).
+        const bool theft_news = line.topic == talk_topic::kDispute && line.tmpl == tmpl_code("robo_vecinos");
+        const std::uint8_t default_answer =
+            theft_news ? std::uint8_t{2} : static_cast<std::uint8_t>((line.fact.with_you ? topic.with_you_default : topic.default_answer) + 1);
         if (!said) answer = default_answer;
         line.answer = said ? answer : 0;
         const std::uint8_t told = answer;  // what she said (the record)
-        // P1168: in the puerperium, an answer that would promise going out is «Cuando pueda, iré.»:
-        // the default's effect, as if she had said nothing.
-        if (said && outing_answer(world, line, answer) && puerperium(world)) answer = default_answer;
+        // P1168, P1220, P1221 a: an answer that would promise going out (in the puerperium, for a slot
+        // of tomorrow already promised, for the assembly's evening) is «Cuando pueda, iré.»: the
+        // default's effect, as if she had said nothing.
+        if (said && answer_soon(world, line, answer) != answer_soon_code::kNone) answer = default_answer;
         const bool given = said && answer == told;
         std::uint8_t effect = talk_effect::kNothing;
         const auto knows = [&] {
@@ -2000,6 +2039,11 @@ void LifeSystem::settle_talks(World& world) {
                 }
                 break;
             case talk_topic::kDispute: {
+                // P1239: 10h leaves nothing but the news (no side, no trust).
+                if (theft_news) {
+                    knows();
+                    break;
+                }
                 // P1156: 1 she knows the side of the speaker's house; 2 trust +1 if that house is a party.
                 const bool party = same_house(line.who, line.fact.house) || same_house(line.who, line.fact.other);
                 if (answer == 1) {
@@ -2055,12 +2099,14 @@ void LifeSystem::settle_talks(World& world) {
 // another. Then the promise keeps the new task (the one her house will reproach, P961) and a
 // kRewarned event says it at dawn (life_cuts, the text's line). One comparison per promise due
 // today; no task of her house any more: the warning is dropped without a line.
-void LifeSystem::rewarn_promises(World& world) {
+// P1164, P1226 (QA 4, Q4-1): what is known at dawn and keeps her from a promise of today (in
+// bed, the calentura, a wound; the work of that house with nothing to work on by the calendar,
+// or done; P1221, the evening of the assembly) closes it in vain now, with its reason, without
+// cost: the dawn says why and promises nothing. Before any system's day, so the agenda never
+// puts it on her plan (promise_in) and she does what was expected of her (P1219 a).
+void LifeSystem::on_dawn(World& world) {
+    if (mode_ != play_mode::kLife || !talk_enabled() || !can_lead(world, led_)) return;
     const std::int64_t today = world.days_elapsed();
-    if (agenda_ == nullptr || agenda_->planned_day() != today) return;
-    // P1164: what is known at dawn and keeps her from it (in bed, the calentura, a wound; the work
-    // of that house with nothing to work on by the calendar, or done) closes it in vain now, with
-    // its reason, without cost: the dawn says why and promises nothing.
     std::erase_if(promises_, [&](const Promise& pr) {
         if (pr.day != today) return false;
         const std::uint8_t why = dawn_vain(world, pr);
@@ -2068,6 +2114,11 @@ void LifeSystem::rewarn_promises(World& world) {
         world.record_event(event_kind::kPromise, led_, pr.with, vain_value(pr, why, true));
         return true;
     });
+}
+
+void LifeSystem::rewarn_promises(World& world) {
+    const std::int64_t today = world.days_elapsed();
+    if (agenda_ == nullptr || agenda_->planned_day() != today) return;
     for (Promise& pr : promises_) {
         if (pr.day != today) continue;
         const std::uint8_t now = promise_leaves(world, pr);
@@ -2090,14 +2141,14 @@ void LifeSystem::settle_promises(World& world) {
         std::uint8_t why = 0;  // P1164
         if (agenda_ != nullptr && can_lead(world, led_) && alive(world, pr.with)) {
             const SlotPlan* plan = agenda_->plan(led_, pr.slot);
-            const bool ill = needs_ != nullptr && needs_->bedridden(led_);
+            // P1226 (QA 4, Q4-1): her body at the start of the slot, not tonight's (a catarro caught
+            // tonight did not keep her from what she did today: if she went, she went). The dawn
+            // already closed what it knew (on_dawn); this is only what it could not.
+            const std::uint8_t body = body_vain(world);
+            const bool ill = body != 0;
             if (plan != nullptr && ill) {
-                // P1164: it went wrong after dawn (she fell ill or was wounded today): in vain, said at night.
-                const NeedsSystem::PersonNeeds* n = needs_->person(led_);
-                why = n != nullptr && n->health == needs_code::kFever  ? promise_vain::kFever
-                      : n != nullptr && n->health == needs_code::kChest ? promise_vain::kBed
-                      : needs_->wound_in_bed(led_)                      ? promise_vain::kWound
-                                                                        : promise_vain::kBed;
+                // P1164: it went wrong after dawn: in vain, said at night.
+                why = body;
                 state = promise_state::kInVain;
             } else if (plan != nullptr && !ill && pr.kind == promise_kind::kVisit) {
                 // P1046-P1048: the visit, in the visited house (visit_for).
@@ -2106,9 +2157,10 @@ void LifeSystem::settle_promises(World& world) {
                 state = work_state(world, pr);  // P1051: only on that work
                 // P1164: the slot could not be the work's (a reason of her body or the place the dawn did
                 // not see): in vain, said with the work's line, never void while that house is there.
-                if (state == promise_state::kVoid) {
+                // Q4-2: with the real reason (done, short of a material, or not worked today).
+                if (state == promise_state::kVoid || state == promise_state::kInVain) {
                     state = promise_state::kInVain;
-                    why = promise_vain::kWork;
+                    why = work_vain_reason(world, pr.with);
                 }
             } else if (plan != nullptr && !ill) {
                 const bool kept = pr.activity == agenda_code::kNone ? plan->place != place_out_ : plan->activity == pr.activity;
@@ -2117,6 +2169,9 @@ void LifeSystem::settle_promises(World& world) {
                 state = kept ? promise_state::kKept : possible ? promise_state::kBroken : promise_state::kVoid;
             }
         }
+        // QA 4: every in vain carries its reason (a visit with nobody there, kNobody), so the dawn and
+        // the criteria never read its warning (0xFF) as a reason.
+        if (state == promise_state::kInVain && why == 0) why = promise_vain::kNobody;
         world.record_event(event_kind::kPromise, led_, pr.with, why != 0 ? vain_value(pr, why, false) : promise_value(pr, state));
         if (state == promise_state::kKept) change_trust(world, pr.with, p.trust_kept, event_kind::trust_cause::kPromiseKept, pr.with);
         if (state == promise_state::kBroken) {
@@ -2152,14 +2207,71 @@ bool LifeSystem::work_possible(const World& world, PersonId member, std::int64_t
     return false;
 }
 
-std::uint8_t LifeSystem::dawn_vain(const World& world, const Promise& pr) const {
-    if (pr.day != world.days_elapsed() || led_ == kNobody) return 0;
+std::uint8_t LifeSystem::child_death_kin(const World& world, PersonId dead, PersonId who) {
+    const std::span<const Person> all = world.people().all();
+    if (dead == kNobody || who == kNobody || dead == who || dead > all.size() || who > all.size()) return 0;
+    const Person& d = all[dead - 1];
+    if (People::age_years(d, d.is_dead() ? d.death_day : world.days_elapsed()) >= 14) return 0;  // 3d: under 14
+    if (d.mother == who || d.father == who) return 1;
+    const Person& w = all[who - 1];
+    return (d.mother != kNobody && d.mother == w.mother) || (d.father != kNobody && d.father == w.father) ? 2 : 0;
+}
+
+bool LifeSystem::slot_in_vain(std::span<const Event> day, PersonId led, std::uint64_t slot) noexcept {
+    return std::any_of(day.begin(), day.end(), [&](const Event& k) {
+        return k.kind == event_kind::kPromise && static_cast<PersonId>(k.subject) == led &&
+               ((k.value >> 8) & 0xFF) == promise_state::kInVain && static_cast<std::uint64_t>((k.value >> 16) & 0xFF) == slot;
+    });
+}
+
+std::uint8_t LifeSystem::body_vain(const World& /*world*/) const {
+    if (led_ == kNobody) return 0;
     if (outlook_.ill) return outlook_.chest ? promise_vain::kBed : promise_vain::kFever;  // her state at dawn
     if (needs_ != nullptr && needs_->wound_in_bed(led_)) return promise_vain::kWound;
+    return 0;
+}
+
+std::uint8_t LifeSystem::dawn_vain(const World& world, const Promise& pr) const {
+    if (pr.day != world.days_elapsed() || led_ == kNobody) return 0;
+    if (const std::uint8_t body = body_vain(world); body != 0) return body;
     if (pr.kind == promise_kind::kWork && pr.with != kNobody && !same_house(pr.with, led_) && !work_possible(world, pr.with, pr.day)) {
-        return promise_vain::kWork;
+        return open_work_of(world, pr.with) ? promise_vain::kWork : promise_vain::kWorkDone;
+    }
+    // P1221 b: the assembly is known the day before: the visit of its evening goes in vain.
+    if (pr.kind == promise_kind::kVisit && pr.slot == agenda_code::kEvening && assembly_ != nullptr &&
+        assembly_->is_assembly_day(world, castro_, pr.day)) {
+        return promise_vain::kAssembly;
     }
     return 0;
+}
+
+bool LifeSystem::open_work_of(const World& /*world*/, PersonId member) const {
+    if (construction_ == nullptr || member == kNobody) return false;
+    return std::any_of(construction_->works().begin(), construction_->works().end(), [&](const ConstructionSystem::Work& w) {
+        return w.owner != kNobody && w.closed_day < 0 && w.settlement == castro_ && same_house(w.owner, member);
+    });
+}
+
+std::optional<std::uint8_t> LifeSystem::work_short_material(const World& /*world*/, PersonId member) const {
+    if (construction_ == nullptr || member == kNobody) return std::nullopt;
+    for (const ConstructionSystem::PileShort& ps : construction_->pile_short()) {
+        const ConstructionSystem::Work* w = construction_->find(ps.work);
+        if (w != nullptr && w->owner != kNobody && w->closed_day < 0 && same_house(w->owner, member)) return ps.material;
+    }
+    for (const TalkFact& f : facts_) {
+        if (f.source == talk_source::kNoMaterial && f.house != kNobody && same_house(f.house, member)) {
+            return static_cast<std::uint8_t>((f.value >> 16) & 0xFF);
+        }
+    }
+    return std::nullopt;
+}
+
+// Q4-2 (P1226): why a hand promised in another house's work found nothing to do, by what that
+// house's works are today: none open (done), short of a material, or none worked today.
+std::uint8_t LifeSystem::work_vain_reason(const World& world, PersonId member) const {
+    if (!open_work_of(world, member)) return promise_vain::kWorkDone;
+    if (work_short_material(world, member)) return promise_vain::kWorkMaterial;
+    return promise_vain::kWork;
 }
 
 // P1168: her own child alive in the castro, born within `days` before `day`.
@@ -2180,6 +2292,26 @@ bool LifeSystem::puerperium(const World& world) const {
 bool LifeSystem::outing_answer(const World& world, const TalkLine& line, std::uint8_t answer) const {
     const std::optional<Promise> pr = promise_for(world, line, answer);
     return pr && (pr->kind == promise_kind::kVisit || (pr->kind == promise_kind::kWork && !same_house(pr->with, led_)));
+}
+
+const LifeSystem::Promise* LifeSystem::promise_taken(std::int64_t day, std::size_t slot, std::uint64_t except) const noexcept {
+    for (const Promise& p : promises_) {
+        if (p.day == day && p.slot == slot && p.key != except) return &p;
+    }
+    return nullptr;
+}
+
+std::uint8_t LifeSystem::answer_soon(const World& world, const TalkLine& line, std::uint8_t answer) const {
+    if (!outing_answer(world, line, answer)) return answer_soon_code::kNone;
+    if (puerperium(world)) return answer_soon_code::kPuerperium;
+    const std::optional<Promise> pr = promise_for(world, line, answer);
+    if (!pr) return answer_soon_code::kNone;
+    if (promise_taken(pr->day, pr->slot, pr->key) != nullptr) return answer_soon_code::kTaken;  // P1220
+    // P1221 a: the assembly is known the day before.
+    if (pr->slot == agenda_code::kEvening && assembly_ != nullptr && assembly_->is_assembly_day(world, castro_, pr->day)) {
+        return answer_soon_code::kAssembly;
+    }
+    return answer_soon_code::kNone;
 }
 
 PersonId LifeSystem::baby_with_her(const World& world, std::size_t slot) const {
@@ -2210,7 +2342,11 @@ void LifeSystem::update_news(World& world, std::span<const Event> yesterday) {
         n.until += data_.params.visitor_convalescence_days;
     }
     std::erase_if(news_, [&](const HouseNews& n) {
-        if (n.why == visitor_why::kBed) return !alive(world, n.about);
+        // QA 4: a birth whose baby died is no longer a birth (its death is the news that follows).
+        if (n.why == visitor_why::kBed || n.why == visitor_why::kBirth) {
+            if (!alive(world, n.about)) return true;
+            if (n.why == visitor_why::kBed) return false;
+        }
         return n.until < today || (n.why == visitor_why::kConvalescence && (!alive(world, n.about) || !(n.about == led_ || same_house(n.about, led_))));
     });
     const auto add = [&](std::uint8_t why, PersonId about, std::int64_t day, std::int64_t until) {

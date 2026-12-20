@@ -3,6 +3,7 @@
 #include "galsim/life.hpp"
 
 #include <algorithm>
+#include <limits>
 #include <iterator>
 #include <string_view>
 #include <utility>
@@ -79,6 +80,7 @@ constexpr ParamSlot kLifeParameters[] = {
     {"visita_viene_confianza", "confianza", &LP::visitor_trust, nullptr, -1, Fixed::lit(0), Fixed::lit(100)},
     {"visita_viene_dias_nacimiento", "dias", &LP::visitor_birth_days, nullptr, -1, Fixed::lit(0), Fixed::lit(60)},
     {"visita_viene_dias_convalecencia", "dias", &LP::visitor_convalescence_days, nullptr, -1, Fixed::lit(0), Fixed::lit(30)},
+    {"visita_viene_confianza_nacimiento", "confianza", &LP::visitor_birth_trust, nullptr, -1, Fixed::lit(0), Fixed::lit(100)},
 };
 constexpr std::string_view kHelpList = "ayuda_actividades";
 
@@ -427,11 +429,27 @@ void LifeSystem::draw_visitor(World& world, const SlotPlan* evening, std::int32_
         const std::optional<std::int32_t> tr = assembly_ != nullptr ? assembly_->trust_of(id) : std::nullopt;
         if (tr.value_or(50) + talk_trust(id) >= p.visitor_trust) trusted.push_back(id);
     }
-    const std::vector<PersonId>& from = !nearest.empty() ? nearest : trusted;
+    // P1222: for a birth, also a neighbour: an adult woman of another house with the trust of hers at
+    // least visita_viene_confianza_nacimiento; after kin and the trusted, the one of most trust.
+    std::vector<PersonId> neighbours;
+    if (nearest.empty() && trusted.empty() && fact->why == visitor_why::kBirth) {
+        std::int32_t most = std::numeric_limits<std::int32_t>::min();
+        const std::int32_t adult = agenda_->data().params.adult_age;
+        for (const PersonId id : candidates) {
+            if (all[id - 1].sex != Sex::Female || People::age_years(all[id - 1], today) < adult) continue;
+            const std::optional<std::int32_t> tr = assembly_ != nullptr ? assembly_->trust_of(id) : std::nullopt;
+            const std::int32_t t = tr.value_or(50) + talk_trust(id);
+            if (t < p.visitor_birth_trust || t < most) continue;
+            if (t > most) neighbours.clear();
+            most = t;
+            neighbours.push_back(id);
+        }
+    }
+    const std::vector<PersonId>& from = !nearest.empty() ? nearest : !trusted.empty() ? trusted : neighbours;
     if (from.empty()) return;
     const PersonId who = from[static_cast<std::size_t>(rng.uniform_int(0, static_cast<std::int64_t>(from.size()) - 1))];
     fact->came.push_back(agenda_->household_of(who));
-    visitor_ = Visitor{today, who, fact->why, fact->about};
+    visitor_ = Visitor{today, who, fact->why, fact->about, nearest.empty() && trusted.empty()};
 }
 
 void LifeSystem::draw_approaches(World& world) {
@@ -603,6 +621,12 @@ void LifeSystem::draw_approaches(World& world) {
                 theirs->secondary != agenda_code::kRest || theirs->activity >= data_.help_activities.size() ||
                 !data_.help_activities[theirs->activity]) {
                 continue;
+            }
+            // Q4-6: «casa» is one place code for every house: at home, only who is in the same house
+            // (hers, or the one she visits this evening).
+            if (here->place == agenda_code::kHome) {
+                const bool visiting = slot == agenda_code::kEvening && away_evening;
+                if (visiting ? !in_visited(id) : (house == kNobody || agenda_->household_of(id) != house)) continue;
             }
             if (std::find(recent_helpers.begin(), recent_helpers.end(), id) != recent_helpers.end() || came_today(id)) continue;
             if (house == kNobody || agenda_->household_of(id) != house) {

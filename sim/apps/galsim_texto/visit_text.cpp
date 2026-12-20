@@ -76,13 +76,25 @@ std::string TextGame::said_name(PersonId id) const {
         // «la de casa de» herself nor «la de tu casa» alone.
         if (house_head(id) != kNobody && house_head(id) == house_head(led_)) return mine + (female ? ", la de tu casa," : ", el de tu casa,");
     }
+    // TP1 (QA 4): in the mouth of its father or mother, «mi hija Corollea»; said to them, «tu hija
+    // Corollea»; and never a form that names who speaks or who listens.
+    if (speaker_ != kNobody && speaker_ != id && (p.father == speaker_ || p.mother == speaker_)) {
+        return std::string(female ? "mi hija " : "mi hijo ") + mine;
+    }
+    if (listener_ != kNobody && listener_ != id && (p.father == listener_ || p.mother == listener_)) {
+        return std::string(female ? "tu hija " : "tu hijo ") + mine;
+    }
+    const auto said_by = [&](PersonId other) {
+        return other != kNobody && ((speaker_ != kNobody && plain_name(other) == plain_name(speaker_)) ||
+                                    (listener_ != kNobody && plain_name(other) == plain_name(listener_)));
+    };
     const PersonId twin_father = all[twin - 1].father;
-    if (p.father != kNobody && p.father <= all.size() &&
+    if (p.father != kNobody && p.father <= all.size() && !said_by(p.father) &&
         (twin_father == kNobody || plain_name(twin_father) != plain_name(p.father))) {
         return mine + (female ? ", la hija de " : ", el hijo de ") + plain_name(p.father) + ",";
     }
     const PersonId head = house_head(id);
-    if (head != kNobody && head != id && head != house_head(twin)) {
+    if (head != kNobody && head != id && head != house_head(twin) && !said_by(head)) {
         return mine + (female ? ", la de casa de " : ", el de casa de ") + plain_name(head) + ",";
     }
     const bool older = p.birth_day < all[twin - 1].birth_day || (p.birth_day == all[twin - 1].birth_day && id < twin);
@@ -271,29 +283,30 @@ std::vector<std::string> TextGame::work_no_task_lines() const {
         }
         // P1164: in vain by her body goes with the dawn or the night (dawn_lines, show_night).
         const std::uint8_t vain = promise_vain_why(e.value);
-        if (vain != 0 && vain != promise_vain::kWork) continue;
+        if (vain != 0 && vain != promise_vain::kWork && vain != promise_vain::kWorkDone && vain != promise_vain::kWorkMaterial) continue;
         const bool dawn = promise_vain_at_dawn(e.value);  // P1164: she did not go: no «Vuelves a lo tuyo»
         const auto with = static_cast<PersonId>(e.object);
         const PersonId head = house_head(with);
-        // Why: no open work of that house (done), the pile short today, or not worked today.
-        const ConstructionSystem::Work* open = nullptr;
-        for (const ConstructionSystem::Work& w : cs->works()) {
-            if (w.owner != kNobody && w.closed_day < 0 && house_head(w.owner) == head) open = &w;
+        // Q4-2 (P1226): the reason the core gave (done, short of a material, not worked today); a
+        // promise of before without it, read from the works as before.
+        std::uint8_t reason = vain;
+        if (reason == 0) {
+            const bool open = std::any_of(cs->works().begin(), cs->works().end(), [&](const ConstructionSystem::Work& w) {
+                return w.owner != kNobody && w.closed_day < 0 && house_head(w.owner) == head;
+            });
+            reason = !open ? promise_vain::kWorkDone : life->work_short_material(*copy_, with) ? promise_vain::kWorkMaterial : promise_vain::kWork;
         }
         std::string why = r.work_why[3];
-        if (open == nullptr) {
+        if (reason == promise_vain::kWorkDone) {
             why = r.work_why[1];
-        } else {
-            for (const ConstructionSystem::PileShort& ps : cs->pile_short()) {
-                if (ps.work == open->id) {
-                    why = r.work_why[0];
-                    const ConstructionData& cd = cs->data();
-                    // Iria (§18.2): the name up to its explanation («barro», not «barro (xabre y …)»).
-                    std::string material = ps.material < cd.materials.size() ? lower(cd.materials[ps.material].name) : std::string("material");
-                    material = material.substr(0, material.find(" ("));
-                    put(why, "{material}", material);
-                }
-            }
+        } else if (reason == promise_vain::kWorkMaterial) {
+            why = r.work_why[0];
+            const ConstructionData& cd = cs->data();
+            const std::optional<std::uint8_t> m = life->work_short_material(*copy_, with);
+            // Iria (§18.2): the name up to its explanation («barro», not «barro (xabre y …)»).
+            std::string material = m && *m < cd.materials.size() ? lower(cd.materials[*m].name) : std::string("material");
+            material = material.substr(0, material.find(" ("));
+            put(why, "{material}", material);
         }
         std::string line = r.work_no_task[0];
         put(line, "{los_de}", los_de(head != kNobody ? said_name(head) : std::string("otra casa")));
@@ -302,6 +315,15 @@ std::vector<std::string> TextGame::work_no_task_lines() const {
         if (!dawn) lines.push_back(r.work_no_task[1]);
     }
     return lines;
+}
+
+// P1224: the task expected of her in `slot` today, before her decisions and her promises (the
+// agenda's expected plan); kNone if it is no task (resting, meeting: P1147).
+std::uint8_t TextGame::expected_task(std::size_t slot) const {
+    const LifeSystem* life = copy_systems_.life;
+    if (copy_ == nullptr || life == nullptr || copy_systems_.agenda == nullptr || led_ == kNobody) return agenda_code::kNone;
+    const SlotPlan* p = copy_systems_.agenda->expected(led_, slot);
+    return p != nullptr && life->counts_as_task(p->activity) ? p->activity : agenda_code::kNone;
 }
 
 // P1166: at the start of the evening of a visit, before leaving: where she goes and how to stay.
@@ -323,14 +345,10 @@ std::vector<std::string> TextGame::visit_leaving_lines() const {
     put(line, "{persona}", said_name(v.target));
     lines.push_back(tidy_commas(line));
     if (!r.visit_cut_hint.empty()) {
-        // What she would do at home: the task of her house the promise warned of, or resting.
+        // P1224 (Q4-16): what she would do at home is always the task expected of her in that slot
+        // (expected_task, the same for the dawn and «dormir»); «descansar» only if that was resting.
         std::string hint = r.visit_cut_hint[0];
-        std::uint8_t task = agenda_code::kNone;
-        if (life_ != nullptr) {
-            for (const LifeSystem::Promise& pr : life_->promises()) {
-                if (pr.day == copy_->days_elapsed() && pr.slot == agenda_code::kEvening) task = pr.warned;
-            }
-        }
+        const std::uint8_t task = expected_task(agenda_code::kEvening);
         const AgendaData& ad = agenda_->data();
         if (task != agenda_code::kNone && task < ad.activities.size()) {
             put(hint, "{orden}", typed_word(ad.activities[task].id, ad.activities[task].name));

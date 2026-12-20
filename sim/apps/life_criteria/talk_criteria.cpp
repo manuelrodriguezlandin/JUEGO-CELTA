@@ -53,6 +53,9 @@
 //   VV2  incoherences of the visit that comes: 0 each
 //   VV3  CH12c and CH12-no against the before (--sin-visitas): shown, not judged (P1207); only the
 //        mean of CH12 must not rise against --sin-visitas (judged by hand)
+//   VV1 P1222: the neighbours who come for a birth, and the puerperia of her house without any visit (not judged)
+//   P1164b (P1223): the text against the world: in vain and there, kept and not there, in vain at dawn and
+//        there, the slot in vain reproached or costing trust: 0 each
 //   P1210 promises void without a line, by motive and kind: not judged if <= 2, else a warning
 //   CT30 extended: a promised visit and a visit that comes the same evening: 0
 //   --sin-visitas: without P1175 (the before of VV3).
@@ -64,7 +67,8 @@
 //        P1151 is one definition with the text, TextGame::night_by_chat)
 //   CB3  who must not speak: 7h-7l about the led person; 10e/10f/10i by its house; 8g before the 8th day or by
 //        the dead's or the receiving house; 10d after a mortal wound; 2g of a mortal wound: 0 each
-//   CB4  disputes A and B of other houses she gets to know within their validity: 40-80 %
+//   CB4  disputes A and B of other houses she gets to know within their validity: 60-95 % (P1238); CB4b the
+//        days from the event until she hears of it, median 2-7 (not judged until the QA)
 //   CB5  complaints inside and disputes (7 of a 67, 10, 2g) among the chats with a topic: 2-8 %
 //   CB6  replies to «¿de parte de quién?»: lado_propio, with a side, sin_lado (not judged)
 
@@ -123,6 +127,8 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
     std::array<std::int64_t, 5> cb3{};
     std::array<std::int64_t, 3> cb6{};  // own side, with a side, none
     std::int64_t cb4_all = 0, cb4_known = 0;
+    std::array<std::int64_t, 3> herd8g{};  // P1240: 73 to kin, to the castro, of a dead of the castro
+    std::vector<std::int64_t> cb4b_days;  // P1238: days from the event to the day she hears of it
     std::vector<TalkTemplate> templates_seen;  // the templates (the same data every seed)
     std::int64_t talks = 0, topic_talks = 0, days = 0, unexpected = 0, requests = 0, kept = 0, closed = 0;
     std::int64_t ch3_matter = 0, ct9 = 0, ct14 = 0, weeks = 0, topics_week_sum = 0;
@@ -181,6 +187,13 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
     std::array<std::int64_t, 3> ch12no_days{}, ch12no_empty{}, ct21_season{}, p973_season{}, season_days{};
     std::array<std::int64_t, 3> vv1_season{};
     std::array<std::int64_t, 5> vv1_why{};
+    // QA 4 (§12.19): P1222, the neighbour who comes for a birth and the puerperia without any visit
+    // (baby -> last day of the window, whether anyone came); P1223, P1164b a-d.
+    std::int64_t vv1_neighbour = 0, puerperia = 0, puerperia_alone = 0;
+    std::map<PersonId, std::pair<std::int64_t, bool>> puerperium_open;
+    std::array<std::int64_t, 4> p1164b{};
+    std::vector<std::pair<std::int64_t, std::uint8_t>> vain_slots;  // (day, slot) of her promises in vain
+    std::vector<std::uint64_t> p1164b_facts;                       // reproach facts already counted
     std::int64_t vv1_topic = 0, vv1_you = 0, vv2_plan = 0, vv2_bed = 0, vv2_age = 0, vv2_visited = 0, vv2_fact = 0, vv2_twice = 0, vv2_week = 0;
     // P969: CT24, the 7e reproaches per led person and week (worst week, weeks over one).
     std::int64_t ct24_max_week = 0, ct24_weeks_over = 0;
@@ -211,7 +224,7 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
         std::vector<std::int64_t> visitor_days;                                       // VV2: days a visit came
         std::map<PersonId, std::int64_t> last_bed;                                    // VV2 (P1207): last day in bed at dawn
         std::map<std::uint32_t, std::int64_t> cb4_open;                               // CB4: disputes of other houses (id -> day)
-        std::set<std::uint32_t> cb4_heard;
+        std::map<std::uint32_t, std::int64_t> cb4_heard;  // id -> the day she first heard of it (CB4b)
         std::map<std::tuple<std::int64_t, std::uint64_t, std::uint64_t>, std::uint32_t> cb4_of67;  // (day, offended, pointed) -> id
         std::size_t needs_index = w.system_count();
         for (std::size_t i = 0; i < w.system_count(); ++i) {
@@ -307,6 +320,15 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
             ++days;
             // CB4: the disputes of the day between other houses (A) or a neighbour and another house (B).
             for (const Event& e : w.events().between(today - 1, today - 1)) {
+                // P1240: the funnel of 8g, from its events (73 to kin, to the castro; with heads; the dead of the castro).
+                if (e.kind == event_kind::kHerdInherited) {
+                    const std::uint8_t how = herd_value::how(e.value);
+                    const Person* dead = e.subject >= 1 && e.subject <= w.people().all().size() ? &w.people().all()[e.subject - 1] : nullptr;
+                    if (how == herd_value::kToKin || how == herd_value::kToCastro) {
+                        ++herd8g[how == herd_value::kToKin ? 0 : 1];
+                        if (dead != nullptr && dead->home == life.castro()) ++herd8g[2];
+                    }
+                }
                 if (e.kind != event_kind::kConflictOpened) continue;
                 const auto v = static_cast<std::uint64_t>(e.value);
                 const auto cause = static_cast<std::uint8_t>((v >> 32) & 0xFF);
@@ -472,16 +494,16 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
                         }
                     }
                     if (src == talk_source::kWounded && chase_code::wound_phase_of(l.fact.value) != chase_code::kPhaseWound) ++cb3[4];
-                    if (l.topic == talk_topic::kDispute && l.answer == 1) {
+                    if (l.topic == talk_topic::kDispute && l.answer == 1 && talk.templates[l.tmpl].id != "robo_vecinos") {  // P1239: not 10h
                         if (life.talk_holds(w, talk_condition_code("lado_propio"), l)) ++cb6[0];
                         else if (life.talk_holds(w, talk_condition_code("sin_lado"), l)) ++cb6[2];
                         else ++cb6[1];
                     }
                     // CB4: known while open (10a, or the complaint of the same day: one fact, P1152), not by its end.
-                    if (src == talk_source::kDisputeOpen) cb4_heard.insert(conflict_value::id_of(l.fact.value));
+                    if (src == talk_source::kDisputeOpen) cb4_heard.emplace(conflict_value::id_of(l.fact.value), today);
                     if (src == talk_source::kWhatHappened) {
                         const auto it = cb4_of67.find({l.fact.day, l.fact.house, l.fact.other});
-                        if (it != cb4_of67.end()) cb4_heard.insert(it->second);
+                        if (it != cb4_of67.end()) cb4_heard.emplace(it->second, today);
                     }
                 }
                 requests += l.topic == talk_topic::kRequest ? 1 : 0;
@@ -559,6 +581,10 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
                 ++vv1_season[0];
                 if (season != 0) ++vv1_season[season];
                 ++vv1_why[std::min<std::size_t>(v.why, visitor_why::kLast)];
+                vv1_neighbour += v.neighbour ? 1 : 0;
+                if (v.why == visitor_why::kBirth) {
+                    if (const auto it = puerperium_open.find(v.about); it != puerperium_open.end()) it->second.second = true;
+                }
                 vv1_you += v.about == led_before ? 1 : 0;  // P1207: to see her
                 vv1_topic += std::any_of(life.talks().begin(), life.talks().end(), [&](const LifeSystem::TalkLine& l) {
                     return l.slot == agenda_code::kEvening && l.who == v.who && l.topic != talk_topic::kNone;
@@ -590,6 +616,65 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
                 visitor_days.push_back(today);
                 vv2_week += static_cast<std::int32_t>(visitor_days.size()) > life.data().params.visitor_week_max ? 1 : 0;
             }
+            // P1222: the puerperia of her house (a birth of yesterday or today, its window of visits)
+            // and how many end without any visit (by her house; only those whose window ends in the run).
+            if (led_before != kNobody && life.led() == led_before) {
+                const PersonId led_house = s.agenda->household_of(led_before);
+                for (const Event& e : w.events().between(today - 1, today)) {
+                    if (e.kind != event_kind::kBirth || puerperium_open.count(static_cast<PersonId>(e.subject)) != 0) continue;
+                    const auto mother = static_cast<PersonId>(e.object);
+                    if (mother != led_before && (led_house == kNobody || s.agenda->household_of(mother) != led_house)) continue;
+                    puerperium_open[static_cast<PersonId>(e.subject)] = {e.day + life.data().params.visitor_birth_days - 1, false};
+                }
+            }
+            for (auto it = puerperium_open.begin(); it != puerperium_open.end();) {
+                if (it->second.first >= today) {
+                    ++it;
+                    continue;
+                }
+                ++puerperia;
+                puerperia_alone += it->second.second ? 0 : 1;
+                it = puerperium_open.erase(it);
+            }
+            // P1223, P1164b: what the text says against where she was in her real plan. a: in vain by
+            // her body or the assembly (or a work in vain) after dawn and she was where she promised;
+            // b: kept without being there; c: in vain at dawn and she was there that slot; d: the slot
+            // in vain reproached or costing trust.
+            if (led_before != kNobody && life.led() == led_before) {
+                const LifeSystem::VisitDay& vt = life.visit_today();
+                for (const Event& e : w.events().between(today, today)) {
+                    if (e.kind != event_kind::kPromise || static_cast<PersonId>(e.subject) != led_before) continue;
+                    const auto state = static_cast<std::uint8_t>((e.value >> 8) & 0xFF);
+                    const auto kind = static_cast<std::uint8_t>(e.value & 0xFF);
+                    const auto slot = static_cast<std::size_t>((e.value >> 16) & 0xFF);
+                    const auto with = static_cast<PersonId>(e.object);
+                    if (state != promise_state::kInVain && state != promise_state::kKept) continue;
+                    const bool other_work = kind == promise_kind::kWork && s.agenda->household_of(with) != s.agenda->household_of(led_before);
+                    if (kind != promise_kind::kVisit && !other_work) continue;
+                    const ConstructionSystem::Assignment* a = s.construction->task_of(led_before, slot);
+                    const ConstructionSystem::Work* wk = a != nullptr ? s.construction->find(a->work) : nullptr;
+                    const bool on_work = wk != nullptr && wk->owner != kNobody && s.agenda->household_of(wk->owner) == s.agenda->household_of(with);
+                    const bool at_visit = vt.day == today && vt.went;
+                    if (state == promise_state::kKept) {
+                        p1164b[1] += (kind == promise_kind::kVisit ? at_visit : on_work) ? 0 : 1;
+                        continue;
+                    }
+                    vain_slots.emplace_back(today, static_cast<std::uint8_t>(slot));
+                    const std::uint8_t why = promise_vain_why(e.value);
+                    // A visit in vain after dawn with nobody there (why 0) is one she went to.
+                    const bool there = kind == promise_kind::kVisit ? at_visit && why != promise_vain::kNobody && why != 0 : on_work;
+                    if (there) ++p1164b[promise_vain_at_dawn(e.value) ? 2 : 0];
+                }
+                std::erase_if(vain_slots, [&](const auto& v) { return v.first < today - 30; });
+                for (const LifeSystem::TalkFact& f : life.facts()) {
+                    if (f.source != talk_source::kNeglected) continue;
+                    const auto slot = static_cast<std::uint8_t>((static_cast<std::uint64_t>(f.value) >> 32) & 0xFF);
+                    const bool vain = std::any_of(vain_slots.begin(), vain_slots.end(), [&](const auto& v) { return v.first == f.day && v.second == slot; });
+                    if (!vain || std::find(p1164b_facts.begin(), p1164b_facts.end(), f.key) != p1164b_facts.end()) continue;
+                    p1164b_facts.push_back(f.key);
+                    ++p1164b[3];
+                }
+            }
             // P1164: what closed today; P1165: the hand offered for tomorrow.
             for (const Event& e : w.events().between(today, today)) {
                 if (e.kind != event_kind::kPromise || static_cast<PersonId>(e.subject) != led_before) continue;
@@ -616,7 +701,7 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
                         ++p1210_kind[kind];
                     }
                 }
-                if (state == promise_state::kInVain && promise_vain_why(e.value) != 0) {
+                if (state == promise_state::kInVain && promise_vain_why(e.value) != 0 && promise_vain_why(e.value) != promise_vain::kNobody) {
                     ++(promise_vain_at_dawn(e.value) ? dawn_vain : night_vain);
                     if (!promise_vain_at_dawn(e.value) && promise_vain_why(e.value) <= promise_vain::kBed &&
                         (start.health == needs_code::kFever || start.health == needs_code::kChest)) {
@@ -758,6 +843,7 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
                             if ((cause == event_kind::trust_cause::kPromiseBroken || cause == event_kind::trust_cause::kPromiseKept) &&
                                 static_cast<PersonId>(t.object) == static_cast<PersonId>(e.object)) {
                                 ++((e.value & 0xFF) == promise_kind::kVisit ? ct28b : ct31b);
+                                ++p1164b[3];
                             }
                         }
                     }
@@ -820,7 +906,10 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
         for (const auto& [id, day] : cb4_open) {
             if (day + talk.topics[talk_topic::kDispute].validity_days > w.days_elapsed()) continue;
             ++cb4_all;
-            cb4_known += cb4_heard.count(id) != 0 ? 1 : 0;
+            if (const auto it = cb4_heard.find(id); it != cb4_heard.end()) {
+                ++cb4_known;
+                cb4b_days.push_back(it->second - day);  // CB4b (P1238)
+            }
         }
         // Character of the castro's people (CT13).
         for (const PersonId id : w.people().living()) {
@@ -848,6 +937,8 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
     std::printf("\nPlantillas:");
     for (const auto& [k, n] : by_template) std::printf(" %s:%lld", k.c_str(), static_cast<long long>(n));
     std::printf("\nSegundas voces (P925): %lld", static_cast<long long>(seconds));
+    std::printf("\n8g (P1240): sucesos 73 a un pariente %lld, al castro %lld; de un muerto del castro %lld (el hecho herencia_ganado, en el embudo)",
+                static_cast<long long>(herd8g[0]), static_cast<long long>(herd8g[1]), static_cast<long long>(herd8g[2]));
     std::printf("\nEmbudo por fuente (hechos creados / con quien podía contarlo / contados):");
     for (std::size_t k = 0; k < talk_source::kSources; ++k) {
         if (funnel_created[k] == 0 && funnel_told[k] == 0) continue;
@@ -1012,6 +1103,13 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
                 week(vv1_season[0], season_days[0]), week(vv1_season[1], season_days[1]), week(vv1_season[2], season_days[2]),
                 static_cast<long long>(vv1_why[1]), static_cast<long long>(vv1_why[2]), static_cast<long long>(vv1_why[3]),
                 static_cast<long long>(vv1_why[4]), static_cast<long long>(vv1_you), static_cast<long long>(vv1_topic), visitors ? "" : " [sin visitas]");
+    std::printf("VV1 P1222: vienen como vecinas por el parto %lld; puerperios de su casa %lld, sin ninguna visita %lld (sin juzgar)\n",
+                static_cast<long long>(vv1_neighbour), static_cast<long long>(puerperia), static_cast<long long>(puerperia_alone));
+    const std::int64_t p1164b_sum = p1164b[0] + p1164b[1] + p1164b[2] + p1164b[3];
+    std::printf("P1164b el texto contra el mundo: en balde o «no has podido ir» y sí estuvo %lld; «como dijiste» sin estar %lld; en balde al alba"
+                " y estuvo %lld; la franja en balde con reproche o confianza %lld (0 cada una, P1223) %s\n",
+                static_cast<long long>(p1164b[0]), static_cast<long long>(p1164b[1]), static_cast<long long>(p1164b[2]),
+                static_cast<long long>(p1164b[3]), p1164b_sum == 0 ? "CUMPLE" : "NO CUMPLE");
     const std::int64_t p1210_silent = p1210[2] + p1210[3];
     std::printf("P1210 compromisos anulados: ya no la llevas %lld, la persona murió %lld (con su noticia); sin línea %lld (se fue del castro %lld, viva en el castro %lld,"
                 " de ellos ya de su casa %lld; visita %lld, obra %lld, siega %lld, leña %lld, carga %lld, niño %lld) (sin juzgar si <= 2) %s\n",
@@ -1029,7 +1127,7 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
                 static_cast<long long>(vv2_week), vv2 == 0 ? "CUMPLE" : "NO CUMPLE");
     std::printf("CT30 ampliado: velada de visita prometida con visita que viene %lld (0) %s\n", static_cast<long long>(ct30c),
                 ct30c == 0 ? "CUMPLE" : "NO CUMPLE");
-    const bool qa3_ok = p1164_void == 0 && p1164_known == 0 && p1165 == 0 && vv2 == 0 && ct30c == 0;
+    const bool qa3_ok = p1164_void == 0 && p1164_known == 0 && p1165 == 0 && vv2 == 0 && ct30c == 0 && p1164b_sum == 0;
     const bool rhythm_ok = qa3_ok && visits_ok && ct24_ok && ct22_ok && ct23 == 0 && (ch12_ok || ch12_m2b) && ct21 <= 0.45 && ct16 == 0 && ct17a == 0 && ct17b == 0 && ct18_ok && ct19 == 0 && ct20 == 0 && ct20_default == 0;
     const std::int64_t food_n = food[0] + food[1] + food[2];
     const std::int64_t work_n = work[0] + work[1] + work[2];
@@ -1064,9 +1162,17 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
                 " 10d tras una herida mortal %lld, 2g de una herida mortal %lld (0 cada uno) %s\n",
                 static_cast<long long>(cb3[0]), static_cast<long long>(cb3[1]), static_cast<long long>(cb3[2]), static_cast<long long>(cb3[3]),
                 static_cast<long long>(cb3[4]), cb3_sum == 0 ? "CUMPLE" : "NO CUMPLE");
-    const bool cb4_ok = cb4_all == 0 || (cb4 >= 40 && cb4 <= 80);
-    std::printf("CB4 pleitos de otras casas que llega a saber en su vigencia: %.0f %% de %lld (40-80) %s\n", cb4, static_cast<long long>(cb4_all),
+    // P1238 (§12.20): 60-95 %; CB4b, the days until she hears of it (median 2-7), not judged yet.
+    const bool cb4_ok = cb4_all == 0 || (cb4 >= 60 && cb4 <= 95);
+    std::printf("CB4 pleitos de otras casas que llega a saber en su vigencia: %.0f %% de %lld (60-95, P1238) %s\n", cb4, static_cast<long long>(cb4_all),
                 cb4_ok ? "CUMPLE" : "NO CUMPLE");
+    std::sort(cb4b_days.begin(), cb4b_days.end());
+    const auto quantile = [&](std::size_t num, std::size_t den) {
+        return cb4b_days.empty() ? 0LL : static_cast<long long>(cb4b_days[(cb4b_days.size() - 1) * num / den]);
+    };
+    std::printf("CB4b días desde el suceso hasta que se entera: mediana %lld (cuartiles %lld y %lld; el mismo día %lld de %zu) (2-7, sin juzgar hasta la QA)\n",
+                quantile(1, 2), quantile(1, 4), quantile(3, 4),
+                static_cast<long long>(std::count(cb4b_days.begin(), cb4b_days.end(), 0)), cb4b_days.size());
     const bool cb5_ok = cb5_pct >= 2 && cb5_pct <= 8;
     std::printf("CB5 quejas de dentro y pleitos (7 de un 67, 10 y 2g) entre las charlas con tema: %.1f %% (2-8) %s\n", cb5_pct, cb5_ok ? "CUMPLE" : "NO CUMPLE");
     std::printf("CB6 réplicas a «¿de parte de quién?»: de una de las dos casas %lld, con lado %lld, sin lado %lld (sin juzgar)\n",

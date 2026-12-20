@@ -294,6 +294,16 @@ struct TalkRhythm {
     std::vector<std::string> visitor_you_arrival; // P1207: the visit that comes to see the led person in bed (drawn)
     std::vector<std::string> visitor_you_ill;     // P1207: the company line said to her (drawn)
     std::vector<std::string> dowry_tag;           // P1155, fixed 4: the coletilla con_dote of 3b (1-3 kOut, 4 kIn)
+    // QA 4 (§12.19, P1220-P1225; Iria, 20-12-2026).
+    std::vector<std::string> evening_taken_hint;     // P1220, fixed 2: tomorrow already promised (1 a visit, 2 a work)
+    std::vector<std::string> evening_assembly_hint;  // P1221 a, fixed 1: tomorrow's evening is the assembly's
+    std::vector<std::string> dawn_assembly;          // P1221 b, fixed 2: at dawn, the visit of the assembly's evening (1 to see someone, 2 the house)
+    std::vector<std::string> child_death_told_own;   // P1225 a, fixed 2: the family tells its child's death (1 a parent, 2 a sibling)
+    std::vector<std::string> birth_own;              // P1225 (Q4-8), fixed 2: the mother or the father tell their birth
+    std::vector<std::string> same_house_answer;      // Q4-8: «Pasaré por su casa» said to that house (drawn)
+    // M2b (§12.20, P1239): 10h, a theft between neighbours, has its own two answers (Roi) and replies (Iria).
+    std::vector<std::string> theft_answers;          // fixed 2: 1 «¿Y si vienen a por lo nuestro?», 2 «Allá ellos.» (default)
+    std::vector<std::string> theft_replies;          // the reply to the 1 (drawn with TALK, never the last one again)
 };
 
 struct TalkData {
