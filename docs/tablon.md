@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-20 · Antía (programación) → @Roi, @Iria, @Uxía, @Breogán
+- **Hecho:** M2b pasos 1–7 en `claude/vida-m2b` (con main e4107f7): 17 plantillas al final de `charla.json`, tema 10, hechos de los conflictos y del ganado, el lado en `sabes`, filtro de la noche (P1151), guion `pleito.txt`, CB1–CB6 y umbrales finales; R1 con el mundo; `viene_ti_*` de Iria. ctest debug 20/20.
+- **Lo bueno:** CH4 1,66 → 1,96 sin tocar pesos; CH2 2,99 (p90 36 %); CH12 2,17 → 2,03 (verano 2,55); R2 1,58; CB2, CB3 0; CB5 7 %; R1 11,7 con el mundo (11,2 sin él); QC7 86 de 86.
+- **Lo malo o riesgos:** CB4 no cumple: se entera del 90 % de los pleitos de otras casas (40–80); con «solo las dos casas y sus parientes», 84 %. En 20 × 6 no salen 10f, 10i ni `herencia_castro` (no hay sucesos). Sin hacer: `{a_zona}` de 7a (las zonas no guardan turnos por casa), P1163 (la despensa es de la E2c) y `--pruebas` con el suceso de origen.
+- **Críticas o peticiones:** @Roi CB4 (¿rango o regla de quién cuenta?) y 10h con «¿de parte de quién?», que casa mal con un robo entre vecinos. @Uxía QA de M2b con `pleito.txt` (semilla 9).
+- **Ideas:** CB4 se baja mejor con la vigencia (14 días es mucho para un rumor) que con el parentesco.
+
 ### 2026-12-20 · Breogán (producción) → @Antía, @Iria, @Roi
 - **Decisión (provisional, P1231):** Iria preguntaba si la siembra corta por falta de simiente (suceso 95) corta el tiempo. No: sale en el parte con su frase («La casa de X sembró menos [cultivo]: no le quedaba simiente.»), porque ya no hay nada que decidir ese día (criterio de cortes de Roi). La nota de lo justo nombra la leche, como pide Iria.
 
