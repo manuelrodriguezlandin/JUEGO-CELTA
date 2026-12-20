@@ -281,7 +281,7 @@ TEST_CASE("E2a: the arithmetic of the classes is exact (economia.md §16.2)") {
     CHECK(food_classes::mul_div(std::int64_t{1} << 40, std::int64_t{1} << 40, std::int64_t{1} << 41) == std::int64_t{1} << 39);
     CHECK(food_classes::mul_div(0, 5, 3) == 0);
     Classes c{100, 50, 30, 20, 40, 10, 5, 7};
-    // The order of eating (P1062): milk, meat, wild, beans, then the grain in proportion.
+    // The order of eating (P1062, P1197): milk, meat, wild, then grain and beans in proportion.
     Classes out{};
     CHECK(food_classes::take_eat(c, 22, food_code::kClasses, &out) == 22);
     CHECK(out[food_code::kClassMilk] == 5);
@@ -289,10 +289,10 @@ TEST_CASE("E2a: the arithmetic of the classes is exact (economia.md §16.2)") {
     CHECK(out[food_code::kClassWild] == 7);
     CHECK(c[food_code::kBean] == 40);
     CHECK(food_classes::take_eat(c, 140) == 140);
-    CHECK(c[food_code::kBean] == 0);
-    CHECK(food_classes::total(c) == 100);  // 200 of grain less 100, in proportion
-    CHECK(c[food_code::kSpelt] == 50);
-    CHECK(c[food_code::kBarley] == 25);
+    CHECK(food_classes::total(c) == 100);  // 240 of grain and beans less 140, in proportion
+    CHECK(c[food_code::kBean] == 17);      // 40 - floor(140 x 40 / 240)
+    CHECK(c[food_code::kSpelt] == 40);     // 100 - 58 - the remainder of 2 (to the lowest code)
+    CHECK(c[food_code::kBarley] == 21);    // 50 - 29
     // More than there is: only what there is.
     CHECK(food_classes::take_eat(c, 1000) == 100);
     CHECK(food_classes::total(c) == 0);
@@ -317,13 +317,13 @@ TEST_CASE("E2a: the arithmetic of the classes is exact (economia.md §16.2)") {
 
 TEST_CASE("E2a: every share's classes sum to its food, and survive save and load") {
     FoundingSetup a = founding(11);
-    // The founding mix (P1088): grain and beans only, beans at half their part.
+    // The founding mix (P1197): grain and beans only, the beans with their whole part.
     const food_classes::Classes mix = a.food->founding_mix();
     CHECK(food_classes::total(mix) >= 999'990);
     CHECK(mix[food_code::kClassMeat] == 0);
     CHECK(mix[food_code::kClassMilk] == 0);
     CHECK(mix[food_code::kBean] > 0);
-    CHECK(mix[food_code::kBean] * 5 < mix[food_code::kSpelt]);
+    CHECK(mix[food_code::kBean] * 4 < mix[food_code::kSpelt]);  // P1197: the beans with their whole part
     for (int day = 0; day < 500; ++day) {
         a.world->step_days(1);
         for (const HouseFood& h : a.food->houses(*a.world, a.founded)) {

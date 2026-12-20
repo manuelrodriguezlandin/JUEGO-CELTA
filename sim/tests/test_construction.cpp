@@ -202,7 +202,8 @@ TEST_CASE("Without the construction the founding keeps the hash it had before it
     // 0x53DC6CB7308EBD07 until E2s of the economy (the seed of each crop, P1089; ADR 0079).
     // 0x143E46C5C2FCDB3D until P1198 (the spelt sown at 110 kg/ha of clean grain; ADR 0079).
     // 0x09818E4A225BD46A until P1194 (the noise of each crop in four parts, the looks at the field; ADR 0079).
-    CHECK(setup.world->state_hash() == 0x8FEE4E6F932D0569ULL);
+    // 0x8FEE4E6F932D0569 until P1197 (grain and beans eaten together; only the classes change; ADR 0079).
+    CHECK(setup.world->state_hash() == 0xE4CE3C668DD6D994ULL);
 }
 
 TEST_CASE("Build orders 400-403 are applied, rejected or declined with a reason") {

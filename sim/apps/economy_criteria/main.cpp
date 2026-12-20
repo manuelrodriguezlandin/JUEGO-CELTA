@@ -124,6 +124,22 @@ struct Totals {
     double width_ratio_sum = 0;
     std::int64_t width_ratio_n = 0;
     std::int64_t forecast_skipped = 0;  // harvests with the rain at the harvest (E)
+    // The QA of the E2 (§16.16): the beans (P1197, Iria), «de qué» = «Comida»
+    // (P1200), no closed range (P1203) and no seed warning under 1 kg (P1204).
+    std::array<Tally, 3> beans_houses{};  // houses with beans on 1-III, 1-VI and 1-IX
+    std::array<Tally, 3> beans_castro{};  // castros with beans on those days
+    std::array<std::int64_t, 3> beans_kcal{};  // the beans in the food on those days
+    std::array<std::int64_t, 3> food_kcal{};
+    std::int64_t eaten_beans = 0;
+    std::int64_t eaten_classes = 0;
+    std::int64_t kinds_checks = 0;
+    std::int64_t kinds_fails = 0;
+    std::int64_t ranges = 0;
+    std::int64_t ranges_closed = 0;   // «entre N y N»: never (shown as «unos N kg»)
+    std::int64_t ranges_single = 0;   // told as «unos N kg»
+    std::int64_t ranges_outside = 0;  // the range seen does not hold the exact one
+    std::int64_t seed_warnings = 0;
+    std::int64_t seed_warnings_small = 0;  // short < 1 kg and its grain covers it
     // E-M17b (P1194): the mean error of the centre, |reaped - centre| / reaped, at 60, 30 and 7 days.
     std::array<double, 3> centre_error{};
     std::array<std::int64_t, 3> centre_n{};
@@ -280,6 +296,64 @@ bool play(std::uint64_t seed, std::int64_t years, bool bad, bool detail, Totals&
                 if (r.lo[0] >= 0 && r.lo[2] >= 0 && r.hi[0] > r.lo[0]) {
                     t.width_ratio_sum += static_cast<double>(r.hi[2] - r.lo[2]) / static_cast<double>(r.hi[0] - r.lo[0]);
                     ++t.width_ratio_n;
+                }
+            }
+        }
+        // The QA of the E2 (§16.16).
+        if (!bad) {
+            const food_classes::Classes& eaten = s.food->eaten_today();
+            for (std::size_t k = 0; k < food_code::kClasses; ++k) t.eaten_classes += eaten[k];
+            t.eaten_beans += eaten[food_code::kBean];
+            const std::size_t at = doy == 59 ? 0 : doy == 151 ? 1 : doy == 243 ? 2 : 3;
+            if (at < 3) {
+                bool any = false;
+                for (const LarderHouse& h : hs) {
+                    t.beans_kcal[at] += h.classes[food_code::kBean];
+                    t.food_kcal[at] += h.food - h.acorns;
+                    ++t.beans_houses[at].n;
+                    const bool has = h.classes[food_code::kBean] > 0;
+                    t.beans_houses[at].yes += has ? 1 : 0;
+                    any = any || has;
+                }
+                ++t.beans_castro[at].n;
+                t.beans_castro[at].yes += any ? 1 : 0;
+            }
+            if (today % 7 == 3) {
+                for (const LarderHouse& h : hs) {
+                    std::int64_t kinds_sum = 0;
+                    std::int64_t classes = 0;
+                    for (std::size_t k = 0; k <= food_code::kClassMeat; ++k) {
+                        kinds_sum += s.larder->class_kg(h, k);
+                        classes += s.larder->class_grams(h, k) > 0 ? 1 : 0;
+                    }
+                    ++t.kinds_checks;
+                    const std::int64_t diff = kinds_sum - s.larder->food_kg(h);
+                    t.kinds_fails += (diff < 0 ? -diff : diff) > classes ? 1 : 0;
+                    for (std::size_t crop = 0; crop < food_code::kCrops; ++crop) {
+                        if (h.area_m2[crop] <= 0) continue;
+                        const HarvestForecast fc = s.food->harvest_forecast(world, s.founded, h.members, h.area_m2[crop], crop);
+                        if (!fc.on) continue;
+                        for (const std::int32_t tv : {75, 45, 15}) {
+                            const larder_rules::Range r = larder_rules::see_range(data, kRealistic, fc.kg_lo, fc.kg_hi, tv);
+                            ++t.ranges;
+                            t.ranges_single += r.single ? 1 : 0;
+                            t.ranges_closed += !r.single && r.lo == r.hi ? 1 : 0;
+                            t.ranges_outside += r.lo > fc.kg_lo || r.hi < fc.kg_hi ? 1 : 0;
+                        }
+                    }
+                }
+            }
+            const Fixed kcal_per_g = s.food->data().params.kcal_per_kg / Fixed::from_int(1000);
+            for (const LarderWarning& w : s.larder->warnings(s.founded, today, today)) {
+                if (w.kind != kWarnSeed && w.kind != kWarnBoth) continue;
+                for (const LarderHouse& h : hs) {
+                    if (h.house != w.house) continue;
+                    for (std::size_t sc = 0; sc < food_code::kCrops; ++sc) {
+                        if (((static_cast<unsigned>(w.crops) >> sc) & 1U) == 0) continue;
+                        ++t.seed_warnings;
+                        const std::int64_t short_g = h.seed_short_g[sc];
+                        t.seed_warnings_small += short_g < 1000 && h.classes[sc] >= (kcal_per_g * Fixed::from_int(static_cast<std::int32_t>(std::min<std::int64_t>(short_g, 1'000'000)))).floor_int() ? 1 : 0;
+                    }
                 }
             }
         }
@@ -557,6 +631,32 @@ int main(int argc, char** argv) {
             const auto err = [&](std::size_t li) { return t.centre_n[li] > 0 ? 100.0 * t.centre_error[li] / static_cast<double>(t.centre_n[li]) : 0.0; };
             std::printf("E-M17b (informe) el centro aprende: error medio del centro a 60 días %.1f %%, a 30 %.1f %%, a 7 %.1f %% de lo segado\n",
                         err(0), err(1), err(2));
+        }
+        {
+            // The QA of the E2 (§16.16).
+            const double beans_diet = t.eaten_classes > 0 ? 100.0 * static_cast<double>(t.eaten_beans) / static_cast<double>(t.eaten_classes) : 0.0;
+            bool beans_ok = true;
+            std::array<double, 3> share{};
+            for (std::size_t k = 0; k < 3; ++k) {
+                share[k] = t.food_kcal[k] > 0 ? 100.0 * static_cast<double>(t.beans_kcal[k]) / static_cast<double>(t.food_kcal[k]) : 0.0;
+                beans_ok = beans_ok && t.beans_kcal[k] > 0;
+            }
+            judge(beans_ok, "HABAS",
+                  f("habas en la comida (P1197; > 0 en las tres fechas): el 1-III %.1f %%, el 1-VI %.1f %%, el 1-IX %.1f %% de la comida; "
+                    "castros con habas %.1f / %.1f / %.1f %%, casas %.0f / %.0f / %.0f %%; habas en lo comido de la despensa %.1f %% "
+                    "(Iria: alrededor del 4 %%, 0–8 %%, informe)",
+                    share[0], share[1], share[2], t.beans_castro[0].pct(), t.beans_castro[1].pct(), t.beans_castro[2].pct(),
+                    t.beans_houses[0].pct(), t.beans_houses[1].pct(), t.beans_houses[2].pct(), beans_diet));
+            judge(t.kinds_checks > 0 && t.kinds_fails == 0, "DE-QUE",
+                  f("«de qué» suma la «Comida» (P1200), con ±1 kg por clase: %lld fallos en %lld fichas",
+                    static_cast<long long>(t.kinds_fails), static_cast<long long>(t.kinds_checks)));
+            judge(t.ranges > 0 && t.ranges_closed == 0 && t.ranges_outside == 0, "RANGO",
+                  f("horquillas vistas (P1203): %lld «entre N y N» y %lld que no contienen la exacta, de %lld; dichas como «unos N kg»: %lld",
+                    static_cast<long long>(t.ranges_closed), static_cast<long long>(t.ranges_outside), static_cast<long long>(t.ranges),
+                    static_cast<long long>(t.ranges_single)));
+            judge(t.seed_warnings_small == 0, "SIMIENTE",
+                  f("avisos de simiente (P1204): %lld por menos de 1 kg que su grano cubre, de %lld",
+                    static_cast<long long>(t.seed_warnings_small), static_cast<long long>(t.seed_warnings)));
         }
         judge(t.foreseen.n == 0 || t.foreseen.pct() >= 90.0, "E-M2",
               f("el rojo avisa a tiempo: %.1f %% de %lld hambres (≥ 90 %%)", t.foreseen.pct(), static_cast<long long>(t.foreseen.n)));

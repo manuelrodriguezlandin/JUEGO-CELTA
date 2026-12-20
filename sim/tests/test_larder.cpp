@@ -271,8 +271,13 @@ TEST_CASE("Larder E1c: lo justo less the sown floor, the seed the food covers, o
                 const std::int64_t short_kcal = (Fixed::from_int(static_cast<std::int32_t>(h.seed_short_g[c])) * kcal_per_g).floor_int();
                 if (covered) {
                     CHECK(h.colour[kSeedFirst + c] == kAmber);
-                    CHECK(spare >= short_kcal - 1);
-                    spare -= short_kcal;
+                    if (spare >= short_kcal - 1) {
+                        spare -= short_kcal;
+                    } else {
+                        // P1204: less than a kilo short, covered by its own grain.
+                        CHECK(h.seed_short_g[c] < 1000 * s.larder->data().params.almost_nothing_seed_kg);
+                        CHECK(h.classes[c] + 1 >= short_kcal);
+                    }
                 } else if (h.colour[kSeedFirst + c] == kRed) {
                     // Red only if the food (acorns aside) cannot cover it.
                     CHECK(spare < short_kcal + 1);
