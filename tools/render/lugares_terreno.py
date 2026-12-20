@@ -188,7 +188,7 @@ def build():
         "recorte_m": [r1(grid.x.min() - STEP / 2), r1(grid.y.min() - STEP / 2), r1(grid.x.max() + STEP / 2),
                       r1(grid.y.max() + STEP / 2)],
         "rejilla_m": STEP,
-        "minutos": "Tiempo a pie desde el centro de la croa por el camino de menos tiempo (función de Tobler, "
+        "minutos": "Tiempo a pie desde el centro de la croa por el camino de menos tiempo (función de Tobler, 16 vecinos, esquinas redondeadas; "
                    "x %.2f por los rodeos; vadear un arroyo, 40 s). Los «minutos» de zonas.json son de equilibrio: "
                    "minutos_relieve es la cifra del relieve para cuando se ajusten (Roi)." % WALK_FACTOR,
         "certeza": "consenso", "fuentes": ["ign_mdt05"],
@@ -207,7 +207,7 @@ def build():
         j = int(np.argmin(t[rr, cc]))
         tgt = (rr[j], cc[j])
         pts = T.path_to(grid, parent, tgt)
-        pts = T.simplify(pts, STEP * 0.6)
+        pts = T.simplify(T.chaikin(pts), STEP * 0.35)
         minutes = float(t[tgt]) / 60.0 * WALK_FACTOR
         area, holes = (None, []) if rule == "water" and len(rr) <= 3 else T.outline(grid, region, with_holes=True)
         z = zsites[sid]
@@ -244,7 +244,7 @@ def build():
         rest = math.hypot(x - ex, y - ey)
         rise = far.z(x, y) - grid.h[er, ec]
         minutes = (float(t[er, ec]) + rest / (T.tobler_kmh(rise / rest) / 3.6)) / 60.0 * WALK_FACTOR
-        pts = T.simplify(pts, STEP * 0.6) + [(x, y)]
+        pts = T.simplify(T.chaikin(pts), STEP * 0.35) + [(x, y)]
         rec = {"id": sid, "tipo": "sitio", "sitio": sid, "lugar": z["lugar"],
                "punto": [r1(x), r1(y), r1(far.z(x, y))], "area": None, "huecos": [],
                "hectareas_relieve": None, "hectareas_zonas": z["hectareas"],
@@ -265,7 +265,7 @@ def build():
                               "salen del mismo árbol, así que se juntan como lo harían las sendas."})
     # Alto do Castro (fuera): its path
     ar, ac = grid.cell(*FAR_POINT_ALTO)
-    pts = T.simplify(T.path_to(grid, parent, (ar, ac)), STEP * 0.6)
+    pts = T.simplify(T.chaikin(T.path_to(grid, parent, (ar, ac))), STEP * 0.35)
     P = [[r1(a), r1(b), r1(grid.z(a, b))] for a, b in pts]
     alto_min = round(float(t[ar, ac]) / 60.0 * WALK_FACTOR, 1)
     paths.append({"id": "camino_alto_do_castro", "tipo": "camino", "desde": "croa", "hasta": "alto_do_castro",

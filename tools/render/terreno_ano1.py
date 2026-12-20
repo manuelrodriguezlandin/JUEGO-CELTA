@@ -233,7 +233,7 @@ def tobler_kmh(s):
 
 
 def walk_tree(grid, start_xy, river_penalty_s=40.0):
-    """Dijkstra over the grid (8 neighbours) with Tobler's hiking speed; returns (seconds, parent)."""
+    """Dijkstra over the grid (16 neighbours) with Tobler's hiking speed; returns (seconds, parent)."""
     n, h, step = grid.n, grid.h, grid.step
     INF = float("inf")
     t = np.full((n, n), INF)
@@ -241,7 +241,9 @@ def walk_tree(grid, start_xy, river_penalty_s=40.0):
     r0, c0 = grid.cell(*start_xy)
     t[r0, c0] = 0.0
     heap = [(0.0, r0, c0)]
-    offs = [(-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1)]
+    # 16 neighbours (the 8 and the knight's moves): fewer 45-degree runs across flat ground
+    offs = [(-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1),
+            (-2, -1), (-2, 1), (-1, -2), (-1, 2), (1, -2), (1, 2), (2, -1), (2, 1)]
     while heap:
         tt, r, c = heapq.heappop(heap)
         if tt > t[r, c]:
@@ -256,6 +258,8 @@ def walk_tree(grid, start_xy, river_penalty_s=40.0):
             cost = dist / v
             if abs(s) > 0.6:
                 cost *= 4.0          # scrambling: people go round
+            if abs(dr) + abs(dc) == 3 and (grid.river[r + dr // 2 if abs(dr) == 2 else r, c + dc // 2 if abs(dc) == 2 else c]):
+                cost += river_penalty_s          # a knight's move does not jump over a stream for free
             if grid.river[rr, cc] and not grid.river[r, c]:
                 cost += river_penalty_s
             nt = tt + cost
@@ -273,3 +277,27 @@ def path_to(grid, parent, target_rc):
         out.append((float(grid.x[r, c]), float(grid.y[r, c])))
         r, c = parent[r, c]
     return out[::-1]
+
+
+def chaikin(pts, rounds=2):
+    """Corner cutting: the path keeps its ends and loses the grid's corners."""
+    for _ in range(rounds):
+        if len(pts) < 3:
+            return pts
+        out = [pts[0]]
+        for a, b in zip(pts[:-1], pts[1:]):
+            out.append((0.75 * a[0] + 0.25 * b[0], 0.75 * a[1] + 0.25 * b[1]))
+            out.append((0.25 * a[0] + 0.75 * b[0], 0.25 * a[1] + 0.75 * b[1]))
+        out.append(pts[-1])
+        pts = out
+    return pts
+
+
+def wetness_smooth(w, radius=2):
+    """Mean over a (2r+1)^2 window: the 4 m index is noisy and gives speckled borders."""
+    k = 2 * radius + 1
+    p = np.pad(w, radius, mode="edge")
+    c = np.cumsum(np.cumsum(p, 0), 1)
+    c = np.pad(c, ((1, 0), (1, 0)))
+    n = w.shape[0]
+    return (c[k:k + n, k:k + n] - c[:n, k:k + n] - c[k:k + n, :n] + c[:n, :n]) / (k * k)

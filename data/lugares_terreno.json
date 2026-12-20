@@ -14,7 +14,7 @@
     601.0
    ],
    "rejilla_m": 8.0,
-   "minutos": "Tiempo a pie desde el centro de la croa por el camino de menos tiempo (función de Tobler, x 1.15 por los rodeos; vadear un arroyo, 40 s). Los «minutos» de zonas.json son de equilibrio: minutos_relieve es la cifra del relieve para cuando se ajusten (Roi).",
+   "minutos": "Tiempo a pie desde el centro de la croa por el camino de menos tiempo (función de Tobler, 16 vecinos, esquinas redondeadas; x 1.15 por los rodeos; vadear un arroyo, 40 s). Los «minutos» de zonas.json son de equilibrio: minutos_relieve es la cifra del relieve para cuando se ajusten (Roi).",
    "certeza": "consenso",
    "fuentes": [
     "ign_mdt05"
@@ -240,9 +240,9 @@
    "lugar": "fuera",
    "sitios": [],
    "punto": [
-    179.0,
-    -267.0,
-    226.9
+    195.0,
+    -406.0,
+    243.3
    ],
    "area": null,
    "destino": [
@@ -250,7 +250,7 @@
     -818.0,
     269.8
    ],
-   "nota": "De camino: la mitad del camino a Alto do Castro (destino, a 19 min).",
+   "nota": "De camino: la mitad del camino a Alto do Castro (destino, a 18 min).",
    "certeza": "reconstruccion",
    "fuentes": [
     "ign_mdt05",
@@ -354,7 +354,7 @@
    "huecos": [],
    "hectareas_relieve": 0.2,
    "hectareas_zonas": 0.2,
-   "minutos_relieve": 4.8,
+   "minutos_relieve": 4.7,
    "minutos_zonas": 5,
    "fuera_del_recorte": false,
    "regla": "El arroyo del sur, el de entre los dos castros, en su punto más cercano a la croa",
@@ -561,7 +561,7 @@
    "huecos": [],
    "hectareas_relieve": 0.8,
    "hectareas_zonas": 0.8,
-   "minutos_relieve": 14.4,
+   "minutos_relieve": 13.5,
    "minutos_zonas": 15,
    "fuera_del_recorte": false,
    "regla": "Un tramo del río al NO, en el agua",
@@ -748,7 +748,7 @@
    "huecos": [],
    "hectareas_relieve": 0.6,
    "hectareas_zonas": 0.6,
-   "minutos_relieve": 11.4,
+   "minutos_relieve": 11.2,
    "minutos_zonas": 20,
    "fuera_del_recorte": false,
    "regla": "Un tramo del río aguas abajo, al SO (hacia Meira), en el agua",
@@ -867,7 +867,7 @@
    "huecos": [],
    "hectareas_relieve": 1.0,
    "hectareas_zonas": 1,
-   "minutos_relieve": 0.8,
+   "minutos_relieve": 0.7,
    "minutos_zonas": 5,
    "fuera_del_recorte": false,
    "regla": "En el propio cerro: ladera de 15-60 % a 50-160 m del centro de la croa, al NE (el cuello)",
@@ -1017,7 +1017,7 @@
    ],
    "hectareas_relieve": 2.0,
    "hectareas_zonas": 2,
-   "minutos_relieve": 5.5,
+   "minutos_relieve": 5.4,
    "minutos_zonas": 5,
    "fuera_del_recorte": false,
    "regla": "Tierra honda al pie del cerro hacia el O: celdas de 170-200 m con pendiente < 12 %, a 120-420 m de la croa, al O",
@@ -1200,7 +1200,7 @@
    "huecos": [],
    "hectareas_relieve": 2.0,
    "hectareas_zonas": 2,
-   "minutos_relieve": 1.4,
+   "minutos_relieve": 1.3,
    "minutos_zonas": 10,
    "fuera_del_recorte": false,
    "regla": "Ladera S hacia el arroyo del sur: celdas que miran al S (120-240 grados), pendiente < 25 %, de 90 a 280 m al S de la croa",
@@ -1404,7 +1404,7 @@
    ],
    "hectareas_relieve": 3.0,
    "hectareas_zonas": 3,
-   "minutos_relieve": 12.4,
+   "minutos_relieve": 12.2,
    "minutos_zonas": 18,
    "fuera_del_recorte": false,
    "regla": "Vega del río al O: celdas de menos de 166 m con pendiente < 5 %, a menos de 150 m del agua",
@@ -2616,7 +2616,7 @@
    ],
    "hectareas_relieve": 7.22,
    "hectareas_zonas": 20,
-   "minutos_relieve": 6.0,
+   "minutos_relieve": 5.9,
    "minutos_zonas": 18,
    "fuera_del_recorte": false,
    "regla": "Ribera del río y de los arroyos bajos: a menos de 45 m del agua, por debajo de 185 m",
@@ -2907,7 +2907,7 @@
    "huecos": [],
    "hectareas_relieve": 12.26,
    "hectareas_zonas": 15,
-   "minutos_relieve": 3.6,
+   "minutos_relieve": 3.5,
    "minutos_zonas": 10,
    "fuera_del_recorte": false,
    "regla": "Vaguada del arroyo del norte, al NE de la croa: a menos de 170 m de ese arroyo y a 130-750 m de la croa",
@@ -3073,7 +3073,7 @@
    ],
    "hectareas_relieve": 2.0,
    "hectareas_zonas": 2,
-   "minutos_relieve": 11.0,
+   "minutos_relieve": 10.8,
    "minutos_zonas": 15,
    "fuera_del_recorte": false,
    "regla": "Bolos y lajas al pie del monte: ladera de más del 25 % a 400-900 m al E",
@@ -3445,7 +3445,7 @@
    ],
    "hectareas_relieve": 23.63,
    "hectareas_zonas": 60,
-   "minutos_relieve": 7.9,
+   "minutos_relieve": 7.7,
    "minutos_zonas": 28,
    "fuera_del_recorte": false,
    "regla": "Bosque del valle hacia el río, al SO: celdas de menos de 190 m con pendiente < 20 %, a más de 450 m de la croa",
@@ -3471,7 +3471,7 @@
    "huecos": [],
    "hectareas_relieve": null,
    "hectareas_zonas": 80,
-   "minutos_relieve": 51.0,
+   "minutos_relieve": 49.9,
    "minutos_zonas": 35,
    "fuera_del_recorte": true,
    "regla": "Alturas del SE hacia la peña de Sebil: el sitio más llano por encima de 430 m a 1,6-2,7 km entre los rumbos 120 y 160 (MDT25 de la comarca; el área no se dibuja: está fuera del relieve fino)",
@@ -3497,7 +3497,7 @@
    "huecos": [],
    "hectareas_relieve": null,
    "hectareas_zonas": 150,
-   "minutos_relieve": 45.3,
+   "minutos_relieve": 44.8,
    "minutos_zonas": 25,
    "fuera_del_recorte": true,
    "regla": "Paso hacia el E/NE en la sierra: el punto más bajo de la cresta entre los rumbos 40 y 100, a 1,5-3 km (MDT25 de la comarca; el área no se dibuja: está fuera del relieve fino)",
@@ -4025,13 +4025,28 @@
      242.5
     ],
     [
-     163.0,
-     -163.0,
-     226.4
+     35.5,
+     -29.5,
+     242.0
     ],
     [
-     163.0,
-     -179.0,
+     70.0,
+     -78.0,
+     238.4
+    ],
+    [
+     128.0,
+     -136.0,
+     229.9
+    ],
+    [
+     152.0,
+     -152.0,
+     226.8
+    ],
+    [
+     172.0,
+     -187.5,
      224.8
     ],
     [
@@ -4040,8 +4055,8 @@
      221.5
     ]
    ],
-   "longitud_m": 299,
-   "minutos_relieve": 4.8,
+   "longitud_m": 297,
+   "minutos_relieve": 4.7,
    "certeza": "reconstruccion",
    "fuentes": [
     "ign_mdt05"
@@ -4060,24 +4075,64 @@
      242.5
     ],
     [
-     -29.0,
-     -3.0,
-     237.5
+     -15.0,
+     2.0,
+     241.4
     ],
     [
-     -149.0,
-     117.0,
-     192.3
+     -34.0,
+     18.0,
+     237.9
     ],
     [
-     -221.0,
-     117.0,
-     183.5
+     -59.5,
+     66.5,
+     224.7
     ],
     [
-     -613.0,
-     509.0,
-     168.3
+     -61.0,
+     90.0,
+     219.4
+    ],
+    [
+     -48.0,
+     136.0,
+     212.4
+    ],
+    [
+     -168.0,
+     208.0,
+     196.3
+    ],
+    [
+     -210.0,
+     250.0,
+     191.9
+    ],
+    [
+     -236.5,
+     292.0,
+     186.1
+    ],
+    [
+     -282.5,
+     315.5,
+     183.8
+    ],
+    [
+     -315.0,
+     320.0,
+     182.4
+    ],
+    [
+     -447.0,
+     386.0,
+     176.1
+    ],
+    [
+     -511.5,
+     446.0,
+     174.7
     ],
     [
      -653.0,
@@ -4085,8 +4140,8 @@
      165.2
     ]
    ],
-   "longitud_m": 869,
-   "minutos_relieve": 14.4,
+   "longitud_m": 897,
+   "minutos_relieve": 13.5,
    "certeza": "reconstruccion",
    "fuentes": [
     "ign_mdt05"
@@ -4105,24 +4160,29 @@
      242.5
     ],
     [
-     -21.0,
-     -27.0,
-     236.8
+     -16.0,
+     -25.0,
+     239.0
     ],
     [
-     -21.0,
-     -51.0,
-     232.8
+     -26.0,
+     -53.0,
+     230.9
     ],
     [
-     -61.0,
-     -91.0,
-     216.8
+     -40.0,
+     -73.0,
+     225.9
     ],
     [
-     -61.0,
-     -131.0,
-     210.7
+     -104.0,
+     -198.0,
+     192.9
+    ],
+    [
+     -386.0,
+     -472.0,
+     167.7
     ],
     [
      -429.0,
@@ -4130,8 +4190,8 @@
      165.3
     ]
    ],
-   "longitud_m": 675,
-   "minutos_relieve": 11.4,
+   "longitud_m": 668,
+   "minutos_relieve": 11.2,
    "certeza": "reconstruccion",
    "fuentes": [
     "ign_mdt05"
@@ -4150,18 +4210,18 @@
      242.5
     ],
     [
-     43.0,
-     -3.0,
-     240.7
+     18.5,
+     -3.5,
+     243.0
     ],
     [
      51.0,
-     -11.0,
-     239.7
+     -19.0,
+     240.1
     ]
    ],
-   "longitud_m": 51,
-   "minutos_relieve": 0.8,
+   "longitud_m": 52,
+   "minutos_relieve": 0.7,
    "certeza": "reconstruccion",
    "fuentes": [
     "ign_mdt05"
@@ -4180,33 +4240,53 @@
      242.5
     ],
     [
-     -29.0,
-     -3.0,
-     237.5
+     -15.0,
+     -16.0,
+     240.1
     ],
     [
-     -85.0,
-     53.0,
-     214.9
+     -34.5,
+     -13.5,
+     233.7
     ],
     [
-     -93.0,
-     45.0,
-     211.7
+     -44.5,
+     -23.5,
+     228.4
     ],
     [
-     -117.0,
-     69.0,
-     202.6
+     -61.5,
+     -22.5,
+     221.5
     ],
     [
-     -197.0,
-     69.0,
-     185.7
+     -71.5,
+     -32.5,
+     216.0
+    ],
+    [
+     -104.0,
+     -19.0,
+     205.4
+    ],
+    [
+     -122.0,
+     -19.0,
+     200.5
+    ],
+    [
+     -144.0,
+     -27.0,
+     193.6
+    ],
+    [
+     -189.0,
+     -27.0,
+     185.3
     ]
    ],
-   "longitud_m": 236,
-   "minutos_relieve": 5.5,
+   "longitud_m": 209,
+   "minutos_relieve": 5.4,
    "certeza": "reconstruccion",
    "fuentes": [
     "ign_mdt05"
@@ -4225,18 +4305,23 @@
      242.5
     ],
     [
-     3.0,
-     -83.0,
-     234.7
+     -4.5,
+     -19.5,
+     241.6
     ],
     [
-     11.0,
+     -5.0,
+     -32.0,
+     240.8
+    ],
+    [
+     19.0,
      -91.0,
-     233.5
+     234.0
     ]
    ],
-   "longitud_m": 91,
-   "minutos_relieve": 1.4,
+   "longitud_m": 94,
+   "minutos_relieve": 1.3,
    "certeza": "reconstruccion",
    "fuentes": [
     "ign_mdt05"
@@ -4255,34 +4340,69 @@
      242.5
     ],
     [
-     -29.0,
-     -3.0,
-     237.5
+     -23.0,
+     -9.0,
+     238.6
     ],
     [
-     -149.0,
+     -50.5,
+     4.0,
+     230.0
+    ],
+    [
+     -68.0,
+     20.5,
+     224.1
+    ],
+    [
+     -98.0,
+     74.0,
+     208.6
+    ],
+    [
+     -178.5,
+     115.5,
+     187.4
+    ],
+    [
+     -210.0,
      117.0,
-     192.3
+     184.4
     ],
     [
-     -221.0,
-     117.0,
-     183.5
-    ],
-    [
-     -229.0,
+     -232.0,
      125.0,
-     183.0
+     182.8
     ],
     [
-     -661.0,
+     -314.0,
      125.0,
-     164.8
+     178.7
     ],
     [
-     -693.0,
-     93.0,
-     161.7
+     -368.0,
+     149.0,
+     174.9
+    ],
+    [
+     -522.0,
+     149.0,
+     171.1
+    ],
+    [
+     -544.0,
+     141.0,
+     169.8
+    ],
+    [
+     -610.0,
+     141.0,
+     168.0
+    ],
+    [
+     -703.0,
+     96.0,
+     160.9
     ],
     [
      -717.0,
@@ -4290,8 +4410,8 @@
      160.3
     ]
    ],
-   "longitud_m": 786,
-   "minutos_relieve": 12.4,
+   "longitud_m": 790,
+   "minutos_relieve": 12.2,
    "certeza": "reconstruccion",
    "fuentes": [
     "ign_mdt05"
@@ -4310,17 +4430,12 @@
      242.5
     ],
     [
-     27.0,
-     -3.0,
-     243.0
-    ],
-    [
      59.0,
      -35.0,
      239.7
     ]
    ],
-   "longitud_m": 69,
+   "longitud_m": 64,
    "minutos_relieve": 0.9,
    "certeza": "reconstruccion",
    "fuentes": [
@@ -4340,19 +4455,34 @@
      242.5
     ],
     [
-     -29.0,
-     -3.0,
-     237.5
+     -23.0,
+     -9.0,
+     238.6
     ],
     [
-     -149.0,
-     117.0,
-     192.3
+     -47.0,
+     2.0,
+     231.1
     ],
     [
-     -221.0,
+     -68.0,
+     20.5,
+     224.1
+    ],
+    [
+     -100.5,
+     76.0,
+     207.7
+    ],
+    [
+     -178.5,
+     115.5,
+     187.4
+    ],
+    [
+     -210.0,
      117.0,
-     183.5
+     184.4
     ],
     [
      -229.0,
@@ -4361,7 +4491,7 @@
     ]
    ],
    "longitud_m": 285,
-   "minutos_relieve": 6.0,
+   "minutos_relieve": 5.9,
    "certeza": "reconstruccion",
    "fuentes": [
     "ign_mdt05"
@@ -4380,24 +4510,24 @@
      242.5
     ],
     [
-     11.0,
-     -3.0,
-     242.8
-    ],
-    [
-     43.0,
      29.0,
-     237.5
+     2.0,
+     242.7
     ],
     [
-     43.0,
-     53.0,
-     232.5
+     46.0,
+     19.0,
+     238.2
     ],
     [
-     75.0,
-     85.0,
-     225.2
+     52.5,
+     47.5,
+     231.5
+    ],
+    [
+     74.5,
+     93.5,
+     224.5
     ],
     [
      75.0,
@@ -4405,8 +4535,8 @@
      223.4
     ]
    ],
-   "longitud_m": 171,
-   "minutos_relieve": 3.6,
+   "longitud_m": 170,
+   "minutos_relieve": 3.5,
    "certeza": "reconstruccion",
    "fuentes": [
     "ign_mdt05"
@@ -4425,39 +4555,64 @@
      242.5
     ],
     [
-     27.0,
-     -3.0,
-     243.0
+     21.5,
+     -4.5,
+     243.1
     ],
     [
-     59.0,
-     -35.0,
-     239.7
+     70.0,
+     -27.0,
+     238.2
     ],
     [
-     107.0,
-     -35.0,
-     238.5
+     85.5,
+     -25.5,
+     237.0
     ],
     [
-     219.0,
-     77.0,
-     248.5
+     112.5,
+     -12.0,
+     236.6
     ],
     [
-     267.0,
-     77.0,
-     250.1
+     202.5,
+     76.0,
+     245.8
     ],
     [
-     275.0,
-     85.0,
-     252.5
+     219.5,
+     84.5,
+     246.2
     ],
     [
-     275.0,
-     133.0,
-     261.2
+     242.5,
+     85.5,
+     246.4
+    ],
+    [
+     256.0,
+     92.0,
+     247.6
+    ],
+    [
+     259.5,
+     132.5,
+     255.9
+    ],
+    [
+     278.0,
+     168.0,
+     264.4
+    ],
+    [
+     314.5,
+     204.0,
+     269.0
+    ],
+    [
+     376.5,
+     236.0,
+     276.8
     ],
     [
      403.0,
@@ -4465,8 +4620,8 @@
      278.9
     ]
    ],
-   "longitud_m": 564,
-   "minutos_relieve": 11.0,
+   "longitud_m": 539,
+   "minutos_relieve": 10.8,
    "certeza": "reconstruccion",
    "fuentes": [
     "ign_mdt05"
@@ -4485,33 +4640,48 @@
      242.5
     ],
     [
-     -13.0,
-     -19.0,
-     240.3
+     -36.5,
+     -91.5,
+     224.9
     ],
     [
-     -13.0,
-     -59.0,
-     234.7
+     -38.5,
+     -157.5,
+     211.6
     ],
     [
-     -37.0,
-     -83.0,
-     226.0
+     -74.0,
+     -229.0,
+     195.9
     ],
     [
-     -37.0,
-     -211.0,
-     205.2
+     -110.0,
+     -291.5,
+     185.0
     ],
     [
-     -221.0,
-     -395.0,
+     -130.0,
+     -312.0,
+     181.7
+    ],
+    [
+     -144.0,
+     -334.0,
+     179.6
+    ],
+    [
+     -186.0,
+     -376.0,
+     175.1
+    ],
+    [
+     -205.0,
+     -403.0,
      173.1
     ]
    ],
-   "longitud_m": 485,
-   "minutos_relieve": 7.9,
+   "longitud_m": 462,
+   "minutos_relieve": 7.7,
    "certeza": "reconstruccion",
    "fuentes": [
     "ign_mdt05"
@@ -4530,79 +4700,129 @@
      242.5
     ],
     [
-     59.0,
-     -51.0,
+     53.5,
+     -44.0,
+     240.2
+    ],
+    [
+     203.5,
+     -124.0,
+     237.4
+    ],
+    [
+     232.0,
+     -152.0,
+     237.3
+    ],
+    [
+     252.0,
+     -187.5,
+     240.5
+    ],
+    [
+     261.5,
+     -196.0,
      239.9
     ],
     [
-     107.0,
-     -51.0,
-     239.6
+     291.5,
+     -210.5,
+     238.5
     ],
     [
-     267.0,
-     -211.0,
-     235.7
+     322.5,
+     -211.5,
+     240.6
     ],
     [
-     331.0,
-     -211.0,
+     342.0,
+     -222.0,
+     241.3
+    ],
+    [
+     353.0,
+     -234.0,
      242.0
     ],
     [
-     355.0,
-     -235.0,
-     242.3
+     349.0,
+     -245.5,
+     240.3
     ],
     [
-     347.0,
-     -243.0,
-     240.1
+     358.0,
+     -281.0,
+     242.6
     ],
     [
-     347.0,
-     -283.0,
-     244.9
+     386.5,
+     -314.0,
+     253.7
     ],
     [
-     411.0,
-     -347.0,
-     264.0
+     416.5,
+     -330.0,
+     261.1
     ],
     [
-     411.0,
-     -355.0,
-     265.0
+     465.0,
+     -366.0,
+     272.1
     ],
     [
-     467.0,
-     -411.0,
-     271.0
+     646.0,
+     -462.0,
+     303.4
     ],
     [
-     467.0,
-     -419.0,
-     271.0
+     714.0,
+     -530.5,
+     318.9
     ],
     [
-     747.0,
-     -699.0,
-     320.5
+     730.5,
+     -563.5,
+     326.7
     ],
     [
-     819.0,
-     -699.0,
-     333.2
+     731.0,
+     -584.0,
+     331.7
     ],
     [
-     1043.0,
-     -923.0,
-     398.9
+     736.0,
+     -597.0,
+     334.0
     ],
     [
-     1043.0,
-     -955.0,
-     405.4
+     768.0,
+     -632.0,
+     340.2
+    ],
+    [
+     877.0,
+     -688.0,
+     348.2
+    ],
+    [
+     923.5,
+     -717.5,
+     354.0
+    ],
+    [
+     994.0,
+     -864.5,
+     386.3
+    ],
+    [
+     1046.0,
+     -913.0,
+     398.2
+    ],
+    [
+     1052.5,
+     -949.5,
+     407.6
     ],
     [
      1075.0,
@@ -4615,8 +4835,8 @@
      489.0
     ]
    ],
-   "longitud_m": 2461,
-   "minutos_relieve": 51.0,
+   "longitud_m": 2446,
+   "minutos_relieve": 49.9,
    "certeza": "reconstruccion",
    "fuentes": [
     "ign_mdt05"
@@ -4635,69 +4855,104 @@
      242.5
     ],
     [
-     27.0,
-     -3.0,
-     243.0
+     64.5,
+     -33.5,
+     239.2
     ],
     [
-     59.0,
-     -35.0,
-     239.7
+     82.5,
+     -34.5,
+     238.2
     ],
     [
-     115.0,
-     -35.0,
-     238.9
+     131.5,
+     -10.0,
+     239.3
     ],
     [
-     219.0,
-     69.0,
-     250.3
+     205.5,
+     62.0,
+     248.9
     ],
     [
-     275.0,
-     69.0,
-     251.9
+     235.5,
+     76.5,
+     249.5
     ],
     [
-     283.0,
-     77.0,
-     254.1
+     258.5,
+     77.5,
+     249.3
     ],
     [
-     283.0,
-     117.0,
-     262.2
+     272.0,
+     84.0,
+     251.4
     ],
     [
-     691.0,
+     275.5,
+     116.5,
+     259.3
+    ],
+    [
+     294.0,
+     152.0,
+     268.0
+    ],
+    [
+     338.5,
+     196.0,
+     275.1
+    ],
+    [
+     384.5,
+     220.0,
+     281.9
+    ],
+    [
+     410.5,
+     244.0,
+     284.9
+    ],
+    [
+     456.5,
+     268.5,
+     289.8
+    ],
+    [
+     478.0,
+     304.0,
+     296.4
+    ],
+    [
+     669.5,
+     502.0,
+     350.0
+    ],
+    [
+     718.0,
      525.0,
-     351.9
+     357.7
     ],
     [
-     851.0,
+     776.0,
+     525.0,
+     364.0
+    ],
+    [
+     798.0,
      533.0,
-     376.8
+     367.7
     ],
     [
-     859.0,
-     541.0,
-     378.8
+     858.5,
+     533.5,
+     378.2
     ],
     [
-     899.0,
-     549.0,
-     384.2
-    ],
-    [
-     931.0,
-     573.0,
-     387.7
-    ],
-    [
-     995.0,
-     573.0,
-     392.8
+     939.5,
+     572.5,
+     388.4
     ],
     [
      1003.0,
@@ -4710,8 +4965,8 @@
      467.7
     ]
    ],
-   "longitud_m": 2200,
-   "minutos_relieve": 45.3,
+   "longitud_m": 2173,
+   "minutos_relieve": 44.8,
    "certeza": "reconstruccion",
    "fuentes": [
     "ign_mdt05"
@@ -4730,49 +4985,104 @@
      242.5
     ],
     [
-     171.0,
-     -163.0,
-     227.6
+     35.5,
+     -29.5,
+     242.0
     ],
     [
-     171.0,
-     -179.0,
-     226.5
+     74.5,
+     -82.0,
+     238.1
     ],
     [
-     211.0,
-     -219.0,
-     224.0
+     174.0,
+     -134.0,
+     232.1
     ],
     [
-     211.0,
-     -235.0,
-     226.0
+     185.5,
+     -152.5,
+     230.4
     ],
     [
-     179.0,
-     -267.0,
-     226.9
+     187.5,
+     -178.5,
+     230.4
     ],
     [
-     179.0,
-     -515.0,
-     237.1
+     194.0,
+     -192.5,
+     230.2
     ],
     [
-     323.0,
-     -659.0,
-     234.4
+     224.0,
+     -221.0,
+     227.9
     ],
     [
-     323.0,
-     -667.0,
-     235.7
+     224.0,
+     -233.0,
+     231.1
     ],
     [
      187.0,
-     -803.0,
-     267.3
+     -310.0,
+     239.7
+    ],
+    [
+     187.0,
+     -384.0,
+     242.9
+    ],
+    [
+     195.0,
+     -406.0,
+     243.3
+    ],
+    [
+     195.5,
+     -458.5,
+     241.5
+    ],
+    [
+     250.0,
+     -568.5,
+     238.8
+    ],
+    [
+     272.0,
+     -592.0,
+     236.9
+    ],
+    [
+     291.5,
+     -605.5,
+     234.9
+    ],
+    [
+     321.0,
+     -657.0,
+     233.9
+    ],
+    [
+     304.0,
+     -694.0,
+     241.8
+    ],
+    [
+     288.5,
+     -708.0,
+     246.3
+    ],
+    [
+     240.0,
+     -734.0,
+     258.1
+    ],
+    [
+     204.0,
+     -778.5,
+     264.3
     ],
     [
      179.0,
@@ -4780,8 +5090,8 @@
      269.9
     ]
    ],
-   "longitud_m": 1036,
-   "minutos_relieve": 19.4,
+   "longitud_m": 1031,
+   "minutos_relieve": 18.4,
    "certeza": "reconstruccion",
    "fuentes": [
     "ign_mdt05"

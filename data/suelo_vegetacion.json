@@ -1,0 +1,1496 @@
+{
+ "esquema": "suelo_vegetacion",
+ "version": 1,
+ "registros": [
+  {
+   "id": "marco",
+   "tipo": "marco",
+   "que": "Reglas del suelo y de la vegetación del año 1 (U1, demo-unreal.md §2.5 y §3 U1, criterios 2 y 3). Cada celda del relieve toma primero una cobertura y luego una capa de suelo: la regla de más prioridad que se cumple; la que no tiene reglas es la de por defecto. Una regla es una lista de condiciones que se cumplen todas; una capa con varias reglas se cumple con cualquiera. Las especies dan su densidad por cobertura y condición. Lo evalúa tools/render/suelo_vegetacion.py (imagen de comprobación) y lo lee Unreal (PCG y capas del material del relieve).",
+   "rejilla_m": 4.0,
+   "ruido": "Ruido de valor 0-1 sobre una rejilla de 'celda_m' metros con interpolación suave (smoothstep), semilla fija; en Unreal vale cualquier ruido de la misma escala: solo rompe los bordes en mosaico.",
+   "ortofoto": "No se usa: el uso del suelo sale de estas reglas y de la simulación, nunca de la ortofoto (R2 de Iria); el agua es la de las líneas de ríos del IGN.",
+   "certeza": "equilibrio",
+   "nota": "Los umbrales son de arte (propuesta) y se ajustan mirando el reparto; las especies y su reparto, con las fuentes de cada registro."
+  },
+  {
+   "id": "pendiente",
+   "tipo": "entrada",
+   "que": "Pendiente (desnivel / distancia) del relieve del año 1 en la rejilla de 4 m",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "altura",
+   "tipo": "entrada",
+   "que": "Altura sobre el mar (m) del relieve del año 1",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "humedad",
+   "tipo": "entrada",
+   "que": "Índice topográfico de humedad ln(a / tan b): a, área que drena a la celda por metro de curva (D8 en la rejilla de 4 m); b, la pendiente; media en una ventana de 20 m (sin ella, los bordes salen moteados). Bajo en lomas y laderas secas, alto en vaguadas y hondonadas",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "distancia_agua",
+   "tipo": "entrada",
+   "que": "Distancia (m) a la celda de agua más cercana (líneas de ríos del mapa IGN Base)",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "distancia_camino",
+   "tipo": "entrada",
+   "que": "Distancia (m) al camino más cercano de data/lugares_terreno.json (y, en Unreal, a las sendas que salgan del tránsito de la simulación)",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "distancia_croa",
+   "tipo": "entrada",
+   "que": "Distancia (m) al borde de la croa (planta.py); negativa dentro",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "distancia_alto",
+   "tipo": "entrada",
+   "que": "Distancia (m) al centro de Alto do Castro (178, -818; heightmap_castrolandin.py), la madre, habitada desde hace siglos",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "sitio",
+   "tipo": "entrada",
+   "que": "Sitio de zonas.json cuya área de data/lugares_terreno.json contiene la celda (vacío si ninguno)",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "cobertura",
+   "tipo": "entrada",
+   "que": "La cobertura que ha salido para la celda (registros 'cobertura')",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "borde_bosque",
+   "tipo": "entrada",
+   "que": "Distancia (m) a la cobertura 'bosque' desde fuera (0 dentro)",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "ruido",
+   "tipo": "entrada",
+   "que": "Ruido de valor 0-1, celda de 80 m (mosaico del paisaje)",
+   "certeza": "equilibrio",
+   "celda_m": 80.0,
+   "semilla": 17
+  },
+  {
+   "id": "ruido_fino",
+   "tipo": "entrada",
+   "que": "Ruido de valor 0-1, celda de 20 m (manchas)",
+   "certeza": "equilibrio",
+   "celda_m": 20.0,
+   "semilla": 18
+  },
+  {
+   "id": "agua",
+   "tipo": "cobertura",
+   "prioridad": 90,
+   "reglas": [
+    [
+     {
+      "entrada": "distancia_agua",
+      "max": 2.0
+     }
+    ]
+   ],
+   "que": "Cauce de los ríos y arroyos (líneas del IGN; en la vega pueden haber cambiado de trazado [SIN VERIFICAR])",
+   "color_previa": [
+    40,
+    90,
+    200
+   ],
+   "certeza": "consenso",
+   "fuentes": [
+    "ign_mdt05",
+    "ign_base_hidrografia"
+   ],
+   "documento": "docs/arte/biblia-visual.md"
+  },
+  {
+   "id": "croa",
+   "tipo": "cobertura",
+   "prioridad": 80,
+   "reglas": [
+    [
+     {
+      "entrada": "distancia_croa",
+      "max": 0.0
+     }
+    ]
+   ],
+   "que": "La cima del cerro donde se levantan las cabañas; en el año 1, sin recinto (relieve-ano-1.md)",
+   "color_previa": [
+    205,
+    175,
+    130
+   ],
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "ayan_coord_2002"
+   ],
+   "documento": "docs/arte/biblia-visual.md"
+  },
+  {
+   "id": "campo",
+   "tipo": "cobertura",
+   "prioridad": 70,
+   "reglas": [
+    [
+     {
+      "entrada": "sitio",
+      "en": [
+       "agra_de_abajo",
+       "ladera_del_sol",
+       "veiga_del_rio"
+      ]
+     }
+    ],
+    [
+     {
+      "entrada": "distancia_alto",
+      "min": 60.0
+     },
+     {
+      "entrada": "distancia_alto",
+      "max": 700.0
+     },
+     {
+      "entrada": "pendiente",
+      "max": 0.2
+     },
+     {
+      "entrada": "altura",
+      "max": 268.0
+     },
+     {
+      "entrada": "ruido",
+      "min": 0.25
+     },
+     {
+      "entrada": "ruido_fino",
+      "min": 0.45
+     }
+    ]
+   ],
+   "que": "Los campos de zonas.json en su sitio (lugares_terreno.json; Unreal enseña labrado solo lo que el núcleo tenga abierto, el monte M1) y los de Alto do Castro, la madre: parcelas bajo el castro hacia el valle (Cobas y Parcero 2006: 81, terrazas de cultivo y paisaje abierto en el polen)",
+   "color_previa": [
+    200,
+    160,
+    80
+   ],
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "ign_mdt05",
+    "ign_base_hidrografia",
+    "cobas_parcero_2006"
+   ],
+   "documento": "docs/arte/biblia-visual.md"
+  },
+  {
+   "id": "roquedo",
+   "tipo": "cobertura",
+   "prioridad": 60,
+   "reglas": [
+    [
+     {
+      "entrada": "pendiente",
+      "min": 0.55
+     }
+    ],
+    [
+     {
+      "entrada": "sitio",
+      "en": [
+       "pena_suelta"
+      ]
+     },
+     {
+      "entrada": "ruido_fino",
+      "min": 0.35
+     }
+    ]
+   ],
+   "que": "Escarpes y bolos de granito del monte (peña suelta)",
+   "color_previa": [
+    150,
+    150,
+    145
+   ],
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "ign_mdt05",
+    "ign_base_hidrografia"
+   ],
+   "documento": "docs/arte/biblia-visual.md"
+  },
+  {
+   "id": "ribera",
+   "tipo": "cobertura",
+   "prioridad": 50,
+   "reglas": [
+    [
+     {
+      "entrada": "distancia_agua",
+      "max": 15.0
+     },
+     {
+      "entrada": "altura",
+      "max": 330.0
+     }
+    ]
+   ],
+   "que": "Galería de aliso, fresno y sauce de 5 a 20 m a cada lado del agua (biblia §3.1)",
+   "color_previa": [
+    70,
+    140,
+    120
+   ],
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "izco_brezales_2006",
+    "martin_seijo_2008",
+    "martin_seijo_2015",
+    "cobas_parcero_2006"
+   ],
+   "documento": "docs/arte/biblia-visual.md"
+  },
+  {
+   "id": "claro",
+   "tipo": "cobertura",
+   "prioridad": 40,
+   "reglas": [
+    [
+     {
+      "entrada": "distancia_croa",
+      "max": 60.0
+     }
+    ]
+   ],
+   "que": "Alrededor de la croa: árboles recién talados, tocones, hierba pisada y la obra (biblia §3.1, «junto al castro en el año 1»)",
+   "color_previa": [
+    170,
+    185,
+    110
+   ],
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "izco_brezales_2006",
+    "martin_seijo_2008",
+    "martin_seijo_2015",
+    "cobas_parcero_2006"
+   ],
+   "documento": "docs/arte/biblia-visual.md"
+  },
+  {
+   "id": "bosque",
+   "tipo": "cobertura",
+   "prioridad": 30,
+   "reglas": [
+    [
+     {
+      "entrada": "sitio",
+      "en": [
+       "robledal_vaguada",
+       "robledal_valle"
+      ]
+     }
+    ],
+    [
+     {
+      "entrada": "humedad",
+      "min": 5.3
+     },
+     {
+      "entrada": "pendiente",
+      "max": 0.45
+     },
+     {
+      "entrada": "distancia_croa",
+      "min": 150.0
+     },
+     {
+      "entrada": "ruido",
+      "min": 0.3
+     }
+    ]
+   ],
+   "que": "Robledal aclarado: los robledales de zonas.json y manchas en las laderas frescas, lejos del castro (biblia §3.1: un 40 % del paisaje, 25-55 %)",
+   "color_previa": [
+    45,
+    100,
+    45
+   ],
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "izco_brezales_2006",
+    "martin_seijo_2008",
+    "martin_seijo_2015",
+    "cobas_parcero_2006"
+   ],
+   "documento": "docs/arte/biblia-visual.md"
+  },
+  {
+   "id": "barbecho",
+   "tipo": "cobertura",
+   "prioridad": 25,
+   "reglas": [
+    [
+     {
+      "entrada": "distancia_alto",
+      "min": 60.0
+     },
+     {
+      "entrada": "distancia_alto",
+      "max": 700.0
+     },
+     {
+      "entrada": "pendiente",
+      "max": 0.2
+     },
+     {
+      "entrada": "altura",
+      "max": 268.0
+     },
+     {
+      "entrada": "ruido",
+      "min": 0.25
+     }
+    ]
+   ],
+   "que": "Barbecho y pasto entre los campos de Alto do Castro: tierra que descansa, con hierba y matas bajas (paisaje abierto del polen, Cobas y Parcero 2006: 81)",
+   "color_previa": [
+    175,
+    190,
+    110
+   ],
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "izco_brezales_2006",
+    "martin_seijo_2008",
+    "martin_seijo_2015",
+    "cobas_parcero_2006"
+   ],
+   "documento": "docs/arte/biblia-visual.md"
+  },
+  {
+   "id": "prado",
+   "tipo": "cobertura",
+   "prioridad": 20,
+   "reglas": [
+    [
+     {
+      "entrada": "humedad",
+      "min": 8.0
+     },
+     {
+      "entrada": "pendiente",
+      "max": 0.08
+     },
+     {
+      "entrada": "altura",
+      "max": 200.0
+     }
+    ],
+    [
+     {
+      "entrada": "humedad",
+      "min": 10.0
+     },
+     {
+      "entrada": "pendiente",
+      "max": 0.06
+     }
+    ]
+   ],
+   "que": "Prado húmedo del fondo del valle y de las hondonadas (gramíneas del polen de Alto do Castro)",
+   "color_previa": [
+    130,
+    170,
+    80
+   ],
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "izco_brezales_2006",
+    "martin_seijo_2008",
+    "martin_seijo_2015",
+    "cobas_parcero_2006"
+   ],
+   "documento": "docs/arte/biblia-visual.md"
+  },
+  {
+   "id": "brezal",
+   "tipo": "cobertura",
+   "prioridad": 10,
+   "reglas": [],
+   "que": "Monte abierto de tojo, xesta y brezo (por defecto: lo que no es otra cosa); biblia §3.1, un 30 % del paisaje",
+   "color_previa": [
+    130,
+    95,
+    110
+   ],
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "izco_brezales_2006",
+    "martin_seijo_2008",
+    "martin_seijo_2015",
+    "cobas_parcero_2006"
+   ],
+   "documento": "docs/arte/biblia-visual.md"
+  },
+  {
+   "id": "suelo_barro",
+   "tipo": "capa",
+   "capa": "barro",
+   "prioridad": 70,
+   "reglas": [
+    [
+     {
+      "entrada": "cobertura",
+      "en": [
+       "agua"
+      ]
+     }
+    ],
+    [
+     {
+      "entrada": "distancia_agua",
+      "max": 4.0
+     }
+    ],
+    [
+     {
+      "entrada": "humedad",
+      "min": 11.0
+     },
+     {
+      "entrada": "pendiente",
+      "max": 0.04
+     }
+    ],
+    [
+     {
+      "entrada": "distancia_camino",
+      "max": 2.0
+     },
+     {
+      "entrada": "humedad",
+      "min": 9.0
+     }
+    ]
+   ],
+   "que": "Barro de las orillas, de las hondonadas y de los caminos en terreno húmedo; en otoño e invierno, más ancho y con charcos (biblia §4.5)",
+   "material_biblioteca": "Barro húmedo con huellas de pie y pezuña (Megascans o Poly Haven, por elegir) (por elegir en el PC; licencia en docs/licencias.md)",
+   "color_previa": [
+    90,
+    68,
+    48
+   ],
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "izco_brezales_2006",
+    "martin_seijo_2008",
+    "martin_seijo_2015",
+    "cobas_parcero_2006"
+   ],
+   "documento": "docs/arte/biblia-visual.md"
+  },
+  {
+   "id": "suelo_roca",
+   "tipo": "capa",
+   "capa": "roca",
+   "prioridad": 60,
+   "reglas": [
+    [
+     {
+      "entrada": "cobertura",
+      "en": [
+       "roquedo"
+      ]
+     },
+     {
+      "entrada": "ruido_fino",
+      "min": 0.3
+     }
+    ],
+    [
+     {
+      "entrada": "pendiente",
+      "min": 0.45
+     },
+     {
+      "entrada": "ruido_fino",
+      "min": 0.7
+     }
+    ]
+   ],
+   "que": "Granito del cerro y del monte asomando (Grupo de Lage: granitoide, ni mármol ni basalto)",
+   "material_biblioteca": "Roca granítica con líquenes, sin labrar (por elegir en el PC; licencia en docs/licencias.md)",
+   "color_previa": [
+    178,
+    176,
+    170
+   ],
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "izco_brezales_2006",
+    "martin_seijo_2008",
+    "martin_seijo_2015",
+    "cobas_parcero_2006"
+   ],
+   "documento": "docs/arte/biblia-visual.md"
+  },
+  {
+   "id": "suelo_tierra_pisada",
+   "tipo": "capa",
+   "capa": "tierra_pisada",
+   "prioridad": 50,
+   "reglas": [
+    [
+     {
+      "entrada": "cobertura",
+      "en": [
+       "croa"
+      ]
+     },
+     {
+      "entrada": "ruido_fino",
+      "max": 0.75
+     }
+    ],
+    [
+     {
+      "entrada": "distancia_camino",
+      "max": 1.5
+     }
+    ],
+    [
+     {
+      "entrada": "cobertura",
+      "en": [
+       "claro"
+      ]
+     },
+     {
+      "entrada": "ruido_fino",
+      "max": 0.3
+     }
+    ]
+   ],
+   "que": "Tierra pisada de la croa en obra, de las sendas (1,5 m a cada lado del camino) y de las manchas de trabajo junto al castro (biblia §4.2)",
+   "material_biblioteca": "Tierra apisonada con piedrecillas de xabre (por elegir en el PC; licencia en docs/licencias.md)",
+   "color_previa": [
+    222,
+    186,
+    128
+   ],
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "izco_brezales_2006",
+    "martin_seijo_2008",
+    "martin_seijo_2015",
+    "cobas_parcero_2006"
+   ],
+   "documento": "docs/arte/biblia-visual.md"
+  },
+  {
+   "id": "suelo_tierra_de_labor",
+   "tipo": "capa",
+   "capa": "tierra_de_labor",
+   "prioridad": 40,
+   "reglas": [
+    [
+     {
+      "entrada": "cobertura",
+      "en": [
+       "campo"
+      ]
+     }
+    ]
+   ],
+   "que": "Tierra cavada de los campos (solo donde el núcleo tenga el campo abierto; si no, la de por defecto)",
+   "material_biblioteca": "Tierra cavada oscura con terrones (por elegir en el PC; licencia en docs/licencias.md)",
+   "color_previa": [
+    176,
+    122,
+    66
+   ],
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "izco_brezales_2006",
+    "martin_seijo_2008",
+    "martin_seijo_2015",
+    "cobas_parcero_2006"
+   ],
+   "documento": "docs/arte/biblia-visual.md"
+  },
+  {
+   "id": "suelo_hojarasca",
+   "tipo": "capa",
+   "capa": "hojarasca",
+   "prioridad": 30,
+   "reglas": [
+    [
+     {
+      "entrada": "cobertura",
+      "en": [
+       "bosque",
+       "ribera"
+      ]
+     }
+    ]
+   ],
+   "que": "Suelo del robledal y de la ribera: hoja de roble, musgo y ramitas",
+   "material_biblioteca": "Hoja seca de Quercus robur (no de otra especie de roble) (por elegir en el PC; licencia en docs/licencias.md)",
+   "color_previa": [
+    96,
+    118,
+    58
+   ],
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "izco_brezales_2006",
+    "martin_seijo_2008",
+    "martin_seijo_2015",
+    "cobas_parcero_2006"
+   ],
+   "documento": "docs/arte/biblia-visual.md"
+  },
+  {
+   "id": "suelo_brezal",
+   "tipo": "capa",
+   "capa": "brezal",
+   "prioridad": 20,
+   "reglas": [
+    [
+     {
+      "entrada": "cobertura",
+      "en": [
+       "brezal"
+      ]
+     }
+    ]
+   ],
+   "que": "Suelo del monte: tierra pobre y oscura con restos de brezo y tojo, piedras sueltas",
+   "material_biblioteca": "Suelo de brezal con humus oscuro (por elegir en el PC; licencia en docs/licencias.md)",
+   "color_previa": [
+    150,
+    104,
+    140
+   ],
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "izco_brezales_2006",
+    "martin_seijo_2008",
+    "martin_seijo_2015",
+    "cobas_parcero_2006"
+   ],
+   "documento": "docs/arte/biblia-visual.md"
+  },
+  {
+   "id": "suelo_hierba",
+   "tipo": "capa",
+   "capa": "hierba",
+   "prioridad": 10,
+   "reglas": [],
+   "que": "Hierba corta de pasto (por defecto: claros, prados, campos sin abrir y manchas de la croa)",
+   "material_biblioteca": "Hierba de prado atlántico, sin flores de jardín (por elegir en el PC; licencia en docs/licencias.md)",
+   "color_previa": [
+    160,
+    200,
+    90
+   ],
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "izco_brezales_2006",
+    "martin_seijo_2008",
+    "martin_seijo_2015",
+    "cobas_parcero_2006"
+   ],
+   "documento": "docs/arte/biblia-visual.md"
+  },
+  {
+   "id": "roble",
+   "tipo": "especie",
+   "nombre": "Roble carballo",
+   "cientifico": "Quercus robur",
+   "forma": "arbol",
+   "altura_m": [
+    8,
+    22
+   ],
+   "reglas": [
+    {
+     "coberturas": [
+      "bosque"
+     ],
+     "pies_ha": 220,
+     "condiciones": []
+    },
+    {
+     "coberturas": [
+      "ribera"
+     ],
+     "pies_ha": 20,
+     "condiciones": []
+    },
+    {
+     "coberturas": [
+      "brezal"
+     ],
+     "pies_ha": 4,
+     "condiciones": [
+      {
+       "entrada": "ruido",
+       "min": 0.6
+      }
+     ]
+    },
+    {
+     "coberturas": [
+      "claro"
+     ],
+     "pies_ha": 50,
+     "condiciones": [],
+     "variante": "tocon"
+    },
+    {
+     "coberturas": [
+      "claro"
+     ],
+     "pies_ha": 6,
+     "condiciones": [
+      {
+       "entrada": "distancia_croa",
+       "min": 30.0
+      }
+     ]
+    }
+   ],
+   "nota": "Dominante en el robledal, viejos y grandes junto a rebrotes, 150-300 pies/ha, nunca masa cerrada cerca del castro (biblia §3.1); junto al castro, tocones recién cortados para los postes",
+   "color_previa": [
+    40,
+    110,
+    40
+   ],
+   "certeza": "consenso",
+   "fuentes": [
+    "izco_brezales_2006",
+    "martin_seijo_2008",
+    "martin_seijo_2015",
+    "cobas_parcero_2006"
+   ],
+   "documento": "docs/historia/paleoambiente.md"
+  },
+  {
+   "id": "avellano",
+   "tipo": "especie",
+   "nombre": "Avellano",
+   "cientifico": "Corylus avellana",
+   "forma": "arbusto",
+   "altura_m": [
+    2,
+    6
+   ],
+   "reglas": [
+    {
+     "coberturas": [
+      "brezal",
+      "prado",
+      "claro",
+      "campo"
+     ],
+     "pies_ha": 300,
+     "condiciones": [
+      {
+       "entrada": "borde_bosque",
+       "max": 12.0
+      }
+     ]
+    },
+    {
+     "coberturas": [
+      "bosque"
+     ],
+     "pies_ha": 40,
+     "condiciones": [
+      {
+       "entrada": "ruido_fino",
+       "min": 0.5
+      }
+     ]
+    },
+    {
+     "coberturas": [
+      "ribera"
+     ],
+     "pies_ha": 60,
+     "condiciones": []
+    }
+   ],
+   "nota": "En los bordes del bosque y en las riberas (biblia §3.1; varas del entramado, construccion.json)",
+   "color_previa": [
+    120,
+    160,
+    60
+   ],
+   "certeza": "consenso",
+   "fuentes": [
+    "izco_brezales_2006",
+    "martin_seijo_2008",
+    "martin_seijo_2015",
+    "cobas_parcero_2006"
+   ],
+   "documento": "docs/historia/paleoambiente.md"
+  },
+  {
+   "id": "aliso",
+   "tipo": "especie",
+   "nombre": "Aliso",
+   "cientifico": "Alnus glutinosa",
+   "forma": "arbol",
+   "altura_m": [
+    8,
+    18
+   ],
+   "reglas": [
+    {
+     "coberturas": [
+      "ribera",
+      "agua"
+     ],
+     "pies_ha": 250,
+     "condiciones": [
+      {
+       "entrada": "distancia_agua",
+       "max": 10.0
+      }
+     ]
+    },
+    {
+     "coberturas": [
+      "ribera"
+     ],
+     "pies_ha": 80,
+     "condiciones": [
+      {
+       "entrada": "distancia_agua",
+       "min": 10.0
+      }
+     ]
+    }
+   ],
+   "nota": "Galería continua junto al agua (biblia §3.1)",
+   "color_previa": [
+    60,
+    150,
+    140
+   ],
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "izco_brezales_2006",
+    "martin_seijo_2008",
+    "martin_seijo_2015",
+    "cobas_parcero_2006"
+   ],
+   "documento": "docs/historia/paleoambiente.md"
+  },
+  {
+   "id": "fresno",
+   "tipo": "especie",
+   "nombre": "Fresno",
+   "cientifico": "Fraxinus angustifolia",
+   "forma": "arbol",
+   "altura_m": [
+    8,
+    20
+   ],
+   "reglas": [
+    {
+     "coberturas": [
+      "ribera"
+     ],
+     "pies_ha": 40,
+     "condiciones": []
+    },
+    {
+     "coberturas": [
+      "bosque"
+     ],
+     "pies_ha": 20,
+     "condiciones": [
+      {
+       "entrada": "humedad",
+       "min": 9.0
+      }
+     ]
+    }
+   ],
+   "nota": "En la ribera y en el robledal húmedo. En Galicia crecen F. angustifolia y F. excelsior: la de la ribera baja, la primera [SIN VERIFICAR] (biblia §3.1)",
+   "color_previa": [
+    150,
+    180,
+    90
+   ],
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "izco_brezales_2006",
+    "martin_seijo_2008",
+    "martin_seijo_2015",
+    "cobas_parcero_2006"
+   ],
+   "documento": "docs/historia/paleoambiente.md"
+  },
+  {
+   "id": "sauce",
+   "tipo": "especie",
+   "nombre": "Sauce (salgueiro)",
+   "cientifico": "Salix atrocinerea",
+   "forma": "arbusto",
+   "altura_m": [
+    3,
+    8
+   ],
+   "reglas": [
+    {
+     "coberturas": [
+      "ribera",
+      "agua"
+     ],
+     "pies_ha": 150,
+     "condiciones": [
+      {
+       "entrada": "distancia_agua",
+       "max": 5.0
+      }
+     ]
+    }
+   ],
+   "nota": "Al borde mismo del agua; el sauce del año 1 es [RECONSTRUCCIÓN] (biblia §3.1), la especie, la más común hoy en Galicia",
+   "color_previa": [
+    170,
+    190,
+    120
+   ],
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "izco_brezales_2006",
+    "martin_seijo_2008",
+    "martin_seijo_2015",
+    "cobas_parcero_2006"
+   ],
+   "documento": "docs/historia/paleoambiente.md"
+  },
+  {
+   "id": "tojo",
+   "tipo": "especie",
+   "nombre": "Tojo",
+   "cientifico": "Ulex europaeus",
+   "forma": "mata",
+   "altura_m": [
+    0.5,
+    2.5
+   ],
+   "reglas": [
+    {
+     "coberturas": [
+      "brezal"
+     ],
+     "cubierta": 0.35,
+     "condiciones": [
+      {
+       "entrada": "pendiente",
+       "max": 0.5
+      }
+     ]
+    },
+    {
+     "coberturas": [
+      "claro"
+     ],
+     "cubierta": 0.05,
+     "condiciones": [
+      {
+       "entrada": "distancia_croa",
+       "min": 30.0
+      }
+     ]
+    },
+    {
+     "coberturas": [
+      "barbecho"
+     ],
+     "cubierta": 0.1,
+     "condiciones": [
+      {
+       "entrada": "ruido_fino",
+       "min": 0.6
+      }
+     ]
+    }
+   ],
+   "nota": "Con U. gallii y U. minor (floración de finales del verano y otoño, biblia §3.2). Más bajo donde pasta el ganado o se quema (monte del castro)",
+   "color_previa": [
+    190,
+    170,
+    40
+   ],
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "izco_brezales_2006",
+    "martin_seijo_2008",
+    "martin_seijo_2015",
+    "cobas_parcero_2006"
+   ],
+   "documento": "docs/historia/paleoambiente.md"
+  },
+  {
+   "id": "xesta",
+   "tipo": "especie",
+   "nombre": "Xesta (retama negra)",
+   "cientifico": "Cytisus scoparius",
+   "forma": "mata",
+   "altura_m": [
+    1,
+    2.5
+   ],
+   "reglas": [
+    {
+     "coberturas": [
+      "brezal"
+     ],
+     "cubierta": 0.15,
+     "condiciones": []
+    },
+    {
+     "coberturas": [
+      "claro",
+      "brezal",
+      "prado"
+     ],
+     "cubierta": 0.2,
+     "condiciones": [
+      {
+       "entrada": "distancia_croa",
+       "min": 30.0
+      },
+      {
+       "entrada": "distancia_croa",
+       "max": 400.0
+      },
+      {
+       "entrada": "ruido_fino",
+       "min": 0.5
+      }
+     ]
+    }
+   ],
+   "nota": "Leguminosa leñosa de los carbones de Castrolandín (construccion.json, retama); coloniza lo que se abre junto al castro",
+   "color_previa": [
+    210,
+    200,
+    70
+   ],
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "izco_brezales_2006",
+    "martin_seijo_2008",
+    "martin_seijo_2015",
+    "cobas_parcero_2006"
+   ],
+   "documento": "docs/historia/paleoambiente.md"
+  },
+  {
+   "id": "brezo",
+   "tipo": "especie",
+   "nombre": "Brezo (urce)",
+   "cientifico": "Erica australis",
+   "forma": "mata",
+   "altura_m": [
+    0.3,
+    1.8
+   ],
+   "reglas": [
+    {
+     "coberturas": [
+      "brezal"
+     ],
+     "cubierta": 0.25,
+     "condiciones": [
+      {
+       "entrada": "humedad",
+       "max": 9.0
+      }
+     ]
+    },
+    {
+     "coberturas": [
+      "roquedo"
+     ],
+     "cubierta": 0.15,
+     "condiciones": []
+    }
+   ],
+   "nota": "Con E. umbellata y E. cinerea; flor en primavera (E. australis, E. umbellata) y verano (biblia §3.2). El de la cubierta del año 1",
+   "color_previa": [
+    150,
+    80,
+    130
+   ],
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "izco_brezales_2006",
+    "martin_seijo_2008",
+    "martin_seijo_2015",
+    "cobas_parcero_2006"
+   ],
+   "documento": "docs/historia/paleoambiente.md"
+  },
+  {
+   "id": "queiroga",
+   "tipo": "especie",
+   "nombre": "Brecina (queiroga)",
+   "cientifico": "Calluna vulgaris",
+   "forma": "mata",
+   "altura_m": [
+    0.2,
+    0.6
+   ],
+   "reglas": [
+    {
+     "coberturas": [
+      "brezal"
+     ],
+     "cubierta": 0.15,
+     "condiciones": [
+      {
+       "entrada": "pendiente",
+       "max": 0.3
+      },
+      {
+       "entrada": "humedad",
+       "max": 8.0
+      }
+     ]
+    },
+    {
+     "coberturas": [
+      "roquedo"
+     ],
+     "cubierta": 0.1,
+     "condiciones": []
+    }
+   ],
+   "nota": "Brezal bajo de suelos pobres y secos; flor morada al final del verano",
+   "color_previa": [
+    180,
+    110,
+    160
+   ],
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "izco_brezales_2006",
+    "martin_seijo_2008",
+    "martin_seijo_2015",
+    "cobas_parcero_2006"
+   ],
+   "documento": "docs/historia/paleoambiente.md"
+  },
+  {
+   "id": "helecho",
+   "tipo": "especie",
+   "nombre": "Helecho común",
+   "cientifico": "Pteridium aquilinum",
+   "forma": "helecho",
+   "altura_m": [
+    0.5,
+    1.8
+   ],
+   "reglas": [
+    {
+     "coberturas": [
+      "bosque"
+     ],
+     "cubierta": 0.3,
+     "condiciones": [
+      {
+       "entrada": "humedad",
+       "min": 8.0
+      }
+     ]
+    },
+    {
+     "coberturas": [
+      "brezal"
+     ],
+     "cubierta": 0.2,
+     "condiciones": [
+      {
+       "entrada": "humedad",
+       "min": 9.5
+      }
+     ]
+    },
+    {
+     "coberturas": [
+      "ribera"
+     ],
+     "cubierta": 0.1,
+     "condiciones": []
+    }
+   ],
+   "nota": "En las vaguadas y claros del bosque (biblia §3.1); seco y rojizo en otoño e invierno",
+   "color_previa": [
+    110,
+    140,
+    50
+   ],
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "izco_brezales_2006",
+    "martin_seijo_2008",
+    "martin_seijo_2015",
+    "cobas_parcero_2006"
+   ],
+   "documento": "docs/historia/paleoambiente.md"
+  },
+  {
+   "id": "zarza",
+   "tipo": "especie",
+   "nombre": "Zarza",
+   "cientifico": "Rubus ulmifolius",
+   "forma": "mata",
+   "altura_m": [
+    0.5,
+    2
+   ],
+   "reglas": [
+    {
+     "coberturas": [
+      "brezal",
+      "prado",
+      "claro",
+      "campo"
+     ],
+     "cubierta": 0.1,
+     "condiciones": [
+      {
+       "entrada": "borde_bosque",
+       "max": 8.0
+      }
+     ]
+    },
+    {
+     "coberturas": [
+      "claro",
+      "brezal",
+      "prado"
+     ],
+     "cubierta": 0.08,
+     "condiciones": [
+      {
+       "entrada": "distancia_camino",
+       "max": 6.0
+      },
+      {
+       "entrada": "distancia_croa",
+       "max": 300.0
+      }
+     ]
+    },
+    {
+     "coberturas": [
+      "ribera"
+     ],
+     "cubierta": 0.1,
+     "condiciones": []
+    }
+   ],
+   "nota": "En bordes, sendas y riberas; [CONSENSO] en Crastoeiro (biblia §3.1)",
+   "color_previa": [
+    100,
+    60,
+    70
+   ],
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "izco_brezales_2006",
+    "martin_seijo_2008",
+    "martin_seijo_2015",
+    "cobas_parcero_2006"
+   ],
+   "documento": "docs/historia/paleoambiente.md"
+  },
+  {
+   "id": "sauco",
+   "tipo": "especie",
+   "nombre": "Saúco",
+   "cientifico": "Sambucus nigra",
+   "forma": "arbusto",
+   "altura_m": [
+    2,
+    6
+   ],
+   "reglas": [
+    {
+     "coberturas": [
+      "claro",
+      "brezal",
+      "prado"
+     ],
+     "pies_ha": 8,
+     "condiciones": [
+      {
+       "entrada": "distancia_croa",
+       "min": 10.0
+      },
+      {
+       "entrada": "distancia_croa",
+       "max": 200.0
+      }
+     ]
+    },
+    {
+     "coberturas": [
+      "ribera"
+     ],
+     "pies_ha": 15,
+     "condiciones": []
+    }
+   ],
+   "nota": "Junto a la gente y en la ribera; [CONSENSO] en Crastoeiro (biblia §3.1)",
+   "color_previa": [
+    90,
+    70,
+    110
+   ],
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "izco_brezales_2006",
+    "martin_seijo_2008",
+    "martin_seijo_2015",
+    "cobas_parcero_2006"
+   ],
+   "documento": "docs/historia/paleoambiente.md"
+  },
+  {
+   "id": "hierba",
+   "tipo": "especie",
+   "nombre": "Hierba de pasto",
+   "cientifico": "Poaceae (Agrostis, Festuca)",
+   "forma": "hierba",
+   "altura_m": [
+    0.05,
+    0.4
+   ],
+   "reglas": [
+    {
+     "coberturas": [
+      "prado"
+     ],
+     "cubierta": 0.9,
+     "condiciones": []
+    },
+    {
+     "coberturas": [
+      "barbecho"
+     ],
+     "cubierta": 0.8,
+     "condiciones": []
+    },
+    {
+     "coberturas": [
+      "claro"
+     ],
+     "cubierta": 0.6,
+     "condiciones": []
+    },
+    {
+     "coberturas": [
+      "campo"
+     ],
+     "cubierta": 0.3,
+     "condiciones": []
+    },
+    {
+     "coberturas": [
+      "brezal"
+     ],
+     "cubierta": 0.2,
+     "condiciones": []
+    },
+    {
+     "coberturas": [
+      "bosque"
+     ],
+     "cubierta": 0.1,
+     "condiciones": []
+    },
+    {
+     "coberturas": [
+      "croa"
+     ],
+     "cubierta": 0.15,
+     "condiciones": []
+    }
+   ],
+   "nota": "Gramíneas del polen de Alto do Castro (Cobas y Parcero 2006: 81); sin flores de jardín",
+   "color_previa": [
+    140,
+    170,
+    80
+   ],
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "izco_brezales_2006",
+    "martin_seijo_2008",
+    "martin_seijo_2015",
+    "cobas_parcero_2006"
+   ],
+   "documento": "docs/historia/paleoambiente.md"
+  },
+  {
+   "id": "prohibidas",
+   "tipo": "prohibida",
+   "generos": [
+    "Eucalyptus",
+    "Pinus",
+    "Castanea",
+    "Acacia",
+    "Robinia",
+    "Platanus",
+    "Juglans",
+    "Laurus",
+    "Zea",
+    "Secale",
+    "Phaseolus",
+    "Cucurbita",
+    "Capsicum",
+    "Opuntia",
+    "Agave",
+    "Linum"
+   ],
+   "especies": [
+    "Quercus suber",
+    "Quercus pyrenaica",
+    "Solanum tuberosum",
+    "Solanum lycopersicum"
+   ],
+   "que": "Lista de la biblia visual §3.1 y §6: ningún pinar, eucalipto, castaño, mimosa o acacia, robinia, plátano de sombra, nogal, laurel, maíz, centeno, judía, calabaza, patata, tomate, pimiento, chumbera, pita ni lino en el año 1; alcornoque y rebollo, no hasta que los compruebe Iria",
+   "certeza": "consenso",
+   "fuentes": [
+    "izco_brezales_2006",
+    "martin_seijo_2008",
+    "martin_seijo_2015",
+    "cobas_parcero_2006"
+   ],
+   "documento": "docs/arte/biblia-visual.md"
+  }
+ ]
+}

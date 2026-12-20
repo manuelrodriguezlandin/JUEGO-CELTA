@@ -3400,6 +3400,108 @@ def check_terrain_places(rel, records: list, errors: list[str]) -> None:
             errors.append(f"{rel}: falta el {name} {missing!r}")
 
 
+GROUND_INPUTS = ("pendiente", "altura", "humedad", "distancia_agua", "distancia_camino", "distancia_croa", "distancia_alto",
+                 "sitio", "cobertura", "borde_bosque", "ruido", "ruido_fino")
+GROUND_LAYERS_REQUIRED = ("hierba", "tierra_pisada", "barro", "roca", "brezal")   # demo-unreal.md 3, U1 criterion 2
+# The 12 species of the visual bible 3.1 (Iria, demo-unreal.md 12.5), by genus: U1 criterion 3 asks for 8.
+BIBLE_GENERA = ("Quercus", "Ulex", "Cytisus", "Erica", "Calluna", "Pteridium", "Alnus", "Corylus", "Fraxinus", "Salix",
+                "Rubus", "Sambucus")
+
+
+def _ground_conditions(where, rules, covers, sites, errors, nested=True):
+    groups = rules if nested else [rules]
+    if not isinstance(groups, list) or (nested and not all(isinstance(g, list) for g in groups)):
+        errors.append(f"{where}: 'reglas' debe ser una lista de listas de condiciones")
+        return
+    for group in groups:
+        for cond in group:
+            if not isinstance(cond, dict) or cond.get("entrada") not in GROUND_INPUTS:
+                errors.append(f"{where}: condición con 'entrada' desconocida (una de {list(GROUND_INPUTS)})")
+                continue
+            if not any(k in cond for k in ("min", "max", "en")):
+                errors.append(f"{where}: cada condición necesita 'min', 'max' o 'en'")
+            for k in ("min", "max"):
+                if k in cond and not is_number(cond[k]):
+                    errors.append(f"{where}: '{k}' debe ser un número")
+            if "en" in cond:
+                known = {"sitio": sites, "cobertura": covers}.get(cond["entrada"])
+                if known is None or not isinstance(cond["en"], list) or not set(cond["en"]) <= known:
+                    errors.append(f"{where}: 'en' solo vale para sitio o cobertura y con valores que existan: {cond['en']!r}")
+
+
+def check_ground_vegetation(rel, records: list, errors: list[str]) -> None:
+    """suelo_vegetacion.json (U1, criteria 2-3; tools/render/suelo_vegetacion.py evaluates it): inputs of
+    GROUND_INPUTS, covers and ground layers with unique priorities and one default each (no rules), the five
+    layers of U1, conditions on known inputs, sites and covers, species with a scientific name, at least 8
+    of the bible's 12 genera and none on the forbidden list. Read by Unreal (no core loader)."""
+    sites = {r.get("id") for r in _records("zonas.json") if r.get("tipo") == "sitio"}
+    covers = {r.get("id") for r in records if isinstance(r, dict) and r.get("tipo") == "cobertura"}
+    forbidden = [r for r in records if isinstance(r, dict) and r.get("tipo") == "prohibida"]
+    if len(forbidden) != 1:
+        errors.append(f"{rel}: hace falta un registro 'prohibida' y solo uno")
+        genera, species_banned = set(), set()
+    else:
+        genera, species_banned = set(forbidden[0].get("generos", [])), set(forbidden[0].get("especies", []))
+    prio = {"cobertura": set(), "capa": set()}
+    defaults = {"cobertura": 0, "capa": 0}
+    layers, inputs, bible = set(), set(), set()
+    for i, rec in enumerate(records):
+        if not isinstance(rec, dict):
+            continue
+        where = f"{rel}[{i}] ({rec.get('id')})"
+        kind = rec.get("tipo")
+        if kind in ("marco", "prohibida"):
+            continue
+        if kind == "entrada":
+            if rec.get("id") not in GROUND_INPUTS:
+                errors.append(f"{where}: entrada desconocida (una de {list(GROUND_INPUTS)})")
+            inputs.add(rec.get("id"))
+        elif kind in ("cobertura", "capa"):
+            p = rec.get("prioridad")
+            if not is_int(p) or p in prio[kind]:
+                errors.append(f"{where}: 'prioridad' debe ser un entero sin repetir entre las de tipo {kind}")
+            prio[kind].add(p)
+            if not rec.get("reglas"):
+                defaults[kind] += 1
+            _ground_conditions(where, rec.get("reglas", []), covers, sites, errors)
+            if kind == "capa":
+                layers.add(rec.get("capa"))
+        elif kind == "especie":
+            sci = rec.get("cientifico")
+            if not isinstance(sci, str) or not sci.strip():
+                errors.append(f"{where}: falta 'cientifico'")
+                continue
+            genus = sci.split()[0]
+            if genus in genera or " ".join(sci.split()[:2]) in species_banned:
+                errors.append(f"{where}: {sci} está en la lista prohibida (biblia visual §3.1 y §6)")
+            if genus in BIBLE_GENERA:
+                bible.add(genus)
+            alt = rec.get("altura_m")
+            if not (isinstance(alt, list) and len(alt) == 2 and all(is_number(a) for a in alt) and 0 < alt[0] <= alt[1]):
+                errors.append(f"{where}: 'altura_m' debe ser [mínimo, máximo] en metros")
+            for rule in rec.get("reglas", []):
+                if not isinstance(rule, dict) or not set(rule.get("coberturas", [])) or not set(rule["coberturas"]) <= covers:
+                    errors.append(f"{where}: cada regla necesita 'coberturas' que existan")
+                    continue
+                if not (is_number(rule.get("pies_ha")) and rule["pies_ha"] > 0) and not (
+                        is_number(rule.get("cubierta")) and 0 < rule["cubierta"] <= 1):
+                    errors.append(f"{where}: cada regla necesita 'pies_ha' > 0 o 'cubierta' en (0, 1]")
+                _ground_conditions(where, rule.get("condiciones", []), covers, sites, errors, nested=False)
+        else:
+            errors.append(f"{where}: 'tipo' debe ser marco, entrada, cobertura, capa, especie o prohibida")
+    for kind, n in defaults.items():
+        if n != 1:
+            errors.append(f"{rel}: hace falta una {kind} por defecto (sin reglas) y solo una; hay {n}")
+    for k in GROUND_LAYERS_REQUIRED:
+        if k not in layers:
+            errors.append(f"{rel}: falta la capa de suelo {k!r} (U1, criterio 2)")
+    for k in GROUND_INPUTS:
+        if k not in inputs:
+            errors.append(f"{rel}: falta la entrada {k!r}")
+    if len(bible) < 8:
+        errors.append(f"{rel}: solo {len(bible)} de las 12 especies de la biblia (§3.1); U1 pide 8")
+
+
 def _records(file_name: str) -> list:
     try:
         doc = json.loads((DATA / file_name).read_text(encoding="utf-8"))
@@ -3419,6 +3521,7 @@ SCHEMA_CHECKS = {
     "zonas": check_zones, "mando": check_prestige, "monte": check_mountain,
     "vecinos": check_neighbours, "conflictos": check_conflicts, "guerra": check_war,
     "despensa": check_larder, "lugar_terreno": check_terrain_places,
+    "suelo_vegetacion": check_ground_vegetation,
 }
 
 
