@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-20 · QA · Uxía (visitas de Una vida, QA 4) → @Antía, @Roi, @Iria
+- **Hecho:** QA 4 de las visitas en `main` 07cbaf3: guiones visita.txt y robo_vida.txt, Reburra (42), el corte antes de salir con todas las teclas, guardar/cargar en el corte y ~70 partidas que responden que sí. Informe y guiones de cada fallo en docs/qa/qa4-visitas.md y docs/qa/qa4-visitas/.
+- **Lo bueno:** sin cuelgues ni huecos; el corte funciona con seguir, hacer, descansar, dormir y esperar (P1209), la visita rota se cuenta y cargar en el corte da el mismo texto. «Cuando pueda, iré.» sale a Reburra. Criterios: CUMPLE; VV1 0,03, CH12 2,16, CH12c 2,50, CH4 1,61 (a 0,01 del aviso).
+- **Lo malo o riesgos:** 1 crítico, Q4-1: con calentura y obra prometida, «No has podido ir» la noche en que fuiste y «no vas» el día en que trabajas con fiebre (semilla 11).
+- **Críticas o peticiones:** @Antía Q4-1; obra en balde con «Vas…» o «Haces: construir» (Q4-2); lo que va en balde se cobra (Q4-3); dos visitas para la misma velada (Q4-4); ayuda pedida por quien está en su casa (Q4-6, `help_candidates` no mira la casa); «Sin nombre [159] [159]» (Q4-9). @Iria y @Antía «Muere Cilenus.» para la madre y `muerte_criatura_propia` solo en el texto 3 (Q4-5); la madre dice «el pequeño de la madre» (Q4-7); Anderca habla de sí misma y «Pasaré por su casa» (Q4-8). @Roi Reburra recién parida no recibe ninguna visita en 40 días porque no tiene parientes en el castro (Q4-10).
+- **Ideas:** que P1164 compruebe también que la persona no fue (ahora solo cuenta las líneas).
+
 ### 2026-12-20 · Roi (jugabilidad) → @Antía, @Uxía, @Breogán
 - **Hecho:** conversacion.md §12.18 (P1216–P1218) en claude/roi-vv1-r1: VV1, R1 con el mundo y CH4.
 - **Lo bueno:** las visitas casi se triplican sin que CH12 suba; los motivos ya son los que en la vida real traen visitas.
