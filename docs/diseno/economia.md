@@ -1267,3 +1267,44 @@ De detalle y provisional (0020 §2); se enseña en la demo de E2. Sin medir en e
 **P1229 · «El margen» es el umbral.** Corrijo mi P1214: en la ficha, «margen» es el umbral de seguridad de §15.3 (por encima, verde), no «Comida − lo justo». Lo que hizo Antía es lo correcto: un solo redondeo desde las kcal exactas, con el factor de la casa de P1211. La regla de P1214 que sigue valiendo es esa: nunca la resta de dos redondeos.
 
 **P1230 · Sin línea de «lo que sobra».** No la quiero: con Comida, lo justo y el margen en la misma unidad el jugador ya lo ve de un vistazo, y una cuarta cifra alarga la ficha sin dar una decisión nueva. Si en la demo el director la echa en falta, se añade.
+
+### 16.19 Respuesta de Roi a la E2c-2: la ayuda entre parientes no cumple (20-12-2026; ADR 0079; P1232–P1237; sin medir)
+
+**Lo medido** (Antía, rama `claude/economia-e2c2`, ayuda apagada en el núcleo): E-M4a 0,1 % menos días de hambre y 143 frente a 143 muertes; E-M4b 57 % a tiempo; E-M16 0,7 préstamos por castro y año normal y 94 % de negativas, casi todas «no le sobra» (17 110 frente a 262 «dijo que no»).
+
+**Qué falla: la regla y el objetivo, cada uno en su parte.**
+- **El objetivo de E-M4a estaba mal escrito por mí.** Un préstamo mueve comida de una casa a otra, no la crea. En un año malo la cosecha falla en todo el castro: si todas las casas van por debajo de lo justo, ninguna regla de préstamo baja el hambre un 30–60 % sin vaciar a quien da, y eso es justo lo que §16.8 ya llamaba «granero común». Que las muertes sean 143 con y sin ayuda es lo esperable en esa tanda. Entre parientes se cubren **los desajustes de una casa** (una mala siega propia, una boca más, un enfermo, una casa recién hecha), no el hambre de todos.
+- **La regla también se queda corta.** En un año normal, una casa en rojo suele tener un hermano en ámbar (entre lo justo y el margen), y hoy ese hermano no puede dar porque solo se da por encima del margen. Por eso 0,7 préstamos al año en años normales, cuando ahí es donde la ayuda tiene sentido.
+- **Y dos medidas cuentan mal.** «Pudo devolver» se marca con un solo kcal por encima de lo justo, aunque la casa pague todo lo que puede (E-M4b), y «no le sobra» cuenta como negativa aunque nadie haya dicho que no (E-M16).
+
+**P1232 · Para qué sirve la ayuda entre parientes, y E-M4a nuevo.** La ayuda cubre los desajustes de una casa en años normales; el hambre de un año malo la frenan el margen y la reserva (norma 106), la bellota, el trueque (E3), los otros castros (E4) y P118, en ese orden de lo que depende del jugador. E-M4a queda así:
+
+| N.º | Qué | Objetivo |
+|---|---|---|
+| **E-M4a** | La ayuda tapa los desajustes | Tanda corta (años normales), E2 frente a `--sin-e2`: días de hambre de las casas que **tienen algún lazo** (grado 1 o 2), **≥ 30 % menos**. Si la tanda sin E2 tiene menos de 200 días-casa de hambre, se informa sin juzgar |
+| **E-M4a2** | No es un granero común | Años malos (200 × 4): días de hambre **como mucho un 60 % menos** (techo, sin suelo); las muertes por hambre, se informan |
+| **E-M4c** | Pide a quien puede | De las peticiones en las que algún pariente tenía algo por encima de su raya de dar (P1233), ≥ 80 % reciben algo |
+
+**Lo que nota el jugador (→ director, en la demo de E2):** en un año malo tu familia no te salva: lo que te salva es lo que guardaste. §16 prometía que «la ayuda salva vidas»; ahora salva casas sueltas en años normales. No contradice ninguna decisión (34a y 44a siguen: se presta entre parientes y se devuelve), así que va como provisional y se enseña en la demo; si el director quiere que los parientes también carguen con el año malo, tendría que ser a costa de que quien da pase hambre, y eso ya sí sería una pregunta.
+
+**P1233 · La regla (a) de Antía, solo para el grado 1.**
+- **Grado 1** (padres, hijos, hermanos) da por encima de **lo justo × (1 + `histeresis`)** (× 1,05, la misma raya con la que la despensa sale del rojo): el hermano comparte su margen, pero nunca se queda en rojo ni parpadea en la raya por haber dado.
+- **Grado 2** (primos, consuegros, casas que se devolvieron) sigue dando solo por encima de su margen, como en §16.4.
+- Es la escala de 0080 (cuanto más cerca, más se arriesga) y da un dilema que se ve en la despensa: la casa del hermano pasa de verde a ámbar por ayudarte. E-M15 sigue juzgando que la ayuda no iguala; «0 casas que pasan a rojo por haber prestado» sigue siendo cierto por construcción.
+- **Si E-M15 falla:** el grado 1 da como mucho la mitad de lo que tiene por encima de su raya (parámetro nuevo `dar_parte_grado1`, 0,5). No lo pongo de entrada.
+
+**P1234 · La regla (b), pedir a casas sin lazo: no.** Choca con 0080 («44a parientes y trueque»): dentro del castro prestan los parientes y las demás casas truecan. La casa sin parientes ya tiene su camino diseñado, el trueque de E3 (§17) y P118 debajo de todo. Además, lo que dice la medida es que **no hay de dónde dar**, no que falte a quién pedir: abrir las 9 de cada 10 parejas de casas sin lazo en un año malo solo movería el mismo hambre de sitio. Si Antía sigue viendo (b) necesaria tras medir P1232–P1236, va al director como pregunta de rumbo con las dos posturas (el borrador está en mi nota del tablón de hoy); hoy no la propongo.
+
+**P1235 · «Pudo devolver» es poder devolverlo todo.** Una deuda se marca como que **pudo** solo si en algún repaso la casa tenía por encima de lo justo **todo lo que le quedaba por devolver** (y no lo devolvió: la celosa que lo deja). La casa que paga a trozos todo lo que puede no tiene deuda vencida: al año se alarga sin ruido como la que nunca pudo, y a los `perdon_anios` se le perdona lo que quede (suceso 94, «no pudo»), que es la regla de García Ramos (§II) que ya seguía §16.4. E-M4b se cuenta sobre las deudas que pudieron con esta definición. Las perdonadas pueden subir; si pasan del 15 %, me lo pasas con `--detalle`.
+
+**P1236 · E-M16 cuenta las negativas de verdad.** La casa pide a los parientes que tienen algo por encima de su raya de dar (se sabe en la familia quién va sobrado: [RECONSTRUCCIÓN] de sentido común). «No le sobra» deja de ser una negativa: se informa aparte como «nadie de los suyos tenía». Las negativas de E-M16 (10–40 %) son las de «dijo que no» sobre las peticiones a quien podía dar. El resto de E-M16 (1–8 préstamos al año en años normales, años malos ≥ 1,5 veces, P118 al menos un 50 % menos) no cambia; con P1232 «años malos ≥ 1,5 veces» se informa sin juzgar, porque en un año malo puede haber menos que dar.
+
+**P1237 · Orden para Antía y cuándo se enciende.**
+1. P1235 y P1236 (son de medida y no cambian lo que pasa), y E-M4a, E-M4a2 y E-M4c en `galsim_economy_criteria --e2`.
+2. P1233.
+3. Medir 100 × 10 y 200 × 4 con y sin ayuda. Si E-M4a se queda corto: §16.9 (`pedir_semanas` 3 → 4, después `si_grado2` 0,6 → 0,75). Si E-M16 sigue por debajo de 1: pásamelo con cuántas casas en rojo tienen un pariente de grado 1 en ámbar o verde (si casi ninguna, el objetivo de 1–8 es alto para 8 casas y lo bajo).
+4. Se enciende en el núcleo cuando cumplan E-M4a, E-M4a2, E-M4b, E-M15 y E-M16; las huellas cambian a propósito ese día.
+
+**Cifras que espero (sin medir):** préstamos en años normales 1,5–4 por castro; negativas 20–35 %; E-M4a en años normales 30–50 % menos; E-M4a2 5–15 %; E-M4b a tiempo 75–85 %.
+
+**Pregunta para el director:** ninguna hoy (P1232 se enseña en la demo; la de (b), solo si hace falta tras medir).
