@@ -85,7 +85,7 @@ private:
 };
 
 }  // namespace
-namespace galsim { int talk_criteria(int seeds, int years, const std::string& data_dir, bool check, bool rhythm); }
+namespace galsim { int talk_criteria(int seeds, int years, const std::string& data_dir, bool check, bool rhythm, bool visitors); }
 namespace {
 
 void lead_someone(World& world, const LifeSystem& life) {
@@ -110,6 +110,7 @@ int main(int argc, char** argv) {
     bool text = false;
     bool talk = false;
     bool rhythm = true;
+    bool visitors = true;
     std::string data_dir = GALSIM_DATA_DIR;
     for (int i = 1; i < argc; ++i) {
         if (std::strcmp(argv[i], "--comprobar") == 0) {
@@ -122,6 +123,8 @@ int main(int argc, char** argv) {
             talk = true;
         } else if (std::strcmp(argv[i], "--sin-ritmo") == 0) {
             rhythm = false;  // --charla without P948 and P949 (the before of §12.9)
+        } else if (std::strcmp(argv[i], "--sin-visitas") == 0) {
+            visitors = false;  // --charla without P1175 (the before of VV3)
         } else if (std::strcmp(argv[i], "--semillas") == 0 && i + 1 < argc) {
             seeds = std::atoi(argv[++i]);
         } else if (std::strcmp(argv[i], "--anios") == 0 && i + 1 < argc) {
@@ -129,12 +132,12 @@ int main(int argc, char** argv) {
         } else if (std::strcmp(argv[i], "--datos") == 0 && i + 1 < argc) {
             data_dir = argv[++i];
         } else {
-            std::fprintf(stderr, "Uso: galsim_life_criteria [--semillas N] [--anios N] [--comprobar] [--ayuda] [--texto] [--charla [--sin-ritmo]] [--datos DIR]\n");
+            std::fprintf(stderr, "Uso: galsim_life_criteria [--semillas N] [--anios N] [--comprobar] [--ayuda] [--texto] [--charla [--sin-ritmo] [--sin-visitas]] [--datos DIR]\n");
             return 2;
         }
     }
     if (seeds < 1 || years < 1) return 2;
-    if (talk) return galsim::talk_criteria(seeds, years, data_dir, check, rhythm);  // M2 (conversacion.md §12.5)
+    if (talk) return galsim::talk_criteria(seeds, years, data_dir, check, rhythm, visitors);  // M2 (conversacion.md §12.5)
 
     // ---- R1: El común.
     std::int64_t cut_days = 0;
@@ -308,7 +311,8 @@ int main(int argc, char** argv) {
             std::vector<std::uint8_t> phrases;
             for (const LifeSystem::Approach& a : s.life->today()) {
                 // P1049: the thanks of a visit are the visit itself, not someone who comes up to her (CH6, CH7, CH10).
-                if (a.motive == approach_code::kChat && a.detail == chat_code::kVisitThanks) continue;
+                // P1175: nor the arrival of who comes to her house (CH6, CH7, CH10).
+                if (a.motive == approach_code::kChat && (a.detail == chat_code::kVisitThanks || a.detail == chat_code::kVisitor)) continue;
                 ch6 += std::find(came.begin(), came.end(), a.who) != came.end() ? 1 : 0;
                 came.push_back(a.who);
                 if (a.motive == approach_code::kChat) {

@@ -301,7 +301,15 @@ TalkLoadResult talk_from_json(const json::Value& document, const AgendaData& age
                     {"visita_plan", &r.visit_plan, 3},              {"visita_llegada", &r.visit_arrival, 3},
                     {"visita_donde", &r.visit_where, 10},           {"visita_balde", &r.visit_in_vain, 4},
                     {"gracias_visita", &r.visit_thanks, 5},         {"gracias_luto", &r.mourning_thanks, 0},
-                    {"obra_sin_tarea", &r.work_no_task, 2},         {"motivo_obra", &r.work_why, 4}};
+                    {"obra_sin_tarea", &r.work_no_task, 2},         {"motivo_obra", &r.work_why, 4},
+                    {"alba_en_balde", &r.dawn_in_vain, 6},          {"noche_en_balde", &r.night_in_vain, 2},
+                    {"motivo_balde", &r.vain_why, 3},               {"corte_visita", &r.visit_cut, 2},
+                    {"pista_corte_visita", &r.visit_cut_hint, 1},   {"pista_alba_visita", &r.visit_dawn_hint, 1},
+                    {"visita_rota", &r.visit_broken, 2},            {"respuesta_puerperio", &r.puerperium_answer, 1},
+                    {"coletilla_lactante", &r.baby_tag, 1},         {"cumplido_obra", &r.work_kept, 1},
+                    {"viene_llegada", &r.visitor_arrival, 3},       {"viene_enfermo", &r.visitor_ill, 0},
+                    {"viene_nacimiento", &r.visitor_birth, 0},      {"viene_luto", &r.visitor_mourning, 0},
+                    {"muerte_criatura_parte", &r.child_death, 2}};
         for (const auto& m : more) {
             if (!list(m.key, *m.into)) return fail("ritmo: each list must be an array of non-empty strings");
             if (m.size != 0 && !m.into->empty() && m.into->size() != m.size) {

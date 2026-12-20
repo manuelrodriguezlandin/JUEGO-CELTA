@@ -625,7 +625,7 @@ TEST_CASE("Talk: QA 2 of M2 (Q2-3, Q2-5): her house's facts, visits kept only to
                 if (l.topic == talk_topic::kHarvest && house(l.who) == house(led)) {
                     ++own_harvest;
                     // Q2-3: open only because the bank has «¿Y nosotros? ¿Llegaremos…?» under `de_tu_casa`.
-                    CHECK(s.life->answer_open(l, 1));
+                    CHECK(s.life->answer_open(*s.world, l, 1));
                 }
             }
             // P1046-P1048 (Q2-5 b): every visit kept today was «reunirse» at home in the evening, in the

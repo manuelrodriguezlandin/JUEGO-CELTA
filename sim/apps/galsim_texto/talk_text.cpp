@@ -347,7 +347,7 @@ std::string TextGame::talk_fill(const LifeSystem::TalkLine& line, std::string te
     // QA 1 of M2 (Q3): the gaps no source fills yet. 9a: the child is `about`; where
     // the minder must go is not known, so a plain «al monte». 5a-5c, 7a and 7d have
     // no fact source yet: plain words so a gap never reaches the player.
-    replace_all(text, "{nino}", about != nullptr ? plain_name(f.about) : std::string("el niño"));
+    replace_all(text, "{nino}", about != nullptr ? said_name(f.about) : std::string("el niño"));  // P1172
     replace_all(text, "{a_zona}", "al monte");
     replace_all(text, "{fiesta}", "la fiesta");
     replace_all(text, "Lo de {propuesta}", "Lo que se propone");
@@ -394,6 +394,14 @@ std::string TextGame::talk_answer_words(const LifeSystem::TalkLine& line, std::s
     const TalkAnswer& a = line.fact.with_you ? topic.with_you_answers[answer] : topic.answers[answer];
     const std::string& key = talk.templates[line.tmpl].key;
     const World& w = copy_ != nullptr ? *copy_ : world_;
+    // Q2-3, P1165: an answer not open is not shown (nor taken by the core).
+    if (!life->answer_open(w, line, static_cast<std::uint8_t>(answer + 1))) return {};
+    // P1168: in the puerperium, what would promise going out is «Cuando pueda, iré.» (no promise,
+    // no warning); without the words, not shown (the core takes the default's effect anyway).
+    if (life->outing_answer(w, line, static_cast<std::uint8_t>(answer + 1)) && life->puerperium(w)) {
+        const std::vector<std::string>& soon = talk.rhythm.puerperium_answer;
+        return soon.empty() ? std::string() : soon[0];
+    }
     std::size_t pick = 0;
     const auto holds = [&](std::string_view c) { return life->talk_holds(w, talk_condition_code(c), line); };
     // P951: an offer to her own house is not a promise («Mañana os ayudo» would say one).
@@ -426,7 +434,7 @@ std::string TextGame::talk_answer_words(const LifeSystem::TalkLine& line, std::s
             pick = answer == 1 && (key != "1b" || own) ? 1 : 0;
             if (answer == 0 && own) {
                 // Q2-3: to her own house, only the bank's text for it («¿Llegaremos?»); none, no answer 1.
-                if (!life->answer_open(line, 1)) return {};
+                if (!life->answer_open(w, line, 1)) return {};
                 const std::uint8_t mine = talk_condition_code("de_tu_casa");
                 for (std::size_t i = 0; i < a.texts.size(); ++i) {
                     if (a.texts[i].condition == mine) pick = i;
@@ -504,16 +512,23 @@ std::vector<std::string> TextGame::dawn_lines() const {
             lines.push_back(line);
         }
     }
-    if (r.dawn_promise.size() < 2 || r.dawn_changed.size() < 2 || r.dawn_hint.size() < 2 || life_ == nullptr) return lines;
+    if (life_ == nullptr) return lines;
+    // P1164: the promises of today the dawn closed in vain, with their reason (the work's goes
+    // with work_no_task_lines, P1051).
+    std::array<std::uint8_t, agenda_code::kSlots> vain{};
+    for (const Event& e : w.events().between(today, today)) {
+        if (e.kind == event_kind::kPromise && static_cast<PersonId>(e.subject) == led_ &&
+            ((e.value >> 8) & 0xFF) == promise_state::kInVain && promise_vain_at_dawn(e.value)) {
+            const auto slot = static_cast<std::size_t>((e.value >> 16) & 0xFF);
+            if (slot < agenda_code::kSlots) vain[slot] = promise_vain_why(e.value);
+        }
+    }
     // The promises of today come from the world before today (the copy has closed them).
     for (const LifeSystem::Promise& pr : life_->promises()) {
         if (pr.day != today || pr.slot >= agenda_code::kSlots) continue;
-        const bool moved = changed[pr.slot].has_value();
-        const std::uint8_t task = moved ? *changed[pr.slot] : pr.warned;
-        if (task == agenda_code::kNone || task >= ad.activities.size()) continue;
         const std::size_t k = pr.kind == promise_kind::kMind ? 1 : 0;
         const PersonId head = pr.with != kNobody ? house_head(pr.with) : kNobody;
-        const std::string theirs = head != kNobody ? "los de " + plain_name(head) : std::string("otra casa");
+        const std::string theirs = head != kNobody ? "los de " + said_name(head) : std::string("otra casa");
         const bool known = head != kNobody;  // Iria (§18.2): «a otra casa», not «a casa de los de otra casa»
         const bool other_house = head != kNobody && head != house_head(led_);
         std::string where;
@@ -529,9 +544,25 @@ std::vector<std::string> TextGame::dawn_lines() const {
             case promise_kind::kWood: where = "a llevar leña a " + theirs; break;
             default: where = "donde dijiste"; break;
         }
+        if (const std::uint8_t why = vain[pr.slot]; why != 0) {
+            // P1164: no «Vas…» nor hint: why she cannot (Iria, §19).
+            if (why <= promise_vain::kWound && r.dawn_in_vain.size() == 6) {
+                std::string line = r.dawn_in_vain[(why - 1U) * 2U + k];
+                replace_all(line, "{a_donde}", where);
+                replace_all(line, "{nino}", "la criatura de " + theirs);
+                lines.push_back(tidy_commas(line));
+            }
+            continue;
+        }
+        const bool moved = changed[pr.slot].has_value();
+        const std::uint8_t task = moved ? *changed[pr.slot] : pr.warned;
+        if (task == agenda_code::kNone || task >= ad.activities.size()) continue;
+        if (r.dawn_promise.size() < 2 || r.dawn_changed.size() < 2 || r.dawn_hint.size() < 2) continue;
         const std::string chore = task_or_yours(task, month);
         const Activity& act = ad.activities[task];
-        for (const std::string& text : {(moved ? r.dawn_changed : r.dawn_promise)[k], r.dawn_hint[k]}) {
+        // P1166: the hint of a visit says when she decides (the cut before leaving).
+        const std::string& hint = pr.kind == promise_kind::kVisit && !r.visit_dawn_hint.empty() ? r.visit_dawn_hint[0] : r.dawn_hint[k];
+        for (const std::string& text : {(moved ? r.dawn_changed : r.dawn_promise)[k], hint}) {
             std::string line = text;
             replace_all(line, "{tarea}", chore);
             replace_all(line, "{a_donde}", where);
@@ -606,6 +637,19 @@ std::string TextGame::talk_words(const LifeSystem::TalkLine& line, std::size_t n
             fit.push_back(r);
         }
         if (!fit.empty()) phrase = fit[turn % fit.size()];
+    }
+    // Q3-12 (Iria, §19.2): the death of a child, with the mother first («Ha muerto Reburra, la
+    // pequeña de Albura.»), the father if she is dead; «la hija de» from work_age on.
+    if (line.fact.source == talk_source::kDeath && phrase.find("pequeñ{o|a} de {madre}") != std::string::npos &&
+        rhythm.child_death.size() == 2 && line.fact.about != kNobody && line.fact.about <= w.people().all().size()) {
+        const Person& dead = w.people().all()[line.fact.about - 1];
+        const std::int64_t age = People::age_years(dead, dead.is_dead() ? dead.death_day : w.days_elapsed());
+        const PersonId mother = dead.mother != kNobody && !w.people().all()[dead.mother - 1].is_dead() ? dead.mother : dead.father;
+        if (mother != kNobody) {
+            phrase = rhythm.child_death[age < agenda_->data().params.work_age ? 0 : 1];
+            replace_all(phrase, "{madre}", said_name(mother));
+            replace_all(phrase, "{persona}", plain_name(line.fact.about));
+        }
     }
     std::string said = talk_fill(line, phrase);
     // P949: the evening's news, as heard («Se dice por el castro que… …»); «la fuente» only
@@ -727,7 +771,7 @@ bool TextGame::talk_command(std::span<const std::string_view> rest, std::ostream
     r.target = led_;
     r.params = {static_cast<std::int64_t>(number), static_cast<std::int64_t>(answer + 1), 0, 0};
     const LifeSystem::TalkLine line = talks[number];
-    if (!life->answer_open(line, static_cast<std::uint8_t>(answer + 1))) {
+    if (!life->answer_open(copy_ != nullptr ? *copy_ : world_, line, static_cast<std::uint8_t>(answer + 1))) {
         out << "Esa respuesta no está.\n";  // Q2-3: the core would not take it
         return true;
     }
@@ -775,24 +819,38 @@ void TextGame::show_known(std::ostream& out) const {
         {"chisme_no_obra", "que {c} no quisieron ayudar en una obra"},
         {"chisme_no_encargo", "que {p} dijo que no a un encargo"},
     };
+    // P1174: what is nobody's (the weather, the acorns, the chores) by its topic, without a name.
+    static constexpr std::pair<std::string_view, std::string_view> kNobodys[] = {
+        {"tiempo_lluvia", "lo que se dice del tiempo"}, {"siega_lluvia", "lo que se dice del tiempo"},
+        {"helada", "lo que se dice del tiempo"},        {"verano_seco", "lo que se dice del tiempo"},
+        {"lluvias_largas", "lo que se dice del tiempo"}, {"temporal", "lo que se dice del tiempo"},
+        {"anio_bellota_buena", "lo que se dice de la bellota"}, {"anio_bellota_mala", "lo que se dice de la bellota"},
+        {"faena", "lo que se dice de la faena que viene"},
+    };
     const TalkData& talk = *life->data().talk;
     out << "Lo que sabes:\n";
     if (life->known().empty()) out << "  (nada todavía)\n";
+    // P1174: one entry per fact as it is said (the most recent, if she heard it several times).
+    std::vector<std::pair<std::string, std::string>> lines;  // (what, rest of the line)
     for (const LifeSystem::Known& k : life->known()) {
         if (k.tmpl >= talk.templates.size()) continue;
         const TalkTemplate& t = talk.templates[k.tmpl];
         std::string what = "lo que se cuenta de {p}";
         for (const auto& [id, words] : kWhat)
             if (t.id == id) what = std::string(words);
+        for (const auto& [id, words] : kNobodys)
+            if (t.id == id) what = std::string(words);
         const PersonId head = k.about != kNobody ? house_head(k.about) : kNobody;
         replace_all(what, "{p}", k.about != kNobody ? plain_name(k.about) : std::string("alguien"));
         replace_all(what, "{c}", head != kNobody ? "los de " + plain_name(head) : std::string("una casa"));
-        out << "  - " << upper_first(what) << "; "
-            << (k.grade == 1 ? "te lo contó " + plain_name(k.teller) + ", que lo vio"
-                : k.grade == 2 ? "te lo dijo " + plain_name(k.teller) + ", de oídas"
-                               : "te lo dijo " + plain_name(k.teller))
-            << (options_.details ? " [" + t.key + " " + t.id + "]" : std::string()) << "\n";
+        std::string rest = (k.grade == 1 ? "te lo contó " + plain_name(k.teller) + ", que lo vio"
+                            : k.grade == 2 ? "te lo dijo " + plain_name(k.teller) + ", de oídas"
+                                           : "te lo dijo " + plain_name(k.teller)) +
+                           (options_.details ? " [" + t.key + " " + t.id + "]" : std::string());
+        std::erase_if(lines, [&](const auto& l) { return l.first == what; });
+        lines.emplace_back(what, rest);
     }
+    for (const auto& [what, rest] : lines) out << "  - " << upper_first(what) << "; " << rest << "\n";
     out << "Lo que has prometido:\n";
     // Q2-1: the copy has lived today and closed today's promises; those of today whose slot
     // has not ended yet come from the world before today (life_), the rest from the copy.

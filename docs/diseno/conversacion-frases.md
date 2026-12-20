@@ -1264,6 +1264,76 @@ Las frases de Iria de §15.2–§15.4 (P972, P973, P976) y §17 (P1046–P1051),
 3. «lo que queda pide más oficio»
 4. «hoy no se trabaja en ella»
 
+### Pasadas desde §19 (P1164–P1175, Q3-12; Antía, 19-12-2026)
+
+### `alba_en_balde` · P1164: al alba, lo prometido ya no se puede (orden fijo: calentura ir, calentura cuidar, en cama ir, en cama cuidar, herida ir, herida cuidar)
+Sustituye al aviso y a la pista del alba (no hay «Vas…» ni «hacer»). La obra sin tarea sigue con `obra_sin_tarea` 1 (P1051).
+1. «Con esta calentura no vas a ir {a_donde}.»
+2. «Con esta calentura no te puedes quedar con {nino}.»
+3. «No te tienes en pie: hoy no vas a ir {a_donde}.»
+4. «No te tienes en pie: hoy no te puedes quedar con {nino}.»
+5. «Con la herida que tienes, hoy no vas a ir {a_donde}.»
+6. «Con la herida que tienes, hoy no te puedes quedar con {nino}.»
+
+### `noche_en_balde` · P1164: se tuerce después del alba (orden fijo: ir, cuidar)
+1. «No has podido ir {a_donde}: {motivo_balde}.»
+2. «No has podido quedarte con {nino}: {motivo_balde}.»
+
+### `motivo_balde` · `{motivo_balde}` (orden fijo: calentura, en cama, herida; la obra usa `motivo_obra`)
+1. «te ha subido la calentura»
+2. «has tenido que meterte en cama»
+3. «la herida no te ha dejado»
+
+### `corte_visita` · P1166: el corte al empezar la velada, antes de salir (orden fijo: 1 a ver a alguien, 2 a la casa)
+1. «Ya es la velada: toca ir a casa de {los_de}, a ver a {persona}.»
+2. «Ya es la velada: toca ir a casa de {los_de}.»
+
+### `pista_corte_visita` · P1166: debajo del corte, en gris
+1. «(Para quedarte en casa: hacer {orden}.)»
+
+### `pista_alba_visita` · P1166: la pista del alba de una visita (sustituye a `pista_alba` 1 solo para las visitas)
+1. «(Irás en la velada. Antes de salir se para el tiempo, por si prefieres quedarte.)»
+
+### `visita_rota` · P1167: por la noche, la visita que no hiciste (orden fijo: 1 a ver a alguien, 2 a la casa)
+1. «Le dijiste a {persona} que irías, y no has ido.»
+2. «Les dijiste a {los_de} que irías, y no has ido.»
+
+### `respuesta_puerperio` · P1168: lo que dice la madre en el puerperio en vez de prometer salir (sin compromiso)
+1. «Cuando pueda, iré.»
+
+### `coletilla_lactante` · P1168: tras «Estás en casa de {los_de}, con …» (P1047), cuando va con su lactante
+1. «, con {nino} en brazos»
+
+### `cumplido_obra` · P1171: has cumplido la ayuda en la obra de otra casa (sustituye a `cumplido` para la obra)
+1. «Has echado una mano en la obra de {los_de}, como dijiste.»
+
+### `viene_llegada` · P1175: llega la visita a tu casa (orden fijo: enfermo, nacimiento, luto)
+`{otra_persona}` es quien está en cama; en el nacimiento no se dice el nombre ni el sexo de la criatura (lo dice la noticia del parto).
+1. «Viene {persona}, de {casa}, a ver a {otra_persona}.»
+2. «Viene {persona}, de {casa}, a ver a la criatura.»
+3. «Viene {persona}, de {casa}, a estar con vosotros.»
+
+### `viene_enfermo` · P1175: la línea de compañía de quien viene a ver a alguien en cama (la dice quien viene)
+1. «¿Cómo sigue {otra_persona}?»
+2. «Venía a ver cómo está {otra_persona}.»
+3. «Que se ponga bien pronto.»
+4. «Me quedo un rato, si no molesto.»
+
+### `viene_nacimiento` · P1175: la línea de quien viene por un nacimiento
+1. «Venía a ver a la criatura.»
+2. «Que crezca fuerte.»
+3. «Que sea para bien.»
+
+### `viene_luto` · P1175: la línea de quien viene a una casa de luto (sin nombrar al muerto ni el rito, como P1049)
+1. «Vengo a estar un rato con vosotros.»
+2. «Lo siento mucho.»
+3. «No hace falta decir nada.»
+
+### `muerte_criatura_parte` · Q3-12: la noticia de la muerte de un menor de 14 (orden fijo: 1 menor de `work_age`, 2 mayor)
+`{madre}` es la madre si vive; si no, el padre con `{o|a}` de la concordancia («el pequeño de Vecius»).
+1. «Ha muerto {persona}, {el|la} pequeñ{o|a} de {madre}.»
+2. «Ha muerto {persona}, {el|la} hij{o|a} de {madre}.»
+
 ## 15. Tras la QA 2 de M2 (`conversacion.md` §12.13; Iria, 19-12-2026)
 
 Las respuestas de P971, P973 y Q2-3 van en su tema (1, 2, 3 y 4, «Respuestas del jugador»); las plantillas 4d, 4e y 4f ganan la marca `de_la_casa` y textos «ajena», y 2a dos textos sin detalle de testigo. Aquí va lo que no es de una plantilla. **Nada de esta sección lo lee aún el generador:** cuando Antía lo programe, pasa a §14 (claves nuevas en `RHYTHM_KEYS`) o al script.
@@ -1470,73 +1540,7 @@ Nunca «la croa»: es palabra de arqueólogo (§12.14).
 
 Frases para Antía con el formato de §14: cuando las programe, las pasa a §14 y añade cada clave a `RHYTHM_KEYS` (y a `RHYTHM_FIXED` si dice «orden fijo»); aquí el generador no las lee, para que no falle con claves que aún no conoce. Son voz del juego salvo donde se dice quién habla. Mismas reglas de §0. Huecos ya existentes: `{a_donde}`, `{nino}`, `{orden}`, `{persona}`, `{otra_persona}`, `{los_de}`, `{casa}`, `{motivo_obra}`; nuevo: `{motivo_balde}` (abajo).
 
-### `alba_en_balde` · P1164: al alba, lo prometido ya no se puede (orden fijo: calentura ir, calentura cuidar, en cama ir, en cama cuidar, herida ir, herida cuidar)
-Sustituye al aviso y a la pista del alba (no hay «Vas…» ni «hacer»). La obra sin tarea sigue con `obra_sin_tarea` 1 (P1051).
-1. «Con esta calentura no vas a ir {a_donde}.»
-2. «Con esta calentura no te puedes quedar con {nino}.»
-3. «No te tienes en pie: hoy no vas a ir {a_donde}.»
-4. «No te tienes en pie: hoy no te puedes quedar con {nino}.»
-5. «Con la herida que tienes, hoy no vas a ir {a_donde}.»
-6. «Con la herida que tienes, hoy no te puedes quedar con {nino}.»
-
-### `noche_en_balde` · P1164: se tuerce después del alba (orden fijo: ir, cuidar)
-1. «No has podido ir {a_donde}: {motivo_balde}.»
-2. «No has podido quedarte con {nino}: {motivo_balde}.»
-
-### `motivo_balde` · `{motivo_balde}` (orden fijo: calentura, en cama, herida; la obra usa `motivo_obra`)
-1. «te ha subido la calentura»
-2. «has tenido que meterte en cama»
-3. «la herida no te ha dejado»
-
-### `corte_visita` · P1166: el corte al empezar la velada, antes de salir (orden fijo: 1 a ver a alguien, 2 a la casa)
-1. «Ya es la velada: toca ir a casa de {los_de}, a ver a {persona}.»
-2. «Ya es la velada: toca ir a casa de {los_de}.»
-
-### `pista_corte_visita` · P1166: debajo del corte, en gris
-1. «(Para quedarte en casa: hacer {orden}.)»
-
-### `pista_alba_visita` · P1166: la pista del alba de una visita (sustituye a `pista_alba` 1 solo para las visitas)
-1. «(Irás en la velada. Antes de salir se para el tiempo, por si prefieres quedarte.)»
-
-### `visita_rota` · P1167: por la noche, la visita que no hiciste (orden fijo: 1 a ver a alguien, 2 a la casa)
-1. «Le dijiste a {persona} que irías, y no has ido.»
-2. «Les dijiste a {los_de} que irías, y no has ido.»
-
-### `respuesta_puerperio` · P1168: lo que dice la madre en el puerperio en vez de prometer salir (sin compromiso)
-1. «Cuando pueda, iré.»
-
-### `coletilla_lactante` · P1168: tras «Estás en casa de {los_de}, con …» (P1047), cuando va con su lactante
-1. «, con {nino} en brazos»
-
-### `cumplido_obra` · P1171: has cumplido la ayuda en la obra de otra casa (sustituye a `cumplido` para la obra)
-1. «Has echado una mano en la obra de {los_de}, como dijiste.»
-
-### `viene_llegada` · P1175: llega la visita a tu casa (orden fijo: enfermo, nacimiento, luto)
-`{otra_persona}` es quien está en cama; en el nacimiento no se dice el nombre ni el sexo de la criatura (lo dice la noticia del parto).
-1. «Viene {persona}, de {casa}, a ver a {otra_persona}.»
-2. «Viene {persona}, de {casa}, a ver a la criatura.»
-3. «Viene {persona}, de {casa}, a estar con vosotros.»
-
-### `viene_enfermo` · P1175: la línea de compañía de quien viene a ver a alguien en cama (la dice quien viene)
-1. «¿Cómo sigue {otra_persona}?»
-2. «Venía a ver cómo está {otra_persona}.»
-3. «Que se ponga bien pronto.»
-4. «Me quedo un rato, si no molesto.»
-
-### `viene_nacimiento` · P1175: la línea de quien viene por un nacimiento
-1. «Venía a ver a la criatura.»
-2. «Que crezca fuerte.»
-3. «Que sea para bien.»
-
-### `viene_luto` · P1175: la línea de quien viene a una casa de luto (sin nombrar al muerto ni el rito, como P1049)
-1. «Vengo a estar un rato con vosotros.»
-2. «Lo siento mucho.»
-3. «No hace falta decir nada.»
-
-### `muerte_criatura_parte` · Q3-12: la noticia de la muerte de un menor de 14 (orden fijo: 1 menor de `work_age`, 2 mayor)
-`{madre}` es la madre si vive; si no, el padre con `{o|a}` de la concordancia («el pequeño de Vecius»).
-1. «Ha muerto {persona}, {el|la} pequeñ{o|a} de {madre}.»
-2. «Ha muerto {persona}, {el|la} hij{o|a} de {madre}.»
+*(Las 15 claves de arriba se pasaron a §14 el 19-12-2026, rama `claude/vida-qa3-m2b`; Antía.)*
 
 ### 19.1 La consulta de P1168: el puerperio y la madre con un lactante
 

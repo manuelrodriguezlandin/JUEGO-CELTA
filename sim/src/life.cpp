@@ -74,6 +74,10 @@ constexpr ParamSlot kLifeParameters[] = {
     {"charla_dias_misma_persona", "dias", &LP::chat_same_person_days, nullptr, -1, Fixed::lit(0), Fixed::lit(30)},
     {"charlas_casa_dia", "charlas", &LP::house_chats_day, nullptr, -1, Fixed::lit(0), Fixed::lit(3)},
     {"comida_dias_misma_casa", "dias", &LP::food_same_house_days, nullptr, -1, Fixed::lit(0), Fixed::lit(120)},
+    {"visita_viene_prob", "probabilidad", nullptr, &LP::visitor_chance, -1, Fixed::lit(0), Fixed::lit(1)},
+    {"visita_viene_semana_max", "visitas", &LP::visitor_week_max, nullptr, -1, Fixed::lit(0), Fixed::lit(7)},
+    {"visita_viene_confianza", "confianza", &LP::visitor_trust, nullptr, -1, Fixed::lit(0), Fixed::lit(100)},
+    {"visita_viene_dias_nacimiento", "dias", &LP::visitor_birth_days, nullptr, -1, Fixed::lit(0), Fixed::lit(60)},
 };
 constexpr std::string_view kHelpList = "ayuda_actividades";
 
@@ -313,6 +317,7 @@ void LifeSystem::take_outlook(const World& world, std::int64_t for_day) {
     const NeedsSystem::PersonNeeds* n = needs_ != nullptr ? needs_->person(led_) : nullptr;
     if (n != nullptr) {
         outlook_.ill = n->health == needs_code::kFever || n->health == needs_code::kChest;
+        outlook_.chest = n->health == needs_code::kChest;
         outlook_.worn_out = n->evening_level < needs_->data().params.level_very;
     }
     const std::span<const Event> events = world.events().events();
@@ -353,11 +358,83 @@ void LifeSystem::take_outlook(const World& world, std::int64_t for_day) {
     }
 }
 
+// P1175: the visit that comes to her house this evening. Only with a fact of her house in force
+// (news_), her evening at home (no visit promised, not out nor at the assembly) and fewer than
+// visita_viene_semana_max in 7 days; then with visita_viene_prob (LIFE stream, purpose 32).
+// Who: 14 or more, of another house, not in bed, spending the evening at home resting or
+// meeting, whose house did not come for that fact; kin of her house (kinship, generations summed
+// <= 4; the nearest first) or, without kin, with the trust of their house >= visita_viene_confianza.
+void LifeSystem::draw_visitor(World& world, const SlotPlan* evening, std::int32_t visitors_week) {
+    constexpr std::uint64_t kVisitorPurpose = 32;
+    constexpr std::int32_t kMinAge = 14;
+    constexpr std::int32_t kMaxKin = 4;
+    const std::int64_t today = world.days_elapsed();
+    const LifeParams& p = data_.params;
+    if (!visitors_on_ || news_.empty() || evening == nullptr || evening->place != agenda_code::kHome || visit_.went || visitors_week >= p.visitor_week_max) {
+        return;
+    }
+    if (const Promise* pr = promise_in(today, agenda_code::kEvening); pr != nullptr && pr->kind == promise_kind::kVisit) return;
+    HouseNews* fact = nullptr;
+    for (HouseNews& n : news_) {
+        if (n.day <= today && n.until >= today && fact == nullptr) fact = &n;
+    }
+    if (fact == nullptr) return;
+    Rng rng = world.stream(stream_key(kVisitorPurpose, led_, today));
+    if (!rng.chance(p.visitor_chance)) return;
+    const std::span<const Person> all = world.people().all();
+    const PersonId house = agenda_->household_of(led_);
+    std::vector<PersonId> members;
+    std::vector<PersonId> candidates;
+    for (const PersonId id : world.people().living()) {
+        if (all[id - 1].home != castro_) continue;
+        const PersonId theirs = agenda_->household_of(id);
+        if (id == led_ || (house != kNobody && theirs == house)) {
+            members.push_back(id);
+            continue;
+        }
+        if (People::age_years(all[id - 1], today) < kMinAge || (needs_ != nullptr && needs_->bedridden(id))) continue;
+        const SlotPlan* plan = agenda_->plan(id, agenda_code::kEvening);
+        if (plan == nullptr || plan->place != agenda_code::kHome || (plan->activity != act_meet_ && plan->activity != agenda_code::kRest)) continue;
+        if (std::find(fact->came.begin(), fact->came.end(), theirs) != fact->came.end()) continue;
+        candidates.push_back(id);
+    }
+    if (candidates.empty()) return;
+    std::vector<Ancestry> ours;
+    ours.reserve(members.size());
+    for (const PersonId m : members) ours.emplace_back(world.people(), m, std::min(kMaxKin, Ancestry::kMaxDepth));
+    std::int32_t best = kMaxKin + 1;
+    std::vector<PersonId> nearest;
+    std::vector<PersonId> trusted;
+    for (const PersonId id : candidates) {
+        const Ancestry theirs(world.people(), id, std::min(kMaxKin, Ancestry::kMaxDepth));
+        std::int32_t gens = kMaxKin + 1;
+        for (const Ancestry& a : ours) {
+            if (const std::optional<Kinship> k = kinship(a, theirs); k) gens = std::min<std::int32_t>(gens, k->up_a + k->up_b);
+        }
+        if (gens <= kMaxKin) {
+            if (gens < best) {
+                best = gens;
+                nearest.clear();
+            }
+            if (gens == best) nearest.push_back(id);
+            continue;
+        }
+        const std::optional<std::int32_t> tr = assembly_ != nullptr ? assembly_->trust_of(id) : std::nullopt;
+        if (tr.value_or(50) + talk_trust(id) >= p.visitor_trust) trusted.push_back(id);
+    }
+    const std::vector<PersonId>& from = !nearest.empty() ? nearest : trusted;
+    if (from.empty()) return;
+    const PersonId who = from[static_cast<std::size_t>(rng.uniform_int(0, static_cast<std::int64_t>(from.size()) - 1))];
+    fact->came.push_back(agenda_->household_of(who));
+    visitor_ = Visitor{today, who, fact->why, fact->about};
+}
+
 void LifeSystem::draw_approaches(World& world) {
     const std::int64_t today = world.days_elapsed();
     today_.clear();
     today_day_ = today;
     visit_ = VisitDay{};
+    visitor_ = Visitor{};
     if (agenda_ == nullptr || !agenda_->enabled() || agenda_->planned_day() != today || !can_lead(world, led_)) return;
     const LifeParams& p = data_.params;
     const std::span<const Person> all = world.people().all();
@@ -393,6 +470,7 @@ void LifeSystem::draw_approaches(World& world) {
     std::vector<PersonId> recent_chatters;   // P585
     std::vector<std::uint8_t> phrases_used;  // P588: yesterday's chat phrases (and today's, as they come)
     std::int32_t helps_week = 0;
+    std::int32_t visitors_week = 0;  // P1175
     std::uint8_t last_how = 0;  // the worst "¿cómo estás?" within como_esta_rearme days
     // P952: who she kept a promise with in the last 7 days and has not thanked her yet
     // (kPromise kept, and the thanks are chats with kThanks, in the same pass). Whether
@@ -412,6 +490,7 @@ void LifeSystem::draw_approaches(World& world) {
         if (motive == approach_code::kChat && approach_code::detail_of(e.value) == chat_code::kThanks) {
             std::erase(owed, static_cast<PersonId>(e.subject));
         }
+        if (motive == approach_code::kChat && approach_code::detail_of(e.value) == chat_code::kVisitor && e.day > today - 7) ++visitors_week;
         if (motive == approach_code::kHelp) {
             if (e.day > today - p.help_same_person_days) recent_helpers.push_back(static_cast<PersonId>(e.subject));
             if (e.day > today - 7) ++helps_week;
@@ -620,6 +699,15 @@ void LifeSystem::draw_approaches(World& world) {
         today_.push_back(Approach{visit_.host, approach_code::kChat, static_cast<std::uint8_t>(agenda_code::kEvening), false,
                                   chat_code::kVisitThanks});
     }
+    // P1175: someone of another house comes to her house this evening (the arrival and a company
+    // line, neither cuts nor asks); the evening's chat is theirs.
+    if (talk_enabled()) {
+        draw_visitor(world, start[agenda_code::kEvening] ? &*start[agenda_code::kEvening] : nullptr, visitors_week);
+        if (visitor_.who != kNobody) {
+            today_.push_back(Approach{visitor_.who, approach_code::kChat, static_cast<std::uint8_t>(agenda_code::kEvening), false,
+                                      chat_code::kVisitor});
+        }
+    }
     // Chats, slot by slot: someone at the same place as she really is (at
     // home, only the house). Nobody who came up to her today already or chatted
     // within charla_dias_misma_persona days (P585), and from her own house at
@@ -629,11 +717,24 @@ void LifeSystem::draw_approaches(World& world) {
     for (std::size_t slot = 0; slot < agenda_code::kSlots && count < p.max_per_day; ++slot) {
         if (taken[slot]) continue;
         Rng rng = world.stream(stream_key(16 + slot, led_, today));
-        if (!rng.chance(p.chance[approach_code::kChat])) continue;
+        if (!rng.chance(p.chance[approach_code::kChat]) && !(slot == agenda_code::kEvening && visitor_.who != kNobody)) continue;
         if (!start[slot]) continue;
         const SlotPlan* mine = &*start[slot];
         std::vector<PersonId> who;
         const bool visiting = slot == agenda_code::kEvening && away_evening;
+        const bool visited = slot == agenda_code::kEvening && visitor_.who != kNobody;  // P1175
+        if (visited) {
+            // P1175: the chat of that evening comes from who came (the usual draw, no forced matter).
+            if (talk_enabled()) {
+                Rng trng = world.stream(talk_stream_key(1 + slot, led_, today));
+                bool topic = false;
+                PersonId chosen = kNobody;
+                const std::array<PersonId, 1> guest{visitor_.who};
+                draw_talk(world, slot, guest, trng, topic, chosen);
+                if (topic) add(approach_code::kChat, chosen, slot, chat_code::kTopic);
+            }
+            continue;
+        }
         if (visiting) {
             who = visit_.there;  // P1049: the chats of that evening come from the visited house
         } else if (mine->place == agenda_code::kHome) {
@@ -740,7 +841,7 @@ void LifeSystem::draw_approaches(World& world) {
     };
     for (Approach& a : today_) {
         if (a.motive == approach_code::kHowAreYou) a.cuts = !body_cut;
-        if (a.motive != approach_code::kChat || a.detail == chat_code::kVisitThanks) continue;
+        if (a.motive != approach_code::kChat || a.detail == chat_code::kVisitThanks || a.detail == chat_code::kVisitor) continue;
         if (talk_enabled()) {
             // M2 (§6): the first chats with a topic from outside her house cut; after
             // them, only the grave ones; a chat without topic never.
@@ -781,7 +882,9 @@ void LifeSystem::draw_approaches(World& world) {
     }
     // P949: a day with nothing to decide so far ends with the evening's news.
     // P1049: not on the day of a visit (she is not at home).
-    if (evening_on_ && talk_enabled() && start[agenda_code::kEvening] && !visit_.went && !day_has_something(world, body_cut)) {
+    // P1175: nor when someone came to see her (their chat takes its place).
+    if (evening_on_ && talk_enabled() && start[agenda_code::kEvening] && !visit_.went && visitor_.who == kNobody &&
+        !day_has_something(world, body_cut)) {
         draw_evening(world, *start[agenda_code::kEvening], housemates);
     }
     for (const Approach& a : today_) {
@@ -1014,6 +1117,14 @@ std::uint64_t LifeSystem::state_hash() const noexcept {
     for (const Gossip& g : gossip_) {
         h = hash_mix(hash_mix(hash_mix(h, static_cast<std::uint64_t>(g.day)), std::uint64_t{g.about}), static_cast<std::uint64_t>(g.value));
     }
+    if (outlook_.chest) h = hash_mix(h, std::uint64_t{0xC4E57});  // P1164
+    for (const HouseNews& n : news_) {  // P1175
+        for (const std::uint64_t v : {static_cast<std::uint64_t>(n.day), static_cast<std::uint64_t>(n.until), std::uint64_t{n.why},
+                                      std::uint64_t{n.about}, std::uint64_t{n.came.size()}}) {
+            h = hash_mix(h, v);
+        }
+        for (const PersonId c : n.came) h = hash_mix(h, c);
+    }
     return h;
 }
 
@@ -1039,7 +1150,8 @@ void LifeSystem::save(Writer& out) const {
         out.u8(r.place);
         out.i64(r.since);
     }
-    out.u8(static_cast<std::uint8_t>((outlook_.ill ? 1U : 0U) | (outlook_.recent ? 2U : 0U) | (outlook_.worn_out ? 4U : 0U)));
+    out.u8(static_cast<std::uint8_t>((outlook_.ill ? 1U : 0U) | (outlook_.recent ? 2U : 0U) | (outlook_.worn_out ? 4U : 0U) |
+                                     (outlook_.chest ? 8U : 0U)));
     out.u32(outlook_.house);
     out.u32(static_cast<std::uint32_t>(outlook_.bedridden.size()));
     for (const PersonId id : outlook_.bedridden) out.u32(id);
@@ -1047,8 +1159,10 @@ void LifeSystem::save(Writer& out) const {
     out.u32(community_last_);  // P594; a block of before ends above
     // M2 (conversacion.md §12.3): only if there is something, so an M1 block stays as it was.
     const bool any_trust = std::any_of(trust_.begin(), trust_.end(), [](std::int32_t t) { return t != 0; });
+    // P1175: the news of her house, last and only if any (all the sections before are written then).
+    const bool news = !news_.empty();
     if (facts_.empty() && known_.empty() && promises_.empty() && said_.empty() && !any_trust && gossip_.empty() &&
-        witnesses_.empty()) {
+        witnesses_.empty() && !news) {
         return;
     }
     out.u64(data_.talk ? data_.talk->fingerprint : 0);
@@ -1102,14 +1216,14 @@ void LifeSystem::save(Writer& out) const {
     });
     // P971: who told her, last and only if any.
     const bool told = std::any_of(promises_.begin(), promises_.end(), [](const Promise& pr) { return pr.told != kNobody; });
-    if (gossip_.empty() && witnesses_.empty() && !warned && !visits && !told) return;
+    if (gossip_.empty() && witnesses_.empty() && !warned && !visits && !told && !news) return;
     out.u32(static_cast<std::uint32_t>(gossip_.size()));
     for (const Gossip& g : gossip_) {
         out.i64(g.day);
         out.u32(g.about);
         out.i64(g.value);
     }
-    if (witnesses_.empty() && !warned && !visits && !told) return;
+    if (witnesses_.empty() && !warned && !visits && !told && !news) return;
     out.u32(static_cast<std::uint32_t>(promises_.size()));
     for (const Promise& pr : promises_) out.u8(pr.warned);
     out.u32(static_cast<std::uint32_t>(witnesses_.size()));
@@ -1118,15 +1232,25 @@ void LifeSystem::save(Writer& out) const {
         out.u64(x.key);
         out.u32(x.person);
     }
-    if (!visits && !told) return;
+    if (!visits && !told && !news) return;
     out.u32(static_cast<std::uint32_t>(promises_.size()));
     for (const Promise& pr : promises_) {
         out.u32(pr.visit);
         out.u8(pr.visit_words);
     }
-    if (!told) return;
+    if (!told && !news) return;
     out.u32(static_cast<std::uint32_t>(promises_.size()));
     for (const Promise& pr : promises_) out.u32(pr.told);
+    if (!news) return;
+    out.u32(static_cast<std::uint32_t>(news_.size()));
+    for (const HouseNews& n : news_) {
+        out.i64(n.day);
+        out.i64(n.until);
+        out.u8(n.why);
+        out.u32(n.about);
+        out.u32(static_cast<std::uint32_t>(n.came.size()));
+        for (const PersonId c : n.came) out.u32(c);
+    }
 }
 
 bool LifeSystem::load(Reader& in) {
@@ -1138,6 +1262,8 @@ bool LifeSystem::load(Reader& in) {
     answers_day_ = -1;
     food_answer_ = 0;
     visit_ = VisitDay{};
+    visitor_ = Visitor{};
+    news_.clear();
     facts_.clear();
     known_.clear();
     promises_.clear();
@@ -1172,9 +1298,10 @@ bool LifeSystem::load(Reader& in) {
     outlook.ill = (flags & 1U) != 0;
     outlook.recent = (flags & 2U) != 0;
     outlook.worn_out = (flags & 4U) != 0;
+    outlook.chest = (flags & 8U) != 0;
     outlook.house = in.u32();
     const std::uint32_t count = in.u32();
-    if (!in.ok() || mode != play_mode::kLife || castro == kNoSettlement || flags > 7 || count > 4096 ||
+    if (!in.ok() || mode != play_mode::kLife || castro == kNoSettlement || flags > 15 || count > 4096 ||
         count * 4ULL > in.remaining()) {
         return false;
     }
@@ -1298,6 +1425,22 @@ bool LifeSystem::load(Reader& in) {
             n = in.u32();
             if (!in.ok() || n != promises_.size() || n * 4ULL > in.remaining()) return false;
             for (Promise& pr : promises_) pr.told = in.u32();  // checked where it is read
+        }
+        if (in.ok() && !in.at_end()) {
+            // P1175: the news of her house and the houses that came.
+            n = in.u32();
+            if (!count_ok(n, 64, 8 + 8 + 1 + 4 + 4)) return false;
+            for (std::uint32_t i = 0; i < n; ++i) {
+                HouseNews h;
+                h.day = in.i64();
+                h.until = in.i64();
+                h.why = in.u8();
+                h.about = in.u32();
+                const std::uint32_t came = in.u32();
+                if (!count_ok(came, 256, 4) || h.why == 0 || h.why > 3) return false;
+                for (std::uint32_t c = 0; c < came; ++c) h.came.push_back(in.u32());
+                news_.push_back(std::move(h));
+            }
         }
         if (!in.ok() || !in.at_end()) return false;
     }

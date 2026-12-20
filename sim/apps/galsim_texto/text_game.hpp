@@ -110,7 +110,8 @@ public:
 
     static constexpr std::uint32_t kSaveMagic = 0x54585447U;  // "GTXT"
     // 2: the led person, the slot being lived and the decisions of the day (B1, P390).
-    static constexpr std::uint32_t kSaveVersion = 2;
+    // 3: whether she is at the cut before leaving for a visit (P1166).
+    static constexpr std::uint32_t kSaveVersion = 3;
     static constexpr std::uint32_t kOldestSaveVersion = 1;
 
     const World& world() const noexcept { return world_; }
@@ -482,6 +483,11 @@ private:
     std::string visit_thanks_words(const LifeSystem::Approach& a) const;
     std::string visit_state_words() const;  // --pruebas
     std::vector<std::string> work_no_task_lines() const;
+    // QA 3 of M2 (§12.16): P1166, the cut before leaving for a visit (and its hint); P1164, P1167,
+    // P1171, the lines of the night of a promise; P1175, the visit that comes to her house.
+    std::vector<std::string> visit_leaving_lines() const;
+    std::string promise_night_line(const Event& e) const;
+    std::vector<std::string> visitor_lines() const;
     std::string food_answers_words() const;
     bool food_answer_command(std::size_t answer, std::ostream& out);
     // P971: the answers of a chat by who speaks; P975: «(dejarás …)» only in the list.
@@ -526,6 +532,9 @@ private:
     // The person mode: the led person, the slot lived, the decisions of the day.
     PersonId led_ = kNobody;
     std::size_t slot_ = 0;
+    // P1166: at the start of the evening of a visit, before leaving (the cut says where she goes;
+    // the arrival comes with «seguir»; changing the slot then means she never left).
+    bool visit_leaving_ = false;
     std::vector<OrderRequest> decisions_;
     bool watched_last_night_ = false;  // the led person stayed awake last night (not saved: only words)
     // The copy of the day (§11 c): a world with the same systems, loaded from
