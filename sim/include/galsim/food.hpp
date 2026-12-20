@@ -854,6 +854,16 @@ public:
     // switch it on; not state, a front end switches it on again after loading).
     std::span<const Debt> debts() const noexcept { return debts_; }
     void set_lending(bool on) noexcept { lending_ = on; }
+    // Derived counters for the criteria (P1232, P1236; never saved): requests
+    // where some kin had something above its line, those that got something,
+    // the said-no, and the houses whose kin had nothing («nadie de los suyos tenía»).
+    struct LendingStats {
+        std::int64_t requests = 0;
+        std::int64_t served = 0;
+        std::int64_t said_no = 0;
+        std::int64_t none_could = 0;
+    };
+    const LendingStats& lending_stats() const noexcept { return lending_stats_; }
     bool lending() const noexcept { return lending_; }
     // The larder's data (lo justo and el margen of E1 for the help: the
     // donor knows its own exactly; may be null: 14 days and 25 %).
@@ -976,6 +986,7 @@ private:
     std::vector<Debt> debts_;          // E2c-2: in id order (state, section 4 of the block)
     std::vector<RepaidBond> repaid_;   // E2c-2: loans paid back (state, section 4)
     std::uint32_t next_debt_ = 1;
+    LendingStats lending_stats_{};
     bool lending_ = false;             // not state: off until the criteria pass (E2c-2, ADR 0079)
     const LarderData* larder_ = nullptr;
     mutable std::vector<std::pair<Fixed, Fixed>> forecast_points_;  // scratch of forecast_range

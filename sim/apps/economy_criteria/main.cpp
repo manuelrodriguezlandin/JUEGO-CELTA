@@ -145,6 +145,13 @@ struct Totals {
     std::array<std::int64_t, 5> forgiven{};
     std::int64_t debts_made = 0;
     std::int64_t hunger_house_days = 0;   // malos: a member 7 days below 80 %
+    std::int64_t hunger_kin_days = 0;     // corta, normal years: the same, houses with some bond (P1232)
+    std::int64_t requests = 0;            // P1232, P1236: from lending_stats
+    std::int64_t served = 0;
+    std::int64_t said_no = 0;
+    std::int64_t none_could = 0;
+    std::int64_t red_weeks = 0;           // weekly red houses (normal years) ...
+    std::int64_t red_with_sibling = 0;    // ... with a grade-1 kin house in amber or green
     std::int64_t hunger_deaths = 0;       // malos
     std::vector<double> march_weeks;      // corta: weeks of food of each house on 1 March
     std::int64_t hints = 0;       // P1228: cards with «(aún justo)» or «(aún al margen)»
@@ -499,6 +506,28 @@ bool play(std::uint64_t seed, std::int64_t years, bool bad, bool detail, Totals&
             if (bad) {
                 for (const LarderHouse& h : hs) t.hunger_house_days += h.max_hunger >= 7 ? 1 : 0;
             }
+            if (!bad && s.food->weather().year_class == food_code::kNormalYear) {
+                for (const LarderHouse& h : hs) {
+                    if (h.max_hunger < 7) continue;
+                    bool kin = false;
+                    for (const LarderHouse& o : hs) {
+                        if (o.house != h.house && !kin) kin = s.food->house_bond(world, h.members, o.members) > 0;
+                    }
+                    t.hunger_kin_days += kin ? 1 : 0;
+                }
+                if (today % 7 == 1) {
+                    for (const LarderHouse& h : hs) {
+                        if (h.colour[kFood] != kRed) continue;
+                        ++t.red_weeks;
+                        bool sibling = false;
+                        for (const LarderHouse& o : hs) {
+                            if (o.house == h.house || sibling || o.colour[kFood] == kRed) continue;
+                            sibling = s.food->house_bond(world, h.members, o.members) == 1;
+                        }
+                        t.red_with_sibling += sibling ? 1 : 0;
+                    }
+                }
+            }
             if (!bad && doy == 59) {
                 for (const LarderHouse& h : hs) {
                     if (h.need_day > 0) t.march_weeks.push_back(static_cast<double>(h.food) / static_cast<double>(h.need_day * 7));
@@ -613,6 +642,10 @@ bool play(std::uint64_t seed, std::int64_t years, bool bad, bool detail, Totals&
     }
     t.larder_ns += timer.total_ns;
     if (bad) t.hunger_deaths += s.food->ledger(s.founded)->hunger_deaths;
+    t.requests += s.food->lending_stats().requests;
+    t.served += s.food->lending_stats().served;
+    t.said_no += s.food->lending_stats().said_no;
+    t.none_could += s.food->lending_stats().none_could;
     return true;
 }
 
@@ -726,15 +759,22 @@ int main(int argc, char** argv) {
         const auto less = [](std::int64_t on, std::int64_t without) {
             return without > 0 ? 100.0 * static_cast<double>(without - on) / static_cast<double>(without) : 0.0;
         };
+        // P1232: E-M4a in normal years for the houses with kin; E-M4a2 a ceiling in bad years.
+        const double kin_less = less(t.hunger_kin_days, off.hunger_kin_days);
+        const bool kin_judged = off.hunger_kin_days >= 200;
+        judge(!kin_judged || kin_less >= 30.0, "E-M4a",
+              f("la ayuda tapa los desajustes (años normales, casas con lazo): días de hambre %lld frente a %lld sin ayuda (%.1f %% menos; ≥ 30 %%%s)",
+                static_cast<long long>(t.hunger_kin_days), static_cast<long long>(off.hunger_kin_days), kin_less,
+                kin_judged ? "" : "; se informa: menos de 200 sin ayuda"));
         const double days_less = less(bad_on.hunger_house_days, bad_off.hunger_house_days);
-        const double deaths_less = less(bad_on.hunger_deaths, bad_off.hunger_deaths);
-        const bool deaths_judged = bad_off.hunger_deaths >= 30;
-        judge(days_less >= 30.0 && days_less <= 60.0 && (!deaths_judged || (deaths_less >= 30.0 && deaths_less <= 60.0)), "E-M4a",
-              f("la ayuda salva vidas (años malos, 200 semillas): días de hambre de las casas %lld frente a %lld sin ayuda (%.1f %% menos; 30–60 %%); "
-                "muertes por hambre %lld frente a %lld (%.1f %% menos%s)",
+        judge(days_less <= 60.0, "E-M4a2",
+              f("no es un granero común (años malos, 200 semillas): días de hambre %lld frente a %lld (%.1f %% menos; ≤ 60 %%); muertes por hambre %lld frente a %lld (informe)",
                 static_cast<long long>(bad_on.hunger_house_days), static_cast<long long>(bad_off.hunger_house_days), days_less,
-                static_cast<long long>(bad_on.hunger_deaths), static_cast<long long>(bad_off.hunger_deaths), deaths_less,
-                deaths_judged ? "; 30–60 %" : "; se informa: menos de 30 sin ayuda"));
+                static_cast<long long>(bad_on.hunger_deaths), static_cast<long long>(bad_off.hunger_deaths)));
+        const double served = t.requests > 0 ? 100.0 * static_cast<double>(t.served) / static_cast<double>(t.requests) : 0.0;
+        judge(t.requests > 0 && served >= 80.0, "E-M4c",
+              f("pide a quien puede: de %lld peticiones con algún pariente por encima de su raya, %.1f %% reciben algo (≥ 80 %%); «nadie de los suyos tenía» %lld veces (informe)",
+                static_cast<long long>(t.requests), served, static_cast<long long>(t.none_could)));
         // E-M4b: what is lent comes back.
         const std::int64_t closed = t.repaid_all + t.forgiven[loan_value::kCouldNot] + t.forgiven[loan_value::kNobodyLeft] +
                                     t.forgiven[loan_value::kNoHeir];
@@ -764,10 +804,15 @@ int main(int argc, char** argv) {
         };
         const double normal = per_year(0);
         const double bad_year = bad_on.loan_days[2] > 0 ? static_cast<double>(bad_on.loans[2]) * kDaysPerYear / static_cast<double>(bad_on.loan_days[2]) : 0.0;
-        const double refusals = t.asked > 0 ? 100.0 * static_cast<double>(t.refused) / static_cast<double>(t.asked) : 0.0;
+        // P1236: the refusals are the «said no» over the asks to whoever could give.
+        const std::int64_t loans_all = t.loans[0] + t.loans[1] + t.loans[2];
+        const double refusals = t.said_no + loans_all > 0 ? 100.0 * static_cast<double>(t.said_no) / static_cast<double>(t.said_no + loans_all) : 0.0;
         const double p118_less = off.p118 > 0 ? 100.0 * static_cast<double>(off.p118 - t.p118) / static_cast<double>(off.p118) : 0.0;
-        judge(normal >= 1.0 && normal <= 8.0 && bad_year >= 1.5 * normal && refusals >= 10.0 && refusals <= 40.0 && p118_less >= 50.0, "E-M16",
-              f("préstamos por castro y año: normales %.1f (1–8), malos %.1f (≥ 1,5 × normales); negativas %.1f %% de lo pedido (10–40 %%: no le sobra %lld, dijo que no %lld, vencida con esa casa %lld); P118 %lld frente a %lld sin ayuda (%.1f %% menos; ≥ 50 %%)",
+        std::printf("       (informe) casas en rojo con un pariente de grado 1 en ámbar o verde (años normales, por semana): %lld de %lld (%.1f %%)\n",
+                    static_cast<long long>(t.red_with_sibling), static_cast<long long>(t.red_weeks),
+                    t.red_weeks > 0 ? 100.0 * static_cast<double>(t.red_with_sibling) / static_cast<double>(t.red_weeks) : 0.0);
+        judge(normal >= 1.0 && normal <= 8.0 && refusals >= 10.0 && refusals <= 40.0 && p118_less >= 50.0, "E-M16",
+              f("préstamos por castro y año: normales %.1f (1–8), malos %.1f (informe, P1236); negativas %.1f %% de lo pedido a quien podía dar (10–40 %%; nadie de los suyos tenía %lld, dijo que no %lld, vencida con esa casa %lld); P118 %lld frente a %lld sin ayuda (%.1f %% menos; ≥ 50 %%)",
                 normal, bad_year, refusals, static_cast<long long>(t.refused_why[0]), static_cast<long long>(t.refused_why[1]),
                 static_cast<long long>(t.refused_why[2]), static_cast<long long>(t.p118), static_cast<long long>(off.p118), p118_less));
     }

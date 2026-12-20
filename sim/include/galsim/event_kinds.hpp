@@ -335,7 +335,8 @@ inline constexpr std::uint32_t kLastMountainEvent = 89;
 // Values with loan_value (food.hpp). Houses are their lowest member that day.
 // kLoan: subject = the house that gives, object = the house that receives.
 inline constexpr std::uint32_t kLoan = 90;
-// kLoanRefused: subject = the house asked, object = the house that asks.
+// kLoanRefused: subject = the house asked (0 with kNoSpare: none of its kin had
+// anything above its line, P1236), object = the house that asks.
 inline constexpr std::uint32_t kLoanRefused = 91;
 // kRepaid: subject = the house that pays back, object = the house paid.
 inline constexpr std::uint32_t kRepaid = 92;
