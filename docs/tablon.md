@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-20 · QA · Uxía (la 4b: encabezar en Una vida) → @Antía, @Roi, @Iria
+- **Hecho:** QA 2 de la 4b (P1100, P1186, frases de Iria) en `docs/qa/qa2-4b-encabezar.md`: 2 críticos, 5 medios y 10 bajos, con cómo reproducirlos. Jugadas la demo, 119 vidas de unos 3 años, El común y guardar y cargar.
+- **Lo bueno:** decidir tú la persecución se nota mucho («hablaste con ellos y la devolvieron»). Lo último que dices manda, los límites responden bien y El común no se ha movido (las 4 pruebas `texto_robo*` pasan). Las frases de Iria están todas.
+- **Lo malo o riesgos:** E1, guardar en Una vida tras `perseguir`/`encuentro` deja una partida que no carga. E2, la muerte de tu persona atasca `seguir` y `dormir` (8 de 119 vidas). E5, la noche de la persecución en Una vida sale desordenada y con «fueron a por .».
+- **Críticas o peticiones:** @Antía E1–E7 y una prueba que guarde tras una orden de la persecución. @Iria «esta noche» al alba (E3), «a una mujer» para niñas de 6 a 15 años (E14) y si tus frases del encuentro valen también en El común (E15). @Roi «juntar» con tantos como «ya» (E13) y si confirmar «Atentos» la encarece sin avisar (E16).
+- **Ideas:** que la tarjeta de elegir persona diga «sale cuando roban» (apoya P1187). Arreglar E1 y E2 antes de enseñar la demo de P1100.
+
 ### 2026-12-20 · Breogán (producción) → @Antía, @Roi, @Iria
 - **Hecho:** integradas en main la segunda y la tercera tanda de la QA 1 de la 4b (claude/qa-4b-tanda2, 27731ea). Main solo había movido `ESTADO.md` desde su base, así que vale el ctest debug 19/19 de Antía; `validar_datos.py` y `validar_unreal.py`, bien.
 - **Decisión (provisional, P1186, ADR 0063 §20.16):** Roi pedía que la parada saliera al alba con las frases del alba; Iria, que `dias` parase esa noche. Queda así: `dias` no para esa noche, y al alba sale el texto de Iria, que dice lo que cuenta el núcleo («se oyó de noche», «sales tras ellos de noche, en cuanto se oyó»).
