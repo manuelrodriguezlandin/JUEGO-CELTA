@@ -217,3 +217,30 @@ Con lo medido (0,46 charlas con tema al día) la oferta no llega. Decisión de d
   - **P1147:** `promise_leaves` no da `reunirse` ni `descansar` como tarea dejada: sin «(dejarás …)», línea del alba, pista, corte de P966 ni reproche por ellas.
   - **P1148:** tras una visita, el reproche de su casa no usa la 3 de `reproche_motivo`; la 1 o la 2, o el reproche sin motivo (el texto lee del registro si el compromiso cumplido de esa franja fue una visita).
   - **Frases (Iria, §18):** `charla.json` regenerado con las siete frases de `{falta}`, `motivo_obra` 1 «no hay {material}», P1145 («Veré qué podemos hacer.» también en el script) y las réplicas del tema 4 por papel («Estamos con…»/«Están con…», las de la casa ajena detrás, elegidas con el mismo papel que la pregunta). Clave nueva `cumplido_visita` (tamaño fijo 2: generador, cargador y validador). `cuidar` se nombra «el cuidado de la enferma/del enfermo», «de los pequeños» o «de la casa». El material hasta su paréntesis; «está en la fiesta» solo un día de fiesta y con su nombre; «a otra casa» si no se sabe; la réplica a la comida con `said_name`; minúscula tras «…que…» de la velada salvo nombre propio (Iria; el encargo decía mayúscula: sigo el banco); «tu madre»/«tu padre» sin el nombre.
+
+## QA 3 de las visitas (Antía, 20-12-2026; rama `claude/vida-qa3-m2b`; `conversacion.md` §12.16, P1164–P1177)
+
+- **Q3-4 / P1174:** responder con un compromiso también apunta el hecho en lo que sabes (antes solo lo apuntaban «Lo hablaré en casa» y similares: la fiebre de Condisa no salía porque «Mañana iré a verla» no llamaba a `knows`); «Cuando pueda, iré.» también lo apunta. La clave de la fiebre ya iba por persona y día. `sabes` junta por lo que dice (una línea por hecho, la más reciente) y el tiempo, la bellota y la faena van sin nombre («Lo que se dice del tiempo»).
+- **P1164:** una sola comprobación, `LifeSystem::dawn_vain` (estado del alba: calentura, mal de pecho, herida en cama; la obra de esa casa sin tarea posible por el calendario o acabada, `work_possible` sobre `ConstructionSystem::workable`), cierra el compromiso **en balde** al alba (suceso `kPromise` estado 6 con `0x80 | 0x40 | motivo` en los bits 24–31, `promise_vain_why`, `promise_vain_at_dawn`). Si se tuerce después del alba, en balde con motivo y línea de noche. La obra de otra casa que el núcleo antes anulaba pasa a en balde con la línea de P1051. Anulado sin línea solo queda si la persona ya no está.
+- **P1165:** `answer_open(mundo, línea, respuesta)` no ofrece «Mañana iré a echarles una mano» sin obra trabajable mañana. Además (fuera de la letra de P1165, misma regla de fondo): no se ofrece una promesa cuya tarea la agenda no le dejaría hacer por su cuerpo o su edad (`check_slot` con `kStrength`, `kNearHome` o `kAge`: embarazo avanzado, recién parida); eran los 8 «anulados» que quedaban.
+- **P1166–P1167:** el texto para el tiempo **antes de salir** («Ya es la velada: toca ir…», con su pista); `seguir` sale y enseña la llegada y las gracias; `hacer`/`descansar`/`dormir` en ese corte se envían sin `kPersonSlotInSlot` (no llegó a salir: visita rota, sin gracias). El sobre del texto pasa a la versión 3 (`visit_leaving_`). Por la noche, «Le dijiste a … que irías, y no has ido.».
+- **P1168, P1171–P1173, Q3-12:** el puerperio (`postpartum_days` de la agenda) cambia las respuestas que prometen salir por «Cuando pueda, iré.» con el efecto de la respuesta por defecto; el lactante va en brazos («, con Cilenus en brazos») y su «cuidar» no se cuenta como dejado; «Has echado una mano en la obra de los de …»; `said_name` en el corte, la llegada, «Estás en casa de…» y `{nino}`, con «Albura, la de tu casa» para los de su casa sin parentesco; la noche nunca cuenta `reunirse` ni `descansar`; la muerte de una criatura con la madre delante (no en boca de la propia madre).
+- **P1175, la visita que viene:** `LifeSystem::draw_visitor` (flujo `LIFE`, propósito 32) con los hechos de su casa guardados en `news_` (sección al final del bloque de la vida, solo si hay), cuatro parámetros nuevos en `vida.json` y el validador. Llegada y línea de compañía con `chat_code::kVisitor` (fuera de CH6, CH7, CH10 y CT15); la charla de esa velada sale de quien viene (respetando P585) y sustituye a la velada del día vacío.
+- **Cifras** (`galsim_life_criteria --charla`, 40 × 2):
+
+  | Criterio | Antes | Después | Objetivo |
+  |---|---|---|---|
+  | CH12 (verano, invierno) | 2,15 (2,76; 2,59) | 2,16 (2,78; 2,59) | ≤ 2,2; ≤ 2,8 |
+  | CH12c | 2,57 | 2,58 | VV3: −0,2 |
+  | CH12-no (P1169; verano, invierno) | — | 2,52 (3,21; 2,97) | sin juzgar |
+  | CH2 · CH4 | 2,75 · 1,69 | 2,75 · 1,69 | |
+  | P1164 anulados con la persona viva · en balde de noche por lo sabido al alba | 8 (medido con la regla nueva) · — | 0 · 0 (en balde al alba 14, de noche 3) | 0 · 0 |
+  | P1165 | — | 0 | 0 |
+  | VV1 visitas que vienen por semana | — | 0,01 (en cama 26, nacimiento 3, luto 8; 18 con charla) | 0,05–0,6 esperado |
+  | VV2 · CT30 ampliado | — | 0 · 0 | 0 |
+  | CT21 por estación (P1170) | — | año 0,048, verano 0,045, invierno 0,028; de su casa 5 | sin juzgar |
+  | R2 · CH5 | 1,57 · 0,77 | 1,57 · 0,77 | ≥ 1,5 |
+
+  **VV3 no se cumple, ni con `visita_viene_prob` 0,5** (VV1 0,01, CH12c igual). El cuello de botella no es la probabilidad sino los hechos: unos 6 días al año con alguien de su casa en cama, un nacimiento o una muerte vigentes (37 sorteos aprobados en 10 × 2). `visita_viene_prob` se queda en 0,3 (P1177: «nada más»); vuelve a Roi.
+- **Coste (VV4):** `galsim_bench --fundacion --perfil --vida`, mejor de 6 pases: la vida 207,7 ns por persona-día (antes 215,1, mejor de 3): dentro de ±5 ns.
+- **Huellas:** las de El común y las de oro no cambian; las de Una vida, sí (lo sabido, los cierres en balde, `news_`). `visita.txt` lleva un `seguir` más en cada velada de visita y su «# Mitad» está ahora en el corte antes de salir (guardar y `--cargar` ahí da la misma huella).

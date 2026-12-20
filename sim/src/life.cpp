@@ -734,8 +734,9 @@ void LifeSystem::draw_approaches(World& world) {
         const bool visiting = slot == agenda_code::kEvening && away_evening;
         const bool visited = slot == agenda_code::kEvening && visitor_.who != kNobody;  // P1175
         if (visited) {
-            // P1175: the chat of that evening comes from who came (the usual draw, no forced matter).
-            if (talk_enabled()) {
+            // P1175: the chat of that evening comes from who came (the usual draw, no forced matter),
+            // not if they chatted with her within charla_dias_misma_persona days (CH7, P585).
+            if (talk_enabled() && std::find(recent_chatters.begin(), recent_chatters.end(), visitor_.who) == recent_chatters.end()) {
                 Rng trng = world.stream(talk_stream_key(1 + slot, led_, today));
                 bool topic = false;
                 PersonId chosen = kNobody;

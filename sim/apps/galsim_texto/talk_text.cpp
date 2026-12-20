@@ -645,7 +645,8 @@ std::string TextGame::talk_words(const LifeSystem::TalkLine& line, std::size_t n
         const Person& dead = w.people().all()[line.fact.about - 1];
         const std::int64_t age = People::age_years(dead, dead.is_dead() ? dead.death_day : w.days_elapsed());
         const PersonId mother = dead.mother != kNobody && !w.people().all()[dead.mother - 1].is_dead() ? dead.mother : dead.father;
-        if (mother != kNobody) {
+        // Not in the mouth of that parent (it would name herself): the bank's text stays.
+        if (mother != kNobody && mother != line.who) {
             phrase = rhythm.child_death[age < agenda_->data().params.work_age ? 0 : 1];
             replace_all(phrase, "{madre}", said_name(mother));
             replace_all(phrase, "{persona}", plain_name(line.fact.about));
