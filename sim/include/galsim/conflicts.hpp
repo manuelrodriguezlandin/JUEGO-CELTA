@@ -217,6 +217,16 @@ inline constexpr std::uint8_t kRoleIll = 1;       // in bed
 inline constexpr std::uint8_t kRoleBaby = 2;      // late pregnancy or a baby at the breast
 inline constexpr std::uint8_t kRoleNoArms = 3;    // small children and nobody else of age at home
 inline constexpr std::uint8_t kRoleRather = 4;    // the draw of the house's trust
+// P1093: the night watch never to a mother of a late pregnancy, just after
+// giving birth or with a baby at the breast (the text says which, Q13).
+inline constexpr std::uint8_t kRoleExpecting = 5;  // late pregnancy
+inline constexpr std::uint8_t kRoleBirth = 6;      // postpartum
+// Why someone cannot go with a party today (ConflictSystem::go_block; P1091).
+inline constexpr std::uint8_t kGoes = 0;
+inline constexpr std::uint8_t kGoWounded = 1;
+inline constexpr std::uint8_t kGoBed = 2;
+inline constexpr std::uint8_t kGoTired = 3;
+inline constexpr std::uint8_t kGoNotParty = 4;     // not a man of 16-45 of the castro, or a limp
 }  // namespace chase_code
 
 namespace conflict_value {
@@ -606,6 +616,28 @@ public:
     // kInvalidTarget or kNotPossible: a woman or someone of 14-15 in los que
     // salen only by asking to go, stage 6; a limp never goes).
     std::uint32_t role_fits(const World& world, PersonId id, std::uint8_t role) const;
+    // P1091-P1092 (§20.2): one definition for plan() and the party. Whether
+    // `id` can go with a party today (chase_code::kGoes, or why not: the
+    // conditions of §16.1.3); the given leader who can go; the leader by
+    // default (of those who can go, a man of 25-45 with the most hunting and
+    // no role other than los que salen, never `exclude`; on a tie, of the
+    // house `robbed` (a household of the agenda; kNobody for the plan), then
+    // the lowest id); and quien cura (given, else by default), who does not
+    // go while two others can.
+    std::uint8_t go_block(const World& world, PersonId id) const;
+    // P1095 (§20.4): what the stop of a theft tells, read-only. The party an
+    // order 802 would form today (as on_order does), the chance to catch the
+    // thieves (the same function as the chase: delay, distance), the strength
+    // ours / theirs without the draw (their hunting at its mean, no tiredness)
+    // and the character of a leader (1 bold, 2 cautious, 0 neither; thirds
+    // of the assembly's boldness, as the chase decides).
+    Chase preview(const World& world, const Chase& base, std::uint8_t mode, std::uint8_t gather) const;
+    Fixed reach_of(const Chase& chase) const;
+    Fixed strength_of(const Chase& chase) const;
+    std::uint8_t character(const World& world, PersonId id) const;
+    PersonId given_leader(const World& world) const;
+    PersonId default_leader(const World& world, PersonId robbed, PersonId exclude) const;
+    PersonId healer(const World& world) const;
     // W12 (P775): who asked to go with a party and was told yes; they go with it.
     struct PartyAsk {
         std::int64_t theft_day = 0;

@@ -23,6 +23,7 @@ void World::step_days(std::int64_t days) {
         if (observer_ != nullptr) {
             observer_->before(systems_.size());
             if (orders_.pending_count() > 0) apply_due_orders();
+            for (auto& system : systems_) system->on_dawn(*this);
             observer_->after(systems_.size());
             for (std::size_t s = 0; s < systems_.size(); ++s) {
                 observer_->before(s);
@@ -32,6 +33,7 @@ void World::step_days(std::int64_t days) {
             continue;
         }
         if (orders_.pending_count() > 0) apply_due_orders();
+        for (auto& system : systems_) system->on_dawn(*this);
         for (auto& system : systems_) {
             system->on_day(*this);
         }
@@ -280,6 +282,7 @@ bool World::load_unchecked(std::span<const std::byte> data) {
             return false;
         }
     }
+    for (const auto& system : systems_) system->after_load(*this);
     return true;
 }
 

@@ -201,6 +201,30 @@ std::string TextGame::place_list() const {
     return text;
 }
 
+// P1099 (Iria §20.11.10): the morning of a party that goes out in the
+// afternoon is «Juntar gente» (the core's activity is still perseguir).
+std::string TextGame::slot_activity_name(PersonId id, std::size_t slot, std::uint8_t activity) const {
+    const AgendaData& data = agenda_->data();
+    if (activity >= data.activities.size()) return "nada";
+    if (slot == agenda_code::kMorning && activity == chase_activity() && conflicts_ != nullptr) {
+        for (const Chase& raw : conflicts_->chases()) {
+            const Chase c = decided_chase(raw);  // P1100: what she said at dawn
+            if (c.theft_day == world_.days_elapsed() && c.delay >= 2 &&
+                std::find(c.members.begin(), c.members.end(), id) != c.members.end()) {
+                return "Juntar gente";
+            }
+        }
+    }
+    return data.activities[activity].name;
+}
+
+// E17 (Iria, 20-12): «Juntar gente» is in the castro, though the core's
+// perseguir is «fuera».
+std::string TextGame::slot_place_words(PersonId id, std::size_t slot, const SlotPlan& plan) const {
+    if (slot_activity_name(id, slot, plan.activity) == "Juntar gente") return "en el castro";
+    return place_words(plan.place);
+}
+
 bool TextGame::rebuild_copy() {
     const auto start = std::chrono::steady_clock::now();
     if (copy_ == nullptr) {
@@ -211,9 +235,12 @@ bool TextGame::rebuild_copy() {
             return false;
         }
     }
-    if (real_bytes_day_ != world_.days_elapsed()) {
+    // The cache is for a day and a queue: an order given after the last copy
+    // (the 802 of the theft stop, QA 1 of the 4b in the text, Q1) must be in it.
+    if (real_bytes_day_ != world_.days_elapsed() || real_bytes_orders_ != world_.orders().all().size()) {
         real_bytes_ = world_.save();
         real_bytes_day_ = world_.days_elapsed();
+        real_bytes_orders_ = world_.orders().all().size();
     }
     if (!copy_->load(real_bytes_)) return false;
     for (const OrderRequest& r : decisions_) (void)copy_->submit_order(r);
@@ -324,6 +351,7 @@ void TextGame::take_person(std::span<const std::string_view> words, std::ostream
     slot_ = 0;
     decisions_.clear();
     shown_expected_.clear();
+    relay_.clear();  // P1191: chosen
     if (vida()) {
         // Who the player is, from the day lived (order 606, ADR 0053).
         OrderRequest lead;
@@ -464,6 +492,11 @@ void TextGame::show_slot(std::ostream& out) {
     const AgendaData& data = agenda.data();
     const World& copy = *copy_;
     const Person& me = copy.people().all()[led_ - 1];
+    if (me.is_dead()) {
+        // E2 (Uxía's QA 2): she dies at dawn of the day lived; close it, as «dias» does (P439).
+        close_day(out, false);
+        return;
+    }
     const bool female = me.sex == Sex::Female;
     const PersonId house = agenda.household_of(led_);
     const PersonId head = house_head(led_);
@@ -474,6 +507,15 @@ void TextGame::show_slot(std::ostream& out) {
     if (mine == nullptr) {
         out << "Hoy no tienes nada que hacer.\n";
         return;
+    }
+    // P1046-P1050: the evening of a visit is spent in the visited house (who receives her).
+    const LifeSystem::VisitDay* visit = vida() && copy_systems_.life != nullptr &&
+                                                copy_systems_.life->visit_today().day == copy.days_elapsed() ? &copy_systems_.life->visit_today()
+                                                                                                             : nullptr;
+    const bool visiting = slot_ == agenda_code::kEvening && visit != nullptr && visit->went && visit->host != kNobody;
+    const PersonId hosts = visiting ? agenda.household_of(visit->host) : house;
+    if (slot_ == agenda_code::kEvening && visit != nullptr && visit->went) {
+        for (const std::string& line : visit_evening_lines()) out << line << "\n";
     }
     // Where, with whom and what they do.
     std::string with;
@@ -491,18 +533,19 @@ void TextGame::show_slot(std::ostream& out) {
         if (id == led_ || copy.people().all()[id - 1].home != me.home) continue;
         const SlotPlan* theirs = agenda.plan(id, slot_);
         if (theirs == nullptr || theirs->place != mine->place) continue;
-        if (mine->place == agenda_code::kHome && agenda.household_of(id) != house) continue;
+        if (mine->place == agenda_code::kHome && agenda.household_of(id) != hosts) continue;
         if (shown == 6) {
             ++others;
             continue;
         }
         with += (shown == 0 ? "" : ", ") + plain_name(id) + " [" + std::to_string(id) + "] (" +
-                data.activities[theirs->activity].name + ")";
+                slot_activity_name(id, slot_, theirs->activity) + ")";
         ++shown;
     }
     if (others > 0) with += " y " + std::to_string(others) + " más";
-    out << "Estás " << place_words(mine->place) << (with.empty() ? ", sin nadie de los tuyos" : ", con " + with)
-        << ". Haces: " << lower_first(data.activities[mine->activity].name);
+    const std::string here = visiting ? "en casa de los de " + plain_name(house_head(visit->host)) : slot_place_words(led_, slot_, *mine);
+    out << "Estás " << here << (with.empty() ? (visiting ? std::string(", sin nadie más") : std::string(", sin nadie de los tuyos")) : ", con " + with)
+        << ". Haces: " << lower_first(slot_activity_name(led_, slot_, mine->activity));
     if (mine->secondary != agenda_code::kRest) out << " y, a la vez, " << lower_first(data.activities[mine->secondary].name);
     out << ".\n";
     // The weather of this slot.
@@ -519,15 +562,19 @@ void TextGame::show_slot(std::ostream& out) {
             << place_words(expected->place) << ".\n";
         shown_expected_.push_back(expected->activity);
     } else {
-        out << "Se espera de ti: " << lower_first(data.activities[mine->activity].name) << ".\n";
+        out << "Se espera de ti: " << lower_first(slot_activity_name(led_, slot_, mine->activity)) << ".\n";
         shown_expected_.push_back(mine->activity);
     }
     // P966: at dawn, a promise of today whose task of her house changed since she said yes.
     if (slot_ == agenda_code::kMorning && vida()) {
         for (const std::string& line : dawn_lines()) out << line << "\n";
+        // P1050, P1051: the visit of this evening and a work of another house with nothing to do.
+        if (const std::string line = visit_plan_line(); !line.empty()) out << line << "\n";
+        for (const std::string& line : work_no_task_lines()) out << line << "\n";
         // Stage 4b (ADR 0063 §16.2.4): she goes with the party of last night's theft.
         if (const std::string line = party_dawn_line(); !line.empty()) out << line << "\n";
         if (const std::string line = theft_dawn_line(); !line.empty()) out << line << "\n";
+        show_lead_stop(out);  // P1100: last night's theft, if she leads the party
     }
     // How she is: the level at the start of this slot, the meals, last night.
     const NeedsSystem::PersonNeeds* n = needs_->person(led_);
@@ -539,7 +586,11 @@ void TextGame::show_slot(std::ostream& out) {
         }
         state += lunch == 100 ? ". Has comido al salir" : lunch > 0 ? ". Has comido poco al salir" : ". No has comido";
     }
-    if (n != nullptr) {
+    const bool out_night = slot_ == agenda_code::kMorning && copy_systems_.needs != nullptr &&
+                           copy_systems_.needs->night_out_at_dawn(led_, copy.days_elapsed());
+    if (out_night) {
+        state += ". No has dormido: pasaste la noche tras ellos";  // P1188 (Iria, 20-12)
+    } else if (n != nullptr) {
         state += n->cold == 0 ? ". Anoche no pasaste frío" : n->cold <= 3 ? ". Anoche pasaste algo de frío"
                  : n->cold <= 6                      ? ". Anoche pasaste frío"
                  : n->cold <= 10                     ? ". Anoche pasaste mucho frío"
@@ -571,6 +622,9 @@ void TextGame::show_slot(std::ostream& out) {
     }
     // Who comes up to her in this slot (Una vida, P474).
     // A chat after the first of the day is said in passing, without stopping the time (P501).
+    if (options_.details && slot_ == agenda_code::kEvening && visit != nullptr) {
+        if (const std::string line = visit_state_words(); !line.empty()) out << line << "\n";
+    }
     if (vida() && copy_systems_.life != nullptr && copy_systems_.life->today_day() == copy_->days_elapsed()) {
         for (const LifeSystem::Approach& a : copy_systems_.life->today()) {
             if (a.slot != slot_) continue;
@@ -582,7 +636,7 @@ void TextGame::show_slot(std::ostream& out) {
         }
     }
     if (vida()) {
-        out << "> seguir · hasta-que-acabe · esperar <quién|lluvia|noche> · hacer <tarea> [en <lugar>] · ir <lugar>"
+        out << "> " << lead_prompt() << "seguir · hasta-que-acabe · esperar <quién|lluvia|noche> · hacer <tarea> [en <lugar>] · ir <lugar>"
                " · descansar · hablar <persona> como-esta|ayuda|cuidame · rutina · no-comer · comer-poco · secarse"
                " · aguantar · dormir · casa · yo · dias <N> · ayuda\n";
         return;
@@ -605,7 +659,7 @@ void TextGame::show_night(std::ostream& out) {
     out << "Hoy has hecho:";
     for (std::size_t s = 0; s < agenda_code::kSlots; ++s) {
         const SlotPlan* p = agenda.plan(led_, s);
-        out << (s == 0 ? " " : " · ") << (p != nullptr ? lower_first(data.activities[p->activity].name) : std::string("nada"));
+        out << (s == 0 ? " " : " · ") << (p != nullptr ? lower_first(slot_activity_name(led_, s, p->activity)) : std::string("nada"));
     }
     out << ".\n";
     const NeedsSystem::PersonNeeds* n = copy_systems_.needs->person(led_);
@@ -643,6 +697,8 @@ void TextGame::show_night(std::ostream& out) {
     // C1 (QA 1 of 3b, P806): the conflicts of the day. Those of her house
     // always and first (with «tu casa»); the others like the castro's news.
     std::vector<std::string> house_lines;
+    std::vector<std::uint8_t> house_rank;
+    bool her_chase = false;  // she went with a party today: its wounds go with her lines (E5)
     const auto conflict_kind = [](std::uint32_t kind) {
         return kind == event_kind::kConflictOpened || kind == event_kind::kConflictStep || kind == event_kind::kConflictClosed ||
                kind == event_kind::kCompensationPaid || kind == event_kind::kNeighbourMediation ||
@@ -666,11 +722,17 @@ void TextGame::show_night(std::ostream& out) {
             }
             if (unknown) continue;
         }
-        const std::string line = war_kind(e.kind) ? war_event_line(e, copy_systems_.conflicts, &copy)
-                                                  : conflict_event_line(e, copy_systems_.conflicts, &copy);
+        last_line_yours_ = false;
+        std::string line = war_kind(e.kind) ? war_event_line(e, copy_systems_.conflicts, &copy)
+                                            : conflict_event_line(e, copy_systems_.conflicts, &copy);
+        std::replace(line.begin(), line.end(), '\n', ' ');  // Q16: the fight and «no se dan por pagados», one line
         if (line.empty() || std::find(said.begin(), said.end(), line) != said.end()) continue;
-        // Her house is a party when the line says «tu casa» (conflict_house).
-        const bool ours = line.find("tu casa") != std::string::npos;
+        // Her house is a party when the line says «tu casa» (conflict_house), or
+        // she went with the party or was wounded (second person, P1099).
+        const bool ours = line.find("tu casa") != std::string::npos || line.rfind("Tu casa", 0) == 0 ||  // E5
+                          (e.kind == event_kind::kChase && last_line_yours_) ||
+                          (e.kind == event_kind::kWound && (e.subject == led_ || her_chase));  // E5: the wounds of her party
+        her_chase = her_chase || (e.kind == event_kind::kChase && last_line_yours_);
         const bool here = e.kind == event_kind::kStanceChange ||
                           (e.subject >= 1 && e.subject <= copy.people().size() &&
                            copy.people().all()[e.subject - 1].home == castro_) ||
@@ -680,6 +742,34 @@ void TextGame::show_night(std::ostream& out) {
         if (!ours && !here) continue;
         said.push_back(line);
         (ours ? house_lines : others).push_back(line);
+        if (ours) {
+            // P1099 (§20.6), E5 of Uxía's QA 2: in order: the theft, the stance,
+            // the claim of the theft (it opens in the morning), the chase and what
+            // came back, the wounds, the claim closed, and then the new claims
+            // (the blows), as in El común.
+            const Conflict* opened = e.kind == event_kind::kConflictOpened && copy_systems_.conflicts != nullptr
+                                         ? copy_systems_.conflicts->get(conflict_value::id_of(e.value))
+                                         : nullptr;
+            const bool theft_claim = opened != nullptr && opened->cause == conflict_code::kCauseTheft;
+            const std::uint8_t rank = e.kind == event_kind::kCattleTheft      ? 0
+                                      : e.kind == event_kind::kStanceChange   ? 1
+                                      : theft_claim                           ? 2
+                                      : e.kind == event_kind::kChase          ? 3
+                                      : e.kind == event_kind::kWound          ? 4
+                                      : e.kind == event_kind::kConflictOpened ? 6
+                                                                              : 5;
+            house_rank.push_back(rank);
+        }
+    }
+    {
+        std::vector<std::size_t> order(house_lines.size());
+        for (std::size_t i = 0; i < order.size(); ++i) order[i] = i;
+        std::stable_sort(order.begin(), order.end(), [&](std::size_t a, std::size_t b) { return house_rank[a] < house_rank[b]; });
+        std::vector<std::string> sorted;
+        for (const std::size_t i : order) sorted.push_back(house_lines[i]);
+        house_lines = std::move(sorted);
+        merge_claim_lines(house_lines);  // E17
+        if (const std::string line = party_night_line(); !line.empty()) house_lines.push_back(line);  // E9
     }
     for (std::size_t i = copy_events_from_; i < events.size(); ++i) {
         const Event& e = events[i];
@@ -725,8 +815,23 @@ void TextGame::show_night(std::ostream& out) {
                     copy_systems_.life->data().talk && !copy_systems_.life->data().talk->rhythm.kept.empty()) {
                     const std::vector<std::string>& kept = copy_systems_.life->data().talk->rhythm.kept;
                     line = kept[(static_cast<std::size_t>(e.day) + e.object) % kept.size()];
+                    // P971: «lo que le dijiste» to who told her, if not the house it was with.
+                    const PersonId told = promise_told_of(e.value) != kNobody ? promise_told_of(e.value) : static_cast<PersonId>(e.object);
                     const std::size_t at = line.find("{persona}");
-                    if (at != std::string::npos) line.replace(at, 9, plain_name(static_cast<PersonId>(e.object)));
+                    if (at != std::string::npos) line.replace(at, 9, said_name(told));
+                    // Iria (§18.1-1): a visit kept says where she went («Has ido a ver a …, como dijiste.»).
+                    const std::vector<std::string>& visit = copy_systems_.life->data().talk->rhythm.visit_kept;
+                    const LifeSystem::VisitDay& v = copy_systems_.life->visit_today();
+                    const PersonId head = v.target != kNobody ? house_head(v.target) : kNobody;
+                    if ((e.value & 0xFF) == promise_kind::kVisit && visit.size() >= 2 && v.day == e.day && v.target != kNobody &&
+                        (v.words == visit_words::kOne || head != kNobody)) {
+                        line = v.words == visit_words::kOne ? visit[0] : visit[1];
+                        const std::size_t p = line.find("{persona}");
+                        if (p != std::string::npos) line.replace(p, 9, said_name(v.target));
+                        const std::size_t q = line.find("{los_de}");
+                        if (q != std::string::npos) line.replace(q, 8, "los de " + plain_name(head));
+                    }
+                    line = tidy_commas(line);
                 }
                 break;
             default: break;
@@ -764,7 +869,8 @@ void TextGame::show_night(std::ostream& out) {
         // C13: in Una vida there is no «soltar»; her house votes with its head.
         out << (vida() ? "Mañana hay asamblea; tu casa vota con su cabeza.\n" : "Mañana hay asamblea: si quieres proponer algo, «soltar».\n");
     }
-    out << (vida() ? "> dormir · dormir-aqui · velar · casa · yo\n" : "> dormir · dormir-aqui · velar · casa · yo · soltar\n");
+    show_lead_stop(out);  // P1100: a theft heard tonight, if she leads the party
+    out << "> " << lead_prompt() << (vida() ? "dormir · dormir-aqui · velar · casa · yo\n" : "dormir · dormir-aqui · velar · casa · yo · soltar\n");
 }
 
 void TextGame::show_me(std::ostream& out) {
@@ -856,6 +962,12 @@ void TextGame::close_day(std::ostream& out, bool quiet) {
         return r.kind == order_kind::kPersonNight && r.params[0] == 2;
     });
     decisions_.clear();
+    std::vector<PersonId> housemates;  // P1191: her house before the day (for the relay)
+    if (vida() && agenda_ != nullptr && agenda_->household_of(led_) != kNobody) {
+        for (const PersonId id : world_.people().living()) {
+            if (id != led_ && agenda_->household_of(id) == agenda_->household_of(led_)) housemates.push_back(id);
+        }
+    }
     world_.step_days(1);
     note_parties();  // the party of a theft, as step_checked (no-op without the war; ADR 0063 §19.2)
     reported_until_ = world_.days_elapsed();
@@ -864,10 +976,9 @@ void TextGame::close_day(std::ostream& out, bool quiet) {
     const Person& me = world_.people().all()[led_ - 1];
     if (me.is_dead() || me.home != castro_) {
         if (vida()) {
-            out << (me.is_dead() ? "Ha muerto " + name_of(led_) + "." : name_of(led_) + " ya no vive en Castrolandín.")
-                << " Tu vida sigue en otra persona del castro (P439, provisional).\n";
+            const PersonId gone = led_;
             led_ = kNobody;
-            show_cards(out, false);
+            life_relay(out, gone, housemates);  // P1191 (§5.8)
             return;
         }
         out << (me.is_dead() ? "Ha muerto " + name_of(led_) + "." : name_of(led_) + " ya no vive en Castrolandín.")
@@ -959,6 +1070,8 @@ bool TextGame::execute_person(std::string_view command_view, std::span<const std
                "                         (de día, «dormir» es echarte hasta mañana: primero te dice qué dejas)\n"
                "  casa · yo              lo que sabes de tu casa y de ti\n"
                "  dias <N>               vives N días siguiendo a tu casa, una línea por día\n"
+               "  perseguir · encuentro  solo si encabezas la partida de un robo: salir ya, juntar gente o dejarlo,\n"
+               "                         y qué haréis si los alcanzáis (P1100)\n"
                "  guardar · cargar · huella · fin\n";
         return true;
     }
@@ -1268,6 +1381,10 @@ bool TextGame::execute_person(std::string_view command_view, std::span<const std
         return true;
     }
     if (command == "responder") return talk_command(rest, out);
+    if (vida() && (command == "perseguir" || command == "encuentro")) {
+        lead_command(command, rest, out);  // P1100: only if she leads the party
+        return true;
+    }
     if (command == "sabes") {
         show_known(out);
         return true;
@@ -1287,6 +1404,10 @@ bool TextGame::execute_person(std::string_view command_view, std::span<const std
             out << "  " << date << ": " << agenda_slot(led_, 0) << " | " << agenda_slot(led_, 1) << " | "
                 << agenda_slot(led_, 2) << "; acabas " << rest_words(needs_->person(led_)->evening_level, female) << "\n";
             (void)before;
+            if (lead_stop_today()) {  // P1100: a theft tonight whose party she leads
+                out << lead_cut_words() << "\n";
+                break;
+            }
         }
         if (led_ != kNobody && rebuild_copy()) show_slot(out);
         return true;
@@ -1320,6 +1441,7 @@ bool TextGame::execute_person(std::string_view command_view, std::span<const std
 // ---------------------------------------------------------------- Una vida (ADR 0053)
 
 std::vector<PersonId> TextGame::cards() const {
+    if (!relay_.empty()) return relay_;  // P1191: the circle of the relay
     // Three people of different houses (P476, provisional): the head of the
     // largest house, a grown woman who is not a head, and a youth.
     std::vector<PersonId> pool;
@@ -1535,6 +1657,7 @@ std::string TextGame::cut_words(const TimeCut& c) const {
                                                     : "las demás casas dejan aparte a tu casa";
         // P966: the dawn of a promise whose task of her house changed (the line itself, dawn_lines).
         case cut_code::kPromiseTask: return "tu casa cuenta hoy contigo para otra cosa";
+        case cut_code::kVisit: return "vas a casa de los de " + plain_name(house_head(static_cast<PersonId>(c.who)));
         case cut_code::kFireEscape:  // M1c, P1004, P1005 (Iria §10.19)
         case cut_code::kBurnEve: return mountain_cut_words(c);
         case cut_code::kFoodLow:
@@ -1559,6 +1682,9 @@ std::string TextGame::chat_phrase(const LifeSystem::Approach& a) const {
                 return words;
             }
         }
+    }
+    if (a.detail == chat_code::kVisitThanks) {
+        if (std::string words = visit_thanks_words(a); !words.empty()) return words;  // P1049
     }
     if (a.detail == chat_code::kThanks && copy_systems_.life != nullptr && copy_systems_.life->data().talk) {
         // P952: the thanks for a promise kept, a company line.
@@ -1604,9 +1730,12 @@ std::string TextGame::approach_words(const LifeSystem::Approach& a) const {
             const bool female = world_.people().all()[led_ - 1].sex == Sex::Female;
             return text + (female ? ": «¿Cómo estás? Se te ve rendida.»" : ": «¿Cómo estás? Se te ve rendido.»");
         }
-        case approach_code::kFood:
-            return text + ", de la casa de " + plain_name(house_head(who)) +
-                   ": «Nos queda poca comida. ¿Podéis darnos algo?» (dar comida de casa a casa llegará con el comercio)";
+        case approach_code::kFood: {
+            // P972: three answers, none promises grain (giving food from house to house comes with trade).
+            const std::string answers = food_answers_words();
+            return text + ", de la casa de " + plain_name(house_head(who)) + ": «Nos queda poca comida. ¿Podéis darnos algo?»" +
+                   (answers.empty() ? std::string(" (dar comida de casa a casa llegará con el comercio)") : "\n " + answers);
+        }
         case approach_code::kHelp: {
             // P546: whoever is with her asks her to change to their task here, now.
             const SlotPlan* theirs = copy_systems_.agenda->plan(who, a.slot);
@@ -1627,6 +1756,10 @@ void TextGame::run(Run how, PersonId whom, std::ostream& out) {
     const AgendaData& data = agenda_->data();
     const SlotPlan* now = copy_systems_.agenda->plan(led_, slot_);
     if (now == nullptr) {
+        if (copy_->people().all()[led_ - 1].is_dead()) {
+            close_day(out, false);  // E2: the day of her death
+            return;
+        }
         out << "Hoy no tienes nada que hacer.\n";
         return;
     }
@@ -1756,10 +1889,13 @@ void TextGame::run(Run how, PersonId whom, std::ostream& out) {
         }
         static constexpr const char* kRainWords[] = {"", ", con orballo", ", con lluvia", ", con lluvia fuerte"};
         out << "  " << kSlotTitle[slot_] << ": "
-            << (mine != nullptr ? lower_first(data.activities[mine->activity].name) + " " +
-                                      place_words(mine->place)
+            << (mine != nullptr ? lower_first(slot_activity_name(led_, slot_, mine->activity)) + " " +
+                                      slot_place_words(led_, slot_, *mine)
                                 : std::string("nada"))
-            << leaves << kRainWords[w.rain[slot_]] << (passing.empty() ? ", sin novedad.\n" : with_stop(passing) + "\n");
+            << leaves << kRainWords[w.rain[slot_]]
+            << (!passing.empty() ? with_stop(passing) + "\n"
+                : mine != nullptr && mine->activity == chase_activity() ? std::string(".\n")  // E17: what happens is told at night
+                                                                        : std::string(", sin novedad.\n"));
     }
 }
 

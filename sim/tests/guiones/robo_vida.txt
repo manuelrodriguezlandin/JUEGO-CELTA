@@ -1,0 +1,23 @@
+# Un robo en «Una vida» que encabezas tú (P1100, ADR 0063 §20.13; frases de
+# Iria, §20.11.10). Semilla 9: eres Veroblius. La noche del 21 de marzo, la
+# primera, se oye al ganado de tu casa: los de abajo se llevan la vaca. Tú
+# encabezas la partida, así que decides tú: salir ya, juntar gente o dejarlo,
+# y qué haréis si los alcanzáis («si no dices nada, lo decide tu carácter»).
+# La prueba texto_robo_vida lo juega de corrido, lo repite desde sus órdenes
+# (también con galsim --vecinos --modo vida) y lo corta en «# Mitad» (esa
+# noche, con la parada del robo a la vista) con guardar y --cargar.
+llevar Veroblius
+seguir
+seguir
+seguir
+# Mitad (la noche del robo: la parada de quien encabeza)
+perseguir ya
+encuentro hablar
+# Lo último que dices manda: juntas a cinco y salís a media mañana (P1189).
+perseguir juntar 5
+dormir
+seguir
+seguir
+seguir
+dormir
+dias 30

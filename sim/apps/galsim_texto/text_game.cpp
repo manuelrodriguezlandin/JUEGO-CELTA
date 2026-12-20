@@ -559,7 +559,10 @@ std::unique_ptr<TextGame> TextGame::load(const GameOptions& options, std::span<c
     setup.attempts = attempts;
     std::unique_ptr<TextGame> game(new TextGame(loaded, std::move(setup)));
     game->causes_ = std::move(causes.table);
-    game->reported_until_ = game->world_.days_elapsed();  // a save is made after the report of its day
+    // A save is made after the report of its day: the loaded game shows that
+    // day's news again (Q9, P1101: the line of a theft saved at its stop).
+    game->reported_until_ = game->world_.days_elapsed() - 1;
+    game->larder_quiet_until_ = game->world_.days_elapsed();  // its memory starts at the load: no warning of that day again
     // The larder has no state (ADR 0076): on again, with today's view (its memory starts here).
     if (game->larder_ != nullptr && game->food_ != nullptr && game->food_->enabled_for(castro)) {
         game->larder_->enable(castro);
@@ -584,8 +587,14 @@ std::unique_ptr<TextGame> TextGame::load(const GameOptions& options, std::span<c
         const std::span<const Person> all = game->world_.people().all();
         bool fits = led <= all.size() && !all[led - 1].is_dead() && all[led - 1].home == castro &&
                     slot <= agenda_code::kSlots;
+        const std::int64_t today = game->world_.days_elapsed();
         for (const OrderRequest& r : decisions) {
-            fits = fits && r.day == game->world_.days_elapsed() + 1 && order_kind::is_person(r.kind) && r.target == led;
+            // P1100 (E1 of Uxía's QA 2): her 802 and 803 go with her decisions,
+            // for the day of the party: tomorrow (said at dawn) or the day
+            // after (said the night of the theft); the target is the house robbed.
+            const bool chase = r.kind == order_kind::kChase || r.kind == order_kind::kEncounter;
+            fits = fits && (chase ? (r.day == today + 1 || r.day == today + 2) && r.target >= 1 && r.target <= all.size()
+                                  : r.day == today + 1 && order_kind::is_person(r.kind) && r.target == led);
         }
         if (!fits) {
             error = kDamaged;
@@ -872,6 +881,12 @@ void TextGame::report(std::ostream& out) {
     // The day of each line, to put the news in date order at the end (QA of Uxía:
     // the colds are gathered after the other events).
     std::vector<std::int64_t> line_day;
+    // P1098 (Q6): the lines of the war and the deaths of the castro are never cut by «… y N más».
+    std::vector<char> keep_line;
+    const auto keep_last = [&]() {
+        keep_line.resize(lines.size(), 0);
+        if (!lines.empty()) keep_line.back() = 1;
+    };
     std::vector<const Event*> firewood;  // gathered after the loop (P510)
     // P986: the paths that change to the same state the same day, one line: (day, state) -> sites.
     std::map<std::pair<std::int64_t, std::uint8_t>, std::vector<std::uint8_t>> mountain_paths;
@@ -893,7 +908,17 @@ void TextGame::report(std::ostream& out) {
         while (line_day.size() < lines.size()) line_day.push_back(line_of);
         line_of = next;
     };
+    // Q16: the second part of a line («…\n…») waits for the wounds that follow it.
+    std::string deferred;
+    std::int64_t deferred_day = -1;
+    const auto flush_deferred = [&]() {
+        if (deferred.empty()) return;
+        lines.push_back(deferred);
+        keep_last();
+        deferred.clear();
+    };
     for (const Event& e : world_.events().between(reported_until_ + 1, today)) {
+        if (!deferred.empty() && (e.kind != event_kind::kWound || e.day != deferred_day)) flush_deferred();
         tag_lines(e.day);
         const std::string when = format_date_es(date_from_days(world_.config().start_year, e.day)) + ": ";
         switch (e.kind) {
@@ -914,6 +939,7 @@ void TextGame::report(std::ostream& out) {
                                                          : "de " + std::to_string(years) + " años";
                 if (e.value == death_cause::kViolence && p.home == castro_) {
                     lines.push_back(when + violent_death_line(e));  // stage 4a (§16.5, P783)
+                    keep_last();
                     break;
                 }
                 std::string line = when + "muere " + name_of(e.subject) + ", " + age + ", en " + settlement_name(p.home);
@@ -929,6 +955,7 @@ void TextGame::report(std::ostream& out) {
                     if (cause != nullptr && !cause->phrase.empty()) line += ", " + cause->phrase;
                 }
                 lines.push_back(line + ".");
+                if (p.home == castro_) keep_last();  // the deaths of the castro, never cut (P1098)
                 break;
             }
             case event_kind::kUnion:
@@ -1106,7 +1133,15 @@ void TextGame::report(std::ostream& out) {
             case event_kind::kNeighbourMediation:
             case event_kind::kSetAside:
             case event_kind::kLeaveWarning:
-                if (const std::string line = conflict_event_line(e); !line.empty()) lines.push_back(when + line);
+                if (const std::string line = conflict_event_line(e); !line.empty()) {
+                    const std::size_t cut = line.find('\n');
+                    lines.push_back(when + line.substr(0, cut));
+                    if (cut != std::string::npos) {
+                        keep_last();
+                        deferred = when + line.substr(cut + 1);
+                        deferred_day = e.day;
+                    }
+                }
                 break;
             case event_kind::kCattleTheft:
             case event_kind::kChase:
@@ -1117,6 +1152,7 @@ void TextGame::report(std::ostream& out) {
                 if (const std::string line = war_event_line(e); !line.empty() &&
                                                                 std::find(lines.begin(), lines.end(), when + line) == lines.end()) {
                     lines.push_back(when + line);
+                    keep_last();
                 }
                 break;
             case event_kind::kFirewood:
@@ -1271,6 +1307,7 @@ void TextGame::report(std::ostream& out) {
                 break;
         }
     }
+    flush_deferred();
     for (const auto& [key, indices] : mountain_scrub) {
         const std::string line = mountain_scrub_line(key.second, indices);
         if (line.empty()) continue;
@@ -1287,7 +1324,7 @@ void TextGame::report(std::ostream& out) {
         tag_lines(day);
         lines.push_back(format_date_es(date_from_days(world_.config().start_year, day)) + ": " + line);
     }
-    for (const auto& [day, line] : larder_lines(reported_until_ + 1, today)) {
+    for (const auto& [day, line] : larder_lines(std::max(reported_until_, larder_quiet_until_) + 1, today)) {
         tag_lines(day);
         lines.push_back(format_date_es(date_from_days(world_.config().start_year, day)) + ": " + line);
     }
@@ -1351,9 +1388,10 @@ void TextGame::report(std::ostream& out) {
         }
     }
     // The trust a stance without a motive costs (§16.5, AT2): when it goes up.
-    if (const std::string cost = stance_cost_line(); !cost.empty()) {
-        tag_lines(today);
-        lines.push_back(format_date_es(date_from_days(world_.config().start_year, today)) + ": " + cost);
+    for (const auto& [day, cost] : stance_cost_lines(reported_until_ + 1, today)) {
+        tag_lines(day);
+        lines.push_back(format_date_es(date_from_days(world_.config().start_year, day)) + ": " + cost);
+        keep_last();
     }
     tag_lines(today);
     for (const auto& [route, count] : founders) {
@@ -1382,8 +1420,15 @@ void TextGame::report(std::ostream& out) {
         std::stable_sort(order.begin(), order.end(), [&](std::size_t a, std::size_t b) { return line_day[a] < line_day[b]; });
         std::vector<std::string> sorted;
         sorted.reserve(lines.size());
-        for (const std::size_t i : order) sorted.push_back(std::move(lines[i]));
+        keep_line.resize(lines.size(), 0);
+        std::vector<char> keep_sorted;
+        keep_sorted.reserve(lines.size());
+        for (const std::size_t i : order) {
+            sorted.push_back(std::move(lines[i]));
+            keep_sorted.push_back(keep_line[i]);
+        }
         lines = std::move(sorted);
+        keep_line = std::move(keep_sorted);
     }
     reported_until_ = today;
     if (lines.empty()) {
@@ -1391,8 +1436,15 @@ void TextGame::report(std::ostream& out) {
     } else {
         out << "Novedades:\n";
         constexpr std::size_t kMaxLines = 40;
-        for (std::size_t i = 0; i < lines.size() && i < kMaxLines; ++i) out << "  - " << lines[i] << "\n";
-        if (lines.size() > kMaxLines) out << "  … y " << lines.size() - kMaxLines << " más.\n";
+        std::size_t hidden = 0;
+        for (std::size_t i = 0; i < lines.size(); ++i) {
+            if (i < kMaxLines || keep_line[i] != 0) {
+                out << "  - " << lines[i] << "\n";
+            } else {
+                ++hidden;
+            }
+        }
+        if (hidden > 0) out << "  … y " << hidden << " más.\n";
     }
     // The eve of an assembly: the houses, the norms and the menu (§2.2, P96).
     if (assembly_ != nullptr && assembly_->next_assembly_day(world_, today) == today + 1) {
@@ -2739,6 +2791,23 @@ void TextGame::show_orders(std::ostream& out) const {
     }
     for (const Order& o : orders) {
         if (!mine(o)) continue;
+        if (o.kind >= order_kind::kStance && o.kind <= order_kind::kEncounter) {
+            // Q11 (Iria §20.11.8): the orders of the war in words.
+            out << "  " << o.id << ". " << war_order_words(o) << ", para el "
+                << format_date_es(date_from_days(world_.config().start_year, o.day)) << " (día " << o.day - start_day_ << ") ";
+            switch (o.status) {
+                case OrderStatus::kPending: out << "(pendiente)\n"; break;
+                case OrderStatus::kApplied: out << "(hecha)\n"; break;
+                case OrderStatus::kRejected: {
+                    std::string why = o.reason == order_reason::kDeclined ? std::string("dijo que no") : order_reason_text(o.reason);
+                    if (!why.empty() && why.back() == '.') why.pop_back();
+                    out << "(no se pudo: " << why << ")\n";
+                    break;
+                }
+                case OrderStatus::kCancelled: out << "(anulada)\n"; break;
+            }
+            continue;
+        }
         const Proposal* proposal = assembly_ != nullptr ? assembly_->data().find(o.kind) : nullptr;
         out << "  " << o.id << ". «" << (proposal != nullptr ? proposal->name : order_kind_name(o.kind)) << "» para el "
             << format_date_es(date_from_days(world_.config().start_year, o.day)) << " (día " << o.day - start_day_

@@ -83,7 +83,8 @@ if(GALSIM_BUILD_CLI OR GALSIM_BUILD_TESTS)
   add_library(galsim_text STATIC apps/galsim_texto/text_game.cpp apps/galsim_texto/person_mode.cpp
               apps/galsim_texto/zones_text.cpp apps/galsim_texto/command_text.cpp
               apps/galsim_texto/conflicts_text.cpp apps/galsim_texto/herd_text.cpp apps/galsim_texto/larder_text.cpp
-              apps/galsim_texto/talk_text.cpp apps/galsim_texto/mountain_text.cpp)
+              apps/galsim_texto/talk_text.cpp apps/galsim_texto/mountain_text.cpp
+              apps/galsim_texto/visit_text.cpp)
   target_include_directories(galsim_text PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/apps/galsim_texto)
   target_link_libraries(galsim_text PUBLIC galsim::core PRIVATE galsim_build_flags)
 endif()
@@ -208,6 +209,7 @@ if(GALSIM_BUILD_TESTS)
     tests/test_c_api.cpp
     tests/test_golden.cpp
     tests/test_text_game.cpp
+    tests/test_text_lead.cpp
     tests/test_person_mode.cpp
   )
   target_include_directories(galsim_tests SYSTEM PRIVATE
@@ -269,6 +271,32 @@ if(GALSIM_BUILD_TESTS)
         -DGALSIM=$<TARGET_FILE:galsim_cli>
         -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/una_vida.txt
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_vida
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
+    # The visits of Una vida (conversacion.md §12.14, P1046-P1051): one kept and one in
+    # vain, repeated from its orders and saved, quit and loaded with a visit promised.
+    add_test(NAME texto_visita
+      COMMAND ${CMAKE_COMMAND}
+        -DTEXTO=$<TARGET_FILE:galsim_texto>
+        -DGALSIM=$<TARGET_FILE:galsim_cli>
+        -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/visita.txt
+        -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_visita
+        "-DNEEDLES=Velada: a casa de los de Alluquius, a ver a Vereus.;Vereus está junto al fuego.;Vereus [87] te dice: «;Le dices: «Mañana iré a verlos.»;En casa de los de Vecius no hay nadie. Vuelves a casa.;Has ido a ver a Vereus, como dijiste.;(Vas a ver a Vereus. Para quedarte: hacer cuidar.)"
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
+
+    # P1100 (ADR 0063 §20.13): in Una vida, the night of a theft heard whose
+    # party she leads (seed 9, Veroblius): she decides the chase and the
+    # encounter; repeated from its orders (also by galsim --vecinos --modo
+    # vida) and saved in that night, quit and loaded.
+    add_test(NAME texto_robo_vida
+      COMMAND ${CMAKE_COMMAND}
+        -DTEXTO=$<TARGET_FILE:galsim_texto>
+        -DGALSIM=$<TARGET_FILE:galsim_cli>
+        -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/robo_vida.txt
+        -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_robo_vida
+        -DTEXTO_OPTS=
+        -DGALSIM_OPTS=--vecinos
+        -DSEED=9
+        "-DNEEDLES=ROBO DE ESTA NOCHE · Tu casa · la vaca;· Encabezas tú.;Si no dices nada: sales tras ellos esta noche con;lo decide tu carácter;Juntas a cinco y salís a media mañana;Si los alcanzáis, hablarás con ellos: devolverán al menos la mitad;Anoche los de abajo se llevaron la vaca de tu casa: juntas gente para salir;Juntaste gente y salisteis;hablaste con ellos y la devolvieron"
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
 
     # The same with a year of zones and errands (ADR 0055): repeated from its
@@ -345,7 +373,7 @@ if(GALSIM_BUILD_TESTS)
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_robo
         -DTEXTO_OPTS=
         -DGALSIM_OPTS=--vecinos
-        "-DNEEDLES=EL PLAN SI VIENEN;(por defecto);Reburrus [7] será quien cure;(Se corta el tiempo tras 24 días: esta noche se han llevado ganado.);ROBO DE ESTA NOCHE · La casa de Vecius;Esta noche, sin que nadie lo oiga, se llevan la vaca de la casa de Vecius;el castro se pondrá atento: desde mañana;salió tras ellos con;Los alcanzaron y hubo golpes;volvió con un golpe;ya está bien de la herida;Las casas se quejan: llevan;El castro vuelve a dormir tranquilo"
+        "-DNEEDLES=EL PLAN SI VIENEN;(por defecto);Reburrus [7] será quien cure;(Se corta el tiempo tras 24 días: esta noche se han llevado ganado.);ROBO DE ESTA NOCHE · La casa de Vecius;Esta noche, sin que nadie lo oiga, se llevan la vaca de la casa de Vecius;el castro se pondrá atento: desde mañana;salió tras ellos con;Los alcanzaron y hubo golpes;volvió con un golpe;ya está bien de la herida;Las casas empiezan a quejarse: llevan treinta días;Siguen las quejas por velar sin motivo;velar sin motivo: −;Lo que arriesga cada opción:;Reburrus [7] se queda para curar a los que vuelvan.;El castro vuelve a dormir tranquilo"
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_repeticion.cmake)
     add_test(NAME texto_robo_guardar
       COMMAND ${CMAKE_COMMAND}
@@ -354,6 +382,17 @@ if(GALSIM_BUILD_TESTS)
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_robo_guardar
         -DTEXTO_OPTS=
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_guardar.cmake)
+
+    # RB1 (ADR 0063 §20.8, Q1 of the QA 1 of the 4b in the text): the day of
+    # the chase lived with «llevar» tells the same chase as the parte, and the
+    # hash is that of robo.txt.
+    add_test(NAME texto_robo_llevar
+      COMMAND ${CMAKE_COMMAND}
+        -DTEXTO=$<TARGET_FILE:galsim_texto>
+        -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/robo_llevar.txt
+        -DBASE=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/robo.txt
+        -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_robo_llevar
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_robo_llevar.cmake)
 
     # The larder in sight (ADR 0076, E-M12): the year of un_ano.txt looking at
     # the larder every season ends with the same hash as without looking; and

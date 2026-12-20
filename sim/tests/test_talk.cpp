@@ -7,12 +7,15 @@
 #include <cstddef>
 #include <cstdint>
 #include <iterator>
+#include <map>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <utility>
 #include <vector>
 
 #include "galsim/agenda.hpp"
+#include "galsim/construction.hpp"
 #include "galsim/event_kinds.hpp"
 #include "galsim/life.hpp"
 #include "galsim/orders.hpp"
@@ -325,9 +328,13 @@ TEST_CASE("Talk: the rhythm of Una vida (P948-P955)") {
                 } else if (l.topic != talk_topic::kNone) {
                     ++other_topics;
                 }
-                // P951: an offer to her own house is no promise.
+                // P951: an offer to her own house is no promise; P971: what her house tells of another
+                // house promises with that house (the evening's visit), never with her own.
                 if (l.topic != talk_topic::kRequest && l.topic != talk_topic::kNone && s.agenda->household_of(l.who) == house) {
-                    for (std::uint8_t a = 1; a <= 3; ++a) CHECK_FALSE(s.life->promise_for(*s.world, l, a).has_value());
+                    for (std::uint8_t a = 1; a <= 3; ++a) {
+                        const std::optional<LifeSystem::Promise> pr = s.life->promise_for(*s.world, l, a);
+                        if (pr) CHECK(s.agenda->household_of(pr->with) != house);
+                    }
                 }
                 // P953 and P955.
                 if (l.fact.source == talk_source::kSkill) {
@@ -410,7 +417,8 @@ TEST_CASE("Talk: deciding in the slot keeps the chat said at its start (Q15)") {
 
 // P957: a task done or a pile short of a work is told also by who worked on it that
 // day, of any house, as «lo vio» and only with the words of who lent a hand (rare: the
-// huts are built by their own house; seeds 20 and 33 have it within 300 days, and the
+// huts are built by their own house; seeds 60 and 24 have it within 300 days since the visits
+// of §12.14 (20 and 33 before), and the
 // witnesses go through a save). P961: her house reproaches a slot she spent on a
 // promise only for the task the warning named.
 TEST_CASE("Talk: the work told by who lent a hand (P957) and the reproach only for what was warned (P961)") {
@@ -420,7 +428,7 @@ TEST_CASE("Talk: the work told by who lent a hand (P957) and the reproach only f
     const std::uint8_t helped_cond = talk_condition_code("echo_una_mano");
     REQUIRE(helped_cond != kNoCondition);
     std::size_t saved_witnesses = 0;
-    for (const std::uint64_t seed : {20ULL, 33ULL, 7ULL, 11ULL}) {
+    for (const std::uint64_t seed : {60ULL, 24ULL, 7ULL, 11ULL}) {
         FoundingSetup s = life_game(seed);
         FoundingSetup copy = life_game(seed + 100);
         Rng rng(seed);
@@ -620,13 +628,16 @@ TEST_CASE("Talk: QA 2 of M2 (Q2-3, Q2-5): her house's facts, visits kept only to
                     CHECK(s.life->answer_open(l, 1));
                 }
             }
-            // Q2-5 b: every visit kept today was with the visited one or her house, in the same place, not at home.
+            // P1046-P1048 (Q2-5 b): every visit kept today was «reunirse» at home in the evening, in the
+            // house of the visited (another house), with her (or, said for the house, someone of
+            // it of working age) at home or in bed; in vain or broken costs as it says.
             for (const Event& e : s.world->events().between(today, today)) {
                 if (e.kind != event_kind::kPromise || static_cast<PersonId>(e.subject) != led || (e.value & 0xFF) != promise_kind::kVisit) continue;
                 const auto state = static_cast<std::uint8_t>((e.value >> 8) & 0xFF);
-                if (state != promise_state::kKept && state != promise_state::kBroken && state != promise_state::kVoid) continue;
+                if (state == promise_state::kOpen || state == promise_state::kRewarned) continue;
                 ++visits;
                 const auto slot = static_cast<std::size_t>((e.value >> 16) & 0xFF);
+                CHECK(slot == agenda_code::kEvening);
                 const auto it = std::find_if(before.begin(), before.end(), [&](const LifeSystem::Promise& p) {
                     return p.day == today && p.slot == slot && p.kind == promise_kind::kVisit && p.with == static_cast<PersonId>(e.object);
                 });
@@ -636,17 +647,21 @@ TEST_CASE("Talk: QA 2 of M2 (Q2-3, Q2-5): her house's facts, visits kept only to
                 ++visits_kept;
                 const SlotPlan* mine = s.agenda->plan(led, slot);
                 REQUIRE(mine != nullptr);
-                CHECK(mine->place != agenda_code::kHome);
+                CHECK(mine->place == agenda_code::kHome);
                 CHECK(mine->place != place_out);
                 const PersonId target = it->visit != kNobody ? it->visit : it->with;
                 CHECK(house(target) != house(led));
-                bool together = false;
-                for (const PersonId id : s.world->people().living()) {
-                    const SlotPlan* theirs = s.agenda->plan(id, slot);
-                    if (id == led || theirs == nullptr || theirs->place != mine->place) continue;
-                    together = together || id == target || (it->visit_words != visit_words::kOne && house(id) == house(target));
-                }
-                CHECK(together);
+                const LifeSystem::VisitDay& v = s.life->visit_today();
+                CHECK(v.day == today);
+                REQUIRE(v.host != kNobody);
+                CHECK(house(v.host) == house(target));
+                if (it->visit_words == visit_words::kOne) CHECK(v.host == target);
+                const SlotPlan* theirs = s.agenda->plan(v.host, slot);
+                CHECK((s.needs->bedridden(v.host) || (theirs != nullptr && theirs->place == agenda_code::kHome)));
+                // P1049: the thanks of that house that evening.
+                CHECK(std::any_of(s.life->today().begin(), s.life->today().end(), [&](const LifeSystem::Approach& a) {
+                    return a.detail == chat_code::kVisitThanks && a.who == v.host;
+                }));
             }
         }
     }
@@ -655,4 +670,81 @@ TEST_CASE("Talk: QA 2 of M2 (Q2-3, Q2-5): her house's facts, visits kept only to
     CHECK(own_facts > 20);
     CHECK(own_harvest > 0);
     CHECK(visits > 0);
+    CHECK(visits_kept > 0);
+}
+
+TEST_CASE("Talk: §12.13-§12.14: the request for food spaced and answered (P972), the work of another house only on it (P1051)") {
+    std::int64_t asks = 0, answered = 0, works = 0, works_kept = 0, evening_promises = 0;
+    for (const std::uint64_t seed : {3ULL, 7ULL, 11ULL, 42ULL, 5ULL, 9ULL}) {
+        FoundingSetup s = life_game(seed);
+        Rng rng(seed * 17U);
+        std::map<PersonId, std::vector<std::pair<std::int64_t, std::uint8_t>>> asked;  // house -> (day, detail)
+        for (int d = 0; d < 365; ++d) {
+            answer_tomorrow(*s.world, *s.life, rng);
+            OrderRequest food;
+            food.day = s.world->days_elapsed() + 1;
+            food.kind = order_kind::kTalkAnswer;
+            food.target = s.life->led();
+            food.params = {0, rng.uniform_int(1, 3), 1, 0};
+            (void)s.world->submit_order(food);
+            s.world->step_days(1);
+            const PersonId led = s.life->led();
+            if (led == kNobody) continue;
+            const std::int64_t today = s.world->days_elapsed();
+            INFO("seed " << seed << ", day " << today);
+            for (const LifeSystem::Approach& a : s.life->today()) {
+                if (a.motive != approach_code::kFood) continue;
+                ++asks;
+                // P972: the same house again within comida_dias_misma_casa days only below a week of food, once.
+                std::vector<std::pair<std::int64_t, std::uint8_t>>& mine = asked[s.agenda->household_of(a.who)];
+                std::erase_if(mine, [&](const auto& x) { return x.first <= today - s.life->data().params.food_same_house_days; });
+                if (!mine.empty()) {
+                    CHECK(a.detail == 1);
+                    CHECK(std::none_of(mine.begin(), mine.end(), [](const auto& x) { return x.second == 1; }));
+                }
+                mine.emplace_back(today, a.detail);
+            }
+            for (const Event& e : s.world->events().between(today, today)) {
+                if (e.kind == event_kind::kTalkAnswer && ((e.value >> 16) & 0xFF) == kFoodAnswerChat) {
+                    ++answered;
+                    const auto answer = e.value & 0xFF;
+                    // «Lo hablaré en casa»: she knows; nothing promises grain.
+                    if (answer == 1) CHECK(((e.value >> 8) & 0xFF) == talk_effect::kKnows);
+                    CHECK(((e.value >> 8) & 0xFF) != talk_effect::kPromise);
+                }
+                if (e.kind != event_kind::kPromise || static_cast<PersonId>(e.subject) != led) continue;
+                const auto state = static_cast<std::uint8_t>((e.value >> 8) & 0xFF);
+                const auto with = static_cast<PersonId>(e.object);
+                // P951, P971: never a promise with her own house out of a request.
+                if (state == promise_state::kOpen && (e.value & 0xFF) != promise_kind::kMind && (e.value & 0xFF) != promise_kind::kLoad &&
+                    (e.value & 0xFF) != promise_kind::kWood && promise_told_of(e.value) != kNobody) {
+                    CHECK(s.agenda->household_of(with) != s.agenda->household_of(led));
+                    ++evening_promises;
+                }
+                if ((e.value & 0xFF) != promise_kind::kWork || s.agenda->household_of(with) == s.agenda->household_of(led)) continue;
+                if (state == promise_state::kOpen || state == promise_state::kRewarned) continue;
+                ++works;
+                if (state != promise_state::kKept) continue;
+                ++works_kept;
+                const auto slot = static_cast<std::size_t>((e.value >> 16) & 0xFF);
+                const ConstructionSystem::Assignment* a = s.construction->task_of(led, slot);
+                REQUIRE(a != nullptr);
+                const ConstructionSystem::Work* w = s.construction->find(a->work);
+                REQUIRE(w != nullptr);
+                CHECK(s.agenda->household_of(w->owner) == s.agenda->household_of(with));
+            }
+        }
+        // Saved and loaded at the end, the life goes on identical (the promises with who told them, P971).
+        const std::vector<std::byte> bytes = s.world->save();
+        FoundingSetup t = life_game(seed + 1000);
+        REQUIRE(t.world->load(bytes));
+        s.world->step_days(30);
+        t.world->step_days(30);
+        CHECK(s.world->state_hash() == t.world->state_hash());
+    }
+    MESSAGE("food asked " << asks << ", answered " << answered << "; work of another house closed " << works << ", kept " << works_kept
+                          << "; promises told by another than their house " << evening_promises);
+    CHECK(asks > 0);
+    CHECK(answered > 0);
+    CHECK(works_kept > 0);
 }

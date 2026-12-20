@@ -25,12 +25,23 @@
 //   With --texto, the text front-end (P589, P591), a day pattern of seguir,
 //       esperar noche, dormir by day and hasta-que-acabe: CH11 cuts by a chat
 //       while waiting or sleeping: 0; PA1 a task left that was never shown as
-//       expected: 0.
+//       expected: 0. VM1 and VM2 (P1191): 20 seeds × 3 years of «seguir»
+//       only, no command that moves nothing twice in a row, every end of a life
+//       told when it happens, and the relay from the first circle of §5.8
+//       (children of 12 or more, her house, her blood) with people.
 //   QC7 (ADR 0063 §18.3, P806), the text in Una vida with the conflicts on (as
 //       the game): every conflict event of the led person's house (52, 54, 68)
 //       that has a line in the parte is told that night: 100 %; the cuts by a
 //       conflict (a fight of her house, her house set aside) <= 3 a year.
-// Usage: galsim_life_criteria [--semillas N] [--anios N] [--comprobar] [--ayuda] [--texto] [--datos DIR]
+//   With --vecinos (ADR 0063 §20.8, §20.13), Una vida with the neighbours and
+//       the conflicts, led by a man of 25-45 who hunts most: UV1 nobody comes
+//       up to her nor talks to her in a slot of perseguir or vigilar_noche: 0;
+//       P1100 (P1183): PV1, the same games with an 802 and an 803 for every
+//       theft's party: applied always when she leads it, kNotInMode always when
+//       someone else does; PV2 nights a year she leads a party (shown); PV3 the
+//       hash of the games without those orders (shown, to compare with main:
+//       without orders P1100 changes nothing).
+// Usage: galsim_life_criteria [--semillas N] [--anios N] [--comprobar] [--ayuda] [--texto] [--vecinos] [--datos DIR]
 // Exit code 1 with --comprobar if a criterion fails.
 
 #include <algorithm>
@@ -49,10 +60,13 @@
 #include "galsim/calendar.hpp"
 #include "galsim/conflicts.hpp"
 #include "galsim/event_kinds.hpp"
+#include "galsim/kinship.hpp"
 #include "galsim/life.hpp"
 #include "galsim/needs.hpp"
 #include "galsim/orders.hpp"
 #include "galsim/scenario.hpp"
+#include "galsim/skills.hpp"
+#include "galsim/agenda.hpp"
 #include "galsim/weather.hpp"
 #include "text_game.hpp"
 
@@ -100,6 +114,143 @@ void lead_someone(World& world, const LifeSystem& life) {
     }
 }
 
+// UV1 (ADR 0063 §20.8, P1099): Una vida with the neighbours, the person led a
+// man of 25-45 with the most hunting (often in the parties). Nobody comes up
+// to her (event 32) nor speaks to her (33) in a slot where her plan is
+// perseguir or vigilar_noche.
+// P1100 (P1183): `orders` gives an 802 and an 803 for the party of every
+// theft (PV1, counted in `pv`); without them, the nights she leads (PV2) and
+// the hash of the games (PV3).
+struct Pv {
+    std::int64_t lead_nights = 0;      // PV2
+    std::int64_t thefts = 0;           // nights with a party that can go
+    std::int64_t lead_sent = 0;        // PV1: orders of hers when she leads
+    std::int64_t lead_applied = 0;
+    std::int64_t other_sent = 0;       // PV1: when someone else leads
+    std::int64_t other_not_mode = 0;
+    std::uint64_t hash = 0;            // PV3
+};
+
+int run_uv1_pass(int seeds, int years, const std::string& data_dir, bool orders, Pv& pv, std::int64_t& busy_slots,
+                 std::int64_t& bad, std::int64_t& approaches) {
+    for (int seed = 1; seed <= seeds; ++seed) {
+        FoundingOptions o;
+        o.mode = play_mode::kLife;
+        o.neighbours = true;
+        o.conflicts = true;
+        FoundingSetup setup = create_founding(static_cast<std::uint64_t>(seed), from_bce(300), data_dir, o);
+        if (!setup || setup.life == nullptr || setup.agenda == nullptr || setup.skills == nullptr) {
+            std::fprintf(stderr, "semilla %d: %s\n", seed, setup.error.c_str());
+            return 1;
+        }
+        World& world = *setup.world;
+        PersonId led = kNobody;
+        for (const PersonId id : world.people().living()) {
+            const Person& p = world.people().all()[id - 1];
+            const std::int64_t age = People::age_years(p, world.days_elapsed());
+            if (p.home != setup.founded || p.sex != Sex::Male || age < 25 || age > 45 || !setup.life->can_lead(world, id)) continue;
+            if (led == kNobody || setup.skills->level(id, skill_code::kHunting) > setup.skills->level(led, skill_code::kHunting)) led = id;
+        }
+        if (led == kNobody) continue;
+        OrderRequest r;
+        r.day = world.days_elapsed() + 1;
+        r.kind = order_kind::kPersonLead;
+        r.target = led;
+        (void)world.submit_order(r);
+        const AgendaData& ad = setup.agenda->data();
+        const Activity* chase = ad.find_activity("perseguir");
+        const Activity* watch = ad.find_activity("vigilar_noche");
+        const auto code = [&](const Activity* a) { return a != nullptr ? static_cast<std::uint8_t>(a - ad.activities.data()) : agenda_code::kNone; };
+        const std::uint8_t c_chase = code(chase);
+        const std::uint8_t c_watch = code(watch);
+        std::vector<std::pair<OrderId, bool>> sent;  // PV1: the orders of yesterday and whether she led
+        for (std::int64_t d = 0; d < std::int64_t{years} * 365; ++d) {
+            world.step_days(1);
+            for (const auto& [id, leads] : sent) {
+                std::uint32_t answer = 0xFFFF;
+                for (const Event& e : world.events().between(world.days_elapsed(), world.days_elapsed())) {
+                    if (e.subject != id) continue;
+                    if (e.kind == event_kind::kOrderApplied) answer = order_reason::kNone;
+                    if (e.kind == event_kind::kOrderRejected) answer = event_kind::order_reason_of(e.value);
+                }
+                (leads ? pv.lead_sent : pv.other_sent) += 1;
+                pv.lead_applied += leads && answer == order_reason::kNone ? 1 : 0;
+                pv.other_not_mode += !leads && answer == order_reason::kNotInMode ? 1 : 0;
+            }
+            sent.clear();
+            const PersonId me = setup.life->led();
+            if (me == kNobody || world.people().all()[me - 1].is_dead()) break;
+            if (setup.conflicts != nullptr) {
+                for (const Chase& c : setup.conflicts->chases()) {
+                    if (c.theft_day != world.days_elapsed() || !c.can) continue;
+                    ++pv.thefts;
+                    pv.lead_nights += c.leader == me ? 1 : 0;
+                    if (!orders) continue;
+                    OrderRequest q;
+                    q.day = world.days_elapsed() + 1;
+                    q.kind = order_kind::kChase;
+                    q.target = c.house;
+                    q.params[0] = c.mode == chase_code::kLeave ? chase_code::kNow : c.mode;
+                    q.params[1] = c.mode == chase_code::kGather ? c.gather : 0;
+                    const OrderId go = world.submit_order(q);
+                    q.kind = order_kind::kEncounter;
+                    q.params = {chase_code::kFight, 0, 0, 0};
+                    const OrderId meet = world.submit_order(q);
+                    if (go != kNoOrder) sent.emplace_back(go, c.leader == me);
+                    if (meet != kNoOrder) sent.emplace_back(meet, c.leader == me);
+                }
+            }
+            std::array<bool, agenda_code::kSlots> busy{};
+            for (std::size_t sl = 0; sl < agenda_code::kSlots; ++sl) {
+                const SlotPlan* plan = setup.agenda->plan(me, sl);
+                busy[sl] = plan != nullptr && plan->activity != agenda_code::kNone && (plan->activity == c_chase || plan->activity == c_watch);
+                busy_slots += busy[sl] ? 1 : 0;
+            }
+            for (const Event& e : world.events().between(world.days_elapsed(), world.days_elapsed())) {
+                std::size_t slot = agenda_code::kSlots;
+                if (e.kind == event_kind::kApproach && e.object == me) slot = approach_code::slot_of(e.value);
+                if (e.kind == event_kind::kTalk && e.subject != me) slot = talk_slot_of(e.value);
+                if (slot >= agenda_code::kSlots) continue;
+                ++approaches;
+                bad += busy[slot] ? 1 : 0;
+            }
+        }
+        pv.hash = hash_mix(hash_mix(pv.hash, static_cast<std::uint64_t>(seed)), world.state_hash());
+    }
+    return 0;
+}
+
+int run_uv1(int seeds, int years, const std::string& data_dir, bool check) {
+    std::int64_t busy_slots = 0;
+    std::int64_t bad = 0;
+    std::int64_t approaches = 0;
+    Pv plain;
+    if (run_uv1_pass(seeds, years, data_dir, false, plain, busy_slots, bad, approaches) != 0) return 1;
+    std::int64_t busy2 = 0;
+    std::int64_t bad2 = 0;
+    std::int64_t approaches2 = 0;
+    Pv ordered;
+    if (run_uv1_pass(seeds, years, data_dir, true, ordered, busy2, bad2, approaches2) != 0) return 1;
+    std::printf("UV1 (Una vida con vecinos, %d partidas de %d años, un hombre de 25-45 de los que más cazan): %lld franjas de "
+                "perseguir o vigilar; %lld acercamientos o charlas en ellas (0) de %lld\n",
+                seeds, years, static_cast<long long>(busy_slots), static_cast<long long>(bad), static_cast<long long>(approaches));
+    const bool ok = bad == 0 && busy_slots > 0;
+    if (check) std::printf("UV1 nadie se acerca en la persecución ni en la vigía: %s\n", ok ? "cumple" : "NO CUMPLE");
+    std::printf("PV1 (P1100, las mismas partidas con una 802 y una 803 por robo): encabeza ella, %lld de %lld aplicadas; "
+                "encabeza otro, %lld de %lld con kNotInMode\n",
+                static_cast<long long>(ordered.lead_applied), static_cast<long long>(ordered.lead_sent),
+                static_cast<long long>(ordered.other_not_mode), static_cast<long long>(ordered.other_sent));
+    const bool pv1 = ordered.lead_sent > 0 && ordered.other_sent > 0 && ordered.lead_applied == ordered.lead_sent &&
+                     ordered.other_not_mode == ordered.other_sent;
+    if (check) std::printf("PV1 la 802 y la 803 solo de quien encabeza: %s\n", pv1 ? "cumple" : "NO CUMPLE");
+    std::printf("PV2 (sin juzgar) noches con robo que perseguir: %lld; las encabeza ella %lld (%.2f al año por partida)\n",
+                static_cast<long long>(plain.thefts), static_cast<long long>(plain.lead_nights),
+                static_cast<double>(plain.lead_nights) / (static_cast<double>(seeds) * years));
+    std::printf("PV3 (sin juzgar) huella de las partidas sin esas órdenes: %016llx (debe ser la de main: sin órdenes P1100 no cambia nada)\n",
+                static_cast<unsigned long long>(plain.hash));
+    return check && !(ok && pv1) ? 1 : 0;
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -110,6 +261,7 @@ int main(int argc, char** argv) {
     bool text = false;
     bool talk = false;
     bool rhythm = true;
+    bool neighbours = false;  // --vecinos: UV1 (ADR 0063 §20.8)
     std::string data_dir = GALSIM_DATA_DIR;
     for (int i = 1; i < argc; ++i) {
         if (std::strcmp(argv[i], "--comprobar") == 0) {
@@ -120,6 +272,8 @@ int main(int argc, char** argv) {
             text = true;
         } else if (std::strcmp(argv[i], "--charla") == 0) {
             talk = true;
+        } else if (std::strcmp(argv[i], "--vecinos") == 0) {
+            neighbours = true;
         } else if (std::strcmp(argv[i], "--sin-ritmo") == 0) {
             rhythm = false;  // --charla without P948 and P949 (the before of §12.9)
         } else if (std::strcmp(argv[i], "--semillas") == 0 && i + 1 < argc) {
@@ -129,12 +283,13 @@ int main(int argc, char** argv) {
         } else if (std::strcmp(argv[i], "--datos") == 0 && i + 1 < argc) {
             data_dir = argv[++i];
         } else {
-            std::fprintf(stderr, "Uso: galsim_life_criteria [--semillas N] [--anios N] [--comprobar] [--ayuda] [--texto] [--charla [--sin-ritmo]] [--datos DIR]\n");
+            std::fprintf(stderr, "Uso: galsim_life_criteria [--semillas N] [--anios N] [--comprobar] [--ayuda] [--texto] [--charla [--sin-ritmo]] [--vecinos] [--datos DIR]\n");
             return 2;
         }
     }
     if (seeds < 1 || years < 1) return 2;
     if (talk) return galsim::talk_criteria(seeds, years, data_dir, check, rhythm);  // M2 (conversacion.md §12.5)
+    if (neighbours) return run_uv1(seeds, years, data_dir, check);
 
     // ---- R1: El común.
     std::int64_t cut_days = 0;
@@ -307,6 +462,8 @@ int main(int argc, char** argv) {
             std::vector<PersonId> came;
             std::vector<std::uint8_t> phrases;
             for (const LifeSystem::Approach& a : s.life->today()) {
+                // P1049: the thanks of a visit are the visit itself, not someone who comes up to her (CH6, CH7, CH10).
+                if (a.motive == approach_code::kChat && a.detail == chat_code::kVisitThanks) continue;
                 ch6 += std::find(came.begin(), came.end(), a.who) != came.end() ? 1 : 0;
                 came.push_back(a.who);
                 if (a.motive == approach_code::kChat) {
@@ -499,6 +656,85 @@ int main(int argc, char** argv) {
                     static_cast<long long>(ch11), static_cast<long long>(waits), static_cast<long long>(pa1),
                     static_cast<long long>(text_days));
         text_ok = ch11 == 0 && pa1 == 0;
+        // VM1, VM2 (P1191, ADR 0063 §20.17): 20 seeds × 3 years of «seguir» only.
+        std::int64_t stuck = 0;
+        std::int64_t relays = 0;
+        std::int64_t untold = 0;
+        std::int64_t ends = 0;
+        std::int64_t wrong_circle = 0;
+        std::int64_t vm_days = 0;
+        for (int seed = 1; seed <= seeds; ++seed) {
+            text::GameOptions o;
+            o.seed = static_cast<std::uint64_t>(seed);
+            o.data_dir = data_dir;
+            o.founding.mode = play_mode::kLife;
+            std::string error;
+            std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
+            if (game == nullptr) {
+                std::fprintf(stderr, "%s\n", error.c_str());
+                return 1;
+            }
+            std::ostringstream out;
+            game->intro(out);
+            (void)game->execute("elegir 1", out);
+            const std::int64_t start = game->world().days_elapsed();
+            std::int32_t still = 0;
+            while (game->world().days_elapsed() < start + 3 * kDaysPerYear) {
+                if (game->led() == kNobody) {
+                    out.str({});
+                    (void)game->execute("elegir 1", out);
+                    if (game->led() == kNobody) break;
+                }
+                const PersonId before_led = game->led();
+                const std::int64_t before_day = game->world().days_elapsed();
+                const std::size_t before_slot = game->living_slot();
+                const std::int64_t before_relays = game->stats().relays;
+                out.str({});
+                (void)game->execute(game->living_slot() < agenda_code::kSlots ? "seguir" : "dormir", out);
+                if (game->stats().relays > before_relays) {
+                    ++relays;
+                    const std::string said = out.str();
+                    // VM1: told at the dawn it happens (the day closed, its line).
+                    untold += said.find("Ha muerto ") == std::string::npos && said.find("ya no vive en") == std::string::npos &&
+                                      said.find(" se fue ") == std::string::npos
+                                  ? 1
+                                  : 0;
+                    // VM2: the first circle of §5.8 with people (children of 12 or more first; nobody only if no kin at all).
+                    const World& w = game->world();
+                    const std::span<const Person> all = w.people().all();
+                    const std::uint8_t circle = game->relay_circle();
+                    bool child = false;
+                    bool kin = false;
+                    const SettlementId home = all[before_led - 1].home;
+                    for (const PersonId id : w.people().living()) {
+                        const Person& p = all[id - 1];
+                        if (id == before_led || p.home != home || People::age_years(p, w.days_elapsed()) < 12) continue;
+                        child = child || p.mother == before_led || p.father == before_led;
+                        kin = kin || kinship(w.people(), before_led, id, Ancestry::kMaxDepth).has_value();
+                    }
+                    wrong_circle += (child && circle != 0) || (!child && circle == 0) || (circle == 3 && kin) ? 1 : 0;
+                    ends += circle == 3 ? 1 : 0;
+                }
+                const bool moved = game->world().days_elapsed() != before_day || game->living_slot() != before_slot ||
+                                   game->led() != before_led;
+                still = moved ? 0 : still + 1;
+                if (still >= 2) {
+                    ++stuck;  // two commands in a row that move nothing
+                    break;
+                }
+            }
+            vm_days += game->world().days_elapsed() - start;
+        }
+        const double years_played = static_cast<double>(vm_days) / kDaysPerYear;
+        std::printf("VM1 (P1191, solo «seguir», %d partidas × 3 años): atascos %lld (0); vidas que acaban %lld (%.2f por año jugado), "
+                    "sin contar al alba %lld (0)\n",
+                    seeds, static_cast<long long>(stuck), static_cast<long long>(relays),
+                    years_played > 0 ? static_cast<double>(relays) / years_played : 0.0, static_cast<long long>(untold));
+        std::printf("VM2 relevo fuera del primer círculo de §5.8 con gente: %lld de %lld (0); sin nadie de su casa ni de su sangre: %lld\n",
+                    static_cast<long long>(wrong_circle), static_cast<long long>(relays), static_cast<long long>(ends));
+        const bool vm = stuck == 0 && untold == 0 && wrong_circle == 0;
+        std::printf("%s VM1, VM2\n", vm ? "CUMPLE" : "NO CUMPLE");
+        text_ok = text_ok && vm;
     }
     // ---- QC7 (ADR 0063 §18.3): the conflicts of her house in the night, in the text.
     std::int64_t qc7_events = 0;

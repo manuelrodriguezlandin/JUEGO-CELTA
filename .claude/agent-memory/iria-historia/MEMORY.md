@@ -40,6 +40,9 @@ Bloqueados (no insistir; lo necesario va a `tareas-pc.md` §4): dle.rae.es, doct
 - Tereso et al. 2016: «escanda» del informe del PC = *T. dicoccum* (escanda menor en la biblia). «two crops a year» no implica el mismo campo. Nada sobre castros del Hierro.
 - Okmok: McConnell et al. 2020, no Sigl 2015. P31 (enfermos en el camino) = tópico babilonio (Estrabón XVI 1, 20).
 
+- Plutarco *Solón* 23, 3 (Perrin, LacusCurtius `Plutarch/Lives/Solon*.html`): oveja = 1 dracma = una medida de grano; buey 5 (Demetrio). Gelio XI 1, 2 (Latin Library `gellius/gellius11.shtml`): lex Aternia, oveja 10 ases, buey 100. Corbett 1988 (WD 16(9)) y opendocs.ids.ac.uk, bloqueados.
+- Grano en boca de la gente (E3, 19-12): medio cesto 5 kg, cesto 10, carga 30 (guía §4.2). E2 grado 1 ya incluye a la pareja de quien encabeza (P1066).
+
 ## Errores recurrentes que vigilar (en todos los departamentos)
 Historia y certeza:
 - Crastoeiro es Hierro, no Bronce. Estatuas de guerreros: fecha [DEBATIDO], no «fase final». [CONSENSO] puesto a un solo hallazgo o a lo que solo tiene el fuego como base.
@@ -73,3 +76,6 @@ Habla y frases:
 - Wikipedia: «Vicia faba» da 340 kcal/100 g (seca, cruda); «Barley» es cebada cocida y «Proso millet», harina. apeda.gov.in no resuelve desde la nube.
 - Textos del parte: vigilar que un suceso de la noche D no se cuente como ya sabido en el parte del día D (robo sin aviso, 4b).
 - 4b texto (§20.11): «semana» fuera también en `postura` y quejas («siete días»). Carácter de quien encabeza = «atrevido»/«prudente» (palabras de la asamblea). Estrabón III 4, 17 comprobado (mujeres paren y acuestan al marido: tópico). Brown 1970 AA 72(5): 1073–1078, referencia comprobada, contenido no leído (escholarship.org bloqueado).
+- García Ramos 1909 (*Estilos consuetudinarios…*, no el de 1912, que es otro libro): OCR por WebFetch en archive.org/stream/…/…_djvu.txt (la descarga directa está bloqueada). Para casas solo «acarreo de materiales para la edificación ó reconstrucción de viviendas»; el emparzar es del campo. Roga en obra = extensión (construccion.md §14.14).
+- Banco de frases: el generador salta las claves de `M2B` y las que empiezan por «10»; una clave nueva fuera de esa lista (p. ej. 2g) rompe por `SOURCE`: añadirla a `M2B` y avisar a Antía. Una condición por texto: marcas extra (como `no_a_tu_casa`) van como `primera_vez`.
+- Frases que valen «en cama y 3 días más»: sin tiempo verbal que fije el estado («lo de {persona}…»).

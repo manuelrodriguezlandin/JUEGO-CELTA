@@ -1166,3 +1166,160 @@ Cuando la casa es la tuya, se dice **«tu casa»**. Cuando estás en la partida,
   - «Si no dices nada»: «sales tras ellos esta noche con {nombres}: eres atrevido» · «juntas gente para salir a media mañana ({n} en total): eres prudente y la casa robada no es la tuya» · «no sales: {tu casa|casa} lo reclamará»;
   - lo que arriesga cada opción: las mismas líneas de §20.11.2;
   - encuentro: «(qué harás si los alcanzáis; si no dices nada, lo decide tu carácter)».
+
+### 20.12 Hecho (Antía, 19-12-2026; rama `claude/qa-4b-arreglos`)
+
+**Primera tanda, cerrada** (§20.9, puntos 1–9). P1100 (segunda tanda) no está hecha: PR2 y W10 quedan para Roi (abajo).
+
+- **Q1 · la causa.** No era la caché de la copia: la 802 sí llegaba a la copia, pero el núcleo la rechazaba (`kNotPossible`) porque tras `World::load` las casas de la agenda (`household_of`, derivado, sin guardar) estaban vacías y `pick_party` no encontraba a nadie. Lo mismo le pasaba a cualquier partida cargada que diera la 802 después de cargar. Arreglo en el núcleo: `System::after_load`, que `World::load` llama al final; la agenda rehace sus casas. La foto de la copia también se toma de nuevo si la cola de órdenes creció (`real_bytes_orders_`). Pruebas: `texto_robo_llevar` (RB1: la noche de la persona y el parte, la misma línea, y la huella de `robo.txt`) y, en `test_defence_4b.cpp`, la 802 tras cargar en la parada en un mundo de otra semilla da la misma huella que de corrido. De paso, Q8: los nombres de la salida salen de la agenda del día (en la copia, de la suya) y la partida se guarda hasta que se cuenta su parte (con un `seguir` de meses se perdía).
+- **P1091–P1093 en el núcleo.** `go_block` (quién puede ir hoy: §16.1.3), `given_leader`, `default_leader` (la misma para `plan()` y la partida; a igualdad, la casa robada o el menor id) y `healer` (dado o por defecto). La partida: el dado encabeza si puede ir, aunque esté fuera de los ocho primeros; quien cura se queda mientras queden dos (si no, sale el último). `role_fits` de encabeza: como los que salen y 25–45. La vigía de noche nunca a quien tiene `near_home_only` (embarazo avanzado, posparto, criatura de pecho), ni dada (el «no» con su razón: «espera una criatura», «acaba de parir», «tiene una criatura de pecho»). **La huella de oro no cambia**; cambian las de las partidas con vecinos.
+- **El texto** (frases de §20.11): la parada (cabecera, «Si no dices nada» con su porqué, «{dado} no puede ir», «se queda para curar», «Lo que arriesga cada opción» con `preview`, `reach_of` y `strength_of` del núcleo y los cortes 1,5 y 0,8; porcentajes en `--pruebas`), «En peligro» al día siguiente y solo si salieron, «Llegaron tarde» con sus cinco causas, las líneas de la guerra y las muertes del castro fuera del recorte, las quejas por velar (día 31, cada 28 días, el cierre y `postura`), Una vida en «tú»/«vosotros» y en orden, «Juntar gente» por la mañana, nadie se acerca en una franja de perseguir o de vigía (núcleo, `LifeSystem`), Q7, Q11–Q16, cargar en la parada (Q9: el parte del día cargado vuelve a salir).
+
+**Medido** (release; las mismas semillas antes, `main` 3484555, y después):
+
+| Criterio | Antes | Después | |
+|---|---|---|---|
+| CF27 (200 × 10) | 99,7 · 38,0 · 60,7 % · 0,84 | 99,5 · 37,1 · 61,7 % · 0,85 | cumple |
+| W14 (200 × 10) | 57,1 % de 56 | 57,1 % de 56 | cumple |
+| W10 (200 × 10) | 81,2 % de 335 | **76,9 % de 334** | **no cumple** (≥ 78) |
+| W10 (400 × 10) | 80,9 % de 633 | 79,0 % de 613 | cumple |
+| AT1 (200 × 10) | 43,5 días · 0,23 · 1,16 % | 43,7 · 0,22 · 1,16 % | cumple |
+| W3, W4/CF6, CF21 (200 × 10) | 96,4 % · 0,57 ‰ · 0,67 | 96,5 % · 0,50 ‰ · 0,67 | cumple |
+| VG1 (200 × 10) | — | 0 de 87 312 noches | cumple |
+| PL1c (200 × 10) | — | 1 245 de 1 460 iguales, 215 de la misma caza (la casa robada), 0 distintos | cumple |
+| PL1 (`--papeles`, 200 × 10) | — | el dado encabeza 1 275 de 1 275 en que podía ir (no podía en 140); quien cura sale 0 de 1 118 | cumple |
+| PR1 (`--perseguir`, 200 × 10, sin aviso) | — | «ya» alcanza 40,8 %, «juntar» 19,2 % (× 2,1) | cumple (≥ 1,5) |
+| PR2 (ídem) | — | sin choque: «ya» 15,8 %, «juntar» 28,4 % (+12,6); heridos por robo 0,06 y 0,05 | **no cumple** (+15) |
+| UV1 (`galsim_life_criteria --vecinos`, 20 × 2) | — | 0 de 31 934 acercamientos y charlas en 90 franjas de perseguir o vigía | cumple |
+| PR3 (prueba, 50 paradas) | — | el escalón de «ya» es el de `reach_of` y la 802 sale con ese retraso | cumple |
+| G7 (`galsim_herd_criteria --solo vecinos --anios 50`, 300) | vacas 74,1 · la peor 17,9 · 3 bajo el 25 %; ovejas 97,8; cabras 103,5; cerdos 106,0 | vacas 74,4 · 17,1 · 4; ovejas 98,1; cabras 103,5; cerdos 106,6 | cumple |
+| W17 (`--anios 20 --semillas-vecinos 100 --w17`) | vacas 76,9 % · cabezas 89,2 % | vacas 75,9 % · cabezas 88,8 % | cumple (≥ 70) |
+
+G9 de la misma tanda no cumple **ni antes ni después** (casos «aparte» con ganado de un conflicto por encima de 1 por especie en 100): no es de esta tanda.
+
+**Para Roi.** (1) **PR2 no cumple por 2,4 puntos**, pero el dilema no es falso: «juntar» recupera sin choque casi el doble que «ya» y «ya» alcanza el doble; no he tocado datos (§20.4). (2) **W10** baja 1,9 puntos con 400 semillas (80,9 → 79,0) y a 200 queda en 76,9: cambia quién va (quien cura se queda, el que encabeza puede venir de más atrás). Con 400 cumple; ¿se juzga con 400, o se mira la composición de la partida?
+
+### 20.13 Tras la primera tanda: PR2, W10, P1100 y Q10 (Roi, 19-12-2026; provisionales P1181–P1184)
+
+Va detrás de §20.12 (Antía, rama `claude/qa-4b-arreglos`). Sin medir nada nuevo: leo las cifras de §20.12.
+
+1. **PR2 (P1181): el dilema es de verdad; cambia el objetivo, no los datos.** Lo que tenía que demostrar PR2 es que «juntar» compra algo que «ya» no tiene, y lo compra: de los alcanzados, recupera sin pelea 28,4 % frente a 15,8 % (× 1,8), mientras «ya» alcanza × 2,1. Los +15 puntos eran una cifra mía sin base; con tasas tan bajas, una diferencia absoluta castiga justo lo que importa, la proporción. El jugador no ve porcentajes, ve los escalones de la parada (cortes 1,5 y 0,8 de P1095), y 1,8 ya cae en otro escalón. Ajustar datos para ganar 2,4 puntos movería el choque y con él CF27 y W10, que están en el borde: no compensa. **PR2 pasa a «juntar» ≥ 1,5 × «ya» en recuperado sin choque de los alcanzados** (el mismo listón que PR1), y se añade, juzgado, **PR2b: choque de los alcanzados con «ya» > con «juntar»** (el coste de salir ya tiene que existir; si no, «ya» gana en todo y vuelve a mí). Heridos por robo de cada uno, sin juzgar, como hasta ahora.
+2. **W10 (P1182): el umbral baja a 75 % y se juzga la medida limpia.** 76,9 % (200) y 79,0 % (400) son la misma cifra dentro del ruido (± 2,2 puntos con 334 choques): el cambio de quién va (quien cura se queda, quien encabeza puede venir de más atrás) cuesta 1–2 puntos reales y es correcto, porque es lo que el jugador decide. Juzgar con 400 dobla el tiempo y sigue parpadeando en 78. Lo que W10 protege es que los choques no acaben en carnicería, y eso lo mide mejor la línea que ya se enseña sin juzgar, la del lado que cede de 3 o más (94 % en §18): **W10 ≥ 75 % (200 × 10) y W10b, lado que cede de 3 o más, ≥ 90 %, ahora juzgado.** Si W10b no llega a 90, a mí antes de tocar nada. A 50 años, los dos sin juzgar (P920).
+3. **P1100 (P1183): se hace ya, como segunda tanda de la 4b,** detrás de los fallos abiertos de la QA 3 de M2 y antes de P1175 (cambia el orden de P1176 solo en eso). Es acotado (dejar pasar la 802 y la 803 de quien encabeza y su corte, con las frases de §20.11.10 ya escritas), el contexto de la 4b está fresco y es justo el encargo del director: decidir en primera persona. Criterios: **PV1**, en Una vida con vecinos (20 × 2, `galsim_life_criteria --vecinos`), la 802/803 de quien encabeza se aplica siempre y la de cualquier otra persona sale `kNotInMode`; **PV2**, sin juzgar, cuántas noches al año tu persona encabeza (para saber si se verá en la demo); **PV3**, sin órdenes, la huella es la de hoy. Y un guion de demo, `robo_vida.txt`, con una persona que encabeza.
+4. **Q10 (P1184): vale, con una condición.** La memoria de la despensa (E1) se guarda en el sobre del texto al acabar la E2, que la toca de todos modos: hacerlo dos veces no tiene sentido. Mientras tanto, la prueba de cargar (CG1) deja fuera **solo** la línea «Despensa: …», dicho en la prueba como fallo conocido, y queda hecho **antes de la siguiente demo al director**, aunque la E2 se retrase.
+
+**Encargo corto para Antía** (en `claude/qa-4b-arreglos` o la siguiente):
+- `galsim_conflict_criteria --perseguir`: PR2 como cociente ≥ 1,5 y PR2b (choque de los alcanzados, «ya» > «juntar»), juzgados.
+- `galsim_conflict_criteria`: W10 ≥ 75 % y W10b (lado que cede de 3 o más) ≥ 90 %, juzgados a 10 años; a 50, sin juzgar. Comentario de cabecera y `.claude/rules/tecnico.md` al día.
+- P1100 en la segunda tanda (P1183), con PV1–PV3 y `robo_vida.txt`.
+- Q10 con E2 (P1184); hasta entonces, la excepción de la despensa, escrita en CG1.
+
+### 20.14 Hecho: segunda tanda (Antía, 19-12-2026; rama `claude/qa-4b-tanda2`)
+
+Lo de §20.13 y los dos cambios de redacción de Iria (tablón del 19-12).
+
+- **PR2, PR2b, W10, W10b** (P1181, P1182), en `galsim_conflict_criteria` y `tecnico.md`. Mismas semillas que §20.12; el núcleo de El común no cambia, así que las cifras son las mismas:
+
+| Criterio | Cifra (200 × 10) | Listón | |
+|---|---|---|---|
+| PR1 (`--perseguir`) | «ya» alcanza 40,8 %, «juntar» 19,2 % (× 2,1) | ≥ × 1,5 | cumple |
+| PR2 | sin choque de los alcanzados: «juntar» 28,4 %, «ya» 15,8 % (× 1,79) | ≥ × 1,5 | cumple |
+| PR2b | choque de los alcanzados: «ya» **43,0 %**, «juntar» **54,5 %** | «ya» > «juntar» | **no cumple** |
+| W10 | 76,9 % de 334 choques | ≥ 75 % | cumple |
+| W10b | lado que cede de 3 o más: 93,0 % de 187 | ≥ 90 % | cumple |
+
+Heridos por robo, sin juzgar: «ya» 0,06, «juntar» 0,05. **PR2b no cumple y no he tocado datos** (§20.13: a Roi). Lo que pasa: con «ya» salen dos o tres; cuando los alcanzan suelen ser menos y quien encabeza manda volver sin pelea (de los alcanzados, 41 % vuelven sin choque y sin ganado). Con «juntar» salen cinco: más fuerza, más «asustar» que sale bien, pero también más peleas. El coste de salir ya existe, pero no es el choque: es volver con las manos vacías.
+
+- **Iria:** por debajo de la edad de trabajar, «es un niño» o «es una niña» (de ahí a 15, como estaba); `postura` con una orden para mañana: «Postura: Atentos, por el robo (desde mañana, porque lo dices tú).», sin «por el robo» si el último motivo no es un robo contra vosotros. El número de la fuerza ya iba en palabras y sin contar a los de fuera.
+- **P1100** (P1183). Núcleo: `LifeSystem::veto` deja pasar la 802 y la 803; `ConflictSystem::on_order` las aplica en Una vida solo si la persona que llevas encabeza esa partida, y si no, `kNotInMode`. Texto: la parada de §20.11.10 («ROBO DE ESTA NOCHE · Tu casa · … · Encabezas tú.», «Si no dices nada» en «tú», lo que arriesga cada opción, «lo decide tu carácter»): en la noche de un robo oído, y al alba si nadie lo oyó (o si la noche se pasó con `dias`, que corta el tiempo ahí). `perseguir` y `encuentro` van con las decisiones del día, para el día de la partida; lo último que dices manda. Guion `robo_vida.txt` (semilla 9, Veroblius) y prueba `texto_robo_vida` (de corrido, repetida con `--repetir` y con `galsim --vecinos --modo vida`, y cortada esa noche con guardar y `--cargar`: la misma huella, 14cbaac864bc9687).
+
+| Criterio | Cifra (`galsim_life_criteria --vecinos`, 20 × 2) | |
+|---|---|---|
+| UV1 | 0 de 31 793 en 90 franjas (igual que `main`) | cumple |
+| PV1 | encabeza ella: 32 de 32 órdenes aplicadas; encabeza otro: 12 de 12 con `kNotInMode` (en `main`, 0 de 32) | cumple |
+| PV2 (sin juzgar) | 22 noches con partida, 16 las encabeza ella: 0,40 al año por partida | se verá en la demo si la persona caza |
+| PV3 | huella de las 20 partidas sin órdenes: cd08a43321397add, la misma con el núcleo de `main` | cumple |
+
+- **Q10 / CG1** (P1184): `test_text_lead.cpp` guarda en la parada (semillas 42, 9 y 1) y en la noche del robo de Una vida (semilla 9), carga y compara palabra a palabra la parada, el parte del día siguiente y la huella. La línea «Despensa: …» queda fuera, **escrito en la prueba como fallo conocido** hasta que la E2 guarde la memoria de la despensa.
+
+### 20.15 Tras la segunda tanda: PR2b, la parada al alba y la demo de P1100 (Roi, 19-12-2026; provisionales P1185–P1187)
+
+Va detrás de §20.14 (Antía, rama `claude/qa-4b-tanda2`). Sin medir nada nuevo: leo las cifras de §20.14.
+
+1. **PR2b (P1185): Antía tiene razón; el criterio medía el coste equivocado.** Pedí «"ya" choca más» suponiendo que salir con pocos acaba en pelea, pero la parada no promete eso: dice «irían dos o tres, más débiles que ellos» (P1095), y lo que se sigue de ser más débil es lo que pasa, que quien encabeza manda volver sin nada («Los alcanzaron, pero eran más; mandaron volver»). El coste que el jugador lee en la parada y luego ve en el parte es **volver con las manos vacías**, y ese es el que hay que juzgar. Tocar datos para que «ya» pelee más (b) haría el juego más sangriento para cumplir una cifra mía y movería CF27 y W10, que están justos; dejarlo sin juzgar (c) quitaría la única medida de que «ya» cuesta algo. Además, contado por robo perseguido y no por alcanzado, «ya» ya choca más: 40,8 × 43,0 % ≈ 17,5 % frente a 19,2 × 54,5 % ≈ 10,5 % (cuenta mía con las cifras de §20.14, sin medir aparte). **PR2b pasa a ser: de los alcanzados, vuelven sin choque y sin ganado con «ya» ≥ 1,5 × con «juntar»** (hoy 41 % frente a 17 %, × 2,4; mismo listón que PR1 y PR2), juzgado a 200 × 10. Se enseñan sin juzgar, por cada opción, los choques por robo perseguido y las cabezas recuperadas por robo perseguido (si un día «ya» recupera más y choca menos por robo, vuelve a mí: sería una opción que gana en todo).
+2. **`dias` en la noche de un robo oído (P1186): se acepta que la parada salga al alba, pero no que mienta.** No vale la pena vivir la copia del día para clavar el atardecer: `dias` es el mando de «pasa el tiempo» y el jugador ya eligió no vivir esa noche; `seguir` y `dormir` siguen parando de noche, como pide §20.11.10. Lo que no se acepta es «esta noche» cuando ya ha amanecido. **La parada que sale al alba usa siempre las frases del alba, se oyera el robo o no**: «sale tras ellos en cuanto amanece» o lo que Iria fije (la misma variante que la del robo que nadie oyó; sin frase nueva si ya existe). En el núcleo no cambia nada: la 802 y la 803 son del día de la partida igual. Que Iria confirme la redacción; si la variante del alba no existe, la escribe ella.
+3. **PV2 y la demo (P1187): de acuerdo con `robo_vida.txt`, y no se fuerza nada más.** 0,40 noches al año es fiel a una vida: encabezar una persecución es algo que a la mayoría le pasa pocas veces, y fabricar robos o dar el mando a tu persona para que se vea rompería lo que hace valiosa la escena (que te toque porque eres quien eres). Además, cuando hay partida, la encabeza ella 16 de 22 veces: si tu persona es de las que salen, la escena llega. Para la demo, un guion seguro (semilla 9, Veroblius); en la nota de la demo se dice cómo verlo en una partida libre: elegir a un cazador de 25 a 45 años y jugar unos años. **Idea para más adelante, no para ahora:** que al elegir persona se lea en una palabra qué suele hacer (por ejemplo, «sale cuando roban»), para que el jugador pueda buscar esta vida a propósito; va con el resto de la pantalla de elegir, si el director la abre.
+
+**Encargo corto para Antía** (en `claude/qa-4b-tanda2` o la siguiente):
+- `galsim_conflict_criteria --perseguir`: PR2b nuevo, juzgado: de los alcanzados, vueltas sin choque y sin ganado, «ya» ≥ 1,5 × «juntar» (200 × 10). Sin juzgar, por opción: choques por robo perseguido y cabezas recuperadas por robo perseguido. Comentario de cabecera y `.claude/rules/tecnico.md` al día.
+- La parada al alba con las frases del alba también tras `dias` en la noche de un robo oído (redacción de Iria); quitar el «límite conocido» de §20.14 y cubrirlo en `texto_robo_vida` o en `test_text_lead.cpp` (que al alba no salga «esta noche»).
+- La nota de la demo de P1100 con `robo_vida.txt` y la frase de cómo verlo en partida libre.
+
+### 20.16 Cierre de la segunda tanda (Antía, 19-12-2026; rama `claude/qa-4b-tanda2`)
+
+- **PR2b (P1185)**, juzgado a 200 × 10 con `--perseguir`: de los alcanzados, vuelven sin choque y sin ganado 41,1 % con «ya» y 17,1 % con «juntar» (× 2,40, ≥ 1,5: cumple). Por robo perseguido, sin juzgar: choques 0,175 con «ya» y 0,105 con «juntar»; cabezas recuperadas 0,179 y 0,198. «Ya» choca más y recupera menos por robo: no gana en todo, así que no vuelve a Roi.
+- **P1186, decisión provisional de Breogán (productor):** `dias` no para de noche ni vive la copia del día. Si se pasa así la noche de un robo oído, la parada sale al alba y dice lo que cuenta el núcleo, con el texto de Iria: cabecera «(se oyó de noche)», «Si no dices nada: sales tras ellos de noche, en cuanto se oyó, con …» y «Sales tras ellos de noche, en cuanto se oyó.». Prueba en `test_text_lead.cpp`: tras `dias` no sale «esta noche». Con `seguir` y `dormir`, la parada sigue saliendo de noche.
+- **Iria**, con sus cambios de redacción: «hablarás con ellos: devolverán al menos la mitad, y lo demás se reclamará», «Nadie sale tras ellos», «intentaréis asustarlos… (pueden plantarse, y entonces habrá golpes); si no sois bastantes más, lo decide tu carácter», «os volveréis sin pelear», «Ya has dicho «…»», «{encabeza} junta gente para salir …; vas con ellos.» y «eres atrevida».
+- **P1187:** la demo es `robo_vida.txt`.
+
+### 20.17 Tras la QA 2 de la 4b: el cansancio de la noche, «juntar» con los mismos, confirmar «Atentos» y la muerte de tu persona (Roi, 20-12-2026; provisionales P1188–P1193)
+
+Va detrás del informe de Uxía (`docs/qa/qa2-4b-encabezar.md`). Sin medir nada nuevo: son reglas de detalle y lo que cambian en las cifras lo medirá Antía con los criterios de abajo.
+
+1. **E7, el cansancio de salir de noche (P1188): se nota al alba siguiente al robo, en los dos modos.** Hoy la noche en vela se cobra la noche del día de la partida (decisión técnica 1 de §17), así que quien sale «esta noche» amanece descansado y el día después del robo, ya en casa, amanece muy cansado sin saber por qué. Para el jugador es lo peor de las dos cosas: la consecuencia existe pero llega desordenada, y desdice la escena. **Regla:** quien sale de noche tras un robo (cuenta lo que diga el núcleo el día de la partida, la última palabra de la 802 incluida) pasa **la noche del robo** en vela: al alba de la partida su descanso es el de una noche velada (sin el descanso de esa noche y con `coste_velar`, P418), y la noche del día de la partida duerme como cualquiera (el día duro de perseguir ya cansa por sí mismo). Nunca dos noches en vela por la misma salida. Quien sale con «juntar» o no sale no pierde la noche. El cansancio de esa mañana **no saca a nadie de la partida** (ya está fuera; `go_block` no lo mira) ni cambia el alcance (idea para más adelante: una partida agotada alcanza menos; hoy no, para no mover PR1, PR2 y W14). En Una vida, la tarjeta del alba lo dice con su motivo: «Cómo estás: muy cansado. No has pegado ojo: saliste tras ellos de noche.» (redacción de Iria). En El común no hay frase nueva: se ve en `gente` y en `--pruebas` como hoy. Cómo se hace (corregir el descanso del alba al empezar el día de la partida, leyendo `night_out` tras aplicar las órdenes, o un derivado `rest_at_dawn`) es de Antía; la agenda y la construcción deben leer el mismo valor que la tarjeta.
+2. **E13, «juntar» con tantos como «ya» (P1189): se acepta, pero avisa; y la demo junta a cinco.** Rechazarla sería paternalista (el jugador puede querer salir más tarde por sus razones, y en El común sin aviso «ya» no existe), pero dejarla callada es una trampa: es la peor opción y nada lo dice. **Regla:** si se pide `juntar N` con N menor o igual que los que irían con «ya» esa noche, la orden se aplica igual y la respuesta lo avisa: «Con {m} ya saldríais ahora: juntar a {N} no os da más gente, solo salís más tarde. Para llevar más, juntar {m+1} o más.» (redacción de Iria). La parada, cuando «ya» es posible, enseña el número útil: «juntar {m+1} a 8». Lo mismo en El común y en Una vida, con una sola definición de «los que irían con ya» para el núcleo y el texto (la de `chases()`). Sin «ya» posible (robo no oído), ningún aviso. **La demo `robo_vida.txt` pasa a `perseguir juntar 5`**; Antía comprueba que la escena se sigue viendo entera (los alcanzan y sale el encuentro de `hablar`); si con cinco no los alcanzan, la demo queda sin `perseguir` (sale «ya» por defecto) y me lo dice.
+3. **E16, confirmar «Atentos» puesta sola (P1190): confirmar no cuesta; la mantiene cuando acabe.** Quien dice `postura atentos` con «Atentos sola» quiere decir «que siga», no «cóbramelo ya». **Regla:** una 800 Atentos mientras dura «Atentos sola» no le quita el plazo: sigue sola y sin coste hasta su fin (el que ya tenía, alargado por los motivos como siempre), y ese día, en vez de volver a «Tranquilos», sigue Atentos **porque lo dices tú**, con la cuenta de confianza empezando ese día (como si la pusieras entonces: 30 días sin robo y después cuesta, AT2). Dar `postura tranquilos` o `peligro` funciona como hoy. La orden contesta: «Atentos sigue: ahora sola por el robo, sin coste, hasta el {fecha}; después seguirá porque lo dices tú, y si pasan treinta días sin un robo, las casas te escucharán menos.» `postura` lo enseña: «Atentos (sola por el robo, sin coste, hasta el {fecha}; después sigue porque lo dices tú).» Redacción final de Iria. Es estado nuevo de los vecinos (guardar y huella, solo si se usa: sin esa orden nada cambia).
+4. **E2, la muerte de tu persona (P1191): la regla ya existe (P439, `modos-de-juego.md` §5.8); lo que falta es aplicarla y que no se atasque.** ADR 0053 no la escribe, pero §5.8 sí: sigues con un hijo o una hija de 12 años o más; si no hay, con otro pariente de tu casa o de tu sangre que viva en el castro; si no queda nadie, fin de la vida. Hoy el texto, al morir, enseña las tarjetas de todo el castro, que no es §5.8. **Regla para el texto:** (a) la muerte se cuenta **al alba del día en que muere**, con cualquier mando (`seguir`, `dormir`, `hasta-que-acabe`, `esperar`, `dias`): ese día no se vive; se cierra, sale el parte con la muerte (y su causa contada, si la hay) y no vuelve a salir «Hoy no tienes nada que hacer». (b) Después, el relevo de §5.8 por círculos: hijos e hijas de 12 o más del castro; si no, quien viva en su casa (12 o más); si no, su sangre en el castro, la más cercana por `kinship` (empate, la mayor). Si en el primer círculo con gente hay una sola persona, «Tu vida sigue en {nombre}, {hija/hijo/…} de {muerta}.» y su tarjeta; si hay varias, sus tarjetas y se elige entre ellas (quién hereda tu vida es una decisión que vale la pena). (c) Si no queda nadie: una línea de cierre («Termina la vida de {nombre}: {años} años, {hijos}, {de qué murió}.»), y las tarjetas de todo el castro para empezar otra vida en el mismo mundo, como hoy. Pasar a El común queda fuera del prototipo. (d) Irse del castro (mudanza) se trata como la muerte, con «ya no vive en Castrolandín»: seguir fuera como forastera (§5.8) aún no se puede, y se dice. Nada de esto cambia el rumbo: es aplicar P439. Si Antía prefiere hacer ya solo (a) y dejar (b)–(c) para la tanda siguiente, vale, anotado como límite conocido.
+5. **Lo demás del informe que toca al diseño (P1192):** de acuerdo con las propuestas de Uxía en E6 (si nadie oyó el robo, «No hay ningún robo que perseguir ahora.» para todos hasta el alba: `perseguir` no puede descubrir lo que no se sabe), E8 (`ayuda` y la línea de órdenes nombran `perseguir · encuentro` la noche y la mañana en que encabezas), E9 (quien sale sin encabezar se entera esa noche si se oyó y sale «ya»), E10 (tras una 802 al alba, una línea con lo que haces ahora: «Te quedas: {tarea} en {lugar}.»; no hace falta rehacer la tarjeta), E12 (`juntar` sin número dice cuántos; una palabra de más da la forma correcta y no se aplica) y E17 (juntar gente es en el castro; la franja de la partida sin «sin novedad»; la reclamación dicha una vez). La redacción, de Iria.
+6. **E15, las frases del encuentro en El común (P1193): las mismas que en Una vida, en tercera persona.** La regla es la misma para el organizador («hablar» devuelve al menos la mitad y el resto se reclama; «asustar» puede acabar en golpes), así que la promesa tiene que ser la misma. Que Iria pase las de §20.16 a El común.
+
+**Criterios (lo que debe medir Antía):**
+- **NV1** (nuevo, `galsim_conflict_criteria --perseguir`, 200 × 10, juzgado): de quien sale de noche, el descanso al alba del día de la partida es el de una noche velada en el 100 %; y **NV2**, juzgado: ninguna persona pierde dos noches por la misma salida (la noche del día de la partida duerme como las demás). Sin juzgar: descanso medio al alba de D+1 y D+2 con «ya» y con «juntar».
+- Las huellas con vecinos y defensa cambian a propósito por P1188 (`robo.txt`, `texto_robo*`, PV3 contra el núcleo nuevo): se rehacen y se dice en el commit. PR1, PR2, PR2b, W10, W10b, W14 y CF27 se vuelven a pasar; si alguno deja de cumplir, a mí antes de tocar datos.
+- **JU1** (prueba del texto, no criterio): `juntar` con N ≤ los de «ya» avisa y se aplica; con N > no avisa; sin «ya» posible, nunca avisa.
+- **AT3** (prueba de los vecinos): con «Atentos sola», una 800 Atentos deja el coste en 0 hasta el fin del plazo, y ese día sigue Atentos «por el jugador» con la cuenta desde ese día; sin esa orden, la huella no cambia.
+- **VM1** (nuevo, `galsim_life_criteria --texto`, 20 semillas × 3 años, solo `seguir`, juzgado): 0 atascos (dos mandos seguidos que no avanzan ni la franja ni el día) y cada muerte de tu persona contada al alba de su día; **VM2**, juzgado: el relevo sale del primer círculo de §5.8 con gente en el 100 %. Sin juzgar: muertes y mudanzas por vida y año, y cuántas acaban en «fin de la vida».
+
+### 20.18 Cierre de la QA 2 de la 4b (Antía, 20-12-2026; rama `claude/qa2-4b-arreglos`)
+
+Arreglos del informe de Uxía (`docs/qa/qa2-4b-encabezar.md`), con las reglas de Roi de §20.17 (P1188–P1193) y la redacción de Iria del 20-12, aplicada tal cual.
+
+- **E1 (crítico):** `TextGame::load` aceptaba en las decisiones solo órdenes de persona; ahora también la 802 y la 803 (para mañana o pasado, con la casa robada). Prueba: guardar de noche y al alba después de `perseguir` y `encuentro`, cargar y seguir da el mismo texto y la misma huella, con «Ya has dicho «…».» (E11).
+- **E2 y P1191 (crítico):** si tu persona muere (o se va) en el día que se vive, el día se cierra al alba con cualquier mando, y el relevo es el de §5.8 (`life_relay`): sus hijos de 12 o más; si no, los de su casa; si no, su sangre más cercana; con uno, «Sigues como …», y con varios se elige entre ellos. Si no queda nadie, el cierre de la vida y las tarjetas de todo el castro. Irse del castro va igual, con su línea y «(Seguir su vida fuera del castro… aún no se puede.)». **VM1** y **VM2** (`galsim_life_criteria --texto`, 20 × 3, solo `seguir`): 0 atascos, 0 vidas sin contar y 0 relevos fuera del primer círculo. Pero son solo 2 relevos en 60 años jugados, porque las tarjetas eligen a gente joven; la prueba de la semilla 12 (Albura → Caturo, su hijo) cubre el caso de Uxía.
+- **P1188 (E7, núcleo):** `System::on_dawn`, nuevo, se llama tras las órdenes del día y antes de cualquier `on_day`. `NeedsSystem::on_dawn` deja el alba de quien sale de noche (la partida tras su 802) como tras una noche en vela, y esa noche ya no se cobra; `night_out_at_dawn` es derivado. **NV1** se cumple en 701 de 701 salidas y **NV2** da 0. Descanso medio al alba de la partida, 57,6, y al siguiente, 63,2. En Una vida, la tarjeta dice «No has dormido: pasaste la noche tras ellos.».
+- **P1189 (E13):** `ya_count` (la misma `preview` del núcleo) da los que irían con «ya»; el aviso y la línea de la parada van con las frases de Iria, en los dos modos. Prueba JU1. La demo `robo_vida.txt` junta a cinco: los alcanzan, hablas con ellos y devuelven la vaca.
+- **P1190 (E16, núcleo):** una 800 «Atentos» durante «Atentos sola» la deja gratis hasta su plazo (`keep_after_`, tercera parte del bloque de los vecinos solo si se usa). Ese día sigue Atentos «porque lo dices tú», con un suceso 65 Atentos → Atentos (`kEnd`) y su línea; no sale «vuelve a dormir tranquilo». Prueba AT3, también guardando y cargando. Cuando la postura ya cuesta confianza, `postura` vuelve a dar la cuenta («la pusiste tú; …»).
+- **E3–E6, E8–E10, E12, E14, E15 y E17:**
+  - «anoche» al alba (título, corte y línea del alba);
+  - `dias` no vuelve a cortar tras la parada de noche;
+  - la noche de la persecución va en el orden de El común, con «fuisteis» y nunca «a por .»: la causa era leer el conflicto padre del mundo real en vez de la copia;
+  - `perseguir` no descubre un robo que nadie oyó;
+  - `perseguir · encuentro` en `ayuda` y en la línea de órdenes;
+  - la línea de quien sale sin encabezar esa noche y al alba;
+  - «Esta mañana: …» tras decidir al alba;
+  - una palabra de más no se aplica;
+  - niña o niño por debajo de 14, y moza o mozo de 14 y 15;
+  - las frases del encuentro en El común;
+  - «Serían dos o tres.», sin «sin novedad» en la franja de la partida, «Juntar gente» en el castro (solo en el texto) y la reclamación dicha una vez.
+  - **Contenido:** `pedir_edad_min` tiene ahora un mínimo de 14 en el cargador y en el validador; nadie más joven puede pedir ir, aunque se cambien los datos.
+
+**Medido** (release, 200 × 10 salvo lo dicho):
+
+| Criterio | Antes (§20.16) | Después | |
+|---|---|---|---|
+| PR1 | 40,8 · 19,2 % | 40,9 · 19,0 % | cumple |
+| PR2 | × 1,79 | × 1,95 | cumple |
+| PR2b | × 2,40 | × 2,52 | cumple |
+| NV1 · NV2 | — | 701 de 701 · 0 | cumple |
+| W10 · W10b | 76,9 · 93,0 % | 78,7 · 93,4 % | cumple |
+| W14 | 57,1 % | 59,3 % | cumple |
+| CF27 | 99,5 · 37,1 · 61,7 % · 0,85 | 99,5 · 37,3 · 62,5 % · 0,82 | cumple |
+| VM1 · VM2 (20 × 3) | — | 0 atascos · 0 fuera del círculo (2 relevos) | cumple |
+
+**Huellas:** la de oro y los guiones sin vecinos no cambian: un_ano f12d32ddba82c22c, zonas, mando, monte, una_vida e744ed2ed17b2776 y visita. Las de con vecinos cambian a propósito:
+- `robo.txt` (y `robo_llevar.txt`) pasa de bf5ac0b651193b21 a e3d036b9edc9d3a9, por P1188 y porque, con P1190, «postura tranquilos» va una estación más tarde: el guion debe enseñar las quejas y el cierre «velar sin motivo», que ahora empiezan tras el plazo de «Atentos sola».
+- `robo_vida.txt` pasa de 14cbaac864bc9687 a 5c98fdcd15386fb5, por P1188 y por juntar a cinco.
+
+**Límites:**
+- «Juntar gente en el castro» es solo del texto: el núcleo sigue poniendo `perseguir` en «fuera» esa mañana. Cambiarlo movería la agenda y las huellas.
+- El relevo deja `llevar` libre: con varios en el círculo, `llevar` puede elegir a cualquiera del castro.

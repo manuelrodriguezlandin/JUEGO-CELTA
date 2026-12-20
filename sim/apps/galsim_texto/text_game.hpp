@@ -138,8 +138,11 @@ public:
         std::int64_t chat_cuts_waiting = 0;  // CH11: the time cut by a chat while waiting or sleeping
         std::int64_t left_unshown = 0;       // PA1: a task left that was never shown as expected
         std::int64_t theft_stops = 0;        // W15: the time of El común stopped by a theft (ADR 0063 §16.2.4)
+        std::int64_t relays = 0;             // P1191: lives that ended (death or leaving) in Una vida
+        std::int64_t relay_ends = 0;         // ... with nobody of her house nor her blood (VM2, shown)
     };
     const Stats& stats() const noexcept { return stats_; }
+    std::uint8_t relay_circle() const noexcept { return relay_circle_; }  // P1191 (VM2): 0 children, 1 house, 2 blood, 3 nobody
     // The systems of the real world (tests).
     const NeedsSystem* needs() const noexcept { return needs_; }
     const FoodSystem* food() const noexcept { return food_; }
@@ -162,6 +165,9 @@ public:
     static constexpr std::int64_t kMaxStep = 10 * kDaysPerYear;  // per command
     // Longest game a save may hold (as galsim_texto --dias): more is a damaged file.
     static constexpr std::int64_t kMaxGameDays = 1000 * kDaysPerYear;
+
+    // P1095 (Iria §20.11.2): the five steps of the chance to catch the thieves (PR3).
+    static std::string reach_words(Fixed reach);
 
 private:
     TextGame(const GameOptions& options, FoundingSetup&& setup);
@@ -370,6 +376,8 @@ private:
     };
     const PartySeen* party_seen(std::int64_t theft_day, PersonId leader) const;
     void note_parties();
+    std::vector<PersonId> party_went(const World& w, const AgendaSystem& agenda, PersonId leader,
+                                     const std::vector<PersonId>& hint) const;
     // W15: the stop of a theft (a party to prepare for tomorrow; with
     // `forced`, also a theft nobody can go after, P1084: only «seguir» and
     // «seguir hasta aviso»), and the steps of El común that end on it: days
@@ -377,12 +385,28 @@ private:
     bool theft_stop(bool forced = false) const;
     std::int64_t step_checked(std::int64_t days);
     void show_theft_stop(std::ostream& out) const;
+    std::string slot_activity_name(PersonId id, std::size_t slot, std::uint8_t activity) const;
+    std::string chase_line(const Event& e, const ConflictSystem& source, const World& w, bool lived) const;
+    mutable bool last_line_yours_ = false;  // the last chase_line was in second person (Una vida, P1099)
+    std::string strength_words(Fixed ratio) const;
+    std::string go_block_words(PersonId id, std::uint8_t block) const;
+    // `w`, `cs`, `ag`: the real world, or the copy of the day lived (the night
+    // of a theft heard in Una vida, P1100).
+    // `night`: told the night of the theft (false: at dawn, P1186; El común, true).
+    std::string stop_default_lines(const Chase& c, bool you, const World& w, const ConflictSystem& cs,
+                                   const AgendaSystem* ag, bool night = true) const;
+    std::string stop_risk_lines(const Chase& c, const World& world, const ConflictSystem& cs) const;
     bool forced_stop_ = false;  // the report after a «seguir» stopped by a forced «dejar» (P1084)
     // The parte's line of events 57 and 62-66 (empty: nothing, or said elsewhere).
     std::string war_event_line(const Event& event, const ConflictSystem* from = nullptr, const World* lived = nullptr) const;
     bool wound_infected(PersonId id, std::int64_t day, const ConflictSystem* source) const;
     std::string violent_death_line(const Event& death) const;
-    std::string stance_cost_line() const;
+    std::vector<std::pair<std::int64_t, std::string>> stance_cost_lines(std::int64_t from, std::int64_t to) const;
+    std::string watch_cost_note(std::int64_t day) const;
+    static std::string days_words(std::int64_t n);
+    std::string stance_words(std::uint8_t pending) const;
+    std::string not_party_words(PersonId id) const;
+    std::string war_order_words(const Order& o) const;
     std::string war_order_line(const Event& event) const;
     bool followed() const;  // «Te siguen» or more: a role without an errand
     std::string role_no_words(PersonId id, std::uint8_t answer) const;
@@ -398,6 +422,43 @@ private:
     bool in_party(std::size_t slot) const;
     std::string party_dawn_line() const;
     std::string theft_dawn_line() const;  // Iria §19.4.1: the theft nobody heard, at dawn in Una vida
+    // P1100 (P1183; Iria §20.11.10): in Una vida, the theft whose party the
+    // person you live leads, while it can still be decided: at night a theft
+    // heard (from the copy of the day lived), at dawn one nobody heard or
+    // whose night was not seen (from the real world). Its orders 802 and 803
+    // go with her decisions, for the day of the party.
+    struct LeadStop {
+        const Chase* chase = nullptr;
+        const World* world = nullptr;
+        const ConflictSystem* conflicts = nullptr;
+        const AgendaSystem* agenda = nullptr;
+        std::int64_t order_day = 0;
+        bool night = false;
+    };
+    LeadStop lead_stop() const;
+    void show_lead_stop(std::ostream& out);
+    // perseguir and encuentro in Una vida.
+    void lead_command(const std::string& command, std::span<const std::string_view> words, std::ostream& out);
+    // «dias»: tonight's theft in the real world has a party she leads.
+    bool lead_stop_today() const;
+    // E3, E8 of Uxía's QA 2: the cut of «dias» at that dawn, and «perseguir · encuentro · » for the prompt while she can decide.
+    std::string lead_cut_words() const;
+    std::string lead_prompt() const;
+    std::string slot_place_words(PersonId id, std::size_t slot, const SlotPlan& plan) const;  // E17
+    static std::int32_t ya_count(const World& w, const ConflictSystem& cs, const Chase& c);  // P1189
+    std::string gather_hint(std::int32_t m, bool you) const;
+    std::string gather_answer(std::int32_t n, std::int32_t m, std::uint8_t delay, std::uint8_t neighbour, bool you) const;
+    // P1191: the relay of a life (modos-de-juego.md §5.8); relay_ are the cards to choose from (empty: as always).
+    void life_relay(std::ostream& out, PersonId gone, const std::vector<PersonId>& housemates);
+    std::string relay_kin(PersonId gone, PersonId heir, bool house) const;
+    std::vector<PersonId> relay_;
+    std::uint8_t relay_circle_ = 0;  // the circle of the last relay (0 children, 1 house, 2 blood, 3 nobody; VM2)
+    std::string party_night_line() const;  // E9: she goes with a party she does not lead, said that night
+    static void merge_claim_lines(std::vector<std::string>& lines);  // E17: the claim said once
+    // The chase of the real world as her decisions of today leave it (a 802
+    // said at dawn in Una vida, P1100); the same chase without them.
+    Chase decided_chase(const Chase& c) const;
+    std::int64_t lead_night_seen_ = -1;  // the night of a theft heard whose stop was shown (derived, not saved)
     std::string commanded_line(const Event& answer) const;
     std::string refusal_options(PersonId id, std::uint8_t errand, std::uint8_t place, std::int64_t days,
                                 std::uint8_t reason) const;
@@ -466,8 +527,27 @@ private:
     std::string talk_answer_words(const LifeSystem::TalkLine& line, std::size_t answer) const;
     std::string talk_reply(const LifeSystem::TalkLine& line, std::size_t answer) const;
     std::string talk_words(const LifeSystem::TalkLine& line, std::size_t number, bool cuts) const;
-    // P966: the dawn lines of the day lived («Hoy te toca la siega: si vas con …, la dejas.»).
+    // P966, P976: the dawn lines of the day lived («Hoy te toca la siega, pero dijiste que irías a
+    // ver a Condisa.» and the hint below it).
     std::vector<std::string> dawn_lines() const;
+    // §12.13-§12.14 (visit_text.cpp): P978, a name as it is said, with whose it is when two
+    // living people of the castro share it; the visit (P1046-P1050) and the work of another
+    // house (P1051) in words; the request for food and its answers (P972).
+    std::string said_name(PersonId id) const;
+    std::string task_words(std::size_t act, std::int32_t month) const;     // Q12, §18.1-3: «el cuidado de…»
+    std::string task_or_yours(std::size_t act, std::int32_t month) const;  // or «lo tuyo»
+    std::uint8_t answer_role(const LifeSystem::TalkLine& line) const;  // P971: ajena, de_tu_casa, de_la_casa or none
+    static std::string tidy_commas(std::string text);
+    std::string visit_plan_line() const;
+    std::vector<std::string> visit_evening_lines() const;
+    std::string visit_thanks_words(const LifeSystem::Approach& a) const;
+    std::string visit_state_words() const;  // --pruebas
+    std::vector<std::string> work_no_task_lines() const;
+    std::string food_answers_words() const;
+    bool food_answer_command(std::size_t answer, std::ostream& out);
+    // P971: the answers of a chat by who speaks; P975: «(dejarás …)» only in the list.
+    std::string talk_answer_words(const LifeSystem::TalkLine& line, std::size_t answer, bool warning) const;
+    std::string promise_warning(const LifeSystem::TalkLine& line, std::size_t answer) const;
     bool talk_command(std::span<const std::string_view> rest, std::ostream& out);
     void show_known(std::ostream& out) const;
     std::string name_of(PersonId id) const;
@@ -515,6 +595,8 @@ private:
     CastroSetup copy_systems_;
     std::vector<std::byte> real_bytes_;   // World::save of the real world (cached for its day)
     std::int64_t real_bytes_day_ = -1;
+    std::int64_t larder_quiet_until_ = -1;  // the day of a load: the larder's lines start after it (Q9, Q10)
+    std::size_t real_bytes_orders_ = 0;  // orders in the queue when real_bytes_ was taken (Q1)
     std::array<Fixed, 3> copy_levels_{};  // the led person's level at the start of each slot
     NeedsSystem::Exposure copy_exposure_{};
     std::size_t copy_events_from_ = 0;    // the copy's events of the day lived start here

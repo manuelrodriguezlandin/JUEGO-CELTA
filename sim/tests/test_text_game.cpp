@@ -1343,7 +1343,8 @@ TEST_CASE("Stage 4b text: a theft stops the time once (W15), the party is told a
     }
     CHECK(sent == 2);
     const std::string after = play(*game, {"dia", "plan"});
-    CHECK(after.find("Reburrus [7] salió tras ellos con Vecius y Boutius [59].") != std::string::npos);
+    // P1091-P1092: Reburrus [7] cures and stays; Vecius, of the house robbed, leads by default.
+    CHECK(after.find("Vecius salió tras ellos con Boutius [59] y Camalus [72].") != std::string::npos);
     CHECK(after.find("Quien cura: Reburrus [7]\n") != std::string::npos);  // given by the player: no «(por defecto)»
     CHECK(game->stats().theft_stops == 1);
 }
@@ -1407,8 +1408,9 @@ TEST_CASE("Stage 4b text (P1081): in Una vida, «hacer» in the slots of the par
     REQUIRE_MESSAGE(game != nullptr, error);
     // Reburrus [7] leads the party of the morning of 14 April.
     const std::string out = play(*game, {"llevar 7", "dias 24", "hacer construir", "descansar"});
-    CHECK(out.find("Esta noche los del norte se han llevado la vaca de la casa de Vecius: sales tú delante, tras ellos.") !=
-          std::string::npos);
+    // He leads: the stop of P1100 says it at dawn, instead of «sales tras ellos con …» (Iria §20.11.10).
+    CHECK(out.find("ROBO DE ANOCHE · La casa de Vecius · la vaca · se fueron hacia donde viven los del norte") != std::string::npos);
+    CHECK(out.find("Anoche los del norte se llevaron la vaca de la casa de Vecius: sales tras ellos") == std::string::npos);
     const std::string said = "Sales con los que van tras el ganado: hoy no puedes quedarte para otra cosa.";
     const std::size_t first = out.find(said);
     CHECK(first != std::string::npos);
@@ -1452,4 +1454,152 @@ TEST_CASE("Stage 4b text (Iria §19.4.1): in Una vida a theft nobody heard is to
     CHECK(out.find("Vecius") > dawn);  // neither the theft nor «Atentos sola» in the night of 13 April
     CHECK(out.find("Al alba, a la casa de Vecius le falta la vaca; las huellas van hacia donde viven los del norte.", dawn) !=
           std::string::npos);
+}
+
+// ---- QA 1 of the 4b in the text (ADR 0063 §20; P1091-P1102) ----
+
+TEST_CASE("QA 1 of 4b (PT1, P1098): the lines of the war are never cut by «… y N más»") {
+    // Seed 1: the stop of 17 December 300, a long report.
+    text::GameOptions o = options(1);
+    o.founding.neighbours = true;
+    std::string error;
+    const std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
+    REQUIRE_MESSAGE(game != nullptr, error);
+    // The stop of a long report (seed 1: 17 December 300, after months of «seguir»).
+    std::string out;
+    for (int i = 0; i < 14; ++i) {
+        out = play(*game, {"seguir"});
+        if (out.find("ROBO DE ESTA NOCHE") != std::string::npos && out.find(" más.\n") != std::string::npos) break;
+    }
+    const std::size_t cut = out.find(" más.\n");
+    REQUIRE(cut != std::string::npos);  // a long report, cut
+    REQUIRE(out.find("ROBO DE ESTA NOCHE") != std::string::npos);
+    // The theft of tonight and the other lines of the war before the cut line, not hidden in it.
+    const std::size_t theft = out.find("Esta noche, sin que nadie lo oiga, se llevan");
+    CHECK(theft != std::string::npos);
+    CHECK(theft < cut);
+    const std::size_t heard = out.find("De noche se oyó al ganado");
+    CHECK(heard != std::string::npos);
+    CHECK(heard < cut);
+}
+
+TEST_CASE("QA 1 of 4b (VL1, P1097): the complaints for watching, the first one whole and then every 28 days") {
+    text::GameOptions o = options(42);
+    o.founding.neighbours = true;
+    std::string error;
+    const std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
+    REQUIRE_MESSAGE(game != nullptr, error);
+    // Past the theft of 13 April (seed 42), then «Atentos» for 10 weeks and more.
+    (void)play(*game, {"seguir hasta aviso", "dia", "postura atentos"});
+    const std::string said = play(*game, {"postura"});
+    // P1190 (Iria, 20-12): said during «Atentos sola», free until its term, then the player's.
+    CHECK(said.find("Postura: Atentos (se puso sola por el robo, no cuesta confianza; hasta el 29 de mayo de 300 a. C., y después sigue porque lo dices tú).") !=
+          std::string::npos);
+    const std::string again = play(*game, {"postura atentos"});
+    CHECK(again.find("Ya está dicho: Atentos seguirá después del 29 de mayo de 300 a. C., porque lo dices tú.") != std::string::npos);
+    std::string out;
+    for (int i = 0; i < 6; ++i) out += play(*game, {"seguir"});
+    const std::int64_t days = game->world().days_elapsed();
+    CHECK(count_of(out, "Las casas empiezan a quejarse: llevan treinta días velando sin que pase nada.") == 1);
+    const std::size_t later = count_of(out, "Siguen las quejas por velar sin motivo");
+    CHECK(later >= 1);
+    CHECK(static_cast<std::int64_t>(later) <= days / 28);  // at most one every 28 days
+    CHECK(out.find("velar sin motivo: −") != std::string::npos);  // the close of spring
+    const std::string stance = play(*game, {"postura"});
+    CHECK(stance.find("Atentos (la pusiste tú; ") != std::string::npos);
+    CHECK(stance.find(" por casa, y −1 más cada siete días)") != std::string::npos);
+}
+
+TEST_CASE("QA 1 of 4b (Q12, Q13, P1093): the last role said is the one told, and the «no» that applies") {
+    text::GameOptions o = options(42);
+    o.founding.neighbours = true;
+    std::string error;
+    const std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
+    REQUIRE_MESSAGE(game != nullptr, error);
+    const std::string out = play(*game, {"papel 7 vigia", "papel 7 cura"});
+    CHECK(out.find("Reburrus [7] deja de ser vigía: ahora es quien cura.") != std::string::npos);
+    PersonId woman = kNobody;
+    for (const PersonId id : game->world().people().living()) {
+        const Person& p = game->world().people().all()[id - 1];
+        if (woman == kNobody && p.sex == Sex::Female && p.home == game->conflicts_for_test()->settlement() &&
+            People::age_years(p, game->world().days_elapsed()) >= 20) {
+            woman = id;
+        }
+    }
+    REQUIRE(woman != kNobody);
+    const std::string women = play(*game, {"papel " + std::to_string(woman) + " salen"});
+    CHECK(women.find("a una mujer solo si lo pide.") != std::string::npos);
+    CHECK(women.find("cojea") == std::string::npos);
+    const std::string next = play(*game, {"dia"});
+    CHECK(next.find("será de los vigías") == std::string::npos);  // the first, replaced, is not told
+    CHECK(next.find("Reburrus [7] será quien cure") != std::string::npos);
+}
+
+TEST_CASE("QA 1 of 4b (PR3, P1095): the stop says the step of the reach the chase draws with") {
+    std::size_t stops = 0;
+    for (std::uint64_t seed = 1; seed <= 120 && stops < 50; ++seed) {
+        text::GameOptions o = options(seed);
+        o.founding.neighbours = true;
+        std::string error;
+        const std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
+        REQUIRE_MESSAGE(game != nullptr, error);
+        std::string out;
+        for (int i = 0; i < 12 && game->stats().theft_stops == 0; ++i) out = play(*game, {"seguir hasta aviso"});
+        if (game->stats().theft_stops == 0 || out.find("Lo que arriesga cada opción:") == std::string::npos) continue;
+        const ConflictSystem& cs = *game->conflicts_for_test();
+        const Chase* chase = nullptr;
+        for (const Chase& c : cs.chases()) {
+            if (c.theft_day == game->world().days_elapsed() && c.can) chase = &c;
+        }
+        REQUIRE(chase != nullptr);
+        const Chase now = cs.preview(game->world(), *chase, chase_code::kNow, 0);
+        const Fixed reach = cs.reach_of(now);
+        CHECK(out.find("  ya: " + text::TextGame::reach_words(reach) + ";") != std::string::npos);
+        // The chase of tomorrow with «ya» has the same delay, so the core draws with this reach.
+        (void)play(*game, {"perseguir ya", "dia"});
+        bool found = false;
+        for (const Event& e : game->world().events().between(game->world().days_elapsed(), game->world().days_elapsed())) {
+            if (e.kind != event_kind::kChase || e.subject == 0) continue;
+            found = true;
+            CHECK(chase_code::chase_delay_of(e.value) == now.delay);
+        }
+        stops += found ? 1 : 0;
+    }
+    CHECK(stops >= 50);
+}
+
+TEST_CASE("QA 1 of 4b (UV1, P1099): Una vida tells her theft and her chase in second person, and nobody comes during it") {
+    struct Case {
+        std::uint64_t seed;
+        const char* who;
+        int days;
+    };
+    for (const Case& k : {Case{9, "Veroblius", 0}, Case{42, "39", 23}}) {
+        text::GameOptions o = options(k.seed);
+        o.founding.mode = play_mode::kLife;
+        o.founding.neighbours = true;
+        std::string error;
+        const std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
+        REQUIRE_MESSAGE(game != nullptr, error);
+        std::vector<std::string> commands{std::string("llevar ") + k.who};
+        if (k.days > 0) commands.push_back("dias " + std::to_string(k.days));
+        for (int i = 0; i < 4; ++i) {
+            for (const char* c : {"seguir", "seguir", "seguir", "dormir"}) commands.emplace_back(c);
+        }
+        const std::vector<std::string_view> views(commands.begin(), commands.end());
+        const std::string out = play(*game, views);
+        CHECK(out.find("quien encabeza") == std::string::npos);
+        CHECK(out.find("tu casa") != std::string::npos);
+        // «sales tras ellos», or «… junta gente para salir …; vas con ellos» (Iria, tablón 19-12).
+        CHECK((out.find("tras ellos") != std::string::npos || out.find("; vas con ellos.") != std::string::npos));
+        // Neither a chat nor a hand asked in a slot of the party.
+        std::size_t at = 0;
+        while ((at = out.find("Haces: perseguir", at)) != std::string::npos) {
+            const std::size_t end = out.find("\n>", at);
+            CHECK(out.substr(at, end - at).find("se te acerca") == std::string::npos);
+            ++at;
+        }
+        CHECK(out.find("perseguir fuera; se te acerca") == std::string::npos);
+        CHECK(out.find("juntar gente fuera; se te acerca") == std::string::npos);
+    }
 }

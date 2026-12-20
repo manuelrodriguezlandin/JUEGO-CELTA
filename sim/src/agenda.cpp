@@ -2046,6 +2046,8 @@ void AgendaSystem::plan_today(const World& world) {
         const auto sound = [&](PersonId m) {
             const Facts& f = facts[m];
             if (!f.planned || f.age < 12 || plans_[m - 1][kEvening].activity == chase_activity_) return false;
+            // P1093: never a late pregnancy, a postpartum or a baby at the breast (given or not).
+            if (f.near_home_only) return false;
             if (conflicts_->party_slots(m, today) != 0) return false;
             return !(with_needs(m) && (needs_->bedridden(m) || needs_->wounded(m)));
         };
@@ -2739,7 +2741,10 @@ std::uint8_t AgendaSystem::rain_moved(PersonId id, std::size_t slot) const noexc
 }
 
 void AgendaSystem::rebuild_households(const World& world) {
-    if (!enabled_ || planned_day_ != world.days_elapsed()) return;
+    if (!enabled_ || planned_day_ != world.days_elapsed()) {
+        household_.clear();  // nothing of another world or day (kNobody until the next plan)
+        return;
+    }
     // As plan_today: each house is named by its first living member with a home.
     const std::vector<PersonId> house_of = provisional_households(world, data_.params, demography_, planned_day_);
     const std::span<const Person> all = world.people().all();

@@ -17,6 +17,7 @@
 | `{casa}` | La casa, por su cabeza | «la casa de Camalus» |
 | `{los_de}` | La misma casa como gente | «los de Camalus» |
 | `{fuera}` | Otro castro, con las formas de la guía §4.5 | «los de abajo», «los del otro lado del río» |
+| `{fuera2}` | M2b (10h): el segundo castro de un robo entre vecinos, el que pierde el ganado; mismas formas que `{fuera}` y nunca el mismo que él (Iria, 19-12-2026; hueco nuevo, → Antía) | «los del paso» |
 | `{pariente}` | Parentesco con tu persona | «tu madre», «tu primo» |
 | `{pariente_suyo}` | Parentesco con `{persona}`, sin posesivo | «madre», «hija» |
 | `{criatura}` | Sexo del recién nacido | «un niño», «una niña» |
@@ -44,7 +45,7 @@
 | `{sitio}` | Sitio de `zonas.json` del suceso 67, con artículo (contraer «de el» → «del») | «las tierras de abajo» |
 | `{pastor}` | Quien llevaba el ganado (7h); `{o\|a}` concuerda con él o ella en esa plantilla | «Albura» |
 | `{muerto}` | El muerto cuyo ganado se reclama o se reparte (7k, 8g, 10) | «Camalus» |
-| `{por_que}` | Causa del tema 10, en corto: «por el ganado que se les metió en el sembrado», «por la linde de {sitio}», «por los días de trabajo», «por lo que pasó en {fiesta}», «por el ganado de {muerto}», «por la leña», «por la pelea» | — |
+| `{por_que}` | Causa del tema 10, en corto: «por el ganado que se les metió en el sembrado», «por la linde de {sitio}», «por los días de trabajo», «por lo que pasó en {fiesta}», «por el ganado de {muerto}», «por la leña», «por la pelea»; el fuego (52 causa 7, P994–P999): «por el fuego que se escapó de la quema» (Iria, 19-12-2026: no dice de quién era la quema, como el parte de P994) | — |
 | `{lado}` | La casa con la que está la de quien habla, como gente (réplica del tema 10) | «los de Camalus» |
 | `{especie}` | Las especies del suceso 75 o 76, con artículo y en palabras | «las vacas», «las ovejas y las cabras», «los cerdos» |
 | `{ganado_dote}` | Lo que se lleva en la dote (suceso 74), sin cifras | «una vaca», «unas cabras», «unas ovejas», «unos cerdos», «una vaca y unas cabras» |
@@ -56,6 +57,7 @@
 - Las notas entre paréntesis después de una frase (*callada*, *audaz*, *solo si…*) son condiciones, no texto.
 - **`si: primera_vez`** (Iria, P925): el texto da la noticia como nueva («¿Te has enterado…?», «Entre tú y yo…»); solo sale si tu persona no lo sabía. En la segunda voz (§12.7 de `conversacion.md`) no sale. Cada plantilla de los temas 2, 3, 4, 6 y 7 conserva frases sin esta marca.
 - **Tema 10 y «los nuestros»:** si una de las dos casas es la de quien habla, `{los_de}` o `{los_de2}` se dice «los nuestros»; si es la de tu persona y quien habla no vive en ella, «los tuyos». Todas las frases del tema 10 van en plural para que eso concuerde.
+- **7h–7l dichas a la cara (P1153; Iria, 19-12-2026):** si la casa señalada es la de tu persona, `{los_de}` es «los de tu casa» y **`{casa}` es «tu casa»** («Hemos ido a tu casa a quejarnos»). Las frases marcadas `no_a_tu_casa` no salen en ese caso: es una marca como `primera_vez` (`"no_a_tu_casa": true`), no una condición, porque esas frases ya llevan la suya. Si Antía no puede cambiar `{casa}`, marcar también 7h-5, 7j-4, 7j-8, 7k-4, 7l-2 y 7l-6.
 
 **Carácter** (§3 de `conversacion.md`): las frases marcadas *callada* van a quien tiene `habladora` baja, las *habladora*, a la alta; *audaz* y *tímida* siguen a `boldness_of`. Las demás valen para cualquiera. Ninguna plantilla depende de esas marcas para llegar a 6.
 
@@ -278,9 +280,24 @@ Sin detalle de quien lo vio (Iria, 19-12-2026, Q2-12): para que la velada de oí
 5. «Mira la cara que trae {persona}. Está agotad{o|a}.»
 6. «{persona} ya no da más de sí.»
 
+### 2g `herido` · 57 en fase herida de alguien del castro que no es tu persona (M2b, P1158; Iria, 19-12-2026)
+Vale mientras está en cama y los 3 días siguientes (P1158), así que ninguna frase dice que siga en cama ni que ya esté bien. Sin la herida, sangre, quién la hizo ni dónde fue: «lo de {persona}» lo dice todo (la noche ya contó la partida o la pelea). Ninguna dice que vaya a curarse ni que vaya a morir. [R: cuidar al herido en casa con los medios de la época, biblia `salud-medicina-y-curacion.md` §5.2]
+1. «Lo de {persona} ha sido un buen susto.»
+2. «En {casa} andan preocupados por {persona}.» (*ajena: quien habla no es de su casa*)
+3. «Habría que pasar a ver a {persona}.» (*ajena: quien habla no es de su casa*)
+4. «A ver si {persona} se recupera del todo.»
+5. «{persona} es fuerte, pero lo ha pasado mal.»
+6. «Por lo de {persona}, en {casa} tienen un brazo menos estos días.» (*ajena: quien habla no es de su casa*)
+7. «{persona} no se queja, pero se le nota.»
+8. «En casa estamos pendientes de {persona}.» (*quien habla es de la casa*)
+9. «Con lo de {persona}, en casa vamos cortos de brazos.» (*quien habla es de la casa*)
+10. «{pariente} se alegrará si vas a ver{lo|la}.» (*herido_pariente*: `{persona}` es pariente de tu persona; `{pariente}`, su parentesco con ella: «Tu primo…»; se suma a las demás)
+- Quedan 7 si quien habla es de otra casa (1–7) y 6 si es de la del herido (1, 4, 5, 7, 8, 9). `herido_pariente` es condición nueva (§12); `ajena` y `de_la_casa` ya existen.
+- Para Roi: que 2g no salga si la herida es mortal (`mortal()`), como 10d: «lo ha pasado mal» o «a ver si se recupera» no casan con alguien que va a morir, y su muerte ya va por 3c.
+
 ### Respuestas del jugador (tema 2)
 1. Enfermo o agotado: «Iré a ver{lo|la}.» Hambre de una casa: «Pasaré por su casa.»
-2. Solo con hambre. Si tu persona encabeza su casa: «Algo podemos dar.» Si no: «Lo hablaré en casa.» (mismo efecto que en §5.2: **sabes** y la noticia va a tu casa).
+2. Solo con hambre. Si tu persona encabeza su casa: «Veré qué podemos hacer.» (P1145, Roi, 19-12-2026: antes «Algo podemos dar», que prometía grano que el núcleo no mueve). Si no: «Lo hablaré en casa.» (mismo efecto que en §5.2: **sabes** y la noticia va a tu casa).
 3. Por defecto. Enfermo: «Que se cuide.» Hambre: «Que haya suerte.» (no «que se cuide», que no pega con una casa sin grano).
 
 Cuando quien habla **no es de la casa del hecho** (P971, Iria 19-12-2026). El compromiso de la 1 es con la casa del hecho (la persona enferma o la casa con hambre), no con quien habla.
@@ -290,7 +307,7 @@ Cuando quien habla **no es de la casa del hecho** (P971, Iria 19-12-2026). El co
    - si tu persona encabeza su casa: «Veré qué podemos hacer.»;
    - si no: «Habrá que decirlo en casa.»
 3. Por defecto: igual que arriba («Que se cuide.» / «Que haya suerte.»).
-- **«Algo podemos dar» (la 2 de arriba, con `tu_casa_encabezas`) promete grano que el núcleo no mueve** (lo mismo que P972 quita en la petición de comida). Propongo cambiarla también cuando quien habla es de la casa del hecho por «Veré qué podemos hacer.» hasta que haya reparto entre casas. @Roi.
+- **«Algo podemos dar» ya no se usa** (P1145, Roi, 19-12-2026): prometía grano que el núcleo no mueve. Con `tu_casa_encabezas` es «Veré qué podemos hacer.» en los dos casos, sea o no de la casa del hecho quien habla, hasta que haya reparto entre casas. El texto lo escribe `tools/charla_desde_frases.py` (`R("algo_podemos_dar", …)`), no lo lee de aquí: cambiarlo allí y regenerar (Antía).
 
 ---
 
@@ -368,20 +385,20 @@ Marca de todo el tema: [R] la cabaña de postes, paredes de varas con barro y cu
 
 ### 4a `obra_tarea_hecha` · `kWorkTaskDone`
 1. «Ya hemos terminado {parte}. Si el tiempo deja, en unos días ponemos {falta}.» (*solo si quien habla es de la casa*)
-2. «Hemos acabado {parte}. Ahora toca {falta}.» (*solo si quien habla es de la casa*)
+2. «Hemos acabado {parte}. Ahora vamos con {falta}.» (*solo si quien habla es de la casa*)
 3. «Acabamos {parte}. Va saliendo.» (*solo si quien habla es de la casa*)
 4. «Eso de {parte} ya está. Lo siguiente, {falta}.»
 5. «Hoy hemos dejado listo lo de {parte}.» (*solo si quien habla es de la casa; contada más tarde: «Ayer dejamos listo lo de {parte}.»*)
-6. «Poco a poco. Ya tenemos {parte}; nos queda {falta}.» (*solo si quien habla es de la casa*)
+6. «Poco a poco. Ya tenemos {parte}; ahora vamos con {falta}.» (*solo si quien habla es de la casa*)
 
 Dicho por quien echó una mano en la obra de otra casa (Iria, 18-12-2026, P957; `conversacion.md` §12.10). Quien habla no es de la casa: nada de «hemos»; si lo cuenta un día después, el texto cambia «Hoy» por «Ayer» o «El otro día».
 7. «He estado echando una mano a {los_de}: ya tienen {parte}.» (*solo si quien habla no es de la casa y echó una mano ese día en esa obra*)
-8. «{los_de} ya tienen {parte}. Les queda {falta}.» (*solo si quien habla no es de la casa y echó una mano ese día en esa obra*)
+8. «{los_de} ya tienen {parte}. Ahora van con {falta}.» (*solo si quien habla no es de la casa y echó una mano ese día en esa obra*)
 9. «La obra de {los_de} va saliendo. Hoy se acabó con {parte}.» (*solo si quien habla no es de la casa y echó una mano ese día en esa obra*)
 
 De otra casa, contado por quien no es de ella y no echó una mano (Iria, 18-12-2026, tablón; `conversacion.md` §12.11; marca «ajena»). Las 1, 2, 3, 5 y 6 hablan en primera persona y solo las dice alguien de la casa; la 4 vale para todos. `{los_de}` en vez de «los de {casa}», que daría «los de la casa de…».
 10. «{los_de} ya han terminado {parte}.» (*ajena: solo si quien habla no es de la casa de la obra*)
-11. «En {casa} han acabado {parte}; les queda {falta}.» (*ajena: solo si quien habla no es de la casa de la obra*)
+11. «En {casa} han acabado {parte}; ahora van con {falta}.» (*ajena: solo si quien habla no es de la casa de la obra*)
 12. «Dicen que {los_de} ya tienen {parte}.» (*ajena, de oídas: solo si quien habla no es de la casa de la obra y lo sabe de oídas*)
 
 ### 4b `obra_dano` · `kWorkDamage` (temporal)
@@ -442,7 +459,7 @@ De otra casa (Iria, 19-12-2026; marca «ajena»): la 1, la 4 y la 6 solo las dic
 1. «Ya dormimos en la casa nueva.» (*solo si quien habla es de la casa*)
 2. «Por fin bajo nuestro techo.» (*solo si quien habla es de la casa*)
 3. «Esta noche, por primera vez, en casa propia.» (*solo si quien habla es de la casa*)
-4. «Aún falta {falta}, pero ya se duerme dentro.» (*solo `kHousing` 4*)
+4. «Aún hay que hacer {falta}, pero ya se duerme dentro.» (*solo `kHousing` 4*)
 5. «La casa ya está acabada del todo.» (*solo `kHousing` 5*)
 6. «Se duerme de otra manera bajo techo propio.»
 7. «Ya tenemos casa.» (*solo si quien habla es de la casa*)
@@ -472,12 +489,12 @@ De otra casa, sin haber echado una mano (Iria, 18-12-2026, §12.11; marca «ajen
 
 ### Respuestas del jugador (tema 4)
 1. «Mañana os echo una mano.»
-2. «¿Cuánto os falta?» → réplica según la obra: casi acabada: «Poco: {falta}.» · «Lo último.» · a medias: «A medias.» · «Falta {falta} y algo más.» · recién empezada: «Casi todo. Acabamos de empezar.» · «Mucho todavía.»
+2. «¿Cuánto os falta?» → réplica según la obra: casi acabada: «Poco: {falta}.» · «Lo último.» · a medias: «A medias.» · «Estamos con {falta}, y aún hay más.» · recién empezada: «Casi todo. Acabamos de empezar.» · «Mucho todavía.»
 3. Por defecto. Si la obra avanza (4a, 4f): «Bien va.» Si es un daño o falta algo (4b–4e, 4g): «Mala suerte.»
 
 Cuando quien habla **no es de la casa de la obra** (P971, Iria 19-12-2026; la velada siempre, y de día la «ajena» y lo que cuenta un tercero). El compromiso de la 1 es una franja en esa obra.
 1. «Mañana iré a echarles una mano.»
-2. «¿Cuánto les falta?» → réplica (`obra_*`, como arriba): casi acabada: «Poco: {falta}.» · «Lo último.» · a medias: «A medias.» · «Les falta {falta} y algo más.» · recién empezada: «Casi todo. Acaban de empezar.» · «Mucho todavía.»
+2. «¿Cuánto les falta?» → réplica (`obra_*`, como arriba): casi acabada: «Poco: {falta}.» · «Lo último.» · a medias: «A medias.» · «Están con {falta}, y aún hay más.» · recién empezada: «Casi todo. Acaban de empezar.» · «Mucho todavía.»
 3. Por defecto. Avanza: «Bien les va.» Daño o falta algo: «Mala suerte.»
 
 Lo de **tu propia casa**, contado en la velada por quien estuvo (P973, Iria 19-12-2026). Sin compromiso (P951): ninguna dice «iré».
@@ -574,6 +591,11 @@ Según el tipo de zona (se suman a las generales):
 6. «Esto con {los_de} no puede seguir así.» (*audaz*)
 7. «No quiero hablar mal de nadie, pero {los_de} casi no van {a_zona}.» (*tímida*)
 
+Sin `{a_zona}` (Iria, 19-12-2026, P1157): la queja es de los días que puso cada casa esa estación, no de una zona. Son las únicas que salen cuando la casa ofendida no dio turnos en ninguna zona común; 7a-2 a 7a-7 necesitan `{a_zona}` (→ Antía: filtrarlas por el hueco o con una condición). Quien habla es de la casa ofendida.
+8. «Esta estación hemos puesto nosotros más días que nadie. {los_de}, pocos.»
+9. «Unos ponemos los días y otros no. {los_de}, casi ninguno.»
+10. «Para lo de todos, {los_de} siempre tienen algo mejor que hacer.»
+
 #### 7b `no_comida` · un «no» al pedir comida, o una casa con sobra que no ayudó
 1. «Les pedimos un poco de grano a {los_de} y nos dijeron que no. Con lo que tienen.» (*solo tras un «no»*)
 2. «{los_de} tienen los cestos llenos y no sueltan nada.»
@@ -612,26 +634,27 @@ Marca común: [RECONSTRUCCIÓN] causas y quejas (biblia §5.1, §9.3, §9.11); l
 3. «Lo que pisó el ganado de {los_de} en {sitio} ya no se levanta.»
 4. «Ya se lo hemos dicho a {los_de}: su ganado se nos metió en el sembrado.» (*con_queja*)
 5. «Hemos ido a {casa} a quejarnos. El sembrado de {sitio} es lo que comemos.» (*con_queja*)
-6. «Quien llevaba el ganado de {los_de} lo dejó entrar en lo nuestro. Que respondan ellos.» (*con_queja*) [R: responde la casa del pastor, biblia §9.5]
+6. «Quien llevaba el ganado de {los_de} lo dejó entrar en lo nuestro. Que respondan ellos.» (*con_queja*; *no_a_tu_casa*) [R: responde la casa del pastor, biblia §9.5]
 7. «El ganado de {los_de} entró en nuestro sembrado. En casa dicen que lo dejemos estar.» (*sin_queja*)
 8. «No vamos a decir nada, por no reñir. Pero el sembrado de {sitio} lo han dejado mal.» (*sin_queja*)
-9. «Que quede entre nosotros: el ganado de {los_de} nos pisó el sembrado.» (*si: primera_vez*; *sin_queja*)
+9. «Que quede entre nosotros: el ganado de {los_de} nos pisó el sembrado.» (*si: primera_vez*; *sin_queja*; *no_a_tu_casa*)
 10. «El ganado de {los_de} se metió en el sembrado de {los_de_ofendida}. Con razón se quejan.» (*pariente_ofendida*)
 11. «{los_de_ofendida} se han quejado a {los_de}, y hacen bien: les pisaron el sembrado.» (*pariente_ofendida*)
 12. «Si fuera mi sembrado, yo también me quejaría.» (*pariente_ofendida*)
 13. «{pastor} aún es pequeñ{o|a}. La culpa es de {los_de}, que le dan tanto ganado.» (*pastor_nino*; se suma a las demás, no cuenta para las 6)
+- **A la cara (P1153; Iria, 19-12-2026):** con `{los_de}` = «los de tu casa» y `{casa}` = «tu casa» se leen bien todas salvo las marcadas `no_a_tu_casa` en 7h–7l: «que respondan ellos» y «donde ellos dicen» (a la cara sería «vosotros»), y las 9 con secreto («que quede entre nosotros», «no lo vayas contando», «entre tú y yo»), que no se le piden a alguien de la casa de la que se habla. Quedan, a la cara y contando las tres comunes: con queja 5 en 7h y 7i, 6 en 7j–7l; sin queja 5 en las cinco; pariente 6 en todas. P457 pide 6 por plantilla, no por caso: si Roi quiere 6 también a la cara, escribo una más por caso.
 - Nada de «vezeira»: es palabra moderna y en el códice va como analogía (biblia §9.11).
 
 ##### 7i `lindes` · causa lindes
 1. «{los_de} labran más allá de su linde en {sitio}.»
 2. «La linde de {sitio} siempre ha estado donde está. {los_de} la quieren mover.»
 3. «Por un palmo de tierra en {sitio}, ya hay malas caras con {los_de}.»
-4. «Les hemos dicho a {los_de} que la linde de {sitio} no va donde ellos dicen.» (*con_queja*)
+4. «Les hemos dicho a {los_de} que la linde de {sitio} no va donde ellos dicen.» (*con_queja*; *no_a_tu_casa*)
 5. «Que vengan los mayores y digan dónde va la linde de {sitio}.» (*con_queja*) [R: los mayores como memoria y mediadores, biblia §9.5; sin fuente del Hierro]
 6. «Nos hemos quejado a {los_de}: nos comen la tierra de {sitio} poco a poco.» (*con_queja*)
 7. «{los_de} se han metido en lo nuestro en {sitio}. En casa dicen que lo dejemos estar.» (*sin_queja*)
 8. «No queremos reñir por la linde, pero {los_de} se pasan.» (*sin_queja*)
-9. «No lo vayas contando: la linde de {sitio} la han movido {los_de}.» (*si: primera_vez*; *sin_queja*)
+9. «No lo vayas contando: la linde de {sitio} la han movido {los_de}.» (*si: primera_vez*; *sin_queja*; *no_a_tu_casa*)
 10. «{los_de_ofendida} y {los_de} andan mal por la linde de {sitio}.» (*pariente_ofendida*)
 11. «{los_de_ofendida} dicen que {los_de} les quitan tierra en {sitio}. Yo los creo.» (*pariente_ofendida*)
 12. «Lo de la linde de {sitio} lo sabe todo el castro. {los_de_ofendida} tienen razón.» (*pariente_ofendida*)
@@ -647,7 +670,7 @@ Marca común: [RECONSTRUCCIÓN] causas y quejas (biblia §5.1, §9.3, §9.11); l
 6. «Ya les hemos dicho a {los_de} que lo de {fiesta} no lo dejamos pasar.» (*con_queja*)
 7. «Lo que dijo {persona} en {fiesta}… En casa dicen que fue la cerveza y que lo dejemos.» (*sin_queja*) [C sobre el texto: Estrabón III 3, 7, la cerveza (*zythos*) / DEBATIDO su alcance]
 8. «No vamos a ir a {casa} por unas palabras. Pero dolieron.» (*sin_queja*)
-9. «Entre tú y yo: {persona} se pasó en {fiesta}.» (*si: primera_vez*; *sin_queja*)
+9. «Entre tú y yo: {persona} se pasó en {fiesta}.» (*si: primera_vez*; *sin_queja*; *no_a_tu_casa*)
 10. «En {fiesta}, {persona} les faltó a {los_de_ofendida}. Hacen bien en no dejarlo pasar.» (*pariente_ofendida*)
 11. «{los_de_ofendida} están dolidos con {los_de} por lo de {fiesta}.» (*pariente_ofendida*)
 12. «En {fiesta} lo oyó medio castro. {los_de_ofendida} tienen razón.» (*pariente_ofendida*)
@@ -663,7 +686,7 @@ Marca común: [RECONSTRUCCIÓN] causas y quejas (biblia §5.1, §9.3, §9.11); l
 6. «Se lo hemos dicho a {los_de}: no es justo quedarse con todo lo de {muerto}.» (*con_queja*)
 7. «Del ganado de {muerto} no hemos visto nada. En casa dicen que lo dejemos, que bastante pena hay.» (*sin_queja*)
 8. «No es momento de reñir con {los_de}. Pero algo de lo de {muerto} nos tocaba.» (*sin_queja*)
-9. «No lo vayas contando: {los_de} se han quedado con todo el ganado de {muerto}.» (*si: primera_vez*; *sin_queja*)
+9. «No lo vayas contando: {los_de} se han quedado con todo el ganado de {muerto}.» (*si: primera_vez*; *sin_queja*; *no_a_tu_casa*)
 10. «{los_de_ofendida} esperaban algo del ganado de {muerto}, y {los_de} no les han dado nada.» (*pariente_ofendida*)
 11. «{los_de_ofendida} tienen razón: {muerto} también era de los suyos.» (*pariente_ofendida*)
 12. «Lo del ganado de {muerto} va a traer cola entre {los_de_ofendida} y {los_de}.» (*pariente_ofendida*)
@@ -677,7 +700,7 @@ Marca común: [RECONSTRUCCIÓN] causas y quejas (biblia §5.1, §9.3, §9.11); l
 6. «Hemos ido a {casa} por lo de la leña. A ver si cambian.» (*con_queja*)
 7. «{los_de} gastan mucha leña y traen poca. En casa dicen que por leña no se riñe.» (*sin_queja*)
 8. «No lo vamos a decir en voz alta, pero la leña que traemos nosotros la queman {los_de}.» (*sin_queja*)
-9. «Entre tú y yo: {los_de} no cargan ni un haz y tienen el mejor fuego.» (*si: primera_vez*; *sin_queja*)
+9. «Entre tú y yo: {los_de} no cargan ni un haz y tienen el mejor fuego.» (*si: primera_vez*; *sin_queja*; *no_a_tu_casa*)
 10. «{los_de_ofendida} no paran de ir a por leña, y {los_de} la queman.» (*pariente_ofendida*)
 11. «Con razón se quejan {los_de_ofendida}: {los_de} queman lo que traen otros.» (*pariente_ofendida*)
 12. «Lo de la leña de {los_de} lo sabe todo el castro. {los_de_ofendida} se han cansado.» (*pariente_ofendida*)
@@ -813,8 +836,8 @@ Reglas de §5.8 que cumplen todas: `{persona}` tiene 14 años o más; nada de in
 2. «¿Nos echas una mano {cuando} con {falta}? Solos no llegamos.»
 3. «Para {falta} hace falta más gente. ¿Puedes venir {cuando}?»
 4. «Si {cuando} tienes un rato, ven a la obra. Hay que hacer {falta}.»
-5. «{cuando} nos toca {falta}, y somos pocos.»
-6. «Con uno más, {falta} sale antes. ¿Te vienes {cuando}?»
+5. «{cuando} nos ponemos con {falta}, y somos pocos.»
+6. «Con uno más, acabamos antes con {falta}. ¿Te vienes {cuando}?»
 
 ### 9c `pedir_carga` · barro o piedra del montón (P511)
 1. «Si {cuando} vas a {lugar}, tráeme una carga de {material}, que yo no llego.»
@@ -917,7 +940,7 @@ Una condición por texto, como mucho (`"si": "<nombre>"`); un texto sin `"si"` v
 | `casa_con_bellota` | la casa afectada tiene bellota guardada | 2c-5, 2d-5 |
 | `hay_menores_en_casa` | la casa de quien habla tiene menores de `work_age` | 2d-4 |
 | `tras_simiente_comida` | esa casa tiene un `kSeedEaten` vigente | 2d-6 |
-| `tu_casa_encabezas` | tu persona es cabeza de su casa | respuesta 2 del tema 2 («Algo podemos dar» / «Lo hablaré en casa») |
+| `tu_casa_encabezas` | tu persona es cabeza de su casa | respuesta 2 del tema 2 («Veré qué podemos hacer» / «Lo hablaré en casa»; P1145) |
 | `criatura_vive` | el recién nacido sigue vivo a la mañana siguiente | 3a-1 |
 | `union_con_otro_castro` | la unión es con otro castro (`kNeighbourMarriage`) | 3b-7 |
 | `hablas_con_la_pareja` | quien habla es uno de los dos que se unen | respuesta 1 del tema 3 («Que os vaya bien juntos») |
@@ -963,14 +986,17 @@ Una condición por texto, como mucho (`"si": "<nombre>"`); un texto sin `"si"` v
 | `herencia_pariente` / `herencia_castro` | M2b: el 73 con `kToKin` / `kToCastro` | 8g-7, 8g-8 |
 | `apartada_con_ninos` | M2b (revisión): la casa apartada tiene algún menor de `work_age` | 10e-7 |
 | `lado_propio` / `sin_lado` | M2b: quien habla es de una de las dos casas / su casa no está con ninguna | réplica 1 del tema 10 |
+| `con_fuera` | M2b (19-12): el 52 o 54 es de escala B con una casa nuestra; con ella salen **solo** los textos `con_fuera` | 10a-8 a 10a-10, 10b-10 a 10b-12, 10c-11 a 10c-13 |
+| `castro_viejo` | M2b (19-12): la casa iría a `old_castro()` (P729) | 10i-1, 10i-2; y 10f-1, 10f-4, que Roi ya pedía así (§13.5 §6) |
+| `herido_pariente` | M2b (19-12): el herido de 2g es pariente de tu persona (`kinship` ≤ 4, la misma de P1046) | 2g-10 |
 
-Total: **62 condiciones** de M2 y **16 de M2b** (`con_queja`, `sin_queja` y `con_dote` de Roi; las demás, mías, para que Roi les ponga regla y dato en §13 de `conversacion.md`).
+Total: **62 condiciones** de M2 y **19 de M2b** (19-12: `con_fuera`, `castro_viejo` y `herido_pariente`; `no_a_tu_casa` es una marca como `primera_vez`, no una condición) (`con_queja`, `sin_queja` y `con_dote` de Roi; las demás, mías, para que Roi les ponga regla y dato en §13 de `conversacion.md`).
 
 **Umbrales y dato del núcleo de cada una:** `conversacion.md` §13 (Roi, 18-12, P785–P792). Condiciones nuevas para M2b: `con_queja`, `sin_queja` y `con_dote` (§13.3, P793–P794); las de la luna, `luna_nueva` y `luna_llena` (P695).
 
 ## 13. Un pleito entre casas (tema 10; M2b, P793–P794)
 
-Sucesos 52, 54, 55 y 68 de escala A (`conversacion.md` §13.3). `{los_de}` es la casa que se queja y `{los_de2}`, la señalada, como `{casa}` y `{casa2}` en el parte (ADR 0063 §12.5); en 10f, `{los_de2}` es la que se va. «Los nuestros» y «los tuyos», en §0. El nombre de la plantilla es solo para el diseño: ninguna frase dice «pleito», «juicio», «multa», «sentencia» ni «conflicto». Nada de heridas. 10g y 10h (robos) esperan a la etapa 4.
+Sucesos 52, 54, 55 y 68 de escala A (`conversacion.md` §13.3). `{los_de}` es la casa que se queja y `{los_de2}`, la señalada, como `{casa}` y `{casa2}` en el parte (ADR 0063 §12.5); en 10f, `{los_de2}` es la que se va. «Los nuestros» y «los tuyos», en §0. El nombre de la plantilla es solo para el diseño: ninguna frase dice «pleito», «juicio», «multa», «sentencia» ni «conflicto». Nada de heridas. 10g (robo a una casa nuestra) espera a la etapa 5 (P1150); 10h y 10i, abajo (19-12-2026).
 Marca común: [RECONSTRUCCIÓN] causas, desenlaces y mediación por parientes (biblia `cooperacion-y-conflicto.md` §5.3, §9.4–§9.6, §9.11).
 
 ### 10a `pleito_abierto` · `kConflictOpened` (52)
@@ -982,6 +1008,11 @@ Marca común: [RECONSTRUCCIÓN] causas, desenlaces y mediación por parientes (b
 6. «A ver cómo acaba lo de {los_de} y {los_de2}. Los parientes de las dos casas ya andan hablando.» [R: median los parientes, biblia §9.5]
 7. «{los_de} y {los_de2}, a malas.» (*callada*)
 
+Con los de fuera (`con_fuera`; Iria, 19-12-2026, P1150): un castro vecino se queja de una casa nuestra (52 de escala B). `{fuera}` es el castro que se queja (guía §4.5) y `{los_de2}`, la casa nuestra; **solo salen estas** (los textos de arriba piden `{los_de}`, que aquí no hay). [R: las quejas entre comunidades vecinas se llevan de casa a castro, biblia `cooperacion-y-conflicto.md` §9.2]
+8. «Han venido {fuera} a quejarse de {los_de2} {por_que}.» (*con_fuera*)
+9. «{fuera} les piden cuentas a {los_de2} {por_que}.» (*con_fuera*)
+10. «Con {fuera} hay malas caras {por_que}. Y lo de {los_de2} nos toca a todos.» (*con_fuera*)
+
 ### 10b `pleito_arreglado` · `kConflictClosed` (54) con arreglo, compensación o deslinde
 1. «{los_de} y {los_de2} lo han arreglado. Mejor así.»
 2. «Lo de {los_de} y {los_de2} ya está hablado y arreglado.»
@@ -992,6 +1023,11 @@ Marca común: [RECONSTRUCCIÓN] causas, desenlaces y mediación por parientes (b
 7. «{los_de2} les han dado algo a {los_de}, y han quedado en paz.» (*con_pago*) [R: la compensación, biblia §5.3]
 8. «Han puesto piedras en la linde de {sitio}, para que no haya más dudas.» (*deslinde*) [R sin fuente del Hierro; nada de *termini*, biblia §9.11]
 9. «Lo del ganado de {muerto} se ha arreglado: {los_de2} les han dado un animal a {los_de}.» (*arreglo_herencia*)
+
+Con los de fuera (`con_fuera`, como en 10a; valen para arreglo, compensación y deslinde: ninguna dice cuál):
+10. «Lo de {fuera} con {los_de2} ya está arreglado.» (*con_fuera*)
+11. «{los_de2} y {fuera} han quedado en paz. Mejor para todos.» (*con_fuera*)
+12. «Al final, {fuera} se han dado por contentos con {los_de2}.» (*con_fuera*)
 
 ### 10c `pleito_sin_arreglo` · `kConflictClosed` (54) con se apaga, juramento o ruptura
 Cuatro textos valen para los tres desenlaces; cada desenlace añade dos (6 por caso).
@@ -1005,6 +1041,11 @@ Cuatro textos valen para los tres desenlaces; cada desenlace añade dos (6 por c
 8. «Han jurado, sí. Pero {los_de} siguen sin creérselo.» (*juramento*)
 9. «{los_de} y {los_de2} ya no se hablan.» (*ruptura*)
 10. «Ya no verás juntos a {los_de} y a {los_de2}: no se hablan.» (*ruptura*)
+
+Con los de fuera (`con_fuera`; valen para los tres desenlaces):
+11. «Lo de {fuera} con {los_de2} se queda sin arreglar.» (*con_fuera*)
+12. «Con {fuera}, lo de {los_de2} no ha acabado bien.» (*con_fuera*)
+13. «{fuera} no se han quedado contentos. Habrá que andar con ojo.» (*con_fuera*)
 
 ### 10d `pleito_a_golpes` · desenlace pelea (P727)
 Sin heridas, sangre ni quién pegó a quién. [R: peleas raras y casi nunca mortales, biblia §6 y §9.10, con Tácito, *Germ.* 22, como analogía]
@@ -1020,8 +1061,8 @@ Regla de 10e y 10f (revisión): quien habla **no es de `{los_de2}`** (en su boca
 [R: apartar a quien no acata lo acordado, César VI 13 (la Galia) y Vilarinho (Dias 1948: 92), analogías; biblia §9.1 y §9.11]
 1. «Como {los_de2} no quisieron arreglarlo, las demás casas los dejan aparte.»
 2. «A {los_de2} nadie les echa una mano ahora.»
-3. «Las casas han dejado solos a {los_de2}. Hasta que cambien.»
-4. «Mientras {los_de2} no lo arreglen con {los_de}, que no cuenten con nadie.»
+3. «Las casas han dejado solos a {los_de2} una temporada.» (revisada, 19-12-2026: apartar acaba en su día, P808, no cuando cambian)
+4. «Por lo de {los_de}, {los_de2} no van a contar con nadie en una temporada.» (revisada: ídem; antes «mientras no lo arreglen»)
 5. «A {los_de2} les va a pesar no tener a quién pedir ayuda.»
 6. «Da pena ver a {los_de2} así, pero se lo han buscado.»
 7. «Con los niños de {los_de2} nadie se aparta: si hace falta, se les cuida igual.» (*apartada_con_ninos*) [R: biblia §9.11, el matiz de P505 c)]
@@ -1035,6 +1076,26 @@ Regla de 10e y 10f (revisión): quien habla **no es de `{los_de2}`** (en su boca
 5. «Una casa menos. Mala cosa para todos.»
 6. «Nunca pensé que {los_de2} se irían por esto.»
 7. «{los_de2} se van.» (*callada*)
+
+### 10h `robo_vecinos` · 62 entre vecinos (sujeto 0, noticia; P1159; Iria, 19-12-2026)
+`{fuera}` se llevó el ganado y `{fuera2}` lo perdió (§0). Lo cuenta quien lo ha oído: «dicen que» donde se afirma quién fue. Ninguna dice cuántas cabezas, de qué especie ni cómo. [R: el robo de ganado entre comunidades, biblia `guerra-creencias-y-comercio.md` §2 y `cooperacion-y-conflicto.md` §9.7; Justino 44, 3, 7, tópico romano, DEBATIDO su valor]
+1. «Dicen que {fuera} se llevaron ganado de {fuera2}.»
+2. «A {fuera2} les han robado ganado. Dicen que fueron {fuera}.»
+3. «¿Te has enterado de lo de {fuera2}? Dicen que {fuera} les han robado ganado.» (*si: primera_vez*)
+4. «Entre {fuera} y {fuera2} anda la cosa mal, por un ganado que falta.»
+5. «Si {fuera} se atreven con {fuera2}, también se pueden atrever con nosotros.»
+6. «No se puede dejar el ganado solo. Mira lo de {fuera2}.»
+7. «A {fuera2} les robaron ganado.» (*callada*)
+
+### 10i `hablan_de_irse` · 69 avisado de otra casa (P942, P946, P1159; Iria, 19-12-2026)
+`{los_de2}` es la casa que habla de irse y `{los_de}`, la otra del par (regla de 10e y 10f: quien habla no es de `{los_de2}`; puede serlo de `{los_de}`, y entonces «los nuestros»). Ninguna dice que se vayan a ir de verdad: el aviso puede acabar sin marcha (P943). «El castro viejo», solo si el destino es `old_castro()`, como 10f (*castro viejo*). [R: volver al castro de origen, la fisión, Sastre 2004: 102, 105; biblia `cooperacion-y-conflicto.md` §9.11]
+1. «{los_de2} hablan de irse al castro viejo.» (*castro viejo*)
+2. «Dicen que {los_de2} quieren volver al castro viejo, con los suyos.» (*castro viejo*)
+3. «Con lo de {los_de}, {los_de2} ya no quieren seguir aquí. Hablan de irse.»
+4. «Si {los_de2} se van, seremos menos para todo.»
+5. «{los_de2} hablan de irse. A lo mejor se lo piensan.»
+6. «Que una casa hable de irse no es poca cosa. Y {los_de2} no lo dicen por decir.»
+- Sin el castro viejo quedan 4 (3 a 6): si el núcleo puede mandar a otro sitio, Roi debe decirlo y escribo dos más; hoy P729 solo va a Alto do Castro.
 
 ### Respuestas del jugador (tema 10)
 Las de Roi (`conversacion.md` §13.3), revisadas: van bien y no delatan otra época.
@@ -1059,6 +1120,21 @@ Revisión cruzada: **14 frases cambiadas** y 3 reglas añadidas. Las citas de la
 - **10e-7:** «los mayores» se leía como «los ancianos» (§9.5) y salía aunque la casa no tuviera niños: condición nueva `apartada_con_ninos` (§12).
 - **10e y 10f:** quien habla no puede ser de la casa apartada o que se va («los nuestros se van» no casa).
 
+
+## Revisión de M2b lista para programar (Iria, 19-12-2026; `conversacion.md` §13.5, P1149–P1163)
+
+**Veredicto: apta con cambios.** Nada anacrónico ni con la certeza mal puesta en §13.5; los cambios son de texto y de quién habla. **35 frases nuevas** (7a: 3; 10a–10c `con_fuera`: 9; 10h: 7 con la *callada*; 10i: 6; 2g: 10, con la de pariente y dos «nosotros»), **2 revisadas** (10e-3, 10e-4) y **9 marcadas** `no_a_tu_casa` (7h–7l). `python3 tools/charla_desde_frases.py` y `validar_datos.py` pasan; solo cambian en `data/charla.json` los tres textos nuevos de 7a (la fuente `lo_que_ha_pasado` aún no la crea nadie).
+- **Para Roi:**
+  1. **2g sin herida mortal** (como 10d): sus frases suponen que sale adelante; la muerte va por 3c.
+  2. **P1153, `{casa}` a la cara:** «tu casa» cuando la casa señalada es la de tu persona; si no se acepta, marcar también 7h-5, 7j-4, 7j-8, 7k-4, 7l-2 y 7l-6 (§7h–7l, nota «A la cara»). Con las marcas, a la cara quedan 5 textos en algunos casos (sin queja, y con queja en 7h y 7i): dime si quieres 6.
+  3. **10i** solo tiene 4 textos sin `castro_viejo`; hoy P729 solo va a Alto do Castro, así que basta. Si algún día hay otro destino, escribo más.
+  4. **P1159, `mult_fuera_castro`:** bien. Que las noticias de otros castros lleguen por quien sale al pasto o de camino es la [RECONSTRUCCIÓN] razonable; no hay fuente que lo mida.
+- **Para Antía:**
+  1. Huecos y condiciones nuevos: `{fuera2}` (§0; nunca igual que `{fuera}`), `con_fuera` (con él salen solo esos textos), `castro_viejo`, `herido_pariente`, y la marca `no_a_tu_casa` (como `primera_vez`). `{por_que}` del fuego, en §0.
+  2. 7a: los textos 2–7 llevan `{a_zona}`; sin zona (P1157) solo valen 8–10 (y 1 si es leña).
+  3. En el generador solo he añadido `2g` a `M2B` (que lo salte, como 1k o 7h); al quitar `M2B`: `SOURCE` de 2g (`herido`), 10h (`robo_vecinos`) y 10i (`hablan_de_irse`), y las notas nuevas en `NOTE_TO_COND` (`con_fuera`, `castro viejo`, `herido_pariente`; `no_a_tu_casa` como `primera_vez`).
+  4. Alto do Castro como `{fuera}` es «los del castro viejo», nunca su nombre (guía §4.5).
+  5. 10h-3 empieza con «¿Te has enterado de lo de {fuera2}?»: el hueco no va al principio, no hace falta mayúscula.
 
 ## 14. El ritmo de Una vida (`conversacion.md` §12.9–§12.11; P949–P952, P957, P966)
 
@@ -1094,6 +1170,99 @@ Frases de Iria del 18-12-2026 (final de §12.9 de `conversacion.md`), pasadas aq
 La 1 es de Roi; la 2 es de Antía. Revisadas por Iria (18-12-2026): en la 1, «{la}» va antes de `{persona}` para que no se lea como «deja a Camala». `{tarea}` con nombre de faena (Q12; sin nombre en la tabla, «lo tuyo»); `{la}` es el pronombre de `{tarea}` (la siega → «la», el ganado → «lo», los pequeños → «los»).
 1. «Hoy te toca {tarea}: {la} dejas si vas con {persona}.»
 2. «Hoy en casa cuentan contigo para {tarea}: si vas con {persona}, faltarás.»
+
+### Pasadas aquí por Antía (19-12-2026) desde §15 y §17 para que el generador las lea
+
+Las frases de Iria de §15.2–§15.4 (P972, P973, P976) y §17 (P1046–P1051), sin cambiar una palabra. Las listas con orden fijo lo dicen en su título: el núcleo y el texto eligen por la posición, y el generador comprueba cuántas hay. `{a_donde}` («a ver a Condisa», «a casa de los de Adronus», «a la obra de los de Adronus»), `{orden}` (lo que escribe el jugador, «hacer acarrear»), `{nino}`, `{donde}` y `{motivo_obra}` los rellena el texto.
+
+### `velada_casa_obra` · la velada de lo de tu casa: quien estuvo en la obra y tu persona no (P973; §15.3)
+1. «Hoy he estado en la obra.»
+2. «Hoy he echado el día en la obra.»
+3. «Vengo de la obra. Ya te cuento.»
+
+### `cumplido_visita` · una visita cumplida (P1049; Iria, §18.1; orden fijo: 1 a ver a alguien, 2 para la casa)
+1. «Has ido a ver a {persona}, como dijiste.»
+2. «Has ido a casa de {los_de}, como dijiste.»
+
+### `aviso_alba_p976` · al alba de un compromiso con tarea de tu casa (P976; §15.4; orden fijo: 1 lo demás, 2 cuidar)
+1. «Hoy te toca {tarea}, pero dijiste que irías {a_donde}.»
+2. «Hoy te toca {tarea}, pero dijiste que te quedarías con {nino}.»
+
+### `aviso_alba_cambio` · al alba, la tarea de tu casa ya no es la avisada (P966 y P976; §15.4; orden fijo: 1 lo demás, 2 cuidar)
+1. «Al final hoy te toca {tarea}, y dijiste que irías {a_donde}.»
+2. «Al final hoy te toca {tarea}, y dijiste que te quedarías con {nino}.»
+
+### `pista_alba` · la pista del texto, en gris, debajo de las dos anteriores (P976; §15.4; orden fijo: 1 lo demás, 2 cuidar)
+1. «(Vas {a_donde}. Para quedarte: hacer {orden}.)»
+2. «(Te quedas con {nino}. Para ir a lo tuyo: hacer {orden}.)»
+
+### `comida_respuesta` · las respuestas a la petición de comida (P972; §15.2; orden fijo; la 3, callar, es del texto: «(No dices nada.)»)
+1. «Lo hablaré en casa.»
+2. «Nosotros también vamos justos.»
+
+### `comida_replica_1` · réplica a «Lo hablaré en casa» (P972)
+1. «Te lo agradezco.»
+2. «Con eso me basta.»
+3. «Que no se te olvide.»
+
+### `comida_replica_2` · réplica a «Nosotros también vamos justos» (P972)
+1. «Ya. Mal año para todos.»
+2. «Ya lo sé.»
+3. «Ya.»
+
+### `comida_replica_3` · réplica al silencio (P972; una de cada tres, ninguna: se va)
+1. «Ya veo.»
+2. «Bueno. Lo entiendo.»
+
+### `visita_plan` · la línea del plan del día (P1050; §17; orden fijo: 1 a ver a alguien, 2 si es la cabeza de esa casa, 3 para la casa)
+1. «Velada: a casa de {los_de}, a ver a {persona}.»
+2. «Velada: a casa de {persona}, a ver{lo|la}.»
+3. «Velada: a casa de {los_de}.»
+
+### `visita_llegada` · al llegar, quién hay (P1050; §17; orden fijo: 1 en cama, 2 junto al fuego, 3 para la casa)
+1. «{persona} está en la cama.»
+2. «{persona} está junto al fuego.»
+3. «{los_de} están junto al fuego.»
+
+### `visita_donde` · `{donde}` (P1050; §17; orden fijo: vigía, fuera del castro, fiesta, asamblea, otro sitio del castro, campos, monte, bosque, agua, barrero)
+1. «está de vigía»
+2. «ha salido del castro»
+3. «está en {fiesta}»
+4. «está donde se juntan las casas»
+5. «anda por el castro»
+6. «sigue en el campo»
+7. «sigue en el monte»
+8. «sigue en el bosque»
+9. «ha bajado al agua»
+10. «sigue en el barrero»
+
+### `visita_balde` · no está (P1048, P1050; §17; orden fijo)
+1. «{persona} no está: {donde}.»
+2. «{persona} no está: {donde}. Te sientas con {los_de}.»
+3. «En casa de {los_de} no hay nadie. Vuelves a casa.»
+4. «Vuelves a casa.»
+
+### `gracias_visita` · las gracias en la misma velada (P1049; §17; la 4, solo si la visitada está en cama; la 5, callada)
+1. «Bien hiciste en venir.»
+2. «Me alegra que vengas.»
+3. «Se agradece la visita.»
+4. «Gracias por venir a verme.»
+5. «Siéntate, que hay sitio junto al fuego.»
+
+### `gracias_luto` · las gracias en una casa de luto (P1049; §17)
+1. «Gracias por venir.»
+2. «Siéntate con nosotros.»
+3. «Bien hiciste en venir.»
+
+### `obra_sin_tarea` · la obra de otra casa sin nada que hacer (P1051; §17; orden fijo)
+1. «En la obra de {los_de} no hay en qué ayudar: {motivo_obra}.»
+2. «Vuelves a lo tuyo.»
+
+### `motivo_obra` · `{motivo_obra}` (P1051; §17; orden fijo: material, acabada, oficio, parada)
+1. «no hay {material}»
+2. «ya la han acabado»
+3. «lo que queda pide más oficio»
+4. «hoy no se trabaja en ella»
 
 ## 15. Tras la QA 2 de M2 (`conversacion.md` §12.13; Iria, 19-12-2026)
 
@@ -1157,7 +1326,7 @@ Claves nuevas de ritmo (propuestas): `velada_casa_obra`. Quien habla es de tu ca
 ### 15.4 P976 · la línea del alba y su pista
 
 `{a_donde}` es hueco nuevo (a dónde dijiste que irías, con preposición: «a ver a Condisa», «a la obra de los de Adronus», «a {lugar} a por {material}», «a por leña»); `{orden}`, la actividad que escribe el jugador («acarrear»). Uso `{a_donde}` y no «le dijiste a {persona}» porque con P971 el compromiso es con la casa del hecho, no con quien te lo contó: «le dijiste a Veroblius que irías» y «Vas con Veroblius» serían falsos si a quien vas a ver es Condisa.
-Sustituyen a las dos de `aviso_alba` (§14) cuando Antía tenga los huecos; mientras, §14 sigue como está.
+Sustituyen a las dos de `aviso_alba` (§14) cuando Antía tenga los huecos (hecho el 19-12-2026: en §14 como `aviso_alba_p976`, `aviso_alba_cambio` y `pista_alba`; `aviso_alba` queda sin uso).
 
 `aviso_alba` (P976):
 1. «Hoy te toca {tarea}, pero dijiste que irías {a_donde}.»
@@ -1190,7 +1359,7 @@ Sustituyen a las dos de `aviso_alba` (§14) cuando Antía tenga los huecos; mien
 
 ## 17. Las visitas y la obra de otra casa (`conversacion.md` §12.14; P1046–P1051; Iria, 19-12-2026)
 
-Mismas reglas de §0. **El generador no lo lee aún:** `parse_rhythm` solo admite las claves de `RHYTHM_KEYS` en §14 y pararía con una clave desconocida; cuando Antía lo programe, pasa a §14 con sus claves (nombres propuestos) y los huecos nuevos `{donde}` y `{motivo_obra}`. Las líneas de plan, llegada, en balde y obra son **voz del juego** (§1 de la guía): no las dice nadie del castro. Las gracias, sí. Certeza en `conversacion.md` §12.14, al final.
+Mismas reglas de §0. **Pasadas a §14 por Antía (19-12-2026)** con estas mismas claves; el generador lee las de §14 (si se cambia una, cambiarla allí). Las líneas de plan, llegada, en balde y obra son **voz del juego** (§1 de la guía): no las dice nadie del castro. Las gracias, sí. Certeza en `conversacion.md` §12.14, al final.
 
 ### `visita_plan` · la línea del plan del día (P1050)
 1. «Velada: a casa de {los_de}, a ver a {persona}.»
@@ -1244,7 +1413,146 @@ Nunca «la croa»: es palabra de arqueólogo (§12.14).
 `{motivo_obra}`:
 | Motivo | Texto |
 |---|---|
-| falta material del montón | «falta {material}» |
+| falta material del montón | «no hay {material}» |
 | obra acabada | «ya la han acabado» |
 | hay tareas, ninguna a su alcance (nivel) | «lo que queda pide más oficio» |
 | parada (otro motivo) | «hoy no se trabaja en ella» |
+
+## 18. Revisión de las visitas y P971–P978 en el texto (rama `claude/vida-visitas`, 2426026; Iria, 19-12-2026)
+
+**Veredicto: apta con cambios. Sin veto:** no hay anacronismos ni palabras de otra época; lo que falla es concordancia y algún hueco mal rellenado. Revisado leyendo `visit_text.cpp`, el diff de `talk_text.cpp` y `person_mode.cpp`, y jugando `visita.txt` (la prueba `texto_visita` pasa). Lo marcado **(banco, hecho)** ya está cambiado en este archivo y llega a `charla.json` al regenerar; el resto es para Antía (texto actual → propuesta).
+
+### 18.1 Las cinco preguntas de Antía
+
+1. **Variante de `cumplido` para la visita: sí.** Clave nueva `cumplido_visita` (orden fijo: 1 a ver a alguien, 2 para la casa), con `{persona}` por `said_name` de la visitada:
+   1. «Has ido a ver a {persona}, como dijiste.»
+   2. «Has ido a casa de {los_de}, como dijiste.»
+   La de siempre («Has cumplido lo que le dijiste a {persona}.», con quien te lo contó, P971) queda para los demás compromisos. Una visita en balde no lleva ninguna (no se ha cumplido ni roto). No la pongo en §14 para no romper el generador con una clave que aún no está en `RHYTHM_KEYS`: pásala tú.
+2. **`{nino}` como «la criatura de los de X»: vale.** «Criatura» no dice sexo ni edad y en castellano de España es el niño pequeño; «de los de X» es habla de pueblo. Lo ideal (si es barato) es guardar en el compromiso el id del niño de 9a y decir su nombre, como en la petición («te quedarías con Adronus»); no lo pido para esta entrega.
+3. **«Te toca los pequeños» no concuerda, y `cuidar` no siempre es de niños** (en `actividades.json`, cuidar es también de enfermos y ancianos; ADR 0049 pone a alguien a `cuidar` a quien está en cama). En la tabla de faenas (`chore_words`, `talk_text.cpp`):
+   - `cuidar` y `cuidado_de_los_ninos`: «los pequeños» → **«el cuidado de los pequeños»** si la casa tiene menores de `work_age`; **«el cuidado del enfermo»/«de la enferma»** si alguien de la casa está en cama (esto primero); si no, **«el cuidado de la casa»**. Todas masculinas y en singular: «Hoy te toca el cuidado de los pequeños», «(dejarás el cuidado de los pequeños)», `{la}` = «lo»; las 1 y 2 de `reproche_motivo` (solo femeninas) quedan fuera, como debe.
+   - `reunirse` y `descansar`: **no son faena**, nadie cuenta contigo para ellas. Sin «(dejarás …)», sin línea del alba ni pista. Hoy sale «Al final hoy te toca lo tuyo, y dijiste que irías a casa de los de Vecius.» y «Mañana os echo una mano (dejarás lo tuyo)» el día de la asamblea (`texto_visita`, cargada). Propuesta: que `promise_leaves` dé `kNone` para las dos (así tampoco corta el tiempo con P966, «tu casa cuenta hoy contigo para otra cosa», que es falso). Eso toca al núcleo y a lo que nota el jugador: **@Roi**, decídelo; si no, que el texto al menos calle las líneas.
+   - «lo tuyo» queda para las faenas sin nombre que sí son de la casa.
+4. **Réplicas del tema 4 en tercera persona: la idea vale, pero «Les falta {falta}» y «Falta {falta}» no concuerdan** con `{falta}` en plural («las paredes», «los postes»). En `tools/charla_desde_frases.py` (`rep("obra_a_medias", …)`), y como textos `ajena` en lugar del reemplazo de cadenas de `talk_reply`:
+   - «Falta {falta} y algo más.» → **«Estamos con {falta}, y aún hay más.»**
+   - (ajena) «Les falta {falta} y algo más.» → **«Están con {falta}, y aún hay más.»**
+   - (ajena) «Casi todo. Acabamos de empezar.» → «Casi todo. Acaban de empezar.» (bien).
+   - Que la réplica use el mismo papel que la respuesta (`role` de `talk_answer_words`: de la casa del hecho o no), no solo `ajena`: en la velada de alguien de otra casa preguntas «¿Cuánto les falta?» y hoy la réplica puede salir en primera persona.
+   - **(banco, hecho)** El mismo fallo de número en otras frases con `{falta}`: 4a-2 «Ahora toca {falta}.» → «Ahora vamos con {falta}.»; 4a-6 «nos queda {falta}» → «ahora vamos con {falta}»; 4a-8 «Les queda {falta}.» → «Ahora van con {falta}.»; 4a-11 «les queda {falta}» → «ahora van con {falta}»; 4f-4 «Aún falta {falta}, pero…» → «Aún hay que hacer {falta}, pero…»; 9b-5 «nos toca {falta}» → «nos ponemos con {falta}»; 9b-6 «{falta} sale antes» → «acabamos antes con {falta}». En el guion salía «Ahora toca lo último», que pasaba, pero con «las paredes» no.
+5. **«Boutius, el mayor, está junto al fuego.»: bien.** Es una aposición explicativa y va entre comas; quitar la de cierre ante punto, dos puntos, coma o comilla (`tidy_commas`) es lo correcto. Con «y» detrás («Comea, la hija de Arquius, y Reburrus») también es correcto.
+
+### 18.2 Las líneas nuevas de `visit_text.cpp` y el resto
+
+| Dónde | Texto actual | Propuesta | Gravedad |
+|---|---|---|---|
+| `work_no_task_lines`, `{material}` | «…no hay en qué ayudar: falta barro (xabre y tierra de los agujeros).» (el nombre de `construccion.json` entero) | **(banco, hecho)** `motivo_obra` 1 «falta {material}» → «no hay {material}» (con «varas» o «postes», «falta» no concuerda). En el código, el nombre hasta el paréntesis: «no hay barro». | media |
+| `where_of` | `reunirse` en la croa un día que no es de asamblea → «está en {fiesta}» | Solo si hoy hay fiesta en el calendario; si no, la 5, «anda por el castro». Hoy la croa en la velada solo sale en fiestas y asambleas (peso 0), pero si mañana entra otra reunión (P1048…) diría «fiesta» sin haberla. | baja |
+| `visit_evening_lines`, `{fiesta}` | «está en la fiesta» | El nombre reconstruido del calendario, como manda el hueco (§0: «la fiesta de la siega»); «la fiesta» solo si no lo hay. | baja |
+| `los_de` sin cabeza | «a casa de los de otra casa» | «a otra casa» (frase entera de reserva, no «los de» + «otra casa»). | baja |
+| `food_answer_command`, réplica | «Burnus: «…»» con `plain_name` | `said_name` (P978), como en el resto de líneas nuevas. | baja |
+| `dawn_lines`, `{a_donde}` | «irías a ayudar a segar a los de X», «a por una carga del montón para los de X», «a llevar leña a los de X», «donde dijiste» | **Bien**: son voz del juego y dicen a dónde, no con quién (§15.4). | — |
+| `visit_thanks_words` | luto si hay un hecho `kDeath` de esa casa en los hechos vivos | **Bien**; las de `gracias_luto` no nombran al muerto (§17). | — |
+| `talk_words`, velada de oídas (no es de esta rama) | «Se dice por el castro que… Los de Vecius ya han terminado la cubierta.» | Tras «que…» la frase sigue: minúscula, «que… los de Vecius». La mayúscula la pone `sentence_case`/`upper_first` del texto de detrás. | baja |
+| `reproche_motivo` 3 tras una visita a un enfermo | «Vereus tendrá su casa. Aquí el otro día por la noche faltaban manos.» | Correcto y humano; solo aviso a @Roi de que suena duro con un enfermo o una casa de luto. Si quiere, sin la 3 cuando el compromiso fue una visita (quedan la 1 y la 2). | baja |
+
+### 18.3 P978, cómo se distingue a dos vivos con el mismo nombre
+
+`said_name` sigue §15.5 en el orden correcto (parentesco, filiación por el padre si los padres no se llaman igual, casa, edad), solo con otro vivo del mismo castro y nunca con el número. La tabla de `kin_word` está bien orientada (comprobada: (1,0) madre, (2,1) tía, (1,2) sobrina, (2,2) prima). Dos retoques:
+- **Padre y madre sin nombre** (baja): «tu madre Comea» → **«tu madre»**. Solo hay una; el nombre detrás suena a presentación. Abuelos, tíos, primos y demás, con nombre («tu prima Comea»).
+- **«el joven» / «la joven»** (baja): bien para el texto; «el mozo» sería más de pueblo, pero también más de una época concreta. Lo dejo como está.
+- La filiación es [CONSENSO sobre el texto] en la epigrafía (nombre + padre); que se dijera así de palabra en el castro es [RECONSTRUCCIÓN] (§15.5). Nada que cambiar.
+
+### 18.4 P1145 (Roi): «Algo podemos dar»
+
+**(banco, hecho)** Tema 2, respuesta 2: con `tu_casa_encabezas`, «Veré qué podemos hacer.» en los dos casos, hable o no alguien de la casa del hecho. El texto está en el script (`R("algo_podemos_dar", …)`, línea 343 de `tools/charla_desde_frases.py`): Antía, cámbialo allí y regenera.
+
+## 19. Tras la QA 3 de M2: el alba que no promete, la visita que se decide al salir y la que viene (`conversacion.md` §12.16; P1164–P1177; Iria, 19-12-2026)
+
+Frases para Antía con el formato de §14: cuando las programe, las pasa a §14 y añade cada clave a `RHYTHM_KEYS` (y a `RHYTHM_FIXED` si dice «orden fijo»); aquí el generador no las lee, para que no falle con claves que aún no conoce. Son voz del juego salvo donde se dice quién habla. Mismas reglas de §0. Huecos ya existentes: `{a_donde}`, `{nino}`, `{orden}`, `{persona}`, `{otra_persona}`, `{los_de}`, `{casa}`, `{motivo_obra}`; nuevo: `{motivo_balde}` (abajo).
+
+### `alba_en_balde` · P1164: al alba, lo prometido ya no se puede (orden fijo: calentura ir, calentura cuidar, en cama ir, en cama cuidar, herida ir, herida cuidar)
+Sustituye al aviso y a la pista del alba (no hay «Vas…» ni «hacer»). La obra sin tarea sigue con `obra_sin_tarea` 1 (P1051).
+1. «Con esta calentura no vas a ir {a_donde}.»
+2. «Con esta calentura no te puedes quedar con {nino}.»
+3. «No te tienes en pie: hoy no vas a ir {a_donde}.»
+4. «No te tienes en pie: hoy no te puedes quedar con {nino}.»
+5. «Con la herida que tienes, hoy no vas a ir {a_donde}.»
+6. «Con la herida que tienes, hoy no te puedes quedar con {nino}.»
+
+### `noche_en_balde` · P1164: se tuerce después del alba (orden fijo: ir, cuidar)
+1. «No has podido ir {a_donde}: {motivo_balde}.»
+2. «No has podido quedarte con {nino}: {motivo_balde}.»
+
+### `motivo_balde` · `{motivo_balde}` (orden fijo: calentura, en cama, herida; la obra usa `motivo_obra`)
+1. «te ha subido la calentura»
+2. «has tenido que meterte en cama»
+3. «la herida no te ha dejado»
+
+### `corte_visita` · P1166: el corte al empezar la velada, antes de salir (orden fijo: 1 a ver a alguien, 2 a la casa)
+1. «Ya es la velada: toca ir a casa de {los_de}, a ver a {persona}.»
+2. «Ya es la velada: toca ir a casa de {los_de}.»
+
+### `pista_corte_visita` · P1166: debajo del corte, en gris
+1. «(Para quedarte en casa: hacer {orden}.)»
+
+### `pista_alba_visita` · P1166: la pista del alba de una visita (sustituye a `pista_alba` 1 solo para las visitas)
+1. «(Irás en la velada. Antes de salir se para el tiempo, por si prefieres quedarte.)»
+
+### `visita_rota` · P1167: por la noche, la visita que no hiciste (orden fijo: 1 a ver a alguien, 2 a la casa)
+1. «Le dijiste a {persona} que irías, y no has ido.»
+2. «Les dijiste a {los_de} que irías, y no has ido.»
+
+### `respuesta_puerperio` · P1168: lo que dice la madre en el puerperio en vez de prometer salir (sin compromiso)
+1. «Cuando pueda, iré.»
+
+### `coletilla_lactante` · P1168: tras «Estás en casa de {los_de}, con …» (P1047), cuando va con su lactante
+1. «, con {nino} en brazos»
+
+### `cumplido_obra` · P1171: has cumplido la ayuda en la obra de otra casa (sustituye a `cumplido` para la obra)
+1. «Has echado una mano en la obra de {los_de}, como dijiste.»
+
+### `viene_llegada` · P1175: llega la visita a tu casa (orden fijo: enfermo, nacimiento, luto)
+`{otra_persona}` es quien está en cama; en el nacimiento no se dice el nombre ni el sexo de la criatura (lo dice la noticia del parto).
+1. «Viene {persona}, de {casa}, a ver a {otra_persona}.»
+2. «Viene {persona}, de {casa}, a ver a la criatura.»
+3. «Viene {persona}, de {casa}, a estar con vosotros.»
+
+### `viene_enfermo` · P1175: la línea de compañía de quien viene a ver a alguien en cama (la dice quien viene)
+1. «¿Cómo sigue {otra_persona}?»
+2. «Venía a ver cómo está {otra_persona}.»
+3. «Que se ponga bien pronto.»
+4. «Me quedo un rato, si no molesto.»
+
+### `viene_nacimiento` · P1175: la línea de quien viene por un nacimiento
+1. «Venía a ver a la criatura.»
+2. «Que crezca fuerte.»
+3. «Que sea para bien.»
+
+### `viene_luto` · P1175: la línea de quien viene a una casa de luto (sin nombrar al muerto ni el rito, como P1049)
+1. «Vengo a estar un rato con vosotros.»
+2. «Lo siento mucho.»
+3. «No hace falta decir nada.»
+
+### `muerte_criatura_parte` · Q3-12: la noticia de la muerte de un menor de 14 (orden fijo: 1 menor de `work_age`, 2 mayor)
+`{madre}` es la madre si vive; si no, el padre con `{o|a}` de la concordancia («el pequeño de Vecius»).
+1. «Ha muerto {persona}, {el|la} pequeñ{o|a} de {madre}.»
+2. «Ha muerto {persona}, {el|la} hij{o|a} de {madre}.»
+
+### 19.1 La consulta de P1168: el puerperio y la madre con un lactante
+
+- **40 días de puerperio:** valen como **[RECONSTRUCCIÓN]**, sin ningún dato castreño. No conozco fuente del Hierro del Noroeste sobre el parto ni lo que viene después: lo único que hay en las fuentes clásicas es el tópico de Estrabón III 4, 17 (mujeres que paren en el campo y vuelven al trabajo), que es retórica de «pueblos duros» y no sirve (biblia `salud-medicina-y-curacion.md` §5.3). La analogía es doble:
+  - **[CONSENSO] médico de hoy:** el puerperio dura unas seis semanas (lo que tarda el útero en volver a su tamaño y en cesar el sangrado). Es biología, válida para cualquier época;
+  - **[RECONSTRUCCIÓN] etnográfica:** un reposo con nombre propio tras el parto, de unos cuarenta días, se encuentra en muchas sociedades campesinas, también en el norte peninsular (la *corentena* gallega). Dennis et al. (2007, *Women's Health* 3(4): 487–502; 51 estudios de más de 20 países) concluyen que todas las culturas estudiadas tienen un periodo de reposo, una dieta y la ayuda de la familia [SIN VERIFICAR el texto completo, solo el resumen por buscador; la duración por cultura no la he leído]. Lo apunto para el PC (`tareas-pc.md` §4, punto 22).
+  - **Rango razonable:** 30–45 días. 40 está bien y es lo que el jugador entiende («la cuarentena»). Que no se le ofrezca salir de visita es coherente con lo que ya hace la agenda.
+- **¿Sale de noche en invierno con un lactante de pocos meses?** Sí, dentro del castro: [RECONSTRUCCIÓN]. Ir a la casa de al lado son unos pasos, en brazos y tapado; nada lo impide y la crianza era con la criatura encima (la lactancia de 2–3 años de la biblia, `sociedad-y-demografia.md`, tabla de parámetros y §4.3: no se separa de la madre). Lo que no haría es salir lejos ni dejarlo solo, y eso ya lo cubren la agenda y P505. **No cambio el dato.**
+  - **Matiz para Roi (idea, no veto):** llevar al lactante a una casa con alguien con calentura o mal de pecho es lo que una madre de cualquier época evitaría si puede. El núcleo no contagia por visitar (P1046), así que no hay error; si se quiere, «Cuando pueda, iré.» podría salir también a la madre con lactante menor de un año cuando la visita es a alguien en cama. Es diseño: tuyo.
+- **La visita a la recién parida (P1175):** nada en contra. Que vengan a ver a la criatura y a la madre es [RECONSTRUCCIÓN] por la misma analogía de P1046 (ayuda a la casa con pocos brazos). No he puesto regalos ni gestos rituales (amuletos, «quitar el mal de ojo»): no hay dato del Hierro y en Galicia son costumbres documentadas siglos después.
+
+### 19.2 Revisión de §12.16 (P1164–P1177)
+
+**Veredicto: apta.** Nada anacrónico. La regla de fondo («lo que el texto afirma antes de que pase, o pasa, o se explica») es la que yo pedía desde ADR 0063 §20.
+- **P1172 (confirmo, con un cambio):** nunca «la de tu casa» suelta: en castellano se lee como «tu mujer» («la de casa»). Sin parentesco, **el nombre y luego «{el|la} de tu casa»**: «Albura, la de tu casa». Con parentesco, como dice Roi («tu madre»).
+- **P1174:** «Lo que se dice del tiempo», bien. Sin nombre y sin fecha.
+- **P1166:** el corte en la voz del juego puede decir «la velada» y «toca»; he evitado «hora» (guía §3.8, aviso) aunque aquí no fuera de reloj.
+- **Q3-12:** «Ha muerto Reburra, la pequeña de Albura.», con la madre por delante (Uxía tenía razón). «La hija de Vecius, la pequeña de la madre» amontonaba dos filiaciones. Para un niño de 10 o 12 años «la pequeña» suena a bebé: «la hija de».
+- **Para Antía:** pasar las claves de §19 a §14 y a `RHYTHM_KEYS`/`RHYTHM_FIXED` (orden fijo en `alba_en_balde` 6, `noche_en_balde` 2, `motivo_balde` 3, `corte_visita` 2, `visita_rota` 2, `viene_llegada` 3, `muerte_criatura_parte` 2); hueco nuevo `{motivo_balde}`; `respuesta_puerperio` va con las respuestas del tema (como `algo_podemos_dar`), no en el ritmo, si así te cuadra mejor.

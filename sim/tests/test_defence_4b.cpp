@@ -21,6 +21,7 @@
 #include "galsim/orders.hpp"
 #include "galsim/prestige.hpp"
 #include "galsim/scenario.hpp"
+#include "galsim/skills.hpp"
 #include "galsim/zones.hpp"
 
 using namespace galsim;
@@ -321,4 +322,114 @@ TEST_CASE("Defence 4b: asking to go without a player (W12): only who can, and wh
     CHECK(asks > 0);
     CHECK(yes > 0);
     CHECK(yes < asks);
+}
+
+TEST_CASE("QA 1 of 4b (Q1): an order 802 given after loading at the theft's stop does what it does straight") {
+    // Seed 42: the theft of the night of 13 April. Saved that night and loaded
+    // in a world of another seed: the houses of the agenda (derived, not
+    // saved) are rebuilt by World::load, so the 802 finds its party.
+    FoundingSetup a = defended(42);
+    FoundingSetup b = defended(7);
+    const Chase* stop = nullptr;
+    for (int d = 0; d < 400 && stop == nullptr; ++d) {
+        a.world->step_days(1);
+        for (const Chase& c : a.conflicts->chases()) {
+            if (c.theft_day == a.world->days_elapsed() && c.can) stop = &c;
+        }
+    }
+    REQUIRE(stop != nullptr);
+    REQUIRE(b.world->load(a.world->save()));
+    CHECK(b.agenda->household_of(stop->house) == a.agenda->household_of(stop->house));
+    const OrderId ia = a.world->submit_order(order(*a.world, order_kind::kChase, 0, chase_code::kNow));
+    const OrderId ib = b.world->submit_order(order(*b.world, order_kind::kChase, 0, chase_code::kNow));
+    a.world->step_days(1);
+    b.world->step_days(1);
+    CHECK(today_answer(*a.world, ia) == order_reason::kNone);
+    CHECK(today_answer(*b.world, ib) == order_reason::kNone);
+    a.world->step_days(30);
+    b.world->step_days(30);
+    CHECK(a.world->state_hash() == b.world->state_hash());
+}
+
+TEST_CASE("QA 1 of 4b (P1091-P1093): the given leader leads, quien cura stays, no mother watches at night") {
+    FoundingSetup s = defended(42);
+    World& w = *s.world;
+    ConflictSystem& cs = *s.conflicts;
+    // The weakest hunter of 25-45 who can go leads; a man who could go cures.
+    PersonId weakest = kNobody;
+    PersonId cure = kNobody;
+    for (const PersonId id : w.people().living()) {
+        const Person& p = w.people().all()[id - 1];
+        const std::int64_t age = People::age_years(p, w.days_elapsed());
+        if (p.home != s.founded || cs.go_block(w, id) != chase_code::kGoes) continue;
+        if (age >= 25 && (weakest == kNobody || s.skills->level(id, skill_code::kHunting) < s.skills->level(weakest, skill_code::kHunting))) {
+            weakest = id;
+        }
+    }
+    for (const PersonId id : w.people().living()) {
+        if (id != weakest && w.people().all()[id - 1].home == s.founded && cs.go_block(w, id) == chase_code::kGoes) cure = id;
+    }
+    REQUIRE(weakest != kNobody);
+    REQUIRE(cure != kNobody);
+    CHECK(cs.role_fits(w, weakest, war_code::kRoleLeader) == order_reason::kNone);
+    // The house may say no (a draw per person and day): ask again until both are taken.
+    for (int tries = 0; tries < 30 && (cs.role_given(weakest) != war_code::kRoleLeader || cs.role_given(cure) != war_code::kRoleHealer); ++tries) {
+        if (cs.role_given(weakest) != war_code::kRoleLeader) (void)w.submit_order(order(w, order_kind::kRole, weakest, war_code::kRoleLeader));
+        if (cs.role_given(cure) != war_code::kRoleHealer) (void)w.submit_order(order(w, order_kind::kRole, cure, war_code::kRoleHealer));
+        w.step_days(1);
+    }
+    REQUIRE(cs.role_given(weakest) == war_code::kRoleLeader);
+    REQUIRE(cs.role_given(cure) == war_code::kRoleHealer);
+    CHECK(cs.plan(w)[war_code::kRoleLeader] == std::vector<PersonId>{weakest});
+    CHECK(cs.healer(w) == cure);
+    std::size_t parties = 0;
+    for (int d = 0; d < 3 * 365; ++d) {
+        w.step_days(1);
+        if (const PersonId wt = s.agenda->watcher(); wt != kNobody) CHECK_FALSE(s.agenda->near_home_only(wt));  // P1093
+        for (const Chase& c : cs.chases()) {
+            if (c.theft_day != w.days_elapsed() || !c.can || c.mode == chase_code::kLeave) continue;
+            ++parties;
+            if (cs.go_block(w, weakest) == chase_code::kGoes) CHECK(c.leader == weakest);
+            std::size_t others = 0;
+            for (const PersonId id : w.people().living()) others += id != cure && cs.go_block(w, id) == chase_code::kGoes ? 1U : 0U;
+            if (others >= 2) CHECK(std::find(c.members.begin(), c.members.end(), cure) == c.members.end());
+        }
+    }
+    CHECK(parties > 0);
+}
+
+TEST_CASE("P1100: in Una vida the 802 and the 803 pass only from the person who leads the party") {
+    // The same theft played twice from the same seed: once the person you live
+    // leads its party (both orders applied), once she does not (kNotInMode).
+    const auto to_theft = [](FoundingSetup& s) -> const Chase* {
+        for (int d = 0; d < 2 * 365; ++d) {
+            s.world->step_days(1);
+            for (const Chase& c : s.conflicts->chases()) {
+                if (c.theft_day == s.world->days_elapsed() && c.can && c.leader != kNobody) return &c;
+            }
+        }
+        return nullptr;
+    };
+    for (const bool leads : {true, false}) {
+        FoundingSetup s = defended(42, play_mode::kLife);
+        const Chase* c = to_theft(s);
+        REQUIRE(c != nullptr);
+        const PersonId leader = c->leader;
+        const PersonId house = c->house;
+        PersonId other = kNobody;
+        for (const PersonId id : s.world->people().living()) {
+            if (other == kNobody && id != leader && s.life->can_lead(*s.world, id)) other = id;
+        }
+        REQUIRE(other != kNobody);
+        (void)s.world->submit_order(order(*s.world, order_kind::kPersonLead, leads ? leader : other, 0));
+        const OrderId chase = s.world->submit_order(order(*s.world, order_kind::kChase, house, chase_code::kNow));
+        const OrderId meet = s.world->submit_order(order(*s.world, order_kind::kEncounter, house, chase_code::kLetGo));
+        REQUIRE(chase != kNoOrder);
+        REQUIRE(meet != kNoOrder);
+        s.world->step_days(1);
+        REQUIRE(s.life->led() == (leads ? leader : other));
+        const std::uint32_t expected = leads ? order_reason::kNone : order_reason::kNotInMode;
+        CHECK(today_answer(*s.world, chase) == expected);
+        CHECK(today_answer(*s.world, meet) == expected);
+    }
 }

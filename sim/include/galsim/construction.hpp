@@ -88,6 +88,7 @@ class AssemblySystem;
 class ConflictSystem;
 class DemographySystem;
 class FoodSystem;
+class LifeSystem;
 class NeedsSystem;
 class MountainSystem;
 class ZonesSystem;
@@ -413,6 +414,10 @@ public:
     // The conflicts (may be null; ADR 0063 §12.1.6, P728): the hut of a house
     // set aside gets no help of its kin houses.
     void set_conflicts(const ConflictSystem* conflicts) noexcept { conflicts_ = conflicts; }
+    // Una vida (P1051, conversacion.md §12.14): the led person with a promise of a hand in the
+    // work of another house takes a task of that house's work first, if any she can do (read
+    // from LifeSystem::promised_work_house, as the agenda reads promise_in). Only in Una vida.
+    void set_life(const LifeSystem* life) noexcept { life_ = life; }
     // Loads taken from a settlement's pile today (derived, not saved).
     Fixed pile_taken(SettlementId settlement) const noexcept;
     // E1 of the economy (economia.md §15.2; ADR 0076), derived and read-only:
@@ -539,6 +544,7 @@ private:
     const ZonesSystem* zones_ = nullptr;
     const MountainSystem* mountain_ = nullptr;
     const ConflictSystem* conflicts_ = nullptr;
+    const LifeSystem* life_ = nullptr;
     // Loads taken from the pile today, by settlement (derived, cleared each day).
     std::vector<std::pair<SettlementId, Fixed>> pile_today_;
     std::vector<PileShort> pile_short_;

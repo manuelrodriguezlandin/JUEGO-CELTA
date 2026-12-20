@@ -288,6 +288,26 @@ TalkLoadResult talk_from_json(const json::Value& document, const AgendaData& age
             !list("gracias", r.thanks) || !list("velada_obra", r.evening_work) || !list("aviso_alba", r.dawn_warning)) {
             return fail("ritmo: each list must be an array of non-empty strings");
         }
+        // §12.13-§12.14: the lists read by position have a fixed size (0: any; twin of RHYTHM_FIXED in
+        // tools/charla_desde_frases.py and validar_datos.py). Absent: those lines do not come.
+        const struct {
+            std::string_view key;
+            std::vector<std::string>* into;
+            std::size_t size;
+        } more[] = {{"velada_casa_obra", &r.evening_house_work, 0}, {"cumplido_visita", &r.visit_kept, 2}, {"aviso_alba_p976", &r.dawn_promise, 2},
+                    {"aviso_alba_cambio", &r.dawn_changed, 2},      {"pista_alba", &r.dawn_hint, 2},
+                    {"comida_respuesta", &r.food_answers, 2},       {"comida_replica_1", &r.food_replies[0], 0},
+                    {"comida_replica_2", &r.food_replies[1], 0},    {"comida_replica_3", &r.food_replies[2], 0},
+                    {"visita_plan", &r.visit_plan, 3},              {"visita_llegada", &r.visit_arrival, 3},
+                    {"visita_donde", &r.visit_where, 10},           {"visita_balde", &r.visit_in_vain, 4},
+                    {"gracias_visita", &r.visit_thanks, 5},         {"gracias_luto", &r.mourning_thanks, 0},
+                    {"obra_sin_tarea", &r.work_no_task, 2},         {"motivo_obra", &r.work_why, 4}};
+        for (const auto& m : more) {
+            if (!list(m.key, *m.into)) return fail("ritmo: each list must be an array of non-empty strings");
+            if (m.size != 0 && !m.into->empty() && m.into->size() != m.size) {
+                return fail("ritmo." + std::string(m.key) + " must have " + std::to_string(m.size) + " phrases");
+            }
+        }
         if (const json::Value* w = rhythm->find("aviso_dejaras"); w != nullptr) {
             if (!w->as_string()) return fail("ritmo.aviso_dejaras must be a string");
             r.leave_warning = text_of(w);

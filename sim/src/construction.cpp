@@ -15,6 +15,7 @@
 #include "galsim/event_kinds.hpp"
 #include "galsim/food.hpp"
 #include "galsim/kinship.hpp"
+#include "galsim/life.hpp"
 #include "galsim/mountain.hpp"
 #include "galsim/zones.hpp"
 
@@ -936,7 +937,18 @@ void ConstructionSystem::process(World& world, SettlementId settlement) {
             };
             WorkId chosen = kNoWork;
             std::int32_t pos = -1;
-            if (h != kNoHouse) {
+            // P1051: the led person's promise of a hand in another house's work, first.
+            const PersonId promised = life_ != nullptr && id == life_->led() ? life_->promised_work_house(today, s) : kNobody;
+            if (const std::uint32_t ph = promised != kNobody ? house_idx(promised) : kNoHouse; ph != kNoHouse && ph != h) {
+                for (const WorkId wid : own[ph]) {
+                    pos = takes(wid);
+                    if (pos >= 0) {
+                        chosen = wid;
+                        break;
+                    }
+                }
+            }
+            if (chosen == kNoWork && h != kNoHouse) {
                 for (const WorkId wid : own[h]) {
                     pos = takes(wid);
                     if (pos >= 0) {

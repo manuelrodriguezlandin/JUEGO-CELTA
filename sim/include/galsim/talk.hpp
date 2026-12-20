@@ -237,6 +237,23 @@ struct TalkRhythm {
     std::vector<std::string> kept;            // P952: the line of a promise kept ({persona})
     std::vector<std::string> thanks;          // P952: the thanks, a company line
     std::vector<std::string> dawn_warning;    // P966: the dawn of a promise whose task changed ({tarea}, {la}, {persona})
+    // §12.13-§12.14 (P972-P976, P1046-P1051; bank §14). Those marked «fixed» are read by
+    // position (the loader checks their size: kRhythmFixed in talk.cpp).
+    std::vector<std::string> evening_house_work;  // P973: the evening of her house's work she did not see
+    std::vector<std::string> visit_kept;          // P1049, fixed 2: a visit kept (1 to see someone, 2 the house)
+    std::vector<std::string> dawn_promise;        // P976, fixed 2: the dawn of a promise (1 the rest, 2 minding)
+    std::vector<std::string> dawn_changed;        // P976 (P966), fixed 2: the task of her house changed
+    std::vector<std::string> dawn_hint;           // P976, fixed 2: the hint below, in grey
+    std::vector<std::string> food_answers;        // P972, fixed 2: the answers to the request for food (3: silence)
+    std::array<std::vector<std::string>, 3> food_replies;  // P972: the replies to each (the 3rd: to the silence)
+    std::vector<std::string> visit_plan;          // P1050, fixed 3: the plan of the day
+    std::vector<std::string> visit_arrival;       // P1050, fixed 3: who is there
+    std::vector<std::string> visit_where;         // P1050, fixed 10: {donde}
+    std::vector<std::string> visit_in_vain;       // P1050, fixed 4: not there
+    std::vector<std::string> visit_thanks;        // P1049, fixed 5: the thanks that evening
+    std::vector<std::string> mourning_thanks;     // P1049: the thanks in a house in mourning
+    std::vector<std::string> work_no_task;        // P1051, fixed 2: the work of another house without a task
+    std::vector<std::string> work_why;            // P1051, fixed 4: {motivo_obra}
 };
 
 struct TalkData {

@@ -215,6 +215,9 @@ TEST_CASE("Golden pair of settlements has the same hash on every platform") {
 // 9-10): the millets keep 8 kg/ha instead of 140, which goes to the food;
 // everything after the first spring sowing changes. Before:
 // 0x8D094B20DE556435 (without the zones, 0xFDB1C2926DD59932).
+// P1198 (Iria, ADR 0079): the seed of the spelt in clean grain, 110 kg/ha
+// instead of 150; 40 kg/ha more go to the food from the first winter sowing.
+// Before: 0xBBBF106FB800CC59 (without the zones, 0x6703EB596C805012).
 TEST_CASE("Golden founding of Castrolandín has the same hash on every platform") {
     FoundingSetup setup = create_founding(20261211, from_bce(300), GALSIM_DATA_DIR);
     REQUIRE_MESSAGE(setup, setup.error);
@@ -224,7 +227,7 @@ TEST_CASE("Golden founding of Castrolandín has the same hash on every platform"
                        << ", living = " << world.people().living().size());
     CHECK(setup.sizes_met);
 
-    constexpr std::uint64_t kExpected = 0xBBBF106FB800CC59ULL;
+    constexpr std::uint64_t kExpected = 0xC3ABF7FFB2F33DA7ULL;
     INFO("golden hash = " << world.state_hash());
     CHECK(world.state_hash() == kExpected);
 
@@ -234,5 +237,5 @@ TEST_CASE("Golden founding of Castrolandín has the same hash on every platform"
     FoundingSetup before = create_founding(20261211, from_bce(300), GALSIM_DATA_DIR, no_zones);
     REQUIRE_MESSAGE(before, before.error);
     before.world->step_days(10 * kDaysPerYear);
-    CHECK(before.world->state_hash() == 0x6703EB596C805012ULL);  // 0xFDB1C2926DD59932 until E2s, 0x0CAF4C0C4B15555C until E2a (ADR 0079), 0x058583772C68FBE4 until the QA 1 of the herd (ADR 0067 §8), 0xD7E0A0E22FCC5C82 until P704, 0xBEED1CE678C399A8 until P692-P694, 0x1A26C940B4E182EF until ADR 0067
+    CHECK(before.world->state_hash() == 0x28B28EC781BA1362ULL);  // 0x6703EB596C805012 until P1198, 0xFDB1C2926DD59932 until E2s, 0x0CAF4C0C4B15555C until E2a (ADR 0079), 0x058583772C68FBE4 until the QA 1 of the herd (ADR 0067 §8), 0xD7E0A0E22FCC5C82 until P704, 0xBEED1CE678C399A8 until P692-P694, 0x1A26C940B4E182EF until ADR 0067
 }

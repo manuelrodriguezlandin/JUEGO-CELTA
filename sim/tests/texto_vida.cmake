@@ -13,13 +13,17 @@ endif()
 if(NOT DEFINED GALSIM_OPTS)
   set(GALSIM_OPTS "")
 endif()
+# SEED (optional): the seed of every run; by default 42 (robo_vida.txt plays 9).
+if(NOT DEFINED SEED)
+  set(SEED 42)
+endif()
 
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}")
 set(marker "# Mitad")
 
 function(play out_var)
-  execute_process(COMMAND "${TEXTO}" ${TEXTO_OPTS} ${ARGN}
+  execute_process(COMMAND "${TEXTO}" ${TEXTO_OPTS} --seed ${SEED} ${ARGN}
     WORKING_DIRECTORY "${WORK}"
     OUTPUT_VARIABLE played ERROR_VARIABLE played_err RESULT_VARIABLE result)
   if(NOT result EQUAL 0)
@@ -42,7 +46,11 @@ final_hash("${straight}" hash_straight days)
 if(hash_straight STREQUAL "" OR days LESS 30)
   message(FATAL_ERROR "the straight game gave no hash or less than 30 days (see ${WORK}/seguida.txt)")
 endif()
-foreach(needle "¿QUIÉN ERES?" "Se corta el tiempo" "viene a hablarte" "(responder" "Desde mañana, cada tarde" "no hay organizador")
+# NEEDLES (optional): what the game output must say, instead of those of una_vida.txt.
+if(NOT DEFINED NEEDLES)
+  set(NEEDLES "¿QUIÉN ERES?;Se corta el tiempo;viene a hablarte;(responder;Desde mañana, cada tarde;no hay organizador")
+endif()
+foreach(needle IN LISTS NEEDLES)
   string(FIND "${straight}" "${needle}" at)
   if(at EQUAL -1)
     message(FATAL_ERROR "\"${needle}\" missing from the game output (see ${WORK}/seguida.txt)")
@@ -53,7 +61,7 @@ endforeach()
 play(replayed --modo vida --repetir "${WORK}/ordenes.json" --dias "${days}")
 file(WRITE "${WORK}/repeticion.txt" "${replayed}")
 final_hash("${replayed}" hash_replayed _)
-execute_process(COMMAND "${GALSIM}" ${GALSIM_OPTS} --seed 42 --start-bce 300 --alto 70 --grupo 28 --agenda --modo vida
+execute_process(COMMAND "${GALSIM}" ${GALSIM_OPTS} --seed ${SEED} --start-bce 300 --alto 70 --grupo 28 --agenda --modo vida
                         --days "${days}" --ordenes "${WORK}/ordenes.json"
   OUTPUT_VARIABLE batch ERROR_VARIABLE batch_err RESULT_VARIABLE result)
 file(WRITE "${WORK}/galsim.txt" "${batch}")

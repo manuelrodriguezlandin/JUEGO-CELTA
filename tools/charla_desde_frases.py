@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 BANK = ROOT / "docs" / "diseno" / "conversacion-frases.md"
 OUT = ROOT / "data" / "charla.json"
 
-M2B = {"1k", "1l", "7h", "7i", "7j", "7k", "7l", "8g"}
+M2B = {"1k", "1l", "2g", "7h", "7i", "7j", "7k", "7l", "8g"}  # 2g: Iria, 19-12-2026 (P1158), waits for the core
 
 # Note of a text -> condition (first matching fragment wins).
 NOTE_TO_COND = [
@@ -256,7 +256,15 @@ PARAMS = [
 ]
 
 
-RHYTHM_KEYS = ("velada_entrada", "aviso_dejaras", "reproche_motivo", "cumplido", "gracias", "velada_obra", "aviso_alba")
+RHYTHM_KEYS = ("velada_entrada", "aviso_dejaras", "reproche_motivo", "cumplido", "gracias", "velada_obra", "aviso_alba",
+               # P972-P976 and the visits (§12.13-§12.14), passed from §15 and §17 of the bank.
+               "velada_casa_obra", "cumplido_visita", "aviso_alba_p976", "aviso_alba_cambio", "pista_alba", "comida_respuesta",
+               "comida_replica_1", "comida_replica_2", "comida_replica_3", "visita_plan", "visita_llegada",
+               "visita_donde", "visita_balde", "gracias_visita", "gracias_luto", "obra_sin_tarea", "motivo_obra")
+# Lists the core and the text read by position (twin of talk.cpp and validar_datos.py).
+RHYTHM_FIXED = {"cumplido_visita": 2, "aviso_alba_p976": 2, "aviso_alba_cambio": 2, "pista_alba": 2, "comida_respuesta": 2,
+                "visita_plan": 3, "visita_llegada": 3, "visita_donde": 10, "visita_balde": 4, "gracias_visita": 5,
+                "obra_sin_tarea": 2, "motivo_obra": 4}
 
 
 def parse_rhythm(text):
@@ -269,7 +277,10 @@ def parse_rhythm(text):
             continue
         if not inside:
             continue
-        m = re.match(r"^### `([a-z_]+)`", line)
+        m = re.match(r"^### `([a-z_0-9]+)`", line)
+        if line.startswith("### ") and not m:
+            cur = None
+            continue
         if m:
             cur = m.group(1)
             if cur not in RHYTHM_KEYS:
@@ -285,6 +296,9 @@ def parse_rhythm(text):
     if len(out["aviso_dejaras"]) != 1:
         raise SystemExit("§14: aviso_dejaras lleva una sola frase")
     out["aviso_dejaras"] = out["aviso_dejaras"][0]
+    for key, n in RHYTHM_FIXED.items():
+        if len(out[key]) != n:
+            raise SystemExit(f"§14: {key} lleva {n} frases (orden fijo), no {len(out[key])}")
     return out
 
 # Topics: code, weight, validity days, answers (3; one default), replies.
@@ -319,14 +333,24 @@ TOPICS = [
                                     "No llegamos. Ya miro los cestos con miedo."])]),
         R("os_ayudo", [{"texto": "Mañana os ayudo a meterla.", "si": "en_siega"}, "Habrá que darse prisa."]),
         R("ya_veremos", ["Ya veremos."], True)]},
+    # P971 (Iria, 19-12-2026): the texts under «ajena» are said when who speaks is not of the
+    # house of the fact; under «de_tu_casa», of her own house told by who did it (P973). The
+    # front-end takes the group of the role and, inside it, the text by its place (as before).
     {"id": "hambre_enfermo", "codigo": 2, "peso": 1.6, "vigencia_dias": 7, "respuestas": [
-        R("ire_a_ver", ["Iré a ver{lo|la}.", "Pasaré por su casa."]),
-        R("algo_podemos_dar", [{"texto": "Algo podemos dar.", "si": "tu_casa_encabezas"}, "Lo hablaré en casa."]),
+        R("ire_a_ver", ["Iré a ver{lo|la}.", "Pasaré por su casa.",
+                        {"texto": "Mañana iré a ver{lo|la}.", "si": "ajena"}, {"texto": "Mañana pasaré por su casa.", "si": "ajena"}]),
+        # «ajena», by place: who speaks heads your house, you head yours, anyone else.
+        R("algo_podemos_dar", [{"texto": "Veré qué podemos hacer.", "si": "tu_casa_encabezas"}, "Lo hablaré en casa.",
+                               {"texto": "¿Y nosotros qué podemos hacer?", "si": "ajena"},
+                               {"texto": "Veré qué podemos hacer.", "si": "ajena"},
+                               {"texto": "Habrá que decirlo en casa.", "si": "ajena"}]),
         R("que_se_cuide", ["Que se cuide.", "Que haya suerte."], True)]},
     {"id": "union_nacimiento_muerte", "codigo": 3, "peso": 1.4, "vigencia_dias": 7, "respuestas": [
         R("felicitar", ["Que crezca fuerte.", "Que les vaya bien.", {"texto": "Que os vaya bien juntos.", "si": "hablas_con_la_pareja"},
-                        "Lo siento mucho."]),
-        R("ire_a_verlos", ["Iré a verlos."]),
+                        "Lo siento mucho.", {"texto": "Lo siento por los suyos.", "si": "ajena"}]),
+        # P971: «Mañana iré a veros» if who speaks is of that house (Iria, §16.5).
+        R("ire_a_verlos", ["Iré a verlos.", {"texto": "Mañana iré a verlos.", "si": "ajena"},
+                           {"texto": "Mañana iré a veros.", "si": "de_la_casa"}]),
         R("preguntar", ["¿Y {madre}, cómo está?", "¿Y dónde vivirán?", "¿Qué ha pasado?"], True, replicas=[
             rep("nace_vivo", ["Cansada, pero bien.", "Bien. Ya le ha dado el pecho.", "Bien, gracias a la que la ayudó."]),
             rep("causa_fondo_mayor", ["Era mayor. Se le acabó la vida.", "Se fue apagando poco a poco.", "Ya no tenía fuerzas."]),
@@ -337,12 +361,19 @@ TOPICS = [
             rep("causa_mal_de_pecho", ["El mal del pecho se {lo|la} llevó.", "El pecho. No pudo con él."]),
             rep("causa_violencia", ["Una herida que no se cerró.", "La herida se puso mala."])])]},
     {"id": "obra", "codigo": 4, "peso": 1.2, "vigencia_dias": 5, "respuestas": [
-        R("mano_manana", ["Mañana os echo una mano."]),
-        R("cuanto_falta", ["¿Cuánto os falta?"], replicas=[
+        R("mano_manana", ["Mañana os echo una mano.", {"texto": "Mañana iré a echarles una mano.", "si": "ajena"},
+                          {"texto": "A ver si mañana puedo ir yo.", "si": "de_tu_casa"}]),
+        R("cuanto_falta", ["¿Cuánto os falta?", {"texto": "¿Cuánto les falta?", "si": "ajena"},
+                           {"texto": "¿Cuánto nos falta?", "si": "de_tu_casa"}], replicas=[
             rep("obra_casi_acabada", ["Poco: {falta}.", "Lo último."]),
-            rep("obra_a_medias", ["A medias.", "Falta {falta} y algo más."]),
-            rep("obra_empezada", ["Casi todo. Acabamos de empezar.", "Mucho todavía."])]),
-        R("bien_va", ["Bien va.", "Mala suerte."], True)]},
+            rep("obra_a_medias", ["A medias.", "Estamos con {falta}, y aún hay más."]),
+            rep("obra_empezada", ["Casi todo. Acabamos de empezar.", "Mucho todavía."]),
+            # Iria (banco §18.1-4): the same, said of another house (who speaks is not of the house of
+            # the work, the role of the question); the front-end takes the last that holds then.
+            rep("obra_casi_acabada", ["Poco: {falta}.", "Lo último."]),
+            rep("obra_a_medias", ["A medias.", "Están con {falta}, y aún hay más."]),
+            rep("obra_empezada", ["Casi todo. Acaban de empezar.", "Mucho todavía."])]),
+        R("bien_va", ["Bien va.", "Mala suerte.", {"texto": "Bien les va.", "si": "ajena"}, {"texto": "Mala suerte.", "si": "ajena"}], True)]},
     {"id": "asamblea", "codigo": 5, "peso": 1.0, "vigencia_dias": 5, "respuestas": [
         R("tambien", ["Yo también lo veo así.", "Yo diría que sí."]),
         R("de_otra_manera", ["Yo lo veo de otra manera.", "Yo diría que no."]),

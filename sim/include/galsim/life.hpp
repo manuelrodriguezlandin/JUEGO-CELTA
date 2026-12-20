@@ -89,7 +89,8 @@ inline constexpr std::uint8_t kPokes = 8;    // "N te habla mientras atiza el fu
 inline constexpr std::uint8_t kBedtime = 9;  // "N se queda contigo un rato antes de dormir" (her house, at home, evening)
 inline constexpr std::uint8_t kTopic = 10;   // M2: a chat with a topic (the words are those of the kTalk)
 inline constexpr std::uint8_t kThanks = 11;  // P952: N thanks her for a promise kept within 7 days (company line)
-inline constexpr std::uint8_t kCodes = 12;
+inline constexpr std::uint8_t kVisitThanks = 12;  // P1049: the visited (or who receives her) thanks her that same evening
+inline constexpr std::uint8_t kCodes = 13;
 }  // namespace chat_code
 // Why the house asks "¿cómo estás?" (detail of kHowAreYou, P547), from the
 // mildest: a new one comes before como_esta_rearme days only if it is worse.
@@ -114,6 +115,7 @@ inline constexpr std::uint8_t kFoodLow = 10;     // El común: a house is left w
 inline constexpr std::uint8_t kConflict = 11;    // Una vida: her house in a fight or set aside (detail: cut_conflict; P806)
 inline constexpr std::uint8_t kPromiseTask = 12; // Una vida: the dawn of a promise whose task of her house changed (P966; who: with whom)
 inline constexpr std::uint8_t kFireEscape = 13;  // El común: the fire reached a field, a roof or a neighbour (detail mountain_code::kCutEscape; who: the house that answers) or a patch lost soil (kCutSoil)
+inline constexpr std::uint8_t kVisit = 15;       // Una vida: the evening of a visit (P1050; detail: promise_state; who: whom she visits)
 inline constexpr std::uint8_t kBurnEve = 14;     // El común: the eve of a common burn (detail kCutWind or kCutLate; who: the event 86's value)
 }  // namespace cut_code
 namespace cut_conflict {
@@ -165,6 +167,7 @@ struct LifeParams {
     std::int32_t how_rearm_days = 3;         // como_esta_rearme: not again before this unless she got worse (P547)
     std::int32_t chat_same_person_days = 3;  // charla_dias_misma_persona: the same person chats again from this (P585)
     std::int32_t house_chats_day = 1;        // charlas_casa_dia: chats of her own house in a day, at most (P586)
+    std::int32_t food_same_house_days = 14;  // comida_dias_misma_casa: the same house asks for food again from this (P972)
     Fixed short_weeks;                   // semanas_escasez: a house below asks for food
     Fixed spare_weeks;                   // semanas_sobra: ... to one with at least this
     std::array<Fixed, approach_code::kMotives> chance{};  // p_<motive> (chat: per slot)
@@ -196,7 +199,15 @@ inline constexpr std::uint8_t kVoid = 4;  // she could not (ill, the activity is
 // warned of when she accepted; the value carries the new one (agenda_code::kNone: no task
 // of her house any more, and no line). Not a closing state: the promise stays open.
 inline constexpr std::uint8_t kRewarned = 5;
+// P1048, P1051: she went but found nobody to visit (or the work had no task she could do):
+// a closing state without cost, reproach nor trust.
+inline constexpr std::uint8_t kInVain = 6;
 }  // namespace promise_state
+// P971: who told her of the fact a promise answered (bits 32-63 of the kPromise value; 0:
+// the same as the promise's `with`, or a promise of before).
+constexpr PersonId promise_told_of(std::int64_t value) noexcept {
+    return static_cast<PersonId>((static_cast<std::uint64_t>(value) >> 32) & 0xFFFFFFFFU);
+}
 // P961: the task the warning named, in the kPromise value (bits 24-31; agenda_code::kNone
 // if there was no warning).
 constexpr std::int64_t promise_warned_of(std::int64_t value) noexcept { return (value >> 24) & 0xFF; }
@@ -209,6 +220,8 @@ inline constexpr std::uint8_t kTrust = 3;    // a trust change (kTrustChange bes
 inline constexpr std::uint8_t kPardon = 4;
 inline constexpr std::uint8_t kSoftNo = 5;   // a request left without answer: no cost
 }  // namespace talk_effect
+// P972: the kTalkAnswer of the request for food carries this chat number (bits 16-23).
+inline constexpr std::size_t kFoodAnswerChat = 0xFF;
 constexpr std::int64_t talk_value(std::uint8_t topic, std::uint8_t tmpl, std::uint8_t text, std::size_t slot) noexcept {
     return topic | (static_cast<std::int64_t>(tmpl) << 8) | (static_cast<std::int64_t>(text) << 16) |
            (static_cast<std::int64_t>(slot) << 24);
@@ -348,7 +361,28 @@ public:
         // kNobody (a save of before): the house of `with`.
         PersonId visit = kNobody;
         std::uint8_t visit_words = visit_words::kHouse;
+        // P971: who told her the fact (kNobody: the same as `with`). The promise is with the
+        // house of the fact (`with`), the words of «Has cumplido» name who she told.
+        PersonId told = kNobody;
     };
+    // P1046-P1050: the visit of today's evening (derived, not saved: recomputed every day the
+    // led person lives; the front-end and the criteria read it after the day).
+    struct VisitDay {
+        std::int64_t day = -1;
+        PersonId target = kNobody;  // whom she goes to see (kOne) or a member of that house
+        std::uint8_t words = visit_words::kHouse;
+        // promise_state: kKept, kInVain, kBroken, kVoid; 0 if no visit was due today.
+        std::uint8_t state = 0;
+        bool went = false;          // her evening was the visit (reunirse at home, applied)
+        PersonId host = kNobody;    // who receives her (the visited, or someone of that house); kNobody: nobody
+        std::uint64_t key = 0;      // the fact the visit answered (not told again in that house that evening)
+        std::vector<PersonId> there;  // that house at home in the evening, old enough to talk (not in bed)
+    };
+    const VisitDay& visit_today() const noexcept { return visit_; }
+    // P1051: the work of another house a promise of `day` and `slot` asks her to work on
+    // (the construction puts her first on a task of it): the member of that house
+    // (`with`), or kNobody if none.
+    PersonId promised_work_house(std::int64_t day, std::size_t slot) const noexcept;
     // The chats of the last day lived (derived), in slot order.
     std::span<const TalkLine> talks() const noexcept { return talks_; }
     std::span<const Known> known() const noexcept { return known_; }
@@ -373,6 +407,11 @@ public:
     void set_evening_news(bool on) noexcept { evening_on_ = on; }
     // P948 on/off (tools only).
     void set_house_cuts(bool on) noexcept { house_cuts_on_ = on; }
+    // P972: whether the house of `asker` may ask her for food today (no request of that house
+    // in comida_dias_misma_casa days, or below aviso_comida_dias_ultimo days of food once), and
+    // the detail of the request (1: the one below that mark). One definition for the core and
+    // the criteria.
+    std::optional<std::uint8_t> food_request(const World& world, PersonId asker) const;
     // Whether a condition of the closed list holds for a chat of today (also
     // for the front-end: the words of the answers and the replies).
     bool talk_holds(const World& world, std::uint8_t condition, const TalkLine& line) const;
@@ -417,6 +456,12 @@ private:
                    PersonId& chosen);
     void settle_talks(World& world);
     void settle_promises(World& world);
+    // P972: the answer to today's request for food (order 607 with p2 = 1, or none: a soft no).
+    void settle_food(World& world);
+    // P1046-P1048: the visit of a promise due today, from the plans of today; `start`, her
+    // plan at the start of the evening (Q15; nullptr: the real one).
+    VisitDay visit_for(const World& world, const Promise& promise, const SlotPlan* start) const;
+    std::uint8_t work_state(const World& world, const Promise& promise) const;  // P1051
     // P966: the dawn of the promise's day, with today's real plan, the warning of each
     // promise due today is set to the task of her house it leaves now (kRewarned).
     void rewarn_promises(World& world);
@@ -497,7 +542,9 @@ private:
     // QA 2 of M2 (Q2-5 b): whom a visit is to (a living person; kNobody if none), and
     // whether she spent the promise's slot with that person or her house.
     PersonId visit_target(const World& world, const TalkFact& fact) const;
-    bool visit_kept(const World& world, const Promise& promise) const;
+    // P971: the member of the house of the fact a promise is with (the visited, or the
+    // reference of the work's house); kNobody if none alive in the castro.
+    PersonId fact_house_member(const World& world, const TalkLine& line) const;
     // M2 derived.
     const ZonesSystem* zones_ = nullptr;
     bool talk_on_ = true;
@@ -510,9 +557,13 @@ private:
     std::vector<TalkFact> day_facts_;   // today's facts of the state (weather, chores): not saved
     std::vector<TalkLine> talks_;
     std::vector<std::pair<std::size_t, std::uint8_t>> answers_;  // order 607 of today: (chat number, answer)
+    std::uint8_t food_answer_ = 0;  // P972: order 607 with p2 = 1 of today (answers_day_), 0: none
+    VisitDay visit_;                // P1046: derived, not saved
     std::int64_t answers_day_ = -1;
     std::uint8_t act_reap_ = agenda_code::kNone, act_sow_ = agenda_code::kNone, act_build_ = agenda_code::kNone,
-                 act_carry_ = agenda_code::kNone, act_care_ = agenda_code::kNone;
+                 act_carry_ = agenda_code::kNone, act_care_ = agenda_code::kNone, act_meet_ = agenda_code::kNone;
+    // perseguir and vigilar_noche: nobody comes in those slots (P1099).
+    std::uint8_t act_chase_ = agenda_code::kNone, act_watch_ = agenda_code::kNone;
     std::uint8_t place_fields_ = agenda_code::kHome, place_wood_ = agenda_code::kHome,
                  place_out_ = agenda_code::kHome;
 

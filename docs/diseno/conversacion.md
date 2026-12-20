@@ -353,7 +353,7 @@ Ninguna bloquea: todo va como provisional (P530–P538) y se le enseña en la de
 ### 12.1 Qué entra y qué no
 
 - **Entra:** los temas 0–9 de §4 con el banco de Iria (`conversacion-frases.md`, 49 plantillas, 1j incluida), las condiciones de su §12 con los umbrales de §13 de aquí, la «habladora» (§3), lo que sabes (§7.2), los compromisos (§7.3), el perdón (§7.4), la confianza con tope (§7.1), los cortes de §6 y la fase de la luna (P695).
-- **Entra si llegan las frases a tiempo (M2b, P793–P794; cada plantilla entra cuando tiene sus 6 textos revisados, como 1j, sin frenar el resto):** el tema 7 leído de «lo que ha pasado» de los conflictos de dentro, el tema 10 «Un pleito entre casas» y los cuatro del ganado de la casa (§13.3).
+- **Entra si llegan las frases a tiempo (M2b, P793–P794; **lista para programar en §13.5, P1149–P1163**; cada plantilla entra cuando tiene sus 6 textos revisados, como 1j, sin frenar el resto):** el tema 7 leído de «lo que ha pasado» de los conflictos de dentro, el tema 10 «Un pleito entre casas» y los cuatro del ganado de la casa (§13.3).
 - **No entra:** rumores que se deforman (P455), el panel «Lo que se dice» de El común, la charla del fuego, las maneras de convencer, el olvido de una habilidad (P700) y nada que mueva un conflicto (ponerse de parte es la orden 831, etapa 5 de C1).
 
 ### 12.2 Datos
@@ -681,6 +681,103 @@ Con 40 semillas × 2 años salen 507 reproches 7e y 491 correcciones del alba; m
 - **Gracias (P1049): las de P952 no valen todas.** «Lo del otro día te lo agradezco.» y «Ya te lo devolveré.» son falsas dichas en la misma velada, y «Me hiciste un favor.» suena a encargo, no a visita. Hace falta **una lista propia de la visita** (la 4 de P952 entra en ella) y **otra de luto** (casa con una muerte en la vigencia de 3c o 3d): en una casa de luto «Me alegra que vengas» no cabe. Las de luto no nombran al muerto ni dicen nada del entierro ni del llanto (ritual funerario castreño desconocido, banco §0).
 - **Certeza para el códice (mejor que «analogía etnográfica» a secas):** [RECONSTRUCCIÓN]. No hay ningún dato del Hierro sobre visitas. La analogía es la ayuda a enfermos, viudas y casas sin brazos de la etnografía de Galicia y del norte de Portugal (García Ramos 1909, «Auxilios cooperativos» §II; Dias 1948: 95–96, vecinos que hacen el trabajo de una familia con fiebre tifoidea; biblia `04-hierro-castreno/cooperacion-y-conflicto.md` §3 y tabla de parámetros), que habla de ayudar, no de visitar: la visita junto al fuego es nuestra extensión. Que la cabaña tiene su hogar y que es donde se pasa la noche es lo único firme (lugar `casa` de `actividades.json`). El luto: nada (ver arriba).
 
+### 12.15 Tras programar las visitas: seis dudas de Antía (Roi, 19-12-2026; P1141–P1148)
+
+**Lectura de las cifras** (ADR 0070, «Las visitas y P971–P978»). CH12 baja a 2,15 (verano 2,75) y cumple P1052 sin el margen; 431 visitas cumplidas, 1 en balde, ninguna rota; CT25–CT31 a cero; coste igual. Mi estimación de «en balde 10–25 %» estaba mal: contaba con gente en la croa y de guardia por la noche, y en la velada casi todos están junto a su fuego. Eso no es un fallo, es el castro tal como lo simulamos. Lo que importa para el jugador sí se cumple: promete, va, ve a quién encuentra y le dan las gracias.
+
+| N.º | Qué | Regla | Motivo |
+|---|---|---|---|
+| P1141 | Visita prometida para un día de asamblea | **Se deja**: se puede prometer, sale en balde y queda «sin hacer», sin coste, con la línea de dónde estaba («{persona} no está: …», el sitio de la asamblea con la tabla de Iria). No se filtra la víspera | Quien promete no sabe el plan de todos; el día de la asamblea es justo cuando se ve que «no estaba» y por qué. Quitarlo sería esconder la única visita en balde que tenemos. Coste cero |
+| P1142 | En balde el 0,2 %, no el 10–25 % | **Vale, no se cambia nada.** Se corrige la estimación de §12.14 (en balde < 1 % mientras no haya visitas entre casas ni guardias de noche fuera de la 4a). CT27 sigue igual (≥ 70 %). No se fuerza ninguna ausencia para que «falle» | Una ausencia inventada para dar sorpresa sería ruido: el jugador la leería como azar sin causa. La incertidumbre volverá sola con M2b (la gente que se visita) y con los vigías de la 4a |
+| P1143 | La velada de la visita corta el tiempo (corte 15) | **Confirmado** (provisional): corta, también en balde. Es la consecuencia de una decisión del jugador y hay 0,1 por semana: con «seguir» tiene que verla | Prometer y que «seguir» se salte el resultado rompe el arco prometer → ir → ver. Por su frecuencia no pesa en CH1–CH2 |
+| P1144 | Las gracias de la visita (`kVisitThanks`) fuera de CH6, CH7 y CH10 | **Bien así.** CH6–CH10 miden que no te asalten las mismas personas o tu casa (P585–P590); las gracias son el pago de algo que eligió el jugador y no cortan ni preguntan. Siguen contando para CT29 | Si contaran, visitar empeoraría las métricas de agobio y el equilibrio empujaría a no visitar |
+| P1145 | «Algo podemos dar» (tema 2, si tu persona encabeza su casa) | **Pasa a «Veré qué podemos hacer.»**, la de Iria, en los dos grupos (quien habla es o no de la casa del hecho). Efecto el de «Lo hablaré en casa» (**sabes** y la noticia a tu casa; nada se promete). Afina P979: la cabeza no «lo habla en casa», decide; así no promete grano y suena a quien manda. **Cuando llegue la E2** (0080, «44a»: préstamo entre parientes), esta respuesta es el enganche natural: con grado de lazo 1–2 y despensa en verde abrirá el préstamo de verdad, con su texto; eso se diseña en la E2, no ahora | Prometer lo que el núcleo no hace es lo que quitaron P972 y P979; y dejar el gancho evita reescribir el tema 2 cuando haya préstamos |
+| P1146 | Motivo «lo que queda pide más oficio» (obra sin tarea) | **Se deja en el banco, dormido y sin criterio.** No se cambia la construcción para que salga: dar la tarea más fácil a quien ayuda es lo correcto. Saldrá si un día la obra solo tiene tareas con nivel mínimo (herramientas, piedra labrada) | Quitarlo no ahorra nada y volver a meterlo costaría una ronda de frases; forzarlo empeoraría el reparto de la obra (K1–K11) |
+
+**Para Iria y Antía** (en la misma rama, pequeño): P1145, Iria cambia en el banco (`conversacion-frases.md`, respuesta 2 del tema 2 con `tu_casa_encabezas`) «Algo podemos dar.» por «Veré qué podemos hacer.»; Antía regenera `charla.json` con `tools/charla_desde_frases.py` y comprueba que ninguna cifra se mueve (mismo efecto; solo cambia la huella de Una vida si el texto entra en ella). Lo demás (P1141–P1144, P1146), nada que programar: anotar en ADR 0070 que la estimación de en balde se corrige (P1142).
+
+**Dos dudas de Iria tras revisar las frases** (banco §18, 19-12-2026):
+
+| N.º | Qué | Regla | Motivo |
+|---|---|---|---|
+| P1147 | `reunirse` y `descansar` no son faena | **Un compromiso no «deja» `reunirse` ni `descansar`:** `promise_leaves` da `kNone` para las dos, así que no hay «(dejarás …)», ni línea del alba ni pista, ni corte del tiempo de P966 («tu casa cuenta hoy contigo para otra cosa»), ni reproche por eso. Sigue igual que la visita del día de asamblea sale en balde (P1141) y que, si la llevada encabeza su casa y falta a la votación, lo cuenta la asamblea como siempre, no la charla | Nadie cuenta contigo para descansar o para ir a la reunión; avisar de que «dejas lo tuyo» es falso y gasta un corte en nada. Menos avisos falsos, y los verdaderos pesan más |
+| P1148 | El reproche de tu casa tras una visita a un enfermo o a una casa de luto | **Sin la 3 de `reproche_motivo`** («{persona} tendrá su casa…») cuando el compromiso fue una visita (temas 2 y 3); valen la 1 y la 2, que reconocen la visita («Ya sé que estabas con…», «Bien está ayudar a…»). Si la tarea no admite la 1 ni la 2 (masculina), sale el reproche sin motivo de P950. El coste de confianza con tu casa no cambia | El dilema tiene que seguir costando (tu casa perdió una mano), pero tu gente no desprecia que visites a un enfermo: le pesa la faena, no la visita. Con P1147 el caso es raro (solo guardia o cuidar en la velada) |
+
+**Para Antía** (misma rama, pequeño): P1147 en `promise_leaves` (núcleo; con eso callan solas las líneas del texto) y P1148 en la elección de `reproche_motivo`. Comprobar CT7, CT18, CT22, CT24 y CH1–CH2 con 40 × 2 (`--charla`): las líneas del alba y los cortes de P966 deberían bajar un poco; ningún umbral debería cambiar. Actualizar `texto_visita` si su huella cambia.
+
+### 12.16 Tras la QA 3 de M2: lo que el alba promete, el puerperio y la visita que viene (Roi, 19-12-2026; P1164–P1177; sin medir)
+
+**Lectura de la QA 3** (`docs/qa/qa3-m2-visitas.md`, Uxía). Sin críticos, y el arco de la visita es lo mejor de Una vida: prometer por fin sirve. Lo que falla es de confianza en el texto: el alba dice «vas» y no vas (Q3-1), y la tecla que da la pista no hace lo que dice (Q3-2). Regla de fondo de esta sección, la misma de ADR 0063 §20: **lo que el texto afirma antes de que pase, o pasa, o se explica.** Y una lectura de Q3-5 que cambia el orden de lo que sigue: lo que más baja el día vacío de quien está en casa no es M2b (unas 0,02–0,03 charlas al día, §13.5), sino que **vengan a verla**.
+
+**Q3-5, qué mide CH12 y por qué no sale P973 (lo comprobado en el código y en ADR 0070):**
+- La tanda «por defecto» de `galsim_life_criteria --charla` (semillas impares) responde lo marcado `por_defecto`, que en los temas 2, 3 y 4 no promete nada («Que se cuide»): **es el jugador que dice que no**. La otra mitad responde al azar (un tercio de «sí»). El 2,15 de CH12 es la mezcla de los dos, sobre el año entero. Uxía jugó la siega y enero, las dos estaciones más vacías; por eso su «no» (3,25–3,5) queda por encima y su «sí» (2,4–2,5) por debajo. No hay un fallo de medida, pero la cifra que se juzga esconde al jugador que no promete.
+- **La velada del día vacío no tiene azar**: sale siempre que quede un hecho que tu persona no haya oído ni sepa (`draw_evening`). Si sale en el 4 % de los días vacíos jugados es porque, en la siega y en invierno, las charlas del día ya han gastado lo poco que pasa. **P973 solo cuenta la obra (4a, 4g) y lo visto en un encargo (6)**: en la siega y en invierno la construcción para y los encargos con algo visto son raros, así que no puede salir en las quincenas que jugó Uxía; en primavera sí. Es estacional por diseño, no un fallo. No se ensancha P973 con más fuentes: lo que falta en invierno es gente, no noticias de la propia casa, y eso lo trae P1175.
+
+**Qué se decide (provisional):**
+
+| N.º | Qué | Regla | Motivo |
+|---|---|---|---|
+| P1164 (Q3-1) | Lo que ya no se puede cumplir, en balde y dicho al alba | Si al alba el compromiso ya no se puede cumplir por algo que se sabe al despertar (**en cama, la calentura que la agenda manda a casa, una herida**; la obra **sin tarea posible ese día**: parada por la estación, acabada o sin material), pasa a **en balde** (estado 6, sin coste ni reproche), no a anulado. El alba **no dice «Vas…» ni da la pista**: dice por qué, «Con esta calentura no vas a ver a Adronus.» / «En la obra de los de Adronus no hay en qué ayudar: {motivo}.» (la de P1051), y por la noche no hay «Has cumplido». Si se tuerce después del alba (cae en cama a mediodía), en balde con línea de noche: «No has podido ir a ver a {persona}: {motivo}.». La comprobación es **una sola**: la misma que hoy anula en el núcleo (`check_slot` y la obra de P1051), leída por el alba. Anulado sin línea solo queda para la muerte o la marcha de la persona visitada (su noticia ya sale) | Que el alba diga «vas» y no vayas enseña que el alba miente; que diga por qué no vas enseña cómo funciona el mundo (estar enfermo cuesta) |
+| P1165 (Q3-1.3, Q3-6) | No ofrecer ayuda que se sabe imposible | La respuesta «Mañana iré a echarles una mano» (y «Mañana os echo una mano») **no sale** si mañana esa casa no tiene ninguna obra que se pueda trabajar **por el calendario** (la estación de la obra, la siega) o si no tiene obra abierta (la casa ya está acabada: «ya duermen en su casa nueva»). Lo que no se sabe de antemano (falta de material, tarea fuera de su nivel) sigue saliendo y acaba en balde con su línea (P1051). La lectura es de solo lectura sobre la construcción (meses de la tarea y obras abiertas de esa casa) | Todo el castro sabe que en la siega no se levantan paredes; ofrecerlo es una trampa. El material sí es sorpresa, y en balde se explica |
+| P1166 (Q3-2) | La visita se decide al salir | El corte de la visita (corte 15) salta **al empezar la velada, antes de llegar**: «Es hora de ir a casa de los de Camalus, a ver a Condisa. (Para quedarte: hacer {orden}.)». La llegada, quién hay y las gracias salen **después**, al seguir. Si el jugador cambia la franja en ese corte, la visita queda **rota** (coste de siempre) y no hay gracias. La pista del alba de una **visita** pasa a decir cuándo: «(Irás en la velada; antes de salir se para el tiempo por si te quedas.)». La de un compromiso de mañana (la obra) no cambia: `hacer` al alba ya sirve. No se añade una orden para cambiar una franja futura | El jugador decide en el momento en que la persona decide, con la pista que funciona; añadir «hacer en la velada» desde la mañana sería otra regla que aprender para un caso que el corte ya cubre |
+| P1167 (Q3-10) | La visita rota se cuenta | Por la noche, si la visita quedó rota: «Le dijiste a {persona} que irías, y no has ido.» (o «a los de {cabeza}», si se dijo para la casa). Sin gracias (con P1166 ya no llegan antes) | Hay línea de «Has ido…»; la de no haber ido, que tiene coste, no puede faltar |
+| P1168 (Q3-3) [→ IRIA] | Recién parida y lactante | Durante `dias_puerperio` (40, `actividades.json`, ya en la agenda: «sin trabajo de fuerza ni lejos de casa») **no se le ofrecen** a la madre las respuestas que prometen salir (visita, obra de otra casa); sale en su lugar «Cuando pueda, iré.» (sin compromiso, el efecto de la respuesta por defecto) [→ IRIA, la frase]. Pasados esos días, **el lactante va con ella** a la visita (P1047): «Estás en casa de los de {cabeza}, con … y con {lactante} en brazos.», y nunca sale «Hoy has dejado sin hacer: cuidar» por su propio lactante. Iria dice si 40 días vale como [RECONSTRUCCIÓN] y si una madre con un lactante de pocos meses sale de noche en invierno; si no, se acorta o se alarga el dato, no la regla | Lo que ya sabe la agenda lo respeta la charla (una sola definición del puerperio). El puerperio es justo cuando más falta que vengan a verla: lo trae P1175 |
+| P1169 (Q3-5) | CH12 por jugador | CH12 se enseña **por tanda**: la media (se juzga como en P1160) y, aparte, **CH12-no** (la tanda por defecto, la de quien no promete) con su verano e invierno. CH12-no **sin juzgar** hasta medir P1175; con esa medida pongo su umbral aquí (nunca más alto que la cifra medida). Que diciendo «sí» el día se llene más es lo que se busca: es la recompensa de comprometerse | El número que se juzga tiene que ver al jugador que no promete; inventar su tope antes de tener con qué bajarlo sería otro «hasta» |
+| P1170 (Q3-5) | La velada y P973 | **No se tocan.** Se enseñan por estación: CT21 (veladas en días vacíos) y cuántas son de P973 | Es estacional por diseño (arriba); la cifra por estación evita volver a sospechar un fallo |
+| P1171 (Q3-6) | «Has cumplido» de la obra | Nombra la casa de la obra, como la visita: «Has echado una mano en la obra de {los_de}, como dijiste.» [→ IRIA]. El reproche de tu casa ese mismo día sigue igual (es el coste) | Con P971 el compromiso es con esa casa; nombrar a tu cabeza lo contradice |
+| P1172 (Q3-7, Q3-8) | Nombres en todas las líneas | `said_name` (P978) en **todas** las líneas que nombran: el corte, «Estás en casa de…», la llegada, «¿Te puedo dejar a…?», «Mañana te quedas con…». Si la persona es **de la casa de tu persona**, primero el parentesco con ella («tu madre», «tu hija») y, si no lo hay, «la de tu casa»; nunca «la de casa de {tú}» | Una sola regla de nombres; con dos excepciones ya no se distingue a quién se refieren |
+| P1173 (Q3-9) | «Has dejado sin hacer» | La lista de la noche **nunca** dice `reunirse` ni `descansar` (la misma definición de P1147, `promise_leaves`) | P1141 ya dijo que la visita del día de asamblea es en balde sin coste; la noche no puede contarlo como faena |
+| P1174 (Q3-11) | `sabes` | Una entrada por hecho (la más reciente, si se oyó varias veces); lo que no es de nadie (el tiempo) va por su tema, «Lo que se dice del tiempo», sin nombre | Una lista con cuatro líneas iguales no se lee |
+| P1175 | **La visita que viene** (adelanta P1047 para tu casa) | Ver abajo | Lo que más cambia la vida de quien se queda en casa (impresión 3 de la QA 3) y cabe con la misma idea de P1046, sin la agenda |
+| P1176 | Orden de lo que sigue | **Antes de M2b**: primero los fallos de la QA 3 (encargo 1–4), luego P1175 (encargo 5–6) y luego M2b tal como está en §13.5 (desde su paso 0). Si Antía ya está a mitad de un paso de M2b, lo acaba y pasa a esto. Las visitas **entre casas que no lleva el jugador** siguen detrás de RGb (§13.5, «Espera»); solo se adelantan **las de otras casas a la tuya**. Anotado en §13.5 | La visita que viene trae más decisiones a quien no sale que toda M2b junta (unas 0,02–0,03 charlas al día) y reutiliza el código de la visita, que está fresco |
+| P1177 | Criterios VV1–VV4 | Ver abajo | |
+
+**P1175, la visita que viene (solo Una vida, solo a la casa de tu persona):**
+- **Por qué vienen** (hechos de tu casa, con su vigencia): alguien de tu casa **en cama** (catarro en cama, mal de pecho, herida) mientras lo esté; un **nacimiento**, los primeros 14 días (`visita_viene_dias_nacimiento`); una **muerte**, la vigencia de 3c. Es el espejo de lo que tu persona puede prometer (temas 2 y 3).
+- **Quién viene:** una persona de **otra casa**, de 14 años o más, que no esté en cama y cuya velada sea en su casa con `reunirse` o `descansar` (ni guardia, ni cuidar, ni fuera), con **lazo** con alguien de tu casa (`kinship`, suma ≤ 4) o, sin lazo, con la confianza de su casa en la tuya ≥ `visita_viene_confianza` (60). Peso: lazo cercano antes que lejano; con lazo, la persona más cercana. Cada casa viene **una vez por hecho**.
+- **Cuándo:** en la velada, con `visita_viene_prob` (0,3; sin medir) cada día con un hecho vigente; como mucho **una al día** y `visita_viene_semana_max` (2) a la semana. No viene si tu persona no pasa la velada en su casa (tiene una visita prometida, está fuera o en la asamblea), ni una persona a la que tu persona visita esa noche.
+- **Cómo se resuelve sin la agenda** (como P1046): la agenda, las necesidades y la comida no cambian (el que viene cena y duerme en su casa; no hay contagio por visitar, riesgo ya anotado en P1046). Solo la vida lee esa velada como «en casa de tu persona» para el que viene: es uno más de los que pueden hablar con ella. Sin datos nuevos de la agenda: no cambia la huella de oro ni la de El común; cambia la de Una vida.
+- **Qué ve el jugador:** «Viene {persona}, de casa de {cabeza}, a ver a {enfermo}.» (o «a ver al pequeño», «a estar con vosotros», según el motivo) y una línea suya de compañía (lista nueva de Iria: enfermo, nacimiento y luto, sin nombrar al muerto ni el rito, como P1049). Después, **la charla de esa velada sale de quien viene** (sustituye a la velada del día vacío de P949 ese día): sus hechos, los de su casa en primera persona (`de_la_casa`) antes que los de oídas, con el sorteo de siempre y sus respuestas, que pueden prometer. Si no tiene nada que contar, solo la llegada y su línea. No se fuerza materia.
+- **Qué deja:** nada por sí misma (ni confianza ni compromiso): es vida de fondo que no eligió el jugador. Lo que deje la charla, lo de siempre.
+- **Corte y métricas:** la llegada y la línea de compañía no cortan ni cuentan en CH6, CH7 ni CH10 (como las gracias, P1144); la charla con tema corta y cuenta como cualquier charla de otra casa (CH4, CH12, `charlas_que_cortan`).
+- **Parámetros nuevos** en `vida.json` (y su validador): `visita_viene_prob` 0,3, `visita_viene_semana_max` 2, `visita_viene_confianza` 60, `visita_viene_dias_nacimiento` 14. Todos de equilibrio, sin medir.
+- **Base:** [RECONSTRUCCIÓN], la misma que P1046 (Iria, §12.14: ayuda a enfermos y casas sin brazos en la etnografía de Galicia y del norte de Portugal; la visita junto al fuego es nuestra extensión). Iria confirma si la visita a la recién parida tiene algo mejor o algo en contra.
+
+**P1177, criterios** (en `galsim_life_criteria --charla`, 40 × 2):
+
+| Código | Qué mide | Objetivo |
+|---|---|---|
+| VV1 | Visitas que vienen por semana, por estación y por motivo; y cuántas traen charla con tema | Sin juzgar; espero 0,2–0,6 por semana en invierno y 0,05–0,2 en verano |
+| VV2 | Incoherencias: quien viene no está en su casa en el plan esa velada, está en cama, tiene menos de 14 años o es la persona a la que tu persona visita esa noche; visita sin hecho vigente; dos de la misma casa por el mismo hecho; más de 2 a la semana | 0 en cada una |
+| VV3 | CH12c (en casa ≥ 2/3) y CH12-no frente al antes | CH12c **baja al menos 0,2** de media y la media de CH12 no sube; si no llega, se sube `visita_viene_prob` (hasta 0,5), nada más |
+| VV4 | Coste de la vida (`galsim_bench --fundacion --perfil --vida`) | ± 5 ns de la cifra actual |
+| CT30 | Se amplía: velada de visita prometida con visita que viene el mismo día | 0 |
+| P1164 | Compromisos anulados después de que el alba dijo «Vas…»; alba con «Vas…» en un compromiso que acaba en balde por algo sabido al alba | 0 · 0 |
+| P1165 | «Mañana iré a echarles una mano» ofrecida sin obra posible por el calendario o sin obra abierta | 0 |
+
+**Cifras que espero (estimación sin medir, 40 × 2):** CH12 −0,05 a −0,15 de media (más en invierno); CH12c −0,2 a −0,4; CH4 +0,05; las visitas en balde por P1164 suben un poco (los catarros de invierno), sin coste. Con P1165 los compromisos de obra de la siega bajan a casi cero.
+
+**Encargo para Antía, en orden** (rama propia desde `main`; medir con 40 × 2 tras el 4 y tras el 6, y R1–R2 con 20 × 2 `--comprobar`):
+1. **Q3-4 (fallo):** `sabes` apunta lo que te acaban de contar: la clave de la fiebre y de la tos por persona, no por casa (si es lo que dice Uxía), y la petición de comida respondida con «Lo hablaré en casa» (P972). Con P1174 (una entrada por hecho, el tiempo sin nombre).
+2. **P1164, P1165:** en balde al alba con su motivo (la misma comprobación que hoy anula), línea del alba y de noche; respuesta 1 de la obra solo con obra trabajable mañana por el calendario o con obra abierta. Criterios P1164 y P1165 a 0.
+3. **P1166, P1167:** el corte 15 al empezar la velada, antes de la llegada; la pista del alba de la visita; la línea de la visita rota. Actualizar `visita.txt` y su prueba de repetición y de guardar (la visita a medio decidir debe sobrevivir a `guardar`/`--cargar` en el corte).
+4. **Menores:** P1168 (puerperio en las respuestas; el lactante en la llegada; sin «cuidar» dejado por el propio lactante), P1171, P1172, P1173. P1169 y P1170 en los criterios (CH12-no, CT21 y P973 por estación). Las frases nuevas no salen hasta que estén en el banco; la regla se aplica igual (la respuesta prohibida no sale aunque falte la frase de sustitución).
+5. **P1175, la visita que viene:** derivado del día «quién viene a la casa de la llevada en la velada» (flujo `LIFE`, propósito nuevo), en los candidatos de la velada como en P1046; sus líneas; parámetros en `vida.json` y el validador.
+6. **Criterios VV1–VV4** y CT30 ampliado; cifras en ADR 0070 (antes y después) y aviso a Uxía para la QA 4 con las mismas semillas y personas (Reburra en puerperio, semilla 42, es la prueba buena).
+7. Después, M2b desde §13.5 paso 0.
+
+**Para Iria** (al banco; mientras no estén, la línea no sale, pero la regla sí):
+- P1164: «Con esta calentura no vas a ver a {persona}.» y variantes por motivo (en cama, herida); la de noche «No has podido ir a ver a {persona}: {motivo}.».
+- P1166: corte «Es hora de ir a casa de {los_de}, a ver a {persona}.» y la pista del alba nueva de la visita.
+- P1167: «Le dijiste a {persona} que irías, y no has ido.» y la de la casa.
+- P1168 (consulta): si 40 días de puerperio valen como [RECONSTRUCCIÓN] para no salir de visita, y si una madre con un lactante de pocos meses sale de noche en invierno; la respuesta «Cuando pueda, iré.»; la coletilla del lactante en brazos.
+- P1171: «Has echado una mano en la obra de {los_de}, como dijiste.».
+- P1172: confirmar «la de tu casa» cuando no hay parentesco.
+- P1175: llegada por motivo («a ver a {enfermo}», «a ver al pequeño», «a estar con vosotros») y la lista de compañía de quien viene (enfermo, nacimiento, luto), con su certeza para el códice.
+- Q3-12: «Reburra, la hija de Vecius, la pequeña de la madre, ha muerto.»: la forma buena para la muerte de una criatura (Uxía propone «La pequeña de Albura ha muerto.»).
+
+**Pregunta para el director:** ninguna. Todo es detalle de M2 y adelantar una parte de M2b que ya estaba en el plan (P1047).
+
 ## 13. Umbrales de las condiciones (Roi, 18-12-2026; P785–P792)
 
 **Estado de cada una:** **hay** (el dato existe hoy en el núcleo), **nuevo en M2** (lo crea M2 en la vida), **derivado** (falta un dato derivado pequeño en otro sistema, §12.3), **sin dato aún** (mientras tanto, la condición es siempre falsa; el validador la acepta y sus textos no salen). Cifras en `charla.json` con el nombre que va entre paréntesis.
@@ -778,3 +875,120 @@ Mismo formato que §13.1. «Casa» es la casa provisional de quien habla el día
 **El lado de la respuesta 1 del tema 10 (P851).** Si quien habla no es de ninguna de las dos casas, su casa «está con» la de las dos que tiene el parentesco más cercano con ella: para cada una, la menor suma de generaciones de `kinship` entre un adulto de la casa de quien habla y un miembro de esa casa (≤ 4). Gana la de menor suma; si empatan, o ninguna llega a 4, `sin_lado`. Se calcula una vez, al salir la réplica (unas 5 × 5 llamadas a `kinship`). `{lado}` es «los de {cabeza}» de esa casa. Es lo que se **sabe** (§7.2) y lo que leerá ponerse de parte (831) en la etapa 5.
 
 **8g y §5.8 (P852).** 8g es la única excepción a «nunca sobre una muerte»: no sale hasta el 8.º día desde la muerte (la vigencia de 10 días cuenta desde ahí) y nunca lo cuenta nadie de la casa del muerto ni de la que recibe. Sin una palabra de cómo murió.
+
+### 13.5 M2b lista para programar (Roi, 19-12-2026; P1149–P1163; equilibrio sin medir salvo las fuentes)
+
+**Por qué hace falta repasarla.** M2b se diseñó el 18-12 (§13.3–§13.4) antes de la escalera de «se va» y la marcha con aviso, la 4a y la 4b, el ritmo y las veladas, las visitas, la herencia y la dote del ganado, el monte y la despensa. Tres cosas cambian el encargo:
+1. **La noche de Una vida ya cuenta todos los conflictos del castro** (`person_mode.cpp`: 52, 54, 61, 68, 69, robos oídos, partidas y heridas de cualquier casa). Si se deja así, el tema 10 repite el parte, y lo que §13.3 quería (que lo que se habla entre casas solo se sepa charlando) no existe.
+2. **`galsim_life_criteria --charla` juega sin vecinos ni conflictos** (las opciones por defecto), y `galsim_texto` con ellos: hoy los criterios de la charla no ven ni una fuente de M2b.
+3. **Hay menos materia de la que suponía §12.6.** Medido (40 partidas-año de Una vida con vecinos, conflictos, monte y despensa, como el texto; herramienta propia, 20 semillas × 2 años):
+
+| Fuente | Al año por castro | Lo que da |
+|---|---|---|
+| 67 «lo que ha pasado» dentro | 2,6 con queja (ganado 1,1, injurias 0,6, lindes 0,3, trabajo 0,2, leña 0,1, herencia 0,1); **sin queja 0,3** | 7a, 7h–7l |
+| 52 / 54 de escala A | 2,6 abiertos; cerrados: se apaga 0,7, arreglo 0,75, compensación 0,5, pelea 0,17, apartar 0,1, juramento 0,07, ruptura 0,05; se va 0 | 10a–10f |
+| 52 de escala B con una casa nuestra (Alto do Castro se queja) | 1,8 abiertos (ganado 0,8, lindes 0,6, injurias 0,25, leña 0,2) | 10a–10c «con los de fuera» (nuevo) |
+| 62 entre vecinos (noticia) · 62 a una casa nuestra | 2,55 · 0,9 | 10h · (10g espera) |
+| 57 heridas de gente nuestra (fase herida) | 1,4 | 2g (nuevo) |
+| 69 aviso de irse · 68 apartar | 0 en 2 años · 0,1 | 10i (nuevo) · 10e |
+| 75 del castro · 76 | 0,17 · 0 en 2 años | 1k · 1l |
+| 74 dote (de 0,85 uniones) · 73 a pariente / al castro | 0,35 · **0** / 0,17 | coletilla `con_dote` · 8g |
+
+Son **unos 12–14 hechos por castro y año**, frente a unos 300 de M2. Contando los que tu persona no oye y los de su propia casa, **M2b añade 0,02–0,03 charlas con tema al día** (+4 %; hoy 0,66). No cambia la densidad de Una vida: aporta **lo que faltaba de contenido** (la política de dentro, quién está con quién, los de fuera) y una decisión nueva (de qué lado está la casa de quien te habla). Los umbrales «hasta M2b» no se arreglan con M2b; se fijan abajo (P1160).
+
+**1. Qué entra ahora y qué espera (P1149, P1150).** Cada plantilla entra cuando tiene sus 6 textos (P457) y no frena a las demás.
+
+| Entra (fuente → plantilla) | Estado de las frases |
+|---|---|
+| 75/76 del castro → **1k**, **1l** | En el banco (revisadas) |
+| 74 `kOut`/`kIn` el día de la unión → coletilla **`con_dote`** de 3b | En el banco |
+| 67 causa trabajo → **7a** (cablear: la fuente `lo_que_ha_pasado` existe y nadie la crea) | En el banco; faltan 3 sin `{a_zona}` [→ IRIA] |
+| 67 dentro, causas ganado, lindes, injurias, herencia, leña → **7h–7l** | En el banco |
+| 73 `kToKin`/`kToCastro` → **8g** | En el banco |
+| 52/54/68 de escala A → **10a–10f**; 54 `kLeaves` y 69 `kWarnLeft` → 10f | En el banco; `{por_que}` del fuego [→ IRIA]; dos frases de 10e [→ IRIA] |
+| 52/54 de escala B con una casa nuestra → **10a–10c `con_fuera`** | Nuevas [→ IRIA] |
+| 69 `kWarned` de otra casa → **10i `hablan_de_irse`** | Nuevas [→ IRIA] |
+| 62 entre vecinos → **10h `robo_vecinos`** | Nuevas [→ IRIA] |
+| 57 fase herida de gente del castro → **2g `herido`** | Nuevas [→ IRIA] |
+
+| Espera | Por qué |
+|---|---|
+| **10g** (robo a una casa nuestra) | La noche (si se oyó) y el alba (si no) ya lo cuentan, y la persecución es de El común; sin decisión nueva para tu persona hasta la etapa 5 (830–834) |
+| Lo de la **E2** (préstamos y deudas: chisme «les deben», queja «no devuelven», 7b con `kLoanRefused`) | Sin sucesos 90–95 en main. La E2 ya trae su petición que corta (0080, §16.6); los temas, en una M2c cuando esté medida (E-M21) |
+| Lo de la **roga** (jornadas que no se devuelven, quién ayudó a quién) | Ya tiene su charla que corta y la comida en la casa ajena (P1116); los temas, con la M2c |
+| Las **visitas entre casas que no lleva el jugador** (P1047 las dejaba «con M2b») | Necesitan un lugar «casa de otro» en la agenda (huella de oro, `necesidades.json`). La roga ya pone gente en casa ajena con motivo: se miran después de RGb, con su QA. **Las de otras casas a la tuya se adelantan** (§12.16, P1175–P1176): van antes de esta M2b, sin la agenda |
+| El **monte** como tema (la quema, el fuego que se escapó) | El fuego ya corta el tiempo por sí; solo entra aquí su `{por_que}` en el tema 10 (el conflicto que abre). Tema propio, M2c |
+| Pleitos con los de fuera por robo o venganza (B por robo, C) · parejas (C2) · ponerse de parte (831) | La noche los cuenta y son de El común; las parejas no existen; el lado sabido (P1156) ya queda guardado para la etapa 5 |
+
+**2. Que no se repita lo que ya se cuenta (P1151, P1152).**
+- **P1151, la noche cuenta lo que ve todo el castro; lo que se habla entre casas, se sabe charlando.** En Una vida la noche **sigue contando** todo lo de **su casa** (QC7 no cambia), lo **público** de cualquier casa (pelea, apartar y su vuelta, «se va»), los robos oídos a casas nuestras, las partidas y las heridas. **Deja de contar** de las demás casas, en cuanto entra la plantilla que lo dice: 52 abierto, 54 con se apaga, arreglo, compensación, juramento o ruptura, 61 mediación y 69 aviso (→ 10a–10c, 10i), y el 62 entre vecinos (→ 10h). Es lo que ya hace Iria §19.4.1 con el robo que nadie oyó. El común no cambia.
+- Lo público que también es tema (10d, 10e, 10f, 2g): la charla trae la **opinión o la decisión** (ir a verlo, de qué lado están), nunca la noticia: sin textos `primera_vez`. Como ya pasa con las muertes (3c).
+- **P1152, un hecho, una noticia.** El 67 con queja y el 52 que abre el mismo día son el mismo hecho: **misma clave** (el id del conflicto). La casa ofendida y sus parientes lo cuentan como 7h–7l (su voz: «nos», «les»); los demás, como 10a. Si tu persona ya lo sabe por una, la otra pesa × `mult_ya_sabido` y sin `primera_vez`. El cierre (10b, 10c) es otro hecho, con su clave. Un 67 sin queja no tiene conflicto: solo 7.
+- **Veladas (P1154).** La velada del día vacío (P949) admite, de otras casas y de oídas (`velada_entrada`): 10a–10c, 10e, 10f, 10h, 10i y 8g; de su casa (P973, lo vio): 7a y 7h–7l cuando la casa ofendida es la suya (el «En casa dicen que lo dejemos estar» es justo una frase de junto al fuego). Nunca 1k, 1l ni 2g de su casa (tema 1 fuera; la herida de su casa ya corta como `cut_house`).
+
+**3. Reglas de detalle (P1153, P1155–P1159).**
+
+| N.º | Qué | Regla |
+|---|---|---|
+| P1153 | Tu persona dentro del hecho | 7h–7l **no salen** si tu persona es `{pastor}` o `{persona}` (quien lo hizo): la noche ya se lo dice en segunda persona (Iria §18.7.3). Si la casa señalada es **la suya**, sí salen, con `{los_de}` = «los de tu casa» (es una queja a la cara): cuentan como inesperadas y cortan; las respuestas, las de entre casas. Tema 10: corta si su casa es una de las dos y quien habla es de fuera de ella, salvo que ese conflicto ya cortara ese día por P806 (un hecho, un corte). El tema 10 entra en la lista de inesperados (CH4 y el segundo corte de P930, la misma definición). 10d no sale si la pelea dejó una herida mortal o una muerte: eso va por 3c con `causa_violencia` |
+| P1155 | Ganado de la casa | 1k/1l: solo del 75/76 del castro (sujeto 0), vigencia 7 días desde el suceso, cualquiera de 14 años o más; tema 1, sin corte. La noche de Una vida no cuenta el ganado: es noticia nueva. `con_dote`: el hecho de la unión lleva el 74 de esa persona y ese día; una coletilla al azar de las que cumplan (`kIn` solo la de «Viene de {fuera}»). 8g: P852 tal cual. `herencia_pariente` no ha salido en 40 partidas-año: queda en el banco, dormida, como P1146 |
+| P1156 | Lo que deja el tema 10 | Respuesta 1: **sabes** el lado de su casa (P851), guardado con el hecho (id del conflicto y casa) y visible en `sabes` («Los de Camalus están con los de Burnus»); es lo que leerá la 831. Respuesta 2: confianza +1 con la casa de quien habla si es parte (dentro del tope de §7.1). Respuesta 3 (por defecto): nada. Nada mueve el conflicto |
+| P1157 | 7a, turnos | Del 67 de trabajo; solo lo trae quien vive en la casa ofendida, con queja o sin ella (las frases son «nosotros»). `{a_zona}`: la zona común donde más turnos dio la casa ofendida esa estación; sin ninguna, solo los textos sin `{a_zona}` (Iria) |
+| P1158 | 2g, herido | Del 57 fase herida de alguien del castro que no es tu persona; vigencia mientras esté en cama y 3 días más. Tema 2: sus respuestas en tercera persona (P971), la visita de P1046 con la persona herida y grave si es pariente (§6). Ni la herida ni quién la hizo |
+| P1159 | 10h y 10i | 10h: del 62 entre vecinos; vigencia 10 días; × `mult_fuera_castro` (1,5, nuevo) si quien habla salió del castro ayer u hoy (pasto, encargo, partida); no corta. 10i: del 69 avisado de otra casa; quien habla no es de esa casa (regla de 10e y 10f); vigencia hasta que el aviso acabe o 14 días; corta si su casa es la otra parte |
+| P1163 | La comida en las condiciones | `comida_no_llega`, `comida_va_justa` y `comida_va_bien` leen el **color de la despensa** (ADR 0076, una sola definición) cuando está encendida; sin despensa, como ahora (§13.1 ya lo pedía). Que el vecino no diga «llegamos» con la despensa en rojo |
+
+**4. Umbrales finales (P1160).** Con lo medido, M2b no da la materia que suponían P931, P932, P959 y P960. Los objetivos de §8.2 se escribieron antes de saber cuánto produce el castro; el director ha pedido (0078, 6a) que el tiempo corra y se pare solo lo grave. Desde M2b, sin «hasta»:
+
+| Criterio | Hoy (40 × 2, sin conflictos) | Hasta M2b | **Final** | Motivo |
+|---|---|---|---|---|
+| CH2 | 2,73 temas/semana; p90 38,6 %, peor 53 % | ≥ 2,5; p90 ≤ 50 %, peor ≤ 58 % | **≥ 2,7; p90 ≤ 45 %; peor ≤ 58 %** | Con ~4,6 charlas a la semana, 4 temas no caben (P931). Que el tiempo sea la charla de fondo de una aldea es realista; lo que se vigila es el año típico |
+| CH4 | 1,69 | ≥ 1,5 | **1,7–4** | M2b suma +0,1–0,2 (estimado); el 2 de §8.2 contaba reproches repetidos que se quitaron a propósito (P960) |
+| CH5 | 0,77 | ≥ 0,7 | **0,75–3** | Seis cortes con contenido a la semana bastan (P929); más cortes vacíos fue lo que se quejó la QA 3 |
+| CH12 | 2,15 (verano 2,75) | ≤ 2,2; ≤ 2,8 (2,81–2,9 tolerado, P1052) | **≤ 2,2 de media; ≤ 2,8 en la peor estación, sin margen** | M2b lo baja poco (−0,05 a −0,1); E2 y la roga traen peticiones que cortan y ya tienen «CH12 no empeora más de 0,1» (E-M21, RG7) |
+| R2 (CT6) | 1,57 | ≥ 1,5 (P928) | **≥ 1,5** | Lo mismo: lo que falta son hechos, no líneas |
+
+CH12b y CH12c siguen sin juzgar. Si una cifra final no se cumple tras M2b, **no se integra con otro «hasta»**: vuelve aquí con el embudo por fuente.
+
+**5. Criterios nuevos (P1161), en `galsim_life_criteria --charla`:**
+
+| Código | Qué mide | Objetivo |
+|---|---|---|
+| CB1 | Cada plantilla de M2b sale al menos una vez: 40 × 2; las raras (8g, 10b-9, 10e, 10f, 10i, `deslinde`, `juramento`, `ruptura`, `apartada_con_ninos`) en una tanda **`--m2b-largo`** de 20 × 6 años | Todas, salvo `herencia_pariente` (P1155) |
+| CB2 | Repetición noche y charla: líneas de la noche sobre hechos que P1151 pasa a la charla; textos `primera_vez` sobre un hecho que la noche ya contó | 0 · 0 |
+| CB3 | Quién no debe hablar: 7h–7l con tu persona como `{pastor}`/`{persona}`; 10e, 10f o 10i dichos por alguien de `{los_de2}`; 8g antes del 8.º día o por la casa del muerto o la que recibe; 10d tras una herida mortal | 0 en cada uno |
+| CB4 | **Te enteras, pero no de todo:** conflictos A y B de dentro de otras casas que tu persona llega a saber (lo que sabes) antes de que acabe su vigencia | 40–80 % |
+| CB5 | Quejas de dentro y pleitos (temas 7 de un 67, 10 y 2g) entre las charlas con tema | 2–8 % (§12.6 decía 6–10 %, sin medir la oferta) |
+| CB6 | El lado (P1156): réplicas con `lado_propio`, con lado y `sin_lado` | Sin juzgar; que se vea si el parentesco decide |
+| CB7 | Coste de la vida con `galsim_bench --fundacion --perfil --vida` | La cifra actual ± 5 ns (lee del registro de ayer, que ya recorre; el lado, 25 `kinship` por réplica) |
+
+CT12 cubre las 16 condiciones de §13.4 con la misma lista de raras que CB1. CF y G no cambian (la charla no escribe en nadie).
+
+**6. Frases [→ IRIA]** (al banco, §13 y donde toque; cada plantilla entra con sus 6):
+1. **7a** sin `{a_zona}` (la queja es de «sus días» de la estación, no de una zona): 3 textos.
+2. **`{por_que}` del fuego** (52 causa 7, P994–P999): «por el fuego que se les escapó» o lo que diga Iria.
+3. **10e-3 y 10e-4** («Hasta que cambien», «Mientras no lo arreglen…»): apartar acaba **en su día** (P808, CF26), no cuando arreglan. Revisar o marcar.
+4. **10a–10c `con_fuera`** (Alto do Castro u otro vecino se queja de una casa nuestra; `{fuera}` en vez de `{los_de}`): 3 por plantilla.
+5. **10h `robo_vecinos`** («Dicen que los de … se llevaron ganado de los de …»): 6 y una *callada*.
+6. **10i `hablan_de_irse`** (una casa habla de volver al castro viejo; quien habla no es de ella): 6.
+7. **2g `herido`** (sin herida, sangre ni quién la hizo; con la persona por su nombre): 6, más una que valga para pariente.
+8. **7h–7l con `{los_de}` = «los de tu casa»** (P1153): decir cuáles no se leen bien dichas a la cara y marcarlas `no_a_tu_casa`.
+- **Sobran:** ninguna. `herencia_pariente` (8g-7) se queda dormida (P1155).
+- **Comprobado** contra las condiciones de hoy: las 16 de §13.4 tienen dato en el núcleo; `causa_violencia` ya lo tiene (4a); `{fiesta}` sale de `feast_name`; `{sitio}` del 67; `{especie}` de `herd_value::castro_day`. 10f-1 y 10f-4 dicen «castro viejo»: solo si el destino es `old_castro()`.
+
+**7. Encargo para Antía, en orden** (medir 40 × 2 tras los pasos 0, 3 y 6). **Antes de empezar** (P1176, §12.16): los fallos de la QA 3 y la visita que viene (P1175); el paso 0 mide el antes ya con ellos:
+0. **Criterios como se juega (P1162):** `--charla` y el pase principal con vecinos, conflictos, monte y despensa encendidos (como `galsim_texto`; nunca el mando en Una vida). Medir el **antes** (CH2, CH4, CH5, CH12, R2, CH8 y el embudo) y anotarlo en ADR 0070.
+1. **Datos:** en `tools/charla_desde_frases.py`, quitar `M2B` y el salto del 10 para las plantillas con 6 textos; tema 10 al final de `TOPICS` (peso 1,3, vigencia 14 días, cerrado 14; respuestas de §13.3 con sus réplicas por lado); fuentes nuevas solo al final de `kTalkSourceNames` (`pleito`, `pleito_cerrado`, `apartada`, `se_va`, `hablan_de_irse`, `robo_vecinos`, `herido`, `matanza`, `herencia_ganado`) y las 16 condiciones de §13.4 en `kTalkConditions` y su gemela del validador; parámetros `herencia_dias_respeto` 7, `mult_fuera_castro` 1,5.
+2. **Núcleo** (`life_talk.cpp`, `collect_facts`, del registro de ayer): los hechos de §1 con la clave de P1152; quién habla (P1153, P1157–P1159, regla de 10e/10f, P852); P1156 (el lado en lo que sabes, sección al final del bloque de la vida solo si hay); P1163.
+3. **Cortes:** tema 10 en la lista de inesperados (CH4 y P930) y el corte de P1153 sin doblar el de P806.
+4. **Velada:** P1154.
+5. **Texto:** el filtro de la noche de P1151 (solo para las plantillas que ya están); huecos `{los_de2}`, `{los_de_ofendida}`, `{por_que}`, `{lado}`, `{sitio}`, `{pastor}`, `{muerto}`, `{especie}`, `{ganado_dote}`; «los nuestros»/«los tuyos» (banco §0); `sabes` con el lado; `--pruebas` con el suceso de origen. Guion **`sim/tests/guiones/pleito.txt`** en Una vida (una semilla con un conflicto A de otra casa en los primeros meses: te lo cuentan, preguntas de qué lado están y lo ves en `sabes`), para la demo.
+6. **Criterios:** CB1–CB7, CT12 con las raras, umbrales finales de P1160 (sin «hasta M2b» en `talk_criteria.cpp`); la tanda `--m2b-largo`.
+7. ADR 0070 con las cifras; huellas de Una vida cambian a propósito, las de El común no. Las plantillas de §6 entran según lleguen las frases de Iria.
+
+**Cifras que espero (estimación sin medir, 40 × 2 con conflictos):** charlas de M2b 0,02–0,03 al día; CB5 3–5 %; CB4 55–70 %; CH4 1,8–1,9; CH2 2,8 y p90 36–38 %; CH5 0,8; CH12 2,05–2,15 (verano 2,65–2,75). Encender los conflictos en el paso 0 ya mueve algo (los cortes de P806): por eso se mide el antes.
+
+**Tras las frases de Iria (Roi, 19-12-2026; P1178–P1180).** Iria entregó las 35 frases (banco, revisión al final del §13: apta con cambios). Sus tres puntos:
+- **P1178, 2g no sale si la herida es mortal** (`mortal()`), igual que 10d: sus frases dan por hecho que sale adelante, y la muerte va por 3c con `causa_violencia`. CB3 suma «2g de una herida mortal = 0».
+- **P1179, a la cara `{casa}` es «tu casa»** (además de `{los_de}` = «los de tu casa»), como propone Iria: «Hemos ido a tu casa a quejarnos» es lo natural y nos ahorra marcar seis frases más. Solo cambian las nueve marcadas `no_a_tu_casa` (secretos y «ellos»).
+- **P1180, a la cara bastan 5 textos** en los casos que se quedan en 5 (sin queja, y con queja en 7h y 7i): es una excepción a P457 como la de 2b (P701). Motivo: las quejas a la cara son raras (unos 0,4 al año por castro, una de cada seis o siete del 67), así que con 5 no se nota la repetición, y CT9 ya impide la misma frase de la misma persona en 10 días. Iria no escribe más. El validador acepta 5 en ese caso (el mínimo se cuenta sin las `no_a_tu_casa` solo para el caso a la cara).

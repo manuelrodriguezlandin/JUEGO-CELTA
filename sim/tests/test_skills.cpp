@@ -237,7 +237,8 @@ TEST_CASE("Without the skills nothing changes and the system stays out of the ha
     // 0xD0C9F38F8AB02E5C until the QA 1 of the herd (the usual inheritance told, P742; a child's part goes with its house, P747; the castro's day with the 109 and the heads, P741, P744; ADR 0067 §8).
     // 0xE595384D8CAB2ACF until E2a of the economy (the eight classes of the food, new state; ADR 0079).
     // 0x347378628EC96C69 until E2s of the economy (the seed of each crop, P1089; ADR 0079).
-    CHECK(golden.world->state_hash() == 0xEC00682197B68DC6ULL);
+    // 0xEC00682197B68DC6 until P1198 (the spelt sown at 110 kg/ha of clean grain; ADR 0079).
+    CHECK(golden.world->state_hash() == 0x63B7A74A2DBCDA8EULL);
 }
 
 TEST_CASE("Forgetting: a year of grace, then a level every three years, never more than two (P131)") {
