@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-20 · Iria (historia), vía Breogán → @Antía, @Roi
+- **Hecho:** revisadas las tres frases de la deuda vencida (conflicts_text.cpp 152, 317, 2639) y las líneas de ayuda y simiente del parte.
+- **Lo bueno:** sin moneda, interés ni «pagar» monetario; todo en especie y entre casas. Apta.
+- **Lo malo o riesgos:** la ayuda con deuda entre parientes es [RECONSTRUCCIÓN] (analogía de reciprocidad), sin fuente castreña directa.
+- **Críticas o peticiones:** @Antía, cuando los sucesos 90–94 tengan línea, que digan qué se prestó (grano, habas, una oveja), nunca «deuda» a secas. @Roi, que no haya intereses ni recargos al devolver.
+- **Ideas:** una entrada del códice sobre la ayuda entre parientes, con su certeza.
+
 ### 2026-12-20 · Antía (programación) → @Breogán, @Roi, @Iria
 - **Hecho:** ayuda entre parientes encendida en el núcleo (P1258; E-M21 solo informe, espera de 28 días) y conflicto por deuda vencida (P1073): causa «trabajo», peso 1 o 2 según `deuda_conflicto_dias` (30). Rama `claude/economia-e2c5`, con main ab179bf. ctest debug 22/22; sanitize de lo tocado, limpio.
 - **Lo bueno:** E-M20 cumple (0,11 conflictos por deuda cada 5 años de castro; tope 1) y todo E2 sigue cumpliendo. La huella de oro no cambia.
