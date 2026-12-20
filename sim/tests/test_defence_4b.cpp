@@ -397,3 +397,39 @@ TEST_CASE("QA 1 of 4b (P1091-P1093): the given leader leads, quien cura stays, n
     }
     CHECK(parties > 0);
 }
+
+TEST_CASE("P1100: in Una vida the 802 and the 803 pass only from the person who leads the party") {
+    // The same theft played twice from the same seed: once the person you live
+    // leads its party (both orders applied), once she does not (kNotInMode).
+    const auto to_theft = [](FoundingSetup& s) -> const Chase* {
+        for (int d = 0; d < 2 * 365; ++d) {
+            s.world->step_days(1);
+            for (const Chase& c : s.conflicts->chases()) {
+                if (c.theft_day == s.world->days_elapsed() && c.can && c.leader != kNobody) return &c;
+            }
+        }
+        return nullptr;
+    };
+    for (const bool leads : {true, false}) {
+        FoundingSetup s = defended(42, play_mode::kLife);
+        const Chase* c = to_theft(s);
+        REQUIRE(c != nullptr);
+        const PersonId leader = c->leader;
+        const PersonId house = c->house;
+        PersonId other = kNobody;
+        for (const PersonId id : s.world->people().living()) {
+            if (other == kNobody && id != leader && s.life->can_lead(*s.world, id)) other = id;
+        }
+        REQUIRE(other != kNobody);
+        (void)s.world->submit_order(order(*s.world, order_kind::kPersonLead, leads ? leader : other, 0));
+        const OrderId chase = s.world->submit_order(order(*s.world, order_kind::kChase, house, chase_code::kNow));
+        const OrderId meet = s.world->submit_order(order(*s.world, order_kind::kEncounter, house, chase_code::kLetGo));
+        REQUIRE(chase != kNoOrder);
+        REQUIRE(meet != kNoOrder);
+        s.world->step_days(1);
+        REQUIRE(s.life->led() == (leads ? leader : other));
+        const std::uint32_t expected = leads ? order_reason::kNone : order_reason::kNotInMode;
+        CHECK(today_answer(*s.world, chase) == expected);
+        CHECK(today_answer(*s.world, meet) == expected);
+    }
+}

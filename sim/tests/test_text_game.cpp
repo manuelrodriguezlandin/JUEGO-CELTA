@@ -1408,8 +1408,10 @@ TEST_CASE("Stage 4b text (P1081): in Una vida, «hacer» in the slots of the par
     REQUIRE_MESSAGE(game != nullptr, error);
     // Reburrus [7] leads the party of the morning of 14 April.
     const std::string out = play(*game, {"llevar 7", "dias 24", "hacer construir", "descansar"});
-    CHECK(out.find("Esta noche los del norte se han llevado la vaca de la casa de Vecius: sales tras ellos con Vecius, "
-                   "Boutius [59], Camalus [72] y Alluquius [18].") != std::string::npos);  // Iria §20.11.10
+    // He leads: the stop of P1100 says it at dawn, instead of «sales tras ellos con …» (Iria §20.11.10).
+    CHECK(out.find("ROBO DE ESTA NOCHE · La casa de Vecius · la vaca · se fueron hacia donde viven los del norte · Encabezas tú.") !=
+          std::string::npos);
+    CHECK(out.find("Esta noche los del norte se han llevado la vaca de la casa de Vecius: sales tras ellos") == std::string::npos);
     const std::string said = "Sales con los que van tras el ganado: hoy no puedes quedarte para otra cosa.";
     const std::size_t first = out.find(said);
     CHECK(first != std::string::npos);
@@ -1491,7 +1493,7 @@ TEST_CASE("QA 1 of 4b (VL1, P1097): the complaints for watching, the first one w
     // Past the theft of 13 April (seed 42), then «Atentos» for 10 weeks and more.
     (void)play(*game, {"seguir hasta aviso", "dia", "postura atentos"});
     const std::string said = play(*game, {"postura"});
-    CHECK(said.find("(desde mañana: Atentos)") != std::string::npos);  // Q14
+    CHECK(said.find("Postura: Atentos, por el robo (desde mañana, porque lo dices tú).") != std::string::npos);  // Q14, Iria
     const std::string again = play(*game, {"postura atentos"});
     CHECK(again.find("Ya lo dijiste") != std::string::npos);
     std::string out;
@@ -1587,7 +1589,8 @@ TEST_CASE("QA 1 of 4b (UV1, P1099): Una vida tells her theft and her chase in se
         const std::string out = play(*game, views);
         CHECK(out.find("quien encabeza") == std::string::npos);
         CHECK(out.find("tu casa") != std::string::npos);
-        CHECK(out.find("tras ellos") != std::string::npos);
+        // «sales tras ellos», or «… junta gente para salir …; vas con ellos» (Iria, tablón 19-12).
+        CHECK((out.find("tras ellos") != std::string::npos || out.find("; vas con ellos.") != std::string::npos));
         // Neither a chat nor a hand asked in a slot of the party.
         std::size_t at = 0;
         while ((at = out.find("Haces: perseguir", at)) != std::string::npos) {

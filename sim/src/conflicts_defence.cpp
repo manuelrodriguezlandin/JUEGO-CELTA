@@ -12,6 +12,7 @@
 #include "galsim/conflicts.hpp"
 #include "galsim/demography.hpp"
 #include "galsim/event_kinds.hpp"
+#include "galsim/life.hpp"
 #include "galsim/needs.hpp"
 #include "galsim/neighbours.hpp"
 #include "galsim/skills.hpp"
@@ -367,6 +368,11 @@ OrderResult ConflictSystem::on_order(World& world, const Order& order) {
         }
     }
     if (chase == nullptr) return OrderResult::rejected(order_reason::kNotPossible);  // nothing to chase
+    // Una vida (P1100, P1183): only the person you live decides, and only if
+    // she leads the party; anyone else's order is not of this mode.
+    if (life_ != nullptr && life_->mode() == play_mode::kLife && (life_->led() == kNobody || chase->leader != life_->led())) {
+        return OrderResult::rejected(order_reason::kNotInMode);
+    }
     if (order.kind == order_kind::kChase) {
         const WarParams& w = neighbours_->war().params;
         if (q[0] < chase_code::kNow || q[0] > chase_code::kLeave || q[1] < 0 || q[1] > w.party_max || q[2] != 0 ||

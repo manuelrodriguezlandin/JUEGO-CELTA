@@ -826,13 +826,14 @@ std::string TextGame::go_block_words(PersonId id, std::uint8_t block) const {
 // The lines of the stop of a theft about the leader and what happens if you
 // say nothing (P1091, P1094; Iria §20.11.2-3). `you`: the person you live is
 // the leader (P1100), in second person.
-std::string TextGame::stop_default_lines(const Chase& c, bool you) const {
+std::string TextGame::stop_default_lines(const Chase& c, bool you, const World& w, const ConflictSystem& cs,
+                                         const AgendaSystem* ag, bool night) const {
     std::string text;
     const std::string casa = conflict_house(c.house);
     // {dado} no puede ir ({razón}): encabeza {otro}.
-    const PersonId given = conflicts_->given_leader(world_);
+    const PersonId given = cs.given_leader(w);
     if (given != kNobody && given != c.leader && c.leader != kNobody) {
-        const std::string why = go_block_words(given, conflicts_->go_block(world_, given));
+        const std::string why = go_block_words(given, cs.go_block(w, given));
         text += "  " + unique_name(given) + " no puede ir" + (why.empty() ? "" : " (" + why + ")") + ": encabeza " +
                 (you ? std::string("tú") : unique_name(c.leader)) + ".\n";
     }
@@ -847,18 +848,19 @@ std::string TextGame::stop_default_lines(const Chase& c, bool you) const {
         }
         return text;
     }
-    const bool woman = world_.people().all()[c.leader - 1].sex == Sex::Female;
-    const std::uint8_t character = conflicts_->character(world_, c.leader);
-    const bool his = agenda_ != nullptr && agenda_->household_of(c.leader) != kNobody &&
-                     agenda_->household_of(c.leader) == agenda_->household_of(c.house);
+    const bool woman = w.people().all()[c.leader - 1].sex == Sex::Female;
+    const std::uint8_t character = cs.character(w, c.leader);
+    const bool his = ag != nullptr && ag->household_of(c.leader) != kNobody &&
+                     ag->household_of(c.leader) == ag->household_of(c.house);
     std::vector<std::string> names;
     for (const PersonId id : c.members) {
         if (id != c.leader) names.push_back(unique_name(id));
     }
-    const std::string when = c.heard ? "esta noche" : "al alba";
+    // P1186: a theft heard whose stop comes at dawn (the night passed with «dias»).
+    const std::string when = c.heard ? (night ? "esta noche" : "de noche, en cuanto se oyó") : "al alba";
     if (c.mode == chase_code::kNow) {
         std::string why;
-        const std::string bold = you ? "eres atrevido" : woman ? "es atrevida" : "es atrevido";
+        const std::string bold = you ? (woman ? "eres atrevida" : "eres atrevido") : woman ? "es atrevida" : "es atrevido";
         const std::string own = you ? "la casa robada es la tuya" : "la casa robada es la suya";
         if (character == 1 && his) {
             why = bold + " y " + own;
@@ -868,7 +870,7 @@ std::string TextGame::stop_default_lines(const Chase& c, bool you) const {
             why = own;
         }
         text += "  Si no dices nada: " + (you ? std::string("sales") : unique_name(c.leader) + " sale") + " tras ellos " + when +
-                " con " + join(names) + (why.empty() ? "" : ": " + why) + ".\n";
+                (c.heard && !night ? ", con " : " con ") + join(names) + (why.empty() ? "" : ": " + why) + ".\n";
         return text;
     }
     const std::string slot = c.delay >= 2 ? "por la tarde" : "a media mañana";
@@ -885,14 +887,14 @@ std::string TextGame::stop_default_lines(const Chase& c, bool you) const {
 }
 
 // P1095: what each option risks, with the core's own reach and strength.
-std::string TextGame::stop_risk_lines(const Chase& c) const {
+std::string TextGame::stop_risk_lines(const Chase& c, const World& world, const ConflictSystem& cs) const {
     const WarParams& w = neighbours_->war().params;
     std::string text = "  Lo que arriesga cada opción:\n";
     const auto option = [&](const std::string& label, std::uint8_t mode, const std::string& how_many) {
-        const Chase p = conflicts_->preview(world_, c, mode, 0);
+        const Chase p = cs.preview(world, c, mode, 0);
         if (!p.can || p.members.size() < 2) return;
-        const Fixed reach = conflicts_->reach_of(p);
-        const Fixed ratio = conflicts_->strength_of(p);
+        const Fixed reach = cs.reach_of(p);
+        const Fixed ratio = cs.strength_of(p);
         const bool unsure = reach < Fixed::lit(0.6);
         text += "  " + label + ": " + reach_words(reach) + "; " + (unsure ? "si los alcanzan, " : "") + "irían " +
                 (how_many.empty() ? number_word(static_cast<std::int32_t>(p.members.size()), false) : how_many) + ", " +
@@ -907,7 +909,7 @@ std::string TextGame::stop_risk_lines(const Chase& c) const {
                                 ? number_word(w.chase_now_min, false)
                                 : number_word(w.chase_now_min, false) + " o " + number_word(w.chase_now_max, false);
     option("ya", chase_code::kNow, now);
-    const Chase gather = conflicts_->preview(world_, c, chase_code::kGather, 0);
+    const Chase gather = cs.preview(world, c, chase_code::kGather, 0);
     option("juntar " + std::to_string(gather.members.size()), chase_code::kGather, {});
     text += "  dejar: nadie sale; " + conflict_house(c.house) + " lo reclamará.\n";
     return text;
@@ -932,14 +934,14 @@ void TextGame::show_theft_stop(std::ostream& out) const {
         }
         out << "\nROBO DE ESTA NOCHE · " << capital(conflict_house(c.house)) << " · " << the_heads(c.heads) << " · se fueron hacia donde viven "
             << fuera << (c.heard ? " (se oyó: aún se puede salir tras ellos esta noche)" : " (nadie lo ha oído: se sabrá al alba)") << "\n";
-        out << stop_default_lines(c, false);
+        out << stop_default_lines(c, false, world_, *conflicts_, agenda_);
         // P1092 (Iria §20.11.3): quien cura stays.
         const PersonId cure = conflicts_->healer(world_);
         if (cure != kNobody && c.mode != chase_code::kLeave && conflicts_->go_block(world_, cure) == chase_code::kGoes &&
             std::find(c.members.begin(), c.members.end(), cure) == c.members.end()) {
             out << "  " << unique_name(cure) << " se queda para curar a los que vuelvan.\n";
         }
-        out << stop_risk_lines(c);
+        out << stop_risk_lines(c, world_, *conflicts_);
         const bool near = neighbours_->neighbours().neighbours[c.neighbour].scale == conflict_scale::kB;
         out << "  perseguir ya | perseguir juntar <n> (de 2 a " << w.party_max << "; sale más tarde) | perseguir dejar\n"
             << "  encuentro pelear | " << (near ? "hablar | " : "") << "asustar | dejar   (qué hacer si los alcanzáis; si no dices nada, "
@@ -1406,12 +1408,24 @@ std::string TextGame::days_words(std::int64_t n) {
 }
 
 // `postura` (P1097, P1102; Iria §20.11.6): who put it, the days without a
-// motive and what it costs; with an order for tomorrow, «(desde mañana: …)».
+// motive and what it costs; with an order for tomorrow, the stance that
+// order puts, its motive if it is a theft against us, and «(desde mañana,
+// porque lo dices tú)» (Iria, tablón 19-12).
 std::string TextGame::stance_words(std::uint8_t pending) const {
     const std::uint8_t now = neighbours_->stance();
     std::string text = kStanceWords[now];
-    if (pending < war_code::kStances) return text + " (desde mañana: " + kStanceWords[pending] + ")";
     const std::int64_t today = world_.days_elapsed();
+    if (pending < war_code::kStances) {
+        text = kStanceWords[pending];
+        if (pending != war_code::kCalm && neighbours_->last_motive() >= 0) {
+            bool theft = false;
+            for (const Event& e : world_.events().between(std::max<std::int64_t>(0, neighbours_->last_motive() - 1), today)) {
+                theft = theft || (e.kind == event_kind::kCattleTheft && e.subject != 0);
+            }
+            if (theft) text += ", por el robo";
+        }
+        return text + " (desde mañana, porque lo dices tú)";
+    }
     if (neighbours_->stance_by_player() && now != war_code::kCalm) {
         const Stance& s = neighbours_->war().stances[now];
         const std::int64_t days = today - std::max(neighbours_->last_motive(), neighbours_->stance_day());
@@ -1443,6 +1457,8 @@ std::string TextGame::stance_words(std::uint8_t pending) const {
 std::string TextGame::not_party_words(PersonId id) const {
     const Person& p = world_.people().all()[id - 1];
     const std::int64_t age = People::age_years(p, world_.days_elapsed());
+    // Iria (tablón 19-12): under the working age, a child.
+    if (agenda_ != nullptr && age < agenda_->data().params.work_age) return p.sex == Sex::Male ? "es un niño" : "es una niña";
     if (p.sex != Sex::Male) return "a una mujer solo si lo pide";
     if (age < 16) return "a alguien de " + std::to_string(age) + " años solo si lo pide";
     if (needs_ != nullptr && !needs_->goes_out(id)) return "quien cojea no sale";
@@ -1840,7 +1856,10 @@ std::string TextGame::theft_dawn_line() const {
 // Antía's words, for Iria.
 std::string TextGame::party_dawn_line() const {
     if (led_ == kNobody || conflicts_ == nullptr || !conflicts_->defence_on()) return {};
-    for (const Chase& c : conflicts_->chases()) {
+    const Chase* deciding = lead_stop().chase;  // P1100: the stop says it
+    for (const Chase& raw : conflicts_->chases()) {
+        if (&raw == deciding) continue;
+        const Chase c = decided_chase(raw);  // P1100: what she said the night before
         if (c.theft_day != world_.days_elapsed() || std::find(c.members.begin(), c.members.end(), led_) == c.members.end()) continue;
         const std::string fuera = people(told_speech(neighbours_->neighbours(), c.neighbour));
         const std::string what = "Esta noche " + fuera + " se han llevado " + the_heads(c.heads) + " de " + conflict_house(c.house);
@@ -1850,11 +1869,230 @@ std::string TextGame::party_dawn_line() const {
             for (const PersonId id : c.members) {
                 if (id != led_) names.push_back(unique_name(id));
             }
+            if (c.mode == chase_code::kGather) {  // P1100, said the night before (Antía's words, for Iria)
+                return what + ": juntas gente para salir " + (c.delay >= 2 ? "por la tarde" : "a media mañana") +
+                       (names.empty() ? std::string() : " con " + join(names)) + ".";
+            }
             return what + ": sales tras ellos" + (names.empty() ? std::string() : " con " + join(names)) + ".";
+        }
+        if (c.mode == chase_code::kGather) {  // Iria (tablón 19-12)
+            return what + ": " + unique_name(c.leader) + " junta gente para salir " + (c.delay >= 2 ? "por la tarde" : "a media mañana") +
+                   "; vas con ellos.";
         }
         return what + ": sales tras ellos con " + unique_name(c.leader) + ".";
     }
     return {};
+}
+
+
+// ---- P1100 (P1183; Iria §20.11.10): in Una vida, deciding the chase you lead.
+
+TextGame::LeadStop TextGame::lead_stop() const {
+    LeadStop s;
+    if (!vida() || led_ == kNobody || neighbours_ == nullptr || !neighbours_->enabled()) return s;
+    if (slot_ >= agenda_code::kSlots) {
+        // The night of the day lived: a theft heard can be chased tonight.
+        const ConflictSystem* cs = copy_systems_.conflicts;
+        if (copy_ == nullptr || cs == nullptr || !cs->defence_on()) return s;
+        for (const Chase& c : cs->chases()) {
+            if (c.theft_day != copy_->days_elapsed() || !c.can || !c.heard || c.leader != led_) continue;
+            s.chase = &c;
+            s.world = copy_.get();
+            s.conflicts = cs;
+            s.agenda = copy_systems_.agenda;
+            s.order_day = copy_->days_elapsed() + 1;
+            s.night = true;
+            return s;
+        }
+        return s;
+    }
+    // At dawn, before living anything: last night's theft, from the real world.
+    if (slot_ != agenda_code::kMorning || conflicts_ == nullptr || !conflicts_->defence_on()) return s;
+    for (const Chase& c : conflicts_->chases()) {
+        if (c.theft_day != world_.days_elapsed() || !c.can || c.leader != led_) continue;
+        if (c.heard && lead_night_seen_ == c.theft_day) continue;  // decided (or not) the night it was heard
+        s.chase = &c;
+        s.world = &world_;
+        s.conflicts = conflicts_;
+        s.agenda = agenda_;
+        s.order_day = world_.days_elapsed() + 1;
+        return s;
+    }
+    return s;
+}
+
+bool TextGame::lead_stop_today() const {
+    if (!vida() || led_ == kNobody || conflicts_ == nullptr || !conflicts_->defence_on()) return false;
+    for (const Chase& c : conflicts_->chases()) {
+        if (c.theft_day == world_.days_elapsed() && c.can && c.leader == led_) return true;
+    }
+    return false;
+}
+
+Chase TextGame::decided_chase(const Chase& c) const {
+    if (!vida() || conflicts_ == nullptr) return c;
+    const auto preview = [&](const std::array<std::int64_t, kOrderParams>& q) {
+        return conflicts_->preview(world_, c, static_cast<std::uint8_t>(q[0]), static_cast<std::uint8_t>(q[1]));
+    };
+    // Said at dawn (her decisions of today), or the night before (already in the queue).
+    for (auto it = decisions_.rbegin(); it != decisions_.rend(); ++it) {
+        if (it->kind == order_kind::kChase && it->day == c.theft_day + 1 && it->target == c.house) return preview(it->params);
+    }
+    const std::span<const Order> all = world_.orders().all();
+    for (auto it = all.rbegin(); it != all.rend(); ++it) {
+        if (it->kind == order_kind::kChase && it->day == c.theft_day + 1 && it->target == c.house &&
+            it->status == OrderStatus::kPending) {
+            return preview(it->params);
+        }
+    }
+    return c;
+}
+
+void TextGame::show_lead_stop(std::ostream& out) {
+    const LeadStop s = lead_stop();
+    if (s.chase == nullptr) return;
+    const Chase& c = *s.chase;
+    if (s.night) lead_night_seen_ = c.theft_day;
+    const WarParams& w = neighbours_->war().params;
+    const std::string fuera = people(told_speech(neighbours_->neighbours(), c.neighbour));
+    out << "\nROBO DE ESTA NOCHE · " << capital(conflict_house(c.house)) << " · " << the_heads(c.heads)
+        << " · se fueron hacia donde viven " << fuera
+        << (!c.heard ? "" : s.night ? " (se oyó: aún se puede salir tras ellos esta noche)" : " (se oyó de noche)") << " · Encabezas tú.\n";
+    out << stop_default_lines(c, true, *s.world, *s.conflicts, s.agenda, s.night);
+    const PersonId cure = s.conflicts->healer(*s.world);
+    if (cure != kNobody && cure != led_ && c.mode != chase_code::kLeave &&
+        s.conflicts->go_block(*s.world, cure) == chase_code::kGoes &&
+        std::find(c.members.begin(), c.members.end(), cure) == c.members.end()) {
+        out << "  " << unique_name(cure) << " se queda para curar a los que vuelvan.\n";
+    }
+    out << stop_risk_lines(c, *s.world, *s.conflicts);
+    // What she has said already (the last one counts, Q12): from tonight's or today's decisions.
+    for (const OrderRequest& r : decisions_) {
+        if ((r.kind != order_kind::kChase && r.kind != order_kind::kEncounter) || r.day != s.order_day) continue;
+        Order o;
+        o.kind = r.kind;
+        o.target = r.target;
+        o.params = r.params;
+        out << "  Ya has dicho «" << war_order_words(o) << "».\n";
+    }
+    const bool near = neighbours_->neighbours().neighbours[c.neighbour].scale == conflict_scale::kB;
+    out << "  perseguir ya | perseguir juntar <n> (de 2 a " << w.party_max << "; salís más tarde) | perseguir dejar\n"
+        << "  encuentro pelear | " << (near ? "hablar | " : "") << "asustar | dejar   (qué harás si los alcanzáis; si no dices nada, "
+        << "lo decide tu carácter)\n";
+    if (!near) out << "  Con " << fuera << " no se habla: son de lejos.\n";
+}
+
+void TextGame::lead_command(const std::string& command, std::span<const std::string_view> words, std::ostream& out) {
+    const LeadStop s = lead_stop();
+    if (s.chase == nullptr) {
+        // Someone else leads the party of tonight's theft (or of last night's, at dawn).
+        const ConflictSystem* cs = slot_ >= agenda_code::kSlots ? copy_systems_.conflicts : conflicts_;
+        const std::int64_t night = slot_ >= agenda_code::kSlots && copy_ != nullptr ? copy_->days_elapsed() : world_.days_elapsed();
+        PersonId other = kNobody;
+        if (cs != nullptr && cs->defence_on()) {
+            for (const Chase& c : cs->chases()) {
+                if (c.theft_day == night && c.can && c.leader != kNobody && c.leader != led_) other = c.leader;
+            }
+        }
+        // Antía's words, for Iria.
+        if (other != kNobody) {
+            out << "Eso lo decide " << unique_name(other) << ", que encabeza.\n";
+        } else {
+            out << "No hay ningún robo que perseguir ahora.\n";
+        }
+        return;
+    }
+    const Chase& c = *s.chase;
+    const WarParams& w = neighbours_->war().params;
+    const bool near = neighbours_->neighbours().neighbours[c.neighbour].scale == conflict_scale::kB;
+    if (words.empty()) {
+        out << (command == "perseguir" ? "perseguir ya | juntar <n> | dejar\n"
+                                       : std::string("encuentro pelear | ") + (near ? "hablar | " : "") + "asustar | dejar\n");
+        return;
+    }
+    OrderRequest request;
+    request.day = s.order_day;
+    request.target = c.house;
+    const std::string word = folded(words[0]);
+    std::string said;  // Antía's words, for Iria
+    if (command == "perseguir") {
+        request.kind = order_kind::kChase;
+        if (word == "ya") {
+            request.params[0] = chase_code::kNow;
+            said = std::string("Sales tras ellos ") + (c.heard ? (s.night ? "esta noche" : "de noche, en cuanto se oyó") : "al alba") + ".";
+        } else if (word == "dejar") {
+            request.params[0] = chase_code::kLeave;
+            said = "Nadie sale tras ellos: " + conflict_house(c.house) + " lo reclamará.";
+        } else if (word == "juntar") {
+            request.params[0] = chase_code::kGather;
+            if (words.size() >= 2) {
+                const std::optional<std::int64_t> n = number_of(words[1]);
+                if (!n || *n < 2 || *n > w.party_max) {
+                    out << "Juntar: de 2 a " << w.party_max << ".\n";
+                    return;
+                }
+                request.params[1] = *n;
+            }
+            said = "Juntas gente y salís más tarde: más gente, pero con más ventaja para ellos.";
+        } else {
+            out << "perseguir ya | juntar <n> | dejar\n";
+            return;
+        }
+        if (request.params[0] != chase_code::kLeave) {
+            // The same check as the core's (fewer than two who can go: nobody goes).
+            const Chase p = s.conflicts->preview(*s.world, c, static_cast<std::uint8_t>(request.params[0]),
+                                                 static_cast<std::uint8_t>(request.params[1]));
+            if (!p.can || p.members.size() < 2) {
+                out << "No puede ser: no hay otro que pueda ir contigo.\n";
+                return;
+            }
+        }
+    } else {
+        request.kind = order_kind::kEncounter;
+        if (word == "pelear") {
+            request.params[0] = chase_code::kFight;
+            said = "Si los alcanzáis, iréis a por el ganado aunque haya golpes.";
+        } else if (word == "hablar" && near) {
+            request.params[0] = chase_code::kTalk;
+            said = "Si los alcanzáis, hablarás con ellos: devolverán al menos la mitad, y lo demás se reclamará.";
+        } else if (word == "hablar") {
+            out << "Con " << people(told_speech(neighbours_->neighbours(), c.neighbour)) << " no se habla: son de lejos.\n";
+            return;
+        } else if (word == "asustar") {
+            request.params[0] = chase_code::kScare;
+            said = "Si los alcanzáis y sois bastantes más, intentaréis asustarlos para que suelten el ganado (pueden plantarse, y entonces habrá golpes); si no sois bastantes más, lo decide tu carácter.";
+        } else if (word == "dejar") {
+            request.params[0] = chase_code::kLetGo;
+            said = "Si los alcanzáis, os volveréis sin pelear.";
+        } else {
+            out << "encuentro pelear | " << (near ? "hablar | " : "") << "asustar | dejar\n";
+            return;
+        }
+    }
+    // The last one said counts (Q12): one of each kind.
+    const std::vector<OrderRequest> before = decisions_;
+    std::erase_if(decisions_, [&](const OrderRequest& r) { return r.kind == request.kind && r.day == request.day; });
+    decisions_.push_back(request);
+    if (!s.night) {
+        // At dawn the copy lives the day of the party: it says whether the core took it.
+        if (!rebuild_copy()) {
+            decisions_ = before;
+            (void)rebuild_copy();
+            out << "No puedo rehacer el día.\n";
+            return;
+        }
+        for (const Order& o : copy_->orders().all()) {
+            if (o.day != request.day || o.kind != request.kind || o.status != OrderStatus::kRejected) continue;
+            const std::uint32_t reason = o.reason;
+            decisions_ = before;
+            (void)rebuild_copy();
+            std::string why = order_reason_text(reason);
+            if (!why.empty() && why.back() == '.') why.pop_back();
+            out << "No puede ser: " << why << ".\n";
+            return;
+        }
+    }
+    out << said << "\n";
 }
 
 }  // namespace galsim::text
