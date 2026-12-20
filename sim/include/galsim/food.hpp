@@ -91,9 +91,9 @@ inline constexpr std::size_t kClassMeat = 5;
 inline constexpr std::size_t kClassMilk = 6;
 inline constexpr std::size_t kClassWild = 7;
 inline constexpr std::size_t kClasses = 8;
-// The order in which a house eats its classes (P1062): what spoils first,
-// first; the four cereals last, in proportion to what there is.
-inline constexpr std::array<std::size_t, 4> kEatFirst = {kClassMilk, kClassMeat, kClassWild, kBean};
+// The order in which a house eats its classes (P1062, P1197): what spoils
+// first, first; then grain and beans together, in proportion to what there is.
+inline constexpr std::array<std::size_t, 3> kEatFirst = {kClassMilk, kClassMeat, kClassWild};
 inline constexpr std::uint8_t kGrainMask = 0x0F;   // classes 0-3 (spelt, barley, millet, foxtail)
 inline constexpr std::uint8_t kStoreMask = 0x1F;   // grain and beans: what is lent and given (§16.4)
 // Species (fixed codes; "especie" records of data/comida.json).
@@ -469,8 +469,8 @@ std::int64_t total(const Classes& classes) noexcept;
 // adds what left each class.
 std::int64_t take_share(Classes& classes, std::int64_t amount, std::uint8_t mask, Classes* out = nullptr) noexcept;
 // Takes `amount` in the order of eating (P1062): `first` before anything
-// (kClasses: none), then milk, meat, the wild food, the beans and the four
-// cereals in proportion. Returns what was taken.
+// (kClasses: none), then milk, meat, the wild food, and grain and beans in
+// proportion (P1197). Returns what was taken.
 std::int64_t take_eat(Classes& classes, std::int64_t amount, std::size_t first = food_code::kClasses,
                       Classes* out = nullptr) noexcept;
 // What a house gives or lends (P118, the conflicts, §16.4): grain and beans in
@@ -674,6 +674,9 @@ public:
     // E2a (P1086), derived: the kcal of today's milk left uneaten at the end of
     // the day in every castro (what E2c will let spoil). For the criteria.
     std::int64_t milk_spare_today() const noexcept { return milk_spare_today_; }
+    // Derived, for the criteria (Iria, P1197): the kcal eaten today from
+    // each class in every castro (the day's ration, without the feasts).
+    const food_classes::Classes& eaten_today() const noexcept { return eaten_today_; }
     // The herds of today's dead that went to an heir of the castro (ADR 0063
     // §12.2, the inheritance; derived, not saved, empty after loading): read
     // the same day by the conflicts, which run later. Whole heads.
@@ -769,10 +772,9 @@ public:
     std::array<Fixed, 4> noise_parts(const World& world, PersonId house, std::int32_t year, std::size_t crop) const;
     // How many looks at the field of `crop` have been made today (0-3).
     std::size_t looks_made(const World& world, std::size_t crop) const;
-    // E2a (§16.2, P1088): the weights (millionths) of the classes in the food
+    // E2a (§16.2, P1197): the weights (millionths) of the classes in the food
     // of the founding, of a newcomer and of a game saved before E2: the
-    // starting area of each crop x its yield, the beans at half their part
-    // (eaten before the grain since the harvest), the rest to the grain.
+    // starting area of each crop x its yield (the beans with their whole part).
     food_classes::Classes founding_mix() const;
     // Kcal of one consumption unit a day in `settlement` (0 if off).
     std::int64_t unit_kcal(SettlementId settlement) const noexcept;
@@ -865,6 +867,7 @@ private:
     const MountainSystem* mountain_ = nullptr;
     std::vector<Harvested> harvested_today_;  // derived: today's harvests (P923)
     std::int64_t milk_spare_today_ = 0;       // derived: P1086
+    food_classes::Classes eaten_today_{};     // derived: P1197 (criteria)
     // E2b: the forecast factors of a castro for a state of what was seen
     // (derived, not saved: a pure function of the key).
     struct ForecastCache {

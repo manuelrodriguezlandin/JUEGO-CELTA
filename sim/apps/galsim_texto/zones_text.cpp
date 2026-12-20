@@ -876,7 +876,7 @@ std::string TextGame::wood_bar() const {
     const ZoneKind& wood = zones_->data().kinds[kWood];
     const bool winter = ((static_cast<unsigned>(wood.high_use_mask) >> month) & 1U) != 0;
     if (!winter && days >= 14) return {};
-    std::string line = days == 0 ? "Leña: la leñera está vacía" : "Leña: para unos " + days_text(days);
+    std::string line = days == 0 ? "Leña: la leñera está vacía" : days == 1 ? "Leña: para un día" : "Leña: para unos " + days_text(days);
     if (days < 5) line += " (¡poca! van a por ella por su cuenta; una zona de leña lo evita)";
     // P593: the afternoon before a storm (the world stands at the end of the
     // day lived) with the woodpile under 2 days: tomorrow night some houses

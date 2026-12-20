@@ -155,6 +155,17 @@ std::int64_t ceil_one_digit(std::int64_t value) noexcept;
 // upwards margin x (1 + h). `previous` kNoColour: no hysteresis.
 std::uint8_t colour(std::int64_t amount, std::int64_t just, std::int64_t margin, std::uint8_t previous,
                     Fixed hysteresis) noexcept;
+// The range of a forecast seen without exact figures (P1203): one digit, the
+// low end down and the high end up (it always holds the exact range); with
+// trust below the one-digit step, open a 35 % each side and the word «?».
+// `single`: both ends the same round figure («unos N kg»).
+struct Range {
+    std::int64_t lo = 0;
+    std::int64_t hi = 0;
+    bool single = false;
+    bool known_word = true;
+};
+Range see_range(const LarderData& data, std::size_t step, std::int64_t lo, std::int64_t hi, std::int32_t trust) noexcept;
 // An amount in kg seen with `trust` (0-100) at `step`; `shift` in [-1, 1) is
 // the house's draw of the week (centre = amount x (1 + horquilla_desvio x shift)).
 Seen see_amount(const LarderData& data, std::size_t step, std::int64_t amount, std::int32_t trust, Fixed shift,
@@ -319,6 +330,12 @@ public:
     std::int64_t kcal_per_kg(std::size_t food_class) const noexcept;
     std::int64_t kg_of_class(std::size_t food_class, std::int64_t kcal) const noexcept;
     std::int64_t kg_of_acorns(std::int64_t kcal) const noexcept;
+    // P1200: the food of a house in real kilos, without acorns or seed: the
+    // grams of each class of «de qué» (grain, beans and meat) summed, and of
+    // each class (rounded to the nearest kilo; ±1 kg each against the total).
+    std::int64_t class_grams(const LarderHouse& house, std::size_t food_class) const noexcept;
+    std::int64_t class_kg(const LarderHouse& house, std::size_t food_class) const noexcept;
+    std::int64_t food_kg(const LarderHouse& house) const noexcept;
 
     const LarderData& data() const noexcept { return data_; }
     // Only for the criteria (the «before» of E1c): without the sown floor

@@ -285,6 +285,23 @@ std::int64_t ceil_one_digit(std::int64_t value) noexcept {
     return (value + unit - 1) / unit * unit;
 }
 
+Range see_range(const LarderData& data, std::size_t step, std::int64_t lo, std::int64_t hi, std::int32_t trust) noexcept {
+    Range r;
+    const LarderStep& s = data.steps[step];
+    if (trust < s.one_digit) {
+        // §16.3: with little trust the range opens a 35 % each side, and «?».
+        r.lo = floor_one_digit(lo * 65 / 100);
+        r.hi = ceil_one_digit(hi * 135 / 100);
+        r.known_word = false;
+    } else {
+        // P1203: the low end down and the high end up, so that it holds the real one.
+        r.lo = floor_one_digit(lo);
+        r.hi = ceil_one_digit(hi);
+    }
+    r.single = r.lo == r.hi;
+    return r;
+}
+
 std::uint8_t colour(std::int64_t amount, std::int64_t just, std::int64_t margin, std::uint8_t previous,
                     Fixed hysteresis) noexcept {
     const std::int64_t up_just = just + times(just, hysteresis);
@@ -482,6 +499,21 @@ std::int64_t LarderSystem::kcal_per_kg(std::size_t food_class) const noexcept {
 std::int64_t LarderSystem::kg_of_class(std::size_t food_class, std::int64_t kcal) const noexcept {
     const std::int64_t per = kcal_per_kg(food_class);
     return per > 0 ? kcal / per : 0;
+}
+
+std::int64_t LarderSystem::class_grams(const LarderHouse& house, std::size_t food_class) const noexcept {
+    const std::int64_t per = kcal_per_kg(food_class);
+    return per > 0 && house.classes[food_class] > 0 ? house.classes[food_class] * 1000 / per : 0;
+}
+
+std::int64_t LarderSystem::class_kg(const LarderHouse& house, std::size_t food_class) const noexcept {
+    return (class_grams(house, food_class) + 500) / 1000;
+}
+
+std::int64_t LarderSystem::food_kg(const LarderHouse& house) const noexcept {
+    std::int64_t grams = 0;
+    for (std::size_t c = 0; c <= food_code::kClassMeat; ++c) grams += class_grams(house, c);
+    return (grams + 500) / 1000;
 }
 
 std::int64_t LarderSystem::kg_of_acorns(std::int64_t kcal) const noexcept {
@@ -693,6 +725,12 @@ void LarderSystem::process(const World& world, Castro& castro) {
             const std::int64_t short_kcal = times(v.seed_short_g[c], kcal_per_g);
             if (spare >= short_kcal) {
                 spare -= short_kcal;
+                v.colour[kSeedFirst + c] = kAmber;
+                v.seed_covered = static_cast<std::uint8_t>(v.seed_covered | (1U << c));
+            } else if (v.seed_short_g[c] < static_cast<std::int64_t>(lp.almost_nothing_seed_kg) * 1000 &&
+                       h.classes[c] >= short_kcal) {
+                // P1204: less than casi_nada_simiente_kg short, and its own grain
+                // covers it: it comes out of the food without a warning.
                 v.colour[kSeedFirst + c] = kAmber;
                 v.seed_covered = static_cast<std::uint8_t>(v.seed_covered | (1U << c));
             }

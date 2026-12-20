@@ -755,7 +755,7 @@ std::int64_t food_classes::take_eat(Classes& classes, std::int64_t amount, std::
     };
     if (first < kClasses) from(first);
     for (const std::size_t c : kEatFirst) from(c);
-    if (taken < amount) taken += take_share(classes, amount - taken, kGrainMask, out);
+    if (taken < amount) taken += take_share(classes, amount - taken, kStoreMask, out);
     return taken;
 }
 
@@ -799,13 +799,9 @@ food_classes::Classes FoodSystem::founding_mix() const {
     w[kBarley] = p.winter_area_per_person * (Fixed::one() - spelt);
     w[kMillet] = p.spring_area_per_person * millets * p.millet_share;
     w[kFoxtail] = p.spring_area_per_person * millets * (Fixed::one() - p.millet_share);
-    const Fixed half_beans = p.spring_area_per_person * beans / Fixed::from_int(2);
-    w[kBean] = half_beans;
-    const Fixed grain = w[kSpelt] + w[kBarley] + w[kMillet] + w[kFoxtail];
-    if (grain > Fixed::zero()) {
-        const Fixed scale = (grain + half_beans) / grain;
-        for (const std::size_t c : {kSpelt, kBarley, kMillet, kFoxtail}) w[c] = w[c] * scale;
-    }
+    // P1197: the beans with their whole part (P1088 halved them while they
+    // were eaten before the grain).
+    w[kBean] = p.spring_area_per_person * beans;
     Fixed sum;
     for (const Fixed v : w) sum += v;
     food_classes::Classes mix{};
@@ -1746,6 +1742,7 @@ void FoodSystem::on_day(World& world) {
     acorns_filled_.clear();
     harvested_today_.clear();
     milk_spare_today_ = 0;
+    eaten_today_ = {};
     inherited_.clear();
     inherited_day_ = -1;
     if (settlements_.empty()) return;
@@ -2469,10 +2466,10 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
         // What leaves the food is counted on the total and taken from the
         // classes in the order of eating (E2a, P1061-P1062); `first`, a class
         // taken before the rest (the seed of a crop from its own grain).
-        const auto from_food = [&](std::int64_t kcal, std::size_t first = kClasses) {
+        const auto from_food = [&](std::int64_t kcal, std::size_t first = kClasses, food_classes::Classes* out = nullptr) {
             const std::int64_t taken = std::min(kcal, t.food);
             t.food -= taken;
-            food_classes::take_eat(t.classes, taken, first);
+            food_classes::take_eat(t.classes, taken, first, out);
             return taken;
         };
         const auto heads = [&](std::size_t k) { return Fixed::from_raw(t.heads[k]); };
@@ -2742,7 +2739,7 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
         const Fixed acorn_share = acorns_first ? p.acorn_ration_share : data_.economy.acorn_energy_share.value;
         std::int64_t eaten_acorns = std::min(t.acorns, mul(target, acorn_share));
         t.acorns -= eaten_acorns;
-        std::int64_t eaten = eaten_acorns + from_food(target - eaten_acorns);
+        std::int64_t eaten = eaten_acorns + from_food(target - eaten_acorns, kClasses, &eaten_today_);
         const std::int64_t more = std::min(t.acorns, target - eaten);
         t.acorns -= more;
         eaten_acorns += more;

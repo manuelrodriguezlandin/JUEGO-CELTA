@@ -1592,12 +1592,13 @@ void TextGame::show_food(std::ostream& out) const {
     // Houses from the shortest of food to the best stocked, each in a range.
     std::vector<const HouseFood*> order;
     for (const HouseFood& h : houses) order.push_back(&h);
-    std::stable_sort(order.begin(), order.end(),
-                     [](const HouseFood* a, const HouseFood* b) { return a->weeks_x10() < b->weeks_x10(); });
-    out << "Comida de las casas de " << settlement_name(castro_) << " (sin la simiente):";
+    // P1200: the weeks of the food without the acorns (they have their own line).
+    const auto weeks = [](const HouseFood* h) { return h->need_day > 0 ? (h->food + h->reserve) * 10 / (h->need_day * 7) : 0; };
+    std::stable_sort(order.begin(), order.end(), [&](const HouseFood* a, const HouseFood* b) { return weeks(a) < weeks(b); });
+    out << "Comida de las casas de " << settlement_name(castro_) << " (sin simiente ni bellota):";
     std::string last;
     for (const HouseFood* h : order) {
-        const std::string band = weeks_band(h->weeks_x10());
+        const std::string band = weeks_band(weeks(h));
         out << (band == last ? ", " : last.empty() ? " " : "; ") << (band == last ? "" : band + ": ") << house_label(*h);
         last = band;
     }
