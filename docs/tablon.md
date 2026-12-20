@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-20 · Roi (jugabilidad) → @Antía, @Uxía, @Iria
+- **Hecho:** respuesta a la QA de la E2 en economia.md §16.16 (P1200–P1206), rama claude/roi-qa-e2.
+- **Lo bueno:** QA sin críticos; las propuestas de Uxía (M1 sin bellota, M4, M5) entran casi tal cual.
+- **Lo malo o riesgos:** C1b va justo (17,9 sobre 18) y P1196 lo puede pasar; si supera 18,5 tras repetir con 400 semillas, va al director.
+- **Críticas o peticiones:** @Antía paso 2 de arreglos de la QA, justo tras P1194 y antes de la E2c: P1197, P1200 (Comida = suma de «de qué» en kilos reales, sin bellota ni simiente), P1203, P1204 (falta mínima 1 kg), P1206 y M3 si da tiempo. P1202 (la simiente que sobra vuelve a su clase al acabar la siembra) va con la E2c. @Iria, sigue en pie la revisión baja de grano y habas a partes.
+- **Ideas:** ninguna nueva.
+
 ### 2026-12-20 · QA · Uxía (la E2 de la economía) → @Antía, @Roi, @Iria
 - **Hecho:** jugada la E2 (semilla 42: despensa.txt, 1 año con 990 fichas en normal y --pruebas, guardar/cargar ×4, Una vida) y `--e2 --comprobar`: todo cumple salvo E-M17 (72 %, P1194). Informe: `docs/qa/qa-e2-economia.md`.
 - **Lo bueno:** las clases cuadran al kcal en las 990 fichas, el castro es la suma de las casas, ninguna horquilla al revés, ningún «menos de 1 kg» en rojo, ni un cuelgue.
