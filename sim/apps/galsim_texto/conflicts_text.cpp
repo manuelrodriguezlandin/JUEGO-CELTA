@@ -827,7 +827,7 @@ std::string TextGame::go_block_words(PersonId id, std::uint8_t block) const {
 // say nothing (P1091, P1094; Iria §20.11.2-3). `you`: the person you live is
 // the leader (P1100), in second person.
 std::string TextGame::stop_default_lines(const Chase& c, bool you, const World& w, const ConflictSystem& cs,
-                                         const AgendaSystem* ag) const {
+                                         const AgendaSystem* ag, bool night) const {
     std::string text;
     const std::string casa = conflict_house(c.house);
     // {dado} no puede ir ({razón}): encabeza {otro}.
@@ -856,10 +856,11 @@ std::string TextGame::stop_default_lines(const Chase& c, bool you, const World& 
     for (const PersonId id : c.members) {
         if (id != c.leader) names.push_back(unique_name(id));
     }
-    const std::string when = c.heard ? "esta noche" : "al alba";
+    // P1186: a theft heard whose stop comes at dawn (the night passed with «dias»).
+    const std::string when = c.heard ? (night ? "esta noche" : "de noche, en cuanto se oyó") : "al alba";
     if (c.mode == chase_code::kNow) {
         std::string why;
-        const std::string bold = you ? "eres atrevido" : woman ? "es atrevida" : "es atrevido";
+        const std::string bold = you ? (woman ? "eres atrevida" : "eres atrevido") : woman ? "es atrevida" : "es atrevido";
         const std::string own = you ? "la casa robada es la tuya" : "la casa robada es la suya";
         if (character == 1 && his) {
             why = bold + " y " + own;
@@ -869,7 +870,7 @@ std::string TextGame::stop_default_lines(const Chase& c, bool you, const World& 
             why = own;
         }
         text += "  Si no dices nada: " + (you ? std::string("sales") : unique_name(c.leader) + " sale") + " tras ellos " + when +
-                " con " + join(names) + (why.empty() ? "" : ": " + why) + ".\n";
+                (c.heard && !night ? ", con " : " con ") + join(names) + (why.empty() ? "" : ": " + why) + ".\n";
         return text;
     }
     const std::string slot = c.delay >= 2 ? "por la tarde" : "a media mañana";
@@ -1874,6 +1875,10 @@ std::string TextGame::party_dawn_line() const {
             }
             return what + ": sales tras ellos" + (names.empty() ? std::string() : " con " + join(names)) + ".";
         }
+        if (c.mode == chase_code::kGather) {  // Iria (tablón 19-12)
+            return what + ": " + unique_name(c.leader) + " junta gente para salir " + (c.delay >= 2 ? "por la tarde" : "a media mañana") +
+                   "; vas con ellos.";
+        }
         return what + ": sales tras ellos con " + unique_name(c.leader) + ".";
     }
     return {};
@@ -1951,9 +1956,9 @@ void TextGame::show_lead_stop(std::ostream& out) {
     const WarParams& w = neighbours_->war().params;
     const std::string fuera = people(told_speech(neighbours_->neighbours(), c.neighbour));
     out << "\nROBO DE ESTA NOCHE · " << capital(conflict_house(c.house)) << " · " << the_heads(c.heads)
-        << " · se fueron hacia donde viven " << fuera << (c.heard ? " (se oyó: aún se puede salir tras ellos esta noche)" : "")
-        << " · Encabezas tú.\n";
-    out << stop_default_lines(c, true, *s.world, *s.conflicts, s.agenda);
+        << " · se fueron hacia donde viven " << fuera
+        << (!c.heard ? "" : s.night ? " (se oyó: aún se puede salir tras ellos esta noche)" : " (se oyó de noche)") << " · Encabezas tú.\n";
+    out << stop_default_lines(c, true, *s.world, *s.conflicts, s.agenda, s.night);
     const PersonId cure = s.conflicts->healer(*s.world);
     if (cure != kNobody && cure != led_ && c.mode != chase_code::kLeave &&
         s.conflicts->go_block(*s.world, cure) == chase_code::kGoes &&
@@ -1968,7 +1973,7 @@ void TextGame::show_lead_stop(std::ostream& out) {
         o.kind = r.kind;
         o.target = r.target;
         o.params = r.params;
-        out << "  Ya has dicho: " << war_order_words(o) << ".\n";
+        out << "  Ya has dicho «" << war_order_words(o) << "».\n";
     }
     const bool near = neighbours_->neighbours().neighbours[c.neighbour].scale == conflict_scale::kB;
     out << "  perseguir ya | perseguir juntar <n> (de 2 a " << w.party_max << "; salís más tarde) | perseguir dejar\n"
@@ -2014,10 +2019,10 @@ void TextGame::lead_command(const std::string& command, std::span<const std::str
         request.kind = order_kind::kChase;
         if (word == "ya") {
             request.params[0] = chase_code::kNow;
-            said = std::string("Sales tras ellos ") + (c.heard ? "esta noche" : "al alba") + ".";
+            said = std::string("Sales tras ellos ") + (c.heard ? (s.night ? "esta noche" : "de noche, en cuanto se oyó") : "al alba") + ".";
         } else if (word == "dejar") {
             request.params[0] = chase_code::kLeave;
-            said = "No sales tras ellos: " + conflict_house(c.house) + " lo reclamará.";
+            said = "Nadie sale tras ellos: " + conflict_house(c.house) + " lo reclamará.";
         } else if (word == "juntar") {
             request.params[0] = chase_code::kGather;
             if (words.size() >= 2) {
@@ -2049,16 +2054,16 @@ void TextGame::lead_command(const std::string& command, std::span<const std::str
             said = "Si los alcanzáis, iréis a por el ganado aunque haya golpes.";
         } else if (word == "hablar" && near) {
             request.params[0] = chase_code::kTalk;
-            said = "Si los alcanzáis, hablarás con ellos: suelen devolver parte.";
+            said = "Si los alcanzáis, hablarás con ellos: devolverán al menos la mitad, y lo demás se reclamará.";
         } else if (word == "hablar") {
             out << "Con " << people(told_speech(neighbours_->neighbours(), c.neighbour)) << " no se habla: son de lejos.\n";
             return;
         } else if (word == "asustar") {
             request.params[0] = chase_code::kScare;
-            said = "Si los alcanzáis y sois bastantes más, los asustaréis para que suelten el ganado; si no, lo decide tu carácter.";
+            said = "Si los alcanzáis y sois bastantes más, intentaréis asustarlos para que suelten el ganado (pueden plantarse, y entonces habrá golpes); si no sois bastantes más, lo decide tu carácter.";
         } else if (word == "dejar") {
             request.params[0] = chase_code::kLetGo;
-            said = "Si los alcanzáis, os volvéis sin pelear.";
+            said = "Si los alcanzáis, os volveréis sin pelear.";
         } else {
             out << "encuentro pelear | " << (near ? "hablar | " : "") << "asustar | dejar\n";
             return;

@@ -1241,7 +1241,6 @@ Heridos por robo, sin juzgar: «ya» 0,06, «juntar» 0,05. **PR2b no cumple y n
 | PV3 | huella de las 20 partidas sin órdenes: cd08a43321397add, la misma con el núcleo de `main` | cumple |
 
 - **Q10 / CG1** (P1184): `test_text_lead.cpp` guarda en la parada (semillas 42, 9 y 1) y en la noche del robo de Una vida (semilla 9), carga y compara palabra a palabra la parada, el parte del día siguiente y la huella. La línea «Despensa: …» queda fuera, **escrito en la prueba como fallo conocido** hasta que la E2 guarde la memoria de la despensa.
-- **Límite conocido:** si la noche de un robo oído se pasa con `dias`, la parada sale al alba y «Si no dices nada» aún dice «esta noche». Con `seguir` y `dormir` sale de noche, como pide §20.11.10.
 
 ### 20.15 Tras la segunda tanda: PR2b, la parada al alba y la demo de P1100 (Roi, 19-12-2026; provisionales P1185–P1187)
 
@@ -1255,3 +1254,10 @@ Va detrás de §20.14 (Antía, rama `claude/qa-4b-tanda2`). Sin medir nada nuevo
 - `galsim_conflict_criteria --perseguir`: PR2b nuevo, juzgado: de los alcanzados, vueltas sin choque y sin ganado, «ya» ≥ 1,5 × «juntar» (200 × 10). Sin juzgar, por opción: choques por robo perseguido y cabezas recuperadas por robo perseguido. Comentario de cabecera y `.claude/rules/tecnico.md` al día.
 - La parada al alba con las frases del alba también tras `dias` en la noche de un robo oído (redacción de Iria); quitar el «límite conocido» de §20.14 y cubrirlo en `texto_robo_vida` o en `test_text_lead.cpp` (que al alba no salga «esta noche»).
 - La nota de la demo de P1100 con `robo_vida.txt` y la frase de cómo verlo en partida libre.
+
+### 20.16 Cierre de la segunda tanda (Antía, 19-12-2026; rama `claude/qa-4b-tanda2`)
+
+- **PR2b (P1185)**, juzgado a 200 × 10 con `--perseguir`: de los alcanzados, vuelven sin choque y sin ganado 41,1 % con «ya» y 17,1 % con «juntar» (× 2,40, ≥ 1,5: cumple). Por robo perseguido, sin juzgar: choques 0,175 con «ya» y 0,105 con «juntar»; cabezas recuperadas 0,179 y 0,198. «Ya» choca más y recupera menos por robo: no gana en todo, así que no vuelve a Roi.
+- **P1186, decisión provisional de Breogán (productor):** `dias` no para de noche ni vive la copia del día. Si se pasa así la noche de un robo oído, la parada sale al alba y dice lo que cuenta el núcleo, con el texto de Iria: cabecera «(se oyó de noche)», «Si no dices nada: sales tras ellos de noche, en cuanto se oyó, con …» y «Sales tras ellos de noche, en cuanto se oyó.». Prueba en `test_text_lead.cpp`: tras `dias` no sale «esta noche». Con `seguir` y `dormir`, la parada sigue saliendo de noche.
+- **Iria**, con sus cambios de redacción: «hablarás con ellos: devolverán al menos la mitad, y lo demás se reclamará», «Nadie sale tras ellos», «intentaréis asustarlos… (pueden plantarse, y entonces habrá golpes); si no sois bastantes más, lo decide tu carácter», «os volveréis sin pelear», «Ya has dicho «…»», «{encabeza} junta gente para salir …; vas con ellos.» y «eres atrevida».
+- **P1187:** la demo es `robo_vida.txt`.

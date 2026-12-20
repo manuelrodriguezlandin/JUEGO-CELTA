@@ -1589,7 +1589,8 @@ TEST_CASE("QA 1 of 4b (UV1, P1099): Una vida tells her theft and her chase in se
         const std::string out = play(*game, views);
         CHECK(out.find("quien encabeza") == std::string::npos);
         CHECK(out.find("tu casa") != std::string::npos);
-        CHECK(out.find("tras ellos") != std::string::npos);
+        // «sales tras ellos», or «… junta gente para salir …; vas con ellos» (Iria, tablón 19-12).
+        CHECK((out.find("tras ellos") != std::string::npos || out.find("; vas con ellos.") != std::string::npos));
         // Neither a chat nor a hand asked in a slot of the party.
         std::size_t at = 0;
         while ((at = out.find("Haces: perseguir", at)) != std::string::npos) {

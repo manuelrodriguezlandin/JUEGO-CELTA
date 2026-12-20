@@ -8,8 +8,10 @@
 //     PL1 (given roles) and, with --perseguir (P1095, P1181), the thefts
 //     nobody heard chased «siempre ya» and «siempre juntar» from the same
 //     seeds: PR1 «ya» catches >= 1.5 x «juntar»; PR2 «juntar» gets the
-//     cattle back without a clash >= 1.5 x «ya» (of the caught); PR2b the
-//     caught clash more with «ya» than with «juntar»; wounds shown.
+//     cattle back without a clash >= 1.5 x «ya» (of the caught); PR2b
+//     (P1185) the caught come back without a clash and without the cattle
+//     >= 1.5 x more with «ya» than with «juntar»; wounds, clashes and heads
+//     back per chased theft shown.
 //
 // Every seed is played twice from the same founding with the neighbours on:
 // «Tranquilos» all the game and «Atentos» all the game (test hook until order
@@ -1007,7 +1009,9 @@ struct Pr {
     std::int64_t chased = 0;
     std::int64_t caught = 0;
     std::int64_t clean = 0;     // caught and back without a clash (they flee or are scared off, or talk)
-    std::int64_t clashed = 0;   // caught and a clash (PR2b, P1181)
+    std::int64_t clashed = 0;   // caught and a clash (shown)
+    std::int64_t empty = 0;     // caught, back without a clash and without the cattle (PR2b, P1185)
+    std::int64_t heads_back = 0;  // heads back by the chase (shown per chased theft, P1185)
     std::int64_t wounds = 0;    // our wounds of those chases
 };
 
@@ -1047,6 +1051,9 @@ bool play_pr(std::uint64_t seed, std::int32_t years, std::uint8_t mode, Pr& r) {
             if (f.kind == event_kind::kCompensationPaid && f.object == e.object &&
                 static_cast<std::uint8_t>((static_cast<std::uint64_t>(f.value) >> 32) & 0xFF) == conflict_value::kReturned) {
                 back = true;
+                for (std::size_t k = 0; k < food_code::kSpecies; ++k) {
+                    r.heads_back += static_cast<std::int64_t>((static_cast<std::uint64_t>(f.value) >> (8 * k)) & 0xFF);
+                }
             }
             if (f.kind == event_kind::kWound && f.subject != 0 && chase_code::wound_phase_of(f.value) == chase_code::kPhaseWound) {
                 ++r.wounds;
@@ -1054,6 +1061,7 @@ bool play_pr(std::uint64_t seed, std::int32_t years, std::uint8_t mode, Pr& r) {
         }
         r.clean += back && !clash ? 1 : 0;
         r.clashed += clash ? 1 : 0;
+        r.empty += !back && !clash ? 1 : 0;
     }
     return true;
 }
@@ -1088,6 +1096,9 @@ int run_roles_and_chase(std::int64_t seeds, std::int32_t years, bool check, bool
         const double k_gather = pct(gather.clean, gather.caught);
         const double x_now = pct(now.clashed, now.caught);
         const double x_gather = pct(gather.clashed, gather.caught);
+        const double e_now = pct(now.empty, now.caught);
+        const double e_gather = pct(gather.empty, gather.caught);
+        const auto per_chase = [](std::int64_t a, std::int64_t b) { return b > 0 ? static_cast<double>(a) / static_cast<double>(b) : 0.0; };
         std::printf("PR1/PR2 (robos sin aviso, %lld partidas de %d años): «siempre ya» %lld perseguidos, alcanzados %.1f %%, "
                     "sin choque %.1f %% y choque %.1f %% de los alcanzados, %.2f heridos por robo (sin juzgar); "
                     "«siempre juntar» %lld, %.1f %%, %.1f %%, %.1f %%, %.2f\n",
@@ -1099,12 +1110,22 @@ int run_roles_and_chase(std::int64_t seeds, std::int32_t years, bool check, bool
         // P1181: PR2 as a ratio (the same bar as PR1) and PR2b, the cost of
         // chasing at once (more clashes of the caught than gathering).
         const bool pr2 = k_now > 0 && k_gather >= 1.5 * k_now;
-        const bool pr2b = now.caught > 0 && gather.caught > 0 && x_now > x_gather;
+        // P1185: the cost of «ya» is coming back empty-handed (caught, no clash, no cattle).
+        const bool pr2b = e_gather > 0 && e_now >= 1.5 * e_gather;
+        std::printf("PR2b (P1185) de los alcanzados, vuelven sin choque y sin ganado: «ya» %.1f %%, «juntar» %.1f %%\n", e_now, e_gather);
+        std::printf("  por robo perseguido (sin juzgar): choques «ya» %.3f, «juntar» %.3f; cabezas recuperadas «ya» %.3f, «juntar» %.3f\n",
+                    per_chase(now.clashed, now.chased), per_chase(gather.clashed, gather.chased),
+                    per_chase(now.heads_back, now.chased), per_chase(gather.heads_back, gather.chased));
+        if (per_chase(now.heads_back, now.chased) > per_chase(gather.heads_back, gather.chased) &&
+            per_chase(now.clashed, now.chased) < per_chase(gather.clashed, gather.chased)) {
+            std::printf("  AVISO: «ya» recupera más y choca menos por robo que «juntar» (a Roi, P1185)\n");
+        }
         if (check) {
             std::printf("PR1 «ya» alcanza >= 1,5 × «juntar»: %s\n", pr1 ? "cumple" : "NO CUMPLE");
             std::printf("PR2 «juntar» recupera sin choque >= 1,5 × «ya» (× %.2f, P1181): %s\n",
                         k_now > 0 ? k_gather / k_now : 0.0, pr2 ? "cumple" : "NO CUMPLE");
-            std::printf("PR2b choque de los alcanzados, «ya» > «juntar» (P1181): %s\n", pr2b ? "cumple" : "NO CUMPLE");
+            std::printf("PR2b vuelven sin nada, «ya» >= 1,5 × «juntar» (× %.2f, P1185): %s\n",
+                        e_gather > 0 ? e_now / e_gather : 0.0, pr2b ? "cumple" : "NO CUMPLE");
         }
         ok = ok && pr1 && pr2 && pr2b;
     }

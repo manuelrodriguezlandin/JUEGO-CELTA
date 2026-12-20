@@ -133,7 +133,7 @@ TEST_CASE("P1100, CG1: in Una vida the night of a theft heard whose party you le
     const std::string straight = run(*game, decide);
     const std::string loaded = run(*resumed, decide);
     CHECK(loaded == straight);
-    CHECK(straight.find("Si los alcanzáis, hablarás con ellos: suelen devolver parte.") != std::string::npos);
+    CHECK(straight.find("Si los alcanzáis, hablarás con ellos: devolverán al menos la mitad, y lo demás se reclamará.") != std::string::npos);
     CHECK(straight.find("Esta noche los de abajo se han llevado la vaca de tu casa: juntas gente para salir") != std::string::npos);
     CHECK(straight.find("Juntaste gente y salisteis") != std::string::npos);
     CHECK(straight.find("hablaste con ellos") != std::string::npos);
@@ -170,6 +170,23 @@ TEST_CASE("P1100: at dawn after a theft nobody heard, the leader decides; anyone
     const std::string not_mine = run(*other, {"llevar 39", "dias 24", "perseguir ya"});
     CHECK(not_mine.find("encabezas tú") == std::string::npos);
     CHECK(not_mine.find("Eso lo decide Reburrus [7], que encabeza.") != std::string::npos);
+}
+
+TEST_CASE("P1186: a theft heard whose night passed with «dias» stops at dawn, without «esta noche»") {
+    // Seed 9: the theft of 21 March, heard; Veroblius leads. «dias» does not live the night.
+    const text::GameOptions o = lead_options(9, true);
+    std::string error;
+    const std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
+    REQUIRE_MESSAGE(game != nullptr, error);
+    const std::string out = run(*game, {"llevar Veroblius", "dias 5"});
+    CHECK(out.find("(Se corta el tiempo: esta noche se han llevado ganado y encabezas tú.)") != std::string::npos);
+    const std::string stop = from(out, "ROBO DE ESTA NOCHE");
+    REQUIRE_FALSE(stop.empty());
+    CHECK(stop.find("se fueron hacia donde viven los de abajo (se oyó de noche) · Encabezas tú.") != std::string::npos);
+    CHECK(stop.find("Si no dices nada: sales tras ellos de noche, en cuanto se oyó, con ") != std::string::npos);
+    CHECK(stop.find("esta noche") == std::string::npos);
+    const std::string said = run(*game, {"perseguir ya"});
+    CHECK(said.find("Sales tras ellos de noche, en cuanto se oyó.") != std::string::npos);
 }
 
 TEST_CASE("Iria (tablón 19-12): the stance said for tomorrow, and a child in a role") {

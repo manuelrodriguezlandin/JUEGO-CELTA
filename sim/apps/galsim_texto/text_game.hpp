@@ -389,8 +389,9 @@ private:
     std::string go_block_words(PersonId id, std::uint8_t block) const;
     // `w`, `cs`, `ag`: the real world, or the copy of the day lived (the night
     // of a theft heard in Una vida, P1100).
+    // `night`: told the night of the theft (false: at dawn, P1186; El común, true).
     std::string stop_default_lines(const Chase& c, bool you, const World& w, const ConflictSystem& cs,
-                                   const AgendaSystem* ag) const;
+                                   const AgendaSystem* ag, bool night = true) const;
     std::string stop_risk_lines(const Chase& c, const World& world, const ConflictSystem& cs) const;
     bool forced_stop_ = false;  // the report after a «seguir» stopped by a forced «dejar» (P1084)
     // The parte's line of events 57 and 62-66 (empty: nothing, or said elsewhere).
