@@ -90,6 +90,9 @@ constexpr ParamSlot kTalkParameters[] = {
     {"dias_chisme_persona", "dias", &TP::days_gossip_person, nullptr, Fixed::lit(0), Fixed::lit(365)},
     {"herencia_dias_respeto", "dias", &TP::inherit_respect_days, nullptr, Fixed::lit(0), Fixed::lit(60)},
     {"mult_fuera_castro", "factor", nullptr, &TP::mult_out_castro, Fixed::lit(0), Fixed::lit(10)},
+    {"dias_misma_frase_hecho", "dias", &TP::same_phrase_fact_days, nullptr, Fixed::lit(0), Fixed::lit(60)},
+    {"rumor_dias_min", "dias", &TP::rumor_days_min, nullptr, Fixed::lit(0), Fixed::lit(30)},
+    {"rumor_dias_max", "dias", &TP::rumor_days_max, nullptr, Fixed::lit(0), Fixed::lit(30)},
 };
 
 constexpr std::uint64_t kTalkStreamTag = 0x54414C4BULL << 32;  // "TALK"
@@ -265,6 +268,7 @@ TalkLoadResult talk_from_json(const json::Value& document, const AgendaData& age
         if (!seen[p]) return fail("missing parameter " + std::string(kTalkParameters[p].id));
     }
     if (data.params.work_almost < data.params.work_half) return fail("obra_casi must be >= obra_a_medias");
+    if (data.params.rumor_days_max < data.params.rumor_days_min) return fail("rumor_dias_max must be >= rumor_dias_min");
     if (data.params.acorn_good < data.params.acorn_bad) return fail("bellota_buena must be >= bellota_mala");
     if (data.params.harvest_good < data.params.harvest_bad) return fail("cosecha_buena must be >= cosecha_mala");
     // con_haz.
@@ -325,7 +329,12 @@ TalkLoadResult talk_from_json(const json::Value& document, const AgendaData& age
                     {"pista_velada_ocupada", &r.evening_taken_hint, 2}, {"pista_velada_asamblea", &r.evening_assembly_hint, 1},
                     {"alba_en_balde_asamblea", &r.dawn_assembly, 2}, {"muerte_criatura_cuenta_propia", &r.child_death_told_own, 2},
                     {"nacimiento_propio", &r.birth_own, 2},         {"respuesta_misma_casa", &r.same_house_answer, 0},
-                    {"respuesta_robo_vecinos", &r.theft_answers, 2}, {"robo_vecino_replica", &r.theft_replies, 0}};
+                    {"respuesta_robo_vecinos", &r.theft_answers, 2}, {"robo_vecino_replica", &r.theft_replies, 0},
+                    {"respuesta_cerrado", &r.closed_answers, 2},    {"replica_cerrado_como", &r.closed_how_replies, 4},
+                    {"respuesta_no_cerrado", &r.unsettled_answers, 2}, {"replica_no_cerrado", &r.unsettled_replies, 0},
+                    {"respuesta_con_fuera", &r.outside_answers, 2}, {"replica_con_fuera", &r.outside_replies, 0},
+                    {"respuesta_parte", &r.party_answers, 3},       {"replica_parte", &r.party_replies, 0},
+                    {"respuesta_tu_casa", &r.your_house_answers, 2}, {"replica_tu_lado", &r.your_side_replies, 3}};
         for (const auto& m : more) {
             if (!list(m.key, *m.into)) return fail("ritmo: each list must be an array of non-empty strings");
             if (m.size != 0 && !m.into->empty() && m.into->size() != m.size) {

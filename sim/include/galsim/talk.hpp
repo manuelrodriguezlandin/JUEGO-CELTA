@@ -245,6 +245,9 @@ struct TalkParams {
     std::int32_t days_gossip_person = 30;  // P953: the same person and trade, once in these days
     std::int32_t inherit_respect_days = 7;  // P852: 8g from the day after these, counted from the death
     Fixed mult_out_castro = Fixed::lit(1.5);  // P1159: 10h told by who went out of the castro today
+    std::int32_t same_phrase_fact_days = 14;  // P1244 (CT9b): the same phrase of the same fact, not by another before
+    std::int32_t rumor_days_min = 1;          // P1255: a dispute of others starts to be told these days later, at least
+    std::int32_t rumor_days_max = 5;          // ... and at most (uniform, TALK, a pure function of the seed and the fact)
 };
 
 // The words of the rhythm of Una vida (conversacion.md §12.9, P949-P952; Iria's
@@ -304,6 +307,17 @@ struct TalkRhythm {
     // M2b (§12.20, P1239): 10h, a theft between neighbours, has its own two answers (Roi) and replies (Iria).
     std::vector<std::string> theft_answers;          // fixed 2: 1 «¿Y si vienen a por lo nuestro?», 2 «Allá ellos.» (default)
     std::vector<std::string> theft_replies;          // the reply to the 1 (drawn with TALK, never the last one again)
+    // P1242 (§12.21): topic 10 by case (LifeSystem::dispute_case); the last answer of each is the default.
+    std::vector<std::string> closed_answers;         // A, 10b, fixed 2: «¿Y cómo quedó la cosa?», «Mejor así.»
+    std::vector<std::string> closed_how_replies;     // A, 10b, fixed 4: by how it closed (compensation, agreement, oath, other)
+    std::vector<std::string> unsettled_answers;      // A, 10c, fixed 2: «Eso no está cerrado.», «Mejor dejarlo estar.»
+    std::vector<std::string> unsettled_replies;      // A, 10c: drawn
+    std::vector<std::string> outside_answers;        // B, fixed 2: «¿Y qué van a hacer {fuera}?», «Ya se calmarán.»
+    std::vector<std::string> outside_replies;        // B: drawn
+    std::vector<std::string> party_answers;          // C, fixed 3: the question, «A ver si se arregla pronto.» (+1), «No me meto.»
+    std::vector<std::string> party_replies;          // C: drawn
+    std::vector<std::string> your_house_answers;     // D, fixed 2: «¿Y tú de parte de quién estás?», «Ya lo arreglaremos nosotros.»
+    std::vector<std::string> your_side_replies;      // D, fixed 3: by the side (none, your house, the other)
 };
 
 struct TalkData {

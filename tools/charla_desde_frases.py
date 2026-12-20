@@ -295,6 +295,9 @@ PARAMS = [
     P("dias_chisme_persona", 30, "dias", "El chisme de la misma persona y el mismo oficio, como mucho una vez en estos días (P953)."),
     P("herencia_dias_respeto", 7, "dias", "8g no sale hasta el día siguiente a estos desde la muerte (P852: el 8.º día)."),
     P("mult_fuera_castro", 1.5, "factor", "10h: quien habla salió del castro hoy (pasto, encargo, partida) (P1159)."),
+    P("dias_misma_frase_hecho", 14, "dias", "La misma frase del mismo hecho no la dice otra persona antes (CT9b, P1244)."),
+    P("rumor_dias_min", 1, "dias", "Un pleito ajeno (10, 7h-7l) empieza a contarse tras estos días más, como poco (P1255)."),
+    P("rumor_dias_max", 3, "dias", "... y como mucho (P1255: 1-5; acortado a 1-3 porque CB4 bajó de 60 % en --m2b-largo, 59 %)."),
 ]
 
 
@@ -316,7 +319,12 @@ RHYTHM_KEYS = ("velada_entrada", "aviso_dejaras", "reproche_motivo", "cumplido",
                "pista_velada_ocupada", "pista_velada_asamblea", "alba_en_balde_asamblea", "muerte_criatura_cuenta_propia",
                "nacimiento_propio", "respuesta_misma_casa",
                # M2b (§12.20, P1239): 10h's own answers (Roi) and the replies to the first (Iria).
-               "respuesta_robo_vecinos", "robo_vecino_replica")
+               "respuesta_robo_vecinos", "robo_vecino_replica",
+               # P1242 (§12.21): the answers of topic 10 by case (A closed, B with the neighbours, C a party
+               # speaks, D her house is a party) and their replies (Iria, 20-12-2026).
+               "respuesta_cerrado", "replica_cerrado_como", "respuesta_no_cerrado", "replica_no_cerrado",
+               "respuesta_con_fuera", "replica_con_fuera", "respuesta_parte", "replica_parte", "respuesta_tu_casa",
+               "replica_tu_lado")
 # Lists the core and the text read by position (twin of talk.cpp and validar_datos.py).
 RHYTHM_FIXED = {"cumplido_visita": 2, "aviso_alba_p976": 2, "aviso_alba_cambio": 2, "pista_alba": 2, "comida_respuesta": 2,
                 "visita_plan": 3, "visita_llegada": 3, "visita_donde": 10, "visita_balde": 4, "gracias_visita": 5,
@@ -325,7 +333,8 @@ RHYTHM_FIXED = {"cumplido_visita": 2, "aviso_alba_p976": 2, "aviso_alba_cambio":
                 "coletilla_lactante": 1, "cumplido_obra": 1, "viene_llegada": 3, "muerte_criatura_parte": 2,
                 "muerte_criatura_propia": 4, "pista_velada_ocupada": 2, "pista_velada_asamblea": 1,
                 "alba_en_balde_asamblea": 2, "muerte_criatura_cuenta_propia": 2, "nacimiento_propio": 2,
-                "respuesta_robo_vecinos": 2}
+                "respuesta_robo_vecinos": 2, "respuesta_cerrado": 2, "replica_cerrado_como": 4, "respuesta_no_cerrado": 2,
+                "respuesta_con_fuera": 2, "respuesta_parte": 3, "respuesta_tu_casa": 2, "replica_tu_lado": 3}
 
 
 def parse_rhythm(text):

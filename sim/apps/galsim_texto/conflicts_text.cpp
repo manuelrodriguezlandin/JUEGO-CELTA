@@ -2501,6 +2501,21 @@ bool TextGame::night_by_chat(const Event& e) {
     }
 }
 
+// QA of M2b (M5): the two sides of a dispute in `sabes` («los de Vecius», «los de la otra ladera»);
+// empty if the conflict is not known.
+std::pair<std::string, std::string> TextGame::dispute_sides_words(std::uint32_t id) const {
+    const Conflict* c = conflicts_ != nullptr && id != 0 ? conflicts_->get(id) : nullptr;
+    if (c == nullptr) return {};
+    const auto los_de = [&](PersonId member) {
+        const PersonId head = member != kNobody ? house_head(member) : kNobody;
+        return "los de " + unique_name(head != kNobody ? head : member);
+    };
+    if (c->scale == conflict_scale::kA) return {los_de(c->house), los_de(c->accused)};
+    const NeighbourData* nd = neighbours_ != nullptr ? &neighbours_->neighbours() : nullptr;
+    const std::string them = nd != nullptr && c->neighbour < nd->neighbours.size() ? people(nd->neighbours[c->neighbour].speech) : std::string("los de fuera");
+    return {los_de(c->house), them};
+}
+
 std::string TextGame::m2b_fill(const LifeSystem::TalkLine& line, std::string text) const {
     const World& w = copy_ != nullptr ? *copy_ : world_;
     const LifeSystem::TalkFact& f = line.fact;
@@ -2509,9 +2524,10 @@ std::string TextGame::m2b_fill(const LifeSystem::TalkLine& line, std::string tex
     const PersonId mine = house_of(me);
     const PersonId speakers = house_of(line.who);
     const auto same = [&](PersonId a, PersonId b) { return a != kNobody && b != kNobody && house_of(a) != kNobody && house_of(a) == house_of(b); };
+    // QA of M2b (M4): nobody says a number aloud: a name, with whose it is when two share it (said_name).
     const auto los_de = [&](PersonId house) {
         const PersonId head = house_head(house);
-        return "los de " + unique_name(head != kNobody ? head : house);
+        return "los de " + said_name(head != kNobody ? head : house);
     };
     const NeighbourData* nd = neighbours_ != nullptr ? &neighbours_->neighbours() : nullptr;
     const auto fuera = [&](std::uint8_t n) {
@@ -2527,8 +2543,8 @@ std::string TextGame::m2b_fill(const LifeSystem::TalkLine& line, std::string tex
         const bool face = same(f.other, me);
         put(text, "{los_de_ofendida}", los_de(f.house));
         put(text, "{los_de}", face ? "los de tu casa" : los_de(f.other));
-        put(text, "{casa}", face ? "tu casa" : "la casa de " + unique_name(house_head(f.other) != kNobody ? house_head(f.other) : f.other));
-        const std::string who = f.about != kNobody ? unique_name(f.about) : std::string("alguien");
+        put(text, "{casa}", face ? "tu casa" : "la casa de " + said_name(house_head(f.other) != kNobody ? house_head(f.other) : f.other));
+        const std::string who = f.about != kNobody ? said_name(f.about) : std::string("alguien");
         put(text, "{pastor}", who);
         put(text, "{muerto}", who);
         put(text, "{persona}", who);
@@ -2541,7 +2557,7 @@ std::string TextGame::m2b_fill(const LifeSystem::TalkLine& line, std::string tex
         return text;
     }
     if (src == talk_source::kHerdHeir) {
-        put(text, "{muerto}", f.about != kNobody ? unique_name(f.about) : std::string("el difunto"));
+        put(text, "{muerto}", f.about != kNobody ? said_name(f.about) : std::string("el difunto"));
         return text;  // {los_de}, {casa}: the house that takes it (talk_fill)
     }
     if (src == talk_source::kSlaughter) {
@@ -2563,7 +2579,7 @@ std::string TextGame::m2b_fill(const LifeSystem::TalkLine& line, std::string tex
         put(text, "{fuera}", fuera(static_cast<std::uint8_t>(f.value & 0xFF)));
         return text;
     }
-    if (src == talk_source::kUnion && (f.value & 0x100) != 0 && life_ != nullptr && life_->data().talk) {
+    if (src == talk_source::kUnion && phrase_fill_ && (f.value & 0x100) != 0 && life_ != nullptr && life_->data().talk) {
         // P1155: the coletilla con_dote (1-3 taken out, 4 brought in), concord with who takes it.
         const std::vector<std::string>& tags = life_->data().talk->rhythm.dowry_tag;
         const PersonId carrier = (f.value & 0x400) != 0 ? f.other : f.about;
@@ -2618,7 +2634,7 @@ std::string TextGame::m2b_fill(const LifeSystem::TalkLine& line, std::string tex
         case conflict_code::kCauseWork: why = "por los días de trabajo"; break;
         case conflict_code::kCauseInsults: why = "por lo que pasó en " + (c != nullptr ? feast_name(c->site) : std::string("la fiesta")); break;
         case conflict_code::kCauseInheritance:
-            why = c != nullptr && c->who != kNobody ? "por el ganado de " + unique_name(c->who) : std::string("por el ganado del difunto");
+            why = c != nullptr && c->who != kNobody ? "por el ganado de " + said_name(c->who) : std::string("por el ganado del difunto");
             break;
         case conflict_code::kCauseTrespass: why = "por la leña"; break;
         case conflict_code::kCauseFire: why = "por el fuego que se escapó de la quema"; break;
@@ -2626,7 +2642,7 @@ std::string TextGame::m2b_fill(const LifeSystem::TalkLine& line, std::string tex
     }
     put(text, "{por_que}", why);
     put(text, "{sitio}", c != nullptr ? site(c->site) : std::string("el sitio"));
-    put(text, "{muerto}", c != nullptr && c->who != kNobody ? unique_name(c->who) : std::string("el difunto"));
+    put(text, "{muerto}", c != nullptr && c->who != kNobody ? said_name(c->who) : std::string("el difunto"));
     put(text, "{los_de2}", who_words(f.other));
     put(text, "{los_de}", f.house != kNobody ? who_words(f.house) : std::string("los de fuera"));
     if (text.find("{lado}") != std::string::npos && life_ != nullptr) {

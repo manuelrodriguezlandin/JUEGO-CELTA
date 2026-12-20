@@ -468,6 +468,10 @@ std::string TextGame::talk_answer_words(const LifeSystem::TalkLine& line, std::s
     if (line.topic == talk_topic::kDispute && talk.templates[line.tmpl].id == "robo_vecinos" && talk.rhythm.theft_answers.size() == 2) {
         return answer < 2 ? talk.rhythm.theft_answers[answer] : std::string();
     }
+    // P1242 (§12.21): the rest of topic 10 by its case (LifeSystem::dispute_case); E, the topic's three.
+    if (const std::vector<std::string>* list = dispute_answer_list(line); list != nullptr) {
+        return answer < list->size() ? talk_fill(line, (*list)[answer]) : std::string();
+    }
     std::size_t pick = 0;
     const auto holds = [&](std::string_view c) { return life->talk_holds(w, talk_condition_code(c), line); };
     // P951: an offer to her own house is not a promise («Mañana os ayudo» would say one).
@@ -654,6 +658,44 @@ std::vector<std::string> TextGame::dawn_lines() const {
     return lines;
 }
 
+// P1242: the answers of a chat of topic 10 by its case (A-D), or nullptr (E, 10h, another topic, or
+// the words not in charla.json: then the topic's three).
+const std::vector<std::string>* TextGame::dispute_answer_list(const LifeSystem::TalkLine& line) const {
+    const LifeSystem* life = copy_systems_.life;
+    if (life == nullptr || !life->data().talk || line.topic != talk_topic::kDispute) return nullptr;
+    const World& w = copy_ != nullptr ? *copy_ : world_;
+    const std::uint8_t c = life->dispute_case(w, line);
+    const TalkData& talk = *life->data().talk;
+    const TalkRhythm& r = talk.rhythm;
+    const std::vector<std::string>* list = nullptr;
+    switch (c) {
+        case dispute_case::kClosed: list = talk.templates[line.tmpl].id == "pleito_arreglado" ? &r.closed_answers : &r.unsettled_answers; break;
+        case dispute_case::kOutside: list = &r.outside_answers; break;
+        case dispute_case::kParty: list = &r.party_answers; break;
+        case dispute_case::kYourHouse: list = &r.your_house_answers; break;
+        default: return nullptr;
+    }
+    return list->size() == LifeSystem::dispute_answers(c) ? list : nullptr;
+}
+
+// P1239, P1242: a reply drawn with the TALK stream, never the one said last of the same list (the
+// same chat always gets the same reply). `which`: the list's memory (not saved).
+const std::string& TextGame::drawn_reply(std::size_t which, const std::vector<std::string>& replies, const LifeSystem::TalkLine& line,
+                                         const World& w) const {
+    TheftReply& last = drawn_reply_[which];
+    const std::int64_t day = w.days_elapsed();
+    if (last.day != day || last.who != line.who) {
+        constexpr std::uint64_t kTheftReplyPurpose = 12;  // TALK purposes 0-4, 8, 11 and 13 are the core's
+        Rng rng = w.stream(talk_stream_key(kTheftReplyPurpose + which * 0x100U, line.who, day));
+        const auto n = static_cast<std::int64_t>(replies.size());
+        const bool avoid = last.index < replies.size() && n > 1;
+        auto pick = static_cast<std::size_t>(rng.uniform_int(0, avoid ? n - 2 : n - 1));
+        if (avoid && pick >= last.index) ++pick;
+        last = {day, line.who, pick};
+    }
+    return replies[std::min(last.index, replies.size() - 1)];
+}
+
 // The reply to an answer, if it has one (the first whose condition holds).
 std::string TextGame::talk_reply(const LifeSystem::TalkLine& line, std::size_t answer) const {
     const LifeSystem* life = copy_systems_.life;
@@ -662,21 +704,37 @@ std::string TextGame::talk_reply(const LifeSystem::TalkLine& line, std::size_t a
     const World& w = copy_ != nullptr ? *copy_ : world_;
     // P1239 (Iria, 20-12-2026): the reply to «¿Y si vienen a por lo nuestro?», drawn with the TALK
     // stream and never the one said last (the same chat always gets the same reply); «Allá ellos.», none.
-    if (const TalkData& talk = *life->data().talk; line.topic == talk_topic::kDispute && talk.templates[line.tmpl].id == "robo_vecinos" &&
-                                                   talk.rhythm.theft_answers.size() == 2) {
+    const TalkData& talk = *life->data().talk;
+    if (line.topic == talk_topic::kDispute && talk.templates[line.tmpl].id == "robo_vecinos" && talk.rhythm.theft_answers.size() == 2) {
         const std::vector<std::string>& replies = talk.rhythm.theft_replies;
         if (answer != 0 || replies.empty()) return {};
-        const std::int64_t day = w.days_elapsed();
-        if (theft_reply_.day != day || theft_reply_.who != line.who) {
-            constexpr std::uint64_t kTheftReplyPurpose = 12;  // TALK purposes 0-4, 8 and 11 are the core's
-            Rng rng = w.stream(talk_stream_key(kTheftReplyPurpose, line.who, day));
-            const auto n = static_cast<std::int64_t>(replies.size());
-            const bool avoid = theft_reply_.index < replies.size() && n > 1;
-            auto pick = static_cast<std::size_t>(rng.uniform_int(0, avoid ? n - 2 : n - 1));
-            if (avoid && pick >= theft_reply_.index) ++pick;
-            theft_reply_ = {day, line.who, pick};
+        return drawn_reply(0, replies, line, w);
+    }
+    // P1242 (Iria, 20-12-2026): the replies of the cases A-D, only to the question (the 1). A of 10b,
+    // by how it closed; D, by the side of the speaker's house; the rest drawn.
+    if (dispute_answer_list(line) != nullptr) {
+        if (answer != 0) return {};
+        const TalkRhythm& r = talk.rhythm;
+        const std::uint8_t c = life->dispute_case(w, line);
+        const bool settled = talk.templates[line.tmpl].id == "pleito_arreglado";
+        if (c == dispute_case::kClosed && settled && r.closed_how_replies.size() == 4) {
+            const std::uint8_t out = conflict_value::outcome_of(line.fact.value);
+            const auto cause = static_cast<std::uint8_t>((static_cast<std::uint64_t>(line.fact.value) >> 32) & 0xFF);
+            const std::size_t how = out == conflict_code::kCompensation && cause != conflict_code::kCauseBorders ? 0
+                                    : out == conflict_code::kAgreement                                         ? 1
+                                    : out == conflict_code::kOath                                              ? 2
+                                                                                                               : 3;
+            return talk_fill(line, r.closed_how_replies[how]);
         }
-        return replies[theft_reply_.index];
+        if (c == dispute_case::kYourHouse && r.your_side_replies.size() == 3) {
+            const PersonId side = life->side_of(w, line.who, line.fact);
+            const std::size_t k = side == kNobody ? 0 : (led_ != kNobody && house_head(side) == house_head(led_)) ? 1 : 2;
+            return talk_fill(line, r.your_side_replies[k]);
+        }
+        const std::vector<std::string>& drawn = c == dispute_case::kClosed ? r.unsettled_replies : c == dispute_case::kOutside ? r.outside_replies
+                                                                                                                              : r.party_replies;
+        if (drawn.empty() || c == dispute_case::kYourHouse || (c == dispute_case::kClosed && settled)) return {};
+        return talk_fill(line, drawn_reply(c == dispute_case::kClosed ? 1 : c == dispute_case::kOutside ? 2 : 3, drawn, line, w));
     }
     // Q2-3: «¿Y nosotros? ¿Llegaremos…?» to her own house has its own replies, listed after the
     // others in the bank: then the last one that holds.
@@ -817,7 +875,11 @@ std::string TextGame::talk_words(const LifeSystem::TalkLine& line, std::size_t n
             replace_all(phrase, "{un niño|una niña}", baby.sex == Sex::Female ? "una niña" : "un niño");
         }
     }
+    // P1257 (Iria, 20-12-2026): the coletilla of the dowry goes once, behind the news of the union (never
+    // on the answers nor the replies).
+    phrase_fill_ = true;
     std::string said = talk_fill(line, phrase);
+    phrase_fill_ = false;
     // P949: the evening's news, as heard («Se dice por el castro que… …»); «la fuente» only
     // if who tells it went for water and wood today.
     if (line.evening && line.grade == 2 && !rhythm.evening_intro.empty()) {
@@ -898,6 +960,26 @@ std::string TextGame::talk_words(const LifeSystem::TalkLine& line, std::size_t n
                    format_date_es(date_from_days(w.config().start_year, line.fact.day));
             if (line.fact.source == talk_source::kDisputeOpen || line.fact.source == talk_source::kDisputeClosed) {
                 out += " (conflicto " + std::to_string(conflict_value::id_of(line.fact.value)) + ")";
+            }
+            // QA of M2b (M6): the houses of a complaint or a dispute (the head of each, its number).
+            if (line.fact.source == talk_source::kWhatHappened || LifeSystem::is_dispute_source(line.fact.source)) {
+                const auto house = [&](PersonId member) {
+                    const PersonId head = member != kNobody ? house_head(member) : kNobody;
+                    return head != kNobody ? "casa de " + plain_name(head) + " [" + std::to_string(head) + "]" : std::string("de fuera");
+                };
+                out += ", entre " + house(line.fact.house) + " y " + house(line.fact.other);
+            }
+            // P1255: the days the rumour waited for who tells it.
+            if (const LifeSystem* lsys = copy_systems_.life; lsys != nullptr) {
+                if (const std::int64_t wait = lsys->rumor_wait(w, line.fact, line.who); wait > 0) {
+                    out += ", rumor: " + std::to_string(wait) + (wait == 1 ? " día" : " días") + " de espera";
+                }
+            }
+        }
+        // P1242-P1243: the case of the answers of topic 10 (the same function as the answers).
+        if (const LifeSystem* lsys = copy_systems_.life; lsys != nullptr) {
+            if (const std::uint8_t dc = lsys->dispute_case(w, line); dc != dispute_case::kNone) {
+                out += ", caso " + std::string(1, dispute_case::kLetter[dc]);
             }
         }
         out += "]";
@@ -1037,6 +1119,24 @@ void TextGame::show_known(std::ostream& out) const {
     if (life->known().empty()) out << "  (nada todavía)\n";
     // P1174: one entry per fact as it is said (the most recent, if she heard it several times).
     std::vector<std::pair<std::string, std::string>> lines;  // (what, rest of the line)
+    // QA of M2b (M5): the dispute of what she knows, by its key (the conflicts are few).
+    const auto conflict_of = [&](std::uint64_t key) -> std::uint32_t {
+        if (conflicts_ == nullptr) return 0;
+        for (const Conflict& c : conflicts_->conflicts()) {
+            for (const std::uint8_t src : {talk_source::kDisputeOpen, talk_source::kDisputeClosed, talk_source::kSetAside}) {
+                if (LifeSystem::dispute_key(src, c.id) == key) return c.id;
+            }
+        }
+        return 0;
+    };
+    // The two sides named: «que los de Vecius y los de Veroblius andan a malas».
+    static constexpr std::pair<std::string_view, std::string_view> kTwo[] = {
+        {"pleito_abierto", "que {a} y {b} andan a malas"},
+        {"pleito_arreglado", "que {a} y {b} lo han arreglado"},
+        {"pleito_sin_arreglo", "que lo de {a} y {b} ha quedado sin arreglar"},
+        {"pleito_a_golpes", "que {a} y {b} llegaron a las manos"},
+    };
+    std::vector<std::uint32_t> known_conflicts;  // whose side may be shown
     for (const LifeSystem::Known& k : life->known()) {
         if (k.tmpl >= talk.templates.size()) continue;
         const TalkTemplate& t = talk.templates[k.tmpl];
@@ -1045,6 +1145,21 @@ void TextGame::show_known(std::ostream& out) const {
             if (t.id == id) what = std::string(words);
         for (const auto& [id, words] : kNobodys)
             if (t.id == id) what = std::string(words);
+        if (const std::uint32_t id = t.topic == talk_topic::kDispute || t.id == "ganado_en_sembrado" || t.id == "lindes" ||
+                                             t.id == "rina_fiesta" || t.id == "herencia_reclamada" || t.id == "lena_de_mas"
+                                         ? conflict_of(k.key)
+                                         : 0;
+            id != 0) {
+            known_conflicts.push_back(id);
+            if (const auto [a, b] = dispute_sides_words(id); !a.empty()) {
+                for (const auto& [tid, words] : kTwo) {
+                    if (t.id != tid) continue;
+                    what = std::string(words);
+                    replace_all(what, "{a}", a);
+                    replace_all(what, "{b}", b);
+                }
+            }
+        }
         const PersonId head = k.about != kNobody ? house_head(k.about) : kNobody;
         replace_all(what, "{p}", k.about != kNobody ? plain_name(k.about) : std::string("alguien"));
         replace_all(what, "{c}", head != kNobody ? "los de " + plain_name(head) : std::string("una casa"));
@@ -1056,19 +1171,26 @@ void TextGame::show_known(std::ostream& out) const {
         lines.emplace_back(what, rest);
     }
     for (const auto& [what, rest] : lines) out << "  - " << upper_first(what) << "; " << rest << "\n";
-    // P1156: the side of each house she asked about (topic 10, answer 1).
+    // P1156: the side of each house she asked about (topic 10, answer 1). QA of M2b (M5): of which
+    // dispute, naming both sides, and only while she knows that dispute (none repeated).
+    std::vector<std::string> side_lines;
     for (const LifeSystem::Side& x : life->sides()) {
+        if (std::find(known_conflicts.begin(), known_conflicts.end(), x.conflict) == known_conflicts.end()) continue;
+        const auto [a, b] = dispute_sides_words(x.conflict);
         const PersonId head = house_head(x.house);
-        const std::string them = "Los de " + (head != kNobody ? plain_name(head) : std::string("una casa"));
+        const std::string them = "los de " + (head != kNobody ? unique_name(head) : std::string("una casa"));
         const PersonId side_head = x.side != kNobody ? house_head(x.side) : kNobody;
+        std::string line = a.empty() ? std::string("Lo de dos casas: ") : "Lo de " + a + " y " + b + ": ";
         if (x.side == kNobody) {
-            out << "  - " << them << " no están con ninguna de las dos casas\n";
+            line += them + (a.empty() ? std::string(" no están con ninguna") : " no están ni con " + a + " ni con " + b);
         } else if (side_head != kNobody && side_head == head) {
-            out << "  - " << them << " son parte: están con los suyos\n";
+            line += them + " son parte: están con los suyos";
         } else {
-            out << "  - " << them << " están con los de " << (side_head != kNobody ? plain_name(side_head) : std::string("otra casa")) << "\n";
+            line += them + " están con los de " + (side_head != kNobody ? unique_name(side_head) : std::string("otra casa"));
         }
+        if (std::find(side_lines.begin(), side_lines.end(), line) == side_lines.end()) side_lines.push_back(line);
     }
+    for (const std::string& line : side_lines) out << "  - " << line << "\n";
     out << "Lo que has prometido:\n";
     // Q2-1: the copy has lived today and closed today's promises; those of today whose slot
     // has not ended yet come from the world before today (life_), the rest from the copy.

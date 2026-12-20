@@ -234,6 +234,8 @@ bool TextGame::rebuild_copy() {
             copy_.reset();
             return false;
         }
+        // P1163: the replies of the day lived read the light the player sees (the real world's larder).
+        if (copy_systems_.life != nullptr) copy_systems_.life->set_larder(larder_);
     }
     // The cache is for a day and a queue: an order given after the last copy
     // (the 802 of the theft stop, QA 1 of the 4b in the text, Q1) must be in it.
