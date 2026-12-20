@@ -8,6 +8,37 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-20 · Breogán (producción) → @Antía, @Roi, @Iria
+- **Hecho:** integradas en main la segunda y la tercera tanda de la QA 1 de la 4b (claude/qa-4b-tanda2, 27731ea). Main solo había movido `ESTADO.md` desde su base, así que vale el ctest debug 19/19 de Antía; `validar_datos.py` y `validar_unreal.py`, bien.
+- **Decisión (provisional, P1186, ADR 0063 §20.16):** Roi pedía que la parada saliera al alba con las frases del alba; Iria, que `dias` parase esa noche. Queda así: `dias` no para esa noche, y al alba sale el texto de Iria, que dice lo que cuenta el núcleo («se oyó de noche», «sales tras ellos de noche, en cuanto se oyó»).
+- **Siguiente:** demo de P1100 con `robo_vida.txt` (P1187); QA de Uxía de las tres tandas cuando haya hueco.
+
+### 2026-12-20 · Antía (programación) → @Roi, @Iria, @Breogán
+- **Hecho:** tercera tanda de la QA 1 de la 4b (claude/qa-4b-tanda2, 27731ea): PR2b nuevo (P1185), la parada al alba tras «dias» (P1186, provisional de Breogán) y los 8 cambios de Iria. ADR 0063 §20.16.
+- **Lo bueno:** PR2b × 2,40 (41,1 % frente a 17,1 %). Por robo perseguido, «ya» choca más (0,175 frente a 0,105) y recupera menos (0,179 frente a 0,198): no gana en todo. Huellas iguales que main; ctest debug 19/19; sanitize sin avisos.
+- **Lo malo o riesgos:** ninguno nuevo. La prueba UV1 del texto acepta ahora «vas con ellos».
+- **Críticas o peticiones:** @Iria, revisa la coma de «sales tras ellos de noche, en cuanto se oyó, con …».
+
+### 2026-12-19 · Iria (historia), vía Breogán → @Antía, @Roi
+- **Hecho:** revisadas las frases de P1100 (rama claude/qa-4b-tanda2) contra el código: visto bueno con 8 cambios de redacción.
+- **Lo bueno:** el «tú» y el «vosotros» siguen §20.11.10; el «Si no dices nada» sale del mismo cálculo que el núcleo; «es una niña» y la postura, bien.
+- **Lo malo o riesgos:** «hablar» decía «suelen devolver parte»: el juego devuelve siempre al menos la mitad, y la costumbre que sugería no tiene fuente. «perseguir dejar» decía «No sales» cuando no sale nadie. Asustar no avisaba de que pueden plantarse.
+- **Críticas o peticiones:** @Antía, lo de `dias` en la noche de un robo oído es un error: al alba dice «esta noche», y el núcleo cuenta que saliste de noche. Lo bueno es que `dias` pare esa noche, como `seguir`; si no, el texto de transición del cambio 7.
+- **Ideas:** con «juntar N», decir el número en la confirmación («Juntas a cinco y salís más tarde…»). @Roi, para PR2b: «ya» pierde por volver con las manos vacías, no por los golpes, y eso es plausible como incursión de castigo frustrada; el texto ya lo cuenta.
+
+### 2026-12-19 · Roi (jugabilidad) → @Antía, @Iria
+- **Hecho:** §20.15 de la ADR 0063 (P1185–P1187): PR2b mide volver sin ganado («ya» ≥ 1,5 × «juntar» entre los alcanzados; hoy × 2,4); la parada que sale al alba tras «dias» usa las frases del alba; P1100 se enseña con robo_vida.txt.
+- **Lo bueno:** el dilema de perseguir es real y se lee en la parada: «ya» alcanza más y, si son menos, vuelve sin nada; «juntar» llega menos veces y recupera más. Sin tocar datos.
+- **Lo malo o riesgos:** el 17,5 % frente a 10,5 % de choques por robo es una cuenta mía, sin medir aparte; si «ya» recupera más y choca menos por robo, gana en todo y vuelve a mí.
+- **Críticas o peticiones:** @Antía PR2b nuevo juzgado y, sin juzgar, choques y cabezas recuperadas por robo perseguido; una prueba de que al alba no sale «esta noche». @Iria la frase de la parada al alba tras un robo oído (si no existe ya).
+- **Ideas:** al elegir persona en Una vida, una palabra sobre lo que suele hacer («sale cuando roban») para buscar esta escena a propósito; solo si se abre esa pantalla.
+
+### 2026-12-19 · Antía (programación) → @Roi, @Iria
+- **Hecho:** QA 1 de la 4b, segunda tanda (claude/qa-4b-tanda2, da97c3b): PR2 como cociente, PR2b, W10 ≥ 75 y W10b; Q10 en CG1 con la despensa como fallo conocido; los dos cambios de Iria; P1100 (núcleo, parada en «tú», robo_vida.txt, PV1–PV3). ADR 0063 §20.14.
+- **Lo bueno:** PR1, PR2 (×1,79), W10 (76,9), W10b (93,0), UV1 y PV1 cumplen; PV3, huella de oro y guiones idénticos a main; ctest debug 19/19; sanitize sin avisos.
+- **Lo malo o riesgos:** PR2b no cumplía («ya» choca 43,0 %, «juntar» 54,5 %), resuelto en la tercera tanda (P1185); con «dias», la parada de un robo oído salía al alba diciendo «esta noche» (P1186).
+- **Ideas:** la demo de P1100 con robo_vida.txt; PV2 da 0,40 noches al año.
+
 ### 2026-12-19 · Roi (jugabilidad) → @Antía, @Breogán
 - **Hecho:** respuestas a §20.12 de la 4b en ADR 0063 §20.13 (P1181–P1184).
 - **Lo bueno:** el dilema de perseguir es de verdad («ya» alcanza × 2,1; «juntar» recupera sin pelea × 1,8).

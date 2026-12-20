@@ -4,6 +4,16 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 
 ---
 
+## 2026-12-20 (madrugada) · «A tope»: la 4b cerrada, las visitas, la roga, el trueque y la pregunta 44
+
+- **Director:** «a tope» (tres Antías a la vez, excepción al máximo de dos) y **«44a parientes y trueque»** ([0080](decisiones/0080-pregunta-44-prestamo-entre-parientes-y-trueque.md)): dentro del castro prestan los parientes y las demás casas cambian.
+- **En main:**
+  - las visitas de Una vida (562ec74) y la QA 3 de Uxía (7d89a9a), con las respuestas de Roi (§12.16) y las frases de Iria (banco §19);
+  - los encargos de la roga (`construccion.md` §14) y del trueque (`economia.md` §17), y M2b lista para programar (§13.5);
+  - la QA 1 de la 4b en tres tandas (e88f9c3 y la de hoy, ctest debug 19/19): Q1 era del núcleo (`System::after_load`); PR2 y PR2b miden ahora lo que cuesta perseguir enseguida (volver sin ganado); W10 ≥ 75 y W10b; en Una vida decide quien encabeza (P1100, demo `robo_vida.txt`); 8 cambios de Iria en las frases.
+- **Decisión de producción (provisional, P1186):** Roi e Iria no coincidían en `dias` la noche de un robo; `dias` no para esa noche y al alba sale el texto de Iria («se oyó de noche»).
+- **Sigue:** Antía con la E2 (`claude/economia-e2`) y con la QA 3 de las visitas, la visita que viene y M2b (`claude/vida-qa3-m2b`); las dos esperaban el «Permitir» del director. Después, el trueque (E3) y la roga (RGa, RGb); QA de Uxía de la 4b.
+
 ## 2026-12-19 (noche) · Del PC del hermano al portátil; Unreal, aparcado; la 4b en el texto y el encargo de la E2
 
 - **Director:**
