@@ -918,6 +918,32 @@ Las cuatro son de detalle y provisionales (0020 §2); ninguna cambia el rumbo ni
 | Habas (informe, P1197) | Las habas no desaparecen | Corta | Parte de las habas en la comida el 1-III, el 1-VI y el 1-IX; se espera > 0 en las tres |
 
 **Si no cumple:** E-M17 anchura aún > 60 % → `prevision_miradas_peso` [0,3, 0,3, 0,3] (lo que se sabe al segar, 0,1); si la cobertura baja del 75 %, la previsión no está usando la misma función que la siega (§16.9). E-M23 > 1 % → informar de qué casas tiran leche (si son casas que no racionan, es leche de verdad sobrante y se acepta hasta el 3 %, con el dato a mí). C3a por debajo de +30 % con P1196 → se para y me lo pasáis.
+### 16.16 Respuesta de Roi a la QA de la E2 (20-12-2026; docs/qa/qa-e2-economia.md; P1200–P1206)
+
+Todo es de detalle y provisional (0020 §2); nada cambia el rumbo. Se enseña en la demo de E2. Solo P1205 puede acabar en el director, y lo dice.
+
+**P1200 · M1, qué es la «Comida».** Es **lo que la casa tiene para comer guardado, en kilos de verdad, sin la bellota y sin la simiente**: la suma de las clases en kilos de «de qué:» (escanda, cebada, mijo, panizo, habas y carne), cada una con su peso real, no a 3300 kcal/kg. La bellota sigue en su línea y su columna; la leche y lo del monte siguen en días, aparte, como ya están. Así quien juega suma lo que ve y le cuadra (a ±1 kg por clase por el redondeo; el total sale de los gramos exactos). El color y los días de comida siguen con las kcal (la carne alimenta menos por kilo, y eso lo dice el color, no el kilo). El parte dice «Comida de las casas (sin simiente ni bellota)». Por qué no (c), «como N kg de grano»: es una unidad que el jugador tiene que aprender y que no se puede pesar; (b) mezcla algo que ya tiene su sitio.
+
+**P1201 · M2, cuándo entra P1197.** En un **paso de arreglos de la QA, justo después de P1194 y antes de la E2c**, junto a M1, M4, M5, B1–B6. No con P1194: las miradas se miden solas (E-M17), y cambiar el orden al comer en el mismo paso enturbiaría C1a/C1b. No al principio de la E2c: la regla de la simiente de la E2c tiene que encontrarse ya las habas a partes, y E-M19 se mide sobre eso. Criterio del paso: el informe de habas de §16.15 (> 0 el 1-III, 1-VI y 1-IX) y C1a/C1b dentro de su ruido.
+
+**P1202 · B6, la simiente de más.** Se queda en «Simiente» hasta que **acaba la siembra de ese cultivo**; ese día, lo que no se sembró vuelve a su clase de comida (suceso de la despensa, sin línea en el parte; la ficha lo enseña). No antes: en la siega no se sabe aún cuánto se sembrará (la casa puede crecer o menguar), y apartar de más es lo prudente y lo que haría un campesino. Si la siembra no llega a hacerse (casa que se va, campo perdido), vuelve el último día de la ventana de siembra.
+
+**P1203 · M4, la horquilla.** Confirmo la propuesta de Uxía: lo bajo con `floor_one_digit` y lo alto con `ceil_one_digit` siempre, como con confianza < 30. Si aun así quedan iguales (solo si la horquilla exacta es una cifra redonda), se dice «unos N kg». Criterio: 0 de las previsiones con «entre N y N kg», y la horquilla vista siempre contiene la exacta.
+
+**P1204 · M5, el aviso de simiente.** Solo avisa si **la falta de un cultivo es de 1 kg o más** (`casi_nada_simiente_kg` = 1, en `despensa.json`, `certeza: "equilibrio"`), **o** si su comida de ese cultivo no la cubre. Por debajo, la falta sale de su comida sin decir nada en el parte; la ficha sí lo dice («falta menos de un kilo; saldrá de su comida»), con el color exacto del núcleo y los kilos redondeados (B1). Con el mijo a 8 kg/ha, 1 kg es un octavo de hectárea: no es una decisión para el jugador. Criterio: de los avisos de simiente del año, ninguno por menos de 1 kg salvo que la comida no lo cubra.
+
+**P1205 · C1b, si P1196 pasa el tope de 18.** La leche que no se tira es una regla de realismo y no se deshace por equilibrio. Si C1b sale > 18:
+- repetir con 400 semillas; si queda en **18,0–18,5**, se acepta y el tope pasa a **18,5** como provisional, con la cifra en la demo;
+- si pasa de **18,5**, se para y me lo pasáis: cualquier compensación (superficie, rendimientos) cambia cuánto come el castro y **va al director** (§16.3 bis), no lo decido yo.
+
+**P1206 · B1–B5.** Como propone Uxía: redondear al kilo, «menos de 1 kg» siempre que haya algo y no llegue al kilo (también para lo justo), «para un día» y «casi nada» en la tabla de la bellota.
+
+| Paso | Qué hace Antía | Criterio |
+|---|---|---|
+| 1 (en curso) | P1194, las miradas al campo | E-M17, E-M17b, C1a, C1b (§16.15) |
+| 2, arreglos de la QA (antes de la E2c) | P1197 (habas a partes y su parte entera en la fundación), P1200, P1203, P1204, P1206, y M3 con P1184 si da tiempo | Habas > 0 el 1-III, 1-VI y 1-IX; suma de «de qué» = Comida ± 1 kg por clase; 0 «entre N y N»; avisos de simiente ≥ 1 kg; C1a y C1b en su ruido |
+| 3, E2c | Simiente que falta sale de su cultivo, P1196, P1202 | E-M19, E-M23, E-M18, E-M3; C1b según P1205 |
+
 ## 17. Encargo E3 para Antía: el trueque dentro del castro (Roi, 19-12-2026; P1121–P1137; sin medir)
 
 **Orden:** después de la E2 (`claude/economia-e2`, §16) y de la *roga* (`construccion.md` §14), porque lee las clases de la comida, el lazo, la marca de vencida y los conflictos de dentro tal como los dejan esas dos. **Rumbo:** una sola cosa va al director, la **pregunta 44** (`pendientes.md`): con quién se presta y con quién se trueca dentro del castro (la lectura de 34a, §17.4). Hasta que responda, la ★ a es provisional y la E3 se programa así. El resto no cambia el rumbo: el trueque por oferta y demanda, sin medida única y entre las dos partes, está decidido (33 de 0064); que dentro del castro, sin lazo, se trueque y con lazo se preste, también (34a); que las casas truequen solas sin el jugador, en P680 (§7.2); y que el gestor no mueva cosas de una casa a otra, en §7.3. Todo lo de aquí es **provisional** (0020 §2) y **sin medir** (salvo lo dicho en §17.1): lo mide Antía con §17.9 y, si algo no cumple, mueve lo que dice §17.10 antes de tocar reglas. Lo marcado **[→ IRIA]** lo revisa Iria antes de integrar (§17.12; revisada en §17.13 y aplicada en §17.15).
