@@ -629,14 +629,14 @@ Sin `{a_zona}` (Iria, 19-12-2026, P1157): la queja es de los días que puso cada
 Marca común: [RECONSTRUCCIÓN] causas y quejas (biblia §5.1, §9.3, §9.11); las lindes y la herencia como motivo de disputa, por César VI 13 (*de hereditate, de finibus*), que habla de la Galia: analogía.
 
 ##### 7h `ganado_en_sembrado` · causa ganado en lo ajeno
-1. «El ganado de {los_de} se metió en el sembrado de {sitio}. Lo dejó pisado.»
+1. «El ganado de {los_de} se metió en lo sembrado en {sitio}. Lo dejó pisado.»
 2. «Quien lleva el ganado tiene que mirar dónde lo mete. {los_de} no miran.»
 3. «Lo que pisó el ganado de {los_de} en {sitio} ya no se levanta.»
 4. «Ya se lo hemos dicho a {los_de}: su ganado se nos metió en el sembrado.» (*con_queja*)
-5. «Hemos ido a {casa} a quejarnos. El sembrado de {sitio} es lo que comemos.» (*con_queja*)
+5. «Hemos ido a {casa} a quejarnos. Lo sembrado en {sitio} es lo que comemos.» (*con_queja*)
 6. «Quien llevaba el ganado de {los_de} lo dejó entrar en lo nuestro. Que respondan ellos.» (*con_queja*; *no_a_tu_casa*) [R: responde la casa del pastor, biblia §9.5]
 7. «El ganado de {los_de} entró en nuestro sembrado. En casa dicen que lo dejemos estar.» (*sin_queja*)
-8. «No vamos a decir nada, por no reñir. Pero el sembrado de {sitio} lo han dejado mal.» (*sin_queja*)
+8. «No vamos a decir nada, por no reñir. Pero lo sembrado en {sitio} lo han dejado mal.» (*sin_queja*)
 9. «Que quede entre nosotros: el ganado de {los_de} nos pisó el sembrado.» (*si: primera_vez*; *sin_queja*; *no_a_tu_casa*)
 10. «El ganado de {los_de} se metió en el sembrado de {los_de_ofendida}. Con razón se quejan.» (*pariente_ofendida*)
 11. «{los_de_ofendida} se han quejado a {los_de}, y hacen bien: les pisaron el sembrado.» (*pariente_ofendida*)
@@ -1049,7 +1049,7 @@ Con los de fuera (`con_fuera`; valen para los tres desenlaces):
 
 ### 10d `pleito_a_golpes` · desenlace pelea (P727)
 Sin heridas, sangre ni quién pegó a quién. [R: peleas raras y casi nunca mortales, biblia §6 y §9.10, con Tácito, *Germ.* 22, como analogía]
-1. «Lo de {los_de} y {los_de2} acabó a golpes. Hubo que separarlos.»
+1. «Lo de {los_de} y {los_de2} llegó a los golpes. Hubo que separarlos.»
 2. «Hubo empujones y golpes entre {los_de} y {los_de2}.»
 3. «{los_de} y {los_de2} llegaron a las manos. Mala cosa.»
 4. «De las palabras pasaron a los golpes. Ahora será peor.»
@@ -1394,6 +1394,57 @@ Sustituyen a las tres del tema 10 («¿de parte de quién?» y «que lo arreglen
 2. «Habrá que mirar el ganado de noche.»
 3. «Los que roban no van lejos a buscar.»
 4. «Que no nos encuentren durmiendo.»
+
+Las respuestas del tema 10 por casos (P1242, Roi, `conversacion.md` §12.21; réplicas de Iria, tablón del 20-12-2026; pasadas aquí por Antía). El caso lo calcula una sola función del núcleo (`LifeSystem::dispute_case`, P1243): A cerrado (10b y 10c), B con los de fuera abierto, C quien habla es de una de las dos casas, D tu casa es parte y habla un tercero, E el resto (las de arriba, «Respuestas del jugador (tema 10)»). La última de cada caso es la de por defecto. Ninguna dice «pleito», «juicio» ni «multa».
+
+### `respuesta_cerrado` · P1242 A, 10b (orden fijo: 1 la pregunta, 2 por defecto)
+1. «¿Y cómo quedó la cosa?»
+2. «Mejor así.»
+
+### `replica_cerrado_como` · A, 10b: la réplica a «¿Y cómo quedó la cosa?», según cómo se cerró (orden fijo: 1 compensación, 2 arreglo, 3 juramento, 4 no se sabe: deslinde o lo que zanjó otro)
+Sin moneda [CONSENSO]; el juramento, sin dioses [R débil].
+1. «Dieron una res y en paz.»
+2. «Hablaron los mayores y ya está.»
+3. «Juró que no había sido él, y se dejó.»
+4. «Cada uno cedió algo.»
+
+### `respuesta_no_cerrado` · P1242 A, 10c (orden fijo: 1 la pregunta, 2 por defecto)
+1. «Eso no está cerrado.»
+2. «Mejor dejarlo estar.»
+
+### `replica_no_cerrado` · A, 10c: la réplica a «Eso no está cerrado.» (se sortea con TALK, sin repetir la última)
+1. «Cerrado no. Callado, que no es lo mismo.»
+2. «Ya lo sé. Pero ahora nadie quiere hablar de ello.»
+
+### `respuesta_con_fuera` · P1242 B, un castro vecino con una casa nuestra, abierto (orden fijo: 1 la pregunta, 2 por defecto)
+`{fuera}` ya lleva «los de» (§0): «¿Y qué van a hacer los de {fuera}?» de Roi se escribe así.
+1. «¿Y qué van a hacer {fuera}?»
+2. «Ya se calmarán.»
+
+### `replica_con_fuera` · B: la réplica a «¿Y qué van a hacer…?» (se sortea con TALK, sin repetir la última)
+1. «Ya veremos.»
+2. «Si vienen, aquí estamos todos.»
+3. «Que hablen los mayores con los suyos.»
+
+### `respuesta_parte` · P1242 C, quien habla es de una de las dos casas, abierto (orden fijo: 1 la pregunta, 2 confianza +1 con su casa, 3 por defecto)
+«Ojalá» viene del árabe (guía de habla): va «A ver si se arregla pronto.» (Iria, 20-12-2026).
+1. «¿Y cómo lo vais a arreglar?»
+2. «A ver si se arregla pronto.»
+3. «No me meto.»
+
+### `replica_parte` · C: la réplica a «¿Y cómo lo vais a arreglar?» (se sortea con TALK, sin repetir la última)
+1. «Que pongan ellos lo que es justo.»
+2. «Que vengan los mayores y lo digan.»
+3. «Con tiempo. Ahora están todos calientes.»
+
+### `respuesta_tu_casa` · P1242 D, tu casa es una de las dos y habla un tercero, abierto (orden fijo: 1 la pregunta, que deja su lado en `sabes`; 2 por defecto)
+1. «¿Y tú de parte de quién estás?»
+2. «Ya lo arreglaremos nosotros.»
+
+### `replica_tu_lado` · D: la réplica a «¿Y tú de parte de quién estás?», según su lado (orden fijo: 1 de ninguna, 2 con tu casa, 3 con la otra)
+1. «De ninguno; eso es cosa vuestra.»
+2. «Con los vuestros, ya lo sabes.»
+3. «Con los otros. No te lo voy a esconder.»
 
 ## 15. Tras la QA 2 de M2 (`conversacion.md` §12.13; Iria, 19-12-2026)
 

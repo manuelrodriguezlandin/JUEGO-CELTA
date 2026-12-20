@@ -23,6 +23,7 @@
 #include "galsim/event_kinds.hpp"
 #include "galsim/food.hpp"
 #include "galsim/kinship.hpp"
+#include "galsim/larder.hpp"
 #include "galsim/life.hpp"
 #include "galsim/needs.hpp"
 #include "galsim/neighbours.hpp"
@@ -45,6 +46,7 @@ constexpr std::int32_t kRepeatExhaustionDays = 14;  // 8d: two in 14 days (§13.
 constexpr std::int64_t kNeglectedTellDays = 6;      // P955: «el otro día», up to 6 days after
 constexpr std::int64_t kNeglectedSpacingDays = 7;   // P969: one 7e to the led person in 7 days at most
 constexpr std::uint64_t kEveningPurpose = 8;        // TALK stream of the evening's news (P949)
+constexpr std::uint64_t kRumorPurpose = 13;         // TALK stream of the delay of a rumour (P1255; 12 is the text's)
 // M2b (§13.5): the bits of a 52/54 value (conflict_value::pack) and of a union fact.
 constexpr std::uint8_t dispute_cause(std::int64_t v) noexcept { return static_cast<std::uint8_t>((static_cast<std::uint64_t>(v) >> 32) & 0xFF); }
 constexpr std::uint8_t dispute_scale(std::int64_t v) noexcept { return static_cast<std::uint8_t>((static_cast<std::uint64_t>(v) >> 44) & 0xF); }
@@ -166,8 +168,10 @@ void LifeSystem::collect_facts(World& world) {
     const TalkData& talk = *data_.talk;
     const TalkParams& p = talk.params;
     // Q4-17: «está muy mal» is not told once she is up (or dead: her death is the news).
+    // P1255: a rumour of others lives its validity whole after its delay.
     std::erase_if(facts_, [&](const TalkFact& f) {
-        return f.until < today || (f.source == talk_source::kInBed && f.day < today && needs_ != nullptr && !needs_->bedridden(f.about));
+        return f.until + rumor_delay(world, f) < today ||
+               (f.source == talk_source::kInBed && f.day < today && needs_ != nullptr && !needs_->bedridden(f.about));
     });
     std::erase_if(said_, [&](const Said& s) { return s.day <= today - p.days_no_repeat; });
     std::erase_if(gossip_, [&](const Gossip& g) { return g.day <= today - p.days_gossip_person; });
@@ -809,7 +813,7 @@ Fixed LifeSystem::speaker_factor(const World& world, PersonId speaker) const {
 }
 
 Fixed LifeSystem::speaker_weight(const World& world, const TalkFact& fact, PersonId speaker, std::uint8_t tmpl,
-                                 Fixed factor) const {
+                                 Fixed factor, std::int64_t delay) const {
     const TalkData& talk = *data_.talk;
     const TalkParams& p = talk.params;
     if (tmpl == kAny || tmpl >= talk.templates.size()) return Fixed::zero();
@@ -838,10 +842,21 @@ Fixed LifeSystem::speaker_weight(const World& world, const TalkFact& fact, Perso
             return Fixed::zero();
         }
     }
+    // P1255: a rumour of others is told from its day + its delay, for its whole validity; hers (or
+    // 10h by who went out) from its day, for its validity.
+    std::int64_t from = fact.day;
+    if (delay > 0) {
+        if (rumor_exempt(fact, speaker)) {
+            if (today > fact.until) return Fixed::zero();
+        } else {
+            from = fact.day + delay;
+            if (today < from) return Fixed::zero();
+        }
+    }
     const TalkTopicData& topic = talk.topics[t.topic];
     Fixed w = fact.with_you ? topic.with_you_weight : topic.weight;
     const std::int64_t span = fact.with_you ? topic.with_you_validity_days : topic.validity_days;
-    const std::int64_t age_days = today - fact.day;
+    const std::int64_t age_days = today - from;
     if (age_days > 1) w = Fixed::from_raw(age_days * 2 <= span ? w.raw() / 2 : w.raw() / 4);
     const bool in_house = fact.house != kNobody && same_house(speaker, fact.house);
     const bool mine = same_house(speaker, led_);
@@ -881,6 +896,11 @@ Fixed LifeSystem::speaker_weight(const World& world, const TalkFact& fact, Perso
             const bool second = fact.source == talk_source::kSetAside || fact.source == talk_source::kLeaves ||
                                 fact.source == talk_source::kLeaveTalk;
             if (second && same_house(speaker, fact.other)) return Fixed::zero();
+            // QA of M2b (M1): her house's dispute is not told back to her as news by her own house (the
+            // night told it, P1151; her house talks of it in 7h-7l). P1242: nor 10a by the other party.
+            const bool hers = led_ != kNobody && (same_house(fact.house, led_) || same_house(fact.other, led_));
+            if (hers && same_house(speaker, led_)) return Fixed::zero();
+            if (hers && fact.source == talk_source::kDisputeOpen && (in_house || same_house(speaker, fact.other))) return Fixed::zero();
             if (in_house || same_house(speaker, fact.other)) {
                 w = w * p.mult_affected;  // of one of the two houses: × 2
             } else if (house_kin(world, fact.house, speaker) || house_kin(world, fact.other, speaker)) {
@@ -892,15 +912,7 @@ Fixed LifeSystem::speaker_weight(const World& world, const TalkFact& fact, Perso
             if (in_house || (fact.other != kNobody && same_house(speaker, fact.other))) return Fixed::zero();
             break;
         case talk_source::kNeighbourTheft:  // P1159: who went out of the castro today brings it
-            if (agenda_ != nullptr && place_out_ != agenda_code::kHome) {
-                for (std::size_t s = 0; s < agenda_code::kSlots; ++s) {
-                    const SlotPlan* sp = agenda_->plan(speaker, s);
-                    if (sp != nullptr && sp->place == place_out_) {
-                        w = w * p.mult_out_castro;
-                        break;
-                    }
-                }
-            }
+            if (went_out_today(speaker)) w = w * p.mult_out_castro;
             break;
         case talk_source::kNeglected:
             // P955: «ayer» only if it was yesterday, «el otro día» up to 6 days; later, not said.
@@ -1013,6 +1025,11 @@ bool LifeSystem::talk_holds(const World& world, std::uint8_t c, const TalkLine& 
         return name == "bellota_buena" ? factor >= p.acorn_good : factor <= p.acorn_bad;
     }
     if (name == "comida_va_bien" || name == "comida_va_justa" || name == "comida_no_llega") {
+        // P1163 (P1241): the light the larder shows, when there is one (one definition, §13.1).
+        if (const std::uint8_t light = food_light(who); light <= larder_code::kGreen) {
+            return name == "comida_no_llega" ? light == larder_code::kRed : name == "comida_va_justa" ? light == larder_code::kAmber
+                                                                                                    : light == larder_code::kGreen;
+        }
         const std::optional<HouseFood> h = house_food(who);
         if (!h || food_ == nullptr) return false;
         // S: weeks until the next reaping; M: max(S × (1 + margen), S + margen_escasez_semanas) (§13.1).
@@ -1234,6 +1251,59 @@ PersonId LifeSystem::side_of(const World& world, PersonId speaker, const TalkFac
     return a < b ? fact.house : fact.other;
 }
 
+std::uint64_t LifeSystem::dispute_key(std::uint8_t source, std::uint32_t conflict) noexcept { return key_of(source, conflict, 0, 0); }
+
+// P1242-P1243 (§12.21): the case of a chat of topic 10, the first that holds.
+std::uint8_t LifeSystem::dispute_case(const World& world, const TalkLine& line) const {
+    if (line.topic != talk_topic::kDispute || !is_dispute_source(line.fact.source) || !data_.talk || line.tmpl >= data_.talk->templates.size()) {
+        return dispute_case::kNone;
+    }
+    const TalkFact& f = line.fact;
+    const std::string& id = data_.talk->templates[line.tmpl].id;
+    if (id == "pleito_arreglado" || id == "pleito_sin_arreglo") return dispute_case::kClosed;
+    if (f.source == talk_source::kDisputeOpen && talk_holds(world, talk_condition_code("con_fuera"), line)) return dispute_case::kOutside;
+    if (same_house(line.who, f.house) || same_house(line.who, f.other)) return dispute_case::kParty;
+    if (led_ != kNobody && (same_house(f.house, led_) || same_house(f.other, led_))) return dispute_case::kYourHouse;
+    return dispute_case::kThird;
+}
+
+bool LifeSystem::went_out_today(PersonId speaker) const {
+    if (agenda_ == nullptr || place_out_ == agenda_code::kHome) return false;
+    for (std::size_t s = 0; s < agenda_code::kSlots; ++s) {
+        const SlotPlan* sp = agenda_->plan(speaker, s);
+        if (sp != nullptr && sp->place == place_out_) return true;
+    }
+    return false;
+}
+
+std::int64_t LifeSystem::rumor_delay(const World& world, const TalkFact& fact) const {
+    if (!data_.talk || fact.with_you) return 0;
+    const bool rumor = is_dispute_source(fact.source) || fact.source == talk_source::kNeighbourTheft ||
+                       (fact.source == talk_source::kWhatHappened && fact.tmpl != tmpl_code("turnos_zona"));
+    if (!rumor) return 0;
+    const TalkParams& p = data_.talk->params;
+    if (p.rumor_days_max <= 0) return 0;
+    Rng rng = world.stream(talk_stream_key(kRumorPurpose, fact.key, 0));
+    return rng.uniform_int(p.rumor_days_min, p.rumor_days_max);
+}
+
+bool LifeSystem::rumor_exempt(const TalkFact& fact, PersonId speaker) const {
+    if (led_ != kNobody && (same_house(fact.house, led_) || same_house(fact.other, led_))) return true;
+    return fact.source == talk_source::kNeighbourTheft && went_out_today(speaker);
+}
+
+std::int64_t LifeSystem::rumor_wait(const World& world, const TalkFact& fact, PersonId speaker) const {
+    return rumor_exempt(fact, speaker) ? 0 : rumor_delay(world, fact);
+}
+
+std::uint8_t LifeSystem::food_light(PersonId who) const {
+    if (larder_ == nullptr || agenda_ == nullptr || who == kNobody || !larder_->enabled_for(castro_)) return larder_code::kNoColour;
+    for (const LarderHouse& h : larder_->houses(castro_)) {
+        if (std::find(h.members.begin(), h.members.end(), who) != h.members.end()) return h.colour[larder_code::kFood];
+    }
+    return larder_code::kNoColour;
+}
+
 // The text of a chat: those whose condition holds; a character one weighs
 // peso_texto_caracter; never the same phrase of the same person within dias_misma_frase
 // days (CT9); P925: «primera_vez» only if she did not know it, and in a second voice
@@ -1253,11 +1323,23 @@ bool LifeSystem::pick_text(const World& world, TalkLine& line, Rng& rng) const {
     const bool outside = talk_holds(world, talk_condition_code("con_fuera"), line);
     const std::uint8_t fuera = talk_condition_code("con_fuera");
     std::vector<std::size_t> used;  // texts of this template this speaker said lately (one pass)
-    for (const Event& e : world.events().between(today - p.same_phrase_days + 1, today)) {
-        if (e.kind == event_kind::kTalk && static_cast<PersonId>(e.subject) == line.who && talk_template_of(e.value) == line.tmpl) {
-            used.push_back(talk_text_of(e.value));
-        }
+    // P1244 (CT9b): and the texts of this template anybody said of this same fact lately.
+    const std::int64_t back = std::max<std::int64_t>(p.same_phrase_days, p.same_phrase_fact_days);
+    const std::uint32_t fact_bits = static_cast<std::uint32_t>(line.fact.key & 0xFFFFFFU);
+    for (const Event& e : world.events().between(today - back + 1, today)) {
+        if (e.kind != event_kind::kTalk || talk_template_of(e.value) != line.tmpl) continue;
+        const bool mine = static_cast<PersonId>(e.subject) == line.who && e.day > today - p.same_phrase_days;
+        const bool same_fact = talk_fact_of(e.value) == fact_bits && e.day > today - p.same_phrase_fact_days;
+        if (mine || same_fact) used.push_back(talk_text_of(e.value));
     }
+    // P1245 (CB2c): a complaint of her house (7h-7l) is never told as news: the night told it.
+    const bool her_complaint = fact.source == talk_source::kWhatHappened && led_ != kNobody &&
+                               (same_house(fact.house, led_) || same_house(fact.other, led_));
+    // QA of M2b (B6): the end of a dispute she never heard of is not told without naming anybody.
+    const bool knew_dispute = fact.source == talk_source::kDisputeClosed &&
+                              std::any_of(known_.begin(), known_.end(), [&](const Known& k) {
+                                  return k.key == dispute_key(talk_source::kDisputeOpen, conflict_value::id_of(fact.value)) || k.key == fact.key;
+                              });
     // P1225, Q4-8 (Iria's TP1): who the fact is about, or who is of its house, never speaks of
     // herself or of her house in the third person: not the texts that name them.
     const bool of_house = fact.house != kNobody && (line.who == fact.house || same_house(line.who, fact.house));
@@ -1281,7 +1363,10 @@ bool LifeSystem::pick_text(const World& world, TalkLine& line, Rng& rng) const {
         if (t.texts[i].today_only && line.fact.day < today) continue;  // Iria (§12.11): «Hoy … hemos» without its pair
         if (line.evening && c == heard) continue;  // the evening already says it was heard («Se dice… Dicen que…»)
         if (std::find(used.begin(), used.end(), i) != used.end()) continue;
-        if (t.texts[i].first_time && (knew || line.second)) continue;
+        if (t.texts[i].first_time && (knew || line.second || her_complaint)) continue;
+        if (fact.source == talk_source::kDisputeClosed && !knew_dispute && t.texts[i].text.find('{') == std::string::npos) continue;
+        // QA of M2b (B3): the evening says it was heard («Se dice…»): not before a question that asks it.
+        if (line.evening && t.texts[i].first_time && t.texts[i].text.find("¿") != std::string::npos) continue;
         if (line.second && c == talk_condition_code("se_dice")) continue;
         const Fixed w = c != kNoCondition && c <= talk_cond::kCharacterLast ? p.character_text_weight : Fixed::one();
         texts.emplace_back(static_cast<std::uint8_t>(i), w);
@@ -1319,6 +1404,8 @@ void LifeSystem::draw_talk(World& world, std::size_t slot, std::span<const Perso
         if (f.day <= today) facts.push_back(&f);
     }
     for (const TalkFact& f : day_facts_) facts.push_back(&f);
+    std::vector<std::int64_t> delays(facts.size());  // P1255, once per fact and draw
+    for (std::size_t i = 0; i < facts.size(); ++i) delays[i] = rumor_delay(world, *facts[i]);
     std::int32_t requests = 0;
     for (const TalkLine& l : talks_) requests += l.topic == talk_topic::kRequest ? 1 : 0;
     // P969 (CT24): one reproach for a task left (7e) to the led person in kNeglectedSpacingDays
@@ -1353,7 +1440,7 @@ void LifeSystem::draw_talk(World& world, std::size_t slot, std::span<const Perso
             // Never the same topic twice a day; one new request a day at most (§3).
             if (std::any_of(talks_.begin(), talks_.end(), [&](const TalkLine& l) { return l.topic == topic; })) continue;
             if (topic == talk_topic::kRequest && requests >= p.max_requests_day) continue;
-            const Fixed w = speaker_weight(world, *facts[i], id, tmpl, factor);
+            const Fixed w = speaker_weight(world, *facts[i], id, tmpl, factor, delays[i]);
             if (w <= Fixed::zero()) continue;
             pairs.push_back(Pair{id, i, tmpl, w});
             funnel(1, *facts[i]);
@@ -1513,13 +1600,23 @@ void LifeSystem::draw_evening(World& world, const SlotPlan& evening, std::span<c
                 continue;  // 10e, 10f, 10i: never who is of that house
             }
             if (f->source == talk_source::kHerdHeir && (same_house(id, f->house) || same_house(id, f->other))) continue;  // P852
+            // P1255: a rumour of others, after its delay and for its whole validity.
+            std::int64_t from = f->day;
+            if (const std::int64_t delay = rumor_delay(world, *f); delay > 0) {
+                if (rumor_exempt(*f, id)) {
+                    if (today > f->until) continue;
+                } else {
+                    from = f->day + delay;
+                    if (today < from) continue;
+                }
+            }
             // P973: her house's errand is told by who went; its work, by who worked on it.
             if (own && topic == talk_topic::kErrand ? id != f->about : (id == f->about || id == f->other)) continue;
             if (own && topic == talk_topic::kWork && !worked_on(id, *f)) continue;
             if (topic == talk_topic::kGossip && age_of(world, id, today) < kChildAge) continue;
             Fixed w = talk.topics[topic].weight;
             const std::int64_t span = talk.topics[topic].validity_days;
-            const std::int64_t age_days = today - f->day;
+            const std::int64_t age_days = today - from;
             if (age_days > 1) w = Fixed::from_raw(age_days * 2 <= span ? w.raw() / 2 : w.raw() / 4);
             w = w * chatty;
             if (w <= Fixed::zero()) continue;
@@ -1883,6 +1980,10 @@ bool LifeSystem::answer_open(const World& world, const TalkLine& line, std::uint
     }
     // P1239: 10h (a theft between neighbours) has two answers only: «¿Y si vienen…?» and «Allá ellos.».
     if (line.topic == talk_topic::kDispute && answer == 3 && line.tmpl == tmpl_code("robo_vecinos")) return false;
+    // P1242: A, B and D have two answers.
+    if (answer == 3) {
+        if (const std::uint8_t c = dispute_case(world, line); c != dispute_case::kNone && dispute_answers(c) < 3) return false;
+    }
     // P1220: a promise that is not going out (a load, wood, minding) for a slot of tomorrow already
     // promised is not offered (it could never be done); going out, «Cuando pueda, iré.» (answer_soon).
     if (const std::optional<Promise> pr = promise_for(world, line, answer);
@@ -1932,7 +2033,7 @@ void LifeSystem::settle_talks(World& world) {
     const std::int64_t today = world.days_elapsed();
     for (std::size_t n = 0; n < talks_.size(); ++n) {
         TalkLine& line = talks_[n];
-        world.record_event(event_kind::kTalk, line.who, line.fact.about, talk_value(line.topic, line.tmpl, line.text, line.slot));
+        world.record_event(event_kind::kTalk, line.who, line.fact.about, talk_value(line.topic, line.tmpl, line.text, line.slot, line.fact.key));
         if (line.topic == talk_topic::kNone) continue;
         const TalkTopicData& topic = talk.topics[line.topic];
         std::uint8_t answer = 0;
@@ -1945,8 +2046,13 @@ void LifeSystem::settle_talks(World& world) {
         const bool said = answer != 0;
         // P1239: 10h's default is «Allá ellos.» (its answer 2).
         const bool theft_news = line.topic == talk_topic::kDispute && line.tmpl == tmpl_code("robo_vecinos");
+        // P1242: the default of the case (the last of its answers); E, the topic's.
+        const std::uint8_t dcase = dispute_case(world, line);
         const std::uint8_t default_answer =
-            theft_news ? std::uint8_t{2} : static_cast<std::uint8_t>((line.fact.with_you ? topic.with_you_default : topic.default_answer) + 1);
+            theft_news ? std::uint8_t{2}
+            : dcase != dispute_case::kNone && dcase != dispute_case::kThird
+                ? dispute_answers(dcase)
+                : static_cast<std::uint8_t>((line.fact.with_you ? topic.with_you_default : topic.default_answer) + 1);
         if (!said) answer = default_answer;
         line.answer = said ? answer : 0;
         const std::uint8_t told = answer;  // what she said (the record)
@@ -2044,13 +2150,17 @@ void LifeSystem::settle_talks(World& world) {
                     knows();
                     break;
                 }
-                // P1156: 1 she knows the side of the speaker's house; 2 trust +1 if that house is a party.
+                // P1242 by case: the question (1) leaves what she was told; D also the side of the speaker's
+                // house (P1156); C 2 «A ver si se arregla pronto.» trust +1 with his house. E as §13.3: 1
+                // the side, 2 trust +1 if that house is a party.
                 const bool party = same_house(line.who, line.fact.house) || same_house(line.who, line.fact.other);
                 if (answer == 1) {
                     knows();
-                    if (given) remember_side(world, line);
+                    if (given && (dcase == dispute_case::kYourHouse || dcase == dispute_case::kThird)) remember_side(world, line);
                 }
-                if (answer == 2 && given && party) trust(1, event_kind::trust_cause::kTalk);
+                if (answer == 2 && given && party && (dcase == dispute_case::kParty || dcase == dispute_case::kThird)) {
+                    trust(1, event_kind::trust_cause::kTalk);
+                }
                 break;
             }
             case talk_topic::kRequest:

@@ -325,6 +325,27 @@
    "unidad": "factor",
    "certeza": "equilibrio",
    "nota": "10h: quien habla salió del castro hoy (pasto, encargo, partida) (P1159)."
+  },
+  {
+   "id": "dias_misma_frase_hecho",
+   "valor": 14,
+   "unidad": "dias",
+   "certeza": "equilibrio",
+   "nota": "La misma frase del mismo hecho no la dice otra persona antes (CT9b, P1244)."
+  },
+  {
+   "id": "rumor_dias_min",
+   "valor": 1,
+   "unidad": "dias",
+   "certeza": "equilibrio",
+   "nota": "Un pleito ajeno (10, 7h-7l) empieza a contarse tras estos días más, como poco (P1255)."
+  },
+  {
+   "id": "rumor_dias_max",
+   "valor": 3,
+   "unidad": "dias",
+   "certeza": "equilibrio",
+   "nota": "... y como mucho (P1255: 1-5; acortado a 1-3 porque CB4 bajó de 60 % en --m2b-largo, 59 %)."
   }
  ],
  "con_haz": [
@@ -565,6 +586,52 @@
    "Habrá que mirar el ganado de noche.",
    "Los que roban no van lejos a buscar.",
    "Que no nos encuentren durmiendo."
+  ],
+  "respuesta_cerrado": [
+   "¿Y cómo quedó la cosa?",
+   "Mejor así."
+  ],
+  "replica_cerrado_como": [
+   "Dieron una res y en paz.",
+   "Hablaron los mayores y ya está.",
+   "Juró que no había sido él, y se dejó.",
+   "Cada uno cedió algo."
+  ],
+  "respuesta_no_cerrado": [
+   "Eso no está cerrado.",
+   "Mejor dejarlo estar."
+  ],
+  "replica_no_cerrado": [
+   "Cerrado no. Callado, que no es lo mismo.",
+   "Ya lo sé. Pero ahora nadie quiere hablar de ello."
+  ],
+  "respuesta_con_fuera": [
+   "¿Y qué van a hacer {fuera}?",
+   "Ya se calmarán."
+  ],
+  "replica_con_fuera": [
+   "Ya veremos.",
+   "Si vienen, aquí estamos todos.",
+   "Que hablen los mayores con los suyos."
+  ],
+  "respuesta_parte": [
+   "¿Y cómo lo vais a arreglar?",
+   "A ver si se arregla pronto.",
+   "No me meto."
+  ],
+  "replica_parte": [
+   "Que pongan ellos lo que es justo.",
+   "Que vengan los mayores y lo digan.",
+   "Con tiempo. Ahora están todos calientes."
+  ],
+  "respuesta_tu_casa": [
+   "¿Y tú de parte de quién estás?",
+   "Ya lo arreglaremos nosotros."
+  ],
+  "replica_tu_lado": [
+   "De ninguno; eso es cosa vuestra.",
+   "Con los vuestros, ya lo sabes.",
+   "Con los otros. No te lo voy a esconder."
   ],
   "coletilla_dote": [
    "{Él|Ella} se lleva {ganado_dote} de los suyos.",
@@ -2501,7 +2568,7 @@
    "tema": 7,
    "fuente": "lo_que_ha_pasado",
    "textos": [
-    "El ganado de {los_de} se metió en el sembrado de {sitio}. Lo dejó pisado.",
+    "El ganado de {los_de} se metió en lo sembrado en {sitio}. Lo dejó pisado.",
     "Quien lleva el ganado tiene que mirar dónde lo mete. {los_de} no miran.",
     "Lo que pisó el ganado de {los_de} en {sitio} ya no se levanta.",
     {
@@ -2509,7 +2576,7 @@
      "si": "con_queja"
     },
     {
-     "texto": "Hemos ido a {casa} a quejarnos. El sembrado de {sitio} es lo que comemos.",
+     "texto": "Hemos ido a {casa} a quejarnos. Lo sembrado en {sitio} es lo que comemos.",
      "si": "con_queja"
     },
     {
@@ -2522,7 +2589,7 @@
      "si": "sin_queja"
     },
     {
-     "texto": "No vamos a decir nada, por no reñir. Pero el sembrado de {sitio} lo han dejado mal.",
+     "texto": "No vamos a decir nada, por no reñir. Pero lo sembrado en {sitio} lo han dejado mal.",
      "si": "sin_queja"
     },
     {
@@ -2899,7 +2966,7 @@
    "tema": 10,
    "fuente": "pleito_cerrado",
    "textos": [
-    "Lo de {los_de} y {los_de2} acabó a golpes. Hubo que separarlos.",
+    "Lo de {los_de} y {los_de2} llegó a los golpes. Hubo que separarlos.",
     "Hubo empujones y golpes entre {los_de} y {los_de2}.",
     "{los_de} y {los_de2} llegaron a las manos. Mala cosa.",
     "De las palabras pasaron a los golpes. Ahora será peor.",

@@ -362,6 +362,7 @@ private:
     std::string feast_name(std::uint8_t index) const;
     // M2b (conversacion.md §13.5): the holes of the chats about the other houses (talk_fill).
     std::string m2b_fill(const LifeSystem::TalkLine& line, std::string text) const;
+    std::pair<std::string, std::string> dispute_sides_words(std::uint32_t id) const;  // M5 of the QA of M2b
     // P1151: an event of another house the night of Una vida leaves to the chats (and CB2 counts).
     static bool night_by_chat(const Event& e);
     void conflict_test_view(std::ostream& out) const;
@@ -627,13 +628,18 @@ private:
     mutable Stats stats_;  // TP1 counts in the const words of a chat
     mutable PersonId speaker_ = kNobody;   // TP1: who says the chat being filled (said_name speaks from them)
     mutable PersonId listener_ = kNobody;  // TP1: ... and who hears it
-    // P1239: the last reply to 10h (its day, who said the chat, which one), never twice in a row (not saved).
+    mutable bool phrase_fill_ = false;     // P1257: filling the words of the chat itself (the dowry's coletilla goes there only)
+    // P1239: the last reply to 10h (its day, who said the chat, which one), never twice in a row (not saved);
+    // P1242: the same for the drawn replies of topic 10 (0 10h, 1 A of 10c, 2 B, 3 C).
     struct TheftReply {
         std::int64_t day = -1;
         PersonId who = kNobody;
         std::size_t index = static_cast<std::size_t>(-1);
     };
-    mutable TheftReply theft_reply_;
+    mutable std::array<TheftReply, 4> drawn_reply_{};
+    const std::vector<std::string>* dispute_answer_list(const LifeSystem::TalkLine& line) const;  // P1242
+    const std::string& drawn_reply(std::size_t which, const std::vector<std::string>& replies, const LifeSystem::TalkLine& line,
+                                   const World& w) const;
     std::vector<PartySeen> parties_;  // derived (note_parties): not saved
 };
 

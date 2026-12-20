@@ -2309,6 +2309,8 @@ TALK_PARAMETERS = {
     "pocos_brazos": ("personas", 0, 10, "int"),
     "dias_chisme_persona": ("dias", 0, 365, "int"),
     "herencia_dias_respeto": ("dias", 0, 60, "int"), "mult_fuera_castro": ("factor", 0, 10, "num"),
+    "dias_misma_frase_hecho": ("dias", 0, 60, "int"), "rumor_dias_min": ("dias", 0, 30, "int"),
+    "rumor_dias_max": ("dias", 0, 30, "int"),
 }
 # Iria (§12.11): a «Hoy» with a perfect («hemos dejado», «ha muerto»); twin of the generator's.
 def TODAY_PERFECT(body):
@@ -2407,6 +2409,8 @@ def check_talk(rel, doc: dict, errors: list[str]) -> None:
             errors.append(f"{rel}: falta el parámetro {rid}")
     if seen.get("obra_casi", 0) < seen.get("obra_a_medias", 0):
         errors.append(f"{rel}: obra_casi no puede ser menor que obra_a_medias")
+    if seen.get("rumor_dias_max", 0) < seen.get("rumor_dias_min", 0):
+        errors.append(f"{rel}: rumor_dias_max no puede ser menor que rumor_dias_min")
     # The words of the rhythm (§12.9, P949-P952, P957, P966): optional; lists of non-empty strings.
     rhythm = doc.get("ritmo")
     if rhythm is not None:
@@ -2421,11 +2425,14 @@ def check_talk(rel, doc: dict, errors: list[str]) -> None:
                      "coletilla_lactante": 1, "cumplido_obra": 1, "viene_llegada": 3, "muerte_criatura_parte": 2,
                      "muerte_criatura_propia": 4, "coletilla_dote": 4, "pista_velada_ocupada": 2,
                      "pista_velada_asamblea": 1, "alba_en_balde_asamblea": 2, "muerte_criatura_cuenta_propia": 2,
-                     "nacimiento_propio": 2, "respuesta_robo_vecinos": 2}
+                     "nacimiento_propio": 2, "respuesta_robo_vecinos": 2, "respuesta_cerrado": 2, "replica_cerrado_como": 4,
+                     "respuesta_no_cerrado": 2, "respuesta_con_fuera": 2, "respuesta_parte": 3, "respuesta_tu_casa": 2,
+                     "replica_tu_lado": 3}
             lists = ("velada_entrada", "reproche_motivo", "cumplido", "gracias", "velada_obra", "aviso_alba",
                      "velada_casa_obra", "comida_replica_1", "comida_replica_2", "comida_replica_3", "gracias_luto",
                      "viene_enfermo", "viene_nacimiento", "viene_luto", "viene_ti_llegada",
-                     "viene_ti_enfermo", "respuesta_misma_casa", "robo_vecino_replica") + tuple(fixed)
+                     "viene_ti_enfermo", "respuesta_misma_casa", "robo_vecino_replica", "replica_no_cerrado",
+                     "replica_con_fuera", "replica_parte") + tuple(fixed)
             for key in lists:
                 v = rhythm.get(key, [])
                 if not isinstance(v, list) or any(not isinstance(t, str) or not t for t in v):

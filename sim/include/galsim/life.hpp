@@ -49,6 +49,7 @@ class AssemblySystem;
 class ConflictSystem;
 class ConstructionSystem;
 class FoodSystem;
+class LarderSystem;
 class ZonesSystem;
 
 namespace play_mode {
@@ -279,6 +280,23 @@ constexpr std::uint8_t talk_topic_of(std::int64_t v) noexcept { return static_ca
 constexpr std::uint8_t talk_template_of(std::int64_t v) noexcept { return static_cast<std::uint8_t>((v >> 8) & 0xFF); }
 constexpr std::uint8_t talk_text_of(std::int64_t v) noexcept { return static_cast<std::uint8_t>((v >> 16) & 0xFF); }
 constexpr std::uint8_t talk_slot_of(std::int64_t v) noexcept { return static_cast<std::uint8_t>((v >> 24) & 0xFF); }
+// P1244 (CT9b): the kTalk value carries 24 bits of the fact's key (bits 32-55), so the same
+// phrase of the same fact is found in the log whoever said it.
+constexpr std::int64_t talk_value(std::uint8_t topic, std::uint8_t tmpl, std::uint8_t text, std::size_t slot, std::uint64_t key) noexcept {
+    return talk_value(topic, tmpl, text, slot) | static_cast<std::int64_t>((key & 0xFFFFFFU) << 32);
+}
+constexpr std::uint32_t talk_fact_of(std::int64_t v) noexcept { return static_cast<std::uint32_t>((static_cast<std::uint64_t>(v) >> 32) & 0xFFFFFFU); }
+// P1242 (conversacion.md §12.21): the answers of a chat of topic 10 by case, the first that
+// holds (LifeSystem::dispute_case: one definition for the answers, the reply and --pruebas).
+namespace dispute_case {
+inline constexpr std::uint8_t kNone = 0;       // not topic 10, or 10h (its own answers, P1239)
+inline constexpr std::uint8_t kClosed = 1;     // A: 10b, 10c
+inline constexpr std::uint8_t kOutside = 2;    // B: a neighbour with a house of ours, open
+inline constexpr std::uint8_t kParty = 3;      // C: who speaks is of one of the two houses
+inline constexpr std::uint8_t kYourHouse = 4;  // D: her house is one of the two, a third speaks
+inline constexpr std::uint8_t kThird = 5;      // E: the rest (the three of §13.3)
+inline constexpr char kLetter[] = "-ABCDE";
+}  // namespace dispute_case
 
 struct LifeData {
     LifeParams params;
@@ -547,6 +565,29 @@ public:
     static bool is_dispute_source(std::uint8_t source) noexcept {
         return source >= talk_source::kDisputeOpen && source <= talk_source::kLeaveTalk;
     }
+    // P1242-P1243: the case (dispute_case) of a chat of topic 10; one definition for the answers
+    // offered, their effect, the reply and --pruebas. kNone out of topic 10 and for 10h.
+    std::uint8_t dispute_case(const World& world, const TalkLine& line) const;
+    // The key of the fact of a dispute (52, 54, 68: by the conflict id), as collect_facts makes it
+    // (QA of M2b, M5: `sabes` finds the conflict of what she knows).
+    static std::uint64_t dispute_key(std::uint8_t source, std::uint32_t conflict) noexcept;
+    // The answers of a case (2 or 3; the last is the default) and its default (1-3).
+    static std::uint8_t dispute_answers(std::uint8_t c) noexcept {
+        return c == dispute_case::kClosed || c == dispute_case::kOutside || c == dispute_case::kYourHouse ? 2 : 3;
+    }
+    // P1255: a rumour (topic 10, 10h and 7h-7l) of others starts to be told rumor_dias_min to
+    // rumor_dias_max days after its day (uniform, TALK, a pure function of the seed and the fact;
+    // derived, not saved), its validity moved whole. 0 for any other fact.
+    std::int64_t rumor_delay(const World& world, const TalkFact& fact) const;
+    // ... and the delay that holds for `speaker`: 0 if one of the two houses is hers or (10h) the
+    // speaker went out of the castro today (P1159).
+    std::int64_t rumor_wait(const World& world, const TalkFact& fact, PersonId speaker) const;
+    // P1159: `speaker` went out of the castro today (pasture, errand, party).
+    bool went_out_today(PersonId speaker) const;
+    // P1163: the food light of the house of `who` as the larder shows it (yesterday's, with its
+    // hysteresis; larder_code::kNoColour without a larder or a light). Only the replies read it.
+    std::uint8_t food_light(PersonId who) const;
+    void set_larder(const LarderSystem* larder) noexcept { larder_ = larder; }
     void set_talk_enabled(bool on) noexcept { talk_on_ = on; }  // tools only: M1 chats (no topics)
     // The funnel of each source (§12.7, criteria tool only; derived, not saved nor hashed):
     // facts created, facts someone at her place could have told in some slot, facts told.
@@ -600,7 +641,10 @@ private:
     Fixed speaker_factor(const World& world, PersonId speaker) const;
     static constexpr std::uint8_t kNoVoice = 0, kFirstVoice = 1, kSecondVoice = 2;
     std::uint8_t second_voice(const TalkFact& fact, PersonId speaker, std::uint8_t topic) const;
-    Fixed speaker_weight(const World& world, const TalkFact& fact, PersonId speaker, std::uint8_t tmpl, Fixed factor) const;
+    // `delay`: the fact's rumor_delay (P1255), computed once per fact and draw.
+    Fixed speaker_weight(const World& world, const TalkFact& fact, PersonId speaker, std::uint8_t tmpl, Fixed factor,
+                         std::int64_t delay) const;
+    bool rumor_exempt(const TalkFact& fact, PersonId speaker) const;  // P1255: no delay for this speaker
     bool same_house(PersonId a, PersonId b) const noexcept;
     // The text of a chat (the conditions that hold, not said lately, P925): false if none.
     bool pick_text(const World& world, TalkLine& line, Rng& rng) const;
@@ -680,6 +724,7 @@ private:
     // M2 derived.
     const ZonesSystem* zones_ = nullptr;
     const ConflictSystem* conflicts_ = nullptr;
+    const LarderSystem* larder_ = nullptr;  // P1163 (may be null): only the replies read it
     std::vector<Side> sides_;  // P1156 (saved after the news, only if any)
     bool talk_on_ = true;
     bool evening_on_ = true;

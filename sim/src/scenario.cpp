@@ -256,6 +256,7 @@ CastroSetup add_castro_systems(World& world, const CastroData& data) {
     setup.larder = static_cast<LarderSystem*>(world.add_system(std::make_unique<LarderSystem>(
         *data.larder, setup.food, setup.zones, setup.construction, setup.assembly)));
     setup.food->set_larder_data(&setup.larder->data());  // E2c-2: lo justo and el margen of the help
+    setup.life->set_larder(setup.larder);  // P1163: the food light of the replies of topic 1 (read only)
     return setup;
 }
 

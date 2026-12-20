@@ -339,7 +339,7 @@ if(GALSIM_BUILD_TESTS)
         -DTEXTO_OPTS=
         -DGALSIM_OPTS=--vecinos
         -DSEED=9
-        "-DNEEDLES=Camalus [88]: «Los de Vecius no quieren dejar pasar lo de los de Veroblius.»;Le dices: «¿Y vosotros de parte de quién estáis?»;Camalus: «Con ninguno. Que lo arreglen ellos.»;Que dos casas andan a malas; te lo dijo Camalus, de oídas;Los de Camalus no están con ninguna de las dos casas"
+        "-DNEEDLES=Burnus [61]: «Lo de los de Veroblius y los de Vecius llegó a los golpes. Hubo que separarlos.»;Le dices: «¿Y vosotros de parte de quién estáis?»;Burnus: «Con ninguno. Que lo arreglen ellos.»;Que los de Veroblius y los de Vecius llegaron a las manos; te lo dijo Burnus, de oídas;Lo de los de Veroblius y los de Vecius: los de Burnus no están ni con los de Veroblius ni con los de Vecius"
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
 
     # The same with a year of zones and errands (ADR 0055): repeated from its

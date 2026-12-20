@@ -15,6 +15,9 @@
 #include <vector>
 
 #include "galsim/agenda.hpp"
+#include "galsim/conflicts.hpp"
+#include "galsim/demography.hpp"
+#include "galsim/food.hpp"
 #include "galsim/construction.hpp"
 #include "galsim/event_kinds.hpp"
 #include "galsim/life.hpp"
@@ -802,4 +805,163 @@ TEST_CASE("Talk: P1207, the visit that comes for a bed, the convalescence after 
     MESSAGE("visits that came " << visits << ", for a convalescence " << convalescence << ", for a birth " << births);
     CHECK(visits > 0);
     CHECK(convalescence > 0);
+}
+
+namespace {
+
+// Una vida as galsim_texto plays it (neighbours and conflicts on).
+FoundingSetup played_game(std::uint64_t seed) {
+    FoundingOptions options;
+    options.mode = play_mode::kLife;
+    options.neighbours = true;
+    options.conflicts = true;
+    FoundingSetup setup = create_founding(seed, from_bce(300), GALSIM_DATA_DIR, options);
+    REQUIRE_MESSAGE(setup, setup.error);
+    for (const PersonId id : setup.world->people().living()) {
+        if (!setup.life->can_lead(*setup.world, id)) continue;
+        OrderRequest r;
+        r.day = setup.world->days_elapsed() + 1;
+        r.kind = order_kind::kPersonLead;
+        r.target = id;
+        REQUIRE(setup.world->submit_order(r) != kNoOrder);
+        break;
+    }
+    setup.world->step_days(1);
+    REQUIRE(setup.life->led() != kNobody);
+    return setup;
+}
+
+// Steps up to `days` days until a chat of template `id` comes; the day it came, or -1.
+std::int64_t wait_for(FoundingSetup& s, std::string_view id, std::int64_t days) {
+    const TalkData& talk = *s.life->data().talk;
+    for (std::int64_t d = 0; d < days; ++d) {
+        s.world->step_days(1);
+        for (const LifeSystem::TalkLine& l : s.life->talks()) {
+            if (l.topic != talk_topic::kNone && talk.templates[l.tmpl].id == id) return s.world->days_elapsed();
+        }
+    }
+    return -1;
+}
+
+}  // namespace
+
+// P1240 (conversacion.md §12.20, §12.22): the rare facts of M2b come by their hooks: «hablan de
+// irse» (10i), «se va» (10f) and the herd of a dead that goes to the castro (8g, herencia_castro);
+// never by who must not say them, never twice the same phrase of one fact (CT9b), and the rumour
+// of others waits its delay (P1255).
+TEST_CASE("Talk: QA of M2b: 10i, 10f and 8g by their hooks; who tells them, the rumour's delay and CT9b") {
+    std::size_t heard_10i = 0, heard_10f = 0, heard_8g = 0;
+    for (std::uint64_t seed = 1; seed <= 6 && (heard_10i == 0 || heard_10f == 0 || heard_8g == 0); ++seed) {
+        FoundingSetup s = played_game(seed);
+        World& w = *s.world;
+        ConflictSystem& cs = *s.conflicts;
+        const PersonId mine = s.agenda->household_of(s.life->led());
+        std::vector<PersonId> others;
+        for (const HouseFood& h : s.food->houses(w, s.life->castro())) {
+            if (s.agenda->household_of(h.house) != mine) others.push_back(h.house);
+        }
+        REQUIRE(others.size() >= 3);
+        const PersonId a = others[0];
+        const PersonId b = others[1];
+        // The ladder of «se va» (as QC8): a break between them, then the warning.
+        const std::uint32_t id = cs.open_test_house_conflict(w, conflict_code::kCauseInsults, a, b, 3, true);
+        REQUIRE(id != 0);
+        REQUIRE(cs.close_test_conflict(w, id, conflict_code::kBreak));
+        REQUIRE(cs.warn_test(w, a, b));
+        const std::int64_t warned = w.days_elapsed();
+        const std::int64_t at_10i = wait_for(s, "hablan_de_irse", 20);
+        if (at_10i >= 0) {
+            ++heard_10i;
+            // P1255: told after its delay (the warning is of other houses).
+            CHECK(at_10i >= warned + 1);
+        }
+        // The leaving: the warning ends with the house gone (10f).
+        if (const LeaveWarning* lw = cs.leave_warning_of(w, a); lw != nullptr && !lw->members.empty()) {
+            if (cs.end_warning_test(w, lw->members.front(), true)) heard_10f += wait_for(s, "casa_se_va", 20) >= 0 ? 1U : 0U;
+        }
+        // 8g: a dead of the castro whose herd the castro gives to the poorest house.
+        const PersonId c = others.back();
+        PersonId dead = kNobody;
+        for (const PersonId m : s.life->house_members(w, c)) {
+            if (People::age_years(w.people().all()[m - 1], w.days_elapsed()) >= 20) dead = m;
+        }
+        if (dead != kNobody && s.demography->kill(w, dead, death_cause::kBackground)) {
+            const PersonId heir = others.size() > 3 ? others[2] : a;
+            w.record_event(event_kind::kHerdInherited, dead, heir, herd_value::pack({1, 0, 0, 0}, herd_value::kToCastro));
+            const std::int64_t died = w.days_elapsed();
+            const std::int64_t at_8g = wait_for(s, "chisme_herencia", 30);
+            if (at_8g >= 0) {
+                ++heard_8g;
+                CHECK(at_8g >= died + s.life->data().talk->params.inherit_respect_days);  // P852: from the 8th day (the death, the 1st)
+                for (const LifeSystem::TalkLine& l : s.life->talks()) {
+                    if (l.fact.source != talk_source::kHerdHeir) continue;
+                    CHECK_FALSE(s.agenda->household_of(l.who) == s.agenda->household_of(heir));  // a third house
+                    CHECK(s.life->talk_holds(w, talk_condition_code("herencia_castro"), l));
+                }
+            }
+        }
+    }
+    MESSAGE("10i " << heard_10i << ", 10f " << heard_10f << ", 8g " << heard_8g);
+    CHECK(heard_10i > 0);
+    CHECK(heard_10f > 0);
+    CHECK(heard_8g > 0);
+}
+
+// P1242-P1246 (§12.21), P1255 (§12.22) and the QA of M2b (M1, M3): two years of play.
+TEST_CASE("Talk: QA of M2b: the answers of topic 10 by case, her house's dispute, CT9b and the rumour that waits") {
+    std::array<std::size_t, 6> cases{};
+    std::size_t waited = 0;
+    for (std::uint64_t seed = 1; seed <= 4; ++seed) {
+        FoundingSetup s = played_game(seed);
+        World& w = *s.world;
+        // A dispute of her house with another, now and then, so C and D come (P1246).
+        std::map<std::tuple<std::uint64_t, int, int>, std::pair<std::int64_t, PersonId>> said;  // CT9b
+        Rng rng(seed);
+        for (int d = 0; d < 2 * 365; ++d) {
+            if (d % 60 == 10) {
+                const PersonId mine = s.agenda->household_of(s.life->led());
+                for (const HouseFood& h : s.food->houses(w, s.life->castro())) {
+                    if (s.agenda->household_of(h.house) == mine || mine == kNobody) continue;
+                    (void)s.conflicts->open_test_house_conflict(w, conflict_code::kCauseBorders, mine, h.house, 2, true);
+                    break;
+                }
+            }
+            answer_tomorrow(w, *s.life, rng);
+            w.step_days(1);
+            const std::int64_t today = w.days_elapsed();
+            const PersonId led = s.life->led();
+            if (led == kNobody) continue;
+            const auto same = [&](PersonId x, PersonId y) {
+                return x != kNobody && y != kNobody && s.agenda->household_of(x) != kNobody && s.agenda->household_of(x) == s.agenda->household_of(y);
+            };
+            for (const LifeSystem::TalkLine& l : s.life->talks()) {
+                if (l.topic == talk_topic::kNone) continue;
+                const auto key = std::make_tuple(l.fact.key, static_cast<int>(l.tmpl), static_cast<int>(l.text));
+                if (const auto it = said.find(key); it != said.end() && it->second.second != l.who) {
+                    CHECK_MESSAGE(it->second.first <= today - s.life->data().talk->params.same_phrase_fact_days, "CT9b");
+                }
+                said[key] = {today, l.who};
+                const std::uint8_t c = s.life->dispute_case(w, l);
+                ++cases[c];
+                if (!LifeSystem::is_dispute_source(l.fact.source)) continue;
+                const bool hers = same(l.fact.house, led) || same(l.fact.other, led);
+                CHECK_FALSE((hers && same(l.who, led)));  // M1: not from her own house
+                if (hers && l.fact.source == talk_source::kDisputeOpen) CHECK_FALSE((same(l.who, l.fact.house) || same(l.who, l.fact.other)));
+                // The answers offered are those of the case; the 3rd only in C and E.
+                CHECK(s.life->answer_open(w, l, 3) == (LifeSystem::dispute_answers(c) == 3));
+                // P1255: a rumour of others is not told before its delay.
+                if (const std::int64_t wait = s.life->rumor_wait(w, l.fact, l.who); wait > 0) {
+                    CHECK(today >= l.fact.day + wait);
+                    ++waited;
+                }
+            }
+        }
+    }
+    MESSAGE("by case: A " << cases[1] << ", B " << cases[2] << ", C " << cases[3] << ", D " << cases[4] << ", E " << cases[5]
+                          << "; rumours that waited " << waited);
+    CHECK(cases[dispute_case::kClosed] > 0);
+    CHECK(cases[dispute_case::kParty] > 0);
+    CHECK(cases[dispute_case::kYourHouse] > 0);
+    CHECK(cases[dispute_case::kThird] > 0);
+    CHECK(waited > 0);
 }
