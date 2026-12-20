@@ -1,0 +1,66 @@
+# 0079 · Economía E2: comida por clases, previsión de la cosecha y simiente por cultivo (técnica)
+
+- **Fecha:** 2026-12-19
+- **Quién decide:** Antía (programación), sobre el encargo de Roi en `docs/diseno/economia.md` §16 (P1057–P1090) con la revisión de Iria (§16.13) y la respuesta de Roi (§16.14).
+- **Rama:** `claude/economia-e2`. Etapas de §16.10 hechas: **E2a** (las clases), **E2b** (la previsión), **E2s** (la simiente por cultivo). **E2c** (ayuda y deuda) y **E2d** (lo que hace el jugador) quedan para la siguiente sesión (ver «Lo que queda»).
+
+## E2a · Las ocho clases
+
+- **Estado nuevo:** `FoodSystem::Share::classes` (8 × `int64`, kcal; `food_code::kClass…`: las cinco de cultivo con el código del cultivo, carne 5, leche 6, del monte 7). **Invariante:** la suma de las clases de cada parte es su `food`, al entero. Lo comprueba un `assert` por casa y día en debug y E-M18 en la herramienta.
+- **Una sola aritmética** (`food_classes`, funciones puras en `food.hpp`): `take_eat` (el orden al comer de P1062: leche, carne, del monte, habas y las cuatro de grano a partes), `take_share` (a partes, con el resto uno a uno a los códigos más bajos), `take_give` (grano y habas a partes, luego el orden al comer: lo que se da o se presta), `add_mix` y `split`. `mul_div` hace `a × b / c` sin desbordar (camino rápido de 64 bits; si no cabe, 128 bits a mano: MSVC no tiene `__int128`).
+- **Lo que sale se cuenta sobre el total, como antes, y luego se quita de las clases** (P1061): lo comido, las fiestas y la simiente que sale de la comida (primero del grano de ese cultivo), con el orden al comer; las pérdidas del almacén, a partes en todas (P1087); la reserva, a partes del grano (§16.2); lo que regala la ayuda de P118 y los conflictos, con `take_give` (la bellota de la ayuda llega como «del monte» y la reserva como grano con la mezcla de la fundación).
+- **El reparto entre los miembros** sigue siendo el de siempre para `food` (así el libro y las muertes no cambian), y las clases se reparten después en proporción con `split`, con la suma de cada parte igual a su `food`.
+- **Mezcla de la fundación** (`FoodSystem::founding_mix`, millonésimas; P1088): superficie de partida × rendimiento (uno solo para todos los cultivos), habas a la mitad y lo quitado al grano a partes; carne, leche y monte a 0. La usan la fundación, quien llega de un castro sin comida y la carga de una partida de antes de E2a.
+- **Partida guardada:** la sección final del bloque de la comida pasa de 2 a **3** (la 2 y, detrás, las clases de cada parte). Un bloque de antes (sección 1 o 2, o sin sección) carga con su `food` repartido con la mezcla. Al cargar se rechaza una parte cuyas clases no sumen su `food`. Prueba con un bloque de sección 2 hecho a mano en `test_food.cpp`.
+- **Huellas:** las clases entran en la huella de la comida, así que cambian todas las partidas con comida. **La de oro de la fundación:** `0x76CE1B238171D744` → `0x8D094B20DE556435` (sin zonas, `0x0CAF4C0C4B15555C` → `0xFDB1C2926DD59932`). **Nada más cambia:** el `FoodLedger`, las muertes y todos los sucesos salen idénticos a `main` en 200 semillas × 10 años y 200 × 4 de años malos (E-M18; programa de comprobación enlazado a las dos bibliotecas, compilado aparte: misma huella del libro y del registro en las 400 partidas).
+- **Lo que se ve:** la ficha de `despensa <casa>` lleva una línea «de qué:» (kilos de escanda, cebada, mijo, panizo, habas y carne; la leche y lo del monte en días de la casa) y la bellota en kilos (`kcal_por_kg_bellota`); en la tabla, la columna Bellota en kilos. Los kcal por kilo de cada clase están en `despensa.json` (solo para enseñar), con certeza y fuente (§16.13); la carne usa la media de `kcal_por_kg_carne` de `comida.json`.
+- **La leche que sobra (P1086):** en E2a se queda como antes. `FoodSystem::milk_spare_today()` (derivado) dice cuánta leche del día queda sin comer: **6,4 % de la leche** en la tanda corta (30 semillas). Es más del 1 % de §16.2: cuando E2c la eche a perder, cambiará el equilibrio. Sale casi todo de casas que racionan con poca comida y comen menos que la leche que entra. Pasado a Roi.
+
+## E2b · La previsión de la cosecha
+
+- **`FoodSystem::forecast_factor(mundo, castro, cultivo)`**, función pura de lo visto: los sucesos A–G cuyo día ya pasó en este año agrícola se saben; los demás pesan con su probabilidad de `clima.json` en dos ramas (año lluvioso o normal), con la rama pesada por lo visto (Bayes, a partir de la probabilidad estacionaria); el temporal local, sabido para el castro después de su día; el ruido de la casa (`crop_noise`) en nueve partes iguales de la normal. Percentiles `prevision_percentil_bajo` y `_alto` (10 y 90). Se guarda en una caché derivada por castro (año, sucesos vistos y temporal), que se vacía al cargar; nunca entra en la huella. La lluvia en la siega (E) se cuenta «si se siega a tiempo» (con todos los brazos).
+- **`FoodSystem::harvest_forecast(mundo, castro, miembros, m², cultivo)`**: kilos segados entre lo bajo y lo alto, los kcal de lo bajo que van a la comida (con la simiente que se aparta) y la palabra (buena desde `prevision_buena` 1,05, normal desde `umbral_escasez`, floja desde `umbral_anio_malo`, mala por debajo). Lleva el factor de la primera cosecha del monte de la casa.
+- **Lo justo con la previsión (P1064):** `sown_floor` descuenta ya el percentil 10 de la previsión (una sola definición con lo que se ve), en vez de `umbral_anio_malo` sin ruido. **Leche y carne previstas (P1065):** con las cabezas de la casa, la leche de los días que quedan hasta la siega grande y la carne de los días de sacrificio que caen antes (con la tasa del plan del castro, `herd_view`, leída una vez por semana y solo si hay un sacrificio antes de la siega), × `prevision_ganado_bajo` 0,8. **`parte_de_fuera` = 0.**
+- **Lo que se ve:** en la ficha, una línea por cultivo en el campo («Escanda en el campo: se espera entre 900 y 1300 kg (si se siega a tiempo) · buena»), con el redondeo de la confianza; con menos de 30, la horquilla abierta un 35 % por cada lado y «?». La línea de lo justo dice también lo descontado de la leche y la carne. Con `--pruebas`, las kcal.
+
+## E2s · La simiente por cultivo
+
+- **`simiente_kg_ha`** en cada cultivo de la comida de `cultivos.json` (objeto con `valor`, `rango`, `certeza` y `fuentes`; Columela II 9–10 como analogía, §16.13): escanda 150, cebada 120, habas 160, mijo y panizo 8. Lo lee `load_food` (`seed_doses_from_json`, con su regla en `check_crops` y su caso en `test_robustness.cpp`). **Una sola definición:** `FoodData::seed_kg_per_ha(cultivo)` para la siembra, la simiente que se aparta en la siega (`crop_yield`), la de la fundación, el suelo de la simiente comestible del dilema 1 y lo justo de la simiente de la despensa. Sin el campo, el 1:5 de siempre.
+
+- **Huellas de E2s:** la de oro de la fundación `0x8D094B20DE556435` → `0xBBBF106FB800CC59` (sin zonas, `0xFDB1C2926DD59932` → `0x6703EB596C805012`); las de `test_construction`, `test_needs` y `test_skills` también. La prueba de las muertes violentas de la defensa 4a (`test_defence.cpp`) usa las semillas 1–5 y 13: con la simiente nueva ninguna de las seis primeras tenía una (son raras, W4).
+
+## Medidas (release; `galsim_economy_criteria --e2`: 100 × 10 y 100 × 4 de años malos; `galsim_food_criteria --semillas 200 --pares 500`)
+
+| Criterio | `main` (E1c) | E2a | E2b | E2s | Objetivo |
+|---|---|---|---|---|---|
+| E-M18 clases = comida | — | 0 fallos en 4,4 M días-casa; libro y sucesos idénticos a `main` en 400 partidas | igual | igual | 0 |
+| E-M17 dentro de la horquilla a 60 / 30 / 7 días | — | — | 84,4 / 79,3 / 79,7 % | 84,3 / 79,4 / 79,7 % | 75–90 % |
+| E-M17 anchura a 7 días ÷ a 60 | — | — | **71 %** | **72 %** | ≤ 60 % |
+| E-M14 agosto y septiembre − marzo | +5,9 (26,0 / 24,7 / 20,1) | igual | +1,4 (22,0 / 20,8 / 20,6) | +0,7 (13,4 / 12,4 / 12,7) | ≤ +5 |
+| E-M14 rojo en años normales, peor mes | 19,8 %, 26,0 % | igual | 20,8 %, 25,3 % | 12,7 %, 15,8 % | ≤ 25 %, ≤ 35 % |
+| E-M2 | 99,9 % | igual | 99,9 % | 99,9 % | ≥ 90 % |
+| E-M2b (verdes con hambre) | 0,0 % | igual | 0,0 % | 0,0 % | ≤ 5 % |
+| E-M2c el 1-III / 1-IX / 1-XII | 62,9 / 44,3 / 81,8 % | igual | 58,5 / 50,1 / 62,8 % | 62,1 / 48,0 / 62,2 % | ≥ 25 % |
+| E-M3 verde < ámbar < rojo | 53,9 < 85,5 < 91,4 | igual | **54,0 < 93,0 ≮ 92,6** | 36,0 < 81,8 < 92,1 | ordenado |
+| E-M9 despensa (ns por persona-día) | 57,9 | 57,9 | 64,2 | 64,2 | ≤ 80 |
+| C1a producido ÷ necesario | 0,921 | 0,921 | 0,921 | **0,986** | 0,85–1,05 |
+| C1b semanas de reserva | 13,8 | 13,8 | 13,8 | **16,6** | 10–18 |
+| C3a año malo frente a normal | +46,4 % | igual | igual | +46,8 % | +30 a +150 % |
+| C3b exceso en < 5 y > 60 | 71,5 % | igual | igual | 73,7 % | ≥ 60 % |
+| C3d escasez frente a normal | +20,3 % | igual | igual | +20,8 % | 0 a +25 % (se informa) |
+| Leche que sobra al final del día (P1086) | — | 6,4–7,9 % | 7,9 % | 7,7 % | se informa; > 1 % ⇒ a Roi |
+
+- E2a no cambia nada del equilibrio (es la misma partida); E2b solo cambia lo que ve la despensa; E2s cambia la partida. Las zonas (Z1–Z13, 50 × 2 y 20 largas) cumplen antes y después de E2s con las mismas cifras salvo ruido; el ganado (`galsim_herd_criteria --solo base`, 100 × 50) acaba en 141 % → 142 % del de partida y 101 % por boca en los dos.
+- **Coste** (`galsim_bench --fundacion --perfil --despensa`, el mejor de tres, con otra sesión compilando): la comida pasa de 188 a 207 ns por persona-día (+19, tope 600) y la despensa de 62 a 73 (tope 80). Lo que más costaba en la despensa nueva era la dosis de simiente calculada con una división cada vez (ahora se guarda al cargar) y un bucle por día hasta la siega para contar los días de leche (ahora una cuenta).
+
+## Revisión de Iria y Roi (20-12-2026; `economia.md` §16.15, P1194–P1199)
+
+- **Datos:** escanda `simiente_kg_ha` 150 → **110** (85–135), en grano limpio como cuenta el juego (P1198); habas, rango [100, 200] con Tremelio (P1199); las cinco dosis siguen en «reconstruccion». `kcal_por_kg_escanda` y `kcal_por_kg_habas` bajan a «reconstruccion» (fuentes sin verificar).
+- **Frases** (`larder_text.cpp`): la leche y la carne previstas son grano equivalente («ya descontado lo que darán la leche y la carne (como unos 70 kg de grano)», con el campo delante si lo hay); «cerca de 1 kg» en vez de «unos 1 kg» (`kg_text`, `kg_short`); la simiente de menos de un kilo con lo justo también por debajo se dice «menos de 1 kg», con el color exacto en gramos (`under_a_kilo`), sin el rojo del redondeo; «leche y lo del monte: para unos N días».
+- **Medido solo con la escanda a 110** (200 × 500 y 100 × 10 + 100 × 4): C1a 0,986 → **1,014**, C1b 16,6 → **17,9** semanas (tope 18: cerca), C3a +46,8 → +44,4 %, C3b 73,7 → 74,2 %, C3d +20,8 → +16,4 %; E-M14 rojo 12,7 → 10,5 % (agosto 11,0, septiembre 10,2, marzo 10,3); E-M3 27,6 < 78,1 < 92,6; E-M2 100 %, E-M2b 0,0 %, E-M2c 61,3 / 44,9 / 60,3 %; E-M17 igual (84,3 / 79,4 / 79,7 %, anchura 72 %: espera a P1194). Tras juntar `main` (e4fb90e), las mismas cifras.
+- **Huellas de P1198:** oro `0xBBBF106FB800CC59` → `0xC3ABF7FFB2F33DA7` (sin zonas `0x6703EB596C805012` → `0x28B28EC781BA1362`); `test_construction`, `test_needs` y `test_skills` también. Con los vecinos (guiones de la 4b, sin huella fija en las pruebas): `robo.txt` y `robo_llevar` `e3d036b9edc9d3a9` → `59bb42874978d1b0`; `robo_vida.txt` `5c98fdcd15386fb5` → `35b6d5b9ee592a8e` (la E2s y la escanda cambian la comida desde la primera siembra, y con ella las partidas).
+
+## Lo que queda (E2c y E2d)
+
+- **E2c:** lazos (`house_bond`, uno para E2, la roga y E3; grado 2 con los consuegros, P1138), petición semanal, deudas (lista por castro, sección al final del bloque de la comida solo si hay alguna), devolver, plazo, perdón, ayuda sin deuda (P1074), simiente por cultivo con préstamos, sucesos 90–95, conflicto por deuda vencida, la leche que sobra se echa a perder.
+- **E2d:** órdenes 900–906 (902 y 906 con p1: 0 comida, 1 jornadas de la roga, que se rechaza con `kNoSystemYet` hasta que llegue), `deudas` con columna grano/jornadas, causas de confianza 12 y 13 preparadas para una segunda cuenta, prestigio 11, 12, 15 y 16, la charla de Una vida, guion `deudas.txt`.

@@ -1,5 +1,7 @@
+#include <cstddef>
 #include <cstdint>
 #include <span>
+#include <map>
 #include <set>
 #include <string>
 #include <vector>
@@ -13,6 +15,7 @@
 #include "galsim/food.hpp"
 #include "galsim/json.hpp"
 #include "galsim/scenario.hpp"
+#include "galsim/serialization.hpp"
 
 using namespace galsim;
 
@@ -270,4 +273,154 @@ TEST_CASE("The feast of the first pastures: nothing on the arrival, half a day o
     const FoodLedger* ledger = setup.food->ledger(setup.founded);
     REQUIRE(ledger != nullptr);
     CHECK(ledger->stores() == stores_of(setup.food->houses(world, setup.founded)));
+}
+
+TEST_CASE("E2a: the arithmetic of the classes is exact (economia.md §16.2)") {
+    using food_classes::Classes;
+    CHECK(food_classes::mul_div(7, 3, 2) == 10);
+    CHECK(food_classes::mul_div(std::int64_t{1} << 40, std::int64_t{1} << 40, std::int64_t{1} << 41) == std::int64_t{1} << 39);
+    CHECK(food_classes::mul_div(0, 5, 3) == 0);
+    Classes c{100, 50, 30, 20, 40, 10, 5, 7};
+    // The order of eating (P1062): milk, meat, wild, beans, then the grain in proportion.
+    Classes out{};
+    CHECK(food_classes::take_eat(c, 22, food_code::kClasses, &out) == 22);
+    CHECK(out[food_code::kClassMilk] == 5);
+    CHECK(out[food_code::kClassMeat] == 10);
+    CHECK(out[food_code::kClassWild] == 7);
+    CHECK(c[food_code::kBean] == 40);
+    CHECK(food_classes::take_eat(c, 140) == 140);
+    CHECK(c[food_code::kBean] == 0);
+    CHECK(food_classes::total(c) == 100);  // 200 of grain less 100, in proportion
+    CHECK(c[food_code::kSpelt] == 50);
+    CHECK(c[food_code::kBarley] == 25);
+    // More than there is: only what there is.
+    CHECK(food_classes::take_eat(c, 1000) == 100);
+    CHECK(food_classes::total(c) == 0);
+    // Proportional losses and the split keep the total, to the unit.
+    Classes d{333, 1, 0, 77, 9, 0, 13, 2};
+    CHECK(food_classes::take_share(d, 31, 0xFF) == 31);
+    CHECK(food_classes::total(d) == 435 - 31);
+    const std::vector<std::int64_t> parts = {100, 3, 0, 301};
+    std::int64_t given = 0;
+    Classes sum{};
+    food_classes::split(d, parts, [&](std::size_t i, const Classes& part) {
+        CHECK(food_classes::total(part) == parts[i]);
+        for (std::size_t k = 0; k < food_code::kClasses; ++k) {
+            CHECK(part[k] >= 0);
+            sum[k] += part[k];
+        }
+        given += food_classes::total(part);
+    });
+    CHECK(sum == d);
+    CHECK(given == 404);
+}
+
+TEST_CASE("E2a: every share's classes sum to its food, and survive save and load") {
+    FoundingSetup a = founding(11);
+    // The founding mix (P1088): grain and beans only, beans at half their part.
+    const food_classes::Classes mix = a.food->founding_mix();
+    CHECK(food_classes::total(mix) >= 999'990);
+    CHECK(mix[food_code::kClassMeat] == 0);
+    CHECK(mix[food_code::kClassMilk] == 0);
+    CHECK(mix[food_code::kBean] > 0);
+    CHECK(mix[food_code::kBean] * 5 < mix[food_code::kSpelt]);
+    for (int day = 0; day < 500; ++day) {
+        a.world->step_days(1);
+        for (const HouseFood& h : a.food->houses(*a.world, a.founded)) {
+            CHECK(food_classes::total(h.classes) == h.food);
+            for (const std::int64_t v : h.classes) CHECK(v >= 0);
+        }
+    }
+    // After a year there is milk and meat in the food at some point and the
+    // harvests went to their crops.
+    std::int64_t grain = 0;
+    for (const HouseFood& h : a.food->houses(*a.world, a.founded)) grain += h.classes[food_code::kSpelt];
+    CHECK(grain > 0);
+    const std::vector<std::byte> save = a.world->save();
+    FoundingSetup b = founding(12);
+    REQUIRE(b.world->load(std::span<const std::byte>(save)));
+    CHECK(b.world->state_hash() == a.world->state_hash());
+    const std::vector<HouseFood> ha = a.food->houses(*a.world, a.founded);
+    const std::vector<HouseFood> hb = b.food->houses(*b.world, b.founded);
+    REQUIRE(ha.size() == hb.size());
+    for (std::size_t i = 0; i < ha.size(); ++i) CHECK(ha[i].classes == hb[i].classes);
+}
+
+TEST_CASE("E2a: a food block of before E2 loads with its food split by the founding mix") {
+    FoundingSetup a = founding(13);
+    a.world->step_days(30);
+    Writer w;
+    a.food->save(w);
+    std::vector<std::byte> bytes = w.take();
+    // The block of E2a ends with section 3: after the section byte, the wild
+    // food, the level and the herd ledger of the castro (29 i64), the (i64,
+    // u32) of each share and the classes of each share (8 i64). Find the
+    // number of shares by where the byte 3 sits.
+    const std::size_t tail2 = 29 * 8;
+    std::size_t total_shares = 0;
+    for (std::size_t s = 1; s <= a.world->people().size() + 8; ++s) {
+        const std::size_t after = tail2 + s * 12 + s * 64;
+        if (bytes.size() < after + 1) break;
+        if (static_cast<std::uint8_t>(bytes[bytes.size() - after - 1]) == 3) {
+            total_shares = s;
+            break;
+        }
+    }
+    REQUIRE(total_shares > 0);
+    std::vector<std::byte> old(bytes.begin(), bytes.end() - static_cast<std::ptrdiff_t>(total_shares * 64));
+    old[old.size() - tail2 - total_shares * 12 - 1] = std::byte{2};
+    FoundingSetup b = founding(13);
+    Reader r{std::span<const std::byte>(old)};
+    REQUIRE(b.food->load(r));
+    const food_classes::Classes mix = b.food->founding_mix();
+    for (const HouseFood& h : b.food->houses(*a.world, a.founded)) {
+        CHECK(food_classes::total(h.classes) == h.food);
+        CHECK(h.classes[food_code::kClassMilk] == 0);
+        if (h.food > 1'000'000) CHECK(h.classes[food_code::kSpelt] > h.classes[food_code::kBean]);
+    }
+    CHECK(mix[food_code::kSpelt] > 0);
+}
+
+TEST_CASE("E2b: the forecast of the harvest is a pure range that holds what is reaped") {
+    FoundingSetup a = founding(21);
+    FoundingSetup b = founding(21);
+    const FoodParams& p = a.food->data().params;
+    std::int64_t checked = 0;
+    std::int64_t inside = 0;
+    std::map<std::pair<PersonId, std::size_t>, std::pair<std::int64_t, std::int64_t>> seen;
+    for (int day = 0; day < 2 * kDaysPerYear; ++day) {
+        a.world->step_days(1);
+        b.world->step_days(1);
+        const std::int32_t doy = a.world->date().day_of_year;
+        for (const HouseFood& h : a.food->houses(*a.world, a.founded)) {
+            for (std::size_t crop = 0; crop < food_code::kCrops; ++crop) {
+                const std::int32_t harvest = crop == food_code::kBean ? p.day_harvest_beans
+                                             : crop == food_code::kMillet || crop == food_code::kFoxtail ? p.day_harvest_millets
+                                                                                                         : p.day_harvest_winter;
+                if ((harvest - doy + kDaysPerYear) % kDaysPerYear != 10 || h.area_m2[crop] <= 0) continue;
+                const HarvestForecast f = a.food->harvest_forecast(*a.world, a.founded, h.members, h.area_m2[crop], crop);
+                REQUIRE(f.on);
+                CHECK(f.kg_lo <= f.kg_hi);
+                CHECK(f.kcal_lo >= 0);
+                CHECK(f.word <= forecast_code::kBad);
+                // The same again (the cache) and nothing of the world changes.
+                const HarvestForecast g = a.food->harvest_forecast(*a.world, a.founded, h.members, h.area_m2[crop], crop);
+                CHECK(g.kg_lo == f.kg_lo);
+                CHECK(g.kg_hi == f.kg_hi);
+                seen[{h.house, crop}] = {f.kg_lo, f.kg_hi};
+            }
+        }
+        CHECK(a.world->state_hash() == b.world->state_hash());
+        for (const Event& e : a.world->events().between(a.world->days_elapsed(), a.world->days_elapsed())) {
+            if (e.kind != event_kind::kHarvest) continue;
+            const auto it = seen.find({e.subject, static_cast<std::size_t>(e.object)});
+            if (it == seen.end()) continue;
+            ++checked;
+            inside += it->second.first <= e.value && e.value <= it->second.second + 1 ? 1 : 0;
+            seen.erase(it);
+        }
+    }
+    CHECK(checked > 10);
+    // P10-P90: most harvests fall inside (E-M17 measures it on 100 seeds).
+    CHECK(inside * 100 >= checked * 60);
 }

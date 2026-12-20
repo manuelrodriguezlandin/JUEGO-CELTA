@@ -226,7 +226,11 @@ TEST_CASE("Larder E1c: lo justo less the sown floor, the seed the food covers, o
         for (const LarderHouse& h : s.larder->houses(s.founded)) {
             // P1015: lo justo = need x days to the harvest - the floor, never below the minimum.
             const std::int64_t to_harvest = times(h.need_day * h.days_to_harvest, Fixed::one() - d.params.outside_share);
-            CHECK(h.food_just == std::max(to_harvest - h.sown_floor, h.need_day * d.params.min_food_days));
+            // E2b (P1065): and the milk and meat expected.
+            CHECK(h.food_just == std::max(to_harvest - h.sown_floor - h.expected_milk - h.expected_meat,
+                                          h.need_day * d.params.min_food_days));
+            CHECK(h.expected_milk >= 0);
+            CHECK(h.expected_meat >= 0);
             CHECK(h.sown_floor >= 0);
             CHECK(((static_cast<unsigned>(h.sown_crops) >> food_code::kSpelt) & 1U) == 0U);
             CHECK(((static_cast<unsigned>(h.sown_crops) >> food_code::kBarley) & 1U) == 0U);
@@ -249,7 +253,7 @@ TEST_CASE("Larder E1c: lo justo less the sown floor, the seed the food covers, o
                 std::int64_t ordinary = 0;
                 for (const std::size_t c : {food_code::kBean, food_code::kMillet, food_code::kFoxtail}) {
                     if (((static_cast<unsigned>(h.sown_crops) >> c) & 1U) == 0) continue;
-                    ordinary += s.food->crop_yield(hf->area_m2[c], Fixed::one(), Fixed::one(), Fixed::zero()).kcal;
+                    ordinary += s.food->crop_yield(hf->area_m2[c], Fixed::one(), Fixed::one(), Fixed::zero(), c).kcal;
                 }
                 CHECK(h.sown_floor < ordinary);
             }
