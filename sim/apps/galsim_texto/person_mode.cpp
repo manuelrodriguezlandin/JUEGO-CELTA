@@ -351,6 +351,7 @@ void TextGame::take_person(std::span<const std::string_view> words, std::ostream
     slot_ = 0;
     decisions_.clear();
     shown_expected_.clear();
+    relay_.clear();  // P1191: chosen
     if (vida()) {
         // Who the player is, from the day lived (order 606, ADR 0053).
         OrderRequest lead;
@@ -961,6 +962,12 @@ void TextGame::close_day(std::ostream& out, bool quiet) {
         return r.kind == order_kind::kPersonNight && r.params[0] == 2;
     });
     decisions_.clear();
+    std::vector<PersonId> housemates;  // P1191: her house before the day (for the relay)
+    if (vida() && agenda_ != nullptr && agenda_->household_of(led_) != kNobody) {
+        for (const PersonId id : world_.people().living()) {
+            if (id != led_ && agenda_->household_of(id) == agenda_->household_of(led_)) housemates.push_back(id);
+        }
+    }
     world_.step_days(1);
     note_parties();  // the party of a theft, as step_checked (no-op without the war; ADR 0063 §19.2)
     reported_until_ = world_.days_elapsed();
@@ -969,10 +976,9 @@ void TextGame::close_day(std::ostream& out, bool quiet) {
     const Person& me = world_.people().all()[led_ - 1];
     if (me.is_dead() || me.home != castro_) {
         if (vida()) {
-            out << (me.is_dead() ? "Ha muerto " + name_of(led_) + "." : name_of(led_) + " ya no vive en Castrolandín.")
-                << " Tu vida sigue en otra persona del castro (P439, provisional).\n";
+            const PersonId gone = led_;
             led_ = kNobody;
-            show_cards(out, false);
+            life_relay(out, gone, housemates);  // P1191 (§5.8)
             return;
         }
         out << (me.is_dead() ? "Ha muerto " + name_of(led_) + "." : name_of(led_) + " ya no vive en Castrolandín.")
@@ -1435,6 +1441,7 @@ bool TextGame::execute_person(std::string_view command_view, std::span<const std
 // ---------------------------------------------------------------- Una vida (ADR 0053)
 
 std::vector<PersonId> TextGame::cards() const {
+    if (!relay_.empty()) return relay_;  // P1191: the circle of the relay
     // Three people of different houses (P476, provisional): the head of the
     // largest house, a grown woman who is not a head, and a youth.
     std::vector<PersonId> pool;
