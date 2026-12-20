@@ -1340,6 +1340,23 @@ std::int32_t NeedsSystem::mood(const PersonNeeds& n, const Exposure& e, const Da
     return std::clamp(m, -10, 5);
 }
 
+void NeedsSystem::on_dawn(World& world) {
+    if (settlements_.empty() || conflicts_ == nullptr || !conflicts_->defence_on()) return;
+    const std::int64_t today = world.days_elapsed();
+    const Fixed hundred = Fixed::from_int(100);
+    for (const Chase& c : conflicts_->chases()) {
+        if (c.theft_day != today - 1 || !c.heard || c.mode != chase_code::kNow || c.members.size() < 2) continue;
+        for (const PersonId id : c.members) {
+            if (id == kNobody || id > people_.size() || (people_[id - 1].flags & kTracked) == 0) continue;
+            if (night_out_day_.size() < id) night_out_day_.resize(world.people().all().size(), -1);
+            if (night_out_day_[id - 1] == today) continue;
+            night_out_day_[id - 1] = today;
+            PersonNeeds& n = people_[id - 1];
+            n.rest = std::clamp(n.evening_level - data_.params.watch_cost, Fixed::zero(), hundred);
+        }
+    }
+}
+
 void NeedsSystem::on_day(World& world) {
     if (settlements_.empty()) return;
     const People& people = world.people();
@@ -1464,7 +1481,7 @@ void NeedsSystem::on_day(World& world) {
         // counted the day it is out) is a night awake; the watch is half.
         bool half = false;
         if (conflicts_ != nullptr && conflicts_->defence_on()) {
-            awake = awake || conflicts_->night_out(id, today);
+            // P1188: the night out is paid at today's dawn (on_dawn), not tonight.
             const SlotPlan* evening = planned ? agenda_->plan(id, agenda_code::kEvening) : nullptr;
             half = !awake && evening != nullptr && evening->activity == watch_activity_;
         }
@@ -1645,6 +1662,7 @@ bool NeedsSystem::load(Reader& in) {
     // The weather cache is keyed by the year, not by the seed: a world loaded
     // over one of another seed would keep the old weather (ADR 0053).
     weather_ = DailyWeather{};
+    night_out_day_.clear();  // derived (P1188)
     const std::uint8_t on = in.u8();
     if (!in.ok() || on > 1) return false;
     if (on == 0) {

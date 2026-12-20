@@ -108,6 +108,7 @@
 #include "galsim/food.hpp"
 #include "galsim/agenda.hpp"
 #include "galsim/life.hpp"
+#include "galsim/needs.hpp"
 #include "galsim/neighbours.hpp"
 #include "galsim/orders.hpp"
 #include "galsim/scenario.hpp"
@@ -1012,6 +1013,12 @@ struct Pr {
     std::int64_t clashed = 0;   // caught and a clash (shown)
     std::int64_t empty = 0;     // caught, back without a clash and without the cattle (PR2b, P1185)
     std::int64_t heads_back = 0;  // heads back by the chase (shown per chased theft, P1185)
+    // NV1, NV2 (P1188): who went out the night of a theft heard.
+    std::int64_t night_out = 0;       // dawns after a night out
+    std::int64_t night_watched = 0;   // ... whose rest is that of a night awake
+    std::int64_t night_twice = 0;     // ... who also lost the next night
+    double dawn1 = 0.0;               // rest at the dawn of the party (shown)
+    double dawn2 = 0.0;               // and the next dawn (shown)
     std::int64_t wounds = 0;    // our wounds of those chases
 };
 
@@ -1023,8 +1030,36 @@ bool play_pr(std::uint64_t seed, std::int32_t years, std::uint8_t mode, Pr& r) {
     if (!setup || !setup.neighbours->enabled() || !setup.conflicts->defence_on()) return false;
     World& world = *setup.world;
     const std::int64_t start = world.days_elapsed();
+    const NeedsSystem* needs = setup.needs;
+    const Fixed hundred = Fixed::from_int(100);
+    std::vector<std::pair<PersonId, Fixed>> expected;  // NV1: the dawn of tomorrow of whoever may go out tonight
     for (std::int64_t d = 0; d < std::int64_t{years} * kDaysPerYear; ++d) {
         world.step_days(1);
+        const std::int64_t today = world.days_elapsed();
+        if (needs != nullptr) {
+            for (const auto& [id, level] : expected) {
+                if (!needs->night_out_at_dawn(id, today)) continue;
+                ++r.night_out;
+                const Fixed dawn = needs->level_today(world, id, 0);
+                r.dawn1 += dawn.to_double();
+                r.night_watched += dawn == level ? 1 : 0;
+                // NV2: the night of the party's day (just ended) slept as anyone (quality 0 = awake);
+                // its rest is tomorrow's dawn.
+                const NeedsSystem::PersonNeeds* n = needs->person(id);
+                if (n == nullptr) continue;
+                r.dawn2 += n->rest.to_double();
+                r.night_twice += n->sleep_quality == Fixed::zero() ? 1 : 0;
+            }
+            expected.clear();
+            for (const Chase& ch : setup.conflicts->chases()) {
+                if (ch.theft_day != today || !ch.heard) continue;
+                for (const PersonId id : world.people().living()) {
+                    const NeedsSystem::PersonNeeds* n = needs->person(id);
+                    if (n == nullptr || world.people().all()[id - 1].home != setup.founded) continue;
+                    expected.emplace_back(id, std::clamp(n->evening_level - needs->data().params.watch_cost, Fixed::zero(), hundred));
+                }
+            }
+        }
         for (const Chase& ch : setup.conflicts->chases()) {
             if (ch.theft_day != world.days_elapsed() || !ch.can || ch.heard) continue;
             OrderRequest o;
@@ -1120,7 +1155,21 @@ int run_roles_and_chase(std::int64_t seeds, std::int32_t years, bool check, bool
             per_chase(now.clashed, now.chased) < per_chase(gather.clashed, gather.chased)) {
             std::printf("  AVISO: «ya» recupera más y choca menos por robo que «juntar» (a Roi, P1185)\n");
         }
+        // NV1, NV2 (P1188): both runs (the thefts heard keep their default, mostly «ya»).
+        const std::int64_t outs = now.night_out + gather.night_out;
+        const std::int64_t watched = now.night_watched + gather.night_watched;
+        const std::int64_t twice = now.night_twice + gather.night_twice;
+        std::printf("NV1/NV2 (P1188) salidas de noche tras un robo oído: %lld; al alba, el descanso de una noche en vela en %lld "
+                    "(%.1f %%); perdieron también la noche siguiente %lld; descanso medio al alba de la partida %.1f y al siguiente %.1f\n",
+                    static_cast<long long>(outs), static_cast<long long>(watched), pct(watched, outs), static_cast<long long>(twice),
+                    outs > 0 ? (now.dawn1 + gather.dawn1) / static_cast<double>(outs) : 0.0,
+                    outs > 0 ? (now.dawn2 + gather.dawn2) / static_cast<double>(outs) : 0.0);
+        const bool nv1 = outs > 0 && watched == outs;
+        const bool nv2 = twice == 0;
+        ok = ok && nv1 && nv2;
         if (check) {
+            std::printf("NV1 al alba de la partida, una noche en vela (100 %%): %s\n", nv1 ? "cumple" : "NO CUMPLE");
+            std::printf("NV2 nadie pierde dos noches por una salida (0): %s\n", nv2 ? "cumple" : "NO CUMPLE");
             std::printf("PR1 «ya» alcanza >= 1,5 × «juntar»: %s\n", pr1 ? "cumple" : "NO CUMPLE");
             std::printf("PR2 «juntar» recupera sin choque >= 1,5 × «ya» (× %.2f, P1181): %s\n",
                         k_now > 0 ? k_gather / k_now : 0.0, pr2 ? "cumple" : "NO CUMPLE");

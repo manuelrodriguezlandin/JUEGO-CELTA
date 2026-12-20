@@ -35,6 +35,10 @@ public:
     virtual std::string_view name() const noexcept = 0;
     // Called once per simulated day, after the date has advanced.
     virtual void on_day(World& world) = 0;
+    // Called once per simulated day after the orders of the day and before
+    // any system's on_day: what today's dawn is, once the orders are known
+    // (the night out after a theft, P1188). Most systems do nothing.
+    virtual void on_dawn(World& /*world*/) {}
     // Mixes the system's state into the world hash (for determinism tests).
     virtual std::uint64_t state_hash() const noexcept { return 0; }
     // False while the system has no state at all (e.g. a feature not switched

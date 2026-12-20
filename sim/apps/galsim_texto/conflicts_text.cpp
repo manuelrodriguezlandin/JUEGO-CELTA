@@ -1009,6 +1009,9 @@ std::string TextGame::war_event_line(const Event& e, const ConflictSystem* from,
             // chase and only if they went (chase_line).
             if (reason == stance_reason::kWarning) return {};
             if (reason == stance_reason::kEnd) {
+                if (old == war_code::kAlert && stance == war_code::kAlert) {  // P1190 (Iria, 20-12)
+                    return "Se acaba el plazo de Atentos por el robo; el castro sigue atento porque lo dijiste tú.";
+                }
                 return old == war_code::kAlert && stance == war_code::kCalm ? "El castro vuelve a dormir tranquilo." : std::string();
             }
             if (stance == old) return {};
@@ -1430,6 +1433,23 @@ std::string TextGame::stance_words(std::uint8_t pending) const {
     const std::uint8_t now = neighbours_->stance();
     std::string text = kStanceWords[now];
     const std::int64_t today = world_.days_elapsed();
+    const auto date = [&](std::int64_t day) { return format_date_es(date_from_days(world_.config().start_year, day)); };
+    const bool alone = now == war_code::kAlert && !neighbours_->stance_by_player() && neighbours_->alert_until() >= today;
+    if (alone && (neighbours_->keeps_alert() || pending == war_code::kAlert)) {
+        // P1190 (Iria, 20-12): confirmed during «Atentos sola».
+        return text + " (se puso sola por el robo, no cuesta confianza; hasta el " + date(neighbours_->alert_until()) +
+               ", y después sigue porque lo dices tú)";
+    }
+    if (now == war_code::kAlert && neighbours_->stance_by_player() && pending >= war_code::kStances) {
+        // P1190: kept when the term of «Atentos sola» ended (event 65 Atentos → Atentos, kEnd, that day).
+        const std::int64_t since = neighbours_->stance_day();
+        for (const Event& e : world_.events().between(since, since)) {
+            if (e.kind == event_kind::kStanceChange && static_cast<SettlementId>(e.subject) == castro_ && e.object == war_code::kAlert &&
+                (e.value & 0xFF) == war_code::kAlert && ((e.value >> 8) & 0xFF) == stance_reason::kEnd) {
+                return text + ", por el robo (desde el " + date(since) + ", porque lo dices tú)";
+            }
+        }
+    }
     if (pending < war_code::kStances) {
         text = kStanceWords[pending];
         if (pending != war_code::kCalm && neighbours_->last_motive() >= 0) {
@@ -1556,6 +1576,21 @@ void TextGame::war_command(const std::string& command, std::span<const std::stri
         }
         request.kind = order_kind::kStance;
         request.params[0] = stance;
+        // P1190 (Iria, 20-12): «Atentos» during «Atentos sola» keeps it free until its term.
+        const bool alone = neighbours_->stance() == war_code::kAlert && !neighbours_->stance_by_player() &&
+                           neighbours_->alert_until() >= today;
+        if (alone && stance == war_code::kAlert) {
+            const std::string until = format_date_es(date_from_days(world_.config().start_year, neighbours_->alert_until()));
+            if (neighbours_->keeps_alert() || pending == stance) {
+                out << "Ya está dicho: Atentos seguirá después del " << until << ", porque lo dices tú.\n";
+                return;
+            }
+            if (!send(request)) return;
+            out << "Atentos sigue. Hasta el " << until << " sigue por el robo, sin coste; desde ese día seguirá porque lo dices tú, "
+                << "y si pasan " << days_words(war.stances[war_code::kAlert].idle_days)
+                << " días sin un robo, las casas te escucharán menos.\n";
+            return;
+        }
         if (pending == stance) {
             out << "Ya lo dijiste: desde mañana, " << kStanceWords[stance] << ".\n";
             return;

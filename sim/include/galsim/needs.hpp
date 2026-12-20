@@ -326,6 +326,15 @@ public:
 
     std::string_view name() const noexcept override { return "needs"; }
     void on_day(World& world) override;
+    // P1188 (ADR 0063 §20.17): whoever goes out the night of a theft (the
+    // chase of today, after its 802) starts today as after a night awake:
+    // the rest of last night is undone and coste_velar paid. Tonight they
+    // sleep as anyone else (never two nights for one outing).
+    void on_dawn(World& world) override;
+    // That dawn was a night out (derived, not saved: the text's card and NV1).
+    bool night_out_at_dawn(PersonId id, std::int64_t day) const noexcept {
+        return id >= 1 && id <= night_out_day_.size() && night_out_day_[id - 1] == day;
+    }
     bool has_state() const noexcept override { return !settlements_.empty(); }
     // The orders of the led person (contract §12, §31, B1; ADR 0050): 602 (the
     // night: where the house sleeps, at the open where she is, or awake) and
@@ -552,6 +561,7 @@ private:
         Fixed level;
     };
     std::vector<Dawn> dawn_;  // derived: the level each one started today with (level_today)
+    std::vector<std::int64_t> night_out_day_;  // derived: the day whose dawn followed a night out (P1188)
     std::vector<PersonId> dying_;      // derived from the kDying flags (rebuilt after a load)
     std::int64_t orders_day_ = -1;     // the day of day_orders_ (never saved: a world is saved between days)
     std::vector<DayOrders> day_orders_;

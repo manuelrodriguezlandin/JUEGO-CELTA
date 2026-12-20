@@ -585,7 +585,11 @@ void TextGame::show_slot(std::ostream& out) {
         }
         state += lunch == 100 ? ". Has comido al salir" : lunch > 0 ? ". Has comido poco al salir" : ". No has comido";
     }
-    if (n != nullptr) {
+    const bool out_night = slot_ == agenda_code::kMorning && copy_systems_.needs != nullptr &&
+                           copy_systems_.needs->night_out_at_dawn(led_, copy.days_elapsed());
+    if (out_night) {
+        state += ". No has dormido: pasaste la noche tras ellos";  // P1188 (Iria, 20-12)
+    } else if (n != nullptr) {
         state += n->cold == 0 ? ". Anoche no pasaste frío" : n->cold <= 3 ? ". Anoche pasaste algo de frío"
                  : n->cold <= 6                      ? ". Anoche pasaste frío"
                  : n->cold <= 10                     ? ". Anoche pasaste mucho frío"
