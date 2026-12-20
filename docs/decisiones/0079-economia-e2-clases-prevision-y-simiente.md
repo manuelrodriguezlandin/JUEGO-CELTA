@@ -60,6 +60,28 @@
 - **Medido solo con la escanda a 110** (200 × 500 y 100 × 10 + 100 × 4): C1a 0,986 → **1,014**, C1b 16,6 → **17,9** semanas (tope 18: cerca), C3a +46,8 → +44,4 %, C3b 73,7 → 74,2 %, C3d +20,8 → +16,4 %; E-M14 rojo 12,7 → 10,5 % (agosto 11,0, septiembre 10,2, marzo 10,3); E-M3 27,6 < 78,1 < 92,6; E-M2 100 %, E-M2b 0,0 %, E-M2c 61,3 / 44,9 / 60,3 %; E-M17 igual (84,3 / 79,4 / 79,7 %, anchura 72 %: espera a P1194). Tras juntar `main` (e4fb90e), las mismas cifras.
 - **Huellas de P1198:** oro `0xBBBF106FB800CC59` → `0xC3ABF7FFB2F33DA7` (sin zonas `0x6703EB596C805012` → `0x28B28EC781BA1362`); `test_construction`, `test_needs` y `test_skills` también. Con los vecinos (guiones de la 4b, sin huella fija en las pruebas): `robo.txt` y `robo_llevar` `e3d036b9edc9d3a9` → `59bb42874978d1b0`; `robo_vida.txt` `5c98fdcd15386fb5` → `35b6d5b9ee592a8e` (la E2s y la escanda cambian la comida desde la primera siembra, y con ella las partidas).
 
+## P1194 · Las miradas al campo (20-12-2026; `economia.md` §16.15 punto 1; rama `claude/economia-e2-miradas`)
+
+- **El ruido de cada casa, cultivo y año en cuatro trozos** (`FoodSystem::noise_parts`, una sola definición para la siega y la previsión): cuatro sorteos normales en orden del flujo de siempre (`kPurposeNoise`, casa, año y cultivo), con desviación `ruido_cultivo × √peso`; el ruido de la siega es 1 + su suma, en [0,5, 1,5]. Misma desviación total, otras tiradas.
+- **Tres miradas** a `dias` [45, 21, 7] de la siega de cada cultivo (`looks_made`): cada una ve un trozo más. La previsión de una casa pone el centro en lo visto y la duda que queda con `ruido_cultivo × √(lo que falta)` (`rest_sd`, calculado al cargar con una raíz por bisección). Antes de la primera mirada, la de siempre (la caché del castro guarda ahora también el tiempo posible de cada cultivo, sin ruido, para combinarlo con el de cada casa: `forecast_range`).
+- **Datos:** registro `prevision_miradas` de `clima.json` (tipo `miradas`, `dias` y `peso` [0,25, 0,25, 0,25], `equilibrio`, [RECONSTRUCCIÓN] de sentido común), con su regla en `check_climate`. No hizo falta la palanca [0,3, 0,3, 0,3].
+- **La despensa** vuelve a calcular lo justo el día de cada mirada (como el día de un suceso del tiempo).
+
+| Criterio (release) | E2s en main | P1194 | Objetivo |
+|---|---|---|---|
+| E-M17 cobertura a 60 / 30 / 7 días | 84,3 / 79,4 / 79,7 % | 84,2 / 79,7 / 82,5 % | 75–90 % |
+| E-M17 anchura a 7 días ÷ a 60 | 72 % | **37 %** | ≤ 60 % |
+| E-M17b error del centro a 60 / 30 / 7 días (informe) | — | 11,9 / 7,6 / 4,5 % | baja |
+| C1a / C1b | 1,014 / 17,9 | 1,013 / 17,9 | 0,85–1,05 / 10–18 |
+| C3a / C3b / C3d | +44,4 / 74,2 / +16,4 % | +44,0 / 74,4 / +17,3 % | cumplen |
+| E-M14 rojo, agosto / septiembre / marzo | 10,5 %; 11,0 / 10,2 / 10,3 | 10,5 %; 10,6 / 9,5 / 10,5 | ≤ +5 |
+| E-M10 cambios de color (media, peor casa) | 0,7, 6,6 | 0,7, 5,5 | ≤ 6, ≤ 12 |
+| E-M2 / E-M2b / E-M3 | 100 % / 0,0 % / 27,6 < 78,1 < 92,6 | 100 % / 0,0 % / 29,8 < 81,1 < 93,1 | cumplen |
+| E-M9 despensa (ns por persona-día) | 63–67 | 71 | ≤ 80 |
+
+- **Huellas** (a propósito: otras tiradas del ruido): oro `0xC3ABF7FFB2F33DA7` → `0xA5D6A2FF294B6A78` (sin zonas `0x28B28EC781BA1362` → `0x55B1C0666F2D3F9C`); `test_construction`, `test_needs` y `test_skills` también. `robo.txt` y `robo_llevar` `59bb42874978d1b0` → `a4ab8391f5005862`; `robo_vida.txt` no cambia (`35b6d5b9ee592a8e`: acaba antes de la primera siega).
+- **Coste:** la despensa sube de 63–67 a 71 ns por persona-día (la previsión de cada casa tras una mirada: los cuatro trozos de su flujo y los percentiles con su parte vista; sin divisiones en el bucle y con un búfer reutilizado).
+
 ## Lo que queda (E2c y E2d)
 
 - **E2c:** lazos (`house_bond`, uno para E2, la roga y E3; grado 2 con los consuegros, P1138), petición semanal, deudas (lista por castro, sección al final del bloque de la comida solo si hay alguna), devolver, plazo, perdón, ayuda sin deuda (P1074), simiente por cultivo con préstamos, sucesos 90–95, conflicto por deuda vencida, la leche que sobra se echa a perder.

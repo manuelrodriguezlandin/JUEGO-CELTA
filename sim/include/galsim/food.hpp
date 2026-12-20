@@ -236,6 +236,16 @@ struct ClimateParams {
     Fixed p_storm;
     Fixed storm_house_share;
     Fixed crop_noise;
+    // P1194 (economia.md §16.15), the looks at the field: the house's noise
+    // of each crop comes in four parts with these shares of its variance; the
+    // first three are seen look_days days before the crop's harvest, the
+    // last one at the harvest ("prevision_miradas" of clima.json).
+    std::array<std::int32_t, 3> look_days{45, 21, 7};
+    std::array<Fixed, 3> look_weight{};
+    // Derived when loading: the standard deviation of each part (x crop
+    // noise is the draw's) and of what is left after k looks (k = 0..3).
+    std::array<Fixed, 4> look_sd{};
+    std::array<Fixed, 4> rest_sd{};
     std::int32_t year_start_day = 273;  // 1 October
     Fixed scarce_threshold;
     Fixed bad_threshold;
@@ -744,13 +754,21 @@ public:
     HarvestForecast harvest_forecast(const World& world, SettlementId settlement, std::span<const PersonId> members,
                                      std::int64_t area_m2, std::size_t crop) const;
     // The factor of `crop` the castro can expect (low, high and centre of the
-    // range, on area x yield per hectare), without the house's own factors.
+    // range, on area x yield per hectare) before any look at the field, without
+    // the house's own factors.
     struct ForecastFactor {
         Fixed lo;
         Fixed hi;
         Fixed centre;
     };
     ForecastFactor forecast_factor(const World& world, SettlementId settlement, std::size_t crop) const;
+    // P1194: the four parts of the noise of `crop` of `house` in the
+    // agricultural year `year` (one definition for the harvest and the looks:
+    // drawn in order from the stream of the noise). The harvest's noise is
+    // 1 + their sum, kept in [0.5, 1.5].
+    std::array<Fixed, 4> noise_parts(const World& world, PersonId house, std::int32_t year, std::size_t crop) const;
+    // How many looks at the field of `crop` have been made today (0-3).
+    std::size_t looks_made(const World& world, std::size_t crop) const;
     // E2a (§16.2, P1088): the weights (millionths) of the classes in the food
     // of the founding, of a newcomer and of a game saved before E2: the
     // starting area of each crop x its yield, the beans at half their part
@@ -856,8 +874,15 @@ private:
         std::uint32_t happened = 0;  // the events seen that happened
         std::uint8_t storm = 0;    // 0 unknown, 1 storm in the castro, 2 none
         std::array<ForecastFactor, food_code::kCrops> crops{};
+        // The weather factor still possible of each crop and its weight
+        // (distinct values, ascending; weights summing to about 1), without the noise.
+        std::array<std::vector<std::pair<Fixed, Fixed>>, food_code::kCrops> events{};
     };
     mutable std::vector<ForecastCache> forecast_cache_;
+    mutable std::vector<std::pair<Fixed, Fixed>> forecast_points_;  // scratch of forecast_range
+    const ForecastCache& forecast_state(const World& world, SettlementId settlement) const;
+    // The percentiles of weather x (1 + known + sd x z), z the normal in 21 parts.
+    ForecastFactor forecast_range(const std::vector<std::pair<Fixed, Fixed>>& events, Fixed known, Fixed sd) const;
     struct Processed {
         SettlementId settlement = kNoSettlement;
         std::int64_t day = -1;

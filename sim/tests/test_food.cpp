@@ -424,3 +424,44 @@ TEST_CASE("E2b: the forecast of the harvest is a pure range that holds what is r
     // P10-P90: most harvests fall inside (E-M17 measures it on 100 seeds).
     CHECK(inside * 100 >= checked * 60);
 }
+
+TEST_CASE("P1194: the looks at the field narrow the forecast, and the noise parts are the harvest's") {
+    FoundingSetup a = founding(23);
+    const FoodData& d = a.food->data();
+    // The parts' spread: the variances of the four parts sum to the noise's.
+    Fixed variance;
+    for (const Fixed sd : d.climate.look_sd) variance += sd * sd;
+    CHECK(variance > Fixed::lit(0.99));
+    CHECK(variance < Fixed::lit(1.01));
+    CHECK(d.climate.rest_sd[0] == Fixed::one());
+    CHECK(d.climate.rest_sd[3] < d.climate.rest_sd[1]);
+    const FoodParams& p = d.params;
+    std::map<std::pair<PersonId, std::size_t>, std::int64_t> width60;
+    std::int64_t narrower = 0;
+    std::int64_t pairs = 0;
+    for (int day = 0; day < 2 * kDaysPerYear; ++day) {
+        a.world->step_days(1);
+        const std::int32_t doy = a.world->date().day_of_year;
+        for (const HouseFood& h : a.food->houses(*a.world, a.founded)) {
+            for (std::size_t crop = 0; crop < food_code::kCrops; ++crop) {
+                if (h.area_m2[crop] <= 0) continue;
+                const std::int32_t harvest = crop == food_code::kBean ? p.day_harvest_beans
+                                             : crop == food_code::kMillet || crop == food_code::kFoxtail ? p.day_harvest_millets
+                                                                                                         : p.day_harvest_winter;
+                const std::int32_t ahead = (harvest - doy + kDaysPerYear) % kDaysPerYear;
+                if (ahead != 60 && ahead != 7) continue;
+                CHECK(a.food->looks_made(*a.world, crop) == (ahead == 7 ? 3U : 0U));
+                const HarvestForecast f = a.food->harvest_forecast(*a.world, a.founded, h.members, h.area_m2[crop], crop);
+                const auto key = std::make_pair(h.house, crop);
+                if (ahead == 60) {
+                    width60[key] = f.kg_hi - f.kg_lo;
+                } else if (const auto it = width60.find(key); it != width60.end() && it->second > 0) {
+                    ++pairs;
+                    narrower += (f.kg_hi - f.kg_lo) * 10 < it->second * 8 ? 1 : 0;
+                }
+            }
+        }
+    }
+    CHECK(pairs > 5);
+    CHECK(narrower * 10 >= pairs * 8);
+}
