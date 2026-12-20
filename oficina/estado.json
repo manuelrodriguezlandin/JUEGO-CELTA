@@ -1,97 +1,118 @@
 {
   "juego": "Lethes: Terra Castrexa",
-  "fase": "Fase 1 en marcha: un año jugable en texto en Castrolandín con conflictos, charlas de Una vida, el monte que vuelve y se quema, y la despensa a la vista. En Unreal, el relieve real de Castrolandín ya corre en el PC del hermano: ≈ 227 FPS de media sin arte (objetivo 30 FPS, 0074).",
-  "actualizado": "2026-12-19 14:05",
-  "siguiente": "Xoán: el relieve lejano para que el horizonte no parezca mar. Antía: rematar los arreglos de la QA 2 de las charlas. Después: P971–P980, la 4b, M2b y la roga.",
+  "fase": "Fase 1 en marcha: un año jugable en texto en Castrolandín con conflictos, robos que se persiguen (también en Una vida, decidiendo tú), charlas y visitas, el monte que vuelve y se quema, y la despensa a la vista. Unreal, en pausa hasta que el director lo retome.",
+  "actualizado": "2026-12-20 12:30",
+  "siguiente": "Antía: la E2 de la economía (comida por clases, previsión de la cosecha, simiente) y la QA 3 de las visitas con M2b. Después: las miradas al campo, la E2c (ayuda entre parientes), la roga y el trueque (E3).",
   "equipo": [
     {
       "id": "breogan",
       "nombre": "Breogán",
       "rol": "Producción · productor y CEO",
       "estado": "trabajando",
-      "tarea": "Integrar y probar en el PC",
-      "ultimo_mensaje": "El relieve real de Castrolandín ya funciona en Unreal: 4,4 ms por fotograma.",
+      "tarea": "Integrar la E2 y las visitas cuando lleguen",
+      "ultimo_mensaje": "El robo en Una vida, con los 17 arreglos de Uxía, ya está en main (19 pruebas bien).",
       "entregas": [
+        "QA 2 de la 4b en main (e4fb90e)",
         "Nivel Primera probado en el PC (ad810ba)",
         "E1c y remate del monte en main",
-        "E1 en main (203a17f)",
-        "Arreglos del monte en main (ca61351)"
+        "E1 en main (203a17f)"
       ],
-      "actualizado": "2026-12-19"
+      "actualizado": "2026-12-20"
     },
     {
       "id": "antia",
       "nombre": "Antía",
       "rol": "Programación",
       "estado": "trabajando",
-      "tarea": "Arreglos de la QA 2 de las charlas",
-      "ultimo_mensaje": "E1c y el remate del monte, hechos: la despensa ya no se pone roja en agosto sin motivo.",
+      "tarea": "E2 de la economía y QA 3 de las visitas con M2b",
+      "ultimo_mensaje": "E2a, E2b y E2s medidas: la previsión de la cosecha ya va en horquilla.",
       "entregas": [
+        "Arreglos de la QA 2 de la 4b",
         "E1c de la despensa",
         "Remate del monte (demo con viento)",
         "Despensa a la vista (E1)"
       ],
-      "actualizado": "2026-12-19"
+      "actualizado": "2026-12-20"
     },
     {
       "id": "xoan",
       "nombre": "Xoán",
       "rol": "Arte y gráficos",
-      "estado": "trabajando",
-      "tarea": "Relieve lejano: el horizonte de la comarca",
-      "ultimo_mensaje": "Fuera de los 2 × 2 km se ve azul: toca poner los montes hasta el horizonte.",
+      "estado": "libre",
+      "tarea": "En pausa con Unreal",
+      "ultimo_mensaje": "El relieve lejano queda para cuando vuelva Unreal.",
       "entregas": [
         "Relieve de Castrolandín (1009²)",
         "Portada a sangre (0072 §10)",
         "Mapa con capas y nombres bajo los castros"
       ],
-      "actualizado": "2026-12-19"
+      "actualizado": "2026-12-20"
     },
     {
       "id": "uxia",
       "nombre": "Uxía",
       "rol": "Sonido",
       "estado": "libre",
-      "tarea": "Siguiente: QA 3 de las charlas",
-      "ultimo_mensaje": "QA 1 del monte: 23 puntos; el crítico (requemar lo negro) ya está arreglado.",
+      "tarea": "Siguiente: QA de la E2",
+      "ultimo_mensaje": "QA 2 de la 4b: 17 puntos, los dos críticos ya arreglados.",
       "entregas": [
+        "QA 2 de la 4b (17 puntos)",
         "QA 1 del monte (23 puntos)",
         "QA 1 de M2",
         "Sonido del monte (§16)"
       ],
-      "actualizado": "2026-12-19"
+      "actualizado": "2026-12-20"
     },
     {
       "id": "roi",
       "nombre": "Roi",
       "rol": "Jugabilidad",
       "estado": "libre",
-      "tarea": "Esperando E1c y el remate del monte",
-      "ultimo_mensaje": "El tiempo solo se corta cuando hay algo que decidir o un daño sin arreglo.",
+      "tarea": "Esperando la E2 medida",
+      "ultimo_mensaje": "Las miradas al campo a 45, 21 y 7 días: la previsión aprende antes de segar.",
       "entregas": [
+        "Respuestas a la E2 (P1194–P1199)",
         "QA del monte (P1000–P1013)",
         "Respuesta a E1 (P1014–P1023)",
         "CM1 y la demo (P1024–P1026)"
       ],
-      "actualizado": "2026-12-19"
+      "actualizado": "2026-12-20"
     },
     {
       "id": "iria",
       "nombre": "Iria",
       "rol": "Historia y realismo",
       "estado": "libre",
-      "tarea": "Revisar las frases de E1c y del remate",
-      "ultimo_mensaje": "Sin vetos. «Echado a perder», no «perdido en el almacén»: el almacén común no está documentado.",
+      "tarea": "Revisar las frases de M2b y de la E2",
+      "ultimo_mensaje": "Escanda a 110 kg/ha en grano limpio: los 150 de Columela son de espiguilla.",
       "entregas": [
+        "Revisión de la E2 (apta con cambios)",
         "Frases de la despensa (§15.14, §15.16)",
         "Frases del monte (§10.17, §10.19)",
         "Códice «Roma y el final libre»"
       ],
-      "actualizado": "2026-12-19"
+      "actualizado": "2026-12-20"
     }
   ],
   "preguntas": [],
   "tablon": [
+    {
+      "fecha": "2026-12-20",
+      "autor": "Breogán",
+      "para": [
+        "Todos"
+      ],
+      "texto": "La QA 2 de la 4b, arreglada y en main: guardar tras perseguir ya carga y la muerte de tu persona pasa el relevo (§5.8). Demo de P1100 enviada al director."
+    },
+    {
+      "fecha": "2026-12-20",
+      "autor": "Roi",
+      "para": [
+        "Antía",
+        "Iria"
+      ],
+      "texto": "E2: miradas al campo (P1194), la leche del día no se raciona (P1196), grano y habas a partes (P1197). Escanda 110 en grano limpio."
+    },
     {
       "fecha": "2026-12-19",
       "autor": "Breogán",
@@ -115,23 +136,6 @@
         "Todos"
       ],
       "texto": "Lethes corre en Unreal 5.9 en el PC del hermano del director: la simulación dentro del motor, 5,1 ms por fotograma sin arte. Objetivo: 30 FPS (0074)."
-    },
-    {
-      "fecha": "2026-12-18",
-      "autor": "Breogán",
-      "para": [
-        "Todos"
-      ],
-      "texto": "Ronda 5/7/8 respondida (0073): sin arco en el Hierro, fechas de inicio por yacimiento, desde las mámoas, Bronce Final propio y Roma vencible como licencia."
-    },
-    {
-      "fecha": "2026-12-18",
-      "autor": "Roi",
-      "para": [
-        "Antía",
-        "Iria"
-      ],
-      "texto": "QC2: la marcha también madura sola, con una estación de aviso («habla de irse»); unas paces lo cortan (P942–P946)."
     }
   ]
 }
