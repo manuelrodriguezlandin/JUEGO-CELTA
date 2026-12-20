@@ -799,6 +799,24 @@ Todo es de detalle y provisional (0020 §2); nada cambia el rumbo. Se enseña en
 
 **Pregunta para el director:** ninguna.
 
+### 12.18 Tras P1207–P1210 y el paso 0 de M2b: VV1, R1 con el mundo y CH4 (Roi, 20-12-2026; P1216–P1218; sin medir)
+
+Todo es de detalle y provisional (0020 §2); nada cambia el rumbo. Se enseña en la demo de M2 / QA 4.
+
+| N.º | Duda | Regla | Motivo |
+|---|---|---|---|
+| P1216 | VV1 sale 0,02 visitas que vienen por semana (de 37 a 100 en 80 partidas-año; 17 para tu persona en cama), bajo el aviso de 0,03; CH12 no sube (2,19) | **Se acepta y no se ajusta nada ahora.** VV1 sigue **sin juzgar**; se vuelve a mirar al cerrar M2b. No se suben `visita_viene_prob` ni los días de los motivos | Los motivos ya son todos los que en la vida real traen visitas (P1207); la cifra baja dice que en dos años pasan pocas cosas graves, y eso está bien. Una visita debe significar algo: si viene a menudo, deja de notarse. Lo que falta en los días vacíos es vida propia de las otras casas, y eso es M2b, no este motivo. Lo bueno: casi se triplican y CH12 no empeora |
+| P1217 | R1 (El común) se juega sin el mundo; Una vida ya juega como el texto | **Sí: R1 también se juega con el mundo** (vecinos, conflictos, monte y despensa, como `galsim_texto`), y `--sin-mundo` da el antes, igual que en Una vida. Mismo rango (8–20 cortes al año). Si con el mundo sale de rango, se enseña el desglose por motivo y me lo pasáis antes de tocar nada | Un criterio mide lo que juega el jugador; El común del texto lleva el mundo encendido, y los robos, el fuego y los avisos de la despensa también cortan el tiempo. Medirlo sin ellos daría un R1 que nadie juega |
+| P1218 | CH4 da 1,66 con el mundo, bajo el 1,7 final de P1160 | **Confirmado: el 1,7 se juzga al cerrar M2b** (pasos 1–7); hasta entonces se enseña sin juzgar, con el aviso por debajo de 1,6. **Si M2b no llega a 1,7**, no se inventan temas: se mira el embudo por fuente de `--charla` y se sube el peso de los temas 6 y 8 (las otras casas) en la velada, en pasos de 0,1 y con CH12 vigilado; si aun así no llega, el umbral final pasa a 1,65 con el mundo y lo anoto como provisional | La diferencia es pequeña (0,04) y su causa probable es buena: con el mundo hay más hechos de un mismo tipo (robos, monte). M2b trae justo lo que falta, la variedad de las otras casas. Bajar el umbral es el último recurso, no el primero |
+
+**Encargo para Antía** (en M2b o antes, si es barato):
+1. P1217: R1 con el mundo por defecto en `galsim_life_criteria` (`--sin-mundo`, el antes); cifra antes y después en ADR 0070.
+2. P1216 y P1218: VV1 y CH4 sin juzgar hasta cerrar M2b (CH4 con aviso < 1,6); al cerrar M2b, CH4 ≥ 1,7 juzgado, con el plan de P1218 si no llega.
+
+**Para Iria:** nada nuevo (sigue lo pedido en P1207: la llegada «a verte» y la compañía en segunda persona).
+
+**Pregunta para el director:** ninguna.
+
 ## 13. Umbrales de las condiciones (Roi, 18-12-2026; P785–P792)
 
 **Estado de cada una:** **hay** (el dato existe hoy en el núcleo), **nuevo en M2** (lo crea M2 en la vida), **derivado** (falta un dato derivado pequeño en otro sistema, §12.3), **sin dato aún** (mientras tanto, la condición es siempre falsa; el validador la acepta y sus textos no salen). Cifras en `charla.json` con el nombre que va entre paréntesis.
