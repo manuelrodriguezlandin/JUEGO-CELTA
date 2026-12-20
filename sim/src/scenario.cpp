@@ -226,6 +226,7 @@ CastroSetup add_castro_systems(World& world, const CastroData& data) {
     setup.conflicts->set_agenda(setup.agenda);
     setup.conflicts->set_zones(setup.zones);
     setup.conflicts->set_life(setup.life);
+    setup.life->set_conflicts(setup.conflicts);  // M2b (§13.5): read only
     setup.conflicts->set_needs(setup.needs);
     setup.agenda->set_conflicts(setup.conflicts);
     setup.construction->set_conflicts(setup.conflicts);

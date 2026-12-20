@@ -9,6 +9,7 @@
 #include <cstdint>
 #include <optional>
 #include <span>
+#include <string>
 #include <string_view>
 #include <utility>
 #include <vector>
@@ -16,6 +17,7 @@
 #include "galsim/agenda.hpp"
 #include "galsim/assembly.hpp"
 #include "galsim/calendar.hpp"
+#include "galsim/conflicts.hpp"
 #include "galsim/construction.hpp"
 #include "galsim/demography.hpp"
 #include "galsim/event_kinds.hpp"
@@ -23,6 +25,7 @@
 #include "galsim/kinship.hpp"
 #include "galsim/life.hpp"
 #include "galsim/needs.hpp"
+#include "galsim/neighbours.hpp"
 #include "galsim/skills.hpp"
 #include "galsim/talk.hpp"
 #include "galsim/zones.hpp"
@@ -42,6 +45,14 @@ constexpr std::int32_t kRepeatExhaustionDays = 14;  // 8d: two in 14 days (§13.
 constexpr std::int64_t kNeglectedTellDays = 6;      // P955: «el otro día», up to 6 days after
 constexpr std::int64_t kNeglectedSpacingDays = 7;   // P969: one 7e to the led person in 7 days at most
 constexpr std::uint64_t kEveningPurpose = 8;        // TALK stream of the evening's news (P949)
+// M2b (§13.5): the bits of a 52/54 value (conflict_value::pack) and of a union fact.
+constexpr std::uint8_t dispute_cause(std::int64_t v) noexcept { return static_cast<std::uint8_t>((static_cast<std::uint64_t>(v) >> 32) & 0xFF); }
+constexpr std::uint8_t dispute_scale(std::int64_t v) noexcept { return static_cast<std::uint8_t>((static_cast<std::uint64_t>(v) >> 44) & 0xF); }
+constexpr std::int64_t kUnionDowry = 0x100;    // a 74 of one of the two that day (con_dote)
+constexpr std::int64_t kUnionDowryIn = 0x200;  // ... brought in from another castro (kIn)
+constexpr std::int64_t kUnionDowryOther = 0x400;  // ... and it is the partner's (`other`), not `about`'s
+constexpr std::int32_t kWoundedTail = 3;       // P1158: 2g while in bed and 3 days more
+constexpr std::int32_t kKinSide = 4;           // P851, P1159: kinship sum <= 4
 
 bool lives_in(const World& world, PersonId id, SettlementId castro) {
     const std::span<const Person> all = world.people().all();
@@ -399,7 +410,15 @@ void LifeSystem::collect_facts(World& world) {
                         across = true;
                     }
                 }
-                add_fact(make(talk_source::kUnion, "union", subject, subject, object, across ? 1 : 0, d, validity(3), false));
+                // P1155: con_dote, a 74 (kOut, or kIn from another castro) of one of the two that day.
+                std::int64_t dowry = 0;
+                for (const Event& m : events) {
+                    if (m.kind != event_kind::kHerdDowry || (m.subject != e.subject && m.subject != e.object) || dowry != 0) continue;
+                    const std::uint8_t how = herd_value::how(m.value);
+                    if (how != herd_value::kOut && how != herd_value::kIn) continue;
+                    dowry = kUnionDowry | (how == herd_value::kIn ? kUnionDowryIn : 0) | (m.subject == e.object ? kUnionDowryOther : 0);
+                }
+                add_fact(make(talk_source::kUnion, "union", subject, subject, object, (across ? 1 : 0) | dowry, d, validity(3), false));
                 break;
             }
             case event_kind::kDeath: {
@@ -531,7 +550,175 @@ void LifeSystem::collect_facts(World& world) {
                 }
                 break;
             }
+            // ---- M2b (§13.5): the conflicts of the castro, the herd of the house.
+            case event_kind::kGrievance: {
+                // 67 inside (P1157, P1153): the offended house (subject) about the house pointed at.
+                if (e.subject == 0 || !ours(subject) || !ours(object)) break;
+                const std::uint8_t cause = conflict_value::grievance_cause(e.value);
+                std::string_view t;
+                switch (cause) {
+                    case conflict_code::kCauseStrayCattle: t = "ganado_en_sembrado"; break;
+                    case conflict_code::kCauseBorders: t = "lindes"; break;
+                    case conflict_code::kCauseWork: t = "turnos_zona"; break;
+                    case conflict_code::kCauseInsults: t = "rina_fiesta"; break;
+                    case conflict_code::kCauseInheritance: t = "herencia_reclamada"; break;
+                    case conflict_code::kCauseTrespass: t = "lena_de_mas"; break;
+                    default: break;
+                }
+                if (t.empty()) break;
+                TalkFact f = make(talk_source::kWhatHappened, t, static_cast<PersonId>(conflict_value::grievance_who(e.value)), subject,
+                                  object, e.value, d, validity(talk_topic::kGrievance), false);
+                // P1152: with a complaint it is the conflict that opens the same day: one key.
+                if (conflict_value::grievance_complained(e.value)) {
+                    for (const Event& o : events) {
+                        if (o.kind == event_kind::kConflictOpened && o.subject == e.subject && o.object == e.object &&
+                            dispute_scale(o.value) == conflict_scale::kA && dispute_cause(o.value) == cause) {
+                            f.key = key_of(talk_source::kDisputeOpen, conflict_value::id_of(o.value), 0, 0);
+                        }
+                    }
+                }
+                add_fact(f);
+                break;
+            }
+            case event_kind::kConflictOpened:
+            case event_kind::kConflictClosed: {
+                // Scale A between two houses of ours; scale B when a neighbour complains of a house of
+                // ours (con_fuera). Never the thefts nor the revenges (the night tells them, P1150).
+                const std::uint8_t scale = dispute_scale(e.value);
+                const std::uint8_t cause = dispute_cause(e.value);
+                if (cause == conflict_code::kCauseTheft || cause == conflict_code::kCauseRevenge) break;
+                const bool inside = scale == conflict_scale::kA && ours(subject) && ours(object);
+                const bool outside = scale == conflict_scale::kB && e.subject == 0 && ((static_cast<std::uint64_t>(e.value) >> 48) & 0xFF) != 0 &&
+                                     ours(object);
+                if (!inside && !outside) break;
+                const std::uint32_t id = conflict_value::id_of(e.value);
+                const PersonId complains = inside ? subject : kNobody;
+                if (e.kind == event_kind::kConflictOpened) {
+                    TalkFact f = make(talk_source::kDisputeOpen, "pleito_abierto", kNobody, complains, object, e.value, d,
+                                      validity(talk_topic::kDispute), false);
+                    f.key = key_of(talk_source::kDisputeOpen, id, 0, 0);
+                    add_fact(f);
+                    break;
+                }
+                // Closed: the open news ends (another fact, with its key).
+                const std::uint64_t open_key = key_of(talk_source::kDisputeOpen, id, 0, 0);
+                std::erase_if(facts_, [&](const TalkFact& x) { return x.key == open_key && x.source == talk_source::kDisputeOpen; });
+                const std::uint8_t out = conflict_value::outcome_of(e.value);
+                std::string_view t;
+                std::uint8_t source = talk_source::kDisputeClosed;
+                PersonId leaver = object;
+                switch (out) {
+                    case conflict_code::kAgreement:
+                    case conflict_code::kCompensation:
+                    case conflict_code::kSettled: t = "pleito_arreglado"; break;
+                    case conflict_code::kFadeAway:
+                    case conflict_code::kOath:
+                    case conflict_code::kBreak: t = "pleito_sin_arreglo"; break;
+                    case conflict_code::kFight: {
+                        if (!inside) break;
+                        // P1153: not after a mortal wound or a death of that fight (3c with causa_violencia).
+                        bool mortal = false;
+                        for (const Event& w : events) {
+                            mortal = mortal || (w.kind == event_kind::kWound && chase_code::wound_phase_of(w.value) == chase_code::kPhaseMortal &&
+                                                chase_code::wound_conflict_of(w.value) == id);
+                        }
+                        if (!mortal) t = "pleito_a_golpes";
+                        break;
+                    }
+                    case conflict_code::kLeaves:
+                        if (!inside) break;
+                        t = "casa_se_va";
+                        source = talk_source::kLeaves;
+                        if (lives_in(world, object, castro_) && !lives_in(world, subject, castro_)) leaver = subject;
+                        break;
+                    default: break;
+                }
+                if (t.empty()) break;
+                // 10f: `other` is the house that goes and `house` the other one (the regla of 10e/10f).
+                const PersonId other = source == talk_source::kLeaves ? leaver : object;
+                const PersonId house = source == talk_source::kLeaves ? (leaver == object ? subject : object) : complains;
+                TalkFact f = make(source, t, kNobody, house, other, e.value, d, validity(talk_topic::kDispute), false);
+                f.key = key_of(source, id, 0, 0);
+                add_fact(f);
+                break;
+            }
+            case event_kind::kSetAside: {
+                // 68 when it starts (10e): `other` the house set aside, `house` the one that complained.
+                if (e.value != 1 || !ours(subject) || conflicts_ == nullptr) break;
+                const Conflict* c = conflicts_->get(static_cast<std::uint32_t>(e.object));
+                if (c == nullptr || !c->inside()) break;
+                const PersonId complains = same_house(c->house, subject) ? c->accused : c->house;
+                TalkFact f = make(talk_source::kSetAside, "casa_apartada", kNobody, complains, subject, static_cast<std::int64_t>(e.object), d,
+                                  validity(talk_topic::kDispute), false);
+                f.key = key_of(talk_source::kSetAside, e.object, 0, 0);
+                add_fact(f);
+                break;
+            }
+            case event_kind::kLeaveWarning: {
+                // 69 (P1159): «hablan de irse» while the warning lives (14 days at most); «se va» (10f).
+                const std::uint8_t phase = conflict_value::warning_phase(e.value);
+                const std::uint64_t talk_key = key_of(talk_source::kLeaveTalk, e.subject, 0, e.object);
+                if (phase != conflict_value::kWarned) {
+                    std::erase_if(facts_, [&](const TalkFact& x) { return x.key == talk_key && x.source == talk_source::kLeaveTalk; });
+                }
+                if (phase == conflict_value::kWarned && ours(subject)) {
+                    TalkFact f = make(talk_source::kLeaveTalk, "hablan_de_irse", kNobody, object, subject, e.value, d,
+                                      validity(talk_topic::kDispute), false);
+                    f.key = talk_key;
+                    add_fact(f);
+                } else if (phase == conflict_value::kWarnLeft) {
+                    TalkFact f = make(talk_source::kLeaves, "casa_se_va", kNobody, object, subject, 0, d, validity(talk_topic::kDispute),
+                                      false);
+                    f.key = key_of(talk_source::kLeaves, e.subject, d, e.object);
+                    add_fact(f);
+                }
+                break;
+            }
+            case event_kind::kCattleTheft: {
+                // 62 between neighbours (10h, P1159): news, 10 days.
+                if (e.subject != 0) break;
+                const TheftValue tv = TheftValue::unpack(e.value);
+                if (tv.victim == 0) break;
+                add_fact(make(talk_source::kNeighbourTheft, "robo_vecinos", kNobody, kNobody, kNobody,
+                              static_cast<std::int64_t>(e.object) | (std::int64_t{tv.victim} << 8), d, 10, false));
+                break;
+            }
+            case event_kind::kWound: {
+                // 57 wound phase of someone of the castro (2g, P1158, P1178: never a mortal one).
+                if (!ours(subject) || chase_code::wound_phase_of(e.value) != chase_code::kPhaseWound) break;
+                add_fact(make(talk_source::kWounded, "herido", subject, subject, kNobody, e.value, d, kWoundedTail, false));
+                break;
+            }
+            case event_kind::kHerdRebuild:
+            case event_kind::kHerdSurplus:
+                // 75/76 of the castro (1k, 1l, P1155): 7 days.
+                if (e.subject != 0 || static_cast<SettlementId>(e.object) != castro_) break;
+                add_fact(make(talk_source::kSlaughter, e.kind == event_kind::kHerdRebuild ? "matanza_corta" : "matanza_larga", castro_,
+                              kNobody, kNobody, e.value, d, 7, false));
+                break;
+            case event_kind::kHerdInherited: {
+                // 73 kToKin / kToCastro (8g, P852): from the 8th day after the death, for 10 days; told by
+                // a third house (not the dead's, `other`, nor the one that takes it, `house`).
+                const std::uint8_t how = herd_value::how(e.value);
+                if ((how != herd_value::kToKin && how != herd_value::kToCastro) || !ours(object)) break;
+                const Person* dead = subject != kNobody && subject <= world.people().all().size() ? &world.people().all()[subject - 1] : nullptr;
+                if (dead == nullptr || !dead->is_dead() || dead->home != castro_) break;
+                const std::int64_t from = d + talk.params.inherit_respect_days;
+                TalkFact f = make(talk_source::kHerdHeir, "chisme_herencia", subject, object, kNobody, e.value, from, 10, false);
+                TalkFact death;
+                death.source = talk_source::kDeath;
+                death.about = subject;
+                f.other = visit_target(world, death);  // someone close of the dead: her house
+                add_fact(f);
+                break;
+            }
             default: break;
+        }
+    }
+    // P1158: 2g lives while the wounded is in bed and kWoundedTail days more.
+    if (needs_ != nullptr) {
+        for (TalkFact& f : facts_) {
+            if (f.source == talk_source::kWounded && needs_->bedridden(f.about)) f.until = std::max(f.until, today + kWoundedTail);
         }
     }
     update_news(world, events);
@@ -594,7 +781,8 @@ bool is_personal_source(std::uint8_t source) {
         case talk_source::kSkill:
         case talk_source::kErrandNo:
         case talk_source::kErrandSeen:
-        case talk_source::kNoHelp: return true;
+        case talk_source::kNoHelp:
+        case talk_source::kWounded: return true;
         default: return false;
     }
 }
@@ -624,6 +812,7 @@ Fixed LifeSystem::speaker_weight(const World& world, const TalkFact& fact, Perso
     const std::int64_t today = world.days_elapsed();
     const std::int64_t age = age_of(world, speaker, today);
     if (age < (t.topic == talk_topic::kGossip ? kChildAge : kTellAge)) return Fixed::zero();
+    if (fact.source == talk_source::kSlaughter && age < kChildAge) return Fixed::zero();  // P1155: 14 or more
     if (speaker == fact.about && t.topic != talk_topic::kErrand && t.topic != talk_topic::kHarvest) return Fixed::zero();
     // QA 1 of M2 (Q4): nobody tells her her own news in the third person («Reburra ha
     // parido» to Reburra): a fact about her (or with her as the second person) only
@@ -635,8 +824,9 @@ Fixed LifeSystem::speaker_weight(const World& world, const TalkFact& fact, Perso
             same_house(fact.house, led_) && !same_house(speaker, led_)) {
             return Fixed::zero();
         }
-        // QA 2 of M2 (Q2-5 a): nor any fact of someone of her house, whatever the topic.
-        if (!same_house(speaker, led_) && ((fact.house != kNobody && same_house(fact.house, led_)) ||
+        // QA 2 of M2 (Q2-5 a): nor any fact of someone of her house, whatever the topic. M2b
+        // (P1153): a dispute of her house is told by who is not of it (and it cuts).
+        if (!same_house(speaker, led_) && !is_dispute_source(fact.source) && ((fact.house != kNobody && same_house(fact.house, led_)) ||
                                            (is_personal_source(fact.source) && same_house(fact.about, led_)))) {
             return Fixed::zero();
         }
@@ -665,6 +855,45 @@ Fixed LifeSystem::speaker_weight(const World& world, const TalkFact& fact, Perso
             break;
         case talk_source::kNoMaterial:
             if (t.topic == talk_topic::kRequest && !in_house) return Fixed::zero();
+            break;
+        // ---- M2b (§13.4, P1153, P1157-P1159, P852).
+        case talk_source::kWhatHappened:
+            if (fact.about == led_ && fact.about != kNobody) return Fixed::zero();  // P1153: the night tells her
+            if (in_house) {
+                w = w * p.mult_affected;
+            } else if (!conflict_value::grievance_complained(fact.value) || t.id == "turnos_zona" || !house_kin(world, fact.house, speaker)) {
+                return Fixed::zero();  // without a complaint, or 7a: only the offended house; with one, also its kin
+            }
+            break;
+        case talk_source::kDisputeOpen:
+        case talk_source::kDisputeClosed:
+        case talk_source::kSetAside:
+        case talk_source::kLeaves:
+        case talk_source::kLeaveTalk: {
+            // 10e, 10f, 10i: never who is of the house set aside, that goes or talks of going.
+            const bool second = fact.source == talk_source::kSetAside || fact.source == talk_source::kLeaves ||
+                                fact.source == talk_source::kLeaveTalk;
+            if (second && same_house(speaker, fact.other)) return Fixed::zero();
+            if (in_house || same_house(speaker, fact.other)) {
+                w = w * p.mult_affected;  // of one of the two houses: × 2
+            } else if (house_kin(world, fact.house, speaker) || house_kin(world, fact.other, speaker)) {
+                w = w * p.mult_kin;       // kin of one: × 1,5
+            }
+            break;
+        }
+        case talk_source::kHerdHeir:  // P852: a third house
+            if (in_house || (fact.other != kNobody && same_house(speaker, fact.other))) return Fixed::zero();
+            break;
+        case talk_source::kNeighbourTheft:  // P1159: who went out of the castro today brings it
+            if (agenda_ != nullptr && place_out_ != agenda_code::kHome) {
+                for (std::size_t s = 0; s < agenda_code::kSlots; ++s) {
+                    const SlotPlan* sp = agenda_->plan(speaker, s);
+                    if (sp != nullptr && sp->place == place_out_) {
+                        w = w * p.mult_out_castro;
+                        break;
+                    }
+                }
+            }
             break;
         case talk_source::kNeglected:
             // P955: «ayer» only if it was yesterday, «el otro día» up to 6 days; later, not said.
@@ -826,7 +1055,7 @@ bool LifeSystem::talk_holds(const World& world, std::uint8_t c, const TalkLine& 
     }
     if (name == "criatura_vive") return f.source == talk_source::kBirth && alive(world, f.about);
     if (name == "nace_vivo") return f.source == talk_source::kBirth && alive(world, f.other);
-    if (name == "union_con_otro_castro") return f.source == talk_source::kUnion && f.value == 1;
+    if (name == "union_con_otro_castro") return f.source == talk_source::kUnion && (f.value & 1) == 1;
     if (name == "hablas_con_la_pareja") return f.source == talk_source::kUnion && (who == f.about || who == f.other);
     if (name == "tiene_pariente_en_castro") {
         const Person* d = person(f.about);
@@ -893,9 +1122,109 @@ bool LifeSystem::talk_holds(const World& world, std::uint8_t c, const TalkLine& 
     if (name == "se_dice") return line.grade == 2;
     if (name == "luna_nueva") return moon_day(today) <= 2;
     if (name == "luna_llena") return moon_day(today) >= 14 && moon_day(today) <= 16;
-    // Without data yet (§13: propone_tu_persona, tras_un_no, pariente_con_menos_nivel,
-    // cosecha_buena/mala until harvested_today, the M2b ones): false.
+    // ---- M2b (§13.4, Iria 19-12-2026).
+    if (name == "con_queja" || name == "sin_queja" || name == "pariente_ofendida" || name == "pastor_nino") {
+        if (f.source != talk_source::kWhatHappened) return false;
+        const bool complained = conflict_value::grievance_complained(f.value);
+        if (name == "con_queja") return complained && same_house(who, f.house);
+        if (name == "sin_queja") return !complained;
+        if (name == "pariente_ofendida") return complained && !same_house(who, f.house);
+        return conflicts_ != nullptr && conflict_value::grievance_cause(f.value) == conflict_code::kCauseStrayCattle &&
+               f.about != kNobody && age_of(world, f.about, f.day) < conflicts_->data().params.herder_child_age;
+    }
+    if (name == "con_dote") return f.source == talk_source::kUnion && (f.value & kUnionDowry) != 0;
+    if (name == "con_pago" || name == "deslinde" || name == "arreglo_herencia" || name == "se_apaga" || name == "juramento" ||
+        name == "ruptura") {
+        if (f.source != talk_source::kDisputeClosed) return false;
+        const std::uint8_t out = conflict_value::outcome_of(f.value);
+        const std::uint8_t cause = dispute_cause(f.value);
+        if (name == "con_pago") return out == conflict_code::kCompensation && cause != conflict_code::kCauseBorders;
+        if (name == "deslinde") return out == conflict_code::kCompensation && cause == conflict_code::kCauseBorders;
+        if (name == "se_apaga") return out == conflict_code::kFadeAway;
+        if (name == "juramento") return out == conflict_code::kOath;
+        if (name == "ruptura") return out == conflict_code::kBreak;
+        if ((out != conflict_code::kAgreement && out != conflict_code::kCompensation) || cause != conflict_code::kCauseInheritance) return false;
+        const std::uint32_t id = conflict_value::id_of(f.value);
+        for (const Event& e : world.events().between(f.day, f.day)) {
+            if (e.kind == event_kind::kCompensationPaid && ((static_cast<std::uint64_t>(e.value) >> 32) & 0xFF) == conflict_value::kInside &&
+                ((static_cast<std::uint64_t>(e.value) >> 48) & 0xFFFF) == (id & 0xFFFF)) {
+                return true;
+            }
+        }
+        return false;
+    }
+    if (name == "herencia_pariente") return f.source == talk_source::kHerdHeir && herd_value::how(f.value) == herd_value::kToKin;
+    if (name == "herencia_castro") return f.source == talk_source::kHerdHeir && herd_value::how(f.value) == herd_value::kToCastro;
+    if (name == "apartada_con_ninos") {
+        if (f.source != talk_source::kSetAside || agenda_ == nullptr) return false;
+        const std::vector<PersonId> members = house_members(world, f.other);
+        return std::any_of(members.begin(), members.end(),
+                           [&](PersonId m) { return age_of(world, m, today) < agenda_->data().params.work_age; });
+    }
+    if (name == "lado_propio" || name == "sin_lado") {
+        if (!is_dispute_source(f.source)) return false;
+        const bool own = same_house(who, f.house) || same_house(who, f.other);
+        if (name == "lado_propio") return own;
+        return !own && side_of(world, who, f) == kNobody;
+    }
+    if (name == "con_fuera") {
+        return (f.source == talk_source::kDisputeOpen || f.source == talk_source::kDisputeClosed) && dispute_scale(f.value) == conflict_scale::kB;
+    }
+    if (name == "castro_viejo") return conflicts_ != nullptr && conflicts_->old_castro() != kNoSettlement;
+    if (name == "herido_pariente") {
+        if (f.source != talk_source::kWounded || led_ == kNobody) return false;
+        const std::optional<Kinship> k = kinship(world.people(), led_, f.about, kKinSide);
+        return k && k->up_a + k->up_b <= kKinSide;
+    }
+    // Without data yet (§13: propone_tu_persona, tras_un_no, pariente_con_menos_nivel): false.
     return false;
+}
+
+// The members of the provisional household of `ref` today (empty if none).
+std::vector<PersonId> LifeSystem::house_members(const World& world, PersonId ref) const {
+    if (food_ == nullptr || ref == kNobody) return {};
+    for (const HouseFood& h : food_->houses(world, castro_)) {
+        if (std::find(h.members.begin(), h.members.end(), ref) != h.members.end()) return h.members;
+    }
+    return {};
+}
+
+// P1159, §13.4: `speaker` is kin (kinship <= 4) of some member of the house of `ref`, without living in it.
+bool LifeSystem::house_kin(const World& world, PersonId ref, PersonId speaker) const {
+    if (ref == kNobody || speaker == kNobody || same_house(speaker, ref)) return false;
+    for (const PersonId m : house_members(world, ref)) {
+        const std::optional<Kinship> k = kinship(world.people(), m, speaker, kKinSide);
+        if (k && k->up_a + k->up_b <= kKinSide) return true;
+    }
+    return false;
+}
+
+// P851: the side of the house of `speaker` in a dispute.
+PersonId LifeSystem::side_of(const World& world, PersonId speaker, const TalkFact& fact) const {
+    if (!is_dispute_source(fact.source)) return kNobody;
+    if (same_house(speaker, fact.house)) return fact.house;
+    if (same_house(speaker, fact.other)) return fact.other;
+    const std::int64_t today = world.days_elapsed();
+    const std::int32_t adult = agenda_ != nullptr ? agenda_->data().params.work_age : 14;
+    std::vector<PersonId> mine;
+    for (const PersonId m : house_members(world, speaker)) {
+        if (age_of(world, m, today) >= adult) mine.push_back(m);
+    }
+    const auto nearest = [&](PersonId ref) {
+        std::int32_t best = kKinSide + 1;
+        if (ref == kNobody) return best;
+        for (const PersonId theirs : house_members(world, ref)) {
+            for (const PersonId m : mine) {
+                const std::optional<Kinship> k = kinship(world.people(), m, theirs, kKinSide);
+                if (k) best = std::min(best, k->up_a + k->up_b);
+            }
+        }
+        return best;
+    };
+    const std::int32_t a = nearest(fact.house);
+    const std::int32_t b = nearest(fact.other);
+    if (a == b || std::min(a, b) > kKinSide) return kNobody;
+    return a < b ? fact.house : fact.other;
 }
 
 // The text of a chat: those whose condition holds; a character one weighs
@@ -910,6 +1239,12 @@ bool LifeSystem::pick_text(const World& world, TalkLine& line, Rng& rng) const {
     const TalkTemplate& t = talk.templates[line.tmpl];
     const std::uint8_t helped = talk_condition_code("echo_una_mano");
     const std::uint8_t heard = talk_condition_code("ajena_de_oidas");
+    // M2b: to the face (P1153, P1179) not the texts marked no_a_tu_casa; with the neighbours (con_fuera)
+    // only theirs, and theirs only then; 7a without a zone (P1157: {a_zona} is not known yet).
+    const TalkFact& fact = line.fact;
+    const bool face = fact.source == talk_source::kWhatHappened && same_house(fact.other, led_);
+    const bool outside = talk_holds(world, talk_condition_code("con_fuera"), line);
+    const std::uint8_t fuera = talk_condition_code("con_fuera");
     std::vector<std::size_t> used;  // texts of this template this speaker said lately (one pass)
     for (const Event& e : world.events().between(today - p.same_phrase_days + 1, today)) {
         if (e.kind == event_kind::kTalk && static_cast<PersonId>(e.subject) == line.who && talk_template_of(e.value) == line.tmpl) {
@@ -922,6 +1257,9 @@ bool LifeSystem::pick_text(const World& world, TalkLine& line, Rng& rng) const {
         const std::uint8_t c = t.texts[i].condition;
         if (c != kNoCondition && c != t.own_condition && !talk_holds(world, c, line)) continue;
         if (line.helped && c != helped) continue;  // P957: who lent a hand says only what she saw («les», not «hemos»)
+        if (face && t.texts[i].not_to_face) continue;
+        if (outside != (c == fuera)) continue;
+        if (fact.source == talk_source::kWhatHappened && t.texts[i].text.find("{a_zona}") != std::string::npos) continue;
         if (t.texts[i].today_only && line.fact.day < today) continue;  // Iria (§12.11): «Hoy … hemos» without its pair
         if (line.evening && c == heard) continue;  // the evening already says it was heard («Se dice… Dicen que…»)
         if (std::find(used.begin(), used.end(), i) != used.end()) continue;
@@ -1103,13 +1441,23 @@ void LifeSystem::draw_evening(World& world, const SlotPlan& evening, std::span<c
     // The facts of other houses she has not heard (one pass, before who tells them).
     std::vector<const TalkFact*> facts;
     for (const TalkFact& f : facts_) {
-        if (f.day > today || f.with_you || f.house == kNobody) continue;
+        // P1154: 10h has no house of ours.
+        if (f.day > today || f.with_you || (f.house == kNobody && f.source != talk_source::kNeighbourTheft &&
+                                             !is_dispute_source(f.source))) {
+            continue;
+        }
+        // P1154: the disputes, only of other houses (never 10d: the night told it).
+        if (is_dispute_source(f.source) && (same_house(f.house, led_) || same_house(f.other, led_) ||
+                                            (f.source == talk_source::kDisputeClosed && conflict_value::outcome_of(f.value) == conflict_code::kFight))) {
+            continue;
+        }
         // P973: also what her own house did in the work (4a, 4g) or saw on an errand (6) that she
         // did not see, told by who did it, as «lo vio» (who tells it is checked below). Not the
         // damage, the leaks, the posts nor the roof: whoever sleeps in the house lives them.
+        // P1154: and the complaint of her house (7a, 7h-7l), «En casa dicen que lo dejemos estar».
         if (same_house(f.house, led_)) {
             const bool work = f.source == talk_source::kTaskDone || f.source == talk_source::kNoMaterial;
-            if (!work && f.source != talk_source::kErrandSeen) continue;
+            if (!work && f.source != talk_source::kErrandSeen && f.source != talk_source::kWhatHappened) continue;
             if (work && worked_on(led_, f)) continue;  // she was there
         }
         if (is_personal_source(f.source) && (f.about == led_ || f.other == led_)) continue;
@@ -1134,11 +1482,19 @@ void LifeSystem::draw_evening(World& world, const SlotPlan& evening, std::span<c
             if (tmpl == kAny || tmpl >= talk.templates.size()) continue;
             const std::uint8_t topic = talk.templates[tmpl].topic;
             if (topic != talk_topic::kIllHungry && topic != talk_topic::kLifeEvent && topic != talk_topic::kWork &&
-                topic != talk_topic::kErrand && topic != talk_topic::kGossip) {
+                topic != talk_topic::kErrand && topic != talk_topic::kGossip && topic != talk_topic::kDispute &&
+                f->source != talk_source::kWhatHappened) {
                 continue;
             }
             const bool own = same_house(f->house, led_);
-            if (own && topic != talk_topic::kWork && topic != talk_topic::kErrand) continue;
+            if (own && topic != talk_topic::kWork && topic != talk_topic::kErrand && f->source != talk_source::kWhatHappened) continue;
+            // P1154: of other houses, a complaint is not of the evening (only her own house's).
+            if (!own && f->source == talk_source::kWhatHappened) continue;
+            if (is_dispute_source(f->source) && f->source != talk_source::kDisputeOpen && f->source != talk_source::kDisputeClosed &&
+                same_house(id, f->other)) {
+                continue;  // 10e, 10f, 10i: never who is of that house
+            }
+            if (f->source == talk_source::kHerdHeir && (same_house(id, f->house) || same_house(id, f->other))) continue;  // P852
             // P973: her house's errand is told by who went; its work, by who worked on it.
             if (own && topic == talk_topic::kErrand ? id != f->about : (id == f->about || id == f->other)) continue;
             if (own && topic == talk_topic::kWork && !worked_on(id, *f)) continue;
@@ -1517,6 +1873,24 @@ bool LifeSystem::answer_open(const World& world, const TalkLine& line, std::uint
 }
 
 // The answers of the day (order 607, or the default at night) and what they leave (§7).
+// P1156: what she knows of the side of a house (the answer 1 of topic 10), by conflict and house.
+void LifeSystem::remember_side(const World& world, const TalkLine& line) {
+    const TalkFact& f = line.fact;
+    std::uint32_t id = 0;
+    if (f.source == talk_source::kDisputeOpen || f.source == talk_source::kDisputeClosed) {
+        id = conflict_value::id_of(f.value);
+    } else if (f.source == talk_source::kSetAside) {
+        id = static_cast<std::uint32_t>(f.value);
+    }
+    const PersonId house = agenda_ != nullptr ? agenda_->household_of(line.who) : kNobody;
+    if (house == kNobody) return;
+    const PersonId side = side_of(world, line.who, f);
+    const std::int64_t today = world.days_elapsed();
+    std::erase_if(sides_, [&](const Side& x) { return (x.conflict == id && x.house == house) || x.day <= today - data_.talk->params.memory_days; });
+    if (sides_.size() >= static_cast<std::size_t>(data_.talk->params.max_known)) sides_.erase(sides_.begin());
+    sides_.push_back(Side{today, id, house, side});
+}
+
 void LifeSystem::settle_talks(World& world) {
     const TalkData& talk = *data_.talk;
     const TalkParams& p = talk.params;
@@ -1625,6 +1999,16 @@ void LifeSystem::settle_talks(World& world) {
                     if (talk_holds(world, talk_cond::kQuiet, line)) trust(1, event_kind::trust_cause::kTalk);
                 }
                 break;
+            case talk_topic::kDispute: {
+                // P1156: 1 she knows the side of the speaker's house; 2 trust +1 if that house is a party.
+                const bool party = same_house(line.who, line.fact.house) || same_house(line.who, line.fact.other);
+                if (answer == 1) {
+                    knows();
+                    if (given) remember_side(world, line);
+                }
+                if (answer == 2 && given && party) trust(1, event_kind::trust_cause::kTalk);
+                break;
+            }
             case talk_topic::kRequest:
                 if (!given) {
                     effect = talk_effect::kSoftNo;

@@ -418,23 +418,28 @@ std::vector<std::string> TextGame::visitor_lines() const {
     const bool you = v.about == led_;  // she is the one in bed: «a verte», and only the words not about a third
     const PersonId head = house_head(v.who);
     const std::string house = head != kNobody && head != v.who ? "casa de " + said_name(head) : std::string("su casa");
-    if (r.visitor_arrival.size() == 3) {
-        std::string line = r.visitor_arrival[why - 1U];
-        if (you) put(line, "a ver a {otra_persona}", "a verte");
+    // P1207 (Iria, 20-12-2026): to her in bed, her own words (drawn): the text no longer conjugates «a verte».
+    const bool own_words = you && why == visitor_why::kBed && !r.visitor_you_arrival.empty();
+    const std::size_t turn = static_cast<std::size_t>(copy_->days_elapsed()) + v.who;
+    if (r.visitor_arrival.size() == 3 || own_words) {
+        std::string line = own_words ? r.visitor_you_arrival[turn % r.visitor_you_arrival.size()] : r.visitor_arrival[why - 1U];
         put(line, "{persona}", said_name(v.who));
         if (head == v.who || head == kNobody) put(line, ", de {casa},", "");  // who heads it: «Viene Camalus, a …»
         put(line, "{casa}", house);
         put(line, "{otra_persona}", said_name(v.about));
         lines.push_back(tidy_commas(line));
     }
-    const std::vector<std::string>& all = why == visitor_why::kBed ? r.visitor_ill : why == visitor_why::kBirth ? r.visitor_birth : r.visitor_mourning;
+    const std::vector<std::string>& all = you && why == visitor_why::kBed && !r.visitor_you_ill.empty() ? r.visitor_you_ill
+                                          : why == visitor_why::kBed                                   ? r.visitor_ill
+                                          : why == visitor_why::kBirth                                 ? r.visitor_birth
+                                                                                                       : r.visitor_mourning;
     std::vector<std::string> words;
     for (const std::string& w : all) {
         // To her face, nothing that speaks of the ill in the third person («¿Cómo sigue…?», «Que se ponga…»).
         if (!you || (w.find("{otra_persona}") == std::string::npos && w.find("se ponga") == std::string::npos)) words.push_back(w);
     }
     if (!words.empty()) {
-        std::string w = words[(static_cast<std::size_t>(copy_->days_elapsed()) + v.who) % words.size()];
+        std::string w = words[turn % words.size()];
         put(w, "{otra_persona}", said_name(v.about));
         lines.push_back(tidy_commas(name_of(v.who) + ": «" + w + "»"));
     }

@@ -46,6 +46,7 @@
 namespace galsim {
 
 class AssemblySystem;
+class ConflictSystem;
 class ConstructionSystem;
 class FoodSystem;
 class ZonesSystem;
@@ -488,6 +489,26 @@ public:
         return id != kNobody && id <= trust_.size() ? trust_[id - 1] : 0;
     }
     void set_zones(const ZonesSystem* zones) noexcept { zones_ = zones; }
+    // M2b (§13.5): the conflicts of the castro (may be null): who is in a dispute, the herder's age.
+    void set_conflicts(const ConflictSystem* conflicts) noexcept { conflicts_ = conflicts; }
+    // P1156: what she knows of the side of a house in a dispute (the answer 1 of topic 10).
+    struct Side {
+        std::int64_t day = 0;
+        std::uint32_t conflict = 0;   // the conflict id
+        PersonId house = kNobody;     // the house of who told her (a member, its reference)
+        PersonId side = kNobody;      // the house it is with (a member); that same house if it is a party; kNobody: none
+    };
+    std::span<const Side> sides() const noexcept { return sides_; }
+    // P851: the house `speaker`'s house is with in the dispute of `fact` (topic 10): the house
+    // itself if it is one of the two, the closest by kinship (<= 4) or kNobody (sin_lado).
+    PersonId side_of(const World& world, PersonId speaker, const TalkFact& fact) const;
+    // The members of the provisional household of `ref` today; whether `speaker` is kin (<= 4) of one.
+    std::vector<PersonId> house_members(const World& world, PersonId ref) const;
+    bool house_kin(const World& world, PersonId ref, PersonId speaker) const;
+    // M2b: the two houses of a topic 10 fact (a member each, kNobody when one is a neighbour).
+    static bool is_dispute_source(std::uint8_t source) noexcept {
+        return source >= talk_source::kDisputeOpen && source <= talk_source::kLeaveTalk;
+    }
     void set_talk_enabled(bool on) noexcept { talk_on_ = on; }  // tools only: M1 chats (no topics)
     // The funnel of each source (§12.7, criteria tool only; derived, not saved nor hashed):
     // facts created, facts someone at her place could have told in some slot, facts told.
@@ -523,6 +544,7 @@ private:
     void draw_talk(World& world, std::size_t slot, std::span<const PersonId> who, Rng& rng, bool& chosen_topic,
                    PersonId& chosen);
     void settle_talks(World& world);
+    void remember_side(const World& world, const TalkLine& line);  // P1156
     void settle_promises(World& world);
     // P972: the answer to today's request for food (order 607 with p2 = 1, or none: a soft no).
     void settle_food(World& world);
@@ -617,6 +639,8 @@ private:
     PersonId fact_house_member(const World& world, const TalkLine& line) const;
     // M2 derived.
     const ZonesSystem* zones_ = nullptr;
+    const ConflictSystem* conflicts_ = nullptr;
+    std::vector<Side> sides_;  // P1156 (saved after the news, only if any)
     bool talk_on_ = true;
     bool evening_on_ = true;
     bool house_cuts_on_ = true;

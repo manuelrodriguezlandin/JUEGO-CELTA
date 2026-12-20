@@ -35,7 +35,8 @@ inline constexpr std::uint8_t kErrand = 6;     // what someone saw on an errand
 inline constexpr std::uint8_t kGrievance = 7;  // a complaint
 inline constexpr std::uint8_t kGossip = 8;     // gossip
 inline constexpr std::uint8_t kRequest = 9;    // a small request
-inline constexpr std::uint8_t kTopics = 10;
+inline constexpr std::uint8_t kDispute = 10;   // M2b (§13.3): a dispute between houses
+inline constexpr std::uint8_t kTopics = 11;
 }  // namespace talk_topic
 
 // The closed list of conditions (conversacion-frases.md §12, conversacion.md
@@ -68,6 +69,9 @@ inline constexpr std::string_view kTalkConditions[] = {
     "de_la_casa", "ajena", "ajena_de_oidas",
     // QA 2 of M2 (Q2-3): who speaks is of her own house (topic 1, «¿Llegaremos?»)
     "de_tu_casa",
+    // M2b (Iria, 19-12-2026): a dispute of scale B with a house of ours; the house would go to
+    // the old castro; the wounded of 2g is kin of the led person
+    "con_fuera", "castro_viejo", "herido_pariente",
 };
 inline constexpr std::size_t kTalkConditionCount = std::size(kTalkConditions);
 inline constexpr std::uint8_t kNoCondition = 0xFF;
@@ -123,7 +127,17 @@ inline constexpr std::uint8_t kMindChild = 35;
 inline constexpr std::uint8_t kAskWork = 36;
 inline constexpr std::uint8_t kWood = 37;
 inline constexpr std::uint8_t kHelp = 38;
-inline constexpr std::uint8_t kSources = 39;
+// M2b (§13.5, P1149-P1163).
+inline constexpr std::uint8_t kDisputeOpen = 39;    // 52 (10a)
+inline constexpr std::uint8_t kDisputeClosed = 40;  // 54 (10b-10d)
+inline constexpr std::uint8_t kSetAside = 41;       // 68 when it starts (10e)
+inline constexpr std::uint8_t kLeaves = 42;         // 54 kLeaves, 69 kWarnLeft (10f)
+inline constexpr std::uint8_t kLeaveTalk = 43;      // 69 kWarned (10i)
+inline constexpr std::uint8_t kNeighbourTheft = 44; // 62 between neighbours (10h)
+inline constexpr std::uint8_t kWounded = 45;        // 57 wound phase (2g)
+inline constexpr std::uint8_t kSlaughter = 46;      // 75/76 of the castro (1k, 1l)
+inline constexpr std::uint8_t kHerdHeir = 47;       // 73 kToKin/kToCastro (8g)
+inline constexpr std::uint8_t kSources = 48;
 }  // namespace talk_source
 inline constexpr std::string_view kTalkSourceNames[] = {
     "sin_tema", "tiempo_dia", "cosecha", "tiempo_anio", "faena", "anio_bellota", "catarro", "en_cama", "escasez",
@@ -131,6 +145,8 @@ inline constexpr std::string_view kTalkSourceNames[] = {
     "casa_bajo_techo", "obra_sin_material", "asamblea", "encargo_visto", "zona_cambia", "lo_que_ha_pasado",
     "no_comida", "no_ayuda", "fiesta", "tarea_dejada", "compromiso_roto", "no_a_peticion", "habilidad", "contagio",
     "simiente", "agotamiento_repetido", "no_obra", "no_encargo", "pedir_cuidar", "pedir_obra", "lena", "ayuda",
+    "pleito", "pleito_cerrado", "apartada", "se_va", "hablan_de_irse", "robo_vecinos", "herido", "matanza",
+    "herencia_ganado",
 };
 static_assert(std::size(kTalkSourceNames) == talk_source::kSources);
 
@@ -143,6 +159,8 @@ struct TalkText {
     // «El otro día» from two days on); without a pair it is «solo_hoy»: never told later.
     std::string later;
     bool today_only = false;
+    // M2b (P1153, P1179): not said to the face (the house pointed at is the led person's).
+    bool not_to_face = false;
 };
 
 struct TalkReply {
@@ -225,6 +243,8 @@ struct TalkParams {
     Fixed feast_share_min = Fixed::lit(0.6);
     std::int32_t few_hands = 1;
     std::int32_t days_gossip_person = 30;  // P953: the same person and trade, once in these days
+    std::int32_t inherit_respect_days = 7;  // P852: 8g from the day after these, counted from the death
+    Fixed mult_out_castro = Fixed::lit(1.5);  // P1159: 10h told by who went out of the castro today
 };
 
 // The words of the rhythm of Una vida (conversacion.md §12.9, P949-P952; Iria's
@@ -271,6 +291,9 @@ struct TalkRhythm {
     std::vector<std::string> visitor_mourning;    // P1175: ... to a house in mourning
     std::vector<std::string> child_death;         // Q3-12, fixed 2: the news of the death of a child (under work_age, older)
     std::vector<std::string> child_death_own;     // Iria 20-12, fixed 4: told to its parent (under work_age, older) or sibling (idem)
+    std::vector<std::string> visitor_you_arrival; // P1207: the visit that comes to see the led person in bed (drawn)
+    std::vector<std::string> visitor_you_ill;     // P1207: the company line said to her (drawn)
+    std::vector<std::string> dowry_tag;           // P1155, fixed 4: the coletilla con_dote of 3b (1-3 kOut, 4 kIn)
 };
 
 struct TalkData {

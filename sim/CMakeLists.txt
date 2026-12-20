@@ -299,6 +299,20 @@ if(GALSIM_BUILD_TESTS)
         "-DNEEDLES=ROBO DE ESTA NOCHE · Tu casa · la vaca;· Encabezas tú.;Si no dices nada: sales tras ellos esta noche con;lo decide tu carácter;Juntas a cinco y salís a media mañana;Si los alcanzáis, hablarás con ellos: devolverán al menos la mitad;Anoche los de abajo se llevaron la vaca de tu casa: juntas gente para salir;Juntaste gente y salisteis;hablaste con ellos y la devolvieron"
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
 
+    # M2b (conversacion.md §13.5): a dispute between two other houses told in Una vida
+    # (seed 9, Adronus), the side asked and kept in «sabes» (P1156), also after loading.
+    add_test(NAME texto_pleito
+      COMMAND ${CMAKE_COMMAND}
+        -DTEXTO=$<TARGET_FILE:galsim_texto>
+        -DGALSIM=$<TARGET_FILE:galsim_cli>
+        -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/pleito.txt
+        -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_pleito
+        -DTEXTO_OPTS=
+        -DGALSIM_OPTS=--vecinos
+        -DSEED=9
+        "-DNEEDLES=Camalus [88]: «Los de Vecius no quieren dejar pasar lo de los de Veroblius.»;Le dices: «¿Y vosotros de parte de quién estáis?»;Camalus: «Con ninguno. Que lo arreglen ellos.»;Que dos casas andan a malas; te lo dijo Camalus, de oídas;Los de Camalus no están con ninguna de las dos casas"
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
+
     # The same with a year of zones and errands (ADR 0055): repeated from its
     # orders, and saved, quit and loaded halfway.
     add_test(NAME texto_zonas
