@@ -1308,3 +1308,54 @@ De detalle y provisional (0020 §2); se enseña en la demo de E2. Sin medir en e
 **Cifras que espero (sin medir):** préstamos en años normales 1,5–4 por castro; negativas 20–35 %; E-M4a en años normales 30–50 % menos; E-M4a2 5–15 %; E-M4b a tiempo 75–85 %.
 
 **Pregunta para el director:** ninguna hoy (P1232 se enseña en la demo; la de (b), solo si hace falta tras medir).
+
+### 16.20 Segunda vuelta de la E2c-2: se pide en rojo y E-M4a mide el fondo (Roi, 20-12-2026; ADR 0079; P1247–P1253; medido)
+
+**P1247 · Lo medido y lo que hay en el fondo.** Antía (rama `claude/economia-e2c3`, 1df51ef) dio E-M4a 0,8 % menos días de hambre, 0,9 préstamos por castro y año normal y P118 un 21,6 % menos. Yo he medido sobre esa rama, con el mismo `galsim_economy_criteria --e2` (100 × 10 y 200 × 4), la regla «basta estar en rojo» (`pedir_semanas` 52, que deja solo la condición del rojo) y he contado de dónde sale el hambre de las casas con lazo en años normales:
+
+| | `pedir_semanas` 3 (hoy) | Rojo basta (52) | Sin ayuda |
+|---|---|---|---|
+| Préstamos por castro y año normal (E-M16: 1–8) | 0,9 | **5,0** | — |
+| Días de hambre, casas con lazo, años normales | 18 349 | 18 744 | 18 498 |
+| P118 en casas **con** lazo, años normales | 750 | **757 (−39 %)** | 1 247 |
+| P118 en casas **sin** lazo | 1 068 | 1 057 | 1 072 |
+| E-M4b a tiempo / E-M4c / negativas / E-M15 | 67,6 % / 84,9 % / 14,6 % / cumple | **83,5 %** / 85,7 % / 15,0 % / cumple | — |
+| E-M4a2 (años malos) / muertes | cumple | cumple, 0,2 % / 143 frente a 143 | — |
+
+De los ~18 500 días de hambre de las casas con lazo en años normales (con la ayuda encendida):
+- **44 %** caen en días en que **todas las demás casas del castro están en rojo**: no hay de dónde dar, se pida cuando se pida.
+- **29 %** son de casas que **no están en rojo** ese día: el contador de hambre (P106) baja de uno en uno al volver a comer, así que la casa sigue contando hambre semanas después de que le llegue el grano; ninguna regla sobre el rojo lo toca.
+- Solo un **32 %** tiene un pariente de grado 1 fuera del rojo, y casi siempre en **ámbar**, con unos pocos días por encima de su raya: lo que puede dar no saca a la otra casa de la ración corta de primavera.
+
+**La conclusión:** ninguna regla de cuándo se pide baja los días de hambre un 30 % sin que los parientes den por debajo de su margen, y eso es el granero común que E-M4a2 y E-M15 prohíben. Lo que la ayuda sí hace, y bien, es **evitar que una casa con parientes toque fondo**: P118 baja un 39 % en las casas con lazo y nada en las que no tienen (eso es del trueque, E3). Es la segunda vez que el objetivo de hambre estaba mal planteado por mí; esta vez lo cambio por lo que la medida dice que la ayuda hace.
+
+**P1248 · Se pide estando en rojo (opción 1, provisional).** Una casa pide en el repaso semanal **siempre que esté en rojo** (el exacto de E1, con su histéresis), queden las semanas que queden; desaparece la condición de `pedir_semanas` (Antía decide si el parámetro se retira o se queda en 52 con su nota). Todo lo demás de §16.4, P1233 y P1236 sigue: lo que pide (lo que le falta, como mucho `prestamo_semanas`), el tope de deuda (`deuda_max_semanas`), quién da y hasta dónde.
+- **Por qué, pensando en quien juega:** con la regla de hoy la casa pide cuando ya no le quedan ni tres semanas, en primavera, que es cuando nadie tiene; el préstamo sale menos de una vez por castro y año y la mecánica que pidió el director (0080, «44a parientes y trueque») no se ve. Con el rojo sale unas 5 veces por castro y año (una casa de cada ocho, una vez al año): se ve en el parte, en las deudas de la ficha y en la casa del hermano que pasa de verde a ámbar por ayudar, y en Una vida tu casa recibe alguna petición al año (una decisión de verdad, con E-M21 de vigilante).
+- **Y por realismo:** tras la siega una casa sabe si llega o no, y pide entonces, mientras a los suyos les sobra, no cuando ya está vacía ([RECONSTRUCCIÓN] de sentido común, la misma base que §16.4).
+- **Lo que no cambia:** el hambre total, las muertes y lo que se iguala (tabla de P1247). Pedir antes no crea comida; adelanta el grano y teje las deudas.
+
+**P1249 · E-M4a nuevo: la ayuda evita tocar fondo.**
+
+| Criterio | Qué mide | Objetivo |
+|---|---|---|
+| **E-M4a** | Los parientes evitan tocar fondo | Años normales, E2 frente a `--sin-e2`: veces que salta P118 en casas **con lazo** (grado 1 o 2), **≥ 30 % menos** (medido −39 %) |
+| **E-M4a0** | La ayuda no hace daño | Días de hambre de las casas con lazo en años normales, **como mucho un 5 % más** que sin ayuda (medido +1,3 %; prestar no debe empujar a quien da al hambre) |
+| E-M4a2, E-M4c | Sin cambios | Los de P1232 |
+
+**Si E-M4a baja de 30 % tras P1248:** se informa con el reparto de P1247 y no se toca más la regla; el resto es del trueque.
+
+**P1250 · E-M16, la parte de P118.** P118 en todas las casas: **≥ 15 % menos** con la E2 (medido 21,8 %). El 50 % que pedía §16.8 pasa a los criterios del trueque (E3, §17), porque las casas que siguen tocando fondo son las que no tienen parientes con qué dar, y esas son las que truecan. El resto de E-M16 no cambia (1–8 préstamos en años normales, negativas 10–40 % de lo pedido a quien podía dar, años malos se informan).
+
+**P1251 · Que no haga ruido.** Pidiendo en rojo, «nadie de los suyos tenía» pasaría de unas 12 a unas 40 veces por castro y año (39 748 en la tanda corta): una línea casi cada semana sería ruido.
+- La línea del parte «La casa de Burnus pidió grano a sus parientes y nadie le dio.» sale **una vez por racha de rojo** (la primera semana en que nadie le da; se rearma cuando la casa sale del rojo). Lo mismo el aviso sin pausa de §16.5. La cuenta de `--pruebas` y de los criterios sigue siendo semanal.
+- La petición semanal no se avisa: solo el préstamo, el «dijo que no» y la línea de arriba.
+- Una vida: la petición a tu casa sigue siendo una charla que corta y entra en E-M21 (≤ 3 al año de media). Si pasa, que la misma casa no vuelva a pedirte en `comida_dias_misma_casa` días, como la petición de comida de §12.14.
+
+**P1252 · Lo que nota quien juega (provisional, se enseña en la demo de la E2).** La familia **te presta** cuando ves que no llegas, y eso se ve unas cinco veces al año en el castro; en primavera, sin embargo, el hambre se reparte casi igual que sin ayuda: lo que te salva de verdad es lo que guardaste (el margen y la reserva) y, para quien no tiene parientes, el trueque. No contradice 0080 ni 34a (se presta entre parientes y se devuelve), así que va como provisional y no bloquea encenderlo. Pregunta preparada por si Breogán la quiere llevar con la demo (ver la nota del tablón); no es de rumbo mientras el director no pida que los parientes carguen con el hambre.
+
+**P1253 · Orden para Antía.**
+1. P1248 (la regla) y P1251 (la línea una vez por racha y la vigilancia de E-M21).
+2. E-M4a y E-M4a0 de P1249 y la parte de P118 de P1250 en `galsim_economy_criteria --e2`, con el reparto de P1247 (todas en rojo, la casa no en rojo, pariente de grado 1 fuera del rojo) en el informe, sin juzgar.
+3. Medir 100 × 10 y 200 × 4 con y sin ayuda. **Se enciende en el núcleo** cuando cumplan E-M4a, E-M4a0, E-M4a2, E-M4b, E-M4c, E-M15, E-M16 y E-M21; las huellas cambian a propósito ese día.
+
+**Cifras que espero:** las de la columna «Rojo basta» de P1247 (medidas con el parámetro, sin la línea de P1251, que no cambia lo que pasa); E-M21, sin medir.
