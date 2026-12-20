@@ -944,6 +944,22 @@ Todo es de detalle y provisional (0020 §2); nada cambia el rumbo. Se enseña en
 | 2, arreglos de la QA (antes de la E2c) | P1197 (habas a partes y su parte entera en la fundación), P1200, P1203, P1204, P1206, y M3 con P1184 si da tiempo | Habas > 0 el 1-III, 1-VI y 1-IX; suma de «de qué» = Comida ± 1 kg por clase; 0 «entre N y N»; avisos de simiente ≥ 1 kg; C1a y C1b en su ruido |
 | 3, E2c | Simiente que falta sale de su cultivo, P1196, P1202 | E-M19, E-M23, E-M18, E-M3; C1b según P1205 |
 
+### 16.17 Respuesta de Roi: las unidades de la ficha tras P1200 (20-12-2026; P1211–P1215)
+
+De detalle y provisional (0020 §2); se enseña en la demo de E2. Elijo **(a)**: en una misma ficha todas las cifras en kilos van en la misma unidad, la de «Comida». Por qué no (b): «como N kg de grano» es justo la unidad que P1200 quitó por no poderse pesar, y una ficha donde 138 < 150 «va bien» enseña al jugador a desconfiar de los números. Sin medir en el jugador; el coste se mide abajo.
+
+**P1211 · Un solo factor por casa.** Lo justo, el margen y la flecha se pasan a kilos reales con el **factor de esa casa hoy**: kilos de «Comida» ÷ kcal de «Comida» (las mismas clases, sin bellota ni simiente). Así «Comida ≥ lo justo» en la ficha es exactamente «kcal ≥ kcal de lo justo» en el núcleo: comparar lo que se ve da la misma respuesta que el color. Si la casa no tiene comida guardada (0 kcal), el factor es el del grano (3300 kcal/kg), y lo justo se dice como hasta ahora. No se intenta prever la mezcla futura (el orden al comer de P1062 la cambia): lo que la casa tiene hoy es lo que se entiende.
+
+**P1212 · «Últimas N semanas».** Cada semana enseña los kilos reales de «Comida» que se vieron esa semana (lo que dijo la ficha entonces), no las kcal de entonces pasadas con el factor de hoy: si no, el pasado cambiaría al matar un cerdo. Se guarda un entero más por casa y semana en la memoria de la despensa (cuenta semanal, no diaria).
+
+**P1213 · Coste.** La conversión se hace **al pedir la ficha o el parte**, en el texto, no en `observe` cada día: 0 ns por persona-día en la despensa. Lo único diario/semanal es P1212 (una suma de clases por casa y semana). Criterio: `galsim_bench --despensa` no sube más de 1 ns por persona-día sobre 743bfd4 y sigue ≤ 80.
+
+**P1214 · Redondeo.** Como P1206: al kilo, «menos de 1 kg» si hay algo. El margen es Comida − lo justo ya en kilos reales, redondeado al final (no la resta de dos redondeos), para que nunca salga «Comida 150, lo justo 150, margen 1».
+
+**P1215 · Criterio de la prueba `texto_despensa`.** En todas las fichas de un año: si Comida ≥ lo justo (en kilos vistos, ±1 kg), el color no es el de falta, y al revés; 0 fichas con «como N kg de grano».
+
+**M3 con P1184** en un paso propio (partida del texto v4) tras Una vida: de acuerdo. P1212 añade un dato a esa memoria; que entre en el mismo sobre v4.
+
 ## 17. Encargo E3 para Antía: el trueque dentro del castro (Roi, 19-12-2026; P1121–P1137; sin medir)
 
 **Orden:** después de la E2 (`claude/economia-e2`, §16) y de la *roga* (`construccion.md` §14), porque lee las clases de la comida, el lazo, la marca de vencida y los conflictos de dentro tal como los dejan esas dos. **Rumbo:** una sola cosa va al director, la **pregunta 44** (`pendientes.md`): con quién se presta y con quién se trueca dentro del castro (la lectura de 34a, §17.4). Hasta que responda, la ★ a es provisional y la E3 se programa así. El resto no cambia el rumbo: el trueque por oferta y demanda, sin medida única y entre las dos partes, está decidido (33 de 0064); que dentro del castro, sin lazo, se trueque y con lazo se preste, también (34a); que las casas truequen solas sin el jugador, en P680 (§7.2); y que el gestor no mueva cosas de una casa a otra, en §7.3. Todo lo de aquí es **provisional** (0020 §2) y **sin medir** (salvo lo dicho en §17.1): lo mide Antía con §17.9 y, si algo no cumple, mueve lo que dice §17.10 antes de tocar reglas. Lo marcado **[→ IRIA]** lo revisa Iria antes de integrar (§17.12; revisada en §17.13 y aplicada en §17.15).
