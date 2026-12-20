@@ -179,6 +179,9 @@ TEST_CASE("Conflict data: the war of G1 loads with P608, P660 and P661") {
     CHECK(parse(read_file(kDataDir + "/guerra.json")).data->fingerprint == d.fingerprint);
     CHECK_FALSE(parse(with("guerra.json", "\"id\": \"cercados\"", "\"id\": \"sitiados\"")));
     CHECK_FALSE(parse(with("guerra.json", "\"sexo\": \"hombre\"", "\"sexo\": \"mujer\"")));
+    // E14 (Iria, <contenido>): nobody under 14 may ask to go with a party (W12).
+    CHECK_FALSE(parse(with("guerra.json", "\"id\": \"pedir_edad_min\",\n      \"tipo\": \"parametro\",\n      \"unidad\": \"anios\",\n      \"valor\": 14",
+                           "\"id\": \"pedir_edad_min\",\n      \"tipo\": \"parametro\",\n      \"unidad\": \"anios\",\n      \"valor\": 12")));
     CHECK_FALSE(parse(with("guerra.json", "\"unidad\": \"personas\"", "\"unidad\": \"gente\"")));
     CHECK_FALSE(parse(R"({"esquema": "guerra", "registros": []})"));
 }

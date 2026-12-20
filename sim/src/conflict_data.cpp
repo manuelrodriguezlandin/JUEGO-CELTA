@@ -350,7 +350,7 @@ constexpr ParamSlot<WarParams> kWarParameters[] = {
     {"pedir_pariente_generaciones", "generaciones", &WarParams::ask_kin_generations, nullptr, 1, 10},
     {"pedir_audaz", "multiplicador", nullptr, &WarParams::ask_bold, 0, 5},
     {"pedir_prudente", "multiplicador", nullptr, &WarParams::ask_cautious, 0, 5},
-    {"pedir_edad_min", "anios", &WarParams::ask_age_min, nullptr, 0, 100},
+    {"pedir_edad_min", "anios", &WarParams::ask_age_min, nullptr, 14, 100},  // <contenido>: never a child (Iria, E14)
     {"pedir_joven_max", "anios", &WarParams::ask_young_max, nullptr, 0, 100},
     {"pedir_mujer_max", "anios", &WarParams::ask_woman_max, nullptr, 0, 100},
     {"pedir_descanso_min", "descanso", &WarParams::ask_rest_min, nullptr, 0, 100},

@@ -75,6 +75,7 @@ bool NeighbourSystem::enable(World& world, SettlementId settlement, SettlementId
     by_player_ = false;
     auto_until_ = -1;
     last_motive_ = -1;
+    keep_after_ = false;
     enabled_day_ = world.days_elapsed();
     kin_year_ = world.date().year;
     for (std::size_t c = 0; c < neighbour_code::kCount; ++c) {
@@ -108,6 +109,7 @@ bool NeighbourSystem::set_test_stance(World& world, std::uint8_t stance) {
     change_stance(world, stance, stance_reason::kTest);
     by_player_ = false;
     auto_until_ = -1;
+    keep_after_ = false;
     return true;
 }
 
@@ -127,6 +129,13 @@ OrderResult NeighbourSystem::on_order(World& world, const Order& order) {
         return OrderResult::rejected(order_reason::kInvalidParams);
     }
     const auto stance = static_cast<std::uint8_t>(q[0]);
+    // P1190: «Atentos» said during «Atentos sola» keeps its term, free; at
+    // its end it stays, the player's, with the trust counted from then.
+    if (stance == war_code::kAlert && stance_ == war_code::kAlert && !by_player_ && auto_until_ >= 0) {
+        keep_after_ = true;
+        return OrderResult::applied();
+    }
+    keep_after_ = false;
     // P768: quitting «Atentos sola» ends its term; setting a stance makes it the player's.
     by_player_ = stance != war_code::kCalm;
     auto_until_ = -1;
@@ -441,7 +450,16 @@ void NeighbourSystem::on_day(World& world) {
     if (conflicts_ != nullptr && conflicts_->enabled() && conflicts_->motive_open()) last_motive_ = today;
     // P768: the term of «Atentos sola» is over.
     if (!by_player_ && stance_ == war_code::kAlert && auto_until_ >= 0 && today >= auto_until_) {
-        change_stance(world, war_code::kCalm, stance_reason::kEnd);
+        if (keep_after_) {
+            // P1190: it stays «Atentos», now the player's (event 65 Atentos → Atentos, kEnd).
+            world.record_event(event_kind::kStanceChange, settlement_, war_code::kAlert,
+                               stance_reason::value(war_code::kAlert, stance_reason::kEnd));
+            by_player_ = true;
+            stance_day_ = today;
+            keep_after_ = false;
+        } else {
+            change_stance(world, war_code::kCalm, stance_reason::kEnd);
+        }
         auto_until_ = -1;
     }
     for (std::size_t c = 0; c < neighbour_code::kCount; ++c) {
@@ -522,6 +540,7 @@ std::uint64_t NeighbourSystem::state_hash() const noexcept {
         h = hash_mix(h, static_cast<std::uint64_t>(auto_until_));
         h = hash_mix(h, static_cast<std::uint64_t>(last_motive_));
     }
+    if (keep_after_) h = hash_mix(h, 0x4B454550U);  // P1190, only when used
     h = hash_mix(h, static_cast<std::uint64_t>(thefts_day_));
     h = hash_mix(h, tonight_.size());
     for (const NightTheft& t : tonight_) {
@@ -580,6 +599,7 @@ void NeighbourSystem::save(Writer& out) const {
         out.boolean(by_player_);
         out.i64(auto_until_);
         out.i64(last_motive_);
+        if (keep_after_) out.boolean(true);  // P1190: a third part, only when used
     }
 }
 
@@ -598,6 +618,7 @@ bool NeighbourSystem::load(Reader& in) {
         by_player_ = false;
         auto_until_ = -1;
         last_motive_ = -1;
+        keep_after_ = false;
         return true;
     }
     if (in.u64() != data_.fingerprint || in.u64() != war_.fingerprint) return false;
@@ -678,10 +699,16 @@ bool NeighbourSystem::load(Reader& in) {
         last_motive = in.i64();
         if (!in.ok() || auto_until < -1 || last_motive < -1 || (by_player && stance == war_code::kCalm)) return false;
     }
+    bool keep_after = false;
+    if (!in.at_end()) {
+        keep_after = in.boolean();
+        if (!in.ok() || !keep_after || by_player || auto_until < 0 || stance != war_code::kAlert) return false;
+    }
     if (!in.ok() || !in.at_end()) return false;
     by_player_ = by_player;
     auto_until_ = auto_until;
     last_motive_ = last_motive;
+    keep_after_ = keep_after;
     enabled_ = true;
     settlement_ = settlement;
     mother_ = mother;

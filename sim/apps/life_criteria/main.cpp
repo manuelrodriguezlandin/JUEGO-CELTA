@@ -25,7 +25,10 @@
 //   With --texto, the text front-end (P589, P591), a day pattern of seguir,
 //       esperar noche, dormir by day and hasta-que-acabe: CH11 cuts by a chat
 //       while waiting or sleeping: 0; PA1 a task left that was never shown as
-//       expected: 0.
+//       expected: 0. VM1 and VM2 (P1191): 20 seeds × 3 years of «seguir»
+//       only, no command that moves nothing twice in a row, every end of a life
+//       told when it happens, and the relay from the first circle of §5.8
+//       (children of 12 or more, her house, her blood) with people.
 //   QC7 (ADR 0063 §18.3, P806), the text in Una vida with the conflicts on (as
 //       the game): every conflict event of the led person's house (52, 54, 68)
 //       that has a line in the parte is told that night: 100 %; the cuts by a
@@ -57,6 +60,7 @@
 #include "galsim/calendar.hpp"
 #include "galsim/conflicts.hpp"
 #include "galsim/event_kinds.hpp"
+#include "galsim/kinship.hpp"
 #include "galsim/life.hpp"
 #include "galsim/needs.hpp"
 #include "galsim/orders.hpp"
@@ -652,6 +656,85 @@ int main(int argc, char** argv) {
                     static_cast<long long>(ch11), static_cast<long long>(waits), static_cast<long long>(pa1),
                     static_cast<long long>(text_days));
         text_ok = ch11 == 0 && pa1 == 0;
+        // VM1, VM2 (P1191, ADR 0063 §20.17): 20 seeds × 3 years of «seguir» only.
+        std::int64_t stuck = 0;
+        std::int64_t relays = 0;
+        std::int64_t untold = 0;
+        std::int64_t ends = 0;
+        std::int64_t wrong_circle = 0;
+        std::int64_t vm_days = 0;
+        for (int seed = 1; seed <= seeds; ++seed) {
+            text::GameOptions o;
+            o.seed = static_cast<std::uint64_t>(seed);
+            o.data_dir = data_dir;
+            o.founding.mode = play_mode::kLife;
+            std::string error;
+            std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
+            if (game == nullptr) {
+                std::fprintf(stderr, "%s\n", error.c_str());
+                return 1;
+            }
+            std::ostringstream out;
+            game->intro(out);
+            (void)game->execute("elegir 1", out);
+            const std::int64_t start = game->world().days_elapsed();
+            std::int32_t still = 0;
+            while (game->world().days_elapsed() < start + 3 * kDaysPerYear) {
+                if (game->led() == kNobody) {
+                    out.str({});
+                    (void)game->execute("elegir 1", out);
+                    if (game->led() == kNobody) break;
+                }
+                const PersonId before_led = game->led();
+                const std::int64_t before_day = game->world().days_elapsed();
+                const std::size_t before_slot = game->living_slot();
+                const std::int64_t before_relays = game->stats().relays;
+                out.str({});
+                (void)game->execute(game->living_slot() < agenda_code::kSlots ? "seguir" : "dormir", out);
+                if (game->stats().relays > before_relays) {
+                    ++relays;
+                    const std::string said = out.str();
+                    // VM1: told at the dawn it happens (the day closed, its line).
+                    untold += said.find("Ha muerto ") == std::string::npos && said.find("ya no vive en") == std::string::npos &&
+                                      said.find(" se fue ") == std::string::npos
+                                  ? 1
+                                  : 0;
+                    // VM2: the first circle of §5.8 with people (children of 12 or more first; nobody only if no kin at all).
+                    const World& w = game->world();
+                    const std::span<const Person> all = w.people().all();
+                    const std::uint8_t circle = game->relay_circle();
+                    bool child = false;
+                    bool kin = false;
+                    const SettlementId home = all[before_led - 1].home;
+                    for (const PersonId id : w.people().living()) {
+                        const Person& p = all[id - 1];
+                        if (id == before_led || p.home != home || People::age_years(p, w.days_elapsed()) < 12) continue;
+                        child = child || p.mother == before_led || p.father == before_led;
+                        kin = kin || kinship(w.people(), before_led, id, Ancestry::kMaxDepth).has_value();
+                    }
+                    wrong_circle += (child && circle != 0) || (!child && circle == 0) || (circle == 3 && kin) ? 1 : 0;
+                    ends += circle == 3 ? 1 : 0;
+                }
+                const bool moved = game->world().days_elapsed() != before_day || game->living_slot() != before_slot ||
+                                   game->led() != before_led;
+                still = moved ? 0 : still + 1;
+                if (still >= 2) {
+                    ++stuck;  // two commands in a row that move nothing
+                    break;
+                }
+            }
+            vm_days += game->world().days_elapsed() - start;
+        }
+        const double years_played = static_cast<double>(vm_days) / kDaysPerYear;
+        std::printf("VM1 (P1191, solo «seguir», %d partidas × 3 años): atascos %lld (0); vidas que acaban %lld (%.2f por año jugado), "
+                    "sin contar al alba %lld (0)\n",
+                    seeds, static_cast<long long>(stuck), static_cast<long long>(relays),
+                    years_played > 0 ? static_cast<double>(relays) / years_played : 0.0, static_cast<long long>(untold));
+        std::printf("VM2 relevo fuera del primer círculo de §5.8 con gente: %lld de %lld (0); sin nadie de su casa ni de su sangre: %lld\n",
+                    static_cast<long long>(wrong_circle), static_cast<long long>(relays), static_cast<long long>(ends));
+        const bool vm = stuck == 0 && untold == 0 && wrong_circle == 0;
+        std::printf("%s VM1, VM2\n", vm ? "CUMPLE" : "NO CUMPLE");
+        text_ok = text_ok && vm;
     }
     // ---- QC7 (ADR 0063 §18.3): the conflicts of her house in the night, in the text.
     std::int64_t qc7_events = 0;

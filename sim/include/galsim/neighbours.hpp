@@ -146,6 +146,8 @@ public:
     OrderResult on_order(World& world, const Order& order) override;
     bool stance_by_player() const noexcept { return by_player_; }
     std::int64_t alert_until() const noexcept { return auto_until_; }
+    // P1190: «Atentos» was said during «Atentos sola»: it stays, the player's, when the term ends.
+    bool keeps_alert() const noexcept { return keep_after_; }
     // The day the stance was set (or set again by the player): the text's
     // «llevan {n} días velando» counts from it or from the last motive.
     std::int64_t stance_day() const noexcept { return stance_day_; }
@@ -219,6 +221,7 @@ private:
     bool by_player_ = false;
     std::int64_t auto_until_ = -1;  // «Atentos sola» until this day (excluded); -1 none
     std::int64_t last_motive_ = -1;
+    bool keep_after_ = false;  // P1190: «Atentos» said during «Atentos sola»: it stays when the term ends
     std::int64_t enabled_day_ = 0;
     std::int32_t agri_year_ = 0;       // agricultural year of the offsets
     std::uint8_t year_class_ = food_code::kNormalYear;  // of that year

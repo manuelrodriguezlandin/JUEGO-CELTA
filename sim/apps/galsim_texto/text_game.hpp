@@ -138,8 +138,11 @@ public:
         std::int64_t chat_cuts_waiting = 0;  // CH11: the time cut by a chat while waiting or sleeping
         std::int64_t left_unshown = 0;       // PA1: a task left that was never shown as expected
         std::int64_t theft_stops = 0;        // W15: the time of El común stopped by a theft (ADR 0063 §16.2.4)
+        std::int64_t relays = 0;             // P1191: lives that ended (death or leaving) in Una vida
+        std::int64_t relay_ends = 0;         // ... with nobody of her house nor her blood (VM2, shown)
     };
     const Stats& stats() const noexcept { return stats_; }
+    std::uint8_t relay_circle() const noexcept { return relay_circle_; }  // P1191 (VM2): 0 children, 1 house, 2 blood, 3 nobody
     // The systems of the real world (tests).
     const NeedsSystem* needs() const noexcept { return needs_; }
     const FoodSystem* food() const noexcept { return food_; }
@@ -438,6 +441,20 @@ private:
     void lead_command(const std::string& command, std::span<const std::string_view> words, std::ostream& out);
     // «dias»: tonight's theft in the real world has a party she leads.
     bool lead_stop_today() const;
+    // E3, E8 of Uxía's QA 2: the cut of «dias» at that dawn, and «perseguir · encuentro · » for the prompt while she can decide.
+    std::string lead_cut_words() const;
+    std::string lead_prompt() const;
+    std::string slot_place_words(PersonId id, std::size_t slot, const SlotPlan& plan) const;  // E17
+    static std::int32_t ya_count(const World& w, const ConflictSystem& cs, const Chase& c);  // P1189
+    std::string gather_hint(std::int32_t m, bool you) const;
+    std::string gather_answer(std::int32_t n, std::int32_t m, std::uint8_t delay, std::uint8_t neighbour, bool you) const;
+    // P1191: the relay of a life (modos-de-juego.md §5.8); relay_ are the cards to choose from (empty: as always).
+    void life_relay(std::ostream& out, PersonId gone, const std::vector<PersonId>& housemates);
+    std::string relay_kin(PersonId gone, PersonId heir, bool house) const;
+    std::vector<PersonId> relay_;
+    std::uint8_t relay_circle_ = 0;  // the circle of the last relay (0 children, 1 house, 2 blood, 3 nobody; VM2)
+    std::string party_night_line() const;  // E9: she goes with a party she does not lead, said that night
+    static void merge_claim_lines(std::vector<std::string>& lines);  // E17: the claim said once
     // The chase of the real world as her decisions of today leave it (a 802
     // said at dawn in Una vida, P1100); the same chase without them.
     Chase decided_chase(const Chase& c) const;

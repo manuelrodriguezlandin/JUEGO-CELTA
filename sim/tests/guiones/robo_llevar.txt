@@ -19,11 +19,12 @@ soltar
 dia
 plan
 gente
-# La postura puesta por ti: sin robos ni cuentas, a los 30 días las casas se quejan.
+# La postura puesta por ti: sin robos ni cuentas, a los 30 días las casas se quejan (con «Atentos sola»,
+# desde el fin de su plazo, P1190).
 postura atentos
 seguir
 seguir
-postura tranquilos
 seguir
+postura tranquilos
 seguir
 dia 2
