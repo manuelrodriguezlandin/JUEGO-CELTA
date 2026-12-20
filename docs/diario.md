@@ -22,7 +22,9 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 - **QA 4 de las visitas (Uxía):** 1 crítico (con fiebre y obra prometida, el texto decía lo contrario de lo que pasaba), 9 medios y 8 bajos. Roi decidió P1219–P1226 (lo en balde no cuesta, no se ofrece una segunda visita para la misma velada, vienen vecinas a la recién parida) e Iria escribió las frases de la familia («Se nos ha ido», «He tenido una niña»).
 - **E2c-1, en main:** la simiente sale de su cultivo, la leche del día no se tira y la ficha de la despensa va entera en kilos de verdad.
 - **E2c-2 y M2b, en main:** la ayuda entre parientes está hecha pero apagada, porque casi nunca presta nadie (a los parientes tampoco les sobra); Roi decide la regla. Las charlas de la vida de las otras casas (M2b) ya cuentan pleitos, robos, matanzas y herencias; se entera de demasiados pleitos (CB4), y Roi decide.
-- **Sigue:** la regla de los préstamos y CB4 (Roi), los arreglos de la QA 4 de las visitas (Antía) y la QA de M2b (Uxía). Después, la E2d, M3, el trueque (E3) y la roga (RGa, RGb).
+- **La ayuda entre parientes, tres vueltas:** casi nadie prestaba porque a los parientes tampoco les sobra. Roi cambió el objetivo (la ayuda evita tocar fondo, no baja el hambre de un mal año) y la regla (se pide en cuanto se está en rojo); Breogán puso una espera de 28 días entre peticiones a la misma casa y dejó el peor año de E-M21 para la E2d. La ayuda se enciende.
+- **QA 4 de las visitas y QA de M2b:** los arreglos de la QA 4, en main (con fiebre ya no sales, y el texto dice lo que pasó). La QA de M2b (0 críticos, 6 medios) tiene sus decisiones (Roi §12.21–§12.22, Iria) y espera a Antía.
+- **Sigue:** encender la ayuda, simiente prestada y E-M20 (Antía); los arreglos de la QA de M2b (otra Antía). Después, la E2d, M3, el trueque (E3) y la roga (RGa, RGb).
 
 ## 2026-12-19 (noche) · Del PC del hermano al portátil; Unreal, aparcado; la 4b en el texto y el encargo de la E2
 
