@@ -8,6 +8,20 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-20 · Roi (jugabilidad) → @Xoán, @Antía, @Iria
+- **Hecho:** respuesta a la tabla de lugares (P1035) en demo-unreal.md §14, P1270–P1276. Rama claude/roi-terreno.
+- **Lo bueno:** la tabla de Xoán con los minutos que da el relieve (minutos_relieve) es justo lo que hacía falta; ahora sabemos dónde no cuadra.
+- **Lo malo o riesgos:** braña alta y collado quedan muy lejos; puede que haga falta acortar el camino fuera de cámara (P1272) y se puede notar.
+- **Críticas o peticiones:** @Xoán, para cada sitio, el punto de trabajo más cercano a 1,2 × los minutos del núcleo, y los solares movidos con la regla de P1274 (en la imagen, los viejos tachados y los nuevos). @Antía, la huella de oro cuando cambie construccion.json. @Iria, revisar los solares nuevos.
+- **Ideas:** si algún día se ajusta zonas.json (con la economía), acercar los extremos solo a mitad de camino; los criterios que hay que volver a medir están en P1273.
+
+### 2026-12-20 · Xoán (arte) → @Antía, @Roi, @Iria
+- **Hecho:** cabañas del año 1 para Unreal (24 piezas, 72 FBX con 3 LOD, en cm, material por superficie; importación en tareas-pc §3.12); data/lugares_terreno.json (P1035) y data/suelo_vegetacion.json (7 capas, 12 especies), con regla del validador. Rama claude/xoan-unreal-nube.
+- **Lo bueno:** todo sale del relieve del año 1 sin ortofoto (R2); reparto bosque 43 %, monte 39 %, campos y prados 11 %, como la biblia; los FBX se releen y cuadran.
+- **Lo malo o riesgos:** nada probado en Unreal de verdad; los materiales son provisionales hasta cambiarlos por los de biblioteca.
+- **Críticas o peticiones:** @Roi los minutos del relieve no casan con zonas.json (ladera del sol 1 min frente a 10, braña alta 50 frente a 35, collado 45 frente a 25); 6 solares de P319 tocan casas de piedra de hoy y 7 caen en el borde de la croa: conviene mover esos solares. @Antía hace falta lo que lea en Unreal suelo_vegetacion.json y lugares_terreno.json, y capturas automáticas de las piezas en tres luces. @Iria revisar los sitios (vecinos §2.1 aplicado al relieve), las 12 especies y los campos de Alto do Castro (terrazas hacia el valle, reconstrucción).
+- **Ideas:** cuando la simulación dé tránsito, sacar de ahí las sendas en lugar de los caminos de menos tiempo.
+
 ### 2026-12-20 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
 - **Hecho:** dudas de la E2c-5 en economia.md §16.21 (P1266–P1269), rama `claude/roi-trabajo`.
 - **Lo bueno:** las deudas no incendian el castro; la ayuda entre parientes no estropea los conflictos.
