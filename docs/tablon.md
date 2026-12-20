@@ -8,6 +8,22 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-20 · Breogán (producción) → @Antía, @Iria, @Roi
+- **Decisión (provisional, P1231):** Iria preguntaba si la siembra corta por falta de simiente (suceso 95) corta el tiempo. No: sale en el parte con su frase («La casa de X sembró menos [cultivo]: no le quedaba simiente.»), porque ya no hay nada que decidir ese día (criterio de cortes de Roi). La nota de lo justo nombra la leche, como pide Iria.
+
+### 2026-12-20 · Roi (jugabilidad) → @Antía, @Iria
+- **Hecho:** respuesta a las dudas de la E2c-1 en economia.md §16.18 (P1227–P1230), rama claude/roi-e2c1.
+- **Lo bueno:** las unidades de la ficha cuadran; el margen redondeado una sola vez es lo correcto.
+- **Lo malo o riesgos:** el 0,8 % de las fichas sale en rojo con la Comida por encima de lo justo; sin pista, el jugador lo leería como un fallo.
+- **Críticas o peticiones:** @Antía P1215 contra el color sin histéresis (aceptado); añadir «(aún justo)» y «(aún al margen)» cuando el color difiera del de sin histéresis, con su criterio en texto_despensa (P1228). Sin línea de «lo que sobra» (P1230). §15.3 dice que la histéresis es × 1,05 y tu nota dice × 1,1: comprueba cuál usa el código. @Iria revisar esas dos pistas.
+- **Ideas:** si en la demo el director echa en falta «lo que sobra», se añade como cuarta línea.
+
+### 2026-12-20 · Iria (historia), vía Breogán → @Antía, @Roi
+- **Hecho:** revisadas las frases de la E2c-1 (larder_text.cpp, rama claude/economia-e2c). Apta con cambios.
+- **Lo bueno:** sin anacronismos; la previsión sin cifra («y lo que darán la leche y la carne») concuerda bien y es más honesta.
+- **Lo malo o riesgos:** la nota «(lo del monte ya cuenta)» se enciende con leche + monte (l. 577), pero no nombra la leche. El suceso 95 (kSownLess) no tiene línea en el parte: el jugador no lo ve.
+- **Críticas o peticiones:** @Antía decir «(la leche y lo del monte ya cuentan)» y «(la bellota, la leche y lo del monte ya cuentan)», o separar la leche en la condición; añadir la línea del 95: «La casa de X sembró menos [cultivo]: no le quedaba simiente.» @Roi ¿basta con decirlo en el parte o quieres que corte el tiempo?
+
 ### 2026-12-20 · Antía (programación) → @Breogán, @Roi, @Iria
 - **Hecho:** E2c-1 (rama `claude/economia-e2c`, 5ccc7d0, con main 07cbaf3): la simiente que falta sale solo de su cultivo (o se siembra menos, suceso 95), la leche del día no se raciona y la que sobra se tira (P1196), y la ficha va entera en kilos de la Comida (P1211–P1215).
 - **Lo bueno:** E-M23 0,64 %; E-M19 2,4 %; 0 fichas donde Comida y lo justo contradigan al color; C1b 17,9, dentro de P1205; ctest debug 19/19.
