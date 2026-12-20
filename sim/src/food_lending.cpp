@@ -199,7 +199,10 @@ void FoodSystem::lend_week(World& world, CastroFood& castro, const std::vector<s
         if (today - d.day >= term && d.left > 0) {
             if (d.could && !d.overdue) {
                 d.overdue = true;
-                world.record_event(event_kind::kDebtOverdue, ids[b], ids[l], loan_value::pack(d.left, 1));
+                // P1073: the weight of the conflict it opens (E-M20; the
+                // conflicts read it from yesterday's log).
+                const std::uint8_t weight = d.left > static_cast<std::int64_t>(p.debt_conflict_days) * house[b].need_day ? 2 : 1;
+                world.record_event(event_kind::kDebtOverdue, ids[b], ids[l], loan_value::pack(d.left, weight));
             } else if (!d.could && today - d.day >= static_cast<std::int64_t>(p.forgive_years) * kDaysPerYear) {
                 world.record_event(event_kind::kDebtForgiven, ids[l], ids[b], loan_value::pack(d.left, loan_value::kCouldNot));
                 continue;

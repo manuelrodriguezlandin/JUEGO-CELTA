@@ -585,6 +585,48 @@ void ConflictSystem::read_fires(World& world) {
     }
 }
 
+// An overdue debt (E2c, economia.md §16.4, P1073): the house owed claims from
+// the house that owes, cause 2 «trabajo» (work and debts), with the weight the
+// food wrote in the event (1, or 2 above deuda_conflicto_dias of its need). A
+// light one complains by the draw of P725, as every grievance.
+void ConflictSystem::read_debts(World& world) {
+    const std::int64_t today = world.days_elapsed();
+    const std::int64_t yesterday = today - 1;
+    if (yesterday < enabled_day_ || yesterday < 0 || agenda_ == nullptr || agenda_->planned_day() != today) return;
+    const std::span<const Event> all = world.events().events();
+    const std::span<const Event> day = world.events().between(yesterday, yesterday);
+    if (day.empty()) return;
+    const std::size_t base = static_cast<std::size_t>(day.data() - all.data());
+    std::vector<std::pair<std::size_t, Event>> debts;  // a copy: opening conflicts writes in the log
+    for (std::size_t i = 0; i < day.size(); ++i) {
+        if (day[i].kind == event_kind::kDebtOverdue) debts.emplace_back(base + i, day[i]);
+    }
+    if (debts.empty()) return;
+    const std::span<const Person> people = world.people().all();
+    const auto house_here = [&](std::uint32_t m) -> PersonId {
+        if (m == kNobody || m > people.size() || people[m - 1].is_dead() || people[m - 1].home != settlement_) return kNobody;
+        return agenda_->household_of(m);
+    };
+    for (const auto& [index, e] : debts) {
+        const PersonId owes = house_here(e.subject);
+        const PersonId owed = house_here(e.object);
+        if (owes == kNobody || owed == kNobody || owes == owed) continue;
+        Conflict c;
+        c.cause = conflict_code::kCauseWork;
+        c.scale = conflict_scale::kA;
+        c.weight = std::clamp<std::uint8_t>(loan_value::field(e.value, 0), 1, conflict_code::kWeights);
+        c.house = owed;
+        c.accused = owes;
+        c.neighbour = 0;
+        c.ours_complain = true;
+        c.site = conflict_value::kSiteDebt;
+        c.witnesses = true;  // the loan was given before the castro
+        Rng rng = world.stream(stream_key(kPurposeInside, (std::uint64_t{conflict_code::kCauseWork} << 40 | std::uint64_t{1} << 39) ^ index,
+                                          static_cast<std::uint64_t>(today)));
+        grievance(world, std::move(c), rng, 0);
+    }
+}
+
 std::uint32_t ConflictSystem::open_test_conflict(World& world, std::uint8_t cause, PersonId house,
                                                  std::uint8_t neighbour, std::uint8_t complainant, bool ours_complain,
                                                  std::uint8_t weight,
@@ -1090,6 +1132,7 @@ void ConflictSystem::on_day(World& world) {
     std::erase_if(links_, [today](const Link& l) { return l.day < today - 1; });
     if (neighbours_ != nullptr && neighbours_->enabled()) read_thefts(world);
     read_fires(world);
+    read_debts(world);
     // Stage 4a: yesterday's theft is chased today; today's deaths of a wound.
     if (defence_on()) {
         resolve_chases(world);

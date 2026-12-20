@@ -714,6 +714,15 @@
       "nota": "P1254 (Breogán, provisional; E-M21): después de un préstamo o de un «no», una casa no vuelve a pedir a esa misma casa en estos días."
     },
     {
+      "id": "deuda_conflicto_dias",
+      "tipo": "parametro",
+      "valor": 30,
+      "unidad": "dias",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "P1073 (§16.4): una deuda vencida abre, con los conflictos encendidos, un conflicto de causa «trabajo» de peso 1, o de peso 2 si lo que se debe pasa de estos días de la necesidad de la casa que debe."
+    },
+    {
       "id": "si_grado1",
       "tipo": "parametro",
       "valor": 0.9,

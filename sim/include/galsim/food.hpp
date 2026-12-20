@@ -228,6 +228,7 @@ struct FoodParams {
     std::int32_t debt_max_weeks = 8;   // deuda_max_semanas
     std::int32_t ask_houses = 2;       // pedir_casas
     std::int32_t ask_wait_days = 28;   // espera_pedir_dias (P1254)
+    std::int32_t debt_conflict_days = 30;  // deuda_conflicto_dias (P1073, E-M20): weight 2 above it
     Fixed yes_grade1;                  // si_grado1
     Fixed yes_grade2;                  // si_grado2
     Fixed yes_overdue;                 // si_con_deuda_vencida

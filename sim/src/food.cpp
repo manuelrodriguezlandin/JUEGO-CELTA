@@ -151,6 +151,7 @@ constexpr Slot<FP> kFoodParameters[] = {
     islot<FP>("deuda_max_semanas", "semanas", &FP::debt_max_weeks, 0, 104),
     islot<FP>("pedir_casas", "casas", &FP::ask_houses, 0, 20),
     islot<FP>("espera_pedir_dias", "dias", &FP::ask_wait_days, 0, 365),
+    islot<FP>("deuda_conflicto_dias", "dias", &FP::debt_conflict_days, 1, 365),
     fslot<FP>("si_grado1", "proporcion", &FP::yes_grade1, Fixed::lit(0), Fixed::lit(1)),
     fslot<FP>("si_grado2", "proporcion", &FP::yes_grade2, Fixed::lit(0), Fixed::lit(1)),
     fslot<FP>("si_con_deuda_vencida", "proporcion", &FP::yes_overdue, Fixed::lit(0), Fixed::lit(1)),

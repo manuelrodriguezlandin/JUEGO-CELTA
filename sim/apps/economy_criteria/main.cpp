@@ -43,6 +43,7 @@
 #include <vector>
 
 #include "galsim/calendar.hpp"
+#include "galsim/conflicts.hpp"
 #include "galsim/event_kinds.hpp"
 #include "galsim/food.hpp"
 #include "galsim/larder.hpp"
@@ -158,6 +159,10 @@ struct Totals {
     std::int64_t red_weeks = 0;           // weekly red houses (normal years) ...
     std::int64_t red_with_sibling = 0;    // ... with a grade-1 kin house in amber or green
     std::int64_t hunger_deaths = 0;       // malos
+    std::int64_t debt_conflicts = 0;      // E-M20 (corta): conflicts opened by an overdue debt
+    std::int64_t inside_conflicts = 0;    // E-M20: all the conflicts inside the castro (scale A)
+    std::int64_t work_conflicts = 0;      // E-M20: of them, cause 2 «trabajo» (turns and debts)
+    std::int64_t castro_years = 0;        // E-M20
     std::vector<double> march_weeks;      // corta: weeks of food of each house on 1 March
     std::int64_t hints = 0;       // P1228: cards with «(aún justo)» or «(aún al margen)»
     std::int64_t hint_fails = 0;  // a light kept without its hint, or a hint without one
@@ -675,6 +680,18 @@ bool play(std::uint64_t seed, std::int64_t years, bool bad, bool detail, Totals&
     t.served += s.food->lending_stats().served;
     t.said_no += s.food->lending_stats().said_no;
     t.none_could += s.food->lending_stats().none_could;
+    if (!bad && s.conflicts != nullptr) {
+        // E-M20: the conflicts that an overdue debt opened (P1073), and the
+        // share of the cause «trabajo» among those inside (conflictos.md §4.1).
+        t.castro_years += years;
+        for (const Conflict& c : s.conflicts->conflicts()) {
+            if (!c.inside()) continue;
+            ++t.inside_conflicts;
+            if (c.cause != conflict_code::kCauseWork) continue;
+            ++t.work_conflicts;
+            t.debt_conflicts += c.site == conflict_value::kSiteDebt ? 1 : 0;
+        }
+    }
     return true;
 }
 
@@ -845,6 +862,19 @@ int main(int argc, char** argv) {
               f("se devuelve: a tiempo %.1f %% de las que pudieron (≥ 70 %%), devueltas %.1f %% de las cerradas (≥ 85 %%), perdonadas %.1f %% de las %lld deudas (≤ 15 %%: no pudo %lld, sin nadie que debiera %lld, sin quien cobre %lld); vencidas %lld",
                 in_time, back, forgiven_pct, static_cast<long long>(t.debts_made), static_cast<long long>(t.forgiven[0]),
                 static_cast<long long>(t.forgiven[1]), static_cast<long long>(t.forgiven[2]), static_cast<long long>(t.overdue)));
+        // E-M20: the debts do not set the castro on fire (P1073).
+        {
+            const double per5 = t.castro_years > 0 ? 5.0 * static_cast<double>(t.debt_conflicts) / static_cast<double>(t.castro_years) : 0.0;
+            const auto work_share = [](const Totals& x) {
+                return x.inside_conflicts > 0 ? 100.0 * static_cast<double>(x.work_conflicts) / static_cast<double>(x.inside_conflicts) : 0.0;
+            };
+            const double share = work_share(t);
+            judge(per5 <= 1.0, "E-M20",
+                  f("las deudas no incendian: %lld conflictos por deuda vencida en %lld años de castro (%.2f cada 5 años; ≤ 1); causa «trabajo» %.1f %% de los de dentro (%lld de %lld; sin ayuda, %.1f %%; objetivo 10–15 %%, se informa%s)",
+                    static_cast<long long>(t.debt_conflicts), static_cast<long long>(t.castro_years), per5, share,
+                    static_cast<long long>(t.work_conflicts), static_cast<long long>(t.inside_conflicts), work_share(off),
+                    share < 10.0 || share > 15.0 ? "; AVISO: fuera" : ""));
+        }
         // E-M15: the help does not make the houses equal (1 March, p90 / p10).
         const auto ratio = [](std::vector<double> w) {
             if (w.size() < 10) return 0.0;
