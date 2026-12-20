@@ -21,16 +21,16 @@
       "nota": "Escanda = espelta (Triticum spelta); no confundir con la escanda menor o escaña (T. dicoccum). La espelta es el trigo dominante en las fosas de Crastoeiro y en As Laias, del Hierro II, y llega al Noroeste en la Edad del Hierro; la escanda menor sale en más yacimientos, pero casi siempre en poca cantidad (Seabra et al. 2018, §5.2). En Penalba (Bronce Final–Hierro I) se guardaba escanda menor en vasijas (ibídem), y es el trigo de Alto do Castro en su fase de los ss. II–I a. C. (Cobas y Parcero 2006). El juego junta los dos trigos vestidos en este cultivo, con las cifras de la espelta [RECONSTRUCCIÓN]. Tendencia oeste–este: trigos vestidos al oeste, desnudos al interior (Tereso et al. 2020). Se guardaba en espiguillas, sin descascarillar (fosas de Crastoeiro; estructuras de As Laias). Trigos vestidos ya en el Bronce (Tereso et al. 2016); la espelta en el Hierro I, sin cotejar.",
       "documento": "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md",
       "simiente_kg_ha": {
-        "valor": 150,
+        "valor": 110,
         "rango": [
-          120,
-          180
+          85,
+          135
         ],
         "certeza": "reconstruccion",
         "fuentes": [
           "columela_ii_9_10"
         ],
-        "nota": "Columela II 9: 9–10 modios por yugada de escanda (adoreum); cálculo de Iria (§16.13): 310–350 L/ha × 0,45 kg/L de espiguilla vestida [SIN VERIFICAR] ≈ 140–160 kg/ha, en espiguilla. Italia, s. I d. C.: analogía. Cuadra con el 1:5 de antes (140 kg/ha)."
+        "nota": "Columela II 9: 9–10 modios por yugada de escanda (adoreum), unos 140–160 kg/ha de espiguilla (0,45 kg/L [SIN VERIFICAR]); en grano limpio, como cuenta el juego, × 0,70–0,75 de grano por espiguilla [SIN VERIFICAR] ≈ 100–120 kg/ha. Italia, s. I d. C., siembra a voleo: analogía (Iria, P1198)."
       }
     },
     {
@@ -158,14 +158,14 @@
       "simiente_kg_ha": {
         "valor": 160,
         "rango": [
-          130,
+          100,
           200
         ],
         "certeza": "reconstruccion",
         "fuentes": [
           "columela_ii_9_10"
         ],
-        "nota": "Columela II 10: 6 modios por yugada en suelo graso; 210 L/ha × 0,75–0,8 kg/L [SIN VERIFICAR] ≈ 155–165 kg/ha (Iria, §16.13). Analogía."
+        "nota": "Columela II 10: 6 modios por yugada en suelo graso; 210 L/ha × 0,75–0,8 kg/L [SIN VERIFICAR] ≈ 155–165 kg/ha (Iria, §16.13). Analogía. Tremelio, en Columela II 10: 4 modios (≈ 105 kg/ha) (Iria, P1199)."
       }
     },
     {

@@ -86,7 +86,7 @@ std::string kg_text(const Seen& s) {
         case kAlmostNothing: return "casi nada";
         case kRange: return "entre " + std::to_string(s.lo) + " y " + std::to_string(s.hi) + " kg";
         case kExact: return std::to_string(s.value) + " kg";
-        default: return "unos " + std::to_string(s.value) + " kg";
+        default: return s.value == 1 ? std::string("cerca de 1 kg") : "unos " + std::to_string(s.value) + " kg";  // Iria, E2
     }
 }
 
@@ -95,8 +95,15 @@ std::string kg_short(const Seen& s) {
         case kAlmostNothing: return "casi nada";
         case kRange: return std::to_string(s.lo) + "–" + std::to_string(s.hi) + " kg";
         case kExact: return std::to_string(s.value) + " kg";
-        default: return "unos " + std::to_string(s.value) + " kg";
+        default: return s.value == 1 ? std::string("cerca de 1 kg") : "unos " + std::to_string(s.value) + " kg";  // Iria, E2
     }
+}
+
+// Iria (E2, P1089): with 8 kg/ha the millets may need less than a kilo of
+// seed; then what there is and lo justo are both «menos de 1 kg», with the
+// exact light (in grams), never a red that is only the rounding.
+bool under_a_kilo(const LarderHouse& house, std::size_t crop) {
+    return house.seed_just_g[crop] < 1000 && house.seed_g[crop] < 1000;
 }
 
 // «a primeros / a mediados / a finales de {mes}» (§15.5).
@@ -341,6 +348,10 @@ void TextGame::larder_table(std::ostream& out) const {
                 sown.emplace_back(kCrop[crop]);
                 continue;
             }
+            if (under_a_kilo(house, crop)) {
+                seeds.push_back(std::string(kCrop[crop]) + " menos de 1 kg " + colour_word(house.colour[kSeedFirst + crop]));
+                continue;
+            }
             Seen seed = larder_rules::see_amount(d, kStep, house.seed_g[crop] / 1000, t, shift, d.params.almost_nothing_seed_kg);
             const std::uint8_t sc = covered_colour(larder_rules::seen_colour(seed, house.seed_just_g[crop] / 1000,
                                                                              house.seed_margin_g[crop] / 1000,
@@ -544,7 +555,7 @@ void TextGame::larder_card(const LarderHouse& house, std::ostream& out) const {
     const bool crops_said = house.sown_crops != 0 && floor_kg >= d.params.almost_nothing_kg && food.known_colour;
     const bool herd_said = herd_kg >= d.params.almost_nothing_kg && food.known_colour;
     if (crops_said || herd_said) {
-        out << "            lo justo: " << kg_text(sj) << " hasta la siega, ya descontados ";
+        out << "            lo justo: " << kg_text(sj) << " hasta la siega, ya " << (crops_said ? "descontados " : "descontado ");
         if (crops_said) {
             Seen sf = see(floor_kg, 0);
             const unsigned crops = house.sown_crops;
@@ -553,10 +564,16 @@ void TextGame::larder_card(const LarderHouse& house, std::ostream& out) const {
                 << " del campo";
         }
         if (herd_said) {
+            // Iria (E2): kilos of grain equivalent, not of milk.
             const bool milk = larder_->kg_of(house.expected_milk) >= 1;
             const bool meat = larder_->kg_of(house.expected_meat) >= 1;
-            const char* what = milk && meat ? "de la leche y la carne" : milk ? "de la leche" : "de la carne";
-            out << (crops_said ? " y " : "") << kg_text(see(herd_kg, 0)) << " " << what << " que vendrán";
+            const char* what = milk && meat ? "la leche y la carne" : milk ? "la leche" : "la carne";
+            const Seen hs = see(herd_kg, 0);
+            const std::string grain = hs.how == kRange ? "entre " + std::to_string(hs.lo) + " y " + std::to_string(hs.hi) + " kg"
+                                      : hs.how == kExact ? std::to_string(hs.value) + " kg"
+                                                         : kg_text(hs);
+            out << (crops_said ? " y " : "") << "lo que " << (milk && meat ? "darán " : "dará ") << what << " (como " << grain
+                << " de grano)";
         }
         out << " · el margen: " << kg_text(sm) << "\n";
     } else {
@@ -578,9 +595,9 @@ void TextGame::larder_card(const LarderHouse& house, std::ostream& out) const {
         if (house.need_day > 0 && fresh >= house.need_day) {
             const bool milk = house.classes[food_code::kClassMilk] >= house.need_day;
             const bool wild = house.classes[food_code::kClassWild] >= house.need_day;
-            const char* what = milk && wild ? "leche y del monte" : milk ? "leche" : wild ? "del monte" : "leche y del monte";
+            const char* what = milk && wild ? "leche y lo del monte" : milk ? "leche" : wild ? "lo del monte" : "leche y lo del monte";
             const std::int64_t days = fresh / house.need_day;
-            kinds += std::string(kinds.empty() ? "" : " · ") + what + ": " + (exact ? "" : "unos ") + std::to_string(days) +
+            kinds += std::string(kinds.empty() ? "" : " · ") + what + ": para " + (exact ? "" : "unos ") + std::to_string(days) +
                      (days == 1 ? " día" : " días");
         }
         if (!kinds.empty()) out << "            de qué: " << kinds << "\n";
@@ -626,6 +643,16 @@ void TextGame::larder_card(const LarderHouse& house, std::ostream& out) const {
         const std::int64_t sq = house.seed_g[crop] / 1000;
         const std::int64_t sjust = house.seed_just_g[crop] / 1000;
         const std::int64_t smargin = house.seed_margin_g[crop] / 1000;
+        const FoodParams& sow_fp = food_->data().params;
+        const std::int32_t sow_doy = crop == food_code::kBean ? sow_fp.day_sow_beans
+                                     : crop == food_code::kMillet || crop == food_code::kFoxtail ? sow_fp.day_sow_millets
+                                                                                                 : sow_fp.day_sow_winter;
+        if (under_a_kilo(house, crop)) {
+            const std::int64_t when = world_.days_elapsed() + (sow_doy - world_.date().day_of_year + kDaysPerYear) % kDaysPerYear;
+            out << "menos de 1 kg " << colour_word(house.colour[kSeedFirst + crop]) << "  (lo justo: menos de 1 kg; siembra: "
+                << part_of_month(world_, when) << ")\n";
+            continue;
+        }
         Seen seed = see(sq, d.params.almost_nothing_seed_kg);
         const std::uint8_t sc = covered_colour(larder_rules::seen_colour(seed, sjust, smargin, house.previous[kSeedFirst + crop], hy),
                                                house, crop);

@@ -152,7 +152,7 @@
       "tipo": "parametro",
       "unidad": "kcal",
       "valor": 3380,
-      "certeza": "consenso",
+      "certeza": "reconstruccion",
       "fuentes": [
         "usda_fdc_sr_legacy"
       ],
@@ -200,7 +200,7 @@
       "tipo": "parametro",
       "unidad": "kcal",
       "valor": 3410,
-      "certeza": "consenso",
+      "certeza": "reconstruccion",
       "fuentes": [
         "wikipedia_vicia_faba"
       ],
