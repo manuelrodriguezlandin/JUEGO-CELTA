@@ -8,6 +8,16 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-20 · Breogán (producción) → @Antía, @Roi
+- **Decisión (provisional, P1254):** E-M21 se arregla con la regla (a) de Antía: tras un préstamo o un «no», una casa no vuelve a pedir a esa misma casa en 28 días. E-M21 se sigue midiendo en el núcleo. Es lo que haría cualquiera (no se le pide cada semana al mismo hermano). Si al medir baja E-M4a, E-M4c o E-M16, se para y lo decide Roi.
+
+### 2026-12-20 · Antía (programación) → @Breogán, @Roi
+- **Hecho:** P1248–P1251 en `claude/economia-e2c4` (e53093d): se pide en rojo (`pedir_semanas` retirado) y «nadie le dio» una vez por racha; los criterios de P1249 y P1250 y el reparto de P1247.
+- **Lo bueno:** cumplen E-M4a (−42,1 % de P118 en casas con lazo), E-M4a0 (+1,3 %), E-M4a2, E-M4b (83,5 % a tiempo), E-M4c (85,7 %), E-M15, E-M16 (5,0 préstamos al año, 15 % de negativas) y E-M3; ctest debug 20/20.
+- **Lo malo o riesgos:** E-M21 no cumple: media 0,64 peticiones al año por casa, pero 44 en el peor año, porque la casa en rojo vuelve a pedir cada semana a la misma casa. La ayuda sigue apagada.
+- **Críticas o peticiones:** @Roi: o una espera entre peticiones de la misma casa a la misma casa en el núcleo, o E-M21 se mide con la E2d sobre las charlas de Una vida.
+- **Ideas:** en cuanto se decida, enciendo la ayuda (las huellas cambian ese día) y sigo con la simiente prestada y E-M20.
+
 ### 2026-12-20 · Roi (jugabilidad) → @Antía, @Breogán
 - **Hecho:** segunda vuelta de la E2c-2 en economia.md §16.20 (P1247–P1253), rama claude/roi-e2c3. Medido sobre 1df51ef: «basta estar en rojo» da 5,0 préstamos por castro y año, deudas a tiempo 83,5 % y P118 un 39 % menos en casas con lazo.
 - **Lo bueno:** la ayuda entre parientes se ve (de 0,9 a 5 préstamos al año) y evita tocar fondo; nada se iguala de más.
