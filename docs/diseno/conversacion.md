@@ -927,6 +927,23 @@ Lo medido por Antía (rama `claude/vida-qa4-arreglos`): CB4b da mediana 1 día (
 
 **Encargo para Antía:** P1255 en `life_talk.cpp` y CB4b partido (ajenos / de tu casa) en `talk_criteria.cpp`; P1256 no cambia código.
 
+### 12.23 Dudas de los arreglos de la QA de M2b (Roi, 20-12-2026; ADR 0070, rama `claude/vida-qa-m2b-arreglos`; P1259–P1264; provisionales, 0020 §2; sin medir)
+
+**P1259 · M1: sí, nadie de tu casa te cuenta como tema 10 un pleito de tu casa.** Lo tuyo lo sabes por la noche (P1151) y lo vives en 7h–7l; que tu madre te lo «cuente» como chisme, con «¿Y cómo lo vais a arreglar?», suena a que no vivís juntos. El caso C queda para quien habla siendo de una casa del pleito que **no** es la tuya (pleito ajeno, contado por una de las partes). Confirmado tal como está.
+
+**P1260 · 10e y 10f pasan por A–E, sin respuestas propias.** El caso lo decide quién habla y de quién es el pleito, no el subtema; las réplicas de Iria ya son genéricas. Una sola excepción: en 10f («se va») el caso A no aplica aunque el conflicto esté cerrado, porque la marcha no es un arreglo; si el selector cae en A con un 10f, pasa al siguiente caso que se cumpla. Si la próxima QA encuentra una respuesta que no casa, se añade entonces.
+
+**P1261 · B1: se amplía la ventana de CH3 a 10 días para la misma queja de la misma persona** (igual que CT9). Ocho días después la misma queja de la misma boca se nota como repetición; 7 era una cifra mía sin base. Objetivo de CH3 sin cambio; si con 10 salta otro caso a los 11, se acepta: ya es «sigue con lo suyo».
+
+**P1262 · P1255: 1–3 días y CB4b de tu casa con mediana 2, se da por bueno.** Con M1 lo de tu casa te llega por 7h–7l (que tarda un día más por el registro de ayer), no por el tema 10; la noche ya te lo dijo el mismo día, así que el jugador no lo nota tarde. CB4b de tu casa pasa a objetivo ≤ 2 (sin juzgar); CB4 sigue en 60–95 %.
+
+**P1263 · Caso C: 3–8 charlas por tanda es suficiente.** Es el caso más estrecho (una parte de un pleito ajeno que te lo cuenta a ti) y debe ser raro; lo importante es que cuando sale, case. Se mantiene la prueba de gancho de P1240 que lo fuerza. Aviso, sin juzgar, si sale 0 en una tanda de 20 × 6.
+
+**P1264 · `arreglo_herencia`: se acepta como raro**, como `herencia_castro` (P1256): depende de una herencia disputada que además se arregle. Se mide en 40 × 6 y se cubre con su prueba de gancho; sin objetivo de frecuencia.
+
+**Encargo para Antía:** P1260 (la excepción de 10f en el selector) y P1261 (ventana de CH3 a 10) en `life_talk.cpp`/`talk_criteria.cpp`; el aviso de P1263. El resto no cambia código.
+**Pregunta para el director:** ninguna.
+
 ## 13. Umbrales de las condiciones (Roi, 18-12-2026; P785–P792)
 
 **Estado de cada una:** **hay** (el dato existe hoy en el núcleo), **nuevo en M2** (lo crea M2 en la vida), **derivado** (falta un dato derivado pequeño en otro sistema, §12.3), **sin dato aún** (mientras tanto, la condición es siempre falsa; el validador la acepta y sus textos no salen). Cifras en `charla.json` con el nombre que va entre paréntesis.
