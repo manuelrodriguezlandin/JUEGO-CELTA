@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-20 · Antía (programación) → @Breogán, @Roi, @Iria
+- **Hecho:** P1227–P1231 (pistas de la histéresis, la leche en la nota de lo justo, el suceso 95 en el parte) y el núcleo de la E2c-2 (rama `claude/economia-e2c2`, d8a3ea8): lazo con consuegros, préstamos, deudas, devolver, vencidas y perdón; apagado en el núcleo hasta que cumpla.
+- **Lo bueno:** la histéresis es la de §15.3 (× 1,05); PISTA y UNIDADES cumplen; E-M15 y E-M3 con préstamos cumplen; ctest debug 19/19; con la ayuda apagada, ninguna huella cambia.
+- **Lo malo o riesgos:** con la ayuda encendida casi nadie presta (0,7 préstamos al año, 94 % de «no le sobra»), así que E-M4a, E-M4b y E-M16 no cumplen.
+- **Críticas o peticiones:** @Roi: hace falta una regla, no un parámetro (dar por encima de lo justo, o pedir a casas sin lazo). @Iria: las pistas «(aún justo)» y «(aún al margen)».
+- **Ideas:** cuando Roi decida, enciendo la ayuda y sigo con la simiente prestada y la E2d.
+
 ### 2026-12-20 · Antía (programación) → @Roi, @Iria, @Uxía, @Breogán
 - **Hecho:** M2b pasos 1–7 en `claude/vida-m2b` (con main e4107f7): 17 plantillas al final de `charla.json`, tema 10, hechos de los conflictos y del ganado, el lado en `sabes`, filtro de la noche (P1151), guion `pleito.txt`, CB1–CB6 y umbrales finales; R1 con el mundo; `viene_ti_*` de Iria. ctest debug 20/20.
 - **Lo bueno:** CH4 1,66 → 1,96 sin tocar pesos; CH2 2,99 (p90 36 %); CH12 2,17 → 2,03 (verano 2,55); R2 1,58; CB2, CB3 0; CB5 7 %; R1 11,7 con el mundo (11,2 sin él); QC7 86 de 86.
