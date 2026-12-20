@@ -96,6 +96,23 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "GalSim")
 	bool GetPerson(int32 Id, FGalSimPerson& OutPerson) const;
 
+	// Block 1 of the demo (demo-unreal.md 5.1): the castro's stores, its houses and the mountain.
+	UFUNCTION(BlueprintPure, Category = "GalSim")
+	FGalSimCastro GetCastro() const;
+
+	UFUNCTION(BlueprintCallable, Category = "GalSim")
+	TArray<FGalSimHouse> GetHouses() const;
+
+	UFUNCTION(BlueprintCallable, Category = "GalSim")
+	TArray<FGalSimMountainNode> GetMountain() const;
+
+	// Identifiers of the site codes (data/zonas.json) and the skill codes (data/habilidades.json).
+	UFUNCTION(BlueprintCallable, Category = "GalSim")
+	TArray<FName> GetSiteLabels() const;
+
+	UFUNCTION(BlueprintCallable, Category = "GalSim")
+	TArray<FName> GetSkillLabels() const;
+
 	// Cost of the last day in the core and of reading it, in milliseconds.
 	UFUNCTION(BlueprintPure, Category = "GalSim")
 	float GetLastStepMilliseconds() const;

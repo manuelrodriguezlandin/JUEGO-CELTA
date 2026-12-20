@@ -235,6 +235,31 @@ bool UGalSimSubsystem::GetPerson(int32 Id, FGalSimPerson& OutPerson) const
 	return false;
 }
 
+FGalSimCastro UGalSimSubsystem::GetCastro() const
+{
+	return Snapshot.IsValid() ? Snapshot->Castro : FGalSimCastro();
+}
+
+TArray<FGalSimHouse> UGalSimSubsystem::GetHouses() const
+{
+	return Snapshot.IsValid() ? Snapshot->Houses : TArray<FGalSimHouse>();
+}
+
+TArray<FGalSimMountainNode> UGalSimSubsystem::GetMountain() const
+{
+	return Snapshot.IsValid() ? Snapshot->Mountain : TArray<FGalSimMountainNode>();
+}
+
+TArray<FName> UGalSimSubsystem::GetSiteLabels() const
+{
+	return Snapshot.IsValid() ? Snapshot->SiteLabels : TArray<FName>();
+}
+
+TArray<FName> UGalSimSubsystem::GetSkillLabels() const
+{
+	return Snapshot.IsValid() ? Snapshot->SkillLabels : TArray<FName>();
+}
+
 float UGalSimSubsystem::GetLastStepMilliseconds() const
 {
 	return Snapshot.IsValid() ? static_cast<float>(Snapshot->StepMilliseconds) : 0.0f;

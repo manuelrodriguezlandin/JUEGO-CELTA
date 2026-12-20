@@ -498,6 +498,30 @@ Se queda la calidad más alta que cumpla 0074 (p95 ≤ 33,3 ms). Si baja no cump
 - **Que los sueltos suenen en el centro** y no a un lado.
 - **Que el portátil no llegue ni en baja.** Entonces se prueba `-ResX`/`-ResY` más pequeños (hoy 1600×900) y se apunta.
 
+### 3.12 ⏳ Por compilar en el PC: los bloques 1 y 2 de la interfaz C en Unreal (decisión 0081; Antía, 20-12-2026; rama `claude/unreal-nube-api`)
+
+**Qué es:** Unreal ya lee cada día el mundo (leñera, montón, casas con su rebaño, monte) y el estado de cada persona (cansancio, hambre, frío, mojada, salud, heridas, quién cuida a cada niño, oficios). Lo ha escrito la nube sin poder compilarlo (ADR 0045, «Ampliación de la decisión 0081»).
+
+**Antes:** la instalación de §1 y §3.1. La biblioteca del núcleo **hay que recompilarla**, porque la interfaz C trae funciones nuevas; sin ellas, el editor no enlaza (LNK2019).
+
+**Órdenes** (PowerShell, en `C:\Lethes`, tras `git pull`):
+```powershell
+cmake --preset unreal -T version=14.50
+cmake --build --preset unreal
+ctest --preset unreal -LE lento            # c_api_smoke y c_frontend_sequence, sobre todo
+python tools\validar_unreal.py
+powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1 -Relieve ano1 -Calidad baja -Jugar
+```
+(`primera.ps1` compila `LethesEditor`, porque cambian `GalSimTypes.h`, `GalSimWorker` y el subsistema.)
+
+**Qué mirar:**
+1. **Compila sin avisos.** Los fallos más probables:
+   - `int64` en un `UPROPERTY` de Blueprint (`FGalSimHouse::AcornsKcal`). Si UHT lo rechaza, se cambia a `float` en kcal/1000.
+   - El nombre `Cold`, repetido como miembro y como enum, o cualquier aviso de sombra (C4456/C4458). Se cambia el nombre y se apunta aquí.
+2. **En el registro, sin errores de `LogGalSim`.** En la línea de pantalla, el coste de leer la foto (`read … ms`) por debajo de 1 ms. En la nube, leer un año entero con los bloques cuesta 0,37 s en debug: ≈ 1 ms por día con todo.
+3. **Con el depurador o un `UE_LOG` temporal en `PublishBlocks`:** 6–8 casas, unos 38 nodos del monte y 14 sitios. Cada persona lleva 3 `Minders`, 2 `Sites` y 15 `Skills` o más.
+4. Apunta el resultado aquí (cifras y el registro), en una rama `claude/pc-bloques`.
+
 ## 4. ⏳ Leer fuentes que la nube no puede abrir (para una sesión de Claude Code en el PC)
 
 **Primera tanda (19-12-2026, sesión de la nube con el PC conectado):** informe completo en [`informes/pc-fuentes-2026-12-19.md`](informes/pc-fuentes-2026-12-19.md).

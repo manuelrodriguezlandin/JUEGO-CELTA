@@ -114,6 +114,75 @@ struct GALSIMRUNTIME_API FGalSimWeather
 	}
 };
 
+// Season of the day (GALSIM_SEASON_..., astronomical).
+UENUM(BlueprintType)
+enum class EGalSimSeason : uint8
+{
+	Winter = 0,
+	Spring = 1,
+	Summer = 2,
+	Autumn = 3
+};
+
+// Tiredness at the end of the day (GALSIM_TIRED_...): the words of the text.
+UENUM(BlueprintType)
+enum class EGalSimTired : uint8
+{
+	Rested = 0,
+	ABit = 1,
+	Tired = 2,
+	VeryTired = 3,
+	Exhausted = 4
+};
+
+// Cold of last night (GALSIM_COLD_...).
+UENUM(BlueprintType)
+enum class EGalSimCold : uint8
+{
+	None = 0,
+	Much = 1,
+	Frozen = 2
+};
+
+// Wet (GALSIM_WET_...).
+UENUM(BlueprintType)
+enum class EGalSimWet : uint8
+{
+	Dry = 0,
+	WetAtNight = 1, // went to sleep wet
+	Soaked = 2      // soaked beyond the tolerance
+};
+
+// Health (GALSIM_HEALTH_...).
+UENUM(BlueprintType)
+enum class EGalSimHealth : uint8
+{
+	Well = 0,
+	Cough = 1,       // catarro
+	Fever = 2,       // catarro with fever: stays home
+	Chest = 3,       // mal de pecho: in bed, may die
+	Convalescent = 4
+};
+
+// The fire of a house tonight (GALSIM_HEARTH_...).
+UENUM(BlueprintType)
+enum class EGalSimHearth : uint8
+{
+	Full = 0,
+	Poor = 1, // wet wood, gorse: less warmth, smoke
+	None = 2
+};
+
+// A node of the mountain (GALSIM_NODE_...).
+UENUM(BlueprintType)
+enum class EGalSimNode : uint8
+{
+	Patch = 0,
+	Field = 1,
+	Path = 2,
+	Wood = 3
+};
+
 USTRUCT(BlueprintType)
 struct GALSIMRUNTIME_API FGalSimDate
 {
@@ -137,6 +206,17 @@ struct GALSIMRUNTIME_API FGalSimDate
 	// Days since the start of the history (the founding starts after decades of it).
 	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
 	int32 DaysElapsed = 0;
+
+	// 0 = January (galsim_world_day).
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Month = 0;
+
+	// 1..31.
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 DayOfMonth = 1;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	EGalSimSeason Season = EGalSimSeason::Winter;
 };
 
 // One slot of a person's day (morning, afternoon, evening by the hearth).
@@ -197,6 +277,189 @@ struct GALSIMRUNTIME_API FGalSimPerson
 	// Morning, afternoon and evening.
 	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
 	TArray<FGalSimSlot> Slots;
+
+	// Block 2 (galsim_world_person_state): the needs in words at the end of the day.
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim|Needs")
+	EGalSimTired Tired = EGalSimTired::Rested;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim|Needs")
+	bool bHungry = false;
+
+	// Days going short of food.
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim|Needs")
+	int32 HungerDays = 0;
+
+	// Share of the day's food eaten yesterday, 0..100.
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim|Needs")
+	int32 AtePercent = 100;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim|Needs")
+	EGalSimCold Cold = EGalSimCold::None;
+
+	// Cold of last night, whole degrees.
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim|Needs")
+	int32 ColdDegrees = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim|Needs")
+	EGalSimWet Wet = EGalSimWet::Dry;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim|Needs")
+	EGalSimHealth Health = EGalSimHealth::Well;
+
+	// Fever, mal de pecho or a wound keep them in bed.
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim|Needs")
+	bool bInBed = false;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim|Needs")
+	bool bWounded = false;
+
+	// GALSIM_WOUND_...: 0 blow, 1 cut, 2 stab (when wounded).
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim|Needs")
+	int32 Wound = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim|Needs")
+	bool bWoundInfected = false;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim|Needs")
+	int32 WoundDays = 0;
+
+	// GALSIM_SEQUEL_... bits: 1 lame, 2 clumsy hand, 4 weak chest, 8 scar.
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim|Needs")
+	int32 Sequels = 0;
+
+	// Who minds this small child in each slot (person id; 0 nobody or not a small child).
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim|Needs")
+	TArray<int32> Minders;
+
+	// Site worked in the morning and the afternoon (code of FGalSimSnapshot::SiteLabels; -1 none).
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim|Needs")
+	TArray<int32> Sites;
+
+	// Skill levels 0..10 by skill code (FGalSimSnapshot::SkillLabels): the oficios.
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim|Needs")
+	TArray<int32> Skills;
+};
+
+// Block 1: the castro's stores (galsim_world_castro).
+USTRUCT(BlueprintType)
+struct GALSIMRUNTIME_API FGalSimCastro
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	bool bValid = false;
+
+	// Loads (about 25 kg each) in the woodpile and in the pile of stone and clay.
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	float WoodLoads = 0.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	float StoneLoads = 0.0f;
+
+	// Days the woodpile lasts at this month's use; -1 unknown.
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 WoodDays = -1;
+
+	// People who should go for wood today (the woodpile is short).
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 WoodRunners = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Houses = 0;
+
+	// The mountain's grazing for the herd, 0..1 (1 good).
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	float Pasture = 1.0f;
+};
+
+// Block 1: a house (galsim_world_houses).
+USTRUCT(BlueprintType)
+struct GALSIMRUNTIME_API FGalSimHouse
+{
+	GENERATED_BODY()
+
+	// Id of its lowest member (FGalSimPerson::Household).
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 House = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Members = 0;
+
+	// Expected heads of cattle, sheep, goats and pigs (round them for the animals shown).
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<float> Heads;
+
+	// Sown square metres by crop code (data/cultivos.json).
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<int32> SownM2;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int64 AcornsKcal = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	bool bAcornsFull = false;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	EGalSimHearth Hearth = EGalSimHearth::Full;
+
+	// Site where its herd grazed today (-1: none; stabled or nobody herding).
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 PastureSite = -1;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	FName PastureSiteLabel;
+};
+
+// Block 1: a node of the mountain (galsim_world_mountain).
+USTRUCT(BlueprintType)
+struct GALSIMRUNTIME_API FGalSimMountainNode
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	EGalSimNode Kind = EGalSimNode::Patch;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Site = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	FName SiteLabel;
+
+	// In its site (patches and fields), and the patches of its site.
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Index = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Count = 1;
+
+	// Patches, woods and fields: 0 worked, 1 bramble, 2 gorse, 3 closed scrub.
+	// Paths: 0 open, 1 narrow, 2 covered, 3 closed.
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Stage = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 IdleDays = 0;
+
+	// Patches: days elapsed of the last burn; -1 never.
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 LastBurnDay = -1;
+
+	// Patches: burnt recently, still black.
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	bool bBlack = false;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 SoilLost = 0;
+
+	// Fields: the house that has it (0 free), the days of clearing left before ploughing, burnt to open it.
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 House = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	float ClearDaysLeft = 0.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	bool bBurnt = false;
 };
 
 USTRUCT(BlueprintType)
@@ -266,6 +529,11 @@ struct FGalSimSnapshot
 	int32 SlotMinutes[3] = {0, 0, 0};
 	FGalSimWeather Weather;         // today (the day of Date)
 	FGalSimWeather WeatherTomorrow; // tomorrow, for the change that starts before the next period
+	FGalSimCastro Castro;                  // block 1: the player's castro
+	TArray<FGalSimHouse> Houses;           // block 1: in house-id order
+	TArray<FGalSimMountainNode> Mountain;  // block 1: patches and woods, fields, paths
+	TArray<FName> SiteLabels;              // by site code (data/zonas.json), shared by every day
+	TArray<FName> SkillLabels;             // by skill code (data/habilidades.json)
 	double StepMilliseconds = 0.0; // cost of the day in the core
 	double ReadMilliseconds = 0.0; // cost of building this snapshot
 };
