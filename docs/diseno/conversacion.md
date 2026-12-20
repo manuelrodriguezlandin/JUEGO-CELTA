@@ -882,6 +882,34 @@ Ninguna deja nada (la charla no escribe en nadie; vigilar el ganado es de El com
 
 **Pregunta para el director:** ninguna.
 
+### 12.21 Tras la QA de M2b: las respuestas del tema 10 según quién habla y cómo está el pleito (Roi, 20-12-2026; ADR 0070; P1242–P1246; sin medir)
+
+La M2 de Uxía (`docs/qa/qa-m2b.md`) es el mismo fallo que P1239 arregló para 10h: tres respuestas fijas para situaciones que no se parecen. Una respuesta tiene que ser algo que tu persona diría a **esa** persona sobre **ese** pleito; si no casa, el jugador deja de creerse la charla entera.
+
+**P1242 · Se elige el juego de respuestas por un orden fijo; gana el primero que se cumple.**
+
+| # | Caso | Respuestas (★ = por defecto) | Qué dejan |
+|---|---|---|---|
+| A | **Cerrado** (10b, 10c), cualquiera que hable | 10b: 1 «¿Y cómo quedó la cosa?» → réplica [→ IRIA, dos o tres: «Pagaron y en paz.» · «Se juró y ya está.»] · 2 «Mejor así.» ★. 10c: 1 «Eso no está cerrado.» → réplica [→ IRIA] · 2 «Mejor dejarlo estar.» ★ | Nada |
+| B | **`con_fuera`** abierto (10a, una casa nuestra con otro castro) | 1 «¿Y qué van a hacer los de {fuera}?» → réplica [→ IRIA: «Ya veremos.» · «Si vienen, aquí estamos todos.»] · 2 «Ya se calmarán.» ★ | Nada |
+| C | **Quien habla es de una de las dos casas** (abierto, de dentro) | 1 «¿Y cómo lo vais a arreglar?» → réplica [→ IRIA, con su lado: «Que pongan ellos lo que es justo.»] · 2 «Ojalá se arregle pronto.» → confianza +1 con su casa (el efecto de la vieja respuesta 2, dentro del tope) · 3 «No me meto.» ★ | +1 o nada |
+| D | **Una de las dos es tu casa** y habla un tercero (abierto) | 1 «¿Y tú de parte de quién estás?» → **sabes** su lado (P1156); réplicas sin «ellos» [→ IRIA: «De ninguno; eso es cosa vuestra.» · «Con los vuestros, ya lo sabes.»] · 2 «Ya lo arreglaremos nosotros.» ★ | `sabes` o nada |
+| E | **Tercero, ninguna es tu casa** (abierto, de dentro) | Las de siempre: 1 «¿Y vosotros de parte de quién estáis?» · 2 «Que lo arreglen entre parientes» · 3 «No me meto» ★ | Las de §13.5 |
+
+Así desaparecen los cuatro casos de la QA: a una parte nunca se le pregunta el lado (C), «ellos» no incluye a tu casa (D), Burnus no puede contestar «Con ninguno» a lo que «nos toca a todos» (B) y tras un arreglo no se ofrece arreglar nada (A). 10d (a golpes) sigue el mismo orden; si su casa es parte y es de dentro, C. Si quien habla es de la otra casa del pleito de tu casa, es una charla incómoda que hoy no está diseñada: **no se elige como hablante de 10a** (que hable de ello un tercero o tu casa en 7h–7l); mirar si basta con eso en la próxima QA.
+
+**P1243 · Una sola definición.** El caso (A–E) lo calcula una función del núcleo, la misma para ofrecer las respuestas, para la réplica y para `--pruebas` (que lo enseña en la línea del suceso de origen de P1241). Las respuestas van en `charla.json` por caso, con el generador de siempre; nada a mano.
+
+**P1244 · CT9b, sí, y se juzga.** La misma frase (plantilla y texto) del mismo hecho dicha por **otra** persona en 14 días: objetivo **0**. Es la M3 de Antía vista desde el criterio; CT9 (misma persona, 10 días) se queda como está.
+
+**P1245 · CB2 cuenta también las quejas de tu casa.** Se añade CB2c: textos `primera_vez` de 7h–7l sobre un hecho de **tu casa** que la noche ya contó (P1151 la deja contar todo lo de tu casa), objetivo **0**. Si sale más de 0, la charla de tu casa va sin `primera_vez` («En casa siguen con lo de…»), no se quita.
+
+**P1246 · Métrica nueva sin juzgar: CB7, respuestas por caso.** Cuántas charlas de tema 10 caen en A–E en `--charla --m2b-largo`. Espero E y A como lo más frecuente, B ≈ 1,8/año por castro (de la tabla de §13.5) y D poco. Si D o C no salen nunca, la prueba de gancho de P1240 debe forzarlos.
+
+**Encargo para Antía:** P1242–P1243 (con réplicas provisionales de esta tabla hasta que lleguen las de Iria), CT9b y CB2c en `talk_criteria.cpp`, CB7.
+**Para Iria:** las réplicas marcadas [→ IRIA] de A–D, y si «Ya lo arreglaremos nosotros» y «Ojalá se arregle pronto» suenan a su tiempo.
+**Pregunta para el director:** ninguna (detalle, provisional por 0020).
+
 ## 13. Umbrales de las condiciones (Roi, 18-12-2026; P785–P792)
 
 **Estado de cada una:** **hay** (el dato existe hoy en el núcleo), **nuevo en M2** (lo crea M2 en la vida), **derivado** (falta un dato derivado pequeño en otro sistema, §12.3), **sin dato aún** (mientras tanto, la condición es siempre falsa; el validador la acepta y sus textos no salen). Cifras en `charla.json` con el nombre que va entre paréntesis.

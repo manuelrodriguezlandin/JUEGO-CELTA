@@ -174,7 +174,7 @@ Para que `tools/validar_datos.py` revise las plantillas de lo que dice la gente 
 - **Alto do Castro,** de donde sale el grupo fundador: «el castro viejo» [RECONSTRUCCIÓN, propuesta].
 - **Los otros castros de la comarca** (0060 §4; `castros/vecinos-de-castrolandin.md`), por el relieve y no por su nombre de hoy [RECONSTRUCCIÓN, propuesta]:
   - Meira, más abajo, hacia el valle: «los de abajo». Nunca para Alto do Castro, que está más alto que Castrolandín.
-  - Xinzo, detrás de Alto do Castro: «los de más allá del castro viejo».
+  - Xinzo, detrás de Alto do Castro, bajando hacia el arroyo del sur: «los de la otra ladera» [RECONSTRUCCIÓN] (antes «los de más allá del castro viejo»; se cambió porque en una misma frase salía junto a «los del castro viejo», QA M2b B4).
   - Montesandeu, al otro lado del río: «los del otro lado del río».
   - Castroloureiro, en un paso entre dos valles: «los del paso».
   - Castrovite, a unos 21 km, tras la sierra: «los de más allá del monte».
