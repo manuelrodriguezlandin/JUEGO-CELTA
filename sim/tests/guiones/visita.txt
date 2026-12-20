@@ -3,7 +3,8 @@
 # va a casa de los de Alluquius: la visita se cumple y Vereus le da las gracias. El 20 de junio oye que Albura
 # ha dado a luz: «Mañana iré a verlos»; el 21 es día de asamblea y la casa de Vecius está donde se juntan las
 # casas: la visita es en balde («no hay nadie»), sin coste. La prueba texto_visita lo juega de corrido, lo repite
-# desde sus órdenes y lo corta en «# Mitad» (la mañana de la visita en balde, con la promesa abierta) con guardar y --cargar.
+# desde sus órdenes y lo corta en «# Mitad» (el corte antes de salir a la visita en balde, P1166) con guardar y --cargar.
+# QA 3 (P1166): cada velada de visita se para antes de salir («Ya es la velada: toca ir…»); un «seguir» más sale.
 ver-todos
 elegir 2
 seguir
@@ -39,6 +40,7 @@ responder 1
 seguir
 seguir
 dormir
+seguir
 seguir
 seguir
 seguir
@@ -376,8 +378,8 @@ responder 2
 seguir
 seguir
 dormir
-# Mitad
 seguir
+# Mitad
 seguir
 seguir
 dormir

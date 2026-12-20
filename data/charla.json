@@ -435,6 +435,71 @@
    "ya la han acabado",
    "lo que queda pide más oficio",
    "hoy no se trabaja en ella"
+  ],
+  "alba_en_balde": [
+   "Con esta calentura no vas a ir {a_donde}.",
+   "Con esta calentura no te puedes quedar con {nino}.",
+   "No te tienes en pie: hoy no vas a ir {a_donde}.",
+   "No te tienes en pie: hoy no te puedes quedar con {nino}.",
+   "Con la herida que tienes, hoy no vas a ir {a_donde}.",
+   "Con la herida que tienes, hoy no te puedes quedar con {nino}."
+  ],
+  "noche_en_balde": [
+   "No has podido ir {a_donde}: {motivo_balde}.",
+   "No has podido quedarte con {nino}: {motivo_balde}."
+  ],
+  "motivo_balde": [
+   "te ha subido la calentura",
+   "has tenido que meterte en cama",
+   "la herida no te ha dejado"
+  ],
+  "corte_visita": [
+   "Ya es la velada: toca ir a casa de {los_de}, a ver a {persona}.",
+   "Ya es la velada: toca ir a casa de {los_de}."
+  ],
+  "pista_corte_visita": [
+   "(Para quedarte en casa: hacer {orden}.)"
+  ],
+  "pista_alba_visita": [
+   "(Irás en la velada. Antes de salir se para el tiempo, por si prefieres quedarte.)"
+  ],
+  "visita_rota": [
+   "Le dijiste a {persona} que irías, y no has ido.",
+   "Les dijiste a {los_de} que irías, y no has ido."
+  ],
+  "respuesta_puerperio": [
+   "Cuando pueda, iré."
+  ],
+  "coletilla_lactante": [
+   ", con {nino} en brazos"
+  ],
+  "cumplido_obra": [
+   "Has echado una mano en la obra de {los_de}, como dijiste."
+  ],
+  "viene_llegada": [
+   "Viene {persona}, de {casa}, a ver a {otra_persona}.",
+   "Viene {persona}, de {casa}, a ver a la criatura.",
+   "Viene {persona}, de {casa}, a estar con vosotros."
+  ],
+  "viene_enfermo": [
+   "¿Cómo sigue {otra_persona}?",
+   "Venía a ver cómo está {otra_persona}.",
+   "Que se ponga bien pronto.",
+   "Me quedo un rato, si no molesto."
+  ],
+  "viene_nacimiento": [
+   "Venía a ver a la criatura.",
+   "Que crezca fuerte.",
+   "Que sea para bien."
+  ],
+  "viene_luto": [
+   "Vengo a estar un rato con vosotros.",
+   "Lo siento mucho.",
+   "No hace falta decir nada."
+  ],
+  "muerte_criatura_parte": [
+   "Ha muerto {persona}, {el|la} pequeñ{o|a} de {madre}.",
+   "Ha muerto {persona}, {el|la} hij{o|a} de {madre}."
   ]
  },
  "temas": [

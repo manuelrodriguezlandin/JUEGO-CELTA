@@ -260,11 +260,17 @@ RHYTHM_KEYS = ("velada_entrada", "aviso_dejaras", "reproche_motivo", "cumplido",
                # P972-P976 and the visits (§12.13-§12.14), passed from §15 and §17 of the bank.
                "velada_casa_obra", "cumplido_visita", "aviso_alba_p976", "aviso_alba_cambio", "pista_alba", "comida_respuesta",
                "comida_replica_1", "comida_replica_2", "comida_replica_3", "visita_plan", "visita_llegada",
-               "visita_donde", "visita_balde", "gracias_visita", "gracias_luto", "obra_sin_tarea", "motivo_obra")
+               "visita_donde", "visita_balde", "gracias_visita", "gracias_luto", "obra_sin_tarea", "motivo_obra",
+               # QA 3 of M2 (§12.16, P1164-P1175, Q3-12), passed from §19 of the bank.
+               "alba_en_balde", "noche_en_balde", "motivo_balde", "corte_visita", "pista_corte_visita", "pista_alba_visita",
+               "visita_rota", "respuesta_puerperio", "coletilla_lactante", "cumplido_obra", "viene_llegada", "viene_enfermo",
+               "viene_nacimiento", "viene_luto", "muerte_criatura_parte")
 # Lists the core and the text read by position (twin of talk.cpp and validar_datos.py).
 RHYTHM_FIXED = {"cumplido_visita": 2, "aviso_alba_p976": 2, "aviso_alba_cambio": 2, "pista_alba": 2, "comida_respuesta": 2,
                 "visita_plan": 3, "visita_llegada": 3, "visita_donde": 10, "visita_balde": 4, "gracias_visita": 5,
-                "obra_sin_tarea": 2, "motivo_obra": 4}
+                "obra_sin_tarea": 2, "motivo_obra": 4, "alba_en_balde": 6, "noche_en_balde": 2, "motivo_balde": 3,
+                "corte_visita": 2, "pista_corte_visita": 1, "pista_alba_visita": 1, "visita_rota": 2, "respuesta_puerperio": 1,
+                "coletilla_lactante": 1, "cumplido_obra": 1, "viene_llegada": 3, "muerte_criatura_parte": 2}
 
 
 def parse_rhythm(text):

@@ -43,6 +43,17 @@
 //        empty day (P949) on a day of a visit: 0
 //   CT31 (P1051) promises of a hand in another house's work kept on another work: 0; in vain with a cost: 0
 //   --sin-ritmo: without P948 and P949 (the before of §12.9).
+//   QA 3 of M2 (§12.16, P1164-P1177):
+//   P1164 promises void with the visited alive in the castro (the dawn said «Vas…»): 0; in vain after
+//        dawn for an illness she already had at dawn: 0
+//   P1165 «Mañana iré a echarles una mano» offered without a work to work on tomorrow: 0
+//   P1169 CH12 also by batch: CH12-no (the default batch, who does not promise) by season (not judged)
+//   P1170 CT21 and the evenings of her own house (P973) by season (not judged)
+//   VV1  visits that come a week, by season and motive, and how many bring a chat with a topic (not judged)
+//   VV2  incoherences of the visit that comes: 0 each
+//   VV3  CH12c and CH12-no against the before (--sin-visitas): shown, judged by hand (CH12c -0.2)
+//   CT30 extended: a promised visit and a visit that comes the same evening: 0
+//   --sin-visitas: without P1175 (the before of VV3).
 
 #include <algorithm>
 #include <array>
@@ -90,7 +101,7 @@ private:
 
 }  // namespace
 
-int talk_criteria(int seeds, int years, const std::string& data_dir, bool check, bool rhythm) {
+int talk_criteria(int seeds, int years, const std::string& data_dir, bool check, bool rhythm, bool visitors) {
     std::int64_t talks = 0, topic_talks = 0, days = 0, unexpected = 0, requests = 0, kept = 0, closed = 0;
     std::int64_t ch3_matter = 0, ct9 = 0, ct14 = 0, weeks = 0, topics_week_sum = 0;
     std::vector<std::int64_t> same_topic_week;
@@ -138,6 +149,13 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
     // the dawn line, of all changes to a task), the dawn corrections and their cuts.
     std::int64_t ct22_left = 0, ct22_same = 0, ct23 = 0, ct23_changed = 0, rewarned = 0, rewarned_dropped = 0, dawn_cuts = 0,
                  dawn_cut_days = 0;
+    // QA 3 of M2: P1164, P1165, P1169 (CH12 of the default batch by season), P1170 (CT21 and P973
+    // by season), VV1 (by season 0 all/1 summer/2 winter and motive 1-3), VV2, CT30 extended.
+    std::int64_t p1164_void = 0, p1164_known = 0, dawn_vain = 0, night_vain = 0, p1165 = 0, ct30c = 0;
+    std::array<std::int64_t, 3> ch12no_days{}, ch12no_empty{}, ct21_season{}, p973_season{}, season_days{};
+    std::array<std::int64_t, 3> vv1_season{};
+    std::array<std::int64_t, 4> vv1_why{};
+    std::int64_t vv1_topic = 0, vv2_plan = 0, vv2_bed = 0, vv2_age = 0, vv2_visited = 0, vv2_fact = 0, vv2_twice = 0, vv2_week = 0;
     // P969: CT24, the 7e reproaches per led person and week (worst week, weeks over one).
     std::int64_t ct24_max_week = 0, ct24_weeks_over = 0;
     FoundingOptions options;
@@ -155,6 +173,9 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
         life.set_talk_funnel(true);
         life.set_evening_news(rhythm);
         life.set_house_cuts(rhythm);
+        life.set_visitors(visitors);
+        std::map<std::pair<std::uint8_t, PersonId>, std::vector<PersonId>> vv2_came;  // VV2: (why, about) -> houses
+        std::vector<std::int64_t> visitor_days;                                       // VV2: days a visit came
         std::size_t needs_index = w.system_count();
         for (std::size_t i = 0; i < w.system_count(); ++i) {
             if (w.system_name(i) == "needs") needs_index = i;
@@ -238,6 +259,10 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
                     if (id != led_before && house != kNobody && s.agenda->household_of(id) == house) start.housemates.push_back(id);
                 }
             }
+            std::set<PersonId> bed_at_dawn;  // VV2: who is in bed at dawn (before the day)
+            for (const PersonId id : start.housemates) {
+                if (s.needs->bedridden(id)) bed_at_dawn.insert(id);
+            }
             w.step_days(1);
             const std::int64_t today = w.days_elapsed();
             ++days;
@@ -283,6 +308,16 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
                 }
                 for (const std::size_t k : {std::size_t{0}, season}) {
                     if (k > 2) continue;
+                    if (!random) {  // P1169: CH12-no, who does not promise
+                        ++ch12no_days[k];
+                        ch12no_empty[k] += something ? 0 : 1;
+                    }
+                    ++season_days[k];
+                    for (const LifeSystem::TalkLine& l : life.talks()) {
+                        if (!l.evening) continue;
+                        ++ct21_season[k];  // P1170
+                        p973_season[k] += l.fact.house != kNobody && s.agenda->household_of(l.fact.house) == s.agenda->household_of(led_before) ? 1 : 0;
+                    }
                     ++ch12_days[k];
                     ch12_empty[k] += something ? 0 : 1;
                     ch12b_empty[k] += something_b ? 0 : 1;
@@ -411,9 +446,77 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
                     if (vd.host != kNobody && s.agenda->household_of(l.who) != s.agenda->household_of(vd.host)) ++ct30a;
                 }
             }
+            // P1175: VV1, VV2 and CT30 extended. An illness is one fact while it lasts (a new one
+            // after she gets up), read at dawn as the core does.
+            if (led_before != kNobody) {
+                std::erase_if(vv2_came, [&](const auto& kv) {
+                    return kv.first.first == 1 && std::find(start.housemates.begin(), start.housemates.end(), kv.first.second) != start.housemates.end() &&
+                           !bed_at_dawn.count(kv.first.second);
+                });
+            }
+            if (const LifeSystem::Visitor& v = life.visitor_today(); v.day == today && v.who != kNobody && led_before != kNobody) {
+                const std::int32_t month = month_of(date_from_days(w.config().start_year, today).day_of_year);
+                const std::size_t season = month >= 5 && month <= 7 ? 1 : (month == 11 || month <= 1) ? 2 : 0;
+                ++vv1_season[0];
+                if (season != 0) ++vv1_season[season];
+                ++vv1_why[std::min<std::size_t>(v.why, 3)];
+                vv1_topic += std::any_of(life.talks().begin(), life.talks().end(), [&](const LifeSystem::TalkLine& l) {
+                    return l.slot == agenda_code::kEvening && l.who == v.who && l.topic != talk_topic::kNone;
+                }) ? 1 : 0;
+                const SlotPlan* plan = s.agenda->plan(v.who, agenda_code::kEvening);
+                vv2_plan += plan == nullptr || plan->place != agenda_code::kHome ||
+                                    (plan->activity != agenda_code::kRest && s.agenda->data().activities[plan->activity].id != "reunirse")
+                                ? 1 : 0;
+                vv2_bed += s.needs->bedridden(v.who) ? 1 : 0;
+                vv2_age += People::age_years(w.people().all()[v.who - 1], today) < 14 ? 1 : 0;
+                vv2_visited += vd.day == today && (v.who == vd.target || s.agenda->household_of(v.who) == s.agenda->household_of(vd.target)) ? 1 : 0;
+                ct30c += vd.day == today && vd.went ? 1 : 0;
+                const PersonId led_house = s.agenda->household_of(led_before);
+                const Person& about = w.people().all()[v.about - 1];
+                bool in_force = false;
+                if (v.why == 1) in_force = s.needs->bedridden(v.about) && s.agenda->household_of(v.about) == led_house;
+                if (v.why == 2) {
+                    in_force = !about.is_dead() && today - about.birth_day < life.data().params.visitor_birth_days &&
+                               (about.mother == led_before || s.agenda->household_of(about.mother) == led_house);
+                }
+                if (v.why == 3) in_force = about.is_dead() && today - about.death_day <= 14;
+                vv2_fact += in_force ? 0 : 1;
+                std::vector<PersonId>& houses = vv2_came[{v.why, v.about}];
+                vv2_twice += std::find(houses.begin(), houses.end(), s.agenda->household_of(v.who)) != houses.end() ? 1 : 0;
+                houses.push_back(s.agenda->household_of(v.who));
+                std::erase_if(visitor_days, [&](std::int64_t d2) { return d2 <= today - 7; });
+                visitor_days.push_back(today);
+                vv2_week += static_cast<std::int32_t>(visitor_days.size()) > life.data().params.visitor_week_max ? 1 : 0;
+            }
+            // P1164: what closed today; P1165: the hand offered for tomorrow.
+            for (const Event& e : w.events().between(today, today)) {
+                if (e.kind != event_kind::kPromise || static_cast<PersonId>(e.subject) != led_before) continue;
+                const auto state = static_cast<std::uint8_t>((e.value >> 8) & 0xFF);
+                const auto with = static_cast<PersonId>(e.object);
+                if (state == promise_state::kVoid && with != kNobody && !w.people().all()[with - 1].is_dead() &&
+                    w.people().all()[with - 1].home == life.castro() && life.led() == led_before) {
+                    ++p1164_void;
+                }
+                if (state == promise_state::kInVain && promise_vain_why(e.value) != 0) {
+                    ++(promise_vain_at_dawn(e.value) ? dawn_vain : night_vain);
+                    if (!promise_vain_at_dawn(e.value) && promise_vain_why(e.value) <= promise_vain::kBed &&
+                        (start.health == needs_code::kFever || start.health == needs_code::kChest)) {
+                        ++p1164_known;
+                    }
+                }
+            }
+            for (const LifeSystem::TalkLine& l : life.talks()) {
+                if (l.topic != talk_topic::kWork && !(l.topic == talk_topic::kRequest && l.fact.source == talk_source::kAskWork)) continue;
+                if (!life.answer_open(w, l, 1)) continue;
+                const std::optional<LifeSystem::Promise> pr = life.promise_for(w, l, 1);
+                if (pr && pr->kind == promise_kind::kWork && s.agenda->household_of(pr->with) != s.agenda->household_of(life.led()) &&
+                    !life.work_possible(w, pr->with, pr->day)) {
+                    ++p1165;
+                }
+            }
             for (const LifeSystem::Approach& a : life.today()) {
                 if (a.motive == approach_code::kHelp) ++helps;
-                if (a.motive == approach_code::kChat && a.detail != chat_code::kTopic) {
+                if (a.motive == approach_code::kChat && a.detail != chat_code::kTopic && a.detail != chat_code::kVisitor) {
                     ++company;
                     company_cuts += a.cuts ? 1 : 0;
                 }
@@ -454,6 +557,12 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
             if (led_before != kNobody && life.led() == led_before) {
                 for (const Due& x : due) {
                     if (x.day != today) continue;
+                    // P1164: closed in vain at dawn, with its own line (no correction of the task).
+                    const bool vain = std::any_of(w.events().between(today, today).begin(), w.events().between(today, today).end(), [&](const Event& e) {
+                        return e.kind == event_kind::kPromise && static_cast<PersonId>(e.subject) == led_before && promise_vain_at_dawn(e.value) &&
+                               ((e.value >> 16) & 0xFF) == x.slot;
+                    });
+                    if (vain) continue;
                     const std::uint8_t now = life.promise_leaves(w, x.promise);
                     if (now == x.task || now == agenda_code::kNone) continue;
                     ++ct23_changed;
@@ -760,7 +869,34 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
     const bool ct24_ok = ct24_max_week <= 1 && ct24_year <= 8.0;
     std::printf("CT24 reproches 7e: semanas de una persona llevada con más de uno %lld (la peor, %lld; <= 1); media %.2f por partida y año (<= 8, P969) %s\n",
                 static_cast<long long>(ct24_weeks_over), static_cast<long long>(ct24_max_week), ct24_year, ct24_ok ? "CUMPLE" : "NO CUMPLE");
-    const bool rhythm_ok = visits_ok && ct24_ok && ct22_ok && ct23 == 0 && (ch12_ok || ch12_m2b) && ct21 <= 0.45 && ct16 == 0 && ct17a == 0 && ct17b == 0 && ct18_ok && ct19 == 0 && ct20 == 0 && ct20_default == 0;
+    // QA 3 of M2 (§12.16).
+    std::printf("P1164 compromisos anulados con la persona viva en el castro %lld (0); en balde de noche por lo que ya se sabía al alba %lld (0);"
+                " en balde al alba %lld, de noche %lld %s\n",
+                static_cast<long long>(p1164_void), static_cast<long long>(p1164_known), static_cast<long long>(dawn_vain),
+                static_cast<long long>(night_vain), p1164_void == 0 && p1164_known == 0 ? "CUMPLE" : "NO CUMPLE");
+    std::printf("P1165 «Mañana iré a echarles una mano» sin obra que trabajar mañana %lld (0) %s\n", static_cast<long long>(p1165),
+                p1165 == 0 ? "CUMPLE" : "NO CUMPLE");
+    std::printf("P1169 CH12-no (la tanda por defecto, quien no promete): media %.2f; verano %.2f, invierno %.2f (sin juzgar hasta medir P1175)\n",
+                week(ch12no_empty[0], ch12no_days[0]), week(ch12no_empty[1], ch12no_days[1]), week(ch12no_empty[2], ch12no_days[2]));
+    const auto per_day = [](std::int64_t n, std::int64_t d) { return d > 0 ? static_cast<double>(n) / static_cast<double>(d) : 0.0; };
+    std::printf("P1170 CT21 veladas del día vacío al día: año %.3f, verano %.3f, invierno %.3f; de su casa (P973): %lld, %lld en verano, %lld en invierno (sin juzgar)\n",
+                per_day(ct21_season[0], season_days[0]), per_day(ct21_season[1], season_days[1]), per_day(ct21_season[2], season_days[2]),
+                static_cast<long long>(p973_season[0]), static_cast<long long>(p973_season[1]), static_cast<long long>(p973_season[2]));
+    std::printf("VV1 visitas que vienen por semana: %.2f; verano %.2f, invierno %.2f (espero 0,05-0,2 y 0,2-0,6); por motivo: en cama %lld, nacimiento %lld,"
+                " luto %lld; con charla con tema %lld (sin juzgar)%s\n",
+                week(vv1_season[0], season_days[0]), week(vv1_season[1], season_days[1]), week(vv1_season[2], season_days[2]),
+                static_cast<long long>(vv1_why[1]), static_cast<long long>(vv1_why[2]), static_cast<long long>(vv1_why[3]),
+                static_cast<long long>(vv1_topic), visitors ? "" : " [sin visitas]");
+    const std::int64_t vv2 = vv2_plan + vv2_bed + vv2_age + vv2_visited + vv2_fact + vv2_twice + vv2_week;
+    std::printf("VV2 incoherencias: fuera de casa o no descansa ni se reúne %lld, en cama %lld, menor de 14 %lld, la visitada %lld, sin hecho vigente %lld,"
+                " dos de la misma casa por el mismo hecho %lld, más de las de la semana %lld (0 cada una) %s\n",
+                static_cast<long long>(vv2_plan), static_cast<long long>(vv2_bed), static_cast<long long>(vv2_age),
+                static_cast<long long>(vv2_visited), static_cast<long long>(vv2_fact), static_cast<long long>(vv2_twice),
+                static_cast<long long>(vv2_week), vv2 == 0 ? "CUMPLE" : "NO CUMPLE");
+    std::printf("CT30 ampliado: velada de visita prometida con visita que viene %lld (0) %s\n", static_cast<long long>(ct30c),
+                ct30c == 0 ? "CUMPLE" : "NO CUMPLE");
+    const bool qa3_ok = p1164_void == 0 && p1164_known == 0 && p1165 == 0 && vv2 == 0 && ct30c == 0;
+    const bool rhythm_ok = qa3_ok && visits_ok && ct24_ok && ct22_ok && ct23 == 0 && (ch12_ok || ch12_m2b) && ct21 <= 0.45 && ct16 == 0 && ct17a == 0 && ct17b == 0 && ct18_ok && ct19 == 0 && ct20 == 0 && ct20_default == 0;
     const std::int64_t food_n = food[0] + food[1] + food[2];
     const std::int64_t work_n = work[0] + work[1] + work[2];
     std::printf("CT13 bellota buena %.0f %% / mala %.0f %% de %lld años (25-40 / 20-35); comida bien %.0f / justa %.0f / no llega %.0f %% (>= 5 cada una);"

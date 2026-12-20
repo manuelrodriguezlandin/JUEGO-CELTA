@@ -72,6 +72,9 @@ std::string TextGame::said_name(PersonId id) const {
             if (word == "madre" || word == "padre") return "tu " + std::string(word);
             if (!word.empty()) return "tu " + std::string(word) + " " + mine;
         }
+        // P1172 (Iria, §19.2): of her own house without kin, the name and «la de tu casa»; never
+        // «la de casa de» herself nor «la de tu casa» alone.
+        if (house_head(id) != kNobody && house_head(id) == house_head(led_)) return mine + (female ? ", la de tu casa," : ", el de tu casa,");
     }
     const PersonId twin_father = all[twin - 1].father;
     if (p.father != kNobody && p.father <= all.size() &&
@@ -124,7 +127,7 @@ std::string TextGame::visit_plan_line() const {
         line = plan[2];
     }
     if (head == kNobody) put(line, "a casa de {los_de}", "a otra casa");  // Iria (§18.2)
-    put(line, "{los_de}", los_de(head != kNobody ? plain_name(head) : std::string("otra casa")));
+    put(line, "{los_de}", los_de(head != kNobody ? said_name(head) : std::string("otra casa")));
     put(line, "{persona}", said_name(v.target));
     put(line, "{lo|la}", female ? "la" : "lo");
     return tidy_commas(line);
@@ -161,7 +164,7 @@ std::vector<std::string> TextGame::visit_evening_lines() const {
         return lines;
     }
     const PersonId head = house_head(v.target);
-    const std::string their = los_de(head != kNobody ? plain_name(head) : std::string("otra casa"));
+    const std::string their = los_de(head != kNobody ? said_name(head) : std::string("otra casa"));
     const auto fill = [&](std::string text) {
         put(text, "{los_de}", their);
         put(text, "{persona}", said_name(v.target));
@@ -266,6 +269,10 @@ std::vector<std::string> TextGame::work_no_task_lines() const {
             ((e.value >> 8) & 0xFF) != promise_state::kInVain) {
             continue;
         }
+        // P1164: in vain by her body goes with the dawn or the night (dawn_lines, show_night).
+        const std::uint8_t vain = promise_vain_why(e.value);
+        if (vain != 0 && vain != promise_vain::kWork) continue;
+        const bool dawn = promise_vain_at_dawn(e.value);  // P1164: she did not go: no «Vuelves a lo tuyo»
         const auto with = static_cast<PersonId>(e.object);
         const PersonId head = house_head(with);
         // Why: no open work of that house (done), the pile short today, or not worked today.
@@ -289,10 +296,138 @@ std::vector<std::string> TextGame::work_no_task_lines() const {
             }
         }
         std::string line = r.work_no_task[0];
-        put(line, "{los_de}", los_de(head != kNobody ? plain_name(head) : std::string("otra casa")));
+        put(line, "{los_de}", los_de(head != kNobody ? said_name(head) : std::string("otra casa")));
         put(line, "{motivo_obra}", why);
-        lines.push_back(line);
-        lines.push_back(r.work_no_task[1]);
+        lines.push_back(tidy_commas(line));
+        if (!dawn) lines.push_back(r.work_no_task[1]);
+    }
+    return lines;
+}
+
+// P1166: at the start of the evening of a visit, before leaving: where she goes and how to stay.
+std::vector<std::string> TextGame::visit_leaving_lines() const {
+    std::vector<std::string> lines;
+    const LifeSystem* life = copy_systems_.life;
+    if (copy_ == nullptr || life == nullptr || !life->data().talk || led_ == kNobody) return lines;
+    const LifeSystem::VisitDay& v = life->visit_today();
+    if (v.day != copy_->days_elapsed() || v.target == kNobody) return lines;
+    const TalkRhythm& r = life->data().talk->rhythm;
+    const PersonId head = house_head(v.target);
+    const std::string their = los_de(head != kNobody ? said_name(head) : std::string("otra casa"));
+    if (r.visit_cut.size() < 2) {
+        lines.push_back("(Se corta el tiempo: vas a casa de " + their + ".)");
+        return lines;
+    }
+    std::string line = v.words == visit_words::kOne && head != v.target ? r.visit_cut[0] : r.visit_cut[1];
+    put(line, "{los_de}", their);
+    put(line, "{persona}", said_name(v.target));
+    lines.push_back(tidy_commas(line));
+    if (!r.visit_cut_hint.empty()) {
+        // What she would do at home: the task of her house the promise warned of, or resting.
+        std::string hint = r.visit_cut_hint[0];
+        std::uint8_t task = agenda_code::kNone;
+        if (life_ != nullptr) {
+            for (const LifeSystem::Promise& pr : life_->promises()) {
+                if (pr.day == copy_->days_elapsed() && pr.slot == agenda_code::kEvening) task = pr.warned;
+            }
+        }
+        const AgendaData& ad = agenda_->data();
+        if (task != agenda_code::kNone && task < ad.activities.size()) {
+            put(hint, "{orden}", typed_word(ad.activities[task].id, ad.activities[task].name));
+        } else {
+            put(hint, "hacer {orden}", "descansar");
+        }
+        lines.push_back(hint);
+    }
+    return lines;
+}
+
+// The night's line of a promise closed today (P952 and after): kept (the visit, another house's
+// work, the rest), in vain after dawn (P1164) or a broken visit (P1167); empty if none.
+std::string TextGame::promise_night_line(const Event& e) const {
+    const LifeSystem* life = copy_systems_.life;
+    if (life == nullptr || !life->data().talk || copy_ == nullptr) return {};
+    const TalkRhythm& r = life->data().talk->rhythm;
+    const auto state = static_cast<std::uint8_t>((e.value >> 8) & 0xFF);
+    const auto kind = static_cast<std::uint8_t>(e.value & 0xFF);
+    const auto with = static_cast<PersonId>(e.object);
+    const LifeSystem::VisitDay& v = life->visit_today();
+    const bool visit = kind == promise_kind::kVisit && v.day == e.day && v.target != kNobody;
+    const PersonId target = visit ? v.target : with;
+    const PersonId head = target != kNobody ? house_head(target) : kNobody;
+    const std::string their = los_de(head != kNobody ? said_name(head) : std::string("otra casa"));
+    std::string line;
+    if (state == promise_state::kKept) {
+        if (r.kept.empty()) return {};
+        line = r.kept[(static_cast<std::size_t>(e.day) + e.object) % r.kept.size()];
+        // P971: «lo que le dijiste» to who told her, if not the house it was with.
+        const PersonId told = promise_told_of(e.value) != kNobody ? promise_told_of(e.value) : with;
+        put(line, "{persona}", said_name(told));
+        // Iria (§18.1-1): a visit kept says where she went («Has ido a ver a …, como dijiste.»).
+        if (visit && r.visit_kept.size() >= 2 && (v.words == visit_words::kOne || head != kNobody)) {
+            line = v.words == visit_words::kOne ? r.visit_kept[0] : r.visit_kept[1];
+            put(line, "{persona}", said_name(v.target));
+            put(line, "{los_de}", their);
+        }
+        // P1171: a hand in another house's work names that house.
+        if (kind == promise_kind::kWork && !r.work_kept.empty() && head != kNobody && head != house_head(led_)) {
+            line = r.work_kept[0];
+            put(line, "{los_de}", their);
+        }
+    } else if (state == promise_state::kBroken && kind == promise_kind::kVisit && r.visit_broken.size() >= 2) {
+        // P1167: the visit she did not make.
+        const bool one = visit ? v.words == visit_words::kOne : true;
+        line = one ? r.visit_broken[0] : r.visit_broken[1];
+        put(line, "{persona}", said_name(target));
+        put(line, "{los_de}", their);
+    } else if (state == promise_state::kInVain && !promise_vain_at_dawn(e.value)) {
+        // P1164: it went wrong after dawn (the work's in vain goes with work_no_task_lines).
+        const std::uint8_t why = promise_vain_why(e.value);
+        if (why == 0 || why > promise_vain::kWound || r.night_in_vain.size() < 2 || r.vain_why.size() < 3) return {};
+        line = r.night_in_vain[kind == promise_kind::kMind ? 1 : 0];
+        std::string where;
+        switch (kind) {
+            case promise_kind::kVisit:
+                where = visit && v.words == visit_words::kOne ? "a ver a " + said_name(v.target)
+                        : head != kNobody                     ? "a casa de " + their
+                                                              : std::string("a otra casa");
+                break;
+            case promise_kind::kWork: where = "a la obra de " + their; break;
+            case promise_kind::kReap: where = "a ayudar a segar a " + their; break;
+            case promise_kind::kLoad: where = "a por una carga del montón para " + their; break;
+            case promise_kind::kWood: where = "a llevar leña a " + their; break;
+            default: where = "donde dijiste"; break;
+        }
+        put(line, "{a_donde}", where);
+        put(line, "{nino}", "la criatura de " + their);
+        put(line, "{motivo_balde}", r.vain_why[why - 1U]);
+    }
+    return tidy_commas(line);
+}
+
+// P1175: the visit that comes to her house: who, from which house and why, and their company line.
+std::vector<std::string> TextGame::visitor_lines() const {
+    std::vector<std::string> lines;
+    const LifeSystem* life = copy_systems_.life;
+    if (copy_ == nullptr || life == nullptr || !life->data().talk || led_ == kNobody) return lines;
+    const LifeSystem::Visitor& v = life->visitor_today();
+    if (v.day != copy_->days_elapsed() || v.who == kNobody || v.why == 0 || v.why > 3) return lines;
+    const TalkRhythm& r = life->data().talk->rhythm;
+    const PersonId head = house_head(v.who);
+    const std::string house = head != kNobody && head != v.who ? "casa de " + said_name(head) : std::string("su casa");
+    if (r.visitor_arrival.size() == 3) {
+        std::string line = r.visitor_arrival[v.why - 1U];
+        put(line, "{persona}", said_name(v.who));
+        if (head == v.who || head == kNobody) put(line, ", de {casa},", "");  // who heads it: «Viene Camalus, a …»
+        put(line, "{casa}", house);
+        put(line, "{otra_persona}", said_name(v.about));
+        lines.push_back(tidy_commas(line));
+    }
+    const std::vector<std::string>& words = v.why == 1 ? r.visitor_ill : v.why == 2 ? r.visitor_birth : r.visitor_mourning;
+    if (!words.empty()) {
+        std::string w = words[(static_cast<std::size_t>(copy_->days_elapsed()) + v.who) % words.size()];
+        put(w, "{otra_persona}", said_name(v.about));
+        lines.push_back(tidy_commas(name_of(v.who) + ": «" + w + "»"));
     }
     return lines;
 }

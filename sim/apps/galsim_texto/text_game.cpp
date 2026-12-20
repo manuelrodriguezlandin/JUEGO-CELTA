@@ -414,6 +414,7 @@ std::vector<std::byte> TextGame::save() const {
     // Version 2: the person mode (P390).
     out.u32(led_);
     out.u8(static_cast<std::uint8_t>(slot_));
+    out.u8(visit_leaving_ ? 1 : 0);  // version 3 (P1166)
     out.u32(static_cast<std::uint32_t>(decisions_.size()));
     for (const OrderRequest& r : decisions_) {
         out.i64(r.day);
@@ -470,10 +471,12 @@ std::unique_ptr<TextGame> TextGame::load(const GameOptions& options, std::span<c
     const std::int64_t start_day = in.i64();
     PersonId led = kNobody;
     std::uint8_t slot = 0;
+    std::uint8_t leaving = 0;
     std::vector<OrderRequest> decisions;
     if (version >= 2) {
         led = in.u32();
         slot = in.u8();
+        if (version >= 3) leaving = in.u8();
         const std::uint32_t count = in.u32();
         if (!in.ok() || count > 64) {
             error = kDamaged;
@@ -586,7 +589,7 @@ std::unique_ptr<TextGame> TextGame::load(const GameOptions& options, std::span<c
     if (led != kNobody) {
         const std::span<const Person> all = game->world_.people().all();
         bool fits = led <= all.size() && !all[led - 1].is_dead() && all[led - 1].home == castro &&
-                    slot <= agenda_code::kSlots;
+                    slot <= agenda_code::kSlots && leaving <= 1 && (leaving == 0 || slot == agenda_code::kEvening);
         const std::int64_t today = game->world_.days_elapsed();
         for (const OrderRequest& r : decisions) {
             // P1100 (E1 of Uxía's QA 2): her 802 and 803 go with her decisions,
@@ -602,6 +605,7 @@ std::unique_ptr<TextGame> TextGame::load(const GameOptions& options, std::span<c
         }
         game->led_ = led;
         game->slot_ = slot;
+        game->visit_leaving_ = leaving != 0;
         game->decisions_ = std::move(decisions);
         if (!game->rebuild_copy()) {
             error = "no se puede rehacer el día de la persona que llevabas";
@@ -612,7 +616,7 @@ std::unique_ptr<TextGame> TextGame::load(const GameOptions& options, std::span<c
             const SlotPlan* e = game->copy_systems_.agenda->expected(led, k);
             if (e != nullptr) game->shown_expected_.push_back(e->activity);
         }
-    } else if (slot != 0 || !decisions.empty()) {
+    } else if (slot != 0 || leaving != 0 || !decisions.empty()) {
         error = kDamaged;
         return nullptr;
     }

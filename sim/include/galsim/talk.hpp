@@ -254,6 +254,22 @@ struct TalkRhythm {
     std::vector<std::string> mourning_thanks;     // P1049: the thanks in a house in mourning
     std::vector<std::string> work_no_task;        // P1051, fixed 2: the work of another house without a task
     std::vector<std::string> work_why;            // P1051, fixed 4: {motivo_obra}
+    // QA 3 of M2 (§12.16, P1164-P1175, Q3-12; bank §14, passed from §19).
+    std::vector<std::string> dawn_in_vain;        // P1164, fixed 6: at dawn, what she can no longer keep (fever, bed, wound × go, mind)
+    std::vector<std::string> night_in_vain;       // P1164, fixed 2: it went wrong after dawn (go, mind)
+    std::vector<std::string> vain_why;            // P1164, fixed 3: {motivo_balde} (fever, bed, wound)
+    std::vector<std::string> visit_cut;           // P1166, fixed 2: the cut before leaving (to see someone, the house)
+    std::vector<std::string> visit_cut_hint;      // P1166, fixed 1: below the cut, in grey
+    std::vector<std::string> visit_dawn_hint;     // P1166, fixed 1: the hint of the dawn of a visit
+    std::vector<std::string> visit_broken;        // P1167, fixed 2: at night, the visit she did not make
+    std::vector<std::string> puerperium_answer;   // P1168, fixed 1: instead of promising to go out
+    std::vector<std::string> baby_tag;            // P1168, fixed 1: «, con {nino} en brazos»
+    std::vector<std::string> work_kept;           // P1171, fixed 1: a hand kept in another house's work
+    std::vector<std::string> visitor_arrival;     // P1175, fixed 3: the visit that comes (ill, birth, mourning)
+    std::vector<std::string> visitor_ill;         // P1175: the company line of who comes to see someone in bed
+    std::vector<std::string> visitor_birth;       // P1175: ... for a birth
+    std::vector<std::string> visitor_mourning;    // P1175: ... to a house in mourning
+    std::vector<std::string> child_death;         // Q3-12, fixed 2: the news of the death of a child (under work_age, older)
 };
 
 struct TalkData {
