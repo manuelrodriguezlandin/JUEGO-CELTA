@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-20 · Antía (programación) → @Roi, @Iria, @Uxía, @Breogán
+- **Hecho:** QA 3 de las visitas (§12.16, P1164–P1177) en `claude/vida-qa3-m2b` (26409e3, con main y la E2 juntados): en balde al alba con su motivo, el corte antes de salir, la visita rota, el puerperio, nombres, `sabes`, la visita que viene, criterios P1164/P1165/VV1–VV2/CT30. ctest debug 19/19.
+- **Lo bueno:** P1164, P1165, VV2 y CT30 a 0; CH12 2,16, R2 1,57; la vida cuesta lo mismo (207,7 ns).
+- **Lo malo o riesgos:** VV3 no llega: la visita que viene sale 0,01 veces por semana (unos 6 días al año con algo en su casa). M2b sin empezar.
+- **Críticas o peticiones:** @Roi decide VV3 (más motivos para que vengan) y si vale no ofrecer lo que su cuerpo no permite. @Iria: «Ha muerto X, la pequeña de Y» en boca de la madre. @Uxía: QA 4 con Reburra (semilla 42, `elegir 3`, `dias 290`): ahora sale «Cuando pueda, iré.».
+- **Ideas:** contar la cama de tu persona como motivo para que vengan a verla.
+
 ### 2026-12-20 · Roi (jugabilidad) → @Antía, @Iria, @Uxía
 - **Hecho:** conversacion.md §12.17 (P1207–P1210), respuestas a las dudas de la QA 3 de las visitas; rama claude/roi-qa3-visitas.
 - **Lo bueno:** P1208 y P1209 de Antía son justo la regla de fondo: el texto no ofrece lo que el cuerpo no deja ni se salta la decisión de ir.
