@@ -227,6 +227,8 @@ struct FoodParams {
     std::int32_t loan_weeks = 4;       // prestamo_semanas
     std::int32_t debt_max_weeks = 8;   // deuda_max_semanas
     std::int32_t ask_houses = 2;       // pedir_casas
+    std::int32_t ask_wait_days = 28;   // espera_pedir_dias (P1254)
+    std::int32_t debt_conflict_days = 30;  // deuda_conflicto_dias (P1073, E-M20): weight 2 above it
     Fixed yes_grade1;                  // si_grado1
     Fixed yes_grade2;                  // si_grado2
     Fixed yes_overdue;                 // si_con_deuda_vencida
@@ -848,9 +850,8 @@ public:
     // 2 kin up to parentesco_lazo2, consuegros (a child of one head partnered
     // with a child of the other) or a loan paid back in lazo_ayuda_anios; 0 none.
     std::uint8_t house_bond(const World& world, std::span<const PersonId> a, std::span<const PersonId> b) const;
-    // The debts alive (all castros), in id order; and switching the help on
-    // (off by default until E-M4a and E-M16 pass: the criteria and the tests
-    // switch it on; not state, a front end switches it on again after loading).
+    // The debts alive (all castros), in id order; and switching the help off
+    // (on by default since P1258; the criteria's «before», only P118; not state).
     std::span<const Debt> debts() const noexcept { return debts_; }
     void set_lending(bool on) noexcept { lending_ = on; }
     // Derived counters for the criteria (P1232, P1236; never saved): requests
@@ -987,9 +988,17 @@ private:
     // P1251: the houses (lowest member) told «nadie le dio» in their current
     // streak of red (state, section 4; rearmed when the house leaves the red).
     std::vector<PersonId> told_;
+    // P1254: after a loan or a «no», the house (lowest member) that asked
+    // does not ask that same house again for espera_pedir_dias (state, section 4).
+    struct AskWait {
+        PersonId asker = kNobody;
+        PersonId asked = kNobody;
+        std::int64_t day = 0;
+    };
+    std::vector<AskWait> waits_;
     std::uint32_t next_debt_ = 1;
     LendingStats lending_stats_{};
-    bool lending_ = false;             // not state: off until the criteria pass (E2c-2, ADR 0079)
+    bool lending_ = true;              // not state: the criteria's switch (on since P1258, ADR 0079)
     const LarderData* larder_ = nullptr;
     mutable std::vector<std::pair<Fixed, Fixed>> forecast_points_;  // scratch of forecast_range
     const ForecastCache& forecast_state(const World& world, SettlementId settlement) const;

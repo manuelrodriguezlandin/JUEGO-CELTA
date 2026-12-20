@@ -4,6 +4,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <span>
 #include <string>
 #include <utility>
 #include <vector>
@@ -159,7 +160,8 @@ TEST_CASE("Conflicts: what each outcome moves (P711, P715, P721, P750)") {
                 CHECK(c.offence[food_code::kCattle] == 0);
                 returned += c.returned[0] + c.returned[1] + c.returned[2] > 0 ? 1U : 0U;
             }
-            if (c.cause == conflict_code::kCauseRevenge && c.house != kNobody && !c.ours_complain) {
+            // A conflict of a life (P771) pays cows by its own rule: not this one.
+            if (c.cause == conflict_code::kCauseRevenge && c.house != kNobody && !c.ours_complain && !c.life) {
                 // P750: venganza_pago_menores small heads (sheep, then goats), never a cow.
                 const std::int32_t owed = c.outcome == conflict_code::kCompensation ? data.params.revenge_small_heads : 0;
                 CHECK(c.paid[food_code::kCattle] == 0);
@@ -342,6 +344,33 @@ TEST_CASE("Conflicts 3b: the causes inside open from their grievance, the same w
         }
     }
     CHECK(inside > 0);
+}
+
+TEST_CASE("Conflicts E2c: an overdue debt opens a «trabajo» conflict the next morning (P1073, E-M20)") {
+    FoundingSetup s = founding(23, true, false);
+    s.world->step_days(40);
+    const auto [owed, owes] = two_houses(s);
+    // The food writes the event 93 with the weight in the first field.
+    s.world->record_event(event_kind::kDebtOverdue, owes, owed, loan_value::pack(500000, 2));
+    const std::size_t before = s.conflicts->conflicts().size();
+    s.world->step_days(1);
+    const Conflict* found = nullptr;
+    for (std::size_t i = before; i < s.conflicts->conflicts().size(); ++i) {
+        const Conflict& c = s.conflicts->conflicts()[i];
+        if (c.cause == conflict_code::kCauseWork && c.site == conflict_value::kSiteDebt) found = &c;
+    }
+    REQUIRE(found != nullptr);  // weight 2 always complains
+    CHECK(found->inside());
+    CHECK(found->weight == 2);
+    CHECK(found->house == owed);
+    CHECK(found->accused == owes);
+    // Saved and loaded with the conflict open, the same world.
+    const std::vector<std::byte> save = s.world->save();
+    FoundingSetup c = founding(23, true, false);
+    REQUIRE(c.world->load(std::span<const std::byte>(save)));
+    s.world->step_days(60);
+    c.world->step_days(60);
+    CHECK(c.world->state_hash() == s.world->state_hash());
 }
 
 TEST_CASE("Conflicts 3b: set aside a year, and back (P728)") {
