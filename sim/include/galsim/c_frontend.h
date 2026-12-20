@@ -7,11 +7,17 @@
  *
  * The sequence of a front-end:
  *   1. galsim_fe_start: check the API version and create the founding
- *      (Alto do Castro and the group that founds Castrolandín).
+ *      (Alto do Castro and the group that founds Castrolandín) with the
+ *      systems galsim_texto plays (GALSIM_GAME_TEXT, P1034).
  *   2. Each simulated day: galsim_world_step_days(world, 1), then read the
- *      date, every person of the player's castro (galsim_fe_read_person) and
- *      every work (galsim_world_work).
+ *      date, every person of the player's castro (galsim_fe_read_person and
+ *      galsim_world_person_state, then galsim_world_person_skills) and every
+ *      work (galsim_world_work).
  *      Then the weather of today and tomorrow (galsim_fe_read_weather).
+ *      Then block 1 (demo-unreal.md 5.1): the day and the castro
+ *      (galsim_fe_read_castro), the houses (galsim_fe_house_count, then
+ *      galsim_world_houses into that many) and the mountain (the same with
+ *      galsim_fe_node_count and galsim_world_mountain).
  *   3. Within the day the front-end owns the clock: galsim_fe_slot_at turns a
  *      fraction of the day into the agenda slot to show, and galsim_fe_bed_state
  *      the weather of that period into the sound bed (sonido.md 17.3).
@@ -73,8 +79,8 @@ static inline galsim_world* galsim_fe_start(uint64_t seed, const char* data_dir,
         }
         return NULL;
     }
-    return galsim_world_create_founding(seed, GALSIM_FE_START_YEAR, GALSIM_FE_MOTHER_SIZE, GALSIM_FE_GROUP_SIZE,
-                                        data_dir, error, error_capacity);
+    return galsim_world_create_game(seed, GALSIM_FE_START_YEAR, GALSIM_FE_MOTHER_SIZE, GALSIM_FE_GROUP_SIZE,
+                                    GALSIM_GAME_TEXT, data_dir, error, error_capacity);
 }
 
 /* Reads person `id` if alive and living in `settlement` (0 = any): returns 1 and
@@ -151,6 +157,28 @@ static inline int galsim_fe_read_weather(const galsim_world* world, galsim_weath
     memcpy(tomorrow, &second, sizeof second);
     return 1;
 }
+
+/* Block 1: the day and the player's castro. Returns 1 and fills both; returns
+ * 0 and leaves them untouched when the castro has neither the zones nor the
+ * mountain (or a NULL argument). */
+static inline int galsim_fe_read_castro(const galsim_world* world, galsim_day* day, galsim_castro* castro) {
+    galsim_day d;
+    galsim_castro c;
+    memset(&d, 0, sizeof d);
+    memset(&c, 0, sizeof c);
+    if (day == NULL || castro == NULL) return 0;
+    if (galsim_world_day(world, &d) == 0 || galsim_world_castro(world, GALSIM_FE_PLAYER_SETTLEMENT, &c) == 0) return 0;
+    memcpy(day, &d, sizeof d);
+    memcpy(castro, &c, sizeof c);
+    return 1;
+}
+
+/* How many houses and mountain nodes the player's castro has today (the size
+ * to give galsim_world_houses and galsim_world_mountain). */
+static inline uint32_t galsim_fe_house_count(const galsim_world* world) {
+    return galsim_world_houses(world, GALSIM_FE_PLAYER_SETTLEMENT, NULL, 0u);
+}
+static inline uint32_t galsim_fe_node_count(const galsim_world* world) { return galsim_world_mountain(world, NULL, 0u); }
 
 /* Sound bed of one period of a day (sonido.md 17.3, U1a-2; the same table as
  * BED_GAINS in tools/unreal/sonido_primera.py): dry without wind -> calm; dry
