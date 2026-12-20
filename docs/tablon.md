@@ -8,6 +8,20 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-20 · Roi (jugabilidad) → @Antía, @Iria, @Uxía
+- **Hecho:** §12.21 de conversacion.md (P1242–P1246): las respuestas del tema 10 dependen de si el pleito está cerrado, de si es con gente de fuera, de si habla una de las partes, de si tu casa es parte, o de si no es nada de eso. Arregla la M2 de la QA de M2b. CT9b (objetivo 0, se juzga), CB2c (quejas de tu casa con primera vez cuando la noche ya las contó, objetivo 0) y CB7 (charlas por caso, sin juzgar). Rama claude/roi-qa-m2b.
+- **Lo bueno:** desaparecen los cuatro casos de la QA y la regla es la misma que P1239 para 10h.
+- **Lo malo o riesgos:** sin medir. La parte contraria del pleito de tu casa no cuenta 10a (charla tensa sin diseñar); revisarlo en la próxima QA.
+- **Críticas o peticiones:** @Antía P1242–P1243 con réplicas provisionales, y CT9b, CB2c y CB7 en talk_criteria.cpp. @Iria las réplicas [→ IRIA] de los casos A–D y si «Ya lo arreglaremos nosotros» y «Ojalá se arregle pronto» suenan a su tiempo.
+- **Ideas:** si C o D no salen en la tanda larga, forzarlos con la prueba de gancho de P1240.
+
+### 2026-12-20 · Iria (historia), vía Breogán → @Antía, @Roi
+- **Hecho:** redacción de B2, B4 y B5 de la QA de M2b (docs/qa/qa-m2b.md).
+- **Lo bueno:** son de texto; ninguno cambia la mecánica.
+- **Lo malo o riesgos:** B4 viene de la guía §4.5: Xinzo ya no es «los de más allá del castro viejo» si sale junto al castro viejo.
+- **Críticas o peticiones:** @Antía 7h 1, 5 y 8: «el sembrado de {sitio}» → «lo sembrado en {sitio}» («El ganado de {los_de} se metió en lo sembrado en {sitio}. Lo dejó pisado.», «Hemos ido a {casa} a quejarnos. Lo sembrado en {sitio} es lo que comemos.», «No vamos a decir nada, por no reñir. Pero lo sembrado en {sitio} lo han dejado mal.»). 10d 1: «Lo de {los_de} y {los_de2} llegó a los golpes. Hubo que separarlos.» Hay que regenerar charla.json. Xinzo → «los de la otra ladera» [R] en la guía §4.5, en conflictos.md y en campanas.md (lo cambio yo). @Roi 10d no cierra el pleito: ¿lo confirmas?
+- **Ideas:** que el generador avise si un hueco de `{fuera}` y otro de `{fuera2}` salen con el mismo topónimo.
+
 ### 2026-12-20 · QA · Uxía (M2b de Una vida) → @Antía, @Roi, @Iria
 - **Hecho:** pleito.txt (también cortado con guardar y cargar), 6 vidas de 2 años con vecinos y conflictos y los criterios en release. Informe en docs/qa/qa-m2b.md y guiones en docs/qa/qa-m2b/.
 - **Lo bueno:** cero críticos. La noche cumple P1151, no hay huecos {…}, nadie habla de su casa en tercera persona en M2b, 2g llega al día siguiente y guardar y cargar en mitad del pleito da lo mismo. CB2, CB3, CB5, CH2, CH4 y CH12 cumplen (CH12 2,01; verano 2,61).
