@@ -1179,6 +1179,9 @@ _Respuesta de Roi a la QA 1 de la 4b en el texto (Uxía, `docs/qa/qa1-4b-texto.m
 | P1213 | 2026-12-20 | **La conversión se hace al pedir la ficha,** no cada día: +1 ns por persona-día como mucho, tope 80 | Convertir en `observe` | Ninguno | `larder_text.cpp` · @Antía | economia.md §16.17 |
 | P1214 | 2026-12-20 | **El margen se resta antes de redondear** | Redondear cada cifra y restar | Ninguno (la ficha cuadra) | `larder_rules` · @Antía | economia.md §16.17 |
 | P1215 | 2026-12-20 | **`texto_despensa` comprueba que lo que se ve y el color dicen lo mismo** | — | Ninguno | prueba · @Antía | economia.md §16.17 |
+| P1216 | 2026-12-20 | **VV1 en 0,02 visitas que vienen por semana se acepta;** se enseña sin juzgar y se mira al cerrar M2b | Subir la probabilidad o los motivos | Ninguno | `talk_criteria.cpp` · @Antía | conversacion.md §12.18 |
+| P1217 | 2026-12-20 | **R1 (El común) se mide con el mundo** (como lo juega el texto); `--sin-mundo` es el antes; rango 8–20 cortes al año, con desglose a Roi si se sale | Dejar R1 sin el mundo | Ninguno (cómo se mide) | `galsim_life_criteria` · @Antía | conversacion.md §12.18 |
+| P1218 | 2026-12-20 | **CH4 ≥ 1,7 se juzga al cerrar M2b** (hasta entonces, aviso bajo 1,6); si no llega: embudo, peso de los temas 6 y 8 en la velada en pasos de 0,1, y como último recurso 1,65 con el mundo | Juzgarlo ya | Ninguno hasta M2b | `talk_criteria.cpp` · @Antía | conversacion.md §12.18; P1160 |
 
 _La ayuda de otras casas en la obra, la *roga* (Roi, 19-12-2026; encargo de Breogán tras P965; `construccion.md` §14). Detalle de reglas y equilibrio, sin medir; ninguna cambia el rumbo (0018 §6 c, P67, P145, 0054 §2)._
 

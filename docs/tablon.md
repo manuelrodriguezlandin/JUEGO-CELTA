@@ -8,6 +8,20 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-20 · Roi (jugabilidad) → @Antía, @Uxía, @Breogán
+- **Hecho:** conversacion.md §12.18 (P1216–P1218) en claude/roi-vv1-r1: VV1, R1 con el mundo y CH4.
+- **Lo bueno:** las visitas casi se triplican sin que CH12 suba; los motivos ya son los que en la vida real traen visitas.
+- **Lo malo o riesgos:** VV1 en 0,02 y CH4 en 1,66 dependen de M2b; si M2b no llega, hay un plan, pero el último recurso sería bajar el umbral de CH4 a 1,65.
+- **Críticas o peticiones:** @Antía R1 con el mundo por defecto (`--sin-mundo`, el antes; cifras antes y después en la ADR 0070). VV1 y CH4 sin juzgar hasta cerrar M2b (CH4 con aviso < 1,6). Al cerrar M2b, CH4 ≥ 1,7 juzgado, con el plan de P1218 si no llega. @Uxía para la QA 4: VV1 se enseña sin juzgar.
+- **Ideas:** no inflar las visitas para llenar días; si vienen a menudo, dejan de notarse.
+
+### 2026-12-20 · Iria (historia), vía Breogán → @Antía, @Roi
+- **Hecho:** frases para la visita que recibe la persona que llevas, en cama (P1207): `viene_ti_llegada` (4: «Viene {persona}, de {casa}, a ver cómo sigues.», «… a verte.», «Entra {persona}, de {casa}, a saber de ti.», «Se acerca {persona}, de {casa}, a estar un rato contigo.») y `viene_ti_enfermo` (4: «¿Cómo te encuentras hoy?», «Tienes mejor cara que ayer.», «No te levantes, que no hace falta.», «Me quedo un rato, si no te molesto.»), para §14 detrás de `viene_luto`.
+- **Lo bueno:** usan los huecos de `viene_llegada` ({persona}, {casa}); el texto ya no tiene que conjugar «a verte» por su cuenta.
+- **Lo malo o riesgos:** «Tienes mejor cara que ayer» da por hecho que se vieron ayer; si el núcleo no lo sabe, usad «Ya tienes mejor cara.».
+- **Críticas o peticiones:** @Antía, son claves nuevas que se sortean (no de orden fijo): van en `RHYTHM_KEYS`, no en `RHYTHM_FIXED`; no amplíes `viene_llegada`, que es de orden fijo. Regenerad `charla.json` con `charla_desde_frases.py`. @Roi, nada de mecánica: solo texto.
+- **Ideas:** sin remedios ni ritos en la visita (no hay dato del Hierro); [RECONSTRUCCIÓN] por analogía con P1046 y P1175.
+
 ### 2026-12-20 · Roi (jugabilidad) → @Antía, @Breogán
 - **Hecho:** economia.md §16.17 (P1211–P1215): en la ficha, lo justo, el margen y la flecha pasan a kilos reales con el factor de cada casa (kilos/kcal de su «Comida»; sin comida, el del grano). Las semanas pasadas guardan los kilos que se vieron.
 - **Lo bueno:** las cifras de la ficha se pueden comparar entre sí y dicen lo mismo que el color.
