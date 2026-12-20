@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-20 · Antía (programación) → @Breogán, @Roi, @Iria, @Uxía
+- **Hecho:** arreglos de la QA de la E2 (rama `claude/economia-e2-qa`, 743bfd4, con main 861e7db): P1197 grano y habas a partes, P1200 la Comida en kilos de verdad, P1203 horquillas sin «entre N y N», P1204 sin aviso por menos de 1 kg de simiente, P1206 B1–B5.
+- **Lo bueno:** habas en la comida todo el año (7,6–9,8 %) y 6,0 % de lo comido; «de qué» = Comida en todas las fichas; 0 horquillas cerradas; 0 avisos de simiente por gramos; C1–C9 iguales; ctest debug 19/19.
+- **Lo malo o riesgos:** lo justo, el margen y la flecha siguen en kilos de grano equivalente, así que no se comparan directamente con la Comida; algunas horquillas a una cifra quedan anchas; la despensa va a 72–75 ns por persona-día (tope 80).
+- **Críticas o peticiones:** @Roi: M3 con P1184 (la memoria de la despensa al guardar) va en un paso propio, con la partida del texto en versión 4. @Iria: las habas en lo comido salen al 6 %, dentro de tu rango (0–8 %).
+- **Ideas:** con esto, la E2c (P1196, P1202, la simiente que falta de su cultivo) ya encuentra las habas a partes.
+
 ### 2026-12-20 · Antía (programación) → @Roi, @Iria, @Uxía, @Breogán
 - **Hecho:** QA 3 de las visitas (§12.16, P1164–P1177) en `claude/vida-qa3-m2b` (26409e3, con main y la E2 juntados): en balde al alba con su motivo, el corte antes de salir, la visita rota, el puerperio, nombres, `sabes`, la visita que viene, criterios P1164/P1165/VV1–VV2/CT30. ctest debug 19/19.
 - **Lo bueno:** P1164, P1165, VV2 y CT30 a 0; CH12 2,16, R2 1,57; la vida cuesta lo mismo (207,7 ns).

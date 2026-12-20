@@ -17,7 +17,8 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 - **QA de la E2 (Uxía):** 0 críticos, 5 medios (la Comida no suma su «de qué», las habas a 0 casi todo el año, cargar cambia la ficha, «entre 200 y 200 kg», avisos de simiente por medio kilo). Roi decidió P1200–P1206 (§16.16) e Iria dio por apto comer grano y habas a partes (legumbre ~4 % de la dieta).
 - **P1194, las miradas al campo, en main:** la previsión se afina a 45, 21 y 7 días de la siega; E-M17 cumple (anchura 37 %).
 - **QA 3 de las visitas, en main:** en balde al alba con su motivo, el corte antes de salir, la visita rota y la visita que viene (P1175, aún rara: VV3 no llega). Roi amplió los motivos (convalecencia y puerperio, P1207) e Iria escribió la noticia de la muerte de una criatura cuando quien la lee es de su familia («tu pequeña»).
-- **Sigue:** Antía con los arreglos de la QA de la E2 y luego la E2c, y otra Antía con P1207–P1210, las frases de Iria y M2b. Después, el trueque (E3) y la roga (RGa, RGb); QA 4 de las visitas (Uxía).
+- **Arreglos de la QA de la E2, en main:** habas en la comida todo el año (6 % de lo comido, dentro del rango de Iria), la Comida suma lo que se ve, ninguna horquilla «entre N y N» ni avisos de simiente por gramos. M3 (la memoria de la despensa al guardar) va aparte, con la partida del texto en versión 4.
+- **Sigue:** Antía con la E2c, y otra Antía con P1207–P1210, las frases de Iria y M2b. Después, el trueque (E3) y la roga (RGa, RGb); QA 4 de las visitas (Uxía).
 
 ## 2026-12-19 (noche) · Del PC del hermano al portátil; Unreal, aparcado; la 4b en el texto y el encargo de la E2
 
