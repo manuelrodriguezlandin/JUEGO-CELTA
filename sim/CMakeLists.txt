@@ -280,7 +280,7 @@ if(GALSIM_BUILD_TESTS)
         -DGALSIM=$<TARGET_FILE:galsim_cli>
         -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/visita.txt
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_visita
-        "-DNEEDLES=Velada: a casa de los de Alluquius, a ver a Vereus.;Vereus está junto al fuego.;Vereus [87] te dice: «;Le dices: «Mañana iré a verlos.»;En casa de los de Vecius no hay nadie. Vuelves a casa.;Has ido a ver a Vereus, como dijiste.;(Vas a ver a Vereus. Para quedarte: hacer cuidar.)"
+        "-DNEEDLES=Velada: a casa de los de Alluquius, el mayor, a ver a Vereus.;Vereus está junto al fuego.;Vereus [87] te dice: «;Le dices: «Mañana iré a verlos.»;En casa de los de Vecius no hay nadie. Vuelves a casa.;Has ido a ver a Vereus, como dijiste.;(Irás en la velada. Antes de salir se para el tiempo, por si prefieres quedarte.);Ya es la velada: toca ir a casa de los de Alluquius, el mayor, a ver a Vereus.;(Para quedarte en casa: hacer cuidar.)"
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
 
     # P1100 (ADR 0063 §20.13): in Una vida, the night of a theft heard whose

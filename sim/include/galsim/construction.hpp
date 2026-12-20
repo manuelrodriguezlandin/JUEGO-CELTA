@@ -468,6 +468,9 @@ public:
     // Queries.
     std::span<const Work> works() const noexcept { return works_; }
     const Work* find(WorkId id) const noexcept;
+    // P1164, P1165 (Una vida): whether some task of `work` can be worked in `month` (0 = January)
+    // by the calendar: requirements done, work left, material in season, not paused. Read only.
+    bool workable(const Work& work, std::int32_t month) const noexcept { return available(work, month) != 0; }
     const PersonState* person(PersonId id) const noexcept;
     // Today's task of a person in a slot (P311), or nullptr.
     const Assignment* task_of(PersonId id, std::size_t slot) const noexcept;
