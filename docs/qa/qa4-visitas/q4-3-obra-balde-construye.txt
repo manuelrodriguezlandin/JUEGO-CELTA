@@ -1,0 +1,176 @@
+# QA 4, Q4-2 (semilla 42, Alluquius): galsim_texto --seed 42 --modo vida --guion q4-3-obra-balde-construye.txt
+# 18-V: «En la obra de los de Veroblius no hay en qué ayudar» y «Haces: construir» en el castro.
+elegir 1
+dias 20
+responder 1 1
+seguir
+seguir
+seguir
+dormir
+seguir
+responder 1 1
+seguir
+seguir
+dormir
+seguir
+responder 1 1
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+seguir
+responder 2 2
+seguir
+seguir
+dormir
+responder 1 1
+seguir
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+seguir
+responder 2 1
+seguir
+seguir
+dormir
+seguir
+seguir
+responder 2 2
+seguir
+dormir
+responder 1 1
+seguir
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+responder 1 1
+seguir
+seguir
+seguir
+dormir
+seguir
+responder 1 1
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+responder 1 1
+seguir
+seguir
+seguir
+dormir
+responder 1 1
+seguir
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+seguir
+responder 1 1
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+responder 1 1
+seguir
+seguir
+seguir
+dormir
+seguir
+responder 2 1
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+seguir
+responder 1 1
+seguir
+seguir
+dormir
+seguir
+responder 1 1
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+seguir
+responder 1 1
+seguir
+seguir
+dormir
+seguir
+seguir
