@@ -37,6 +37,16 @@ What it does (it can be run again: it replaces what it made the time before):
    a Blender FBX), its LOD count and its slots; then writes one line: "CABANAS: OK ..." or
    "CABANAS: ERROR ...".
 
+The livestock (game/Fuentes/Animales, tools/render/animales_juego.py; docs/tareas-pc.md 3.20) are skeletal meshes:
+for every skeleton of its manifest ("esqueletos") the first mesh is imported as /Game/Castro/Animales/SK_<name>
+and makes the skeleton (SK_<name>_Skeleton) and its physics asset; the other meshes of that skeleton (the ram
+with the sheep) reuse it; LOD1 and LOD2 come in with SkeletalMeshEditorSubsystem.import_lod; then every
+animation A_<skeleton>_<name> is imported on that skeleton (in place, no root motion; "bucle" sets Loop). Their
+material is M_Lethes_Animal (used with skeletal meshes): mix(Color, ColorClaro, B) * (1 - 0.65 R), mud by G; one
+instance per coat of the manifest (MI_<species>_Capa<n>, the first one on the mesh) and MI_animal_<slot> for
+horn, hoof and the wet parts. The verdict line adds "Animales: ...". Checks: box (3 cm), LOD count, slots and
+the length of every animation (half a frame).
+
 Only stable names of the Python API (5.x); every call that changed between versions has a fallback,
 and what is missing is written to the log rather than guessed. ASCII only in what it writes.
 """
@@ -52,12 +62,14 @@ GAME_DIR = os.path.normpath(os.path.join(HERE, "..", "..", "game"))
 SETS = ((os.path.join(GAME_DIR, "Fuentes", "Cabanas"), "/Game/Castro/Cabanas"),
         (os.path.join(GAME_DIR, "Fuentes", "Vegetacion"), "/Game/Castro/Vegetacion"),
         (os.path.join(GAME_DIR, "Fuentes", "AltoDoCastro"), "/Game/Castro/AltoDoCastro"))
+ANIMALS = (os.path.join(GAME_DIR, "Fuentes", "Animales"), "/Game/Castro/Animales")
 SOURCE_DIR, DEST = SETS[0]
 MANIFEST = os.path.join(SOURCE_DIR, "manifiesto.json")
 TEMP = DEST + "/_LOD"
 MATERIALS = "/Game/Castro/Materiales"
 MASTER = "M_Lethes_Canales"
 IMPOSTOR = "M_Lethes_Impostor"
+ANIMAL = "M_Lethes_Animal"
 BOUNDS_TOLERANCE_CM = 2.0
 MUD = (0.10, 0.075, 0.05)
 # Slot -> preview colour (linear) and roughness: the same as tools/render/cabanas_juego.py SLOTS.
@@ -73,6 +85,9 @@ SLOT_LOOK = {
     "flor_xesta": ((0.80, 0.66, 0.06), 0.7), "flor_brezo": ((0.42, 0.13, 0.30), 0.7),
     # tools/render/alto_juego.py ALTO_SLOTS
     "cesped": ((0.085, 0.083, 0.04), 0.95), "paja_vieja": ((0.12, 0.11, 0.092), 0.95),
+    # tools/render/animales_juego.py SLOTS (roughness; the colours of the animals come from the manifest)
+    "pelo": ((0.06, 0.03, 0.015), 0.85), "lana": ((0.075, 0.045, 0.028), 0.95), "cuerno": ((0.30, 0.26, 0.20), 0.55),
+    "pezuna": ((0.03, 0.025, 0.02), 0.6), "mucosa": ((0.02, 0.015, 0.012), 0.3),
 }
 FLOWER_COLOUR = {"tojo": (0.75, 0.52, 0.03), "xesta": (0.80, 0.66, 0.06), "brezo": (0.42, 0.13, 0.30)}
 NO_COLLISION = ("_Cubierta", "_Puerta", "_Hogar", "Monton_Brezo", "Abrigo_Ramas", "SM_Tojo", "SM_Xesta", "SM_Brezo")
@@ -471,6 +486,324 @@ def import_piece(piece, instances, screen_sizes, source_dir=None, dest=None, imp
     return problems
 
 
+# ------------------------------------------------------------------------------------------ animals
+def make_animal_master():
+    """Opaque, used with skeletal meshes: mix(Color, ColorClaro, B) * (1 - 0.65 R), then mud by G."""
+    path = MATERIALS + "/" + ANIMAL
+    if unreal.EditorAssetLibrary.does_asset_exist(path):
+        unreal.EditorAssetLibrary.delete_asset(path)
+    tools = unreal.AssetToolsHelpers.get_asset_tools()
+    material = tools.create_asset(ANIMAL, MATERIALS, unreal.Material, unreal.MaterialFactoryNew())
+    mel = unreal.MaterialEditingLibrary
+    try:
+        material.set_editor_property("used_with_skeletal_mesh", True)
+    except Exception as error:  # noqa: BLE001
+        warn("%s: used_with_skeletal_mesh not set (%s)" % (ANIMAL, error))
+    colour = expression(material, unreal.MaterialExpressionVectorParameter, -1400, -300)
+    colour.set_editor_property("parameter_name", "Color")
+    colour.set_editor_property("default_value", unreal.LinearColor(0.06, 0.03, 0.015, 1.0))
+    pale = expression(material, unreal.MaterialExpressionVectorParameter, -1400, -100)
+    pale.set_editor_property("parameter_name", "ColorClaro")
+    pale.set_editor_property("default_value", unreal.LinearColor(0.3, 0.25, 0.18, 1.0))
+    rough = expression(material, unreal.MaterialExpressionScalarParameter, -400, 250)
+    rough.set_editor_property("parameter_name", "Aspereza")
+    rough.set_editor_property("default_value", 0.85)
+    vc = expression(material, unreal.MaterialExpressionVertexColor, -1600, 150)
+    light = expression(material, unreal.MaterialExpressionLinearInterpolate, -1150, -200)
+    connect(colour, "", light, "A")
+    connect(pale, "", light, "B")
+    connect(vc, "B", light, "Alpha")
+    dark = expression(material, unreal.MaterialExpressionLinearInterpolate, -1150, 50)
+    dark.set_editor_property("const_a", 1.0)
+    dark.set_editor_property("const_b", 0.35)
+    connect(vc, "R", dark, "Alpha")
+    tinted = expression(material, unreal.MaterialExpressionMultiply, -900, -100)
+    connect(light, "", tinted, "A")
+    connect(dark, "", tinted, "B")
+    mud = expression(material, unreal.MaterialExpressionConstant3Vector, -900, 100)
+    mud.set_editor_property("constant", unreal.LinearColor(MUD[0], MUD[1], MUD[2], 1.0))
+    base = expression(material, unreal.MaterialExpressionLinearInterpolate, -650, -50)
+    connect(tinted, "", base, "A")
+    connect(mud, "", base, "B")
+    connect(vc, "G", base, "Alpha")
+    mel.connect_material_property(base, "", unreal.MaterialProperty.MP_BASE_COLOR)
+    mel.connect_material_property(rough, "", unreal.MaterialProperty.MP_ROUGHNESS)
+    mel.recompile_material(material)
+    unreal.EditorAssetLibrary.save_loaded_asset(material, False)
+    return material
+
+
+def animal_instance(master, dest, name, colour, pale, rough):
+    if unreal.EditorAssetLibrary.does_asset_exist(dest + "/" + name):
+        unreal.EditorAssetLibrary.delete_asset(dest + "/" + name)
+    tools = unreal.AssetToolsHelpers.get_asset_tools()
+    mi = tools.create_asset(name, dest, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+    mel = unreal.MaterialEditingLibrary
+    mel.set_material_instance_parent(mi, master)
+    mel.set_material_instance_vector_parameter_value(mi, "Color", unreal.LinearColor(colour[0], colour[1], colour[2], 1.0))
+    mel.set_material_instance_vector_parameter_value(mi, "ColorClaro", unreal.LinearColor(pale[0], pale[1], pale[2], 1.0))
+    mel.set_material_instance_scalar_parameter_value(mi, "Aspereza", rough)
+    unreal.EditorAssetLibrary.save_loaded_asset(mi, False)
+    return mi
+
+
+def set_options(data, what, pairs):
+    for name, value in pairs:
+        try:
+            data.set_editor_property(name, value)
+        except Exception as error:  # noqa: BLE001
+            warn("%s option %s not set (%s)" % (what, name, error))
+
+
+def skeletal_options(skeleton):
+    ui = unreal.FbxImportUI()
+    set_options(ui, "skeletal", (("import_mesh", True), ("import_as_skeletal", True), ("import_materials", False),
+                                 ("import_textures", False), ("import_animations", False),
+                                 ("create_physics_asset", skeleton is None),
+                                 ("automated_import_should_detect_type", False),
+                                 ("mesh_type_to_import", unreal.FBXImportType.FBXIT_SKELETAL_MESH)))
+    if skeleton is not None:
+        set_options(ui, "skeletal", (("skeleton", skeleton),))
+    data = ui.get_editor_property("skeletal_mesh_import_data")
+    set_options(data, "skeletal", (("import_uniform_scale", 1.0), ("convert_scene", True), ("convert_scene_unit", False),
+                                   ("import_morph_targets", False), ("use_t0_as_ref_pose", False),
+                                   ("vertex_color_import_option", unreal.VertexColorImportOption.REPLACE),
+                                   ("normal_import_method", unreal.FBXNormalImportMethod.FBXNIM_IMPORT_NORMALS)))
+    return ui
+
+
+def animation_options(skeleton):
+    ui = unreal.FbxImportUI()
+    set_options(ui, "animation", (("import_mesh", False), ("import_as_skeletal", True), ("import_materials", False),
+                                  ("import_textures", False), ("import_animations", True), ("skeleton", skeleton),
+                                  ("automated_import_should_detect_type", False),
+                                  ("mesh_type_to_import", unreal.FBXImportType.FBXIT_ANIMATION)))
+    data = ui.get_editor_property("anim_sequence_import_data")
+    set_options(data, "animation", (("import_uniform_scale", 1.0), ("convert_scene", True), ("convert_scene_unit", False),
+                                    ("animation_length", unreal.FBXAnimationLengthImportType.FBXALIT_EXPORTED_TIME),
+                                    ("import_bone_tracks", True), ("remove_redundant_keys", False)))
+    return ui
+
+
+def run_import(path, folder, name, options):
+    task = unreal.AssetImportTask()
+    task.set_editor_property("filename", path)
+    task.set_editor_property("destination_path", folder)
+    task.set_editor_property("destination_name", name)
+    task.set_editor_property("replace_existing", True)
+    task.set_editor_property("automated", True)
+    task.set_editor_property("save", True)
+    task.set_editor_property("options", options)
+    unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([task])
+    try:
+        return [str(p) for p in task.get_editor_property("imported_object_paths")]
+    except Exception:  # noqa: BLE001
+        return []
+
+
+def import_skeletal(path, folder, name, skeleton):
+    run_import(path, folder, name, skeletal_options(skeleton))
+    mesh = unreal.load_asset(folder + "/" + name)
+    if not isinstance(mesh, unreal.SkeletalMesh):
+        raise Failure("%s: the import gave no SkeletalMesh %s/%s" % (os.path.basename(path), folder, name))
+    return mesh
+
+
+def skeleton_of(mesh):
+    for get in (lambda: mesh.get_editor_property("skeleton"), lambda: mesh.skeleton):
+        try:
+            sk = get()
+            if sk is not None:
+                return sk
+        except Exception:  # noqa: BLE001
+            continue
+    raise Failure("%s: no skeleton after the import" % mesh.get_name())
+
+
+def skeletal_lod(mesh, index, path):
+    attempts = []
+    sms = subsystem("SkeletalMeshEditorSubsystem")
+    if sms is not None and hasattr(sms, "import_lod"):
+        attempts.append(("SkeletalMeshEditorSubsystem.import_lod", lambda: sms.import_lod(mesh, index, path)))
+    lib = getattr(unreal, "EditorSkeletalMeshLibrary", None)
+    if lib is not None and hasattr(lib, "import_lod"):
+        attempts.append(("EditorSkeletalMeshLibrary.import_lod", lambda: lib.import_lod(mesh, index, path)))
+    for label, call in attempts:
+        try:
+            got = call()
+        except Exception as error:  # noqa: BLE001
+            warn("LOD%d of %s: %s failed (%s)" % (index, mesh.get_name(), label, error))
+            continue
+        if isinstance(got, int) and got != index:
+            warn("LOD%d of %s: %s returned %d" % (index, mesh.get_name(), label, got))
+            continue
+        log("LOD%d of %s: %s" % (index, mesh.get_name(), label))
+        return
+    raise Failure("LOD%d of %s: no method worked (see the warnings above)" % (index, mesh.get_name()))
+
+
+def skeletal_lod_count(mesh):
+    sms = subsystem("SkeletalMeshEditorSubsystem")
+    for obj in (sms, getattr(unreal, "EditorSkeletalMeshLibrary", None)):
+        if obj is not None and hasattr(obj, "get_lod_count"):
+            try:
+                return int(obj.get_lod_count(mesh))
+            except Exception:  # noqa: BLE001
+                continue
+    try:
+        return len(mesh.get_editor_property("lod_info"))
+    except Exception:  # noqa: BLE001
+        return -1
+
+
+def skeletal_screen_sizes(mesh, sizes):
+    try:
+        infos = list(mesh.get_editor_property("lod_info"))
+        for info, size in zip(infos, sizes):
+            screen = info.get_editor_property("screen_size")
+            screen.set_editor_property("default", size)
+            info.set_editor_property("screen_size", screen)
+        mesh.set_editor_property("lod_info", infos)
+        return "si"
+    except Exception as error:  # noqa: BLE001
+        warn("%s: LOD screen sizes left automatic (%s)" % (mesh.get_name(), error))
+        return "auto"
+
+
+def skeletal_slots(mesh, instances):
+    try:
+        materials = list(mesh.get_editor_property("materials"))
+    except Exception as error:  # noqa: BLE001
+        raise Failure("%s: materials not readable (%s)" % (mesh.get_name(), error))
+    names = []
+    for sm in materials:
+        name = str(sm.get_editor_property("material_slot_name"))
+        names.append(name)
+        mi = instances.get(slot_base(name))
+        if mi is None:
+            warn("%s: slot %s is not one of the manifest" % (mesh.get_name(), name))
+            continue
+        sm.set_editor_property("material_interface", mi)
+    mesh.set_editor_property("materials", materials)
+    return names
+
+
+def skeletal_bounds(mesh):
+    for get in ("get_imported_bounds", "get_bounds"):
+        if hasattr(mesh, get):
+            try:
+                b = getattr(mesh, get)()
+                o, e = b.origin, b.box_extent
+                return [(o.x - e.x, o.x + e.x), (o.y - e.y, o.y + e.y), (o.z - e.z, o.z + e.z)]
+            except Exception:  # noqa: BLE001
+                continue
+    return None
+
+
+def import_animation(path, folder, name, skeleton):
+    paths = run_import(path, folder, name, animation_options(skeleton))
+    anim = unreal.load_asset(folder + "/" + name)
+    if not isinstance(anim, unreal.AnimSequence):  # the FBX importer may add the take name to the asset name
+        for p in paths + [str(a) for a in unreal.EditorAssetLibrary.list_assets(folder, False, False)]:
+            if p.split("/")[-1].split(".")[0].startswith(name):
+                candidate = unreal.load_asset(p.split(".")[0])
+                if isinstance(candidate, unreal.AnimSequence):
+                    anim = candidate
+                    break
+    if not isinstance(anim, unreal.AnimSequence):
+        raise Failure("%s: the import gave no AnimSequence %s/%s" % (os.path.basename(path), folder, name))
+    return anim
+
+
+def anim_length(anim):
+    for get in (lambda: anim.get_play_length(), lambda: unreal.AnimationLibrary.get_sequence_length(anim),
+                lambda: anim.get_editor_property("sequence_length")):
+        try:
+            return float(get())
+        except Exception:  # noqa: BLE001
+            continue
+    return None
+
+
+def import_animals(source_dir, dest):
+    """Returns (problems, meshes, skeletons, animations)."""
+    with open(os.path.join(source_dir, "manifiesto.json"), encoding="utf-8") as f:
+        manifest = json.load(f)
+    unreal.EditorAssetLibrary.make_directory(dest)
+    master = make_animal_master()
+    fixed = {}
+    for slot, look in manifest["fijos"].items():
+        fixed[slot] = animal_instance(master, MATERIALS, "MI_animal_" + slot, look["Color"], look["ColorClaro"],
+                                      SLOT_LOOK.get(slot, ((0, 0, 0), 0.6))[1])
+    problems = []
+    meshes = anims = 0
+    sizes = manifest.get("lod_pantalla", [1.0, 0.3, 0.1])
+    fps = manifest.get("fps", 30)
+    for sk in manifest["esqueletos"]:
+        coats = [animal_instance(master, dest, "MI_%s_Capa%d" % (sk["nombre"], k), c["Color"], c["ColorClaro"],
+                                 0.9) for k, c in enumerate(sk["capas"])]
+        instances = dict(fixed)
+        instances["pelo"] = instances["lana"] = coats[0]
+        skeleton = None
+        for piece in [p for p in manifest["piezas"] if p["esqueleto"] == sk["nombre"]]:
+            name = piece["nombre"]
+            try:
+                lods = piece["lods"]
+                mesh = import_skeletal(os.path.join(source_dir, lods[0]["archivo"]), dest, name, skeleton)
+                if skeleton is None:
+                    skeleton = skeleton_of(mesh)
+                for index, lod in enumerate(lods[1:], start=1):
+                    skeletal_lod(mesh, index, os.path.join(source_dir, lod["archivo"]))
+                screen = skeletal_screen_sizes(mesh, sizes[:len(lods)])
+                slots = skeletal_slots(mesh, instances)
+                unreal.EditorAssetLibrary.save_loaded_asset(mesh, False)
+                n = skeletal_lod_count(mesh)
+                if n != len(lods):
+                    problems.append("%s: %d LOD, se esperaban %d" % (name, n, len(lods)))
+                got = skeletal_bounds(mesh)
+                lo, hi = lods[0]["caja_unreal_cm"]
+                if got is None:
+                    warn("%s: bounds not readable" % name)
+                elif any(abs(got[k][0] - lo[k]) > 3.0 or abs(got[k][1] - hi[k]) > 3.0 for k in range(3)):
+                    problems.append("%s: caja %s cm, esperada %s" % (
+                        name, [(round(a), round(b)) for a, b in got], [(round(a), round(b)) for a, b in zip(lo, hi)]))
+                want = set(s for lod in lods for s in lod["slots"])
+                have = set(slot_base(s) for s in slots)
+                if want != have:
+                    problems.append("%s: slots %s, se esperaban %s" % (name, sorted(have), sorted(want)))
+                meshes += 1
+                log("%s: %d LOD, slots %s, pantalla %s, esqueleto %s" % (name, n, ",".join(sorted(have)), screen,
+                                                                        skeleton.get_name()))
+            except Failure as error:
+                problems.append(str(error))
+            except Exception:  # noqa: BLE001
+                problems.append("%s: excepcion de Python:\n%s" % (name, traceback.format_exc()))
+        if skeleton is None:
+            problems.append("%s: sin esqueleto, no se importan sus animaciones" % sk["nombre"])
+            continue
+        for a in sk["animaciones"]:
+            try:
+                anim = import_animation(os.path.join(source_dir, a["archivo"]), dest, a["nombre"], skeleton)
+                if a.get("bucle"):
+                    try:
+                        anim.set_editor_property("loop", True)
+                    except Exception as error:  # noqa: BLE001
+                        warn("%s: loop not set (%s)" % (a["nombre"], error))
+                unreal.EditorAssetLibrary.save_loaded_asset(anim, False)
+                length = anim_length(anim)
+                if length is None:
+                    warn("%s: length not readable" % a["nombre"])
+                elif abs(length - a["segundos"]) > 0.5 / fps:
+                    problems.append("%s: dura %.3f s, se esperaban %.3f" % (a["nombre"], length, a["segundos"]))
+                anims += 1
+            except Failure as error:
+                problems.append(str(error))
+            except Exception:  # noqa: BLE001
+                problems.append("%s: excepcion de Python:\n%s" % (a["nombre"], traceback.format_exc()))
+    unreal.EditorAssetLibrary.save_directory(dest, True, True)
+    return problems, meshes, len(manifest["esqueletos"]), anims
+
+
 def main():
     sets = [(src, dest) for src, dest in SETS if os.path.isfile(os.path.join(src, "manifiesto.json"))]
     if not sets:
@@ -509,6 +842,11 @@ def main():
             except Exception:  # noqa: BLE001 - one broken piece does not stop the others
                 problems.append("%s: excepcion de Python:\n%s" % (piece["nombre"], traceback.format_exc()))
         unreal.EditorAssetLibrary.save_directory(dest, True, True)
+    if os.path.isfile(os.path.join(ANIMALS[0], "manifiesto.json")):
+        found, meshes, skeletons, anims = import_animals(*ANIMALS)
+        problems += found
+        done += meshes
+        extras.append("Animales: %d mallas con esqueleto, %d esqueletos y %d animaciones" % (meshes, skeletons, anims))
     unreal.EditorAssetLibrary.save_directory(MATERIALS, True, True)
     if problems:
         raise Failure("%d de %d piezas importadas; %s" % (done, total, "; ".join(problems)))
