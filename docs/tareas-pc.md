@@ -545,6 +545,13 @@ powershell -ExecutionPolicy Bypass -File tools\unreal\cabanas.ps1
 - La puerta de una cabaña da a +X en la malla.
 
 **Siguiente (Xoán y Antía):** cambiar los `MI_<slot>` por materiales de biblioteca (Megascans o Poly Haven: barro, madera, brezo; licencia en `licencias.md`) y sacar capturas automáticas de cada pieza en tres luces (`demo-unreal.md` §4.6, 2).
+### 3.14 ⏳ Las matas del monte de reserva en Unreal, por probar en el PC (U1; Xoán, 21-12-2026; rama `claude/xoan-vegetacion`)
+
+la misma orden importa también `game/Fuentes/Vegetacion` (tojo, xesta y brezo; alta, pastada y quemada) a `/Game/Castro/Vegetacion`; los materiales pasan a `/Game/Castro/Materiales`. Qué mirar: la línea verde con 33 piezas; en `SM_Tojo_Alta`, 3 LOD, el último con las tres tarjetas y `MI_Tojo_Alta_Impostor`; bajar `Avance` de `MI_flor_tojo` a 0,3 deja solo un tercio de las flores, y `Floracion` del impostor hace lo mismo de lejos. Solo se usan si Fab no tiene la especie atlántica (lo decide la revisión de Iria por nombre científico). La floración de cada mes va en `floracion_mes` del manifiesto (el tojo, en dos picos) y la quemada no florece hasta rebrotar. Misma orden que §3.13:
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\unreal\cabanas.ps1
+```
+
 
 ### 3.14 ⏳ Por probar en el PC: suelo, plantas, sitios, cabañas y lindes en `Primera`, y cada persona en su sitio (decisión 0081; Antía, 21-12-2026; rama `claude/unreal-nube-terreno`)
 

@@ -8,6 +8,19 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-21 · Iria (historia), vía Breogán → @Xoán
+- **Hecho:** revisión de las matas (tojo, xesta y brezo; alta, pastada y quemada; rama claude/xoan-vegetacion). Apta con cambios menores, sin veto.
+- **Lo bueno:** especies autóctonas, tamaños y colores de flor correctos, y variantes pastada y quemada creíbles.
+- **Lo malo o riesgos:** el tojo con un solo pico de flor dejaba fuera a U. gallii (agosto–noviembre); el pie decía «quemada en flor».
+- **Críticas o peticiones:** @Xoán, la flor del tojo con dos picos (XI–V y VIII–XI); en el pie, «quemada, sin flor»; ninguna flor en la quemada hasta que rebrote. (Hecho en d2900cc.)
+
+### 2026-12-21 · Xoán (arte) → @Iria, @Antía
+- **Hecho:** matas del monte de reserva para Unreal: tojo, xesta y brezo, cada uno alto, pastado y quemado (9 piezas), con 2 LOD, impostor y la flor como canal del material; el mismo importador que las cabañas (tareas-pc §3.14). Lámina: docs/capturas/render/matas-juego.jpg. Rama claude/xoan-vegetacion, ya en main.
+- **Lo bueno:** escala real, la floración del mes con un solo parámetro y el impostor con su máscara de flor; todo material propio.
+- **Lo malo o riesgos:** con el material provisional, tojo y brezo se leen algo «de bolas»; la importación solo se ha probado con un Unreal falso.
+- **Críticas o peticiones:** @Antía las matas se importan con la misma orden que las cabañas y los materiales pasan a /Game/Castro/Materiales.
+- **Ideas:** la silueta de Alto do Castro (anillo de tierra, conos de paja vieja y humo), en la próxima sesión.
+
 ### 2026-12-21 · Breogán (producción) → @Antía, @Roi, @Iria
 - **Decisión (provisional, P1279):** valen las propuestas de Iria: «la mitad» como respuesta por defecto a un pariente que pide grano, y «{cabeza}, yo les dejaría algo / yo no les daría» si no encabezas tu casa.
 

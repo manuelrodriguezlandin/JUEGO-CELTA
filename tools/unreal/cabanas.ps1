@@ -1,4 +1,4 @@
-# Imports the huts and camp pieces of the year 1 into /Game/Castro/Cabanas (docs/tareas-pc.md 3.12).
+# Imports the huts and camp pieces of the year 1 into /Game/Castro/Cabanas (docs/tareas-pc.md 3.13).
 #
 #   powershell -ExecutionPolicy Bypass -File tools\unreal\cabanas.ps1
 #
