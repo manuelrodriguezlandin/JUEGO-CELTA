@@ -69,9 +69,54 @@
     "BANK_OFFSET_M": 4.6,
     "BANK_HALF_M": 2.6,
     "BULKING": 1.15,
-    "trench": false
+    "trench": false,
+    "alto_do_castro": true
   },
   "summary": {
+    "alto_do_castro": {
+      "terraces": [
+        {
+          "name": "A",
+          "centre_local_m": [
+            137.9,
+            -826.5
+          ],
+          "radius_m": 17.5,
+          "platform_z_m": 264.21,
+          "cut_m3": 616,
+          "fill_m3": 654
+        },
+        {
+          "name": "B",
+          "centre_local_m": [
+            154.6,
+            -844.0
+          ],
+          "radius_m": 10.0,
+          "platform_z_m": 266.4,
+          "cut_m3": 107,
+          "fill_m3": 258
+        },
+        {
+          "name": "C",
+          "centre_local_m": [
+            108.7,
+            -827.7
+          ],
+          "radius_m": 8.0,
+          "platform_z_m": 256.3,
+          "cut_m3": 101,
+          "fill_m3": 104
+        }
+      ],
+      "ditch_px": 666,
+      "ditch_design_m3": 1201,
+      "ditch_design_max_m": 2.24,
+      "ditch_m3": 1561,
+      "ditch_max_m": 1.85,
+      "terrace_px": 582,
+      "what": "terraces cut and filled to platforms, then the ditches (tools/render/alto_castro.py)"
+    },
     "castro_band": {
       "px": 3245,
       "area_m2": 12980,
@@ -135,7 +180,7 @@
       "castrolandin": 0.0,
       "alto_do_castro": 0.0
     },
-    "changed_px": 122788,
+    "changed_px": 124254,
     "size": 1009
   }
 }

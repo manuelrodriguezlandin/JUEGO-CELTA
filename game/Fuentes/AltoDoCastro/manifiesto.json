@@ -1,0 +1,1216 @@
+{
+ "que": "Alto do Castro hacia el 300 a. C. (fase 2), como silueta del castro madre a 0,84 km al SSE de Castrolandín (U1, demo-unreal.md §2.5 y §12.3). Generado por tools/render/alto_juego.py.",
+ "certeza": "reconstruccion, salvo el trazado de las defensas (consenso): ver tools/render/alto_castro.py",
+ "fuentes": "docs/historia/castros/alto-do-castro.md (Cobas y Parcero 2006: 11-12; Parcero en Ayán coord. 2002: 65-66); docs/diseno/demo-unreal.md §12.3; relieve: IGN MDT05 (CC BY 4.0), versión del año 1",
+ "unidades": "1 unidad = 1 cm (FBX UnitScaleFactor 1); Z arriba; Unreal invierte la Y (caja_unreal_cm). Colocación en el marco del nivel Primera: X este, Y sur, Z altitud real, origen en el centro de la croa de Castrolandín (el de SM_Castrolandin).",
+ "relieve": "Las piezas se ajustan al relieve del año 1 (castrolandin_1009_ano1, tools/unreal/relieve_ano1.py), que ya lleva cavados los fosos y las terrazas de Alto: con el relieve de hoy (actual) el parapeto queda bien, pero los fosos no se ven.",
+ "canales": {
+  "UV_Metros": "UV0, metros de la superficie (en el parapeto, u a lo largo del arco y v la distancia al borde de la croa)",
+  "UV_Avance": "UV1: en el parapeto, u a lo largo del arco (0-1) y v de un pie al otro (0-1); en las casas, como en las cabañas",
+  "Canales": "color de vértice lineal: R oclusión (pies del parapeto) y hollín (arriba de la cubierta), G barro salpicado, B variación, A = 1"
+ },
+ "slots": {
+  "cesped": "hierba corta y rala sobre la tierra del parapeto, verde pardo (pastada y pisada)",
+  "paja_vieja": "paja de cereal de la cubierta, vieja y gris, tiznada de hollín arriba",
+  "barro": "barro de xabre manteado y la placa del hogar",
+  "madera": "roble descortezado y labrado: postes, durmiente, cabrios, leña hendida",
+  "varas": "varas de avellano del entramado, la puerta y la portilla"
+ },
+ "lod_pantalla": [
+  1.0,
+  0.35,
+  0.12
+ ],
+ "colocacion": [
+  {
+   "pieza": "SM_Alto_Parapeto",
+   "donde": "croa (pivote en su centro)",
+   "x_cm": 17800.0,
+   "y_cm": 81800.0,
+   "z_cm": 26980.1,
+   "yaw": 0.0
+  },
+  {
+   "pieza": "SM_Alto_Casa_D6",
+   "casa": "A1",
+   "donde": "croa",
+   "puerta_rumbo": 135.0,
+   "x_cm": 17000.0,
+   "y_cm": 80900.0,
+   "z_cm": 26896.1,
+   "yaw": 45.0
+  },
+  {
+   "pieza": "SM_Alto_Casa_D5a",
+   "casa": "A2",
+   "donde": "croa",
+   "puerta_rumbo": 170.0,
+   "x_cm": 18400.0,
+   "y_cm": 80700.0,
+   "z_cm": 26854.3,
+   "yaw": 80.0
+  },
+  {
+   "pieza": "SM_Alto_Casa_D5b",
+   "casa": "A3",
+   "donde": "croa",
+   "puerta_rumbo": 200.0,
+   "x_cm": 18700.0,
+   "y_cm": 82000.0,
+   "z_cm": 26994.7,
+   "yaw": 110.0
+  },
+  {
+   "pieza": "SM_Alto_Casa_D6",
+   "casa": "A4",
+   "donde": "croa",
+   "puerta_rumbo": 120.0,
+   "x_cm": 16900.0,
+   "y_cm": 82400.0,
+   "z_cm": 26886.3,
+   "yaw": 30.0
+  },
+  {
+   "pieza": "SM_Alto_Casa_D5a",
+   "casa": "A5",
+   "donde": "croa",
+   "puerta_rumbo": 60.0,
+   "x_cm": 18100.0,
+   "y_cm": 83000.0,
+   "z_cm": 26968.8,
+   "yaw": -30.0
+  },
+  {
+   "pieza": "SM_Alto_Casa_D6",
+   "casa": "A6",
+   "donde": "terraza A",
+   "puerta_rumbo": 240.0,
+   "x_cm": 14200.0,
+   "y_cm": 81900.0,
+   "z_cm": 26447.1,
+   "yaw": 150.0
+  },
+  {
+   "pieza": "SM_Alto_Casa_D5b",
+   "casa": "A7",
+   "donde": "terraza A",
+   "puerta_rumbo": 200.0,
+   "x_cm": 13300.0,
+   "y_cm": 83300.0,
+   "z_cm": 26387.1,
+   "yaw": 110.0
+  },
+  {
+   "pieza": "SM_Alto_Casa_D5a",
+   "casa": "A8",
+   "donde": "terraza B",
+   "puerta_rumbo": 180.0,
+   "x_cm": 15500.0,
+   "y_cm": 84400.0,
+   "z_cm": 26641.6,
+   "yaw": 90.0
+  },
+  {
+   "pieza": "SM_Alto_Casa_D5b",
+   "casa": "A9",
+   "donde": "terraza C",
+   "puerta_rumbo": 230.0,
+   "x_cm": 10900.0,
+   "y_cm": 82800.0,
+   "z_cm": 25634.4,
+   "yaw": 140.0
+  }
+ ],
+ "humos": [
+  {
+   "casa": "A1",
+   "donde": "croa",
+   "caudal": 1.0,
+   "x_cm": 17000.0,
+   "y_cm": 80900.0,
+   "z_cm": 27437.5,
+   "radio_cm": 107.7,
+   "banda_cm": 116.0
+  },
+  {
+   "casa": "A2",
+   "donde": "croa",
+   "caudal": 0.8,
+   "x_cm": 18400.0,
+   "y_cm": 80700.0,
+   "z_cm": 27342.0,
+   "radio_cm": 92.7,
+   "banda_cm": 97.2
+  },
+  {
+   "casa": "A3",
+   "donde": "croa",
+   "caudal": 0.9,
+   "x_cm": 18700.0,
+   "y_cm": 82000.0,
+   "z_cm": 27482.5,
+   "radio_cm": 92.7,
+   "banda_cm": 97.2
+  },
+  {
+   "casa": "A4",
+   "donde": "croa",
+   "caudal": 0.7,
+   "x_cm": 16900.0,
+   "y_cm": 82400.0,
+   "z_cm": 27427.7,
+   "radio_cm": 107.7,
+   "banda_cm": 116.0
+  },
+  {
+   "casa": "A5",
+   "donde": "croa",
+   "caudal": 1.0,
+   "x_cm": 18100.0,
+   "y_cm": 83000.0,
+   "z_cm": 27456.5,
+   "radio_cm": 92.7,
+   "banda_cm": 97.2
+  },
+  {
+   "casa": "A6",
+   "donde": "terraza A",
+   "caudal": 0.9,
+   "x_cm": 14200.0,
+   "y_cm": 81900.0,
+   "z_cm": 26988.4,
+   "radio_cm": 107.7,
+   "banda_cm": 116.0
+  },
+  {
+   "casa": "A7",
+   "donde": "terraza A",
+   "caudal": 0.6,
+   "x_cm": 13300.0,
+   "y_cm": 83300.0,
+   "z_cm": 26874.9,
+   "radio_cm": 92.7,
+   "banda_cm": 97.2
+  },
+  {
+   "casa": "A8",
+   "donde": "terraza B",
+   "caudal": 0.8,
+   "x_cm": 15500.0,
+   "y_cm": 84400.0,
+   "z_cm": 27129.3,
+   "radio_cm": 92.7,
+   "banda_cm": 97.2
+  },
+  {
+   "casa": "A9",
+   "donde": "terraza C",
+   "caudal": 0.5,
+   "x_cm": 10900.0,
+   "y_cm": 82800.0,
+   "z_cm": 26122.1,
+   "radio_cm": 92.7,
+   "banda_cm": 97.2
+  }
+ ],
+ "humos_nota": "Un humo por casa (9; 7-10 para 35-40 personas, demo-unreal.md §12.3): sale por la paja de la parte alta del cono, sin chimenea (biblia §4.1). x/y/z: el remate del cono; radio_cm y banda_cm: el anillo de cubierta por el que rezuma. caudal: parte del humo de esa casa (0-1). Para Niagara: humo gris azulado, lento, que se tumba con el viento del día.",
+ "fosos": [
+  {
+   "nombre": "foso",
+   "que": "foso que rodea casi todo el recinto, por fuera del parapeto; al norte, el nuevo de la fase 2, mayor y más alejado",
+   "puntos_cm": [
+    [
+     15060.0,
+     81120.0,
+     200,
+     0
+    ],
+    [
+     15100.0,
+     80920.0,
+     220,
+     43
+    ],
+    [
+     15160.0,
+     80730.0,
+     240,
+     87
+    ],
+    [
+     15220.0,
+     80540.0,
+     260,
+     130
+    ],
+    [
+     15270.0,
+     80340.0,
+     267,
+     135
+    ],
+    [
+     15330.0,
+     80130.0,
+     275,
+     141
+    ],
+    [
+     15410.0,
+     79930.0,
+     282,
+     146
+    ],
+    [
+     15500.0,
+     79730.0,
+     289,
+     152
+    ],
+    [
+     15610.0,
+     79530.0,
+     296,
+     157
+    ],
+    [
+     15720.0,
+     79320.0,
+     309,
+     167
+    ],
+    [
+     15840.0,
+     79100.0,
+     327,
+     180
+    ],
+    [
+     15980.0,
+     78880.0,
+     344,
+     193
+    ],
+    [
+     16140.0,
+     78670.0,
+     362,
+     207
+    ],
+    [
+     16320.0,
+     78470.0,
+     380,
+     220
+    ],
+    [
+     16540.0,
+     78340.0,
+     383,
+     222
+    ],
+    [
+     16780.0,
+     78230.0,
+     387,
+     223
+    ],
+    [
+     17020.0,
+     78140.0,
+     390,
+     225
+    ],
+    [
+     17280.0,
+     78070.0,
+     393,
+     227
+    ],
+    [
+     17540.0,
+     78020.0,
+     397,
+     228
+    ],
+    [
+     17800.0,
+     78000.0,
+     400,
+     230
+    ],
+    [
+     18060.0,
+     78020.0,
+     398,
+     229
+    ],
+    [
+     18320.0,
+     78070.0,
+     396,
+     228
+    ],
+    [
+     18580.0,
+     78140.0,
+     395,
+     227
+    ],
+    [
+     18820.0,
+     78230.0,
+     393,
+     226
+    ],
+    [
+     19060.0,
+     78340.0,
+     391,
+     226
+    ],
+    [
+     19280.0,
+     78480.0,
+     389,
+     225
+    ],
+    [
+     19490.0,
+     78630.0,
+     388,
+     224
+    ],
+    [
+     19680.0,
+     78790.0,
+     386,
+     223
+    ],
+    [
+     19860.0,
+     78960.0,
+     384,
+     222
+    ],
+    [
+     20030.0,
+     79150.0,
+     382,
+     221
+    ],
+    [
+     20180.0,
+     79340.0,
+     380,
+     220
+    ],
+    [
+     20330.0,
+     79530.0,
+     371,
+     214
+    ],
+    [
+     20470.0,
+     79710.0,
+     359,
+     206
+    ],
+    [
+     20600.0,
+     79910.0,
+     347,
+     198
+    ],
+    [
+     20720.0,
+     80110.0,
+     335,
+     190
+    ],
+    [
+     20830.0,
+     80320.0,
+     323,
+     182
+    ],
+    [
+     21020.0,
+     80500.0,
+     314,
+     177
+    ],
+    [
+     21240.0,
+     80680.0,
+     306,
+     173
+    ],
+    [
+     21460.0,
+     80890.0,
+     300,
+     170
+    ],
+    [
+     21680.0,
+     81120.0,
+     300,
+     170
+    ],
+    [
+     21900.0,
+     81370.0,
+     300,
+     170
+    ],
+    [
+     22100.0,
+     81650.0,
+     300,
+     170
+    ],
+    [
+     22240.0,
+     81950.0,
+     300,
+     170
+    ],
+    [
+     22300.0,
+     82270.0,
+     300,
+     170
+    ],
+    [
+     22340.0,
+     82600.0,
+     300,
+     170
+    ],
+    [
+     22360.0,
+     82940.0,
+     300,
+     170
+    ],
+    [
+     22250.0,
+     83240.0,
+     300,
+     168
+    ],
+    [
+     22080.0,
+     83530.0,
+     300,
+     165
+    ],
+    [
+     21890.0,
+     83800.0,
+     300,
+     163
+    ],
+    [
+     21690.0,
+     84050.0,
+     300,
+     160
+    ],
+    [
+     21370.0,
+     84210.0,
+     295,
+     157
+    ],
+    [
+     21050.0,
+     84340.0,
+     289,
+     155
+    ],
+    [
+     20730.0,
+     84440.0,
+     284,
+     152
+    ],
+    [
+     20420.0,
+     84520.0,
+     279,
+     149
+    ],
+    [
+     20150.0,
+     84600.0,
+     273,
+     147
+    ],
+    [
+     19870.0,
+     84650.0,
+     268,
+     144
+    ],
+    [
+     19600.0,
+     84690.0,
+     263,
+     141
+    ],
+    [
+     19360.0,
+     84740.0,
+     259,
+     139
+    ],
+    [
+     19150.0,
+     84820.0,
+     256,
+     136
+    ],
+    [
+     18920.0,
+     84890.0,
+     253,
+     133
+    ],
+    [
+     18700.0,
+     84940.0,
+     251,
+     131
+    ],
+    [
+     18480.0,
+     85000.0,
+     250,
+     120
+    ],
+    [
+     18260.0,
+     85050.0,
+     250,
+     107
+    ],
+    [
+     18030.0,
+     85090.0,
+     250,
+     93
+    ],
+    [
+     17800.0,
+     85100.0,
+     250,
+     80
+    ],
+    [
+     17570.0,
+     85090.0,
+     225,
+     40
+    ],
+    [
+     17340.0,
+     85050.0,
+     200,
+     0
+    ]
+   ],
+   "columnas": "x_cm, y_cm, medio ancho arriba (cm), hondo bajo la cuerda de sus bordes (cm)"
+  },
+  {
+   "nombre": "foso_sur",
+   "que": "foso al pie del escarpe sur",
+   "puntos_cm": [
+    [
+     21150.0,
+     85520.0,
+     240,
+     0
+    ],
+    [
+     20880.0,
+     85740.0,
+     270,
+     80
+    ],
+    [
+     20600.0,
+     85950.0,
+     300,
+     160
+    ],
+    [
+     20300.0,
+     86130.0,
+     302,
+     162
+    ],
+    [
+     19990.0,
+     86290.0,
+     305,
+     165
+    ],
+    [
+     19670.0,
+     86440.0,
+     307,
+     167
+    ],
+    [
+     19350.0,
+     86560.0,
+     309,
+     169
+    ],
+    [
+     19010.0,
+     86650.0,
+     312,
+     172
+    ],
+    [
+     18670.0,
+     86720.0,
+     314,
+     174
+    ],
+    [
+     18320.0,
+     86770.0,
+     316,
+     176
+    ],
+    [
+     17970.0,
+     86800.0,
+     319,
+     179
+    ],
+    [
+     17630.0,
+     86790.0,
+     318,
+     178
+    ],
+    [
+     17280.0,
+     86740.0,
+     313,
+     173
+    ],
+    [
+     16940.0,
+     86670.0,
+     309,
+     169
+    ],
+    [
+     16610.0,
+     86580.0,
+     304,
+     164
+    ],
+    [
+     16290.0,
+     86460.0,
+     300,
+     160
+    ],
+    [
+     15980.0,
+     86300.0,
+     270,
+     80
+    ],
+    [
+     15700.0,
+     86110.0,
+     240,
+     0
+    ]
+   ],
+   "columnas": "x_cm, y_cm, medio ancho arriba (cm), hondo bajo la cuerda de sus bordes (cm)"
+  }
+ ],
+ "fosos_nota": "Los fosos no son una malla: están cavados en el relieve del año 1. Estas líneas son para el material del suelo: fondo de tierra húmica oscura y húmeda, hierba en los taludes. Las medidas son las del foso cavado; en el relieve el corte va suavizado para su malla de 4 m (algo más ancho y con el fondo casi igual de hondo; alto_castro.MESH_SOFTEN_M).",
+ "terrazas": [
+  {
+   "nombre": "A",
+   "que": "terraza de 35 m (Cobas y Parcero 2006: 11-12), la primera bajo la croa al oeste",
+   "x_cm": 13789.6,
+   "y_cm": 82652.4,
+   "radio_cm": 1750.0
+  },
+  {
+   "nombre": "B",
+   "que": "terraza de 20 m (ídem), al suroeste, donde acaba el foso del sur",
+   "x_cm": 15458.0,
+   "y_cm": 84401.0,
+   "radio_cm": 1000.0
+  },
+  {
+   "nombre": "C",
+   "que": "tercer recinto aterrazado («al menos tres», ídem), más abajo al oeste: sitio reconstruido",
+   "x_cm": 10868.1,
+   "y_cm": 82774.2,
+   "radio_cm": 800.0
+  }
+ ],
+ "piezas": [
+  {
+   "nombre": "SM_Alto_Parapeto",
+   "obra": "parapeto",
+   "ficha": "Parapeto de tierra de Alto do Castro (fase 2, 300 a. C.): de oeste a sur pasando por el norte y el este, tres cuartos del anillo, mucho más alto y ancho al norte (doblado a comienzos del s. IV a. C.); el arco suroeste lo cierran terrazas. Ajustado vértice a vértice al relieve del año 1. Trazado: consenso (Cobas y Parcero 2006: 12; Parcero en Ayán coord. 2002: 65-66); alturas y anchos: reconstrucción.",
+   "tareas": [],
+   "capa": null,
+   "lods": [
+    {
+     "archivo": "SM_Alto_Parapeto_LOD0.fbx",
+     "triangulos": 3900,
+     "vertices": 2096,
+     "slots": [
+      "cesped"
+     ],
+     "caja_cm": [
+      [
+       -2388.3,
+       -2962.3,
+       -692.4
+      ],
+      [
+       2589.7,
+       3288.5,
+       123.6
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -2388.3,
+       -3288.5,
+       -692.4
+      ],
+      [
+       2589.7,
+       2962.3,
+       123.6
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Alto_Parapeto_LOD1.fbx",
+     "triangulos": 1170,
+     "vertices": 660,
+     "slots": [
+      "cesped"
+     ],
+     "caja_cm": [
+      [
+       -2388.3,
+       -2962.3,
+       -691.9
+      ],
+      [
+       2588.0,
+       3288.0,
+       101.7
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -2388.3,
+       -3288.0,
+       -691.9
+      ],
+      [
+       2588.0,
+       2962.3,
+       101.7
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Alto_Parapeto_LOD2.fbx",
+     "triangulos": 312,
+     "vertices": 189,
+     "slots": [
+      "cesped"
+     ],
+     "caja_cm": [
+      [
+       -2388.3,
+       -2958.0,
+       -690.0
+      ],
+      [
+       2587.0,
+       3271.4,
+       101.8
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -2388.3,
+       -3271.4,
+       -690.0
+      ],
+      [
+       2587.0,
+       2958.0,
+       101.8
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Alto_Casa_D5a",
+   "obra": "casa",
+   "ficha": "Casa redonda de 5 m de Alto do Castro: pared de barro y cono de paja vieja y gris, tiznado arriba por el humo. Casas circulares: consenso; paredes y cubierta: reconstrucción.",
+   "tareas": [],
+   "capa": null,
+   "lods": [
+    {
+     "archivo": "SM_Alto_Casa_D5a_LOD0.fbx",
+     "triangulos": 5460,
+     "vertices": 3369,
+     "slots": [
+      "madera",
+      "varas",
+      "barro",
+      "paja_vieja"
+     ],
+     "caja_cm": [
+      [
+       -344.1,
+       -343.1,
+       -60.0
+      ],
+      [
+       342.4,
+       339.7,
+       499.3
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -344.1,
+       -339.7,
+       -60.0
+      ],
+      [
+       342.4,
+       343.1,
+       499.3
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Alto_Casa_D5a_LOD1.fbx",
+     "triangulos": 1696,
+     "vertices": 1177,
+     "slots": [
+      "madera",
+      "varas",
+      "barro",
+      "paja_vieja"
+     ],
+     "caja_cm": [
+      [
+       -344.1,
+       -336.7,
+       -60.0
+      ],
+      [
+       343.7,
+       341.1,
+       499.3
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -344.1,
+       -341.1,
+       -60.0
+      ],
+      [
+       343.7,
+       336.7,
+       499.3
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Alto_Casa_D5a_LOD2.fbx",
+     "triangulos": 356,
+     "vertices": 339,
+     "slots": [
+      "madera",
+      "varas",
+      "barro",
+      "paja_vieja"
+     ],
+     "caja_cm": [
+      [
+       -340.4,
+       -340.4,
+       -60.0
+      ],
+      [
+       340.4,
+       340.4,
+       489.7
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -340.4,
+       -340.4,
+       -60.0
+      ],
+      [
+       340.4,
+       340.4,
+       489.7
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Alto_Casa_D5b",
+   "obra": "casa",
+   "ficha": "La misma casa de 5 m con otra cubierta (otro hundimiento y otro borde).",
+   "tareas": [],
+   "capa": null,
+   "lods": [
+    {
+     "archivo": "SM_Alto_Casa_D5b_LOD0.fbx",
+     "triangulos": 5460,
+     "vertices": 3369,
+     "slots": [
+      "madera",
+      "varas",
+      "barro",
+      "paja_vieja"
+     ],
+     "caja_cm": [
+      [
+       -338.4,
+       -339.5,
+       -60.0
+      ],
+      [
+       346.6,
+       343.4,
+       499.3
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -338.4,
+       -343.4,
+       -60.0
+      ],
+      [
+       346.6,
+       339.5,
+       499.3
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Alto_Casa_D5b_LOD1.fbx",
+     "triangulos": 1696,
+     "vertices": 1177,
+     "slots": [
+      "madera",
+      "varas",
+      "barro",
+      "paja_vieja"
+     ],
+     "caja_cm": [
+      [
+       -335.2,
+       -344.3,
+       -60.0
+      ],
+      [
+       335.6,
+       338.9,
+       499.2
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -335.2,
+       -338.9,
+       -60.0
+      ],
+      [
+       335.6,
+       344.3,
+       499.2
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Alto_Casa_D5b_LOD2.fbx",
+     "triangulos": 356,
+     "vertices": 339,
+     "slots": [
+      "madera",
+      "varas",
+      "barro",
+      "paja_vieja"
+     ],
+     "caja_cm": [
+      [
+       -340.4,
+       -340.4,
+       -60.0
+      ],
+      [
+       340.4,
+       340.4,
+       489.9
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -340.4,
+       -340.4,
+       -60.0
+      ],
+      [
+       340.4,
+       340.4,
+       489.9
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Alto_Casa_D6",
+   "obra": "casa",
+   "ficha": "Casa redonda de 6 m de Alto do Castro, como la de 5 m.",
+   "tareas": [],
+   "capa": null,
+   "lods": [
+    {
+     "archivo": "SM_Alto_Casa_D6_LOD0.fbx",
+     "triangulos": 5460,
+     "vertices": 3369,
+     "slots": [
+      "madera",
+      "varas",
+      "barro",
+      "paja_vieja"
+     ],
+     "caja_cm": [
+      [
+       -396.0,
+       -394.3,
+       -60.0
+      ],
+      [
+       393.5,
+       391.8,
+       552.2
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -396.0,
+       -391.8,
+       -60.0
+      ],
+      [
+       393.5,
+       394.3,
+       552.2
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Alto_Casa_D6_LOD1.fbx",
+     "triangulos": 1696,
+     "vertices": 1177,
+     "slots": [
+      "madera",
+      "varas",
+      "barro",
+      "paja_vieja"
+     ],
+     "caja_cm": [
+      [
+       -396.0,
+       -394.3,
+       -60.0
+      ],
+      [
+       393.6,
+       384.7,
+       552.2
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -396.0,
+       -384.7,
+       -60.0
+      ],
+      [
+       393.6,
+       394.3,
+       552.2
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Alto_Casa_D6_LOD2.fbx",
+     "triangulos": 356,
+     "vertices": 339,
+     "slots": [
+      "madera",
+      "varas",
+      "barro",
+      "paja_vieja"
+     ],
+     "caja_cm": [
+      [
+       -390.4,
+       -390.4,
+       -60.0
+      ],
+      [
+       390.4,
+       390.4,
+       543.1
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -390.4,
+       -390.4,
+       -60.0
+      ],
+      [
+       390.4,
+       390.4,
+       543.1
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

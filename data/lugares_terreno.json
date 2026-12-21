@@ -4313,138 +4313,63 @@
    "tipo": "parcela",
    "castro": "alto_do_castro",
    "estado": "campo",
-   "hectareas": 0.51,
+   "hectareas": 0.52,
    "punto": [
-    172.6,
-    -1036.9,
-    250.4
+    -161.2,
+    -713.9,
+    203.5
    ],
    "area": [
     [
-     159.0,
-     -1047.0
+     -121.0,
+     -655.0
     ],
     [
-     143.0,
-     -1103.0
+     -129.0,
+     -671.0
     ],
     [
-     151.0,
-     -1111.0
+     -169.0,
+     -671.0
     ],
     [
-     175.0,
-     -1103.0
+     -185.0,
+     -687.0
     ],
     [
-     183.0,
-     -1119.0
+     -185.0,
+     -711.0
     ],
     [
-     207.0,
-     -1127.0
+     -201.0,
+     -727.0
     ],
     [
-     207.0,
-     -1063.0
+     -201.0,
+     -775.0
     ],
     [
-     199.0,
-     -1055.0
+     -169.0,
+     -775.0
     ],
     [
-     167.0,
-     -1063.0
+     -161.0,
+     -783.0
     ],
     [
-     167.0,
-     -1047.0
+     -161.0,
+     -719.0
+    ],
+    [
+     -97.0,
+     -671.0
+    ],
+    [
+     -97.0,
+     -655.0
     ]
    ],
-   "huecos": [
-    [
-     [
-      111.0,
-      -879.0
-     ],
-     [
-      119.0,
-      -911.0
-     ],
-     [
-      135.0,
-      -895.0
-     ],
-     [
-      151.0,
-      -895.0
-     ],
-     [
-      175.0,
-      -919.0
-     ],
-     [
-      175.0,
-      -903.0
-     ],
-     [
-      183.0,
-      -903.0
-     ],
-     [
-      183.0,
-      -887.0
-     ],
-     [
-      167.0,
-      -887.0
-     ],
-     [
-      167.0,
-      -879.0
-     ]
-    ],
-    [
-     [
-      207.0,
-      -1151.0
-     ],
-     [
-      207.0,
-      -1215.0
-     ],
-     [
-      223.0,
-      -1223.0
-     ],
-     [
-      215.0,
-      -1215.0
-     ],
-     [
-      215.0,
-      -1151.0
-     ]
-    ],
-    [
-     [
-      175.0,
-      -1079.0
-     ],
-     [
-      199.0,
-      -1079.0
-     ],
-     [
-      199.0,
-      -1095.0
-     ],
-     [
-      183.0,
-      -1095.0
-     ]
-    ]
-   ],
+   "huecos": [],
    "certeza": "reconstruccion",
    "fuentes": [
     "cobas_parcero_2006",
@@ -4458,68 +4383,80 @@
    "tipo": "parcela",
    "castro": "alto_do_castro",
    "estado": "campo",
-   "hectareas": 0.5,
+   "hectareas": 0.51,
    "punto": [
-    -177.0,
-    -844.9,
-    201.6
+    25.7,
+    -1256.3,
+    220.3
    ],
    "area": [
     [
-     -201.0,
-     -759.0
+     -1.0,
+     -1135.0
     ],
     [
-     -193.0,
-     -815.0
+     -9.0,
+     -1143.0
     ],
     [
-     -185.0,
-     -815.0
+     -9.0,
+     -1191.0
     ],
     [
-     -185.0,
-     -911.0
+     23.0,
+     -1223.0
     ],
     [
-     -193.0,
-     -911.0
+     15.0,
+     -1263.0
     ],
     [
-     -193.0,
-     -951.0
+     7.0,
+     -1263.0
     ],
     [
-     -185.0,
-     -951.0
+     7.0,
+     -1295.0
     ],
     [
-     -185.0,
-     -943.0
+     15.0,
+     -1295.0
     ],
     [
-     -169.0,
-     -943.0
+     31.0,
+     -1335.0
     ],
     [
-     -169.0,
-     -911.0
+     71.0,
+     -1335.0
     ],
     [
-     -161.0,
-     -911.0
+     71.0,
+     -1319.0
     ],
     [
-     -161.0,
-     -799.0
+     39.0,
+     -1287.0
     ],
     [
-     -169.0,
-     -799.0
+     39.0,
+     -1215.0
     ],
     [
-     -161.0,
-     -759.0
+     31.0,
+     -1215.0
+    ],
+    [
+     31.0,
+     -1199.0
+    ],
+    [
+     15.0,
+     -1199.0
+    ],
+    [
+     7.0,
+     -1135.0
     ]
    ],
    "huecos": [],
@@ -4533,6 +4470,137 @@
   },
   {
    "id": "parcela_alto_003",
+   "tipo": "parcela",
+   "castro": "alto_do_castro",
+   "estado": "barbecho",
+   "hectareas": 0.5,
+   "punto": [
+    190.6,
+    -1128.1,
+    253.6
+   ],
+   "area": [
+    [
+     151.0,
+     -1095.0
+    ],
+    [
+     159.0,
+     -1127.0
+    ],
+    [
+     191.0,
+     -1143.0
+    ],
+    [
+     183.0,
+     -1231.0
+    ],
+    [
+     207.0,
+     -1231.0
+    ],
+    [
+     207.0,
+     -1239.0
+    ],
+    [
+     231.0,
+     -1247.0
+    ],
+    [
+     231.0,
+     -1223.0
+    ],
+    [
+     207.0,
+     -1215.0
+    ],
+    [
+     207.0,
+     -1151.0
+    ],
+    [
+     215.0,
+     -1151.0
+    ],
+    [
+     215.0,
+     -1135.0
+    ],
+    [
+     199.0,
+     -1119.0
+    ],
+    [
+     183.0,
+     -1119.0
+    ],
+    [
+     167.0,
+     -1095.0
+    ]
+   ],
+   "huecos": [
+    [
+     [
+      191.0,
+      -1023.0
+     ],
+     [
+      191.0,
+      -1039.0
+     ],
+     [
+      159.0,
+      -1047.0
+     ],
+     [
+      159.0,
+      -1063.0
+     ],
+     [
+      191.0,
+      -1063.0
+     ],
+     [
+      199.0,
+      -1055.0
+     ],
+     [
+      207.0,
+      -1031.0
+     ]
+    ],
+    [
+     [
+      167.0,
+      -903.0
+     ],
+     [
+      167.0,
+      -919.0
+     ],
+     [
+      191.0,
+      -919.0
+     ],
+     [
+      191.0,
+      -903.0
+     ]
+    ]
+   ],
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "cobas_parcero_2006",
+    "ign_mdt05"
+   ],
+   "documento": "docs/historia/castros/alto-do-castro.md",
+   "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
+  },
+  {
+   "id": "parcela_alto_004",
    "tipo": "parcela",
    "castro": "alto_do_castro",
    "estado": "barbecho",
@@ -4626,36 +4694,52 @@
    "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
   },
   {
-   "id": "parcela_alto_004",
+   "id": "parcela_alto_005",
    "tipo": "parcela",
    "castro": "alto_do_castro",
-   "estado": "campo",
-   "hectareas": 0.49,
+   "estado": "barbecho",
+   "hectareas": 0.5,
    "punto": [
-    -158.8,
-    -950.8,
-    205.0
+    -186.0,
+    -968.1,
+    203.3
    ],
    "area": [
     [
-     -153.0,
-     -847.0
+     -185.0,
+     -871.0
     ],
     [
-     -161.0,
-     -855.0
-    ],
-    [
-     -169.0,
+     -193.0,
      -951.0
     ],
     [
-     -177.0,
-     -951.0
+     -209.0,
+     -959.0
+    ],
+    [
+     -209.0,
+     -1023.0
+    ],
+    [
+     -201.0,
+     -1023.0
+    ],
+    [
+     -201.0,
+     -1055.0
+    ],
+    [
+     -193.0,
+     -1063.0
     ],
     [
      -177.0,
-     -975.0
+     -1063.0
+    ],
+    [
+     -177.0,
+     -983.0
     ],
     [
      -185.0,
@@ -4663,35 +4747,19 @@
     ],
     [
      -177.0,
-     -983.0
+     -975.0
     ],
     [
-     -177.0,
-     -1055.0
+     -169.0,
+     -911.0
     ],
     [
-     -153.0,
-     -1047.0
+     -161.0,
+     -911.0
     ],
     [
-     -153.0,
-     -967.0
-    ],
-    [
-     -145.0,
-     -967.0
-    ],
-    [
-     -145.0,
-     -903.0
-    ],
-    [
-     -137.0,
-     -903.0
-    ],
-    [
-     -137.0,
-     -847.0
+     -161.0,
+     -871.0
     ]
    ],
    "huecos": [],
@@ -4704,15 +4772,15 @@
    "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
   },
   {
-   "id": "parcela_alto_005",
+   "id": "parcela_alto_006",
    "tipo": "parcela",
    "castro": "alto_do_castro",
    "estado": "barbecho",
-   "hectareas": 0.48,
+   "hectareas": 0.49,
    "punto": [
-    -115.5,
-    -1153.8,
-    207.5
+    -105.9,
+    -1216.4,
+    206.7
    ],
    "area": [
     [
@@ -4724,16 +4792,12 @@
      -1279.0
     ],
     [
-     -121.0,
-     -1279.0
-    ],
-    [
-     -121.0,
-     -1263.0
-    ],
-    [
      -105.0,
-     -1255.0
+     -1303.0
+    ],
+    [
+     -81.0,
+     -1311.0
     ],
     [
      -97.0,
@@ -4759,20 +4823,8 @@
    "huecos": [
     [
      [
-      -169.0,
-      -1047.0
-     ],
-     [
-      -169.0,
-      -1063.0
-     ],
-     [
-      -145.0,
-      -1087.0
-     ],
-     [
-      -97.0,
-      -1103.0
+      -81.0,
+      -1095.0
      ],
      [
       -105.0,
@@ -4783,20 +4835,8 @@
       -1119.0
      ],
      [
-      -65.0,
-      -1095.0
-     ],
-     [
-      -121.0,
-      -1087.0
-     ],
-     [
-      -145.0,
-      -1063.0
-     ],
-     [
-      -145.0,
-      -1047.0
+      -57.0,
+      -1103.0
      ]
     ]
    ],
@@ -4809,7 +4849,77 @@
    "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
   },
   {
-   "id": "parcela_alto_006",
+   "id": "parcela_alto_007",
+   "tipo": "parcela",
+   "castro": "alto_do_castro",
+   "estado": "barbecho",
+   "hectareas": 0.48,
+   "punto": [
+    -147.0,
+    -794.0,
+    205.7
+   ],
+   "area": [
+    [
+     -161.0,
+     -719.0
+    ],
+    [
+     -161.0,
+     -783.0
+    ],
+    [
+     -169.0,
+     -783.0
+    ],
+    [
+     -169.0,
+     -799.0
+    ],
+    [
+     -161.0,
+     -799.0
+    ],
+    [
+     -161.0,
+     -887.0
+    ],
+    [
+     -145.0,
+     -887.0
+    ],
+    [
+     -137.0,
+     -879.0
+    ],
+    [
+     -137.0,
+     -791.0
+    ],
+    [
+     -129.0,
+     -791.0
+    ],
+    [
+     -121.0,
+     -727.0
+    ],
+    [
+     -129.0,
+     -719.0
+    ]
+   ],
+   "huecos": [],
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "cobas_parcero_2006",
+    "ign_mdt05"
+   ],
+   "documento": "docs/historia/castros/alto-do-castro.md",
+   "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
+  },
+  {
+   "id": "parcela_alto_008",
    "tipo": "parcela",
    "castro": "alto_do_castro",
    "estado": "campo",
@@ -4875,7 +4985,226 @@
    "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
   },
   {
-   "id": "parcela_alto_007",
+   "id": "parcela_alto_009",
+   "tipo": "parcela",
+   "castro": "alto_do_castro",
+   "estado": "barbecho",
+   "hectareas": 0.47,
+   "punto": [
+    -55.2,
+    -1137.4,
+    209.8
+   ],
+   "area": [
+    [
+     -41.0,
+     -1119.0
+    ],
+    [
+     -41.0,
+     -1135.0
+    ],
+    [
+     -105.0,
+     -1151.0
+    ],
+    [
+     -105.0,
+     -1183.0
+    ],
+    [
+     -89.0,
+     -1199.0
+    ],
+    [
+     -73.0,
+     -1199.0
+    ],
+    [
+     -73.0,
+     -1207.0
+    ],
+    [
+     -57.0,
+     -1199.0
+    ],
+    [
+     -57.0,
+     -1183.0
+    ],
+    [
+     -81.0,
+     -1183.0
+    ],
+    [
+     -81.0,
+     -1167.0
+    ],
+    [
+     -57.0,
+     -1167.0
+    ],
+    [
+     -57.0,
+     -1183.0
+    ],
+    [
+     -41.0,
+     -1175.0
+    ],
+    [
+     -41.0,
+     -1159.0
+    ],
+    [
+     -33.0,
+     -1159.0
+    ],
+    [
+     -33.0,
+     -1119.0
+    ]
+   ],
+   "huecos": [
+    [
+     [
+      -41.0,
+      -1063.0
+     ],
+     [
+      -41.0,
+      -1071.0
+     ],
+     [
+      -57.0,
+      -1071.0
+     ],
+     [
+      -57.0,
+      -1087.0
+     ],
+     [
+      -33.0,
+      -1087.0
+     ],
+     [
+      -33.0,
+      -1111.0
+     ],
+     [
+      -17.0,
+      -1111.0
+     ],
+     [
+      -9.0,
+      -1103.0
+     ],
+     [
+      -9.0,
+      -1063.0
+     ]
+    ]
+   ],
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "cobas_parcero_2006",
+    "ign_mdt05"
+   ],
+   "documento": "docs/historia/castros/alto-do-castro.md",
+   "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
+  },
+  {
+   "id": "parcela_alto_010",
+   "tipo": "parcela",
+   "castro": "alto_do_castro",
+   "estado": "barbecho",
+   "hectareas": 0.47,
+   "punto": [
+    -1.4,
+    -1252.2,
+    217.3
+   ],
+   "area": [
+    [
+     -17.0,
+     -1151.0
+    ],
+    [
+     -25.0,
+     -1159.0
+    ],
+    [
+     -25.0,
+     -1199.0
+    ],
+    [
+     -17.0,
+     -1199.0
+    ],
+    [
+     -17.0,
+     -1223.0
+    ],
+    [
+     -9.0,
+     -1223.0
+    ],
+    [
+     -17.0,
+     -1311.0
+    ],
+    [
+     -1.0,
+     -1319.0
+    ],
+    [
+     -1.0,
+     -1335.0
+    ],
+    [
+     31.0,
+     -1335.0
+    ],
+    [
+     15.0,
+     -1295.0
+    ],
+    [
+     7.0,
+     -1295.0
+    ],
+    [
+     7.0,
+     -1263.0
+    ],
+    [
+     15.0,
+     -1263.0
+    ],
+    [
+     23.0,
+     -1223.0
+    ],
+    [
+     -9.0,
+     -1191.0
+    ],
+    [
+     -9.0,
+     -1151.0
+    ]
+   ],
+   "huecos": [],
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "cobas_parcero_2006",
+    "ign_mdt05"
+   ],
+   "documento": "docs/historia/castros/alto-do-castro.md",
+   "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
+  },
+  {
+   "id": "parcela_alto_011",
    "tipo": "parcela",
    "castro": "alto_do_castro",
    "estado": "campo",
@@ -4961,121 +5290,107 @@
    "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
   },
   {
-   "id": "parcela_alto_008",
+   "id": "parcela_alto_012",
    "tipo": "parcela",
    "castro": "alto_do_castro",
-   "estado": "campo",
+   "estado": "barbecho",
    "hectareas": 0.45,
    "punto": [
-    193.3,
-    -1137.4,
-    252.9
+    -230.2,
+    -667.2,
+    193.9
    ],
    "area": [
     [
-     159.0,
-     -1103.0
+     -145.0,
+     -639.0
     ],
     [
-     159.0,
-     -1127.0
+     -153.0,
+     -655.0
     ],
     [
-     191.0,
-     -1143.0
+     -201.0,
+     -663.0
     ],
     [
-     183.0,
-     -1231.0
+     -201.0,
+     -679.0
     ],
     [
-     207.0,
-     -1231.0
+     -217.0,
+     -695.0
     ],
     [
-     207.0,
-     -1239.0
+     -217.0,
+     -719.0
     ],
     [
-     231.0,
-     -1247.0
+     -193.0,
+     -727.0
     ],
     [
-     231.0,
-     -1223.0
+     -185.0,
+     -687.0
     ],
     [
-     207.0,
-     -1215.0
+     -169.0,
+     -671.0
     ],
     [
-     207.0,
-     -1151.0
+     -129.0,
+     -671.0
     ],
     [
-     215.0,
-     -1151.0
+     -113.0,
+     -655.0
     ],
     [
-     215.0,
-     -1135.0
-    ],
-    [
-     199.0,
-     -1119.0
-    ],
-    [
-     183.0,
-     -1119.0
-    ],
-    [
-     175.0,
-     -1103.0
+     -113.0,
+     -647.0
     ]
    ],
    "huecos": [
     [
      [
-      191.0,
-      -1023.0
+      -361.0,
+      -623.0
      ],
      [
-      191.0,
-      -1039.0
+      -369.0,
+      -647.0
      ],
      [
-      167.0,
-      -1047.0
+      -353.0,
+      -663.0
      ],
      [
-      167.0,
-      -1063.0
+      -337.0,
+      -663.0
      ],
      [
-      199.0,
-      -1055.0
+      -337.0,
+      -671.0
      ],
      [
-      207.0,
-      -1031.0
-     ]
-    ],
-    [
-     [
-      175.0,
-      -903.0
+      -313.0,
+      -671.0
      ],
      [
-      175.0,
-      -919.0
+      -313.0,
+      -647.0
      ],
      [
-      191.0,
-      -919.0
+      -321.0,
+      -639.0
      ],
      [
-      191.0,
-      -903.0
+      -345.0,
+      -647.0
+     ],
+     [
+      -337.0,
+      -631.0
      ]
     ]
    ],
@@ -5088,213 +5403,211 @@
    "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
   },
   {
-   "id": "parcela_alto_009",
+   "id": "parcela_alto_013",
+   "tipo": "parcela",
+   "castro": "alto_do_castro",
+   "estado": "campo",
+   "hectareas": 0.44,
+   "punto": [
+    214.8,
+    -1031.4,
+    256.8
+   ],
+   "area": [
+    [
+     183.0,
+     -887.0
+    ],
+    [
+     199.0,
+     -927.0
+    ],
+    [
+     215.0,
+     -927.0
+    ],
+    [
+     223.0,
+     -943.0
+    ],
+    [
+     247.0,
+     -943.0
+    ],
+    [
+     247.0,
+     -927.0
+    ],
+    [
+     231.0,
+     -919.0
+    ],
+    [
+     231.0,
+     -903.0
+    ],
+    [
+     215.0,
+     -887.0
+    ]
+   ],
+   "huecos": [
+    [
+     [
+      199.0,
+      -1039.0
+     ],
+     [
+      199.0,
+      -1087.0
+     ],
+     [
+      207.0,
+      -1087.0
+     ],
+     [
+      207.0,
+      -1135.0
+     ],
+     [
+      215.0,
+      -1135.0
+     ],
+     [
+      207.0,
+      -1167.0
+     ],
+     [
+      215.0,
+      -1167.0
+     ],
+     [
+      231.0,
+      -1127.0
+     ],
+     [
+      223.0,
+      -1127.0
+     ],
+     [
+      223.0,
+      -1103.0
+     ],
+     [
+      215.0,
+      -1103.0
+     ],
+     [
+      215.0,
+      -1039.0
+     ]
+    ],
+    [
+     [
+      215.0,
+      -1175.0
+     ],
+     [
+      215.0,
+      -1223.0
+     ],
+     [
+      239.0,
+      -1231.0
+     ],
+     [
+      239.0,
+      -1215.0
+     ],
+     [
+      223.0,
+      -1207.0
+     ],
+     [
+      223.0,
+      -1175.0
+     ]
+    ]
+   ],
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "cobas_parcero_2006",
+    "ign_mdt05"
+   ],
+   "documento": "docs/historia/castros/alto-do-castro.md",
+   "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
+  },
+  {
+   "id": "parcela_alto_014",
    "tipo": "parcela",
    "castro": "alto_do_castro",
    "estado": "barbecho",
    "hectareas": 0.44,
    "punto": [
-    151.8,
-    -1068.9,
-    254.2
-   ],
-   "area": [
-    [
-     159.0,
-     -943.0
-    ],
-    [
-     151.0,
-     -959.0
-    ],
-    [
-     167.0,
-     -959.0
-    ],
-    [
-     167.0,
-     -991.0
-    ],
-    [
-     127.0,
-     -1007.0
-    ],
-    [
-     111.0,
-     -1047.0
-    ],
-    [
-     119.0,
-     -1047.0
-    ],
-    [
-     119.0,
-     -1031.0
-    ],
-    [
-     167.0,
-     -1015.0
-    ],
-    [
-     183.0,
-     -999.0
-    ],
-    [
-     183.0,
-     -983.0
-    ],
-    [
-     191.0,
-     -983.0
-    ],
-    [
-     191.0,
-     -951.0
-    ]
-   ],
-   "huecos": [
-    [
-     [
-      111.0,
-      -1119.0
-     ],
-     [
-      119.0,
-      -1167.0
-     ],
-     [
-      143.0,
-      -1191.0
-     ],
-     [
-      159.0,
-      -1191.0
-     ],
-     [
-      159.0,
-      -1175.0
-     ],
-     [
-      135.0,
-      -1159.0
-     ],
-     [
-      127.0,
-      -1127.0
-     ]
-    ],
-    [
-     [
-      183.0,
-      -1255.0
-     ],
-     [
-      175.0,
-      -1271.0
-     ],
-     [
-      207.0,
-      -1279.0
-     ]
-    ],
-    [
-     [
-      103.0,
-      -1063.0
-     ],
-     [
-      103.0,
-      -1087.0
-     ],
-     [
-      111.0,
-      -1087.0
-     ],
-     [
-      111.0,
-      -1063.0
-     ]
-    ]
-   ],
-   "certeza": "reconstruccion",
-   "fuentes": [
-    "cobas_parcero_2006",
-    "ign_mdt05"
-   ],
-   "documento": "docs/historia/castros/alto-do-castro.md",
-   "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
-  },
-  {
-   "id": "parcela_alto_010",
-   "tipo": "parcela",
-   "castro": "alto_do_castro",
-   "estado": "campo",
-   "hectareas": 0.44,
-   "punto": [
-    -208.2,
-    -928.4,
-    199.1
+    -185.2,
+    -1090.9,
+    200.0
    ],
    "area": [
     [
      -217.0,
-     -855.0
-    ],
-    [
-     -225.0,
-     -879.0
+     -1023.0
     ],
     [
      -217.0,
-     -879.0
-    ],
-    [
-     -209.0,
-     -903.0
-    ],
-    [
-     -217.0,
-     -903.0
-    ],
-    [
-     -217.0,
-     -927.0
-    ],
-    [
-     -225.0,
-     -927.0
-    ],
-    [
-     -225.0,
      -1031.0
     ],
     [
      -233.0,
-     -1039.0
+     -1031.0
     ],
     [
-     -209.0,
+     -225.0,
+     -1079.0
+    ],
+    [
+     -217.0,
+     -1079.0
+    ],
+    [
+     -217.0,
+     -1095.0
+    ],
+    [
+     -201.0,
+     -1095.0
+    ],
+    [
+     -169.0,
+     -1127.0
+    ],
+    [
+     -169.0,
+     -1159.0
+    ],
+    [
+     -161.0,
+     -1159.0
+    ],
+    [
+     -129.0,
+     -1127.0
+    ],
+    [
+     -129.0,
+     -1111.0
+    ],
+    [
+     -177.0,
+     -1095.0
+    ],
+    [
+     -193.0,
+     -1079.0
+    ],
+    [
+     -201.0,
      -1023.0
-    ],
-    [
-     -209.0,
-     -959.0
-    ],
-    [
-     -193.0,
-     -951.0
-    ],
-    [
-     -193.0,
-     -911.0
-    ],
-    [
-     -185.0,
-     -911.0
-    ],
-    [
-     -185.0,
-     -855.0
     ]
    ],
    "huecos": [],
@@ -5307,10 +5620,112 @@
    "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
   },
   {
-   "id": "parcela_alto_011",
+   "id": "parcela_alto_015",
    "tipo": "parcela",
    "castro": "alto_do_castro",
-   "estado": "campo",
+   "estado": "barbecho",
+   "hectareas": 0.44,
+   "punto": [
+    -76.1,
+    -752.6,
+    211.8
+   ],
+   "area": [
+    [
+     -65.0,
+     -679.0
+    ],
+    [
+     -65.0,
+     -695.0
+    ],
+    [
+     -81.0,
+     -703.0
+    ],
+    [
+     -81.0,
+     -735.0
+    ],
+    [
+     -89.0,
+     -735.0
+    ],
+    [
+     -89.0,
+     -759.0
+    ],
+    [
+     -105.0,
+     -775.0
+    ],
+    [
+     -105.0,
+     -807.0
+    ],
+    [
+     -113.0,
+     -807.0
+    ],
+    [
+     -121.0,
+     -839.0
+    ],
+    [
+     -105.0,
+     -839.0
+    ],
+    [
+     -89.0,
+     -823.0
+    ],
+    [
+     -73.0,
+     -759.0
+    ],
+    [
+     -65.0,
+     -759.0
+    ],
+    [
+     -65.0,
+     -727.0
+    ],
+    [
+     -57.0,
+     -719.0
+    ],
+    [
+     -33.0,
+     -727.0
+    ],
+    [
+     -33.0,
+     -711.0
+    ],
+    [
+     -25.0,
+     -711.0
+    ],
+    [
+     -25.0,
+     -695.0
+    ]
+   ],
+   "huecos": [],
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "cobas_parcero_2006",
+    "ign_mdt05"
+   ],
+   "documento": "docs/historia/castros/alto-do-castro.md",
+   "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
+  },
+  {
+   "id": "parcela_alto_016",
+   "tipo": "parcela",
+   "castro": "alto_do_castro",
+   "estado": "barbecho",
    "hectareas": 0.44,
    "punto": [
     -241.9,
@@ -5424,158 +5839,10 @@
    "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
   },
   {
-   "id": "parcela_alto_012",
+   "id": "parcela_alto_017",
    "tipo": "parcela",
    "castro": "alto_do_castro",
    "estado": "barbecho",
-   "hectareas": 0.43,
-   "punto": [
-    -165.5,
-    -1137.4,
-    198.0
-   ],
-   "area": [
-    [
-     -201.0,
-     -1071.0
-    ],
-    [
-     -217.0,
-     -1095.0
-    ],
-    [
-     -201.0,
-     -1095.0
-    ],
-    [
-     -169.0,
-     -1127.0
-    ],
-    [
-     -177.0,
-     -1191.0
-    ],
-    [
-     -161.0,
-     -1199.0
-    ],
-    [
-     -161.0,
-     -1215.0
-    ],
-    [
-     -145.0,
-     -1231.0
-    ],
-    [
-     -153.0,
-     -1159.0
-    ],
-    [
-     -145.0,
-     -1159.0
-    ],
-    [
-     -129.0,
-     -1111.0
-    ],
-    [
-     -177.0,
-     -1095.0
-    ]
-   ],
-   "huecos": [],
-   "certeza": "reconstruccion",
-   "fuentes": [
-    "cobas_parcero_2006",
-    "ign_mdt05"
-   ],
-   "documento": "docs/historia/castros/alto-do-castro.md",
-   "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
-  },
-  {
-   "id": "parcela_alto_013",
-   "tipo": "parcela",
-   "castro": "alto_do_castro",
-   "estado": "campo",
-   "hectareas": 0.42,
-   "punto": [
-    -110.3,
-    -761.4,
-    208.4
-   ],
-   "area": [
-    [
-     -97.0,
-     -695.0
-    ],
-    [
-     -121.0,
-     -719.0
-    ],
-    [
-     -121.0,
-     -743.0
-    ],
-    [
-     -129.0,
-     -743.0
-    ],
-    [
-     -137.0,
-     -839.0
-    ],
-    [
-     -121.0,
-     -839.0
-    ],
-    [
-     -121.0,
-     -823.0
-    ],
-    [
-     -105.0,
-     -807.0
-    ],
-    [
-     -105.0,
-     -775.0
-    ],
-    [
-     -97.0,
-     -775.0
-    ],
-    [
-     -89.0,
-     -735.0
-    ],
-    [
-     -81.0,
-     -735.0
-    ],
-    [
-     -81.0,
-     -703.0
-    ],
-    [
-     -73.0,
-     -695.0
-    ]
-   ],
-   "huecos": [],
-   "certeza": "reconstruccion",
-   "fuentes": [
-    "cobas_parcero_2006",
-    "ign_mdt05"
-   ],
-   "documento": "docs/historia/castros/alto-do-castro.md",
-   "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
-  },
-  {
-   "id": "parcela_alto_014",
-   "tipo": "parcela",
-   "castro": "alto_do_castro",
-   "estado": "campo",
    "hectareas": 0.42,
    "punto": [
     127.7,
@@ -5695,108 +5962,67 @@
    "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
   },
   {
-   "id": "parcela_alto_015",
+   "id": "parcela_alto_018",
    "tipo": "parcela",
    "castro": "alto_do_castro",
-   "estado": "campo",
-   "hectareas": 0.42,
+   "estado": "barbecho",
+   "hectareas": 0.41,
    "punto": [
-    223.6,
-    -1066.5,
-    259.0
+    -368.2,
+    -808.8,
+    187.2
    ],
    "area": [
     [
-     215.0,
-     -1047.0
+     -369.0,
+     -735.0
     ],
     [
-     215.0,
-     -1103.0
+     -361.0,
+     -767.0
     ],
     [
-     223.0,
-     -1103.0
+     -377.0,
+     -775.0
     ],
     [
-     231.0,
-     -1143.0
+     -401.0,
+     -887.0
     ],
     [
-     247.0,
-     -1143.0
+     -377.0,
+     -887.0
     ],
     [
-     255.0,
-     -1087.0
+     -369.0,
+     -823.0
     ],
     [
-     231.0,
-     -1063.0
+     -353.0,
+     -815.0
     ],
     [
-     231.0,
-     -1047.0
+     -353.0,
+     -799.0
+    ],
+    [
+     -337.0,
+     -783.0
+    ],
+    [
+     -337.0,
+     -751.0
+    ],
+    [
+     -329.0,
+     -751.0
+    ],
+    [
+     -329.0,
+     -743.0
     ]
    ],
-   "huecos": [
-    [
-     [
-      151.0,
-      -871.0
-     ],
-     [
-      167.0,
-      -887.0
-     ],
-     [
-      215.0,
-      -887.0
-     ],
-     [
-      223.0,
-      -895.0
-     ],
-     [
-      207.0,
-      -871.0
-     ]
-    ],
-    [
-     [
-      231.0,
-      -1151.0
-     ],
-     [
-      223.0,
-      -1207.0
-     ],
-     [
-      247.0,
-      -1215.0
-     ],
-     [
-      247.0,
-      -1199.0
-     ],
-     [
-      231.0,
-      -1191.0
-     ],
-     [
-      231.0,
-      -1167.0
-     ],
-     [
-      239.0,
-      -1167.0
-     ],
-     [
-      239.0,
-      -1151.0
-     ]
-    ]
-   ],
+   "huecos": [],
    "certeza": "reconstruccion",
    "fuentes": [
     "cobas_parcero_2006",
@@ -5806,7 +6032,7 @@
    "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
   },
   {
-   "id": "parcela_alto_016",
+   "id": "parcela_alto_019",
    "tipo": "parcela",
    "castro": "alto_do_castro",
    "estado": "campo",
@@ -5907,80 +6133,10 @@
    "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
   },
   {
-   "id": "parcela_alto_017",
+   "id": "parcela_alto_020",
    "tipo": "parcela",
    "castro": "alto_do_castro",
-   "estado": "barbecho",
-   "hectareas": 0.41,
-   "punto": [
-    -368.2,
-    -808.8,
-    187.2
-   ],
-   "area": [
-    [
-     -369.0,
-     -735.0
-    ],
-    [
-     -361.0,
-     -767.0
-    ],
-    [
-     -377.0,
-     -775.0
-    ],
-    [
-     -401.0,
-     -887.0
-    ],
-    [
-     -377.0,
-     -887.0
-    ],
-    [
-     -369.0,
-     -823.0
-    ],
-    [
-     -353.0,
-     -815.0
-    ],
-    [
-     -353.0,
-     -799.0
-    ],
-    [
-     -337.0,
-     -783.0
-    ],
-    [
-     -337.0,
-     -751.0
-    ],
-    [
-     -329.0,
-     -751.0
-    ],
-    [
-     -329.0,
-     -743.0
-    ]
-   ],
-   "huecos": [],
-   "certeza": "reconstruccion",
-   "fuentes": [
-    "cobas_parcero_2006",
-    "ign_mdt05"
-   ],
-   "documento": "docs/historia/castros/alto-do-castro.md",
-   "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
-  },
-  {
-   "id": "parcela_alto_018",
-   "tipo": "parcela",
-   "castro": "alto_do_castro",
-   "estado": "barbecho",
+   "estado": "campo",
    "hectareas": 0.4,
    "punto": [
     -313.4,
@@ -6039,377 +6195,10 @@
    "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
   },
   {
-   "id": "parcela_alto_019",
-   "tipo": "parcela",
-   "castro": "alto_do_castro",
-   "estado": "barbecho",
-   "hectareas": 0.4,
-   "punto": [
-    215.4,
-    -1022.3,
-    256.2
-   ],
-   "area": [
-    [
-     183.0,
-     -887.0
-    ],
-    [
-     199.0,
-     -927.0
-    ],
-    [
-     215.0,
-     -927.0
-    ],
-    [
-     223.0,
-     -943.0
-    ],
-    [
-     247.0,
-     -943.0
-    ],
-    [
-     247.0,
-     -927.0
-    ],
-    [
-     231.0,
-     -919.0
-    ],
-    [
-     231.0,
-     -903.0
-    ],
-    [
-     215.0,
-     -887.0
-    ]
-   ],
-   "huecos": [
-    [
-     [
-      199.0,
-      -1039.0
-     ],
-     [
-      207.0,
-      -1135.0
-     ],
-     [
-      223.0,
-      -1151.0
-     ],
-     [
-      231.0,
-      -1127.0
-     ],
-     [
-      223.0,
-      -1127.0
-     ],
-     [
-      223.0,
-      -1103.0
-     ],
-     [
-      215.0,
-      -1103.0
-     ],
-     [
-      215.0,
-      -1039.0
-     ]
-    ],
-    [
-     [
-      215.0,
-      -1175.0
-     ],
-     [
-      215.0,
-      -1215.0
-     ],
-     [
-      239.0,
-      -1231.0
-     ],
-     [
-      239.0,
-      -1215.0
-     ],
-     [
-      223.0,
-      -1207.0
-     ],
-     [
-      223.0,
-      -1175.0
-     ]
-    ]
-   ],
-   "certeza": "reconstruccion",
-   "fuentes": [
-    "cobas_parcero_2006",
-    "ign_mdt05"
-   ],
-   "documento": "docs/historia/castros/alto-do-castro.md",
-   "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
-  },
-  {
-   "id": "parcela_alto_020",
-   "tipo": "parcela",
-   "castro": "alto_do_castro",
-   "estado": "campo",
-   "hectareas": 0.4,
-   "punto": [
-    79.1,
-    -989.7,
-    234.7
-   ],
-   "area": [
-    [
-     39.0,
-     -871.0
-    ],
-    [
-     47.0,
-     -959.0
-    ],
-    [
-     79.0,
-     -959.0
-    ],
-    [
-     87.0,
-     -975.0
-    ],
-    [
-     103.0,
-     -975.0
-    ],
-    [
-     103.0,
-     -991.0
-    ],
-    [
-     71.0,
-     -1007.0
-    ],
-    [
-     71.0,
-     -1047.0
-    ],
-    [
-     87.0,
-     -1047.0
-    ],
-    [
-     87.0,
-     -1015.0
-    ],
-    [
-     103.0,
-     -1015.0
-    ],
-    [
-     127.0,
-     -991.0
-    ],
-    [
-     127.0,
-     -975.0
-    ],
-    [
-     111.0,
-     -975.0
-    ],
-    [
-     111.0,
-     -967.0
-    ],
-    [
-     95.0,
-     -967.0
-    ],
-    [
-     95.0,
-     -951.0
-    ],
-    [
-     63.0,
-     -943.0
-    ],
-    [
-     55.0,
-     -903.0
-    ],
-    [
-     47.0,
-     -903.0
-    ],
-    [
-     47.0,
-     -871.0
-    ]
-   ],
-   "huecos": [
-    [
-     [
-      87.0,
-      -1135.0
-     ],
-     [
-      87.0,
-      -1167.0
-     ],
-     [
-      111.0,
-      -1175.0
-     ],
-     [
-      95.0,
-      -1159.0
-     ],
-     [
-      95.0,
-      -1135.0
-     ]
-    ]
-   ],
-   "certeza": "reconstruccion",
-   "fuentes": [
-    "cobas_parcero_2006",
-    "ign_mdt05"
-   ],
-   "documento": "docs/historia/castros/alto-do-castro.md",
-   "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
-  },
-  {
    "id": "parcela_alto_021",
    "tipo": "parcela",
    "castro": "alto_do_castro",
    "estado": "barbecho",
-   "hectareas": 0.4,
-   "punto": [
-    -58.3,
-    -1106.7,
-    206.7
-   ],
-   "area": [
-    [
-     -97.0,
-     -1007.0
-    ],
-    [
-     -121.0,
-     -1031.0
-    ],
-    [
-     -121.0,
-     -1047.0
-    ],
-    [
-     -105.0,
-     -1063.0
-    ],
-    [
-     -49.0,
-     -1071.0
-    ],
-    [
-     -49.0,
-     -1055.0
-    ],
-    [
-     -73.0,
-     -1055.0
-    ],
-    [
-     -89.0,
-     -1039.0
-    ],
-    [
-     -81.0,
-     -1007.0
-    ]
-   ],
-   "huecos": [
-    [
-     [
-      -41.0,
-      -1159.0
-     ],
-     [
-      -49.0,
-      -1183.0
-     ],
-     [
-      -41.0,
-      -1183.0
-     ],
-     [
-      -33.0,
-      -1255.0
-     ],
-     [
-      -25.0,
-      -1255.0
-     ],
-     [
-      -17.0,
-      -1199.0
-     ],
-     [
-      -25.0,
-      -1199.0
-     ],
-     [
-      -25.0,
-      -1167.0
-     ]
-    ],
-    [
-     [
-      -25.0,
-      -1055.0
-     ],
-     [
-      -25.0,
-      -1063.0
-     ],
-     [
-      -9.0,
-      -1063.0
-     ],
-     [
-      -9.0,
-      -1095.0
-     ],
-     [
-      -1.0,
-      -1095.0
-     ],
-     [
-      -1.0,
-      -1055.0
-     ]
-    ]
-   ],
-   "certeza": "reconstruccion",
-   "fuentes": [
-    "cobas_parcero_2006",
-    "ign_mdt05"
-   ],
-   "documento": "docs/historia/castros/alto-do-castro.md",
-   "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
-  },
-  {
-   "id": "parcela_alto_022",
-   "tipo": "parcela",
-   "castro": "alto_do_castro",
-   "estado": "campo",
    "hectareas": 0.4,
    "punto": [
     -294.8,
@@ -6476,148 +6265,7 @@
    "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
   },
   {
-   "id": "parcela_alto_023",
-   "tipo": "parcela",
-   "castro": "alto_do_castro",
-   "estado": "barbecho",
-   "hectareas": 0.39,
-   "punto": [
-    188.2,
-    -1098.0,
-    256.6
-   ],
-   "area": [
-    [
-     159.0,
-     -1127.0
-    ],
-    [
-     159.0,
-     -1151.0
-    ],
-    [
-     175.0,
-     -1159.0
-    ],
-    [
-     175.0,
-     -1183.0
-    ],
-    [
-     191.0,
-     -1191.0
-    ],
-    [
-     191.0,
-     -1143.0
-    ]
-   ],
-   "huecos": [
-    [
-     [
-      175.0,
-      -1199.0
-     ],
-     [
-      167.0,
-      -1231.0
-     ],
-     [
-      183.0,
-      -1231.0
-     ],
-     [
-      183.0,
-      -1239.0
-     ],
-     [
-      215.0,
-      -1247.0
-     ],
-     [
-      215.0,
-      -1263.0
-     ],
-     [
-      231.0,
-      -1263.0
-     ],
-     [
-      223.0,
-      -1239.0
-     ],
-     [
-      183.0,
-      -1231.0
-     ],
-     [
-      183.0,
-      -1199.0
-     ]
-    ],
-    [
-     [
-      167.0,
-      -919.0
-     ],
-     [
-      175.0,
-      -935.0
-     ],
-     [
-      199.0,
-      -935.0
-     ],
-     [
-      207.0,
-      -959.0
-     ],
-     [
-      223.0,
-      -951.0
-     ],
-     [
-      215.0,
-      -927.0
-     ]
-    ],
-    [
-     [
-      183.0,
-      -1015.0
-     ],
-     [
-      183.0,
-      -1023.0
-     ],
-     [
-      159.0,
-      -1031.0
-     ],
-     [
-      159.0,
-      -1047.0
-     ],
-     [
-      191.0,
-      -1039.0
-     ],
-     [
-      199.0,
-      -1015.0
-     ]
-    ]
-   ],
-   "certeza": "reconstruccion",
-   "fuentes": [
-    "cobas_parcero_2006",
-    "ign_mdt05"
-   ],
-   "documento": "docs/historia/castros/alto-do-castro.md",
-   "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
-  },
-  {
-   "id": "parcela_alto_024",
+   "id": "parcela_alto_022",
    "tipo": "parcela",
    "castro": "alto_do_castro",
    "estado": "campo",
@@ -6675,177 +6323,7 @@
    "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
   },
   {
-   "id": "parcela_alto_025",
-   "tipo": "parcela",
-   "castro": "alto_do_castro",
-   "estado": "barbecho",
-   "hectareas": 0.38,
-   "punto": [
-    -228.7,
-    -661.4,
-    193.5
-   ],
-   "area": [
-    [
-     -145.0,
-     -639.0
-    ],
-    [
-     -153.0,
-     -655.0
-    ],
-    [
-     -201.0,
-     -663.0
-    ],
-    [
-     -217.0,
-     -703.0
-    ],
-    [
-     -185.0,
-     -703.0
-    ],
-    [
-     -185.0,
-     -687.0
-    ],
-    [
-     -169.0,
-     -671.0
-    ],
-    [
-     -129.0,
-     -671.0
-    ],
-    [
-     -113.0,
-     -647.0
-    ]
-   ],
-   "huecos": [
-    [
-     [
-      -361.0,
-      -623.0
-     ],
-     [
-      -369.0,
-      -647.0
-     ],
-     [
-      -313.0,
-      -671.0
-     ],
-     [
-      -313.0,
-      -647.0
-     ],
-     [
-      -321.0,
-      -639.0
-     ],
-     [
-      -345.0,
-      -647.0
-     ],
-     [
-      -337.0,
-      -631.0
-     ]
-    ]
-   ],
-   "certeza": "reconstruccion",
-   "fuentes": [
-    "cobas_parcero_2006",
-    "ign_mdt05"
-   ],
-   "documento": "docs/historia/castros/alto-do-castro.md",
-   "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
-  },
-  {
-   "id": "parcela_alto_026",
-   "tipo": "parcela",
-   "castro": "alto_do_castro",
-   "estado": "campo",
-   "hectareas": 0.38,
-   "punto": [
-    -75.1,
-    -1191.5,
-    210.9
-   ],
-   "area": [
-    [
-     -113.0,
-     -1175.0
-    ],
-    [
-     -113.0,
-     -1207.0
-    ],
-    [
-     -97.0,
-     -1223.0
-    ],
-    [
-     -89.0,
-     -1279.0
-    ],
-    [
-     -81.0,
-     -1279.0
-    ],
-    [
-     -73.0,
-     -1247.0
-    ],
-    [
-     -57.0,
-     -1239.0
-    ],
-    [
-     -57.0,
-     -1215.0
-    ]
-   ],
-   "huecos": [
-    [
-     [
-      -41.0,
-      -1087.0
-     ],
-     [
-      -81.0,
-      -1143.0
-     ],
-     [
-      -41.0,
-      -1135.0
-     ],
-     [
-      -41.0,
-      -1119.0
-     ],
-     [
-      -33.0,
-      -1119.0
-     ],
-     [
-      -33.0,
-      -1087.0
-     ]
-    ]
-   ],
-   "certeza": "reconstruccion",
-   "fuentes": [
-    "cobas_parcero_2006",
-    "ign_mdt05"
-   ],
-   "documento": "docs/historia/castros/alto-do-castro.md",
-   "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
-  },
-  {
-   "id": "parcela_alto_027",
+   "id": "parcela_alto_023",
    "tipo": "parcela",
    "castro": "alto_do_castro",
    "estado": "barbecho",
@@ -6943,10 +6421,169 @@
    "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
   },
   {
-   "id": "parcela_alto_028",
+   "id": "parcela_alto_024",
    "tipo": "parcela",
    "castro": "alto_do_castro",
-   "estado": "campo",
+   "estado": "barbecho",
+   "hectareas": 0.37,
+   "punto": [
+    -23.2,
+    -1237.8,
+    214.0
+   ],
+   "area": [
+    [
+     -41.0,
+     -1159.0
+    ],
+    [
+     -49.0,
+     -1183.0
+    ],
+    [
+     -41.0,
+     -1183.0
+    ],
+    [
+     -41.0,
+     -1207.0
+    ],
+    [
+     -33.0,
+     -1207.0
+    ],
+    [
+     -33.0,
+     -1335.0
+    ],
+    [
+     -1.0,
+     -1335.0
+    ],
+    [
+     -1.0,
+     -1319.0
+    ],
+    [
+     -17.0,
+     -1311.0
+    ],
+    [
+     -9.0,
+     -1223.0
+    ],
+    [
+     -17.0,
+     -1223.0
+    ],
+    [
+     -17.0,
+     -1199.0
+    ],
+    [
+     -25.0,
+     -1199.0
+    ],
+    [
+     -25.0,
+     -1167.0
+    ]
+   ],
+   "huecos": [
+    [
+     [
+      -9.0,
+      -1055.0
+     ],
+     [
+      -9.0,
+      -1095.0
+     ],
+     [
+      -1.0,
+      -1095.0
+     ],
+     [
+      -1.0,
+      -1055.0
+     ]
+    ]
+   ],
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "cobas_parcero_2006",
+    "ign_mdt05"
+   ],
+   "documento": "docs/historia/castros/alto-do-castro.md",
+   "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
+  },
+  {
+   "id": "parcela_alto_025",
+   "tipo": "parcela",
+   "castro": "alto_do_castro",
+   "estado": "barbecho",
+   "hectareas": 0.36,
+   "punto": [
+    -209.9,
+    -786.7,
+    199.3
+   ],
+   "area": [
+    [
+     -225.0,
+     -719.0
+    ],
+    [
+     -225.0,
+     -847.0
+    ],
+    [
+     -217.0,
+     -847.0
+    ],
+    [
+     -217.0,
+     -839.0
+    ],
+    [
+     -185.0,
+     -839.0
+    ],
+    [
+     -185.0,
+     -815.0
+    ],
+    [
+     -193.0,
+     -815.0
+    ],
+    [
+     -193.0,
+     -783.0
+    ],
+    [
+     -201.0,
+     -783.0
+    ],
+    [
+     -201.0,
+     -719.0
+    ]
+   ],
+   "huecos": [],
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "cobas_parcero_2006",
+    "ign_mdt05"
+   ],
+   "documento": "docs/historia/castros/alto-do-castro.md",
+   "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
+  },
+  {
+   "id": "parcela_alto_026",
+   "tipo": "parcela",
+   "castro": "alto_do_castro",
+   "estado": "barbecho",
    "hectareas": 0.36,
    "punto": [
     -428.1,
@@ -7024,104 +6661,224 @@
    "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
   },
   {
-   "id": "parcela_alto_029",
+   "id": "parcela_alto_027",
    "tipo": "parcela",
    "castro": "alto_do_castro",
    "estado": "barbecho",
-   "hectareas": 0.36,
+   "hectareas": 0.35,
    "punto": [
-    -60.6,
-    -764.6,
-    214.1
+    -79.3,
+    -1155.1,
+    210.9
    ],
    "area": [
     [
-     -49.0,
-     -687.0
+     -65.0,
+     -1087.0
     ],
     [
      -57.0,
-     -727.0
-    ],
-    [
-     -65.0,
-     -727.0
-    ],
-    [
-     -65.0,
-     -759.0
+     -1119.0
     ],
     [
      -73.0,
-     -759.0
+     -1119.0
+    ],
+    [
+     -89.0,
+     -1143.0
+    ],
+    [
+     -121.0,
+     -1151.0
+    ],
+    [
+     -121.0,
+     -1191.0
+    ],
+    [
+     -113.0,
+     -1191.0
+    ],
+    [
+     -97.0,
+     -1239.0
+    ],
+    [
+     -89.0,
+     -1239.0
     ],
     [
      -73.0,
-     -783.0
-    ],
-    [
-     -81.0,
-     -783.0
-    ],
-    [
-     -81.0,
-     -807.0
+     -1199.0
     ],
     [
      -89.0,
-     -807.0
-    ],
-    [
-     -89.0,
-     -823.0
+     -1199.0
     ],
     [
      -105.0,
-     -839.0
+     -1183.0
+    ],
+    [
+     -105.0,
+     -1151.0
+    ],
+    [
+     -41.0,
+     -1135.0
+    ],
+    [
+     -41.0,
+     -1119.0
+    ],
+    [
+     -33.0,
+     -1119.0
+    ],
+    [
+     -33.0,
+     -1087.0
+    ]
+   ],
+   "huecos": [],
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "cobas_parcero_2006",
+    "ign_mdt05"
+   ],
+   "documento": "docs/historia/castros/alto-do-castro.md",
+   "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
+  },
+  {
+   "id": "parcela_alto_028",
+   "tipo": "parcela",
+   "castro": "alto_do_castro",
+   "estado": "campo",
+   "hectareas": 0.35,
+   "punto": [
+    -70.6,
+    -986.0,
+    217.6
+   ],
+   "area": [
+    [
+     -89.0,
+     -903.0
+    ],
+    [
+     -89.0,
+     -935.0
     ],
     [
      -81.0,
-     -839.0
+     -935.0
     ],
     [
-     -65.0,
-     -823.0
+     -81.0,
+     -1015.0
     ],
     [
-     -65.0,
-     -807.0
+     -89.0,
+     -1015.0
     ],
     [
-     -57.0,
-     -807.0
+     -89.0,
+     -1039.0
     ],
     [
-     -57.0,
-     -783.0
-    ],
-    [
-     -49.0,
-     -783.0
-    ],
-    [
-     -49.0,
-     -759.0
+     -73.0,
+     -1055.0
     ],
     [
      -41.0,
-     -759.0
+     -1055.0
     ],
     [
      -41.0,
-     -727.0
+     -1039.0
     ],
     [
-     -25.0,
-     -711.0
+     -57.0,
+     -1039.0
     ],
     [
-     -25.0,
-     -695.0
+     -57.0,
+     -1023.0
+    ],
+    [
+     -65.0,
+     -1023.0
+    ],
+    [
+     -57.0,
+     -927.0
+    ]
+   ],
+   "huecos": [],
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "cobas_parcero_2006",
+    "ign_mdt05"
+   ],
+   "documento": "docs/historia/castros/alto-do-castro.md",
+   "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
+  },
+  {
+   "id": "parcela_alto_029",
+   "tipo": "parcela",
+   "castro": "alto_do_castro",
+   "estado": "campo",
+   "hectareas": 0.35,
+   "punto": [
+    -71.2,
+    -1264.2,
+    208.2
+   ],
+   "area": [
+    [
+     -81.0,
+     -1207.0
+    ],
+    [
+     -81.0,
+     -1223.0
+    ],
+    [
+     -97.0,
+     -1239.0
+    ],
+    [
+     -89.0,
+     -1247.0
+    ],
+    [
+     -89.0,
+     -1295.0
+    ],
+    [
+     -81.0,
+     -1295.0
+    ],
+    [
+     -81.0,
+     -1319.0
+    ],
+    [
+     -57.0,
+     -1327.0
+    ],
+    [
+     -49.0,
+     -1255.0
+    ],
+    [
+     -57.0,
+     -1255.0
+    ],
+    [
+     -57.0,
+     -1215.0
     ]
    ],
    "huecos": [],
@@ -7137,108 +6894,105 @@
    "id": "parcela_alto_030",
    "tipo": "parcela",
    "castro": "alto_do_castro",
-   "estado": "campo",
-   "hectareas": 0.36,
+   "estado": "barbecho",
+   "hectareas": 0.35,
    "punto": [
-    -83.6,
-    -762.4,
-    211.3
+    179.1,
+    -1059.9,
+    254.3
    ],
    "area": [
     [
-     -65.0,
-     -679.0
+     151.0,
+     -1055.0
     ],
     [
-     -65.0,
-     -695.0
+     143.0,
+     -1103.0
     ],
     [
-     -81.0,
-     -703.0
+     167.0,
+     -1095.0
     ],
     [
-     -81.0,
-     -735.0
+     183.0,
+     -1119.0
     ],
     [
-     -89.0,
-     -735.0
+     207.0,
+     -1127.0
     ],
     [
-     -89.0,
-     -759.0
+     207.0,
+     -1087.0
     ],
     [
-     -105.0,
-     -775.0
+     199.0,
+     -1095.0
     ],
     [
-     -105.0,
-     -807.0
+     175.0,
+     -1087.0
     ],
     [
-     -113.0,
-     -807.0
+     175.0,
+     -1079.0
     ],
     [
-     -121.0,
-     -839.0
+     199.0,
+     -1079.0
     ],
     [
-     -105.0,
-     -839.0
+     199.0,
+     -1055.0
     ],
     [
-     -89.0,
-     -823.0
+     191.0,
+     -1063.0
     ],
     [
-     -89.0,
-     -807.0
-    ],
-    [
-     -81.0,
-     -807.0
-    ],
-    [
-     -81.0,
-     -783.0
-    ],
-    [
-     -73.0,
-     -783.0
-    ],
-    [
-     -73.0,
-     -759.0
-    ],
-    [
-     -65.0,
-     -759.0
-    ],
-    [
-     -65.0,
-     -727.0
-    ],
-    [
-     -57.0,
-     -727.0
-    ],
-    [
-     -57.0,
-     -703.0
-    ],
-    [
-     -49.0,
-     -703.0
-    ],
-    [
-     -49.0,
-     -687.0
+     159.0,
+     -1063.0
     ]
    ],
-   "huecos": [],
+   "huecos": [
+    [
+     [
+      151.0,
+      -879.0
+     ],
+     [
+      159.0,
+      -911.0
+     ],
+     [
+      183.0,
+      -903.0
+     ],
+     [
+      183.0,
+      -887.0
+     ]
+    ],
+    [
+     [
+      207.0,
+      -1167.0
+     ],
+     [
+      207.0,
+      -1215.0
+     ],
+     [
+      215.0,
+      -1215.0
+     ],
+     [
+      215.0,
+      -1167.0
+     ]
+    ]
+   ],
    "certeza": "reconstruccion",
    "fuentes": [
     "cobas_parcero_2006",
@@ -7252,6 +7006,181 @@
    "tipo": "parcela",
    "castro": "alto_do_castro",
    "estado": "barbecho",
+   "hectareas": 0.35,
+   "punto": [
+    171.1,
+    -1087.9,
+    256.5
+   ],
+   "area": [
+    [
+     127.0,
+     -1127.0
+    ],
+    [
+     135.0,
+     -1159.0
+    ],
+    [
+     167.0,
+     -1191.0
+    ],
+    [
+     175.0,
+     -1159.0
+    ],
+    [
+     143.0,
+     -1127.0
+    ]
+   ],
+   "huecos": [
+    [
+     [
+      159.0,
+      -927.0
+     ],
+     [
+      167.0,
+      -943.0
+     ],
+     [
+      191.0,
+      -951.0
+     ],
+     [
+      191.0,
+      -975.0
+     ],
+     [
+      199.0,
+      -975.0
+     ],
+     [
+      207.0,
+      -943.0
+     ]
+    ],
+    [
+     [
+      175.0,
+      -999.0
+     ],
+     [
+      167.0,
+      -1015.0
+     ],
+     [
+      143.0,
+      -1023.0
+     ],
+     [
+      143.0,
+      -1039.0
+     ],
+     [
+      183.0,
+      -1023.0
+     ],
+     [
+      183.0,
+      -999.0
+     ]
+    ],
+    [
+     [
+      199.0,
+      -1247.0
+     ],
+     [
+      191.0,
+      -1263.0
+     ],
+     [
+      215.0,
+      -1271.0
+     ],
+     [
+      215.0,
+      -1247.0
+     ]
+    ]
+   ],
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "cobas_parcero_2006",
+    "ign_mdt05"
+   ],
+   "documento": "docs/historia/castros/alto-do-castro.md",
+   "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
+  },
+  {
+   "id": "parcela_alto_032",
+   "tipo": "parcela",
+   "castro": "alto_do_castro",
+   "estado": "campo",
+   "hectareas": 0.34,
+   "punto": [
+    -45.6,
+    -1260.2,
+    210.6
+   ],
+   "area": [
+    [
+     -57.0,
+     -1183.0
+    ],
+    [
+     -57.0,
+     -1199.0
+    ],
+    [
+     -65.0,
+     -1199.0
+    ],
+    [
+     -57.0,
+     -1255.0
+    ],
+    [
+     -49.0,
+     -1255.0
+    ],
+    [
+     -57.0,
+     -1335.0
+    ],
+    [
+     -33.0,
+     -1335.0
+    ],
+    [
+     -33.0,
+     -1207.0
+    ],
+    [
+     -41.0,
+     -1207.0
+    ],
+    [
+     -41.0,
+     -1183.0
+    ]
+   ],
+   "huecos": [],
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "cobas_parcero_2006",
+    "ign_mdt05"
+   ],
+   "documento": "docs/historia/castros/alto-do-castro.md",
+   "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
+  },
+  {
+   "id": "parcela_alto_033",
+   "tipo": "parcela",
+   "castro": "alto_do_castro",
+   "estado": "campo",
    "hectareas": 0.34,
    "punto": [
     -351.6,
@@ -7318,10 +7247,10 @@
    "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
   },
   {
-   "id": "parcela_alto_032",
+   "id": "parcela_alto_034",
    "tipo": "parcela",
    "castro": "alto_do_castro",
-   "estado": "barbecho",
+   "estado": "campo",
    "hectareas": 0.33,
    "punto": [
     -346.1,
@@ -7439,7 +7368,7 @@
    "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
   },
   {
-   "id": "parcela_alto_033",
+   "id": "parcela_alto_035",
    "tipo": "parcela",
    "castro": "alto_do_castro",
    "estado": "campo",
@@ -7580,10 +7509,10 @@
    "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
   },
   {
-   "id": "parcela_alto_034",
+   "id": "parcela_alto_036",
    "tipo": "parcela",
    "castro": "alto_do_castro",
-   "estado": "barbecho",
+   "estado": "campo",
    "hectareas": 0.33,
    "punto": [
     -199.8,
@@ -7650,254 +7579,107 @@
    "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
   },
   {
-   "id": "parcela_alto_035",
-   "tipo": "parcela",
-   "castro": "alto_do_castro",
-   "estado": "barbecho",
-   "hectareas": 0.32,
-   "punto": [
-    -132.5,
-    -1154.0,
-    204.4
-   ],
-   "area": [
-    [
-     -161.0,
-     -1087.0
-    ],
-    [
-     -161.0,
-     -1103.0
-    ],
-    [
-     -129.0,
-     -1111.0
-    ],
-    [
-     -137.0,
-     -1143.0
-    ],
-    [
-     -97.0,
-     -1119.0
-    ],
-    [
-     -105.0,
-     -1095.0
-    ]
-   ],
-   "huecos": [
-    [
-     [
-      -153.0,
-      -1159.0
-     ],
-     [
-      -145.0,
-      -1247.0
-     ],
-     [
-      -129.0,
-      -1263.0
-     ],
-     [
-      -129.0,
-      -1199.0
-     ],
-     [
-      -137.0,
-      -1199.0
-     ],
-     [
-      -137.0,
-      -1175.0
-     ]
-    ]
-   ],
-   "certeza": "reconstruccion",
-   "fuentes": [
-    "cobas_parcero_2006",
-    "ign_mdt05"
-   ],
-   "documento": "docs/historia/castros/alto-do-castro.md",
-   "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
-  },
-  {
-   "id": "parcela_alto_036",
-   "tipo": "parcela",
-   "castro": "alto_do_castro",
-   "estado": "barbecho",
-   "hectareas": 0.32,
-   "punto": [
-    3.2,
-    -1277.6,
-    218.2
-   ],
-   "area": [
-    [
-     7.0,
-     -1207.0
-    ],
-    [
-     -1.0,
-     -1239.0
-    ],
-    [
-     -17.0,
-     -1255.0
-    ],
-    [
-     -17.0,
-     -1311.0
-    ],
-    [
-     -1.0,
-     -1319.0
-    ],
-    [
-     -1.0,
-     -1335.0
-    ],
-    [
-     31.0,
-     -1335.0
-    ],
-    [
-     15.0,
-     -1295.0
-    ],
-    [
-     7.0,
-     -1295.0
-    ],
-    [
-     7.0,
-     -1263.0
-    ],
-    [
-     15.0,
-     -1263.0
-    ],
-    [
-     15.0,
-     -1239.0
-    ],
-    [
-     23.0,
-     -1239.0
-    ],
-    [
-     23.0,
-     -1223.0
-    ]
-   ],
-   "huecos": [],
-   "certeza": "reconstruccion",
-   "fuentes": [
-    "cobas_parcero_2006",
-    "ign_mdt05"
-   ],
-   "documento": "docs/historia/castros/alto-do-castro.md",
-   "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
-  },
-  {
    "id": "parcela_alto_037",
    "tipo": "parcela",
    "castro": "alto_do_castro",
    "estado": "campo",
-   "hectareas": 0.32,
+   "hectareas": 0.33,
    "punto": [
-    173.7,
-    -1088.3,
-    256.6
+    117.5,
+    -1037.7,
+    245.6
    ],
    "area": [
     [
-     135.0,
-     -1127.0
+     143.0,
+     -999.0
     ],
     [
-     135.0,
-     -1159.0
+     143.0,
+     -1007.0
     ],
     [
-     167.0,
-     -1191.0
+     103.0,
+     -1023.0
     ],
     [
-     175.0,
-     -1159.0
+     103.0,
+     -1063.0
+    ],
+    [
+     95.0,
+     -1063.0
+    ],
+    [
+     103.0,
+     -1087.0
+    ],
+    [
+     111.0,
+     -1087.0
+    ],
+    [
+     119.0,
+     -1031.0
+    ],
+    [
+     159.0,
+     -1015.0
+    ],
+    [
+     159.0,
+     -999.0
     ]
    ],
    "huecos": [
     [
      [
-      159.0,
-      -927.0
+      111.0,
+      -1119.0
      ],
      [
-      167.0,
-      -943.0
+      111.0,
+      -1151.0
      ],
      [
-      191.0,
-      -951.0
+      135.0,
+      -1175.0
      ],
      [
-      191.0,
-      -975.0
-     ],
-     [
-      199.0,
-      -975.0
-     ],
-     [
-      207.0,
-      -943.0
+      135.0,
+      -1143.0
      ]
     ],
     [
      [
-      175.0,
-      -999.0
+      71.0,
+      -887.0
      ],
      [
-      167.0,
-      -1015.0
+      87.0,
+      -935.0
      ],
      [
-      151.0,
-      -1015.0
+      103.0,
+      -943.0
      ],
      [
-      151.0,
-      -1031.0
-     ],
-     [
-      183.0,
-      -1023.0
-     ],
-     [
-      183.0,
-      -999.0
+      87.0,
+      -895.0
      ]
     ],
     [
      [
-      199.0,
-      -1247.0
+      111.0,
+      -943.0
      ],
      [
-      191.0,
-      -1263.0
+      127.0,
+      -959.0
      ],
      [
-      215.0,
-      -1271.0
-     ],
-     [
-      215.0,
-      -1247.0
+      127.0,
+      -943.0
      ]
     ]
    ],
@@ -7913,53 +7695,65 @@
    "id": "parcela_alto_038",
    "tipo": "parcela",
    "castro": "alto_do_castro",
-   "estado": "barbecho",
+   "estado": "campo",
    "hectareas": 0.31,
    "punto": [
-    -44.7,
-    -1265.2,
-    210.7
+    -149.5,
+    -1044.1,
+    207.0
    ],
    "area": [
     [
-     -49.0,
-     -1183.0
+     -161.0,
+     -975.0
     ],
     [
-     -49.0,
-     -1199.0
+     -161.0,
+     -983.0
     ],
     [
-     -57.0,
-     -1199.0
+     -177.0,
+     -983.0
     ],
     [
-     -57.0,
-     -1255.0
+     -177.0,
+     -1055.0
     ],
     [
-     -49.0,
-     -1255.0
+     -145.0,
+     -1087.0
     ],
     [
-     -57.0,
-     -1335.0
+     -105.0,
+     -1095.0
     ],
     [
-     -33.0,
-     -1335.0
+     -89.0,
+     -1111.0
     ],
     [
-     -33.0,
-     -1207.0
+     -81.0,
+     -1095.0
     ],
     [
-     -41.0,
-     -1207.0
+     -121.0,
+     -1087.0
     ],
     [
-     -41.0,
-     -1183.0
+     -145.0,
+     -1063.0
+    ],
+    [
+     -145.0,
+     -1047.0
+    ],
+    [
+     -153.0,
+     -1047.0
+    ],
+    [
+     -153.0,
+     -975.0
     ]
    ],
    "huecos": [],
@@ -7978,45 +7772,72 @@
    "estado": "barbecho",
    "hectareas": 0.31,
    "punto": [
-    -148.0,
-    -791.4,
-    205.6
+    -88.8,
+    -1031.2,
+    216.0
    ],
    "area": [
     [
-     -161.0,
-     -735.0
+     -97.0,
+     -975.0
     ],
     [
-     -169.0,
-     -799.0
+     -105.0,
+     -1007.0
     ],
     [
-     -161.0,
-     -799.0
+     -121.0,
+     -1023.0
     ],
     [
-     -161.0,
-     -855.0
+     -121.0,
+     -1047.0
     ],
     [
-     -153.0,
-     -855.0
+     -105.0,
+     -1063.0
     ],
     [
-     -153.0,
-     -847.0
+     -49.0,
+     -1071.0
     ],
     [
-     -137.0,
-     -847.0
+     -49.0,
+     -1055.0
     ],
     [
-     -129.0,
-     -743.0
+     -73.0,
+     -1055.0
+    ],
+    [
+     -89.0,
+     -1039.0
+    ],
+    [
+     -81.0,
+     -975.0
     ]
    ],
-   "huecos": [],
+   "huecos": [
+    [
+     [
+      -25.0,
+      -1055.0
+     ],
+     [
+      -25.0,
+      -1063.0
+     ],
+     [
+      -9.0,
+      -1063.0
+     ],
+     [
+      -9.0,
+      -1055.0
+     ]
+    ]
+   ],
    "certeza": "reconstruccion",
    "fuentes": [
     "cobas_parcero_2006",
@@ -8032,98 +7853,57 @@
    "estado": "campo",
    "hectareas": 0.31,
    "punto": [
-    -53.0,
-    -1155.2,
-    211.1
+    -203.7,
+    -882.5,
+    198.9
    ],
    "area": [
     [
-     -41.0,
-     -1119.0
+     -217.0,
+     -839.0
     ],
     [
-     -41.0,
-     -1135.0
+     -225.0,
+     -847.0
     ],
     [
-     -65.0,
-     -1135.0
+     -225.0,
+     -879.0
     ],
     [
-     -65.0,
-     -1151.0
+     -217.0,
+     -879.0
     ],
     [
-     -97.0,
-     -1175.0
+     -209.0,
+     -903.0
     ],
     [
-     -97.0,
-     -1191.0
+     -217.0,
+     -903.0
     ],
     [
-     -73.0,
-     -1199.0
+     -225.0,
+     -935.0
     ],
     [
-     -65.0,
-     -1215.0
+     -201.0,
+     -935.0
     ],
     [
-     -57.0,
-     -1215.0
+     -193.0,
+     -911.0
     ],
     [
-     -49.0,
-     -1175.0
+     -185.0,
+     -911.0
     ],
     [
-     -33.0,
-     -1159.0
-    ],
-    [
-     -33.0,
-     -1119.0
+     -185.0,
+     -839.0
     ]
    ],
-   "huecos": [
-    [
-     [
-      -17.0,
-      -1071.0
-     ],
-     [
-      -33.0,
-      -1111.0
-     ],
-     [
-      -9.0,
-      -1103.0
-     ],
-     [
-      -9.0,
-      -1071.0
-     ]
-    ],
-    [
-     [
-      -81.0,
-      -1167.0
-     ],
-     [
-      -57.0,
-      -1167.0
-     ],
-     [
-      -57.0,
-      -1183.0
-     ],
-     [
-      -81.0,
-      -1183.0
-     ]
-    ]
-   ],
+   "huecos": [],
    "certeza": "reconstruccion",
    "fuentes": [
     "cobas_parcero_2006",
@@ -8136,67 +7916,64 @@
    "id": "parcela_alto_041",
    "tipo": "parcela",
    "castro": "alto_do_castro",
-   "estado": "barbecho",
-   "hectareas": 0.31,
+   "estado": "campo",
+   "hectareas": 0.3,
    "punto": [
-    -217.5,
-    -751.3,
-    199.0
+    -99.5,
+    -729.6,
+    208.3
    ],
    "area": [
     [
-     -217.0,
-     -703.0
+     -81.0,
+     -671.0
     ],
     [
-     -217.0,
+     -81.0,
+     -687.0
+    ],
+    [
+     -121.0,
      -719.0
     ],
     [
-     -225.0,
-     -719.0
+     -121.0,
+     -743.0
     ],
     [
-     -225.0,
-     -807.0
+     -129.0,
+     -743.0
     ],
     [
-     -193.0,
-     -815.0
+     -121.0,
+     -775.0
     ],
     [
-     -201.0,
-     -727.0
+     -97.0,
+     -775.0
     ],
     [
-     -193.0,
-     -727.0
+     -97.0,
+     -759.0
     ],
     [
-     -185.0,
+     -89.0,
+     -759.0
+    ],
+    [
+     -81.0,
      -703.0
-    ]
-   ],
-   "huecos": [
+    ],
     [
-     [
-      -337.0,
-      -663.0
-     ],
-     [
-      -337.0,
-      -671.0
-     ],
-     [
-      -321.0,
-      -671.0
-     ],
-     [
-      -321.0,
-      -663.0
-     ]
+     -65.0,
+     -695.0
+    ],
+    [
+     -65.0,
+     -679.0
     ]
    ],
+   "huecos": [],
    "certeza": "reconstruccion",
    "fuentes": [
     "cobas_parcero_2006",
@@ -8209,57 +7986,49 @@
    "id": "parcela_alto_042",
    "tipo": "parcela",
    "castro": "alto_do_castro",
-   "estado": "barbecho",
-   "hectareas": 0.31,
+   "estado": "campo",
+   "hectareas": 0.29,
    "punto": [
-    -115.7,
-    -704.2,
-    205.8
+    -440.3,
+    -924.6,
+    184.8
    ],
    "area": [
     [
-     -97.0,
-     -663.0
+     -465.0,
+     -895.0
     ],
     [
-     -121.0,
-     -695.0
+     -465.0,
+     -935.0
     ],
     [
-     -137.0,
-     -695.0
+     -457.0,
+     -935.0
     ],
     [
-     -161.0,
-     -719.0
+     -457.0,
+     -975.0
     ],
     [
-     -153.0,
-     -743.0
+     -449.0,
+     -975.0
     ],
     [
-     -121.0,
-     -743.0
+     -433.0,
+     -959.0
     ],
     [
-     -121.0,
-     -719.0
+     -433.0,
+     -943.0
     ],
     [
-     -97.0,
-     -695.0
+     -417.0,
+     -935.0
     ],
     [
-     -65.0,
-     -695.0
-    ],
-    [
-     -65.0,
-     -679.0
-    ],
-    [
-     -81.0,
-     -663.0
+     -409.0,
+     -895.0
     ]
    ],
    "huecos": [],
@@ -8273,96 +8042,6 @@
   },
   {
    "id": "parcela_alto_043",
-   "tipo": "parcela",
-   "castro": "alto_do_castro",
-   "estado": "campo",
-   "hectareas": 0.3,
-   "punto": [
-    15.4,
-    -1221.4,
-    218.4
-   ],
-   "area": [
-    [
-     -1.0,
-     -1135.0
-    ],
-    [
-     -9.0,
-     -1143.0
-    ],
-    [
-     -9.0,
-     -1191.0
-    ],
-    [
-     23.0,
-     -1223.0
-    ],
-    [
-     15.0,
-     -1263.0
-    ],
-    [
-     7.0,
-     -1263.0
-    ],
-    [
-     7.0,
-     -1295.0
-    ],
-    [
-     23.0,
-     -1303.0
-    ],
-    [
-     23.0,
-     -1279.0
-    ],
-    [
-     31.0,
-     -1279.0
-    ],
-    [
-     31.0,
-     -1255.0
-    ],
-    [
-     39.0,
-     -1255.0
-    ],
-    [
-     39.0,
-     -1215.0
-    ],
-    [
-     31.0,
-     -1215.0
-    ],
-    [
-     31.0,
-     -1199.0
-    ],
-    [
-     15.0,
-     -1199.0
-    ],
-    [
-     7.0,
-     -1135.0
-    ]
-   ],
-   "huecos": [],
-   "certeza": "reconstruccion",
-   "fuentes": [
-    "cobas_parcero_2006",
-    "ign_mdt05"
-   ],
-   "documento": "docs/historia/castros/alto-do-castro.md",
-   "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
-  },
-  {
-   "id": "parcela_alto_044",
    "tipo": "parcela",
    "castro": "alto_do_castro",
    "estado": "barbecho",
@@ -8424,55 +8103,136 @@
    "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
   },
   {
+   "id": "parcela_alto_044",
+   "tipo": "parcela",
+   "castro": "alto_do_castro",
+   "estado": "barbecho",
+   "hectareas": 0.29,
+   "punto": [
+    -48.4,
+    -972.2,
+    220.1
+   ],
+   "area": [
+    [
+     -73.0,
+     -911.0
+    ],
+    [
+     -57.0,
+     -927.0
+    ],
+    [
+     -65.0,
+     -1023.0
+    ],
+    [
+     -57.0,
+     -1023.0
+    ],
+    [
+     -57.0,
+     -1039.0
+    ],
+    [
+     -33.0,
+     -1039.0
+    ],
+    [
+     -41.0,
+     -1015.0
+    ],
+    [
+     -49.0,
+     -1015.0
+    ],
+    [
+     -49.0,
+     -991.0
+    ],
+    [
+     -33.0,
+     -975.0
+    ],
+    [
+     -25.0,
+     -927.0
+    ]
+   ],
+   "huecos": [],
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "cobas_parcero_2006",
+    "ign_mdt05"
+   ],
+   "documento": "docs/historia/castros/alto-do-castro.md",
+   "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
+  },
+  {
    "id": "parcela_alto_045",
    "tipo": "parcela",
    "castro": "alto_do_castro",
    "estado": "campo",
    "hectareas": 0.29,
    "punto": [
-    -440.3,
-    -924.6,
-    184.8
+    -411.8,
+    -789.1,
+    184.4
    ],
    "area": [
     [
-     -465.0,
-     -895.0
-    ],
-    [
-     -465.0,
-     -935.0
-    ],
-    [
-     -457.0,
-     -935.0
-    ],
-    [
-     -457.0,
-     -975.0
+     -449.0,
+     -759.0
     ],
     [
      -449.0,
-     -975.0
-    ],
-    [
-     -433.0,
-     -959.0
-    ],
-    [
-     -433.0,
-     -943.0
+     -775.0
     ],
     [
      -417.0,
-     -935.0
+     -775.0
     ],
     [
-     -409.0,
-     -895.0
+     -417.0,
+     -823.0
+    ],
+    [
+     -393.0,
+     -823.0
+    ],
+    [
+     -385.0,
+     -799.0
+    ],
+    [
+     -377.0,
+     -799.0
+    ],
+    [
+     -377.0,
+     -767.0
     ]
    ],
-   "huecos": [],
+   "huecos": [
+    [
+     [
+      -457.0,
+      -799.0
+     ],
+     [
+      -465.0,
+      -823.0
+     ],
+     [
+      -449.0,
+      -823.0
+     ],
+     [
+      -449.0,
+      -799.0
+     ]
+    ]
+   ],
    "certeza": "reconstruccion",
    "fuentes": [
     "cobas_parcero_2006",
@@ -8554,60 +8314,63 @@
    "id": "parcela_alto_047",
    "tipo": "parcela",
    "castro": "alto_do_castro",
-   "estado": "barbecho",
-   "hectareas": 0.29,
+   "estado": "campo",
+   "hectareas": 0.28,
    "punto": [
-    -48.4,
-    -972.2,
-    220.1
+    229.2,
+    -1054.5,
+    260.5
    ],
    "area": [
     [
-     -73.0,
-     -911.0
+     215.0,
+     -1047.0
     ],
     [
-     -57.0,
-     -927.0
+     231.0,
+     -1143.0
     ],
     [
-     -65.0,
-     -1023.0
+     247.0,
+     -1143.0
     ],
     [
-     -57.0,
-     -1023.0
+     255.0,
+     -1087.0
     ],
     [
-     -57.0,
-     -1039.0
+     231.0,
+     -1063.0
     ],
     [
-     -33.0,
-     -1039.0
-    ],
-    [
-     -41.0,
-     -1015.0
-    ],
-    [
-     -49.0,
-     -1015.0
-    ],
-    [
-     -49.0,
-     -991.0
-    ],
-    [
-     -33.0,
-     -975.0
-    ],
-    [
-     -25.0,
-     -927.0
+     231.0,
+     -1047.0
     ]
    ],
-   "huecos": [],
+   "huecos": [
+    [
+     [
+      183.0,
+      -863.0
+     ],
+     [
+      191.0,
+      -887.0
+     ],
+     [
+      223.0,
+      -895.0
+     ],
+     [
+      207.0,
+      -879.0
+     ],
+     [
+      207.0,
+      -863.0
+     ]
+    ]
+   ],
    "certeza": "reconstruccion",
    "fuentes": [
     "cobas_parcero_2006",
@@ -8621,137 +8384,6 @@
    "tipo": "parcela",
    "castro": "alto_do_castro",
    "estado": "barbecho",
-   "hectareas": 0.29,
-   "punto": [
-    -411.8,
-    -789.1,
-    184.4
-   ],
-   "area": [
-    [
-     -449.0,
-     -759.0
-    ],
-    [
-     -449.0,
-     -775.0
-    ],
-    [
-     -417.0,
-     -775.0
-    ],
-    [
-     -417.0,
-     -823.0
-    ],
-    [
-     -393.0,
-     -823.0
-    ],
-    [
-     -385.0,
-     -799.0
-    ],
-    [
-     -377.0,
-     -799.0
-    ],
-    [
-     -377.0,
-     -767.0
-    ]
-   ],
-   "huecos": [
-    [
-     [
-      -457.0,
-      -799.0
-     ],
-     [
-      -465.0,
-      -823.0
-     ],
-     [
-      -449.0,
-      -823.0
-     ],
-     [
-      -449.0,
-      -799.0
-     ]
-    ]
-   ],
-   "certeza": "reconstruccion",
-   "fuentes": [
-    "cobas_parcero_2006",
-    "ign_mdt05"
-   ],
-   "documento": "docs/historia/castros/alto-do-castro.md",
-   "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
-  },
-  {
-   "id": "parcela_alto_049",
-   "tipo": "parcela",
-   "castro": "alto_do_castro",
-   "estado": "barbecho",
-   "hectareas": 0.28,
-   "punto": [
-    -191.7,
-    -994.6,
-    202.7
-   ],
-   "area": [
-    [
-     -185.0,
-     -943.0
-    ],
-    [
-     -185.0,
-     -951.0
-    ],
-    [
-     -209.0,
-     -959.0
-    ],
-    [
-     -201.0,
-     -1047.0
-    ],
-    [
-     -177.0,
-     -1039.0
-    ],
-    [
-     -177.0,
-     -983.0
-    ],
-    [
-     -185.0,
-     -975.0
-    ],
-    [
-     -177.0,
-     -975.0
-    ],
-    [
-     -169.0,
-     -943.0
-    ]
-   ],
-   "huecos": [],
-   "certeza": "reconstruccion",
-   "fuentes": [
-    "cobas_parcero_2006",
-    "ign_mdt05"
-   ],
-   "documento": "docs/historia/castros/alto-do-castro.md",
-   "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
-  },
-  {
-   "id": "parcela_alto_050",
-   "tipo": "parcela",
-   "castro": "alto_do_castro",
-   "estado": "campo",
    "hectareas": 0.28,
    "punto": [
     -244.1,
@@ -8798,52 +8430,212 @@
    "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
   },
   {
-   "id": "parcela_alto_051",
+   "id": "parcela_alto_049",
    "tipo": "parcela",
    "castro": "alto_do_castro",
    "estado": "barbecho",
    "hectareas": 0.28,
    "punto": [
-    -111.4,
-    -931.0,
-    211.7
+    34.6,
+    -1205.0,
+    222.7
    ],
    "area": [
     [
-     -113.0,
-     -887.0
+     7.0,
+     -1127.0
+    ],
+    [
+     7.0,
+     -1183.0
+    ],
+    [
+     39.0,
+     -1215.0
+    ],
+    [
+     39.0,
+     -1287.0
+    ],
+    [
+     47.0,
+     -1287.0
+    ],
+    [
+     55.0,
+     -1239.0
+    ],
+    [
+     63.0,
+     -1239.0
+    ],
+    [
+     63.0,
+     -1207.0
+    ],
+    [
+     47.0,
+     -1207.0
+    ],
+    [
+     23.0,
+     -1183.0
+    ],
+    [
+     23.0,
+     -1127.0
+    ]
+   ],
+   "huecos": [],
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "cobas_parcero_2006",
+    "ign_mdt05"
+   ],
+   "documento": "docs/historia/castros/alto-do-castro.md",
+   "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
+  },
+  {
+   "id": "parcela_alto_050",
+   "tipo": "parcela",
+   "castro": "alto_do_castro",
+   "estado": "barbecho",
+   "hectareas": 0.28,
+   "punto": [
+    -145.4,
+    -1097.4,
+    201.8
+   ],
+   "area": [
+    [
+     -177.0,
+     -1055.0
+    ],
+    [
+     -177.0,
+     -1063.0
+    ],
+    [
+     -193.0,
+     -1063.0
+    ],
+    [
+     -193.0,
+     -1079.0
+    ],
+    [
+     -177.0,
+     -1095.0
     ],
     [
      -129.0,
-     -903.0
+     -1111.0
     ],
     [
-     -129.0,
-     -983.0
+     -137.0,
+     -1143.0
     ],
     [
      -113.0,
-     -967.0
+     -1135.0
+    ],
+    [
+     -113.0,
+     -1119.0
     ],
     [
      -97.0,
-     -967.0
+     -1103.0
     ],
     [
-     -97.0,
-     -935.0
+     -145.0,
+     -1087.0
+    ]
+   ],
+   "huecos": [],
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "cobas_parcero_2006",
+    "ign_mdt05"
+   ],
+   "documento": "docs/historia/castros/alto-do-castro.md",
+   "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
+  },
+  {
+   "id": "parcela_alto_051",
+   "tipo": "parcela",
+   "castro": "alto_do_castro",
+   "estado": "campo",
+   "hectareas": 0.28,
+   "punto": [
+    -65.9,
+    -780.3,
+    213.9
+   ],
+   "area": [
+    [
+     -57.0,
+     -719.0
+    ],
+    [
+     -73.0,
+     -783.0
+    ],
+    [
+     -81.0,
+     -783.0
+    ],
+    [
+     -81.0,
+     -807.0
+    ],
+    [
+     -89.0,
+     -807.0
+    ],
+    [
+     -89.0,
+     -823.0
     ],
     [
      -105.0,
-     -927.0
+     -839.0
     ],
     [
-     -89.0,
-     -927.0
+     -81.0,
+     -839.0
     ],
     [
-     -89.0,
-     -895.0
+     -65.0,
+     -823.0
+    ],
+    [
+     -65.0,
+     -807.0
+    ],
+    [
+     -57.0,
+     -807.0
+    ],
+    [
+     -57.0,
+     -783.0
+    ],
+    [
+     -49.0,
+     -783.0
+    ],
+    [
+     -49.0,
+     -759.0
+    ],
+    [
+     -41.0,
+     -759.0
+    ],
+    [
+     -41.0,
+     -719.0
     ]
    ],
    "huecos": [],
@@ -8860,6 +8652,278 @@
    "tipo": "parcela",
    "castro": "alto_do_castro",
    "estado": "barbecho",
+   "hectareas": 0.28,
+   "punto": [
+    168.0,
+    -1112.6,
+    253.7
+   ],
+   "area": [
+    [
+     143.0,
+     -1103.0
+    ],
+    [
+     135.0,
+     -1127.0
+    ],
+    [
+     175.0,
+     -1159.0
+    ],
+    [
+     175.0,
+     -1183.0
+    ],
+    [
+     191.0,
+     -1191.0
+    ],
+    [
+     183.0,
+     -1183.0
+    ],
+    [
+     183.0,
+     -1135.0
+    ],
+    [
+     167.0,
+     -1135.0
+    ],
+    [
+     159.0,
+     -1111.0
+    ]
+   ],
+   "huecos": [
+    [
+     [
+      167.0,
+      -1023.0
+     ],
+     [
+      167.0,
+      -1031.0
+     ],
+     [
+      151.0,
+      -1031.0
+     ],
+     [
+      151.0,
+      -1055.0
+     ],
+     [
+      183.0,
+      -1047.0
+     ],
+     [
+      183.0,
+      -1023.0
+     ]
+    ],
+    [
+     [
+      175.0,
+      -1199.0
+     ],
+     [
+      167.0,
+      -1231.0
+     ],
+     [
+      191.0,
+      -1239.0
+     ],
+     [
+      183.0,
+      -1231.0
+     ],
+     [
+      183.0,
+      -1199.0
+     ]
+    ],
+    [
+     [
+      167.0,
+      -919.0
+     ],
+     [
+      183.0,
+      -935.0
+     ],
+     [
+      183.0,
+      -919.0
+     ]
+    ]
+   ],
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "cobas_parcero_2006",
+    "ign_mdt05"
+   ],
+   "documento": "docs/historia/castros/alto-do-castro.md",
+   "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
+  },
+  {
+   "id": "parcela_alto_053",
+   "tipo": "parcela",
+   "castro": "alto_do_castro",
+   "estado": "campo",
+   "hectareas": 0.28,
+   "punto": [
+    92.3,
+    -1019.7,
+    240.2
+   ],
+   "area": [
+    [
+     63.0,
+     -943.0
+    ],
+    [
+     63.0,
+     -959.0
+    ],
+    [
+     103.0,
+     -975.0
+    ],
+    [
+     103.0,
+     -991.0
+    ],
+    [
+     71.0,
+     -1007.0
+    ],
+    [
+     71.0,
+     -1047.0
+    ],
+    [
+     87.0,
+     -1047.0
+    ],
+    [
+     87.0,
+     -1015.0
+    ],
+    [
+     103.0,
+     -1015.0
+    ],
+    [
+     127.0,
+     -991.0
+    ],
+    [
+     127.0,
+     -975.0
+    ],
+    [
+     111.0,
+     -975.0
+    ],
+    [
+     111.0,
+     -967.0
+    ],
+    [
+     95.0,
+     -967.0
+    ],
+    [
+     95.0,
+     -951.0
+    ]
+   ],
+   "huecos": [
+    [
+     [
+      87.0,
+      -1135.0
+     ],
+     [
+      87.0,
+      -1167.0
+     ],
+     [
+      111.0,
+      -1175.0
+     ],
+     [
+      95.0,
+      -1159.0
+     ],
+     [
+      95.0,
+      -1135.0
+     ]
+    ]
+   ],
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "cobas_parcero_2006",
+    "ign_mdt05"
+   ],
+   "documento": "docs/historia/castros/alto-do-castro.md",
+   "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
+  },
+  {
+   "id": "parcela_alto_054",
+   "tipo": "parcela",
+   "castro": "alto_do_castro",
+   "estado": "campo",
+   "hectareas": 0.28,
+   "punto": [
+    59.9,
+    -1146.3,
+    232.5
+   ],
+   "area": [
+    [
+     55.0,
+     -1103.0
+    ],
+    [
+     39.0,
+     -1119.0
+    ],
+    [
+     39.0,
+     -1175.0
+    ],
+    [
+     47.0,
+     -1183.0
+    ],
+    [
+     87.0,
+     -1175.0
+    ],
+    [
+     79.0,
+     -1119.0
+    ]
+   ],
+   "huecos": [],
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "cobas_parcero_2006",
+    "ign_mdt05"
+   ],
+   "documento": "docs/historia/castros/alto-do-castro.md",
+   "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
+  },
+  {
+   "id": "parcela_alto_055",
+   "tipo": "parcela",
+   "castro": "alto_do_castro",
+   "estado": "campo",
    "hectareas": 0.28,
    "punto": [
     -139.3,
@@ -8937,40 +9001,64 @@
    "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
   },
   {
-   "id": "parcela_alto_053",
+   "id": "parcela_alto_056",
    "tipo": "parcela",
    "castro": "alto_do_castro",
    "estado": "campo",
-   "hectareas": 0.28,
+   "hectareas": 0.27,
    "punto": [
-    59.9,
-    -1146.3,
-    232.5
+    -279.3,
+    -1148.1,
+    190.2
    ],
    "area": [
     [
-     55.0,
-     -1103.0
+     -321.0,
+     -1127.0
     ],
     [
-     39.0,
-     -1119.0
+     -345.0,
+     -1151.0
     ],
     [
-     39.0,
-     -1175.0
+     -297.0,
+     -1151.0
     ],
     [
-     47.0,
-     -1183.0
+     -297.0,
+     -1159.0
     ],
     [
-     87.0,
-     -1175.0
+     -273.0,
+     -1159.0
     ],
     [
-     79.0,
-     -1119.0
+     -273.0,
+     -1167.0
+    ],
+    [
+     -217.0,
+     -1167.0
+    ],
+    [
+     -217.0,
+     -1151.0
+    ],
+    [
+     -249.0,
+     -1151.0
+    ],
+    [
+     -249.0,
+     -1143.0
+    ],
+    [
+     -265.0,
+     -1143.0
+    ],
+    [
+     -281.0,
+     -1127.0
     ]
    ],
    "huecos": [],
@@ -8983,7 +9071,7 @@
    "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
   },
   {
-   "id": "parcela_alto_054",
+   "id": "parcela_alto_057",
    "tipo": "parcela",
    "castro": "alto_do_castro",
    "estado": "campo",
@@ -9053,10 +9141,60 @@
    "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
   },
   {
-   "id": "parcela_alto_055",
+   "id": "parcela_alto_058",
    "tipo": "parcela",
    "castro": "alto_do_castro",
-   "estado": "campo",
+   "estado": "barbecho",
+   "hectareas": 0.27,
+   "punto": [
+    -320.8,
+    -739.0,
+    190.4
+   ],
+   "area": [
+    [
+     -369.0,
+     -695.0
+    ],
+    [
+     -361.0,
+     -711.0
+    ],
+    [
+     -345.0,
+     -711.0
+    ],
+    [
+     -329.0,
+     -727.0
+    ],
+    [
+     -337.0,
+     -775.0
+    ],
+    [
+     -305.0,
+     -783.0
+    ],
+    [
+     -297.0,
+     -719.0
+    ]
+   ],
+   "huecos": [],
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "cobas_parcero_2006",
+    "ign_mdt05"
+   ],
+   "documento": "docs/historia/castros/alto-do-castro.md",
+   "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
+  },
+  {
+   "id": "parcela_alto_059",
+   "tipo": "parcela",
+   "castro": "alto_do_castro",
+   "estado": "barbecho",
    "hectareas": 0.27,
    "punto": [
     -291.5,
@@ -9154,130 +9292,10 @@
    "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
   },
   {
-   "id": "parcela_alto_056",
+   "id": "parcela_alto_060",
    "tipo": "parcela",
    "castro": "alto_do_castro",
    "estado": "campo",
-   "hectareas": 0.27,
-   "punto": [
-    -320.8,
-    -739.0,
-    190.4
-   ],
-   "area": [
-    [
-     -369.0,
-     -695.0
-    ],
-    [
-     -361.0,
-     -711.0
-    ],
-    [
-     -345.0,
-     -711.0
-    ],
-    [
-     -329.0,
-     -727.0
-    ],
-    [
-     -337.0,
-     -775.0
-    ],
-    [
-     -305.0,
-     -783.0
-    ],
-    [
-     -297.0,
-     -719.0
-    ]
-   ],
-   "huecos": [],
-   "certeza": "reconstruccion",
-   "fuentes": [
-    "cobas_parcero_2006",
-    "ign_mdt05"
-   ],
-   "documento": "docs/historia/castros/alto-do-castro.md",
-   "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
-  },
-  {
-   "id": "parcela_alto_057",
-   "tipo": "parcela",
-   "castro": "alto_do_castro",
-   "estado": "barbecho",
-   "hectareas": 0.27,
-   "punto": [
-    -279.3,
-    -1148.1,
-    190.2
-   ],
-   "area": [
-    [
-     -321.0,
-     -1127.0
-    ],
-    [
-     -345.0,
-     -1151.0
-    ],
-    [
-     -297.0,
-     -1151.0
-    ],
-    [
-     -297.0,
-     -1159.0
-    ],
-    [
-     -273.0,
-     -1159.0
-    ],
-    [
-     -273.0,
-     -1167.0
-    ],
-    [
-     -217.0,
-     -1167.0
-    ],
-    [
-     -217.0,
-     -1151.0
-    ],
-    [
-     -249.0,
-     -1151.0
-    ],
-    [
-     -249.0,
-     -1143.0
-    ],
-    [
-     -265.0,
-     -1143.0
-    ],
-    [
-     -281.0,
-     -1127.0
-    ]
-   ],
-   "huecos": [],
-   "certeza": "reconstruccion",
-   "fuentes": [
-    "cobas_parcero_2006",
-    "ign_mdt05"
-   ],
-   "documento": "docs/historia/castros/alto-do-castro.md",
-   "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
-  },
-  {
-   "id": "parcela_alto_058",
-   "tipo": "parcela",
-   "castro": "alto_do_castro",
-   "estado": "barbecho",
    "hectareas": 0.26,
    "punto": [
     -442.7,
@@ -9343,44 +9361,131 @@
    "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
   },
   {
-   "id": "parcela_alto_059",
+   "id": "parcela_alto_061",
    "tipo": "parcela",
    "castro": "alto_do_castro",
    "estado": "campo",
    "hectareas": 0.25,
    "punto": [
-    -176.3,
-    -726.9,
-    202.6
+    128.1,
+    -1033.6,
+    246.4
    ],
    "area": [
     [
-     -185.0,
-     -687.0
+     135.0,
+     -1023.0
     ],
     [
-     -185.0,
-     -711.0
+     111.0,
+     -1047.0
     ],
     [
-     -201.0,
-     -727.0
+     111.0,
+     -1095.0
     ],
     [
-     -201.0,
-     -759.0
+     151.0,
+     -1055.0
     ],
     [
-     -161.0,
-     -759.0
+     151.0,
+     -1039.0
+    ]
+   ],
+   "huecos": [
+    [
+     [
+      119.0,
+      -911.0
+     ],
+     [
+      111.0,
+      -943.0
+     ],
+     [
+      143.0,
+      -943.0
+     ],
+     [
+      127.0,
+      -927.0
+     ],
+     [
+      127.0,
+      -911.0
+     ]
     ],
     [
-     -161.0,
-     -719.0
+     [
+      135.0,
+      -1095.0
+     ],
+     [
+      127.0,
+      -1127.0
+     ],
+     [
+      143.0,
+      -1119.0
+     ],
+     [
+      143.0,
+      -1095.0
+     ]
+    ]
+   ],
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "cobas_parcero_2006",
+    "ign_mdt05"
+   ],
+   "documento": "docs/historia/castros/alto-do-castro.md",
+   "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
+  },
+  {
+   "id": "parcela_alto_062",
+   "tipo": "parcela",
+   "castro": "alto_do_castro",
+   "estado": "campo",
+   "hectareas": 0.25,
+   "punto": [
+    -5.6,
+    -875.2,
+    229.5
+   ],
+   "area": [
+    [
+     -17.0,
+     -839.0
     ],
     [
-     -145.0,
-     -703.0
+     -17.0,
+     -871.0
+    ],
+    [
+     -33.0,
+     -871.0
+    ],
+    [
+     -41.0,
+     -895.0
+    ],
+    [
+     -9.0,
+     -895.0
+    ],
+    [
+     -1.0,
+     -911.0
+    ],
+    [
+     15.0,
+     -911.0
+    ],
+    [
+     15.0,
+     -847.0
     ]
    ],
    "huecos": [],
@@ -9393,10 +9498,60 @@
    "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
   },
   {
-   "id": "parcela_alto_060",
+   "id": "parcela_alto_063",
    "tipo": "parcela",
    "castro": "alto_do_castro",
    "estado": "campo",
+   "hectareas": 0.25,
+   "punto": [
+    -176.3,
+    -821.1,
+    202.0
+   ],
+   "area": [
+    [
+     -201.0,
+     -775.0
+    ],
+    [
+     -193.0,
+     -783.0
+    ],
+    [
+     -193.0,
+     -815.0
+    ],
+    [
+     -185.0,
+     -815.0
+    ],
+    [
+     -185.0,
+     -871.0
+    ],
+    [
+     -161.0,
+     -871.0
+    ],
+    [
+     -169.0,
+     -775.0
+    ]
+   ],
+   "huecos": [],
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "cobas_parcero_2006",
+    "ign_mdt05"
+   ],
+   "documento": "docs/historia/castros/alto-do-castro.md",
+   "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
+  },
+  {
+   "id": "parcela_alto_064",
+   "tipo": "parcela",
+   "castro": "alto_do_castro",
+   "estado": "barbecho",
    "hectareas": 0.25,
    "punto": [
     -208.9,
@@ -9474,48 +9629,60 @@
    "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
   },
   {
-   "id": "parcela_alto_061",
+   "id": "parcela_alto_065",
    "tipo": "parcela",
    "castro": "alto_do_castro",
    "estado": "campo",
-   "hectareas": 0.25,
+   "hectareas": 0.24,
    "punto": [
-    -5.6,
-    -875.2,
-    229.5
+    -157.8,
+    -935.6,
+    205.1
    ],
    "area": [
     [
-     -17.0,
-     -839.0
+     -145.0,
+     -879.0
     ],
     [
-     -17.0,
-     -871.0
+     -145.0,
+     -887.0
     ],
     [
-     -33.0,
-     -871.0
+     -161.0,
+     -887.0
     ],
     [
-     -41.0,
-     -895.0
+     -169.0,
+     -951.0
     ],
     [
-     -9.0,
-     -895.0
+     -177.0,
+     -951.0
     ],
     [
-     -1.0,
-     -911.0
+     -185.0,
+     -983.0
     ],
     [
-     15.0,
-     -911.0
+     -161.0,
+     -983.0
     ],
     [
-     15.0,
-     -847.0
+     -145.0,
+     -967.0
+    ],
+    [
+     -145.0,
+     -903.0
+    ],
+    [
+     -137.0,
+     -903.0
+    ],
+    [
+     -137.0,
+     -879.0
     ]
    ],
    "huecos": [],
@@ -9528,73 +9695,7 @@
    "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
   },
   {
-   "id": "parcela_alto_062",
-   "tipo": "parcela",
-   "castro": "alto_do_castro",
-   "estado": "campo",
-   "hectareas": 0.25,
-   "punto": [
-    64.9,
-    -1284.2,
-    224.5
-   ],
-   "area": [
-    [
-     63.0,
-     -1215.0
-    ],
-    [
-     39.0,
-     -1287.0
-    ],
-    [
-     71.0,
-     -1319.0
-    ],
-    [
-     71.0,
-     -1335.0
-    ],
-    [
-     103.0,
-     -1335.0
-    ],
-    [
-     79.0,
-     -1311.0
-    ],
-    [
-     79.0,
-     -1295.0
-    ],
-    [
-     63.0,
-     -1287.0
-    ],
-    [
-     63.0,
-     -1247.0
-    ],
-    [
-     71.0,
-     -1247.0
-    ],
-    [
-     71.0,
-     -1215.0
-    ]
-   ],
-   "huecos": [],
-   "certeza": "reconstruccion",
-   "fuentes": [
-    "cobas_parcero_2006",
-    "ign_mdt05"
-   ],
-   "documento": "docs/historia/castros/alto-do-castro.md",
-   "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
-  },
-  {
-   "id": "parcela_alto_063",
+   "id": "parcela_alto_066",
    "tipo": "parcela",
    "castro": "alto_do_castro",
    "estado": "campo",
@@ -9656,10 +9757,214 @@
    "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
   },
   {
-   "id": "parcela_alto_064",
+   "id": "parcela_alto_067",
+   "tipo": "parcela",
+   "castro": "alto_do_castro",
+   "estado": "campo",
+   "hectareas": 0.24,
+   "punto": [
+    171.0,
+    -1063.2,
+    254.7
+   ],
+   "area": [
+    [
+     159.0,
+     -943.0
+    ],
+    [
+     159.0,
+     -959.0
+    ],
+    [
+     167.0,
+     -959.0
+    ],
+    [
+     159.0,
+     -1015.0
+    ],
+    [
+     167.0,
+     -1015.0
+    ],
+    [
+     183.0,
+     -999.0
+    ],
+    [
+     183.0,
+     -983.0
+    ],
+    [
+     191.0,
+     -983.0
+    ],
+    [
+     191.0,
+     -951.0
+    ]
+   ],
+   "huecos": [
+    [
+     [
+      135.0,
+      -1159.0
+     ],
+     [
+      135.0,
+      -1183.0
+     ],
+     [
+      159.0,
+      -1191.0
+     ],
+     [
+      159.0,
+      -1175.0
+     ]
+    ],
+    [
+     [
+      183.0,
+      -1255.0
+     ],
+     [
+      175.0,
+      -1271.0
+     ],
+     [
+      207.0,
+      -1279.0
+     ]
+    ]
+   ],
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "cobas_parcero_2006",
+    "ign_mdt05"
+   ],
+   "documento": "docs/historia/castros/alto-do-castro.md",
+   "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
+  },
+  {
+   "id": "parcela_alto_068",
    "tipo": "parcela",
    "castro": "alto_do_castro",
    "estado": "barbecho",
+   "hectareas": 0.24,
+   "punto": [
+    221.5,
+    -1102.4,
+    258.0
+   ],
+   "area": [
+    [
+     239.0,
+     -1143.0
+    ],
+    [
+     239.0,
+     -1159.0
+    ],
+    [
+     223.0,
+     -1167.0
+    ],
+    [
+     223.0,
+     -1207.0
+    ],
+    [
+     231.0,
+     -1215.0
+    ],
+    [
+     247.0,
+     -1215.0
+    ],
+    [
+     239.0,
+     -1199.0
+    ],
+    [
+     255.0,
+     -1199.0
+    ],
+    [
+     247.0,
+     -1143.0
+    ]
+   ],
+   "huecos": [
+    [
+     [
+      151.0,
+      -871.0
+     ],
+     [
+      167.0,
+      -887.0
+     ],
+     [
+      191.0,
+      -887.0
+     ],
+     [
+      191.0,
+      -871.0
+     ]
+    ],
+    [
+     [
+      215.0,
+      -1063.0
+     ],
+     [
+      215.0,
+      -1103.0
+     ],
+     [
+      223.0,
+      -1103.0
+     ],
+     [
+      223.0,
+      -1063.0
+     ]
+    ],
+    [
+     [
+      223.0,
+      -1111.0
+     ],
+     [
+      223.0,
+      -1127.0
+     ],
+     [
+      231.0,
+      -1127.0
+     ],
+     [
+      231.0,
+      -1111.0
+     ]
+    ]
+   ],
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "cobas_parcero_2006",
+    "ign_mdt05"
+   ],
+   "documento": "docs/historia/castros/alto-do-castro.md",
+   "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
+  },
+  {
+   "id": "parcela_alto_069",
+   "tipo": "parcela",
+   "castro": "alto_do_castro",
+   "estado": "campo",
    "hectareas": 0.24,
    "punto": [
     87.8,
@@ -9729,139 +10034,7 @@
    "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
   },
   {
-   "id": "parcela_alto_065",
-   "tipo": "parcela",
-   "castro": "alto_do_castro",
-   "estado": "campo",
-   "hectareas": 0.24,
-   "punto": [
-    -69.0,
-    -1011.6,
-    217.7
-   ],
-   "area": [
-    [
-     -65.0,
-     -951.0
-    ],
-    [
-     -65.0,
-     -959.0
-    ],
-    [
-     -81.0,
-     -959.0
-    ],
-    [
-     -89.0,
-     -1039.0
-    ],
-    [
-     -73.0,
-     -1055.0
-    ],
-    [
-     -41.0,
-     -1055.0
-    ],
-    [
-     -41.0,
-     -1039.0
-    ],
-    [
-     -57.0,
-     -1039.0
-    ],
-    [
-     -57.0,
-     -1023.0
-    ],
-    [
-     -65.0,
-     -1023.0
-    ],
-    [
-     -65.0,
-     -975.0
-    ],
-    [
-     -57.0,
-     -975.0
-    ],
-    [
-     -57.0,
-     -951.0
-    ]
-   ],
-   "huecos": [],
-   "certeza": "reconstruccion",
-   "fuentes": [
-    "cobas_parcero_2006",
-    "ign_mdt05"
-   ],
-   "documento": "docs/historia/castros/alto-do-castro.md",
-   "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
-  },
-  {
-   "id": "parcela_alto_066",
-   "tipo": "parcela",
-   "castro": "alto_do_castro",
-   "estado": "barbecho",
-   "hectareas": 0.24,
-   "punto": [
-    31.5,
-    -1195.2,
-    223.7
-   ],
-   "area": [
-    [
-     7.0,
-     -1127.0
-    ],
-    [
-     7.0,
-     -1183.0
-    ],
-    [
-     39.0,
-     -1215.0
-    ],
-    [
-     39.0,
-     -1271.0
-    ],
-    [
-     47.0,
-     -1271.0
-    ],
-    [
-     63.0,
-     -1207.0
-    ],
-    [
-     47.0,
-     -1207.0
-    ],
-    [
-     23.0,
-     -1183.0
-    ],
-    [
-     23.0,
-     -1127.0
-    ]
-   ],
-   "huecos": [],
-   "certeza": "reconstruccion",
-   "fuentes": [
-    "cobas_parcero_2006",
-    "ign_mdt05"
-   ],
-   "documento": "docs/historia/castros/alto-do-castro.md",
-   "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
-  },
-  {
-   "id": "parcela_alto_067",
+   "id": "parcela_alto_070",
    "tipo": "parcela",
    "castro": "alto_do_castro",
    "estado": "barbecho",
@@ -9907,286 +10080,10 @@
    "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
   },
   {
-   "id": "parcela_alto_068",
-   "tipo": "parcela",
-   "castro": "alto_do_castro",
-   "estado": "barbecho",
-   "hectareas": 0.23,
-   "punto": [
-    31.4,
-    -977.2,
-    232.0
-   ],
-   "area": [
-    [
-     15.0,
-     -935.0
-    ],
-    [
-     15.0,
-     -967.0
-    ],
-    [
-     -1.0,
-     -975.0
-    ],
-    [
-     -1.0,
-     -999.0
-    ],
-    [
-     47.0,
-     -991.0
-    ],
-    [
-     47.0,
-     -1007.0
-    ],
-    [
-     55.0,
-     -1007.0
-    ],
-    [
-     71.0,
-     -991.0
-    ],
-    [
-     71.0,
-     -975.0
-    ],
-    [
-     47.0,
-     -975.0
-    ],
-    [
-     31.0,
-     -959.0
-    ],
-    [
-     31.0,
-     -943.0
-    ]
-   ],
-   "huecos": [],
-   "certeza": "reconstruccion",
-   "fuentes": [
-    "cobas_parcero_2006",
-    "ign_mdt05"
-   ],
-   "documento": "docs/historia/castros/alto-do-castro.md",
-   "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
-  },
-  {
-   "id": "parcela_alto_069",
-   "tipo": "parcela",
-   "castro": "alto_do_castro",
-   "estado": "campo",
-   "hectareas": 0.22,
-   "punto": [
-    -47.3,
-    -777.2,
-    216.7
-   ],
-   "area": [
-    [
-     -25.0,
-     -703.0
-    ],
-    [
-     -33.0,
-     -727.0
-    ],
-    [
-     -41.0,
-     -727.0
-    ],
-    [
-     -41.0,
-     -759.0
-    ],
-    [
-     -49.0,
-     -759.0
-    ],
-    [
-     -57.0,
-     -799.0
-    ],
-    [
-     -33.0,
-     -791.0
-    ],
-    [
-     -33.0,
-     -759.0
-    ],
-    [
-     -17.0,
-     -743.0
-    ],
-    [
-     -17.0,
-     -703.0
-    ]
-   ],
-   "huecos": [
-    [
-     [
-      -65.0,
-      -807.0
-     ],
-     [
-      -65.0,
-      -823.0
-     ],
-     [
-      -81.0,
-      -831.0
-     ],
-     [
-      -89.0,
-      -855.0
-     ],
-     [
-      -65.0,
-      -839.0
-     ],
-     [
-      -65.0,
-      -823.0
-     ],
-     [
-      -57.0,
-      -823.0
-     ],
-     [
-      -57.0,
-      -807.0
-     ]
-    ],
-    [
-     [
-      -105.0,
-      -855.0
-     ],
-     [
-      -105.0,
-      -871.0
-     ],
-     [
-      -89.0,
-      -879.0
-     ],
-     [
-      -97.0,
-      -855.0
-     ]
-    ]
-   ],
-   "certeza": "reconstruccion",
-   "fuentes": [
-    "cobas_parcero_2006",
-    "ign_mdt05"
-   ],
-   "documento": "docs/historia/castros/alto-do-castro.md",
-   "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
-  },
-  {
-   "id": "parcela_alto_070",
-   "tipo": "parcela",
-   "castro": "alto_do_castro",
-   "estado": "campo",
-   "hectareas": 0.21,
-   "punto": [
-    126.4,
-    -1027.7,
-    245.4
-   ],
-   "area": [
-    [
-     135.0,
-     -1023.0
-    ],
-    [
-     111.0,
-     -1047.0
-    ],
-    [
-     111.0,
-     -1095.0
-    ],
-    [
-     127.0,
-     -1087.0
-    ],
-    [
-     127.0,
-     -1055.0
-    ],
-    [
-     151.0,
-     -1039.0
-    ],
-    [
-     151.0,
-     -1023.0
-    ]
-   ],
-   "huecos": [
-    [
-     [
-      119.0,
-      -911.0
-     ],
-     [
-      111.0,
-      -943.0
-     ],
-     [
-      143.0,
-      -943.0
-     ],
-     [
-      127.0,
-      -927.0
-     ],
-     [
-      127.0,
-      -911.0
-     ]
-    ],
-    [
-     [
-      127.0,
-      -1119.0
-     ],
-     [
-      127.0,
-      -1143.0
-     ],
-     [
-      135.0,
-      -1143.0
-     ],
-     [
-      135.0,
-      -1119.0
-     ]
-    ]
-   ],
-   "certeza": "reconstruccion",
-   "fuentes": [
-    "cobas_parcero_2006",
-    "ign_mdt05"
-   ],
-   "documento": "docs/historia/castros/alto-do-castro.md",
-   "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
-  },
-  {
    "id": "parcela_alto_071",
    "tipo": "parcela",
    "castro": "alto_do_castro",
-   "estado": "barbecho",
+   "estado": "campo",
    "hectareas": 0.21,
    "punto": [
     -28.0,
@@ -10322,7 +10219,7 @@
    "id": "parcela_alto_073",
    "tipo": "parcela",
    "castro": "alto_do_castro",
-   "estado": "campo",
+   "estado": "barbecho",
    "hectareas": 0.21,
    "punto": [
     -349.5,
@@ -10385,55 +10282,66 @@
    "tipo": "parcela",
    "castro": "alto_do_castro",
    "estado": "campo",
-   "hectareas": 0.2,
+   "hectareas": 0.21,
    "punto": [
-    40.8,
-    -1307.5,
-    220.8
+    16.8,
+    -978.3,
+    232.2
    ],
    "area": [
     [
-     31.0,
-     -1255.0
+     -1.0,
+     -935.0
+    ],
+    [
+     -1.0,
+     -983.0
+    ],
+    [
+     -17.0,
+     -991.0
+    ],
+    [
+     -9.0,
+     -1007.0
+    ],
+    [
+     7.0,
+     -1007.0
+    ],
+    [
+     -1.0,
+     -983.0
     ],
     [
      31.0,
-     -1279.0
+     -959.0
     ],
     [
      23.0,
-     -1279.0
-    ],
-    [
-     15.0,
-     -1311.0
-    ],
-    [
-     23.0,
-     -1311.0
-    ],
-    [
-     31.0,
-     -1335.0
-    ],
-    [
-     71.0,
-     -1335.0
-    ],
-    [
-     71.0,
-     -1319.0
-    ],
-    [
-     47.0,
-     -1303.0
-    ],
-    [
-     39.0,
-     -1255.0
+     -935.0
     ]
    ],
-   "huecos": [],
+   "huecos": [
+    [
+     [
+      23.0,
+      -991.0
+     ],
+     [
+      23.0,
+      -1023.0
+     ],
+     [
+      39.0,
+      -1023.0
+     ],
+     [
+      47.0,
+      -991.0
+     ]
+    ]
+   ],
    "certeza": "reconstruccion",
    "fuentes": [
     "cobas_parcero_2006",
@@ -10447,6 +10355,138 @@
    "tipo": "parcela",
    "castro": "alto_do_castro",
    "estado": "barbecho",
+   "hectareas": 0.2,
+   "punto": [
+    -120.5,
+    -1006.8,
+    211.8
+   ],
+   "area": [
+    [
+     -113.0,
+     -967.0
+    ],
+    [
+     -113.0,
+     -975.0
+    ],
+    [
+     -137.0,
+     -983.0
+    ],
+    [
+     -137.0,
+     -1039.0
+    ],
+    [
+     -129.0,
+     -1039.0
+    ],
+    [
+     -129.0,
+     -1055.0
+    ],
+    [
+     -105.0,
+     -1063.0
+    ],
+    [
+     -121.0,
+     -1047.0
+    ],
+    [
+     -121.0,
+     -1023.0
+    ],
+    [
+     -105.0,
+     -1007.0
+    ],
+    [
+     -97.0,
+     -967.0
+    ]
+   ],
+   "huecos": [],
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "cobas_parcero_2006",
+    "ign_mdt05"
+   ],
+   "documento": "docs/historia/castros/alto-do-castro.md",
+   "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
+  },
+  {
+   "id": "parcela_alto_076",
+   "tipo": "parcela",
+   "castro": "alto_do_castro",
+   "estado": "campo",
+   "hectareas": 0.2,
+   "punto": [
+    68.0,
+    -1290.2,
+    224.6
+   ],
+   "area": [
+    [
+     63.0,
+     -1215.0
+    ],
+    [
+     47.0,
+     -1303.0
+    ],
+    [
+     71.0,
+     -1319.0
+    ],
+    [
+     71.0,
+     -1335.0
+    ],
+    [
+     103.0,
+     -1335.0
+    ],
+    [
+     79.0,
+     -1311.0
+    ],
+    [
+     79.0,
+     -1295.0
+    ],
+    [
+     63.0,
+     -1287.0
+    ],
+    [
+     63.0,
+     -1247.0
+    ],
+    [
+     71.0,
+     -1247.0
+    ],
+    [
+     71.0,
+     -1215.0
+    ]
+   ],
+   "huecos": [],
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "cobas_parcero_2006",
+    "ign_mdt05"
+   ],
+   "documento": "docs/historia/castros/alto-do-castro.md",
+   "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
+  },
+  {
+   "id": "parcela_alto_077",
+   "tipo": "parcela",
+   "castro": "alto_do_castro",
+   "estado": "campo",
    "hectareas": 0.2,
    "punto": [
     -260.2,
@@ -10505,10 +10545,10 @@
    "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
   },
   {
-   "id": "parcela_alto_076",
+   "id": "parcela_alto_078",
    "tipo": "parcela",
    "castro": "alto_do_castro",
-   "estado": "campo",
+   "estado": "barbecho",
    "hectareas": 0.2,
    "punto": [
     -31.8,
@@ -10571,172 +10611,36 @@
    "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
   },
   {
-   "id": "parcela_alto_077",
-   "tipo": "parcela",
-   "castro": "alto_do_castro",
-   "estado": "campo",
-   "hectareas": 0.2,
-   "punto": [
-    -67.5,
-    -1283.5,
-    208.4
-   ],
-   "area": [
-    [
-     -65.0,
-     -1239.0
-    ],
-    [
-     -81.0,
-     -1279.0
-    ],
-    [
-     -89.0,
-     -1279.0
-    ],
-    [
-     -89.0,
-     -1295.0
-    ],
-    [
-     -81.0,
-     -1295.0
-    ],
-    [
-     -81.0,
-     -1319.0
-    ],
-    [
-     -57.0,
-     -1327.0
-    ],
-    [
-     -49.0,
-     -1255.0
-    ]
-   ],
-   "huecos": [],
-   "certeza": "reconstruccion",
-   "fuentes": [
-    "cobas_parcero_2006",
-    "ign_mdt05"
-   ],
-   "documento": "docs/historia/castros/alto-do-castro.md",
-   "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
-  },
-  {
-   "id": "parcela_alto_078",
-   "tipo": "parcela",
-   "castro": "alto_do_castro",
-   "estado": "barbecho",
-   "hectareas": 0.2,
-   "punto": [
-    -136.5,
-    -679.5,
-    201.9
-   ],
-   "area": [
-    [
-     -121.0,
-     -655.0
-    ],
-    [
-     -129.0,
-     -671.0
-    ],
-    [
-     -169.0,
-     -671.0
-    ],
-    [
-     -177.0,
-     -695.0
-    ],
-    [
-     -153.0,
-     -695.0
-    ],
-    [
-     -153.0,
-     -703.0
-    ],
-    [
-     -121.0,
-     -695.0
-    ],
-    [
-     -97.0,
-     -671.0
-    ],
-    [
-     -97.0,
-     -655.0
-    ]
-   ],
-   "huecos": [],
-   "certeza": "reconstruccion",
-   "fuentes": [
-    "cobas_parcero_2006",
-    "ign_mdt05"
-   ],
-   "documento": "docs/historia/castros/alto-do-castro.md",
-   "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
-  },
-  {
    "id": "parcela_alto_079",
    "tipo": "parcela",
    "castro": "alto_do_castro",
    "estado": "campo",
    "hectareas": 0.2,
    "punto": [
-    -120.4,
-    -1007.6,
-    211.8
+    -115.2,
+    -938.2,
+    211.3
    ],
    "area": [
     [
-     -113.0,
-     -967.0
-    ],
-    [
      -121.0,
-     -983.0
-    ],
-    [
-     -137.0,
-     -983.0
-    ],
-    [
-     -137.0,
-     -1039.0
+     -895.0
     ],
     [
      -129.0,
-     -1039.0
+     -903.0
     ],
     [
      -129.0,
-     -1055.0
-    ],
-    [
-     -105.0,
-     -1063.0
-    ],
-    [
-     -121.0,
-     -1047.0
-    ],
-    [
-     -121.0,
-     -1023.0
-    ],
-    [
-     -105.0,
-     -1007.0
+     -975.0
     ],
     [
      -97.0,
      -967.0
+    ],
+    [
+     -105.0,
+     -903.0
     ]
    ],
    "huecos": [],
@@ -10801,53 +10705,100 @@
    "estado": "barbecho",
    "hectareas": 0.19,
    "punto": [
-    -21.0,
-    -1290.7,
-    215.4
+    202.2,
+    -1079.0,
+    257.0
    ],
    "area": [
     [
-     -17.0,
-     -1223.0
+     183.0,
+     -919.0
     ],
     [
-     -17.0,
-     -1239.0
+     183.0,
+     -935.0
     ],
     [
-     -33.0,
-     -1255.0
+     199.0,
+     -935.0
     ],
     [
-     -33.0,
-     -1335.0
+     207.0,
+     -959.0
     ],
     [
-     -1.0,
-     -1335.0
+     215.0,
+     -959.0
     ],
     [
-     -1.0,
-     -1319.0
-    ],
-    [
-     -17.0,
-     -1311.0
-    ],
-    [
-     -17.0,
-     -1247.0
-    ],
-    [
-     -9.0,
-     -1247.0
-    ],
-    [
-     -9.0,
-     -1223.0
+     223.0,
+     -935.0
     ]
    ],
-   "huecos": [],
+   "huecos": [
+    [
+     [
+      191.0,
+      -1231.0
+     ],
+     [
+      199.0,
+      -1247.0
+     ],
+     [
+      215.0,
+      -1247.0
+     ],
+     [
+      215.0,
+      -1263.0
+     ],
+     [
+      231.0,
+      -1263.0
+     ],
+     [
+      223.0,
+      -1239.0
+     ]
+    ],
+    [
+     [
+      183.0,
+      -1143.0
+     ],
+     [
+      183.0,
+      -1183.0
+     ],
+     [
+      191.0,
+      -1183.0
+     ],
+     [
+      191.0,
+      -1143.0
+     ]
+    ],
+    [
+     [
+      183.0,
+      -1015.0
+     ],
+     [
+      183.0,
+      -1039.0
+     ],
+     [
+      191.0,
+      -1039.0
+     ],
+     [
+      199.0,
+      -1015.0
+     ]
+    ]
+   ],
    "certeza": "reconstruccion",
    "fuentes": [
     "cobas_parcero_2006",
@@ -10863,30 +10814,42 @@
    "estado": "campo",
    "hectareas": 0.19,
    "punto": [
-    -206.4,
-    -833.3,
-    199.4
+    -213.8,
+    -973.2,
+    200.0
    ],
    "area": [
     [
-     -225.0,
-     -807.0
+     -201.0,
+     -927.0
+    ],
+    [
+     -201.0,
+     -935.0
     ],
     [
      -225.0,
-     -863.0
+     -935.0
     ],
     [
-     -217.0,
-     -855.0
+     -225.0,
+     -1031.0
     ],
     [
-     -185.0,
-     -855.0
+     -209.0,
+     -1023.0
     ],
     [
-     -185.0,
-     -815.0
+     -209.0,
+     -959.0
+    ],
+    [
+     -193.0,
+     -951.0
+    ],
+    [
+     -193.0,
+     -927.0
     ]
    ],
    "huecos": [],
@@ -10902,67 +10865,36 @@
    "id": "parcela_alto_083",
    "tipo": "parcela",
    "castro": "alto_do_castro",
-   "estado": "barbecho",
-   "hectareas": 0.18,
+   "estado": "campo",
+   "hectareas": 0.19,
    "punto": [
-    -59.3,
-    -1115.0,
-    206.9
+    -112.6,
+    -696.0,
+    205.1
    ],
    "area": [
     [
-     -41.0,
-     -1063.0
+     -97.0,
+     -663.0
     ],
     [
-     -41.0,
-     -1071.0
+     -153.0,
+     -719.0
     ],
     [
-     -57.0,
-     -1071.0
+     -121.0,
+     -727.0
     ],
     [
-     -57.0,
-     -1087.0
+     -81.0,
+     -687.0
     ],
     [
-     -25.0,
-     -1095.0
-    ],
-    [
-     -9.0,
-     -1063.0
+     -81.0,
+     -663.0
     ]
    ],
-   "huecos": [
-    [
-     [
-      -89.0,
-      -1143.0
-     ],
-     [
-      -89.0,
-      -1151.0
-     ],
-     [
-      -105.0,
-      -1151.0
-     ],
-     [
-      -105.0,
-      -1183.0
-     ],
-     [
-      -65.0,
-      -1151.0
-     ],
-     [
-      -65.0,
-      -1143.0
-     ]
-    ]
-   ],
+   "huecos": [],
    "certeza": "reconstruccion",
    "fuentes": [
     "cobas_parcero_2006",
@@ -10976,6 +10908,175 @@
    "tipo": "parcela",
    "castro": "alto_do_castro",
    "estado": "campo",
+   "hectareas": 0.18,
+   "punto": [
+    -53.0,
+    -791.3,
+    216.3
+   ],
+   "area": [
+    [
+     -41.0,
+     -727.0
+    ],
+    [
+     -41.0,
+     -759.0
+    ],
+    [
+     -49.0,
+     -759.0
+    ],
+    [
+     -57.0,
+     -799.0
+    ],
+    [
+     -33.0,
+     -791.0
+    ],
+    [
+     -33.0,
+     -759.0
+    ],
+    [
+     -17.0,
+     -743.0
+    ],
+    [
+     -17.0,
+     -735.0
+    ]
+   ],
+   "huecos": [
+    [
+     [
+      -65.0,
+      -807.0
+     ],
+     [
+      -65.0,
+      -823.0
+     ],
+     [
+      -81.0,
+      -831.0
+     ],
+     [
+      -89.0,
+      -855.0
+     ],
+     [
+      -65.0,
+      -839.0
+     ],
+     [
+      -65.0,
+      -823.0
+     ],
+     [
+      -57.0,
+      -823.0
+     ],
+     [
+      -57.0,
+      -807.0
+     ]
+    ],
+    [
+     [
+      -105.0,
+      -855.0
+     ],
+     [
+      -105.0,
+      -871.0
+     ],
+     [
+      -89.0,
+      -879.0
+     ],
+     [
+      -97.0,
+      -855.0
+     ]
+    ]
+   ],
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "cobas_parcero_2006",
+    "ign_mdt05"
+   ],
+   "documento": "docs/historia/castros/alto-do-castro.md",
+   "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
+  },
+  {
+   "id": "parcela_alto_085",
+   "tipo": "parcela",
+   "castro": "alto_do_castro",
+   "estado": "barbecho",
+   "hectareas": 0.18,
+   "punto": [
+    35.3,
+    -983.0,
+    231.4
+   ],
+   "area": [
+    [
+     23.0,
+     -959.0
+    ],
+    [
+     -1.0,
+     -983.0
+    ],
+    [
+     -1.0,
+     -999.0
+    ],
+    [
+     47.0,
+     -991.0
+    ],
+    [
+     47.0,
+     -1007.0
+    ],
+    [
+     55.0,
+     -1007.0
+    ],
+    [
+     71.0,
+     -991.0
+    ],
+    [
+     71.0,
+     -975.0
+    ],
+    [
+     47.0,
+     -975.0
+    ],
+    [
+     39.0,
+     -959.0
+    ]
+   ],
+   "huecos": [],
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "cobas_parcero_2006",
+    "ign_mdt05"
+   ],
+   "documento": "docs/historia/castros/alto-do-castro.md",
+   "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
+  },
+  {
+   "id": "parcela_alto_086",
+   "tipo": "parcela",
+   "castro": "alto_do_castro",
+   "estado": "barbecho",
    "hectareas": 0.18,
    "punto": [
     -363.3,
@@ -11026,10 +11127,10 @@
    "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
   },
   {
-   "id": "parcela_alto_085",
+   "id": "parcela_alto_087",
    "tipo": "parcela",
    "castro": "alto_do_castro",
-   "estado": "barbecho",
+   "estado": "campo",
    "hectareas": 0.18,
    "punto": [
     78.7,
@@ -11068,15 +11169,15 @@
    "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
   },
   {
-   "id": "parcela_alto_086",
+   "id": "parcela_alto_088",
    "tipo": "parcela",
    "castro": "alto_do_castro",
    "estado": "campo",
    "hectareas": 0.18,
    "punto": [
-    251.9,
-    -1077.3,
-    261.6
+    257.6,
+    -1109.3,
+    261.4
    ],
    "area": [
     [
@@ -11105,15 +11206,15 @@
     ],
     [
      247.0,
-     -1151.0
+     -1175.0
     ],
     [
      255.0,
-     -1151.0
+     -1175.0
     ],
     [
-     263.0,
-     -1127.0
+     255.0,
+     -1143.0
     ],
     [
      271.0,
@@ -11140,22 +11241,7 @@
      -1071.0
     ]
    ],
-   "huecos": [
-    [
-     [
-      191.0,
-      -855.0
-     ],
-     [
-      191.0,
-      -871.0
-     ],
-     [
-      207.0,
-      -871.0
-     ]
-    ]
-   ],
+   "huecos": [],
    "certeza": "reconstruccion",
    "fuentes": [
     "cobas_parcero_2006",
@@ -11165,7 +11251,7 @@
    "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
   },
   {
-   "id": "parcela_alto_087",
+   "id": "parcela_alto_089",
    "tipo": "parcela",
    "castro": "alto_do_castro",
    "estado": "barbecho",
@@ -11250,68 +11336,10 @@
    "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
   },
   {
-   "id": "parcela_alto_088",
+   "id": "parcela_alto_090",
    "tipo": "parcela",
    "castro": "alto_do_castro",
-   "estado": "campo",
-   "hectareas": 0.17,
-   "punto": [
-    138.1,
-    -1276.8,
-    236.1
-   ],
-   "area": [
-    [
-     111.0,
-     -1247.0
-    ],
-    [
-     111.0,
-     -1271.0
-    ],
-    [
-     135.0,
-     -1295.0
-    ],
-    [
-     151.0,
-     -1295.0
-    ],
-    [
-     151.0,
-     -1319.0
-    ],
-    [
-     159.0,
-     -1319.0
-    ],
-    [
-     167.0,
-     -1287.0
-    ],
-    [
-     143.0,
-     -1271.0
-    ],
-    [
-     135.0,
-     -1247.0
-    ]
-   ],
-   "huecos": [],
-   "certeza": "reconstruccion",
-   "fuentes": [
-    "cobas_parcero_2006",
-    "ign_mdt05"
-   ],
-   "documento": "docs/historia/castros/alto-do-castro.md",
-   "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
-  },
-  {
-   "id": "parcela_alto_089",
-   "tipo": "parcela",
-   "castro": "alto_do_castro",
-   "estado": "campo",
+   "estado": "barbecho",
    "hectareas": 0.17,
    "punto": [
     -288.6,
@@ -11366,72 +11394,10 @@
    "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
   },
   {
-   "id": "parcela_alto_090",
-   "tipo": "parcela",
-   "castro": "alto_do_castro",
-   "estado": "barbecho",
-   "hectareas": 0.17,
-   "punto": [
-    -93.9,
-    -977.5,
-    213.6
-   ],
-   "area": [
-    [
-     -105.0,
-     -927.0
-    ],
-    [
-     -97.0,
-     -935.0
-    ],
-    [
-     -97.0,
-     -983.0
-    ],
-    [
-     -105.0,
-     -983.0
-    ],
-    [
-     -105.0,
-     -1007.0
-    ],
-    [
-     -113.0,
-     -1007.0
-    ],
-    [
-     -121.0,
-     -1031.0
-    ],
-    [
-     -97.0,
-     -1007.0
-    ],
-    [
-     -81.0,
-     -1007.0
-    ],
-    [
-     -81.0,
-     -935.0
-    ]
-   ],
-   "huecos": [],
-   "certeza": "reconstruccion",
-   "fuentes": [
-    "cobas_parcero_2006",
-    "ign_mdt05"
-   ],
-   "documento": "docs/historia/castros/alto-do-castro.md",
-   "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
-  },
-  {
    "id": "parcela_alto_091",
    "tipo": "parcela",
    "castro": "alto_do_castro",
-   "estado": "barbecho",
+   "estado": "campo",
    "hectareas": 0.17,
    "punto": [
     70.6,
@@ -11497,7 +11463,65 @@
    "id": "parcela_alto_092",
    "tipo": "parcela",
    "castro": "alto_do_castro",
-   "estado": "barbecho",
+   "estado": "campo",
+   "hectareas": 0.17,
+   "punto": [
+    138.1,
+    -1276.8,
+    236.1
+   ],
+   "area": [
+    [
+     111.0,
+     -1247.0
+    ],
+    [
+     111.0,
+     -1271.0
+    ],
+    [
+     135.0,
+     -1295.0
+    ],
+    [
+     151.0,
+     -1295.0
+    ],
+    [
+     151.0,
+     -1319.0
+    ],
+    [
+     159.0,
+     -1319.0
+    ],
+    [
+     167.0,
+     -1287.0
+    ],
+    [
+     143.0,
+     -1271.0
+    ],
+    [
+     135.0,
+     -1247.0
+    ]
+   ],
+   "huecos": [],
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "cobas_parcero_2006",
+    "ign_mdt05"
+   ],
+   "documento": "docs/historia/castros/alto-do-castro.md",
+   "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
+  },
+  {
+   "id": "parcela_alto_093",
+   "tipo": "parcela",
+   "castro": "alto_do_castro",
+   "estado": "campo",
    "hectareas": 0.17,
    "punto": [
     107.6,
@@ -11544,10 +11568,10 @@
    "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
   },
   {
-   "id": "parcela_alto_093",
+   "id": "parcela_alto_094",
    "tipo": "parcela",
    "castro": "alto_do_castro",
-   "estado": "barbecho",
+   "estado": "campo",
    "hectareas": 0.17,
    "punto": [
     -208.7,
@@ -11590,89 +11614,10 @@
    "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
   },
   {
-   "id": "parcela_alto_094",
-   "tipo": "parcela",
-   "castro": "alto_do_castro",
-   "estado": "campo",
-   "hectareas": 0.16,
-   "punto": [
-    16.4,
-    -985.1,
-    232.3
-   ],
-   "area": [
-    [
-     23.0,
-     -991.0
-    ],
-    [
-     23.0,
-     -1023.0
-    ],
-    [
-     39.0,
-     -1023.0
-    ],
-    [
-     47.0,
-     -991.0
-    ]
-   ],
-   "huecos": [
-    [
-     [
-      -1.0,
-      -935.0
-     ],
-     [
-      -1.0,
-      -975.0
-     ],
-     [
-      7.0,
-      -975.0
-     ],
-     [
-      15.0,
-      -967.0
-     ],
-     [
-      15.0,
-      -935.0
-     ]
-    ],
-    [
-     [
-      -9.0,
-      -983.0
-     ],
-     [
-      -17.0,
-      -999.0
-     ],
-     [
-      7.0,
-      -1007.0
-     ],
-     [
-      -1.0,
-      -983.0
-     ]
-    ]
-   ],
-   "certeza": "reconstruccion",
-   "fuentes": [
-    "cobas_parcero_2006",
-    "ign_mdt05"
-   ],
-   "documento": "docs/historia/castros/alto-do-castro.md",
-   "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
-  },
-  {
    "id": "parcela_alto_095",
    "tipo": "parcela",
    "castro": "alto_do_castro",
-   "estado": "barbecho",
+   "estado": "campo",
    "hectareas": 0.16,
    "punto": [
     -325.6,
@@ -11733,52 +11678,6 @@
    "estado": "campo",
    "hectareas": 0.16,
    "punto": [
-    -101.0,
-    -1276.0,
-    205.8
-   ],
-   "area": [
-    [
-     -105.0,
-     -1239.0
-    ],
-    [
-     -105.0,
-     -1255.0
-    ],
-    [
-     -121.0,
-     -1263.0
-    ],
-    [
-     -121.0,
-     -1287.0
-    ],
-    [
-     -81.0,
-     -1311.0
-    ],
-    [
-     -89.0,
-     -1247.0
-    ]
-   ],
-   "huecos": [],
-   "certeza": "reconstruccion",
-   "fuentes": [
-    "cobas_parcero_2006",
-    "ign_mdt05"
-   ],
-   "documento": "docs/historia/castros/alto-do-castro.md",
-   "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
-  },
-  {
-   "id": "parcela_alto_097",
-   "tipo": "parcela",
-   "castro": "alto_do_castro",
-   "estado": "campo",
-   "hectareas": 0.16,
-   "punto": [
     -399.6,
     -916.0,
     187.0
@@ -11827,10 +11726,10 @@
    "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
   },
   {
-   "id": "parcela_alto_098",
+   "id": "parcela_alto_097",
    "tipo": "parcela",
    "castro": "alto_do_castro",
-   "estado": "barbecho",
+   "estado": "campo",
    "hectareas": 0.16,
    "punto": [
     123.3,
@@ -11885,10 +11784,56 @@
    "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
   },
   {
-   "id": "parcela_alto_099",
+   "id": "parcela_alto_098",
    "tipo": "parcela",
    "castro": "alto_do_castro",
    "estado": "barbecho",
+   "hectareas": 0.16,
+   "punto": [
+    -122.4,
+    -803.0,
+    208.2
+   ],
+   "area": [
+    [
+     -129.0,
+     -767.0
+    ],
+    [
+     -137.0,
+     -839.0
+    ],
+    [
+     -121.0,
+     -839.0
+    ],
+    [
+     -121.0,
+     -823.0
+    ],
+    [
+     -105.0,
+     -807.0
+    ],
+    [
+     -105.0,
+     -775.0
+    ]
+   ],
+   "huecos": [],
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "cobas_parcero_2006",
+    "ign_mdt05"
+   ],
+   "documento": "docs/historia/castros/alto-do-castro.md",
+   "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
+  },
+  {
+   "id": "parcela_alto_099",
+   "tipo": "parcela",
+   "castro": "alto_do_castro",
+   "estado": "campo",
    "hectareas": 0.15,
    "punto": [
     277.3,
@@ -11968,46 +11913,46 @@
    "estado": "barbecho",
    "hectareas": 0.15,
    "punto": [
-    -212.0,
-    -1054.0,
-    199.6
+    -158.7,
+    -1181.7,
+    200.2
    ],
    "area": [
     [
-     -217.0,
-     -1023.0
+     -145.0,
+     -1135.0
     ],
     [
-     -233.0,
-     -1047.0
+     -161.0,
+     -1159.0
     ],
     [
-     -225.0,
-     -1047.0
+     -177.0,
+     -1159.0
     ],
     [
-     -225.0,
-     -1079.0
+     -177.0,
+     -1191.0
     ],
     [
-     -209.0,
-     -1087.0
+     -161.0,
+     -1199.0
     ],
     [
-     -193.0,
-     -1071.0
+     -153.0,
+     -1231.0
     ],
     [
-     -193.0,
-     -1055.0
+     -145.0,
+     -1231.0
     ],
     [
-     -201.0,
-     -1055.0
+     -153.0,
+     -1159.0
     ],
     [
-     -201.0,
-     -1023.0
+     -137.0,
+     -1143.0
     ]
    ],
    "huecos": [],
@@ -12023,45 +11968,37 @@
    "id": "parcela_alto_101",
    "tipo": "parcela",
    "castro": "alto_do_castro",
-   "estado": "barbecho",
+   "estado": "campo",
    "hectareas": 0.15,
    "punto": [
-    -175.1,
-    -1070.1,
-    202.5
+    -94.7,
+    -929.6,
+    213.9
    ],
    "area": [
     [
-     -185.0,
-     -1039.0
+     -113.0,
+     -887.0
     ],
     [
-     -185.0,
-     -1047.0
+     -105.0,
+     -935.0
     ],
     [
-     -201.0,
-     -1047.0
+     -97.0,
+     -935.0
     ],
     [
-     -193.0,
-     -1079.0
+     -97.0,
+     -975.0
     ],
     [
-     -177.0,
-     -1095.0
+     -81.0,
+     -975.0
     ],
     [
-     -145.0,
-     -1087.0
-    ],
-    [
-     -177.0,
-     -1055.0
-    ],
-    [
-     -177.0,
-     -1039.0
+     -89.0,
+     -895.0
     ]
    ],
    "huecos": [],
@@ -12077,49 +12014,37 @@
    "id": "parcela_alto_102",
    "tipo": "parcela",
    "castro": "alto_do_castro",
-   "estado": "campo",
+   "estado": "barbecho",
    "hectareas": 0.15,
    "punto": [
-    -11.3,
-    -1197.1,
-    217.1
+    -136.5,
+    -1205.1,
+    202.8
    ],
    "area": [
     [
-     -17.0,
-     -1151.0
+     -153.0,
+     -1167.0
     ],
     [
-     -25.0,
-     -1159.0
+     -145.0,
+     -1247.0
     ],
     [
-     -25.0,
+     -129.0,
+     -1263.0
+    ],
+    [
+     -129.0,
      -1199.0
     ],
     [
-     -17.0,
+     -137.0,
      -1199.0
     ],
     [
-     -17.0,
-     -1223.0
-    ],
-    [
-     -1.0,
-     -1239.0
-    ],
-    [
-     7.0,
-     -1199.0
-    ],
-    [
-     -9.0,
-     -1191.0
-    ],
-    [
-     -9.0,
-     -1151.0
+     -137.0,
+     -1175.0
     ]
    ],
    "huecos": [],
@@ -12136,249 +12061,44 @@
    "tipo": "parcela",
    "castro": "alto_do_castro",
    "estado": "barbecho",
-   "hectareas": 0.14,
+   "hectareas": 0.12,
    "punto": [
-    145.2,
-    -1089.2,
-    252.8
+    49.3,
+    -921.7,
+    238.7
    ],
    "area": [
     [
-     151.0,
-     -1031.0
+     39.0,
+     -871.0
     ],
     [
-     127.0,
-     -1055.0
-    ],
-    [
-     127.0,
-     -1079.0
-    ],
-    [
-     135.0,
-     -1079.0
-    ],
-    [
-     143.0,
-     -1055.0
-    ],
-    [
-     159.0,
-     -1055.0
-    ],
-    [
-     159.0,
-     -1031.0
-    ]
-   ],
-   "huecos": [
-    [
-     [
-      135.0,
-      -1095.0
-     ],
-     [
-      135.0,
-      -1127.0
-     ],
-     [
-      159.0,
-      -1143.0
-     ],
-     [
-      159.0,
-      -1111.0
-     ]
-    ]
-   ],
-   "certeza": "reconstruccion",
-   "fuentes": [
-    "cobas_parcero_2006",
-    "ign_mdt05"
-   ],
-   "documento": "docs/historia/castros/alto-do-castro.md",
-   "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
-  },
-  {
-   "id": "parcela_alto_104",
-   "tipo": "parcela",
-   "castro": "alto_do_castro",
-   "estado": "barbecho",
-   "hectareas": 0.13,
-   "punto": [
-    101.0,
-    -978.6,
-    237.1
-   ],
-   "area": [
-    [
-     71.0,
-     -887.0
-    ],
-    [
-     87.0,
+     39.0,
      -935.0
     ],
     [
-     103.0,
-     -943.0
+     47.0,
+     -935.0
     ],
     [
-     87.0,
-     -895.0
-    ]
-   ],
-   "huecos": [
-    [
-     [
-      111.0,
-      -1015.0
-     ],
-     [
-      95.0,
-      -1079.0
-     ],
-     [
-      111.0,
-      -1063.0
-     ],
-     [
-      111.0,
-      -1031.0
-     ],
-     [
-      119.0,
-      -1031.0
-     ],
-     [
-      119.0,
-      -1015.0
-     ]
-    ],
-    [
-     [
-      111.0,
-      -943.0
-     ],
-     [
-      127.0,
-      -959.0
-     ],
-     [
-      127.0,
-      -943.0
-     ]
-    ]
-   ],
-   "certeza": "reconstruccion",
-   "fuentes": [
-    "cobas_parcero_2006",
-    "ign_mdt05"
-   ],
-   "documento": "docs/historia/castros/alto-do-castro.md",
-   "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
-  },
-  {
-   "id": "parcela_alto_105",
-   "tipo": "parcela",
-   "castro": "alto_do_castro",
-   "estado": "campo",
-   "hectareas": 0.12,
-   "punto": [
-    -89.4,
-    -1139.0,
-    208.7
-   ],
-   "area": [
-    [
-     -73.0,
-     -1119.0
-    ],
-    [
-     -89.0,
-     -1143.0
-    ],
-    [
-     -121.0,
-     -1151.0
-    ],
-    [
-     -121.0,
-     -1191.0
-    ],
-    [
-     -105.0,
-     -1175.0
-    ],
-    [
-     -105.0,
-     -1151.0
-    ],
-    [
-     -89.0,
-     -1151.0
-    ],
-    [
-     -65.0,
-     -1127.0
-    ]
-   ],
-   "huecos": [
-    [
-     [
-      -65.0,
-      -1087.0
-     ],
-     [
-      -65.0,
-      -1103.0
-     ],
-     [
-      -41.0,
-      -1095.0
-     ],
-     [
-      -41.0,
-      -1087.0
-     ]
-    ]
-   ],
-   "certeza": "reconstruccion",
-   "fuentes": [
-    "cobas_parcero_2006",
-    "ign_mdt05"
-   ],
-   "documento": "docs/historia/castros/alto-do-castro.md",
-   "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
-  },
-  {
-   "id": "parcela_alto_106",
-   "tipo": "parcela",
-   "castro": "alto_do_castro",
-   "estado": "barbecho",
-   "hectareas": 0.12,
-   "punto": [
-    -73.9,
-    -933.2,
-    217.6
-   ],
-   "area": [
-    [
-     -89.0,
-     -903.0
-    ],
-    [
-     -81.0,
+     47.0,
      -959.0
     ],
     [
-     -65.0,
+     63.0,
      -959.0
     ],
     [
-     -57.0,
+     63.0,
      -927.0
+    ],
+    [
+     55.0,
+     -927.0
+    ],
+    [
+     47.0,
+     -871.0
     ]
    ],
    "huecos": [],
@@ -12391,7 +12111,7 @@
    "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
   },
   {
-   "id": "parcela_alto_107",
+   "id": "parcela_alto_104",
    "tipo": "parcela",
    "castro": "alto_do_castro",
    "estado": "barbecho",
@@ -12437,32 +12157,32 @@
    "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
   },
   {
-   "id": "parcela_alto_108",
+   "id": "parcela_alto_105",
    "tipo": "parcela",
    "castro": "alto_do_castro",
-   "estado": "campo",
+   "estado": "barbecho",
    "hectareas": 0.11,
    "punto": [
-    241.1,
-    -1155.9,
-    261.5
+    -193.7,
+    -627.0,
+    193.7
    ],
    "area": [
     [
-     239.0,
-     -1143.0
+     -193.0,
+     -607.0
     ],
     [
-     231.0,
-     -1191.0
+     -225.0,
+     -647.0
     ],
     [
-     255.0,
-     -1199.0
+     -169.0,
+     -631.0
     ],
     [
-     255.0,
-     -1151.0
+     -169.0,
+     -615.0
     ]
    ],
    "huecos": [],
@@ -12475,10 +12195,10 @@
    "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
   },
   {
-   "id": "parcela_alto_109",
+   "id": "parcela_alto_106",
    "tipo": "parcela",
    "castro": "alto_do_castro",
-   "estado": "campo",
+   "estado": "barbecho",
    "hectareas": 0.11,
    "punto": [
     -45.9,
@@ -12521,45 +12241,7 @@
    "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
   },
   {
-   "id": "parcela_alto_110",
-   "tipo": "parcela",
-   "castro": "alto_do_castro",
-   "estado": "barbecho",
-   "hectareas": 0.11,
-   "punto": [
-    -193.7,
-    -627.0,
-    193.7
-   ],
-   "area": [
-    [
-     -193.0,
-     -607.0
-    ],
-    [
-     -225.0,
-     -647.0
-    ],
-    [
-     -169.0,
-     -631.0
-    ],
-    [
-     -169.0,
-     -615.0
-    ]
-   ],
-   "huecos": [],
-   "certeza": "reconstruccion",
-   "fuentes": [
-    "cobas_parcero_2006",
-    "ign_mdt05"
-   ],
-   "documento": "docs/historia/castros/alto-do-castro.md",
-   "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
-  },
-  {
-   "id": "parcela_alto_111",
+   "id": "parcela_alto_107",
    "tipo": "parcela",
    "castro": "alto_do_castro",
    "estado": "campo",
@@ -12601,7 +12283,7 @@
    "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
   },
   {
-   "id": "parcela_alto_112",
+   "id": "parcela_alto_108",
    "tipo": "parcela",
    "castro": "alto_do_castro",
    "estado": "barbecho",
@@ -12651,10 +12333,10 @@
    "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba (0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."
   },
   {
-   "id": "parcela_alto_113",
+   "id": "parcela_alto_109",
    "tipo": "parcela",
    "castro": "alto_do_castro",
-   "estado": "barbecho",
+   "estado": "campo",
    "hectareas": 0.1,
    "punto": [
     -258.0,
