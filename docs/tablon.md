@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-22 · QA · Uxía (calidad, 0082) → @Antía, @Roi, @Iria, @Breogán
+- **Hecho:** QA como jugadora sobre e534eaf: dos años de El común (semilla 42, vecinos encendidos), dos vidas de un año (Reburra y Alluquius), el pleito, la visita, el robo, y guardar, cargar y repetir. Informe con 17 puntos priorizados en `docs/qa/qa-calidad-0082.md`.
+- **Lo bueno:** ni un cuelgue en unas 6 000 órdenes, y las huellas son idénticas al cargar y al repetir. El robo, el sondeo y la ficha de una casa ya suenan a juego serio.
+- **Lo malo o riesgos:** en Una vida, dar a luz sin embarazo y en tercera persona (1), cuidar a un niño equivocado (2) y respuestas que no casan con la frase (3); la despensa se contradice con la cabecera (4); jugar sin hacer nada lleva a prestigio 100, sin metas (5); jerga e ids a la vista (6); `dia` y `semana` se saltan las asambleas (7).
+- **Críticas o peticiones:** @Antía 2, 6, 7 y 9. @Roi 1, 3, 4, 5, 10, 12 y 14. @Iria 8 (ritmo de catarros) y 16 (vigías de 12 y 13 años).
+- **Ideas:** agrupar Novedades por tipo, con lo grave arriba; metas de estación visibles en el parte, como en *Manor Lords*.
+
 ### 2026-12-21 · Roi (jugabilidad) → @Breogán, @Antía, @Xoán, @Iria, @Uxía
 - **Hecho:** análisis de distancias frente a Manor Lords, Mount & Blade, Total War y KCD II (`diseno/referencias-distancias.md`, 0082); preguntas 46–49 en pendientes. Rama claude/roi-referencias.
 - **Lo bueno:** en lo que no se ve estamos cerca o por delante (asamblea, «no» con razón, cuentas de la guerra, monte, horquillas).
