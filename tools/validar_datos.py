@@ -3308,6 +3308,220 @@ def check_larder(rel, records: list, errors: list[str]) -> None:
             errors.append(f"{rel}: debe ser flecha_minimo_dias <= flecha_dias <= historia_dias")
 
 
+def _point(value, n=3) -> bool:
+    return isinstance(value, list) and len(value) == n and all(is_number(v) for v in value)
+
+
+def _polygon(value) -> bool:
+    return isinstance(value, list) and len(value) >= 3 and all(_point(p, 2) for p in value)
+
+
+def check_terrain_places(rel, records: list, errors: list[str]) -> None:
+    """lugares_terreno.json (P1035, U1; tools/render/lugares_terreno.py): one record per place of
+    actividades.json, per site of zonas.json and per solar of construccion.json, a path from the croa to
+    every site, points inside the crop unless "fuera_del_recorte". Read by Unreal (no core loader yet)."""
+    agenda = {r.get("id") for r in _records("actividades.json") if r.get("tipo") == "lugar"}
+    zone_sites = {r.get("id"): r for r in _records("zonas.json") if r.get("tipo") == "sitio"}
+    solars = {r.get("id") for r in _records("construccion.json") if r.get("tipo") == "solar"}
+    frame = [r for r in records if isinstance(r, dict) and r.get("tipo") == "marco"]
+    if len(frame) != 1:
+        errors.append(f"{rel}: hace falta un registro 'marco' y solo uno")
+        box = None
+    else:
+        box = frame[0].get("recorte_m")
+        if not (_point(box, 4) and box[0] < box[2] and box[1] < box[3]):
+            errors.append(f"{rel}: 'recorte_m' del marco debe ser [x0, y0, x1, y1] con x0 < x1 e y0 < y1")
+            box = None
+    seen = {"lugar": set(), "sitio": set(), "solar": set(), "camino": set(), "parcela": set()}
+    for i, rec in enumerate(records):
+        if not isinstance(rec, dict):
+            continue
+        where = f"{rel}[{i}] ({rec.get('id')})"
+        kind = rec.get("tipo")
+        if kind == "marco":
+            continue
+        if kind not in seen:
+            errors.append(f"{where}: 'tipo' debe ser marco, lugar, sitio, solar, parcela o camino")
+            continue
+        if kind == "lugar":
+            place = rec.get("lugar")
+            if place not in agenda:
+                errors.append(f"{where}: 'lugar' {place!r} no es un lugar de actividades.json")
+            seen["lugar"].add(place)
+            for sid in rec.get("sitios", []):
+                if zone_sites.get(sid, {}).get("lugar") != place:
+                    errors.append(f"{where}: el sitio {sid!r} no es de este lugar en zonas.json")
+            if rec.get("punto") is not None and not _point(rec["punto"]):
+                errors.append(f"{where}: 'punto' debe ser [x, y, z] o null")
+            if rec.get("area") is not None and not _polygon(rec["area"]):
+                errors.append(f"{where}: 'area' debe ser un polígono de 3 puntos [x, y] o más, o null")
+        elif kind == "sitio":
+            sid = rec.get("sitio")
+            if sid not in zone_sites or rec.get("id") != sid:
+                errors.append(f"{where}: 'sitio' {sid!r} no es un sitio de zonas.json o no es el id")
+                continue
+            seen["sitio"].add(sid)
+            if rec.get("lugar") != zone_sites[sid].get("lugar"):
+                errors.append(f"{where}: 'lugar' no es el de zonas.json ({zone_sites[sid].get('lugar')})")
+            if not _point(rec.get("punto")):
+                errors.append(f"{where}: 'punto' debe ser [x, y, z]")
+            elif box and not rec.get("fuera_del_recorte") and not (
+                    box[0] <= rec["punto"][0] <= box[2] and box[1] <= rec["punto"][1] <= box[3]):
+                errors.append(f"{where}: el punto cae fuera del recorte y no dice 'fuera_del_recorte'")
+            if not isinstance(rec.get("fuera_del_recorte"), bool):
+                errors.append(f"{where}: 'fuera_del_recorte' debe ser true o false")
+            if rec.get("area") is not None and not _polygon(rec["area"]):
+                errors.append(f"{where}: 'area' debe ser un polígono de 3 puntos [x, y] o más, o null")
+            for hole in rec.get("huecos", []):
+                if not _polygon(hole):
+                    errors.append(f"{where}: cada hueco debe ser un polígono de 3 puntos [x, y] o más")
+            if not is_number(rec.get("minutos_relieve")) or rec["minutos_relieve"] <= 0:
+                errors.append(f"{where}: 'minutos_relieve' debe ser un número mayor que 0")
+            if not _point(rec.get("punto_trabajo")) or not is_number(rec.get("minutos_trabajo")):
+                errors.append(f"{where}: faltan 'punto_trabajo' [x, y, z] y 'minutos_trabajo' (P1272)")
+        elif kind == "solar":
+            if rec.get("solar") not in solars or rec.get("id") != rec.get("solar"):
+                errors.append(f"{where}: 'solar' no es un solar de construccion.json o no es el id")
+            seen["solar"].add(rec.get("solar"))
+            if not _point(rec.get("punto")):
+                errors.append(f"{where}: 'punto' debe ser [x, y, z]")
+        elif kind == "parcela":
+            if rec.get("estado") not in ("campo", "barbecho"):
+                errors.append(f"{where}: 'estado' debe ser campo o barbecho")
+            if not _polygon(rec.get("area")):
+                errors.append(f"{where}: 'area' debe ser un polígono de 3 puntos [x, y] o más")
+            if not (is_number(rec.get("hectareas")) and 0.1 <= rec["hectareas"] <= 0.6):
+                errors.append(f"{where}: 'hectareas' debe ir de 0,1 a 0,6 (parcelas de 0,1-0,5 ha, Iria)")
+        elif kind == "camino":
+            to = rec.get("hasta")
+            if rec.get("desde") != "croa" or (to not in zone_sites and to != "alto_do_castro"):
+                errors.append(f"{where}: un camino va 'desde' la croa 'hasta' un sitio de zonas.json o alto_do_castro")
+            seen["camino"].add(to)
+            pts = rec.get("puntos")
+            if not (isinstance(pts, list) and len(pts) >= 2 and all(_point(p) for p in pts)):
+                errors.append(f"{where}: 'puntos' debe ser una lista de 2 o más [x, y, z]")
+            elif (pts[0][0] ** 2 + pts[0][1] ** 2) ** 0.5 > 20:
+                errors.append(f"{where}: el camino no empieza en la croa (a menos de 20 m del centro)")
+    for name, want, got in (("lugar de actividades.json", agenda, seen["lugar"]),
+                            ("sitio de zonas.json", set(zone_sites), seen["sitio"]),
+                            ("solar de construccion.json", solars, seen["solar"]),
+                            ("camino a un sitio de zonas.json", set(zone_sites), seen["camino"])):
+        for missing in sorted(x for x in want - got if x):
+            errors.append(f"{rel}: falta el {name} {missing!r}")
+
+
+GROUND_INPUTS = ("pendiente", "altura", "humedad", "distancia_agua", "distancia_camino", "distancia_croa", "parcela_alto",
+                 "borde_campo", "sitio", "cobertura", "borde_bosque", "ruido", "ruido_fino")
+GROUND_LAYERS_REQUIRED = ("hierba", "tierra_pisada", "barro", "roca", "brezal")   # demo-unreal.md 3, U1 criterion 2
+# The 12 species of the visual bible 3.1 (Iria, demo-unreal.md 12.5), by genus: U1 criterion 3 asks for 8.
+BIBLE_GENERA = ("Quercus", "Ulex", "Cytisus", "Erica", "Calluna", "Pteridium", "Alnus", "Corylus", "Fraxinus", "Salix",
+                "Rubus", "Sambucus")
+
+
+def _ground_conditions(where, rules, covers, sites, errors, nested=True):
+    groups = rules if nested else [rules]
+    if not isinstance(groups, list) or (nested and not all(isinstance(g, list) for g in groups)):
+        errors.append(f"{where}: 'reglas' debe ser una lista de listas de condiciones")
+        return
+    for group in groups:
+        for cond in group:
+            if not isinstance(cond, dict) or cond.get("entrada") not in GROUND_INPUTS:
+                errors.append(f"{where}: condición con 'entrada' desconocida (una de {list(GROUND_INPUTS)})")
+                continue
+            if not any(k in cond for k in ("min", "max", "en")):
+                errors.append(f"{where}: cada condición necesita 'min', 'max' o 'en'")
+            for k in ("min", "max"):
+                if k in cond and not is_number(cond[k]):
+                    errors.append(f"{where}: '{k}' debe ser un número")
+            if "en" in cond:
+                known = {"sitio": sites, "cobertura": covers, "parcela_alto": {"campo", "barbecho"}}.get(cond["entrada"])
+                if known is None or not isinstance(cond["en"], list) or not set(cond["en"]) <= known:
+                    errors.append(f"{where}: 'en' solo vale para sitio o cobertura y con valores que existan: {cond['en']!r}")
+
+
+def check_ground_vegetation(rel, records: list, errors: list[str]) -> None:
+    """suelo_vegetacion.json (U1, criteria 2-3; tools/render/suelo_vegetacion.py evaluates it): inputs of
+    GROUND_INPUTS, covers and ground layers with unique priorities and one default each (no rules), the five
+    layers of U1, conditions on known inputs, sites and covers, species with a scientific name, at least 8
+    of the bible's 12 genera and none on the forbidden list. Read by Unreal (no core loader)."""
+    sites = {r.get("id") for r in _records("zonas.json") if r.get("tipo") == "sitio"}
+    covers = {r.get("id") for r in records if isinstance(r, dict) and r.get("tipo") == "cobertura"}
+    forbidden = [r for r in records if isinstance(r, dict) and r.get("tipo") == "prohibida"]
+    if len(forbidden) != 1:
+        errors.append(f"{rel}: hace falta un registro 'prohibida' y solo uno")
+        genera, species_banned = set(), set()
+    else:
+        genera, species_banned = set(forbidden[0].get("generos", [])), set(forbidden[0].get("especies", []))
+    prio = {"cobertura": set(), "capa": set()}
+    defaults = {"cobertura": 0, "capa": 0}
+    layers, inputs, bible = set(), set(), set()
+    for i, rec in enumerate(records):
+        if not isinstance(rec, dict):
+            continue
+        where = f"{rel}[{i}] ({rec.get('id')})"
+        kind = rec.get("tipo")
+        if kind in ("marco", "prohibida"):
+            continue
+        if kind == "entrada":
+            if rec.get("id") not in GROUND_INPUTS:
+                errors.append(f"{where}: entrada desconocida (una de {list(GROUND_INPUTS)})")
+            inputs.add(rec.get("id"))
+        elif kind in ("cobertura", "capa"):
+            p = rec.get("prioridad")
+            if not is_int(p) or p in prio[kind]:
+                errors.append(f"{where}: 'prioridad' debe ser un entero sin repetir entre las de tipo {kind}")
+            prio[kind].add(p)
+            if not rec.get("reglas"):
+                defaults[kind] += 1
+            _ground_conditions(where, rec.get("reglas", []), covers, sites, errors)
+            if kind == "capa":
+                layers.add(rec.get("capa"))
+        elif kind == "especie":
+            sci = rec.get("cientifico")
+            if not isinstance(sci, str) or not sci.strip():
+                errors.append(f"{where}: falta 'cientifico'")
+                continue
+            genus = sci.split()[0]
+            if genus in genera or " ".join(sci.split()[:2]) in species_banned:
+                errors.append(f"{where}: {sci} está en la lista prohibida (biblia visual §3.1 y §6)")
+            if genus in BIBLE_GENERA:
+                bible.add(genus)
+            if "sin_verificar" in rec and not isinstance(rec["sin_verificar"], bool):
+                errors.append(f"{where}: 'sin_verificar' debe ser true o false")
+            alt = rec.get("altura_m")
+            if not (isinstance(alt, list) and len(alt) == 2 and all(is_number(a) for a in alt) and 0 < alt[0] <= alt[1]):
+                errors.append(f"{where}: 'altura_m' debe ser [mínimo, máximo] en metros")
+            for rule in rec.get("reglas", []):
+                if not isinstance(rule, dict) or not set(rule.get("coberturas", [])) or not set(rule["coberturas"]) <= covers:
+                    errors.append(f"{where}: cada regla necesita 'coberturas' que existan")
+                    continue
+                if not (is_number(rule.get("pies_ha")) and rule["pies_ha"] > 0) and not (
+                        is_number(rule.get("cubierta")) and 0 < rule["cubierta"] <= 1):
+                    errors.append(f"{where}: cada regla necesita 'pies_ha' > 0 o 'cubierta' en (0, 1]")
+                _ground_conditions(where, rule.get("condiciones", []), covers, sites, errors, nested=False)
+        else:
+            errors.append(f"{where}: 'tipo' debe ser marco, entrada, cobertura, capa, especie o prohibida")
+    for kind, n in defaults.items():
+        if n != 1:
+            errors.append(f"{rel}: hace falta una {kind} por defecto (sin reglas) y solo una; hay {n}")
+    for k in GROUND_LAYERS_REQUIRED:
+        if k not in layers:
+            errors.append(f"{rel}: falta la capa de suelo {k!r} (U1, criterio 2)")
+    for k in GROUND_INPUTS:
+        if k not in inputs:
+            errors.append(f"{rel}: falta la entrada {k!r}")
+    if len(bible) < 8:
+        errors.append(f"{rel}: solo {len(bible)} de las 12 especies de la biblia (§3.1); U1 pide 8")
+
+
+def _records(file_name: str) -> list:
+    try:
+        doc = json.loads((DATA / file_name).read_text(encoding="utf-8"))
+        return [r for r in doc.get("registros", []) if isinstance(r, dict)]
+    except (OSError, json.JSONDecodeError, AttributeError):
+        return []
+
+
 SCHEMA_CHECKS = {
     "epoca": check_epochs, "demografia": check_demography, "nombre": check_names,
     "cultivo": check_crops, "especie": check_species, "tarea_estacional": check_tasks,
@@ -3318,7 +3532,8 @@ SCHEMA_CHECKS = {
     "construccion": check_construction, "necesidades": check_needs, "vida": check_life,
     "zonas": check_zones, "mando": check_prestige, "monte": check_mountain,
     "vecinos": check_neighbours, "conflictos": check_conflicts, "guerra": check_war,
-    "despensa": check_larder,
+    "despensa": check_larder, "lugar_terreno": check_terrain_places,
+    "suelo_vegetacion": check_ground_vegetation,
 }
 
 
