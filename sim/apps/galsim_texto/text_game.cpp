@@ -699,7 +699,9 @@ void TextGame::load_game(std::span<const std::string_view> words, std::ostream& 
         out << "No puedo cargar la partida: " << error << ". Sigues en la partida de antes.\n";
         return;
     }
+    const std::uint64_t reports = reports_;  // the C bridge counts the reports across a load
     *this = std::move(*loaded);
+    reports_ = reports;
     out << "Partida cargada de " << path << ": " << when_words() << ".\n";
     (void)write_record(out);
     report(out);
@@ -820,10 +822,18 @@ void TextGame::intro(std::ostream& out) {
     report(out);
 }
 
-void TextGame::report(std::ostream& out) {
+void TextGame::report(std::ostream& final_out) {
+    // The C bridge of block 3 (ADR 0045, P1034): the report is written here, the
+    // end of each part marked, and then copied to `final_out` byte for byte.
+    std::ostringstream out;
+    ReportText parts;
+    parts.day = world_.days_elapsed();
+    parts.from_day = reported_until_ + 1;
+    const auto mark = [&](ReportPart part) { parts.ends[static_cast<std::size_t>(part)] = static_cast<std::size_t>(out.tellp()); };
     const Date date = world_.date();
     out << "\n== " << format_date_es(date) << " · " << season_name_es(season_of(date.day_of_year)) << " · día "
         << day() << " de la partida ==\n";
+    mark(ReportPart::kHeader);
 
     // Population of each settlement.
     const std::int64_t today = world_.days_elapsed();
@@ -849,6 +859,7 @@ void TextGame::report(std::ostream& out) {
         out << " (" << women << " mujeres y " << total - women << " hombres; " << minors << " menores de "
             << adult_age << " años)\n";
     }
+    mark(ReportPart::kPopulation);
 
     show_food(out);
     if (const std::string bar = larder_bar(); !bar.empty()) out << bar << "\n";
@@ -875,7 +886,9 @@ void TextGame::report(std::ostream& out) {
             out << "Duermen con mucho frío en " << (cold.size() == 1 ? "la casa de " : "las casas de ") << names << ".\n";
         }
     }
+    mark(ReportPart::kBar);
     show_today(out, false);
+    mark(ReportPart::kToday);
 
     // What happened since the last report.
     std::vector<std::string> lines;
@@ -1426,6 +1439,7 @@ void TextGame::report(std::ostream& out) {
             if (!any) out << "  No llevaste ninguna propuesta: la asamblea sigue con lo de siempre.\n";
         }
     }
+    mark(ReportPart::kAssembly);
     tag_lines(today);
     {
         std::vector<std::size_t> order(lines.size());
@@ -1436,12 +1450,16 @@ void TextGame::report(std::ostream& out) {
         keep_line.resize(lines.size(), 0);
         std::vector<char> keep_sorted;
         keep_sorted.reserve(lines.size());
+        std::vector<std::int64_t> day_sorted;
+        day_sorted.reserve(lines.size());
         for (const std::size_t i : order) {
             sorted.push_back(std::move(lines[i]));
             keep_sorted.push_back(keep_line[i]);
+            day_sorted.push_back(line_day[i]);
         }
         lines = std::move(sorted);
         keep_line = std::move(keep_sorted);
+        line_day = std::move(day_sorted);
     }
     reported_until_ = today;
     if (lines.empty()) {
@@ -1451,14 +1469,17 @@ void TextGame::report(std::ostream& out) {
         constexpr std::size_t kMaxLines = 40;
         std::size_t hidden = 0;
         for (std::size_t i = 0; i < lines.size(); ++i) {
-            if (i < kMaxLines || keep_line[i] != 0) {
+            const bool shown = i < kMaxLines || keep_line[i] != 0;
+            if (shown) {
                 out << "  - " << lines[i] << "\n";
             } else {
                 ++hidden;
             }
+            parts.news.push_back(NewsLine{line_day[i], lines[i], shown, keep_line[i] != 0});
         }
         if (hidden > 0) out << "  … y " << hidden << " más.\n";
     }
+    mark(ReportPart::kNews);
     // The eve of an assembly: the houses, the norms and the menu (§2.2, P96).
     if (assembly_ != nullptr && assembly_->next_assembly_day(world_, today) == today + 1) {
         show_houses(out);
@@ -1466,7 +1487,13 @@ void TextGame::report(std::ostream& out) {
         show_norms(out);
         show_assembly_menu(out);
     }
+    mark(ReportPart::kEve);
     show_theft_stop(out);  // W15: the stop of a theft (ADR 0063 §16.2.4)
+    mark(ReportPart::kTheft);
+    parts.text = std::move(out).str();
+    final_out << parts.text;
+    last_report_ = std::move(parts);
+    ++reports_;
 }
 
 void TextGame::show_today(std::ostream& shown, bool full) {
@@ -2406,34 +2433,12 @@ void TextGame::show_people(std::ostream& out) const {
         std::stable_sort(people.begin(), people.end(), [&](PersonId a, PersonId b) { return house_of(a) < house_of(b); });
         PersonId last_house = kNobody;
         for (const PersonId id : people) {
-            const Person& p = world_.people().all()[id - 1];
             const PersonId house = house_of(id);
             if (house != kNobody && house != last_house) {
                 last_house = house;
-                const AssemblyHouse* votes = nullptr;
-                for (const AssemblyHouse& h : voting) {
-                    if (h.house == house) votes = &h;
-                }
-                const std::string herd = s.id == castro_ ? herd_house_heads(house) : std::string();
-                const std::string herd_note = herd.empty() ? std::string() : " · ganado: " + herd;
-                // C5 (P808): set aside, or not speaking with another house.
-                const std::string marks = s.id == castro_ ? house_conflict_marks(house, false) : std::string();
-                const std::string mark_note = marks.empty() ? std::string() : " · " + marks;
-                if (votes != nullptr) {
-                    out << "  Casa de " << name_of(votes->head) << " (vota en la asamblea; te escucha "
-                        << assembly_->data().trust_word(votes->trust) << trust_note(*votes) << ")" << herd_note << mark_note << "\n";
-                } else {
-                    out << "  Casa de " << name_of(house) << herd_note << mark_note << "\n";
-                }
+                out << people_house_line(house, s.id, voting) << "\n";
             }
-            out << "    " << name_of(id) << ", " << (p.sex == Sex::Female ? "mujer" : "hombre") << " de "
-                << People::age_years(p, world_.days_elapsed());
-            const PersonId partner = demography_ != nullptr ? demography_->partner_of(id) : kNobody;
-            if (partner != kNobody) out << "; pareja de " << name_of(partner);
-            const std::string note = needs_note(id);
-            if (!note.empty()) out << "; " << note;
-            if (const std::string sequel = sequel_words(id); !sequel.empty()) out << "; " << sequel;  // 4b (P666)
-            out << "\n";
+            out << people_person_line(id) << "\n";
         }
     }
     if (options_.details) {
@@ -2442,6 +2447,35 @@ void TextGame::show_people(std::ostream& out) const {
         war_test_view(out);
         herd_test_view(out);
     }
+}
+
+std::string TextGame::people_house_line(PersonId house, SettlementId settlement, std::span<const AssemblyHouse> voting) const {
+    const AssemblyHouse* votes = nullptr;
+    for (const AssemblyHouse& h : voting) {
+        if (h.house == house) votes = &h;
+    }
+    const std::string herd = settlement == castro_ ? herd_house_heads(house) : std::string();
+    const std::string herd_note = herd.empty() ? std::string() : " · ganado: " + herd;
+    // C5 (P808): set aside, or not speaking with another house.
+    const std::string marks = settlement == castro_ ? house_conflict_marks(house, false) : std::string();
+    const std::string mark_note = marks.empty() ? std::string() : " · " + marks;
+    if (votes != nullptr) {
+        return "  Casa de " + name_of(votes->head) + " (vota en la asamblea; te escucha " +
+               assembly_->data().trust_word(votes->trust) + trust_note(*votes) + ")" + herd_note + mark_note;
+    }
+    return "  Casa de " + name_of(house) + herd_note + mark_note;
+}
+
+std::string TextGame::people_person_line(PersonId id) const {
+    const Person& p = world_.people().all()[id - 1];
+    std::string line = "    " + name_of(id) + ", " + (p.sex == Sex::Female ? "mujer" : "hombre") + " de " +
+                       std::to_string(People::age_years(p, world_.days_elapsed()));
+    const PersonId partner = demography_ != nullptr ? demography_->partner_of(id) : kNobody;
+    if (partner != kNobody) line += "; pareja de " + name_of(partner);
+    const std::string note = needs_note(id);
+    if (!note.empty()) line += "; " + note;
+    if (const std::string sequel = sequel_words(id); !sequel.empty()) line += "; " + sequel;  // 4b (P666)
+    return line;
 }
 
 // ------------------------------------------------------------------ construction (ADR 0043, P320)

@@ -12,6 +12,7 @@
 #include <string.h>
 
 #include "galsim/c_api.h"
+#include "galsim/c_game.h"
 
 #ifndef GALSIM_DATA_DIR
 #error "GALSIM_DATA_DIR must point to the repository's data/ folder"
@@ -59,6 +60,17 @@ _Static_assert(sizeof(galsim_person_state) == 44, "galsim_person_state layout ch
 _Static_assert(offsetof(galsim_person_state, minder) == 4, "galsim_person_state layout changed");
 _Static_assert(offsetof(galsim_person_state, has_needs) == 28, "galsim_person_state layout changed");
 _Static_assert(offsetof(galsim_person_state, site) == 40, "galsim_person_state layout changed");
+/* Block 3 (galsim/c_game.h; ADR 0045, P1034). */
+_Static_assert(sizeof(galsim_report) == 64, "galsim_report layout changed");
+_Static_assert(offsetof(galsim_report, number) == 16, "galsim_report layout changed");
+_Static_assert(offsetof(galsim_report, lines) == 24, "galsim_report layout changed");
+_Static_assert(offsetof(galsim_report, hidden) == 56, "galsim_report layout changed");
+_Static_assert(sizeof(galsim_line) == 16, "galsim_line layout changed");
+_Static_assert(offsetof(galsim_line, flags) == 8, "galsim_line layout changed");
+_Static_assert(sizeof(galsim_warning) == 24, "galsim_warning layout changed");
+_Static_assert(offsetof(galsim_warning, who) == 8, "galsim_warning layout changed");
+_Static_assert(offsetof(galsim_warning, cause) == 16, "galsim_warning layout changed");
+_Static_assert(offsetof(galsim_warning, detail) == 20, "galsim_warning layout changed");
 
 static int failures = 0;
 
