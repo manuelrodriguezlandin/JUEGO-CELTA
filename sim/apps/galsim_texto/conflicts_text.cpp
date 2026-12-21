@@ -149,7 +149,7 @@ std::string TextGame::conflict_matter(const Conflict& c) const {
             if (zones_ != nullptr && c.site < zones_->data().sites.size()) sitio = zones_->data().sites[c.site].name;
             return "lo de la linde " + de(sitio);
         }
-        case kCauseWork: return "lo de los días que no dio";
+        case kCauseWork: return c.site == conflict_value::kSiteDebt ? "lo que no devolvió" : "lo de los días que no dio";
         case kCauseInsults:
             if (c.who == kNobody || c.whom == kNobody) return "lo que se dijeron en la pelea";
             return "lo que se dijo en " + feast_name(c.site);
@@ -312,7 +312,11 @@ std::string TextGame::inside_conflict_line(const Event& e, const Conflict& c, co
             case kCauseBorders:
                 if (!a) return capital(fuera) + " dicen que tienen tanta parte como nosotros en " + sitio + ".";
                 return capital(casa) + " y " + casa2 + " discuten por la linde de sus campos " + de(sitio) + ".";
-            case kCauseWork: return capital(casa) + " se queja de que " + casa2 + " no ha dado sus días esta estación.";
+            case kCauseWork:
+                if (c.site == conflict_value::kSiteDebt) {
+                    return capital(casa) + " se queja de que " + casa2 + " no le ha devuelto lo que le prestó.";
+                }
+                return capital(casa) + " se queja de que " + casa2 + " no ha dado sus días esta estación.";
             case kCauseInsults: {
                 if (c.who == kNobody || c.whom == kNobody) {
                     return capital(casa) + " no deja pasar lo que le dijeron los de " + casa2 + ".";
@@ -2631,7 +2635,9 @@ std::string TextGame::m2b_fill(const LifeSystem::TalkLine& line, std::string tex
     switch (cause) {
         case conflict_code::kCauseStrayCattle: why = "por el ganado que se les metió en el sembrado"; break;
         case conflict_code::kCauseBorders: why = "por la linde " + de(c != nullptr ? site(c->site) : std::string("del sitio")); break;
-        case conflict_code::kCauseWork: why = "por los días de trabajo"; break;
+        case conflict_code::kCauseWork:
+            why = c != nullptr && c->site == conflict_value::kSiteDebt ? "por lo que no devolvió" : "por los días de trabajo";
+            break;
         case conflict_code::kCauseInsults: why = "por lo que pasó en " + (c != nullptr ? feast_name(c->site) : std::string("la fiesta")); break;
         case conflict_code::kCauseInheritance:
             why = c != nullptr && c->who != kNobody ? "por el ganado de " + said_name(c->who) : std::string("por el ganado del difunto");

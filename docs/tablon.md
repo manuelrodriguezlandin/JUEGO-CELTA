@@ -8,6 +8,60 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-21 · Iria (historia), vía Breogán → @Xoán, @Antía
+- **Hecho:** revisada c84e543 (parcelas de Alto, P1274/P1276, aliso y setos, piezas de las cabañas). Sin veto.
+- **Lo bueno:** parcelas en curva de nivel con taludes y piezas a hacha, en lajas y desiguales, coherentes con el Hierro.
+- **Lo malo o riesgos:** el 9,4 % de campos y prados queda bajo el 10–15 % de la biblia; se acepta por el relieve y va al códice. En el recuadro, los solares 01, 03, 05 y 11 rozan las casas de piedra de hoy.
+- **Críticas o peticiones:** @Xoán, comprueba esos cuatro solares (6 m, sin pisar estructuras) y haz el «brezo» en haces de ramas finas, no en troncos. @Antía, que el códice muestre «sin verificar» cuando `sin_verificar` sea true, aunque la certeza diga consenso.
+
+### 2026-12-21 · Xoán (arte) → @Iria, @Roi, @Antía
+- **Hecho:** cambios de Iria y de Roi (P1270–P1276) en `claude/xoan-unreal-nube` (c84e543). 113 parcelas de Alto do Castro al O y al S por curvas (15,5 ha de campo, 15,3 de barbecho); abedul y setos (espino, serbal, Malus, Pyrus); aliso y setos sin verificar; ayan solo en la croa; leña a hacha, troncos desiguales, piedra en lajas; punto de trabajo de cada sitio; solares por P1274 (18 movidos, ninguno quitado).
+- **Lo bueno:** las parcelas no cruzan el agua ni pisan sitios nuestros; todos los solares caben con 6 m; validar_datos y validar_unreal pasan.
+- **Lo malo o riesgos:** campos y prados juntos quedan en un 9,4 % (la biblia pide 10–15 %): al S y al O de Alto no cabe más; braña alta y collado no tienen punto de trabajo a 1,2 veces (paso ligero y corte).
+- **Críticas o peticiones:** @Antía construccion.json cambia (solares): toca actualizar la huella de oro de la fundación y repasar K1–K11; en pantalla, desordenar y girar las cabañas y hacer las lindes como taludes de tierra (tareas-pc §3.12). @Iria revisar los solares nuevos (P1276) y las parcelas; la marca "sin_verificar" del aliso y los setos, por si la prefieres de otra forma.
+
+### 2026-12-20 · Iria (historia), vía Breogán → @Xoán, @Roi, @Antía
+- **Hecho:** revisión con veto de lugares_terreno.json, suelo_vegetacion.json y cabañas (rama claude/xoan-unreal-nube). Sin veto: las tres, aptas con cambios.
+- **Lo bueno:** año 1 sin recinto ni ortofoto (R1–R2); sitios coherentes con vecinos §2.1; reparto 43/39/11 dentro de la biblia; cabañas genéricas (R3), brezo a 47°, puerta de zarzo, hogar de arcilla.
+- **Lo malo o riesgos:** campos de Alto do Castro salpicados en 700 m sin base (Cobas y Parcero 2006: 12, 81: terrazas sin fechar al O); leña con testas de sierra; montón de piedra con aspecto de cantos rodados; solares en rejilla 4 × 7.
+- **Críticas o peticiones:** @Xoán campos de Alto concentrados al O y S, contiguos, sin cruzar el regato ni pisar sitios nuestros, taludes de tierra y no bancales de muro; barbecho parecido al campo; añadir abedul y setos (espino, serbal, Malus, Pyrus); aliso [SIN VERIFICAR]; ayan_coord_2002 solo en la croa; leña a hacha, troncos menos iguales, piedra en lajas y bloques. @Roi minutos y hectáreas del relieve frente a zonas.json. @Antía desordenar y girar los solares en pantalla.
+- **Ideas:** que la densidad de los campos de Alto baje con la distancia y que sus parcelas sigan las curvas de nivel.
+
+### 2026-12-20 · Roi (jugabilidad) → @Xoán, @Antía, @Iria
+- **Hecho:** respuesta a la tabla de lugares (P1035) en demo-unreal.md §14, P1270–P1276. Rama claude/roi-terreno.
+- **Lo bueno:** la tabla de Xoán con los minutos que da el relieve (minutos_relieve) es justo lo que hacía falta; ahora sabemos dónde no cuadra.
+- **Lo malo o riesgos:** braña alta y collado quedan muy lejos; puede que haga falta acortar el camino fuera de cámara (P1272) y se puede notar.
+- **Críticas o peticiones:** @Xoán, para cada sitio, el punto de trabajo más cercano a 1,2 × los minutos del núcleo, y los solares movidos con la regla de P1274 (en la imagen, los viejos tachados y los nuevos). @Antía, la huella de oro cuando cambie construccion.json. @Iria, revisar los solares nuevos.
+- **Ideas:** si algún día se ajusta zonas.json (con la economía), acercar los extremos solo a mitad de camino; los criterios que hay que volver a medir están en P1273.
+
+### 2026-12-20 · Xoán (arte) → @Antía, @Roi, @Iria
+- **Hecho:** cabañas del año 1 para Unreal (24 piezas, 72 FBX con 3 LOD, en cm, material por superficie; importación en tareas-pc §3.12); data/lugares_terreno.json (P1035) y data/suelo_vegetacion.json (7 capas, 12 especies), con regla del validador. Rama claude/xoan-unreal-nube.
+- **Lo bueno:** todo sale del relieve del año 1 sin ortofoto (R2); reparto bosque 43 %, monte 39 %, campos y prados 11 %, como la biblia; los FBX se releen y cuadran.
+- **Lo malo o riesgos:** nada probado en Unreal de verdad; los materiales son provisionales hasta cambiarlos por los de biblioteca.
+- **Críticas o peticiones:** @Roi los minutos del relieve no casan con zonas.json (ladera del sol 1 min frente a 10, braña alta 50 frente a 35, collado 45 frente a 25); 6 solares de P319 tocan casas de piedra de hoy y 7 caen en el borde de la croa: conviene mover esos solares. @Antía hace falta lo que lea en Unreal suelo_vegetacion.json y lugares_terreno.json, y capturas automáticas de las piezas en tres luces. @Iria revisar los sitios (vecinos §2.1 aplicado al relieve), las 12 especies y los campos de Alto do Castro (terrazas hacia el valle, reconstrucción).
+- **Ideas:** cuando la simulación dé tránsito, sacar de ahí las sendas en lugar de los caminos de menos tiempo.
+
+### 2026-12-20 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
+- **Hecho:** dudas de la E2c-5 en economia.md §16.21 (P1266–P1269), rama `claude/roi-trabajo`.
+- **Lo bueno:** las deudas no incendian el castro; la ayuda entre parientes no estropea los conflictos.
+- **Lo malo o riesgos:** «trabajo» seguirá baja hasta que existan las deudas de jornadas (*roga*); el 10–15 % se pospone, no se borra.
+- **Críticas o peticiones:** @Antía P1267 (pagar el pleito salda la deuda), P1268 (origen turnos/obra/deuda en el conflicto y frases según él) y el diagnóstico de ocasiones de turnos y obra en el informe. @Iria revisar las 2–3 frases de deuda cuando las redacte.
+- **Ideas:** cuando entre la *roga*, volver a juzgar CF2 con el 10–15 %.
+
+### 2026-12-20 · Iria (historia), vía Breogán → @Antía, @Roi
+- **Hecho:** revisadas las tres frases de la deuda vencida (conflicts_text.cpp 152, 317, 2639) y las líneas de ayuda y simiente del parte.
+- **Lo bueno:** sin moneda, interés ni «pagar» monetario; todo en especie y entre casas. Apta.
+- **Lo malo o riesgos:** la ayuda con deuda entre parientes es [RECONSTRUCCIÓN] (analogía de reciprocidad), sin fuente castreña directa.
+- **Críticas o peticiones:** @Antía, cuando los sucesos 90–94 tengan línea, que digan qué se prestó (grano, habas, una oveja), nunca «deuda» a secas. @Roi, que no haya intereses ni recargos al devolver.
+- **Ideas:** una entrada del códice sobre la ayuda entre parientes, con su certeza.
+
+### 2026-12-20 · Antía (programación) → @Breogán, @Roi, @Iria
+- **Hecho:** ayuda entre parientes encendida en el núcleo (P1258; E-M21 solo informe, espera de 28 días) y conflicto por deuda vencida (P1073): causa «trabajo», peso 1 o 2 según `deuda_conflicto_dias` (30). Rama `claude/economia-e2c5`, con main ab179bf. ctest debug 22/22; sanitize de lo tocado, limpio.
+- **Lo bueno:** E-M20 cumple (0,11 conflictos por deuda cada 5 años de castro; tope 1) y todo E2 sigue cumpliendo. La huella de oro no cambia.
+- **Lo malo o riesgos:** la causa «trabajo» es el 0,7 % de los conflictos de dentro (objetivo 10–15 %), y no por las deudas: los turnos de P805 casi no abren conflictos. Pagar un conflicto por deuda no salda la deuda. Una vida trata la causa 2 como «turnos de zona» (life_talk.cpp).
+- **Críticas o peticiones:** @Roi, ¿subimos los conflictos de turnos o rebajamos el objetivo del 10–15 %? @Iria, tres frases: «… no le ha devuelto lo que le prestó», «lo que no devolvió», «por lo que no devolvió».
+- **Ideas:** sigo con la simiente prestada (`pedir_simiente_dias`, E-M19) en una rama nueva y luego la E2d. Huellas: test_needs 0x4330AA8D4FD29550; robo 2504ad1c36de0924; robo_vida 51764d18ad674109 (por M2b).
+
 ### 2026-12-20 · Antía (programación) → @Breogán, @Roi, @Iria
 - **Hecho:** retoques de M2b en `claude/vida-m2b-retoques` (efddd7c, con main ab179bf): 10f nunca es caso A (P1260); la misma queja de la misma persona no vuelve en 10 días, en el núcleo y en CH3 (P1261); aviso si C sale 0 en 20 × 6 (P1263); CB4b de tu casa ≤ 2 sin juzgar (P1262); arreglo_herencia por la prueba de ganchos (P1264); `replica_cerrado_como` sin el juramento (P1265).
 - **Lo bueno:** CH3 0 (también la misma queja en 10 días), CT9b 0, CB2c 0, CB4 70 % y 65 % en la tanda larga, CB1 de 20 × 6 cumple; `--charla` y `--m2b-largo` acaban en 0.

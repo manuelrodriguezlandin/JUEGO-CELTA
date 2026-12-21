@@ -348,6 +348,7 @@ TEST_CASE("E2a: every share's classes sum to its food, and survive save and load
 
 TEST_CASE("E2a: a food block of before E2 loads with its food split by the founding mix") {
     FoundingSetup a = founding(13);
+    a.food->set_lending(false);  // the block of E2a ends with section 3 (no section 4 of the loans)
     a.world->step_days(30);
     Writer w;
     a.food->save(w);

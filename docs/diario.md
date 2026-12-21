@@ -7,7 +7,7 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 ## 2026-12-20 (noche) · Informe para el director (mañana del 21-12)
 
 - **Cómo va:** el juego en texto ya tiene la despensa por clases de comida con la previsión de la cosecha, las charlas sobre la vida de las otras casas (M2b) y las visitas pulidas. Desde esta noche se prepara Unreal en la nube (0081) sin parar el resto.
-- **En main hoy:** la E2 hasta la E2c-4 (la ayuda entre parientes, todavía apagada); las miradas al campo; la QA 3 y la QA 4 de las visitas arregladas; M2b con su QA arreglada y sus retoques; Xinzo, «los de la otra ladera». Al final de cada integración, ctest debug 20–22/22.
+- **En main hoy:** la E2 hasta la E2c-5, con **la ayuda entre parientes ya encendida** y la queja por un préstamo no devuelto; las miradas al campo; la QA 3 y la QA 4 de las visitas arregladas; M2b con su QA arreglada y sus retoques; Xinzo, «los de la otra ladera». Al final de cada integración, ctest debug 20–22/22.
 - **Lo bueno:**
   - la familia te presta cuando entras en rojo y casi siempre se devuelve a tiempo (Roi, Antía);
   - las charlas dicen quién habla y desde qué lado, y los rumores tardan (Roi, Iria);
@@ -17,9 +17,9 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
   - lo de Unreal escrito en la nube no se puede compilar hasta el portátil (Antía);
   - no sabemos si la gráfica del portátil da para calidad alta.
 - **En marcha esta noche:**
-  - Antía, encender la ayuda (P1258), la simiente prestada y E-M20;
+  - Antía, la simiente prestada y que pagar el pleito salde la deuda (P1267);
   - otra Antía, la interfaz C de la demo y el instalador del portátil;
-  - Xoán, las cabañas listas para juego, los lugares sobre el terreno y las reglas de suelo y vegetación.
+  - Xoán, las cabañas listas para juego (24 piezas), los lugares sobre el terreno y las reglas de suelo y vegetación: hechos, con los cambios de Iria (los campos de Alto do Castro juntos al O y S, la leña a hacha) y de Roi (los minutos del núcleo mandan; solares movidos) en curso.
 - **Preguntas:** ninguna que bloquee.
 
 ## 2026-12-20 (madrugada) · «A tope»: la 4b cerrada, las visitas, la roga, el trueque y la pregunta 44

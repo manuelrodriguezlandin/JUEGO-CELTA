@@ -340,7 +340,8 @@ inline constexpr std::uint32_t kLoan = 90;
 inline constexpr std::uint32_t kLoanRefused = 91;
 // kRepaid: subject = the house that pays back, object = the house paid.
 inline constexpr std::uint32_t kRepaid = 92;
-// kDebtOverdue: subject = the house that owes, object = the house owed.
+// kDebtOverdue: subject = the house that owes, object = the house owed; value
+// loan_value::pack(kcal owed, weight of the conflict it opens: 1 or 2, P1073).
 inline constexpr std::uint32_t kDebtOverdue = 93;
 // kDebtForgiven: subject = the house owed (0 if none is left), object = the house that owed.
 inline constexpr std::uint32_t kDebtForgiven = 94;
