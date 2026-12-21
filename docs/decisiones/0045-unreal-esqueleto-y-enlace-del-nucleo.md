@@ -142,3 +142,13 @@ Está en `tareas-pc.md` §3.11.
 - `FGalSimDate` añade el mes, el día y la estación. `FGalSimPerson` añade el bloque 2 (`Tired`, `bHungry`, `Cold`, `Wet`, `Health`, `bInBed`, la herida, `Minders`, `Sites` y `Skills`).
 - El subsistema tiene `GetCastro`, `GetHouses`, `GetMountain`, `GetSiteLabels` y `GetSkillLabels`.
 - **Sin compilar en Unreal:** solo se ha comprobado contra la maqueta de la nube (clang, `-Wshadow-all`) y con `validar_unreal.py`. Está en `tareas-pc.md` §3.12.
+
+## El terreno del año 1 en `Primera` (Antía, 21-12-2026; decisión 0081)
+
+- **Se hornea en la nube y el editor solo coloca.** `tools/unreal/terreno_horneado.py` evalúa las reglas de `suelo_vegetacion.json` con las mismas funciones que el render de Xoán (`tools/render/suelo_vegetacion.py`, numpy) y escribe en `game/Fuentes/Terreno`:
+  - las capas de suelo como pesos, en dos PNG RGBA de 504 × 504 (una celda de 4 m por píxel);
+  - `terreno.json`: unas 109 000 plantas por especie, los sitios con su punto de trabajo, los caminos, los solares con un pequeño giro y desvío, y los 997 tramos de lindes de Alto do Castro.
+  El PC no necesita numpy. El horneado es determinista y `--comprobar` dice si sigue al día con los datos.
+- **El editor:** `terreno_nivel.py` (lo lanza `terreno.ps1`) crea `M_RelieveCapas`. Lee los pesos por la posición en el mundo y les da el color de previa de cada capa, hasta que se elijan los materiales de biblioteca. Pone las plantas en un HISM por especie, con un sustituto marcado `_SUSTITUTO` si falta la malla de Fab. Coloca un `TargetPoint` por sitio y por recodo de camino, las cabañas de vista previa (solo en el editor, ocultas en el juego) y las lindes como cubos estirados.
+- **En el juego**, cada persona va al punto de trabajo de su sitio (`FGalSimPerson::Sites`). El trabajador lee `data/lugares_terreno.json` una vez, con el módulo `Json`. Las obras pasan a `Y = -norte`: antes salían en espejo de norte a sur respecto del relieve.
+- Sin probar en Unreal: `tareas-pc.md` §3.15.

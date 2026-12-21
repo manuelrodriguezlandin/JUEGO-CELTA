@@ -492,7 +492,8 @@ struct GALSIMRUNTIME_API FGalSimWork
 	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
 	int32 OwnerPerson = 0;
 
-	// Centre on the plan of the castro, in centimetres (the core keeps decimetres).
+	// Centre on the plan of the castro, in Unreal centimetres from the centre of the croa: X east,
+	// Y = -north (the core keeps decimetres with y to the north; data/lugares_terreno.json "marco").
 	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
 	FVector2D PositionCm = FVector2D::ZeroVector;
 
@@ -534,6 +535,10 @@ struct FGalSimSnapshot
 	TArray<FGalSimMountainNode> Mountain;  // block 1: patches and woods, fields, paths
 	TArray<FName> SiteLabels;              // by site code (data/zonas.json), shared by every day
 	TArray<FName> SkillLabels;             // by skill code (data/habilidades.json)
+	// Work point of each site code (data/lugares_terreno.json "punto_trabajo"), in Unreal cm from the
+	// centre of the croa (X east, Y = -north, Z the year-1 height); bSiteHasWorkPoint false when unknown.
+	TArray<FVector> SiteWorkPointsCm;
+	TArray<bool> SiteHasWorkPoint;
 	double StepMilliseconds = 0.0; // cost of the day in the core
 	double ReadMilliseconds = 0.0; // cost of building this snapshot
 };
