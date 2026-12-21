@@ -453,6 +453,30 @@ Se queda la calidad más alta que cumpla 0074 (p95 ≤ 33,3 ms). Si baja no cump
 - **Que los sueltos suenen en el centro** y no a un lado.
 - **Que el portátil no llegue ni en baja.** Entonces se prueba `-ResX`/`-ResY` más pequeños (hoy 1600×900) y se apunta.
 
+### 3.12 ⏳ Las cabañas del año 1 en Unreal, por probar en el PC (U1; Xoán, 20-12-2026; rama `claude/xoan-unreal-nube`, decisión 0081)
+
+Las cabañas del núcleo y las piezas del campamento, hechas en la nube con Blender (`tools/render/cabanas_juego.py`) y subidas como FBX a `game/Fuentes/Cabanas/` (72 archivos, 4,7 MB; fuera de `Content/` para que el editor no las importe solo). Cada pieza tiene tres LOD, está en centímetros y lleva un material por superficie (madera, corteza, varas, barro, cubierta, piedra, tierra, ramaje) que luego se cambia por los de biblioteca sin tocar la malla. La vivienda va en capas (postes, entramado, cubierta, barro, puerta, hogar): el juego enseña cada una cuando el núcleo da su tarea por hecha. Vistas de comprobación: `docs/capturas/render/cabanas-juego.jpg` y `cabanas-juego-piezas.jpg`.
+
+**Probado en la nube:** el script de Blender vuelve a leer cada FBX (unidad = 1 cm, caja y triángulos iguales a los del manifiesto; `cabanas_juego.py --comprobar`), y el de Unreal pasa entero con un Unreal falso. **No se ha probado con Unreal de verdad.**
+
+**En el PC** (PowerShell, en la carpeta Lethes, tras `git pull` de la rama; no hace falta compilar):
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\unreal\cabanas.ps1
+```
+**Qué buscar:** la línea verde `CABANAS: OK 24 piezas en /Game/Castro/Cabanas …`. En el editor, `Content/Castro/Cabanas`: abrir `SM_Vivienda_D4_Barro` y `SM_Vivienda_D4_Cubierta` y comprobar que la puerta mira a +X, que hay 3 LOD y que cada slot tiene su `MI_<slot>`. En `MI_barro`, bajar `Avance` a 0,5: tiene que desaparecer la mitad de la pared, empezando por la izquierda de la puerta.
+
+**Riesgos que solo se ven aquí:**
+- que la caja no cuadre en Y (la línea lo dice: «la Y sale sin invertir»): la puerta quedaría al revés y hay que darle la vuelta en la importación;
+- que `set_lod_from_static_mesh` no exista en esta versión (la línea lo dice; entonces se importan los LOD a mano o se prueba el grupo de LOD del FBX);
+- que el editor genere los UV de luz encima de `UV_Avance` (tiene que crearlos en el canal 2).
+
+**Para Antía en Unreal (Iria y Roi, 20-12):**
+- Los solares de P319 ya no son la rejilla de 4 × 7 en los datos (P1274: 18 movidos, ninguno quitado), pero en pantalla conviene además **desordenar un poco y girar** cada cabaña (la puerta, hacia donde caiga, nunca todas iguales), sin salirse de su círculo.
+- Las lindes de las parcelas de Alto do Castro (`data/lugares_terreno.json`, tipo `parcela`) son **taludes bajos de tierra con hierba** (0,3–0,8 m, en el lado de abajo), nunca bancales de muro: una pieza propia o un retoque del relieve, cuando se pongan.
+- La puerta de una cabaña da a +X en la malla.
+
+**Siguiente (Xoán y Antía):** cambiar los `MI_<slot>` por materiales de biblioteca (Megascans o Poly Haven: barro, madera, brezo; licencia en `licencias.md`) y sacar capturas automáticas de cada pieza en tres luces (`demo-unreal.md` §4.6, 2).
+
 ## 4. ⏳ Leer fuentes que la nube no puede abrir (para una sesión de Claude Code en el PC)
 
 **Primera tanda (19-12-2026, sesión de la nube con el PC conectado):** informe completo en [`informes/pc-fuentes-2026-12-19.md`](informes/pc-fuentes-2026-12-19.md).
