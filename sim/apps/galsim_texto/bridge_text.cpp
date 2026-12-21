@@ -51,15 +51,19 @@ bool TextGame::house_sheet(PersonId house, std::ostream& out) const {
     if (assembly_ != nullptr) voting = assembly_->houses(world_, world_.days_elapsed());
     out << people_house_line(house, settlement, voting) << "\n";
     for (const PersonId id : members) out << people_person_line(id) << "\n";
-    if (larder_ != nullptr && settlement == castro_ && larder_->enabled_for(castro_) && larder_->castro(castro_) != nullptr) {
-        for (const LarderHouse& h : larder_->houses(castro_)) {
-            if (h.house == house || std::find(h.members.begin(), h.members.end(), house) != h.members.end()) {
-                larder_card(h, out);
-                break;
-            }
+    if (settlement == castro_) (void)larder_sheet(house, out);
+    return true;
+}
+
+bool TextGame::larder_sheet(PersonId house, std::ostream& out) const {
+    if (larder_ == nullptr || house == kNobody || !larder_->enabled_for(castro_) || larder_->castro(castro_) == nullptr) return false;
+    for (const LarderHouse& h : larder_->houses(castro_)) {
+        if (h.house == house || std::find(h.members.begin(), h.members.end(), house) != h.members.end()) {
+            larder_card(h, out);
+            return true;
         }
     }
-    return true;
+    return false;
 }
 
 CastroSetup TextGame::bridge_systems() const {
@@ -75,6 +79,8 @@ CastroSetup TextGame::bridge_systems() const {
     s.needs = const_cast<NeedsSystem*>(needs_);
     s.zones = const_cast<ZonesSystem*>(zones_);
     s.mountain = mountain_;
+    s.prestige = const_cast<PrestigeSystem*>(prestige_);
+    s.larder = larder_;
     s.settlement = castro_;
     return s;
 }
