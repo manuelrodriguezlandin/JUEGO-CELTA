@@ -1018,6 +1018,17 @@ void TextGame::report(std::ostream& out) {
                                 ": no le quedaba simiente.");
                 break;
             }
+            case event_kind::kLoan:
+            case event_kind::kLoanRefused:
+            case event_kind::kRepaid:
+            case event_kind::kDebtOverdue:
+            case event_kind::kDebtForgiven:
+                if (std::string line = debt_event_line(e); !line.empty()) {
+                    line[0] = static_cast<char>(line[0] - 'A' + 'a');  // after «fecha: »
+                    line = when + line;
+                    if (std::find(lines.begin(), lines.end(), line) == lines.end()) lines.push_back(line);
+                }
+                break;
             case event_kind::kFoodHelp:
                 lines.push_back(when + "la casa de " + plain_name(e.subject) + " ayuda con comida a la de " +
                                 plain_name(e.object) + ", que se había quedado sin nada.");
@@ -2991,6 +3002,7 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
                "  gente          quién vive en cada castro, casa por casa, dónde duerme y cómo está su casa\n"
                "  ganado         las cabezas del castro y de cada casa, si son pocas o sobran y qué se hará el día de sacrificio\n"
                "  despensa [casa|castro]  lo que tiene cada casa frente a lo justo y el margen; la ficha de una casa; lo común y la semana\n"
+               "  deudas                lo que unas casas deben a otras: cuánto, desde cuándo y si está vencido\n"
                "  monte          el monte, los campos y las sendas: lo que se cierra porque nadie lo trabaja\n"
                "  quemar <sitio> [trozo] [mañana]   quema un trozo del monte de lo común en febrero o marzo: el primer día\n"
                "                 bueno, o mañana aunque sople («no-quemar <sitio>»: este año no) · abrir-senda <sitio>\n"
@@ -3114,6 +3126,10 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
     }
     if (command == "despensa") {
         show_larder(rest, out);
+        return true;
+    }
+    if (command == "deudas") {
+        show_debts(out);
         return true;
     }
     if ((command == "cerrar-campo" || command == "fuego") && options_.details) {
