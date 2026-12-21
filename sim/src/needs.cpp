@@ -586,6 +586,26 @@ bool NeedsSystem::bedridden(PersonId id) const noexcept {
     return wound_in_bed(id);
 }
 
+std::uint8_t NeedsSystem::rest_word(Fixed level) const noexcept {
+    const NeedsParams& p = data_.params;
+    if (level < p.level_exhausted) return kWordExhausted;
+    if (level < p.level_very) return kWordVeryTired;
+    if (level < p.level_tired) return kWordTired;
+    if (level < Fixed::from_int(kBitTiredLevel)) return kWordBitTired;
+    return kWordRested;
+}
+
+NeedsSystem::Words NeedsSystem::words(PersonId id) const noexcept {
+    Words w;
+    const PersonNeeds* n = person(id);
+    if (n == nullptr) return w;
+    w.tired = rest_word(n->evening_level);
+    w.cold = n->cold > kFrozenDegrees ? kWordFrozen : n->cold > kMuchColdDegrees ? kWordMuchCold : kWordNoCold;
+    w.wet = n->wet_excess_min > 0 ? kWordSoaked : n->wet_min > 0 ? kWordWet : kWordDry;
+    w.hungry = food_ != nullptr && food_->hunger_of(id) >= food_->data().params.hunger_low_days;
+    return w;
+}
+
 const NeedsSystem::WoundState* NeedsSystem::wound(PersonId id) const noexcept {
     const auto it = std::lower_bound(wounds_.begin(), wounds_.end(), id,
                                      [](const WoundState& w, PersonId p) { return w.person < p; });

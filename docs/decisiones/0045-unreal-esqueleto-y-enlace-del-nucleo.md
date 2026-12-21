@@ -108,3 +108,37 @@ El objetivo de 0074 (30 FPS) se juzga en la calidad que pueda dar el equipo del 
 - que el registro traiga la línea de la tarjeta.
 
 Está en `tareas-pc.md` §3.11.
+
+## Ampliación de la decisión 0081 (Antía, 20-12-2026): bloques 1 y 2 de la interfaz C, en la nube
+
+**Qué cruza la frontera** (`demo-unreal.md` §5.1). Una llamada por bloque y día, con estructuras de tamaño fijo y sin relleno; todas son lecturas puras, sin huella ni azar:
+- **Bloque 1, el mundo del día:**
+  - `galsim_world_day` (32 bytes): fecha, mes, día del mes, estación y la duración de las tres franjas del mes. La hora la sigue llevando el reloj de Unreal: el núcleo no tiene reloj dentro del día.
+  - `galsim_world_castro` (40): leñera y montón en cargas ×10, los días que dura la leñera, la gente que debería ir a por leña y el pasto del monte en tantos por mil.
+  - `galsim_world_houses` (56 por casa): las cabezas de cada especie ×100, lo sembrado por cultivo, la bellota, el fuego de esta noche y el sitio donde pastó hoy su rebaño.
+  - `galsim_world_mountain` (32 por nodo): trozos y bosques, campos y sendas, con su etapa, la última quema, si sigue negro, la casa que tiene cada campo y lo que falta por rozar.
+  - `galsim_world_site_count` y `galsim_world_site_label`: los sitios de `zonas.json`.
+- **Bloque 2, las personas:**
+  - `galsim_world_person_state` (44): cansancio, hambre, frío y mojada en palabras; salud y si está en cama; la herida y las secuelas; quién cuida a cada niño en cada franja; el sitio donde trabajó por la mañana y por la tarde.
+  - `galsim_world_person_skills` y `galsim_world_skill_label`: los oficios.
+
+**Una sola definición con el texto.** Las palabras de las necesidades salen de `NeedsSystem::rest_word` y `NeedsSystem::words` (códigos `needs_code::kWord…`), que usan también `rest_words` y `needs_note` de `galsim_texto`. Así, «cansada» o «aterida» significan lo mismo en las dos versiones. El sitio de cada franja es `ZonesSystem::site_of_slot`: se guarda en el mismo punto en que las zonas cuentan los días de cada sitio para el monte. Es un dato derivado: no se guarda, no entra en la huella y queda vacío tras cargar hasta el día siguiente.
+
+**La partida es la del texto.** `galsim_world_create_game(…, flags, …)` crea la fundación con los sistemas que se piden: `GALSIM_GAME_PRESTIGE`, `NEIGHBOURS`, `CONFLICTS`, `MOUNTAIN`, `LARDER` y `LIFE` (Una vida). `GALSIM_GAME_TEXT` es lo que juega `galsim_texto`. `galsim_fe_start` la usa, así que Unreal ya simula lo mismo que el texto: monte, vecinos, conflictos, mando y despensa. `galsim_world_create_founding` pasa a ser `create_game` sin opciones, igual que antes.
+
+**`GALSIM_API_VERSION` sigue en 1.** El cambio solo añade funciones y estructuras: ninguna de antes cambia de tamaño ni de firma.
+
+**El puente con el `TextGame` (P1034) va en el bloque 3, no ahora.** Motivos:
+1. Los bloques 1 y 2 son datos del mundo y no textos. Se leen igual de un `World` suelto que del de dentro del `TextGame`, así que no hace falta el `TextGame` para ellos.
+2. El puente cambia quién es dueño del mundo. Hoy `galsim_world` lleva el `World` y sus sistemas por valor; con el puente, el dueño será el `TextGame`. Hacerlo a la vez que los bloques mezclaba dos cambios en una sola entrega que no se puede compilar en Unreal hasta el PC.
+3. Lo que se ha escrito ya vale para entonces. Las funciones de los bloques 1 y 2 reciben un `galsim_world*`; en el bloque 3 el mando `galsim_game` dará el suyo (`galsim_game_world`), y estas funciones y sus pruebas siguen igual.
+
+**Lo comprueban:**
+- `c_api_smoke`: el tamaño y los desplazamientos de las cinco estructuras, y un mundo sin sistemas que no escribe nada.
+- `c_frontend_sequence`: la misma secuencia que `FGalSimWorker` durante un año de la partida del texto (cada persona con su bloque 2, las obras, el tiempo y luego el bloque 1), con ids y castros que no existen, y guardar, cargar y seguir con los bloques idénticos byte a byte. La prueba de antes (otro mundo sin lecturas con la misma huella) también cubre ahora que leer los bloques no cambia nada.
+
+**Unreal:**
+- `FGalSimSnapshot` lleva `Castro`, `Houses`, `Mountain`, `SiteLabels` y `SkillLabels`.
+- `FGalSimDate` añade el mes, el día y la estación. `FGalSimPerson` añade el bloque 2 (`Tired`, `bHungry`, `Cold`, `Wet`, `Health`, `bInBed`, la herida, `Minders`, `Sites` y `Skills`).
+- El subsistema tiene `GetCastro`, `GetHouses`, `GetMountain`, `GetSiteLabels` y `GetSkillLabels`.
+- **Sin compilar en Unreal:** solo se ha comprobado contra la maqueta de la nube (clang, `-Wshadow-all`) y con `validar_unreal.py`. Está en `tareas-pc.md` §3.12.

@@ -518,6 +518,14 @@ public:
     std::pair<Fixed, Fixed> season_range(const Zone& zone, std::int32_t month, const AgendaSystem& agenda) const;
     // The zone a person worked in a slot today (after on_day), or kNoZone.
     ZoneId worked_zone(PersonId id, std::size_t slot) const noexcept;
+    // The site a person worked on in a slot today (morning 0, afternoon 1;
+    // after on_day): its zone's, or where its work falls (the default site of
+    // its place and kind, the house's field of the mountain); 0xFF when the
+    // slot was no zone work or for someone of a castro without zones. The
+    // same site the mountain counts in site_days (derived: not saved nor
+    // hashed; empty after loading until the next day). For the front-end
+    // (ADR 0045: where a person and a house's herd are).
+    std::uint8_t site_of_slot(PersonId id, std::size_t slot) const noexcept;
     // A sensible layout for a castro (the help's suggestion and the criteria):
     // one zone per common kind on the best site (quality x effective time,
     // enough hectares), and a field for each house on the best free field site.
@@ -604,6 +612,7 @@ private:
     std::vector<PersonId> pending_ids_;  // people with pending kcal (derived from people_)
     // Derived, not saved: the zone each person worked in each day slot today.
     std::vector<std::array<ZoneId, 2>> worked_;
+    std::vector<std::array<std::uint8_t, 2>> slot_site_;  // derived: site_of_slot
     // Derived, not saved: today's site days (castro index x site).
     std::vector<SiteDay> site_days_;
 };

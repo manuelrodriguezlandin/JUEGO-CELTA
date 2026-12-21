@@ -6,10 +6,16 @@
 #include <span>
 #include <string>
 
+#include "galsim/agenda.hpp"
 #include "galsim/calendar.hpp"
+#include "galsim/conflict_data.hpp"
 #include "galsim/construction.hpp"
 #include "galsim/event_kinds.hpp"
+#include "galsim/food.hpp"
+#include "galsim/mountain.hpp"
 #include "galsim/needs.hpp"
+#include "galsim/skills.hpp"
+#include "galsim/zones.hpp"
 #include "galsim/orders.hpp"
 #include "galsim/scenario.hpp"
 #include "galsim/world.hpp"
@@ -22,7 +28,40 @@ struct galsim_world {
     galsim::AssemblySystem* assembly = nullptr;      // Owned by `world`; null without the assembly.
     galsim::ConstructionSystem* construction = nullptr;  // Owned by `world`; null without the construction.
     galsim::NeedsSystem* needs = nullptr;  // Owned by `world`; null without the castro systems (the weather).
+    // Blocks 1 and 2 of the demo (ADR 0045): read only.
+    galsim::FoodSystem* food = nullptr;
+    galsim::SkillsSystem* skills = nullptr;
+    galsim::ZonesSystem* zones = nullptr;
+    galsim::MountainSystem* mountain = nullptr;
 };
+
+static_assert(GALSIM_SEASON_WINTER == static_cast<unsigned>(galsim::Season::Winter) &&
+              GALSIM_SEASON_SPRING == static_cast<unsigned>(galsim::Season::Spring) &&
+              GALSIM_SEASON_SUMMER == static_cast<unsigned>(galsim::Season::Summer) &&
+              GALSIM_SEASON_AUTUMN == static_cast<unsigned>(galsim::Season::Autumn));
+static_assert(GALSIM_CROPS == galsim::food_code::kCrops && GALSIM_SPECIES == galsim::food_code::kSpecies);
+static_assert(GALSIM_HEARTH_FULL == galsim::zone_code::kFireFull && GALSIM_HEARTH_POOR == galsim::zone_code::kFirePoor &&
+              GALSIM_HEARTH_NONE == galsim::zone_code::kFireNone);
+static_assert(GALSIM_NODE_PATCH == galsim::mountain_code::kPatch && GALSIM_NODE_FIELD == galsim::mountain_code::kField &&
+              GALSIM_NODE_PATH == galsim::mountain_code::kPath && GALSIM_NODE_WOOD == galsim::mountain_code::kWood);
+static_assert(GALSIM_TIRED_RESTED == galsim::needs_code::kWordRested && GALSIM_TIRED_A_BIT == galsim::needs_code::kWordBitTired &&
+              GALSIM_TIRED == galsim::needs_code::kWordTired && GALSIM_TIRED_VERY == galsim::needs_code::kWordVeryTired &&
+              GALSIM_TIRED_EXHAUSTED == galsim::needs_code::kWordExhausted);
+static_assert(GALSIM_COLD_NONE == galsim::needs_code::kWordNoCold && GALSIM_COLD_MUCH == galsim::needs_code::kWordMuchCold &&
+              GALSIM_COLD_FROZEN == galsim::needs_code::kWordFrozen);
+static_assert(GALSIM_WET_DRY == galsim::needs_code::kWordDry && GALSIM_WET_AT_NIGHT == galsim::needs_code::kWordWet &&
+              GALSIM_WET_SOAKED == galsim::needs_code::kWordSoaked);
+static_assert(GALSIM_HEALTH_WELL == galsim::needs_code::kHealthy && GALSIM_HEALTH_COUGH == galsim::needs_code::kCough &&
+              GALSIM_HEALTH_FEVER == galsim::needs_code::kFever && GALSIM_HEALTH_CHEST == galsim::needs_code::kChest &&
+              GALSIM_HEALTH_CONVALESCENT == galsim::needs_code::kConvalescent);
+static_assert(GALSIM_WOUND_BLOW == galsim::war_code::kBlow && GALSIM_WOUND_CUT == galsim::war_code::kCut &&
+              GALSIM_WOUND_STAB == galsim::war_code::kStab);
+static_assert(GALSIM_SEQUEL_LAME == 1U << galsim::war_code::kLame &&
+              GALSIM_SEQUEL_CLUMSY_HAND == 1U << galsim::war_code::kClumsyHand &&
+              GALSIM_SEQUEL_WEAK_CHEST == 1U << galsim::war_code::kWeakChest &&
+              GALSIM_SEQUEL_SCAR == 1U << galsim::war_code::kScar);
+static_assert(sizeof(galsim_day) == 32 && sizeof(galsim_castro) == 40 && sizeof(galsim_house) == 56 &&
+              sizeof(galsim_mountain_node) == 32 && sizeof(galsim_person_state) == 44);
 
 static_assert(GALSIM_RAIN_DRY == galsim::weather_code::kDry && GALSIM_RAIN_DRIZZLE == galsim::weather_code::kDrizzle &&
               GALSIM_RAIN_RAIN == galsim::weather_code::kRain && GALSIM_RAIN_STORM == galsim::weather_code::kStorm);
@@ -205,6 +244,10 @@ galsim_world* galsim_world_create_castro(uint64_t seed, int32_t start_year, uint
     world->assembly = setup.assembly;
     world->construction = setup.construction;
     world->needs = setup.needs;
+    world->food = setup.food;
+    world->skills = setup.skills;
+    world->zones = setup.zones;
+    world->mountain = setup.mountain;
     write_error(error, error_capacity, "");
     return world;
 }
@@ -212,6 +255,11 @@ galsim_world* galsim_world_create_castro(uint64_t seed, int32_t start_year, uint
 galsim_world* galsim_world_create_founding(uint64_t seed, int32_t start_year, uint32_t mother_size,
                                            uint32_t group_size, const char* data_dir, char* error,
                                            size_t error_capacity) {
+    return galsim_world_create_game(seed, start_year, mother_size, group_size, 0U, data_dir, error, error_capacity);
+}
+
+galsim_world* galsim_world_create_game(uint64_t seed, int32_t start_year, uint32_t mother_size, uint32_t group_size,
+                                       uint32_t flags, const char* data_dir, char* error, size_t error_capacity) {
     if (data_dir == nullptr) {
         write_error(error, error_capacity, "data_dir is NULL");
         return nullptr;
@@ -219,6 +267,13 @@ galsim_world* galsim_world_create_founding(uint64_t seed, int32_t start_year, ui
     galsim::FoundingOptions options;
     options.mother_size = mother_size;
     options.group_size = group_size;
+    // The same switches as galsim::text::GameOptions and galsim_texto (P1034).
+    options.prestige = (flags & GALSIM_GAME_PRESTIGE) != 0U;
+    options.neighbours = (flags & GALSIM_GAME_NEIGHBOURS) != 0U;
+    options.conflicts = (flags & GALSIM_GAME_CONFLICTS) != 0U;
+    options.mountain = (flags & GALSIM_GAME_MOUNTAIN) != 0U;
+    options.larder = (flags & GALSIM_GAME_LARDER) != 0U;
+    options.mode = (flags & GALSIM_GAME_LIFE) != 0U ? galsim::play_mode::kLife : galsim::play_mode::kCommon;
     galsim::FoundingSetup setup = galsim::create_founding(seed, start_year, data_dir, options);
     if (!setup) {
         write_error(error, error_capacity, setup.error);
@@ -226,7 +281,8 @@ galsim_world* galsim_world_create_founding(uint64_t seed, int32_t start_year, ui
     }
     galsim_world* world = new (std::nothrow) galsim_world{std::move(*setup.world), setup.demography, setup.naming,
                                                           setup.agenda, setup.assembly, setup.construction,
-                                                          setup.needs};
+                                                          setup.needs, setup.food, setup.skills, setup.zones,
+                                                          setup.mountain};
     write_error(error, error_capacity, world != nullptr ? "" : "out of memory");
     return world;
 }
@@ -496,6 +552,225 @@ int galsim_world_weather(const galsim_world* world, uint32_t day, galsim_weather
     result.dry_run = w.dry_run;
     std::memcpy(out, &result, sizeof result);
     return 1;
+}
+
+int galsim_world_day(const galsim_world* world, galsim_day* out) {
+    if (world == nullptr || out == nullptr) return 0;
+    const galsim::Date d = world->world.date();
+    const std::int32_t month = galsim::month_of(d.day_of_year);
+    galsim_day result{};
+    result.day = world->world.days_elapsed();
+    result.year = d.year;
+    result.day_of_year = d.day_of_year;
+    for (std::size_t s = 0; s < galsim::agenda_code::kSlots; ++s) {
+        result.slot_minutes[s] =
+            world->agenda != nullptr ? static_cast<uint32_t>(world->agenda->slot_minutes(s, month)) : 0U;
+    }
+    result.month = static_cast<uint8_t>(month);
+    result.day_of_month = static_cast<uint8_t>(galsim::day_of_month(d.day_of_year));
+    result.season = static_cast<uint8_t>(galsim::season_of(d.day_of_year));
+    std::memcpy(out, &result, sizeof result);
+    return 1;
+}
+
+int galsim_world_castro(const galsim_world* world, uint32_t settlement, galsim_castro* out) {
+    if (world == nullptr || out == nullptr) return 0;
+    const bool zones = world->zones != nullptr && world->zones->enabled_for(settlement);
+    const bool mountain = world->mountain != nullptr && world->mountain->enabled_for(settlement);
+    if (!zones && !mountain) return 0;
+    galsim_castro result{};
+    result.settlement = settlement;
+    result.wood_days = -1;
+    result.pasture_permille = 1000U;
+    if (zones) {
+        const std::int32_t month = galsim::month_of(world->world.date().day_of_year);
+        if (const galsim::CastroZones* c = world->zones->castro(settlement)) {
+            result.wood_loads_x10 = static_cast<int32_t>((c->wood * galsim::Fixed::from_int(10)).floor_int());
+            result.stone_loads_x10 = static_cast<int32_t>((c->stone * galsim::Fixed::from_int(10)).floor_int());
+            result.houses = static_cast<uint32_t>(c->houses);
+        }
+        result.wood_days = world->zones->wood_days(settlement, month);
+        result.wood_runners = static_cast<uint32_t>(world->zones->wood_runners_wanted(settlement, month));
+        result.zones_on = 1U;
+    }
+    if (mountain) {
+        result.pasture_permille = permille(world->mountain->pasture_factor(settlement));
+        result.mountain_on = 1U;
+    }
+    std::memcpy(out, &result, sizeof result);
+    return 1;
+}
+
+uint32_t galsim_world_site_count(const galsim_world* world) {
+    if (world == nullptr || world->zones == nullptr) return 0;
+    return static_cast<uint32_t>(world->zones->data().sites.size());
+}
+
+size_t galsim_world_site_label(const galsim_world* world, uint32_t site, char* out, size_t capacity) {
+    if (world == nullptr || world->zones == nullptr) return 0;
+    const auto& sites = world->zones->data().sites;
+    return site < sites.size() ? copy_text(sites[site].id, out, capacity) : 0;
+}
+
+uint32_t galsim_world_houses(const galsim_world* world, uint32_t settlement, galsim_house* out, uint32_t capacity) {
+    if (world == nullptr || world->food == nullptr || !world->food->enabled_for(settlement)) return 0;
+    const std::vector<galsim::HouseFood> houses = world->food->houses(world->world, settlement);
+    for (std::size_t i = 0; out != nullptr && i < houses.size() && i < capacity; ++i) {
+        const galsim::HouseFood& h = houses[i];
+        galsim_house result{};
+        result.acorns_kcal = h.acorns;
+        for (std::size_t k = 0; k < galsim::food_code::kSpecies; ++k) {
+            result.heads_x100[k] = static_cast<int32_t>((h.heads[k] * galsim::Fixed::from_int(100)).floor_int());
+        }
+        for (std::size_t c = 0; c < galsim::food_code::kCrops; ++c) {
+            result.sown_m2[c] = static_cast<int32_t>(h.area_m2[c] > INT32_MAX ? INT32_MAX : h.area_m2[c]);
+        }
+        result.house = h.house;
+        result.members = static_cast<uint32_t>(h.members.size());
+        result.hearth = galsim::zone_code::kFireFull;
+        result.pasture_site = GALSIM_NO_SITE;
+        if (world->zones != nullptr && world->zones->enabled_for(settlement)) {
+            result.hearth = world->zones->hearth(settlement, h.house);
+            result.acorns_full = world->zones->acorns_full(settlement, h.house) ? 1U : 0U;
+            // Where its herd grazed today: the site of the first herding slot of
+            // a member (the same site the mountain counts as grazed).
+            for (std::size_t m = 0; m < h.members.size() && result.pasture_site == GALSIM_NO_SITE; ++m) {
+                for (std::size_t s = 0; s < 2 && world->agenda != nullptr; ++s) {
+                    const galsim::SlotPlan* plan = world->agenda->plan(h.members[m], s);
+                    if (plan == nullptr ||
+                        world->zones->data().kind_for(plan->activity, plan->place) != galsim::zone_code::kPasture) {
+                        continue;
+                    }
+                    const std::uint8_t site = world->zones->site_of_slot(h.members[m], s);
+                    if (site != 0xFF) {
+                        result.pasture_site = site;
+                        break;
+                    }
+                }
+            }
+        }
+        std::memcpy(&out[i], &result, sizeof result);
+    }
+    return static_cast<uint32_t>(houses.size());
+}
+
+uint32_t galsim_world_mountain(const galsim_world* world, galsim_mountain_node* out, uint32_t capacity) {
+    if (world == nullptr || world->mountain == nullptr) return 0;
+    const galsim::MountainSystem& m = *world->mountain;
+    if (!m.enabled_for(m.settlement())) return 0;
+    const std::int64_t today = world->world.days_elapsed();
+    const galsim::MountainParams& params = m.data().params;
+    uint32_t n = 0;
+    const auto put = [&](const galsim_mountain_node& node) {
+        if (out != nullptr && n < capacity) std::memcpy(&out[n], &node, sizeof node);
+        ++n;
+    };
+    for (const galsim::MountainPatch& p : m.patches()) {
+        galsim_mountain_node node{};
+        node.kind = p.kind;
+        node.site = p.site;
+        node.index = p.index;
+        node.count = p.count;
+        node.idle_days = p.days;
+        node.stage = m.patch_stage(world->world, p);
+        node.soil_lost = p.soil;
+        const bool burnt = p.burns[0] != galsim::MountainPatch::kNeverBurnt;
+        node.last_burn_day = burnt ? p.burns[0] : -1;
+        node.black = burnt && today - p.burns[0] < params.pasture_from_day ? 1U : 0U;
+        put(node);
+    }
+    for (const galsim::MountainField& f : m.fields()) {
+        galsim_mountain_node node{};
+        node.kind = galsim::mountain_code::kField;
+        node.site = f.site;
+        node.index = f.index;
+        node.count = 1U;
+        node.idle_days = f.days;
+        node.last_burn_day = -1;
+        node.house = f.owner != galsim::kNobody && world->agenda != nullptr ? world->agenda->household_of(f.owner) : 0U;
+        if (node.house == 0U) node.house = f.owner;
+        const galsim::Fixed left = f.need - f.done;
+        node.clear_left_x10 =
+            f.need > galsim::Fixed::zero() && left > galsim::Fixed::zero()
+                ? static_cast<int32_t>((left * galsim::Fixed::from_int(10)).floor_int())
+                : 0;
+        node.stage = m.field_stage(world->world, f);
+        node.burnt = f.burnt ? 1U : 0U;
+        put(node);
+    }
+    for (const galsim::MountainPath& p : m.paths()) {
+        galsim_mountain_node node{};
+        node.kind = galsim::mountain_code::kPath;
+        node.site = p.site;
+        node.count = 1U;
+        node.idle_days = static_cast<int32_t>(today - p.last_walked);
+        node.last_burn_day = -1;
+        node.stage = m.path_state(p, today);
+        put(node);
+    }
+    return n;
+}
+
+int galsim_world_person_state(const galsim_world* world, uint32_t person, galsim_person_state* out) {
+    if (world == nullptr || out == nullptr) return 0;
+    const galsim::Person* p = world->world.people().find(person);
+    if (p == nullptr || p->is_dead()) return 0;
+    galsim_person_state result{};
+    result.id = person;
+    result.site[0] = GALSIM_NO_SITE;
+    result.site[1] = GALSIM_NO_SITE;
+    result.ate_pct = 100U;
+    if (world->agenda != nullptr) {
+        for (std::size_t s = 0; s < galsim::agenda_code::kSlots; ++s) result.minder[s] = world->agenda->minder_of(person, s);
+    }
+    if (world->food != nullptr) result.hunger_days = world->food->hunger_of(person);
+    if (world->zones != nullptr) {
+        for (std::size_t s = 0; s < 2; ++s) result.site[s] = world->zones->site_of_slot(person, s);
+    }
+    if (world->needs != nullptr) {
+        const galsim::NeedsSystem& needs = *world->needs;
+        if (const galsim::NeedsSystem::PersonNeeds* n = needs.person(person)) {
+            const galsim::NeedsSystem::Words words = needs.words(person);
+            result.has_needs = 1U;
+            result.tired = words.tired;
+            result.hungry = words.hungry ? 1U : 0U;
+            result.cold_word = words.cold;
+            result.wet = words.wet;
+            result.cold = n->cold;
+            result.health = n->health;
+            result.ate_pct = n->ate_pct;
+        }
+        result.in_bed = needs.bedridden(person) ? 1U : 0U;
+        if (const galsim::NeedsSystem::WoundState* w = needs.wound(person)) {
+            result.wounded = 1U;
+            result.wound = w->type;
+            result.wound_infected = w->infected ? 1U : 0U;
+            result.wound_days = w->days;
+        } else if (needs.wounded(person)) {
+            result.wounded = 1U;
+        }
+        result.sequels = needs.sequels_of(person);
+    }
+    std::memcpy(out, &result, sizeof result);
+    return 1;
+}
+
+uint32_t galsim_world_person_skills(const galsim_world* world, uint32_t person, uint8_t* levels, uint32_t capacity) {
+    if (world == nullptr || world->skills == nullptr) return 0;
+    const galsim::Person* p = world->world.people().find(person);
+    if (p == nullptr || p->is_dead() || !world->skills->enabled_for(p->home)) return 0;
+    const std::size_t count = world->skills->data().skills.size();
+    for (std::size_t k = 0; levels != nullptr && k < count && k < capacity; ++k) {
+        const std::int32_t level = world->skills->level(person, k);
+        levels[k] = static_cast<uint8_t>(level < 0 ? 0 : (level > 255 ? 255 : level));
+    }
+    return static_cast<uint32_t>(count);
+}
+
+size_t galsim_world_skill_label(const galsim_world* world, uint32_t skill, char* out, size_t capacity) {
+    if (world == nullptr || world->skills == nullptr) return 0;
+    const auto& skills = world->skills->data().skills;
+    return skill < skills.size() ? copy_text(skills[skill].id, out, capacity) : 0;
 }
 
 }  // extern "C"

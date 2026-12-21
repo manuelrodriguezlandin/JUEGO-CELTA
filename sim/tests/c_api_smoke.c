@@ -40,6 +40,25 @@ _Static_assert(sizeof(galsim_weather) == 16, "galsim_weather layout changed");
 _Static_assert(offsetof(galsim_weather, frost) == 4, "galsim_weather layout changed");
 _Static_assert(offsetof(galsim_weather, streak) == 8, "galsim_weather layout changed");
 _Static_assert(offsetof(galsim_weather, dry_run) == 12, "galsim_weather layout changed");
+/* Blocks 1 and 2 of the Unreal demo (ADR 0045): no padding, fixed layout. */
+_Static_assert(sizeof(galsim_day) == 32, "galsim_day layout changed");
+_Static_assert(offsetof(galsim_day, slot_minutes) == 16, "galsim_day layout changed");
+_Static_assert(offsetof(galsim_day, month) == 28, "galsim_day layout changed");
+_Static_assert(sizeof(galsim_castro) == 40, "galsim_castro layout changed");
+_Static_assert(offsetof(galsim_castro, settlement) == 16, "galsim_castro layout changed");
+_Static_assert(offsetof(galsim_castro, zones_on) == 32, "galsim_castro layout changed");
+_Static_assert(sizeof(galsim_house) == 56, "galsim_house layout changed");
+_Static_assert(offsetof(galsim_house, heads_x100) == 8, "galsim_house layout changed");
+_Static_assert(offsetof(galsim_house, sown_m2) == 24, "galsim_house layout changed");
+_Static_assert(offsetof(galsim_house, house) == 44, "galsim_house layout changed");
+_Static_assert(offsetof(galsim_house, hearth) == 52, "galsim_house layout changed");
+_Static_assert(sizeof(galsim_mountain_node) == 32, "galsim_mountain_node layout changed");
+_Static_assert(offsetof(galsim_mountain_node, kind) == 20, "galsim_mountain_node layout changed");
+_Static_assert(offsetof(galsim_mountain_node, reserved) == 28, "galsim_mountain_node layout changed");
+_Static_assert(sizeof(galsim_person_state) == 44, "galsim_person_state layout changed");
+_Static_assert(offsetof(galsim_person_state, minder) == 4, "galsim_person_state layout changed");
+_Static_assert(offsetof(galsim_person_state, has_needs) == 28, "galsim_person_state layout changed");
+_Static_assert(offsetof(galsim_person_state, site) == 40, "galsim_person_state layout changed");
 
 static int failures = 0;
 
@@ -86,6 +105,27 @@ int main(void) {
     EXPECT(bare != NULL);
     EXPECT(galsim_world_weather(bare, 0u, &weather) == 0);
     EXPECT(weather.reserved == 0xABu); /* untouched */
+    {
+        /* Blocks 1 and 2 in a bare world: the day only; nothing else, nothing written. */
+        galsim_day day;
+        galsim_castro castro;
+        galsim_person_state state;
+        uint8_t levels[4] = {7u, 7u, 7u, 7u};
+        char label[32];
+        memset(&castro, 0xAB, sizeof castro);
+        memset(&state, 0xAB, sizeof state);
+        EXPECT(galsim_world_day(bare, &day) == 1);
+        EXPECT(day.year == -299 && day.day_of_year == 0 && day.month == 0u && day.day_of_month == 1u);
+        EXPECT(day.season == GALSIM_SEASON_WINTER && day.slot_minutes[0] == 0u);
+        EXPECT(galsim_world_day(NULL, &day) == 0 && galsim_world_day(bare, NULL) == 0);
+        EXPECT(galsim_world_castro(bare, 1u, &castro) == 0 && castro.reserved[0] == 0xABu);
+        EXPECT(galsim_world_houses(bare, 1u, NULL, 0u) == 0u);
+        EXPECT(galsim_world_mountain(bare, NULL, 0u) == 0u);
+        EXPECT(galsim_world_site_count(bare) == 0u && galsim_world_site_label(bare, 0u, label, sizeof label) == 0u);
+        EXPECT(galsim_world_person_state(bare, 1u, &state) == 0 && state.reserved[0] == 0xABu);
+        EXPECT(galsim_world_person_skills(bare, 1u, levels, 4u) == 0u && levels[0] == 7u);
+        EXPECT(galsim_world_skill_label(bare, 0u, label, sizeof label) == 0u);
+    }
     galsim_world_destroy(bare);
 
     /* 300 BCE is astronomical year -299. */

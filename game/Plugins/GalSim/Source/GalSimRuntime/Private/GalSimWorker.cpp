@@ -98,6 +98,7 @@ uint32 FGalSimWorker::Run()
 	}
 	UE_LOG(LogGalSim, Log, TEXT("galsim: founding created in %.0f ms (seed %llu, data %s)"),
 		(FPlatformTime::Seconds() - Started) * 1000.0, static_cast<unsigned long long>(Seed), *DataDirectory);
+	ReadLabels();
 	Publish(0.0);
 
 	while (!bStopRequested.load())
@@ -164,6 +165,115 @@ const FString& FGalSimWorker::PersonName(uint32 Id)
 		Name = FString(UTF8_TO_TCHAR(Buffer.GetData()));
 	}
 	return Names.Add(Id, Name);
+}
+
+// Site and skill identifiers do not change during a game: read once.
+void FGalSimWorker::ReadLabels()
+{
+	char Buffer[128] = {0};
+	const uint32 Sites = galsim_world_site_count(World);
+	SiteNames.Reset(static_cast<int32>(Sites));
+	for (uint32 Site = 0; Site < Sites; ++Site)
+	{
+		const size_t Length = galsim_world_site_label(World, Site, Buffer, sizeof(Buffer));
+		SiteNames.Add((Length > 0 && Length < sizeof(Buffer)) ? FName(UTF8_TO_TCHAR(Buffer)) : FName(*FString::Printf(TEXT("site%u"), Site)));
+	}
+	SkillNames.Reset();
+	for (uint32 Skill = 0; Skill < 64; ++Skill)
+	{
+		const size_t Length = galsim_world_skill_label(World, Skill, Buffer, sizeof(Buffer));
+		if (Length == 0 || Length >= sizeof(Buffer))
+		{
+			break;
+		}
+		SkillNames.Add(FName(UTF8_TO_TCHAR(Buffer)));
+	}
+}
+
+static_assert(static_cast<uint32>(EGalSimSeason::Autumn) == GALSIM_SEASON_AUTUMN, "EGalSimSeason is GALSIM_SEASON_...");
+static_assert(static_cast<uint32>(EGalSimTired::Exhausted) == GALSIM_TIRED_EXHAUSTED, "EGalSimTired is GALSIM_TIRED_...");
+static_assert(static_cast<uint32>(EGalSimCold::Frozen) == GALSIM_COLD_FROZEN, "EGalSimCold is GALSIM_COLD_...");
+static_assert(static_cast<uint32>(EGalSimWet::Soaked) == GALSIM_WET_SOAKED, "EGalSimWet is GALSIM_WET_...");
+static_assert(static_cast<uint32>(EGalSimHealth::Convalescent) == GALSIM_HEALTH_CONVALESCENT, "EGalSimHealth is GALSIM_HEALTH_...");
+static_assert(static_cast<uint32>(EGalSimHearth::None) == GALSIM_HEARTH_NONE, "EGalSimHearth is GALSIM_HEARTH_...");
+static_assert(static_cast<uint32>(EGalSimNode::Wood) == GALSIM_NODE_WOOD, "EGalSimNode is GALSIM_NODE_...");
+
+// Block 1 (demo-unreal.md 5.1): the castro, the houses and the mountain, with
+// the same calls in the same order as sim/tests/c_frontend_sequence.c.
+void FGalSimWorker::PublishBlocks(FGalSimSnapshot& Snapshot)
+{
+	Snapshot.SiteLabels = SiteNames;
+	Snapshot.SkillLabels = SkillNames;
+	const auto SiteName = [this](uint32 Site) { return SiteNames.IsValidIndex(static_cast<int32>(Site)) ? SiteNames[static_cast<int32>(Site)] : NAME_None; };
+
+	galsim_day Day;
+	galsim_castro Castro;
+	FMemory::Memzero(&Day, sizeof(Day));
+	FMemory::Memzero(&Castro, sizeof(Castro));
+	if (galsim_fe_read_castro(World, &Day, &Castro) != 0)
+	{
+		Snapshot.Date.Month = Day.month;
+		Snapshot.Date.DayOfMonth = Day.day_of_month;
+		Snapshot.Date.Season = Day.season <= GALSIM_SEASON_AUTUMN ? static_cast<EGalSimSeason>(Day.season) : EGalSimSeason::Winter;
+		FGalSimCastro& Out = Snapshot.Castro;
+		Out.bValid = true;
+		Out.WoodLoads = static_cast<float>(Castro.wood_loads_x10) / 10.0f;
+		Out.StoneLoads = static_cast<float>(Castro.stone_loads_x10) / 10.0f;
+		Out.WoodDays = static_cast<int32>(FMath::Clamp<int64>(Castro.wood_days, -1, MAX_int32));
+		Out.WoodRunners = static_cast<int32>(Castro.wood_runners);
+		Out.Houses = static_cast<int32>(Castro.houses);
+		Out.Pasture = static_cast<float>(Castro.pasture_permille) / 1000.0f;
+	}
+
+	TArray<galsim_house> Houses;
+	Houses.SetNumZeroed(static_cast<int32>(galsim_fe_house_count(World)));
+	const uint32 HouseCount = galsim_world_houses(World, GALSIM_FE_PLAYER_SETTLEMENT, Houses.GetData(), static_cast<uint32>(Houses.Num()));
+	Snapshot.Houses.Reserve(Houses.Num());
+	for (int32 Index = 0; Index < Houses.Num() && Index < static_cast<int32>(HouseCount); ++Index)
+	{
+		const galsim_house& In = Houses[Index];
+		FGalSimHouse& Out = Snapshot.Houses.AddDefaulted_GetRef();
+		Out.House = static_cast<int32>(In.house);
+		Out.Members = static_cast<int32>(In.members);
+		Out.Heads.SetNum(static_cast<int32>(GALSIM_SPECIES));
+		for (uint32 Species = 0; Species < GALSIM_SPECIES; ++Species)
+		{
+			Out.Heads[static_cast<int32>(Species)] = static_cast<float>(In.heads_x100[Species]) / 100.0f;
+		}
+		Out.SownM2.SetNum(static_cast<int32>(GALSIM_CROPS));
+		for (uint32 Crop = 0; Crop < GALSIM_CROPS; ++Crop)
+		{
+			Out.SownM2[static_cast<int32>(Crop)] = In.sown_m2[Crop];
+		}
+		Out.AcornsKcal = In.acorns_kcal;
+		Out.bAcornsFull = In.acorns_full != 0;
+		Out.Hearth = In.hearth <= GALSIM_HEARTH_NONE ? static_cast<EGalSimHearth>(In.hearth) : EGalSimHearth::Full;
+		Out.PastureSite = In.pasture_site == GALSIM_NO_SITE ? -1 : static_cast<int32>(In.pasture_site);
+		Out.PastureSiteLabel = In.pasture_site == GALSIM_NO_SITE ? NAME_None : SiteName(In.pasture_site);
+	}
+
+	TArray<galsim_mountain_node> Nodes;
+	Nodes.SetNumZeroed(static_cast<int32>(galsim_fe_node_count(World)));
+	const uint32 NodeCount = galsim_world_mountain(World, Nodes.GetData(), static_cast<uint32>(Nodes.Num()));
+	Snapshot.Mountain.Reserve(Nodes.Num());
+	for (int32 Index = 0; Index < Nodes.Num() && Index < static_cast<int32>(NodeCount); ++Index)
+	{
+		const galsim_mountain_node& In = Nodes[Index];
+		FGalSimMountainNode& Out = Snapshot.Mountain.AddDefaulted_GetRef();
+		Out.Kind = In.kind <= GALSIM_NODE_WOOD ? static_cast<EGalSimNode>(In.kind) : EGalSimNode::Patch;
+		Out.Site = In.site;
+		Out.SiteLabel = SiteName(In.site);
+		Out.Index = In.index;
+		Out.Count = In.count;
+		Out.Stage = In.stage;
+		Out.IdleDays = In.idle_days;
+		Out.LastBurnDay = In.last_burn_day < 0 ? -1 : static_cast<int32>(FMath::Min<int64>(In.last_burn_day, MAX_int32));
+		Out.bBlack = In.black != 0;
+		Out.SoilLost = In.soil_lost;
+		Out.House = static_cast<int32>(In.house);
+		Out.ClearDaysLeft = static_cast<float>(In.clear_left_x10) / 10.0f;
+		Out.bBurnt = In.burnt != 0;
+	}
 }
 
 static_assert(static_cast<uint32>(EGalSimRain::Storm) == GALSIM_RAIN_STORM, "EGalSimRain is GALSIM_RAIN_...");
@@ -243,6 +353,45 @@ void FGalSimWorker::Publish(double StepMilliseconds)
 				Snapshot->SlotMinutes[Slot] = static_cast<int32>(Person.minutes[Slot]);
 			}
 		}
+
+		// Block 2: the needs in words, health and wounds, who minds a small child,
+		// the sites worked and the skills.
+		galsim_person_state State;
+		FMemory::Memzero(&State, sizeof(State));
+		if (galsim_world_person_state(World, Id, &State) != 0)
+		{
+			Out.Tired = State.tired <= GALSIM_TIRED_EXHAUSTED ? static_cast<EGalSimTired>(State.tired) : EGalSimTired::Rested;
+			Out.bHungry = State.hungry != 0;
+			Out.HungerDays = State.hunger_days;
+			Out.AtePercent = State.ate_pct;
+			Out.Cold = State.cold_word <= GALSIM_COLD_FROZEN ? static_cast<EGalSimCold>(State.cold_word) : EGalSimCold::None;
+			Out.ColdDegrees = State.cold;
+			Out.Wet = State.wet <= GALSIM_WET_SOAKED ? static_cast<EGalSimWet>(State.wet) : EGalSimWet::Dry;
+			Out.Health = State.health <= GALSIM_HEALTH_CONVALESCENT ? static_cast<EGalSimHealth>(State.health) : EGalSimHealth::Well;
+			Out.bInBed = State.in_bed != 0;
+			Out.bWounded = State.wounded != 0;
+			Out.Wound = State.wound;
+			Out.bWoundInfected = State.wound_infected != 0;
+			Out.WoundDays = State.wound_days;
+			Out.Sequels = State.sequels;
+			Out.Minders.SetNum(static_cast<int32>(GALSIM_AGENDA_SLOTS));
+			for (uint32 Slot = 0; Slot < GALSIM_AGENDA_SLOTS; ++Slot)
+			{
+				Out.Minders[static_cast<int32>(Slot)] = static_cast<int32>(State.minder[Slot]);
+			}
+			Out.Sites.SetNum(2);
+			for (int32 Slot = 0; Slot < 2; ++Slot)
+			{
+				Out.Sites[Slot] = State.site[Slot] == GALSIM_NO_SITE ? -1 : static_cast<int32>(State.site[Slot]);
+			}
+		}
+		uint8 Levels[64] = {0};
+		const uint32 SkillCount = galsim_world_person_skills(World, Id, Levels, 64);
+		Out.Skills.SetNum(static_cast<int32>(FMath::Min<uint32>(SkillCount, 64)));
+		for (int32 Skill = 0; Skill < Out.Skills.Num(); ++Skill)
+		{
+			Out.Skills[Skill] = Levels[Skill];
+		}
 	}
 
 	// Every work, in id order (index = id - 1).
@@ -286,6 +435,8 @@ void FGalSimWorker::Publish(double StepMilliseconds)
 		CopyWeather(Today, Snapshot->Weather);
 		CopyWeather(Tomorrow, Snapshot->WeatherTomorrow);
 	}
+
+	PublishBlocks(*Snapshot);
 
 	Snapshot->StepMilliseconds = StepMilliseconds;
 	Snapshot->ReadMilliseconds = (FPlatformTime::Seconds() - ReadStart) * 1000.0;

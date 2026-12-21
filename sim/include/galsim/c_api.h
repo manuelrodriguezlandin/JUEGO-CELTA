@@ -383,6 +383,194 @@ typedef struct galsim_weather {
  * without the castro systems (galsim_world_create). */
 int galsim_world_weather(const galsim_world* world, uint32_t day, galsim_weather* out);
 
+/*
+ * The game as galsim_texto plays it (ADR 0045, P1034): the founding of
+ * galsim_world_create_founding with the systems the text switches on. Flags
+ * (GALSIM_GAME_...) choose them; GALSIM_GAME_TEXT is what `galsim_texto`
+ * plays. Without flags it is galsim_world_create_founding. "Una vida" never
+ * has the command (prestige): the core leaves it off there.
+ */
+#define GALSIM_GAME_PRESTIGE 0x01u   /* the command of El comun (ADR 0062) */
+#define GALSIM_GAME_NEIGHBOURS 0x02u /* the neighbours and their thefts (ADR 0063) */
+#define GALSIM_GAME_CONFLICTS 0x04u  /* the conflicts (ADR 0063 11) */
+#define GALSIM_GAME_MOUNTAIN 0x08u   /* the mountain that comes back (ADR 0075) */
+#define GALSIM_GAME_LARDER 0x10u     /* the larder in sight (ADR 0076) */
+#define GALSIM_GAME_LIFE 0x20u       /* "Una vida" instead of "El comun" (ADR 0053) */
+#define GALSIM_GAME_TEXT                                                                                   \
+    (GALSIM_GAME_PRESTIGE | GALSIM_GAME_NEIGHBOURS | GALSIM_GAME_CONFLICTS | GALSIM_GAME_MOUNTAIN | \
+     GALSIM_GAME_LARDER)
+
+galsim_world* galsim_world_create_game(uint64_t seed, int32_t start_year, uint32_t mother_size, uint32_t group_size,
+                                       uint32_t flags, const char* data_dir, char* error, size_t error_capacity);
+
+/*
+ * Block 1 of the Unreal demo (demo-unreal.md 5.1): the world of the day. Every
+ * call reads the last day simulated and is a pure read: it changes nothing
+ * (no hash, no draw). Lists are filled one call per block and day: the call
+ * returns how many there are and writes up to `capacity` of them (`out` may be
+ * NULL to ask the count).
+ */
+#define GALSIM_SEASON_WINTER 0u
+#define GALSIM_SEASON_SPRING 1u
+#define GALSIM_SEASON_SUMMER 2u
+#define GALSIM_SEASON_AUTUMN 3u
+
+/* The calendar of the day. The core has no clock within the day: the
+ * front-end owns it with the slot lengths of the month (morning and afternoon
+ * are the daylight; the evening is by the hearth after dusk). */
+typedef struct galsim_day {
+    int64_t day;          /* days elapsed */
+    int32_t year;         /* astronomical */
+    int32_t day_of_year;  /* 0..364 */
+    uint32_t slot_minutes[GALSIM_AGENDA_SLOTS]; /* this month's; 0 without the agenda */
+    uint8_t month;        /* 0 = January */
+    uint8_t day_of_month; /* 1..31 */
+    uint8_t season;       /* GALSIM_SEASON_... (astronomical, northern hemisphere) */
+    uint8_t reserved;
+} galsim_day;
+
+/* Returns 1 and fills `out`; 0 for NULL arguments. Works in any world. */
+int galsim_world_day(const galsim_world* world, galsim_day* out);
+
+/* The castro's stores and fires (the zones, ADR 0055 and 0059; the mountain's
+ * pasture, ADR 0075). Loads are about 25 kg each. */
+typedef struct galsim_castro {
+    int64_t wood_days;          /* days the woodpile lasts at this month's use; -1 unknown */
+    int32_t wood_loads_x10;     /* loads in the woodpile, x10 */
+    int32_t stone_loads_x10;    /* loads of stone and clay in the pile, x10 */
+    uint32_t settlement;
+    uint32_t houses;            /* houses that burnt wood last night */
+    uint32_t wood_runners;      /* people who should go for wood today (the woodpile is short) */
+    uint32_t pasture_permille;  /* the mountain's grazing for the castro's herd, 1000 = good; 1000 without the mountain */
+    uint8_t zones_on;
+    uint8_t mountain_on;
+    uint8_t reserved[6];
+} galsim_castro;
+
+/* Returns 1 and fills `out` for a castro with the zones (or the mountain);
+ * 0 (leaving `out` untouched) otherwise. */
+int galsim_world_castro(const galsim_world* world, uint32_t settlement, galsim_castro* out);
+
+/* The sites of the district (data/zonas.json "sitio", codes 0..count-1):
+ * fields, pastures, woods, the river... Identifier with the same contract as
+ * galsim_world_person_name (e.g. "monte_del_castro"); 0 for unknown codes or
+ * worlds without the zones. */
+#define GALSIM_NO_SITE 255u
+uint32_t galsim_world_site_count(const galsim_world* world);
+size_t galsim_world_site_label(const galsim_world* world, uint32_t site, char* out, size_t capacity);
+
+/* A house of a castro (the food's houses, ADR 0031 and 0067; provisional
+ * households): its herd, its sowing, its acorn store and tonight's fire. */
+#define GALSIM_CROPS 5u   /* data/cultivos.json codes */
+#define GALSIM_SPECIES 4u /* 0 cattle, 1 sheep, 2 goats, 3 pigs */
+#define GALSIM_HEARTH_FULL 0u
+#define GALSIM_HEARTH_POOR 1u /* wet wood, gorse: less warmth, smoke */
+#define GALSIM_HEARTH_NONE 2u
+
+typedef struct galsim_house {
+    int64_t acorns_kcal;                /* the acorn store */
+    int32_t heads_x100[GALSIM_SPECIES]; /* expected heads x100 (round for the animals to show) */
+    int32_t sown_m2[GALSIM_CROPS];      /* sown area by crop */
+    uint32_t house;                     /* lowest member id */
+    uint32_t members;
+    uint8_t hearth;                     /* GALSIM_HEARTH_... tonight */
+    uint8_t acorns_full;                /* the store is full this autumn */
+    uint8_t pasture_site;               /* site where a member herded today (the first slot found); GALSIM_NO_SITE: none */
+    uint8_t reserved;
+} galsim_house;
+
+/* The houses of a castro with the food, in house-id order. */
+uint32_t galsim_world_houses(const galsim_world* world, uint32_t settlement, galsim_house* out, uint32_t capacity);
+
+/* The mountain (ADR 0075): its patches and woods, the fields and a path per
+ * site, as nodes. Stage: 0 worked, 1 bramble, 2 gorse, 3 closed scrub;
+ * paths: 0 open, 1 narrow, 2 covered, 3 closed. */
+#define GALSIM_NODE_PATCH 0u
+#define GALSIM_NODE_FIELD 1u
+#define GALSIM_NODE_PATH 2u
+#define GALSIM_NODE_WOOD 3u
+
+typedef struct galsim_mountain_node {
+    int64_t last_burn_day;   /* patches: days elapsed of the last burn; -1 never */
+    uint32_t house;          /* fields: the house that has it (lowest member); 0 free */
+    int32_t idle_days;       /* days without work */
+    int32_t clear_left_x10;  /* fields: jornadas of clearing left before ploughing, x10; 0 open */
+    uint8_t kind;            /* GALSIM_NODE_... */
+    uint8_t site;
+    uint8_t index;           /* in its site (patches, fields) */
+    uint8_t count;           /* patches of its site */
+    uint8_t stage;           /* see above */
+    uint8_t soil_lost;       /* patches: losses of soil after burns */
+    uint8_t black;           /* patches: burnt recently, still black */
+    uint8_t burnt;           /* fields: burnt to open them */
+    uint32_t reserved;
+} galsim_mountain_node;
+
+/* The nodes of the player's castro's mountain (patches and woods, then
+ * fields, then paths); 0 without the mountain. */
+uint32_t galsim_world_mountain(const galsim_world* world, galsim_mountain_node* out, uint32_t capacity);
+
+/*
+ * Block 2 (demo-unreal.md 5.1): the people. The needs in words (the same
+ * codes the text turns into "cansada", "aterida de frio"...), health, wounds,
+ * who minds each small child and where each one worked.
+ */
+#define GALSIM_TIRED_RESTED 0u
+#define GALSIM_TIRED_A_BIT 1u
+#define GALSIM_TIRED 2u
+#define GALSIM_TIRED_VERY 3u
+#define GALSIM_TIRED_EXHAUSTED 4u
+#define GALSIM_COLD_NONE 0u
+#define GALSIM_COLD_MUCH 1u
+#define GALSIM_COLD_FROZEN 2u
+#define GALSIM_WET_DRY 0u
+#define GALSIM_WET_AT_NIGHT 1u /* went to sleep wet */
+#define GALSIM_WET_SOAKED 2u   /* soaked beyond the tolerance */
+#define GALSIM_HEALTH_WELL 0u
+#define GALSIM_HEALTH_COUGH 1u      /* catarro */
+#define GALSIM_HEALTH_FEVER 2u      /* catarro with fever: stays home */
+#define GALSIM_HEALTH_CHEST 3u      /* mal de pecho: in bed, may die */
+#define GALSIM_HEALTH_CONVALESCENT 4u
+#define GALSIM_WOUND_BLOW 0u /* war_code of data/guerra.json */
+#define GALSIM_WOUND_CUT 1u
+#define GALSIM_WOUND_STAB 2u
+#define GALSIM_SEQUEL_LAME 0x01u
+#define GALSIM_SEQUEL_CLUMSY_HAND 0x02u
+#define GALSIM_SEQUEL_WEAK_CHEST 0x04u
+#define GALSIM_SEQUEL_SCAR 0x08u
+
+typedef struct galsim_person_state {
+    uint32_t id;
+    uint32_t minder[GALSIM_AGENDA_SLOTS]; /* who minds this small child in each slot; 0 nobody or not a small child */
+    int32_t hunger_days;                  /* days going short; 0 without the food */
+    int32_t cold;                         /* cold of last night, whole degrees */
+    int32_t wound_days;                   /* days left to heal; 0 without a wound */
+    uint8_t has_needs;                    /* 0: the words below are all quiet */
+    uint8_t tired;                        /* GALSIM_TIRED_... at the end of the day */
+    uint8_t hungry;
+    uint8_t cold_word;                    /* GALSIM_COLD_... */
+    uint8_t wet;                          /* GALSIM_WET_... */
+    uint8_t health;                       /* GALSIM_HEALTH_... */
+    uint8_t in_bed;                       /* fever, mal de pecho or a wound keep them in bed */
+    uint8_t wounded;
+    uint8_t wound;                        /* GALSIM_WOUND_... if wounded */
+    uint8_t wound_infected;
+    uint8_t sequels;                      /* GALSIM_SEQUEL_... bits: lasting sequels of healed wounds */
+    uint8_t ate_pct;                      /* share of the day's food eaten yesterday */
+    uint8_t site[2];                      /* site worked in the morning and afternoon; GALSIM_NO_SITE none */
+    uint8_t reserved[2];
+} galsim_person_state;
+
+/* Returns 1 and fills `out` for a living person; 0 otherwise. */
+int galsim_world_person_state(const galsim_world* world, uint32_t person, galsim_person_state* out);
+
+/* Skills (oficios, ADR 0037): levels 0..10 of each skill code (data/habilidades.json).
+ * Writes up to `capacity` levels and returns the number of skills; 0 for a dead
+ * or unknown person or a world without the skills. */
+uint32_t galsim_world_person_skills(const galsim_world* world, uint32_t person, uint8_t* levels, uint32_t capacity);
+/* Identifier of a skill code (e.g. "alfareria"), contract of galsim_world_person_name. */
+size_t galsim_world_skill_label(const galsim_world* world, uint32_t skill, char* out, size_t capacity);
+
 #ifdef __cplusplus
 }
 #endif

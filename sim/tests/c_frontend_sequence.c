@@ -4,8 +4,9 @@
  * thread (game/Plugins/GalSim/Source/GalSimRuntime/Private/GalSimSubsystem.cpp),
  * so that the cloud proves the sequence works before Unreal compiles it:
  * found Castrolandín, simulate a year day by day reading every person and every
- * work after each day, and the weather of today and tomorrow, and save, load
- * and continue identically.
+ * work after each day, the weather of today and tomorrow and blocks 1 and 2
+ * of the demo (the day, the castro, the houses, the mountain, each person's
+ * state and skills), and save, load and continue identically.
  * Exit code 0 on success; each failure is printed.
  */
 #include <stddef.h>
@@ -27,6 +28,9 @@ _Static_assert(offsetof(galsim_work, x_dm) == 36, "galsim_work layout changed");
 _Static_assert(offsetof(galsim_work, work_class) == 68, "galsim_work layout changed");
 _Static_assert(sizeof(galsim_fe_person) == 88, "galsim_fe_person has padding");
 _Static_assert(sizeof(galsim_weather) == 16, "galsim_weather has padding");
+_Static_assert(sizeof(galsim_day) == 32 && sizeof(galsim_castro) == 40 && sizeof(galsim_house) == 56 &&
+                   sizeof(galsim_mountain_node) == 32 && sizeof(galsim_person_state) == 44,
+               "blocks 1 and 2 have padding");
 
 static int failures = 0;
 
@@ -52,6 +56,83 @@ typedef struct day_view {
 static uint32_t last_progress[MAX_WORKS + 1u];
 static uint32_t build_activity = UINT32_MAX;
 
+/* Blocks 1 and 2 of the demo (demo-unreal.md 5.1), read after each day as
+ * the worker thread does, and what a year of them looked like. */
+#define MAX_HOUSES 64u
+#define MAX_NODES 512u
+#define MAX_SKILLS 64u
+
+typedef struct blocks_tally {
+    uint32_t days;
+    uint32_t nodes;          /* of the founding day: the mountain keeps its nodes */
+    uint32_t sites;
+    uint32_t herd_days;      /* house-days with a pasture site */
+    uint32_t acorn_days;     /* house-days with acorns in the store */
+    uint32_t fields_taken;   /* most fields with a house on a day */
+    uint32_t burnt_patches;  /* patches with a burn, the last day */
+    uint32_t black_days;     /* patch-days still black after a burn */
+    uint32_t closed_stage;   /* node-days at stage 2 or 3 */
+    uint32_t tired_days;     /* person-days "cansada" or worse */
+    uint32_t cold_days;      /* person-days with much cold or frozen */
+    uint32_t wet_days;       /* person-days wet or soaked */
+    uint32_t ill_days;       /* person-days not well */
+    uint32_t minded_slots;   /* small-child slots with a minder */
+    uint32_t site_slots;     /* person-slots on a site */
+    uint32_t skilled;        /* people with some skill level >= 3 (the last day) */
+    uint32_t wood_short_days;
+    int32_t most_heads_x100; /* all species, all houses */
+    uint32_t living;         /* living people of the castro read today */
+} blocks_tally;
+
+static blocks_tally blocks;
+
+static galsim_house houses_now[MAX_HOUSES];
+static galsim_mountain_node nodes_now[MAX_NODES];
+
+/* Block 2 of one person of the castro, read right after galsim_fe_read_person
+ * (the worker thread reads them together). */
+static void read_person_blocks(const galsim_world* world, uint32_t id, const galsim_fe_person* person) {
+    galsim_person_state state;
+    uint8_t levels[MAX_SKILLS];
+    uint32_t skills;
+    uint32_t slot;
+    uint32_t k;
+    int good_hand = 0;
+    blocks_tally* tally = &blocks;
+    ++tally->living;
+    memset(&state, 0, sizeof state);
+    EXPECT(galsim_world_person_state(world, id, &state) == 1);
+    EXPECT(state.id == id && state.has_needs == 1u);
+    EXPECT(state.tired <= GALSIM_TIRED_EXHAUSTED && state.cold_word <= GALSIM_COLD_FROZEN);
+    EXPECT(state.wet <= GALSIM_WET_SOAKED && state.health <= GALSIM_HEALTH_CONVALESCENT);
+    EXPECT(state.in_bed <= 1u && state.wounded <= 1u && state.hungry <= 1u && state.ate_pct <= 100u);
+    EXPECT(state.hunger_days >= 0 && state.reserved[0] == 0u && state.reserved[1] == 0u);
+    if (state.health == GALSIM_HEALTH_FEVER || state.health == GALSIM_HEALTH_CHEST) EXPECT(state.in_bed == 1u);
+    if (state.tired >= GALSIM_TIRED) ++tally->tired_days;
+    if (state.cold_word != GALSIM_COLD_NONE) ++tally->cold_days;
+    if (state.wet != GALSIM_WET_DRY) ++tally->wet_days;
+    if (state.health != GALSIM_HEALTH_WELL) ++tally->ill_days;
+    for (slot = 0u; slot < GALSIM_AGENDA_SLOTS; ++slot) {
+        if (state.minder[slot] == 0u) continue;
+        /* A small child, minded by someone else who lives in the castro. */
+        ++tally->minded_slots;
+        EXPECT(person->age_years < 12);
+        EXPECT(state.minder[slot] != id);
+        EXPECT(galsim_world_person_home(world, state.minder[slot]) == GALSIM_FE_PLAYER_SETTLEMENT);
+    }
+    for (slot = 0u; slot < 2u; ++slot) {
+        EXPECT(state.site[slot] == GALSIM_NO_SITE || state.site[slot] < tally->sites);
+        if (state.site[slot] != GALSIM_NO_SITE) ++tally->site_slots;
+    }
+    skills = galsim_world_person_skills(world, id, levels, MAX_SKILLS);
+    EXPECT(skills >= 15u && skills <= MAX_SKILLS);
+    for (k = 0u; k < skills && k < MAX_SKILLS; ++k) {
+        EXPECT(levels[k] <= 10u);
+        if (levels[k] >= 3u) good_hand = 1;
+    }
+    if (good_hand) ++tally->skilled;
+}
+
 static day_view read_day(const galsim_world* world, int check_progress) {
     day_view view;
     uint32_t id;
@@ -62,12 +143,14 @@ static day_view read_day(const galsim_world* world, int check_progress) {
     galsim_work work;
     char label[LABEL];
     memset(&view, 0, sizeof view);
+    blocks.living = 0u;
     EXPECT(works <= MAX_WORKS);
     if (works > MAX_WORKS) works = MAX_WORKS;
 
     for (id = 1u; id <= (uint32_t)count; ++id) {
         if (galsim_fe_read_person(world, id, GALSIM_FE_PLAYER_SETTLEMENT, &person) == 0) continue;
         ++view.people;
+        read_person_blocks(world, id, &person);
         EXPECT(person.has_agenda == 1u);
         EXPECT(person.age_years >= 0 && person.age_years < 100);
         EXPECT(person.housing <= GALSIM_HOUSING_OWN_FINISHED);
@@ -114,6 +197,82 @@ static day_view read_day(const galsim_world* world, int check_progress) {
         last_progress[id] = work.progress;
     }
     return view;
+}
+
+/* Block 1, after the people, the works and the weather of the day. */
+static void read_blocks(const galsim_world* world, blocks_tally* tally) {
+    galsim_day day;
+    galsim_castro castro;
+    uint32_t house_count;
+    uint32_t node_count;
+    uint32_t i;
+    uint32_t members = 0u;
+    uint32_t taken = 0u;
+    int32_t heads = 0;
+
+    memset(&day, 0, sizeof day);
+    memset(&castro, 0, sizeof castro);
+    ++tally->days;
+    EXPECT(galsim_fe_read_castro(world, &day, &castro) == 1);
+    EXPECT(day.day == galsim_world_days_elapsed(world));
+    EXPECT(day.month < 12u && day.day_of_month >= 1u && day.day_of_month <= 31u && day.season <= GALSIM_SEASON_AUTUMN);
+    EXPECT(day.slot_minutes[0] > 0u && day.slot_minutes[1] > 0u && day.slot_minutes[2] > 0u);
+    EXPECT(day.reserved == 0u);
+    EXPECT(castro.settlement == GALSIM_FE_PLAYER_SETTLEMENT && castro.zones_on == 1u && castro.mountain_on == 1u);
+    EXPECT(castro.wood_loads_x10 >= 0 && castro.stone_loads_x10 >= 0 && castro.wood_days >= -1);
+    EXPECT(castro.pasture_permille <= 1000u);
+    if (castro.wood_runners > 0u) ++tally->wood_short_days;
+
+    /* Houses: every living person of the castro is in exactly one. */
+    house_count = galsim_fe_house_count(world);
+    EXPECT(house_count >= 3u && house_count <= MAX_HOUSES);
+    if (house_count > MAX_HOUSES) house_count = MAX_HOUSES;
+    EXPECT(galsim_world_houses(world, GALSIM_FE_PLAYER_SETTLEMENT, houses_now, house_count) == house_count);
+    for (i = 0u; i < house_count; ++i) {
+        const galsim_house* h = &houses_now[i];
+        uint32_t k;
+        EXPECT(h->house != 0u && h->members >= 1u && h->reserved == 0u);
+        EXPECT(h->hearth <= GALSIM_HEARTH_NONE && h->acorns_full <= 1u && h->acorns_kcal >= 0);
+        EXPECT(h->pasture_site == GALSIM_NO_SITE || h->pasture_site < tally->sites);
+        if (i > 0u) EXPECT(h->house > houses_now[i - 1u].house);
+        for (k = 0u; k < GALSIM_SPECIES; ++k) {
+            EXPECT(h->heads_x100[k] >= 0);
+            heads += h->heads_x100[k];
+        }
+        for (k = 0u; k < GALSIM_CROPS; ++k) EXPECT(h->sown_m2[k] >= 0);
+        if (h->pasture_site != GALSIM_NO_SITE) ++tally->herd_days;
+        if (h->acorns_kcal > 0) ++tally->acorn_days;
+        members += h->members;
+    }
+    if (heads > tally->most_heads_x100) tally->most_heads_x100 = heads;
+
+    /* The mountain: the same nodes every day, stages in range. */
+    node_count = galsim_fe_node_count(world);
+    EXPECT(node_count > 0u && node_count <= MAX_NODES);
+    if (tally->nodes == 0u) tally->nodes = node_count;
+    EXPECT(node_count == tally->nodes);
+    if (node_count > MAX_NODES) node_count = MAX_NODES;
+    EXPECT(galsim_world_mountain(world, nodes_now, node_count) == node_count);
+    tally->burnt_patches = 0u;
+    for (i = 0u; i < node_count; ++i) {
+        const galsim_mountain_node* n = &nodes_now[i];
+        EXPECT(n->kind <= GALSIM_NODE_WOOD && n->stage <= 3u && n->site < tally->sites && n->reserved == 0u);
+        EXPECT(n->idle_days >= 0 && n->clear_left_x10 >= 0);
+        if (n->kind == GALSIM_NODE_FIELD && n->house != 0u) ++taken;
+        if (n->kind != GALSIM_NODE_PATH && n->stage >= 2u) ++tally->closed_stage;
+        if (n->last_burn_day >= 0) {
+            EXPECT(n->kind == GALSIM_NODE_PATCH || n->kind == GALSIM_NODE_WOOD);
+            EXPECT(n->last_burn_day <= day.day);
+            ++tally->burnt_patches;
+        }
+        if (n->black) {
+            EXPECT(n->last_burn_day >= 0);
+            ++tally->black_days;
+        }
+    }
+    if (taken > tally->fields_taken) tally->fields_taken = taken;
+
+    EXPECT(members == blocks.living);
 }
 
 /* What the year of weather looked like (sonido.md 17.4). */
@@ -164,13 +323,22 @@ static int same_people(const galsim_world* a, const galsim_world* b) {
     for (id = 1u; id <= (uint32_t)count; ++id) {
         galsim_fe_person pa;
         galsim_fe_person pb;
+        galsim_person_state sa;
+        galsim_person_state sb;
         int ra;
         int rb;
         memset(&pa, 0, sizeof pa);
         memset(&pb, 0, sizeof pb);
+        memset(&sa, 0, sizeof sa);
+        memset(&sb, 0, sizeof sb);
         ra = galsim_fe_read_person(a, id, 0u, &pa);
         rb = galsim_fe_read_person(b, id, 0u, &pb);
         if (ra != rb) return 0;
+        if (galsim_world_person_state(a, id, &sa) != galsim_world_person_state(b, id, &sb) ||
+            memcmp(&sa, &sb, sizeof sa) != 0) {
+            fprintf(stderr, "person %u: block 2 differs\n", id);
+            return 0;
+        }
         if (ra != 0 && memcmp(&pa, &pb, sizeof pa) != 0) {
             fprintf(stderr, "person %u differs: household %u/%u housing %u/%u sleeps %u/%u work %u,%u,%u/%u,%u,%u\n",
                     id, pa.household, pb.household, pa.housing, pb.housing, pa.sleeps_in, pb.sleeps_in, pa.work[0],
@@ -178,6 +346,29 @@ static int same_people(const galsim_world* a, const galsim_world* b) {
             return 0;
         }
     }
+    return 1;
+}
+
+static galsim_house houses_other[MAX_HOUSES];
+static galsim_mountain_node nodes_other[MAX_NODES];
+
+static int same_blocks(const galsim_world* a, const galsim_world* b) {
+    galsim_day da;
+    galsim_day db;
+    galsim_castro ca;
+    galsim_castro cb;
+    uint32_t ha = galsim_world_houses(a, GALSIM_FE_PLAYER_SETTLEMENT, houses_now, MAX_HOUSES);
+    uint32_t hb = galsim_world_houses(b, GALSIM_FE_PLAYER_SETTLEMENT, houses_other, MAX_HOUSES);
+    uint32_t na = galsim_world_mountain(a, nodes_now, MAX_NODES);
+    uint32_t nb = galsim_world_mountain(b, nodes_other, MAX_NODES);
+    memset(&da, 0, sizeof da);
+    memset(&db, 0, sizeof db);
+    memset(&ca, 0, sizeof ca);
+    memset(&cb, 0, sizeof cb);
+    if (galsim_fe_read_castro(a, &da, &ca) != 1 || galsim_fe_read_castro(b, &db, &cb) != 1) return 0;
+    if (memcmp(&da, &db, sizeof da) != 0 || memcmp(&ca, &cb, sizeof ca) != 0) return 0;
+    if (ha != hb || ha > MAX_HOUSES || memcmp(houses_now, houses_other, ha * sizeof houses_now[0]) != 0) return 0;
+    if (na != nb || na > MAX_NODES || memcmp(nodes_now, nodes_other, na * sizeof nodes_now[0]) != 0) return 0;
     return 1;
 }
 
@@ -222,7 +413,29 @@ int main(void) {
     EXPECT(build_activity != UINT32_MAX);
 
     /* The founding day, before the first step: every house has its hut. */
+    blocks.sites = galsim_world_site_count(world);
+    EXPECT(blocks.sites > 0u && blocks.sites < GALSIM_NO_SITE);
+    EXPECT(galsim_world_site_label(world, 0u, label, sizeof label) > 0u);
+    EXPECT(galsim_world_site_label(world, blocks.sites, label, sizeof label) == 0u);
+    EXPECT(galsim_world_skill_label(world, 0u, label, sizeof label) > 0u);
+    {
+        /* Ids and settlements that are not there: 0, and nothing written. */
+        galsim_person_state none;
+        galsim_castro other;
+        uint8_t level = 77u;
+        memset(&none, 0xAB, sizeof none);
+        memset(&other, 0xAB, sizeof other);
+        EXPECT(galsim_world_person_state(world, 0u, &none) == 0 && none.id == 0xABABABABu);
+        EXPECT(galsim_world_person_state(world, 0xFFFFFFFFu, &none) == 0 && none.id == 0xABABABABu);
+        EXPECT(galsim_world_person_state(world, 1u, NULL) == 0);
+        EXPECT(galsim_world_castro(world, 99u, &other) == 0 && other.settlement == 0xABABABABu);
+        EXPECT(galsim_world_houses(world, 99u, houses_now, MAX_HOUSES) == 0u);
+        EXPECT(galsim_world_houses(world, GALSIM_FE_MOTHER_SETTLEMENT, NULL, 0u) == 0u); /* no food there */
+        EXPECT(galsim_world_person_skills(world, 0xFFFFFFFFu, &level, 1u) == 0u && level == 77u);
+        EXPECT(galsim_world_skill_label(world, 0xFFFFFFFFu, label, sizeof label) == 0u);
+    }
     first = read_day(world, 0);
+    read_blocks(world, &blocks);
     EXPECT(first.people >= 20u && first.people <= 40u);
     EXPECT(first.without_house == 0u);
     EXPECT(first.works_open > 0u);
@@ -268,6 +481,7 @@ int main(void) {
         galsim_world_step_days(world, 1);
         view = read_day(world, 1);
         EXPECT(galsim_fe_read_weather(world, &today, &tomorrow) == 1);
+        read_blocks(world, &blocks);
         tally_weather(&today, &yesterday_tomorrow, &tally);
         check_weather(&tomorrow);
         EXPECT(view.without_house == 0u);
@@ -294,6 +508,20 @@ int main(void) {
     EXPECT(tally.frost_days > 0u && tally.heat_days > 0u);
     EXPECT(tally.beds[GALSIM_FE_BED_CALM] > 0u && tally.beds[GALSIM_FE_BED_RAIN] + tally.beds[GALSIM_FE_BED_RAIN_WIND] > 0u);
     EXPECT(tally.tomorrow_mismatch == 0u);
+    printf("blocks 1-2 of %u days: %u nodes, %u sites; herd house-days %u, acorn house-days %u, fields taken %u, "
+           "burnt patches %u, black patch-days %u, closed node-days %u, wood short days %u, most heads x100 %d\n",
+           blocks.days, blocks.nodes, blocks.sites, blocks.herd_days, blocks.acorn_days, blocks.fields_taken,
+           blocks.burnt_patches, blocks.black_days, blocks.closed_stage, blocks.wood_short_days, blocks.most_heads_x100);
+    printf("people: tired %u, cold %u, wet %u, ill %u person-days; minded child-slots %u; site slots %u; skilled person-days %u\n",
+           blocks.tired_days, blocks.cold_days, blocks.wet_days, blocks.ill_days, blocks.minded_slots,
+           blocks.site_slots, blocks.skilled);
+    /* A year of Castrolandín: the herds graze somewhere, the acorns come in
+     * autumn, the houses take fields, people tire, get wet and fall ill, the
+     * small children are minded, people work on the sites, some have a trade. */
+    EXPECT(blocks.herd_days > 0u && blocks.acorn_days > 0u && blocks.fields_taken > 0u);
+    EXPECT(blocks.most_heads_x100 > 0);
+    EXPECT(blocks.tired_days > 0u && blocks.wet_days > 0u && blocks.ill_days > 0u);
+    EXPECT(blocks.minded_slots > 0u && blocks.site_slots > 0u && blocks.skilled > 0u);
 
     /* Reading the weather changes nothing: the same year without reads. */
     twin = galsim_fe_start(42u, GALSIM_DATA_DIR, error, sizeof error);
@@ -320,6 +548,7 @@ int main(void) {
             galsim_world_step_days(resumed, 30);
             EXPECT(galsim_world_state_hash(resumed) == galsim_world_state_hash(world));
             EXPECT(same_people(world, resumed));
+            EXPECT(same_blocks(world, resumed));
             galsim_world_destroy(resumed);
         }
         free(save);
