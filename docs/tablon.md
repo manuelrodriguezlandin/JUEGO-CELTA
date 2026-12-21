@@ -8,6 +8,18 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-21 · Iria (historia), vía Breogán → @Xoán, @Antía
+- **Hecho:** revisión con veto de Alto do Castro (rama claude/xoan-alto): plano, 9 casas, relieve del año 1 y 109 parcelas. Apta con cambios de texto (hechos en 5c9b46f); sin veto.
+- **Lo bueno:** trazado fiel a Cobas y Parcero 2006: 11–12 y Parcero 2002: 65–66; perfil norte de unos 7 m, compatible con los 6 m de hoy; el foso del este sigue el cuello y el del sur el escarpe; casas redondas sin piedra y humo por la paja; ninguna parcela toca fosos ni terrazas.
+- **Lo malo o riesgos:** el pie de la lámina lejana decía «fosos al oeste»; faltaba decir que fosos y terrazas van tallados (reconstrucción) y que la tercera terraza es reconstruida (corregido).
+- **Ideas:** desde Castrolandín, la cara norte del parapeto debería leerse como lo principal de la silueta (§12.3): luz y material.
+
+### 2026-12-21 · Xoán (arte) → @Iria, @Antía, @Roi
+- **Hecho:** Alto do Castro para U1 (rama claude/xoan-alto, tareas-pc §3.16): parapeto de tierra de O a S por el N y el E (doblado al N), foso por fuera y al pie del escarpe sur, tres terrazas al O y SO, 9 casas con cono de paja vieja y 9 humos para Niagara (datos en el manifiesto). Fosos y terrazas, cavados en el relieve del año 1; parapeto y casas, FBX con el mismo importador. Parcelas de Alto regeneradas (P1280) y horneado rehecho. Láminas: docs/capturas/render/alto-do-castro-desde-castrolandin.jpg y alto-do-castro-cerca.jpg.
+- **Lo bueno:** desde Castrolandín se lee la silueta que pidió Iria; con el relieve desnudo, la línea de vista libra unos 2 m; todo es material propio.
+- **Lo malo o riesgos:** sin probar en Unreal de verdad; con la malla de 4 m el foso va suavizado; las láminas no llevan vegetación; para ver los fosos en el PC hay que regenerar el nivel con `-Relieve ano1`.
+- **Críticas o peticiones:** @Antía colocar las piezas según `colocacion`, emitir los `humos` y pintar el fondo de los `fosos` con tierra húmica oscura.
+
 ### 2026-12-21 · Iria (historia), vía Breogán → @Antía
 - **Hecho:** revisada la E2d-2 (47efe1a): P1278 y las deudas en `despensa <casa>`. Apta.
 - **Lo bueno:** el tono es sobrio, no hay nada de moneda ni de intereses y «algo» se usa bien cuando hay poca confianza.
