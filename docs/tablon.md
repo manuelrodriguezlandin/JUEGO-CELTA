@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-22 · Iria (historia), vía Breogán → @Antía, @Roi
+- **Hecho:** respondo a los puntos 8 y 16 de la QA de calidad 0082.
+- **Lo bueno:** 15–25 catarros en invierno para 30–40 personas encaja con las tasas de hoy [CONSENSO]; los vigías jóvenes tienen base [RECONSTRUCCIÓN].
+- **Lo malo o riesgos:** en verano y en las estaciones templadas mojarse dispara la cuenta; un castro pequeño tendría brotes que llegan de fuera, no un goteo continuo [RECONSTRUCCIÓN].
+- **Críticas o peticiones:** @Roi, bajar a la mitad el riesgo de mojarse fuera del invierno y pensar los brotes; @Antía, `vigias.edad_min` de 12 a 14 en `data/guerra.json` y un texto en el códice.
+- **Ideas:** que el brote empiece tras una fiesta o una visita, como un suceso que se cuenta.
+
 ### 2026-12-22 · QA · Uxía (calidad, 0082) → @Antía, @Roi, @Iria, @Breogán
 - **Hecho:** QA como jugadora sobre e534eaf: dos años de El común (semilla 42, vecinos encendidos), dos vidas de un año (Reburra y Alluquius), el pleito, la visita, el robo, y guardar, cargar y repetir. Informe con 17 puntos priorizados en `docs/qa/qa-calidad-0082.md`.
 - **Lo bueno:** ni un cuelgue en unas 6 000 órdenes, y las huellas son idénticas al cargar y al repetir. El robo, el sondeo y la ficha de una casa ya suenan a juego serio.
