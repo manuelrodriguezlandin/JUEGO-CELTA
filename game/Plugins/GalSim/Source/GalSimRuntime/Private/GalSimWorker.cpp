@@ -18,9 +18,10 @@ THIRD_PARTY_INCLUDES_END
 
 DEFINE_LOG_CATEGORY(LogGalSim);
 
-FGalSimWorker::FGalSimWorker(uint64 InSeed, const FString& InDataDirectory)
+FGalSimWorker::FGalSimWorker(uint64 InSeed, const FString& InDataDirectory, bool bInLife)
 	: Seed(InSeed)
 	, DataDirectory(InDataDirectory)
+	, bLife(bInLife)
 {
 	WakeEvent = FPlatformProcess::GetSynchEventFromPool(false);
 }
@@ -102,7 +103,9 @@ uint32 FGalSimWorker::Run()
 	// Block 3 (ADR 0045, P1034): the game of galsim_texto (the same founding and
 	// systems), so that its report and warnings are the text's; every read goes
 	// through the read-only view of its world.
-	Game = galsim_fe_start_game(Seed, TCHAR_TO_UTF8(*DataDirectory), ErrorText, sizeof(ErrorText));
+	// Block 5: Una vida is the same game with GALSIM_GAME_LIFE (galsim_texto --modo vida).
+	Game = bLife ? galsim_fe_start_life(Seed, TCHAR_TO_UTF8(*DataDirectory), ErrorText, sizeof(ErrorText))
+	             : galsim_fe_start_game(Seed, TCHAR_TO_UTF8(*DataDirectory), ErrorText, sizeof(ErrorText));
 	World = Game != nullptr ? galsim_game_world(Game) : nullptr;
 	if (World == nullptr)
 	{
@@ -133,7 +136,7 @@ uint32 FGalSimWorker::Run()
 			RunCommands();
 			Publish(0.0);
 		}
-		else if (DaysCompleted.load() < DaysRequested.load())
+		else if (!bLife && DaysCompleted.load() < DaysRequested.load())
 		{
 			const double StepStart = FPlatformTime::Seconds();
 			if (galsim_fe_step_game(Game) == 0)
@@ -486,13 +489,27 @@ void FGalSimWorker::RunCommands()
 			Word = Word.Left(Space);
 		}
 		Word = Word.ToLower();
-		// The words of galsim_texto that move the time or end or swap the game.
+		// The words of galsim_texto that move the time or end or swap the game. In Una vida
+		// (block 5) the time moves slot by slot with the player's own words ("seguir",
+		// "dormir", "esperar"...), and "llevar" chooses who she is; days at a time do not.
 		static const TCHAR* const TimeWords[] = {TEXT("dia"), TEXT("dias"), TEXT("semana"), TEXT("seguir"), TEXT("estacion"),
 			TEXT("fin"), TEXT("salir"), TEXT("cargar"), TEXT("llevar"), TEXT("guardar")};
+		static const TCHAR* const LifeRefused[] = {TEXT("dia"), TEXT("dias"), TEXT("semana"), TEXT("estacion"),
+			TEXT("fin"), TEXT("salir"), TEXT("cargar"), TEXT("guardar"), TEXT("soltar")};
 		bool bRefused = Word.IsEmpty();
-		for (const TCHAR* Time : TimeWords)
+		if (bLife)
 		{
-			bRefused = bRefused || Word == Time;
+			for (const TCHAR* Time : LifeRefused)
+			{
+				bRefused = bRefused || Word == Time;
+			}
+		}
+		else
+		{
+			for (const TCHAR* Time : TimeWords)
+			{
+				bRefused = bRefused || Word == Time;
+			}
 		}
 		if (bRefused)
 		{
@@ -599,6 +616,17 @@ void FGalSimWorker::Publish(double StepMilliseconds)
 {
 	const double ReadStart = FPlatformTime::Seconds();
 	TSharedRef<FGalSimSnapshot, ESPMode::ThreadSafe> Snapshot = MakeShared<FGalSimSnapshot, ESPMode::ThreadSafe>();
+
+	// Block 5: in Una vida every read of the day is of the day lived (the copy, after her
+	// decisions); the real world stays at the day before until she sleeps the night.
+	const galsim_world* const RealWorld = World;
+	if (bLife)
+	{
+		if (const galsim_world* Lived = galsim_game_life_world(Game))
+		{
+			World = Lived;
+		}
+	}
 
 	const galsim_date Date = galsim_world_date(World);
 	Snapshot->Date.Year = Date.year;
@@ -728,10 +756,142 @@ void FGalSimWorker::Publish(double StepMilliseconds)
 	PublishBlocks(*Snapshot);
 	PublishTexts(*Snapshot);
 	PublishCommon(*Snapshot);
+	PublishLife(*Snapshot);
+	World = RealWorld;
 
 	Snapshot->StepMilliseconds = StepMilliseconds;
 	Snapshot->ReadMilliseconds = (FPlatformTime::Seconds() - ReadStart) * 1000.0;
 
 	FScopeLock Lock(&Mutex);
 	Latest = Snapshot;
+}
+
+// Block 5: a text of Una vida (galsim_game_life_text), as the text writes it.
+FString FGalSimWorker::LifeText(uint32 What, uint32 Index)
+{
+	const size_t Length = galsim_game_life_text(Game, What, Index, nullptr, 0);
+	if (Length == 0)
+	{
+		return FString();
+	}
+	TextBuffer.SetNumZeroed(static_cast<int32>(Length) + 1);
+	galsim_game_life_text(Game, What, Index, TextBuffer.GetData(), static_cast<size_t>(TextBuffer.Num()));
+	return FString(UTF8_TO_TCHAR(TextBuffer.GetData()));
+}
+
+// The wheel: the open answers (bits of Open) with their words (What + n - 1).
+void FGalSimWorker::ReadAnswers(uint32 Open, uint32 What, uint32 Index, TArray<int32>& Numbers, TArray<FString>& Texts)
+{
+	for (uint32 Answer = 0; Answer < 3; ++Answer)
+	{
+		if (((Open >> Answer) & 1u) != 0u)
+		{
+			Numbers.Add(static_cast<int32>(Answer) + 1);
+			Texts.Add(LifeText(What + Answer, Index));
+		}
+	}
+}
+
+// Block 5: Una vida, the same calls as c_game_sequence (check_life): the state, the cards
+// while choosing, the last view part by part, who came up and the chats with their answers.
+void FGalSimWorker::PublishLife(FGalSimSnapshot& Snapshot)
+{
+	galsim_life Life;
+	FMemory::Memzero(&Life, sizeof(Life));
+	if (galsim_game_life(Game, &Life) == 0)
+	{
+		return;
+	}
+	FGalSimLife& Out = Snapshot.Life;
+	Out.bActive = true;
+	Out.bChoosing = (Life.flags & GALSIM_LIFE_CHOOSING) != 0u;
+	Out.Day = static_cast<int32>(Life.day);
+	if (Out.bChoosing)
+	{
+		for (uint32 Index = 0; Index < Life.cards; ++Index)
+		{
+			FGalSimLifeCard& Card = Out.Cards.AddDefaulted_GetRef();
+			Card.Person = static_cast<int32>(galsim_game_life_card(Game, Index));
+			Card.Text = LifeText(GALSIM_LIFE_TEXT_CARD, Index);
+		}
+		return;
+	}
+	Out.Person = static_cast<int32>(Life.person);
+	Out.Slot = static_cast<int32>(Life.slot);
+	Out.Activity = static_cast<int32>(Life.activity);
+	Out.ActivityLabel = AgendaLabel(ActivityLabels, GALSIM_AGENDA_LABEL_ACTIVITY, Life.activity);
+	Out.Place = static_cast<int32>(Life.place);
+	Out.PlaceLabel = AgendaLabel(PlaceLabels, GALSIM_AGENDA_LABEL_PLACE, Life.place);
+	Out.Secondary = static_cast<int32>(Life.secondary);
+	Out.Site = Life.site == GALSIM_NO_SITE ? -1 : static_cast<int32>(Life.site);
+	Out.Visiting = static_cast<int32>(Life.visiting);
+	Out.bLeaving = (Life.flags & GALSIM_LIFE_LEAVING) != 0u;
+	Out.bLeadStop = (Life.flags & GALSIM_LIFE_LEAD_STOP) != 0u;
+	Out.bDead = (Life.flags & GALSIM_LIFE_DEAD) != 0u;
+
+	galsim_view View;
+	FMemory::Memzero(&View, sizeof(View));
+	if (galsim_game_view(Game, &View) != 0)
+	{
+		Out.ViewNumber = static_cast<int32>(View.number);
+		Out.bCut = View.cut != 0u;
+		Out.CutKind = static_cast<int32>(View.cut_kind);
+		Out.CutWords = Out.bCut ? LifeText(GALSIM_LIFE_TEXT_CUT, 0) : FString();
+		Out.ViewParts.SetNum(static_cast<int32>(GALSIM_VIEW_PARTS));
+		for (uint32 Part = 0; Part < GALSIM_VIEW_PARTS; ++Part)
+		{
+			for (uint32 Index = 0; Index < View.lines[Part]; ++Index)
+			{
+				const size_t Length = galsim_game_view_line(Game, Part, Index, nullptr, 0);
+				TextBuffer.SetNumZeroed(static_cast<int32>(Length) + 1);
+				galsim_game_view_line(Game, Part, Index, TextBuffer.GetData(), static_cast<size_t>(TextBuffer.Num()));
+				Out.ViewParts[static_cast<int32>(Part)].Lines.Add(FString(UTF8_TO_TCHAR(TextBuffer.GetData())));
+			}
+		}
+	}
+
+	for (uint32 Index = 0; Index < Life.approaches; ++Index)
+	{
+		galsim_approach In;
+		FMemory::Memzero(&In, sizeof(In));
+		if (galsim_game_life_approach(Game, Index, &In) == 0)
+		{
+			continue;
+		}
+		FGalSimApproach& A = Out.Approaches.AddDefaulted_GetRef();
+		A.Who = static_cast<int32>(In.who);
+		A.Motive = static_cast<int32>(In.motive);
+		A.Detail = static_cast<int32>(In.detail);
+		A.bCuts = In.cuts != 0u;
+		A.Talk = static_cast<int32>(In.talk);
+		A.Line = LifeText(GALSIM_LIFE_TEXT_APPROACH, Index);
+		if (In.talk != 0u)
+		{
+			ReadAnswers(In.answers, GALSIM_LIFE_TEXT_ANSWER, In.talk - 1u, A.AnswerNumbers, A.AnswerTexts);
+		}
+		else
+		{
+			ReadAnswers(In.answers, GALSIM_LIFE_TEXT_FOOD, 0, A.AnswerNumbers, A.AnswerTexts);
+		}
+	}
+
+	for (uint32 Number = 0; Number < Life.talks; ++Number)
+	{
+		galsim_talk In;
+		FMemory::Memzero(&In, sizeof(In));
+		if (galsim_game_life_talk(Game, Number, &In) == 0)
+		{
+			continue;
+		}
+		FGalSimTalk& T = Out.Talks.AddDefaulted_GetRef();
+		T.Number = static_cast<int32>(Number);
+		T.Who = static_cast<int32>(In.who);
+		T.Slot = static_cast<int32>(In.slot);
+		T.Topic = static_cast<int32>(In.topic);
+		T.Said = LifeText(GALSIM_LIFE_TEXT_SAID, Number);
+		T.Answered = static_cast<int32>(In.answered);
+		T.bCuts = (In.flags & GALSIM_TALK_CUTS) != 0u;
+		T.bEvening = (In.flags & GALSIM_TALK_EVENING) != 0u;
+		ReadAnswers(In.answers, GALSIM_LIFE_TEXT_ANSWER, Number, T.AnswerNumbers, T.AnswerTexts);
+	}
 }

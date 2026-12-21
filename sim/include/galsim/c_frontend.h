@@ -25,6 +25,10 @@
  *   warnings of the day (galsim_game_warning_count, galsim_game_warning and
  *   galsim_game_warning_text); then all of step 2 on galsim_game_world.
  *   The ctest `c_game_sequence` makes the same calls.
+ *   With block 5 (Una vida) the game is galsim_fe_start_life and the time moves
+ *   with the player's commands (galsim_game_execute: «elegir», «seguir»,
+ *   «dormir»...), not with «dia»; after each one, the reads of
+ *   galsim_fe_life_view_number below.
  *   3. Within the day the front-end owns the clock: galsim_fe_slot_at turns a
  *      fraction of the day into the agenda slot to show, and galsim_fe_bed_state
  *      the weather of that period into the sound bed (sonido.md 17.3).
@@ -74,10 +78,12 @@ typedef struct galsim_fe_person {
 
 /* Checks the version of the library linked against this header and creates the
  * founding world. Returns NULL with the reason in `error` on failure. */
-/* Block 3: checks the version and creates the game of galsim_texto
- * (GALSIM_GAME_TEXT), with its welcome and first report written. NULL with the
+/* Block 3: checks the version and creates the game of galsim_texto with the
+ * systems of `flags` (GALSIM_GAME_...), with its welcome written (and its first
+ * report in El comun; the cards of «¿Quién eres?» in Una vida). NULL with the
  * reason in `error` on failure. */
-static inline galsim_game* galsim_fe_start_game(uint64_t seed, const char* data_dir, char* error, size_t error_capacity) {
+static inline galsim_game* galsim_fe_start_game_flags(uint64_t seed, uint32_t flags, const char* data_dir, char* error,
+                                                      size_t error_capacity) {
     galsim_game* game;
     if (galsim_api_version() != GALSIM_API_VERSION) {
         if (error != NULL && error_capacity > 0) {
@@ -91,9 +97,32 @@ static inline galsim_game* galsim_fe_start_game(uint64_t seed, const char* data_
         }
         return NULL;
     }
-    game = galsim_game_create(seed, GALSIM_GAME_TEXT, data_dir, error, error_capacity);
+    game = galsim_game_create(seed, flags, data_dir, error, error_capacity);
     if (game != NULL) galsim_game_intro(game);
     return game;
+}
+
+/* Block 3: the game of galsim_texto (GALSIM_GAME_TEXT). */
+static inline galsim_game* galsim_fe_start_game(uint64_t seed, const char* data_dir, char* error, size_t error_capacity) {
+    return galsim_fe_start_game_flags(seed, GALSIM_GAME_TEXT, data_dir, error, error_capacity);
+}
+
+/* Block 5: galsim_texto --modo vida (GALSIM_GAME_TEXT | GALSIM_GAME_LIFE). */
+static inline galsim_game* galsim_fe_start_life(uint64_t seed, const char* data_dir, char* error, size_t error_capacity) {
+    return galsim_fe_start_game_flags(seed, GALSIM_GAME_TEXT | GALSIM_GAME_LIFE, data_dir, error, error_capacity);
+}
+
+/* Block 5: after each command of Una vida, what the front-end reads (the same
+ * calls as FGalSimWorker::PublishLife and c_game_sequence): galsim_game_life;
+ * while choosing, each card (galsim_game_life_card and its text); else the
+ * view part by part (galsim_game_view, galsim_game_view_line), each approach
+ * of the slot with its line, each chat heard with its words and the words of
+ * its open answers, and blocks 1 and 2 of the day lived on
+ * galsim_game_life_world. Returns the number of the view (0 if none yet). */
+static inline uint64_t galsim_fe_life_view_number(const galsim_game* game) {
+    galsim_view view;
+    memset(&view, 0, sizeof view);
+    return galsim_game_view(game, &view) != 0 ? view.number : 0u;
 }
 
 /* Block 3: one day, as a player of galsim_texto who types «dia» (the day and

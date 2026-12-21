@@ -75,6 +75,16 @@ FString UGalSimSubsystem::ResolveDataDirectory() const
 
 bool UGalSimSubsystem::StartFounding(int32 Seed)
 {
+	return Start(Seed, false);
+}
+
+bool UGalSimSubsystem::StartLife(int32 Seed)
+{
+	return Start(Seed, true);
+}
+
+bool UGalSimSubsystem::Start(int32 Seed, bool bLife)
+{
 	StopSimulation();
 	LastError.Reset();
 	DataDirectory = ResolveDataDirectory();
@@ -84,7 +94,8 @@ bool UGalSimSubsystem::StartFounding(int32 Seed)
 		UE_LOG(LogGalSim, Error, TEXT("%s"), *LastError);
 		return false;
 	}
-	Worker = new FGalSimWorker(static_cast<uint64>(Seed), DataDirectory);
+	Worker = new FGalSimWorker(static_cast<uint64>(Seed), DataDirectory, bLife);
+	bLifeMode = bLife;
 	if (!Worker->Launch())
 	{
 		delete Worker;
@@ -143,7 +154,8 @@ void UGalSimSubsystem::Tick(float DeltaTime)
 			OnDayAdvanced.Broadcast(Snapshot->Date.DaysElapsed);
 		}
 	}
-	if (!Snapshot.IsValid() || bPaused || Speed <= 0.0f || SecondsPerDay <= 0.0f)
+	// Block 5: in Una vida the player's commands move the time, not the clock.
+	if (!Snapshot.IsValid() || bLifeMode || bPaused || Speed <= 0.0f || SecondsPerDay <= 0.0f)
 	{
 		return;
 	}
@@ -286,6 +298,11 @@ void UGalSimSubsystem::SendCommand(const FString& Command)
 TArray<FGalSimAnswer> UGalSimSubsystem::GetAnswers() const
 {
 	return Snapshot.IsValid() ? Snapshot->Answers : TArray<FGalSimAnswer>();
+}
+
+FGalSimLife UGalSimSubsystem::GetLife() const
+{
+	return Snapshot.IsValid() ? Snapshot->Life : FGalSimLife();
 }
 
 FGalSimReport UGalSimSubsystem::GetReport() const

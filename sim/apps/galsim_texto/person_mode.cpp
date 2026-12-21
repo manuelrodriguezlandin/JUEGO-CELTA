@@ -14,8 +14,10 @@
 #include <cstdio>
 #include <optional>
 #include <ostream>
+#include <sstream>
 #include <string>
 #include <string_view>
+#include <utility>
 
 #include "galsim/agenda.hpp"
 #include "galsim/assembly.hpp"
@@ -488,29 +490,58 @@ std::string TextGame::kin_words(PersonId child, PersonId minder) const {
     return {};
 }
 
-void TextGame::show_slot(std::ostream& out) {
+namespace {
+constexpr std::size_t kViewUnset = static_cast<std::size_t>(-1);
+}  // namespace
+
+void TextGame::show_slot(std::ostream& final_out) {
     if (slot_ >= agenda_code::kSlots) {
-        show_night(out);
+        show_night(final_out);
         return;
     }
+    if (copy_->people().all()[led_ - 1].is_dead()) {
+        // E2 (Uxía's QA 2): she dies at dawn of the day lived; close it, as «dias» does (P439).
+        view_cut_ = false;
+        close_day(final_out, false);
+        return;
+    }
+    // Block 5 (ADR 0045): written here with the end of each part marked, then copied byte for byte.
+    std::ostringstream out;
+    ViewText view;
+    view.day = copy_->days_elapsed();
+    view.slot = slot_;
+    view.ends.fill(kViewUnset);
+    view.cut = std::exchange(view_cut_, false);
+    view.why = view_why_;
+    view.cut_words = view.cut ? std::move(view_cut_words_) : std::string();
+    view_cut_words_.clear();
+    write_slot(out, view);
+    view.text = std::move(out).str();
+    for (std::size_t p = 0; p < kViewParts; ++p) {
+        if (view.ends[p] == kViewUnset) view.ends[p] = p + 1 == kViewParts ? view.text.size() : p == 0 ? 0 : view.ends[p - 1];
+    }
+    final_out << view.text;
+    last_view_ = std::move(view);
+    ++views_;
+}
+
+void TextGame::write_slot(std::ostream& out, ViewText& view) {
+    const auto mark = [&](ViewPart part) { view.ends[static_cast<std::size_t>(part)] = static_cast<std::size_t>(out.tellp()); };
     const AgendaSystem& agenda = *copy_systems_.agenda;
     const AgendaData& data = agenda.data();
     const World& copy = *copy_;
     const Person& me = copy.people().all()[led_ - 1];
-    if (me.is_dead()) {
-        // E2 (Uxía's QA 2): she dies at dawn of the day lived; close it, as «dias» does (P439).
-        close_day(out, false);
-        return;
-    }
     const bool female = me.sex == Sex::Female;
     const PersonId house = agenda.household_of(led_);
     const PersonId head = house_head(led_);
     out << "— " << kSlotTitle[slot_] << " · " << format_date_es(copy.date()) << " · " << plain_name(led_) << " ("
         << People::age_years(me, copy.days_elapsed()) << " años)"
         << (head != kNobody && head != led_ ? ", de la casa de " + plain_name(head) : std::string()) << " —\n";
+    mark(ViewPart::kHeader);
     const SlotPlan* mine = agenda.plan(led_, slot_);
     if (mine == nullptr) {
         out << "Hoy no tienes nada que hacer.\n";
+        mark(ViewPart::kScene);
         return;
     }
     // P1166: the cut before leaving for a visit: where she goes and how to stay; the rest of the
@@ -518,6 +549,7 @@ void TextGame::show_slot(std::ostream& out) {
     if (visit_leaving_ && slot_ != agenda_code::kEvening) visit_leaving_ = false;
     if (visit_leaving_) {
         for (const std::string& line : visit_leaving_lines()) out << line << "\n";
+        mark(ViewPart::kScene);
         out << "> seguir · hacer <tarea> [en <lugar>] · descansar · casa · yo · sabes\n";
         return;
     }
@@ -582,6 +614,7 @@ void TextGame::show_slot(std::ostream& out) {
     if (slot_ == agenda_code::kMorning && w.frost) sky += std::string(sky.empty() ? "" : " ") + "Helada al amanecer.";
     if (slot_ == agenda_code::kAfternoon && w.heat) sky += std::string(sky.empty() ? "" : " ") + "Aprieta el calor.";
     if (!sky.empty()) out << sky << "\n";
+    mark(ViewPart::kScene);
     // What was expected of her before her decisions (§13).
     const SlotPlan* expected = agenda.expected(led_, slot_);
     if (expected != nullptr && (expected->activity != mine->activity || expected->place != mine->place)) {
@@ -592,6 +625,7 @@ void TextGame::show_slot(std::ostream& out) {
         out << "Se espera de ti: " << lower_first(slot_activity_name(led_, slot_, mine->activity)) << ".\n";
         shown_expected_.push_back(mine->activity);
     }
+    mark(ViewPart::kExpected);
     // P966: at dawn, a promise of today whose task of her house changed since she said yes.
     if (slot_ == agenda_code::kMorning && vida()) {
         for (const std::string& line : dawn_lines()) out << line << "\n";
@@ -601,8 +635,10 @@ void TextGame::show_slot(std::ostream& out) {
         // Stage 4b (ADR 0063 §16.2.4): she goes with the party of last night's theft.
         if (const std::string line = party_dawn_line(); !line.empty()) out << line << "\n";
         if (const std::string line = theft_dawn_line(); !line.empty()) out << line << "\n";
+        view.lead_stop = lead_stop().chase != nullptr;
         show_lead_stop(out);  // P1100: last night's theft, if she leads the party
     }
+    mark(ViewPart::kDawn);
     // How she is: the level at the start of this slot, the meals, last night.
     const NeedsSystem::PersonNeeds* n = needs_->person(led_);
     std::string state = rest_words(copy_levels_[slot_], female);
@@ -647,6 +683,7 @@ void TextGame::show_slot(std::ostream& out) {
                     ? " (bajo el abrigo no hay dónde secarse con este temporal).\n"
                     : " («secarse» para volver a secarte antes de seguir).\n");
     }
+    mark(ViewPart::kState);
     // Who comes up to her in this slot (Una vida, P474).
     // A chat after the first of the day is said in passing, without stopping the time (P501).
     if (options_.details && slot_ == agenda_code::kEvening && visit != nullptr) {
@@ -655,13 +692,10 @@ void TextGame::show_slot(std::ostream& out) {
     if (vida() && copy_systems_.life != nullptr && copy_systems_.life->today_day() == copy_->days_elapsed()) {
         for (const LifeSystem::Approach& a : copy_systems_.life->today()) {
             if (a.slot != slot_) continue;
-            out << (a.cuts                                   ? approach_words(a)
-                    : a.motive == approach_code::kHowAreYou ? "Al pasar, " + name_of(a.who) + " te pregunta cómo estás."
-                    : a.motive == approach_code::kChat      ? with_stop(chat_phrase(a))
-                                                            : approach_words(a))
-                << "\n";
+            out << approach_line(a) << "\n";
         }
     }
+    mark(ViewPart::kPeople);
     if (vida()) {
         out << "> " << lead_prompt() << "seguir · hasta-que-acabe · esperar <quién|lluvia|noche> · hacer <tarea> [en <lugar>] · ir <lugar>"
                " · descansar · hablar <persona> como-esta|ayuda|cuidame · rutina · no-comer · comer-poco · secarse"
@@ -672,15 +706,37 @@ void TextGame::show_slot(std::ostream& out) {
            " · no-comer · comer-poco · secarse · aguantar · dormir · casa · yo · dias <N> · soltar · ayuda\n";
 }
 
-void TextGame::show_night(std::ostream& out) {
+void TextGame::show_night(std::ostream& final_out) {
+    std::ostringstream out;
+    ViewText view;
+    view.day = copy_->days_elapsed();
+    view.slot = agenda_code::kSlots;
+    view.ends.fill(kViewUnset);
+    view_cut_ = false;
+    view_cut_words_.clear();
+    write_night(out, view);
+    view.text = std::move(out).str();
+    for (std::size_t p = 0; p < kViewParts; ++p) {
+        if (view.ends[p] == kViewUnset) view.ends[p] = p + 1 == kViewParts ? view.text.size() : p == 0 ? 0 : view.ends[p - 1];
+    }
+    final_out << view.text;
+    last_view_ = std::move(view);
+    ++views_;
+}
+
+// The night: what she did, how she sleeps and eats (the scene), what happened today (people).
+void TextGame::write_night(std::ostream& out, ViewText& view) {
+    const auto mark = [&](ViewPart part) { view.ends[static_cast<std::size_t>(part)] = static_cast<std::size_t>(out.tellp()); };
     const AgendaSystem& agenda = *copy_systems_.agenda;
     const AgendaData& data = agenda.data();
     const World& copy = *copy_;
     const Person& me = copy.people().all()[led_ - 1];
     const bool female = me.sex == Sex::Female;
     out << "— Noche · " << format_date_es(copy.date()) << " · " << plain_name(led_) << " —\n";
+    mark(ViewPart::kHeader);
     if (me.is_dead()) {
         out << "Hoy no ves la noche.\n";
+        mark(ViewPart::kScene);
         return;
     }
     out << "Hoy has hecho:";
@@ -708,6 +764,7 @@ void TextGame::show_night(std::ostream& out) {
                           : "No has comido.")
             << "\n";
     }
+    mark(ViewPart::kScene);
     // What happened today in the castro and to her (no slot): hers first and
     // to «tú»; names from the copy (a baby born today has no name in the world
     // yet) and with their number when repeated (QA of Uxía).
@@ -916,7 +973,9 @@ void TextGame::show_night(std::ostream& out) {
         // C13: in Una vida there is no «soltar»; her house votes with its head.
         out << (vida() ? "Mañana hay asamblea; tu casa vota con su cabeza.\n" : "Mañana hay asamblea: si quieres proponer algo, «soltar».\n");
     }
+    view.lead_stop = lead_stop().chase != nullptr;
     show_lead_stop(out);  // P1100: a theft heard tonight, if she leads the party
+    mark(ViewPart::kPeople);  // at night the stop of a theft she leads closes this part
     out << "> " << lead_prompt() << (vida() ? "dormir · dormir-aqui · velar · casa · yo\n" : "dormir · dormir-aqui · velar · casa · yo · soltar\n");
 }
 
@@ -1583,30 +1642,43 @@ void TextGame::show_cards(std::ostream& out, bool all) {
         return;
     }
     out << "¿QUIÉN ERES?\n";
-    const std::vector<PersonId> chosen = cards();
-    for (std::size_t i = 0; i < chosen.size(); ++i) {
-        const PersonId id = chosen[i];
-        const Person& p = world_.people().all()[id - 1];
-        const bool female = p.sex == Sex::Female;
-        std::string skill;
-        if (skills_ != nullptr && skills_->enabled_for(castro_)) {
-            std::int32_t top = 0;
-            for (std::size_t k = 0; k < skills_->data().skills.size(); ++k) {
-                if (skills_->level(id, k) > top) {
-                    top = skills_->level(id, k);
-                    skill = lower_first(skills_->data().skills[k].name);
-                }
-            }
-        }
-        const PersonId head = house_head(id);
-        out << "  " << i + 1 << ". " << name_of(id) << ", " << (female ? "mujer" : "hombre") << " de "
-            << People::age_years(p, world_.days_elapsed()) << " años · "
-            << (head == id ? "cabeza de su casa" : "de la casa de " + plain_name(head))
-            << (skill.empty() ? "" : " · destaca en " + skill) << "\n"
-            << "     " << "Su casa duerme " << sleeps_text(id) << "; " << house_state_text(id) << ".\n";
-    }
+    const std::size_t count = cards().size();
+    for (std::size_t i = 0; i < count; ++i) out << card_text(i) << "\n";
     out << "No se elige: su edad, su familia, su salud ni su casa.\n"
            "> elegir 1|2|3 · ver-todos · llevar <nombre o número> · fin\n";
+}
+
+// One card of «¿QUIÉN ERES?» (P476): its two lines, without the last newline (block 5 reads it).
+std::string TextGame::card_text(std::size_t index) const {
+    const std::vector<PersonId> chosen = cards();
+    if (index >= chosen.size()) return {};
+    const PersonId id = chosen[index];
+    const Person& p = world_.people().all()[id - 1];
+    const bool female = p.sex == Sex::Female;
+    std::string skill;
+    if (skills_ != nullptr && skills_->enabled_for(castro_)) {
+        std::int32_t top = 0;
+        for (std::size_t k = 0; k < skills_->data().skills.size(); ++k) {
+            if (skills_->level(id, k) > top) {
+                top = skills_->level(id, k);
+                skill = lower_first(skills_->data().skills[k].name);
+            }
+        }
+    }
+    const PersonId head = house_head(id);
+    return "  " + std::to_string(index + 1) + ". " + name_of(id) + ", " + (female ? "mujer" : "hombre") + " de " +
+           std::to_string(People::age_years(p, world_.days_elapsed())) + " años · " +
+           (head == id ? std::string("cabeza de su casa") : "de la casa de " + plain_name(head)) +
+           (skill.empty() ? std::string() : " · destaca en " + skill) + "\n" + "     " + "Su casa duerme " + sleeps_text(id) +
+           "; " + house_state_text(id) + ".";
+}
+
+// Who came up in a slot, as the slot says it (P474, P501, P547).
+std::string TextGame::approach_line(const LifeSystem::Approach& a) const {
+    return a.cuts                                   ? approach_words(a)
+           : a.motive == approach_code::kHowAreYou ? "Al pasar, " + name_of(a.who) + " te pregunta cómo estás."
+           : a.motive == approach_code::kChat      ? with_stop(chat_phrase(a))
+                                                   : approach_words(a);
 }
 
 bool TextGame::execute_choose(const std::string& command, std::span<const std::string_view> rest, std::ostream& out) {
@@ -1931,10 +2003,15 @@ void TextGame::run(Run how, PersonId whom, std::ostream& out) {
             if (slot_ == agenda_code::kEvening &&
                 std::any_of(cuts.begin(), cuts.end(), [](const TimeCut& c) { return c.kind == cut_code::kVisit; })) {
                 visit_leaving_ = true;
+                view_cut_ = true;  // block 5: a cut without words of its own (the view says where she goes)
+                view_why_ = *std::find_if(cuts.begin(), cuts.end(), [](const TimeCut& c) { return c.kind == cut_code::kVisit; });
                 show_slot(out);
                 return;
             }
-            out << "(Se corta el tiempo: " << cut_words(cuts.front()) << ".)\n";
+            view_cut_words_ = cut_words(cuts.front());
+            out << "(Se corta el tiempo: " << view_cut_words_ << ".)\n";
+            view_cut_ = true;
+            view_why_ = cuts.front();
             show_slot(out);
             return;
         }

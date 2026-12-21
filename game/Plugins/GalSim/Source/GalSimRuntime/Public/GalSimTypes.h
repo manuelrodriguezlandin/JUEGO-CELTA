@@ -717,6 +717,196 @@ struct GALSIMRUNTIME_API FGalSimAnswer
 	int32 OrdersSent = 0;
 };
 
+// Block 5 (Una vida): a card of "Quien eres" ("elegir <n>", n = index + 1).
+USTRUCT(BlueprintType)
+struct GALSIMRUNTIME_API FGalSimLifeCard
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Person = 0;
+
+	// Its two lines, as the text writes them.
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	FString Text;
+};
+
+// Block 5: the lines of one part of the view (galsim_game_view_line).
+USTRUCT(BlueprintType)
+struct GALSIMRUNTIME_API FGalSimViewPart
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<FString> Lines;
+};
+
+// Block 5: someone who came up in the slot being lived. The wheel: each open
+// answer (AnswerNumbers, 1-3, with its AnswerTexts) is the command
+// "responder <Talk> <n>" if Talk > 0, else "responder comida <n>" (a house
+// asking for food). A HELP approach is answered with "hacer ..." (Detail is
+// the activity); CARE_FOR_ME with "hacer cuidar".
+USTRUCT(BlueprintType)
+struct GALSIMRUNTIME_API FGalSimApproach
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Who = 0;
+
+	// GALSIM_APPROACH_...: 1 care for me, 2 assembly, 3 how are you, 4 food, 5 help, 6 chat.
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Motive = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Detail = 0;
+
+	// It stopped the time (else said in passing).
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	bool bCuts = false;
+
+	// Its chat's number + 1 (0 none).
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Talk = 0;
+
+	// Its line as the slot says it (the subtitle).
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	FString Line;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<int32> AnswerNumbers;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<FString> AnswerTexts;
+};
+
+// Block 5: a chat of today (M2). Its answer: "responder <Number + 1> <n>".
+USTRUCT(BlueprintType)
+struct GALSIMRUNTIME_API FGalSimTalk
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Number = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Who = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Slot = 0;
+
+	// 0: a line of company, nothing to answer.
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Topic = 0;
+
+	// What is said, without who nor quotes.
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	FString Said;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<int32> AnswerNumbers;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<FString> AnswerTexts;
+
+	// 1-3 if given today; 0 not yet (the default at night).
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Answered = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	bool bCuts = false;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	bool bEvening = false;
+};
+
+// Block 5: Una vida (galsim_game_life and the last view). The time moves with
+// the player's commands (SendCommand: "elegir 2", "seguir", "dormir"...).
+USTRUCT(BlueprintType)
+struct GALSIMRUNTIME_API FGalSimLife
+{
+	GENERATED_BODY()
+
+	// False in El comun.
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	bool bActive = false;
+
+	// Nobody led yet (or her life ended): choose one of Cards.
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	bool bChoosing = false;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<FGalSimLifeCard> Cards;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Day = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Person = 0;
+
+	// 0 morning, 1 afternoon, 2 evening, 3 the night.
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Slot = 0;
+
+	// Her plan in this slot after her decisions (the people's Slots of this snapshot are the day lived).
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Activity = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	FName ActivityLabel;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Place = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	FName PlaceLabel;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Secondary = 0;
+
+	// Site code of the slot (SiteLabels), -1 none.
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Site = -1;
+
+	// The evening of a visit: who receives her (0 none).
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Visiting = 0;
+
+	// The stop before leaving for a visit: "seguir" goes, "hacer cuidar" stays.
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	bool bLeaving = false;
+
+	// A theft whose party she leads: "perseguir ...", "encuentro ...".
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	bool bLeadStop = false;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	bool bDead = false;
+
+	// The last view (slot or night), part by part: 0 header, 1 scene, 2 expected, 3 dawn, 4 state, 5 people, 6 prompt.
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 ViewNumber = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<FGalSimViewPart> ViewParts;
+
+	// The time stopped before this view: why (the core's cut_code) and its words.
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	bool bCut = false;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 CutKind = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	FString CutWords;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<FGalSimApproach> Approaches;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<FGalSimTalk> Talks;
+};
+
 // Everything of one simulated day, built on the worker thread and then only read.
 struct FGalSimSnapshot
 {
@@ -741,6 +931,7 @@ struct FGalSimSnapshot
 	TArray<FGalSimLarderHouse> Larder;      // block 4: the lights of each house
 	TArray<FGalSimProposal> Proposals;      // block 4: the assembly's catalogue
 	TArray<FGalSimAnswer> Answers;          // block 4: the answers since the last snapshot
+	FGalSimLife Life;                       // block 5: Una vida (People and Date are then the day lived)
 	double StepMilliseconds = 0.0; // cost of the day in the core
 	double ReadMilliseconds = 0.0; // cost of building this snapshot
 };

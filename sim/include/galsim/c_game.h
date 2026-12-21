@@ -205,6 +205,115 @@ size_t galsim_game_proposal_text(const galsim_game* game, uint32_t index, uint32
 
 #define GALSIM_SHEET_LARDER 3u /* «despensa <casa>»: the card of a house (its household id) */
 
+/*
+ * Block 5 of the demo (demo-unreal.md 2.4 and 5.1): Una vida. A game created
+ * with GALSIM_GAME_LIFE (galsim_fe_start_life). The player's commands are
+ * those of galsim_texto in Una vida, through galsim_game_execute: «elegir 2»,
+ * «llevar 51», «seguir», «hasta-que-acabe», «esperar lluvia», «hacer moler»,
+ * «ir fuente», «descansar», «hablar 43 ayuda», «responder 1 2», «responder
+ * comida 1», «rutina tarde moler», «no-comer», «secarse», «dormir», «velar»,
+ * «perseguir ya»... In Una vida the time moves with them, slot by slot: the
+ * day is lived ahead in a copy (ADR 0050) and the world (galsim_game_world)
+ * stays at the day before until the night is slept.
+ *
+ * Unreal paints the data below (where she is, who comes up, how many answers
+ * and which) and shows every phrase as the text wrote it: the view of the slot
+ * or the night part by part (galsim_game_view_line), the line of each
+ * approach, what each chat says and its answers (galsim_game_life_text).
+ */
+#define GALSIM_LIFE_NIGHT 3u          /* the slot after the evening */
+#define GALSIM_LIFE_CHOOSING 0x1u     /* nobody led yet, or her life ended (the relay): the cards */
+#define GALSIM_LIFE_LEAVING 0x2u      /* the stop before leaving for a visit (P1166): «seguir» goes */
+#define GALSIM_LIFE_LEAD_STOP 0x4u    /* a theft whose party she leads: «perseguir», «encuentro» */
+#define GALSIM_LIFE_DEAD 0x8u         /* she died today (the night closes her life) */
+typedef struct galsim_life {
+    int64_t day;         /* the day being lived (days elapsed of the copy) */
+    uint32_t person;     /* who she is; 0 while choosing */
+    uint32_t slot;       /* GALSIM_SLOT_... or GALSIM_LIFE_NIGHT */
+    uint32_t activity;   /* her plan in this slot after her decisions (agenda codes); the night: 0 */
+    uint32_t place;      /* the night: GALSIM_PLACE_HOME */
+    uint32_t secondary;  /* done at the same time; 0 none */
+    uint32_t site;       /* the site of the slot (morning and afternoon, block 2); GALSIM_NO_SITE none */
+    uint32_t visiting;   /* the evening of a visit: the person she goes to see (0 none) */
+    uint32_t flags;      /* GALSIM_LIFE_... */
+    uint32_t approaches; /* who came up in this slot: galsim_game_life_approach 0..approaches-1 */
+    uint32_t talks;      /* chats of today so far: galsim_game_life_talk 0..talks-1 (their number) */
+    uint32_t cards;      /* while choosing: the cards of «¿Quién eres?» */
+    uint32_t reserved;
+} galsim_life; /* 56 bytes */
+/* 1 and the state in `out` in Una vida; 0 in El comun or without a game. */
+int galsim_game_life(const galsim_game* game, galsim_life* out);
+/* The day being lived, read only (blocks 1 and 2 of everyone in each slot of
+ * today, after her decisions): the copy has lived the whole day, so read the
+ * slot being lived, not the states of its end. NULL while choosing or in El
+ * comun. Valid until the next galsim_game_execute. */
+const galsim_world* galsim_game_life_world(galsim_game* game);
+/* The person of card `index` («elegir index+1»); 0 if none. */
+uint32_t galsim_game_life_card(const galsim_game* game, uint32_t index);
+
+/* Who came up to her in the slot being lived (the core's approach_code). */
+#define GALSIM_APPROACH_CARE_FOR_ME 1u /* «Quédate hoy conmigo»: «hacer cuidar» to stay */
+#define GALSIM_APPROACH_ASSEMBLY 2u
+#define GALSIM_APPROACH_HOW_ARE_YOU 3u
+#define GALSIM_APPROACH_FOOD 4u        /* a house asks for food: «responder comida <1-3>» */
+#define GALSIM_APPROACH_HELP 5u        /* «¿Me echas una mano?»: detail = the activity («hacer ...») */
+#define GALSIM_APPROACH_CHAT 6u        /* detail = the chat's code (10: with a topic, see `talk`) */
+typedef struct galsim_approach {
+    uint32_t who;
+    uint32_t motive;  /* GALSIM_APPROACH_... */
+    uint32_t detail;
+    uint32_t cuts;    /* 1: it stopped the time; 0: said in passing */
+    uint32_t talk;    /* its chat's number + 1 («responder <talk> <a>»); 0 none */
+    uint32_t answers; /* bit a-1 set: answer a (1-3) is open now; 0: nothing to answer */
+} galsim_approach; /* 24 bytes */
+int galsim_game_life_approach(const galsim_game* game, uint32_t index, galsim_approach* out);
+
+/* The chats of today (M2, ADR 0070), by number (the n of «responder n a» is number + 1). */
+#define GALSIM_TALK_CUTS 0x1u    /* it stopped the time with its answers listed */
+#define GALSIM_TALK_EVENING 0x2u /* the evening's news by the fire (P949) */
+typedef struct galsim_talk {
+    uint32_t who;
+    uint32_t slot;
+    uint32_t topic;    /* 0: a line of company, nothing to answer */
+    uint32_t answers;  /* bit a-1 set: answer a (1-3) is open now */
+    uint32_t answered; /* 1-3 if given today; 0 not yet (the default at night) */
+    uint32_t flags;    /* GALSIM_TALK_... */
+} galsim_talk; /* 24 bytes */
+int galsim_game_life_talk(const galsim_game* game, uint32_t number, galsim_talk* out);
+
+/* The words of Una vida, as the text writes them. */
+#define GALSIM_LIFE_TEXT_CARD 0u     /* index: a card, its two lines (as «¿QUIÉN ERES?») */
+#define GALSIM_LIFE_TEXT_APPROACH 1u /* index: an approach of this slot, its line as the slot says it */
+#define GALSIM_LIFE_TEXT_SAID 2u     /* index: a chat's number, what is said (without who nor quotes) */
+#define GALSIM_LIFE_TEXT_CUT 3u      /* the words of the last «(Se corta el tiempo: ...)»; 0 if none */
+#define GALSIM_LIFE_TEXT_ANSWER 0x10u /* + a (0-2), index: a chat's number; its answer as listed */
+#define GALSIM_LIFE_TEXT_FOOD 0x20u   /* + a (0-2): the answers to «¿Podéis darnos algo?» */
+size_t galsim_game_life_text(const galsim_game* game, uint32_t what, uint32_t index, char* out, size_t capacity);
+
+/* The last view of a slot or of the night, split in parts in the order it
+ * writes them (a part may be empty); a new view, a new number. */
+#define GALSIM_VIEW_HEADER 0u   /* «— Mañana · 21 de marzo de 300 a. C. · Comea (33 años)... —» */
+#define GALSIM_VIEW_SCENE 1u    /* where, with whom, doing what; the weather (night: the day, the sleep, the meals) */
+#define GALSIM_VIEW_EXPECTED 2u /* «Se espera de ti: ...» */
+#define GALSIM_VIEW_DAWN 3u     /* the morning: promises, the visit, the party of a theft */
+#define GALSIM_VIEW_STATE 4u    /* «Cómo estás: ...», her body, the rain */
+#define GALSIM_VIEW_PEOPLE 5u   /* who comes up (night: what happened today; at the end, the stop of a theft she leads) */
+#define GALSIM_VIEW_PROMPT 6u   /* «> seguir · ...» */
+#define GALSIM_VIEW_PARTS 7u
+typedef struct galsim_view {
+    int64_t day;      /* the day lived */
+    uint64_t number;  /* views written so far (1 = the first) */
+    uint64_t cut_who; /* the cut that stopped the time before it (person or work, by kind) */
+    uint32_t slot;    /* GALSIM_SLOT_... or GALSIM_LIFE_NIGHT */
+    uint32_t lines[GALSIM_VIEW_PARTS];
+    uint32_t cut;        /* 1: the time stopped here (its words: GALSIM_LIFE_TEXT_CUT) */
+    uint32_t cut_kind;   /* the core's cut_code (as galsim_warning's cause) */
+    uint32_t cut_detail;
+    uint32_t reserved;
+} galsim_view; /* 72 bytes */
+int galsim_game_view(const galsim_game* game, galsim_view* out);
+size_t galsim_game_view_line(const galsim_game* game, uint32_t part, uint32_t index, char* out, size_t capacity);
+
 #ifdef __cplusplus
 }
 #endif

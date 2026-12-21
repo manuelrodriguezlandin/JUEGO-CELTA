@@ -25,7 +25,8 @@ DECLARE_LOG_CATEGORY_EXTERN(LogGalSim, Log, All);
 class FGalSimWorker final : public FRunnable
 {
 public:
-	FGalSimWorker(uint64 InSeed, const FString& InDataDirectory);
+	// bInLife: Una vida (block 5), whose time moves with the player's commands, not with RequestDays.
+	FGalSimWorker(uint64 InSeed, const FString& InDataDirectory, bool bInLife = false);
 	virtual ~FGalSimWorker() override;
 
 	// Starts the thread; false if it could not be created.
@@ -61,11 +62,15 @@ private:
 	void PublishTexts(FGalSimSnapshot& Snapshot);
 	void PublishCommon(FGalSimSnapshot& Snapshot);
 	void RunCommands();
+	void PublishLife(FGalSimSnapshot& Snapshot);
+	FString LifeText(uint32 What, uint32 Index);
+	void ReadAnswers(uint32 Open, uint32 What, uint32 Index, TArray<int32>& Numbers, TArray<FString>& Texts);
 	FString ProposalText(uint32 Index, uint32 What);
 	FString ReadText(uint32 Part, uint32 Index, int64& Day, uint32& Flags);
 
 	const uint64 Seed;
 	const FString DataDirectory;
+	const bool bLife;
 	// Block 3 (ADR 0045, P1034): the game of galsim_texto, owned by the worker
 	// thread, and the read-only view of its world that every read uses.
 	galsim_game* Game = nullptr;

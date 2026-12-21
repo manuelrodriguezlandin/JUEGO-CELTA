@@ -41,6 +41,15 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "GalSim")
 	bool StartFounding(int32 Seed = 42);
 
+	// Block 5: the same founding in Una vida (galsim_texto --modo vida). The clock does
+	// not move the days: the player's commands do, slot by slot (SendCommand "elegir 2",
+	// "seguir", "dormir"...), and GetLife says what to paint after each one.
+	UFUNCTION(BlueprintCallable, Category = "GalSim")
+	bool StartLife(int32 Seed = 42);
+
+	UFUNCTION(BlueprintPure, Category = "GalSim")
+	bool IsLife() const { return bLifeMode; }
+
 	UFUNCTION(BlueprintCallable, Category = "GalSim")
 	void StopSimulation();
 
@@ -133,12 +142,18 @@ public:
 	// Sends a command of galsim_texto ("proponer racion b", "zona caza bosque",
 	// "encargo 7 cazar bosque 3", "mandar 7"...) to the worker. The text checks
 	// it and answers; the answer comes in the next snapshot (GetAnswers). Commands
-	// that move the time ("dia", "seguir") are refused: the clock steps the days.
+	// that move the time ("dia", "seguir") are refused: the clock steps the days
+	// (in Una vida only the days at a time: "seguir" and "dormir" are hers).
 	UFUNCTION(BlueprintCallable, Category = "GalSim")
 	void SendCommand(const FString& Command);
 
 	UFUNCTION(BlueprintCallable, Category = "GalSim")
 	TArray<FGalSimAnswer> GetAnswers() const;
+
+	// Block 5: Una vida (bActive false in El comun): who she is, her slot, the view
+	// part by part, who came up and the wheel of answers, the chats of today.
+	UFUNCTION(BlueprintCallable, Category = "GalSim")
+	FGalSimLife GetLife() const;
 
 	// Cost of the last day in the core and of reading it, in milliseconds.
 	UFUNCTION(BlueprintPure, Category = "GalSim")
@@ -156,6 +171,7 @@ public:
 
 private:
 	FString ResolveDataDirectory() const;
+	bool Start(int32 Seed, bool bLife);
 	int64 DaysPending() const;
 
 	FGalSimWorker* Worker = nullptr; // owned; raw so that UHT never sees the private type
@@ -164,4 +180,5 @@ private:
 	FString LastError;
 	FString DataDirectory;
 	bool bInitialized = false;
+	bool bLifeMode = false;
 };
