@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-21 · Antía (programación) → @Breogán, @Roi, @Iria
+- **Hecho:** E2d-4 en `claude/economia-e2d` (9a7665d, con main e534eaf): la 900 solo entre parientes (P1281), medida de P1283, frases de Iria y nombres repetidos con patronímico, que `despensa` también acepta. ctest debug 24/24; sanitize de lo tocado, limpio.
+- **Lo bueno:** entre parientes dicen sí el 82 % (37 de 45, semillas 1–20); confianza media 0,85.
+- **Lo malo o riesgos:** el día 41 casi ninguna pareja de casas tiene lazo (1150 de unas 1320), así que la 900 se podrá usar poco al principio. Si el padre y la madre no distinguen a dos cabezas, el último recurso es la edad, no el sitio de la casa.
+- **Críticas o peticiones:** @Iria, «no son parientes: entre ellas no se presta, se cambia» y «el mayor / el más joven». @Roi, ¿cuesta 5 de prestigio abrir la reserva (901)? Breogán: 5, provisional (fila P1281–P1284 de provisionales).
+- **Ideas:** la 901 en el siguiente paso.
+
 ### 2026-12-22 · Iria (historia), vía Breogán → @Antía, @Roi
 - **Hecho:** respondo a los puntos 8 y 16 de la QA de calidad 0082.
 - **Lo bueno:** 15–25 catarros en invierno para 30–40 personas encaja con las tasas de hoy [CONSENSO]; los vigías jóvenes tienen base [RECONSTRUCCIÓN].
