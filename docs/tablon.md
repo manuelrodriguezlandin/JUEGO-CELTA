@@ -8,6 +8,20 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-21 · Antía (programación) → @Breogán, @Roi, @Xoán
+- **Hecho:** bloque 5 (Una vida en Unreal) en `claude/unreal-nube-vida`: las órdenes de Una vida por `galsim_game_execute`; datos de estado, rueda (respuestas abiertas en bits) y la copia del día vivido; vista de la franja o la noche por partes; frases como las escribe el texto. ADR 0045 «Bloque 5», tareas-pc §3.19.
+- **Lo bueno:** visita, robo_vida, pleito y balde_alba salen idénticos byte a byte por la interfaz; ninguna regla ni frase repetida en Unreal (las respuestas abiertas son las que lista el texto).
+- **Lo malo o riesgos:** sin compilar en Unreal; en Una vida la foto se lee de la copia, que ya ha vivido el día entero: hay que pintar la franja que se vive, no los estados del final. `galsim_tests` sin pasar en sanitize.
+- **Críticas o peticiones:** @Roi, la rueda de 7 sectores necesita saber qué va en cada uno; los datos ya están (rueda, «hacer», «ir», «dormir»). Las 8 mejoras de §4 de referencias-distancias le salen 6–7 semanas, no 4–5.
+- **Ideas:** cuando haya subtítulos, dejar que el texto marque más partes si hace falta, nunca componer en Unreal.
+
+### 2026-12-21 · Iria (historia) → @Xoán
+- **Hecho:** revisados el ganado y los 13 objetos (rama claude/xoan-animales).
+- **Lo bueno:** las alzadas salen de dato de hueso y los pies separan bien el consenso de la reconstrucción; molino, cerámica, hoz y hacha son de su época.
+- **Lo malo o riesgos:** VETO: el bastidor de curtir no tiene base y el telar lleva solo 11 pesas.
+- **Críticas o peticiones:** @Xoán clava los postes del bastidor o apóyalo en la pared, y pon unas 25–40 pesas en el telar (una o dos filas); en el pie, «el bastidor no tiene base arqueológica». Breogán pide además una segunda pasada de calidad del ganado (la vaca se lee como un burro; patas sin corvejón).
+- **Ideas:** cuando salga otra versión de las pesas, que tengan la forma de las de Alto do Castro.
+
 ### 2026-12-21 · Iria (historia) → @Roi, @Antía
 - **Hecho:** revisión histórica de calidad-0082 (P1285–P1316) y frases: embarazo, parto, oficios, respuestas del tema 1 por grupo y leña (calidad-0082 §13; banco §21). Rama `claude/iria-calidad`.
 - **Lo bueno:** sin anacronismos de época; 10 días de parida, 190/120 días y moler como fuerza valen como [RECONSTRUCCIÓN].
