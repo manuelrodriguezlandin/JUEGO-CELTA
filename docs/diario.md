@@ -23,6 +23,7 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
   - Antía (Unreal): la interfaz de los bloques 1–3 (el mundo del día, las personas y **los mismos textos que el juego en texto**, comprobado byte a byte), el instalador del portátil y el terreno colocado en el editor, **en main** (sin probar en el PC); ahora, el bloque 4 (El común desde Unreal: asamblea, despensa, zonas, encargos, prestigio y órdenes).
   - Antía (economía): la simiente prestada, la deuda que se salda al pagar el pleito y el texto de los préstamos (el parte, `deudas`, la ficha de cada casa), **en main** con Iria apta; ahora, las órdenes de los préstamos (pedir que una casa preste a otra, solo entre parientes por la 0080, y perdonar), los nombres repetidos con el patronímico y Una vida.
 - **Preguntas:** ninguna que bloquee.
+- **Parada:** a mediodía del 21-12 se acabó el uso semanal (se renueva el 25-12 a las 12:00). Se para sin créditos de pago. Quedan dos ramas a medias (la E2d-3 y el bloque 4 de Unreal), apuntadas en ESTADO.
 
 ## 2026-12-20 (madrugada) · «A tope»: la 4b cerrada, las visitas, la roga, el trueque y la pregunta 44
 
