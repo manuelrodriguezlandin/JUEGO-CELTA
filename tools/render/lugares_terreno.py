@@ -599,7 +599,7 @@ def build(move=False):
                          "certeza": "reconstruccion", "fuentes": ["ign_mdt05"],
                          "nota": "Solar reconstruido (R3), colocado con P1274 (Roi, demo-unreal.md §14): a ≥ 1 m de las casas "
                                  "y muros de piedra de hoy (planta.py: casas, edificio y cuarto rectangulares, vestíbulo y muros), ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar, "
-                                 "pendiente ≤ 15 %. En pantalla, Unreal los desordena y gira (tareas-pc §3.12)."})
+                                 "pendiente ≤ 15 %. En pantalla, Unreal los desordena y gira (tareas-pc §3.13)."})
     plot_recs = []
     for i, (mask, ha, state) in enumerate(sorted(plots, key=lambda p: -p[1])):
         area, holes = T.outline(grid, mask, with_holes=True)

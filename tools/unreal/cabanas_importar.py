@@ -6,7 +6,7 @@ slot "impostor" gets MI_<piece>_Impostor of M_Lethes_Impostor (two-sided, masked
 flower mask and "Floracion"), and their flowers are their own slots, whose "Avance" is the share of bloom.
 The master material and the MI_<slot> instances live in /Game/Castro/Materiales.
 
-Run it through tools/unreal/cabanas.ps1 (docs/tareas-pc.md 3.12), which launches
+Run it through tools/unreal/cabanas.ps1 (docs/tareas-pc.md 3.13), which launches
   UnrealEditor-Cmd.exe <uproject> -run=pythonscript -AllowCommandletRendering -script=<this file>
 
 The FBX files and game/Fuentes/Cabanas/manifiesto.json are written in the cloud by

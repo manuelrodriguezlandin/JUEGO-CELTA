@@ -242,6 +242,8 @@ inline constexpr std::uint8_t kOffence = 2;     // the small head more of a comp
 inline constexpr std::uint8_t kPaid = 3;        // what a house of ours paid for a revenge (P715)
 inline constexpr std::uint8_t kInside = 4;      // heads between two houses of ours (scale A, P726)
 inline constexpr std::uint8_t kNoSite = 0xFF;
+// The «site» of a cause-2 conflict that comes from an overdue debt (E2c, P1073).
+inline constexpr std::uint8_t kSiteDebt = 0xFE;
 
 // Event 67 value (ADR 0063 §12.1.2): cause (bits 0-7), site of zonas.json or
 // feast index (8-15; kNoSite), complained (16), neighbour + 1 (24-31; 0 = a
@@ -798,6 +800,9 @@ private:
     void read_thefts(World& world);
     // M1c (ADR 0075): yesterday's fire that escaped (event 81), cause 7.
     void read_fires(World& world);
+    // E2c (ADR 0079, P1073, E-M20): yesterday's overdue debt (event 93), a
+    // conflict of cause 2 «trabajo» between the two houses.
+    void read_debts(World& world);
     // The weights of step_weights; `quelled`, the part of «se apaga» that is
     // the weight of a fight the pair cannot have (P802).
     std::array<Fixed, conflict_code::kOutcomes> weights(const World& world, const Conflict& c, Fixed* quelled) const;

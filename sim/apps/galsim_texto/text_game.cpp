@@ -2328,15 +2328,14 @@ std::string TextGame::needs_note(PersonId id) const {
     const bool female = world_.people().all()[id - 1].sex == Sex::Female;
     const NeedsParams& p = needs_->data().params;
     std::vector<std::string> words;
-    if (n->evening_level < p.level_exhausted) words.emplace_back(female ? "acabó el día agotada" : "acabó el día agotado");
-    else if (n->evening_level < p.level_very) words.emplace_back(female ? "acabó el día muy cansada" : "acabó el día muy cansado");
-    if (food_ != nullptr && food_->hunger_of(id) >= food_->data().params.hunger_low_days) {
-        words.emplace_back(female ? "hambrienta" : "hambriento");
-    }
-    if (n->cold > 10) words.emplace_back(female ? "aterida de frío por la noche" : "aterido de frío por la noche");
-    else if (n->cold > 6) words.emplace_back("pasa mucho frío por la noche");
+    const NeedsSystem::Words said = needs_->words(id);  // one definition with the C interface (ADR 0045)
+    if (said.tired == needs_code::kWordExhausted) words.emplace_back(female ? "acabó el día agotada" : "acabó el día agotado");
+    else if (said.tired == needs_code::kWordVeryTired) words.emplace_back(female ? "acabó el día muy cansada" : "acabó el día muy cansado");
+    if (said.hungry) words.emplace_back(female ? "hambrienta" : "hambriento");
+    if (said.cold == needs_code::kWordFrozen) words.emplace_back(female ? "aterida de frío por la noche" : "aterido de frío por la noche");
+    else if (said.cold == needs_code::kWordMuchCold) words.emplace_back("pasa mucho frío por la noche");
     // Wet and ill (§30): only what is notable.
-    if (n->wet_excess_min > 0) {
+    if (said.wet == needs_code::kWordSoaked) {
         words.emplace_back(std::string(female ? "empapada" : "empapado") + " más de " +
                            std::to_string(p.wet_tolerance_min / 60) + " horas");
     }

@@ -52,6 +52,8 @@ private:
 	FName AgendaLabel(TMap<uint32, FName>& Cache, uint32 What, uint32 Code) const;
 	FName WorkLabel(uint32 Type);
 	const FString& PersonName(uint32 Id);
+	void ReadLabels();
+	void PublishBlocks(FGalSimSnapshot& Snapshot);
 
 	const uint64 Seed;
 	const FString DataDirectory;
@@ -73,4 +75,6 @@ private:
 	TMap<uint32, FName> PlaceLabels;
 	TMap<uint32, FName> WorkLabels;
 	TMap<uint32, FString> Names;
+	TArray<FName> SiteNames;  // by site code, read once after the founding
+	TArray<FName> SkillNames; // by skill code
 };

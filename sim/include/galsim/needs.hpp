@@ -98,6 +98,22 @@ inline constexpr std::uint8_t kCovered = 0;   // a_cubierto: already under a roo
 inline constexpr std::uint8_t kPostpone = 1;  // aplaza: the agenda redoes the slot at home
 inline constexpr std::uint8_t kReturn = 2;    // vuelve: out until soaked vuelta_min, then home
 inline constexpr std::uint8_t kKeepOn = 3;    // sigue: the cattle and the harvest do not wait
+// The needs in words (one definition for the text and the C interface;
+// NeedsSystem::rest_word and NeedsSystem::words). Never renumber.
+inline constexpr std::uint8_t kWordRested = 0;       // descansada
+inline constexpr std::uint8_t kWordBitTired = 1;     // algo cansada (below kBitTiredLevel)
+inline constexpr std::uint8_t kWordTired = 2;        // cansada (below umbral_cansada)
+inline constexpr std::uint8_t kWordVeryTired = 3;    // muy cansada (below umbral_muy)
+inline constexpr std::uint8_t kWordExhausted = 4;    // agotada (below umbral_agotada)
+inline constexpr std::int32_t kBitTiredLevel = 75;
+inline constexpr std::uint8_t kWordNoCold = 0;
+inline constexpr std::uint8_t kWordMuchCold = 1;     // «pasa mucho frío por la noche» (cold above kMuchColdDegrees)
+inline constexpr std::uint8_t kWordFrozen = 2;       // «aterida de frío por la noche» (above kFrozenDegrees)
+inline constexpr std::int32_t kMuchColdDegrees = 6;
+inline constexpr std::int32_t kFrozenDegrees = 10;
+inline constexpr std::uint8_t kWordDry = 0;
+inline constexpr std::uint8_t kWordWet = 1;   // went to sleep with a wet episode still open
+inline constexpr std::uint8_t kWordSoaked = 2;       // soaked beyond the tolerance on the last day («empapada»)
 // Health season of a month ("salud" of each "temperatura").
 inline constexpr std::uint8_t kSeasonCold = 0;
 inline constexpr std::uint8_t kSeasonMild = 1;
@@ -398,6 +414,18 @@ public:
     // In bed or at home with fever (yesterday's state): the agenda leaves them
     // resting at home, without fixed tasks (§27.1, §28.1).
     bool bedridden(PersonId id) const noexcept;
+    // The needs in words (needs_code::kWordRested...; the text and the C
+    // interface, ADR 0045): the tiredness of a level, and a person's state at
+    // the end of the last day simulated (tired: the evening level; hungry:
+    // the food's hunger at hambre_baja_dias or more; cold: last night's).
+    std::uint8_t rest_word(Fixed level) const noexcept;
+    struct Words {
+        std::uint8_t tired = needs_code::kWordRested;
+        std::uint8_t cold = needs_code::kWordNoCold;
+        std::uint8_t wet = needs_code::kWordDry;
+        bool hungry = false;
+    };
+    Words words(PersonId id) const noexcept;  // all quiet for someone without needs
     // Whether today's plan takes the person out of bed (only the led person
     // can be, with an order 600 against the advice, §31).
     bool out_of_bed(PersonId id) const noexcept;

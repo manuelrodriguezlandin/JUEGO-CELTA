@@ -737,6 +737,10 @@ ZoneId ZonesSystem::worked_zone(PersonId id, std::size_t slot) const noexcept {
     return id != kNobody && id <= worked_.size() && slot < 2 ? worked_[id - 1][slot] : kNoZone;
 }
 
+std::uint8_t ZonesSystem::site_of_slot(PersonId id, std::size_t slot) const noexcept {
+    return id != kNobody && id <= slot_site_.size() && slot < 2 ? slot_site_[id - 1][slot] : std::uint8_t{0xFF};
+}
+
 std::span<const ZonesSystem::SiteDay> ZonesSystem::site_days(SettlementId settlement) const noexcept {
     const CastroZones* c = castro(settlement);
     const std::size_t n = data_.sites.size();
@@ -845,6 +849,7 @@ void ZonesSystem::on_day(World& world) {
         (acorns ? p.pending_acorns : p.pending) += kcal;
     };
     worked_.assign(all.size(), {kNoZone, kNoZone});
+    slot_site_.assign(all.size(), {0xFF, 0xFF});
     site_days_.assign(castros_.size() * data_.sites.size(), SiteDay{});
 
     for (CastroZones& c : castros_) {
@@ -1001,6 +1006,7 @@ void ZonesSystem::on_day(World& world) {
                 if (const std::optional<std::size_t> f = mountain_->field_of(id)) site_here = mountain_->fields()[*f].site;
             }
             if (site_here < data_.sites.size()) {
+                slot_site_[id - 1][s] = site_here;
                 if (mountain_ != nullptr) walk = mountain_->path_minutes(c->id, site_here, walk);
                 SiteDay& sd = site_days_[ci * data_.sites.size() + site_here];
                 if (sd.slots < 255) ++sd.slots;
@@ -2200,6 +2206,7 @@ bool ZonesSystem::load(Reader& in) {
         if (people_[i].pending != 0 || people_[i].pending_acorns != 0) pending_ids_.push_back(static_cast<PersonId>(i + 1));
     }
     worked_.clear();
+    slot_site_.clear();
     return true;
 }
 

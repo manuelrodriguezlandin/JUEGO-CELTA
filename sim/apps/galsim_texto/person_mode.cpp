@@ -136,12 +136,13 @@ private:
 }  // namespace
 
 std::string TextGame::rest_words(Fixed level, bool female) const {
-    const NeedsParams& p = needs_->data().params;
-    if (level < p.level_exhausted) return female ? "agotada: rindes la mitad y te equivocas" : "agotado: rindes la mitad y te equivocas";
-    if (level < p.level_very) return female ? "muy cansada: rindes menos" : "muy cansado: rindes menos";
-    if (level < p.level_tired) return female ? "cansada" : "cansado";
-    if (level < Fixed::from_int(75)) return female ? "algo cansada" : "algo cansado";
-    return female ? "descansada" : "descansado";
+    switch (needs_->rest_word(level)) {
+        case needs_code::kWordExhausted: return female ? "agotada: rindes la mitad y te equivocas" : "agotado: rindes la mitad y te equivocas";
+        case needs_code::kWordVeryTired: return female ? "muy cansada: rindes menos" : "muy cansado: rindes menos";
+        case needs_code::kWordTired: return female ? "cansada" : "cansado";
+        case needs_code::kWordBitTired: return female ? "algo cansada" : "algo cansado";
+        default: return female ? "descansada" : "descansado";
+    }
 }
 
 PersonId TextGame::house_head(PersonId member) const {
