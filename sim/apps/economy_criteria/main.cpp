@@ -163,6 +163,10 @@ struct Totals {
     std::int64_t inside_conflicts = 0;    // E-M20: all the conflicts inside the castro (scale A)
     std::int64_t work_conflicts = 0;      // E-M20: of them, cause 2 «trabajo» (turns and debts)
     std::int64_t castro_years = 0;        // E-M20
+    std::int64_t seed_short = 0;          // E-M19 (corta): short of seed on an asking day
+    std::int64_t seed_kin_grain = 0;      // ... with a kin with grain of the crop above its seed
+    std::int64_t seed_requests = 0;       // E-M19 (corta): asks for seed (P1067)
+    std::int64_t seed_loans = 0;          // ... lent
     std::vector<double> march_weeks;      // corta: weeks of food of each house on 1 March
     std::int64_t hints = 0;       // P1228: cards with «(aún justo)» or «(aún al margen)»
     std::int64_t hint_fails = 0;  // a light kept without its hint, or a hint without one
@@ -680,6 +684,12 @@ bool play(std::uint64_t seed, std::int64_t years, bool bad, bool detail, Totals&
     t.served += s.food->lending_stats().served;
     t.said_no += s.food->lending_stats().said_no;
     t.none_could += s.food->lending_stats().none_could;
+    if (!bad) {
+        t.seed_short += s.food->lending_stats().seed_short;
+        t.seed_kin_grain += s.food->lending_stats().seed_kin_grain;
+        t.seed_requests += s.food->lending_stats().seed_requests;
+        t.seed_loans += s.food->lending_stats().seed_loans;
+    }
     if (!bad && s.conflicts != nullptr) {
         // E-M20: the conflicts that an overdue debt opened (P1073), and the
         // share of the cause «trabajo» among those inside (conflictos.md §4.1).
@@ -869,11 +879,11 @@ int main(int argc, char** argv) {
                 return x.inside_conflicts > 0 ? 100.0 * static_cast<double>(x.work_conflicts) / static_cast<double>(x.inside_conflicts) : 0.0;
             };
             const double share = work_share(t);
-            judge(per5 <= 1.0, "E-M20",
-                  f("las deudas no incendian: %lld conflictos por deuda vencida en %lld años de castro (%.2f cada 5 años; ≤ 1); causa «trabajo» %.1f %% de los de dentro (%lld de %lld; sin ayuda, %.1f %%; objetivo 10–15 %%, se informa%s)",
+            // P1266: the 10-15 % of «trabajo» waits for the roga; here it must not go down.
+            judge(per5 <= 1.0 && share >= work_share(off), "E-M20",
+                  f("las deudas no incendian: %lld conflictos por deuda vencida en %lld años de castro (%.2f cada 5 años; ≤ 1); causa «trabajo» %.1f %% de los de dentro (%lld de %lld) frente a %.1f %% sin ayuda (no baja; el 10–15 %% con la roga, P1266)",
                     static_cast<long long>(t.debt_conflicts), static_cast<long long>(t.castro_years), per5, share,
-                    static_cast<long long>(t.work_conflicts), static_cast<long long>(t.inside_conflicts), work_share(off),
-                    share < 10.0 || share > 15.0 ? "; AVISO: fuera" : ""));
+                    static_cast<long long>(t.work_conflicts), static_cast<long long>(t.inside_conflicts), work_share(off)));
         }
         // E-M15: the help does not make the houses equal (1 March, p90 / p10).
         const auto ratio = [](std::vector<double> w) {
@@ -925,9 +935,11 @@ int main(int argc, char** argv) {
             const double house_years = static_cast<double>(t.month_normal_days()) / kDaysPerYear;
             const double sown_pct = house_years > 0 ? 100.0 * static_cast<double>(t.sown_less_house_years) / house_years : 0.0;
             judge(sown_pct <= 5.0, "E-M19",
-                  f("siembran menos por falta de simiente (§16.2), años normales: %.1f %% de los años-casa (≤ 5 %%), %lld veces, %.1f ha sin sembrar "
-                    "(los préstamos de simiente llegan con la E2c-2)",
-                    sown_pct, static_cast<long long>(t.sown_less_events), static_cast<double>(t.sown_less_m2) / 10000.0));
+                  f("siembran menos por falta de simiente (§16.2), años normales: %.1f %% de los años-casa (≤ 5 %%), %lld veces, %.1f ha sin sembrar; "
+                    "sin ayuda, %lld años-casa y %.1f ha; casas cortas de simiente en un día de pedir %lld (con un pariente con grano de ese cultivo de sobra %lld), piden %lld, con préstamo %lld (P1067, todos los años)",
+                    sown_pct, static_cast<long long>(t.sown_less_events), static_cast<double>(t.sown_less_m2) / 10000.0,
+                    static_cast<long long>(off.sown_less_house_years), static_cast<double>(off.sown_less_m2) / 10000.0,
+                    static_cast<long long>(t.seed_short), static_cast<long long>(t.seed_kin_grain), static_cast<long long>(t.seed_requests), static_cast<long long>(t.seed_loans)));
             judge(t.units_checks > 0 && t.units_fails == 0, "UNIDADES",
                   f("la ficha dice lo que dice el color (P1211, P1215): %lld fichas donde Comida y lo justo (±1 kg) no dicen lo mismo que el color sin histéresis, "
                     "de %lld; rojo que sigue por la histéresis con la Comida por encima de lo justo: %lld (informe)",

@@ -168,6 +168,11 @@ struct Count {
     // Stage 3b.
     std::array<std::int64_t, conflict_scale::kCount> opened{};          // all conflicts, by scale
     std::array<std::int64_t, conflict_code::kCauses> a_cause{};          // A not born of a fight
+    std::int64_t work_occasions = 0;  // P1266: ConflictSystem::work_stats
+    std::int64_t work_drawn = 0;
+    std::int64_t work_opened = 0;
+    std::int64_t build_occasions = 0;
+    std::int64_t work_debt = 0;       // cause 2 from an overdue debt
     std::array<std::int64_t, conflict_code::kCauses> b_cause{};          // B not born of a fight
     std::array<std::int64_t, conflict_code::kOutcomes> a_out{};
     std::int64_t a_closed = 0;
@@ -353,6 +358,10 @@ void count_conflicts(const World& world, const ConflictSystem& cs, std::int32_t 
     std::vector<std::int64_t> open_at(static_cast<std::size_t>(end - start + 2), 0);
     std::vector<std::array<std::int16_t, neighbour_code::kCount>> per(static_cast<std::size_t>(end - start + 2));
     bool grave_break = false;
+    c.work_occasions += cs.work_stats().occasions;
+    c.work_drawn += cs.work_stats().drawn;
+    c.work_opened += cs.work_stats().opened;
+    c.build_occasions += cs.work_stats().build_occasions;
     for (const Conflict& k : cs.conflicts()) {
         ++c.conflicts;
         if (k.origin >= 0 && static_cast<std::size_t>(k.origin) < log.size()) {
@@ -390,6 +399,7 @@ void count_conflicts(const World& world, const ConflictSystem& cs, std::int32_t 
         // 3b: ours (A, and B or C with a house of ours).
         if (k.scale < conflict_scale::kCount && k.house != kNobody) ++c.opened[k.scale];
         if (k.parent == 0 && k.inside()) ++c.a_cause[k.cause];
+        if (k.inside() && k.cause == conflict_code::kCauseWork && conflict_value::work_origin(k.site) == conflict_value::kWorkDebt) ++c.work_debt;
         if (k.parent == 0 && k.scale == conflict_scale::kB && k.house != kNobody) ++c.b_cause[k.cause];
         if (k.house != kNobody && !k.inside()) {
             const std::int64_t from = k.opened - start;
@@ -1443,9 +1453,16 @@ int main(int argc, char** argv) {
         for (std::size_t i = 0; i < kCausesA.size(); ++i) {
             const double v = pct(calm.a_cause[kCausesA[i]], na);
             const bool fine = v >= kTargetCauseA[i] - kSpreadCauseA[i] && v <= kTargetCauseA[i] + kSpreadCauseA[i];
-            cf2 = cf2 && fine;
-            std::printf("%s %.1f (%.0f)%s · ", std::string(kConflictCauseIds[kCausesA[i]]).c_str(), v, kTargetCauseA[i], fine ? "" : " ✗");
+            // P1266: «trabajo» is shown without judging until the roga (C2).
+            const bool judged_cause = kCausesA[i] != conflict_code::kCauseWork;
+            cf2 = cf2 && (fine || !judged_cause);
+            std::printf("%s %.1f (%.0f)%s · ", std::string(kConflictCauseIds[kCausesA[i]]).c_str(), v, kTargetCauseA[i],
+                        !judged_cause ? " sin juzgar hasta la roga" : fine ? "" : " ✗");
         }
+        std::printf("\n  CF2 «trabajo» (P1266, sin juzgar): estaciones con una casa bajo su parte de turnos %lld, pasan el sorteo %lld, abren conflicto %lld; "
+                    "obras comunes eludidas %lld (sin disparador aún); conflictos por deuda %lld",
+                    static_cast<long long>(calm.work_occasions), static_cast<long long>(calm.work_drawn), static_cast<long long>(calm.work_opened),
+                    static_cast<long long>(calm.build_occasions), static_cast<long long>(calm.work_debt));
         std::printf("\n  CF2 B (%lld): ", static_cast<long long>(nb));
         for (std::size_t i = 0; i < kCausesB.size(); ++i) {
             const double v = pct(calm.b_cause[kCausesB[i]], nb);

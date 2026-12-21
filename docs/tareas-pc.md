@@ -521,6 +521,7 @@ powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1 -Relieve ano1 
 2. **En el registro, sin errores de `LogGalSim`.** En la línea de pantalla, el coste de leer la foto (`read … ms`) por debajo de 1 ms. En la nube, leer un año entero con los bloques cuesta 0,37 s en debug: ≈ 1 ms por día con todo.
 3. **Con el depurador o un `UE_LOG` temporal en `PublishBlocks`:** 6–8 casas, unos 38 nodos del monte y 14 sitios. Cada persona lleva 3 `Minders`, 2 `Sites` y 15 `Skills` o más.
 4. Apunta el resultado aquí (cifras y el registro), en una rama `claude/pc-bloques`.
+
 ### 3.13 ⏳ Las cabañas del año 1 en Unreal, por probar en el PC (U1; Xoán, 20-12-2026; rama `claude/xoan-unreal-nube`, decisión 0081)
 
 Las cabañas del núcleo y las piezas del campamento, hechas en la nube con Blender (`tools/render/cabanas_juego.py`) y subidas como FBX a `game/Fuentes/Cabanas/` (72 archivos, 4,7 MB; fuera de `Content/` para que el editor no las importe solo). Cada pieza tiene tres LOD, está en centímetros y lleva un material por superficie (madera, corteza, varas, barro, cubierta, piedra, tierra, ramaje) que luego se cambia por los de biblioteca sin tocar la malla. La vivienda va en capas (postes, entramado, cubierta, barro, puerta, hogar): el juego enseña cada una cuando el núcleo da su tarea por hecha. Vistas de comprobación: `docs/capturas/render/cabanas-juego.jpg` y `cabanas-juego-piezas.jpg`.

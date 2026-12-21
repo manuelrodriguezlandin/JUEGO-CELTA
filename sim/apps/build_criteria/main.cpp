@@ -36,7 +36,10 @@ using Clock = std::chrono::steady_clock;
 constexpr std::int32_t kOct31 = 303;  // day of the year (0 = 1 January)
 constexpr std::int32_t kApr15 = 104;
 constexpr std::int32_t kJun30 = 180;
-constexpr std::uint64_t kGoldenWithout = 0x8ADDEF38970DEB08ULL;  // ADR 0037 and P505, without the construction (test_construction.cpp)
+// Without the construction: the same as test_construction.cpp («Without the
+// construction the founding keeps the hash…»); it was left at 0x8ADDEF38970DEB08
+// (ADR 0067) while the test moved on.
+constexpr std::uint64_t kGoldenWithout = 0xBE23F89F0B191B72ULL;
 
 double seconds_since(Clock::time_point t0) { return std::chrono::duration<double>(Clock::now() - t0).count(); }
 

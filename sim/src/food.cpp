@@ -151,6 +151,7 @@ constexpr Slot<FP> kFoodParameters[] = {
     islot<FP>("deuda_max_semanas", "semanas", &FP::debt_max_weeks, 0, 104),
     islot<FP>("pedir_casas", "casas", &FP::ask_houses, 0, 20),
     islot<FP>("espera_pedir_dias", "dias", &FP::ask_wait_days, 0, 365),
+    islot<FP>("pedir_simiente_dias", "dias", &FP::seed_ask_days, 0, 120),
     islot<FP>("deuda_conflicto_dias", "dias", &FP::debt_conflict_days, 1, 365),
     fslot<FP>("si_grado1", "proporcion", &FP::yes_grade1, Fixed::lit(0), Fixed::lit(1)),
     fslot<FP>("si_grado2", "proporcion", &FP::yes_grade2, Fixed::lit(0), Fixed::lit(1)),
@@ -1793,6 +1794,10 @@ void FoodSystem::on_day(World& world) {
             return kNobody;
         };
         for (const ConflictSystem::Transfer& t : conflicts_->transfers()) {
+            if (t.debt_paid() || t.debt_forgiven()) {
+                settle_debt_claim(world, t.house, t.to, t.debt_forgiven());
+                continue;
+            }
             const PersonId holder = holder_of(t.house);
             if (holder == kNobody) continue;
             Share& s = share(holder);

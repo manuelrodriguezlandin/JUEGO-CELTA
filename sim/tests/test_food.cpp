@@ -12,6 +12,7 @@
 #include "galsim/demography.hpp"
 #include "galsim/economy.hpp"
 #include "galsim/event_kinds.hpp"
+#include "galsim/conflicts.hpp"
 #include "galsim/food.hpp"
 #include "galsim/json.hpp"
 #include "galsim/scenario.hpp"
@@ -534,4 +535,68 @@ TEST_CASE("E2c-2: loans between kin are deterministic and survive save and load"
     c.world->step_days(400);
     CHECK(c.world->state_hash() == a.world->state_hash());
     CHECK(c.food->ledger(c.founded)->stores() == stores_of(c.food->houses(*c.world, c.founded)));
+}
+
+TEST_CASE("E2c-6: a debt conflict paid settles the debt; a pardon forgives it (P1267)") {
+    FoundingSetup s = founding(41);
+    s.world->step_days(40);
+    const std::vector<HouseFood> houses = s.food->houses(*s.world, s.founded);
+    REQUIRE(houses.size() >= 3);
+    const std::int64_t today = s.world->days_elapsed();
+    const auto debt = [&](const HouseFood& lender, const HouseFood& borrower, std::int64_t kcal) {
+        Debt d;
+        d.settlement = s.founded;
+        d.lender = lender.members;
+        d.borrower = borrower.members;
+        d.given = kcal;
+        d.left = kcal;
+        d.day = today - 400;
+        d.grade = 1;
+        d.could = true;
+        d.overdue = true;
+        s.food->add_debt_for_test(d);
+    };
+    // More than the house has: it pays what it has and the rest is forgiven.
+    const std::int64_t huge = houses[0].food * 4 + 1000;
+    debt(houses[1], houses[0], huge);
+    debt(houses[2], houses[0], 1000);  // another house owed: untouched
+    const std::int64_t before = stores_of(s.food->houses(*s.world, s.founded));
+    const std::size_t log = s.world->events().size();
+    s.food->settle_debt_claim(*s.world, houses[0].house, houses[1].house, false);
+    REQUIRE(s.food->debts().size() == 1);
+    CHECK(s.food->debts().front().left == 1000);
+    CHECK(stores_of(s.food->houses(*s.world, s.founded)) == before);  // it changes hands
+    std::int64_t paid = 0;
+    std::int64_t forgiven = 0;
+    for (std::size_t i = log; i < s.world->events().size(); ++i) {
+        const Event& e = s.world->events().events()[i];
+        if (e.kind == event_kind::kRepaid) {
+            paid += loan_value::kcal_of(e.value);
+            CHECK((loan_value::field(e.value, 0) & loan_value::kInTime) == 0);
+        }
+        if (e.kind == event_kind::kDebtForgiven) {
+            forgiven += loan_value::kcal_of(e.value);
+            CHECK(loan_value::field(e.value, 0) == loan_value::kCouldNot);
+        }
+    }
+    CHECK(paid > 0);
+    CHECK(paid + forgiven == huge);
+    // A pardon: forgiven whole, nothing moves.
+    const std::int64_t stores = stores_of(s.food->houses(*s.world, s.founded));
+    s.food->settle_debt_claim(*s.world, houses[0].house, houses[2].house, true);
+    CHECK(s.food->debts().empty());
+    CHECK(stores_of(s.food->houses(*s.world, s.founded)) == stores);
+    const Event& last = s.world->events().events().back();
+    CHECK(last.kind == event_kind::kDebtForgiven);
+    CHECK(loan_value::field(last.value, 0) == loan_value::kForgiven);
+    CHECK(loan_value::kcal_of(last.value) == 1000);
+    // The conflicts' transfer that asks for it.
+    ConflictSystem::Transfer t;
+    t.house = houses[0].house;
+    t.to = houses[1].house;
+    CHECK(t.debt_paid());
+    t.damage = true;
+    CHECK(t.debt_forgiven());
+    t.kcal = -5;
+    CHECK(!t.debt_forgiven());
 }

@@ -160,7 +160,8 @@ TEST_CASE("Without the needs the founding keeps the golden hash of before them (
     // 0xA6B861E0E53E57E5 until P1197 (grain and beans eaten together; only the classes change; ADR 0079).
     // 0x0898CAFCAE034629 until E2c (the seed from its own crop and the milk of the day not rationed, P1196; ADR 0079).
     // 0x95335D3C48951C90 until the help between kin is on (E2c-2, P1258; ADR 0079).
-    CHECK(setup.world->state_hash() == 0x4330AA8D4FD29550ULL);
+    // 0x4330AA8D4FD29550 until the 18 plots moved to the real terrain (P1274, construccion.json).
+    CHECK(setup.world->state_hash() == 0xA2947C2418A91FF5ULL);
 }
 
 TEST_CASE("The needs are deterministic and survive save, load and continue (N11)") {
