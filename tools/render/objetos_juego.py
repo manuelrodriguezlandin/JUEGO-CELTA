@@ -234,15 +234,19 @@ def loom(lod, rng):
     hz = 0.95
     h0 = np.array([-lean * hz / tall, 0, hz]) + face * 0.12
     pole(m, h0 - (0, width / 2 + 0.05, 0), h0 + (0, width / 2 + 0.05, 0), 0.017, lod, sides=6)
-    n_w = (11, 11, 7)[lod]
+    # Weights: about 30 in two staggered rows (Iria, 21-12: 25-40 for a loom this wide; the proportion is a
+    # reconstruction). Truncated pyramids of fired clay: the shape of the Alto do Castro weight is not published.
+    n_w = (30, 30, 15)[lod]
     bottom = c0 - up * 0.30
     for k in range(n_w):
-        y = -width / 2 + 0.12 + (width - 0.24) * k / (n_w - 1)
-        wz = 0.24 + 0.02 * (k % 2)
-        weight = np.array([-lean * wz / tall + 0.02 - 0.03 * (k % 2), y, wz])
-        for t in ((-0.035, 0.0, 0.035) if lod == 0 else (0.0,)):
-            cj.tube(m, [bottom + (0, y + t, 0), weight + (0, t * 0.3, 0.08)], [0.0035, 0.0035], 3, "lana_tejida")
-        ellipsoid(m, weight, (0.035, 0.06, 0.08), "barro_cocido", lod, seg=4, rings=4, low=4)
+        row = k % 2 if lod < 2 else 0
+        y = -width / 2 + 0.10 + (width - 0.20) * k / (n_w - 1)
+        wz = 0.22 + 0.07 * row
+        base = np.array([-lean * wz / tall + 0.035 - 0.07 * row, y, wz - 0.07])
+        top = base + (0, 0, 0.13)
+        cj.tube(m, [bottom + (0, y, 0), top + (0, 0, 0.01)], [0.003, 0.003], 3, "lana_tejida")
+        box_loft(m, [(base, (1, 0, 0), 0.022, (0, 1, 0), 0.033), (top, (1, 0, 0), 0.012, (0, 1, 0), 0.017)],
+                 "barro_cocido")
     if lod < 2:   # the sword-beater, plain wood, across the warp under the cloth
         fz = c0[2] - cloth - 0.04
         ellipsoid(m, np.array([-lean * fz / tall, 0, fz]) + face * 0.05, (0.006, 0.30, 0.022), "madera", lod, seg=10, rings=4)
@@ -328,6 +332,29 @@ def basket_bumps(z, a):
     return 1.0 + 0.018 * math.sin(z * 2 * math.pi / 0.028) + 0.01 * math.sin(a * 36)
 
 
+STAKES, ROW_H, WEAVE = 20, 0.035, 0.006
+
+
+def weave(r_mean):
+    """Radius factor of a plain weave on the mesh: horizontal weavers (rows of ROW_H, a groove between rows) going
+    over and under STAKES upright rods, the over/under shifted one stake per row."""
+    def f(z, a):
+        row = int(z // ROW_H)
+        bulge = math.sin(math.pi * ((z % ROW_H) / ROW_H)) ** 0.7
+        over = 0.55 + 0.45 * math.cos(STAKES * a + math.pi * row)
+        return 1.0 + WEAVE * (bulge * over - 0.5) / r_mean
+    return f
+
+
+def dense_profile(outer, z0, per_row):
+    """The outer line resampled every ROW_H / per_row from z0 to the rim (linear between the given points)."""
+    zs = [p[1] for p in outer[1:]]
+    rs = [p[0] for p in outer[1:]]
+    h = zs[-1]
+    n = max(2, int(round((h - z0) / ROW_H * per_row)))
+    return [(float(np.interp(z, zs, rs)), float(z)) for z in np.linspace(z0, h, n + 1)]
+
+
 def basket(kind):
     def build(lod, rng):
         m = cj.Mesh()
@@ -341,11 +368,18 @@ def basket(kind):
             outer = [(0, 0), (0.14, 0), (0.18, 0.04), (0.21, 0.13), (0.22, 0.20)]
             sq = 1.0
         h = outer[-1][1]
-        prof = with_wall(outer, 0.012)
-        seg = nseg(24, lod, 8)
-        lathe(m, prof, seg, "cesteria", rng, jitter=0.01, squash_y=sq,
-              bumps=basket_bumps if lod == 0 else None,
-              col=lambda r, z, a: (float(np.clip(0.3 - z, 0, 0.3)), float(np.clip(0.06 - z, 0, 0.06)) * 8, 0.5))
+        chan = lambda r, z, a: (float(np.clip(0.3 - z, 0, 0.3)), float(np.clip(0.06 - z, 0, 0.06)) * 8, 0.5)  # noqa: E731
+        if kind == "espalda" and lod < 2:   # the weave in the mesh (Breogan, 21-12): outer skin dense, inner plain
+            seg = (STAKES * 3, STAKES * 2)[lod]
+            ext = [(0, 0), (0.13, 0)] + dense_profile(outer, 0.02, (3, 2)[lod])
+            lathe(m, ext, seg, "cesteria", rng, jitter=0.006, squash_y=sq, bumps=weave(0.19), col=chan)
+            inner = [(max(0.0, r - 0.012), max(z, 0.012)) for r, z in reversed(outer[1:])]
+            inner[-1] = (inner[-1][0], 0.012)
+            lathe(m, inner + [(0.0, 0.012)], nseg(24, lod, 8), "cesteria", rng, jitter=0.006, squash_y=sq, col=chan)
+        else:
+            seg = nseg(24, lod, 8)
+            lathe(m, with_wall(outer, 0.012), seg, "cesteria", rng, jitter=0.01, squash_y=sq,
+                  bumps=basket_bumps if lod == 0 else None, col=chan)
         rim = [(outer[-1][0] * math.cos(a), outer[-1][0] * math.sin(a) * sq, h) for a in np.linspace(0, 2 * math.pi, seg + 1)]
         cj.tube(m, rim, 0.012, nseg(6, lod, 4), "cesteria", caps=False)
         if kind == "tapado":
@@ -408,10 +442,11 @@ def sheepskin(lod, rng):
 
 
 def hide_frame(lod, rng):
-    """Cow hide laced in a frame of four poles to dry and be scraped (curtir): 1.9 x 1.6 m, leaning back 15 degrees
-    with a prop behind; flesh side (cuero) to the front (+X), hair (piel) behind."""
+    """Cow hide laced in a frame to dry and be scraped (curtir), 1.9 x 1.6 m, upright in the yard: two posts driven
+    35 cm into the ground and two cross bars; flesh side (cuero) to the front (+X), hair (piel) behind. The frame has
+    no archaeological base (an ethnographic analogy, Iria 21-12)."""
     m = cj.Mesh()
-    tilt = math.radians(15)
+    tilt = 0.0   # upright, posts driven 35 cm into the yard (Iria, 21-12)
     up = np.array([-math.sin(tilt), 0, math.cos(tilt)])
 
     def at(y, h):
@@ -421,8 +456,7 @@ def hide_frame(lod, rng):
     for a, b in (((-W, 0.15), (W, 0.15)), ((-W, H), (W, H))):
         pole(m, at(a[0] - 0.08, a[1]), at(b[0] + 0.08, b[1]), 0.03, lod, slot="corteza")
     for y in (-W, W):
-        pole(m, at(y, 0.0), at(y, H + 0.1), 0.035, lod, slot="corteza")
-    pole(m, at(0, H) + (0, 0, 0.02), np.array([-0.75, 0, 0]), 0.03, lod, slot="corteza")
+        pole(m, at(y, -0.35), at(y, H + 0.1), 0.04, lod, slot="corteza")
     ph = rng.uniform(0, 6.28, 2)
     na, nr = nseg(36, lod, 10), nseg(4, lod, 2)
     cy, cz = 0.0, 0.88
@@ -479,7 +513,7 @@ def catalogue():
               "reconstrucción (forma y medidas)", pivote="centro (agarre con las dos manos)"),
         piece("SM_Telar", loom, "telar",
               "Telar vertical de pesas apoyado en la pared (arriba hacia −X): montantes de 1,7 m a 1,15 m, enjulio con "
-              "el paño, lizo, urdimbre en manojos y 11 pesas de barro cocido. Avance de MI_lana_tejida = lo tejido.",
+              "el paño, lizo, urdimbre en manojos y unas 30 pesas de barro cocido en dos filas. Avance de MI_lana_tejida = lo tejido.",
               "consenso: telar de pesas (pesas y fusayolas en los castros; una pesa en Alto do Castro); el telar, reconstrucción"),
         piece("SM_Vasija_Grande", pot("grande"), "ceramica",
               "Vasija grande de almacén (grano), 56 cm de alto y 46 de ancho, a mano, oscura y bruñida, de borde vuelto.",
@@ -507,8 +541,9 @@ def catalogue():
         piece("SM_Piel_Lecho", sheepskin, "piel", "Piel de oveja con el vellón arriba, para el lecho o el banco, "
               "1,1 × 0,75 m.", "consenso sobre el texto: lechos con pieles (Estrabón III 3, 7); la forma, reconstrucción"),
         piece("SM_Piel_Bastidor", hide_frame, "piel",
-              "Piel de vaca atada en un bastidor de cuatro palos para secarla y rasparla (curtir), 1,9 × 1,6 m, "
-              "inclinada con un puntal detrás; la carne (cuero) mira a +X.", "reconstrucción"),
+              "Piel de vaca atada en un bastidor para secarla y rasparla (curtir), 1,9 × 1,6 m, de pie en el patio: "
+              "dos postes clavados 35 cm en el suelo (la caja baja de cero) y dos travesaños; la carne (cuero) mira a +X.",
+              "reconstrucción: el bastidor no tiene base arqueológica (analogía etnográfica)"),
     ]
 
 
@@ -699,10 +734,10 @@ def sheet(src, marks):
         "castros; una pesa en Alto do Castro); cerámica a mano y oscura,",
         "sin torno ni estampillado (esta llega a mediados del s. II a. C.); hoces y hachas de hierro en el Hierro II, pocas y "
         "cuidadas; lechos con pieles (Estrabón III 3, 7).",
-        "RECONSTRUCCIÓN: todas las formas y medidas exactas (hoz de 35 cm, hacha de 62 cm con ojo, vasija de 56 cm, cesto de "
-        "espalda de 45 L, telar de 1,7 m); los cestos, que no se conservan;",
-        "el bastidor de curtir y las correas. Formas del corte de la cabaña revisado por Iria (16 y 17-12). Biblia visual, "
-        "secciones 4.1 y 4.3; decoracion-y-objetos-personales.md.",
+        "RECONSTRUCCIÓN: todas las formas y medidas exactas (hoz, hacha de ojo, vasija, cesto de espalda, telar); los "
+        "cestos, que no se conservan; cuántas pesas lleva el telar y su forma (la de Alto do Castro",
+        "no está publicada); el bastidor de curtir, que no tiene base arqueológica (analogía etnográfica), y las correas. "
+        "Formas del corte de la cabaña revisado por Iria. Biblia visual, 4.1 y 4.3.",
     ]
     y = 140 + H + 24
     for line in notes:
