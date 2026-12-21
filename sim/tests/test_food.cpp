@@ -14,6 +14,9 @@
 #include "galsim/event_kinds.hpp"
 #include "galsim/conflicts.hpp"
 #include "galsim/food.hpp"
+#include "galsim/orders.hpp"
+#include "galsim/life.hpp"
+#include "galsim/prestige.hpp"
 #include "galsim/json.hpp"
 #include "galsim/scenario.hpp"
 #include "galsim/serialization.hpp"
@@ -599,4 +602,102 @@ TEST_CASE("E2c-6: a debt conflict paid settles the debt; a pardon forgives it (P
     CHECK(t.debt_forgiven());
     t.kcal = -5;
     CHECK(!t.debt_forgiven());
+}
+
+TEST_CASE("E2d: the errands 900 and 902 lend and forgive on your word, deterministic and saved (P1076)") {
+    FoundingOptions o;
+    o.prestige = true;
+    const auto make = [&]() {
+        FoundingSetup s = create_founding(7, from_bce(300), kDataDir, o);
+        REQUIRE_MESSAGE(s, s.error);
+        s.world->step_days(40);
+        return s;
+    };
+    FoundingSetup a = make();
+    FoundingSetup b = make();
+    const std::vector<HouseFood> houses = a.food->houses(*a.world, a.founded);
+    REQUIRE(houses.size() >= 3);
+    // Every pair once, each order on its own day: some say yes, some no.
+    std::int64_t asked = 0;
+    for (const HouseFood& giver : houses) {
+        for (const HouseFood& taker : houses) {
+            if (giver.house == taker.house) continue;
+            OrderRequest r;
+            r.kind = order_kind::kAskLend;
+            r.target = giver.house;
+            r.params[0] = taker.house;
+            r.params[1] = 4;
+            r.day = a.world->days_elapsed() + 1;
+            for (FoundingSetup* s : {&a, &b}) REQUIRE(s->world->submit_order(r) != kNoOrder);
+            for (FoundingSetup* s : {&a, &b}) s->world->step_days(1);
+            ++asked;
+        }
+    }
+    CHECK(a.world->state_hash() == b.world->state_hash());
+    std::int64_t lent = 0;
+    std::int64_t said_no = 0;
+    std::int64_t share = 0;
+    for (const Event& e : a.world->events().between(40, a.world->days_elapsed())) {
+        if (e.kind == event_kind::kLoan && loan_value::field(e.value, 2) == loan_value::kOrdered) ++lent;
+        if (e.kind == event_kind::kLoanRefused && loan_value::field(e.value, 0) == loan_value::kErrandNo) ++said_no;
+        if (e.kind == event_kind::kPrestigeSpent && event_kind::prestige_cause(e.value) == prestige_code::kShare) {
+            CHECK(event_kind::prestige_amount(e.value) < 0);  // a gain
+            share -= event_kind::prestige_amount(e.value);
+        }
+    }
+    MESSAGE("asked " << asked << ", lent " << lent << ", said no " << said_no << ", prestige " << share);
+    REQUIRE(lent > 0);
+    CHECK(said_no > 0);
+    CHECK(share <= 2 * a.food->data().params.share_prestige_cap);  // at most two seasons' caps in these days
+    // Saved with the debts of your errand, loaded and continued: the same.
+    const std::vector<std::byte> save = a.world->save();
+    FoundingSetup c = create_founding(8, from_bce(300), kDataDir, o);
+    REQUIRE(c.world->load(std::span<const std::byte>(save)));
+    CHECK(c.world->state_hash() == a.world->state_hash());
+    // 902: ask the house owed to forgive, until one does; the house forgiven thanks you (trust cause 13).
+    bool forgiven = false;
+    for (int tries = 0; tries < 30 && !forgiven && !a.food->debts().empty(); ++tries) {
+        const Debt d = a.food->debts().front();
+        OrderRequest r;
+        r.kind = order_kind::kAskForgive;
+        r.target = d.lender.front();
+        r.params[0] = d.borrower.front();
+        r.day = a.world->days_elapsed() + 1;
+        for (FoundingSetup* s : {&a, &c}) REQUIRE(s->world->submit_order(r) != kNoOrder);
+        for (FoundingSetup* s : {&a, &c}) s->world->step_days(1);
+        for (const Event& e : a.world->events().between(a.world->days_elapsed(), a.world->days_elapsed())) {
+            forgiven = forgiven || (e.kind == event_kind::kDebtForgiven && loan_value::field(e.value, 0) == loan_value::kAskedForgive);
+        }
+    }
+    CHECK(forgiven);
+    bool thanked = false;
+    for (const Event& e : a.world->events().between(40, a.world->days_elapsed())) {
+        thanked = thanked || (e.kind == event_kind::kTrustChange && event_kind::trust_cause_of(e.value) == event_kind::trust_cause::kForgiveThanks &&
+                              event_kind::trust_delta(e.value) > 0);
+    }
+    CHECK(thanked == forgiven);
+    CHECK(c.world->state_hash() == a.world->state_hash());
+}
+
+TEST_CASE("E2d: Una vida refuses the errands of El común (900-902)") {
+    FoundingOptions o;
+    o.mode = play_mode::kLife;
+    FoundingSetup s = create_founding(7, from_bce(300), kDataDir, o);
+    REQUIRE_MESSAGE(s, s.error);
+    s.world->step_days(3);
+    const std::vector<HouseFood> houses = s.food->houses(*s.world, s.founded);
+    REQUIRE(houses.size() >= 2);
+    OrderRequest r;
+    r.kind = order_kind::kAskLend;
+    r.target = houses[0].house;
+    r.params[0] = houses[1].house;
+    r.params[1] = 2;
+    r.day = s.world->days_elapsed() + 1;
+    REQUIRE(s.world->submit_order(r) != kNoOrder);
+    s.world->step_days(1);
+    bool vetoed = false;
+    for (const Event& e : s.world->events().between(s.world->days_elapsed(), s.world->days_elapsed())) {
+        vetoed = vetoed || (e.kind == event_kind::kOrderRejected && event_kind::order_reason_of(e.value) == order_reason::kNotInMode);
+    }
+    CHECK(vetoed);
 }

@@ -342,6 +342,8 @@ constexpr std::int64_t kPlayUntilAge = 12;
 
 std::string order_kind_name(std::uint32_t kind) {
     if (const KindInfo* info = find_kind(kind)) return info->title;
+    if (kind == order_kind::kAskLend) return "Pedir a una casa que preste a otra";  // E2d
+    if (kind == order_kind::kAskForgive) return "Pedir a una casa que perdone a otra";
     return "tipo " + std::to_string(kind);
 }
 
@@ -3007,6 +3009,8 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
                "  ganado         las cabezas del castro y de cada casa, si son pocas o sobran y qué se hará el día de sacrificio\n"
                "  despensa [casa|castro]  lo que tiene cada casa frente a lo justo y el margen; la ficha de una casa; lo común y la semana\n"
                "  deudas                lo que unas casas deben a otras: cuánto, desde cuándo y si está vencido\n"
+               "  prestar <casa> <casa> [semanas]   pide a la primera casa que preste a la segunda (1-8 semanas; 4 si no dices)\n"
+               "  perdonar <casa> <casa>            pide a la primera casa que perdone lo que le debe la segunda\n"
                "  monte          el monte, los campos y las sendas: lo que se cierra porque nadie lo trabaja\n"
                "  quemar <sitio> [trozo] [mañana]   quema un trozo del monte de lo común en febrero o marzo: el primer día\n"
                "                 bueno, o mañana aunque sople («no-quemar <sitio>»: este año no) · abrir-senda <sitio>\n"
@@ -3134,6 +3138,10 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
     }
     if (command == "deudas") {
         show_debts(out);
+        return true;
+    }
+    if (command == "prestar" || command == "perdonar") {
+        debt_command(command, rest, out);
         return true;
     }
     if ((command == "cerrar-campo" || command == "fuego") && options_.details) {

@@ -171,6 +171,18 @@
 - **Aparte:** dos cabezas de casa con el mismo nombre (p. ej. dos «Aucalus») hacen que `despensa <nombre>` abra la primera; el nombre de las casas en el texto es `plain_name` y no las distingue (de antes; para Iria, como P978).
 - **Pruebas:** los directorios temporales de `test_defence_4b.cpp` (W12), `test_text_game.cpp` (guardar) y `test_text_lead.cpp` (CG1) son únicos por llamada (`sim/tests/temp_dir.hpp`): dos `galsim_tests` a la vez ya no se borran los datos.
 
+## E2d-3 · Las órdenes 900 y 902 (21-12-2026; rama `claude/economia-e2d`)
+
+- **Órdenes** (`order_kind::kAskLend` 900, `kAskForgive` 902; `is_economy` 900–906 entra en `is_designed`, así que 901 y 903–906 se rechazan con `kNoSystemYet` hasta que lleguen; Una vida veta 900–902 con `kNotInMode` en `LifeSystem::veto`). Las aplica la comida al empezar su día (`food_orders.cpp`, flujo `LEND` propósito 4 por orden y día).
+- **900** «Pide a la casa A que preste a la casa B» (destino A, p0 B, p1 semanas 1–8): el «no» seguro (A sin nada por encima de su lo justo) se rechaza con `kNotPossible`, y el texto lo dice antes de enviarla. Sí con `si_grado1`/`si_grado2`/`si_sin_lazo` (0,3) × la confianza de quien encabeza A en ti (`ZonesSystem::yes_chance`, una sola definición). Da hasta su lo justo, como mucho p1 semanas de la necesidad de B, de grano y habas; suceso 90 con causa «encargo» (`loan_value::kOrdered`) y deuda (grado 0 si no hay lazo: la carga lo acepta). «No»: suceso 91 `kErrandNo`. Prestigio causa 12 (`prestige_code::kShare`, una ganancia con cantidad negativa): +2 si B queda con comida para 4 semanas o más, +1 si no, tope 6 por estación (contado del registro).
+- **Si no vuelve** (P1073): cuando una deuda de encargo vence (`ordered_`, al final de la sección 4 del bloque de la comida, en la huella solo si hay), la casa que prestó pierde 2 de confianza contigo (causa de confianza 12, `kLoanUnpaid`; suceso 48 con `prestige_code::kLoanUnpaid` 21 y cantidad 0, que aplica el prestigio ese día).
+- **902** «Pide a la casa A que perdone lo de la casa B»: sí con `perdon_si` (0,5) × su confianza; perdona todas las deudas de B con A (94, «porque se lo pediste») y B gana 1 de confianza (causa 13, `prestige_code::kForgiveAsked` 22). «No»: 91 `kWontForgive`. Sin nada que perdonar, `kNotPossible`.
+- **Datos** en `comida.json`: `si_sin_lazo`, `perdon_si`, `prestigio_repartir` (2), `prestigio_repartir_corto` (1), `prestigio_repartir_tope` (6), `confianza_encargo_no_vuelve` (2), `confianza_perdon_pedido` (1); todos de equilibrio.
+- **Una sola definición:** `FoodSystem::just_kcal` es lo justo de E1 para el repaso semanal y las órdenes; `give_store` mueve grano y habas.
+- **Texto:** `prestar <casa> <casa> [semanas]` y `perdonar <casa> <casa>` (`debt_command`), con el «no» seguro y «no le debe nada»; en el parte, «…, porque se lo pediste.», «no quiere prestar a la de B, aunque se lo pediste» y «no quiere perdonar lo que le debe la de B» ([→ IRIA]).
+- **Medido a mano** (semilla 7, día 40, las 56 parejas): 20 síes y 36 noes; +8 de prestigio en dos estaciones.
+- **Sin huellas nuevas:** sin órdenes 900–902 nada cambia (la oro y las de las pruebas pasan sin tocarlas).
+
 ## Lo que queda (E2c-2 y E2d)
 
 - **E2c:** lazos (`house_bond`, uno para E2, la roga y E3; grado 2 con los consuegros, P1138), petición semanal, deudas (lista por castro, sección al final del bloque de la comida solo si hay alguna), devolver, plazo, perdón, ayuda sin deuda (P1074), simiente por cultivo con préstamos, sucesos 90–95, conflicto por deuda vencida, la leche que sobra se echa a perder.

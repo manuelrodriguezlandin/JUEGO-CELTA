@@ -230,6 +230,14 @@ struct FoodParams {
     std::int32_t ask_wait_days = 28;   // espera_pedir_dias (P1254)
     std::int32_t seed_ask_days = 21;   // pedir_simiente_dias (P1067): asks for seed this many days before sowing
     std::int32_t debt_conflict_days = 30;  // deuda_conflicto_dias (P1073, E-M20): weight 2 above it
+    // E2d (§16.5, P1076): the errands 900 and 902 and what they give or cost.
+    Fixed yes_no_bond;                 // si_sin_lazo: a house without bond says yes to lending (900)
+    Fixed forgive_yes;                 // perdon_si: x the trust of the house owed (902)
+    std::int32_t share_prestige = 2;        // prestigio_repartir (cause 12): it leaves the house at its line for 4 weeks
+    std::int32_t share_prestige_short = 1;  // prestigio_repartir_corto: it falls short
+    std::int32_t share_prestige_cap = 6;    // prestigio_repartir_tope: per season
+    std::int32_t trust_loan_unpaid = 2;     // confianza_encargo_no_vuelve: lost with the house that lent on your errand (trust cause 12)
+    std::int32_t trust_forgive = 1;         // confianza_perdon_pedido: won with the house forgiven (trust cause 13)
     Fixed yes_grade1;                  // si_grado1
     Fixed yes_grade2;                  // si_grado2
     Fixed yes_overdue;                 // si_con_deuda_vencida
@@ -531,12 +539,16 @@ struct HarvestForecast {
 namespace loan_value {
 // Causes of a loan (kLoan).
 inline constexpr std::uint8_t kAsked = 0;      // pedido
+inline constexpr std::uint8_t kOrdered = 1;    // encargo tuyo (900)
 inline constexpr std::uint8_t kSeed = 3;       // simiente (P1067)
 inline constexpr std::uint8_t kNoReturn = 5;   // sin devolver (P1074: a house that cannot work)
 // Reasons of a refusal (kLoanRefused).
 inline constexpr std::uint8_t kNoSpare = 0;    // no le sobra
 inline constexpr std::uint8_t kSaidNo = 1;     // dijo que no
 inline constexpr std::uint8_t kOverdueHere = 2;  // deuda vencida con esa casa
+inline constexpr std::uint8_t kErrandNo = 3;     // no a tu encargo de prestar (900)
+inline constexpr std::uint8_t kWontForgive = 4;  // no a tu encargo de perdonar (902)
+inline constexpr std::uint8_t kNothingAbove = 5; // 900: nada por encima de su lo justo (the sure «no»)
 // kRepaid flags: bit 0 in time, bit 1 all of it.
 inline constexpr std::uint8_t kInTime = 1;
 inline constexpr std::uint8_t kAll = 2;
@@ -961,6 +973,15 @@ private:
     // E2c-2: the weekly review of the help between houses of a castro
     // (food_lending.cpp): debts paid back, due and forgiven; then who asks
     // and who gives. Moves food between shares (the ledger does not change).
+    // E2d (food_orders.cpp): the orders 900 and 902; lo justo of a house as
+    // E1 counts it (one definition for the lending and the orders); grain and
+    // beans of the shares of `from`, in order, to the share of `to`; the
+    // trust of a house's head in you (the zones' yes_chance).
+    OrderResult economy_order(World& world, const Order& order);
+    std::int64_t just_kcal(const World& world, SettlementId sid, const HouseFood& house, std::int64_t today) const;
+    std::pair<std::int64_t, std::uint8_t> give_store(std::span<const PersonId> from, PersonId to, std::int64_t amount,
+                                                     std::uint8_t mask);
+    Fixed errand_trust(const World& world, std::span<const PersonId> members, std::int64_t today) const;
     void lend_week(World& world, CastroFood& castro, const std::vector<std::vector<PersonId>>& groups,
                    const std::vector<PersonId>& ids);
     // Hectares whose seed the harvest keeps for the next sowing (the default
@@ -1011,6 +1032,9 @@ private:
         std::int64_t day = 0;
     };
     std::vector<AskWait> waits_;
+    // E2d: the debts born of your errand 900 (their ids; state, at the end of
+    // section 4): when one falls due, the house that lent loses trust in you.
+    std::vector<std::uint32_t> ordered_;
     std::uint32_t next_debt_ = 1;
     LendingStats lending_stats_{};
     bool lending_ = true;              // not state: the criteria's switch (on since P1258, ADR 0079)

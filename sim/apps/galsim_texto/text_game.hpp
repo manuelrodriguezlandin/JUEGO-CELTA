@@ -191,6 +191,9 @@ private:
     std::string debt_event_line(const Event& e) const;
     std::string debt_kin_words(PersonId giver_head, PersonId taker_head) const;
     void show_debts(std::ostream& out) const;
+    // E2d-3: «prestar <casa que da> <casa que recibe> [semanas]» (900) and
+    // «perdonar <casa a la que se debe> <casa que debe>» (902).
+    void debt_command(std::string_view command, std::span<const std::string_view> words, std::ostream& out);
     // P1278: (last day of a month, line) for the small loans (< 10 kg) of the
     // same house to the same house after the first of that month.
     std::vector<std::pair<std::int64_t, std::string>> debt_month_lines(std::int64_t from, std::int64_t to) const;

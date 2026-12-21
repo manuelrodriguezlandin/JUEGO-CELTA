@@ -20,6 +20,7 @@
 #include "galsim/food.hpp"
 #include "galsim/kinship.hpp"
 #include "galsim/larder.hpp"
+#include "galsim/orders.hpp"
 #include "text_game.hpp"
 
 namespace galsim::text {
@@ -176,9 +177,16 @@ std::string TextGame::debt_event_line(const Event& e) const {
                        casa(e.object) + kin + " para la siembra.";
             }
             return capital(casa(e.subject)) + " presta " + amount + " de " + std::string(lent_what(cls, false)) + " a " +
-                   casa(e.object) + kin + ".";
+                   casa(e.object) + kin + (cause == loan_value::kOrdered ? ", porque se lo pediste." : ".");
         }
         case event_kind::kLoanRefused:
+            // E2d: the «no» to your errands ([→ IRIA]).
+            if (e.subject != 0 && loan_value::field(e.value, 0) == loan_value::kErrandNo && ours(e.subject)) {
+                return capital(casa(e.subject)) + " no quiere prestar a " + de_la(e.object) + ", aunque se lo pediste.";
+            }
+            if (e.subject != 0 && loan_value::field(e.value, 0) == loan_value::kWontForgive && ours(e.subject)) {
+                return capital(casa(e.subject)) + " no quiere perdonar lo que le debe " + de_la(e.object) + ".";
+            }
             // Only «nobody gave» (subject 0, once per streak; P1251): «no le sobra» and «dijo que no» alike.
             if (e.subject != 0 || !ours(e.object)) return {};
             return capital(casa(e.object)) + " pidió grano a sus parientes y nadie le dio.";
@@ -255,7 +263,9 @@ std::vector<std::pair<std::int64_t, std::string>> TextGame::debt_month_lines(std
         for (const auto& [key, count] : pairs) {
             if (count < 2) continue;
             // [→ IRIA] P1278.
-            const std::string times = count == 2 ? "otra vez" : std::to_string(count - 1) + " veces más";
+            static constexpr const char* kTimes[] = {"", "", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve"};
+            const std::int32_t more = count - 1;
+            const std::string times = more == 1 ? "otra vez" : (more < 10 ? std::string(kTimes[more]) : std::to_string(more)) + " veces más";
             out.emplace_back(day, "este mes, la casa de " + plain_name(house_head(key.first)) + " ha prestado algo de grano " + times +
                                       " a la casa de " + plain_name(house_head(key.second)) + ".");
         }
@@ -300,6 +310,94 @@ std::vector<std::string> TextGame::debt_card_lines(std::span<const PersonId> mem
                            : "Le debe " + house + " " + amount + " de " + std::string(lent_what(d.food_class, false)) + ", " + since + ".");
     }
     return out;
+}
+
+void TextGame::debt_command(std::string_view command, std::span<const std::string_view> words, std::ostream& out) {
+    if (vida()) {
+        out << "En «Una vida» no das encargos a las casas.\n";
+        return;
+    }
+    if (larder_ == nullptr || food_ == nullptr || larder_->castro(castro_) == nullptr) {
+        out << "Aún no se lleva la comida de las casas: avanza un día.\n";
+        return;
+    }
+    const bool lend = command == "prestar";
+    if (words.size() < 2 || words.size() > (lend ? 3U : 2U)) {
+        out << (lend ? "Escribe «prestar <casa que da> <casa que recibe> [semanas]».\n" : "Escribe «perdonar <casa a la que se debe> <casa que debe>».\n");
+        return;
+    }
+    const std::span<const LarderHouse> houses = larder_->houses(castro_);
+    const auto find = [&](std::string_view word) -> const LarderHouse* {
+        std::string wanted(word);
+        for (char& c : wanted) c = static_cast<char>(c >= 'A' && c <= 'Z' ? c - 'A' + 'a' : c);
+        for (const LarderHouse& h : houses) {
+            std::string name = larder_house_name(h);
+            for (char& c : name) c = static_cast<char>(c >= 'A' && c <= 'Z' ? c - 'A' + 'a' : c);
+            if (name == wanted) return &h;
+        }
+        for (const LarderHouse& h : houses) {
+            for (const PersonId id : h.members) {
+                if (std::to_string(id) == wanted) return &h;
+            }
+        }
+        return nullptr;
+    };
+    const LarderHouse* a = find(words[0]);
+    const LarderHouse* b = find(words[1]);
+    if (a == nullptr || b == nullptr) {
+        out << "No encuentro esa casa: escribe el nombre de quien la encabeza, como en «despensa».\n";
+        return;
+    }
+    if (a == b) {
+        out << "Tienen que ser dos casas distintas.\n";
+        return;
+    }
+    std::int64_t weeks = 4;
+    if (lend && words.size() == 3) {
+        const std::string w(words[2]);
+        weeks = w.size() == 1 && w[0] >= '1' && w[0] <= '8' ? w[0] - '0' : 0;
+        if (weeks == 0) {
+            out << "Las semanas, de 1 a 8.\n";
+            return;
+        }
+    }
+    const std::string name_a = larder_house_name(*a);
+    const std::string name_b = larder_house_name(*b);
+    if (lend && a->food <= a->food_just) {
+        // The sure «no» (§16.5): nothing above its lo justo.
+        out << "La casa de " << name_a << " no tiene nada por encima de lo justo: te dirá que no.\n";
+        return;
+    }
+    if (!lend) {
+        const auto meets = [](std::span<const PersonId> v, std::span<const PersonId> m) {
+            return std::any_of(v.begin(), v.end(), [&](PersonId q) { return std::find(m.begin(), m.end(), q) != m.end(); });
+        };
+        const bool owes = std::any_of(food_->debts().begin(), food_->debts().end(), [&](const Debt& d) {
+            return d.settlement == castro_ && meets(d.borrower, b->members) && meets(d.lender, a->members);
+        });
+        if (!owes) {
+            out << "La casa de " << name_b << " no le debe nada a la de " << name_a << ".\n";
+            return;
+        }
+    }
+    OrderRequest request;
+    request.kind = lend ? order_kind::kAskLend : order_kind::kAskForgive;
+    request.target = a->house;
+    request.params[0] = b->house;
+    request.params[1] = lend ? weeks : 0;
+    request.day = world_.days_elapsed() + 1;
+    if (world_.submit_order(request) == kNoOrder) {
+        out << "La cola no admite esa orden.\n";
+        return;
+    }
+    record_order(request);
+    if (lend) {
+        out << "Mañana se lo pides a la casa de " << name_a << ": que preste a la de " << name_b << " hasta " << weeks
+            << (weeks == 1 ? " semana" : " semanas") << " de comida. Puede decir que no.\n";
+    } else {
+        out << "Mañana se lo pides a la casa de " << name_a << ": que perdone lo que le debe la de " << name_b << ". Puede decir que no.\n";
+    }
+    (void)write_record(out);
 }
 
 // `deudas`: the debts alive in the castro, one a line, with who, how much, since

@@ -426,6 +426,9 @@ inline constexpr std::uint32_t kPromiseBroken = 9;
 inline constexpr std::uint32_t kPardon = 10;
 // The mountain (M1c, ADR 0075; recorded by the prestige system, object = settlement).
 inline constexpr std::uint32_t kFireOnYours = 11;  // the burn you ordered (720) escaped to the house's field or roof
+// The economy (E2d, ADR 0079; recorded by the prestige system, object = settlement).
+inline constexpr std::uint32_t kLoanUnpaid = 12;    // what you asked a house to lend (900) did not come back
+inline constexpr std::uint32_t kForgiveThanks = 13; // a house forgiven on your errand (902) thanks you
 }  // namespace trust_cause
 
 constexpr std::int64_t proposal_value(std::uint32_t kind, std::uint32_t outcome) noexcept {

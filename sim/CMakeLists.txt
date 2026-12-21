@@ -14,6 +14,7 @@ add_library(galsim_core STATIC
   src/farming.cpp
   src/food.cpp
   src/food_lending.cpp
+  src/food_orders.cpp
   src/livestock.cpp
   src/names.cpp
   src/needs.cpp
