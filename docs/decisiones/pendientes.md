@@ -24,13 +24,8 @@ _Clasificación del 15-12-2026 (Roi, con el criterio de 0020 §2):_
 
 ## Para rondas siguientes (solo rumbo, por prioridad)
 
-### 45 · Referencia del modo persona (0082) · sin enviar todavía
-- **Contexto:** en 0082 el director escribió «a nivel primera persona Stronghold Crusader». Hasta ahora la referencia del modo persona era *Kingdom Come: Deliverance II* (0052). *Stronghold Crusader* es un juego de castillos visto desde arriba.
-- **Opciones:**
-  - a) ★ Era *Kingdom Come: Deliverance II* para la persona: se sigue igual.
-  - b) *Stronghold Crusader* para la gestión y la construcción de defensas, y *Kingdom Come* para la persona.
-  - c) Otra cosa: que el director lo explique.
-- **Mientras tanto:** se sigue con la a.
+### 45 · respondida el 21-12 («era Kingdom Come Deliverance en primera persona»): ver [0082](0082-a-tope-calidad-profesional-y-unreal-rapido.md)
+
 ### 46–49 · Lo que acerca la demo y El común a las referencias (0082) · sin enviar todavía
 _Preparadas por Roi el 21-12 en [`diseno/referencias-distancias.md`](../diseno/referencias-distancias.md) §5, con el contexto, el coste a ojo y las posturas que se conocen (Antía, Xoán e Iria aún sin opinar en casi todas). Pueden ir con la 45 en la misma ronda (5 en total)._
 - **46 · Colocar cabañas y campos en la demo:** a) ★ elegir el sitio de cada cabaña nueva entre los que marca la ayuda y pintar campos y pastos (3–5 semanas); b) como está; c) trazado libre (2–3 meses).

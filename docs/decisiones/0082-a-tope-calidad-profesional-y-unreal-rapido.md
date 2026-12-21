@@ -10,7 +10,7 @@
 2. **Pasada de calidad.** Se busca y se arregla lo que no se ve profesional o falla, en el juego en texto y en lo preparado para Unreal. Uxía hace QA como jugadora con lista priorizada; Antía arregla.
 3. **Listón por referencia, cada una en lo suyo:**
    - gestión y lo militar: *Manor Lords*, como ya decía 0052;
-   - persona: el director escribió *Stronghold Crusader*. Hasta ahora la referencia del modo persona era *Kingdom Come: Deliverance II* (0052, 0023), y *Stronghold Crusader* es un juego de construcción de castillos visto desde arriba, no en primera persona. Mientras el director no lo aclare, se sigue con *Kingdom Come: Deliverance II* para la persona. Se le pregunta en el próximo informe (`pendientes.md`).
+   - persona: *Kingdom Come: Deliverance II*, como ya decía 0052. El director escribió primero «Stronghold Crusader» y lo corrigió esa misma noche: «ah perdon era kingdom come deliverance en primer persona si» (pregunta 45, respondida con la a).
    - Referencia no es copia (0052): se toman criterios, nunca arte, nombres ni recursos.
 4. **Roi** escribe un análisis de distancias frente a las referencias: qué tiene *Manor Lords* en gestión y guerra que El común aún no tiene, y qué es imprescindible para que se sienta profesional. Lo que cambie mecánicas se propone al director, nunca se aplica sin su visto bueno (CLAUDE.md, «autonomía»).
 5. **Aprender cómo quiere las cosas el director:**
