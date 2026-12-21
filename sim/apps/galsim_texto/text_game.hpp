@@ -231,8 +231,17 @@ private:
     // E2d (ADR 0079, §16.5): the report lines of the help and the debts
     // (events 90-94; empty: no line) and the command `deudas` (debts_text.cpp).
     std::string debt_event_line(const Event& e) const;
+    // The name of a house's head as the whole text says it (Iria, E2d-2): the
+    // name, and only when another head of the castro is named alike, «Aucalus,
+    // el de Clutamus» (the father, alive or dead), else the mother, else
+    // «el mayor» / «el más joven». `lower_match` compares a typed name.
+    std::string head_name(PersonId head) const;
+    bool head_name_matches(PersonId head, std::string_view typed) const;
     std::string debt_kin_words(PersonId giver_head, PersonId taker_head) const;
     void show_debts(std::ostream& out) const;
+    // E2d-3: «prestar <casa que da> <casa que recibe> [semanas]» (900) and
+    // «perdonar <casa a la que se debe> <casa que debe>» (902).
+    void debt_command(std::string_view command, std::span<const std::string_view> words, std::ostream& out);
     // P1278: (last day of a month, line) for the small loans (< 10 kg) of the
     // same house to the same house after the first of that month.
     std::vector<std::pair<std::int64_t, std::string>> debt_month_lines(std::int64_t from, std::int64_t to) const;

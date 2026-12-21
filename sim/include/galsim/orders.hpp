@@ -163,6 +163,18 @@ inline constexpr std::uint32_t kRevenge = 834;
 inline constexpr std::uint32_t kFirstConflict = 820;
 inline constexpr std::uint32_t kLastConflict = 839;
 
+// The economy (E2d, economia.md §16.7; 900-909): El común's errands and orders
+// (900-902) and Una vida's (903-906, not yet handled).
+inline constexpr std::uint32_t kAskLend = 900;      // target = house that gives; p0 = house that receives; p1 = weeks (1-8)
+inline constexpr std::uint32_t kOpenReserve = 901;  // p0 = house; p1 = weeks (1-8)
+inline constexpr std::uint32_t kAskForgive = 902;   // target = house owed; p0 = house that owes
+inline constexpr std::uint32_t kLifeAskLoan = 903;
+inline constexpr std::uint32_t kLifeRepay = 904;
+inline constexpr std::uint32_t kLifeLendAnswer = 905;
+inline constexpr std::uint32_t kLifeForgive = 906;
+constexpr bool is_economy(std::uint32_t kind) noexcept { return kind >= kAskLend && kind <= kLifeForgive; }
+constexpr bool is_economy_common(std::uint32_t kind) noexcept { return kind >= kAskLend && kind <= kAskForgive; }
+
 constexpr bool is_person(std::uint32_t kind) noexcept { return kind >= kFirstPerson && kind <= kLastPerson; }
 constexpr bool is_zone(std::uint32_t kind) noexcept {
     return kind == kZoneMark || kind == kZoneOffer || kind == kZonePeople || kind == kZoneRemove || kind == kErrand ||
@@ -179,7 +191,7 @@ constexpr bool is_dilemma(std::uint32_t kind) noexcept { return kind >= kFirstDi
 constexpr bool is_designed(std::uint32_t kind) noexcept {
     return kind == kMarker || is_proposal(kind) || is_dilemma(kind) || is_build(kind) || is_person(kind) ||
            is_zone(kind) || is_command(kind) || is_mountain(kind) || kind == kStance || kind == kRole || kind == kChase ||
-           kind == kEncounter;
+           kind == kEncounter || is_economy(kind);
 }
 
 // Kinds in [kTestFirst, kTestLast] are reserved for the automated tests.
@@ -208,6 +220,8 @@ inline constexpr std::uint32_t kNoSystemYet = 9;
 // Not in this way of playing: the organiser in "Una vida", or "Una vida"
 // orders in "El común" (ADR 0053).
 inline constexpr std::uint32_t kNotInMode = 10;
+// The two houses are not kin (P1281, ADR 0080: kin lend, the others trade).
+inline constexpr std::uint32_t kNoBond = 11;
 }  // namespace order_reason
 
 enum class OrderStatus : std::uint8_t { kPending = 0, kApplied = 1, kRejected = 2, kCancelled = 3 };

@@ -315,11 +315,13 @@ void PrestigeSystem::apply_today(World& world) {
         const std::uint32_t cause = event_kind::prestige_cause(e.value);
         c->prestige = clamp100(std::int64_t{c->prestige} - amount);
         if (cause < prestige_code::kCauses) c->account[cause] -= amount;
-        if (cause != prestige_code::kBurnEscaped) c->spent += amount;  // a loss, not a spending
+        if (cause != prestige_code::kBurnEscaped && amount > 0) c->spent += amount;  // a loss or a gain (E2d, 12), not a spending
         if (cause == prestige_code::kCommanded) ++c->commands;
         if (cause == prestige_code::kImposed) ++c->impositions;
         if (agenda_ == nullptr || assembly_ == nullptr) continue;
-        if (cause != prestige_code::kCommanded && cause != prestige_code::kImposed &&
+        const bool economy_trust = (cause == prestige_code::kLoanUnpaid || cause == prestige_code::kForgiveAsked) &&
+                                   e.object != kNobody && food_ != nullptr;
+        if (cause != prestige_code::kCommanded && cause != prestige_code::kImposed && !economy_trust &&
             !(cause == prestige_code::kBurnEscaped && e.object != kNobody && mountain_ != nullptr)) {
             continue;
         }
@@ -334,7 +336,16 @@ void PrestigeSystem::apply_today(World& world) {
             }
             return nullptr;
         };
-        if (cause == prestige_code::kBurnEscaped) {
+        if (economy_trust) {
+            // E2d: the house that lent on your errand and got nothing back (trust
+            // cause 12), or the house forgiven on your errand (13).
+            if (const AssemblyHouse* h = house_of(e.object)) {
+                const FoodParams& fp = food_->data().params;
+                const bool unpaid = cause == prestige_code::kLoanUnpaid;
+                change_house_trust(world, houses, h->house, h->head, h->base_trust, unpaid ? -fp.trust_loan_unpaid : fp.trust_forgive,
+                                   unpaid ? event_kind::trust_cause::kLoanUnpaid : event_kind::trust_cause::kForgiveThanks);
+            }
+        } else if (cause == prestige_code::kBurnEscaped) {
             // The house whose field or roof the fire reached (M1c).
             if (const AssemblyHouse* h = house_of(e.object)) {
                 change_house_trust(world, houses, h->house, h->head, h->base_trust, mountain_->data().params.trust_escape,

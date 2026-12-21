@@ -93,6 +93,16 @@ inline constexpr std::uint32_t kEmptyWords = 10;  // empty words, or siding with
 // prestige ran: the prestige applies it the next morning (and the trust of the
 // house hurt, the event's object, with trust_cause::kFireOnYours).
 inline constexpr std::uint32_t kBurnEscaped = 20;
+// The economy (E2d, modos-de-juego §4.10.2 bis; ADR 0079). 12: sharing to a
+// house in need on your errand (a gain: the event's amount is negative). 21
+// and 22 move only the trust of the house in the event's object (amount 0):
+// a loan you asked for that did not come back (trust cause 12) and a debt
+// forgiven on your errand (trust cause 13). Recorded by the food when it
+// applies the order (902, 900) or the debt falls due; the prestige applies
+// them the same day.
+inline constexpr std::uint32_t kShare = 12;
+inline constexpr std::uint32_t kLoanUnpaid = 21;
+inline constexpr std::uint32_t kForgiveAsked = 22;
 // Causes with a slot in the season's account (saved and hashed): it grows to
 // 11 when stage 5 of ADR 0063 records the new causes, with the account's save
 // section extended at the end.
