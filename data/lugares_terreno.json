@@ -3593,9 +3593,9 @@
    "tipo": "solar",
    "solar": "solar_01",
    "punto": [
-    -2.0,
-    -4.0,
-    242.1
+    -1.5,
+    -2.5,
+    242.3
    ],
    "diametro_dm": 60,
    "antes_dm": [
@@ -3607,12 +3607,12 @@
    "problemas_antes": [
     "casa de piedra"
    ],
-   "desnivel_m": 0.56,
+   "desnivel_m": 0.57,
    "certeza": "reconstruccion",
    "fuentes": [
     "ign_mdt05"
    ],
-   "nota": "Solar reconstruido (R3), colocado con P1274 (Roi, demo-unreal.md §14): a ≥ 1 m de las casas de piedra de hoy (planta.py), ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar, pendiente ≤ 15 %. En pantalla, Unreal los desordena y gira (tareas-pc §3.12)."
+   "nota": "Solar reconstruido (R3), colocado con P1274 (Roi, demo-unreal.md §14): a ≥ 1 m de las casas y muros de piedra de hoy (planta.py: casas, edificio y cuarto rectangulares, vestíbulo y muros), ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar, pendiente ≤ 15 %. En pantalla, Unreal los desordena y gira (tareas-pc §3.12)."
   },
   {
    "id": "solar_02",
@@ -3636,16 +3636,16 @@
    "fuentes": [
     "ign_mdt05"
    ],
-   "nota": "Solar reconstruido (R3), colocado con P1274 (Roi, demo-unreal.md §14): a ≥ 1 m de las casas de piedra de hoy (planta.py), ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar, pendiente ≤ 15 %. En pantalla, Unreal los desordena y gira (tareas-pc §3.12)."
+   "nota": "Solar reconstruido (R3), colocado con P1274 (Roi, demo-unreal.md §14): a ≥ 1 m de las casas y muros de piedra de hoy (planta.py: casas, edificio y cuarto rectangulares, vestíbulo y muros), ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar, pendiente ≤ 15 %. En pantalla, Unreal los desordena y gira (tareas-pc §3.12)."
   },
   {
    "id": "solar_03",
    "tipo": "solar",
    "solar": "solar_03",
    "punto": [
-    -10.0,
-    -4.5,
-    241.5
+    -12.5,
+    -2.5,
+    241.3
    ],
    "diametro_dm": 60,
    "antes_dm": [
@@ -3657,12 +3657,12 @@
    "problemas_antes": [
     "casa de piedra"
    ],
-   "desnivel_m": 0.7,
+   "desnivel_m": 0.81,
    "certeza": "reconstruccion",
    "fuentes": [
     "ign_mdt05"
    ],
-   "nota": "Solar reconstruido (R3), colocado con P1274 (Roi, demo-unreal.md §14): a ≥ 1 m de las casas de piedra de hoy (planta.py), ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar, pendiente ≤ 15 %. En pantalla, Unreal los desordena y gira (tareas-pc §3.12)."
+   "nota": "Solar reconstruido (R3), colocado con P1274 (Roi, demo-unreal.md §14): a ≥ 1 m de las casas y muros de piedra de hoy (planta.py: casas, edificio y cuarto rectangulares, vestíbulo y muros), ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar, pendiente ≤ 15 %. En pantalla, Unreal los desordena y gira (tareas-pc §3.12)."
   },
   {
    "id": "solar_04",
@@ -3686,7 +3686,7 @@
    "fuentes": [
     "ign_mdt05"
    ],
-   "nota": "Solar reconstruido (R3), colocado con P1274 (Roi, demo-unreal.md §14): a ≥ 1 m de las casas de piedra de hoy (planta.py), ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar, pendiente ≤ 15 %. En pantalla, Unreal los desordena y gira (tareas-pc §3.12)."
+   "nota": "Solar reconstruido (R3), colocado con P1274 (Roi, demo-unreal.md §14): a ≥ 1 m de las casas y muros de piedra de hoy (planta.py: casas, edificio y cuarto rectangulares, vestíbulo y muros), ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar, pendiente ≤ 15 %. En pantalla, Unreal los desordena y gira (tareas-pc §3.12)."
   },
   {
    "id": "solar_05",
@@ -3712,7 +3712,7 @@
    "fuentes": [
     "ign_mdt05"
    ],
-   "nota": "Solar reconstruido (R3), colocado con P1274 (Roi, demo-unreal.md §14): a ≥ 1 m de las casas de piedra de hoy (planta.py), ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar, pendiente ≤ 15 %. En pantalla, Unreal los desordena y gira (tareas-pc §3.12)."
+   "nota": "Solar reconstruido (R3), colocado con P1274 (Roi, demo-unreal.md §14): a ≥ 1 m de las casas y muros de piedra de hoy (planta.py: casas, edificio y cuarto rectangulares, vestíbulo y muros), ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar, pendiente ≤ 15 %. En pantalla, Unreal los desordena y gira (tareas-pc §3.12)."
   },
   {
    "id": "solar_06",
@@ -3736,16 +3736,16 @@
    "fuentes": [
     "ign_mdt05"
    ],
-   "nota": "Solar reconstruido (R3), colocado con P1274 (Roi, demo-unreal.md §14): a ≥ 1 m de las casas de piedra de hoy (planta.py), ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar, pendiente ≤ 15 %. En pantalla, Unreal los desordena y gira (tareas-pc §3.12)."
+   "nota": "Solar reconstruido (R3), colocado con P1274 (Roi, demo-unreal.md §14): a ≥ 1 m de las casas y muros de piedra de hoy (planta.py: casas, edificio y cuarto rectangulares, vestíbulo y muros), ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar, pendiente ≤ 15 %. En pantalla, Unreal los desordena y gira (tareas-pc §3.12)."
   },
   {
    "id": "solar_07",
    "tipo": "solar",
    "solar": "solar_07",
    "punto": [
-    0.0,
-    -15.0,
-    242.0
+    7.0,
+    -17.0,
+    242.5
    ],
    "diametro_dm": 60,
    "antes_dm": [
@@ -3753,14 +3753,16 @@
     -150,
     60
    ],
-   "estado": "igual",
-   "problemas_antes": [],
-   "desnivel_m": 0.44,
+   "estado": "movido",
+   "problemas_antes": [
+    "casa de piedra"
+   ],
+   "desnivel_m": 0.37,
    "certeza": "reconstruccion",
    "fuentes": [
     "ign_mdt05"
    ],
-   "nota": "Solar reconstruido (R3), colocado con P1274 (Roi, demo-unreal.md §14): a ≥ 1 m de las casas de piedra de hoy (planta.py), ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar, pendiente ≤ 15 %. En pantalla, Unreal los desordena y gira (tareas-pc §3.12)."
+   "nota": "Solar reconstruido (R3), colocado con P1274 (Roi, demo-unreal.md §14): a ≥ 1 m de las casas y muros de piedra de hoy (planta.py: casas, edificio y cuarto rectangulares, vestíbulo y muros), ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar, pendiente ≤ 15 %. En pantalla, Unreal los desordena y gira (tareas-pc §3.12)."
   },
   {
    "id": "solar_08",
@@ -3784,7 +3786,7 @@
    "fuentes": [
     "ign_mdt05"
    ],
-   "nota": "Solar reconstruido (R3), colocado con P1274 (Roi, demo-unreal.md §14): a ≥ 1 m de las casas de piedra de hoy (planta.py), ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar, pendiente ≤ 15 %. En pantalla, Unreal los desordena y gira (tareas-pc §3.12)."
+   "nota": "Solar reconstruido (R3), colocado con P1274 (Roi, demo-unreal.md §14): a ≥ 1 m de las casas y muros de piedra de hoy (planta.py: casas, edificio y cuarto rectangulares, vestíbulo y muros), ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar, pendiente ≤ 15 %. En pantalla, Unreal los desordena y gira (tareas-pc §3.12)."
   },
   {
    "id": "solar_09",
@@ -3810,7 +3812,7 @@
    "fuentes": [
     "ign_mdt05"
    ],
-   "nota": "Solar reconstruido (R3), colocado con P1274 (Roi, demo-unreal.md §14): a ≥ 1 m de las casas de piedra de hoy (planta.py), ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar, pendiente ≤ 15 %. En pantalla, Unreal los desordena y gira (tareas-pc §3.12)."
+   "nota": "Solar reconstruido (R3), colocado con P1274 (Roi, demo-unreal.md §14): a ≥ 1 m de las casas y muros de piedra de hoy (planta.py: casas, edificio y cuarto rectangulares, vestíbulo y muros), ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar, pendiente ≤ 15 %. En pantalla, Unreal los desordena y gira (tareas-pc §3.12)."
   },
   {
    "id": "solar_10",
@@ -3836,16 +3838,16 @@
    "fuentes": [
     "ign_mdt05"
    ],
-   "nota": "Solar reconstruido (R3), colocado con P1274 (Roi, demo-unreal.md §14): a ≥ 1 m de las casas de piedra de hoy (planta.py), ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar, pendiente ≤ 15 %. En pantalla, Unreal los desordena y gira (tareas-pc §3.12)."
+   "nota": "Solar reconstruido (R3), colocado con P1274 (Roi, demo-unreal.md §14): a ≥ 1 m de las casas y muros de piedra de hoy (planta.py: casas, edificio y cuarto rectangulares, vestíbulo y muros), ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar, pendiente ≤ 15 %. En pantalla, Unreal los desordena y gira (tareas-pc §3.12)."
   },
   {
    "id": "solar_11",
    "tipo": "solar",
    "solar": "solar_11",
    "punto": [
-    9.5,
-    -17.0,
-    242.6
+    14.0,
+    -20.0,
+    242.9
    ],
    "diametro_dm": 60,
    "antes_dm": [
@@ -3857,12 +3859,12 @@
    "problemas_antes": [
     "casa de piedra"
    ],
-   "desnivel_m": 0.35,
+   "desnivel_m": 0.3,
    "certeza": "reconstruccion",
    "fuentes": [
     "ign_mdt05"
    ],
-   "nota": "Solar reconstruido (R3), colocado con P1274 (Roi, demo-unreal.md §14): a ≥ 1 m de las casas de piedra de hoy (planta.py), ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar, pendiente ≤ 15 %. En pantalla, Unreal los desordena y gira (tareas-pc §3.12)."
+   "nota": "Solar reconstruido (R3), colocado con P1274 (Roi, demo-unreal.md §14): a ≥ 1 m de las casas y muros de piedra de hoy (planta.py: casas, edificio y cuarto rectangulares, vestíbulo y muros), ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar, pendiente ≤ 15 %. En pantalla, Unreal los desordena y gira (tareas-pc §3.12)."
   },
   {
    "id": "solar_12",
@@ -3886,16 +3888,16 @@
    "fuentes": [
     "ign_mdt05"
    ],
-   "nota": "Solar reconstruido (R3), colocado con P1274 (Roi, demo-unreal.md §14): a ≥ 1 m de las casas de piedra de hoy (planta.py), ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar, pendiente ≤ 15 %. En pantalla, Unreal los desordena y gira (tareas-pc §3.12)."
+   "nota": "Solar reconstruido (R3), colocado con P1274 (Roi, demo-unreal.md §14): a ≥ 1 m de las casas y muros de piedra de hoy (planta.py: casas, edificio y cuarto rectangulares, vestíbulo y muros), ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar, pendiente ≤ 15 %. En pantalla, Unreal los desordena y gira (tareas-pc §3.12)."
   },
   {
    "id": "solar_13",
    "tipo": "solar",
    "solar": "solar_13",
    "punto": [
-    -1.0,
-    -22.5,
-    242.0
+    -2.5,
+    -25.0,
+    241.8
    ],
    "diametro_dm": 60,
    "antes_dm": [
@@ -3908,12 +3910,12 @@
     "borde",
     "pendiente"
    ],
-   "desnivel_m": 0.62,
+   "desnivel_m": 0.82,
    "certeza": "reconstruccion",
    "fuentes": [
     "ign_mdt05"
    ],
-   "nota": "Solar reconstruido (R3), colocado con P1274 (Roi, demo-unreal.md §14): a ≥ 1 m de las casas de piedra de hoy (planta.py), ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar, pendiente ≤ 15 %. En pantalla, Unreal los desordena y gira (tareas-pc §3.12)."
+   "nota": "Solar reconstruido (R3), colocado con P1274 (Roi, demo-unreal.md §14): a ≥ 1 m de las casas y muros de piedra de hoy (planta.py: casas, edificio y cuarto rectangulares, vestíbulo y muros), ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar, pendiente ≤ 15 %. En pantalla, Unreal los desordena y gira (tareas-pc §3.12)."
   },
   {
    "id": "solar_14",
@@ -3940,7 +3942,7 @@
    "fuentes": [
     "ign_mdt05"
    ],
-   "nota": "Solar reconstruido (R3), colocado con P1274 (Roi, demo-unreal.md §14): a ≥ 1 m de las casas de piedra de hoy (planta.py), ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar, pendiente ≤ 15 %. En pantalla, Unreal los desordena y gira (tareas-pc §3.12)."
+   "nota": "Solar reconstruido (R3), colocado con P1274 (Roi, demo-unreal.md §14): a ≥ 1 m de las casas y muros de piedra de hoy (planta.py: casas, edificio y cuarto rectangulares, vestíbulo y muros), ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar, pendiente ≤ 15 %. En pantalla, Unreal los desordena y gira (tareas-pc §3.12)."
   },
   {
    "id": "solar_15",
@@ -3964,7 +3966,7 @@
    "fuentes": [
     "ign_mdt05"
    ],
-   "nota": "Solar reconstruido (R3), colocado con P1274 (Roi, demo-unreal.md §14): a ≥ 1 m de las casas de piedra de hoy (planta.py), ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar, pendiente ≤ 15 %. En pantalla, Unreal los desordena y gira (tareas-pc §3.12)."
+   "nota": "Solar reconstruido (R3), colocado con P1274 (Roi, demo-unreal.md §14): a ≥ 1 m de las casas y muros de piedra de hoy (planta.py: casas, edificio y cuarto rectangulares, vestíbulo y muros), ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar, pendiente ≤ 15 %. En pantalla, Unreal los desordena y gira (tareas-pc §3.12)."
   },
   {
    "id": "solar_16",
@@ -3988,16 +3990,16 @@
    "fuentes": [
     "ign_mdt05"
    ],
-   "nota": "Solar reconstruido (R3), colocado con P1274 (Roi, demo-unreal.md §14): a ≥ 1 m de las casas de piedra de hoy (planta.py), ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar, pendiente ≤ 15 %. En pantalla, Unreal los desordena y gira (tareas-pc §3.12)."
+   "nota": "Solar reconstruido (R3), colocado con P1274 (Roi, demo-unreal.md §14): a ≥ 1 m de las casas y muros de piedra de hoy (planta.py: casas, edificio y cuarto rectangulares, vestíbulo y muros), ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar, pendiente ≤ 15 %. En pantalla, Unreal los desordena y gira (tareas-pc §3.12)."
   },
   {
    "id": "solar_17",
    "tipo": "solar",
    "solar": "solar_17",
    "punto": [
-    2.0,
-    -29.5,
-    242.2
+    5.0,
+    -24.5,
+    242.6
    ],
    "diametro_dm": 60,
    "antes_dm": [
@@ -4010,12 +4012,12 @@
     "borde",
     "pendiente"
    ],
-   "desnivel_m": 0.84,
+   "desnivel_m": 0.52,
    "certeza": "reconstruccion",
    "fuentes": [
     "ign_mdt05"
    ],
-   "nota": "Solar reconstruido (R3), colocado con P1274 (Roi, demo-unreal.md §14): a ≥ 1 m de las casas de piedra de hoy (planta.py), ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar, pendiente ≤ 15 %. En pantalla, Unreal los desordena y gira (tareas-pc §3.12)."
+   "nota": "Solar reconstruido (R3), colocado con P1274 (Roi, demo-unreal.md §14): a ≥ 1 m de las casas y muros de piedra de hoy (planta.py: casas, edificio y cuarto rectangulares, vestíbulo y muros), ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar, pendiente ≤ 15 %. En pantalla, Unreal los desordena y gira (tareas-pc §3.12)."
   },
   {
    "id": "solar_18",
@@ -4042,7 +4044,7 @@
    "fuentes": [
     "ign_mdt05"
    ],
-   "nota": "Solar reconstruido (R3), colocado con P1274 (Roi, demo-unreal.md §14): a ≥ 1 m de las casas de piedra de hoy (planta.py), ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar, pendiente ≤ 15 %. En pantalla, Unreal los desordena y gira (tareas-pc §3.12)."
+   "nota": "Solar reconstruido (R3), colocado con P1274 (Roi, demo-unreal.md §14): a ≥ 1 m de las casas y muros de piedra de hoy (planta.py: casas, edificio y cuarto rectangulares, vestíbulo y muros), ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar, pendiente ≤ 15 %. En pantalla, Unreal los desordena y gira (tareas-pc §3.12)."
   },
   {
    "id": "solar_19",
@@ -4066,7 +4068,7 @@
    "fuentes": [
     "ign_mdt05"
    ],
-   "nota": "Solar reconstruido (R3), colocado con P1274 (Roi, demo-unreal.md §14): a ≥ 1 m de las casas de piedra de hoy (planta.py), ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar, pendiente ≤ 15 %. En pantalla, Unreal los desordena y gira (tareas-pc §3.12)."
+   "nota": "Solar reconstruido (R3), colocado con P1274 (Roi, demo-unreal.md §14): a ≥ 1 m de las casas y muros de piedra de hoy (planta.py: casas, edificio y cuarto rectangulares, vestíbulo y muros), ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar, pendiente ≤ 15 %. En pantalla, Unreal los desordena y gira (tareas-pc §3.12)."
   },
   {
    "id": "solar_20",
@@ -4090,16 +4092,16 @@
    "fuentes": [
     "ign_mdt05"
    ],
-   "nota": "Solar reconstruido (R3), colocado con P1274 (Roi, demo-unreal.md §14): a ≥ 1 m de las casas de piedra de hoy (planta.py), ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar, pendiente ≤ 15 %. En pantalla, Unreal los desordena y gira (tareas-pc §3.12)."
+   "nota": "Solar reconstruido (R3), colocado con P1274 (Roi, demo-unreal.md §14): a ≥ 1 m de las casas y muros de piedra de hoy (planta.py: casas, edificio y cuarto rectangulares, vestíbulo y muros), ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar, pendiente ≤ 15 %. En pantalla, Unreal los desordena y gira (tareas-pc §3.12)."
   },
   {
    "id": "solar_21",
    "tipo": "solar",
    "solar": "solar_21",
    "punto": [
-    8.0,
-    -24.5,
-    242.8
+    4.5,
+    -32.0,
+    242.3
    ],
    "diametro_dm": 60,
    "antes_dm": [
@@ -4112,12 +4114,12 @@
     "borde",
     "pendiente"
    ],
-   "desnivel_m": 0.43,
+   "desnivel_m": 0.88,
    "certeza": "reconstruccion",
    "fuentes": [
     "ign_mdt05"
    ],
-   "nota": "Solar reconstruido (R3), colocado con P1274 (Roi, demo-unreal.md §14): a ≥ 1 m de las casas de piedra de hoy (planta.py), ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar, pendiente ≤ 15 %. En pantalla, Unreal los desordena y gira (tareas-pc §3.12)."
+   "nota": "Solar reconstruido (R3), colocado con P1274 (Roi, demo-unreal.md §14): a ≥ 1 m de las casas y muros de piedra de hoy (planta.py: casas, edificio y cuarto rectangulares, vestíbulo y muros), ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar, pendiente ≤ 15 %. En pantalla, Unreal los desordena y gira (tareas-pc §3.12)."
   },
   {
    "id": "solar_22",
@@ -4144,7 +4146,7 @@
    "fuentes": [
     "ign_mdt05"
    ],
-   "nota": "Solar reconstruido (R3), colocado con P1274 (Roi, demo-unreal.md §14): a ≥ 1 m de las casas de piedra de hoy (planta.py), ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar, pendiente ≤ 15 %. En pantalla, Unreal los desordena y gira (tareas-pc §3.12)."
+   "nota": "Solar reconstruido (R3), colocado con P1274 (Roi, demo-unreal.md §14): a ≥ 1 m de las casas y muros de piedra de hoy (planta.py: casas, edificio y cuarto rectangulares, vestíbulo y muros), ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar, pendiente ≤ 15 %. En pantalla, Unreal los desordena y gira (tareas-pc §3.12)."
   },
   {
    "id": "solar_23",
@@ -4170,7 +4172,7 @@
    "fuentes": [
     "ign_mdt05"
    ],
-   "nota": "Solar reconstruido (R3), colocado con P1274 (Roi, demo-unreal.md §14): a ≥ 1 m de las casas de piedra de hoy (planta.py), ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar, pendiente ≤ 15 %. En pantalla, Unreal los desordena y gira (tareas-pc §3.12)."
+   "nota": "Solar reconstruido (R3), colocado con P1274 (Roi, demo-unreal.md §14): a ≥ 1 m de las casas y muros de piedra de hoy (planta.py: casas, edificio y cuarto rectangulares, vestíbulo y muros), ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar, pendiente ≤ 15 %. En pantalla, Unreal los desordena y gira (tareas-pc §3.12)."
   },
   {
    "id": "solar_24",
@@ -4196,16 +4198,16 @@
    "fuentes": [
     "ign_mdt05"
    ],
-   "nota": "Solar reconstruido (R3), colocado con P1274 (Roi, demo-unreal.md §14): a ≥ 1 m de las casas de piedra de hoy (planta.py), ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar, pendiente ≤ 15 %. En pantalla, Unreal los desordena y gira (tareas-pc §3.12)."
+   "nota": "Solar reconstruido (R3), colocado con P1274 (Roi, demo-unreal.md §14): a ≥ 1 m de las casas y muros de piedra de hoy (planta.py: casas, edificio y cuarto rectangulares, vestíbulo y muros), ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar, pendiente ≤ 15 %. En pantalla, Unreal los desordena y gira (tareas-pc §3.12)."
   },
   {
    "id": "solar_25",
    "tipo": "solar",
    "solar": "solar_25",
    "punto": [
-    8.0,
-    -34.0,
-    242.6
+    11.5,
+    -28.5,
+    243.1
    ],
    "diametro_dm": 60,
    "antes_dm": [
@@ -4218,12 +4220,12 @@
     "borde",
     "pendiente"
    ],
-   "desnivel_m": 0.82,
+   "desnivel_m": 0.25,
    "certeza": "reconstruccion",
    "fuentes": [
     "ign_mdt05"
    ],
-   "nota": "Solar reconstruido (R3), colocado con P1274 (Roi, demo-unreal.md §14): a ≥ 1 m de las casas de piedra de hoy (planta.py), ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar, pendiente ≤ 15 %. En pantalla, Unreal los desordena y gira (tareas-pc §3.12)."
+   "nota": "Solar reconstruido (R3), colocado con P1274 (Roi, demo-unreal.md §14): a ≥ 1 m de las casas y muros de piedra de hoy (planta.py: casas, edificio y cuarto rectangulares, vestíbulo y muros), ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar, pendiente ≤ 15 %. En pantalla, Unreal los desordena y gira (tareas-pc §3.12)."
   },
   {
    "id": "solar_26",
@@ -4242,6 +4244,7 @@
    ],
    "estado": "movido",
    "problemas_antes": [
+    "casa de piedra",
     "borde",
     "pendiente"
    ],
@@ -4250,16 +4253,16 @@
    "fuentes": [
     "ign_mdt05"
    ],
-   "nota": "Solar reconstruido (R3), colocado con P1274 (Roi, demo-unreal.md §14): a ≥ 1 m de las casas de piedra de hoy (planta.py), ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar, pendiente ≤ 15 %. En pantalla, Unreal los desordena y gira (tareas-pc §3.12)."
+   "nota": "Solar reconstruido (R3), colocado con P1274 (Roi, demo-unreal.md §14): a ≥ 1 m de las casas y muros de piedra de hoy (planta.py: casas, edificio y cuarto rectangulares, vestíbulo y muros), ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar, pendiente ≤ 15 %. En pantalla, Unreal los desordena y gira (tareas-pc §3.12)."
   },
   {
    "id": "solar_27",
    "tipo": "solar",
    "solar": "solar_27",
    "punto": [
-    16.5,
-    -22.0,
-    243.1
+    22.0,
+    -29.0,
+    242.8
    ],
    "diametro_dm": 60,
    "antes_dm": [
@@ -4271,12 +4274,12 @@
    "problemas_antes": [
     "borde"
    ],
-   "desnivel_m": 0.19,
+   "desnivel_m": 0.39,
    "certeza": "reconstruccion",
    "fuentes": [
     "ign_mdt05"
    ],
-   "nota": "Solar reconstruido (R3), colocado con P1274 (Roi, demo-unreal.md §14): a ≥ 1 m de las casas de piedra de hoy (planta.py), ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar, pendiente ≤ 15 %. En pantalla, Unreal los desordena y gira (tareas-pc §3.12)."
+   "nota": "Solar reconstruido (R3), colocado con P1274 (Roi, demo-unreal.md §14): a ≥ 1 m de las casas y muros de piedra de hoy (planta.py: casas, edificio y cuarto rectangulares, vestíbulo y muros), ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar, pendiente ≤ 15 %. En pantalla, Unreal los desordena y gira (tareas-pc §3.12)."
   },
   {
    "id": "solar_28",
@@ -4303,7 +4306,7 @@
    "fuentes": [
     "ign_mdt05"
    ],
-   "nota": "Solar reconstruido (R3), colocado con P1274 (Roi, demo-unreal.md §14): a ≥ 1 m de las casas de piedra de hoy (planta.py), ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar, pendiente ≤ 15 %. En pantalla, Unreal los desordena y gira (tareas-pc §3.12)."
+   "nota": "Solar reconstruido (R3), colocado con P1274 (Roi, demo-unreal.md §14): a ≥ 1 m de las casas y muros de piedra de hoy (planta.py: casas, edificio y cuarto rectangulares, vestíbulo y muros), ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar, pendiente ≤ 15 %. En pantalla, Unreal los desordena y gira (tareas-pc §3.12)."
   },
   {
    "id": "parcela_alto_001",

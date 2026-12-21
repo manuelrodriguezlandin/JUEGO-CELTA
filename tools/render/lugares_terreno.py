@@ -90,9 +90,47 @@ MAX_SLOPE = 0.15        # rise across the circle / its diameter
 CONSTRUCTION = os.path.join(ROOT, "data", "construccion.json")
 
 
+def stone_outlines():
+    """Today's stone structures other than the round houses (planta.py): the rectangular building and
+    room, the vestibule wall, the low walls and the uncertain walls, as points every 0.25 m and the
+    two rectangles as polygons (a solar may not sit inside one)."""
+    def loc(p):
+        return np.array(T.geo.ortho_px_to_local(*p))
+    pts, polys = [], []
+
+    def line(ps, closed):
+        P = [loc(q) for q in ps] + ([loc(ps[0])] if closed else [])
+        for a, b in zip(P[:-1], P[1:]):
+            for t in np.linspace(0, 1, max(2, int(np.linalg.norm(b - a) / 0.25))):
+                pts.append(a + (b - a) * t)
+    for rect in (T.planta.RECT_BUILDING, T.planta.RECT_ROOM):
+        line(rect, True)
+        polys.append(np.array([loc(q) for q in rect]))
+    for wall in T.planta.LOW_WALLS + T.planta.UNCERTAIN_WALLS:
+        line(wall, False)
+    at = T.planta.ATRIUM
+    c = loc(at["centre"])
+    for d in np.linspace(at["from_deg"], at["to_deg"], 200):
+        pts.append(c + np.array([at["rx_m"] * math.cos(math.radians(d)), at["ry_m"] * math.sin(math.radians(d))]))
+    return np.array(pts), polys
+
+
+STONE_PTS, STONE_POLYS = stone_outlines()
+
+
+def stone_gap(x, y):
+    """Distance (m) from points to today's stone structures other than the round houses (negative inside)."""
+    x, y = np.atleast_1d(x), np.atleast_1d(y)
+    d = np.min(np.hypot(x[:, None] - STONE_PTS[None, :, 0], y[:, None] - STONE_PTS[None, :, 1]), axis=1)
+    for poly in STONE_POLYS:
+        d = np.where(T.point_in_poly(x, y, poly), -d, d)
+    return d
+
+
 def solar_problems(grid, ring, houses, x, y, r, others):
     out = []
-    if min(math.hypot(x - hx, y - hy) - d / 2 - r for (hx, hy), d in houses) < GAP_HOUSE_M:
+    if min(math.hypot(x - hx, y - hy) - d / 2 - r for (hx, hy), d in houses) < GAP_HOUSE_M \
+            or float(stone_gap(x, y)[0]) - r < GAP_HOUSE_M:
         out.append("casa de piedra")
     if -float(T.ra.signed_distance(np.array([x]), np.array([y]), ring)[0]) - r < GAP_EDGE_M:
         out.append("borde")
@@ -119,7 +157,7 @@ def place_solars(grid, ring, houses, min_d_dm):
     cx, cy = cx[inside], cy[inside]
     # what does not depend on the other solars, once per candidate point
     edge = -T.ra.signed_distance(cx, cy, ring)
-    house = np.min([np.hypot(cx - hx, cy - hy) - d / 2 for (hx, hy), d in houses], axis=0)
+    house = np.minimum(np.min([np.hypot(cx - hx, cy - hy) - d / 2 for (hx, hy), d in houses], axis=0), stone_gap(cx, cy))
     slope_cache = {}
 
     def slope_ok(r):
@@ -560,7 +598,7 @@ def build(move=False):
                          "desnivel_m": round(max(zs) - min(zs), 2),
                          "certeza": "reconstruccion", "fuentes": ["ign_mdt05"],
                          "nota": "Solar reconstruido (R3), colocado con P1274 (Roi, demo-unreal.md §14): a ≥ 1 m de las casas "
-                                 "de piedra de hoy (planta.py), ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar, "
+                                 "y muros de piedra de hoy (planta.py: casas, edificio y cuarto rectangulares, vestíbulo y muros), ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar, "
                                  "pendiente ≤ 15 %. En pantalla, Unreal los desordena y gira (tareas-pc §3.12)."})
     plot_recs = []
     for i, (mask, ha, state) in enumerate(sorted(plots, key=lambda p: -p[1])):
@@ -655,10 +693,10 @@ def draw(grid, ring, regions, site_out, paths, sol_recs, houses, plots=()):
     dr.ellipse([a[0] - 6, a[1] - 6, a[0] + 6, a[1] + 6], outline=(0, 0, 0), width=2)
     tag("Alto do Castro (fuera)", a[0], a[1] + 8)
     # inset: the croa with the solars before (crossed) and after P1274, and today's stone houses (grey), R3
-    box = 440
+    box = 560
     ins = Image.new("RGB", (box, box), (246, 242, 230))
     di = ImageDraw.Draw(ins)
-    sc = box / 108.0
+    sc = box / 104.0
 
     def pi(x, y):
         return (box / 2 + (x - 1.0) * sc, box / 2 - (y - 1.0) * sc + 10)
@@ -667,6 +705,11 @@ def draw(grid, ring, regions, site_out, paths, sol_recs, houses, plots=()):
         r = d / 2 * sc
         q = pi(hx, hy)
         di.ellipse([q[0] - r, q[1] - r, q[0] + r, q[1] + r], fill=(190, 190, 190), outline=(120, 120, 120))
+    for poly in STONE_POLYS:
+        di.polygon([pi(a, b) for a, b in poly], fill=(190, 190, 190), outline=(120, 120, 120))
+    for a, b in STONE_PTS:
+        q = pi(a, b)
+        di.ellipse([q[0] - 1.5, q[1] - 1.5, q[0] + 1.5, q[1] + 1.5], fill=(130, 130, 130))
     for st in sol_recs:
         if st["estado"] == "igual":
             continue
@@ -684,11 +727,11 @@ def draw(grid, ring, regions, site_out, paths, sol_recs, houses, plots=()):
         q = pi(st["x"], st["y"])
         r = st["d"] / 20.0 * sc
         colr = {"igual": (30, 110, 40), "movido": (40, 70, 190), "movido y menor": (210, 130, 20)}[st["estado"]]
-        di.ellipse([q[0] - r, q[1] - r, q[0] + r, q[1] + r], outline=colr, width=2)
+        di.ellipse([q[0] - r, q[1] - r, q[0] + r, q[1] + r], outline=colr, width=1)
         di.text((q[0] - 6, q[1] - 7), st["id"][-2:], fill=colr, font=small)
     di.text((6, 4), "solares de P319 (P1274): verde, igual; azul, movido;", fill=(20, 20, 20), font=small)
     di.text((6, 20), "naranja, movido y menor; tachado, donde estaba", fill=(20, 20, 20), font=small)
-    di.text((6, box - 18), "gris: casas de piedra de hoy (planta.py)", fill=(20, 20, 20), font=small)
+    di.text((6, box - 18), "gris: casas y muros de piedra de hoy (planta.py); a 1 m o más", fill=(20, 20, 20), font=small)
     im = im.convert("RGB")
     im.paste(ins, (10, H - box - 10))
     ImageDraw.Draw(im).rectangle([10, H - box - 10, 10 + box, H - 10], outline=(30, 30, 30), width=2)

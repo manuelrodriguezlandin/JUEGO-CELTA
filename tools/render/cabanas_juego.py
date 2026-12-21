@@ -822,22 +822,39 @@ def log_pile(lod, rng):
     return m
 
 
+def heather_sheaf(m, centre, axis, lod, rng, length=1.0, radius=0.09):
+    """A sheaf of heather (haz de brezo): many fine stems, bound near the butt, the tops fanning out."""
+    axis = axis / np.linalg.norm(axis)
+    a, b = frame_of(axis)
+    butt = centre - axis * length * 0.5
+    for _ in range((34, 12)[lod]):
+        ang = rng.uniform(0, 2 * math.pi)
+        rr = radius * math.sqrt(rng.uniform(0, 1))
+        side = a * math.cos(ang) + b * math.sin(ang)
+        L = length * rng.uniform(0.8, 1.1)
+        p0 = butt + side * rr * 0.6 + axis * rng.uniform(-0.03, 0.03)
+        p1 = butt + side * rr * 0.9 + axis * L * 0.45
+        p2 = butt + side * (rr * 2.2 + rng.uniform(0, 0.08)) + axis * L + rng.normal(0, 0.03, 3)
+        tube(m, [p0, p1, p2], [0.007, 0.006, 0.003], 3, "cubierta", col=(0.25, 0.0, rng.uniform(0.2, 0.8)), caps=False)
+    band = butt + axis * length * 0.18
+    tube(m, [band - axis * 0.025, band + axis * 0.025], radius * 0.7, 6, "varas", col=(0.25, 0.0, 0.5), caps=False)
+
+
 def heather_heap(lod, rng):
-    """Montón de brezo: bound sheaves of heather cut on the hill for the roof, heaped by the hut."""
+    """Montón de brezo: sheaves of heather cut on the hill for the roof, stacked by the hut. Fine stems, not
+    logs: at LOD2 a low lumpy mound carries the colour."""
     m = Mesh()
-    lump_cap(m, 1.2, 0.35, (4, 2, 2)[lod], (20, 10, 8)[lod], "cubierta", rng, lambda t: (0.4 - 0.2 * t, 0.0, 0.5),
-             noise=0.2)
-    n = (14, 7, 0)[lod]
+    lump_cap(m, 1.0, 0.18 if lod < 2 else 0.35, (4, 2, 2)[lod], (20, 10, 8)[lod], "cubierta", rng,
+             lambda t: (0.5 - 0.2 * t, 0.0, 0.5), noise=0.25)
+    n = (16, 8, 0)[lod]
     for k in range(n):
+        layer = 0 if k < n * 0.6 else 1
         a = rng.uniform(0, 2 * math.pi)
-        r = rng.uniform(0.1, 0.9)
-        z = 0.35 * max(0.0, 1 - (r / 1.2) ** 2) + 0.08
-        d = np.array([math.cos(a + 1.3), math.sin(a + 1.3), rng.normal(0, 0.15)])
-        c = np.array([r * math.cos(a), r * math.sin(a), z])
-        L = rng.uniform(0.8, 1.1)
-        tube(m, [c - d * L / 2, c - d * L * 0.1, c + d * L / 2], [0.09, 0.07, 0.16], (8, 5)[lod], "cubierta",
-             col=(0.3, 0.0, rng.uniform(0.3, 0.7)))
-        tube(m, [c - d * L * 0.12, c - d * L * 0.08], 0.075, 5, "varas", col=(0.3, 0.0, 0.5), caps=False)
+        r = rng.uniform(0.0, 0.75) * (1.0 if layer == 0 else 0.6)
+        heading = rng.normal(0.0, 0.5) + (math.pi if k % 2 else 0.0)   # butts outwards, both ways
+        d = np.array([math.cos(heading), math.sin(heading), rng.normal(0.08, 0.08)])
+        c = np.array([r * math.cos(a), r * math.sin(a), 0.12 + layer * 0.14])
+        heather_sheaf(m, c, d, lod, rng, length=rng.uniform(0.85, 1.1))
     return m
 
 
@@ -900,7 +917,7 @@ def catalogue():
         piece("SM_Pila_Troncos", log_pile, "monton",
               "Troncos de roble para postes, de largo y grueso desiguales, con corteza y las puntas a hacha, apilados sobre dos durmientes.", ["cortar_postes"], None),
         piece("SM_Monton_Brezo", heather_heap, "monton",
-              "Haces de brezo cortados para la cubierta.", ["recoger_cubierta"], None),
+              "Haces de brezo de tallo fino, atados por la base, cortados en el monte para la cubierta.", ["recoger_cubierta"], None),
     ]
     return out
 
