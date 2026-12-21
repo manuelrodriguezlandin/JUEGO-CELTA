@@ -140,6 +140,7 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
     std::vector<std::int64_t> cb4b_days;  // P1238: days from the event to the day she hears of it
     std::vector<TalkTemplate> templates_seen;  // the templates (the same data every seed)
     std::int64_t talks = 0, topic_talks = 0, days = 0, unexpected = 0, requests = 0, kept = 0, closed = 0;
+    std::int64_t ch3_complaint = 0;  // P1261: the same complaint (topic 7) from the same person within 10 days
     std::int64_t ch3_matter = 0, ct9 = 0, ct14 = 0, weeks = 0, topics_week_sum = 0;
     std::vector<std::int64_t> same_topic_week;
     // P967: the top topic's share of every year of play (with > 50 chats), and its weather.
@@ -236,7 +237,8 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
         std::map<std::uint32_t, std::int64_t> cb4_open;                               // CB4: disputes of other houses (id -> day)
         std::map<std::uint32_t, std::int64_t> cb4_heard;  // id -> the day she first heard of it (CB4b)
         std::map<std::uint32_t, std::int64_t> mine_open, mine_heard;  // P1255: the disputes of her house
-        std::map<std::tuple<std::uint64_t, int, int>, std::pair<std::int64_t, PersonId>> fact_phrase;  // CT9b: (key, tmpl, text) -> (day, who)
+        std::map<std::tuple<std::uint64_t, int, int>, std::pair<std::int64_t, PersonId>> fact_phrase;
+        std::map<std::pair<PersonId, std::uint64_t>, std::int64_t> complaint_day;  // P1261  // CT9b: (key, tmpl, text) -> (day, who)
         std::map<std::tuple<std::int64_t, std::uint64_t, std::uint64_t>, std::uint32_t> cb4_of67;  // (day, offended, pointed) -> id
         std::size_t needs_index = w.system_count();
         for (std::size_t i = 0; i < w.system_count(); ++i) {
@@ -543,6 +545,13 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
                 const auto it = phrase_day.find(pk);
                 if (it != phrase_day.end() && it->second > today - 10) ++ct9;
                 phrase_day[pk] = today;
+                // P1261: the same complaint from the same person within dias_misma_frase (10) days.
+                if (l.topic == talk_topic::kGrievance && !l.fact.with_you) {
+                    const auto ck = std::make_pair(l.who, l.fact.key);
+                    const auto at = complaint_day.find(ck);
+                    if (at != complaint_day.end() && at->second > today - talk.params.same_phrase_days) ++ch3_complaint;
+                    complaint_day[ck] = today;
+                }
                 // CT9b (P1244): the same phrase of the same fact by another person within 14 days.
                 {
                     const auto fk = std::make_tuple(l.fact.key, static_cast<int>(l.tmpl), static_cast<int>(l.text));
@@ -991,7 +1000,7 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
     const double ch2_p90 = year_tops.empty() ? 0.0 : year_tops[(year_tops.size() * 9 + 9) / 10 - 1].share;
     const YearTop worst = year_tops.empty() ? YearTop{0.0, 0, 0, 0, false, false} : year_tops.back();
     const bool ch2_ok = ch2 >= 2.7 && ch2_p90 <= 0.45 && worst.share <= 0.58;  // P1160 (final)
-    const bool ch3_ok = ch3_matter == 0 && p95 <= 3;
+    const bool ch3_ok = ch3_matter == 0 && ch3_complaint == 0 && p95 <= 3;
     const bool ch4_ok = ch4 >= 1.7 && ch4 <= 4;  // P1160, P1218 (final)
     const bool ct7_ok = ct7a >= 0.2 && ct7a <= 1 && ct7b >= 90;
     const bool ct15_ok = ct15 <= 1 && company_cuts == 0;
@@ -1002,8 +1011,8 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
                 ch2, 100 * ch2_p90, 100 * worst.share, worst.topic, worst.seed, static_cast<long long>(worst.year),
                 worst.harvest_rain ? "con lluvia en la siega" : "sin lluvia en la siega", worst.storm ? "con temporal" : "sin temporal",
                 year_tops.size(), ch2_ok ? "CUMPLE" : "NO CUMPLE");
-    std::printf("CH3 mismo tema y asunto en 7 días %lld (0); mismo tema en 7 días, p95 %lld (<= 3) %s\n",
-                static_cast<long long>(ch3_matter), static_cast<long long>(p95), ch3_ok ? "CUMPLE" : "NO CUMPLE");
+    std::printf("CH3 mismo tema y asunto en 7 días %lld (0); la misma queja de la misma persona en 10 días %lld (0, P1261); mismo tema en 7 días, p95 %lld (<= 3) %s\n",
+                static_cast<long long>(ch3_matter), static_cast<long long>(ch3_complaint), static_cast<long long>(p95), ch3_ok ? "CUMPLE" : "NO CUMPLE");
     std::printf("CH4 inesperadas cada 7 días %.3f (1,7-4, P1160 y P1218; con el tema 10) %s\n", ch4, ch4_ok ? "CUMPLE" : "NO CUMPLE");
     std::printf("CT7 peticiones nuevas y «ayuda» al día %.2f (0,2-1; ayuda %.2f); compromisos cumplidos %.0f %% de %lld (>= 90) %s\n", ct7a,
                 days > 0 ? static_cast<double>(helps) / static_cast<double>(days) : 0.0, ct7b, static_cast<long long>(closed),
@@ -1190,7 +1199,7 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
                                      "deslinde", "juramento", "ruptura", "arreglo_herencia", "apartada_con_ninos", "herencia_castro"}) {
         const bool rare = c == "deslinde" || c == "juramento" || c == "ruptura" || c == "arreglo_herencia" || c == "apartada_con_ninos" ||
                           c == "herencia_castro" || c == "herido_pariente";
-        if (c == "herencia_castro") continue;  // P1256: by the hooks
+        if (c == "herencia_castro" || c == "arreglo_herencia") continue;  // P1256, P1264: rare, by the hooks
         if ((m2b_long || !rare) && cb1_cond[talk_condition_code(c)] == 0) cb1_missing.emplace_back(c);
     }
     const double cb4 = pct(cb4_known, cb4_all);
@@ -1198,7 +1207,7 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
     const std::int64_t cb3_sum = cb3[0] + cb3[1] + cb3[2] + cb3[3] + cb3[4];
     std::string missing_words;
     for (const std::string& m : cb1_missing) missing_words += " " + m;
-    std::printf("CB1 plantillas y textos de M2b que no salen%s: %zu%s %s\n", m2b_long ? " (con las raras, --m2b-largo; 10f, 10i y herencia_castro, por la prueba de ganchos)" : " (sin las raras: 1l, 8g, 10e, 10f, 10i y los textos raros)",
+    std::printf("CB1 plantillas y textos de M2b que no salen%s: %zu%s %s\n", m2b_long ? " (con las raras, --m2b-largo; 10f, 10i, herencia_castro y arreglo_herencia, por la prueba de ganchos)" : " (sin las raras: 1l, 8g, 10e, 10f, 10i y los textos raros)",
                 cb1_missing.size(), missing_words.c_str(), cb1_missing.empty() ? "CUMPLE" : "NO CUMPLE");
     std::printf("CB2 «primera_vez» sobre un hecho que la noche ya contó %lld (0) %s\n", static_cast<long long>(cb2), cb2 == 0 ? "CUMPLE" : "NO CUMPLE");
     std::printf("CB3 quien no debe hablar: 7h-7l de tu persona %lld, 10e/10f/10i por su casa %lld, 8g antes del 8.º día o por la casa del muerto o la que recibe %lld,"
@@ -1217,7 +1226,7 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
                 quantile(1, 2), quantile(1, 4), quantile(3, 4),
                 static_cast<long long>(std::count(cb4b_days.begin(), cb4b_days.end(), 0)), cb4b_days.size());
     std::sort(cb4b_mine.begin(), cb4b_mine.end());
-    std::printf("CB4b de tu casa: mediana %lld de %zu (cerca de 1, sin juzgar)\n",
+    std::printf("CB4b de tu casa: mediana %lld de %zu (<= 2, sin juzgar, P1262)\n",
                 cb4b_mine.empty() ? 0LL : static_cast<long long>(cb4b_mine[(cb4b_mine.size() - 1) / 2]), cb4b_mine.size());
     const bool cb5_ok = cb5_pct >= 2 && cb5_pct <= 8;
     std::printf("CB5 quejas de dentro y pleitos (7 de un 67, 10 y 2g) entre las charlas con tema: %.1f %% (2-8) %s\n", cb5_pct, cb5_ok ? "CUMPLE" : "NO CUMPLE");
@@ -1226,6 +1235,9 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
     std::printf("CB7 charlas del tema 10 por caso (P1242): A cerrado %lld, B con los de fuera %lld, C habla una parte %lld, D tu casa es parte %lld, E el resto %lld (sin juzgar)\n",
                 static_cast<long long>(cb7[1]), static_cast<long long>(cb7[2]), static_cast<long long>(cb7[3]), static_cast<long long>(cb7[4]),
                 static_cast<long long>(cb7[5]));
+    if (m2b_long && cb7[dispute_case::kParty] == 0) {
+        std::printf("AVISO CB7: el caso C (habla una de las partes) no sale en %d x %d (P1263): forzarlo con la prueba de ganchos\n", seeds, years);
+    }
     std::printf("CT9b la misma frase del mismo hecho por otra persona en %d días %lld (0) %s\n", ct9b_days,
                 static_cast<long long>(ct9b), ct9b == 0 ? "CUMPLE" : "NO CUMPLE");
     std::printf("CB2c «primera_vez» de 7h-7l sobre lo de tu casa %lld (0) %s\n", static_cast<long long>(cb2c), cb2c == 0 ? "CUMPLE" : "NO CUMPLE");

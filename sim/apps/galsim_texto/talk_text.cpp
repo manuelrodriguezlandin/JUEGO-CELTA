@@ -717,13 +717,13 @@ std::string TextGame::talk_reply(const LifeSystem::TalkLine& line, std::size_t a
         const TalkRhythm& r = talk.rhythm;
         const std::uint8_t c = life->dispute_case(w, line);
         const bool settled = talk.templates[line.tmpl].id == "pleito_arreglado";
-        if (c == dispute_case::kClosed && settled && r.closed_how_replies.size() == 4) {
+        if (c == dispute_case::kClosed && settled && r.closed_how_replies.size() == 3) {
             const std::uint8_t out = conflict_value::outcome_of(line.fact.value);
             const auto cause = static_cast<std::uint8_t>((static_cast<std::uint64_t>(line.fact.value) >> 32) & 0xFF);
+            // P1265 (Iria): compensation, agreement, or what is not known (a boundary, what another settled).
             const std::size_t how = out == conflict_code::kCompensation && cause != conflict_code::kCauseBorders ? 0
                                     : out == conflict_code::kAgreement                                         ? 1
-                                    : out == conflict_code::kOath                                              ? 2
-                                                                                                               : 3;
+                                                                                                               : 2;
             return talk_fill(line, r.closed_how_replies[how]);
         }
         if (c == dispute_case::kYourHouse && r.your_side_replies.size() == 3) {
