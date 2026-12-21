@@ -470,6 +470,11 @@ powershell -ExecutionPolicy Bypass -File tools\unreal\cabanas.ps1
 - que `set_lod_from_static_mesh` no exista en esta versión (la línea lo dice; entonces se importan los LOD a mano o se prueba el grupo de LOD del FBX);
 - que el editor genere los UV de luz encima de `UV_Avance` (tiene que crearlos en el canal 2).
 
+**Para Antía en Unreal (Iria y Roi, 20-12):**
+- Los solares de P319 ya no son la rejilla de 4 × 7 en los datos (P1274: 18 movidos, ninguno quitado), pero en pantalla conviene además **desordenar un poco y girar** cada cabaña (la puerta, hacia donde caiga, nunca todas iguales), sin salirse de su círculo.
+- Las lindes de las parcelas de Alto do Castro (`data/lugares_terreno.json`, tipo `parcela`) son **taludes bajos de tierra con hierba** (0,3–0,8 m, en el lado de abajo), nunca bancales de muro: una pieza propia o un retoque del relieve, cuando se pongan.
+- La puerta de una cabaña da a +X en la malla.
+
 **Siguiente (Xoán y Antía):** cambiar los `MI_<slot>` por materiales de biblioteca (Megascans o Poly Haven: barro, madera, brezo; licencia en `licencias.md`) y sacar capturas automáticas de cada pieza en tres luces (`demo-unreal.md` §4.6, 2).
 
 ## 4. ⏳ Leer fuentes que la nube no puede abrir (para una sesión de Claude Code en el PC)

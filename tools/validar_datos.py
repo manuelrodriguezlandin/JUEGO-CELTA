@@ -3331,7 +3331,7 @@ def check_terrain_places(rel, records: list, errors: list[str]) -> None:
         if not (_point(box, 4) and box[0] < box[2] and box[1] < box[3]):
             errors.append(f"{rel}: 'recorte_m' del marco debe ser [x0, y0, x1, y1] con x0 < x1 e y0 < y1")
             box = None
-    seen = {"lugar": set(), "sitio": set(), "solar": set(), "camino": set()}
+    seen = {"lugar": set(), "sitio": set(), "solar": set(), "camino": set(), "parcela": set()}
     for i, rec in enumerate(records):
         if not isinstance(rec, dict):
             continue
@@ -3340,7 +3340,7 @@ def check_terrain_places(rel, records: list, errors: list[str]) -> None:
         if kind == "marco":
             continue
         if kind not in seen:
-            errors.append(f"{where}: 'tipo' debe ser marco, lugar, sitio, solar o camino")
+            errors.append(f"{where}: 'tipo' debe ser marco, lugar, sitio, solar, parcela o camino")
             continue
         if kind == "lugar":
             place = rec.get("lugar")
@@ -3376,12 +3376,21 @@ def check_terrain_places(rel, records: list, errors: list[str]) -> None:
                     errors.append(f"{where}: cada hueco debe ser un polígono de 3 puntos [x, y] o más")
             if not is_number(rec.get("minutos_relieve")) or rec["minutos_relieve"] <= 0:
                 errors.append(f"{where}: 'minutos_relieve' debe ser un número mayor que 0")
+            if not _point(rec.get("punto_trabajo")) or not is_number(rec.get("minutos_trabajo")):
+                errors.append(f"{where}: faltan 'punto_trabajo' [x, y, z] y 'minutos_trabajo' (P1272)")
         elif kind == "solar":
             if rec.get("solar") not in solars or rec.get("id") != rec.get("solar"):
                 errors.append(f"{where}: 'solar' no es un solar de construccion.json o no es el id")
             seen["solar"].add(rec.get("solar"))
             if not _point(rec.get("punto")):
                 errors.append(f"{where}: 'punto' debe ser [x, y, z]")
+        elif kind == "parcela":
+            if rec.get("estado") not in ("campo", "barbecho"):
+                errors.append(f"{where}: 'estado' debe ser campo o barbecho")
+            if not _polygon(rec.get("area")):
+                errors.append(f"{where}: 'area' debe ser un polígono de 3 puntos [x, y] o más")
+            if not (is_number(rec.get("hectareas")) and 0.1 <= rec["hectareas"] <= 0.6):
+                errors.append(f"{where}: 'hectareas' debe ir de 0,1 a 0,6 (parcelas de 0,1-0,5 ha, Iria)")
         elif kind == "camino":
             to = rec.get("hasta")
             if rec.get("desde") != "croa" or (to not in zone_sites and to != "alto_do_castro"):
@@ -3400,8 +3409,8 @@ def check_terrain_places(rel, records: list, errors: list[str]) -> None:
             errors.append(f"{rel}: falta el {name} {missing!r}")
 
 
-GROUND_INPUTS = ("pendiente", "altura", "humedad", "distancia_agua", "distancia_camino", "distancia_croa", "distancia_alto",
-                 "sitio", "cobertura", "borde_bosque", "ruido", "ruido_fino")
+GROUND_INPUTS = ("pendiente", "altura", "humedad", "distancia_agua", "distancia_camino", "distancia_croa", "parcela_alto",
+                 "borde_campo", "sitio", "cobertura", "borde_bosque", "ruido", "ruido_fino")
 GROUND_LAYERS_REQUIRED = ("hierba", "tierra_pisada", "barro", "roca", "brezal")   # demo-unreal.md 3, U1 criterion 2
 # The 12 species of the visual bible 3.1 (Iria, demo-unreal.md 12.5), by genus: U1 criterion 3 asks for 8.
 BIBLE_GENERA = ("Quercus", "Ulex", "Cytisus", "Erica", "Calluna", "Pteridium", "Alnus", "Corylus", "Fraxinus", "Salix",
@@ -3424,7 +3433,7 @@ def _ground_conditions(where, rules, covers, sites, errors, nested=True):
                 if k in cond and not is_number(cond[k]):
                     errors.append(f"{where}: '{k}' debe ser un número")
             if "en" in cond:
-                known = {"sitio": sites, "cobertura": covers}.get(cond["entrada"])
+                known = {"sitio": sites, "cobertura": covers, "parcela_alto": {"campo", "barbecho"}}.get(cond["entrada"])
                 if known is None or not isinstance(cond["en"], list) or not set(cond["en"]) <= known:
                     errors.append(f"{where}: 'en' solo vale para sitio o cobertura y con valores que existan: {cond['en']!r}")
 
@@ -3476,6 +3485,8 @@ def check_ground_vegetation(rel, records: list, errors: list[str]) -> None:
                 errors.append(f"{where}: {sci} está en la lista prohibida (biblia visual §3.1 y §6)")
             if genus in BIBLE_GENERA:
                 bible.add(genus)
+            if "sin_verificar" in rec and not isinstance(rec["sin_verificar"], bool):
+                errors.append(f"{where}: 'sin_verificar' debe ser true o false")
             alt = rec.get("altura_m")
             if not (isinstance(alt, list) and len(alt) == 2 and all(is_number(a) for a in alt) and 0 < alt[0] <= alt[1]):
                 errors.append(f"{where}: 'altura_m' debe ser [mínimo, máximo] en metros")

@@ -49,9 +49,15 @@
    "certeza": "equilibrio"
   },
   {
-   "id": "distancia_alto",
+   "id": "parcela_alto",
    "tipo": "entrada",
-   "que": "Distancia (m) al centro de Alto do Castro (178, -818; heightmap_castrolandin.py), la madre, habitada desde hace siglos",
+   "que": "Estado de la parcela de Alto do Castro (registros 'parcela' de data/lugares_terreno.json) que contiene la celda: campo, barbecho o vacío",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "borde_campo",
+   "tipo": "entrada",
+   "que": "Distancia (m) a la cobertura 'campo' desde fuera (0 dentro): los setos van a lo largo de los campos",
    "certeza": "equilibrio"
   },
   {
@@ -78,7 +84,7 @@
    "que": "Ruido de valor 0-1, celda de 80 m (mosaico del paisaje)",
    "certeza": "equilibrio",
    "celda_m": 80.0,
-   "semilla": 17
+   "semilla": 18
   },
   {
    "id": "ruido_fino",
@@ -86,7 +92,7 @@
    "que": "Ruido de valor 0-1, celda de 20 m (manchas)",
    "certeza": "equilibrio",
    "celda_m": 20.0,
-   "semilla": 18
+   "semilla": 19
   },
   {
    "id": "agua",
@@ -154,32 +160,14 @@
     ],
     [
      {
-      "entrada": "distancia_alto",
-      "min": 60.0
-     },
-     {
-      "entrada": "distancia_alto",
-      "max": 700.0
-     },
-     {
-      "entrada": "pendiente",
-      "max": 0.2
-     },
-     {
-      "entrada": "altura",
-      "max": 268.0
-     },
-     {
-      "entrada": "ruido",
-      "min": 0.25
-     },
-     {
-      "entrada": "ruido_fino",
-      "min": 0.45
+      "entrada": "parcela_alto",
+      "en": [
+       "campo"
+      ]
      }
     ]
    ],
-   "que": "Los campos de zonas.json en su sitio (lugares_terreno.json; Unreal enseña labrado solo lo que el núcleo tenga abierto, el monte M1) y los de Alto do Castro, la madre: parcelas bajo el castro hacia el valle (Cobas y Parcero 2006: 81, terrazas de cultivo y paisaje abierto en el polen)",
+   "que": "Los campos de zonas.json en su sitio (lugares_terreno.json; Unreal enseña labrado solo lo que el núcleo tenga abierto, el monte M1) y las parcelas en cultivo de Alto do Castro, la madre: al O y al S del castro, siguiendo las curvas, con lindes de talud bajo de tierra y nunca muro (Cobas y Parcero 2006: 12 y 81, terrazas sin fechar al O)",
    "color_previa": [
     200,
     160,
@@ -339,32 +327,18 @@
   {
    "id": "barbecho",
    "tipo": "cobertura",
-   "prioridad": 25,
+   "prioridad": 65,
    "reglas": [
     [
      {
-      "entrada": "distancia_alto",
-      "min": 60.0
-     },
-     {
-      "entrada": "distancia_alto",
-      "max": 700.0
-     },
-     {
-      "entrada": "pendiente",
-      "max": 0.2
-     },
-     {
-      "entrada": "altura",
-      "max": 268.0
-     },
-     {
-      "entrada": "ruido",
-      "min": 0.25
+      "entrada": "parcela_alto",
+      "en": [
+       "barbecho"
+      ]
      }
     ]
    ],
-   "que": "Barbecho y pasto entre los campos de Alto do Castro: tierra que descansa, con hierba y matas bajas (paisaje abierto del polen, Cobas y Parcero 2006: 81)",
+   "que": "Parcelas de Alto do Castro que descansan: hierba, matas bajas y algún tojo; tanta superficie como el campo (paisaje abierto del polen, Cobas y Parcero 2006: 81)",
    "color_previa": [
     175,
     190,
@@ -387,7 +361,7 @@
     [
      {
       "entrada": "humedad",
-      "min": 8.0
+      "min": 7.5
      },
      {
       "entrada": "pendiente",
@@ -886,13 +860,14 @@
      ]
     }
    ],
-   "nota": "Galería continua junto al agua (biblia §3.1)",
+   "nota": "[SIN VERIFICAR] Galería continua junto al agua (biblia §3.1): se da por cierta, pero el estudio no ha leído aún la fuente del aliso en el Gallo en el Hierro",
    "color_previa": [
     60,
     150,
     140
    ],
-   "certeza": "reconstruccion",
+   "certeza": "consenso",
+   "sin_verificar": true,
    "fuentes": [
     "izco_brezales_2006",
     "martin_seijo_2008",
@@ -1380,6 +1355,296 @@
    "documento": "docs/historia/paleoambiente.md"
   },
   {
+   "id": "abedul",
+   "tipo": "especie",
+   "nombre": "Abedul",
+   "cientifico": "Betula pubescens",
+   "forma": "arbol",
+   "altura_m": [
+    6,
+    15
+   ],
+   "reglas": [
+    {
+     "coberturas": [
+      "brezal"
+     ],
+     "pies_ha": 25,
+     "condiciones": [
+      {
+       "entrada": "altura",
+       "min": 320.0
+      },
+      {
+       "entrada": "ruido",
+       "min": 0.45
+      }
+     ]
+    },
+    {
+     "coberturas": [
+      "bosque"
+     ],
+     "pies_ha": 40,
+     "condiciones": [
+      {
+       "entrada": "altura",
+       "min": 330.0
+      }
+     ]
+    },
+    {
+     "coberturas": [
+      "brezal"
+     ],
+     "pies_ha": 8,
+     "condiciones": [
+      {
+       "entrada": "borde_bosque",
+       "max": 40.0
+      },
+      {
+       "entrada": "ruido_fino",
+       "min": 0.6
+      }
+     ]
+    }
+   ],
+   "nota": "En las alturas pobres y en el monte que vuelve: asoma sobre el matorral cerca del bosque (paleoambiente.md §2.5; biblia §3.1)",
+   "color_previa": [
+    200,
+    210,
+    190
+   ],
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "izco_brezales_2006",
+    "martin_seijo_2008",
+    "martin_seijo_2015",
+    "cobas_parcero_2006"
+   ],
+   "documento": "docs/historia/paleoambiente.md"
+  },
+  {
+   "id": "espino",
+   "tipo": "especie",
+   "nombre": "Espino albar",
+   "cientifico": "Crataegus monogyna",
+   "forma": "arbusto",
+   "altura_m": [
+    2,
+    6
+   ],
+   "reglas": [
+    {
+     "coberturas": [
+      "brezal",
+      "prado",
+      "barbecho",
+      "claro"
+     ],
+     "pies_ha": 120,
+     "condiciones": [
+      {
+       "entrada": "borde_campo",
+       "max": 5.0
+      }
+     ]
+    },
+    {
+     "coberturas": [
+      "brezal",
+      "prado",
+      "barbecho",
+      "claro"
+     ],
+     "pies_ha": 40,
+     "condiciones": [
+      {
+       "entrada": "distancia_camino",
+       "max": 4.0
+      },
+      {
+       "entrada": "distancia_croa",
+       "max": 600.0
+      }
+     ]
+    }
+   ],
+   "nota": "[SIN VERIFICAR] Setos a lo largo de los campos y los caminos (biblia §3.1: carbón de Maloideae, sin la especie)",
+   "color_previa": [
+    230,
+    230,
+    210
+   ],
+   "certeza": "consenso",
+   "sin_verificar": true,
+   "fuentes": [
+    "izco_brezales_2006",
+    "martin_seijo_2008",
+    "martin_seijo_2015",
+    "cobas_parcero_2006"
+   ],
+   "documento": "docs/historia/paleoambiente.md"
+  },
+  {
+   "id": "serbal",
+   "tipo": "especie",
+   "nombre": "Serbal",
+   "cientifico": "Sorbus aucuparia",
+   "forma": "arbol",
+   "altura_m": [
+    4,
+    10
+   ],
+   "reglas": [
+    {
+     "coberturas": [
+      "brezal",
+      "prado",
+      "barbecho",
+      "claro"
+     ],
+     "pies_ha": 15,
+     "condiciones": [
+      {
+       "entrada": "borde_campo",
+       "max": 5.0
+      }
+     ]
+    },
+    {
+     "coberturas": [
+      "bosque"
+     ],
+     "pies_ha": 5,
+     "condiciones": [
+      {
+       "entrada": "altura",
+       "min": 300.0
+      }
+     ]
+    }
+   ],
+   "nota": "[SIN VERIFICAR] En los setos y en el bosque de las alturas (biblia §3.1: carbón de Maloideae)",
+   "color_previa": [
+    210,
+    90,
+    50
+   ],
+   "certeza": "consenso",
+   "sin_verificar": true,
+   "fuentes": [
+    "izco_brezales_2006",
+    "martin_seijo_2008",
+    "martin_seijo_2015",
+    "cobas_parcero_2006"
+   ],
+   "documento": "docs/historia/paleoambiente.md"
+  },
+  {
+   "id": "manzano",
+   "tipo": "especie",
+   "nombre": "Manzano silvestre",
+   "cientifico": "Malus sylvestris",
+   "forma": "arbol",
+   "altura_m": [
+    4,
+    9
+   ],
+   "reglas": [
+    {
+     "coberturas": [
+      "brezal",
+      "prado",
+      "barbecho",
+      "claro"
+     ],
+     "pies_ha": 15,
+     "condiciones": [
+      {
+       "entrada": "borde_campo",
+       "max": 5.0
+      }
+     ]
+    },
+    {
+     "coberturas": [
+      "bosque"
+     ],
+     "pies_ha": 3,
+     "condiciones": [
+      {
+       "entrada": "borde_bosque",
+       "max": 0.0
+      },
+      {
+       "entrada": "ruido_fino",
+       "min": 0.8
+      }
+     ]
+    }
+   ],
+   "nota": "[SIN VERIFICAR] Setos y bordes del bosque (biblia §3.1: carbón de Maloideae)",
+   "color_previa": [
+    230,
+    160,
+    160
+   ],
+   "certeza": "consenso",
+   "sin_verificar": true,
+   "fuentes": [
+    "izco_brezales_2006",
+    "martin_seijo_2008",
+    "martin_seijo_2015",
+    "cobas_parcero_2006"
+   ],
+   "documento": "docs/historia/paleoambiente.md"
+  },
+  {
+   "id": "peral",
+   "tipo": "especie",
+   "nombre": "Peral silvestre",
+   "cientifico": "Pyrus cordata",
+   "forma": "arbol",
+   "altura_m": [
+    4,
+    10
+   ],
+   "reglas": [
+    {
+     "coberturas": [
+      "brezal",
+      "prado",
+      "barbecho",
+      "claro"
+     ],
+     "pies_ha": 15,
+     "condiciones": [
+      {
+       "entrada": "borde_campo",
+       "max": 5.0
+      }
+     ]
+    }
+   ],
+   "nota": "[SIN VERIFICAR] Setos (biblia §3.1: carbón de Maloideae); el peral silvestre atlántico es P. cordata",
+   "color_previa": [
+    200,
+    200,
+    140
+   ],
+   "certeza": "consenso",
+   "sin_verificar": true,
+   "fuentes": [
+    "izco_brezales_2006",
+    "martin_seijo_2008",
+    "martin_seijo_2015",
+    "cobas_parcero_2006"
+   ],
+   "documento": "docs/historia/paleoambiente.md"
+  },
+  {
    "id": "hierba",
    "tipo": "especie",
    "nombre": "Hierba de pasto",
@@ -1401,7 +1666,7 @@
      "coberturas": [
       "barbecho"
      ],
-     "cubierta": 0.8,
+     "cubierta": 0.75,
      "condiciones": []
     },
     {

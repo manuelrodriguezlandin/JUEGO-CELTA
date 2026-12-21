@@ -28,10 +28,19 @@ ROOT = T.ROOT
 OUT_JSON = os.path.join(ROOT, "data", "lugares_terreno.json")
 OUT_IMG = os.path.join(ROOT, "docs", "capturas", "render", "lugares-terreno.jpg")
 STEP = 8.0
+WORK_FACTOR = 1.2       # P1272: a work point no further than 1.2 x the core's minutes
+WORK_RULES = {
+    "P1271": "P1271: el camino real es más corto que el del núcleo; anda a paso normal y el resto del tiempo prepara "
+             "en el sitio (cargar, afilar, atar haces), nunca quieta esperando",
+    "P1272": "P1272: el punto de trabajo es el del área más cercano a su centro que queda a 1,2 veces los minutos del "
+             "núcleo como mucho",
+    "P1272 sin punto": "P1272: ningún punto del área queda a 1,2 veces los minutos del núcleo; anda a paso ligero "
+                       "hasta 1,3 veces y el tramo del medio se acorta fuera de cámara",
+}
 WALK_FACTOR = 1.15      # paths are not straight lines on the grid; nobody walks at Tobler's best
 
 DOC = "docs/historia/castros/vecinos-de-castrolandin.md"
-SRC = ["ign_mdt05", "ign_base_hidrografia", "ayan_coord_2002"]
+SRC = ["ign_mdt05", "ign_base_hidrografia"]
 
 # Site -> (seed x, y in local metres, rule for the allowed cells, colour, why). Seeds and rules read
 # vecinos-de-castrolandin.md 2.1 ("Donde lo pongo") against the relief: see the "regla" of each record.
@@ -66,6 +75,117 @@ FAR_SITES = {
                 "Paso hacia el E/NE en la sierra: el punto más bajo de la cresta entre los rumbos 40 y 100, a 1,5-3 km"),
 }
 FAR_POINT_ALTO = (178.0, -818.0)        # Alto do Castro (data/yacimientos.json via heightmap_castrolandin.py)
+
+
+# P319 as it was before P1274 (data/construccion.json until 20-12-2026): id, x_dm, y_dm, diametro_max_dm.
+ORIGINAL_P319 = [("solar_%02d" % (i + 1), x, y, 60) for i, (x, y) in enumerate(
+    [(0, -50), (0, 50), (-100, -50), (-100, 50), (100, -50), (100, 50), (0, -150), (0, 150), (-100, -150), (-100, 150),
+     (100, -150), (100, 150), (-200, -50), (-200, 50), (200, -50), (200, 50), (-200, -150), (-200, 150), (200, -150),
+     (200, 150), (-300, -50), (-300, 50), (300, -50), (300, 50), (-300, -150), (-300, 150), (300, -150), (300, 150)])]
+# P1274 (Roi, demo-unreal.md 14)
+GAP_HOUSE_M = 1.0       # from today's stone houses (R3)
+GAP_EDGE_M = 3.0        # from the inner edge of the croa
+GAP_SOLAR_M = 1.5       # between solars
+MAX_SLOPE = 0.15        # rise across the circle / its diameter
+CONSTRUCTION = os.path.join(ROOT, "data", "construccion.json")
+
+
+def solar_problems(grid, ring, houses, x, y, r, others):
+    out = []
+    if min(math.hypot(x - hx, y - hy) - d / 2 - r for (hx, hy), d in houses) < GAP_HOUSE_M:
+        out.append("casa de piedra")
+    if -float(T.ra.signed_distance(np.array([x]), np.array([y]), ring)[0]) - r < GAP_EDGE_M:
+        out.append("borde")
+    zs = [grid.z(x + r * math.cos(a), y + r * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 16, endpoint=False)]
+    if (max(zs + [grid.z(x, y)]) - min(zs + [grid.z(x, y)])) / (2 * r) > MAX_SLOPE:
+        out.append("pendiente")
+    if any(math.hypot(x - ox, y - oy) - r - orr < GAP_SOLAR_M for ox, oy, orr in others):
+        out.append("otro solar")
+    return out
+
+
+def place_solars(grid, ring, houses, min_d_dm):
+    """P1274: the solars that break a rule move, in list order (P1275), to the nearest free point (0.5 m
+    steps) that keeps them all; if none, with a smaller diameter down to the smallest hut; else removed."""
+    start = [dict(id=i, x=x / 10.0, y=y / 10.0, d=d, antes=(x / 10.0, y / 10.0, d)) for i, x, y, d in ORIGINAL_P319]
+    for s in start:
+        others = [(o["x"], o["y"], o["d"] / 20.0) for o in start if o is not s]
+        s["problemas"] = solar_problems(grid, ring, houses, s["x"], s["y"], s["d"] / 20.0, others)
+    placed = [s for s in start if not s["problemas"]]
+    xs = np.arange(-35.0, 35.01, 0.5)
+    ys = np.arange(-50.0, 50.01, 0.5)
+    cx, cy = np.meshgrid(xs, ys)
+    inside = T.point_in_poly(cx, cy, ring)
+    cx, cy = cx[inside], cy[inside]
+    # what does not depend on the other solars, once per candidate point
+    edge = -T.ra.signed_distance(cx, cy, ring)
+    house = np.min([np.hypot(cx - hx, cy - hy) - d / 2 for (hx, hy), d in houses], axis=0)
+    slope_cache = {}
+
+    def slope_ok(r):
+        if r not in slope_cache:
+            ang = np.linspace(0, 2 * math.pi, 16, endpoint=False)
+            zs = np.array([[grid.z(x + r * math.cos(t), y + r * math.sin(t)) for t in ang] + [grid.z(x, y)]
+                           for x, y in zip(cx, cy)])
+            slope_cache[r] = (zs.max(axis=1) - zs.min(axis=1)) / (2 * r) <= MAX_SLOPE
+        return slope_cache[r]
+    out = []
+    for s in start:
+        if not s["problemas"]:
+            s.update(estado="igual")
+            out.append(s)
+            continue
+        done = False
+        for d in range(s["d"], min_d_dm - 1, -5):
+            r = d / 20.0
+            ok = (edge - r >= GAP_EDGE_M) & (house - r >= GAP_HOUSE_M) & slope_ok(r)
+            for o in placed:
+                ok &= np.hypot(cx - o["x"], cy - o["y"]) - r - o["d"] / 20.0 >= GAP_SOLAR_M
+            if ok.any():
+                dist = np.where(ok, np.hypot(cx - s["antes"][0], cy - s["antes"][1]), np.inf)
+                k = int(np.argmin(dist))
+                s.update(x=float(cx[k]), y=float(cy[k]), d=d, estado="movido" if d == s["d"] else "movido y menor")
+                done = True
+                break
+        if not done:
+            s.update(estado="quitado")
+        else:
+            placed.append(s)
+        out.append(s)
+    return out
+
+
+def write_construction(solars):
+    """Patch the solar records of construccion.json in place (the rest of the file is left byte for byte)."""
+    import re
+    text = open(CONSTRUCTION, encoding="utf-8").read()
+    for s in solars:
+        head = '"id": "%s",' % s["id"]
+        i = text.index(head)
+        a = text.rindex("{", 0, i)
+        b = text.index("}", i) + 1
+        block = text[a:b]
+        if s["estado"] == "quitado":
+            # drop the block and the comma that joined it to the list
+            if text[b:b + 1] == ",":
+                text = text[:a] + text[b + 1:].lstrip("\n").lstrip()
+            else:
+                text = text[:text.rindex(",", 0, a)] + text[b:]
+            continue
+        block = re.sub(r'"x_dm": -?\d+', '"x_dm": %d' % round(s["x"] * 10), block)
+        block = re.sub(r'"y_dm": -?\d+', '"y_dm": %d' % round(s["y"] * 10), block)
+        block = re.sub(r'"diametro_max_dm": \d+', '"diametro_max_dm": %d' % s["d"], block)
+        note = ("Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia "
+                "el norte). Solar reconstruido (R3): ")
+        if s["estado"] == "igual":
+            note += "cumple P1274 donde estaba."
+        else:
+            note += ("movido por P1274 (era x %d, y %d dm: %s) al punto libre más cercano a ≥ 1 m de las casas de piedra de "
+                     "hoy, ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar y pendiente ≤ 15 %% (tools/render/lugares_terreno.py "
+                     "--mover-solares)." % (round(s["antes"][0] * 10), round(s["antes"][1] * 10), ", ".join(s["problemas"])))
+        block = re.sub(r'"nota": "[^"]*"', '"nota": "%s"' % note, block)
+        text = text[:a] + block + text[b:]
+    open(CONSTRUCTION, "w", encoding="utf-8").write(text)
 
 
 def rules(grid, ring, river_d, north_stream_d):
@@ -130,6 +250,98 @@ def north_stream(grid):
     return grid.river & (grid.y > 20) & (grid.y < 260) & (grid.x > -200)
 
 
+# Fields of Alto do Castro, the mother (Iria, 20-12): west and south of it, denser near, along the contours,
+# contiguous irregular plots of 0.1-0.5 ha, never across a stream nor on a site of Castrolandin; edges are low
+# earth banks, not walled terraces. Base: Cobas y Parcero 2006: 12 and 81 (undated terraces to the west).
+ALTO_FIELDS_HA = 36.0         # cap of plots, crop and fallow (35-40 people, ~0.5 ha each); about 31 ha fit S and W without crossing water
+ALTO_BEARINGS = (150.0, 300.0)  # from Alto: S through W
+ALTO_MAX_M = 650.0
+PLOT_HA = (0.1, 0.5)
+BAND_DH = 3.0                 # metres of height per band of plots: the plots run along the contours
+
+
+def alto_plots(grid, river_d, taken, rng_seed=4242):
+    ax, ay = FAR_POINT_ALTO
+    za = grid.z(ax, ay)
+    dx, dy = grid.x - ax, grid.y - ay
+    dist = np.hypot(dx, dy)
+    bear = (np.degrees(np.arctan2(dx, dy)) + 360.0) % 360.0
+    noise = np.random.default_rng(rng_seed).uniform(0, 1, grid.h.shape)
+    allowed = ((bear >= ALTO_BEARINGS[0]) & (bear <= ALTO_BEARINGS[1]) & (dist > 40) & (dist < ALTO_MAX_M)
+               & (grid.h <= za - 3.0) & (grid.slope <= 0.22) & (grid.slope >= 0.03) & ~grid.river & (river_d > 8)
+               & ~taken & (np.hypot(grid.x, grid.y) > 150))
+    # only what can be reached from Alto without crossing water (4-neighbour flood: a stream line blocks it)
+    import collections
+    reach = np.zeros_like(allowed)
+    q = collections.deque(zip(*np.nonzero(allowed & (dist < 90))))
+    for r, c in q:
+        reach[r, c] = True
+    n = grid.n
+    while q:
+        r, c = q.popleft()
+        for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            rr, cc = r + dr, c + dc
+            if 0 <= rr < n and 0 <= cc < n and allowed[rr, cc] and not reach[rr, cc]:
+                reach[rr, cc] = True
+                q.append((rr, cc))
+    # nearest first, with a ragged edge
+    order = np.argsort((np.where(reach, dist * (1 + 0.35 * noise), np.inf)).ravel())
+    want = int(ALTO_FIELDS_HA * 1e4 / grid.step ** 2)
+    block = np.zeros_like(reach)
+    block.ravel()[order[:min(want, int(reach.sum()))]] = True
+    # plots: bands of height, cut along the bearing into pieces of 0.1-0.5 ha
+    rng = np.random.default_rng(rng_seed + 1)
+    band = np.floor((za - grid.h) / BAND_DH).astype(int)
+    cell_ha = grid.step ** 2 / 1e4
+    plots = []
+    for b in np.unique(band[block]):
+        rr, cc = np.nonzero(block & (band == b))
+        k = np.argsort(bear[rr, cc])
+        rr, cc = rr[k], cc[k]
+        cur, target, last = [], rng.uniform(*PLOT_HA) * 0.9 + 0.05, None
+        for r, c in zip(rr, cc):
+            gap = last is not None and (bear[r, c] - last) * math.pi / 180 * dist[r, c] > 2.5 * grid.step
+            if cur and (len(cur) * cell_ha >= target or gap):
+                plots.append(cur)
+                cur, target = [], rng.uniform(*PLOT_HA) * 0.9 + 0.05
+            cur.append((r, c))
+            last = bear[r, c]
+        if cur:
+            plots.append(cur)
+    # plots under 0.1 ha join the neighbour they touch most (or go back to the monte)
+    label = np.full(grid.h.shape, -1)
+    for i, pl in enumerate(plots):
+        for r, c in pl:
+            label[r, c] = i
+    for i, pl in enumerate(plots):
+        if len(pl) * cell_ha >= PLOT_HA[0]:
+            continue
+        votes = collections.Counter()
+        for r, c in pl:
+            for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+                rr, cc = r + dr, c + dc
+                if 0 <= rr < n and 0 <= cc < n and label[rr, cc] not in (-1, i) and \
+                        len(plots[label[rr, cc]]) * cell_ha < PLOT_HA[1]:
+                    votes[label[rr, cc]] += 1
+        dest = votes.most_common(1)[0][0] if votes else -1
+        for r, c in pl:
+            label[r, c] = dest
+    for i in np.unique(label):      # what is still under 0.1 ha (bits with no neighbour) goes back to the monte
+        if i >= 0 and (label == i).sum() * cell_ha < PLOT_HA[0]:
+            label[label == i] = -1
+    out = []
+    ids = [i for i in np.unique(label) if i >= 0]
+    order = list(rng.permutation(len(ids)))
+    tot = {"campo": 0.0, "barbecho": 0.0}
+    for j in order:
+        mask = label == ids[j]
+        ha = float(mask.sum()) * cell_ha
+        state = "campo" if tot["campo"] <= tot["barbecho"] else "barbecho"
+        tot[state] += ha
+        out.append((mask, ha, state))
+    return out
+
+
 def far_site(far, az_range, d_range, kind):
     best = None
     for az in np.arange(az_range[0], az_range[1] + 0.1, 2.5):
@@ -154,7 +366,7 @@ def r1(v):
     return round(float(v), 1)
 
 
-def build():
+def build(move=False):
     grid = T.Grid(STEP)
     ring = T.croa_ring()
     river_d = distance_to(grid, grid.river)
@@ -177,6 +389,7 @@ def build():
         regions[sid] = region
         if rule != "water":
             taken = taken | region
+    plots = alto_plots(grid, river_d, taken)
     t, parent = T.walk_tree(grid, (0.0, 0.0))
     records = [{
         "id": "marco", "tipo": "marco",
@@ -203,12 +416,24 @@ def build():
         # the point: the cell of the region nearest to its centroid (a non-convex area keeps it inside)
         k = int(np.argmin((grid.x[rr, cc] - cx) ** 2 + (grid.y[rr, cc] - cy) ** 2))
         px, py = float(grid.x[rr[k], cc[k]]), float(grid.y[rr[k], cc[k]])
-        # the path: to the cell of the region reached first
-        j = int(np.argmin(t[rr, cc]))
-        tgt = (rr[j], cc[j])
-        pts = T.path_to(grid, parent, tgt)
-        pts = T.simplify(T.chaikin(pts), STEP * 0.35)
-        minutes = float(t[tgt]) / 60.0 * WALK_FACTOR
+        # minutes: to the cell of the region reached first
+        mins = t[rr, cc] / 60.0 * WALK_FACTOR
+        j = int(np.argmin(mins))
+        minutes = float(mins[j])
+        # work point (P1271-P1272, Roi): the cell of the area within 1.2 x the core's minutes that is
+        # nearest to the site's point; if there is none, the first cell reached (light step and a cut)
+        core = zsites[sid]["minutos"]
+        ok = mins <= WORK_FACTOR * core
+        if ok.any():
+            d2 = np.where(ok, (grid.x[rr, cc] - px) ** 2 + (grid.y[rr, cc] - py) ** 2, np.inf)
+            w = int(np.argmin(d2))
+            work_rule = "P1271" if minutes <= core else "P1272"
+        else:
+            w = j
+            work_rule = "P1272 sin punto"
+        tgt = (rr[w], cc[w])
+        wx, wy = float(grid.x[tgt]), float(grid.y[tgt])
+        pts = T.simplify(T.chaikin(T.path_to(grid, parent, tgt)), STEP * 0.35)
         area, holes = (None, []) if rule == "water" and len(rr) <= 3 else T.outline(grid, region, with_holes=True)
         z = zsites[sid]
         rec = {
@@ -220,6 +445,9 @@ def build():
             "hectareas_zonas": z["hectareas"],
             "minutos_relieve": round(minutes, 1),
             "minutos_zonas": z["minutos"],
+            "punto_trabajo": [r1(wx), r1(wy), r1(grid.z(wx, wy))],
+            "minutos_trabajo": round(float(mins[w]), 1),
+            "regla_trabajo": WORK_RULES[work_rule],
             "fuera_del_recorte": False,
             "regla": why,
             "certeza": "reconstruccion", "fuentes": SRC, "documento": DOC,
@@ -248,7 +476,10 @@ def build():
         rec = {"id": sid, "tipo": "sitio", "sitio": sid, "lugar": z["lugar"],
                "punto": [r1(x), r1(y), r1(far.z(x, y))], "area": None, "huecos": [],
                "hectareas_relieve": None, "hectareas_zonas": z["hectareas"],
-               "minutos_relieve": round(minutes, 1), "minutos_zonas": z["minutos"], "fuera_del_recorte": True,
+               "minutos_relieve": round(minutes, 1), "minutos_zonas": z["minutos"],
+               "punto_trabajo": [r1(x), r1(y), r1(far.z(x, y))], "minutos_trabajo": round(minutes, 1),
+               "regla_trabajo": WORK_RULES["P1272 sin punto"] if minutes > WORK_FACTOR * z["minutos"] else WORK_RULES["P1272"],
+               "fuera_del_recorte": True,
                "regla": why + " (MDT25 de la comarca; el área no se dibuja: está fuera del relieve fino)",
                "certeza": "reconstruccion", "fuentes": SRC, "documento": DOC}
         records.append(rec)
@@ -259,10 +490,11 @@ def build():
         P = [[r1(a), r1(b), r1(grid.z(a, b) if grid.inside(a, b) else far.z(a, b))] for a, b in pts]
         length = sum(math.hypot(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]) for i in range(len(P) - 1))
         paths.append({"id": "camino_" + sid, "tipo": "camino", "desde": "croa", "hasta": sid, "puntos": P,
-                      "longitud_m": round(length), "minutos_relieve": rec["minutos_relieve"],
+                      "longitud_m": round(length), "minutos_relieve": rec["minutos_trabajo"],
                       "certeza": "reconstruccion", "fuentes": ["ign_mdt05"],
-                      "nota": "Camino de menos tiempo a pie sobre el relieve del año 1; los caminos que comparten tramo "
-                              "salen del mismo árbol, así que se juntan como lo harían las sendas."})
+                      "nota": "Camino de menos tiempo a pie sobre el relieve del año 1 hasta el punto de trabajo del sitio "
+                              "(P1272); los caminos que comparten tramo salen del mismo árbol, así que se juntan como lo "
+                              "harían las sendas."})
     # Alto do Castro (fuera): its path
     ar, ac = grid.cell(*FAR_POINT_ALTO)
     pts = T.simplify(T.chaikin(T.path_to(grid, parent, (ar, ac))), STEP * 0.35)
@@ -288,7 +520,7 @@ def build():
                             "de construccion.json (P319). Solar reconstruido (R3): ninguno calca el plano de las casas de "
                             "piedra de hoy.")
         elif pid == "croa":
-            rec.update(punto=[0.0, 0.0, r1(grid.z(0, 0))], area=croa_pts,
+            rec.update(punto=[0.0, 0.0, r1(grid.z(0, 0))], area=croa_pts, fuentes=SRC + ["ayan_coord_2002"],
                        nota="El borde de la croa trazado en tools/render/planta.py (MDT05 y ortofoto, solo la forma del "
                             "terreno). En el año 1 no hay recinto: es la cima del cerro.")
         elif pid == "fuera":
@@ -301,33 +533,64 @@ def build():
             rec.update(punto=site_out[near][0]["punto"] if near else None, area=None, sitio_defecto=near,
                        nota="Sin zona, la gente va al sitio más cercano de este lugar (sitio_defecto); los demás sitios, "
                             "por su zona.")
-        rec.update(certeza="reconstruccion", fuentes=SRC, documento=DOC)
+        rec.setdefault("fuentes", SRC)
+        rec.update(certeza="reconstruccion", documento=DOC)
         place_recs.append(rec)
-    # solars
+    # solars (P1274): placed from the original P319 list; with move=True, construccion.json gets the result
     houses = [(T.geo.ortho_px_to_local(hh[0], hh[1]), hh[2]) for hh in T.planta.ROUND_HOUSES]
+    obra = [r for r in json.load(open(CONSTRUCTION, encoding="utf-8"))["registros"] if r.get("id") == "cabana_perecedera"][0]
+    min_d = int(round(obra["medidas"]["diametro_interior_m"]["minimo"] * 10))
+    placed = place_solars(grid, ring, houses, min_d)
+    if move:
+        write_construction(placed)
+    current = {r["id"]: r for r in json.load(open(CONSTRUCTION, encoding="utf-8"))["registros"] if r.get("tipo") == "solar"}
     sol_recs = []
-    for s in solares:
-        x, y = s["x_dm"] / 10.0, s["y_dm"] / 10.0
-        r, c = grid.cell(x, y)
-        inside = bool(T.point_in_poly(np.array([x]), np.array([y]), ring)[0])
-        dist = min(math.hypot(x - hx, y - hy) - (d / 2 + s["diametro_max_dm"] / 20.0) for (hx, hy), d in houses)
-        # local slope on the 2 m grid, over the solar's diameter
-        rad = s["diametro_max_dm"] / 20.0
-        zs = [grid.z(x + rad * math.cos(a), y + rad * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 12, endpoint=False)]
+    for s in placed:
+        if s["estado"] == "quitado" or s["id"] not in current:
+            continue
+        c = current[s["id"]]
+        x, y, d = c["x_dm"] / 10.0, c["y_dm"] / 10.0, c["diametro_max_dm"]
+        if (round(x, 1), round(y, 1), d) != (round(s["x"], 1), round(s["y"], 1), s["d"]):
+            print("AVISO: %s en construccion.json no es el de P1274: pasa --mover-solares" % s["id"])
+        rad = d / 20.0
+        zs = [grid.z(x + rad * math.cos(a), y + rad * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 16, endpoint=False)]
         sol_recs.append({"id": s["id"], "tipo": "solar", "solar": s["id"], "punto": [x, y, r1(grid.z(x, y))],
-                         "desnivel_m": round(max(zs) - min(zs), 2), "dentro_de_la_croa": inside,
-                         "pisa_casa_de_piedra": dist < 0, "certeza": "reconstruccion", "fuentes": ["ign_mdt05"],
-                         "nota": "Solar reconstruido (R3): posición de construccion.json; «pisa_casa_de_piedra» dice si "
-                                 "su círculo toca una casa de piedra de hoy (planta.py), solo como comprobación."})
+                         "diametro_dm": d, "antes_dm": [round(s["antes"][0] * 10), round(s["antes"][1] * 10), s["antes"][2]],
+                         "estado": s["estado"], "problemas_antes": s["problemas"],
+                         "desnivel_m": round(max(zs) - min(zs), 2),
+                         "certeza": "reconstruccion", "fuentes": ["ign_mdt05"],
+                         "nota": "Solar reconstruido (R3), colocado con P1274 (Roi, demo-unreal.md §14): a ≥ 1 m de las casas "
+                                 "de piedra de hoy (planta.py), ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar, "
+                                 "pendiente ≤ 15 %. En pantalla, Unreal los desordena y gira (tareas-pc §3.12)."})
+    plot_recs = []
+    for i, (mask, ha, state) in enumerate(sorted(plots, key=lambda p: -p[1])):
+        area, holes = T.outline(grid, mask, with_holes=True)
+        rr, cc = np.nonzero(mask)
+        plot_recs.append({"id": "parcela_alto_%03d" % (i + 1), "tipo": "parcela", "castro": "alto_do_castro",
+                          "estado": state, "hectareas": round(ha, 2),
+                          "punto": [r1(grid.x[rr, cc].mean()), r1(grid.y[rr, cc].mean()),
+                                    r1(grid.z(float(grid.x[rr, cc].mean()), float(grid.y[rr, cc].mean())))],
+                          "area": [[r1(a), r1(b)] for a, b in area],
+                          "huecos": [[[r1(a), r1(b)] for a, b in hole] for hole in holes],
+                          "certeza": "reconstruccion", "fuentes": ["cobas_parcero_2006", "ign_mdt05"],
+                          "documento": "docs/historia/castros/alto-do-castro.md",
+                          "nota": "Campo o barbecho de Alto do Castro (estado). Linde: talud bajo de tierra con hierba "
+                                  "(0,3-0,8 m) en el lado de abajo, nunca muro de piedra. Las terrazas al O de Alto no "
+                                  "están fechadas (Cobas y Parcero 2006: 12, 81): su forma y su sitio son reconstrucción."})
+    records[0]["parcelas_alto"] = ("Al O y al S de Alto do Castro, de la más cercana hacia fuera, siguiendo las curvas "
+                                   "(bandas de %.0f m de altura), de %.1f a %.1f ha, sin cruzar el agua ni pisar un sitio "
+                                   "de Castrolandín; mitad campo y mitad barbecho" % (BAND_DH, PLOT_HA[0], PLOT_HA[1]))
+    removed = [s["id"] for s in placed if s["estado"] == "quitado"]
+    records[0]["solares_quitados"] = removed
     doc = {"esquema": "lugar_terreno", "version": 1,
-           "registros": records[:1] + place_recs + [r for r in records[1:]] + sol_recs + paths}
+           "registros": records[:1] + place_recs + [r for r in records[1:]] + sol_recs + plot_recs + paths}
     with open(OUT_JSON, "w", encoding="utf-8") as f:
         json.dump(doc, f, ensure_ascii=False, indent=1)
         f.write("\n")
-    return grid, ring, regions, site_out, paths, sol_recs, houses
+    return grid, ring, regions, site_out, paths, placed, houses, plot_recs
 
 
-def draw(grid, ring, regions, site_out, paths, sol_recs, houses):
+def draw(grid, ring, regions, site_out, paths, sol_recs, houses, plots=()):
     from PIL import Image, ImageDraw, ImageFont
     h = grid.h2
     gy, gx = np.gradient(h, 2.0)
@@ -357,6 +620,9 @@ def draw(grid, ring, regions, site_out, paths, sol_recs, houses):
                 dl.polygon([px(a, b) for a, b in hole], fill=(0, 0, 0, 0), outline=col + (255,))
             over = Image.alpha_composite(over, layer)
     dr = ImageDraw.Draw(over)
+    for pl in plots:
+        col = (190, 140, 60) if pl["estado"] == "campo" else (150, 170, 100)
+        dr.polygon([px(a, b) for a, b in pl["area"]], fill=col + (120,), outline=(90, 70, 40, 255))
     for p in paths:
         q = [px(a, b) for a, b, _z in p["puntos"]]
         dr.line(q, fill=(110, 60, 30, 255), width=3)
@@ -388,29 +654,41 @@ def draw(grid, ring, regions, site_out, paths, sol_recs, houses):
     a = px(*FAR_POINT_ALTO)
     dr.ellipse([a[0] - 6, a[1] - 6, a[0] + 6, a[1] + 6], outline=(0, 0, 0), width=2)
     tag("Alto do Castro (fuera)", a[0], a[1] + 8)
-    # inset: the croa with the solars (circles) and today's stone houses (grey), R3
-    box = 300
+    # inset: the croa with the solars before (crossed) and after P1274, and today's stone houses (grey), R3
+    box = 440
     ins = Image.new("RGB", (box, box), (246, 242, 230))
     di = ImageDraw.Draw(ins)
-    sc = box / 110.0
+    sc = box / 108.0
 
     def pi(x, y):
-        return (box / 2 + x * sc, box / 2 - y * sc)
+        return (box / 2 + (x - 1.0) * sc, box / 2 - (y - 1.0) * sc + 10)
     di.polygon([pi(x, y) for x, y in ring], outline=(30, 30, 30), fill=(236, 228, 205))
     for (hx, hy), d in houses:
         r = d / 2 * sc
         q = pi(hx, hy)
-        di.ellipse([q[0] - r, q[1] - r, q[0] + r, q[1] + r], fill=(185, 185, 185), outline=(120, 120, 120))
-    for s in sol_recs:
-        x, y = s["punto"][0], s["punto"][1]
-        r = 3.0 * sc
-        q = pi(x, y)
-        colr = (190, 40, 30) if s["pisa_casa_de_piedra"] else ((30, 110, 40) if s["dentro_de_la_croa"] else (200, 140, 30))
+        di.ellipse([q[0] - r, q[1] - r, q[0] + r, q[1] + r], fill=(190, 190, 190), outline=(120, 120, 120))
+    for st in sol_recs:
+        if st["estado"] == "igual":
+            continue
+        ox, oy, od = st["antes"]
+        q = pi(ox, oy)
+        r = od / 20.0 * sc
+        di.ellipse([q[0] - r, q[1] - r, q[0] + r, q[1] + r], outline=(150, 60, 50))
+        di.line([q[0] - r * 0.7, q[1] - r * 0.7, q[0] + r * 0.7, q[1] + r * 0.7], fill=(170, 40, 30), width=2)
+        di.line([q[0] - r * 0.7, q[1] + r * 0.7, q[0] + r * 0.7, q[1] - r * 0.7], fill=(170, 40, 30), width=2)
+        if st["estado"] != "quitado":
+            di.line([q, pi(st["x"], st["y"])], fill=(60, 60, 160), width=1)
+    for st in sol_recs:
+        if st["estado"] == "quitado":
+            continue
+        q = pi(st["x"], st["y"])
+        r = st["d"] / 20.0 * sc
+        colr = {"igual": (30, 110, 40), "movido": (40, 70, 190), "movido y menor": (210, 130, 20)}[st["estado"]]
         di.ellipse([q[0] - r, q[1] - r, q[0] + r, q[1] + r], outline=colr, width=2)
-    di.text((6, 4), "croa: solares del núcleo (círculos)", fill=(20, 20, 20), font=small)
-    di.text((6, 20), "y casas de piedra de hoy (gris)", fill=(20, 20, 20), font=small)
-    di.text((6, box - 34), "verde: dentro; naranja: en el borde", fill=(20, 20, 20), font=small)
-    di.text((6, box - 18), "rojo: toca una casa de piedra", fill=(20, 20, 20), font=small)
+        di.text((q[0] - 6, q[1] - 7), st["id"][-2:], fill=colr, font=small)
+    di.text((6, 4), "solares de P319 (P1274): verde, igual; azul, movido;", fill=(20, 20, 20), font=small)
+    di.text((6, 20), "naranja, movido y menor; tachado, donde estaba", fill=(20, 20, 20), font=small)
+    di.text((6, box - 18), "gris: casas de piedra de hoy (planta.py)", fill=(20, 20, 20), font=small)
     im = im.convert("RGB")
     im.paste(ins, (10, H - box - 10))
     ImageDraw.Draw(im).rectangle([10, H - box - 10, 10 + box, H - 10], outline=(30, 30, 30), width=2)
@@ -437,16 +715,22 @@ def draw(grid, ring, regions, site_out, paths, sol_recs, houses):
 
 
 def main():
-    grid, ring, regions, site_out, paths, sol_recs, houses = build()
-    draw(grid, ring, regions, site_out, paths, sol_recs, houses)
+    move = "--mover-solares" in sys.argv[1:]
+    grid, ring, regions, site_out, paths, placed, houses, plot_recs = build(move)
+    draw(grid, ring, regions, site_out, paths, placed, houses, plot_recs)
+    tot = {k: sum(p['hectareas'] for p in plot_recs if p['estado'] == k) for k in ('campo', 'barbecho')}
+    print('parcelas de Alto: %d (%.1f ha de campo, %.1f de barbecho; de %.2f a %.2f ha)' % (len(plot_recs), tot['campo'], tot['barbecho'], min(p['hectareas'] for p in plot_recs), max(p['hectareas'] for p in plot_recs)))
     for sid, (rec, _p, _c) in site_out.items():
-        print("%-18s %-12s %6s ha (zonas %5s)  %5.1f min (zonas %3d)  z %.0f m%s" % (
+        print("%-18s %-12s %6s ha (zonas %5s)  %5.1f min (zonas %3d) trabajo %s  z %.0f m%s" % (
             sid, rec["lugar"], rec["hectareas_relieve"], rec["hectareas_zonas"], rec["minutos_relieve"],
-            rec["minutos_zonas"], rec["punto"][2], "  FUERA" if rec["fuera_del_recorte"] else ""))
-    bad = [s["id"] for s in sol_recs if s["pisa_casa_de_piedra"]]
-    out = [s["id"] for s in sol_recs if not s["dentro_de_la_croa"]]
-    print("solares: %d; tocan una casa de piedra: %s; fuera del borde de la croa: %s" % (len(sol_recs), bad or "ninguno", out or "ninguno"))
-    print("escrito", OUT_JSON, "y", OUT_IMG)
+            rec["minutos_zonas"], "%s (%s)" % (rec["minutos_trabajo"], rec["regla_trabajo"][:5]), rec["punto"][2], "  FUERA" if rec["fuera_del_recorte"] else ""))
+    for s in placed:
+        if s["estado"] != "igual":
+            print("%s: %s (%s) de (%.1f, %.1f) a (%.1f, %.1f), %d dm" % (s["id"], s["estado"], ", ".join(s["problemas"]),
+                  s["antes"][0], s["antes"][1], s["x"], s["y"], s["d"]))
+    print("solares: %d iguales, %d movidos, %d quitados" % tuple(sum(1 for s in placed if s["estado"].startswith(k))
+                                                               for k in ("igual", "movido", "quitado")))
+    print("escrito", OUT_JSON, "y", OUT_IMG, "(construccion.json también)" if move else "")
 
 
 if __name__ == "__main__":

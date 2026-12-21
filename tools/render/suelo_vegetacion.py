@@ -71,7 +71,17 @@ def inputs(grid, places, rules):
     near = np.hypot(x, y) < 900
     d[near] = T.ra.signed_distance(x[near], y[near], ring)
     out["distancia_croa"] = d
-    out["distancia_alto"] = np.hypot(x - L.FAR_POINT_ALTO[0], y - L.FAR_POINT_ALTO[1])
+    plot = np.full(x.shape, "", dtype=object)
+    for r in places:
+        if r.get("tipo") == "parcela":
+            a = np.array(r["area"])
+            box = (x >= a[:, 0].min()) & (x <= a[:, 0].max()) & (y >= a[:, 1].min()) & (y <= a[:, 1].max())
+            ins = np.zeros(x.shape, bool)
+            ins[box] = T.point_in_poly(x[box], y[box], a)
+            for hole in r.get("huecos", []):
+                ins[box] &= ~T.point_in_poly(x[box], y[box], np.array(hole))
+            plot[ins] = r["estado"]
+    out["parcela_alto"] = plot
     sitio = np.full(x.shape, "", dtype=object)
     for r in places:
         if r.get("tipo") == "sitio" and r.get("area"):
@@ -142,8 +152,10 @@ def main():
     layers = [r for r in rules if r.get("tipo") == "capa"]
     species = [r for r in rules if r.get("tipo") == "especie"]
     inp["borde_bosque"] = np.zeros(shape)
+    inp["borde_campo"] = np.zeros(shape)
     inp["cobertura"] = classify(covers, inp, shape)
     inp["borde_bosque"] = L.distance_to(grid, inp["cobertura"] == "bosque")
+    inp["borde_campo"] = L.distance_to(grid, inp["cobertura"] == "campo")
     soil = classify(layers, inp, shape)
     total = shape[0] * shape[1]
     share = {r["id"]: float((inp["cobertura"] == r["id"]).sum()) / total * 100 for r in covers}
@@ -153,6 +165,7 @@ def main():
     for k, v in sorted(share.items(), key=lambda kv: -kv[1]):
         print("  %-8s %5.1f %%" % (k, v))
     grouped = {"bosque": share["bosque"] + 0, "brezal": share["brezal"], "campo+prado": share["campo"] + share["prado"] + share.get("barbecho", 0.0)}
+    print("  campo %.1f %%, barbecho %.1f %% (Iria: parecidos)" % (share["campo"], share.get("barbecho", 0.0)))
     for k, (lo, hi, aim) in BIBLE.items():
         print("  biblia %-12s %5.1f %% (propuesta %d %%, rango %d-%d)%s" % (
             k, grouped[k], aim, lo, hi, "" if lo <= grouped[k] <= hi else "  FUERA DEL RANGO"))
@@ -231,8 +244,8 @@ def draw(grid, inp, soil, layers, covers, species, dens, share, soil_share, grou
     dr.text((10, yb + 18), "Biblia §3.1: bosque %.0f %% (25-55), monte abierto %.0f %% (≈30), campos y prados %.0f %% (10-15)" % (
         grouped["bosque"], grouped["brezal"], grouped["campo+prado"]), fill=(20, 20, 20), font=small)
     for i, s in enumerate(species):
-        x = 780 + (i % 3) * 255
-        y = y0 + (i // 3) * 20
+        x = 780 + (i % 2) * 380
+        y = y0 + (i // 2) * 19
         dr.rectangle([x, y + 2, x + 14, y + 14], fill=tuple(s["color_previa"]), outline=(0, 0, 0))
         dr.text((x + 20, y), "%s (%s)" % (s["nombre"].split(" (")[0], s["cientifico"].split(" (")[0]), fill=(20, 20, 20), font=small)
     cap = ("Castrolandín, año 1 (300 a. C.): reparto de las capas de suelo y de la vegetación que sale de las reglas de "

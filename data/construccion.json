@@ -1039,12 +1039,12 @@
       "id": "solar_01",
       "tipo": "solar",
       "castro": "castrolandin",
-      "x_dm": 0,
-      "y_dm": -50,
+      "x_dm": -20,
+      "y_dm": -40,
       "diametro_max_dm": 60,
       "certeza": "equilibrio",
       "documento": "docs/diseno/construccion-contrato.md",
-      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Provisional hasta la vista del año 1 de Xoán."
+      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Solar reconstruido (R3): movido por P1274 (era x 0, y -50 dm: casa de piedra) al punto libre más cercano a ≥ 1 m de las casas de piedra de hoy, ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar y pendiente ≤ 15 % (tools/render/lugares_terreno.py --mover-solares)."
     },
     {
       "id": "solar_02",
@@ -1055,18 +1055,18 @@
       "diametro_max_dm": 60,
       "certeza": "equilibrio",
       "documento": "docs/diseno/construccion-contrato.md",
-      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Provisional hasta la vista del año 1 de Xoán."
+      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Solar reconstruido (R3): cumple P1274 donde estaba."
     },
     {
       "id": "solar_03",
       "tipo": "solar",
       "castro": "castrolandin",
       "x_dm": -100,
-      "y_dm": -50,
+      "y_dm": -45,
       "diametro_max_dm": 60,
       "certeza": "equilibrio",
       "documento": "docs/diseno/construccion-contrato.md",
-      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Provisional hasta la vista del año 1 de Xoán."
+      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Solar reconstruido (R3): movido por P1274 (era x -100, y -50 dm: casa de piedra) al punto libre más cercano a ≥ 1 m de las casas de piedra de hoy, ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar y pendiente ≤ 15 % (tools/render/lugares_terreno.py --mover-solares)."
     },
     {
       "id": "solar_04",
@@ -1077,18 +1077,18 @@
       "diametro_max_dm": 60,
       "certeza": "equilibrio",
       "documento": "docs/diseno/construccion-contrato.md",
-      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Provisional hasta la vista del año 1 de Xoán."
+      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Solar reconstruido (R3): cumple P1274 donde estaba."
     },
     {
       "id": "solar_05",
       "tipo": "solar",
       "castro": "castrolandin",
-      "x_dm": 100,
+      "x_dm": 115,
       "y_dm": -50,
       "diametro_max_dm": 60,
       "certeza": "equilibrio",
       "documento": "docs/diseno/construccion-contrato.md",
-      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Provisional hasta la vista del año 1 de Xoán."
+      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Solar reconstruido (R3): movido por P1274 (era x 100, y -50 dm: casa de piedra) al punto libre más cercano a ≥ 1 m de las casas de piedra de hoy, ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar y pendiente ≤ 15 % (tools/render/lugares_terreno.py --mover-solares)."
     },
     {
       "id": "solar_06",
@@ -1099,7 +1099,7 @@
       "diametro_max_dm": 60,
       "certeza": "equilibrio",
       "documento": "docs/diseno/construccion-contrato.md",
-      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Provisional hasta la vista del año 1 de Xoán."
+      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Solar reconstruido (R3): cumple P1274 donde estaba."
     },
     {
       "id": "solar_07",
@@ -1110,7 +1110,7 @@
       "diametro_max_dm": 60,
       "certeza": "equilibrio",
       "documento": "docs/diseno/construccion-contrato.md",
-      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Provisional hasta la vista del año 1 de Xoán."
+      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Solar reconstruido (R3): cumple P1274 donde estaba."
     },
     {
       "id": "solar_08",
@@ -1121,40 +1121,40 @@
       "diametro_max_dm": 60,
       "certeza": "equilibrio",
       "documento": "docs/diseno/construccion-contrato.md",
-      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Provisional hasta la vista del año 1 de Xoán."
+      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Solar reconstruido (R3): cumple P1274 donde estaba."
     },
     {
       "id": "solar_09",
       "tipo": "solar",
       "castro": "castrolandin",
-      "x_dm": -100,
-      "y_dm": -150,
+      "x_dm": -80,
+      "y_dm": -195,
       "diametro_max_dm": 60,
       "certeza": "equilibrio",
       "documento": "docs/diseno/construccion-contrato.md",
-      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Provisional hasta la vista del año 1 de Xoán."
+      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Solar reconstruido (R3): movido por P1274 (era x -100, y -150 dm: casa de piedra) al punto libre más cercano a ≥ 1 m de las casas de piedra de hoy, ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar y pendiente ≤ 15 % (tools/render/lugares_terreno.py --mover-solares)."
     },
     {
       "id": "solar_10",
       "tipo": "solar",
       "castro": "castrolandin",
-      "x_dm": -100,
-      "y_dm": 150,
+      "x_dm": -60,
+      "y_dm": 205,
       "diametro_max_dm": 60,
       "certeza": "equilibrio",
       "documento": "docs/diseno/construccion-contrato.md",
-      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Provisional hasta la vista del año 1 de Xoán."
+      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Solar reconstruido (R3): movido por P1274 (era x -100, y 150 dm: casa de piedra) al punto libre más cercano a ≥ 1 m de las casas de piedra de hoy, ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar y pendiente ≤ 15 % (tools/render/lugares_terreno.py --mover-solares)."
     },
     {
       "id": "solar_11",
       "tipo": "solar",
       "castro": "castrolandin",
-      "x_dm": 100,
-      "y_dm": -150,
+      "x_dm": 95,
+      "y_dm": -170,
       "diametro_max_dm": 60,
       "certeza": "equilibrio",
       "documento": "docs/diseno/construccion-contrato.md",
-      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Provisional hasta la vista del año 1 de Xoán."
+      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Solar reconstruido (R3): movido por P1274 (era x 100, y -150 dm: casa de piedra) al punto libre más cercano a ≥ 1 m de las casas de piedra de hoy, ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar y pendiente ≤ 15 % (tools/render/lugares_terreno.py --mover-solares)."
     },
     {
       "id": "solar_12",
@@ -1165,29 +1165,29 @@
       "diametro_max_dm": 60,
       "certeza": "equilibrio",
       "documento": "docs/diseno/construccion-contrato.md",
-      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Provisional hasta la vista del año 1 de Xoán."
+      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Solar reconstruido (R3): cumple P1274 donde estaba."
     },
     {
       "id": "solar_13",
       "tipo": "solar",
       "castro": "castrolandin",
-      "x_dm": -200,
-      "y_dm": -50,
+      "x_dm": -10,
+      "y_dm": -225,
       "diametro_max_dm": 60,
       "certeza": "equilibrio",
       "documento": "docs/diseno/construccion-contrato.md",
-      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Provisional hasta la vista del año 1 de Xoán."
+      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Solar reconstruido (R3): movido por P1274 (era x -200, y -50 dm: borde, pendiente) al punto libre más cercano a ≥ 1 m de las casas de piedra de hoy, ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar y pendiente ≤ 15 % (tools/render/lugares_terreno.py --mover-solares)."
     },
     {
       "id": "solar_14",
       "tipo": "solar",
       "castro": "castrolandin",
-      "x_dm": -200,
-      "y_dm": 50,
+      "x_dm": -125,
+      "y_dm": 285,
       "diametro_max_dm": 60,
       "certeza": "equilibrio",
       "documento": "docs/diseno/construccion-contrato.md",
-      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Provisional hasta la vista del año 1 de Xoán."
+      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Solar reconstruido (R3): movido por P1274 (era x -200, y 50 dm: borde, pendiente) al punto libre más cercano a ≥ 1 m de las casas de piedra de hoy, ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar y pendiente ≤ 15 % (tools/render/lugares_terreno.py --mover-solares)."
     },
     {
       "id": "solar_15",
@@ -1198,7 +1198,7 @@
       "diametro_max_dm": 60,
       "certeza": "equilibrio",
       "documento": "docs/diseno/construccion-contrato.md",
-      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Provisional hasta la vista del año 1 de Xoán."
+      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Solar reconstruido (R3): cumple P1274 donde estaba."
     },
     {
       "id": "solar_16",
@@ -1209,29 +1209,29 @@
       "diametro_max_dm": 60,
       "certeza": "equilibrio",
       "documento": "docs/diseno/construccion-contrato.md",
-      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Provisional hasta la vista del año 1 de Xoán."
+      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Solar reconstruido (R3): cumple P1274 donde estaba."
     },
     {
       "id": "solar_17",
       "tipo": "solar",
       "castro": "castrolandin",
-      "x_dm": -200,
-      "y_dm": -150,
+      "x_dm": 20,
+      "y_dm": -295,
       "diametro_max_dm": 60,
       "certeza": "equilibrio",
       "documento": "docs/diseno/construccion-contrato.md",
-      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Provisional hasta la vista del año 1 de Xoán."
+      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Solar reconstruido (R3): movido por P1274 (era x -200, y -150 dm: borde, pendiente) al punto libre más cercano a ≥ 1 m de las casas de piedra de hoy, ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar y pendiente ≤ 15 % (tools/render/lugares_terreno.py --mover-solares)."
     },
     {
       "id": "solar_18",
       "tipo": "solar",
       "castro": "castrolandin",
-      "x_dm": -200,
-      "y_dm": 150,
+      "x_dm": -55,
+      "y_dm": 315,
       "diametro_max_dm": 60,
       "certeza": "equilibrio",
       "documento": "docs/diseno/construccion-contrato.md",
-      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Provisional hasta la vista del año 1 de Xoán."
+      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Solar reconstruido (R3): movido por P1274 (era x -200, y 150 dm: casa de piedra, pendiente) al punto libre más cercano a ≥ 1 m de las casas de piedra de hoy, ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar y pendiente ≤ 15 % (tools/render/lugares_terreno.py --mover-solares)."
     },
     {
       "id": "solar_19",
@@ -1242,7 +1242,7 @@
       "diametro_max_dm": 60,
       "certeza": "equilibrio",
       "documento": "docs/diseno/construccion-contrato.md",
-      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Provisional hasta la vista del año 1 de Xoán."
+      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Solar reconstruido (R3): cumple P1274 donde estaba."
     },
     {
       "id": "solar_20",
@@ -1253,95 +1253,95 @@
       "diametro_max_dm": 60,
       "certeza": "equilibrio",
       "documento": "docs/diseno/construccion-contrato.md",
-      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Provisional hasta la vista del año 1 de Xoán."
+      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Solar reconstruido (R3): cumple P1274 donde estaba."
     },
     {
       "id": "solar_21",
       "tipo": "solar",
       "castro": "castrolandin",
-      "x_dm": -300,
-      "y_dm": -50,
+      "x_dm": 80,
+      "y_dm": -245,
       "diametro_max_dm": 60,
       "certeza": "equilibrio",
       "documento": "docs/diseno/construccion-contrato.md",
-      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Provisional hasta la vista del año 1 de Xoán."
+      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Solar reconstruido (R3): movido por P1274 (era x -300, y -50 dm: borde, pendiente) al punto libre más cercano a ≥ 1 m de las casas de piedra de hoy, ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar y pendiente ≤ 15 % (tools/render/lugares_terreno.py --mover-solares)."
     },
     {
       "id": "solar_22",
       "tipo": "solar",
       "castro": "castrolandin",
-      "x_dm": -300,
-      "y_dm": 50,
+      "x_dm": 20,
+      "y_dm": 325,
       "diametro_max_dm": 60,
       "certeza": "equilibrio",
       "documento": "docs/diseno/construccion-contrato.md",
-      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Provisional hasta la vista del año 1 de Xoán."
+      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Solar reconstruido (R3): movido por P1274 (era x -300, y 50 dm: borde, pendiente) al punto libre más cercano a ≥ 1 m de las casas de piedra de hoy, ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar y pendiente ≤ 15 % (tools/render/lugares_terreno.py --mover-solares)."
     },
     {
       "id": "solar_23",
       "tipo": "solar",
       "castro": "castrolandin",
-      "x_dm": 300,
-      "y_dm": -50,
+      "x_dm": 240,
+      "y_dm": -215,
       "diametro_max_dm": 60,
       "certeza": "equilibrio",
       "documento": "docs/diseno/construccion-contrato.md",
-      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Provisional hasta la vista del año 1 de Xoán."
+      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Solar reconstruido (R3): movido por P1274 (era x 300, y -50 dm: borde) al punto libre más cercano a ≥ 1 m de las casas de piedra de hoy, ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar y pendiente ≤ 15 % (tools/render/lugares_terreno.py --mover-solares)."
     },
     {
       "id": "solar_24",
       "tipo": "solar",
       "castro": "castrolandin",
-      "x_dm": 300,
-      "y_dm": 50,
+      "x_dm": 205,
+      "y_dm": 225,
       "diametro_max_dm": 60,
       "certeza": "equilibrio",
       "documento": "docs/diseno/construccion-contrato.md",
-      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Provisional hasta la vista del año 1 de Xoán."
+      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Solar reconstruido (R3): movido por P1274 (era x 300, y 50 dm: borde) al punto libre más cercano a ≥ 1 m de las casas de piedra de hoy, ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar y pendiente ≤ 15 % (tools/render/lugares_terreno.py --mover-solares)."
     },
     {
       "id": "solar_25",
       "tipo": "solar",
       "castro": "castrolandin",
-      "x_dm": -300,
-      "y_dm": -150,
+      "x_dm": 80,
+      "y_dm": -340,
       "diametro_max_dm": 60,
       "certeza": "equilibrio",
       "documento": "docs/diseno/construccion-contrato.md",
-      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Provisional hasta la vista del año 1 de Xoán."
+      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Solar reconstruido (R3): movido por P1274 (era x -300, y -150 dm: borde, pendiente) al punto libre más cercano a ≥ 1 m de las casas de piedra de hoy, ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar y pendiente ≤ 15 % (tools/render/lugares_terreno.py --mover-solares)."
     },
     {
       "id": "solar_26",
       "tipo": "solar",
       "castro": "castrolandin",
-      "x_dm": -300,
-      "y_dm": 150,
+      "x_dm": 80,
+      "y_dm": 275,
       "diametro_max_dm": 60,
       "certeza": "equilibrio",
       "documento": "docs/diseno/construccion-contrato.md",
-      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Provisional hasta la vista del año 1 de Xoán."
+      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Solar reconstruido (R3): movido por P1274 (era x -300, y 150 dm: borde, pendiente) al punto libre más cercano a ≥ 1 m de las casas de piedra de hoy, ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar y pendiente ≤ 15 % (tools/render/lugares_terreno.py --mover-solares)."
     },
     {
       "id": "solar_27",
       "tipo": "solar",
       "castro": "castrolandin",
-      "x_dm": 300,
-      "y_dm": -150,
+      "x_dm": 165,
+      "y_dm": -220,
       "diametro_max_dm": 60,
       "certeza": "equilibrio",
       "documento": "docs/diseno/construccion-contrato.md",
-      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Provisional hasta la vista del año 1 de Xoán."
+      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Solar reconstruido (R3): movido por P1274 (era x 300, y -150 dm: borde) al punto libre más cercano a ≥ 1 m de las casas de piedra de hoy, ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar y pendiente ≤ 15 % (tools/render/lugares_terreno.py --mover-solares)."
     },
     {
       "id": "solar_28",
       "tipo": "solar",
       "castro": "castrolandin",
-      "x_dm": 300,
-      "y_dm": 150,
+      "x_dm": 160,
+      "y_dm": 285,
       "diametro_max_dm": 60,
       "certeza": "equilibrio",
       "documento": "docs/diseno/construccion-contrato.md",
-      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Provisional hasta la vista del año 1 de Xoán."
+      "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Solar reconstruido (R3): movido por P1274 (era x 300, y 150 dm: borde, pendiente) al punto libre más cercano a ≥ 1 m de las casas de piedra de hoy, ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar y pendiente ≤ 15 % (tools/render/lugares_terreno.py --mover-solares)."
     },
     {
       "id": "temporada_obra",

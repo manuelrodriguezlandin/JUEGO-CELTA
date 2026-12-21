@@ -604,16 +604,41 @@ def woodstack(lod, rng, fill=1.0):
             z = 0.1 + size * (r + 0.5)
             r_ = size * rng.uniform(0.42, 0.55)
             a0 = rng.uniform(0, 2 * math.pi)
-            # a wedge: a split billet, 5-sided at LOD0 and 3 at LOD1, ends square
+            # a split billet, 5-sided at LOD0 and 3 at LOD1, both ends chopped with the axe: a blunt,
+            # off-centre point instead of a square saw cut (there is no saw, biblia 6)
             sides = (5, 3)[lod]
-            pts = [(x + rng.normal(0, 0.01), -depth / 2 + rng.normal(0, 0.02), z),
-                   (x + rng.normal(0, 0.01), depth / 2 + rng.normal(0, 0.02), z + rng.normal(0, 0.01))]
+            y0, y1 = -depth / 2 + rng.normal(0, 0.02), depth / 2 + rng.normal(0, 0.02)
+            zc = z + rng.normal(0, 0.01)
+            tip = lambda: (rng.normal(0, 0.35 * r_), rng.normal(0, 0.35 * r_))  # noqa: E731
+            t0, t1 = tip(), tip()
+            cut = rng.uniform(0.05, 0.09)
+            pts = [(x + t0[0], y0, zc + t0[1]), (x, y0 + cut, zc), (x, y1 - cut, zc), (x + t1[0], y1, zc + t1[1])]
             before = len(m.f)
-            tube(m, pts, r_, sides, "madera", col=(0.2 + 0.1 * (r == 0), 0.2 * (r == 0), rng.uniform(0.2, 0.8)),
-                 jitter=0.12, rng=rng)
+            tube(m, pts, [r_ * 0.4, r_, r_, r_ * 0.4], sides, "madera",
+                 col=(0.2 + 0.1 * (r == 0), 0.2 * (r == 0), rng.uniform(0.2, 0.8)), jitter=0.12, rng=rng)
             if a0 > 3.5:     # about half the billets still show bark on their round face
-                m.slot[before] = "corteza"
+                for f in range(sides, 2 * sides, 2):
+                    m.slot[before + f] = "corteza"
+    # faggots of brush (tojo, xesta and oak twigs) tied with a withy: one on top, one leaning at the end
+    if lod < 2 and fill >= 1.0:
+        faggot(m, np.array([0.0, 0.0, 0.1 + Hs * fill + 0.1]), np.array([1.0, 0.15, 0.0]), lod, rng)
+    if lod < 2:
+        faggot(m, np.array([L / 2 + 0.35, -0.1, 0.55]), np.array([0.25, 0.1, 1.0]), lod, rng)
     return m
+
+
+def faggot(m, centre, axis, lod, rng, length=1.3, radius=0.13):
+    """A bundle of brush (haz de ramas) tied in the middle."""
+    axis = axis / np.linalg.norm(axis)
+    a, b = frame_of(axis)
+    for _ in range((22, 9)[lod]):
+        off = (a * rng.normal(0, radius * 0.5) + b * rng.normal(0, radius * 0.5))
+        L = length * rng.uniform(0.8, 1.1)
+        p0 = centre + off * 0.6 - axis * L / 2
+        p1 = centre + off * 1.4 + axis * L / 2 + rng.normal(0, 0.05, 3)
+        tube(m, [p0, (p0 + p1) / 2 + rng.normal(0, 0.02, 3), p1], [0.012, 0.01, 0.006], 3, "ramaje",
+             col=(0.15, 0.1, rng.uniform(0.2, 0.8)), caps=False)
+    tube(m, [centre - axis * 0.03, centre + axis * 0.03], radius * 0.75, 6, "varas", col=(0.2, 0.0, 0.5), caps=False)
 
 
 def dead_hedge_path(pts, lod, rng, gate_gap=None):
@@ -704,19 +729,55 @@ def pen_gate(lod, rng):
     return m
 
 
+def stone_block(m, centre, size, rng, col, heading=None, tilt=0.0):
+    """An angular granite piece as it comes out of the hill: a box with its corners pushed about (no
+    rounding, no worked faces). size = (length, width, thickness)."""
+    L, W, Th = size
+    h = rng.uniform(0, 2 * math.pi) if heading is None else heading
+    R = np.array([[math.cos(h), -math.sin(h), 0], [math.sin(h), math.cos(h), 0], [0, 0, 1]])
+    t = tilt
+    R = R @ np.array([[1, 0, 0], [0, math.cos(t), -math.sin(t)], [0, math.sin(t), math.cos(t)]])
+    corners = []
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            for sz in (-1, 1):
+                q = np.array([sx * L / 2, sy * W / 2, sz * Th / 2])
+                q += rng.uniform(-0.18, 0.18, 3) * np.array([L, W, Th])
+                corners.append(np.asarray(centre) + R @ q)
+    ids = [m.vert(q, col) for q in corners]
+    faces = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]
+    for f in faces:
+        P = [corners[i] for i in f]
+        n = np.cross(P[1] - P[0], P[2] - P[0])
+        ax = int(np.argmax(np.abs(n)))
+        keep = [i for i in range(3) if i != ax]
+        # split each quad into two triangles: the corners are not coplanar
+        for tri in ((0, 1, 2), (0, 2, 3)):
+            m.face([ids[f[i]] for i in tri], "piedra", [tuple(P[i][keep]) for i in tri])
+
+
 def stone_heap(lod, rng):
-    """Montón de piedra: granite blocks taken from the hill (unworked), heaped round a core of rubble."""
+    """Montón de piedra: granite taken from the hill (lajas, flat slabs, and angular blocks; unworked,
+    not river cobbles) thrown on a core of rubble."""
     m = Mesh()
-    lump_cap(m, 1.05, 0.35, (4, 2, 2)[lod], (20, 10, 8)[lod], "piedra", rng, lambda t: (0.6 - 0.3 * t, 0.2 * t, 0.5),
-             noise=0.15)
-    n = (36, 16, 0)[lod]
+    lump_cap(m, 1.05, 0.3, (4, 2, 2)[lod], (20, 10, 8)[lod], "piedra", rng, lambda t: (0.6 - 0.3 * t, 0.2 * t, 0.5),
+             noise=0.18)
+    n = (40, 18, 0)[lod]
     for k in range(n):
         a = rng.uniform(0, 2 * math.pi)
         r = 1.05 * math.sqrt(rng.uniform(0, 1))
-        s = rng.uniform(0.12, 0.26)
-        z = 0.35 * max(0.0, 1 - (r / 1.05) ** 2) ** 0.8 + s * 0.3
-        blob(m, (r * math.cos(a), r * math.sin(a), z), (s * rng.uniform(1.0, 1.6), s, s * rng.uniform(0.45, 0.75)),
-             "piedra", rng, sub=1 if lod == 0 else 0, rough=0.35, col=(0.3, 0.1, rng.uniform(0.2, 0.8)))
+        base = 0.3 * max(0.0, 1 - (r / 1.05) ** 2) ** 0.8
+        col = (0.3, 0.1, rng.uniform(0.2, 0.8))
+        if rng.uniform() < 0.55:     # laja: a slab, lying on the slope of the heap
+            L = rng.uniform(0.3, 0.65)
+            size = (L, L * rng.uniform(0.5, 0.8), rng.uniform(0.05, 0.12))
+            tilt = rng.uniform(0.1, 0.5) * (r / 1.05)
+            stone_block(m, (r * math.cos(a), r * math.sin(a), base + size[2] / 2), size, rng, col,
+                        heading=a + math.pi / 2, tilt=tilt)
+        else:                        # bloque
+            sz = rng.uniform(0.18, 0.38)
+            size = (sz * rng.uniform(1.0, 1.6), sz, sz * rng.uniform(0.6, 0.9))
+            stone_block(m, (r * math.cos(a), r * math.sin(a), base + size[2] * 0.35), size, rng, col)
     return m
 
 
@@ -729,25 +790,35 @@ def earth_heap(lod, rng):
 
 
 def log_pile(lod, rng):
-    """Troncos apilados: oak trunks for the posts, 3.4 m long, 4-3-2 on two sleepers, bark on, ends cut."""
+    """Troncos apilados: oak trunks for the posts, 2.6-3.9 m long, thick and thin, a little crooked,
+    4-3-2 on two sleepers, bark on, both ends chopped with the axe."""
     m = Mesh()
     sides = (10, 6, 5)[lod]
     for x in (-1.1, 1.1):
-        tube(m, [(x, -0.75, 0.06), (x, 0.75, 0.07)], 0.07, (6, 5, 4)[lod], "corteza", col=(0.3, 0.4, 0.5))
+        tube(m, [(x + rng.normal(0, 0.08), -0.75, 0.06), (x + rng.normal(0, 0.08), 0.75, 0.07)], 0.07, (6, 5, 4)[lod],
+             "corteza", col=(0.3, 0.4, 0.5))
     rows = (4, 3, 2)
-    y_layer = 0.12
     for r, k_n in enumerate(rows):
         for k in range(k_n):
-            rad = rng.uniform(0.09, 0.12)
-            y = (k - (k_n - 1) / 2) * 0.22 + rng.normal(0, 0.01)
-            z = y_layer + r * 0.19 + rad
-            x0, x1 = -1.7 + rng.normal(0, 0.06), 1.7 + rng.normal(0, 0.06)
-            before = len(m.f)
-            tube(m, [(x0, y, z), (0, y + rng.normal(0, 0.02), z + 0.01), (x1, y, z)], [rad, rad * 0.95, rad * 0.88],
-                 sides, "corteza", col=(0.2 + 0.1 * r, 0.1, rng.uniform(0.3, 0.7)))
-            m.slot[-1] = "madera"       # the cut ends show fresh oak
+            rad = rng.uniform(0.075, 0.15)
+            y = (k - (k_n - 1) / 2) * 0.25 + rng.normal(0, 0.03)
+            z = 0.12 + r * 0.2 + rad
+            L = rng.uniform(2.6, 3.9)
+            x0 = -L / 2 + rng.normal(0, 0.25)
+            x1 = x0 + L
+            bend = rng.normal(0, 0.05, 2)
+            cut0, cut1 = rng.uniform(0.04, 0.08), rng.uniform(0.04, 0.08)
+            pts = [(x0, y + rng.normal(0, 0.3) * rad, z + rng.normal(0, 0.3) * rad), (x0 + cut0, y, z),
+                   (x0 + L * 0.5, y + bend[0], z + bend[1] * 0.5), (x1 - cut1, y, z),
+                   (x1, y + rng.normal(0, 0.3) * rad, z + rng.normal(0, 0.3) * rad)]
+            taper = rng.uniform(0.75, 0.95)
+            tube(m, pts, [rad * 0.55, rad, rad * (1 + taper) / 2, rad * taper, rad * taper * 0.55], sides, "corteza",
+                 col=(0.2 + 0.1 * r, 0.1, rng.uniform(0.3, 0.7)))
+            m.slot[-1] = "madera"       # the chopped ends show fresh oak
             m.slot[-2] = "madera"
-            del before
+            for f in range(sides):      # and so do the chopped facets next to them
+                m.slot[-2 - sides * 4 + f] = "madera"
+                m.slot[-2 - sides + f] = "madera"
     return m
 
 
@@ -811,7 +882,7 @@ def catalogue():
               "Abrigo provisional, paso 3: brezo, helecho o tepes sobre las varas; el fondo cerrado.",
               ["abrigo_cubrir"], "cubierta"),
         piece("SM_Lenera", lambda lod, rng: woodstack(lod, rng, 1.0), "lenera",
-              "Leñera llena: roble hendido en tarugos de 0,6 m entre dos pares de estacas (zonas: leña de la casa).",
+              "Leñera llena: roble hendido en tarugos de 0,6 m con las testas a hacha, entre dos pares de estacas, y haces de ramas (zonas: leña de la casa).",
               [], None),
         piece("SM_Lenera_Media", lambda lod, rng: woodstack(lod, rng, 0.5), "lenera",
               "Leñera a medias: la misma, con la mitad de la leña.", [], None),
@@ -823,11 +894,11 @@ def catalogue():
         piece("SM_Cercado_Portilla", pen_gate, "cercado",
               "Portilla del cercado: zarzo de varas de 1,8 × 1,1 m.", [], None),
         piece("SM_Monton_Piedra", stone_heap, "monton",
-              "Montón de piedra de la obra: bolos de granito del cerro sin labrar.", ["desbroce", "agujeros_zanja"], None),
+              "Montón de piedra de la obra: lajas y bloques angulosos de granito del cerro, sin labrar (no cantos rodados).", ["desbroce", "agujeros_zanja"], None),
         piece("SM_Monton_Tierra", earth_heap, "monton",
               "Montón de tierra y xabre de los agujeros, la zanja y el barrero.", ["agujeros_zanja", "sacar_barro"], None),
         piece("SM_Pila_Troncos", log_pile, "monton",
-              "Troncos de roble para postes, con corteza, apilados sobre dos durmientes.", ["cortar_postes"], None),
+              "Troncos de roble para postes, de largo y grueso desiguales, con corteza y las puntas a hacha, apilados sobre dos durmientes.", ["cortar_postes"], None),
         piece("SM_Monton_Brezo", heather_heap, "monton",
               "Haces de brezo cortados para la cubierta.", ["recoger_cubierta"], None),
     ]
