@@ -584,6 +584,23 @@ Ojo: `primera.ps1` vuelve a poner en el relieve su material de dos colores. Si s
    - el registro dice `galsim: 14 of 14 sites with their work point`.
 7. **Las obras, ahora con el norte bien puesto:** antes salían en espejo, porque la Y de Unreal es «menos norte». Tienen que caer sobre los solares de las cabañas de vista previa.
 8. Apunta aquí el resultado, con capturas y cifras, en una rama `claude/pc-terreno`.
+### 3.16 ⏳ Alto do Castro en Unreal: parapeto, fosos, terrazas, casas y humos, por probar en el PC (U1; Xoán, 21-12-2026; rama `claude/xoan-alto`)
+
+La silueta del castro madre, a 0,84 km al SSE de la croa, como está hacia el 300 a. C. (fase 2; `demo-unreal.md` §2.5 y §12.3): parapeto de tierra de oeste a sur por el norte y el este, más alto al norte; un foso por fuera y otro al pie del escarpe sur; tres terrazas al oeste y suroeste (la tercera, reconstruida); 9 casas redondas con cono de paja vieja y gris; un humo por casa. Sin piedra. Hecho en la nube con Blender (`tools/render/alto_juego.py`, plano en `tools/render/alto_castro.py`). Láminas: `docs/capturas/render/alto-do-castro-desde-castrolandin.jpg` y `alto-do-castro-cerca.jpg`.
+
+- **Mallas** (`game/Fuentes/AltoDoCastro/`, 12 FBX, 1,2 MB): `SM_Alto_Parapeto` (pivote en el centro de la croa, ajustada vértice a vértice al relieve del año 1) y tres casas (`SM_Alto_Casa_D5a`, `_D5b`, `_D6`; puerta a +X). Slots nuevos: `cesped` (el parapeto) y `paja_vieja`.
+- **Fosos y terrazas:** van **cavados en el relieve del año 1** (`castrolandin_1009_ano1.png`, regenerado con `tools/unreal/relieve_ano1.py`): una malla no puede cavar. Hace falta volver a generar el relieve del nivel con `-Relieve ano1` (la orden de §3.6) para que se vean.
+- **Dónde va cada pieza y los humos:** en `manifiesto.json`, `colocacion` (x, y, z en cm del nivel Primera y `yaw`) y `humos` (9 puntos para Niagara en el remate de cada cono, con `caudal`, `radio_cm` y `banda_cm`); `fosos` trae sus líneas para pintar el fondo de tierra húmica oscura. Colocarlas en el nivel es trabajo de Antía (`primera_nivel.py`).
+
+**Probado en la nube:** `alto_juego.py --comprobar` (unidades, cajas, triángulos y LOD de los 12 FBX) y el importador entero con un Unreal falso. **No se ha probado con Unreal de verdad.**
+
+**En el PC**, la misma orden de §3.13, que ahora importa también `/Game/Castro/AltoDoCastro`:
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\unreal\cabanas.ps1
+```
+**Qué buscar:** la línea verde `CABANAS: OK 37 piezas … AltoDoCastro: 10 colocaciones y 9 humos`. En el editor, `SM_Alto_Parapeto`: 3 LOD, caja de unos 50 × 63 × 8 m. Si se coloca a mano en (17800, 81800, z de `colocacion`), su pie tiene que quedar pegado al relieve del año 1 todo alrededor (sin huecos ni flotando), salvo los 6 cm que se levanta a propósito.
+
+**Riesgos:** con el relieve de hoy (`actual`) el parapeto encaja pero los fosos y las terrazas no aparecen; el relieve tiene un vértice cada 4 m, así que el foso sale en V y algo dentado de cerca (de lejos no se nota; con el Landscape definitivo de §3.5 se afina). La vegetación del monte puede tapar Alto desde Castrolandín: sin ella, la línea de vista libra unos 2 m.
 
 ### 3.17 ⏳ Por probar en el PC: el parte y los avisos del texto en Unreal (bloque 3; decisión 0081; Antía, 21-12-2026; rama `claude/unreal-nube-textos`)
 

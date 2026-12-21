@@ -14,6 +14,7 @@
 #include <string_view>
 #include <vector>
 
+#include "temp_dir.hpp"
 #include "galsim/conflicts.hpp"
 #include "galsim/orders.hpp"
 #include "galsim/people.hpp"
@@ -58,7 +59,7 @@ std::string without_larder(const std::string& text) {
 // (its intro is that of a loaded game: the report, or the slot being lived).
 std::unique_ptr<text::TextGame> save_and_load(text::TextGame& game, const text::GameOptions& o, const std::string& name,
                                               std::string& intro) {
-    const std::filesystem::path dir = std::filesystem::temp_directory_path() / "galsim_texto_cg1";
+    const std::filesystem::path dir = galsim::test::unique_temp_dir("galsim_texto_cg1");  // unique: two test runs at once
     std::filesystem::create_directories(dir);
     const std::string path = (dir / name).string();
     std::ostringstream said;
@@ -67,6 +68,7 @@ std::unique_ptr<text::TextGame> save_and_load(text::TextGame& game, const text::
     std::string error;
     std::unique_ptr<text::TextGame> loaded = text::TextGame::load_file(o, path + ".partida", error);
     REQUIRE_MESSAGE(loaded != nullptr, error);
+    std::filesystem::remove_all(dir);  // loaded: the file is no longer needed
     std::ostringstream out;
     loaded->intro(out);
     intro = out.str();

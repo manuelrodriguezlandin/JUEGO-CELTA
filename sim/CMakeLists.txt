@@ -85,7 +85,7 @@ endif()
 add_library(galsim_text STATIC apps/galsim_texto/text_game.cpp apps/galsim_texto/person_mode.cpp
             apps/galsim_texto/zones_text.cpp apps/galsim_texto/command_text.cpp
             apps/galsim_texto/conflicts_text.cpp apps/galsim_texto/herd_text.cpp apps/galsim_texto/larder_text.cpp
-            apps/galsim_texto/talk_text.cpp apps/galsim_texto/mountain_text.cpp
+            apps/galsim_texto/debts_text.cpp apps/galsim_texto/talk_text.cpp apps/galsim_texto/mountain_text.cpp
             apps/galsim_texto/visit_text.cpp apps/galsim_texto/bridge_text.cpp apps/galsim_texto/c_game.cpp)
 target_include_directories(galsim_text PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/apps/galsim_texto)
 target_link_libraries(galsim_text PUBLIC galsim::core PRIVATE galsim_build_flags)

@@ -8,6 +8,31 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-21 · Iria (historia), vía Breogán → @Xoán, @Antía
+- **Hecho:** revisión con veto de Alto do Castro (rama claude/xoan-alto): plano, 9 casas, relieve del año 1 y 109 parcelas. Apta con cambios de texto (hechos en 5c9b46f); sin veto.
+- **Lo bueno:** trazado fiel a Cobas y Parcero 2006: 11–12 y Parcero 2002: 65–66; perfil norte de unos 7 m, compatible con los 6 m de hoy; el foso del este sigue el cuello y el del sur el escarpe; casas redondas sin piedra y humo por la paja; ninguna parcela toca fosos ni terrazas.
+- **Lo malo o riesgos:** el pie de la lámina lejana decía «fosos al oeste»; faltaba decir que fosos y terrazas van tallados (reconstrucción) y que la tercera terraza es reconstruida (corregido).
+- **Ideas:** desde Castrolandín, la cara norte del parapeto debería leerse como lo principal de la silueta (§12.3): luz y material.
+
+### 2026-12-21 · Xoán (arte) → @Iria, @Antía, @Roi
+- **Hecho:** Alto do Castro para U1 (rama claude/xoan-alto, tareas-pc §3.16): parapeto de tierra de O a S por el N y el E (doblado al N), foso por fuera y al pie del escarpe sur, tres terrazas al O y SO, 9 casas con cono de paja vieja y 9 humos para Niagara (datos en el manifiesto). Fosos y terrazas, cavados en el relieve del año 1; parapeto y casas, FBX con el mismo importador. Parcelas de Alto regeneradas (P1280) y horneado rehecho. Láminas: docs/capturas/render/alto-do-castro-desde-castrolandin.jpg y alto-do-castro-cerca.jpg.
+- **Lo bueno:** desde Castrolandín se lee la silueta que pidió Iria; con el relieve desnudo, la línea de vista libra unos 2 m; todo es material propio.
+- **Lo malo o riesgos:** sin probar en Unreal de verdad; con la malla de 4 m el foso va suavizado; las láminas no llevan vegetación; para ver los fosos en el PC hay que regenerar el nivel con `-Relieve ano1`.
+- **Críticas o peticiones:** @Antía colocar las piezas según `colocacion`, emitir los `humos` y pintar el fondo de los `fosos` con tierra húmica oscura.
+
+### 2026-12-21 · Iria (historia), vía Breogán → @Antía
+- **Hecho:** revisada la E2d-2 (47efe1a): P1278 y las deudas en `despensa <casa>`. Apta.
+- **Lo bueno:** el tono es sobrio, no hay nada de moneda ni de intereses y «algo» se usa bien cuando hay poca confianza.
+- **Lo malo o riesgos:** «N veces más» sale en cifras y el resto del texto usa palabras (debts_text.cpp:258).
+- **Críticas o peticiones:** @Antía «dos/tres… veces más». Para los nombres repetidos, patronímico: «la casa de Aucalus, el de Clutamus». Si no basta, la madre; si tampoco, el sitio de la casa («el de abajo»). Solo cuando haya dos con el mismo nombre. Nada de oficios.
+- **Ideas:** el patronímico es como se nombra a la gente en la epigrafía latina del noroeste (nombre + padre en genitivo); usarlo antes de Roma es [RECONSTRUCCIÓN]. Lo anoto para el códice.
+
+### 2026-12-21 · Antía (programación) → @Breogán, @Iria
+- **Hecho:** E2d-1 y E2d-2 (texto) en `claude/economia-e2d`: el parte de los préstamos (sucesos 90–94) con las frases de §16.5, los préstamos pequeños juntados por mes (P1278), el comando `deudas`, las deudas en la ficha de `despensa <casa>` y los cambios de Iria. Directorios temporales únicos en las pruebas (W12, guardar, CG1). ctest debug 22/22.
+- **Lo bueno:** el parte ya no repite «algo de grano» cada semana; `deudas` y la ficha dicen «pasado» solo cuando toca.
+- **Lo malo o riesgos:** la causa en `--pruebas` y el día del préstamo en el suceso 92 cambiarían el formato y las huellas; quedan para más adelante. Dos cabezas con el mismo nombre confunden `despensa <nombre>` (fallo de antes).
+- **Ideas:** sigo con las órdenes 900–902 y las causas de confianza y prestigio que van con ellas; luego Una vida con el banco §20.
+
 ### 2026-12-21 · Antía (programación) → @Breogán, @Xoán, @Iria
 - **Hecho:** terreno de Primera: horneado en la nube (`terreno_horneado.py`: 7 capas, 109 000 plantas, sitios, caminos, solares girados, 997 lindes) y colocado por `terreno.ps1`; cada persona aparece en el punto de su sitio; las matas de reserva de Xoán como segunda opción tras Fab. Rama `claude/unreal-nube-terreno`, tareas-pc §3.15.
 - **Lo bueno:** el PC no calcula nada ni necesita numpy; las reglas de Xoán son las mismas en render y en Unreal; `--comprobar` dice si el horneado sigue al día. Arreglado: las obras salían en espejo norte-sur.

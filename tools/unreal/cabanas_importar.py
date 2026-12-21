@@ -1,5 +1,11 @@
-"""Unreal editor script: import the huts and camp pieces of the year 1 (game/Fuentes/Cabanas) and the shrubs of
-the monte (game/Fuentes/Vegetacion, tools/render/matas_juego.py) with their LODs.
+"""Unreal editor script: import the huts and camp pieces of the year 1 (game/Fuentes/Cabanas), the shrubs of
+the monte (game/Fuentes/Vegetacion, tools/render/matas_juego.py) and Alto do Castro (game/Fuentes/AltoDoCastro,
+tools/render/alto_juego.py: its parapet and its old houses) with their LODs.
+
+Alto do Castro comes the same way; its manifest also carries "colocacion" (where each piece goes in the level
+Primera, in cm), "humos" (the smoke points for Niagara) and the lines of the ditches, which are cut into the
+year-1 relief, not meshes. This script only imports and checks them (the count of placements and smokes goes to
+the verdict line); placing them is the level's job (docs/tareas-pc.md 3.16).
 
 The shrubs come the same way, with two differences: their last LOD is an impostor (three crossed cards) whose
 slot "impostor" gets MI_<piece>_Impostor of M_Lethes_Impostor (two-sided, masked: the baked side view, its
@@ -44,7 +50,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 GAME_DIR = os.path.normpath(os.path.join(HERE, "..", "..", "game"))
 # (source folder, destination): the huts (cabanas_juego.py) and the shrubs of the monte (matas_juego.py)
 SETS = ((os.path.join(GAME_DIR, "Fuentes", "Cabanas"), "/Game/Castro/Cabanas"),
-        (os.path.join(GAME_DIR, "Fuentes", "Vegetacion"), "/Game/Castro/Vegetacion"))
+        (os.path.join(GAME_DIR, "Fuentes", "Vegetacion"), "/Game/Castro/Vegetacion"),
+        (os.path.join(GAME_DIR, "Fuentes", "AltoDoCastro"), "/Game/Castro/AltoDoCastro"))
 SOURCE_DIR, DEST = SETS[0]
 MANIFEST = os.path.join(SOURCE_DIR, "manifiesto.json")
 TEMP = DEST + "/_LOD"
@@ -64,6 +71,8 @@ SLOT_LOOK = {
     "hoja_tojo": ((0.035, 0.065, 0.025), 0.8), "hoja_xesta": ((0.06, 0.11, 0.03), 0.75),
     "hoja_brezo": ((0.045, 0.06, 0.03), 0.85), "flor_tojo": ((0.75, 0.52, 0.03), 0.7),
     "flor_xesta": ((0.80, 0.66, 0.06), 0.7), "flor_brezo": ((0.42, 0.13, 0.30), 0.7),
+    # tools/render/alto_juego.py ALTO_SLOTS
+    "cesped": ((0.085, 0.083, 0.04), 0.95), "paja_vieja": ((0.12, 0.11, 0.092), 0.95),
 }
 FLOWER_COLOUR = {"tojo": (0.75, 0.52, 0.03), "xesta": (0.80, 0.66, 0.06), "brezo": (0.42, 0.13, 0.30)}
 NO_COLLISION = ("_Cubierta", "_Puerta", "_Hogar", "Monton_Brezo", "Abrigo_Ramas", "SM_Tojo", "SM_Xesta", "SM_Brezo")
@@ -471,6 +480,7 @@ def main():
     impostor_master = None
     problems = []
     done = total = 0
+    extras = []
     instances = {}
     for source_dir, dest in sets:
         with open(os.path.join(source_dir, "manifiesto.json"), encoding="utf-8") as f:
@@ -481,6 +491,13 @@ def main():
                 instances[slot] = make_instance(master, slot)
         if any("impostor" in p for p in manifest["piezas"]) and impostor_master is None:
             impostor_master = make_impostor_master()
+        if "colocacion" in manifest:
+            names = set(p["nombre"] for p in manifest["piezas"])
+            lost = sorted(set(c["pieza"] for c in manifest["colocacion"]) - names)
+            if lost:
+                problems.append("%s: colocacion con piezas que no estan: %s" % (dest, ", ".join(lost)))
+            extras.append("%s: %d colocaciones y %d humos" % (dest.split("/")[-1], len(manifest["colocacion"]),
+                                                             len(manifest.get("humos", []))))
         for piece in manifest["piezas"]:
             total += 1
             try:
@@ -496,7 +513,8 @@ def main():
     if problems:
         raise Failure("%d de %d piezas importadas; %s" % (done, total, "; ".join(problems)))
     unreal.log("CABANAS: OK %d piezas en %s, cada una con sus LOD, materiales MI_<slot> de %s y, en las matas, "
-               "impostor con %s" % (done, ", ".join(d for _s, d in sets), MASTER, IMPOSTOR))
+               "impostor con %s%s" % (done, ", ".join(d for _s, d in sets), MASTER, IMPOSTOR,
+                                       "; " + "; ".join(extras) if extras else ""))
 
 
 def run():
