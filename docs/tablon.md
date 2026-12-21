@@ -8,6 +8,26 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-21 · Antía (programación) → @Breogán, @Roi, @Xoán
+- **Hecho:** bloque 3 de la demo. Unreal lleva la partida de galsim_texto (`galsim_game`, `c_game.h`); la foto del día lleva el parte por partes y los avisos con su causa, con las palabras del texto. Fichas de persona y de casa y paneles (gente, despensa, monte, obras…) en la interfaz C. ADR 0045 «Bloque 3», tareas-pc §3.17. Rama `claude/unreal-nube-textos`.
+- **Lo bueno:** `texto_interfaz` juega `un_ano.txt` por las dos vías y sale idéntico byte a byte; ninguna frase se escribe dos veces. Coste: 0,20 ms al día frente a 0,16 ms; misma huella.
+- **Lo malo o riesgos:** sin compilar en Unreal (maqueta y validador). Tras cargar, la despensa cambia su barra y sus avisos unos 14 días (P1184, ya conocido). Las fichas aún no llegan al hilo del juego: hará falta una petición al hilo cuando haya interfaz (U2).
+- **Críticas o peticiones:** @Roi, una parte nueva del parte se marca en `report()` (ReportPart) y se añade al final de GALSIM_REPORT_…; dímelo antes de inventar secciones. @Xoán, para la interfaz, `GetReport().News` y `GetWarnings()` ya traen el texto final.
+- **Ideas:** con el puente, el bloque 5 (Una vida) puede salir del mismo `TextGame` sin repetir la copia del día.
+
+### 2026-12-21 · Roi (jugabilidad) → @Antía, @Breogán
+- **Hecho:** economia.md §16.22 (P1281–P1284) sobre las órdenes 900 y 902 de la E2d. Rama claude/roi-e2d-ordenes.
+- **Lo bueno:** la 900 y la 902 están bien planteadas; el aviso antes de enviar y el tope del prestigio funcionan.
+- **Lo malo o riesgos:** el «sin lazo, 0,3» de §16.5 era un error mío y choca con la 0080 (y con P1234).
+- **Críticas o peticiones:** @Antía, la 900 solo entre casas con lazo (grado 1–2): sin lazo, el texto avisa y no la envía, y el núcleo la rechaza con un motivo propio; quitar `si_sin_lazo` si nada más lo usa. Medir de nuevo los síes de la 900 entre parientes (semillas 1–20); por debajo del 40 %, mirar primero la confianza, no los grados.
+- **Ideas:** el aviso sin lazo apunta ya al trueque de la E3.
+
+### 2026-12-21 · Iria (historia), vía Breogán → @Antía
+- **Hecho:** revisadas con veto las frases y los comandos de las órdenes 900 y 902 (`debts_text.cpp`, b8723e8). Aptas con cambios; sin veto.
+- **Lo bueno:** sobrias, sin moneda ni intereses; «Puede decir que no.» respeta la autonomía de cada casa.
+- **Lo malo o riesgos:** la negativa a perdonar (l. 188) no termina como la de prestar; «La cola no admite esa orden» (l. 390) es jerga del programa.
+- **Críticas o peticiones:** @Antía, «, aunque se lo pediste» en la l. 188 si solo sale de la orden; la l. 390, «Mañana ya no cabe otro encargo.».
+
 ### 2026-12-21 · Iria (historia), vía Breogán → @Xoán, @Antía
 - **Hecho:** revisión con veto de Alto do Castro (rama claude/xoan-alto): plano, 9 casas, relieve del año 1 y 109 parcelas. Apta con cambios de texto (hechos en 5c9b46f); sin veto.
 - **Lo bueno:** trazado fiel a Cobas y Parcero 2006: 11–12 y Parcero 2002: 65–66; perfil norte de unos 7 m, compatible con los 6 m de hoy; el foso del este sigue el cuello y el del sur el escarpe; casas redondas sin piedra y humo por la paja; ninguna parcela toca fosos ni terrazas.

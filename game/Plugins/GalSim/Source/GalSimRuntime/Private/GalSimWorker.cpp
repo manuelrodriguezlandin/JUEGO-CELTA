@@ -90,7 +90,11 @@ uint32 FGalSimWorker::Run()
 	// The founding simulates decades of history first: about a second.
 	char ErrorText[512] = {0};
 	const double Started = FPlatformTime::Seconds();
-	World = galsim_fe_start(Seed, TCHAR_TO_UTF8(*DataDirectory), ErrorText, sizeof(ErrorText));
+	// Block 3 (ADR 0045, P1034): the game of galsim_texto (the same founding and
+	// systems), so that its report and warnings are the text's; every read goes
+	// through the read-only view of its world.
+	Game = galsim_fe_start_game(Seed, TCHAR_TO_UTF8(*DataDirectory), ErrorText, sizeof(ErrorText));
+	World = Game != nullptr ? galsim_game_world(Game) : nullptr;
 	if (World == nullptr)
 	{
 		{
@@ -112,7 +116,11 @@ uint32 FGalSimWorker::Run()
 		if (DaysCompleted.load() < DaysRequested.load())
 		{
 			const double StepStart = FPlatformTime::Seconds();
-			galsim_world_step_days(World, 1);
+			if (galsim_fe_step_game(Game) == 0)
+			{
+				UE_LOG(LogGalSim, Warning, TEXT("galsim: the day did not advance"));
+			}
+			World = galsim_game_world(Game);
 			Publish((FPlatformTime::Seconds() - StepStart) * 1000.0);
 			DaysCompleted.fetch_add(1); // after Publish: "completed" means "visible"
 		}
@@ -122,7 +130,8 @@ uint32 FGalSimWorker::Run()
 		}
 	}
 
-	galsim_world_destroy(World);
+	galsim_game_destroy(Game);
+	Game = nullptr;
 	World = nullptr;
 	return 0;
 }
@@ -363,6 +372,79 @@ void FGalSimWorker::CopyWeather(const galsim_weather& In, FGalSimWeather& Out)
 	Out.DryRun = In.dry_run;
 }
 
+// Block 3: one line of the last report, UTF-8 from the core.
+FString FGalSimWorker::ReadText(uint32 Part, uint32 Index, int64& Day, uint32& Flags)
+{
+	galsim_line Info;
+	FMemory::Memzero(&Info, sizeof(Info));
+	const size_t Length = galsim_game_report_line(Game, Part, Index, &Info, nullptr, 0);
+	Day = Info.day;
+	Flags = Info.flags;
+	if (Length == 0)
+	{
+		return FString();
+	}
+	TextBuffer.SetNumZeroed(static_cast<int32>(Length) + 1);
+	galsim_game_report_line(Game, Part, Index, &Info, TextBuffer.GetData(), static_cast<size_t>(TextBuffer.Num()));
+	return FString(UTF8_TO_TCHAR(TextBuffer.GetData()));
+}
+
+// Block 3 (ADR 0045, P1034): the report of the day part by part and its warnings,
+// the same calls as sim/tests/c_game_sequence.c.
+void FGalSimWorker::PublishTexts(FGalSimSnapshot& Snapshot)
+{
+	galsim_report Report;
+	FMemory::Memzero(&Report, sizeof(Report));
+	if (galsim_game_report(Game, &Report) != 0)
+	{
+		FGalSimReport& Out = Snapshot.Report;
+		Out.bValid = true;
+		Out.Number = static_cast<int32>(Report.number);
+		Out.Day = static_cast<int32>(Report.day);
+		Out.FromDay = static_cast<int32>(Report.from_day);
+		Out.Hidden = static_cast<int32>(Report.hidden);
+		TArray<FGalSimReportLine>* Parts[GALSIM_REPORT_PARTS] = {
+			&Out.Header, &Out.Population, &Out.Bar, &Out.Today, &Out.Assembly, &Out.News, &Out.Eve, &Out.Theft};
+		for (uint32 Part = 0; Part < GALSIM_REPORT_PARTS; ++Part)
+		{
+			Parts[Part]->Reserve(static_cast<int32>(Report.lines[Part]));
+			for (uint32 Index = 0; Index < Report.lines[Part]; ++Index)
+			{
+				int64 Day = 0;
+				uint32 Flags = 0;
+				FGalSimReportLine& Line = Parts[Part]->AddDefaulted_GetRef();
+				Line.Text = ReadText(Part, Index, Day, Flags);
+				Line.Day = static_cast<int32>(Day);
+				Line.bShown = (Flags & GALSIM_LINE_SHOWN) != 0;
+				Line.bKept = (Flags & GALSIM_LINE_KEPT) != 0;
+			}
+		}
+	}
+	const uint32 Count = galsim_game_warning_count(Game);
+	Snapshot.Warnings.Reserve(static_cast<int32>(Count));
+	for (uint32 Index = 0; Index < Count; ++Index)
+	{
+		galsim_warning In;
+		FMemory::Memzero(&In, sizeof(In));
+		if (galsim_game_warning(Game, Index, &In) == 0)
+		{
+			continue;
+		}
+		FGalSimWarning& Out = Snapshot.Warnings.AddDefaulted_GetRef();
+		Out.Cause = static_cast<int32>(In.cause);
+		Out.Detail = static_cast<int32>(In.detail);
+		Out.Who = static_cast<int32>(FMath::Min<uint64>(In.who, static_cast<uint64>(MAX_int32)));
+		Out.Day = static_cast<int32>(In.day);
+		const size_t Length = galsim_game_warning_text(Game, Index, nullptr, 0);
+		if (Length > 0)
+		{
+			TextBuffer.SetNumZeroed(static_cast<int32>(Length) + 1);
+			galsim_game_warning_text(Game, Index, TextBuffer.GetData(), static_cast<size_t>(TextBuffer.Num()));
+			Out.Text = FString(UTF8_TO_TCHAR(TextBuffer.GetData()));
+		}
+	}
+}
+
 void FGalSimWorker::Publish(double StepMilliseconds)
 {
 	const double ReadStart = FPlatformTime::Seconds();
@@ -494,6 +576,7 @@ void FGalSimWorker::Publish(double StepMilliseconds)
 	}
 
 	PublishBlocks(*Snapshot);
+	PublishTexts(*Snapshot);
 
 	Snapshot->StepMilliseconds = StepMilliseconds;
 	Snapshot->ReadMilliseconds = (FPlatformTime::Seconds() - ReadStart) * 1000.0;

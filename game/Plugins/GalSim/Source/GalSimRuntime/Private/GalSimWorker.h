@@ -17,6 +17,7 @@
 class FEvent;
 class FRunnableThread;
 struct galsim_world;
+struct galsim_game;
 struct galsim_weather;
 
 DECLARE_LOG_CATEGORY_EXTERN(LogGalSim, Log, All);
@@ -55,10 +56,16 @@ private:
 	void ReadLabels();
 	void ReadSitePoints();
 	void PublishBlocks(FGalSimSnapshot& Snapshot);
+	void PublishTexts(FGalSimSnapshot& Snapshot);
+	FString ReadText(uint32 Part, uint32 Index, int64& Day, uint32& Flags);
 
 	const uint64 Seed;
 	const FString DataDirectory;
-	galsim_world* World = nullptr; // owned by the worker thread
+	// Block 3 (ADR 0045, P1034): the game of galsim_texto, owned by the worker
+	// thread, and the read-only view of its world that every read uses.
+	galsim_game* Game = nullptr;
+	const galsim_world* World = nullptr;
+	TArray<char> TextBuffer; // worker thread only
 	FRunnableThread* Thread = nullptr;
 	FEvent* WakeEvent = nullptr;
 

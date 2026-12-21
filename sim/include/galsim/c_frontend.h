@@ -18,6 +18,13 @@
  *      (galsim_fe_read_castro), the houses (galsim_fe_house_count, then
  *      galsim_world_houses into that many) and the mountain (the same with
  *      galsim_fe_node_count and galsim_world_mountain).
+ *   With block 3 (galsim/c_game.h; ADR 0045, P1034) the front-end holds the
+ *   game of galsim_texto instead of a bare world: galsim_fe_start_game, then
+ *   each day galsim_fe_step_game («dia»: the day and its report), the report
+ *   (galsim_game_report and galsim_game_report_line, part by part) and the
+ *   warnings of the day (galsim_game_warning_count, galsim_game_warning and
+ *   galsim_game_warning_text); then all of step 2 on galsim_game_world.
+ *   The ctest `c_game_sequence` makes the same calls.
  *   3. Within the day the front-end owns the clock: galsim_fe_slot_at turns a
  *      fraction of the day into the agenda slot to show, and galsim_fe_bed_state
  *      the weather of that period into the sound bed (sonido.md 17.3).
@@ -30,6 +37,7 @@
 #include <string.h>
 
 #include "galsim/c_api.h"
+#include "galsim/c_game.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -66,6 +74,39 @@ typedef struct galsim_fe_person {
 
 /* Checks the version of the library linked against this header and creates the
  * founding world. Returns NULL with the reason in `error` on failure. */
+/* Block 3: checks the version and creates the game of galsim_texto
+ * (GALSIM_GAME_TEXT), with its welcome and first report written. NULL with the
+ * reason in `error` on failure. */
+static inline galsim_game* galsim_fe_start_game(uint64_t seed, const char* data_dir, char* error, size_t error_capacity) {
+    galsim_game* game;
+    if (galsim_api_version() != GALSIM_API_VERSION) {
+        if (error != NULL && error_capacity > 0) {
+            const char* message = "galsim: the library and c_api.h are of different versions";
+            size_t n = 0;
+            while (message[n] != '\0' && n + 1 < error_capacity) {
+                error[n] = message[n];
+                ++n;
+            }
+            error[n] = '\0';
+        }
+        return NULL;
+    }
+    game = galsim_game_create(seed, GALSIM_GAME_TEXT, data_dir, error, error_capacity);
+    if (game != NULL) galsim_game_intro(game);
+    return game;
+}
+
+/* Block 3: one day, as a player of galsim_texto who types «dia» (the day and
+ * its report; at most one day, also on the eve of an assembly or a theft).
+ * Returns 1 if a day was lived. */
+static inline int galsim_fe_step_game(galsim_game* game) {
+    int64_t before;
+    if (game == NULL) return 0;
+    before = galsim_world_days_elapsed(galsim_game_world(game));
+    if (galsim_game_execute(game, "dia") != 1) return 0;
+    return galsim_world_days_elapsed(galsim_game_world(game)) == before + 1 ? 1 : 0;
+}
+
 static inline galsim_world* galsim_fe_start(uint64_t seed, const char* data_dir, char* error, size_t error_capacity) {
     if (galsim_api_version() != GALSIM_API_VERSION) {
         if (error != NULL && error_capacity > 0) {

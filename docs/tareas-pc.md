@@ -602,6 +602,26 @@ powershell -ExecutionPolicy Bypass -File tools\unreal\cabanas.ps1
 
 **Riesgos:** con el relieve de hoy (`actual`) el parapeto encaja pero los fosos y las terrazas no aparecen; el relieve tiene un vértice cada 4 m, así que el foso sale en V y algo dentado de cerca (de lejos no se nota; con el Landscape definitivo de §3.5 se afina). La vegetación del monte puede tapar Alto desde Castrolandín: sin ella, la línea de vista libra unos 2 m.
 
+### 3.17 ⏳ Por probar en el PC: el parte y los avisos del texto en Unreal (bloque 3; decisión 0081; Antía, 21-12-2026; rama `claude/unreal-nube-textos`)
+
+**Qué es:** Unreal ya no lleva un mundo suelto, sino la partida de `galsim_texto` entera (ADR 0045, «Bloque 3»). Cada día avanza como un jugador que escribe «dia», y la foto del día lleva el parte y los avisos **con las mismas palabras que el texto**. Todavía no hay interfaz que los enseñe: de momento se miran en el registro.
+
+**Antes:** §3.12 y §3.15.
+
+**Órdenes** (PowerShell, en `C:\Lethes`, tras `git pull`):
+```powershell
+cmake --preset unreal
+cmake --build --preset unreal --target galsim_core galsim_text      # ahora son dos bibliotecas
+powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1 -Relieve ano1 -Calidad baja -Jugar
+```
+
+**Qué mirar:**
+1. **Que compile y enlace.** Lo nuevo: `GalSimWorker.cpp` (`PublishTexts`, `ReadText`), `GalSimTypes.h` (`FGalSimReport`, `FGalSimReportLine`, `FGalSimWarning`), `GalSimSubsystem` (`GetReport`, `GetWarnings`) y `GalSimCore.Build.cs`, que enlaza también `galsim_text.lib`. Si sale LNK1181 con `galsim_text.lib`, falta la segunda orden de arriba. Si sale LNK2019 con un `galsim_game_…`, el `.lib` es de antes de esta rama.
+2. **Que la gente se mueva igual que antes.** La partida es la misma (las mismas personas, las mismas obras y la misma huella que `galsim_texto --seed 42`); solo cambia quién la lleva.
+3. **El coste:** `GetLastStepMilliseconds` y `GetLastReadMilliseconds`. En la nube (release), un día con su parte cuesta 0,20 ms, frente a 0,16 ms del mundo solo, y leer las líneas, 1 µs. La huella es la misma que la del mundo solo. Apunta las cifras del portátil.
+4. **El parte en el registro.** Desde la consola del juego (`~`), con un Blueprint de una línea o desde el `GalSimTestActor`: `GetReport().News` y `GetWarnings()`. Las frases tienen que salir con tildes y eñes bien (UTF-8 → `FString`), por ejemplo «20 de marzo de 300 a. C.» o «Castrolandín». Si salen caracteres raros, copia una línea aquí.
+5. Apunta aquí el resultado, con capturas y cifras, en una rama `claude/pc-textos`.
+
 ## 4. ⏳ Leer fuentes que la nube no puede abrir (para una sesión de Claude Code en el PC)
 
 **Primera tanda (19-12-2026, sesión de la nube con el PC conectado):** informe completo en [`informes/pc-fuentes-2026-12-19.md`](informes/pc-fuentes-2026-12-19.md).

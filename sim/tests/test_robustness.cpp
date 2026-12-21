@@ -18,6 +18,7 @@
 
 #include "galsim/agenda.hpp"
 #include "galsim/assembly.hpp"
+#include "galsim/c_game.h"
 #include "galsim/death_causes.hpp"
 #include "galsim/calendar.hpp"
 #include "galsim/demography.hpp"
@@ -1625,6 +1626,56 @@ TEST_CASE("Corrupt text game saves are rejected or still run (ADR 0033)") {
         CHECK(loaded->day() >= 0);
     }
     MESSAGE("corrupt text game saves: " << rejected << " of 60 rejected");
+    CHECK(rejected > 0);
+}
+
+TEST_CASE("Corrupt games through the C bridge are rejected or still read (ADR 0045 block 3)") {
+    char error[256] = {0};
+    galsim_game* game = galsim_game_create(95, GALSIM_GAME_TEXT, GALSIM_DATA_DIR, error, sizeof error);
+    REQUIRE_MESSAGE(game != nullptr, error);
+    REQUIRE(galsim_game_execute(game, "dia 3") == 1);
+    std::vector<std::uint8_t> save(galsim_game_save(game, nullptr, 0));
+    REQUIRE(galsim_game_save(game, save.data(), save.size()) == save.size());
+    galsim_game_destroy(game);
+
+    Rng rng(33);
+    int rejected = 0;
+    std::vector<char> buffer(1 << 16);
+    for (int i = 0; i < 24; ++i) {
+        std::vector<std::uint8_t> bad = save;
+        if (i % 3 == 0) {
+            bad.resize(static_cast<std::size_t>(rng.uniform_int(0, static_cast<std::int64_t>(save.size()) - 1)));
+        } else {
+            const auto at = static_cast<std::size_t>(rng.uniform_int(0, static_cast<std::int64_t>(save.size()) - 9));
+            bad[at] ^= static_cast<std::uint8_t>(1U << rng.uniform_int(0, 7));
+            const std::uint64_t sum = text::TextGame::checksum(
+                std::span<const std::byte>(reinterpret_cast<const std::byte*>(bad.data()), bad.size() - 8));
+            for (std::size_t k = 0; k < 8; ++k) bad[bad.size() - 8 + k] = static_cast<std::uint8_t>(sum >> (8 * k));
+        }
+        INFO("mutation " << i);
+        galsim_game* loaded = galsim_game_load(bad.data(), bad.size(), GALSIM_DATA_DIR, error, sizeof error);
+        if (loaded == nullptr) {
+            CHECK(error[0] != '\0');
+            ++rejected;
+            continue;
+        }
+        CHECK(galsim_game_execute(loaded, "dia") == 1);
+        galsim_report report{};
+        CHECK(galsim_game_report(loaded, &report) == 1);
+        for (std::uint32_t part = 0; part < GALSIM_REPORT_PARTS; ++part) {
+            for (std::uint32_t k = 0; k < report.lines[part]; ++k) {
+                CHECK(galsim_game_report_line(loaded, part, k, nullptr, buffer.data(), buffer.size()) > 0);
+            }
+        }
+        for (std::uint32_t k = 0; k < galsim_game_warning_count(loaded); ++k) {
+            CHECK(galsim_game_warning_text(loaded, k, buffer.data(), buffer.size()) > 0);
+        }
+        (void)galsim_game_sheet(loaded, GALSIM_PANEL_PEOPLE, 0, buffer.data(), buffer.size());
+        (void)galsim_game_sheet(loaded, GALSIM_SHEET_PERSON, 1, buffer.data(), buffer.size());
+        CHECK(galsim_world_days_elapsed(galsim_game_world(loaded)) > 0);
+        galsim_game_destroy(loaded);
+    }
+    MESSAGE("corrupt games through the C bridge: " << rejected << " of 24 rejected");
     CHECK(rejected > 0);
 }
 

@@ -1,4 +1,5 @@
 #include "galsim/c_api.h"
+#include "galsim/c_world.hpp"
 
 #include <cstddef>
 #include <cstring>
@@ -20,20 +21,6 @@
 #include "galsim/scenario.hpp"
 #include "galsim/world.hpp"
 
-struct galsim_world {
-    galsim::World world;
-    galsim::DemographySystem* demography = nullptr;  // Owned by `world`; null without demography.
-    galsim::NamingSystem* naming = nullptr;          // Owned by `world`; null without names.
-    galsim::AgendaSystem* agenda = nullptr;          // Owned by `world`; null without the agenda.
-    galsim::AssemblySystem* assembly = nullptr;      // Owned by `world`; null without the assembly.
-    galsim::ConstructionSystem* construction = nullptr;  // Owned by `world`; null without the construction.
-    galsim::NeedsSystem* needs = nullptr;  // Owned by `world`; null without the castro systems (the weather).
-    // Blocks 1 and 2 of the demo (ADR 0045): read only.
-    galsim::FoodSystem* food = nullptr;
-    galsim::SkillsSystem* skills = nullptr;
-    galsim::ZonesSystem* zones = nullptr;
-    galsim::MountainSystem* mountain = nullptr;
-};
 
 static_assert(GALSIM_SEASON_WINTER == static_cast<unsigned>(galsim::Season::Winter) &&
               GALSIM_SEASON_SPRING == static_cast<unsigned>(galsim::Season::Spring) &&
@@ -135,7 +122,12 @@ galsim_world* galsim_world_create(uint64_t seed, int32_t start_year) {
     galsim::WorldConfig config;
     config.seed = seed;
     config.start_year = start_year;
-    return new (std::nothrow) galsim_world{galsim::World(config)};
+    std::unique_ptr<galsim::World> owned(new (std::nothrow) galsim::World(config));
+    if (owned == nullptr) {
+        return nullptr;
+    }
+    galsim::World& world = *owned;
+    return new (std::nothrow) galsim_world{std::move(owned), world};
 }
 
 void galsim_world_destroy(galsim_world* world) { delete world; }
@@ -238,16 +230,7 @@ galsim_world* galsim_world_create_castro(uint64_t seed, int32_t start_year, uint
         delete world;
         return nullptr;
     }
-    world->demography = setup.demography;
-    world->naming = setup.naming;
-    world->agenda = setup.agenda;
-    world->assembly = setup.assembly;
-    world->construction = setup.construction;
-    world->needs = setup.needs;
-    world->food = setup.food;
-    world->skills = setup.skills;
-    world->zones = setup.zones;
-    world->mountain = setup.mountain;
+    world->set_systems(setup);
     write_error(error, error_capacity, "");
     return world;
 }
@@ -279,10 +262,26 @@ galsim_world* galsim_world_create_game(uint64_t seed, int32_t start_year, uint32
         write_error(error, error_capacity, setup.error);
         return nullptr;
     }
-    galsim_world* world = new (std::nothrow) galsim_world{std::move(*setup.world), setup.demography, setup.naming,
-                                                          setup.agenda, setup.assembly, setup.construction,
-                                                          setup.needs, setup.food, setup.skills, setup.zones,
-                                                          setup.mountain};
+    std::unique_ptr<galsim::World> owned(new (std::nothrow) galsim::World(std::move(*setup.world)));
+    galsim_world* world = nullptr;
+    if (owned != nullptr) {
+        galsim::World& w = *owned;
+        world = new (std::nothrow) galsim_world{std::move(owned), w};
+    }
+    if (world != nullptr) {
+        galsim::CastroSetup systems;
+        systems.demography = setup.demography;
+        systems.naming = setup.naming;
+        systems.agenda = setup.agenda;
+        systems.assembly = setup.assembly;
+        systems.construction = setup.construction;
+        systems.needs = setup.needs;
+        systems.food = setup.food;
+        systems.skills = setup.skills;
+        systems.zones = setup.zones;
+        systems.mountain = setup.mountain;
+        world->set_systems(systems);
+    }
     write_error(error, error_capacity, world != nullptr ? "" : "out of memory");
     return world;
 }

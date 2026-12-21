@@ -2076,17 +2076,11 @@ void TextGame::follow_to(std::int64_t day, std::ostream& out) {
     }
     for (std::int64_t d = 0; world_.days_elapsed() < day; ++d) {
         world_.step_days(1);
-        std::string why;
-        if (mountain) {
-            for (const TimeCut& c : life_->common_cuts(world_, castro_)) {
-                if (c.kind == cut_code::kFireEscape || c.kind == cut_code::kBurnEve) why += (why.empty() ? "" : "; ") + cut_words(c);
-            }
-        }
-        // W15 (ADR 0063 §16.2.4): a theft stops the time at the end of its day.
         note_parties();
-        if (theft_stop(true)) {  // also a forced «dejar» (P1084)
-            ++stats_.theft_stops;
-            why += (why.empty() ? "" : "; ") + std::string("esta noche se han llevado ganado");
+        std::string why;
+        for (const Warning& w : warnings(true)) {
+            why += (why.empty() ? "" : "; ") + w.words;
+            if (w.theft) ++stats_.theft_stops;
         }
         if (why.empty()) continue;
         out << "(Se corta el tiempo tras " << d + 1 << (d == 0 ? " día" : " días") << ": " << why << ".)\n";
@@ -2104,15 +2098,13 @@ void TextGame::follow_until_warning(std::ostream& out) {
     }
     for (std::int64_t d = 0; d < kDaysPerYear; ++d) {
         world_.step_days(1);
-        const std::vector<TimeCut> cuts = life_->common_cuts(world_, castro_);
         note_parties();
-        const bool theft = theft_stop(true);  // W15 (ADR 0063 §16.2.4); also a forced «dejar» (P1084)
-        if (cuts.empty() && !theft) continue;
+        const std::vector<Warning> found = warnings(false);
+        if (found.empty()) continue;
         std::string why;
-        for (const TimeCut& c : cuts) why += (why.empty() ? "" : "; ") + cut_words(c);
-        if (theft) {
-            ++stats_.theft_stops;
-            why += (why.empty() ? "" : "; ") + std::string("esta noche se han llevado ganado");
+        for (const Warning& w : found) {
+            why += (why.empty() ? "" : "; ") + w.words;
+            if (w.theft) ++stats_.theft_stops;
         }
         out << "(Se corta el tiempo tras " << d + 1 << (d == 0 ? " día" : " días") << ": " << why << ".)\n";
         forced_stop_ = true;

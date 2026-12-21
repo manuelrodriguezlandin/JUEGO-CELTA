@@ -20,8 +20,8 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
   - Antía, la simiente prestada y que pagar el pleito salde la deuda (P1267);
   - otra Antía, la interfaz C de la demo y el instalador del portátil;
   - Xoán: las cabañas listas para juego (24 piezas), los lugares sobre el terreno, las reglas de suelo y vegetación, las matas de reserva (tojo, xesta, brezo) y **la silueta de Alto do Castro** (parapeto, fosos y terrazas tallados en el relieve, casas de paja y humo), **en main** con Iria apta.
-  - Antía (Unreal): la interfaz de los bloques 1–2, el instalador del portátil y el terreno colocado en el editor, **en main** (sin probar en el PC); ahora, el bloque 3 (los textos del parte en Unreal).
-  - Antía (economía): la simiente prestada, la deuda que se salda al pagar el pleito y el texto de los préstamos (el parte, `deudas`, la ficha de cada casa), **en main** con Iria apta; ahora, las órdenes de los préstamos (900–902) y Una vida.
+  - Antía (Unreal): la interfaz de los bloques 1–3 (el mundo del día, las personas y **los mismos textos que el juego en texto**, comprobado byte a byte), el instalador del portátil y el terreno colocado en el editor, **en main** (sin probar en el PC); ahora, el bloque 4 (El común desde Unreal: asamblea, despensa, zonas, encargos, prestigio y órdenes).
+  - Antía (economía): la simiente prestada, la deuda que se salda al pagar el pleito y el texto de los préstamos (el parte, `deudas`, la ficha de cada casa), **en main** con Iria apta; ahora, las órdenes de los préstamos (pedir que una casa preste a otra, solo entre parientes por la 0080, y perdonar), los nombres repetidos con el patronímico y Una vida.
 - **Preguntas:** ninguna que bloquee.
 
 ## 2026-12-20 (madrugada) · «A tope»: la 4b cerrada, las visitas, la roga, el trueque y la pregunta 44

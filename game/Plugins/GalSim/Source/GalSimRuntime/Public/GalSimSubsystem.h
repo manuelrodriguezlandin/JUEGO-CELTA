@@ -113,6 +113,13 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "GalSim")
 	TArray<FName> GetSkillLabels() const;
 
+	// Block 3 (ADR 0045, P1034): the report of the last day and its warnings, as galsim_texto writes them.
+	UFUNCTION(BlueprintCallable, Category = "GalSim")
+	FGalSimReport GetReport() const;
+
+	UFUNCTION(BlueprintCallable, Category = "GalSim")
+	TArray<FGalSimWarning> GetWarnings() const;
+
 	// Cost of the last day in the core and of reading it, in milliseconds.
 	UFUNCTION(BlueprintPure, Category = "GalSim")
 	float GetLastStepMilliseconds() const;

@@ -81,15 +81,15 @@ endif()
 
 # Text prototype of "Un año en Castrolandín" (ADR 0027): the game logic is a
 # small library so that the tests drive it without a keyboard.
-if(GALSIM_BUILD_CLI OR GALSIM_BUILD_TESTS)
-  add_library(galsim_text STATIC apps/galsim_texto/text_game.cpp apps/galsim_texto/person_mode.cpp
-              apps/galsim_texto/zones_text.cpp apps/galsim_texto/command_text.cpp
-              apps/galsim_texto/conflicts_text.cpp apps/galsim_texto/herd_text.cpp apps/galsim_texto/larder_text.cpp apps/galsim_texto/debts_text.cpp
-              apps/galsim_texto/talk_text.cpp apps/galsim_texto/mountain_text.cpp
-              apps/galsim_texto/visit_text.cpp)
-  target_include_directories(galsim_text PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/apps/galsim_texto)
-  target_link_libraries(galsim_text PUBLIC galsim::core PRIVATE galsim_build_flags)
-endif()
+# Always built: Unreal links it too, for the C bridge of block 3 (galsim/c_game.h,
+# ADR 0045, P1034): cmake --build --preset unreal --target galsim_text.
+add_library(galsim_text STATIC apps/galsim_texto/text_game.cpp apps/galsim_texto/person_mode.cpp
+            apps/galsim_texto/zones_text.cpp apps/galsim_texto/command_text.cpp
+            apps/galsim_texto/conflicts_text.cpp apps/galsim_texto/herd_text.cpp apps/galsim_texto/larder_text.cpp
+            apps/galsim_texto/debts_text.cpp apps/galsim_texto/talk_text.cpp apps/galsim_texto/mountain_text.cpp
+            apps/galsim_texto/visit_text.cpp apps/galsim_texto/bridge_text.cpp apps/galsim_texto/c_game.cpp)
+target_include_directories(galsim_text PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/apps/galsim_texto)
+target_link_libraries(galsim_text PUBLIC galsim::core PRIVATE galsim_build_flags)
 
 if(GALSIM_BUILD_CLI)
   add_executable(galsim_texto apps/galsim_texto/main.cpp)
@@ -224,7 +224,7 @@ if(GALSIM_BUILD_TESTS)
   # Linked as C++ so that the core's C++ runtime comes along.
   function(galsim_c_test name source)
     add_executable(${name} ${source})
-    target_link_libraries(${name} PRIVATE galsim::core)
+    target_link_libraries(${name} PRIVATE galsim::core galsim_text)
     set_target_properties(${name} PROPERTIES LINKER_LANGUAGE CXX)
     target_compile_definitions(${name} PRIVATE GALSIM_DATA_DIR="${PROJECT_SOURCE_DIR}/data")
     if(MSVC)
@@ -246,10 +246,21 @@ if(GALSIM_BUILD_TESTS)
   galsim_c_test(c_api_smoke tests/c_api_smoke.c)
   # The exact sequence of calls of the Unreal layer (ADR 0045, galsim/c_frontend.h).
   galsim_c_test(c_frontend_sequence tests/c_frontend_sequence.c)
+  # Block 3 (galsim/c_game.h): the game of the text behind the C boundary, as
+  # FGalSimWorker reads it (ADR 0045, P1034).
+  galsim_c_test(c_game_sequence tests/c_game_sequence.c)
 
   # A year played by script with galsim_texto, repeated from its recorded
   # orders by galsim_texto --repetir and by galsim --ordenes: same hash (ADR 0027).
   if(GALSIM_BUILD_CLI)
+    # Block 3 (ADR 0045, P1034): the C interface writes what galsim_texto writes.
+    add_test(NAME texto_interfaz
+      COMMAND ${CMAKE_COMMAND}
+        -DTEXTO=$<TARGET_FILE:galsim_texto>
+        -DINTERFAZ=$<TARGET_FILE:c_game_sequence>
+        -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/un_ano.txt
+        -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_interfaz
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_interfaz.cmake)
     add_test(NAME texto_repeticion
       COMMAND ${CMAKE_COMMAND}
         -DTEXTO=$<TARGET_FILE:galsim_texto>

@@ -164,6 +164,47 @@ public:
     }
     const LifeSystem* life_for_test() const noexcept { return copy_systems_.life; }
 
+    // ---- the C bridge of block 3 (c_game.cpp; ADR 0045, P1034): Unreal shows
+    // what the text writes, never its own copy of a phrase or a rule.
+    // The parts of a report, in the order it writes them.
+    enum class ReportPart : std::uint8_t { kHeader, kPopulation, kBar, kToday, kAssembly, kNews, kEve, kTheft };
+    static constexpr std::size_t kReportParts = 8;
+    struct NewsLine {
+        std::int64_t day = 0;  // the day it tells of (days elapsed)
+        std::string text;      // as after «  - », with its date
+        bool shown = true;     // false: cut by «… y N más»
+        bool kept = false;     // never cut (the war and the deaths of the castro, P1098)
+    };
+    struct ReportText {
+        std::int64_t day = 0;       // days elapsed when it was written
+        std::int64_t from_day = 0;  // the first day whose news it tells
+        std::string text;           // all it wrote, as it went to the stream
+        std::array<std::size_t, kReportParts> ends{};  // where each part ends in `text`
+        std::vector<NewsLine> news;
+    };
+    // The last report written (by «dia», «seguir», «parte», «cargar»...), and how many so far.
+    const ReportText& last_report() const noexcept { return last_report_; }
+    std::uint64_t reports() const noexcept { return reports_; }
+    // What would cut «seguir hasta aviso» on the day just lived: the cuts of El
+    // común and a theft, with their words (one definition with
+    // follow_until_warning; `mountain_only`: those of «seguir», follow_to).
+    struct Warning {
+        TimeCut cut;
+        bool theft = false;
+        std::string words;
+    };
+    std::vector<Warning> warnings(bool mountain_only) const;
+    // The sheets of the gestor: a person (her line of «gente», her agenda of
+    // today and «oficios <n.º>») and a house (its line of «gente», its people
+    // and «despensa <casa>»). False (nothing written) if there is none.
+    bool person_sheet(PersonId id, std::ostream& out) const;
+    bool house_sheet(PersonId house, std::ostream& out) const;
+    // The world and its systems, for the read-only view of galsim_game_world.
+    World& bridge_world() noexcept { return world_; }
+    CastroSetup bridge_systems() const;
+    SettlementId castro() const noexcept { return castro_; }
+    bool life_mode() const noexcept { return vida(); }  // «Una vida» (ADR 0053)
+
     static constexpr std::int64_t kMaxStep = 10 * kDaysPerYear;  // per command
     // Longest game a save may hold (as galsim_texto --dias): more is a damaged file.
     static constexpr std::int64_t kMaxGameDays = 1000 * kDaysPerYear;
@@ -219,6 +260,9 @@ private:
     void propose(std::span<const std::string_view> words, bool send, std::ostream& out);
     void show_agenda(std::string_view who, std::ostream& out) const;
     void show_people(std::ostream& out) const;
+    // The lines of «gente»: a house (with its vote, herd and marks) and a person.
+    std::string people_house_line(PersonId house, SettlementId settlement, std::span<const AssemblyHouse> voting) const;
+    std::string people_person_line(PersonId id) const;
     // oficios [quién] (P140, ADR 0037): the castro's skills at a glance, or one person's sheet.
     void show_skills(std::string_view who, std::ostream& out) const;
     void show_skill_sheet(PersonId id, std::ostream& out) const;
@@ -661,6 +705,8 @@ private:
     const std::string& drawn_reply(std::size_t which, const std::vector<std::string>& replies, const LifeSystem::TalkLine& line,
                                    const World& w) const;
     std::vector<PartySeen> parties_;  // derived (note_parties): not saved
+    ReportText last_report_;          // the C bridge (block 3): not saved
+    std::uint64_t reports_ = 0;
 };
 
 // «Te oyen», «Te escuchan», «Te siguen», «Mandas» (prestige_code ranks).
