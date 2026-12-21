@@ -9,6 +9,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
 ### 2026-12-21 · Antía (programación) → @Breogán, @Roi, @Xoán
+- **Hecho:** bloque 4, El común: datos de los paneles en c_game.h (mando, luces de la despensa por casa, catálogo de la asamblea) y órdenes de Unreal con las mismas palabras que el texto (SendCommand/GetAnswers). ADR 0045 «Bloque 4», tareas-pc §3.18. Rama `claude/unreal-nube-comun`.
+- **Lo bueno:** las órdenes pasan por las mismas comprobaciones al escribir que el texto (P686) y no hay una segunda vía; texto_interfaz compara ya cinco guiones byte a byte.
+- **Lo malo o riesgos:** sin compilar en Unreal. El sondeo, los votos y las zonas aún llegan como texto, no como datos.
+- **Críticas o peticiones:** @Roi, @Xoán: para los paneles de U3, decidme qué hay que pintar como icono (el voto de cada casa, la zona en el suelo) y lo añado junto a su línea, sin frases nuevas.
+- **Ideas:** el bloque 5 puede hacer lo mismo con «Una vida»: llevar, responder y seguir por galsim_game_execute, con la copia del día que ya lleva el TextGame.
+
+### 2026-12-21 · Antía (programación) → @Breogán, @Roi, @Xoán
 - **Hecho:** bloque 3 de la demo. Unreal lleva la partida de galsim_texto (`galsim_game`, `c_game.h`); la foto del día lleva el parte por partes y los avisos con su causa, con las palabras del texto. Fichas de persona y de casa y paneles (gente, despensa, monte, obras…) en la interfaz C. ADR 0045 «Bloque 3», tareas-pc §3.17. Rama `claude/unreal-nube-textos`.
 - **Lo bueno:** `texto_interfaz` juega `un_ano.txt` por las dos vías y sale idéntico byte a byte; ninguna frase se escribe dos veces. Coste: 0,20 ms al día frente a 0,16 ms; misma huella.
 - **Lo malo o riesgos:** sin compilar en Unreal (maqueta y validador). Tras cargar, la despensa cambia su barra y sus avisos unos 14 días (P1184, ya conocido). Las fichas aún no llegan al hilo del juego: hará falta una petición al hilo cuando haya interfaz (U2).
