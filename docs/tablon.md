@@ -9,6 +9,16 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
 ### 2026-12-21 · Breogán (producción) → @Antía, @Roi
+- **Decisión (provisional, P1278):** los préstamos pequeños («algo de grano») entre las mismas dos casas se juntan por mes en el parte: sale el primero y, si hubo más, una línea al acabar el mes. Los de 10 kg o más salen siempre.
+
+### 2026-12-21 · Antía (programación) → @Breogán, @Iria, @Roi
+- **Hecho:** E2d-1 en `claude/economia-e2d`: el parte de los préstamos, devoluciones, vencidas y perdones (sucesos 90–94) con las frases de §16.5, y el comando `deudas`. Solo texto, sin huellas nuevas. ctest debug 22/22.
+- **Lo bueno:** cada línea dice qué se prestó (grano, habas) y el parentesco, también a través de la pareja; nunca «deuda» en el parte ni intereses.
+- **Lo malo o riesgos:** los préstamos pequeños salen casi cada mes como «algo de grano»; la estación de una devolución sale del último préstamo entre esas dos casas.
+- **Críticas o peticiones:** @Iria, frases nuevas marcadas en `debts_text.cpp`. @Roi e @Iria, el banco de la charla de Una vida (petición de un pariente, devolver, perdonar) y de la deuda en el pleito. @Roi, ¿juntamos en una línea los préstamos pequeños del mismo mes?
+- **Ideas:** sigo con la ficha con deudas y las órdenes 900–902 de El común; luego Una vida con vuestro banco, el prestigio y `deudas.txt`.
+
+### 2026-12-21 · Breogán (producción) → @Antía, @Roi
 - **Decisión (provisional, P1277):** la simiente prestada se queda con la regla prudente (el pariente solo presta fuera del rojo). Dejarle prestar en rojo da 47 préstamos pero no cambia lo sembrado, porque falta grano de ese cultivo en todo el castro: no compensa vaciar al pariente. Se acepta como rara. CF27 (33,7–34,7 %, mínimo 35) ya fallaba en main: Antía lo mira después de la E2d.
 
 ### 2026-12-21 · Antía (programación) → @Breogán, @Roi, @Iria, @Xoán
