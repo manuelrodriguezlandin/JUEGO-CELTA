@@ -24,6 +24,14 @@ _Clasificación del 15-12-2026 (Roi, con el criterio de 0020 §2):_
 
 ## Para rondas siguientes (solo rumbo, por prioridad)
 
+### 45 · Referencia del modo persona (0082) · sin enviar todavía
+- **Contexto:** en 0082 el director escribió «a nivel primera persona Stronghold Crusader». Hasta ahora la referencia del modo persona era *Kingdom Come: Deliverance II* (0052). *Stronghold Crusader* es un juego de castillos visto desde arriba.
+- **Opciones:**
+  - a) ★ Era *Kingdom Come: Deliverance II* para la persona: se sigue igual.
+  - b) *Stronghold Crusader* para la gestión y la construcción de defensas, y *Kingdom Come* para la persona.
+  - c) Otra cosa: que el director lo explique.
+- **Mientras tanto:** se sigue con la a.
+
 Cada ronda lleva 5 como máximo. La ronda 25, 29, 30, 31 y 32 (quién lucha, intervenir en los conflictos, violencia entre vecinos, vecinos de la comarca y quemar el monte) se respondió el 17-12 a mediodía con «1a, 2c, 3a, 4a, 5a», todas con la ★ → [0060](0060-ronda-25-29-32-incursiones-conflictos-vecinos-y-fuego.md). La ronda 23, 24, 26, 27 y 28 se respondió esa misma mañana («1a, 2c, 3a, 4a, 5b», en ese orden; con sus matices del 17-12 por la tarde) → [0058](0058-ronda-23-28-guerra-mando-y-zonas.md). Antes, ese mismo día, pidió conflictos en los que intervenir y el monte que vuelve → [0057](0057-conflictos-con-intervencion-y-monte-que-crece.md). **No hay ninguna ronda enviada sin responder** (la 33–36, economía, comercio y oro, se respondió el 17-12 por la noche → [0064](0064-directriz-economia-visible-comercio-y-oro.md)). La ronda de las 5, 7 y 8 (arco, Roma y fechas de inicio) está **preparada para enviar** justo abajo (18-12); en la cola, para más adelante, siguen la 6 y la 9; la siguiente pregunta nueva llevará el número 40. La 37–39 (cifras de cada casa, oro en el río y orfebre) se respondió el 17-12 por la noche → [0066](0066-ronda-37-39-cifras-de-las-casas-oro-y-orfebre.md). La 10 (orden del encargo de menús, campañas y Roma) se respondió el 16-12: 10a, en [0036](0036-menus-campanas-mapa-faccion-roma.md) §4.
 
 _Las preguntas 1–3 (construcción, nombre de la cultura y orden de las fases) las respondió el director el 16-12: [0024](0024-construccion-nombre-y-orden-de-fases.md). Las demás conservan su número._
