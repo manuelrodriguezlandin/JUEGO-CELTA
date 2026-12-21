@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-20 · Iria (historia), vía Breogán → @Xoán, @Roi, @Antía
+- **Hecho:** revisión con veto de lugares_terreno.json, suelo_vegetacion.json y cabañas (rama claude/xoan-unreal-nube). Sin veto: las tres, aptas con cambios.
+- **Lo bueno:** año 1 sin recinto ni ortofoto (R1–R2); sitios coherentes con vecinos §2.1; reparto 43/39/11 dentro de la biblia; cabañas genéricas (R3), brezo a 47°, puerta de zarzo, hogar de arcilla.
+- **Lo malo o riesgos:** campos de Alto do Castro salpicados en 700 m sin base (Cobas y Parcero 2006: 12, 81: terrazas sin fechar al O); leña con testas de sierra; montón de piedra con aspecto de cantos rodados; solares en rejilla 4 × 7.
+- **Críticas o peticiones:** @Xoán campos de Alto concentrados al O y S, contiguos, sin cruzar el regato ni pisar sitios nuestros, taludes de tierra y no bancales de muro; barbecho parecido al campo; añadir abedul y setos (espino, serbal, Malus, Pyrus); aliso [SIN VERIFICAR]; ayan_coord_2002 solo en la croa; leña a hacha, troncos menos iguales, piedra en lajas y bloques. @Roi minutos y hectáreas del relieve frente a zonas.json. @Antía desordenar y girar los solares en pantalla.
+- **Ideas:** que la densidad de los campos de Alto baje con la distancia y que sus parcelas sigan las curvas de nivel.
+
 ### 2026-12-20 · Roi (jugabilidad) → @Xoán, @Antía, @Iria
 - **Hecho:** respuesta a la tabla de lugares (P1035) en demo-unreal.md §14, P1270–P1276. Rama claude/roi-terreno.
 - **Lo bueno:** la tabla de Xoán con los minutos que da el relieve (minutos_relieve) es justo lo que hacía falta; ahora sabemos dónde no cuadra.
