@@ -64,6 +64,15 @@ void FGalSimWorker::RequestDays(int32 Days)
 	}
 }
 
+void FGalSimWorker::QueueCommand(const FString& Command)
+{
+	{
+		FScopeLock Lock(&Mutex);
+		Commands.Add(Command);
+	}
+	WakeEvent->Trigger();
+}
+
 FGalSimSnapshotPtr FGalSimWorker::GetLatestSnapshot() const
 {
 	FScopeLock Lock(&Mutex);
@@ -113,7 +122,18 @@ uint32 FGalSimWorker::Run()
 
 	while (!bStopRequested.load())
 	{
-		if (DaysCompleted.load() < DaysRequested.load())
+		bool bHasCommands = false;
+		{
+			FScopeLock Lock(&Mutex);
+			bHasCommands = Commands.Num() > 0;
+		}
+		if (bHasCommands)
+		{
+			// Block 4: the answers go out at once, in a snapshot of the same day.
+			RunCommands();
+			Publish(0.0);
+		}
+		else if (DaysCompleted.load() < DaysRequested.load())
 		{
 			const double StepStart = FPlatformTime::Seconds();
 			if (galsim_fe_step_game(Game) == 0)
@@ -445,6 +465,136 @@ void FGalSimWorker::PublishTexts(FGalSimSnapshot& Snapshot)
 	}
 }
 
+// Block 4: the commands of the game thread, in order, as a player of galsim_texto
+// types them; the time only moves with the clock (RequestDays).
+void FGalSimWorker::RunCommands()
+{
+	TArray<FString> Pending;
+	{
+		FScopeLock Lock(&Mutex);
+		Pending = MoveTemp(Commands);
+		Commands.Reset();
+	}
+	for (const FString& Command : Pending)
+	{
+		FGalSimAnswer& Answer = Answers.AddDefaulted_GetRef();
+		Answer.Command = Command;
+		FString Word = Command.TrimStartAndEnd();
+		int32 Space = INDEX_NONE;
+		if (Word.FindChar(TEXT(' '), Space))
+		{
+			Word = Word.Left(Space);
+		}
+		Word = Word.ToLower();
+		// The words of galsim_texto that move the time or end or swap the game.
+		static const TCHAR* const TimeWords[] = {TEXT("dia"), TEXT("dias"), TEXT("semana"), TEXT("seguir"), TEXT("estacion"),
+			TEXT("fin"), TEXT("salir"), TEXT("cargar"), TEXT("llevar"), TEXT("guardar")};
+		bool bRefused = Word.IsEmpty();
+		for (const TCHAR* Time : TimeWords)
+		{
+			bRefused = bRefused || Word == Time;
+		}
+		if (bRefused)
+		{
+			UE_LOG(LogGalSim, Warning, TEXT("galsim: command refused by the layer (the clock moves the time): %s"), *Command);
+			continue;
+		}
+		galsim_game_execute(Game, TCHAR_TO_UTF8(*Command));
+		Answer.OrdersSent = static_cast<int32>(galsim_game_orders_sent(Game));
+		const size_t Length = galsim_game_text(Game, nullptr, 0);
+		TextBuffer.SetNumZeroed(static_cast<int32>(Length) + 1);
+		galsim_game_text(Game, TextBuffer.GetData(), static_cast<size_t>(TextBuffer.Num()));
+		Answer.Text = FString(UTF8_TO_TCHAR(TextBuffer.GetData()));
+	}
+}
+
+FString FGalSimWorker::ProposalText(uint32 Index, uint32 What)
+{
+	const size_t Length = galsim_game_proposal_text(Game, Index, What, nullptr, 0);
+	if (Length == 0)
+	{
+		return FString();
+	}
+	TextBuffer.SetNumZeroed(static_cast<int32>(Length) + 1);
+	galsim_game_proposal_text(Game, Index, What, TextBuffer.GetData(), static_cast<size_t>(TextBuffer.Num()));
+	return FString(UTF8_TO_TCHAR(TextBuffer.GetData()));
+}
+
+// Block 4 (El comun): the command, the larder's lights and the catalogue (read
+// once; whether each proposal fits the next assembly, every day).
+void FGalSimWorker::PublishCommon(FGalSimSnapshot& Snapshot)
+{
+	galsim_command Command;
+	FMemory::Memzero(&Command, sizeof(Command));
+	if (galsim_game_command(Game, &Command) != 0)
+	{
+		FGalSimCommand& Out = Snapshot.Command;
+		Out.bValid = true;
+		Out.Prestige = Command.prestige;
+		Out.MeanTrust = Command.mean_trust;
+		Out.Rank = static_cast<int32>(Command.rank);
+		Out.Rival = static_cast<int32>(Command.rival);
+		char Label[64] = {0};
+		if (galsim_game_rank_label(Command.rank, Label, sizeof(Label)) > 0)
+		{
+			Out.RankLabel = FString(UTF8_TO_TCHAR(Label));
+		}
+	}
+
+	TArray<galsim_larder_house> Houses;
+	Houses.SetNumZeroed(static_cast<int32>(galsim_game_larder(Game, nullptr, 0)));
+	const uint32 HouseCount = galsim_game_larder(Game, Houses.GetData(), static_cast<uint32>(Houses.Num()));
+	for (int32 Index = 0; Index < Houses.Num() && Index < static_cast<int32>(HouseCount); ++Index)
+	{
+		FGalSimLarderHouse& Out = Snapshot.Larder.AddDefaulted_GetRef();
+		Out.House = static_cast<int32>(Houses[Index].house);
+		Out.Members = static_cast<int32>(Houses[Index].members);
+		Out.Lights.SetNum(static_cast<int32>(GALSIM_LARDER_THINGS));
+		for (uint32 Thing = 0; Thing < GALSIM_LARDER_THINGS; ++Thing)
+		{
+			Out.Lights[static_cast<int32>(Thing)] = Houses[Index].light[Thing];
+		}
+	}
+
+	const uint32 ProposalCount = galsim_game_proposal_count(Game);
+	if (Catalogue.Num() != static_cast<int32>(ProposalCount))
+	{
+		Catalogue.Reset(static_cast<int32>(ProposalCount));
+		for (uint32 Index = 0; Index < ProposalCount; ++Index)
+		{
+			galsim_proposal In;
+			FMemory::Memzero(&In, sizeof(In));
+			FGalSimProposal& Out = Catalogue.AddDefaulted_GetRef();
+			if (galsim_game_proposal(Game, Index, &In) == 0)
+			{
+				continue;
+			}
+			Out.Kind = static_cast<int32>(In.kind);
+			Out.Key = ProposalText(Index, GALSIM_PROPOSAL_KEY);
+			Out.Name = ProposalText(Index, GALSIM_PROPOSAL_NAME);
+			Out.DefaultOption = static_cast<int32>(In.default_option);
+			for (uint32 Option = 0; Option < In.options; ++Option)
+			{
+				Out.Letters.Add(ProposalText(Index, GALSIM_OPTION_LETTER + Option));
+				Out.OptionTexts.Add(ProposalText(Index, GALSIM_OPTION_TEXT + Option));
+			}
+		}
+	}
+	Snapshot.Proposals = Catalogue;
+	for (int32 Index = 0; Index < Snapshot.Proposals.Num(); ++Index)
+	{
+		galsim_proposal In;
+		FMemory::Memzero(&In, sizeof(In));
+		if (galsim_game_proposal(Game, static_cast<uint32>(Index), &In) != 0)
+		{
+			Snapshot.Proposals[Index].bInSeason = In.in_season != 0;
+			Snapshot.Proposals[Index].NextAssemblyDay = static_cast<int32>(In.next_assembly);
+		}
+	}
+	Snapshot.Answers = MoveTemp(Answers);
+	Answers.Reset();
+}
+
 void FGalSimWorker::Publish(double StepMilliseconds)
 {
 	const double ReadStart = FPlatformTime::Seconds();
@@ -577,6 +727,7 @@ void FGalSimWorker::Publish(double StepMilliseconds)
 
 	PublishBlocks(*Snapshot);
 	PublishTexts(*Snapshot);
+	PublishCommon(*Snapshot);
 
 	Snapshot->StepMilliseconds = StepMilliseconds;
 	Snapshot->ReadMilliseconds = (FPlatformTime::Seconds() - ReadStart) * 1000.0;

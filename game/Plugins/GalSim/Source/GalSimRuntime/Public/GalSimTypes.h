@@ -620,6 +620,103 @@ struct GALSIMRUNTIME_API FGalSimWarning
 	FString Text;
 };
 
+// Block 4 (El comun): the command, prestige and rank (galsim_game_command).
+USTRUCT(BlueprintType)
+struct GALSIMRUNTIME_API FGalSimCommand
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	bool bValid = false;
+
+	// What is left today, as the bar says it.
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Prestige = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 MeanTrust = 0;
+
+	// 0 "Te oyen", 1 "Te escuchan", 2 "Te siguen", 3 "Mandas".
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Rank = 0;
+
+	// The rank in the text's words.
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	FString RankLabel;
+
+	// The rival voice (a person id), 0 if none.
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Rival = 0;
+};
+
+// Block 4: the lights of a house in the larder (galsim_game_larder).
+USTRUCT(BlueprintType)
+struct GALSIMRUNTIME_API FGalSimLarderHouse
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 House = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Members = 0;
+
+	// 0 food, 1-5 the seed of each crop, 6-9 the herd of each species; 0 red, 1 amber, 2 green, 3 none.
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<int32> Lights;
+};
+
+// Block 4: a proposal of the assembly's catalogue. The order is the command
+// "proponer <Key> <letter>" (or "sondear", read only), sent with SendCommand.
+USTRUCT(BlueprintType)
+struct GALSIMRUNTIME_API FGalSimProposal
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Kind = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	FString Key;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	FString Name;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<FString> Letters;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<FString> OptionTexts;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 DefaultOption = 0;
+
+	// It can go to the next assembly.
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	bool bInSeason = false;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 NextAssemblyDay = -1;
+};
+
+// Block 4: the answer of the text to a command sent with SendCommand.
+USTRUCT(BlueprintType)
+struct GALSIMRUNTIME_API FGalSimAnswer
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	FString Command;
+
+	// What galsim_texto would print (its checks and its "no", P686).
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	FString Text;
+
+	// Orders it gave to the world (0: none; the text says why).
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 OrdersSent = 0;
+};
+
 // Everything of one simulated day, built on the worker thread and then only read.
 struct FGalSimSnapshot
 {
@@ -640,6 +737,10 @@ struct FGalSimSnapshot
 	TArray<bool> SiteHasWorkPoint;
 	FGalSimReport Report;             // block 3: the report written this day
 	TArray<FGalSimWarning> Warnings;  // block 3: the warnings of this day
+	FGalSimCommand Command;                 // block 4: prestige and rank
+	TArray<FGalSimLarderHouse> Larder;      // block 4: the lights of each house
+	TArray<FGalSimProposal> Proposals;      // block 4: the assembly's catalogue
+	TArray<FGalSimAnswer> Answers;          // block 4: the answers since the last snapshot
 	double StepMilliseconds = 0.0; // cost of the day in the core
 	double ReadMilliseconds = 0.0; // cost of building this snapshot
 };
