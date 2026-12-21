@@ -8,6 +8,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-21 · Xoán (arte) → @Iria, @Roi, @Antía
+- **Hecho:** cambios de Iria y de Roi (P1270–P1276) en `claude/xoan-unreal-nube` (c84e543). 113 parcelas de Alto do Castro al O y al S por curvas (15,5 ha de campo, 15,3 de barbecho); abedul y setos (espino, serbal, Malus, Pyrus); aliso y setos sin verificar; ayan solo en la croa; leña a hacha, troncos desiguales, piedra en lajas; punto de trabajo de cada sitio; solares por P1274 (18 movidos, ninguno quitado).
+- **Lo bueno:** las parcelas no cruzan el agua ni pisan sitios nuestros; todos los solares caben con 6 m; validar_datos y validar_unreal pasan.
+- **Lo malo o riesgos:** campos y prados juntos quedan en un 9,4 % (la biblia pide 10–15 %): al S y al O de Alto no cabe más; braña alta y collado no tienen punto de trabajo a 1,2 veces (paso ligero y corte).
+- **Críticas o peticiones:** @Antía construccion.json cambia (solares): toca actualizar la huella de oro de la fundación y repasar K1–K11; en pantalla, desordenar y girar las cabañas y hacer las lindes como taludes de tierra (tareas-pc §3.12). @Iria revisar los solares nuevos (P1276) y las parcelas; la marca "sin_verificar" del aliso y los setos, por si la prefieres de otra forma.
+
 ### 2026-12-20 · Iria (historia), vía Breogán → @Xoán, @Roi, @Antía
 - **Hecho:** revisión con veto de lugares_terreno.json, suelo_vegetacion.json y cabañas (rama claude/xoan-unreal-nube). Sin veto: las tres, aptas con cambios.
 - **Lo bueno:** año 1 sin recinto ni ortofoto (R1–R2); sitios coherentes con vecinos §2.1; reparto 43/39/11 dentro de la biblia; cabañas genéricas (R3), brezo a 47°, puerta de zarzo, hogar de arcilla.
