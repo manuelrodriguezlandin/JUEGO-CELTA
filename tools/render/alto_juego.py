@@ -331,15 +331,20 @@ VIEWS = {
                                file="alto-do-castro-desde-castrolandin.jpg",
                                caption="Alto do Castro hacia el 300 a. C., visto desde la croa de Castrolandín (0,84 km al "
                                        "SSE; ojo a 1,6 m, teleobjetivo de 11°). Consenso: parapeto de tierra de oeste a sur "
-                                       "por el norte y el este, más alto al norte, fosos y terrazas al oeste (Cobas y Parcero "
-                                       "2006). Reconstrucción: alturas del parapeto, sitio de fosos y terrazas, 9 casas, sus "
-                                       "paredes, la paja y el humo. Relieve: MDT05 © IGN, versión del año 1. Sin vegetación."),
+                                       "por el norte y el este, más alto al norte; un foso por fuera del parapeto, otro al pie "
+                                       "del escarpe sur y terrazas al oeste; casas redondas (Cobas y Parcero 2006). "
+                                       "Reconstrucción: alturas del parapeto, sitio de fosos y terrazas, la tercera terraza («al "
+                                       "menos tres», Cobas y Parcero 2006: 12), 9 casas, sus paredes, la paja y el humo. Relieve: "
+                                       "MDT05 © IGN, versión del año 1, con fosos y terrazas tallados (reconstrucción). Sin vegetación."),
     "cerca": dict(cam=(ac.ORIGIN[0] - 75.0, ac.ORIGIN[1] + 105.0, 80.0), at=(ac.ORIGIN[0] - 12.0, ac.ORIGIN[1] - 12.0, 0.0),
                   fov=48.0, file="alto-do-castro-cerca.jpg",
                   caption="Alto do Castro hacia el 300 a. C., de cerca desde el noroeste (a 130 m y 80 m de alto), para "
                           "comprobar: parapeto de tierra (doblado al norte), foso por fuera, foso al pie del escarpe sur, "
-                          "terrazas del suroeste y 9 casas con su humo; el fondo de los fosos, oscurecido como lo pintará el suelo del nivel. Trazado de las defensas: consenso; alturas, sitios "
-                          "de fosos, terrazas y casas, paredes, paja y humo: reconstrucción. Relieve: MDT05 © IGN, año 1."),
+                          "terrazas al oeste y suroeste y 9 casas con su humo; el fondo de los fosos, oscurecido como lo "
+                          "pintará el suelo del nivel. Consenso: trazado de las defensas y casas redondas. Reconstrucción: "
+                          "alturas, sitios de fosos, terrazas y casas, la terraza C («al menos tres», Cobas y Parcero 2006: 12), "
+                          "paredes, paja y humo. Relieve: MDT05 © IGN, versión del año 1, con fosos y terrazas tallados "
+                          "(reconstrucción)."),
 }
 
 
