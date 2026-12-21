@@ -9,6 +9,6 @@ public class GalSimRuntime : ModuleRules
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine" });
-		PrivateDependencyModuleNames.AddRange(new string[] { "GalSimCore" });
+		PrivateDependencyModuleNames.AddRange(new string[] { "GalSimCore", "Json" });
 	}
 }

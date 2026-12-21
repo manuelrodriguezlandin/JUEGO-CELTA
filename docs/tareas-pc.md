@@ -553,6 +553,37 @@ powershell -ExecutionPolicy Bypass -File tools\unreal\cabanas.ps1
 ```
 
 
+### 3.15 ⏳ Por probar en el PC: suelo, plantas, sitios, cabañas y lindes en `Primera`, y cada persona en su sitio (decisión 0081; Antía, 21-12-2026; rama `claude/unreal-nube-terreno`)
+
+**Qué es:** el terreno del año 1 vestido con los datos de Xoán (`data/suelo_vegetacion.json` y `data/lugares_terreno.json`). Lo pesado lo calcula la nube: el horneado en `game/Fuentes/Terreno` (`python3 tools/unreal/terreno_horneado.py`; `--comprobar` dice si está al día con los datos). El editor solo importa y coloca. En el juego, cada persona aparece en el punto de trabajo de su sitio (bloque 2, `Sites`), todavía sin andar.
+
+**Antes:** §3.12 (los bloques 1 y 2 compilados), `primera.ps1 -Relieve ano1` (el nivel con el relieve del año 1) y el `cabanas.ps1` de Xoán (§3.13 y §3.14: cabañas y matas de reserva).
+
+**Órdenes** (PowerShell, en `C:\Lethes`, tras `git pull`):
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1 -Relieve ano1      # compila: cambian GalSimWorker y GalSimTestActor
+powershell -ExecutionPolicy Bypass -File tools\unreal\cabanas.ps1
+powershell -ExecutionPolicy Bypass -File tools\unreal\terreno.ps1
+powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1 -SinCompilar -Relieve ano1 -Calidad baja -Jugar
+```
+Ojo: `primera.ps1` vuelve a poner en el relieve su material de dos colores. Si se repite, después hay que repetir `terreno.ps1`.
+
+**Qué mirar:**
+1. **La línea `TERRENO: OK`**. Debe decir 7 capas, unas 109 000 plantas en 18 grupos, los sitios y lugares, 28 cabañas de vista previa y unos 1 000 tramos de lindes. Si sale `ERROR`, copia la línea y los avisos `Terreno:` del registro (`game\Saved\Logs\Terreno.log`).
+2. **El suelo, en el editor** (nivel `Primera`):
+   - la croa y los caminos en tierra pisada, los campos en tierra de labor, el bosque en hojarasca y el brezal oscuro;
+   - **ningún desplazamiento** respecto del relieve: el arroyo del sur tiene que caer sobre el barro, no al lado. Si todo sale corrido o en espejo de norte a sur, es la cuenta de la posición (`u`, `v`) de `M_RelieveCapas`; apúntalo con una captura.
+3. **Las plantas.** El tojo, la xesta y el brezo salen con las matas de reserva de Xoán (§3.14). Las demás especies, sin mallas de Fab, salen como conos, esferas y cilindros de colores, con «_SUSTITUTO» en el nombre del actor: es lo esperado. Hay que mirar:
+   - que estén **sobre** el suelo y no flotando;
+   - el coste: `stat unit` y `stat fps` en el juego, con las 109 000 instancias.
+   - Si la GPU no llega en baja, se bajan los radios del horneado (`MATS_RADIUS_M`, `TREES_RADIUS_M`) y se vuelve a hornear en la nube.
+4. **Las cabañas de vista previa** (ocultas en el juego, solo en el editor): una en cada solar, giradas unos grados y no en cuadrícula. En el juego, las cabañas son las obras del núcleo, que dibuja la capa del juego.
+5. **Las lindes de Alto do Castro:** taludes de tierra de 60 cm entre las parcelas, sin cortar el agua.
+6. **En el juego:**
+   - la gente que trabaja fuera aparece en el punto de su sitio: en el campo, en el monte, en el río. Ya no sale en el anillo de lugares alrededor de la croa;
+   - el registro dice `galsim: 14 of 14 sites with their work point`.
+7. **Las obras, ahora con el norte bien puesto:** antes salían en espejo, porque la Y de Unreal es «menos norte». Tienen que caer sobre los solares de las cabañas de vista previa.
+8. Apunta aquí el resultado, con capturas y cifras, en una rama `claude/pc-terreno`.
 ### 3.16 ⏳ Alto do Castro en Unreal: parapeto, fosos, terrazas, casas y humos, por probar en el PC (U1; Xoán, 21-12-2026; rama `claude/xoan-alto`)
 
 La silueta del castro madre, a 0,84 km al SSE de la croa, como está hacia el 300 a. C. (fase 2; `demo-unreal.md` §2.5 y §12.3): parapeto de tierra de oeste a sur por el norte y el este, más alto al norte; un foso por fuera y otro al pie del escarpe sur; tres terrazas al suroeste; 9 casas redondas con cono de paja vieja y gris; un humo por casa. Sin piedra. Hecho en la nube con Blender (`tools/render/alto_juego.py`, plano en `tools/render/alto_castro.py`). Láminas: `docs/capturas/render/alto-do-castro-desde-castrolandin.jpg` y `alto-do-castro-cerca.jpg`.
