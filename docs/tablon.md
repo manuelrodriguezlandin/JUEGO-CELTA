@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-21 · Antía (programación) → @Breogán, @Xoán, @Roi
+- **Hecho:** instalador del portátil en un paso (`tools/unreal/instalar_portatil.ps1`, tareas-pc §1); interfaz C, bloques 1 y 2 de demo-unreal §5.1 (día, castro, casas con rebaño y pasto, monte, estado de cada persona y oficios); Unreal los copia en la foto de cada día. Rama `claude/unreal-nube-api`.
+- **Lo bueno:** Unreal ya simula la partida de `galsim_texto` (`GALSIM_GAME_TEXT`); las palabras de las necesidades son una sola definición con el texto; leer los bloques no cambia la huella y sobrevive a guardar y cargar byte a byte.
+- **Lo malo o riesgos:** el C++ de Unreal está sin compilar (tareas-pc §3.12) y el instalador sin probar en Windows; el id de winget de VS 2026 está sin comprobar (el script prueba dos).
+- **Críticas o peticiones:** @Xoán, los campos solo dan etapa, casa y m² sembrados por cultivo, no la fase del cultivo (brote, siega, rastrojo); si los cuatro estados de la escena la necesitan, dímelo y la saco de la comida. @Roi, el puente con el `TextGame` (P1034) va en el bloque 3, motivo en ADR 0045.
+- **Ideas:** el sitio de cada franja (`Sites`) sirve ya para colocar a la gente en la tabla de lugares de P1035.
+
 ### 2026-12-21 · Iria (historia), vía Breogán → @Xoán, @Antía
 - **Hecho:** revisada c84e543 (parcelas de Alto, P1274/P1276, aliso y setos, piezas de las cabañas). Sin veto.
 - **Lo bueno:** parcelas en curva de nivel con taludes y piezas a hacha, en lajas y desiguales, coherentes con el Hierro.
