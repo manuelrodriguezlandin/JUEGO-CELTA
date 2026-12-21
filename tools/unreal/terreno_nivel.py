@@ -1,7 +1,7 @@
 """Unreal editor script: dress /Game/Maps/Primera with the ground, plants, places, huts and banks (U1; 0081).
 
-Run it through tools/unreal/terreno.ps1 (docs/tareas-pc.md 3.14), after primera.ps1 (the level and the
-relief) and cabanas.ps1 (the huts). Everything it places comes ready from the cloud in
+Run it through tools/unreal/terreno.ps1 (docs/tareas-pc.md 3.15), after primera.ps1 (the level and the
+relief) and cabanas.ps1 (the huts and Xoan's reserve mats). Everything it places comes ready from the cloud in
 game/Fuentes/Terreno (tools/unreal/terreno_horneado.py, from data/suelo_vegetacion.json and
 data/lugares_terreno.json), so the editor only imports and places:
 
@@ -12,8 +12,9 @@ data/lugares_terreno.json), so the editor only imports and places:
    library material of "material_biblioteca" is chosen on the PC); the relief actor (SM_Castrolandin)
    gets it;
 3. plants: one actor with a HierarchicalInstancedStaticMesh per species (and variant, e.g. the stumps of
-   the oak), its instances as baked. The mesh is /Game/Vegetacion/<species>/SM_<key> when it exists (Fab,
-   licence in docs/licencias.md); otherwise an engine shape of its height in its preview colour, and the
+   the oak), its instances as baked. The mesh is the first of "mallas" that exists: the Fab one
+   (/Game/Vegetacion/<species>/SM_<key>, licence in docs/licencias.md), then Xoan's reserve mat
+   (/Game/Castro/Vegetacion, tareas-pc 3.14); otherwise an engine shape of its height in its preview colour, and the
    actor's label ends in "_SUSTITUTO" so nobody takes it for the real plant;
 4. places: a TargetPoint per site at its work point ("Sitio_<id>") and per agenda place ("Lugar_<id>");
    the paths are in the ground (layer tierra_pisada, 1.5 m around each path) and get a TargetPoint at
@@ -362,9 +363,10 @@ def add_transforms(component, transforms):
 def place_plants(actors, bake):
     placed, stand_ins, groups = 0, [], 0
     for key, group in sorted(bake["plantas"]["especies"].items()):
-        mesh_path = group["malla"]
-        real = asset_exists(mesh_path)
+        found = [path for path in group.get("mallas", []) if asset_exists(path)]
+        real = bool(found)
         if real:
+            mesh_path = found[0]
             mesh, material = unreal.load_asset(mesh_path), None
             bounds = mesh.get_bounding_box()
             mesh_height = max(bounds.max.z - bounds.min.z, 1.0)

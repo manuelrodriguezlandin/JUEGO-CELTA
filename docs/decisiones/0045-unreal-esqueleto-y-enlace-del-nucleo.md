@@ -151,4 +151,4 @@ Está en `tareas-pc.md` §3.11.
   El PC no necesita numpy. El horneado es determinista y `--comprobar` dice si sigue al día con los datos.
 - **El editor:** `terreno_nivel.py` (lo lanza `terreno.ps1`) crea `M_RelieveCapas`. Lee los pesos por la posición en el mundo y les da el color de previa de cada capa, hasta que se elijan los materiales de biblioteca. Pone las plantas en un HISM por especie, con un sustituto marcado `_SUSTITUTO` si falta la malla de Fab. Coloca un `TargetPoint` por sitio y por recodo de camino, las cabañas de vista previa (solo en el editor, ocultas en el juego) y las lindes como cubos estirados.
 - **En el juego**, cada persona va al punto de trabajo de su sitio (`FGalSimPerson::Sites`). El trabajador lee `data/lugares_terreno.json` una vez, con el módulo `Json`. Las obras pasan a `Y = -norte`: antes salían en espejo de norte a sur respecto del relieve.
-- Sin probar en Unreal: `tareas-pc.md` §3.14.
+- Sin probar en Unreal: `tareas-pc.md` §3.15.

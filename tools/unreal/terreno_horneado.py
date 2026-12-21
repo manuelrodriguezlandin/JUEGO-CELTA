@@ -90,6 +90,21 @@ def stable_unit(text):
     return int(hashlib.sha256(text.encode()).hexdigest()[:8], 16) / 2.0 ** 32
 
 
+RESERVE = os.path.join(ROOT, "game", "Fuentes", "Vegetacion", "manifiesto.json")
+
+
+def meshes_for(species_id, key, variant):
+    """Meshes to try in order: the Fab one (/Game/Vegetacion/<species>/SM_<key>, when bought or downloaded)
+    and Xoan's reserve mat of game/Fuentes/Vegetacion ("alta" variant), imported by cabanas.ps1 into
+    /Game/Castro/Vegetacion. The editor takes the first that exists; with none, an engine stand-in."""
+    out = ["/Game/Vegetacion/%s/SM_%s" % (species_id, key)]
+    if not variant and os.path.isfile(RESERVE):
+        for piece in json.load(open(RESERVE, encoding="utf-8")).get("piezas", []):
+            if piece.get("especie") == species_id and piece.get("variante") == "alta":
+                out.append("/Game/Castro/Vegetacion/" + piece["nombre"])
+    return out
+
+
 def plant_instances(grid, inp, species, rng, near):
     """Instances of every species: [x, y, z (cm), height (cm), yaw (deg)] flattened, by key."""
     out = {}
@@ -136,7 +151,7 @@ def plant_instances(grid, inp, species, rng, near):
             out[key] = {"especie": sp["id"], "variante": variant or "", "forma": "tocon" if variant == "tocon" else sp["forma"],
                         "nombre": sp["nombre"], "cientifico": sp["cientifico"], "color_previa": sp["color_previa"],
                         "altura_m": [lo, hi], "sin_verificar": bool(sp.get("sin_verificar")),
-                        "malla": "/Game/Vegetacion/%s/SM_%s" % (sp["id"], key), "instancias": flat}
+                        "mallas": meshes_for(sp["id"], key, variant), "instancias": flat}
     return out
 
 

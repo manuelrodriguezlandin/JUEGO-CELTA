@@ -553,11 +553,11 @@ powershell -ExecutionPolicy Bypass -File tools\unreal\cabanas.ps1
 ```
 
 
-### 3.14 ⏳ Por probar en el PC: suelo, plantas, sitios, cabañas y lindes en `Primera`, y cada persona en su sitio (decisión 0081; Antía, 21-12-2026; rama `claude/unreal-nube-terreno`)
+### 3.15 ⏳ Por probar en el PC: suelo, plantas, sitios, cabañas y lindes en `Primera`, y cada persona en su sitio (decisión 0081; Antía, 21-12-2026; rama `claude/unreal-nube-terreno`)
 
 **Qué es:** el terreno del año 1 vestido con los datos de Xoán (`data/suelo_vegetacion.json` y `data/lugares_terreno.json`). Lo pesado lo calcula la nube: el horneado en `game/Fuentes/Terreno` (`python3 tools/unreal/terreno_horneado.py`; `--comprobar` dice si está al día con los datos). El editor solo importa y coloca. En el juego, cada persona aparece en el punto de trabajo de su sitio (bloque 2, `Sites`), todavía sin andar.
 
-**Antes:** §3.12 (los bloques 1 y 2 compilados), `primera.ps1 -Relieve ano1` (el nivel con el relieve del año 1) y el `cabanas.ps1` de Xoán (§3.13).
+**Antes:** §3.12 (los bloques 1 y 2 compilados), `primera.ps1 -Relieve ano1` (el nivel con el relieve del año 1) y el `cabanas.ps1` de Xoán (§3.13 y §3.14: cabañas y matas de reserva).
 
 **Órdenes** (PowerShell, en `C:\Lethes`, tras `git pull`):
 ```powershell
@@ -573,7 +573,7 @@ Ojo: `primera.ps1` vuelve a poner en el relieve su material de dos colores. Si s
 2. **El suelo, en el editor** (nivel `Primera`):
    - la croa y los caminos en tierra pisada, los campos en tierra de labor, el bosque en hojarasca y el brezal oscuro;
    - **ningún desplazamiento** respecto del relieve: el arroyo del sur tiene que caer sobre el barro, no al lado. Si todo sale corrido o en espejo de norte a sur, es la cuenta de la posición (`u`, `v`) de `M_RelieveCapas`; apúntalo con una captura.
-3. **Las plantas.** Sin mallas de Fab salen conos, esferas y cilindros de colores, con «_SUSTITUTO» en el nombre del actor: es lo esperado. Hay que mirar:
+3. **Las plantas.** El tojo, la xesta y el brezo salen con las matas de reserva de Xoán (§3.14). Las demás especies, sin mallas de Fab, salen como conos, esferas y cilindros de colores, con «_SUSTITUTO» en el nombre del actor: es lo esperado. Hay que mirar:
    - que estén **sobre** el suelo y no flotando;
    - el coste: `stat unit` y `stat fps` en el juego, con las 109 000 instancias.
    - Si la GPU no llega en baja, se bajan los radios del horneado (`MATS_RADIUS_M`, `TREES_RADIUS_M`) y se vuelve a hornear en la nube.
