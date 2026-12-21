@@ -19,7 +19,9 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 - **En marcha esta noche:**
   - Antía, la simiente prestada y que pagar el pleito salde la deuda (P1267);
   - otra Antía, la interfaz C de la demo y el instalador del portátil;
-  - Xoán, las cabañas listas para juego (24 piezas), los lugares sobre el terreno y las reglas de suelo y vegetación: hechos, con los cambios de Iria (los campos de Alto do Castro juntos al O y S, la leña a hacha) y de Roi (los minutos del núcleo mandan; solares movidos) en curso.
+  - Xoán: las cabañas listas para juego (24 piezas), los lugares sobre el terreno, las reglas de suelo y vegetación y las matas de reserva (tojo, xesta, brezo), **en main** con Iria apta; ahora, la silueta de Alto do Castro.
+  - Antía (Unreal): la interfaz de los bloques 1–2, el instalador del portátil y el terreno colocado en el editor, **en main** (sin probar en el PC); ahora, el bloque 3 (los textos del parte en Unreal).
+  - Antía (economía): la simiente prestada y la deuda que se salda al pagar el pleito, en main; ahora, la E2d (lo que ves y haces con los préstamos), con las frases de Iria.
 - **Preguntas:** ninguna que bloquee.
 
 ## 2026-12-20 (madrugada) · «A tope»: la 4b cerrada, las visitas, la roga, el trueque y la pregunta 44

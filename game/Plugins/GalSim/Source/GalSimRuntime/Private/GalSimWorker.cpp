@@ -5,7 +5,12 @@
 #include "HAL/PlatformProcess.h"
 #include "HAL/PlatformTime.h"
 #include "HAL/RunnableThread.h"
+#include "Dom/JsonObject.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
 #include "Misc/ScopeLock.h"
+#include "Serialization/JsonReader.h"
+#include "Serialization/JsonSerializer.h"
 
 THIRD_PARTY_INCLUDES_START
 #include "galsim/c_frontend.h"
@@ -99,6 +104,7 @@ uint32 FGalSimWorker::Run()
 	UE_LOG(LogGalSim, Log, TEXT("galsim: founding created in %.0f ms (seed %llu, data %s)"),
 		(FPlatformTime::Seconds() - Started) * 1000.0, static_cast<unsigned long long>(Seed), *DataDirectory);
 	ReadLabels();
+	ReadSitePoints();
 	Publish(0.0);
 
 	while (!bStopRequested.load())
@@ -190,6 +196,55 @@ void FGalSimWorker::ReadLabels()
 	}
 }
 
+// Where each site is worked on the relief (data/lugares_terreno.json, Xoan; P1035): read once, so that
+// the game puts a person in her site's work point (block 2, FGalSimPerson::Sites). Without the file
+// (an old data folder) nobody has a point and the game keeps its ring of places.
+void FGalSimWorker::ReadSitePoints()
+{
+	SitePoints.Init(FVector::ZeroVector, SiteNames.Num());
+	SiteHasPoint.Init(false, SiteNames.Num());
+	FString Text;
+	const FString Path = FPaths::Combine(DataDirectory, TEXT("lugares_terreno.json"));
+	TSharedPtr<FJsonObject> Root;
+	if (!FFileHelper::LoadFileToString(Text, *Path) || !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text), Root) || !Root.IsValid())
+	{
+		UE_LOG(LogGalSim, Warning, TEXT("galsim: no site points (%s)"), *Path);
+		return;
+	}
+	const TArray<TSharedPtr<FJsonValue>>* Records = nullptr;
+	if (!Root->TryGetArrayField(TEXT("registros"), Records) || Records == nullptr)
+	{
+		return;
+	}
+	int32 Found = 0;
+	for (const TSharedPtr<FJsonValue>& Value : *Records)
+	{
+		TSharedPtr<FJsonObject> Record;
+		if (Value.IsValid())
+		{
+			Record = Value->AsObject();
+		}
+		FString Kind;
+		FString Site;
+		const TArray<TSharedPtr<FJsonValue>>* Point = nullptr;
+		if (!Record.IsValid() || !Record->TryGetStringField(TEXT("tipo"), Kind) || Kind != TEXT("sitio") ||
+			!Record->TryGetStringField(TEXT("sitio"), Site) || !Record->TryGetArrayField(TEXT("punto_trabajo"), Point) ||
+			Point == nullptr || Point->Num() < 3)
+		{
+			continue;
+		}
+		const int32 Code = SiteNames.IndexOfByKey(FName(*Site));
+		if (Code == INDEX_NONE)
+		{
+			continue;
+		}
+		SitePoints[Code] = FVector((*Point)[0]->AsNumber() * 100.0, -(*Point)[1]->AsNumber() * 100.0, (*Point)[2]->AsNumber() * 100.0);
+		SiteHasPoint[Code] = true;
+		++Found;
+	}
+	UE_LOG(LogGalSim, Log, TEXT("galsim: %d of %d sites with their work point"), Found, SiteNames.Num());
+}
+
 static_assert(static_cast<uint32>(EGalSimSeason::Autumn) == GALSIM_SEASON_AUTUMN, "EGalSimSeason is GALSIM_SEASON_...");
 static_assert(static_cast<uint32>(EGalSimTired::Exhausted) == GALSIM_TIRED_EXHAUSTED, "EGalSimTired is GALSIM_TIRED_...");
 static_assert(static_cast<uint32>(EGalSimCold::Frozen) == GALSIM_COLD_FROZEN, "EGalSimCold is GALSIM_COLD_...");
@@ -204,6 +259,8 @@ void FGalSimWorker::PublishBlocks(FGalSimSnapshot& Snapshot)
 {
 	Snapshot.SiteLabels = SiteNames;
 	Snapshot.SkillLabels = SkillNames;
+	Snapshot.SiteWorkPointsCm = SitePoints;
+	Snapshot.SiteHasWorkPoint = SiteHasPoint;
 	const auto SiteName = [this](uint32 Site) { return SiteNames.IsValidIndex(static_cast<int32>(Site)) ? SiteNames[static_cast<int32>(Site)] : NAME_None; };
 
 	galsim_day Day;
@@ -415,7 +472,7 @@ void FGalSimWorker::Publish(double StepMilliseconds)
 		                                               : EGalSimWorkStatus::Closed;
 		Out.Condition = Work.condition;
 		Out.OwnerPerson = static_cast<int32>(Work.owner);
-		Out.PositionCm = FVector2D(Work.x_dm * 10.0, Work.y_dm * 10.0);
+		Out.PositionCm = FVector2D(Work.x_dm * 10.0, -Work.y_dm * 10.0); // Unreal Y = -north
 		Out.DiameterCm = static_cast<float>(Work.diameter_dm) * 10.0f;
 		Out.DoorDegrees = static_cast<float>(Work.door_deg);
 		Out.Progress = static_cast<float>(Work.progress) / 1000.0f;
