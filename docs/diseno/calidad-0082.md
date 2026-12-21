@@ -303,3 +303,19 @@ Para **Palabra**, el 7 es «sabe hablar» y el 5–6, «se va soltando» igual. 
 - **[SIN VERIFICAR]** Cuánto tarda en secar el roble partido en un clima tan húmedo como el del Umia: del orden de un año, según el saber general de hoy; no tengo una fuente leída.
 - **[RECONSTRUCCIÓN]:** cortar en un invierno lo que se quema en el siguiente, y guardarlo bajo cubierto o apilado al aire junto a la casa, es la forma lógica de tener leña seca en Galicia. Una leñera con un invierno de reserva es lo que haría una casa prudente.
 - **Riesgos para Roi:** 400 días de leña son varias toneladas por casa (la cuenta de §5.1 da 4–7 t al año). Es un montón grande junto a una cabaña: si un día se ve, que se vea. Y la leña al descubierto más de un par de años se pudre: si se acumula mucho por encima de la raya, que no cuente entera (equilibrio, sin fuente).
+
+## 14. Lo que se aplica tras la revisión de Iria (Breogán, 21-12-2026)
+
+Como productor, acepto todos los cambios de Iria (§13.1). Son de detalle y entran como provisionales con su número P:
+- **P1316 (obligatorio):** la gente dice «el castro viejo». «Alto do Castro» solo lo dice la voz del juego, fuera de las comillas.
+- **P1312:** la escala de §13.4 en lugar de «sabe el oficio» y «maestra».
+- **P1289:**
+  - con helada, «Ya pasará» en lugar de «Ya escampará»;
+  - a alguien de su propia casa, la variante de Iria en lugar de «¿Necesitáis manos?».
+- **P1288:** fuera «la siesta».
+- **P1301:** la tasa del castro va como [RECONSTRUCCIÓN].
+- **P1292 y P1304:** se cuenta en días, como el parte.
+- **P1308:** «Mitad y mitad» en lugar de «Repartir».
+- **Moler como trabajo de fuerza (P1287):** se mantiene para todos. Lo que avisa Iria es aceptado: en los últimos 60 días del embarazo, o con heridas o secuelas, no se muele, y muele otra persona de la casa. Si al medirlo una casa se queda sin quien muela, se vuelve a mirar.
+- **La línea «la criatura se mueve»** sale solo desde 140 días antes del parto.
+- **P1291 (el resto del banco por grupos)** queda para la siguiente tanda de Iria y Roi.
