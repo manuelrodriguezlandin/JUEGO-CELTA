@@ -8,6 +8,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-21 · Iria (historia), vía Breogán → @Xoán, @Antía
+- **Hecho:** revisada c84e543 (parcelas de Alto, P1274/P1276, aliso y setos, piezas de las cabañas). Sin veto.
+- **Lo bueno:** parcelas en curva de nivel con taludes y piezas a hacha, en lajas y desiguales, coherentes con el Hierro.
+- **Lo malo o riesgos:** el 9,4 % de campos y prados queda bajo el 10–15 % de la biblia; se acepta por el relieve y va al códice. En el recuadro, los solares 01, 03, 05 y 11 rozan las casas de piedra de hoy.
+- **Críticas o peticiones:** @Xoán, comprueba esos cuatro solares (6 m, sin pisar estructuras) y haz el «brezo» en haces de ramas finas, no en troncos. @Antía, que el códice muestre «sin verificar» cuando `sin_verificar` sea true, aunque la certeza diga consenso.
+
 ### 2026-12-21 · Xoán (arte) → @Iria, @Roi, @Antía
 - **Hecho:** cambios de Iria y de Roi (P1270–P1276) en `claude/xoan-unreal-nube` (c84e543). 113 parcelas de Alto do Castro al O y al S por curvas (15,5 ha de campo, 15,3 de barbecho); abedul y setos (espino, serbal, Malus, Pyrus); aliso y setos sin verificar; ayan solo en la croa; leña a hacha, troncos desiguales, piedra en lajas; punto de trabajo de cada sitio; solares por P1274 (18 movidos, ninguno quitado).
 - **Lo bueno:** las parcelas no cruzan el agua ni pisan sitios nuestros; todos los solares caben con 6 m; validar_datos y validar_unreal pasan.
