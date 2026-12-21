@@ -38,6 +38,16 @@ _La 17 (dirección visual de los menús) se respondió el 2026-12-16 por la noch
 
 _La ronda 18–22 (los dos modos) se respondió el 2026-12-17 → [0054](0054-ronda-18-22-modos-mando-guerra-historias-conversacion-mapa.md): 18 b; 19, mezcla de mando y encargos que diseña el estudio; 20, El común organiza la guerra y se puede luchar como persona (lo militar, desde cero y con más preguntas); 21 a con pequeñas historias y misiones; 22 a con conversación cotidiana e inesperada._
 
+### 50 · ¿Un castro sin jugador debe ir bien? (QA de calidad de 0082, punto 5) · sin enviar todavía
+
+**Contexto.** Uxía jugó dos años de El común sin proponer nada: nadie pasó hambre, el prestigio llegó a 100 y el ganado no cambió. La gente del castro, sola, siembra, guarda, reparte y se defiende con sentido, porque la visión pide que «hagan lo que haría un ser humano de su tiempo». Eso es realista (los castros duraron siglos sin una «voz que guía»), pero deja al jugador sin presión. El estudio ya ha decidido como provisional techo al prestigio que llega solo, metas del año y la concordia a la vista (`calidad-0082.md` P1302–P1305). Lo que queda es de rumbo.
+
+- **a) ★ Sí: el castro sobrevive solo en los años normales; tu papel es llevarlo más lejos.** El reto está en lo que la gente no ve venir sola: los años malos, los vecinos, crecer (casas, ganado, recinto), las metas y, más tarde, Roma. Pro: fiel a la visión y a la historia; el jugador nunca siente que la gente es tonta. Contra: los primeros años pueden sentirse tranquilos; dependemos de que las metas y los años malos tengan peso (se mide).
+- **b) La gente sola gestiona peor:** sin ti no guarda reserva ni reparte bien, y los años malos traen hambre. Pro: tus decisiones se notan desde el primer año. Contra: es fingir torpeza; choca con la visión y con el «lo que harían sin ti» ya diseñado.
+- **c) Más golpes de fuera:** más años malos, robos y enfermedades para que dejar correr salga caro. Pro: presión sin tocar a la gente. Contra: menos realista y más azar; el realismo de la frecuencia es de Iria.
+
+**Recomendación: a**, con las metas y la concordia de P1302–P1305 y midiendo en la demo si los primeros años aburren.
+
 ### 44 · respondida el 19-12 («44a»): ver [0080](0080-pregunta-44-prestamo-entre-parientes-y-trueque.md)
 
 ### Ronda 6 y 40–43 · respondida el 19-12 («6a, 40a, 41b, 42a»; la 43 en 0077): ver [0078](0078-ronda-demo-unreal-ritmo-alcance-presupuesto-y-pc.md)

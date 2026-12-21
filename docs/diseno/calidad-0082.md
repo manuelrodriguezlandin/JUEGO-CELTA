@@ -1,0 +1,190 @@
+# Calidad de 0082 · Lo que decide jugabilidad tras la QA de Uxía
+
+_Estado: **provisional (0020 §2), Roi, 21-12-2026**, salvo la pregunta 50, que va al director. Responde a la QA de calidad de Uxía ([`docs/qa/qa-calidad-0082.md`](../qa/qa-calidad-0082.md), sobre `main` e534eaf) y se apoya en el análisis de distancias ([`referencias-distancias.md`](referencias-distancias.md), rama `claude/roi-referencias`). Las referencias son las de 0082: *Manor Lords* en la gestión y *Kingdom Come: Deliverance II* en la persona._
+
+_Cómo leerlo:_
+- Cada regla lleva su número (P1285–P1316) y va a [`provisionales.md`](../decisiones/provisionales.md). Las cifras son **sin medir** salvo que se diga; cada bloque dice con qué criterio se mide.
+- **Los fallos de código puros (puntos 2, 6, 7 y 9) los arregla otra Antía.** Aquí no se deciden; solo se dice dónde algo de este documento los toca.
+- Lo que es texto de época (palabras, frases, edades) lleva **[→ IRIA]**.
+- La tabla de encargo para Antía está en §12, ordenada por lo que más nota el jugador.
+
+## 0. El diagnóstico en una frase
+
+Uxía tiene razón en lo gordo: **el núcleo es serio, pero el juego todavía no habla con una sola voz ni le pide nada al jugador.** Tres paneles dicen tres cosas de la comida, Novedades entierra lo grave bajo lo de siempre, y dos años sin tocar nada salen perfectos. Lo que propongo no añade sistemas grandes: **une medidas que ya existen, ordena lo que se cuenta y saca a la luz dos diseños ya aprobados y sin programar (metas, P439, y concordia, P435).** Lo único que cambia el rumbo es la pregunta 50 (§5.6): si el castro puede ir bien sin ti.
+
+---
+
+## 1. Una vida: el embarazo y el parto (punto 1)
+
+**Objetivo y sensación.** En un juego de persona a lo *KCD2*, lo que le pasa a tu cuerpo es tuyo y se cuenta en segunda persona. Un embarazo son meses que cambian lo que puedes hacer y lo que te dice la gente; el parto es un momento con nombre, no una línea del parte. El núcleo ya lo sabe casi todo (`dias_final_embarazo` 60, `dias_puerperio` 40, `dias_crianza` 365, `puerperium`, `near_home_only`, `no_strength`): falta **enseñarlo**.
+
+**Base:** el embarazo y el parto existen en la demografía; las restricciones de trabajo son de `un-ano-en-castrolandin.md` §3.6 (punto 6), equilibrio. El contenido sigue CLAUDE.md: el parto se entiende, no se muestra; nada gráfico. Cuándo lo sabe ella y cuándo se nota es **[→ IRIA]** (lo de abajo es propuesta mía).
+
+- **P1285 · El embarazo se ve.** Desde que faltan **190 días** para el parto (a los tres meses, más o menos), `yo` y la ficha de la persona dicen «Esperas una criatura; será hacia {estación}». Los últimos 60 días (los de `dias_final_embarazo`, que ya quitan la fuerza y lo lejos), el cuerpo lo dice al alba de vez en cuando (una vez por semana, como mucho): «Te pesa el vientre: hoy no te piden lo de fuerza ni ir lejos». En «¿cómo estás?» (P547), la gente de su casa lo pregunta desde los 190 días; la de fuera, desde que se nota (**120 días**, propuesta). Nunca antes: «nunca sobre embarazos no anunciados» (`conversacion.md` §5). La pareja y la casa también lo ven en `gente` («espera una criatura»). **[→ IRIA]** las dos cifras y la palabra.
+- **P1286 · El día del parto es suyo.** Ese día, la persona no trabaja: la agenda la deja en casa todo el día (como la cama) y con ella a una mujer de su casa o una parienta (la misma búsqueda que `mind_children` c), sin otra regla). El texto **corta** a la hora del parto y lo cuenta en segunda persona, en tres líneas sobrias y con fundido: «Por la tarde te vienen los dolores. {Madre o parienta} y las mujeres de la casa están contigo.» … «Al anochecer das a luz a {criatura}: {nombre}.» Si lleva a la pareja o a otro de la casa: «{Madre} da a luz a {criatura}: {nombre}.», también con corte. Frases **[→ IRIA]**. El parte de la noche no repite «Nace X, de Y» para la madre llevada.
+- **P1287 · Parida unos días.** Los **10 primeros días** del puerperio (`dias_parida`, nuevo, equilibrio), la madre no trabaja: casa, cuidar a la criatura y descansar; la visita de P1207 sigue igual. Del día 11 al 40, lo que ya hay (cerca de casa, sin fuerza). **Moler** cuenta como trabajo de fuerza en esos 40 días (el molino de mano cansa: propuesta, **[→ IRIA]**), así que «al día siguiente muele» ya no puede salir.
+- **P1288 · La criatura no «descansa».** Un menor de `dias_crianza` sale en la agenda y en `gente` como «en brazos de {madre}» cuando está con ella y «duerme» en la noche y la siesta; nunca con el nombre de una actividad de adulto. Es presentación pura (no toca la agenda).
+
+**Métrica.** EP1 (con `galsim_life_criteria --texto`, 20 vidas de mujer de 16–35 años, 2 años): en toda vida con parto hay al menos una línea de embarazo en `yo` antes, un corte el día del parto y ninguna franja de trabajo los 10 días siguientes. Objetivo: 100 %.
+
+**Riesgo.** Que el corte del parto se repita en cada vida de mujer joven y canse: es un corte por criatura, como mucho uno al año o dos. Lo vigila CH12.
+
+---
+
+## 2. Las respuestas que no casan con la frase (punto 3)
+
+**El fallo de diseño es mío:** el banco (`conversacion-frases.md` §1) da **tres respuestas por tema**, y el tema 1 mezcla la cosecha con el tiempo y la faena. «¿Y la vuestra cómo viene?» habla de la cosecha, y sale tras «Agua otra vez». La regla «3 por tema» de `conversacion.md` §7 se queda corta.
+
+- **P1289 · Respuestas por grupo de plantillas, no por tema.** Cada plantilla lleva un `grupo_respuesta` (si no lo lleva, el del tema, como hoy). El generador `charla_desde_frases.py` y el validador lo comprueban; siguen siendo exactamente 3 por grupo, con una por defecto. Grupos del tema 1:
+  - **cosecha** (1b `siega_lluvia`, 1d, 1e, 1f `verano_seco`): las de hoy, sin cambios («¿Y la vuestra cómo viene?» y su réplica por la despensa).
+  - **tiempo** (1a `tiempo_lluvia`, 1c `helada`, 1g `lluvias_largas`, 1h `temporal`): propuesta, **[→ IRIA]**: 1 «Habrá que recoger lo de fuera.» (si es tu casa o vas con quien habla, compromiso suave: nada; solo `sabe`) · 2 «Peor sería en la siega.» · 3 «Ya escampará.» (por defecto).
+  - **faena** (1i): 1 «¿Necesitáis manos?» (abre el compromiso de ayuda que ya existe, P546) · 2 «Estaremos.» · 3 «Ya veremos.» (por defecto).
+  - **bellota y matanza** (1j–1l): las de hoy si no chirrían; Iria las mira con este mismo criterio.
+- **P1290 · Lo que no pide respuesta no la tiene.** Una plantilla puede marcarse `sin_respuesta`: se oye como línea de compañía (como la velada de P949) y no ofrece «responder». Primeros candidatos: «Agua otra vez.» (*callada*) y las de una sola palabra. No cuentan como decisión en CH8–CH12.
+- **P1291 · Revisión del resto de temas con la misma regla.** Iria y yo pasamos el banco entero buscando frases cuya respuesta 1 no case; donde no case, grupo propio. Es trabajo de texto, no de núcleo.
+
+**Métrica.** RC1 (nueva en `--charla`): de las charlas respondidas en 20 × 2 años, ninguna con una respuesta cuyo grupo no sea el de su plantilla (es una comprobación de datos: 0). Y la que Uxía midió: «¿Y la vuestra cómo viene?» tras una plantilla de tiempo, 0 (antes 28–41 al año).
+
+---
+
+## 3. La despensa con una sola voz (punto 4)
+
+**Objetivo.** Es el panel central de la gestión. La ficha de una casa (con lo justo y el margen) ya es la mejor pantalla del juego, dice Uxía; el problema es que la cabecera del día mide **otra cosa** (semanas de lo guardado al consumo de hoy, `weeks_band` en `show_food`) y la barra mezcla la comida con la simiente. Base: `economia.md` §15 (P906–P913) y P1200–P1211.
+
+- **P1292 · Una sola medida: «hasta cuándo llega», con todo lo que entra.** La cabecera deja de decir «comida para N semanas» por casa. Dice, por casa, lo mismo que la despensa y con su misma cuenta (la de `larder_rules`: lo guardado, la leche y la carne previstas, a la flecha de la casa): «llega a la siega» o «se acaba a {primeros/mediados/finales} de {mes}», agrupadas como hoy («Se acaba antes de la siega: Burnus (a mediados de mayo), Boutius (a finales de mayo) · Llegan a la siega: las demás»). Las semanas en horquilla (P39) se quedan **solo** en la asamblea y la ficha, rotuladas: «lo guardado, sin leche ni bellota: unas 8–12 semanas». Ninguna pantalla enseña dos medidas sin rotular.
+- **P1293 · «Casi nada» nunca en verde.** Si lo guardado está por debajo de 10 kg y aun así la casa llega (la leche cubre lo justo), la celda no dice «casi nada · verde»: dice **«vive al día (la leche)»** con el color que toque, y «para unos 60 días» desaparece (con «casi nada» no se calcula «para cuántos días»: se dice «vive al día» o «se acaba ya»). Si no llega, «casi nada · ROJO» como hoy.
+- **P1294 · La barra separa comida y simiente.** «Despensa: 2 casas en ROJO de comida · la comida se acaba a mediados de mayo; la siega, a finales de julio.» Si el rojo es de simiente: «Despensa: la comida llega a la siega · 3 casas sin simiente bastante de mijo.» Si los dos: las dos cláusulas. La cuenta de casas de cada color sale de la misma columna que se ve (así no puede decir «6 en ámbar» con 2 en la tabla: punto 4d). La leña, con su palabra: «la leñera, para 9 días».
+- **P1295 · «La siega» dice cuál.** Desde el día de la siega (incluido) hasta el 31-XII, los avisos y la barra dicen «la siega del año que viene». El día de la siega no sale ningún aviso de «no llega» de una casa cuya siega aún no ha entrado ese día: los colores del día de la siega se calculan **después** de meterla.
+- **P1296 · «Se acaba» es la cuenta que se ve.** La fila del castro dice la fecha de su cantidad entre su flecha, la misma que enseña; si la fecha incluye algo que no se ve (la siega del año que viene, la leche prevista), lo dice entre paréntesis. El caso 4c de Uxía (4 260 kg / 17 kg/día ≈ finales de mayo y dice «primeros de julio») lo diagnostica Antía: o falta rotular lo que suma, o es un fallo.
+
+**Métricas.** DS1 (nueva, con `galsim_economy_criteria`): en 100 × 2 años, ningún día con una casa que la cabecera ponga en «se acaba antes de la siega» y la despensa en verde, ni al revés: 0. DS2: ninguna celda «casi nada» en verde: 0. DS3: ningún aviso de «no llega» el día de la siega para una casa cuya siega aún no entró: 0. E-M13 (avisos al año) se mira de nuevo.
+
+**Riesgo.** Quitar las semanas de la cabecera pierde una cifra que era cómoda. Por eso se quedan en la ficha y la asamblea, rotuladas.
+
+---
+
+## 4. Novedades: lo grave arriba, lo de siempre agrupado (puntos 8 y 11)
+
+**Objetivo.** Que la muerte de un niño o un robo no pasen «en una línea más» entre 25 catarros (impresión 3 de Uxía). En *Manor Lords* los avisos son pocos y llevan a la causa; aquí el parte es la pantalla de avisos.
+
+- **P1297 · Novedades en cuatro bloques, en este orden:**
+  1. **Lo grave:** muertes, heridas, violencia, robo, fuego, hambre de días, el parto o la enfermedad grave en tu casa. **Línea por línea, nunca agrupado ni recortado** (como `keep_line`, P1098).
+  2. **Lo que pide que decidas:** avisos que cortan, un «no» a un encargo, una casa que pasa a rojo, una casa que habla de irse.
+  3. **Lo que cambia:** nacimientos, uniones, mudanzas, obras que empiezan o acaban, subidas de oficio, la matanza (P1302).
+  4. **Lo de siempre:** catarros, bellota llena, quién duerme dónde, racionan, la leña del día.
+- **P1298 · La regla de agrupar.** En los bloques 3 y 4, un mismo tipo con **3 o más líneas** en un parte va en **una línea**, con cuántos y hasta 3 nombres: «Catarros: 14 esta estación, ninguno grave; en cama hoy, Vecius.» · «Ya tienen toda la bellota que caben: todas las casas (del 17-X al 16-XI).» · «Empiezan 9 cabañas (obras 1–9).» · «Racionan al 95 %: todas las casas.» (si todas igual) o «Racionan: Boutius y Medamus al 95 %, Burnus al 80 %». El «… y N más» solo recorta el bloque 4, y `parte entero` lo enseña todo.
+- **P1299 · Lo fijo, solo si cambia.** Las líneas de población («Alto do Castro: 41 personas en 11 casas») salen cuando cambia algo o una vez por estación, no cada día.
+- **P1300 · La noche de Una vida, solo lo que cambia** (punto 11). «Has comido bien» sale solo si ayer no fue así (o la primera noche); «Hoy pasas empapada más de 3 horas…» solo la primera noche de una racha o si te deja un catarro; «Velada: … sin novedad» no sale. En la noche, `seguir` es `dormir` (la orden que más se usa no puede quedarse en nada).
+- **P1301 · Catarros (Iria, punto 8).** Iria da por creíbles 15–25 en invierno para 30–40 personas [CONSENSO]; fuera del invierno es alto, y lo dispara mojarse y contagiarse. **Entra ya** su propuesta a): **la mitad de lo que suma mojarse en las estaciones templada y cálida** (`mojado_templada` 0,6 → 0,3 y `mojado_calida` 0,3 → 0,15, `necesidades.json`). Cambia huellas y hay que medir de nuevo S1–S14 (ADR 0049): si alguno deja de cumplir, Antía lo dice y lo miramos antes de integrar. Su propuesta b) (brotes que entran de fuera con una fiesta o una visita y se contagian dentro, [RECONSTRUCCIÓN]) **queda para después**: es una regla nueva de salud, va con la siguiente vuelta de las necesidades.
+
+**Métricas.** NV1 (nueva, con `galsim_texto` por guion, semilla 42 y 10 semillas, 2 años): líneas de Novedades en el parte de cada estación, percentil 90 ≤ 15 sin contar el bloque 1; ninguna línea del bloque 1 recortada. NV2: en Una vida, líneas de la noche de un día sin nada, ≤ 3. Catarros por estación templada o cálida, 2–8 en un castro de 30–40 (S1–S14 aparte).
+
+---
+
+## 5. Jugar sin hacer nada no puede salir perfecto (punto 5)
+
+**El diagnóstico.** No es un fallo: es el diseño de §4.10.2 de `modos-de-juego.md` sin lo que lo equilibraba. Con 9 casas bien, +18 por estación, y la cuenta a mano ya lo decía. Faltan tres piezas: **metas** (P439, diseñadas y sin programar), **la concordia como cifra** (P435, ídem) y que el prestigio que llega solo tenga techo. El ganado idéntico es la reposición estacionaria de ADR 0067 (la norma 109 por defecto «mantiene»): es correcto, pero nadie lo cuenta ni te ofrece cambiarlo.
+
+- **P1302 · La matanza se cuenta y ofrece la decisión.** El día de la selección y el de la matanza, una línea del bloque 3: «Matanza de otoño: 5 cerdos y 4 ovejas. El rebaño pasa el invierno como el año pasado.» Si el castro podría criar más (comida y pasto por encima del margen), la asamblea de otoño lo propone sola como pregunta del sondeo: «Hay pasto y comida: ¿pasa más ganado el invierno?» (la 109 que ya existe; solo se pone delante). Base: ADR 0067, P741.
+- **P1303 · Techo al prestigio que llega solo.** «Cada casa bien» (+2) y «reservas para el invierno» (causa 11) solo suben el prestigio **hasta 60** (`techo_pasivo`, nuevo, en `mando.json`). Por encima, solo lo que haces: propuestas que salen bien, mediar, defensa, repartos, regalos, banquetes y las metas (P1304). Así se cumple «cuidar a las casas te da libertad» (sigues teniendo para mandar 3–4 veces al año) sin que dejar correr te lleve a 100. Se mide con R9 (5–8 veces al año con buen juego) y una tanda pasiva nueva, PA2: solo `seguir`, 20 × 3 años, prestigio ≤ 60 todo el tiempo.
+- **P1304 · Metas del año en El común (primera entrega de P439).**
+  - **Cuándo:** el día de la fundación y en la asamblea de primavera de cada año, el juego propone **tres** metas salidas de la situación, y el jugador elige **una** (o ninguna). Plazo: hasta la asamblea de primavera siguiente, salvo las que dicen fecha. En mundo libre, P439 dice «cada pocos años»: los primeros años, cada año; luego se verá con la campaña.
+  - **El catálogo** (solo lo que el núcleo ya mide; se ofrece la que no esté ya cumplida, la más urgente primero):
+    - **Techo:** todas las casas bajo techo antes del 1-XI (construcción).
+    - **Leña:** la leñera para 120 días o más el 1-XI (zonas).
+    - **Llegar a la siega:** ninguna casa en ROJO de comida el 1-VII (despensa).
+    - **Año malo:** reserva apartada para 4 semanas o más al cerrar el otoño (norma 106).
+    - **Más ganado:** un 20 % más de cabezas por boca en el castro tras la matanza (norma 109).
+    - **Paz:** ningún pleito de dentro abierto y ninguna casa hablando de irse al cerrar el año (conflictos).
+    - **Saber:** alguien joven llega a «buena mano» en curar o en construcción (habilidades).
+  - **Qué da:** cumplida, **+6 de prestigio** (cuenta como acto, por encima del techo de P1303) y una línea en la cuenta de la estación. No cumplida, nada: no es castigo (P439: perder es solo perder el castro).
+  - **Qué se ve:** una línea fija en la cabecera, «Meta del año: leña para el invierno · 64 de 120 días (hasta el 1-XI)», y su línea en `asamblea`.
+  - Órdenes y suceso propios (elegir meta; meta cumplida o vencida); la elección entra en la huella. Antía elige los números libres.
+- **P1305 · La concordia, como lectura (primera entrega de P435).** Una palabra en la cabecera, **buena / tensa / mala**, con sus dos causas más fuertes: «Concordia: tensa (pleito entre Boutius y Burnus · Burnus pasa hambre y los de Vecius van sobrados)». Sale de lo que ya existe: confianza media de las casas, pleitos de dentro abiertos, avisos de irse, deudas vencidas y hambre desigual (una casa en rojo mientras otra está por encima de su margen). En esta entrega **no cambia nada de lo que hace la gente** (eso ya lo hacen sus piezas): solo lo junta y lo dice. Umbrales en `mando.json`, equilibrio sin medir; propuesta: buena con confianza media ≥ 50 y sin pleito ni aviso; mala con confianza < 30, o un aviso de irse, o dos pleitos.
+
+### 5.6 Lo que sí es de rumbo: la pregunta 50
+
+Con P1302–P1305, jugar pasivo ya no llega a 100 y el juego te enseña qué falta. Pero la pregunta de fondo sigue: **¿un castro sin jugador debe ir bien?** Hoy la gente, sola, siembra, guarda, reparte y se defiende con sentido, porque así lo pidió la visión («hacen lo que haría un ser humano de su tiempo»). Eso es realista y es nuestro mayor acierto, pero quita presión. Va al director como pregunta 50 (en `pendientes.md`).
+
+---
+
+## 6. Trabajo que no sirve para nada (punto 10)
+
+**Base:** zonas y encargos (ADR 0055, 0059); el montón y la leñera ya se cuentan. La gente del castro no sacaría piedra que nadie pide durante un año: es más realista y más claro que paren solas y lo digan.
+
+- **P1306 · Las zonas de acopio se paran solas cuando sobra.** Una zona de **piedra o barro** deja de recibir gente cuando el montón cubre lo que piden las obras en curso y aprobadas más **100 cargas** (sin obra que lo pida, a las 100). Una de **leña**, cuando la leñera da para **400 días** (un invierno y el siguiente con la leña ya seca; equilibrio, **[→ IRIA]** si secar la leña de un año para otro tiene base). Vuelven a recibirla al bajar del 80 % de esa raya. La zona **sigue marcada**: lo que cambia es que la gente no va. El parte lo dice una vez: «La peña del cerro: ya sobra piedra; la gente vuelve a lo suyo (la zona sigue marcada).» y `zonas` pone «(parada: sobra)». La bellota ya funciona así (P592).
+- **P1307 · Una obra parada dice por qué.** Toda obra sin avance en **14 días** lo dice en `obras` y una vez en el parte, con su causa: falta material (cuál), falta gente (en qué están: «todos en la siega»), la estación (si una tarea no se puede hacer con helada o lluvia), la casa dijo que no, o espera otra tarea. La cabaña de Deocena (nueve meses en «mantear el barro» con todo el material) **la diagnostica Antía**: si ninguna de esas causas la explica, es un fallo.
+
+**Métrica.** TI1 (nueva, `galsim_zone_criteria`): días-persona en zonas de piedra o leña con el montón o la leñera por encima de la raya, ≤ 5 % de los de esas zonas. TI2 (`galsim_build_criteria`): ninguna obra parada 30 días o más sin causa dicha: 0.
+
+---
+
+## 7. La asamblea: «a medias» y las razones (punto 12)
+
+**Lo que confunde:** la opción b de «techo» se llama «A medias» y el resultado rebajado se llama también «a medias», y su rebaja (75 %) va hacia lo de siempre, no hacia la mitad. Base: P503, P504; `asamblea.json`.
+
+- **P1308 · Cambian las palabras.** La opción b pasa a «**Repartir:** la mitad de los brazos a las cabañas». El resultado rebajado pasa de «SALE, PERO A MEDIAS» a **«SALE, PERO REBAJADA: {texto_rebaja} (proponías {opción})»**. Ninguna opción de `asamblea.json` puede llamarse «a medias» (lo comprueba el validador).
+- **P1309 · El resultado dice por qué, en palabras.** Una línea tras el resultado: «Sale porque nadie se opone y las casas que dudan te siguen» · «Se rebaja porque las que dudan no la quieren entera» · «Se aplaza porque pesan más las que están en contra». Sin cifras (información imperfecta, 0009); la cifra del peso, solo en `--pruebas`. Sale de las mismas cuentas de P503.
+- **P1310 · Una casa que duda da dos razones.** Una indecisa enseña una razón a favor y otra en contra: «Nos ayuda a llegar a la cosecha, pero somos pocos brazos.» Las razones de P504 ya existen por casa: es elegir una de cada lado. Así la razón no va contra el voto.
+- **P1311 · Las normas con plazo caducan a la vista.** Una norma que dice hasta cuándo («hasta la siega») sale de NORMAS APROBADAS ese día y pasa a una línea «Acabó: ¿se raciona hasta la siega? (con la siega de 300)» durante una estación. Antía comprueba si el núcleo deja de aplicarla ese día o si solo es el texto.
+
+---
+
+## 8. Los oficios (punto 14)
+
+**El diagnóstico:** no están inflados por error. El nivel 7 es, por diseño, el adulto con oficio de las cifras de la biblia (`habilidades.md` §3.1 y M8). Lo que falla es **la palabra**: llamar «experta» al nivel normal de un adulto hace que todos lo sean.
+
+- **P1312 · La escala se dice de otra manera** (P125, provisional; **[→ IRIA]** las palabras): 0 «no sabe» · 1–2 «aprendiz» · 3–4 «se defiende» · 5–6 «buena mano» · **7 «sabe el oficio»** · **8 «de las mejores del castro»** (o «de los mejores») · 9–10 «maestra, maestro». Las cifras, solo en `--pruebas`.
+- **P1313 · `oficios` enseña lo que distingue.** Por oficio, solo quien está por encima de lo normal del castro (8 o más) y quien aprende; los de 7, contados («y 12 que saben el oficio»). Las tarjetas de Una vida dicen el oficio en que **más destaca cada una frente a las otras dos**, no el mismo para las tres (punto 17).
+- **P1314 · Los números entre paréntesis.** Fuera de `--pruebas`, ningún número entre paréntesis detrás de un nombre: la edad, «de 9 años»; el nivel, con su palabra. Las erratas de concordancia de Uxía (punto 14) son de Antía.
+
+---
+
+## 9. Unidades y precisión (punto 15)
+
+- **P1315 · Una unidad por cosa y redondeo parejo.** Comida en kilos (nunca kcal fuera de `--pruebas`: también en `zonas`, que dirá lo que rinde una zona en kilos o en «días de comida de una casa»); piedra en cargas; trabajo en jornadas, dichas en palabras («unas 6 jornadas», no «12 medias jornadas»). Toda cifra con «unos» lleva **dos cifras significativas como mucho**, también la del castro: «unos 4 300 kg», «unos 1 700 kg».
+
+---
+
+## 10. Lo demás que es de diseño
+
+- **P1316 · Edades y textos de Iria (puntos 16 y 13).**
+  - **Vigías de noche:** `vigias.edad_min` de 12 a **14** en `guerra.json` (igual que `pedir_edad_min`), con su línea en el códice: de día y con el ganado, desde los 12 [RECONSTRUCCIÓN, `guerra-creencias-y-comercio.md`]; de noche y con peligro, mozos y mozas de 14 en adelante. `guarda_ganado` se queda en 12. Cambia la vigía por defecto de algunos planes: Antía mira VG1 y PL1.
+  - **`quemar` fuera de su sitio** (punto 13) responde qué y cómo: «Ahora no: la quema es en febrero y marzo.» o «El monte común se quema por la asamblea de invierno: proponer quema_compartida a {sitio}.» Y la asamblea de invierno que no toca dice por qué: «Este año no os toca quemar lo común (toca el año que viene); el monte tiene 7 trozos con tojo.»
+  - **Un solo nombre para Alto do Castro** en la voz del narrador; la gente puede decir «el castro viejo», pero la primera vez en una charla va con el nombre («el castro viejo, Alto do Castro»). **[→ IRIA]**.
+  - **Una pena por persona** (punto 11): nadie te cuenta dos veces la misma muerte; y si el muerto se llama como tu persona, se le nombra como al resto de homónimos (el patronímico de la E2d: «Alluquius, el hijo de Andergus»). Eso último se junta con el arreglo de los ids del punto 6 (la otra Antía): misma regla.
+
+**Lo que toca a los arreglos de la otra Antía:**
+- Punto 2 (la criatura equivocada): sin cambio de diseño; el hueco `{nino}` ya pide el nombre de la criatura. Al arreglarlo, que use la misma forma de §10 para homónimos.
+- Punto 6 (ids y jerga): la regla de los nombres repetidos es la de arriba; no hace falta otra.
+- Punto 9 (zonas y monte): P1306 añade «(parada: sobra)» a `zonas`; que vaya sobre la versión ya arreglada.
+- Punto 7 (`dia` y `semana`): sin cambio de diseño.
+
+---
+
+## 11. Riesgos
+
+- **Muchos retoques pequeños a la vez cambian muchas huellas.** Por eso la tabla de §12 separa lo que es solo texto (no toca huellas) de lo que toca el núcleo.
+- **Las metas pueden volverse una lista de tareas.** Tres por año y una elegida, nunca obligatorias; si en la demo cansan, se espacian.
+- **La concordia puede contradecir a la asamblea** si se calcula distinto: sale de las mismas piezas, y CC1 lo vigila (en `galsim_prestige_criteria`: con concordia «buena», ninguna casa con aviso de irse: 0).
+- **Ninguna cifra de aquí está medida.** Cada bloque dice su criterio.
+
+---
+
+## 12. Encargo para Antía (por lo que más se nota)
+
+| # | Qué | P | Dónde | ¿Huellas? | Criterio | Coste a ojo |
+|---|---|---|---|---|---|---|
+| 1 | La despensa con una sola voz: cabecera con «hasta cuándo llega», «vive al día», barra con comida y simiente aparte, «la siega del año que viene», colores tras la siega, «se acaba» que cuadra | P1292–P1296 | `text_game.cpp` (`show_food`), `larder_text.cpp`, `larder_rules` | Solo texto (salvo el orden del día de la siega, si es del núcleo) | DS1–DS3 | Medio (1 semana) |
+| 2 | El embarazo, el parto y la parida en Una vida | P1285–P1288 | agenda (día del parto, 10 días, moler como fuerza), `life`, texto; frases de Iria | Sí (agenda) | EP1 | Medio (1 semana) |
+| 3 | Respuestas por grupo y frases sin respuesta | P1289–P1291 | `conversacion-frases.md` (Iria y yo), `charla_desde_frases.py`, validador, `load_talk` | Sí (charla.json) | RC1 | Bajo-medio |
+| 4 | Novedades en cuatro bloques y agrupadas; la noche de Una vida; `seguir` de noche | P1297–P1300 | texto (parte y noche) | No | NV1, NV2 | Medio |
+| 5 | Techo pasivo, metas del año, concordia como lectura, la matanza contada | P1302–P1305 | `prestige`, asamblea, texto; `mando.json` | Sí (solo con el mando) | PA2, R9, CC1 | Alto (2–3 semanas; las metas, lo grueso) |
+| 6 | Zonas de acopio que paran solas; la obra parada dice por qué (y la de Deocena) | P1306–P1307 | zonas, agenda, construcción, texto | Sí | TI1, TI2, Z1–Z13 | Medio |
+| 7 | La asamblea: palabras, por qué, dos razones, normas que caducan | P1308–P1311 | `asamblea.json`, validador, texto | Solo datos y texto | `galsim_assembly_criteria` sin cambios | Bajo |
+| 8 | Catarros: la mitad del mojarse en templada y cálida | P1301 | `necesidades.json` | Sí | S1–S14 | Bajo (más la medida) |
+| 9 | Oficios: palabras, lo que distingue, sin números entre paréntesis | P1312–P1314 | texto, `habilidades.json` (palabras) | No | M10 | Bajo |
+| 10 | Unidades y redondeo | P1315 | texto | No | — | Bajo |
+| 11 | Vigías de 14, `quemar` que explica, un nombre para Alto do Castro, una pena por persona | P1316 | `guerra.json`, texto, `life_talk.cpp` | Sí (vigías) | VG1, PL1 | Bajo |
+
+Las frases marcadas **[→ IRIA]** (1, 2 y 3 de la tabla y P1312) esperan su visto bueno antes de integrarse; lo demás puede empezar ya.
