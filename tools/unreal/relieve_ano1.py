@@ -23,7 +23,12 @@ heightmap exactly as shipped and nothing else is re-derived:
    enclosure is the chapter-4 work; Iria's review of 19-12): a trench being dug along the line of
    today's eastern ditch (TRENCH_AZ) with its spoil heaped on the inside, where the parapet will rise
    (bank volume = BULKING x trench volume).
-4. Nothing changes within EDGE_KEEP_M of the crop's edge, so the 2016 border vertices the comarca ring
+4. Alto do Castro (0.84 km SSE) as it is in the 300 BC, its phase 2 (docs/historia/castros/alto-do-castro.md;
+   demo-unreal.md 12.3): its ditches and its terraces are cut into the relief (tools/render/alto_castro.py
+   carve: the terraces to platforms by cut and fill, then the ditches, which only lower the ground; the parapet
+   bank and the houses are meshes, tools/render/alto_juego.py). Unlike Castrolandin (R1), Alto already has its
+   defences in the year 1. --sin-alto leaves its ground as the MDT05 (the "before").
+5. Nothing changes within EDGE_KEEP_M of the crop's edge, so the 2016 border vertices the comarca ring
    (relieve_lejano.py) is sewn to stay identical (checked).
 
 Output: castrolandin_1009_ano1.png (16-bit, value = 32768 + change in heightmap steps of 1/128 m;
@@ -32,7 +37,8 @@ sources and what changed). Everything is [RECONSTRUCCION]: docs/arte/relieve-ano
 
 Needs numpy (the render venv; Pillow only for --previa). Usage:
   python tools/unreal/relieve_ano1.py --bajar-huellas         # once: road and river mask from the IGN
-  python tools/unreal/relieve_ano1.py                          # writes the year-1 difference (no trench)
+  python tools/unreal/relieve_ano1.py                          # writes the year-1 difference (no trench;
+                                                               # with the ditches and terraces of Alto do Castro)
   python tools/unreal/relieve_ano1.py --previa DIR             # plus before/after relief images
   python tools/unreal/relieve_ano1.py --png-completo FILE.png  # plus the whole year-1 heightmap
   python tools/unreal/relieve_ano1.py --zanja                  # start of chapter 4: plus the trench begun
@@ -57,6 +63,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "render"))
 import relieve_castrolandin as rc  # noqa: E402
 import geo  # noqa: E402
 import planta  # noqa: E402
+import alto_castro  # noqa: E402
 
 BASE = rc.BASE
 VARIANT = "ano1"
@@ -345,7 +352,7 @@ def drop_specks(mask, min_px):
 
 # ------------------------------------------------------------------------------------- build
 
-def build(trench=False):
+def build(trench=False, alto=True):
     v = load_base()
     n = v.shape[0]
     h = heights_m(v.astype(float))
@@ -404,14 +411,26 @@ def build(trench=False):
     else:
         trench_m3, bank_h = 0.0, 0.0
 
+    # Alto do Castro, phase 2: its terraces and ditches on the ground as it is after the steps above.
+    bank_m3 = float((works > 0).sum() and works[works > 0].sum() * cell)
+    alto_info = None
+    if alto:
+        near_alto = (np.abs(x - alto_castro.ORIGIN[0]) < 130) & (np.abs(y - alto_castro.ORIGIN[1]) < 130)
+        rows_a = np.flatnonzero(near_alto.any(axis=1))
+        cols_a = np.flatnonzero(near_alto.any(axis=0))
+        sl = (slice(rows_a[0], rows_a[-1] + 1), slice(cols_a[0], cols_a[-1] + 1))
+        h_now = h + change + works
+        carved, alto_info = alto_castro.carve(h_now[sl], x[sl], y[sl], STEP_M)
+        works[sl] += carved - h_now[sl]
+
     delta = np.rint((change + works) * rc.Z_STEP_PER_M).astype(np.int64)
     delta[~interior] = 0
     v_new = np.clip(v + delta, 0, 65535)
     delta = v_new - v
     return dict(v=v, v_new=v_new, delta=delta, h=h, band=band, roads=road_only, unknown=unknown, works=works,
                 change=change, iters=iters, resid=resid, capped=capped, trench_m3=trench_m3, bank_h=bank_h,
-                bank_m3=float((works > 0).sum() and works[works > 0].sum() * cell), trench_line=pts,
-                ring=ring, centre=c, river=river)
+                bank_m3=bank_m3, trench_line=pts,
+                ring=ring, centre=c, river=river, alto=alto_info)
 
 
 def summary(r):
@@ -434,7 +453,10 @@ def summary(r):
                     max_down_m=round(float(d[m].min()), 2), mean_abs_m=round(float(np.abs(d[m]).mean()), 2))
 
     no_works = r["works"] == 0
+    alto = r.get("alto")
     return dict(
+        alto_do_castro=(dict(alto, what="terraces cut and filled to platforms, then the ditches (tools/render/alto_castro.py)")
+                        if alto else None),
         castro_band=stats(band & no_works), roads=stats(roads & no_works),
         works=dict(trench_m3=int(r["trench_m3"]), bank_m3=int(r["bank_m3"]), bank_crest_m=round(r["bank_h"], 2),
                    trench_line_local_m=[[round(float(a), 1), round(float(b), 1)] for a, b in r["trench_line"]]),
@@ -457,7 +479,8 @@ def write(r):
                         EDGE_KEEP_M=EDGE_KEEP_M, DITCH_LINE=[list(p) for p in DITCH_LINE], TRENCH_AZ=list(TRENCH_AZ),
                         TRENCH_DEPTH_M=TRENCH_DEPTH_M, TRENCH_TOP_HALF_M=TRENCH_TOP_HALF_M,
                         TRENCH_FLOOR_HALF_M=TRENCH_FLOOR_HALF_M, BANK_OFFSET_M=BANK_OFFSET_M,
-                        BANK_HALF_M=BANK_HALF_M, BULKING=BULKING, trench=bool(r["trench_m3"])),
+                        BANK_HALF_M=BANK_HALF_M, BULKING=BULKING, trench=bool(r["trench_m3"]),
+                        alto_do_castro=bool(r.get("alto"))),
         summary=summary(r),
     )
     with open(OUT + ".json", "w", encoding="utf-8") as f:
@@ -525,12 +548,14 @@ def main():
     ap.add_argument("--bajar-huellas", action="store_true", help="download the IGN Base road and river mask")
     ap.add_argument("--previa", metavar="DIR", help="write before/after relief images here")
     ap.add_argument("--png-completo", metavar="FILE", help="also write the whole year-1 heightmap (16-bit PNG)")
+    ap.add_argument("--sin-alto", action="store_true",
+                    help="leave the ground of Alto do Castro as the MDT05 (no ditches nor terraces cut)")
     ap.add_argument("--zanja", action="store_true",
                     help="start of chapter 4: add the trench begun and its spoil (not the year 1)")
     args = ap.parse_args()
     if args.bajar_huellas:
         download_mask()
-    r = build(trench=args.zanja)
+    r = build(trench=args.zanja, alto=not args.sin_alto)
     meta = write(r)
     print(json.dumps(meta["summary"], indent=2))
     if meta["summary"]["border_max_change_m"] != 0.0:

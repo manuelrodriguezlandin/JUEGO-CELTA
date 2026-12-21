@@ -1,4 +1,5 @@
-# Imports the huts and camp pieces of the year 1 into /Game/Castro/Cabanas (docs/tareas-pc.md 3.13).
+# Imports the huts and camp pieces of the year 1 into /Game/Castro/Cabanas (docs/tareas-pc.md 3.13), the shrubs
+# of the monte into /Game/Castro/Vegetacion (3.14) and Alto do Castro into /Game/Castro/AltoDoCastro (3.16).
 #
 #   powershell -ExecutionPolicy Bypass -File tools\unreal\cabanas.ps1
 #
@@ -6,7 +7,8 @@
 # (-run=pythonscript -AllowCommandletRendering, so the master material compiles), prints the verdict
 # line of the log ("CABANAS: OK ..." or "CABANAS: ERROR ...") and exits with 0 (OK) or 1 (ERROR).
 # No C++ changes: the editor does not need to be compiled again. The FBX files come from the repository
-# (game/Fuentes/Cabanas, written in the cloud by tools/render/cabanas_juego.py).
+# (game/Fuentes/Cabanas, Vegetacion and AltoDoCastro, written in the cloud by tools/render/cabanas_juego.py,
+# matas_juego.py and alto_juego.py).
 # Log: game\Saved\Logs\Cabanas.log. Windows PowerShell 5.1; this file must stay ASCII.
 param(
     [string]$Motor = "C:\Program Files\Epic Games\UE_5.9",
