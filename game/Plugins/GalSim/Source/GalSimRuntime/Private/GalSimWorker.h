@@ -53,6 +53,7 @@ private:
 	FName WorkLabel(uint32 Type);
 	const FString& PersonName(uint32 Id);
 	void ReadLabels();
+	void ReadSitePoints();
 	void PublishBlocks(FGalSimSnapshot& Snapshot);
 
 	const uint64 Seed;
@@ -77,4 +78,6 @@ private:
 	TMap<uint32, FString> Names;
 	TArray<FName> SiteNames;  // by site code, read once after the founding
 	TArray<FName> SkillNames; // by skill code
+	TArray<FVector> SitePoints; // work point of each site code (cm, Unreal frame)
+	TArray<bool> SiteHasPoint;
 };

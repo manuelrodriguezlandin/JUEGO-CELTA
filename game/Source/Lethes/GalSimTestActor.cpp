@@ -280,6 +280,16 @@ FVector AGalSimTestActor::TargetOf(const FGalSimPerson& Person, int32 Slot) cons
 				GalSimTestScene::Spread(Person.Id, Work->DiameterCm * 0.5 + 120.0);
 		}
 	}
+	// At work on a site (block 2): at the site's work point on the relief (data/lugares_terreno.json).
+	if (Now != nullptr && Now->Place != GalSimTestScene::HomePlace && Snapshot.IsValid() && Person.Sites.IsValidIndex(Slot))
+	{
+		const int32 Site = Person.Sites[Slot];
+		if (Snapshot->SiteHasWorkPoint.IsValidIndex(Site) && Snapshot->SiteHasWorkPoint[Site])
+		{
+			const FVector& Point = Snapshot->SiteWorkPointsCm[Site];
+			return FVector(Point.X, Point.Y, 0.0) + GalSimTestScene::Spread(Person.Id, 400.0);
+		}
+	}
 	// At home: in the dwelling where the house sleeps, or in Alto do Castro.
 	if (Now == nullptr || Now->Place == GalSimTestScene::HomePlace)
 	{

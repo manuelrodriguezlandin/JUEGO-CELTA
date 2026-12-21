@@ -182,6 +182,32 @@ def check_tools() -> None:
             problem(f"{script.relative_to(ROOT)}: caracteres no ASCII (PowerShell 5.1 los lee mal)")
 
 
+def check_terrain() -> None:
+    """The bake of tools/unreal/terreno_horneado.py that terreno_nivel.py places (docs/tareas-pc.md 3.14)."""
+    bake_dir = GAME / "Fuentes" / "Terreno"
+    bake = bake_dir / "terreno.json"
+    if not (TOOLS_UNREAL / "terreno_nivel.py").is_file():
+        return
+    if not bake.is_file():
+        problem("falta game/Fuentes/Terreno/terreno.json: python3 tools/unreal/terreno_horneado.py")
+        return
+    doc = load_json(bake)
+    if doc is None:
+        return
+    for layer in doc.get("capas", []):
+        if layer.get("textura") not in ("capas_a", "capas_b") or layer.get("canal") not in tuple("RGBA"):
+            problem(f"terreno.json: capa {layer.get('capa')} sin textura o canal válidos")
+    for name in ("capas_a.png", "capas_b.png"):
+        if not (bake_dir / name).is_file():
+            problem(f"falta game/Fuentes/Terreno/{name}")
+    shapes = {"arbol", "arbusto", "mata", "helecho", "tocon"}  # STAND_INS of terreno_nivel.py
+    for key, group in doc.get("plantas", {}).get("especies", {}).items():
+        if group.get("forma") not in shapes:
+            problem(f"terreno.json: {key} tiene forma {group.get('forma')} sin sustituto en terreno_nivel.py")
+        if len(group.get("instancias", [])) % 5:
+            problem(f"terreno.json: las instancias de {key} no van de 5 en 5")
+
+
 def main() -> int:
     uproject = GAME / "Lethes.uproject"
     if not uproject.is_file():
@@ -217,6 +243,7 @@ def main() -> int:
             problem(f"Lethes.uproject: falta activar {name} (lo necesitan los scripts de tools/unreal)")
     check_maps()
     check_tools()
+    check_terrain()
 
     modules = build_cs_files()
     for target in (GAME / "Source").glob("*.Target.cs"):
@@ -230,7 +257,7 @@ def main() -> int:
     for name, build in modules.items():
         text = build.read_text(encoding="utf-8")
         for dependency in re.findall(r'"([A-Za-z0-9]+)"', " ".join(re.findall(r"DependencyModuleNames\.AddRange\(([^;]+)\);", text))):
-            if dependency in {"Core", "CoreUObject", "Engine", "InputCore", "Projects"}:
+            if dependency in {"Core", "CoreUObject", "Engine", "InputCore", "Projects", "Json"}:
                 continue
             if dependency not in modules:
                 problem(f"{build.relative_to(ROOT)}: depende de {dependency}, que no existe en game/")

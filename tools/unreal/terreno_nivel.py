@@ -1,0 +1,486 @@
+"""Unreal editor script: dress /Game/Maps/Primera with the ground, plants, places, huts and banks (U1; 0081).
+
+Run it through tools/unreal/terreno.ps1 (docs/tareas-pc.md 3.14), after primera.ps1 (the level and the
+relief) and cabanas.ps1 (the huts). Everything it places comes ready from the cloud in
+game/Fuentes/Terreno (tools/unreal/terreno_horneado.py, from data/suelo_vegetacion.json and
+data/lugares_terreno.json), so the editor only imports and places:
+
+1. opens /Game/Maps/Primera and removes what it placed last time (tag LethesTerreno);
+2. ground layers: imports capas_a.png and capas_b.png (linear, no sRGB, clamped) and builds
+   /Game/Terreno/Capas/M_RelieveCapas: the world position gives the texture coordinates of the bake,
+   each channel is the weight of a layer and each layer has its preview colour (a placeholder until the
+   library material of "material_biblioteca" is chosen on the PC); the relief actor (SM_Castrolandin)
+   gets it;
+3. plants: one actor with a HierarchicalInstancedStaticMesh per species (and variant, e.g. the stumps of
+   the oak), its instances as baked. The mesh is /Game/Vegetacion/<species>/SM_<key> when it exists (Fab,
+   licence in docs/licencias.md); otherwise an engine shape of its height in its preview colour, and the
+   actor's label ends in "_SUSTITUTO" so nobody takes it for the real plant;
+4. places: a TargetPoint per site at its work point ("Sitio_<id>") and per agenda place ("Lugar_<id>");
+   the paths are in the ground (layer tierra_pisada, 1.5 m around each path) and get a TargetPoint at
+   each bend ("Camino_<id>") for the walking of U2;
+5. huts: on every building plot (solar) the finished hut of game/Fuentes/Cabanas (D5 pieces, from
+   cabanas.ps1), moved a little and turned a little from the plan (Iria: not a grid). They are an editor
+   preview of the layout, hidden in the game: in the game the huts are the core's works (their plot, door
+   and stage), which the game layer draws;
+6. the banks between the plots of Alto do Castro (earth "taludes"): a stretched cube per edge, in one
+   instanced actor with an earth colour;
+7. saves the level and the assets and writes one line: "TERRENO: OK ..." or "TERRENO: ERROR ...".
+
+Only stable names of the Python API (5.x); every call that changed between versions has a fallback,
+and what is missing is written to the log rather than guessed. ASCII only in what it writes.
+"""
+import json
+import math
+import os
+import traceback
+
+import unreal
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+GAME_DIR = os.path.normpath(os.path.join(HERE, "..", ".."))
+GAME_DIR = os.path.join(GAME_DIR, "game")
+BAKE_DIR = os.path.join(GAME_DIR, "Fuentes", "Terreno")
+BAKE = os.path.join(BAKE_DIR, "terreno.json")
+LEVEL = "/Game/Maps/Primera"
+LEVEL_FILE = os.path.join(GAME_DIR, "Content", "Maps", "Primera.umap")
+LAYER_DIR = "/Game/Terreno/Capas"
+MATERIAL = "M_RelieveCapas"
+STAND_IN_DIR = "/Game/Terreno/Sustitutos"
+HUT_DIR = "/Game/Castro/Cabanas"
+HUT_PIECES = ("Postes", "Entramado", "Barro", "Cubierta", "Puerta", "Hogar")
+RELIEF_MESH = "SM_Castrolandin"
+TAG = "LethesTerreno"
+BANK_COLOUR = (96, 74, 52)
+# Engine shapes for a plant without its mesh: (asset, width / height, pivot at the centre).
+STAND_INS = {
+    "arbol": ("/Engine/BasicShapes/Cone", 0.45),
+    "arbusto": ("/Engine/BasicShapes/Cone", 0.8),
+    "mata": ("/Engine/BasicShapes/Sphere", 1.6),
+    "helecho": ("/Engine/BasicShapes/Sphere", 1.4),
+    "tocon": ("/Engine/BasicShapes/Cylinder", 0.9),
+}
+
+
+class Failure(Exception):
+    pass
+
+
+def log(text):
+    unreal.log("Terreno: " + text)
+
+
+def warn(text):
+    unreal.log_warning("Terreno: " + text)
+
+
+def subsystem(name):
+    cls = getattr(unreal, name, None)
+    if cls is None:
+        return None
+    try:
+        return unreal.get_editor_subsystem(cls)
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def first_working(what, attempts):
+    for label, call in attempts:
+        try:
+            result = call()
+        except Exception as error:  # noqa: BLE001 - report and try the next one
+            warn("%s: %s failed (%s)" % (what, label, error))
+            continue
+        if result:
+            log("%s: %s" % (what, label))
+            return result
+        warn("%s: %s returned %r" % (what, label, result))
+    raise Failure("%s: no method worked (see the warnings above)" % what)
+
+
+def actor_subsystem():
+    actors = subsystem("EditorActorSubsystem")
+    if actors is not None:
+        return actors
+    if hasattr(unreal, "EditorLevelLibrary"):
+        return unreal.EditorLevelLibrary
+    raise Failure("neither EditorActorSubsystem nor EditorLevelLibrary: enable EditorScriptingUtilities")
+
+
+def editor_world():
+    ues = subsystem("UnrealEditorSubsystem")
+    attempts = []
+    if ues is not None:
+        attempts.append(("UnrealEditorSubsystem.get_editor_world", ues.get_editor_world))
+    if hasattr(unreal, "EditorLevelLibrary"):
+        attempts.append(("EditorLevelLibrary.get_editor_world", unreal.EditorLevelLibrary.get_editor_world))
+    return first_working("editor world", attempts)
+
+
+def open_level():
+    if not os.path.isfile(LEVEL_FILE):
+        raise Failure("no existe %s: primero primera.ps1" % LEVEL)
+    les = subsystem("LevelEditorSubsystem")
+    utils = getattr(unreal, "EditorLoadingAndSavingUtils", None)
+    attempts = []
+    if utils is not None:
+        attempts.append(("EditorLoadingAndSavingUtils.load_map", lambda: utils.load_map(LEVEL)))
+    if les is not None:
+        attempts.append(("LevelEditorSubsystem.load_level", lambda: les.load_level(LEVEL)))
+    first_working("open " + LEVEL, attempts)
+
+
+def has_tag(actor, tag=TAG):
+    try:
+        return any(str(t) == tag for t in actor.get_editor_property("tags"))
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def clear_previous(actors):
+    removed = 0
+    for actor in list(actors.get_all_level_actors()):
+        if has_tag(actor):
+            actors.destroy_actor(actor)
+            removed += 1
+    if removed:
+        log("removed %d actors of the previous run" % removed)
+
+
+def spawn(actors, cls, location, label, rotation=(0.0, 0.0, 0.0)):
+    pitch, yaw, roll = rotation
+    actor = actors.spawn_actor_from_class(cls, unreal.Vector(*location), unreal.Rotator(roll=roll, pitch=pitch, yaw=yaw))
+    if actor is None:
+        raise Failure("could not spawn %s" % cls.__name__)
+    actor.set_actor_label(label)
+    actor.set_editor_property("tags", [unreal.Name(TAG)])
+    return actor
+
+
+def asset_exists(path):
+    try:
+        return unreal.EditorAssetLibrary.does_asset_exist(path)
+    except Exception:  # noqa: BLE001
+        return False
+
+
+# --- pure geometry (checked in the cloud with a stand-in unreal module) ----------------------------
+
+def stand_in_scale(forma, height_cm):
+    """Scale of an engine shape (100 cm across, pivot at its centre) for a plant of this height, and the
+    lift of its centre above the ground."""
+    _, ratio = STAND_INS.get(forma, STAND_INS["mata"])
+    height = max(height_cm, 10.0)
+    if forma in ("mata", "helecho"):
+        width = height * ratio
+        return (width / 100.0, width / 100.0, height / 100.0), height * 0.4
+    width = height * ratio
+    return (width / 100.0, width / 100.0, height / 100.0), height * 0.5
+
+
+def bank_transform(stretch, height_cm, width_cm):
+    """Location, rotation (pitch, yaw, roll) and scale of the cube of one bank stretch: half buried, so
+    that the earth comes out of the slope and not off it."""
+    x, y, z, length, yaw10, pitch10 = stretch
+    location = (float(x), float(y), float(z) + height_cm * 0.25)
+    return location, (pitch10 / 10.0, yaw10 / 10.0, 0.0), (length / 100.0 + width_cm / 200.0, width_cm / 100.0, height_cm / 100.0)
+
+
+def plot_transform(plot):
+    """Where the preview hut of a plot stands: the plot centre with its small shift, turned a little from
+    the door to the east (+X) of the pieces."""
+    x, y, z = plot["punto"]
+    dx, dy = plot["desvio_cm"]
+    return (float(x + dx), float(y + dy), float(z)), (0.0, float(plot["giro_deg"]), 0.0)
+
+
+def instances(flat):
+    for i in range(0, len(flat) - 4, 5):
+        yield flat[i:i + 5]
+
+
+# --- editor work ----------------------------------------------------------------------------------
+
+def import_texture(name, path):
+    task = unreal.AssetImportTask()
+    task.set_editor_property("filename", path)
+    task.set_editor_property("destination_path", LAYER_DIR)
+    task.set_editor_property("destination_name", name)
+    task.set_editor_property("automated", True)
+    task.set_editor_property("replace_existing", True)
+    task.set_editor_property("save", True)
+    unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([task])
+    texture = unreal.load_asset(LAYER_DIR + "/" + name)
+    if texture is None:
+        raise Failure("no se importo %s" % path)
+    for prop, value in (("srgb", False), ("filter", unreal.TextureFilter.TF_BILINEAR),
+                        ("address_x", unreal.TextureAddress.TA_CLAMP), ("address_y", unreal.TextureAddress.TA_CLAMP),
+                        ("compression_settings", unreal.TextureCompressionSettings.TC_VECTOR_DISPLACEMENTMAP),
+                        ("mip_gen_settings", unreal.TextureMipGenSettings.TMGS_NO_MIPMAPS)):
+        try:
+            texture.set_editor_property(prop, value)
+        except Exception as error:  # noqa: BLE001
+            warn("%s: cannot set %s (%s)" % (name, prop, error))
+    unreal.EditorAssetLibrary.save_loaded_asset(texture, False)
+    return texture
+
+
+def layer_material(bake, textures):
+    """Base colour = the sum over the layers of weight x preview colour, the weights read from the bake
+    through the world position (u = (X/100 - x0) / W, v = (ynorth + Y/100) / W)."""
+    path = LAYER_DIR + "/" + MATERIAL
+    if asset_exists(path):
+        unreal.EditorAssetLibrary.delete_asset(path)
+    tools = unreal.AssetToolsHelpers.get_asset_tools()
+    material = tools.create_asset(MATERIAL, LAYER_DIR, unreal.Material, unreal.MaterialFactoryNew())
+    mel = unreal.MaterialEditingLibrary
+    material.set_editor_property("two_sided", True)
+    grid = bake["rejilla"]
+    width_m = grid["celdas"] * grid["paso_m"]
+    pos = mel.create_material_expression(material, unreal.MaterialExpressionWorldPosition, -1800, 0)
+    mask = mel.create_material_expression(material, unreal.MaterialExpressionComponentMask, -1600, 0)
+    for channel, on in (("r", True), ("g", True), ("b", False), ("a", False)):
+        mask.set_editor_property(channel, on)
+    # (X, Y) * (1/(100 W), 1/(100 W)) + (-x0/W, ynorth/W)
+    scale = mel.create_material_expression(material, unreal.MaterialExpressionConstant2Vector, -1600, 150)
+    scale.set_editor_property("r", 1.0 / (100.0 * width_m))
+    scale.set_editor_property("g", 1.0 / (100.0 * width_m))
+    offset = mel.create_material_expression(material, unreal.MaterialExpressionConstant2Vector, -1400, 150)
+    offset.set_editor_property("r", -grid["x0_m"] / width_m)
+    offset.set_editor_property("g", grid["y_norte_m"] / width_m)
+    mul = mel.create_material_expression(material, unreal.MaterialExpressionMultiply, -1400, 0)
+    add = mel.create_material_expression(material, unreal.MaterialExpressionAdd, -1200, 0)
+    links = [mel.connect_material_expressions(pos, "", mask, ""), mel.connect_material_expressions(mask, "", mul, "A"),
+             mel.connect_material_expressions(scale, "", mul, "B"), mel.connect_material_expressions(mul, "", add, "A"),
+             mel.connect_material_expressions(offset, "", add, "B")]
+    samples = {}
+    for i, (name, texture) in enumerate(sorted(textures.items())):
+        sample = mel.create_material_expression(material, unreal.MaterialExpressionTextureSample, -1000, -300 + 400 * i)
+        sample.set_editor_property("texture", texture)
+        try:
+            sample.set_editor_property("sampler_type", unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR)
+        except Exception as error:  # noqa: BLE001
+            warn("sampler type of %s (%s)" % (name, error))
+        links.append(mel.connect_material_expressions(add, "", sample, "UVs"))
+        samples[name] = sample
+    total = None
+    for i, layer in enumerate(bake["capas"]):
+        colour = mel.create_material_expression(material, unreal.MaterialExpressionConstant3Vector, -700, -600 + 120 * i)
+        r, g, b = (c / 255.0 for c in layer["color_previa"])
+        colour.set_editor_property("constant", unreal.LinearColor(r ** 2.2, g ** 2.2, b ** 2.2, 1.0))
+        weighted = mel.create_material_expression(material, unreal.MaterialExpressionMultiply, -500, -600 + 120 * i)
+        links.append(mel.connect_material_expressions(samples[layer["textura"]], layer["canal"], weighted, "A"))
+        links.append(mel.connect_material_expressions(colour, "", weighted, "B"))
+        if total is None:
+            total = weighted
+        else:
+            summed = mel.create_material_expression(material, unreal.MaterialExpressionAdd, -300, -600 + 120 * i)
+            links.append(mel.connect_material_expressions(total, "", summed, "A"))
+            links.append(mel.connect_material_expressions(weighted, "", summed, "B"))
+            total = summed
+    links.append(mel.connect_material_property(total, "", unreal.MaterialProperty.MP_BASE_COLOR))
+    rough = mel.create_material_expression(material, unreal.MaterialExpressionConstant, -300, 400)
+    rough.set_editor_property("r", 0.9)
+    links.append(mel.connect_material_property(rough, "", unreal.MaterialProperty.MP_ROUGHNESS))
+    if not all(links):
+        raise Failure("una conexion del material de capas fallo (%d de %d)" % (sum(1 for k in links if k), len(links)))
+    mel.recompile_material(material)
+    unreal.EditorAssetLibrary.save_loaded_asset(material, False)
+    return material
+
+
+def relief_actor(actors):
+    for actor in actors.get_all_level_actors():
+        if not isinstance(actor, unreal.StaticMeshActor):
+            continue
+        try:
+            mesh = actor.static_mesh_component.get_editor_property("static_mesh")
+        except Exception:  # noqa: BLE001
+            continue
+        if mesh is not None and mesh.get_name() == RELIEF_MESH:
+            return actor
+    raise Failure("no hay actor con %s en el nivel: primero primera.ps1" % RELIEF_MESH)
+
+
+def colour_material(name, rgb):
+    """A plain instance-free material of one colour (stand-ins and banks): MAT_<name>."""
+    path = STAND_IN_DIR + "/M_" + name
+    if asset_exists(path):
+        return unreal.load_asset(path)
+    tools = unreal.AssetToolsHelpers.get_asset_tools()
+    material = tools.create_asset("M_" + name, STAND_IN_DIR, unreal.Material, unreal.MaterialFactoryNew())
+    mel = unreal.MaterialEditingLibrary
+    colour = mel.create_material_expression(material, unreal.MaterialExpressionConstant3Vector, -400, 0)
+    r, g, b = (c / 255.0 for c in rgb)
+    colour.set_editor_property("constant", unreal.LinearColor(r ** 2.2, g ** 2.2, b ** 2.2, 1.0))
+    mel.connect_material_property(colour, "", unreal.MaterialProperty.MP_BASE_COLOR)
+    mel.recompile_material(material)
+    unreal.EditorAssetLibrary.save_loaded_asset(material, False)
+    return material
+
+
+def add_instanced(actor, mesh, material):
+    """A HierarchicalInstancedStaticMeshComponent on an empty actor: the subobject subsystem (5.1+), then
+    the older add_component of the actor."""
+    def by_subobjects():
+        sds = unreal.get_engine_subsystem(unreal.SubobjectDataSubsystem)
+        handles = sds.k2_gather_subobject_data_for_instance(actor)
+        params = unreal.AddNewSubobjectParams(parent_handle=handles[0],
+                                              new_class=unreal.HierarchicalInstancedStaticMeshComponent)
+        handle, fail = sds.add_new_subobject(params)
+        if not fail.is_empty():
+            raise Failure(str(fail))
+        data = unreal.SubobjectDataBlueprintFunctionLibrary.get_data(handle)
+        return unreal.SubobjectDataBlueprintFunctionLibrary.get_object(data)
+
+    def by_add_component():
+        return actor.add_component_by_class(unreal.HierarchicalInstancedStaticMeshComponent, False,
+                                            unreal.Transform(), False)
+
+    component = first_working("instanced component", [("SubobjectDataSubsystem", by_subobjects),
+                                                      ("add_component_by_class", by_add_component)])
+    component.set_static_mesh(mesh)
+    if material is not None:
+        component.set_material(0, material)
+    try:
+        component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+    except Exception as error:  # noqa: BLE001
+        warn("collision of %s (%s)" % (actor.get_actor_label(), error))
+    return component
+
+
+def add_transforms(component, transforms):
+    """Adds in blocks (world space), with add_instances (5.x) or one by one."""
+    for start in range(0, len(transforms), 5000):
+        block = transforms[start:start + 5000]
+        try:
+            component.add_instances(block, False, True)
+        except Exception:  # noqa: BLE001 - older signature
+            for t in block:
+                component.add_instance(t)
+
+
+def place_plants(actors, bake):
+    placed, stand_ins, groups = 0, [], 0
+    for key, group in sorted(bake["plantas"]["especies"].items()):
+        mesh_path = group["malla"]
+        real = asset_exists(mesh_path)
+        if real:
+            mesh, material = unreal.load_asset(mesh_path), None
+            bounds = mesh.get_bounding_box()
+            mesh_height = max(bounds.max.z - bounds.min.z, 1.0)
+        else:
+            shape, _ = STAND_INS.get(group["forma"], STAND_INS["mata"])
+            mesh, material = unreal.load_asset(shape), colour_material("Planta_" + key, group["color_previa"])
+            stand_ins.append(key)
+        transforms = []
+        for x, y, z, height, yaw in instances(group["instancias"]):
+            if real:
+                s = height / mesh_height
+                transforms.append(unreal.Transform(unreal.Vector(x, y, z), unreal.Rotator(0.0, 0.0, yaw), unreal.Vector(s, s, s)))
+            else:
+                scale, lift = stand_in_scale(group["forma"], height)
+                transforms.append(unreal.Transform(unreal.Vector(x, y, z + lift), unreal.Rotator(0.0, 0.0, yaw),
+                                                   unreal.Vector(*scale)))
+        label = "Veg_" + key + ("" if real else "_SUSTITUTO")
+        actor = spawn(actors, unreal.Actor, (0.0, 0.0, 0.0), label)
+        add_transforms(add_instanced(actor, mesh, material), transforms)
+        placed += len(transforms)
+        groups += 1
+    return placed, groups, stand_ins
+
+
+def place_points(actors, bake):
+    n = 0
+    for site in bake["sitios"]:
+        label = ("Sitio_" + site["sitio"]) if site["sitio"] else ("Lugar_" + site["lugar"])
+        spawn(actors, unreal.TargetPoint, site["punto_trabajo"], label)
+        n += 1
+    bends = 0
+    for path in bake["caminos"]:
+        for i, p in enumerate(path["puntos"]):
+            spawn(actors, unreal.TargetPoint, p, "Camino_%s_%02d" % (path["id"], i))
+            bends += 1
+    return n, bends
+
+
+def place_huts(actors, bake):
+    meshes = []
+    for piece in HUT_PIECES:
+        path = "%s/SM_Vivienda_D5_%s" % (HUT_DIR, piece)
+        if not asset_exists(path):
+            warn("no existe %s: primero cabanas.ps1 (las cabanas no se ponen)" % path)
+            return 0, False
+        meshes.append(unreal.load_asset(path))
+    placed = 0
+    for plot in bake["solares"]:
+        location, rotation = plot_transform(plot)
+        for piece, mesh in zip(HUT_PIECES, meshes):
+            actor = spawn(actors, unreal.StaticMeshActor, location, "Cabana_%s_%s" % (plot["solar"], piece), rotation)
+            actor.static_mesh_component.set_static_mesh(mesh)
+            try:
+                actor.set_actor_hidden_in_game(True)   # an editor preview: the game draws the core's works
+            except Exception:  # noqa: BLE001
+                actor.set_editor_property("hidden", True)
+        placed += 1
+    return placed, True
+
+
+def place_banks(actors, bake):
+    banks = bake["lindes_alto"]
+    mesh = unreal.load_asset("/Engine/BasicShapes/Cube")
+    actor = spawn(actors, unreal.Actor, (0.0, 0.0, 0.0), "Lindes_AltoDoCastro")
+    component = add_instanced(actor, mesh, colour_material("Talud", BANK_COLOUR))
+    transforms = []
+    for stretch in banks["tramos"]:
+        location, (pitch, yaw, roll), scale = bank_transform(stretch, banks["alto_cm"], banks["ancho_cm"])
+        transforms.append(unreal.Transform(unreal.Vector(*location), unreal.Rotator(roll, pitch, yaw), unreal.Vector(*scale)))
+    add_transforms(component, transforms)
+    return len(transforms)
+
+
+def main():
+    if not os.path.isfile(BAKE):
+        raise Failure("no existe %s: python3 tools/unreal/terreno_horneado.py" % BAKE)
+    with open(BAKE, encoding="utf-8") as f:
+        bake = json.load(f)
+    actors = actor_subsystem()
+    open_level()
+    clear_previous(actors)
+    textures = {name: import_texture("T_" + name.capitalize(), os.path.join(BAKE_DIR, name + ".png"))
+                for name in ("capas_a", "capas_b")}
+    material = layer_material(bake, textures)
+    relief = relief_actor(actors)
+    relief.static_mesh_component.set_material(0, material)
+    plants, groups, stand_ins = place_plants(actors, bake)
+    points, bends = place_points(actors, bake)
+    huts, huts_ok = place_huts(actors, bake)
+    banks = place_banks(actors, bake)
+    world = editor_world()
+    saved = first_working("save " + LEVEL, [
+        ("EditorLoadingAndSavingUtils.save_map", lambda: unreal.EditorLoadingAndSavingUtils.save_map(world, LEVEL)),
+        ("LevelEditorSubsystem.save_current_level", lambda: subsystem("LevelEditorSubsystem").save_current_level())])
+    unreal.EditorAssetLibrary.save_directory(LAYER_DIR, True, True)
+    unreal.EditorAssetLibrary.save_directory(STAND_IN_DIR, True, True)
+    problems = [] if huts_ok else ["cabanas sin importar (cabanas.ps1)"]
+    summary = ("capas %d en %s; plantas %d en %d grupos (sustitutos: %s); sitios y lugares %d, recodos de camino %d; "
+               "cabanas de vista previa %d; lindes %d tramos; guardado %s" % (
+                   len(bake["capas"]), MATERIAL, plants, groups, ", ".join(stand_ins) or "ninguno", points, bends,
+                   huts, banks, bool(saved)))
+    if problems:
+        raise Failure(summary + "; " + "; ".join(problems))
+    unreal.log("TERRENO: OK " + summary)
+
+
+def run():
+    try:
+        main()
+    except Failure as error:
+        unreal.log_error("TERRENO: ERROR %s" % error)
+    except Exception:  # noqa: BLE001 - always end with the verdict line
+        unreal.log_error("TERRENO: ERROR excepcion de Python:\n%s" % traceback.format_exc())
+    if os.environ.get("LETHES_SALIR") == "1":
+        unreal.SystemLibrary.quit_editor()
+
+
+if __name__ != "terreno_nivel_prueba":
+    run()
