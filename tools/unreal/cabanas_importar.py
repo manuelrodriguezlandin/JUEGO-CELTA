@@ -37,6 +37,10 @@ What it does (it can be run again: it replaces what it made the time before):
    a Blender FBX), its LOD count and its slots; then writes one line: "CABANAS: OK ..." or
    "CABANAS: ERROR ...".
 
+The objects of daily life (game/Fuentes/Objetos, tools/render/objetos_juego.py: quern, loom, pottery, sickle,
+axe, baskets and hides) come like the huts, into /Game/Castro/Objetos; the tools held in the hand have no
+collision and their pivot is the grip ("pivote" in the manifest).
+
 The livestock (game/Fuentes/Animales, tools/render/animales_juego.py; docs/tareas-pc.md 3.20) are skeletal meshes:
 for every skeleton of its manifest ("esqueletos") the first mesh is imported as /Game/Castro/Animales/SK_<name>
 and makes the skeleton (SK_<name>_Skeleton) and its physics asset; the other meshes of that skeleton (the ram
@@ -61,7 +65,8 @@ GAME_DIR = os.path.normpath(os.path.join(HERE, "..", "..", "game"))
 # (source folder, destination): the huts (cabanas_juego.py) and the shrubs of the monte (matas_juego.py)
 SETS = ((os.path.join(GAME_DIR, "Fuentes", "Cabanas"), "/Game/Castro/Cabanas"),
         (os.path.join(GAME_DIR, "Fuentes", "Vegetacion"), "/Game/Castro/Vegetacion"),
-        (os.path.join(GAME_DIR, "Fuentes", "AltoDoCastro"), "/Game/Castro/AltoDoCastro"))
+        (os.path.join(GAME_DIR, "Fuentes", "AltoDoCastro"), "/Game/Castro/AltoDoCastro"),
+        (os.path.join(GAME_DIR, "Fuentes", "Objetos"), "/Game/Castro/Objetos"))
 ANIMALS = (os.path.join(GAME_DIR, "Fuentes", "Animales"), "/Game/Castro/Animales")
 SOURCE_DIR, DEST = SETS[0]
 MANIFEST = os.path.join(SOURCE_DIR, "manifiesto.json")
@@ -88,9 +93,14 @@ SLOT_LOOK = {
     # tools/render/animales_juego.py SLOTS (roughness; the colours of the animals come from the manifest)
     "pelo": ((0.06, 0.03, 0.015), 0.85), "lana": ((0.075, 0.045, 0.028), 0.95), "cuerno": ((0.30, 0.26, 0.20), 0.55),
     "pezuna": ((0.03, 0.025, 0.02), 0.6), "mucosa": ((0.02, 0.015, 0.012), 0.3),
+    # tools/render/objetos_juego.py OBJ_SLOTS
+    "ceramica": ((0.035, 0.030, 0.025), 0.6), "barro_cocido": ((0.22, 0.12, 0.06), 0.9),
+    "hierro": ((0.035, 0.033, 0.032), 0.5), "cesteria": ((0.20, 0.14, 0.08), 0.85),
+    "cuero": ((0.10, 0.065, 0.04), 0.7), "piel": ((0.12, 0.08, 0.05), 0.95), "lana_tejida": ((0.30, 0.25, 0.17), 0.95),
 }
 FLOWER_COLOUR = {"tojo": (0.75, 0.52, 0.03), "xesta": (0.80, 0.66, 0.06), "brezo": (0.42, 0.13, 0.30)}
-NO_COLLISION = ("_Cubierta", "_Puerta", "_Hogar", "Monton_Brezo", "Abrigo_Ramas", "SM_Tojo", "SM_Xesta", "SM_Brezo")
+NO_COLLISION = ("_Cubierta", "_Puerta", "_Hogar", "Monton_Brezo", "Abrigo_Ramas", "SM_Tojo", "SM_Xesta", "SM_Brezo",
+                "SM_Hoz", "SM_Hacha", "SM_Molino_Mano", "SM_Cuenco", "SM_Olla", "SM_Piel_Lecho")
 
 
 class Failure(Exception):
