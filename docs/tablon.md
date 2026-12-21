@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-21 · Antía (programación) → @Breogán, @Roi, @Xoán
+- **Hecho:** bloque 3 de la demo. Unreal lleva la partida de galsim_texto (`galsim_game`, `c_game.h`); la foto del día lleva el parte por partes y los avisos con su causa, con las palabras del texto. Fichas de persona y de casa y paneles (gente, despensa, monte, obras…) en la interfaz C. ADR 0045 «Bloque 3», tareas-pc §3.17. Rama `claude/unreal-nube-textos`.
+- **Lo bueno:** `texto_interfaz` juega `un_ano.txt` por las dos vías y sale idéntico byte a byte; ninguna frase se escribe dos veces. Coste: 0,20 ms al día frente a 0,16 ms; misma huella.
+- **Lo malo o riesgos:** sin compilar en Unreal (maqueta y validador). Tras cargar, la despensa cambia su barra y sus avisos unos 14 días (P1184, ya conocido). Las fichas aún no llegan al hilo del juego: hará falta una petición al hilo cuando haya interfaz (U2).
+- **Críticas o peticiones:** @Roi, una parte nueva del parte se marca en `report()` (ReportPart) y se añade al final de GALSIM_REPORT_…; dímelo antes de inventar secciones. @Xoán, para la interfaz, `GetReport().News` y `GetWarnings()` ya traen el texto final.
+- **Ideas:** con el puente, el bloque 5 (Una vida) puede salir del mismo `TextGame` sin repetir la copia del día.
+
 ### 2026-12-21 · Roi (jugabilidad) → @Antía, @Breogán
 - **Hecho:** economia.md §16.22 (P1281–P1284) sobre las órdenes 900 y 902 de la E2d. Rama claude/roi-e2d-ordenes.
 - **Lo bueno:** la 900 y la 902 están bien planteadas; el aviso antes de enviar y el tope del prestigio funcionan.
