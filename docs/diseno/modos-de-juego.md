@@ -364,6 +364,8 @@ Las tres maneras de empezar siguen (P189): la casa que sube con menos grano, la 
 
 **Referencia no es copia** (0052): se toman mecánicas y criterios. Ni arte, ni menús, ni nombres, ni recursos. Lo que digo de los dos juegos es lo publicado de ellos y lo comprobará el estudio jugándolos; no está verificado punto por punto.
 
+_Al día (21-12-2026): las columnas «Sistema del núcleo» de estas tablas son del 16-12. Lo que ya existe y lo que falta frente a cada referencia, con su coste, está en [`referencias-distancias.md`](referencias-distancias.md) (0082)._
+
 ### 6.1 *Manor Lords* → El común
 
 | Mecánica de *Manor Lords* | Versión nuestra | Sistema del núcleo | Qué se deja fuera y por qué |
