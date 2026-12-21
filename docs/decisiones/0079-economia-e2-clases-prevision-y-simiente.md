@@ -162,6 +162,15 @@
 - **Sin huellas nuevas:** es solo texto.
 - **Siguen en la E2d:** la ficha con deudas, las órdenes 900–906, las causas de confianza 12 y 13 y de prestigio 11, 12, 15 y 16, la charla de Una vida (banco de Roi e Iria) y el guion `deudas.txt`.
 
+## E2d-2 · P1278, la ficha con deudas y los cambios de Iria (21-12-2026; rama `claude/economia-e2d`)
+
+- **P1278:** los préstamos pequeños (menos de 10 kg, «algo de grano») entre las mismas dos casas: sale el primero del mes y, si hubo más, una línea el último día del mes («este mes, la casa de A ha prestado algo de grano otra vez / N veces más a la casa de B», [→ IRIA]); los de 10 kg o más salen siempre (`debt_month_lines`, `small_loan`).
+- **La ficha** (`despensa <casa>`): «Debe a la casa de B unos N kg de grano, desde …» y «Le debe la casa de B …»; con confianza < 30, «Debe algo a…» / «Le debe algo…» (§15.4).
+- **Cambios de Iria (E2d-1):** «donde no hay quien pueda trabajar»; «pasado/a» solo si la estación ya volvió (la misma y más de 92 días) o con 183 días o más, y con dos años o más «de hace dos años» (`since_words`, en `deudas` y la ficha); «; pasó el plazo, y tenía con qué»; el parentesco, el par de menor suma de generaciones.
+- **No hecho, con motivo:** la causa en `--pruebas` y el día del préstamo en el suceso 92 cambian el bloque guardado de la comida o el valor del suceso (y con él las huellas con préstamos): no son gratis, quedan para cuando se toque el formato. La deuda con el castro (901) se comprobará en `deudas` con la orden 901.
+- **Aparte:** dos cabezas de casa con el mismo nombre (p. ej. dos «Aucalus») hacen que `despensa <nombre>` abra la primera; el nombre de las casas en el texto es `plain_name` y no las distingue (de antes; para Iria, como P978).
+- **Pruebas:** los directorios temporales de `test_defence_4b.cpp` (W12), `test_text_game.cpp` (guardar) y `test_text_lead.cpp` (CG1) son únicos por llamada (`sim/tests/temp_dir.hpp`): dos `galsim_tests` a la vez ya no se borran los datos.
+
 ## Lo que queda (E2c-2 y E2d)
 
 - **E2c:** lazos (`house_bond`, uno para E2, la roga y E3; grado 2 con los consuegros, P1138), petición semanal, deudas (lista por castro, sección al final del bloque de la comida solo si hay alguna), devolver, plazo, perdón, ayuda sin deuda (P1074), simiente por cultivo con préstamos, sucesos 90–95, conflicto por deuda vencida, la leche que sobra se echa a perder.
