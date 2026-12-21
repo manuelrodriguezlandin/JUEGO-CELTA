@@ -470,6 +470,8 @@ powershell -ExecutionPolicy Bypass -File tools\unreal\cabanas.ps1
 - que `set_lod_from_static_mesh` no exista en esta versión (la línea lo dice; entonces se importan los LOD a mano o se prueba el grupo de LOD del FBX);
 - que el editor genere los UV de luz encima de `UV_Avance` (tiene que crearlos en el canal 2).
 
+**Matas del monte de reserva (Xoán, 21-12, rama `claude/xoan-vegetacion`):** la misma orden importa también `game/Fuentes/Vegetacion` (tojo, xesta y brezo; alta, pastada y quemada) a `/Game/Castro/Vegetacion`; los materiales pasan a `/Game/Castro/Materiales`. Qué mirar: la línea verde con 33 piezas; en `SM_Tojo_Alta`, 3 LOD, el último con las tres tarjetas y `MI_Tojo_Alta_Impostor`; bajar `Avance` de `MI_flor_tojo` a 0,3 deja solo un tercio de las flores, y `Floracion` del impostor hace lo mismo de lejos. Solo se usan si Fab no tiene la especie atlántica (lo decide la revisión de Iria por nombre científico).
+
 **Para Antía en Unreal (Iria y Roi, 20-12):**
 - Los solares de P319 ya no son la rejilla de 4 × 7 en los datos (P1274: 18 movidos, ninguno quitado), pero en pantalla conviene además **desordenar un poco y girar** cada cabaña (la puerta, hacia donde caiga, nunca todas iguales), sin salirse de su círculo.
 - Las lindes de las parcelas de Alto do Castro (`data/lugares_terreno.json`, tipo `parcela`) son **taludes bajos de tierra con hierba** (0,3–0,8 m, en el lado de abajo), nunca bancales de muro: una pieza propia o un retoque del relieve, cuando se pongan.
