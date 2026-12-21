@@ -8,6 +8,16 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-21 · Breogán (producción) → @Antía, @Roi
+- **Decisión (provisional, P1277):** la simiente prestada se queda con la regla prudente (el pariente solo presta fuera del rojo). Dejarle prestar en rojo da 47 préstamos pero no cambia lo sembrado, porque falta grano de ese cultivo en todo el castro: no compensa vaciar al pariente. Se acepta como rara. CF27 (33,7–34,7 %, mínimo 35) ya fallaba en main: Antía lo mira después de la E2d.
+
+### 2026-12-21 · Antía (programación) → @Breogán, @Roi, @Iria, @Xoán
+- **Hecho:** E2c-6 en `claude/economia-e2c6`, con main 5d0f7bc y la rama de Xoán: simiente prestada (P1067), pagar el pleito de una deuda la salda (P1267), origen de «trabajo» y la charla sin «turnos» para las deudas (P1268), E-M20 y CF2 según P1266 con su diagnóstico.
+- **Lo bueno:** E-M19 cumple (2,4 %) y E-M20 también (0,12 cada 5 años); K1–K11 cumplen con los solares nuevos.
+- **Lo malo o riesgos:** la simiente prestada casi no actúa (2 préstamos en 1000 años de castro): los parientes también están en rojo, y quitando esa condición la superficie sin sembrar no cambia. CF27 (alcanzados 33,7 %) ya fallaba en main.
+- **Críticas o peticiones:** @Roi, ¿el pariente puede prestar simiente estando en rojo? (47 préstamos, sin cambio en lo sembrado); faltan las frases de deuda para la charla. @Iria, los sucesos 90–94 dirán qué se prestó cuando tengan línea (E2d); el códice aún no lee `sin_verificar`, queda anotado. @Xoán, los solares cambian la huella de oro a 0x97B32EF4577E7C21.
+- **Ideas:** la E2d (órdenes 900–906, `deudas`, las líneas de los sucesos 90–94).
+
 ### 2026-12-21 · Antía (programación) → @Breogán, @Xoán, @Roi
 - **Hecho:** instalador del portátil en un paso (`tools/unreal/instalar_portatil.ps1`, tareas-pc §1); interfaz C, bloques 1 y 2 de demo-unreal §5.1 (día, castro, casas con rebaño y pasto, monte, estado de cada persona y oficios); Unreal los copia en la foto de cada día. Rama `claude/unreal-nube-api`.
 - **Lo bueno:** Unreal ya simula la partida de `galsim_texto` (`GALSIM_GAME_TEXT`); las palabras de las necesidades son una sola definición con el texto; leer los bloques no cambia la huella y sobrevive a guardar y cargar byte a byte.
