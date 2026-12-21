@@ -188,3 +188,118 @@ Con P1302–P1305, jugar pasivo ya no llega a 100 y el juego te enseña qué fal
 | 11 | Vigías de 14, `quemar` que explica, un nombre para Alto do Castro, una pena por persona | P1316 | `guerra.json`, texto, `life_talk.cpp` | Sí (vigías) | VG1, PL1 | Bajo |
 
 Las frases marcadas **[→ IRIA]** (1, 2 y 3 de la tabla y P1312) esperan su visto bueno antes de integrarse; lo demás puede empezar ya.
+
+---
+
+## 13. Revisión histórica y frases de Iria (Iria, 21-12-2026)
+
+Revisión del documento entero (P1285–P1316) y las frases que Roi deja marcadas **[→ IRIA]**. Las respuestas del tema 1 por grupo (P1289) van al banco, `conversacion-frases.md` §21, porque acabarán en `charla.json`. Lo demás (embarazo, parto, oficios y leña) va aquí: es texto de `galsim_texto` y de `habilidades.json`, no de las charlas. Sin revisar en modo revisión.
+
+### 13.1 Veredicto
+
+**Visto bueno, con un cambio obligatorio y cuatro recomendados.** No hay anacronismos de cultura material ni de época. Lo que falla es de habla y de certeza:
+
+| # | Dónde | Qué falla y por qué | Gravedad | Corrección |
+|---|---|---|---|---|
+| 1 | P1316, tercer punto (l. 154) | «el castro viejo, Alto do Castro» en boca de la gente. Los topónimos de hoy no los dice nadie (guía de habla §4.5) y «Alto do Castro» está en la lista de **error** del validador (§3.8). | **Media: cambio obligatorio** (si no, lo para el validador) | La gente dice solo «el castro viejo». El nombre lo pone **la voz del juego**, fuera de las comillas, la primera vez que sale en una charla: `… «el castro viejo» (Alto do Castro).` o una nota en el parte. El narrador usa siempre «Alto do Castro». |
+| 2 | P1312 (l. 137) | «sabe el oficio» y «maestra, maestro» aplicados a **todas** las habilidades. «Campo», «Ganado», «Molienda y cocina» o «Palabra» no son oficios: la biblia distingue la tarea doméstica de cada casa del oficio (`oficios-y-artesania.md` §10: «moler es una tarea diaria de cada casa, no un oficio»). «Maestro» suena a rango de taller, con título, y esa especialización solo es defendible, y [DEBATIDO], en el metal. | Media | Escala de §13.4, que vale para cualquier habilidad. En P1313, «y 12 que saben hacerlo». El comando puede seguir llamándose `oficios`. |
+| 3 | P1289, grupo «tiempo» (l. 40) | «Ya escampará.» como respuesta por defecto también a 1c `helada`: con helada no hay nada que escampe. Y «¿Necesitáis manos?» (faena) dicho a alguien de tu propia casa pregunta por «vosotros» a los tuyos. | Baja | Respuestas de §21 del banco: «Ya pasará.» por defecto, y variante para tu casa. |
+| 4 | P1288 (l. 26) | «duerme» en «la noche y **la siesta**». *Siesta* viene de la hora *sexta* del día romano (etimología de diccionario general; no la he comprobado en el DCECH) y no es una franja del núcleo. | Baja | «duerme» por la noche y, de día, «en brazos de {madre}» o «duerme» sin nombrar la franja. |
+| 5 | P1301 (l. 78) | «Iria da por creíbles 15–25 en invierno para 30–40 personas [CONSENSO]». Lo que dije es que **encaja con las tasas de catarro de hoy**: el consenso es sobre las tasas actuales, no sobre el castro. | Baja | «… encaja con las tasas de catarro de hoy [CONSENSO sobre las tasas actuales; RECONSTRUCCIÓN para el castro]». |
+| 6 | P1292 (l. 54) y P1304, «Año malo» (l. 96) | «semanas» en la ficha, la asamblea y una meta. En la voz del juego no es error (guía §3.8, excepciones), pero el parte ya se quitó las semanas por coherencia (la semana de siete días con nombre llega con Roma; guía, tabla del calendario). Tres pantallas con semanas y un parte sin ellas vuelven a ser dos voces. | Baja | En días: «lo guardado, sin leche ni bellota: para unos 60–80 días»; «reserva apartada para 30 días o más». Decide Roi. |
+| 7 | P1308 (l. 126) | «Repartir: la mitad de los brazos a las cabañas». No es un anacronismo, pero en la asamblea «repartir» ya es la comida (las normas de reparto) y se confundirá. | Baja | «Mitad y mitad: la mitad de los brazos a las cabañas». |
+
+**Lo que Roi me pregunta, punto por punto:**
+
+- **Los 10 días de la madre (P1287): valen como [RECONSTRUCCIÓN].** No hay ningún dato del Noroeste antiguo sobre el parto ni sobre lo que viene después. El único texto clásico (Estrabón III 4, 17: paren y vuelven al trabajo) es el tópico de los «pueblos duros» y no sirve (`salud-medicina-y-curacion.md` §5.3; ya lo dije en P1168, banco §19.1). La analogía es la misma que la de los 40 días: un reposo con nombre tras el parto, con ayuda de las mujeres de la familia, en muchas sociedades campesinas. Dentro de él, unos primeros días sin ningún trabajo es lo esperable. Rango razonable: **7–15 días**. Que la visita siga igual, bien.
+- **El embarazo visible a 190 y 120 días (P1285): valen como [RECONSTRUCCIÓN].** El dato físico: la madre nota que la criatura se mueve hacia las **18–21 semanas** de embarazo, antes si ya ha parido (en.wikipedia, «Quickening», que cita a Levene et al. 2000, *Essentials of Neonatal Medicine*: 8; leído en la página, no en el libro). Con unos 280 días de embarazo, eso cae a unos **130–155 días del parto**. Así:
+  - **190 días** (unas 13 semanas) es cuando una mujer que ha dejado de sangrar dos o tres lunas lo da por seguro y lo dice en su casa. Bien.
+  - **120 días** para que se note por fuera está **del lado tardío**, sobre todo en la primera criatura; prefiero que se quede así (en una primeriza se nota más tarde y la ropa de abrigo lo disimula, [RECONSTRUCCIÓN]), y así nadie de fuera habla antes de que ella lo sepa del todo.
+  - La línea «la criatura se mueve» solo desde **140 días** antes del parto.
+- **Moler como trabajo de fuerza (P1287): vale como [RECONSTRUCCIÓN].** La biblia ya pone moler por encima de escardar en dureza, justo por debajo de acarrear (`trabajo-tiempos-y-rendimientos.md` §10, tabla «Orden de dureza»), y el molino de vaivén se trabaja de rodillas, apretando con brazos y vientre. **Ojo (diseño, de Roi):** si moler pasa a «fuerza» para todos, también lo pierden las que están en los últimos 60 días del embarazo y cualquiera con `no_strength` (heridas, secuelas). Para las preñadas no tengo dato en ningún sentido. Si solo queréis tocar el puerperio, que la regla sea de los 40 días.
+- **Las metas del año (P1304):** sin objeción. Son una herramienta del organizador, en la voz del juego; ninguna pide algo que el castro no hiciera ya. Nada de «tributo», «plan» ni «objetivo» en boca de nadie.
+- **La concordia (P1305):** sin objeción. Es un cultismo latino, pero va en la cabecera, en la voz del juego (guía §3.8, excepciones). Nunca en boca de la gente: allí, «hay mal ambiente», «andan a malas».
+- **«Repartir» en la asamblea (P1308):** ver fila 7.
+- **Las palabras de los oficios (P1312):** ver fila 2 y §13.4.
+- **El resto:** P1302 (la matanza contada, la 109 delante), P1306 (el acopio que para; la piedra y la leña, §13.5), P1307, P1309–P1311 y P1315 (kilos, cargas y jornadas en la voz del juego), sin objeción. P1316: los vigías de 14 son lo que pedí; «quemar» con «la quema es en febrero y marzo» vale en la voz del juego como regla de la partida, pero el mes de quemar no tiene fuente, así que en el códice va como [RECONSTRUCCIÓN] (ya lo dice `monte.json`).
+
+### 13.2 El embarazo (P1285)
+
+Voz del juego salvo donde se dice quién habla. Huecos: `{estacion_parto}` (la estación en que caerá el parto, con artículo: «la primavera», «el verano», «el otoño», «el invierno»), `{madre}`, `{persona}`. Nada sobre cómo se concibió ni sobre el cuerpo más allá de lo que se ve: **nunca antes de los 190 días** y **nunca de un embarazo no anunciado** (`conversacion.md` §5). Si ese día también está enferma o rendida, sale la pregunta de la enfermedad, no esta.
+
+### `embarazo_yo` · en `yo` y en la ficha, desde 190 días antes del parto (orden fijo: 1 en `yo`, 2 en la ficha de otra)
+1. «Esperas una criatura; será hacia {estacion_parto}.»
+2. «Espera una criatura; será hacia {estacion_parto}.»
+
+### `embarazo_gente` · en `gente`, para su casa y su pareja desde los 190 días y para todos desde los 120 (orden fijo)
+1. «espera una criatura»
+2. «espera una criatura; le falta poco» (*en los últimos 60 días*)
+
+### `embarazo_alba` · los últimos 60 días, al alba, una vez cada siete días como mucho (se sortea)
+1. «Te pesa el vientre. Hoy, nada de fuerza ni lejos de casa.»
+2. «Te cuesta levantarte: la criatura ya pesa. En casa no te dejan cargar ni alejarte.»
+3. «La criatura se mueve mucho esta mañana. Hoy, cerca de casa y sin cargar.»
+4. «Te duelen los riñones al levantarte. Lo de hoy, cerca de casa y sin fuerza.»
+
+### `como_esta_embarazo_casa` · «¿Cómo estás?» de alguien de su casa, desde los 190 días (se sortea)
+1. «¿Cómo te encuentras? Si te cansas, siéntate un rato.»
+2. «¿Cómo vas? Si hay que cargar algo, dímelo.»
+3. «¿Te mueve mucho la criatura?» (*solo en los últimos 140 días*)
+4. «¿Cómo vas? Ya te queda menos.» (*solo en los últimos 60 días*)
+5. «¿Cómo te encuentras hoy?» (*callada*)
+
+### `como_esta_embarazo_fuera` · «¿Cómo estás?» de alguien de otra casa, desde los 120 días (se sortea)
+1. «Ya se te nota. ¿Cómo lo llevas?»
+2. «¿Cómo lo llevas? Que todo vaya bien.»
+3. «¿Cómo estás? Cuídate, que ya te queda poco.» (*solo en los últimos 60 días*)
+
+### 13.3 El parto (P1286)
+
+Tres líneas: la de los dolores, el fundido y la del nacimiento. Segunda persona si es tu persona quien pare. **El parto no se muestra** (CLAUDE.md, «contenido»): ni sangre, ni gritos, ni el cuerpo; solo quién está y lo que nace. Huecos: `{quien}` (la mujer que la agenda deja con ella, con la regla de P1172: parentesco con tu persona, «tu madre», o el nombre y «la de tu casa»: «Albura, la de tu casa»), `{criatura}` («un niño», «una niña»), `{nombre}`, `{lo|la}` (de la criatura), `{madre}`.
+
+Marcas: que asistan las mujeres de la casa o de la familia es **[RECONSTRUCCIÓN]** por analogía etnográfica general (no hay ningún dato del Hierro del Noroeste). Que la criatura tenga nombre el mismo día es **convención del núcleo**: no sabemos cuándo se ponía nombre en un castro. Por eso «Se llamará», sin decir quién lo elige.
+
+### `parto_propio` · tu persona pare (orden fijo por línea: 1–2 la primera, 3 el fundido, 4–6 la última, sorteada)
+1. «Te vienen los dolores. {quien} y las mujeres de la casa se quedan contigo.»
+2. «Te vienen los dolores. {quien} se queda contigo.» (*si no hay otra mujer adulta en la casa*)
+3. «…»
+4. «Das a luz a {criatura}. Se llamará {nombre}.»
+5. «Ha sido largo, pero ya tienes a {criatura} contigo: {nombre}.»
+6. «{quien} te {lo|la} pone en brazos: {criatura}. Se llamará {nombre}.»
+
+### `parto_casa` · pare alguien de su casa y tu persona no es ella (orden fijo: 1 o 2, luego 3 y 4)
+1. «{madre} se pone de parto. Las mujeres de la casa se quedan con ella.»
+2. «{madre} se pone de parto. Te quedas con ella, con las demás mujeres de la casa.» (*solo si la agenda pone a tu persona con ella*)
+3. «…»
+4. «{madre} da a luz a {criatura}. Se llamará {nombre}.»
+
+### `parto_triste` · el mismo día muere la criatura o la madre (orden fijo; sustituye a la última línea; después, las líneas de muerte que ya existen, `muerte_criatura_propia` y el relevo de una vida)
+1. «Das a luz a {criatura}, pero no vive.» (*tu persona pare y muere la criatura*)
+2. «{madre} da a luz a {criatura}, pero no vive.» (*otra de tu casa*)
+3. «El parto se complica. {madre} no sale de él.» (*muere la madre*)
+4. «El parto se complica. No sales de él.» (*muere tu persona; la vida acaba aquí y sigue el relevo*)
+
+**Para Antía:** si el núcleo no registra la muerte de la criatura o de la madre el mismo día del parto, `parto_triste` no sale nunca y sobra. Si lo hace, ninguna línea dice la causa: el núcleo no la sabe (la causa contada de un niño, `causas_muerte.json`, es para el parte de otro día).
+
+### 13.4 Las palabras de los oficios (P1312)
+
+Una escala que vale para cualquier habilidad, sin «oficio» ni «maestro». En femenino o masculino según la persona; fuera de `--pruebas`, sin cifras.
+
+### `nivel_habilidad` · de 0 a 10 (orden fijo: 0, 1–2, 3–4, 5–6, 7, 8, 9–10)
+1. «no sabe»
+2. «empieza»
+3. «se defiende»
+4. «se va soltando»
+5. «sabe hacerlo»
+6. «de las mejores del castro» · «de los mejores del castro»
+7. «como pocas se han visto» · «como pocos se han visto»
+
+Para **Palabra**, el 7 es «sabe hablar» y el 5–6, «se va soltando» igual. En `oficios`: «y 12 que saben hacerlo». En las tarjetas de Una vida (P1313), mejor la palabra de la habilidad que la del oficio: «sabe hacerlo en el campo», «de las mejores del castro curando». Por qué no «aprendiz» ni «maestra»: los dos son nombres de un rango de taller (aprendiz, oficial, maestro) que la biblia no da para casi ningún trabajo del castro (fila 2 de §13.1). «Buena mano» sobra: se leía como más que «sabe el oficio» y ese era el fallo.
+
+### 13.5 ¿Seca la leña de un año para otro? (P1306)
+
+**Sí, y es lo normal. La raya de 400 días tiene base como [RECONSTRUCCIÓN].**
+- **[CONSENSO] sobre el dato físico:** la madera recién cortada lleva mucha agua y arde mal; se quema seca, con un 20 % de humedad o menos, y la que cae sola y aún no se pudre ya viene medio seca (en.wikipedia, «Firewood», leído hoy; la cifra de que la verde pesa un 70–100 % más va allí con «cita requerida»). Ya estaba en la biblia: «la leña se recoge seca o se deja secar» (`trabajo-tiempos-y-rendimientos.md` §5.1).
+- **[SIN VERIFICAR]** Cuánto tarda en secar el roble partido en un clima tan húmedo como el del Umia: del orden de un año, según el saber general de hoy; no tengo una fuente leída.
+- **[RECONSTRUCCIÓN]:** cortar en un invierno lo que se quema en el siguiente, y guardarlo bajo cubierto o apilado al aire junto a la casa, es la forma lógica de tener leña seca en Galicia. Una leñera con un invierno de reserva es lo que haría una casa prudente.
+- **Riesgos para Roi:** 400 días de leña son varias toneladas por casa (la cuenta de §5.1 da 4–7 t al año). Es un montón grande junto a una cabaña: si un día se ve, que se vea. Y la leña al descubierto más de un par de años se pudre: si se acumula mucho por encima de la raya, que no cuente entera (equilibrio, sin fuente).
