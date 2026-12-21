@@ -210,6 +210,7 @@ CastroSetup add_castro_systems(World& world, const CastroData& data) {
     setup.prestige = static_cast<PrestigeSystem*>(world.add_system(
         std::make_unique<PrestigeSystem>(*data.prestige, setup.agenda, setup.demography, setup.assembly)));
     setup.prestige->set_food(setup.food);
+    setup.food->set_prestige(setup.prestige);
     setup.assembly->set_prestige(setup.prestige);
     setup.zones->set_prestige(setup.prestige);
     // The neighbours (ADR 0063 stage 2), the last: no state until enabled.

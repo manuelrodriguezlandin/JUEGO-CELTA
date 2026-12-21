@@ -17,6 +17,7 @@
 #include "galsim/assembly.hpp"
 #include "galsim/event_kinds.hpp"
 #include "galsim/orders.hpp"
+#include "galsim/food.hpp"
 #include "galsim/prestige.hpp"
 #include "galsim/zones.hpp"
 #include "text_game.hpp"
@@ -448,6 +449,8 @@ std::int32_t TextGame::pending_command_spend() const {
             if (const auto refused = zones_->open_refusal(world_, o.target, today)) {
                 total += std::max(0, prestige_->command_price(world_, o.target, refused->reason));
             }
+        } else if (o.kind == order_kind::kOpenReserve && food_ != nullptr) {
+            total += food_->data().params.reserve_cost;  // 901 (E2d)
         } else if (o.kind == order_kind::kImpose && assembly_ != nullptr) {
             if (const AssemblyDecision* d = assembly_->imposable(world_, o.target)) {
                 total += prestige_->impose_price(AssemblySystem::against_share(*d, assembly_->data().params.neutral_band));

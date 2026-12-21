@@ -71,7 +71,118 @@ Fixed FoodSystem::errand_trust(const World& world, std::span<const PersonId> mem
     return zones_->yes_chance(head == kNobody ? members.front() : head);
 }
 
+// Prestige cause 12: +2 if the house has food for 4 weeks or more after it,
+// +1 if not; at most prestigio_repartir_tope a season (counted from the log).
+void FoodSystem::share_prestige(World& world, SettlementId sid, const HouseFood& to, std::int64_t given) {
+    const FoodParams& p = data_.params;
+    const std::int64_t today = world.days_elapsed();
+    const std::int64_t after = to.food + to.acorns + given;
+    std::int32_t gain = after >= 28 * to.need_day ? p.share_prestige : p.share_prestige_short;
+    const std::int32_t start_year = world.config().start_year;
+    const Season season = season_of(world.date().day_of_year);
+    std::int64_t from = today;
+    while (from > 0 && season_of(date_from_days(start_year, from - 1).day_of_year) == season) --from;
+    std::int32_t this_season = 0;
+    for (const Event& e : world.events().between(from, today)) {
+        if (e.kind == event_kind::kPrestigeSpent && e.subject == sid && event_kind::prestige_cause(e.value) == prestige_code::kShare) {
+            this_season -= event_kind::prestige_amount(e.value);
+        }
+    }
+    gain = std::min(gain, std::max(0, p.share_prestige_cap - this_season));
+    if (gain > 0) {
+        world.record_event(event_kind::kPrestigeSpent, sid, to.house, event_kind::prestige_value(-gain, prestige_code::kShare));
+    }
+}
+
+// 901 «Abre la reserva a la casa B» (§16.5): from the reserve set aside by
+// the other houses (norm 106), in proportion to what each keeps, up to p1
+// weeks of B's need; the debt is with the castro (no lender) and goes back to
+// the reserves when B can pay it, with the same rules. Costs
+// coste_abrir_reserva of prestige (P1286) and gives cause 12.
+OrderResult FoodSystem::open_reserve(World& world, const Order& order) {
+    const FoodParams& p = data_.params;
+    const std::int64_t today = world.days_elapsed();
+    const std::span<const Person> all = world.people().all();
+    const auto sid = static_cast<SettlementId>(order.target);
+    if (!enabled_for(sid) || order.params[0] < 1 || static_cast<std::size_t>(order.params[0]) > all.size()) {
+        return OrderResult::rejected(order_reason::kInvalidTarget);
+    }
+    const Person& who = all[static_cast<std::size_t>(order.params[0]) - 1];
+    if (who.is_dead() || who.home != sid) return OrderResult::rejected(order_reason::kInvalidTarget);
+    const std::int64_t weeks = order.params[1];
+    if (weeks < 1 || weeks > 8 || order.params[2] != 0 || order.params[3] != 0) return OrderResult::rejected(order_reason::kInvalidParams);
+    if (prestige_ == nullptr) return OrderResult::rejected(order_reason::kNotPossible);
+    if (const std::uint32_t why = prestige_->can_spend(world, sid, p.reserve_cost, prestige_code::kHeard); why != order_reason::kNone) {
+        return OrderResult::rejected(why);
+    }
+    const std::vector<HouseFood> hs = houses(world, sid);
+    const HouseFood* b = nullptr;
+    for (const HouseFood& h : hs) {
+        if (std::find(h.members.begin(), h.members.end(), static_cast<PersonId>(order.params[0])) != h.members.end()) b = &h;
+    }
+    if (b == nullptr) return OrderResult::rejected(order_reason::kInvalidTarget);
+    std::int64_t total = 0;
+    for (const HouseFood& h : hs) total += &h == b ? 0 : h.reserve;
+    const std::int64_t want = weeks * 7 * b->need_day;
+    if (total <= 0 || want <= 0) return OrderResult::rejected(order_reason::kNotPossible);  // nothing set aside
+    const std::int64_t take = std::min(want, total);
+    // Each house its part (floor), the remainder from the first ones with something left.
+    std::vector<std::int64_t> part(hs.size(), 0);
+    std::int64_t placed = 0;
+    for (std::size_t i = 0; i < hs.size(); ++i) {
+        if (&hs[i] == b || hs[i].reserve <= 0) continue;
+        part[i] = food_classes::mul_div(take, hs[i].reserve, total);
+        placed += part[i];
+    }
+    for (std::size_t i = 0; i < hs.size() && placed < take; ++i) {
+        if (&hs[i] == b) continue;
+        const std::int64_t more = std::min(take - placed, hs[i].reserve - part[i]);
+        if (more > 0) {
+            part[i] += more;
+            placed += more;
+        }
+    }
+    food_classes::Classes grain_mix = founding_mix();
+    for (std::size_t k = 0; k < kClasses; ++k) {
+        if (((static_cast<unsigned>(kGrainMask) >> k) & 1U) == 0) grain_mix[k] = 0;
+    }
+    Share& r = share(b->members.front());
+    for (std::size_t i = 0; i < hs.size(); ++i) {
+        std::int64_t left = part[i];
+        for (const PersonId id : hs[i].members) {
+            if (left <= 0) break;
+            Share& s = share(id);
+            const std::int64_t taken = std::min(s.reserve, left);
+            s.reserve -= taken;
+            left -= taken;
+        }
+        part[i] -= left;
+    }
+    std::int64_t given = 0;
+    for (const std::int64_t v : part) given += v;
+    if (given <= 0) return OrderResult::rejected(order_reason::kNotPossible);
+    r.food += given;
+    food_classes::add_mix(r.classes, given, grain_mix);
+    std::size_t main = 0;
+    for (std::size_t k = 1; k < kClasses; ++k) main = grain_mix[k] > grain_mix[main] ? k : main;
+    world.record_event(event_kind::kLoan, 0, b->house, loan_value::pack(given, static_cast<std::uint8_t>(main), 0, loan_value::kReserve));
+    world.record_event(event_kind::kPrestigeSpent, sid, b->house, event_kind::prestige_value(p.reserve_cost, prestige_code::kOpenReserve));
+    Debt debt;
+    debt.id = next_debt_++;
+    debt.settlement = sid;
+    debt.borrower = b->members;  // no lender: the castro's reserve
+    debt.given = given;
+    debt.left = given;
+    debt.day = today;
+    debt.grade = 0;
+    debt.food_class = static_cast<std::uint8_t>(main);
+    debts_.push_back(std::move(debt));
+    share_prestige(world, sid, *b, given);
+    return OrderResult::applied();
+}
+
 OrderResult FoodSystem::economy_order(World& world, const Order& order) {
+    if (order.kind == order_kind::kOpenReserve) return open_reserve(world, order);
     if (order.kind != order_kind::kAskLend && order.kind != order_kind::kAskForgive) return OrderResult::not_mine();
     const FoodParams& p = data_.params;
     const std::int64_t today = world.days_elapsed();
@@ -159,24 +270,7 @@ OrderResult FoodSystem::economy_order(World& world, const Order& order) {
     debt.food_class = cls;
     ordered_.push_back(debt.id);
     debts_.push_back(std::move(debt));
-    // Prestige cause 12: +2 if B has food for 4 weeks or more after it, +1 if
-    // not; at most prestigio_repartir_tope a season (counted from the log).
-    const std::int64_t after = b->food + b->acorns + given;
-    std::int32_t gain = after >= 28 * b->need_day ? p.share_prestige : p.share_prestige_short;
-    const std::int32_t start_year = world.config().start_year;
-    const Season season = season_of(world.date().day_of_year);
-    std::int64_t from = today;
-    while (from > 0 && season_of(date_from_days(start_year, from - 1).day_of_year) == season) --from;
-    std::int32_t this_season = 0;
-    for (const Event& e : world.events().between(from, today)) {
-        if (e.kind == event_kind::kPrestigeSpent && e.subject == sid && event_kind::prestige_cause(e.value) == prestige_code::kShare) {
-            this_season -= event_kind::prestige_amount(e.value);
-        }
-    }
-    gain = std::min(gain, std::max(0, p.share_prestige_cap - this_season));
-    if (gain > 0) {
-        world.record_event(event_kind::kPrestigeSpent, sid, b->house, event_kind::prestige_value(-gain, prestige_code::kShare));
-    }
+    share_prestige(world, sid, *b, given);
     return OrderResult::applied();
 }
 

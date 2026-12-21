@@ -65,6 +65,8 @@
 
 namespace galsim {
 
+class PrestigeSystem;
+
 class AgendaSystem;
 class AssemblySystem;
 class ConstructionSystem;
@@ -237,6 +239,7 @@ struct FoodParams {
     std::int32_t share_prestige_cap = 6;    // prestigio_repartir_tope: per season
     std::int32_t trust_loan_unpaid = 2;     // confianza_encargo_no_vuelve: lost with the house that lent on your errand (trust cause 12)
     std::int32_t trust_forgive = 1;         // confianza_perdon_pedido: won with the house forgiven (trust cause 13)
+    std::int32_t reserve_cost = 5;          // coste_abrir_reserva: prestige to open the reserve (901; P1286)
     Fixed yes_grade1;                  // si_grado1
     Fixed yes_grade2;                  // si_grado2
     Fixed yes_overdue;                 // si_con_deuda_vencida
@@ -539,6 +542,7 @@ namespace loan_value {
 // Causes of a loan (kLoan).
 inline constexpr std::uint8_t kAsked = 0;      // pedido
 inline constexpr std::uint8_t kOrdered = 1;    // encargo tuyo (900)
+inline constexpr std::uint8_t kReserve = 2;    // la reserva del castro abierta (901): lender 0
 inline constexpr std::uint8_t kSeed = 3;       // simiente (P1067)
 inline constexpr std::uint8_t kNoReturn = 5;   // sin devolver (P1074: a house that cannot work)
 // Reasons of a refusal (kLoanRefused).
@@ -894,6 +898,8 @@ public:
     // The larder's data (lo justo and el margen of E1 for the help: the
     // donor knows its own exactly; may be null: 14 days and 25 %).
     void set_larder_data(const LarderData* larder) noexcept { larder_ = larder; }
+    // E2d (901): the prestige it costs to open the reserve (can_spend).
+    void set_prestige(const PrestigeSystem* prestige) noexcept { prestige_ = prestige; }
     // E2a (§16.2, P1197): the weights (millionths) of the classes in the food
     // of the founding, of a newcomer and of a game saved before E2: the
     // starting area of each crop x its yield (the beans with their whole part).
@@ -977,10 +983,14 @@ private:
     // beans of the shares of `from`, in order, to the share of `to`; the
     // trust of a house's head in you (the zones' yes_chance).
     OrderResult economy_order(World& world, const Order& order);
+    OrderResult open_reserve(World& world, const Order& order);
     std::int64_t just_kcal(const World& world, SettlementId sid, const HouseFood& house, std::int64_t today) const;
     std::pair<std::int64_t, std::uint8_t> give_store(std::span<const PersonId> from, PersonId to, std::int64_t amount,
                                                      std::uint8_t mask);
     Fixed errand_trust(const World& world, std::span<const PersonId> members, std::int64_t today) const;
+    // Prestige cause 12 for food that reaches a house in need on your word
+    // (900, 901): +2 / +1, capped a season (recorded, applied by the prestige).
+    void share_prestige(World& world, SettlementId sid, const HouseFood& to, std::int64_t given);
     void lend_week(World& world, CastroFood& castro, const std::vector<std::vector<PersonId>>& groups,
                    const std::vector<PersonId>& ids);
     // Hectares whose seed the harvest keeps for the next sowing (the default
@@ -997,6 +1007,7 @@ private:
     const SkillsSystem* skills_ = nullptr;
     const ConstructionSystem* construction_ = nullptr;
     const NeedsSystem* needs_ = nullptr;
+    const PrestigeSystem* prestige_ = nullptr;
     const ZonesSystem* zones_ = nullptr;
     const NeighbourSystem* neighbours_ = nullptr;
     const ConflictSystem* conflicts_ = nullptr;

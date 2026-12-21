@@ -103,6 +103,8 @@ inline constexpr std::uint32_t kBurnEscaped = 20;
 inline constexpr std::uint32_t kShare = 12;
 inline constexpr std::uint32_t kLoanUnpaid = 21;
 inline constexpr std::uint32_t kForgiveAsked = 22;
+// Opening the castro's reserve to a house (901): a spending like a command.
+inline constexpr std::uint32_t kOpenReserve = 23;
 // Causes with a slot in the season's account (saved and hashed): it grows to
 // 11 when stage 5 of ADR 0063 records the new causes, with the account's save
 // section extended at the end.
