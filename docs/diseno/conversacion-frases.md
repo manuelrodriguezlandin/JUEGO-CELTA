@@ -1674,3 +1674,154 @@ Frases para Antía con el formato de §14: cuando las programe, las pasa a §14 
 - **Q3-12:** «Ha muerto Reburra, la pequeña de Albura.», con la madre por delante (Uxía tenía razón). «La hija de Vecius, la pequeña de la madre» amontonaba dos filiaciones. Para un niño de 10 o 12 años «la pequeña» suena a bebé: «la hija de».
 - **Para Antía:** pasar las claves de §19 a §14 y a `RHYTHM_KEYS`/`RHYTHM_FIXED` (orden fijo en `alba_en_balde` 6, `noche_en_balde` 2, `motivo_balde` 3, `corte_visita` 2, `visita_rota` 2, `viene_llegada` 3, `muerte_criatura_parte` 2); hueco nuevo `{motivo_balde}`; `respuesta_puerperio` va con las respuestas del tema (como `algo_podemos_dar`), no en el ritmo, si así te cuadra mejor.
 - **P1207, la visita a tu persona en cama (Iria, 20-12-2026; pasadas a §14 por Antía):** `viene_ti_llegada` (4) y `viene_ti_enfermo` (4), detrás de `viene_luto`; se sortean (no son de orden fijo) y `viene_llegada` no cambia. «Tienes mejor cara que ayer» queda «Ya tienes mejor cara»: el núcleo no sabe si se vieron ayer.
+
+## 20. La ayuda entre parientes en Una vida (E2d; `economia.md` §16.6, §16.21 P1268; Iria, 21-12-2026)
+
+Para la E2d de Antía: la petición de grano a tu casa (orden 905), lo que se devuelve (904 y el repaso semanal), el perdón (906) y el pleito cuyo origen es lo prestado (P1268). Sin revisar en modo revisión. **Las claves van fuera de §14**, como las de §19: el generador no las lee hasta que Antía las pase a §14 y a `RHYTHM_KEYS`/`RHYTHM_FIXED` (las de orden fijo llevan su número en el título).
+
+**Marca común:** prestar comida entre parientes y devolver lo mismo tras la siega es **[RECONSTRUCCIÓN] de sentido común** (`economia.md` §16.4). No se cita la *roga* ni el *emparzar*: se devolvían en jornadas, no en grano (P1085). Todo en especie, sin moneda [CONSENSO] y sin nada que se parezca a un interés: se devuelve lo mismo.
+
+**Palabras (P1090):** en boca de la gente nada de «deuda», «plazo», «interés», «cobrar», «préstamo», «despensa», «margen», «semana» ni kilos; sí «prestar», «dejar», «devolver», «deber», «lo que nos disteis», «lo de {estacion}», «no nos llega hasta la siega».
+
+**Huecos nuevos** (→ Antía):
+
+| Hueco | Qué es | Ejemplo |
+|---|---|---|
+| `{cosa}` | Lo que se pide o se prestó, sin artículo: la misma palabra que `lent_what` del parte | «grano», «habas», «escanda», «cebada», «mijo», «panizo» |
+| `{cantidad}` | Lo pedido o lo devuelto en las medidas de la guía §4.2 (redondeando: por debajo de 3 kg, «un poco»; 3–7, «medio cesto»; 8–19, «un cesto»; 20–44, «una carga»; después, «dos cargas», «tres cargas»…) | «un cesto», «una carga», «dos cargas» |
+| `{estacion}` | La estación del préstamo, con artículo; «pasado/a» si ya ha vuelto esa estación o hace más de medio año | «la primavera», «el invierno pasado» |
+| `{cabeza}` | Quien encabeza la casa de tu persona, por su nombre (cuando no la encabezas tú) | «Camalus» |
+
+### `pide_grano` · un pariente pide a tu casa algo de grano (charla que corta; se sortea con TALK, sin repetir la última)
+Lo dice alguien de la casa que pide, a tu persona (que encabeza la casa o es pareja de quien la encabeza). La primera es la de §16.6.
+1. «No nos llega hasta la siega. ¿Nos dejáis algo de {cosa}? Os lo devolvemos después de segar.»
+2. «Vengo a pediros algo de {cosa}. Con {cantidad} llegaríamos a la siega, y luego os lo devolvemos.»
+3. «Me cuesta pedirlo, pero no nos llega. ¿Podéis dejarnos {cantidad} de {cosa} hasta la siega?»
+4. «En casa se nos acaba el {cosa}. Si nos dejáis algo, os lo devolvemos en cuanto seguemos.»
+5. «¿Nos dejáis {cantidad} de {cosa}? Lo devolvemos todo después de segar.» (*callada*)
+6. «¿A quién voy a pedir, si no a vosotros? No nos llega hasta la siega: ¿nos dejáis algo de {cosa}?» (*habladora*)
+
+Nota para Antía: la 4 dice «el {cosa}» y no casa con «habas»; con habas, «se nos acaban las habas». Si es más sencillo, que la 4 no salga con habas.
+
+### `pide_simiente` · un pariente pide simiente (la causa «simiente», P1067, P1277; se sortea)
+`{cosa}` es el cultivo que va a sembrar.
+1. «No nos queda {cosa} para sembrar. ¿Nos dejáis algo? Os lo devolvemos de lo que cojamos.»
+2. «Nos falta simiente de {cosa}. Si nos dejáis un poco, después de la siega os lo devolvemos.»
+3. «¿Tenéis {cosa} de sobra para sembrar? A nosotros no nos llega.»
+4. «Para sembrar nos falta {cosa}. Lo devolvemos de la cosecha.» (*callada*)
+
+### `respuesta_pide` · las tres respuestas a `pide_grano` y `pide_simiente` (orden 905; orden fijo: 1 lo que piden, 2 la mitad, 3 no podemos)
+Las de §16.6, con un retoque en la 1 para que valga también para la simiente. Cuál es la de por defecto lo dice Roi (yo pondría la 2: no deja a nadie sin nada y no compromete lo vuestro).
+1. «Sí, os dejamos lo que pedís.»
+2. «Os podemos dejar la mitad.»
+3. «No podemos: no nos sobra.»
+
+### `replica_pide_si` · tras la respuesta 1 (se sortea, sin repetir la última)
+1. «No lo olvidaremos.»
+2. «Después de segar lo tendréis, todo.»
+3. «Sabía que podía venir a vosotros.»
+4. «Gracias. Nos quitáis un peso de encima.»
+
+### `replica_pide_mitad` · tras la respuesta 2 (se sortea, sin repetir la última)
+1. «Algo es algo. Gracias.»
+2. «Con eso tiramos un tiempo.»
+3. «Lo que sea, se agradece.»
+4. «Bien. El resto lo buscaremos en otra casa.»
+
+### `replica_pide_no` · tras la respuesta 3 (se sortea, sin repetir la última; una de cada tres, nada: se va)
+La 4 deja oír la reciprocidad de §16.6 (esa casa te dirá que no durante un año) sin decir cifras ni plazos.
+1. «Ya. Lo entiendo.»
+2. «Probaremos en otra casa.»
+3. «Ya.» (*callada*)
+4. «Está bien. Ya se verá cuando seáis vosotros los que pidáis.» (*audaz*)
+
+### `pide_no_encabezas` · la petición la oyes, pero decide {cabeza} (orden fijo: 1 dar, 2 no dar, 3 por defecto)
+§16.6 tenía «Dales algo.» y «No les des.». Las cambio: dichas por una hija o un hijo a su padre suenan a orden; así valen para cualquiera de la casa y siguen siendo un consejo (×1,3 o ×0,7 en el sí de quien encabeza).
+1. «{cabeza}, yo les dejaría algo.»
+2. «{cabeza}, yo no les daría.»
+3. «(No dices nada.)» (no es texto de tu persona, como en 15.2)
+
+### `te_dan` · las respuestas cuando tu casa pide (orden 903; orden fijo: 1 sí, 2 menos, 3 no, 4 no porque tu casa les negó)
+Lo dice alguien de la casa a la que pides. La 4 es la reciprocidad de §16.6 («se negó», guardado en la deuda).
+1. «Sí. Ya nos lo devolveréis después de segar.»
+2. «Todo no podemos. Os dejamos la mitad.»
+3. «No podemos: no nos sobra.»
+4. «Cuando os pedimos nosotros, no hubo nada. Ahora tampoco hay.»
+
+Si tu persona no encabeza su casa, la línea de 903 es de la voz del juego, no de tu persona: «Se lo dices a {cabeza}.»
+
+### `devuelven` · te devuelven lo prestado (suceso 92, todo; se sortea, sin repetir la última)
+Lo dice alguien de la casa que debía, a tu persona. Sin cifras: «lo que nos dejasteis».
+1. «Aquí tenéis lo que nos dejasteis en {estacion}. Todo.»
+2. «Ya hemos segado. Os traemos lo que nos dejasteis.»
+3. «Lo de {estacion}: aquí está, todo.»
+4. «Os devolvemos lo que nos disteis. Sin vosotros no habríamos llegado.»
+5. «Lo que os debíamos. Ya estamos en paz.» (*callada*)
+6. «Os lo dijimos: después de segar. Aquí está, y gracias otra vez.» (*habladora*)
+
+### `devuelven_parte` · devuelven una parte (suceso 92 sin «todo»; se sortea)
+Solo si Antía quiere enseñar las devoluciones a trozos en Una vida (el parte no las cuenta).
+1. «Os traemos una parte de lo que nos dejasteis. Lo demás, en cuanto podamos.»
+2. «Todo no podemos todavía. Esto, de momento.»
+3. «Aquí tenéis {cantidad}. Lo que falta, más adelante.»
+
+### `gracias_devuelto` · las gracias al devolver (línea de compañía tras `devuelven`; se sortea; una de cada dos, nada)
+1. «Cuando os haga falta a vosotros, aquí estamos.»
+2. «Esto no se olvida.»
+3. «Nos sacasteis de un mal paso.»
+4. «Gracias otra vez.» (*callada*)
+
+### `devolver_ya` · tu persona devuelve antes de tiempo (orden 904; una sola, la de §16.6)
+1. «Os devolvemos lo de {estacion}.»
+
+### `replica_devolver_ya` · lo que contesta la casa que dio (se sortea, sin repetir la última)
+1. «No corría prisa, pero se agradece.»
+2. «Habéis cumplido.»
+3. «Así da gusto tratar con vosotros.»
+4. «Bien.» (*callada*)
+
+### `perdonar` · tu persona perdona lo que no pueden devolver (orden 906; una sola, la de §16.6)
+1. «Lo que nos debéis, dejadlo: ya está.»
+
+### `replica_perdonar` · lo que contesta la casa perdonada (se sortea, sin repetir la última)
+1. «No sabemos cómo agradecéroslo.»
+2. «Esto no se olvida.»
+3. «Si algún día os falta, aquí estaremos.»
+4. «…Gracias.» (*callada*)
+
+### `te_perdonan` · a tu casa le perdonan lo que debía (suceso 94 «no pudo», 902 o 906 de otra casa; se sortea)
+Lo dice alguien de la casa que dio. Nada de lástima ni de reproche.
+1. «Lo que os dejamos, dejadlo estar. Bastante tenéis.»
+2. «De lo de {estacion}, ya no se habla más.»
+3. «No nos debéis nada. Ya está.»
+4. «Lo que os dimos, dado está.» (*callada*)
+
+### El pleito por lo prestado (P1268: el origen «deuda» de la causa 2)
+Sustituyen a los textos del tema 10 (§13) cuando el conflicto viene de lo prestado y no devuelto (P1073); mientras no estén, valen los genéricos, nunca los de turnos. `{los_de}` es la casa que prestó (se queja) y `{los_de2}`, la que debe, como en §13; «los nuestros» y «los tuyos» y el plural, igual. Para `{por_que}`, el valor nuevo «por lo que les prestaron y no han devuelto». Ninguna dice «deuda», «pleito», «juicio» ni «multa». [R: la reclamación entre casas y la mediación, biblia `cooperacion-y-conflicto.md` §5.3 y §9.4–§9.6, como el resto del tema 10]
+
+### `deuda_10a` · abierto (52 con origen «deuda»; se sortea con los genéricos 10a-1 a 10a-4, que ya llevan `{por_que}`)
+1. «{los_de} les dieron de comer a {los_de2} cuando no tenían, y ahora que tienen no devuelven nada.»
+2. «Lo que {los_de} les prestaron a {los_de2} no ha vuelto. Y en casa de {los_de2} hay grano.»
+3. «{los_de} ya les han ido a pedir lo suyo a {los_de2}. No ha sido una visita tranquila.»
+
+### `deuda_10b` · arreglado (54; P1267: se paga lo que se debía; orden fijo: 1 pagado todo, 2 pagado en parte y lo demás perdido, 3 perdón de quien dio)
+1. «{los_de2} les han devuelto a {los_de} lo que les debían, y en paz.»
+2. «{los_de2} han devuelto lo que tenían, y {los_de} han dejado estar lo demás.»
+3. «Al final, {los_de} les han perdonado a {los_de2} lo que les debían.»
+
+### `deuda_10c` · sin arreglo (54 con se apaga, juramento o ruptura; se sortea con los genéricos 10c-1 a 10c-4)
+1. «Lo que {los_de2} les deben a {los_de} sigue sin volver. Y ya nadie lo pide.»
+2. «{los_de2} dicen que no les queda nada. {los_de} no se lo creen.»
+3. «Por un poco de grano, {los_de} y {los_de2} ya no se hablan.» (*ruptura*)
+
+### `deuda_10d` · a golpes (P727; sin heridas, sangre ni quién pegó a quién; se sortea con los genéricos 10d-2 a 10d-4)
+1. «{los_de} fueron a por lo suyo a casa de {los_de2}, y acabaron a golpes.»
+2. «Por lo que les prestaron, {los_de} y {los_de2} llegaron a las manos. Por comida, entre parientes.»
+
+### `replica_cerrado_como_deuda` · la réplica a «¿Y cómo quedó la cosa?» cuando el origen es lo prestado (sustituye a `replica_cerrado_como`; orden fijo como `deuda_10b`)
+«Dieron una res y en paz» no casa: con P1267 lo que se paga es lo que se debía, no una compensación.
+1. «Devolvieron lo que debían, y en paz.»
+2. «Devolvieron lo que tenían. Lo demás se dejó.»
+3. «Los otros lo dejaron estar. Mejor así.»
+
+**Comprobado en todas:** ninguna palabra de la guía §3.8 (ni «semana», ni kilos, ni medidas medievales; «cesto» y «carga» son las de §4.2); ninguna cifra; nadie dice que se devuelva más de lo prestado; nada que el núcleo no sepa (ni qué comieron, ni por qué no les llega: la causa no se registra). «Gracias» y «perdonar» ya estaban en el banco.
