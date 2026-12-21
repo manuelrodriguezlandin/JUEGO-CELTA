@@ -231,7 +231,6 @@ struct FoodParams {
     std::int32_t seed_ask_days = 21;   // pedir_simiente_dias (P1067): asks for seed this many days before sowing
     std::int32_t debt_conflict_days = 30;  // deuda_conflicto_dias (P1073, E-M20): weight 2 above it
     // E2d (§16.5, P1076): the errands 900 and 902 and what they give or cost.
-    Fixed yes_no_bond;                 // si_sin_lazo: a house without bond says yes to lending (900)
     Fixed forgive_yes;                 // perdon_si: x the trust of the house owed (902)
     std::int32_t share_prestige = 2;        // prestigio_repartir (cause 12): it leaves the house at its line for 4 weeks
     std::int32_t share_prestige_short = 1;  // prestigio_repartir_corto: it falls short

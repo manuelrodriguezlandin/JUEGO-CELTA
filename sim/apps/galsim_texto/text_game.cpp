@@ -357,6 +357,7 @@ std::string order_reason_text(std::uint32_t reason) {
         case order_reason::kPostponed: return "la asamblea lo deja para más adelante.";
         case order_reason::kNoRoom: return "ya llevas tres propuestas a esta asamblea, o esa ya está en ella.";
         case order_reason::kClosed: return "ese asunto ya se cerró.";
+        case order_reason::kNoBond: return "no son parientes: entre ellas no se presta, se cambia.";
         case order_reason::kNoSystemYet:
             return "todavía no se puede tratar: el sistema que la lleva aún no existe.";
         default: return "motivo " + std::to_string(reason) + ".";
@@ -1605,7 +1606,7 @@ std::string TextGame::house_label(const HouseFood& house) const {
     // a house with no one old enough to head it, by its eldest member.
     if (assembly_ != nullptr) {
         const PersonId head = assembly_->head_of(world_, house.members, world_.days_elapsed());
-        if (head != kNobody) return plain_name(head);
+        if (head != kNobody) return head_name(head);
     }
     PersonId eldest = kNobody;
     for (const PersonId id : house.members) {

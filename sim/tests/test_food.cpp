@@ -645,9 +645,14 @@ TEST_CASE("E2d: the errands 900 and 902 lend and forgive on your word, determini
             share -= event_kind::prestige_amount(e.value);
         }
     }
-    MESSAGE("asked " << asked << ", lent " << lent << ", said no " << said_no << ", prestige " << share);
-    REQUIRE(lent > 0);
-    CHECK(said_no > 0);
+    std::int64_t no_bond = 0;
+    for (const Event& e : a.world->events().between(40, a.world->days_elapsed())) {
+        if (e.kind == event_kind::kOrderRejected && event_kind::order_reason_of(e.value) == order_reason::kNoBond) ++no_bond;
+        if (e.kind == event_kind::kLoan && loan_value::field(e.value, 2) == loan_value::kOrdered) CHECK(loan_value::field(e.value, 1) >= 1);
+    }
+    MESSAGE("asked " << asked << ", lent " << lent << ", said no " << said_no << ", without bond " << no_bond << ", prestige " << share);
+    CHECK(no_bond > 0);  // P1281: only between kin
+    REQUIRE(lent > 0);  // P1283 (seeds 1-20, kin only): 82 % say yes
     CHECK(share <= 2 * a.food->data().params.share_prestige_cap);  // at most two seasons' caps in these days
     // Saved with the debts of your errand, loaded and continued: the same.
     const std::vector<std::byte> save = a.world->save();
@@ -701,3 +706,4 @@ TEST_CASE("E2d: Una vida refuses the errands of El común (900-902)") {
     }
     CHECK(vetoed);
 }
+

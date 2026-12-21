@@ -183,6 +183,14 @@
 - **Medido a mano** (semilla 7, día 40, las 56 parejas): 20 síes y 36 noes; +8 de prestigio en dos estaciones.
 - **Sin huellas nuevas:** sin órdenes 900–902 nada cambia (la oro y las de las pruebas pasan sin tocarlas).
 
+## E2d-4 · P1281–P1284, los nombres repetidos y lo de Iria (21-12-2026; rama `claude/economia-e2d`)
+
+- **P1281 (ADR 0080):** la 900 solo entre casas con lazo de grado 1 o 2; sin lazo, el núcleo la rechaza con `order_reason::kNoBond` (11) y el texto no la envía («no son parientes: entre ellas no se presta, se cambia», [→ IRIA]). Fuera `si_sin_lazo`. Una deuda de grado 0 de una partida de antes se sigue cargando (P1282).
+- **P1283, medido** (semillas 1–20, el día 41, todas las parejas de casas pedidas a la vez): entre parientes, 37 síes y 8 noes (**82 %**, ≥ 40 %); la confianza media en ti (`yes_chance`) es 0,85. 129 «no» seguros (nada por encima de lo justo) y **1 150 parejas sin lazo** de unas 1 320: al principio de la partida casi ninguna pareja de casas tiene lazo, así que la 900 se podrá usar poco (para Roi).
+- **Nombres repetidos (Iria):** `TextGame::head_name`, una sola función para el texto (parte, `deudas`, ficha, avisos de la despensa y `house_label`): solo cuando otra cabeza del castro se llama igual, «Aucalus, el de Burnus» (el padre, vivo o muerto), si no la madre, y si no «el mayor» / «el más joven» (el sitio de la casa en el castro aún no lo sabe el texto; [→ IRIA]). `despensa Aucalus, el de Burnus` elige la casa (`head_name_matches`, con o sin coma). La columna de la tabla se ensancha con el nombre.
+- **Frases (Iria):** «no quiere perdonar lo que le debe la de B, aunque se lo pediste.»; «Mañana ya no cabe otro encargo.».
+- **Queda para la E2d-5:** la 901 (abrir la reserva: sale de la reserva apartada de todas las casas, deuda con el castro que vuelve a las reservas, coste de prestigio de Mandar, `deudas` con la deuda con el castro).
+
 ## Lo que queda (E2c-2 y E2d)
 
 - **E2c:** lazos (`house_bond`, uno para E2, la roga y E3; grado 2 con los consuegros, P1138), petición semanal, deudas (lista por castro, sección al final del bloque de la comida solo si hay alguna), devolver, plazo, perdón, ayuda sin deuda (P1074), simiente por cultivo con préstamos, sucesos 90–95, conflicto por deuda vencida, la leche que sobra se echa a perder.

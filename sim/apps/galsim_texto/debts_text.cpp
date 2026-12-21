@@ -132,13 +132,58 @@ std::string TextGame::debt_kin_words(PersonId giver_head, PersonId taker_head) c
     return " (" + who(b, taker_head) + (b == taker_head ? "" : ",") + " es " + std::string(word) + " de " + who(a, giver_head) + ")";
 }
 
+std::string TextGame::head_name(PersonId head) const {
+    const std::string name = plain_name(head);
+    const std::span<const Person> all = world_.people().all();
+    if (head == kNobody || head > all.size() || food_ == nullptr || assembly_ == nullptr) return name;
+    const std::int64_t today = world_.days_elapsed();
+    std::vector<PersonId> twins;  // the other heads of the castro named alike
+    for (const HouseFood& h : food_->houses(world_, all[head - 1].home)) {
+        const PersonId other = assembly_->head_of(world_, h.members, today);
+        if (other != kNobody && other != head && plain_name(other) == name) twins.push_back(other);
+    }
+    if (twins.empty()) return name;
+    const Person& p = all[head - 1];
+    const std::string el = p.sex == Sex::Female ? ", la de " : ", el de ";
+    const auto unique_parent = [&](PersonId Person::*parent) {
+        const PersonId mine = p.*parent;
+        if (mine == kNobody) return false;
+        return std::none_of(twins.begin(), twins.end(), [&](PersonId t) {
+            const PersonId theirs = all[t - 1].*parent;
+            return theirs == mine || (theirs != kNobody && plain_name(theirs) == plain_name(mine));
+        });
+    };
+    if (unique_parent(&Person::father)) return name + el + plain_name(p.father);
+    if (unique_parent(&Person::mother)) return name + el + plain_name(p.mother);
+    // [→ IRIA] the site of the house is not known to the text yet: the age.
+    const bool eldest = std::all_of(twins.begin(), twins.end(), [&](PersonId t) { return p.birth_day <= all[t - 1].birth_day; });
+    const bool youngest = std::all_of(twins.begin(), twins.end(), [&](PersonId t) { return p.birth_day >= all[t - 1].birth_day; });
+    if (eldest) return name + (p.sex == Sex::Female ? ", la mayor" : ", el mayor");
+    if (youngest) return name + (p.sex == Sex::Female ? ", la más joven" : ", el más joven");
+    return name;
+}
+
+bool TextGame::head_name_matches(PersonId head, std::string_view typed) const {
+    const auto norm = [](std::string_view s) {
+        std::string out;
+        for (const char c : s) {
+            if (c == ',') continue;
+            if (c == ' ' && (out.empty() || out.back() == ' ')) continue;
+            out.push_back(c >= 'A' && c <= 'Z' ? static_cast<char>(c - 'A' + 'a') : c);
+        }
+        while (!out.empty() && out.back() == ' ') out.pop_back();
+        return out;
+    };
+    return norm(head_name(head)) == norm(typed);
+}
+
 // The line of the report of an event 90-94, or empty (no line: a refusal that
 // was not the last, a part paid back, a debt whose house is gone).
 std::string TextGame::debt_event_line(const Event& e) const {
     const std::span<const Person> all = world_.people().all();
     const auto ours = [&](std::uint32_t id) { return id >= 1 && id <= all.size() && all[id - 1].home == castro_; };
-    const auto casa = [&](std::uint32_t id) { return "la casa de " + plain_name(house_head(id)); };
-    const auto de_la = [&](std::uint32_t id) { return "la de " + plain_name(house_head(id)); };
+    const auto casa = [&](std::uint32_t id) { return "la casa de " + head_name(house_head(id)); };
+    const auto de_la = [&](std::uint32_t id) { return "la de " + head_name(house_head(id)); };
     const std::int64_t kcal = loan_value::kcal_of(e.value);
     const std::int32_t start_year = world_.config().start_year;
     // The loan of a repayment or an overdue debt: the last 90 from the one to the other before it.
@@ -185,7 +230,7 @@ std::string TextGame::debt_event_line(const Event& e) const {
                 return capital(casa(e.subject)) + " no quiere prestar a " + de_la(e.object) + ", aunque se lo pediste.";
             }
             if (e.subject != 0 && loan_value::field(e.value, 0) == loan_value::kWontForgive && ours(e.subject)) {
-                return capital(casa(e.subject)) + " no quiere perdonar lo que le debe " + de_la(e.object) + ".";
+                return capital(casa(e.subject)) + " no quiere perdonar lo que le debe " + de_la(e.object) + ", aunque se lo pediste.";
             }
             // Only «nobody gave» (subject 0, once per streak; P1251): «no le sobra» and «dijo que no» alike.
             if (e.subject != 0 || !ours(e.object)) return {};
@@ -266,8 +311,8 @@ std::vector<std::pair<std::int64_t, std::string>> TextGame::debt_month_lines(std
             static constexpr const char* kTimes[] = {"", "", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve"};
             const std::int32_t more = count - 1;
             const std::string times = more == 1 ? "otra vez" : (more < 10 ? std::string(kTimes[more]) : std::to_string(more)) + " veces más";
-            out.emplace_back(day, "este mes, la casa de " + plain_name(house_head(key.first)) + " ha prestado algo de grano " + times +
-                                      " a la casa de " + plain_name(house_head(key.second)) + ".");
+            out.emplace_back(day, "este mes, la casa de " + head_name(house_head(key.first)) + " ha prestado algo de grano " + times +
+                                      " a la casa de " + head_name(house_head(key.second)) + ".");
         }
     }
     return out;
@@ -299,7 +344,7 @@ std::vector<std::string> TextGame::debt_card_lines(std::span<const PersonId> mem
         if (!owes && !owed) continue;
         const PersonId other = owes ? l_alive : b_alive;
         const std::string since = since_words(start_year, d.day, world_.days_elapsed());
-        const std::string house = "la casa de " + plain_name(house_head(other));
+        const std::string house = "la casa de " + head_name(house_head(other));
         if (trust < 30) {
             out.push_back(owes ? "Debe algo a " + house + "." : "Le debe algo " + house + ".");
             continue;
@@ -363,6 +408,11 @@ void TextGame::debt_command(std::string_view command, std::span<const std::strin
     }
     const std::string name_a = larder_house_name(*a);
     const std::string name_b = larder_house_name(*b);
+    // P1281 (ADR 0080): only between kin houses (grade 1 or 2); the others trade.
+    if (lend && food_->house_bond(world_, a->members, b->members) == 0) {
+        out << "La casa de " << name_a << " y la de " << name_b << " no son parientes: entre ellas no se presta, se cambia.\n";
+        return;
+    }
     if (lend && a->food <= a->food_just) {
         // The sure «no» (§16.5): nothing above its lo justo.
         out << "La casa de " << name_a << " no tiene nada por encima de lo justo: te dirá que no.\n";
@@ -387,7 +437,7 @@ void TextGame::debt_command(std::string_view command, std::span<const std::strin
     request.params[1] = lend ? weeks : 0;
     request.day = world_.days_elapsed() + 1;
     if (world_.submit_order(request) == kNoOrder) {
-        out << "La cola no admite esa orden.\n";
+        out << "Mañana ya no cabe otro encargo.\n";
         return;
     }
     record_order(request);
@@ -423,7 +473,7 @@ void TextGame::show_debts(std::ostream& out) const {
         if (owes == kNobody || owed == kNobody) continue;
         const std::int64_t kg = larder_ != nullptr ? larder_->kg_of_class(d.food_class, d.left) : d.left / 3380;
         const std::string amount = kg < 10 ? "algo" : "unos " + std::to_string(larder_rules::round_digits(kg, 1)) + " kg";
-        out << "  La casa de " << plain_name(house_head(owes)) << " debe a la de " << plain_name(house_head(owed)) << " " << amount
+        out << "  La casa de " << head_name(house_head(owes)) << " debe a la de " << head_name(house_head(owed)) << " " << amount
             << " de " << lent_what(d.food_class, false) << ", " << since_words(start_year, d.day, world_.days_elapsed())
             << (d.overdue ? "; pasó el plazo, y tenía con qué" : "") << ".";
         if (options_.details) {

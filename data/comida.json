@@ -723,15 +723,6 @@
       "nota": "P1067 (§16.4): desde estos días antes de la siembra de un cultivo, una casa cuya simiente y grano de ese cultivo no llegan pide a los suyos el grano que le falta, una vez por semana. E-M19 alto: 21 → 35."
     },
     {
-      "id": "si_sin_lazo",
-      "tipo": "parametro",
-      "valor": 0.3,
-      "unidad": "proporcion",
-      "certeza": "equilibrio",
-      "documento": "docs/diseno/economia.md",
-      "nota": "E2d (P1076): una casa sin lazo dice sí a prestar por encargo tuyo (900), × la confianza de esa casa en ti."
-    },
-    {
       "id": "perdon_si",
       "tipo": "parametro",
       "valor": 0.5,

@@ -135,8 +135,10 @@ OrderResult FoodSystem::economy_order(World& world, const Order& order) {
     if (can <= 0) return OrderResult::rejected(order_reason::kNotPossible);  // the sure «no» (§16.5)
     const std::int64_t want = weeks * 7 * b->need_day;
     if (want <= 0) return OrderResult::rejected(order_reason::kNotPossible);
+    // P1281 (ADR 0080): only between kin; the others trade (E3).
     const std::uint8_t grade = house_bond(world, a->members, b->members);
-    const Fixed base = grade == 1 ? p.yes_grade1 : grade == 2 ? p.yes_grade2 : p.yes_no_bond;
+    if (grade == 0) return OrderResult::rejected(order_reason::kNoBond);
+    const Fixed base = grade == 1 ? p.yes_grade1 : p.yes_grade2;
     const Fixed yes = std::min(base * errand_trust(world, a->members, today), Fixed::one());
     if (!rng.chance(yes)) {
         world.record_event(event_kind::kLoanRefused, a->house, b->house, loan_value::pack(want, loan_value::kErrandNo));

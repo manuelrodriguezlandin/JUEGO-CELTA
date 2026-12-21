@@ -153,7 +153,6 @@ constexpr Slot<FP> kFoodParameters[] = {
     islot<FP>("espera_pedir_dias", "dias", &FP::ask_wait_days, 0, 365),
     islot<FP>("pedir_simiente_dias", "dias", &FP::seed_ask_days, 0, 120),
     islot<FP>("deuda_conflicto_dias", "dias", &FP::debt_conflict_days, 1, 365),
-    fslot<FP>("si_sin_lazo", "proporcion", &FP::yes_no_bond, Fixed::lit(0), Fixed::lit(1)),
     fslot<FP>("perdon_si", "proporcion", &FP::forgive_yes, Fixed::lit(0), Fixed::lit(1)),
     islot<FP>("prestigio_repartir", "prestigio", &FP::share_prestige, 0, 20),
     islot<FP>("prestigio_repartir_corto", "prestigio", &FP::share_prestige_short, 0, 20),
@@ -3259,7 +3258,7 @@ bool FoodSystem::load(Reader& in) {
                     d.could = in.boolean();
                     d.overdue = in.boolean();
                     if (!in.ok() || d.given <= 0 || d.given > kMaxAmount || d.left <= 0 || d.left > d.given || d.day < 0 ||
-                        d.day > (std::int64_t{1} << 40) || d.grade > 2 || d.food_class >= kClasses) {  // grade 0: your errand 900 between houses without bond
+                        d.day > (std::int64_t{1} << 40) || d.grade > 2 || d.food_class >= kClasses) {  // grade 0: an errand 900 without bond of the branch before P1281 (P1282: it loads)
                         return false;
                     }
                 }

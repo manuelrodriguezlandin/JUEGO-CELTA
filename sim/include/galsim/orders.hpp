@@ -220,6 +220,8 @@ inline constexpr std::uint32_t kNoSystemYet = 9;
 // Not in this way of playing: the organiser in "Una vida", or "Una vida"
 // orders in "El común" (ADR 0053).
 inline constexpr std::uint32_t kNotInMode = 10;
+// The two houses are not kin (P1281, ADR 0080: kin lend, the others trade).
+inline constexpr std::uint32_t kNoBond = 11;
 }  // namespace order_reason
 
 enum class OrderStatus : std::uint8_t { kPending = 0, kApplied = 1, kRejected = 2, kCancelled = 3 };

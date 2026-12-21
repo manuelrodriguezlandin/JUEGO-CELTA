@@ -1122,7 +1122,7 @@ FOOD_PARAMETERS = {
     "deuda_conflicto_dias": ("dias", 1, 365, "int"),
     "deuda_max_semanas": ("semanas", 0, 104, "int"), "pedir_casas": ("casas", 0, 20, "int"),
     "si_grado1": ("proporcion", 0, 1, "num"),
-    "si_sin_lazo": ("proporcion", 0, 1, "num"), "perdon_si": ("proporcion", 0, 1, "num"),
+    "perdon_si": ("proporcion", 0, 1, "num"),
     "prestigio_repartir": ("prestigio", 0, 20, "int"), "prestigio_repartir_corto": ("prestigio", 0, 20, "int"),
     "prestigio_repartir_tope": ("prestigio", 0, 50, "int"), "confianza_encargo_no_vuelve": ("confianza", 0, 20, "int"),
     "confianza_perdon_pedido": ("confianza", 0, 20, "int"), "si_grado2": ("proporcion", 0, 1, "num"),
