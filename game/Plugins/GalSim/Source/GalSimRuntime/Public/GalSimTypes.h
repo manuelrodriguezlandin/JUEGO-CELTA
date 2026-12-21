@@ -521,6 +521,105 @@ struct GALSIMRUNTIME_API FGalSimWork
 	bool bPaused = false;
 };
 
+// Block 3 (ADR 0045, P1034): a line of the report exactly as galsim_texto writes it
+// (galsim/c_game.h). Unreal never writes its own phrases: it shows these.
+USTRUCT(BlueprintType)
+struct GALSIMRUNTIME_API FGalSimReportLine
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	FString Text;
+
+	// The day it tells of (news) or the report's day; days elapsed.
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Day = 0;
+
+	// False: the text cuts it with "... y N mas" (news only).
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	bool bShown = true;
+
+	// Never cut: the war and the deaths of the castro (news only).
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	bool bKept = false;
+};
+
+// Block 3: the report of the day ("el parte"), part by part in the order the text writes them.
+USTRUCT(BlueprintType)
+struct GALSIMRUNTIME_API FGalSimReport
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	bool bValid = false;
+
+	// Reports written so far in the game (1 = the first); a new number is a new report.
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Number = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Day = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 FromDay = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<FGalSimReportLine> Header;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<FGalSimReportLine> Population;
+
+	// The bar: food, larder, firewood, acorns, prestige, weather, the eve of a burn, the cold.
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<FGalSimReportLine> Bar;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<FGalSimReportLine> Today;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<FGalSimReportLine> Assembly;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<FGalSimReportLine> News;
+
+	// The eve of an assembly: the houses, the norms and the menu.
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<FGalSimReportLine> Eve;
+
+	// The stop of a theft (what the party can do).
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<FGalSimReportLine> Theft;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Hidden = 0;
+};
+
+// Block 3: a warning of the day lived (what stops "seguir hasta aviso"), with its cause.
+USTRUCT(BlueprintType)
+struct GALSIMRUNTIME_API FGalSimWarning
+{
+	GENERATED_BODY()
+
+	// GALSIM_WARNING_... of c_game.h: 7 death, 8 chest illness, 9 assembly eve, 10 food low,
+	// 13 fire, 14 eve of a burn, 100 theft (other values may come).
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Cause = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Detail = 0;
+
+	// The person or house it is about (0 if none): where the camera goes.
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Who = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Day = 0;
+
+	// The words of the text ("ha muerto ...").
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	FString Text;
+};
+
 // Everything of one simulated day, built on the worker thread and then only read.
 struct FGalSimSnapshot
 {
@@ -539,6 +638,8 @@ struct FGalSimSnapshot
 	// centre of the croa (X east, Y = -north, Z the year-1 height); bSiteHasWorkPoint false when unknown.
 	TArray<FVector> SiteWorkPointsCm;
 	TArray<bool> SiteHasWorkPoint;
+	FGalSimReport Report;             // block 3: the report written this day
+	TArray<FGalSimWarning> Warnings;  // block 3: the warnings of this day
 	double StepMilliseconds = 0.0; // cost of the day in the core
 	double ReadMilliseconds = 0.0; // cost of building this snapshot
 };

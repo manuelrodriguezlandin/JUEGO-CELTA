@@ -1,13 +1,14 @@
 // The galsim simulation core as an external ("ThirdParty") module (ADR 0045).
 //
-// Chosen path: link the static library galsim_core.lib that CMake builds from
-// sim/ with the preset "unreal" (or "windows"): Release, x64, dynamic CRT (/MD),
-// the same runtime Unreal uses. Unreal only sees the C interface
-// (sim/include/galsim/c_api.h and c_frontend.h); no C++ of the core crosses the
-// boundary. Build it first, from the repository root, in the Developer
-// PowerShell of the same Visual Studio that Unreal uses:
+// Chosen path: link the static libraries galsim_core.lib and galsim_text.lib
+// (the game of galsim_texto behind galsim/c_game.h, block 3, P1034) that CMake
+// builds from sim/ with the preset "unreal" (or "windows"): Release, x64,
+// dynamic CRT (/MD), the same runtime Unreal uses. Unreal only sees the C
+// interface (sim/include/galsim/c_api.h, c_game.h and c_frontend.h); no C++ of
+// the core crosses the boundary. Build them first, from the repository root, in
+// the Developer PowerShell of the same Visual Studio that Unreal uses:
 //     cmake --preset unreal
-//     cmake --build --preset unreal --target galsim_core
+//     cmake --build --preset unreal --target galsim_core galsim_text
 // The other path (a DLL with the same C interface) is described in
 // docs/decisiones/0045-unreal-esqueleto-y-enlace-del-nucleo.md.
 //
@@ -36,29 +37,34 @@ public class GalSimCore : ModuleRules
 
 		if (Target.Platform == UnrealTargetPlatform.Win64)
 		{
-			// The preset "unreal" first, then "windows" (the CI one, VS 2022).
-			string[] Candidates =
+			// The preset "unreal" first, then "windows" (the CI one, VS 2022); both
+			// libraries from the same folder, so that they are of the same build.
+			string[] Folders =
 			{
-				Path.Combine(RepoRoot, "build", "unreal", "sim", "Release", "galsim_core.lib"),
-				Path.Combine(RepoRoot, "build", "windows", "sim", "Release", "galsim_core.lib"),
+				Path.Combine(RepoRoot, "build", "unreal", "sim", "Release"),
+				Path.Combine(RepoRoot, "build", "windows", "sim", "Release"),
 			};
-			string Library = Candidates[0];
-			foreach (string Candidate in Candidates)
+			string Folder = Folders[0];
+			foreach (string Candidate in Folders)
 			{
-				if (File.Exists(Candidate))
+				if (File.Exists(Path.Combine(Candidate, "galsim_core.lib")) && File.Exists(Path.Combine(Candidate, "galsim_text.lib")))
 				{
-					Library = Candidate;
+					Folder = Candidate;
 					break;
 				}
 			}
-			if (!File.Exists(Library))
+			foreach (string Name in new string[] { "galsim_text.lib", "galsim_core.lib" })
 			{
-				// Not an exception: generating the project files must still work.
-				// The link then fails with LNK1181 naming this path.
-				Console.WriteLine("GalSimCore: warning: " + Library + " is missing. Run, from " + RepoRoot +
-					": cmake --preset unreal && cmake --build --preset unreal --target galsim_core");
+				string Library = Path.Combine(Folder, Name);
+				if (!File.Exists(Library))
+				{
+					// Not an exception: generating the project files must still work.
+					// The link then fails with LNK1181 naming this path.
+					Console.WriteLine("GalSimCore: warning: " + Library + " is missing. Run, from " + RepoRoot +
+						": cmake --preset unreal && cmake --build --preset unreal --target galsim_core galsim_text");
+				}
+				PublicAdditionalLibraries.Add(Library);
 			}
-			PublicAdditionalLibraries.Add(Library);
 		}
 
 		// Game data, copied next to the binaries at build time and staged with

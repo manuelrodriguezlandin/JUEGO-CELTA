@@ -260,6 +260,16 @@ TArray<FName> UGalSimSubsystem::GetSkillLabels() const
 	return Snapshot.IsValid() ? Snapshot->SkillLabels : TArray<FName>();
 }
 
+FGalSimReport UGalSimSubsystem::GetReport() const
+{
+	return Snapshot.IsValid() ? Snapshot->Report : FGalSimReport();
+}
+
+TArray<FGalSimWarning> UGalSimSubsystem::GetWarnings() const
+{
+	return Snapshot.IsValid() ? Snapshot->Warnings : TArray<FGalSimWarning>();
+}
+
 float UGalSimSubsystem::GetLastStepMilliseconds() const
 {
 	return Snapshot.IsValid() ? static_cast<float>(Snapshot->StepMilliseconds) : 0.0f;

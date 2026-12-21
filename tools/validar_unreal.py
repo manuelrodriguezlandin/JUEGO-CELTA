@@ -276,8 +276,12 @@ def main() -> int:
         if not (repo / "sim" / "include" / "galsim" / "c_api.h").is_file():
             problem(f"GalSimCore.Build.cs: {ups} niveles arriba no está la raíz del repositorio")
         for preset in ("unreal", "windows"):
-            if f'"build", "{preset}", "sim", "Release", "galsim_core.lib"' not in text:
+            if f'"build", "{preset}", "sim", "Release"' not in text:
                 problem(f"GalSimCore.Build.cs: no busca la biblioteca del preset {preset}")
+        # El núcleo y el puente del bloque 3 (galsim/c_game.h, ADR 0045, P1034).
+        for library in ("galsim_core.lib", "galsim_text.lib"):
+            if f'"{library}"' not in text:
+                problem(f"GalSimCore.Build.cs: no enlaza {library}")
         presets = load_json(ROOT / "CMakePresets.json")
         names = {p.get("name") for p in presets.get("configurePresets", [])}
         for preset in ("unreal", "windows"):
