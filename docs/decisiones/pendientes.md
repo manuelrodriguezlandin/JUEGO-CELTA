@@ -24,6 +24,21 @@ _Clasificación del 15-12-2026 (Roi, con el criterio de 0020 §2):_
 
 ## Para rondas siguientes (solo rumbo, por prioridad)
 
+### 45 · respondida el 21-12 («era Kingdom Come Deliverance en primera persona»): ver [0082](0082-a-tope-calidad-profesional-y-unreal-rapido.md)
+
+### 46–49 · Lo que acerca la demo y El común a las referencias (0082) · sin enviar todavía
+- **Posturas de Iria (21-12, noche):**
+  - **46:** a, con los sitios que marque la ayuda según la pendiente, el abrigo, el agua y la piedra. Un castro temprano crece sin trazado previo; los barrios ordenados de Santa Trega son tardíos. La c no sería un anacronismo.
+  - **47:** a. En el códice, el robo de ganado entre castros va como [DEBATIDO]: Parcero 1995: 131 lo da como modelo «general e hipotético», sin niveles de destrucción ni víctimas en los castros gallegos.
+  - **48:** sin postura histórica.
+  - **49:** b, sin la bonanza como causa principal. Sí hay base para pareja, huida de un conflicto, casa arruinada u orfandad: Sastre 2004: 102, comunidades pequeñas «forzosamente exógamas» [RECONSTRUCCIÓN]. Para la c, llegadas frecuentes por bonanza, no hay base: sería una licencia creativa en el códice. Pereira Menaut 1982: 258 lee poca movilidad.
+  - Faltan las posturas de Antía y Xoán; se las he pedido.
+_Preparadas por Roi el 21-12 en [`diseno/referencias-distancias.md`](../diseno/referencias-distancias.md) §5, con el contexto, el coste a ojo y las posturas que se conocen (Antía, Xoán e Iria aún sin opinar en casi todas). Pueden ir con la 45 en la misma ronda (5 en total)._
+- **46 · Colocar cabañas y campos en la demo:** a) ★ elegir el sitio de cada cabaña nueva entre los que marca la ayuda y pintar campos y pastos (3–5 semanas); b) como está; c) trazado libre (2–3 meses).
+- **47 · El robo de ganado en la demo:** a) ★ por momentos, sin choque en directo (2–3 semanas); b) fuera; c) con choque en directo y bajar a luchar (2–3 meses más).
+- **48 · Primera o tercera persona en la demo:** a) ★ tercera, y la primera con el combate; b) primera por defecto en U4 (3–4 semanas más); c) las dos, la primera sin gestos propios.
+- **49 · Gente que llega de fuera cuando el castro va bien** (después de la demo): a) solo nacimientos y uniones; b) ★ rara y con causa, y la asamblea decide acogerla; c) frecuente, como la referencia. Falta la base de Iria antes de enviarla.
+
 Cada ronda lleva 5 como máximo. La ronda 25, 29, 30, 31 y 32 (quién lucha, intervenir en los conflictos, violencia entre vecinos, vecinos de la comarca y quemar el monte) se respondió el 17-12 a mediodía con «1a, 2c, 3a, 4a, 5a», todas con la ★ → [0060](0060-ronda-25-29-32-incursiones-conflictos-vecinos-y-fuego.md). La ronda 23, 24, 26, 27 y 28 se respondió esa misma mañana («1a, 2c, 3a, 4a, 5b», en ese orden; con sus matices del 17-12 por la tarde) → [0058](0058-ronda-23-28-guerra-mando-y-zonas.md). Antes, ese mismo día, pidió conflictos en los que intervenir y el monte que vuelve → [0057](0057-conflictos-con-intervencion-y-monte-que-crece.md). **No hay ninguna ronda enviada sin responder** (la 33–36, economía, comercio y oro, se respondió el 17-12 por la noche → [0064](0064-directriz-economia-visible-comercio-y-oro.md)). La ronda de las 5, 7 y 8 (arco, Roma y fechas de inicio) está **preparada para enviar** justo abajo (18-12); en la cola, para más adelante, siguen la 6 y la 9; la siguiente pregunta nueva llevará el número 40. La 37–39 (cifras de cada casa, oro en el río y orfebre) se respondió el 17-12 por la noche → [0066](0066-ronda-37-39-cifras-de-las-casas-oro-y-orfebre.md). La 10 (orden del encargo de menús, campañas y Roma) se respondió el 16-12: 10a, en [0036](0036-menus-campanas-mapa-faccion-roma.md) §4.
 
 _Las preguntas 1–3 (construcción, nombre de la cultura y orden de las fases) las respondió el director el 16-12: [0024](0024-construccion-nombre-y-orden-de-fases.md). Las demás conservan su número._
@@ -37,6 +52,16 @@ _Las preguntas 14 (primera sesión de Unreal: b, el fin de semana) y 15 (marcos:
 _La 17 (dirección visual de los menús) se respondió el 2026-12-16 por la noche con «1d» → [0051](0051-direccion-visual-de-los-menus.md)._
 
 _La ronda 18–22 (los dos modos) se respondió el 2026-12-17 → [0054](0054-ronda-18-22-modos-mando-guerra-historias-conversacion-mapa.md): 18 b; 19, mezcla de mando y encargos que diseña el estudio; 20, El común organiza la guerra y se puede luchar como persona (lo militar, desde cero y con más preguntas); 21 a con pequeñas historias y misiones; 22 a con conversación cotidiana e inesperada._
+
+### 50 · ¿Un castro sin jugador debe ir bien? (QA de calidad de 0082, punto 5) · sin enviar todavía
+
+**Contexto.** Uxía jugó dos años de El común sin proponer nada: nadie pasó hambre, el prestigio llegó a 100 y el ganado no cambió. La gente del castro, sola, siembra, guarda, reparte y se defiende con sentido, porque la visión pide que «hagan lo que haría un ser humano de su tiempo». Eso es realista (los castros duraron siglos sin una «voz que guía»), pero deja al jugador sin presión. El estudio ya ha decidido como provisional techo al prestigio que llega solo, metas del año y la concordia a la vista (`calidad-0082.md` P1302–P1305). Lo que queda es de rumbo.
+
+- **a) ★ Sí: el castro sobrevive solo en los años normales; tu papel es llevarlo más lejos.** El reto está en lo que la gente no ve venir sola: los años malos, los vecinos, crecer (casas, ganado, recinto), las metas y, más tarde, Roma. Pro: fiel a la visión y a la historia; el jugador nunca siente que la gente es tonta. Contra: los primeros años pueden sentirse tranquilos; dependemos de que las metas y los años malos tengan peso (se mide).
+- **b) La gente sola gestiona peor:** sin ti no guarda reserva ni reparte bien, y los años malos traen hambre. Pro: tus decisiones se notan desde el primer año. Contra: es fingir torpeza; choca con la visión y con el «lo que harían sin ti» ya diseñado.
+- **c) Más golpes de fuera:** más años malos, robos y enfermedades para que dejar correr salga caro. Pro: presión sin tocar a la gente. Contra: menos realista y más azar; el realismo de la frecuencia es de Iria.
+
+**Recomendación: a**, con las metas y la concordia de P1302–P1305 y midiendo en la demo si los primeros años aburren.
 
 ### 44 · respondida el 19-12 («44a»): ver [0080](0080-pregunta-44-prestamo-entre-parientes-y-trueque.md)
 

@@ -35,6 +35,8 @@ public:
 
 	// Game thread: ask for more days. The worker steps them one by one.
 	void RequestDays(int32 Days);
+	// Game thread: a command of galsim_texto for the worker (block 4); answered in the next snapshot.
+	void QueueCommand(const FString& Command);
 	int64 GetDaysRequested() const { return DaysRequested.load(); }
 	int64 GetDaysCompleted() const { return DaysCompleted.load(); }
 
@@ -57,6 +59,9 @@ private:
 	void ReadSitePoints();
 	void PublishBlocks(FGalSimSnapshot& Snapshot);
 	void PublishTexts(FGalSimSnapshot& Snapshot);
+	void PublishCommon(FGalSimSnapshot& Snapshot);
+	void RunCommands();
+	FString ProposalText(uint32 Index, uint32 What);
 	FString ReadText(uint32 Part, uint32 Index, int64& Day, uint32& Flags);
 
 	const uint64 Seed;
@@ -74,7 +79,10 @@ private:
 	std::atomic<bool> bStopRequested{false};
 	std::atomic<bool> bFailed{false};
 
-	mutable FCriticalSection Mutex; // guards Latest and ErrorMessage
+	mutable FCriticalSection Mutex; // guards Latest, ErrorMessage and Commands
+	TArray<FString> Commands;       // waiting for the worker
+	TArray<FGalSimAnswer> Answers;  // worker thread only: answered since the last snapshot
+	TArray<FGalSimProposal> Catalogue; // worker thread only: read once
 	FGalSimSnapshotPtr Latest;
 	FString ErrorMessage;
 

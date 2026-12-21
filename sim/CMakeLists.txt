@@ -253,14 +253,23 @@ if(GALSIM_BUILD_TESTS)
   # A year played by script with galsim_texto, repeated from its recorded
   # orders by galsim_texto --repetir and by galsim --ordenes: same hash (ADR 0027).
   if(GALSIM_BUILD_CLI)
-    # Block 3 (ADR 0045, P1034): the C interface writes what galsim_texto writes.
-    add_test(NAME texto_interfaz
-      COMMAND ${CMAKE_COMMAND}
-        -DTEXTO=$<TARGET_FILE:galsim_texto>
-        -DINTERFAZ=$<TARGET_FILE:c_game_sequence>
-        -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/un_ano.txt
-        -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_interfaz
-        -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_interfaz.cmake)
+    # Blocks 3 and 4 (ADR 0045, P1034): the C interface writes what galsim_texto
+    # writes, also giving the orders of El común (assembly, zones and errands,
+    # command, the theft, the larder).
+    foreach(guion un_ano zonas mando robo despensa)
+      if(guion STREQUAL "un_ano")
+        set(_name texto_interfaz)
+      else()
+        set(_name texto_interfaz_${guion})
+      endif()
+      add_test(NAME ${_name}
+        COMMAND ${CMAKE_COMMAND}
+          -DTEXTO=$<TARGET_FILE:galsim_texto>
+          -DINTERFAZ=$<TARGET_FILE:c_game_sequence>
+          -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/${guion}.txt
+          -DWORK=${CMAKE_CURRENT_BINARY_DIR}/${_name}
+          -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_interfaz.cmake)
+    endforeach()
     add_test(NAME texto_repeticion
       COMMAND ${CMAKE_COMMAND}
         -DTEXTO=$<TARGET_FILE:galsim_texto>

@@ -2,6 +2,7 @@
 // owns a TextGame and hands its texts to Unreal as they are written.
 #include "galsim/c_game.h"
 
+#include <algorithm>
 #include <cstring>
 #include <memory>
 #include <new>
@@ -11,7 +12,11 @@
 #include <string_view>
 #include <vector>
 
+#include "galsim/assembly.hpp"
+#include "galsim/calendar.hpp"
 #include "galsim/c_world.hpp"
+#include "galsim/larder.hpp"
+#include "galsim/prestige.hpp"
 #include "text_game.hpp"
 
 namespace {
@@ -67,6 +72,7 @@ struct galsim_game {
     // The warnings of the last day lived (read after each command that lived days).
     std::vector<TextGame::Warning> warnings;
     std::int64_t warnings_day = 0;
+    std::uint32_t orders_sent = 0;  // block 4: orders the last command gave to the world
 
     galsim_game(std::unique_ptr<TextGame> g, std::string dir)
         : game(std::move(g)), data_dir(std::move(dir)), view{nullptr, game->bridge_world()} {}
@@ -176,7 +182,10 @@ int galsim_game_execute(galsim_game* game, const char* line) {
     if (game == nullptr || line == nullptr) return -1;
     std::ostringstream out;
     const std::int64_t before = game->game->world().days_elapsed();
+    const std::size_t orders = game->game->recorded().size();
     const bool goes_on = game->game->execute(line, out);
+    const std::size_t now = game->game->recorded().size();
+    game->orders_sent = now > orders ? static_cast<std::uint32_t>(now - orders) : 0U;  // «cargar» may shrink it
     game->text = std::move(out).str();
     game->read_warnings(before);
     return goes_on ? 1 : 0;
@@ -247,6 +256,7 @@ size_t galsim_game_sheet(galsim_game* game, uint32_t kind, uint32_t id, char* ou
     switch (kind) {
         case GALSIM_SHEET_PERSON: any = t.person_sheet(id, text); break;
         case GALSIM_SHEET_HOUSE: any = t.house_sheet(id, text); break;
+        case GALSIM_SHEET_LARDER: any = !t.life_mode() && t.larder_sheet(id, text); break;
         default: {
             // The panels are the text's own commands (read only), in El común without a led person.
             const char* command = nullptr;
@@ -278,6 +288,92 @@ size_t galsim_game_sheet(galsim_game* game, uint32_t kind, uint32_t id, char* ou
     std::string s = std::move(text).str();
     while (!s.empty() && s.back() == '\n') s.pop_back();
     return copy_text(s, out, capacity);
+}
+
+uint32_t galsim_game_orders_sent(const galsim_game* game) { return game != nullptr ? game->orders_sent : 0U; }
+
+uint32_t galsim_game_order_count(const galsim_game* game) {
+    return game != nullptr ? static_cast<uint32_t>(game->game->recorded().size()) : 0U;
+}
+
+int galsim_game_command(const galsim_game* game, galsim_command* out) {
+    if (game == nullptr || out == nullptr) return 0;
+    const TextGame& t = *game->game;
+    const galsim::PrestigeSystem* prestige = t.bridge_systems().prestige;
+    const galsim::CastroPrestige* c = prestige != nullptr ? prestige->castro(t.castro()) : nullptr;
+    if (c == nullptr) return 0;
+    galsim_command r{};
+    // As the bar (prestige_bar): what is left today.
+    r.prestige = std::min<std::int32_t>(c->prestige, prestige->available(t.world(), t.castro()));
+    r.mean_trust = c->mean_trust;
+    r.rank = c->rank;
+    r.rival = c->rival;
+    *out = r;
+    return 1;
+}
+
+size_t galsim_game_rank_label(uint32_t rank, char* out, size_t capacity) {
+    if (rank > GALSIM_RANK_COMMAND) return 0;
+    return copy_text(galsim::text::rank_words(static_cast<std::uint8_t>(rank)), out, capacity);
+}
+
+uint32_t galsim_game_larder(const galsim_game* game, galsim_larder_house* out, uint32_t capacity) {
+    if (game == nullptr) return 0;
+    const TextGame& t = *game->game;
+    const galsim::LarderSystem* larder = t.bridge_systems().larder;
+    if (t.life_mode() || larder == nullptr || !larder->enabled_for(t.castro()) || larder->castro(t.castro()) == nullptr) return 0;
+    const std::span<const galsim::LarderHouse> houses = larder->houses(t.castro());
+    for (std::size_t i = 0; out != nullptr && i < houses.size() && i < capacity; ++i) {
+        galsim_larder_house r{};
+        r.house = houses[i].house;
+        r.members = static_cast<uint32_t>(houses[i].members.size());
+        for (std::size_t k = 0; k < GALSIM_LARDER_THINGS; ++k) r.light[k] = houses[i].colour[k];
+        out[i] = r;
+    }
+    return static_cast<uint32_t>(houses.size());
+}
+
+namespace {
+const galsim::AssemblySystem* assembly_of(const galsim_game* game) {
+    return game != nullptr ? game->game->bridge_systems().assembly : nullptr;
+}
+}  // namespace
+
+uint32_t galsim_game_proposal_count(const galsim_game* game) {
+    const galsim::AssemblySystem* a = assembly_of(game);
+    return a != nullptr ? static_cast<uint32_t>(a->data().proposals.size()) : 0U;
+}
+
+int galsim_game_proposal(const galsim_game* game, uint32_t index, galsim_proposal* out) {
+    const galsim::AssemblySystem* a = assembly_of(game);
+    if (a == nullptr || out == nullptr || index >= a->data().proposals.size()) return 0;
+    const galsim::Proposal& p = a->data().proposals[index];
+    const galsim::World& w = game->game->world();
+    galsim_proposal r{};
+    r.kind = p.kind;
+    r.options = static_cast<uint32_t>(p.options.size());
+    r.default_option = static_cast<uint32_t>(p.default_option);
+    r.next_assembly = a->next_assembly_day(w, w.days_elapsed());
+    if (r.next_assembly >= 0) {
+        const galsim::Season season =
+            galsim::season_of(galsim::date_from_days(w.config().start_year, r.next_assembly).day_of_year);
+        r.in_season = p.in_season(season) ? 1U : 0U;
+    }
+    *out = r;
+    return 1;
+}
+
+size_t galsim_game_proposal_text(const galsim_game* game, uint32_t index, uint32_t what, char* out, size_t capacity) {
+    const galsim::AssemblySystem* a = assembly_of(game);
+    if (a == nullptr || index >= a->data().proposals.size()) return 0;
+    const galsim::Proposal& p = a->data().proposals[index];
+    if (what == GALSIM_PROPOSAL_KEY) return copy_text(p.id, out, capacity);
+    if (what == GALSIM_PROPOSAL_NAME) return copy_text(p.name, out, capacity);
+    const uint32_t option = what & 0xFFU;
+    if (option >= p.options.size()) return 0;
+    if ((what & ~0xFFU) == GALSIM_OPTION_LETTER) return copy_text(p.options[option].id, out, capacity);
+    if ((what & ~0xFFU) == GALSIM_OPTION_TEXT) return copy_text(p.options[option].text, out, capacity);
+    return 0;
 }
 
 }  // extern "C"

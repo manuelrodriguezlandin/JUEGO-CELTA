@@ -622,6 +622,19 @@ powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1 -Relieve ano1 
 4. **El parte en el registro.** Desde la consola del juego (`~`), con un Blueprint de una línea o desde el `GalSimTestActor`: `GetReport().News` y `GetWarnings()`. Las frases tienen que salir con tildes y eñes bien (UTF-8 → `FString`), por ejemplo «20 de marzo de 300 a. C.» o «Castrolandín». Si salen caracteres raros, copia una línea aquí.
 5. Apunta aquí el resultado, con capturas y cifras, en una rama `claude/pc-textos`.
 
+### 3.18 ⏳ Por probar en el PC: El común desde Unreal, datos y órdenes (bloque 4; decisión 0081; Antía, 21-12-2026; rama `claude/unreal-nube-comun`)
+
+**Qué es:** la foto del día lleva el prestigio y el rango, las luces de la despensa de cada casa y el catálogo de la asamblea, y Unreal puede dar órdenes con las mismas palabras que el texto (`SendCommand("proponer racion b")`). La respuesta, con los «no» del texto, llega en la foto siguiente (`GetAnswers`). Aún no hay paneles: se prueba desde la consola o con un Blueprint de una línea.
+
+**Antes:** §3.17 (mismas órdenes de compilación: `cmake --build --preset unreal --target galsim_core galsim_text` y `primera.ps1`).
+
+**Qué mirar:**
+1. Que compile: cambian `GalSimWorker` (`RunCommands`, `PublishCommon`, `QueueCommand`), `GalSimTypes.h` (`FGalSimCommand`, `FGalSimLarderHouse`, `FGalSimProposal`, `FGalSimAnswer`) y `GalSimSubsystem` (`GetCommand`, `GetLarder`, `GetProposals`, `SendCommand`, `GetAnswers`). Si `FString::TrimStartAndEnd`, `FindChar` o `ToLower` dan error, copia el mensaje: la maqueta de la nube los da por buenos.
+2. `GetCommand()`: «Te escuchan» y prestigio 30 al empezar (semilla 42), lo mismo que la barra del texto.
+3. `GetProposals()`: 14 propuestas con su clave (`techo`, `racion`, `yunta`…) y sus letras.
+4. Con una propuesta que tenga `bInSeason` (su `Key` y una de sus `Letters`), `SendCommand("sondear <clave> <letra>")` y luego `SendCommand("proponer <clave> <letra>")`: la primera respuesta da las casas y sus razones con 0 órdenes; la segunda, 1 orden. `SendCommand("seguir")` no hace nada y deja un aviso en el registro.
+5. Apunta aquí el resultado, en una rama `claude/pc-comun`.
+
 ## 4. ⏳ Leer fuentes que la nube no puede abrir (para una sesión de Claude Code en el PC)
 
 **Primera tanda (19-12-2026, sesión de la nube con el PC conectado):** informe completo en [`informes/pc-fuentes-2026-12-19.md`](informes/pc-fuentes-2026-12-19.md).
