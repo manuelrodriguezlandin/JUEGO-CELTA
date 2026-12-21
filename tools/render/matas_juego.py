@@ -55,7 +55,8 @@ cj.SLOTS.update(PLANT_SLOTS)
 SPECIES = {
     "Tojo": dict(hoja="hoja_tojo", flor="flor_tojo", sci="Ulex europaeus", alta=(1.8, 0.9), pastada=(0.45, 0.6),
                  ficha="Tojo (Ulex europaeus; con U. gallii y U. minor en el monte): mata espinosa y densa. Flor amarilla "
-                       "casi todo el año, con el máximo a finales del invierno (biblia §3.2)."),
+                       "en dos picos: U. europaeus de noviembre a mayo, con el máximo a finales del invierno, y U. gallii de agosto "
+                       "a noviembre (biblia §3.2; Iria, 21-12)."),
     "Xesta": dict(hoja="hoja_xesta", flor="flor_xesta", sci="Cytisus scoparius", alta=(2.1, 0.8), pastada=(0.6, 0.55),
                   ficha="Xesta (Cytisus scoparius): mata erguida de ramillas verdes, casi sin hoja. Flor amarilla de abril "
                         "a junio (biblia §3.2); leguminosa de los carbones de Castrolandín."),
@@ -63,11 +64,22 @@ SPECIES = {
                   ficha="Brezo o urce (Erica australis; con E. umbellata y E. cinerea): mata leñosa de hojitas de aguja. "
                         "Flor rosa morada en primavera y verano (biblia §3.2); el de la cubierta del año 1."),
 }
+# Share of the flowers open each month (January first): the material's Avance on the flower slot
+# (biblia 3.2, Iria 21-12). Tojo has two peaks: U. europaeus from November to May (most at the end of the
+# winter) and U. gallii from August to November. [RECONSTRUCCION] the shares; the months, botany of today.
+BLOOM = {
+    "Tojo": [0.8, 1.0, 1.0, 0.8, 0.4, 0.05, 0.05, 0.4, 0.7, 0.7, 0.6, 0.6],
+    "Xesta": [0.0, 0.0, 0.1, 0.5, 1.0, 0.6, 0.1, 0.0, 0.0, 0.0, 0.0, 0.0],
+    "Brezo": [0.0, 0.05, 0.3, 0.8, 1.0, 0.7, 0.5, 0.4, 0.2, 0.05, 0.0, 0.0],
+}
+# Years until a burnt plant flowers again (it regrows from the stool; then it is shown as Pastada).
+REGROWTH_YEARS = {"Tojo": [1, 2], "Xesta": [1, 2], "Brezo": [1, 2]}
+
 VARIANTS = {
     "Alta": "alta: el monte sin quemar ni pastar unos años (biblia §3.1: matorral de 0,5 a 2,5 m)",
     "Pastada": "baja pastada: el ganado la ramonea y queda en cojín bajo y apretado (el monte del castro, muy pisado)",
-    "Quemada": "quemada: tras la quema de febrero, tallos negros sin hoja ni flor; rebrota desde la cepa "
-               "(paleoambiente.md §2.5; monte.md §3.6)",
+    "Quemada": "quemada: tras la quema de febrero, tallos negros sin hoja ni flor; no florece hasta que rebrota "
+               "de la cepa, al año o a los dos (paleoambiente.md §2.5; monte.md §3.6)",
 }
 
 
@@ -407,6 +419,9 @@ def write_all(built):
                     "<pieza>_impostor_flor.png (máscara de la flor, gris); material M_Lethes_Impostor",
         "slots": {s: cj.SLOTS[s][0] for s in list(PLANT_SLOTS) + ["impostor"]},
         "lod_pantalla": [1.0, 0.3, 0.08],
+        "floracion": "floracion_mes de cada pieza: la parte de las flores abiertas cada mes (enero primero), el Avance "
+                     "de su slot de flor y la Floracion de su impostor. El tojo tiene dos picos: U. europaeus de "
+                     "noviembre a mayo y U. gallii de agosto a noviembre (Iria, 21-12). La quemada, 0 todo el año.",
         "piezas": [],
     }
     for p, meshes in built:
@@ -418,6 +433,11 @@ def write_all(built):
         mats = cj.materials()
         entry = {"nombre": name, "obra": "vegetacion", "especie": p["species"].lower(), "cientifico": p["cientifico"],
                  "variante": p["variant"].lower(), "ficha": p["ficha"], "tareas": [], "capa": None,
+                 "floracion_mes": [0.0] * 12 if p["variant"] == "Quemada" else BLOOM[p["species"]],
+                 **({"rebrote_anios": REGROWTH_YEARS[p["species"]],
+                     "rebrote": "Sin ninguna flor hasta que rebrota de la cepa (%d-%d años); entonces se cambia por la "
+                                "variante pastada" % tuple(REGROWTH_YEARS[p["species"]])}
+                    if p["variant"] == "Quemada" else {}),
                  "impostor": {"color": name + "_impostor.png", "flor": name + "_impostor_flor.png",
                               "ancho_cm": round(w * 100, 1), "alto_cm": round(h * 100, 1)},
                  "lods": []}
@@ -544,7 +564,7 @@ def preview(built, res, samples, threads):
     bpy.ops.render.render(write_still=True)
     cj.label(tmp, PREVIEW, w, h, marks,
              "Castrolandín, año 1 (300 a. C.): matas del monte propias para Unreal, de reserva (tojo Ulex europaeus, xesta "
-             "Cytisus scoparius, brezo Erica australis): alta, baja pastada y quemada en flor (LOD0), y la alta en LOD1, "
+             "Cytisus scoparius, brezo Erica australis): alta y baja pastada en flor, quemada sin flor (LOD0), y la alta en LOD1, "
              "como impostor y sin flor. Forma y tamaño: reconstrucción (biblia §3.1–3.2); materiales provisionales por canal.")
     os.remove(tmp)
 

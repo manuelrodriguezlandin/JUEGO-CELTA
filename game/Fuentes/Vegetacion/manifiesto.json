@@ -25,6 +25,7 @@
   0.3,
   0.08
  ],
+ "floracion": "floracion_mes de cada pieza: la parte de las flores abiertas cada mes (enero primero), el Avance de su slot de flor y la Floracion de su impostor. El tojo tiene dos picos: U. europaeus de noviembre a mayo y U. gallii de agosto a noviembre (Iria, 21-12). La quemada, 0 todo el año.",
  "piezas": [
   {
    "nombre": "SM_Tojo_Alta",
@@ -32,9 +33,23 @@
    "especie": "tojo",
    "cientifico": "Ulex europaeus",
    "variante": "alta",
-   "ficha": "Tojo (Ulex europaeus; con U. gallii y U. minor en el monte): mata espinosa y densa. Flor amarilla casi todo el año, con el máximo a finales del invierno (biblia §3.2). Variante alta: el monte sin quemar ni pastar unos años (biblia §3.1: matorral de 0,5 a 2,5 m).",
+   "ficha": "Tojo (Ulex europaeus; con U. gallii y U. minor en el monte): mata espinosa y densa. Flor amarilla en dos picos: U. europaeus de noviembre a mayo, con el máximo a finales del invierno, y U. gallii de agosto a noviembre (biblia §3.2; Iria, 21-12). Variante alta: el monte sin quemar ni pastar unos años (biblia §3.1: matorral de 0,5 a 2,5 m).",
    "tareas": [],
    "capa": null,
+   "floracion_mes": [
+    0.8,
+    1.0,
+    1.0,
+    0.8,
+    0.4,
+    0.05,
+    0.05,
+    0.4,
+    0.7,
+    0.7,
+    0.6,
+    0.6
+   ],
    "impostor": {
     "color": "SM_Tojo_Alta_impostor.png",
     "flor": "SM_Tojo_Alta_impostor_flor.png",
@@ -150,9 +165,23 @@
    "especie": "tojo",
    "cientifico": "Ulex europaeus",
    "variante": "pastada",
-   "ficha": "Tojo (Ulex europaeus; con U. gallii y U. minor en el monte): mata espinosa y densa. Flor amarilla casi todo el año, con el máximo a finales del invierno (biblia §3.2). Variante baja pastada: el ganado la ramonea y queda en cojín bajo y apretado (el monte del castro, muy pisado).",
+   "ficha": "Tojo (Ulex europaeus; con U. gallii y U. minor en el monte): mata espinosa y densa. Flor amarilla en dos picos: U. europaeus de noviembre a mayo, con el máximo a finales del invierno, y U. gallii de agosto a noviembre (biblia §3.2; Iria, 21-12). Variante baja pastada: el ganado la ramonea y queda en cojín bajo y apretado (el monte del castro, muy pisado).",
    "tareas": [],
    "capa": null,
+   "floracion_mes": [
+    0.8,
+    1.0,
+    1.0,
+    0.8,
+    0.4,
+    0.05,
+    0.05,
+    0.4,
+    0.7,
+    0.7,
+    0.6,
+    0.6
+   ],
    "impostor": {
     "color": "SM_Tojo_Pastada_impostor.png",
     "flor": "SM_Tojo_Pastada_impostor_flor.png",
@@ -268,9 +297,28 @@
    "especie": "tojo",
    "cientifico": "Ulex europaeus",
    "variante": "quemada",
-   "ficha": "Tojo (Ulex europaeus; con U. gallii y U. minor en el monte): mata espinosa y densa. Flor amarilla casi todo el año, con el máximo a finales del invierno (biblia §3.2). Variante quemada: tras la quema de febrero, tallos negros sin hoja ni flor; rebrota desde la cepa (paleoambiente.md §2.5; monte.md §3.6).",
+   "ficha": "Tojo (Ulex europaeus; con U. gallii y U. minor en el monte): mata espinosa y densa. Flor amarilla en dos picos: U. europaeus de noviembre a mayo, con el máximo a finales del invierno, y U. gallii de agosto a noviembre (biblia §3.2; Iria, 21-12). Variante quemada: tras la quema de febrero, tallos negros sin hoja ni flor; no florece hasta que rebrota de la cepa, al año o a los dos (paleoambiente.md §2.5; monte.md §3.6).",
    "tareas": [],
    "capa": null,
+   "floracion_mes": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rebrote_anios": [
+    1,
+    2
+   ],
+   "rebrote": "Sin ninguna flor hasta que rebrota de la cepa (1-2 años); entonces se cambia por la variante pastada",
    "impostor": {
     "color": "SM_Tojo_Quemada_impostor.png",
     "flor": "SM_Tojo_Quemada_impostor_flor.png",
@@ -385,6 +433,20 @@
    "ficha": "Xesta (Cytisus scoparius): mata erguida de ramillas verdes, casi sin hoja. Flor amarilla de abril a junio (biblia §3.2); leguminosa de los carbones de Castrolandín. Variante alta: el monte sin quemar ni pastar unos años (biblia §3.1: matorral de 0,5 a 2,5 m).",
    "tareas": [],
    "capa": null,
+   "floracion_mes": [
+    0.0,
+    0.0,
+    0.1,
+    0.5,
+    1.0,
+    0.6,
+    0.1,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
    "impostor": {
     "color": "SM_Xesta_Alta_impostor.png",
     "flor": "SM_Xesta_Alta_impostor_flor.png",
@@ -503,6 +565,20 @@
    "ficha": "Xesta (Cytisus scoparius): mata erguida de ramillas verdes, casi sin hoja. Flor amarilla de abril a junio (biblia §3.2); leguminosa de los carbones de Castrolandín. Variante baja pastada: el ganado la ramonea y queda en cojín bajo y apretado (el monte del castro, muy pisado).",
    "tareas": [],
    "capa": null,
+   "floracion_mes": [
+    0.0,
+    0.0,
+    0.1,
+    0.5,
+    1.0,
+    0.6,
+    0.1,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
    "impostor": {
     "color": "SM_Xesta_Pastada_impostor.png",
     "flor": "SM_Xesta_Pastada_impostor_flor.png",
@@ -618,9 +694,28 @@
    "especie": "xesta",
    "cientifico": "Cytisus scoparius",
    "variante": "quemada",
-   "ficha": "Xesta (Cytisus scoparius): mata erguida de ramillas verdes, casi sin hoja. Flor amarilla de abril a junio (biblia §3.2); leguminosa de los carbones de Castrolandín. Variante quemada: tras la quema de febrero, tallos negros sin hoja ni flor; rebrota desde la cepa (paleoambiente.md §2.5; monte.md §3.6).",
+   "ficha": "Xesta (Cytisus scoparius): mata erguida de ramillas verdes, casi sin hoja. Flor amarilla de abril a junio (biblia §3.2); leguminosa de los carbones de Castrolandín. Variante quemada: tras la quema de febrero, tallos negros sin hoja ni flor; no florece hasta que rebrota de la cepa, al año o a los dos (paleoambiente.md §2.5; monte.md §3.6).",
    "tareas": [],
    "capa": null,
+   "floracion_mes": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rebrote_anios": [
+    1,
+    2
+   ],
+   "rebrote": "Sin ninguna flor hasta que rebrota de la cepa (1-2 años); entonces se cambia por la variante pastada",
    "impostor": {
     "color": "SM_Xesta_Quemada_impostor.png",
     "flor": "SM_Xesta_Quemada_impostor_flor.png",
@@ -735,6 +830,20 @@
    "ficha": "Brezo o urce (Erica australis; con E. umbellata y E. cinerea): mata leñosa de hojitas de aguja. Flor rosa morada en primavera y verano (biblia §3.2); el de la cubierta del año 1. Variante alta: el monte sin quemar ni pastar unos años (biblia §3.1: matorral de 0,5 a 2,5 m).",
    "tareas": [],
    "capa": null,
+   "floracion_mes": [
+    0.0,
+    0.05,
+    0.3,
+    0.8,
+    1.0,
+    0.7,
+    0.5,
+    0.4,
+    0.2,
+    0.05,
+    0.0,
+    0.0
+   ],
    "impostor": {
     "color": "SM_Brezo_Alta_impostor.png",
     "flor": "SM_Brezo_Alta_impostor_flor.png",
@@ -853,6 +962,20 @@
    "ficha": "Brezo o urce (Erica australis; con E. umbellata y E. cinerea): mata leñosa de hojitas de aguja. Flor rosa morada en primavera y verano (biblia §3.2); el de la cubierta del año 1. Variante baja pastada: el ganado la ramonea y queda en cojín bajo y apretado (el monte del castro, muy pisado).",
    "tareas": [],
    "capa": null,
+   "floracion_mes": [
+    0.0,
+    0.05,
+    0.3,
+    0.8,
+    1.0,
+    0.7,
+    0.5,
+    0.4,
+    0.2,
+    0.05,
+    0.0,
+    0.0
+   ],
    "impostor": {
     "color": "SM_Brezo_Pastada_impostor.png",
     "flor": "SM_Brezo_Pastada_impostor_flor.png",
@@ -968,9 +1091,28 @@
    "especie": "brezo",
    "cientifico": "Erica australis",
    "variante": "quemada",
-   "ficha": "Brezo o urce (Erica australis; con E. umbellata y E. cinerea): mata leñosa de hojitas de aguja. Flor rosa morada en primavera y verano (biblia §3.2); el de la cubierta del año 1. Variante quemada: tras la quema de febrero, tallos negros sin hoja ni flor; rebrota desde la cepa (paleoambiente.md §2.5; monte.md §3.6).",
+   "ficha": "Brezo o urce (Erica australis; con E. umbellata y E. cinerea): mata leñosa de hojitas de aguja. Flor rosa morada en primavera y verano (biblia §3.2); el de la cubierta del año 1. Variante quemada: tras la quema de febrero, tallos negros sin hoja ni flor; no florece hasta que rebrota de la cepa, al año o a los dos (paleoambiente.md §2.5; monte.md §3.6).",
    "tareas": [],
    "capa": null,
+   "floracion_mes": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rebrote_anios": [
+    1,
+    2
+   ],
+   "rebrote": "Sin ninguna flor hasta que rebrota de la cepa (1-2 años); entonces se cambia por la variante pastada",
    "impostor": {
     "color": "SM_Brezo_Quemada_impostor.png",
     "flor": "SM_Brezo_Quemada_impostor_flor.png",
