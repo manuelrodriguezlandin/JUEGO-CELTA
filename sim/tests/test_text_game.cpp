@@ -16,6 +16,7 @@
 #include <utility>
 #include <vector>
 
+#include "temp_dir.hpp"
 #include "galsim/calendar.hpp"
 #include "galsim/conflict_data.hpp"
 #include "galsim/conflicts.hpp"
@@ -421,8 +422,7 @@ TEST_CASE("Saves that are not saves, of another version or damaged are refused w
 }
 
 TEST_CASE("guardar and cargar inside the game, through a file") {
-    const std::filesystem::path dir = std::filesystem::temp_directory_path() / "galsim_texto_guardar";
-    std::filesystem::remove_all(dir);
+    const std::filesystem::path dir = galsim::test::unique_temp_dir("galsim_texto_guardar");  // unique: two test runs at once
     std::filesystem::create_directories(dir);
     const std::string name = (dir / "prueba").string();
     std::string error;

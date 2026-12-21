@@ -1348,6 +1348,11 @@ void TextGame::report(std::ostream& out) {
         tag_lines(day);
         lines.push_back(format_date_es(date_from_days(world_.config().start_year, day)) + ": " + line);
     }
+    // P1278: the small loans between the same two houses, one line at the end of the month.
+    for (const auto& [day, line] : debt_month_lines(reported_until_ + 1, today)) {
+        tag_lines(day);
+        lines.push_back(format_date_es(date_from_days(world_.config().start_year, day)) + ": " + line);
+    }
     for (const auto& [day, line] : larder_lines(std::max(reported_until_, larder_quiet_until_) + 1, today)) {
         tag_lines(day);
         lines.push_back(format_date_es(date_from_days(world_.config().start_year, day)) + ": " + line);
