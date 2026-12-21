@@ -155,6 +155,22 @@
 - **Iria:** cuando los sucesos 90–94 tengan línea (E2d), dirán qué se prestó (grano, habas…), nunca «deuda» a secas ni intereses. El códice aún no lee `sin_verificar` de los datos: cuando lo haga, enseñará «sin verificar» aunque la certeza diga consenso.
 - **Con los solares de Xoán (P1274, `claude/xoan-unreal-nube`):** huella de oro `0xF4F8F7BA6B3748DE` → `0x97B32EF4577E7C21` (sin zonas `0x07DA954CE1B5FFC6` → `0x315453F39FAD052B`); `test_needs` `0x4330AA8D4FD29550` → `0xA2947C2418A91FF5`; `robo.txt` `2504ad1c36de0924` → `7a23f823c1477e38` y `robo_vida.txt` `51764d18ad674109` → `207385b8a836446f`; con el `construccion.json` de antes, las dos dan las de antes, así que el cambio es solo de los solares. `galsim_build_criteria`: K9 comparaba con una huella sin construcción de antes de ADR 0067 (`0x8ADDEF38970DEB08`) que nadie actualizó; ahora es la de `test_construction.cpp` (`0xBE23F89F0B191B72`). CF27 no cumple ni en `main` (alcanzados 34,7 %, mínimo 35; aquí 33,7 %): no es de esta entrega.
 
+## E2d-1 · El parte y `deudas` (21-12-2026; rama `claude/economia-e2d`)
+
+- **Qué:** las líneas del parte de los sucesos 90–94 (`debts_text.cpp`, `debt_event_line`) con las frases de §16.5 revisadas por Iria: lo prestado («unos 60 kg de grano», «de habas»; por debajo de 10 kg, «algo de grano»), nunca «deuda» en el parte ni intereses. El parentesco entre quienes encabezan, o a través de su pareja como en `related_houses` («Pintamus es hermano de Corollea, la mujer de Aucalus»). Las negativas, solo «nadie le dio» (una por racha, P1251). Varias devoluciones del mismo par y día, una línea sin estación. El comando `deudas` (con `--pruebas`, kcal, grado, día y «pudo»).
+- **Frases nuevas marcadas [→ IRIA]** (no estaban en el banco): el préstamo de simiente («… presta unos N kg de mijo a la casa de B para la siembra»), la ayuda sin devolver de P1074 («… da unos N kg de grano a la casa de B, donde no queda quien trabaje»), el parentesco a través de la pareja («…, la mujer de…», «…, el marido de…»), el perdón de Una vida (906, sin motivo) y la línea de `deudas` («La casa de A debe a la de B unos N kg de grano, desde el verano pasado; vencida, y tenía con qué.»).
+- **Sin huellas nuevas:** es solo texto.
+- **Siguen en la E2d:** la ficha con deudas, las órdenes 900–906, las causas de confianza 12 y 13 y de prestigio 11, 12, 15 y 16, la charla de Una vida (banco de Roi e Iria) y el guion `deudas.txt`.
+
+## E2d-2 · P1278, la ficha con deudas y los cambios de Iria (21-12-2026; rama `claude/economia-e2d`)
+
+- **P1278:** los préstamos pequeños (menos de 10 kg, «algo de grano») entre las mismas dos casas: sale el primero del mes y, si hubo más, una línea el último día del mes («este mes, la casa de A ha prestado algo de grano otra vez / N veces más a la casa de B», [→ IRIA]); los de 10 kg o más salen siempre (`debt_month_lines`, `small_loan`).
+- **La ficha** (`despensa <casa>`): «Debe a la casa de B unos N kg de grano, desde …» y «Le debe la casa de B …»; con confianza < 30, «Debe algo a…» / «Le debe algo…» (§15.4).
+- **Cambios de Iria (E2d-1):** «donde no hay quien pueda trabajar»; «pasado/a» solo si la estación ya volvió (la misma y más de 92 días) o con 183 días o más, y con dos años o más «de hace dos años» (`since_words`, en `deudas` y la ficha); «; pasó el plazo, y tenía con qué»; el parentesco, el par de menor suma de generaciones.
+- **No hecho, con motivo:** la causa en `--pruebas` y el día del préstamo en el suceso 92 cambian el bloque guardado de la comida o el valor del suceso (y con él las huellas con préstamos): no son gratis, quedan para cuando se toque el formato. La deuda con el castro (901) se comprobará en `deudas` con la orden 901.
+- **Aparte:** dos cabezas de casa con el mismo nombre (p. ej. dos «Aucalus») hacen que `despensa <nombre>` abra la primera; el nombre de las casas en el texto es `plain_name` y no las distingue (de antes; para Iria, como P978).
+- **Pruebas:** los directorios temporales de `test_defence_4b.cpp` (W12), `test_text_game.cpp` (guardar) y `test_text_lead.cpp` (CG1) son únicos por llamada (`sim/tests/temp_dir.hpp`): dos `galsim_tests` a la vez ya no se borran los datos.
+
 ## Lo que queda (E2c-2 y E2d)
 
 - **E2c:** lazos (`house_bond`, uno para E2, la roga y E3; grado 2 con los consuegros, P1138), petición semanal, deudas (lista por castro, sección al final del bloque de la comida solo si hay alguna), devolver, plazo, perdón, ayuda sin deuda (P1074), simiente por cultivo con préstamos, sucesos 90–95, conflicto por deuda vencida, la leche que sobra se echa a perder.

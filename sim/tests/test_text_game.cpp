@@ -16,6 +16,7 @@
 #include <utility>
 #include <vector>
 
+#include "temp_dir.hpp"
 #include "galsim/calendar.hpp"
 #include "galsim/conflict_data.hpp"
 #include "galsim/conflicts.hpp"
@@ -421,8 +422,7 @@ TEST_CASE("Saves that are not saves, of another version or damaged are refused w
 }
 
 TEST_CASE("guardar and cargar inside the game, through a file") {
-    const std::filesystem::path dir = std::filesystem::temp_directory_path() / "galsim_texto_guardar";
-    std::filesystem::remove_all(dir);
+    const std::filesystem::path dir = galsim::test::unique_temp_dir("galsim_texto_guardar");  // unique: two test runs at once
     std::filesystem::create_directories(dir);
     const std::string name = (dir / "prueba").string();
     std::string error;
@@ -1601,5 +1601,39 @@ TEST_CASE("QA 1 of 4b (UV1, P1099): Una vida tells her theft and her chase in se
         }
         CHECK(out.find("perseguir fuera; se te acerca") == std::string::npos);
         CHECK(out.find("juntar gente fuera; se te acerca") == std::string::npos);
+    }
+}
+
+TEST_CASE("Text E2d: the loans in the report say what was lent and between whom; `deudas` lists the debts alive") {
+    std::string error;
+    const std::unique_ptr<text::TextGame> game = text::TextGame::create(options(31), error);
+    REQUIRE_MESSAGE(game, error);
+    std::vector<std::string_view> commands(8, "semana 40");
+    const std::string out = play(*game, commands);
+    // P1251 and §16.5 (Iria): grain or beans, never «deuda» nor interest in the report.
+    CHECK(out.find("presta ") != std::string::npos);
+    CHECK(out.find(" de grano a la casa de ") != std::string::npos);
+    MESSAGE("kin words: " << (out.find(" es hermano") != std::string::npos || out.find("son hermano") != std::string::npos)
+                          << ", repaid: " << (out.find("devuelve a la de ") != std::string::npos));
+    CHECK(out.find("interés") == std::string::npos);
+    // The same repayment of the same day never twice (several debts paid at once).
+    std::istringstream lines(out);
+    std::vector<std::string> repaid;
+    for (std::string line; std::getline(lines, line);) {
+        if (line.find("devuelve a la de ") == std::string::npos) continue;
+        CHECK(std::find(repaid.begin(), repaid.end(), line) == repaid.end());
+        repaid.push_back(line);
+    }
+    // `deudas`: one line per debt alive in the castro (or that none is).
+    std::ostringstream debts;
+    REQUIRE(game->execute("deudas", debts));
+    std::size_t alive = 0;
+    for (const Debt& d : game->food()->debts()) alive += d.settlement != kNoSettlement ? 1 : 0;
+    const std::string listed = debts.str();
+    if (alive == 0) {
+        CHECK(listed.find("Ninguna casa del castro debe nada a otra.") != std::string::npos);
+    } else {
+        CHECK(static_cast<std::size_t>(std::count(listed.begin(), listed.end(), '\n')) <= alive);
+        CHECK(listed.find(" debe a la de ") != std::string::npos);
     }
 }

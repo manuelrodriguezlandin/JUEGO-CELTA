@@ -186,6 +186,17 @@ private:
     void show_food(std::ostream& out) const;     // the food of the player's castro (ADR 0031)
     bool applied(std::uint32_t kind) const;      // whether a norm of this kind is carried out (P92)
     std::string house_label(const HouseFood& house) const;
+    // E2d (ADR 0079, §16.5): the report lines of the help and the debts
+    // (events 90-94; empty: no line) and the command `deudas` (debts_text.cpp).
+    std::string debt_event_line(const Event& e) const;
+    std::string debt_kin_words(PersonId giver_head, PersonId taker_head) const;
+    void show_debts(std::ostream& out) const;
+    // P1278: (last day of a month, line) for the small loans (< 10 kg) of the
+    // same house to the same house after the first of that month.
+    std::vector<std::pair<std::int64_t, std::string>> debt_month_lines(std::int64_t from, std::int64_t to) const;
+    bool small_loan(const Event& e) const;
+    // The card's lines of the debts of a house (`trust` < 30: «algo», §15.4).
+    std::vector<std::string> debt_card_lines(std::span<const PersonId> members, std::int32_t trust) const;
     void show_assembly_menu(std::ostream& out) const;
     void show_decision(const AssemblyDecision& decision, std::ostream& out) const;
     // What a house lets the player know (P99).

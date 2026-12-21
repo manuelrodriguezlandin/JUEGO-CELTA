@@ -760,6 +760,8 @@ void TextGame::larder_card(const LarderHouse& house, std::ostream& out) const {
         out << " kg\n";
     }
     if (line.harvest_in > 0) out << " Siega: +" << see(larder_->kg_of(line.harvest_in), 0).shown() << " kg (no entra en lo que baja o sube al día)\n";
+    // E2d (§16.5): what it owes and what it is owed, as the house tells it.
+    for (const std::string& l : debt_card_lines(house.members, trust)) out << " " << l << "\n";
 
     if (options_.details) {
         out << " (--pruebas) por clase (kcal):";

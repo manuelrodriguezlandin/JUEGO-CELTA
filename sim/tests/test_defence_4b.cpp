@@ -11,6 +11,7 @@
 #include <string>
 #include <vector>
 
+#include "temp_dir.hpp"
 #include "galsim/agenda.hpp"
 #include "galsim/calendar.hpp"
 #include "galsim/conflicts.hpp"
@@ -260,8 +261,7 @@ TEST_CASE("Defence 4b: asking to go without a player (W12): only who can, and wh
     // The mechanism is checked on a copy of data/ where anyone who may ask asks
     // at every party (pedir_sin_jugador 1; the hunting threshold is 0 since
     // P1041, set here as well).
-    const std::filesystem::path dir = std::filesystem::temp_directory_path() / "galsim_defence_4b_w12";
-    std::filesystem::remove_all(dir);
+    const std::filesystem::path dir = galsim::test::unique_temp_dir("galsim_defence_4b_w12");  // unique: two test runs at once
     std::filesystem::create_directories(dir);
     for (const auto& entry : std::filesystem::directory_iterator(kDataDir)) {
         if (entry.path().extension() == ".json") std::filesystem::copy_file(entry.path(), dir / entry.path().filename());
