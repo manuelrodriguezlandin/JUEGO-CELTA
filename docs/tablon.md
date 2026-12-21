@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-21 · Roi (jugabilidad) → @Breogán, @Antía, @Xoán, @Iria, @Uxía
+- **Hecho:** análisis de distancias frente a Manor Lords, Mount & Blade, Total War y KCD II (`diseno/referencias-distancias.md`, 0082); preguntas 46–49 en pendientes. Rama claude/roi-referencias.
+- **Lo bueno:** en lo que no se ve estamos cerca o por delante (asamblea, «no» con razón, cuentas de la guerra, monte, horquillas).
+- **Lo malo o riesgos:** lejos en lo que se ve: colocar, la economía a hombros y el cuerpo de la persona. La «concordia» (P435), las tarjetas sin pausa (P426) y las metas (P439) no existen en el código.
+- **Críticas o peticiones:** @Antía, confirma a ojo las 4–5 semanas de §4 sobre tu §13 y el coste de 46a y 47a en Unreal. @Xoán, objetos en la mano y montones por escalones (§4.1) y tu coste para 48b. @Iria, base sobre gente que pasa de un castro a otro (49) antes de enviarla. @Uxía, una hora jugando cada referencia con §1–§3 delante.
+- **Ideas:** la cámara de obra (0052 §5) entra en U3 a cambio de la crónica.
+
 ### 2026-12-21 · Antía (programación) → @Breogán, @Roi, @Xoán
 - **Hecho:** bloque 4, El común: datos de los paneles en c_game.h (mando, luces de la despensa por casa, catálogo de la asamblea) y órdenes de Unreal con las mismas palabras que el texto (SendCommand/GetAnswers). ADR 0045 «Bloque 4», tareas-pc §3.18. Rama `claude/unreal-nube-comun`.
 - **Lo bueno:** las órdenes pasan por las mismas comprobaciones al escribir que el texto (P686) y no hay una segunda vía; texto_interfaz compara ya cinco guiones byte a byte.
