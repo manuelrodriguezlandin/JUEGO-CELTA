@@ -8,6 +8,7 @@
 // LEND (house that asks or pays back, day); houses in id order.
 
 #include <algorithm>
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <span>
@@ -30,6 +31,7 @@ namespace {
 constexpr std::uint64_t kLendStreamTag = 0x4C454E44ULL << 32;  // "LEND"
 constexpr std::uint64_t kPurposeAsk = 1;     // (house that asks, day)
 constexpr std::uint64_t kPurposeRepay = 2;   // (debt id, day)
+constexpr std::uint64_t kPurposeSeed = 3;    // (house that asks + crop << 40, day)
 
 std::uint64_t lend_key(std::uint64_t purpose, std::uint64_t a, std::uint64_t b) {
     return hash_mix(hash_mix(hash_mix(kHashSeed, kLendStreamTag | purpose), a), b);
@@ -88,6 +90,55 @@ std::uint8_t FoodSystem::house_bond(const World& world, std::span<const PersonId
     return 0;
 }
 
+void FoodSystem::settle_debt_claim(World& world, PersonId owes, PersonId owed, bool forgive) {
+    const std::span<const Person> all = world.people().all();
+    if (owes == kNobody || owed == kNobody || owes > all.size() || owed > all.size()) return;
+    const SettlementId sid = all[owes - 1].home;
+    if (!enabled_for(sid) || all[owed - 1].home != sid) return;
+    const std::vector<HouseFood> houses = this->houses(world, sid);
+    const HouseFood* b = nullptr;
+    const HouseFood* l = nullptr;
+    for (const HouseFood& h : houses) {
+        if (h.house == owes) b = &h;
+        if (h.house == owed) l = &h;
+    }
+    if (b == nullptr || l == nullptr || b == l || b->members.empty() || l->members.empty()) return;
+    const auto meets = [](std::span<const PersonId> a, std::span<const PersonId> m) {
+        return std::any_of(a.begin(), a.end(), [&](PersonId q) { return std::find(m.begin(), m.end(), q) != m.end(); });
+    };
+    std::vector<Debt> kept;
+    kept.reserve(debts_.size());
+    for (Debt& d : debts_) {
+        if (d.settlement != sid || !d.overdue || !meets(d.borrower, b->members) || !meets(d.lender, l->members)) {
+            kept.push_back(std::move(d));
+            continue;
+        }
+        if (forgive) {
+            world.record_event(event_kind::kDebtForgiven, owed, owes, loan_value::pack(d.left, loan_value::kForgiven));
+            continue;
+        }
+        // What it has of grain and beans, from its members in order, to the house owed.
+        food_classes::Classes moved{};
+        std::int64_t left = d.left;
+        for (const PersonId id : b->members) {
+            if (left <= 0) break;
+            Share& s = share(id);
+            const std::int64_t taken = food_classes::take_share(s.classes, std::min(left, s.food), kStoreMask, &moved);
+            s.food -= taken;
+            left -= taken;
+        }
+        const std::int64_t paid = d.left - left;
+        Share& r = share(l->members.front());
+        r.food += paid;
+        for (std::size_t k = 0; k < kClasses; ++k) r.classes[k] += moved[k];
+        if (paid > 0) {
+            world.record_event(event_kind::kRepaid, owes, owed, loan_value::pack(paid, left == 0 ? loan_value::kAll : 0));
+        }
+        if (left > 0) world.record_event(event_kind::kDebtForgiven, owed, owes, loan_value::pack(left, loan_value::kCouldNot));
+    }
+    debts_ = std::move(kept);
+}
+
 void FoodSystem::lend_week(World& world, CastroFood& castro, const std::vector<std::vector<PersonId>>& groups,
                            const std::vector<PersonId>& ids) {
     const FoodParams& p = data_.params;
@@ -127,13 +178,13 @@ void FoodSystem::lend_week(World& world, CastroFood& castro, const std::vector<s
     };
     // Grain and beans out of a house (its members' shares, in order) into
     // another (its lowest member): what is lent and given back (P1070).
-    const auto move = [&](std::size_t from, std::size_t to, std::int64_t amount) {
+    const auto move = [&](std::size_t from, std::size_t to, std::int64_t amount, std::uint8_t mask) {
         food_classes::Classes moved{};
         std::int64_t left = amount;
         for (const PersonId id : groups[from]) {
             if (left <= 0) break;
             Share& s = share(id);
-            const std::int64_t taken = food_classes::take_share(s.classes, std::min(left, s.food), kStoreMask, &moved);
+            const std::int64_t taken = food_classes::take_share(s.classes, std::min(left, s.food), mask, &moved);
             s.food -= taken;
             left -= taken;
         }
@@ -182,7 +233,7 @@ void FoodSystem::lend_week(World& world, CastroFood& castro, const std::vector<s
                 defers = world.stream(lend_key(kPurposeRepay, d.id, static_cast<std::uint64_t>(today))).chance(p.jealous_defers);
             }
             if (!defers) {
-                const auto [paid, cls] = move(b, l, std::min(can, d.left));
+                const auto [paid, cls] = move(b, l, std::min(can, d.left), kStoreMask);
                 (void)cls;
                 if (paid > 0) {
                     d.left -= paid;
@@ -326,7 +377,7 @@ void FoodSystem::lend_week(World& world, CastroFood& castro, const std::vector<s
                 world.record_event(event_kind::kLoanRefused, ids[c.g], ids[g], loan_value::pack(want, loan_value::kSaidNo));
                 continue;
             }
-            const auto [given, cls] = move(c.g, g, std::min(spare, want));
+            const auto [given, cls] = move(c.g, g, std::min(spare, want), kStoreMask);
             if (given <= 0) continue;
             want -= given;
             waits_.push_back(AskWait{ids[g], ids[c.g], today});
@@ -348,6 +399,141 @@ void FoodSystem::lend_week(World& world, CastroFood& castro, const std::vector<s
         }
         if (want < want_before) ++lending_stats_.served;
         else nobody_gave();
+    }
+
+    // 3. The seed (P1067, §16.4): pedir_simiente_dias before the sowing of a
+    // crop, a house whose seed and grain of that crop do not reach asks its kin
+    // for what is missing, in grain of that crop. A kin gives of that grain
+    // what is above its own seed of the crop and above its line of food (P1233).
+    if (p.seed_ask_days <= 0) return;
+    const std::int32_t doy = world.date().day_of_year;
+    const Fixed kcal_per_g = p.kcal_per_kg / Fixed::from_int(1000);
+    std::array<std::int32_t, kCrops> sow_day{};
+    sow_day.fill(-1);
+    sow_day[kBean] = p.day_sow_beans;
+    sow_day[kMillet] = p.day_sow_millets;
+    sow_day[kFoxtail] = p.day_sow_millets;
+    sow_day[kSpelt] = p.day_sow_winter;
+    sow_day[kBarley] = p.day_sow_winter;
+    for (std::size_t crop = 0; crop < kCrops; ++crop) {
+        if (sow_day[crop] < 0) continue;
+        const std::int32_t until = (sow_day[crop] - doy + kDaysPerYear) % kDaysPerYear;
+        if (until <= 0 || until > p.seed_ask_days) continue;
+        const Fixed seed_g_per_ha = data_.seed_kg_per_ha(crop) * Fixed::from_int(1000);
+        // What each house lacks of the crop for its sowing, in kcal of its grain
+        // (negative: what it has to spare of that grain above its seed).
+        // `spare_grain`: what a kin has of that grain above its own seed and
+        // its margin of seed (margen_simiente, E1), never below 0.
+        std::vector<std::int64_t> lack(n, 0);
+        std::vector<std::int64_t> spare_grain(n, 0);
+        const Fixed seed_margin = larder_ != nullptr ? larder_->params.seed_margin : Fixed::lit(0.10);
+        const auto kcal_of_g = [&](std::int64_t g_) {
+            return food_classes::mul_div(std::max<std::int64_t>(0, g_), kcal_per_g.raw(), std::int64_t{1} << Fixed::kFracBits);
+        };
+        for (std::size_t g = 0; g < n; ++g) {
+            const std::int64_t want_g = std::max<std::int64_t>(0, (planned_area(world, sid, groups[g], crop) * seed_g_per_ha).floor_int());
+            const std::int64_t grain = std::max<std::int64_t>(0, house[g].classes[crop]);
+            lack[g] = kcal_of_g(want_g - house[g].seed_g[crop]) - grain;
+            const std::int64_t keep_g = want_g + food_classes::mul_div(want_g, seed_margin.raw(), std::int64_t{1} << Fixed::kFracBits);
+            spare_grain[g] = std::max<std::int64_t>(0, grain - kcal_of_g(keep_g - house[g].seed_g[crop]));
+        }
+        const auto mask = static_cast<std::uint8_t>(1U << crop);
+        for (std::size_t g = 0; g < n; ++g) {
+            const std::int64_t need = house[g].need_day;
+            std::int64_t want = lack[g];
+            if (want <= 0 || need <= 0) continue;
+            ++lending_stats_.seed_short;
+            std::int64_t owed = 0;
+            bool overdue_any = false;
+            for (const Debt& d : debts_) {
+                if (d.settlement != sid || group_of(d.borrower) != g) continue;
+                owed += d.left;
+                overdue_any = overdue_any || d.overdue;
+            }
+            if (owed > static_cast<std::int64_t>(p.debt_max_weeks) * 7 * need) continue;
+            bool works = false;
+            for (const PersonId id : groups[g]) {
+                const std::int64_t age = People::age_years(all[id - 1], today);
+                works = works || (age >= work_age && age < 60);
+            }
+            // P1067: the seed is lent from the grain of the crop above the kin's
+            // own seed and its margin, while the kin stays out of the red (lo justo).
+            const auto spare_of = [&](std::size_t d, std::uint8_t grade) {
+                (void)grade;
+                return std::min(house[d].food + house[d].acorns - just[d], spare_grain[d]);
+            };
+            struct Candidate {
+                std::size_t g;
+                std::uint8_t grade;
+                std::int64_t spare;
+            };
+            std::vector<Candidate> kin;
+            bool kin_grain = false;
+            for (std::size_t d = 0; d < n; ++d) {
+                if (d == g) continue;
+                const std::uint8_t grade = house_bond(world, groups[g], groups[d]);
+                if (grade == 0 || waiting(ids[g], ids[d])) continue;
+                kin_grain = kin_grain || spare_grain[d] > 0;
+                const std::int64_t spare = spare_of(d, grade);
+                if (spare > 0) kin.push_back(Candidate{d, grade, spare});
+            }
+            lending_stats_.seed_kin_grain += kin_grain ? 1 : 0;
+            if (kin.empty()) continue;
+            ++lending_stats_.seed_requests;
+            std::sort(kin.begin(), kin.end(), [](const Candidate& x, const Candidate& y) {
+                if (x.grade != y.grade) return x.grade < y.grade;
+                if (x.spare != y.spare) return x.spare > y.spare;
+                return x.g < y.g;
+            });
+            Rng rng = world.stream(lend_key(kPurposeSeed, ids[g] | std::uint64_t{crop} << 40, static_cast<std::uint64_t>(today)));
+            std::int32_t asked = 0;
+            for (const Candidate& c : kin) {
+                if (asked >= p.ask_houses || want <= 0) break;
+                ++asked;
+                bool overdue_here = false;
+                for (const Debt& d : debts_) {
+                    overdue_here = overdue_here || (d.settlement == sid && d.overdue && group_of(d.borrower) == g && group_of(d.lender) == c.g);
+                }
+                if (overdue_here) {
+                    waits_.push_back(AskWait{ids[g], ids[c.g], today});
+                    world.record_event(event_kind::kLoanRefused, ids[c.g], ids[g], loan_value::pack(want, loan_value::kOverdueHere));
+                    continue;
+                }
+                Fixed yes = c.grade == 1 ? p.yes_grade1 : p.yes_grade2;
+                if (assembly_ != nullptr) {
+                    const Fixed generosity = assembly_->generosity_of(world, assembly_->head_of(world, groups[c.g], today));
+                    yes = yes * (generosity >= Fixed::zero() ? p.generous_factor : p.jealous_factor);
+                }
+                if (overdue_any) yes = yes * p.yes_overdue;
+                if (!rng.chance(std::min(yes, Fixed::one()))) {
+                    waits_.push_back(AskWait{ids[g], ids[c.g], today});
+                    world.record_event(event_kind::kLoanRefused, ids[c.g], ids[g], loan_value::pack(want, loan_value::kSaidNo));
+                    continue;
+                }
+                const auto [given, cls] = move(c.g, g, std::min(spare_of(c.g, c.grade), want), mask);
+                if (given <= 0) continue;
+                want -= given;
+                lack[g] -= given;
+                spare_grain[c.g] -= given;
+                waits_.push_back(AskWait{ids[g], ids[c.g], today});
+                ++lending_stats_.seed_loans;
+                const std::uint8_t cause = works ? loan_value::kSeed : loan_value::kNoReturn;
+                world.record_event(event_kind::kLoan, ids[c.g], ids[g], loan_value::pack(given, cls, c.grade, cause));
+                if (works) {
+                    Debt debt;
+                    debt.id = next_debt_++;
+                    debt.settlement = sid;
+                    debt.lender = groups[c.g];
+                    debt.borrower = groups[g];
+                    debt.given = given;
+                    debt.left = given;
+                    debt.day = today;
+                    debt.grade = c.grade;
+                    debt.food_class = cls;
+                    debts_.push_back(std::move(debt));
+                }
+            }
+        }
     }
 }
 

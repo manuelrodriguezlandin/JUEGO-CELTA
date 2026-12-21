@@ -242,8 +242,18 @@ inline constexpr std::uint8_t kOffence = 2;     // the small head more of a comp
 inline constexpr std::uint8_t kPaid = 3;        // what a house of ours paid for a revenge (P715)
 inline constexpr std::uint8_t kInside = 4;      // heads between two houses of ours (scale A, P726)
 inline constexpr std::uint8_t kNoSite = 0xFF;
-// The «site» of a cause-2 conflict that comes from an overdue debt (E2c, P1073).
+// The «site» of a cause-2 conflict that comes from an overdue debt (E2c, P1073),
+// or from a common work shirked (dilema 202; no trigger yet).
 inline constexpr std::uint8_t kSiteDebt = 0xFE;
+inline constexpr std::uint8_t kSiteBuild = 0xFD;
+// The origin of a cause-2 conflict «trabajo» (P1268): one definition for the
+// texts, the talks and the criteria, read from the site the conflict keeps.
+inline constexpr std::uint8_t kWorkTurns = 0;
+inline constexpr std::uint8_t kWorkBuild = 1;
+inline constexpr std::uint8_t kWorkDebt = 2;
+constexpr std::uint8_t work_origin(std::uint8_t site) noexcept {
+    return site == kSiteDebt ? kWorkDebt : site == kSiteBuild ? kWorkBuild : kWorkTurns;
+}
 
 // Event 67 value (ADR 0063 §12.1.2): cause (bits 0-7), site of zonas.json or
 // feast index (8-15; kNoSite), complained (16), neighbour + 1 (24-31; 0 = a
@@ -741,6 +751,11 @@ public:
         std::int64_t kcal = 0;     // - out (the mediator's gift)
         PersonId to = kNobody;     // 3b: the kcal go to this house of ours (a compensation inside)
         bool damage = false;       // 3b: the kcal are a field trampled by cattle (a loss)
+        // P1267: a debt conflict closed: with kcal 0, `house` (who owes) pays
+        // `to` its overdue debts (damage false) or they are forgiven (damage
+        // true). The food does it (settle_debt_claim).
+        bool debt_paid() const noexcept { return kcal == 0 && to != kNobody && !damage && heads == decltype(heads){}; }
+        bool debt_forgiven() const noexcept { return kcal == 0 && to != kNobody && damage && heads == decltype(heads){}; }
         friend bool operator==(const Transfer&, const Transfer&) = default;
     };
     struct ForcedTheft {
@@ -750,6 +765,16 @@ public:
     };
     std::int64_t outputs_day() const noexcept { return outputs_day_; }
     std::span<const Transfer> transfers() const noexcept { return transfers_; }
+    // P1266 (derived, not state): the seasons where a house fell below
+    // trabajo_parte_min of its turns, how many passed the draw and how many
+    // opened a conflict; the common works shirked (no trigger yet: 0).
+    struct WorkStats {
+        std::int64_t occasions = 0;
+        std::int64_t drawn = 0;
+        std::int64_t opened = 0;
+        std::int64_t build_occasions = 0;
+    };
+    const WorkStats& work_stats() const noexcept { return work_stats_; }
     std::span<const std::int32_t> fame_changes() const noexcept { return fame_; }
     std::span<const ForcedTheft> forced_thefts() const noexcept { return forced_; }
 
@@ -934,6 +959,7 @@ private:
     std::array<std::int64_t, neighbour_code::kCount> robbed_until_{};  // -1: none
     std::int64_t outputs_day_ = -1;
     std::vector<Transfer> transfers_;
+    WorkStats work_stats_;
     std::array<std::int32_t, neighbour_code::kCount> fame_{};
     std::vector<ForcedTheft> forced_;
     std::vector<Conflict> spawn_;  // opened by today's closings, after the loop (not saved: empty between days)

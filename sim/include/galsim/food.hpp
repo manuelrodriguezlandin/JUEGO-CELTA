@@ -228,6 +228,7 @@ struct FoodParams {
     std::int32_t debt_max_weeks = 8;   // deuda_max_semanas
     std::int32_t ask_houses = 2;       // pedir_casas
     std::int32_t ask_wait_days = 28;   // espera_pedir_dias (P1254)
+    std::int32_t seed_ask_days = 21;   // pedir_simiente_dias (P1067): asks for seed this many days before sowing
     std::int32_t debt_conflict_days = 30;  // deuda_conflicto_dias (P1073, E-M20): weight 2 above it
     Fixed yes_grade1;                  // si_grado1
     Fixed yes_grade2;                  // si_grado2
@@ -530,6 +531,7 @@ struct HarvestForecast {
 namespace loan_value {
 // Causes of a loan (kLoan).
 inline constexpr std::uint8_t kAsked = 0;      // pedido
+inline constexpr std::uint8_t kSeed = 3;       // simiente (P1067)
 inline constexpr std::uint8_t kNoReturn = 5;   // sin devolver (P1074: a house that cannot work)
 // Reasons of a refusal (kLoanRefused).
 inline constexpr std::uint8_t kNoSpare = 0;    // no le sobra
@@ -853,6 +855,15 @@ public:
     // The debts alive (all castros), in id order; and switching the help off
     // (on by default since P1258; the criteria's «before», only P118; not state).
     std::span<const Debt> debts() const noexcept { return debts_; }
+    // P1267: a debt conflict closed yesterday: the house `owes` pays `owed`
+    // its overdue debts with what it has (92 late; the rest forgiven, 94 «no
+    // pudo»), or they are forgiven (94 «perdonada»).
+    void settle_debt_claim(World& world, PersonId owes, PersonId owed, bool forgive);
+    // Tests only: a debt as the lending would write it.
+    void add_debt_for_test(Debt debt) {
+        debt.id = next_debt_++;
+        debts_.push_back(std::move(debt));
+    }
     void set_lending(bool on) noexcept { lending_ = on; }
     // Derived counters for the criteria (P1232, P1236; never saved): requests
     // where some kin had something above its line, those that got something,
@@ -862,6 +873,10 @@ public:
         std::int64_t served = 0;
         std::int64_t said_no = 0;
         std::int64_t none_could = 0;
+        std::int64_t seed_short = 0;     // P1067: a house short of the seed of a crop on an asking day
+        std::int64_t seed_kin_grain = 0; // ... with a kin that had grain of it above its own seed (P1067 diagnosis)
+        std::int64_t seed_requests = 0;  // ... that asked (some kin had grain of it to spare)
+        std::int64_t seed_loans = 0;     // ... and was lent some
     };
     const LendingStats& lending_stats() const noexcept { return lending_stats_; }
     bool lending() const noexcept { return lending_; }

@@ -1276,7 +1276,15 @@ void ConflictSystem::settle_inside(World& world, Conflict& c, std::uint8_t outco
     };
     if (c.inside()) {
         if (outcome == kAgreement && c.cause == kCauseInheritance) (void)give_small_head(world, c, c.accused, c.house);
-        if (outcome == kCompensation) {
+        const bool debt = c.cause == kCauseWork && conflict_value::work_origin(c.site) == conflict_value::kWorkDebt;
+        if (debt && outcome == kCompensation) {
+            // P1267: what is paid is the debt (instead of §5.5); a pardon will
+            // forgive it (zanjar, kSettled, when its arrangement exists).
+            Transfer t;
+            t.house = current_house(world, c.accused);
+            t.to = current_house(world, c.house);
+            if (t.house != kNobody && t.to != kNobody) transfers_.push_back(t);
+        } else if (outcome == kCompensation) {
             if (c.cause == kCauseBorders) {
                 boundary(c.house, c.accused, conflict_value::kNoNeighbour);
             } else if (c.weight <= 1) {
@@ -2127,7 +2135,9 @@ void ConflictSystem::inside_triggers(World& world) {
             Fixed::from_int(static_cast<std::int32_t>(std::min<std::int64_t>((d.zone + d.build) * adults, 1 << 30))) <
                 p.work_share_min * Fixed::from_int(static_cast<std::int32_t>(std::min<std::int64_t>(turns * d.adults, 1 << 30)))) {
             Rng rng = draw(kCauseWork, d.house);
+            ++work_stats_.occasions;
             if (rng.chance(p.work_prob)) {
+                ++work_stats_.drawn;
                 // The house that gave the most by adult complains.
                 const HouseDay* best = nullptr;
                 for (const HouseDay& x : houses) {
@@ -2137,7 +2147,9 @@ void ConflictSystem::inside_triggers(World& world) {
                 if (best != nullptr) {
                     Conflict c = inside(kCauseWork, best->house, d.house);
                     c.witnesses = true;
+                    const std::size_t before = conflicts_.size();
                     grievance(world, std::move(c), rng, 0);
+                    work_stats_.opened += conflicts_.size() > before ? 1 : 0;
                 }
             }
         }

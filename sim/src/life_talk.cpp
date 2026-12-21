@@ -568,7 +568,11 @@ void LifeSystem::collect_facts(World& world) {
                 switch (cause) {
                     case conflict_code::kCauseStrayCattle: t = "ganado_en_sembrado"; break;
                     case conflict_code::kCauseBorders: t = "lindes"; break;
-                    case conflict_code::kCauseWork: t = "turnos_zona"; break;
+                    case conflict_code::kCauseWork:
+                        // P1268: only the turns speak of turns; a debt (or a work) is told
+                        // by the generic news of the dispute (pleito_abierto) until its phrases exist.
+                        if (conflict_value::work_origin(conflict_value::grievance_site(e.value)) == conflict_value::kWorkTurns) t = "turnos_zona";
+                        break;
                     case conflict_code::kCauseInsults: t = "rina_fiesta"; break;
                     case conflict_code::kCauseInheritance: t = "herencia_reclamada"; break;
                     case conflict_code::kCauseTrespass: t = "lena_de_mas"; break;
