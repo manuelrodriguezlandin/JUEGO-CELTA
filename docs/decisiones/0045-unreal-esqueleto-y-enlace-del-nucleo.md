@@ -243,7 +243,7 @@ Está en `tareas-pc.md` §3.11.
   2. si no, por los caminos de `lugares_terreno.json`, pasando por la croa sin repetir el tramo común (`FLethesPlaces::Route`);
   3. si no, en recto.
   - Siempre pegada al relieve con un rayo por fotograma. Es mi propuesta de §13 (caminos propios) con la malla solo en la croa, como pidió Breogán.
-- **Cuándo llega** (P1270–P1272, P1036):
+- **Cuándo llega** (P1270–P1272, P1036; cambiado por P1319–P1320, «El ritmo del día» más abajo):
   - a paso normal (1,3 m/s), y a 1,3× si va tarde;
   - si aun así no llega en el primer tercio de la franja, acorta el tramo del medio **solo fuera de cámara** (`WasRecentlyRendered`);
   - a ×2, ×3 y «hasta el próximo aviso», quien va a más de 30 m aparece en su sitio. El fundido corto espera un material con transparencia de Xoán.
@@ -262,10 +262,34 @@ Está en `tareas-pc.md` §3.11.
   - tareas y franjas que existen;
   - objetos de `game/Fuentes/Objetos` cuando su manifiesto está.
   - El reparto es provisional de detalle, para Xoán, Roi e Iria.
-- **Velocidades** (`EGalSimSpeed`, `SetSpeedMode`, `TogglePause`; P191: 60, 15 y 3 s por día):
+- **Velocidades** (`EGalSimSpeed`, `SetSpeedMode`, `TogglePause`; P191: 60, 15 y 3 s por día; ×1 a 120 s desde P1318, más abajo):
   - ×1–×3 son el reloj de siempre, que pide días enteros al hilo;
   - «hasta el próximo aviso» lo hace **el hilo** (`RunUntilWarning`): avanza con «dia» y publica cada día. Para con lo que dice el texto, sin regla propia: un aviso del día (`TextGame::warnings`), la víspera de una asamblea, un robo por responder o un día que no avanza. Si no, para al cabo de 365 días.
   - Al empezar descarta los días que el reloj ya había pedido, para que el día de la parada sea el último. Después pone el reloj en pausa y lo anuncia (`OnStoppedAtWarning`).
   - Mientras corre, solo se mueve el sol (`GetDayFraction`, un día por segundo).
   - En Una vida no hace nada: el tiempo lo mueven sus órdenes.
 - **Sin compilar en Unreal (las tres partes):** comprobado contra la maqueta de la nube (clang, `-Wshadow-all`), con `validar_unreal.py` y con los scripts del editor y de PowerShell contra un Unreal falso y PowerShell 7. Las firmas dudosas llevan `// PC: comprobar firma`. Está en `tareas-pc.md` §3.21–§3.23.
+
+## El ritmo del día y los gestos por sitio (Antía, 22-12-2026; P1318–P1323, rama `claude/unreal-ritmo`)
+
+**El reloj (P1318).**
+- ×1 = **120 s por día**, con **15 s de noche** al final; ×2 = 15 s y ×3 = 3 s con las mismas proporciones (la noche de ×2 dura 1,9 s y la de ×3, 0,4 s).
+- La cuenta va en `GalSimClock.h` (plugin, C++ sin tipos del motor, para poder probarla fuera de Unreal): la noche es `NightSecondsAtNormal / SecondsPerDayBySpeed[0]` del día (como mucho la mitad) y las tres franjas se reparten el resto por `SlotMinutes` (los `minutos_mes` del mes). En enero, mañana y tarde de 38,2 s y velada de 28,6 s; en junio, 43,8 y 17,5 s.
+- `GetCurrentSlot` sigue con `galsim_fe_slot_at` sobre la parte de luz y da la velada de noche (la agenda no tiene noche). Lo nuevo: `IsNight`, `GetNightShare` (para el sol, cuando lo haya) y `GetPhaseWindow` (fase 0–3 y los segundos reales que lleva y le quedan a la velocidad de ahora; falso en pausa, «hasta el próximo aviso» y Una vida). El sonido lo usa para anticipar la lluvia (de la velada a la mañana hay que sumar la noche).
+- **De noche** todos van a su casa con el gesto `dormir`, salvo las actividades de `excepto` del caso `noche` de `gestos.json` (la vigía y la partida).
+
+**El viaje (P1319–P1320; en `ALethesPerson`).**
+- La escena escribe cada fotograma un `FLethesRhythm` común (segundos a la mitad de la fase, si va a ×2–×3, el encuadre de la cámara y a quién sigue); cada persona lleva su propio tiempo de viaje, que no corre en la pausa.
+- Objetivo de cada viaje: estar **un segundo antes de la mitad** de la franja. Si no llegaría a paso normal, va tarde: aprieta a 1,3× y, cuando ha visto salir (`OutingSeconds`, 15 s) o ya no queda tiempo, acorta el tramo del medio dejando la llegada (`ArrivalSeconds`, 10 s de camino; en las fases cortas, lo que quepa apretando, con un mínimo de 3 s, para no aparecer nunca en el sitio).
+- Cómo se acorta: **la persona seguida**, fundido a negro de la cámara (`StartCameraFade`, 0,5 s en total) y la deja a 30 m; si no, **a la vista a menos de 120 m, nunca** (anda y llega tarde: «tarde cerca»); si no, se busca dónde aterrizar a pasos de 5 m hacia atrás hasta un punto que no se vea de cerca; si ella o ese punto se ven (lejos), **fundido** de 0,3 s de ida y 0,3 de vuelta; si no, **corte seco**.
+- **«A la vista»** = el punto (con 1,5 m de margen para el cuerpo) dentro del encuadre de `PlayerCameraManager` (campo de visión y proporción del viewport) **o** `WasRecentlyRendered(0,2)`. El encuadre no ve los tapados por una cabaña: los cuenta como vistos (prudente). `WasRecentlyRendered` solo llega tarde y no vale para un punto donde aún no está.
+- Con la simulación de la regla en una dimensión (fuera de cámara, mitades de 7,5–21,9 s y caminos de 5 m a 1,2 km): todos llegan antes de la mitad y nadie pasa de 1,69 m/s. **La salida vista dura 8–11 s, no 15**: con la mitad de la franja a 19–22 s y 10 s de llegada no cabe más (dicho a Roi).
+- A ×2–×3, quien va a más de 30 m se pone en su sitio con fundido si se la ve y con corte si no (P1036); la seguida, con el fundido a negro. «Hasta el próximo aviso» los pone a todos.
+- **El fundido** usa el parámetro escalar **`LethesFundido`** del material de la gente (`SetScalarParameterValueOnMaterials`); el nombre es fijo y lo comprueba `validar_unreal.py` contra `tareas-pc.md` §3.23. Sin el parámetro (el maniquí de hoy) avisa una vez y el fundido lejano es un salto.
+- **Seguir a alguien** en la cámara (`FollowPerson`, G provisional y `-LethesSeguir=<id>`): la cámara la mantiene en el centro y se suelta al moverla. Es lo mínimo para P1320; la selección de U2 llamará a `FollowPerson`.
+
+**DU3 (P1321).** Contadores estáticos (`FLethesTripStats`) y una línea `Lethes DU3:` por minuto: (a) a ×1, en la mitad de cada franja, quién está en su sitio; (b) saltos secos vistos a menos de 120 m, donde sale o donde aterriza; (c) segundos de gente vista a más de 1,7 m/s y la máxima. También cortes, fundidos (y sin material), montajes y «tarde cerca». Las pasadas están en `tareas-pc.md` §3.22, punto 8.
+
+**Gestos (P1322–P1323; `gestos.json` versión 2).** Orden de `FLethesGestures::GestureOf`: en cama o de noche; `por_tarea`; `por_sitio` (el sitio de la franja de `zonas.json` o, si no, el lugar de `actividades.json`); `por_franja`; el de la actividad. Después, los casos `cuidar_sin_criatura` (sin nadie en `Minders` que la tenga por cuidadora en esa franja) y `comer` (el primer 10 % de la velada, en casa), y al final la edad: `edad_minima` y `menor` por gesto (segar 12, cortar leña y cavar 14; reconstrucción de Iria del 22-12). `validar_unreal.py` comprueba sitios y lugares, que la edad lleve su `menor` (otro gesto, sin edad propia) y los cuatro casos con sus campos.
+
+**Sin compilar en Unreal:** comprobado contra la maqueta (`antia_uemock6`, con `StartCameraFade`, `GetFOVAngle`, `GetViewportSize`, `FRotationMatrix` y lo del material añadidos), `validar_unreal.py` y la regla del viaje simulada aparte. No toca el núcleo.

@@ -1,15 +1,16 @@
 {
  "esquema": "gestos",
- "version": 1,
+ "version": 2,
  "que": "Tabla actividad → gesto de las personas en Unreal (U2–U3; demo-unreal.md §3 U2 criterio 3, §5.2). Cada actividad de data/actividades.json lleva su gesto; el de «trabajar» es el genérico y «estar» es el de pie. La capa de juego la lee al empezar (ALethesScene) y tools/validar_unreal.py comprueba que está completa.",
  "certeza": "reconstruccion",
  "fuentes": [
   "docs/diseno/demo-unreal.md §3 (U2, criterio 3) y §12.5 (Iria: gestos)",
   "docs/arte/biblia-visual.md 4.3",
   "data/actividades.json",
-  "data/construccion.json"
+  "data/construccion.json",
+  "docs/decisiones/provisionales.md P1322-P1323 (Roi) y respuesta de Iria del 22-12-2026 (edades mínimas)"
  ],
- "nota": "Provisional de detalle (Antía, 22-12-2026): el reparto de gestos lo revisan Xoán (animación) y Roi (lo que se lee en pantalla), e Iria el «cavar, no arar» (R9). «animacion» es el nombre del recurso en /Game/Castro/Gestos cuando exista (U2b: 6 propios y «trabajar»; U3a: los 12); mientras sea null, la persona hace el de «trabajar» y, si tampoco lo hay, el de estar del maniquí. «objeto» es una pieza de game/Fuentes/Objetos (Xoán) para la mano o el suelo.",
+ "nota": "Provisional de detalle (Antía, 22-12-2026): el reparto de gestos lo revisan Xoán (animación) y Roi (lo que se lee en pantalla), e Iria el «cavar, no arar» (R9). «animacion» es el nombre del recurso en /Game/Castro/Gestos cuando exista (U2b: 6 propios y «trabajar»; U3a: los 12); mientras sea null, la persona hace el de «trabajar» y, si tampoco lo hay, el de estar del maniquí. «objeto» es una pieza de game/Fuentes/Objetos (Xoán) para la mano o el suelo. Orden de la consulta (FLethesGestures::GestureOf): en cama o de noche → «casos»; por_tarea; por_sitio (el sitio de la franja, de data/zonas.json, o si no el lugar de data/actividades.json); por_franja; el gesto de la actividad. Después, los casos de «cuidar» sin criatura a su cargo y de «comer», y al final la edad: un gesto con «edad_minima» lo hace por debajo «menor» (P1323).",
  "gestos": [
   {
    "id": "estar",
@@ -49,7 +50,10 @@
    "animacion": null,
    "objeto": null,
    "hito": "U2b",
-   "nota": "Con laya o palo de cavar; nunca arar (R9 de Iria)."
+   "nota": "Con laya o palo de cavar; nunca arar (R9 de Iria).",
+   "edad_minima": 14,
+   "menor": "trabajar",
+   "nota_edad": "Reconstrucción (Iria, 22-12-2026): cavar fuerte y la cantería desde los 14; por debajo, trabajar."
   },
   {
    "id": "segar",
@@ -57,7 +61,10 @@
    "animacion": null,
    "objeto": "SM_Hoz",
    "hito": "U2b",
-   "nota": "Agachada, la hoz en la derecha y el manojo en la izquierda."
+   "nota": "Agachada, la hoz en la derecha y el manojo en la izquierda.",
+   "edad_minima": 12,
+   "menor": "trabajar",
+   "nota_edad": "Reconstrucción (Iria, 22-12-2026, sin dato castreño): la hoz desde los 12; por debajo, hacer gavillas o recoger."
   },
   {
    "id": "cortar_lena",
@@ -65,7 +72,10 @@
    "animacion": null,
    "objeto": "SM_Hacha",
    "hito": "U2b",
-   "nota": "Hacha de ojo a dos manos."
+   "nota": "Hacha de ojo a dos manos.",
+   "edad_minima": 14,
+   "menor": "trabajar",
+   "nota_edad": "Reconstrucción (Iria, 22-12-2026): el hacha desde los 14; por debajo, recoger y atar leña menuda."
   },
   {
    "id": "sentarse_fuego",
@@ -105,7 +115,7 @@
    "animacion": null,
    "objeto": null,
    "hito": "U3a",
-   "nota": "Con la criatura en brazos o de la mano."
+   "nota": "Con la criatura en brazos o de la mano; solo si cuida a alguien en esa franja (P1323)."
   },
   {
    "id": "comer",
@@ -113,7 +123,7 @@
    "animacion": null,
    "objeto": "SM_Cuenco",
    "hito": "U3a",
-   "nota": "Sentada, con el cuenco."
+   "nota": "Sentada, con el cuenco: el primer 10 % de la velada, quien está en casa (P1323)."
   },
   {
    "id": "dormir",
@@ -140,7 +150,11 @@
   },
   {
    "actividad": "segar_trillar",
-   "gesto": "segar"
+   "gesto": "segar",
+   "por_sitio": {
+    "croa": "trabajar"
+   },
+   "nota": "P1322: en el campo siega; en la croa (la era) trilla, con «trabajar» hasta su gesto propio después de U3a."
   },
   {
    "actividad": "pastorear",
@@ -153,11 +167,23 @@
   {
    "actividad": "hilar_tejer",
    "gesto": "trabajar",
-   "nota": "Hilar con huso o tejer en el telar (SM_Telar): gesto propio después de U3a."
+   "nota": "P1323: en la velada se hila sentada al fuego; de día, trabajar (gesto propio después de U3a).",
+   "por_franja": {
+    "velada": "sentarse_fuego"
+   }
   },
   {
    "actividad": "acarrear",
-   "gesto": "acarrear"
+   "gesto": "acarrear",
+   "por_sitio": {
+    "monte_del_castro": "cortar_lena",
+    "robledal_vaguada": "cortar_lena",
+    "robledal_valle": "cortar_lena",
+    "aliseda_del_rio": "cortar_lena",
+    "xabre_del_cerro": "cavar",
+    "pena_suelta": "cavar"
+   },
+   "nota": "P1322: con leña (monte, robledales, aliseda) corta leña; en el xabre y la peña cava; en el río y en casa acarrea (agua, haces)."
   },
   {
    "actividad": "recolectar",
@@ -166,14 +192,22 @@
   },
   {
    "actividad": "cazar_pescar",
-   "gesto": "trabajar"
+   "gesto": "trabajar",
+   "por_sitio": {
+    "monte_del_castro": "estar",
+    "brana_alta": "estar",
+    "collado": "estar",
+    "robledal_vaguada": "estar",
+    "robledal_valle": "estar"
+   },
+   "nota": "P1322: en el río trabaja (pesca); en el monte espera y acecha de pie."
   },
   {
    "actividad": "construir",
    "gesto": "trabajar",
    "por_tarea": {
     "replanteo": "trabajar",
-    "desbroce": "cortar_lena",
+    "desbroce": "segar",
     "agujeros_zanja": "cavar",
     "cortar_postes": "cortar_lena",
     "levantar_armazon": "poner_postes",
@@ -187,13 +221,14 @@
     "puerta": "trabajar",
     "abrigo_ramas": "cortar_lena",
     "abrigo_armar": "poner_postes",
-    "abrigo_cubrir": "acarrear"
+    "abrigo_cubrir": "trabajar"
    },
    "nota": "La foto del día da la obra de cada franja, no la tarea: por_tarea se usará cuando cruce la tarea (U3)."
   },
   {
    "actividad": "cuidar",
-   "gesto": "cuidar_nino"
+   "gesto": "cuidar_nino",
+   "nota": "P1323: cuidar a un niño solo si alguna criatura la tiene por cuidadora esa franja (Minders); si no, el caso «cuidar_sin_criatura»."
   },
   {
    "actividad": "reunirse",
@@ -224,7 +259,11 @@
   {
    "actividad": "quemar",
    "gesto": "trabajar",
-   "nota": "Cuidar la quema con ramas verdes: gesto propio después de U3a."
+   "nota": "P1322: por la mañana se siega la faja; por la tarde se cuida la quema (gesto propio después de U3a).",
+   "por_franja": {
+    "manana": "segar",
+    "tarde": "trabajar"
+   }
   }
  ],
  "casos": [
@@ -232,6 +271,29 @@
    "caso": "en_cama",
    "gesto": "dormir",
    "nota": "Quien está en cama (bloque 2) duerme o está tumbada, haga lo que haga su agenda."
+  },
+  {
+   "caso": "noche",
+   "gesto": "dormir",
+   "nota": "La noche del reloj (P1318): todos dentro, salvo la vigía y la partida (actividades «excepto»).",
+   "excepto": [
+    "vigilar_noche",
+    "perseguir"
+   ]
+  },
+  {
+   "caso": "cuidar_sin_criatura",
+   "actividad": "cuidar",
+   "gesto": "trabajar",
+   "nota": "P1323: sin criatura a su cargo esa franja, trabaja junto al hogar (cocinar, curar)."
+  },
+  {
+   "caso": "comer",
+   "gesto": "comer",
+   "franja": "velada",
+   "lugar": "casa",
+   "parte_inicial": 0.1,
+   "nota": "P1323: el primer 10 % de la velada, quien está en casa come sentada; después, lo de su actividad (al fuego)."
   }
  ]
 }

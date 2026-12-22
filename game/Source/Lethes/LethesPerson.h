@@ -4,9 +4,14 @@
 // - along the navigation mesh when the level has one that reaches both ends (the croa, ADR 0045);
 // - else along the paths of data/lugares_terreno.json, through the croa (FLethesPlaces::Route);
 // - else straight; always on the relief (a vertical trace each frame).
-// Far trips: at x1 she walks at a normal pace (1.3x when late) and, only out of the camera's sight, the middle
-// of the way is cut short to arrive in time (P1271, P1272); at x2-x3 and "until the next warning" whoever
-// goes far is put in her place at once (P1036; the short fade needs a dithered material, Xoan).
+// The clock and the walk go apart (P1319, like Manor Lords): she walks at a normal pace, 1.3x when late. Each
+// trip has its way out in view (up to OutingSeconds), the middle and the way in (the last ArrivalSeconds, along
+// the path, never appearing on the spot). If she would not be on her site by the middle of the slot the middle
+// is shortened: a dry cut out of the camera's view, a short fade (P1036) in view beyond NearCm; near the
+// camera never: she arrives late. The one followed by the camera is never cut in view: a montage cut instead
+// (a 0.5 s fade to black and the camera picks her up MontageKeepCm before her spot, P1320). At x2-x3 whoever
+// goes far is put in her place, with the fade if in view (P1036). "In view" is the camera's frustum (FLethesRhythm)
+// or a recent render of the mesh, whichever says yes (WasRecentlyRendered alone lags and misses the frustum).
 // No collision: the people never stop the camera's ground traces nor each other.
 #pragma once
 
@@ -19,6 +24,37 @@ class UAnimSequence;
 class USkeletalMesh;
 class USkeletalMeshComponent;
 class FLethesPlaces;
+
+// What the scene tells every person each frame (ALethesScene::Tick): the clock and the camera.
+struct FLethesRhythm
+{
+	bool bClock = false;          // the clock runs at x1-x3 (not paused, not "until the next warning")
+	bool bFast = false;           // x2 or x3
+	double SecondsToMid = 0.0;    // real seconds to the middle of the phase shown (negative once past it)
+	bool bCamera = false;
+	FVector CameraLocation = FVector::ZeroVector;
+	FVector CameraForward = FVector(1.0, 0.0, 0.0);
+	FVector CameraRight = FVector(0.0, 1.0, 0.0);
+	FVector CameraUp = FVector(0.0, 0.0, 1.0);
+	double TanHalfX = 1.0;        // tangent of half the horizontal and vertical field of view
+	double TanHalfY = 0.6;
+	int32 FollowedId = 0;         // the person the camera follows (0 nobody)
+};
+
+// DU3 (P1321): what the trips did, for the log of the PC session (ALethesScene writes it).
+struct FLethesTripStats
+{
+	int32 Checked = 0;            // DU3a: people looked at in the middle of a slot at x1 ...
+	int32 InPlace = 0;            // ... and those on their spot
+	int32 DryInView = 0;          // DU3b: dry jumps (no fade) seen within NearCm of the camera at x1
+	double FastSeconds = 0.0;     // DU3c: seconds of people seen moving faster than 1.7 m/s
+	double MaxCmPerSecond = 0.0;  // DU3c: the fastest seen
+	int32 Cuts = 0;               // dry cuts out of view
+	int32 Fades = 0;              // fades in view far away (P1036)
+	int32 FadesWithoutMaterial = 0; // of them, on a mesh without the fade parameter (a pop far away)
+	int32 Montages = 0;           // fades to black of the one followed (P1320)
+	int32 LateNear = 0;           // trips that went on late because the camera was near
+};
 
 // What the scene gives every person: the mannequin and its two animations (found once by name).
 struct FLethesBody
@@ -47,9 +83,12 @@ public:
 	void SetAge(int32 AgeYears);
 
 	// Where to be now. Area: the site or place of the destination ("regato", "croa"; "alto_do_castro"),
-	// for the route along the paths. ArriveBy: world real time by which she should be there. bJump: put
-	// her there at once (x2-x3 far away, until the next warning, or the first placement).
-	void GoTo(const FVector& Destination, FName Area, double ArriveBy, bool bJump, const FLethesPlaces& Places);
+	// for the route along the paths. bJump: put her there at once (the first placement, "until the next
+	// warning"); bFastFar: x2-x3 and far, put there with the fade if in view (P1036).
+	void GoTo(const FVector& Destination, FName Area, bool bJump, bool bFastFar, const FLethesPlaces& Places);
+
+	// On her spot (the route walked).
+	bool IsInPlace() const { return bHasDestination && RouteIndex >= Route.Num(); }
 
 	// The animation of her task once she is there (U2-U3, the gesture table); null: stand.
 	void SetGesture(UAnimSequence* Gesture);
@@ -59,12 +98,43 @@ public:
 
 	int32 GetPersonId() const { return PersonId; }
 
+	// Set by the scene each frame; read by every person.
+	static FLethesRhythm Rhythm;
+	static FLethesTripStats Stats;
+
+	// In the camera's view and how far from it (the frustum of Rhythm, with a margin for the body).
+	static bool InView(const FVector& Where, double& OutDistanceCm);
+
+	// The scalar parameter of the people's material that fades them, 1 seen and 0 gone (P1036; Xoan makes the
+	// dithered material, docs/tareas-pc.md 3.23). Fixed name: the material must use it.
+	static const FName FadeParameter;
+
 	// Normal pace (P1271) and the most she hurries (P1272).
 	UPROPERTY(EditAnywhere, Category = "Lethes|Walk")
 	float WalkCmPerSecond = 130.0f;
 
 	UPROPERTY(EditAnywhere, Category = "Lethes|Walk")
 	float HurryFactor = 1.3f;
+
+	// P1319: the way out seen (at most), the way in seen, and how near the camera nothing is shortened.
+	UPROPERTY(EditAnywhere, Category = "Lethes|Walk")
+	float OutingSeconds = 15.0f;
+
+	UPROPERTY(EditAnywhere, Category = "Lethes|Walk")
+	float ArrivalSeconds = 10.0f;
+
+	UPROPERTY(EditAnywhere, Category = "Lethes|Walk")
+	float NearCm = 12000.0f;
+
+	// The fade far away (each way) and the montage cut of the one followed (all of it), P1036 and P1320.
+	UPROPERTY(EditAnywhere, Category = "Lethes|Walk")
+	float FadeSeconds = 0.3f;
+
+	UPROPERTY(EditAnywhere, Category = "Lethes|Walk")
+	float MontageSeconds = 0.5f;
+
+	UPROPERTY(EditAnywhere, Category = "Lethes|Walk")
+	float MontageKeepCm = 3000.0f;
 
 	// How the trips went (for the log of the PC session).
 	static int32 RoutesByNavMesh;
@@ -77,7 +147,15 @@ private:
 	void PlaceOnGround(const FVector& Where);
 	void Play(UAnimSequence* Animation, float Rate);
 	double RouteLeftCm() const;
-	void CutShort(double KeepCm);
+	// The point of the route with KeepCm still left to walk (KeepCm >= what is left: where she is).
+	FVector PointLeaving(double KeepCm) const;
+	// Jumps along the route to where KeepCm are left; bFaded: under a fade or a fade to black (not DU3b).
+	void CutTo(double KeepCm, bool bFaded);
+	// Late for the middle of the slot: shorten the middle by the rules of P1319-P1320 (or walk on).
+	void Shorten(double KeepCm);
+	bool SeenNow(double& OutDistanceCm) const;
+	void SetFade(float Opacity);
+	void StopFades();
 
 	UPROPERTY(VisibleAnywhere, Category = "Lethes")
 	TObjectPtr<USceneComponent> SceneRoot;
@@ -108,8 +186,20 @@ private:
 	int32 RouteIndex = 0;
 	FVector Destination = FVector::ZeroVector;
 	FName CurrentArea;
-	double ArriveBySeconds = 0.0;
 	bool bHasDestination = false;
+
+	enum class EStage : uint8
+	{
+		Walk,
+		FadeOut,     // fading before the jump (P1036)
+		FadeIn,      // fading back after it
+		MontageOut,  // the screen going black before the jump of the one followed (P1320)
+	};
+	EStage Stage = EStage::Walk;
+	double StageSeconds = 0.0;
+	double PendingKeepCm = 0.0;
+	double TripSeconds = 0.0;    // walked of this trip (the clock's pause does not count)
+	bool bCountedLate = false;
 	float FacingYaw = 0.0f;
 	bool bPaused = false;
 };

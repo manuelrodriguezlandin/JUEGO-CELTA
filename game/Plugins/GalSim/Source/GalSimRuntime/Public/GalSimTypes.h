@@ -57,7 +57,7 @@ UENUM(BlueprintType)
 enum class EGalSimSpeed : uint8
 {
 	Paused = 0,
-	Normal = 1,      // x1: a day in SecondsPerDayBySpeed[0] (60 s)
+	Normal = 1,      // x1: a day in SecondsPerDayBySpeed[0] (120 s, P1318)
 	Fast = 2,        // x2: 15 s
 	Faster = 3,      // x3: 3 s
 	UntilWarning = 4 // day after day until a warning of the text; only the sun moves (P1036)

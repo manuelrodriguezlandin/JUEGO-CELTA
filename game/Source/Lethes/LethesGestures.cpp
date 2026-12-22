@@ -14,6 +14,18 @@ namespace LethesGestureRules
 	const FName Generic(TEXT("trabajar"));
 	const FName Stand(TEXT("estar"));
 
+	int32 SlotOf(const FString& Id)
+	{
+		for (int32 Slot = 0; Slot < 3; ++Slot)
+		{
+			if (Id == SlotIds[Slot])
+			{
+				return Slot;
+			}
+		}
+		return -1;
+	}
+
 	void ReadMap(const TSharedPtr<FJsonObject>& Record, const TCHAR* Field, TMap<FName, FName>& Out)
 	{
 		const TSharedPtr<FJsonObject>* Object = nullptr;
@@ -67,6 +79,15 @@ bool FLethesGestures::Load(const FString& Path)
 			FString Animation; // null in the file: stays empty
 			Record->TryGetStringField(TEXT("animacion"), Animation);
 			Animations.Add(FName(*Id), Animation);
+			int32 MinYears = 0;
+			FString Younger;
+			if (Record->TryGetNumberField(TEXT("edad_minima"), MinYears) && Record->TryGetStringField(TEXT("menor"), Younger))
+			{
+				FAge Age;
+				Age.MinYears = MinYears;
+				Age.Younger = FName(*Younger);
+				Ages.Add(FName(*Id), Age);
+			}
 		}
 	}
 	const TArray<TSharedPtr<FJsonValue>>* Activities = nullptr;
@@ -86,6 +107,7 @@ bool FLethesGestures::Load(const FString& Path)
 			Row.Gesture = FName(*Gesture);
 			LethesGestureRules::ReadMap(Record, TEXT("por_franja"), Row.BySlot);
 			LethesGestureRules::ReadMap(Record, TEXT("por_tarea"), Row.ByTask);
+			LethesGestureRules::ReadMap(Record, TEXT("por_sitio"), Row.BySite);
 			ByActivity.Add(FName(*Activity), Row);
 		}
 	}
@@ -97,42 +119,97 @@ bool FLethesGestures::Load(const FString& Path)
 			const TSharedPtr<FJsonObject> Record = Value.IsValid() ? Value->AsObject() : TSharedPtr<FJsonObject>();
 			FString Case;
 			FString Gesture;
-			if (Record.IsValid() && Record->TryGetStringField(TEXT("caso"), Case) && Record->TryGetStringField(TEXT("gesto"), Gesture) &&
-				Case == TEXT("en_cama"))
+			if (!Record.IsValid() || !Record->TryGetStringField(TEXT("caso"), Case) || !Record->TryGetStringField(TEXT("gesto"), Gesture))
+			{
+				continue;
+			}
+			if (Case == TEXT("en_cama"))
 			{
 				InBed = FName(*Gesture);
+			}
+			else if (Case == TEXT("noche"))
+			{
+				AtNight = FName(*Gesture);
+				const TArray<TSharedPtr<FJsonValue>>* Except = nullptr;
+				if (Record->TryGetArrayField(TEXT("excepto"), Except) && Except != nullptr)
+				{
+					for (const TSharedPtr<FJsonValue>& Activity : *Except)
+					{
+						FString Name;
+						if (Activity.IsValid() && Activity->TryGetString(Name))
+						{
+							AwakeAtNight.Add(FName(*Name));
+						}
+					}
+				}
+			}
+			else if (Case == TEXT("cuidar_sin_criatura"))
+			{
+				FString Activity;
+				Record->TryGetStringField(TEXT("actividad"), Activity);
+				CareActivity = FName(*Activity);
+				CareWithoutChild = FName(*Gesture);
+			}
+			else if (Case == TEXT("comer"))
+			{
+				FString Slot;
+				FString Place;
+				double Share = 0.0;
+				Record->TryGetStringField(TEXT("franja"), Slot);
+				Record->TryGetStringField(TEXT("lugar"), Place);
+				Record->TryGetNumberField(TEXT("parte_inicial"), Share);
+				Meal = FName(*Gesture);
+				MealSlot = LethesGestureRules::SlotOf(Slot);
+				MealPlace = FName(*Place);
+				MealShare = static_cast<float>(Share);
 			}
 		}
 	}
 	return ByActivity.Num() > 0;
 }
 
-FName FLethesGestures::GestureOf(FName Activity, int32 Slot, bool bInBed, FName Task) const
+bool FLethesGestures::AwakeAtNightFor(FName Activity) const
 {
-	if (bInBed && !InBed.IsNone())
+	return AwakeAtNight.Contains(Activity);
+}
+
+FName FLethesGestures::GestureOf(const FQuery& Query) const
+{
+	if (Query.bInBed && !InBed.IsNone())
 	{
 		return InBed;
 	}
-	const FRow* Row = ByActivity.Find(Activity);
-	if (Row == nullptr)
+	if (Query.bNight && !AtNight.IsNone() && !AwakeAtNight.Contains(Query.Activity))
 	{
-		return LethesGestureRules::Generic;
+		return AtNight;
 	}
-	if (!Task.IsNone())
+	FName Gesture = LethesGestureRules::Generic;
+	if (const FRow* Row = ByActivity.Find(Query.Activity))
 	{
-		if (const FName* ByTask = Row->ByTask.Find(Task))
+		Gesture = Row->Gesture;
+		const FName* ByTask = Query.Task.IsNone() ? nullptr : Row->ByTask.Find(Query.Task);
+		const FName* BySite = Query.Site.IsNone() ? nullptr : Row->BySite.Find(Query.Site);
+		BySite = BySite != nullptr || Query.Place.IsNone() ? BySite : Row->BySite.Find(Query.Place);
+		const FName* BySlot =
+			Query.Slot >= 0 && Query.Slot < 3 ? Row->BySlot.Find(FName(LethesGestureRules::SlotIds[Query.Slot])) : nullptr;
+		Gesture = ByTask != nullptr ? *ByTask : BySite != nullptr ? *BySite : BySlot != nullptr ? *BySlot : Gesture;
+	}
+	if (Query.Activity == CareActivity && !Query.bMinding && !CareWithoutChild.IsNone())
+	{
+		Gesture = CareWithoutChild;
+	}
+	if (!Meal.IsNone() && Query.Slot == MealSlot && Query.Place == MealPlace && Query.SlotShare < MealShare)
+	{
+		Gesture = Meal;
+	}
+	if (const FAge* Age = Ages.Find(Gesture))
+	{
+		if (Query.AgeYears < Age->MinYears && !Age->Younger.IsNone())
 		{
-			return *ByTask;
+			Gesture = Age->Younger;
 		}
 	}
-	if (Slot >= 0 && Slot < 3)
-	{
-		if (const FName* BySlot = Row->BySlot.Find(FName(LethesGestureRules::SlotIds[Slot])))
-		{
-			return *BySlot;
-		}
-	}
-	return Row->Gesture;
+	return Gesture;
 }
 
 FString FLethesGestures::AnimationOf(FName Gesture) const

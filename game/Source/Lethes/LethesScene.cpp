@@ -8,12 +8,16 @@
 #include "Engine/GameInstance.h"
 #include "Engine/SkeletalMesh.h"
 #include "Engine/World.h"
+#include "Camera/PlayerCameraManager.h"
+#include "GameFramework/PlayerController.h"
 #include "EngineUtils.h"
 #include "Modules/ModuleManager.h"
 
+#include "GalSimClock.h"
 #include "GalSimSubsystem.h"
 #include "GalSimTestActor.h"
 #include "LethesAnimal.h"
+#include "LethesCameraPawn.h"
 #include "LethesGestures.h"
 #include "LethesHut.h"
 #include "LethesPerson.h"
@@ -105,6 +109,8 @@ UGalSimSubsystem* ALethesScene::GetSim() const
 void ALethesScene::BeginPlay()
 {
 	Super::BeginPlay();
+	ALethesPerson::Rhythm = FLethesRhythm();
+	ALethesPerson::Stats = FLethesTripStats();
 	// The cylinders and boxes of the first scene give way to the real pieces; the test actor keeps its
 	// line of text, the sound beds and the founding.
 	for (TActorIterator<AGalSimTestActor> It(GetWorld()); It; ++It)
@@ -125,11 +131,25 @@ void ALethesScene::BeginPlay()
 	}
 }
 
-UAnimSequence* ALethesScene::GestureAnimation(const FGalSimPerson& Person, int32 Slot)
+UAnimSequence* ALethesScene::GestureAnimation(const FGalSimPerson& Person, int32 Slot, bool bNight, float SlotShare,
+	bool bMinding, const FGalSimSnapshot& Snapshot)
 {
 	const FGalSimSlot* Now = Person.Slots.IsValidIndex(Slot) ? &Person.Slots[Slot] : nullptr;
 	const FLethesGestures& Gestures = FLethesGestures::Get();
-	const FName Gesture = Gestures.GestureOf(Now != nullptr ? Now->ActivityLabel : NAME_None, Slot, Person.bInBed);
+	FLethesGestures::FQuery Query;
+	Query.Activity = Now != nullptr ? Now->ActivityLabel : NAME_None;
+	Query.Slot = Slot;
+	Query.bInBed = Person.bInBed;
+	Query.bNight = bNight;
+	Query.Place = Now != nullptr ? Now->PlaceLabel : NAME_None;
+	if (Person.Sites.IsValidIndex(Slot) && Snapshot.SiteLabels.IsValidIndex(Person.Sites[Slot]))
+	{
+		Query.Site = Snapshot.SiteLabels[Person.Sites[Slot]];
+	}
+	Query.AgeYears = Person.AgeYears;
+	Query.bMinding = bMinding;
+	Query.SlotShare = SlotShare;
+	const FName Gesture = Gestures.GestureOf(Query);
 	if (const TObjectPtr<UAnimSequence>* Cached = GestureAnims.Find(Gesture))
 	{
 		return Cached->Get();
@@ -223,16 +243,64 @@ bool ALethesScene::FastForward() const
 	return Sim != nullptr && Sim->GetSpeedMode() >= EGalSimSpeed::Fast;
 }
 
-double ALethesScene::SlotRealSeconds(const FGalSimSnapshot& Snapshot, int32 Slot) const
+void ALethesScene::UpdateRhythm(UGalSimSubsystem& Sim, int32& OutPhase, float& OutShare)
 {
-	const UGalSimSubsystem* Sim = GetSim();
-	if (Sim == nullptr || Sim->Speed <= 0.0f)
+	FLethesRhythm& Rhythm = ALethesPerson::Rhythm;
+	double SecondsIn = 0.0;
+	double SecondsLeft = 0.0;
+	int32 Phase = 0;
+	Rhythm.bClock = Sim.GetPhaseWindow(Phase, SecondsIn, SecondsLeft);
+	Rhythm.bFast = Sim.GetSpeedMode() == EGalSimSpeed::Fast || Sim.GetSpeedMode() == EGalSimSpeed::Faster;
+	Rhythm.SecondsToMid = (SecondsLeft - SecondsIn) * 0.5;
+	OutPhase = Sim.IsNight() ? GalSimClock::Night : Sim.GetCurrentSlot();
+	OutShare = Rhythm.bClock && SecondsIn + SecondsLeft > 0.0 ? static_cast<float>(SecondsIn / (SecondsIn + SecondsLeft)) : 0.5f;
+
+	// The camera: its frustum, from the player's camera manager (P1319: not only WasRecentlyRendered).
+	Rhythm.bCamera = false;
+	Rhythm.FollowedId = 0;
+	APlayerController* Player = GetWorld()->GetFirstPlayerController();
+	if (Player != nullptr && Player->PlayerCameraManager != nullptr)
 	{
-		return 10.0;
+		const APlayerCameraManager* Camera = Player->PlayerCameraManager;
+		int32 Width = 0;
+		int32 Height = 0;
+		Player->GetViewportSize(Width, Height);
+		const FRotator Rotation = Camera->GetCameraRotation();
+		const FRotationMatrix Axes(Rotation);
+		Rhythm.CameraLocation = Camera->GetCameraLocation();
+		Rhythm.CameraForward = Axes.GetScaledAxis(EAxis::X);
+		Rhythm.CameraRight = Axes.GetScaledAxis(EAxis::Y);
+		Rhythm.CameraUp = Axes.GetScaledAxis(EAxis::Z);
+		Rhythm.TanHalfX = FMath::Tan(FMath::DegreesToRadians(static_cast<double>(Camera->GetFOVAngle()) * 0.5));
+		Rhythm.TanHalfY = Width > 0 ? Rhythm.TanHalfX * Height / Width : Rhythm.TanHalfX * 9.0 / 16.0;
+		Rhythm.bCamera = true;
+		if (const ALethesCameraPawn* Pawn = Cast<ALethesCameraPawn>(Player->GetPawn()))
+		{
+			Rhythm.FollowedId = Pawn->GetFollowedPersonId();
+		}
 	}
-	const int32 Total = Snapshot.SlotMinutes[0] + Snapshot.SlotMinutes[1] + Snapshot.SlotMinutes[2];
-	const double Share = Total > 0 && Slot >= 0 && Slot < 3 ? static_cast<double>(Snapshot.SlotMinutes[Slot]) / Total : 1.0 / 3.0;
-	return Share * Sim->SecondsPerDay / Sim->Speed;
+
+	// DU3a (P1321): at x1, in the middle of each slot, who is on her spot.
+	if (Phase != MidPhase || !Rhythm.bClock)
+	{
+		MidPhase = Rhythm.bClock ? Phase : -1;
+		bMidCounted = !Rhythm.bClock || Rhythm.SecondsToMid <= 0.0; // joined past the middle: not this one
+	}
+	if (!bMidCounted && Rhythm.SecondsToMid <= 0.0)
+	{
+		bMidCounted = true;
+		if (Phase < GalSimClock::Night && Sim.GetSpeedMode() == EGalSimSpeed::Normal)
+		{
+			for (const TPair<int32, TObjectPtr<ALethesPerson>>& Pair : People)
+			{
+				if (const ALethesPerson* Actor = Pair.Value.Get())
+				{
+					++ALethesPerson::Stats.Checked;
+					ALethesPerson::Stats.InPlace += Actor->IsInPlace() ? 1 : 0;
+				}
+			}
+		}
+	}
 }
 
 void ALethesScene::Tick(float DeltaSeconds)
@@ -246,21 +314,29 @@ void ALethesScene::Tick(float DeltaSeconds)
 	}
 	const FLethesPlaces& Places = FLethesPlaces::Get(Sim->GetDataDirectory());
 	const int32 Slot = Sim->GetCurrentSlot();
+	int32 Phase = 0;
+	float SlotShare = 0.5f;
+	UpdateRhythm(*Sim, Phase, SlotShare);
+	const bool bNight = Phase == GalSimClock::Night;
 	const bool bNewSnapshot = Snapshot != Shown;
 	const bool bNewDay = Snapshot->Date.DaysElapsed != ShownDay;
-	const bool bNewSlot = Slot != ShownSlot;
+	const bool bNewPhase = Phase != ShownPhase;
+	// The meal at the start of the evening (P1323) changes the gestures within the slot.
+	const bool bMeal = Phase == 2 && SlotShare < 0.1f;
+	const bool bMealChanged = bMeal != bShownMeal;
 	Shown = Snapshot;
 	ShownDay = Snapshot->Date.DaysElapsed;
-	ShownSlot = Slot;
+	ShownPhase = Phase;
+	bShownMeal = bMeal;
 	if (bNewSnapshot && bShowHuts)
 	{
 		SyncHuts(*Snapshot, Places);
 	}
-	if ((bNewSnapshot || bNewSlot) && bShowPeople && !bMannequinMissing)
+	if ((bNewSnapshot || bNewPhase || bMealChanged) && bShowPeople && !bMannequinMissing)
 	{
-		SyncPeople(*Snapshot, Slot, bNewDay, Places);
+		SyncPeople(*Snapshot, Slot, bNight, SlotShare, bNewDay, Places);
 	}
-	if ((bNewSnapshot || bNewSlot) && bShowHerds)
+	if ((bNewSnapshot || bNewPhase) && bShowHerds)
 	{
 		SyncHerds(*Snapshot, Slot, Places);
 	}
@@ -280,6 +356,13 @@ void ALethesScene::Tick(float DeltaSeconds)
 		UE_LOG(LogTemp, Log, TEXT("Lethes: %d personas, %d animales, %d cabanas; caminos por NavMesh %d, por los caminos %d, rectos %d; saltos %d"),
 			People.Num(), Animals.Num(), Huts.Num(), ALethesPerson::RoutesByNavMesh, ALethesPerson::RoutesByPaths,
 			ALethesPerson::RoutesStraight, ALethesPerson::Jumps);
+		const FLethesTripStats& Stats = ALethesPerson::Stats;
+		UE_LOG(LogTemp, Log,
+			TEXT("Lethes DU3: a %d de %d en su sitio a mitad de franja (%.1f %%, >= 95); b %d apariciones secas a la vista a < 120 m (0); "
+			     "c %.1f s por encima de 1,7 m/s, maxima %.2f m/s; cortes %d, fundidos %d (%d sin material), montajes %d, tarde cerca %d"),
+			Stats.InPlace, Stats.Checked, Stats.Checked > 0 ? 100.0 * Stats.InPlace / Stats.Checked : 100.0, Stats.DryInView,
+			Stats.FastSeconds, Stats.MaxCmPerSecond / 100.0, Stats.Cuts, Stats.Fades, Stats.FadesWithoutMaterial, Stats.Montages,
+			Stats.LateNear);
 	}
 }
 
@@ -346,7 +429,7 @@ FVector ALethesScene::HomeOf(int32 Work, const FGalSimSnapshot& Snapshot, FVecto
 	return FVector(OutCentre.X, OutCentre.Y, 24260.0);
 }
 
-FVector ALethesScene::TargetOf(const FGalSimPerson& Person, int32 Slot, const FGalSimSnapshot& Snapshot,
+FVector ALethesScene::TargetOf(const FGalSimPerson& Person, int32 Slot, bool bHome, const FGalSimSnapshot& Snapshot,
 	const FLethesPlaces& Places, FName& OutArea) const
 {
 	using namespace LethesSceneRules;
@@ -354,7 +437,7 @@ FVector ALethesScene::TargetOf(const FGalSimPerson& Person, int32 Slot, const FG
 	OutArea = Croa;
 
 	// Building: round the hut, outside its wall.
-	if (Now != nullptr && Now->Work != 0)
+	if (!bHome && Now != nullptr && Now->Work != 0)
 	{
 		FVector2D Centre;
 		float Diameter = 0.0f;
@@ -363,7 +446,7 @@ FVector ALethesScene::TargetOf(const FGalSimPerson& Person, int32 Slot, const FG
 			Diameter * 0.5 + 80.0, Diameter * 0.5 + 220.0);
 	}
 	// At home: inside the dwelling where her house sleeps, or back in Alto do Castro.
-	if (Now == nullptr || Now->PlaceLabel == Home)
+	if (bHome || Now == nullptr || Now->PlaceLabel == Home)
 	{
 		if (Person.SleepsInWork != 0)
 		{
@@ -409,12 +492,23 @@ FVector ALethesScene::TargetOf(const FGalSimPerson& Person, int32 Slot, const FG
 	return FVector(0.0, 0.0, 24260.0);
 }
 
-void ALethesScene::SyncPeople(const FGalSimSnapshot& Snapshot, int32 Slot, bool bNewDay, const FLethesPlaces& Places)
+void ALethesScene::SyncPeople(const FGalSimSnapshot& Snapshot, int32 Slot, bool bNight, float SlotShare, bool bNewDay,
+	const FLethesPlaces& Places)
 {
-	const double Now = GetWorld()->GetRealTimeSeconds();
-	// Arrive in the first third of the slot at the latest (at least 4 s to walk what is in view).
-	const double ArriveBy = Now + FMath::Max(4.0, SlotRealSeconds(Snapshot, Slot) / 3.0);
-	const bool bJumpAll = FastForward();
+	const bool bFast = FastForward();
+	// "Until the next warning": only the sun moves (P1036); everyone is put in her place.
+	const UGalSimSubsystem* Sim = GetSim();
+	const bool bJumpAll = Sim != nullptr && Sim->GetSpeedMode() == EGalSimSpeed::UntilWarning;
+	const FLethesGestures& Gestures = FLethesGestures::Get();
+	// Who minds a small child this slot (P1323: the gesture of caring needs a child).
+	TSet<int32> Minding;
+	for (const FGalSimPerson& Person : Snapshot.People)
+	{
+		if (Person.Minders.IsValidIndex(Slot) && Person.Minders[Slot] != 0)
+		{
+			Minding.Add(Person.Minders[Slot]);
+		}
+	}
 	TSet<int32> Seen;
 	for (const FGalSimPerson& Person : Snapshot.People)
 	{
@@ -448,12 +542,15 @@ void ALethesScene::SyncPeople(const FGalSimSnapshot& Snapshot, int32 Slot, bool 
 		{
 			Actor->SetAge(Person.AgeYears);
 		}
+		// At night everyone goes in, but the watch and the chase (P1318).
+		const FGalSimSlot* Evening = Person.Slots.IsValidIndex(Slot) ? &Person.Slots[Slot] : nullptr;
+		const bool bHome = bNight && !(Evening != nullptr && Gestures.AwakeAtNightFor(Evening->ActivityLabel));
 		FName Area;
-		const FVector Target = TargetOf(Person, Slot, Snapshot, Places, Area);
+		const FVector Target = TargetOf(Person, Slot, bHome, Snapshot, Places, Area);
 		// x2-x3: whoever goes far is put in her place (P1036); near, she walks.
 		const bool bFar = FVector::Dist2D(Actor->GetActorLocation(), Target) > 3000.0;
-		Actor->GoTo(Target, Area, ArriveBy, bJumpAll && bFar, Places);
-		Actor->SetGesture(GestureAnimation(Person, Slot));
+		Actor->GoTo(Target, Area, bJumpAll, bFast && bFar, Places);
+		Actor->SetGesture(GestureAnimation(Person, Slot, bNight, SlotShare, Minding.Contains(Person.Id), Snapshot));
 	}
 	// The dead and those who left go (the core keeps them; the scene draws the living of the castro).
 	TArray<int32> Gone;

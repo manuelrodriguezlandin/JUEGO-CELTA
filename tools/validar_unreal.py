@@ -25,7 +25,11 @@ What the cloud can check before the first build on the PC:
   not in this branch);
 - game/Datos/gestos.json (U2-U3): every activity of data/actividades.json has its gesture, every gesture
   named is defined, "estar", "trabajar" and the twelve of U3a are there, the tasks and slots of the
-  overrides exist, and the objects are pieces of game/Fuentes/Objetos (when its manifest is here).
+  overrides exist (P1322: "por_sitio" by site of data/zonas.json or place), the minimum ages carry the
+  gesture done below them (P1323), the cases are the four LethesGestures.cpp reads, and the objects are
+  pieces of game/Fuentes/Objetos (when its manifest is here);
+- the fade of the people (P1036, P1319): the fixed name of the material parameter in LethesPerson.cpp is
+  the one docs/tareas-pc.md asks Xoan for.
 
 Standard library only. Exit code 0 if everything is right; each problem is printed.
 """
@@ -311,8 +315,28 @@ def check_gestures() -> None:
         thing = gesture.get("objeto")
         if thing and pieces is not None and thing not in pieces:
             problem(f"{where}: el gesto {gesture.get('id')} lleva {thing}, que no es una pieza de los objetos")
+    # P1322: «por_sitio» by site of data/zonas.json or place of data/actividades.json (FLethesGestures::GestureOf).
+    sites = {r["id"] for r in load_json(ROOT / "data" / "zonas.json").get("registros", []) if r.get("tipo") == "sitio"}
+    places = {r["id"] for r in agenda if r.get("tipo") == "lugar"}
+    # P1323: a minimum age by gesture, and what is done below it (Iria, 22-12-2026).
+    for gesture in table.get("gestos", []):
+        has_age, has_younger = "edad_minima" in gesture, "menor" in gesture
+        if has_age != has_younger:
+            problem(f"{where}: el gesto {gesture.get('id')} lleva edad_minima sin menor o al revés")
+        if has_age and has_younger:
+            age = gesture["edad_minima"]
+            if not isinstance(age, int) or isinstance(age, bool) or not 1 <= age <= 18:
+                problem(f"{where}: el gesto {gesture.get('id')}: edad_minima {age!r} no es un entero de 1 a 18")
+            if gesture["menor"] not in defined or gesture["menor"] == gesture.get("id"):
+                problem(f"{where}: el gesto {gesture.get('id')}: menor {gesture['menor']!r} no es otro gesto de «gestos»")
+            elif "edad_minima" in next(g for g in table["gestos"] if g.get("id") == gesture["menor"]):
+                problem(f"{where}: el gesto {gesture.get('id')}: su menor {gesture['menor']} también tiene edad mínima")
     for row in table.get("actividades", []):
         names = [row.get("gesto")] + list(row.get("por_tarea", {}).values()) + list(row.get("por_franja", {}).values())
+        names += list(row.get("por_sitio", {}).values())
+        for key in row.get("por_sitio", {}):
+            if key not in sites and key not in places:
+                problem(f"{where}: {row.get('actividad')}: {key} no es un sitio de data/zonas.json ni un lugar de data/actividades.json")
         for name in names:
             if name not in defined:
                 problem(f"{where}: {row.get('actividad')} usa el gesto {name}, que no está en «gestos»")
@@ -322,9 +346,48 @@ def check_gestures() -> None:
         for slot in row.get("por_franja", {}):
             if slot not in slots:
                 problem(f"{where}: {row.get('actividad')}: {slot} no es una franja de data/actividades.json")
+    # The cases FLethesGestures reads (LethesGestures.cpp), each once and with its fields.
+    known = {"en_cama": (), "noche": ("excepto",), "cuidar_sin_criatura": ("actividad",),
+             "comer": ("franja", "lugar", "parte_inicial")}
+    cases = [case.get("caso") for case in table.get("casos", [])]
+    for name in known:
+        if cases.count(name) != 1:
+            problem(f"{where}: el caso {name} aparece {cases.count(name)} veces (LethesGestures.cpp lo lee)")
     for case in table.get("casos", []):
+        name = case.get("caso")
         if case.get("gesto") not in defined:
-            problem(f"{where}: el caso {case.get('caso')} usa el gesto {case.get('gesto')}, que no está en «gestos»")
+            problem(f"{where}: el caso {name} usa el gesto {case.get('gesto')}, que no está en «gestos»")
+        if name not in known:
+            problem(f"{where}: el caso {name} no lo lee LethesGestures.cpp")
+            continue
+        for field in known[name]:
+            if field not in case:
+                problem(f"{where}: al caso {name} le falta {field}")
+        for activity in case.get("excepto", []) + ([case["actividad"]] if "actividad" in case else []):
+            if activity not in activities:
+                problem(f"{where}: el caso {name}: {activity} no es una actividad de data/actividades.json")
+        if "franja" in case and case["franja"] not in slots:
+            problem(f"{where}: el caso {name}: {case['franja']} no es una franja de data/actividades.json")
+        if "lugar" in case and case["lugar"] not in places:
+            problem(f"{where}: el caso {name}: {case['lugar']} no es un lugar de data/actividades.json")
+        share = case.get("parte_inicial", 0.5)
+        if not isinstance(share, (int, float)) or isinstance(share, bool) or not 0 < share < 1:
+            problem(f"{where}: el caso {name}: parte_inicial {share!r} no está entre 0 y 1")
+
+
+FADE = re.compile(r'const FName ALethesPerson::FadeParameter\(TEXT\("(\w+)"\)\);')
+
+
+def check_fade() -> None:
+    """The material parameter of the people's fade has one fixed name, written in the PC tasks for Xoan."""
+    source = (GAME / "Source" / "Lethes" / "LethesPerson.cpp").read_text(encoding="utf-8")
+    found = FADE.search(source)
+    if found is None:
+        problem("LethesPerson.cpp: no define FadeParameter con un nombre fijo (P1036)")
+        return
+    tasks = (ROOT / "docs" / "tareas-pc.md").read_text(encoding="utf-8")
+    if f"`{found.group(1)}`" not in tasks:
+        problem(f"docs/tareas-pc.md: no pide a Xoán el parámetro `{found.group(1)}` del fundido de la gente (P1036)")
 
 
 def check_maps() -> None:
@@ -467,6 +530,7 @@ def main() -> int:
     check_huts()
     check_animals()
     check_gestures()
+    check_fade()
 
     if problems:
         for text in problems:

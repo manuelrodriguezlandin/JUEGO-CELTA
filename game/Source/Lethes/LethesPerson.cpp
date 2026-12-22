@@ -6,6 +6,9 @@
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
 #include "Engine/World.h"
+#include "Camera/PlayerCameraManager.h"
+#include "GameFramework/PlayerController.h"
+#include "Materials/MaterialInterface.h"
 #include "NavigationPath.h"
 #include "NavigationSystem.h"
 
@@ -16,6 +19,43 @@ int32 ALethesPerson::RoutesByNavMesh = 0;
 int32 ALethesPerson::RoutesByPaths = 0;
 int32 ALethesPerson::RoutesStraight = 0;
 int32 ALethesPerson::Jumps = 0;
+FLethesRhythm ALethesPerson::Rhythm;
+FLethesTripStats ALethesPerson::Stats;
+const FName ALethesPerson::FadeParameter(TEXT("LethesFundido"));
+
+namespace LethesWalkRules
+{
+	// DU3c: the fastest anyone may be seen walking (1.3 m/s x 1.3, P1321), and a centimetre of rounding.
+	constexpr double MaxSeenCmPerSecond = 170.0;
+	// The body counts as seen while any part of it is inside the frame.
+	constexpr double BodyRadiusCm = 150.0;
+	// How finely the landing of a shortened trip is looked for along the route.
+	constexpr double LandingStepCm = 500.0;
+	// A shortened trip ends this long before the middle of the slot.
+	constexpr double MarginSeconds = 1.0;
+	// Even past the middle she still comes walking in for this long (never appearing on her spot).
+	constexpr double MinArrivalSeconds = 3.0;
+}
+
+bool ALethesPerson::InView(const FVector& Where, double& OutDistanceCm)
+{
+	OutDistanceCm = Rhythm.bCamera ? FVector::Dist(Where, Rhythm.CameraLocation) : 1.0e9;
+	if (!Rhythm.bCamera)
+	{
+		return false;
+	}
+	// The middle of the body, against the frustum with the body's margin.
+	const FVector To = Where + FVector(0.0, 0.0, 80.0) - Rhythm.CameraLocation;
+	const double Ahead = FVector::DotProduct(To, Rhythm.CameraForward);
+	if (Ahead <= -LethesWalkRules::BodyRadiusCm)
+	{
+		return false;
+	}
+	const double Side = FMath::Abs(FVector::DotProduct(To, Rhythm.CameraRight)) - LethesWalkRules::BodyRadiusCm;
+	const double Up = FMath::Abs(FVector::DotProduct(To, Rhythm.CameraUp)) - LethesWalkRules::BodyRadiusCm;
+	const double Depth = FMath::Max(Ahead, 1.0);
+	return Side <= Depth * Rhythm.TanHalfX && Up <= Depth * Rhythm.TanHalfY;
+}
 
 ALethesPerson::ALethesPerson()
 {
@@ -85,9 +125,8 @@ void ALethesPerson::PlaceOnGround(const FVector& Where)
 	SetActorLocation(FVector(Where.X, Where.Y, Z));
 }
 
-void ALethesPerson::GoTo(const FVector& InDestination, FName Area, double ArriveBy, bool bJump, const FLethesPlaces& Places)
+void ALethesPerson::GoTo(const FVector& InDestination, FName Area, bool bJump, bool bFastFar, const FLethesPlaces& Places)
 {
-	ArriveBySeconds = ArriveBy;
 	if (bHasDestination && FVector::Dist2D(InDestination, Destination) < 50.0)
 	{
 		CurrentArea = Area;
@@ -96,6 +135,9 @@ void ALethesPerson::GoTo(const FVector& InDestination, FName Area, double Arrive
 	const FName FromArea = CurrentArea;
 	Destination = InDestination;
 	CurrentArea = Area;
+	StopFades();
+	TripSeconds = 0.0;
+	bCountedLate = false;
 	if (!bHasDestination || bJump)
 	{
 		Jumps += bHasDestination ? 1 : 0; // the first placement is not a jump
@@ -106,6 +148,29 @@ void ALethesPerson::GoTo(const FVector& InDestination, FName Area, double Arrive
 		return;
 	}
 	PlanRoute(GetActorLocation(), Destination, FromArea, Area, Places);
+	if (bFastFar)
+	{
+		// x2-x3 (P1036): in her place at once, with the fade if anyone can see it; the one followed, by a
+		// montage cut (P1320).
+		if (Rhythm.FollowedId == PersonId)
+		{
+			Shorten(0.0);
+			return;
+		}
+		double Distance = 0.0;
+		const bool bSeen = SeenNow(Distance) || InView(Destination, Distance);
+		if (bSeen)
+		{
+			Stage = EStage::FadeOut;
+			StageSeconds = 0.0;
+			PendingKeepCm = 0.0;
+			++Stats.Fades;
+		}
+		else
+		{
+			CutTo(0.0, false);
+		}
+	}
 }
 
 void ALethesPerson::PlanRoute(const FVector& From, const FVector& To, FName FromArea, FName ToArea, const FLethesPlaces& Places)
@@ -152,11 +217,32 @@ double ALethesPerson::RouteLeftCm() const
 	return Left;
 }
 
-void ALethesPerson::CutShort(double KeepCm)
+FVector ALethesPerson::PointLeaving(double KeepCm) const
 {
-	// Out of sight: jump along the route to where only KeepCm are left (P1272, never in view).
 	double Left = RouteLeftCm();
 	FVector At = GetActorLocation();
+	for (int32 Index = RouteIndex; Index < Route.Num() && Left > KeepCm; ++Index)
+	{
+		const FVector Next(Route[Index].X, Route[Index].Y, At.Z);
+		const double Leg = FVector::Dist2D(At, Next);
+		if (Left - Leg >= KeepCm)
+		{
+			Left -= Leg;
+			At = Route[Index];
+			continue;
+		}
+		const double Share = Leg > 0.0 ? (Left - KeepCm) / Leg : 1.0;
+		return FMath::Lerp(At, Route[Index], Share);
+	}
+	return At;
+}
+
+void ALethesPerson::CutTo(double KeepCm, bool bFaded)
+{
+	// Jump along the route to where only KeepCm are left.
+	const FVector From = GetActorLocation();
+	double Left = RouteLeftCm();
+	FVector At = From;
 	while (RouteIndex < Route.Num() && Left > KeepCm)
 	{
 		const double Leg = FVector::Dist2D(At, Route[RouteIndex]);
@@ -171,8 +257,127 @@ void ALethesPerson::CutShort(double KeepCm)
 		At = FMath::Lerp(At, Route[RouteIndex], Share);
 		Left = KeepCm;
 	}
+	if (!bFaded && Rhythm.bClock && !Rhythm.bFast)
+	{
+		// DU3b: a dry jump seen near the camera, where it left or where it landed.
+		double Before = 0.0;
+		double After = 0.0;
+		const bool bSeenBefore = InView(From, Before) && Before <= NearCm;
+		const bool bSeenAfter = InView(At, After) && After <= NearCm;
+		Stats.DryInView += bSeenBefore || bSeenAfter ? 1 : 0;
+	}
 	PlaceOnGround(At);
 	++Jumps;
+}
+
+bool ALethesPerson::SeenNow(double& OutDistanceCm) const
+{
+	const bool bFrame = InView(GetActorLocation(), OutDistanceCm);
+	// PC: comprobar firma (UPrimitiveComponent::WasRecentlyRendered(float Tolerance)).
+	return bFrame || Mesh->WasRecentlyRendered(0.2f);
+}
+
+void ALethesPerson::Shorten(double KeepCm)
+{
+	const double Left = RouteLeftCm();
+	if (Rhythm.FollowedId == PersonId)
+	{
+		// P1320: never cut in view; a fade to black and the camera picks her up arriving.
+		const double Keep = FMath::Max(KeepCm, static_cast<double>(MontageKeepCm));
+		if (Left > Keep + 100.0)
+		{
+			APlayerController* Player = GetWorld() != nullptr ? GetWorld()->GetFirstPlayerController() : nullptr;
+			if (Player != nullptr && Player->PlayerCameraManager != nullptr)
+			{
+				// PC: comprobar firma (APlayerCameraManager::StartCameraFade(From, To, Duration, Color, bAudio, bHold)).
+				Player->PlayerCameraManager->StartCameraFade(0.0f, 1.0f, MontageSeconds * 0.5f, FLinearColor::Black, false, true);
+			}
+			Stage = EStage::MontageOut;
+			StageSeconds = 0.0;
+			PendingKeepCm = Keep;
+		}
+		return;
+	}
+	double Distance = 0.0;
+	const bool bSeen = SeenNow(Distance);
+	if (bSeen && Distance <= NearCm)
+	{
+		// Near the camera never: she goes on, late (P1319).
+		Stats.LateNear += bCountedLate ? 0 : 1;
+		bCountedLate = true;
+		return;
+	}
+	// Where she lands must not be seen near the camera either: keep more of the way until it is not.
+	for (double Keep = KeepCm; Keep < Left - 100.0; Keep += LethesWalkRules::LandingStepCm)
+	{
+		double LandingDistance = 0.0;
+		const bool bLandingSeen = InView(PointLeaving(Keep), LandingDistance);
+		if (bLandingSeen && LandingDistance <= NearCm)
+		{
+			continue;
+		}
+		if (bSeen || bLandingSeen)
+		{
+			// In view but far: the short fade (P1036).
+			Stage = EStage::FadeOut;
+			StageSeconds = 0.0;
+			PendingKeepCm = Keep;
+			++Stats.Fades;
+		}
+		else
+		{
+			CutTo(Keep, false);
+			++Stats.Cuts;
+		}
+		return;
+	}
+	Stats.LateNear += bCountedLate ? 0 : 1;
+	bCountedLate = true;
+}
+
+void ALethesPerson::SetFade(float Opacity)
+{
+	// The material of the people fades with this parameter (Xoan); the mannequin's has none yet.
+	static int32 HasParameter = -1;
+	if (HasParameter < 0)
+	{
+		float Value = 1.0f;
+		const UMaterialInterface* Material = Mesh->GetMaterial(0);
+		// PC: comprobar firma (UMaterialInterface::GetScalarParameterValue(FHashedMaterialParameterInfo, float&)).
+		HasParameter = Material != nullptr && Material->GetScalarParameterValue(FHashedMaterialParameterInfo(FadeParameter), Value) ? 1 : 0;
+		if (HasParameter == 0)
+		{
+			UE_LOG(LogTemp, Warning, TEXT("Lethes: el material de la gente no tiene el parametro %s: los fundidos lejanos saltan (docs/tareas-pc.md 3.23)"),
+				*FadeParameter.ToString());
+		}
+	}
+	if (HasParameter == 1)
+	{
+		// PC: comprobar firma (UPrimitiveComponent::SetScalarParameterValueOnMaterials).
+		Mesh->SetScalarParameterValueOnMaterials(FadeParameter, FMath::Clamp(Opacity, 0.0f, 1.0f));
+	}
+	else if (Opacity <= 0.0f)
+	{
+		++Stats.FadesWithoutMaterial;
+	}
+}
+
+void ALethesPerson::StopFades()
+{
+	if (Stage == EStage::MontageOut)
+	{
+		APlayerController* Player = GetWorld() != nullptr ? GetWorld()->GetFirstPlayerController() : nullptr;
+		if (Player != nullptr && Player->PlayerCameraManager != nullptr)
+		{
+			Player->PlayerCameraManager->StartCameraFade(1.0f, 0.0f, MontageSeconds * 0.5f, FLinearColor::Black, false, false);
+		}
+	}
+	if (Stage != EStage::Walk)
+	{
+		SetFade(1.0f);
+	}
+	Stage = EStage::Walk;
+	StageSeconds = 0.0;
 }
 
 void ALethesPerson::SetPaused(bool bInPaused)
@@ -185,29 +390,79 @@ void ALethesPerson::SetPaused(bool bInPaused)
 void ALethesPerson::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
-	if (bPaused)
+	if (bPaused || DeltaSeconds <= 0.0f)
 	{
 		return;
 	}
+	const FVector Before = GetActorLocation();
+	bool bJumped = false;
+
+	// The fades go on while she walks (or stands, once there).
+	if (Stage != EStage::Walk)
+	{
+		StageSeconds += DeltaSeconds;
+		if (Stage == EStage::FadeOut)
+		{
+			SetFade(static_cast<float>(1.0 - StageSeconds / FMath::Max(FadeSeconds, 0.01f)));
+			if (StageSeconds >= FadeSeconds)
+			{
+				CutTo(PendingKeepCm, true);
+				bJumped = true;
+				Stage = EStage::FadeIn;
+				StageSeconds = 0.0;
+			}
+		}
+		else if (Stage == EStage::FadeIn)
+		{
+			SetFade(static_cast<float>(StageSeconds / FMath::Max(FadeSeconds, 0.01f)));
+			if (StageSeconds >= FadeSeconds)
+			{
+				Stage = EStage::Walk;
+				StageSeconds = 0.0;
+			}
+		}
+		else if (Stage == EStage::MontageOut && StageSeconds >= MontageSeconds * 0.5f)
+		{
+			CutTo(PendingKeepCm, true);
+			bJumped = true;
+			++Stats.Montages;
+			APlayerController* Player = GetWorld() != nullptr ? GetWorld()->GetFirstPlayerController() : nullptr;
+			if (Player != nullptr && Player->PlayerCameraManager != nullptr)
+			{
+				Player->PlayerCameraManager->StartCameraFade(1.0f, 0.0f, MontageSeconds * 0.5f, FLinearColor::Black, false, false);
+			}
+			Stage = EStage::Walk;
+			StageSeconds = 0.0;
+		}
+	}
+
 	if (RouteIndex >= Route.Num())
 	{
 		Play(GestureAnim != nullptr ? GestureAnim.Get() : IdleAnim.Get(), 1.0f);
 		return;
 	}
-	const UWorld* World = GetWorld();
-	const double Now = World != nullptr ? World->GetRealTimeSeconds() : 0.0;
-	const double TimeLeft = ArriveBySeconds - Now;
+	TripSeconds += DeltaSeconds;
+	const double Walk = WalkCmPerSecond;
+	const double ToMid = Rhythm.bClock ? Rhythm.SecondsToMid : 1.0e9;
 	const double Left = RouteLeftCm();
-	double Speed = WalkCmPerSecond;
-	if (TimeLeft <= 0.0 || Left > Speed * TimeLeft)
+	// Late: she would not be there a second before the middle of the slot at her normal pace.
+	const double Aim = ToMid - LethesWalkRules::MarginSeconds;
+	const bool bLate = Left > Walk * FMath::Max(Aim, 0.0);
+	// P1319: late once the way out has been seen (or when no more time is left for it); she lands to walk the
+	// way in (ArrivalSeconds, fewer in a short slot: the summer evening, the night, hurrying) and be there by Aim.
+	const double Arrival = FMath::Max(FMath::Min(static_cast<double>(ArrivalSeconds), HurryFactor * FMath::Max(Aim, 0.0)),
+		LethesWalkRules::MinArrivalSeconds);
+	if (Stage == EStage::Walk && Rhythm.bClock && !Rhythm.bFast && bLate && (TripSeconds >= OutingSeconds || Aim <= Arrival))
 	{
-		Speed = WalkCmPerSecond * HurryFactor;
-		// Still late at the most she hurries: cut the middle of the way short while nobody sees her.
-		if (Left > Speed * FMath::Max(TimeLeft, 0.0) && !Mesh->WasRecentlyRendered(0.25f))
+		const double Keep = Walk * FMath::Max(Arrival, Aim);
+		if (Left > Keep + 100.0)
 		{
-			CutShort(Speed * FMath::Max(TimeLeft, 0.0));
+			const int32 JumpsBefore = Jumps;
+			Shorten(Keep);
+			bJumped = bJumped || Jumps != JumpsBefore;
 		}
 	}
+	const double Speed = bLate ? Walk * HurryFactor : Walk;
 
 	// Walk along the route, on the ground.
 	double Step = Speed * DeltaSeconds;
@@ -239,4 +494,13 @@ void ALethesPerson::Tick(float DeltaSeconds)
 		SetActorRotation(FRotator(0.0, FacingYaw, 0.0));
 	}
 	Play(WalkAnim, static_cast<float>(Speed / (WalkAnimCmPerSecond * Scale)));
+
+	// DU3c: how fast she is seen to move (jumps apart), at x1.
+	double Distance = 0.0;
+	if (!bJumped && Rhythm.bClock && !Rhythm.bFast && InView(At, Distance))
+	{
+		const double Seen = FVector::Dist2D(Before, At) / DeltaSeconds;
+		Stats.MaxCmPerSecond = FMath::Max(Stats.MaxCmPerSecond, Seen);
+		Stats.FastSeconds += Seen > LethesWalkRules::MaxSeenCmPerSecond + 1.0 ? DeltaSeconds : 0.0;
+	}
 }

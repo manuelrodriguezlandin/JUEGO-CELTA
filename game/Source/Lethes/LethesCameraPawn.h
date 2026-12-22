@@ -3,6 +3,9 @@
 // 5 to 400 m above the ground, pitch from -8 to -70 degrees, starting at -10 so that the horizon is in the
 // first frame; never under the ground nor out of the 2 x 2 km of the fine relief. Space pauses and 1-4
 // choose the speed (menus.md 12: x1, x2, x3 and until the next warning; UGalSimSubsystem::SetSpeedMode).
+// Following a person (P1320; the selection of U2 will call FollowPerson): G follows the one nearest to the
+// point looked at, or lets her go; moving the camera lets her go too. -LethesSeguir=<id> follows one from
+// the start (tools/unreal/primera.ps1 -Seguir, for the measures of docs/tareas-pc.md 3.22).
 //
 // Enhanced Input, with no editor assets: the input actions and the mapping context are made in C++ when
 // the pawn is possessed (MakeDefaultInput), unless the level gives its own in the properties below.
@@ -35,6 +38,13 @@ public:
 	// to its place). Keeps the height and the pitch.
 	UFUNCTION(BlueprintCallable, Category = "Lethes|Camera")
 	void LookAt(const FVector& GroundPoint);
+
+	// Keeps a person in the middle of the view (P1320); 0 lets her go.
+	UFUNCTION(BlueprintCallable, Category = "Lethes|Camera")
+	void FollowPerson(int32 PersonId);
+
+	UFUNCTION(BlueprintPure, Category = "Lethes|Camera")
+	int32 GetFollowedPersonId() const { return FollowedId; }
 
 	// Limits (demo-unreal.md 5.3).
 	UPROPERTY(EditAnywhere, Category = "Lethes|Camera")
@@ -107,6 +117,9 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Lethes|Input")
 	TObjectPtr<UInputAction> SpeedAction; // Axis1D: 1, 2, 3 and 4 give 1, 2, 3 and 4 (EGalSimSpeed)
 
+	UPROPERTY(EditAnywhere, Category = "Lethes|Input")
+	TObjectPtr<UInputAction> FollowAction; // Bool: G
+
 private:
 	void MakeDefaultInput();
 	void ConfigurePlayer();
@@ -120,6 +133,8 @@ private:
 	void OnFastCompleted(const FInputActionValue& Value);
 	void OnPause(const FInputActionValue& Value);
 	void OnSpeed(const FInputActionValue& Value);
+	void OnFollow(const FInputActionValue& Value);
+	AActor* FindPerson(int32 PersonId) const;
 	void PollKeys(); // without Enhanced Input (it should not happen): the keys are read each frame
 	class UGalSimSubsystem* Sim() const;
 
@@ -158,5 +173,10 @@ private:
 	bool bMappingAdded = false;
 	bool bEnhancedInput = false;
 	bool bPlayerConfigured = false;
-	bool KeysDown[5] = {false, false, false, false, false}; // PollKeys: Space and 1-4 held last frame
+	bool KeysDown[6] = {false, false, false, false, false, false}; // PollKeys: Space, 1-4 and G held last frame
+	int32 FollowedId = 0;
+	int32 FollowOnStart = 0; // -LethesSeguir: followed once she exists
+
+	UPROPERTY()
+	TObjectPtr<AActor> Followed;
 };

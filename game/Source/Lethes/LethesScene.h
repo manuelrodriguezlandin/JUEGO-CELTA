@@ -70,16 +70,19 @@ public:
 private:
 	void FindMannequin();
 	void SyncHuts(const FGalSimSnapshot& Snapshot, const FLethesPlaces& Places);
-	void SyncPeople(const FGalSimSnapshot& Snapshot, int32 Slot, bool bNewDay, const FLethesPlaces& Places);
+	// Phase: 0-2 the slot, 3 the night (P1318: everyone home but the watch). SlotShare: how far into it.
+	void SyncPeople(const FGalSimSnapshot& Snapshot, int32 Slot, bool bNight, float SlotShare, bool bNewDay, const FLethesPlaces& Places);
+	// The clock and the camera for every person this frame (ALethesPerson::Rhythm), and DU3a in the middle
+	// of each slot at x1.
+	void UpdateRhythm(UGalSimSubsystem& Sim, int32& OutPhase, float& OutShare);
 	void SyncHerds(const FGalSimSnapshot& Snapshot, int32 Slot, const FLethesPlaces& Places);
 	// Where a person is in a slot, and the site or place it belongs to (for the route).
-	FVector TargetOf(const FGalSimPerson& Person, int32 Slot, const FGalSimSnapshot& Snapshot, const FLethesPlaces& Places,
-		FName& OutArea) const;
+	FVector TargetOf(const FGalSimPerson& Person, int32 Slot, bool bHome, const FGalSimSnapshot& Snapshot,
+		const FLethesPlaces& Places, FName& OutArea) const;
 	FVector HomeOf(int32 Work, const FGalSimSnapshot& Snapshot, FVector2D& OutCentre, float& OutDiameter) const;
-	// Seconds of real time the slot lasts at the speed of now (to arrive in a part of it).
-	double SlotRealSeconds(const FGalSimSnapshot& Snapshot, int32 Slot) const;
 	bool FastForward() const;
-	UAnimSequence* GestureAnimation(const FGalSimPerson& Person, int32 Slot);
+	UAnimSequence* GestureAnimation(const FGalSimPerson& Person, int32 Slot, bool bNight, float SlotShare, bool bMinding,
+		const FGalSimSnapshot& Snapshot);
 	void SetPaused(bool bPaused);
 
 	UPROPERTY(VisibleAnywhere, Category = "Lethes")
@@ -101,7 +104,10 @@ private:
 	FGalSimSnapshotPtr Shown;
 	bool bShownPaused = false;
 	int32 ShownDay = -1;
-	int32 ShownSlot = -1;
+	int32 ShownPhase = -1;
+	bool bShownMeal = false;
+	int32 MidPhase = -1;      // the phase whose middle is awaited (DU3a)
+	bool bMidCounted = false;
 	bool bMannequinMissing = false;
 	TSet<int32> MissingSpecies; // species whose meshes are not imported: not tried again
 	double NextLogSeconds = 0.0;

@@ -722,7 +722,7 @@ powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1 -Relieve ano1 
 6. **El coste:** `stat fps` y `stat unit` en el plano A (la vista de salida). Compáralo con §3.15.
 7. Apunta aquí el resultado, con capturas y cifras, en una rama `claude/pc-capa-juego`.
 
-### 3.22 ⏳ Por probar en el PC: la gente andando a su sitio y el ganado de cada casa (U1 criterio 5, U2; Antía, 22-12-2026; rama `claude/unreal-capa-juego`)
+### 3.22 ⏳ Por probar en el PC: la gente andando a su sitio y el ganado de cada casa (U1 criterio 5, U2; Antía, 22-12-2026; ramas `claude/unreal-capa-juego` y `claude/unreal-ritmo`, P1318–P1321)
 
 **Qué es:**
 - **Una persona por cada vivo del castro** (`ALethesPerson`): el maniquí de Epic (Manny para ellos y Quinn para ellas), con andar y estar. Lleva la estatura de la biblia por sexo y edad, con ±4 % por persona.
@@ -734,10 +734,14 @@ powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1 -Relieve ano1 
   - por la malla de navegación si llega a los dos extremos (en la croa, rodeando las cabañas);
   - si no, por los caminos de `lugares_terreno.json`, pasando por la croa;
   - si no hay camino, en recto. Siempre pegada al relieve.
-- **Cuándo llega:**
-  - a ×1 anda a paso normal (1,3 m/s) y aprieta a 1,3× si va tarde;
-  - **solo fuera de cámara** acorta el tramo del medio para llegar a tiempo (P1271, P1272);
-  - a ×2–×3, quien va lejos aparece en su sitio (P1036; el fundido corto espera un material de Xoán).
+- **Cuándo llega** (P1319, P1320; rama `claude/unreal-ritmo`, 22-12-2026). El reloj y el andar van aparte:
+  - a ×1 anda a paso normal (1,3 m/s) y aprieta a 1,3× si va tarde (nunca más de 1,7 m/s);
+  - se la ve **salir** y **llegar** por el camino (los últimos 10 s; en la velada corta del verano y en la noche, algo menos, apretando);
+  - si no llegaría **un segundo antes de la mitad de su franja**, el tramo del medio se acorta: **fuera de cámara, corte seco**; **en cámara pero a más de 120 m, fundido corto** (P1036); **a menos de 120 m, nunca**: anda y llega tarde. Tampoco aterriza donde se la vería de cerca: si el sitio de llegada está a la vista y cerca, guarda más camino;
+  - «en cámara» es el encuadre de la cámara (con margen para el cuerpo) **o** que la malla se haya pintado hace poco (`WasRecentlyRendered`): basta con que uno de los dos diga que sí;
+  - **a quien sigues** (tecla **G**: la persona más cercana al punto que miras; G otra vez o mover la cámara la sueltan; `primera.ps1 -Seguir <id>` la sigue desde el principio) nunca se la corta ni se funde: si el viaje no cabe, **fundido a negro de 0,5 s** y la cámara la recoge a unos 30 m de su sitio, llegando (P1320). La G es provisional, para probar: la selección de U2 llamará a `FollowPerson`;
+  - a ×2–×3, quien va lejos (más de 30 m) se pone en su sitio con el fundido si se la ve, y con un corte si no (P1036).
+  - **De noche** (P1318) todos entran en su casa, salvo la vigía y la partida.
 - **El ganado** (`ALethesAnimal`): de cada casa, tantos animales de cada especie como cabezas redondeadas da el núcleo (bloque 1).
   - Cada uno tiene su capa (`MI_<especie>_Capa<n>`), su tamaño (`escala_juego`) y, en las ovejas, 1 de cada 8 es carnero.
   - Está en el sitio donde pastó hoy su rebaño, o junto a la cabaña de su casa.
@@ -771,8 +775,11 @@ powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1 -Relieve ano1 
    - Si no sale ninguna por NavMesh, `show navigation` en la consola del juego dice si la malla está (verde en la croa).
 5. **La gente:**
    - cada uno de pie sobre el suelo (ni enterrado ni flotando), del tamaño de su edad;
-   - al cambiar la franja (mañana, tarde y velada, unos 20 s cada una con el día de 60 s de ×1), los cercanos echan a andar con el paso del maniquí sin patinar, y giran hacia donde van;
-   - los que van lejos desaparecen del cuadro por el camino y reaparecen en su sitio;
+   - al cambiar la franja (con el día de 120 s de ×1: mañana y tarde de 38–44 s, velada de 18–29 s y noche de 15 s), los cercanos echan a andar con el paso del maniquí sin patinar, y giran hacia donde van;
+   - los que van lejos salen andando, desaparecen del cuadro por el camino (o se funden, si la cámara los ve de lejos) y **llegan andando** los últimos metros; nadie aparece de golpe en su sitio a la vista;
+   - con la cámara en el suelo junto a alguien que va lejos: anda todo el camino y llega tarde (es lo que se quiere);
+   - con **G** sobre alguien que va al monte o al río: un fundido a negro corto y la cámara la recoge llegando;
+   - de noche, todos dentro de sus cabañas;
    - en la croa rodean las cabañas en vez de atravesarlas, si la malla de navegación está.
    - Apunta quién «patina» (anda más deprisa o más despacio que sus pies): el andar del maniquí se ha supuesto a 1,5 m/s (`WalkAnimCmPerSecond` de `ALethesScene`).
 6. **El ganado:**
@@ -780,22 +787,32 @@ powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1 -Relieve ano1 
    - en la velada, tumbados;
    - si un rebaño cambia de pasto lejos, aparece allí.
 7. **El coste:** `stat fps` y `stat unit` en los planos A y B (B: a pie en la croa con todos en pantalla). Apunta también `stat anim`.
-8. Apunta aquí el resultado, con capturas y cifras, en la rama `claude/pc-capa-juego`.
+8. **DU3 (P1321), las medidas** (`demo-unreal.md` §8). Cada minuto el registro escribe, y `primera.ps1` copia la última:
+   `Lethes DU3: a X de Y en su sitio a mitad de franja (Z %, >= 95); b N apariciones secas a la vista a < 120 m (0); c S s por encima de 1,7 m/s, maxima V m/s; cortes …, fundidos … (… sin material), montajes …, tarde cerca …`
+   - **DU3a** cuenta, a ×1, en la mitad de cada franja (no la noche), cuántos están ya en su sitio: objetivo ≥ 95 %. «Tarde cerca» son los viajes que siguieron andando porque la cámara estaba a menos de 120 m: bajan DU3a a propósito.
+   - **DU3b**, saltos secos vistos a menos de 120 m de la cámara, donde salen o donde aterrizan: objetivo 0.
+   - **DU3c**, segundos de gente vista moviéndose a más de 1,7 m/s y la máxima: objetivo 0 s y ≤ 1,70.
+   - Tres pasadas de 10 minutos a ×1 (`-SegundosJuego 600`): (1) la cámara de arranque, sin tocarla; (2) la cámara baja sobre la croa (rueda), mirando la salida hacia los campos; (3) con G sobre alguien que va lejos (o `-Seguir <id>`, con un id de `gente` del texto). Apunta la línea DU3 de cada una y, en la tercera, cuántos montajes.
+   - **El fundido sin material:** mientras el material de la gente no tenga `LethesFundido` (§3.23, punto 8), el registro avisa una vez (`Lethes: el material de la gente no tiene el parametro LethesFundido`) y los fundidos lejanos son un salto (cuentan en «sin material»; están a más de 120 m, así que no entran en DU3b).
+9. Apunta aquí el resultado, con capturas y cifras, en la rama `claude/pc-capa-juego`.
 
-### 3.23 ⏳ Por probar en el PC: las velocidades y la tabla de gestos (U2 criterios 3 y 7; Antía, 22-12-2026; rama `claude/unreal-capa-juego`)
+### 3.23 ⏳ Por probar en el PC: las velocidades y la tabla de gestos (U2 criterios 3 y 7; Antía, 22-12-2026; ramas `claude/unreal-capa-juego` y `claude/unreal-ritmo`, P1318, P1322–P1323)
 
 **Qué es:**
-- **Las velocidades del gestor** (P191). Las teclas son las de `menus.md` §12:
+- **Las velocidades del gestor** (P191, P1318). Las teclas son las de `menus.md` §12:
   - **Espacio** pausa y vuelve a la velocidad de antes;
-  - **1** es ×1 (un día en 60 s), **2** es ×2 (15 s) y **3** es ×3 (3 s);
+  - **1** es ×1 (un día en **120 s**, con **15 s de noche** al final; las tres franjas se reparten el resto por sus `minutos_mes`: mañana y tarde de 38–44 s, velada de 18–29 s), **2** es ×2 (15 s) y **3** es ×3 (3 s), con las mismas proporciones;
   - **4** es «hasta el próximo aviso». El hilo del núcleo avanza día tras día lo más deprisa que puede. Para cuando un día trae un aviso del texto (`TextGame::warnings`), la víspera de una asamblea o un robo por responder, o cuando pasa un año sin nada. Entonces el reloj queda en pausa y el registro dice por qué.
   - Mientras tanto, solo se mueve el sol (P1036). El hilo del juego nunca llama al núcleo: lo hace todo `FGalSimWorker`.
   - En la pausa, la gente y el ganado se quedan quietos donde están.
-- **La tabla de gestos** (`game/Datos/gestos.json`): cada actividad de `actividades.json` tiene su gesto o «trabajar».
-  - Hay cambios por franja («reunirse» se sienta en la velada) y por tarea de obra (se usarán cuando cruce la tarea).
-  - Quien está en cama duerme.
+- **La tabla de gestos** (`game/Datos/gestos.json`, versión 2): cada actividad de `actividades.json` tiene su gesto o «trabajar».
+  - Hay cambios por tarea de obra (se usarán cuando cruce la tarea), **por sitio** (P1322: acarrear en el monte, los robledales o la aliseda corta leña; en el xabre y la peña, cava; segar en la croa, la era, trabaja; cazar en el monte, espera de pie) y por franja («reunirse» e «hilar_tejer» se sientan al fuego en la velada; «quemar» siega la faja por la mañana y trabaja por la tarde).
+  - Quien está en cama duerme, y de noche todos (menos la vigía y la partida).
+  - «Cuidar» solo es cuidar a un niño si una criatura la tiene por cuidadora en esa franja (`Minders`); si no, trabaja junto al hogar (P1323).
+  - El primer 10 % de la velada, quien está en casa come sentada (P1323).
+  - **Edad mínima por gesto** (P1323; reconstrucción de Iria del 22-12): segar con hoz desde los 12, cortar leña con hacha y cavar fuerte desde los 14; por debajo, «trabajar» (gavillas, leña menuda). Es un dato de `gestos.json` (`edad_minima`, `menor`).
   - Aún no hay animaciones de gesto: todos hacen el estar del maniquí al llegar. Cuando Xoán las haga (U2b), basta con poner su nombre en `animacion` y dejarlas en `/Game/Castro/Gestos`.
-- **El día de prueba pasa de 12 s a 60 s** (P191). `primera.ps1 -Velocidad 2|3|aviso` arranca a esa velocidad. La salida del juego trae ahora las líneas `Lethes:` de §3.21–§3.23.
+- **El día de prueba pasa de 12 s a 120 s** (P191, P1318). `primera.ps1 -Velocidad 2|3|aviso` arranca a esa velocidad. La salida del juego trae ahora las líneas `Lethes:` de §3.21–§3.23.
 
 **Antes:** §3.21 y §3.22 (mismas órdenes de compilación).
 
@@ -814,7 +831,7 @@ powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1 -SinCompilar -
    - `bPauseAnims` en la gente y el ganado.
 2. **El texto de arriba** dice la velocidad: `x1`, `x2`, `x3`, `pausa` o `hasta el proximo aviso`.
 3. **Con las teclas:**
-   - a ×1 un día tarda un minuto: la mañana, unos 20 s;
+   - a ×1 un día tarda dos minutos: la mañana, unos 40 s, y al final 15 s de noche (el texto de arriba sigue diciendo «velada»: la noche es la cola del día);
    - a ×2, 15 s; a ×3, 3 s, y la gente que va lejos aparece en su sitio;
    - Espacio para todo, y otra vez Espacio vuelve a lo de antes.
 4. **«Hasta el próximo aviso»** (tecla 4, o la segunda orden):
@@ -822,9 +839,11 @@ powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1 -SinCompilar -
    - en el registro sale `galsim: hasta el proximo aviso, parada el dia N: <por qué>`, y `GetWarnings()` trae el aviso con las palabras del texto;
    - apunta cuántos días pasaron y cuánto tardó.
    - Coste esperado (ADR 0045): el día con su parte, 0,20 ms en release, y leer la foto, del orden de 1 ms en debug. Un año sin avisos, del orden de medio segundo.
-5. **En el registro:** `Lethes: tabla de gestos leida: 18 actividades, 14 gestos, 0 con animacion`.
+5. **En el registro:** `Lethes: tabla de gestos leida: 18 actividades, 14 gestos, 0 con animacion`. Hasta que haya animaciones no se ve ningún gesto: la tabla solo se puede comprobar cuando Xoán las ponga (U2b).
 6. **Fuera del editor** (`-game` desde la carpeta del proyecto) la tabla se lee de `game\Datos`. Para empaquetar (U5) habrá que añadir `Datos` a lo que se copia: lo dejo apuntado.
-7. Apunta aquí el resultado en la rama `claude/pc-capa-juego`.
+7. **Que compile lo de P1318–P1320** (rama `claude/unreal-ritmo`), con las firmas marcadas `// PC: comprobar firma`: `APlayerCameraManager::StartCameraFade`, `UMaterialInterface::GetScalarParameterValue` con `FHashedMaterialParameterInfo`, `SetScalarParameterValueOnMaterials` y `WasRecentlyRendered`. Lo nuevo del reloj: `IsNight`, `GetNightShare` y `GetPhaseWindow` del subsistema (`GalSimClock.h`, C++ sin motor).
+8. **Para Xoán, el fundido de la gente (P1036, P1319):** el material de las personas (o una instancia del del maniquí, mientras tanto) necesita un parámetro escalar **`LethesFundido`** (1 = se ve, 0 = no está) que haga un fundido tramado (*dithered opacity mask*, `DitherTemporalAA`) para no pasar a translúcido. El nombre es fijo: lo usa `ALethesPerson::FadeParameter` y lo comprueba `validar_unreal.py`. Sin él, el fundido lejano es un salto y el registro lo avisa.
+9. Apunta aquí el resultado en la rama `claude/pc-capa-juego`.
 
 ## 4. ⏳ Leer fuentes que la nube no puede abrir (para una sesión de Claude Code en el PC)
 

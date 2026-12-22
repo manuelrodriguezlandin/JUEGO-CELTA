@@ -35,10 +35,10 @@ public:
 	UPROPERTY(EditAnywhere, Category = "GalSim")
 	int32 Seed = 42;
 
-	// Real seconds of one game day at x1 (handed to the subsystem; P191: a minute). -LethesVelocidad=1|2|3|aviso
+	// Real seconds of one game day at x1 (handed to the subsystem; P1318: two minutes, 15 s of them night). -LethesVelocidad=1|2|3|aviso
 	// on the command line starts at that speed (tools/unreal/primera.ps1 -Velocidad).
 	UPROPERTY(EditAnywhere, Category = "GalSim")
-	float SecondsPerDay = 60.0f;
+	float SecondsPerDay = 120.0f;
 
 	// Places of the agenda (field, forest, pasture...) sit on a ring this far away.
 	UPROPERTY(EditAnywhere, Category = "GalSim")

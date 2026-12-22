@@ -68,9 +68,9 @@ public:
 	UFUNCTION(BlueprintPure, Category = "GalSim")
 	FString GetDataDirectory() const { return DataDirectory; }
 
-	// Real seconds of one game day at speed 1.
+	// Real seconds of one game day at speed 1 (x1: 120 s, P1318).
 	UPROPERTY(BlueprintReadWrite, Category = "GalSim|Clock")
-	float SecondsPerDay = 60.0f;
+	float SecondsPerDay = 120.0f;
 
 	UPROPERTY(BlueprintReadWrite, Category = "GalSim|Clock")
 	float Speed = 1.0f;
@@ -82,7 +82,7 @@ public:
 	UPROPERTY(BlueprintReadWrite, Category = "GalSim|Clock")
 	int32 MaxDaysAhead = 30;
 
-	// The speeds of the gestor (U2 criterion 7, P191): pause, x1 (a day in SecondsPerDayBySpeed[0], 60 s),
+	// The speeds of the gestor (U2 criterion 7, P191, P1318): pause, x1 (a day in SecondsPerDayBySpeed[0], 120 s),
 	// x2 (15 s), x3 (3 s) and "until the next warning": the worker steps day after day as fast as the core goes
 	// until a day brings a warning of the text (TextGame::warnings, the one definition of what stops
 	// "seguir hasta aviso"), the eve of an assembly or a theft to answer, or UntilWarningMaxDays pass; then
@@ -99,9 +99,14 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "GalSim|Clock")
 	void TogglePause();
 
-	// Real seconds of a day at x1, x2 and x3 (P191, provisional until the demo: 60, 15 and 3; set in Initialize).
+	// Real seconds of a day at x1, x2 and x3 (P1318, provisional until the demo: 120, 15 and 3; set in Initialize).
 	UPROPERTY(BlueprintReadWrite, Category = "GalSim|Clock")
 	TArray<float> SecondsPerDayBySpeed;
+
+	// The night that closes each day (P1318): these seconds of the x1 day (15 of 120); the same share of the
+	// day at x2 and x3. The three slots share the rest by their minutes of the month (GalSimClock.h).
+	UPROPERTY(BlueprintReadWrite, Category = "GalSim|Clock")
+	float NightSecondsAtNormal = 15.0f;
 
 	// "Until the next warning": how long the sun takes over a day, and the most days without a warning.
 	UPROPERTY(BlueprintReadWrite, Category = "GalSim|Clock")
@@ -125,9 +130,23 @@ public:
 	UFUNCTION(BlueprintPure, Category = "GalSim")
 	float GetDayFraction() const;
 
-	// Agenda slot shown now: 0 morning, 1 afternoon, 2 evening by the hearth.
+	// Agenda slot shown now: 0 morning, 1 afternoon, 2 evening by the hearth (also at night: the evening's
+	// agenda is the last of the day).
 	UFUNCTION(BlueprintPure, Category = "GalSim")
 	int32 GetCurrentSlot() const;
+
+	// The night of the clock (P1318): the sun down, the people inside.
+	UFUNCTION(BlueprintPure, Category = "GalSim")
+	bool IsNight() const;
+
+	// Share of the day that is night (0..0.5), for the sun.
+	UFUNCTION(BlueprintPure, Category = "GalSim")
+	float GetNightShare() const;
+
+	// The phase shown (0-2 the slot, 3 the night) and the real seconds, at the speed of now, since it began
+	// and until it ends. False before the first day, in the pause, in "until the next warning" (only the sun
+	// moves) and in Una vida.
+	bool GetPhaseWindow(int32& OutPhase, double& OutSecondsIn, double& OutSecondsLeft) const;
 
 	// The weather of the day shown (bTomorrow: of the next day); a calm dry day before the first.
 	UFUNCTION(BlueprintPure, Category = "GalSim")
