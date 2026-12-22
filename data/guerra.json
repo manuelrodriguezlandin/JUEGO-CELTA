@@ -101,14 +101,14 @@
       "id": "vigias",
       "tipo": "papel",
       "codigo": 2,
-      "edad_min": 12,
+      "edad_min": 14,
       "edad_max": 0,
       "sexo": "cualquiera",
       "se_pide": false,
       "entrega": "G1",
       "certeza": "equilibrio",
       "documento": "docs/diseno/guerra.md",
-      "nota": "Mayores, jóvenes de 12–15 y pastores. Edad máxima 0 = sin tope. guerra.md §4.2 (P460–P461)."
+      "nota": "Mayores, jóvenes de 14 en adelante y pastores: de noche y con peligro, desde los 14 (P1316, calidad 0082; de día y con el ganado, desde los 12: guarda_ganado). Edad máxima 0 = sin tope. guerra.md §4.2 (P460–P461)."
     },
     {
       "id": "guarda_ganado",

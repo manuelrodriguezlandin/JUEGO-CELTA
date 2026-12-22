@@ -133,6 +133,7 @@ struct PrestigeParams {
     std::int32_t rival_seasons = 2;
     std::int32_t loaded_errands = 2;
     std::int32_t trust_command_kin = 50;  // % of the commanded house's loss for each kin house (P689)
+    std::int32_t passive_cap = 60;        // techo_pasivo: houses well raise it only up to here (P1303)
     std::int32_t rival_resentment = 30;   // a house below this trust is resentful (P689)
 };
 

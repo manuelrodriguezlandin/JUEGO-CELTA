@@ -68,6 +68,7 @@ constexpr ParamSlot kPrestigeParameters[] = {
     {"encargos_casa_cargada", "encargos", &PP::loaded_errands, 1, 100},
     {"confianza_mandar_parientes", "porcentaje", &PP::trust_command_kin, 0, 100},
     {"voz_rival_rencor", "confianza", &PP::rival_resentment, 0, 100},
+    {"techo_pasivo", "prestigio", &PP::passive_cap, 0, 100},
 };
 
 std::int32_t clamp100(std::int64_t v) { return static_cast<std::int32_t>(std::clamp<std::int64_t>(v, 0, 100)); }
@@ -480,7 +481,9 @@ void PrestigeSystem::close_season(World& world, CastroPrestige& c, std::int32_t 
             }
         }
     }
-    const std::int32_t gain = well * p.house_well;
+    // P1303 (calidad-0082 §5): what comes alone (houses well) raises it only up to techo_pasivo;
+    // above it, only what the player does (propuestas, mediar, defensa, metas).
+    const std::int32_t gain = std::min(well * p.house_well, std::max(0, p.passive_cap - c.prestige));
     const std::int32_t loss = bad * p.house_bad;
     const std::int32_t prestige_before = c.prestige;
     c.prestige = clamp100(std::int64_t{c.prestige} + gain - loss);

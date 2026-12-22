@@ -199,6 +199,7 @@ TEST_CASE("Prestige: seasons close with the houses' account, and the rank moves 
         REQUIRE(c != nullptr);
         CHECK(c->prestige >= 0);
         CHECK(c->prestige <= 100);
+        CHECK(c->prestige <= std::max(s.prestige->data().params.passive_cap, s.prestige->data().params.initial));  // P1303: nobody acts here
         CHECK(c->mean_trust >= 0);
         CHECK(c->mean_trust <= 100);
         CHECK(std::abs(static_cast<int>(c->rank) - static_cast<int>(rank)) <= 1);
@@ -212,7 +213,8 @@ TEST_CASE("Prestige: seasons close with the houses' account, and the rank moves 
             }
         }
     }
-    CHECK(closes >= 8);  // twelve closes, most with a change
+    // Twelve closes; P1303 (calidad 0082): once at techo_pasivo, the houses well add nothing.
+    CHECK(closes >= 3);
 }
 
 TEST_CASE("Prestige: same seed and orders give the same world; save, load and continue is identical") {

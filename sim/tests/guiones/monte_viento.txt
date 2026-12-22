@@ -34,7 +34,7 @@ quemar monte mañana
 # al collado y al robledal, «Una chispa prendió la cubierta de la casa de Nicer. Salieron todos a tiempo,
 # pero se quedan sin techo», «La quema que mandaste se salió de vuestro monte: pierdes prestigio y la casa de
 # Nicer se fía menos de ti» y el fuego que pasa al monte de los de Alto do Castro («Lo reclamarán, y
-# responderá …»). La cabecera: el prestigio baja de 78 a 73.
+# responderá …»). La cabecera: el prestigio baja de 60 (el techo de lo que llega solo, P1303) a 55.
 seguir
 # El fuego vuelve a lo normal. Al día siguiente, la casa de Nicer empieza a arreglar la cubierta.
 fuego 1
