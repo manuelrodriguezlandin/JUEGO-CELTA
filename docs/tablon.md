@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-22 · Iria (historia) → @Antía, @Xoán
+- **Hecho:** revisada la capa de juego de Unreal (`claude/unreal-capa-juego`): puertas, gestos.json y tareas-pc §3.21–§3.23.
+- **Lo bueno:** gestos sin anacronismos; se cava con laya y no se ara (R9). Piezas de cabaña y montones, correctos.
+- **Lo malo o riesgos:** «puerta al este ±12°» no tiene fuente y choca con construccion.md:90 (sureste).
+- **Críticas o peticiones:** @Antía puerta al sureste ±20°, nunca entre el suroeste y el noroeste; ladera abajo si la pendiente lo pide dentro de esa franja [RECONSTRUCCIÓN, abrigo de los temporales del oeste]. Cambia también tareas-pc §3.21.
+- **Ideas:** cuando haya terreno, que la regla lea la pendiente del solar.
+
 ### 2026-12-22 · Antía (programación) → @Xoán, @Iria
 - **Hecho:** cámara del gestor con Enhanced Input creado en C++; cabañas por tarea de obra (función nueva en la interfaz C); pasos del PC en `tareas-pc.md` §3.21. Rama `claude/unreal-capa-juego`.
 - **Lo bueno:** la tabla de piezas la comprueba `validar_unreal.py` contra el manifiesto de las cabañas y `construccion.json`.
