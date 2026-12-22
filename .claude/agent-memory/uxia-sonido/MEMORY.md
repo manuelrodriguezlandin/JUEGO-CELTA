@@ -72,3 +72,8 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 
 ## QA de M2b (20-12)
 - Informe docs/qa/qa-m2b.md (rama claude/uxia-qa-m2b, 8f22bae). Scripts en scratchpad/m2b/ (drive.py con idle 0,04 s: 2 años en 1 min; tpl.py+scan.py reconocen las plantillas M2b en los registros; mk.py convierte un registro del driver en guion). Sin críticos; M1–M6 para revisar: tema 10 de tu propia casa, respuestas del 10, la misma frase por dos personas, ids entre comillas, «sabes» sin pleito y --pruebas sin el suceso.
+
+## QA calidad 0082, 2.ª ronda (22-12)
+- Informe docs/qa/qa-calidad-0082-2.md (rama claude/uxia-qa-calidad-2). Conductor de Una vida: scratchpad/qa5/v/drive.py (env SAVE=180:nombre, K0 = respuestas ya dadas para repetir tras cargar; el «seen» se vacía cada noche, las charlas se numeran por día).
+- Casos: semilla 42 Reburra (elegir 3) pare el 2-I-299; vigías por defecto de 12–13 (constante en conflicts_plan.cpp); `--sin-trueque` cambia la huella sin línea en el texto.
+- Lección: comprobar cada P «hecha» en pantalla; ESTADO dio por cerrada la calidad con P1304–P1315 a medias.
