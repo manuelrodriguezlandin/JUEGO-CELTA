@@ -81,3 +81,7 @@ Habla y frases:
 - Frases que valen «en cama y 3 días más»: sin tiempo verbal que fije el estado («lo de {persona}…»).
 - E2d (21-12): banco de la ayuda entre parientes en §20 de `conversacion-frases.md` (claves fuera de §14, huecos `{cosa}`, `{cantidad}`, `{estacion}`, `{cabeza}`). Parte de préstamos: «donde no hay quien pueda trabajar» (no «no queda»: el núcleo no sabe si murió alguien); «pasado/a» de la estación solo si ya volvió esa estación o > medio año.
 - Calidad 0082 (21-12): revisión y frases en `calidad-0082.md` §13 y banco §21 (rama `claude/iria-calidad`). Quickening 18–21 semanas (en.wikipedia «Quickening», Levene 2000: 8). Escala de habilidad sin «oficio» ni «maestro». «Alto do Castro» nunca en boca de nadie (lo pone la voz del juego). Pendiente: P1291, pasar el banco entero por grupos de respuesta.
+
+## Almacén común (0084 §7, 22-12)
+- Laias (Zephyrus 86, 2020) por revistas.usal.es: el PDF se corta en la p. 125. Liceras-Garrido et al. 2024 (TP 81(1)) solo por WebFetch (guarda el PDF; pdftotext). Bloqueados también: revistas.uminho.pt, csarmento.uminho.pt, estudogeral.uc.pt, castrosdeasturias.es. LacusCurtius dio 503 (Estrabón 3E); curl a penelope falla por certificado caducado.
+- Criterio: «almacén común» con base = sitio común y guardado con graneros de cada casa (Laias); grano en manos del jefe = licencia hacia el 300 a. C.

@@ -99,7 +99,7 @@
 ## 5. Dónde se intercambiaba
 
 - **[SIN VERIFICAR]** No hemos encontrado ningún mercado, feria ni plaza de intercambio prerromana en el Noroeste. Las ferias gallegas son medievales y modernas: **anacronismo** si se ponen en el Hierro.
-- **[SIN VERIFICAR]** Tampoco hemos encontrado pruebas de intercambio en **santuarios** antes de Roma.
+- **[SIN VERIFICAR]** Tampoco hemos encontrado pruebas de intercambio en **santuarios** antes de Roma. *Matiz (22-12-2026):* para la costa hay una hipótesis de González Ruibal (2004b: 41), «lugares de intercambio neutrales y sacros» (Toralla, Museo do Mar, el Hércules de Santa Trega), sin prueba directa; ver `almacen-comun-y-comercio-entre-castros.md` §3.1.
 - **[CONSENSO]** En la costa, los barcos púnicos y gaditanos comerciaban con los castros de las rías desde el s. V a. C. (`guerra-creencias-y-comercio.md` §5.2).
 - **[RECONSTRUCCIÓN]** Los lugares de trato serían los de la vida social: **bodas, banquetes y fiestas** entre castros (Tácito, *Germ.* 22: en los banquetes se reconcilian enemigos y se conciertan bodas; `cooperacion-y-conflicto.md`), las **visitas** de casa a casa con hospitalidad, y los **pasos** entre valles por donde pasan los de fuera (Castroloureiro, «los del paso»). Para Castrolandín, la sal y lo de la costa llegarían por el valle del Umia hacia Arousa.
 
