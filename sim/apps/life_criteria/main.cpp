@@ -1075,9 +1075,11 @@ int main(int argc, char** argv) {
                 const bool object_house = e.kind != event_kind::kSetAside &&
                                           (((v >> 44) & 0xF) == conflict_scale::kA || ((v >> 48) & 0xFF) != 0);
                 if (!ours(e.subject) && !(object_house && ours(e.object))) continue;
-                const std::string line = game->conflict_line_for_test(e);
+                std::string line = game->conflict_line_for_test(e);
                 if (line.empty()) continue;
                 ++qc7_events;
+                // A line in two parts («…\n…», Q16) is said in one at night: its parts with a space.
+                for (char& c : line) c = c == '\n' ? ' ' : c;
                 qc7_told += night.find(line) != std::string::npos || out.str().find(line) != std::string::npos ? 1 : 0;
             }
         }

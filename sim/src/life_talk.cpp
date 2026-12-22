@@ -2037,6 +2037,12 @@ bool LifeSystem::answer_open(const World& world, const TalkLine& line, std::uint
     // P1289: the answers of its group; one closed by its condition («Peor sería en la siega» in the harvest).
     const std::array<TalkAnswer, 3>& group = data_.talk->answers_of(line.topic, line.tmpl, line.fact.with_you);
     if (const std::uint8_t closed = group[answer - 1U].closed_if; closed != kNoCondition && talk_holds(world, closed, line)) return false;
+    // P1354: «¿Ha dado bien?» is not asked of a line that already says how it gave («nos ha dado {como}»).
+    if (group[answer - 1U].id == "ha_dado_bien" && line.tmpl < data_.talk->templates.size() &&
+        line.text < data_.talk->templates[line.tmpl].texts.size() &&
+        data_.talk->templates[line.tmpl].texts[line.text].text.find("{como}") != std::string::npos) {
+        return false;
+    }
     // P1168 and the like (what the agenda already knows of her body): a promise whose task she could
     // not take tomorrow (late pregnancy or a baby: no strength nor far from home; too young) is not offered.
     if (const std::optional<Promise> pr = promise_for(world, line, answer); pr && pr->activity != agenda_code::kNone && agenda_ != nullptr) {

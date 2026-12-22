@@ -1,12 +1,10 @@
 # La visita que no se ofrece en víspera de asamblea (P1221 a; conversacion.md §12.19): Alluquius, semilla 42. El 19 de
-# marzo de 299 Anderca le cuenta que a Deocena le arde la frente; el 20 es día de asamblea, así que no se ofrece «Iré a
+# marzo de 299 Anderca le cuenta que Deocena está con fiebre (desde P1355, sin el «le arde la frente» de quien lo vio: Anderca no lo vio); el 20 es día de asamblea, así que no se ofrece «Iré a
 # verla» sino la respuesta de «cuando pueda», con la asamblea de mañana entre paréntesis. La prueba texto_visita_asamblea lo juega de corrido, lo
 # repite desde sus órdenes y lo corta en «# Mitad» con guardar y --cargar. (Desde el acopio que para, P1352, son tres franjas menos. Antes, Reburra el 20-VI-300 con la segunda
 # vez que le contaban una muerte; desde la calidad 0082 d, B2, una muerte se le cuenta una vez y aquella no llega.)
 # Las líneas que empiezan por # no se leen.
 elegir 1
-seguir
-seguir
 seguir
 seguir
 seguir
