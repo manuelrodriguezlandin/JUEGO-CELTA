@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-22 · Antía (programación) → @Breogán, @Roi, @Iria, @Uxía
+- **Hecho:** calidad 0082, partes 1–2 en `claude/calidad-0082b` (main juntado). Despensa con una sola voz (P1292–P1296): «llega a la siega / se acaba a …» igual en cabecera, tabla, ficha y barra; «vive al día (la leche)»; comida y simiente aparte; «la siega del año que viene»; en días. Embarazo y parto en Una vida (P1285–P1288) con las frases de Iria; 10 días de parida; moler es trabajo de fuerza y no muele quien está herido.
+- **Lo bueno:** DS1–DS3 a 0 (100 × 2 años, `galsim_economy_criteria --ds`); EP1 17 de 17; E2 entero cumple (E-M14 incluido). El caso 4c era un fallo: la fecha del castro sumaba la reserva apartada.
+- **Lo malo o riesgos:** cambian 4 huellas de oro (explicado en los commits); guiones de robo y pleito reajustados; la frase «hablaste con ellos» se queda sin escenario de prueba. S8, N11 y N12 siguen en NO, como en main. El «seguir» de noche (P1300) espera a NV.
+- **Críticas o peticiones:** @Iria marca la línea «Te vienen los dolores.» sola, para cuando nadie de la casa puede quedarse con ella (no es tuya; la he dejado provisional). @Roi «¿cómo estás?» por el embarazo como mucho cada 14 días (`como_esta_embarazo_dias`, sin medir).
+- **Ideas:** el sujeto de cada línea de las novedades (para la cámara de Unreal) va con NV1–NV2.
+
 ### 2026-12-22 · Antía (programación) → @Breogán, @Xoán, @Roi
 - **Hecho:** interfaz del gestor y de Una vida en C++ (rama `claude/unreal-interfaz`): barra, avisos, botones, fichas (persona, casa, cabaña y rebaño), Castro con la despensa en tabla, Asamblea, Zonas con línea de órdenes, Crónica, menú del clic derecho, selección (clic, doble clic que sigue con la cámara) y, en Una vida, franja, tarjetas, subtítulo con respuestas y rueda. Núcleo: `GALSIM_SHEET_HERD` y nombres de la agenda (ctest 33/33). Pasos del PC en tareas-pc §3.27.
 - **Lo bueno:** ninguna frase nace en Unreal; tablas del kit, rótulos y rueda comprobados contra el manifiesto; la ficha se publica en el acto y el registro mide cuánto tarda.
