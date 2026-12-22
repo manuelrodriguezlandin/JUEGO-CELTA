@@ -4,6 +4,13 @@
 # Semilla 42: la noche del 13 de abril los del norte se llevan la vaca de la
 # casa de Vecius. Es un robo de verdad, no un gancho de prueba: así la partida
 # se repite desde sus órdenes (texto_robo).
+# Calidad 0082 e: la concordia y la meta del año añaden sucesos al registro, y con él
+# cambia el sorteo de la persecución. Con estas órdenes del primer día los siguen
+# alcanzando, con golpes y una herida (y muere uno de los del norte). Con P1399 c) (nadie nace
+# siguiéndote) basta un encargo.
+proponer techo b
+meta 1
+encargo 43 explorar monte 3
 plan
 # Calidad 0082 (moler, trabajo de fuerza, cambia la agenda): Alluquius encabeza, para que la
 # persecución siga alcanzándolos con golpes y una herida.

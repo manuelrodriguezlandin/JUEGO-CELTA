@@ -240,7 +240,8 @@ std::string TextGame::season_close_text(const Event& e) const {
     // E2e: the rest of the season's account by cause, already counted when it
     // happened (only for the last close: the account is that of the castro).
     if (const CastroPrestige* c = prestige_->castro(castro_); c != nullptr && world_.days_elapsed() - e.day < 80) {
-        const std::array<std::pair<std::uint32_t, const char*>, 6> kSpent = {{
+        const std::array<std::pair<std::uint32_t, const char*>, 7> kSpent = {{
+            {prestige_code::kGoalMet, "la meta del año"},
             {prestige_code::kCommanded, "mandar"},
             {prestige_code::kImposed, "imponer"},
             {prestige_code::kShare, "repartir a casas en apuros"},

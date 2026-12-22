@@ -85,7 +85,7 @@ Uxía tiene razón en lo gordo: **el núcleo es serio, pero el juego todavía no
 
 **El diagnóstico.** No es un fallo: es el diseño de §4.10.2 de `modos-de-juego.md` sin lo que lo equilibraba. Con 9 casas bien, +18 por estación, y la cuenta a mano ya lo decía. Faltan tres piezas: **metas** (P439, diseñadas y sin programar), **la concordia como cifra** (P435, ídem) y que el prestigio que llega solo tenga techo. El ganado idéntico es la reposición estacionaria de ADR 0067 (la norma 109 por defecto «mantiene»): es correcto, pero nadie lo cuenta ni te ofrece cambiarlo.
 
-- **P1302 · La matanza se cuenta y ofrece la decisión.** El día de la selección y el de la matanza, una línea del bloque 3: «Matanza de otoño: 5 cerdos y 4 ovejas. El rebaño pasa el invierno como el año pasado.» Si el castro podría criar más (comida y pasto por encima del margen), la asamblea de otoño lo propone sola como pregunta del sondeo: «Hay pasto y comida: ¿pasa más ganado el invierno?» (la 109 que ya existe; solo se pone delante). Base: ADR 0067, P741.
+- **P1302 · La matanza se cuenta y ofrece la decisión.** El día de la selección y el de la matanza, una línea del bloque 3: «Matanza de otoño: 5 cerdos y 4 ovejas. El ganado pasa el invierno como el año pasado.» Si el castro podría criar más (comida y pasto por encima del margen), la asamblea de otoño lo propone sola como pregunta del sondeo: «Hay pasto y comida: ¿pasa más ganado el invierno?» (la 109 que ya existe; solo se pone delante). Base: ADR 0067, P741.
 - **P1303 · Techo al prestigio que llega solo.** «Cada casa bien» (+2) y «reservas para el invierno» (causa 11) solo suben el prestigio **hasta 60** (`techo_pasivo`, nuevo, en `mando.json`). Por encima, solo lo que haces: propuestas que salen bien, mediar, defensa, repartos, regalos, banquetes y las metas (P1304). Así se cumple «cuidar a las casas te da libertad» (sigues teniendo para mandar 3–4 veces al año) sin que dejar correr te lleve a 100. Se mide con R9 (5–8 veces al año con buen juego) y una tanda pasiva nueva, PA2: solo `seguir`, 20 × 3 años, prestigio ≤ 60 todo el tiempo.
 - **P1304 · Metas del año en El común (primera entrega de P439).**
   - **Cuándo:** el día de la fundación y en la asamblea de primavera de cada año, el juego propone **tres** metas salidas de la situación, y el jugador elige **una** (o ninguna). Plazo: hasta la asamblea de primavera siguiente, salvo las que dicen fecha. En mundo libre, P439 dice «cada pocos años»: los primeros años, cada año; luego se verá con la campaña.
@@ -124,7 +124,7 @@ Con P1302–P1305, jugar pasivo ya no llega a 100 y el juego te enseña qué fal
 **Lo que confunde:** la opción b de «techo» se llama «A medias» y el resultado rebajado se llama también «a medias», y su rebaja (75 %) va hacia lo de siempre, no hacia la mitad. Base: P503, P504; `asamblea.json`.
 
 - **P1308 · Cambian las palabras.** La opción b pasa a «**Repartir:** la mitad de los brazos a las cabañas». El resultado rebajado pasa de «SALE, PERO A MEDIAS» a **«SALE, PERO REBAJADA: {texto_rebaja} (proponías {opción})»**. Ninguna opción de `asamblea.json` puede llamarse «a medias» (lo comprueba el validador).
-- **P1309 · El resultado dice por qué, en palabras.** Una línea tras el resultado: «Sale porque nadie se opone y las casas que dudan te siguen» · «Se rebaja porque las que dudan no la quieren entera» · «Se aplaza porque pesan más las que están en contra». Sin cifras (información imperfecta, 0009); la cifra del peso, solo en `--pruebas`. Sale de las mismas cuentas de P503.
+- **P1309 · El resultado dice por qué, en palabras.** Una línea tras el resultado: «Sale porque nadie se opone y las casas que dudan te siguen» · «Se rebaja porque las casas que dudan no la quieren entera» · «Se aplaza porque pesan más las casas que están en contra». Sin cifras (información imperfecta, 0009); la cifra del peso, solo en `--pruebas`. Sale de las mismas cuentas de P503.
 - **P1310 · Una casa que duda da dos razones.** Una indecisa enseña una razón a favor y otra en contra: «Nos ayuda a llegar a la cosecha, pero somos pocos brazos.» Las razones de P504 ya existen por casa: es elegir una de cada lado. Así la razón no va contra el voto.
 - **P1311 · Las normas con plazo caducan a la vista.** Una norma que dice hasta cuándo («hasta la siega») sale de NORMAS APROBADAS ese día y pasa a una línea «Acabó: ¿se raciona hasta la siega? (con la siega de 300)» durante una estación. Antía comprueba si el núcleo deja de aplicarla ese día o si solo es el texto.
 
@@ -498,3 +498,36 @@ P1306 y P1307 se quedan como están; esto es lo que faltaba para programarlas si
 **Decisiones que eso abre al jugador** (Roi decide cuáles son mecánica): criar más (ya en P1302); un banquete de castro o de alianza (gasta comida, da prestigio y confianza con quien venga); trocar con vecinos (E3b); prestar o regalar a una casa o castro en apuros; o guardar más (con la pérdida del almacén como precio). **Ninguna** con moneda.
 
 **Lagunas:** cifras de pérdidas de almacenaje en el noroeste; qué estructuras de castro eran graneros (pido a Breogán que no se dibujen hórreos de patas en Unreal sin pasar por mí).
+
+### 16.9 El equilibrio de las metas (Roi, 22-12-2026, P1399)
+
+_Responde a lo que midió Antía en la primera parte de la tanda e (`claude/calidad-0082e`): R9d 7 de 20, PA3 1 de 20, MT2 35 %. Provisional (0020 §2)._
+
+**El diagnóstico.** Tres causas, ninguna de la regla de P1348:
+- **«Más ganado» era imposible:** es la primera meta que queda en la lista casi la mitad de los años (44 de 120 elegidas) y se cumplía 0 veces. Con la 109 «guardar más animales» aprobada, las cabezas por boca suben entre un 4 y un 22 % (mediana 11 %), nunca el 20 % salvo dos veces: una meta que se elige y no se puede trabajar es peor que no ofrecerla.
+- **+2 por meta no llegaba:** desde 60 hacen falta tres metas cumplidas para 65; con el jugador del criterio (dos de cada tres), «Te siguen» llega tarde o no llega.
+- **Las casas que nacen por encima de 60:** la asamblea las sortea de 40 a 70. Si alguna nace en 68, las demás suben a 60 con «casa bien» y la media pasa de 65 sin que hayas hecho nada (PA3, semilla 15); y con el jugador, llega en el 2.º año (6 de 20). Es lo mismo que pedía P1348, por la puerta de atrás.
+
+**P1399 · La regla:**
+- **a) La meta de ganado, alcanzable con una decisión:** `meta_ganado_pct` = **8** (rango 5–12). Se trabaja con la 109 «guardar más animales» en la asamblea de otoño; si la asamblea la rebaja (−5), no suele llegar, y eso está bien: la rebaja es media meta. **Hecho en `mando.json`.**
+- **b) Cada meta vale más confianza:** `meta_confianza` = **3** (rango 2–4; con 4, el jugador llega en el 2.º año más veces). **Hecho en `mando.json`.**
+- **c) Nadie nace siguiéndote** (lógica, **@Antía**): en `PrestigeSystem::enable`, solo en el castro del jugador y con el mando encendido, cada casa de `assembly_->houses(...)` cuya confianza vista (`base_trust` + `trust_offset(head)`) pase de `techo_pasivo_confianza` baja a ese techo con `change_house_trust(..., techo − vista, causa)`, y luego se recalcula `mean_trust`. La causa, una nueva en `trust_cause` (`kFoundingCap` = 16, que; la 14 es de la E3c y `kGoalMet` pasa a 15, no sale en el parte: es el punto de partida, no un cambio que el jugador vea). Sin mando no cambia nada (va por el desplazamiento del mando), así que las huellas sin mando siguen igual; con el mando cambian. Lo que se ve: el castro empieza en «Te escuchan» con todas las casas a 60 o menos, y la explicación de P1347 vale tal cual («lo que llega solo está en su techo, 60»). La propia de la asamblea no se toca: si un día se apaga el mando, vuelve a la de siempre.
+- **d) Los criterios, bien planteados:** MT1 y MT2 cuentan las metas **juzgadas** (la del último año de la tanda aún no ha vencido y contaba como fallada); R9d se juzga con **16 de 20**, como pedía §16.2 (antes el veredicto era «la mayoría», 11 de 20); el jugador de los criterios trabaja «más ganado» con la 109 a. Se enseñan sin juzgar el año en que cada partida llega a «Te siguen» y el % de ganado al juzgar la meta.
+
+**Medido** (`galsim_prestige_criteria --concordia 100 --comprobar`, release):
+
+| Criterio | Antes (Antía) | a + b (en la rama) | a + b + c (prototipo, deshecho) | Pide |
+|---|---|---|---|---|
+| R9d (quien cuida, 6 años) | 7 de 20 | 13 de 20 (6 en el 2.º año) | **16 de 20** | 16 de 20 |
+| R9d con R9a y metas (5 años) | — | 13 de 20 | **16 de 20** (0 en el 2.º año, 4 no llegan) | — |
+| PA3 | 1 de 20 | 1 de 20 | **0** | 0 |
+| MT1 | 23 % | 28 % | 28 % | ≤ 33 % |
+| MT2 | 35 % | **67 %** (ganado 25 de 29 juzgadas) | 67 % | ≥ 60 % |
+| CC2 | 55/38/7 | 54/39/7 | — (el pasivo no elige metas) | 50–80, 15–40, ≤ 10 |
+| Confianza 5.º año, pasivo / juega | 59,9 / 63,5 | 59,9 / 68,7 | 58,2 / 67,0 | — |
+
+Sin c), R9d (16 de 20) y PA3 siguen sin cumplir en la rama: es lo que falta, y es de Antía. R9a (3,4 mandatos al año) y PE11 (+0,6) no dependen de esto y ya fallaban en main; se miran aparte.
+
+**Riesgo.** El jugador del criterio solo trabaja tres metas (techo, año malo y ganado); un jugador de verdad que también preste para llegar a la siega cumplirá más y llegará antes. Si en la demo «Te siguen» llega en el 2.º año a quien juega bien, se baja `meta_confianza` a 2 con c) ya puesto (sin el empujón de las casas altas, 2 puede bastar). Sin medir: si «más ganado» se cumple sola algún año sin la 109 (el jugador de MT1 nunca la eligió); la regla de P1349 de no ofrecer la que se cumplió sola el año pasado lo cubre en parte.
+
+**Programado c) (Antía, 22-12-2026, rama `claude/calidad-0082e`):** en `PrestigeSystem::enable`, castro del jugador con el mando: cada casa vista por encima de `techo_pasivo_confianza` baja a él (causa `kFoundingCap` = 16; `kGoalMet` pasa de 14 a 15, porque la 14 es de la E3c, `kTradeOffended`, P1135); sin mando, ninguna huella cambia. Medido con `galsim_prestige_criteria --concordia 100 --comprobar` (release): R9d 16 de 20 (cumple), PA3 0 (cumple), MT1 28 % (cumple), MT2 67 % (cumple), CC2 54/39/7 (cumple), R9a 3,4 (no cumple, como en main), PE11 +0,6 (no cumple, como en main), R9e no cumple. La meta «más ganado» dice «(la meta: +8 %)» (Iria).

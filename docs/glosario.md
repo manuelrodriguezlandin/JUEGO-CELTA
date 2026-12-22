@@ -95,7 +95,9 @@ Términos técnicos e históricos que aparecen en la documentación y en los men
 - **Zona de trabajo:** trozo de terreno que el jugador pinta en El común (campo, pasto, leña, caza, pesca…) para que la gente lo trabaje sin pedirlo cada día.
 - **Encargo:** petición del jugador a una persona o casa (explorar, cazar en un sitio, visitar otro castro…), que acepta o rechaza con su razón.
 - **Niebla:** en el mapa, lo que tu gente no conoce se ve nublado; se abre al explorar o al oír hablar de ello, y lo visto envejece.
-- **Concordia:** el «orden público» de un castro sin señor: si las casas se llevan bien (quejas, disputas, deudas, casas que se van).
+- **Concordia:** el «orden público» de un castro sin señor: si las casas se llevan bien (quejas, disputas, deudas, casas que se van). En la cabecera de El común, buena, tensa o mala por puntos (pleitos, avisos de irse, deudas vencidas, hambre desigual, confianza baja; P1350).
+- **Meta del año:** lo que el jugador se propone para el año en El común (techo, llegar a la siega, leña, paz, año malo, más ganado, saber). La asamblea de primavera ofrece tres; cumplida, da prestigio y confianza por encima de lo que llega solo (P1349).
+- **Techo pasivo:** hasta dónde sube lo que llega solo, sin que el jugador haga nada: 60 de prestigio (P1303) y 60 de confianza de cada casa (P1348). Por encima, solo lo que hace el jugador.
 - **Ambición:** meta personal que el jugador elige en Una vida entre tres que el juego le propone según su situación (aprender un oficio, su cabaña, casarse…).
 - **Temas del momento:** en una conversación, los 2–4 temas que salen de la situación (necesidades, parentesco, estación, lo reciente) y aparecen los primeros.
 

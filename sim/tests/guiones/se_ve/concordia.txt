@@ -1,0 +1,12 @@
+# Calidad 0082 e (P1305, P1350): the concord in the header every day, with its two
+# causes when it is not good, and a line when it gets worse. Seed 42, only time (two years).
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+fin

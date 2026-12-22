@@ -1,0 +1,11 @@
+P1349 (calidad-0082.md §16.2): «Meta del año: …» in the header, the question of the spring assembly with three goals and «ninguna», and its line when it is judged.
+opciones: --seed 42
++ META DEL AÑO · elige una, o ninguna
++       1) techo para todas las casas · 0 de 9 casas bajo techo, hasta el 1 de noviembre
++       ninguna) sin meta este año
++ Hecho: «meta del año: techo para todas las casas»
++ la meta del año es techo para todas las casas.
++ Meta del año: techo para todas las casas · 
++ la meta del año no se cumplió: techo para todas las casas (8 de 9 casas bajo techo).
+1 Meta del año: sin elegir
+- Meta del año: techo para todas las casas · cumplida

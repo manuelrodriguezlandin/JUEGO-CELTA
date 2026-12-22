@@ -1,0 +1,6 @@
+P1348 (calidad-0082.md §16.2, PA3): with seed 42 and only «seguir» for five years the houses never reach «Te siguen».
+opciones: --seed 42
++ · Te escuchan (confianza 
+- «Te siguen». Tu palabra pesa más
+- · Te siguen (confianza
+~ Confianza media (6[1-9]|[7-9][0-9])

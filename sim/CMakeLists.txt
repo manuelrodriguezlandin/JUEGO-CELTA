@@ -90,7 +90,7 @@ add_library(galsim_text STATIC apps/galsim_texto/text_game.cpp apps/galsim_texto
             apps/galsim_texto/conflicts_text.cpp apps/galsim_texto/herd_text.cpp apps/galsim_texto/larder_text.cpp apps/galsim_texto/larder_export.cpp
             apps/galsim_texto/debts_text.cpp apps/galsim_texto/trade_text.cpp apps/galsim_texto/talk_text.cpp apps/galsim_texto/mountain_text.cpp
             apps/galsim_texto/visit_text.cpp apps/galsim_texto/bridge_text.cpp apps/galsim_texto/c_game.cpp
-            apps/galsim_texto/news_text.cpp)
+            apps/galsim_texto/news_text.cpp apps/galsim_texto/goals_text.cpp)
 target_include_directories(galsim_text PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/apps/galsim_texto)
 target_link_libraries(galsim_text PUBLIC galsim::core PRIVATE galsim_build_flags)
 
@@ -294,7 +294,7 @@ if(GALSIM_BUILD_TESTS)
     # Calidad 0082 d (Uxía's QA 2): every fix of the text, seen on screen
     # (guiones/se_ve/<caso>.txt and its .esperado).
     # parto: A4, the day of the birth (calidad-0082.md §13.6).
-    foreach(caso vigias techo_pasivo respuestas responder_dos pena cuidar_tarde comun parto despensa_estados despensa_cargar)
+    foreach(caso vigias techo_pasivo respuestas responder_dos pena cuidar_tarde comun metas meta_cumplida concordia te_escuchan matanza asamblea_porque parto meta_ganado despensa_estados despensa_cargar)
       add_test(NAME texto_se_ve_${caso}
         COMMAND ${CMAKE_COMMAND}
           -DTEXTO=$<TARGET_FILE:galsim_texto>
@@ -362,7 +362,7 @@ if(GALSIM_BUILD_TESTS)
         -DTEXTO_OPTS=
         -DGALSIM_OPTS=--vecinos
         -DSEED=30
-        "-DNEEDLES=Con esta calentura no vas a ir a ver a Mearus.;Hoy has hecho: descansar · descansar · descansar."
+        "-DNEEDLES=Con esta calentura no vas a ir a ver a Mearus.;Hoy has hecho: descansar."
         "-DABSENT=Hoy has hecho: descansar · descansar · reunirse."
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
     add_test(NAME texto_balde_noche
@@ -459,7 +459,7 @@ if(GALSIM_BUILD_TESTS)
         -DGALSIM=$<TARGET_FILE:galsim_cli>
         -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/mando.txt
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_mando
-        "-DNEEDLES=Mandar · 10;porque lo mandas;Prestigio: 20 · Te escuchan (confianza 54;por debajo de 30, «Te oyen»;al cerrar la estación;Ni suman ni restan: Burnus (mandaste a su casa);casas confían más en ti (confianza media 65): «Te siguen»"
+        "-DNEEDLES=Mandar · 10;porque lo mandas;Prestigio: 20 · Te escuchan (confianza 53;por debajo de 30, «Te oyen»;al cerrar la estación;Ni suman ni restan: Burnus (mandaste a su casa);la meta del año es techo para todas las casas;Confianza media 59 (+1 desde la estación pasada): «Te escuchan»; «Te siguen» en 65."
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_repeticion.cmake)
     add_test(NAME texto_mando_guardar
       COMMAND ${CMAKE_COMMAND}
@@ -509,7 +509,7 @@ if(GALSIM_BUILD_TESTS)
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_robo
         -DTEXTO_OPTS=--sin-trueque
         "-DGALSIM_OPTS=--vecinos;--sin-trueque"
-        "-DNEEDLES=EL PLAN SI VIENEN;(por defecto);Reburrus [7] será quien cure;(Se corta el tiempo tras 24 días: esta noche se han llevado ganado.);ROBO DE ESTA NOCHE · La casa de Vecius;Esta noche, sin que nadie lo oiga, se llevan la vaca de la casa de Vecius;el castro se pondrá atento: desde mañana;salió tras ellos con;Los alcanzaron y hubo golpes;volvió con un golpe;ya está bien de la herida;Las casas empiezan a quejarse: llevan treinta días;Siguen las quejas por velar sin motivo;velar sin motivo: −;Lo que arriesga cada opción:;Reburrus [7] se queda para curar a los que vuelvan.;El castro vuelve a dormir tranquilo"
+        "-DNEEDLES=EL PLAN SI VIENEN;(por defecto);Reburrus [7] será quien cure;(Se corta el tiempo tras 24 días: esta noche se han llevado ganado.);ROBO DE ESTA NOCHE · La casa de Vecius;Esta noche, sin que nadie lo oiga, se llevan la vaca de la casa de Vecius;el castro se pondrá atento: desde mañana;salió tras ellos con;Los alcanzaron y hubo golpes;trae un corte;ya está bien de la herida;Las casas empiezan a quejarse: llevan treinta días;Siguen las quejas por velar sin motivo;velar sin motivo: −;Lo que arriesga cada opción:;Reburrus [7] se queda para curar a los que vuelvan.;El castro vuelve a dormir tranquilo"
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_repeticion.cmake)
     add_test(NAME texto_robo_guardar
       COMMAND ${CMAKE_COMMAND}

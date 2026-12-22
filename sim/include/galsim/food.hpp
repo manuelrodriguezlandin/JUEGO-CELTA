@@ -809,7 +809,8 @@ public:
     // E2e: the houses as the food grouped them today with their lo justo, el
     // margen and what the castro could give each one (empty if the food did not
     // process `settlement` today). For the prestige's causes 15 and 16; read only.
-    CastroCover cover_today(const World& world, SettlementId settlement) const;
+    // Without `with_could`, `hungry` and `could` stay empty (the concord, P1350: no kinship per pair).
+    CastroCover cover_today(const World& world, SettlementId settlement, bool with_could = true) const;
     // The house food of an arbitrary group of living people (their shares
     // summed), with the need of `day`. For the assembly, whose houses are those
     // of its own day.

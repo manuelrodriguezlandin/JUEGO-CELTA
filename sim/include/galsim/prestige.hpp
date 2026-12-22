@@ -41,6 +41,19 @@
 //   confianza_mandar_parientes % of the house's loss from each kin house.
 // - Every close records kSeasonClose and one kHouseSeason per house (P687).
 //
+// - Goals of the year (calidad 0082 e, P1304, P1349): on the eve of the
+//   spring assembly (and at enabling, the eve of the founding's first) the
+//   castro offers metas_ofrecidas goals in the catalogue's order, skipping the
+//   one met today and the one the castro met alone last year without choosing
+//   it. The player chooses one or none (order 752, until the next assembly).
+//   Every goal is judged every year on its day, chosen or not (the bits of
+//   what the castro met alone); the chosen one met gives meta_prestigio and
+//   meta_confianza to each house, above both passive caps (event kGoal).
+// - Passive trust cap (P1348): «casa bien» raises a house's trust (as the
+//   assembly sees it) only up to techo_pasivo_confianza; «casa mal» has no floor.
+// - Concord (P1350): a reading of the castro's state (concord()), points by
+//   cause; its level is looked at once a week and kConcord told when it worsens.
+//
 // Off and stateless until enabled for a castro (FoundingOptions::prestige,
 // on in the text game and in `galsim --agenda`; never in "Una vida"): worlds
 // without command keep their hashes and saves without the block still load.
@@ -64,6 +77,10 @@ namespace galsim {
 
 class AgendaSystem;
 class AssemblySystem;
+class ConflictSystem;
+class ConstructionSystem;
+class SkillsSystem;
+class ZonesSystem;
 class DemographySystem;
 class FoodSystem;
 class MountainSystem;
@@ -117,6 +134,9 @@ inline constexpr std::uint32_t kOpenReserve = 23;
 inline constexpr std::uint32_t kWinterStores = 11;
 inline constexpr std::uint32_t kHoarding = 15;
 inline constexpr std::uint32_t kAvoidableHunger = 16;
+// The goal of the year you chose, met (P1349): a gain above techo_pasivo
+// (slot 17 of the account, unused before).
+inline constexpr std::uint32_t kGoalMet = 17;
 // Causes with a slot in the first part of the saved account (a block of
 // before carries these six only).
 inline constexpr std::uint32_t kCauses = 6;
@@ -137,6 +157,72 @@ inline constexpr std::uint32_t kWhyRoofless = 1U << 4;
 inline constexpr std::uint32_t kWhyAboveMean = 1U << 5;
 inline constexpr std::uint32_t kWhyCommanded = 1U << 6;
 }  // namespace prestige_code
+
+// The goals of the year (P1304, P1349). Codes fixed, in the order of priority
+// in which they are offered; only appended.
+namespace goal_code {
+inline constexpr std::uint8_t kRoof = 0;     // every house under a roof by meta_mes_techo
+inline constexpr std::uint8_t kHarvest = 1;  // no house below lo justo on the 1st of meta_mes_siega
+inline constexpr std::uint8_t kWood = 2;     // the woodpile for meta_lena_dias on the 1st of meta_mes_techo
+inline constexpr std::uint8_t kPeace = 3;    // no dispute inside nor talk of leaving when the year closes
+inline constexpr std::uint8_t kBadYear = 4;  // a reserve for meta_reserva_dias when the autumn closes
+inline constexpr std::uint8_t kHerd = 5;     // meta_ganado_pct % more heads a mouth after the slaughter
+inline constexpr std::uint8_t kKnow = 6;   // someone of meta_saber_edad_min-max reaches meta_saber_nivel in healing or building
+inline constexpr std::uint8_t kGoals = 7;
+inline constexpr std::uint8_t kNone = 0xFF;      // «ninguna», or no offer
+inline constexpr std::uint8_t kUnchosen = 0xFE;  // offered, not chosen yet
+inline constexpr std::size_t kOffered = 3;       // at most (metas_ofrecidas)
+// Outcomes of the event kGoal.
+inline constexpr std::uint8_t kChosen = 1;
+inline constexpr std::uint8_t kMet = 2;
+inline constexpr std::uint8_t kExpired = 3;
+}  // namespace goal_code
+
+namespace goal_value {
+// progress and target in the goal's unit (days, houses, % x 10...), each 0..2^24-1.
+constexpr std::int64_t pack(std::uint8_t outcome, std::int64_t progress, std::int64_t target) noexcept {
+    const auto clip = [](std::int64_t v) { return v < 0 ? 0 : v > 0xFFFFFF ? 0xFFFFFF : v; };
+    return static_cast<std::int64_t>(outcome) | (clip(progress) << 8) | (clip(target) << 32);
+}
+constexpr std::uint8_t outcome_of(std::int64_t v) noexcept { return static_cast<std::uint8_t>(v & 0xFF); }
+constexpr std::int64_t progress_of(std::int64_t v) noexcept { return (v >> 8) & 0xFFFFFF; }
+constexpr std::int64_t target_of(std::int64_t v) noexcept { return (v >> 32) & 0xFFFFFF; }
+}  // namespace goal_value
+
+// The concord of a castro (P1305, P1350): levels and causes. Fixed.
+namespace concord_code {
+inline constexpr std::uint8_t kGood = 0;
+inline constexpr std::uint8_t kTense = 1;
+inline constexpr std::uint8_t kBad = 2;
+inline constexpr std::uint8_t kDispute = 1;       // a dispute inside: a = the house that complains, b = the accused
+inline constexpr std::uint8_t kLeaving = 2;       // talk of leaving: a = the house, b = the other
+inline constexpr std::uint8_t kDebt = 3;          // a debt overdue: a = the house that owes, b = the house owed (0: the castro)
+inline constexpr std::uint8_t kUnevenHunger = 4;  // a = a house below lo justo, b = a house above its margin
+inline constexpr std::uint8_t kLowTrust = 5;      // a = the mean trust
+}  // namespace concord_code
+
+struct ConcordCause {
+    std::uint8_t kind = 0;
+    std::int32_t points = 0;
+    PersonId a = kNobody;
+    PersonId b = kNobody;
+    friend bool operator==(const ConcordCause&, const ConcordCause&) = default;
+};
+
+struct Concord {
+    std::int32_t points = 0;
+    std::uint8_t level = concord_code::kGood;
+    std::vector<ConcordCause> causes;  // the most points first (a warning before a dispute)
+};
+
+// The goal of the year as it goes (the header's line, P1349).
+struct GoalProgress {
+    std::uint8_t goal = goal_code::kNone;
+    std::int64_t now = 0;       // houses roofless, days of wood, houses below lo justo, points of concord...
+    std::int64_t target = 0;
+    std::int64_t deadline = -1; // the day it is judged (game day)
+    bool met_now = false;       // as it stands today
+};
 
 // Named parameters of data/mando.json ("parametro"; kPrestigeParameters in
 // prestige.cpp, PRESTIGE_PARAMETERS in tools/validar_datos.py).
@@ -170,6 +256,29 @@ struct PrestigeParams {
     std::int32_t hoard_cap = 9;           // acaparar_tope: at most, a season
     std::int32_t avoidable_death = 8;     // hambre_evitable: a death by hunger that could be avoided
     std::int32_t unforeseen_winter = 5;   // invierno_sin_prever: below lo justo, without proposing 106 or 102
+    // Calidad 0082 e: the passive trust cap (P1348), the goals (P1349) and the concord (P1350).
+    std::int32_t trust_passive_cap = 60;  // techo_pasivo_confianza
+    std::int32_t goal_prestige = 6;       // meta_prestigio
+    std::int32_t goal_trust = 2;          // meta_confianza (each house)
+    std::int32_t goals_offered = 3;       // metas_ofrecidas
+    std::int32_t goal_roof_month = 11;    // meta_mes_techo (1-12; the 1st of the month; also the wood's)
+    std::int32_t goal_harvest_month = 7;  // meta_mes_siega
+    std::int32_t goal_wood_days = 120;    // meta_lena_dias
+    std::int32_t goal_reserve_days = 28;  // meta_reserva_dias
+    std::int32_t goal_herd_pct = 20;      // meta_ganado_pct
+    std::int32_t goal_skill_level = 5;    // meta_saber_nivel
+    std::int32_t goal_skill_age_min = 14; // meta_saber_edad_min
+    std::int32_t goal_skill_age_max = 25; // meta_saber_edad_max
+    std::int32_t concord_dispute = 2;     // concordia_pleito
+    std::int32_t concord_leaving = 3;     // concordia_aviso
+    std::int32_t concord_debt = 1;        // concordia_deuda
+    std::int32_t concord_hunger = 2;      // concordia_hambre
+    std::int32_t concord_trust_low = 40;  // concordia_confianza_baja (points concordia_puntos_baja below it)
+    std::int32_t concord_trust_low_points = 2;
+    std::int32_t concord_trust_very_low = 30;  // concordia_confianza_muy_baja
+    std::int32_t concord_trust_very_low_points = 3;
+    std::int32_t concord_tense = 2;       // concordia_tensa: from these points
+    std::int32_t concord_bad = 4;         // concordia_mala
 };
 
 struct PrestigeData {
@@ -212,6 +321,18 @@ struct CastroPrestige {
     std::int64_t commands = 0;        // since enabled: errands commanded, votes imposed, spent in all
     std::int64_t impositions = 0;
     std::int64_t spent = 0;
+    // Calidad 0082 e (the block's fifth part). The goals (P1349):
+    std::array<std::uint8_t, goal_code::kOffered> offer{goal_code::kNone, goal_code::kNone, goal_code::kNone};
+    std::int64_t offer_day = -1;       // the eve it was offered (-1: never)
+    std::int64_t choose_until = -1;    // the last day an order 752 can apply
+    std::uint8_t goal = goal_code::kNone;  // chosen (kUnchosen while it can be)
+    std::uint8_t goal_done = 0;        // the chosen one: 0 open, goal_code::kMet or kExpired
+    std::uint8_t met = 0;              // bits: goals met this year, chosen or not
+    std::uint8_t last_met = 0;         // last year's
+    std::uint8_t last_goal = goal_code::kNone;  // last year's choice
+    std::int32_t herd_autumn = -1;     // heads a mouth x 1000 at the last autumn close
+    std::int32_t herd_base = -1;       // the same, when offered (the goal «más ganado»)
+    std::uint8_t concord = concord_code::kGood;  // the level at the last look (P1350)
     friend bool operator==(const CastroPrestige&, const CastroPrestige&) = default;
 };
 
@@ -244,6 +365,25 @@ public:
     // the end of the day, after the prestige) are applied the next morning,
     // with confianza_escape of monte.json to each house hurt.
     void set_mountain(const MountainSystem* mountain) noexcept { mountain_ = mountain; }
+    // What the goals and the concord read (calidad 0082 e; any may be null).
+    void set_readers(const ConflictSystem* conflicts, const ConstructionSystem* construction, const SkillsSystem* skills,
+                     const ZonesSystem* zones) noexcept {
+        conflicts_ = conflicts;
+        construction_ = construction;
+        skills_ = skills;
+        zones_ = zones;
+    }
+    OrderResult on_order(World& world, const Order& order) override;
+
+    // ---- calidad 0082 e: concord and goals (read only; the text, the criteria)
+    // The concord of the castro today (P1350): one definition for the header,
+    // the assembly, the event and the goal «paz».
+    Concord concord(const World& world, SettlementId settlement) const;
+    // How goal `goal` stands today (P1349): one definition for the offer, the
+    // judging and the header.
+    GoalProgress goal_progress(const World& world, SettlementId settlement, std::uint8_t goal) const;
+    // Whether an order 752 with `goal` could apply on `day` (kNone if so).
+    std::uint32_t goal_reason(SettlementId settlement, std::uint8_t goal, std::int64_t day) const noexcept;
 
     // Switches the command on for a castro (the rank from today's trust, the
     // prestige at prestigio_inicial). False if already on or unknown.
@@ -324,6 +464,11 @@ private:
                             std::int32_t base, std::int32_t delta, std::uint32_t cause);
     std::int32_t mean_trust(const World& world, SettlementId settlement) const;
     PersonSeason& person(PersonId id);
+    // Calidad 0082 e.
+    void make_offer(World& world, CastroPrestige& c);
+    void judge_goal_at(World& world, CastroPrestige& c, std::uint8_t goal, bool final);
+    void look_concord(World& world, CastroPrestige& c);
+    std::int32_t herd_per_mouth(const World& world, SettlementId settlement) const;  // x 1000, -1 unknown
 
     PrestigeData data_;
     const AgendaSystem* agenda_ = nullptr;
@@ -331,6 +476,10 @@ private:
     const AssemblySystem* assembly_ = nullptr;
     const FoodSystem* food_ = nullptr;
     const MountainSystem* mountain_ = nullptr;
+    const ConflictSystem* conflicts_ = nullptr;
+    const ConstructionSystem* construction_ = nullptr;
+    const SkillsSystem* skills_ = nullptr;
+    const ZonesSystem* zones_ = nullptr;
     std::vector<CastroPrestige> castros_;  // sorted by id
     std::vector<std::int32_t> offsets_;    // index = PersonId - 1 (trust offset)
     std::vector<PersonSeason> season_;     // index = PersonId - 1

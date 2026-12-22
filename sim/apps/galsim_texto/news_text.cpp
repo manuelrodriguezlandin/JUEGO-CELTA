@@ -74,7 +74,8 @@ NewsInfo TextGame::news_info(const Event& e) const {
         case event_kind::kWorkHandedOver: return house(e.object, 3);
         case event_kind::kWorkDeclined: return house(e.object, 2);
         case event_kind::kCommandFailed:
-        case event_kind::kRivalVoice: return NewsInfo{2};
+        case event_kind::kRivalVoice:
+        case event_kind::kConcord: return NewsInfo{2};  // P1350: when it gets worse, block 2
         case event_kind::kFireEscape: return NewsInfo{1};
         case event_kind::kMountainStage:
         case event_kind::kCleared: return NewsInfo{4};

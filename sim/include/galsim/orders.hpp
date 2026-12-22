@@ -132,6 +132,10 @@ inline constexpr std::uint32_t kLastMountain = 749;
 // The command of El común (ADR 0062; 720-749 are left to the mountain, monte.md).
 inline constexpr std::uint32_t kCommandErrand = 750;  // target person; p0 errand, p1 place code, p2 days (as 710): asked again, and commanded if the "no" can be (zones)
 inline constexpr std::uint32_t kImpose = 751;         // target: the order id of a lost proposal of this season (assembly)
+// Calidad 0082 e (P1349): the goal of the year, chosen from the three the
+// spring assembly offers (prestige). target = settlement; p0 = goal_code (or
+// goal_code::kNone, «ninguna»).
+inline constexpr std::uint32_t kChooseGoal = 752;
 inline constexpr std::uint32_t kFirstCommand = 750;
 inline constexpr std::uint32_t kLastCommand = 759;
 // Reserved for C1 + G1 (ADR 0063 §3): not designed for the world yet (rejected
@@ -180,7 +184,7 @@ constexpr bool is_zone(std::uint32_t kind) noexcept {
     return kind == kZoneMark || kind == kZoneOffer || kind == kZonePeople || kind == kZoneRemove || kind == kErrand ||
            kind == kErrandRecall;
 }
-constexpr bool is_command(std::uint32_t kind) noexcept { return kind == kCommandErrand || kind == kImpose; }
+constexpr bool is_command(std::uint32_t kind) noexcept { return kind == kCommandErrand || kind == kImpose || kind == kChooseGoal; }
 constexpr bool is_proposal(std::uint32_t kind) noexcept {
     return (kind >= kFirstProposal && kind <= kLastProposal) || kind == kBurnShared;
 }
