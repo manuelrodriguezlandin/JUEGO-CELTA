@@ -26,7 +26,7 @@ _Clasificación del 15-12-2026 (Roi, con el criterio de 0020 §2):_
 
 ### 45 · respondida el 21-12 («era Kingdom Come Deliverance en primera persona»): ver [0082](0082-a-tope-calidad-profesional-y-unreal-rapido.md)
 
-### 46–49 · Lo que acerca la demo y El común a las referencias (0082) · sin enviar todavía
+### 46–49 · Lo que acerca la demo y El común a las referencias (0082) · 46, 47 y 48 enviadas el 22-12 (noche), con la 52 de recordatorio; la 49, sin enviar
 - **Posturas de Iria (21-12, noche):**
   - **46:** a, con los sitios que marque la ayuda según la pendiente, el abrigo, el agua y la piedra. Un castro temprano crece sin trazado previo; los barrios ordenados de Santa Trega son tardíos. La c no sería un anacronismo.
   - **47:** a. En el códice, el robo de ganado entre castros va como [DEBATIDO]: Parcero 1995: 131 lo da como modelo «general e hipotético», sin niveles de destrucción ni víctimas en los castros gallegos.
