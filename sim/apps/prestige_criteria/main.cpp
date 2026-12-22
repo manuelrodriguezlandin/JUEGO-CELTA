@@ -62,7 +62,10 @@ namespace {
 // every summer assembly.
 // kCareSpend (R9a, P1325): cares as kCare and spends 10 (a command at the reference price) each
 // day that dawns with prestige >= techo_pasivo; R9a counts those commands a year.
-enum class Player { kCare, kNeglect, kTyrant, kCareImpose, kPassive, kForesee, kCareSpend };
+// kGoalFirst (MT1, P1349): passive, but chooses the first goal offered each year.
+// The caring players (kCare, kCareSpend, kCareImpose, kForesee) choose the first
+// goal too and work it where an order can (the reserve: the 106 at the summer assembly).
+enum class Player { kCare, kNeglect, kTyrant, kCareImpose, kPassive, kForesee, kCareSpend, kGoalFirst };
 
 struct Result {
     bool ok = false;
@@ -99,6 +102,14 @@ struct Result {
     // first year): how many, and how many the houses would turn down, by rank.
     std::array<std::int64_t, prestige_code::kRanks> probes{};
     std::array<std::int64_t, prestige_code::kRanks> probes_lost{};
+    // Calidad 0082 e: goals (MT1, MT2), the passive trust cap (PA3) and the concord (CC2).
+    std::int64_t goals_chosen = 0;
+    std::int64_t goals_met = 0;
+    std::array<std::int64_t, goal_code::kGoals> chosen_by{};
+    std::array<std::int64_t, goal_code::kGoals> met_by{};
+    std::uint8_t max_rank = 0;
+    std::int64_t well_over_cap = 0;  // a house raised by «casa bien» above techo_pasivo_confianza
+    std::array<std::int64_t, 3> concord_closes{};  // concord level at each close (buena, tensa, mala)
 };
 
 const char* rank_word(std::uint8_t r) {
@@ -110,10 +121,12 @@ const char* rank_word(std::uint8_t r) {
     }
 }
 
-Result play(std::uint64_t seed, std::int32_t years, Player player, bool detail) {
+Result play(std::uint64_t seed, std::int32_t years, Player player, bool detail, bool war = false) {
     Result r;
     FoundingOptions options;
     options.prestige = true;
+    options.neighbours = war;  // CC2: with neighbours and conflicts
+    options.conflicts = war;
     FoundingSetup setup = create_founding(seed, from_bce(300), GALSIM_DATA_DIR, options);
     if (!setup || setup.prestige == nullptr) {
         std::fprintf(stderr, "semilla %llu: %s\n", static_cast<unsigned long long>(seed), setup.error.c_str());
@@ -125,7 +138,7 @@ Result play(std::uint64_t seed, std::int32_t years, Player player, bool detail) 
     const AssemblySystem& assembly = *setup.assembly;
     const SettlementId castro = setup.founded;
     r.cap = prestige.data().params.passive_cap;
-    if (player != Player::kNeglect && player != Player::kPassive) {
+    if (player != Player::kNeglect && player != Player::kPassive && player != Player::kGoalFirst) {
         for (const OrderRequest& o : zones.suggested(world, castro, world.days_elapsed() + 1)) world.submit_order(o);
     }
     Rng rng(seed ^ 0x4D414E44ULL);  // "MAND"
@@ -166,8 +179,43 @@ Result play(std::uint64_t seed, std::int32_t years, Player player, bool detail) 
         o.params = {zone_code::kExplore, explore_place, 3, 0};
         if (world.submit_order(o) != kNoOrder) ++r.asked;
     };
+    const bool chooses = player == Player::kGoalFirst || player == Player::kCare || player == Player::kCareSpend ||
+                         player == Player::kCareImpose || player == Player::kForesee;
+    std::vector<PersonId> raised;  // PA3: heads raised today by «casa bien»
     for (std::int64_t d = 0; d < days; ++d) {
         const std::int32_t s = static_cast<std::int32_t>(season_of(world.date().day_of_year));
+        if (const CastroPrestige* g = prestige.castro(castro); chooses && g != nullptr && g->goal == goal_code::kUnchosen &&
+                                                               g->offer[0] != goal_code::kNone &&
+                                                               prestige.goal_reason(castro, g->offer[0], world.days_elapsed() + 1) == order_reason::kNone) {
+            // MT1, MT2 (P1349): the first goal offered.
+            OrderRequest o;
+            o.day = world.days_elapsed() + 1;
+            o.kind = order_kind::kChooseGoal;
+            o.target = castro;
+            o.params[0] = g->offer[0];
+            bool queued = false;
+            for (const Order& q : world.orders().all()) queued = queued || (q.status == OrderStatus::kPending && q.kind == order_kind::kChooseGoal);
+            if (!queued) world.submit_order(o);
+        }
+        if (const CastroPrestige* g = prestige.castro(castro);
+            chooses && player != Player::kGoalFirst && player != Player::kForesee && g != nullptr && g->goal == goal_code::kBadYear) {
+            // Working the goal «año malo»: the reserve proposed at the summer assembly (as kForesee).
+            const std::int64_t tomorrow = world.days_elapsed() + 1;
+            const Season next = season_of(date_from_days(world.config().start_year, tomorrow).day_of_year);
+            const Proposal* store = assembly.data().find(order_kind::kHarvestStore);
+            if (store != nullptr && next == Season::Summer && assembly.is_assembly_day(world, castro, tomorrow)) {
+                for (const ProposalOption& opt : store->options) {
+                    if (opt.is_default || !opt.has_params || opt.params[0] <= 0) continue;
+                    OrderRequest o;
+                    o.day = tomorrow;
+                    o.kind = order_kind::kHarvestStore;
+                    o.target = castro;
+                    for (std::size_t i = 0; i < assembly_code::kMaxProposalParams && i < kOrderParams - 1; ++i) o.params[i] = opt.params[i];
+                    if (world.submit_order(o) != kNoOrder) ++r.proposals;
+                    break;
+                }
+            }
+        }
         if (s != season) {
             season = s;
             season_day = 0;
@@ -283,8 +331,29 @@ Result play(std::uint64_t seed, std::int32_t years, Player player, bool detail) 
         ++season_day;
         // Read today's events.
         const std::span<const Event> all = world.events().events();
+        raised.clear();
         for (; next_event < all.size(); ++next_event) {
             const Event& e = all[next_event];
+            if (e.kind == event_kind::kGoal && e.subject == castro) {
+                const std::uint8_t out = goal_value::outcome_of(e.value);
+                const auto goal = static_cast<std::size_t>(e.object);
+                if (out == goal_code::kChosen && goal < goal_code::kGoals) {
+                    ++r.goals_chosen;
+                    ++r.chosen_by[goal];
+                }
+                if (out == goal_code::kMet && goal < goal_code::kGoals) {
+                    ++r.goals_met;
+                    ++r.met_by[goal];
+                }
+            } else if (e.kind == event_kind::kTrustChange && event_kind::trust_cause_of(e.value) == event_kind::trust_cause::kHouseWell) {
+                raised.push_back(e.subject);
+            } else if (e.kind == event_kind::kSeasonClose && e.subject == castro) {
+                ++r.concord_closes[std::min<std::size_t>(2, prestige.concord(world, castro).level)];
+            } else if (e.kind == event_kind::kHouseSeason && e.object == castro &&
+                       std::find(raised.begin(), raised.end(), e.subject) != raised.end() &&
+                       static_cast<std::int32_t>((e.value >> 16) & 0xFF) > prestige.data().params.trust_passive_cap) {
+                ++r.well_over_cap;  // PA3
+            }
             if (e.kind == event_kind::kErrandAnswer) {
                 const auto answer = static_cast<std::uint8_t>(e.value & 0xFF);
                 if (answer == zone_code::kNo) ++r.refused;
@@ -348,6 +417,7 @@ Result play(std::uint64_t seed, std::int32_t years, Player player, bool detail) 
         }
         const CastroPrestige* now = prestige.castro(castro);
         if (now != nullptr) r.max_prestige = std::max(r.max_prestige, now->prestige);
+        if (now != nullptr) r.max_rank = std::max(r.max_rank, now->rank);
         if (now != nullptr && now->season != s) {
             // unreachable: the system closes on the first day of a season
         }
@@ -408,6 +478,7 @@ int main(int argc, char** argv) {
     std::int32_t imposers = 20;
     std::int32_t imposer_years = 15;
     std::int32_t r17 = 40;
+    std::int32_t cc2 = 0;  // --concordia N: CC2 with N games of 10 years with neighbours and conflicts
     bool check = false;
     long long detail = -1;
     for (int i = 1; i < argc; ++i) {
@@ -427,6 +498,8 @@ int main(int argc, char** argv) {
             imposer_years = static_cast<std::int32_t>(next());
         } else if (a == "--r17") {
             r17 = static_cast<std::int32_t>(next());
+        } else if (a == "--concordia") {
+            cc2 = static_cast<std::int32_t>(next());
         } else if (a == "--largo") {
             tyrants = 100;
             tyrant_years = 20;
@@ -437,7 +510,8 @@ int main(int argc, char** argv) {
         } else {
             std::fprintf(stderr,
                          "Uso: galsim_prestige_criteria [--semillas N] [--anios Y] [--tiranos M] [--anios-tirano Z] [--impone K]\n"
-                         "                              [--anios-impone W] [--r17 N] [--largo] [--comprobar] [--detalle SEMILLA]\n");
+                         "                              [--anios-impone W] [--r17 N] [--concordia N] [--largo] [--comprobar]\n"
+                         "                              [--detalle SEMILLA]\n");
             return 2;
         }
     }
@@ -566,6 +640,87 @@ int main(int argc, char** argv) {
                 "%d partidas por encima; al final, %.1f de media\n",
                 kPa2Seeds, kPa2Years, pa2_max, cap, pa2_over, pa2_end / kPa2Seeds);
 
+    // ---- Calidad 0082 e (P1348, P1349): PA3, MT1, MT2 and the trust of the passive player against the one who plays.
+    constexpr std::int32_t kGoalYears = 5;
+    std::int32_t pa3_rank = 0;
+    std::int64_t pa3_over = 0;
+    std::int64_t mt1_chosen = 0;
+    std::int64_t mt1_met = 0;
+    std::int64_t mt2_chosen = 0;
+    std::int64_t mt2_met = 0;
+    std::array<std::int64_t, goal_code::kGoals> mt2_by{};
+    std::array<std::int64_t, goal_code::kGoals> mt2_met_by{};
+    std::vector<double> trust_passive(kGoalYears, 0.0);
+    std::vector<double> trust_player(kGoalYears, 0.0);
+    std::int32_t player_followed = 0;
+    std::vector<double> mt2_spent;
+    for (std::int32_t s = 1; s <= kPa2Seeds; ++s) {
+        const Result passive = play(static_cast<std::uint64_t>(s), kGoalYears, Player::kPassive, false);
+        const Result first = play(static_cast<std::uint64_t>(s), kGoalYears, Player::kGoalFirst, false);
+        const Result player = play(static_cast<std::uint64_t>(s), kGoalYears, Player::kCareSpend, false);
+        if (!passive.ok || !first.ok || !player.ok) return 1;
+        if (passive.max_rank > prestige_code::kListened) {
+            ++pa3_rank;
+            std::printf("  PA3: semilla %d pasa de «Te escuchan»; confianza media al acabar cada año:", s);
+            for (const std::int32_t t : passive.trust_end) std::printf(" %d", t);
+            std::printf("\n");
+        }
+        pa3_over += passive.well_over_cap;
+        mt1_chosen += first.goals_chosen;
+        mt1_met += first.goals_met;
+        mt2_chosen += player.goals_chosen;
+        mt2_met += player.goals_met;
+        for (std::size_t g = 0; g < goal_code::kGoals; ++g) {
+            mt2_by[g] += player.chosen_by[g];
+            mt2_met_by[g] += player.met_by[g];
+        }
+        for (std::size_t y = 0; y < kGoalYears; ++y) {
+            trust_passive[y] += y < passive.trust_end.size() ? passive.trust_end[y] : 0;
+            trust_player[y] += y < player.trust_end.size() ? player.trust_end[y] : 0;
+        }
+        if (player.first_followed >= 3 && player.first_followed <= 5) ++player_followed;
+        double sum = 0;
+        double n = 0;
+        for (std::size_t y = 1; y < player.spent_at_cap.size() && y <= 4; ++y) {
+            sum += player.spent_at_cap[y];
+            ++n;
+        }
+        mt2_spent.push_back(n > 0 ? sum / n : 0.0);
+    }
+    const auto share = [](std::int64_t a, std::int64_t b) { return b > 0 ? 100.0 * static_cast<double>(a) / static_cast<double>(b) : 0.0; };
+    std::printf("PA3 · Jugador pasivo, %d partidas de %d años: pasan de «Te escuchan» %d (pide 0); casas que «casa bien» sube por "
+                "encima del techo de confianza (%d): %lld (pide 0)\n",
+                kPa2Seeds, kGoalYears, pa3_rank, cap, static_cast<long long>(pa3_over));
+    std::printf("MT1 · Elige siempre la primera meta y no hace nada más (%d × %d años): cumple %lld de %lld (%.0f %%; pide ≤ 33 %%)\n",
+                kPa2Seeds, kGoalYears, static_cast<long long>(mt1_met), static_cast<long long>(mt1_chosen), share(mt1_met, mt1_chosen));
+    std::printf("MT2 · El jugador de R9a elige la primera meta y la trabaja (%d × %d años): cumple %lld de %lld (%.0f %%; pide ≥ 60 %%)\n",
+                kPa2Seeds, kGoalYears, static_cast<long long>(mt2_met), static_cast<long long>(mt2_chosen), share(mt2_met, mt2_chosen));
+    std::printf("  por meta (elegidas / cumplidas):");
+    for (std::uint8_t g = 0; g < goal_code::kGoals; ++g) {
+        std::printf(" %u %lld/%lld%s", g, static_cast<long long>(mt2_by[g]), static_cast<long long>(mt2_met_by[g]), g + 1 < goal_code::kGoals ? ";" : "\n");
+    }
+    std::printf("  R9a con metas (P1339: gasta 10 cada día que amanece en el techo): %.1f mandatos al año, años 2–5 (pide 5–8); "
+                "«Te siguen» del 3.º al 5.º año en %d de %d (R9d pide 16 de 20)\n",
+                mean(mt2_spent), player_followed, kPa2Seeds);
+    std::printf("  Confianza media al acabar cada año, pasivo / juega:");
+    for (std::size_t y = 0; y < kGoalYears; ++y) {
+        std::printf(" %zu.º %.1f / %.1f%s", y + 1, trust_passive[y] / kPa2Seeds, trust_player[y] / kPa2Seeds, y + 1 < kGoalYears ? ";" : "\n");
+    }
+
+    // ---- CC2 (P1350): the concord at each close in N games of 10 years with neighbours and conflicts.
+    std::array<std::int64_t, 3> cc2_closes{};
+    for (std::int32_t s = 1; s <= cc2; ++s) {
+        const Result r = play(static_cast<std::uint64_t>(s), 10, Player::kPassive, false, true);
+        if (!r.ok) return 1;
+        for (std::size_t k = 0; k < 3; ++k) cc2_closes[k] += r.concord_closes[k];
+    }
+    const std::int64_t cc2_total = cc2_closes[0] + cc2_closes[1] + cc2_closes[2];
+    if (cc2 > 0) {
+        std::printf("CC2 · Concordia al cerrar cada estación, %d partidas de 10 años con vecinos y conflictos (pasivo): buena %.0f %% "
+                    "(pide 50–80), tensa %.0f %% (15–40), mala %.0f %% (≤ 10)\n",
+                    cc2, share(cc2_closes[0], cc2_total), share(cc2_closes[1], cc2_total), share(cc2_closes[2], cc2_total));
+    }
+
     // ---- PE11 (P1329): the stores for the winter count only in a year the player foresaw (106 or 102).
     double pe11_act = 0;
     double pe11_passive = 0;
@@ -689,6 +844,14 @@ int main(int argc, char** argv) {
     };
     std::printf("Comprobación:\n");
     verdict("PA2 (pasivo: prestigio ≤ techo_pasivo todo el tiempo)", pa2_over == 0);
+    verdict("PA3 (pasivo 5 años: nunca «Te siguen»; «casa bien» no pasa del techo de confianza)", pa3_rank == 0 && pa3_over == 0);
+    verdict("MT1 (la primera meta sin hacer nada: ≤ 1 de cada 3)", mt1_met * 3 <= mt1_chosen);
+    verdict("MT2 (el jugador de R9a con su meta: ≥ 60 %)", mt2_met * 10 >= mt2_chosen * 6);
+    if (cc2 > 0) {
+        verdict("CC2 (concordia: buena 50–80 %, tensa 15–40 %, mala ≤ 10 %)",
+                cc2_closes[0] * 100 >= cc2_total * 50 && cc2_closes[0] * 100 <= cc2_total * 80 && cc2_closes[1] * 100 >= cc2_total * 15 &&
+                    cc2_closes[1] * 100 <= cc2_total * 40 && cc2_closes[2] * 100 <= cc2_total * 10);
+    }
     verdict("PE11 (causa 11: quien prevé +8 a +10 al año, el pasivo 0)", pe11_act >= 8 && pe11_act <= 10 && pe11_passive == 0);
     verdict("R9a (cuida: 5–8 mandatos al año)", care_y >= 5 && care_y <= 8);
     verdict("R9b (descuida: 0–2)", neglect_y <= 2);

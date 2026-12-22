@@ -1,0 +1,11 @@
+# Calidad 0082 e (P1304, P1349): the goals of the year. Seed 42: the founding's
+# assembly offers three and «ninguna»; the first is chosen and the header follows it;
+# a year later the spring assembly offers again, without the one met alone.
+meta
+meta 1
+dia
+seguir
+seguir
+seguir
+seguir
+fin

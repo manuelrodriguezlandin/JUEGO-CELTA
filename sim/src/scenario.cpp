@@ -253,6 +253,7 @@ CastroSetup add_castro_systems(World& world, const CastroData& data) {
     setup.mountain->set_construction(setup.construction);
     setup.construction->set_mountain(setup.mountain);
     setup.prestige->set_mountain(setup.mountain);
+    setup.prestige->set_readers(setup.conflicts, setup.construction, setup.skills, setup.zones);
     // The larder in sight (ADR 0076), the last: read-only, never any state.
     setup.larder = static_cast<LarderSystem*>(world.add_system(std::make_unique<LarderSystem>(
         *data.larder, setup.food, setup.zones, setup.construction, setup.assembly)));

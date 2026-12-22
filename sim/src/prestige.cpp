@@ -11,9 +11,12 @@
 #include "galsim/agenda.hpp"
 #include "galsim/assembly.hpp"
 #include "galsim/calendar.hpp"
+#include "galsim/conflicts.hpp"
+#include "galsim/construction.hpp"
 #include "galsim/event_kinds.hpp"
 #include "galsim/food.hpp"
 #include "galsim/mountain.hpp"
+#include "galsim/skills.hpp"
 #include "galsim/zones.hpp"
 
 namespace galsim {
@@ -77,11 +80,58 @@ constexpr ParamSlot kPrestigeParameters[] = {
     {"acaparar_tope", "prestigio", &PP::hoard_cap, 0, 100},
     {"hambre_evitable", "prestigio", &PP::avoidable_death, 0, 100},
     {"invierno_sin_prever", "prestigio", &PP::unforeseen_winter, 0, 100},
+    // Calidad 0082 e (P1348-P1350).
+    {"techo_pasivo_confianza", "confianza", &PP::trust_passive_cap, 50, 64},
+    {"meta_prestigio", "prestigio", &PP::goal_prestige, 0, 20},
+    {"meta_confianza", "confianza", &PP::goal_trust, 0, 10},
+    {"metas_ofrecidas", "metas", &PP::goals_offered, 1, 3},
+    {"meta_mes_techo", "mes", &PP::goal_roof_month, 1, 12},
+    {"meta_mes_siega", "mes", &PP::goal_harvest_month, 1, 12},
+    {"meta_lena_dias", "dias", &PP::goal_wood_days, 1, 730},
+    {"meta_reserva_dias", "dias", &PP::goal_reserve_days, 1, 365},
+    {"meta_ganado_pct", "porcentaje", &PP::goal_herd_pct, 1, 200},
+    {"meta_saber_nivel", "nivel", &PP::goal_skill_level, 1, 10},
+    {"meta_saber_edad_min", "anios", &PP::goal_skill_age_min, 0, 100},
+    {"meta_saber_edad_max", "anios", &PP::goal_skill_age_max, 0, 100},
+    {"concordia_pleito", "puntos", &PP::concord_dispute, 0, 20},
+    {"concordia_aviso", "puntos", &PP::concord_leaving, 0, 20},
+    {"concordia_deuda", "puntos", &PP::concord_debt, 0, 20},
+    {"concordia_hambre", "puntos", &PP::concord_hunger, 0, 20},
+    {"concordia_confianza_baja", "confianza", &PP::concord_trust_low, 0, 100},
+    {"concordia_puntos_baja", "puntos", &PP::concord_trust_low_points, 0, 20},
+    {"concordia_confianza_muy_baja", "confianza", &PP::concord_trust_very_low, 0, 100},
+    {"concordia_puntos_muy_baja", "puntos", &PP::concord_trust_very_low_points, 0, 20},
+    {"concordia_tensa", "puntos", &PP::concord_tense, 1, 50},
+    {"concordia_mala", "puntos", &PP::concord_bad, 1, 50},
 };
 
 std::int32_t clamp100(std::int64_t v) { return static_cast<std::int32_t>(std::clamp<std::int64_t>(v, 0, 100)); }
 
 std::int32_t season_index(const World& world) { return static_cast<std::int32_t>(season_of(world.date().day_of_year)); }
+
+// The day of the year (0 = 1 January) of the 1st of `month` (1-12).
+std::int32_t first_of_month(std::int32_t month) {
+    constexpr std::int32_t kStart[12] = {0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334};
+    return kStart[std::clamp(month, 1, 12) - 1];
+}
+
+// The first game day after `from` whose day of the year is `doy`.
+std::int64_t next_day_of_year(const World& world, std::int64_t from, std::int32_t doy) {
+    for (std::int64_t d = from + 1; d <= from + kDaysPerYear; ++d) {
+        if (date_from_days(world.config().start_year, d).day_of_year == doy) return d;
+    }
+    return -1;
+}
+
+// The first day of the year (0 = 1 January) of a season.
+std::int32_t season_first_day(Season season) {
+    for (std::int32_t d = 0; d < 365; ++d) {
+        if (season_of(d) == season && season_of((d + 364) % 365) != season) return d;
+    }
+    return 0;
+}
+
+std::uint8_t goal_bit(std::uint8_t goal) { return static_cast<std::uint8_t>(1U << goal); }
 
 }  // namespace
 
@@ -122,6 +172,11 @@ PrestigeLoadResult prestige_from_json(const json::Value& document) {
     if (!(p.rank_listened < p.rank_followed && p.rank_followed < p.rank_command)) {
         return fail("mando: the rank thresholds must go up (te_escuchan < te_siguen < mandas)");
     }
+    if (p.goal_skill_age_min > p.goal_skill_age_max) return fail("mando: meta_saber_edad_min must be <= meta_saber_edad_max");
+    if (p.concord_trust_very_low > p.concord_trust_low) {
+        return fail("mando: concordia_confianza_muy_baja must be <= concordia_confianza_baja");
+    }
+    if (p.concord_tense >= p.concord_bad) return fail("mando: concordia_tensa must be < concordia_mala");
     data.fingerprint = h;
     PrestigeLoadResult result;
     result.data = std::move(data);
@@ -202,7 +257,13 @@ bool PrestigeSystem::enable(World& world, SettlementId settlement) {
     c.enabled_day = world.days_elapsed();
     const auto it = std::lower_bound(castros_.begin(), castros_.end(), settlement,
                                      [](const CastroPrestige& x, SettlementId s) { return x.id < s; });
-    castros_.insert(it, c);
+    CastroPrestige& added = *castros_.insert(it, c);
+    // P1349: the goals of the year are offered on the eve of the first assembly too.
+    if (assembly_ != nullptr && assembly_->player_settlement() == settlement &&
+        assembly_->is_assembly_day(world, settlement, world.days_elapsed() + 1)) {
+        make_offer(world, added);
+    }
+    added.concord = concord(world, settlement).level;
     return true;
 }
 
@@ -570,7 +631,10 @@ void PrestigeSystem::close_season(World& world, CastroPrestige& c, std::int32_t 
                                    event_kind::trust_cause::kHouseBad);
             } else if (house.verdict == prestige_code::kVerdictWell) {
                 ++well;
-                change_house_trust(world, houses, house.house, house.head, house.base_trust, p.trust_well,
+                // P1348: what comes alone raises the trust the assembly sees only up to techo_pasivo_confianza.
+                const std::int32_t seen = clamp100(std::int64_t{house.base_trust} + trust_offset(house.head));
+                const std::int32_t up = std::min(p.trust_well, std::max(0, p.trust_passive_cap - seen));
+                change_house_trust(world, houses, house.house, house.head, house.base_trust, up,
                                    event_kind::trust_cause::kHouseWell);
             }
             house.trust = clamp100(std::int64_t{house.base_trust} + trust_offset(house.head));
@@ -602,6 +666,12 @@ void PrestigeSystem::close_season(World& world, CastroPrestige& c, std::int32_t 
     if (loss != 0) {
         world.record_event(event_kind::kPrestigeSeason, c.id, static_cast<std::uint32_t>(bad),
                            event_kind::prestige_value(-loss, prestige_code::kHousesBad));
+    }
+    if (closed_season == static_cast<std::int32_t>(Season::Autumn)) {
+        // P1349: the reserve and the herd are judged when the autumn closes (after the slaughter).
+        judge_goal_at(world, c, goal_code::kBadYear, true);
+        judge_goal_at(world, c, goal_code::kHerd, true);
+        c.herd_autumn = herd_per_mouth(world, c.id);
     }
     const std::int32_t economy = close_economy(world, c, closed_season, closes, houses, c.prestige + gain - loss);
     c.prestige = clamp100(std::int64_t{c.prestige} + gain - loss + economy);
@@ -707,7 +777,18 @@ void PrestigeSystem::on_day(World& world) {
             }
         }
     }
+    const PrestigeParams& p = data_.params;
+    const std::int32_t doy = world.date().day_of_year;
     for (CastroPrestige& c : castros_) {
+        // P1349: the goals judged on their date, every year, chosen or not.
+        if (c.offer_day >= 0) {
+            if (doy == first_of_month(p.goal_harvest_month)) judge_goal_at(world, c, goal_code::kHarvest, true);
+            if (doy == first_of_month(p.goal_roof_month)) {
+                judge_goal_at(world, c, goal_code::kRoof, true);
+                judge_goal_at(world, c, goal_code::kWood, true);
+            }
+            if (today % 7 == 0 && (c.met & goal_bit(goal_code::kKnow)) == 0) judge_goal_at(world, c, goal_code::kKnow, false);
+        }
         if (c.season == season) continue;
         close_season(world, c, c.season);
         c.season = season;
@@ -715,6 +796,305 @@ void PrestigeSystem::on_day(World& world) {
             if (all[id - 1].home == c.id && id <= season_.size()) season_[id - 1] = PersonSeason{};
         }
     }
+    for (CastroPrestige& c : castros_) {
+        // The eve of the spring assembly: the year closes and the new goals are offered.
+        if (assembly_ != nullptr && assembly_->player_settlement() == c.id && season == static_cast<std::int32_t>(Season::Winter) &&
+            assembly_->is_assembly_day(world, c.id, today + 1) &&
+            season_of(date_from_days(world.config().start_year, today + 1).day_of_year) == Season::Spring) {
+            make_offer(world, c);
+        }
+        // P1350: the concord's level looked at once a week (with the hunger's look; 0041: the food's
+        // part costs ~60 ns a person-day if read every day). The header reads it every day.
+        if (today % 7 == 0) look_concord(world, c);
+    }
+}
+
+
+// ------------------------------------------------------------------ calidad 0082 e
+
+Concord PrestigeSystem::concord(const World& world, SettlementId settlement) const {
+    // P1350: points of what already exists, read today; no conduct changes.
+    Concord out;
+    const PrestigeParams& p = data_.params;
+    const CastroPrestige* c = castro(settlement);
+    if (c == nullptr) return out;
+    const std::span<const Person> all = world.people().all();
+    const auto ours = [&](PersonId id) { return id >= 1 && id <= all.size() && all[id - 1].home == settlement; };
+    // A warning first, then disputes, hunger, trust and debts (the order of ties).
+    if (conflicts_ != nullptr && conflicts_->enabled()) {
+        for (const LeaveWarning& w : conflicts_->leave_warnings()) {
+            if (ours(w.house)) out.causes.push_back({concord_code::kLeaving, p.concord_leaving, w.house, w.other});
+        }
+        for (const Conflict& k : conflicts_->conflicts()) {
+            if (k.open() && k.inside() && ours(k.house)) out.causes.push_back({concord_code::kDispute, p.concord_dispute, k.house, k.accused});
+        }
+    }
+    if (food_ != nullptr && food_->enabled_for(settlement)) {
+        const CastroCover cover = food_->cover_today(world, settlement, false);
+        // The house furthest below lo justo (by days of its need) and the one furthest above its margin.
+        std::size_t low = cover.size();
+        std::size_t high = cover.size();
+        std::int64_t low_days = 0;
+        std::int64_t high_days = 0;
+        for (std::size_t g = 0; g < cover.size(); ++g) {
+            const std::int64_t need = std::max<std::int64_t>(1, cover.need_day[g]);
+            const std::int64_t stores = cover.free[g] + cover.reserve[g];
+            if (cover.free[g] < cover.just[g]) {
+                const std::int64_t days = (cover.just[g] - cover.free[g]) / need;
+                if (low == cover.size() || days > low_days) {
+                    low = g;
+                    low_days = days;
+                }
+            } else if (stores > cover.margin[g]) {
+                const std::int64_t days = (stores - cover.margin[g]) / need;
+                if (high == cover.size() || days > high_days) {
+                    high = g;
+                    high_days = days;
+                }
+            }
+        }
+        if (low < cover.size() && high < cover.size()) {
+            out.causes.push_back({concord_code::kUnevenHunger, p.concord_hunger, cover.house[low], cover.house[high]});
+        }
+    }
+    if (c->mean_trust < p.concord_trust_very_low) {
+        out.causes.push_back({concord_code::kLowTrust, p.concord_trust_very_low_points, static_cast<PersonId>(c->mean_trust), kNobody});
+    } else if (c->mean_trust < p.concord_trust_low) {
+        out.causes.push_back({concord_code::kLowTrust, p.concord_trust_low_points, static_cast<PersonId>(c->mean_trust), kNobody});
+    }
+    if (food_ != nullptr && food_->enabled_for(settlement)) {
+        for (const Debt& d : food_->debts()) {
+            if (d.settlement != settlement || !d.overdue || d.left <= 0 || d.borrower.empty()) continue;
+            out.causes.push_back({concord_code::kDebt, p.concord_debt, d.borrower.front(), d.lender.empty() ? kNobody : d.lender.front()});
+        }
+    }
+    std::stable_sort(out.causes.begin(), out.causes.end(),
+                     [](const ConcordCause& a, const ConcordCause& b) { return a.points > b.points; });
+    std::erase_if(out.causes, [](const ConcordCause& x) { return x.points <= 0; });
+    for (const ConcordCause& x : out.causes) out.points += x.points;
+    out.level = out.points >= p.concord_bad     ? concord_code::kBad
+                : out.points >= p.concord_tense ? concord_code::kTense
+                                                : concord_code::kGood;
+    return out;
+}
+
+std::int32_t PrestigeSystem::herd_per_mouth(const World& world, SettlementId settlement) const {
+    if (food_ == nullptr || !food_->enabled_for(settlement)) return -1;
+    const HerdView v = food_->herd_view(world, settlement);
+    if (!v.on || v.units_x100 <= 0) return -1;
+    std::int64_t raw = 0;
+    for (const Fixed h : v.heads) raw += std::max<std::int64_t>(0, h.raw());
+    // heads x 100 000 / (units x 100) = heads a mouth x 1000; the heads in Q32.32.
+    const std::int64_t value = (raw / v.units_x100) * 100000 / (std::int64_t{1} << 32);
+    return static_cast<std::int32_t>(std::clamp<std::int64_t>(value, 0, INT32_MAX));
+}
+
+GoalProgress PrestigeSystem::goal_progress(const World& world, SettlementId settlement, std::uint8_t goal) const {
+    GoalProgress g;
+    g.goal = goal;
+    const CastroPrestige* c = castro(settlement);
+    if (c == nullptr || goal >= goal_code::kGoals) return g;
+    const PrestigeParams& p = data_.params;
+    const std::int64_t today = world.days_elapsed();
+    const std::int64_t from = c->offer_day >= 0 ? c->offer_day : today;
+    const std::int64_t year_end = next_day_of_year(world, from, season_first_day(Season::Spring) - 1);
+    const bool food = food_ != nullptr && food_->enabled_for(settlement);
+    switch (goal) {
+        case goal_code::kRoof: {
+            // Houses under their own roof or with kin, of all the houses (one a house).
+            std::int64_t houses = 0;
+            if (agenda_ != nullptr) {
+                for (const PersonId id : world.people().living()) {
+                    if (world.people().all()[id - 1].home == settlement && agenda_->household_of(id) == id) ++houses;
+                }
+            }
+            const std::int64_t roofless =
+                construction_ != nullptr && construction_->enabled_for(settlement) ? construction_->houses_without_roof(world, settlement) : 0;
+            g.now = houses - roofless;
+            g.target = houses;
+            g.met_now = construction_ != nullptr && construction_->enabled_for(settlement) && houses > 0 && roofless == 0;
+            g.deadline = next_day_of_year(world, from, first_of_month(p.goal_roof_month));
+            break;
+        }
+        case goal_code::kHarvest: {
+            const CastroCover cover = food ? food_->cover_today(world, settlement, false) : CastroCover{};
+            std::int64_t below = 0;
+            for (std::size_t h = 0; h < cover.size(); ++h) below += cover.free[h] < cover.just[h] ? 1 : 0;
+            g.now = cover.size() > 0 ? below : -1;  // -1: the food did not count the houses today (the founding day)
+            g.target = 0;
+            g.met_now = food && cover.size() > 0 && below == 0;
+            g.deadline = next_day_of_year(world, from, first_of_month(p.goal_harvest_month));
+            break;
+        }
+        case goal_code::kWood: {
+            const std::int64_t days = zones_ != nullptr ? zones_->wood_days(settlement, p.goal_roof_month - 1) : -1;
+            g.now = std::max<std::int64_t>(0, days);
+            g.target = p.goal_wood_days;
+            g.met_now = days >= p.goal_wood_days;
+            g.deadline = next_day_of_year(world, from, first_of_month(p.goal_roof_month));
+            break;
+        }
+        case goal_code::kPeace: {
+            const Concord k = concord(world, settlement);
+            for (const ConcordCause& x : k.causes) {
+                g.now += x.kind == concord_code::kDispute || x.kind == concord_code::kLeaving ? 1 : 0;
+            }
+            g.target = 0;
+            g.met_now = g.now == 0;
+            g.deadline = year_end;
+            break;
+        }
+        case goal_code::kBadYear: {
+            const CastroCover cover = food ? food_->cover_today(world, settlement, false) : CastroCover{};
+            std::int64_t reserve = 0;
+            std::int64_t need = 0;
+            for (std::size_t h = 0; h < cover.size(); ++h) {
+                reserve += cover.reserve[h];
+                need += cover.need_day[h];
+            }
+            g.now = need > 0 ? reserve / need : -1;
+            g.target = p.goal_reserve_days;
+            g.met_now = need > 0 && g.now >= p.goal_reserve_days;
+            g.deadline = next_day_of_year(world, from, season_first_day(Season::Winter));
+            break;
+        }
+        case goal_code::kHerd: {
+            // The % above last autumn's heads a mouth (the base when offered).
+            const std::int32_t base = c->offer_day >= 0 ? c->herd_base : c->herd_autumn;
+            const std::int32_t now = herd_per_mouth(world, settlement);
+            g.now = base > 0 && now >= 0 ? (std::int64_t{now} - base) * 100 / base : 0;
+            g.target = p.goal_herd_pct;
+            g.met_now = base > 0 && now >= 0 && std::int64_t{now} * 100 >= std::int64_t{base} * (100 + p.goal_herd_pct);
+            g.deadline = next_day_of_year(world, from, season_first_day(Season::Winter));
+            break;
+        }
+        case goal_code::kKnow: {
+            // The best level of someone young enough in healing or building.
+            std::int64_t best = 0;
+            if (skills_ != nullptr) {
+                for (const PersonId id : world.people().living()) {
+                    const Person& person = world.people().all()[id - 1];
+                    if (person.home != settlement) continue;
+                    const std::int64_t age = People::age_years(person, today);
+                    if (age < p.goal_skill_age_min || age > p.goal_skill_age_max) continue;
+                    for (const std::size_t skill : {std::size_t{skill_code::kHealing}, std::size_t{skill_code::kBuilding}}) {
+                        best = std::max<std::int64_t>(best, skills_->level(id, skill));
+                    }
+                }
+            }
+            g.now = best;
+            g.target = p.goal_skill_level;
+            g.met_now = skills_ != nullptr && best >= p.goal_skill_level;
+            g.deadline = year_end;
+            break;
+        }
+        default: break;
+    }
+    return g;
+}
+
+std::uint32_t PrestigeSystem::goal_reason(SettlementId settlement, std::uint8_t goal, std::int64_t day) const noexcept {
+    const CastroPrestige* c = castro(settlement);
+    if (c == nullptr || c->goal != goal_code::kUnchosen || day > c->choose_until || day <= c->offer_day) {
+        return order_reason::kNotPossible;
+    }
+    if (goal == goal_code::kNone) return order_reason::kNone;
+    return std::find(c->offer.begin(), c->offer.end(), goal) != c->offer.end() ? order_reason::kNone : order_reason::kInvalidParams;
+}
+
+OrderResult PrestigeSystem::on_order(World& world, const Order& order) {
+    if (order.kind != order_kind::kChooseGoal) return OrderResult::not_mine();
+    if (order.params[0] < 0 || order.params[0] > 0xFF || order.params[1] != 0 || order.params[2] != 0 || order.params[3] != 0) {
+        return OrderResult::rejected(order_reason::kInvalidParams);
+    }
+    const auto settlement = static_cast<SettlementId>(order.target);
+    const auto goal = static_cast<std::uint8_t>(order.params[0]);
+    const std::uint32_t reason = goal_reason(settlement, goal, world.days_elapsed());
+    if (reason != order_reason::kNone) return OrderResult::rejected(reason);
+    CastroPrestige& c = *castro_mut(settlement);
+    c.goal = goal;
+    const GoalProgress g = goal_progress(world, settlement, goal);
+    world.record_event(event_kind::kGoal, settlement, goal, goal_value::pack(goal_code::kChosen, g.now, g.target));
+    return OrderResult::applied();
+}
+
+// Judges goal `goal` today: its bit if it is met; the chosen one, met (with
+// its reward) or, if `final`, expired.
+void PrestigeSystem::judge_goal_at(World& world, CastroPrestige& c, std::uint8_t goal, bool final) {
+    if (c.offer_day < 0 || goal >= goal_code::kGoals) return;
+    const GoalProgress g = goal_progress(world, c.id, goal);
+    if (g.met_now) c.met = static_cast<std::uint8_t>(c.met | goal_bit(goal));
+    if (c.goal != goal || c.goal_done != 0) return;
+    if (!g.met_now && !final) return;
+    const std::int64_t value = goal_value::pack(g.met_now ? goal_code::kMet : goal_code::kExpired, g.now, g.target);
+    world.record_event(event_kind::kGoal, c.id, goal, value);
+    c.goal_done = g.met_now ? goal_code::kMet : goal_code::kExpired;
+    if (!g.met_now) return;
+    // P1349: above both passive caps.
+    const PrestigeParams& p = data_.params;
+    const std::int32_t before = c.prestige;
+    c.prestige = clamp100(std::int64_t{c.prestige} + p.goal_prestige);
+    c.account[prestige_code::kGoalMet] += c.prestige - before;
+    if (agenda_ == nullptr || assembly_ == nullptr || p.goal_trust == 0) return;
+    const std::int64_t today = world.days_elapsed();
+    const std::vector<PersonId> houses = provisional_households(world, agenda_->data().params, demography_, today);
+    for (const AssemblyHouse& h : assembly_->houses(world, today)) {
+        change_house_trust(world, houses, h.house, h.head, h.base_trust, p.goal_trust, event_kind::trust_cause::kGoalMet);
+    }
+}
+
+void PrestigeSystem::make_offer(World& world, CastroPrestige& c) {
+    const std::int64_t today = world.days_elapsed();
+    if (c.offer_day >= 0) {
+        // The year closes: peace and knowledge on their day, and the chosen one if still open.
+        judge_goal_at(world, c, goal_code::kPeace, true);
+        judge_goal_at(world, c, goal_code::kKnow, true);
+        if (c.goal < goal_code::kGoals) judge_goal_at(world, c, c.goal, true);
+        c.last_met = c.met;
+        c.last_goal = c.goal == goal_code::kUnchosen ? goal_code::kNone : c.goal;
+    }
+    c.met = 0;
+    c.goal_done = 0;
+    c.offer_day = today;
+    c.herd_base = c.herd_autumn;
+    const std::int64_t next = assembly_ != nullptr ? assembly_->next_assembly_day(world, today + 1) : -1;
+    c.choose_until = next > today + 1 ? next - 1 : today + 91;
+    c.offer.fill(goal_code::kNone);
+    std::size_t n = 0;
+    const auto wanted = static_cast<std::size_t>(std::clamp<std::int32_t>(data_.params.goals_offered, 1, goal_code::kOffered));
+    for (std::uint8_t goal = 0; goal < goal_code::kGoals && n < wanted; ++goal) {
+        // Not the one met alone last year without choosing it (P1349), nor one met today.
+        if ((c.last_met & goal_bit(goal)) != 0 && c.last_goal != goal) continue;
+        if (goal == goal_code::kHerd && c.herd_base <= 0) continue;
+        if (goal == goal_code::kWood && (zones_ == nullptr || zones_->wood_days(c.id, 0) < 0)) continue;
+        if ((goal == goal_code::kHarvest || goal == goal_code::kBadYear || goal == goal_code::kHerd) &&
+            (food_ == nullptr || !food_->enabled_for(c.id))) {
+            continue;
+        }
+        if (goal == goal_code::kRoof && (construction_ == nullptr || !construction_->enabled_for(c.id))) continue;
+        if (goal == goal_code::kKnow && skills_ == nullptr) continue;
+        const GoalProgress g = goal_progress(world, c.id, goal);
+        // Met today, or not known yet (the founding day). The herd counts only after the slaughter:
+        // in spring the births are in, so «today» says nothing.
+        if ((g.met_now && goal != goal_code::kHerd) || g.now < 0) continue;
+        c.offer[n++] = goal;
+    }
+    c.goal = n > 0 ? goal_code::kUnchosen : goal_code::kNone;
+}
+
+void PrestigeSystem::look_concord(World& world, CastroPrestige& c) {
+    const Concord k = concord(world, c.id);
+    if (k.level > c.concord) {
+        // Told when it gets worse, never when it gets better (P1350), with the cause that weighs most.
+        std::int64_t value = 0;
+        if (!k.causes.empty()) {
+            const ConcordCause& x = k.causes.front();
+            value = static_cast<std::int64_t>(x.kind) | (static_cast<std::int64_t>(x.a & 0xFFFFFF) << 8) |
+                    (static_cast<std::int64_t>(x.b & 0xFFFFFF) << 32);
+        }
+        world.record_event(event_kind::kConcord, c.id, k.level, value);
+    }
+    c.concord = k.level;
 }
 
 // ------------------------------------------------------------------ save
@@ -753,6 +1133,20 @@ std::uint64_t PrestigeSystem::state_hash() const noexcept {
         h = hash_mix(h, static_cast<std::uint64_t>(c.resent_closes));
         h = hash_mix(h, static_cast<std::uint64_t>(c.calm_closes));
         if (c.rival_cause != 0) h = hash_mix(h, c.rival_cause);  // worlds without a rival keep their hash
+        // Calidad 0082 e: the goals and the concord, once they exist.
+        if (c.offer_day >= 0 || c.concord != concord_code::kGood || c.herd_autumn >= 0) {
+            for (const std::uint8_t g : c.offer) h = hash_mix(h, g);
+            h = hash_mix(h, static_cast<std::uint64_t>(c.offer_day));
+            h = hash_mix(h, static_cast<std::uint64_t>(c.choose_until));
+            h = hash_mix(h, c.goal);
+            h = hash_mix(h, c.goal_done);
+            h = hash_mix(h, c.met);
+            h = hash_mix(h, c.last_met);
+            h = hash_mix(h, c.last_goal);
+            h = hash_mix(h, static_cast<std::uint64_t>(static_cast<std::int64_t>(c.herd_autumn)));
+            h = hash_mix(h, static_cast<std::uint64_t>(static_cast<std::int64_t>(c.herd_base)));
+            h = hash_mix(h, c.concord);
+        }
     }
     for (std::size_t i = 0; i < offsets_.size(); ++i) {
         if (offsets_[i] == 0) continue;
@@ -832,6 +1226,20 @@ void PrestigeSystem::save(Writer& out) const {
         if (season_[i].short_days == 0) continue;
         out.u32(static_cast<std::uint32_t>(i + 1));
         out.u8(season_[i].short_days);
+    }
+    // Fifth part (calidad 0082 e): the goals of the year and the concord's level.
+    for (const CastroPrestige& c : castros_) {
+        for (const std::uint8_t g : c.offer) out.u8(g);
+        out.i64(c.offer_day);
+        out.i64(c.choose_until);
+        out.u8(c.goal);
+        out.u8(c.goal_done);
+        out.u8(c.met);
+        out.u8(c.last_met);
+        out.u8(c.last_goal);
+        out.i32(c.herd_autumn);
+        out.i32(c.herd_base);
+        out.u8(c.concord);
     }
 }
 
@@ -951,6 +1359,34 @@ bool PrestigeSystem::load(Reader& in) {
             last = id;
             if (seasons.size() < id) seasons.resize(id);
             seasons[id - 1].short_days = days;
+        }
+    }
+    if (in.ok() && !in.at_end()) {
+        // Fifth part (calidad 0082 e); a block of before loads with no goals.
+        const auto goal_ok = [](std::uint8_t g, bool open) {
+            return g < goal_code::kGoals || g == goal_code::kNone || (open && g == goal_code::kUnchosen);
+        };
+        for (CastroPrestige& c : castros) {
+            for (std::uint8_t& g : c.offer) g = in.u8();
+            c.offer_day = in.i64();
+            c.choose_until = in.i64();
+            c.goal = in.u8();
+            c.goal_done = in.u8();
+            c.met = in.u8();
+            c.last_met = in.u8();
+            c.last_goal = in.u8();
+            c.herd_autumn = in.i32();
+            c.herd_base = in.i32();
+            c.concord = in.u8();
+            if (!in.ok() || c.offer_day < -1 || c.choose_until < -1 || !goal_ok(c.goal, true) || !goal_ok(c.last_goal, false) ||
+                (c.goal_done != 0 && c.goal_done != goal_code::kMet && c.goal_done != goal_code::kExpired) ||
+                c.met >= (1U << goal_code::kGoals) || c.last_met >= (1U << goal_code::kGoals) || c.herd_autumn < -1 ||
+                c.herd_base < -1 || c.concord > concord_code::kBad) {
+                return false;
+            }
+            for (const std::uint8_t g : c.offer) {
+                if (!goal_ok(g, false)) return false;
+            }
         }
     }
     if (!in.ok() || !in.at_end()) return false;

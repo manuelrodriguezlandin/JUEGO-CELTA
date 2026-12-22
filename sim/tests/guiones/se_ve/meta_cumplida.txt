@@ -1,0 +1,9 @@
+# Calidad 0082 e (P1349): a goal chosen and met. Seed 2: the zones the help suggests and the
+# first goal (a roof for every house), met on the 1st of November: +6 of prestige and +2 of
+# trust to each house, above what comes alone.
+zona sugerir
+meta 1
+seguir
+seguir
+seguir
+fin

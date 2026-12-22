@@ -51,7 +51,7 @@ std::int64_t FoodSystem::margin_line(std::int64_t just, std::int64_t need_day, s
                            reserve_weeks * 7 * need_day);
 }
 
-CastroCover FoodSystem::cover_today(const World& world, SettlementId settlement) const {
+CastroCover FoodSystem::cover_today(const World& world, SettlementId settlement, bool with_could) const {
     CastroCover out;
     const std::vector<HouseFood> hs = houses_processed(world, settlement);
     if (hs.empty()) return out;
@@ -85,6 +85,7 @@ CastroCover FoodSystem::cover_today(const World& world, SettlementId settlement)
         out.spare[g] = std::max<std::int64_t>(0, std::min(h.food - out.margin[g], store));
         out.gap[g] = out.free[g] < out.just[g] ? std::min(out.just[g] - out.free[g], loan * h.need_day) : 0;
     }
+    if (!with_could) return out;
     out.hungry.assign(n, 0);
     out.could.assign(n, 0);
     for (std::size_t g = 0; g < n; ++g) {

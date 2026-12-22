@@ -507,6 +507,17 @@ private:
     // «mandar <persona>» and «imponer <n.º>».
     std::string prestige_bar() const;
     std::string command_event_line(const Event& event) const;
+    // Calidad 0082 e (goals_text.cpp): the goals of the year and the concord (P1349, P1350).
+    std::string concord_bar() const;
+    std::string goal_bar() const;
+    std::string concord_words(const Concord& concord) const;
+    std::string concord_cause_words(std::uint8_t kind, PersonId a, PersonId b) const;
+    std::string goal_measure(const GoalProgress& goal) const;
+    std::string goal_deadline_words(const GoalProgress& goal) const;
+    void show_goal_offer(std::ostream& out) const;
+    void goal_command(std::span<const std::string_view> words, std::ostream& out);
+    std::string goal_event_line(const Event& event) const;
+    std::string concord_event_line(const Event& event) const;
     std::string season_close_text(const Event& close) const;
     // P703: the threshold below as well when the mean falls or is kNearThreshold near it.
     std::string rank_progress(std::uint8_t rank, std::int32_t mean, bool falling) const;
@@ -879,6 +890,7 @@ private:
 
 // «Te oyen», «Te escuchan», «Te siguen», «Mandas» (prestige_code ranks).
 std::string rank_words(std::uint8_t rank);
+std::string goal_name(std::uint8_t goal);  // goals_text.cpp (P1349)
 // Why the rival voice speaks (event_kind::rival_code it rose with): the bar and the parte (QA 2, N1).
 std::string rival_words(std::uint32_t cause);
 

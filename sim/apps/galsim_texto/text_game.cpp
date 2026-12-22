@@ -162,6 +162,8 @@ constexpr KindInfo kCatalog[] = {
      "sujeto: la persona; p0 encargo, p1 lugar, p2 días (como «encargo»)"},
     {order_kind::kImpose, "imponer", "Imponer una votación perdida (con «Mandas»)", "hasta la próxima asamblea",
      "sujeto: el número de la orden de la propuesta perdida"},
+    {order_kind::kChooseGoal, "meta", "Elegir la meta del año", "de la asamblea de primavera a la siguiente",
+     "sujeto: el castro; p0 meta (0 techo, 1 siega, 2 leña, 3 paz, 4 año malo, 5 ganado, 6 saber; 255 ninguna)"},
     {order_kind::kDilemmaMarriage, "dilema-boda", "Reserva · Una boda con Alto do Castro", "cuando se abra",
      "sujeto: la casa; p0 número del dilema, p1 opción (1-3), p2 jornadas de ayuda"},
 };
@@ -896,6 +898,8 @@ void TextGame::report(std::ostream& final_out) {
     if (const std::string bar = wood_bar(); !bar.empty()) out << bar << "\n";
     if (const std::string bar = acorn_bar(); !bar.empty()) out << bar << "\n";
     if (const std::string bar = prestige_bar(); !bar.empty()) out << bar << "\n";
+    if (const std::string bar = concord_bar(); !bar.empty()) out << bar << "\n";  // P1350
+    if (const std::string bar = goal_bar(); !bar.empty()) out << bar << "\n";     // P1349
     const std::string weather = weather_line();
     if (!weather.empty()) out << weather << "\n";
     if (const std::string eve = mountain_eve_line(); !eve.empty()) out << eve << "\n";
@@ -1170,6 +1174,12 @@ void TextGame::report(std::ostream& final_out) {
                 lines.push_back(when + "orden " + std::to_string(e.subject) + ": " +
                                 (e.object != 0 ? "en la casa de " + plain_name(e.object) + " dicen" : std::string("dicen")) +
                                 " «" + decline_phrase(e.value) + "».");
+                break;
+            case event_kind::kGoal:
+                if (const std::string line = goal_event_line(e); !line.empty()) lines.push_back(when + line);
+                break;
+            case event_kind::kConcord:
+                if (const std::string line = concord_event_line(e); !line.empty()) lines.push_back(when + line);
                 break;
             case event_kind::kPrestigeSeason:
             case event_kind::kRankChange:
@@ -1804,6 +1814,8 @@ void TextGame::show_assembly_menu(std::ostream& out) const {
     const AssemblyData& data = assembly_->data();
     out << "ASAMBLEA DE " << season_upper(season) << " (mañana) · puedes llevar hasta "
         << data.params.proposals_per_assembly << " propuestas, o ninguna. «·» = lo que harían sin ti.\n";
+    if (const std::string bar = concord_bar(); !bar.empty()) out << "  " << bar << "\n";  // P1350
+    show_goal_offer(out);  // P1349: the goals of the year, on the eve of the spring assembly
     for (const Proposal& p : data.proposals) {
         if (!p.in_season(season)) continue;
         out << "  " << p.id << " · " << p.name << "\n";
@@ -3215,6 +3227,8 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
                "  mandar <persona>   tras un «no» a un encargo (en los últimos 7 días), va porque lo mandas, pagando\n"
                "                 prestigio (desde «Te escuchan»; el precio sale en el parte, junto al «no»)\n"
                "  imponer <n.º>  con «Mandas», impón una propuesta que perdió en la asamblea de esta estación\n"
+               "  meta [<n.º>|ninguna]   la meta del año: la asamblea de primavera ofrece tres; cumplida, da prestigio\n"
+               "                 y confianza por encima de lo que llega solo\n"
             << (war_on() ? "  postura tranquilos|atentos|peligro   si alguien vela de noche y el ganado se recoge antes (cuesta leche y,\n"
                            "                 sin motivo, confianza)\n"
                            "  perseguir ya|juntar <n>|dejar   ·   encuentro pelear|hablar|asustar|dejar   en la parada de un robo:\n"
@@ -3380,6 +3394,10 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
     }
     if (command == "mandar" || command == "imponer") {
         command_order(command, rest, out);
+        return true;
+    }
+    if (command == "meta") {
+        goal_command(rest, out);  // P1349
         return true;
     }
     if (command == "zona" || command == "zonas" || command == "encargo") {

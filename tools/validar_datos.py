@@ -2636,6 +2636,18 @@ PRESTIGE_PARAMETERS = {
     "reservas_tope": ("prestigio", 0, 100, "int"), "acaparar": ("prestigio", 0, 50, "int"),
     "acaparar_dias": ("dias", 7, 91, "int"), "acaparar_tope": ("prestigio", 0, 100, "int"),
     "hambre_evitable": ("prestigio", 0, 100, "int"), "invierno_sin_prever": ("prestigio", 0, 100, "int"),
+    # Calidad 0082 e (P1348-P1350): passive trust cap, goals of the year and concord.
+    "techo_pasivo_confianza": ("confianza", 50, 64, "int"), "meta_prestigio": ("prestigio", 0, 20, "int"),
+    "meta_confianza": ("confianza", 0, 10, "int"), "metas_ofrecidas": ("metas", 1, 3, "int"),
+    "meta_mes_techo": ("mes", 1, 12, "int"), "meta_mes_siega": ("mes", 1, 12, "int"),
+    "meta_lena_dias": ("dias", 1, 730, "int"), "meta_reserva_dias": ("dias", 1, 365, "int"),
+    "meta_ganado_pct": ("porcentaje", 1, 200, "int"), "meta_saber_nivel": ("nivel", 1, 10, "int"),
+    "meta_saber_edad_min": ("anios", 0, 100, "int"), "meta_saber_edad_max": ("anios", 0, 100, "int"),
+    "concordia_pleito": ("puntos", 0, 20, "int"), "concordia_aviso": ("puntos", 0, 20, "int"),
+    "concordia_deuda": ("puntos", 0, 20, "int"), "concordia_hambre": ("puntos", 0, 20, "int"),
+    "concordia_confianza_baja": ("confianza", 0, 100, "int"), "concordia_puntos_baja": ("puntos", 0, 20, "int"),
+    "concordia_confianza_muy_baja": ("confianza", 0, 100, "int"), "concordia_puntos_muy_baja": ("puntos", 0, 20, "int"),
+    "concordia_tensa": ("puntos", 1, 50, "int"), "concordia_mala": ("puntos", 1, 50, "int"),
 }
 
 
@@ -2658,6 +2670,12 @@ def check_prestige(rel, records: list, errors: list[str]) -> None:
             errors.append(f"{rel}: mandar_min no puede ser mayor que mandar_max")
         if seen["imponer_min"] > seen["imponer_max"]:
             errors.append(f"{rel}: imponer_min no puede ser mayor que imponer_max")
+        if seen["meta_saber_edad_min"] > seen["meta_saber_edad_max"]:
+            errors.append(f"{rel}: meta_saber_edad_min no puede ser mayor que meta_saber_edad_max")
+        if seen["concordia_confianza_muy_baja"] > seen["concordia_confianza_baja"]:
+            errors.append(f"{rel}: concordia_confianza_muy_baja no puede ser mayor que concordia_confianza_baja")
+        if seen["concordia_tensa"] >= seen["concordia_mala"]:
+            errors.append(f"{rel}: concordia_tensa debe ser menor que concordia_mala")
         if not seen["rango_te_escuchan"] < seen["rango_te_siguen"] < seen["rango_mandas"]:
             errors.append(f"{rel}: los umbrales de rango deben subir (te_escuchan < te_siguen < mandas)")
 

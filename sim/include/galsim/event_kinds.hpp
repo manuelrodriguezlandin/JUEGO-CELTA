@@ -362,6 +362,15 @@ inline constexpr std::uint32_t kTrade = 100;
 inline constexpr std::uint32_t kTradeRefused = 101;
 inline constexpr std::uint32_t kTradeOffer = 102;  // E3c: an offer of Una vida and its answer
 inline constexpr std::uint32_t kLastEconomyE3Event = 103;
+// 110-114: the command of El común, calidad 0082 e (prestige.hpp).
+// kGoal (P1349): the goal of the year. subject = settlement, object =
+// goal_code, value = goal_value(outcome, progress, target).
+inline constexpr std::uint32_t kGoal = 110;
+// kConcord (P1350): the concord of the castro got worse. subject =
+// settlement, object = level (concord_code), value = the cause that weighs
+// most: kind | a << 8 | b << 32 (24 bits each).
+inline constexpr std::uint32_t kConcord = 111;
+inline constexpr std::uint32_t kLastCommandE = 114;
 
 // Kinds in [kTestFirst, kTestLast] are reserved for the automated tests.
 inline constexpr std::uint32_t kTestFirst = 0xFFFF0000U;
@@ -440,6 +449,7 @@ inline constexpr std::uint32_t kFireOnYours = 11;  // the burn you ordered (720)
 // The economy (E2d, ADR 0079; recorded by the prestige system, object = settlement).
 inline constexpr std::uint32_t kLoanUnpaid = 12;    // what you asked a house to lend (900) did not come back
 inline constexpr std::uint32_t kForgiveThanks = 13; // a house forgiven on your errand (902) thanks you
+inline constexpr std::uint32_t kGoalMet = 14;       // the goal of the year you chose was met (P1349)
 }  // namespace trust_cause
 
 constexpr std::int64_t proposal_value(std::uint32_t kind, std::uint32_t outcome) noexcept {
