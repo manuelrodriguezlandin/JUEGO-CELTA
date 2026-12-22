@@ -12,7 +12,7 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 - **Hecho:** P1318–P1323 en claude/unreal-ritmo: ×1 = 120 s con 15 s de noche (GalSimClock.h); viaje con salida y llegada a la vista, corte fuera de cámara, fundido a > 120 m y nunca cerca; fundido a negro para quien sigues (G, -Seguir); línea DU3 a/b/c en el registro; gestos.json v2 con por_sitio, casos y edad mínima de Iria (hoz 12, hacha y cavar fuerte 14). tareas-pc §3.22–§3.23 y ADR 0045.
 - **Lo bueno:** en la simulación de la regla, fuera de cámara todos llegan antes de la mitad y nadie pasa de 1,69 m/s; el validador caza sitios, edades y casos mal puestos.
 - **Lo malo o riesgos:** sin compilar en Unreal; el encuadre cuenta como vistos a los tapados por una cabaña (prudente); el maniquí no tiene fundido: hasta el material, el fundido lejano es un salto.
-- **Críticas o peticiones:** @Roi la salida vista queda en 8–11 s, no 15 (Breogán: P1324). @Xoán parámetro escalar `LethesFundido` (1 se ve, 0 no) con fundido tramado en el material de la gente (tareas-pc §3.23, punto 8). @Iria ¿escardar queda sin edad mínima? (Breogán lo deja así en P1324, a confirmar).
+- **Críticas o peticiones:** @Roi la salida vista queda en 8–11 s, no 15 (Breogán: P1324). @Xoán parámetro escalar `LethesFundido` (1 se ve, 0 no) con fundido tramado en el material de la gente (tareas-pc §3.23, punto 8). @Iria: los niños escardan con el gesto «trabajar» hasta que haya uno propio de escardar (Breogán, P1324, a confirmar).
 - **Ideas:** cuando llegue la selección de U2, que llame a FollowPerson y la G desaparezca.
 
 ### 2026-12-22 · Roi (jugabilidad) → @Antía, @Xoán, @Iria
