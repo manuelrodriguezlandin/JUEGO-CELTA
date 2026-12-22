@@ -180,7 +180,7 @@ void TextGame::join_news(std::vector<NewsLine>& news, const std::vector<NewsInfo
         switch (group) {
             case news_group::kBirth: body = "nacen " + n + " criaturas: " + names; break;
             case news_group::kDeathAway: body = "mueren " + n + " personas en otros castros: " + names; break;
-            case news_group::kUnion: body = "se forman " + n + " parejas: " + names + ", cada cual con la suya"; break;
+            case news_group::kUnion: body = n + " parejas se juntan: " + names; break;
             case news_group::kMove: body = n + " personas cambian de castro: " + names; break;
             case news_group::kWorkOpened: body = "empiezan " + n + " obras: " + the_houses; break;
             case news_group::kHousingOld: body = "duermen en " + settlement_name(mother_) + ": " + the_houses; break;
@@ -194,7 +194,7 @@ void TextGame::join_news(std::vector<NewsLine>& news, const std::vector<NewsInfo
             case news_group::kExhausted: body = "acaban el día agotados: " + names; break;
             case news_group::kRation: body = "ven que la comida no llega a la siega y racionan: " + the_houses; break;
             case news_group::kAcornFull: body = "ya tienen toda la bellota que pueden guardar: " + the_houses; break;
-            case news_group::kFoodHelp: body = n + " veces una casa ayuda con comida a otra que se había quedado sin nada; reciben " + the_houses; break;
+            case news_group::kFoodHelp: body = n + " veces una casa da comida a otra que se había quedado sin nada; reciben " + the_houses; break;
             case news_group::kSeedEaten: body = "se comen parte de la simiente: " + the_houses; break;
             case news_group::kPlainFeast: body = "celebran con lo de cada día, que no están para gastar: " + the_houses; break;
             case news_group::kSownLess: body = "siembran menos de lo que querían, que no les quedaba simiente: " + the_houses; break;
