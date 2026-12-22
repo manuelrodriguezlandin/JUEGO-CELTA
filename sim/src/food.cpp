@@ -171,6 +171,29 @@ constexpr Slot<FP> kFoodParameters[] = {
     islot<FP>("perdon_anios", "anios", &FP::forgive_years, 0, 20),
     islot<FP>("lazo_ayuda_anios", "anios", &FP::bond_years, 0, 20),
     islot<FP>("parentesco_lazo2", "generaciones", &FP::kin_grade2, 2, 8),
+    // E3 (economia.md §17.8): the barter inside the castro.
+    islot<FP>("trueque_dia_semana", "dia", &FP::trade_weekday, 0, 6),
+    islot<FP>("anios_leche_valor", "anios", &FP::milk_value_years, 0, 10),
+    fslot<FP>("factor_simiente", "factor", &FP::seed_factor, Fixed::lit(1), Fixed::lit(5)),
+    fslot<FP>("necesidad_rojo", "factor", &FP::need_red, Fixed::lit(0), Fixed::lit(10)),
+    fslot<FP>("necesidad_ambar", "factor", &FP::need_amber, Fixed::lit(0), Fixed::lit(10)),
+    fslot<FP>("necesidad_verde", "factor", &FP::need_green, Fixed::lit(0), Fixed::lit(10)),
+    fslot<FP>("necesidad_sobra", "factor", &FP::need_spare, Fixed::lit(0), Fixed::lit(10)),
+    fslot<FP>("ganado_sobra", "proporcion", &FP::herd_spare, Fixed::lit(1), Fixed::lit(5)),
+    fslot<FP>("exigencia_base", "factor", &FP::ask_base, Fixed::lit(0.5), Fixed::lit(3)),
+    fslot<FP>("exigencia_generosa", "factor", &FP::ask_generous, Fixed::lit(0.5), Fixed::lit(3)),
+    fslot<FP>("exigencia_celosa", "factor", &FP::ask_jealous, Fixed::lit(0.5), Fixed::lit(3)),
+    fslot<FP>("exigencia_grado2", "factor", &FP::ask_grade2, Fixed::lit(-1), Fixed::lit(1)),
+    fslot<FP>("exigencia_pleito", "factor", &FP::ask_dispute, Fixed::lit(-1), Fixed::lit(1)),
+    fslot<FP>("exigencia_vencida", "factor", &FP::ask_overdue, Fixed::lit(-1), Fixed::lit(1)),
+    fslot<FP>("exigencia_ruido", "factor", &FP::ask_noise, Fixed::lit(0), Fixed::lit(0.5)),
+    islot<FP>("trueque_semanas", "semanas", &FP::trade_weeks, 1, 26),
+    islot<FP>("trueque_minimo_dias", "dias", &FP::trade_min_days, 0, 60),
+    islot<FP>("trueque_casas", "casas", &FP::trade_houses, 0, 20),
+    islot<FP>("trueque_por_semana", "tratos", &FP::trades_per_week, 0, 10),
+    fslot<FP>("trueque_suelo_ganado", "proporcion", &FP::trade_herd_floor, Fixed::lit(0), Fixed::lit(1)),
+    fslot<FP>("palabra_paso", "proporcion", &FP::speech_step, Fixed::lit(0), Fixed::lit(0.2)),
+    fslot<FP>("palabra_max", "proporcion", &FP::speech_max, Fixed::lit(0), Fixed::lit(0.5)),
 };
 
 // Twin of CLIMATE_PARAMETERS in tools/validar_datos.py.
@@ -337,6 +360,9 @@ std::string parse_food(const json::Value& document, FoodData& data) {
         return "comida: hambre_baja_dias <= hambre_media_dias <= hambre_larga_dias";
     }
     if (p.own_ration_min > p.own_ration) return "comida: racion_propia_minima > racion_propia";
+    if (!(p.need_spare <= p.need_green && p.need_green <= p.need_amber && p.need_amber <= p.need_red)) {
+        return "comida: necesidad_sobra <= necesidad_verde <= necesidad_ambar <= necesidad_rojo";
+    }
     if (p.day_milk_from > p.day_milk_to || p.day_shortage_from > p.day_shortage_to) {
         return "comida: a window ends before it starts";
     }
@@ -2277,6 +2303,10 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
     // between shares, so the ledger does not change.
     // E2c-2 (§16.4): the weekly help between kin, before P118 (the last resort).
     if (lending_ && p.ask_houses > 0 && today % 7 == 0) lend_week(world, castro, groups, ids);
+    // E3 (§17.5): the weekly barter, after the help between kin, before P118.
+    if (trade_ && p.trade_houses > 0 && p.trades_per_week > 0 && today % 7 == p.trade_weekday) {
+        trade_week(world, castro, groups, ids);
+    }
     if (p.help_days > 0) {
         std::vector<std::int64_t> stock(groups.size()), need_of_house(groups.size());
         for (std::size_t g = 0; g < groups.size(); ++g) {
@@ -3004,6 +3034,7 @@ std::uint64_t FoodSystem::state_hash() const noexcept {
         h = hash_mix(h, f.kind);
         for (const std::int64_t v : f.params) h = hash_mix(h, static_cast<std::uint64_t>(v));
     }
+    if (trade_) h = hash_mix(h, 0x45335452U);  // E3 on (the hashes without it keep)
     return h;
 }
 
@@ -3052,7 +3083,8 @@ void FoodSystem::save(Writer& out) const {
     // the house (P692-P694); section 3 = section 2 and the classes of each
     // share (E2a, §16.2).
     const bool lending_state = !debts_.empty() || !repaid_.empty() || next_debt_ > 1 || !told_.empty() || !waits_.empty();
-    out.u8(lending_state ? 4 : 3);
+    // Section 5 (E3): section 4 always written, then the barter's flags.
+    out.u8(trade_ ? 5 : lending_state ? 4 : 3);
     for (const CastroFood& c : settlements_) {
         out.i64(c.ledger.wild);
         for (const std::int64_t v : c.level) out.i64(v);
@@ -3069,7 +3101,7 @@ void FoodSystem::save(Writer& out) const {
         for (const std::int64_t v : s.classes) out.i64(v);
     }
     // Section 4 (E2c-2): the debts and the loans paid back, only if any.
-    if (lending_state) {
+    if (lending_state || trade_) {
         const auto list = [&](const std::vector<PersonId>& ids) {
             out.u32(static_cast<std::uint32_t>(ids.size()));
             for (const PersonId id : ids) out.u32(id);
@@ -3109,6 +3141,7 @@ void FoodSystem::save(Writer& out) const {
         out.u32(static_cast<std::uint32_t>(ordered_.size()));
         for (const std::uint32_t id : ordered_) out.u32(id);
     }
+    if (trade_) out.u8(1);  // section 5: bit 0, the barter on
 }
 
 bool FoodSystem::load(Reader& in) {
@@ -3121,7 +3154,9 @@ bool FoodSystem::load(Reader& in) {
     // Bounds that keep every sum of the system far from overflowing.
     constexpr std::int64_t kMaxLedger = std::int64_t{1} << 58;
     constexpr std::int64_t kMaxAmount = 1'000'000'000'000'000;  // kcal, g or m2
-    constexpr std::int64_t kMaxHeads = std::int64_t{1} << 52;    // Fixed raw: a million heads
+    // Fixed raw: 4096 heads a share (2^47 overflowed the classes of the milk;
+    // found by the robustness of E3).
+    constexpr std::int64_t kMaxHeads = std::int64_t{1} << 44;
     const std::uint32_t count = in.u32();
     if (!in.ok() || count > 100000) return false;
     std::vector<CastroFood> castros(count);
@@ -3153,6 +3188,7 @@ bool FoodSystem::load(Reader& in) {
     std::vector<AskWait> waits;
     std::vector<std::uint32_t> ordered;
     std::uint32_t next_debt = 1;
+    bool trade = false;
     if (count > 0) {
         has_weather = in.boolean();
         weather.year = in.i32();
@@ -3211,7 +3247,7 @@ bool FoodSystem::load(Reader& in) {
         }
         if (!in.at_end()) {
             const std::uint8_t section = in.u8();
-            if (section < 1 || section > 4) return false;
+            if (section < 1 || section > 5) return false;
             for (CastroFood& c : castros) {
                 c.ledger.wild = in.i64();
                 if (c.ledger.wild < 0 || c.ledger.wild > kMaxLedger) return false;
@@ -3324,6 +3360,11 @@ bool FoodSystem::load(Reader& in) {
                     }
                 }
             }
+            if (section >= 5) {
+                const std::uint8_t flags = in.u8();
+                if (!in.ok() || flags != 1) return false;
+                trade = true;
+            }
             if (!in.at_end()) return false;
         }
     }
@@ -3344,6 +3385,9 @@ bool FoodSystem::load(Reader& in) {
     waits_ = std::move(waits);
     ordered_ = std::move(ordered);
     next_debt_ = next_debt;
+    trade_ = trade;
+    trades_.clear();
+    trades_day_ = -1;
     ate_.clear();
     forced_ = std::move(forced);
     weather_ = weather;

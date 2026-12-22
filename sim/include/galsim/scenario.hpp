@@ -156,6 +156,11 @@ struct FoundingOptions {
     // that the batch tools do not pay it; the text game and `galsim --agenda`
     // switch it on. Needs the food.
     bool larder = false;
+    // The barter inside the castro (E3 of the economy, economia.md §17; ADR
+    // 0080): the houses without close kin trade once a week. Off by default
+    // so that the hashes of before stay (E-M29); the text game and `galsim
+    // --agenda` switch it on. Needs the food; kept in the saved game.
+    bool trade = false;
     std::uint8_t forced_first_year = food_code::kAnyYear;
     std::uint32_t forced_first_events = 0;
     std::string mother_name = "Alto do Castro";
