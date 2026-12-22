@@ -177,6 +177,7 @@ if(GALSIM_BUILD_TESTS)
     tests/test_agenda.cpp
     tests/test_assembly.cpp
     tests/test_food.cpp
+    tests/test_food_life.cpp
     tests/test_trade.cpp
     tests/test_herd.cpp
     tests/test_skills.cpp
@@ -359,6 +360,20 @@ if(GALSIM_BUILD_TESTS)
         -DSEED=5
         "-DNEEDLES=Has cogido un catarro.;Has ido a ver a Reburrus, como dijiste.;Ya es la velada: toca ir a casa de los de Medamus, el mayor, a ver a Reburrus."
         "-DABSENT=No has podido ir a ver a Reburrus"
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
+
+    # E2d (economia.md §16.6, P1279): in Una vida a kin house asks hers for grain (seed 12, Mearus):
+    # «la mitad», then her house asks (903) and forgives (906); repeated and saved with the answer of the day.
+    add_test(NAME texto_pide_vida
+      COMMAND ${CMAKE_COMMAND}
+        -DTEXTO=$<TARGET_FILE:galsim_texto>
+        -DGALSIM=$<TARGET_FILE:galsim_cli>
+        -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/pide_vida.txt
+        -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_pide_vida
+        -DTEXTO_OPTS=
+        -DGALSIM_OPTS=--vecinos
+        -DSEED=12
+        "-DNEEDLES=Se te acerca Caturo [22]: «;¿nos dejáis algo de grano?;  2 Os podemos dejar la mitad.;Le dices: «Os podemos dejar la mitad.»;Le dices: «Lo que nos debéis, dejadlo: ya está.»"
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
 
     # P1100 (ADR 0063 §20.13): in Una vida, the night of a theft heard whose

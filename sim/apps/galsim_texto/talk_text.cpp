@@ -395,6 +395,14 @@ std::string TextGame::talk_fill(const LifeSystem::TalkLine& line, std::string te
     replace_all(text, "{fuera2}", "los de otro castro");
     replace_all(text, "{especie}", "los animales");
     replace_all(text, "{ganado_dote}", "unas cabezas");
+    // E2d (§20 of the bank; lend_fill fills them from the request): never a hole left in sight.
+    replace_all(text, "{cosa}", "grano");
+    replace_all(text, "{cantidad}", "algo");
+    replace_all(text, "{estacion}", "su día");
+    if (text.find("{cabeza}") != std::string::npos) {
+        const PersonId head = led_ != kNobody ? house_head(led_) : kNobody;
+        replace_all(text, "{cabeza}", head != kNobody && head != led_ ? said_name(head) : std::string("quien encabeza tu casa"));
+    }
     replace_all(text, " de el ", " del ");  // §12.9 (P955): «lo del otro día»; «lo del brezo» (4a told later)
     replace_all(text, " a el ", " al ");
     return upper_first(sentence_case(tidy_commas(text)));
@@ -1059,6 +1067,10 @@ bool TextGame::talk_command(std::span<const std::string_view> rest, std::ostream
             }
         }
         if (!found) {
+            // E2d (§16.6): in the slot of a kin house's request, the answer is to it (905).
+            if (const LifeSystem::Approach* lend = lend_asked(); lend != nullptr && lend->slot == slot_) {
+                return lend_answer_command(static_cast<std::size_t>(rest[0][0] - '1'), out);
+            }
             // P972: in the slot of the request for food, the answer is to it.
             for (const LifeSystem::Approach& a : life->today()) {
                 if (a.motive == approach_code::kFood && a.slot == slot_ && copy_ != nullptr && life->today_day() == copy_->days_elapsed()) {

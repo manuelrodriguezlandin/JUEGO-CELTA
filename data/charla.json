@@ -632,6 +632,121 @@
    "Con los vuestros, ya lo sabes.",
    "Con los otros. No te lo voy a esconder."
   ],
+  "pide_grano": [
+   "No nos llega hasta la siega. ¿Nos dejáis algo de {cosa}? Os lo devolvemos después de segar.",
+   "Vengo a pediros algo de {cosa}. Con {cantidad} llegaríamos a la siega, y luego os lo devolvemos.",
+   "Me cuesta pedirlo, pero no nos llega. ¿Podéis dejarnos {cantidad} de {cosa} hasta la siega?",
+   "En casa se nos acaba el {cosa}. Si nos dejáis algo, os lo devolvemos en cuanto seguemos.",
+   "¿Nos dejáis {cantidad} de {cosa}? Lo devolvemos todo después de segar.",
+   "¿A quién voy a pedir, si no a vosotros? No nos llega hasta la siega: ¿nos dejáis algo de {cosa}?"
+  ],
+  "pide_simiente": [
+   "No nos queda {cosa} para sembrar. ¿Nos dejáis algo? Os lo devolvemos de lo que cojamos.",
+   "Nos falta simiente de {cosa}. Si nos dejáis un poco, después de la siega os lo devolvemos.",
+   "¿Tenéis {cosa} de sobra para sembrar? A nosotros no nos llega.",
+   "Para sembrar nos falta {cosa}. Lo devolvemos de la cosecha."
+  ],
+  "respuesta_pide": [
+   "Sí, os dejamos lo que pedís.",
+   "Os podemos dejar la mitad.",
+   "No podemos: no nos sobra."
+  ],
+  "replica_pide_si": [
+   "No lo olvidaremos.",
+   "Después de segar lo tendréis, todo.",
+   "Sabía que podía venir a vosotros.",
+   "Gracias. Nos quitáis un peso de encima."
+  ],
+  "replica_pide_mitad": [
+   "Algo es algo. Gracias.",
+   "Con eso tiramos un tiempo.",
+   "Lo que sea, se agradece.",
+   "Bien. El resto lo buscaremos en otra casa."
+  ],
+  "replica_pide_no": [
+   "Ya. Lo entiendo.",
+   "Probaremos en otra casa.",
+   "Ya.",
+   "Está bien. Ya se verá cuando seáis vosotros los que pidáis."
+  ],
+  "pide_no_encabezas": [
+   "{cabeza}, yo les dejaría algo.",
+   "{cabeza}, yo no les daría.",
+   "(No dices nada.)"
+  ],
+  "te_dan": [
+   "Sí. Ya nos lo devolveréis después de segar.",
+   "Todo no podemos. Os dejamos la mitad.",
+   "No podemos: no nos sobra.",
+   "Cuando os pedimos nosotros, no hubo nada. Ahora tampoco hay."
+  ],
+  "devuelven": [
+   "Aquí tenéis lo que nos dejasteis en {estacion}. Todo.",
+   "Ya hemos segado. Os traemos lo que nos dejasteis.",
+   "Lo de {estacion}: aquí está, todo.",
+   "Os devolvemos lo que nos disteis. Sin vosotros no habríamos llegado.",
+   "Lo que os debíamos. Ya estamos en paz.",
+   "Os lo dijimos: después de segar. Aquí está, y gracias otra vez."
+  ],
+  "devuelven_parte": [
+   "Os traemos una parte de lo que nos dejasteis. Lo demás, en cuanto podamos.",
+   "Todo no podemos todavía. Esto, de momento.",
+   "Aquí tenéis {cantidad}. Lo que falta, más adelante."
+  ],
+  "gracias_devuelto": [
+   "Cuando os haga falta a vosotros, aquí estamos.",
+   "Esto no se olvida.",
+   "Nos sacasteis de un mal paso.",
+   "Gracias otra vez."
+  ],
+  "devolver_ya": [
+   "Os devolvemos lo de {estacion}."
+  ],
+  "replica_devolver_ya": [
+   "No corría prisa, pero se agradece.",
+   "Habéis cumplido.",
+   "Así da gusto tratar con vosotros.",
+   "Bien."
+  ],
+  "perdonar": [
+   "Lo que nos debéis, dejadlo: ya está."
+  ],
+  "replica_perdonar": [
+   "No sabemos cómo agradecéroslo.",
+   "Esto no se olvida.",
+   "Si algún día os falta, aquí estaremos.",
+   "…Gracias."
+  ],
+  "te_perdonan": [
+   "Lo que os dejamos, dejadlo estar. Bastante tenéis.",
+   "De lo de {estacion}, ya no se habla más.",
+   "No nos debéis nada. Ya está.",
+   "Lo que os dimos, dado está."
+  ],
+  "deuda_10a": [
+   "{los_de} les dieron de comer a {los_de2} cuando no tenían, y ahora que tienen no devuelven nada.",
+   "Lo que {los_de} les prestaron a {los_de2} no ha vuelto. Y en casa de {los_de2} hay grano.",
+   "{los_de} ya les han ido a pedir lo suyo a {los_de2}. No ha sido una visita tranquila."
+  ],
+  "deuda_10b": [
+   "{los_de2} les han devuelto a {los_de} lo que les debían, y en paz.",
+   "{los_de2} han devuelto lo que tenían, y {los_de} han dejado estar lo demás.",
+   "Al final, {los_de} les han perdonado a {los_de2} lo que les debían."
+  ],
+  "deuda_10c": [
+   "Lo que {los_de2} les deben a {los_de} sigue sin volver. Y ya nadie lo pide.",
+   "{los_de2} dicen que no les queda nada. {los_de} no se lo creen.",
+   "Por un poco de grano, {los_de} y {los_de2} ya no se hablan."
+  ],
+  "deuda_10d": [
+   "{los_de} fueron a por lo suyo a casa de {los_de2}, y acabaron a golpes.",
+   "Por lo que les prestaron, {los_de} y {los_de2} llegaron a las manos. Por comida, entre parientes."
+  ],
+  "replica_cerrado_como_deuda": [
+   "Devolvieron lo que debían, y en paz.",
+   "Devolvieron lo que tenían. Lo demás se dejó.",
+   "Los otros lo dejaron estar. Mejor así."
+  ],
   "coletilla_dote": [
    "{Él|Ella} se lleva {ganado_dote} de los suyos.",
    "Y no va con las manos vacías: lleva {ganado_dote}.",

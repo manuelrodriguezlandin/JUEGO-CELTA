@@ -1992,6 +1992,21 @@ void LifeSystem::settle_food(World& world) {
                        answer | (std::int64_t{effect} << 8) | (static_cast<std::int64_t>(kFoodAnswerChat) << 16));
 }
 
+// E2d (§16.6): what her house gave back in time by her word (904, kRepaid with kByYou) earns
+// the trust of «has cumplido» (cause 8) with the house that lent, once a day per house.
+void LifeSystem::settle_repaid(World& world) {
+    const std::int64_t today = world.days_elapsed();
+    std::vector<PersonId> to;
+    for (const Event& e : world.events().between(today, today)) {
+        if (e.kind != event_kind::kRepaid) continue;
+        const std::uint8_t flags = loan_value::field(e.value, 0);
+        if ((flags & loan_value::kByYou) == 0 || (flags & loan_value::kInTime) == 0) continue;
+        const auto who = static_cast<PersonId>(e.object);
+        if (std::find(to.begin(), to.end(), who) == to.end()) to.push_back(who);
+    }
+    for (const PersonId who : to) change_trust(world, who, 1, event_kind::trust_cause::kPromiseKept, who);
+}
+
 bool LifeSystem::answer_open(const World& world, const TalkLine& line, std::uint8_t answer) const {
     if (!data_.talk || line.topic >= talk_topic::kTopics || answer == 0 || answer > 3) return false;
     // P1290: a line that asks for nothing has no answers.

@@ -67,7 +67,10 @@ inline constexpr std::uint8_t kHowAreYou = 3;  // she was ill or is worn out: "ย
 inline constexpr std::uint8_t kFood = 4;       // a house short of food asks hers for some
 inline constexpr std::uint8_t kHelp = 5;       // a housemate asks for a hand with their task (talk "ayuda")
 inline constexpr std::uint8_t kChat = 6;       // someone working at the same place comes to talk
-inline constexpr std::uint8_t kMotives = 7;
+// E2d (ยง16.6, P1279): a kin house asks hers to lend grain (detail 0) or seed (detail crop + 1); the
+// food's request of the day (FoodSystem::life_ask), answered with the order 905.
+inline constexpr std::uint8_t kLend = 7;
+inline constexpr std::uint8_t kMotives = 8;
 // kApproach value: motive | slot << 8 | detail << 16.
 constexpr std::int64_t value(std::uint8_t motive, std::size_t slot, std::uint8_t detail = 0) noexcept {
     return motive | (static_cast<std::int64_t>(slot) << 8) | (static_cast<std::int64_t>(detail) << 16);
@@ -647,6 +650,7 @@ private:
     // promise due today is set to the task of her house it leaves now (kRewarned).
     void rewarn_promises(World& world);
     void change_trust(World& world, PersonId who, std::int32_t delta, std::uint32_t cause, PersonId object);
+    void settle_repaid(World& world);  // E2d: 904 given back in time, trust +1 (cause 8)
     std::uint8_t template_for(const World& world, const TalkFact& fact, PersonId speaker) const;
     Fixed speaker_factor(const World& world, PersonId speaker) const;
     static constexpr std::uint8_t kNoVoice = 0, kFirstVoice = 1, kSecondVoice = 2;

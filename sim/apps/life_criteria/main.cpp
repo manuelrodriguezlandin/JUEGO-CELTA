@@ -405,6 +405,12 @@ int main(int argc, char** argv) {
     std::int64_t cu1 = 0;
     std::int64_t cu2 = 0;
     std::int64_t soaked_helps = 0;
+    // E-M21 (economia.md §16.8, P1258): the requests of kin houses to hers (E2d, approach kLend), by year.
+    std::vector<std::int64_t> lend_years;
+    std::int64_t lend_year = 0;
+    std::int64_t lend_asked = 0;  // days the food took her house's answer (shown or not)
+    std::int64_t lend_shown = 0;
+    std::int64_t lend_decides = 0;
     int chat_days = 3;
     FoundingOptions options;
     options.mode = play_mode::kLife;
@@ -491,6 +497,13 @@ int main(int argc, char** argv) {
             if (today >= year_end) {
                 close_year();
                 year_end += kDaysPerYear;
+                lend_years.push_back(lend_year);  // E-M21: whole years only
+                if (lend_year > 6) std::printf("    (E-M21: semilla %d, %lld peticiones en un año)\n", seed, static_cast<long long>(lend_year));
+                lend_year = 0;
+            }
+            if (const FoodSystem::LifeAsk* ask = s.food->life_ask(today); ask != nullptr) {
+                ++lend_asked;
+                lend_decides += ask->decides ? 1 : 0;
             }
             // Her state for P546 and P547, from the day start and the event log.
             const bool ill = start.health == needs_code::kFever || start.health == needs_code::kChest;
@@ -554,6 +567,10 @@ int main(int argc, char** argv) {
                 }
                 ++approaches;
                 ++motives[a.motive];
+                if (a.motive == approach_code::kLend) {
+                    ++lend_year;
+                    ++lend_shown;
+                }
                 said += a.cuts ? 0 : 1;
                 if (a.motive == approach_code::kHowAreYou && a.detail == how_code::kExpecting) {
                     ++hows_expecting;  // P1285: her pregnancy, a motive of its own (out of CE1-CE3)
@@ -630,6 +647,19 @@ int main(int argc, char** argv) {
     std::printf("    lo propio %.2f/día (cuerpo %.3f · temporal %.3f · su casa %.3f · asamblea %.3f · tarea acabada %.3f)\n",
                 per_day(things - kinds[cut_code::kApproach] - passing), per_day(kinds[cut_code::kBody]), per_day(kinds[cut_code::kStorm]),
                 per_day(kinds[cut_code::kHouse]), per_day(kinds[cut_code::kAssembly]), per_day(kinds[cut_code::kTaskDone]));
+    // E-M21 (§16.8): requests to her house <= 3 a year on average and <= 6 in the worst year (P1258).
+    std::int64_t lend_total = 0;
+    std::int64_t lend_worst = 0;
+    for (const std::int64_t n : lend_years) {
+        lend_total += n;
+        lend_worst = n > lend_worst ? n : lend_worst;
+    }
+    const double lend_mean = lend_years.empty() ? 0 : static_cast<double>(lend_total) / static_cast<double>(lend_years.size());
+    const bool em21_ok = lend_mean <= 3 && lend_worst <= 6;
+    std::printf("E-M21 peticiones de casas parientes a la suya (E2d): media %.2f al año (≤ 3), peor año %lld (≤ 6), en %zu años;"
+                " el núcleo le dejó decidir %lld días y llegaron %lld (decide ella %lld) — %s\n",
+                lend_mean, static_cast<long long>(lend_worst), lend_years.size(), static_cast<long long>(lend_asked),
+                static_cast<long long>(lend_shown), static_cast<long long>(lend_decides), em21_ok ? "CUMPLE" : "NO CUMPLE");
     const double ch5 = per_day(cut_count);
     std::printf("CH5 Una vida, cortes del tiempo al día: media %.2f (objetivo 0,7-3 hasta M2b, luego 0,8-3; P611, P928, P931); charlas al pasar, sin corte, %.3f/día\n", ch5,
                 per_day(passing));
@@ -1059,5 +1089,5 @@ int main(int argc, char** argv) {
                 r1_ok ? "CUMPLE" : "NO CUMPLE", r1 >= 8 ? "ya llega" : "no llega", r2_ok ? "CUMPLE" : "NO CUMPLE",
                 ch5_ok ? "CUMPLE" : "NO CUMPLE", ce_ok ? "CUMPLE" : "NO CUMPLE", ch_ok ? "CUMPLE" : "NO CUMPLE",
                 cu_ok ? "CUMPLE" : "NO CUMPLE", text ? (text_ok ? " · CUMPLE CH11, PA1, TP1" : " · NO CUMPLE CH11, PA1, TP1") : "");
-    return check && !(r1_ok && r2_ok && ch5_ok && ce_ok && ay_ok && ch_ok && cu_ok && text_ok && qc7_ok) ? 1 : 0;
+    return check && !(r1_ok && r2_ok && ch5_ok && ce_ok && ay_ok && ch_ok && cu_ok && text_ok && qc7_ok && em21_ok) ? 1 : 0;
 }

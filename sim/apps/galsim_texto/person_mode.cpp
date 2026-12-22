@@ -1223,6 +1223,8 @@ bool TextGame::execute_person(std::string_view command_view, std::span<const std
                "  dias <N>               vives N días siguiendo a tu casa, una línea por día\n"
                "  perseguir · encuentro  solo si encabezas la partida de un robo: salir ya, juntar gente o dejarlo,\n"
                "                         y qué haréis si los alcanzáis (P1100)\n"
+               "  pedir <casa> [semanas] · pedir <casa> simiente <cultivo>   tu casa pide a una casa pariente\n"
+               "  devolver <casa> [porcentaje] · perdonar <casa>   lo que tu casa debe a otra, o lo que otra le debe\n"
             << (options_.details ? "  guardar · cargar · huella · fin\n" : "  guardar · cargar · fin\n");  // QA 0082 (6)
         return true;
     }
@@ -1547,6 +1549,10 @@ bool TextGame::execute_person(std::string_view command_view, std::span<const std
         return true;
     }
     if (command == "responder") return talk_command(rest, out);
+    if (vida() && (command == "pedir" || command == "devolver" || command == "perdonar")) {
+        life_debt_command(command, rest, out);  // E2d (§16.6): 903, 904, 906
+        return true;
+    }
     if (vida() && (command == "perseguir" || command == "encuentro")) {
         lead_command(command, rest, out);  // P1100: only if she leads the party
         return true;
@@ -1930,6 +1936,7 @@ std::string TextGame::approach_words(const LifeSystem::Approach& a) const {
             return text + ", de la casa de " + plain_name(house_head(who)) + ": «Nos queda poca comida. ¿Podéis darnos algo?»" +
                    (answers.empty() ? std::string(" (dar comida de casa a casa llegará con el comercio)") : "\n " + answers);
         }
+        case approach_code::kLend: return lend_words(a);  // E2d (§16.6, P1279)
         case approach_code::kHelp: {
             // P546: whoever is with her asks her to change to their task here, now.
             const SlotPlan* theirs = copy_systems_.agenda->plan(who, a.slot);

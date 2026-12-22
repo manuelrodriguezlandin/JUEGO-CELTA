@@ -332,6 +332,27 @@ struct TalkRhythm {
     std::vector<std::string> party_replies;          // C: drawn
     std::vector<std::string> your_house_answers;     // D, fixed 2: «¿Y tú de parte de quién estás?», «Ya lo arreglaremos nosotros.»
     std::vector<std::string> your_side_replies;      // D, fixed 3: by the side (none, your house, the other)
+    // E2d (economia.md §16.6, P1279; §20 of the bank): the help between kin in Una vida. Holes
+    // {cosa}, {cantidad}, {estacion}, {cabeza} (TalkFill).
+    std::vector<std::string> lend_ask;               // pide_grano: a kin house asks hers for grain (drawn)
+    std::vector<std::string> seed_ask;               // pide_simiente: ... for the seed of {cosa} (drawn)
+    std::vector<std::string> lend_answers;           // respuesta_pide, fixed 3: all, the half, no (905)
+    std::array<std::vector<std::string>, 3> lend_replies;  // replica_pide_si, _mitad, _no (drawn)
+    std::vector<std::string> lend_advice;            // pide_no_encabezas, fixed 3: give, do not, nothing (905)
+    std::vector<std::string> lend_given;             // te_dan, fixed 4: yes, less, no, no because hers refused (903)
+    std::vector<std::string> repaid;                 // devuelven: 92 to her house, all (drawn)
+    std::vector<std::string> repaid_part;            // devuelven_parte: 92 not all (drawn)
+    std::vector<std::string> repaid_thanks;          // gracias_devuelto (drawn; one in two, none)
+    std::vector<std::string> repay_now;              // devolver_ya, fixed 1 (904)
+    std::vector<std::string> repay_now_replies;      // replica_devolver_ya (drawn)
+    std::vector<std::string> forgive;                // perdonar, fixed 1 (906)
+    std::vector<std::string> forgive_replies;        // replica_perdonar (drawn)
+    std::vector<std::string> forgiven;               // te_perdonan: 94 to her house (drawn)
+    std::vector<std::string> debt_open;              // deuda_10a: a dispute whose origin is a debt, open (drawn with 10a)
+    std::vector<std::string> debt_closed;            // deuda_10b, fixed 3: paid all, paid part, forgiven
+    std::vector<std::string> debt_unsettled;         // deuda_10c (drawn with 10c)
+    std::vector<std::string> debt_fight;             // deuda_10d (drawn with 10d)
+    std::vector<std::string> debt_closed_how;        // replica_cerrado_como_deuda, fixed 3 (as deuda_10b)
 };
 
 struct TalkData {

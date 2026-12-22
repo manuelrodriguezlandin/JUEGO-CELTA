@@ -107,6 +107,7 @@ constexpr std::array<std::array<std::int8_t, 2>, approach_code::kMotives> kSlots
     {0, 2},    // food: at home
     {1, 0},    // help: at the task, the afternoon first (P546)
     {-1, -1},  // chat: any free slot, drawn slot by slot
+    {0, 2},    // lend (E2d): at home, like the food
 }};
 
 bool alive_in(const World& world, PersonId id, SettlementId castro) {
@@ -652,6 +653,20 @@ void LifeSystem::draw_approaches(World& world) {
         }
         return who;
     };
+    // E2d (§16.6, P1279): a kin house asked hers today (the food's request, read the same day, after
+    // the food): a decision of hers, before any other motive; the head of that house comes, at home.
+    PersonId lend_house = kNobody;
+    if (const FoodSystem::LifeAsk* ask = food_ != nullptr ? food_->life_ask(today) : nullptr;
+        ask != nullptr && ask->asker != led_ && alive_in(world, ask->asker, castro_)) {
+        for (const std::int8_t s : kSlotsOf[approach_code::kLend]) {
+            if (s < 0) break;
+            const auto slot = static_cast<std::size_t>(s);
+            if (taken[slot] || busy[slot]) continue;
+            add(approach_code::kLend, ask->asker, slot, ask->crop == 0xFF ? 0 : static_cast<std::uint8_t>(ask->crop + 1));
+            lend_house = agenda_->household_of(ask->asker);
+            break;
+        }
+    }
     // The motives in priority order, each once a day at most (P474).
     for (std::uint8_t motive = approach_code::kCareForMe; motive <= approach_code::kHelp; ++motive) {
         if (count >= p.max_per_day) break;
@@ -701,8 +716,10 @@ void LifeSystem::draw_approaches(World& world) {
                     }
                     break;
                 case approach_code::kFood:
+                    // E2d: not the house that asked hers to lend today (one request, §16.6).
                     if (outlook_.food_asker != led_ && alive_in(world, outlook_.food_asker, castro_) &&
-                        agenda_->household_of(outlook_.food_asker) != house) {
+                        agenda_->household_of(outlook_.food_asker) != house &&
+                        (lend_house == kNobody || agenda_->household_of(outlook_.food_asker) != lend_house)) {
                         // P972: the same house once in comida_dias_misma_casa days, and before only
                         // below aviso_comida_dias_ultimo days of food (once).
                         if (const std::optional<std::uint8_t> d = food_request(world, outlook_.food_asker); d) {
@@ -990,6 +1007,7 @@ void LifeSystem::on_day(World& world) {
         std::sort(talks_.begin(), talks_.end(), [](const TalkLine& a, const TalkLine& b) { return a.slot < b.slot; });
         settle_talks(world);
         settle_food(world);
+        settle_repaid(world);
         settle_promises(world);
     }
     take_outlook(world, world.days_elapsed() + 1);
