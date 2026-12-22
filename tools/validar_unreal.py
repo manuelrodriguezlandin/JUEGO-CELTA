@@ -622,7 +622,7 @@ def check_ui_code() -> None:
             problem(f"LethesUi.cpp: falta la pieza {name} del manifiesto de la interfaz en la tabla Pieces")
             continue
         draw = piece.get("dibujo")
-        expect = ("TileBoth" if name == "papel_grano" else "TileX") if draw == "mosaico" else want_draw.get(draw)
+        expect = ("TileBoth" if name == "papel_grano" or piece.get("mosaico") == "ambos" else "TileX") if draw == "mosaico" else want_draw.get(draw)
         margin = piece.get("margen", {"izq": 0, "arr": 0, "der": 0, "aba": 0})
         if (row[0], row[1]) != tuple(piece.get("tamano", [0, 0])) or row[2] != expect or \
                 row[3] != [margin["izq"], margin["arr"], margin["der"], margin["aba"]]:

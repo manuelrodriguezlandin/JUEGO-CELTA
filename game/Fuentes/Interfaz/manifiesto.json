@@ -54,7 +54,12 @@
   "sem_verde": "#9fd27f",
   "sem_ambar": "#ffc274",
   "sem_rojo": "#ff8f75",
-  "sem_nocuenta": "#b8ad9b"
+  "sem_nocuenta": "#b8ad9b",
+  "est_escasez": "#ff7b63",
+  "est_justo": "#ffa34f",
+  "est_suficiente": "#f0d06a",
+  "est_ano_malo": "#9fd27f",
+  "est_sobra": "#8fd6e4"
  },
  "contraste": "Texto sobre cristal: «texto» sobre el cristal da más de 10:1; sobre papel, «tinta_titulo» y «tinta2» más de 7:1. Nada de adorno detrás del texto (menus.md §20.1).",
  "rueda": {
@@ -151,6 +156,123 @@
    "certeza": "motivo [CONSENSO]; fecha [DEBATIDO] (Calcolítico–Bronce): roca vieja ya en el 300 a. C."
   }
  ],
+ "despensa_v2": {
+  "estados": [
+   {
+    "estado": 1,
+    "clave": "escasez",
+    "palabra": "ESCASEZ",
+    "color": "est_escasez",
+    "forma": "vacía",
+    "significa": "se acaba en unas semanas (o ya racionan)"
+   },
+   {
+    "estado": 2,
+    "clave": "justo",
+    "palabra": "JUSTO POR AHORA",
+    "color": "est_justo",
+    "forma": "un cuarto",
+    "significa": "no llega a la siega, pero sí a las próximas semanas"
+   },
+   {
+    "estado": 3,
+    "clave": "suficiente",
+    "palabra": "SUFICIENTE",
+    "color": "est_suficiente",
+    "forma": "media",
+    "significa": "llega a la siega"
+   },
+   {
+    "estado": 4,
+    "clave": "ano_malo",
+    "palabra": "PARA UN AÑO MALO",
+    "color": "est_ano_malo",
+    "forma": "llena",
+    "significa": "llega a la siega y aguantaría una mala cosecha"
+   },
+   {
+    "estado": 5,
+    "clave": "sobra",
+    "palabra": "SOBRA",
+    "color": "est_sobra",
+    "forma": "rebosa (llena y con aro de granos)",
+    "significa": "le sobra: podría dar o cambiar"
+   }
+  ],
+  "claves_del_volcado": {
+   "escasez": 1,
+   "justo_por_ahora": 2,
+   "suficiente": 3,
+   "para_un_ano_malo": 4,
+   "sobra": 5
+  },
+  "graficas": {
+   "fondo_estados": {
+    "nota": "Las cinco franjas de los estados detrás de la línea (A) o el área (D), tenues para no taparla: el color del estado con esta opacidad.",
+    "opacidad": 0.13,
+    "opacidad_area_D": 0.78,
+    "orden": "de abajo arriba: escasez, justo, suficiente, año malo, sobra"
+   },
+   "linea": {
+    "color": "texto",
+    "grosor": 2.0,
+    "puntos": "ninguno (último mes, día a día); 3 px en lo semanal"
+   },
+   "horquilla": {
+    "nota": "Una casa que no lo cuenta todo: la línea es una franja de lo bajo a lo alto",
+    "color": "texto",
+    "opacidad": 0.28
+   },
+   "prevision": {
+    "nota": "El mes que viene: franja que se abre desde hoy, rayada (franja_prevision, teñida) y con bordes discontinuos; nunca una línea firme",
+    "color": "texto",
+    "opacidad": 0.22,
+    "borde_discontinuo": [
+     5,
+     4
+    ],
+    "grosor_borde": 1.2
+   },
+   "ejes": {
+    "color": "texto_suave",
+    "opacidad": 0.35,
+    "grosor": 1.0,
+    "rejilla": "solo horizontal, 0.08",
+    "rotulos": "Alegreya Sans 12, texto_suave"
+   },
+   "marcas": {
+    "nota": "Línea vertical fina (texto_suave, 0.45) con su icono marca_* de 20 px arriba, teñido de ocre",
+    "color_icono": "ocre"
+   },
+   "rayas": {
+    "lo_justo": "trazo continuo 1,5 px, texto",
+    "margen": "trazo de puntos 1,5 px [2, 3], texto",
+    "sobra": "trazo de puntos 1 px [1, 4], est_sobra"
+   },
+   "barras_B": {
+    "alto": 18,
+    "hueco": 8,
+    "por_cosas": {
+     "escanda": "#d9b779",
+     "cebada": "#c9a35f",
+     "mijo": "#e2cf8f",
+     "panizo": "#bfa070",
+     "habas": "#a98a63",
+     "carne": "#b8735a",
+     "leche": "#efe6d2",
+     "del_monte": "#8fa36b",
+     "bellota": "#9a7a4e"
+    },
+    "sombra_principio": 0.25
+   },
+   "quien_tira": {
+    "baja": "est_escasez",
+    "sube": "est_ano_malo",
+    "alto": 16
+   }
+  },
+  "nota": "despensa-v2.md §2, §4 y §5.2 (X1, X3). Unreal no calcula estados ni frases: los dibuja (las palabras, del texto)."
+ },
  "nunca": "Nudos entrelazados insulares, esvásticas, tetrasqueles, letras unciales (0072, biblia §1.5).",
  "piezas": [
   {
@@ -1924,6 +2046,726 @@
    "color": "nocuenta",
    "forma": "cuadrado",
    "significa": "no cuenta (ya sembrado, no tiene)"
+  },
+  {
+   "nombre": "estado_escasez_16",
+   "archivo": "estado_escasez_16.png",
+   "svg": "svg/estado_escasez_16.svg",
+   "tamano": [
+    16,
+    16
+   ],
+   "png": [
+    32,
+    32
+   ],
+   "dibujo": "imagen",
+   "uso": "Estado de la despensa v2 (despensa-v2.md §2, P1372): cada estado con su color y su forma, una vasija que se llena; la palabra va siempre al lado (o en la ayuda del ratón).",
+   "estado": 1,
+   "palabra": "ESCASEZ",
+   "color": "est_escasez",
+   "forma": "vacía",
+   "significa": "se acaba en unas semanas (o ya racionan)",
+   "dudoso": false
+  },
+  {
+   "nombre": "estado_escasez_dudoso_16",
+   "archivo": "estado_escasez_dudoso_16.png",
+   "svg": "svg/estado_escasez_dudoso_16.svg",
+   "tamano": [
+    16,
+    16
+   ],
+   "png": [
+    32,
+    32
+   ],
+   "dibujo": "imagen",
+   "uso": "Estado de la despensa v2 (despensa-v2.md §2, P1372): cada estado con su color y su forma, una vasija que se llena; con el borde discontinuo, el «¿…?» de una casa que no lo cuenta todo (horquilla, §2.5).",
+   "estado": 1,
+   "palabra": "ESCASEZ",
+   "color": "est_escasez",
+   "forma": "vacía",
+   "significa": "se acaba en unas semanas (o ya racionan)",
+   "dudoso": true
+  },
+  {
+   "nombre": "estado_justo_16",
+   "archivo": "estado_justo_16.png",
+   "svg": "svg/estado_justo_16.svg",
+   "tamano": [
+    16,
+    16
+   ],
+   "png": [
+    32,
+    32
+   ],
+   "dibujo": "imagen",
+   "uso": "Estado de la despensa v2 (despensa-v2.md §2, P1372): cada estado con su color y su forma, una vasija que se llena; la palabra va siempre al lado (o en la ayuda del ratón).",
+   "estado": 2,
+   "palabra": "JUSTO POR AHORA",
+   "color": "est_justo",
+   "forma": "un cuarto",
+   "significa": "no llega a la siega, pero sí a las próximas semanas",
+   "dudoso": false
+  },
+  {
+   "nombre": "estado_justo_dudoso_16",
+   "archivo": "estado_justo_dudoso_16.png",
+   "svg": "svg/estado_justo_dudoso_16.svg",
+   "tamano": [
+    16,
+    16
+   ],
+   "png": [
+    32,
+    32
+   ],
+   "dibujo": "imagen",
+   "uso": "Estado de la despensa v2 (despensa-v2.md §2, P1372): cada estado con su color y su forma, una vasija que se llena; con el borde discontinuo, el «¿…?» de una casa que no lo cuenta todo (horquilla, §2.5).",
+   "estado": 2,
+   "palabra": "JUSTO POR AHORA",
+   "color": "est_justo",
+   "forma": "un cuarto",
+   "significa": "no llega a la siega, pero sí a las próximas semanas",
+   "dudoso": true
+  },
+  {
+   "nombre": "estado_suficiente_16",
+   "archivo": "estado_suficiente_16.png",
+   "svg": "svg/estado_suficiente_16.svg",
+   "tamano": [
+    16,
+    16
+   ],
+   "png": [
+    32,
+    32
+   ],
+   "dibujo": "imagen",
+   "uso": "Estado de la despensa v2 (despensa-v2.md §2, P1372): cada estado con su color y su forma, una vasija que se llena; la palabra va siempre al lado (o en la ayuda del ratón).",
+   "estado": 3,
+   "palabra": "SUFICIENTE",
+   "color": "est_suficiente",
+   "forma": "media",
+   "significa": "llega a la siega",
+   "dudoso": false
+  },
+  {
+   "nombre": "estado_suficiente_dudoso_16",
+   "archivo": "estado_suficiente_dudoso_16.png",
+   "svg": "svg/estado_suficiente_dudoso_16.svg",
+   "tamano": [
+    16,
+    16
+   ],
+   "png": [
+    32,
+    32
+   ],
+   "dibujo": "imagen",
+   "uso": "Estado de la despensa v2 (despensa-v2.md §2, P1372): cada estado con su color y su forma, una vasija que se llena; con el borde discontinuo, el «¿…?» de una casa que no lo cuenta todo (horquilla, §2.5).",
+   "estado": 3,
+   "palabra": "SUFICIENTE",
+   "color": "est_suficiente",
+   "forma": "media",
+   "significa": "llega a la siega",
+   "dudoso": true
+  },
+  {
+   "nombre": "estado_ano_malo_16",
+   "archivo": "estado_ano_malo_16.png",
+   "svg": "svg/estado_ano_malo_16.svg",
+   "tamano": [
+    16,
+    16
+   ],
+   "png": [
+    32,
+    32
+   ],
+   "dibujo": "imagen",
+   "uso": "Estado de la despensa v2 (despensa-v2.md §2, P1372): cada estado con su color y su forma, una vasija que se llena; la palabra va siempre al lado (o en la ayuda del ratón).",
+   "estado": 4,
+   "palabra": "PARA UN AÑO MALO",
+   "color": "est_ano_malo",
+   "forma": "llena",
+   "significa": "llega a la siega y aguantaría una mala cosecha",
+   "dudoso": false
+  },
+  {
+   "nombre": "estado_ano_malo_dudoso_16",
+   "archivo": "estado_ano_malo_dudoso_16.png",
+   "svg": "svg/estado_ano_malo_dudoso_16.svg",
+   "tamano": [
+    16,
+    16
+   ],
+   "png": [
+    32,
+    32
+   ],
+   "dibujo": "imagen",
+   "uso": "Estado de la despensa v2 (despensa-v2.md §2, P1372): cada estado con su color y su forma, una vasija que se llena; con el borde discontinuo, el «¿…?» de una casa que no lo cuenta todo (horquilla, §2.5).",
+   "estado": 4,
+   "palabra": "PARA UN AÑO MALO",
+   "color": "est_ano_malo",
+   "forma": "llena",
+   "significa": "llega a la siega y aguantaría una mala cosecha",
+   "dudoso": true
+  },
+  {
+   "nombre": "estado_sobra_16",
+   "archivo": "estado_sobra_16.png",
+   "svg": "svg/estado_sobra_16.svg",
+   "tamano": [
+    16,
+    16
+   ],
+   "png": [
+    32,
+    32
+   ],
+   "dibujo": "imagen",
+   "uso": "Estado de la despensa v2 (despensa-v2.md §2, P1372): cada estado con su color y su forma, una vasija que se llena; la palabra va siempre al lado (o en la ayuda del ratón).",
+   "estado": 5,
+   "palabra": "SOBRA",
+   "color": "est_sobra",
+   "forma": "rebosa (llena y con aro de granos)",
+   "significa": "le sobra: podría dar o cambiar",
+   "dudoso": false
+  },
+  {
+   "nombre": "estado_sobra_dudoso_16",
+   "archivo": "estado_sobra_dudoso_16.png",
+   "svg": "svg/estado_sobra_dudoso_16.svg",
+   "tamano": [
+    16,
+    16
+   ],
+   "png": [
+    32,
+    32
+   ],
+   "dibujo": "imagen",
+   "uso": "Estado de la despensa v2 (despensa-v2.md §2, P1372): cada estado con su color y su forma, una vasija que se llena; con el borde discontinuo, el «¿…?» de una casa que no lo cuenta todo (horquilla, §2.5).",
+   "estado": 5,
+   "palabra": "SOBRA",
+   "color": "est_sobra",
+   "forma": "rebosa (llena y con aro de granos)",
+   "significa": "le sobra: podría dar o cambiar",
+   "dudoso": true
+  },
+  {
+   "nombre": "estado_sin_16",
+   "archivo": "estado_sin_16.png",
+   "svg": "svg/estado_sin_16.svg",
+   "tamano": [
+    16,
+    16
+   ],
+   "png": [
+    32,
+    32
+   ],
+   "dibujo": "imagen",
+   "uso": "Sin estado (despensa v2, P1367): lo que nadie pide o no se come, o la simiente ya sembrada; va en gris con su cantidad.",
+   "estado": 0,
+   "palabra": "",
+   "color": "sem_nocuenta",
+   "forma": "raya"
+  },
+  {
+   "nombre": "estado_escasez_28",
+   "archivo": "estado_escasez_28.png",
+   "svg": "svg/estado_escasez_28.svg",
+   "tamano": [
+    28,
+    28
+   ],
+   "png": [
+    56,
+    56
+   ],
+   "dibujo": "imagen",
+   "uso": "Estado de la despensa v2 (despensa-v2.md §2, P1372): cada estado con su color y su forma, una vasija que se llena; la palabra va siempre al lado (o en la ayuda del ratón).",
+   "estado": 1,
+   "palabra": "ESCASEZ",
+   "color": "est_escasez",
+   "forma": "vacía",
+   "significa": "se acaba en unas semanas (o ya racionan)",
+   "dudoso": false
+  },
+  {
+   "nombre": "estado_escasez_dudoso_28",
+   "archivo": "estado_escasez_dudoso_28.png",
+   "svg": "svg/estado_escasez_dudoso_28.svg",
+   "tamano": [
+    28,
+    28
+   ],
+   "png": [
+    56,
+    56
+   ],
+   "dibujo": "imagen",
+   "uso": "Estado de la despensa v2 (despensa-v2.md §2, P1372): cada estado con su color y su forma, una vasija que se llena; con el borde discontinuo, el «¿…?» de una casa que no lo cuenta todo (horquilla, §2.5).",
+   "estado": 1,
+   "palabra": "ESCASEZ",
+   "color": "est_escasez",
+   "forma": "vacía",
+   "significa": "se acaba en unas semanas (o ya racionan)",
+   "dudoso": true
+  },
+  {
+   "nombre": "estado_justo_28",
+   "archivo": "estado_justo_28.png",
+   "svg": "svg/estado_justo_28.svg",
+   "tamano": [
+    28,
+    28
+   ],
+   "png": [
+    56,
+    56
+   ],
+   "dibujo": "imagen",
+   "uso": "Estado de la despensa v2 (despensa-v2.md §2, P1372): cada estado con su color y su forma, una vasija que se llena; la palabra va siempre al lado (o en la ayuda del ratón).",
+   "estado": 2,
+   "palabra": "JUSTO POR AHORA",
+   "color": "est_justo",
+   "forma": "un cuarto",
+   "significa": "no llega a la siega, pero sí a las próximas semanas",
+   "dudoso": false
+  },
+  {
+   "nombre": "estado_justo_dudoso_28",
+   "archivo": "estado_justo_dudoso_28.png",
+   "svg": "svg/estado_justo_dudoso_28.svg",
+   "tamano": [
+    28,
+    28
+   ],
+   "png": [
+    56,
+    56
+   ],
+   "dibujo": "imagen",
+   "uso": "Estado de la despensa v2 (despensa-v2.md §2, P1372): cada estado con su color y su forma, una vasija que se llena; con el borde discontinuo, el «¿…?» de una casa que no lo cuenta todo (horquilla, §2.5).",
+   "estado": 2,
+   "palabra": "JUSTO POR AHORA",
+   "color": "est_justo",
+   "forma": "un cuarto",
+   "significa": "no llega a la siega, pero sí a las próximas semanas",
+   "dudoso": true
+  },
+  {
+   "nombre": "estado_suficiente_28",
+   "archivo": "estado_suficiente_28.png",
+   "svg": "svg/estado_suficiente_28.svg",
+   "tamano": [
+    28,
+    28
+   ],
+   "png": [
+    56,
+    56
+   ],
+   "dibujo": "imagen",
+   "uso": "Estado de la despensa v2 (despensa-v2.md §2, P1372): cada estado con su color y su forma, una vasija que se llena; la palabra va siempre al lado (o en la ayuda del ratón).",
+   "estado": 3,
+   "palabra": "SUFICIENTE",
+   "color": "est_suficiente",
+   "forma": "media",
+   "significa": "llega a la siega",
+   "dudoso": false
+  },
+  {
+   "nombre": "estado_suficiente_dudoso_28",
+   "archivo": "estado_suficiente_dudoso_28.png",
+   "svg": "svg/estado_suficiente_dudoso_28.svg",
+   "tamano": [
+    28,
+    28
+   ],
+   "png": [
+    56,
+    56
+   ],
+   "dibujo": "imagen",
+   "uso": "Estado de la despensa v2 (despensa-v2.md §2, P1372): cada estado con su color y su forma, una vasija que se llena; con el borde discontinuo, el «¿…?» de una casa que no lo cuenta todo (horquilla, §2.5).",
+   "estado": 3,
+   "palabra": "SUFICIENTE",
+   "color": "est_suficiente",
+   "forma": "media",
+   "significa": "llega a la siega",
+   "dudoso": true
+  },
+  {
+   "nombre": "estado_ano_malo_28",
+   "archivo": "estado_ano_malo_28.png",
+   "svg": "svg/estado_ano_malo_28.svg",
+   "tamano": [
+    28,
+    28
+   ],
+   "png": [
+    56,
+    56
+   ],
+   "dibujo": "imagen",
+   "uso": "Estado de la despensa v2 (despensa-v2.md §2, P1372): cada estado con su color y su forma, una vasija que se llena; la palabra va siempre al lado (o en la ayuda del ratón).",
+   "estado": 4,
+   "palabra": "PARA UN AÑO MALO",
+   "color": "est_ano_malo",
+   "forma": "llena",
+   "significa": "llega a la siega y aguantaría una mala cosecha",
+   "dudoso": false
+  },
+  {
+   "nombre": "estado_ano_malo_dudoso_28",
+   "archivo": "estado_ano_malo_dudoso_28.png",
+   "svg": "svg/estado_ano_malo_dudoso_28.svg",
+   "tamano": [
+    28,
+    28
+   ],
+   "png": [
+    56,
+    56
+   ],
+   "dibujo": "imagen",
+   "uso": "Estado de la despensa v2 (despensa-v2.md §2, P1372): cada estado con su color y su forma, una vasija que se llena; con el borde discontinuo, el «¿…?» de una casa que no lo cuenta todo (horquilla, §2.5).",
+   "estado": 4,
+   "palabra": "PARA UN AÑO MALO",
+   "color": "est_ano_malo",
+   "forma": "llena",
+   "significa": "llega a la siega y aguantaría una mala cosecha",
+   "dudoso": true
+  },
+  {
+   "nombre": "estado_sobra_28",
+   "archivo": "estado_sobra_28.png",
+   "svg": "svg/estado_sobra_28.svg",
+   "tamano": [
+    28,
+    28
+   ],
+   "png": [
+    56,
+    56
+   ],
+   "dibujo": "imagen",
+   "uso": "Estado de la despensa v2 (despensa-v2.md §2, P1372): cada estado con su color y su forma, una vasija que se llena; la palabra va siempre al lado (o en la ayuda del ratón).",
+   "estado": 5,
+   "palabra": "SOBRA",
+   "color": "est_sobra",
+   "forma": "rebosa (llena y con aro de granos)",
+   "significa": "le sobra: podría dar o cambiar",
+   "dudoso": false
+  },
+  {
+   "nombre": "estado_sobra_dudoso_28",
+   "archivo": "estado_sobra_dudoso_28.png",
+   "svg": "svg/estado_sobra_dudoso_28.svg",
+   "tamano": [
+    28,
+    28
+   ],
+   "png": [
+    56,
+    56
+   ],
+   "dibujo": "imagen",
+   "uso": "Estado de la despensa v2 (despensa-v2.md §2, P1372): cada estado con su color y su forma, una vasija que se llena; con el borde discontinuo, el «¿…?» de una casa que no lo cuenta todo (horquilla, §2.5).",
+   "estado": 5,
+   "palabra": "SOBRA",
+   "color": "est_sobra",
+   "forma": "rebosa (llena y con aro de granos)",
+   "significa": "le sobra: podría dar o cambiar",
+   "dudoso": true
+  },
+  {
+   "nombre": "estado_sin_28",
+   "archivo": "estado_sin_28.png",
+   "svg": "svg/estado_sin_28.svg",
+   "tamano": [
+    28,
+    28
+   ],
+   "png": [
+    56,
+    56
+   ],
+   "dibujo": "imagen",
+   "uso": "Sin estado (despensa v2, P1367): lo que nadie pide o no se come, o la simiente ya sembrada; va en gris con su cantidad.",
+   "estado": 0,
+   "palabra": "",
+   "color": "sem_nocuenta",
+   "forma": "raya"
+  },
+  {
+   "nombre": "marca_siega",
+   "archivo": "marca_siega.png",
+   "svg": "svg/marca_siega.svg",
+   "tamano": [
+    24,
+    24
+   ],
+   "png": [
+    48,
+    48
+   ],
+   "dibujo": "imagen",
+   "uso": "Marca de las gráficas de la despensa (despensa-v2.md §4.2): la siega de un cultivo («Siega de la escanda: +1 450 kg»). Se tiñe.",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG"
+  },
+  {
+   "nombre": "marca_siembra",
+   "archivo": "marca_siembra.png",
+   "svg": "svg/marca_siembra.svg",
+   "tamano": [
+    24,
+    24
+   ],
+   "png": [
+    48,
+    48
+   ],
+   "dibujo": "imagen",
+   "uso": "Marca de las gráficas de la despensa (despensa-v2.md §4.2): la siembra. Se tiñe.",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG"
+  },
+  {
+   "nombre": "marca_matanza",
+   "archivo": "marca_matanza.png",
+   "svg": "svg/marca_matanza.svg",
+   "tamano": [
+    24,
+    24
+   ],
+   "png": [
+    48,
+    48
+   ],
+   "dibujo": "imagen",
+   "uso": "Marca de las gráficas de la despensa (despensa-v2.md §4.2): la matanza (sin sangre: un pernil). Se tiñe.",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG"
+  },
+  {
+   "nombre": "marca_se_va",
+   "archivo": "marca_se_va.png",
+   "svg": "svg/marca_se_va.svg",
+   "tamano": [
+    24,
+    24
+   ],
+   "png": [
+    48,
+    48
+   ],
+   "dibujo": "imagen",
+   "uso": "Marca de las gráficas de la despensa (despensa-v2.md §4.2): alguien se va de la casa (se casa y se va, se muda). Se tiñe.",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG"
+  },
+  {
+   "nombre": "marca_llega",
+   "archivo": "marca_llega.png",
+   "svg": "svg/marca_llega.svg",
+   "tamano": [
+    24,
+    24
+   ],
+   "png": [
+    48,
+    48
+   ],
+   "dibujo": "imagen",
+   "uso": "Marca de las gráficas de la despensa (despensa-v2.md §4.2): alguien llega a la casa (boda, nacimiento, mudanza). Se tiñe.",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG"
+  },
+  {
+   "nombre": "marca_muerte",
+   "archivo": "marca_muerte.png",
+   "svg": "svg/marca_muerte.svg",
+   "tamano": [
+    24,
+    24
+   ],
+   "png": [
+    48,
+    48
+   ],
+   "dibujo": "imagen",
+   "uso": "Marca de las gráficas de la despensa (despensa-v2.md §4.2): una muerte en la casa (el fuego apagado). Se tiñe.",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG"
+  },
+  {
+   "nombre": "marca_hoy",
+   "archivo": "marca_hoy.png",
+   "svg": "svg/marca_hoy.svg",
+   "tamano": [
+    24,
+    24
+   ],
+   "png": [
+    48,
+    48
+   ],
+   "dibujo": "imagen",
+   "uso": "Marca de las gráficas de la despensa (despensa-v2.md §4.2): hoy (el borde entre lo que ha pasado y el mes que viene). Se tiñe.",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG"
+  },
+  {
+   "nombre": "filtro_normal",
+   "archivo": "filtro_normal.png",
+   "svg": "svg/filtro_normal.svg",
+   "tamano": [
+    32,
+    24
+   ],
+   "png": [
+    64,
+    48
+   ],
+   "dibujo": "caja",
+   "uso": "Pestaña pequeña de los filtros de las gráficas (despensa-v2.md §4.5): «El último mes», «El último año», «El mes que viene»… Texto Alegreya Sans 13.",
+   "margen": {
+    "izq": 12,
+    "arr": 11,
+    "der": 12,
+    "aba": 11
+   },
+   "margen_uv": [
+    0.375,
+    0.4583,
+    0.375,
+    0.4583
+   ],
+   "relleno": 4,
+   "estado": "normal",
+   "color_texto": "#f1e7d3"
+  },
+  {
+   "nombre": "filtro_encima",
+   "archivo": "filtro_encima.png",
+   "svg": "svg/filtro_encima.svg",
+   "tamano": [
+    32,
+    24
+   ],
+   "png": [
+    64,
+    48
+   ],
+   "dibujo": "caja",
+   "uso": "Pestaña pequeña de los filtros de las gráficas (despensa-v2.md §4.5): «El último mes», «El último año», «El mes que viene»… Texto Alegreya Sans 13.",
+   "margen": {
+    "izq": 12,
+    "arr": 11,
+    "der": 12,
+    "aba": 11
+   },
+   "margen_uv": [
+    0.375,
+    0.4583,
+    0.375,
+    0.4583
+   ],
+   "relleno": 4,
+   "estado": "encima",
+   "color_texto": "#f1e7d3"
+  },
+  {
+   "nombre": "filtro_activo",
+   "archivo": "filtro_activo.png",
+   "svg": "svg/filtro_activo.svg",
+   "tamano": [
+    32,
+    24
+   ],
+   "png": [
+    64,
+    48
+   ],
+   "dibujo": "caja",
+   "uso": "Pestaña pequeña de los filtros de las gráficas (despensa-v2.md §4.5): «El último mes», «El último año», «El mes que viene»… Texto Alegreya Sans 13.",
+   "margen": {
+    "izq": 12,
+    "arr": 11,
+    "der": 12,
+    "aba": 11
+   },
+   "margen_uv": [
+    0.375,
+    0.4583,
+    0.375,
+    0.4583
+   ],
+   "relleno": 4,
+   "estado": "activo",
+   "color_texto": "#24170c"
+  },
+  {
+   "nombre": "miga_separador",
+   "archivo": "miga_separador.png",
+   "svg": "svg/miga_separador.svg",
+   "tamano": [
+    12,
+    16
+   ],
+   "png": [
+    24,
+    32
+   ],
+   "dibujo": "imagen",
+   "uso": "Separador de la miga de pan (despensa-v2.md §3.2): «Castro › Comida › Casa de Burnus › Escanda»."
+  },
+  {
+   "nombre": "franja_prevision",
+   "archivo": "franja_prevision.png",
+   "svg": "svg/franja_prevision.svg",
+   "tamano": [
+    8,
+    8
+   ],
+   "png": [
+    16,
+    16
+   ],
+   "dibujo": "mosaico",
+   "uso": "Rayado de lo que aún no ha pasado (el mes que viene) y de lo dudoso: Tiling Both, teñido con «prevision».",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "mosaico": "ambos"
+  },
+  {
+   "nombre": "tramo",
+   "archivo": "tramo.png",
+   "svg": "svg/tramo.svg",
+   "tamano": [
+    12,
+    8
+   ],
+   "png": [
+    24,
+    16
+   ],
+   "dibujo": "caja",
+   "uso": "Tramo de la barrita de cinco de las tarjetas (cuántas casas en cada estado) y de las barras de la gráfica B: se tiñe con el color del estado o de la cosa.",
+   "margen": {
+    "izq": 2,
+    "arr": 2,
+    "der": 2,
+    "aba": 2
+   },
+   "margen_uv": [
+    0.1667,
+    0.25,
+    0.1667,
+    0.25
+   ],
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG"
   },
   {
    "nombre": "ic_estacion",
