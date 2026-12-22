@@ -3305,7 +3305,9 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
                "  agenda [quién] qué hace hoy cada persona de Castrolandín, o una (nombre o número)\n"
                "  gente          quién vive en cada castro, casa por casa, dónde duerme y cómo está su casa\n"
                "  ganado         las cabezas del castro y de cada casa, si son pocas o sobran y qué se hará el día de sacrificio\n"
-               "  despensa [casa|castro]  lo que tiene cada casa frente a lo justo y el margen; la ficha de una casa; lo común y la semana\n"
+               "  despensa [casa|castro|tabla|comida|simiente|ganado|lena|obra]  las tarjetas del castro; la ficha de una casa; lo común y la semana; todas las casas; una categoría\n"
+               "  grafica comida [casa] [mes|estacion|anio] [sin-prevision] [por-persona|dias]  cómo va la comida y el mes que viene\n"
+               "  grafica castro [comida|simiente|ganado] [mes|estacion|anio]  el castro en conjunto: casas por estado y quién tira del total\n"
                "  despensa exportar <archivo>  la despensa de hoy en JSON (para la maqueta)\n"
                "  deudas                lo que unas casas deben a otras: cuánto, desde cuándo y si está vencido\n"
                "  trueque               lo que se suele dar en el castro por cada cosa y lo que se mueve entre las casas\n"
@@ -3454,6 +3456,10 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
     }
     if (command == "despensa") {
         show_larder(rest, out);
+        return true;
+    }
+    if (command == "grafica" || command == "gráfica") {
+        larder_chart(rest, out);
         return true;
     }
     if (command == "deudas") {

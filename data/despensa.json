@@ -348,6 +348,15 @@
       "nota": "La simiente que va y viene (P1402, DV2b): el estado de la simiente de un cultivo baja al momento y solo sube tras estos días seguidos por encima de la raya (con la histéresis)."
     },
     {
+      "id": "prevision_holgura",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 0.03,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/despensa-v2.md",
+      "nota": "El mes que viene (§4.6, P1379): la franja se abre, además de por la siega, la leche y la carne, esta parte de lo que la casa come cada día que pasa (lo que no se puede prever: quien come fuera, lo que trae el monte, los redondeos). Se ajusta con DV6 (§7.1: ensanchar antes que tocar los percentiles)."
+    },
+    {
       "id": "historia_diaria_dias",
       "tipo": "parametro",
       "unidad": "dias",
