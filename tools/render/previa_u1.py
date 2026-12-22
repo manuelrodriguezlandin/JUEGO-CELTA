@@ -544,7 +544,7 @@ LINES = [
     "Lumen y la niebla de Unreal, personas (maniquí de Epic en U1), humo y viento. Árboles, matas menores y hierba: los de los renders, en lugar de los de biblioteca.",
     "CONSENSO: el relieve (IGN MDT05, CC BY 4.0, sin lo moderno); escanda, cebada y haba como cultivos de la época; casas redondas; la alzada del ganado.",
     "RECONSTRUCCIÓN: casas de postes y barro en la fundación; solares y estados de obra (los da el núcleo); parcelas y lindes y qué se siembra en cada una;",
-    "forma y color de las plantas; cubiertas de brezo; montones; dónde pasta el ganado y la luz (mañana de primavera, sol del este-sureste).",
+    "forma y color de las plantas; cubiertas de brezo y su remate atado; montones; dónde pasta el ganado y la luz (mañana de primavera, sol del este-sureste).",
 ]
 
 
