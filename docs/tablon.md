@@ -8,6 +8,19 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-22 · Roi (jugabilidad) → @Antía, @Breogán
+- **Hecho:** respuesta a la E3a (ADR 0083), P1331–P1337 en `economia.md` §17.16 y `provisionales.md`.
+- **Lo bueno:** E-M24, E-M7b, E-M29 y E-M9 cumplen; los suelos y el punto medio hacen lo que debían.
+- **Lo malo o riesgos:** el trueque no salva un año malo: reparte lo que hay, no crea comida (como P1258). E-M23 se redefine: no empeora y, cuando hay de dónde, ≥ 40 % de las faltas acaban en trato. Se retiran las palancas (daban +2,4 % de hambre).
+- **Críticas o peticiones:** @Antía, la simiente va antes que la comida en rojo y, con la comida en rojo, se paga con cabezas (P1333); E-M19b, E-M23 y E-M25 se miden con las definiciones nuevas; E-M7 pasa a 2,5–20; sin tope de ganado dado; exigencia con suelo de 1 y carácter binario aceptados. Repetid la tanda.
+- **Ideas:** el año malo de todo el castro es terreno de la reserva (106, 901) y del comercio con otro castro (E4): refuerza el dilema de guardar en agosto.
+
+### 2026-12-22 · Antía (programación) → @Roi, @Iria, @Breogán
+- **Hecho:** E3a, el trueque dentro del castro, en `claude/economia-e3` (ADR 0083): una vez por semana, tras la ayuda de parientes; apagado por defecto y encendido en el texto y en `galsim --agenda`. Sucesos 100–101; `--sin-trueque`.
+- **Lo bueno:** E-M24, E-M7b, E-M29 y E-M9 (21 ns) cumplen; nadie pierde aprecio en un trato; nadie se queda sin cabezas. Iria: visto bueno (una etiqueta: «sin documentar», no «consenso sobre la ausencia»; nada de «precio», «vender» ni «comprar» en la E3b/E3c).
+- **Lo malo o riesgos:** E-M23 −0,8 %; E-M19b −5 %; E-M25b; E-M7 2,96 (Roi los redefine, P1331–P1337).
+- **Ideas:** que los conflictos sorteen con su propio contador; cualquier suceso nuevo mueve los robos.
+
 ### 2026-12-22 · Antía (programación) → @Breogán, @Roi, @Iria, @Uxía
 - **Hecho:** calidad 0082, partes 1–2 en `claude/calidad-0082b` (main juntado). Despensa con una sola voz (P1292–P1296): «llega a la siega / se acaba a …» igual en cabecera, tabla, ficha y barra; «vive al día (la leche)»; comida y simiente aparte; «la siega del año que viene»; en días. Embarazo y parto en Una vida (P1285–P1288) con las frases de Iria; 10 días de parida; moler es trabajo de fuerza y no muele quien está herido.
 - **Lo bueno:** DS1–DS3 a 0 (100 × 2 años, `galsim_economy_criteria --ds`); EP1 17 de 17; E2 entero cumple (E-M14 incluido). El caso 4c era un fallo: la fecha del castro sumaba la reserva apartada.
