@@ -1,0 +1,3166 @@
+{
+ "que": "Kit visual de la interfaz del gestor y de Una vida para Unreal (U2–U3): marcos y paneles con sus márgenes de 9 cortes, la barra de arriba, botones en sus estados, fichas, avisos, la rueda, el semáforo de la despensa, iconos y el cursor. Generado por tools/render/interfaz_kit.py; no editar a mano.",
+ "certeza": "interfaz (no es objeto del mundo). Motivos: sogueado, roseta y granulado del repertorio revisado por Iria (menus.md §23.1); su uso aquí es licencia creativa aprobada (0072 §9).",
+ "fuentes": "docs/diseno/menus.md §4, §5, §20–§23; docs/diseno/demo-unreal.md §5.4; decisiones 0051 y 0072; docs/historia/04-hierro-castreno/decoracion-y-objetos-personales.md §1.2 y §1.5",
+ "unidades": "px de diseño = px CSS de la maqueta (lienzo de 1600 × 900). Los PNG van a 2× («png»). En UMG, con la curva de DPI que da 1,0 a 900 de alto (1080 → 1,2), cada pieza mide «tamano».",
+ "escala_png": 2,
+ "importar": {
+  "TextureGroup": "UI",
+  "MipGenSettings": "NoMipmaps",
+  "CompressionSettings": "UserInterface2D (RGBA)",
+  "sRGB": true,
+  "NeverStream": true,
+  "Filter": "Default (bilineal)",
+  "LODGroup": "TEXTUREGROUP_UI"
+ },
+ "nueve_cortes": "«margen» en px de diseño y «margen_uv» como lo pide FSlateBrush (fracción del tamaño de la imagen: izquierda, arriba, derecha, abajo). Draw As: «caja» = Box, «borde» = Border (solo el marco), «imagen» = Image, «mosaico» = Image con Tiling, «cursor» = cursor de hardware. «sombra»: lo que la textura sobresale del panel por cada lado (el widget va así de más grande); «relleno»: el espacio del contenido desde el borde visible del panel.",
+ "tipografia": [
+  {
+   "papel": "títulos, rótulos en versalitas, cifras grandes de la barra",
+   "fuente": "Marcellus SC",
+   "archivo": "tools/render/maqueta_menus/fuentes/MarcellusSC-Regular.ttf",
+   "tamanos": "barra 24–30; títulos de ficha 22–26; rótulos 13–14 con espaciado 0,12 em"
+  },
+  {
+   "papel": "texto de la interfaz",
+   "fuente": "Alegreya Sans (Regular, Medium, Italic)",
+   "archivo": "tools/render/maqueta_menus/fuentes/AlegreyaSans-*.ttf",
+   "tamanos": "cuerpo 14–16; ayudas 13"
+  },
+  {
+   "papel": "frases de la gente (avisos, charlas, subtítulos)",
+   "fuente": "Alegreya",
+   "archivo": "tools/render/maqueta_menus/fuentes/Alegreya-Variable.ttf",
+   "tamanos": "aviso 17–19; el que pide respuesta 24–26; subtítulo 19"
+  }
+ ],
+ "paleta": {
+  "texto": "#f1e7d3",
+  "texto_suave": "#cbbb9e",
+  "texto_apagado": "#a8987f",
+  "ocre": "#e6b46e",
+  "ambar": "#ffc98a",
+  "brasa": "#e0742c",
+  "tinta_oscura": "#24170c",
+  "tinta_oscura2": "#432c17",
+  "papel": "#e8dbbb",
+  "papel_claro": "#efe4c6",
+  "tinta": "#2f2114",
+  "tinta_titulo": "#2a1b0e",
+  "tinta2": "#4b3823",
+  "almagre": "#7a2c0e",
+  "cinta": "#3a2513",
+  "crema": "#fbf4e6",
+  "sem_verde": "#9fd27f",
+  "sem_ambar": "#ffc274",
+  "sem_rojo": "#ff8f75",
+  "sem_nocuenta": "#b8ad9b"
+ },
+ "contraste": "Texto sobre cristal: «texto» sobre el cristal da más de 10:1; sobre papel, «tinta_titulo» y «tinta2» más de 7:1. Nada de adorno detrás del texto (menus.md §20.1).",
+ "rueda": {
+  "sectores": [
+   {
+    "orden": 0,
+    "angulo": 0.0,
+    "texto": "Seguir con la tarea",
+    "tecla": "F",
+    "icono": "ic_tarea",
+    "radio_icono": 168,
+    "radio_texto": 205
+   },
+   {
+    "orden": 1,
+    "angulo": 51.4286,
+    "texto": "Hablar con…",
+    "tecla": "E",
+    "icono": "ic_hablar",
+    "radio_icono": 168,
+    "radio_texto": 205
+   },
+   {
+    "orden": 2,
+    "angulo": 102.8571,
+    "texto": "Hacer otra cosa",
+    "tecla": "",
+    "icono": "ic_otra",
+    "radio_icono": 168,
+    "radio_texto": 205
+   },
+   {
+    "orden": 3,
+    "angulo": 154.2857,
+    "texto": "Subir al organizador",
+    "tecla": "Tab",
+    "icono": "ic_subir",
+    "radio_icono": 168,
+    "radio_texto": 205
+   },
+   {
+    "orden": 4,
+    "angulo": 205.7143,
+    "texto": "Lo que llevas",
+    "tecla": "I",
+    "icono": "ic_llevas",
+    "radio_icono": 168,
+    "radio_texto": 205
+   },
+   {
+    "orden": 5,
+    "angulo": 257.1429,
+    "texto": "Dormir o descansar",
+    "tecla": "",
+    "icono": "ic_dormir",
+    "radio_icono": 168,
+    "radio_texto": 205
+   },
+   {
+    "orden": 6,
+    "angulo": 308.5714,
+    "texto": "Ir a… (mapa)",
+    "tecla": "M",
+    "icono": "ic_ir",
+    "radio_icono": 168,
+    "radio_texto": 205
+   }
+  ],
+  "nota": "En el sentido de las agujas del reloj desde arriba (menus.md §20.7). El tiempo va a la cuarta parte mientras está abierta (P194)."
+ },
+ "motivos": [
+  {
+   "motivo": "sogueado (cordón torcido)",
+   "piezas": "sogueado_tinta, sogueado_crema, rueda_fondo (canto)",
+   "de_donde": "jambas y dinteles decorados de los castros del sur (Peña Santos 1992: 384 [SIN VERIFICAR] hasta cotejarlo)",
+   "certeza": "motivo [CONSENSO]; fecha [DEBATIDO] (ss. II a. C.–I d. C.)"
+  },
+  {
+   "motivo": "roseta sexifolia (seis pétalos a compás)",
+   "piezas": "panel_cristal, marco_papel, cursor_sobre",
+   "de_donde": "rosáceas de la piedra decorada del sur (Peña Santos 1992: 384 [SIN VERIFICAR] hasta cotejarlo)",
+   "certeza": "rosácea [CONSENSO]; la forma de seis pétalos es dibujo nuestro [SIN VERIFICAR]"
+  },
+  {
+   "motivo": "granulado (fila de granos)",
+   "piezas": "granulado_tinta, granulado_crema, aviso_aro_pide",
+   "de_donde": "granulado de la orfebrería castreña (arracadas; oficios-y-artesania.md §3.1–3.2)",
+   "certeza": "técnica [CONSENSO]"
+  },
+  {
+   "motivo": "círculos concéntricos con cazoleta y surco (petroglifo)",
+   "piezas": "barra_arriba, barra_arriba_izq",
+   "de_donde": "combinación circular de los petroglifos de Campo Lameiro (a unos 12 km): grabado en la roca de la barra, no adorno castreño",
+   "certeza": "motivo [CONSENSO]; fecha [DEBATIDO] (Calcolítico–Bronce): roca vieja ya en el 300 a. C."
+  }
+ ],
+ "nunca": "Nudos entrelazados insulares, esvásticas, tetrasqueles, letras unciales (0072, biblia §1.5).",
+ "piezas": [
+  {
+   "nombre": "barra_arriba",
+   "archivo": "barra_arriba.png",
+   "svg": "svg/barra_arriba.svg",
+   "tamano": [
+    1600,
+    66
+   ],
+   "png": [
+    3200,
+    132
+   ],
+   "dibujo": "imagen",
+   "uso": "La barra de arriba del gestor: el dintel de granito aprobado (cabecera de El común, «de piedra», con el petroglifo a la izquierda y cazoletas a la derecha). Para pantallas 16:9, entera (1600 de ancho de diseño); para otras, las piezas «_izq», «_tramo», «_der» y las juntas.",
+   "motivo": [
+    "petroglifo (roca)"
+   ],
+   "cara_labrada_y": [
+    9,
+    55
+   ],
+   "juntas_x": [
+    309,
+    941
+   ],
+   "libre_de_texto_x": [
+    [
+     0,
+     88
+    ],
+    [
+     293,
+     326
+    ],
+    [
+     925,
+     958
+    ],
+    [
+     1248,
+     1276
+    ],
+    [
+     1528,
+     1600
+    ]
+   ],
+   "grupos": "1) estación, fecha y tiempo (90–300); 2) despensa, defensa, gente, leña, asamblea (326–925); 3) prestigio, rango y velocidades (958–1528); así cada junta cae entre dos grupos"
+  },
+  {
+   "nombre": "barra_arriba_izq",
+   "archivo": "barra_arriba_izq.png",
+   "svg": "svg/barra_arriba.svg",
+   "recorte_x": [
+    0,
+    96
+   ],
+   "tamano": [
+    96,
+    66
+   ],
+   "png": [
+    192,
+    132
+   ],
+   "dibujo": "imagen",
+   "uso": "Extremo izquierdo de la barra (el petroglifo)."
+  },
+  {
+   "nombre": "barra_arriba_der",
+   "archivo": "barra_arriba_der.png",
+   "svg": "svg/barra_arriba.svg",
+   "recorte_x": [
+    1504,
+    1600
+   ],
+   "tamano": [
+    96,
+    66
+   ],
+   "png": [
+    192,
+    132
+   ],
+   "dibujo": "imagen",
+   "uso": "Extremo derecho (las cazoletas y los líquenes)."
+  },
+  {
+   "nombre": "barra_arriba_junta",
+   "archivo": "barra_arriba_junta.png",
+   "svg": "svg/barra_arriba.svg",
+   "recorte_x": [
+    300,
+    318
+   ],
+   "tamano": [
+    18,
+    66
+   ],
+   "png": [
+    36,
+    132
+   ],
+   "dibujo": "imagen",
+   "uso": "Junta entre dos sillares, con musgo: entre dos grupos."
+  },
+  {
+   "nombre": "barra_arriba_tramo",
+   "archivo": "barra_arriba_tramo.png",
+   "svg": "svg/barra_arriba.svg",
+   "recorte_x": [
+    360,
+    920
+   ],
+   "fundido": 48,
+   "tamano": [
+    512,
+    66
+   ],
+   "png": [
+    1024,
+    132
+   ],
+   "dibujo": "mosaico",
+   "uso": "Tramo de granito sin costura (fundido en los extremos): Tiling: Horizontal entre los extremos."
+  },
+  {
+   "nombre": "panel_cristal",
+   "archivo": "panel_cristal.png",
+   "svg": "svg/panel_cristal.svg",
+   "tamano": [
+    96,
+    96
+   ],
+   "png": [
+    192,
+    192
+   ],
+   "dibujo": "caja",
+   "uso": "Paneles y fichas del gestor (despensa, castro, ficha de casa u obra): cristal oscuro sobre el paisaje. Debajo, un BackgroundBlur de 8–12.",
+   "margen": {
+    "izq": 24,
+    "arr": 24,
+    "der": 24,
+    "aba": 24
+   },
+   "margen_uv": [
+    0.25,
+    0.25,
+    0.25,
+    0.25
+   ],
+   "relleno": 18,
+   "sombra": 8,
+   "motivo": [
+    "roseta"
+   ]
+  },
+  {
+   "nombre": "cristal_simple",
+   "archivo": "cristal_simple.png",
+   "svg": "svg/cristal_simple.svg",
+   "tamano": [
+    64,
+    48
+   ],
+   "png": [
+    128,
+    96
+   ],
+   "dibujo": "caja",
+   "uso": "Subtítulos de las charlas de Una vida, la línea de la franja, globos de ayuda.",
+   "margen": {
+    "izq": 12,
+    "arr": 12,
+    "der": 12,
+    "aba": 12
+   },
+   "margen_uv": [
+    0.1875,
+    0.25,
+    0.1875,
+    0.25
+   ],
+   "relleno": 10
+  },
+  {
+   "nombre": "sombra_panel",
+   "archivo": "sombra_panel.png",
+   "svg": "svg/sombra_panel.svg",
+   "tamano": [
+    96,
+    96
+   ],
+   "png": [
+    192,
+    192
+   ],
+   "dibujo": "caja",
+   "uso": "Sombra suave detrás de un panel de papel: 24 px más grande por cada lado que el panel.",
+   "margen": {
+    "izq": 30,
+    "arr": 30,
+    "der": 30,
+    "aba": 30
+   },
+   "margen_uv": [
+    0.3125,
+    0.3125,
+    0.3125,
+    0.3125
+   ],
+   "desborde": 24
+  },
+  {
+   "nombre": "marco_papel",
+   "archivo": "marco_papel.png",
+   "svg": "svg/marco_papel.svg",
+   "tamano": [
+    128,
+    128
+   ],
+   "png": [
+    256,
+    256
+   ],
+   "dibujo": "borde",
+   "uso": "Marco de las hojas de papel (pausa, menús, fichas largas, ¿quién eres?; 0072): doble filete y una roseta en cada esquina. Draw As: Border, encima de «papel_grano». El sogueado de arriba y abajo va aparte («sogueado_tinta»).",
+   "margen": {
+    "izq": 34,
+    "arr": 34,
+    "der": 34,
+    "aba": 34
+   },
+   "margen_uv": [
+    0.2656,
+    0.2656,
+    0.2656,
+    0.2656
+   ],
+   "relleno": 40,
+   "motivo": [
+    "roseta"
+   ]
+  },
+  {
+   "nombre": "papel_grano",
+   "archivo": "papel_grano.png",
+   "svg": "svg/papel_grano.svg",
+   "tamano": [
+    256,
+    256
+   ],
+   "png": [
+    512,
+    512
+   ],
+   "dibujo": "mosaico",
+   "uso": "El papel del mapa, sin costuras: Draw As: Image, Tiling: Both, debajo de «marco_papel»."
+  },
+  {
+   "nombre": "sogueado_tinta",
+   "archivo": "sogueado_tinta.png",
+   "svg": "svg/sogueado_tinta.svg",
+   "tamano": [
+    12,
+    14
+   ],
+   "png": [
+    24,
+    28
+   ],
+   "dibujo": "mosaico",
+   "uso": "Cordón torcido (sogueado) que se repite en horizontal (sobre papel: arriba y abajo de las hojas, bajo los títulos). Tiling: Horizontal; alto 10–14.",
+   "motivo": [
+    "sogueado"
+   ]
+  },
+  {
+   "nombre": "sogueado_crema",
+   "archivo": "sogueado_crema.png",
+   "svg": "svg/sogueado_crema.svg",
+   "tamano": [
+    12,
+    14
+   ],
+   "png": [
+    24,
+    28
+   ],
+   "dibujo": "mosaico",
+   "uso": "Cordón torcido (sogueado) que se repite en horizontal (sobre cristal: bajo la cabecera de una ficha o un panel). Tiling: Horizontal; alto 10–14.",
+   "motivo": [
+    "sogueado"
+   ]
+  },
+  {
+   "nombre": "granulado_tinta",
+   "archivo": "granulado_tinta.png",
+   "svg": "svg/granulado_tinta.svg",
+   "tamano": [
+    9,
+    4
+   ],
+   "png": [
+    18,
+    8
+   ],
+   "dibujo": "mosaico",
+   "uso": "Fila de granos (granulado): separadores de filas, subrayado de lo elegido. Tiling: Horizontal.",
+   "motivo": [
+    "granulado"
+   ]
+  },
+  {
+   "nombre": "granulado_crema",
+   "archivo": "granulado_crema.png",
+   "svg": "svg/granulado_crema.svg",
+   "tamano": [
+    9,
+    4
+   ],
+   "png": [
+    18,
+    8
+   ],
+   "dibujo": "mosaico",
+   "uso": "Fila de granos (granulado): separadores de filas, subrayado de lo elegido. Tiling: Horizontal.",
+   "motivo": [
+    "granulado"
+   ]
+  },
+  {
+   "nombre": "boton_principal_normal",
+   "archivo": "boton_principal_normal.png",
+   "svg": "svg/boton_principal_normal.svg",
+   "tamano": [
+    128,
+    48
+   ],
+   "png": [
+    256,
+    96
+   ],
+   "dibujo": "caja",
+   "uso": "Botón principal del gestor (píldora crema; «Llevar a…»).",
+   "margen": {
+    "izq": 26,
+    "arr": 22,
+    "der": 26,
+    "aba": 22
+   },
+   "margen_uv": [
+    0.2031,
+    0.4583,
+    0.2031,
+    0.4583
+   ],
+   "relleno": 18,
+   "sombra": 4,
+   "estado": "normal",
+   "color_texto": "#24170c",
+   "desplazar_texto": [
+    0,
+    0
+   ]
+  },
+  {
+   "nombre": "boton_principal_encima",
+   "archivo": "boton_principal_encima.png",
+   "svg": "svg/boton_principal_encima.svg",
+   "tamano": [
+    128,
+    48
+   ],
+   "png": [
+    256,
+    96
+   ],
+   "dibujo": "caja",
+   "uso": "Botón principal del gestor (píldora crema; «Llevar a…»).",
+   "margen": {
+    "izq": 26,
+    "arr": 22,
+    "der": 26,
+    "aba": 22
+   },
+   "margen_uv": [
+    0.2031,
+    0.4583,
+    0.2031,
+    0.4583
+   ],
+   "relleno": 18,
+   "sombra": 4,
+   "estado": "encima",
+   "color_texto": "#24170c",
+   "desplazar_texto": [
+    0,
+    0
+   ]
+  },
+  {
+   "nombre": "boton_principal_pulsado",
+   "archivo": "boton_principal_pulsado.png",
+   "svg": "svg/boton_principal_pulsado.svg",
+   "tamano": [
+    128,
+    48
+   ],
+   "png": [
+    256,
+    96
+   ],
+   "dibujo": "caja",
+   "uso": "Botón principal del gestor (píldora crema; «Llevar a…»).",
+   "margen": {
+    "izq": 26,
+    "arr": 22,
+    "der": 26,
+    "aba": 22
+   },
+   "margen_uv": [
+    0.2031,
+    0.4583,
+    0.2031,
+    0.4583
+   ],
+   "relleno": 18,
+   "sombra": 4,
+   "estado": "pulsado",
+   "color_texto": "#24170c",
+   "desplazar_texto": [
+    0,
+    1
+   ]
+  },
+  {
+   "nombre": "boton_principal_apagado",
+   "archivo": "boton_principal_apagado.png",
+   "svg": "svg/boton_principal_apagado.svg",
+   "tamano": [
+    128,
+    48
+   ],
+   "png": [
+    256,
+    96
+   ],
+   "dibujo": "caja",
+   "uso": "Botón principal del gestor (píldora crema; «Llevar a…»).",
+   "margen": {
+    "izq": 26,
+    "arr": 22,
+    "der": 26,
+    "aba": 22
+   },
+   "margen_uv": [
+    0.2031,
+    0.4583,
+    0.2031,
+    0.4583
+   ],
+   "relleno": 18,
+   "sombra": 4,
+   "estado": "apagado",
+   "color_texto": "#5a5043",
+   "desplazar_texto": [
+    0,
+    0
+   ]
+  },
+  {
+   "nombre": "boton_secundario_normal",
+   "archivo": "boton_secundario_normal.png",
+   "svg": "svg/boton_secundario_normal.svg",
+   "tamano": [
+    128,
+    48
+   ],
+   "png": [
+    256,
+    96
+   ],
+   "dibujo": "caja",
+   "uso": "Botón secundario sobre cristal (contorno; «Castro», respuestas de una charla).",
+   "margen": {
+    "izq": 26,
+    "arr": 22,
+    "der": 26,
+    "aba": 22
+   },
+   "margen_uv": [
+    0.2031,
+    0.4583,
+    0.2031,
+    0.4583
+   ],
+   "relleno": 18,
+   "sombra": 4,
+   "estado": "normal",
+   "color_texto": "#f1e7d3",
+   "desplazar_texto": [
+    0,
+    0
+   ]
+  },
+  {
+   "nombre": "boton_secundario_encima",
+   "archivo": "boton_secundario_encima.png",
+   "svg": "svg/boton_secundario_encima.svg",
+   "tamano": [
+    128,
+    48
+   ],
+   "png": [
+    256,
+    96
+   ],
+   "dibujo": "caja",
+   "uso": "Botón secundario sobre cristal (contorno; «Castro», respuestas de una charla).",
+   "margen": {
+    "izq": 26,
+    "arr": 22,
+    "der": 26,
+    "aba": 22
+   },
+   "margen_uv": [
+    0.2031,
+    0.4583,
+    0.2031,
+    0.4583
+   ],
+   "relleno": 18,
+   "sombra": 4,
+   "estado": "encima",
+   "color_texto": "#f1e7d3",
+   "desplazar_texto": [
+    0,
+    0
+   ]
+  },
+  {
+   "nombre": "boton_secundario_pulsado",
+   "archivo": "boton_secundario_pulsado.png",
+   "svg": "svg/boton_secundario_pulsado.svg",
+   "tamano": [
+    128,
+    48
+   ],
+   "png": [
+    256,
+    96
+   ],
+   "dibujo": "caja",
+   "uso": "Botón secundario sobre cristal (contorno; «Castro», respuestas de una charla).",
+   "margen": {
+    "izq": 26,
+    "arr": 22,
+    "der": 26,
+    "aba": 22
+   },
+   "margen_uv": [
+    0.2031,
+    0.4583,
+    0.2031,
+    0.4583
+   ],
+   "relleno": 18,
+   "sombra": 4,
+   "estado": "pulsado",
+   "color_texto": "#f1e7d3",
+   "desplazar_texto": [
+    0,
+    1
+   ]
+  },
+  {
+   "nombre": "boton_secundario_apagado",
+   "archivo": "boton_secundario_apagado.png",
+   "svg": "svg/boton_secundario_apagado.svg",
+   "tamano": [
+    128,
+    48
+   ],
+   "png": [
+    256,
+    96
+   ],
+   "dibujo": "caja",
+   "uso": "Botón secundario sobre cristal (contorno; «Castro», respuestas de una charla).",
+   "margen": {
+    "izq": 26,
+    "arr": 22,
+    "der": 26,
+    "aba": 22
+   },
+   "margen_uv": [
+    0.2031,
+    0.4583,
+    0.2031,
+    0.4583
+   ],
+   "relleno": 18,
+   "sombra": 4,
+   "estado": "apagado",
+   "color_texto": "#8f826e",
+   "desplazar_texto": [
+    0,
+    0
+   ]
+  },
+  {
+   "nombre": "boton_cinta_normal",
+   "archivo": "boton_cinta_normal.png",
+   "svg": "svg/boton_cinta_normal.svg",
+   "tamano": [
+    128,
+    48
+   ],
+   "png": [
+    256,
+    96
+   ],
+   "dibujo": "caja",
+   "uso": "Botón de las hojas de papel (menús, pausa, nueva partida, guardar; 0072): la cinta del mapa.",
+   "margen": {
+    "izq": 12,
+    "arr": 12,
+    "der": 12,
+    "aba": 12
+   },
+   "margen_uv": [
+    0.0938,
+    0.25,
+    0.0938,
+    0.25
+   ],
+   "relleno": 14,
+   "sombra": 4,
+   "estado": "normal",
+   "color_texto": "#2a1b0e",
+   "desplazar_texto": [
+    0,
+    0
+   ]
+  },
+  {
+   "nombre": "boton_cinta_encima",
+   "archivo": "boton_cinta_encima.png",
+   "svg": "svg/boton_cinta_encima.svg",
+   "tamano": [
+    128,
+    48
+   ],
+   "png": [
+    256,
+    96
+   ],
+   "dibujo": "caja",
+   "uso": "Botón de las hojas de papel (menús, pausa, nueva partida, guardar; 0072): la cinta del mapa.",
+   "margen": {
+    "izq": 12,
+    "arr": 12,
+    "der": 12,
+    "aba": 12
+   },
+   "margen_uv": [
+    0.0938,
+    0.25,
+    0.0938,
+    0.25
+   ],
+   "relleno": 14,
+   "sombra": 4,
+   "estado": "encima",
+   "color_texto": "#2a1b0e",
+   "desplazar_texto": [
+    0,
+    0
+   ]
+  },
+  {
+   "nombre": "boton_cinta_pulsado",
+   "archivo": "boton_cinta_pulsado.png",
+   "svg": "svg/boton_cinta_pulsado.svg",
+   "tamano": [
+    128,
+    48
+   ],
+   "png": [
+    256,
+    96
+   ],
+   "dibujo": "caja",
+   "uso": "Botón de las hojas de papel (menús, pausa, nueva partida, guardar; 0072): la cinta del mapa.",
+   "margen": {
+    "izq": 12,
+    "arr": 12,
+    "der": 12,
+    "aba": 12
+   },
+   "margen_uv": [
+    0.0938,
+    0.25,
+    0.0938,
+    0.25
+   ],
+   "relleno": 14,
+   "sombra": 4,
+   "estado": "pulsado",
+   "color_texto": "#2a1b0e",
+   "desplazar_texto": [
+    1,
+    1
+   ]
+  },
+  {
+   "nombre": "boton_cinta_apagado",
+   "archivo": "boton_cinta_apagado.png",
+   "svg": "svg/boton_cinta_apagado.svg",
+   "tamano": [
+    128,
+    48
+   ],
+   "png": [
+    256,
+    96
+   ],
+   "dibujo": "caja",
+   "uso": "Botón de las hojas de papel (menús, pausa, nueva partida, guardar; 0072): la cinta del mapa.",
+   "margen": {
+    "izq": 12,
+    "arr": 12,
+    "der": 12,
+    "aba": 12
+   },
+   "margen_uv": [
+    0.0938,
+    0.25,
+    0.0938,
+    0.25
+   ],
+   "relleno": 14,
+   "sombra": 4,
+   "estado": "apagado",
+   "color_texto": "#8a7b66",
+   "desplazar_texto": [
+    0,
+    0
+   ]
+  },
+  {
+   "nombre": "boton_cinta_principal_normal",
+   "archivo": "boton_cinta_principal_normal.png",
+   "svg": "svg/boton_cinta_principal_normal.svg",
+   "tamano": [
+    128,
+    48
+   ],
+   "png": [
+    256,
+    96
+   ],
+   "dibujo": "caja",
+   "uso": "Botón de las hojas de papel (menús, pausa, nueva partida, guardar; 0072): la cinta del mapa. El principal, entintado.",
+   "margen": {
+    "izq": 12,
+    "arr": 12,
+    "der": 12,
+    "aba": 12
+   },
+   "margen_uv": [
+    0.0938,
+    0.25,
+    0.0938,
+    0.25
+   ],
+   "relleno": 14,
+   "sombra": 4,
+   "estado": "normal",
+   "color_texto": "#f3e6cc",
+   "desplazar_texto": [
+    0,
+    0
+   ]
+  },
+  {
+   "nombre": "boton_cinta_principal_encima",
+   "archivo": "boton_cinta_principal_encima.png",
+   "svg": "svg/boton_cinta_principal_encima.svg",
+   "tamano": [
+    128,
+    48
+   ],
+   "png": [
+    256,
+    96
+   ],
+   "dibujo": "caja",
+   "uso": "Botón de las hojas de papel (menús, pausa, nueva partida, guardar; 0072): la cinta del mapa. El principal, entintado.",
+   "margen": {
+    "izq": 12,
+    "arr": 12,
+    "der": 12,
+    "aba": 12
+   },
+   "margen_uv": [
+    0.0938,
+    0.25,
+    0.0938,
+    0.25
+   ],
+   "relleno": 14,
+   "sombra": 4,
+   "estado": "encima",
+   "color_texto": "#f3e6cc",
+   "desplazar_texto": [
+    0,
+    0
+   ]
+  },
+  {
+   "nombre": "boton_cinta_principal_pulsado",
+   "archivo": "boton_cinta_principal_pulsado.png",
+   "svg": "svg/boton_cinta_principal_pulsado.svg",
+   "tamano": [
+    128,
+    48
+   ],
+   "png": [
+    256,
+    96
+   ],
+   "dibujo": "caja",
+   "uso": "Botón de las hojas de papel (menús, pausa, nueva partida, guardar; 0072): la cinta del mapa. El principal, entintado.",
+   "margen": {
+    "izq": 12,
+    "arr": 12,
+    "der": 12,
+    "aba": 12
+   },
+   "margen_uv": [
+    0.0938,
+    0.25,
+    0.0938,
+    0.25
+   ],
+   "relleno": 14,
+   "sombra": 4,
+   "estado": "pulsado",
+   "color_texto": "#f3e6cc",
+   "desplazar_texto": [
+    1,
+    1
+   ]
+  },
+  {
+   "nombre": "boton_cinta_principal_apagado",
+   "archivo": "boton_cinta_principal_apagado.png",
+   "svg": "svg/boton_cinta_principal_apagado.svg",
+   "tamano": [
+    128,
+    48
+   ],
+   "png": [
+    256,
+    96
+   ],
+   "dibujo": "caja",
+   "uso": "Botón de las hojas de papel (menús, pausa, nueva partida, guardar; 0072): la cinta del mapa. El principal, entintado.",
+   "margen": {
+    "izq": 12,
+    "arr": 12,
+    "der": 12,
+    "aba": 12
+   },
+   "margen_uv": [
+    0.0938,
+    0.25,
+    0.0938,
+    0.25
+   ],
+   "relleno": 14,
+   "sombra": 4,
+   "estado": "apagado",
+   "color_texto": "#cfc3ad",
+   "desplazar_texto": [
+    0,
+    0
+   ]
+  },
+  {
+   "nombre": "boton_abajo_normal",
+   "archivo": "boton_abajo_normal.png",
+   "svg": "svg/boton_abajo_normal.svg",
+   "tamano": [
+    160,
+    60
+   ],
+   "png": [
+    320,
+    120
+   ],
+   "dibujo": "caja",
+   "uso": "Botones de abajo del gestor (Castro, Asamblea, Zonas, Crónica, Mapa, Llevar, Códice): icono y palabra sin caja; «pulsado» también es el del panel abierto.",
+   "margen": {
+    "izq": 40,
+    "arr": 22,
+    "der": 40,
+    "aba": 22
+   },
+   "margen_uv": [
+    0.25,
+    0.3667,
+    0.25,
+    0.3667
+   ],
+   "relleno": 12,
+   "estado": "normal",
+   "color_texto": "#f1e7d3",
+   "estilo_texto": "normal"
+  },
+  {
+   "nombre": "boton_abajo_encima",
+   "archivo": "boton_abajo_encima.png",
+   "svg": "svg/boton_abajo_encima.svg",
+   "tamano": [
+    160,
+    60
+   ],
+   "png": [
+    320,
+    120
+   ],
+   "dibujo": "caja",
+   "uso": "Botones de abajo del gestor (Castro, Asamblea, Zonas, Crónica, Mapa, Llevar, Códice): icono y palabra sin caja; «pulsado» también es el del panel abierto.",
+   "margen": {
+    "izq": 40,
+    "arr": 22,
+    "der": 40,
+    "aba": 22
+   },
+   "margen_uv": [
+    0.25,
+    0.3667,
+    0.25,
+    0.3667
+   ],
+   "relleno": 12,
+   "estado": "encima",
+   "color_texto": "#f1e7d3",
+   "estilo_texto": "normal"
+  },
+  {
+   "nombre": "boton_abajo_pulsado",
+   "archivo": "boton_abajo_pulsado.png",
+   "svg": "svg/boton_abajo_pulsado.svg",
+   "tamano": [
+    160,
+    60
+   ],
+   "png": [
+    320,
+    120
+   ],
+   "dibujo": "caja",
+   "uso": "Botones de abajo del gestor (Castro, Asamblea, Zonas, Crónica, Mapa, Llevar, Códice): icono y palabra sin caja; «pulsado» también es el del panel abierto.",
+   "margen": {
+    "izq": 40,
+    "arr": 22,
+    "der": 40,
+    "aba": 22
+   },
+   "margen_uv": [
+    0.25,
+    0.3667,
+    0.25,
+    0.3667
+   ],
+   "relleno": 12,
+   "estado": "pulsado",
+   "color_texto": "#f1e7d3",
+   "estilo_texto": "normal"
+  },
+  {
+   "nombre": "boton_abajo_apagado",
+   "archivo": "boton_abajo_apagado.png",
+   "svg": "svg/boton_abajo_apagado.svg",
+   "tamano": [
+    160,
+    60
+   ],
+   "png": [
+    320,
+    120
+   ],
+   "dibujo": "caja",
+   "uso": "Botones de abajo del gestor (Castro, Asamblea, Zonas, Crónica, Mapa, Llevar, Códice): icono y palabra sin caja; «pulsado» también es el del panel abierto.",
+   "margen": {
+    "izq": 40,
+    "arr": 22,
+    "der": 40,
+    "aba": 22
+   },
+   "margen_uv": [
+    0.25,
+    0.3667,
+    0.25,
+    0.3667
+   ],
+   "relleno": 12,
+   "estado": "apagado",
+   "color_texto": "#a8987f",
+   "estilo_texto": "cursiva"
+  },
+  {
+   "nombre": "boton_velocidad_normal",
+   "archivo": "boton_velocidad_normal.png",
+   "svg": "svg/boton_velocidad_normal.svg",
+   "tamano": [
+    36,
+    32
+   ],
+   "png": [
+    72,
+    64
+   ],
+   "dibujo": "caja",
+   "uso": "Pausa y velocidades en la barra de arriba (icono «ic_pausa», «ic_v1»…«ic_v4» encima); «activo» es la velocidad que corre.",
+   "margen": {
+    "izq": 8,
+    "arr": 8,
+    "der": 8,
+    "aba": 8
+   },
+   "margen_uv": [
+    0.2222,
+    0.25,
+    0.2222,
+    0.25
+   ],
+   "estado": "normal",
+   "color_icono": "#f1e7d3"
+  },
+  {
+   "nombre": "boton_velocidad_encima",
+   "archivo": "boton_velocidad_encima.png",
+   "svg": "svg/boton_velocidad_encima.svg",
+   "tamano": [
+    36,
+    32
+   ],
+   "png": [
+    72,
+    64
+   ],
+   "dibujo": "caja",
+   "uso": "Pausa y velocidades en la barra de arriba (icono «ic_pausa», «ic_v1»…«ic_v4» encima); «activo» es la velocidad que corre.",
+   "margen": {
+    "izq": 8,
+    "arr": 8,
+    "der": 8,
+    "aba": 8
+   },
+   "margen_uv": [
+    0.2222,
+    0.25,
+    0.2222,
+    0.25
+   ],
+   "estado": "encima",
+   "color_icono": "#f1e7d3"
+  },
+  {
+   "nombre": "boton_velocidad_pulsado",
+   "archivo": "boton_velocidad_pulsado.png",
+   "svg": "svg/boton_velocidad_pulsado.svg",
+   "tamano": [
+    36,
+    32
+   ],
+   "png": [
+    72,
+    64
+   ],
+   "dibujo": "caja",
+   "uso": "Pausa y velocidades en la barra de arriba (icono «ic_pausa», «ic_v1»…«ic_v4» encima); «activo» es la velocidad que corre.",
+   "margen": {
+    "izq": 8,
+    "arr": 8,
+    "der": 8,
+    "aba": 8
+   },
+   "margen_uv": [
+    0.2222,
+    0.25,
+    0.2222,
+    0.25
+   ],
+   "estado": "pulsado",
+   "color_icono": "#f1e7d3"
+  },
+  {
+   "nombre": "boton_velocidad_activo",
+   "archivo": "boton_velocidad_activo.png",
+   "svg": "svg/boton_velocidad_activo.svg",
+   "tamano": [
+    36,
+    32
+   ],
+   "png": [
+    72,
+    64
+   ],
+   "dibujo": "caja",
+   "uso": "Pausa y velocidades en la barra de arriba (icono «ic_pausa», «ic_v1»…«ic_v4» encima); «activo» es la velocidad que corre.",
+   "margen": {
+    "izq": 8,
+    "arr": 8,
+    "der": 8,
+    "aba": 8
+   },
+   "margen_uv": [
+    0.2222,
+    0.25,
+    0.2222,
+    0.25
+   ],
+   "estado": "activo",
+   "color_icono": "#f1e7d3"
+  },
+  {
+   "nombre": "boton_velocidad_apagado",
+   "archivo": "boton_velocidad_apagado.png",
+   "svg": "svg/boton_velocidad_apagado.svg",
+   "tamano": [
+    36,
+    32
+   ],
+   "png": [
+    72,
+    64
+   ],
+   "dibujo": "caja",
+   "uso": "Pausa y velocidades en la barra de arriba (icono «ic_pausa», «ic_v1»…«ic_v4» encima); «activo» es la velocidad que corre.",
+   "margen": {
+    "izq": 8,
+    "arr": 8,
+    "der": 8,
+    "aba": 8
+   },
+   "margen_uv": [
+    0.2222,
+    0.25,
+    0.2222,
+    0.25
+   ],
+   "estado": "apagado",
+   "color_icono": "#7d715f"
+  },
+  {
+   "nombre": "ficha_retrato_aro",
+   "archivo": "ficha_retrato_aro.png",
+   "svg": "svg/ficha_retrato_aro.svg",
+   "tamano": [
+    108,
+    108
+   ],
+   "png": [
+    216,
+    216
+   ],
+   "dibujo": "imagen",
+   "uso": "Aro del retrato grande de la ficha (quien encabeza la casa); el retrato, un círculo de 96 con «mascara_circulo».",
+   "radio_imagen": 48,
+   "centro": [
+    54.0,
+    54.0
+   ]
+  },
+  {
+   "nombre": "ficha_cara_aro",
+   "archivo": "ficha_cara_aro.png",
+   "svg": "svg/ficha_cara_aro.svg",
+   "tamano": [
+    52,
+    52
+   ],
+   "png": [
+    104,
+    104
+   ],
+   "dibujo": "imagen",
+   "uso": "Aro de las caras pequeñas de la ficha (los de la casa).",
+   "radio_imagen": 20,
+   "centro": [
+    26.0,
+    26.0
+   ]
+  },
+  {
+   "nombre": "aviso_aro",
+   "archivo": "aviso_aro.png",
+   "svg": "svg/aviso_aro.svg",
+   "tamano": [
+    64,
+    64
+   ],
+   "png": [
+    128,
+    128
+   ],
+   "dibujo": "imagen",
+   "uso": "Aro del aviso: retrato de quien lo protagoniza o el icono del tipo de aviso.",
+   "radio_imagen": 26,
+   "centro": [
+    32.0,
+    32.0
+   ]
+  },
+  {
+   "nombre": "aviso_aro_pide",
+   "archivo": "aviso_aro_pide.png",
+   "svg": "svg/aviso_aro_pide.svg",
+   "tamano": [
+    96,
+    96
+   ],
+   "png": [
+    192,
+    192
+   ],
+   "dibujo": "imagen",
+   "uso": "Aro del aviso que pide respuesta (suceso, asamblea): doble anillo ámbar con granulado entre los dos.",
+   "motivo": [
+    "granulado"
+   ],
+   "radio_imagen": 36,
+   "centro": [
+    48.0,
+    48.0
+   ]
+  },
+  {
+   "nombre": "mascara_circulo",
+   "archivo": "mascara_circulo.png",
+   "svg": "svg/mascara_circulo.svg",
+   "tamano": [
+    64,
+    64
+   ],
+   "png": [
+    128,
+    128
+   ],
+   "dibujo": "imagen",
+   "uso": "Máscara redonda (alfa) para recortar retratos e imágenes en un material de interfaz.",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG"
+  },
+  {
+   "nombre": "ficha_miniatura_marco",
+   "archivo": "ficha_miniatura_marco.png",
+   "svg": "svg/ficha_miniatura_marco.svg",
+   "tamano": [
+    64,
+    64
+   ],
+   "png": [
+    128,
+    128
+   ],
+   "dibujo": "borde",
+   "uso": "Marco de la miniatura de la cabaña en la ficha (Draw As: Border sobre la imagen).",
+   "margen": {
+    "izq": 8,
+    "arr": 8,
+    "der": 8,
+    "aba": 8
+   },
+   "margen_uv": [
+    0.125,
+    0.125,
+    0.125,
+    0.125
+   ]
+  },
+  {
+   "nombre": "sello_certeza",
+   "archivo": "sello_certeza.png",
+   "svg": "svg/sello_certeza.svg",
+   "tamano": [
+    64,
+    28
+   ],
+   "png": [
+    128,
+    56
+   ],
+   "dibujo": "caja",
+   "uso": "Sello de certeza (Se sabe · Se discute · Reconstruido · Licencia creativa, P197), teñido con su color; la palabra siempre escrita al lado del punto.",
+   "margen": {
+    "izq": 22,
+    "arr": 8,
+    "der": 8,
+    "aba": 8
+   },
+   "margen_uv": [
+    0.3438,
+    0.2857,
+    0.125,
+    0.2857
+   ],
+   "relleno": 6,
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG"
+  },
+  {
+   "nombre": "pestana_activa",
+   "archivo": "pestana_activa.png",
+   "svg": "svg/pestana_activa.svg",
+   "tamano": [
+    32,
+    10
+   ],
+   "png": [
+    64,
+    20
+   ],
+   "dibujo": "caja",
+   "uso": "Raya bajo la pestaña abierta de un panel (Casas · Despensa · Ganado · Gente).",
+   "margen": {
+    "izq": 3,
+    "arr": 0,
+    "der": 3,
+    "aba": 0
+   },
+   "margen_uv": [
+    0.0938,
+    0.0,
+    0.0938,
+    0.0
+   ]
+  },
+  {
+   "nombre": "medidor_fondo",
+   "archivo": "medidor_fondo.png",
+   "svg": "svg/medidor_fondo.svg",
+   "tamano": [
+    64,
+    12
+   ],
+   "png": [
+    128,
+    24
+   ],
+   "dibujo": "caja",
+   "uso": "Fondo de una barra de avance (obra, comida frente a lo justo).",
+   "margen": {
+    "izq": 6,
+    "arr": 6,
+    "der": 6,
+    "aba": 6
+   },
+   "margen_uv": [
+    0.0938,
+    0.5,
+    0.0938,
+    0.5
+   ]
+  },
+  {
+   "nombre": "medidor_relleno",
+   "archivo": "medidor_relleno.png",
+   "svg": "svg/medidor_relleno.svg",
+   "tamano": [
+    64,
+    12
+   ],
+   "png": [
+    128,
+    24
+   ],
+   "dibujo": "caja",
+   "uso": "Lo hecho de la barra de avance.",
+   "margen": {
+    "izq": 6,
+    "arr": 6,
+    "der": 6,
+    "aba": 6
+   },
+   "margen_uv": [
+    0.0938,
+    0.5,
+    0.0938,
+    0.5
+   ]
+  },
+  {
+   "nombre": "medidor_marca",
+   "archivo": "medidor_marca.png",
+   "svg": "svg/medidor_marca.svg",
+   "tamano": [
+    6,
+    22
+   ],
+   "png": [
+    12,
+    44
+   ],
+   "dibujo": "imagen",
+   "uso": "Marca de lo justo (o de «para entrar a vivir») sobre la barra."
+  },
+  {
+   "nombre": "medidor_marca_margen",
+   "archivo": "medidor_marca_margen.png",
+   "svg": "svg/medidor_marca_margen.svg",
+   "tamano": [
+    6,
+    22
+   ],
+   "png": [
+    12,
+    44
+   ],
+   "dibujo": "imagen",
+   "uso": "Marca del margen sobre la barra (punteada, para distinguirla sin color)."
+  },
+  {
+   "nombre": "aviso_fondo",
+   "archivo": "aviso_fondo.png",
+   "svg": "svg/aviso_fondo.svg",
+   "tamano": [
+    512,
+    96
+   ],
+   "png": [
+    1024,
+    192
+   ],
+   "dibujo": "imagen",
+   "uso": "Velo detrás de cada aviso (de izquierda a derecha, para que el texto se lea sobre el paisaje sin caja); se estira al ancho del aviso."
+  },
+  {
+   "nombre": "aviso_filo_pide",
+   "archivo": "aviso_filo_pide.png",
+   "svg": "svg/aviso_filo_pide.svg",
+   "tamano": [
+    6,
+    64
+   ],
+   "png": [
+    12,
+    128
+   ],
+   "dibujo": "caja",
+   "uso": "Filo ámbar a la izquierda del texto del aviso que pide respuesta.",
+   "margen": {
+    "izq": 0,
+    "arr": 6,
+    "der": 0,
+    "aba": 6
+   },
+   "margen_uv": [
+    0.0,
+    0.0938,
+    0.0,
+    0.0938
+   ]
+  },
+  {
+   "nombre": "rueda_fondo",
+   "archivo": "rueda_fondo.png",
+   "svg": "svg/rueda_fondo.svg",
+   "tamano": [
+    520,
+    520
+   ],
+   "png": [
+    1040,
+    1040
+   ],
+   "dibujo": "imagen",
+   "uso": "Disco de la rueda de la persona (Q, P194 y P351): cristal oscuro con el sogueado en el canto, siete divisiones y el cubo del centro, donde va el icono grande y la frase de lo que hará.",
+   "motivo": [
+    "sogueado"
+   ],
+   "centro": [
+    260.0,
+    260.0
+   ],
+   "radio_sector": [
+    76,
+    243
+   ],
+   "radio_cubo": 70
+  },
+  {
+   "nombre": "rueda_sector_normal",
+   "archivo": "rueda_sector_normal.png",
+   "svg": "svg/rueda_sector_normal.svg",
+   "tamano": [
+    520,
+    520
+   ],
+   "png": [
+    1040,
+    1040
+   ],
+   "dibujo": "imagen",
+   "uso": "Un sector de la rueda, dibujado arriba; UMG lo gira k × 360/7° sobre el centro (pivote 0,5 0,5). «apagado»: lo que hoy no se puede (con su razón al pasar, como en el texto).",
+   "estado": "normal"
+  },
+  {
+   "nombre": "rueda_sector_encima",
+   "archivo": "rueda_sector_encima.png",
+   "svg": "svg/rueda_sector_encima.svg",
+   "tamano": [
+    520,
+    520
+   ],
+   "png": [
+    1040,
+    1040
+   ],
+   "dibujo": "imagen",
+   "uso": "Un sector de la rueda, dibujado arriba; UMG lo gira k × 360/7° sobre el centro (pivote 0,5 0,5). «apagado»: lo que hoy no se puede (con su razón al pasar, como en el texto).",
+   "estado": "encima"
+  },
+  {
+   "nombre": "rueda_sector_pulsado",
+   "archivo": "rueda_sector_pulsado.png",
+   "svg": "svg/rueda_sector_pulsado.svg",
+   "tamano": [
+    520,
+    520
+   ],
+   "png": [
+    1040,
+    1040
+   ],
+   "dibujo": "imagen",
+   "uso": "Un sector de la rueda, dibujado arriba; UMG lo gira k × 360/7° sobre el centro (pivote 0,5 0,5). «apagado»: lo que hoy no se puede (con su razón al pasar, como en el texto).",
+   "estado": "pulsado"
+  },
+  {
+   "nombre": "rueda_sector_apagado",
+   "archivo": "rueda_sector_apagado.png",
+   "svg": "svg/rueda_sector_apagado.svg",
+   "tamano": [
+    520,
+    520
+   ],
+   "png": [
+    1040,
+    1040
+   ],
+   "dibujo": "imagen",
+   "uso": "Un sector de la rueda, dibujado arriba; UMG lo gira k × 360/7° sobre el centro (pivote 0,5 0,5). «apagado»: lo que hoy no se puede (con su razón al pasar, como en el texto).",
+   "estado": "apagado"
+  },
+  {
+   "nombre": "semaforo_verde_16",
+   "archivo": "semaforo_verde_16.png",
+   "svg": "svg/semaforo_verde_16.svg",
+   "tamano": [
+    16,
+    16
+   ],
+   "png": [
+    32,
+    32
+   ],
+   "dibujo": "imagen",
+   "uso": "Semáforo de la despensa (E1, P1203): cada color con su forma, para quien no distingue colores; la leyenda del panel dice las cuatro.",
+   "color": "verde",
+   "forma": "lleno",
+   "significa": "por encima del margen"
+  },
+  {
+   "nombre": "semaforo_ambar_16",
+   "archivo": "semaforo_ambar_16.png",
+   "svg": "svg/semaforo_ambar_16.svg",
+   "tamano": [
+    16,
+    16
+   ],
+   "png": [
+    32,
+    32
+   ],
+   "dibujo": "imagen",
+   "uso": "Semáforo de la despensa (E1, P1203): cada color con su forma, para quien no distingue colores; la leyenda del panel dice las cuatro.",
+   "color": "ambar",
+   "forma": "medio",
+   "significa": "entre lo justo y el margen"
+  },
+  {
+   "nombre": "semaforo_rojo_16",
+   "archivo": "semaforo_rojo_16.png",
+   "svg": "svg/semaforo_rojo_16.svg",
+   "tamano": [
+    16,
+    16
+   ],
+   "png": [
+    32,
+    32
+   ],
+   "dibujo": "imagen",
+   "uso": "Semáforo de la despensa (E1, P1203): cada color con su forma, para quien no distingue colores; la leyenda del panel dice las cuatro.",
+   "color": "rojo",
+   "forma": "vacío",
+   "significa": "bajo lo justo"
+  },
+  {
+   "nombre": "semaforo_nocuenta_16",
+   "archivo": "semaforo_nocuenta_16.png",
+   "svg": "svg/semaforo_nocuenta_16.svg",
+   "tamano": [
+    16,
+    16
+   ],
+   "png": [
+    32,
+    32
+   ],
+   "dibujo": "imagen",
+   "uso": "Semáforo de la despensa (E1, P1203): cada color con su forma, para quien no distingue colores; la leyenda del panel dice las cuatro.",
+   "color": "nocuenta",
+   "forma": "cuadrado",
+   "significa": "no cuenta (ya sembrado, no tiene)"
+  },
+  {
+   "nombre": "semaforo_verde_28",
+   "archivo": "semaforo_verde_28.png",
+   "svg": "svg/semaforo_verde_28.svg",
+   "tamano": [
+    28,
+    28
+   ],
+   "png": [
+    56,
+    56
+   ],
+   "dibujo": "imagen",
+   "uso": "Semáforo de la despensa (E1, P1203): cada color con su forma, para quien no distingue colores; la leyenda del panel dice las cuatro.",
+   "color": "verde",
+   "forma": "lleno",
+   "significa": "por encima del margen"
+  },
+  {
+   "nombre": "semaforo_ambar_28",
+   "archivo": "semaforo_ambar_28.png",
+   "svg": "svg/semaforo_ambar_28.svg",
+   "tamano": [
+    28,
+    28
+   ],
+   "png": [
+    56,
+    56
+   ],
+   "dibujo": "imagen",
+   "uso": "Semáforo de la despensa (E1, P1203): cada color con su forma, para quien no distingue colores; la leyenda del panel dice las cuatro.",
+   "color": "ambar",
+   "forma": "medio",
+   "significa": "entre lo justo y el margen"
+  },
+  {
+   "nombre": "semaforo_rojo_28",
+   "archivo": "semaforo_rojo_28.png",
+   "svg": "svg/semaforo_rojo_28.svg",
+   "tamano": [
+    28,
+    28
+   ],
+   "png": [
+    56,
+    56
+   ],
+   "dibujo": "imagen",
+   "uso": "Semáforo de la despensa (E1, P1203): cada color con su forma, para quien no distingue colores; la leyenda del panel dice las cuatro.",
+   "color": "rojo",
+   "forma": "vacío",
+   "significa": "bajo lo justo"
+  },
+  {
+   "nombre": "semaforo_nocuenta_28",
+   "archivo": "semaforo_nocuenta_28.png",
+   "svg": "svg/semaforo_nocuenta_28.svg",
+   "tamano": [
+    28,
+    28
+   ],
+   "png": [
+    56,
+    56
+   ],
+   "dibujo": "imagen",
+   "uso": "Semáforo de la despensa (E1, P1203): cada color con su forma, para quien no distingue colores; la leyenda del panel dice las cuatro.",
+   "color": "nocuenta",
+   "forma": "cuadrado",
+   "significa": "no cuenta (ya sembrado, no tiene)"
+  },
+  {
+   "nombre": "ic_estacion",
+   "archivo": "ic_estacion.png",
+   "svg": "svg/ic_estacion.svg",
+   "tamano": [
+    48,
+    48
+   ],
+   "png": [
+    96,
+    96
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (barra y recursos): estación.",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "barra y recursos",
+   "icono": "ic-estacion",
+   "origen": "iconos.svg de la maqueta"
+  },
+  {
+   "nombre": "ic_estacion_24",
+   "archivo": "ic_estacion_24.png",
+   "svg": "svg/ic_estacion_24.svg",
+   "tamano": [
+    24,
+    24
+   ],
+   "png": [
+    48,
+    48
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (barra y recursos): estación.",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "barra y recursos",
+   "icono": "ic-estacion",
+   "origen": "iconos.svg de la maqueta"
+  },
+  {
+   "nombre": "ic_tiempo",
+   "archivo": "ic_tiempo.png",
+   "svg": "svg/ic_tiempo.svg",
+   "tamano": [
+    48,
+    48
+   ],
+   "png": [
+    96,
+    96
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (barra y recursos): tiempo del día.",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "barra y recursos",
+   "icono": "ic-tiempo",
+   "origen": "iconos.svg de la maqueta"
+  },
+  {
+   "nombre": "ic_tiempo_24",
+   "archivo": "ic_tiempo_24.png",
+   "svg": "svg/ic_tiempo_24.svg",
+   "tamano": [
+    24,
+    24
+   ],
+   "png": [
+    48,
+    48
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (barra y recursos): tiempo del día.",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "barra y recursos",
+   "icono": "ic-tiempo",
+   "origen": "iconos.svg de la maqueta"
+  },
+  {
+   "nombre": "ic_comida",
+   "archivo": "ic_comida.png",
+   "svg": "svg/ic_comida.svg",
+   "tamano": [
+    48,
+    48
+   ],
+   "png": [
+    96,
+    96
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (barra y recursos): comida (cuenco con grano).",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "barra y recursos",
+   "icono": "ic-comida",
+   "origen": "iconos.svg de la maqueta"
+  },
+  {
+   "nombre": "ic_comida_24",
+   "archivo": "ic_comida_24.png",
+   "svg": "svg/ic_comida_24.svg",
+   "tamano": [
+    24,
+    24
+   ],
+   "png": [
+    48,
+    48
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (barra y recursos): comida (cuenco con grano).",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "barra y recursos",
+   "icono": "ic-comida",
+   "origen": "iconos.svg de la maqueta"
+  },
+  {
+   "nombre": "ic_gente",
+   "archivo": "ic_gente.png",
+   "svg": "svg/ic_gente.svg",
+   "tamano": [
+    48,
+    48
+   ],
+   "png": [
+    96,
+    96
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (barra y recursos): gente.",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "barra y recursos",
+   "icono": "ic-gente",
+   "origen": "iconos.svg de la maqueta"
+  },
+  {
+   "nombre": "ic_gente_24",
+   "archivo": "ic_gente_24.png",
+   "svg": "svg/ic_gente_24.svg",
+   "tamano": [
+    24,
+    24
+   ],
+   "png": [
+    48,
+    48
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (barra y recursos): gente.",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "barra y recursos",
+   "icono": "ic-gente",
+   "origen": "iconos.svg de la maqueta"
+  },
+  {
+   "nombre": "ic_prestigio",
+   "archivo": "ic_prestigio.png",
+   "svg": "svg/ic_prestigio.svg",
+   "tamano": [
+    48,
+    48
+   ],
+   "png": [
+    96,
+    96
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (barra y recursos): prestigio.",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "barra y recursos",
+   "icono": "ic-prestigio",
+   "origen": "iconos.svg de la maqueta"
+  },
+  {
+   "nombre": "ic_prestigio_24",
+   "archivo": "ic_prestigio_24.png",
+   "svg": "svg/ic_prestigio_24.svg",
+   "tamano": [
+    24,
+    24
+   ],
+   "png": [
+    48,
+    48
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (barra y recursos): prestigio.",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "barra y recursos",
+   "icono": "ic-prestigio",
+   "origen": "iconos.svg de la maqueta"
+  },
+  {
+   "nombre": "ic_confianza",
+   "archivo": "ic_confianza.png",
+   "svg": "svg/ic_confianza.svg",
+   "tamano": [
+    48,
+    48
+   ],
+   "png": [
+    96,
+    96
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (barra y recursos): confianza (te escuchan).",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "barra y recursos",
+   "icono": "ic-confianza",
+   "origen": "iconos.svg de la maqueta"
+  },
+  {
+   "nombre": "ic_confianza_24",
+   "archivo": "ic_confianza_24.png",
+   "svg": "svg/ic_confianza_24.svg",
+   "tamano": [
+    24,
+    24
+   ],
+   "png": [
+    48,
+    48
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (barra y recursos): confianza (te escuchan).",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "barra y recursos",
+   "icono": "ic-confianza",
+   "origen": "iconos.svg de la maqueta"
+  },
+  {
+   "nombre": "ic_defensa",
+   "archivo": "ic_defensa.png",
+   "svg": "svg/ic_defensa.svg",
+   "tamano": [
+    48,
+    48
+   ],
+   "png": [
+    96,
+    96
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (barra y recursos): postura (tranquilos, atentos).",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "barra y recursos",
+   "icono": "ic-defensa",
+   "origen": "iconos.svg de la maqueta"
+  },
+  {
+   "nombre": "ic_defensa_24",
+   "archivo": "ic_defensa_24.png",
+   "svg": "svg/ic_defensa_24.svg",
+   "tamano": [
+    24,
+    24
+   ],
+   "png": [
+    48,
+    48
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (barra y recursos): postura (tranquilos, atentos).",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "barra y recursos",
+   "icono": "ic-defensa",
+   "origen": "iconos.svg de la maqueta"
+  },
+  {
+   "nombre": "ic_animo",
+   "archivo": "ic_animo.png",
+   "svg": "svg/ic_animo.svg",
+   "tamano": [
+    48,
+    48
+   ],
+   "png": [
+    96,
+    96
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (barra y recursos): ánimo.",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "barra y recursos",
+   "icono": "ic-animo",
+   "origen": "iconos.svg de la maqueta"
+  },
+  {
+   "nombre": "ic_animo_24",
+   "archivo": "ic_animo_24.png",
+   "svg": "svg/ic_animo_24.svg",
+   "tamano": [
+    24,
+    24
+   ],
+   "png": [
+    48,
+    48
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (barra y recursos): ánimo.",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "barra y recursos",
+   "icono": "ic-animo",
+   "origen": "iconos.svg de la maqueta"
+  },
+  {
+   "nombre": "ob_oveja",
+   "archivo": "ob_oveja.png",
+   "svg": "svg/ob_oveja.svg",
+   "tamano": [
+    48,
+    48
+   ],
+   "png": [
+    96,
+    96
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (barra y recursos): ganado.",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "barra y recursos",
+   "icono": "ob-oveja",
+   "origen": "iconos.svg de la maqueta"
+  },
+  {
+   "nombre": "ob_oveja_24",
+   "archivo": "ob_oveja_24.png",
+   "svg": "svg/ob_oveja_24.svg",
+   "tamano": [
+    24,
+    24
+   ],
+   "png": [
+    48,
+    48
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (barra y recursos): ganado.",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "barra y recursos",
+   "icono": "ob-oveja",
+   "origen": "iconos.svg de la maqueta"
+  },
+  {
+   "nombre": "ob_grano",
+   "archivo": "ob_grano.png",
+   "svg": "svg/ob_grano.svg",
+   "tamano": [
+    48,
+    48
+   ],
+   "png": [
+    96,
+    96
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (barra y recursos): simiente.",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "barra y recursos",
+   "icono": "ob-grano",
+   "origen": "iconos.svg de la maqueta"
+  },
+  {
+   "nombre": "ob_grano_24",
+   "archivo": "ob_grano_24.png",
+   "svg": "svg/ob_grano_24.svg",
+   "tamano": [
+    24,
+    24
+   ],
+   "png": [
+    48,
+    48
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (barra y recursos): simiente.",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "barra y recursos",
+   "icono": "ob-grano",
+   "origen": "iconos.svg de la maqueta"
+  },
+  {
+   "nombre": "ic_lena",
+   "archivo": "ic_lena.png",
+   "svg": "svg/ic_lena.svg",
+   "tamano": [
+    48,
+    48
+   ],
+   "png": [
+    96,
+    96
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (barra y recursos): leña (haz atado).",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "barra y recursos",
+   "icono": "ic-lena",
+   "origen": "nuevo (interfaz_kit.py)"
+  },
+  {
+   "nombre": "ic_lena_24",
+   "archivo": "ic_lena_24.png",
+   "svg": "svg/ic_lena_24.svg",
+   "tamano": [
+    24,
+    24
+   ],
+   "png": [
+    48,
+    48
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (barra y recursos): leña (haz atado).",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "barra y recursos",
+   "icono": "ic-lena",
+   "origen": "nuevo (interfaz_kit.py)"
+  },
+  {
+   "nombre": "ic_piedra",
+   "archivo": "ic_piedra.png",
+   "svg": "svg/ic_piedra.svg",
+   "tamano": [
+    48,
+    48
+   ],
+   "png": [
+    96,
+    96
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (barra y recursos): piedra (el montón).",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "barra y recursos",
+   "icono": "ic-piedra",
+   "origen": "nuevo (interfaz_kit.py)"
+  },
+  {
+   "nombre": "ic_piedra_24",
+   "archivo": "ic_piedra_24.png",
+   "svg": "svg/ic_piedra_24.svg",
+   "tamano": [
+    24,
+    24
+   ],
+   "png": [
+    48,
+    48
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (barra y recursos): piedra (el montón).",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "barra y recursos",
+   "icono": "ic-piedra",
+   "origen": "nuevo (interfaz_kit.py)"
+  },
+  {
+   "nombre": "ic_bellota",
+   "archivo": "ic_bellota.png",
+   "svg": "svg/ic_bellota.svg",
+   "tamano": [
+    48,
+    48
+   ],
+   "png": [
+    96,
+    96
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (barra y recursos): bellota (carballo, Quercus robur: pedúnculo largo).",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "barra y recursos",
+   "icono": "ic-bellota",
+   "origen": "nuevo (interfaz_kit.py)"
+  },
+  {
+   "nombre": "ic_bellota_24",
+   "archivo": "ic_bellota_24.png",
+   "svg": "svg/ic_bellota_24.svg",
+   "tamano": [
+    24,
+    24
+   ],
+   "png": [
+    48,
+    48
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (barra y recursos): bellota (carballo, Quercus robur: pedúnculo largo).",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "barra y recursos",
+   "icono": "ic-bellota",
+   "origen": "nuevo (interfaz_kit.py)"
+  },
+  {
+   "nombre": "ic_pausa",
+   "archivo": "ic_pausa.png",
+   "svg": "svg/ic_pausa.svg",
+   "tamano": [
+    48,
+    48
+   ],
+   "png": [
+    96,
+    96
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (velocidades): pausa.",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "velocidades",
+   "icono": "ic-pausa",
+   "origen": "iconos.svg de la maqueta"
+  },
+  {
+   "nombre": "ic_pausa_24",
+   "archivo": "ic_pausa_24.png",
+   "svg": "svg/ic_pausa_24.svg",
+   "tamano": [
+    24,
+    24
+   ],
+   "png": [
+    48,
+    48
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (velocidades): pausa.",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "velocidades",
+   "icono": "ic-pausa",
+   "origen": "iconos.svg de la maqueta"
+  },
+  {
+   "nombre": "ic_v1",
+   "archivo": "ic_v1.png",
+   "svg": "svg/ic_v1.svg",
+   "tamano": [
+    48,
+    48
+   ],
+   "png": [
+    96,
+    96
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (velocidades): ×1.",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "velocidades",
+   "icono": "ic-v1",
+   "origen": "iconos.svg de la maqueta"
+  },
+  {
+   "nombre": "ic_v1_24",
+   "archivo": "ic_v1_24.png",
+   "svg": "svg/ic_v1_24.svg",
+   "tamano": [
+    24,
+    24
+   ],
+   "png": [
+    48,
+    48
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (velocidades): ×1.",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "velocidades",
+   "icono": "ic-v1",
+   "origen": "iconos.svg de la maqueta"
+  },
+  {
+   "nombre": "ic_v2",
+   "archivo": "ic_v2.png",
+   "svg": "svg/ic_v2.svg",
+   "tamano": [
+    48,
+    48
+   ],
+   "png": [
+    96,
+    96
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (velocidades): ×2.",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "velocidades",
+   "icono": "ic-v2",
+   "origen": "iconos.svg de la maqueta"
+  },
+  {
+   "nombre": "ic_v2_24",
+   "archivo": "ic_v2_24.png",
+   "svg": "svg/ic_v2_24.svg",
+   "tamano": [
+    24,
+    24
+   ],
+   "png": [
+    48,
+    48
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (velocidades): ×2.",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "velocidades",
+   "icono": "ic-v2",
+   "origen": "iconos.svg de la maqueta"
+  },
+  {
+   "nombre": "ic_v3",
+   "archivo": "ic_v3.png",
+   "svg": "svg/ic_v3.svg",
+   "tamano": [
+    48,
+    48
+   ],
+   "png": [
+    96,
+    96
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (velocidades): ×3.",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "velocidades",
+   "icono": "ic-v3",
+   "origen": "iconos.svg de la maqueta"
+  },
+  {
+   "nombre": "ic_v3_24",
+   "archivo": "ic_v3_24.png",
+   "svg": "svg/ic_v3_24.svg",
+   "tamano": [
+    24,
+    24
+   ],
+   "png": [
+    48,
+    48
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (velocidades): ×3.",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "velocidades",
+   "icono": "ic-v3",
+   "origen": "iconos.svg de la maqueta"
+  },
+  {
+   "nombre": "ic_v4",
+   "archivo": "ic_v4.png",
+   "svg": "svg/ic_v4.svg",
+   "tamano": [
+    48,
+    48
+   ],
+   "png": [
+    96,
+    96
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (velocidades): hasta el próximo aviso.",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "velocidades",
+   "icono": "ic-v4",
+   "origen": "iconos.svg de la maqueta"
+  },
+  {
+   "nombre": "ic_v4_24",
+   "archivo": "ic_v4_24.png",
+   "svg": "svg/ic_v4_24.svg",
+   "tamano": [
+    24,
+    24
+   ],
+   "png": [
+    48,
+    48
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (velocidades): hasta el próximo aviso.",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "velocidades",
+   "icono": "ic-v4",
+   "origen": "iconos.svg de la maqueta"
+  },
+  {
+   "nombre": "ic_castro",
+   "archivo": "ic_castro.png",
+   "svg": "svg/ic_castro.svg",
+   "tamano": [
+    48,
+    48
+   ],
+   "png": [
+    96,
+    96
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (botones de abajo): Castro (cabaña redonda con humo).",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "botones de abajo",
+   "icono": "ic-castro",
+   "origen": "iconos.svg de la maqueta"
+  },
+  {
+   "nombre": "ic_castro_24",
+   "archivo": "ic_castro_24.png",
+   "svg": "svg/ic_castro_24.svg",
+   "tamano": [
+    24,
+    24
+   ],
+   "png": [
+    48,
+    48
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (botones de abajo): Castro (cabaña redonda con humo).",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "botones de abajo",
+   "icono": "ic-castro",
+   "origen": "iconos.svg de la maqueta"
+  },
+  {
+   "nombre": "ic_asamblea",
+   "archivo": "ic_asamblea.png",
+   "svg": "svg/ic_asamblea.svg",
+   "tamano": [
+    48,
+    48
+   ],
+   "png": [
+    96,
+    96
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (botones de abajo): Asamblea (cuerno).",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "botones de abajo",
+   "icono": "ic-asamblea",
+   "origen": "iconos.svg de la maqueta"
+  },
+  {
+   "nombre": "ic_asamblea_24",
+   "archivo": "ic_asamblea_24.png",
+   "svg": "svg/ic_asamblea_24.svg",
+   "tamano": [
+    24,
+    24
+   ],
+   "png": [
+    48,
+    48
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (botones de abajo): Asamblea (cuerno).",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "botones de abajo",
+   "icono": "ic-asamblea",
+   "origen": "iconos.svg de la maqueta"
+  },
+  {
+   "nombre": "ic_zona",
+   "archivo": "ic_zona.png",
+   "svg": "svg/ic_zona.svg",
+   "tamano": [
+    48,
+    48
+   ],
+   "png": [
+    96,
+    96
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (botones de abajo): Zonas.",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "botones de abajo",
+   "icono": "ic-zona",
+   "origen": "iconos.svg de la maqueta"
+  },
+  {
+   "nombre": "ic_zona_24",
+   "archivo": "ic_zona_24.png",
+   "svg": "svg/ic_zona_24.svg",
+   "tamano": [
+    24,
+    24
+   ],
+   "png": [
+    48,
+    48
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (botones de abajo): Zonas.",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "botones de abajo",
+   "icono": "ic-zona",
+   "origen": "iconos.svg de la maqueta"
+  },
+  {
+   "nombre": "ic_cronica",
+   "archivo": "ic_cronica.png",
+   "svg": "svg/ic_cronica.svg",
+   "tamano": [
+    48,
+    48
+   ],
+   "png": [
+    96,
+    96
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (botones de abajo): Crónica (hogar).",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "botones de abajo",
+   "icono": "ic-cronica",
+   "origen": "iconos.svg de la maqueta"
+  },
+  {
+   "nombre": "ic_cronica_24",
+   "archivo": "ic_cronica_24.png",
+   "svg": "svg/ic_cronica_24.svg",
+   "tamano": [
+    24,
+    24
+   ],
+   "png": [
+    48,
+    48
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (botones de abajo): Crónica (hogar).",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "botones de abajo",
+   "icono": "ic-cronica",
+   "origen": "iconos.svg de la maqueta"
+  },
+  {
+   "nombre": "ic_mapa",
+   "archivo": "ic_mapa.png",
+   "svg": "svg/ic_mapa.svg",
+   "tamano": [
+    48,
+    48
+   ],
+   "png": [
+    96,
+    96
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (botones de abajo): Mapa (cerro y río).",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "botones de abajo",
+   "icono": "ic-mapa",
+   "origen": "iconos.svg de la maqueta"
+  },
+  {
+   "nombre": "ic_mapa_24",
+   "archivo": "ic_mapa_24.png",
+   "svg": "svg/ic_mapa_24.svg",
+   "tamano": [
+    24,
+    24
+   ],
+   "png": [
+    48,
+    48
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (botones de abajo): Mapa (cerro y río).",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "botones de abajo",
+   "icono": "ic-mapa",
+   "origen": "iconos.svg de la maqueta"
+  },
+  {
+   "nombre": "ic_llevar",
+   "archivo": "ic_llevar.png",
+   "svg": "svg/ic_llevar.svg",
+   "tamano": [
+    48,
+    48
+   ],
+   "png": [
+    96,
+    96
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (botones de abajo): Llevar (huella descalza).",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "botones de abajo",
+   "icono": "ic-llevar",
+   "origen": "iconos.svg de la maqueta"
+  },
+  {
+   "nombre": "ic_llevar_24",
+   "archivo": "ic_llevar_24.png",
+   "svg": "svg/ic_llevar_24.svg",
+   "tamano": [
+    24,
+    24
+   ],
+   "png": [
+    48,
+    48
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (botones de abajo): Llevar (huella descalza).",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "botones de abajo",
+   "icono": "ic-llevar",
+   "origen": "iconos.svg de la maqueta"
+  },
+  {
+   "nombre": "ic_codice",
+   "archivo": "ic_codice.png",
+   "svg": "svg/ic_codice.svg",
+   "tamano": [
+    48,
+    48
+   ],
+   "png": [
+    96,
+    96
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (botones de abajo): Códice (laja grabada con cazoleta y surco; también sello del códice).",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "botones de abajo",
+   "icono": "ic-codice",
+   "origen": "iconos.svg de la maqueta"
+  },
+  {
+   "nombre": "ic_codice_24",
+   "archivo": "ic_codice_24.png",
+   "svg": "svg/ic_codice_24.svg",
+   "tamano": [
+    24,
+    24
+   ],
+   "png": [
+    48,
+    48
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (botones de abajo): Códice (laja grabada con cazoleta y surco; también sello del códice).",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "botones de abajo",
+   "icono": "ic-codice",
+   "origen": "iconos.svg de la maqueta"
+  },
+  {
+   "nombre": "ic_capas",
+   "archivo": "ic_capas.png",
+   "svg": "svg/ic_capas.svg",
+   "tamano": [
+    48,
+    48
+   ],
+   "png": [
+    96,
+    96
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (botones de abajo): Capas.",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "botones de abajo",
+   "icono": "ic-capas",
+   "origen": "iconos.svg de la maqueta"
+  },
+  {
+   "nombre": "ic_capas_24",
+   "archivo": "ic_capas_24.png",
+   "svg": "svg/ic_capas_24.svg",
+   "tamano": [
+    24,
+    24
+   ],
+   "png": [
+    48,
+    48
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (botones de abajo): Capas.",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "botones de abajo",
+   "icono": "ic-capas",
+   "origen": "iconos.svg de la maqueta"
+  },
+  {
+   "nombre": "ic_tarea",
+   "archivo": "ic_tarea.png",
+   "svg": "svg/ic_tarea.svg",
+   "tamano": [
+    48,
+    48
+   ],
+   "png": [
+    96,
+    96
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (rueda): Seguir con la tarea.",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "rueda",
+   "icono": "ic-tarea",
+   "origen": "iconos.svg de la maqueta"
+  },
+  {
+   "nombre": "ic_tarea_24",
+   "archivo": "ic_tarea_24.png",
+   "svg": "svg/ic_tarea_24.svg",
+   "tamano": [
+    24,
+    24
+   ],
+   "png": [
+    48,
+    48
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (rueda): Seguir con la tarea.",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "rueda",
+   "icono": "ic-tarea",
+   "origen": "iconos.svg de la maqueta"
+  },
+  {
+   "nombre": "ic_hablar",
+   "archivo": "ic_hablar.png",
+   "svg": "svg/ic_hablar.svg",
+   "tamano": [
+    48,
+    48
+   ],
+   "png": [
+    96,
+    96
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (rueda): Hablar con….",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "rueda",
+   "icono": "ic-hablar",
+   "origen": "iconos.svg de la maqueta"
+  },
+  {
+   "nombre": "ic_hablar_24",
+   "archivo": "ic_hablar_24.png",
+   "svg": "svg/ic_hablar_24.svg",
+   "tamano": [
+    24,
+    24
+   ],
+   "png": [
+    48,
+    48
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (rueda): Hablar con….",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "rueda",
+   "icono": "ic-hablar",
+   "origen": "iconos.svg de la maqueta"
+  },
+  {
+   "nombre": "ic_otra",
+   "archivo": "ic_otra.png",
+   "svg": "svg/ic_otra.svg",
+   "tamano": [
+    48,
+    48
+   ],
+   "png": [
+    96,
+    96
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (rueda): Hacer otra cosa.",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "rueda",
+   "icono": "ic-otra",
+   "origen": "iconos.svg de la maqueta"
+  },
+  {
+   "nombre": "ic_otra_24",
+   "archivo": "ic_otra_24.png",
+   "svg": "svg/ic_otra_24.svg",
+   "tamano": [
+    24,
+    24
+   ],
+   "png": [
+    48,
+    48
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (rueda): Hacer otra cosa.",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "rueda",
+   "icono": "ic-otra",
+   "origen": "iconos.svg de la maqueta"
+  },
+  {
+   "nombre": "ic_subir",
+   "archivo": "ic_subir.png",
+   "svg": "svg/ic_subir.svg",
+   "tamano": [
+    48,
+    48
+   ],
+   "png": [
+    96,
+    96
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (rueda): Subir al organizador.",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "rueda",
+   "icono": "ic-subir",
+   "origen": "iconos.svg de la maqueta"
+  },
+  {
+   "nombre": "ic_subir_24",
+   "archivo": "ic_subir_24.png",
+   "svg": "svg/ic_subir_24.svg",
+   "tamano": [
+    24,
+    24
+   ],
+   "png": [
+    48,
+    48
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (rueda): Subir al organizador.",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "rueda",
+   "icono": "ic-subir",
+   "origen": "iconos.svg de la maqueta"
+  },
+  {
+   "nombre": "ic_llevas",
+   "archivo": "ic_llevas.png",
+   "svg": "svg/ic_llevas.svg",
+   "tamano": [
+    48,
+    48
+   ],
+   "png": [
+    96,
+    96
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (rueda): Lo que llevas.",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "rueda",
+   "icono": "ic-llevas",
+   "origen": "iconos.svg de la maqueta"
+  },
+  {
+   "nombre": "ic_llevas_24",
+   "archivo": "ic_llevas_24.png",
+   "svg": "svg/ic_llevas_24.svg",
+   "tamano": [
+    24,
+    24
+   ],
+   "png": [
+    48,
+    48
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (rueda): Lo que llevas.",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "rueda",
+   "icono": "ic-llevas",
+   "origen": "iconos.svg de la maqueta"
+  },
+  {
+   "nombre": "ic_dormir",
+   "archivo": "ic_dormir.png",
+   "svg": "svg/ic_dormir.svg",
+   "tamano": [
+    48,
+    48
+   ],
+   "png": [
+    96,
+    96
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (rueda): Dormir o descansar.",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "rueda",
+   "icono": "ic-dormir",
+   "origen": "iconos.svg de la maqueta"
+  },
+  {
+   "nombre": "ic_dormir_24",
+   "archivo": "ic_dormir_24.png",
+   "svg": "svg/ic_dormir_24.svg",
+   "tamano": [
+    24,
+    24
+   ],
+   "png": [
+    48,
+    48
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (rueda): Dormir o descansar.",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "rueda",
+   "icono": "ic-dormir",
+   "origen": "iconos.svg de la maqueta"
+  },
+  {
+   "nombre": "ic_ir",
+   "archivo": "ic_ir.png",
+   "svg": "svg/ic_ir.svg",
+   "tamano": [
+    48,
+    48
+   ],
+   "png": [
+    96,
+    96
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (rueda): Ir a… (mapa).",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "rueda",
+   "icono": "ic-ir",
+   "origen": "iconos.svg de la maqueta"
+  },
+  {
+   "nombre": "ic_ir_24",
+   "archivo": "ic_ir_24.png",
+   "svg": "svg/ic_ir_24.svg",
+   "tamano": [
+    24,
+    24
+   ],
+   "png": [
+    48,
+    48
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (rueda): Ir a… (mapa).",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "rueda",
+   "icono": "ic-ir",
+   "origen": "iconos.svg de la maqueta"
+  },
+  {
+   "nombre": "cursor_flecha",
+   "archivo": "cursor_flecha@2x.png",
+   "svg": "svg/cursor_flecha.svg",
+   "tamano": [
+    32,
+    32
+   ],
+   "png": [
+    64,
+    64
+   ],
+   "dibujo": "cursor",
+   "uso": "Cursor del ratón: «flecha» normal; «sobre», encima de algo que se puede elegir (persona, cabaña, obra, rebaño).",
+   "archivo_1x": "cursor_flecha.png",
+   "punto_caliente": [
+    3,
+    2
+   ],
+   "punto_caliente_png": [
+    6,
+    4
+   ]
+  },
+  {
+   "nombre": "cursor_sobre",
+   "archivo": "cursor_sobre@2x.png",
+   "svg": "svg/cursor_sobre.svg",
+   "tamano": [
+    32,
+    32
+   ],
+   "png": [
+    64,
+    64
+   ],
+   "dibujo": "cursor",
+   "uso": "Cursor del ratón: «flecha» normal; «sobre», encima de algo que se puede elegir (persona, cabaña, obra, rebaño).",
+   "motivo": [
+    "roseta"
+   ],
+   "archivo_1x": "cursor_sobre.png",
+   "punto_caliente": [
+    3,
+    2
+   ],
+   "punto_caliente_png": [
+    6,
+    4
+   ]
+  }
+ ]
+}

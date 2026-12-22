@@ -1,0 +1,20 @@
+# Frases de la lámina del gestor (tools/render/interfaz_kit.py): el comienzo de sim/tests/guiones/despensa.txt
+# (semilla 42 por defecto) hasta el día 15, y la obra y la casa de Boutius ese mismo día.
+agenda Reburrus
+orden marca
+sondear techo c
+sondear techo c insistir
+proponer techo c insistir
+sondear racion b
+proponer racion b
+proponer yunta a
+# La asamblea de primavera se celebra al empezar el día 1.
+dia
+semana 2
+despensa
+despensa Reburrus
+despensa castro
+obras
+obra 5
+gente
+asamblea

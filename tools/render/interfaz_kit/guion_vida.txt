@@ -1,0 +1,9 @@
+# Frases de la lámina de Una vida (tools/render/interfaz_kit.py): Comea, la tarde del 22 de marzo, cuando
+# Reburra viene a hablarle (los mismos pasos que sim/tests/guiones/una_vida.txt, sin las órdenes que no cuentan).
+ver-todos
+elegir 2
+seguir
+seguir
+dormir
+seguir
+proponer techo a
