@@ -474,6 +474,7 @@ private:
     std::optional<std::uint8_t> zone_place(std::string_view word) const;
     // The parte's line for a zone or errand event (40-44); empty if none.
     std::string zone_event_line(const Event& event) const;
+    std::int64_t winter_left_days(std::uint16_t high_mask) const;
     // The woodpile (P510, P517): the bar line «Leña: para unos N días» (empty
     // when it does not matter) and the parte's lines of the kFirewood events
     // since the last report, gathered (day, line).

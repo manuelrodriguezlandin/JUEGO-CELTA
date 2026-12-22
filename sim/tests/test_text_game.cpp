@@ -575,7 +575,7 @@ TEST_CASE("Skills in the text game: oficios and a sheet of 12 lines at most (P14
     std::ostringstream all;
     REQUIRE(game->execute("oficios", all));
     const std::string table = all.str();
-    CHECK(table.find("LOS OFICIOS DE Castrolandín") != std::string::npos);
+    CHECK(table.find("Los oficios de Castrolandín") != std::string::npos);  // P1356: without capitals
     CHECK(table.find("Caza") != std::string::npos);
     CHECK(table.find("Curar") != std::string::npos);
     const std::uint64_t before = game->world().state_hash();

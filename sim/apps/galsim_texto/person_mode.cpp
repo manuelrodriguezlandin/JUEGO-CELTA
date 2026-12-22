@@ -1760,10 +1760,21 @@ std::string TextGame::card_text(std::size_t index) const {
     const bool female = p.sex == Sex::Female;
     std::string skill;
     if (skills_ != nullptr && skills_->enabled_for(castro_)) {
-        std::int32_t top = 0;
+        // P1313: what she stands out in against the other cards (her level minus the best of
+        // theirs), not the same skill for all three; a tie goes to her own higher level.
+        std::int32_t best_gap = 0;
+        std::int32_t best_level = 0;
         for (std::size_t k = 0; k < skills_->data().skills.size(); ++k) {
-            if (skills_->level(id, k) > top) {
-                top = skills_->level(id, k);
+            const std::int32_t level = skills_->level(id, k);
+            if (level <= 0) continue;
+            std::int32_t others = 0;
+            for (const PersonId o : chosen) {
+                if (o != id) others = std::max(others, skills_->level(o, k));
+            }
+            const std::int32_t gap = level - others;
+            if (skill.empty() || gap > best_gap || (gap == best_gap && level > best_level)) {
+                best_gap = gap;
+                best_level = level;
                 skill = lower_first(skills_->data().skills[k].name);
             }
         }

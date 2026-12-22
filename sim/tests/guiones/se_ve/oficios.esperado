@@ -1,0 +1,10 @@
+P1313, P1314, P1356 (calidad-0082.md §8, §16.5): «oficios» and «obras» without numbers out of --pruebas.
+opciones: --seed 42
++ Los oficios de Castrolandín
++ Burnus (de los mejores del castro)
++ y 13 que saben hacerlo
++ 4 que saben hablar
++ Burnus (sabe hacerlo)
+- LOS OFICIOS DE
+~ (Campo|Albura|Burnus|Reburrus|Comea)[a-z ]* [0-9]+ ·
+~ [A-Za-z]+ \([0-9]+\)

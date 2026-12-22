@@ -118,6 +118,7 @@ inline constexpr std::uint8_t kWhyCleared = 5;    // the wood is cleared
 inline constexpr std::uint8_t kWhyNoHouse = 6;    // a field without a house
 inline constexpr std::uint8_t kWhyFeast = 7;      // a feast day
 inline constexpr std::uint8_t kWhyNotAsked = 8;   // nobody asked (people = 0)
+inline constexpr std::uint8_t kWhyPlenty = 9;     // the pile or the woodpile is over its line (P1306, P1352)
 // Words of a stock (kZoneChanged and the view).
 inline constexpr std::uint8_t kHolds = 0;     // "el monte aguanta"
 inline constexpr std::uint8_t kStrained = 1;  // "se resiente"
@@ -306,6 +307,12 @@ struct ZonesParams {
     std::int32_t wood_alert_days = 7;
     std::int32_t wood_run_houses = 3;
     std::int32_t wood_start_days = 10;  // lena_inicial_dias: the woodpile when the zones start counting
+    // P1306, P1352: the stone and wood zones stop taking people from the agenda
+    // over these lines (monton_sobra_cargas above what the works ask, the
+    // woodpile for lena_sobra_dias) and take them again below acopio_vuelve_pct of it.
+    std::int32_t pile_plenty_loads = 100;
+    std::int32_t wood_plenty_days = 400;
+    std::int32_t stock_back_pct = 80;
 };
 
 class ZonesData {
@@ -412,6 +419,9 @@ struct CastroZones {
     std::int32_t acorn_year = 0;    // year of the draw (0: none yet)
     std::int64_t acorn_kcal = 0;    // acorns brought for the houses' stores since enabled
     std::vector<PersonId> acorn_full;  // houses with the store full this autumn (sorted; cleared on 1 September; P592)
+    // P1352: bit 1 << kind (kWood, kStone) while that store is over its line
+    // (the block's third part, only if some castro has a bit).
+    std::uint8_t plenty = 0;
     friend bool operator==(const CastroZones&, const CastroZones&) = default;
 };
 
@@ -507,6 +517,17 @@ public:
     // People who should go for wood today on their own (0 if the woodpile
     // lasts lena_aviso_dias or more): one every lena_reaccion_casas houses.
     std::int32_t wood_runners_wanted(SettlementId settlement, std::int32_t month) const noexcept;
+    // ---- the stores that stop the stone and wood zones (P1306, P1352)
+    // Whether the agenda sends nobody to the zones of `kind` (kWood or kStone)
+    // of a castro today: its store went over its line and has not come back
+    // below acopio_vuelve_pct of it. One definition for limit(), the text and
+    // the criteria; it only moves at the end of the day.
+    bool plenty(SettlementId settlement, std::uint8_t kind) const noexcept;
+    // The pile's line in loads: what the works in progress and the next ask
+    // (ConstructionSystem::pile_demand) plus monton_sobra_cargas.
+    Fixed pile_line(SettlementId settlement) const noexcept;
+    // Test hook (P1352): adds (or takes, down to 0) loads of stone to a castro's pile.
+    bool add_pile_for_test(SettlementId settlement, Fixed loads) noexcept;
 
     // ---- views
     const CastroZones* castro(SettlementId id) const noexcept;
@@ -582,6 +603,7 @@ private:
     void new_season(World& world, CastroZones& c, std::int32_t season, std::int32_t year);
     // Sets the wood of the next night aside for each house (P510).
     void burn_wood(World& world, CastroZones& c, std::int32_t month);
+    void update_plenty(World& world, CastroZones& c, std::int32_t month);
     void grow(Fixed& stock, const ZoneKind& kind, Fixed cap) const;
     Fixed cap_of(const Zone& zone) const noexcept;
     Fixed unzoned_cap(const CastroZones& c, std::uint8_t kind) const noexcept;

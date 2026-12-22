@@ -124,6 +124,9 @@ const ParamDef kParameters[] = {
     {"lena_aviso_dias", "dias", false, 0, 60, &ZonesParams::wood_alert_days, nullptr},
     {"lena_reaccion_casas", "casas", false, 1, 20, &ZonesParams::wood_run_houses, nullptr},
     {"lena_inicial_dias", "dias", false, 0, 60, &ZonesParams::wood_start_days, nullptr},
+    {"monton_sobra_cargas", "cargas", false, 50, 200, &ZonesParams::pile_plenty_loads, nullptr},
+    {"lena_sobra_dias", "dias", false, 300, 450, &ZonesParams::wood_plenty_days, nullptr},
+    {"acopio_vuelve_pct", "porcentaje", false, 50, 95, &ZonesParams::stock_back_pct, nullptr},
 };
 
 std::string parse_kind(const json::Value& r, const std::string& where, const AgendaData& agenda, ZonesData& data) {
@@ -796,6 +799,7 @@ std::uint8_t ZonesSystem::word_of(const ZoneKind& kind, Fixed stock, Fixed cap, 
 
 std::uint8_t ZonesSystem::limit(const Zone& zone) const noexcept {
     const ZoneKind& k = data_.kinds[zone.kind];
+    if ((zone.kind == kWood || zone.kind == kStone) && plenty(zone.settlement, zone.kind)) return kWhyPlenty;
     if (k.model == kNoStock) return kWhyOk;
     const Fixed cap = cap_of(zone);
     if (k.model == kRegrowth) return zone.stock < cap * k.strained_share ? kWhyCleared : kWhyOk;
@@ -989,7 +993,9 @@ void ZonesSystem::on_day(World& world) {
                         // else: whoever goes on their own works the rest of the
                         // place, so the quota holds for everyone, not only for
                         // those the agenda sends.
-                        if (data_.kinds[kind].model != kNoStock && limit(candidate) != kWhyOk) continue;
+                        // P1352: a store over its line takes nobody either.
+                        const std::uint8_t lim = limit(candidate);
+                        if (lim == kWhyPlenty || (data_.kinds[kind].model != kNoStock && lim != kWhyOk)) continue;
                         z = &candidate;
                         break;
                     }
@@ -1133,6 +1139,7 @@ void ZonesSystem::on_day(World& world) {
         burn_wood(world, c, month);
         // What the works took from the pile today (P511).
         if (construction_ != nullptr) c.stone -= std::min(c.stone, construction_->pile_taken(c.id));
+        update_plenty(world, c, month);
     }
     for (Zone& z : zones_) {
         if (!z.open) continue;
@@ -1303,6 +1310,67 @@ std::int64_t ZonesSystem::wood_days(SettlementId settlement, std::int32_t month)
     const Fixed per_day = (high ? wood.use_high : wood.use_low) * Fixed::from_int(c->houses);
     if (per_day <= Fixed::zero()) return -1;
     return (c->wood / per_day).floor_int();
+}
+
+bool ZonesSystem::plenty(SettlementId settlement, std::uint8_t kind) const noexcept {
+    const CastroZones* c = castro(settlement);
+    return c != nullptr && kind < 8 && ((static_cast<unsigned>(c->plenty) >> kind) & 1U) != 0;
+}
+
+bool ZonesSystem::add_pile_for_test(SettlementId settlement, Fixed loads) noexcept {
+    for (CastroZones& c : castros_) {
+        if (c.id != settlement) continue;
+        c.stone = std::max(Fixed::zero(), c.stone + loads);
+        return true;
+    }
+    return false;
+}
+
+Fixed ZonesSystem::pile_line(SettlementId settlement) const noexcept {
+    Fixed line = Fixed::from_int(data_.params.pile_plenty_loads);
+    if (construction_ != nullptr) {
+        const ConstructionSystem::PileDemand d = construction_->pile_demand(settlement);
+        line += d.in_progress + d.next;
+    }
+    return line;
+}
+
+// P1306, P1352: at the end of the day, after the woodpile burnt and the works
+// took from the pile. Only for a kind with an open zone in the castro (the
+// bit clears without news when there is none), so a game without those zones
+// keeps its state and its hash.
+void ZonesSystem::update_plenty(World& world, CastroZones& c, std::int32_t month) {
+    for (const std::uint8_t kind : {kWood, kStone}) {
+        const unsigned bit = 1U << kind;
+        bool open = false;
+        for (const Zone& z : zones_) open = open || (z.open && z.settlement == c.id && z.kind == kind);
+        if (!open) {
+            c.plenty = static_cast<std::uint8_t>(c.plenty & ~bit);
+            continue;
+        }
+        Fixed have;
+        Fixed line;
+        std::int64_t amount = 0;
+        bool asked = false;
+        if (kind == kWood) {
+            const std::int64_t days = wood_days(c.id, month);
+            if (days < 0) continue;
+            have = Fixed::from_int(static_cast<std::int32_t>(std::min<std::int64_t>(days, 1000000)));
+            line = Fixed::from_int(data_.params.wood_plenty_days);
+            amount = days;
+        } else {
+            have = c.stone;
+            line = pile_line(c.id);
+            amount = c.stone.floor_int();
+            asked = line > Fixed::from_int(data_.params.pile_plenty_loads);
+        }
+        const bool on = (c.plenty & bit) != 0U;
+        const bool stops = !on && have >= line;
+        const bool back = on && have * Fixed::from_int(100) < line * Fixed::from_int(data_.params.stock_back_pct);
+        if (!stops && !back) continue;
+        c.plenty = static_cast<std::uint8_t>(stops ? (c.plenty | bit) : (c.plenty & ~bit));
+        world.record_event(event_kind::kStockpile, c.id, kind, event_kind::stockpile_value(stops, asked, amount));
+    }
 }
 
 std::int32_t ZonesSystem::wood_runners_wanted(SettlementId settlement, std::int32_t month) const noexcept {
@@ -1906,6 +1974,7 @@ std::uint64_t ZonesSystem::state_hash() const noexcept {
         h = hash_mix(h, static_cast<std::uint64_t>(c.acorn_kcal));
         h = hash_mix(h, c.acorn_full.size());
         for (const PersonId house : c.acorn_full) h = hash_mix(h, house);
+        if (c.plenty != 0) h = hash_mix(h, c.plenty);  // P1352: only while some store is over its line
     }
     h = hash_mix(h, zones_.size());
     for (const Zone& z : zones_) {
@@ -2039,6 +2108,12 @@ void ZonesSystem::save(Writer& out) const {
         out.u32(static_cast<std::uint32_t>(i + 1));
         out.i64(people_[i].pending_acorns);
     }
+    // Third part (P1352): the stores over their line, only if any (one of before loads).
+    bool plenty = false;
+    for (const CastroZones& c : castros_) plenty = plenty || c.plenty != 0;
+    if (plenty) {
+        for (const CastroZones& c : castros_) out.u8(c.plenty);
+    }
 }
 
 bool ZonesSystem::load(Reader& in) {
@@ -2105,7 +2180,7 @@ bool ZonesSystem::load(Reader& in) {
                 z.got[s] = in.u8();
                 z.why[s] = in.u8();
                 z.busy[s] = in.u8();
-                if (z.why[s] > kWhyNotAsked) return false;
+                if (z.why[s] > kWhyPlenty) return false;
             }
             if (!in.ok() || z.kind >= kKinds || z.site >= data_.sites.size() ||
                 ((static_cast<std::uint32_t>(data_.sites[z.site].kinds) >> z.kind) & 1U) == 0 || z.people > data_.kinds[z.kind].max_people ||
@@ -2193,6 +2268,13 @@ bool ZonesSystem::load(Reader& in) {
                 if (!in.ok() || id <= last || id > people.size() || kcal <= 0 || !amount_ok(kcal)) return false;
                 people[id - 1].pending_acorns = kcal;
                 last = id;
+            }
+            if (in.ok() && !in.at_end()) {
+                constexpr unsigned kBits = (1U << kWood) | (1U << kStone);
+                for (CastroZones& c : castros) {
+                    c.plenty = in.u8();
+                    if (!in.ok() || (c.plenty & ~kBits) != 0U) return false;
+                }
             }
         }
     }
