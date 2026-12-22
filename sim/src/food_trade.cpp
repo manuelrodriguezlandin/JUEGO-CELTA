@@ -474,6 +474,8 @@ void FoodSystem::trade_houses(const World& world, const CastroFood& castro, cons
         }
         Rng mood = world.stream(trade_key(kPurposeMood, ids[g], static_cast<std::uint64_t>(week)));
         t.demand = t.demand + (mood.uniform_fixed() * Fixed::from_int(2) - Fixed::one()) * p.ask_noise;
+        // P1358: the house with hunger does not haggle (demand 1, without character nor mood).
+        if (t.hungry) t.demand = p.ask_hunger;
         if (skills_ != nullptr) t.speech = std::max(0, skills_->level(t.head, skill_code::kSpeech));
     }
     if (appraise_only) return;
@@ -723,6 +725,9 @@ void FoodSystem::trade_week(World& world, CastroFood& castro, const std::vector<
         std::int64_t got_qty = 0;                // what the asker gets
         std::int64_t lo = 0, hi = 0, mid = 0;
         Fixed ea, eb;
+        // P1357 (criteria only): with no deal, the demand allowed it but what
+        // there was to spare did not («no le alcanza»).
+        bool short_spare = false;
     };
     const auto pays_heads = [&](const Ask& ask) {
         return ask.lack == trade_lack::kHunger || ask.lack == trade_lack::kFood ||
@@ -767,7 +772,9 @@ void FoodSystem::trade_week(World& world, CastroFood& castro, const std::vector<
             std::int64_t best_n = 0;
             for (std::int64_t k = 1; k <= most; ++k) {
                 const std::int64_t lo = food_for(A, ask.good, mul_fixed(give_heads(A, species, k), d.ea));
-                const std::int64_t hi = std::min(empty_for(B.food, B.free, div_fixed(get_heads(B, species, k), d.eb)), spare_b);
+                const std::int64_t hi_demand = empty_for(B.food, B.free, div_fixed(get_heads(B, species, k), d.eb));
+                const std::int64_t hi = std::min(hi_demand, spare_b);
+                if (lo <= hi_demand && lo > spare_b && lo < kNever) d.short_spare = true;
                 if (lo > hi || lo >= kNever) continue;
                 const std::int64_t mid = midpoint(lo, hi, shift);
                 if (best_n == 0 || mid > d.mid) {
@@ -818,8 +825,10 @@ void FoodSystem::trade_week(World& world, CastroFood& castro, const std::vector<
             return d;
         }
         d.offer = cls;
-        const std::int64_t hi = std::min(empty_for(A.food, A.free, div_fixed(a_gets, d.ea)), spare_food(A, cls));
+        const std::int64_t hi_demand = empty_for(A.food, A.free, div_fixed(a_gets, d.ea));
+        const std::int64_t hi = std::min(hi_demand, spare_food(A, cls));
         const std::int64_t lo = food_for(B, cls, mul_fixed(b_gives, d.eb));
+        d.short_spare = lo <= hi_demand && lo > hi && lo < kNever;
         if (lo > hi || lo >= kNever) return d;
         d.lo = lo;
         d.hi = hi;
@@ -891,6 +900,7 @@ void FoodSystem::trade_week(World& world, CastroFood& castro, const std::vector<
         bool done = false;
         std::uint8_t first_reason = trade_reason::kNotInterested;
         PersonId first_head = kNobody;
+        bool first_short = false;
         std::uint8_t first_offer = trade_good::kNone;
         for (const Candidate& c : cands) {
             if (asked >= p.trade_houses) break;
@@ -902,6 +912,7 @@ void FoodSystem::trade_week(World& world, CastroFood& castro, const std::vector<
                     first_head = B.head;
                     first_reason = d.reason;
                     first_offer = d.offer;
+                    first_short = d.short_spare;
                 }
                 continue;
             }
@@ -993,6 +1004,9 @@ void FoodSystem::trade_week(World& world, CastroFood& castro, const std::vector<
             }
         } else if (sourced) {
             ++trade_stats_.sourced_refused[ask.lack][first_reason];
+            if (first_reason == trade_reason::kNotInterested) {
+                ++(first_short ? trade_stats_.sourced_short : trade_stats_.sourced_no_gain)[ask.lack];
+            }
             pending_now.push_back(TradePending{A.id, lack_kind(ask.lack), week});
         }
         if (!done) {

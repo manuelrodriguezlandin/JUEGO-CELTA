@@ -68,6 +68,8 @@ struct E3Totals {
     std::array<std::int64_t, 5> sourced_closed{};  // ... ended in a trade that week or the next
     std::array<std::array<std::int64_t, 10>, 5> sourced_refused{};
     std::array<std::int64_t, 5> near_sourced{};    // P1338: «casi de dónde»
+    std::array<std::int64_t, 5> sourced_short{};   // P1357: «no le alcanza para una cabeza»
+    std::array<std::int64_t, 5> sourced_no_gain{}; // P1357: «no le compensa»
     std::array<std::int64_t, 5> done{};
     std::int64_t ruin = 0;                  // P1335
     std::int64_t hunger_before = 0;         // P1331 c): the asker's hunger days 28 days before and after
@@ -101,6 +103,8 @@ struct E3Totals {
     std::vector<double> sheep_ratio;
     std::vector<double> sheep_august;
     std::vector<double> sheep_spring;
+    // P1359: August-October after the harvest, per partida-year: the bad year (bad tanda) and normal years (corta)
+    std::vector<double> sheep_autumn;
     // E-M9
     std::int64_t food_ns = 0;
     std::int64_t person_days = 0;
@@ -148,6 +152,7 @@ bool play_e3(std::uint64_t seed, std::int64_t years, bool bad, bool trade, E3Tot
     const std::int32_t first_year = world.date().year;
     double august = 0, spring = 0;
     std::int32_t august_n = 0, spring_n = 0;
+    std::map<std::int32_t, std::pair<double, std::int32_t>> autumn;  // calendar year -> sum, n
     std::set<std::pair<PersonId, std::int32_t>> seen_house_years;
     while (world.days_elapsed() < end) {
         world.step_days(1);
@@ -169,6 +174,13 @@ bool play_e3(std::uint64_t seed, std::int64_t years, bool bad, bool trade, E3Tot
             // E-M6: the sheep in kcal of grain, August of the first year and April-May of the next.
             const LarderQuote& q = table->quotes[trade_good::kSheep];
             const std::int32_t month = month_of(doy);
+            // P1359: August-October of the bad year (the first of the bad tanda) or of a normal year (corta).
+            const bool autumn_month = month >= 7 && month <= 9;
+            if (q.known && autumn_month && (bad ? world.date().year == first_year : s.food->weather().year_class == food_code::kNormalYear)) {
+                auto& a = autumn[world.date().year];
+                a.first += static_cast<double>(q.rate_kcal);
+                ++a.second;
+            }
             if (q.known && world.date().year == first_year && month == 7) {
                 august += static_cast<double>(q.rate_kcal);
                 ++august_n;
@@ -259,6 +271,9 @@ bool play_e3(std::uint64_t seed, std::int64_t years, bool bad, bool trade, E3Tot
     }
     world.set_observer(nullptr);
     t.food_ns += timer.total_ns;
+    for (const auto& [year, a] : autumn) {
+        if (a.second > 0) t.sheep_autumn.push_back(a.first / a.second);
+    }
     if (bad && august_n > 0 && spring_n > 0) {
         t.sheep_august.push_back(august / august_n);
         t.sheep_spring.push_back(spring / spring_n);
@@ -286,6 +301,8 @@ bool play_e3(std::uint64_t seed, std::int64_t years, bool bad, bool trade, E3Tot
         t.sourced[i] += st.sourced[i];
         t.sourced_closed[i] += st.sourced_done[i] + st.sourced_next[i];
         t.near_sourced[i] += st.near_sourced[i];
+        t.sourced_short[i] += st.sourced_short[i];
+        t.sourced_no_gain[i] += st.sourced_no_gain[i];
         t.done[i] += st.done[i];
     }
     t.seed_short += st.seed_short;
@@ -373,8 +390,8 @@ int run_e3(std::int64_t seeds, std::int64_t years, std::int64_t bad_seeds, std::
     const std::int64_t food_sourced = on.sourced[1] + on.sourced[2] + bad_on.sourced[1] + bad_on.sourced[2];
     const std::int64_t food_done = on.sourced_closed[1] + on.sourced_closed[2] + bad_on.sourced_closed[1] + bad_on.sourced_closed[2];
     const double food_closed = food_sourced > 0 ? 100.0 * static_cast<double>(food_done) / static_cast<double>(food_sourced) : 0.0;
-    judge(worse <= 2.0 && deaths_worse <= 10.0 && food_closed >= 40.0, "E-M23",
-          f("años malos: días de hambre %lld con E3 y %lld sin (%+.1f %%, ≤ +2), muertes por hambre %lld y %lld (%+.1f %%, ≤ +10); con de dónde (P1338), %lld de %lld faltas de comida acaban en trato esa semana o la siguiente (%.0f %%, ≥ 40)",
+    judge(worse <= 2.0 && deaths_worse <= 10.0 && food_closed >= 25.0, "E-M23",
+          f("años malos: días de hambre %lld con E3 y %lld sin (%+.1f %%, ≤ +2), muertes por hambre %lld y %lld (%+.1f %%, ≤ +10); con de dónde (P1338), %lld de %lld faltas de comida acaban en trato esa semana o la siguiente (%.0f %%, ≥ 25, P1357)",
             static_cast<long long>(bad_on.hunger_days), static_cast<long long>(bad_off.hunger_days), worse,
             static_cast<long long>(bad_on.hunger_deaths), static_cast<long long>(bad_off.hunger_deaths), deaths_worse,
             static_cast<long long>(food_done), static_cast<long long>(food_sourced), food_closed));
@@ -390,6 +407,16 @@ int run_e3(std::int64_t seeds, std::int64_t years, std::int64_t bad_seeds, std::
                     static_cast<long long>(on.near_sourced[1] + on.near_sourced[2] + bad_on.near_sourced[1] + bad_on.near_sourced[2]),
                     static_cast<long long>(on.near_sourced[3] + bad_on.near_sourced[3]),
                     static_cast<long long>(on.refused[trade_reason::kNoSpare] + bad_on.refused[trade_reason::kNoSpare]));
+    }
+    {
+        const auto sum = [&](const std::array<std::int64_t, 5>& a, const std::array<std::int64_t, 5>& b, std::size_t l) {
+            return static_cast<long long>(a[l] + b[l]);
+        };
+        const long long fs = sum(on.sourced_short, bad_on.sourced_short, 1) + sum(on.sourced_short, bad_on.sourced_short, 2);
+        const long long fg = sum(on.sourced_no_gain, bad_on.sourced_no_gain, 1) + sum(on.sourced_no_gain, bad_on.sourced_no_gain, 2);
+        std::printf("        «no le interesa» partido (P1357): comida, no le alcanza para una cabeza %lld, no le compensa %lld (%.0f %%; a Roi si pasa de la mitad); simiente, %lld y %lld\n",
+                    fs, fg, fs + fg > 0 ? 100.0 * static_cast<double>(fg) / static_cast<double>(fs + fg) : 0.0,
+                    sum(on.sourced_short, bad_on.sourced_short, 3), sum(on.sourced_no_gain, bad_on.sourced_no_gain, 3));
     }
     {
         const std::int64_t n = on.food_trades + bad_on.food_trades;
@@ -466,8 +493,8 @@ int run_e3(std::int64_t seeds, std::int64_t years, std::int64_t bad_seeds, std::
     const std::int64_t seed_sourced = on.sourced[3] + bad_on.sourced[3];
     const std::int64_t seed_done = on.sourced_closed[3] + bad_on.sourced_closed[3];
     const double seed_closed = seed_sourced > 0 ? 100.0 * static_cast<double>(seed_done) / static_cast<double>(seed_sourced) : 100.0;
-    judge(seed_worse <= 2.0 && seed_closed >= 40.0, "E-M19b",
-          f("siembran menos por falta de simiente (años normales): %lld con E3, %lld sin (%+.0f %%, ≤ +2; superficie salvada %.1f ha); con de dónde, %lld de %lld faltas de simiente acaban en trato (%.0f %%, ≥ 40)",
+    judge(seed_worse <= 2.0 && seed_closed >= 25.0, "E-M19b",
+          f("siembran menos por falta de simiente (años normales): %lld con E3, %lld sin (%+.0f %%, ≤ +2; superficie salvada %.1f ha); con de dónde, %lld de %lld faltas de simiente acaban en trato (%.0f %%, ≥ 25, P1357)",
             static_cast<long long>(on.sown_less), static_cast<long long>(off.sown_less), seed_worse,
             static_cast<double>(off.sown_less_m2 - on.sown_less_m2) / 10000.0, static_cast<long long>(seed_done),
             static_cast<long long>(seed_sourced), seed_closed));
@@ -480,15 +507,19 @@ int run_e3(std::int64_t seeds, std::int64_t years, std::int64_t bad_seeds, std::
               f("tratos cuya razón cae a ±50 %% de lo que se suele dar ese día: %lld de %lld (%.0f %%, ≥ 70); sin tabla para esa cosa: %lld",
                 static_cast<long long>(in), static_cast<long long>(n), pct, static_cast<long long>(on.unquoted + bad_on.unquoted)));
     }
-    // E-M6 (E3b): a sheep in grain, 1.5-3 times less in the spring of a bad year than the August before.
+    // E-M6 (P1359): a sheep in grain, August-October after the harvest of a bad year against normal
+    // years: 1.3-3 times less (medians per partida-year); the spring against August, reported.
     {
+        const double normal = percentile(on.sheep_autumn, 0.5);
+        const double badv = percentile(bad_on.sheep_autumn, 0.5);
+        const double r = badv > 0 ? normal / badv : 0.0;
+        judge(r >= 1.3 && r <= 3.0, "E-M6",
+              f("una oveja en grano en agosto–octubre: unos %.0f kg en años normales (%zu partidas-año) y %.0f kg tras la siega de un año malo (%zu partidas): %.2f veces menos (1,3–3, P1359)",
+                normal / 3380.0, on.sheep_autumn.size(), badv / 3380.0, bad_on.sheep_autumn.size(), r));
         const double a = mean(bad_on.sheep_august);
         const double sp = mean(bad_on.sheep_spring);
-        const double r = sp > 0 ? a / sp : 0.0;
-        judge(r >= 1.5 && r <= 3.0, "E-M6",
-              f("una oveja en grano (años malos, %zu partidas): unos %.0f kg en el agosto anterior y %.0f kg en abril-mayo: %.2f veces menos (1,5–3; por partida, mediana %.2f, P10 %.2f, P90 %.2f)",
-                bad_on.sheep_ratio.size(), a / 3380.0, sp / 3380.0, r, percentile(bad_on.sheep_ratio, 0.5),
-                percentile(bad_on.sheep_ratio, 0.1), percentile(bad_on.sheep_ratio, 0.9)));
+        std::printf("        el año malo, agosto frente a abril–mayo del siguiente (se informa): unos %.0f kg y %.0f kg (%.2f; mediana por partida %.2f)\n",
+                    a / 3380.0, sp / 3380.0, sp > 0 ? a / sp : 0.0, percentile(bad_on.sheep_ratio, 0.5));
     }
     // E-M29
     judge(off.hash_fails == 0, "E-M29",

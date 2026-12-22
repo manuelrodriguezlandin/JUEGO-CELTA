@@ -261,6 +261,7 @@ struct FoodParams {
     Fixed need_spare;                  // necesidad_sobra (above twice el margen)
     Fixed herd_spare;                  // ganado_sobra
     Fixed ask_base;                    // exigencia_base
+    Fixed ask_hunger;                  // exigencia_hambre (P1358: the house with hunger, without character nor mood)
     Fixed ask_generous;                // exigencia_generosa
     Fixed ask_jealous;                 // exigencia_celosa
     Fixed ask_grade2;                  // exigencia_grado2
@@ -1036,6 +1037,11 @@ public:
         std::array<std::int64_t, 5> sourced_next{};
         // ... of them without a trade that week, by lack and the reason of the first house asked.
         std::array<std::array<std::int64_t, 10>, 5> sourced_refused{};
+        // P1357: «no le interesa» of those, split: the cap that cuts is what the
+        // giver has to spare (a head does not split: «no le alcanza para una
+        // cabeza»), or the demand of the giver («no le compensa»).
+        std::array<std::int64_t, 5> sourced_short{};
+        std::array<std::int64_t, 5> sourced_no_gain{};
         // P1338: «casi de dónde»: some house had between 1 kcal and that week.
         std::array<std::int64_t, 5> near_sourced{};
         std::array<std::int64_t, 10> refused{};

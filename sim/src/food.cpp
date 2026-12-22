@@ -181,6 +181,7 @@ constexpr Slot<FP> kFoodParameters[] = {
     fslot<FP>("necesidad_sobra", "factor", &FP::need_spare, Fixed::lit(0), Fixed::lit(10)),
     fslot<FP>("ganado_sobra", "proporcion", &FP::herd_spare, Fixed::lit(1), Fixed::lit(5)),
     fslot<FP>("exigencia_base", "factor", &FP::ask_base, Fixed::lit(0.5), Fixed::lit(3)),
+    fslot<FP>("exigencia_hambre", "factor", &FP::ask_hunger, Fixed::lit(1), Fixed::lit(3)),
     fslot<FP>("exigencia_generosa", "factor", &FP::ask_generous, Fixed::lit(0.5), Fixed::lit(3)),
     fslot<FP>("exigencia_celosa", "factor", &FP::ask_jealous, Fixed::lit(0.5), Fixed::lit(3)),
     fslot<FP>("exigencia_grado2", "factor", &FP::ask_grade2, Fixed::lit(-1), Fixed::lit(1)),

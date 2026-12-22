@@ -1138,7 +1138,7 @@ FOOD_PARAMETERS = {
     "factor_simiente": ("factor", 1, 5, "num"), "necesidad_rojo": ("factor", 0, 10, "num"),
     "necesidad_ambar": ("factor", 0, 10, "num"), "necesidad_verde": ("factor", 0, 10, "num"),
     "necesidad_sobra": ("factor", 0, 10, "num"), "ganado_sobra": ("proporcion", 1, 5, "num"),
-    "exigencia_base": ("factor", 0.5, 3, "num"), "exigencia_generosa": ("factor", 0.5, 3, "num"),
+    "exigencia_base": ("factor", 0.5, 3, "num"), "exigencia_hambre": ("factor", 1, 3, "num"), "exigencia_generosa": ("factor", 0.5, 3, "num"),
     "exigencia_celosa": ("factor", 0.5, 3, "num"), "exigencia_grado2": ("factor", -1, 1, "num"),
     "exigencia_pleito": ("factor", -1, 1, "num"), "exigencia_vencida": ("factor", -1, 1, "num"),
     "exigencia_ruido": ("factor", 0, 0.5, "num"), "trueque_semanas": ("semanas", 1, 26, "int"),

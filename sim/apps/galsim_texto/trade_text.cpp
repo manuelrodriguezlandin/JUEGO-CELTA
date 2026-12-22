@@ -253,21 +253,28 @@ void TextGame::show_trade(std::ostream& out) const {
     if (table == nullptr) {
         out << " Aún no se sabe: las casas no han tratado todavía (o no hay trueque en esta partida).\n";
     } else {
-        out << " " << pad_to("Por", 18) << pad_to("Se suele dar", 38) << "Va\n";
+        out << " " << pad_to("Por", 18) << pad_to("Se suele dar", 46) << "Va\n";
         const auto unit_words = [&](std::uint8_t g) {
             if (trade_good::is_head(g)) return std::string(kHeadOne[trade_good::species_of(g)]);
             return std::to_string(larder_->data().params.quote_kg) + " kg de " + kCropWord[g];
         };
-        // Units x1000 of `other` for one unit: «unos 25 kg de cebada», «5 ovejas».
-        const auto rate_words = [&](std::uint8_t other, std::int64_t rate) -> std::string {
+        // Units x1000 of `other` for one unit of `good`: «unos 20 kg de cebada», «5 ovejas».
+        // Iria (E3b): not a list of prices. Grain for grain between 0,8 and 1,25
+        // of the same kilos, «más o menos lo mismo de escanda»; otherwise one
+        // digit below 100 kg and tens above («unos 61 kg» is «unos 60 kg»).
+        const auto rate_words = [&](std::uint8_t good, std::uint8_t other, std::int64_t rate) -> std::string {
             if (trade_good::is_head(other)) {
+                if (rate < 750) return {};  // never «una oveja» for half of one
                 const std::int64_t n = (rate + 500) / 1000;
-                if (n < 1) return {};
                 return heads_words(trade_good::species_of(other), n);
+            }
+            if (trade_good::is_food(good) && rate >= 800 && rate <= 1250) {
+                return "más o menos lo mismo de " + std::string(kCropWord[other]);  // [→ IRIA]: her words
             }
             const std::int64_t kg = rate * larder_->data().params.quote_kg / 1000;
             if (kg < 1) return "casi nada de " + std::string(kCropWord[other]);
-            return "unos " + std::to_string(larder_rules::round_digits(kg, 2)) + " kg de " + kCropWord[other];
+            const std::int64_t shown = kg < 100 ? larder_rules::round_digits(kg, 1) : (kg + 5) / 10 * 10;
+            return "unos " + std::to_string(shown) + " kg de " + kCropWord[other];
         };
         for (const std::uint8_t g : {trade_good::kCattle, trade_good::kSheep, trade_good::kGoat, trade_good::kPig, trade_good::kSpelt,
                                      trade_good::kBarley, trade_good::kMillet, trade_good::kFoxtail, trade_good::kBean}) {
@@ -278,12 +285,12 @@ void TextGame::show_trade(std::ostream& out) const {
                 out << "no se sabe (pocas casas tienen)\n";
                 continue;
             }
-            std::string said = rate_words(q.ref, q.rate);
+            std::string said = rate_words(g, q.ref, q.rate);
             if (q.also != trade_good::kNone) {
-                const std::string also = rate_words(q.also, q.also_rate);
+                const std::string also = rate_words(g, q.also, q.also_rate);
                 if (!also.empty()) said += " · o " + also;
             }
-            out << pad_to(said, 38);
+            out << pad_to(said, 46);
             if (!q.arrow_known) out << "—";
             else out << (q.arrow > 0 ? "sube" : q.arrow < 0 ? "baja" : "igual");
             // The reason of the arrow (Iria, §17.13: «igual»).

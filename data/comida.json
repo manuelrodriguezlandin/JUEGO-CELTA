@@ -966,6 +966,15 @@
       "nota": "E3 (§17.3, P1124): lo que una casa pide de más para aceptar un trato (§4.2), si no se sabe su carácter."
     },
     {
+      "id": "exigencia_hambre",
+      "tipo": "parametro",
+      "valor": 1.0,
+      "unidad": "factor",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E3 (§17.17, P1358): quien pasa hambre (ración < 80 % esa semana) no regatea: exige solo no perder, sin carácter ni ánimo. Si empeora E-M23 a), se quita."
+    },
+    {
       "id": "exigencia_generosa",
       "tipo": "parametro",
       "valor": 1.05,

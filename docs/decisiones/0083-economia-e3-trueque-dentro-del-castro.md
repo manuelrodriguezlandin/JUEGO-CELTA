@@ -103,3 +103,19 @@ La prueba nueva de partidas corruptas con trueque encontró un fallo de antes: u
 | E-M29 | sin cambios | cumple |
 
 **E-M6, pasado a Roi:** la oveja vale **más** grano en la primavera del año malo que en el agosto anterior, no menos. La lectura de la medida es la nuestra (el primer año de la tanda es el malo forzado: su agosto ya es el de la mala siega; la primavera, la del año siguiente); y la palanca que propone §17.10 lo empeora. Sin diagnóstico cerrado: es lo que dicen las casas con sus tramos, no un fallo de la cuenta (E-M26 dice que los tratos caen donde la tabla).
+
+## E3b-2 · Iria y P1357–P1360 de Roi (`economia.md` §17.17)
+
+- **Iria:** la columna «Se suele dar» no es una lista de precios: de grano por grano entre 0,8 y 1,25 de los mismos kilos, «más o menos lo mismo de escanda»; si no, una cifra por debajo de 100 kg y decenas por encima («unos 60 kg»); lo mismo en «· o …». Una cabeza solo si son tres cuartos o más.
+- **P1357:** E-M23 b) y E-M19b b) ≥ 25 %. «No le interesa» partido en «no le alcanza para una cabeza» (corta lo que le sobra a quien da: `TradeStats::sourced_short`) y «no le compensa» (corta su exigencia: `sourced_no_gain`); solo medida.
+- **P1358:** `exigencia_hambre` 1,00 en `comida.json` (con su gemelo del validador): la casa con hambre exige solo no perder, sin carácter ni ánimo; las piezas del par (grado 2, pleito, vencida) siguen y el suelo de 1 también. Cambia las partidas con trueque (no las huellas de oro, que van sin él).
+- **P1359:** E-M6 compara la mediana de la oveja en grano en agosto–octubre tras la siega del año malo (primer año de la tanda de años malos) con la de agosto–octubre de los años normales (tanda corta); la primavera frente al agosto se informa. **P1360:** la palanca `necesidad_sobra` 0,33 nunca se aplicó: nada que quitar.
+
+| N.º | Resultado (release, `--e3 --comprobar`) | Veredicto |
+|---|---|---|
+| E-M23 | a) hambre +1,0 % (antes +0,9), muertes 145 frente a 146; b) 6 229 de 21 583: **29 %** (≥ 25) | cumple: P1358 se queda |
+| E-M23, «no le interesa» | comida: no le alcanza para una cabeza 527, **no le compensa 15 754 (97 %)**; simiente 12 y 21 | **a Roi** (pasa de la mitad) |
+| E-M19b | b) 17 de 49: **35 %**; siembran menos 288 frente a 309 | cumple |
+| E-M6 | agosto–octubre: unos 29 kg por oveja en años normales (928 partidas-año) y 12 kg tras un año malo (200): **2,37** (1,3–3); primavera frente a agosto 0,68 (se informa) | cumple |
+| E-M24, E-M7, E-M7b, E-M26, E-M29 | 3,43 % / 5,33 %; 3,02 tratos al año; 20,1 frente a 18,3 %; 90 %; 0 de 20 | cumplen |
+| E-M25 | 0 pérdidas, 0 ruinas; 1 casa de 18 696 años-casa sin cabezas, con hambre (permitido) | cumple |
