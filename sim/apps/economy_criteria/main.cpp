@@ -52,6 +52,9 @@
 using namespace galsim;
 using namespace galsim::larder_code;
 
+// E3a (e3.cpp): economia.md §17.9.
+int run_e3(std::int64_t seeds, std::int64_t years, std::int64_t bad_seeds, std::int64_t pairs, bool check);
+
 namespace {
 
 class Timer final : public SystemObserver {
@@ -733,10 +736,12 @@ int main(int argc, char** argv) {
     std::int64_t detail = -1;
     bool check = false;
     bool e1 = false;
+    bool e3 = false;
     for (int i = 1; i < argc; ++i) {
         const std::string_view a = argv[i];
         const auto value = [&]() -> const char* { return i + 1 < argc ? argv[++i] : ""; };
         if (a == "--e1" || a == "--e2") e1 = true;
+        else if (a == "--e3") e3 = true;
         else if (a == "--comprobar") check = true;
         else if (a == "--semillas") seeds = std::atoll(value());
         else if (a == "--anios") years = std::atoll(value());
@@ -748,13 +753,14 @@ int main(int argc, char** argv) {
         else if (a == "--sin-e2") g_without_e2 = true;
         else {
             std::fprintf(stderr,
-                         "Uso: galsim_economy_criteria --e1 [--semillas N] [--anios Y] [--malos N] [--pares N] "
+                         "Uso: galsim_economy_criteria --e1|--e2|--e3 [--semillas N] [--anios Y] [--malos N] [--pares N] "
                          "[--solo corta|malos] [--detalle SEMILLA] [--sin-e1c] [--comprobar]\n");
             return 2;
         }
     }
+    if (e3) return run_e3(seeds, years, bad_seeds == 100 ? 200 : bad_seeds, pairs == 5 ? 20 : pairs, check);
     if (!e1) {
-        std::fprintf(stderr, "Solo hay criterios de E1: añade --e1.\n");
+        std::fprintf(stderr, "Hay criterios de E1, E2 y E3: añade --e1, --e2 o --e3.\n");
         return 2;
     }
     Totals t;

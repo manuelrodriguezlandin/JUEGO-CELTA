@@ -410,9 +410,10 @@ int galsim_world_weather(const galsim_world* world, uint32_t day, galsim_weather
 #define GALSIM_GAME_MOUNTAIN 0x08u   /* the mountain that comes back (ADR 0075) */
 #define GALSIM_GAME_LARDER 0x10u     /* the larder in sight (ADR 0076) */
 #define GALSIM_GAME_LIFE 0x20u       /* "Una vida" instead of "El comun" (ADR 0053) */
+#define GALSIM_GAME_TRADE 0x40u      /* the barter inside the castro (E3 of the economy) */
 #define GALSIM_GAME_TEXT                                                                                   \
     (GALSIM_GAME_PRESTIGE | GALSIM_GAME_NEIGHBOURS | GALSIM_GAME_CONFLICTS | GALSIM_GAME_MOUNTAIN | \
-     GALSIM_GAME_LARDER)
+     GALSIM_GAME_LARDER | GALSIM_GAME_TRADE)
 
 galsim_world* galsim_world_create_game(uint64_t seed, int32_t start_year, uint32_t mother_size, uint32_t group_size,
                                        uint32_t flags, const char* data_dir, char* error, size_t error_capacity);

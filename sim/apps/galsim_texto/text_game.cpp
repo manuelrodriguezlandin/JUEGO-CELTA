@@ -3363,7 +3363,8 @@ void TextGame::finish(std::ostream& out) {
             << "  galsim_texto --seed " << options_.seed << " --start-year " << options_.start_year << " --alto "
             << options_.founding.mother_size << " --grupo " << options_.founding.group_size << " --historia "
             << options_.founding.history_years << (vida() ? " --modo vida" : "")
-            << (neighbours_ == nullptr || !neighbours_->enabled() ? " --sin-vecinos" : "") << " --repetir " << options_.record_path << " --dias " << day()
+            << (neighbours_ == nullptr || !neighbours_->enabled() ? " --sin-vecinos" : "")
+            << (food_ == nullptr || !food_->trade() ? " --sin-trueque" : "") << " --repetir " << options_.record_path << " --dias " << day()
             << "\n";
     }
 }
