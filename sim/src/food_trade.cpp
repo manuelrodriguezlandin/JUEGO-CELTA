@@ -438,9 +438,12 @@ void FoodSystem::trade_week(World& world, CastroFood& castro, const std::vector<
         for (std::size_t c = 0; c < kCrops; ++c) seed_short = seed_short || (t.in_window(c) && t.seed_pos[c] < t.seed[c].breaks[0]);
         trade_stats_.seed_short += seed_short ? 1 : 0;
         trade_stats_.seed_short_red += seed_short && t.free < t.just() ? 1 : 0;
-        if (t.free < t.just()) {
-            const std::int64_t want = std::min(t.just() - t.free, static_cast<std::int64_t>(p.trade_weeks) * 7 * t.need);
-            asks.push_back(Ask{g, t.hungry ? trade_lack::kHunger : trade_lack::kFood, kStoreGood, want});
+        // P1333: the seed before the food in red (sowing less is next year's
+        // hunger), never before the hunger.
+        const bool red = t.free < t.just();
+        const std::int64_t food_want = std::min(t.just() - t.free, static_cast<std::int64_t>(p.trade_weeks) * 7 * t.need);
+        if (red && t.hungry) {
+            asks.push_back(Ask{g, trade_lack::kHunger, kStoreGood, food_want});
             continue;
         }
         std::size_t crop = kCrops;
@@ -450,6 +453,10 @@ void FoodSystem::trade_week(World& world, CastroFood& castro, const std::vector<
         }
         if (crop < kCrops) {
             asks.push_back(Ask{g, trade_lack::kSeed, static_cast<std::uint8_t>(crop), t.seed[crop].breaks[0] - t.seed_pos[crop]});
+            continue;
+        }
+        if (red) {
+            asks.push_back(Ask{g, trade_lack::kFood, kStoreGood, food_want});
             continue;
         }
         if (t.free <= t.margin()) continue;
@@ -469,7 +476,11 @@ void FoodSystem::trade_week(World& world, CastroFood& castro, const std::vector<
             asks.push_back(Ask{g, trade_lack::kHerd, trade_good::of_species(species), want});
         }
     }
-    std::stable_sort(asks.begin(), asks.end(), [](const Ask& a, const Ask& b) { return a.lack < b.lack; });
+    // Urgency (P1127 with P1333): hunger, seed, food in red, herd.
+    const auto rank = [](std::uint8_t lack) {
+        return lack == trade_lack::kHunger ? 0 : lack == trade_lack::kSeed ? 1 : lack == trade_lack::kFood ? 2 : 3;
+    };
+    std::stable_sort(asks.begin(), asks.end(), [&](const Ask& a, const Ask& b) { return rank(a.lack) < rank(b.lack); });
 
     // The pair: never close kin, an open conflict inside or an overdue debt
     // between them; a conflict closed within the window of the ladder adds
@@ -572,17 +583,24 @@ void FoodSystem::trade_week(World& world, CastroFood& castro, const std::vector<
         std::int64_t lo = 0, hi = 0, mid = 0;
         Fixed ea, eb;
     };
+    const auto pays_heads = [&](const Ask& ask) {
+        return ask.lack == trade_lack::kHunger || ask.lack == trade_lack::kFood ||
+               (ask.lack == trade_lack::kSeed && h[ask.g].free < h[ask.g].just());
+    };
     const auto evaluate = [&](const Ask& ask, std::size_t b, const Pair& pr, std::int64_t spare_b) {
         Deal d;
         const TradeHouse& A = h[ask.g];
         const TradeHouse& B = h[b];
         d.ea = demand_of(ask.g, b, pr);
         d.eb = demand_of(b, ask.g, pr);
-        if (ask.lack == trade_lack::kHunger || ask.lack == trade_lack::kFood) {
+        // A gives heads with the food in red (P1333: also for the seed), with
+        // the floors and the order of the food.
+        const std::uint8_t floor_lack = ask.lack == trade_lack::kHunger ? trade_lack::kHunger : trade_lack::kFood;
+        if (pays_heads(ask)) {
             // A gives heads (P1139: sheep, goats and pigs before the cattle).
             std::size_t species = kSpecies;
             for (const std::size_t k : {kSheep, kGoat, kPig}) {
-                if (spare_heads(A, k, ask.lack) < 1 || ((B.herd_known >> k) & 1U) == 0) continue;
+                if (spare_heads(A, k, floor_lack) < 1 || ((B.herd_known >> k) & 1U) == 0) continue;
                 const std::int64_t cost = give_heads(A, k, 1);
                 const std::int64_t worth = get_heads(B, k, 1);
                 if (worth <= 0) continue;
@@ -595,19 +613,19 @@ void FoodSystem::trade_week(World& world, CastroFood& castro, const std::vector<
                 // cost / worth < best_cost / best_worth
                 if (food_classes::mul_div(cost, best_worth, 1) < food_classes::mul_div(best_cost, worth, 1)) species = k;
             }
-            if (species == kSpecies && spare_heads(A, kCattle, ask.lack) >= 1 && ((B.herd_known >> kCattle) & 1U) != 0) species = kCattle;
+            if (species == kSpecies && spare_heads(A, kCattle, floor_lack) >= 1 && ((B.herd_known >> kCattle) & 1U) != 0) species = kCattle;
             if (species == kSpecies) {
                 d.reason = trade_reason::kNoSpare;
                 return d;
             }
             d.offer = trade_good::of_species(species);
             const Fixed shift = speech_shift(A.speech - B.speech, p.speech_step, p.speech_max);  // A wants more
-            const std::int64_t most = std::min<std::int64_t>(spare_heads(A, species, ask.lack), 12);
+            const std::int64_t most = std::min<std::int64_t>(spare_heads(A, species, floor_lack), 12);
             // The fewest heads whose midpoint reaches what it asks; if none,
             // the number with the largest midpoint.
             std::int64_t best_n = 0;
             for (std::int64_t k = 1; k <= most; ++k) {
-                const std::int64_t lo = food_for(A, kStoreGood, mul_fixed(give_heads(A, species, k), d.ea));
+                const std::int64_t lo = food_for(A, ask.good, mul_fixed(give_heads(A, species, k), d.ea));
                 const std::int64_t hi = std::min(empty_for(B.food, B.free, div_fixed(get_heads(B, species, k), d.eb)), spare_b);
                 if (lo > hi || lo >= kNever) continue;
                 const std::int64_t mid = midpoint(lo, hi, shift);
@@ -678,8 +696,9 @@ void FoodSystem::trade_week(World& world, CastroFood& castro, const std::vector<
         ++trade_stats_.asks[ask.lack];
         // A needs something to give.
         bool can_give = false;
-        if (ask.lack == trade_lack::kHunger || ask.lack == trade_lack::kFood) {
-            for (std::size_t k = 0; k < kSpecies; ++k) can_give = can_give || spare_heads(A, k, ask.lack) > 0;
+        if (pays_heads(ask)) {
+            const std::uint8_t floor_lack = ask.lack == trade_lack::kHunger ? trade_lack::kHunger : trade_lack::kFood;
+            for (std::size_t k = 0; k < kSpecies; ++k) can_give = can_give || spare_heads(A, k, floor_lack) > 0;
         } else {
             for (std::uint8_t c = 0; c < kCrops; ++c) can_give = can_give || (c != ask.good && spare_food(A, c) > 0);
         }
@@ -708,6 +727,7 @@ void FoodSystem::trade_week(World& world, CastroFood& castro, const std::vector<
             cands.push_back(Candidate{b, pr, spare});
         }
         std::stable_sort(cands.begin(), cands.end(), [](const Candidate& x, const Candidate& y) { return x.spare > y.spare; });
+        if (!cands.empty()) ++trade_stats_.sourced[ask.lack];  // «hay de dónde» (P1331)
         const std::uint8_t asked_good = ask.good == kStoreGood ? kSpelt : ask.good;
         if (cands.empty()) {
             const std::uint8_t why = traded_week ? trade_reason::kTradedWeek : trade_reason::kNoSpare;
@@ -733,6 +753,7 @@ void FoodSystem::trade_week(World& world, CastroFood& castro, const std::vector<
                 }
                 continue;
             }
+            const bool asker_red = A.free < A.just();
             TradeDone td;
             td.day = today;
             td.asker = A.id;
@@ -753,15 +774,17 @@ void FoodSystem::trade_week(World& world, CastroFood& castro, const std::vector<
                 td.giver_herd_use += mul_q32(std::max<std::int64_t>(0, B.heads[k]), head_value[k]);
             }
             if (trade_good::is_head(d.offer)) {
-                // A gives heads, B gives grain and beans in proportion.
+                // A gives heads, B gives grain and beans in proportion (or the
+                // grain of the crop A lacks for its seed, P1333).
                 const std::size_t k = trade_good::species_of(d.offer);
                 td.asker_lost_value = give_heads(A, k, d.offer_qty);
                 td.giver_got_value = get_heads(B, k, d.offer_qty);
-                td.asker_got_value = get_food(A, kStoreGood, d.got_qty);
+                td.asker_got_value = get_food(A, ask.good, d.got_qty);
                 td.giver_lost_value = give_food(B, d.got_qty);
                 td.asker_gave_use = d.offer_qty * head_value[k];
                 move_heads(ask.g, c.b, k, d.offer_qty);
-                const auto [moved, cls] = move_food(c.b, ask.g, d.got_qty, store_mask(B));
+                const std::uint8_t mask = ask.good == kStoreGood ? store_mask(B) : static_cast<std::uint8_t>(1U << ask.good);
+                const auto [moved, cls] = move_food(c.b, ask.g, d.got_qty, mask);
                 td.asker_gave_qty = d.offer_qty;
                 td.giver_gave = cls;
                 td.giver_gave_qty = moved;
@@ -791,6 +814,12 @@ void FoodSystem::trade_week(World& world, CastroFood& castro, const std::vector<
             std::int64_t left = 0;
             for (std::size_t k = 0; k < kSpecies; ++k) left += A.heads[k];
             td.asker_no_heads = trade_good::is_head(d.offer) && left < kOne;
+            // P1335 (E-M25): a house out of the red left under its floor.
+            const auto under = [&](const TradeHouse& t, std::uint8_t gave) {
+                return trade_good::is_head(gave) ? t.heads[trade_good::species_of(gave)] < t.herd[trade_good::species_of(gave)].breaks[1]
+                                                 : t.free < t.margin();
+            };
+            td.ruin = under(B, td.giver_gave) || (!asker_red && under(A, td.asker_gave));
             ++A.asked;
             ++B.gave;
             ++trade_stats_.done[ask.lack];

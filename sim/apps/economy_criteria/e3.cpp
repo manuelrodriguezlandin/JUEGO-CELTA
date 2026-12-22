@@ -63,6 +63,12 @@ struct E3Totals {
     std::array<std::int64_t, 10> refused{};
     std::int64_t nothing_to_give = 0;
     std::array<std::int64_t, 5> asks{};
+    std::array<std::int64_t, 5> sourced{};  // P1331: asks with «de dónde»
+    std::array<std::int64_t, 5> done{};
+    std::int64_t ruin = 0;                  // P1335
+    std::int64_t hunger_before = 0;         // P1331 c): the asker's hunger days 28 days before and after
+    std::int64_t hunger_after = 0;
+    std::int64_t food_trades = 0;
     std::int64_t seed_short = 0;
     std::int64_t seed_short_red = 0;
     // E-M24
@@ -123,6 +129,8 @@ bool play_e3(std::uint64_t seed, std::int64_t years, bool bad, bool trade, E3Tot
         std::uint8_t good;
     };
     std::vector<Given> recent;
+    std::map<PersonId, std::vector<std::int64_t>> hungry_days;  // per house, the days with hunger
+    std::vector<std::pair<PersonId, std::int64_t>> food_traded;  // (asker, day) of the trades for food
     const std::int64_t end = world.days_elapsed() + years * kDaysPerYear;
     std::set<std::pair<PersonId, std::int32_t>> seen_house_years;
     while (world.days_elapsed() < end) {
@@ -138,6 +146,7 @@ bool play_e3(std::uint64_t seed, std::int64_t years, bool bad, bool trade, E3Tot
         for (const HouseFood& h : hs) {
             seen_house_years.insert({h.house, ayear});
             if (bad) t.hunger_days += h.max_hunger >= 7 ? 1 : 0;
+            if (h.max_hunger >= 7) hungry_days[h.house].push_back(today);
         }
         for (const FoodSystem::TradeDone& d : s.food->trades(today)) {
             ++t.trades[cls];
@@ -148,6 +157,8 @@ bool play_e3(std::uint64_t seed, std::int64_t years, bool bad, bool trade, E3Tot
             ++per_house[{d.asker, ayear}];
             ++per_house[{d.giver, ayear}];
             if (d.asker_got_value < d.asker_lost_value || d.giver_got_value < d.giver_lost_value) ++t.losing;
+            t.ruin += d.ruin ? 1 : 0;
+            if (d.lack == trade_lack::kHunger || d.lack == trade_lack::kFood) food_traded.emplace_back(d.asker, today);
             // The herd given by a house not in red (the giver of heads; the
             // asker only gives heads with the food in red).
             if (trade_good::is_head(d.giver_gave)) {
@@ -195,13 +206,25 @@ bool play_e3(std::uint64_t seed, std::int64_t years, bool bad, bool trade, E3Tot
     }
     world.set_observer(nullptr);
     t.food_ns += timer.total_ns;
+    for (const auto& [house, day] : food_traded) {
+        if (day - 28 < 0 || day + 28 > world.days_elapsed()) continue;
+        ++t.food_trades;
+        for (const std::int64_t h : hungry_days[house]) {
+            t.hunger_before += h >= day - 28 && h < day ? 1 : 0;
+            t.hunger_after += h >= day && h < day + 28 ? 1 : 0;
+        }
+    }
     t.house_years += static_cast<std::int64_t>(seen_house_years.size());
     for (const auto& [key, n] : per_house) t.busy_house_years += n > 6 ? 1 : 0;
     for (const auto& [key, g] : herd_given) t.herd_ruined += g.second > 0 && g.first * 4 > g.second ? 1 : 0;
     const FoodSystem::TradeStats& st = s.food->trade_stats();
     for (std::size_t i = 0; i < st.refused.size(); ++i) t.refused[i] += st.refused[i];
     t.nothing_to_give += st.nothing_to_give;
-    for (std::size_t i = 0; i < st.asks.size(); ++i) t.asks[i] += st.asks[i];
+    for (std::size_t i = 0; i < st.asks.size(); ++i) {
+        t.asks[i] += st.asks[i];
+        t.sourced[i] += st.sourced[i];
+        t.done[i] += st.done[i];
+    }
     t.seed_short += st.seed_short;
     t.seed_short_red += st.seed_short_red;
     if (bad) t.hunger_deaths += s.food->ledger(s.founded)->hunger_deaths;
@@ -276,14 +299,30 @@ int run_e3(std::int64_t seeds, std::int64_t years, std::int64_t bad_seeds, std::
     std::printf("Economía E3a · el trueque dentro del castro: %lld semillas x %lld años, %lld de años malos x 4, con y sin E3 (%.0f s)\n\n",
                 static_cast<long long>(seeds), static_cast<long long>(years), static_cast<long long>(bad_seeds), secs);
 
-    // E-M23
-    const double less = bad_off.hunger_days > 0
-                            ? 100.0 * static_cast<double>(bad_off.hunger_days - bad_on.hunger_days) / static_cast<double>(bad_off.hunger_days)
-                            : 0.0;
-    judge(less >= 10.0 && less <= 35.0, "E-M23",
-          f("días de hambre de las casas en años malos: %lld con E3, %lld sin: %.1f %% menos (10–35 %%); muertes por hambre %lld con, %lld sin",
-            static_cast<long long>(bad_on.hunger_days), static_cast<long long>(bad_off.hunger_days), less,
-            static_cast<long long>(bad_on.hunger_deaths), static_cast<long long>(bad_off.hunger_deaths)));
+    // E-M23 (P1331): it does not worsen the hunger (+2 %) nor the deaths (+10 %); with «de
+    // dónde», >= 40 % of the asks for food end in a trade; the hunger of the houses that traded.
+    const double worse = bad_off.hunger_days > 0
+                             ? 100.0 * static_cast<double>(bad_on.hunger_days - bad_off.hunger_days) / static_cast<double>(bad_off.hunger_days)
+                             : 0.0;
+    const double deaths_worse = bad_off.hunger_deaths > 0
+                                    ? 100.0 * static_cast<double>(bad_on.hunger_deaths - bad_off.hunger_deaths) / static_cast<double>(bad_off.hunger_deaths)
+                                    : 0.0;
+    const std::int64_t food_sourced = on.sourced[1] + on.sourced[2] + bad_on.sourced[1] + bad_on.sourced[2];
+    const std::int64_t food_done = on.done[1] + on.done[2] + bad_on.done[1] + bad_on.done[2];
+    const double food_closed = food_sourced > 0 ? 100.0 * static_cast<double>(food_done) / static_cast<double>(food_sourced) : 0.0;
+    judge(worse <= 2.0 && deaths_worse <= 10.0 && food_closed >= 40.0, "E-M23",
+          f("años malos: días de hambre %lld con E3 y %lld sin (%+.1f %%, ≤ +2), muertes por hambre %lld y %lld (%+.1f %%, ≤ +10); con de dónde, %lld de %lld faltas de comida acaban en trato (%.0f %%, ≥ 40)",
+            static_cast<long long>(bad_on.hunger_days), static_cast<long long>(bad_off.hunger_days), worse,
+            static_cast<long long>(bad_on.hunger_deaths), static_cast<long long>(bad_off.hunger_deaths), deaths_worse,
+            static_cast<long long>(food_done), static_cast<long long>(food_sourced), food_closed));
+    {
+        const std::int64_t n = on.food_trades + bad_on.food_trades;
+        const std::int64_t before = on.hunger_before + bad_on.hunger_before;
+        const std::int64_t after = on.hunger_after + bad_on.hunger_after;
+        std::printf("        las casas que cambiaron por comida (%lld tratos): %.1f días de hambre en los 28 antes y %.1f en los 28 después\n",
+                    static_cast<long long>(n), n > 0 ? static_cast<double>(before) / static_cast<double>(n) : 0.0,
+                    n > 0 ? static_cast<double>(after) / static_cast<double>(n) : 0.0);
+    }
     // E-M24
     const auto share = [](std::int64_t a, std::int64_t b) { return b > 0 ? 100.0 * static_cast<double>(a) / static_cast<double>(b) : 0.0; };
     const double moved_normal = share(on.moved[0], on.eaten[0]);
@@ -297,8 +336,8 @@ int run_e3(std::int64_t seeds, std::int64_t years, std::int64_t bad_seeds, std::
     // E-M7
     const double normal_rate = per_year(on.trades[0], on.castro_days[0]);
     const double bad_rate = per_year(bad_on.trades[2], bad_on.castro_days[2]);
-    judge(normal_rate >= 3.0 && normal_rate <= 20.0 && bad_rate >= 1.3 * normal_rate, "E-M7",
-          f("tratos al año: %.2f en años normales (3–20), %.2f en años malos (≥ 1,3 × los normales = %.1f)", normal_rate, bad_rate,
+    judge(normal_rate >= 2.5 && normal_rate <= 20.0 && bad_rate >= 1.3 * normal_rate, "E-M7",
+          f("tratos al año: %.2f en años normales (2,5–20, P1337), %.2f en años malos (≥ 1,3 × los normales = %.1f)", normal_rate, bad_rate,
             1.3 * normal_rate));
     std::printf("        por falta (corta): hambre %lld, comida %lld, simiente %lld, ganado %lld; por lazo: sin lazo %lld, grado 2 %lld\n",
                 static_cast<long long>(on.by_lack[1]), static_cast<long long>(on.by_lack[2]), static_cast<long long>(on.by_lack[3]),
@@ -319,17 +358,20 @@ int run_e3(std::int64_t seeds, std::int64_t years, std::int64_t bad_seeds, std::
                 static_cast<long long>(on.refused[trade_reason::kNoSpare]), static_cast<long long>(on.refused[trade_reason::kNotInterested]),
                 static_cast<long long>(on.refused[trade_reason::kTradedWeek]), static_cast<long long>(on.refused[trade_reason::kNotWorth]),
                 static_cast<long long>(on.nothing_to_give));
-    // E-M25
+    // E-M25 (P1335): no loss of aprecio, no house out of the red left under its floor, and
+    // without any head only with hunger; the herd given by houses out of the red, reported.
     const std::int64_t no_heads = on.no_heads + bad_on.no_heads;
     const std::int64_t no_heads_hungry = on.no_heads_hungry + bad_on.no_heads_hungry;
     const std::int64_t house_years = on.house_years + bad_on.house_years;
-    judge(on.losing + bad_on.losing == 0 && on.herd_ruined + bad_on.herd_ruined == 0 &&
-              share(no_heads, house_years) <= 2.0 && no_heads == no_heads_hungry,
+    judge(on.losing + bad_on.losing == 0 && on.ruin + bad_on.ruin == 0 && share(no_heads, house_years) <= 2.0 &&
+              no_heads == no_heads_hungry,
           "E-M25",
-          f("tratos en que una casa pierde aprecio: %lld (0); casas fuera del rojo que dan más del 25 %% de su ganado en un año: %lld (0); sin ninguna cabeza por trueque: %lld de %lld años-casa (%.2f %%, ≤ 2), con hambre %lld",
-            static_cast<long long>(on.losing + bad_on.losing), static_cast<long long>(on.herd_ruined + bad_on.herd_ruined),
+          f("tratos en que una casa pierde aprecio: %lld (0); casas fuera del rojo que quedan bajo su suelo: %lld (0); sin ninguna cabeza por trueque: %lld de %lld años-casa (%.2f %%, ≤ 2), con hambre %lld",
+            static_cast<long long>(on.losing + bad_on.losing), static_cast<long long>(on.ruin + bad_on.ruin),
             static_cast<long long>(no_heads), static_cast<long long>(house_years), share(no_heads, house_years),
             static_cast<long long>(no_heads_hungry)));
+    std::printf("        casas-año fuera del rojo que dan más del 25 %% de su ganado: %lld (se informa, P1335)\n",
+                static_cast<long long>(on.herd_ruined + bad_on.herd_ruined));
     // E-M7b
     const double rich_on = 100.0 * mean(on.rich_share);
     const double rich_off = 100.0 * mean(off.rich_share);
@@ -343,12 +385,16 @@ int run_e3(std::int64_t seeds, std::int64_t years, std::int64_t bad_seeds, std::
     judge(rich_on <= rich_off + 5.0 && s_ratio >= 70.0 && s_ratio <= 130.0, "E-M7b",
           f("1-III: la casa más rica tiene el %.1f %% del ganado con E3 y el %.1f %% sin (≤ +5); P90/P10 de las semanas de comida %.2f con y %.2f sin (%.0f %%, 70–130)",
             rich_on, rich_off, s_on, s_off, s_ratio));
-    // E-M19b
-    const double seed_less = off.sown_less > 0 ? 100.0 * static_cast<double>(off.sown_less - on.sown_less) / static_cast<double>(off.sown_less) : 0.0;
-    judge(off.sown_less == 0 || seed_less >= 30.0, "E-M19b",
-          f("siembran menos por falta de simiente (años normales): %lld con E3, %lld sin (%.0f %% menos, ≥ 30); superficie salvada %.1f ha",
-            static_cast<long long>(on.sown_less), static_cast<long long>(off.sown_less), seed_less,
-            static_cast<double>(off.sown_less_m2 - on.sown_less_m2) / 10000.0));
+    // E-M19b (P1334): it does not worsen, and with «de dónde» >= 40 % of the asks for seed end in a trade.
+    const double seed_worse = off.sown_less > 0 ? 100.0 * static_cast<double>(on.sown_less - off.sown_less) / static_cast<double>(off.sown_less) : 0.0;
+    const std::int64_t seed_sourced = on.sourced[3] + bad_on.sourced[3];
+    const std::int64_t seed_done = on.done[3] + bad_on.done[3];
+    const double seed_closed = seed_sourced > 0 ? 100.0 * static_cast<double>(seed_done) / static_cast<double>(seed_sourced) : 100.0;
+    judge(seed_worse <= 2.0 && seed_closed >= 40.0, "E-M19b",
+          f("siembran menos por falta de simiente (años normales): %lld con E3, %lld sin (%+.0f %%, ≤ +2; superficie salvada %.1f ha); con de dónde, %lld de %lld faltas de simiente acaban en trato (%.0f %%, ≥ 40)",
+            static_cast<long long>(on.sown_less), static_cast<long long>(off.sown_less), seed_worse,
+            static_cast<double>(off.sown_less_m2 - on.sown_less_m2) / 10000.0, static_cast<long long>(seed_done),
+            static_cast<long long>(seed_sourced), seed_closed));
     // E-M29
     judge(off.hash_fails == 0, "E-M29",
           f("sin E3, la misma huella que con las opciones de antes: %lld de %lld semillas distintas (2 años cada una)",

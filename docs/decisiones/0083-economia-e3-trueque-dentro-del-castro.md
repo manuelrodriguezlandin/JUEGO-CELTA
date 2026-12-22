@@ -51,3 +51,23 @@ La prueba nueva de partidas corruptas con trueque encontró un fallo de antes: u
 ## Pruebas
 
 `test_trade.cpp` (reglas exactas y sin vuelta, empaquetado de sucesos, determinismo, suelos, guardar → cargar → seguir con el trueque, sin trueque nada cambia y una partida sin trueque carga sin él) y un caso en `test_robustness.cpp`. `texto_robo` corre con `--sin-trueque`: los conflictos sortean con el índice del registro, y los sucesos del trueque cambiaban el robo del guion.
+
+## E3a-2 · Lo que decidió Roi (P1331–P1337, `economia.md` §17.16) y la nota de Iria
+
+- **P1333:** la simiente pasa por delante de la comida en rojo (nunca por delante del hambre): orden hambre, simiente, comida, ganado. Con la comida en rojo, la simiente se paga con cabezas, con los suelos y el orden de la comida; el grano que llega es del cultivo que falta (capa de simiente × `factor_simiente`).
+- **P1332:** las palancas se quedan (`trueque_semanas` 3, `trueque_suelo_ganado` 0,5, `trueque_casas` 2). **P1335:** sin tope de ganado dado. **P1336:** exigencia mínima de 1 y carácter binario aceptados.
+- **Medidas nuevas** (`FoodSystem::TradeStats::sourced`, `TradeDone::ruin`): «hay de dónde» = la casa tiene algo que dar por encima de sus suelos y alguna casa con la que puede tratar tiene lo que le falta por encima del suyo. La ruina (P1335) = una casa fuera del rojo que queda bajo su suelo tras el trato.
+- **Iria:** la nota de `anios_leche_valor` dice ahora «No hay equivalencias documentadas para el Noroeste prerromano [SIN DOCUMENTAR]; la tasa es equilibrio, no reconstrucción».
+
+| N.º | Resultado (release, 100 × 10 y 200 × 4 de años malos) | Veredicto |
+|---|---|---|
+| E-M23 a) | hambre +0,8 % (≤ +2), muertes por hambre +2,8 % (146 frente a 142; ≤ +10) | cumple |
+| E-M23 b) | con de dónde, 5 350 de 36 011 faltas de comida acaban en trato: 15 % (≥ 40) | **no cumple** |
+| E-M23 c) | las casas que cambiaron por comida: 6,2 días de hambre en los 28 antes y 5,7 en los 28 después (5 322 tratos) | se informa |
+| E-M19b | siembran menos 293 con y 309 sin (−5 %, ≤ +2); con de dónde, 12 de 81 faltas de simiente: 15 % (≥ 40) | **no cumple** b) |
+| E-M7 | 2,95 tratos al año en años normales (2,5–20), 5,0 en años malos | cumple |
+| E-M25 | 0 pérdidas de aprecio, 0 ruinas, 0 casas sin cabezas; 125 casas-año fuera del rojo dan más del 25 % de su ganado (se informa) | cumple |
+| E-M24, E-M7b, E-M29 | sin cambios | cumplen |
+| E-M9 | 28,4 ns por persona-día (≤ 30) | cumple, justo |
+
+**Por qué b) no llega al 40 %:** casi todas las faltas «con de dónde» acaban en «no le interesa» (Xmín > Xmáx): la casa en rojo pide por su oveja más de lo que la otra está dispuesta a dar (≈ 15 000 en la corta), aunque a la otra le sobre algo por encima del margen. La definición de «hay de dónde» es amplia (basta 1 kcal por encima del margen): pasado a Roi.

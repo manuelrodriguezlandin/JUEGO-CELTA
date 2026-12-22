@@ -990,6 +990,8 @@ public:
         bool asker_hungry = false;
         // The asker had no head of that species left after it (E-M25).
         bool asker_no_heads = false;
+        // P1335: a house out of the red left under its floor by the trade (0 by construction).
+        bool ruin = false;
     };
     std::span<const TradeDone> trades(std::int64_t day) const noexcept {
         return day == trades_day_ ? std::span<const TradeDone>(trades_) : std::span<const TradeDone>();
@@ -999,6 +1001,9 @@ public:
     struct TradeStats {
         std::array<std::int64_t, 5> asks{};
         std::array<std::int64_t, 5> done{};
+        // P1331: asks where the asker had something to give and some house it
+        // may trade with had what it lacks above its floor («hay de dónde»).
+        std::array<std::int64_t, 5> sourced{};
         std::array<std::int64_t, 10> refused{};
         std::int64_t nothing_to_give = 0;
         std::int64_t seed_short = 0;      // house-weeks with the seed of a crop in red (E-M19b diagnosis)
