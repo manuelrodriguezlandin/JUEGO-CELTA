@@ -96,7 +96,7 @@ Todo en `data/despensa.json`, con `certeza: "equilibrio"`; nada tiene fuente ant
 ### 2.6 Avisos (P1370, segunda parte)
 
 - **Se quedan los de hoy** (cruzar J hacia abajo: «no llega a la siega»; simiente; castro), con su texto y sus reglas (P913, P1018, P1021, P1295; E-M13).
-- **Uno nuevo, al entrar en escasez de comida:** «A la casa de {casa} se le acaba la comida en unas semanas.» (rumor: «Se dice que a la casa de {casa} …»; Una vida: «En casa se acaba la comida en unas semanas.») **[→ IRIA]**. No sale si esa casa ya tuvo un aviso de comida en los últimos 14 días; cuenta en E-M13.
+- **Uno nuevo, al entrar en escasez de comida:** «A la casa de {casa} se le acaba la comida en unas semanas.» (rumor: «Se dice que a la casa de {casa} …»; Una vida: «En casa la comida no dura ni una luna.», porque la voz de la gente no dice «semana», guía de habla) **[Iria, 22-12]**. No sale si esa casa ya tuvo un aviso de comida en los últimos 14 días; cuenta en E-M13.
 - **«Sobra» no avisa** (es una oportunidad, no un peligro: se ve en el panel). Ningún aviso corta el tiempo.
 
 ### 2.7 «Sobra» y el trueque (P1371)

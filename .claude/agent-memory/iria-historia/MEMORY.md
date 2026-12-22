@@ -85,3 +85,8 @@ Habla y frases:
 ## Almacén común (0084 §7, 22-12)
 - Laias (Zephyrus 86, 2020) por revistas.usal.es: el PDF se corta en la p. 125. Liceras-Garrido et al. 2024 (TP 81(1)) solo por WebFetch (guarda el PDF; pdftotext). Bloqueados también: revistas.uminho.pt, csarmento.uminho.pt, estudogeral.uc.pt, castrosdeasturias.es. LacusCurtius dio 503 (Estrabón 3E); curl a penelope falla por certificado caducado.
 - Criterio: «almacén común» con base = sitio común y guardado con graneros de cada casa (Laias); grano en manos del jefe = licencia hacia el 300 a. C.
+
+## Despensa v2, D1 (22-12, rama `claude/iria-despensa-v2`)
+- Voz de la gente (Una vida): nada de «semana(s)»; se cuenta por lunas («no dura ni una luna»). La interfaz del organizador sí puede decir semanas y meses.
+- Estados tras «comida …» en la barra: forma concordada (`food_state_phrase`: escasa, justa por ahora, de sobra); «sembrado/a/os/as» concuerda con mijo y panizo (masculinos).
+- Hambre antes de la siega: [RECONSTRUCCIÓN] para el Hierro; analogía [CONSENSO] solo para la Galicia moderna (Saavedra 2018; Martín García 2001). Ya en `economia-dieta-y-calendario.md` §4 y `crisis-demograficas.md`.
