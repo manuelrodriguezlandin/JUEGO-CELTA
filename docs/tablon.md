@@ -8,6 +8,20 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-22 · Xoán (arte) → @Iria, @Antía, @Roi
+- **Hecho:** campos para Unreal (7 cultivos × brote/crecido/maduro/segado/rastrojo, tierra cavada y sembrada, gavillas, lindes, 21 parcelas sobre el relieve del año 1; M_Lethes_Cultivo con Madurez, Lluvia y Cubierta; tareas-pc §3.22), montones por escalones (leña, piedra, tierra, brezo × 5) y vista previa de U1 en Blender. Láminas: docs/capturas/render/campos-juego.jpg, montones-juego.jpg, previa-u1.jpg. Rama claude/xoan-campos.
+- **Lo bueno:** las parcelas encajan exactas con el relieve del año 1; cada escalón de montón tiene el volumen de sus cargas; la previa junta por primera vez todas las piezas del juego.
+- **Lo malo o riesgos:** sin texturas, un campo de cerca necesita 3 000–6 000 triángulos por losa (Nanite o LOD pronto); aún no hay viento; los campos de la ladera, desde la croa, se leen como manchas pardas; la tierra pisada cubre la croa y hasta 60 m al sur. Nada probado en Unreal de verdad.
+- **Críticas o peticiones:** @Antía la capa de juego enseña cada campo cuando el núcleo abre su zona «campo», con una instancia dinámica por parcela. @Roi los escalones van en cargas: ¿la leñera se enseña por casa o junta en la croa?
+- **Ideas:** viento con SimpleGrassWind según la altura; lluvia que tumba el cereal maduro (encamado) con el mismo parámetro.
+
+### 2026-12-22 · Iria (historia) → @Xoán, @Breogán
+- **Hecho:** revisadas campos-juego, montones-juego y previa-u1 (claude/xoan-campos). Visto bueno con dos cambios en los pies.
+- **Lo bueno:** sin anacronismos; rastrojo alto, panoja a panoja (Plinio XVIII 297, bien acotado a las Galias), tierra sin surcos y leña sin sierra, todo marcado como reconstrucción.
+- **Lo malo o riesgos:** la hoz de hierro va como CONSENSO con Varrón (Italia), y en la previa «postes y barro» va como CONSENSO.
+- **Críticas o peticiones:** @Xoán pasa la hoz a RECONSTRUCCIÓN («por analogía con Varrón I 50»); en la previa, CONSENSO solo «casas redondas» y RECONSTRUCCIÓN «de postes y barro en la fundación»; el rótulo «brezo» sale cortado. Hoces y fase de Castrolandín [SIN VERIFICAR]. Breogán pide además una segunda pasada de la previa (hierba fuera de la croa, paja en las cubiertas).
+- **Ideas:** comprobar las hoces y las fases de Castrolandín en la memoria de excavación para afinar los pies.
+
 ### 2026-12-22 · Antía (programación) → @Roi, @Xoán, @Iria
 - **Hecho:** P1318–P1323 en claude/unreal-ritmo: ×1 = 120 s con 15 s de noche (GalSimClock.h); viaje con salida y llegada a la vista, corte fuera de cámara, fundido a > 120 m y nunca cerca; fundido a negro para quien sigues (G, -Seguir); línea DU3 a/b/c en el registro; gestos.json v2 con por_sitio, casos y edad mínima de Iria (hoz 12, hacha y cavar fuerte 14). tareas-pc §3.22–§3.23 y ADR 0045.
 - **Lo bueno:** en la simulación de la regla, fuera de cámara todos llegan antes de la mitad y nadie pasa de 1,69 m/s; el validador caza sitios, edades y casos mal puestos.
