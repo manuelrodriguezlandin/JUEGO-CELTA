@@ -553,7 +553,7 @@ void TextGame::show_slot(std::ostream& out) {
             ++others;
             continue;
         }
-        with += (shown == 0 ? "" : ", ") + plain_name(id) + " [" + std::to_string(id) + "] (" +
+        with += (shown == 0 ? "" : ", ") + name_of(id) + " (" +
                 slot_activity_name(id, slot_, theirs->activity) + ")";
         ++shown;
     }
@@ -818,7 +818,7 @@ void TextGame::show_night(std::ostream& out) {
             case event_kind::kBirth: {
                 // With the number and the mother (QA 3 of Uxía, 3): «Nace Reburra [131], de Fulana [40].»
                 std::string baby = told_name(e.subject);
-                if (baby.find('[') == std::string::npos) baby += " [" + std::to_string(e.subject) + "]";
+                if (options_.details && baby.find('[') == std::string::npos) baby += " [" + std::to_string(e.subject) + "]";
                 const PersonId mother = copy.people().all()[e.subject - 1].mother;
                 line = "Nace " + baby + (mother != kNobody && mother <= world_.people().size() ? ", de " + name_of(mother) : "") + ".";
                 break;
@@ -1125,7 +1125,7 @@ bool TextGame::execute_person(std::string_view command_view, std::span<const std
                "  dias <N>               vives N días siguiendo a tu casa, una línea por día\n"
                "  perseguir · encuentro  solo si encabezas la partida de un robo: salir ya, juntar gente o dejarlo,\n"
                "                         y qué haréis si los alcanzáis (P1100)\n"
-               "  guardar · cargar · huella · fin\n";
+            << (options_.details ? "  guardar · cargar · huella · fin\n" : "  guardar · cargar · fin\n");  // QA 0082 (6)
         return true;
     }
     if (command == "ayuda" || command == "?") {
@@ -1141,7 +1141,8 @@ bool TextGame::execute_person(std::string_view command_view, std::span<const std
                "  casa · yo              lo que sabes de tu casa y de ti\n"
                "  dias <N>               vives N días siguiendo la agenda, una línea por día\n"
                "  soltar                 vuelves al organizador (lo decidido para mañana queda dicho)\n"
-               "  guardar · cargar · huella · fin   como en el organizador\n";
+            << (options_.details ? "  guardar · cargar · huella · fin   como en el organizador\n"
+                                 : "  guardar · cargar · fin   como en el organizador\n");
         return true;
     }
     if (command == "seguir" && vida()) {

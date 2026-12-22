@@ -1293,8 +1293,9 @@ TEST_CASE("QA 1 of the mountain: the windy eve and the fire's cuts in Iria's wor
     const auto run = [&](const char* factor) {
         const std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
         REQUIRE_MESSAGE(game != nullptr, error);
-        // The theft of the night of 3 November stops «dia 315» (W15, ADR 0063 §16.2.4): on to 29 January.
-        return play(*game, {"dia 315", "seguir", "dia 40", "quemar monte", "seguir", "monte", factor, "quemar monte mañana", "seguir",
+        // «dia» stops on each assembly's eve (QA 0082, 7) and the theft of the night of 3 November stops
+        // the third (W15, ADR 0063 §16.2.4): on to 29 January.
+        return play(*game, {"dia 315", "dia 223", "dia 130", "seguir", "dia 40", "quemar monte", "seguir", "monte", factor, "quemar monte mañana", "seguir",
                             "cuentas"});
     };
     // Seed 30: the order waits for a good day; the windy eve cuts and says what happens if nothing is done.

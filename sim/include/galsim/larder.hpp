@@ -147,6 +147,9 @@ struct Seen {
 namespace larder_rules {
 // `value` to `digits` significant digits, halves up (value >= 0).
 std::int64_t round_digits(std::int64_t value, std::int32_t digits) noexcept;
+// QA 0082 (9): the loads of the pile as every screen says them (zonas, despensa, lo común):
+// two significant digits, never 3 loads in one and 0 in another.
+inline std::int64_t pile_loads(Fixed stone) noexcept { return stone > Fixed::zero() ? round_digits(stone.floor_int(), 2) : 0; }
 // One significant digit, down and up.
 std::int64_t floor_one_digit(std::int64_t value) noexcept;
 std::int64_t ceil_one_digit(std::int64_t value) noexcept;

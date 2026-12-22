@@ -732,9 +732,21 @@ TextGame::TextGame(const GameOptions& options, FoundingSetup&& setup)
       attempts_(setup.attempts),
       reported_until_(setup.start_day - 1) {}
 
+// QA 0082 (6): the number only with --pruebas or when someone else alive in the same castro
+// has the same name (then the commands need it: «encargo 18 ...»; a name alone picks the one
+// of Castrolandín). The same rule as unique_name and said_name (P978).
 std::string TextGame::name_of(PersonId id) const {
     const PersonalName* name = naming_ != nullptr ? naming_->name_of(id) : nullptr;
-    return (name != nullptr ? name->name : std::string("Sin nombre")) + " [" + std::to_string(id) + "]";
+    if (name == nullptr) return "Sin nombre [" + std::to_string(id) + "]";
+    const std::span<const Person> all = world_.people().all();
+    bool twin = options_.details || id > all.size();
+    for (const PersonId other : world_.people().living()) {
+        if (twin) break;
+        if (other == id || all[other - 1].home != all[id - 1].home) continue;
+        const PersonalName* theirs = naming_->name_of(other);
+        twin = theirs != nullptr && theirs->name == name->name;
+    }
+    return twin ? name->name + " [" + std::to_string(id) + "]" : name->name;
 }
 
 std::string TextGame::herd_kin(PersonId dead, PersonId heir) const {
@@ -782,7 +794,7 @@ std::string TextGame::when_words() const {
 
 void TextGame::intro(std::ostream& out) {
     if (!loaded_from_.empty()) {
-        out << "CASTROLANDÍN · prototipo en texto v0 (modos de juego, M1)\n"
+        out << "CASTROLANDÍN\n"
             << "Partida cargada de " << loaded_from_ << " (semilla " << options_.seed << "): " << when_words() << ".\n"
             << "Escribe «ayuda» para ver qué puedes hacer.\n";
         // With someone led, straight to the slot being lived: the organiser's
@@ -804,14 +816,19 @@ void TextGame::intro(std::ostream& out) {
         founders += home == castro_;
         staying += home == mother_;
     }
-    out << "CASTROLANDÍN · prototipo en texto v0 (modos de juego, M1)\n"
+    // QA 0082 (6): no version nor milestone in the title; the tries of the history and the
+    // castros' numbers only with --pruebas.
+    out << "CASTROLANDÍN\n"
         << "Semilla " << options_.seed << ". Tras " << options_.founding.history_years << " años de historia de "
-        << settlement_name(mother_) << " (" << attempts_ << (attempts_ == 1 ? " intento" : " intentos")
-        << " hasta que cuadraron los tamaños), " << founders << " personas suben al cerro a fundar "
-        << settlement_name(castro_) << "; en " << settlement_name(mother_) << " quedan " << staying << ".\n"
-        << "Castros: " << settlement_name(mother_) << " es el número " << mother_ << " y " << settlement_name(castro_)
-        << " el " << castro_ << ".\n"
-        << "Escribe «ayuda» para ver qué puedes hacer.\n";
+        << settlement_name(mother_);
+    if (options_.details) out << " (" << attempts_ << (attempts_ == 1 ? " intento" : " intentos") << " hasta que cuadraron los tamaños)";
+    out << ", " << founders << " personas suben al cerro a fundar " << settlement_name(castro_) << "; en "
+        << settlement_name(mother_) << " quedan " << staying << ".\n";
+    if (options_.details) {
+        out << "Castros: " << settlement_name(mother_) << " es el número " << mother_ << " y " << settlement_name(castro_) << " el "
+            << castro_ << ".\n";
+    }
+    out << "Escribe «ayuda» para ver qué puedes hacer.\n";
     if (vida()) {
         // Una vida: no organiser's report; first, who you are (§3, P476).
         out << "Juegas «Una vida»: eres una persona de " << settlement_name(castro_)
@@ -1493,7 +1510,7 @@ void TextGame::report(std::ostream& final_out) {
             }
             parts.news.push_back(NewsLine{line_day[i], lines[i], shown, keep_line[i] != 0});
         }
-        if (hidden > 0) out << "  … y " << hidden << " más.\n";
+        if (hidden > 0) out << "  … y " << hidden << " más («novedades» las da todas).\n";  // QA 0082 (7)
     }
     mark(ReportPart::kNews);
     // The eve of an assembly: the houses, the norms and the menu (§2.2, P96).
@@ -1614,8 +1631,11 @@ void TextGame::show_houses(std::ostream& out) const {
         if (built) out << sleeps_text(h.house) << " · " << house_state_text(h.house);
         out << "\n";
     }
-    out << (built ? "  (El ánimo de cada casa llegará con su sistema; la comida, en el parte.)\n"
-                  : "  (La cabaña y el ánimo de cada casa llegarán con sus sistemas; la comida, en el parte.)\n");
+    // QA 0082 (6): no «llegará con su sistema» to the player; with --pruebas, as before.
+    if (options_.details) {
+        out << (built ? "  (El ánimo de cada casa llegará con su sistema; la comida, en el parte.)\n"
+                      : "  (La cabaña y el ánimo de cada casa llegarán con sus sistemas; la comida, en el parte.)\n");
+    }
 }
 
 bool TextGame::applied(std::uint32_t kind) const {
@@ -2078,7 +2098,9 @@ void TextGame::propose(std::span<const std::string_view> words, bool send, std::
         }
         record_order(request);
         (void)write_record(out);
-        out << "Propuesta " << order << " para la asamblea de " << season_word(season) << " (" << when << "): «"
+        out << "Propuesta ";
+        if (options_.details) out << order << " ";  // QA 0082 (6): its number only with --pruebas
+        out << "para la asamblea de " << season_word(season) << " (" << when << "): «"
             << proposal->name << "», " << option->text << (insist ? ", insistiendo" : "") << ".\n  Resultado probable: ";
     }
     out << outlook(probe.decision) << ".";
@@ -2120,6 +2142,12 @@ std::vector<PersonId> TextGame::find_people(std::string_view who) const {
     for (const PersonId id : world_.people().living()) {
         const PersonalName* name = naming_ != nullptr ? naming_->name_of(id) : nullptr;
         if (name != nullptr && lower_ascii(name->name) == wanted) people.push_back(id);
+    }
+    // QA 0082 (17): a name of Castrolandín and of Alto do Castro is the one of Castrolandín.
+    const std::span<const Person> all = world_.people().all();
+    const auto ours = [&](PersonId id) { return all[id - 1].home == castro_; };
+    if (people.size() > 1 && std::any_of(people.begin(), people.end(), ours)) {
+        std::erase_if(people, [&](PersonId id) { return !ours(id); });
     }
     return people;
 }
@@ -2244,8 +2272,9 @@ void TextGame::show_skill_sheet(PersonId id, std::ostream& out) const {
         if (!data.skills[k].practised) {
             how = "sin práctica en esta versión";
         } else if (data.skills[k].forgets && last >= 0 && today - last > data.curve.grace_days) {
+            const std::int64_t years = (today - last) / kDaysPerYear;  // QA 0082 (14): «hace 1 años»
             how = std::string("oxidándose (no lo ") + (you ? "practicas" : "practica") + " desde hace " +
-                  std::to_string((today - last) / kDaysPerYear) + " años)";
+                  (years <= 0 ? std::string("meses") : years == 1 ? std::string("un año") : std::to_string(years) + " años") + ")";
         } else if (level < skill_code::kMaxLevel &&
                    skills_->hours(id, k) * Fixed::from_int(2) >= skills_->hours_to_next(id, k)) {
             how = you ? "te falta poco para subir" : "le falta poco para subir";
@@ -2646,16 +2675,30 @@ void TextGame::show_works(std::ostream& out) const {
     }
     if (shown == 0) out << "  Ninguna obra abierta.\n";
     // Who works today, and where.
+    // QA 0082 (9): the places count half-days (a person can be in the wood in the morning and
+    // in the castro in the afternoon), so the line says so and the parts add up to the total.
     std::vector<PersonId> people;
+    std::vector<std::pair<PersonId, std::uint8_t>> halves;
     std::map<std::string, std::size_t> places;
     if (construction_->worked_day() == world_.days_elapsed()) {
         for (const ConstructionSystem::Assignment& a : construction_->today()) {
             if (std::find(people.begin(), people.end(), a.person) == people.end()) people.push_back(a.person);
+            const std::pair<PersonId, std::uint8_t> half{a.person, a.slot};
+            if (std::find(halves.begin(), halves.end(), half) != halves.end()) continue;
+            halves.push_back(half);
             if (agenda_ != nullptr && a.place < agenda_->data().places.size()) ++places[agenda_->data().places[a.place].name];
         }
     }
     out << "  Hoy en obra: " << people.size() << (people.size() == 1 ? " persona" : " personas");
-    for (const auto& [place, n] : places) out << " · " << lower_first(place) << " " << n;
+    if (!halves.empty()) {
+        out << ", " << halves.size() << (halves.size() == 1 ? " media jornada" : " medias jornadas") << " (";
+        bool first = true;
+        for (const auto& [place, n] : places) {
+            out << (first ? "" : " · ") << lower_first(place) << " " << n;
+            first = false;
+        }
+        out << ")";
+    }
     out << ".\n";
 }
 
@@ -2730,8 +2773,10 @@ void TextGame::send_build(OrderRequest request, std::ostream& out, const std::st
         return;
     }
     record_order(request);
-    out << "Orden " << id << " enviada: «" << (label.empty() ? order_kind_name(request.kind) : label)
-        << "»; se resuelve mañana, antes del trabajo.\n";
+    // QA 0082 (6): the order's number only with --pruebas.
+    if (options_.details) out << "Orden " << id << " enviada: «";
+    else out << "Hecho: «";
+    out << (label.empty() ? order_kind_name(request.kind) : label) << "»; se resuelve mañana, antes del trabajo.\n";
     (void)write_record(out);
 }
 
@@ -2845,13 +2890,14 @@ void TextGame::show_catalog(std::ostream& out) const {
     }
 }
 
-void TextGame::show_orders(std::ostream& out) const {
+void TextGame::show_orders(std::ostream& shown) const {
     const auto mine = [this](const Order& o) { return life_ == nullptr || !life_->by_community(o.id); };  // P594
     const std::span<const Order> orders = world_.orders().all();
     if (std::none_of(orders.begin(), orders.end(), mine)) {
-        out << "No has dado ninguna orden.\n";
+        shown << "No has dado ninguna orden.\n";
         return;
     }
+    std::ostringstream out;  // one line per order, «  <n.º>. …»
     for (const Order& o : orders) {
         if (!mine(o)) continue;
         if (o.kind >= order_kind::kStance && o.kind <= order_kind::kEncounter) {
@@ -2905,7 +2951,34 @@ void TextGame::show_orders(std::ostream& out) const {
             case OrderStatus::kCancelled: out << "anulada.\n"; break;
         }
     }
-    show_norms(out);
+    // QA 0082 (6, 9): without --pruebas, no numbers, and the same order given many times at once
+    // («zona sugerir») in one line.
+    std::istringstream lines(out.str());
+    std::string line, last;
+    std::size_t times = 0;
+    const auto flush = [&]() {
+        if (times == 0) return;
+        if (times > 1 && last.size() > 1 && last.back() == '.') last += " (" + std::to_string(times) + " veces)";
+        shown << last << "\n";
+    };
+    while (std::getline(lines, line)) {
+        if (!options_.details) {
+            const std::size_t dot = line.find(". ");
+            if (line.rfind("  ", 0) == 0 && dot != std::string::npos && dot > 2 &&
+                line.find_first_not_of("0123456789", 2) == dot) {
+                line = "  " + line.substr(dot + 2);
+            }
+        }
+        if (!options_.details && times > 0 && line == last) {
+            ++times;
+            continue;
+        }
+        flush();
+        last = line;
+        times = 1;
+    }
+    flush();
+    show_norms(shown);
 }
 
 void TextGame::submit(std::span<const std::string_view> words, std::ostream& out) {
@@ -3032,6 +3105,7 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
                "                 y la noche de un robo\n"
                "  semana [N]     avanza N semanas (igual)\n"
                "  parte          repite el parte de hoy, con la tabla entera de lo que se hace\n"
+               "  novedades      todas las novedades del último parte, también las que no cupieron\n"
                "  hoy            lo que se hace hoy en Castrolandín, franja a franja\n"
                "  asamblea       el menú de la próxima asamblea y las casas que votan\n"
                "  sondear <propuesta> <letra> [insistir]    qué piensa cada casa y qué saldría, sin cambiar nada\n"
@@ -3073,15 +3147,17 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
             << "  oficios [quién]   quién destaca en cada oficio y quién aprende; con un nombre o número, su ficha\n"
                "  llevar <quién> vive el día de mañana como esa persona, franja a franja (modo persona; «soltar» vuelve)\n"
                "  mis-ordenes    tus propuestas y órdenes, qué fue de ellas y las normas aprobadas\n"
-               "  ordenes        las órdenes en cifras (para pruebas) y qué significa cada número\n"
-               "  orden <tipo> [p0 p1 p2 p3] [sujeto=N] [en=N]   da una orden en cifras (para pruebas)\n"
-               "  huella         la huella del estado (para comprobar que una repetición sale igual)\n"
+            // QA 0082 (6): the commands for tests only with --pruebas (they still work without it).
+            << (options_.details ? "  ordenes        las órdenes en cifras (para pruebas) y qué significa cada número\n"
+                                   "  orden <tipo> [p0 p1 p2 p3] [sujeto=N] [en=N]   da una orden en cifras (para pruebas)\n"
+                                   "  huella         la huella del estado (para comprobar que una repetición sale igual)\n"
+                                 : "")
             << (options_.details && conflicts_ != nullptr && conflicts_->enabled()
                     ? "  cuentas        (pruebas) los roces abiertos con sus pesos, el recelo entre casas y las casas apartadas\n"
                     : "")
             << "  guardar [nombre]   guarda la partida en nombre.partida (sin nombre, castrolandin.partida)\n"
                "  cargar [nombre]    carga una partida guardada y sigue desde ella\n"
-               "  fin            termina la partida\n"
+               "  fin (o salir)  termina la partida\n"
                "Las líneas que empiezan por # no se leen.\n";
         return true;
     }
@@ -3095,7 +3171,10 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
         // Nothing skips an assembly by accident: stop on its eve (P94).
         std::int64_t days = *n * per;
         const std::int64_t today = world_.days_elapsed();
-        const std::int64_t assembly = assembly_ != nullptr ? assembly_->next_assembly_day(world_, today) : -1;
+        std::int64_t assembly = assembly_ != nullptr ? assembly_->next_assembly_day(world_, today) : -1;
+        // QA 0082 (7): on the eve itself, the next stop is the eve of the assembly after it (as
+        // «seguir», next_stop); before, «semana 100» from an eve skipped every assembly.
+        if (assembly == today + 1) assembly = assembly_->next_assembly_day(world_, assembly);
         if (assembly > today + 1 && today + days > assembly - 1) {
             days = assembly - 1 - today;
             const Season season = season_of(date_from_days(world_.config().start_year, assembly).day_of_year);
@@ -3120,7 +3199,7 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
         const std::int64_t next = assembly_->next_assembly_day(world_, world_.days_elapsed());
         if (next != world_.days_elapsed() + 1) {
             out << "La próxima asamblea es el " << format_date_es(date_from_days(world_.config().start_year, next))
-                << ". Puedes llevarle propuestas desde ya; «seguir» te lleva a su víspera.\n";
+                << " Puedes llevarle propuestas desde ya; «seguir» te lleva a su víspera.\n";  // the date ends in «a. C.»
             return true;
         }
         show_houses(out);
@@ -3140,6 +3219,15 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
         today_shown_.clear();  // the whole table again
         reported_until_ = std::min(reported_until_, world_.days_elapsed() - 1);
         report(out);
+        return true;
+    }
+    if (command == "novedades") {  // QA 0082 (7): every line of the last parte, also those cut
+        if (last_report_.news.empty()) {
+            out << "El último parte no trajo novedades.\n";
+        } else {
+            out << "Novedades del último parte (" << last_report_.news.size() << "):\n";
+            for (const NewsLine& n : last_report_.news) out << "  - " << n.text << "\n";
+        }
         return true;
     }
     if (command == "agenda") {

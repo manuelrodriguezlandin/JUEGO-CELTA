@@ -437,8 +437,8 @@ std::string TextGame::larder_commons_line(const LarderCastro& c) const {
     } else {
         out += "Leñera: —";
     }
-    const std::int64_t loads = c.stone.floor_int() / 10 * 10;
-    out += "   Montón: " + std::to_string(loads) + " cargas";
+    const std::int64_t loads = larder_rules::pile_loads(c.stone);
+    out += "   Montón: " + std::to_string(loads) + (loads == 1 ? " carga" : " cargas");
     out += c.stone_colour == kNoColour ? std::string(" (ninguna obra pide piedra)") : "  " + colour_word(c.stone_colour);
     if (c.reserve > 0 && c.need_day > 0) {
         out += "   Reserva apartada: " + std::to_string(c.reserve / c.need_day) + " días";
@@ -453,7 +453,8 @@ void TextGame::larder_commons(std::ostream& out) const {
         out << " Leñera: para " << (c.wood_days == 1 ? std::string("un día") : std::to_string(c.wood_days) + " días") << " (lo justo: " << c.wood_just << "; el margen: " << c.wood_margin << ")  "
             << colour_word(c.wood_colour) << "\n";
     }
-    out << " Montón: " << c.stone.floor_int() / 10 * 10 << " cargas";
+    const std::int64_t loads = larder_rules::pile_loads(c.stone);
+    out << " Montón: " << loads << (loads == 1 ? " carga" : " cargas");
     if (c.stone_colour == kNoColour) {
         out << " (ninguna obra pide piedra)\n";
     } else {

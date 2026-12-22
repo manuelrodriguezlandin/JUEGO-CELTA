@@ -607,6 +607,11 @@ std::vector<std::string> TextGame::dawn_lines() const {
         const std::string theirs = head != kNobody ? "los de " + said_name(head) : std::string("otra casa");
         const bool known = head != kNobody;  // Iria (§18.2): «a otra casa», not «a casa de los de otra casa»
         const bool other_house = head != kNobody && head != house_head(led_);
+        // QA 0082 (2): the child by its name, as the request said it (not «the child of» a house
+        // whose head's disambiguation reads like the child's father).
+        const std::string child = pr.kind == promise_kind::kMind && pr.visit != kNobody && pr.visit <= w.people().size()
+                                      ? said_name(pr.visit)
+                                      : "la criatura de " + theirs;
         std::string where;
         switch (pr.kind) {
             case promise_kind::kVisit:
@@ -625,7 +630,7 @@ std::vector<std::string> TextGame::dawn_lines() const {
             if (why <= promise_vain::kWound && r.dawn_in_vain.size() == 6) {
                 std::string line = r.dawn_in_vain[(why - 1U) * 2U + k];
                 replace_all(line, "{a_donde}", where);
-                replace_all(line, "{nino}", "la criatura de " + theirs);
+                replace_all(line, "{nino}", child);
                 lines.push_back(tidy_commas(line));
             }
             // P1221 b (Iria, 20-12-2026): the visit of the assembly's evening, said at dawn.
@@ -650,7 +655,7 @@ std::vector<std::string> TextGame::dawn_lines() const {
             std::string line = text;
             replace_all(line, "{tarea}", chore);
             replace_all(line, "{a_donde}", where);
-            replace_all(line, "{nino}", "la criatura de " + theirs);
+            replace_all(line, "{nino}", child);
             replace_all(line, "{orden}", typed_word(act.id, act.name));
             lines.push_back(tidy_commas(line));
         }
@@ -1030,7 +1035,8 @@ bool TextGame::talk_command(std::span<const std::string_view> rest, std::ostream
         return true;
     }
     if (number >= talks.size() || talks[number].topic == talk_topic::kNone || talks[number].slot > slot_) {
-        out << "No hay esa charla todavía.\n";
+        out << (number < talks.size() && talks[number].topic != talk_topic::kNone ? "No hay esa charla todavía.\n"
+                                                                                  : "No hay esa charla.\n");  // QA 0082 (17)
         return true;
     }
     OrderRequest r;
