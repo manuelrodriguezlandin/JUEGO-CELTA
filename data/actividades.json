@@ -225,7 +225,7 @@
       "tipo": "actividad",
       "codigo": 5,
       "nombre": "Moler",
-      "esfuerzo": "destreza",
+      "esfuerzo": "fuerza",
       "edad_min": 10,
       "tendencia": {"nina": 0.6, "nino": 0.2, "mujer": 1, "hombre": 0.15},
       "franjas": ["manana", "tarde", "velada"],
@@ -237,7 +237,7 @@
       "ruido": "si",
       "certeza": "equilibrio",
       "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
-      "nota": "Descascarillar la escanda y moler en el molino de vaivén; moler la bellota en noviembre. Tarea diaria de cada casa; la tendencia femenina es reconstrucción (§2). Equilibrio hasta registrar Struška et al. 2021 en fuentes.json."
+      "nota": "Descascarillar la escanda y moler en el molino de vaivén; moler la bellota en noviembre. Tarea diaria de cada casa; la tendencia femenina es reconstrucción (§2). Equilibrio hasta registrar Struška et al. 2021 en fuentes.json. Trabajo de fuerza (P1287, calidad 0082 §14): el molino de vaivén se trabaja de rodillas, apretando con brazos y vientre; por eso no muelen quien está en los últimos días del embarazo, de parida o herida [RECONSTRUCCIÓN, Iria]."
     },
     {
       "id": "hilar_tejer",
@@ -604,6 +604,15 @@
       "certeza": "equilibrio",
       "documento": "docs/diseno/un-ano-en-castrolandin.md",
       "nota": "Tras el parto: sin trabajo de fuerza ni lejos de casa (§3.6, punto 6)."
+    },
+    {
+      "id": "dias_parida",
+      "tipo": "parametro",
+      "valor": 10,
+      "unidad": "dias",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/calidad-0082.md",
+      "nota": "Los primeros días del puerperio (el del parto incluido), la madre no trabaja: en casa, con la criatura. P1287; Iria (§13.1): 7–15 días valen como reconstrucción por analogía etnográfica, sin dato del Noroeste antiguo."
     },
     {
       "id": "dias_crianza",

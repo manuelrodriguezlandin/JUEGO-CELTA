@@ -11,6 +11,7 @@
 #include "galsim/assembly.hpp"
 #include "galsim/conflicts.hpp"
 #include "galsim/construction.hpp"
+#include "galsim/demography.hpp"
 #include "galsim/event_kinds.hpp"
 #include "galsim/food.hpp"
 #include "galsim/kinship.hpp"
@@ -81,6 +82,10 @@ constexpr ParamSlot kLifeParameters[] = {
     {"visita_viene_dias_nacimiento", "dias", &LP::visitor_birth_days, nullptr, -1, Fixed::lit(0), Fixed::lit(60)},
     {"visita_viene_dias_convalecencia", "dias", &LP::visitor_convalescence_days, nullptr, -1, Fixed::lit(0), Fixed::lit(30)},
     {"visita_viene_confianza_nacimiento", "confianza", &LP::visitor_birth_trust, nullptr, -1, Fixed::lit(0), Fixed::lit(100)},
+    {"embarazo_se_sabe_dias", "dias", &LP::expecting_known_days, nullptr, -1, Fixed::lit(0), Fixed::lit(280)},
+    {"embarazo_se_nota_dias", "dias", &LP::expecting_seen_days, nullptr, -1, Fixed::lit(0), Fixed::lit(280)},
+    {"embarazo_se_mueve_dias", "dias", &LP::expecting_moves_days, nullptr, -1, Fixed::lit(0), Fixed::lit(280)},
+    {"como_esta_embarazo_dias", "dias", &LP::expecting_how_days, nullptr, -1, Fixed::lit(1), Fixed::lit(60)},
 };
 constexpr std::string_view kHelpList = "ayuda_actividades";
 
@@ -488,13 +493,14 @@ void LifeSystem::draw_approaches(World& world) {
     };
     // The approaches of the last days, from the event log (no state of their own).
     const std::int64_t look_back =
-        std::max<std::int64_t>({p.help_same_person_days, 7, p.how_rearm_days, p.chat_same_person_days, 1});
+        std::max<std::int64_t>({p.help_same_person_days, 7, p.how_rearm_days, p.chat_same_person_days, p.expecting_how_days, 1});
     std::vector<PersonId> recent_helpers;
     std::vector<PersonId> recent_chatters;   // P585
     std::vector<std::uint8_t> phrases_used;  // P588: yesterday's chat phrases (and today's, as they come)
     std::int32_t helps_week = 0;
     std::int32_t visitors_week = 0;  // P1175
     std::uint8_t last_how = 0;  // the worst "¿cómo estás?" within como_esta_rearme days
+    bool asked_expecting = false;  // P1285: one for her pregnancy within como_esta_embarazo_dias
     // P952: who she kept a promise with in the last 7 days and has not thanked her yet
     // (kPromise kept, and the thanks are chats with kThanks, in the same pass). Whether
     // that person thanks her at all is drawn once per promise (0.5), so meeting her
@@ -517,6 +523,8 @@ void LifeSystem::draw_approaches(World& world) {
         if (motive == approach_code::kHelp) {
             if (e.day > today - p.help_same_person_days) recent_helpers.push_back(static_cast<PersonId>(e.subject));
             if (e.day > today - 7) ++helps_week;
+        } else if (motive == approach_code::kHowAreYou && approach_code::detail_of(e.value) == how_code::kExpecting) {
+            asked_expecting = asked_expecting || e.day > today - p.expecting_how_days;
         } else if (motive == approach_code::kHowAreYou && e.day > today - p.how_rearm_days) {
             last_how = std::max(last_how, approach_code::detail_of(e.value));
         } else if (motive == approach_code::kChat) {
@@ -524,6 +532,9 @@ void LifeSystem::draw_approaches(World& world) {
             if (e.day == today - 1) phrases_used.push_back(approach_code::detail_of(e.value));
         }
     }
+    // P1285: days to her birth (-1: not expecting), read from the demography.
+    const DemographySystem* demography = agenda_->demography();
+    const std::int64_t expecting_left = demography != nullptr ? demography->days_to_birth(led_, today) : -1;
     std::array<bool, agenda_code::kSlots> taken{};
     std::int32_t count = 0;
     const auto add = [&](std::uint8_t motive, PersonId who, std::size_t slot, std::uint8_t detail) {
@@ -673,6 +684,21 @@ void LifeSystem::draw_approaches(World& world) {
                              : worn_out(slot)  ? how_code::kWornOut
                                                : 0;
                     if (detail != 0 && detail > last_how) who = housemates;
+                    // P1285: her pregnancy, only when nothing of the above (ill or worn out
+                    // wins); her house from embarazo_se_sabe_dias, whoever of another house
+                    // is at her place (not at home) from embarazo_se_nota_dias.
+                    if (detail == 0 && !asked_expecting && expecting_left >= 0) {
+                        if (expecting_left <= p.expecting_known_days) who = housemates;
+                        if (expecting_left <= p.expecting_seen_days && start[slot] && start[slot]->place != agenda_code::kHome) {
+                            for (const PersonId id : world.people().living()) {
+                                if (id == led_ || all[id - 1].home != castro_ || !old_enough(id) || bedridden(id)) continue;
+                                if (house != kNobody && agenda_->household_of(id) == house) continue;
+                                const SlotPlan* theirs = agenda_->plan(id, slot);
+                                if (theirs != nullptr && theirs->place == start[slot]->place) who.push_back(id);
+                            }
+                        }
+                        if (!who.empty()) detail = how_code::kExpecting;
+                    }
                     break;
                 case approach_code::kFood:
                     if (outlook_.food_asker != led_ && alive_in(world, outlook_.food_asker, castro_) &&
@@ -988,7 +1014,14 @@ std::vector<TimeCut> LifeSystem::life_cuts(const World& world, const DayStart& s
             // A birth: the mother is the object... or the subject is the baby; both read through the house.
             const bool ours = housemate(e.subject) || housemate(e.object);
             if (ours && e.subject != led_) {
-                cut(0, cut_code::kHouse, e.kind == event_kind::kBirth ? cut_house::kBirth : cut_house::kDeath, e.subject);
+                // P1286: a birth is told when the pains come, in the afternoon; so is a
+                // death of that birth (the mother in childbirth, the baby the same day).
+                const std::span<const Person> all = world.people().all();
+                const bool of_birth = e.kind == event_kind::kBirth ||
+                                      (e.subject >= 1 && e.subject <= all.size() &&
+                                       (e.value == death_cause::kChildbirth || all[e.subject - 1].birth_day == today));
+                cut(of_birth ? agenda_code::kAfternoon : 0, cut_code::kHouse,
+                    e.kind == event_kind::kBirth ? cut_house::kBirth : cut_house::kDeath, e.subject);
             }
         }
         if (e.day == today - 1 && housemate(e.subject) && e.subject != led_ &&

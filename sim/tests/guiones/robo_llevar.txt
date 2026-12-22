@@ -4,6 +4,7 @@
 # salida y el mismo desenlace, y la huella debe ser la de robo.txt
 # (texto_robo_llevar).
 plan
+papel 18 encabeza
 papel 7 cura
 postura
 seguir hasta aviso

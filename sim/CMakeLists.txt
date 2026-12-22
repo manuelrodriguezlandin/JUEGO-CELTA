@@ -147,7 +147,7 @@ if(GALSIM_BUILD_CLI)
 
   # Criteria of the economy, E1 the larder in sight (ADR 0076): galsim_economy_criteria --e1 --comprobar.
   add_executable(galsim_economy_criteria apps/economy_criteria/main.cpp)
-  target_link_libraries(galsim_economy_criteria PRIVATE galsim::core galsim_build_flags)
+  target_link_libraries(galsim_economy_criteria PRIVATE galsim::core galsim_text galsim_build_flags)
   target_compile_definitions(galsim_economy_criteria PRIVATE GALSIM_DATA_DIR="${PROJECT_SOURCE_DIR}/data")
   # Criteria of the mountain that comes back (ADR 0075): galsim_monte_criteria --comprobar.
   add_executable(galsim_monte_criteria apps/monte_criteria/main.cpp)
@@ -371,7 +371,7 @@ if(GALSIM_BUILD_TESTS)
         -DTEXTO_OPTS=
         -DGALSIM_OPTS=--vecinos
         -DSEED=9
-        "-DNEEDLES=ROBO DE ESTA NOCHE · Tu casa · la vaca;· Encabezas tú.;Si no dices nada: sales tras ellos esta noche con;lo decide tu carácter;Juntas a cinco y salís a media mañana;Si los alcanzáis, hablarás con ellos: devolverán al menos la mitad;Anoche los de abajo se llevaron la vaca de tu casa: juntas gente para salir;Juntaste gente y salisteis;hablaste con ellos y la devolvieron"
+        "-DNEEDLES=ROBO DE ESTA NOCHE · Tu casa · la vaca;· Encabezas tú.;Si no dices nada: sales tras ellos esta noche con;lo decide tu carácter;Juntas a cinco y salís a media mañana;Si los alcanzáis, hablarás con ellos: devolverán al menos la mitad;Anoche los de abajo se llevaron la vaca de tu casa: juntas gente para salir;Juntaste gente y salisteis;Llegasteis tarde: los de abajo viven muy cerca"
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
 
     # M2b (conversacion.md §13.5): a dispute between two other houses told in Una vida
@@ -385,7 +385,7 @@ if(GALSIM_BUILD_TESTS)
         -DTEXTO_OPTS=
         -DGALSIM_OPTS=--vecinos
         -DSEED=9
-        "-DNEEDLES=Burnus: «Lo de los de Veroblius y los de Vecius llegó a los golpes. Hubo que separarlos.»;Le dices: «¿Y vosotros de parte de quién estáis?»;Burnus: «Con ninguno. Que lo arreglen ellos.»;Que los de Veroblius y los de Vecius llegaron a las manos; te lo dijo Burnus, de oídas;Lo de los de Veroblius y los de Vecius: los de Burnus no están ni con los de Veroblius ni con los de Vecius"
+        "-DNEEDLES=Viriatus: «Hubo empujones y golpes entre los de Veroblius y los de Vecius.»;Le dices: «¿Y vosotros de parte de quién estáis?»;Viriatus: «Con ninguno. Que lo arreglen ellos.»;Que los de Veroblius y los de Vecius llegaron a las manos; te lo dijo Viriatus, de oídas;Lo de los de Veroblius y los de Vecius: los de Viriatus no están ni con los de Veroblius ni con los de Vecius"
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
 
     # The same with a year of zones and errands (ADR 0055): repeated from its

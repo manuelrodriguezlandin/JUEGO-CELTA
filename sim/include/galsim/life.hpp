@@ -101,6 +101,10 @@ namespace how_code {
 inline constexpr std::uint8_t kWornOut = 1;  // below umbral_muy in the slot: "Se te ve rendida."
 inline constexpr std::uint8_t kCatarro = 2;  // a catarro in the last dias_enfermedad_reciente days: "Te hemos visto mal."
 inline constexpr std::uint8_t kIll = 3;      // fever or mal de pecho: "Te hemos visto mal."
+// P1285: she expects a child (embarazo_se_sabe_dias; from another house,
+// embarazo_se_nota_dias). Asked only when none of the above, apart from them
+// (como_esta_embarazo_dias); never counted as worse than any of them.
+inline constexpr std::uint8_t kExpecting = 4;
 }  // namespace how_code
 
 // What cuts the time (§7.2). Fixed codes: only append.
@@ -178,6 +182,11 @@ struct LifeParams {
     std::int32_t visitor_birth_days = 40;     // visita_viene_dias_nacimiento: a birth brings visits these days (P1207: the puerperium)
     std::int32_t visitor_convalescence_days = 5;  // visita_viene_dias_convalecencia: P1207, the days after getting up from bed
     std::int32_t visitor_birth_trust = 40;    // visita_viene_confianza_nacimiento: P1222, a neighbour woman for a birth
+    // P1285 (calidad 0082 §13.2): the pregnancy in sight, in days before the birth.
+    std::int32_t expecting_known_days = 190;  // embarazo_se_sabe_dias: she and her house know it
+    std::int32_t expecting_seen_days = 120;   // embarazo_se_nota_dias: it shows to everyone
+    std::int32_t expecting_moves_days = 140;  // embarazo_se_mueve_dias: «la criatura se mueve»
+    std::int32_t expecting_how_days = 14;     // como_esta_embarazo_dias: «¿cómo estás?» for it, not again before
     Fixed short_weeks;                   // semanas_escasez: a house below asks for food
     Fixed spare_weeks;                   // semanas_sobra: ... to one with at least this
     std::array<Fixed, approach_code::kMotives> chance{};  // p_<motive> (chat: per slot)

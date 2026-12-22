@@ -290,10 +290,11 @@ TEST_CASE("JU1 (P1189): «juntar» with no more than «ya» warns and applies; w
         std::string error;
         const std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
         REQUIRE_MESSAGE(game != nullptr, error);
+        // Calidad 0082: «ya» goes out two now (grinding as strength work moves the day of the house).
         const std::string stop = run(*game, {"llevar Veroblius", "seguir", "seguir", "seguir"});
-        CHECK(stop.find("perseguir juntar <n> (para ir más, de cuatro a ocho; salís más tarde)") != std::string::npos);
-        const std::string few = run(*game, {"perseguir juntar 3"});
-        CHECK(few.find("Juntas a tres, pero con «ya» saldríais ahora tres: no ganáis gente, solo salís más tarde. Para ir más, juntar cuatro o más.") !=
+        CHECK(stop.find("perseguir juntar <n> (para ir más, de tres a ocho; salís más tarde)") != std::string::npos);
+        const std::string few = run(*game, {"perseguir juntar 2"});
+        CHECK(few.find("Juntas a dos, pero con «ya» saldríais ahora dos: no ganáis gente, solo salís más tarde. Para ir más, juntar tres o más.") !=
               std::string::npos);
         const std::string more = run(*game, {"perseguir juntar 5"});
         CHECK(more.find("Juntas a cinco y salís a media mañana: vais más, pero os sacan más ventaja.") != std::string::npos);

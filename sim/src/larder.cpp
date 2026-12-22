@@ -614,6 +614,8 @@ void LarderSystem::process(const World& world, Castro& castro) {
     castro.houses.clear();
     std::int64_t reserve = 0;
     std::int64_t need = 0;
+    std::int64_t food_sum = 0;
+    std::int64_t expected_sum = 0;
     std::vector<HouseFood> food_houses = food_->houses_processed(world, sid);
     if (food_houses.empty()) food_houses = food_->houses(world, sid);  // after loading
     for (HouseFood& h : food_houses) {
@@ -629,6 +631,7 @@ void LarderSystem::process(const World& world, Castro& castro) {
         v.reserve = h.reserve;
         reserve += h.reserve;
         need += h.need_day;
+        food_sum += v.food;
         v.days_to_harvest = days_to_harvest;
         v.reserve_weeks = n106 ? (*n106)[0] : 0;
         v.acorn_weeks = n108 ? (*n108)[0] : -1;
@@ -793,6 +796,7 @@ void LarderSystem::process(const World& world, Castro& castro) {
         }
         house_warned = house_warned || castro.warnings.size() > first_warning;
         m.colour = v.colour;
+        expected_sum += v.sown_floor + v.expected_milk + v.expected_meat;
         v.members = std::move(h.members);
         castro.houses.push_back(std::move(v));
     }
@@ -817,6 +821,8 @@ void LarderSystem::process(const World& world, Castro& castro) {
     view.harvest_day = harvest_day;
     view.reserve = reserve;
     view.need_day = need;
+    view.food = food_sum;
+    view.expected = expected_sum;
     const std::int32_t month = month_of(doy);
     view.wood_days = zones_ != nullptr ? zones_->wood_days(sid, month) : -1;
     view.wood_colour = kNoColour;
@@ -867,11 +873,14 @@ void LarderSystem::process(const World& world, Castro& castro) {
             view.arrow_days = static_cast<std::int32_t>(n);
             view.in_kcal = d.milk + d.meat + d.wild + d.acorns_gathered + d.arrived;
             view.out_kcal = d.eaten + d.lost_storage + d.feasts + d.departed;
-            if (view.out_kcal > view.in_kcal) {
-                view.runs_out = today + view.stores * n / (view.out_kcal - view.in_kcal);
-                view.reaches_harvest = view.runs_out >= harvest_day;
-            }
         }
+    }
+    // P1292, P1296: the castro's date is the houses' count, at full ration
+    // with what their lights count on, not the arrow of the last days (in
+    // autumn the storage losses made it say February with the houses green).
+    if (need > 0) {
+        view.runs_out = today + (food_sum + expected_sum) / need;
+        view.reaches_harvest = view.runs_out >= harvest_day;
     }
     if (!view.reaches_harvest) {
         castro.castro_out_since = -1;

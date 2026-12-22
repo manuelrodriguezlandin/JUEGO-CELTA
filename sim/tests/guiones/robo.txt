@@ -5,6 +5,9 @@
 # casa de Vecius. Es un robo de verdad, no un gancho de prueba: así la partida
 # se repite desde sus órdenes (texto_robo).
 plan
+# Calidad 0082 (moler, trabajo de fuerza, cambia la agenda): Alluquius encabeza, para que la
+# persecución siga alcanzándolos con golpes y una herida.
+papel 18 encabeza
 papel 7 cura
 postura
 seguir hasta aviso

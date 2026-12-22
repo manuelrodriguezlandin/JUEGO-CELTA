@@ -22,6 +22,7 @@
 #include "galsim/agenda.hpp"
 #include "galsim/assembly.hpp"
 #include "galsim/calendar.hpp"
+#include "galsim/demography.hpp"
 #include "galsim/event_kinds.hpp"
 #include "galsim/food.hpp"
 #include "galsim/mountain.hpp"
@@ -501,6 +502,8 @@ void TextGame::show_slot(std::ostream& final_out) {
     }
     if (copy_->people().all()[led_ - 1].is_dead()) {
         // E2 (Uxía's QA 2): she dies at dawn of the day lived; close it, as «dias» does (P439).
+        // P1286: a death in childbirth is told as the birth it was (parto_triste 4).
+        for (const std::string& line : own_birth_death_lines()) final_out << line << "\n";
         view_cut_ = false;
         close_day(final_out, false);
         return;
@@ -562,6 +565,18 @@ void TextGame::write_slot(std::ostream& out, ViewText& view) {
     if (slot_ == agenda_code::kEvening && visit != nullptr && visit->went) {
         for (const std::string& line : visit_evening_lines()) out << line << "\n";
     }
+    // P1286: the afternoon of a birth of her house, told when the pains come (Iria §13.3).
+    if (slot_ == agenda_code::kAfternoon && vida()) {
+        const std::vector<std::string> births = birth_lines();
+        for (const std::string& line : births) out << line << "\n";
+        if (!births.empty()) {
+            births_told_day_ = copy.days_elapsed();
+            births_told_.clear();
+            for (const Event& e : copy.events().between(copy.days_elapsed(), copy.days_elapsed())) {
+                if (e.kind == event_kind::kBirth) births_told_.push_back(static_cast<PersonId>(e.subject));
+            }
+        }
+    }
     // Where, with whom and what they do.
     std::string with;
     std::size_t shown = 0;
@@ -585,8 +600,14 @@ void TextGame::write_slot(std::ostream& out, ViewText& view) {
             ++others;
             continue;
         }
-        with += (shown == 0 ? "" : ", ") + name_of(id) + " (" +
-                slot_activity_name(id, slot_, theirs->activity) + ")";
+        // P1288: a baby is never «Descansar»: in its mother's arms, or asleep.
+        const Person& who = copy.people().all()[id - 1];
+        std::string doing = slot_activity_name(id, slot_, theirs->activity);
+        if (copy.days_elapsed() - who.birth_day < data.params.nursing_days) {
+            const bool arms = who.mother != kNobody && agenda.minder_of(id, slot_) == who.mother;
+            doing = !arms ? std::string("duerme") : who.mother == led_ ? std::string("en tus brazos") : "en brazos de " + plain_name(who.mother);
+        }
+        with += (shown == 0 ? "" : ", ") + name_of(id) + " (" + doing + ")";
         ++shown;
     }
     if (others > 0) with += " y " + std::to_string(others) + " más";
@@ -628,6 +649,7 @@ void TextGame::write_slot(std::ostream& out, ViewText& view) {
     mark(ViewPart::kExpected);
     // P966: at dawn, a promise of today whose task of her house changed since she said yes.
     if (slot_ == agenda_code::kMorning && vida()) {
+        if (const std::string line = expecting_dawn_line(); !line.empty()) out << line << "\n";  // P1285
         for (const std::string& line : dawn_lines()) out << line << "\n";
         // P1050, P1051: the visit of this evening and a work of another house with nothing to do.
         if (const std::string line = visit_plan_line(); !line.empty()) out << line << "\n";
@@ -873,6 +895,11 @@ void TextGame::write_night(std::ostream& out, ViewText& view) {
         std::string line;
         switch (e.kind) {
             case event_kind::kBirth: {
+                // P1286: a birth the afternoon already told is not said again.
+                if (births_told_day_ == copy.days_elapsed() &&
+                    std::find(births_told_.begin(), births_told_.end(), static_cast<PersonId>(e.subject)) != births_told_.end()) {
+                    break;
+                }
                 // With the number and the mother (QA 3 of Uxía, 3): «Nace Reburra [131], de Fulana [40].»
                 std::string baby = told_name(e.subject);
                 if (options_.details && baby.find('[') == std::string::npos) baby += " [" + std::to_string(e.subject) + "]";
@@ -1008,6 +1035,10 @@ void TextGame::show_me(std::ostream& out) {
             out << " Ayer pasaste " << (female ? "empapada" : "empapado") << " más de "
                 << needs_->data().params.wet_tolerance_min / 60 << " horas.";
         }
+    }
+    // P1285 (Iria, embarazo_yo 1).
+    if (life_ != nullptr && expecting_left(led_) >= 0 && expecting_left(led_) <= life_->data().params.expecting_known_days) {
+        out << " Esperas una criatura; será hacia " << birth_season(led_) << ".";
     }
     out << "\n";
     show_skill_sheet(led_, out);
@@ -1776,6 +1807,13 @@ std::string TextGame::cut_words(const TimeCut& c) const {
             }
         case cut_code::kStorm: return "empieza a llover fuerte";
         case cut_code::kHouse:
+            if (c.detail == cut_house::kBirth) {
+                // P1286 (Iria §13.3): the cut is when the pains come.
+                const World& w = copy_ != nullptr ? *copy_ : world_;
+                const PersonId mother = c.who >= 1 && c.who <= w.people().size() ? w.people().all()[c.who - 1].mother : kNobody;
+                if (mother == led_) return "te vienen los dolores";
+                if (mother != kNobody) return plain_name(mother) + " se pone de parto";
+            }
             return c.detail == cut_house::kBirth ? "en tu casa nace " + who()
                    : c.detail == cut_house::kDeath ? "en tu casa muere " + who()
                                                    : "en tu casa, " + who() + " ha caído con calentura";
@@ -1870,6 +1908,8 @@ std::string TextGame::approach_words(const LifeSystem::Approach& a) const {
         }
         case approach_code::kAssembly: return text + ": «Mañana se juntan las casas; no faltes.»";
         case approach_code::kHowAreYou: {
+            // P1285: her pregnancy (Iria, como_esta_embarazo_casa and _fuera).
+            if (a.detail == how_code::kExpecting) return text + ": " + expecting_how_line(a);
             // P547: ill or a recent catarro, or only very tired.
             if (a.detail != how_code::kWornOut) return text + ": «¿Cómo estás? Te hemos visto mal.»";
             const bool female = world_.people().all()[led_ - 1].sex == Sex::Female;
@@ -2225,6 +2265,170 @@ std::string TextGame::unique_name(PersonId id) const {
         if (other != id && world_.people().all()[other - 1].home == castro_ && plain_name(other) == mine) return name_of(id);
     }
     return mine;
+}
+
+// ---- P1285-P1288 (calidad 0082 §13.2-§13.3): the pregnancy and the birth in
+// sight. Iria's words; a draw «se sortea» is a pure function of the day and the
+// person (the text draws from nobody's stream).
+
+namespace {
+std::size_t pick_of(std::uint64_t a, std::uint64_t b, std::size_t n) {
+    return n == 0 ? 0 : static_cast<std::size_t>(hash_mix(hash_mix(kHashSeed, a), b) % n);
+}
+std::string upper_first(std::string text) {
+    if (!text.empty() && text[0] >= 'a' && text[0] <= 'z') text[0] = static_cast<char>(text[0] - 'a' + 'A');
+    return text;
+}
+}  // namespace
+
+std::int64_t TextGame::expecting_left(PersonId id) const {
+    const bool lived = vida() && copy_ != nullptr && copy_systems_.agenda != nullptr;
+    const DemographySystem* d = lived ? copy_systems_.agenda->demography() : demography_;
+    if (d == nullptr || id == kNobody || id > world_.people().size()) return -1;
+    return d->days_to_birth(id, lived ? copy_->days_elapsed() : world_.days_elapsed());
+}
+
+bool TextGame::expecting_shows(PersonId id) const {
+    if (life_ == nullptr) return false;
+    const std::int64_t left = expecting_left(id);
+    if (left < 0) return false;
+    const LifeParams& p = life_->data().params;
+    if (left <= p.expecting_seen_days) return true;
+    if (left > p.expecting_known_days || !vida() || led_ == kNobody) return false;
+    if (id == led_ || (demography_ != nullptr && demography_->partner_of(id) == led_)) return true;
+    return agenda_ != nullptr && agenda_->household_of(id) != kNobody && agenda_->household_of(id) == agenda_->household_of(led_);
+}
+
+std::string TextGame::birth_season(PersonId id) const {
+    const std::int64_t left = expecting_left(id);
+    const std::int64_t today = vida() && copy_ != nullptr ? copy_->days_elapsed() : world_.days_elapsed();
+    const Season season = season_of(date_from_days(world_.config().start_year, today + std::max<std::int64_t>(left, 0)).day_of_year);
+    switch (season) {
+        case Season::Spring: return "la primavera";
+        case Season::Summer: return "el verano";
+        case Season::Autumn: return "el otoño";
+        case Season::Winter: return "el invierno";
+    }
+    return "la primavera";
+}
+
+std::string TextGame::expecting_dawn_line() const {
+    if (!vida() || copy_ == nullptr || led_ == kNobody) return {};
+    const std::int64_t left = expecting_left(led_);
+    if (left < 0 || left > agenda_->data().params.late_pregnancy_days) return {};
+    // Once in each 7 days at most: one day of each week, drawn by the week.
+    const std::int64_t day = copy_->days_elapsed();
+    if (static_cast<std::int64_t>(pick_of(led_, static_cast<std::uint64_t>(day / 7), 7)) != day % 7) return {};
+    static constexpr const char* kDawn[] = {
+        "Te pesa el vientre. Hoy, nada de fuerza ni lejos de casa.",
+        "Te cuesta levantarte: la criatura ya pesa. En casa no te dejan cargar ni alejarte.",
+        "La criatura se mueve mucho esta mañana. Hoy, cerca de casa y sin cargar.",
+        "Te duelen los riñones al levantarte. Lo de hoy, cerca de casa y sin fuerza."};
+    return kDawn[pick_of(led_ + 1000, static_cast<std::uint64_t>(day), std::size(kDawn))];
+}
+
+std::string TextGame::expecting_how_line(const LifeSystem::Approach& a) const {
+    const std::int64_t left = expecting_left(led_);
+    const LifeParams& p = life_->data().params;
+    const std::int64_t late = agenda_->data().params.late_pregnancy_days;
+    const bool own = agenda_->household_of(a.who) != kNobody && agenda_->household_of(a.who) == agenda_->household_of(led_);
+    std::vector<const char*> said;
+    if (own) {
+        said = {"¿Cómo te encuentras? Si te cansas, siéntate un rato.", "¿Cómo vas? Si hay que cargar algo, dímelo."};
+        if (left >= 0 && left <= p.expecting_moves_days) said.push_back("¿Te mueve mucho la criatura?");
+        if (left >= 0 && left <= late) said.push_back("¿Cómo vas? Ya te queda menos.");
+        said.push_back("¿Cómo te encuentras hoy?");
+    } else {
+        said = {"Ya se te nota. ¿Cómo lo llevas?", "¿Cómo lo llevas? Que todo vaya bien."};
+        if (left >= 0 && left <= late) said.push_back("¿Cómo estás? Cuídate, que ya te queda poco.");
+    }
+    const std::int64_t day = copy_ != nullptr ? copy_->days_elapsed() : world_.days_elapsed();
+    return std::string("«") + said[pick_of(a.who, static_cast<std::uint64_t>(day), said.size())] + "»";
+}
+
+std::vector<std::string> TextGame::birth_lines() const {
+    std::vector<std::string> lines;
+    if (!vida() || copy_ == nullptr || led_ == kNobody || slot_ != agenda_code::kAfternoon) return lines;
+    const World& copy = *copy_;
+    const AgendaSystem& agenda = *copy_systems_.agenda;
+    const std::span<const Person> all = copy.people().all();
+    const std::int64_t today = copy.days_elapsed();
+    const PersonId house = agenda.household_of(led_);
+    const auto died_today = [&](PersonId id) { return id != kNobody && all[id - 1].is_dead() && all[id - 1].death_day == today; };
+    for (const Event& e : copy.events().between(today, today)) {
+        if (e.kind != event_kind::kBirth || e.subject == kNobody || e.subject > all.size()) continue;
+        const auto baby = static_cast<PersonId>(e.subject);
+        const PersonId mother = all[baby - 1].mother;
+        if (mother == kNobody || mother > all.size()) continue;
+        const bool mine = mother == led_;
+        // Of her house: by yesterday's houses (a mother dead in childbirth has none today).
+        if (!mine && (agenda_->household_of(mother) == kNobody || agenda_->household_of(mother) != agenda_->household_of(led_))) continue;
+        const bool girl = all[baby - 1].sex == Sex::Female;
+        const std::string criatura = girl ? "una niña" : "un niño";
+        // A baby born today has no name in the world yet: the copy's (as the night says it).
+        const PersonalName* named = copy_systems_.naming != nullptr ? copy_systems_.naming->name_of(baby) : nullptr;
+        const std::string nombre = named != nullptr ? named->name : plain_name(baby);
+        const PersonId quien = agenda.birth_attendant(mother);
+        if (mine) {
+            // parto_propio 1-2: «las mujeres de la casa» only if another grown woman of the house is there.
+            bool others = false;
+            for (const PersonId m : copy.people().living()) {
+                if (m == led_ || m == quien || agenda.household_of(m) != house || all[m - 1].sex != Sex::Female) continue;
+                others = others || People::age_years(all[m - 1], today) >= agenda.data().params.adult_age;
+            }
+            if (quien == kNobody) {
+                lines.emplace_back("Te vienen los dolores.");  // [→ IRIA] nobody stays with her: the first sentence alone
+            } else {
+                lines.push_back("Te vienen los dolores. " + upper_first(attendant_words(quien)) +
+                                (others ? " y las mujeres de la casa se quedan contigo." : " se queda contigo."));
+            }
+            lines.emplace_back("…");
+            if (died_today(baby)) {
+                lines.push_back("Das a luz a " + criatura + ", pero no vive.");
+            } else {
+                const std::size_t k = pick_of(baby, static_cast<std::uint64_t>(today), quien == kNobody ? 2 : 3);
+                if (k == 0) lines.push_back("Das a luz a " + criatura + ". Se llamará " + nombre + ".");
+                if (k == 1) lines.push_back("Ha sido largo, pero ya tienes a " + criatura + " contigo: " + nombre + ".");
+                if (k == 2) {
+                    lines.push_back(upper_first(attendant_words(quien)) + " te " + (girl ? "la" : "lo") + " pone en brazos: " + criatura +
+                                    ". Se llamará " + nombre + ".");
+                }
+            }
+            continue;
+        }
+        const std::string madre = name_of(mother);
+        lines.push_back(quien == led_ ? madre + " se pone de parto. Te quedas con ella, con las demás mujeres de la casa."
+                                      : madre + " se pone de parto. Las mujeres de la casa se quedan con ella.");
+        lines.emplace_back("…");
+        if (died_today(mother)) {
+            lines.push_back("El parto se complica. " + madre + " no sale de él.");
+        } else if (died_today(baby)) {
+            lines.push_back(madre + " da a luz a " + criatura + ", pero no vive.");
+        } else {
+            lines.push_back(madre + " da a luz a " + criatura + ". Se llamará " + nombre + ".");
+        }
+    }
+    return lines;
+}
+
+std::vector<std::string> TextGame::own_birth_death_lines() const {
+    std::vector<std::string> lines;
+    if (!vida() || copy_ == nullptr || led_ == kNobody) return lines;
+    const World& copy = *copy_;
+    const std::span<const Person> all = copy.people().all();
+    const std::int64_t today = copy.days_elapsed();
+    if (!all[led_ - 1].is_dead() || all[led_ - 1].death_day != today) return lines;
+    bool childbirth = false;
+    for (const Event& e : copy.events().between(today, today)) {
+        childbirth = childbirth || (e.kind == event_kind::kDeath && e.subject == led_ && e.value == death_cause::kChildbirth);
+    }
+    if (!childbirth) return lines;
+    const PersonId quien = copy_systems_.agenda->birth_attendant(led_);
+    lines.push_back(quien == kNobody ? std::string("Te vienen los dolores.")
+                                     : "Te vienen los dolores. " + upper_first(attendant_words(quien)) + " se queda contigo.");
+    lines.emplace_back("…");
+    lines.emplace_back("El parto se complica. No sales de él.");
+    return lines;
 }
 
 }  // namespace galsim::text
