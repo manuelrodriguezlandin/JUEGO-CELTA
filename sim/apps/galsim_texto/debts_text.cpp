@@ -784,7 +784,7 @@ void TextGame::life_debt_command(std::string_view command, std::span<const std::
     if (ask) {
         // P1281 (ADR 0080): only between kin; the others trade.
         if (food_->house_bond(world_, mine->members, other->members) == 0) {
-            out << "[→ IRIA] La casa de " << name << " no es pariente de la tuya: entre vosotros no se presta, se cambia.\n";
+            out << "La casa de " << name << " no es pariente de la tuya: entre vosotros no se presta, se cambia.\n";
             return;
         }
         std::int64_t weeks = 4;
@@ -808,7 +808,7 @@ void TextGame::life_debt_command(std::string_view command, std::span<const std::
             return;
         }
         if (!decides && crop == food_code::kCrops && mine->food >= mine->food_just) {
-            out << "[→ IRIA] " << said_name(head) << " no ve que haga falta pedir: llegáis a la siega.\n";
+            out << said_name(head) << " no ve que haga falta pedir: llegáis a " << harvest_words(world_.days_elapsed()) << ".\n";  // P1295
             return;
         }
         r.kind = order_kind::kLifeAskLoan;
@@ -848,7 +848,7 @@ void TextGame::life_debt_command(std::string_view command, std::span<const std::
         return;
     }
     if (!decides) {
-        out << "[→ IRIA] Eso lo decide " << said_name(head) << ".\n";
+        out << "Eso lo decide " << said_name(head) << ".\n";
         return;
     }
     r.kind = repay ? order_kind::kLifeRepay : order_kind::kLifeForgive;
