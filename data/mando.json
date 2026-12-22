@@ -182,6 +182,78 @@
       "certeza": "equilibrio",
       "documento": "docs/diseno/modos-de-juego.md",
       "nota": "Encargos aceptados en la estación desde los que una casa por encima de la media cuenta como casa mal (P657: 2 y por encima de la media; si todas llevan lo mismo, ninguna se queja). Con 2, quien descuida baja a unos 1,2 mandatos al año (R9b)."
+    },
+    {
+      "id": "reservas_casa",
+      "tipo": "parametro",
+      "unidad": "prestigio",
+      "valor": 1,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/modos-de-juego.md",
+      "nota": "Prestigio por cada casa que llega al cierre del otoño con su comida y su parte de lo apartado por encima de lo justo hasta la siega (causa 11, P671; modos-de-juego §4.10.2 bis)."
+    },
+    {
+      "id": "reservas_margen",
+      "tipo": "parametro",
+      "unidad": "prestigio",
+      "valor": 1,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/modos-de-juego.md",
+      "nota": "Uno más por cada una de esas casas que además pasa de su margen (el de los préstamos: margen_comida de despensa.json o las semanas de la norma 106; causa 11, P671)."
+    },
+    {
+      "id": "reservas_tope",
+      "tipo": "parametro",
+      "unidad": "prestigio",
+      "valor": 10,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/modos-de-juego.md",
+      "nota": "Tope de la causa 11 en un año (un solo cierre, el del otoño; P671). 10 y no 12 de P671 para que quien cuida y propone la reserva cada verano quede en +8 a +10 al año (PE11, P1329: con 12 daba +10,4). Solo cuenta en un año con una 106 o una 102 propuesta (P1329)."
+    },
+    {
+      "id": "acaparar",
+      "tipo": "parametro",
+      "unidad": "prestigio",
+      "valor": 3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/modos-de-juego.md",
+      "nota": "Prestigio que se pierde al cerrar una estación por cada casa que pasó acaparar_dias o más por debajo de lo justo mientras lo apartado por las demás casas y lo que les sobraba por encima de su margen podía cubrir lo que le faltaba (lo que pediría un préstamo: hasta prestamo_semanas; causa 15, P671). Se mira cada semana: 7 días por mirada."
+    },
+    {
+      "id": "acaparar_dias",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 14,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/modos-de-juego.md",
+      "nota": "Días de la estación por debajo de lo justo, pudiendo cubrirla, desde los que una casa cuenta para la causa 15 (P671)."
+    },
+    {
+      "id": "acaparar_tope",
+      "tipo": "parametro",
+      "unidad": "prestigio",
+      "valor": 9,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/modos-de-juego.md",
+      "nota": "Tope de la causa 15 en una estación (P671)."
+    },
+    {
+      "id": "hambre_evitable",
+      "tipo": "parametro",
+      "unidad": "prestigio",
+      "valor": 8,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/modos-de-juego.md",
+      "nota": "Prestigio que se pierde por cada muerte de hambre cuando el castro tenía, en lo apartado por las demás casas y en lo que les sobraba por encima de su margen, comida para prestamo_semanas de su casa (causa 16, P671; sin tope)."
+    },
+    {
+      "id": "invierno_sin_prever",
+      "tipo": "parametro",
+      "unidad": "prestigio",
+      "valor": 5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/modos-de-juego.md",
+      "nota": "Prestigio que se pierde al cerrar el otoño si el castro entra en el invierno por debajo de lo justo (la suma de las casas, con lo apartado) y en el último año no propusiste ni la reserva (106) ni la ración (102) (causa 16, P671)."
     }
   ]
 }

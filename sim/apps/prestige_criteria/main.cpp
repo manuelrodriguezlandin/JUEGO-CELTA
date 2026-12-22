@@ -57,13 +57,17 @@ using namespace galsim;
 namespace {
 
 // kPassive (PA2, P1303): gives no order at all, as «seguir» and nothing else.
-enum class Player { kCare, kNeglect, kTyrant, kCareImpose, kPassive };
+// kForesee (PE11, P1329): cares as kCare and proposes the reserve (106) at
+// every summer assembly.
+enum class Player { kCare, kNeglect, kTyrant, kCareImpose, kPassive, kForesee };
 
 struct Result {
     bool ok = false;
     std::vector<std::int32_t> prestige_end;   // by year
     std::vector<std::int32_t> trust_end;      // mean trust at the last close of each year
     std::vector<std::int32_t> gained;         // prestige from the houses, by year
+    std::int64_t economy = 0;
+    std::int64_t stores = 0;                  // cause 11 alone (PE11, P1329)                 // E2e: causes 11, 15 and 16 at the closes (shown apart, not in R9)
     std::int32_t first_followed = -1;         // first year (1 = the first) ending a close in «Te siguen» or more
     std::int32_t first_heard = -1;
     std::int64_t commands = 0;
@@ -165,7 +169,7 @@ Result play(std::uint64_t seed, std::int32_t years, Player player, bool detail) 
         }
         const CastroPrestige* c = prestige.castro(castro);
         const bool can_command = c != nullptr && c->rank >= prestige_code::kListened;
-        if ((player == Player::kCare || player == Player::kCareImpose) && season_day == 10) {
+        if ((player == Player::kCare || player == Player::kCareImpose || player == Player::kForesee) && season_day == 10) {
             adults(pool, house_of);
             // The house with the fewest errands asked so far (their lowest id first).
             PersonId pick = kNobody;
@@ -195,6 +199,24 @@ Result play(std::uint64_t seed, std::int32_t years, Player player, bool detail) 
             if (!pool.empty()) {
                 const PersonId id = pool[static_cast<std::size_t>(rng.uniform_int(0, static_cast<std::int64_t>(pool.size()) - 1))];
                 send(id, can_command);
+            }
+        }
+        if (player == Player::kForesee) {
+            // PE11: the reserve proposed at every summer assembly (the first option that sets weeks aside).
+            const std::int64_t tomorrow = world.days_elapsed() + 1;
+            const Season next = season_of(date_from_days(world.config().start_year, tomorrow).day_of_year);
+            const Proposal* store = assembly.data().find(order_kind::kHarvestStore);
+            if (store != nullptr && next == Season::Summer && assembly.is_assembly_day(world, castro, tomorrow)) {
+                for (const ProposalOption& opt : store->options) {
+                    if (opt.is_default || !opt.has_params || opt.params[0] <= 0) continue;
+                    OrderRequest o;
+                    o.day = tomorrow;
+                    o.kind = order_kind::kHarvestStore;
+                    o.target = castro;
+                    for (std::size_t i = 0; i < assembly_code::kMaxProposalParams && i < kOrderParams - 1; ++i) o.params[i] = opt.params[i];
+                    if (world.submit_order(o) != kNoOrder) ++r.proposals;
+                    break;
+                }
             }
         }
         if (player == Player::kTyrant || (player == Player::kCareImpose && c != nullptr)) {
@@ -277,7 +299,14 @@ Result play(std::uint64_t seed, std::int32_t years, Player player, bool detail) 
                 if (event_kind::prestige_cause(e.value) == prestige_code::kImposed && r.command_left < 0) ++r.stint_impositions;
             } else if (e.kind == event_kind::kPrestigeSeason && e.subject == castro) {
                 const std::int32_t delta = event_kind::prestige_amount(e.value);
-                year_gain += delta;
+                // R9 counts the houses (P657); the economy (P671) is shown apart.
+                const std::uint32_t cause = event_kind::prestige_cause(e.value);
+                if (cause == prestige_code::kHousesWell || cause == prestige_code::kHousesBad) {
+                    year_gain += delta;
+                } else {
+                    r.economy += delta;
+                }
+                if (cause == prestige_code::kWinterStores) r.stores += delta;
                 if (event_kind::prestige_cause(e.value) == prestige_code::kHousesWell) r.well += e.object;
                 if (event_kind::prestige_cause(e.value) == prestige_code::kHousesBad) r.bad += e.object;
             } else if (e.kind == event_kind::kRivalVoice && e.object == castro &&
@@ -422,6 +451,8 @@ int main(int argc, char** argv) {
     std::int32_t care_never = 0;
     double price_sum = 0;
     std::int64_t price_n = 0;
+    double care_economy = 0;
+    double neglect_economy = 0;
     double care_well = 0;
     double care_bad = 0;
     double neglect_well = 0;
@@ -458,6 +489,8 @@ int main(int argc, char** argv) {
         if (care.first_followed > 0) care_followed.push_back(care.first_followed);
         const double cc = static_cast<double>(std::max<std::int64_t>(1, care.closes));
         (void)cc;
+        care_economy += static_cast<double>(care.economy);
+        neglect_economy += static_cast<double>(neglect.economy);
         care_well += static_cast<double>(care.well);
         care_bad += static_cast<double>(care.bad);
         neglect_well += static_cast<double>(neglect.well);
@@ -478,6 +511,8 @@ int main(int argc, char** argv) {
     std::printf("  Casas bien / mal por estación: cuida %.1f / %.1f, descuida %.1f / %.1f\n", care_well / closes,
                 care_bad / closes, neglect_well / closes, neglect_bad / closes);
     std::printf("  Prestigio al final: cuida %.1f, descuida %.1f\n", mean(care_prestige), mean(neglect_prestige));
+    std::printf("  Aparte, la economía al cerrar (causas 11, 15 y 16, P671; sin juzgar) al año: cuida %+.1f, descuida %+.1f\n",
+                care_economy / (static_cast<double>(seeds) * years), neglect_economy / (static_cast<double>(seeds) * years));
     std::printf("  «Te siguen» con quien cuida: año medio %.1f; en el 1.º %d de %d (pide 0); del 3.º al 5.º %d; nunca en %d años %d\n",
                 mean(care_followed), care_followed_y1, seeds, care_followed_ok, years, care_never);
 
@@ -500,6 +535,24 @@ int main(int argc, char** argv) {
     std::printf("PA2 · Jugador pasivo (solo «seguir»), %d partidas de %d años: prestigio máximo %d (techo %d), "
                 "%d partidas por encima; al final, %.1f de media\n",
                 kPa2Seeds, kPa2Years, pa2_max, cap, pa2_over, pa2_end / kPa2Seeds);
+
+    // ---- PE11 (P1329): the stores for the winter count only in a year the player foresaw (106 or 102).
+    double pe11_act = 0;
+    double pe11_passive = 0;
+    std::int64_t pe11_proposals = 0;
+    for (std::int32_t s = 1; s <= kPa2Seeds; ++s) {
+        const Result act = play(static_cast<std::uint64_t>(s), kPa2Years, Player::kForesee, false);
+        const Result passive = play(static_cast<std::uint64_t>(s), kPa2Years, Player::kPassive, false);
+        if (!act.ok || !passive.ok) return 1;
+        pe11_act += static_cast<double>(act.stores);
+        pe11_passive += static_cast<double>(passive.stores);
+        pe11_proposals += act.proposals;
+    }
+    pe11_act /= static_cast<double>(kPa2Seeds) * kPa2Years;
+    pe11_passive /= static_cast<double>(kPa2Seeds) * kPa2Years;
+    std::printf("PE11 · Reservas para el invierno (causa 11, P1329), %d partidas de %d años: quien cuida y propone la reserva cada verano "
+                "+%.1f al año (pide 8–10; %lld propuestas), el pasivo +%.1f (pide 0)\n",
+                kPa2Seeds, kPa2Years, pe11_act, static_cast<long long>(pe11_proposals), pe11_passive);
 
     // ---- R11
     std::int32_t rival = 0;
@@ -606,6 +659,7 @@ int main(int argc, char** argv) {
     };
     std::printf("Comprobación:\n");
     verdict("PA2 (pasivo: prestigio ≤ techo_pasivo todo el tiempo)", pa2_over == 0);
+    verdict("PE11 (causa 11: quien prevé +8 a +10 al año, el pasivo 0)", pe11_act >= 8 && pe11_act <= 10 && pe11_passive == 0);
     verdict("R9a (cuida: 5–8 mandatos al año)", care_y >= 5 && care_y <= 8);
     verdict("R9b (descuida: 0–2)", neglect_y <= 2);
     verdict("R9c («Te siguen» nunca en el 1.º año)", care_followed_y1 == 0);

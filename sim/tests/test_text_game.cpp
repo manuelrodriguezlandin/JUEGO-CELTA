@@ -1388,7 +1388,8 @@ TEST_CASE("QA 1 of the mountain: the windy eve and the fire's cuts in Iria's wor
     CHECK(many.find("(Se corta el tiempo tras 1 día: el fuego de la quema se ha escapado.)") != std::string::npos);
     CHECK(many.find("Una chispa prendió la cubierta de la casa de Nicer.") != std::string::npos);
     CHECK(many.find("La quema que mandaste se salió de vuestro monte: pierdes prestigio") != std::string::npos);
-    CHECK(many.find("Prestigio: 55") != std::string::npos);  // 60 (techo_pasivo, P1303) - 5
+    // 60 (techo_pasivo, P1303) - 5; no stores for the winter (cause 11): nobody proposed the 106 or the 102 (P1329).
+    CHECK(many.find("Prestigio: 55") != std::string::npos);
 }
 
 // ---- Stage 4b of C1, the text (ADR 0063 §16.2.4, §19.2) ----

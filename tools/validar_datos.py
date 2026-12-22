@@ -2583,6 +2583,11 @@ PRESTIGE_PARAMETERS = {
     "encargos_casa_cargada": ("encargos", 1, 100, "int"),
     "confianza_mandar_parientes": ("porcentaje", 0, 100, "int"), "voz_rival_rencor": ("confianza", 0, 100, "int"),
     "techo_pasivo": ("prestigio", 0, 100, "int"),
+    # E2e (P671, modos-de-juego §4.10.2 bis): causes 11, 15 and 16.
+    "reservas_casa": ("prestigio", 0, 20, "int"), "reservas_margen": ("prestigio", 0, 20, "int"),
+    "reservas_tope": ("prestigio", 0, 100, "int"), "acaparar": ("prestigio", 0, 50, "int"),
+    "acaparar_dias": ("dias", 7, 91, "int"), "acaparar_tope": ("prestigio", 0, 100, "int"),
+    "hambre_evitable": ("prestigio", 0, 100, "int"), "invierno_sin_prever": ("prestigio", 0, 100, "int"),
 }
 
 

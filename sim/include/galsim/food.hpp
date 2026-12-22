@@ -626,6 +626,34 @@ struct HouseFood {
     std::int64_t weeks_x10() const noexcept;
 };
 
+// E2e (P671, causes 15 and 16 of the prestige; economia.md §16.5): the houses
+// of a castro as the loans see them today (one definition of lo justo and el
+// margen, FoodSystem::margin_line) and what the castro could give each one:
+// the reserve set aside by the other houses plus what they have above their
+// margin (grain and beans, as a loan gives).
+struct CastroCover {
+    std::vector<PersonId> house;  // lowest member of each house, in house-id order
+    std::vector<std::vector<PersonId>> members;
+    std::vector<std::int64_t> need_day;
+    std::vector<std::int64_t> free;     // food + acorns (what counts against lo justo)
+    std::vector<std::int64_t> reserve;  // set aside for a bad year (norm 106)
+    std::vector<std::int64_t> just;
+    std::vector<std::int64_t> margin;
+    std::vector<std::int64_t> spare;    // max(0, min(food - margin, grain and beans))
+    // What house g lacks, as a loan would ask it: min(lo justo - free,
+    // prestamo_semanas of its need); 0 if it is not below lo justo.
+    std::vector<std::int64_t> gap;
+    // A member of house g went hungry (hunger_of >= dias_hambre_bajo).
+    std::vector<std::uint8_t> hungry;
+    // What the castro could give house g: the spare of its kin houses (900
+    // only between kin, P1281) and, if the house goes hungry, the reserve of
+    // the other houses (901 opens it to any house; the reserve is for hunger,
+    // «pasó hambre con la reserva llena», modos-de-juego §4.10.5).
+    std::vector<std::int64_t> could;
+    std::size_t size() const noexcept { return house.size(); }
+    std::int64_t could_for(std::size_t g) const noexcept { return could[g]; }
+};
+
 // The herd of a castro as the food would decide it at its next slaughter day
 // (P740, P745; FoodSystem::herd_view): the same reckoning as the selection
 // and the pig slaughter, read-only, for the text's card, `gente`, the
@@ -706,6 +734,10 @@ public:
     // surplus). For the larder (ADR 0076), which reads them once a day: it
     // saves a second pass over the provisional households.
     std::vector<HouseFood> houses_processed(const World& world, SettlementId settlement) const;
+    // E2e: the houses as the food grouped them today with their lo justo, el
+    // margen and what the castro could give each one (empty if the food did not
+    // process `settlement` today). For the prestige's causes 15 and 16; read only.
+    CastroCover cover_today(const World& world, SettlementId settlement) const;
     // The house food of an arbitrary group of living people (their shares
     // summed), with the need of `day`. For the assembly, whose houses are those
     // of its own day.
@@ -985,6 +1017,10 @@ private:
     OrderResult economy_order(World& world, const Order& order);
     OrderResult open_reserve(World& world, const Order& order);
     std::int64_t just_kcal(const World& world, SettlementId sid, const HouseFood& house, std::int64_t today) const;
+    // El margen of a house over its lo justo: the larder's margen_comida, or
+    // the weeks of the norm 106 in force if more (one definition for the
+    // loans and CastroCover).
+    std::int64_t margin_line(std::int64_t just, std::int64_t need_day, std::int64_t reserve_weeks) const;
     std::pair<std::int64_t, std::uint8_t> give_store(std::span<const PersonId> from, PersonId to, std::int64_t amount,
                                                      std::uint8_t mask);
     Fixed errand_trust(const World& world, std::span<const PersonId> members, std::int64_t today) const;

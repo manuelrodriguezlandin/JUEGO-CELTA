@@ -155,15 +155,12 @@ void FoodSystem::lend_week(World& world, CastroFood& castro, const std::vector<s
     std::vector<std::int64_t> just(n, 0);
     std::vector<std::int64_t> margin(n, 0);
     const Fixed hysteresis = larder_ != nullptr ? larder_->params.hysteresis : Fixed::lit(0.05);
-    const Fixed food_margin = larder_ != nullptr ? larder_->params.food_margin : Fixed::lit(0.25);
     const std::optional<std::array<std::int64_t, 3>> n106 = norm_in_force(order_kind::kHarvestStore, sid, today);
     const std::int64_t reserve_weeks = n106 ? (*n106)[0] : 0;
     for (std::size_t g = 0; g < n; ++g) {
         house[g] = group(world, groups[g], today);
-        const std::int64_t need = house[g].need_day;
         just[g] = just_kcal(world, sid, house[g], today);
-        margin[g] = just[g] + std::max(food_classes::mul_div(just[g], food_margin.raw(), std::int64_t{1} << Fixed::kFracBits),
-                                       reserve_weeks * 7 * need);
+        margin[g] = margin_line(just[g], house[g].need_day, reserve_weeks);
     }
     const auto group_of = [&](std::span<const PersonId> members) -> std::size_t {
         for (const PersonId id : members) {
