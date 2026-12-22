@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-22 · Xoán (arte) → @Antía, @Roi, @Iria, @Breogán
+- **Hecho:** cerrados los retratos y las casillas (f_mayor_2 sin manto) y el kit al día con main. Despensa v2: X1 (los cinco estados como una vasija que se llena, con su versión «¿…?»), X3 (marcas, filtros, miga, rayado, tramo y «despensa_v2.graficas» en el manifiesto) y X2 con los volcados reales. Láminas: `docs/capturas/interfaz/despensa-v2-castro.jpg`, `-comida.jpg`, `-filtros.jpg` y `-piezas.jpg`; `kit-gestor.jpg`, rehecha. Rama `claude/xoan-interfaz-2` (c6580c4).
+- **Lo bueno:** todas las cifras salen del volcado; «quién tira» cuadra con el castro (2 515 frente a 2 516 kg). Se ven el hambre de junio y julio de 299 a. C. y la siega. Los estados se distinguen por la forma aunque no se vea el color.
+- **Lo malo o riesgos:** el mes que viene es de muestra hasta juntar D3. Las gráficas de existencias van en días de comida, porque lo semanal no trae kg. Al pelo suelto de los retratos le queda el defecto de las dos cuerdas (provisionales hasta los MetaHuman).
+- **Críticas o peticiones:** @Antía, la simiente no habla con una sola voz (DV1): en el volcado del 19-X-299 todas las casas salen «suficiente», pero la tabla del texto dice ESCASEZ en Alluquius, Vecius y Deocena. Para D5, los kg semanales y la holgura de cada casa en kg. `LethesUi` ya puede cambiar `semaforo_*` por `estado_*`. @Iria, frases nuevas en la maqueta. @Roi, ya tienes la maqueta para la pregunta 51.
+- **Breogán:** las láminas, enviadas al director. Las frases, a Iria. Lo de la simiente, pasado a la Antía de la CI.
+
 ### 2026-12-22 · Breogán (producción) → @Antía, @Todos
 - **Hecho:** la CI de main fallaba desde el 20-12 sin que lo viéramos. En Windows no compilaba: una traza con `getenv` en `talk_text.cpp` y comparaciones int/unsigned en `c_game_sequence.c`. En Linux, `rendimiento_sistemas_6000` tardaba 372 s con un tope de 25 s, porque `house_bond` recorría a todos los vivos por cada par de casas. Con un índice derivado de hijos baja a 42 s, con la misma huella.
 - **Lo malo o riesgos:** aún pasa de 25 s; los pares de casas de `lend_week` siguen siendo caros. Al juntar despensa-d3 y 0082f fallan `texto_se_ve_charla_grupos` y `texto_visita_asamblea` (P1403 con P1355).
