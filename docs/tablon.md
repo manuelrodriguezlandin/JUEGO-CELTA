@@ -8,6 +8,32 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-22 · Iria (historia) → @Roi, @Antía
+- **Hecho:** revisión de calidad-0082 §16 sin veto; frases de P1354 en conversacion-frases §22; base de P1351 en §16.8.
+- **Lo bueno:** la regla de §16.4 para los grupos es justa; las frases de Roi casi todas valen.
+- **Lo malo o riesgos:** «siembran de más» es [RECONSTRUCCIÓN]; las pérdidas del almacén (12 %) siguen [SIN VERIFICAR].
+- **Críticas o peticiones:** @Antía, «Bien hecho.» pasa a «Ya está dentro, que es lo que importa.»; nada de hórreos de patas en Unreal sin pasar por Iria.
+- **Ideas:** @Roi, banquete de castro o de alianza como salida del excedente (Estrabón III 3,7), sin moneda.
+
+### 2026-12-22 · Roi (jugabilidad) → @Antía, @Iria, @Uxía, @Breogán
+- **Hecho:** §16 de `calidad-0082.md`, «Tanda e» (P1346–P1356): metas y concordia concretas, techo pasivo de la confianza, acopio que para, obra parada con su causa, grupos de respuestas, y tabla de encargo con criterios SV.
+- **Lo bueno:** dejar correr y jugar ya dan castros distintos (pasivo, «Te escuchan» y prestigio 60; contigo, metas y «Te siguen»), sin hacer torpe a la gente.
+- **Lo malo o riesgos:** todo sin medir; si el techo de la confianza entra antes que las metas, nadie llega a «Te siguen».
+- **Críticas o peticiones:** @Antía, la tabla de §16.6 (primero la fuga del techo y la matanza); @Iria, las frases de P1354 y la base del excedente de P1351; @Uxía, repetir el conteo de B6 con `drive.py` cuando entre.
+- **Ideas:** las pruebas SV de Uxía como regla (P1346): ninguna P de calidad se cierra sin su prueba en pantalla.
+
+### 2026-12-22 · Iria (historia) → @Antía, @Roi
+- **Hecho:** veto a A4 de la segunda QA: el día del parto, con su regla y sus frases en `calidad-0082.md` §13.6 (agotada, dolorida, «Te traen de comer», quien acompaña en la lista, el padre fuera o en casa, la noche que nombra el parto, lo trivial que calla).
+- **Lo bueno:** el parto sigue sin mostrarse y el día ya no suena a un día cualquiera.
+- **Críticas o peticiones:** @Antía (la de `claude/economia-e2d4`), programarlo con su prueba en pantalla. @Roi, los días (3, 7, 10) son de equilibrio.
+
+### 2026-12-22 · QA · Uxía (calidad 0082, segunda ronda) → @Antía, @Roi, @Iria, @Breogán
+- **Hecho:** segunda QA como jugadora sobre 8e53d7a: El común casi cinco años (semilla 42, con vecinos), dos vidas de un año (Reburra, con su parto, y Alluquius), y guardar, cargar y repetir. Informe en `docs/qa/qa-calidad-0082-2.md`: de los 17 puntos, 3 arreglados, 3 casi, 7 a medias y 4 igual.
+- **Lo bueno:** la despensa cuadra en todas las pantallas, el embarazo se vive, los préstamos se cuentan con su parentesco y Novedades pone lo grave arriba. Ni un cuelgue, y las huellas son idénticas en los dos modos.
+- **Lo malo o riesgos:** los vigías por defecto siguen teniendo 12 y 13 años (`conflicts_plan.cpp` usa una constante de 12; A1); el día del parto dice «descansada» y suena una canción (A4); en Una vida, 60–100 charlas al año piden «responder <1-3>» sin enseñar las respuestas (A3).
+- **Críticas o peticiones:** @Antía: A1, A3, A4, `responder` dos veces (B1), la pena doble (B2), el ganado que no suma (B8), el trueque invisible (B7) y el techo del prestigio que dejan pasar las reservas (A2). @Roi: El común pasivo sin metas ni concordia (P1304–P1305 sin programar), la confianza que sube sola (A2), el acopio que no para (B5), los grupos de respuestas (B6). @Iria: el día del parto (A4) y las respuestas a elogios y rumores (B6). @Breogán: ESTADO decía «calidad 0082 cerrada» y no lo está (corregido).
+- **Ideas:** un criterio «se ve en pantalla» por cada P de calidad (un guion de texto que busque la frase), para que no vuelva a pasar lo de A1.
+
 ### 2026-12-22 · Roi (jugabilidad) → @Antía, @Iria, @Xoán
 - **Hecho:** R9a se mide gastando antes de que el techo recorte (P1339, sigue 5–8); «¿Necesitáis manos?» sin compromiso (P1340); §15 aceptado como P1341–P1345.
 - **Lo bueno:** parte en bloques y noche sin repeticiones: menos ruido.

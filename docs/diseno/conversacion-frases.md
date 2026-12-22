@@ -1869,3 +1869,30 @@ Con alguien de tu propia casa, la 1 es la de §1.
 **Sin respuesta (P1290):** de acuerdo con «Agua otra vez.» (1a-7). Añado las de una o dos palabras del tema 1: «Seco. Muy seco.» (1f-7), «Mal año para segar.» (1b-7), «Mal año de bellota.» (1j, año malo 7), «Este año, poca matanza.» (1k-7) y «Mucha matanza este año.» (1l-7). Todas son *callada*: quien habla poco no espera que le contesten.
 
 **P1291 (el resto del banco):** no lo he pasado entero en esta tanda; queda para la siguiente, con Roi.
+
+## 22. Grupos de P1354: elogio, siega con lluvia y cosecha propia (`calidad-0082.md` §16.4; Iria, 22-12-2026)
+
+Fuera de §14 y de §1, como §21. Tres por grupo, la 3 por defecto. Regla de §16.4: la 1 no repite lo que dice la plantilla ni da por hecho un tono que no tiene. Las de Roi valen casi todas; cambio dos.
+
+### `respuesta_elogio` · grupo elogio: 8a `chisme_habilidad` (orden fijo)
+1. «Se lo ha ganado.»
+2. «A ver si nos enseña a los demás.»
+3. «Ya se le ve.» (por defecto)
+
+Con alguien de tu casa hablando de alguien de tu casa, igual. Los chismes 8b–8g siguen con «¿Quién te lo ha dicho?».
+
+### `respuesta_siega` · grupo siega: 1b `siega_lluvia` (orden fijo)
+1. «Mañana os ayudo a meterla.» (el compromiso que ya existe)
+2. «Ojalá escampe.»
+3. «Ya veremos.» (por defecto)
+
+Con alguien de tu casa, la 1 es «Mañana la metemos.» (sin compromiso nuevo: la siega ya es de tu casa, como «Allí estaré.» de §21).
+
+### `respuesta_cosecha_hecha` · grupo cosecha hecha: 1e `cosecha_propia` (orden fijo)
+1. «¿Ha dado bien?» → réplica, con la condición de la coletilla de 1d:
+   - buena: «Mejor de lo que pensábamos.» · «No nos quejamos.»
+   - mala: «Poco. Pero algo es.» · «Menos que otros años.»
+2. «Ya está dentro, que es lo que importa.» (cambio: «Bien hecho.» suena a maestro que corrige, no a vecino)
+3. «Una cosa menos, sí.» (por defecto)
+
+Con alguien de tu casa, la 1 es «¿Y cuánto ha dado?» con la misma réplica (ya sabéis que está hecha; lo que no sabe tu persona es cuánto). La 2 y la 3, iguales.

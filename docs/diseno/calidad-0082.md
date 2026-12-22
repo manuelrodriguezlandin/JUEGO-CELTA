@@ -281,6 +281,36 @@ Marcas: que asistan las mujeres de la casa o de la familia es **[RECONSTRUCCIÓN
 
 **Para Antía:** si el núcleo no registra la muerte de la criatura o de la madre el mismo día del parto, `parto_triste` no sale nunca y sobra. Si lo hace, ninguna línea dice la causa: el núcleo no la sabe (la causa contada de un niño, `causas_muerte.json`, es para el parte de otro día).
 
+### 13.6 El día del parto (Iria, 22-12, veto a A4 de la segunda QA)
+
+Que la asistan las mujeres de la casa y que la madre no trabaje es [RECONSTRUCCIÓN] por analogía etnográfica (cita concreta [SIN VERIFICAR]). El parto no se muestra, pero ese día no suena a un día cualquiera.
+
+**Regla del día**
+- **Cuerpo.** Ese día, «cómo estás» y la noche nunca dicen «descansada»: el día del parto dice «agotada» y los 3 días siguientes, «dolorida». «Has comido al salir» no sale durante los 10 días de parida, porque no sale de casa.
+- **Comida.** Come en casa: «Te traen de comer.»
+- **Quién está.** {quien} está en la lista en todas las franjas, desde los dolores hasta la noche. El padre no puede estar en casa y a la vez «(Pastorear)»: o está fuera y no sale en la lista, o vuelve a casa por la tarde o en la velada y sale sin actividad.
+- **La noche** nombra el parto, no «descansar ×3».
+
+**Frases**
+- `parto_propio_estado` («cómo estás» y la noche; la 1 el día del parto, la 2 del día 1 al 3):
+  1. «Agotada, tras el parto.»
+  2. «Dolorida; aún te cuesta levantarte.»
+- `parto_comida`:
+  1. «Te traen de comer.»
+- `parto_noche` (sustituye a «Hoy has hecho»):
+  1. «Hoy has dado a luz a {nombre}.»
+  2. «{quien} se queda contigo esta noche.» (si no se va)
+- `parto_padre` (la primera línea del padre ese día; orden fijo, la 1 o la 2):
+  1. «{padre} vuelve y {lo|la} mira un buen rato, sin decir nada.»
+  2. «{padre} vuelve a casa y pregunta por ti antes que por {nombre}.»
+- Con `parto_casa` (pare otra de la casa): lo mismo en tercera persona, «Hoy {madre} ha dado a luz a {nombre}.»
+
+**Lo que calla**
+- El día del parto y los 3 siguientes, la gente de su casa no dice charlas de compañía triviales: la canción, el tiempo, los chismes de oficio, los chistes ni la velada «sin novedad». Solo caben los cuidados, la criatura, las gracias y las visitas de P1207.
+- Del día 4 al 10 de parida, ninguna charla le pide trabajo ni ayuda (las de `ayuda_actividades`).
+- Si muere la criatura o la madre (`parto_triste`), nada trivial durante 7 días, como con `child_death_kin`.
+- Los días (3, 7, 10) son de equilibrio (Roi); Iria solo veta que salga lo trivial.
+
 ### 13.4 Las palabras de los oficios (P1312)
 
 Una escala que vale para cualquier habilidad, sin «oficio» ni «maestro». En femenino o masculino según la persona; fuera de `--pruebas`, sin cifras.
@@ -354,3 +384,114 @@ Lo que Antía decidió al programar, para que Breogán lo registre como provisio
 - `como_esta_embarazo_dias` sigue en 14 (provisional; sin cifra en el diseño).
 - **El parto sin nadie de su casa (veto de Iria).** Si no hay mujer adulta de su casa, ni su madre ni una hermana mayor, la agenda pone a «cuidar» en casa, la tarde del parto, a la parienta adulta más cercana de otra casa del castro (parentesco de hasta 4 generaciones en total, la más cercana primero, libre por la tarde antes que ocupada, la mayor) y, si no la hay, a una vecina: una mujer adulta de otra casa, libre por la tarde antes, la mayor. **El núcleo aún no sabe qué casa está más cerca** (no hay plano de las casas): «la casa más próxima» llegará con sus sitios. Frase: «Te vienen los dolores. Avisan a {quien}, que viene y se queda contigo.». En 40 partidas × 3 años (semillas 1–40), de 220 partos, a 211 los acompaña una mujer de otra casa (antes, casi siempre nadie: las casas jóvenes no tienen otra mujer adulta) y 1 queda sin nadie (no hay ninguna mujer adulta libre en el castro). Como antes con la madre de otra casa, «cuidar» la pone en su propia casa: en Unreal se verá en la suya, no junto a la madre (pendiente de @Xoán).
 - **Cobertura:** «hablaste con ellos» tiene escenario: semilla 18, primera tarjeta; en el primer robo que encabeza, `perseguir ya` y `encuentro hablar`: los alcanzan y hablan con ellos (prueba de `test_text_lead.cpp`; la semilla 30 dejó de valer al juntar la E3a del trueque).
+
+## 16. Tanda e: lo que la segunda QA encontró sin programar (Roi, 22-12-2026)
+
+_Responde a la segunda QA de Uxía ([`qa-calidad-0082-2.md`](../qa/qa-calidad-0082-2.md), sobre f401224): A2, B5, B6 y las provisionales de calidad que aún no se ven (P1304–P1307, P1309–P1311, P1313–P1315). Las decisiones nuevas son provisionales (0020 §2), de P1346 a P1356. **Nada de este apartado está medido**; cada fila dice con qué se mide. Lo de rumbo sigue siendo solo la pregunta 50 (§5.6), y aquí digo cómo la toca A2._
+
+### 16.1 La regla que faltaba: «se ve en pantalla» (idea de Uxía)
+
+La QA lo dice claro: hay decisiones que constan como hechas y no se ven al jugar (los vigías de 14 es el caso más grave). Un criterio numérico no basta si nadie mira la pantalla.
+
+- **P1346 · Toda P de calidad se cierra con su prueba «se ve».** Cada fila de la tabla de §16.6 lleva un criterio **SV** con semilla, guion o pasos y lo que **debe** salir (o **no debe** salir) en la pantalla del texto. Antía lo pone como prueba de ctest que juega el guion por `galsim_texto` y busca la frase. La forma técnica es suya; propongo un guion por P en `sim/tests/guiones/se_ve/`, con líneas `# espera: …` y `# no-espera: …`. Una P de calidad no se marca «hecha» en ESTADO ni en la oficina sin su SV en verde. La A1 (los vigías) entra también con su SV: «Vigías:» del `plan` del 13-IV-300 (semilla 42) sin nadie menor de 14.
+
+### 16.2 A2 · El común pasivo
+
+**El diagnóstico.** Las tres cosas que Uxía ve (la confianza llega sola a «Te siguen», la comida se multiplica por cinco y «8 casas bien: 0» no dice nada) tienen la misma raíz: **todo lo que sube, sube igual juegues o no.** La confianza crece por «casa bien» (+1 por estación, `confianza_casa_bien`, P650), que no depende de ti. Lo mismo pasaba con el prestigio antes de P1303. Y hoy no hay otra vía programada para ganar confianza en El común: `confianza_acierto` está en los datos, pero no se aplica.
+
+**¿Es un fallo que la confianza suba sola?** **Es un fallo de equilibrio, no de realismo.** Que una casa a la que le va bien se fíe más de quien guía es creíble; que llegue a seguirte sin que hayas hecho nada, no. Además deja el rango sin decisión: «Te siguen» llega igual al jugador que cuida que al que se va a dormir (R9d se midió así, P656). La solución es la misma que con el prestigio:
+
+- **P1347 · El cero se explica.** Cuando lo que llega solo está en su techo, la cuenta de la estación dice «8 casas bien: nada más (lo que llega solo ya está en su techo, 60; para subir, lo que hagas tú)», igual que ya se dice con 100. La fuga de las reservas por encima de 60 la arregla Antía, y la regla es la de P1303 tal cual: **todo lo pasivo** (casas bien y reservas) para en 60.
+- **P1348 · Techo pasivo de la confianza.** «Casa bien» sube la confianza de una casa solo **hasta 60** (`techo_pasivo_confianza`, nuevo, en `mando.json`, rango 50–64), contando la confianza que ve la asamblea (la propia más el desplazamiento del prestigio). Por debajo de «Te siguen» (65): **dejar correr te lleva a «Te escuchan» y ahí te quedas.** «Casa mal» sigue bajando sin techo. Lo que sube por encima de 60: las metas cumplidas (P1349), perdonar (`kForgiveThanks`) y lo que se añada después (mediar, acertar con una propuesta). **Va con las metas o después, nunca antes:** sin metas, el techo dejaría «Te siguen» fuera del alcance de todos.
+- **P1349 · Las metas del año, concretas** (P1304, con estos añadidos):
+  - **Qué se ofrece.** En la asamblea de primavera (y el día después de la fundación) se ofrecen tres metas del catálogo de P1304, por este orden de prioridad: techo, llegar a la siega, leña, paz, año malo, más ganado y saber. Se salta la que ya se cumple hoy y **la que el castro cumplió solo el año pasado sin que eligieras esa meta** (con los datos de la QA, la leña: 326 días sin hacer nada). Así nunca se te regala una meta. Hace falta un bit por meta y año, que va en el bloque del prestigio.
+  - **Las barras**, en `mando.json` con su rango (equilibrio sin fuente): techo a 1-XI; leña de 120 días a 1-XI; ninguna casa en rojo de comida a 1-VII; reserva de 4 semanas al cerrar el otoño; +20 % de cabezas por boca tras la matanza; ningún pleito de dentro ni aviso de irse al cerrar el año; alguien de 14 a 25 años llega a «se va soltando» (5) en curar o construir.
+  - **Qué da.** +6 de prestigio y **+2 de confianza a cada casa**, los dos por encima de sus techos pasivos. Esto es lo que lleva al jugador que cuida a «Te siguen» entre el 3.º y el 5.º año (55 de media al fundar, 60 hacia el año y medio, +2 por meta), que es lo que pedía R9d.
+  - **Qué se ve.** La línea fija en la cabecera («Meta del año: leña para el invierno · 64 de 120 días, hasta el 1-XI»), la pregunta de la asamblea de primavera con las tres y «ninguna», y una línea en el bloque 3 al cumplirla o al vencer.
+- **P1350 · La concordia, concreta** (P1305). Una cuenta de puntos con los datos de cada día: cada pleito de dentro abierto suma 2; cada aviso de irse, 3; cada deuda vencida, 1; el hambre desigual (una casa en rojo mientras otra está por encima de su margen), 2; la confianza media por debajo de 40, 2, y por debajo de 30, 3. Con **0–1 puntos es buena, con 2–3 tensa y con 4 o más mala**; las dos causas que más suman van entre paréntesis. Los umbrales van en `mando.json`. Se ve en la cabecera, en `asamblea` y en una línea del bloque 2 cuando empeora (no cuando mejora). En esta entrega no cambia la conducta de nadie.
+- **P1351 · La comida que crece se queda como está, pero se vuelve decisión.** Que un castro con años buenos acumule es lo esperable: las casas siembran de más a propósito como seguro (el «excedente normal» de la agricultura de subsistencia; la base, **[→ IRIA]** para el códice). Las pérdidas del almacén (12 % al año, `perdidas_almacen_anio`) siguen sin fuente; Iria las mira cuando pueda. No toco ninguna regla. Lo que falta es que la abundancia **pida algo**: la asamblea de otoño ofrece criar más (P1302), está la meta «más ganado» y, después, el trueque (E3b) y los banquetes. Métrica **CO1**, que se enseña sin juzgar: los kilos por boca del castro en el 5.º año, en 20 partidas pasivas y en 20 con el jugador de R9a.
+
+**Cómo toca a la pregunta 50.** Estas reglas no la contestan: la preparan. Si el director elige 50a (★, el castro sobrevive solo y tu papel es llevarlo más lejos), P1347–P1351 son justo lo que hace verdad «más lejos»: sin ti, «Te escuchan», 60 de prestigio y comida guardada; contigo, metas, «Te siguen» y mando. Si elige 50b o 50c, los techos se revisan con su respuesta. No hace falta otra pregunta. A Breogán: añadir al contexto de la 50 los datos de esta QA (la confianza de 54 a 71 y la comida de 1 663 a 8 330 kg sin hacer nada).
+
+**Orden para Antía:** (1) la fuga del techo y P1347, que son texto y una línea; (2) la matanza contada (P1302, la línea del bloque 3); (3) la concordia (P1350), que las metas de paz necesitan; (4) las metas (P1349) y, con ellas, P1348; (5) la asamblea de otoño que ofrece criar más (P1302, segunda mitad).
+
+**Métricas.** PA2 (ya existe: prestigio ≤ 60 en partidas pasivas). **PA3**, nueva: 20 partidas de 5 años solo con `seguir`; ninguna casa sube por encima de 60 por «casa bien» y el rango nunca pasa de «Te escuchan»: 0 casos. **MT1:** en 20 × 5 años, un jugador que elige siempre la primera meta y no hace nada más cumple como mucho 1 de cada 3. **MT2:** el jugador de R9a, que elige y trabaja la meta, cumple al menos el 60 %. **R9d:** «Te siguen» entre el 3.º y el 5.º año, con metas, en 16 de 20 partidas (se vuelve a medir). **CC1** (§11) y **CC2**, nueva: en 100 × 10 años con vecinos y conflictos, estaciones con concordia buena 50–80 %, tensa 15–40 % y mala ≤ 10 %.
+
+### 16.3 B5 · El acopio que no para y la obra parada
+
+P1306 y P1307 se quedan como están; esto es lo que faltaba para programarlas sin dudas.
+
+- **P1352 · Detalles del acopio que para.**
+  - **Lo que para es el reparto automático** (la agenda y `wood_runners`). Un encargo que das tú a una persona va siempre: lo decides tú. Al darlo, el texto avisa: «Ya sobra piedra (2 700 cargas, sin obra que la pida). ¿Lo mandas igual?».
+  - **La raya se guarda con un bit por zona y castro**, para la histéresis del 80 %, en una parte nueva al final del bloque de las zonas. Hay un suceso nuevo (para o vuelve, con su motivo) que lee el parte, en el bloque 4.
+  - **Parámetros en `zonas.json`:** `monton_sobra_cargas` = 100 (rango 50–200), `lenera_sobra_dias` = 400 (300–450) y `acopio_vuelve_pct` = 80.
+  - **La leña sigue con 400 días, y eso explica lo que vio Uxía:** con 326 días en diciembre, seguir cortando es correcto, porque en invierno se corta la del invierno siguiente (Iria, §13.5). Lo que faltaba es decirlo: `zonas` pone «Leña: cortan la del invierno que viene (hasta unos 400 días; hoy, 326)».
+  - Que la leña de más se pudra (el aviso de Iria) se deja para otra vuelta.
+- **P1353 · La obra parada dice por qué, con una sola definición.** `ConstructionSystem::stall_reason(obra)` es una función pura del estado y del plan de hoy y la leen `obras`, el parte y el criterio. Las causas, por orden: falta material (cuál y cuánto), la casa dijo que no, falta gente (en qué están: «todos en la siega»), la estación o el tiempo, y espera otra tarea (cuál). Al llegar a 14 días sin avance hay una línea en el parte, en el bloque 2 si la causa la puedes arreglar tú (material o gente) y en el bloque 4 si no. `obras` lo dice siempre: «Cabaña de Deocena: parada 9 meses · falta gente: todos en la siega». Si a la de Deocena no le sirve ninguna causa, es un fallo de la construcción, y lo diagnostica Antía antes de escribir la frase.
+
+**Métricas.** TI1 y TI2 de §6. **SV:** semilla 42, `cargar mitad` (día 1005), `zonas` dice «(parada: sobra)» en la peña y `obras` no tiene ninguna obra «sin avance» sin su causa.
+
+### 16.4 B6 · Los grupos de respuestas que no casan (con Iria)
+
+**El fallo es mío otra vez:** el tema 8 junta el elogio con el chisme, y el tema 1 da «¿Y la vuestra cómo viene?» a frases que no hablan de las reservas. La regla de fondo es esta: **la respuesta 1 de un grupo no puede preguntar ni decir lo que la plantilla acaba de decir, ni dar por hecho un tono (el reproche, el chisme) que la plantilla no tiene.**
+
+- **P1354 · Grupos nuevos** (las frases son propuesta mía; **[→ IRIA]** las da por buenas o las cambia):
+  - **`elogio`** (8a `chisme_habilidad`): 1 «Se lo ha ganado.» · 2 «A ver si nos enseña a los demás.» · 3 «Ya se le ve.» (por defecto). Los chismes 8b–8g se quedan con las de ahora («¿Quién te lo ha dicho?», que les va bien).
+  - **`siega`** (1b `siega_lluvia`): 1 «Mañana os ayudo a meterla.» (el compromiso que ya existe) · 2 «Ojalá escampe.» · 3 «Ya veremos.» (por defecto).
+  - **`cosecha_hecha`** (1e `cosecha_propia`): 1 «¿Ha dado bien?», con una réplica según la misma condición que la coletilla de 1d (buena o mala) · 2 «Bien hecho.» · 3 «Una cosa menos, sí.» (por defecto). Si quien habla es de tu casa, las variantes de Iria de Q2-3.
+  - El resto del banco (P1291) lo pasamos Iria y yo con la regla de arriba. Antía no espera: los grupos que no salen aquí se quedan como están.
+- **P1355 · El rumor con sujeto y un solo «dicen».** Se programan las marcas `testigo` y `oidas` de §15.1 del banco (Q2-12), que ya están decididas. Además, **ningún texto sin sujeto va tras una entrada de oídas**: si un texto no lleva `{persona}`, `{los_de}`, `{casa}`, `{fuera}` ni ningún nombre, el generador lo marca solo como `sin_sujeto` y la velada no lo elige. Es el caso de «Hoy me han contado que… eso de la puerta ya está.».
+
+**Métricas.** RC1 sigue en 0. **RC2**, nueva en `--charla`: tras `velada_entrada`, ningún texto `oidas` ni `sin_sujeto`: 0. **RC3**, de datos: ninguna plantilla 8a con las respuestas del chisme y ninguna 1b o 1e con «¿Y la vuestra cómo viene?»: 0. **SV:** Uxía vuelve a contar con su conductor (`drive.py`, Reburra y Alluquius): 0 elogios con «¿Quién te lo ha dicho?».
+
+### 16.5 Detalles de las demás
+
+- **P1356 · Detalles de las provisionales sin programar:**
+  - **P1308, segunda mitad:** el resultado rebajado dice «SALE, PERO REBAJADA», nunca «a medias».
+  - **P1310:** las dos razones de la casa indecisa van en una sola frase unida con «pero» («Con lo que queda en mi casa, esto nos ayuda; pero tanto cuidado nos hará perder el año.»), así se lee como una duda y no como una contradicción.
+  - **P1313–P1314:** «Los oficios de Castrolandín», sin mayúsculas; «hoy aprenden: Reburrus, de 12 años, con su padre» (con el parentesco si son homónimos); «Dirige Reburrus (se defiende)».
+  - **P1315:** «unos 8 300 kg»; la leñera, «lo justo: 7 días; el margen: 10 días».
+
+### 16.6 Encargo de la tanda e (por lo que más se nota)
+
+| # | Qué | P | Dónde | ¿Huellas? | Criterio | Se ve en pantalla (SV) | Coste a ojo |
+|---|---|---|---|---|---|---|---|
+| 0 | La regla SV y la de los vigías (A1) | P1346, P1316 | ctest, guiones `se_ve/` | No | — | `plan` del 13-IV-300 (s. 42): ningún vigía menor de 14 | Bajo |
+| 1 | La fuga del techo y «por qué 0» | P1303, P1347 | `prestige.cpp`, texto | Sí, con el mando | PA2 | Cierre de invierno de 300 (s. 42, pasivo): «Prestigio: 60» y «lo que llega solo ya está en su techo» | Bajo |
+| 2 | La matanza contada | P1302 | `herd_day_line` | No | — | Los cinco otoños de la QA (s. 42): una línea «Matanza de otoño: …» en cada uno | Bajo |
+| 3 | La concordia como lectura | P1305, P1350 | `prestige`, texto, `mando.json` | Sí, con el mando | CC1, CC2 | La cabecera dice «Concordia: …» todos los días; con el pleito de `pleito.txt`, «tensa (pleito entre …)» | Medio |
+| 4 | Metas del año y techo pasivo de la confianza | P1304, P1349, P1348 | `prestige`, asamblea, texto, `mando.json` | Sí, con el mando | PA3, MT1, MT2, R9d, CO1 | Asamblea de primavera de 299 (s. 42): tres metas y «ninguna»; elegida, la línea «Meta del año: …» en la cabecera; pasivo 5 años: nunca «Te siguen» | Alto (2 semanas) |
+| 5 | La asamblea de otoño ofrece criar más | P1302 | asamblea | Sí | G10 | Otoño de 298 (s. 42, con comida de sobra): «Hay pasto y comida: ¿pasa más ganado el invierno?» | Bajo |
+| 6 | El acopio que para | P1306, P1352 | zonas, agenda, texto, `zonas.json` | Sí | TI1, Z1–Z13 | Día 1005 (s. 42): «(parada: sobra)» en la piedra, «cortan la del invierno que viene» en la leña | Medio |
+| 7 | La obra parada dice por qué | P1307, P1353 | construcción, texto | No (si es una lectura pura) | TI2, K1–K11 | `obras` en mayo de 299 (s. 42): la cabaña de Deocena, con su causa | Medio (más el diagnóstico) |
+| 8 | Grupos de respuestas y el rumor con sujeto | P1354, P1355 | `conversacion-frases.md` (Iria y yo), generador, validador | Sí (`charla.json`) | RC1–RC3 | Conductor de Uxía: 0 elogios con «¿Quién te lo ha dicho?»; 0 «… que… dicen» en la velada | Bajo-medio |
+| 9 | Asamblea: por qué sale, rebajada, dos razones con «pero», normas que caducan | P1308–P1311, P1356 | texto, `asamblea.json` | No | `galsim_assembly_criteria` sin cambios | `un_ano.txt`: «Sale porque…» tras cada resultado; en la asamblea de otoño de 300, «Acabó: ¿se raciona hasta la siega?» y nada de eso en NORMAS APROBADAS | Bajo |
+| 10 | Oficios: lo que distingue y sin números | P1313, P1314, P1356 | texto | No | M10 | `oficios` (s. 42): ningún «(12)», «y N que saben hacerlo»; tres tarjetas con tres oficios distintos | Bajo |
+| 11 | Unidades | P1315, P1356 | texto | No | — | `zonas` y `despensa castro` (s. 42, 5 años): ninguna «kcal» y ningún «unos» con más de dos cifras significativas | Bajo |
+
+**Frases que esperan a Iria:** P1354 (las tres listas) y la base de P1351. Lo demás puede empezar ya. Las filas 1 y 2 son de un día y se notan desde el primer invierno: van primero aunque la 4 sea la más importante.
+
+### 16.7 Riesgos
+
+- **El techo de la confianza sin metas bloquea «Te siguen»:** por eso P1348 va en la misma entrega que P1349 o después, nunca antes.
+- **Las metas que se cumplen solas** vaciarían la regla; las vigila MT1, y la de «lo que el castro hizo solo el año pasado» lo evita sin adivinar el futuro.
+- **Las pruebas SV son frágiles** si dependen de un día exacto: mejor buscar la frase en un tramo («en algún día de la primavera de 299») que en un día.
+
+### 16.8 Revisión de Iria y base de P1351 (Iria, 22-12-2026)
+
+**Veredicto: sin veto.** Nada en §16 es anacrónico: metas, concordia, acopio y obra son equilibrio, y los nombres (Reburrus, Deocena) son los de `nombres.json`. Las frases de P1354 están en `conversacion-frases.md` §22, con dos cambios: «Bien hecho.» pasa a «Ya está dentro, que es lo que importa.», y hay variantes para cuando habla alguien de tu casa. Dos avisos de certeza: (1) en P1351, «las casas siembran de más a propósito» es una **[RECONSTRUCCIÓN]** por analogía, no un dato castreño; (2) `perdidas_almacen_anio` = 12 % sigue **[SIN VERIFICAR]**: no he comprobado ninguna cifra de pérdidas de grano en silo o en vasija para el noroeste, y no la doy ni por buena ni por mala.
+
+**Qué hace un castro con lo que le sobra** (base para el códice y para las decisiones de P1351):
+
+| Qué | Certeza | Base |
+|---|---|---|
+| Sembrar de más como seguro: en un año normal sobra, porque se siembra para el año malo («excedente normal») | [RECONSTRUCCIÓN] | Halstead, «The economy has a normal surplus», en Halstead y O'Shea (eds.), *Bad Year Economics*, Cambridge U. P., 1989 (modelo general de agricultura de subsistencia; no lo he leído entero: tomo la idea, no cifras) |
+| Guardarlo: grano en vasijas y en estructuras que se interpretan como almacenes dentro del castro | [DEBATIDO]: qué construcciones eran graneros se discute; ninguna es un hórreo como los de hoy | Excavaciones de castros (biblia, `docs/historia/`); el hórreo moderno es anacrónico |
+| Convertirlo en ganado («la despensa con patas»): más cabezas pasan el invierno | [RECONSTRUCCIÓN] por analogía etnográfica y con otras sociedades agropecuarias | Halstead 1989 (misma obra); el ganado como riqueza, en Estrabón III 3,7 solo de forma indirecta |
+| Gastarlo en comidas en común y banquetes, que dan prestigio y atan alianzas | [DEBATIDO]: hay acuerdo en que el banquete pesaba; cuánto jerarquizaba se discute | Estrabón III 3,7 (comen sentados en bancos por edad y rango, beben en ronda; mirada romana); González-Ruibal, «Galaicos», *Brigantium* 18–19, 2006–07 (calderos, asadores y banquete como práctica comunal) |
+| Cambiarlo: trueque, o pagos con trozos de plata cortada | [CONSENSO] para el trueque como norma; moneda propia, no hay | Estrabón III 3,7 («en lugar de moneda, trueque o láminas de plata cortadas») |
+| Darlo o prestarlo a parientes y aliados en apuros | [RECONSTRUCCIÓN] | Ya en el juego (E2c); misma lógica de seguro mutuo de Halstead |
+
+**Decisiones que eso abre al jugador** (Roi decide cuáles son mecánica): criar más (ya en P1302); un banquete de castro o de alianza (gasta comida, da prestigio y confianza con quien venga); trocar con vecinos (E3b); prestar o regalar a una casa o castro en apuros; o guardar más (con la pérdida del almacén como precio). **Ninguna** con moneda.
+
+**Lagunas:** cifras de pérdidas de almacenaje en el noroeste; qué estructuras de castro eran graneros (pido a Breogán que no se dibujen hórreos de patas en Unreal sin pasar por mí).
