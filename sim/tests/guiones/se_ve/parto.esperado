@@ -6,11 +6,11 @@ opciones: --seed 42 --modo vida
 + Estás en casa, con Comea (Cuidar), Veroblius. Haces: descansar.
 + Cómo estás: agotada, tras el parto. Te traen de comer.
 1 Hoy has dado a luz a Cilenus.
-+ Acabas el día agotada, tras el parto.
+1 Acabas el día agotada, tras el parto.
 + Cómo estás: dolorida
 + aún te cuesta levantarte.
 - Veroblius (Pastorear)
 - canción en la cabeza
 - Has comido al salir
-- Acabas el día descansada
-- sin novedad
++ Tarde: descansar en casa, con lluvia fuerte.
+- Tarde: descansar en casa, con lluvia fuerte, sin novedad.
