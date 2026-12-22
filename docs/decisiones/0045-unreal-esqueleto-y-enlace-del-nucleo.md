@@ -226,7 +226,8 @@ Está en `tareas-pc.md` §3.11.
   - `validar_unreal.py` la compara con el manifiesto de las cabañas y con `construccion.json`. Cada capa del manifiesto debe tener su fila.
   - **Una capa sale cuando su tarea ha empezado**, no cuando acaba. Así se ve la obra en marcha; el entramado y el barro crecen con su avance.
   - **D4 o D5** según el diámetro (por debajo de 4,5 m, D4), con la planta escalada al diámetro del núcleo y la altura sin tocar.
-  - **La puerta:** 0 es «sin rumbo dado», que es lo que da el núcleo a todas las obras que abre solo, y va al este como en las piezas. Otro valor es el rumbo de la orden 400, desde el norte en el sentido de las agujas del reloj. A eso se suma el giro del solar.
+  - **La puerta:** 0 es «sin rumbo dado», que es lo que da el núcleo a todas las obras que abre solo. Entonces sigue la regla de Iria (22-12, reconstrucción: abrigo de los temporales del oeste; `construccion.md`): al sureste ±20°, o ladera abajo si el solar cae entre el este y el sur (pendiente ≥ 3 %), y nunca entre el suroeste y el noroeste. Otro valor es el rumbo de la orden 400, desde el norte en el sentido de las agujas del reloj.
+  - Es el mismo cálculo en `LethesHut` (`DoorYaw`, con cuatro rayos al suelo a la distancia del radio del solar) y en `terreno_horneado.py` (`door_yaw`, con el relieve del horneado), para que la vista previa coincida.
   - **Las piezas son `WorldDynamic`:** el rayo del suelo (`LethesGround`, solo `WorldStatic`) nunca pone a nadie sobre un tejado, y la malla de navegación sigue rodeando las paredes.
 - **`ALethesScene`** sigue la foto: crea, actualiza y quita las cabañas, y apaga los cilindros y las cajas de `GalSimTestActor`. El texto de pantalla y el sonido siguen en ese actor. El modo de juego la crea si el nivel no la tiene.
 - Está en `tareas-pc.md` §3.21.

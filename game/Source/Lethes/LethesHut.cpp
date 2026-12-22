@@ -55,6 +55,28 @@ namespace LethesHuts
 	// Dwellings below this interior diameter take the D4 pieces, the rest the D5 ones.
 	constexpr float SmallDwellingBelowCm = 450.0f;
 
+	// The door with no bearing of its own (Iria, 22-12; reconstruction: shelter from the western storms,
+	// construccion.md): south-east +-20 deg, or down the slope when the plot falls east to south, never between
+	// south-west and north-west. The same rule and numbers as door_yaw of tools/unreal/terreno_horneado.py, so
+	// that the preview huts agree. Bearings clockwise from the north; returns the Unreal yaw (0 = +X east).
+	double DoorYaw(double TurnDraw, double SlopeEast, double SlopeNorth)
+	{
+		double Bearing = 135.0 + (TurnDraw * 2.0 - 1.0) * FLethesPlaces::PlotTurnDeg;
+		if (FMath::Sqrt(SlopeEast * SlopeEast + SlopeNorth * SlopeNorth) >= 0.03)
+		{
+			const double Down = FMath::Fmod(FMath::RadiansToDegrees(FMath::Atan2(-SlopeEast, -SlopeNorth)) + 360.0, 360.0);
+			if (Down >= 90.0 && Down <= 180.0)
+			{
+				Bearing = Down;
+			}
+		}
+		if (Bearing >= 225.0 && Bearing <= 315.0)
+		{
+			Bearing = Bearing < 270.0 ? 225.0 : 315.0;
+		}
+		return FMath::RoundToDouble((Bearing - 90.0) * 10.0) / 10.0;
+	}
+
 	// The core's condition of a dwelling (GALSIM_CONDITION_ROOFLESS).
 	constexpr int32 ConditionRoofless = 2;
 }
@@ -144,23 +166,36 @@ void ALethesHut::ShowWork(const FGalSimWork& Work, const FLethesPlaces& Places)
 		return Position != INDEX_NONE && Work.TaskProgress.IsValidIndex(Position) ? Work.TaskProgress[Position] : -1.0f;
 	};
 
-	// The hut stands on its plot with the plot's own small turn and shift (the preview huts of the editor
-	// have the same ones, terreno_horneado.py). Door: 0 is "none given" (every work the core opens itself),
-	// to the east as in the pieces; otherwise the bearing of order 400, clockwise from the north.
+	// The hut stands on its plot with the plot's own small shift and door (the preview huts of the editor
+	// have the same ones, terreno_horneado.py). Door: 0 is "none given" (every work the core opens itself):
+	// LethesHuts::DoorYaw; otherwise the bearing of order 400, clockwise from the north.
 	if (!bPlaced)
 	{
 		const FLethesPlot* Plot = Places.PlotNear(Work.PositionCm, 100.0);
 		FVector2D Centre = Work.PositionCm;
-		float Turn = 0.0f;
+		double Yaw = 45.0; // south-east, for a work off every plot
 		if (Plot != nullptr)
 		{
 			Centre = FVector2D(Plot->PointCm.X, Plot->PointCm.Y) + Plot->ShiftCm;
-			Turn = Plot->TurnDeg;
+			// The slope under the plot from four ground traces at its radius (Y = -north).
+			const double Radius = FMath::Max(static_cast<double>(Plot->DiameterCm) * 0.5, 100.0);
+			const FVector& P = Plot->PointCm;
+			double East = 0.0, West = 0.0, North = 0.0, South = 0.0;
+			const UWorld* World = GetWorld();
+			const bool bSlope = LethesGround::TraceZ(World, P.X + Radius, P.Y, East, this) &&
+				LethesGround::TraceZ(World, P.X - Radius, P.Y, West, this) &&
+				LethesGround::TraceZ(World, P.X, P.Y - Radius, North, this) &&
+				LethesGround::TraceZ(World, P.X, P.Y + Radius, South, this);
+			Yaw = bSlope ? LethesHuts::DoorYaw(Plot->TurnDraw, (East - West) / (2.0 * Radius), (North - South) / (2.0 * Radius))
+			             : LethesHuts::DoorYaw(Plot->TurnDraw, 0.0, 0.0);
 		}
-		const float DoorYaw = Work.DoorDegrees != 0.0f ? Work.DoorDegrees - 90.0f : 0.0f;
+		if (Work.DoorDegrees != 0.0f)
+		{
+			Yaw = Work.DoorDegrees - 90.0;
+		}
 		const double Fallback = Plot != nullptr ? Plot->PointCm.Z : GetActorLocation().Z;
 		const FVector Where(Centre.X, Centre.Y, LethesGround::Z(GetWorld(), Centre.X, Centre.Y, Fallback, this));
-		SetActorLocationAndRotation(Where, FRotator(0.0, DoorYaw + Turn, 0.0));
+		SetActorLocationAndRotation(Where, FRotator(0.0, Yaw, 0.0));
 		bPlaced = true;
 	}
 

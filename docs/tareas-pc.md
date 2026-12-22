@@ -715,7 +715,7 @@ powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1 -Relieve ano1 
    - hacia el borde del relieve fino se para unos 20 m antes. Apunta si en algún sitio se ve el suelo por dentro.
 5. **Las cabañas**, en los solares de la croa:
    - las obras de la fundación tienen postes, montones de troncos o de brezo y, más tarde, entramado o barro a medias;
-   - giradas unos grados y no en cuadrícula, con la puerta hacia el este más o menos 12°;
+   - no en cuadrícula, con la puerta al sureste más o menos 20° (o ladera abajo si el solar cae entre el este y el sur), nunca entre el suroeste y el noroeste (Iria, reconstrucción: abrigo de los temporales del oeste);
    - pegadas al suelo y sin rendijas, en el mismo sitio que las de vista previa del editor.
    - Con `-SegundosJuego 600 -Velocidad 3` pasan unos 200 días (§3.23): apunta si alguna capa aparece o crece.
    - Una vivienda sin techo (`Condition` 2) no lleva cubierta.

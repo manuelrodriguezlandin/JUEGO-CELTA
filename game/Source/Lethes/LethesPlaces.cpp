@@ -99,8 +99,8 @@ bool FLethesPlaces::Load(const FString& Path)
 			double Diameter = 0.0;
 			Record->TryGetNumberField(TEXT("diametro_dm"), Diameter);
 			Plot.DiameterCm = static_cast<float>(Diameter * 10.0);
-			// As terreno_horneado.py rounds them: the turn to a tenth of a degree, the shift to the centimetre.
-			Plot.TurnDeg = static_cast<float>(FMath::RoundToDouble((StableUnit(Id + TEXT("/giro")) * 2.0 - 1.0) * PlotTurnDeg * 10.0) / 10.0);
+			// As terreno_horneado.py rounds the shift: to the centimetre.
+			Plot.TurnDraw = static_cast<float>(StableUnit(Id + TEXT("/giro")));
 			Plot.ShiftCm = FVector2D(FMath::RoundToDouble((StableUnit(Id + TEXT("/x")) * 2.0 - 1.0) * PlotShiftCm),
 				FMath::RoundToDouble((StableUnit(Id + TEXT("/y")) * 2.0 - 1.0) * PlotShiftCm));
 		}

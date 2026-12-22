@@ -15,8 +15,8 @@ struct FLethesPlot
 	FName Id;
 	FVector PointCm = FVector::ZeroVector;
 	float DiameterCm = 0.0f;
-	// The disorder of the plot (Iria, tareas-pc 3.13: not a grid): a turn from the door and a shift.
-	float TurnDeg = 0.0f;
+	// The disorder of the plot (Iria, tareas-pc 3.13: not a grid): the draw of the door's turn and a shift.
+	float TurnDraw = 0.5f; // stable_unit(id + "/giro"), for ALethesHut's door rule
 	FVector2D ShiftCm = FVector2D::ZeroVector;
 };
 
@@ -77,7 +77,7 @@ public:
 	static double Unit(uint32 Hash) { return static_cast<double>(Hash) / 4294967296.0; }
 
 	// The disorder of plots of terreno_horneado.py (PLOT_TURN_DEG, PLOT_SHIFT_CM).
-	static constexpr double PlotTurnDeg = 12.0;
+	static constexpr double PlotTurnDeg = 20.0;
 	static constexpr double PlotShiftCm = 40.0;
 
 private:

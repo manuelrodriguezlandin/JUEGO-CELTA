@@ -194,8 +194,8 @@ def bank_transform(stretch, height_cm, width_cm):
 
 
 def plot_transform(plot):
-    """Where the preview hut of a plot stands: the plot centre with its small shift, turned a little from
-    the door to the east (+X) of the pieces."""
+    """Where the preview hut of a plot stands: the plot centre with its small shift, its door (+X of the
+    pieces) turned to the yaw of the bake (south-east +-20 deg, or down the slope; terreno_horneado.door_yaw)."""
     x, y, z = plot["punto"]
     dx, dy = plot["desvio_cm"]
     return (float(x + dx), float(y + dy), float(z)), (0.0, float(plot["giro_deg"]), 0.0)

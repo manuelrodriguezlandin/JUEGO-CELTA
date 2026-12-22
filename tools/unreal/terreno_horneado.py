@@ -49,7 +49,11 @@ MATS_RADIUS_M = 450.0     # mats are placed this far from the croa; beyond, the 
 TREES_RADIUS_M = 1100.0   # trees and shrubs: the whole fine relief (the crop reaches ~1.1 km from the croa)
 BANK_HEIGHT_CM = 60       # earth bank (talud) between the plots of Alto do Castro: height and width at the
 BANK_WIDTH_CM = 150       # foot; reconstruction (field banks of the area, Iria R-review pending)
-PLOT_TURN_DEG = 12.0      # building plots: a hut turns up to this much from the door the core gives
+PLOT_TURN_DEG = 20.0      # building plots: the door looks south-east, give or take this much (Iria, 22-12)
+DOOR_BEARING = 135.0      # the door's bearing (clockwise from north): south-east, away from the western storms
+DOWNHILL_FROM, DOWNHILL_TO = 90.0, 180.0   # a plot that falls east to south: the door looks down the slope
+FORBIDDEN_FROM, FORBIDDEN_TO = 225.0, 315.0  # never between south-west and north-west
+DOWNHILL_MIN_SLOPE = 0.03  # below this the plot counts as flat
 PLOT_SHIFT_CM = 40        # and moves up to this much from the plot centre (Iria: not a grid)
 SKIP_SPECIES = ("hierba",)  # the grass is the ground layer (and Unreal's grass later), not instances
 
@@ -78,6 +82,21 @@ def heights(grid, x, y):
     a = grid.h2
     return ((a[r0, c0] * (1 - tc) + a[r0, c0 + 1] * tc) * (1 - tr)
             + (a[r0 + 1, c0] * (1 - tc) + a[r0 + 1, c0 + 1] * tc) * tr)
+
+
+def door_yaw(name, slope_east, slope_north):
+    """The yaw (Unreal degrees, 0 = +X east) of a hut's door with no bearing of its own: south-east +-20 deg,
+    or down the slope when the plot falls east to south; never between south-west and north-west (Iria,
+    reconstruction: shelter from the western storms; construccion.md). The same rule as door_yaw of
+    game/Source/Lethes/LethesHut.cpp, which reads the slopes from the relief with four ground traces."""
+    bearing = DOOR_BEARING + (stable_unit(name + "/giro") * 2 - 1) * PLOT_TURN_DEG
+    if math.hypot(slope_east, slope_north) >= DOWNHILL_MIN_SLOPE:
+        down = math.degrees(math.atan2(-slope_east, -slope_north)) % 360.0
+        if DOWNHILL_FROM <= down <= DOWNHILL_TO:
+            bearing = down
+    if FORBIDDEN_FROM <= bearing <= FORBIDDEN_TO:
+        bearing = FORBIDDEN_FROM if bearing < 270.0 else FORBIDDEN_TO
+    return round(bearing - 90.0, 1)
 
 
 def cm(x, y, z):
@@ -219,10 +238,15 @@ def bake():
     for r in places:
         if r.get("tipo") != "solar":
             continue
-        u, v, w = stable_unit(r["id"] + "/giro"), stable_unit(r["id"] + "/x"), stable_unit(r["id"] + "/y")
+        v, w = stable_unit(r["id"] + "/x"), stable_unit(r["id"] + "/y")
         p = cm(*r["punto"])
+        # The slope under the plot from four points at its radius (as the game's ground traces).
+        px, py = r["punto"][0], r["punto"][1]
+        radius = r["diametro_dm"] / 20.0
+        east = (grid.z(px + radius, py) - grid.z(px - radius, py)) / (2 * radius)
+        north = (grid.z(px, py + radius) - grid.z(px, py - radius)) / (2 * radius)
         plots.append({"solar": r["id"], "punto": p, "diametro_dm": r["diametro_dm"],
-                      "giro_deg": round((u * 2 - 1) * PLOT_TURN_DEG, 1),
+                      "giro_deg": door_yaw(r["id"], float(east), float(north)),
                       "desvio_cm": [int(round((v * 2 - 1) * PLOT_SHIFT_CM)), int(round((w * 2 - 1) * PLOT_SHIFT_CM))]})
     x0 = float(grid.x[0, 0] - STEP_M / 2)
     y_top = float(grid.y[0, 0] + STEP_M / 2)
