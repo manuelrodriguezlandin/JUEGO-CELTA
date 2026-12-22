@@ -23,6 +23,7 @@
 #include "GalSimSubsystem.h"
 #include "GalSimTypes.h"
 #include "LethesAmbienceComponent.h"
+#include "LethesCameraPawn.h"
 
 namespace GalSimTestScene
 {
@@ -38,6 +39,17 @@ namespace GalSimTestScene
 	const TCHAR* SlotName(int32 Slot)
 	{
 		return Slot == 0 ? TEXT("manana") : (Slot == 1 ? TEXT("tarde") : TEXT("velada"));
+	}
+	const TCHAR* SpeedName(EGalSimSpeed Mode)
+	{
+		switch (Mode)
+		{
+		case EGalSimSpeed::Paused: return TEXT("pausa");
+		case EGalSimSpeed::Fast: return TEXT("x2");
+		case EGalSimSpeed::Faster: return TEXT("x3");
+		case EGalSimSpeed::UntilWarning: return TEXT("hasta el proximo aviso");
+		default: return TEXT("x1");
+		}
 	}
 }
 
@@ -109,9 +121,21 @@ void AGalSimTestActor::BeginPlay()
 	if (UGalSimSubsystem* Sim = GetSim())
 	{
 		Sim->SecondsPerDay = SecondsPerDay;
+		if (Sim->SecondsPerDayBySpeed.IsValidIndex(0))
+		{
+			Sim->SecondsPerDayBySpeed[0] = SecondsPerDay;
+		}
 		if (bAutoStart && !Sim->IsRunning())
 		{
 			Sim->StartFounding(Seed);
+		}
+		FString Speed;
+		if (FParse::Value(FCommandLine::Get(), TEXT("LethesVelocidad="), Speed))
+		{
+			const EGalSimSpeed Mode = Speed == TEXT("aviso") ? EGalSimSpeed::UntilWarning
+				: Speed == TEXT("3") ? EGalSimSpeed::Faster
+				: Speed == TEXT("2") ? EGalSimSpeed::Fast : EGalSimSpeed::Normal;
+			Sim->SetSpeedMode(Mode);
 		}
 	}
 }
@@ -135,18 +159,37 @@ void AGalSimTestActor::Tick(float DeltaSeconds)
 		}
 		return;
 	}
-	if (Snapshot->Date.DaysElapsed != ShownDay)
+	if (!bDrawStandIns)
 	{
-		ShownDay = Snapshot->Date.DaysElapsed;
-		RebuildWorks();
+		if (ShownDay != -2)
+		{
+			ShownDay = -2;
+			PeopleAtHome->ClearInstances();
+			PeopleBuilding->ClearInstances();
+			PeopleAway->ClearInstances();
+			WorksBuilding->ClearInstances();
+			WorksDwelling->ClearInstances();
+		}
 	}
-	UpdatePeople(DeltaSeconds);
+	else
+	{
+		if (Snapshot->Date.DaysElapsed != ShownDay)
+		{
+			ShownDay = Snapshot->Date.DaysElapsed;
+			RebuildWorks();
+		}
+		UpdatePeople(DeltaSeconds);
+	}
 
 	if (bPlaceViewer && !bViewerPlaced)
 	{
 		APlayerController* Controller = GetWorld()->GetFirstPlayerController();
 		APawn* Viewer = Controller != nullptr ? Controller->GetPawn() : nullptr;
-		if (Viewer != nullptr)
+		if (Viewer != nullptr && Viewer->IsA(ALethesCameraPawn::StaticClass()))
+		{
+			bViewerPlaced = true; // the camera of the gestor places itself (demo-unreal.md 5.3)
+		}
+		else if (Viewer != nullptr)
 		{
 			const FVector Centre = GetActorLocation();
 			const FVector From = Centre + ViewerOffsetCm;
@@ -167,11 +210,11 @@ void AGalSimTestActor::Tick(float DeltaSeconds)
 		}
 		const FString Note = ReliefNote.IsEmpty() ? FString() : FString::Printf(TEXT(" (%s)"), *ReliefNote);
 		GEngine->AddOnScreenDebugMessage(4501, 0.0f, FColor::White,
-			FString::Printf(TEXT("Castrolandin  %d %s%s, dia %d  |  %s  |  %d personas, %d obras abiertas  |  "
+			FString::Printf(TEXT("Castrolandin  %d %s%s, dia %d  |  %s  |  %s  |  %d personas, %d obras abiertas  |  "
 			                     "nucleo %.2f ms/dia, lectura %.2f ms"),
 				Date.DisplayYear, Date.bBCE ? TEXT("a. C.") : TEXT("d. C."), *Note, Date.DayOfYear + 1,
-				GalSimTestScene::SlotName(Slot), Snapshot->People.Num(), OpenWorks, Snapshot->StepMilliseconds,
-				Snapshot->ReadMilliseconds));
+				GalSimTestScene::SlotName(Slot), GalSimTestScene::SpeedName(Sim->GetSpeedMode()), Snapshot->People.Num(),
+				OpenWorks, Snapshot->StepMilliseconds, Snapshot->ReadMilliseconds));
 		// The weather of the period shown and the bed that sounds (sonido.md 17.4), to check by ear.
 		static const TCHAR* const RainNames[4] = {TEXT("seco"), TEXT("orballo"), TEXT("lluvia"), TEXT("temporal")};
 		const FGalSimWeather& Weather = Snapshot->Weather;

@@ -52,6 +52,17 @@ enum class EGalSimBed : uint8
 	Storm = 6
 };
 
+// The speeds of the gestor (U2 criterion 7; P191, menus.md 4.4): pause, x1, x2, x3 and "until the next warning".
+UENUM(BlueprintType)
+enum class EGalSimSpeed : uint8
+{
+	Paused = 0,
+	Normal = 1,      // x1: a day in SecondsPerDayBySpeed[0] (60 s)
+	Fast = 2,        // x2: 15 s
+	Faster = 3,      // x3: 3 s
+	UntilWarning = 4 // day after day until a warning of the text; only the sun moves (P1036)
+};
+
 // The weather of one day (galsim_world_weather): the same for the whole district.
 USTRUCT(BlueprintType)
 struct GALSIMRUNTIME_API FGalSimWeather
@@ -519,6 +530,15 @@ struct GALSIMRUNTIME_API FGalSimWork
 
 	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
 	bool bPaused = false;
+
+	// 0..1 of each task of the work, in the order of its "tareas" in data/construccion.json
+	// (galsim_world_work_tasks), with their identifiers ("levantar_armazon", "mantear"...): each layer of a
+	// hut shows by its own task (U1, ALethesHut).
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<float> TaskProgress;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<FName> TaskLabels;
 };
 
 // Block 3 (ADR 0045, P1034): a line of the report exactly as galsim_texto writes it

@@ -11,6 +11,7 @@ Términos técnicos e históricos que aparecen en la documentación y en los men
 - **CI (integración continua):** servicio de GitHub que, cada vez que subimos cambios, compila y ejecuta las pruebas en Linux y Windows y avisa si algo se rompe.
 - **CMake:** herramienta que describe cómo compilar el proyecto en cualquier sistema (Linux, Windows…).
 - **DLL (biblioteca dinámica):** código compilado que va en un archivo aparte y el programa carga al arrancar. Es la alternativa a la biblioteca estática para meter el núcleo en Unreal (ADR 0045).
+- **Enhanced Input:** el sistema de Unreal que traduce teclas, ratón y mando en acciones del juego («mover la cámara», «pausa»).
 - **Hilo (de ejecución):** una tarea que el ordenador hace en paralelo con las demás. El núcleo corre en su propio hilo para que un día lento de simulación nunca congele la imagen (ADR 0041, 0045).
 - **Plugin y módulo (Unreal):** un módulo es un trozo de código de Unreal con su propia receta de compilación (`.Build.cs`); un plugin agrupa módulos que se pueden activar o llevar a otro proyecto. El núcleo entra en Unreal por el plugin `GalSim`.
 - **Subsistema (Unreal):** objeto que Unreal crea solo y vive mientras dura la partida. `UGalSimSubsystem` guarda la simulación y le da al resto del juego la fecha, la gente y las obras.
@@ -20,6 +21,8 @@ Términos técnicos e históricos que aparecen en la documentación y en los men
 - **Huella de estado (hash):** número que resume todo el estado del mundo; si dos simulaciones dan la misma huella, han llegado al mismo estado.
 - **JSON:** formato de texto para datos (listas y campos con nombre), legible por personas y programas.
 - **Lumen / Nanite:** tecnologías de Unreal 5 para iluminación global en tiempo real (Lumen) y geometría con millones de polígonos (Nanite).
+- **Malla de navegación (NavMesh):** mapa invisible de por dónde se puede andar que Unreal calcula sobre el suelo; los personajes lo usan para rodear obstáculos (en la demo, las cabañas de la croa).
+- **Maniquí de Epic (Manny y Quinn):** muñecos genéricos que trae Unreal, con animaciones de andar y estar; sirven de personas provisionales hasta tener caras y ropa propias.
 - **MCP (Model Context Protocol):** protocolo para que un asistente de IA maneje herramientas externas; Unreal 5.8 trae un plugin experimental para conectarlo al editor.
 - **Registro de sucesos:** diario interno de la simulación donde queda apuntado, con fecha, cada hecho notable (un nacimiento, una muerte, una disputa). Sirve para explicar por qué pasó algo y para escribir biografías e informes.
 - **Tasa neta de reproducción:** número medio de hijas que deja cada mujer recién nacida, contando las que mueren antes de tener hijos. Si vale 1, la población se mantiene; por encima de 1 crece.

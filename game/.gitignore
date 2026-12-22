@@ -14,3 +14,5 @@ Plugins/*/Intermediate/
 Content/Maps/Primera.umap
 Content/Terreno/Relieve/
 Content/Sonido/U1a/
+# Copied from the engine by tools/unreal/maniqui.ps1 (docs/tareas-pc.md 3.22): Epic content, not committed.
+Content/Characters/

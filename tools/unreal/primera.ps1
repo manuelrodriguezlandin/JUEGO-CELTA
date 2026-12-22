@@ -37,7 +37,9 @@ param(
     [ValidateSet("nucleo", "calma", "viento", "orballo", "orballo_viento", "lluvia", "lluvia_viento", "temporal")]
     [string]$Tiempo = "nucleo",
     [ValidateSet("baja", "media", "alta")]
-    [string]$Calidad = "alta"
+    [string]$Calidad = "alta",
+    [ValidateSet("1", "2", "3", "aviso")]
+    [string]$Velocidad = "1"
 )
 
 # Console commands of each quality, run in this order when the game starts (-ExecCmds; set by console,
@@ -182,7 +184,8 @@ function Invoke-Juego {
         ('-abslog="' + $Log + '"'), ('-ExecCmds="' + ($Exec -join ",") + '"'), ("-csvMetadata=Calidad=" + $Calidad),
         "-LethesCaptura=20", ("-LethesSalir=" + $SegundosJuego))
     if ($Tiempo -ne "nucleo") { $Arguments += ("-LethesTiempo=" + $Tiempo) }
-    Write-Host ("3/3 El juego en Primera, calidad " + $Calidad + ", tiempo " + $Tiempo + " (" + $SegundosJuego +
+    if ($Velocidad -ne "1") { $Arguments += ("-LethesVelocidad=" + $Velocidad) }
+    Write-Host ("3/3 El juego en Primera, calidad " + $Calidad + ", tiempo " + $Tiempo + ", velocidad " + $Velocidad + " (" + $SegundosJuego +
         " s y se cierra solo; registro: " + $Log + ")")
     $Process = Start-Process -FilePath $Game -ArgumentList $Arguments -PassThru
     $null = $Process.Handle
@@ -198,6 +201,14 @@ function Invoke-Juego {
     Write-Host ("   Mapa: " + $(if ($Map) { "Primera" } else { "NO ES Primera" }) + "; fundacion: " +
         $(if ($Founding) { $Founding.Matches[0].Value } else { "NO" }) + "; errores de LogGalSim: " + $Errors.Count)
     foreach ($Line in $Errors | Select-Object -First 5) { Write-Host ("   " + $Line.Line) -ForegroundColor Yellow }
+    # The game layer (docs/tareas-pc.md 3.21-3.23): its lines, the last of each kind.
+    foreach ($Pattern in @("Lethes: camara.*", "Lethes: sin Enhanced.*", "Lethes: escena.*", "Lethes: maniqui.*", "Lethes: sin maniqui.*",
+            "Lethes: tabla de gestos.*", "Lethes: \d+ personas.*", "galsim: hasta el proximo aviso.*")) {
+        $Found = $Lines | Select-String -Pattern $Pattern | Select-Object -Last 1
+        if ($Found) { Write-Host ("   " + $Found.Matches[0].Value) }
+    }
+    $Missing = @($Lines | Select-String -Pattern "Lethes: no /Game/.*")
+    foreach ($Line in $Missing | Select-Object -First 5) { Write-Host ("   " + $Line.Matches[0].Value) -ForegroundColor Yellow }
     # Which graphics card Unreal chose (a laptop may have two) and what the quality cvars ended at.
     $Adapter = @($Lines | Select-String -Pattern "Chosen D3D1[12] Adapter|RHI Adapter Info|LogInit:\s+Name:" |
         Select-Object -First 3)

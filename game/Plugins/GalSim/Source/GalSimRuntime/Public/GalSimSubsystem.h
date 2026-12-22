@@ -16,6 +16,7 @@
 class FGalSimWorker;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FGalSimDayAdvanced, int32, DaysElapsed);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FGalSimStopped, int32, DaysElapsed);
 
 UCLASS()
 class GALSIMRUNTIME_API UGalSimSubsystem : public UGameInstanceSubsystem, public FTickableGameObject
@@ -69,7 +70,7 @@ public:
 
 	// Real seconds of one game day at speed 1.
 	UPROPERTY(BlueprintReadWrite, Category = "GalSim|Clock")
-	float SecondsPerDay = 20.0f;
+	float SecondsPerDay = 60.0f;
 
 	UPROPERTY(BlueprintReadWrite, Category = "GalSim|Clock")
 	float Speed = 1.0f;
@@ -80,6 +81,42 @@ public:
 	// The clock waits for the core when it is this many days behind.
 	UPROPERTY(BlueprintReadWrite, Category = "GalSim|Clock")
 	int32 MaxDaysAhead = 30;
+
+	// The speeds of the gestor (U2 criterion 7, P191): pause, x1 (a day in SecondsPerDayBySpeed[0], 60 s),
+	// x2 (15 s), x3 (3 s) and "until the next warning": the worker steps day after day as fast as the core goes
+	// until a day brings a warning of the text (TextGame::warnings, the one definition of what stops
+	// "seguir hasta aviso"), the eve of an assembly or a theft to answer, or UntilWarningMaxDays pass; then
+	// the clock pauses and OnStoppedAtWarning says so. Meanwhile only the sun moves (P1036). The worker does
+	// the stepping: the game thread never calls the core (ADR 0041). In Una vida it does nothing (her commands
+	// move the time).
+	UFUNCTION(BlueprintCallable, Category = "GalSim|Clock")
+	void SetSpeedMode(EGalSimSpeed Mode);
+
+	UFUNCTION(BlueprintPure, Category = "GalSim|Clock")
+	EGalSimSpeed GetSpeedMode() const { return SpeedMode; }
+
+	// Space (menus.md 12): pause, or back to the speed before the pause.
+	UFUNCTION(BlueprintCallable, Category = "GalSim|Clock")
+	void TogglePause();
+
+	// Real seconds of a day at x1, x2 and x3 (P191, provisional until the demo: 60, 15 and 3; set in Initialize).
+	UPROPERTY(BlueprintReadWrite, Category = "GalSim|Clock")
+	TArray<float> SecondsPerDayBySpeed;
+
+	// "Until the next warning": how long the sun takes over a day, and the most days without a warning.
+	UPROPERTY(BlueprintReadWrite, Category = "GalSim|Clock")
+	float UntilWarningSecondsPerDay = 1.0f;
+
+	UPROPERTY(BlueprintReadWrite, Category = "GalSim|Clock")
+	int32 UntilWarningMaxDays = 365;
+
+	// Broadcast on the game thread when "until the next warning" stops (the clock is then paused); the
+	// warnings are those of the snapshot (GetWarnings), and GetStopReason says which stop it was.
+	UPROPERTY(BlueprintAssignable, Category = "GalSim|Clock")
+	FGalSimStopped OnStoppedAtWarning;
+
+	UFUNCTION(BlueprintPure, Category = "GalSim|Clock")
+	FString GetStopReason() const { return StopReason; }
 
 	UFUNCTION(BlueprintPure, Category = "GalSim")
 	FGalSimDate GetDate() const;
@@ -181,4 +218,8 @@ private:
 	FString DataDirectory;
 	bool bInitialized = false;
 	bool bLifeMode = false;
+	EGalSimSpeed SpeedMode = EGalSimSpeed::Normal;
+	EGalSimSpeed SpeedBeforePause = EGalSimSpeed::Normal;
+	int32 StopsSeen = 0;
+	FString StopReason;
 };

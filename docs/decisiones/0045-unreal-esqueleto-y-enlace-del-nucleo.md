@@ -199,3 +199,73 @@ Está en `tareas-pc.md` §3.11.
 - **Ninguna regla repetida:** las respuestas abiertas son las que lista el texto (`talk_answer_words`, que pregunta al núcleo `answer_open`), y en la parada antes de salir a una visita no hay aún nadie de la velada (P1166), como en el texto.
 - **Unreal:** `UGalSimSubsystem::StartLife`, `IsLife` y `GetLife` (`FGalSimLife`, con `FGalSimLifeCard`, `FGalSimViewPart`, `FGalSimApproach` y `FGalSimTalk`). El hilo (`FGalSimWorker::PublishLife`) hace las mismas llamadas que `c_game_sequence`; en Una vida la foto entera (fecha, gente, obras, tiempo, bloques 1 y 2) se lee de la copia del día vivido, y la capa solo rechaza las órdenes de días enteros («dia», «dias», «semana»…), salir, cargar, guardar y «soltar».
 - **Lo comprueban:** `texto_interfaz` con los guiones de Una vida (`visita.txt` sin vecinos, `robo_vida.txt` y `pleito.txt` con la semilla 9, `balde_alba.txt` con la 1): la interfaz escribe lo mismo que `galsim_texto`, byte a byte, y tras cada orden cada línea de la vista, de quien se acerca y de cada respuesta listada está en ese texto, y el plan de la copia coincide con la franja. `c_game_sequence` juega además Una vida como el hilo: elige, sigue, contesta con la rueda leída de los datos (charlas y comida) y duerme 200 órdenes; guarda a media partida, carga y sigue con las mismas palabras y el mismo estado. `c_api_smoke` fija los tamaños. **Sin compilar en Unreal** (maqueta y validador): `tareas-pc.md` §3.19.
+
+## Capa de juego de U1–U2 (Antía, 22-12-2026; decisiones 0081 y 0082)
+
+**Qué se adelanta en la nube:** la capa que pinta el castro con las piezas de verdad, para que en el portátil solo quede compilar, importar, probar y ajustar. Todo va en el módulo de juego `Lethes`; el hilo del juego solo lee la foto del día (0041) y nunca llama al núcleo.
+
+**Parte 1: la cámara y las cabañas.**
+- **Interfaz C, solo se añade** (`GALSIM_API_VERSION` sigue en 1):
+  - `galsim_world_work_tasks(mundo, obra, out, capacidad)` da el avance (0–1000) de cada tarea de una obra, en el orden de sus `tareas` de `construccion.json`;
+  - `galsim_world_work_task_label` da su identificador.
+  - Hacía falta porque el avance total de la obra no dice qué capa está hecha: las tareas van en paralelo con sus requisitos, y la escala (perímetro o superficie) cambia su peso con el diámetro.
+  - Son lecturas puras. Lo comprueban `c_frontend_sequence` (todas las tareas a 1000 si y solo si la obra está a 1000, y una etiqueta por tarea), `test_c_api.cpp` (campo a campo con `ConstructionSystem` de un mundo gemelo) y `c_api_smoke`.
+  - El trabajador las copia en `FGalSimWork::TaskProgress` y `TaskLabels`.
+- **`FLethesPlaces`** lee `data/lugares_terreno.json` una vez: el recorte, los solares, las áreas y los puntos de trabajo de los sitios y lugares, y los caminos desde la croa.
+  - El desorden estable (el giro y el desvío de un solar; el rincón de cada persona en su sitio) sale de FNV-1a del nombre.
+  - `terreno_horneado.py` pasa de SHA-256 a la misma función (`stable_unit`), para que las cabañas de vista previa del editor y las del juego coincidan. Solo cambian esos giros y desvíos de `terreno.json`.
+- **Cámara del gestor (`ALethesCameraPawn`, §5.3):**
+  - Su estado es un punto del plano, la altura sobre el suelo que tiene debajo, el giro y el cabeceo. Cada entrada mueve el estado, y un solo paso lo recorta (5–400 m, −8° a −70°, 20 m dentro del recorte) y coloca la cámara.
+  - La altura sigue al suelo suavizada, pero nunca baja de 5 m sobre el suelo de debajo.
+  - La rueda acerca o aleja hacia el punto mirado; Q/E giran alrededor de él; el botón central orbita con el movimiento del cursor.
+  - Se queda el cursor a la vista, porque la selección de U2 lo necesita.
+  - **Enhanced Input sin recursos del editor:** las acciones (`IA_Gestor_*`) y el contexto (`IMC_Gestor`) se crean en C++ al poseer el peón, salvo que el nivel dé los suyos. `Config/DefaultInput.ini` fija las clases de Enhanced Input y el `.uproject` activa el plugin.
+  - Si aun así no llega un `UEnhancedInputComponent`, la cámara lee las teclas a mano y lo dice en el registro.
+- **Cabañas por estado de obra (`ALethesHut`, una por obra con solar; criterio 4 de U1):**
+  - Las piezas de Xoán salen de una tabla en `LethesHut.cpp`: obra, diámetro de la pieza, malla, tarea con la que sale, tarea con la que se va, si crece con `Avance`, si es la cubierta, y el sitio de un montón.
+  - `validar_unreal.py` la compara con el manifiesto de las cabañas y con `construccion.json`. Cada capa del manifiesto debe tener su fila.
+  - **Una capa sale cuando su tarea ha empezado**, no cuando acaba. Así se ve la obra en marcha; el entramado y el barro crecen con su avance.
+  - **D4 o D5** según el diámetro (por debajo de 4,5 m, D4), con la planta escalada al diámetro del núcleo y la altura sin tocar.
+  - **La puerta:** 0 es «sin rumbo dado», que es lo que da el núcleo a todas las obras que abre solo. Entonces sigue la regla de Iria (22-12, reconstrucción: abrigo de los temporales del oeste; `construccion.md`): al sureste ±20°, o ladera abajo si el solar cae entre el este y el sur (pendiente ≥ 3 %), y nunca entre el suroeste y el noroeste. Otro valor es el rumbo de la orden 400, desde el norte en el sentido de las agujas del reloj.
+  - Es el mismo cálculo en `LethesHut` (`DoorYaw`, con cuatro rayos al suelo a la distancia del radio del solar) y en `terreno_horneado.py` (`door_yaw`, con el relieve del horneado), para que la vista previa coincida.
+  - **Las piezas son `WorldDynamic`:** el rayo del suelo (`LethesGround`, solo `WorldStatic`) nunca pone a nadie sobre un tejado, y la malla de navegación sigue rodeando las paredes.
+- **`ALethesScene`** sigue la foto: crea, actualiza y quita las cabañas, y apaga los cilindros y las cajas de `GalSimTestActor`. El texto de pantalla y el sonido siguen en ese actor. El modo de juego la crea si el nivel no la tiene.
+- Está en `tareas-pc.md` §3.21.
+
+**Parte 2: la gente y el ganado.**
+- **Una persona por cada vivo del castro** (`ALethesPerson`):
+  - lleva el maniquí de Epic (Manny o Quinn, del paquete Third Person que trae el motor). `tools/unreal/maniqui.ps1` lo copia a `game/Content/Characters`, que no se sube;
+  - `ALethesScene` lo busca por nombre en el registro de recursos, con los nombres de 5.0–5.3 y de 5.4 en adelante;
+  - **sin grafo de animación:** el andar y el estar se ponen desde C++ en modo de un solo nodo (`PlayAnimation`). Los gestos se ponen igual. El grafo (§13, punto 3) llegará cuando haya que mezclar.
+- **Dónde va en cada franja:** lo decide la escena con la foto. Si construye, junto a su cabaña; en casa, dentro de la vivienda donde duerme su casa (o en Alto do Castro, al final de su camino); si trabaja, en su rincón del sitio (un punto del área de `lugares_terreno.json` sacado con su id y el sitio, el mismo cada día); si no, en el lugar de la agenda.
+- **Por dónde va:**
+  1. por la malla de navegación si llega a los dos extremos. `terreno_nivel.py` pone un volumen de 300 × 300 m en la croa y la malla se hace al jugar (`RuntimeGeneration=Dynamic`), rodeando las cabañas;
+  2. si no, por los caminos de `lugares_terreno.json`, pasando por la croa sin repetir el tramo común (`FLethesPlaces::Route`);
+  3. si no, en recto.
+  - Siempre pegada al relieve con un rayo por fotograma. Es mi propuesta de §13 (caminos propios) con la malla solo en la croa, como pidió Breogán.
+- **Cuándo llega** (P1270–P1272, P1036):
+  - a paso normal (1,3 m/s), y a 1,3× si va tarde;
+  - si aun así no llega en el primer tercio de la franja, acorta el tramo del medio **solo fuera de cámara** (`WasRecentlyRendered`);
+  - a ×2, ×3 y «hasta el próximo aviso», quien va a más de 30 m aparece en su sitio. El fundido corto espera un material con transparencia de Xoán.
+- **El ganado** (`ALethesAnimal`):
+  - de cada casa, tantos animales de cada especie como cabezas redondeadas da el bloque 1, hasta 40 por especie y casa;
+  - la capa, el tamaño y si la oveja es carnero salen de un hash de casa, especie y número;
+  - pasta, está o anda a ratos alrededor del centro del rebaño, a la `velocidad_cm_s` de su andar por su tamaño, y en la velada se tumba;
+  - el centro del rebaño está en el sitio donde pastó hoy (`PastureSite`) o junto a la cabaña de la casa;
+  - la tabla de clases va en `LethesAnimal.cpp`, y `validar_unreal.py` la compara con el manifiesto de Xoán cuando está en la rama.
+- **Sin colisión** la gente ni los animales: no paran los rayos del suelo ni la cámara.
+
+**Parte 3: los gestos y las velocidades.**
+- **La tabla actividad → gesto va en `game/Datos/gestos.json` y no en `data/`.** El núcleo no la usa, y en `data/` cada esquema lleva su cargador en el núcleo. La lee `FLethesGestures` y la comprueba `validar_unreal.py`:
+  - cada actividad una vez, y gestos definidos;
+  - `estar`, `trabajar` y los 12 de U3a presentes;
+  - tareas y franjas que existen;
+  - objetos de `game/Fuentes/Objetos` cuando su manifiesto está.
+  - El reparto es provisional de detalle, para Xoán, Roi e Iria.
+- **Velocidades** (`EGalSimSpeed`, `SetSpeedMode`, `TogglePause`; P191: 60, 15 y 3 s por día):
+  - ×1–×3 son el reloj de siempre, que pide días enteros al hilo;
+  - «hasta el próximo aviso» lo hace **el hilo** (`RunUntilWarning`): avanza con «dia» y publica cada día. Para con lo que dice el texto, sin regla propia: un aviso del día (`TextGame::warnings`), la víspera de una asamblea, un robo por responder o un día que no avanza. Si no, para al cabo de 365 días.
+  - Al empezar descarta los días que el reloj ya había pedido, para que el día de la parada sea el último. Después pone el reloj en pausa y lo anuncia (`OnStoppedAtWarning`).
+  - Mientras corre, solo se mueve el sol (`GetDayFraction`, un día por segundo).
+  - En Una vida no hace nada: el tiempo lo mueven sus órdenes.
+- **Sin compilar en Unreal (las tres partes):** comprobado contra la maqueta de la nube (clang, `-Wshadow-all`), con `validar_unreal.py` y con los scripts del editor y de PowerShell contra un Unreal falso y PowerShell 7. Las firmas dudosas llevan `// PC: comprobar firma`. Está en `tareas-pc.md` §3.21–§3.23.

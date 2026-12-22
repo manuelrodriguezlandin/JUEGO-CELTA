@@ -74,6 +74,24 @@ void FGalSimWorker::QueueCommand(const FString& Command)
 	WakeEvent->Trigger();
 }
 
+void FGalSimWorker::RunUntilWarning(int32 MaxDays)
+{
+	bUntilWarningStarted.store(false);
+	UntilWarningLeft.store(FMath::Max(MaxDays, 1));
+	WakeEvent->Trigger();
+}
+
+void FGalSimWorker::CancelUntilWarning()
+{
+	UntilWarningLeft.store(0);
+}
+
+FString FGalSimWorker::GetStopReason() const
+{
+	FScopeLock Lock(&Mutex);
+	return StopReason;
+}
+
 FGalSimSnapshotPtr FGalSimWorker::GetLatestSnapshot() const
 {
 	FScopeLock Lock(&Mutex);
@@ -136,6 +154,10 @@ uint32 FGalSimWorker::Run()
 			RunCommands();
 			Publish(0.0);
 		}
+		else if (!bLife && UntilWarningLeft.load() > 0)
+		{
+			StepUntilWarning();
+		}
 		else if (!bLife && DaysCompleted.load() < DaysRequested.load())
 		{
 			const double StepStart = FPlatformTime::Seconds();
@@ -187,6 +209,22 @@ FName FGalSimWorker::WorkLabel(uint32 Type)
 	return Label;
 }
 
+const TArray<FName>& FGalSimWorker::TaskLabelsOf(uint32 Type, uint32 Count)
+{
+	TArray<FName>& Labels = TaskLabelCache.FindOrAdd(Type);
+	if (Labels.Num() != static_cast<int32>(Count))
+	{
+		Labels.Reset();
+		for (uint32 Position = 0; Position < Count; ++Position)
+		{
+			char Buffer[64] = {0};
+			const size_t Length = galsim_world_work_task_label(World, Type, Position, Buffer, sizeof(Buffer));
+			Labels.Add(Length > 0 && Length < sizeof(Buffer) ? FName(UTF8_TO_TCHAR(Buffer)) : NAME_None);
+		}
+	}
+	return Labels;
+}
+
 const FString& FGalSimWorker::PersonName(uint32 Id)
 {
 	if (const FString* Found = Names.Find(Id))
@@ -225,6 +263,57 @@ void FGalSimWorker::ReadLabels()
 			break;
 		}
 		SkillNames.Add(FName(UTF8_TO_TCHAR(Buffer)));
+	}
+}
+
+// "Until the next warning" (U2 criterion 7): one day, as «dia» does, published like any other; then whether it
+// stops. What stops is what the text says (no rule of its own here): a warning of the day (TextGame::warnings),
+// the eve of an assembly or a theft to answer (the parts of the report), or a day that did not advance.
+void FGalSimWorker::StepUntilWarning()
+{
+	if (!bUntilWarningStarted.exchange(true))
+	{
+		// The days the clock asked for before go: the stop day must be the last one stepped. The clock does
+		// not ask for more while this runs (UGalSimSubsystem::Tick).
+		DaysRequested.store(DaysCompleted.load());
+	}
+	DaysRequested.fetch_add(1);
+	const double StepStart = FPlatformTime::Seconds();
+	const bool bAdvanced = galsim_fe_step_game(Game) != 0;
+	World = galsim_game_world(Game);
+	Publish((FPlatformTime::Seconds() - StepStart) * 1000.0);
+	DaysCompleted.fetch_add(1);
+
+	FString Why;
+	const FGalSimSnapshotPtr Day = GetLatestSnapshot();
+	if (!bAdvanced)
+	{
+		Why = TEXT("el dia no avanzo (una parada del texto)");
+	}
+	else if (Day.IsValid() && Day->Warnings.Num() > 0)
+	{
+		Why = Day->Warnings[0].Text;
+	}
+	else if (Day.IsValid() && Day->Report.Theft.Num() > 0)
+	{
+		Why = TEXT("un robo por responder");
+	}
+	else if (Day.IsValid() && Day->Report.Eve.Num() > 0)
+	{
+		Why = TEXT("la vispera de la asamblea");
+	}
+	else if (UntilWarningLeft.fetch_sub(1) <= 1)
+	{
+		Why = TEXT("los dias de UntilWarningMaxDays sin avisos");
+	}
+	if (!Why.IsEmpty())
+	{
+		{
+			FScopeLock Lock(&Mutex);
+			StopReason = Why;
+		}
+		UntilWarningLeft.store(0);
+		UntilWarningStops.fetch_add(1);
 	}
 }
 
@@ -740,6 +829,15 @@ void FGalSimWorker::Publish(double StepMilliseconds)
 		Out.Roof = static_cast<float>(Work.roof) / 1000.0f;
 		Out.Posts = static_cast<float>(Work.posts) / 1000.0f;
 		Out.bPaused = Work.paused != 0;
+		// Each task of the work (the same call as c_frontend_sequence): the layers of a hut.
+		uint16 Tasks[MaxWorkTasks] = {0};
+		const uint32 TaskCount = FMath::Min<uint32>(galsim_world_work_tasks(World, Id, Tasks, MaxWorkTasks), MaxWorkTasks);
+		Out.TaskLabels = TaskLabelsOf(Work.type, TaskCount);
+		Out.TaskProgress.SetNum(static_cast<int32>(TaskCount));
+		for (uint32 Position = 0; Position < TaskCount; ++Position)
+		{
+			Out.TaskProgress[static_cast<int32>(Position)] = static_cast<float>(Tasks[Position]) / 1000.0f;
+		}
 	}
 
 	// The weather of today and tomorrow (the same calls as the C test).

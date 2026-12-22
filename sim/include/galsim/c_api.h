@@ -329,6 +329,20 @@ int galsim_world_work(const galsim_world* world, uint32_t id, galsim_work* out);
  * construction. */
 size_t galsim_world_work_label(const galsim_world* world, uint32_t type, char* out, size_t capacity);
 
+/* Progress of each task of a work, 0..1000 (done over required work), in the
+ * order of the work's "tareas" in data/construccion.json: Unreal shows each
+ * layer of a hut (posts, wattle, daub, roof) by its own task (U1, ADR 0045).
+ * Fills out[p] for the first min(n, capacity) positions and returns n, the
+ * number of tasks of the work (call with capacity 0 to ask for n); 0 for
+ * unknown ids or worlds without the construction. A pure read. */
+uint32_t galsim_world_work_tasks(const galsim_world* world, uint32_t id, uint16_t* out, uint32_t capacity);
+
+/* Identifier (UTF-8, e.g. "levantar_armazon") of the task at `position` of a
+ * work type, with the same contract as galsim_world_person_name; 0 for
+ * unknown types or positions. */
+size_t galsim_world_work_task_label(const galsim_world* world, uint32_t type, uint32_t position, char* out,
+                                    size_t capacity);
+
 /* Where a person's house sleeps (P314), on the last day simulated. */
 #define GALSIM_HOUSING_NONE 0u          /* not known yet, or no construction in their castro */
 #define GALSIM_HOUSING_OLD_CASTRO 1u    /* back in the mother settlement */

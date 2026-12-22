@@ -1,0 +1,237 @@
+{
+ "esquema": "gestos",
+ "version": 1,
+ "que": "Tabla actividad → gesto de las personas en Unreal (U2–U3; demo-unreal.md §3 U2 criterio 3, §5.2). Cada actividad de data/actividades.json lleva su gesto; el de «trabajar» es el genérico y «estar» es el de pie. La capa de juego la lee al empezar (ALethesScene) y tools/validar_unreal.py comprueba que está completa.",
+ "certeza": "reconstruccion",
+ "fuentes": [
+  "docs/diseno/demo-unreal.md §3 (U2, criterio 3) y §12.5 (Iria: gestos)",
+  "docs/arte/biblia-visual.md 4.3",
+  "data/actividades.json",
+  "data/construccion.json"
+ ],
+ "nota": "Provisional de detalle (Antía, 22-12-2026): el reparto de gestos lo revisan Xoán (animación) y Roi (lo que se lee en pantalla), e Iria el «cavar, no arar» (R9). «animacion» es el nombre del recurso en /Game/Castro/Gestos cuando exista (U2b: 6 propios y «trabajar»; U3a: los 12); mientras sea null, la persona hace el de «trabajar» y, si tampoco lo hay, el de estar del maniquí. «objeto» es una pieza de game/Fuentes/Objetos (Xoán) para la mano o el suelo.",
+ "gestos": [
+  {
+   "id": "estar",
+   "nombre": "De pie",
+   "animacion": null,
+   "objeto": null,
+   "hito": "U1",
+   "nota": "El estar del maniquí: nadie se queda en la pose de referencia."
+  },
+  {
+   "id": "trabajar",
+   "nombre": "Trabajar (genérico)",
+   "animacion": null,
+   "objeto": null,
+   "hito": "U2b",
+   "nota": "Inclinarse y mover las manos sobre algo a la altura de la cintura; vale para lo que aún no tiene gesto propio."
+  },
+  {
+   "id": "moler",
+   "nombre": "Moler de rodillas",
+   "animacion": null,
+   "objeto": "SM_Molino_Mano",
+   "hito": "U2b",
+   "nota": "De rodillas ante el molino de vaivén (SM_Molino_Vaiven), con la mano en las dos manos, a lo largo de X."
+  },
+  {
+   "id": "acarrear",
+   "nombre": "Acarrear",
+   "animacion": null,
+   "objeto": "SM_Cesto_Espalda",
+   "hito": "U2b",
+   "nota": "Andar con carga: el cesto a la espalda o un haz al hombro."
+  },
+  {
+   "id": "cavar",
+   "nombre": "Cavar",
+   "animacion": null,
+   "objeto": null,
+   "hito": "U2b",
+   "nota": "Con laya o palo de cavar; nunca arar (R9 de Iria)."
+  },
+  {
+   "id": "segar",
+   "nombre": "Segar con hoz",
+   "animacion": null,
+   "objeto": "SM_Hoz",
+   "hito": "U2b",
+   "nota": "Agachada, la hoz en la derecha y el manojo en la izquierda."
+  },
+  {
+   "id": "cortar_lena",
+   "nombre": "Cortar leña",
+   "animacion": null,
+   "objeto": "SM_Hacha",
+   "hito": "U2b",
+   "nota": "Hacha de ojo a dos manos."
+  },
+  {
+   "id": "sentarse_fuego",
+   "nombre": "Sentarse junto al fuego",
+   "animacion": null,
+   "objeto": null,
+   "hito": "U2b",
+   "nota": "Sentada en el suelo o en un banco de tierra, junto al hogar o al fuego de fuera."
+  },
+  {
+   "id": "cuidar_ganado",
+   "nombre": "Cuidar el ganado",
+   "animacion": null,
+   "objeto": null,
+   "hito": "U3a",
+   "nota": "De pie con una vara, mirando al rebaño; a ratos lo arrea."
+  },
+  {
+   "id": "amasar_barro",
+   "nombre": "Amasar y mantear barro",
+   "animacion": null,
+   "objeto": null,
+   "hito": "U3a",
+   "nota": "Pisar el barro o echarlo con las manos sobre el entramado."
+  },
+  {
+   "id": "poner_postes",
+   "nombre": "Poner postes",
+   "animacion": null,
+   "objeto": null,
+   "hito": "U3a",
+   "nota": "Levantar y calzar un poste; atar cabrios."
+  },
+  {
+   "id": "cuidar_nino",
+   "nombre": "Cuidar a un niño",
+   "animacion": null,
+   "objeto": null,
+   "hito": "U3a",
+   "nota": "Con la criatura en brazos o de la mano."
+  },
+  {
+   "id": "comer",
+   "nombre": "Comer",
+   "animacion": null,
+   "objeto": "SM_Cuenco",
+   "hito": "U3a",
+   "nota": "Sentada, con el cuenco."
+  },
+  {
+   "id": "dormir",
+   "nombre": "Dormir",
+   "animacion": null,
+   "objeto": "SM_Piel_Lecho",
+   "hito": "U3a",
+   "nota": "Tumbada sobre la piel del lecho; también quien está en cama."
+  }
+ ],
+ "actividades": [
+  {
+   "actividad": "descansar",
+   "gesto": "sentarse_fuego"
+  },
+  {
+   "actividad": "labrar",
+   "gesto": "cavar",
+   "nota": "Labrar es cavar con laya (R9: sin arado en la demo)."
+  },
+  {
+   "actividad": "sembrar_escardar",
+   "gesto": "cavar"
+  },
+  {
+   "actividad": "segar_trillar",
+   "gesto": "segar"
+  },
+  {
+   "actividad": "pastorear",
+   "gesto": "cuidar_ganado"
+  },
+  {
+   "actividad": "moler",
+   "gesto": "moler"
+  },
+  {
+   "actividad": "hilar_tejer",
+   "gesto": "trabajar",
+   "nota": "Hilar con huso o tejer en el telar (SM_Telar): gesto propio después de U3a."
+  },
+  {
+   "actividad": "acarrear",
+   "gesto": "acarrear"
+  },
+  {
+   "actividad": "recolectar",
+   "gesto": "trabajar",
+   "nota": "Agacharse a coger (bellota, frutos): gesto propio después de U3a."
+  },
+  {
+   "actividad": "cazar_pescar",
+   "gesto": "trabajar"
+  },
+  {
+   "actividad": "construir",
+   "gesto": "trabajar",
+   "por_tarea": {
+    "replanteo": "trabajar",
+    "desbroce": "cortar_lena",
+    "agujeros_zanja": "cavar",
+    "cortar_postes": "cortar_lena",
+    "levantar_armazon": "poner_postes",
+    "recoger_cubierta": "segar",
+    "atar_cubierta": "trabajar",
+    "cortar_varas": "cortar_lena",
+    "tejer_paredes": "trabajar",
+    "sacar_barro": "cavar",
+    "mantear": "amasar_barro",
+    "suelo_hogar": "amasar_barro",
+    "puerta": "trabajar",
+    "abrigo_ramas": "cortar_lena",
+    "abrigo_armar": "poner_postes",
+    "abrigo_cubrir": "acarrear"
+   },
+   "nota": "La foto del día da la obra de cada franja, no la tarea: por_tarea se usará cuando cruce la tarea (U3)."
+  },
+  {
+   "actividad": "cuidar",
+   "gesto": "cuidar_nino"
+  },
+  {
+   "actividad": "reunirse",
+   "gesto": "estar",
+   "por_franja": {
+    "velada": "sentarse_fuego"
+   },
+   "nota": "De pie en la croa (asamblea); sentados en la velada o en una visita."
+  },
+  {
+   "actividad": "explorar",
+   "gesto": "estar"
+  },
+  {
+   "actividad": "vigilar_noche",
+   "gesto": "estar"
+  },
+  {
+   "actividad": "perseguir",
+   "gesto": "estar",
+   "nota": "Correr llega con la locomoción de U4; hasta entonces anda."
+  },
+  {
+   "actividad": "rozar",
+   "gesto": "segar",
+   "nota": "Rozar el monte con hoz o podón."
+  },
+  {
+   "actividad": "quemar",
+   "gesto": "trabajar",
+   "nota": "Cuidar la quema con ramas verdes: gesto propio después de U3a."
+  }
+ ],
+ "casos": [
+  {
+   "caso": "en_cama",
+   "gesto": "dormir",
+   "nota": "Quien está en cama (bloque 2) duerme o está tumbada, haga lo que haga su agenda."
+  }
+ ]
+}
