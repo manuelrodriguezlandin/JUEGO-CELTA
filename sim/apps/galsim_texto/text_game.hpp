@@ -199,6 +199,7 @@ public:
     // and «despensa <casa>»). False (nothing written) if there is none.
     bool person_sheet(PersonId id, std::ostream& out) const;
     bool house_sheet(PersonId house, std::ostream& out) const;
+    bool larder_sheet(PersonId house, std::ostream& out) const;  // «despensa <casa>» by household id
     // The world and its systems, for the read-only view of galsim_game_world.
     World& bridge_world() noexcept { return world_; }
     CastroSetup bridge_systems() const;

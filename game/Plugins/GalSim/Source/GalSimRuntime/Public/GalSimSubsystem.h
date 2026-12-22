@@ -120,6 +120,26 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "GalSim")
 	TArray<FGalSimWarning> GetWarnings() const;
 
+	// Block 4 (El comun): prestige and rank, the larder's lights and the assembly's catalogue.
+	UFUNCTION(BlueprintPure, Category = "GalSim")
+	FGalSimCommand GetCommand() const;
+
+	UFUNCTION(BlueprintCallable, Category = "GalSim")
+	TArray<FGalSimLarderHouse> GetLarder() const;
+
+	UFUNCTION(BlueprintCallable, Category = "GalSim")
+	TArray<FGalSimProposal> GetProposals() const;
+
+	// Sends a command of galsim_texto ("proponer racion b", "zona caza bosque",
+	// "encargo 7 cazar bosque 3", "mandar 7"...) to the worker. The text checks
+	// it and answers; the answer comes in the next snapshot (GetAnswers). Commands
+	// that move the time ("dia", "seguir") are refused: the clock steps the days.
+	UFUNCTION(BlueprintCallable, Category = "GalSim")
+	void SendCommand(const FString& Command);
+
+	UFUNCTION(BlueprintCallable, Category = "GalSim")
+	TArray<FGalSimAnswer> GetAnswers() const;
+
 	// Cost of the last day in the core and of reading it, in milliseconds.
 	UFUNCTION(BlueprintPure, Category = "GalSim")
 	float GetLastStepMilliseconds() const;

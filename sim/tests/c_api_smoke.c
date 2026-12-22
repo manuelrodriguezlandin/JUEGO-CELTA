@@ -71,6 +71,13 @@ _Static_assert(sizeof(galsim_warning) == 24, "galsim_warning layout changed");
 _Static_assert(offsetof(galsim_warning, who) == 8, "galsim_warning layout changed");
 _Static_assert(offsetof(galsim_warning, cause) == 16, "galsim_warning layout changed");
 _Static_assert(offsetof(galsim_warning, detail) == 20, "galsim_warning layout changed");
+/* Block 4 (El comun). */
+_Static_assert(sizeof(galsim_command) == 16, "galsim_command layout changed");
+_Static_assert(offsetof(galsim_command, rival) == 12, "galsim_command layout changed");
+_Static_assert(sizeof(galsim_larder_house) == 24, "galsim_larder_house layout changed");
+_Static_assert(offsetof(galsim_larder_house, light) == 8, "galsim_larder_house layout changed");
+_Static_assert(sizeof(galsim_proposal) == 24, "galsim_proposal layout changed");
+_Static_assert(offsetof(galsim_proposal, next_assembly) == 16, "galsim_proposal layout changed");
 
 static int failures = 0;
 

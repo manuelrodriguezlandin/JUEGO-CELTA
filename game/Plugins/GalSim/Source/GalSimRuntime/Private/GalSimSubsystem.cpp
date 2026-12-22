@@ -260,6 +260,34 @@ TArray<FName> UGalSimSubsystem::GetSkillLabels() const
 	return Snapshot.IsValid() ? Snapshot->SkillLabels : TArray<FName>();
 }
 
+FGalSimCommand UGalSimSubsystem::GetCommand() const
+{
+	return Snapshot.IsValid() ? Snapshot->Command : FGalSimCommand();
+}
+
+TArray<FGalSimLarderHouse> UGalSimSubsystem::GetLarder() const
+{
+	return Snapshot.IsValid() ? Snapshot->Larder : TArray<FGalSimLarderHouse>();
+}
+
+TArray<FGalSimProposal> UGalSimSubsystem::GetProposals() const
+{
+	return Snapshot.IsValid() ? Snapshot->Proposals : TArray<FGalSimProposal>();
+}
+
+void UGalSimSubsystem::SendCommand(const FString& Command)
+{
+	if (Worker != nullptr)
+	{
+		Worker->QueueCommand(Command);
+	}
+}
+
+TArray<FGalSimAnswer> UGalSimSubsystem::GetAnswers() const
+{
+	return Snapshot.IsValid() ? Snapshot->Answers : TArray<FGalSimAnswer>();
+}
+
 FGalSimReport UGalSimSubsystem::GetReport() const
 {
 	return Snapshot.IsValid() ? Snapshot->Report : FGalSimReport();

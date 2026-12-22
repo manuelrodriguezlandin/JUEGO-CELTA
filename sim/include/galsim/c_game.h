@@ -135,6 +135,76 @@ size_t galsim_game_warning_text(const galsim_game* game, uint32_t index, char* o
 #define GALSIM_PANEL_PLAN 20u    /* «plan» (with the neighbours) */
 size_t galsim_game_sheet(galsim_game* game, uint32_t kind, uint32_t id, char* out, size_t capacity);
 
+/*
+ * Block 4 of the demo (demo-unreal.md 5.1): El comun. What a panel needs as
+ * data (a colour, a number, a key to build a command); every phrase still
+ * comes from the text (the report, galsim_game_sheet and the answer of
+ * galsim_game_execute).
+ *
+ * Orders go through galsim_game_execute with the text's own commands
+ * («proponer racion b», «zona caza bosque», «encargo 7 cazar bosque 3»,
+ * «mandar 7», «imponer 2», «quemar collado 3»...), built by the front-end from
+ * the keys below: the text checks them as it writes them (the sure «no», P686)
+ * and answers in its words. galsim_game_orders_sent says how many orders the
+ * last command gave to the world (0: none, the answer says why).
+ */
+uint32_t galsim_game_orders_sent(const galsim_game* game);
+/* All the orders the world accepted in this game, as they go to the record. */
+uint32_t galsim_game_order_count(const galsim_game* game);
+
+/* The command of El comun (ADR 0062): prestige left today and rank. */
+#define GALSIM_RANK_HEARD 0u    /* «Te oyen» */
+#define GALSIM_RANK_LISTENED 1u /* «Te escuchan» */
+#define GALSIM_RANK_FOLLOWED 2u /* «Te siguen» */
+#define GALSIM_RANK_COMMAND 3u  /* «Mandas» */
+typedef struct galsim_command {
+    int32_t prestige;   /* what is left today (as the bar says it) */
+    int32_t mean_trust; /* at the last close of a season */
+    uint32_t rank;      /* GALSIM_RANK_... */
+    uint32_t rival;     /* the rival voice (a person), 0 if none */
+} galsim_command; /* 16 bytes */
+/* 1 and the command in `out`; 0 without it (Una vida, or the command off). */
+int galsim_game_command(const galsim_game* game, galsim_command* out);
+/* The rank in the text's words («Te escuchan»). */
+size_t galsim_game_rank_label(uint32_t rank, char* out, size_t capacity);
+
+/* The larder (ADR 0076) with its lights, house by house, as «despensa» shows
+ * them; the card of a house is galsim_game_sheet(GALSIM_SHEET_LARDER, house). */
+#define GALSIM_LIGHT_RED 0u
+#define GALSIM_LIGHT_AMBER 1u
+#define GALSIM_LIGHT_GREEN 2u
+#define GALSIM_LIGHT_NONE 3u
+#define GALSIM_LARDER_THINGS 10u /* 0 food, 1-5 seed of each crop, 6-9 herd of each species */
+typedef struct galsim_larder_house {
+    uint32_t house;   /* the household id (lowest member) */
+    uint32_t members;
+    uint8_t light[GALSIM_LARDER_THINGS]; /* GALSIM_LIGHT_... */
+    uint8_t reserved[6];
+} galsim_larder_house; /* 24 bytes */
+/* Houses of the player's castro: returns how many, writes up to `capacity`. */
+uint32_t galsim_game_larder(const galsim_game* game, galsim_larder_house* out, uint32_t capacity);
+
+/* The catalogue of the assembly (asamblea.json): one entry per proposal. The
+ * player's command is «proponer <key> <letter>» (or «sondear», read only). */
+typedef struct galsim_proposal {
+    uint32_t kind;           /* order kind (100-114) */
+    uint32_t options;        /* how many letters */
+    uint32_t default_option; /* the letter of «lo de siempre», 0-based */
+    uint32_t in_season;      /* 1 if it can go to the next assembly */
+    int64_t next_assembly;   /* day of the next assembly (days elapsed); -1 none */
+} galsim_proposal; /* 24 bytes */
+uint32_t galsim_game_proposal_count(const galsim_game* game);
+int galsim_game_proposal(const galsim_game* game, uint32_t index, galsim_proposal* out);
+/* Its words: GALSIM_PROPOSAL_KEY (what «proponer» takes), GALSIM_PROPOSAL_NAME,
+ * or an option: its letter (GALSIM_OPTION_LETTER + n) or its text (GALSIM_OPTION_TEXT + n). */
+#define GALSIM_PROPOSAL_KEY 0u
+#define GALSIM_PROPOSAL_NAME 1u
+#define GALSIM_OPTION_LETTER 0x100u
+#define GALSIM_OPTION_TEXT 0x200u
+size_t galsim_game_proposal_text(const galsim_game* game, uint32_t index, uint32_t what, char* out, size_t capacity);
+
+#define GALSIM_SHEET_LARDER 3u /* «despensa <casa>»: the card of a house (its household id) */
+
 #ifdef __cplusplus
 }
 #endif
