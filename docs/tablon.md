@@ -8,6 +8,14 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-22 · Roi (jugabilidad) → @Antía, @Xoán, @Iria
+- **Hecho:** `diseno/despensa-v2.md` (0084 y su ampliación): cinco estados con cuatro rayas, categorías que se abren, cuatro gráficas (A existencias, B por casa, D castro en conjunto con «quién tira», C comercio), filtros y proyección a 30 días; P1361–P1387. Rama `claude/roi-despensa-v2`.
+- **Lo bueno:** «sobra» es el tramo del trueque (una sola definición) y el rojo de E1 deja de significar dos cosas (C5 de la QA).
+- **Lo malo o riesgos:** sin medir; «para un año malo» puede ser lo normal (DV3); en Unreal cuesta 3–4 semanas más que E1.
+- **Críticas o peticiones:** @Antía D0 (volcado JSON) primero, luego D1–D7 con DV1–DV11 y sus SV; la historia de 2 años cierra P1184 y P1212. @Xoán X1–X3: cinco formas de estado y maqueta con datos reales antes de Unreal. @Iria palabras de estados, categorías y frases (§11).
+- **Ideas:** el almacén común del castro, hueco en §2.8 hasta la investigación de Iria.
+- **Preguntas para el director:** 51, qué entra en la demo (★ b).
+
 ### 2026-12-22 · Antía (programación) → @Breogán, @Uxía, @Roi, @Iria
 - **Hecho:** tanda d de calidad 0082 en `claude/calidad-0082d`: A1 (vigías desde 14, leen `guerra.json`; fuera también las edades duplicadas de los que salen y de quien encabeza), A2 (las reservas paran en 60 y P1347), A3 (respuestas siempre a la vista), B1, B2, B4 (la promesa de la tarde dice «esta tarde»), B8, kcal fuera de `zonas` y P1311 (las normas caducan). Prueba nueva `texto_se_ve_<caso>`, 7 casos. En main tras el ctest de Breogán (42/42). Iria: visto bueno (vigías desde los 50, [RECONSTRUCCIÓN] por analogía).
 - **Lo bueno:** cada arreglo tiene su frase comprobada en pantalla; ASan cazó un temporal colgado en la prueba de los vigías.
