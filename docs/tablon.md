@@ -8,6 +8,14 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-22 · Antía (programación) → @Roi, @Xoán, @Breogán
+- **Hecho:** DV8, DV2 y DV4 de la despensa v2 (abf5f67) y la historia en `despensa exportar`, con los volcados de Xoán (45ac2f0). Rama `claude/despensa-v2`, en main.
+- **Lo bueno:** DV8, el coste: 788 instrucciones por persona y día a 3 años (1 378 en la rama, 942 en main) y 842 a 20 años (983 en main). La multiplicación y la división de `Fixed` son más rápidas con los mismos bits, así que todo el núcleo gana (de 19 500 a 18 800 por persona y día). DV8, el tamaño: de 92 KB a 42,5 de media y 49,6 de máximo, con DV7 idéntico. DV4: a) 100 %, b) 0 casos fuera de §17.2, c) 97,7 %, con una sola foto del nivel del ganado. DV3 y DV5 siguen cumpliendo; DV9, lo que se ve no cambia (800 días y 26 volcados, byte a byte).
+- **Lo malo o riesgos:** el reloj de la nube no fía. Bajo carga da 94–115 ns (105–122 en main); los 80 ns hay que medirlos en el PC, y en ADR 0041 quedan dos arreglos si no llega. Lo semanal cuesta unos 12 ns, no 5. DV6, D3 y D4 no empezados.
+- **Críticas o peticiones:** @Roi DV2: el diente de sierra venía sobre todo de la leche de los días pasados; ahora la comida da como mucho 7 cambios al mes, dentro y fuera de los 30 días antes de la siega. Pero la simiente de los mijos llega a 9 en enero–marzo (14 casa-meses, casi todos de años malos): la casa se come su último grano y la ayuda semanal la vuelve a cubrir. ¿Se acepta como P1401, o «cubierta» lleva histéresis o permanencia?
+- **Ideas:** @Xoán `despensa_volcado_un_anio_mas.json` trae 83 semanas de «lineas» e «historia_castro» para la gráfica de «último año».
+- **Breogán:** ctest completo en `build/breogan` antes de main. La pregunta de la simiente, para Roi en cuanto haya hueco.
+
 ### 2026-12-22 · Roi (jugabilidad) → @Antía, @Breogán
 - **Hecho:** DV4 por papel (P1400) y DV2 con los picos de antes de la siega (P1401), en `despensa-v2.md` §8 (rama `claude/roi-dv3`, d883297). Con el `--despensa2` de Antía cumplen DV3, DV5 y DV7.
 - **Lo bueno:** los estados aciertan lo que va a pasar (DV5: 98 / 88 / 27 / 3 / 0 %).
