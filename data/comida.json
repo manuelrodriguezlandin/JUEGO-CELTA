@@ -723,6 +723,60 @@
       "nota": "P1067 (§16.4): desde estos días antes de la siembra de un cultivo, una casa cuya simiente y grano de ese cultivo no llegan pide a los suyos el grano que le falta, una vez por semana. E-M19 alto: 21 → 35."
     },
     {
+      "id": "perdon_si",
+      "tipo": "parametro",
+      "valor": 0.5,
+      "unidad": "proporcion",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E2d (P1076): pides a una casa que perdone lo que le debe otra (902): sí con esto × su confianza en ti."
+    },
+    {
+      "id": "prestigio_repartir",
+      "tipo": "parametro",
+      "valor": 2,
+      "unidad": "prestigio",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E2d (modos-de-juego §4.10.2 bis, causa 12): repartir a una casa en apuros por tu encargo, si la deja en lo justo para 4 semanas o más."
+    },
+    {
+      "id": "prestigio_repartir_corto",
+      "tipo": "parametro",
+      "valor": 1,
+      "unidad": "prestigio",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E2d (causa 12): si se queda corta."
+    },
+    {
+      "id": "prestigio_repartir_tope",
+      "tipo": "parametro",
+      "valor": 6,
+      "unidad": "prestigio",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E2d (causa 12): tope por estación."
+    },
+    {
+      "id": "confianza_encargo_no_vuelve",
+      "tipo": "parametro",
+      "valor": 2,
+      "unidad": "confianza",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E2d (P1073, causa de confianza 12): lo que pediste que prestaran no ha vuelto: confianza perdida con la casa que prestó."
+    },
+    {
+      "id": "confianza_perdon_pedido",
+      "tipo": "parametro",
+      "valor": 1,
+      "unidad": "confianza",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E2d (P1076, causa de confianza 13): la casa perdonada por tu encargo te lo agradece."
+    },
+    {
       "id": "deuda_conflicto_dias",
       "tipo": "parametro",
       "valor": 30,

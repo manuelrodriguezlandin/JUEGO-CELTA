@@ -21,6 +21,7 @@
 #include "galsim/food.hpp"
 #include "galsim/kinship.hpp"
 #include "galsim/larder.hpp"
+#include "galsim/prestige.hpp"
 
 namespace galsim {
 
@@ -153,8 +154,6 @@ void FoodSystem::lend_week(World& world, CastroFood& castro, const std::vector<s
     std::vector<HouseFood> house(n);
     std::vector<std::int64_t> just(n, 0);
     std::vector<std::int64_t> margin(n, 0);
-    const std::int64_t to_harvest = next_harvest_day(world, today) - today;
-    const std::int32_t min_days = larder_ != nullptr ? larder_->params.min_food_days : 14;
     const Fixed hysteresis = larder_ != nullptr ? larder_->params.hysteresis : Fixed::lit(0.05);
     const Fixed food_margin = larder_ != nullptr ? larder_->params.food_margin : Fixed::lit(0.25);
     const std::optional<std::array<std::int64_t, 3>> n106 = norm_in_force(order_kind::kHarvestStore, sid, today);
@@ -162,8 +161,7 @@ void FoodSystem::lend_week(World& world, CastroFood& castro, const std::vector<s
     for (std::size_t g = 0; g < n; ++g) {
         house[g] = group(world, groups[g], today);
         const std::int64_t need = house[g].need_day;
-        const SownFloor floor = sown_floor(world, sid, groups[g], house[g].area_m2, &house[g].heads, nullptr);
-        just[g] = std::max(need * to_harvest - floor.kcal - floor.milk - floor.meat, need * min_days);
+        just[g] = just_kcal(world, sid, house[g], today);
         margin[g] = just[g] + std::max(food_classes::mul_div(just[g], food_margin.raw(), std::int64_t{1} << Fixed::kFracBits),
                                        reserve_weeks * 7 * need);
     }
@@ -254,6 +252,10 @@ void FoodSystem::lend_week(World& world, CastroFood& castro, const std::vector<s
                 // conflicts read it from yesterday's log).
                 const std::uint8_t weight = d.left > static_cast<std::int64_t>(p.debt_conflict_days) * house[b].need_day ? 2 : 1;
                 world.record_event(event_kind::kDebtOverdue, ids[b], ids[l], loan_value::pack(d.left, weight));
+                // E2d: a loan of your errand (900) that did not come back: the house that lent loses trust in you.
+                if (std::find(ordered_.begin(), ordered_.end(), d.id) != ordered_.end()) {
+                    world.record_event(event_kind::kPrestigeSpent, sid, ids[l], event_kind::prestige_value(0, prestige_code::kLoanUnpaid));
+                }
             } else if (!d.could && today - d.day >= static_cast<std::int64_t>(p.forgive_years) * kDaysPerYear) {
                 world.record_event(event_kind::kDebtForgiven, ids[l], ids[b], loan_value::pack(d.left, loan_value::kCouldNot));
                 continue;
@@ -262,6 +264,9 @@ void FoodSystem::lend_week(World& world, CastroFood& castro, const std::vector<s
         kept.push_back(std::move(d));
     }
     debts_ = std::move(kept);
+    std::erase_if(ordered_, [&](std::uint32_t id) {
+        return std::none_of(debts_.begin(), debts_.end(), [&](const Debt& d) { return d.id == id; });
+    });
     // Old bonds out (they no longer count).
     std::erase_if(repaid_, [&](const RepaidBond& r) {
         return today - r.day > static_cast<std::int64_t>(p.bond_years) * kDaysPerYear;

@@ -153,6 +153,12 @@ constexpr Slot<FP> kFoodParameters[] = {
     islot<FP>("espera_pedir_dias", "dias", &FP::ask_wait_days, 0, 365),
     islot<FP>("pedir_simiente_dias", "dias", &FP::seed_ask_days, 0, 120),
     islot<FP>("deuda_conflicto_dias", "dias", &FP::debt_conflict_days, 1, 365),
+    fslot<FP>("perdon_si", "proporcion", &FP::forgive_yes, Fixed::lit(0), Fixed::lit(1)),
+    islot<FP>("prestigio_repartir", "prestigio", &FP::share_prestige, 0, 20),
+    islot<FP>("prestigio_repartir_corto", "prestigio", &FP::share_prestige_short, 0, 20),
+    islot<FP>("prestigio_repartir_tope", "prestigio", &FP::share_prestige_cap, 0, 50),
+    islot<FP>("confianza_encargo_no_vuelve", "confianza", &FP::trust_loan_unpaid, 0, 20),
+    islot<FP>("confianza_perdon_pedido", "confianza", &FP::trust_forgive, 0, 20),
     fslot<FP>("si_grado1", "proporcion", &FP::yes_grade1, Fixed::lit(0), Fixed::lit(1)),
     fslot<FP>("si_grado2", "proporcion", &FP::yes_grade2, Fixed::lit(0), Fixed::lit(1)),
     fslot<FP>("si_con_deuda_vencida", "proporcion", &FP::yes_overdue, Fixed::lit(0), Fixed::lit(1)),
@@ -962,6 +968,7 @@ FoodSystem::Norm FoodSystem::norm(std::uint32_t kind, SettlementId settlement, s
 }
 
 OrderResult FoodSystem::on_order(World& world, const Order& order) {
+    if (order_kind::is_economy(order.kind)) return economy_order(world, order);
     if (order.kind == order_kind::kPersonMeal) {
         const std::span<const Person> all = world.people().all();
         if (order.target == kNobody || order.target > all.size() || all[order.target - 1].is_dead() ||
@@ -2945,6 +2952,10 @@ std::uint64_t FoodSystem::state_hash() const noexcept {
         }
         h = hash_mix(h, told_.size());
         for (const PersonId id : told_) h = hash_mix(h, id);
+        if (!ordered_.empty()) {  // E2d: only with an errand 900 (the hashes of before keep)
+            h = hash_mix(h, ordered_.size());
+            for (const std::uint32_t id : ordered_) h = hash_mix(h, id);
+        }
         h = hash_mix(h, next_debt_);
         h = hash_mix(h, debts_.size());
         for (const Debt& d : debts_) {
@@ -3075,6 +3086,9 @@ void FoodSystem::save(Writer& out) const {
             out.u32(w.asked);
             out.i64(w.day);
         }
+        // E2d, after it (a section 4 without it loads): the debts of your errand 900.
+        out.u32(static_cast<std::uint32_t>(ordered_.size()));
+        for (const std::uint32_t id : ordered_) out.u32(id);
     }
 }
 
@@ -3118,6 +3132,7 @@ bool FoodSystem::load(Reader& in) {
     std::vector<RepaidBond> repaid;
     std::vector<PersonId> told;
     std::vector<AskWait> waits;
+    std::vector<std::uint32_t> ordered;
     std::uint32_t next_debt = 1;
     if (count > 0) {
         has_weather = in.boolean();
@@ -3243,7 +3258,7 @@ bool FoodSystem::load(Reader& in) {
                     d.could = in.boolean();
                     d.overdue = in.boolean();
                     if (!in.ok() || d.given <= 0 || d.given > kMaxAmount || d.left <= 0 || d.left > d.given || d.day < 0 ||
-                        d.day > (std::int64_t{1} << 40) || d.grade < 1 || d.grade > 2 || d.food_class >= kClasses) {
+                        d.day > (std::int64_t{1} << 40) || d.grade > 2 || d.food_class >= kClasses) {  // grade 0: an errand 900 without bond of the branch before P1281 (P1282: it loads)
                         return false;
                     }
                 }
@@ -3280,6 +3295,15 @@ bool FoodSystem::load(Reader& in) {
                         }
                     }
                 }
+                if (!in.at_end()) {
+                    const std::uint32_t no = in.u32();
+                    if (!in.ok() || no > kMaxCount || no > in.remaining() / 4) return false;
+                    ordered.resize(no);
+                    for (std::uint32_t& id : ordered) {
+                        id = in.u32();
+                        if (!in.ok() || id == 0 || id >= next_debt) return false;
+                    }
+                }
             }
             if (!in.at_end()) return false;
         }
@@ -3299,6 +3323,7 @@ bool FoodSystem::load(Reader& in) {
     repaid_ = std::move(repaid);
     told_ = std::move(told);
     waits_ = std::move(waits);
+    ordered_ = std::move(ordered);
     next_debt_ = next_debt;
     ate_.clear();
     forced_ = std::move(forced);

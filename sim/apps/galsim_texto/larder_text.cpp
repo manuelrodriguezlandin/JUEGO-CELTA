@@ -180,9 +180,9 @@ std::uint8_t seed_colour(const LarderHouse& house, std::size_t crop, Seen& seen,
 std::string TextGame::larder_house_name(const LarderHouse& house) const {
     if (assembly_ != nullptr) {
         const PersonId head = assembly_->head_of(world_, house.members, world_.days_elapsed());
-        if (head != kNobody) return plain_name(head);
+        if (head != kNobody) return head_name(head);
     }
-    return plain_name(house.house);
+    return head_name(house.house);
 }
 
 
@@ -255,7 +255,7 @@ std::vector<std::pair<std::int64_t, std::string>> TextGame::larder_lines(std::in
                                         part_of_month(world_, w.runs_out) + ".");
             continue;
         }
-        const std::string house = plain_name(house_head(w.house));
+        const std::string house = head_name(house_head(w.house));
         // P1021: a house that trusts you little does not tell you; you hear it.
         const std::string start = w.rumour ? "Se dice que a la casa de " : "A la casa de ";
         if (w.kind == kWarnFood) out.emplace_back(w.day, start + house + " no le llega la comida hasta la siega.");
@@ -304,6 +304,16 @@ void TextGame::show_larder(std::span<const std::string_view> words, std::ostream
         return;
     }
     // A house by its head's name (as in «gente»), or by anyone's name or number.
+    // Iria (E2d-2): «despensa Aucalus, el de Clutamus» when two heads share a name.
+    std::string typed;
+    for (const std::string_view w : words) typed += (typed.empty() ? "" : " ") + std::string(w);
+    for (const LarderHouse& h : houses) {
+        const PersonId head = assembly_ != nullptr ? assembly_->head_of(world_, h.members, world_.days_elapsed()) : kNobody;
+        if (head_name_matches(head != kNobody ? head : h.house, typed)) {
+            larder_card(h, out);
+            return;
+        }
+    }
     for (const LarderHouse& h : houses) {
         if (lower(larder_house_name(h)) == wanted) {
             larder_card(h, out);
@@ -333,7 +343,15 @@ void TextGame::larder_table(std::ostream& out) const {
     out << pad(title + " · " + season_name_es(season_of(date.day_of_year)) + ", día " + std::to_string(day()), 60)
         << "la siega: " << part_of_month(world_, c.harvest_day) << "\n";
     out << " Comunes:  " << larder_commons_line(c) << "\n";
-    out << " " << pad("Casa", 18) << pad("Comida", 24) << pad("Ganado (v·o·c·p)", 22) << pad("Bellota", 20) << "Simiente\n";
+    // The name column widens for «Aucalus, el de Burnus» (Iria, E2d-2).
+    std::size_t name_w = 18;
+    for (const LarderHouse& row : larder_->houses(castro_)) {
+        const std::string label = larder_house_name(row) + " (" + std::to_string(row.members.size()) + ")";
+        std::size_t chars = 0;
+        for (const char ch : label) chars += (static_cast<unsigned char>(ch) & 0xC0U) != 0x80U ? 1 : 0;
+        name_w = std::max(name_w, chars + 2);
+    }
+    out << " " << pad("Casa", name_w) << pad("Comida", 24) << pad("Ganado (v·o·c·p)", 22) << pad("Bellota", 20) << "Simiente\n";
     std::int64_t total = 0;
     bool all_exact = true;
     for (const LarderHouse& house : larder_->houses(castro_)) {
@@ -410,7 +428,7 @@ void TextGame::larder_table(std::ostream& out) const {
         } else if (house.acorn_weeks > 0) {
             acorns = "casi nada  ámbar";  // B5: as the card says
         }
-        out << " " << pad(larder_house_name(house) + " (" + std::to_string(house.members.size()) + ")", 18)
+        out << " " << pad(larder_house_name(house) + " (" + std::to_string(house.members.size()) + ")", name_w)
             << pad(kg_short(food) + "  " + colour_word(fc, food.known_colour), 24)
             << pad(herd + "  " + (known ? colour_word(worst) : std::string("?")), 22) << pad(acorns, 20) << seed_text << "\n";
     }
@@ -425,7 +443,7 @@ void TextGame::larder_table(std::ostream& out) const {
             row += "   llega a la siega";
         }
     }
-    out << " " << pad("Castro", 18) << row << "\n";
+    out << " " << pad("Castro", name_w) << row << "\n";
     if (options_.details) out << " (--pruebas: cifras exactas; «despensa <casa>» da las cuentas)\n";
 }
 

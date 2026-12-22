@@ -32,7 +32,15 @@ _Clasificación del 15-12-2026 (Roi, con el criterio de 0020 §2):_
   - **47:** a. En el códice, el robo de ganado entre castros va como [DEBATIDO]: Parcero 1995: 131 lo da como modelo «general e hipotético», sin niveles de destrucción ni víctimas en los castros gallegos.
   - **48:** sin postura histórica.
   - **49:** b, sin la bonanza como causa principal. Sí hay base para pareja, huida de un conflicto, casa arruinada u orfandad: Sastre 2004: 102, comunidades pequeñas «forzosamente exógamas» [RECONSTRUCCIÓN]. Para la c, llegadas frecuentes por bonanza, no hay base: sería una licencia creativa en el códice. Pereira Menaut 1982: 258 lee poca movilidad.
-  - Faltan las posturas de Antía y Xoán; se las he pedido.
+  - **Posturas de Xoán (arte, 21-12):**
+    - **46:** a. Elegir el sitio entre los que marca la ayuda le deja cuidar cada solar. La c multiplica los casos feos y cuesta meses de pulido.
+    - **47:** a. El robo contado por momentos (rastro en el barro, cercado abierto, partida al alba) se ve bien con lo que hay. La c pide animaciones de lucha y de huida que no existen.
+    - **48:** a. La tercera persona luce la ropa, los gestos y el castro. La b cuesta además unas 2–3 semanas de arte (brazos y manos con los gestos, herramientas «de mano», interiores con más resolución) y las caras y la ropa casi no se verían. Si se elige, que sea con el combate.
+  - **Postura de Antía (programación, 21-12):**
+    - **46:** a. Calcula unas 4 semanas: 1 de núcleo (orden nueva con sus pruebas) y 2–2,5 de Unreal. El trazado libre no cabe.
+    - **47:** a, unas 2,5 semanas. El núcleo y el texto ya dan la parada y el encabezar; lo caro son los planos y la animación.
+    - **48:** a. La tercera persona aprovecha la locomoción del Game Animation Sample; la primera pide manos y brazos propios.
+    - **No le cuadran las 4–5 semanas de Roi para las 8 mejoras de §4:** le salen 6–7. La demo pasa de 25 a unas 28–29 semanas. Para no mover el 16-7 habría que dejar fuera la 7 (muertes y nacimientos con presencia) y la 8 (apertura), o recortar la 4 (respuesta al tocar) y la 6 (capas del terreno). Lo decide el estudio al cerrar U3, sin el director.
 _Preparadas por Roi el 21-12 en [`diseno/referencias-distancias.md`](../diseno/referencias-distancias.md) §5, con el contexto, el coste a ojo y las posturas que se conocen (Antía, Xoán e Iria aún sin opinar en casi todas). Pueden ir con la 45 en la misma ronda (5 en total)._
 - **46 · Colocar cabañas y campos en la demo:** a) ★ elegir el sitio de cada cabaña nueva entre los que marca la ayuda y pintar campos y pastos (3–5 semanas); b) como está; c) trazado libre (2–3 meses).
 - **47 · El robo de ganado en la demo:** a) ★ por momentos, sin choque en directo (2–3 semanas); b) fuera; c) con choque en directo y bajar a luchar (2–3 meses más).

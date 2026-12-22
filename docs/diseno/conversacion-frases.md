@@ -1825,3 +1825,41 @@ Sustituyen a los textos del tema 10 (§13) cuando el conflicto viene de lo prest
 3. «Los otros lo dejaron estar. Mejor así.»
 
 **Comprobado en todas:** ninguna palabra de la guía §3.8 (ni «semana», ni kilos, ni medidas medievales; «cesto» y «carga» son las de §4.2); ninguna cifra; nadie dice que se devuelva más de lo prestado; nada que el núcleo no sepa (ni qué comieron, ni por qué no les llega: la causa no se registra). «Gracias» y «perdonar» ya estaban en el banco.
+
+## 21. Respuestas del tema 1 por grupo (P1289–P1290; `calidad-0082.md` §2 y §13; Iria, 21-12-2026)
+
+Para el `grupo_respuesta` de P1289. **Las claves van fuera de §14 y de §1**, como las de §19 y §20: el generador no las lee hasta que Antía programe los grupos y las pase a «Respuestas del jugador (tema 1)» con su grupo. Tres por grupo, la 3 por defecto, como pide P1289. Ninguna nueva abre un compromiso salvo «¿Necesitáis manos?» (el de P546, que ya existe). Sin revisar en modo revisión.
+
+**Grupo cosecha** (1b, 1d, 1e, 1f): las de §1 sin cambios.
+
+### `respuesta_tiempo` · grupo tiempo: 1a `tiempo_lluvia`, 1c `helada`, 1g `lluvias_largas`, 1h `temporal` (orden fijo: 1, 2, 3 por defecto)
+1. «Habrá que tener leña a mano.» (sin compromiso; solo «sabe»)
+2. «Peor sería en la siega.» (*no sale en la siega ni en la trilla*)
+3. «Ya pasará.» (por defecto)
+
+Cambio sobre la propuesta de Roi: «Ya escampará.» no casa con la helada (no llueve) y «Habrá que recoger lo de fuera» suena a compromiso sin serlo. «Ya pasará.» vale para las cuatro plantillas.
+
+### `respuesta_faena` · grupo faena: 1i (orden fijo)
+1. «¿Necesitáis manos?» (abre el compromiso de ayuda de P546)
+2. «Estaremos.»
+3. «Ya veremos.» (por defecto)
+
+Con alguien de tu propia casa (como en §1, Q2-3), la 1 no pregunta por «vosotros»: «Allí estaré.» (sin compromiso nuevo: la faena ya es de tu casa).
+
+### `respuesta_bellota` · grupo bellota: 1j, año bueno y año malo (orden fijo)
+1. «¿Y vosotros, cómo andáis de grano?» → la réplica por las reservas de §1 (va bien, va justa, no llega), sin cambios
+2. «Lo que dé el monte, eso habrá.»
+3. «Ya veremos.» (por defecto)
+
+Con alguien de tu propia casa, la 1 es la de §1: «¿Y nosotros? ¿Llegaremos a la siega?». No digo nada de que la bellota alterne años (la vecería está [SIN VERIFICAR], §1j).
+
+### `respuesta_matanza` · grupo matanza: 1k y 1l (orden fijo)
+1. «¿Y vosotros, cómo andáis para el invierno?» → la réplica por las reservas de §1, sin cambios
+2. «Mejor así.»
+3. «Ya veremos.» (por defecto)
+
+Con alguien de tu propia casa, la 1 es la de §1.
+
+**Sin respuesta (P1290):** de acuerdo con «Agua otra vez.» (1a-7). Añado las de una o dos palabras del tema 1: «Seco. Muy seco.» (1f-7), «Mal año para segar.» (1b-7), «Mal año de bellota.» (1j, año malo 7), «Este año, poca matanza.» (1k-7) y «Mucha matanza este año.» (1l-7). Todas son *callada*: quien habla poco no espera que le contesten.
+
+**P1291 (el resto del banco):** no lo he pasado entero en esta tanda; queda para la siguiente, con Roi.

@@ -342,6 +342,8 @@ constexpr std::int64_t kPlayUntilAge = 12;
 
 std::string order_kind_name(std::uint32_t kind) {
     if (const KindInfo* info = find_kind(kind)) return info->title;
+    if (kind == order_kind::kAskLend) return "Pedir a una casa que preste a otra";  // E2d
+    if (kind == order_kind::kAskForgive) return "Pedir a una casa que perdone a otra";
     return "tipo " + std::to_string(kind);
 }
 
@@ -355,6 +357,7 @@ std::string order_reason_text(std::uint32_t reason) {
         case order_reason::kPostponed: return "la asamblea lo deja para más adelante.";
         case order_reason::kNoRoom: return "ya llevas tres propuestas a esta asamblea, o esa ya está en ella.";
         case order_reason::kClosed: return "ese asunto ya se cerró.";
+        case order_reason::kNoBond: return "no son parientes: entre ellas no se presta, se cambia.";
         case order_reason::kNoSystemYet:
             return "todavía no se puede tratar: el sistema que la lleva aún no existe.";
         default: return "motivo " + std::to_string(reason) + ".";
@@ -1630,7 +1633,7 @@ std::string TextGame::house_label(const HouseFood& house) const {
     // a house with no one old enough to head it, by its eldest member.
     if (assembly_ != nullptr) {
         const PersonId head = assembly_->head_of(world_, house.members, world_.days_elapsed());
-        if (head != kNobody) return plain_name(head);
+        if (head != kNobody) return head_name(head);
     }
     PersonId eldest = kNobody;
     for (const PersonId id : house.members) {
@@ -3041,6 +3044,8 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
                "  ganado         las cabezas del castro y de cada casa, si son pocas o sobran y qué se hará el día de sacrificio\n"
                "  despensa [casa|castro]  lo que tiene cada casa frente a lo justo y el margen; la ficha de una casa; lo común y la semana\n"
                "  deudas                lo que unas casas deben a otras: cuánto, desde cuándo y si está vencido\n"
+               "  prestar <casa> <casa> [semanas]   pide a la primera casa que preste a la segunda (1-8 semanas; 4 si no dices)\n"
+               "  perdonar <casa> <casa>            pide a la primera casa que perdone lo que le debe la segunda\n"
                "  monte          el monte, los campos y las sendas: lo que se cierra porque nadie lo trabaja\n"
                "  quemar <sitio> [trozo] [mañana]   quema un trozo del monte de lo común en febrero o marzo: el primer día\n"
                "                 bueno, o mañana aunque sople («no-quemar <sitio>»: este año no) · abrir-senda <sitio>\n"
@@ -3168,6 +3173,10 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
     }
     if (command == "deudas") {
         show_debts(out);
+        return true;
+    }
+    if (command == "prestar" || command == "perdonar") {
+        debt_command(command, rest, out);
         return true;
     }
     if ((command == "cerrar-campo" || command == "fuego") && options_.details) {
