@@ -1016,7 +1016,7 @@ std::string TextGame::talk_words(const LifeSystem::TalkLine& line, std::size_t n
             range = std::to_string(shown[0]);
         }
         out += "   (responder " + std::to_string(number + 1) + " " + range + (cuts ? ")" : ", antes de dormir)");
-        if (cuts && third_person_slip(line, said, out.substr(std::min(out.find("»" + note + "\n "), out.size())))) { ++stats_.third_person; if (std::getenv("GALSIM_TP1") != nullptr) std::fprintf(stderr, "TP1 %s\n", out.c_str()); }
+        if (cuts && third_person_slip(line, said, out.substr(std::min(out.find("»" + note + "\n "), out.size())))) ++stats_.third_person;
     }
     if (options_.details) {
         out += "\n  [pruebas: tema " + std::to_string(line.topic) + ", plantilla " + t.key + " " + t.id + ", texto " +
