@@ -145,8 +145,8 @@ def sheet(paths, out, rev):
         "comba entre los 16 cabrios, remate atado con dos vencejos y penacho; barro desigual, postes que asoman, zócalo oscuro de la lluvia y dintel en la puerta.",
         "Tres variantes por diámetro (otra semilla: alero hundido de un lado, inclinación, hiladas, manchas de brezo nuevo); el juego elige una por cabaña.",
         "VISTA PREVIA EN BLENDER (nube), NO ES UNREAL: materiales de prueba por canal; en el PC se cambian por los de biblioteca.",
-        "CONSENSO: casas redondas; hogar sin chimenea, el humo sale por la cubierta. RECONSTRUCCIÓN: la cubierta cónica vegetal (el material, brezo en el año 1;",
-        "pendiente de 47°, grosor, hiladas y alero), el remate atado («nido»), el alzado de postes, entramado y barro, el dintel y los solares (los da el núcleo).",
+        "CONSENSO: casas redondas; hogar dentro de la casa, sin chimenea. RECONSTRUCCIÓN: el humo que sale por la cubierta; la cubierta cónica vegetal (el material,",
+        "brezo en el año 1; pendiente de 47°, grosor, hiladas y alero), el remate atado («nido»), el alzado de postes, entramado y barro, el dintel y los solares (los da el núcleo).",
     ]
     label_h, gap = 46, 12
     H = sum(r[0].height for r in rows) + len(rows) * (label_h + gap) + 60 + 40 * len(lines) + 40
