@@ -1,0 +1,1215 @@
+{
+ "que": "Ganado del castro para Unreal (U2-U3): vaca, oveja, carnero, cabra y cerdo con esqueleto propio y animaciones sencillas. Generado por tools/render/animales_juego.py.",
+ "certeza": "reconstruccion; consenso solo en las alzadas de vaca, oveja y cabra y en las ovejas mochas",
+ "fuentes": "docs/arte/biblia-visual.md 3.4; docs/historia/04-hierro-castreno/ganado-rebanos-y-manejo.md; formas de tools/render/creatures.py (docs/arte/animales-300ac.jpg)",
+ "tipo": "esqueletica",
+ "unidades": "1 unidad = 1 cm (FBX UnitScaleFactor 1); Z arriba; el animal mira a +X (Blender +X = Unreal +X; Unreal invierte la Y: caja_unreal_cm es la que debe dar la importacion); pivote en el suelo entre las pezuñas; objeto de armadura «Armature» (Unreal lo quita) y hueso raíz «root».",
+ "canales": {
+  "UV_Metros": "UV0, proyección en caja en metros (textura de pelo o lana de 1 m)",
+  "UV_Cuerpo": "UV1: u a lo largo del cuerpo (0 cola, 1 hocico), v altura (0 suelo, 1 lo más alto)",
+  "Canales": "color de vértice lineal: R partes oscuras (patas, cara, punta del cuerno), G barro salpicado en las patas, B partes claras (vientre, morro harinoso, cerdas grises), A = 1"
+ },
+ "material": "M_Lethes_Animal: mezcla(Color, ColorClaro, B) × (1 − 0,65 R), y barro por G. La capa va en el material (MI_<Especie>_Capa<n>), no en la malla: una malla da todas las capas de «capas».",
+ "slots": {
+  "pelo": "pelo corto: vaca, cabra y cerdo; la cara y las patas de la oveja",
+  "lana": "vellón de la oveja, corto y desigual",
+  "cuerno": "cuerno de la vaca, del carnero y de la cabra (R oscurece la punta)",
+  "pezuna": "pezuña",
+  "mucosa": "ojos y morro, húmedos (B: el disco del hocico del cerdo)"
+ },
+ "fijos": {
+  "cuerno": {
+   "Color": [
+    0.3,
+    0.26,
+    0.2
+   ],
+   "ColorClaro": [
+    0.3,
+    0.26,
+    0.2
+   ]
+  },
+  "pezuna": {
+   "Color": [
+    0.03,
+    0.025,
+    0.02
+   ],
+   "ColorClaro": [
+    0.05,
+    0.04,
+    0.03
+   ]
+  },
+  "mucosa": {
+   "Color": [
+    0.025,
+    0.018,
+    0.015
+   ],
+   "ColorClaro": [
+    0.12,
+    0.075,
+    0.065
+   ]
+  }
+ },
+ "lod_pantalla": [
+  1.0,
+  0.12,
+  0.04
+ ],
+ "presupuesto_triangulos": {
+  "LOD0": 7000,
+  "LOD1": 3500,
+  "LOD2": 1700,
+  "por_que": "Segunda pasada (21-12): cada especie se reconoce a 20-40 m de la cámara de gestión. La vaca llega a unos 6 700 en LOD0; el resto, por debajo de 4 200. Con LOD_PANTALLA (1, 0,12, 0,04), a 30 m con una lente de 35 mm se ve el LOD1. Antía fija el tope por rebaño en Unreal."
+ },
+ "fps": 30,
+ "sin": "Sin cencerros, marcas, crotales ni herraduras (biblia 3.4).",
+ "esqueletos": [
+  {
+   "nombre": "Vaca",
+   "huesos": 25,
+   "lista_huesos": [
+    "root",
+    "pelvis",
+    "spine_01",
+    "spine_02",
+    "neck_01",
+    "neck_02",
+    "head",
+    "tail_01",
+    "tail_02",
+    "fl_upper",
+    "fl_lower",
+    "fl_cannon",
+    "fl_hoof",
+    "fr_upper",
+    "fr_lower",
+    "fr_cannon",
+    "fr_hoof",
+    "hl_upper",
+    "hl_lower",
+    "hl_cannon",
+    "hl_hoof",
+    "hr_upper",
+    "hr_lower",
+    "hr_cannon",
+    "hr_hoof"
+   ],
+   "capas": [
+    {
+     "Color": [
+      0.07,
+      0.026,
+      0.011
+     ],
+     "ColorClaro": [
+      0.34,
+      0.28,
+      0.2
+     ]
+    },
+    {
+     "Color": [
+      0.05,
+      0.022,
+      0.011
+     ],
+     "ColorClaro": [
+      0.34,
+      0.28,
+      0.2
+     ]
+    },
+    {
+     "Color": [
+      0.036,
+      0.019,
+      0.012
+     ],
+     "ColorClaro": [
+      0.3,
+      0.25,
+      0.18
+     ]
+    },
+    {
+     "Color": [
+      0.085,
+      0.033,
+      0.013
+     ],
+     "ColorClaro": [
+      0.34,
+      0.28,
+      0.2
+     ]
+    },
+    {
+     "Color": [
+      0.018,
+      0.013,
+      0.011
+     ],
+     "ColorClaro": [
+      0.26,
+      0.22,
+      0.17
+     ]
+    },
+    {
+     "Color": [
+      0.06,
+      0.03,
+      0.017
+     ],
+     "ColorClaro": [
+      0.34,
+      0.28,
+      0.2
+     ]
+    }
+   ],
+   "que": "vaca pequeña, 1,08 m a la cruz",
+   "consenso": "alzada 101-116 cm (castros prerromanos del Noroeste)",
+   "animaciones": [
+    {
+     "nombre": "A_Vaca_Estar",
+     "archivo": "A_Vaca_Estar.fbx",
+     "fotogramas": 121,
+     "segundos": 4.0,
+     "bucle": true
+    },
+    {
+     "nombre": "A_Vaca_Andar",
+     "archivo": "A_Vaca_Andar.fbx",
+     "fotogramas": 35,
+     "segundos": 1.1333,
+     "bucle": true,
+     "velocidad_cm_s": 104.3
+    },
+    {
+     "nombre": "A_Vaca_Pastar",
+     "archivo": "A_Vaca_Pastar.fbx",
+     "fotogramas": 121,
+     "segundos": 4.0,
+     "bucle": true
+    },
+    {
+     "nombre": "A_Vaca_Tumbarse",
+     "archivo": "A_Vaca_Tumbarse.fbx",
+     "fotogramas": 97,
+     "segundos": 3.2,
+     "bucle": false
+    },
+    {
+     "nombre": "A_Vaca_Tumbado",
+     "archivo": "A_Vaca_Tumbado.fbx",
+     "fotogramas": 181,
+     "segundos": 6.0,
+     "bucle": true
+    },
+    {
+     "nombre": "A_Vaca_Levantarse",
+     "archivo": "A_Vaca_Levantarse.fbx",
+     "fotogramas": 79,
+     "segundos": 2.6,
+     "bucle": false
+    }
+   ]
+  },
+  {
+   "nombre": "Oveja",
+   "huesos": 25,
+   "lista_huesos": [
+    "root",
+    "pelvis",
+    "spine_01",
+    "spine_02",
+    "neck_01",
+    "neck_02",
+    "head",
+    "tail_01",
+    "tail_02",
+    "fl_upper",
+    "fl_lower",
+    "fl_cannon",
+    "fl_hoof",
+    "fr_upper",
+    "fr_lower",
+    "fr_cannon",
+    "fr_hoof",
+    "hl_upper",
+    "hl_lower",
+    "hl_cannon",
+    "hl_hoof",
+    "hr_upper",
+    "hr_lower",
+    "hr_cannon",
+    "hr_hoof"
+   ],
+   "capas": [
+    {
+     "Color": [
+      0.055,
+      0.033,
+      0.02
+     ],
+     "ColorClaro": [
+      0.12,
+      0.09,
+      0.06
+     ]
+    },
+    {
+     "Color": [
+      0.03,
+      0.025,
+      0.02
+     ],
+     "ColorClaro": [
+      0.08,
+      0.065,
+      0.05
+     ]
+    },
+    {
+     "Color": [
+      0.12,
+      0.08,
+      0.05
+     ],
+     "ColorClaro": [
+      0.22,
+      0.17,
+      0.12
+     ]
+    },
+    {
+     "Color": [
+      0.075,
+      0.045,
+      0.028
+     ],
+     "ColorClaro": [
+      0.16,
+      0.12,
+      0.08
+     ]
+    },
+    {
+     "Color": [
+      0.34,
+      0.3,
+      0.23
+     ],
+     "ColorClaro": [
+      0.4,
+      0.36,
+      0.29
+     ]
+    },
+    {
+     "Color": [
+      0.15,
+      0.14,
+      0.13
+     ],
+     "ColorClaro": [
+      0.24,
+      0.22,
+      0.2
+     ]
+    }
+   ],
+   "que": "oveja primitiva, 0,50 m a la cruz",
+   "consenso": "alzada 45-60 cm; ovejas mochas (La Campa Torres, Asturias)",
+   "animaciones": [
+    {
+     "nombre": "A_Oveja_Estar",
+     "archivo": "A_Oveja_Estar.fbx",
+     "fotogramas": 121,
+     "segundos": 4.0,
+     "bucle": true
+    },
+    {
+     "nombre": "A_Oveja_Andar",
+     "archivo": "A_Oveja_Andar.fbx",
+     "fotogramas": 25,
+     "segundos": 0.8,
+     "bucle": true,
+     "velocidad_cm_s": 77.5
+    },
+    {
+     "nombre": "A_Oveja_Pastar",
+     "archivo": "A_Oveja_Pastar.fbx",
+     "fotogramas": 121,
+     "segundos": 4.0,
+     "bucle": true
+    },
+    {
+     "nombre": "A_Oveja_Tumbarse",
+     "archivo": "A_Oveja_Tumbarse.fbx",
+     "fotogramas": 73,
+     "segundos": 2.4,
+     "bucle": false
+    },
+    {
+     "nombre": "A_Oveja_Tumbado",
+     "archivo": "A_Oveja_Tumbado.fbx",
+     "fotogramas": 181,
+     "segundos": 6.0,
+     "bucle": true
+    },
+    {
+     "nombre": "A_Oveja_Levantarse",
+     "archivo": "A_Oveja_Levantarse.fbx",
+     "fotogramas": 61,
+     "segundos": 2.0,
+     "bucle": false
+    }
+   ]
+  },
+  {
+   "nombre": "Cabra",
+   "huesos": 25,
+   "lista_huesos": [
+    "root",
+    "pelvis",
+    "spine_01",
+    "spine_02",
+    "neck_01",
+    "neck_02",
+    "head",
+    "tail_01",
+    "tail_02",
+    "fl_upper",
+    "fl_lower",
+    "fl_cannon",
+    "fl_hoof",
+    "fr_upper",
+    "fr_lower",
+    "fr_cannon",
+    "fr_hoof",
+    "hl_upper",
+    "hl_lower",
+    "hl_cannon",
+    "hl_hoof",
+    "hr_upper",
+    "hr_lower",
+    "hr_cannon",
+    "hr_hoof"
+   ],
+   "capas": [
+    {
+     "Color": [
+      0.03,
+      0.024,
+      0.02
+     ],
+     "ColorClaro": [
+      0.15,
+      0.12,
+      0.09
+     ]
+    },
+    {
+     "Color": [
+      0.085,
+      0.055,
+      0.032
+     ],
+     "ColorClaro": [
+      0.19,
+      0.15,
+      0.1
+     ]
+    },
+    {
+     "Color": [
+      0.14,
+      0.11,
+      0.08
+     ],
+     "ColorClaro": [
+      0.24,
+      0.2,
+      0.15
+     ]
+    },
+    {
+     "Color": [
+      0.055,
+      0.04,
+      0.03
+     ],
+     "ColorClaro": [
+      0.17,
+      0.14,
+      0.1
+     ]
+    }
+   ],
+   "que": "cabra de monte, 0,64 m a la cruz",
+   "consenso": "alzada 64 cm (un hueso de un castro romanizado)",
+   "animaciones": [
+    {
+     "nombre": "A_Cabra_Estar",
+     "archivo": "A_Cabra_Estar.fbx",
+     "fotogramas": 121,
+     "segundos": 4.0,
+     "bucle": true
+    },
+    {
+     "nombre": "A_Cabra_Andar",
+     "archivo": "A_Cabra_Andar.fbx",
+     "fotogramas": 25,
+     "segundos": 0.8,
+     "bucle": true,
+     "velocidad_cm_s": 90.0
+    },
+    {
+     "nombre": "A_Cabra_Pastar",
+     "archivo": "A_Cabra_Pastar.fbx",
+     "fotogramas": 121,
+     "segundos": 4.0,
+     "bucle": true
+    },
+    {
+     "nombre": "A_Cabra_Tumbarse",
+     "archivo": "A_Cabra_Tumbarse.fbx",
+     "fotogramas": 73,
+     "segundos": 2.4,
+     "bucle": false
+    },
+    {
+     "nombre": "A_Cabra_Tumbado",
+     "archivo": "A_Cabra_Tumbado.fbx",
+     "fotogramas": 181,
+     "segundos": 6.0,
+     "bucle": true
+    },
+    {
+     "nombre": "A_Cabra_Levantarse",
+     "archivo": "A_Cabra_Levantarse.fbx",
+     "fotogramas": 61,
+     "segundos": 2.0,
+     "bucle": false
+    }
+   ]
+  },
+  {
+   "nombre": "Cerdo",
+   "huesos": 25,
+   "lista_huesos": [
+    "root",
+    "pelvis",
+    "spine_01",
+    "spine_02",
+    "neck_01",
+    "neck_02",
+    "head",
+    "tail_01",
+    "tail_02",
+    "fl_upper",
+    "fl_lower",
+    "fl_cannon",
+    "fl_hoof",
+    "fr_upper",
+    "fr_lower",
+    "fr_cannon",
+    "fr_hoof",
+    "hl_upper",
+    "hl_lower",
+    "hl_cannon",
+    "hl_hoof",
+    "hr_upper",
+    "hr_lower",
+    "hr_cannon",
+    "hr_hoof"
+   ],
+   "capas": [
+    {
+     "Color": [
+      0.035,
+      0.028,
+      0.022
+     ],
+     "ColorClaro": [
+      0.08,
+      0.066,
+      0.051
+     ]
+    },
+    {
+     "Color": [
+      0.05,
+      0.038,
+      0.028
+     ],
+     "ColorClaro": [
+      0.093,
+      0.075,
+      0.057
+     ]
+    },
+    {
+     "Color": [
+      0.028,
+      0.024,
+      0.022
+     ],
+     "ColorClaro": [
+      0.074,
+      0.061,
+      0.049
+     ]
+    },
+    {
+     "Color": [
+      0.065,
+      0.045,
+      0.03
+     ],
+     "ColorClaro": [
+      0.1,
+      0.08,
+      0.06
+     ]
+    }
+   ],
+   "que": "cerdo con aire de jabalí, 0,58 m a la cruz",
+   "consenso": "ninguna medida: alzada y forma, reconstrucción",
+   "animaciones": [
+    {
+     "nombre": "A_Cerdo_Estar",
+     "archivo": "A_Cerdo_Estar.fbx",
+     "fotogramas": 121,
+     "segundos": 4.0,
+     "bucle": true
+    },
+    {
+     "nombre": "A_Cerdo_Andar",
+     "archivo": "A_Cerdo_Andar.fbx",
+     "fotogramas": 23,
+     "segundos": 0.7333,
+     "bucle": true,
+     "velocidad_cm_s": 72.2
+    },
+    {
+     "nombre": "A_Cerdo_Hozar",
+     "archivo": "A_Cerdo_Hozar.fbx",
+     "fotogramas": 91,
+     "segundos": 3.0,
+     "bucle": true
+    },
+    {
+     "nombre": "A_Cerdo_Tumbarse",
+     "archivo": "A_Cerdo_Tumbarse.fbx",
+     "fotogramas": 79,
+     "segundos": 2.6,
+     "bucle": false
+    },
+    {
+     "nombre": "A_Cerdo_Tumbado",
+     "archivo": "A_Cerdo_Tumbado.fbx",
+     "fotogramas": 181,
+     "segundos": 6.0,
+     "bucle": true
+    },
+    {
+     "nombre": "A_Cerdo_Levantarse",
+     "archivo": "A_Cerdo_Levantarse.fbx",
+     "fotogramas": 67,
+     "segundos": 2.2,
+     "bucle": false
+    }
+   ]
+  }
+ ],
+ "piezas": [
+  {
+   "nombre": "SK_Vaca",
+   "esqueleto": "Vaca",
+   "que": "vaca (con cuernos de lira)",
+   "escala_juego": [
+    0.95,
+    1.05
+   ],
+   "lods": [
+    {
+     "archivo": "SK_Vaca_LOD0.fbx",
+     "triangulos": 6692,
+     "vertices": 3597,
+     "slots": [
+      "pelo",
+      "cuerno",
+      "pezuna",
+      "mucosa"
+     ],
+     "caja_cm": [
+      [
+       -76.7,
+       -31.4,
+       0.1
+      ],
+      [
+       106.8,
+       31.4,
+       135.3
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -76.7,
+       -31.4,
+       0.1
+      ],
+      [
+       106.8,
+       31.4,
+       135.3
+      ]
+     ]
+    },
+    {
+     "archivo": "SK_Vaca_LOD1.fbx",
+     "triangulos": 3424,
+     "vertices": 1846,
+     "slots": [
+      "pelo",
+      "cuerno",
+      "pezuna",
+      "mucosa"
+     ],
+     "caja_cm": [
+      [
+       -76.8,
+       -31.5,
+       0.1
+      ],
+      [
+       107.1,
+       31.5,
+       135.3
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -76.8,
+       -31.5,
+       0.1
+      ],
+      [
+       107.1,
+       31.5,
+       135.3
+      ]
+     ]
+    },
+    {
+     "archivo": "SK_Vaca_LOD2.fbx",
+     "triangulos": 1636,
+     "vertices": 895,
+     "slots": [
+      "pelo",
+      "cuerno",
+      "pezuna",
+      "mucosa"
+     ],
+     "caja_cm": [
+      [
+       -75.3,
+       -31.0,
+       0.1
+      ],
+      [
+       106.4,
+       31.0,
+       135.2
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -75.3,
+       -31.0,
+       0.1
+      ],
+      [
+       106.4,
+       31.0,
+       135.2
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SK_Oveja",
+   "esqueleto": "Oveja",
+   "que": "oveja (mocha)",
+   "escala_juego": [
+    0.92,
+    1.08
+   ],
+   "lods": [
+    {
+     "archivo": "SK_Oveja_LOD0.fbx",
+     "triangulos": 3716,
+     "vertices": 1994,
+     "slots": [
+      "pelo",
+      "lana",
+      "pezuna",
+      "mucosa"
+     ],
+     "caja_cm": [
+      [
+       -38.0,
+       -23.6,
+       0.0
+      ],
+      [
+       47.7,
+       23.5,
+       60.2
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -38.0,
+       -23.5,
+       0.0
+      ],
+      [
+       47.7,
+       23.6,
+       60.2
+      ]
+     ]
+    },
+    {
+     "archivo": "SK_Oveja_LOD1.fbx",
+     "triangulos": 2048,
+     "vertices": 1099,
+     "slots": [
+      "pelo",
+      "lana",
+      "pezuna",
+      "mucosa"
+     ],
+     "caja_cm": [
+      [
+       -37.7,
+       -23.4,
+       0.1
+      ],
+      [
+       47.7,
+       23.3,
+       60.2
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -37.7,
+       -23.3,
+       0.1
+      ],
+      [
+       47.7,
+       23.4,
+       60.2
+      ]
+     ]
+    },
+    {
+     "archivo": "SK_Oveja_LOD2.fbx",
+     "triangulos": 1268,
+     "vertices": 695,
+     "slots": [
+      "pelo",
+      "lana",
+      "pezuna",
+      "mucosa"
+     ],
+     "caja_cm": [
+      [
+       -37.9,
+       -22.6,
+       0.1
+      ],
+      [
+       47.7,
+       22.7,
+       60.2
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -37.9,
+       -22.7,
+       0.1
+      ],
+      [
+       47.7,
+       22.6,
+       60.2
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SK_Carnero",
+   "esqueleto": "Oveja",
+   "que": "carnero (cuernos enroscados; mismo esqueleto que la oveja)",
+   "escala_juego": [
+    1.04,
+    1.1
+   ],
+   "lods": [
+    {
+     "archivo": "SK_Carnero_LOD0.fbx",
+     "triangulos": 4132,
+     "vertices": 2206,
+     "slots": [
+      "pelo",
+      "lana",
+      "cuerno",
+      "pezuna",
+      "mucosa"
+     ],
+     "caja_cm": [
+      [
+       -38.0,
+       -23.6,
+       0.0
+      ],
+      [
+       47.7,
+       23.5,
+       61.7
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -38.0,
+       -23.5,
+       0.0
+      ],
+      [
+       47.7,
+       23.6,
+       61.7
+      ]
+     ]
+    },
+    {
+     "archivo": "SK_Carnero_LOD1.fbx",
+     "triangulos": 2264,
+     "vertices": 1211,
+     "slots": [
+      "pelo",
+      "lana",
+      "cuerno",
+      "pezuna",
+      "mucosa"
+     ],
+     "caja_cm": [
+      [
+       -37.7,
+       -23.4,
+       0.1
+      ],
+      [
+       47.7,
+       23.3,
+       61.6
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -37.7,
+       -23.3,
+       0.1
+      ],
+      [
+       47.7,
+       23.4,
+       61.6
+      ]
+     ]
+    },
+    {
+     "archivo": "SK_Carnero_LOD2.fbx",
+     "triangulos": 1408,
+     "vertices": 769,
+     "slots": [
+      "pelo",
+      "lana",
+      "cuerno",
+      "pezuna",
+      "mucosa"
+     ],
+     "caja_cm": [
+      [
+       -37.9,
+       -22.6,
+       0.1
+      ],
+      [
+       47.7,
+       22.7,
+       61.3
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -37.9,
+       -22.7,
+       0.1
+      ],
+      [
+       47.7,
+       22.6,
+       61.3
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SK_Cabra",
+   "esqueleto": "Cabra",
+   "que": "cabra (cuernos de cimitarra y barba)",
+   "escala_juego": [
+    0.94,
+    1.05
+   ],
+   "lods": [
+    {
+     "archivo": "SK_Cabra_LOD0.fbx",
+     "triangulos": 3704,
+     "vertices": 1984,
+     "slots": [
+      "pelo",
+      "cuerno",
+      "pezuna",
+      "mucosa"
+     ],
+     "caja_cm": [
+      [
+       -38.8,
+       -16.7,
+       0.0
+      ],
+      [
+       52.1,
+       16.7,
+       90.7
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -38.8,
+       -16.7,
+       0.0
+      ],
+      [
+       52.1,
+       16.7,
+       90.7
+      ]
+     ]
+    },
+    {
+     "archivo": "SK_Cabra_LOD1.fbx",
+     "triangulos": 2112,
+     "vertices": 1130,
+     "slots": [
+      "pelo",
+      "cuerno",
+      "pezuna",
+      "mucosa"
+     ],
+     "caja_cm": [
+      [
+       -38.9,
+       -16.7,
+       0.1
+      ],
+      [
+       52.1,
+       16.7,
+       90.7
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -38.9,
+       -16.7,
+       0.1
+      ],
+      [
+       52.1,
+       16.7,
+       90.7
+      ]
+     ]
+    },
+    {
+     "archivo": "SK_Cabra_LOD2.fbx",
+     "triangulos": 1356,
+     "vertices": 740,
+     "slots": [
+      "pelo",
+      "cuerno",
+      "pezuna",
+      "mucosa"
+     ],
+     "caja_cm": [
+      [
+       -38.9,
+       -16.5,
+       0.1
+      ],
+      [
+       52.1,
+       16.5,
+       90.7
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -38.9,
+       -16.5,
+       0.1
+      ],
+      [
+       52.1,
+       16.5,
+       90.7
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SK_Cerdo",
+   "esqueleto": "Cerdo",
+   "que": "cerdo (cresta de cerdas)",
+   "escala_juego": [
+    0.92,
+    1.06
+   ],
+   "lods": [
+    {
+     "archivo": "SK_Cerdo_LOD0.fbx",
+     "triangulos": 3652,
+     "vertices": 1965,
+     "slots": [
+      "pelo",
+      "pezuna",
+      "mucosa"
+     ],
+     "caja_cm": [
+      [
+       -44.4,
+       -16.1,
+       0.0
+      ],
+      [
+       66.3,
+       15.8,
+       66.3
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -44.4,
+       -15.8,
+       0.0
+      ],
+      [
+       66.3,
+       16.1,
+       66.3
+      ]
+     ]
+    },
+    {
+     "archivo": "SK_Cerdo_LOD1.fbx",
+     "triangulos": 2144,
+     "vertices": 1150,
+     "slots": [
+      "pelo",
+      "pezuna",
+      "mucosa"
+     ],
+     "caja_cm": [
+      [
+       -44.2,
+       -16.0,
+       0.1
+      ],
+      [
+       66.3,
+       15.9,
+       65.9
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -44.2,
+       -15.9,
+       0.1
+      ],
+      [
+       66.3,
+       16.0,
+       65.9
+      ]
+     ]
+    },
+    {
+     "archivo": "SK_Cerdo_LOD2.fbx",
+     "triangulos": 1402,
+     "vertices": 765,
+     "slots": [
+      "pelo",
+      "pezuna",
+      "mucosa"
+     ],
+     "caja_cm": [
+      [
+       -44.2,
+       -15.6,
+       0.1
+      ],
+      [
+       66.4,
+       15.7,
+       65.8
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -44.2,
+       -15.7,
+       0.1
+      ],
+      [
+       66.4,
+       15.6,
+       65.8
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -649,6 +649,28 @@ powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1 -Relieve ano1 
 5. `SendCommand("dia")` no hace nada y deja un aviso en el registro.
 6. Apunta aquí el resultado, en una rama `claude/pc-vida`.
 
+### 3.20 ⏳ El ganado y los objetos de la vida diaria en Unreal, por probar en el PC (U2–U3; Xoán, 21-12-2026; rama `claude/xoan-animales`)
+
+Vaca, oveja, carnero, cabra y cerdo **propios** (`tools/render/animales_juego.py`), con los tamaños de la biblia (vaca de 1,08 m a la cruz, oveja de 0,50 m, cabra de 0,64 m, cerdo de 0,58 m con aire de jabalí) y sin cencerros. En `game/Fuentes/Animales/` (39 FBX, 10,2 MB; segunda pasada del 21-12: cuerpos con volumen, patas de rumiante con pezuña partida, papada, ubre y cola con borla en la vaca, cresta de jabalí en el cerdo; LOD0 de hasta 7 000 triángulos y LOD1 a 30 m de la cámara de gestión, `presupuesto_triangulos` del manifiesto; antes y después en `docs/capturas/render/animales-antes-despues.jpg`): cada malla con tres LOD (`SK_<nombre>_LOD0–2`) y cada especie con su esqueleto y seis animaciones (`A_<especie>_<nombre>`): **Estar, Andar, Pastar** (el cerdo, **Hozar**), **Tumbarse, Tumbado y Levantarse**. El carnero usa el esqueleto de la oveja. Las animaciones son en el sitio: el juego mueve el actor, con Andar a la `velocidad_cm_s` del manifiesto para que las pezuñas no resbalen. La capa no está en la malla: cada especie trae sus `MI_<especie>_Capa<n>` (vacas pardas y castañas; ovejas pardas, negras, blancas y grises; cabras y cerdos oscuros) y el juego elige una por animal, con la escala de `escala_juego`. Lámina: `docs/capturas/render/animales-juego.jpg`.
+
+**Probado en la nube:** `animales_juego.py --comprobar` (unidad, caja, triángulos, 25 huesos y piel en cada malla; una toma con su duración exacta en cada animación) y el importador entero con un Unreal falso. **No se ha probado con Unreal de verdad.**
+
+**En el PC**, la misma orden de §3.13, que ahora importa también `/Game/Castro/Animales`:
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\unreal\cabanas.ps1
+```
+**Qué buscar:**
+1. La línea verde `CABANAS: OK 55 piezas en …, /Game/Castro/Objetos, … Animales: 5 mallas con esqueleto, 4 esqueletos y 24 animaciones`.
+2. En `Content/Castro/Animales`, abrir `SK_Vaca`: 3 LOD, mira a +X, 108 cm a la cruz (la caja, unos 184 × 63 × 135 cm con los cuernos), y los slots con `MI_Vaca_Capa0` (pelo) y `MI_animal_cuerno`, `_pezuna` y `_mucosa`.
+3. Abrir `A_Vaca_Andar` y `A_Cerdo_Hozar`: que se mueva todo el animal, sin piezas que se queden atrás ni patas que se estiren; en Andar, las pezuñas quietas en el suelo mientras apoyan.
+4. `A_Oveja_Tumbarse` sobre `SK_Carnero`: tiene que valer (mismo esqueleto).
+
+**Riesgos que solo se ven aquí:** que Unreal meta el objeto `Armature` como hueso raíz (saldría un hueso más y la escala ×100); que `import_lod` no exista en esta versión (la línea lo dice; entonces se importan los LOD a mano); que la importación de animaciones añada la toma al nombre (el script busca el que empieza igual); que el material no compile para mallas con esqueleto (`used_with_skeletal_mesh`).
+
+**Los objetos de la vida diaria** (`tools/render/objetos_juego.py`, `game/Fuentes/Objetos/`, 39 FBX, 1 MB; lámina `docs/capturas/render/objetos-juego.jpg`), con el mismo contrato que las cabañas: molino de vaivén y su mano, telar de pesas, vasija grande, olla y cuenco (a mano y oscuros), hoz, hacha, cesto de espalda, cesto y cesto tapado, piel de oveja para el lecho y piel de vaca en su bastidor. Entran con la misma orden en `/Game/Castro/Objetos`. Qué mirar: `SM_Telar` con 3 LOD y, en `MI_lana_tejida`, bajar `Avance` a 0,5 deja el paño tejido a medias (de arriba abajo); `SM_Hoz` y `SM_Hacha` tienen el pivote en el puño (para la mano del gesto), sin colisión; `SM_Olla` con hollín abajo. Slots nuevos: `ceramica`, `barro_cocido`, `hierro`, `cesteria`, `cuero`, `piel` y `lana_tejida`.
+
+**Siguiente (Xoán y Antía):** pelo y lana de biblioteca en `MI_<especie>_Capa<n>` (Megascans o Poly Haven, con su licencia en `licencias.md`); el actor de rebaño que lea `herd_view` y la zona del núcleo; crías con la misma malla a escala 0,65 mientras no haya otras.
+
 ## 4. ⏳ Leer fuentes que la nube no puede abrir (para una sesión de Claude Code en el PC)
 
 **Primera tanda (19-12-2026, sesión de la nube con el PC conectado):** informe completo en [`informes/pc-fuentes-2026-12-19.md`](informes/pc-fuentes-2026-12-19.md).
