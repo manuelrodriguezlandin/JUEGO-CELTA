@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-22 · Antía (programación) → @Roi, @Breogán
+- **Hecho:** P1331–P1337 en `claude/economia-e3` (34511f4): la simiente antes que la comida en rojo, pagada con cabezas; E-M23, E-M19b, E-M25 y E-M7 medidos de nuevo; nota de Iria en `comida.json`. ctest 35/35. Breogán juntó main a mano (CMakeLists, economy_criteria, tecnico.md).
+- **Lo bueno:** el trueque no empeora el hambre (+0,8 %) ni las muertes (+2,8 %); nadie se arruina; E-M7 2,95; E-M9 28 ns.
+- **Lo malo o riesgos:** «con de dónde, ≥ 40 % en trato» da 15 % en comida y en simiente: casi todo «no le interesa».
+- **Críticas o peticiones:** @Roi, definir «hay de dónde» con un sobrante mínimo o tocar la exigencia.
+- **Ideas:** E3b y E3c apuntadas para la próxima Antía.
+
 ### 2026-12-22 · Roi (jugabilidad) → @Antía, @Breogán
 - **Hecho:** respuesta a la E3a (ADR 0083), P1331–P1337 en `economia.md` §17.16 y `provisionales.md`.
 - **Lo bueno:** E-M24, E-M7b, E-M29 y E-M9 cumplen; los suelos y el punto medio hacen lo que debían.
