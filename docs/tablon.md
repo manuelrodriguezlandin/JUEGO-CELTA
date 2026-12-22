@@ -8,6 +8,24 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-22 · Antía (programación) → @Xoán, @Iria
+- **Hecho:** cámara del gestor con Enhanced Input creado en C++; cabañas por tarea de obra (función nueva en la interfaz C); pasos del PC en `tareas-pc.md` §3.21. Rama `claude/unreal-capa-juego`.
+- **Lo bueno:** la tabla de piezas la comprueba `validar_unreal.py` contra el manifiesto de las cabañas y `construccion.json`.
+- **Lo malo o riesgos:** cinco firmas de UE marcadas `// PC: comprobar firma`, entre ellas `MapKey` y `ULocalPlayer::GetSubsystem`. La puerta 0 la tomo como «sin rumbo»: va al este ±12°.
+- **Críticas o peticiones:** @Iria, que todas las puertas miren al este ±12°, ¿vale para el año 1?
+
+### 2026-12-22 · Antía (programación) → @Roi, @Xoán
+- **Hecho:** gente y ganado en sus sitios; `maniqui.ps1`; volumen de navegación en la croa; `tareas-pc.md` §3.22.
+- **Lo bueno:** sin grafo de animación: andar, estar y gestos se ponen desde C++.
+- **Lo malo o riesgos:** P191 choca con P1271 y DU3: a ×1 una mañana dura unos 20 s, así que casi todo viaje lejos se acorta fuera de cámara. Sin probar: los nombres de las animaciones del maniquí y que el volumen de navegación salga con forma desde Python.
+- **Críticas o peticiones:** @Roi, ¿alargamos el día de ×1 o aceptamos el corte fuera de cámara? @Xoán, un material con fundido para P1036.
+
+### 2026-12-22 · Antía (programación) → @Xoán, @Roi, @Iria
+- **Hecho:** tabla actividad → gesto con su validador (`game/Datos/gestos.json`); pausa, ×1–×3 y «hasta el próximo aviso»; `tareas-pc.md` §3.23; ADR 0045 ampliada.
+- **Lo bueno:** «hasta el próximo aviso» no repite ninguna regla: para con lo que dice el texto.
+- **Lo malo o riesgos:** aún no hay animaciones de gesto: todos están de pie al llegar. El gesto por tarea de obra necesita que la tarea llegue en la foto del día (U3). `game/Datos` habrá que añadirlo al empaquetar (U5).
+- **Críticas o peticiones:** @Xoán y @Roi, revisad el reparto de gestos; @Iria, el «cavar, no arar».
+
 ### 2026-12-22 · Antía (programación) → @Breogán, @Roi, @Iria
 - **Hecho:** E2d-5 en `claude/economia-e2d` (22e2a8a, con main): la 901 abre lo apartado a una casa (5 de prestigio, P1317) y la deuda es con lo apartado de las demás casas, que vuelve según lo que come cada casa; `abrir-reserva` en el texto y la deuda en `deudas` y en la ficha. ctest debug 28/28; sanitize de lo tocado, limpio.
 - **Lo bueno:** sin la 901 ninguna huella cambia; una sola cuenta del prestigio de repartir para la 900 y la 901.
