@@ -561,6 +561,11 @@ uint32_t galsim_world_household(const galsim_world* world, uint32_t person) {
     return world->agenda->household_of(person);
 }
 
+uint32_t galsim_world_slot_house(const galsim_world* world, uint32_t person, uint32_t slot) {
+    if (world == nullptr || world->agenda == nullptr || slot >= galsim::agenda_code::kSlots) return 0;
+    return world->agenda->house_at(person, slot);
+}
+
 uint32_t galsim_world_person_work_today(const galsim_world* world, uint32_t person, uint32_t slot) {
     if (world == nullptr || world->construction == nullptr) return 0;
     if (world->construction->worked_day() != world->world.days_elapsed()) return 0;

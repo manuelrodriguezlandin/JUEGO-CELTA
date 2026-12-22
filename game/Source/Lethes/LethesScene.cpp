@@ -448,6 +448,20 @@ FVector ALethesScene::TargetOf(const FGalSimPerson& Person, int32 Slot, bool bHo
 	// At home: inside the dwelling where her house sleeps, or back in Alto do Castro.
 	if (bHome || Now == nullptr || Now->PlaceLabel == Home)
 	{
+		// Calidad 0082: at home in another house (who stays with a mother at a birth): inside that one.
+		if (!bHome && Now != nullptr && Now->AtHouse != 0 && Now->AtHouse != Person.Household)
+		{
+			for (const FGalSimPerson& Other : Snapshot.People)
+			{
+				if (Other.Household == Now->AtHouse && Other.SleepsInWork != 0)
+				{
+					FVector2D Centre;
+					float Diameter = 0.0f;
+					const FVector At = HomeOf(Other.SleepsInWork, Snapshot, Centre, Diameter);
+					return Around(Centre, At.Z, SeedOf(Person.Id, Home), 0.0, FMath::Max(Diameter * 0.3, 60.0));
+				}
+			}
+		}
 		if (Person.SleepsInWork != 0)
 		{
 			FVector2D Centre;

@@ -665,7 +665,14 @@ TEST_CASE("A birth with no woman of her house: a kinswoman or a neighbour of ano
             const SlotPlan* p = agenda.plan(q, agenda_code::kAfternoon);
             REQUIRE(p != nullptr);
             CHECK(p->activity == care);
-            if (agenda.household_of(q) != agenda.household_of(child.mother)) ++from_other_house;
+            // Calidad 0082 (A2): «cuidar» at home is in the mother's house, not in hers.
+            CHECK(agenda.house_at(q, agenda_code::kAfternoon) == agenda.household_of(child.mother));
+            CHECK(agenda.house_at(child.mother, agenda_code::kAfternoon) == agenda.household_of(child.mother));
+            if (agenda.household_of(q) != agenda.household_of(child.mother)) {
+                ++from_other_house;
+                const SlotPlan* m = agenda.plan(q, agenda_code::kMorning);
+                if (m != nullptr && m->place == agenda_code::kHome) CHECK(agenda.house_at(q, agenda_code::kMorning) == agenda.household_of(q));
+            }
         }
     }
     MESSAGE("births " << births << ", with a woman of another house " << from_other_house);

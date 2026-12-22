@@ -448,6 +448,11 @@ public:
     // P1286: who stays with a mother the afternoon of the day she gives birth
     // (derived like carer_of; kNobody if no birth today or nobody to stay).
     PersonId birth_attendant(PersonId mother) const noexcept;
+    // The house (household id) where `id` is in `slot` today when her plan is at home: the
+    // mother's for who stays with her the afternoon of a birth from another house (calidad 0082,
+    // A2: «cuidar» at home is in the mother's house, not in hers), her own otherwise; kNobody
+    // when not at home in that slot or without a plan. Derived, like birth_attendant.
+    PersonId house_at(PersonId id, std::size_t slot) const noexcept;
     // The demography it reads (may be null): the text and the life read the pregnancies.
     const DemographySystem* demography() const noexcept { return demography_; }
     // Who is with a small child in a slot today (P505; derived, not saved):
@@ -495,6 +500,7 @@ private:
     std::vector<std::array<std::uint8_t, agenda_code::kSlots>> rain_moved_;  // derived, not saved
     std::vector<PersonId> carer_;            // derived, not saved; index = PersonId - 1
     std::vector<PersonId> attendant_;        // P1286: derived, not saved; index = PersonId - 1
+    std::vector<PersonId> attending_;        // ... the other way: the mother of whom each attends
     std::vector<std::array<PersonId, agenda_code::kSlots>> minder_;  // derived, not saved (P505)
     bool minding_ = true;                    // test hook (set_minding)
     std::vector<std::uint8_t> free_;         // scratch of plan_today: slots of free choice
