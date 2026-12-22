@@ -1,0 +1,14 @@
+# Calidad 0082 d, A3: a chat that waits for an answer until bedtime shows its answers.
+# Seed 42, Una vida with Reburra (3), the 22-III-300.
+elegir 3
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+fin

@@ -129,6 +129,38 @@ TEST_CASE("Defence 4b: a wound heals with its sequel for ever; the same with the
     MESSAGE("healed " << healed << ", with a lasting sequel " << lasting << ", scars " << scars);
 }
 
+TEST_CASE("Defence 4b: the vigías by default are of the ages of guerra.json (P1316, calidad 0082 d A1)") {
+    FoundingSetup s = defended(5);
+    const WarData& war = *s.conflicts->war();
+    const std::int32_t young = war.roles[war_code::kRoleLookout].age_min;
+    CHECK(young == 14);  // P1316: at night and with danger, from 14
+    CHECK_FALSE(s.conflicts->lookout_age(12));
+    CHECK_FALSE(s.conflicts->lookout_age(young - 1));
+    CHECK(s.conflicts->lookout_age(young));
+    CHECK(s.conflicts->lookout_age(war.params.ask_young_max));
+    CHECK_FALSE(s.conflicts->lookout_age(war.params.ask_young_max + 1));
+    CHECK_FALSE(s.conflicts->lookout_age(war.params.watch_old_age - 1));
+    CHECK(s.conflicts->lookout_age(war.params.watch_old_age));
+    // Nobody under that age is a vigía of the plan, and the night watch of the
+    // agenda («Atentos») never picks them, for a season of days. In seed 42
+    // Camala (13) and Andergus (12) were the vigías of Uxía's QA.
+    s = defended(42);
+    REQUIRE(find(*s.world, s.conflicts->settlement(), false, 12, young - 1) != kNobody);
+    REQUIRE(s.world->submit_order(order(*s.world, order_kind::kStance, 0, war_code::kAlert)) != kNoOrder);
+    std::size_t nights = 0;
+    for (std::int32_t d = 0; d < 90; ++d) {
+        for (const PersonId id : s.conflicts->plan(*s.world)[war_code::kRoleLookout]) {
+            CHECK(People::age_years(s.world->people().all()[id - 1], s.world->days_elapsed()) >= young);
+        }
+        s.world->step_days(1);
+        if (const PersonId w = s.agenda->watcher(); w != kNobody) {
+            ++nights;
+            CHECK(People::age_years(s.world->people().all()[w - 1], s.world->days_elapsed()) >= young);
+        }
+    }
+    CHECK(nights > 60);
+}
+
 TEST_CASE("Defence 4b: what a sequel changes: the party, the work of its tasks, the walk (guerra.md §7.1.1)") {
     FoundingSetup s = defended(5);
     const SettlementId castro = s.conflicts->settlement();

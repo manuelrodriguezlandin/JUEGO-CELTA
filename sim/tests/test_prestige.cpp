@@ -605,6 +605,7 @@ TEST_CASE("Prestige E2e: the economy at the close (causes 11, 15 and 16) is coun
                     break;
                 }
             }
+            const std::int32_t prestige_before_close = s.prestige->castro(s.founded) != nullptr ? s.prestige->castro(s.founded)->prestige : 0;
             world.step_days(1);
             std::int32_t season_hoard = 0;
             for (; next < world.events().events().size(); ++next) {
@@ -621,8 +622,11 @@ TEST_CASE("Prestige E2e: the economy at the close (causes 11, 15 and 16) is coun
                     if (seed != 42) ++stores_unforeseen;
                     CHECK(season_of(world.date().day_of_year) == Season::Winter);
                     CHECK(season_of(world.date().day_of_year - 1) == Season::Autumn);
-                    CHECK(amount > 0);
+                    // P1303 (calidad 0082 d, A2): the stores come alone and stop at techo_pasivo; cut
+                    // to 0, the event still says why (the text: «lo que llega solo…»).
+                    CHECK(amount >= 0);
                     CHECK(amount <= p.stores_cap);
+                    CHECK(s.prestige->castro(s.founded)->prestige <= std::max(p.passive_cap, prestige_before_close));
                 }
                 if (cause == prestige_code::kHoarding) {
                     ++hoarding;

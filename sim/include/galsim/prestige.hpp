@@ -314,9 +314,12 @@ private:
     void apply_today(World& world);
     void close_season(World& world, CastroPrestige& c, std::int32_t closed_season);
     // E2e: the economy at the close (causes 11, 15 and 16), recorded as
-    // kPrestigeSeason; returns the prestige it changes.
+    // kPrestigeSeason; returns the prestige it changes. `base` is the
+    // prestige after the houses of the close: the stores (11) come alone and
+    // raise it only up to techo_pasivo, as the houses well (P1303).
     std::int32_t close_economy(World& world, CastroPrestige& c, std::int32_t closed_season,
-                               const std::vector<HouseSeasonView>& closes, const std::vector<PersonId>& houses);
+                               const std::vector<HouseSeasonView>& closes, const std::vector<PersonId>& houses,
+                               std::int32_t base);
     void change_house_trust(World& world, std::span<const PersonId> houses, PersonId house, PersonId head,
                             std::int32_t base, std::int32_t delta, std::uint32_t cause);
     std::int32_t mean_trust(const World& world, SettlementId settlement) const;

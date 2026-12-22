@@ -3006,6 +3006,7 @@ WAR_PARAMETERS = {
     "pedir_edad_min": ("anios", 14, 100, "int"),  # <contenido>: nunca un niño (Iria, E14)
     "pedir_joven_max": ("anios", 0, 100, "int"),
     "pedir_mujer_max": ("anios", 0, 100, "int"),
+    "vigias_mayores_edad": ("anios", 14, 120, "int"),
     "pedir_descanso_min": ("descanso", 0, 100, "int"),
     "pedir_criatura_dias": ("dias", 0, 3650, "int"),
     "pedir_repetir_dias": ("dias", 0, 3650, "int"),

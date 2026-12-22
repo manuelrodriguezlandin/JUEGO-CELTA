@@ -962,8 +962,11 @@ std::string TextGame::talk_words(const LifeSystem::TalkLine& line, std::size_t n
     if (life->data().talk->no_answer(line.tmpl, line.text)) {
         // P1290: a line that asks for nothing, heard in passing like a company line.
         out = "Al pasar, " + name_of(line.who) + " te dice: «" + said + "»" + note;
-    } else if (cuts) {
-        out = (line.evening ? "Velada: junto al fuego, " : std::string()) + name_of(line.who) + ": «" + said + "»" + note + "\n ";
+    } else {
+        // A3 (calidad 0082 d): the answers are always shown, also when the chat does not cut
+        // (then it waits until bedtime); «Al pasar» is only for what asks for nothing (P1290).
+        out = cuts ? (line.evening ? "Velada: junto al fuego, " : std::string()) + name_of(line.who) + ": «" + said + "»" + note + "\n "
+                   : name_of(line.who) + " se para a hablarte: «" + said + "»" + note + "\n ";
         std::vector<std::size_t> shown;
         for (std::size_t a = 0; a < 3; ++a) {
             const std::string words = talk_answer_words(line, a);
@@ -978,11 +981,8 @@ std::string TextGame::talk_words(const LifeSystem::TalkLine& line, std::size_t n
         } else if (shown.size() == 1) {
             range = std::to_string(shown[0]);
         }
-        out += "   (responder " + std::to_string(number + 1) + " " + range + ")";
-        if (third_person_slip(line, said, out.substr(std::min(out.find("»" + note + "\n "), out.size())))) { ++stats_.third_person; if (std::getenv("GALSIM_TP1") != nullptr) std::fprintf(stderr, "TP1 %s\n", out.c_str()); }
-    } else {
-        out = "Al pasar, " + name_of(line.who) + " te dice: «" + said + "»" + note + " (responder " + std::to_string(number + 1) +
-              " <1-3>, antes de dormir)";
+        out += "   (responder " + std::to_string(number + 1) + " " + range + (cuts ? ")" : ", antes de dormir)");
+        if (cuts && third_person_slip(line, said, out.substr(std::min(out.find("»" + note + "\n "), out.size())))) { ++stats_.third_person; if (std::getenv("GALSIM_TP1") != nullptr) std::fprintf(stderr, "TP1 %s\n", out.c_str()); }
     }
     if (options_.details) {
         out += "\n  [pruebas: tema " + std::to_string(line.topic) + ", plantilla " + t.key + " " + t.id + ", texto " +

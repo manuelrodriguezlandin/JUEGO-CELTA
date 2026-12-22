@@ -119,6 +119,12 @@ std::string TextGame::season_close_text(const Event& e) const {
     std::vector<std::string> good;
     std::vector<std::string> neutral;
     std::vector<std::string> bad;
+    // P1303 (calidad 0082 d, A2): what comes alone stops at techo_pasivo; say so
+    // when it was cut, as with 100.
+    const auto passive_cut = [&](std::int32_t got, std::int32_t full) {
+        if (got >= full) return std::string();
+        return " (lo que llega solo no sube el prestigio por encima de " + std::to_string(p.passive_cap) + ")";
+    };
     std::int32_t gain = 0;
     std::int32_t loss = 0;
     // E2e (P671): the economy at the close (causes 11, 15 and 16; → Iria).
@@ -142,7 +148,8 @@ std::string TextGame::season_close_text(const Event& e) const {
                                   (margin == 0   ? std::string()
                                    : margin == 1 ? std::string(", y 1 también el margen")
                                                  : ", y " + std::to_string(margin) + " también el margen") +
-                                  ": " + signed_text(amount) + ".");
+                                  ": " + signed_text(amount) + passive_cut(amount, std::min(houses * p.stores_house + margin * p.stores_margin, p.stores_cap)) +
+                                  ".");
             }
             if (cause == prestige_code::kHoarding) {
                 economy_loss -= amount;
@@ -210,7 +217,7 @@ std::string TextGame::season_close_text(const Event& e) const {
     if (!good.empty()) {
         text += indent + std::to_string(good.size()) + (good.size() == 1 ? " casa bien (" : " casas bien (") + names_list(good) +
                 "; comen, duermen bajo techo, sin cargar de más ni mandadas): " + signed_text(gain) +
-                (bad.empty() ? cut : std::string()) + ".";
+                passive_cut(gain, static_cast<std::int32_t>(good.size()) * p.house_well) + (bad.empty() ? cut : std::string()) + ".";
     }
     for (const std::string& line : bad) text += indent + line;
     if (!neutral.empty()) {

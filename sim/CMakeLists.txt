@@ -286,6 +286,17 @@ if(GALSIM_BUILD_TESTS)
           "-DOPTS=--modo;vida;${_parts}"
           -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_interfaz.cmake)
     endforeach()
+    # Calidad 0082 d (Uxía's QA 2): every fix of the text, seen on screen
+    # (guiones/se_ve/<caso>.txt and its .esperado).
+    foreach(caso vigias techo_pasivo respuestas)
+      add_test(NAME texto_se_ve_${caso}
+        COMMAND ${CMAKE_COMMAND}
+          -DTEXTO=$<TARGET_FILE:galsim_texto>
+          -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/se_ve/${caso}.txt
+          -DESPERADO=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/se_ve/${caso}.esperado
+          -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_se_ve_${caso}
+          -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_se_ve.cmake)
+    endforeach()
     add_test(NAME texto_repeticion
       COMMAND ${CMAKE_COMMAND}
         -DTEXTO=$<TARGET_FILE:galsim_texto>

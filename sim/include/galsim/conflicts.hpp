@@ -613,9 +613,13 @@ public:
     std::uint8_t role_given(PersonId id) const noexcept;
     // Whether a person is of a role by default, by the ages of guerra.json
     // (G1, P774): los que salen, men of 16-45 who can go (a limp cannot);
-    // vigías, 12-15 or 50 and over. The other roles are of one person each
+    // vigías, by lookout_age. The other roles are of one person each
     // (plan()) or wait for G3.
     bool default_role(const World& world, PersonId id, std::uint8_t role) const;
+    // The ages of the vigías by default (guerra.md §4.2, P1316): from the
+    // edad_min of «vigias» to pedir_joven_max, or vigias_mayores_edad and
+    // over. One definition for the plan and the night watch of the agenda.
+    bool lookout_age(std::int64_t age) const noexcept;
     // The plan as `plan` shows it: the people of each role, each person in
     // one role (the given one; else encabeza, cura and aviso of one person
     // each, los que salen, vigías). Read-only.

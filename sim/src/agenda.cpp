@@ -2044,7 +2044,9 @@ void AgendaSystem::plan_today(const World& world) {
 
     // ---- the night watch of «Atentos» (§16.1.1, P778): one person at the
     // croa in the evening, by turn of house (the day picks the house, then the
-    // next ones); first 12-15 or 50 and over, then any sound adult; never in
+    // next ones); first the vigías by age (ConflictSystem::lookout_age: 14-15
+    // or 50 and over, P1316), then any sound adult; never under the edad_min
+    // of the vigías (night and danger, P1316), never in
     // bed nor wounded nor out with the party. One house alone: by turn of its
     // candidates, so nobody watches two nights in a row if there are two.
     watcher_ = kNobody;
@@ -2053,9 +2055,10 @@ void AgendaSystem::plan_today(const World& world) {
         for (std::size_t k = 0; k < families.size(); ++k) {
             if (!families[k].members.empty() && families[k].home == conflicts_->settlement()) houses.push_back(k);
         }
+        const std::int64_t watch_min = conflicts_->war()->roles[war_code::kRoleLookout].age_min;
         const auto sound = [&](PersonId m) {
             const Facts& f = facts[m];
-            if (!f.planned || f.age < 12 || plans_[m - 1][kEvening].activity == chase_activity_) return false;
+            if (!f.planned || f.age < watch_min || plans_[m - 1][kEvening].activity == chase_activity_) return false;
             // P1093: never a late pregnancy, a postpartum or a baby at the breast (given or not).
             if (f.near_home_only) return false;
             if (conflicts_->party_slots(m, today) != 0) return false;
@@ -2069,11 +2072,11 @@ void AgendaSystem::plan_today(const World& world) {
             for (const PersonId m : family.members) {
                 if (!sound(m)) continue;
                 const std::int64_t age = facts[m].age;
-                // Stage 4b (P774): the vigías of the plan first; by default 12-15 or 50 and over.
+                // Stage 4b (P774): the vigías of the plan first; by default by their ages.
                 const std::uint8_t given = conflicts_->roles_given().empty() ? war_code::kRoles : conflicts_->role_given(m);
-                if (given == war_code::kRoleLookout || (given == war_code::kRoles && ((age >= 12 && age <= 15) || age >= 50))) {
+                if (given == war_code::kRoleLookout || (given == war_code::kRoles && conflicts_->lookout_age(age))) {
                     first.push_back(m);
-                } else if (age >= 16) {
+                } else if (age >= params.adult_age) {
                     second.push_back(m);
                 }
             }
