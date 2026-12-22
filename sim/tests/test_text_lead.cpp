@@ -34,9 +34,12 @@ text::GameOptions lead_options(std::uint64_t seed, bool life) {
     return o;
 }
 
+// These scenes were written when «seguir» at night said only «Ya es de noche…»; since P1300 it
+// sleeps, so a «seguir» given at night is skipped (it did nothing then).
 std::string run(text::TextGame& game, const std::vector<std::string_view>& commands) {
     std::ostringstream out;
     for (const std::string_view line : commands) {
+        if (line == "seguir" && game.life_mode() && game.led() != kNobody && game.living_slot() >= agenda_code::kSlots) continue;
         if (!game.execute(line, out)) break;
     }
     return out.str();

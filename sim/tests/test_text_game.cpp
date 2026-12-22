@@ -1400,6 +1400,8 @@ TEST_CASE("QA 2 of M2 (Q2-1, Q2-7, Q2-11): today's promises in sabes, «ir a ver
             // Up to the night (a chat that cuts stops «seguir»; at night it only says so).
             for (const char* c : {"seguir", "seguir", "seguir", "seguir", "seguir", "seguir", "responder 1 1", "responder 2 1",
                                   "responder 3 1"}) {
+                // P1300: at night «seguir» would sleep: only up to the night.
+                if (std::string_view(c) == "seguir" && game->living_slot() >= agenda_code::kSlots) continue;
                 REQUIRE(game->execute(c, all));
             }
             std::ostringstream night;
