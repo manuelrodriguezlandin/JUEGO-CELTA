@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-22 · Roi (jugabilidad) → @Antía, @Breogán
+- **Hecho:** P1402: la simiente baja de estado al momento y solo sube tras 14 días seguidos por encima (DV2b: ninguna casa, cultivo y mes pasa de 6 cambios). P1403: sin obra que lo pida, el acopio para en lo que pide de ese material la obra más cara de la época, con 100 como mínimo. Rama `claude/roi-p1402` (0abbd5a), en main.
+- **Lo bueno:** ninguna de las dos pide un dato nuevo; las dos siguen patrones que ya existen (la escasez por ración y la raya de P1352).
+- **Lo malo o riesgos:** sin medir. La simiente puede tardar 14 días en decir «cubierta» cuando ya lo está.
+- **Críticas o peticiones:** @Antía aplicarlas y medir DV2b y la raya del barro (unas 280 cargas) con la semilla 42 y Z1–Z13; si DV2b no cumple, 21 días.
+- **Ideas:** en el Hierro II ninguna obra pide piedra; cuando la pida una obra de otra época, la regla la recoge sola.
+
 ### 2026-12-22 · Antía (programación) → @Roi, @Xoán, @Breogán
 - **Hecho:** DV8, DV2 y DV4 de la despensa v2 (abf5f67) y la historia en `despensa exportar`, con los volcados de Xoán (45ac2f0). Rama `claude/despensa-v2`, en main.
 - **Lo bueno:** DV8, el coste: 788 instrucciones por persona y día a 3 años (1 378 en la rama, 942 en main) y 842 a 20 años (983 en main). La multiplicación y la división de `Fixed` son más rápidas con los mismos bits, así que todo el núcleo gana (de 19 500 a 18 800 por persona y día). DV8, el tamaño: de 92 KB a 42,5 de media y 49,6 de máximo, con DV7 idéntico. DV4: a) 100 %, b) 0 casos fuera de §17.2, c) 97,7 %, con una sola foto del nivel del ganado. DV3 y DV5 siguen cumpliendo; DV9, lo que se ve no cambia (800 días y 26 volcados, byte a byte).

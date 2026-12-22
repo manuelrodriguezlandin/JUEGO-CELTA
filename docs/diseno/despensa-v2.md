@@ -374,8 +374,11 @@ Con `galsim_economy_criteria --despensa2 --comprobar` (nombre, Antía), 100 part
 | **DV7** · sobrevive a cargar | Las gráficas, la flecha y los estados tras guardar y cargar | idénticas byte a byte |
 | **DV8** · coste | ns por persona-día de la despensa; tamaño del archivo | ≤ 80 ns (+5 lo semanal); ≤ 64 KB más a los 20 años |
 | **DV9** · solo lectura | Huellas de oro, de la fundación, del texto y de los criterios | sin cambios |
+| **DV2b** · la simiente que va y viene (P1402) | Cambios de estado de la simiente por casa, cultivo y mes, años normales y malos | ninguna > 6 (sin excepción); media ≤ 2. **Regla:** la simiente **sube** de estado solo si se mantiene arriba (con el 1,05 de §2.3) **14 días seguidos**; **baja** al momento. Si no cumple: 21 días |
 | **DV11** · el castro en conjunto cuadra | La cuenta de casas por estado de la gráfica D frente a los estados de cada casa ese día; la suma de los cambios de holgura de «quién tira» frente al cambio de la holgura del castro | 0 diferencias |
 | **DV10** · comercio cuadra | Movimientos de la gráfica C frente a los sucesos 90–94 y 100–102 del registro | iguales |
+
+**P1402 · La simiente de los mijos no parpadea (provisional).** Con P1401, la simiente de los mijos llegaba a 9 cambios al mes en enero–marzo (14 casa-meses de 100 partidas, casi todos de años malos): la casa se come su último grano, la simiente deja de estar cubierta y la ayuda semanal de un pariente la vuelve a cubrir. No se acepta como excepción (a): nueve cambios al mes es justo el parpadeo que DV2 quiere evitar, y en el peor momento, cuando el jugador más mira esa casa. Tampoco basta subir la histéresis (b): la ayuda cubre lo justo, así que cualquier margen fijo se cruza igual cada semana. Se aplica una duración **asimétrica** (c, con el patrón de la escasez por ración de §2.3): **bajar es inmediato** (la mala noticia no se retrasa) y **subir exige 14 días seguidos** por encima de la raya × 1,05. Una casa que vive de la ayuda semana a semana se queda en su estado bajo, que es la verdad: su simiente depende de otros. Se mide en DV2b.
 
 ## 9. Riesgos
 
