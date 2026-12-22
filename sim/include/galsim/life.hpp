@@ -96,7 +96,12 @@ inline constexpr std::uint8_t kTopic = 10;   // M2: a chat with a topic (the wor
 inline constexpr std::uint8_t kThanks = 11;  // P952: N thanks her for a promise kept within 7 days (company line)
 inline constexpr std::uint8_t kVisitThanks = 12;  // P1049: the visited (or who receives her) thanks her that same evening
 inline constexpr std::uint8_t kVisitor = 13;      // P1175: someone of another house comes to her house (arrival and company line)
-inline constexpr std::uint8_t kCodes = 14;
+// E2d (§20 of the bank): a house gives back to hers what it was lent (92 all / not all), or the
+// house that lent to hers forgives it (94); a company line at home in the evening, from its head.
+inline constexpr std::uint8_t kRepaid = 14;
+inline constexpr std::uint8_t kRepaidPart = 15;
+inline constexpr std::uint8_t kForgiven = 16;
+inline constexpr std::uint8_t kCodes = 17;
 }  // namespace chat_code
 // Why the house asks "¿cómo estás?" (detail of kHowAreYou, P547), from the
 // mildest: a new one comes before como_esta_rearme days only if it is worse.

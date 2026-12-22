@@ -216,6 +216,7 @@ if(GALSIM_BUILD_TESTS)
     tests/test_golden.cpp
     tests/test_text_game.cpp
     tests/test_text_lead.cpp
+    tests/test_text_lend.cpp
     tests/test_person_mode.cpp
   )
   target_include_directories(galsim_tests SYSTEM PRIVATE
@@ -374,6 +375,19 @@ if(GALSIM_BUILD_TESTS)
         -DGALSIM_OPTS=--vecinos
         -DSEED=12
         "-DNEEDLES=Se te acerca Caturo [22]: «;¿nos dejáis algo de grano?;  2 Os podemos dejar la mitad.;Le dices: «Os podemos dejar la mitad.»;Le dices: «Lo que nos debéis, dejadlo: ya está.»"
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
+
+    # E2d (§20 of the bank): what was lent comes back, told in the evening (seed 15, Boutius).
+    add_test(NAME texto_devuelven
+      COMMAND ${CMAKE_COMMAND}
+        -DTEXTO=$<TARGET_FILE:galsim_texto>
+        -DGALSIM=$<TARGET_FILE:galsim_cli>
+        -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/devuelven.txt
+        -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_devuelven
+        -DTEXTO_OPTS=
+        -DGALSIM_OPTS=--vecinos
+        -DSEED=15
+        "-DNEEDLES=Veroblius: «Lo del verano: aquí está, todo."
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
 
     # P1100 (ADR 0063 §20.13): in Una vida, the night of a theft heard whose

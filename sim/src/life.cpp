@@ -778,6 +778,61 @@ void LifeSystem::draw_approaches(World& world) {
         today_.push_back(Approach{visit_.host, approach_code::kChat, static_cast<std::uint8_t>(agenda_code::kEvening), false,
                                   chat_code::kVisitThanks});
     }
+    // E2d (§20 of the bank): what a house gave back to hers today (92) or the house that lent to
+    // hers forgave (94), told by its head in the evening at home: a company line, no cut nor answer.
+    if (food_ != nullptr && house != kNobody && start[agenda_code::kEvening] && start[agenda_code::kEvening]->place == agenda_code::kHome &&
+        !away_evening && !busy[agenda_code::kEvening]) {
+        std::vector<std::pair<PersonId, std::uint8_t>> told;
+        for (const Event& e : world.events().between(today, today)) {
+            std::uint8_t code = 0;
+            PersonId other = kNobody;
+            if (e.kind == event_kind::kRepaid && e.subject != 0 && e.object != 0 && agenda_->household_of(static_cast<PersonId>(e.object)) == house &&
+                (loan_value::field(e.value, 0) & loan_value::kByYou) == 0) {
+                code = (loan_value::field(e.value, 0) & loan_value::kAll) != 0 ? chat_code::kRepaid : chat_code::kRepaidPart;
+                other = static_cast<PersonId>(e.subject);
+            } else if (e.kind == event_kind::kDebtForgiven && e.subject != 0 && e.object != 0 &&
+                       agenda_->household_of(static_cast<PersonId>(e.object)) == house &&
+                       (loan_value::field(e.value, 0) == loan_value::kCouldNot || loan_value::field(e.value, 0) == loan_value::kForgiven ||
+                        loan_value::field(e.value, 0) == loan_value::kAskedForgive)) {
+                code = chat_code::kForgiven;
+                other = static_cast<PersonId>(e.subject);
+            }
+            if (code == 0 || !alive_in(world, other, castro_)) continue;
+            const PersonId other_house = agenda_->household_of(other);
+            if (other_house == kNobody || other_house == house) continue;
+            if (std::any_of(told.begin(), told.end(), [&](const auto& t) { return t.first == other_house; })) continue;
+            told.emplace_back(other_house, code);
+        }
+        for (const auto& [other_house, code] : told) {
+            PersonId head = kNobody;
+            for (const PersonId id : world.people().living()) {
+                if (all[id - 1].home == castro_ && agenda_->household_of(id) == other_house && old_enough(id) && !bedridden(id) &&
+                    (head == kNobody || all[id - 1].birth_day < all[head - 1].birth_day)) {
+                    head = id;
+                }
+            }
+            if (assembly_ != nullptr) {
+                std::vector<PersonId> members;
+                for (const PersonId id : world.people().living()) {
+                    if (agenda_->household_of(id) == other_house) members.push_back(id);
+                }
+                if (const PersonId h = assembly_->head_of(world, members, today); h != kNobody && old_enough(h) && !bedridden(h)) head = h;
+            }
+            if (head == kNobody || came_today(head)) continue;
+            // A part given back comes every week: told once in 28 days by the same house.
+            if (code == chat_code::kRepaidPart) {
+                bool told_lately = false;
+                for (const Event& e : world.events().between(today - 28, today - 1)) {
+                    told_lately = told_lately || (e.kind == event_kind::kApproach && e.object == led_ &&
+                                                  approach_code::motive_of(e.value) == approach_code::kChat &&
+                                                  approach_code::detail_of(e.value) == chat_code::kRepaidPart &&
+                                                  agenda_->household_of(static_cast<PersonId>(e.subject)) == other_house);
+                }
+                if (told_lately) continue;
+            }
+            today_.push_back(Approach{head, approach_code::kChat, static_cast<std::uint8_t>(agenda_code::kEvening), false, code});
+        }
+    }
     // P1175: someone of another house comes to her house this evening (the arrival and a company
     // line, neither cuts nor asks); the evening's chat is theirs.
     if (talk_enabled()) {
@@ -932,7 +987,10 @@ void LifeSystem::draw_approaches(World& world) {
     };
     for (Approach& a : today_) {
         if (a.motive == approach_code::kHowAreYou) a.cuts = !body_cut;
-        if (a.motive != approach_code::kChat || a.detail == chat_code::kVisitThanks || a.detail == chat_code::kVisitor) continue;
+        if (a.motive != approach_code::kChat || a.detail == chat_code::kVisitThanks || a.detail == chat_code::kVisitor ||
+            a.detail >= chat_code::kRepaid) {
+            continue;  // E2d: the lines of what is given back or forgiven are company too
+        }
         if (talk_enabled()) {
             // M2 (§6): the first chats with a topic from outside her house cut; after
             // them, only the grave ones; a chat without topic never.

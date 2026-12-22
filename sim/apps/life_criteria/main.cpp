@@ -527,7 +527,10 @@ int main(int argc, char** argv) {
             for (const LifeSystem::Approach& a : s.life->today()) {
                 // P1049: the thanks of a visit are the visit itself, not someone who comes up to her (CH6, CH7, CH10).
                 // P1175: nor the arrival of who comes to her house (CH6, CH7, CH10).
-                if (a.motive == approach_code::kChat && (a.detail == chat_code::kVisitThanks || a.detail == chat_code::kVisitor)) continue;
+                if (a.motive == approach_code::kChat &&
+                    (a.detail == chat_code::kVisitThanks || a.detail == chat_code::kVisitor || a.detail >= chat_code::kRepaid)) {
+                    continue;  // E2d: what is given back or forgiven, a company line
+                }
                 ch6 += std::find(came.begin(), came.end(), a.who) != came.end() ? 1 : 0;
                 came.push_back(a.who);
                 if (a.motive == approach_code::kChat) {

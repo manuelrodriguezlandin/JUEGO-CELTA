@@ -625,6 +625,8 @@ std::string TextGame::lend_fill(std::string text, std::string_view thing, std::i
         const PersonId head = led_ != kNobody ? house_head(led_) : kNobody;
         replace_in(text, "{cabeza}", head != kNobody && head != led_ ? said_name(head) : std::string("quien encabeza tu casa"));
     }
+    replace_in(text, "Lo de el ", "Lo del ");  // «Lo del verano»
+    replace_in(text, " de el ", " del ");
     return text;
 }
 
@@ -868,6 +870,40 @@ void TextGame::life_debt_command(std::string_view command, std::span<const std::
     const std::vector<std::string>& said = repay ? rhythm->repay_now : rhythm->forgive;
     if (!said.empty()) out << "Le dices: «" << lend_fill(said.front(), "grano", 0, first_day) << "»\n";
     reply(repay ? rhythm->repay_now_replies : rhythm->forgive_replies, first_day);
+}
+
+// E2d (§20 of the bank): the head of a house that gave back to hers (devuelven, devuelven_parte, with
+// gracias_devuelto one time in two) or of the house that forgave hers (te_perdonan). {estacion}: the
+// season of the last loan between the two houses; {cantidad}: what was given back today.
+std::string TextGame::debt_company_words(const LifeSystem::Approach& a) const {
+    const LifeSystem* life = copy_systems_.life;
+    if (life == nullptr || !life->data().talk || copy_ == nullptr || copy_systems_.agenda == nullptr) return {};
+    const TalkRhythm& r = life->data().talk->rhythm;
+    const AgendaSystem& agenda = *copy_systems_.agenda;
+    const PersonId mine = agenda.household_of(led_);
+    const PersonId theirs = agenda.household_of(a.who);
+    const std::int64_t today = copy_->days_elapsed();
+    const bool forgiven = a.detail == chat_code::kForgiven;
+    // The last loan from the house that gave to the one that took.
+    const PersonId giver = forgiven ? theirs : mine;
+    const PersonId taker = forgiven ? mine : theirs;
+    std::int64_t lent_day = today;
+    std::int64_t back = 0;
+    for (const Event& e : copy_->events().between(std::max<std::int64_t>(0, today - 3 * kDaysPerYear), today)) {
+        if (e.subject == 0 || e.object == 0) continue;
+        const PersonId sub = agenda.household_of(static_cast<PersonId>(e.subject));
+        const PersonId obj = agenda.household_of(static_cast<PersonId>(e.object));
+        if (e.kind == event_kind::kLoan && sub == giver && obj == taker) lent_day = e.day;
+        if (e.kind == event_kind::kRepaid && e.day == today && sub == theirs && obj == mine) back += loan_value::kcal_of(e.value);
+    }
+    const std::vector<std::string>& list = a.detail == chat_code::kRepaid ? r.repaid : a.detail == chat_code::kRepaidPart ? r.repaid_part : r.forgiven;
+    if (list.empty()) return {};
+    const std::size_t turn = static_cast<std::size_t>(today) + a.who;
+    std::string words = lend_fill(list[turn % list.size()], "grano", back, lent_day);
+    if (a.detail == chat_code::kRepaid && !r.repaid_thanks.empty() && turn % 2 == 0) {
+        words += " " + r.repaid_thanks[(turn / 2) % r.repaid_thanks.size()];
+    }
+    return name_of(a.who) + ": «" + words + "»";
 }
 
 }  // namespace galsim::text

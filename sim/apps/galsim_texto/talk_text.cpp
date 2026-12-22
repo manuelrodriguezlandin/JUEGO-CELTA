@@ -743,6 +743,13 @@ std::string TextGame::talk_reply(const LifeSystem::TalkLine& line, std::size_t a
         const TalkRhythm& r = talk.rhythm;
         const std::uint8_t c = life->dispute_case(w, line);
         const bool settled = talk.templates[line.tmpl].id == "pleito_arreglado";
+        // P1268 (§20 of the bank): a debt, by how it was paid (not «dieron una res»).
+        if (c == dispute_case::kClosed && settled && r.debt_closed_how.size() == 3) {
+            if (const Conflict* debt = debt_conflict(line); debt != nullptr) {
+                const std::size_t how = debt_close_how(*debt, line.fact.day);
+                if (how < 3) return talk_fill(line, r.debt_closed_how[how]);
+            }
+        }
         if (c == dispute_case::kClosed && settled && r.closed_how_replies.size() == 3) {
             const std::uint8_t out = conflict_value::outcome_of(line.fact.value);
             const auto cause = static_cast<std::uint8_t>((static_cast<std::uint64_t>(line.fact.value) >> 32) & 0xFF);

@@ -1884,6 +1884,9 @@ std::string TextGame::chat_phrase(const LifeSystem::Approach& a) const {
         if (!words.empty()) return words;
         return n + " viene a verte";
     }
+    if (a.detail >= chat_code::kRepaid) {  // E2d (§20): what is given back or forgiven
+        if (std::string words = debt_company_words(a); !words.empty()) return words;
+    }
     if (a.detail == chat_code::kThanks && copy_systems_.life != nullptr && copy_systems_.life->data().talk) {
         // P952: the thanks for a promise kept, a company line.
         const std::vector<std::string>& thanks = copy_systems_.life->data().talk->rhythm.thanks;

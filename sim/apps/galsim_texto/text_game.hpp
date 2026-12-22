@@ -548,6 +548,14 @@ private:
     std::string feast_name(std::uint8_t index) const;
     // M2b (conversacion.md §13.5): the holes of the chats about the other houses (talk_fill).
     std::string m2b_fill(const LifeSystem::TalkLine& line, std::string text) const;
+    // P1268 (§20 of the bank): a dispute of the tema 10 whose origin is a debt (cause 2, site
+    // kSiteDebt) is told with deuda_10a-10d (drawn with the generic ones, or 10b by how it closed);
+    // `debt_close_how`: 0 paid all, 1 paid part and the rest dropped, 2 forgiven, 3 not known.
+    const Conflict* debt_conflict(const LifeSystem::TalkLine& line) const;
+    std::size_t debt_close_how(const Conflict& c, std::int64_t day) const;
+    std::string debt_dispute_text(const LifeSystem::TalkLine& line, std::string text) const;
+    // E2d (§20): what a house gives back to hers or forgives her (chat_code kRepaid, kRepaidPart, kForgiven).
+    std::string debt_company_words(const LifeSystem::Approach& a) const;
     std::pair<std::string, std::string> dispute_sides_words(std::uint32_t id) const;  // M5 of the QA of M2b
     // P1151: an event of another house the night of Una vida leaves to the chats (and CB2 counts).
     static bool night_by_chat(const Event& e);

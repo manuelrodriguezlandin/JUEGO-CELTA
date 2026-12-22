@@ -1557,7 +1557,8 @@ void LifeSystem::draw_evening(World& world, const SlotPlan& evening, std::span<c
     const std::int64_t today = world.days_elapsed();
     constexpr std::size_t kSlot = agenda_code::kEvening;
     // A company line of the evening gives way to the news (it decided nothing).
-    std::erase_if(today_, [&](const Approach& a) { return a.slot == kSlot && a.motive == approach_code::kChat; });
+    // (E2d: what a house gave back or forgave is a fact of the day, not a company line: it stays.)
+    std::erase_if(today_, [&](const Approach& a) { return a.slot == kSlot && a.motive == approach_code::kChat && a.detail < chat_code::kRepaid; });
     std::erase_if(talks_, [&](const TalkLine& l) { return l.slot == kSlot; });
     std::vector<PersonId> speakers;
     for (const PersonId id : housemates) {
