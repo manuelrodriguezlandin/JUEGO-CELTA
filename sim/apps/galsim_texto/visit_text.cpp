@@ -466,10 +466,14 @@ std::vector<std::string> TextGame::visitor_lines() const {
 
 // P972: the three answers to the request for food (the third, to say nothing).
 std::string TextGame::food_answers_words() const {
+    if (food_answer(0).empty()) return {};
+    return "  1 " + food_answer(0) + "  2 " + food_answer(1) + "  3 " + food_answer(2) + "   (responder comida <1-3>)";
+}
+
+std::string TextGame::food_answer(std::size_t answer) const {
     const LifeSystem* life = copy_systems_.life;
-    if (life == nullptr || !life->data().talk || life->data().talk->rhythm.food_answers.size() < 2) return {};
-    const std::vector<std::string>& a = life->data().talk->rhythm.food_answers;
-    return "  1 " + a[0] + "  2 " + a[1] + "  3 (No dices nada.)   (responder comida <1-3>)";
+    if (life == nullptr || !life->data().talk || life->data().talk->rhythm.food_answers.size() < 2 || answer > 2) return {};
+    return answer < 2 ? life->data().talk->rhythm.food_answers[answer] : std::string("(No dices nada.)");
 }
 
 bool TextGame::food_answer_command(std::size_t answer, std::ostream& out) {

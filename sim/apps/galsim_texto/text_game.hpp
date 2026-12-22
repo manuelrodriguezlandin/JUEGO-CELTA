@@ -194,6 +194,36 @@ public:
         std::string words;
     };
     std::vector<Warning> warnings(bool mountain_only) const;
+    // ---- block 5, Una vida (c_game.cpp, bridge_text.cpp): the last view of a slot or
+    // of the night, as show_slot and show_night wrote it, with the end of each part
+    // marked as the report's (a part may be empty).
+    enum class ViewPart : std::uint8_t { kHeader, kScene, kExpected, kDawn, kState, kPeople, kPrompt };
+    static constexpr std::size_t kViewParts = 7;
+    struct ViewText {
+        std::int64_t day = 0;    // the day lived (days elapsed of the copy)
+        std::size_t slot = 0;    // the slot shown, or agenda_code::kSlots: the night
+        std::string text;        // all it wrote
+        std::array<std::size_t, kViewParts> ends{};
+        bool cut = false;        // the time stopped here: why, in `cut_words` («(Se corta el tiempo: …)»)
+        TimeCut why;
+        std::string cut_words;
+        bool lead_stop = false;  // it shows the stop of a theft she leads (P1100)
+    };
+    const ViewText& last_view() const noexcept { return last_view_; }
+    std::uint64_t views() const noexcept { return views_; }
+    // What Unreal paints of the day lived (never a phrase of its own): the day and the
+    // led person's slot in the copy, the cards of «¿Quién eres?» with their lines, who
+    // came up and their line as the slot says it, and the chats with their answers.
+    const World* life_copy() const noexcept { return copy_.get(); }
+    const CastroSetup& life_systems() const noexcept { return copy_systems_; }
+    std::vector<PersonId> life_cards() const { return cards(); }
+    std::string card_text(std::size_t index) const;            // the two lines of a card, as «¿QUIÉN ERES?»
+    std::string approach_line(const LifeSystem::Approach& a) const;  // as the slot writes it
+    std::string talk_said(const LifeSystem::TalkLine& line) const;   // the words, without who nor quotes
+    std::string talk_answer(const LifeSystem::TalkLine& line, std::size_t answer) const;  // as listed; empty: not open
+    std::string food_answer(std::size_t answer) const;  // P972, as listed; empty: none
+    bool lead_stop_now() const { return lead_stop_today(); }
+    bool visit_leaving() const noexcept { return visit_leaving_; }
     // The sheets of the gestor: a person (her line of «gente», her agenda of
     // today and «oficios <n.º>») and a house (its line of «gente», its people
     // and «despensa <casa>»). False (nothing written) if there is none.
@@ -708,6 +738,14 @@ private:
     std::vector<PartySeen> parties_;  // derived (note_parties): not saved
     ReportText last_report_;          // the C bridge (block 3): not saved
     std::uint64_t reports_ = 0;
+    // Block 5: the last view of Una vida and the cut that led to it (not saved).
+    void write_slot(std::ostream& out, ViewText& view);
+    void write_night(std::ostream& out, ViewText& view);
+    ViewText last_view_;
+    std::uint64_t views_ = 0;
+    bool view_cut_ = false;
+    TimeCut view_why_;
+    std::string view_cut_words_;
 };
 
 // «Te oyen», «Te escuchan», «Te siguen», «Mandas» (prestige_code ranks).

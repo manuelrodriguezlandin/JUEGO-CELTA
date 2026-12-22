@@ -78,6 +78,14 @@ _Static_assert(sizeof(galsim_larder_house) == 24, "galsim_larder_house layout ch
 _Static_assert(offsetof(galsim_larder_house, light) == 8, "galsim_larder_house layout changed");
 _Static_assert(sizeof(galsim_proposal) == 24, "galsim_proposal layout changed");
 _Static_assert(offsetof(galsim_proposal, next_assembly) == 16, "galsim_proposal layout changed");
+/* Block 5 (Una vida). */
+_Static_assert(sizeof(galsim_life) == 56, "galsim_life layout changed");
+_Static_assert(offsetof(galsim_life, person) == 8 && offsetof(galsim_life, reserved) == 52, "galsim_life layout changed");
+_Static_assert(sizeof(galsim_approach) == 24 && offsetof(galsim_approach, answers) == 20, "galsim_approach layout changed");
+_Static_assert(sizeof(galsim_talk) == 24 && offsetof(galsim_talk, flags) == 20, "galsim_talk layout changed");
+_Static_assert(sizeof(galsim_view) == 72, "galsim_view layout changed");
+_Static_assert(offsetof(galsim_view, slot) == 24 && offsetof(galsim_view, lines) == 28 && offsetof(galsim_view, cut) == 56,
+               "galsim_view layout changed");
 
 static int failures = 0;
 

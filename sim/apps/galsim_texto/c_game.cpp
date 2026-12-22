@@ -6,6 +6,7 @@
 #include <cstring>
 #include <memory>
 #include <new>
+#include <optional>
 #include <span>
 #include <sstream>
 #include <string>
@@ -14,8 +15,10 @@
 
 #include "galsim/assembly.hpp"
 #include "galsim/calendar.hpp"
+#include "galsim/agenda.hpp"
 #include "galsim/c_world.hpp"
 #include "galsim/larder.hpp"
+#include "galsim/life.hpp"
 #include "galsim/prestige.hpp"
 #include "text_game.hpp"
 
@@ -73,6 +76,11 @@ struct galsim_game {
     std::vector<TextGame::Warning> warnings;
     std::int64_t warnings_day = 0;
     std::uint32_t orders_sent = 0;  // block 4: orders the last command gave to the world
+    // Block 5: the view of the day being lived (the copy), remade at each galsim_game_life_world.
+    std::optional<galsim_world> life_view;
+    // The last view of Una vida split in lines, rebuilt when a new one is written.
+    std::uint64_t split_view = 0;
+    std::vector<std::string> view_parts[GALSIM_VIEW_PARTS];
 
     galsim_game(std::unique_ptr<TextGame> g, std::string dir)
         : game(std::move(g)), data_dir(std::move(dir)), view{nullptr, game->bridge_world()} {}
@@ -102,6 +110,27 @@ struct galsim_game {
                     if (nl > at) lines.push_back(Line{galsim_line{r.day, GALSIM_LINE_SHOWN, 0}, std::string(written.substr(at, nl - at))});
                     at = nl + 1;
                 }
+            }
+            begin = end;
+        }
+    }
+
+    void split_life_view() {
+        if (split_view == game->views()) return;
+        split_view = game->views();
+        const TextGame::ViewText& v = game->last_view();
+        std::size_t begin = 0;
+        for (std::uint32_t part = 0; part < GALSIM_VIEW_PARTS; ++part) {
+            std::vector<std::string>& lines = view_parts[part];
+            lines.clear();
+            const std::size_t end = std::min(v.ends[part] < begin ? begin : v.ends[part], v.text.size());
+            const std::string_view written = std::string_view(v.text).substr(begin, end - begin);
+            std::size_t at = 0;
+            while (at < written.size()) {
+                std::size_t nl = written.find('\n', at);
+                if (nl == std::string_view::npos) nl = written.size();
+                if (nl > at) lines.emplace_back(written.substr(at, nl - at));
+                at = nl + 1;
             }
             begin = end;
         }
@@ -374,6 +403,228 @@ size_t galsim_game_proposal_text(const galsim_game* game, uint32_t index, uint32
     if ((what & ~0xFFU) == GALSIM_OPTION_LETTER) return copy_text(p.options[option].id, out, capacity);
     if ((what & ~0xFFU) == GALSIM_OPTION_TEXT) return copy_text(p.options[option].text, out, capacity);
     return 0;
+}
+
+}  // extern "C"
+
+namespace {
+
+using galsim::LifeSystem;
+
+// The day being lived in Una vida: the copy and its life system (null in El común or while choosing).
+struct LifeNow {
+    const galsim::World* copy = nullptr;
+    const LifeSystem* life = nullptr;
+    bool today = false;  // the approaches and chats of the life system are of the copy's day
+};
+
+LifeNow life_now(const TextGame& t) {
+    LifeNow n;
+    if (!t.life_mode() || t.led() == galsim::kNobody || t.life_copy() == nullptr) return n;
+    n.copy = t.life_copy();
+    n.life = t.life_systems().life;
+    n.today = n.life != nullptr && n.life->today_day() == n.copy->days_elapsed();
+    return n;
+}
+
+// Who came up in the slot being lived, in the order the slot says them.
+std::vector<LifeSystem::Approach> slot_approaches(const TextGame& t, const LifeNow& n) {
+    std::vector<LifeSystem::Approach> list;
+    // P1166: at the stop before leaving for a visit, the evening (who is there, the chats) has not come yet.
+    if (!n.today || t.living_slot() >= galsim::agenda_code::kSlots || t.visit_leaving()) return list;
+    for (const LifeSystem::Approach& a : n.life->today()) {
+        if (a.slot == t.living_slot()) list.push_back(a);
+    }
+    return list;
+}
+
+// The chats she has heard today (their number is their place in the list, as «responder»).
+std::span<const LifeSystem::TalkLine> heard_talks(const TextGame& t, const LifeNow& n) {
+    if (!n.today) return {};
+    const std::span<const LifeSystem::TalkLine> talks = n.life->talks();
+    std::size_t heard = 0;
+    const std::size_t slot = t.living_slot() - (t.visit_leaving() ? 1U : 0U);
+    while (heard < talks.size() && talks[heard].slot <= slot) ++heard;
+    return talks.first(heard);
+}
+
+// Bits of the answers the text lists for a chat (an answer not open is not listed, Q2-3).
+uint32_t open_answers(const TextGame& t, const LifeSystem::TalkLine& line) {
+    if (line.topic == galsim::talk_topic::kNone) return 0;
+    uint32_t bits = 0;
+    for (std::size_t a = 0; a < 3; ++a) bits |= t.talk_answer(line, a).empty() ? 0U : 1U << a;
+    return bits;
+}
+
+// The chat of an approach with a topic: the first of its slot (as chat_phrase), or none.
+std::size_t approach_talk(const LifeNow& n, const LifeSystem::Approach& a) {
+    const std::span<const LifeSystem::TalkLine> talks = n.life->talks();
+    if (a.motive != galsim::approach_code::kChat || a.detail != galsim::chat_code::kTopic) return talks.size();
+    for (std::size_t i = 0; i < talks.size(); ++i) {
+        if (talks[i].slot == a.slot) return i;
+    }
+    return talks.size();
+}
+
+bool food_asked(const TextGame& t, const LifeNow& n) {
+    if (!n.today) return false;
+    for (const LifeSystem::Approach& a : n.life->today()) {
+        if (a.motive == galsim::approach_code::kFood && a.slot <= t.living_slot()) return true;
+    }
+    return false;
+}
+
+}  // namespace
+
+extern "C" {
+
+int galsim_game_life(const galsim_game* game, galsim_life* out) {
+    if (game == nullptr || out == nullptr || !game->game->life_mode()) return 0;
+    const TextGame& t = *game->game;
+    galsim_life r{};
+    r.site = GALSIM_NO_SITE;
+    const LifeNow n = life_now(t);
+    if (n.copy == nullptr) {
+        r.day = t.world().days_elapsed();
+        r.flags = GALSIM_LIFE_CHOOSING;
+        r.cards = static_cast<uint32_t>(t.life_cards().size());
+        *out = r;
+        return 1;
+    }
+    const std::size_t slot = std::min<std::size_t>(t.living_slot(), galsim::agenda_code::kSlots);
+    r.day = n.copy->days_elapsed();
+    r.person = t.led();
+    r.slot = static_cast<uint32_t>(slot);
+    const galsim::CastroSetup& systems = t.life_systems();
+    if (slot < galsim::agenda_code::kSlots && systems.agenda != nullptr) {
+        if (const galsim::SlotPlan* p = systems.agenda->plan(t.led(), slot); p != nullptr) {
+            r.activity = p->activity;
+            r.place = p->place;
+            r.secondary = p->secondary;
+        }
+        if (slot < 2 && systems.zones != nullptr) r.site = systems.zones->site_of_slot(t.led(), slot);
+    }
+    if (n.life != nullptr && slot == galsim::agenda_code::kEvening) {
+        const LifeSystem::VisitDay& v = n.life->visit_today();
+        if (v.day == n.copy->days_elapsed() && v.went && v.host != galsim::kNobody) r.visiting = v.host;
+    }
+    const TextGame::ViewText& view = t.last_view();
+    r.flags |= t.visit_leaving() ? GALSIM_LIFE_LEAVING : 0U;
+    r.flags |= t.views() > 0 && view.lead_stop && view.day == r.day && view.slot == slot ? GALSIM_LIFE_LEAD_STOP : 0U;
+    r.flags |= n.copy->people().all()[t.led() - 1].is_dead() ? GALSIM_LIFE_DEAD : 0U;
+    r.approaches = static_cast<uint32_t>(slot_approaches(t, n).size());
+    r.talks = static_cast<uint32_t>(heard_talks(t, n).size());
+    *out = r;
+    return 1;
+}
+
+const galsim_world* galsim_game_life_world(galsim_game* game) {
+    if (game == nullptr) return nullptr;
+    game->life_view.reset();
+    const TextGame& t = *game->game;
+    if (life_now(t).copy == nullptr) return nullptr;
+    // The copy may be remade by a decision: a fresh view each time.
+    game->life_view.emplace(galsim_world{nullptr, const_cast<galsim::World&>(*t.life_copy())});
+    game->life_view->set_systems(t.life_systems());
+    return &*game->life_view;
+}
+
+uint32_t galsim_game_life_card(const galsim_game* game, uint32_t index) {
+    if (game == nullptr || !game->game->life_mode()) return 0;
+    const std::vector<galsim::PersonId> cards = game->game->life_cards();
+    return index < cards.size() ? static_cast<uint32_t>(cards[index]) : 0U;
+}
+
+int galsim_game_life_approach(const galsim_game* game, uint32_t index, galsim_approach* out) {
+    if (game == nullptr || out == nullptr) return 0;
+    const TextGame& t = *game->game;
+    const LifeNow n = life_now(t);
+    const std::vector<LifeSystem::Approach> list = slot_approaches(t, n);
+    if (index >= list.size()) return 0;
+    const LifeSystem::Approach& a = list[index];
+    galsim_approach r{};
+    r.who = static_cast<uint32_t>(a.who);
+    r.motive = a.motive;
+    r.detail = a.detail;
+    r.cuts = a.cuts ? 1U : 0U;
+    if (const std::size_t talk = approach_talk(n, a); talk < n.life->talks().size()) {
+        r.talk = static_cast<uint32_t>(talk + 1);
+        r.answers = open_answers(t, n.life->talks()[talk]);
+    } else if (a.motive == galsim::approach_code::kFood) {
+        for (std::size_t k = 0; k < 3; ++k) r.answers |= t.food_answer(k).empty() ? 0U : 1U << k;
+    }
+    *out = r;
+    return 1;
+}
+
+int galsim_game_life_talk(const galsim_game* game, uint32_t number, galsim_talk* out) {
+    if (game == nullptr || out == nullptr) return 0;
+    const TextGame& t = *game->game;
+    const LifeNow n = life_now(t);
+    const std::span<const LifeSystem::TalkLine> talks = heard_talks(t, n);
+    if (number >= talks.size()) return 0;
+    const LifeSystem::TalkLine& line = talks[number];
+    galsim_talk r{};
+    r.who = static_cast<uint32_t>(line.who);
+    r.slot = line.slot;
+    r.topic = line.topic;
+    r.answers = open_answers(t, line);
+    r.answered = line.answer;
+    for (const LifeSystem::Approach& a : n.life->today()) {
+        if (a.cuts && approach_talk(n, a) == number) r.flags |= GALSIM_TALK_CUTS;
+    }
+    r.flags |= line.evening ? GALSIM_TALK_EVENING : 0U;
+    *out = r;
+    return 1;
+}
+
+size_t galsim_game_life_text(const galsim_game* game, uint32_t what, uint32_t index, char* out, size_t capacity) {
+    if (game == nullptr || !game->game->life_mode()) return 0;
+    const TextGame& t = *game->game;
+    if (what == GALSIM_LIFE_TEXT_CARD) return copy_text(t.card_text(index), out, capacity);
+    if (what == GALSIM_LIFE_TEXT_CUT) return t.views() > 0 && t.last_view().cut ? copy_text(t.last_view().cut_words, out, capacity) : 0;
+    const LifeNow n = life_now(t);
+    if (what == GALSIM_LIFE_TEXT_APPROACH) {
+        const std::vector<LifeSystem::Approach> list = slot_approaches(t, n);
+        return index < list.size() ? copy_text(t.approach_line(list[index]), out, capacity) : 0;
+    }
+    if (what >= GALSIM_LIFE_TEXT_FOOD && what < GALSIM_LIFE_TEXT_FOOD + 3) {
+        return food_asked(t, n) ? copy_text(t.food_answer(what - GALSIM_LIFE_TEXT_FOOD), out, capacity) : 0;
+    }
+    const std::span<const LifeSystem::TalkLine> talks = heard_talks(t, n);
+    if (index >= talks.size()) return 0;
+    if (what == GALSIM_LIFE_TEXT_SAID) return copy_text(t.talk_said(talks[index]), out, capacity);
+    if (what >= GALSIM_LIFE_TEXT_ANSWER && what < GALSIM_LIFE_TEXT_ANSWER + 3) {
+        if (talks[index].topic == galsim::talk_topic::kNone) return 0;  // a line of company: nothing to answer
+        return copy_text(t.talk_answer(talks[index], what - GALSIM_LIFE_TEXT_ANSWER), out, capacity);
+    }
+    return 0;
+}
+
+int galsim_game_view(const galsim_game* game, galsim_view* out) {
+    if (game == nullptr || out == nullptr || game->game->views() == 0) return 0;
+    auto* g = const_cast<galsim_game*>(game);  // the split is a cache of the last view
+    g->split_life_view();
+    const TextGame::ViewText& v = game->game->last_view();
+    galsim_view r{};
+    r.day = v.day;
+    r.number = game->game->views();
+    r.slot = static_cast<uint32_t>(std::min<std::size_t>(v.slot, galsim::agenda_code::kSlots));
+    for (std::uint32_t part = 0; part < GALSIM_VIEW_PARTS; ++part) r.lines[part] = static_cast<uint32_t>(g->view_parts[part].size());
+    r.cut = v.cut ? 1U : 0U;
+    r.cut_kind = v.cut ? v.why.kind : 0U;
+    r.cut_detail = v.cut ? v.why.detail : 0U;
+    r.cut_who = v.cut ? v.why.who : 0U;
+    *out = r;
+    return 1;
+}
+
+size_t galsim_game_view_line(const galsim_game* game, uint32_t part, uint32_t index, char* out, size_t capacity) {
+    if (game == nullptr || part >= GALSIM_VIEW_PARTS || game->game->views() == 0) return 0;
+    auto* g = const_cast<galsim_game*>(game);
+    g->split_life_view();
+    if (index >= g->view_parts[part].size()) return 0;
+    return copy_text(g->view_parts[part][index], out, capacity);
 }
 
 }  // extern "C"

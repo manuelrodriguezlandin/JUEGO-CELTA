@@ -635,6 +635,20 @@ powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1 -Relieve ano1 
 4. Con una propuesta que tenga `bInSeason` (su `Key` y una de sus `Letters`), `SendCommand("sondear <clave> <letra>")` y luego `SendCommand("proponer <clave> <letra>")`: la primera respuesta da las casas y sus razones con 0 órdenes; la segunda, 1 orden. `SendCommand("seguir")` no hace nada y deja un aviso en el registro.
 5. Apunta aquí el resultado, en una rama `claude/pc-comun`.
 
+### 3.19 ⏳ Por probar en el PC: Una vida desde Unreal (bloque 5; decisión 0081; Antía, 21-12-2026; rama `claude/unreal-nube-vida`)
+
+**Qué es:** `StartLife(42)` empieza la misma partida en Una vida. El reloj no mueve los días: los mueven las órdenes (`SendCommand("elegir 2")`, `SendCommand("seguir")`, `SendCommand("dormir")`). `GetLife()` da quién eres, la franja, dónde estás, la vista del texto por partes, quién se acerca con su frase y la rueda de respuestas, y las charlas de hoy. Aún no hay rueda ni subtítulos en pantalla: se prueba desde la consola o con un Blueprint de una línea.
+
+**Antes:** §3.18 (mismas órdenes de compilación: `cmake --build --preset unreal --target galsim_core galsim_text` y `primera.ps1`).
+
+**Qué mirar:**
+1. Que compile: cambian `GalSimWorker` (`PublishLife`, `LifeText`, `ReadAnswers`; el constructor lleva `bInLife`), `GalSimTypes.h` (`FGalSimLife`, `FGalSimLifeCard`, `FGalSimViewPart`, `FGalSimApproach`, `FGalSimTalk`) y `GalSimSubsystem` (`StartLife`, `IsLife`, `GetLife`). Si algo da error, copia el mensaje: la maqueta de la nube los da por buenos.
+2. Con `StartLife(42)`: `GetLife().bChoosing` y tres tarjetas; la segunda es Comea («2. Comea [51], mujer de 33 años · de la casa de Burnus…»).
+3. `SendCommand("elegir 2")`: `GetLife()` con `Person` 51, `Slot` 0 y la vista: la cabecera «— Mañana · 21 de marzo de 300 a. C. · Comea (33 años), de la casa de Burnus —» en `ViewParts[0]`. `GetDate()` es el día vivido.
+4. `SendCommand` de «seguir», «seguir», «dormir» y «seguir»: el 22 de marzo por la tarde se le acerca Reburra y `Approaches[0]` trae la frase y tres respuestas (`AnswerTexts`, la primera «Mañana os echo una mano (dejarás la molienda)»). `SendCommand("responder 1 2")` y la respuesta del texto llega en `GetAnswers()` («Le dices: «¿Cuánto os falta?»» y «Reburra: «Estamos con el armazón del abrigo, y aún hay más.»»).
+5. `SendCommand("dia")` no hace nada y deja un aviso en el registro.
+6. Apunta aquí el resultado, en una rama `claude/pc-vida`.
+
 ## 4. ⏳ Leer fuentes que la nube no puede abrir (para una sesión de Claude Code en el PC)
 
 **Primera tanda (19-12-2026, sesión de la nube con el PC conectado):** informe completo en [`informes/pc-fuentes-2026-12-19.md`](informes/pc-fuentes-2026-12-19.md).

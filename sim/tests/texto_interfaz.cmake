@@ -2,13 +2,15 @@
 # and through the C interface (galsim/c_game.h, c_game_sequence --guion) must
 # print exactly the same text, byte for byte; c_game_sequence also checks that
 # every line of every report it gives part by part is in that text.
-#   cmake -DTEXTO=... -DINTERFAZ=... -DGUION=... -DWORK=... -P texto_interfaz.cmake
+#   cmake -DTEXTO=... -DINTERFAZ=... -DGUION=... -DWORK=... [-DOPTS=...] -P texto_interfaz.cmake
+# OPTS (optional, a list): options of both, as galsim_texto takes them (--seed N,
+# --modo vida, --sin-vecinos; block 5 plays the scripts of Una vida).
 
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}")
 
 # --grabar "": no order record, as the interface (which writes no file).
-execute_process(COMMAND "${TEXTO}" --guion "${GUION}" --grabar ""
+execute_process(COMMAND "${TEXTO}" ${OPTS} --guion "${GUION}" --grabar ""
   OUTPUT_VARIABLE played ERROR_VARIABLE played_err RESULT_VARIABLE result)
 if(NOT result EQUAL 0)
   message(FATAL_ERROR "galsim_texto --guion failed (${result}): ${played_err}")
@@ -17,7 +19,7 @@ endif()
 string(REGEX REPLACE "^Preparando la fundación[^\n]*\n" "" played "${played}")
 file(WRITE "${WORK}/galsim_texto.txt" "${played}")
 
-execute_process(COMMAND "${INTERFAZ}" --guion "${GUION}" --salida "${WORK}/interfaz.txt"
+execute_process(COMMAND "${INTERFAZ}" --guion "${GUION}" --salida "${WORK}/interfaz.txt" ${OPTS}
   OUTPUT_VARIABLE out ERROR_VARIABLE err RESULT_VARIABLE result)
 if(NOT result EQUAL 0)
   message(FATAL_ERROR "c_game_sequence --guion failed (${result}): ${out}${err}")

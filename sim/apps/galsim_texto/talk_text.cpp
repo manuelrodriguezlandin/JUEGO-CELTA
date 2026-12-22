@@ -406,6 +406,10 @@ std::string TextGame::talk_answer_words(const LifeSystem::TalkLine& line, std::s
     return talk_answer_words(line, answer, true);
 }
 
+std::string TextGame::talk_answer(const LifeSystem::TalkLine& line, std::size_t answer) const {
+    return talk_answer_words(line, answer, true);
+}
+
 std::uint8_t TextGame::answer_role(const LifeSystem::TalkLine& line) const {
     const LifeSystem* life = copy_systems_.life;
     if (life == nullptr) return kNoCondition;
@@ -791,7 +795,9 @@ bool TextGame::third_person_slip(const LifeSystem::TalkLine& line, const std::st
     return false;
 }
 
-std::string TextGame::talk_words(const LifeSystem::TalkLine& line, std::size_t number, bool cuts) const {
+// What who speaks says in a chat (§2, P949, P957, P973): the words of talk_words, without
+// the speaker nor the quotes (block 5 shows them as a subtitle).
+std::string TextGame::talk_said(const LifeSystem::TalkLine& line) const {
     const SpeakerScope speaking(speaker_, line.who);  // TP1
     const SpeakerScope hearing(listener_, led_);
     const LifeSystem* life = copy_systems_.life;
@@ -913,6 +919,18 @@ std::string TextGame::talk_words(const LifeSystem::TalkLine& line, std::size_t n
     if (line.evening && line.helped && !rhythm.evening_work.empty() && said.find("echa") == std::string::npos) {
         said = talk_fill(line, rhythm.evening_work[turn % rhythm.evening_work.size()]) + " " + said;
     }
+    return said;
+}
+
+std::string TextGame::talk_words(const LifeSystem::TalkLine& line, std::size_t number, bool cuts) const {
+    const SpeakerScope speaking(speaker_, line.who);  // TP1
+    const SpeakerScope hearing(listener_, led_);
+    const LifeSystem* life = copy_systems_.life;
+    if (life == nullptr || !life->data().talk || line.tmpl >= life->data().talk->templates.size()) return {};
+    const TalkTemplate& t = life->data().talk->templates[line.tmpl];
+    if (line.text >= t.texts.size()) return {};
+    const World& w = copy_ != nullptr ? *copy_ : world_;
+    const std::string said = talk_said(line);
     std::string out;
     if (line.topic == talk_topic::kNone) return name_of(line.who) + ": «" + said + "»";
     if (cuts) {
