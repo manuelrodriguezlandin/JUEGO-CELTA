@@ -290,6 +290,14 @@ private:
     bool small_loan(const Event& e) const;
     // The card's lines of the debts of a house (`trust` < 30: «algo», §15.4).
     std::vector<std::string> debt_card_lines(std::span<const PersonId> members, std::int32_t trust) const;
+    // E3b (ADR 0083, §17.6): the barter in the text (trade_text.cpp): the
+    // report lines of the events 100 and 101, the card's line of what a house
+    // gave this year and the command `trueque`.
+    std::string trade_amount(std::uint8_t good, std::int64_t qty, bool grain) const;
+    std::string trade_event_line(const Event& e) const;
+    std::vector<std::pair<std::int64_t, std::string>> trade_report_lines(std::int64_t from, std::int64_t to) const;
+    std::vector<std::string> trade_card_lines(std::span<const PersonId> members, std::int32_t trust) const;
+    void show_trade(std::ostream& out) const;
     void show_assembly_menu(std::ostream& out) const;
     void show_decision(const AssemblyDecision& decision, std::ostream& out) const;
     // What a house lets the player know (P99).

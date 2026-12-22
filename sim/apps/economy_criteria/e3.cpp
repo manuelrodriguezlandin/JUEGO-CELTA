@@ -29,6 +29,7 @@
 #include "galsim/calendar.hpp"
 #include "galsim/event_kinds.hpp"
 #include "galsim/food.hpp"
+#include "galsim/larder.hpp"
 #include "galsim/scenario.hpp"
 #include "galsim/trade.hpp"
 
@@ -92,6 +93,14 @@ struct E3Totals {
     // E-M23
     std::int64_t hunger_days = 0;
     std::int64_t hunger_deaths = 0;
+    // E-M26 (E3b): the trades whose rate falls within ±50 % of what is usually given
+    std::int64_t quoted = 0;
+    std::int64_t quoted_in = 0;
+    std::int64_t unquoted = 0;
+    // E-M6 (E3b): a sheep in grain, the August before against the spring of the bad year (per seed)
+    std::vector<double> sheep_ratio;
+    std::vector<double> sheep_august;
+    std::vector<double> sheep_spring;
     // E-M9
     std::int64_t food_ns = 0;
     std::int64_t person_days = 0;
@@ -105,6 +114,7 @@ FoundingOptions e3_options(bool trade) {
     o.conflicts = true;
     o.mountain = true;
     o.trade = trade;
+    o.larder = trade;  // E3b: what is usually given (read only: changes nothing)
     return o;
 }
 
@@ -135,6 +145,9 @@ bool play_e3(std::uint64_t seed, std::int64_t years, bool bad, bool trade, E3Tot
     std::map<PersonId, std::vector<std::int64_t>> hungry_days;  // per house, the days with hunger
     std::vector<std::pair<PersonId, std::int64_t>> food_traded;  // (asker, day) of the trades for food
     const std::int64_t end = world.days_elapsed() + years * kDaysPerYear;
+    const std::int32_t first_year = world.date().year;
+    double august = 0, spring = 0;
+    std::int32_t august_n = 0, spring_n = 0;
     std::set<std::pair<PersonId, std::int32_t>> seen_house_years;
     while (world.days_elapsed() < end) {
         world.step_days(1);
@@ -151,7 +164,44 @@ bool play_e3(std::uint64_t seed, std::int64_t years, bool bad, bool trade, E3Tot
             if (bad) t.hunger_days += h.max_hunger >= 7 ? 1 : 0;
             if (h.max_hunger >= 7) hungry_days[h.house].push_back(today);
         }
+        const LarderTradeTable* table = s.larder != nullptr ? s.larder->trade_table(s.founded) : nullptr;
+        if (table != nullptr && table->day == today) {
+            // E-M6: the sheep in kcal of grain, August of the first year and April-May of the next.
+            const LarderQuote& q = table->quotes[trade_good::kSheep];
+            const std::int32_t month = month_of(doy);
+            if (q.known && world.date().year == first_year && month == 7) {
+                august += static_cast<double>(q.rate_kcal);
+                ++august_n;
+            }
+            if (q.known && world.date().year == first_year + 1 && (month == 3 || month == 4)) {
+                spring += static_cast<double>(q.rate_kcal);
+                ++spring_n;
+            }
+        }
         for (const FoodSystem::TradeDone& d : s.food->trades(today)) {
+            // E-M26: the trade's kcal of food for one unit of the other thing, against the table.
+            if (table != nullptr && table->day == today) {
+                std::uint8_t g = trade_good::kNone;
+                double kcal = 0;
+                if (trade_good::is_head(d.asker_gave) && d.asker_gave_qty > 0) {
+                    g = d.asker_gave;
+                    kcal = static_cast<double>(d.giver_gave_qty) / static_cast<double>(d.asker_gave_qty);
+                } else if (trade_good::is_head(d.giver_gave) && d.giver_gave_qty > 0) {
+                    g = d.giver_gave;
+                    kcal = static_cast<double>(d.asker_gave_qty) / static_cast<double>(d.giver_gave_qty);
+                } else if (d.giver_gave <= trade_good::kBean && d.giver_gave_qty > 0) {
+                    g = d.giver_gave;  // the seed: grain of one class for the crop it lacks
+                    kcal = static_cast<double>(d.asker_gave_qty) * static_cast<double>(s.larder->quote_unit_kcal(g)) /
+                           static_cast<double>(d.giver_gave_qty);
+                }
+                if (g < trade_good::kGoods && table->quotes[g].known && table->quotes[g].rate_kcal > 0) {
+                    const double r = kcal / static_cast<double>(table->quotes[g].rate_kcal);
+                    ++t.quoted;
+                    t.quoted_in += r >= 0.5 && r <= 1.5 ? 1 : 0;
+                } else {
+                    ++t.unquoted;
+                }
+            }
             ++t.trades[cls];
             ++t.by_lack[std::min<std::size_t>(d.lack, 4)];
             ++t.by_bond[std::min<std::size_t>(d.bond, 2)];
@@ -209,6 +259,11 @@ bool play_e3(std::uint64_t seed, std::int64_t years, bool bad, bool trade, E3Tot
     }
     world.set_observer(nullptr);
     t.food_ns += timer.total_ns;
+    if (bad && august_n > 0 && spring_n > 0) {
+        t.sheep_august.push_back(august / august_n);
+        t.sheep_spring.push_back(spring / spring_n);
+        t.sheep_ratio.push_back((august / august_n) / (spring / spring_n));
+    }
     for (const auto& [house, day] : food_traded) {
         if (day - 28 < 0 || day + 28 > world.days_elapsed()) continue;
         ++t.food_trades;
@@ -304,7 +359,7 @@ int run_e3(std::int64_t seeds, std::int64_t years, std::int64_t bad_seeds, std::
     const auto per_year = [](std::int64_t n, std::int64_t days) {
         return days > 0 ? static_cast<double>(n) * kDaysPerYear / static_cast<double>(days) : 0.0;
     };
-    std::printf("Economía E3a · el trueque dentro del castro: %lld semillas x %lld años, %lld de años malos x 4, con y sin E3 (%.0f s)\n\n",
+    std::printf("Economía E3 · el trueque dentro del castro: %lld semillas x %lld años, %lld de años malos x 4, con y sin E3 (%.0f s)\n\n",
                 static_cast<long long>(seeds), static_cast<long long>(years), static_cast<long long>(bad_seeds), secs);
 
     // E-M23 (P1331): it does not worsen the hunger (+2 %) nor the deaths (+10 %); with «de
@@ -416,6 +471,25 @@ int run_e3(std::int64_t seeds, std::int64_t years, std::int64_t bad_seeds, std::
             static_cast<long long>(on.sown_less), static_cast<long long>(off.sown_less), seed_worse,
             static_cast<double>(off.sown_less_m2 - on.sown_less_m2) / 10000.0, static_cast<long long>(seed_done),
             static_cast<long long>(seed_sourced), seed_closed));
+    // E-M26 (E3b): what is usually given is honest.
+    {
+        const std::int64_t n = on.quoted + bad_on.quoted;
+        const std::int64_t in = on.quoted_in + bad_on.quoted_in;
+        const double pct = n > 0 ? 100.0 * static_cast<double>(in) / static_cast<double>(n) : 0.0;
+        judge(pct >= 70.0, "E-M26",
+              f("tratos cuya razón cae a ±50 %% de lo que se suele dar ese día: %lld de %lld (%.0f %%, ≥ 70); sin tabla para esa cosa: %lld",
+                static_cast<long long>(in), static_cast<long long>(n), pct, static_cast<long long>(on.unquoted + bad_on.unquoted)));
+    }
+    // E-M6 (E3b): a sheep in grain, 1.5-3 times less in the spring of a bad year than the August before.
+    {
+        const double a = mean(bad_on.sheep_august);
+        const double sp = mean(bad_on.sheep_spring);
+        const double r = sp > 0 ? a / sp : 0.0;
+        judge(r >= 1.5 && r <= 3.0, "E-M6",
+              f("una oveja en grano (años malos, %zu partidas): unos %.0f kg en el agosto anterior y %.0f kg en abril-mayo: %.2f veces menos (1,5–3; por partida, mediana %.2f, P10 %.2f, P90 %.2f)",
+                bad_on.sheep_ratio.size(), a / 3380.0, sp / 3380.0, r, percentile(bad_on.sheep_ratio, 0.5),
+                percentile(bad_on.sheep_ratio, 0.1), percentile(bad_on.sheep_ratio, 0.9)));
+    }
     // E-M29
     judge(off.hash_fails == 0, "E-M29",
           f("sin E3, la misma huella que con las opciones de antes: %lld de %lld semillas distintas (2 años cada una)",
@@ -425,7 +499,7 @@ int run_e3(std::int64_t seeds, std::int64_t years, std::int64_t bad_seeds, std::
     const double ns_off = off.person_days > 0 ? static_cast<double>(off.food_ns) / static_cast<double>(off.person_days) : 0.0;
     judge(ns_on - ns_off <= 30.0, "E-M9",
           f("la comida: %.1f ns por persona-día con E3 y %.1f sin: el trueque, %.1f ns (≤ 30; medir en release)", ns_on, ns_off, ns_on - ns_off));
-    std::printf("\nE-M6 y E-M26 (lo que se suele dar) llegan con E3b; E-M28 se mira con las otras herramientas.\n");
+    std::printf("\nE-M28 se mira con las otras herramientas.\n");
     if (!check) return 0;
     std::printf("\n%s\n", ok ? "Todo cumple." : "Hay criterios que NO CUMPLEN.");
     return ok ? 0 : 1;

@@ -12,8 +12,10 @@
 #include "galsim/assembly.hpp"
 #include "galsim/calendar.hpp"
 #include "galsim/construction.hpp"
+#include "galsim/event_kinds.hpp"
 #include "galsim/orders.hpp"
 #include "galsim/random.hpp"
+#include "galsim/trade.hpp"
 #include "galsim/zones.hpp"
 
 namespace galsim {
@@ -77,6 +79,9 @@ const ParamSlot kLarderParameters[] = {
     {"kcal_por_kg_panizo", "kcal", &LP::kcal_kg_foxtail, nullptr, 1000, Fixed::lit(9000)},
     {"kcal_por_kg_habas", "kcal", &LP::kcal_kg_bean, nullptr, 1000, Fixed::lit(9000)},
     {"kcal_por_kg_bellota", "kcal", &LP::kcal_kg_acorn, nullptr, 1000, Fixed::lit(9000)},
+    {"equivalencia_semanas", "semanas", &LP::quote_weeks, nullptr, 1, Fixed::lit(52)},
+    {"equivalencia_flecha", "proporcion", nullptr, &LP::quote_arrow, 0, Fixed::lit(1)},
+    {"equivalencia_kg", "kg", &LP::quote_kg, nullptr, 1, Fixed::lit(100)},
 };
 
 constexpr std::string_view kStepIds[kSteps] = {"mas_llevadero", "realista", "sin_ayudas"};
@@ -423,7 +428,141 @@ void LarderSystem::observe(const World& world) {
     for (Castro& c : castros_) {
         if (c.view.day == world.days_elapsed() || !food_->enabled_for(c.view.id)) continue;
         process(world, c);
+        // E3b: what is usually given, at the end of each trade day (and the
+        // first day after switching on or loading).
+        const FoodParams& fp = food_->data().params;
+        if (world.days_elapsed() % 7 == fp.trade_weekday || c.table.day < 0) quote(world, c);
     }
+}
+
+const LarderTradeTable* LarderSystem::trade_table(SettlementId settlement) const noexcept {
+    const Castro* c = find(settlement);
+    return c != nullptr && c->table.day >= 0 ? &c->table : nullptr;
+}
+
+std::int64_t LarderSystem::quote_unit_kcal(std::uint8_t good) const noexcept {
+    return trade_good::is_food(good) ? kcal_per_kg(good) * data_.params.quote_kg : 0;
+}
+
+// What is usually given (§17.6, P1129): for each good and the grain the castro
+// has most of, the houses that may give it (offer) and those short of it
+// (demand), each with its rate by its own aprecio (the food's, one
+// definition); the midpoint of the two medians. Once a trade day: the houses
+// of the castro and the trades of the last equivalencia_semanas weeks.
+void LarderSystem::quote(const World& world, Castro& castro) {
+    const SettlementId sid = castro.view.id;
+    std::array<std::int64_t, food_code::kClasses> unit{};
+    for (std::uint8_t g = 0; g <= trade_good::kBean; ++g) unit[g] = quote_unit_kcal(g);
+    const std::vector<TradeAppraisal> houses = food_->trade_appraisals(world, sid, unit);
+    if (houses.empty()) return;
+    const std::int64_t today = world.days_elapsed();
+    LarderTradeTable table;
+    table.day = today;
+    // The reference: the grain (0-3) the castro has most of, in kilos.
+    std::array<std::int64_t, food_code::kCrops> grain{};
+    for (const TradeAppraisal& a : houses) {
+        for (std::size_t c = 0; c < food_code::kCrops; ++c) grain[c] += a.amount[c];
+    }
+    const auto ref_of = [&](std::uint8_t good) {
+        std::uint8_t best = trade_good::kNone;
+        for (std::uint8_t c = 0; c <= trade_good::kFoxtail; ++c) {
+            if (c == good) continue;
+            const std::int64_t kg = kg_of_class(c, grain[c]);
+            if (best == trade_good::kNone || kg > kg_of_class(best, grain[best])) best = c;
+        }
+        return best;
+    };
+    table.ref = ref_of(trade_good::kNone);
+    // The thing most traded for each good in the last weeks (events 100 of the castro).
+    std::array<std::array<std::int32_t, trade_good::kGoods>, trade_good::kGoods> traded{};
+    const std::span<const Person> all = world.people().all();
+    const std::int64_t from = std::max<std::int64_t>(0, today - 7 * static_cast<std::int64_t>(data_.params.quote_weeks) + 1);
+    for (const Event& e : world.events().between(from, today)) {
+        if (e.kind != event_kind::kTrade || e.subject < 1 || e.subject > all.size() || all[e.subject - 1].home != sid) continue;
+        const std::uint8_t a = trade_value::gave_good(e.value);
+        const std::uint8_t b = trade_value::got_good(e.value);
+        if (a >= trade_good::kGoods || b >= trade_good::kGoods) continue;
+        ++traded[a][b];
+        ++traded[b][a];
+    }
+    std::vector<std::int64_t> offer, demand, everyone;
+    // The rate of every house for (good, other): offer and demand as §17.6.
+    const auto rates = [&](std::uint8_t good, std::uint8_t other, LarderQuote* q) {
+        offer.clear();
+        demand.clear();
+        everyone.clear();
+        for (const TradeAppraisal& a : houses) {
+            const bool gives = ((a.spare >> good) & 1U) != 0;
+            const bool short_of = ((a.short_of >> good) & 1U) != 0;
+            const std::int64_t asks = trade_rules::rate_x1000(a.give[good], a.get[other]);  // to give it
+            const std::int64_t pays = trade_rules::rate_x1000(a.get[good], a.give[other]);  // to get it
+            if (gives && asks > 0) offer.push_back(asks);
+            if (short_of && pays > 0) demand.push_back(pays);
+            const std::int64_t r = short_of ? pays : asks;
+            if (r > 0) everyone.push_back(r);
+        }
+        if (q != nullptr) {
+            q->offer = static_cast<std::int32_t>(offer.size());
+            q->demand = static_cast<std::int32_t>(demand.size());
+        }
+        const std::int64_t om = trade_rules::median(offer);
+        const std::int64_t dm = trade_rules::median(demand);
+        if (q != nullptr) {
+            q->offer_median = om;
+            q->demand_median = dm;
+        }
+        return trade_rules::usual_rate(om, dm, trade_rules::median(everyone));
+    };
+    const auto kcal_of_rate = [&](std::uint8_t other, std::int64_t rate) {
+        return trade_good::is_food(other) ? food_classes::mul_div(rate, quote_unit_kcal(other), 1000) : 0;
+    };
+    const bool harvest = castro.table_harvest >= 0 && castro.view.harvest_day != castro.table_harvest;
+    for (std::uint8_t g = 0; g < trade_good::kGoods; ++g) {
+        if (g == trade_good::kMeat) continue;
+        LarderQuote& q = table.quotes[g];
+        q.good = g;
+        for (const TradeAppraisal& a : houses) {
+            const bool holds = trade_good::is_head(g) ? a.amount[g] >= Fixed::kOneRaw : kg_of_class(g, a.amount[g]) >= 1;
+            q.holders += holds ? 1 : 0;
+            q.seed_demand += ((a.seed_short >> g) & 1U) != 0 ? 1 : 0;
+        }
+        q.ref = g == table.ref ? ref_of(g) : table.ref;
+        if (q.holders < 2 || q.ref == trade_good::kNone) continue;
+        q.rate = rates(g, q.ref, &q);
+        q.rate_kcal = kcal_of_rate(q.ref, q.rate);
+        q.known = q.rate > 0;
+        // The thing most traded for it (not the reference itself).
+        std::int32_t most = 0;
+        for (std::uint8_t o = 0; o < trade_good::kGoods; ++o) {
+            if (o == g || o == q.ref || traded[g][o] <= most) continue;
+            most = traded[g][o];
+            q.also = o;
+        }
+        if (q.also != trade_good::kNone) q.also_rate = rates(g, q.also, nullptr);
+        if (q.also_rate <= 0) q.also = trade_good::kNone;
+        // The arrow against the table of the trade day before (in kcal of grain).
+        const LarderQuote& before = castro.table.quotes[g];
+        if (castro.table.day >= 0 && before.known && q.known) {
+            q.arrow_known = true;
+            q.arrow = trade_rules::arrow(q.rate_kcal, before.rate_kcal, data_.params.quote_arrow);
+            if (q.arrow != 0) {
+                std::int64_t grain_now = 0, grain_before = 0;
+                for (std::size_t c = 0; c < food_code::kCrops; ++c) {
+                    grain_now += grain[c];
+                    grain_before += castro.table_grain[c];
+                }
+                // The reason that moves it (P1129): the harvest; more houses
+                // short of it (dearer); the grain scarcer (a head buys less grain).
+                if (harvest) q.why = larder_code::kWhyHarvest;
+                else if (q.demand > before.demand && q.arrow > 0) q.why = larder_code::kWhyShort;
+                else if (grain_now < grain_before && trade_good::is_head(g) && q.arrow < 0) q.why = larder_code::kWhyGrainScarce;
+            }
+        }
+    }
+    castro.previous_table = castro.table;
+    castro.table = table;
+    castro.table_harvest = castro.view.harvest_day;
+    castro.table_grain = grain;
 }
 
 std::span<const LarderHouse> LarderSystem::houses(SettlementId settlement) const noexcept {

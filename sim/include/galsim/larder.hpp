@@ -101,6 +101,10 @@ struct LarderParams {
     std::int32_t kcal_kg_foxtail = 3310;  // kcal_por_kg_panizo
     std::int32_t kcal_kg_bean = 3410;     // kcal_por_kg_habas
     std::int32_t kcal_kg_acorn = 3300;    // kcal_por_kg_bellota
+    // E3b (economia.md §17.6, P1129): what is usually given.
+    std::int32_t quote_weeks = 8;         // equivalencia_semanas: the trades read for «o 3 cabras»
+    Fixed quote_arrow;                    // equivalencia_flecha: the arrow moves above this share
+    std::int32_t quote_kg = 10;           // equivalencia_kg: the unit of a food good in the table
 };
 
 // A difficulty step of the rounding ("escalon"): two digits from `two_digits`
@@ -282,6 +286,47 @@ struct LarderCastro {
     bool reaches_harvest = true;
 };
 
+// E3b (economia.md §17.6, P1129): what is usually given in the castro for one
+// unit of a good (equivalencia_kg kg of a food class; one head), computed at
+// the end of each trade day from the houses' appraisals of the food (the same
+// appraisal as the barter) and the trades of the last equivalencia_semanas.
+// Derived memory of the larder: never saved; after loading, the arrow says
+// nothing until the next trade day.
+namespace larder_code {
+// Why the arrow moved (the reason shown; P1129).
+inline constexpr std::uint8_t kWhyNone = 0;
+inline constexpr std::uint8_t kWhyGrainScarce = 1;  // «el grano escasea antes de la siega»
+inline constexpr std::uint8_t kWhyShort = 2;        // «a dos casas les falta…»
+inline constexpr std::uint8_t kWhyHarvest = 3;      // «llega la siega»
+}  // namespace larder_code
+
+struct LarderQuote {
+    std::uint8_t good = 0;     // trade_good (0-4 and 6-9)
+    bool known = false;        // false: fewer than 2 houses hold it («no se sabe»)
+    std::uint8_t ref = 0;      // the reference grain: the one the castro has most of (another one for itself)
+    std::int64_t rate = 0;     // units of `ref` (x1000) usually given for one unit of `good`
+    std::int64_t rate_kcal = 0;  // ... the same in kcal of `ref` (for the arrow and the criteria)
+    std::uint8_t also = trade_good::kNone;  // the thing most traded for it lately (kNone: none, or the ref itself)
+    std::int64_t also_rate = 0;             // units of `also` (x1000) for one unit of `good`
+    std::int8_t arrow = 0;     // +1 up, -1 down, 0 the same (or not known)
+    bool arrow_known = false;  // there was a table the week before
+    std::uint8_t why = larder_code::kWhyNone;
+    // The houses that hold it, that may give it (offer) and that are short of
+    // it (demand), and the medians of their rates (units x1000; --pruebas).
+    std::int32_t holders = 0;
+    std::int32_t offer = 0;
+    std::int32_t demand = 0;
+    std::int32_t seed_demand = 0;  // ... of them, short of its seed (a crop in its window)
+    std::int64_t offer_median = 0;
+    std::int64_t demand_median = 0;
+};
+
+struct LarderTradeTable {
+    std::int64_t day = -1;  // the day it was computed (-1: never)
+    std::uint8_t ref = 0;   // the grain the castro has most of
+    std::array<LarderQuote, trade_good::kGoods> quotes{};  // by good (kMeat unused)
+};
+
 // A warning of the larder (P913), in the order they happened.
 struct LarderWarning {
     std::int64_t day = 0;
@@ -320,6 +365,11 @@ public:
     std::span<const LarderHouse> houses(SettlementId settlement) const noexcept;
     const LarderHouse* house(SettlementId settlement, PersonId house) const noexcept;
     const LarderCastro* castro(SettlementId settlement) const noexcept;
+    // E3b: what is usually given (null if off or not computed yet).
+    const LarderTradeTable* trade_table(SettlementId settlement) const noexcept;
+    // The kcal of one unit of a good in the table (equivalencia_kg kg of a
+    // food class; 0 for a head, counted whole).
+    std::int64_t quote_unit_kcal(std::uint8_t good) const noexcept;
     // The food of a house at the end of each of the last weeks, oldest first
     // (§15.6, «Últimas 8 semanas»; only the weeks with history), and what
     // entered on the harvest days of its history (kcal; «Siega: +1450 kg»).
@@ -412,7 +462,14 @@ private:
         // E2b: the castro's plan of the herd (P1065), read again weekly.
         HerdView herd;
         std::int64_t herd_day = -1;
+        // E3b: what is usually given, this trade day and the one before; the
+        // next harvest and the castro's grain when it was computed (the reason of the arrow).
+        LarderTradeTable table;
+        LarderTradeTable previous_table;
+        std::int64_t table_harvest = -1;
+        std::array<std::int64_t, food_code::kCrops> table_grain{};
     };
+    void quote(const World& world, Castro& castro);
     void process(const World& world, Castro& castro);
     void warn(Castro& castro, Memory& memory, std::size_t thing, std::uint8_t colour, std::int64_t today,
               PersonId house);

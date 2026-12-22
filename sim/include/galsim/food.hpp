@@ -718,6 +718,30 @@ struct HerdView {
     std::vector<House> houses;  // in house-id order
 };
 
+namespace detail {
+struct TradeHouse;  // food_trade.cpp: a house as the barter sees it this week
+struct TradeWeek;
+}  // namespace detail
+
+// E3b (economia.md §17.6, P1129): what a house of the castro would give and
+// ask, now, for one unit of each good (a cesto of each food class, in the kcal
+// the caller says; one head). The same appraisal as the weekly barter.
+struct TradeAppraisal {
+    PersonId house = kNobody;  // lowest member
+    // Aprecio (§17.2) of receiving and of giving one unit (0: no unit).
+    std::array<std::int64_t, trade_good::kGoods> get{};
+    std::array<std::int64_t, trade_good::kGoods> give{};
+    // What it holds: kcal of each food class, raw heads of each species.
+    std::array<std::int64_t, trade_good::kGoods> amount{};
+    // Bit g: it may give one unit above its floor (§17.2; the offer of §17.6).
+    std::uint16_t spare = 0;
+    // Bit g: it is short of g, red or amber (the food for the food goods, also
+    // the seed of g in its window; the species under ganado_ambar): the demand.
+    std::uint16_t short_of = 0;
+    // Bit c: the seed of crop c in red or amber in its window (the reason «les falta simiente»).
+    std::uint16_t seed_short = 0;
+};
+
 class FoodSystem final : public System {
 public:
     // `agenda` gives the households and capacities, `demography` the partners,
@@ -1020,6 +1044,12 @@ public:
         std::int64_t seed_short_red = 0;  // ... with the food in red too (it asks for food first)
     };
     const TradeStats& trade_stats() const noexcept { return trade_stats_; }
+    // E3b (§17.6): each house of `settlement` as the food grouped them today
+    // (empty if it did not process it today, or the barter is off), with one
+    // unit of each food class of `unit_kcal` kcal. On demand: the larder, once
+    // a trade day (E-M9).
+    std::vector<TradeAppraisal> trade_appraisals(const World& world, SettlementId settlement,
+                                                 const std::array<std::int64_t, food_code::kClasses>& unit_kcal) const;
     // The use value (§17.2, P1122) of one head of `species`: its meat and
     // anios_leche_valor years of its milk (kcal).
     std::int64_t head_kcal(std::size_t species) const noexcept;
@@ -1125,6 +1155,10 @@ private:
     void share_prestige(World& world, SettlementId sid, const HouseFood& to, std::int64_t given);
     void lend_week(World& world, CastroFood& castro, const std::vector<std::vector<PersonId>>& groups,
                    const std::vector<PersonId>& ids);
+    // E3 (food_trade.cpp): each house as the barter sees it this week (one
+    // definition for the barter and trade_appraisals), and the weekly barter.
+    void trade_houses(const World& world, const CastroFood& castro, const std::vector<std::vector<PersonId>>& groups,
+                      std::span<const PersonId> ids, detail::TradeWeek& out) const;
     // E3 (food_trade.cpp): the weekly barter of a castro.
     void trade_week(World& world, CastroFood& castro, const std::vector<std::vector<PersonId>>& groups,
                     const std::vector<PersonId>& ids);

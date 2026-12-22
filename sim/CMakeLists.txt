@@ -87,7 +87,7 @@ endif()
 add_library(galsim_text STATIC apps/galsim_texto/text_game.cpp apps/galsim_texto/person_mode.cpp
             apps/galsim_texto/zones_text.cpp apps/galsim_texto/command_text.cpp
             apps/galsim_texto/conflicts_text.cpp apps/galsim_texto/herd_text.cpp apps/galsim_texto/larder_text.cpp
-            apps/galsim_texto/debts_text.cpp apps/galsim_texto/talk_text.cpp apps/galsim_texto/mountain_text.cpp
+            apps/galsim_texto/debts_text.cpp apps/galsim_texto/trade_text.cpp apps/galsim_texto/talk_text.cpp apps/galsim_texto/mountain_text.cpp
             apps/galsim_texto/visit_text.cpp apps/galsim_texto/bridge_text.cpp apps/galsim_texto/c_game.cpp)
 target_include_directories(galsim_text PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/apps/galsim_texto)
 target_link_libraries(galsim_text PUBLIC galsim::core PRIVATE galsim_build_flags)
@@ -516,6 +516,23 @@ if(GALSIM_BUILD_TESTS)
         -DTEXTO=$<TARGET_FILE:galsim_texto>
         -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/deudas.txt
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_deudas_guardar
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_guardar.cmake)
+    # The barter inside the castro in sight (E3b, ADR 0083): a year without
+    # orders with what is usually given, the trades in the report and the
+    # card; repeated from its orders and cut with save, quit and load.
+    add_test(NAME texto_trueque
+      COMMAND ${CMAKE_COMMAND}
+        -DTEXTO=$<TARGET_FILE:galsim_texto>
+        -DGALSIM=$<TARGET_FILE:galsim_cli>
+        -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/trueque.txt
+        -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_trueque
+        "-DNEEDLES=LO QUE SE SUELE DAR EN CASTROLANDÍN;la casa de Boutius da una oveja a la de Veroblius a cambio de unos 20 kg de grano;Este año ha dado unos 20 kg de grano por 2 ovejas (en verano);Este año ha dado una oveja por grano (en verano);LO QUE SE MUEVE (los últimos 28 días);una oveja         unos"
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_repeticion.cmake)
+    add_test(NAME texto_trueque_guardar
+      COMMAND ${CMAKE_COMMAND}
+        -DTEXTO=$<TARGET_FILE:galsim_texto>
+        -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/trueque.txt
+        -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_trueque_guardar
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_guardar.cmake)
 
     # Performance tests (ADR 0029, ADR 0041), timed against a budget. Only in

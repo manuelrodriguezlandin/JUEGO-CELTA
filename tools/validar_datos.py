@@ -3284,6 +3284,9 @@ LARDER_PARAMETERS = {
     "kcal_por_kg_escanda": ("kcal", 1000, 9000, "int"), "kcal_por_kg_cebada": ("kcal", 1000, 9000, "int"),
     "kcal_por_kg_mijo": ("kcal", 1000, 9000, "int"), "kcal_por_kg_panizo": ("kcal", 1000, 9000, "int"),
     "kcal_por_kg_habas": ("kcal", 1000, 9000, "int"), "kcal_por_kg_bellota": ("kcal", 1000, 9000, "int"),
+    # E3b (economia.md §17.6): what is usually given, only to show it.
+    "equivalencia_semanas": ("semanas", 1, 52, "int"), "equivalencia_flecha": ("proporcion", 0, 1, "num"),
+    "equivalencia_kg": ("kg", 1, 100, "int"),
 }
 LARDER_STEPS = ("mas_llevadero", "realista", "sin_ayudas")
 

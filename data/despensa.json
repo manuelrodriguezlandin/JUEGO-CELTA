@@ -217,6 +217,33 @@
       "nota": "Solo para enseñar (§16.7; Iria, §15.13 punto 3): la bellota en kilos. 2800–3800; un parámetro propio, aunque hoy coincida con kcal_por_kg de comida.json. La carne se enseña con la media de kcal_por_kg_carne de las especies de comida.json."
     },
     {
+      "id": "equivalencia_semanas",
+      "tipo": "parametro",
+      "unidad": "semanas",
+      "valor": 8,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "Solo para enseñar (§17.6, P1129): las semanas de tratos que se leen para «o 3 cabras» (lo que más se cambió por cada cosa)."
+    },
+    {
+      "id": "equivalencia_flecha",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 0.10,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "Solo para enseñar (§17.6, P1129): lo que se suele dar «sube» o «baja» frente al día de trueque anterior si cambia más de esta parte."
+    },
+    {
+      "id": "equivalencia_kg",
+      "tipo": "parametro",
+      "unidad": "kg",
+      "valor": 10,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "Solo para enseñar (§17.6): el grano o las habas de cada fila de «trueque» («10 kg de mijo»), lo de un cesto (§17.8; Iria, §17.13). Sin medidas documentadas del Noroeste prerromano [CONSENSO sobre la ausencia]."
+    },
+    {
       "id": "meses_invierno_lena",
       "tipo": "meses",
       "meses": [

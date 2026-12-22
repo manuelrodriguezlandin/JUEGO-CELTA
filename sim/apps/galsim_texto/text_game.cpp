@@ -1387,6 +1387,11 @@ void TextGame::report(std::ostream& final_out) {
         tag_lines(day);
         lines.push_back(format_date_es(date_from_days(world_.config().start_year, day)) + ": " + line);
     }
+    // E3b (§17.6): the trades and the hungry house nobody helped; never cuts the time.
+    for (const auto& [day, line] : trade_report_lines(reported_until_ + 1, today)) {
+        tag_lines(day);
+        lines.push_back(format_date_es(date_from_days(world_.config().start_year, day)) + ": " + line);
+    }
     for (const auto& [day, line] : larder_lines(std::max(reported_until_, larder_quiet_until_) + 1, today)) {
         tag_lines(day);
         lines.push_back(format_date_es(date_from_days(world_.config().start_year, day)) + ": " + line);
@@ -3127,6 +3132,7 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
                "  ganado         las cabezas del castro y de cada casa, si son pocas o sobran y qué se hará el día de sacrificio\n"
                "  despensa [casa|castro]  lo que tiene cada casa frente a lo justo y el margen; la ficha de una casa; lo común y la semana\n"
                "  deudas                lo que unas casas deben a otras: cuánto, desde cuándo y si está vencido\n"
+               "  trueque               lo que se suele dar en el castro por cada cosa y lo que se mueve entre las casas\n"
                "  prestar <casa> <casa> [semanas]   pide a la primera casa que preste a la segunda (1-8 semanas; 4 si no dices)\n"
                "  perdonar <casa> <casa>            pide a la primera casa que perdone lo que le debe la segunda\n"
                "  abrir-reserva <casa> [semanas]    da a esa casa de lo que han apartado las demás (norma de la reserva; cuesta prestigio)\n"
@@ -3271,6 +3277,10 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
     }
     if (command == "deudas") {
         show_debts(out);
+        return true;
+    }
+    if (command == "trueque") {
+        show_trade(out);
         return true;
     }
     if (command == "prestar" || command == "perdonar" || command == "abrir-reserva") {
