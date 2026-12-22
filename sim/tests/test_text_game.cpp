@@ -191,6 +191,79 @@ TEST_CASE("The text game tells what happens in plain Spanish") {
     CHECK(game->day() == eve_day + 3);
 }
 
+// QA 0082 (7, Uxía): «semana 100» from the eve of an assembly ran 314 days over four
+// assemblies; now it goes through tomorrow's and stops on the eve of the next one.
+TEST_CASE("QA 0082: «dia» and «semana» from an eve stop on the next eve, and «novedades» gives every line") {
+    std::string error;
+    const std::unique_ptr<text::TextGame> game = text::TextGame::create(options(), error);
+    REQUIRE_MESSAGE(game != nullptr, error);
+    const std::int32_t year = game->world().config().start_year;
+    const auto season_tomorrow = [&]() { return season_of(date_from_days(year, game->world().days_elapsed() + 1).day_of_year); };
+    // Day 0 is the eve of the founding's assembly.
+    std::ostringstream out;
+    REQUIRE(game->execute("semana 100", out));
+    CHECK(out.str().find("Mañana es la asamblea de verano: me paro aquí.") != std::string::npos);
+    CHECK(season_tomorrow() == Season::Summer);
+    for (const Season next : {Season::Autumn, Season::Winter, Season::Spring}) {
+        std::ostringstream more;
+        REQUIRE(game->execute("semana 100", more));
+        CHECK(season_tomorrow() == next);
+        CHECK(more.str().find("ASAMBLEA DE ") != std::string::npos);  // the one held on the way
+    }
+    std::ostringstream news;
+    REQUIRE(game->execute("novedades", news));
+    CHECK(news.str().find("Novedades del último parte (") != std::string::npos);
+}
+
+// QA 0082 (6, 9): what the player sees has no milestones, no order numbers, no tests' commands
+// and no ids but for two alike; «zona sugerir» in one line; the pile the same in every screen.
+TEST_CASE("QA 0082: no jargon nor ids in sight, and the same figures in every screen") {
+    std::string error;
+    const std::unique_ptr<text::TextGame> game = text::TextGame::create(options(), error);
+    REQUIRE_MESSAGE(game != nullptr, error);
+    const std::string out = play(*game, {"ayuda", "zona sugerir", "mis-ordenes", "dia 20", "zonas", "despensa castro", "obras"});
+    for (const char* jargon : {"prototipo", "v0", "M1)", "llegará con su sistema", "Orden 1 enviada", "  huella  ", "orden <tipo>",
+                               "intentos hasta que cuadraron", "es el número"}) {
+        INFO(jargon);
+        CHECK(out.find(jargon) == std::string::npos);
+    }
+    CHECK(out.find("La ayuda marca ") != std::string::npos);
+    CHECK(out.find("(13 veces)") != std::string::npos);
+    // The ids: only Reburrus (two of them in Castrolandín) carries one.
+    CHECK(out.find("Vecius [") == std::string::npos);
+    CHECK(out.find("Reburrus [7]") != std::string::npos);
+    // The pile: «zonas» and «despensa castro» say the same loads.
+    const std::size_t z = out.find("montón de piedra y barro: ");
+    const std::size_t d = out.find(" Montón: ");
+    REQUIRE(z != std::string::npos);
+    REQUIRE(d != std::string::npos);
+    const auto loads = [&](std::size_t at) { return std::stoll(out.substr(out.find_first_of("0123456789", at))); };
+    CHECK(loads(z) == loads(d));
+    // «obras»: the half-days of each place add up to the total.
+    const std::size_t o = out.find("Hoy en obra: ");
+    REQUIRE(o != std::string::npos);
+    const std::string line = out.substr(o, out.find('\n', o) - o);
+    const std::size_t open = line.find('(');
+    REQUIRE(open != std::string::npos);
+    const long long total = std::stoll(line.substr(line.rfind(", ", open) + 2));
+    long long sum = 0;
+    for (std::size_t at = line.find_first_of("0123456789", open); at != std::string::npos; at = line.find_first_of("0123456789", at)) {
+        std::size_t used = 0;
+        sum += std::stoll(line.substr(at), &used);
+        at += used;
+    }
+    CHECK(sum == total);
+    // With --pruebas, everything as before.
+    text::GameOptions o2 = options();
+    o2.details = true;
+    const std::unique_ptr<text::TextGame> tests = text::TextGame::create(o2, error);
+    REQUIRE(tests != nullptr);
+    const std::string all = play(*tests, {"ayuda", "zona sugerir"});
+    CHECK(all.find("huella") != std::string::npos);
+    CHECK(all.find("Orden 1 enviada") != std::string::npos);
+    CHECK(all.find("Vecius [39]") != std::string::npos);
+}
+
 TEST_CASE("Bad commands are explained and change nothing") {
     std::string error;
     const std::unique_ptr<text::TextGame> game = text::TextGame::create(options(), error);
@@ -479,7 +552,7 @@ TEST_CASE("Skills in the text game: oficios and a sheet of 12 lines at most (P14
         const std::string text = sheet.str();
         const auto lines = std::count(text.begin(), text.end(), '\n');
         CHECK(lines <= 12);
-        CHECK(text.find(std::to_string(id)) != std::string::npos);
+        CHECK(lines >= 1);  // QA 0082 (6): the sheet names the person without the number (unless repeated)
         ++sheets;
     }
     CHECK(sheets > 0);
@@ -1470,9 +1543,9 @@ TEST_CASE("QA 1 of 4b (PT1, P1098): the lines of the war are never cut by «… 
     std::string out;
     for (int i = 0; i < 14; ++i) {
         out = play(*game, {"seguir"});
-        if (out.find("ROBO DE ESTA NOCHE") != std::string::npos && out.find(" más.\n") != std::string::npos) break;
+        if (out.find("ROBO DE ESTA NOCHE") != std::string::npos && out.find(" más («novedades» las da todas).\n") != std::string::npos) break;
     }
-    const std::size_t cut = out.find(" más.\n");
+    const std::size_t cut = out.find(" más («novedades» las da todas).\n");
     REQUIRE(cut != std::string::npos);  // a long report, cut
     REQUIRE(out.find("ROBO DE ESTA NOCHE") != std::string::npos);
     // The theft of tonight and the other lines of the war before the cut line, not hidden in it.

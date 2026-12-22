@@ -301,7 +301,7 @@ if(GALSIM_BUILD_TESTS)
         -DGALSIM=$<TARGET_FILE:galsim_cli>
         -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/visita.txt
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_visita
-        "-DNEEDLES=Velada: a casa de los de Alluquius, el mayor, a ver a Vereus.;Vereus está junto al fuego.;Vereus [87] te dice: «;Cuando pueda, iré. (Mañana se juntan las casas.);Has ido a ver a Vereus, como dijiste.;(Irás en la velada. Antes de salir se para el tiempo, por si prefieres quedarte.);Ya es la velada: toca ir a casa de los de Alluquius, el mayor, a ver a Vereus.;(Para quedarte en casa: hacer cuidar.)"
+        "-DNEEDLES=Velada: a casa de los de Alluquius, el mayor, a ver a Vereus.;Vereus está junto al fuego.;Vereus te dice: «;Cuando pueda, iré. (Mañana se juntan las casas.);Has ido a ver a Vereus, como dijiste.;(Irás en la velada. Antes de salir se para el tiempo, por si prefieres quedarte.);Ya es la velada: toca ir a casa de los de Alluquius, el mayor, a ver a Vereus.;(Para quedarte en casa: hacer cuidar.)"
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
 
     # QA 4 of the visits (Q4-1, P1226): what the dawn knows closes the promise before the
@@ -359,7 +359,7 @@ if(GALSIM_BUILD_TESTS)
         -DTEXTO_OPTS=
         -DGALSIM_OPTS=--vecinos
         -DSEED=9
-        "-DNEEDLES=Burnus [61]: «Lo de los de Veroblius y los de Vecius llegó a los golpes. Hubo que separarlos.»;Le dices: «¿Y vosotros de parte de quién estáis?»;Burnus: «Con ninguno. Que lo arreglen ellos.»;Que los de Veroblius y los de Vecius llegaron a las manos; te lo dijo Burnus, de oídas;Lo de los de Veroblius y los de Vecius: los de Burnus no están ni con los de Veroblius ni con los de Vecius"
+        "-DNEEDLES=Burnus: «Lo de los de Veroblius y los de Vecius llegó a los golpes. Hubo que separarlos.»;Le dices: «¿Y vosotros de parte de quién estáis?»;Burnus: «Con ninguno. Que lo arreglen ellos.»;Que los de Veroblius y los de Vecius llegaron a las manos; te lo dijo Burnus, de oídas;Lo de los de Veroblius y los de Vecius: los de Burnus no están ni con los de Veroblius ni con los de Vecius"
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
 
     # The same with a year of zones and errands (ADR 0055): repeated from its
