@@ -1158,7 +1158,7 @@ private:
     // E3 (food_trade.cpp): each house as the barter sees it this week (one
     // definition for the barter and trade_appraisals), and the weekly barter.
     void trade_houses(const World& world, const CastroFood& castro, const std::vector<std::vector<PersonId>>& groups,
-                      std::span<const PersonId> ids, detail::TradeWeek& out) const;
+                      std::span<const PersonId> ids, detail::TradeWeek& out, bool appraise_only = false) const;
     // E3 (food_trade.cpp): the weekly barter of a castro.
     void trade_week(World& world, CastroFood& castro, const std::vector<std::vector<PersonId>>& groups,
                     const std::vector<PersonId>& ids);
@@ -1229,6 +1229,10 @@ private:
         std::int64_t week = 0;
     };
     std::vector<TradePending> trade_pending_;
+    // Derived (never saved): lo justo of each house of the trade day (first
+    // member, kcal), read by the barter and again by the larder that day (E-M9).
+    mutable std::vector<std::pair<PersonId, std::int64_t>> trade_just_;
+    mutable std::int64_t trade_just_day_ = -1;
     const LarderData* larder_ = nullptr;
     mutable std::vector<std::pair<Fixed, Fixed>> forecast_points_;  // scratch of forecast_range
     const ForecastCache& forecast_state(const World& world, SettlementId settlement) const;

@@ -368,7 +368,7 @@ struct Valuer {
 }  // namespace
 
 void FoodSystem::trade_houses(const World& world, const CastroFood& castro, const std::vector<std::vector<PersonId>>& groups,
-                              std::span<const PersonId> ids, detail::TradeWeek& out) const {
+                              std::span<const PersonId> ids, detail::TradeWeek& out, bool appraise_only) const {
     using namespace trade_rules;
     const FoodParams& p = data_.params;
     const std::int64_t today = world.days_elapsed();
@@ -412,6 +412,20 @@ void FoodSystem::trade_houses(const World& world, const CastroFood& castro, cons
     // Each house this week.
     std::vector<TradeHouse>& h = out.h;
     h.assign(n, TradeHouse{});
+    // Lo justo depends on the house and the day, not on what it holds: the
+    // larder reads it again after the barter the same day (E-M9).
+    if (trade_just_day_ != today) {
+        trade_just_.clear();
+        trade_just_day_ = today;
+    }
+    const auto just_of = [&](const HouseFood& hf, PersonId first) {
+        for (const auto& [who, just] : trade_just_) {
+            if (who == first) return just;
+        }
+        const std::int64_t just = just_kcal(world, sid, hf, today);
+        trade_just_.emplace_back(first, just);
+        return just;
+    };
     const std::int64_t week = today / 7;
     for (std::size_t g = 0; g < n; ++g) {
         TradeHouse& t = h[g];
@@ -419,7 +433,7 @@ void FoodSystem::trade_houses(const World& world, const CastroFood& castro, cons
         t.id = ids[g];
         t.need = hf.need_day;
         t.free = hf.food + hf.acorns;
-        const std::int64_t just = just_kcal(world, sid, hf, today);
+        const std::int64_t just = just_of(hf, groups[g].front());
         const std::int64_t margin = margin_line(just, hf.need_day, reserve_weeks);
         t.food.breaks = {just, margin, 2 * margin};
         t.food.need = needs;
@@ -448,6 +462,7 @@ void FoodSystem::trade_houses(const World& world, const CastroFood& castro, cons
             t.seed[c].breaks = {kcal_of_g(want_g), kcal_of_g(keep_g), kcal_of_g(keep_g)};
             t.seed[c].need = needs;
         }
+        if (appraise_only) continue;  // the larder: no head, demand nor speech (E-M9)
         t.head = assembly_ != nullptr ? assembly_->head_of(world, groups[g], today) : kNobody;
         if (t.head == kNobody) t.head = groups[g].front();
         if (t.free < just) {
@@ -461,6 +476,7 @@ void FoodSystem::trade_houses(const World& world, const CastroFood& castro, cons
         t.demand = t.demand + (mood.uniform_fixed() * Fixed::from_int(2) - Fixed::one()) * p.ask_noise;
         if (skills_ != nullptr) t.speech = std::max(0, skills_->level(t.head, skill_code::kSpeech));
     }
+    if (appraise_only) return;
     for (const Debt& d : debts_) {
         if (d.settlement != sid || !d.overdue) continue;
         const std::size_t b = out.group_of_list(d.borrower);
@@ -482,7 +498,7 @@ std::vector<TradeAppraisal> FoodSystem::trade_appraisals(const World& world, Set
     ids.reserve(done->groups.size());
     for (const std::vector<PersonId>& g : done->groups) ids.push_back(g.front());
     detail::TradeWeek week;
-    trade_houses(world, *castro, done->groups, ids, week);
+    trade_houses(world, *castro, done->groups, ids, week, true);
     Valuer v{data_.params, {}};
     for (std::size_t k = 0; k < kSpecies; ++k) v.head_value[k] = head_kcal(k);
     constexpr std::int64_t kOne = Fixed::kOneRaw;
