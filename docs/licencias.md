@@ -179,6 +179,12 @@ Mallas FBX (vivienda de 4 y 5 m en capas, abrigo, leñera, cercado, montones; tr
 ### Matas del monte de reserva para Unreal (`tools/render/matas_juego.py`, `game/Fuentes/Vegetacion/*.fbx`, `*_impostor*.png` y `manifiesto.json`; 2026-12-21)
 Tojo, xesta y brezo en tres variantes (alta, pastada y quemada), con dos LOD de malla y un impostor de tarjetas cuyas texturas son renders propios de las mismas mallas; vista de comprobación `docs/capturas/render/matas-juego.jpg`. **Material propio**, generado por código con Blender (`bpy`) y numpy, sin recursos de terceros.
 
+### Ganado para Unreal (`tools/render/animales_juego.py`, `animales_lamina.py`, `game/Fuentes/Animales/*.fbx` y `manifiesto.json`; 2026-12-21)
+Vaca, oveja, carnero, cabra y cerdo con tres LOD, esqueleto de 25 huesos y seis animaciones por especie, y la lámina `docs/capturas/render/animales-juego.jpg`: **material propio**, generado por código con Blender (`bpy`) y numpy (formas de `creatures.py`, también propias). Sin texturas, capturas de movimiento ni recursos de terceros; la persona de escala de la lámina es la figura propia de `creatures.person`.
+
+### Objetos de la vida diaria para Unreal (`tools/render/objetos_juego.py`, `game/Fuentes/Objetos/*.fbx` y `manifiesto.json`; 2026-12-21)
+Molino, telar, cerámica, hoz, hacha, cestos y pieles con tres LOD, y la lámina `docs/capturas/render/objetos-juego.jpg`: **material propio**, generado por código con Blender (`bpy`) y numpy, sin recursos de terceros.
+
 ### Maqueta de los menús v5 (`tools/render/acuarela.py`, `docs/maquetas/menus/v5/`, bloque «v5» de `plantilla.html`, 2026-12-16, decisión 0051)
 Todo **material propio**, sin terceros. Las láminas de acuarela (`tu-acuarela.png`, `tu-acuarela-espalda.png`, `castro-acuarela.png`) son nuestros renders de «Tú» y del cerro en el año 1 pasados por un filtro propio (numpy y Pillow). El grano del papel y la mancha de la transición son filtros SVG `feTurbulence` escritos en la plantilla, y el sogueado y la roseta a línea, dibujos propios del mismo repertorio castreño. Las capturas de *Manor Lords* y *Kingdom Come* que mandó el director (0052) solo se miraron como referencia: no están en el repositorio y no se copia nada de ellas.
 

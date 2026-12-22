@@ -1,0 +1,1446 @@
+{
+ "que": "Objetos de la vida diaria para Unreal (U2-U3): molino, telar, cerámica, hoz, hacha, cestos y pieles. Generado por tools/render/objetos_juego.py.",
+ "certeza": "reconstruccion; lo que es consenso va en «certeza» de cada pieza",
+ "fuentes": "docs/arte/biblia-visual.md 4.1 y 4.3; docs/historia/04-hierro-castreno/decoracion-y-objetos-personales.md; economia-dieta-y-calendario.md; formas del corte de la cabaña revisadas por Iria (cabana_corte.py)",
+ "unidades": "1 unidad = 1 cm (FBX UnitScaleFactor 1); Z arriba; Blender +X = Unreal +X (el lado de quien lo usa); Unreal invierte la Y: caja_unreal_cm es la que debe dar la importación. Pivote en el suelo, salvo las piezas de mano («pivote»).",
+ "canales": {
+  "UV_Metros": "UV0, metros de la superficie real",
+  "UV_Avance": "UV1: en la cerámica y los cestos, u = vuelta y v = altura (0-1); en el telar, u = lo tejido del paño de arriba abajo (Avance de MI_lana_tejida)",
+  "Canales": "color de vértice lineal: R hollín u oscuro, G barro, B variación (en la hoz, el filo; en el molino, el hueco pulido)"
+ },
+ "slots": {
+  "madera": "roble descortezado y labrado: postes, durmiente, cabrios, leña hendida",
+  "corteza": "roble y avellano con corteza: troncos, horcones, ramas",
+  "piedra": "granito del cerro sin labrar: bolos y lajas",
+  "ceramica": "cerámica a mano, oscura y bruñida (sin torno, sin estampillar, sin vidriar)",
+  "barro_cocido": "barro cocido claro de las pesas del telar",
+  "hierro": "hierro forjado, gastado, con el filo vivo",
+  "cesteria": "mimbre y varas de avellano tejidas (castaño no)",
+  "cuero": "cuero curtido con corteza de roble: correas, lado de la carne de las pieles",
+  "piel": "piel con el pelo: vellón de oveja o pelo de vaca",
+  "lana_tejida": "paño de lana en el telar y la urdimbre"
+ },
+ "lod_pantalla": [
+  1.0,
+  0.35,
+  0.12
+ ],
+ "nunca": "Ni torno, ni estampillado, ni vidriado; ni molino rotatorio, ni de agua (300 a. C.; biblia 6).",
+ "piezas": [
+  {
+   "nombre": "SM_Molino_Vaiven",
+   "obra": "molino",
+   "ficha": "Molino de vaivén (barquiforme) de granito, 60 × 34 × 13 cm, con la mano encima. Se muele de rodillas delante del lado +X, con el vaivén a lo largo de X. B: el hueco pulido y con harina.",
+   "certeza": "consenso: molino de vaivén de piedra (el rotatorio, más tarde y debatido); medidas, reconstrucción",
+   "pivote": "suelo",
+   "tareas": [],
+   "capa": null,
+   "lods": [
+    {
+     "archivo": "SM_Molino_Vaiven_LOD0.fbx",
+     "triangulos": 456,
+     "vertices": 263,
+     "slots": [
+      "piedra"
+     ],
+     "caja_cm": [
+      [
+       -30.6,
+       -17.4,
+       -2.0
+      ],
+      [
+       30.6,
+       17.4,
+       21.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -30.6,
+       -17.4,
+       -2.0
+      ],
+      [
+       30.6,
+       17.4,
+       21.0
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Molino_Vaiven_LOD1.fbx",
+     "triangulos": 154,
+     "vertices": 97,
+     "slots": [
+      "piedra"
+     ],
+     "caja_cm": [
+      [
+       -30.6,
+       -17.4,
+       -2.0
+      ],
+      [
+       30.6,
+       17.4,
+       21.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -30.6,
+       -17.4,
+       -2.0
+      ],
+      [
+       30.6,
+       17.4,
+       21.0
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Molino_Vaiven_LOD2.fbx",
+     "triangulos": 64,
+     "vertices": 41,
+     "slots": [
+      "piedra"
+     ],
+     "caja_cm": [
+      [
+       -30.6,
+       -17.4,
+       -2.0
+      ],
+      [
+       30.6,
+       17.4,
+       12.2
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -30.6,
+       -17.4,
+       -2.0
+      ],
+      [
+       30.6,
+       17.4,
+       12.2
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Molino_Mano",
+   "obra": "molino",
+   "ficha": "Mano del molino, 26 × 15 × 9 cm, para llevarla en las dos manos (gesto «moler»).",
+   "certeza": "reconstrucción (forma y medidas)",
+   "pivote": "centro (agarre con las dos manos)",
+   "tareas": [],
+   "capa": null,
+   "lods": [
+    {
+     "archivo": "SM_Molino_Mano_LOD0.fbx",
+     "triangulos": 320,
+     "vertices": 162,
+     "slots": [
+      "piedra"
+     ],
+     "caja_cm": [
+      [
+       -7.9,
+       -13.0,
+       -4.5
+      ],
+      [
+       7.3,
+       13.0,
+       4.5
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -7.9,
+       -13.0,
+       -4.5
+      ],
+      [
+       7.3,
+       13.0,
+       4.5
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Molino_Mano_LOD1.fbx",
+     "triangulos": 80,
+     "vertices": 42,
+     "slots": [
+      "piedra"
+     ],
+     "caja_cm": [
+      [
+       -7.9,
+       -13.0,
+       -4.5
+      ],
+      [
+       7.3,
+       13.0,
+       4.5
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -7.9,
+       -13.0,
+       -4.5
+      ],
+      [
+       7.3,
+       13.0,
+       4.5
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Molino_Mano_LOD2.fbx",
+     "triangulos": 20,
+     "vertices": 12,
+     "slots": [
+      "piedra"
+     ],
+     "caja_cm": [
+      [
+       -6.7,
+       -11.4,
+       -3.8
+      ],
+      [
+       6.3,
+       11.2,
+       3.8
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -6.7,
+       -11.2,
+       -3.8
+      ],
+      [
+       6.3,
+       11.4,
+       3.8
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Telar",
+   "obra": "telar",
+   "ficha": "Telar vertical de pesas apoyado en la pared (arriba hacia −X): montantes de 1,7 m a 1,15 m, enjulio con el paño, lizo, urdimbre en manojos y unas 30 pesas de barro cocido en dos filas. Avance de MI_lana_tejida = lo tejido.",
+   "certeza": "consenso: telar de pesas (pesas y fusayolas en los castros; una pesa en Alto do Castro); el telar, reconstrucción",
+   "pivote": "suelo",
+   "tareas": [],
+   "capa": null,
+   "lods": [
+    {
+     "archivo": "SM_Telar_LOD0.fbx",
+     "triangulos": 1424,
+     "vertices": 908,
+     "slots": [
+      "madera",
+      "barro_cocido",
+      "lana_tejida"
+     ],
+     "caja_cm": [
+      [
+       -50.5,
+       -69.5,
+       -1.1
+      ],
+      [
+       3.9,
+       69.5,
+       169.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -50.5,
+       -69.5,
+       -1.1
+      ],
+      [
+       3.9,
+       69.5,
+       169.0
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Telar_LOD1.fbx",
+     "triangulos": 860,
+     "vertices": 596,
+     "slots": [
+      "madera",
+      "barro_cocido",
+      "lana_tejida"
+     ],
+     "caja_cm": [
+      [
+       -50.5,
+       -69.5,
+       -1.1
+      ],
+      [
+       3.9,
+       69.5,
+       169.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -50.5,
+       -69.5,
+       -1.1
+      ],
+      [
+       3.9,
+       69.5,
+       169.0
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Telar_LOD2.fbx",
+     "triangulos": 396,
+     "vertices": 284,
+     "slots": [
+      "madera",
+      "barro_cocido",
+      "lana_tejida"
+     ],
+     "caja_cm": [
+      [
+       -50.5,
+       -69.5,
+       -1.1
+      ],
+      [
+       3.9,
+       69.5,
+       169.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -50.5,
+       -69.5,
+       -1.1
+      ],
+      [
+       3.9,
+       69.5,
+       169.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Vasija_Grande",
+   "obra": "ceramica",
+   "ficha": "Vasija grande de almacén (grano), 56 cm de alto y 46 de ancho, a mano, oscura y bruñida, de borde vuelto.",
+   "certeza": "consenso: cerámica a mano y oscura, grano dentro de casa; la forma, reconstrucción",
+   "pivote": "suelo",
+   "tareas": [],
+   "capa": null,
+   "lods": [
+    {
+     "archivo": "SM_Vasija_Grande_LOD0.fbx",
+     "triangulos": 560,
+     "vertices": 320,
+     "slots": [
+      "ceramica"
+     ],
+     "caja_cm": [
+      [
+       -22.9,
+       -23.3,
+       -0.1
+      ],
+      [
+       22.6,
+       23.2,
+       56.1
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -22.9,
+       -23.2,
+       -0.1
+      ],
+      [
+       22.6,
+       23.3,
+       56.1
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Vasija_Grande_LOD1.fbx",
+     "triangulos": 308,
+     "vertices": 176,
+     "slots": [
+      "ceramica"
+     ],
+     "caja_cm": [
+      [
+       -22.0,
+       -23.0,
+       -0.1
+      ],
+      [
+       22.6,
+       22.9,
+       56.1
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -22.0,
+       -22.9,
+       -0.1
+      ],
+      [
+       22.6,
+       23.0,
+       56.1
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Vasija_Grande_LOD2.fbx",
+     "triangulos": 168,
+     "vertices": 96,
+     "slots": [
+      "ceramica"
+     ],
+     "caja_cm": [
+      [
+       -22.9,
+       -20.2,
+       -0.1
+      ],
+      [
+       22.6,
+       20.1,
+       56.1
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -22.9,
+       -20.1,
+       -0.1
+      ],
+      [
+       22.6,
+       20.2,
+       56.1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Olla",
+   "obra": "ceramica",
+   "ficha": "Olla de cocina, 22 cm de alto, a mano, con hollín subiendo desde el fondo (R).",
+   "certeza": "consenso: cerámica a mano; forma y medidas, reconstrucción",
+   "pivote": "suelo",
+   "tareas": [],
+   "capa": null,
+   "lods": [
+    {
+     "archivo": "SM_Olla_LOD0.fbx",
+     "triangulos": 480,
+     "vertices": 280,
+     "slots": [
+      "ceramica"
+     ],
+     "caja_cm": [
+      [
+       -12.1,
+       -11.9,
+       -0.0
+      ],
+      [
+       11.9,
+       12.1,
+       22.1
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -12.1,
+       -12.1,
+       -0.0
+      ],
+      [
+       11.9,
+       11.9,
+       22.1
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Olla_LOD1.fbx",
+     "triangulos": 264,
+     "vertices": 154,
+     "slots": [
+      "ceramica"
+     ],
+     "caja_cm": [
+      [
+       -11.7,
+       -11.8,
+       -0.0
+      ],
+      [
+       11.9,
+       11.9,
+       22.1
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -11.7,
+       -11.9,
+       -0.0
+      ],
+      [
+       11.9,
+       11.8,
+       22.1
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Olla_LOD2.fbx",
+     "triangulos": 144,
+     "vertices": 84,
+     "slots": [
+      "ceramica"
+     ],
+     "caja_cm": [
+      [
+       -12.1,
+       -10.4,
+       -0.0
+      ],
+      [
+       11.9,
+       10.6,
+       22.1
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -12.1,
+       -10.6,
+       -0.0
+      ],
+      [
+       11.9,
+       10.4,
+       22.1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Cuenco",
+   "obra": "ceramica",
+   "ficha": "Cuenco de 15 cm, a mano y oscuro.",
+   "certeza": "consenso: cerámica a mano; forma, reconstrucción",
+   "pivote": "suelo",
+   "tareas": [],
+   "capa": null,
+   "lods": [
+    {
+     "archivo": "SM_Cuenco_LOD0.fbx",
+     "triangulos": 192,
+     "vertices": 128,
+     "slots": [
+      "ceramica"
+     ],
+     "caja_cm": [
+      [
+       -7.6,
+       -7.5,
+       -0.0
+      ],
+      [
+       7.5,
+       7.4,
+       7.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -7.6,
+       -7.4,
+       -0.0
+      ],
+      [
+       7.5,
+       7.5,
+       7.0
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Cuenco_LOD1.fbx",
+     "triangulos": 108,
+     "vertices": 72,
+     "slots": [
+      "ceramica"
+     ],
+     "caja_cm": [
+      [
+       -7.1,
+       -7.4,
+       -0.0
+      ],
+      [
+       7.5,
+       7.4,
+       7.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -7.1,
+       -7.4,
+       -0.0
+      ],
+      [
+       7.5,
+       7.4,
+       7.0
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Cuenco_LOD2.fbx",
+     "triangulos": 72,
+     "vertices": 48,
+     "slots": [
+      "ceramica"
+     ],
+     "caja_cm": [
+      [
+       -7.6,
+       -6.5,
+       -0.0
+      ],
+      [
+       7.5,
+       6.6,
+       7.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -7.6,
+       -6.6,
+       -0.0
+      ],
+      [
+       7.5,
+       6.5,
+       7.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Hoz",
+   "obra": "herramienta",
+   "ficha": "Hoz de hierro con mango de madera, unos 35 cm; pivote en el puño, el mango a lo largo de Z y la hoja hacia +X. B: el filo vivo.",
+   "certeza": "consenso: hoces de hierro en el Hierro II; forma y medidas, reconstrucción (35-50 cm)",
+   "pivote": "puño",
+   "tareas": [],
+   "capa": null,
+   "lods": [
+    {
+     "archivo": "SM_Hoz_LOD0.fbx",
+     "triangulos": 242,
+     "vertices": 128,
+     "slots": [
+      "madera",
+      "hierro"
+     ],
+     "caja_cm": [
+      [
+       -1.8,
+       -1.8,
+       -7.0
+      ],
+      [
+       27.1,
+       1.8,
+       22.5
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -1.8,
+       -1.8,
+       -7.0
+      ],
+      [
+       27.1,
+       1.8,
+       22.5
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Hoz_LOD1.fbx",
+     "triangulos": 122,
+     "vertices": 68,
+     "slots": [
+      "madera",
+      "hierro"
+     ],
+     "caja_cm": [
+      [
+       -1.8,
+       -1.8,
+       -7.0
+      ],
+      [
+       27.1,
+       1.8,
+       22.4
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -1.8,
+       -1.8,
+       -7.0
+      ],
+      [
+       27.1,
+       1.8,
+       22.4
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Hoz_LOD2.fbx",
+     "triangulos": 82,
+     "vertices": 48,
+     "slots": [
+      "madera",
+      "hierro"
+     ],
+     "caja_cm": [
+      [
+       -1.8,
+       -1.8,
+       -7.0
+      ],
+      [
+       27.1,
+       1.8,
+       22.4
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -1.8,
+       -1.8,
+       -7.0
+      ],
+      [
+       27.1,
+       1.8,
+       22.4
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Hacha",
+   "obra": "herramienta",
+   "ficha": "Hacha de hierro de ojo con mango de 62 cm; pivote en el puño, a 10 cm del extremo; el filo a +X.",
+   "certeza": "consenso: hachas de hierro en el Hierro II; el tipo (de ojo) y las medidas, reconstrucción (50-70 cm)",
+   "pivote": "puño",
+   "tareas": [],
+   "capa": null,
+   "lods": [
+    {
+     "archivo": "SM_Hacha_LOD0.fbx",
+     "triangulos": 96,
+     "vertices": 52,
+     "slots": [
+      "madera",
+      "hierro"
+     ],
+     "caja_cm": [
+      [
+       -3.5,
+       -1.9,
+       -10.0
+      ],
+      [
+       13.5,
+       1.9,
+       52.1
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -3.5,
+       -1.9,
+       -10.0
+      ],
+      [
+       13.5,
+       1.9,
+       52.1
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Hacha_LOD1.fbx",
+     "triangulos": 80,
+     "vertices": 44,
+     "slots": [
+      "madera",
+      "hierro"
+     ],
+     "caja_cm": [
+      [
+       -3.5,
+       -1.9,
+       -10.0
+      ],
+      [
+       13.5,
+       1.9,
+       52.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -3.5,
+       -1.9,
+       -10.0
+      ],
+      [
+       13.5,
+       1.9,
+       52.0
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Hacha_LOD2.fbx",
+     "triangulos": 64,
+     "vertices": 36,
+     "slots": [
+      "madera",
+      "hierro"
+     ],
+     "caja_cm": [
+      [
+       -3.5,
+       -1.9,
+       -10.0
+      ],
+      [
+       13.5,
+       1.9,
+       52.1
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -3.5,
+       -1.9,
+       -10.0
+      ],
+      [
+       13.5,
+       1.9,
+       52.1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Cesto_Espalda",
+   "obra": "cesto",
+   "ficha": "Cesto de espalda de mimbre o avellano, 55 cm y unos 45 L, ovalado, con dos correas de cuero en el lado de la espalda (−X).",
+   "certeza": "reconstrucción (no se conservan cestos; 25-60 L)",
+   "pivote": "suelo",
+   "tareas": [],
+   "capa": null,
+   "lods": [
+    {
+     "archivo": "SM_Cesto_Espalda_LOD0.fbx",
+     "triangulos": 6628,
+     "vertices": 3450,
+     "slots": [
+      "cesteria",
+      "cuero"
+     ],
+     "caja_cm": [
+      [
+       -26.5,
+       -18.4,
+       -0.0
+      ],
+      [
+       22.7,
+       18.4,
+       56.4
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -26.5,
+       -18.4,
+       -0.0
+      ],
+      [
+       22.7,
+       18.4,
+       56.4
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Cesto_Espalda_LOD1.fbx",
+     "triangulos": 3029,
+     "vertices": 1602,
+     "slots": [
+      "cesteria",
+      "cuero"
+     ],
+     "caja_cm": [
+      [
+       -26.7,
+       -18.4,
+       -0.0
+      ],
+      [
+       22.7,
+       18.4,
+       56.5
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -26.7,
+       -18.4,
+       -0.0
+      ],
+      [
+       22.7,
+       18.4,
+       56.5
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Cesto_Espalda_LOD2.fbx",
+     "triangulos": 296,
+     "vertices": 172,
+     "slots": [
+      "cesteria",
+      "cuero"
+     ],
+     "caja_cm": [
+      [
+       -26.7,
+       -18.4,
+       -0.0
+      ],
+      [
+       22.6,
+       18.4,
+       56.5
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -26.7,
+       -18.4,
+       -0.0
+      ],
+      [
+       22.6,
+       18.4,
+       56.5
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Cesto",
+   "obra": "cesto",
+   "ficha": "Cesto redondo y bajo, 44 cm de boca, para grano, bellota o lana.",
+   "certeza": "reconstrucción",
+   "pivote": "suelo",
+   "tareas": [],
+   "capa": null,
+   "lods": [
+    {
+     "archivo": "SM_Cesto_LOD0.fbx",
+     "triangulos": 672,
+     "vertices": 390,
+     "slots": [
+      "cesteria"
+     ],
+     "caja_cm": [
+      [
+       -23.2,
+       -23.2,
+       -0.0
+      ],
+      [
+       23.2,
+       23.2,
+       21.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -23.2,
+       -23.2,
+       -0.0
+      ],
+      [
+       23.2,
+       23.2,
+       21.0
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Cesto_LOD1.fbx",
+     "triangulos": 312,
+     "vertices": 186,
+     "slots": [
+      "cesteria"
+     ],
+     "caja_cm": [
+      [
+       -22.5,
+       -23.0,
+       -0.0
+      ],
+      [
+       23.2,
+       23.0,
+       21.2
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -22.5,
+       -23.0,
+       -0.0
+      ],
+      [
+       23.2,
+       23.0,
+       21.2
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Cesto_LOD2.fbx",
+     "triangulos": 192,
+     "vertices": 116,
+     "slots": [
+      "cesteria"
+     ],
+     "caja_cm": [
+      [
+       -23.2,
+       -23.2,
+       -0.0
+      ],
+      [
+       23.1,
+       23.2,
+       21.2
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -23.2,
+       -23.2,
+       -0.0
+      ],
+      [
+       23.1,
+       23.2,
+       21.2
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Cesto_Tapado",
+   "obra": "cesto",
+   "ficha": "Cesto tapado (semilla, sal, fusayolas), 38 cm.",
+   "certeza": "reconstrucción",
+   "pivote": "suelo",
+   "tareas": [],
+   "capa": null,
+   "lods": [
+    {
+     "archivo": "SM_Cesto_Tapado_LOD0.fbx",
+     "triangulos": 864,
+     "vertices": 534,
+     "slots": [
+      "cesteria"
+     ],
+     "caja_cm": [
+      [
+       -20.4,
+       -20.5,
+       -0.0
+      ],
+      [
+       20.5,
+       20.6,
+       29.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -20.4,
+       -20.6,
+       -0.0
+      ],
+      [
+       20.5,
+       20.5,
+       29.0
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Cesto_Tapado_LOD1.fbx",
+     "triangulos": 416,
+     "vertices": 264,
+     "slots": [
+      "cesteria"
+     ],
+     "caja_cm": [
+      [
+       -19.9,
+       -20.3,
+       -0.0
+      ],
+      [
+       20.5,
+       20.4,
+       29.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -19.9,
+       -20.4,
+       -0.0
+      ],
+      [
+       20.5,
+       20.3,
+       29.0
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Cesto_Tapado_LOD2.fbx",
+     "triangulos": 256,
+     "vertices": 164,
+     "slots": [
+      "cesteria"
+     ],
+     "caja_cm": [
+      [
+       -20.4,
+       -20.5,
+       -0.0
+      ],
+      [
+       20.5,
+       20.6,
+       29.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -20.4,
+       -20.6,
+       -0.0
+      ],
+      [
+       20.5,
+       20.5,
+       29.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Piel_Lecho",
+   "obra": "piel",
+   "ficha": "Piel de oveja con el vellón arriba, para el lecho o el banco, 1,1 × 0,75 m.",
+   "certeza": "consenso sobre el texto: lechos con pieles (Estrabón III 3, 7); la forma, reconstrucción",
+   "pivote": "suelo",
+   "tareas": [],
+   "capa": null,
+   "lods": [
+    {
+     "archivo": "SM_Piel_Lecho_LOD0.fbx",
+     "triangulos": 720,
+     "vertices": 362,
+     "slots": [
+      "cuero",
+      "piel"
+     ],
+     "caja_cm": [
+      [
+       -52.3,
+       -31.3,
+       0.0
+      ],
+      [
+       55.5,
+       35.5,
+       4.1
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -52.3,
+       -35.5,
+       0.0
+      ],
+      [
+       55.5,
+       31.3,
+       4.1
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Piel_Lecho_LOD1.fbx",
+     "triangulos": 240,
+     "vertices": 122,
+     "slots": [
+      "cuero",
+      "piel"
+     ],
+     "caja_cm": [
+      [
+       -51.4,
+       -31.3,
+       0.0
+      ],
+      [
+       55.5,
+       35.5,
+       4.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -51.4,
+       -35.5,
+       0.0
+      ],
+      [
+       55.5,
+       31.3,
+       4.0
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Piel_Lecho_LOD2.fbx",
+     "triangulos": 88,
+     "vertices": 46,
+     "slots": [
+      "cuero",
+      "piel"
+     ],
+     "caja_cm": [
+      [
+       -51.7,
+       -30.9,
+       0.0
+      ],
+      [
+       55.5,
+       34.5,
+       3.8
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -51.7,
+       -34.5,
+       0.0
+      ],
+      [
+       55.5,
+       30.9,
+       3.8
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Piel_Bastidor",
+   "obra": "piel",
+   "ficha": "Piel de vaca atada en un bastidor para secarla y rasparla (curtir), 1,9 × 1,6 m, de pie en el patio: dos postes clavados 35 cm en el suelo (la caja baja de cero) y dos travesaños; la carne (cuero) mira a +X.",
+   "certeza": "reconstrucción: el bastidor no tiene base arqueológica (analogía etnográfica)",
+   "pivote": "suelo",
+   "tareas": [],
+   "capa": null,
+   "lods": [
+    {
+     "archivo": "SM_Piel_Bastidor_LOD0.fbx",
+     "triangulos": 724,
+     "vertices": 462,
+     "slots": [
+      "corteza",
+      "cuero",
+      "piel"
+     ],
+     "caja_cm": [
+      [
+       -4.0,
+       -103.0,
+       -35.0
+      ],
+      [
+       4.0,
+       103.0,
+       170.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -4.0,
+       -103.0,
+       -35.0
+      ],
+      [
+       4.0,
+       103.0,
+       170.0
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Piel_Bastidor_LOD1.fbx",
+     "triangulos": 288,
+     "vertices": 234,
+     "slots": [
+      "corteza",
+      "cuero",
+      "piel"
+     ],
+     "caja_cm": [
+      [
+       -4.0,
+       -103.0,
+       -35.0
+      ],
+      [
+       4.0,
+       103.0,
+       170.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -4.0,
+       -103.0,
+       -35.0
+      ],
+      [
+       4.0,
+       103.0,
+       170.0
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Piel_Bastidor_LOD2.fbx",
+     "triangulos": 114,
+     "vertices": 78,
+     "slots": [
+      "corteza",
+      "cuero",
+      "piel"
+     ],
+     "caja_cm": [
+      [
+       -4.0,
+       -103.0,
+       -35.0
+      ],
+      [
+       4.0,
+       103.0,
+       170.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -4.0,
+       -103.0,
+       -35.0
+      ],
+      [
+       4.0,
+       103.0,
+       170.0
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}
