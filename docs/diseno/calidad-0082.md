@@ -281,6 +281,36 @@ Marcas: que asistan las mujeres de la casa o de la familia es **[RECONSTRUCCIÓN
 
 **Para Antía:** si el núcleo no registra la muerte de la criatura o de la madre el mismo día del parto, `parto_triste` no sale nunca y sobra. Si lo hace, ninguna línea dice la causa: el núcleo no la sabe (la causa contada de un niño, `causas_muerte.json`, es para el parte de otro día).
 
+### 13.6 El día del parto (Iria, 22-12, veto a A4 de la segunda QA)
+
+Que la asistan las mujeres de la casa y que la madre no trabaje es [RECONSTRUCCIÓN] por analogía etnográfica (cita concreta [SIN VERIFICAR]). El parto no se muestra, pero ese día no suena a un día cualquiera.
+
+**Regla del día**
+- **Cuerpo.** Ese día, «cómo estás» y la noche nunca dicen «descansada»: el día del parto dice «agotada» y los 3 días siguientes, «dolorida». «Has comido al salir» no sale durante los 10 días de parida, porque no sale de casa.
+- **Comida.** Come en casa: «Te traen de comer.»
+- **Quién está.** {quien} está en la lista en todas las franjas, desde los dolores hasta la noche. El padre no puede estar en casa y a la vez «(Pastorear)»: o está fuera y no sale en la lista, o vuelve a casa por la tarde o en la velada y sale sin actividad.
+- **La noche** nombra el parto, no «descansar ×3».
+
+**Frases**
+- `parto_propio_estado` («cómo estás» y la noche; la 1 el día del parto, la 2 del día 1 al 3):
+  1. «Agotada, tras el parto.»
+  2. «Dolorida; aún te cuesta levantarte.»
+- `parto_comida`:
+  1. «Te traen de comer.»
+- `parto_noche` (sustituye a «Hoy has hecho»):
+  1. «Hoy has dado a luz a {nombre}.»
+  2. «{quien} se queda contigo esta noche.» (si no se va)
+- `parto_padre` (la primera línea del padre ese día; orden fijo, la 1 o la 2):
+  1. «{padre} vuelve y {lo|la} mira un buen rato, sin decir nada.»
+  2. «{padre} vuelve a casa y pregunta por ti antes que por {nombre}.»
+- Con `parto_casa` (pare otra de la casa): lo mismo en tercera persona, «Hoy {madre} ha dado a luz a {nombre}.»
+
+**Lo que calla**
+- El día del parto y los 3 siguientes, la gente de su casa no dice charlas de compañía triviales: la canción, el tiempo, los chismes de oficio, los chistes ni la velada «sin novedad». Solo caben los cuidados, la criatura, las gracias y las visitas de P1207.
+- Del día 4 al 10 de parida, ninguna charla le pide trabajo ni ayuda (las de `ayuda_actividades`).
+- Si muere la criatura o la madre (`parto_triste`), nada trivial durante 7 días, como con `child_death_kin`.
+- Los días (3, 7, 10) son de equilibrio (Roi); Iria solo veta que salga lo trivial.
+
 ### 13.4 Las palabras de los oficios (P1312)
 
 Una escala que vale para cualquier habilidad, sin «oficio» ni «maestro». En femenino o masculino según la persona; fuera de `--pruebas`, sin cifras.
