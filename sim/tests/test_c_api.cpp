@@ -1,5 +1,6 @@
 #include <doctest.h>
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <string>
@@ -247,6 +248,20 @@ TEST_CASE("C API reads the works, the houses and where they sleep as the core ha
             std::string label(galsim_world_work_label(world, out.type, nullptr, 0), '\0');
             REQUIRE(galsim_world_work_label(world, out.type, label.data(), label.size() + 1) == label.size());
             CHECK(label == construction.data().works[w.type].id);
+            // Each task as 0..1000 of its own work, in the order of the work type's task list (U1).
+            std::array<uint16_t, 32> tasks{};
+            const uint32_t n = galsim_world_work_tasks(world, w.id, tasks.data(), static_cast<uint32_t>(tasks.size()));
+            REQUIRE(n == w.tasks.size());
+            for (uint32_t p = 0; p < n; ++p) {
+                const galsim::ConstructionSystem::TaskState& t = w.tasks[p];
+                const std::int64_t expected =
+                    t.required <= galsim::Fixed::zero() ? 1000 : (t.done / t.required * galsim::Fixed::from_int(1000)).floor_int();
+                CHECK(tasks[p] == expected);
+                const std::string& task_id = construction.data().tasks[construction.data().works[w.type].tasks[p]].id;
+                std::string task(galsim_world_work_task_label(world, out.type, p, nullptr, 0), '\0');
+                REQUIRE(galsim_world_work_task_label(world, out.type, p, task.data(), task.size() + 1) == task.size());
+                CHECK(task == task_id);
+            }
         }
         CHECK(galsim_world_work(world, static_cast<uint32_t>(construction.works().size() + 1), nullptr) == 0);
         for (uint32_t id = 1; id <= galsim_world_person_count(world); ++id) {

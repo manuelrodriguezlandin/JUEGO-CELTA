@@ -5,6 +5,13 @@
 #include "EngineUtils.h"
 
 #include "GalSimTestActor.h"
+#include "LethesCameraPawn.h"
+#include "LethesScene.h"
+
+ALethesGameMode::ALethesGameMode()
+{
+	DefaultPawnClass = ALethesCameraPawn::StaticClass();
+}
 
 void ALethesGameMode::StartPlay()
 {
@@ -17,6 +24,13 @@ void ALethesGameMode::StartPlay()
 			FActorSpawnParameters Parameters;
 			Parameters.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 			World->SpawnActor<AGalSimTestActor>(AGalSimTestActor::StaticClass(), FTransform::Identity, Parameters);
+		}
+		TActorIterator<ALethesScene> Scene(World);
+		if (!Scene)
+		{
+			FActorSpawnParameters Parameters;
+			Parameters.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+			World->SpawnActor<ALethesScene>(ALethesScene::StaticClass(), FTransform::Identity, Parameters);
 		}
 	}
 	Super::StartPlay();

@@ -8,6 +8,7 @@
 #include "Misc/Parse.h"
 #include "Misc/Paths.h"
 
+#include "GalSimClock.h"
 #include "GalSimWorker.h"
 
 THIRD_PARTY_INCLUDES_START
@@ -18,6 +19,11 @@ void UGalSimSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {
 	Super::Initialize(Collection);
 	DataDirectory = ResolveDataDirectory();
+	if (SecondsPerDayBySpeed.Num() < 3)
+	{
+		SecondsPerDayBySpeed = {120.0f, 15.0f, 3.0f}; // P191, P1318
+		SecondsPerDay = SecondsPerDayBySpeed[0];
+	}
 	bInitialized = true;
 }
 
@@ -105,7 +111,54 @@ bool UGalSimSubsystem::Start(int32 Seed, bool bLife)
 		return false;
 	}
 	Accumulator = 0.0;
+	StopsSeen = 0;
+	if (SpeedMode == EGalSimSpeed::UntilWarning)
+	{
+		Worker->RunUntilWarning(UntilWarningMaxDays);
+	}
 	return true;
+}
+
+void UGalSimSubsystem::SetSpeedMode(EGalSimSpeed Mode)
+{
+	if (bLifeMode)
+	{
+		return; // Una vida: her commands move the time (block 5)
+	}
+	if (SpeedMode == EGalSimSpeed::UntilWarning && Mode != EGalSimSpeed::UntilWarning && Worker != nullptr)
+	{
+		Worker->CancelUntilWarning();
+	}
+	if (Mode != EGalSimSpeed::Paused)
+	{
+		SpeedBeforePause = Mode;
+	}
+	const EGalSimSpeed Before = SpeedMode;
+	SpeedMode = Mode;
+	bPaused = Mode == EGalSimSpeed::Paused;
+	const int32 Index = static_cast<int32>(Mode) - static_cast<int32>(EGalSimSpeed::Normal);
+	if (Index >= 0 && Index < 3 && SecondsPerDayBySpeed.IsValidIndex(Index) && SecondsPerDayBySpeed[Index] > 0.0f)
+	{
+		// The clock counts SecondsPerDay / Speed real seconds a day: the x1 day stays the base.
+		SecondsPerDay = SecondsPerDayBySpeed.IsValidIndex(0) && SecondsPerDayBySpeed[0] > 0.0f ? SecondsPerDayBySpeed[0] : SecondsPerDay;
+		Speed = SecondsPerDay / SecondsPerDayBySpeed[Index];
+	}
+	if (Mode == EGalSimSpeed::UntilWarning && Before != EGalSimSpeed::UntilWarning)
+	{
+		Accumulator = 0.0;
+		if (Worker != nullptr)
+		{
+			StopsSeen = Worker->GetUntilWarningStops();
+			Worker->RunUntilWarning(UntilWarningMaxDays);
+		}
+	}
+	UE_LOG(LogGalSim, Log, TEXT("galsim: velocidad %d (%.1f s por dia)"), static_cast<int32>(Mode),
+		Mode == EGalSimSpeed::UntilWarning ? UntilWarningSecondsPerDay : (Speed > 0.0f ? SecondsPerDay / Speed : 0.0f));
+}
+
+void UGalSimSubsystem::TogglePause()
+{
+	SetSpeedMode(SpeedMode == EGalSimSpeed::Paused ? SpeedBeforePause : EGalSimSpeed::Paused);
 }
 
 void UGalSimSubsystem::StopSimulation()
@@ -154,6 +207,24 @@ void UGalSimSubsystem::Tick(float DeltaTime)
 			OnDayAdvanced.Broadcast(Snapshot->Date.DaysElapsed);
 		}
 	}
+	// "Until the next warning": the worker steps the days by itself; here only the sun turns, until it stops.
+	if (SpeedMode == EGalSimSpeed::UntilWarning)
+	{
+		if (Worker->GetUntilWarningStops() != StopsSeen)
+		{
+			StopsSeen = Worker->GetUntilWarningStops();
+			StopReason = Worker->GetStopReason();
+			SpeedMode = EGalSimSpeed::Paused;
+			bPaused = true;
+			Accumulator = 0.0;
+			UE_LOG(LogGalSim, Log, TEXT("galsim: hasta el proximo aviso, parada el dia %d: %s"),
+				Snapshot.IsValid() ? Snapshot->Date.DaysElapsed : -1, *StopReason);
+			OnStoppedAtWarning.Broadcast(Snapshot.IsValid() ? Snapshot->Date.DaysElapsed : -1);
+			return;
+		}
+		Accumulator += static_cast<double>(DeltaTime);
+		return;
+	}
 	// Block 5: in Una vida the player's commands move the time, not the clock.
 	if (!Snapshot.IsValid() || bLifeMode || bPaused || Speed <= 0.0f || SecondsPerDay <= 0.0f)
 	{
@@ -183,6 +254,10 @@ FGalSimDate UGalSimSubsystem::GetDate() const
 
 float UGalSimSubsystem::GetDayFraction() const
 {
+	if (SpeedMode == EGalSimSpeed::UntilWarning && UntilWarningSecondsPerDay > 0.0f)
+	{
+		return static_cast<float>(FMath::Frac(Accumulator / UntilWarningSecondsPerDay)); // only the sun moves
+	}
 	if (!Snapshot.IsValid() || SecondsPerDay <= 0.0f || DaysPending() > 0)
 	{
 		return 0.0f;
@@ -196,7 +271,12 @@ int32 UGalSimSubsystem::GetCurrentSlot() const
 	{
 		return 0;
 	}
-	// The same rule as the C test (galsim_fe_slot_at).
+	// The light part of the day by the same rule as the C test (galsim_fe_slot_at); the night keeps the evening.
+	const int Permille = GalSimClock::LightPermille(GetDayFraction(), GetNightShare());
+	if (Permille < 0)
+	{
+		return 2;
+	}
 	galsim_fe_person Lengths;
 	FMemory::Memzero(&Lengths, sizeof(Lengths));
 	for (int32 Slot = 0; Slot < 3; ++Slot)
@@ -207,8 +287,45 @@ int32 UGalSimSubsystem::GetCurrentSlot() const
 			Lengths.has_agenda = 1;
 		}
 	}
-	const uint32 Permille = static_cast<uint32>(FMath::Clamp(GetDayFraction() * 1000.0f, 0.0f, 999.0f));
-	return static_cast<int32>(galsim_fe_slot_at(&Lengths, Permille));
+	return static_cast<int32>(galsim_fe_slot_at(&Lengths, static_cast<uint32>(Permille)));
+}
+
+float UGalSimSubsystem::GetNightShare() const
+{
+	const float Normal = SecondsPerDayBySpeed.IsValidIndex(0) && SecondsPerDayBySpeed[0] > 0.0f ? SecondsPerDayBySpeed[0] : SecondsPerDay;
+	return static_cast<float>(GalSimClock::NightShare(NightSecondsAtNormal, Normal));
+}
+
+bool UGalSimSubsystem::IsNight() const
+{
+	return Snapshot.IsValid() && SpeedMode != EGalSimSpeed::UntilWarning &&
+		GalSimClock::LightPermille(GetDayFraction(), GetNightShare()) < 0;
+}
+
+bool UGalSimSubsystem::GetPhaseWindow(int32& OutPhase, double& OutSecondsIn, double& OutSecondsLeft) const
+{
+	OutPhase = 0;
+	OutSecondsIn = 0.0;
+	OutSecondsLeft = 0.0;
+	if (!Snapshot.IsValid() || bLifeMode || bPaused || SpeedMode == EGalSimSpeed::UntilWarning || Speed <= 0.0f ||
+		SecondsPerDay <= 0.0f)
+	{
+		return false;
+	}
+	OutPhase = IsNight() ? GalSimClock::Night : GetCurrentSlot();
+	int Minutes[3];
+	for (int32 Slot = 0; Slot < 3; ++Slot)
+	{
+		Minutes[Slot] = Snapshot->SlotMinutes[Slot];
+	}
+	double Start = 0.0;
+	double End = 1.0;
+	GalSimClock::PhaseWindow(Minutes, GetNightShare(), OutPhase, Start, End);
+	const double Fraction = GetDayFraction();
+	const double RealDay = static_cast<double>(SecondsPerDay) / static_cast<double>(Speed);
+	OutSecondsIn = FMath::Max(Fraction - Start, 0.0) * RealDay;
+	OutSecondsLeft = FMath::Max(End - Fraction, 0.0) * RealDay;
+	return true;
 }
 
 FGalSimWeather UGalSimSubsystem::GetWeather(bool bTomorrow) const

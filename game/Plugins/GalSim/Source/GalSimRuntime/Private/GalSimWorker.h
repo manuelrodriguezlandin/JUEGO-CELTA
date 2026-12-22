@@ -38,6 +38,13 @@ public:
 	void RequestDays(int32 Days);
 	// Game thread: a command of galsim_texto for the worker (block 4); answered in the next snapshot.
 	void QueueCommand(const FString& Command);
+	// Game thread: step day after day, as fast as the core goes, until a day brings a warning of the text, the
+	// eve of an assembly or a theft to answer, or MaxDays pass (U2 criterion 7). Days asked for before are
+	// dropped, so the stop day is the last one stepped. GetUntilWarningStops grows by one at each stop.
+	void RunUntilWarning(int32 MaxDays);
+	void CancelUntilWarning();
+	int32 GetUntilWarningStops() const { return UntilWarningStops.load(); }
+	FString GetStopReason() const;
 	int64 GetDaysRequested() const { return DaysRequested.load(); }
 	int64 GetDaysCompleted() const { return DaysCompleted.load(); }
 
@@ -52,9 +59,12 @@ public:
 
 private:
 	void Publish(double StepMilliseconds);
+	void StepUntilWarning();
 	static void CopyWeather(const galsim_weather& In, FGalSimWeather& Out);
 	FName AgendaLabel(TMap<uint32, FName>& Cache, uint32 What, uint32 Code) const;
 	FName WorkLabel(uint32 Type);
+	const TArray<FName>& TaskLabelsOf(uint32 Type, uint32 Count);
+	static constexpr uint32 MaxWorkTasks = 32;
 	const FString& PersonName(uint32 Id);
 	void ReadLabels();
 	void ReadSitePoints();
@@ -83,18 +93,23 @@ private:
 	std::atomic<int64> DaysCompleted{0};
 	std::atomic<bool> bStopRequested{false};
 	std::atomic<bool> bFailed{false};
+	std::atomic<int32> UntilWarningLeft{0};  // days left to step "until the next warning" (0: off)
+	std::atomic<int32> UntilWarningStops{0};
+	std::atomic<bool> bUntilWarningStarted{false};
 
-	mutable FCriticalSection Mutex; // guards Latest, ErrorMessage and Commands
+	mutable FCriticalSection Mutex; // guards Latest, ErrorMessage, StopReason and Commands
 	TArray<FString> Commands;       // waiting for the worker
 	TArray<FGalSimAnswer> Answers;  // worker thread only: answered since the last snapshot
 	TArray<FGalSimProposal> Catalogue; // worker thread only: read once
 	FGalSimSnapshotPtr Latest;
 	FString ErrorMessage;
+	FString StopReason; // guarded by Mutex
 
 	// Worker thread only.
 	TMap<uint32, FName> ActivityLabels;
 	TMap<uint32, FName> PlaceLabels;
 	TMap<uint32, FName> WorkLabels;
+	TMap<uint32, TArray<FName>> TaskLabelCache; // by work type: the identifiers of its tasks
 	TMap<uint32, FString> Names;
 	TArray<FName> SiteNames;  // by site code, read once after the founding
 	TArray<FName> SkillNames; // by skill code

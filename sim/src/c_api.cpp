@@ -516,6 +516,27 @@ size_t galsim_world_work_label(const galsim_world* world, uint32_t type, char* o
     return type < works.size() ? copy_text(works[type].id, out, capacity) : 0;
 }
 
+uint32_t galsim_world_work_tasks(const galsim_world* world, uint32_t id, uint16_t* out, uint32_t capacity) {
+    if (world == nullptr || world->construction == nullptr) return 0;
+    const galsim::ConstructionSystem::Work* w = world->construction->find(id);
+    if (w == nullptr) return 0;
+    const auto n = static_cast<uint32_t>(w->tasks.size());
+    for (uint32_t p = 0; out != nullptr && p < n && p < capacity; ++p) {
+        const galsim::ConstructionSystem::TaskState& t = w->tasks[p];
+        out[p] = static_cast<uint16_t>(t.required <= galsim::Fixed::zero() ? 1000U : permille(t.done / t.required));
+    }
+    return n;
+}
+
+size_t galsim_world_work_task_label(const galsim_world* world, uint32_t type, uint32_t position, char* out,
+                                    size_t capacity) {
+    if (world == nullptr || world->construction == nullptr) return 0;
+    const galsim::ConstructionData& data = world->construction->data();
+    if (type >= data.works.size() || position >= data.works[type].tasks.size()) return 0;
+    const std::uint8_t task = data.works[type].tasks[position];
+    return task < data.tasks.size() ? copy_text(data.tasks[task].id, out, capacity) : 0;
+}
+
 uint32_t galsim_world_person_housing(const galsim_world* world, uint32_t person, uint32_t* work) {
     if (work != nullptr) *work = 0;
     if (world == nullptr || world->construction == nullptr) return GALSIM_HOUSING_NONE;

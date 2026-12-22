@@ -24,6 +24,25 @@
   0.35,
   0.12
  ],
+ "presupuesto_triangulos": {
+  "Cubierta": {
+   "LOD0": 8000,
+   "LOD1": 2000,
+   "LOD2": 400
+  },
+  "Barro": {
+   "LOD0": 5500,
+   "LOD1": 1500,
+   "LOD2": 400
+  },
+  "Postes": {
+   "LOD0": 2600,
+   "LOD1": 1200,
+   "LOD2": 400
+  },
+  "por_que": "Segunda pasada de las cubiertas (22-12, 0082): la cubierta con hiladas, alero grueso y remate pasa de unos 2 800 a unos 7 500 triángulos en LOD0 (de 780 a unos 1 700 en LOD1); el barro, de 2 100 a unos 4 300. Con 6-8 cabañas son unos 90 000 triángulos de cerca: poco para el plano A. Antía fija el tope por escena en Unreal."
+ },
+ "variantes": "Las piezas con «variante_de» son la misma capa con otra semilla (alero, comba, hiladas, manchas, postes que asoman): el juego elige una por cabaña con el id de la obra (LethesHut.cpp).",
  "orden_de_obra": "Lo da el núcleo: el barro (mantear) va tras la cubierta (atar_cubierta) y el entramado (tejer_paredes); cada capa se enseña cuando su tarea está hecha.",
  "piezas": [
   {
@@ -37,8 +56,8 @@
    "lods": [
     {
      "archivo": "SM_Vivienda_D4_Postes_LOD0.fbx",
-     "triangulos": 1988,
-     "vertices": 1077,
+     "triangulos": 2016,
+     "vertices": 1093,
      "slots": [
       "madera",
       "varas"
@@ -70,41 +89,41 @@
     },
     {
      "archivo": "SM_Vivienda_D4_Postes_LOD1.fbx",
-     "triangulos": 852,
-     "vertices": 494,
+     "triangulos": 920,
+     "vertices": 538,
      "slots": [
       "madera",
       "varas"
      ],
      "caja_cm": [
       [
-       -260.8,
-       -260.8,
+       -261.8,
+       -261.8,
        -40.0
       ],
       [
-       260.8,
-       260.8,
+       261.8,
+       261.8,
        413.8
       ]
      ],
      "caja_unreal_cm": [
       [
-       -260.8,
-       -260.8,
+       -261.8,
+       -261.8,
        -40.0
       ],
       [
-       260.8,
-       260.8,
+       261.8,
+       261.8,
        413.8
       ]
      ]
     },
     {
      "archivo": "SM_Vivienda_D4_Postes_LOD2.fbx",
-     "triangulos": 308,
-     "vertices": 204,
+     "triangulos": 320,
+     "vertices": 212,
      "slots": [
       "madera"
      ],
@@ -245,7 +264,7 @@
   {
    "nombre": "SM_Vivienda_D4_Barro",
    "obra": "cabana_perecedera",
-   "ficha": "Vivienda: cabaña de postes y barro, 4.0 m de diámetro interior (construccion.json, cabana_perecedera). Barro manteado sobre el entramado (0,18 m de pared); UV_Avance.u da lo manteado.",
+   "ficha": "Vivienda: cabaña de postes y barro, 4.0 m de diámetro interior (construccion.json, cabana_perecedera). Barro manteado sobre el entramado (0,18 m de pared, más grueso al pie), desigual a mano, con uno a tres postes que asoman donde el barro no cubre, el zócalo oscuro de la lluvia (Canales G, 24-44 cm) y el barro sobre el dintel de la puerta; UV_Avance.u da lo manteado.",
    "tareas": [
     "mantear"
    ],
@@ -253,96 +272,96 @@
    "lods": [
     {
      "archivo": "SM_Vivienda_D4_Barro_LOD0.fbx",
-     "triangulos": 2132,
-     "vertices": 1382,
+     "triangulos": 5044,
+     "vertices": 2982,
      "slots": [
       "barro"
      ],
      "caja_cm": [
       [
-       -221.4,
-       -217.8,
+       -225.3,
+       -226.9,
        -22.0
       ],
       [
-       217.4,
        221.2,
+       226.3,
        175.0
       ]
      ],
      "caja_unreal_cm": [
       [
-       -221.4,
-       -221.2,
+       -225.3,
+       -226.3,
        -22.0
       ],
       [
-       217.4,
-       217.8,
+       221.2,
+       226.9,
        175.0
       ]
      ]
     },
     {
      "archivo": "SM_Vivienda_D4_Barro_LOD1.fbx",
-     "triangulos": 684,
-     "vertices": 506,
+     "triangulos": 984,
+     "vertices": 690,
      "slots": [
       "barro"
      ],
      "caja_cm": [
       [
-       -221.1,
-       -217.2,
+       -223.6,
+       -225.5,
        -22.0
       ],
       [
-       217.4,
-       220.7,
+       220.3,
+       225.3,
        175.0
       ]
      ],
      "caja_unreal_cm": [
       [
-       -221.1,
-       -220.7,
+       -223.6,
+       -225.3,
        -22.0
       ],
       [
-       217.4,
-       217.2,
+       220.3,
+       225.5,
        175.0
       ]
      ]
     },
     {
      "archivo": "SM_Vivienda_D4_Barro_LOD2.fbx",
-     "triangulos": 148,
-     "vertices": 158,
+     "triangulos": 272,
+     "vertices": 242,
      "slots": [
       "barro"
      ],
      "caja_cm": [
       [
-       -219.9,
-       -216.1,
+       -223.6,
+       -224.0,
        -22.0
       ],
       [
-       216.2,
-       219.0,
+       220.3,
+       223.7,
        175.0
       ]
      ],
      "caja_unreal_cm": [
       [
-       -219.9,
-       -219.0,
+       -223.6,
+       -223.7,
        -22.0
       ],
       [
-       216.2,
-       216.1,
+       220.3,
+       224.0,
        175.0
       ]
      ]
@@ -352,7 +371,7 @@
   {
    "nombre": "SM_Vivienda_D4_Cubierta",
    "obra": "cabana_perecedera",
-   "ficha": "Vivienda: cabaña de postes y barro, 4.0 m de diámetro interior (construccion.json, cabana_perecedera). Cono de brezo atado (47°, alero a 1,2 m), con el remate atado arriba.",
+   "ficha": "Vivienda: cabaña de postes y barro, 4.0 m de diámetro interior (construccion.json, cabana_perecedera). Cubierta de brezo atado en hiladas sobre 16 cabrios (47°): alero de 30-35 cm de grueso, desflecado, labio de cada hilada, comba entre los cabrios y remate atado con dos vencejos y un penacho («nido»). Reconstrucción (biblia 4.1; arquitectura-y-yacimientos.md 5).",
    "tareas": [
     "atar_cubierta"
    ],
@@ -360,99 +379,99 @@
    "lods": [
     {
      "archivo": "SM_Vivienda_D4_Cubierta_LOD0.fbx",
-     "triangulos": 2844,
-     "vertices": 1685,
+     "triangulos": 7616,
+     "vertices": 4545,
      "slots": [
       "varas",
       "cubierta"
      ],
      "caja_cm": [
       [
-       -290.1,
-       -289.1,
-       130.6
+       -296.8,
+       -297.9,
+       120.8
       ],
       [
-       292.1,
-       292.5,
-       441.1
+       296.8,
+       299.4,
+       483.6
       ]
      ],
      "caja_unreal_cm": [
       [
-       -290.1,
-       -292.5,
-       130.6
+       -296.8,
+       -299.4,
+       120.8
       ],
       [
-       292.1,
-       289.1,
-       441.1
+       296.8,
+       297.9,
+       483.6
       ]
      ]
     },
     {
      "archivo": "SM_Vivienda_D4_Cubierta_LOD1.fbx",
-     "triangulos": 780,
-     "vertices": 525,
+     "triangulos": 1656,
+     "vertices": 899,
      "slots": [
       "varas",
       "cubierta"
      ],
      "caja_cm": [
       [
-       -289.1,
-       -291.1,
-       131.8
+       -294.3,
+       -298.0,
+       122.1
       ],
       [
-       284.3,
-       288.2,
-       441.1
+       296.1,
+       297.8,
+       482.3
       ]
      ],
      "caja_unreal_cm": [
       [
-       -289.1,
-       -288.2,
-       131.8
+       -294.3,
+       -297.8,
+       122.1
       ],
       [
-       284.3,
-       291.1,
-       441.1
+       296.1,
+       298.0,
+       482.3
       ]
      ]
     },
     {
      "archivo": "SM_Vivienda_D4_Cubierta_LOD2.fbx",
-     "triangulos": 176,
-     "vertices": 153,
+     "triangulos": 230,
+     "vertices": 151,
      "slots": [
       "cubierta"
      ],
      "caja_cm": [
       [
-       -290.4,
-       -290.4,
-       137.4
+       -296.6,
+       -296.6,
+       127.8
       ],
       [
-       290.4,
-       290.4,
-       433.0
+       296.6,
+       296.6,
+       450.0
       ]
      ],
      "caja_unreal_cm": [
       [
-       -290.4,
-       -290.4,
-       137.4
+       -296.6,
+       -296.6,
+       127.8
       ],
       [
-       290.4,
-       290.4,
-       433.0
+       296.6,
+       296.6,
+       450.0
       ]
      ]
     }
@@ -678,6 +697,442 @@
    ]
   },
   {
+   "nombre": "SM_Vivienda_D4_Barro_V1",
+   "obra": "cabana_perecedera",
+   "ficha": "Vivienda: cabaña de postes y barro, 4.0 m de diámetro interior (construccion.json, cabana_perecedera). Barro manteado sobre el entramado (0,18 m de pared, más grueso al pie), desigual a mano, con uno a tres postes que asoman donde el barro no cubre, el zócalo oscuro de la lluvia (Canales G, 24-44 cm) y el barro sobre el dintel de la puerta; UV_Avance.u da lo manteado. Variante 1 (otra semilla).",
+   "tareas": [
+    "mantear"
+   ],
+   "capa": "barro",
+   "lods": [
+    {
+     "archivo": "SM_Vivienda_D4_Barro_V1_LOD0.fbx",
+     "triangulos": 5044,
+     "vertices": 2982,
+     "slots": [
+      "barro"
+     ],
+     "caja_cm": [
+      [
+       -227.0,
+       -224.8,
+       -22.0
+      ],
+      [
+       222.3,
+       223.5,
+       175.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -227.0,
+       -223.5,
+       -22.0
+      ],
+      [
+       222.3,
+       224.8,
+       175.0
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Vivienda_D4_Barro_V1_LOD1.fbx",
+     "triangulos": 984,
+     "vertices": 690,
+     "slots": [
+      "barro"
+     ],
+     "caja_cm": [
+      [
+       -225.6,
+       -224.1,
+       -22.0
+      ],
+      [
+       221.8,
+       222.0,
+       175.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -225.6,
+       -222.0,
+       -22.0
+      ],
+      [
+       221.8,
+       224.1,
+       175.0
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Vivienda_D4_Barro_V1_LOD2.fbx",
+     "triangulos": 272,
+     "vertices": 242,
+     "slots": [
+      "barro"
+     ],
+     "caja_cm": [
+      [
+       -225.6,
+       -222.8,
+       -22.0
+      ],
+      [
+       221.8,
+       220.9,
+       175.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -225.6,
+       -220.9,
+       -22.0
+      ],
+      [
+       221.8,
+       222.8,
+       175.0
+      ]
+     ]
+    }
+   ],
+   "variante_de": "SM_Vivienda_D4_Barro"
+  },
+  {
+   "nombre": "SM_Vivienda_D4_Cubierta_V1",
+   "obra": "cabana_perecedera",
+   "ficha": "Vivienda: cabaña de postes y barro, 4.0 m de diámetro interior (construccion.json, cabana_perecedera). Cubierta de brezo atado en hiladas sobre 16 cabrios (47°): alero de 30-35 cm de grueso, desflecado, labio de cada hilada, comba entre los cabrios y remate atado con dos vencejos y un penacho («nido»). Reconstrucción (biblia 4.1; arquitectura-y-yacimientos.md 5). Variante 1 (otra semilla).",
+   "tareas": [
+    "atar_cubierta"
+   ],
+   "capa": "cubierta",
+   "lods": [
+    {
+     "archivo": "SM_Vivienda_D4_Cubierta_V1_LOD0.fbx",
+     "triangulos": 7580,
+     "vertices": 4518,
+     "slots": [
+      "varas",
+      "cubierta"
+     ],
+     "caja_cm": [
+      [
+       -298.1,
+       -299.0,
+       120.4
+      ],
+      [
+       296.2,
+       297.0,
+       479.5
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -298.1,
+       -297.0,
+       120.4
+      ],
+      [
+       296.2,
+       299.0,
+       479.5
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Vivienda_D4_Cubierta_V1_LOD1.fbx",
+     "triangulos": 1656,
+     "vertices": 899,
+     "slots": [
+      "varas",
+      "cubierta"
+     ],
+     "caja_cm": [
+      [
+       -295.2,
+       -295.9,
+       122.3
+      ],
+      [
+       296.5,
+       298.0,
+       484.7
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -295.2,
+       -298.0,
+       122.3
+      ],
+      [
+       296.5,
+       295.9,
+       484.7
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Vivienda_D4_Cubierta_V1_LOD2.fbx",
+     "triangulos": 230,
+     "vertices": 151,
+     "slots": [
+      "cubierta"
+     ],
+     "caja_cm": [
+      [
+       -296.6,
+       -296.6,
+       128.9
+      ],
+      [
+       296.6,
+       296.6,
+       450.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -296.6,
+       -296.6,
+       128.9
+      ],
+      [
+       296.6,
+       296.6,
+       450.0
+      ]
+     ]
+    }
+   ],
+   "variante_de": "SM_Vivienda_D4_Cubierta"
+  },
+  {
+   "nombre": "SM_Vivienda_D4_Barro_V2",
+   "obra": "cabana_perecedera",
+   "ficha": "Vivienda: cabaña de postes y barro, 4.0 m de diámetro interior (construccion.json, cabana_perecedera). Barro manteado sobre el entramado (0,18 m de pared, más grueso al pie), desigual a mano, con uno a tres postes que asoman donde el barro no cubre, el zócalo oscuro de la lluvia (Canales G, 24-44 cm) y el barro sobre el dintel de la puerta; UV_Avance.u da lo manteado. Variante 2 (otra semilla).",
+   "tareas": [
+    "mantear"
+   ],
+   "capa": "barro",
+   "lods": [
+    {
+     "archivo": "SM_Vivienda_D4_Barro_V2_LOD0.fbx",
+     "triangulos": 5044,
+     "vertices": 2982,
+     "slots": [
+      "barro"
+     ],
+     "caja_cm": [
+      [
+       -225.1,
+       -226.5,
+       -22.0
+      ],
+      [
+       222.4,
+       225.1,
+       175.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -225.1,
+       -225.1,
+       -22.0
+      ],
+      [
+       222.4,
+       226.5,
+       175.0
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Vivienda_D4_Barro_V2_LOD1.fbx",
+     "triangulos": 984,
+     "vertices": 690,
+     "slots": [
+      "barro"
+     ],
+     "caja_cm": [
+      [
+       -223.5,
+       -224.9,
+       -22.0
+      ],
+      [
+       221.1,
+       224.4,
+       175.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -223.5,
+       -224.4,
+       -22.0
+      ],
+      [
+       221.1,
+       224.9,
+       175.0
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Vivienda_D4_Barro_V2_LOD2.fbx",
+     "triangulos": 272,
+     "vertices": 242,
+     "slots": [
+      "barro"
+     ],
+     "caja_cm": [
+      [
+       -223.5,
+       -224.1,
+       -22.0
+      ],
+      [
+       221.1,
+       223.2,
+       175.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -223.5,
+       -223.2,
+       -22.0
+      ],
+      [
+       221.1,
+       224.1,
+       175.0
+      ]
+     ]
+    }
+   ],
+   "variante_de": "SM_Vivienda_D4_Barro"
+  },
+  {
+   "nombre": "SM_Vivienda_D4_Cubierta_V2",
+   "obra": "cabana_perecedera",
+   "ficha": "Vivienda: cabaña de postes y barro, 4.0 m de diámetro interior (construccion.json, cabana_perecedera). Cubierta de brezo atado en hiladas sobre 16 cabrios (47°): alero de 30-35 cm de grueso, desflecado, labio de cada hilada, comba entre los cabrios y remate atado con dos vencejos y un penacho («nido»). Reconstrucción (biblia 4.1; arquitectura-y-yacimientos.md 5). Variante 2 (otra semilla).",
+   "tareas": [
+    "atar_cubierta"
+   ],
+   "capa": "cubierta",
+   "lods": [
+    {
+     "archivo": "SM_Vivienda_D4_Cubierta_V2_LOD0.fbx",
+     "triangulos": 7604,
+     "vertices": 4536,
+     "slots": [
+      "varas",
+      "cubierta"
+     ],
+     "caja_cm": [
+      [
+       -296.3,
+       -295.6,
+       120.3
+      ],
+      [
+       296.4,
+       296.4,
+       484.9
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -296.3,
+       -296.4,
+       120.3
+      ],
+      [
+       296.4,
+       295.6,
+       484.9
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Vivienda_D4_Cubierta_V2_LOD1.fbx",
+     "triangulos": 1656,
+     "vertices": 899,
+     "slots": [
+      "varas",
+      "cubierta"
+     ],
+     "caja_cm": [
+      [
+       -294.9,
+       -295.8,
+       123.7
+      ],
+      [
+       295.0,
+       295.7,
+       467.1
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -294.9,
+       -295.7,
+       123.7
+      ],
+      [
+       295.0,
+       295.8,
+       467.1
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Vivienda_D4_Cubierta_V2_LOD2.fbx",
+     "triangulos": 230,
+     "vertices": 151,
+     "slots": [
+      "cubierta"
+     ],
+     "caja_cm": [
+      [
+       -295.6,
+       -295.6,
+       130.6
+      ],
+      [
+       295.7,
+       295.6,
+       450.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -295.6,
+       -295.6,
+       130.6
+      ],
+      [
+       295.7,
+       295.6,
+       450.0
+      ]
+     ]
+    }
+   ],
+   "variante_de": "SM_Vivienda_D4_Cubierta"
+  },
+  {
    "nombre": "SM_Vivienda_D5_Postes",
    "obra": "cabana_perecedera",
    "ficha": "Vivienda: cabaña de postes y barro, 5.0 m de diámetro interior (construccion.json, cabana_perecedera). Postes, durmiente y cabrios de roble, con los aros de varas para la cubierta.",
@@ -688,8 +1143,8 @@
    "lods": [
     {
      "archivo": "SM_Vivienda_D5_Postes_LOD0.fbx",
-     "triangulos": 2044,
-     "vertices": 1109,
+     "triangulos": 2072,
+     "vertices": 1125,
      "slots": [
       "madera",
       "varas"
@@ -721,41 +1176,41 @@
     },
     {
      "archivo": "SM_Vivienda_D5_Postes_LOD1.fbx",
-     "triangulos": 892,
-     "vertices": 518,
+     "triangulos": 960,
+     "vertices": 562,
      "slots": [
       "madera",
       "varas"
      ],
      "caja_cm": [
       [
-       -310.4,
-       -310.4,
+       -311.5,
+       -311.5,
        -40.0
       ],
       [
-       310.4,
-       310.4,
+       311.5,
+       311.5,
        467.5
       ]
      ],
      "caja_unreal_cm": [
       [
-       -310.4,
-       -310.4,
+       -311.5,
+       -311.5,
        -40.0
       ],
       [
-       310.4,
-       310.4,
+       311.5,
+       311.5,
        467.5
       ]
      ]
     },
     {
      "archivo": "SM_Vivienda_D5_Postes_LOD2.fbx",
-     "triangulos": 332,
-     "vertices": 220,
+     "triangulos": 344,
+     "vertices": 228,
      "slots": [
       "madera"
      ],
@@ -896,7 +1351,7 @@
   {
    "nombre": "SM_Vivienda_D5_Barro",
    "obra": "cabana_perecedera",
-   "ficha": "Vivienda: cabaña de postes y barro, 5.0 m de diámetro interior (construccion.json, cabana_perecedera). Barro manteado sobre el entramado (0,18 m de pared); UV_Avance.u da lo manteado.",
+   "ficha": "Vivienda: cabaña de postes y barro, 5.0 m de diámetro interior (construccion.json, cabana_perecedera). Barro manteado sobre el entramado (0,18 m de pared, más grueso al pie), desigual a mano, con uno a tres postes que asoman donde el barro no cubre, el zócalo oscuro de la lluvia (Canales G, 24-44 cm) y el barro sobre el dintel de la puerta; UV_Avance.u da lo manteado.",
    "tareas": [
     "mantear"
    ],
@@ -904,96 +1359,96 @@
    "lods": [
     {
      "archivo": "SM_Vivienda_D5_Barro_LOD0.fbx",
-     "triangulos": 2132,
-     "vertices": 1382,
+     "triangulos": 4664,
+     "vertices": 2762,
      "slots": [
       "barro"
      ],
      "caja_cm": [
       [
-       -270.8,
-       -268.1,
+       -274.0,
+       -275.1,
        -22.0
       ],
       [
-       269.4,
-       271.2,
+       272.5,
+       277.7,
        175.0
       ]
      ],
      "caja_unreal_cm": [
       [
-       -270.8,
-       -271.2,
+       -274.0,
+       -277.7,
        -22.0
       ],
       [
-       269.4,
-       268.1,
+       272.5,
+       275.1,
        175.0
       ]
      ]
     },
     {
      "archivo": "SM_Vivienda_D5_Barro_LOD1.fbx",
-     "triangulos": 684,
-     "vertices": 506,
+     "triangulos": 1128,
+     "vertices": 786,
      "slots": [
       "barro"
      ],
      "caja_cm": [
       [
-       -269.8,
-       -267.9,
+       -273.0,
+       -274.3,
        -22.0
       ],
       [
-       269.3,
-       271.2,
+       271.8,
+       276.1,
        175.0
       ]
      ],
      "caja_unreal_cm": [
       [
-       -269.8,
-       -271.2,
+       -273.0,
+       -276.1,
        -22.0
       ],
       [
-       269.3,
-       267.9,
+       271.8,
+       274.3,
        175.0
       ]
      ]
     },
     {
      "archivo": "SM_Vivienda_D5_Barro_LOD2.fbx",
-     "triangulos": 148,
-     "vertices": 158,
+     "triangulos": 272,
+     "vertices": 242,
      "slots": [
       "barro"
      ],
      "caja_cm": [
       [
-       -268.4,
-       -266.7,
+       -273.0,
+       -273.6,
        -22.0
       ],
       [
-       268.2,
-       270.0,
+       271.8,
+       275.1,
        175.0
       ]
      ],
      "caja_unreal_cm": [
       [
-       -268.4,
-       -270.0,
+       -273.0,
+       -275.1,
        -22.0
       ],
       [
-       268.2,
-       266.7,
+       271.8,
+       273.6,
        175.0
       ]
      ]
@@ -1003,7 +1458,7 @@
   {
    "nombre": "SM_Vivienda_D5_Cubierta",
    "obra": "cabana_perecedera",
-   "ficha": "Vivienda: cabaña de postes y barro, 5.0 m de diámetro interior (construccion.json, cabana_perecedera). Cono de brezo atado (47°, alero a 1,2 m), con el remate atado arriba.",
+   "ficha": "Vivienda: cabaña de postes y barro, 5.0 m de diámetro interior (construccion.json, cabana_perecedera). Cubierta de brezo atado en hiladas sobre 16 cabrios (47°): alero de 30-35 cm de grueso, desflecado, labio de cada hilada, comba entre los cabrios y remate atado con dos vencejos y un penacho («nido»). Reconstrucción (biblia 4.1; arquitectura-y-yacimientos.md 5).",
    "tareas": [
     "atar_cubierta"
    ],
@@ -1011,99 +1466,99 @@
    "lods": [
     {
      "archivo": "SM_Vivienda_D5_Cubierta_LOD0.fbx",
-     "triangulos": 2844,
-     "vertices": 1685,
+     "triangulos": 7616,
+     "vertices": 4545,
      "slots": [
       "varas",
       "cubierta"
      ],
      "caja_cm": [
       [
-       -343.4,
-       -345.5,
-       130.7
+       -348.8,
+       -349.3,
+       121.4
       ],
       [
-       341.3,
-       339.5,
-       494.7
+       347.1,
+       346.0,
+       528.8
       ]
      ],
      "caja_unreal_cm": [
       [
-       -343.4,
-       -339.5,
-       130.7
+       -348.8,
+       -346.0,
+       121.4
       ],
       [
-       341.3,
-       345.5,
-       494.7
+       347.1,
+       349.3,
+       528.8
       ]
      ]
     },
     {
      "archivo": "SM_Vivienda_D5_Cubierta_LOD1.fbx",
-     "triangulos": 780,
-     "vertices": 525,
+     "triangulos": 1656,
+     "vertices": 899,
      "slots": [
       "varas",
       "cubierta"
      ],
      "caja_cm": [
       [
-       -343.4,
-       -341.4,
-       131.1
+       -346.9,
+       -346.3,
+       122.7
       ],
       [
-       341.4,
-       336.5,
-       494.7
+       345.4,
+       348.3,
+       530.2
       ]
      ],
      "caja_unreal_cm": [
       [
-       -343.4,
-       -336.5,
-       131.1
+       -346.9,
+       -348.3,
+       122.7
       ],
       [
-       341.4,
-       341.4,
-       494.7
+       345.4,
+       346.3,
+       530.2
       ]
      ]
     },
     {
      "archivo": "SM_Vivienda_D5_Cubierta_LOD2.fbx",
-     "triangulos": 176,
-     "vertices": 153,
+     "triangulos": 230,
+     "vertices": 151,
      "slots": [
       "cubierta"
      ],
      "caja_cm": [
       [
-       -340.4,
-       -340.4,
-       137.4
+       -346.4,
+       -346.4,
+       128.3
       ],
       [
-       340.4,
-       340.4,
-       486.6
+       346.4,
+       346.4,
+       503.7
       ]
      ],
      "caja_unreal_cm": [
       [
-       -340.4,
-       -340.4,
-       137.4
+       -346.4,
+       -346.4,
+       128.3
       ],
       [
-       340.4,
-       340.4,
-       486.6
+       346.4,
+       346.4,
+       503.7
       ]
      ]
     }
@@ -1327,6 +1782,442 @@
      ]
     }
    ]
+  },
+  {
+   "nombre": "SM_Vivienda_D5_Barro_V1",
+   "obra": "cabana_perecedera",
+   "ficha": "Vivienda: cabaña de postes y barro, 5.0 m de diámetro interior (construccion.json, cabana_perecedera). Barro manteado sobre el entramado (0,18 m de pared, más grueso al pie), desigual a mano, con uno a tres postes que asoman donde el barro no cubre, el zócalo oscuro de la lluvia (Canales G, 24-44 cm) y el barro sobre el dintel de la puerta; UV_Avance.u da lo manteado. Variante 1 (otra semilla).",
+   "tareas": [
+    "mantear"
+   ],
+   "capa": "barro",
+   "lods": [
+    {
+     "archivo": "SM_Vivienda_D5_Barro_V1_LOD0.fbx",
+     "triangulos": 4664,
+     "vertices": 2762,
+     "slots": [
+      "barro"
+     ],
+     "caja_cm": [
+      [
+       -273.3,
+       -276.1,
+       -22.0
+      ],
+      [
+       272.7,
+       276.2,
+       175.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -273.3,
+       -276.2,
+       -22.0
+      ],
+      [
+       272.7,
+       276.1,
+       175.0
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Vivienda_D5_Barro_V1_LOD1.fbx",
+     "triangulos": 1128,
+     "vertices": 786,
+     "slots": [
+      "barro"
+     ],
+     "caja_cm": [
+      [
+       -272.4,
+       -275.2,
+       -22.0
+      ],
+      [
+       271.9,
+       275.0,
+       175.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -272.4,
+       -275.0,
+       -22.0
+      ],
+      [
+       271.9,
+       275.2,
+       175.0
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Vivienda_D5_Barro_V1_LOD2.fbx",
+     "triangulos": 272,
+     "vertices": 242,
+     "slots": [
+      "barro"
+     ],
+     "caja_cm": [
+      [
+       -272.4,
+       -274.0,
+       -22.0
+      ],
+      [
+       271.9,
+       274.2,
+       175.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -272.4,
+       -274.2,
+       -22.0
+      ],
+      [
+       271.9,
+       274.0,
+       175.0
+      ]
+     ]
+    }
+   ],
+   "variante_de": "SM_Vivienda_D5_Barro"
+  },
+  {
+   "nombre": "SM_Vivienda_D5_Cubierta_V1",
+   "obra": "cabana_perecedera",
+   "ficha": "Vivienda: cabaña de postes y barro, 5.0 m de diámetro interior (construccion.json, cabana_perecedera). Cubierta de brezo atado en hiladas sobre 16 cabrios (47°): alero de 30-35 cm de grueso, desflecado, labio de cada hilada, comba entre los cabrios y remate atado con dos vencejos y un penacho («nido»). Reconstrucción (biblia 4.1; arquitectura-y-yacimientos.md 5). Variante 1 (otra semilla).",
+   "tareas": [
+    "atar_cubierta"
+   ],
+   "capa": "cubierta",
+   "lods": [
+    {
+     "archivo": "SM_Vivienda_D5_Cubierta_V1_LOD0.fbx",
+     "triangulos": 7592,
+     "vertices": 4527,
+     "slots": [
+      "varas",
+      "cubierta"
+     ],
+     "caja_cm": [
+      [
+       -348.5,
+       -346.3,
+       120.4
+      ],
+      [
+       344.7,
+       346.9,
+       534.3
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -348.5,
+       -346.9,
+       120.4
+      ],
+      [
+       344.7,
+       346.3,
+       534.3
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Vivienda_D5_Cubierta_V1_LOD1.fbx",
+     "triangulos": 1656,
+     "vertices": 899,
+     "slots": [
+      "varas",
+      "cubierta"
+     ],
+     "caja_cm": [
+      [
+       -344.2,
+       -344.5,
+       123.9
+      ],
+      [
+       347.7,
+       347.9,
+       528.7
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -344.2,
+       -347.9,
+       123.9
+      ],
+      [
+       347.7,
+       344.5,
+       528.7
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Vivienda_D5_Cubierta_V1_LOD2.fbx",
+     "triangulos": 230,
+     "vertices": 151,
+     "slots": [
+      "cubierta"
+     ],
+     "caja_cm": [
+      [
+       -345.1,
+       -345.1,
+       131.3
+      ],
+      [
+       345.1,
+       345.1,
+       503.7
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -345.1,
+       -345.1,
+       131.3
+      ],
+      [
+       345.1,
+       345.1,
+       503.7
+      ]
+     ]
+    }
+   ],
+   "variante_de": "SM_Vivienda_D5_Cubierta"
+  },
+  {
+   "nombre": "SM_Vivienda_D5_Barro_V2",
+   "obra": "cabana_perecedera",
+   "ficha": "Vivienda: cabaña de postes y barro, 5.0 m de diámetro interior (construccion.json, cabana_perecedera). Barro manteado sobre el entramado (0,18 m de pared, más grueso al pie), desigual a mano, con uno a tres postes que asoman donde el barro no cubre, el zócalo oscuro de la lluvia (Canales G, 24-44 cm) y el barro sobre el dintel de la puerta; UV_Avance.u da lo manteado. Variante 2 (otra semilla).",
+   "tareas": [
+    "mantear"
+   ],
+   "capa": "barro",
+   "lods": [
+    {
+     "archivo": "SM_Vivienda_D5_Barro_V2_LOD0.fbx",
+     "triangulos": 4664,
+     "vertices": 2762,
+     "slots": [
+      "barro"
+     ],
+     "caja_cm": [
+      [
+       -274.8,
+       -275.7,
+       -22.0
+      ],
+      [
+       272.0,
+       275.9,
+       175.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -274.8,
+       -275.9,
+       -22.0
+      ],
+      [
+       272.0,
+       275.7,
+       175.0
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Vivienda_D5_Barro_V2_LOD1.fbx",
+     "triangulos": 1128,
+     "vertices": 786,
+     "slots": [
+      "barro"
+     ],
+     "caja_cm": [
+      [
+       -273.6,
+       -274.4,
+       -22.0
+      ],
+      [
+       270.8,
+       274.4,
+       175.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -273.6,
+       -274.4,
+       -22.0
+      ],
+      [
+       270.8,
+       274.4,
+       175.0
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Vivienda_D5_Barro_V2_LOD2.fbx",
+     "triangulos": 272,
+     "vertices": 242,
+     "slots": [
+      "barro"
+     ],
+     "caja_cm": [
+      [
+       -273.6,
+       -273.5,
+       -22.0
+      ],
+      [
+       270.8,
+       273.9,
+       175.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -273.6,
+       -273.9,
+       -22.0
+      ],
+      [
+       270.8,
+       273.5,
+       175.0
+      ]
+     ]
+    }
+   ],
+   "variante_de": "SM_Vivienda_D5_Barro"
+  },
+  {
+   "nombre": "SM_Vivienda_D5_Cubierta_V2",
+   "obra": "cabana_perecedera",
+   "ficha": "Vivienda: cabaña de postes y barro, 5.0 m de diámetro interior (construccion.json, cabana_perecedera). Cubierta de brezo atado en hiladas sobre 16 cabrios (47°): alero de 30-35 cm de grueso, desflecado, labio de cada hilada, comba entre los cabrios y remate atado con dos vencejos y un penacho («nido»). Reconstrucción (biblia 4.1; arquitectura-y-yacimientos.md 5). Variante 2 (otra semilla).",
+   "tareas": [
+    "atar_cubierta"
+   ],
+   "capa": "cubierta",
+   "lods": [
+    {
+     "archivo": "SM_Vivienda_D5_Cubierta_V2_LOD0.fbx",
+     "triangulos": 7604,
+     "vertices": 4536,
+     "slots": [
+      "varas",
+      "cubierta"
+     ],
+     "caja_cm": [
+      [
+       -346.1,
+       -348.1,
+       124.0
+      ],
+      [
+       346.7,
+       347.6,
+       532.3
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -346.1,
+       -347.6,
+       124.0
+      ],
+      [
+       346.7,
+       348.1,
+       532.3
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Vivienda_D5_Cubierta_V2_LOD1.fbx",
+     "triangulos": 1656,
+     "vertices": 899,
+     "slots": [
+      "varas",
+      "cubierta"
+     ],
+     "caja_cm": [
+      [
+       -345.9,
+       -347.9,
+       123.9
+      ],
+      [
+       346.9,
+       346.7,
+       526.5
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -345.9,
+       -346.7,
+       123.9
+      ],
+      [
+       346.9,
+       347.9,
+       526.5
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Vivienda_D5_Cubierta_V2_LOD2.fbx",
+     "triangulos": 230,
+     "vertices": 151,
+     "slots": [
+      "cubierta"
+     ],
+     "caja_cm": [
+      [
+       -346.0,
+       -346.0,
+       130.4
+      ],
+      [
+       346.0,
+       346.0,
+       503.7
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -346.0,
+       -346.0,
+       130.4
+      ],
+      [
+       346.0,
+       346.0,
+       503.7
+      ]
+     ]
+    }
+   ],
+   "variante_de": "SM_Vivienda_D5_Cubierta"
   },
   {
    "nombre": "SM_Abrigo_Ramas",

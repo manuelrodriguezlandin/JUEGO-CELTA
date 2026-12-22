@@ -35,9 +35,10 @@ public:
 	UPROPERTY(EditAnywhere, Category = "GalSim")
 	int32 Seed = 42;
 
-	// Real seconds of one game day at speed 1 (handed to the subsystem).
+	// Real seconds of one game day at x1 (handed to the subsystem; P1318: two minutes, 15 s of them night). -LethesVelocidad=1|2|3|aviso
+	// on the command line starts at that speed (tools/unreal/primera.ps1 -Velocidad).
 	UPROPERTY(EditAnywhere, Category = "GalSim")
-	float SecondsPerDay = 12.0f;
+	float SecondsPerDay = 120.0f;
 
 	// Places of the agenda (field, forest, pasture...) sit on a ring this far away.
 	UPROPERTY(EditAnywhere, Category = "GalSim")
@@ -67,6 +68,11 @@ public:
 
 	UPROPERTY(EditAnywhere, Category = "GalSim")
 	bool bShowOnScreenInfo = true;
+
+	// The cylinders and boxes of the first scene. ALethesScene turns them off: it draws the huts, the people
+	// and the livestock with the real pieces.
+	UPROPERTY(EditAnywhere, Category = "GalSim")
+	bool bDrawStandIns = true;
 
 	// Stand people and works on the ground below them (a vertical trace against WorldStatic, as
 	// on the relief of Castrolandin in /Game/Maps/Primera); without a hit they stay at the

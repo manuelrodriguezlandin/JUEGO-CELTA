@@ -106,22 +106,25 @@ int32 ULethesAmbienceComponent::ChooseBed(int32& OutSlot) const
 	{
 		return -1;
 	}
-	// The period shown (U1a-1): the clock of the subsystem has the three slots, no night yet.
+	// The period shown (U1a-1): the three slots; the night of the clock (P1318) keeps the evening's weather.
 	OutSlot = Sim->GetCurrentSlot();
 	int32 Bed = static_cast<int32>(Day->Weather.BedOf(OutSlot));
 	// The next period brings rain: change RainLeadSeconds before it (U1a-3).
 	const bool bLast = OutSlot >= 2;
 	const FGalSimWeather& Next = bLast ? Day->WeatherTomorrow : Day->Weather;
 	const int32 NextSlot = bLast ? 0 : OutSlot + 1;
-	int32 Total = 0;
-	int32 EndMinutes = 0;
-	for (int32 Slot = 0; Slot < 3; ++Slot)
+	int32 Phase = 0;
+	double SecondsIn = 0.0;
+	double SecondsLeft = 0.0;
+	if (!Sim->GetPhaseWindow(Phase, SecondsIn, SecondsLeft))
 	{
-		Total += Day->SlotMinutes[Slot];
-		EndMinutes += Slot <= OutSlot ? Day->SlotMinutes[Slot] : 0;
+		SecondsLeft = RainLeadSeconds + 1.0; // paused or only the sun moves: the bed of now
 	}
-	const double End = Total > 0 ? static_cast<double>(EndMinutes) / Total : (OutSlot + 1) / 3.0;
-	const double SecondsLeft = (End - Sim->GetDayFraction()) * Sim->SecondsPerDay / FMath::Max(Sim->Speed, 0.01f);
+	else if (Phase == 2)
+	{
+		// From the evening, the next slot comes after the night.
+		SecondsLeft += static_cast<double>(Sim->GetNightShare()) * Sim->SecondsPerDay / FMath::Max(Sim->Speed, 0.01f);
+	}
 	if (Next.bValid && Next.RainOf(NextSlot) != EGalSimRain::Dry && SecondsLeft <= RainLeadSeconds)
 	{
 		Bed = static_cast<int32>(Next.BedOf(NextSlot));

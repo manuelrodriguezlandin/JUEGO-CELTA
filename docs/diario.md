@@ -4,6 +4,36 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 
 ---
 
+## 2026-12-22 (madrugada) · Informe para el director (mañana del 22-12)
+
+_Encargo de la noche del 21-12 ([0082](decisiones/0082-a-tope-calidad-profesional-y-unreal-rapido.md)): adelantar todo lo posible para Unreal, arreglar lo que no parece profesional y acercarse a las referencias. Para la persona, *Kingdom Come: Deliverance II*, como confirmaste._
+
+- **Unreal desde la nube, en main.** Nada se ha compilado aún en Unreal. Cada pieza tiene sus pasos para el portátil en `tareas-pc.md` §3.18–§3.23.
+  - **La conexión con el juego está completa** (bloques 4 y 5): Unreal juega la misma partida que el texto, en El común y en Una vida, y sale idéntica letra a letra en los guiones de prueba.
+  - **Capa de juego U1–U2:**
+    - cámara del gestor;
+    - cabañas que se levantan pieza a pieza según la obra, con la puerta al sureste (Iria);
+    - gente que anda a su sitio en cada franja;
+    - ganado que pasta y se tumba;
+    - tabla de gestos por tarea, sitio y edad;
+    - velocidades: pausa, ×1–×3 y «hasta el próximo aviso».
+  - **Ritmo** (Roi, P1318–P1324): a ×1, un día son 2 minutos. Se ve salir y llegar a la gente; el camino de en medio se acorta solo lejos de la cámara. Un año a ×3 sigue durando unos 18 minutos.
+  - **Arte propio para importar:**
+    - ganado (vaca, oveja, carnero, cabra y cerdo) con esqueleto y 6 movimientos, en una segunda pasada que mejoró mucho el modelado;
+    - 13 objetos de casa;
+    - campos de los 7 cultivos en cada fase;
+    - montones por tamaños.
+
+    Todo, con el visto bueno de Iria tras sus cambios. Los campos aún están en rama.
+- **Economía en main:** la ayuda entre parientes ya tiene órdenes. Pedir que una casa preste a otra solo vale entre parientes; también se puede perdonar y abrir lo apartado a una casa (palabra de Iria: el grano se guarda en cada casa, y un granero común se discute).
+- **Calidad** (0082):
+  - Uxía jugó dos años y dos vidas: ningún cuelgue en 6 000 órdenes, y 17 cosas que no parecen profesionales (`docs/qa/qa-calidad-0082.md`).
+  - Roi decidió las de diseño (`docs/diseno/calidad-0082.md`): despensa con una sola cuenta, embarazo y parto visibles en Una vida, respuestas que casan con la frase, Novedades con lo grave arriba, y un tope al prestigio que llega solo, con metas del año y concordia.
+  - Iria revisó las frases y las palabras.
+  - Antía está arreglando todo eso.
+- **Referencias** (Roi, `docs/diseno/referencias-distancias.md`): estamos cerca de *Manor Lords* en lo que no se ve (asamblea, razones, cuentas de la guerra) y lejos en lo que se ve (colocar, la economía a hombros y el cuerpo de la persona).
+- **Preguntas (ronda de 5, la 46–50 de `pendientes.md`, con la postura de cada departamento):** colocar cabañas y campos; el robo en la demo; primera o tercera persona; gente que llega de fuera; y si un castro sin jugador debe ir bien.
+
 ## 2026-12-20 (noche) · Informe para el director (mañana del 21-12)
 
 - **Cómo va:** el juego en texto ya tiene la despensa por clases de comida con la previsión de la cosecha, las charlas sobre la vida de las otras casas (M2b) y las visitas pulidas. Desde esta noche se prepara Unreal en la nube (0081) sin parar el resto.

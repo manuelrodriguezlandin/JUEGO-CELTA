@@ -77,9 +77,12 @@ class Mesh:
         self.uv1.append([tuple(map(float, u)) for u in (uv1 or [(0.0, 0.0)] * len(idx))])
 
     def grid(self, P, nu, nv, slot, uv0, uv1=None, col=None, wrap=False, flip=False):
-        """Quad grid of P(i, j) for i in 0..nu, j in 0..nv; uv0(i, j) and uv1(i, j) per vertex."""
+        """Quad grid of P(i, j) for i in 0..nu, j in 0..nv; uv0(i, j) and uv1(i, j) per vertex. With wrap, the
+        row i = nu is the row i = 0 (a closed ring: one smooth surface, no seam in the normals; UVs per corner)."""
         ids = [[self.vert(P(i, j), col(i, j) if col else (1.0, 0.0, 0.5)) for j in range(nv + 1)]
-               for i in range(nu + 1)]
+               for i in range(nu if wrap else nu + 1)]
+        if wrap:
+            ids.append(ids[0])
         for i in range(nu):
             for j in range(nv):
                 q = [(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)]
@@ -233,6 +236,8 @@ DOOR_W = 0.9
 PITCH_DEG = 47.0
 OVERHANG = 0.5
 LOD_SEG = {0: 1.0, 1: 0.5, 2: 0.25}
+RAFTERS = (16, 16, 8)
+Z_LINTEL = 1.64        # axis of the door lintel: 1.57 m clear under it (people stoop a little)
 
 
 def hut_dims(D):
@@ -265,7 +270,7 @@ def hut_posts(D, lod, rng):
     """Postes: posts in the ring, door posts, wall plate, rafters and (LOD0-1) the battens for the thatch."""
     m = Mesh()
     Ri, Rc, Ro, apex = hut_dims(D)
-    nposts = max(8, int(round(2 * math.pi * Rc / 1.05)))
+    nposts = posts_count(Rc)
     sides = (8, 6, 4)[lod]
     for k in range(nposts):
         a = around(Rc, k + 0.5, nposts)
@@ -281,8 +286,8 @@ def hut_posts(D, lod, rng):
     pts = [(Rc * math.cos(2 * math.pi * k / nplate), Rc * math.sin(2 * math.pi * k / nplate),
             H_WALL + 0.11 + 0.015 * math.sin(3 * k)) for k in range(nplate + 1)]
     tube(m, pts, 0.065, (6, 5, 4)[lod], "madera", col=(0.15, 0.0, 0.5), caps=False)
-    # rafters from beyond the eave to the apex
-    nraf = (16, 12, 8)[lod]
+    # rafters from beyond the eave to the apex (16 at LOD0-1: the roof sags between them, hut_roof)
+    nraf = RAFTERS[lod]
     run = Rc + OVERHANG
     tanp = math.tan(math.radians(PITCH_DEG))
     for k in range(nraf):
@@ -299,6 +304,11 @@ def hut_posts(D, lod, rng):
             seg = (32, 16)[lod]
             ring = [(r * math.cos(2 * math.pi * k / seg), r * math.sin(2 * math.pi * k / seg), z) for k in range(seg + 1)]
             tube(m, ring, 0.018, 3, "varas", col=(0.3, 0.0, 0.5), caps=False)
+    # the door lintel: an oak beam from door post to door post, set into the wall on each side; the daub over
+    # it closes the wall up to the plate (hut_daub)
+    a = door_half(Rc) + 0.07 / Rc
+    lin = [(Rc * math.cos(-a), Rc * math.sin(-a), Z_LINTEL + 0.008), (Rc * math.cos(a), Rc * math.sin(a), Z_LINTEL - 0.008)]
+    tube(m, lin, 0.065, sides, "madera", col=(0.25, 0.0, 0.4))
     return m
 
 
@@ -349,99 +359,302 @@ def hut_wattle(D, lod, rng):
     return m
 
 
+def posts_count(Rc):
+    return max(8, int(round(2 * math.pi * Rc / 1.05)))
+
+
+def post_angles(Rc):
+    n = posts_count(Rc)
+    return [around(Rc, k + 0.5, n) for k in range(n)]
+
+
+def smooth01(x):
+    x = min(max(float(x), 0.0), 1.0)
+    return x * x * (3 - 2 * x)
+
+
+class Waves:
+    """A smooth seeded field on (angle round the hut, height or distance in m): a sum of sines with whole numbers
+    of waves round the hut, so it closes on itself. Values in -1..1."""
+
+    def __init__(self, rng, terms):
+        self.t = [(m, k, w, float(rng.uniform(0, 2 * math.pi))) for m, k, w in terms]
+        self.norm = sum(w for _m, _k, w in terms)
+
+    def __call__(self, a, z=0.0):
+        return sum(w * math.sin(m * a + k * z + p) for m, k, w, p in self.t) / self.norm
+
+
 def hut_daub(D, lod, rng):
-    """Barro: the daubed wall, outer and inner faces, top and door jambs. UV1 = progress round the wall."""
+    """Barro: the daubed wall, outer and inner faces, top, door jambs and the daub over the lintel. UV1 = progress
+    round the wall. Not a cylinder: the daub is thicker or thinner by hand (lumps and a slow swell, all outwards
+    so no post shows by chance), spreads at the foot, and one to three posts the daub never covered show through
+    (they are the posts of the Postes piece: the wall only gets thin there). Canales G: the rain splashes it 24-44 cm
+    up, higher on one side (the dark plinth); R: dark round the bare posts and under the eave."""
     m = Mesh()
     Ri, Rc, Ro, apex = hut_dims(D)
-    n = int(96 * LOD_SEG[lod])
-    zs = [(-0.22, 0.0, 0.25, 0.8, 1.4, H_WALL), (-0.22, 0.3, 1.0, H_WALL), (-0.22, H_WALL)][lod]
+    nposts = posts_count(Rc)
+    # a vertex on every post centre (post k sits at step k + 0.5 of nposts, so n is a multiple of 2 nposts)
+    n = (2 * nposts * max(1, round(60 / nposts)), 2 * nposts * max(1, round(24 / nposts)), 24)[lod]
+    zs = [(-0.22, 0.0, 0.15, 0.3, 0.42, 0.62, 0.9, 1.2, 1.48, H_WALL), (-0.22, 0.0, 0.35, 1.0, H_WALL),
+          (-0.22, 0.35, H_WALL)][lod]
     h = door_half(Rc)
-    span = 2 * math.pi - 2 * h
     seed = float(rng.uniform(0, 6))
-    wob = lambda a: 1 + 0.010 * math.sin(7 * a + seed) + 0.006 * math.sin(13 * a + 1 + seed)  # noqa: E731
-    bulge = lambda z: 0.012 * math.sin(math.pi * np.clip(z / H_WALL, 0, 1))  # noqa: E731
+    low = Waves(rng, [(2, 0.0, 1.0), (3, 0.0, 0.6), (5, 0.0, 0.3)])
+    lump = Waves(rng, [(11, 4.0, 1.0), (19, -6.5, 0.7), (29, 9.0, 0.5), (41, -3.0, 0.4)])
+    lean = Waves(rng, [(1, 0.0, 1.0), (2, 0.0, 0.4)])
+    wet = Waves(rng, [(1, 0.0, 1.0), (4, 0.0, 0.35), (9, 0.0, 0.2)])
+    pa = post_angles(Rc)
+    nbare = int(rng.integers(1, 4))
+    picks = sorted(int(k) for k in rng.choice(np.arange(2, nposts - 2), size=nbare, replace=False))
+    bare = [(pa[k], float(rng.uniform(0.35, 0.75)), float(rng.uniform(1.05, 1.55))) for k in picks]
+    fine = lod == 0
+
+    def bare_w(a, z):
+        if lod == 2:
+            return 0.0
+        w = 0.0
+        for ap, z0, z1 in bare:
+            wa = math.exp(-((a - ap) * Rc / 0.09) ** 2)
+            w = max(w, wa * smooth01((z - z0) / 0.15) * smooth01((z1 - z) / 0.15))
+        return w
+
+    def r_out(a, z):
+        r = Ro + 0.022 * (1 + low(a)) + 0.025 * max(0.0, z) / H_WALL * (1 + lean(a)) / 2
+        if fine:
+            r += 0.011 * (1 + lump(a, z))
+        r += 0.04 * smooth01((0.22 - z) / 0.3)      # the foot: thicker, spread where it meets the ground
+        w = bare_w(a, z)
+        return r * (1 - w) + (Rc + 0.05) * w
+
+    def r_in(a, z):
+        r = Ri - 0.008 * (1 + low(a + 1.3))
+        if fine:
+            r -= 0.005 * (1 + lump(a + 2.1, z))
+        return r
 
     def col(a, z, outer):
-        ao = 0.35 * np.clip((z - (H_WALL - 0.5)) / 0.5, 0, 1) if outer else 0.25 + 0.5 * np.clip(z / H_WALL, 0, 1)
-        return (ao, splash(z) * (1.0 if outer else 0.25), var_b(a, z, seed))
-    for outer, R0 in ((True, Ro), (False, Ri)):
-        sgn = 1 if outer else -1
-        m.grid(lambda i, j: np.array([(R0 + sgn * bulge(zs[j])) * wob(around(Rc, i, n)) * math.cos(around(Rc, i, n)),
-                                      (R0 + sgn * bulge(zs[j])) * wob(around(Rc, i, n)) * math.sin(around(Rc, i, n)),
-                                      zs[j]]),
+        w = bare_w(a, z)
+        if outer:
+            ao = 0.35 * np.clip((z - (H_WALL - 0.5)) / 0.5, 0, 1) + 0.45 * w + 0.12 * smooth01((0.1 - z) / 0.2)
+            plinth = 0.34 + 0.10 * wet(a)
+            g = float(np.clip((plinth - z) / 0.12 + 0.15, 0, 1)) ** 0.7
+        else:
+            ao = 0.25 + 0.5 * np.clip(z / H_WALL, 0, 1)
+            g = 0.25 * splash(z)
+        b = var_b(a, z, seed) + (0.12 * lump(a + 0.7, z + 1.0) if fine else 0.0)
+        return (float(min(ao, 1.0)), g, float(np.clip(b, 0, 1)))
+
+    def at(r, a, z):
+        return np.array([r * math.cos(a), r * math.sin(a), z])
+    for outer in (True, False):
+        rf = r_out if outer else r_in
+        R0 = Ro if outer else Ri
+        m.grid(lambda i, j: at(rf(around(Rc, i, n), zs[j]), around(Rc, i, n), zs[j]),
                n, len(zs) - 1, "barro",
                lambda i, j: (R0 * (around(Rc, i, n) - h), zs[j]),
                lambda i, j: (i / n, max(zs[j], 0) / H_WALL),
                lambda i, j: col(around(Rc, i, n), zs[j], outer), flip=not outer)
     # top of the wall, under the plate
-    m.grid(lambda i, j: np.array([(Ri, Ro)[j] * wob(around(Rc, i, n)) * math.cos(around(Rc, i, n)),
-                                  (Ri, Ro)[j] * wob(around(Rc, i, n)) * math.sin(around(Rc, i, n)), H_WALL]),
+    m.grid(lambda i, j: at((r_in, r_out)[j](around(Rc, i, n), H_WALL), around(Rc, i, n), H_WALL),
            n, 1, "barro", lambda i, j: (Rc * (around(Rc, i, n) - h), (Ri, Ro)[j]),
            lambda i, j: (i / n, 1.0), lambda i, j: (0.4, 0.0, 0.5), flip=True)
-    # door jambs
-    for i, flip in ((0, False), (n, True)):
+    # door jambs: the cut edge of the daub, a little rounded (a middle column pushed into the doorway)
+    for i, flip, sgn in ((0, False, -1), (n, True, 1)):
         a = around(Rc, i, n)
-        m.grid(lambda u, j: np.array([(Ri, Ro)[u] * wob(a) * math.cos(a), (Ri, Ro)[u] * wob(a) * math.sin(a), zs[j]]),
-               1, len(zs) - 1, "barro", lambda u, j: ((Ri, Ro)[u], zs[j]), lambda u, j: (i / n, max(zs[j], 0) / H_WALL),
-               lambda u, j: (0.2, splash(zs[j]), 0.5), flip=flip)
+
+        def jamb(u, j, a=a, sgn=sgn):
+            z = zs[j]
+            if u == 1:
+                p = at(Rc, a, z)
+                tang = np.array([-math.sin(a), math.cos(a), 0.0]) * sgn
+                return p + tang * 0.025
+            return at((r_in, None, r_out)[u](a, z), a, z)
+        m.grid(jamb, 2, len(zs) - 1, "barro", lambda u, j: ((Ri, Rc, Ro)[u], zs[j]),
+               lambda u, j: (i / n, max(zs[j], 0) / H_WALL), lambda u, j: (0.2 + 0.1 * (u == 1), splash(zs[j]), 0.5),
+               flip=flip)
+    # over the door: the daub on the lintel (Postes) up to the plate, outer, inner, under and top faces
+    z0 = Z_LINTEL + 0.06
+    nd = (4, 2, 2)[lod]
+    ang = lambda i: -h + 2 * h * i / nd  # noqa: E731
+    for outer in (True, False):
+        rf = r_out if outer else r_in
+        m.grid(lambda i, j: at(rf(ang(i), (z0, H_WALL)[j]), ang(i), (z0, H_WALL)[j]), nd, 1, "barro",
+               lambda i, j: (Rc * ang(i), (z0, H_WALL)[j]), lambda i, j: (1.0, (z0, H_WALL)[j] / H_WALL),
+               lambda i, j: (0.3 + 0.2 * outer, 0.0, 0.5), flip=not outer)
+    for z, flip in ((z0, False), (H_WALL, True)):
+        m.grid(lambda i, j, z=z: at((r_in, r_out)[j](ang(i), z), ang(i), z), nd, 1, "barro",
+               lambda i, j, z=z: (Rc * ang(i), (Ri, Ro)[j]), lambda i, j, z=z: (1.0, z / H_WALL),
+               lambda i, j: (0.45, 0.0, 0.5), flip=flip)
     return m
 
 
+ROOF_COURSES = (9, 5, 0)    # courses of heather laid from the eave up, by LOD (LOD2: a smooth thick cone)
+
+
 def hut_roof(D, lod, rng):
-    """Cubierta: a thick cone of heather with a ragged eave, sag between rafters and a bound top knot."""
+    """Cubierta: heather thatch with real thickness, laid in courses of bundles from the eave up.
+
+    Every course ends in a lip of bundle butts (3.5-7.5 cm proud, uneven bundle to bundle) over the top of the
+    course below, so the roof reads in bands at 20-60 m from the shading alone (the lip is a sharp edge; Canales R
+    darkens the shadow under it). The eave shows 30-35 cm of butts, ragged and hanging in loose ends (fringe at
+    LOD0). The thatch sags a little between the 16 rafters, and the top is gathered in a knot bound with two withies
+    with a brush of loose ends ("nido"). Per house (the seed of the piece: the variants _V1, _V2): thickness, one
+    side of the eave slumped, a slight lean of the cone, the course lines, one or two patches of fresher heather.
+    The underside stays on the rafters' line (it fits the Postes piece) and only droops beyond the wall."""
     m = Mesh()
     Ri, Rc, Ro, apex = hut_dims(D)
     tanp = math.tan(math.radians(PITCH_DEG))
     run = Rc + OVERHANG + 0.08
     z_eave = H_WALL + 0.16 - OVERHANG * tanp
-    na = int(64 * LOD_SEG[lod]) if lod < 2 else 16
-    nv = (10, 5, 2)[lod]
-    nraf = (16, 12, 8)[lod]
-    seed = float(rng.uniform(0, 6))
-    rag = rng.uniform(-0.07, 0.07, na)
-    thick_eave, thick_top = 0.32, 0.16
-    slant = math.hypot(run, apex + 0.12 - z_eave)
+    r_top, z_top = 0.12, apex + 0.12
+    beta = math.atan2(z_top - z_eave, run - r_top)
+    cb, sb = math.cos(beta), math.sin(beta)
+    S = math.hypot(run - r_top, z_top - z_eave)
+    na = (96, 48, 20)[lod]
+    nraf = RAFTERS[lod]
+    nc = ROOF_COURSES[lod]
+    th_eave = 0.29 + float(rng.uniform(-0.01, 0.05))
+    th_top = 0.16
+    droop = Waves(rng, [(1, 0.0, 1.0), (2, 0.0, 0.6), (3, 0.0, 0.3)])
+    droop_m = float(rng.uniform(0.04, 0.09))
+    lean_a, lean_r = float(rng.uniform(0, 2 * math.pi)), float(rng.uniform(0.02, 0.06))
+    lumps = Waves(rng, [(7, 3.0, 1.0), (13, -5.0, 0.6), (23, 8.0, 0.4)])
+    patches = [(float(rng.uniform(0, 2 * math.pi)), float(rng.uniform(0.15, 0.65)) * S,
+                float(rng.uniform(0.35, 0.6)), float(rng.uniform(0.5, 1.0))) for _ in range(int(rng.integers(1, 3)))]
+    S_band = S - 0.42                      # the top 0.4 m goes under the knot
+    gauge = S_band / max(nc, 1)
+    s_course = [0.0] + [gauge * k + float(rng.uniform(-0.04, 0.04)) for k in range(1, nc)] + [S_band]
+    jit = rng.uniform(-0.02, 0.02, (max(nc, 1), na))
+    waves = [Waves(rng, [(3, 0.0, 1.0), (7, 0.0, 0.6), (17, 0.0, 0.4)]) for _ in range(max(nc, 1))]
+    step = np.clip(rng.uniform(-0.01, 0.038, (max(nc, 1), na)), 0.0, None)    # some bundles lie flush
+    step[0] += 0.035                       # the eave course: the cut butts stand out most
+    rough = rng.normal(0.0, 0.009, (64, na))
+    bundle = rng.uniform(0.25, 0.8, (max(nc, 1) + 1, na))
+    rag = rng.uniform(0.0, 1.0, na)
+    a0 = 2 * math.pi * 0.25 / nraf         # rafters of hut_posts
 
-    def surf(i, j, outer):
-        a = 2 * math.pi * (i % na) / na + math.pi    # seam at the back (-X)
-        t = j / nv                                     # 0 eave .. 1 top
-        r_axis = run * (1 - t) + 0.12 * t
-        z = z_eave * (1 - t) + (apex + 0.12) * t
-        th = thick_eave * (1 - t) + thick_top * t
-        sag = -0.025 * (1 - math.cos(nraf * (a - 2 * math.pi * 0.25 / nraf))) / 2 * (1 - t) if lod < 2 else 0.0
-        lump = 0.02 * math.sin(5 * a + 9 * t + seed) * (lod < 2)
-        if j == 0:
-            r_axis += rag[i % na] * (lod < 2)
-            z -= abs(rag[i % na]) * 0.6 * (lod < 2)
-        nrm = np.array([math.cos(a), math.sin(a), 1.0 / tanp])
-        nrm /= np.linalg.norm(nrm)
-        p = np.array([r_axis * math.cos(a), r_axis * math.sin(a), z])
-        return p + nrm * ((th if outer else 0.0) + sag + lump)
+    def angle(i):
+        return 2 * math.pi * (i % na) / na + math.pi    # seam at the back (-X)
 
-    def uv(i, j):
-        return (2 * math.pi * i / na * run, slant * j / nv)
+    def patch(a, s):
+        out = 0.0
+        for pa, ps, size, k in patches:
+            da = (a - pa + math.pi) % (2 * math.pi) - math.pi
+            r = run - ps * cb
+            out = max(out, k * math.exp(-((da * r) ** 2 + (s - ps) ** 2) / size ** 2))
+        return out
 
-    def col(i, j, outer):
-        t = j / nv
-        return ((0.1 + 0.2 * t) if outer else 0.6 + 0.3 * t, 0.0, var_b(2 * math.pi * i / na, t, seed))
-    m.grid(lambda i, j: surf(i, j, True), na, nv, "cubierta", uv, lambda i, j: (i / na, j / nv),
-           lambda i, j: col(i, j, True))
-    m.grid(lambda i, j: surf(i, j, False), na, nv, "cubierta", uv, lambda i, j: (i / na, j / nv),
-           lambda i, j: col(i, j, False), flip=True)
-    # close the top of the cone (under the knot at LOD0-1; the only top at LOD2)
-    tip = m.vert((0.0, 0.0, apex + 0.12 + thick_top / math.sin(math.radians(PITCH_DEG))), (0.3, 0.0, 0.5))
-    ring = [m.vert(surf(i, nv, True), (0.3, 0.0, 0.5)) for i in range(na)]
-    for i in range(na):
-        m.face([ring[i], ring[(i + 1) % na], tip], "cubierta", [uv(i, nv), uv(i + 1, nv), (math.pi * run * (2 * i + 1) / na, slant)])
-    # eave edge
-    m.grid(lambda i, j: surf(i, 0, j == 1), na, 1, "cubierta", lambda i, j: (2 * math.pi * i / na * run, 0.3 * j),
-           lambda i, j: (i / na, 0.0), lambda i, j: (0.3, 0.0, 0.5))
-    # top knot: bound heather round the apex
-    if lod < 2:
-        nk = (12, 6)[lod]
-        knot = [(0, 0, apex + 0.05), (0, 0, apex + 0.28), (0, 0, apex + 0.42)]
-        tube(m, knot, [0.30, 0.22, 0.12], nk, "cubierta", col=(0.2, 0.0, 0.5))
-        tube(m, [(0, 0, apex + 0.22), (0, 0, apex + 0.27)], 0.235, nk, "varas", col=(0.2, 0.0, 0.5), caps=False)
+    def thick(a, s):
+        t = min(max(s / S, 0.0), 1.0)
+        th = th_eave * (1 - t) + th_top * t + 0.04 * patch(a, s)
+        if lod == 0:
+            th += 0.012 * lumps(a, s)
+        return th
+
+    def point(a, s, off, outer):
+        r = run - s * cb
+        z = z_eave + s * sb
+        if lod < 2:      # sag between the rafters: none at the eave tips, most half way up
+            off -= 0.03 * (1 - math.cos(nraf * (a - a0))) / 2 * (0.4 + 0.6 * math.sin(math.pi * min(max(s / S, 0), 1)))
+        p = np.array([r * math.cos(a) + off * sb * math.cos(a), r * math.sin(a) + off * sb * math.sin(a), z + off * cb])
+        k = max(0.0, 1.0 - s / 0.5)
+        p[2] -= droop_m * (1 + droop(a)) / 2 * min(k, 1.2) ** 1.5
+        if outer:
+            lt = (max(s, 0.0) / S) ** 1.5 * lean_r
+            p[0] += lt * math.cos(lean_a)
+            p[1] += lt * math.sin(lean_a)
+        return p
+
+    # the rings from the top of the underside down to the eave and up the outside: (s, offset, outer, R, B) per vertex
+    rings = []
+    for s in np.linspace(S, 0.0, (5, 3, 2)[lod] + 1):
+        rings.append([(s, 0.0, False, 0.6 + 0.3 * s / S, 0.5) for _ in range(na)])
+    rings.append([(-0.01, -0.02 - (0.02 + 0.08 * rag[i]) * (lod < 2), False, 0.45, 0.5) for i in range(na)])
+    if nc == 0:
+        rings.append([(-0.05, thick(angle(i), 0.0) + 0.04, True, 0.1, 0.5) for i in range(na)])
+    for k in range(nc):
+        lo, hi = s_course[k], s_course[k + 1]
+        # the butt line of the course: wavy round the roof (bundles laid by hand), never a level circle
+        line = lambda i, k=k: (0.0 if k == 0 else 0.05 * waves[k](angle(i))) + jit[k, i]  # noqa: E731
+        rings.append([((-0.05 if k == 0 else lo) + line(i), thick(angle(i), lo) + step[k, i] + rough[2 * k, i], True,
+                       0.05, bundle[k, i]) for i in range(na)])
+        if lod == 0:
+            mid = lo + 0.45 * (hi - lo)
+            rings.append([(mid + 0.5 * line(i), thick(angle(i), mid) + 0.5 * step[k, i] + rough[2 * k + 1, i], True,
+                           0.12, bundle[k, i]) for i in range(na)])
+        nxt = (lambda i: 0.05 * waves[k + 1](angle(i))) if k + 1 < nc else (lambda i: 0.0)
+        rings.append([(hi + 0.05 + nxt(i), thick(angle(i), hi) - 0.005, True, 0.18 if lod == 0 else 0.15,
+                       bundle[k + 1, i]) for i in range(na)])
+    rings.append([(S, th_top, True, 0.35, 0.5) for _ in range(na)])
+    for ring in rings:     # fresher heather in the patches: lighter (Canales B)
+        for i, (s, off, outer, R, B) in enumerate(ring):
+            if outer:
+                ring[i] = (s, off, outer, R, B + (0.95 - B) * patch(angle(i), s))
+    pos = [[point(angle(i), s, off, outer) for i, (s, off, outer, _R, _B) in enumerate(ring)] for ring in rings]
+    vlen = [0.0]
+    for j in range(1, len(rings)):
+        vlen.append(vlen[-1] + float(np.linalg.norm(pos[j][0] - pos[j - 1][0])))
+    rad = [run - rings[j][0][0] * cb for j in range(len(rings))]
+    nj = len(rings) - 1
+    m.grid(lambda i, j: pos[j][i % na], na, nj, "cubierta",
+           lambda i, j: (2 * math.pi * i / na * rad[j], vlen[j]), lambda i, j: (i / na, j / nj),
+           lambda i, j: (rings[j][i % na][3], 0.0, float(np.clip(rings[j][i % na][4], 0, 1))), wrap=True)
+    top = np.array([lean_r * math.cos(lean_a), lean_r * math.sin(lean_a), z_top + th_top * cb])
+    if lod == 2:
+        ring = [m.vert(pos[-1][i], (0.35, 0.0, 0.5)) for i in range(na)]
+        tip = m.vert(top + np.array([0, 0, 0.12]), (0.3, 0.0, 0.5))
+        for i in range(na):
+            m.face([ring[i], ring[(i + 1) % na], tip], "cubierta",
+                   [(i * 0.1, 0.0), ((i + 1) * 0.1, 0.0), ((i + 0.5) * 0.1, 0.3)])
+        tube(m, [top - np.array([0, 0, 0.08]), top + np.array([0, 0, 0.28])], [0.22, 0.07], 5, "cubierta",
+             col=(0.25, 0.0, 0.5), caps=False)
+        return m
+    # loose ends hanging from the eave (LOD0): thin three-sided spikes of heather
+    if lod == 0:
+        nt = int(na * 2.5)
+        for t in range(nt):
+            a = 2 * math.pi * (t + rng.uniform(-0.45, 0.45)) / nt + math.pi
+            base = point(a, -0.03 + float(rng.uniform(-0.02, 0.02)), float(rng.uniform(0.0, 0.3)), True)
+            down = np.array([cb * math.cos(a), cb * math.sin(a), -sb])
+            d = 0.8 * down + 0.2 * np.array([0.0, 0.0, -1.0]) + rng.normal(0, 0.2, 3)
+            d /= np.linalg.norm(d)
+            L = float(rng.uniform(0.03, 0.10))
+            e1, e2 = frame_of(d)
+            w = float(rng.uniform(0.008, 0.02))
+            bs = [m.vert(base + w * (math.cos(q) * e1 + math.sin(q) * e2), (0.3, 0.0, 0.5))
+                  for q in (0.0, 2.1, 4.2)]
+            tipv = base + d * L
+            ti = m.vert(tipv, (0.3, 0.0, float(rng.uniform(0.3, 0.7))))
+            for x in range(3):
+                f = [bs[x], bs[(x + 1) % 3], ti]
+                pa_, pb_ = np.array(m.v[f[0]]), np.array(m.v[f[1]])
+                nrm = np.cross(pb_ - pa_, tipv - pa_)
+                if nrm @ ((pa_ + pb_) / 2 - base) < 0:
+                    f = [f[1], f[0], f[2]]
+                m.face(f, "cubierta", [(0.0, 0.0), (w * 2, 0.0), (w, L)])
+    # the knot: the top gathered and bound with two withies, and a brush of loose ends
+    nk = (12, 8)[lod]
+    hk = float(rng.uniform(0.38, 0.5))
+    knot = [top - np.array([0, 0, 0.16]), top + np.array([0, 0, 0.05]), top + np.array([0, 0, hk * 0.6]),
+            top + np.array([0, 0, hk])]
+    kr = [0.31, 0.27, 0.19, 0.13]
+    tube(m, knot, kr, nk, "cubierta", col=(0.25, 0.0, 0.5), jitter=0.06 if lod == 0 else 0.0, rng=rng)
+    for zb, rb in ((0.08, 0.255), (hk * 0.55, 0.205)):
+        c = top + np.array([0, 0, zb])
+        ring = [c + rb * np.array([math.cos(2 * math.pi * k / nk), math.sin(2 * math.pi * k / nk), 0.0])
+                for k in range(nk + 1)]
+        tube(m, ring, 0.02, 3, "varas", col=(0.2, 0.0, 0.5), caps=False)
+    nb = int(rng.integers(8, 13)) if lod == 0 else 5
+    for k in range(nb):
+        az = 2 * math.pi * k / nb + float(rng.uniform(-0.3, 0.3))
+        el = math.radians(float(rng.uniform(5, 55)))
+        d = np.array([math.cos(az) * math.cos(el), math.sin(az) * math.cos(el), math.sin(el)])
+        b = top + np.array([0, 0, hk * float(rng.uniform(0.8, 0.95))]) + 0.05 * d
+        L = float(rng.uniform(0.2, 0.4))
+        tube(m, [b, b + d * L * 0.6 + np.array([0, 0, -0.03]), b + d * L - np.array([0, 0, 0.08])],
+             [0.03, 0.018, 0.003], 3, "cubierta",
+             col=(0.1, 0.0, float(rng.uniform(0.3, 0.8))), caps=False)
     return m
 
 
@@ -859,8 +1072,21 @@ def heather_heap(lod, rng):
 
 
 # ------------------------------------------------------------------------------------- catalogue
-def piece(name, build, kind, ficha, tareas, paso=None, extra=None):
-    return dict(name=name, build=build, kind=kind, ficha=ficha, tareas=tareas, paso=paso, extra=extra or {})
+def piece(name, build, kind, ficha, tareas, paso=None, extra=None, variante_de=None):
+    return dict(name=name, build=build, kind=kind, ficha=ficha, tareas=tareas, paso=paso, extra=extra or {},
+                variante_de=variante_de)
+
+
+VARIANTS = 3          # the roof and the daub of a dwelling: the base piece and _V1, _V2 (one seed each)
+FICHA_BARRO = ("Barro manteado sobre el entramado (0,18 m de pared, más grueso al pie), desigual a mano, con uno a "
+               "tres postes que asoman donde el barro no cubre, el zócalo oscuro de la lluvia (Canales G, 24-44 cm) "
+               "y el barro sobre el dintel de la puerta; UV_Avance.u da lo manteado.")
+FICHA_CUBIERTA = ("Cubierta de brezo atado en hiladas sobre 16 cabrios (47°): alero de 30-35 cm de grueso, desflecado, "
+                  "labio de cada hilada, comba entre los cabrios y remate atado con dos vencejos y un penacho («nido»). "
+                  "Reconstrucción (biblia 4.1; arquitectura-y-yacimientos.md 5).")
+# Triangle budget per LOD of the layers that carry the most detail (checked by --comprobar)
+BUDGET = {"Cubierta": (8000, 2000, 400), "Barro": (5500, 1500, 400), "Postes": (2600, 1200, 400)}
+SHARP_DEG = {"Cubierta": 75.0}   # the lips of the courses shade soft (a smooth step, not a shingle edge)
 
 
 def catalogue():
@@ -877,11 +1103,9 @@ def catalogue():
                   common + ". Estacas y varas de avellano tejidas; UV_Avance.u da lo tejido desde la puerta.",
                   ["tejer_paredes"], "entramado"),
             piece("SM_Vivienda_%s_Barro" % tag, lambda lod, rng, D=D: hut_daub(D, lod, rng), obra,
-                  common + ". Barro manteado sobre el entramado (0,18 m de pared); UV_Avance.u da lo manteado.",
-                  ["mantear"], "barro"),
+                  common + ". " + FICHA_BARRO, ["mantear"], "barro"),
             piece("SM_Vivienda_%s_Cubierta" % tag, lambda lod, rng, D=D: hut_roof(D, lod, rng), obra,
-                  common + ". Cono de brezo atado (47°, alero a 1,2 m), con el remate atado arriba.",
-                  ["atar_cubierta"], "cubierta"),
+                  common + ". " + FICHA_CUBIERTA, ["atar_cubierta"], "cubierta"),
             piece("SM_Vivienda_%s_Puerta" % tag, lambda lod, rng, D=D: hut_door(D, lod, rng), obra,
                   common + ". Umbral de roble y puerta de varas tejidas, abierta contra la pared.",
                   ["puerta"], "puerta"),
@@ -889,6 +1113,16 @@ def catalogue():
                   common + ". Hogar en el centro: placa de arcilla con piedras alrededor.",
                   ["suelo_hogar"], "hogar"),
         ]
+        # the same layer with another seed: the game takes one per hut (LethesHut.cpp, by the work id)
+        for v in range(1, VARIANTS):
+            out += [
+                piece("SM_Vivienda_%s_Barro_V%d" % (tag, v), lambda lod, rng, D=D: hut_daub(D, lod, rng), obra,
+                      common + ". " + FICHA_BARRO + " Variante %d (otra semilla)." % v, ["mantear"], "barro",
+                      variante_de="SM_Vivienda_%s_Barro" % tag),
+                piece("SM_Vivienda_%s_Cubierta_V%d" % (tag, v), lambda lod, rng, D=D: hut_roof(D, lod, rng), obra,
+                      common + ". " + FICHA_CUBIERTA + " Variante %d (otra semilla)." % v, ["atar_cubierta"],
+                      "cubierta", variante_de="SM_Vivienda_%s_Cubierta" % tag),
+            ]
     out += [
         piece("SM_Abrigo_Ramas", shelter_branches, "abrigo",
               "Abrigo provisional, paso 1: varas y la cumbrera cortadas, en el suelo.", ["abrigo_ramas"], "ramas"),
@@ -922,6 +1156,13 @@ def catalogue():
     return out
 
 
+def sharp_of(name):
+    for k, v in SHARP_DEG.items():
+        if "_%s" % k in name:
+            return v
+    return 40.0
+
+
 def seed_of(name):
     return zlib.crc32(name.encode()) & 0xFFFFFFFF
 
@@ -935,7 +1176,7 @@ def build_all():
 
 
 # --------------------------------------------------------------------------------------- blender
-def to_blender(name, m, mats):
+def to_blender(name, m, mats, sharp_deg=40.0):
     import bpy
     me = bpy.data.meshes.new(name)
     me.from_pydata([tuple(v) for v in m.v], [], [tuple(f) for f in m.f])
@@ -954,7 +1195,7 @@ def to_blender(name, m, mats):
         print("  %s: la malla tenía caras o aristas rotas (corregidas)" % name)
     me.shade_smooth()
     try:
-        me.set_sharp_from_angle(angle=math.radians(40))
+        me.set_sharp_from_angle(angle=math.radians(sharp_deg))
     except Exception:  # noqa: BLE001 - older Blender: smooth everywhere
         pass
     ob = bpy.data.objects.new(name, me)
@@ -1060,6 +1301,14 @@ def write_all(built):
                     "Canales": "color de vértice lineal: R oclusión y hollín, G barro salpicado, B variación, A = 1"},
         "slots": {s: w for s, (w, _c, _r) in SLOTS.items()},
         "lod_pantalla": list(LOD_SCREEN),
+        "presupuesto_triangulos": {
+            **{k: {"LOD0": a, "LOD1": b, "LOD2": c} for k, (a, b, c) in BUDGET.items()},
+            "por_que": "Segunda pasada de las cubiertas (22-12, 0082): la cubierta con hiladas, alero grueso y remate "
+                       "pasa de unos 2 800 a unos 7 500 triángulos en LOD0 (de 780 a unos 1 700 en LOD1); el barro, de "
+                       "2 100 a unos 4 300. Con 6-8 cabañas son unos 90 000 triángulos de cerca: poco para el plano A. "
+                       "Antía fija el tope por escena en Unreal."},
+        "variantes": "Las piezas con «variante_de» son la misma capa con otra semilla (alero, comba, hiladas, manchas, "
+                     "postes que asoman): el juego elige una por cabaña con el id de la obra (LethesHut.cpp).",
         "orden_de_obra": "Lo da el núcleo: el barro (mantear) va tras la cubierta (atar_cubierta) y el entramado "
                          "(tejer_paredes); cada capa se enseña cuando su tarea está hecha.",
         "piezas": [],
@@ -1067,8 +1316,10 @@ def write_all(built):
     for p, meshes in built:
         entry = {"nombre": p["name"], "obra": p["kind"], "ficha": p["ficha"], "tareas": p["tareas"],
                  "capa": p["paso"], "lods": []}
+        if p.get("variante_de"):
+            entry["variante_de"] = p["variante_de"]
         for lod, m in zip(LODS, meshes):
-            ob = to_blender("%s_LOD%d" % (p["name"], lod), m, mats)
+            ob = to_blender("%s_LOD%d" % (p["name"], lod), m, mats, sharp_of(p["name"]))
             fname = "%s_LOD%d.fbx" % (p["name"], lod)
             me = ob.data
             me.calc_loop_triangles()
@@ -1194,6 +1445,14 @@ def comprobar():
         if not tri[0] > tri[1] > tri[2]:
             bad += 1
             print("MAL", p["nombre"], "los LOD no bajan:", tri)
+        layer = (p.get("variante_de") or p["nombre"]).rsplit("_", 1)[-1]
+        top = man.get("presupuesto_triangulos", {}).get(layer) if p["nombre"].startswith("SM_Vivienda") else None
+        if top and any(t > top["LOD%d" % k] for k, t in enumerate(tri)):
+            bad += 1
+            print("MAL", p["nombre"], "pasa del presupuesto de triángulos:", tri, top)
+        if p.get("variante_de") and p["variante_de"] not in {q["nombre"] for q in man["piezas"]}:
+            bad += 1
+            print("MAL", p["nombre"], "es variante de una pieza que no está:", p["variante_de"])
         print("%-30s LOD0-2 %6d %6d %5d triángulos  caja %s cm" % (p["nombre"], *tri,
               " x ".join("%.0f" % (b - a) for a, b in zip(*p["lods"][0]["caja_cm"]))))
     print("FBX: %d archivos, %.2f MB" % (sum(len(p["lods"]) for p in man["piezas"]), total / 1e6))

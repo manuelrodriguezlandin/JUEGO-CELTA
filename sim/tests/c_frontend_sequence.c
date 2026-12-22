@@ -42,6 +42,7 @@ static void expect(int ok, const char* text, int line) {
 
 #define MAX_WORKS 4096u
 #define LABEL 64u
+#define MAX_TASKS 32u
 
 /* What the subsystem's snapshot keeps of a day, for the checks below. */
 typedef struct day_view {
@@ -181,6 +182,23 @@ static day_view read_day(const galsim_world* world, int check_progress) {
         EXPECT(work.settlement == GALSIM_FE_PLAYER_SETTLEMENT);
         EXPECT(galsim_world_work_label(world, work.type, label, sizeof label) > 0u);
         EXPECT(work.progress <= 1000u && work.habitable_progress <= 1000u);
+        {
+            /* Each layer of a hut by its task (U1): every task with its label, and all of them
+             * done exactly when the whole work is. */
+            uint16_t tasks[MAX_TASKS];
+            uint32_t n = galsim_world_work_tasks(world, id, tasks, MAX_TASKS);
+            uint32_t p;
+            int all_done = 1;
+            EXPECT(n >= 1u && n <= MAX_TASKS);
+            EXPECT(galsim_world_work_tasks(world, id, NULL, 0u) == n);
+            for (p = 0u; p < n && p < MAX_TASKS; ++p) {
+                EXPECT(tasks[p] <= 1000u);
+                if (tasks[p] != 1000u) all_done = 0;
+                EXPECT(galsim_world_work_task_label(world, work.type, p, label, sizeof label) > 0u);
+            }
+            EXPECT(galsim_world_work_task_label(world, work.type, n, label, sizeof label) == 0u);
+            EXPECT((work.progress == 1000u) == (all_done == 1));
+        }
         EXPECT(work.roof <= 1000u && work.posts <= 1000u);
         EXPECT(work.work_class <= GALSIM_WORK_CLASS_COMMON && work.status <= GALSIM_WORK_CLOSED);
         EXPECT(work.condition <= GALSIM_CONDITION_TWISTED);
@@ -441,6 +459,9 @@ int main(void) {
     EXPECT(first.works_open > 0u);
     EXPECT(galsim_world_work_count(NULL) == 0u);
     EXPECT(galsim_world_work(world, 0u, NULL) == 0);
+    EXPECT(galsim_world_work_tasks(world, 0u, NULL, 0u) == 0u);
+    EXPECT(galsim_world_work_tasks(NULL, 1u, NULL, 0u) == 0u);
+    EXPECT(galsim_world_work_task_label(world, 0xFFFFFFFFu, 0u, label, sizeof label) == 0u);
     EXPECT(galsim_world_person_housing(world, 0u, NULL) == GALSIM_HOUSING_NONE);
     EXPECT(galsim_world_household(world, 0u) == 0u);
     EXPECT(galsim_world_person_work_today(world, 1u, 7u) == 0u);

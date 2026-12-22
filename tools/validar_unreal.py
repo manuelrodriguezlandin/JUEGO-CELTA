@@ -17,7 +17,19 @@ What the cloud can check before the first build on the PC:
 - the scripts of tools/unreal compile (Python) and the PowerShell ones are pure ASCII (Windows
   PowerShell 5.1 reads a file without BOM as ANSI);
 - the bed table of LethesAmbienceComponent.cpp is BEDS and BED_GAINS of tools/unreal/sonido_primera.py,
-  in the order of EGalSimBed (sonido.md 17.3).
+  in the order of EGalSimBed (sonido.md 17.3);
+- the hut pieces of LethesHut.cpp (U1) are pieces of game/Fuentes/Cabanas/manifiesto.json for their work
+  and tasks of data/construccion.json, and every layer of the manifest has its row;
+- the animal kinds of LethesAnimal.cpp (U2) are the meshes of game/Fuentes/Animales/manifiesto.json with
+  its skeleton, sizes, number of coats, walking speed and animations (only a note while the manifest is
+  not in this branch);
+- game/Datos/gestos.json (U2-U3): every activity of data/actividades.json has its gesture, every gesture
+  named is defined, "estar", "trabajar" and the twelve of U3a are there, the tasks and slots of the
+  overrides exist (P1322: "por_sitio" by site of data/zonas.json or place), the minimum ages carry the
+  gesture done below them (P1323), the cases are the four LethesGestures.cpp reads, and the objects are
+  pieces of game/Fuentes/Objetos (when its manifest is here);
+- the fade of the people (P1036, P1319): the fixed name of the material parameter in LethesPerson.cpp is
+  the one docs/tareas-pc.md asks Xoan for.
 
 Standard library only. Exit code 0 if everything is right; each problem is printed.
 """
@@ -41,11 +53,13 @@ ENGINE_PLUGINS = {
     "PythonScriptPlugin": "editor Python, tools/unreal/*.py",
     "EditorScriptingUtilities": "EditorAssetLibrary and friends, tools/unreal/primera_nivel.py",
     "ProceduralMeshComponent": "get_section_from_static_mesh, checks the side of the relief's faces",
+    "EnhancedInput": "the camera of the gestor, ALethesCameraPawn (on by default since UE 5.1; listed to be sure)",
 }
 REQUIRED_PLUGINS = ("PythonScriptPlugin", "EditorScriptingUtilities")
 TOOLS_UNREAL = ROOT / "tools" / "unreal"
 
 problems: list[str] = []
+notes: list[str] = []
 
 
 def problem(text: str) -> None:
@@ -154,6 +168,244 @@ def check_ambience() -> None:
                 f"en el orden de EGalSimBed ({order})")
 
 
+CABANAS = GAME / "Fuentes" / "Cabanas" / "manifiesto.json"
+HUT_ROW = re.compile(r'\{TEXT\("(\w+)"\), (\d+), TEXT\("(\w+)"\), TEXT\("(\w+)"\), (?:nullptr|TEXT\("(\w+)"\)), '
+                     r'(true|false), (true|false), (-?[\d.]+)f\}')
+
+
+def construction_tasks() -> dict[str, list[str]]:
+    """The tasks of each work of data/construccion.json, in order."""
+    data = load_json(ROOT / "data" / "construccion.json")
+    return {r["id"]: list(r.get("tareas", [])) for r in data.get("registros", []) if r.get("tipo") == "obra"}
+
+
+def check_huts() -> None:
+    """LethesHut.cpp HutPieces against Xoan's manifest and the tasks of the core (U1, ADR 0045)."""
+    source = GAME / "Source" / "Lethes" / "LethesHut.cpp"
+    if not source.is_file():
+        return
+    rows = HUT_ROW.findall(source.read_text(encoding="utf-8"))
+    if not rows:
+        problem("LethesHut.cpp: no se lee la tabla HutPieces (una fila por línea con la forma de siempre)")
+        return
+    if not CABANAS.is_file():
+        problem(f"{CABANAS.relative_to(ROOT)}: no existe (la tabla de las cabañas la necesita)")
+        return
+    pieces = {p["nombre"]: p for p in load_json(CABANAS).get("piezas", [])}
+    tasks = construction_tasks()
+    shown = set()
+    for work, diameter, mesh, task, until, _advance, _roof, pile in rows:
+        shown.add(mesh)
+        piece = pieces.get(mesh)
+        if piece is None:
+            problem(f"LethesHut.cpp: {mesh} no es una pieza de {CABANAS.relative_to(ROOT)}")
+            continue
+        if work not in tasks:
+            problem(f"LethesHut.cpp: {mesh}: la obra {work} no está en data/construccion.json")
+            continue
+        for name in (task, until):
+            if name and name not in tasks[work]:
+                problem(f"LethesHut.cpp: {mesh}: la tarea {name} no es de la obra {work} (construccion.json)")
+        is_pile = float(pile) != 0.0
+        if not is_pile and piece.get("obra") != work:
+            problem(f"LethesHut.cpp: {mesh} es de la obra {piece.get('obra')} en el manifiesto, no de {work}")
+        if task not in piece.get("tareas", []):
+            problem(f"LethesHut.cpp: {mesh} aparece con {task}, que no está en sus «tareas» del manifiesto")
+        size = re.search(r"_D(\d+)_", mesh)
+        if size and int(diameter) != int(size.group(1)) * 10:
+            problem(f"LethesHut.cpp: {mesh} con diámetro {diameter} dm (su nombre dice D{size.group(1)})")
+    for name, piece in pieces.items():
+        base = piece.get("variante_de")
+        if base:
+            # the same layer with another seed: LethesHut.cpp loads <base>_V<n> by the work id
+            if base not in shown:
+                problem(f"LethesHut.cpp: {name} es variante de {base}, que no está en la tabla")
+            elif not re.fullmatch(re.escape(base) + r"_V[1-9]", name):
+                problem(f"{CABANAS.relative_to(ROOT)}: la variante {name} no se llama {base}_V<n>")
+            continue
+        if piece.get("capa") and name not in shown:
+            problem(f"LethesHut.cpp: falta la capa {name} ({piece.get('capa')}) del manifiesto de las cabañas")
+    variants = {}
+    for name, piece in pieces.items():
+        if piece.get("variante_de"):
+            variants[piece["variante_de"]] = variants.get(piece["variante_de"], 0) + 1
+    want = re.search(r"constexpr int32 MeshVariants = (\d+);", source.read_text(encoding="utf-8"))
+    for base, n in variants.items():
+        if want is None or int(want.group(1)) != n + 1:
+            problem(f"LethesHut.cpp: MeshVariants debe ser {n + 1} ({base} y sus {n} variantes del manifiesto)")
+
+
+ANIMALES = GAME / "Fuentes" / "Animales" / "manifiesto.json"
+ANIMAL_ROW = re.compile(r'\{(\d), TEXT\("(\w+)"\), TEXT\("(\w+)"\), ([\d.]+)f, ([\d.]+)f, (\d+), ([\d.]+)f, TEXT\("(\w+)"\)\}')
+SPECIES_OF_SKELETON = {"Vaca": 0, "Oveja": 1, "Cabra": 2, "Cerdo": 3}  # GALSIM_SPECIES: cattle, sheep, goats, pigs
+
+
+def check_animals() -> None:
+    """LethesAnimal.cpp AnimalKinds against Xoan's manifest of the livestock (U2, docs/tareas-pc.md 3.20)."""
+    source = GAME / "Source" / "Lethes" / "LethesAnimal.cpp"
+    if not source.is_file():
+        return
+    rows = ANIMAL_ROW.findall(source.read_text(encoding="utf-8"))
+    if not rows:
+        problem("LethesAnimal.cpp: no se lee la tabla AnimalKinds (una fila por línea con la forma de siempre)")
+        return
+    if not ANIMALES.is_file():
+        notes.append(f"{ANIMALES.relative_to(ROOT)} no está en esta rama: la tabla de los animales no se comprueba")
+        return
+    manifest = load_json(ANIMALES)
+    pieces = {p["nombre"]: p for p in manifest.get("piezas", [])}
+    skeletons = {s["nombre"]: s for s in manifest.get("esqueletos", [])}
+    seen = set()
+    for species, mesh, skeleton, size_min, size_max, coats, walk, graze in rows:
+        seen.add(mesh)
+        piece = pieces.get(mesh)
+        bone = skeletons.get(skeleton)
+        if piece is None or bone is None:
+            problem(f"LethesAnimal.cpp: {mesh} ({skeleton}) no está en el manifiesto de los animales")
+            continue
+        if piece.get("esqueleto") != skeleton:
+            problem(f"LethesAnimal.cpp: {mesh} es del esqueleto {piece.get('esqueleto')}, no de {skeleton}")
+        if SPECIES_OF_SKELETON.get(skeleton) != int(species):
+            problem(f"LethesAnimal.cpp: {mesh} con la especie {species} (el esqueleto {skeleton} es la {SPECIES_OF_SKELETON.get(skeleton)})")
+        scale = piece.get("escala_juego", [1.0, 1.0])
+        if abs(float(size_min) - scale[0]) > 1e-6 or abs(float(size_max) - scale[1]) > 1e-6:
+            problem(f"LethesAnimal.cpp: {mesh} con tamaños {size_min}-{size_max}; el manifiesto dice {scale}")
+        if int(coats) != len(bone.get("capas", [])):
+            problem(f"LethesAnimal.cpp: {mesh} con {coats} capas; el manifiesto tiene {len(bone.get('capas', []))}")
+        animations = {a["nombre"]: a for a in bone.get("animaciones", [])}
+        for name in ("Estar", "Andar", graze, "Tumbado"):
+            if f"A_{skeleton}_{name}" not in animations:
+                problem(f"LethesAnimal.cpp: {mesh} usa A_{skeleton}_{name}, que no está en el manifiesto")
+        speed = animations.get(f"A_{skeleton}_Andar", {}).get("velocidad_cm_s")
+        if speed is None or abs(float(walk) - float(speed)) > 0.05:
+            problem(f"LethesAnimal.cpp: {mesh} anda a {walk} cm/s; A_{skeleton}_Andar dice {speed}")
+    for name in pieces:
+        if name not in seen:
+            problem(f"LethesAnimal.cpp: falta la malla {name} del manifiesto de los animales")
+
+
+GESTOS = GAME / "Datos" / "gestos.json"
+OBJETOS = GAME / "Fuentes" / "Objetos" / "manifiesto.json"
+# demo-unreal.md §3, U2 criterion 3: at least these twelve by U3a, besides "estar" and the generic "trabajar".
+GESTURES_U3A = ("moler", "acarrear", "cavar", "segar", "cuidar_ganado", "cortar_lena", "amasar_barro", "poner_postes",
+                "cuidar_nino", "comer", "sentarse_fuego", "dormir")
+
+
+def check_gestures() -> None:
+    """The activity -> gesture table of the game layer (U2-U3)."""
+    if not GESTOS.is_file():
+        problem(f"{GESTOS.relative_to(ROOT)}: no existe (la tabla actividad → gesto)")
+        return
+    table = load_json(GESTOS)
+    where = GESTOS.relative_to(ROOT)
+    if table.get("esquema") != "gestos" or not table.get("certeza") or not table.get("fuentes"):
+        problem(f"{where}: faltan esquema «gestos», certeza o fuentes")
+    gestures = [g.get("id") for g in table.get("gestos", [])]
+    if len(set(gestures)) != len(gestures):
+        problem(f"{where}: gestos repetidos")
+    defined = set(gestures)
+    for needed in ("estar", "trabajar") + GESTURES_U3A:
+        if needed not in defined:
+            problem(f"{where}: falta el gesto {needed}")
+    agenda = load_json(ROOT / "data" / "actividades.json").get("registros", [])
+    activities = [r["id"] for r in agenda if r.get("tipo") == "actividad"]
+    slots = {r["id"] for r in agenda if r.get("tipo") == "franja"}
+    # FLethesGestures::SlotIds: the slot of the clock by its code.
+    by_code = {r.get("codigo"): r["id"] for r in agenda if r.get("tipo") == "franja"}
+    if by_code != {0: "manana", 1: "tarde", 2: "velada"}:
+        problem(f"data/actividades.json: las franjas ya no son manana, tarde y velada (LethesGestures.cpp, SlotIds)")
+    tasks = {r["id"] for r in load_json(ROOT / "data" / "construccion.json").get("registros", []) if r.get("tipo") == "tarea"}
+    listed = [a.get("actividad") for a in table.get("actividades", [])]
+    for activity in activities:
+        if listed.count(activity) != 1:
+            problem(f"{where}: la actividad {activity} de data/actividades.json aparece {listed.count(activity)} veces")
+    for activity in listed:
+        if activity not in activities:
+            problem(f"{where}: {activity} no es una actividad de data/actividades.json")
+    pieces = None
+    if OBJETOS.is_file():
+        pieces = {p["nombre"] for p in load_json(OBJETOS).get("piezas", [])}
+    else:
+        notes.append(f"{OBJETOS.relative_to(ROOT)} no está en esta rama: los objetos de los gestos no se comprueban")
+    for gesture in table.get("gestos", []):
+        thing = gesture.get("objeto")
+        if thing and pieces is not None and thing not in pieces:
+            problem(f"{where}: el gesto {gesture.get('id')} lleva {thing}, que no es una pieza de los objetos")
+    # P1322: «por_sitio» by site of data/zonas.json or place of data/actividades.json (FLethesGestures::GestureOf).
+    sites = {r["id"] for r in load_json(ROOT / "data" / "zonas.json").get("registros", []) if r.get("tipo") == "sitio"}
+    places = {r["id"] for r in agenda if r.get("tipo") == "lugar"}
+    # P1323: a minimum age by gesture, and what is done below it (Iria, 22-12-2026).
+    for gesture in table.get("gestos", []):
+        has_age, has_younger = "edad_minima" in gesture, "menor" in gesture
+        if has_age != has_younger:
+            problem(f"{where}: el gesto {gesture.get('id')} lleva edad_minima sin menor o al revés")
+        if has_age and has_younger:
+            age = gesture["edad_minima"]
+            if not isinstance(age, int) or isinstance(age, bool) or not 1 <= age <= 18:
+                problem(f"{where}: el gesto {gesture.get('id')}: edad_minima {age!r} no es un entero de 1 a 18")
+            if gesture["menor"] not in defined or gesture["menor"] == gesture.get("id"):
+                problem(f"{where}: el gesto {gesture.get('id')}: menor {gesture['menor']!r} no es otro gesto de «gestos»")
+            elif "edad_minima" in next(g for g in table["gestos"] if g.get("id") == gesture["menor"]):
+                problem(f"{where}: el gesto {gesture.get('id')}: su menor {gesture['menor']} también tiene edad mínima")
+    for row in table.get("actividades", []):
+        names = [row.get("gesto")] + list(row.get("por_tarea", {}).values()) + list(row.get("por_franja", {}).values())
+        names += list(row.get("por_sitio", {}).values())
+        for key in row.get("por_sitio", {}):
+            if key not in sites and key not in places:
+                problem(f"{where}: {row.get('actividad')}: {key} no es un sitio de data/zonas.json ni un lugar de data/actividades.json")
+        for name in names:
+            if name not in defined:
+                problem(f"{where}: {row.get('actividad')} usa el gesto {name}, que no está en «gestos»")
+        for task in row.get("por_tarea", {}):
+            if task not in tasks:
+                problem(f"{where}: {row.get('actividad')}: {task} no es una tarea de data/construccion.json")
+        for slot in row.get("por_franja", {}):
+            if slot not in slots:
+                problem(f"{where}: {row.get('actividad')}: {slot} no es una franja de data/actividades.json")
+    # The cases FLethesGestures reads (LethesGestures.cpp), each once and with its fields.
+    known = {"en_cama": (), "noche": ("excepto",), "cuidar_sin_criatura": ("actividad",),
+             "comer": ("franja", "lugar", "parte_inicial")}
+    cases = [case.get("caso") for case in table.get("casos", [])]
+    for name in known:
+        if cases.count(name) != 1:
+            problem(f"{where}: el caso {name} aparece {cases.count(name)} veces (LethesGestures.cpp lo lee)")
+    for case in table.get("casos", []):
+        name = case.get("caso")
+        if case.get("gesto") not in defined:
+            problem(f"{where}: el caso {name} usa el gesto {case.get('gesto')}, que no está en «gestos»")
+        if name not in known:
+            problem(f"{where}: el caso {name} no lo lee LethesGestures.cpp")
+            continue
+        for field in known[name]:
+            if field not in case:
+                problem(f"{where}: al caso {name} le falta {field}")
+        for activity in case.get("excepto", []) + ([case["actividad"]] if "actividad" in case else []):
+            if activity not in activities:
+                problem(f"{where}: el caso {name}: {activity} no es una actividad de data/actividades.json")
+        if "franja" in case and case["franja"] not in slots:
+            problem(f"{where}: el caso {name}: {case['franja']} no es una franja de data/actividades.json")
+        if "lugar" in case and case["lugar"] not in places:
+            problem(f"{where}: el caso {name}: {case['lugar']} no es un lugar de data/actividades.json")
+        share = case.get("parte_inicial", 0.5)
+        if not isinstance(share, (int, float)) or isinstance(share, bool) or not 0 < share < 1:
+            problem(f"{where}: el caso {name}: parte_inicial {share!r} no está entre 0 y 1")
+
+
+FADE = re.compile(r'const FName ALethesPerson::FadeParameter\(TEXT\("(\w+)"\)\);')
+
+
+def check_fade() -> None:
+    """The material parameter of the people's fade has one fixed name, written in the PC tasks for Xoan."""
+    source = (GAME / "Source" / "Lethes" / "LethesPerson.cpp").read_text(encoding="utf-8")
+    found = FADE.search(source)
+    if found is None:
+        problem("LethesPerson.cpp: no define FadeParameter con un nombre fijo (P1036)")
+        return
+    tasks = (ROOT / "docs" / "tareas-pc.md").read_text(encoding="utf-8")
+    if f"`{found.group(1)}`" not in tasks:
+        problem(f"docs/tareas-pc.md: no pide a Xoán el parámetro `{found.group(1)}` del fundido de la gente (P1036)")
+
+
 def check_maps() -> None:
     """Every /Game/... map of DefaultEngine.ini exists in Content/ or a tools/unreal script makes it."""
     ini = GAME / "Config" / "DefaultEngine.ini"
@@ -257,7 +509,8 @@ def main() -> int:
     for name, build in modules.items():
         text = build.read_text(encoding="utf-8")
         for dependency in re.findall(r'"([A-Za-z0-9]+)"', " ".join(re.findall(r"DependencyModuleNames\.AddRange\(([^;]+)\);", text))):
-            if dependency in {"Core", "CoreUObject", "Engine", "InputCore", "Projects", "Json"}:
+            if dependency in {"Core", "CoreUObject", "Engine", "InputCore", "Projects", "Json", "EnhancedInput",
+                              "NavigationSystem", "AssetRegistry"}:
                 continue
             if dependency not in modules:
                 problem(f"{build.relative_to(ROOT)}: depende de {dependency}, que no existe en game/")
@@ -290,11 +543,17 @@ def main() -> int:
 
     check_cpp(modules)
     check_ambience()
+    check_huts()
+    check_animals()
+    check_gestures()
+    check_fade()
 
     if problems:
         for text in problems:
             print("ERROR:", text)
         return 1
+    for text in notes:
+        print("AVISO:", text)
     print(f"game/ correcto: módulos de juego {game_modules}, de plugin {plugin_modules}, "
           f"{len(modules)} Build.cs")
     return 0

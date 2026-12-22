@@ -1,0 +1,2393 @@
+{
+ "que": "Montones por escalones para Unreal: leña, piedra, tierra y brezo en 5 tamaños, que la capa de juego elige por la cantidad del núcleo (referencias-distancias.md §4.1). Generado por tools/render/montones_juego.py.",
+ "certeza": "reconstruccion",
+ "fuentes": "sim/include/galsim/zones.hpp (CastroZones::wood y ::stone, kLoadKg = 25); data/construccion.json (brezo y barro, cargas y cestos de 25 kg); docs/arte/biblia-visual.md 4.1",
+ "unidades": "1 unidad = 1 cm (FBX UnitScaleFactor 1); Z arriba; Unreal invierte la Y (caja_unreal_cm); pivote en el suelo, en el centro; las pilas de leña, a lo largo de X.",
+ "canales": {
+  "UV_Metros": "UV0, metros de la superficie",
+  "UV_Avance": "sin uso (0)",
+  "Canales": "color de vértice lineal: R oclusión, G barro salpicado, B variación"
+ },
+ "slots": {
+  "madera": "roble descortezado y labrado: postes, durmiente, cabrios, leña hendida",
+  "corteza": "roble y avellano con corteza: troncos, horcones, ramas",
+  "varas": "varas de avellano del entramado, la puerta y la portilla",
+  "cubierta": "brezo de cubierta (o paja de escanda o cebada cuando la haya; nunca centeno)",
+  "piedra": "granito del cerro sin labrar: bolos y lajas",
+  "tierra": "tierra y xabre sueltos de la obra",
+  "ramaje": "ramaje seco de tojo, xesta y roble del cercado"
+ },
+ "lod_pantalla": [
+  1.0,
+  0.35,
+  0.12
+ ],
+ "volumen": "Volumen aparente por carga de 25 kg (reconstrucción): leña de roble apilada 0,055 m³ (unos 450 kg/m³ con huecos); piedra suelta 0,016 m³ (granito 2,65 t/m³ con un 40 % de huecos); tierra suelta 0,019 m³ (unos 1,3 t/m³); brezo en haces 0,3 m³ (unos 80 kg/m³).",
+ "regla": "Para una cantidad C (en cargas), la pieza del mayor escalón con desde <= C; nada si C < desde del primero; por encima del último, ceil(C / cargas del último) piezas del último, juntas. Al pasar de escalón, cambiar la pieza al amanecer (no a mitad de la vista) o con un fundido corto.",
+ "escalones": {
+  "lena": {
+   "que": "leña de roble hendida, apilada",
+   "lee": "ZonesSystem: CastroZones::wood (la leñera del castro, en cargas); la capa de juego la reparte entre las casas o la pone junto a la croa",
+   "m3_por_carga": 0.055,
+   "piezas": [
+    {
+     "pieza": "SM_Lena_E1",
+     "desde": 1,
+     "cargas": 2
+    },
+    {
+     "pieza": "SM_Lena_E2",
+     "desde": 4,
+     "cargas": 6
+    },
+    {
+     "pieza": "SM_Lena_E3",
+     "desde": 10,
+     "cargas": 15
+    },
+    {
+     "pieza": "SM_Lena_E4",
+     "desde": 22,
+     "cargas": 30
+    },
+    {
+     "pieza": "SM_Lena_E5",
+     "desde": 45,
+     "cargas": 60
+    }
+   ]
+  },
+  "piedra": {
+   "que": "piedra del cerro sin labrar",
+   "lee": "ZonesSystem: CastroZones::stone (piedra y barro, en cargas), la parte de piedra",
+   "m3_por_carga": 0.016,
+   "piezas": [
+    {
+     "pieza": "SM_Piedra_E1",
+     "desde": 1,
+     "cargas": 4
+    },
+    {
+     "pieza": "SM_Piedra_E2",
+     "desde": 8,
+     "cargas": 12
+    },
+    {
+     "pieza": "SM_Piedra_E3",
+     "desde": 20,
+     "cargas": 30
+    },
+    {
+     "pieza": "SM_Piedra_E4",
+     "desde": 45,
+     "cargas": 60
+    },
+    {
+     "pieza": "SM_Piedra_E5",
+     "desde": 90,
+     "cargas": 120
+    }
+   ]
+  },
+  "tierra": {
+   "que": "tierra y xabre sueltos (y el barro sacado)",
+   "lee": "ConstructionSystem: lo sacado de los agujeros y la zanja (barro en cestos de 25 kg); y la parte de barro del montón",
+   "m3_por_carga": 0.019,
+   "piezas": [
+    {
+     "pieza": "SM_Tierra_E1",
+     "desde": 1,
+     "cargas": 4
+    },
+    {
+     "pieza": "SM_Tierra_E2",
+     "desde": 8,
+     "cargas": 12
+    },
+    {
+     "pieza": "SM_Tierra_E3",
+     "desde": 20,
+     "cargas": 30
+    },
+    {
+     "pieza": "SM_Tierra_E4",
+     "desde": 45,
+     "cargas": 60
+    },
+    {
+     "pieza": "SM_Tierra_E5",
+     "desde": 90,
+     "cargas": 120
+    }
+   ]
+  },
+  "brezo": {
+   "que": "brezo cortado en haces para la cubierta",
+   "lee": "ConstructionSystem: el material brezo de la obra (cargas de 25 kg, unos 6 haces cada una)",
+   "m3_por_carga": 0.3,
+   "piezas": [
+    {
+     "pieza": "SM_Brezo_E1",
+     "desde": 1,
+     "cargas": 1
+    },
+    {
+     "pieza": "SM_Brezo_E2",
+     "desde": 2,
+     "cargas": 3
+    },
+    {
+     "pieza": "SM_Brezo_E3",
+     "desde": 5,
+     "cargas": 8
+    },
+    {
+     "pieza": "SM_Brezo_E4",
+     "desde": 12,
+     "cargas": 16
+    },
+    {
+     "pieza": "SM_Brezo_E5",
+     "desde": 24,
+     "cargas": 32
+    }
+   ]
+  }
+ },
+ "piezas": [
+  {
+   "nombre": "SM_Lena_E1",
+   "obra": "monton",
+   "ficha": "Leña de roble hendida, apilada, escalón 1: unos tarugos tirados en el suelo, para unas 2 cargas de 25 kg.",
+   "certeza": "reconstruccion",
+   "tareas": [],
+   "capa": null,
+   "escalon": 1,
+   "cargas": 2,
+   "desde": 1,
+   "colision": false,
+   "lods": [
+    {
+     "archivo": "SM_Lena_E1_LOD0.fbx",
+     "triangulos": 160,
+     "vertices": 100,
+     "slots": [
+      "madera"
+     ],
+     "caja_cm": [
+      [
+       -39.5,
+       -50.4,
+       0.2
+      ],
+      [
+       45.9,
+       57.8,
+       19.4
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -39.5,
+       -57.8,
+       0.2
+      ],
+      [
+       45.9,
+       50.4,
+       19.4
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Lena_E1_LOD1.fbx",
+     "triangulos": 48,
+     "vertices": 36,
+     "slots": [
+      "madera"
+     ],
+     "caja_cm": [
+      [
+       -29.6,
+       -49.2,
+       0.6
+      ],
+      [
+       45.9,
+       37.4,
+       13.8
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -29.6,
+       -37.4,
+       0.6
+      ],
+      [
+       45.9,
+       49.2,
+       13.8
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Lena_E1_LOD2.fbx",
+     "triangulos": 24,
+     "vertices": 18,
+     "slots": [
+      "madera"
+     ],
+     "caja_cm": [
+      [
+       -20.7,
+       -25.4,
+       0.7
+      ],
+      [
+       42.5,
+       37.4,
+       13.8
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -20.7,
+       -37.4,
+       0.7
+      ],
+      [
+       42.5,
+       25.4,
+       13.8
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Lena_E2",
+   "obra": "monton",
+   "ficha": "Leña de roble hendida, apilada, escalón 2: pila de 0.9 m de largo y 0.60 m de alto, para unas 6 cargas de 25 kg.",
+   "certeza": "reconstruccion",
+   "tareas": [],
+   "capa": null,
+   "escalon": 2,
+   "cargas": 6,
+   "desde": 4,
+   "colision": false,
+   "lods": [
+    {
+     "archivo": "SM_Lena_E2_LOD0.fbx",
+     "triangulos": 1292,
+     "vertices": 720,
+     "slots": [
+      "madera",
+      "corteza"
+     ],
+     "caja_cm": [
+      [
+       -60.1,
+       -33.3,
+       -0.3
+      ],
+      [
+       60.1,
+       36.0,
+       70.5
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -60.1,
+       -36.0,
+       -0.3
+      ],
+      [
+       60.1,
+       33.3,
+       70.5
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Lena_E2_LOD1.fbx",
+     "triangulos": 192,
+     "vertices": 116,
+     "slots": [
+      "madera",
+      "corteza"
+     ],
+     "caja_cm": [
+      [
+       -60.1,
+       -33.1,
+       -0.3
+      ],
+      [
+       60.1,
+       33.5,
+       49.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -60.1,
+       -33.5,
+       -0.3
+      ],
+      [
+       60.1,
+       33.1,
+       49.0
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Lena_E2_LOD2.fbx",
+     "triangulos": 42,
+     "vertices": 28,
+     "slots": [
+      "madera",
+      "corteza"
+     ],
+     "caja_cm": [
+      [
+       -60.1,
+       -30.0,
+       -0.3
+      ],
+      [
+       60.1,
+       30.0,
+       60.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -60.1,
+       -30.0,
+       -0.3
+      ],
+      [
+       60.1,
+       30.0,
+       60.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Lena_E3",
+   "obra": "monton",
+   "ficha": "Leña de roble hendida, apilada, escalón 3: pila de 1.8 m de largo y 0.75 m de alto entre estacas, para unas 15 cargas de 25 kg.",
+   "certeza": "reconstruccion",
+   "tareas": [],
+   "capa": null,
+   "escalon": 3,
+   "cargas": 15,
+   "desde": 10,
+   "colision": true,
+   "lods": [
+    {
+     "archivo": "SM_Lena_E3_LOD0.fbx",
+     "triangulos": 3628,
+     "vertices": 2078,
+     "slots": [
+      "madera",
+      "corteza",
+      "varas",
+      "ramaje"
+     ],
+     "caja_cm": [
+      [
+       -105.0,
+       -36.5,
+       -30.0
+      ],
+      [
+       161.5,
+       36.6,
+       129.6
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -105.0,
+       -36.6,
+       -30.0
+      ],
+      [
+       161.5,
+       36.5,
+       129.6
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Lena_E3_LOD1.fbx",
+     "triangulos": 740,
+     "vertices": 469,
+     "slots": [
+      "madera",
+      "corteza",
+      "varas",
+      "ramaje"
+     ],
+     "caja_cm": [
+      [
+       -105.0,
+       -36.4,
+       -30.0
+      ],
+      [
+       154.7,
+       36.9,
+       124.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -105.0,
+       -36.9,
+       -30.0
+      ],
+      [
+       154.7,
+       36.4,
+       124.0
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Lena_E3_LOD2.fbx",
+     "triangulos": 90,
+     "vertices": 60,
+     "slots": [
+      "madera",
+      "corteza"
+     ],
+     "caja_cm": [
+      [
+       -105.0,
+       -34.0,
+       -30.0
+      ],
+      [
+       105.0,
+       34.0,
+       90.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -105.0,
+       -34.0,
+       -30.0
+      ],
+      [
+       105.0,
+       34.0,
+       90.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Lena_E4",
+   "obra": "monton",
+   "ficha": "Leña de roble hendida, apilada, escalón 4: pila de 2.7 m de largo y 1.00 m de alto entre estacas, para unas 30 cargas de 25 kg.",
+   "certeza": "reconstruccion",
+   "tareas": [],
+   "capa": null,
+   "escalon": 4,
+   "cargas": 30,
+   "desde": 22,
+   "colision": true,
+   "lods": [
+    {
+     "archivo": "SM_Lena_E4_LOD0.fbx",
+     "triangulos": 6724,
+     "vertices": 3798,
+     "slots": [
+      "madera",
+      "corteza",
+      "varas",
+      "ramaje"
+     ],
+     "caja_cm": [
+      [
+       -150.0,
+       -37.1,
+       -30.0
+      ],
+      [
+       198.2,
+       35.8,
+       128.5
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -150.0,
+       -35.8,
+       -30.0
+      ],
+      [
+       198.2,
+       37.1,
+       128.5
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Lena_E4_LOD1.fbx",
+     "triangulos": 1500,
+     "vertices": 925,
+     "slots": [
+      "madera",
+      "corteza",
+      "varas",
+      "ramaje"
+     ],
+     "caja_cm": [
+      [
+       -150.0,
+       -35.5,
+       -30.0
+      ],
+      [
+       195.9,
+       37.0,
+       132.2
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -150.0,
+       -37.0,
+       -30.0
+      ],
+      [
+       195.9,
+       35.5,
+       132.2
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Lena_E4_LOD2.fbx",
+     "triangulos": 90,
+     "vertices": 60,
+     "slots": [
+      "madera",
+      "corteza"
+     ],
+     "caja_cm": [
+      [
+       -150.0,
+       -34.0,
+       -30.0
+      ],
+      [
+       150.0,
+       34.0,
+       115.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -150.0,
+       -34.0,
+       -30.0
+      ],
+      [
+       150.0,
+       34.0,
+       115.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Lena_E5",
+   "obra": "monton",
+   "ficha": "Leña de roble hendida, apilada, escalón 5: pila de 2.8 m de largo y 1.00 m de alto en dos filas entre estacas, para unas 60 cargas de 25 kg.",
+   "certeza": "reconstruccion",
+   "tareas": [],
+   "capa": null,
+   "escalon": 5,
+   "cargas": 60,
+   "desde": 45,
+   "colision": true,
+   "lods": [
+    {
+     "archivo": "SM_Lena_E5_LOD0.fbx",
+     "triangulos": 13748,
+     "vertices": 7706,
+     "slots": [
+      "madera",
+      "corteza",
+      "varas",
+      "ramaje"
+     ],
+     "caja_cm": [
+      [
+       -155.0,
+       -68.8,
+       -30.0
+      ],
+      [
+       207.7,
+       69.1,
+       129.7
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -155.0,
+       -69.1,
+       -30.0
+      ],
+      [
+       207.7,
+       68.8,
+       129.7
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Lena_E5_LOD1.fbx",
+     "triangulos": 2880,
+     "vertices": 1757,
+     "slots": [
+      "madera",
+      "corteza",
+      "varas",
+      "ramaje"
+     ],
+     "caja_cm": [
+      [
+       -155.0,
+       -70.3,
+       -30.0
+      ],
+      [
+       209.6,
+       69.2,
+       124.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -155.0,
+       -69.2,
+       -30.0
+      ],
+      [
+       209.6,
+       70.3,
+       124.0
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Lena_E5_LOD2.fbx",
+     "triangulos": 180,
+     "vertices": 120,
+     "slots": [
+      "madera",
+      "corteza"
+     ],
+     "caja_cm": [
+      [
+       -155.0,
+       -66.5,
+       -30.0
+      ],
+      [
+       155.0,
+       66.5,
+       115.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -155.0,
+       -66.5,
+       -30.0
+      ],
+      [
+       155.0,
+       66.5,
+       115.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Piedra_E1",
+   "obra": "monton",
+   "ficha": "Piedra del cerro sin labrar, escalón 1: montón de lajas y bloques angulosos (0.06 m³), para unas 4 cargas de 25 kg.",
+   "certeza": "reconstruccion",
+   "tareas": [],
+   "capa": null,
+   "escalon": 1,
+   "cargas": 4,
+   "desde": 1,
+   "colision": false,
+   "lods": [
+    {
+     "archivo": "SM_Piedra_E1_LOD0.fbx",
+     "triangulos": 464,
+     "vertices": 297,
+     "slots": [
+      "piedra"
+     ],
+     "caja_cm": [
+      [
+       -56.5,
+       -56.5,
+       -5.0
+      ],
+      [
+       65.9,
+       57.2,
+       39.1
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -56.5,
+       -57.2,
+       -5.0
+      ],
+      [
+       65.9,
+       56.5,
+       39.1
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Piedra_E1_LOD1.fbx",
+     "triangulos": 168,
+     "vertices": 113,
+     "slots": [
+      "piedra"
+     ],
+     "caja_cm": [
+      [
+       -49.5,
+       -56.5,
+       -5.0
+      ],
+      [
+       47.7,
+       57.2,
+       39.1
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -49.5,
+       -57.2,
+       -5.0
+      ],
+      [
+       47.7,
+       56.5,
+       39.1
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Piedra_E1_LOD2.fbx",
+     "triangulos": 24,
+     "vertices": 17,
+     "slots": [
+      "piedra"
+     ],
+     "caja_cm": [
+      [
+       -43.4,
+       -40.4,
+       -5.0
+      ],
+      [
+       46.8,
+       49.7,
+       13.8
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -43.4,
+       -49.7,
+       -5.0
+      ],
+      [
+       46.8,
+       40.4,
+       13.8
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Piedra_E2",
+   "obra": "monton",
+   "ficha": "Piedra del cerro sin labrar, escalón 2: montón de lajas y bloques angulosos (0.19 m³), para unas 12 cargas de 25 kg.",
+   "certeza": "reconstruccion",
+   "tareas": [],
+   "capa": null,
+   "escalon": 2,
+   "cargas": 12,
+   "desde": 8,
+   "colision": false,
+   "lods": [
+    {
+     "archivo": "SM_Piedra_E2_LOD0.fbx",
+     "triangulos": 536,
+     "vertices": 345,
+     "slots": [
+      "piedra"
+     ],
+     "caja_cm": [
+      [
+       -78.7,
+       -82.9,
+       -5.0
+      ],
+      [
+       69.7,
+       79.9,
+       39.7
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -78.7,
+       -79.9,
+       -5.0
+      ],
+      [
+       69.7,
+       82.9,
+       39.7
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Piedra_E2_LOD1.fbx",
+     "triangulos": 192,
+     "vertices": 129,
+     "slots": [
+      "piedra"
+     ],
+     "caja_cm": [
+      [
+       -78.7,
+       -65.9,
+       -5.0
+      ],
+      [
+       67.2,
+       79.9,
+       36.7
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -78.7,
+       -79.9,
+       -5.0
+      ],
+      [
+       67.2,
+       65.9,
+       36.7
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Piedra_E2_LOD2.fbx",
+     "triangulos": 24,
+     "vertices": 17,
+     "slots": [
+      "piedra"
+     ],
+     "caja_cm": [
+      [
+       -62.8,
+       -65.9,
+       -5.0
+      ],
+      [
+       67.2,
+       64.1,
+       24.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -62.8,
+       -64.1,
+       -5.0
+      ],
+      [
+       67.2,
+       65.9,
+       24.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Piedra_E3",
+   "obra": "monton",
+   "ficha": "Piedra del cerro sin labrar, escalón 3: montón de lajas y bloques angulosos (0.48 m³), para unas 30 cargas de 25 kg.",
+   "certeza": "reconstruccion",
+   "tareas": [],
+   "capa": null,
+   "escalon": 3,
+   "cargas": 30,
+   "desde": 20,
+   "colision": true,
+   "lods": [
+    {
+     "archivo": "SM_Piedra_E3_LOD0.fbx",
+     "triangulos": 620,
+     "vertices": 401,
+     "slots": [
+      "piedra"
+     ],
+     "caja_cm": [
+      [
+       -95.1,
+       -101.7,
+       -5.6
+      ],
+      [
+       94.3,
+       97.3,
+       58.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -95.1,
+       -97.3,
+       -5.6
+      ],
+      [
+       94.3,
+       101.7,
+       58.0
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Piedra_E3_LOD1.fbx",
+     "triangulos": 228,
+     "vertices": 153,
+     "slots": [
+      "piedra"
+     ],
+     "caja_cm": [
+      [
+       -95.1,
+       -101.7,
+       -5.0
+      ],
+      [
+       90.1,
+       90.9,
+       58.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -95.1,
+       -90.9,
+       -5.0
+      ],
+      [
+       90.1,
+       101.7,
+       58.0
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Piedra_E3_LOD2.fbx",
+     "triangulos": 24,
+     "vertices": 17,
+     "slots": [
+      "piedra"
+     ],
+     "caja_cm": [
+      [
+       -92.5,
+       -95.9,
+       -5.0
+      ],
+      [
+       83.9,
+       80.5,
+       26.8
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -92.5,
+       -80.5,
+       -5.0
+      ],
+      [
+       83.9,
+       95.9,
+       26.8
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Piedra_E4",
+   "obra": "monton",
+   "ficha": "Piedra del cerro sin labrar, escalón 4: montón de lajas y bloques angulosos (0.96 m³), para unas 60 cargas de 25 kg.",
+   "certeza": "reconstruccion",
+   "tareas": [],
+   "capa": null,
+   "escalon": 4,
+   "cargas": 60,
+   "desde": 45,
+   "colision": true,
+   "lods": [
+    {
+     "archivo": "SM_Piedra_E4_LOD0.fbx",
+     "triangulos": 704,
+     "vertices": 457,
+     "slots": [
+      "piedra"
+     ],
+     "caja_cm": [
+      [
+       -116.8,
+       -131.9,
+       -5.0
+      ],
+      [
+       125.6,
+       130.1,
+       55.3
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -116.8,
+       -130.1,
+       -5.0
+      ],
+      [
+       125.6,
+       131.9,
+       55.3
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Piedra_E4_LOD1.fbx",
+     "triangulos": 264,
+     "vertices": 177,
+     "slots": [
+      "piedra"
+     ],
+     "caja_cm": [
+      [
+       -111.6,
+       -131.9,
+       -5.0
+      ],
+      [
+       125.6,
+       130.1,
+       55.3
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -111.6,
+       -130.1,
+       -5.0
+      ],
+      [
+       125.6,
+       131.9,
+       55.3
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Piedra_E4_LOD2.fbx",
+     "triangulos": 24,
+     "vertices": 17,
+     "slots": [
+      "piedra"
+     ],
+     "caja_cm": [
+      [
+       -111.6,
+       -92.2,
+       -5.0
+      ],
+      [
+       110.7,
+       130.1,
+       35.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -111.6,
+       -130.1,
+       -5.0
+      ],
+      [
+       110.7,
+       92.2,
+       35.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Piedra_E5",
+   "obra": "monton",
+   "ficha": "Piedra del cerro sin labrar, escalón 5: montón de lajas y bloques angulosos (1.92 m³), para unas 120 cargas de 25 kg.",
+   "certeza": "reconstruccion",
+   "tareas": [],
+   "capa": null,
+   "escalon": 5,
+   "cargas": 120,
+   "desde": 90,
+   "colision": true,
+   "lods": [
+    {
+     "archivo": "SM_Piedra_E5_LOD0.fbx",
+     "triangulos": 812,
+     "vertices": 529,
+     "slots": [
+      "piedra"
+     ],
+     "caja_cm": [
+      [
+       -150.1,
+       -149.7,
+       -5.0
+      ],
+      [
+       141.9,
+       154.6,
+       60.2
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -150.1,
+       -154.6,
+       -5.0
+      ],
+      [
+       141.9,
+       149.7,
+       60.2
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Piedra_E5_LOD1.fbx",
+     "triangulos": 300,
+     "vertices": 201,
+     "slots": [
+      "piedra"
+     ],
+     "caja_cm": [
+      [
+       -141.2,
+       -149.7,
+       -5.0
+      ],
+      [
+       141.9,
+       151.8,
+       59.6
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -141.2,
+       -151.8,
+       -5.0
+      ],
+      [
+       141.9,
+       149.7,
+       59.6
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Piedra_E5_LOD2.fbx",
+     "triangulos": 24,
+     "vertices": 17,
+     "slots": [
+      "piedra"
+     ],
+     "caja_cm": [
+      [
+       -138.2,
+       -149.7,
+       -5.0
+      ],
+      [
+       141.9,
+       130.4,
+       53.5
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -138.2,
+       -130.4,
+       -5.0
+      ],
+      [
+       141.9,
+       149.7,
+       53.5
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Tierra_E1",
+   "obra": "monton",
+   "ficha": "Tierra y xabre sueltos (y el barro sacado), escalón 1: montón de tierra suelta (0.08 m³), para unas 4 cargas de 25 kg.",
+   "certeza": "reconstruccion",
+   "tareas": [],
+   "capa": null,
+   "escalon": 1,
+   "cargas": 4,
+   "desde": 1,
+   "colision": false,
+   "lods": [
+    {
+     "archivo": "SM_Tierra_E1_LOD0.fbx",
+     "triangulos": 680,
+     "vertices": 377,
+     "slots": [
+      "tierra"
+     ],
+     "caja_cm": [
+      [
+       -48.2,
+       -42.6,
+       -5.0
+      ],
+      [
+       46.4,
+       49.5,
+       24.4
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -48.2,
+       -49.5,
+       -5.0
+      ],
+      [
+       46.4,
+       42.6,
+       24.4
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Tierra_E1_LOD1.fbx",
+     "triangulos": 172,
+     "vertices": 101,
+     "slots": [
+      "tierra"
+     ],
+     "caja_cm": [
+      [
+       -46.4,
+       -42.6,
+       -5.0
+      ],
+      [
+       45.1,
+       49.5,
+       23.4
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -46.4,
+       -49.5,
+       -5.0
+      ],
+      [
+       45.1,
+       42.6,
+       23.4
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Tierra_E1_LOD2.fbx",
+     "triangulos": 24,
+     "vertices": 17,
+     "slots": [
+      "tierra"
+     ],
+     "caja_cm": [
+      [
+       -45.0,
+       -40.5,
+       -5.0
+      ],
+      [
+       45.1,
+       49.5,
+       20.7
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -45.0,
+       -49.5,
+       -5.0
+      ],
+      [
+       45.1,
+       40.5,
+       20.7
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Tierra_E2",
+   "obra": "monton",
+   "ficha": "Tierra y xabre sueltos (y el barro sacado), escalón 2: montón de tierra suelta (0.23 m³), para unas 12 cargas de 25 kg.",
+   "certeza": "reconstruccion",
+   "tareas": [],
+   "capa": null,
+   "escalon": 2,
+   "cargas": 12,
+   "desde": 8,
+   "colision": false,
+   "lods": [
+    {
+     "archivo": "SM_Tierra_E2_LOD0.fbx",
+     "triangulos": 700,
+     "vertices": 389,
+     "slots": [
+      "tierra"
+     ],
+     "caja_cm": [
+      [
+       -71.2,
+       -69.7,
+       -5.0
+      ],
+      [
+       63.0,
+       66.1,
+       35.6
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -71.2,
+       -66.1,
+       -5.0
+      ],
+      [
+       63.0,
+       69.7,
+       35.6
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Tierra_E2_LOD1.fbx",
+     "triangulos": 192,
+     "vertices": 113,
+     "slots": [
+      "tierra"
+     ],
+     "caja_cm": [
+      [
+       -71.2,
+       -69.0,
+       -5.0
+      ],
+      [
+       62.3,
+       66.0,
+       35.6
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -71.2,
+       -66.0,
+       -5.0
+      ],
+      [
+       62.3,
+       69.0,
+       35.6
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Tierra_E2_LOD2.fbx",
+     "triangulos": 24,
+     "vertices": 17,
+     "slots": [
+      "tierra"
+     ],
+     "caja_cm": [
+      [
+       -71.2,
+       -69.0,
+       -5.0
+      ],
+      [
+       58.7,
+       60.9,
+       35.6
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -71.2,
+       -60.9,
+       -5.0
+      ],
+      [
+       58.7,
+       69.0,
+       35.6
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Tierra_E3",
+   "obra": "monton",
+   "ficha": "Tierra y xabre sueltos (y el barro sacado), escalón 3: montón de tierra suelta (0.57 m³), para unas 30 cargas de 25 kg.",
+   "certeza": "reconstruccion",
+   "tareas": [],
+   "capa": null,
+   "escalon": 3,
+   "cargas": 30,
+   "desde": 20,
+   "colision": false,
+   "lods": [
+    {
+     "archivo": "SM_Tierra_E3_LOD0.fbx",
+     "triangulos": 740,
+     "vertices": 413,
+     "slots": [
+      "tierra"
+     ],
+     "caja_cm": [
+      [
+       -98.4,
+       -93.5,
+       -5.0
+      ],
+      [
+       82.9,
+       93.8,
+       47.7
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -98.4,
+       -93.8,
+       -5.0
+      ],
+      [
+       82.9,
+       93.5,
+       47.7
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Tierra_E3_LOD1.fbx",
+     "triangulos": 192,
+     "vertices": 113,
+     "slots": [
+      "tierra"
+     ],
+     "caja_cm": [
+      [
+       -98.4,
+       -89.7,
+       -5.0
+      ],
+      [
+       82.9,
+       89.5,
+       45.8
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -98.4,
+       -89.5,
+       -5.0
+      ],
+      [
+       82.9,
+       89.7,
+       45.8
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Tierra_E3_LOD2.fbx",
+     "triangulos": 24,
+     "vertices": 17,
+     "slots": [
+      "tierra"
+     ],
+     "caja_cm": [
+      [
+       -98.4,
+       -86.7,
+       -5.0
+      ],
+      [
+       77.9,
+       89.5,
+       41.3
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -98.4,
+       -89.5,
+       -5.0
+      ],
+      [
+       77.9,
+       86.7,
+       41.3
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Tierra_E4",
+   "obra": "monton",
+   "ficha": "Tierra y xabre sueltos (y el barro sacado), escalón 4: montón de tierra suelta (1.14 m³), para unas 60 cargas de 25 kg.",
+   "certeza": "reconstruccion",
+   "tareas": [],
+   "capa": null,
+   "escalon": 4,
+   "cargas": 60,
+   "desde": 45,
+   "colision": false,
+   "lods": [
+    {
+     "archivo": "SM_Tierra_E4_LOD0.fbx",
+     "triangulos": 760,
+     "vertices": 425,
+     "slots": [
+      "tierra"
+     ],
+     "caja_cm": [
+      [
+       -109.2,
+       -111.8,
+       -5.0
+      ],
+      [
+       121.5,
+       119.8,
+       60.6
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -109.2,
+       -119.8,
+       -5.0
+      ],
+      [
+       121.5,
+       111.8,
+       60.6
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Tierra_E4_LOD1.fbx",
+     "triangulos": 212,
+     "vertices": 125,
+     "slots": [
+      "tierra"
+     ],
+     "caja_cm": [
+      [
+       -107.9,
+       -111.8,
+       -5.0
+      ],
+      [
+       120.9,
+       119.6,
+       60.6
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -107.9,
+       -119.6,
+       -5.0
+      ],
+      [
+       120.9,
+       111.8,
+       60.6
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Tierra_E4_LOD2.fbx",
+     "triangulos": 24,
+     "vertices": 17,
+     "slots": [
+      "tierra"
+     ],
+     "caja_cm": [
+      [
+       -101.2,
+       -102.5,
+       -5.0
+      ],
+      [
+       120.9,
+       119.6,
+       60.6
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -101.2,
+       -119.6,
+       -5.0
+      ],
+      [
+       120.9,
+       102.5,
+       60.6
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Tierra_E5",
+   "obra": "monton",
+   "ficha": "Tierra y xabre sueltos (y el barro sacado), escalón 5: montón de tierra suelta (2.28 m³), para unas 120 cargas de 25 kg.",
+   "certeza": "reconstruccion",
+   "tareas": [],
+   "capa": null,
+   "escalon": 5,
+   "cargas": 120,
+   "desde": 90,
+   "colision": false,
+   "lods": [
+    {
+     "archivo": "SM_Tierra_E5_LOD0.fbx",
+     "triangulos": 800,
+     "vertices": 449,
+     "slots": [
+      "tierra"
+     ],
+     "caja_cm": [
+      [
+       -146.1,
+       -131.5,
+       -5.0
+      ],
+      [
+       148.3,
+       154.5,
+       75.8
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -146.1,
+       -154.5,
+       -5.0
+      ],
+      [
+       148.3,
+       131.5,
+       75.8
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Tierra_E5_LOD1.fbx",
+     "triangulos": 212,
+     "vertices": 125,
+     "slots": [
+      "tierra"
+     ],
+     "caja_cm": [
+      [
+       -142.1,
+       -130.4,
+       -5.0
+      ],
+      [
+       144.2,
+       154.5,
+       75.8
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -142.1,
+       -154.5,
+       -5.0
+      ],
+      [
+       144.2,
+       130.4,
+       75.8
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Tierra_E5_LOD2.fbx",
+     "triangulos": 24,
+     "vertices": 17,
+     "slots": [
+      "tierra"
+     ],
+     "caja_cm": [
+      [
+       -142.1,
+       -125.3,
+       -5.0
+      ],
+      [
+       137.7,
+       154.5,
+       75.8
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -142.1,
+       -154.5,
+       -5.0
+      ],
+      [
+       137.7,
+       125.3,
+       75.8
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Brezo_E1",
+   "obra": "monton",
+   "ficha": "Brezo cortado en haces para la cubierta, escalón 1: haces de brezo (6) sueltos, para unas 1 cargas de 25 kg.",
+   "certeza": "reconstruccion",
+   "tareas": [],
+   "capa": null,
+   "escalon": 1,
+   "cargas": 1,
+   "desde": 1,
+   "colision": false,
+   "lods": [
+    {
+     "archivo": "SM_Brezo_E1_LOD0.fbx",
+     "triangulos": 2520,
+     "vertices": 1908,
+     "slots": [
+      "varas",
+      "cubierta"
+     ],
+     "caja_cm": [
+      [
+       -72.1,
+       -83.5,
+       -15.3
+      ],
+      [
+       112.1,
+       84.5,
+       66.3
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -72.1,
+       -84.5,
+       -15.3
+      ],
+      [
+       112.1,
+       83.5,
+       66.3
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Brezo_E1_LOD1.fbx",
+     "triangulos": 468,
+     "vertices": 360,
+     "slots": [
+      "varas",
+      "cubierta"
+     ],
+     "caja_cm": [
+      [
+       -72.1,
+       -21.7,
+       -1.2
+      ],
+      [
+       81.2,
+       73.3,
+       57.9
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -72.1,
+       -73.3,
+       -1.2
+      ],
+      [
+       81.2,
+       21.7,
+       57.9
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Brezo_E1_LOD2.fbx",
+     "triangulos": 24,
+     "vertices": 17,
+     "slots": [
+      "cubierta"
+     ],
+     "caja_cm": [
+      [
+       -43.5,
+       -45.0,
+       -5.0
+      ],
+      [
+       68.4,
+       66.9,
+       14.9
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -43.5,
+       -66.9,
+       -5.0
+      ],
+      [
+       68.4,
+       45.0,
+       14.9
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Brezo_E2",
+   "obra": "monton",
+   "ficha": "Brezo cortado en haces para la cubierta, escalón 2: haces de brezo (18) cruzados en un montón, para unas 3 cargas de 25 kg.",
+   "certeza": "reconstruccion",
+   "tareas": [],
+   "capa": null,
+   "escalon": 2,
+   "cargas": 3,
+   "desde": 2,
+   "colision": false,
+   "lods": [
+    {
+     "archivo": "SM_Brezo_E2_LOD0.fbx",
+     "triangulos": 8948,
+     "vertices": 6703,
+     "slots": [
+      "varas",
+      "cubierta"
+     ],
+     "caja_cm": [
+      [
+       -132.5,
+       -135.1,
+       -67.2
+      ],
+      [
+       152.2,
+       139.2,
+       104.8
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -132.5,
+       -139.2,
+       -67.2
+      ],
+      [
+       152.2,
+       135.1,
+       104.8
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Brezo_E2_LOD1.fbx",
+     "triangulos": 1846,
+     "vertices": 1402,
+     "slots": [
+      "varas",
+      "cubierta"
+     ],
+     "caja_cm": [
+      [
+       -127.4,
+       -119.1,
+       -19.9
+      ],
+      [
+       121.7,
+       132.2,
+       100.9
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -127.4,
+       -132.2,
+       -19.9
+      ],
+      [
+       121.7,
+       119.1,
+       100.9
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Brezo_E2_LOD2.fbx",
+     "triangulos": 24,
+     "vertices": 17,
+     "slots": [
+      "cubierta"
+     ],
+     "caja_cm": [
+      [
+       -75.7,
+       -64.9,
+       -5.0
+      ],
+      [
+       85.7,
+       102.1,
+       56.3
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -75.7,
+       -102.1,
+       -5.0
+      ],
+      [
+       85.7,
+       64.9,
+       56.3
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Brezo_E3",
+   "obra": "monton",
+   "ficha": "Brezo cortado en haces para la cubierta, escalón 3: haces de brezo (48) cruzados en un montón, para unas 8 cargas de 25 kg.",
+   "certeza": "reconstruccion",
+   "tareas": [],
+   "capa": null,
+   "escalon": 3,
+   "cargas": 8,
+   "desde": 5,
+   "colision": false,
+   "lods": [
+    {
+     "archivo": "SM_Brezo_E3_LOD0.fbx",
+     "triangulos": 13868,
+     "vertices": 10417,
+     "slots": [
+      "varas",
+      "cubierta"
+     ],
+     "caja_cm": [
+      [
+       -166.0,
+       -178.8,
+       -30.5
+      ],
+      [
+       175.5,
+       169.0,
+       146.4
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -166.0,
+       -169.0,
+       -30.5
+      ],
+      [
+       175.5,
+       178.8,
+       146.4
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Brezo_E3_LOD1.fbx",
+     "triangulos": 2554,
+     "vertices": 1936,
+     "slots": [
+      "varas",
+      "cubierta"
+     ],
+     "caja_cm": [
+      [
+       -167.9,
+       -175.6,
+       -36.6
+      ],
+      [
+       161.8,
+       170.5,
+       116.5
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -167.9,
+       -170.5,
+       -36.6
+      ],
+      [
+       161.8,
+       175.6,
+       116.5
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Brezo_E3_LOD2.fbx",
+     "triangulos": 24,
+     "vertices": 17,
+     "slots": [
+      "cubierta"
+     ],
+     "caja_cm": [
+      [
+       -129.5,
+       -128.6,
+       -5.0
+      ],
+      [
+       94.3,
+       95.1,
+       98.3
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -129.5,
+       -95.1,
+       -5.0
+      ],
+      [
+       94.3,
+       128.6,
+       98.3
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Brezo_E4",
+   "obra": "monton",
+   "ficha": "Brezo cortado en haces para la cubierta, escalón 4: haces de brezo (96) cruzados en un montón, para unas 16 cargas de 25 kg.",
+   "certeza": "reconstruccion",
+   "tareas": [],
+   "capa": null,
+   "escalon": 4,
+   "cargas": 16,
+   "desde": 12,
+   "colision": false,
+   "lods": [
+    {
+     "archivo": "SM_Brezo_E4_LOD0.fbx",
+     "triangulos": 13868,
+     "vertices": 10417,
+     "slots": [
+      "varas",
+      "cubierta"
+     ],
+     "caja_cm": [
+      [
+       -190.8,
+       -187.3,
+       -22.9
+      ],
+      [
+       194.8,
+       199.2,
+       157.2
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -190.8,
+       -199.2,
+       -22.9
+      ],
+      [
+       194.8,
+       187.3,
+       157.2
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Brezo_E4_LOD1.fbx",
+     "triangulos": 2554,
+     "vertices": 1936,
+     "slots": [
+      "varas",
+      "cubierta"
+     ],
+     "caja_cm": [
+      [
+       -202.6,
+       -174.4,
+       -21.4
+      ],
+      [
+       187.9,
+       178.4,
+       152.1
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -202.6,
+       -178.4,
+       -21.4
+      ],
+      [
+       187.9,
+       174.4,
+       152.1
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Brezo_E4_LOD2.fbx",
+     "triangulos": 24,
+     "vertices": 17,
+     "slots": [
+      "cubierta"
+     ],
+     "caja_cm": [
+      [
+       -142.6,
+       -152.8,
+       -5.0
+      ],
+      [
+       139.4,
+       129.2,
+       109.5
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -142.6,
+       -129.2,
+       -5.0
+      ],
+      [
+       139.4,
+       152.8,
+       109.5
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Brezo_E5",
+   "obra": "monton",
+   "ficha": "Brezo cortado en haces para la cubierta, escalón 5: haces de brezo (192) cruzados en un montón, para unas 32 cargas de 25 kg.",
+   "certeza": "reconstruccion",
+   "tareas": [],
+   "capa": null,
+   "escalon": 5,
+   "cargas": 32,
+   "desde": 24,
+   "colision": false,
+   "lods": [
+    {
+     "archivo": "SM_Brezo_E5_LOD0.fbx",
+     "triangulos": 13868,
+     "vertices": 10417,
+     "slots": [
+      "varas",
+      "cubierta"
+     ],
+     "caja_cm": [
+      [
+       -248.4,
+       -217.8,
+       -34.7
+      ],
+      [
+       228.5,
+       217.0,
+       173.6
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -248.4,
+       -217.0,
+       -34.7
+      ],
+      [
+       228.5,
+       217.8,
+       173.6
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Brezo_E5_LOD1.fbx",
+     "triangulos": 2554,
+     "vertices": 1936,
+     "slots": [
+      "varas",
+      "cubierta"
+     ],
+     "caja_cm": [
+      [
+       -213.3,
+       -220.9,
+       -5.0
+      ],
+      [
+       235.3,
+       208.9,
+       157.8
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -213.3,
+       -208.9,
+       -5.0
+      ],
+      [
+       235.3,
+       220.9,
+       157.8
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Brezo_E5_LOD2.fbx",
+     "triangulos": 24,
+     "vertices": 17,
+     "slots": [
+      "cubierta"
+     ],
+     "caja_cm": [
+      [
+       -168.5,
+       -150.9,
+       -5.0
+      ],
+      [
+       186.8,
+       217.0,
+       123.7
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -168.5,
+       -217.0,
+       -5.0
+      ],
+      [
+       186.8,
+       150.9,
+       123.7
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

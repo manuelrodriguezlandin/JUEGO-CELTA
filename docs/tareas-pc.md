@@ -671,6 +671,215 @@ powershell -ExecutionPolicy Bypass -File tools\unreal\cabanas.ps1
 
 **Siguiente (Xoán y Antía):** pelo y lana de biblioteca en `MI_<especie>_Capa<n>` (Megascans o Poly Haven, con su licencia en `licencias.md`); el actor de rebaño que lea `herd_view` y la zona del núcleo; crías con la misma malla a escala 0,65 mientras no haya otras.
 
+### 3.21 ⏳ Por probar en el PC: la cámara del gestor y las cabañas por estado de obra (U1, criterios 4 y 6; Antía, 22-12-2026; rama `claude/unreal-capa-juego`)
+
+**Qué es:** la capa de juego empieza a sustituir a los cilindros y las cajas (ADR 0045, «Capa de juego de U1–U2»).
+- **La cámara del gestor** (`ALethesCameraPawn`, `demo-unreal.md` §5.3): es el jugador por defecto del modo de juego. Usa Enhanced Input, con las acciones y el contexto creados en C++, sin recursos del editor.
+- **Las cabañas** (`ALethesHut`, una por obra con solar): cada capa de Xoán sale cuando el núcleo da su tarea por empezada (`galsim_world_work_tasks`, nueva en la interfaz C). Son postes, entramado, barro, cubierta, puerta y hogar. El entramado y el barro crecen alrededor de la pared con `Avance`. Al lado, los montones de la obra (troncos, piedra, tierra y brezo) mientras se usan.
+- **Los cilindros y las cajas** de `GalSimTestActor` se apagan, porque `ALethesScene` toma su sitio. El texto de pantalla y el sonido siguen igual.
+
+**Antes:** §3.12–§3.15 y el `cabanas.ps1` de §3.13 (las piezas en `/Game/Castro/Cabanas`). La biblioteca del núcleo **hay que recompilarla**, porque la interfaz trae dos funciones nuevas. Sin ellas, el editor no enlaza (LNK2019 con `galsim_world_work_tasks`).
+
+**Órdenes** (PowerShell, en la carpeta del proyecto, tras `git fetch` y `git checkout claude/unreal-capa-juego`):
+```powershell
+cmake --preset unreal
+cmake --build --preset unreal --target galsim_core galsim_text
+python tools\validar_unreal.py
+powershell -ExecutionPolicy Bypass -File tools\unreal\cabanas.ps1          # solo si no se hizo en 3.13
+powershell -ExecutionPolicy Bypass -File tools\unreal\terreno.ps1          # vuelve a poner las cabañas de vista previa (cambia su desorden)
+powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1 -Relieve ano1 -Calidad baja -Jugar -SegundosJuego 600
+```
+`primera.ps1` compila `LethesEditor`. Cambian el módulo `Lethes` (siete archivos nuevos), `Lethes.Build.cs` (`EnhancedInput`, `NavigationSystem`, `AssetRegistry`, `Json`), `Lethes.uproject` (el plugin `EnhancedInput`), `Config/DefaultInput.ini` y el trabajador (`TaskProgress` y `TaskLabels` en `FGalSimWork`).
+
+**Qué mirar:**
+1. **Que compile.** Las firmas de las que no estoy segura llevan `// PC: comprobar firma` en el código. Si una falla, copia el error:
+   - `UInputMappingContext::MapKey` devuelve `FEnhancedActionKeyMapping&`;
+   - `ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(LocalPlayer)`;
+   - `UInputModifierSwizzleAxis::Order` y la cabecera `InputModifiers.h`;
+   - `SetCollisionObjectType` y `RegisterComponent` en componentes creados durante el juego.
+2. **En el registro** (`game\Saved\Logs\Lethes.log`):
+   - `Lethes: camara del gestor con Enhanced Input (IMC_Gestor)`;
+   - `Lethes: escena con 28 solares (lugares_terreno.json)`;
+   - ninguna línea `Lethes: no /Game/Castro/Cabanas/…`.
+   - Si sale `sin Enhanced Input`, la cámara sigue funcionando: lee las teclas a mano, sin rueda. Apúntalo.
+3. **La cámara**, al empezar:
+   - desde el noroeste mirando a la croa, con unos −10° y el horizonte en el cuadro;
+   - **WASD y las flechas** la llevan por el suelo, más deprisa cuanto más alta; **Mayús** la triplica;
+   - **la rueda** acerca o aleja hacia el punto mirado, sin cambiar el cabeceo;
+   - **Q/E** giran alrededor de ese punto;
+   - **el botón central**, arrastrando, orbita: a los lados gira y arriba y abajo cambia el cabeceo entre −8° y −70°.
+4. **Los límites:**
+   - acercando con la rueda, se para a unos 5 m del suelo;
+   - alejando, se para a 400 m;
+   - por el cerro sube y baja con el suelo sin dar saltos ni meterse dentro;
+   - hacia el borde del relieve fino se para unos 20 m antes. Apunta si en algún sitio se ve el suelo por dentro.
+5. **Las cabañas**, en los solares de la croa:
+   - las obras de la fundación tienen postes, montones de troncos o de brezo y, más tarde, entramado o barro a medias;
+   - no en cuadrícula, con la puerta al sureste más o menos 20° (o ladera abajo si el solar cae entre el este y el sur), nunca entre el suroeste y el noroeste (Iria, reconstrucción: abrigo de los temporales del oeste);
+   - pegadas al suelo y sin rendijas, en el mismo sitio que las de vista previa del editor.
+   - Con `-SegundosJuego 600 -Velocidad 3` pasan unos 200 días (§3.23): apunta si alguna capa aparece o crece.
+   - Una vivienda sin techo (`Condition` 2) no lleva cubierta.
+6. **El coste:** `stat fps` y `stat unit` en el plano A (la vista de salida). Compáralo con §3.15.
+7. Apunta aquí el resultado, con capturas y cifras, en una rama `claude/pc-capa-juego`.
+
+### 3.22 ⏳ Por probar en el PC: la gente andando a su sitio y el ganado de cada casa (U1 criterio 5, U2; Antía, 22-12-2026; ramas `claude/unreal-capa-juego` y `claude/unreal-ritmo`, P1318–P1321)
+
+**Qué es:**
+- **Una persona por cada vivo del castro** (`ALethesPerson`): el maniquí de Epic (Manny para ellos y Quinn para ellas), con andar y estar. Lleva la estatura de la biblia por sexo y edad, con ±4 % por persona.
+- **Cada franja va a su sitio de la foto:**
+  - si construye, junto a su cabaña;
+  - en casa, dentro de la vivienda donde duerme su casa (o en Alto do Castro si su casa aún duerme allí);
+  - si trabaja, en su rincón de su sitio: un punto del área de `lugares_terreno.json`, el mismo cada día para cada persona.
+- **Por dónde va:**
+  - por la malla de navegación si llega a los dos extremos (en la croa, rodeando las cabañas);
+  - si no, por los caminos de `lugares_terreno.json`, pasando por la croa;
+  - si no hay camino, en recto. Siempre pegada al relieve.
+- **Cuándo llega** (P1319, P1320; rama `claude/unreal-ritmo`, 22-12-2026). El reloj y el andar van aparte:
+  - a ×1 anda a paso normal (1,3 m/s) y aprieta a 1,3× si va tarde (nunca más de 1,7 m/s);
+  - se la ve **salir** y **llegar** por el camino (los últimos 10 s; en la velada corta del verano y en la noche, algo menos, apretando);
+  - si no llegaría **un segundo antes de la mitad de su franja**, el tramo del medio se acorta: **fuera de cámara, corte seco**; **en cámara pero a más de 120 m, fundido corto** (P1036); **a menos de 120 m, nunca**: anda y llega tarde. Tampoco aterriza donde se la vería de cerca: si el sitio de llegada está a la vista y cerca, guarda más camino;
+  - «en cámara» es el encuadre de la cámara (con margen para el cuerpo) **o** que la malla se haya pintado hace poco (`WasRecentlyRendered`): basta con que uno de los dos diga que sí;
+  - **a quien sigues** (tecla **G**: la persona más cercana al punto que miras; G otra vez o mover la cámara la sueltan; `primera.ps1 -Seguir <id>` la sigue desde el principio) nunca se la corta ni se funde: si el viaje no cabe, **fundido a negro de 0,5 s** y la cámara la recoge a unos 30 m de su sitio, llegando (P1320). La G es provisional, para probar: la selección de U2 llamará a `FollowPerson`;
+  - a ×2–×3, quien va lejos (más de 30 m) se pone en su sitio con el fundido si se la ve, y con un corte si no (P1036).
+  - **De noche** (P1318) todos entran en su casa, salvo la vigía y la partida.
+- **El ganado** (`ALethesAnimal`): de cada casa, tantos animales de cada especie como cabezas redondeadas da el núcleo (bloque 1).
+  - Cada uno tiene su capa (`MI_<especie>_Capa<n>`), su tamaño (`escala_juego`) y, en las ovejas, 1 de cada 8 es carnero.
+  - Está en el sitio donde pastó hoy su rebaño, o junto a la cabaña de su casa.
+  - Se mueve a ratos a la `velocidad_cm_s` de su andar (por su tamaño, para que no resbalen las pezuñas), pasta (el cerdo hoza) o está quieto, y en la velada se tumba.
+
+**Antes:**
+- §3.21.
+- El maniquí en el proyecto, con `tools\unreal\maniqui.ps1`. Copia la carpeta `Mannequins` del paquete Third Person que trae el motor (en `Templates`) a `game\Content\Characters\Mannequins`. No se sube: es contenido de Epic.
+- El ganado de Xoán (§3.20, rama `claude/xoan-animales`; `cabanas.ps1` lo importa a `/Game/Castro/Animales`). Sin él, la gente sale igual y el ganado no; el registro lo dice una vez por especie.
+
+**Órdenes:**
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\unreal\maniqui.ps1
+powershell -ExecutionPolicy Bypass -File tools\unreal\cabanas.ps1          # con el ganado de Xoán (3.20) ya en la rama
+powershell -ExecutionPolicy Bypass -File tools\unreal\terreno.ps1          # pone además el volumen de navegación de la croa
+powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1 -Relieve ano1 -Calidad baja -Jugar -SegundosJuego 600
+```
+
+**Qué mirar:**
+1. **`maniqui.ps1`** acaba en `MANIQUI: OK copiado de … (… mallas; andar: …; estar: …)`.
+   - Si sale `ERROR`, en el editor: *Add > Add Feature or Content Pack > Third Person* y cerrar. Deja lo mismo en `Content/Characters`.
+2. **`terreno.ps1`** dice `navegacion 300 x 300 x 80 m`. Si dice `sin forma` o `sin volumen`, la gente va por los caminos igualmente; apúntalo.
+3. **Que compile.** Las firmas marcadas `// PC: comprobar firma` son las de riesgo:
+   - `SetSkeletalMeshAsset`;
+   - `USkeletalMesh::GetBounds`;
+   - `IAssetRegistry::ScanPathsSynchronous` y `GetAssetsByPath`;
+   - `GetMaterialSlotNames` y `SetMaterialByName`.
+4. **En el registro:**
+   - `Lethes: maniqui SKM_Manny / SKM_Quinn, estar …, andar … (N recursos en /Game/Characters)`. Si `estar` o `andar` salen con `-`, copia la lista de animaciones de la carpeta `Anims` o `Animations` del maniquí.
+   - Cada minuto, `Lethes: 27 personas, N animales, M cabanas; caminos por NavMesh A, por los caminos B, rectos C; saltos D`. Apunta esas cifras al final.
+   - Si no sale ninguna por NavMesh, `show navigation` en la consola del juego dice si la malla está (verde en la croa).
+5. **La gente:**
+   - cada uno de pie sobre el suelo (ni enterrado ni flotando), del tamaño de su edad;
+   - al cambiar la franja (con el día de 120 s de ×1: mañana y tarde de 38–44 s, velada de 18–29 s y noche de 15 s), los cercanos echan a andar con el paso del maniquí sin patinar, y giran hacia donde van;
+   - los que van lejos salen andando, desaparecen del cuadro por el camino (o se funden, si la cámara los ve de lejos) y **llegan andando** los últimos metros; nadie aparece de golpe en su sitio a la vista;
+   - con la cámara en el suelo junto a alguien que va lejos: anda todo el camino y llega tarde (es lo que se quiere);
+   - con **G** sobre alguien que va al monte o al río: un fundido a negro corto y la cámara la recoge llegando;
+   - de noche, todos dentro de sus cabañas;
+   - en la croa rodean las cabañas en vez de atravesarlas, si la malla de navegación está.
+   - Apunta quién «patina» (anda más deprisa o más despacio que sus pies): el andar del maniquí se ha supuesto a 1,5 m/s (`WalkAnimCmPerSecond` de `ALethesScene`).
+6. **El ganado:**
+   - las vacas, ovejas, cabras y cerdos junto a las cabañas o en su pasto, con capas distintas, pastando o quietos, y a ratos andando sin resbalar;
+   - en la velada, tumbados;
+   - si un rebaño cambia de pasto lejos, aparece allí.
+7. **El coste:** `stat fps` y `stat unit` en los planos A y B (B: a pie en la croa con todos en pantalla). Apunta también `stat anim`.
+8. **DU3 (P1321), las medidas** (`demo-unreal.md` §8). Cada minuto el registro escribe, y `primera.ps1` copia la última:
+   `Lethes DU3: a X de Y en su sitio a mitad de franja (Z %, >= 95); b N apariciones secas a la vista a < 120 m (0); c S s por encima de 1,7 m/s, maxima V m/s; cortes …, fundidos … (… sin material), montajes …, tarde cerca …`
+   - **DU3a** cuenta, a ×1, en la mitad de cada franja (no la noche), cuántos están ya en su sitio: objetivo ≥ 95 %. «Tarde cerca» son los viajes que siguieron andando porque la cámara estaba a menos de 120 m: bajan DU3a a propósito.
+   - **DU3b**, saltos secos vistos a menos de 120 m de la cámara, donde salen o donde aterrizan: objetivo 0.
+   - **DU3c**, segundos de gente vista moviéndose a más de 1,7 m/s y la máxima: objetivo 0 s y ≤ 1,70.
+   - Tres pasadas de 10 minutos a ×1 (`-SegundosJuego 600`): (1) la cámara de arranque, sin tocarla; (2) la cámara baja sobre la croa (rueda), mirando la salida hacia los campos; (3) con G sobre alguien que va lejos (o `-Seguir <id>`, con un id de `gente` del texto). Apunta la línea DU3 de cada una y, en la tercera, cuántos montajes.
+   - **El fundido sin material:** mientras el material de la gente no tenga `LethesFundido` (§3.23, punto 8), el registro avisa una vez (`Lethes: el material de la gente no tiene el parametro LethesFundido`) y los fundidos lejanos son un salto (cuentan en «sin material»; están a más de 120 m, así que no entran en DU3b).
+9. Apunta aquí el resultado, con capturas y cifras, en la rama `claude/pc-capa-juego`.
+
+### 3.23 ⏳ Por probar en el PC: las velocidades y la tabla de gestos (U2 criterios 3 y 7; Antía, 22-12-2026; ramas `claude/unreal-capa-juego` y `claude/unreal-ritmo`, P1318, P1322–P1323)
+
+**Qué es:**
+- **Las velocidades del gestor** (P191, P1318). Las teclas son las de `menus.md` §12:
+  - **Espacio** pausa y vuelve a la velocidad de antes;
+  - **1** es ×1 (un día en **120 s**, con **15 s de noche** al final; las tres franjas se reparten el resto por sus `minutos_mes`: mañana y tarde de 38–44 s, velada de 18–29 s), **2** es ×2 (15 s) y **3** es ×3 (3 s), con las mismas proporciones;
+  - **4** es «hasta el próximo aviso». El hilo del núcleo avanza día tras día lo más deprisa que puede. Para cuando un día trae un aviso del texto (`TextGame::warnings`), la víspera de una asamblea o un robo por responder, o cuando pasa un año sin nada. Entonces el reloj queda en pausa y el registro dice por qué.
+  - Mientras tanto, solo se mueve el sol (P1036). El hilo del juego nunca llama al núcleo: lo hace todo `FGalSimWorker`.
+  - En la pausa, la gente y el ganado se quedan quietos donde están.
+- **La tabla de gestos** (`game/Datos/gestos.json`, versión 2): cada actividad de `actividades.json` tiene su gesto o «trabajar».
+  - Hay cambios por tarea de obra (se usarán cuando cruce la tarea), **por sitio** (P1322: acarrear en el monte, los robledales o la aliseda corta leña; en el xabre y la peña, cava; segar en la croa, la era, trabaja; cazar en el monte, espera de pie) y por franja («reunirse» e «hilar_tejer» se sientan al fuego en la velada; «quemar» siega la faja por la mañana y trabaja por la tarde).
+  - Quien está en cama duerme, y de noche todos (menos la vigía y la partida).
+  - «Cuidar» solo es cuidar a un niño si una criatura la tiene por cuidadora en esa franja (`Minders`); si no, trabaja junto al hogar (P1323).
+  - El primer 10 % de la velada, quien está en casa come sentada (P1323).
+  - **Edad mínima por gesto** (P1323; reconstrucción de Iria del 22-12): segar con hoz desde los 12, cortar leña con hacha y cavar fuerte desde los 14; por debajo, «trabajar» (gavillas, leña menuda). Es un dato de `gestos.json` (`edad_minima`, `menor`).
+  - Aún no hay animaciones de gesto: todos hacen el estar del maniquí al llegar. Cuando Xoán las haga (U2b), basta con poner su nombre en `animacion` y dejarlas en `/Game/Castro/Gestos`.
+- **El día de prueba pasa de 12 s a 120 s** (P191, P1318). `primera.ps1 -Velocidad 2|3|aviso` arranca a esa velocidad. La salida del juego trae ahora las líneas `Lethes:` de §3.21–§3.23.
+
+**Antes:** §3.21 y §3.22 (mismas órdenes de compilación).
+
+**Órdenes:**
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1 -Relieve ano1 -Calidad baja -Jugar -SegundosJuego 300
+powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1 -SinCompilar -Relieve ano1 -Calidad baja -Jugar -SegundosJuego 120 -Velocidad aviso
+```
+
+**Qué mirar:**
+1. **Que compile.** Lo nuevo:
+   - `EGalSimSpeed`, `SetSpeedMode`, `TogglePause`, `OnStoppedAtWarning` y `GetStopReason` en el subsistema;
+   - `RunUntilWarning` y `StepUntilWarning` en el trabajador;
+   - `UInputModifierScalar` en la cámara (las cuatro teclas de velocidad son una sola acción: la tecla 3 da 3);
+   - `FLethesGestures`, con `TryGetObjectField` y `Values` de `FJsonObject`;
+   - `bPauseAnims` en la gente y el ganado.
+2. **El texto de arriba** dice la velocidad: `x1`, `x2`, `x3`, `pausa` o `hasta el proximo aviso`.
+3. **Con las teclas:**
+   - a ×1 un día tarda dos minutos: la mañana, unos 40 s, y al final 15 s de noche (el texto de arriba sigue diciendo «velada»: la noche es la cola del día);
+   - a ×2, 15 s; a ×3, 3 s, y la gente que va lejos aparece en su sitio;
+   - Espacio para todo, y otra vez Espacio vuelve a lo de antes.
+4. **«Hasta el próximo aviso»** (tecla 4, o la segunda orden):
+   - el día corre solo y se para;
+   - en el registro sale `galsim: hasta el proximo aviso, parada el dia N: <por qué>`, y `GetWarnings()` trae el aviso con las palabras del texto;
+   - apunta cuántos días pasaron y cuánto tardó.
+   - Coste esperado (ADR 0045): el día con su parte, 0,20 ms en release, y leer la foto, del orden de 1 ms en debug. Un año sin avisos, del orden de medio segundo.
+5. **En el registro:** `Lethes: tabla de gestos leida: 18 actividades, 14 gestos, 0 con animacion`. Hasta que haya animaciones no se ve ningún gesto: la tabla solo se puede comprobar cuando Xoán las ponga (U2b).
+6. **Fuera del editor** (`-game` desde la carpeta del proyecto) la tabla se lee de `game\Datos`. Para empaquetar (U5) habrá que añadir `Datos` a lo que se copia: lo dejo apuntado.
+7. **Que compile lo de P1318–P1320** (rama `claude/unreal-ritmo`), con las firmas marcadas `// PC: comprobar firma`: `APlayerCameraManager::StartCameraFade`, `UMaterialInterface::GetScalarParameterValue` con `FHashedMaterialParameterInfo`, `SetScalarParameterValueOnMaterials` y `WasRecentlyRendered`. Lo nuevo del reloj: `IsNight`, `GetNightShare` y `GetPhaseWindow` del subsistema (`GalSimClock.h`, C++ sin motor).
+8. **Para Xoán, el fundido de la gente (P1036, P1319):** el material de las personas (o una instancia del del maniquí, mientras tanto) necesita un parámetro escalar **`LethesFundido`** (1 = se ve, 0 = no está) que haga un fundido tramado (*dithered opacity mask*, `DitherTemporalAA`) para no pasar a translúcido. El nombre es fijo: lo usa `ALethesPerson::FadeParameter` y lo comprueba `validar_unreal.py`. Sin él, el fundido lejano es un salto y el registro lo avisa.
+9. Apunta aquí el resultado en la rama `claude/pc-capa-juego`.
+
+### 3.24 ⏳ Los campos por estado y los montones por escalones en Unreal, por probar en el PC (U3, criterio 4; Xoán, 22-12-2026; rama `claude/xoan-campos`)
+
+**Qué es:** los siete cultivos de `data/cultivos.json` (escanda, trigo desnudo, cebada, mijo, panizo, haba y guisante) en **losas de 2 × 2 m** por estado: **Brote, Crecido, Maduro, Segado y Rastrojo**, más la tierra **cavada** y **sembrada** (`SM_Campo_Cavada`, `SM_Campo_Sembrada`: terrones de azada sin orden, **sin surcos de arado**, R9 de Iria), las **gavillas** de los tres cereales (tumbada y en pie), dos **lindes** (`SM_Linde_Piedra`, piedra suelta, y `SM_Linde_Ramas`, seto muerto) y **21 parcelas** (`SM_Parcela_*`, 6,6 ha): los tres sitios de campos de `zonas.json` partidos en los campos de casa del núcleo (2 + 2 + 4, como `fields_fit`) y cada uno en 2–3 parcelas irregulares de 0,14–0,49 ha, ajustadas al relieve del año 1. Lámina: `docs/capturas/render/campos-juego.jpg`. Lo hace `tools/render/campos_juego.py` (`game/Fuentes/Campos/`, 198 FBX, unos 16 MB).
+
+**El material** `M_Lethes_Cultivo` (dos caras, opaco) tiene los parámetros que la capa de juego lee del núcleo: **`Madurez`** (0 verde, 0,6 maduro, 1 paja seca; las espigas maduran antes que el tallo), **`Lluvia`** (0–1, el tiempo del día: más oscuro y brillante) y **`Cubierta`** (en la tierra de la parcela, cuánto toma el color del cultivo sembrado, para que de lejos el campo se lea de su color). Cada especie trae sus tres colores en `MI_cultivo_<especie>`; la fórmula exacta está en el manifiesto (`maestro_cultivo`).
+
+**Los montones por escalones** (`tools/render/montones_juego.py`, `game/Fuentes/Montones/`): leña, piedra, tierra y brezo en 5 tamaños cada uno; el manifiesto (`escalones`) dice qué pieza va con cuántas cargas de 25 kg del núcleo (`ZonesSystem`: la leñera y el montón).
+
+**En el PC**, la misma orden de §3.13, que ahora importa también `/Game/Castro/Montones` y `/Game/Castro/Campos`:
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\unreal\cabanas.ps1
+```
+**Qué buscar:**
+1. La línea verde `CABANAS: OK …`, con `Campos: 1359 colocaciones` (21 parcelas y 1338 tramos de linde) y `Montones: 20 escalones`.
+2. En `Content/Castro/Campos`, abrir `SM_Espelta_Maduro`: 3 LOD, unos 200 × 200 × 150 cm, sin colisión; en `MI_cultivo_espelta`, mover `Madurez` de 0 a 1: verde → dorado rojizo → paja gris, con la espiga por delante.
+3. Arrastrar `SM_Parcela_ladera_del_sol_c1_p1` al nivel `Primera` en la `x_cm, y_cm, z_cm` de su fila de `parcelas` del manifiesto: tiene que quedar pegada al relieve (3 cm por encima, sin hundirse ni flotar).
+4. Rellenar a mano unos 10 × 10 m de esa parcela con `SM_Cebada_Crecido` (rejilla de 2 m, giro al azar de 0, 90, 180 o 270°) y mirar con Lumen a 60 m: que se lea campo y no losas repetidas. Si se ven las juntas, apuntarlo aquí con captura.
+5. **Medir:** una parcela de 0,3 ha llena son unas 750 losas; con LOD0 de 3 000–6 000 triángulos, probar con Nanite encendido en las losas y apagado, y apuntar los ms del plano A.
+
+**Lo que hace la capa de juego (Antía):** enseñar el campo `campo` de un sitio cuando el núcleo tenga abierta su zona de campo número `campo` en ese sitio; rellenarlo con las losas del estado (por la fecha de siembra y siega del núcleo) y poner `Madurez`, `Cubierta` y `Lluvia` en una instancia dinámica por parcela; las lindes, solo si toca algún campo abierto (`campos` de cada tramo). Las gavillas en pie, una cada 150–200 m² del campo segado.
+
+**Riesgos que solo se ven aquí:** que tantas hojas finas de una cara parpadeen a distancia (si pasa: bajar antes al LOD1 o probar Nanite); que el viento falte (no hay `WorldPositionOffset` todavía: siguiente paso, con `SimpleGrassWind` y la altura de UV1.v).
+
+### 3.25 ⏳ Cubiertas con volumen y paredes de barro desiguales, por probar en el PC (U1; Xoán, 22-12-2026; rama `claude/xoan-cubiertas`, 0082)
+
+**Qué es:** la segunda pasada de `SM_Vivienda_D4/D5_Cubierta` y `_Barro` (`tools/render/cabanas_juego.py`). La cubierta deja de ser un cono liso: brezo en 9 hiladas con el labio de cada una (desigual de haz a haz), alero de 30–35 cm desflecado, comba entre los 16 cabrios y remate atado con dos vencejos y un penacho. El barro: desigual a mano, más grueso al pie, uno a tres postes que asoman, zócalo oscuro de la lluvia (canal G, 24–44 cm) y barro sobre el **dintel** nuevo de la puerta (en `_Postes`). Cada una tiene **dos variantes más** (`_V1`, `_V2`, otra semilla) y `LethesHut.cpp` elige una por cabaña con el id de la obra (`MeshVariants = 3`; si falta la variante, usa la pieza de siempre). Presupuesto nuevo en el manifiesto (`presupuesto_triangulos`): cubierta 8 000 / 2 000 / 400 por LOD (hoy unos 7 600 / 1 650 / 230), barro 5 500 / 1 500 / 400. Lámina: `docs/capturas/render/cabanas-antes-despues.jpg`.
+
+**En el PC**, la misma orden de §3.13 (y compilar el módulo `Lethes`, por el cambio de `LethesHut.cpp`):
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\unreal\cabanas.ps1
+```
+**Qué buscar:** la línea verde `CABANAS: OK 32 piezas …` (antes 24); en `SM_Vivienda_D4_Cubierta`, `_V1` y `_V2`, 3 LOD cada una. En `Primera` jugando, que dos cabañas vecinas no tengan la misma cubierta. Con Lumen y sol bajo, que las hiladas se lean a 20–60 m sin parecer tejas (si parecen tejas, apuntarlo con captura: se baja el labio en `hut_roof`).
+
+**Riesgos que solo se ven aquí:** las caras suavizadas de la cubierta (ángulo de 75° en vez de 40°) dependen de que la importación respete las aristas duras del FBX; los flecos del alero son caras de una sola cara, que con `Two Sided` apagado pueden desaparecer vistos desde dentro (no se ve desde fuera).
+
 ## 4. ⏳ Leer fuentes que la nube no puede abrir (para una sesión de Claude Code en el PC)
 
 **Primera tanda (19-12-2026, sesión de la nube con el PC conectado):** informe completo en [`informes/pc-fuentes-2026-12-19.md`](informes/pc-fuentes-2026-12-19.md).
