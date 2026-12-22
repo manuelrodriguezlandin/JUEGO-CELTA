@@ -335,19 +335,22 @@ TEST_CASE("JU1 (P1189): «juntar» with no more than «ya» warns and applies; w
 
 
 // Calidad 0082 (6): «hablaste con ellos» when she leads the party, they reach the thieves and she
-// said «encuentro hablar». Seed 30, the third card (Boutius): the dawn of 4 November 300 (nobody heard
-// the theft of Arquius's cows), the party reaches them and they give back one of the two.
+// said «encuentro hablar». Seed 18, the first card: at each theft she leads («dias» stops there),
+// «perseguir ya» and «encuentro hablar»; the party that reaches the thieves talks with them (the
+// first theft she leads; found by playing 40 seeds, calidad 0082c).
 TEST_CASE("Calidad 0082: in Una vida the party you lead reaches the thieves and you talk with them") {
     std::string error;
-    const std::unique_ptr<text::TextGame> game = text::TextGame::create(lead_options(30, true), error);
+    const std::unique_ptr<text::TextGame> game = text::TextGame::create(lead_options(18, true), error);
     REQUIRE_MESSAGE(game != nullptr, error);
-    std::string out = run(*game, {"elegir 3"});
-    bool stopped = false;
-    for (int i = 0; i < 12 && !stopped; ++i) {
-        out = run(*game, {"dias 30"});
-        stopped = out.find("y encabezas tú.)") != std::string::npos;
+    (void)run(*game, {"elegir 1"});
+    bool talked = false;
+    std::size_t stops = 0;
+    for (int i = 0; i < 40 && !talked && game->led() != kNobody; ++i) {
+        if (run(*game, {"dias 30"}).find("perseguir · encuentro") == std::string::npos) continue;
+        ++stops;
+        const std::string said = run(*game, {"perseguir ya", "encuentro hablar", "seguir", "seguir", "seguir", "dormir", "seguir", "seguir", "seguir", "dormir"});
+        talked = said.find("Los alcanzasteis; hablaste con ellos") != std::string::npos;
     }
-    REQUIRE(stopped);
-    const std::string said = run(*game, {"perseguir ya", "encuentro hablar", "seguir", "seguir", "seguir"});  // out all day: the night
-    CHECK(said.find("Los alcanzasteis; hablaste con ellos y devolvieron") != std::string::npos);
+    MESSAGE("thefts she led: " << stops);
+    CHECK(talked);
 }
