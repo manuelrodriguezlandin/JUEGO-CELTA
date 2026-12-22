@@ -231,6 +231,15 @@ int main(void) {
                                          sizeof label) == 6u);
         EXPECT(strcmp(label, "velada") == 0);
         EXPECT(galsim_world_agenda_label(world, GALSIM_AGENDA_LABEL_PLACE, 255u, label, sizeof label) == 0);
+        /* The names, in the text's words (UTF-8: «Río y fuente» is 14 bytes for 13 letters). */
+        EXPECT(galsim_world_agenda_label(world, GALSIM_AGENDA_LABEL_ACTIVITY_NAME, GALSIM_ACTIVITY_REST, label,
+                                         sizeof label) == 9u);
+        EXPECT(strcmp(label, "Descansar") == 0);
+        EXPECT(galsim_world_agenda_label(world, GALSIM_AGENDA_LABEL_SLOT_NAME, GALSIM_SLOT_EVENING, label,
+                                         sizeof label) == 6u);
+        EXPECT(strcmp(label, "Velada") == 0);
+        EXPECT(galsim_world_agenda_label(world, GALSIM_AGENDA_LABEL_PLACE_NAME, 255u, label, sizeof label) == 0);
+        EXPECT(galsim_world_agenda_label(world, 6u, 0u, label, sizeof label) == 0);
     }
 
     /* The assembly: a read-only probe of rationing (option b) at the next

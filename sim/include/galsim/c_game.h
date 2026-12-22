@@ -204,6 +204,7 @@ int galsim_game_proposal(const galsim_game* game, uint32_t index, galsim_proposa
 size_t galsim_game_proposal_text(const galsim_game* game, uint32_t index, uint32_t what, char* out, size_t capacity);
 
 #define GALSIM_SHEET_LARDER 3u /* «despensa <casa>»: the card of a house (its household id) */
+#define GALSIM_SHEET_HERD 4u   /* «ganado» of one house (its household id): the castro's lines and its own */
 
 /*
  * Block 5 of the demo (demo-unreal.md 2.4 and 5.1): Una vida. A game created

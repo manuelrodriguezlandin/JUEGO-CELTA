@@ -230,6 +230,7 @@ public:
     bool person_sheet(PersonId id, std::ostream& out) const;
     bool house_sheet(PersonId house, std::ostream& out) const;
     bool larder_sheet(PersonId house, std::ostream& out) const;  // «despensa <casa>» by household id
+    bool herd_sheet(PersonId house, std::ostream& out) const;    // «ganado» of one house, by household id
     // The world and its systems, for the read-only view of galsim_game_world.
     World& bridge_world() noexcept { return world_; }
     CastroSetup bridge_systems() const;
@@ -588,6 +589,8 @@ private:
     // The herd (herd_text.cpp; P740-P746): «ganado», the line of «gente», the
     // test view, the parte of a slaughter day and the autumn assembly.
     void show_herd(std::ostream& out) const;
+    void herd_castro_lines(const HerdView& v, std::ostream& out) const;
+    void herd_house_line(const HerdView& v, const HerdView::House& h, std::ostream& out) const;
     std::string herd_people_line() const;
     std::string herd_house_heads(PersonId house) const;
     void herd_test_view(std::ostream& out) const;

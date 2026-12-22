@@ -206,6 +206,11 @@ int galsim_world_set_agenda(galsim_world* world, int enabled);
 #define GALSIM_AGENDA_LABEL_ACTIVITY 0u
 #define GALSIM_AGENDA_LABEL_PLACE 1u
 #define GALSIM_AGENDA_LABEL_SLOT 2u
+/* Their names in the text's words (actividades.json "nombre": "Sembrar y escardar", "Río y fuente",
+ * "Velada"), for a front-end that lists them; the commands of the text take the identifier. */
+#define GALSIM_AGENDA_LABEL_ACTIVITY_NAME 3u
+#define GALSIM_AGENDA_LABEL_PLACE_NAME 4u
+#define GALSIM_AGENDA_LABEL_SLOT_NAME 5u
 size_t galsim_world_agenda_label(const galsim_world* world, uint32_t what, uint32_t code, char* out,
                                  size_t capacity);
 
