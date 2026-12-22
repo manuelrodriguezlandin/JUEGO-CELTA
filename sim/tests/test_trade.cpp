@@ -1,5 +1,6 @@
 // E3 of the economy: the barter inside the castro (economia.md §17; ADR 0080).
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <span>
@@ -10,6 +11,7 @@
 #include "galsim/calendar.hpp"
 #include "galsim/event_kinds.hpp"
 #include "galsim/food.hpp"
+#include "galsim/larder.hpp"
 #include "galsim/scenario.hpp"
 #include "galsim/trade.hpp"
 
@@ -201,4 +203,77 @@ TEST_CASE("E3: without the barter nothing changes (E-M29)") {
     REQUIRE(on.world->load(std::span<const std::byte>(off.world->save())));
     CHECK(!on.food->trade());
     CHECK(on.world->state_hash() == off.world->state_hash());
+}
+
+TEST_CASE("E3b: the pure rules of what is usually given (§17.6, P1129)") {
+    using namespace trade_rules;
+    CHECK(rate_x1000(3, 2) == 1500);
+    CHECK(rate_x1000(0, 5) == 0);
+    CHECK(rate_x1000(5, 0) == 0);
+    std::vector<std::int64_t> v = {9, 1, 5, 7};
+    CHECK(median(v) == 5);  // the lower middle one of an even count
+    std::vector<std::int64_t> none;
+    CHECK(median(none) == 0);
+    // The midpoint of the two medians (geometric mean); a side missing, the median of all.
+    CHECK(usual_rate(4000, 9000, 1) == 6000);
+    CHECK(usual_rate(0, 9000, 7000) == 7000);
+    CHECK(usual_rate(4000, 0, 7000) == 7000);
+    CHECK(arrow(111, 100, Fixed::lit(0.10)) == 1);
+    CHECK(arrow(109, 100, Fixed::lit(0.10)) == 0);
+    CHECK(arrow(91, 100, Fixed::lit(0.10)) == 0);
+    CHECK(arrow(89, 100, Fixed::lit(0.10)) == -1);
+    CHECK(arrow(50, 0, Fixed::lit(0.10)) == 0);
+}
+
+TEST_CASE("E3b: the larder says what is usually given, read only (§17.6, P1129)") {
+    const auto make = [](bool larder) {
+        FoundingOptions options;
+        options.forced_first_year = food_code::kBadYear;
+        options.trade = true;
+        options.larder = larder;
+        FoundingSetup setup = create_founding(3, from_bce(300), kDataDir, options);
+        REQUIRE_MESSAGE(setup, setup.error);
+        return setup;
+    };
+    FoundingSetup a = make(true);
+    FoundingSetup b = make(false);
+    REQUIRE(a.larder != nullptr);
+    std::int64_t tables = 0;
+    for (int day = 0; day < 120; ++day) {
+        a.world->step_days(1);
+        b.world->step_days(1);
+        // The larder changes nothing (it has no state).
+        REQUIRE(a.world->state_hash() == b.world->state_hash());
+        const LarderTradeTable* table = a.larder->trade_table(a.founded);
+        if (table == nullptr || table->day != a.world->days_elapsed()) continue;
+        ++tables;
+        // The houses' appraisals: the same houses as the food, with a unit of each good.
+        std::array<std::int64_t, food_code::kClasses> unit{};
+        for (std::uint8_t g = 0; g <= trade_good::kBean; ++g) unit[g] = a.larder->quote_unit_kcal(g);
+        const std::vector<TradeAppraisal> houses = a.food->trade_appraisals(*a.world, a.founded, unit);
+        CHECK(houses.size() == a.food->houses_processed(*a.world, a.founded).size());
+        for (const TradeAppraisal& h : houses) {
+            for (std::uint8_t g = 0; g < trade_good::kGoods; ++g) {
+                // A head: giving one never costs less than getting one is worth (by tiers, E-M5).
+                if (trade_good::is_head(g) && h.give[g] > 0) CHECK(h.give[g] >= h.get[g]);
+                if (((h.spare >> g) & 1U) != 0) CHECK(h.amount[g] > 0);
+            }
+        }
+        for (const LarderQuote& q : table->quotes) {
+            if (!q.known) continue;
+            CHECK(q.holders >= 2);
+            CHECK(q.rate > 0);
+            CHECK(q.ref != q.good);
+            CHECK(q.ref <= trade_good::kFoxtail);
+            CHECK(q.rate_kcal == food_classes::mul_div(q.rate, a.larder->quote_unit_kcal(q.ref), 1000));
+        }
+    }
+    CHECK(tables >= 17);  // every trade day, and the first day
+    // Without the barter, no table.
+    FoundingOptions off;
+    off.larder = true;
+    FoundingSetup c = create_founding(3, from_bce(300), kDataDir, off);
+    REQUIRE_MESSAGE(c, c.error);
+    c.world->step_days(30);
+    CHECK(c.larder->trade_table(c.founded) == nullptr);
 }

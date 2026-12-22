@@ -12,6 +12,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <span>
 
 #include "galsim/fixed.hpp"
 
@@ -156,6 +157,21 @@ constexpr std::int64_t div_q32(std::int64_t v, std::int64_t r) noexcept {
 // value / e (e > 0), floor; and value x e.
 std::int64_t div_fixed(std::int64_t value, Fixed e) noexcept;
 std::int64_t mul_fixed(std::int64_t value, Fixed e) noexcept;
+
+// What is usually given (§17.6, P1129; E3b). A house's rate is the units of a
+// reference good (x1000) worth one unit of a good, by its own aprecio of one
+// unit of each: what it would ask to give it (its aprecio of giving the good
+// over that of receiving the reference) or what it would give to get it
+// (receiving the good over giving the reference). 0 if the divisor is 0.
+std::int64_t rate_x1000(std::int64_t value, std::int64_t per_unit) noexcept;
+// The median of `v` (the lower middle one of an even count; 0 if empty). Sorts it.
+std::int64_t median(std::span<std::int64_t> v) noexcept;
+// The usual rate: the midpoint (geometric mean) of the medians of the offer
+// and of the demand; if a side is empty, the median of all (`all_median`).
+std::int64_t usual_rate(std::int64_t offer_median, std::int64_t demand_median, std::int64_t all_median) noexcept;
+// The arrow (P1129): +1 / -1 if `now` is more / less than `before` by more
+// than `share` of `before`, else 0 (both in the same unit; before > 0).
+std::int8_t arrow(std::int64_t now, std::int64_t before, Fixed share) noexcept;
 }  // namespace trade_rules
 
 }  // namespace galsim

@@ -165,6 +165,33 @@ Fixed speech_shift(std::int32_t level_diff, Fixed step, Fixed max) noexcept {
     return std::clamp(s, -max, max);
 }
 
+std::int64_t rate_x1000(std::int64_t value, std::int64_t per_unit) noexcept {
+    if (value <= 0 || per_unit <= 0) return 0;
+    // value x 1000 / per_unit without overflow (value < 2^53 by far).
+    return value >= (std::int64_t{1} << 53) ? value / per_unit * 1000 : value * 1000 / per_unit;
+}
+
+std::int64_t median(std::span<std::int64_t> v) noexcept {
+    if (v.empty()) return 0;
+    std::sort(v.begin(), v.end());
+    return v[(v.size() - 1) / 2];
+}
+
+std::int64_t usual_rate(std::int64_t offer_median, std::int64_t demand_median, std::int64_t all_median) noexcept {
+    if (offer_median > 0 && demand_median > 0) {
+        return midpoint(std::min(offer_median, demand_median), std::max(offer_median, demand_median), Fixed::zero());
+    }
+    return all_median;
+}
+
+std::int8_t arrow(std::int64_t now, std::int64_t before, Fixed share) noexcept {
+    if (before <= 0) return 0;
+    const std::int64_t band = mul_fixed(before, share);
+    if (now > before + band) return 1;
+    if (now < before - band) return -1;
+    return 0;
+}
+
 }  // namespace trade_rules
 
 // ------------------------------------------------------------ the food's side
@@ -188,6 +215,10 @@ std::uint64_t trade_key(std::uint64_t purpose, std::uint64_t a, std::uint64_t b)
 }
 
 constexpr std::uint8_t kStoreGood = 0xE;  // internal: grain and beans in proportion (what a short house asks)
+
+}  // namespace
+
+namespace detail {
 
 // A house as the trade sees it this week.
 struct TradeHouse {
@@ -223,21 +254,126 @@ struct TradeHouse {
     }
 };
 
+// The castro this week: the houses, who is in which, and the days to each sowing.
+struct TradeWeek {
+    std::vector<TradeHouse> h;
+    std::vector<std::pair<PersonId, std::size_t>> member_of;  // sorted
+    std::array<std::int32_t, kCrops> until{};                 // -1: out of the window
+    std::size_t group_of(PersonId id) const {
+        const auto it = std::lower_bound(member_of.begin(), member_of.end(), std::make_pair(id, std::size_t{0}));
+        return it != member_of.end() && it->first == id ? it->second : h.size();
+    }
+    std::size_t group_of_list(std::span<const PersonId> list) const {
+        for (const PersonId id : list) {
+            const std::size_t g = group_of(id);
+            if (g < h.size()) return g;
+        }
+        return h.size();
+    }
+};
+
+}  // namespace detail
+
+namespace {
+
+using detail::TradeHouse;
+
+// What a thing is worth to a house (§17.2): one definition for the weekly
+// barter and for what the larder says «se suele dar» (E3b).
+struct Valuer {
+    const FoodParams& p;
+    std::array<std::int64_t, kSpecies> head_value{};
+    static constexpr std::int64_t kOne = Fixed::kOneRaw;
+
+    // Receiving fills upwards, giving empties downwards; the grain of a crop
+    // in its window first fills the seed (x factor_simiente), then the food.
+    std::int64_t seed_value(const TradeHouse& t, std::size_t c, std::int64_t q) const {
+        return trade_rules::mul_fixed(trade_rules::stretch(t.seed[c], t.seed_pos[c], t.seed_pos[c] + q), p.seed_factor);
+    }
+    std::int64_t seed_room(const TradeHouse& t, std::size_t c) const {
+        return t.in_window(c) ? std::max<std::int64_t>(0, t.seed[c].breaks[1] - t.seed_pos[c]) : 0;
+    }
+    std::int64_t get_food(const TradeHouse& t, std::uint8_t good, std::int64_t q) const {
+        if (good < kCrops && t.in_window(good)) {
+            const std::int64_t layer = std::min(q, seed_room(t, good));
+            return seed_value(t, good, layer) + trade_rules::stretch(t.food, t.free + layer, t.free + q);
+        }
+        return trade_rules::stretch(t.food, t.free, t.free + q);
+    }
+    // The least food of `good` whose value to `t` reaches `value`.
+    std::int64_t food_for(const TradeHouse& t, std::uint8_t good, std::int64_t value) const {
+        using namespace trade_rules;
+        if (value <= 0) return 0;
+        if (good < kCrops && t.in_window(good)) {
+            const std::int64_t room = seed_room(t, good);
+            const std::int64_t full = seed_value(t, good, room);
+            if (value <= full) {
+                std::int64_t target = div_fixed(value, p.seed_factor);
+                while (mul_fixed(target, p.seed_factor) < value) ++target;
+                return std::min(room, fill_for(t.seed[good], t.seed_pos[good], target));
+            }
+            const std::int64_t rest = fill_for(t.food, t.free + room, value - full);
+            return rest >= kNever ? kNever : room + rest;
+        }
+        return fill_for(t.food, t.free, value);
+    }
+    std::int64_t give_food(const TradeHouse& t, std::int64_t q) const { return trade_rules::stretch(t.food, t.free - q, t.free); }
+    std::int64_t heads_value(const TradeHouse& t, std::size_t k, std::int64_t raw_from, std::int64_t raw_to) const {
+        return trade_rules::mul_q32(trade_rules::stretch(t.herd[k], raw_from, raw_to), head_value[k]);
+    }
+    std::int64_t get_heads(const TradeHouse& t, std::size_t k, std::int64_t whole) const {
+        return heads_value(t, k, t.heads[k], t.heads[k] + whole * kOne);
+    }
+    std::int64_t give_heads(const TradeHouse& t, std::size_t k, std::int64_t whole) const {
+        return heads_value(t, k, t.heads[k] - whole * kOne, t.heads[k]);
+    }
+    // What a house may give (§17.2, its floors): food above el margen (never
+    // the grain it keeps for its seed); heads above ganado_ambar, or, for the
+    // house that asks with the food in red, above ganado_rojo, and with
+    // hunger, to the last one (P1139: never the last cow without hunger).
+    static std::uint8_t store_mask(const TradeHouse& t) {
+        std::uint8_t mask = kStoreMask;
+        for (std::size_t c = 0; c < kCrops; ++c) {
+            if (t.kept_grain(c) > 0) mask = static_cast<std::uint8_t>(mask & ~(1U << c));
+        }
+        return mask;
+    }
+    static std::int64_t spare_food(const TradeHouse& t, std::uint8_t good) {
+        const std::int64_t above = t.free - t.margin();
+        if (above <= 0) return 0;
+        if (good == kStoreGood) {
+            const std::uint8_t mask = store_mask(t);
+            std::int64_t store = 0;
+            for (std::size_t c = 0; c < kCrops; ++c) {
+                if (((static_cast<unsigned>(mask) >> c) & 1U) != 0) store += std::max<std::int64_t>(0, t.classes[c]);
+            }
+            return std::min(above, store);
+        }
+        if (good >= kCrops) return 0;
+        return std::min(above, std::max<std::int64_t>(0, t.classes[good]) - t.kept_grain(good));
+    }
+    static std::int64_t spare_heads(const TradeHouse& t, std::size_t k, std::uint8_t lack) {
+        if (((t.herd_known >> k) & 1U) == 0 || t.heads[k] < kOne) return 0;
+        const std::int64_t whole = t.heads[k] / kOne;
+        std::int64_t line = t.herd[k].breaks[1];
+        if (lack == trade_lack::kHunger) line = 0;
+        else if (lack == trade_lack::kFood) line = t.red_floor[k];
+        std::int64_t above = t.heads[k] > line ? (t.heads[k] - line) / kOne : 0;
+        above = std::min(above, whole);
+        if (k == kCattle && lack == trade_lack::kFood) above = std::min(above, whole - 1);
+        return std::max<std::int64_t>(0, above);
+    }
+};
+
 }  // namespace
 
-void FoodSystem::trade_week(World& world, CastroFood& castro, const std::vector<std::vector<PersonId>>& groups,
-                            const std::vector<PersonId>& ids) {
+void FoodSystem::trade_houses(const World& world, const CastroFood& castro, const std::vector<std::vector<PersonId>>& groups,
+                              std::span<const PersonId> ids, detail::TradeWeek& out, bool appraise_only) const {
     using namespace trade_rules;
     const FoodParams& p = data_.params;
     const std::int64_t today = world.days_elapsed();
     const SettlementId sid = castro.id;
     const std::size_t n = groups.size();
-    if (trades_day_ != today) {
-        trades_.clear();
-        trades_day_ = today;
-    }
-    if (n < 2) return;
-    constexpr std::int64_t kOne = Fixed::kOneRaw;
     const std::array<Fixed, 4> needs = {p.need_red, p.need_amber, p.need_green, p.need_spare};
     const Fixed herd_red = larder_ != nullptr ? larder_->params.herd_red : Fixed::lit(0.5);
     const Fixed herd_amber = larder_ != nullptr ? larder_->params.herd_amber : Fixed::lit(0.9);
@@ -246,15 +382,12 @@ void FoodSystem::trade_week(World& world, CastroFood& castro, const std::vector<
     const auto kcal_of_g = [&](std::int64_t g) {
         return mul_q32(std::max<std::int64_t>(0, g), kcal_per_g.raw());
     };
-    std::array<std::int64_t, kSpecies> head_value{};
-    for (std::size_t k = 0; k < kSpecies; ++k) head_value[k] = head_kcal(k);
-    const std::int64_t kg_kcal = std::max<std::int64_t>(1, p.kcal_per_kg.floor_int());
     const std::optional<std::array<std::int64_t, 3>> n106 = norm_in_force(order_kind::kHarvestStore, sid, today);
     const std::int64_t reserve_weeks = n106 ? (*n106)[0] : 0;
 
     // The seed windows (as the help between kin, P1067): days to each sowing.
     const std::int32_t doy = world.date().day_of_year;
-    std::array<std::int32_t, kCrops> until{};
+    std::array<std::int32_t, kCrops>& until = out.until;
     until.fill(-1);
     {
         std::array<std::int32_t, kCrops> sow{};
@@ -270,25 +403,29 @@ void FoodSystem::trade_week(World& world, CastroFood& castro, const std::vector<
     }
 
     // Who is in which house (small: the castro's living people).
-    std::vector<std::pair<PersonId, std::size_t>> member_of;
+    out.member_of.clear();
     for (std::size_t g = 0; g < n; ++g) {
-        for (const PersonId id : groups[g]) member_of.emplace_back(id, g);
+        for (const PersonId id : groups[g]) out.member_of.emplace_back(id, g);
     }
-    std::sort(member_of.begin(), member_of.end());
-    const auto group_of = [&](PersonId id) -> std::size_t {
-        const auto it = std::lower_bound(member_of.begin(), member_of.end(), std::make_pair(id, std::size_t{0}));
-        return it != member_of.end() && it->first == id ? it->second : n;
-    };
-    const auto group_of_list = [&](std::span<const PersonId> list) -> std::size_t {
-        for (const PersonId id : list) {
-            const std::size_t g = group_of(id);
-            if (g < n) return g;
-        }
-        return n;
-    };
+    std::sort(out.member_of.begin(), out.member_of.end());
 
     // Each house this week.
-    std::vector<TradeHouse> h(n);
+    std::vector<TradeHouse>& h = out.h;
+    h.assign(n, TradeHouse{});
+    // Lo justo depends on the house and the day, not on what it holds: the
+    // larder reads it again after the barter the same day (E-M9).
+    if (trade_just_day_ != today) {
+        trade_just_.clear();
+        trade_just_day_ = today;
+    }
+    const auto just_of = [&](const HouseFood& hf, PersonId first) {
+        for (const auto& [who, just] : trade_just_) {
+            if (who == first) return just;
+        }
+        const std::int64_t just = just_kcal(world, sid, hf, today);
+        trade_just_.emplace_back(first, just);
+        return just;
+    };
     const std::int64_t week = today / 7;
     for (std::size_t g = 0; g < n; ++g) {
         TradeHouse& t = h[g];
@@ -296,7 +433,7 @@ void FoodSystem::trade_week(World& world, CastroFood& castro, const std::vector<
         t.id = ids[g];
         t.need = hf.need_day;
         t.free = hf.food + hf.acorns;
-        const std::int64_t just = just_kcal(world, sid, hf, today);
+        const std::int64_t just = just_of(hf, groups[g].front());
         const std::int64_t margin = margin_line(just, hf.need_day, reserve_weeks);
         t.food.breaks = {just, margin, 2 * margin};
         t.food.need = needs;
@@ -325,10 +462,11 @@ void FoodSystem::trade_week(World& world, CastroFood& castro, const std::vector<
             t.seed[c].breaks = {kcal_of_g(want_g), kcal_of_g(keep_g), kcal_of_g(keep_g)};
             t.seed[c].need = needs;
         }
+        if (appraise_only) continue;  // the larder: no head, demand nor speech (E-M9)
         t.head = assembly_ != nullptr ? assembly_->head_of(world, groups[g], today) : kNobody;
         if (t.head == kNobody) t.head = groups[g].front();
         if (t.free < just) {
-            for (const PersonId id : groups[g]) t.hungry = t.hungry || share(id).hunger > 0;
+            for (const PersonId id : groups[g]) t.hungry = t.hungry || hunger_of(id) > 0;
         }
         t.demand = p.ask_base;
         if (assembly_ != nullptr) {
@@ -336,92 +474,97 @@ void FoodSystem::trade_week(World& world, CastroFood& castro, const std::vector<
         }
         Rng mood = world.stream(trade_key(kPurposeMood, ids[g], static_cast<std::uint64_t>(week)));
         t.demand = t.demand + (mood.uniform_fixed() * Fixed::from_int(2) - Fixed::one()) * p.ask_noise;
+        // P1358: the house with hunger does not haggle (demand 1, without character nor mood).
+        if (t.hungry) t.demand = p.ask_hunger;
         if (skills_ != nullptr) t.speech = std::max(0, skills_->level(t.head, skill_code::kSpeech));
     }
+    if (appraise_only) return;
     for (const Debt& d : debts_) {
         if (d.settlement != sid || !d.overdue) continue;
-        const std::size_t b = group_of_list(d.borrower);
+        const std::size_t b = out.group_of_list(d.borrower);
         if (b < n) h[b].overdue = true;
     }
+}
 
-    // What a thing is worth to a house (§17.2): receiving fills upwards,
-    // giving empties downwards; the grain of a crop in its window first
-    // fills the seed (x factor_simiente), then the food.
-    const auto seed_value = [&](const TradeHouse& t, std::size_t c, std::int64_t q) {
-        return mul_fixed(stretch(t.seed[c], t.seed_pos[c], t.seed_pos[c] + q), p.seed_factor);
-    };
-    const auto seed_room = [&](const TradeHouse& t, std::size_t c) {
-        return t.in_window(c) ? std::max<std::int64_t>(0, t.seed[c].breaks[1] - t.seed_pos[c]) : 0;
-    };
-    const auto get_food = [&](const TradeHouse& t, std::uint8_t good, std::int64_t q) {
-        if (good < kCrops && t.in_window(good)) {
-            const std::int64_t layer = std::min(q, seed_room(t, good));
-            return seed_value(t, good, layer) + stretch(t.food, t.free + layer, t.free + q);
+std::vector<TradeAppraisal> FoodSystem::trade_appraisals(const World& world, SettlementId settlement,
+                                                         const std::array<std::int64_t, kClasses>& unit_kcal) const {
+    std::vector<TradeAppraisal> out;
+    if (!trade_) return out;
+    const std::int64_t today = world.days_elapsed();
+    const CastroFood* castro = nullptr;
+    for (const CastroFood& c : settlements_) castro = c.id == settlement ? &c : castro;
+    const Processed* done = nullptr;
+    for (const Processed& c : processed_) done = c.settlement == settlement && c.day == today ? &c : done;
+    if (castro == nullptr || done == nullptr || done->groups.empty()) return out;
+    std::vector<PersonId> ids;
+    ids.reserve(done->groups.size());
+    for (const std::vector<PersonId>& g : done->groups) ids.push_back(g.front());
+    detail::TradeWeek week;
+    trade_houses(world, *castro, done->groups, ids, week, true);
+    Valuer v{data_.params, {}};
+    for (std::size_t k = 0; k < kSpecies; ++k) v.head_value[k] = head_kcal(k);
+    constexpr std::int64_t kOne = Fixed::kOneRaw;
+    out.resize(week.h.size());
+    for (std::size_t g = 0; g < week.h.size(); ++g) {
+        const TradeHouse& t = week.h[g];
+        TradeAppraisal& a = out[g];
+        a.house = done->groups[g].front();
+        const bool food_short = t.free < t.margin();
+        for (std::uint8_t c = 0; c <= kBean; ++c) {
+            const std::int64_t unit = std::max<std::int64_t>(1, unit_kcal[c]);
+            a.get[c] = v.get_food(t, c, unit);
+            a.give[c] = v.give_food(t, unit);
+            a.amount[c] = std::max<std::int64_t>(0, t.classes[c]);
+            if (Valuer::spare_food(t, c) >= unit) a.spare = static_cast<std::uint16_t>(a.spare | (1U << c));
+            const bool seed_short = c < kCrops && t.in_window(c) && t.seed_pos[c] < t.seed[c].breaks[1];
+            if (food_short || seed_short) a.short_of = static_cast<std::uint16_t>(a.short_of | (1U << c));
+            if (seed_short) a.seed_short = static_cast<std::uint16_t>(a.seed_short | (1U << c));
         }
-        return stretch(t.food, t.free, t.free + q);
-    };
-    // The least food of `good` whose value to `t` reaches `value`.
-    const auto food_for = [&](const TradeHouse& t, std::uint8_t good, std::int64_t value) -> std::int64_t {
-        if (value <= 0) return 0;
-        if (good < kCrops && t.in_window(good)) {
-            const std::int64_t room = seed_room(t, good);
-            const std::int64_t full = seed_value(t, good, room);
-            if (value <= full) {
-                std::int64_t target = div_fixed(value, p.seed_factor);
-                while (mul_fixed(target, p.seed_factor) < value) ++target;
-                return std::min(room, fill_for(t.seed[good], t.seed_pos[good], target));
-            }
-            const std::int64_t rest = fill_for(t.food, t.free + room, value - full);
-            return rest >= kNever ? kNever : room + rest;
+        for (std::size_t k = 0; k < kSpecies; ++k) {
+            const std::uint8_t good = trade_good::of_species(k);
+            a.amount[good] = std::max<std::int64_t>(0, t.heads[k]);
+            if (((t.herd_known >> k) & 1U) == 0) continue;
+            a.get[good] = v.get_heads(t, k, 1);
+            a.give[good] = t.heads[k] >= kOne ? v.give_heads(t, k, 1) : 0;
+            if (Valuer::spare_heads(t, k, 0) >= 1) a.spare = static_cast<std::uint16_t>(a.spare | (1U << good));
+            if (t.heads[k] < t.herd[k].breaks[1]) a.short_of = static_cast<std::uint16_t>(a.short_of | (1U << good));
         }
-        return fill_for(t.food, t.free, value);
-    };
-    const auto give_food = [&](const TradeHouse& t, std::int64_t q) { return stretch(t.food, t.free - q, t.free); };
-    const auto heads_value = [&](const TradeHouse& t, std::size_t k, std::int64_t raw_from, std::int64_t raw_to) {
-        return mul_q32(stretch(t.herd[k], raw_from, raw_to), head_value[k]);
-    };
-    const auto get_heads = [&](const TradeHouse& t, std::size_t k, std::int64_t whole) {
-        return heads_value(t, k, t.heads[k], t.heads[k] + whole * kOne);
-    };
-    const auto give_heads = [&](const TradeHouse& t, std::size_t k, std::int64_t whole) {
-        return heads_value(t, k, t.heads[k] - whole * kOne, t.heads[k]);
-    };
-    // What a house may give (§17.2, its floors): food above el margen (never
-    // the grain it keeps for its seed); heads above ganado_ambar, or, for the
-    // house that asks with the food in red, above ganado_rojo, and with
-    // hunger, to the last one (P1139: never the last cow without hunger).
-    const auto store_mask = [&](const TradeHouse& t) {
-        std::uint8_t mask = kStoreMask;
-        for (std::size_t c = 0; c < kCrops; ++c) {
-            if (t.kept_grain(c) > 0) mask = static_cast<std::uint8_t>(mask & ~(1U << c));
-        }
-        return mask;
-    };
-    const auto spare_food = [&](const TradeHouse& t, std::uint8_t good) -> std::int64_t {
-        const std::int64_t above = t.free - t.margin();
-        if (above <= 0) return 0;
-        if (good == kStoreGood) {
-            const std::uint8_t mask = store_mask(t);
-            std::int64_t store = 0;
-            for (std::size_t c = 0; c < kCrops; ++c) {
-                if (((static_cast<unsigned>(mask) >> c) & 1U) != 0) store += std::max<std::int64_t>(0, t.classes[c]);
-            }
-            return std::min(above, store);
-        }
-        if (good >= kCrops) return 0;
-        return std::min(above, std::max<std::int64_t>(0, t.classes[good]) - t.kept_grain(good));
-    };
-    const auto spare_heads = [&](const TradeHouse& t, std::size_t k, std::uint8_t lack) -> std::int64_t {
-        if (((t.herd_known >> k) & 1U) == 0 || t.heads[k] < kOne) return 0;
-        const std::int64_t whole = t.heads[k] / kOne;
-        std::int64_t line = t.herd[k].breaks[1];
-        if (lack == trade_lack::kHunger) line = 0;
-        else if (lack == trade_lack::kFood) line = t.red_floor[k];
-        std::int64_t above = t.heads[k] > line ? (t.heads[k] - line) / kOne : 0;
-        above = std::min(above, whole);
-        if (k == kCattle && lack == trade_lack::kFood) above = std::min(above, whole - 1);
-        return std::max<std::int64_t>(0, above);
-    };
+    }
+    return out;
+}
+
+void FoodSystem::trade_week(World& world, CastroFood& castro, const std::vector<std::vector<PersonId>>& groups,
+                            const std::vector<PersonId>& ids) {
+    using namespace trade_rules;
+    const FoodParams& p = data_.params;
+    const std::int64_t today = world.days_elapsed();
+    const SettlementId sid = castro.id;
+    const std::size_t n = groups.size();
+    if (trades_day_ != today) {
+        trades_.clear();
+        trades_day_ = today;
+    }
+    if (n < 2) return;
+    constexpr std::int64_t kOne = Fixed::kOneRaw;
+    const std::int64_t kg_kcal = std::max<std::int64_t>(1, p.kcal_per_kg.floor_int());
+    const std::int64_t week = today / 7;
+    detail::TradeWeek tw;
+    trade_houses(world, castro, groups, ids, tw);
+    std::vector<TradeHouse>& h = tw.h;
+    const std::array<std::int32_t, kCrops>& until = tw.until;
+    const auto group_of = [&](PersonId id) { return tw.group_of(id); };
+    const auto group_of_list = [&](std::span<const PersonId> list) { return tw.group_of_list(list); };
+    Valuer v{p, {}};
+    for (std::size_t k = 0; k < kSpecies; ++k) v.head_value[k] = head_kcal(k);
+    const std::array<std::int64_t, kSpecies>& head_value = v.head_value;
+    const auto get_food = [&](const TradeHouse& t, std::uint8_t good, std::int64_t q) { return v.get_food(t, good, q); };
+    const auto food_for = [&](const TradeHouse& t, std::uint8_t good, std::int64_t value) { return v.food_for(t, good, value); };
+    const auto give_food = [&](const TradeHouse& t, std::int64_t q) { return v.give_food(t, q); };
+    const auto get_heads = [&](const TradeHouse& t, std::size_t k, std::int64_t whole) { return v.get_heads(t, k, whole); };
+    const auto give_heads = [&](const TradeHouse& t, std::size_t k, std::int64_t whole) { return v.give_heads(t, k, whole); };
+    const auto store_mask = [](const TradeHouse& t) { return Valuer::store_mask(t); };
+    const auto spare_food = [](const TradeHouse& t, std::uint8_t good) { return Valuer::spare_food(t, good); };
+    const auto spare_heads = [](const TradeHouse& t, std::size_t k, std::uint8_t lack) { return Valuer::spare_heads(t, k, lack); };
 
     // Each house's most urgent lack (§17.5, P1127).
     struct Ask {
@@ -582,6 +725,9 @@ void FoodSystem::trade_week(World& world, CastroFood& castro, const std::vector<
         std::int64_t got_qty = 0;                // what the asker gets
         std::int64_t lo = 0, hi = 0, mid = 0;
         Fixed ea, eb;
+        // P1357 (criteria only): with no deal, the demand allowed it but what
+        // there was to spare did not («no le alcanza»).
+        bool short_spare = false;
     };
     const auto pays_heads = [&](const Ask& ask) {
         return ask.lack == trade_lack::kHunger || ask.lack == trade_lack::kFood ||
@@ -626,7 +772,9 @@ void FoodSystem::trade_week(World& world, CastroFood& castro, const std::vector<
             std::int64_t best_n = 0;
             for (std::int64_t k = 1; k <= most; ++k) {
                 const std::int64_t lo = food_for(A, ask.good, mul_fixed(give_heads(A, species, k), d.ea));
-                const std::int64_t hi = std::min(empty_for(B.food, B.free, div_fixed(get_heads(B, species, k), d.eb)), spare_b);
+                const std::int64_t hi_demand = empty_for(B.food, B.free, div_fixed(get_heads(B, species, k), d.eb));
+                const std::int64_t hi = std::min(hi_demand, spare_b);
+                if (lo <= hi_demand && lo > spare_b && lo < kNever) d.short_spare = true;
                 if (lo > hi || lo >= kNever) continue;
                 const std::int64_t mid = midpoint(lo, hi, shift);
                 if (best_n == 0 || mid > d.mid) {
@@ -677,8 +825,10 @@ void FoodSystem::trade_week(World& world, CastroFood& castro, const std::vector<
             return d;
         }
         d.offer = cls;
-        const std::int64_t hi = std::min(empty_for(A.food, A.free, div_fixed(a_gets, d.ea)), spare_food(A, cls));
+        const std::int64_t hi_demand = empty_for(A.food, A.free, div_fixed(a_gets, d.ea));
+        const std::int64_t hi = std::min(hi_demand, spare_food(A, cls));
         const std::int64_t lo = food_for(B, cls, mul_fixed(b_gives, d.eb));
+        d.short_spare = lo <= hi_demand && lo > hi && lo < kNever;
         if (lo > hi || lo >= kNever) return d;
         d.lo = lo;
         d.hi = hi;
@@ -690,6 +840,12 @@ void FoodSystem::trade_week(World& world, CastroFood& castro, const std::vector<
     };
 
     // The week (§17.5): the houses by urgency, then by number.
+    // P1338 (criteria only): the sourced asks of last week without a trade,
+    // and this week's.
+    const auto lack_kind = [](std::uint8_t lack) -> std::uint8_t {
+        return lack == trade_lack::kSeed ? 1 : lack == trade_lack::kHerd ? 2 : 0;
+    };
+    std::vector<TradePending> pending_now;
     for (const Ask& ask : asks) {
         TradeHouse& A = h[ask.g];
         if (A.asked >= p.trades_per_week) continue;
@@ -727,7 +883,12 @@ void FoodSystem::trade_week(World& world, CastroFood& castro, const std::vector<
             cands.push_back(Candidate{b, pr, spare});
         }
         std::stable_sort(cands.begin(), cands.end(), [](const Candidate& x, const Candidate& y) { return x.spare > y.spare; });
-        if (!cands.empty()) ++trade_stats_.sourced[ask.lack];  // «hay de dónde» (P1331)
+        // «Hay de dónde» (P1331, P1338): a week of the lack above the floor
+        // (the food for min(lack, 7 days of its need); the seed or the heads, all of it).
+        const std::int64_t week_of_lack = ask.good == kStoreGood ? std::min(ask.want, 7 * A.need) : ask.want;
+        const bool sourced = !cands.empty() && cands.front().spare >= week_of_lack;
+        if (sourced) ++trade_stats_.sourced[ask.lack];
+        else if (!cands.empty()) ++trade_stats_.near_sourced[ask.lack];
         const std::uint8_t asked_good = ask.good == kStoreGood ? kSpelt : ask.good;
         if (cands.empty()) {
             const std::uint8_t why = traded_week ? trade_reason::kTradedWeek : trade_reason::kNoSpare;
@@ -739,6 +900,7 @@ void FoodSystem::trade_week(World& world, CastroFood& castro, const std::vector<
         bool done = false;
         std::uint8_t first_reason = trade_reason::kNotInterested;
         PersonId first_head = kNobody;
+        bool first_short = false;
         std::uint8_t first_offer = trade_good::kNone;
         for (const Candidate& c : cands) {
             if (asked >= p.trade_houses) break;
@@ -750,6 +912,7 @@ void FoodSystem::trade_week(World& world, CastroFood& castro, const std::vector<
                     first_head = B.head;
                     first_reason = d.reason;
                     first_offer = d.offer;
+                    first_short = d.short_spare;
                 }
                 continue;
             }
@@ -830,12 +993,29 @@ void FoodSystem::trade_week(World& world, CastroFood& castro, const std::vector<
             done = true;
             break;
         }
+        if (done) {
+            if (sourced) ++trade_stats_.sourced_done[ask.lack];
+            // Last week's sourced ask of this house, closed a week late.
+            for (const TradePending& pd : trade_pending_) {
+                if (pd.house == A.id && pd.week == week - 1 && pd.kind == lack_kind(ask.lack)) {
+                    ++trade_stats_.sourced_next[ask.lack];
+                    break;
+                }
+            }
+        } else if (sourced) {
+            ++trade_stats_.sourced_refused[ask.lack][first_reason];
+            if (first_reason == trade_reason::kNotInterested) {
+                ++(first_short ? trade_stats_.sourced_short : trade_stats_.sourced_no_gain)[ask.lack];
+            }
+            pending_now.push_back(TradePending{A.id, lack_kind(ask.lack), week});
+        }
         if (!done) {
             ++trade_stats_.refused[first_reason];
             world.record_event(event_kind::kTradeRefused, first_head == kNobody ? 0 : first_head, A.head,
                                trade_value::refused(first_reason, ask.lack, asked_good, ask.want, first_offer));
         }
     }
+    trade_pending_ = std::move(pending_now);
 }
 
 }  // namespace galsim

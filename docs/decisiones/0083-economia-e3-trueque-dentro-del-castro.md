@@ -71,3 +71,52 @@ La prueba nueva de partidas corruptas con trueque encontró un fallo de antes: u
 | E-M9 | 28,4 ns por persona-día (≤ 30) | cumple, justo |
 
 **Por qué b) no llega al 40 %:** casi todas las faltas «con de dónde» acaban en «no le interesa» (Xmín > Xmáx): la casa en rojo pide por su oveja más de lo que la otra está dispuesta a dar (≈ 15 000 en la corta), aunque a la otra le sobre algo por encima del margen. La definición de «hay de dónde» es amplia (basta 1 kcal por encima del margen): pasado a Roi.
+
+## E3a-3 · P1338: «hay de dónde» con un sobrante de una semana (22-12, rama `claude/economia-e3b`)
+
+- **La medida** (solo cuenta; no cambia lo que pasa ni ninguna huella): hay de dónde si la que pide tiene algo que dar por encima de su suelo **y** la casa con más sobrante de las que puede tratar (ni grado 1, ni pleito abierto, ni deuda vencida entre ellas, ni ya dio esa semana) tiene por encima de su suelo al menos **una semana de la falta**: en la comida, el mínimo entre lo que le falta y 7 días de su necesidad (una casa a la que faltan 4 días no necesita una semana); en la simiente, toda la simiente que falta; en el ganado, todas las cabezas que pide. Con un sobrante entre 1 kcal y eso, «casi de dónde».
+- **Acaba en trato** esa semana o la siguiente (la misma casa, un trato por comida tras una falta de comida, o por simiente): `TradeStats::sourced_done` y `sourced_next`; la cuenta de la semana anterior es memoria derivada de la comida (`trade_pending_`), sin huella ni partida. Las negativas, por falta y motivo de la primera casa (`sourced_refused`).
+
+| N.º | Resultado (release, 100 × 10 y 200 × 4 de años malos; 156 s) | Veredicto |
+|---|---|---|
+| E-M23 b) | con de dónde, 6 117 de 22 598 faltas de comida acaban en trato esa semana o la siguiente: **27 %** (antes 15 %); de las que no, la primera casa: «no le interesa» 17 433, «no vale la pena» 24, «no le sobra» 0. «Casi de dónde»: 14 017 | **no cumple** (≥ 40) |
+| E-M19b b) | 15 de 48 faltas de simiente: **31 %**; «no le interesa» 33, «no vale la pena» 3. «Casi de dónde»: 29 | **no cumple** (≥ 40) |
+| E-M23 a) | hambre +0,9 %, muertes 145 frente a 146 | cumple |
+
+**Pasado a Roi** (P1338: si sigue bajo y la negativa es «no le interesa», la palanca es suya): la exigencia no se ha tocado. Ojo con la palanca del grado 2: de 3 076 tratos de la tanda corta, 3 055 son sin lazo y 21 de grado 2, así que bajar la exigencia del grado 2 apenas movería b).
+
+## E3b · Lo que se ve (22-12, rama `claude/economia-e3b`)
+
+- **Una sola definición del aprecio.** La casa como la ve el trueque (`detail::TradeHouse`, `FoodSystem::trade_houses`) y lo que vale cada cosa para ella (`Valuer`: `get_food`, `give_food`, `get_heads`, `give_heads`, suelos) salen de la semana de trueque a funciones que comparten la comida y la despensa. La refactorización no cambia nada: `galsim_economy_criteria --e3` da las mismas cifras antes y después (salvo el tiempo). `FoodSystem::trade_appraisals` da, para cada casa del día, el aprecio de recibir y de dar una unidad de cada cosa (`equivalencia_kg` kg de cada grano y las habas; una cabeza), si puede darla por encima de su suelo y si le falta (rojo o ámbar; la simiente aparte). Lo justo de cada casa se guarda el día de trueque (derivado, sin huella) para no contarlo dos veces (E-M9).
+- **Lo que se suele dar** (`LarderSystem::quote`, al final de cada día de trueque y el primero tras encender o cargar; memoria derivada, `trade_table()`): la referencia es el grano (0–3) que más hay en el castro (para ese mismo grano, el siguiente); por casa, la razón de lo que pediría por darla (dar ÷ recibir la referencia) si puede darla y de lo que daría por tenerla (recibir ÷ dar la referencia) si le falta; la media geométrica de las dos medianas (`trade_rules::usual_rate`), o la mediana de todas si falta un lado; «no se sabe» con menos de 2 casas que la tengan. «O 3 cabras»: lo que más se cambió por ella en `equivalencia_semanas` (sucesos 100). La flecha, frente al día de trueque anterior (`equivalencia_flecha`; tras cargar, desde que se cargó), y su razón por este orden: llegó la siega; más casas a las que les falta (y sube); el grano del castro baja y una cabeza da menos grano.
+- **El texto** (`trade_text.cpp`): `trueque` con la tabla y «LO QUE SE MUEVE (los últimos 28 días)» (tratos, la casa con hambre a la que nadie dio, préstamos y devoluciones de la E2); el parte con una línea por trato, tres o más de ganado por grano el mismo día en una («Tres casas cambian ganado por grano.»), y la casa con hambre sin trato una vez cada cuatro semanas; ninguna corta el tiempo; la ficha con «Este año ha dado…» (desde el 1 de enero; con confianza < 30, «algunas cabezas» y «algo de grano»). Con `--pruebas`, las medianas y, el día de trueque, Xmín, Xmáx, el punto medio, las exigencias y el aprecio de cada lado.
+- **Datos:** `despensa.json` `equivalencia_semanas` 8, `equivalencia_flecha` 0,10 y `equivalencia_kg` 10 (el cesto de Iria), con su gemelo en `validar_datos.py`.
+- **Frases nuevas [→ IRIA]** (las demás son las suyas de §17.13): «buscó quien le diera grano, y nadie tenía de sobra.» (la casa con hambre cuando nadie tenía; la de «nadie quiso» solo si alguien pudo), «… a cambio de unos 20 kg de mijo para sembrar.», «(a una casa le falta cebada)», «(a dos casas les faltan ovejas)», «(a dos casas les falta simiente de mijo)», «Este año ha dado unos 20 kg de grano por 2 ovejas (en verano)» (lo que dio quien dio grano), «Aún no se sabe: las casas no han tratado todavía», «Nada: ninguna casa ha cambiado ni prestado nada a otra.» y «casi nada de cebada». Sin «precio», «vender», «comprar», «valor», «mercado», «barato», «caro», «negocio» ni «ganancia».
+- **Guion** `sim/tests/guiones/trueque.txt` (un año sin órdenes, semilla 42): pruebas `texto_trueque` (misma huella al repetirlo desde sus órdenes y con `galsim --agenda`) y `texto_trueque_guardar` (cortado en «# Mitad del año»).
+
+| N.º | Resultado (release, `galsim_economy_criteria --e3 --comprobar`, 163 s) | Veredicto |
+|---|---|---|
+| E-M26 | 7 110 de 7 870 tratos caen a ±50 % de lo que se suele dar ese día (90 %); 25 sin tabla para esa cosa | cumple (≥ 70) |
+| E-M6 | una oveja en grano, años malos (200 partidas): unos 12 kg el agosto del primer año y 17 kg en abril–mayo del siguiente: **0,68** (mediana por partida 0,71, P10 0,51, P90 1,00) | **no cumple** (1,5–3) |
+| E-M6, palanca de §17.10 | `necesidad_sobra` 0,33 (copia de los datos): 0,62, y E-M23 b) baja al 21 % | peor: no se aplica |
+| E-M9 | la comida, 19,9 ns por persona-día con el trueque (≤ 30); lo que se suele dar, unos 15 ns (callgrind: 3,9 M de 25,7 M instrucciones de la despensa en `galsim_bench --fundacion --despensa`; en reloj, contra un binario de la rama base, +20–25 ns, con dos binarios y otra sesión compilando); `trueque`, por debajo de 0,1 ms (200 seguidas no se notan en el reloj) | cumple |
+| E-M29 | sin cambios | cumple |
+
+**E-M6, pasado a Roi:** la oveja vale **más** grano en la primavera del año malo que en el agosto anterior, no menos. La lectura de la medida es la nuestra (el primer año de la tanda es el malo forzado: su agosto ya es el de la mala siega; la primavera, la del año siguiente); y la palanca que propone §17.10 lo empeora. Sin diagnóstico cerrado: es lo que dicen las casas con sus tramos, no un fallo de la cuenta (E-M26 dice que los tratos caen donde la tabla).
+
+## E3b-2 · Iria y P1357–P1360 de Roi (`economia.md` §17.17)
+
+- **Iria:** la columna «Se suele dar» no es una lista de precios: de grano por grano entre 0,8 y 1,25 de los mismos kilos, «más o menos lo mismo de escanda»; si no, una cifra por debajo de 100 kg y decenas por encima («unos 60 kg»); lo mismo en «· o …». Una cabeza solo si son tres cuartos o más.
+- **P1357:** E-M23 b) y E-M19b b) ≥ 25 %. «No le interesa» partido en «no le alcanza para una cabeza» (corta lo que le sobra a quien da: `TradeStats::sourced_short`) y «no le compensa» (corta su exigencia: `sourced_no_gain`); solo medida.
+- **P1358:** `exigencia_hambre` 1,00 en `comida.json` (con su gemelo del validador): la casa con hambre exige solo no perder, sin carácter ni ánimo; las piezas del par (grado 2, pleito, vencida) siguen y el suelo de 1 también. Cambia las partidas con trueque (no las huellas de oro, que van sin él).
+- **P1359:** E-M6 compara la mediana de la oveja en grano en agosto–octubre tras la siega del año malo (primer año de la tanda de años malos) con la de agosto–octubre de los años normales (tanda corta); la primavera frente al agosto se informa. **P1360:** la palanca `necesidad_sobra` 0,33 nunca se aplicó: nada que quitar.
+
+| N.º | Resultado (release, `--e3 --comprobar`) | Veredicto |
+|---|---|---|
+| E-M23 | a) hambre +1,0 % (antes +0,9), muertes 145 frente a 146; b) 6 229 de 21 583: **29 %** (≥ 25) | cumple: P1358 se queda |
+| E-M23, «no le interesa» | comida: no le alcanza para una cabeza 527, **no le compensa 15 754 (97 %)**; simiente 12 y 21 | **a Roi** (pasa de la mitad) |
+| E-M19b | b) 17 de 49: **35 %**; siembran menos 288 frente a 309 | cumple |
+| E-M6 | agosto–octubre: unos 29 kg por oveja en años normales (928 partidas-año) y 12 kg tras un año malo (200): **2,37** (1,3–3); primavera frente a agosto 0,68 (se informa) | cumple |
+| E-M24, E-M7, E-M7b, E-M26, E-M29 | 3,43 % / 5,33 %; 3,02 tratos al año; 20,1 frente a 18,3 %; 90 %; 0 de 20 | cumplen |
+| E-M25 | 0 pérdidas, 0 ruinas; 1 casa de 18 696 años-casa sin cabezas, con hambre (permitido) | cumple |
+| E-M9 | el trueque en la comida: 32,1 ns en la tanda entera (máquina cargada) y 26,1–40,0 ns en cinco tandas cortas (30 × 10 y 20 × 4); antes de P1358, 19,9–23 | **en el borde** (≤ 30): ruido de dos partidas distintas con y sin; volver a medir con la máquina libre antes de tocar nada |

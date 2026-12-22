@@ -181,6 +181,7 @@ constexpr Slot<FP> kFoodParameters[] = {
     fslot<FP>("necesidad_sobra", "factor", &FP::need_spare, Fixed::lit(0), Fixed::lit(10)),
     fslot<FP>("ganado_sobra", "proporcion", &FP::herd_spare, Fixed::lit(1), Fixed::lit(5)),
     fslot<FP>("exigencia_base", "factor", &FP::ask_base, Fixed::lit(0.5), Fixed::lit(3)),
+    fslot<FP>("exigencia_hambre", "factor", &FP::ask_hunger, Fixed::lit(1), Fixed::lit(3)),
     fslot<FP>("exigencia_generosa", "factor", &FP::ask_generous, Fixed::lit(0.5), Fixed::lit(3)),
     fslot<FP>("exigencia_celosa", "factor", &FP::ask_jealous, Fixed::lit(0.5), Fixed::lit(3)),
     fslot<FP>("exigencia_grado2", "factor", &FP::ask_grade2, Fixed::lit(-1), Fixed::lit(1)),
@@ -3417,6 +3418,9 @@ bool FoodSystem::load(Reader& in) {
     trade_ = trade;
     trades_.clear();
     trades_day_ = -1;
+    trade_pending_.clear();
+    trade_just_.clear();
+    trade_just_day_ = -1;
     ate_.clear();
     forced_ = std::move(forced);
     weather_ = weather;

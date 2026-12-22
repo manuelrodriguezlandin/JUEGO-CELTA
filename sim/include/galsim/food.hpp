@@ -261,6 +261,7 @@ struct FoodParams {
     Fixed need_spare;                  // necesidad_sobra (above twice el margen)
     Fixed herd_spare;                  // ganado_sobra
     Fixed ask_base;                    // exigencia_base
+    Fixed ask_hunger;                  // exigencia_hambre (P1358: the house with hunger, without character nor mood)
     Fixed ask_generous;                // exigencia_generosa
     Fixed ask_jealous;                 // exigencia_celosa
     Fixed ask_grade2;                  // exigencia_grado2
@@ -718,6 +719,30 @@ struct HerdView {
     std::vector<House> houses;  // in house-id order
 };
 
+namespace detail {
+struct TradeHouse;  // food_trade.cpp: a house as the barter sees it this week
+struct TradeWeek;
+}  // namespace detail
+
+// E3b (economia.md §17.6, P1129): what a house of the castro would give and
+// ask, now, for one unit of each good (a cesto of each food class, in the kcal
+// the caller says; one head). The same appraisal as the weekly barter.
+struct TradeAppraisal {
+    PersonId house = kNobody;  // lowest member
+    // Aprecio (§17.2) of receiving and of giving one unit (0: no unit).
+    std::array<std::int64_t, trade_good::kGoods> get{};
+    std::array<std::int64_t, trade_good::kGoods> give{};
+    // What it holds: kcal of each food class, raw heads of each species.
+    std::array<std::int64_t, trade_good::kGoods> amount{};
+    // Bit g: it may give one unit above its floor (§17.2; the offer of §17.6).
+    std::uint16_t spare = 0;
+    // Bit g: it is short of g, red or amber (the food for the food goods, also
+    // the seed of g in its window; the species under ganado_ambar): the demand.
+    std::uint16_t short_of = 0;
+    // Bit c: the seed of crop c in red or amber in its window (the reason «les falta simiente»).
+    std::uint16_t seed_short = 0;
+};
+
 class FoodSystem final : public System {
 public:
     // `agenda` gives the households and capacities, `demography` the partners,
@@ -1012,15 +1037,36 @@ public:
     struct TradeStats {
         std::array<std::int64_t, 5> asks{};
         std::array<std::int64_t, 5> done{};
-        // P1331: asks where the asker had something to give and some house it
-        // may trade with had what it lacks above its floor («hay de dónde»).
+        // P1331 with P1338: asks where the asker had something to give and some
+        // house it may trade with had, above its floor, at least a week of the
+        // lack (the food for min(lack, 7 days of its need); the seed, all the
+        // missing seed; heads, all the heads asked) («hay de dónde»).
         std::array<std::int64_t, 5> sourced{};
+        // ... of them, ended in a trade that week, or the following one (the
+        // same house, a trade for food after a lack of food, or for seed).
+        std::array<std::int64_t, 5> sourced_done{};
+        std::array<std::int64_t, 5> sourced_next{};
+        // ... of them without a trade that week, by lack and the reason of the first house asked.
+        std::array<std::array<std::int64_t, 10>, 5> sourced_refused{};
+        // P1357: «no le interesa» of those, split: the cap that cuts is what the
+        // giver has to spare (a head does not split: «no le alcanza para una
+        // cabeza»), or the demand of the giver («no le compensa»).
+        std::array<std::int64_t, 5> sourced_short{};
+        std::array<std::int64_t, 5> sourced_no_gain{};
+        // P1338: «casi de dónde»: some house had between 1 kcal and that week.
+        std::array<std::int64_t, 5> near_sourced{};
         std::array<std::int64_t, 10> refused{};
         std::int64_t nothing_to_give = 0;
         std::int64_t seed_short = 0;      // house-weeks with the seed of a crop in red (E-M19b diagnosis)
         std::int64_t seed_short_red = 0;  // ... with the food in red too (it asks for food first)
     };
     const TradeStats& trade_stats() const noexcept { return trade_stats_; }
+    // E3b (§17.6): each house of `settlement` as the food grouped them today
+    // (empty if it did not process it today, or the barter is off), with one
+    // unit of each food class of `unit_kcal` kcal. On demand: the larder, once
+    // a trade day (E-M9).
+    std::vector<TradeAppraisal> trade_appraisals(const World& world, SettlementId settlement,
+                                                 const std::array<std::int64_t, food_code::kClasses>& unit_kcal) const;
     // The use value (§17.2, P1122) of one head of `species`: its meat and
     // anios_leche_valor years of its milk (kcal).
     std::int64_t head_kcal(std::size_t species) const noexcept;
@@ -1126,6 +1172,10 @@ private:
     void share_prestige(World& world, SettlementId sid, const HouseFood& to, std::int64_t given);
     void lend_week(World& world, CastroFood& castro, const std::vector<std::vector<PersonId>>& groups,
                    const std::vector<PersonId>& ids);
+    // E3 (food_trade.cpp): each house as the barter sees it this week (one
+    // definition for the barter and trade_appraisals), and the weekly barter.
+    void trade_houses(const World& world, const CastroFood& castro, const std::vector<std::vector<PersonId>>& groups,
+                      std::span<const PersonId> ids, detail::TradeWeek& out, bool appraise_only = false) const;
     // E3 (food_trade.cpp): the weekly barter of a castro.
     void trade_week(World& world, CastroFood& castro, const std::vector<std::vector<PersonId>>& groups,
                     const std::vector<PersonId>& ids);
@@ -1188,6 +1238,18 @@ private:
     std::vector<TradeDone> trades_;    // derived: the trades of trades_day_
     std::int64_t trades_day_ = -1;
     TradeStats trade_stats_{};
+    // Derived (criteria only, never saved): the sourced asks of the last trade
+    // week without a trade (house, kind of lack: 0 food, 1 seed, 2 herd; week).
+    struct TradePending {
+        PersonId house = kNobody;
+        std::uint8_t kind = 0;
+        std::int64_t week = 0;
+    };
+    std::vector<TradePending> trade_pending_;
+    // Derived (never saved): lo justo of each house of the trade day (first
+    // member, kcal), read by the barter and again by the larder that day (E-M9).
+    mutable std::vector<std::pair<PersonId, std::int64_t>> trade_just_;
+    mutable std::int64_t trade_just_day_ = -1;
     const LarderData* larder_ = nullptr;
     mutable std::vector<std::pair<Fixed, Fixed>> forecast_points_;  // scratch of forecast_range
     const ForecastCache& forecast_state(const World& world, SettlementId settlement) const;
