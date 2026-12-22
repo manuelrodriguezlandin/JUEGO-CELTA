@@ -505,14 +505,14 @@ TEST_CASE("Saves that are not saves, of another version or damaged are refused w
     CHECK(refused({}, "no es una partida guardada"));
     CHECK(refused(std::vector<std::byte>(bytes.begin(), bytes.begin() + 3), "no es una partida guardada"));
     std::vector<std::byte> bad = bytes;
-    bad[4] = std::byte{4};  // envelope format 4 (3 is today's, P1166)
+    bad[4] = std::byte{5};  // envelope format 5 (4 is today's, P1316)
     CHECK(refused(bad, "otra versión"));
     CHECK(refused(std::vector<std::byte>(bytes.begin(), bytes.end() - 1), "dañado"));
     bad = bytes;
     bad[bytes.size() / 2] ^= std::byte{0x10};
     CHECK(refused(bad, "suma de control"));
     bad = bytes;
-    bad[60 + 10 + 4] = std::byte{99};  // the core save's format (World::kSaveFormatVersion; after the 10 bytes of the person mode, P1166)
+    bad[60 + 18 + 4] = std::byte{99};  // the core save's format (World::kSaveFormatVersion; after the 18 bytes of the person mode, P1166, P1316)
     CHECK(refused(resealed(bad), "otra versión"));
     bad = bytes;
     bad[8 + 8 + 4 + 4] = std::byte{0};  // group of 0 people

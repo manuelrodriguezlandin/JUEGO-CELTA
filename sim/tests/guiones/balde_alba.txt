@@ -1,313 +1,78 @@
-# QA 4 (Q4-1, P1226; conversacion.md §12.19): Acca, de la casa de Burnus, semilla 28, con vecinos. El 24 de julio dice
-# «Mañana iré a verla» por Bloena y esa noche coge calentura. El 25, el alba dice «Con esta calentura no vas a ir a ver a
-# Bloena.» y se queda en casa descansando todo el día. La prueba texto_balde_alba lo juega, lo repite y lo corta en «# Mitad».
-# (Antes era Boutia, semilla 1, con la obra de los de Vereus; con los catarros de P1301, calidad 0082, aquella noche ya no
-# trae calentura.) Las líneas que empiezan por # no se leen.
+# QA 4 (Q4-1, P1226; conversacion.md §12.19): Bloena, de la casa de Boutius, semilla 30, con vecinos. El 5 de abril
+# dice «Mañana iré a verlo» por Mearus y esa noche coge calentura. El 6, el alba dice «Con esta calentura no vas a ir a
+# ver a Mearus.» y se queda en casa descansando todo el día. La prueba texto_balde_alba lo juega, lo repite y lo corta en
+# «# Mitad». (Antes era Acca, semilla 28; con el parto acompañado por una mujer de otra casa, calidad 0082c, la agenda
+# de aquellos días cambió. Antes aún, Boutia, semilla 1.) Las líneas que empiezan por # no se leen.
 elegir 2
-dias 20
 seguir
-responder 1 1
 seguir
-dormir
 seguir
 seguir
 seguir
-dormir
-responder 1 1
 seguir
-dormir
-responder 1 1
-seguir
-dormir
-seguir
-responder 1 1
-seguir
-dormir
-seguir
-seguir
-dormir
-seguir
-seguir
-responder 1 1
-dormir
-seguir
-dormir
-seguir
-responder 1 1
-seguir
-dormir
-responder 1 1
-seguir
-dormir
-seguir
-dormir
-seguir
-seguir
-dormir
-seguir
-dormir
-seguir
-dormir
-seguir
-seguir
-dormir
-seguir
-dormir
-seguir
-seguir
-dormir
-seguir
-seguir
-dormir
-seguir
-responder 1 2
-seguir
-dormir
-seguir
-seguir
-seguir
-dormir
-seguir
-seguir
-dormir
-seguir
-dormir
-seguir
-responder 1 2
-seguir
-dormir
-seguir
-seguir
-seguir
-dormir
-seguir
-dormir
-responder 1 1
-seguir
-seguir
-dormir
-seguir
-dormir
-seguir
-dormir
-seguir
-responder 1 1
-seguir
-dormir
-seguir
-dormir
-seguir
-responder 1 1
-seguir
-dormir
-seguir
-dormir
-seguir
-seguir
-dormir
-seguir
-seguir
-seguir
-dormir
-seguir
-dormir
-seguir
-responder 1 1
-seguir
-dormir
-seguir
-dormir
-seguir
-responder 1 1
-seguir
-dormir
-responder 1 1
-seguir
-seguir
-dormir
-seguir
-seguir
-seguir
-dormir
-seguir
-seguir
-dormir
-seguir
-dormir
-seguir
-seguir
-dormir
-seguir
-seguir
-dormir
-seguir
-dormir
-seguir
-seguir
-dormir
 seguir
 responder 2 1
 seguir
-dormir
-seguir
-dormir
 seguir
 seguir
-dormir
 seguir
 seguir
-dormir
 seguir
 seguir
-dormir
 seguir
-dormir
+seguir
 responder 1 1
 seguir
-dormir
+seguir
+seguir
+responder 1 1
+seguir
+seguir
+seguir
+responder 1 1
+seguir
+seguir
+seguir
+seguir
+seguir
+responder 2 1
+seguir
+seguir
 # Mitad
+responder 1 1
 seguir
 seguir
-seguir
-dormir
-seguir
-dormir
 seguir
 responder 1 1
 seguir
 seguir
-dormir
-seguir
-responder 1 1
-dormir
 seguir
 seguir
-dormir
-seguir
-dormir
-seguir
-dormir
-seguir
-seguir
-dormir
-seguir
-seguir
-dormir
-seguir
-seguir
-dormir
 seguir
 responder 1 1
 seguir
-dormir
 seguir
 seguir
-dormir
-seguir
-responder 1 1
-dormir
-seguir
-dormir
 seguir
 seguir
-dormir
-seguir
-seguir
-dormir
-seguir
-responder 1 1
-dormir
-seguir
-seguir
-dormir
-seguir
-dormir
-seguir
-seguir
-dormir
-responder 1 1
-seguir
-dormir
-seguir
-dormir
-seguir
-seguir
-dormir
-seguir
-seguir
-dormir
-seguir
-dormir
-seguir
-seguir
-dormir
-seguir
-seguir
-dormir
-seguir
-seguir
-dormir
-seguir
-dormir
-seguir
-dormir
-seguir
-dormir
-seguir
-seguir
-dormir
-seguir
-dormir
-seguir
-dormir
-seguir
-dormir
-seguir
-dormir
-seguir
-seguir
-dormir
-seguir
-seguir
-dormir
-seguir
-dormir
-seguir
-dormir
 responder 1 1
 seguir
 seguir
-dormir
+responder 2 1
 seguir
-seguir
-dormir
-seguir
-dormir
-seguir
-dormir
-seguir
-dormir
-seguir
-dormir
-seguir
-seguir
-dormir
-seguir
-seguir
-dormir
-seguir
-dormir
-seguir
-dormir
-seguir
-dormir
-seguir
-dormir
-seguir
-dormir
 seguir
 responder 1 1
 seguir
-dormir
 seguir
-dormir
+seguir
+seguir
+seguir
+seguir
+seguir
+responder 1 1
+seguir
+seguir
+seguir
+seguir
+seguir
+dias 25

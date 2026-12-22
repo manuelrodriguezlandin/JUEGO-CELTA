@@ -2361,6 +2361,19 @@ std::string TextGame::expecting_how_line(const LifeSystem::Approach& a) const {
     return std::string("«") + said[pick_of(a.who, static_cast<std::uint64_t>(day), said.size())] + "»";
 }
 
+// parto_propio 1-2 and Iria's veto (22-12, calidad-0082.md §14): who stays with her when the pains
+// come. Of her house, «{quien} se queda contigo» (and the women of the house if there are more);
+// from another house (her kinswoman or a neighbour, the agenda's rule), «Avisan a {quien}, que viene y
+// se queda contigo.». Nobody at all only if no grown woman is left in the castro.
+std::string TextGame::pains_line(PersonId quien, bool others) const {
+    if (quien == kNobody) return "Te vienen los dolores.";
+    const PersonId mine = copy_systems_.agenda != nullptr ? copy_systems_.agenda->household_of(led_) : kNobody;
+    const bool her_house = mine != kNobody && copy_systems_.agenda->household_of(quien) == mine;
+    if (!her_house) return "Te vienen los dolores. Avisan a " + attendant_words(quien) + ", que viene y se queda contigo.";
+    return "Te vienen los dolores. " + upper_first(attendant_words(quien)) +
+           (others ? " y las mujeres de la casa se quedan contigo." : " se queda contigo.");
+}
+
 std::vector<std::string> TextGame::birth_lines() const {
     std::vector<std::string> lines;
     if (!vida() || copy_ == nullptr || led_ == kNobody || slot_ != agenda_code::kAfternoon) return lines;
@@ -2391,12 +2404,7 @@ std::vector<std::string> TextGame::birth_lines() const {
                 if (m == led_ || m == quien || agenda.household_of(m) != house || all[m - 1].sex != Sex::Female) continue;
                 others = others || People::age_years(all[m - 1], today) >= agenda.data().params.adult_age;
             }
-            if (quien == kNobody) {
-                lines.emplace_back("Te vienen los dolores.");  // [→ IRIA] nobody stays with her: the first sentence alone
-            } else {
-                lines.push_back("Te vienen los dolores. " + upper_first(attendant_words(quien)) +
-                                (others ? " y las mujeres de la casa se quedan contigo." : " se queda contigo."));
-            }
+            lines.push_back(pains_line(quien, others));
             lines.emplace_back("…");
             if (died_today(baby)) {
                 lines.push_back("Das a luz a " + criatura + ", pero no vive.");
@@ -2438,9 +2446,7 @@ std::vector<std::string> TextGame::own_birth_death_lines() const {
         childbirth = childbirth || (e.kind == event_kind::kDeath && e.subject == led_ && e.value == death_cause::kChildbirth);
     }
     if (!childbirth) return lines;
-    const PersonId quien = copy_systems_.agenda->birth_attendant(led_);
-    lines.push_back(quien == kNobody ? std::string("Te vienen los dolores.")
-                                     : "Te vienen los dolores. " + upper_first(attendant_words(quien)) + " se queda contigo.");
+    lines.push_back(pains_line(copy_systems_.agenda->birth_attendant(led_), false));
     lines.emplace_back("…");
     lines.emplace_back("El parto se complica. No sales de él.");
     return lines;

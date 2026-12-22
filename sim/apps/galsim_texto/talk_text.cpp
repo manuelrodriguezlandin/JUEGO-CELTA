@@ -936,6 +936,17 @@ std::string TextGame::talk_said(const LifeSystem::TalkLine& line) const {
     return said;
 }
 
+// P1316 (Iria, calidad-0082.md §13.1, 1): the people say only «el castro viejo»; the first time it
+// comes in a chat, the voice of the game names it outside the quotes: «…el castro viejo…» (Alto do
+// Castro). «The first time» is the day it was first shown (any chat of that day that says it).
+std::string TextGame::old_castro_note(const std::string& said) const {
+    if (said.find("castro viejo") == std::string::npos || mother_ == kNoSettlement) return {};
+    const std::int64_t today = copy_ != nullptr ? copy_->days_elapsed() : world_.days_elapsed();
+    if (old_castro_day_ >= 0 && old_castro_day_ != today) return {};
+    old_castro_day_ = today;
+    return " (" + settlement_name(mother_) + ")";
+}
+
 std::string TextGame::talk_words(const LifeSystem::TalkLine& line, std::size_t number, bool cuts) const {
     const SpeakerScope speaking(speaker_, line.who);  // TP1
     const SpeakerScope hearing(listener_, led_);
@@ -945,13 +956,14 @@ std::string TextGame::talk_words(const LifeSystem::TalkLine& line, std::size_t n
     if (line.text >= t.texts.size()) return {};
     const World& w = copy_ != nullptr ? *copy_ : world_;
     const std::string said = talk_said(line);
+    const std::string note = old_castro_note(said);  // P1316
     std::string out;
-    if (line.topic == talk_topic::kNone) return name_of(line.who) + ": «" + said + "»";
+    if (line.topic == talk_topic::kNone) return name_of(line.who) + ": «" + said + "»" + note;
     if (life->data().talk->no_answer(line.tmpl, line.text)) {
         // P1290: a line that asks for nothing, heard in passing like a company line.
-        out = "Al pasar, " + name_of(line.who) + " te dice: «" + said + "»";
+        out = "Al pasar, " + name_of(line.who) + " te dice: «" + said + "»" + note;
     } else if (cuts) {
-        out = (line.evening ? "Velada: junto al fuego, " : std::string()) + name_of(line.who) + ": «" + said + "»\n ";
+        out = (line.evening ? "Velada: junto al fuego, " : std::string()) + name_of(line.who) + ": «" + said + "»" + note + "\n ";
         std::vector<std::size_t> shown;
         for (std::size_t a = 0; a < 3; ++a) {
             const std::string words = talk_answer_words(line, a);
@@ -967,9 +979,9 @@ std::string TextGame::talk_words(const LifeSystem::TalkLine& line, std::size_t n
             range = std::to_string(shown[0]);
         }
         out += "   (responder " + std::to_string(number + 1) + " " + range + ")";
-        if (third_person_slip(line, said, out.substr(out.find("»\n ")))) { ++stats_.third_person; if (std::getenv("GALSIM_TP1") != nullptr) std::fprintf(stderr, "TP1 %s\n", out.c_str()); }
+        if (third_person_slip(line, said, out.substr(std::min(out.find("»" + note + "\n "), out.size())))) { ++stats_.third_person; if (std::getenv("GALSIM_TP1") != nullptr) std::fprintf(stderr, "TP1 %s\n", out.c_str()); }
     } else {
-        out = "Al pasar, " + name_of(line.who) + " te dice: «" + said + "» (responder " + std::to_string(number + 1) +
+        out = "Al pasar, " + name_of(line.who) + " te dice: «" + said + "»" + note + " (responder " + std::to_string(number + 1) +
               " <1-3>, antes de dormir)";
     }
     if (options_.details) {

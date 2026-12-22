@@ -977,6 +977,9 @@ def check_proposal(where, rec, errors: list[str], kinds: set[int]) -> None:
             errors.append(f"{at}: 'id' repetido")
         ids.add(oid)
         check_text(at, opt, "texto", errors)
+        # P1308: no option is called «a medias» (the reduced result is «rebajada»; the option, «Mitad y mitad»).
+        if isinstance(opt.get("texto"), str) and re.match(r"\s*a medias\b", opt["texto"], re.IGNORECASE):
+            errors.append(f"{at}: ninguna opción se llama «a medias» (P1308): {opt['texto']!r}")
         default = "por_defecto" in opt
         if default and opt["por_defecto"] is not True:
             errors.append(f"{at}: 'por_defecto' solo puede ser true")

@@ -2248,6 +2248,7 @@ void AgendaSystem::plan_today(const World& world) {
     // house of the castro. Someone with that slot free first; else the slot is
     // taken from her task (rain_moved_ keeps what it was, as for the ill).
     if (care_activity_ != kNone) {
+        std::optional<Descendants> minding_descendants_birth;  // only on a day of a birth with nobody of her own
         for (const PersonId id : people.living()) {
             const Person& child = all[id - 1];
             if (child.birth_day != today || child.mother == kNobody || child.mother > all.size()) continue;
@@ -2275,6 +2276,48 @@ void AgendaSystem::plan_today(const World& world) {
                 if (best == kNobody || r < best_rank) {
                     best = m;
                     best_rank = r;
+                }
+            }
+            // Iria's veto (22-12, calidad-0082.md §14; [RECONSTRUCCIÓN]): nobody gives birth alone.
+            // Without anyone of her house, her mother nor an elder sister, the nearest adult kinswoman
+            // of another house of the castro (kinship within 4 generations in all, the closest first,
+            // as rule c of P505 looks for kin); without one, a neighbour: an adult woman of another
+            // house of the castro, free in the afternoon first, then the eldest (the core has no map of
+            // the houses yet: «the nearest house» comes with their places).
+            const auto may_attend = [&](PersonId m) {
+                const Facts& f = facts[m];
+                return m != mother && f.planned && !f.lying_in && all[m - 1].sex == Sex::Female && f.age >= params.adult_age &&
+                       all[m - 1].home == her.home && !(with_needs(m) && needs_->bedridden(m)) &&
+                       f.family != facts[mother].family;
+            };
+            if (best == kNobody) {
+                if (!minding_descendants_birth) minding_descendants_birth.emplace(all);
+                const Ancestry mine(people, mother, Ancestry::kMaxDepth);
+                std::vector<PersonId> kin;
+                minding_descendants_birth->kin_of(mine, 4, kin);
+                std::tuple<int, int, std::int64_t, PersonId> rank{};
+                for (const PersonId m : kin) {
+                    if (!may_attend(m)) continue;
+                    const std::optional<Kinship> link = kinship(mine, Ancestry(people, m, Ancestry::kMaxDepth));
+                    if (!link || link->up_a + link->up_b > 4) continue;
+                    const int busy = (free_[m - 1] & (1U << kAfternoon)) != 0 ? 0 : 1;
+                    const std::tuple<int, int, std::int64_t, PersonId> r{link->up_a + link->up_b, busy, -facts[m].age, m};
+                    if (best == kNobody || r < rank) {
+                        best = m;
+                        rank = r;
+                    }
+                }
+            }
+            if (best == kNobody) {
+                std::tuple<int, std::int64_t, PersonId> rank{};
+                for (const PersonId m : people.living()) {
+                    if (!may_attend(m)) continue;
+                    const int busy = (free_[m - 1] & (1U << kAfternoon)) != 0 ? 0 : 1;
+                    const std::tuple<int, std::int64_t, PersonId> r{busy, -facts[m].age, m};
+                    if (best == kNobody || r < rank) {
+                        best = m;
+                        rank = r;
+                    }
                 }
             }
             if (best == kNobody) continue;

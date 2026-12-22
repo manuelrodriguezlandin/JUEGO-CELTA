@@ -148,7 +148,7 @@ public:
     static constexpr std::uint32_t kSaveMagic = 0x54585447U;  // "GTXT"
     // 2: the led person, the slot being lived and the decisions of the day (B1, P390).
     // 3: whether she is at the cut before leaving for a visit (P1166).
-    static constexpr std::uint32_t kSaveVersion = 3;
+    static constexpr std::uint32_t kSaveVersion = 4;
     static constexpr std::uint32_t kOldestSaveVersion = 1;
 
     const World& world() const noexcept { return world_; }
@@ -399,6 +399,8 @@ private:
     std::string expecting_dawn_line() const;            // embarazo_alba, at most once in 7 days
     std::string expecting_how_line(const LifeSystem::Approach& a) const;  // como_esta_embarazo_casa / _fuera
     std::vector<std::string> birth_lines() const;       // parto_propio / parto_casa / parto_triste, the afternoon
+    std::string old_castro_note(const std::string& said) const;  // P1316: « (Alto do Castro)» the first time
+    std::string pains_line(PersonId quien, bool others) const;  // P1286 and Iria's veto (22-12)
     std::vector<std::string> own_birth_death_lines() const;  // parto_propio + parto_triste 4: she dies at dawn of the day lived
     std::string attendant_words(PersonId id) const;     // {quien}: «tu madre», «Albura, la de tu casa»
     // The three cards of «¿Quién eres?» (P476) and «ver-todos».
@@ -817,6 +819,9 @@ private:
     // The person mode: the led person, the slot lived, the decisions of the day.
     PersonId led_ = kNobody;
     std::size_t slot_ = 0;
+    // P1316: the day (of the day lived) «el castro viejo» was named «(Alto do Castro)» in a chat; -1 not yet.
+    // Set while rendering (the first chat that says it), saved in the envelope (version 4).
+    mutable std::int64_t old_castro_day_ = -1;
     // P1166: at the start of the evening of a visit, before leaving (the cut says where she goes;
     // the arrival comes with «seguir»; changing the slot then means she never left).
     bool visit_leaving_ = false;

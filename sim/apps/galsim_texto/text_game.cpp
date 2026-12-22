@@ -419,6 +419,7 @@ std::vector<std::byte> TextGame::save() const {
     out.u32(led_);
     out.u8(static_cast<std::uint8_t>(slot_));
     out.u8(visit_leaving_ ? 1 : 0);  // version 3 (P1166)
+    out.i64(old_castro_day_);        // version 4 (P1316)
     out.u32(static_cast<std::uint32_t>(decisions_.size()));
     for (const OrderRequest& r : decisions_) {
         out.i64(r.day);
@@ -476,11 +477,13 @@ std::unique_ptr<TextGame> TextGame::load(const GameOptions& options, std::span<c
     PersonId led = kNobody;
     std::uint8_t slot = 0;
     std::uint8_t leaving = 0;
+    std::int64_t old_castro_day = -1;
     std::vector<OrderRequest> decisions;
     if (version >= 2) {
         led = in.u32();
         slot = in.u8();
         if (version >= 3) leaving = in.u8();
+        if (version >= 4) old_castro_day = in.i64();
         const std::uint32_t count = in.u32();
         if (!in.ok() || count > 64) {
             error = kDamaged;
@@ -589,6 +592,12 @@ std::unique_ptr<TextGame> TextGame::load(const GameOptions& options, std::span<c
         scripted.sent = o.submitted_day - start_day;
         game->recorded_.push_back(scripted);
     }
+    // P1316 (version 4): the day «el castro viejo» was first named in a chat (-1: not yet).
+    if (old_castro_day < -1 || old_castro_day > game->world_.days_elapsed() + 1) {
+        error = kDamaged;
+        return nullptr;
+    }
+    game->old_castro_day_ = old_castro_day;
     // The person mode (version 2): who is led, the slot and the decisions of the day.
     if (led != kNobody) {
         const std::span<const Person> all = game->world_.people().all();
@@ -2192,15 +2201,17 @@ std::vector<PersonId> TextGame::find_people(std::string_view who) const {
 
 namespace {
 
-// The level in words (P125).
-std::string level_words(std::int32_t level, Sex sex) {
+// The level in words (P125; P1312 with Iria's scale, calidad-0082.md §13.4: no «oficio» nor
+// «maestro», for any skill; Palabra «sabe hablar» at 7).
+std::string level_words(std::int32_t level, Sex sex, std::string_view skill = {}) {
     const bool woman = sex == Sex::Female;
     if (level <= 0) return "no sabe";
-    if (level <= 2) return "aprendiz";
+    if (level <= 2) return "empieza";
     if (level <= 4) return "se defiende";
-    if (level <= 6) return "buena mano";
-    if (level <= 8) return woman ? "experta" : "experto";
-    return woman ? "maestra" : "maestro";
+    if (level <= 6) return "se va soltando";
+    if (level == 7) return skill == "palabra" ? "sabe hablar" : "sabe hacerlo";
+    if (level == 8) return woman ? "de las mejores del castro" : "de los mejores del castro";
+    return woman ? "como pocas se han visto" : "como pocos se han visto";
 }
 
 constexpr const char* kAptitudeWords[skill_code::kAptitudes] = {"el trabajo fino", "el trabajo de fuerza y oficio",
@@ -2229,7 +2240,7 @@ void TextGame::show_skills(std::string_view who, std::ostream& out) const {
         if (world_.people().all()[id - 1].home == castro_) residents.push_back(id);
     }
     out << "LOS OFICIOS DE " << settlement_name(castro_)
-        << "  (1-2 aprendiz · 3-4 se defiende · 5-6 buena mano · 7-8 experto · 9-10 maestro)\n";
+        << "  (1-2 empieza · 3-4 se defiende · 5-6 se va soltando · 7 sabe hacerlo · 8 de los mejores · 9-10 como pocos)\n";
     for (std::size_t k = 0; k < data.skills.size(); ++k) {
         std::vector<PersonId> best = residents;
         std::stable_sort(best.begin(), best.end(), [&](PersonId a, PersonId b) {
@@ -2322,7 +2333,7 @@ void TextGame::show_skill_sheet(PersonId id, std::ostream& out) const {
             how = "afianzado";
         }
         out << "  " << padded(data.skills[k].name, 19) << (level < 10 ? " " : "") << level << " · "
-            << padded(level_words(level, p.sex), 15) << how;
+            << padded(level_words(level, p.sex, data.skills[k].id), 26) << how;
         if (options_.details) {
             out << "  [" << skills_->hours(id, k).to_string(0) << " de " << skills_->hours_to_next(id, k).to_string(0)
                 << " h]";
