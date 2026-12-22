@@ -1,4 +1,3 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48"><g style="color:#fff"><svg x="0" y="0" width="48" height="48" viewBox="0 0 48 48" color="#ffffff"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M3 21 C11 15 18 16 24 23 C30 16 37 15 45 21 C37 20 30 23 26.5 28 L24 34 L21.5 28 C18 23 11 20 3 21 Z" fill="currentColor"/>
-  <path d="M21 34 L24 39 L27 34" />
+  <path d="M3 21 C11 15 18 16 24 23 C30 16 37 15 45 21 C37 20 30 23 26.5 28 C25.6 31.5 22.4 31.5 21.5 28 C18 23 11 20 3 21 Z" fill="currentColor"/>
   <path d="M8 40 C14 43 34 43 40 40" stroke-width="1.6" stroke-dasharray="2.5 2.5"/></g></svg></g></svg>

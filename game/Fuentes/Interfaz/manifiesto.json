@@ -129,13 +129,13 @@
   {
    "motivo": "sogueado (cordón torcido)",
    "piezas": "sogueado_tinta, sogueado_crema, rueda_fondo (canto)",
-   "de_donde": "jambas y dinteles decorados de los castros del sur (Peña Santos 1992: 384)",
+   "de_donde": "jambas y dinteles decorados de los castros del sur (Peña Santos 1992: 384 [SIN VERIFICAR] hasta cotejarlo)",
    "certeza": "motivo [CONSENSO]; fecha [DEBATIDO] (ss. II a. C.–I d. C.)"
   },
   {
    "motivo": "roseta sexifolia (seis pétalos a compás)",
    "piezas": "panel_cristal, marco_papel, cursor_sobre",
-   "de_donde": "rosáceas de la piedra decorada del sur (Peña Santos 1992: 384)",
+   "de_donde": "rosáceas de la piedra decorada del sur (Peña Santos 1992: 384 [SIN VERIFICAR] hasta cotejarlo)",
    "certeza": "rosácea [CONSENSO]; la forma de seis pétalos es dibujo nuestro [SIN VERIFICAR]"
   },
   {
@@ -2782,7 +2782,7 @@
     96
    ],
    "dibujo": "imagen",
-   "uso": "Icono (botones de abajo): Códice (paleta de arqueólogo: la voz de hoy).",
+   "uso": "Icono (botones de abajo): Códice (laja grabada con cazoleta y surco; también sello del códice).",
    "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
    "grupo": "botones de abajo",
    "icono": "ic-codice",
@@ -2801,7 +2801,7 @@
     48
    ],
    "dibujo": "imagen",
-   "uso": "Icono (botones de abajo): Códice (paleta de arqueólogo: la voz de hoy).",
+   "uso": "Icono (botones de abajo): Códice (laja grabada con cazoleta y surco; también sello del códice).",
    "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
    "grupo": "botones de abajo",
    "icono": "ic-codice",

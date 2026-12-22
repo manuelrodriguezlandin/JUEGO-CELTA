@@ -109,7 +109,7 @@ def caption(title, lines):
 
 MOTIF_LINES = (
     "<b>MOTIVOS</b> (marco de la interfaz, no objetos del mundo; licencia creativa aprobada en 0072 §9; revisión de Iria pendiente): "
-    "<b>sogueado</b>, el cordón torcido de las jambas y dinteles decorados de los castros del sur (Peña Santos 1992: 384; motivo "
+    "<b>sogueado</b>, el cordón torcido de las jambas y dinteles decorados de los castros del sur (Peña Santos 1992: 384 [SIN VERIFICAR] hasta cotejarlo; motivo "
     "[CONSENSO], fecha [DEBATIDO], ss. II a. C.–I d. C.); <b>roseta sexifolia</b>, las rosáceas de esa misma piedra (ídem; la "
     "forma de seis pétalos a compás es dibujo nuestro, [SIN VERIFICAR] en la fuente); <b>granulado</b>, la técnica de la "
     "orfebrería castreña (arracadas; [CONSENSO]); <b>círculos con cazoleta y surco</b> del extremo de la barra: un petroglifo "
@@ -458,7 +458,7 @@ def hoja(k, scratch):
         "<b>CÓMO SE USA</b>: tareas-pc.md §3.26 (importar sin mips y con compresión de interfaz) y el manifiesto (márgenes "
         "de 9 cortes en px y en fracción, como los pide FSlateBrush; sombra, relleno, color del texto por estado y la rueda "
         "con el ángulo de cada sector). Iconos en blanco: se tiñen con el Tint del pincel. Iconos nuevos: leña, piedra y "
-        "bellota (de carballo, Quercus robur, con su pedúnculo largo); los demás, de iconos.svg de la maqueta.",
+        "bellota (de carballo, Quercus robur, con su pedúnculo largo); el del códice, rehecho como laja grabada con cazoleta y surco (veto de Iria a la pluma); los demás, de iconos.svg de la maqueta.",
         MOTIF_LINES])
     return stage + cap
 

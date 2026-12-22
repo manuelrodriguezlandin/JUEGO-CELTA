@@ -524,7 +524,7 @@ ICON_WHAT = {"ic-estacion": "estación", "ic-tiempo": "tiempo del día", "ic-com
              "ic-v1": "×1", "ic-v2": "×2", "ic-v3": "×3", "ic-v4": "hasta el próximo aviso",
              "ic-castro": "Castro (cabaña redonda con humo)", "ic-asamblea": "Asamblea (cuerno)",
              "ic-zona": "Zonas", "ic-cronica": "Crónica (hogar)", "ic-mapa": "Mapa (cerro y río)",
-             "ic-llevar": "Llevar (huella descalza)", "ic-codice": "Códice (paleta de arqueólogo: la voz de hoy)",
+             "ic-llevar": "Llevar (huella descalza)", "ic-codice": "Códice (laja grabada con cazoleta y surco; también sello del códice)",
              "ic-capas": "Capas", "ic-tarea": "Seguir con la tarea", "ic-hablar": "Hablar con…",
              "ic-otra": "Hacer otra cosa", "ic-subir": "Subir al organizador", "ic-llevas": "Lo que llevas",
              "ic-dormir": "Dormir o descansar", "ic-ir": "Ir a… (mapa)"}
@@ -660,10 +660,10 @@ def manifest():
                           "cuarta parte mientras está abierta (P194)."},
         "motivos": [
             {"motivo": "sogueado (cordón torcido)", "piezas": "sogueado_tinta, sogueado_crema, rueda_fondo (canto)",
-             "de_donde": "jambas y dinteles decorados de los castros del sur (Peña Santos 1992: 384)",
+             "de_donde": "jambas y dinteles decorados de los castros del sur (Peña Santos 1992: 384 [SIN VERIFICAR] hasta cotejarlo)",
              "certeza": "motivo [CONSENSO]; fecha [DEBATIDO] (ss. II a. C.–I d. C.)"},
             {"motivo": "roseta sexifolia (seis pétalos a compás)", "piezas": "panel_cristal, marco_papel, cursor_sobre",
-             "de_donde": "rosáceas de la piedra decorada del sur (Peña Santos 1992: 384)",
+             "de_donde": "rosáceas de la piedra decorada del sur (Peña Santos 1992: 384 [SIN VERIFICAR] hasta cotejarlo)",
              "certeza": "rosácea [CONSENSO]; la forma de seis pétalos es dibujo nuestro [SIN VERIFICAR]"},
             {"motivo": "granulado (fila de granos)", "piezas": "granulado_tinta, granulado_crema, aviso_aro_pide",
              "de_donde": "granulado de la orfebrería castreña (arracadas; oficios-y-artesania.md §3.1–3.2)",

@@ -5,7 +5,8 @@
   Todos en 48 x 48, trazo de 2,6 con currentColor: se tiñen como talla oscura sobre madera clara.
   Objetos revisables por Iria: cabaña redonda, cuerno, estacas y cuerda, hogar, cerro y río, huella
   descalza, hoz, huso con fusayola, zurrón, odre, cesto de espalda, sayo enrollado, cuenco.
-  La paleta de arqueólogo (Códice) es de hoy a propósito: dice que habla el estudio, no el castro.
+  Códice: una laja grabada con cazoleta, anillo y surco (Iria, 22-12: la pluma de antes era medieval y no
+  había escritura propia antes de Roma); sirve también de sello del códice en sus páginas.
 -->
 <defs>
 <g id="i-base" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
@@ -51,11 +52,11 @@
   <ellipse cx="34.3" cy="17.6" rx="1.7" ry="1.9"/></g></symbol>
 
 <symbol id="ic-codice" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M6 43 L12 26 L25 21.5 L22 34 Z"/>
-  <path d="M6 43 L25 21.5" stroke-width="1.5"/>
-  <path d="M25 21.5 L29.5 17"/>
-  <path d="M29 17.5 L39.5 7" stroke-width="5.2"/>
-  <path d="M34 41 H44 M36 37 V41 M40 37 V41" stroke-width="1.6"/></g></symbol>
+  <path d="M6 15 C14 10 27 7 37 8 C41 14 44 24 42 33 C33 38 20 41 10 40 C6 32 5 22 6 15 Z"/>
+  <circle cx="21" cy="23" r="2.3" fill="currentColor" stroke="none"/>
+  <path d="M27.3 20.2 A7 7 0 1 0 26.2 27.6" stroke-width="1.9"/>
+  <path d="M23 25 C27 28 31 30 36 33" stroke-width="1.9"/>
+  <circle cx="34" cy="15.5" r="1.5" fill="currentColor" stroke="none"/></g></symbol>
 
 <symbol id="ic-pausa" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round">
   <path d="M18 12 V36 M30 12 V36"/></g></symbol>
@@ -121,8 +122,7 @@
   <path d="M14 36 h3 M31 36 h3" stroke-width="1.6"/></g></symbol>
 
 <symbol id="ic-subir" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M3 21 C11 15 18 16 24 23 C30 16 37 15 45 21 C37 20 30 23 26.5 28 L24 34 L21.5 28 C18 23 11 20 3 21 Z" fill="currentColor"/>
-  <path d="M21 34 L24 39 L27 34" />
+  <path d="M3 21 C11 15 18 16 24 23 C30 16 37 15 45 21 C37 20 30 23 26.5 28 C25.6 31.5 22.4 31.5 21.5 28 C18 23 11 20 3 21 Z" fill="currentColor"/>
   <path d="M8 40 C14 43 34 43 40 40" stroke-width="1.6" stroke-dasharray="2.5 2.5"/></g></symbol>
 
 <!-- ======================= ESTADOS (ayudas completas) ======================= -->
