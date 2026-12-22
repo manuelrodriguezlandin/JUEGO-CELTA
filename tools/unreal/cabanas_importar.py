@@ -51,6 +51,13 @@ instance per coat of the manifest (MI_<species>_Capa<n>, the first one on the me
 horn, hoof and the wet parts. The verdict line adds "Animales: ...". Checks: box (3 cm), LOD count, slots and
 the length of every animation (half a frame).
 
+The heaps by steps (game/Fuentes/Montones, tools/render/montones_juego.py) come like the huts, into
+/Game/Castro/Montones; their manifest also has "escalones" (which piece for how many loads of the core), checked
+here and counted in the verdict line. The fields (game/Fuentes/Campos, tools/render/campos_juego.py;
+docs/tareas-pc.md 3.22) come into /Game/Castro/Campos: crop tiles, soil, sheaves, boundaries and the parcels;
+their slots listed in "maestro_cultivo" get MI_<slot> of M_Lethes_Cultivo (two-sided: Madurez, Lluvia, Cubierta,
+ColorVerde, ColorMaduro, ColorSeco, ColorSuelo, Aspereza), and no field piece has collision ("colision": false).
+
 Only stable names of the Python API (5.x); every call that changed between versions has a fallback,
 and what is missing is written to the log rather than guessed. ASCII only in what it writes.
 """
@@ -66,7 +73,9 @@ GAME_DIR = os.path.normpath(os.path.join(HERE, "..", "..", "game"))
 SETS = ((os.path.join(GAME_DIR, "Fuentes", "Cabanas"), "/Game/Castro/Cabanas"),
         (os.path.join(GAME_DIR, "Fuentes", "Vegetacion"), "/Game/Castro/Vegetacion"),
         (os.path.join(GAME_DIR, "Fuentes", "AltoDoCastro"), "/Game/Castro/AltoDoCastro"),
-        (os.path.join(GAME_DIR, "Fuentes", "Objetos"), "/Game/Castro/Objetos"))
+        (os.path.join(GAME_DIR, "Fuentes", "Objetos"), "/Game/Castro/Objetos"),
+        (os.path.join(GAME_DIR, "Fuentes", "Montones"), "/Game/Castro/Montones"),
+        (os.path.join(GAME_DIR, "Fuentes", "Campos"), "/Game/Castro/Campos"))
 ANIMALS = (os.path.join(GAME_DIR, "Fuentes", "Animales"), "/Game/Castro/Animales")
 SOURCE_DIR, DEST = SETS[0]
 MANIFEST = os.path.join(SOURCE_DIR, "manifiesto.json")
@@ -75,6 +84,7 @@ MATERIALS = "/Game/Castro/Materiales"
 MASTER = "M_Lethes_Canales"
 IMPOSTOR = "M_Lethes_Impostor"
 ANIMAL = "M_Lethes_Animal"
+CROP = "M_Lethes_Cultivo"
 BOUNDS_TOLERANCE_CM = 2.0
 MUD = (0.10, 0.075, 0.05)
 # Slot -> preview colour (linear) and roughness: the same as tools/render/cabanas_juego.py SLOTS.
@@ -97,6 +107,9 @@ SLOT_LOOK = {
     "ceramica": ((0.035, 0.030, 0.025), 0.6), "barro_cocido": ((0.22, 0.12, 0.06), 0.9),
     "hierro": ((0.035, 0.033, 0.032), 0.5), "cesteria": ((0.20, 0.14, 0.08), 0.85),
     "cuero": ((0.10, 0.065, 0.04), 0.7), "piel": ((0.12, 0.08, 0.05), 0.95), "lana_tejida": ((0.30, 0.25, 0.17), 0.95),
+    # tools/render/campos_juego.py CROP_SLOTS (roughness; the colours come from "maestro_cultivo" of the manifest)
+    "tierra_labor": ((0.11, 0.08, 0.055), 0.95), "maleza": ((0.05, 0.08, 0.03), 0.85),
+    "flor_haba": ((0.62, 0.62, 0.58), 0.6), "flor_guisante": ((0.58, 0.52, 0.62), 0.6),
 }
 FLOWER_COLOUR = {"tojo": (0.75, 0.52, 0.03), "xesta": (0.80, 0.66, 0.06), "brezo": (0.42, 0.13, 0.30)}
 NO_COLLISION = ("_Cubierta", "_Puerta", "_Hogar", "Monton_Brezo", "Abrigo_Ramas", "SM_Tojo", "SM_Xesta", "SM_Brezo",
@@ -213,6 +226,122 @@ def make_master():
     mel.recompile_material(material)
     unreal.EditorAssetLibrary.save_loaded_asset(material, False)
     return material
+
+
+def make_crop_master():
+    """Two-sided, opaque: the crops of tools/render/campos_juego.py (manifest "maestro_cultivo"). Colour by Madurez
+    (green, ripe, dry; the ear ripens before the stem, UV1 = (part, height)), the soil colour mixed in by Cubierta,
+    occlusion by R, mud by G, variation by B, and Lluvia (darker, glossier)."""
+    path = MATERIALS + "/" + CROP
+    if unreal.EditorAssetLibrary.does_asset_exist(path):
+        unreal.EditorAssetLibrary.delete_asset(path)
+    tools = unreal.AssetToolsHelpers.get_asset_tools()
+    material = tools.create_asset(CROP, MATERIALS, unreal.Material, unreal.MaterialFactoryNew())
+    mel = unreal.MaterialEditingLibrary
+    material.set_editor_property("two_sided", True)
+
+    def param(cls, name, default, x, y):
+        e = expression(material, cls, x, y)
+        e.set_editor_property("parameter_name", name)
+        e.set_editor_property("default_value", default)
+        return e
+
+    def op(cls, x, y, a=None, b=None, const_b=None):
+        e = expression(material, cls, x, y)
+        if const_b is not None:
+            e.set_editor_property("const_b", const_b)
+        if a is not None:
+            connect(a[0], a[1], e, "A")
+        if b is not None:
+            connect(b[0], b[1], e, "B")
+        return e
+
+    def lerp(x, y, a, b, alpha, const_a=None, const_b=None):
+        e = expression(material, unreal.MaterialExpressionLinearInterpolate, x, y)
+        if const_a is not None:
+            e.set_editor_property("const_a", const_a)
+        if const_b is not None:
+            e.set_editor_property("const_b", const_b)
+        if a is not None:
+            connect(a, "", e, "A")
+        if b is not None:
+            connect(b, "", e, "B")
+        connect(alpha[0], alpha[1], e, "Alpha")
+        return e
+
+    def sat(x, y, a):
+        e = expression(material, unreal.MaterialExpressionSaturate, x, y)
+        connect(a, "", e, "")
+        return e
+    lc = unreal.LinearColor
+    green = param(unreal.MaterialExpressionVectorParameter, "ColorVerde", lc(0.05, 0.09, 0.03, 1), -1800, -600)
+    ripe = param(unreal.MaterialExpressionVectorParameter, "ColorMaduro", lc(0.45, 0.33, 0.14, 1), -1800, -450)
+    dry = param(unreal.MaterialExpressionVectorParameter, "ColorSeco", lc(0.32, 0.27, 0.18, 1), -1800, -300)
+    soil = param(unreal.MaterialExpressionVectorParameter, "ColorSuelo", lc(0.11, 0.08, 0.055, 1), -1800, -150)
+    madurez = param(unreal.MaterialExpressionScalarParameter, "Madurez", 0.25, -2200, 100)
+    rain = param(unreal.MaterialExpressionScalarParameter, "Lluvia", 0.0, -2200, 250)
+    cover = param(unreal.MaterialExpressionScalarParameter, "Cubierta", 1.0, -2200, 400)
+    rough = param(unreal.MaterialExpressionScalarParameter, "Aspereza", 0.8, -2200, 550)
+    vc = expression(material, unreal.MaterialExpressionVertexColor, -2200, 700)
+    uv1 = expression(material, unreal.MaterialExpressionTextureCoordinate, -2200, 900)
+    uv1.set_editor_property("coordinate_index", 1)
+    # t = saturate(Madurez * 1.3 + 0.25 u + 0.2 v + 0.3 B - 0.65)
+    k1 = op(unreal.MaterialExpressionMultiply, -1900, 100, (madurez, ""), const_b=1.3)
+    k2 = op(unreal.MaterialExpressionMultiply, -1900, 900, (uv1, "R"), const_b=0.25)
+    k3 = op(unreal.MaterialExpressionMultiply, -1900, 1000, (uv1, "G"), const_b=0.2)
+    k4 = op(unreal.MaterialExpressionMultiply, -1900, 700, (vc, "B"), const_b=0.3)
+    s1 = op(unreal.MaterialExpressionAdd, -1700, 300, (k1, ""), (k2, ""))
+    s2 = op(unreal.MaterialExpressionAdd, -1700, 600, (k3, ""), (k4, ""))
+    s3 = op(unreal.MaterialExpressionAdd, -1550, 400, (s1, ""), (s2, ""))
+    t = sat(-1300, 400, op(unreal.MaterialExpressionSubtract, -1400, 400, (s3, ""), const_b=0.65))
+    a1 = sat(-1000, 200, op(unreal.MaterialExpressionMultiply, -1150, 200, (t, ""), const_b=1.0 / 0.6))
+    a2 = sat(-1000, 500, op(unreal.MaterialExpressionMultiply, -1100, 500,
+                            (op(unreal.MaterialExpressionSubtract, -1200, 500, (t, ""), const_b=0.6), ""), const_b=2.5))
+    step = sat(-1000, 650, op(unreal.MaterialExpressionMultiply, -1100, 650,
+                              (op(unreal.MaterialExpressionSubtract, -1200, 650, (t, ""), const_b=0.6), ""), const_b=1000.0))
+    c1 = lerp(-800, -500, green, ripe, (a1, ""))
+    c2 = lerp(-800, -300, ripe, dry, (a2, ""))
+    crop = lerp(-600, -400, c1, c2, (step, ""))
+    # cover = Cubierta * lerp(0.5, 1, B); colour = lerp(ColorSuelo, crop, cover)
+    vary = lerp(-800, 800, None, None, (vc, "B"), const_a=0.5, const_b=1.0)
+    cov = op(unreal.MaterialExpressionMultiply, -600, 700, (cover, ""), (vary, ""))
+    col = lerp(-400, -300, soil, crop, (cov, ""))
+    ao = lerp(-400, 0, None, None, (vc, "R"), const_a=1.0, const_b=0.4)
+    wet = lerp(-400, 150, None, None, (rain, ""), const_a=1.0, const_b=0.65)
+    shade = op(unreal.MaterialExpressionMultiply, -250, 50, (ao, ""), (wet, ""))
+    lit = op(unreal.MaterialExpressionMultiply, -150, -200, (col, ""), (shade, ""))
+    mud = expression(material, unreal.MaterialExpressionConstant3Vector, -150, 0)
+    mud.set_editor_property("constant", unreal.LinearColor(MUD[0], MUD[1], MUD[2], 1.0))
+    base = lerp(0, -100, lit, mud, (vc, "G"))
+    gloss = lerp(0, 300, rough, None, (rain, ""), const_b=0.35)
+    mel.connect_material_property(base, "", unreal.MaterialProperty.MP_BASE_COLOR)
+    mel.connect_material_property(gloss, "", unreal.MaterialProperty.MP_ROUGHNESS)
+    mel.recompile_material(material)
+    unreal.EditorAssetLibrary.save_loaded_asset(material, False)
+    return material
+
+
+def crop_instance(master, slot, colours, rough):
+    """MI_<slot> of M_Lethes_Cultivo with the three colours of its species; the soil (tierra_labor) with Cubierta 0
+    and its colour as ColorSuelo (the game makes one dynamic instance per parcel with the colours of the crop sown)."""
+    name = "MI_" + slot
+    path = MATERIALS + "/" + name
+    if unreal.EditorAssetLibrary.does_asset_exist(path):
+        unreal.EditorAssetLibrary.delete_asset(path)
+    tools = unreal.AssetToolsHelpers.get_asset_tools()
+    mi = tools.create_asset(name, MATERIALS, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+    mel = unreal.MaterialEditingLibrary
+    mel.set_material_instance_parent(mi, master)
+    for param, key in (("ColorVerde", "verde"), ("ColorMaduro", "maduro"), ("ColorSeco", "seco")):
+        c = colours[key]
+        mel.set_material_instance_vector_parameter_value(mi, param, unreal.LinearColor(c[0], c[1], c[2], 1.0))
+    if slot == "tierra_labor":
+        c = colours["verde"]
+        mel.set_material_instance_vector_parameter_value(mi, "ColorSuelo", unreal.LinearColor(c[0], c[1], c[2], 1.0))
+        mel.set_material_instance_scalar_parameter_value(mi, "Cubierta", 0.0)
+    mel.set_material_instance_scalar_parameter_value(mi, "Aspereza", rough)
+    unreal.EditorAssetLibrary.save_loaded_asset(mi, False)
+    return mi
 
 
 def make_instance(master, slot):
@@ -479,7 +608,7 @@ def import_piece(piece, instances, screen_sizes, source_dir=None, dest=None, imp
         unreal.EditorAssetLibrary.delete_directory(temp_dir)
     sizes = set_screen_sizes(mesh, screen_sizes[:len(lods)])
     slots = assign_slots(mesh, instances)
-    collision = set_collision(mesh, not any(tag in name for tag in NO_COLLISION))
+    collision = set_collision(mesh, piece.get("colision", True) and not any(tag in name for tag in NO_COLLISION))
     unreal.EditorAssetLibrary.save_loaded_asset(mesh, False)
     problems = []
     n = lod_count(mesh)
@@ -821,6 +950,7 @@ def main():
     unreal.EditorAssetLibrary.make_directory(MATERIALS)
     master = make_master()
     impostor_master = None
+    crop_master = None
     problems = []
     done = total = 0
     extras = []
@@ -829,6 +959,11 @@ def main():
         with open(os.path.join(source_dir, "manifiesto.json"), encoding="utf-8") as f:
             manifest = json.load(f)
         unreal.EditorAssetLibrary.make_directory(dest)
+        crops = manifest.get("maestro_cultivo", {}).get("colores_cultivo", {})
+        if crops and crop_master is None:
+            crop_master = make_crop_master()
+        for slot, colours in crops.items():
+            instances[slot] = crop_instance(crop_master, slot, colours, SLOT_LOOK.get(slot, ((0, 0, 0), 0.8))[1])
         for slot in manifest["slots"]:
             if slot != "impostor" and slot not in instances:
                 instances[slot] = make_instance(master, slot)
@@ -841,6 +976,12 @@ def main():
                 problems.append("%s: colocacion con piezas que no estan: %s" % (dest, ", ".join(lost)))
             extras.append("%s: %d colocaciones y %d humos" % (dest.split("/")[-1], len(manifest["colocacion"]),
                                                              len(manifest.get("humos", []))))
+        if "escalones" in manifest:
+            names = set(p["nombre"] for p in manifest["piezas"])
+            lost = sorted(set(e["pieza"] for m in manifest["escalones"].values() for e in m["piezas"]) - names)
+            if lost:
+                problems.append("%s: escalones con piezas que no estan: %s" % (dest, ", ".join(lost)))
+            extras.append("Montones: %d escalones" % sum(len(m["piezas"]) for m in manifest["escalones"].values()))
         for piece in manifest["piezas"]:
             total += 1
             try:

@@ -657,6 +657,29 @@ powershell -ExecutionPolicy Bypass -File tools\unreal\cabanas.ps1
 
 **Siguiente (Xoán y Antía):** pelo y lana de biblioteca en `MI_<especie>_Capa<n>` (Megascans o Poly Haven, con su licencia en `licencias.md`); el actor de rebaño que lea `herd_view` y la zona del núcleo; crías con la misma malla a escala 0,65 mientras no haya otras.
 
+### 3.22 ⏳ Los campos por estado y los montones por escalones en Unreal, por probar en el PC (U3, criterio 4; Xoán, 22-12-2026; rama `claude/xoan-campos`)
+
+**Qué es:** los siete cultivos de `data/cultivos.json` (escanda, trigo desnudo, cebada, mijo, panizo, haba y guisante) en **losas de 2 × 2 m** por estado: **Brote, Crecido, Maduro, Segado y Rastrojo**, más la tierra **cavada** y **sembrada** (`SM_Campo_Cavada`, `SM_Campo_Sembrada`: terrones de azada sin orden, **sin surcos de arado**, R9 de Iria), las **gavillas** de los tres cereales (tumbada y en pie), dos **lindes** (`SM_Linde_Piedra`, piedra suelta, y `SM_Linde_Ramas`, seto muerto) y **21 parcelas** (`SM_Parcela_*`, 6,6 ha): los tres sitios de campos de `zonas.json` partidos en los campos de casa del núcleo (2 + 2 + 4, como `fields_fit`) y cada uno en 2–3 parcelas irregulares de 0,14–0,49 ha, ajustadas al relieve del año 1. Lámina: `docs/capturas/render/campos-juego.jpg`. Lo hace `tools/render/campos_juego.py` (`game/Fuentes/Campos/`, 198 FBX, unos 16 MB).
+
+**El material** `M_Lethes_Cultivo` (dos caras, opaco) tiene los parámetros que la capa de juego lee del núcleo: **`Madurez`** (0 verde, 0,6 maduro, 1 paja seca; las espigas maduran antes que el tallo), **`Lluvia`** (0–1, el tiempo del día: más oscuro y brillante) y **`Cubierta`** (en la tierra de la parcela, cuánto toma el color del cultivo sembrado, para que de lejos el campo se lea de su color). Cada especie trae sus tres colores en `MI_cultivo_<especie>`; la fórmula exacta está en el manifiesto (`maestro_cultivo`).
+
+**Los montones por escalones** (`tools/render/montones_juego.py`, `game/Fuentes/Montones/`): leña, piedra, tierra y brezo en 5 tamaños cada uno; el manifiesto (`escalones`) dice qué pieza va con cuántas cargas de 25 kg del núcleo (`ZonesSystem`: la leñera y el montón).
+
+**En el PC**, la misma orden de §3.13, que ahora importa también `/Game/Castro/Montones` y `/Game/Castro/Campos`:
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\unreal\cabanas.ps1
+```
+**Qué buscar:**
+1. La línea verde `CABANAS: OK …`, con `Campos: 1359 colocaciones` (21 parcelas y 1338 tramos de linde) y `Montones: 20 escalones`.
+2. En `Content/Castro/Campos`, abrir `SM_Espelta_Maduro`: 3 LOD, unos 200 × 200 × 150 cm, sin colisión; en `MI_cultivo_espelta`, mover `Madurez` de 0 a 1: verde → dorado rojizo → paja gris, con la espiga por delante.
+3. Arrastrar `SM_Parcela_ladera_del_sol_c1_p1` al nivel `Primera` en la `x_cm, y_cm, z_cm` de su fila de `parcelas` del manifiesto: tiene que quedar pegada al relieve (3 cm por encima, sin hundirse ni flotar).
+4. Rellenar a mano unos 10 × 10 m de esa parcela con `SM_Cebada_Crecido` (rejilla de 2 m, giro al azar de 0, 90, 180 o 270°) y mirar con Lumen a 60 m: que se lea campo y no losas repetidas. Si se ven las juntas, apuntarlo aquí con captura.
+5. **Medir:** una parcela de 0,3 ha llena son unas 750 losas; con LOD0 de 3 000–6 000 triángulos, probar con Nanite encendido en las losas y apagado, y apuntar los ms del plano A.
+
+**Lo que hace la capa de juego (Antía):** enseñar el campo `campo` de un sitio cuando el núcleo tenga abierta su zona de campo número `campo` en ese sitio; rellenarlo con las losas del estado (por la fecha de siembra y siega del núcleo) y poner `Madurez`, `Cubierta` y `Lluvia` en una instancia dinámica por parcela; las lindes, solo si toca algún campo abierto (`campos` de cada tramo). Las gavillas en pie, una cada 150–200 m² del campo segado.
+
+**Riesgos que solo se ven aquí:** que tantas hojas finas de una cara parpadeen a distancia (si pasa: bajar antes al LOD1 o probar Nanite); que el viento falte (no hay `WorldPositionOffset` todavía: siguiente paso, con `SimpleGrassWind` y la altura de UV1.v).
+
 ## 4. ⏳ Leer fuentes que la nube no puede abrir (para una sesión de Claude Code en el PC)
 
 **Primera tanda (19-12-2026, sesión de la nube con el PC conectado):** informe completo en [`informes/pc-fuentes-2026-12-19.md`](informes/pc-fuentes-2026-12-19.md).
