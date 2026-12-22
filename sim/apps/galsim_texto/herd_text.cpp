@@ -246,7 +246,7 @@ std::string TextGame::herd_slaughter_line(const Event& e) const {
     }
     const HerdView v = food_ != nullptr ? food_->herd_view(world_, castro_) : HerdView{};
     return "Matanza de otoño: " + join(parts) + "." +
-           (usual && v.on && v.norm109 == 0 ? " El rebaño pasa el invierno como el año pasado." : std::string());
+           (usual && v.on && v.norm109 == 0 ? " El ganado pasa el invierno como el año pasado." : std::string());
 }
 
 // The castro's lines of «ganado» (its title, each species with its plan and the pasture) and one house's line:
