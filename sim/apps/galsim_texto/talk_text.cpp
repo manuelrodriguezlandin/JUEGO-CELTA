@@ -670,6 +670,16 @@ std::vector<std::string> TextGame::dawn_lines() const {
             replace_all(line, "{a_donde}", where);
             replace_all(line, "{nino}", child);
             replace_all(line, "{orden}", typed_word(act.id, act.name));
+            // B4 (calidad 0082 d): a promise of the afternoon, said at dawn, says when; else
+            // «Te quedas con Condisa» reads as now, beside the morning she is living.
+            if (pr.slot == agenda_code::kAfternoon) {
+                replace_all(line, "Hoy te toca", "Esta tarde te toca");
+                replace_all(line, "hoy te toca", "esta tarde te toca");
+                replace_all(line, "(Te quedas", "(Esta tarde te quedas");
+                replace_all(line, "(Vas", "(Esta tarde vas");
+                replace_all(line, "Para ir a lo tuyo: hacer", "Para ir a lo tuyo, por la tarde: hacer");
+                replace_all(line, "Para quedarte: hacer", "Para quedarte, por la tarde: hacer");
+            }
             lines.push_back(tidy_commas(line));
         }
     }
@@ -861,8 +871,17 @@ std::string TextGame::talk_said(const LifeSystem::TalkLine& line) const {
     if (const std::uint8_t kin = child_death ? LifeSystem::child_death_kin(w, line.fact.about, line.who) : std::uint8_t{0};
         kin != 0 && rhythm.child_death_told_own.size() == 2) {
         phrase = rhythm.child_death_told_own[kin - 1U];
-        replace_all(phrase, "{persona}", plain_name(line.fact.about));
-        replace_all(phrase, "{o|a}", w.people().all()[line.fact.about - 1].sex == Sex::Female ? "a" : "o");
+        const Person& dead = w.people().all()[line.fact.about - 1];
+        const bool girl = dead.sex == Sex::Female;
+        std::string name = plain_name(line.fact.about);
+        // B2 (calidad 0082 d): the child bears the name of whom she leads: say whose it is
+        // («Se nos ha ido Reburra, mi pequeña.»); a sibling already says «mi hermana».
+        if (kin == 1 && led_ != kNobody && led_ != line.fact.about && name == plain_name(led_)) {
+            const bool small = People::age_years(dead, dead.is_dead() ? dead.death_day : w.days_elapsed()) < agenda_->data().params.work_age;
+            name += small ? (girl ? ", mi pequeña" : ", mi pequeño") : (girl ? ", mi hija" : ", mi hijo");
+        }
+        replace_all(phrase, "{persona}", name);
+        replace_all(phrase, "{o|a}", girl ? "a" : "o");
     } else if (child_death && rhythm.child_death.size() == 2 && line.fact.about != kNobody && line.fact.about <= w.people().all().size() &&
                (phrase.find("pequeñ{o|a} de {madre}") != std::string::npos ||
                 LifeSystem::child_death_kin(w, line.fact.about, led_) != 0)) {
@@ -1035,6 +1054,14 @@ std::string TextGame::talk_words(const LifeSystem::TalkLine& line, std::size_t n
     return out;
 }
 
+// B1 (calidad 0082 d): whether she already answered that chat today (p0; p2 = 1, the request
+// for food): what is said is said.
+bool TextGame::answered(std::int64_t number, std::int64_t food) const {
+    return std::any_of(decisions_.begin(), decisions_.end(), [&](const OrderRequest& r) {
+        return r.kind == order_kind::kTalkAnswer && r.params[0] == number && r.params[2] == food;
+    });
+}
+
 bool TextGame::talk_command(std::span<const std::string_view> rest, std::ostream& out) {
     const LifeSystem* life = copy_systems_.life;
     if (life == nullptr || !vida()) {
@@ -1088,6 +1115,10 @@ bool TextGame::talk_command(std::span<const std::string_view> rest, std::ostream
     r.target = led_;
     r.params = {static_cast<std::int64_t>(number), static_cast<std::int64_t>(answer + 1), 0, 0};
     const LifeSystem::TalkLine line = talks[number];
+    if (answered(static_cast<std::int64_t>(number), 0)) {
+        out << "Ya le has contestado.\n";  // B1 (calidad 0082 d): one answer a chat
+        return true;
+    }
     if (!life->answer_open(copy_ != nullptr ? *copy_ : world_, line, static_cast<std::uint8_t>(answer + 1))) {
         out << "Esa respuesta no está.\n";  // Q2-3: the core would not take it
         return true;

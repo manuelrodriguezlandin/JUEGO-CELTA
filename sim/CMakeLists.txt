@@ -288,7 +288,7 @@ if(GALSIM_BUILD_TESTS)
     endforeach()
     # Calidad 0082 d (Uxía's QA 2): every fix of the text, seen on screen
     # (guiones/se_ve/<caso>.txt and its .esperado).
-    foreach(caso vigias techo_pasivo respuestas)
+    foreach(caso vigias techo_pasivo respuestas responder_dos pena cuidar_tarde comun)
       add_test(NAME texto_se_ve_${caso}
         COMMAND ${CMAKE_COMMAND}
           -DTEXTO=$<TARGET_FILE:galsim_texto>
@@ -332,8 +332,8 @@ if(GALSIM_BUILD_TESTS)
         "-DNEEDLES=Velada: a casa de los de Alluquius, el mayor, a ver a Vereus.;Vereus está junto al fuego.;Vereus te dice: «;Has ido a ver a Vereus, como dijiste.;(Irás en la velada. Antes de salir se para el tiempo, por si prefieres quedarte.);Ya es la velada: toca ir a casa de los de Alluquius, el mayor, a ver a Vereus.;(Para quedarte en casa: hacer cuidar.)"
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
 
-    # P1221 a: no «Mañana iré…» on the eve of an assembly (seed 42, Reburra, 20 June; moved
-    # out of visita.txt when P1301 halved the catarros of the warm seasons, QA 0082).
+    # P1221 a: no «Mañana iré…» on the eve of an assembly (seed 42, Alluquius, 19-III-299, a
+    # fever; Reburra's 20-VI-300 was the second telling of a death, gone with calidad 0082 d B2).
     add_test(NAME texto_visita_asamblea
       COMMAND ${CMAKE_COMMAND}
         -DTEXTO=$<TARGET_FILE:galsim_texto>

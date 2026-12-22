@@ -86,6 +86,19 @@ std::string whole_heads(const std::array<Fixed, kS>& heads, bool all) {
     return parts.empty() ? std::string("ninguna cabeza") : join(parts);
 }
 
+// B8 (calidad 0082 d): the castro's heads as seen, the sum of each house's whole heads
+// (one reckoning: the total is what the houses show), or the castro's own without houses.
+std::array<Fixed, kS> seen_heads(const HerdView& v) {
+    if (v.houses.empty()) return v.heads;
+    std::array<std::int64_t, kS> sum{};
+    for (const HerdView::House& h : v.houses) {
+        for (std::size_t k = 0; k < kS; ++k) sum[k] += h.heads[k].round_int();
+    }
+    std::array<Fixed, kS> out{};
+    for (std::size_t k = 0; k < kS; ++k) out[k] = Fixed::from_int(static_cast<std::int32_t>(std::min<std::int64_t>(sum[k], INT32_MAX)));
+    return out;
+}
+
 std::string tenths(Fixed value) {
     const std::int64_t t = (value * Fixed::from_int(10)).round_int();
     return std::to_string(t / 10) + "," + std::to_string((t < 0 ? -t : t) % 10);
@@ -219,6 +232,7 @@ std::string TextGame::herd_day_line(std::int64_t day, std::int64_t kept, std::in
 // the same for the panel and for the sheet of a house's herd (galsim_game_sheet, GALSIM_SHEET_HERD).
 void TextGame::herd_castro_lines(const HerdView& v, std::ostream& out) const {
     out << "EL GANADO · " << settlement_name(castro_) << " (cabezas; lo que toca por boca es lo que había al fundar el castro)\n";
+    const std::array<Fixed, kS> seen = seen_heads(v);
     for (std::size_t k = 0; k < kS; ++k) {
         const std::string when = "el " + format_date_es(date_from_days(world_.config().start_year, v.next_day[k]));
         const std::int64_t d = v.norm109;
@@ -242,7 +256,7 @@ void TextGame::herd_castro_lines(const HerdView& v, std::ostream& out) const {
                    : d > 0 ? when + " se sacrifica más, como acordó la asamblea"
                            : when + " se guardan más animales, como acordó la asamblea";
         }
-        out << "  " << kTitle[k] << ": " << v.heads[k].round_int() << " · " << state_word(v, k) << " · " << plan << "\n";
+        out << "  " << kTitle[k] << ": " << seen[k].round_int() << " · " << state_word(v, k) << " · " << plan << "\n";
     }
     if (const std::string pasture = pasture_line(); !pasture.empty()) out << pasture << "\n";
 }
@@ -282,7 +296,7 @@ bool TextGame::herd_sheet(PersonId house, std::ostream& out) const {
 std::string TextGame::herd_people_line() const {
     const HerdView v = food_ != nullptr ? food_->herd_view(world_, castro_) : HerdView{};
     if (!v.on) return {};
-    std::string line = "Ganado: " + whole_heads(v.heads, true);
+    std::string line = "Ganado: " + whole_heads(seen_heads(v), true);
     // «pocas vacas y pocos cerdos»: a mixed list never takes «pocas» for the pigs (Iria, 18-12).
     if (v.rebuilding != 0) line += "; " + few(v.rebuilding) + " para tanta gente";
     if (v.surplus != 0) line += "; sobran " + words(v.surplus, kMany);

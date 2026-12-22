@@ -398,6 +398,8 @@ bool TextGame::decide(const OrderRequest& request, std::ostream& out) {
         if (r.kind != request.kind) return false;
         if (r.kind == order_kind::kPersonNight) return true;
         if (r.kind == order_kind::kPersonTalk || r.kind == order_kind::kPersonLead) return false;
+        // 607: the answer to a chat (p0) and the one to the request for food (p2 = 1) are apart.
+        if (r.kind == order_kind::kTalkAnswer && r.params[2] != request.params[2]) return false;
         return r.params[0] == request.params[0];
     };
     std::vector<OrderRequest> before = decisions_;
@@ -595,7 +597,8 @@ void TextGame::write_slot(std::ostream& out, ViewText& view) {
         if (copy.people().all()[id - 1].birth_day >= copy.days_elapsed()) continue;
         const SlotPlan* theirs = agenda.plan(id, slot_);
         if (theirs == nullptr || theirs->place != mine->place) continue;
-        if (mine->place == agenda_code::kHome && agenda.household_of(id) != hosts) continue;
+        // B4 (calidad 0082 d): the child she minds is with her, also of another house.
+        if (mine->place == agenda_code::kHome && agenda.household_of(id) != hosts && agenda.minder_of(id, slot_) != led_) continue;
         if (shown == 6) {
             ++others;
             continue;

@@ -1,0 +1,5 @@
+B4 (qa-calidad-0082-2.md): «Estás en el bosque… Haces: recolectar.» and «(Te quedas con Condisa. Para ir a lo tuyo: hacer recolectar.)» for the afternoon, and the child not in the list.
+opciones: --seed 42 --modo vida
++ Estás en casa, con Meiduena (Descansar), Mantia (en brazos de Corollea), Corollea (Moler), Adronus (Descansar). Haces: cuidar.
++ Al final esta tarde te toca el acarreo, y dijiste que te quedarías con Adronus.
++ (Esta tarde te quedas con Adronus. Para ir a lo tuyo, por la tarde: hacer acarrear.)

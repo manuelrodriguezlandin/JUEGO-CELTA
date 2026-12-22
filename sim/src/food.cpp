@@ -995,6 +995,35 @@ FoodSystem::Norm FoodSystem::norm(std::uint32_t kind, SettlementId settlement, s
     return best;
 }
 
+FoodSystem::NormEnd FoodSystem::norm_end(const World& world, std::uint32_t kind, SettlementId settlement, std::int64_t day,
+                                         const std::array<std::int64_t, 3>& approved) const {
+    NormEnd end;
+    if (!executes(kind)) return end;
+    const auto sooner = [&](std::int64_t when, std::uint8_t why) {
+        if (when < end.day) {
+            end.day = when;
+            end.why = why;
+        }
+    };
+    sooner(day + kDaysPerYear, 2);  // norm(): a decision counts a year
+    if (assembly_ != nullptr) {
+        for (const AssemblyDecision& d : assembly_->decisions()) {
+            if (d.kind != kind || d.settlement != settlement || d.day <= day) continue;
+            if (d.outcome == assembly_outcome::kPassed || d.outcome == assembly_outcome::kReduced) sooner(d.day, 1);
+        }
+    }
+    for (const ForcedNorm& f : forced_) {
+        if (f.kind == kind && f.settlement == settlement && f.day > day) sooner(f.day, 1);
+    }
+    if (kind == order_kind::kRationing) {  // as on_day: its days, or until the first winter harvest
+        const std::int32_t vote_doy = date_from_days(world.config().start_year, day).day_of_year;
+        std::int64_t until = approved[2] > 0 ? day + approved[2] : day + days_until(vote_doy, data_.params.day_harvest_winter);
+        if (until == day) until += kDaysPerYear;
+        sooner(until, 3);
+    }
+    return end;
+}
+
 OrderResult FoodSystem::on_order(World& world, const Order& order) {
     if (order_kind::is_economy(order.kind)) return economy_order(world, order);
     if (order.kind == order_kind::kPersonMeal) {

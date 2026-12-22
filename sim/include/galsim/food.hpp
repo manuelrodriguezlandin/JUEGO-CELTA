@@ -749,6 +749,16 @@ public:
     // Whether a proposal kind is carried out by the food (P92: the others are
     // still kept without effect).
     static bool executes(std::uint32_t kind) noexcept;
+    // P1311 (calidad 0082 d): when a passed decision of a kind the food carries out stops
+    // counting, as norm() reads it: replaced by a later one of its kind, a year after the vote,
+    // or (102) after its days or at the first winter harvest. `why`: 0 it never ends (not the
+    // food's), 1 replaced, 2 the year, 3 the harvest (or its days). Read-only.
+    struct NormEnd {
+        std::int64_t day = INT64_MAX;
+        std::uint8_t why = 0;
+    };
+    NormEnd norm_end(const World& world, std::uint32_t kind, SettlementId settlement, std::int64_t day,
+                     const std::array<std::int64_t, 3>& approved) const;
 
     // The houses of a settlement on the last day processed, in house-id order.
     std::vector<HouseFood> houses(const World& world, SettlementId settlement) const;

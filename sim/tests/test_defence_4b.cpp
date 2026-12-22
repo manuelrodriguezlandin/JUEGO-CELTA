@@ -149,7 +149,8 @@ TEST_CASE("Defence 4b: the vigías by default are of the ages of guerra.json (P1
     REQUIRE(s.world->submit_order(order(*s.world, order_kind::kStance, 0, war_code::kAlert)) != kNoOrder);
     std::size_t nights = 0;
     for (std::int32_t d = 0; d < 90; ++d) {
-        for (const PersonId id : s.conflicts->plan(*s.world)[war_code::kRoleLookout]) {
+        const auto plan = s.conflicts->plan(*s.world);  // a local: a temporary's member dies before the loop (ASan)
+        for (const PersonId id : plan[war_code::kRoleLookout]) {
             CHECK(People::age_years(s.world->people().all()[id - 1], s.world->days_elapsed()) >= young);
         }
         s.world->step_days(1);

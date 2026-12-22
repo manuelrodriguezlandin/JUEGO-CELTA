@@ -85,6 +85,13 @@ std::string out_of_season_text(const ZoneKind& k, std::uint8_t kind) {
 
 std::string days_text(std::int64_t n) { return std::to_string(n) + (n == 1 ? " día" : " días"); }
 
+// P1315: a figure said with «unos», two significant figures at most (127 → 130).
+std::int64_t two_figures(std::int64_t n) {
+    std::int64_t step = 1;
+    for (std::int64_t m = n; m >= 100; m /= 10) step *= 10;
+    return (n + step / 2) / step * step;
+}
+
 std::optional<std::int64_t> number(std::string_view text) {
     std::int64_t value = 0;
     const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), value);
@@ -96,15 +103,23 @@ bool has_word(const std::vector<std::string>& words, std::string_view wanted) {
     return std::any_of(words.begin(), words.end(), [&](const std::string& w) { return folded(w) == wanted; });
 }
 
-std::string amount_text(Fixed value, std::uint8_t unit) {
+// P1315 (calidad 0082 d, C3 of Uxía's QA 2): food never in kcal out of --pruebas. What a
+// zone brings is said in days of food of a house of the castro (`house_day`, the mean kcal a
+// day of its houses at full ration), with two significant figures at most.
+std::string amount_text(Fixed value, std::uint8_t unit, std::int64_t house_day) {
     char text[48];
     if (unit == kKcal) {
         const std::int64_t kcal = value.floor_int();
-        if (kcal >= 10000) {
-            std::snprintf(text, sizeof text, "%lld 000 kcal", static_cast<long long>(kcal / 1000));
-        } else {
-            std::snprintf(text, sizeof text, "%lld kcal", static_cast<long long>(kcal));
+        if (house_day <= 0) {
+            std::snprintf(text, sizeof text, "%lld kcal", static_cast<long long>(kcal));  // no houses to measure by
+            return text;
         }
+        std::int64_t days = (kcal + house_day / 2) / house_day;
+        if (days == 0) return kcal > 0 ? "menos de un día de comida de una casa" : "nada";
+        const bool round = (days >= 100 || days * house_day != kcal) && days > 1;
+        days = two_figures(days);
+        return std::string(round ? "unos " : "") + (days == 1 ? std::string("un día") : std::to_string(days) + " días") +
+               " de comida de una casa";
     } else if (unit == kLoads) {
         std::snprintf(text, sizeof text, "%.0f cargas", value.to_double());
     } else {
@@ -566,8 +581,20 @@ void TextGame::zone_command(const std::string& command, std::span<const std::str
     }
 }
 
+std::int64_t TextGame::house_day_kcal() const {
+    if (food_ == nullptr || !food_->enabled_for(castro_)) return 0;
+    std::int64_t sum = 0;
+    std::int64_t n = 0;
+    for (const HouseFood& h : food_->houses(world_, castro_)) {
+        sum += h.need_day;
+        ++n;
+    }
+    return n > 0 ? sum / n : 0;
+}
+
 void TextGame::show_zones(std::ostream& out) const {
     const ZonesData& d = zones_->data();
+    const std::int64_t hd = house_day_kcal();
     const CastroZones* c = zones_->castro(castro_);
     const auto named = [&](PersonId id) { return name_of(id); };
     if (c == nullptr) {
@@ -648,7 +675,7 @@ void TextGame::show_zones(std::ostream& out) const {
         const auto range = zones_->season_range(z, month, *agenda_);
         out << "     esta estación: " << z.season_slots << (z.season_slots == 1 ? " media jornada, " : " medias jornadas, ") << hours_text(z.season_minutes)
             << " de trabajo y " << hours_text(z.season_walk) << " de camino";
-        if (k.unit != kDays) out << "; trae " << amount_text(z.season_yield, k.unit);
+        if (k.unit != kDays) out << "; trae " << amount_text(z.season_yield, k.unit, hd);
         const std::string reopens = std::string("vuelve en ") + kMonths[k.opening_month()];
         if (k.unit == kDays) {
             // Fields and pastures ask for work; they do not yield it (P516).
@@ -658,7 +685,17 @@ void TextGame::show_zones(std::ostream& out) const {
             out << "\n     " << out_of_season_text(k, z.kind);
         } else {
             out << "\n     rinde por estación (con " << std::max(1, static_cast<int>(z.people)) << " por franja): ";
-            out << amount_text(range.first, k.unit) << " a " << amount_text(range.second, k.unit);
+            std::string low = amount_text(range.first, k.unit, hd);
+            const std::string high = amount_text(range.second, k.unit, hd);
+            // «de unos 12 a unos 40 días de comida de una casa» (P1315), the unit said once.
+            const std::string unit = " de comida de una casa";
+            if (low.size() > unit.size() && low.ends_with(unit) && high.ends_with(unit)) {
+                low.resize(low.size() - unit.size());
+                if (const std::string days = " días"; low.ends_with(days)) low.resize(low.size() - days.size());
+                out << "de " << low << " a " << high;
+            } else {
+                out << amount_text(range.first, k.unit, hd) << " a " << amount_text(range.second, k.unit, hd);
+            }
         }
         if (k.model != kNoStock) {
             const char* word = z.word == kHolds ? (k.model == kRegrowth ? "el monte da leña" : z.kind == kFish ? "el río aguanta" : "el monte aguanta")
@@ -669,7 +706,7 @@ void TextGame::show_zones(std::ostream& out) const {
             if (z.word == kQuotaDone) out << " (" << reopens << ")";
             if (k.model == kLogistic) {
                 // What the quota counts (QA 11): everything taken here this season, not only the zone's turns.
-                out << "\n     esta temporada se ha sacado de aquí " << amount_text(z.year_taken, k.unit)
+                out << "\n     esta temporada se ha sacado de aquí " << amount_text(z.year_taken, k.unit, hd)
                     << " (la zona, quien va por su cuenta y los encargos); el cupo es el "
                     << (k.quota * Fixed::from_int(100)).floor_int() << " % de lo que hay";
             }
@@ -697,12 +734,17 @@ void TextGame::show_zones(std::ostream& out) const {
             if (k.unit != kDays && zone_hours > 0 && free_hours > 0 && c->yield[z.kind] > Fixed::zero()) {
                 const double here = z.season_yield.to_double() / zone_hours;
                 const double there = c->yield[z.kind].to_double() / free_hours;
-                const char* unit = k.unit == kKcal ? "kcal" : "cargas";
+                const char* unit = "cargas";
                 const double diff = here - there;
                 const char* more = diff >= 0 ? "más" : "menos";
-                const char* fmt = k.unit == kKcal ? "; %.0f %s %s por hora que donde caiga (%.0f frente a %.0f)"
-                                                  : "; %.2f %s %s por hora que donde caiga (%.2f frente a %.2f)";
-                std::snprintf(line, sizeof line, fmt, diff >= 0 ? diff : -diff, unit, more, here, there);
+                if (k.unit == kKcal) {
+                    // P1315: the food, without kcal: how much more (or less) an hour, in a share.
+                    std::snprintf(line, sizeof line, "; rinde un %.0f %% %s por hora que donde caiga",
+                                  100.0 * (diff >= 0 ? diff : -diff) / there, more);
+                } else {
+                    std::snprintf(line, sizeof line, "; %.2f %s %s por hora que donde caiga (%.2f frente a %.2f)",
+                                  diff >= 0 ? diff : -diff, unit, more, here, there);
+                }
                 std::string text = line;
                 if (k.unit != kKcal) std::replace(text.begin(), text.end(), '.', ',');  // Spanish decimals
                 out << text;
@@ -718,7 +760,7 @@ void TextGame::show_zones(std::ostream& out) const {
         any = true;
         out << "\n     " << d.kinds[k].name << ": " << hours_text(c->minutes[k]) << " de trabajo y " << hours_text(c->walk[k])
             << " de camino";
-        if (d.kinds[k].unit != kDays) out << "; trae " << amount_text(c->yield[k], d.kinds[k].unit);
+        if (d.kinds[k].unit != kDays) out << "; trae " << amount_text(c->yield[k], d.kinds[k].unit, hd);
     }
     if (!any) out << " nada";
     out << "\n";
@@ -734,12 +776,12 @@ void TextGame::show_zones(std::ostream& out) const {
     if (c->wood < Fixed::one()) {
         out << "  Leñera vacía";
     } else {
-        out << "  Leñera: " << amount_text(c->wood, kLoads);
-        if (wood_days >= 0) out << " (para unos " << days_text(wood_days) << ")";
+        out << "  Leñera: " << amount_text(c->wood, kLoads, hd);
+        if (wood_days >= 0) out << " (para unos " << days_text(two_figures(wood_days)) << ")";
     }
     const std::int64_t loads = larder_rules::pile_loads(c->stone);  // QA 0082 (9): as the despensa
     out << " · montón de piedra y barro: " << loads << (loads == 1 ? " carga" : " cargas") << " · comida del monte y del río desde "
-        << "que se cuenta: " << amount_text(Fixed::from_int(static_cast<std::int32_t>(std::min<std::int64_t>(c->kcal_brought, 2000000000))), kKcal)
+        << "que se cuenta: " << amount_text(Fixed::from_int(static_cast<std::int32_t>(std::min<std::int64_t>(c->kcal_brought, 2000000000))), kKcal, hd)
         << "\n";
     // Winter coming with little wood: say what to do (QA 4).
     const bool winter_ahead = month >= 8 || month <= 1;  // September to February
@@ -777,6 +819,7 @@ void TextGame::show_zones(std::ostream& out) const {
 std::string TextGame::zone_event_line(const Event& e) const {
     if (zones_ == nullptr) return {};
     const ZonesData& d = zones_->data();
+    const std::int64_t hd = e.kind == event_kind::kErrandBack ? house_day_kcal() : 0;
     const std::span<const Person> all = world_.people().all();
     const auto named = [&](PersonId id) { return name_of(id); };
     // «No lo veo» says why (QA 8): it is the trust of the house (0055 §4).
@@ -877,7 +920,7 @@ std::string TextGame::zone_event_line(const Event& e) const {
             if (how == kBackIll && all[e.subject - 1].sex == Sex::Female) text = named(e.subject) + " vuelve antes, enferma";
             const std::uint8_t zk = d.errands[errand].zone_kind;
             if (zk != kNoKind && d.kinds[zk].unit == kKcal) {
-                text += amount > 0 ? " con " + amount_text(Fixed::from_int(static_cast<std::int32_t>(std::min<std::int64_t>(amount, 2000000000))), kKcal)
+                text += amount > 0 ? " con " + amount_text(Fixed::from_int(static_cast<std::int32_t>(std::min<std::int64_t>(amount, 2000000000))), kKcal, hd)
                                    : " sin nada";
             } else if (zk != kNoKind && d.kinds[zk].unit == kLoads) {
                 const std::int64_t loads = (amount + 50) / 100;
@@ -905,7 +948,7 @@ std::string TextGame::wood_bar() const {
     const ZoneKind& wood = zones_->data().kinds[kWood];
     const bool winter = ((static_cast<unsigned>(wood.high_use_mask) >> month) & 1U) != 0;
     if (!winter && days >= 14) return {};
-    std::string line = days == 0 ? "Leña: la leñera está vacía" : days == 1 ? "Leña: para un día" : "Leña: para unos " + days_text(days);
+    std::string line = days == 0 ? "Leña: la leñera está vacía" : days == 1 ? "Leña: para un día" : "Leña: para unos " + days_text(two_figures(days));
     if (days < 5) line += " (¡poca! van a por ella por su cuenta; una zona de leña lo evita)";
     // P593: the afternoon before a storm (the world stands at the end of the
     // day lived) with the woodpile under 2 days: tomorrow night some houses

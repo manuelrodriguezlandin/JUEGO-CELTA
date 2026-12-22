@@ -1750,9 +1750,30 @@ void TextGame::show_food(std::ostream& out) const {
 
 void TextGame::show_norms(std::ostream& out) const {
     if (assembly_ == nullptr) return;
-    const std::vector<const AssemblyDecision*> norms = assembly_->norms();
-    if (norms.empty()) return;
-    out << "NORMAS APROBADAS:\n";
+    const std::vector<const AssemblyDecision*> all_norms = assembly_->norms();
+    // P1311 (calidad 0082 d): a norm the core no longer carries out leaves the list the day it
+    // ends and is said as ended for a season («Acabó: …»).
+    const std::int64_t today = world_.days_elapsed();
+    std::vector<const AssemblyDecision*> norms;
+    std::vector<std::string> ended;
+    for (const AssemblyDecision* d : all_norms) {
+        const FoodSystem::NormEnd end = food_ != nullptr ? food_->norm_end(world_, d->kind, d->settlement, d->day, d->approved)
+                                                         : FoodSystem::NormEnd{};
+        if (end.day > today) {
+            norms.push_back(d);
+            continue;
+        }
+        if (today - end.day >= 91) continue;
+        const Proposal* p = assembly_->data().find(d->kind);
+        const std::string when = format_date_es(date_from_days(world_.config().start_year, end.day));
+        ended.push_back("  Acabó: " + p->name + " (" +
+                        (end.why == 1   ? "la cambió la asamblea del " + when
+                         : end.why == 3 ? (d->kind == order_kind::kRationing && d->approved[2] == 0 ? "con la siega, el " + when : "el " + when)
+                                        : "al año, el " + when) +
+                        ")\n");
+    }
+    if (norms.empty() && ended.empty()) return;
+    out << "NORMAS APROBADAS:" << (norms.empty() ? " ninguna en vigor" : "") << "\n";
     for (const AssemblyDecision* d : norms) {
         const Proposal* p = assembly_->data().find(d->kind);
         const ProposalOption& option = p->options[d->option];
@@ -1774,6 +1795,7 @@ void TextGame::show_norms(std::ostream& out) const {
                                           : "; esta versión todavía no la aplica: llegará con " + std::string(carried_out_by(d->kind)))
             << ")\n";
     }
+    for (const std::string& line : ended) out << line;
 }
 
 void TextGame::show_assembly_menu(std::ostream& out) const {
