@@ -1009,6 +1009,7 @@ void AgendaSystem::plan_today(const World& world) {
     rain_moved_.assign(all.size(), {kNone, kNone, kNone});
     carer_.assign(all.size(), kNobody);
     attendant_.assign(all.size(), kNobody);
+    attending_.assign(all.size(), kNobody);
     minder_.assign(all.size(), {kNobody, kNobody, kNobody});
     free_.assign(all.size(), 0);
     const bool with_zones = zones_ != nullptr && !zones_->zones().empty();
@@ -2331,6 +2332,7 @@ void AgendaSystem::plan_today(const World& world) {
             slot.secondary = kRest;
             free_[best - 1] = static_cast<std::uint8_t>(free_[best - 1] & ~(1U << kAfternoon));
             attendant_[mother - 1] = best;
+            attending_[best - 1] = mother;
         }
     }
 
@@ -2931,6 +2933,16 @@ PersonId AgendaSystem::birth_attendant(PersonId mother) const noexcept {
     return mother == kNobody || mother > attendant_.size() ? kNobody : attendant_[mother - 1];
 }
 
+PersonId AgendaSystem::house_at(PersonId id, std::size_t slot) const noexcept {
+    const SlotPlan* p = plan(id, slot);
+    if (p == nullptr || p->place != kHome) return kNobody;
+    if (id <= attending_.size() && attending_[id - 1] != kNobody &&
+        ((slot == kAfternoon && p->activity == care_activity_) || slot == kEvening)) {
+        return household_of(attending_[id - 1]);  // A4 (§13.6): from the pains until the night
+    }
+    return household_of(id);
+}
+
 bool AgendaSystem::wood_runner(PersonId id) const noexcept {
     return std::binary_search(wood_runners_.begin(), wood_runners_.end(), id);
 }
@@ -3011,6 +3023,7 @@ bool AgendaSystem::load(Reader& in) {
     rain_moved_.clear();
     carer_.clear();
     attendant_.clear();
+    attending_.clear();
     minder_.clear();
     zone_tag_.clear();
     zone_day_.clear();

@@ -26,7 +26,7 @@ _Static_assert(sizeof(galsim_work) == 72, "galsim_work layout changed");
 _Static_assert(offsetof(galsim_work, id) == 16, "galsim_work layout changed");
 _Static_assert(offsetof(galsim_work, x_dm) == 36, "galsim_work layout changed");
 _Static_assert(offsetof(galsim_work, work_class) == 68, "galsim_work layout changed");
-_Static_assert(sizeof(galsim_fe_person) == 88, "galsim_fe_person has padding");
+_Static_assert(sizeof(galsim_fe_person) == 96, "galsim_fe_person has padding");
 _Static_assert(sizeof(galsim_weather) == 16, "galsim_weather has padding");
 _Static_assert(sizeof(galsim_day) == 32 && sizeof(galsim_castro) == 40 && sizeof(galsim_house) == 56 &&
                    sizeof(galsim_mountain_node) == 32 && sizeof(galsim_person_state) == 44,
@@ -464,6 +464,8 @@ int main(void) {
     EXPECT(galsim_world_work_task_label(world, 0xFFFFFFFFu, 0u, label, sizeof label) == 0u);
     EXPECT(galsim_world_person_housing(world, 0u, NULL) == GALSIM_HOUSING_NONE);
     EXPECT(galsim_world_household(world, 0u) == 0u);
+    EXPECT(galsim_world_slot_house(world, 0u, 1u) == 0u);
+    EXPECT(galsim_world_slot_house(world, 1u, GALSIM_AGENDA_SLOTS) == 0u);
     EXPECT(galsim_world_person_work_today(world, 1u, 7u) == 0u);
 
     /* The bed of each kind of period (sonido.md 17.3, the table of BED_GAINS). */

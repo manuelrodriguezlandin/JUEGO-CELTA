@@ -372,7 +372,18 @@ TalkLoadResult talk_from_json(const json::Value& document, const AgendaData& age
                     {"respuesta_no_cerrado", &r.unsettled_answers, 2}, {"replica_no_cerrado", &r.unsettled_replies, 0},
                     {"respuesta_con_fuera", &r.outside_answers, 2}, {"replica_con_fuera", &r.outside_replies, 0},
                     {"respuesta_parte", &r.party_answers, 3},       {"replica_parte", &r.party_replies, 0},
-                    {"respuesta_tu_casa", &r.your_house_answers, 2}, {"replica_tu_lado", &r.your_side_replies, 3}};
+                    {"respuesta_tu_casa", &r.your_house_answers, 2}, {"replica_tu_lado", &r.your_side_replies, 3},
+                    {"pide_grano", &r.lend_ask, 0},                 {"pide_simiente", &r.seed_ask, 0},
+                    {"respuesta_pide", &r.lend_answers, 3},         {"replica_pide_si", &r.lend_replies[0], 0},
+                    {"replica_pide_mitad", &r.lend_replies[1], 0},  {"replica_pide_no", &r.lend_replies[2], 0},
+                    {"pide_no_encabezas", &r.lend_advice, 3},       {"te_dan", &r.lend_given, 4},
+                    {"devuelven", &r.repaid, 0},                    {"devuelven_parte", &r.repaid_part, 0},
+                    {"gracias_devuelto", &r.repaid_thanks, 0},      {"devolver_ya", &r.repay_now, 1},
+                    {"replica_devolver_ya", &r.repay_now_replies, 0}, {"perdonar", &r.forgive, 1},
+                    {"replica_perdonar", &r.forgive_replies, 0},    {"te_perdonan", &r.forgiven, 0},
+                    {"deuda_10a", &r.debt_open, 0},                 {"deuda_10b", &r.debt_closed, 3},
+                    {"deuda_10c", &r.debt_unsettled, 0},            {"deuda_10d", &r.debt_fight, 0},
+                    {"replica_cerrado_como_deuda", &r.debt_closed_how, 3}};
         for (const auto& m : more) {
             if (!list(m.key, *m.into)) return fail("ritmo: each list must be an array of non-empty strings");
             if (m.size != 0 && !m.into->empty() && m.into->size() != m.size) {

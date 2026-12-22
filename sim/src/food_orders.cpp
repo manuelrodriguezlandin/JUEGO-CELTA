@@ -1,9 +1,10 @@
-// The economy's orders of El común (E2d, economia.md §16.5 and §16.7; ADR
-// 0079): 900 «ask house A to lend to house B» and 902 «ask house A to forgive
-// house B». Applied when their day begins, before any system's day: what they
-// move is what the shares hold at the end of yesterday. 901 (the reserve) and
-// Una vida's 903-906 are not handled yet (the world rejects them with
-// kNoSystemYet).
+// The economy's orders (E2d, economia.md §16.5-§16.7; ADR 0079). El común:
+// 900 «ask house A to lend to house B», 901 «open the reserve to house B» and
+// 902 «ask house A to forgive house B». Una vida (§16.6): 903 her house asks
+// another, 904 her house gives back now, 905 her answer to a house that asks
+// hers (kept for the lending of the day) and 906 her house forgives. Applied
+// when their day begins, before any system's day: what they move is what the
+// shares hold at the end of yesterday.
 
 #include <algorithm>
 #include <array>
@@ -18,6 +19,7 @@
 #include "galsim/event_kinds.hpp"
 #include "galsim/food.hpp"
 #include "galsim/larder.hpp"
+#include "galsim/life.hpp"
 #include "galsim/prestige.hpp"
 #include "galsim/world.hpp"
 #include "galsim/zones.hpp"
@@ -238,8 +240,209 @@ OrderResult FoodSystem::open_reserve(World& world, const Order& order) {
     return OrderResult::applied();
 }
 
+// Una vida's orders (§16.6): only from the led person, in her castro.
+OrderResult FoodSystem::life_order(World& world, const Order& order) {
+    const FoodParams& p = data_.params;
+    const std::int64_t today = world.days_elapsed();
+    const std::span<const Person> all = world.people().all();
+    if (life_ == nullptr || life_->mode() != play_mode::kLife || order.target == kNobody || order.target != life_->led()) {
+        return OrderResult::rejected(order_reason::kNotInMode);
+    }
+    const auto valid = [&](std::int64_t id) {
+        return id >= 1 && static_cast<std::size_t>(id) <= all.size() && !all[static_cast<std::size_t>(id) - 1].is_dead() &&
+               enabled_for(all[static_cast<std::size_t>(id) - 1].home);
+    };
+    if (!valid(order.target) || !valid(order.params[0])) return OrderResult::rejected(order_reason::kInvalidTarget);
+    const SettlementId sid = all[order.target - 1].home;
+    if (all[static_cast<std::size_t>(order.params[0]) - 1].home != sid) return OrderResult::rejected(order_reason::kInvalidTarget);
+    const std::vector<HouseFood> hs = houses(world, sid);
+    const auto house_with = [&](PersonId id) -> const HouseFood* {
+        for (const HouseFood& h : hs) {
+            if (std::find(h.members.begin(), h.members.end(), id) != h.members.end()) return &h;
+        }
+        return nullptr;
+    };
+    const HouseFood* mine = house_with(order.target);
+    const HouseFood* other = house_with(static_cast<PersonId>(order.params[0]));
+    if (mine == nullptr || other == nullptr || mine == other) return OrderResult::rejected(order_reason::kInvalidTarget);
+    const bool decides = heads_house(world, order.target, mine->members);
+    const auto meets = [](std::span<const PersonId> v, std::span<const PersonId> m) {
+        return std::any_of(v.begin(), v.end(), [&](PersonId q) { return std::find(m.begin(), m.end(), q) != m.end(); });
+    };
+    const auto store_of = [&](const HouseFood& h) {
+        std::int64_t sum = 0;
+        for (std::size_t k = 0; k < kClasses; ++k) {
+            if (((static_cast<unsigned>(kStoreMask) >> k) & 1U) != 0) sum += std::max<std::int64_t>(0, h.classes[k]);
+        }
+        return sum;
+    };
+
+    if (order.kind == order_kind::kLifeLendAnswer) {
+        // 905: p0 a person of the house that asks, p1 0 no / 1 the half / 2 yes (or, if she does not
+        // head her house, 0 «no les daría» / 1 nothing / 2 «les dejaría algo»). For today's lending.
+        if (order.params[1] < 0 || order.params[1] > 2 || order.params[2] != 0 || order.params[3] != 0) {
+            return OrderResult::rejected(order_reason::kInvalidParams);
+        }
+        if (lend_answers_day_ != today) {
+            lend_answers_.clear();
+            lend_answers_day_ = today;
+        }
+        std::erase_if(lend_answers_, [&](const LendAnswer& a) {
+            return std::find(other->members.begin(), other->members.end(), a.asker) != other->members.end();
+        });
+        lend_answers_.push_back(LendAnswer{static_cast<PersonId>(order.params[0]), static_cast<std::uint8_t>(order.params[1])});
+        return OrderResult::applied();
+    }
+
+    if (order.kind == order_kind::kLifeForgive) {
+        // 906: her house forgives all that the other owes it (94 «perdonada»).
+        if (order.params[1] != 0 || order.params[2] != 0 || order.params[3] != 0) return OrderResult::rejected(order_reason::kInvalidParams);
+        if (!decides) return OrderResult::rejected(order_reason::kDeclined);  // the head of her house decides
+        const std::size_t before = debts_.size();
+        std::erase_if(debts_, [&](const Debt& d) {
+            if (d.settlement != sid || d.lender.empty() || !meets(d.borrower, other->members) || !meets(d.lender, mine->members)) return false;
+            world.record_event(event_kind::kDebtForgiven, mine->house, other->house, loan_value::pack(d.left, loan_value::kForgiven));
+            return true;
+        });
+        if (debts_.size() == before) return OrderResult::rejected(order_reason::kNotPossible);  // nothing owed
+        std::erase_if(ordered_, [&](std::uint32_t id) {
+            return std::none_of(debts_.begin(), debts_.end(), [&](const Debt& d) { return d.id == id; });
+        });
+        return OrderResult::applied();
+    }
+
+    if (order.kind == order_kind::kLifeRepay) {
+        // 904: her house gives back now p1 % of what it owes the other, as much as it has above
+        // dias_minimos_comida days of its food; in grain and beans. 92 with kByYou (trust, §16.6).
+        if (order.params[1] < 1 || order.params[1] > 100 || order.params[2] != 0 || order.params[3] != 0) {
+            return OrderResult::rejected(order_reason::kInvalidParams);
+        }
+        if (!decides) return OrderResult::rejected(order_reason::kDeclined);
+        std::int64_t owed = 0;
+        for (const Debt& d : debts_) {
+            if (d.settlement == sid && !d.lender.empty() && meets(d.borrower, mine->members) && meets(d.lender, other->members)) owed += d.left;
+        }
+        if (owed <= 0) return OrderResult::rejected(order_reason::kNotPossible);  // owes nothing there
+        const std::int32_t min_days = larder_ != nullptr ? larder_->params.min_food_days : 14;
+        std::int64_t can = std::min(mine->food + mine->acorns - min_days * mine->need_day, store_of(*mine));
+        can = std::min(can, food_classes::mul_div(owed, order.params[1], 100) + (order.params[1] == 100 ? 0 : 1));
+        can = std::min(can, owed);
+        if (can <= 0) return OrderResult::rejected(order_reason::kNotPossible);  // nothing to give without going short
+        std::vector<Debt> kept;
+        kept.reserve(debts_.size());
+        for (Debt& d : debts_) {
+            if (can <= 0 || d.settlement != sid || d.lender.empty() || !meets(d.borrower, mine->members) || !meets(d.lender, other->members)) {
+                kept.push_back(std::move(d));
+                continue;
+            }
+            const std::int64_t paid = give_store(mine->members, other->members.front(), std::min(can, d.left), kStoreMask).first;
+            can -= paid;
+            d.left -= paid;
+            if (paid > 0) {
+                const bool in_time = today - d.day <= p.loan_term_days;
+                const auto flags = static_cast<std::uint8_t>((in_time ? loan_value::kInTime : 0) | (d.left == 0 ? loan_value::kAll : 0) |
+                                                             loan_value::kByYou);
+                world.record_event(event_kind::kRepaid, mine->house, other->house, loan_value::pack(paid, flags));
+            }
+            if (d.left == 0) {
+                repaid_.push_back(RepaidBond{other->members, mine->members, today});
+                continue;
+            }
+            if (paid <= 0) can = 0;  // the shares are empty
+            kept.push_back(std::move(d));
+        }
+        debts_ = std::move(kept);
+        std::erase_if(ordered_, [&](std::uint32_t id) {
+            return std::none_of(debts_.begin(), debts_.end(), [&](const Debt& d) { return d.id == id; });
+        });
+        return OrderResult::applied();
+    }
+
+    if (order.kind != order_kind::kLifeAskLoan) return OrderResult::not_mine();
+    // 903: her house asks the other for p1 weeks of its need (p2 = 0), or for the seed of a crop
+    // (p2 = crop + 1, what it lacks of it); the other answers with the rule of §16.4. If she does
+    // not head her house, the head asks only if it is short (below lo justo, or of that seed).
+    const std::int64_t weeks = order.params[1];
+    const std::int64_t crop_p = order.params[2];
+    if (weeks < 1 || weeks > 8 || crop_p < 0 || crop_p > static_cast<std::int64_t>(kCrops) || order.params[3] != 0) {
+        return OrderResult::rejected(order_reason::kInvalidParams);
+    }
+    const bool seed = crop_p > 0;
+    const std::size_t crop = seed ? static_cast<std::size_t>(crop_p - 1) : 0;
+    std::int64_t want = weeks * 7 * mine->need_day;
+    if (seed) want = seed_lack_spare(world, sid, *mine, crop).first;
+    if (want <= 0) return OrderResult::rejected(order_reason::kNotPossible);  // no seed missing
+    if (!decides && !seed && mine->food + mine->acorns >= just_kcal(world, sid, *mine, today)) {
+        return OrderResult::rejected(order_reason::kDeclined);  // the head sees no need
+    }
+    // P1281 (ADR 0080): only between kin; the others trade (E3).
+    const std::uint8_t grade = house_bond(world, mine->members, other->members);
+    if (grade == 0) return OrderResult::rejected(order_reason::kNoBond);
+    const auto refuse = [&](std::uint8_t why) {
+        waits_.push_back(AskWait{mine->house, other->house, today});
+        world.record_event(event_kind::kLoanRefused, other->house, mine->house, loan_value::pack(want, why));
+        return OrderResult::applied();
+    };
+    // §16.6: a house hers said no to (905) says no to hers for reciprocidad_dias.
+    for (const Event& e : world.events().between(std::max<std::int64_t>(0, today - p.refused_days), today - 1)) {
+        if (e.kind == event_kind::kLoanRefused && loan_value::field(e.value, 0) == loan_value::kYouSaidNo &&
+            std::find(mine->members.begin(), mine->members.end(), static_cast<PersonId>(e.subject)) != mine->members.end() &&
+            std::find(other->members.begin(), other->members.end(), static_cast<PersonId>(e.object)) != other->members.end()) {
+            return refuse(loan_value::kRefusedBefore);
+        }
+    }
+    bool overdue_any = false;
+    for (const Debt& d : debts_) {
+        if (d.settlement != sid || !d.overdue || !meets(d.borrower, mine->members)) continue;
+        if (!d.lender.empty() && meets(d.lender, other->members)) return refuse(loan_value::kOverdueHere);
+        overdue_any = true;
+    }
+    // What the other can give: grade 1 above lo justo x (1 + histeresis), grade 2 above its margin
+    // (P1233, the lending's line); the seed, its grain of the crop above its own seed (P1067).
+    const std::int64_t just_o = just_kcal(world, sid, *other, today);
+    std::int64_t spare = 0;
+    if (seed) {
+        spare = std::min(other->food + other->acorns - just_o, seed_lack_spare(world, sid, *other, crop).second);
+    } else {
+        const Fixed hysteresis = larder_ != nullptr ? larder_->params.hysteresis : Fixed::lit(0.05);
+        const std::optional<std::array<std::int64_t, 3>> n106 = norm_in_force(order_kind::kHarvestStore, sid, today);
+        const std::int64_t line = grade == 1 ? just_o + food_classes::mul_div(just_o, hysteresis.raw(), std::int64_t{1} << Fixed::kFracBits)
+                                             : margin_line(just_o, other->need_day, n106 ? (*n106)[0] : 0);
+        spare = std::min(other->food - line, store_of(*other));
+    }
+    if (spare <= 0) return refuse(loan_value::kNoSpare);
+    Fixed yes = grade == 1 ? p.yes_grade1 : p.yes_grade2;
+    if (assembly_ != nullptr) {
+        const Fixed generosity = assembly_->generosity_of(world, assembly_->head_of(world, other->members, today));
+        yes = yes * (generosity >= Fixed::zero() ? p.generous_factor : p.jealous_factor);
+    }
+    if (overdue_any) yes = yes * p.yes_overdue;
+    if (!world.stream(order_key(order.id, static_cast<std::uint64_t>(today))).chance(std::min(yes, Fixed::one()))) {
+        return refuse(loan_value::kSaidNo);
+    }
+    const auto mask = seed ? static_cast<std::uint8_t>(1U << crop) : kStoreMask;
+    const auto [given, cls] = give_store(other->members, mine->members.front(), std::min(spare, want), mask);
+    if (given <= 0) return refuse(loan_value::kNoSpare);
+    waits_.push_back(AskWait{mine->house, other->house, today});
+    world.record_event(event_kind::kLoan, other->house, mine->house,
+                       loan_value::pack(given, cls, grade, seed ? loan_value::kSeed : loan_value::kLife));
+    Debt debt;
+    debt.id = next_debt_++;
+    debt.settlement = sid;
+    debt.lender = other->members;
+    debt.borrower = mine->members;
+    debt.given = given;
+    debt.left = given;
+    debt.day = today;
+    debt.grade = grade;
+    debt.food_class = cls;
+    debts_.push_back(std::move(debt));
+    return OrderResult::applied();
+}
+
 OrderResult FoodSystem::economy_order(World& world, const Order& order) {
     if (order.kind == order_kind::kOpenReserve) return open_reserve(world, order);
+    if (order.kind >= order_kind::kLifeAskLoan && order.kind <= order_kind::kLifeForgive) return life_order(world, order);
     if (order.kind != order_kind::kAskLend && order.kind != order_kind::kAskForgive) return OrderResult::not_mine();
     const FoodParams& p = data_.params;
     const std::int64_t today = world.days_elapsed();

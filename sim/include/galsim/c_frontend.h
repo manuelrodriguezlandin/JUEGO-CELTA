@@ -73,7 +73,7 @@ typedef struct galsim_fe_person {
     uint8_t sex; /* 0 female, 1 male */
     uint8_t has_agenda;
     uint8_t reserved[2];
-    uint32_t reserved2; /* explicit, so that the struct has no padding (memcmp-able) */
+    uint32_t at_house[GALSIM_AGENDA_SLOTS]; /* when at home, the house she is in (galsim_world_slot_house); 0 not at home */
 } galsim_fe_person;
 
 /* Checks the version of the library linked against this header and creates the
@@ -188,6 +188,7 @@ static inline int galsim_fe_read_person(const galsim_world* world, uint32_t id, 
             result.has_agenda = 1u;
         }
         result.work[slot] = galsim_world_person_work_today(world, id, slot);
+        result.at_house[slot] = galsim_world_slot_house(world, id, slot);
     }
     memcpy(out, &result, sizeof result);
     return 1;

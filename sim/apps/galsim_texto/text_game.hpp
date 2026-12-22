@@ -269,6 +269,10 @@ public:
     std::string talk_said(const LifeSystem::TalkLine& line) const;   // the words, without who nor quotes
     std::string talk_answer(const LifeSystem::TalkLine& line, std::size_t answer) const;  // as listed; empty: not open
     std::string food_answer(std::size_t answer) const;  // P972, as listed; empty: none
+    // E2d (§16.6): the answers to a kin house's request of today (as listed; empty: none) and that
+    // request (approach kLend) up to this slot.
+    std::string lend_answer(std::size_t answer) const;
+    const LifeSystem::Approach* lend_asked() const;
     bool lead_stop_now() const { return lead_stop_today(); }
     bool visit_leaving() const noexcept { return visit_leaving_; }
     // The sheets of the gestor: a person (her line of «gente», her agenda of
@@ -338,6 +342,14 @@ private:
     // «perdonar <casa a la que se debe> <casa que debe>» (902).
     void debt_command(std::string_view command, std::span<const std::string_view> words, std::ostream& out);
     void reserve_command(std::span<const std::string_view> words, std::ostream& out);
+    // E2d, Una vida (§16.6, P1279; §20 of the bank): the request of a kin house to hers (approach
+    // kLend) and its three answers (905); «pedir <casa> [semanas | simiente <cultivo>]» (903),
+    // «devolver <casa> [porcentaje]» (904) and «perdonar <casa>» (906). `lend_fill` fills {cosa},
+    // {cantidad} (the measures of the guide §4.2), {estacion} and {cabeza}.
+    std::string lend_words(const LifeSystem::Approach& a) const;
+    bool lend_answer_command(std::size_t answer, std::ostream& out);
+    void life_debt_command(std::string_view command, std::span<const std::string_view> words, std::ostream& out);
+    std::string lend_fill(std::string text, std::string_view thing, std::int64_t kcal, std::int64_t day) const;
     // P1278: (last day of a month, line) for the small loans (< 10 kg) of the
     // same house to the same house after the first of that month.
     std::vector<std::pair<std::int64_t, std::string>> debt_month_lines(std::int64_t from, std::int64_t to) const;
@@ -416,6 +428,14 @@ private:
     std::string expecting_dawn_line() const;            // embarazo_alba, at most once in 7 days
     std::string expecting_how_line(const LifeSystem::Approach& a) const;  // como_esta_embarazo_casa / _fuera
     std::vector<std::string> birth_lines() const;       // parto_propio / parto_casa / parto_triste, the afternoon
+    // A4 (calidad-0082.md §13.6): days since her own last birth within dias_parida (-1: none) and
+    // the baby; whether a birth of her house was today or in the 3 days before (the quiet days);
+    // her body in words those days («agotada, tras el parto», «dolorida…»; empty: as always);
+    // the line of the father the day of her birth (parto_padre).
+    std::int64_t own_birth_since(PersonId* baby = nullptr) const;
+    bool birth_quiet() const;
+    std::string birth_body_words() const;
+    std::string father_line() const;
     std::string old_castro_note(const std::string& said) const;  // P1316: « (Alto do Castro)» the first time
     std::string pains_line(PersonId quien, bool others) const;  // P1286 and Iria's veto (22-12)
     std::vector<std::string> own_birth_death_lines() const;  // parto_propio + parto_triste 4: she dies at dawn of the day lived
@@ -553,6 +573,14 @@ private:
     std::string feast_name(std::uint8_t index) const;
     // M2b (conversacion.md §13.5): the holes of the chats about the other houses (talk_fill).
     std::string m2b_fill(const LifeSystem::TalkLine& line, std::string text) const;
+    // P1268 (§20 of the bank): a dispute of the tema 10 whose origin is a debt (cause 2, site
+    // kSiteDebt) is told with deuda_10a-10d (drawn with the generic ones, or 10b by how it closed);
+    // `debt_close_how`: 0 paid all, 1 paid part and the rest dropped, 2 forgiven, 3 not known.
+    const Conflict* debt_conflict(const LifeSystem::TalkLine& line) const;
+    std::size_t debt_close_how(const Conflict& c, std::int64_t day) const;
+    std::string debt_dispute_text(const LifeSystem::TalkLine& line, std::string text) const;
+    // E2d (§20): what a house gives back to hers or forgives her (chat_code kRepaid, kRepaidPart, kForgiven).
+    std::string debt_company_words(const LifeSystem::Approach& a) const;
     std::pair<std::string, std::string> dispute_sides_words(std::uint32_t id) const;  // M5 of the QA of M2b
     // P1151: an event of another house the night of Una vida leaves to the chats (and CB2 counts).
     static bool night_by_chat(const Event& e);
