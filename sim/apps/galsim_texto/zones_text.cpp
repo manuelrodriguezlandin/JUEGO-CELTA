@@ -813,8 +813,9 @@ void TextGame::show_zones(std::ostream& out) const {
     bool wood_zone_open = false;
     for (const Zone& z : zones_->zones()) wood_zone_open = wood_zone_open || (z.open && z.settlement == castro_ && z.kind == kWood);
     if (wood_zone_open && wood_days >= 0 && !zones_->plenty(castro_, kWood) && wood_days >= winter_left_days(wood.high_use_mask)) {
-        wood_line = "  Leña: cortan la del invierno que viene (hasta unos " + days_text(d.params.wood_plenty_days) + "; hoy, " +
-                    std::to_string(wood_days) + ")\n";
+        // Iria (0082 e): no second count of days next to the «Leñera» one; say where they stop.
+        wood_line = "  Leña: ya cortan la del invierno que viene; paran cuando haya para unos " +
+                    days_text(d.params.wood_plenty_days) + ".\n";
     }
     const std::int64_t loads = larder_rules::pile_loads(c->stone);  // QA 0082 (9): as the despensa
     out << " · montón de piedra y barro: " << loads << (loads == 1 ? " carga" : " cargas") << " · comida del monte y del río desde "

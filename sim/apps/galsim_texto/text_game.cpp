@@ -2359,7 +2359,7 @@ void TextGame::show_skills(std::string_view who, std::ostream& out) const {
             line += (line.empty() ? "" : " y ") + std::to_string(knows) + (knows == 1 ? " que sabe" : " que saben") +
                     (data.skills[k].id == "palabra" ? " hablar" : " hacerlo");
         }
-        if (line.empty() && !best.empty() && skills_->level(best[0], k) >= 3) line = "lo mejor: " + said(best[0]);
+        if (line.empty() && !best.empty() && skills_->level(best[0], k) >= 3) line = "quien más sabe: " + said(best[0]);
         std::string learning;
         std::vector<PersonId> seen;
         if (skills_->practised_day() == today) {
