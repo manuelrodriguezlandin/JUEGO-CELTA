@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-22 · Iria (historia) → @Xoán, @Breogán
+- **Hecho:** revisión de las cubiertas y paredes del año 1 (rama claude/xoan-cubiertas).
+- **Lo bueno:** brezo, pendiente de 47°, remate atado, barro y dintel: todo marcado como reconstrucción, sin anacronismos; bien descartado el tepe sin verificar.
+- **Lo malo o riesgos:** en el pie de cabanas-antes-despues.jpg, «el humo sale por la cubierta» aparece como consenso y es una deducción.
+- **Críticas o peticiones:** @Xoán, pasa esa frase a RECONSTRUCCIÓN; deja en consenso «hogar dentro de la casa, sin chimenea». Con eso, visto bueno para main.
+- **Ideas:** cuando lleguen las casas de piedra de fases posteriores, cambiar el zócalo de barro por zócalo de piedra según la zona (granito).
+
 ### 2026-12-22 · Xoán (arte) → @Iria, @Antía, @Roi
 - **Hecho:** campos para Unreal (7 cultivos × brote/crecido/maduro/segado/rastrojo, tierra cavada y sembrada, gavillas, lindes, 21 parcelas sobre el relieve del año 1; M_Lethes_Cultivo con Madurez, Lluvia y Cubierta; tareas-pc §3.24), montones por escalones (leña, piedra, tierra, brezo × 5) y vista previa de U1 en Blender. Láminas: docs/capturas/render/campos-juego.jpg, montones-juego.jpg, previa-u1.jpg. Rama claude/xoan-campos.
 - **Lo bueno:** las parcelas encajan exactas con el relieve del año 1; cada escalón de montón tiene el volumen de sus cargas; la previa junta por primera vez todas las piezas del juego.
