@@ -365,7 +365,7 @@ void TextGame::zone_command(const std::string& command, std::span<const std::str
             // P1352: what you send goes; the text only says the pile is over its line.
             const CastroZones* c = zones_->castro(castro_);
             const std::int64_t loads = c != nullptr ? two_figures(larder_rules::pile_loads(c->stone)) : 0;
-            const bool asked = zones_->pile_line(castro_) > Fixed::from_int(d.params.pile_plenty_loads);
+            const bool asked = zones_->pile_asked(castro_) > Fixed::zero();
             out << "Ya sobra piedra (unas " << loads << " cargas, " << (asked ? "más de lo que piden las obras" : "sin obra que la pida")
                 << "); va igual, porque lo mandas tú.\n";
         }

@@ -200,7 +200,9 @@ std::uint8_t seed_state(const LarderHouse& house, std::size_t crop, Seen& seen, 
     const bool covered = ((static_cast<unsigned>(house.seed_covered) >> crop) & 1U) != 0;
     const std::int64_t just = seed_kg(house.seed_just_g[crop]);
     const larder_rules::Lines lines{{covered ? 0 : just, just, seed_kg(house.seed_margin_g[crop]), larder_rules::kNoLine}};
-    return larder_rules::seen_state(seen, lines, house.previous_state[t], hysteresis);
+    const std::uint8_t st = larder_rules::seen_state(seen, lines, house.previous_state[t], hysteresis);
+    // P1402: while the core holds the seed below, what is seen does not rise either.
+    return ((static_cast<unsigned>(house.seed_held) >> crop) & 1U) != 0 ? std::min(st, house.state[t]) : st;
 }
 
 // The worst state of the herd of a house, with whether every species is told exactly.

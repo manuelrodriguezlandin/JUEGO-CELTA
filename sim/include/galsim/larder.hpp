@@ -130,6 +130,7 @@ struct LarderParams {
     std::int32_t wood_scarce_days = 3;    // lena_escasez_dias: the raya C of the woodpile
     std::int32_t full_ration_days = 7;    // racion_entera_dias: days at full ration to leave «escasez» by ration
     std::int32_t scarce_warn_days = 14;   // aviso_escasez_dias: no warning of «escasez» after a food warning
+    std::int32_t seed_up_days = 14;       // simiente_subir_dias: days in a row above before the seed's state rises (P1402)
     // Despensa v2, D2 (§4.7, P1380): the history.
     std::int32_t daily_days = 35;         // historia_diaria_dias
     std::int32_t weekly_weeks = 104;      // historia_semanas
@@ -279,6 +280,18 @@ inline std::uint8_t state(std::int64_t amount, const Lines& lines, std::uint8_t 
     }
     return std::max(previous, up);
 }
+// P1402 (DV2b): a state that falls does so at once; one that rises (the
+// `candidate` above `previous`, the hysteresis already in it) does so only on
+// the `days`-th day in a row above. `run` counts those days (0 otherwise).
+inline std::uint8_t rise_after(std::uint8_t candidate, std::uint8_t previous, std::int32_t& run, std::int32_t days) noexcept {
+    if (previous == larder_code::kNoState || candidate <= previous) {
+        run = 0;
+        return candidate;
+    }
+    if (++run < days) return previous;
+    run = 0;
+    return candidate;
+}
 // The state of what is seen (P1370): of the rounded figure with the hysteresis
 // of yesterday's exact state; with a range, of its centre without it, and
 // `seen.known_colour` false («?»). «casi nada» counts as 0.
@@ -362,6 +375,9 @@ struct LarderHouse {
     std::array<larder_rules::Lines, larder_code::kThings> lines{};
     std::array<std::uint8_t, larder_code::kThings> state{};
     std::array<std::uint8_t, larder_code::kThings> previous_state{};
+    // P1402: bit c, the seed of crop c stays below the state its figure gives
+    // (it has not been above long enough to rise): what is seen never shows more.
+    std::uint8_t seed_held = 0;
     // The arrow (§15.5): kcal over `arrow_days` days without the harvest
     // days (0 days: no arrow yet), and the days of history since it started.
     std::int64_t arrow_kcal = 0;
@@ -675,6 +691,8 @@ public:
     void set_e2b_for_test(bool on) noexcept { e2b_ = on; }
     // Only for the criteria (despensa v2, DV3): another corto_plazo_dias for the raya C.
     void set_short_days_for_test(std::int32_t days) noexcept { data_.params.short_days = days; }
+    // Only for the criteria (DV2b): another simiente_subir_dias (P1402).
+    void set_seed_up_days_for_test(std::int32_t days) noexcept { data_.params.seed_up_days = days; }
 
 private:
     struct Memory {
@@ -707,6 +725,8 @@ private:
         std::array<std::uint8_t, larder_code::kThings> state{};
         bool ration_short = false;
         std::int32_t full_run = 0;
+        // P1402: the days in a row each crop's seed has been above its state.
+        std::array<std::int32_t, food_code::kCrops> seed_up_run{};
         std::int64_t food_warned = INT64_MIN / 2;
     };
     struct Castro {

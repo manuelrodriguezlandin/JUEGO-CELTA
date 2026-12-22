@@ -87,6 +87,7 @@ const ParamSlot kLarderParameters[] = {
     {"lena_escasez_dias", "dias", &LP::wood_scarce_days, nullptr, 0, Fixed::lit(120)},
     {"racion_entera_dias", "dias", &LP::full_ration_days, nullptr, 1, Fixed::lit(60)},
     {"aviso_escasez_dias", "dias", &LP::scarce_warn_days, nullptr, 0, Fixed::lit(365)},
+    {"simiente_subir_dias", "dias", &LP::seed_up_days, nullptr, 1, Fixed::lit(60)},
     {"historia_diaria_dias", "dias", &LP::daily_days, nullptr, 7, Fixed::lit(120)},
     {"historia_semanas", "semanas", &LP::weekly_weeks, nullptr, 4, Fixed::lit(260)},
 };
@@ -1236,9 +1237,17 @@ void LarderSystem::process(const World& world, Castro& castro) {
             };
             set(kFood, v.food, {{v.ration_short ? kNoLine : v.food_short, v.food_just, v.food_margin, v.food_spare}});
             for (std::size_t c = 0; c < food_code::kCrops; ++c) {
-                if (((static_cast<unsigned>(v.seed_window) >> c) & 1U) == 0) continue;
+                if (((static_cast<unsigned>(v.seed_window) >> c) & 1U) == 0) {
+                    m.seed_up_run[c] = 0;
+                    continue;
+                }
                 const bool covered = ((static_cast<unsigned>(v.seed_covered) >> c) & 1U) != 0;
-                set(kSeedFirst + c, v.seed_g[c], {{covered ? 0 : v.seed_just_g[c], v.seed_just_g[c], v.seed_margin_g[c], kNoLine}});
+                const std::size_t t = kSeedFirst + c;
+                set(t, v.seed_g[c], {{covered ? 0 : v.seed_just_g[c], v.seed_just_g[c], v.seed_margin_g[c], kNoLine}});
+                // P1402: the seed falls at once and rises only after simiente_subir_dias in a row above.
+                const std::uint8_t candidate = v.state[t];
+                v.state[t] = larder_rules::rise_after(candidate, m.state[t], m.seed_up_run[c], lp.seed_up_days);
+                if (v.state[t] < candidate) v.seed_held = static_cast<std::uint8_t>(v.seed_held | (1U << c));
             }
             for (std::size_t k = 0; k < food_code::kSpecies; ++k) {
                 if (v.herd_per_mille[k] < 0) continue;

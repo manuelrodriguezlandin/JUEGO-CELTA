@@ -157,6 +157,30 @@ TEST_CASE("Despensa v2 D1: the state of four rayas, with hysteresis to rise and 
     CHECK(trade_rules::spare_line(1234) == 2468);
 }
 
+TEST_CASE("Despensa v2 P1402: the seed falls at once and rises only after its days in a row above (DV2b)") {
+    using larder_rules::rise_after;
+    std::int32_t run = 0;
+    // Entering the window (no state yesterday): the state as it is.
+    CHECK(rise_after(larder_code::kEnough, larder_code::kNoState, run, 14) == larder_code::kEnough);
+    CHECK(run == 0);
+    // Above for 13 days: held; the 14th, it rises.
+    for (int d = 1; d < 14; ++d) {
+        CHECK(rise_after(larder_code::kBadYear, larder_code::kTight, run, 14) == larder_code::kTight);
+        CHECK(run == d);
+    }
+    CHECK(rise_after(larder_code::kBadYear, larder_code::kTight, run, 14) == larder_code::kBadYear);
+    CHECK(run == 0);
+    // A day back at its state breaks the run; falling is at once.
+    for (int d = 0; d < 5; ++d) CHECK(rise_after(larder_code::kEnough, larder_code::kTight, run, 14) == larder_code::kTight);
+    CHECK(rise_after(larder_code::kTight, larder_code::kTight, run, 14) == larder_code::kTight);
+    CHECK(run == 0);
+    CHECK(rise_after(larder_code::kScarce, larder_code::kBadYear, run, 14) == larder_code::kScarce);
+    // The data: simiente_subir_dias.
+    const LarderLoadResult data = load_larder(std::string(GALSIM_DATA_DIR) + "/despensa.json");
+    REQUIRE_MESSAGE(data, data.error);
+    CHECK(data.data->params.seed_up_days == 14);
+}
+
 TEST_CASE("Despensa v2 D1: the rayas of every house and of the castro, and one word on every screen (DV1, DV11)") {
     std::string error;
     const std::unique_ptr<text::TextGame> game = text::TextGame::create(options(), error);

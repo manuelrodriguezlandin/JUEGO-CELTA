@@ -27,7 +27,7 @@ using namespace larder_code;
 namespace {
 
 constexpr std::uint32_t kMemoryMagic = 0x4D44524CU;  // "LRDM"
-constexpr std::uint32_t kMemoryVersion = 2;  // 2: the points in groups of 8 with a mask (DV8)
+constexpr std::uint32_t kMemoryVersion = 3;  // 2: the points in groups of 8 with a mask (DV8); 3: the seed's run (P1402)
 // Bounds of what a sane memory holds (a damaged one is refused before allocating).
 constexpr std::size_t kMaxCastros = 64;
 constexpr std::size_t kMaxHouses = 4096;
@@ -304,6 +304,7 @@ void io_house(A& a, LarderHouse& h) {
     a(h.seed_window);
     a(h.seed_planned);
     a(h.seed_covered);
+    a(h.seed_held);
     a(h.seed_short_g);
     a(h.heads);
     a(h.herd_per_mille);
@@ -528,6 +529,7 @@ void LarderSystem::io(A& a, Memory& m) {
     a(m.state);
     a(m.ration_short);
     a(m.full_run);
+    a(m.seed_up_run);
     a(m.food_warned);
 }
 
