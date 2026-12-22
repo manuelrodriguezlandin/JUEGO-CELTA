@@ -847,6 +847,7 @@ void FGalSimWorker::Publish(double StepMilliseconds)
 			S.PlaceLabel = AgendaLabel(PlaceLabels, GALSIM_AGENDA_LABEL_PLACE, Person.place[Slot]);
 			S.Work = static_cast<int32>(Person.work[Slot]);
 			S.Minutes = static_cast<int32>(Person.minutes[Slot]);
+			S.AtHouse = static_cast<int32>(Person.at_house[Slot]);
 			if (Person.has_agenda != 0 && Snapshot->SlotMinutes[Slot] == 0)
 			{
 				Snapshot->SlotMinutes[Slot] = static_cast<int32>(Person.minutes[Slot]);

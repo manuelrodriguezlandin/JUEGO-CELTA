@@ -347,6 +347,10 @@ std::string order_kind_name(std::uint32_t kind) {
     if (kind == order_kind::kAskLend) return "Pedir a una casa que preste a otra";  // E2d
     if (kind == order_kind::kAskForgive) return "Pedir a una casa que perdone a otra";
     if (kind == order_kind::kOpenReserve) return "Abrir la reserva a una casa";
+    if (kind == order_kind::kLifeAskLoan) return "Tu casa pide a una casa pariente";  // E2d, Una vida
+    if (kind == order_kind::kLifeRepay) return "Tu casa devuelve ya lo que debe";
+    if (kind == order_kind::kLifeLendAnswer) return "Tu respuesta a una casa pariente que pide";
+    if (kind == order_kind::kLifeForgive) return "Tu casa perdona lo que le deben";
     return "tipo " + std::to_string(kind);
 }
 
@@ -611,8 +615,10 @@ std::unique_ptr<TextGame> TextGame::load(const GameOptions& options, std::span<c
             // for the day of the party: tomorrow (said at dawn) or the day
             // after (said the night of the theft); the target is the house robbed.
             const bool chase = r.kind == order_kind::kChase || r.kind == order_kind::kEncounter;
+            // E2d (§16.6): her 903-906 go with her decisions too.
+            const bool economy = r.kind >= order_kind::kLifeAskLoan && r.kind <= order_kind::kLifeForgive;
             fits = fits && (chase ? (r.day == today + 1 || r.day == today + 2) && r.target >= 1 && r.target <= all.size()
-                                  : r.day == today + 1 && order_kind::is_person(r.kind) && r.target == led);
+                                  : r.day == today + 1 && (order_kind::is_person(r.kind) || economy) && r.target == led);
         }
         if (!fits) {
             error = kDamaged;
@@ -3394,6 +3400,10 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
     }
     if (command == "trueque") {
         show_trade(out);
+        return true;
+    }
+    if (vida() && (command == "pedir" || command == "devolver" || command == "perdonar")) {
+        life_debt_command(command, rest, out);  // E2d, Una vida (903, 904, 906)
         return true;
     }
     if (command == "prestar" || command == "perdonar" || command == "abrir-reserva") {

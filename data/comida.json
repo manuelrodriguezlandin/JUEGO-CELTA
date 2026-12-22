@@ -786,6 +786,42 @@
       "nota": "E2d (P1317, Breogán, provisional): el prestigio que cuesta abrir la reserva apartada a una casa (901), como un mandato."
     },
     {
+      "id": "consejo_si",
+      "tipo": "parametro",
+      "valor": 1.3,
+      "unidad": "factor",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E2d, Una vida (§16.6, P1279): si tu persona no encabeza su casa y aconseja a quien la encabeza que dé a la casa que pide («yo les dejaría algo»), su sí se multiplica por esto."
+    },
+    {
+      "id": "consejo_no",
+      "tipo": "parametro",
+      "valor": 0.7,
+      "unidad": "factor",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E2d, Una vida (§16.6, P1279): el consejo contrario («yo no les daría»)."
+    },
+    {
+      "id": "reciprocidad_dias",
+      "tipo": "parametro",
+      "valor": 365,
+      "unidad": "dias",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E2d, Una vida (§16.6): una casa a la que tu casa dijo que no (905) te dice que no a ti durante estos días si eres tú quien pide (903). [RECONSTRUCCIÓN] del estudio."
+    },
+    {
+      "id": "espera_pedir_vida_dias",
+      "tipo": "parametro",
+      "valor": 61,
+      "unidad": "dias",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E-M21 (Antía, provisional; P1258): en Una vida, una casa no vuelve a pedir a la casa de tu persona hasta estos días después de su último préstamo o «no» entre ellas (con 28, P1254, una casa en rojo pedía hasta 12 veces al año a la tuya). Seis al año como mucho por casa."
+    },
+    {
       "id": "deuda_conflicto_dias",
       "tipo": "parametro",
       "valor": 30,

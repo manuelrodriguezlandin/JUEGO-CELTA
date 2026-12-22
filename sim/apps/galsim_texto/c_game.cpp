@@ -556,6 +556,8 @@ int galsim_game_life_approach(const galsim_game* game, uint32_t index, galsim_ap
         r.answers = open_answers(t, n.life->talks()[talk]);
     } else if (a.motive == galsim::approach_code::kFood) {
         for (std::size_t k = 0; k < 3; ++k) r.answers |= t.food_answer(k).empty() ? 0U : 1U << k;
+    } else if (a.motive == galsim::approach_code::kLend) {
+        for (std::size_t k = 0; k < 3; ++k) r.answers |= t.lend_answer(k).empty() ? 0U : 1U << k;
     }
     *out = r;
     return 1;
@@ -593,6 +595,10 @@ size_t galsim_game_life_text(const galsim_game* game, uint32_t what, uint32_t in
         return index < list.size() ? copy_text(t.approach_line(list[index]), out, capacity) : 0;
     }
     if (what >= GALSIM_LIFE_TEXT_FOOD && what < GALSIM_LIFE_TEXT_FOOD + 3) {
+        // E2d: a kin house's request in this slot has these answers too (the text answers it first).
+        if (const LifeSystem::Approach* lend = t.lend_asked(); lend != nullptr && lend->slot == t.living_slot()) {
+            return copy_text(t.lend_answer(what - GALSIM_LIFE_TEXT_FOOD), out, capacity);
+        }
         return food_asked(t, n) ? copy_text(t.food_answer(what - GALSIM_LIFE_TEXT_FOOD), out, capacity) : 0;
     }
     const std::span<const LifeSystem::TalkLine> talks = heard_talks(t, n);

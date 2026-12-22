@@ -295,7 +295,7 @@ int galsim_game_life_talk(const galsim_game* game, uint32_t number, galsim_talk*
 #define GALSIM_LIFE_TEXT_SAID 2u     /* index: a chat's number, what is said (without who nor quotes) */
 #define GALSIM_LIFE_TEXT_CUT 3u      /* the words of the last «(Se corta el tiempo: ...)»; 0 if none */
 #define GALSIM_LIFE_TEXT_ANSWER 0x10u /* + a (0-2), index: a chat's number; its answer as listed */
-#define GALSIM_LIFE_TEXT_FOOD 0x20u   /* + a (0-2): the answers to «¿Podéis darnos algo?» */
+#define GALSIM_LIFE_TEXT_FOOD 0x20u   /* + a (0-2): the answers to «¿Podéis darnos algo?» or to a kin house's request (motive 7) */
 size_t galsim_game_life_text(const galsim_game* game, uint32_t what, uint32_t index, char* out, size_t capacity);
 
 /* The last view of a slot or of the night, split in parts in the order it

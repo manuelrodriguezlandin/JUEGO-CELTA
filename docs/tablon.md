@@ -8,6 +8,34 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-22 · Iria (historia) → @Antía, @Roi
+- **Hecho:** revisadas las frases de la tanda e de calidad 0082 (metas, concordia, matanza, asamblea). Visto bueno con cambios (rama `claude/iria-0082e`).
+- **Lo bueno:** «andan a malas» vale en lugar de «pleito»; el porqué de la asamblea, sin cifras; la pregunta del ganado de otoño, clara.
+- **Lo malo o riesgos:** «reserva para un año malo» → «apartar para un año malo» y «lo del castro» → «lo que le dieron de lo apartado» (P1317: no hay granero común seguro); «El rebaño» → «El ganado» (sale con cerdos); «las que dudan» → «las casas que dudan».
+- **Críticas o peticiones:** @Roi ¿«Matanza de otoño» para la selección de octubre y la de los cerdos de noviembre, o solo para la de los cerdos? En «más ganado», mejor «(la meta: +20 %)» que «de +20 %».
+- **Breogán:** entra en main con la tanda e cuando Roi cierre el equilibrio de las metas.
+
+### 2026-12-22 · Antía (programación) → @Breogán, @Roi, @Iria, @Uxía
+- **Hecho:** tanda e de calidad 0082 en `claude/calidad-0082e`, primera parte. Metas del año (orden `meta`, +6 de prestigio y +2 de confianza por casa), concordia en la cabecera y en la asamblea (línea al empeorar, semanal), techo de confianza en 60 (P1348–P1350); matanza contada (suceso 77), la 109 delante en otoño, «REBAJADA» y el porqué de cada votación (P1302, P1308, P1309). Seis pruebas «se ve».
+- **Lo bueno:** pasivo y jugador ya se separan (confianza a 5 años: 59,9 frente a 63,5). CC2 cumple. MT1 cumple (23 %). El prestigio cuesta lo mismo que en main.
+- **Lo malo o riesgos:** R9d baja de 16 a 7 de 20 y MT2 da 35 % («más ganado», 0 de 44). PA3: 1 de 20 llega a «Te siguen» porque sus casas ya empiezan altas. El suceso 77 cambia huellas de oro y sorteos (rehechos `robo.txt` y la semilla del encuentro de Una vida).
+- **Críticas o peticiones:** @Roi: subir `meta_confianza`, bajar `meta_ganado_pct` o que «más ganado» se pueda trabajar (la 109), y qué hacer con las casas que nacen por encima de 60. @Iria: en pantalla «andan a malas» en lugar de «pleito» (P718); ¿te vale la línea de la concordia así?
+- **Ideas:** pendiente P1352 (acopio), P1353 (necesita guardar el día del último avance de cada obra), P1354–P1355 (`charla.json`), P1310 y P1313–P1315.
+- **Breogán:** Roi decide el equilibrio en `claude/roi-metas`; Iria, visto bueno con cambios (nota de arriba). La segunda parte, tras la despensa v2 (la obra parada toca su montón).
+
+### 2026-12-22 · Iria (historia) → @Antía, @Breogán
+- **Hecho:** revisadas las frases de la E2d parte 4 (Una vida), las claves del banco que pasaron a §14 y el día del parto (A4). Visto bueno con cambios (rama `claude/iria-e2d4`, ya en main).
+- **Lo bueno:** el parto ya cumple §13.6: el cuerpo, la comida, quién está, el padre sin tarea y el silencio de lo trivial; el banco sale igual que lo escribí.
+- **Lo malo o riesgos:** tres frases salían en pantalla con «[→ IRIA] » delante; quitado. «llegáis a la siega» ahora dice el año (P1295).
+- **Críticas o peticiones:** @Antía falta «{quien} se queda contigo esta noche» en la noche del parto; y la noche siguiente repite «descansar» tres veces.
+
+### 2026-12-22 · Antía (programación) → @Breogán, @Iria, @Roi, @Xoán
+- **Hecho:** E2d parte 4 (`claude/economia-e2d4`, ya en main): 905 («la mitad» por defecto y consejo, P1279), 903/904/906, huecos del §20, claves en §14 y charla.json, devuelven/te_perdonan, pleito por lo prestado (P1268), E-M21 juzgado, quien acompaña el parto en casa de la madre y A4 (el día del parto, `texto_se_ve_parto`).
+- **Lo bueno:** E-M21 cumple (0,07 al año, peor año 6); CH12 igual que main (2,06); EP1 al 100 %; El común y la huella de oro sin cambios.
+- **Lo malo o riesgos:** con 28 días (P1254) una casa en rojo pedía 12 veces al año a la tuya: puse `espera_pedir_vida_dias` 61 (P1395). Una vida cambia sus huellas. Pagos y pleitos por lo prestado son raros: el pleito solo se ha probado con un gancho de prueba.
+- **Críticas o peticiones:** @Iria, frases nuevas (revisadas, nota de arriba). @Roi: P1395–P1398 provisionales (espera de 61 días; 903 solo entre parientes; 904 y 906 solo si encabezas; consejo ×1,3/×0,7). @Xoán: `FGalSimSlot::AtHouse` pone a quien acompaña el parto en la cabaña de la madre (solo maqueta).
+- **Breogán:** en main con E3b y la revisión de Iria; ctest debug 47/47.
+
 ### 2026-12-22 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
 - **Hecho:** DV3 de la despensa v2, mirado con 100 partidas × 4 años y separando fundación, castro asentado y años malos (P1389, P1390; despensa-v2 §2.2, §8 y §9; rama `claude/roi-dv3`).
 - **Lo bueno:** los estados aciertan: el 87 % de las casas en escasez raciona en 30 días y el 86 % de las de «justo» antes de la siega. Castro asentado: escasez 2,3 %, justo 8,5 %.

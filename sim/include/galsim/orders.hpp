@@ -168,14 +168,14 @@ inline constexpr std::uint32_t kFirstConflict = 820;
 inline constexpr std::uint32_t kLastConflict = 839;
 
 // The economy (E2d, economia.md §16.7; 900-909): El común's errands and orders
-// (900-902) and Una vida's (903-906, not yet handled).
+// (900-902) and Una vida's (903-906, §16.6; the food takes them all).
 inline constexpr std::uint32_t kAskLend = 900;      // target = house that gives; p0 = house that receives; p1 = weeks (1-8)
 inline constexpr std::uint32_t kOpenReserve = 901;  // p0 = house; p1 = weeks (1-8)
 inline constexpr std::uint32_t kAskForgive = 902;   // target = house owed; p0 = house that owes
-inline constexpr std::uint32_t kLifeAskLoan = 903;
-inline constexpr std::uint32_t kLifeRepay = 904;
-inline constexpr std::uint32_t kLifeLendAnswer = 905;
-inline constexpr std::uint32_t kLifeForgive = 906;
+inline constexpr std::uint32_t kLifeAskLoan = 903;     // target = the led person; p0 = a person of the house asked; p1 = weeks (1-8); p2 = 0 food / crop + 1 seed
+inline constexpr std::uint32_t kLifeRepay = 904;       // target = the led person; p0 = a person of the house owed; p1 = % (1-100)
+inline constexpr std::uint32_t kLifeLendAnswer = 905;  // target = the led person; p0 = a person of the house that asks; p1 = 0 no / 1 half / 2 yes
+inline constexpr std::uint32_t kLifeForgive = 906;     // target = the led person; p0 = a person of the house that owes
 constexpr bool is_economy(std::uint32_t kind) noexcept { return kind >= kAskLend && kind <= kLifeForgive; }
 constexpr bool is_economy_common(std::uint32_t kind) noexcept { return kind >= kAskLend && kind <= kAskForgive; }
 

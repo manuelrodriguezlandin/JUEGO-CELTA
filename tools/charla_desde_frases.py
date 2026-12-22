@@ -324,7 +324,9 @@ RHYTHM_KEYS = ("velada_entrada", "aviso_dejaras", "reproche_motivo", "cumplido",
                # speaks, D her house is a party) and their replies (Iria, 20-12-2026).
                "respuesta_cerrado", "replica_cerrado_como", "respuesta_no_cerrado", "replica_no_cerrado",
                "respuesta_con_fuera", "replica_con_fuera", "respuesta_parte", "replica_parte", "respuesta_tu_casa",
-               "replica_tu_lado")
+               "replica_tu_lado",
+               # E2d (economia.md §16.6, P1279): the help between kin in Una vida, passed from §20 of the bank.
+               "pide_grano", "pide_simiente", "respuesta_pide", "replica_pide_si", "replica_pide_mitad", "replica_pide_no", "pide_no_encabezas", "te_dan", "devuelven", "devuelven_parte", "gracias_devuelto", "devolver_ya", "replica_devolver_ya", "perdonar", "replica_perdonar", "te_perdonan", "deuda_10a", "deuda_10b", "deuda_10c", "deuda_10d", "replica_cerrado_como_deuda")
 # Lists the core and the text read by position (twin of talk.cpp and validar_datos.py).
 RHYTHM_FIXED = {"cumplido_visita": 2, "aviso_alba_p976": 2, "aviso_alba_cambio": 2, "pista_alba": 2, "comida_respuesta": 2,
                 "visita_plan": 3, "visita_llegada": 3, "visita_donde": 10, "visita_balde": 4, "gracias_visita": 5,
@@ -334,7 +336,8 @@ RHYTHM_FIXED = {"cumplido_visita": 2, "aviso_alba_p976": 2, "aviso_alba_cambio":
                 "muerte_criatura_propia": 4, "pista_velada_ocupada": 2, "pista_velada_asamblea": 1,
                 "alba_en_balde_asamblea": 2, "muerte_criatura_cuenta_propia": 2, "nacimiento_propio": 2,
                 "respuesta_robo_vecinos": 2, "respuesta_cerrado": 2, "replica_cerrado_como": 3, "respuesta_no_cerrado": 2,
-                "respuesta_con_fuera": 2, "respuesta_parte": 3, "respuesta_tu_casa": 2, "replica_tu_lado": 3}
+                "respuesta_con_fuera": 2, "respuesta_parte": 3, "respuesta_tu_casa": 2, "replica_tu_lado": 3,
+                "respuesta_pide": 3, "pide_no_encabezas": 3, "te_dan": 4, "devolver_ya": 1, "perdonar": 1, "deuda_10b": 3, "replica_cerrado_como_deuda": 3}
 
 
 def parse_rhythm(text):

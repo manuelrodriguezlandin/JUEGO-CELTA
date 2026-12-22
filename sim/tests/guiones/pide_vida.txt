@@ -1,0 +1,23 @@
+# La ayuda entre parientes en Una vida (E2d parte 4; economia.md §16.6, P1279; banco §20): Mearus, semilla 12.
+# El 31 de agosto del segundo año, Caturo, que encabeza una casa pariente, viene a pedir grano a la suya:
+# «la mitad» (la respuesta 2, la de por defecto). Luego, con su casa, pide él a la de Caturo (903) y
+# perdona lo que Caturo le debe (906). La prueba texto_pide_vida lo juega de corrido, lo repite desde
+# sus órdenes y lo corta en «# Mitad» (con la respuesta del día aún sin cerrar) con guardar y --cargar.
+ver-todos
+elegir 1
+dias 527
+seguir
+dormir
+responder 2
+# Mitad: la respuesta de hoy va con las decisiones del día
+seguir
+seguir
+dormir
+pedir Caturo
+seguir
+seguir
+dormir
+perdonar Caturo
+seguir
+seguir
+dormir
