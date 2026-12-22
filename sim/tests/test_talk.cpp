@@ -472,7 +472,9 @@ TEST_CASE("Talk: the work told by who lent a hand (P957) and the reproach only f
     const std::uint8_t helped_cond = talk_condition_code("echo_una_mano");
     REQUIRE(helped_cond != kNoCondition);
     std::size_t saved_witnesses = 0;
-    for (const std::uint64_t seed : {60ULL, 24ULL, 7ULL, 11ULL}) {
+    // Calidad 0082: seed 17 more (with grinding as strength work the four of before lent no hand;
+    // it is rare: 6 lines in 40 seeds of 300 days).
+    for (const std::uint64_t seed : {60ULL, 24ULL, 7ULL, 11ULL, 17ULL}) {
         FoundingSetup s = life_game(seed);
         FoundingSetup copy = life_game(seed + 100);
         Rng rng(seed);

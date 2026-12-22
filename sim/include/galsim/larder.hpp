@@ -261,6 +261,12 @@ struct LarderCastro {
     Fixed stone_margin;                    // + the next work
     std::uint8_t stone_colour = larder_code::kNoColour;
     std::int64_t stores = 0;               // FoodLedger::stores()
+    // P1292, P1296: what runs out, the houses' food with their acorns (kcal),
+    // as their lights count it (without the reserve for a bad year), and what
+    // their lights count on before the harvest: the floor of what is sown and
+    // the milk and the meat expected (kcal).
+    std::int64_t food = 0;
+    std::int64_t expected = 0;
     std::int64_t reserve = 0;              // sum of the houses' reserves
     std::int64_t need_day = 0;             // sum of the houses' needs
     // The arrow of the castro from the ledger (§15.5), over `arrow_days` days:
@@ -270,7 +276,8 @@ struct LarderCastro {
     std::int64_t in_kcal = 0;
     std::int64_t out_kcal = 0;
     FoodLedger week;                       // the differences of the ledger over those days
-    // The day the stores run out at that pace (-1: the arrow does not go down).
+    // The day `food` and `expected` run out at full ration (the need of the
+    // houses), the same count as the houses' lights (P1292; -1: no need).
     std::int64_t runs_out = -1;
     bool reaches_harvest = true;
 };

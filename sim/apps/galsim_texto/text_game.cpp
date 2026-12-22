@@ -278,17 +278,17 @@ const char* carried_out_by(std::uint32_t kind) {
     }
 }
 
-// Weeks of food in a range, never more precise than it is (§3.7: "semanas en
-// horquilla, no kilos").
-std::string weeks_band(std::int64_t weeks_x10) {
-    if (weeks_x10 < 10) return "menos de una semana";
-    if (weeks_x10 < 20) return "una o dos semanas";
-    if (weeks_x10 < 40) return "unas 2–4 semanas";
-    if (weeks_x10 < 60) return "unas 4–6 semanas";
-    if (weeks_x10 < 80) return "unas 6–8 semanas";
-    if (weeks_x10 < 120) return "unas 8–12 semanas";
-    if (weeks_x10 < 160) return "unas 12–16 semanas";
-    if (weeks_x10 < 240) return "unas 16–24 semanas";
+// Days of food in a range, never more precise than it is (§3.7: "en
+// horquilla, no kilos"; calidad 0082, P1292: in days, as the report).
+std::string days_band(std::int64_t days) {
+    if (days < 7) return "menos de 7 días";
+    if (days < 14) return "unos 7–14 días";
+    if (days < 30) return "unos 14–30 días";
+    if (days < 40) return "unos 30–40 días";
+    if (days < 60) return "unos 40–60 días";
+    if (days < 80) return "unos 60–80 días";
+    if (days < 110) return "unos 80–110 días";
+    if (days < 170) return "unos 110–170 días";
     return "más de medio año";
 }
 
@@ -1031,7 +1031,7 @@ void TextGame::report(std::ostream& final_out) {
             case event_kind::kFoodShortage:
                 if (static_cast<SettlementId>(e.object) != castro_) break;
                 lines.push_back(when + "en la casa de " + plain_name(e.subject) +
-                                " ven que la comida no llega a la siega (les quedan " + weeks_band(e.value) +
+                                " ven que la comida no llega a la siega (les queda para " + days_band(e.value * 7 / 10) +
                                 "): racionan y tiran de la bellota.");
                 break;
             case event_kind::kSeedEaten:
@@ -1669,27 +1669,30 @@ void TextGame::show_food(std::ostream& out) const {
     if (food_ == nullptr || !food_->enabled_for(castro_)) return;
     const std::vector<HouseFood> houses = food_->houses(world_, castro_);
     if (houses.empty()) return;
-    // Houses from the shortest of food to the best stocked, each in a range.
     std::vector<const HouseFood*> order;
     for (const HouseFood& h : houses) order.push_back(&h);
-    // P1200: the weeks of the food without the acorns (they have their own line).
-    const auto weeks = [](const HouseFood* h) { return h->need_day > 0 ? (h->food + h->reserve) * 10 / (h->need_day * 7) : 0; };
-    std::stable_sort(order.begin(), order.end(), [&](const HouseFood* a, const HouseFood* b) { return weeks(a) < weeks(b); });
-    out << "Comida de las casas de " << settlement_name(castro_) << " (sin simiente ni bellota):";
-    std::string last;
-    for (const HouseFood* h : order) {
-        const std::string band = weeks_band(weeks(h));
-        out << (band == last ? ", " : last.empty() ? " " : "; ") << (band == last ? "" : band + ": ") << house_label(*h);
-        last = band;
+    // P1200: the days of the food without the acorns (they have their own line).
+    const auto days = [](const HouseFood* h) { return h->need_day > 0 ? (h->food + h->reserve) / h->need_day : 0; };
+    std::stable_sort(order.begin(), order.end(), [&](const HouseFood* a, const HouseFood* b) { return days(a) < days(b); });
+    // Calidad 0082 (P1292): with the larder on, the header says what the
+    // larder says, «hasta cuándo llega»; the days in a range only without it.
+    if (!larder_header(out)) {
+        out << "Comida de las casas de " << settlement_name(castro_) << " (lo guardado, sin simiente ni bellota):";
+        std::string last;
+        for (const HouseFood* h : order) {
+            const std::string band = "para " + days_band(days(h));
+            out << (band == last ? ", " : last.empty() ? " " : "; ") << (band == last ? "" : band + ": ") << house_label(*h);
+            last = band;
+        }
+        out << ".\n";
     }
-    out << ".\n";
     // The reserve for a bad year is food, but it is told apart (P151).
     std::string kept;
     for (const HouseFood* h : order) {
         if (h->reserve <= 0 || h->need_day <= 0) continue;
-        kept += (kept.empty() ? "" : ", ") + house_label(*h) + " (" + weeks_band(h->reserve * 10 / (h->need_day * 7)) + ")";
+        kept += (kept.empty() ? "" : ", ") + house_label(*h) + " (para " + days_band(h->reserve / h->need_day) + ")";
     }
-    if (!kept.empty()) out << "De eso, apartado para un año malo: " << kept << ".\n";
+    if (!kept.empty()) out << "Apartado para un año malo: " << kept << ".\n";
     std::vector<std::string> hungry;
     std::vector<std::string> rationing;
     for (const HouseFood* h : order) {
@@ -2524,6 +2527,11 @@ std::string TextGame::people_person_line(PersonId id) const {
     const std::string note = needs_note(id);
     if (!note.empty()) line += "; " + note;
     if (const std::string sequel = sequel_words(id); !sequel.empty()) line += "; " + sequel;  // 4b (P666)
+    // P1285 (Iria, embarazo_gente).
+    if (expecting_shows(id)) {
+        line += expecting_left(id) <= agenda_->data().params.late_pregnancy_days ? "; espera una criatura; le falta poco"
+                                                                                  : "; espera una criatura";
+    }
     return line;
 }
 

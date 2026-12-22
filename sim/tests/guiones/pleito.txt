@@ -1,9 +1,10 @@
 # Un pleito entre casas en Una vida (M2b; conversacion.md §13.5, §12.21; P1149-P1163, P1242; ADR 0070): semilla 9, con
-# los vecinos y los conflictos encendidos (como galsim_texto). Llevas a Adronus. A finales de junio Burnus te cuenta que lo
-# de los de Veroblius y los de Vecius llegó a los golpes (10d, dos casas que no son la tuya ni la de Burnus: caso E). Le
+# los vecinos y los conflictos encendidos (como galsim_texto). Llevas a Adronus. El 24 de junio Viriatus te cuenta que
+# hubo golpes entre los de Veroblius y los de Vecius (10d, dos casas que no son la tuya ni la suya: caso E). Le
 # preguntas de parte de quién están (respuesta 1): «Con ninguno. Que lo arreglen ellos.», y «sabes» lo guarda con el
-# pleito nombrado (P1156, QA de M2b M5: «Lo de los de Veroblius y los de Vecius: los de Burnus no están ni con …»). La
+# pleito nombrado (P1156, QA de M2b M5: «Lo de los de Veroblius y los de Vecius: los de Viriatus no están ni con …»). La
 # prueba texto_pleito lo juega de corrido, lo repite desde sus órdenes y lo corta en «# Mitad» con guardar y --cargar.
+# (Calidad 0082: con moler como trabajo de fuerza, quien lo cuenta es Viriatus, no Burnus, y unos días antes.)
 ver-todos
 elegir 3
 seguir
@@ -387,23 +388,23 @@ seguir
 seguir
 dormir
 seguir
-seguir
-seguir
-dormir
-seguir
-seguir
-seguir
-dormir
-seguir
-seguir
-seguir
-dormir
 responder 1 1
 seguir
 seguir
+dormir
+seguir
+seguir
 seguir
 dormir
-# Mitad: guardar aquí, salir y --cargar; «sabes» sigue diciendo de qué lado está la casa de Burnus
+seguir
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+dormir
+# Mitad: guardar aquí, salir y --cargar; «sabes» sigue diciendo de qué lado está la casa de Viriatus
 sabes
 seguir
 seguir

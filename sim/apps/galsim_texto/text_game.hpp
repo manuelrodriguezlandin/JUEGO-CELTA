@@ -22,6 +22,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <iosfwd>
+#include <map>
 #include <memory>
 #include <optional>
 #include <span>
@@ -236,6 +237,14 @@ public:
     CastroSetup bridge_systems() const;
     SettlementId castro() const noexcept { return castro_; }
     bool life_mode() const noexcept { return vida(); }  // «Una vida» (ADR 0053)
+    // DS1-DS3 of the criteria (calidad 0082): the food lines of the report,
+    // the larder's bar, the table and the warnings of days [from, to], as written.
+    std::string food_header_text() const;
+    std::string larder_bar_text() const { return larder_bar(); }
+    std::string larder_table_text() const;
+    std::vector<std::pair<std::int64_t, std::string>> larder_lines_text(std::int64_t from, std::int64_t to) const {
+        return larder_lines(from, to);
+    }
 
     static constexpr std::int64_t kMaxStep = 10 * kDaysPerYear;  // per command
     // Longest game a save may hold (as galsim_texto --dias): more is a damaged file.
@@ -327,6 +336,19 @@ private:
 
     // "Una vida" (ADR 0053, in person_mode.cpp): the game is one person's.
     bool vida() const noexcept { return life_ != nullptr && life_->mode() == play_mode::kLife; }
+    // P1285-P1288 (calidad 0082 §13.2-§13.3, Iria's words): the pregnancy and
+    // the birth in sight. Days to the birth of `id` on the day lived (-1: not
+    // expecting); whether it shows to whoever looks (Una vida: her house and her
+    // partner from embarazo_se_sabe_dias, everyone from embarazo_se_nota_dias;
+    // El común, from embarazo_se_nota_dias); «la primavera»… of the birth.
+    std::int64_t expecting_left(PersonId id) const;
+    bool expecting_shows(PersonId id) const;
+    std::string birth_season(PersonId id) const;
+    std::string expecting_dawn_line() const;            // embarazo_alba, at most once in 7 days
+    std::string expecting_how_line(const LifeSystem::Approach& a) const;  // como_esta_embarazo_casa / _fuera
+    std::vector<std::string> birth_lines() const;       // parto_propio / parto_casa / parto_triste, the afternoon
+    std::vector<std::string> own_birth_death_lines() const;  // parto_propio + parto_triste 4: she dies at dawn of the day lived
+    std::string attendant_words(PersonId id) const;     // {quien}: «tu madre», «Albura, la de tu casa»
     // The three cards of «¿Quién eres?» (P476) and «ver-todos».
     std::vector<PersonId> cards() const;
     void show_cards(std::ostream& out, bool all);
@@ -585,6 +607,39 @@ private:
     void larder_commons(std::ostream& out) const;
     std::string larder_commons_line(const LarderCastro& castro) const;
     std::string larder_house_name(const LarderHouse& house) const;
+    // Calidad 0082 (P1292-P1296): one voice for «hasta cuándo llega». The
+    // light of a house's food as the table sees it (with the house's trust),
+    // and the verdict every screen says with it: it reaches the harvest, it
+    // runs out on a day (red), it lives from day to day (almost nothing
+    // stored, not red) or it runs out now.
+    struct FoodVerdict {
+        std::uint8_t colour = 3;   // larder_code::kRed... (kNoColour: none)
+        bool known = true;         // false: «ámbar?»
+        bool almost = false;       // «casi nada» stored (real kilos)
+        std::int64_t runs_out = -1;  // red: the world day it runs out at full ration
+        bool tight = false;        // red, but that day is not before the harvest (hysteresis, the minimum days)
+        std::string cell;          // the table's «Comida» cell, without the colour
+        std::string covers;        // what keeps it going with almost nothing: «la leche», «la bellota»...
+    };
+    std::map<PersonId, std::int32_t> larder_trust() const;
+    // `exact`: the figures of --pruebas or of Una vida; `card`: the light of the
+    // card, in the house's real kilos (P1211), instead of the table's.
+    FoodVerdict food_verdict(const LarderHouse& house, std::int32_t trust, bool exact = false, bool card = false) const;
+    std::string food_verdict_words(const FoodVerdict& verdict) const;  // «llega a la siega», «se acaba a mediados de mayo»...
+    std::string harvest_words(std::int64_t day) const;                 // «la siega» or «la siega del año que viene» (P1295)
+    bool larder_header(std::ostream& out) const;                        // the report's food line (P1292); false: no larder
+    // The castro's row of the table and the bar (P1296): the food the houses
+    // see in real kilos, their acorns, the arrow in the same kilos and the date.
+    struct CastroFood {
+        std::int64_t kg = 0;
+        std::int64_t acorn_kg = 0;
+        std::int64_t per_day = 0;
+        bool arrow = false;
+        std::int64_t runs_out = -1;
+        bool reaches = true;
+        std::string counts_on;  // «lo sembrado, la leche y la carne»: what the date counts on
+    };
+    CastroFood castro_food(const LarderCastro& castro) const;
 
     // The herd (herd_text.cpp; P740-P746): «ganado», the line of «gente», the
     // test view, the parte of a slaughter day and the autumn assembly.
@@ -713,6 +768,8 @@ private:
     CastroSetup copy_systems_;
     std::vector<std::byte> real_bytes_;   // World::save of the real world (cached for its day)
     std::int64_t real_bytes_day_ = -1;
+    std::vector<PersonId> births_told_;   // P1286: babies whose birth the afternoon told (the night does not repeat «Nace …»)
+    std::int64_t births_told_day_ = -1;
     std::int64_t larder_quiet_until_ = -1;  // the day of a load: the larder's lines start after it (Q9, Q10)
     std::size_t real_bytes_orders_ = 0;  // orders in the queue when real_bytes_ was taken (Q1)
     std::array<Fixed, 3> copy_levels_{};  // the led person's level at the start of each slot

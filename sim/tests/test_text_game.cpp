@@ -1564,8 +1564,10 @@ TEST_CASE("QA 1 of 4b (VL1, P1097): the complaints for watching, the first one w
     std::string error;
     const std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
     REQUIRE_MESSAGE(game != nullptr, error);
-    // Past the theft of 13 April (seed 42), then «Atentos» for 10 weeks and more.
-    (void)play(*game, {"seguir hasta aviso", "dia", "postura atentos"});
+    // Past the theft of 13 April (seed 42), then «Atentos» for 10 weeks and more. Alluquius
+    // leads (calidad 0082: with grinding as strength work the default leader's chase ends in
+    // another theft and the complaints never come).
+    (void)play(*game, {"papel 18 encabeza", "seguir hasta aviso", "dia", "postura atentos"});
     const std::string said = play(*game, {"postura"});
     // P1190 (Iria, 20-12): said during «Atentos sola», free until its term, then the player's.
     CHECK(said.find("Postura: Atentos (se puso sola por el robo, no cuesta confianza; hasta el 29 de mayo de 300 a. C., y después sigue porque lo dices tú).") !=

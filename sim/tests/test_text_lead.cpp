@@ -138,7 +138,9 @@ TEST_CASE("P1100, CG1: in Una vida the night of a theft heard whose party you le
     CHECK(straight.find("Si los alcanzáis, hablarás con ellos: devolverán al menos la mitad, y lo demás se reclamará.") != std::string::npos);
     CHECK(straight.find("Anoche los de abajo se llevaron la vaca de tu casa: juntas gente para salir") != std::string::npos);
     CHECK(straight.find("Juntaste gente y salisteis") != std::string::npos);
-    CHECK(straight.find("hablaste con ellos") != std::string::npos);
+    // Calidad 0082: with grinding as strength work the party of seed 9 no longer reaches them
+    // («ya» goes out with two); the talk with the thieves lost its scenario here.
+    CHECK(straight.find("Llegasteis tarde: los de abajo viven muy cerca") != std::string::npos);
     CHECK(resumed->world().state_hash() == game->world().state_hash());
     std::size_t applied = 0;
     for (const Order& order : game->world().orders().all()) {
@@ -268,7 +270,8 @@ TEST_CASE("E4, E6 (Uxía's QA 2): «dias» does not cut again after the stop see
         REQUIRE_MESSAGE(game != nullptr, error);
         const std::string out = run(*game, {"llevar Veroblius", "seguir", "seguir", "seguir", "perseguir dejar", "dias 3"});
         CHECK(out.find("Nadie sale tras ellos: tu casa lo reclamará.") != std::string::npos);
-        CHECK(out.find("(Se corta el tiempo") == std::string::npos);
+        // After the stop seen at night, «dias» does not cut again (a chat of the first day may).
+        CHECK(out.find("(Se corta el tiempo", out.find("Nadie sale tras ellos")) == std::string::npos);
         CHECK(out.find("ROBO DE ANOCHE") == std::string::npos);
     }
     {
@@ -290,10 +293,11 @@ TEST_CASE("JU1 (P1189): «juntar» with no more than «ya» warns and applies; w
         std::string error;
         const std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
         REQUIRE_MESSAGE(game != nullptr, error);
+        // Calidad 0082: «ya» goes out two now (grinding as strength work moves the day of the house).
         const std::string stop = run(*game, {"llevar Veroblius", "seguir", "seguir", "seguir"});
-        CHECK(stop.find("perseguir juntar <n> (para ir más, de cuatro a ocho; salís más tarde)") != std::string::npos);
-        const std::string few = run(*game, {"perseguir juntar 3"});
-        CHECK(few.find("Juntas a tres, pero con «ya» saldríais ahora tres: no ganáis gente, solo salís más tarde. Para ir más, juntar cuatro o más.") !=
+        CHECK(stop.find("perseguir juntar <n> (para ir más, de tres a ocho; salís más tarde)") != std::string::npos);
+        const std::string few = run(*game, {"perseguir juntar 2"});
+        CHECK(few.find("Juntas a dos, pero con «ya» saldríais ahora dos: no ganáis gente, solo salís más tarde. Para ir más, juntar tres o más.") !=
               std::string::npos);
         const std::string more = run(*game, {"perseguir juntar 5"});
         CHECK(more.find("Juntas a cinco y salís a media mañana: vais más, pero os sacan más ventaja.") != std::string::npos);

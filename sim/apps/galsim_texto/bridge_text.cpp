@@ -34,6 +34,8 @@ bool TextGame::person_sheet(PersonId id, std::ostream& out) const {
     const std::span<const Person> all = world_.people().all();
     if (id < 1 || id > all.size() || all[id - 1].is_dead()) return false;
     out << people_person_line(id) << "\n";
+    // P1285 (Iria, embarazo_yo 2): the sheet of another.
+    if (id != led_ && expecting_shows(id)) out << "Espera una criatura; será hacia " << birth_season(id) << ".\n";
     show_agenda(std::to_string(id), out);
     show_skill_sheet(id, out);
     return true;

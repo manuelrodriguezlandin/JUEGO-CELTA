@@ -465,7 +465,7 @@ def check_economy(rel, records: list, errors: list[str]) -> None:
 # sim/src/agenda.cpp (a new parameter goes in both places).
 AGENDA_PARAMETERS = {
     "edad_trabajo": "anios", "edad_adulta": "anios", "dias_final_embarazo": "dias",
-    "dias_puerperio": "dias", "dias_crianza": "dias", "edad_vive_con_hijos": "anios",
+    "dias_puerperio": "dias", "dias_parida": "dias", "dias_crianza": "dias", "edad_vive_con_hijos": "anios",
     "edad_cuida_ninos": "anios", "edad_cuida_hermanos_hasta": "anios", "exponente_tareas_fijas": "exponente", "capacidad_minima_fija": "proporcion",
     "dias_castro_nuevo": "dias", "edad_lleva_el_hogar": "anios", "parentesco_maximo_hogar": "generaciones",
     "umbral_combinar": "proporcion",
@@ -2239,6 +2239,10 @@ LIFE_PARAMETERS = {
     "visita_viene_dias_nacimiento": ("dias", 0, 60, "int"),
     "visita_viene_dias_convalecencia": ("dias", 0, 30, "int"),
     "visita_viene_confianza_nacimiento": ("confianza", 0, 100, "int"),
+    "embarazo_se_sabe_dias": ("dias", 0, 280, "int"),
+    "embarazo_se_nota_dias": ("dias", 0, 280, "int"),
+    "embarazo_se_mueve_dias": ("dias", 0, 280, "int"),
+    "como_esta_embarazo_dias": ("dias", 1, 60, "int"),
 }
 LIFE_LISTS = {"ayuda_actividades"}
 
@@ -2287,6 +2291,8 @@ def check_life(rel, records: list, errors: list[str]) -> None:
         errors.append(f"{rel}: falta la lista {rid}")
     if seen.get("semanas_sobra", 0) < seen.get("semanas_escasez", 0):
         errors.append(f"{rel}: semanas_sobra no puede ser menor que semanas_escasez")
+    if not (seen.get("embarazo_se_nota_dias", 0) <= seen.get("embarazo_se_mueve_dias", 0) <= seen.get("embarazo_se_sabe_dias", 0)):
+        errors.append(f"{rel}: embarazo_se_nota_dias <= embarazo_se_mueve_dias <= embarazo_se_sabe_dias")
 
 
 # Twin of kTalkParameters in sim/src/talk.cpp (M2, conversacion.md §8.1, §13).
