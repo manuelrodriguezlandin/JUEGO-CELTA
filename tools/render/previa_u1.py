@@ -43,9 +43,9 @@ BEARING, DIST, PITCH = 165.0, 60.0, 25.0
 SUN_AZ, SUN_EL = 100.0, 24.0     # a spring morning, about 9 h (preview only)
 # Linear colours of the soil layers of the bake (capas_a: barro, roca, tierra_pisada, tierra_de_labor;
 # capas_b: hojarasca, brezal, hierba), spring; tierra_de_labor shows as grass where no parcel is drawn
-LAYER_COL = {"barro": (0.075, 0.055, 0.04), "roca": (0.16, 0.15, 0.13), "tierra_pisada": (0.12, 0.095, 0.068),
+LAYER_COL = {"barro": (0.075, 0.055, 0.04), "roca": (0.16, 0.15, 0.13), "tierra_pisada": (0.105, 0.082, 0.058),
              "tierra_de_labor": (0.055, 0.08, 0.03), "hojarasca": (0.07, 0.052, 0.032), "brezal": (0.05, 0.045, 0.03),
-             "hierba": (0.055, 0.085, 0.03)}
+             "hierba": (0.04, 0.08, 0.02)}
 # solar -> (hut pieces, what it shows); the core gives each hut its tasks done (construccion.json)
 HUTS = {
     "solar_17": ("D5", ("Postes", "Entramado", "Barro", "Cubierta", "Puerta", "Hogar")),
@@ -107,6 +107,8 @@ def terrain(ground):
     rng = np.random.default_rng(5)
     col = col * (0.85 + 0.3 * rng.uniform(size=col.shape[:2]))[..., None]
     HEIGHTS["grid"] = (xs, ys, Z) if ys[1] > ys[0] else (xs, ys[::-1], Z[::-1])
+    green = W[..., 6] > 0.5          # hierba (the fields keep their parcels)
+    HEIGHTS["green"] = (xs, ys, green) if ys[1] > ys[0] else (xs, ys[::-1], green[::-1])
     verts = np.stack([X, Y, Z], -1).reshape(-1, 3)
     faces = []
     for j in range(n - 1):
@@ -116,6 +118,24 @@ def terrain(ground):
             faces += [(a, d, b), (b, d, c)]
     mat = build.mat_vertex_color("suelo", 0.95)
     nt = mat.node_tree
+    # colour variation at two scales (patches of a few metres and of tens of metres), as a library ground would have
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    var = nt.nodes.new("ShaderNodeTexNoise")
+    var.inputs["Scale"].default_value = 0.08
+    var.inputs["Detail"].default_value = 6.0
+    nt.links.new(tc.outputs["Object"], var.inputs["Vector"])
+    ramp = nt.nodes.new("ShaderNodeMapRange")
+    ramp.inputs["To Min"].default_value = 0.75
+    ramp.inputs["To Max"].default_value = 1.25
+    nt.links.new(var.outputs["Fac"], ramp.inputs["Value"])
+    vc = [n for n in nt.nodes if n.bl_idname == "ShaderNodeVertexColor"][0]
+    mul = nt.nodes.new("ShaderNodeMix")
+    mul.data_type = "RGBA"
+    mul.blend_type = "MULTIPLY"
+    mul.inputs["Factor"].default_value = 1.0
+    nt.links.new(vc.outputs["Color"], mul.inputs[6])
+    nt.links.new(ramp.outputs["Result"], mul.inputs[7])
+    nt.links.new(mul.outputs[2], nt.nodes["Principled BSDF"].inputs["Base Color"])
     noise = nt.nodes.new("ShaderNodeTexNoise")
     noise.inputs["Scale"].default_value = 0.6
     noise.inputs["Detail"].default_value = 8.0
@@ -264,7 +284,8 @@ def fields(ground, cam):
         rng = np.random.default_rng(len(pid))
         for lod in (0, 1, 2):
             d = np.hypot(pts[:, 0] - cam[0], pts[:, 1] - cam[1])
-            sel = pts[(d < 90) if lod == 0 else ((d >= 90) & (d < 200)) if lod == 1 else (d >= 200)]
+            # the screen sizes of the tiles (campos_juego.LOD_SCREEN): LOD1 from about 70 m, LOD2 from 140 m
+            sel = pts[(d < 70) if lod == 0 else ((d >= 70) & (d < 140)) if lod == 1 else (d >= 140)]
             if not len(sel):
                 continue
             key = (piece, lod)
@@ -292,6 +313,127 @@ def fields(ground, cam):
         pos = np.array([(t["x_cm"] / 100, -t["y_cm"] / 100, t["z_cm"] / 100 - 0.05) for t in rows])
         rot = np.array([(0, 0, -math.radians(t["yaw"])) for t in rows])
         build.point_cloud("pl_" + nm, pos, rot, np.ones((len(rows), 3)), np.zeros(len(rows), int), c)
+
+
+def proc_materials():
+    """Preview stand-ins for the library materials of the huts: heather thatch in strands down the slope, daub
+    with lumps and the mud splashed up (Canales G), occlusion and soot (Canales R)."""
+    def uvn(nt, scale):
+        uv = nt.nodes.new("ShaderNodeUVMap")
+        uv.uv_map = "UV_Metros"
+        mp = nt.nodes.new("ShaderNodeMapping")
+        mp.inputs["Scale"].default_value = scale
+        nt.links.new(uv.outputs["UV"], mp.inputs["Vector"])
+        return mp
+
+    def noise(nt, vec, scale, detail=6.0, rough=0.6):
+        n = nt.nodes.new("ShaderNodeTexNoise")
+        n.inputs["Scale"].default_value = scale
+        n.inputs["Detail"].default_value = detail
+        n.inputs["Roughness"].default_value = rough
+        nt.links.new(vec.outputs[0], n.inputs["Vector"])
+        return n
+
+    def ramp(nt, fac, a, b, pos=(0.35, 0.65)):
+        r = nt.nodes.new("ShaderNodeValToRGB")
+        r.color_ramp.elements[0].position, r.color_ramp.elements[1].position = pos
+        r.color_ramp.elements[0].color = (*a, 1)
+        r.color_ramp.elements[1].color = (*b, 1)
+        nt.links.new(fac, r.inputs["Fac"])
+        return r
+
+    def shade(nt, col, bsdf):
+        at = nt.nodes.new("ShaderNodeAttribute")
+        at.attribute_name = "Canales"
+        sep = nt.nodes.new("ShaderNodeSeparateColor")
+        nt.links.new(at.outputs["Color"], sep.inputs["Color"])
+        k = nt.nodes.new("ShaderNodeMath")
+        k.operation = "MULTIPLY_ADD"
+        k.inputs[1].default_value = -0.6
+        k.inputs[2].default_value = 1.0
+        nt.links.new(sep.outputs[0], k.inputs[0])
+        m = nt.nodes.new("ShaderNodeMix")
+        m.data_type = "RGBA"
+        m.blend_type = "MULTIPLY"
+        m.inputs["Factor"].default_value = 1.0
+        nt.links.new(col, m.inputs[6])
+        nt.links.new(k.outputs[0], m.inputs[7])
+        mud = nt.nodes.new("ShaderNodeMix")
+        mud.data_type = "RGBA"
+        mud.inputs[7].default_value = (0.06, 0.045, 0.03, 1)
+        nt.links.new(sep.outputs[1], mud.inputs["Factor"])
+        nt.links.new(m.outputs[2], mud.inputs[6])
+        nt.links.new(mud.outputs[2], bsdf.inputs["Base Color"])
+
+    for mat in bpy.data.materials:
+        kind = mat.name.split(".")[0]
+        if kind not in ("cubierta", "barro", "madera", "varas"):
+            continue
+        nt = mat.node_tree
+        bsdf = nt.nodes["Principled BSDF"]
+        for n in list(nt.nodes):
+            if n not in (bsdf, nt.nodes.get("Material Output")):
+                nt.nodes.remove(n)
+        if kind == "cubierta":       # heather: fine dark strands down the cone, greyer and purplish clumps
+            strands = noise(nt, uvn(nt, (60.0, 3.0, 1.0)), 4.0, 8.0, 0.7)
+            clumps = noise(nt, uvn(nt, (1.0, 1.0, 1.0)), 1.6, 4.0)
+            c1 = ramp(nt, strands.outputs["Fac"], (0.03, 0.024, 0.018), (0.10, 0.082, 0.058), (0.3, 0.7))
+            c2 = ramp(nt, clumps.outputs["Fac"], (0.08, 0.05, 0.055), (0.11, 0.10, 0.085), (0.4, 0.7))
+            mix = nt.nodes.new("ShaderNodeMix")
+            mix.data_type = "RGBA"
+            mix.blend_type = "OVERLAY"
+            mix.inputs["Factor"].default_value = 0.55
+            nt.links.new(c1.outputs["Color"], mix.inputs[6])
+            nt.links.new(c2.outputs["Color"], mix.inputs[7])
+            shade(nt, mix.outputs[2], bsdf)
+            bump = nt.nodes.new("ShaderNodeBump")
+            bump.inputs["Strength"].default_value = 0.9
+            bump.inputs["Distance"].default_value = 0.06
+            nt.links.new(strands.outputs["Fac"], bump.inputs["Height"])
+            nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+            bsdf.inputs["Roughness"].default_value = 0.95
+        elif kind == "barro":         # daub of xabre clay: lumps, hand marks, lighter where dry
+            n1 = noise(nt, uvn(nt, (1.0, 1.0, 1.0)), 6.0, 10.0, 0.65)
+            n2 = noise(nt, uvn(nt, (1.0, 1.0, 1.0)), 0.9, 3.0)
+            c = ramp(nt, n2.outputs["Fac"], (0.13, 0.09, 0.06), (0.24, 0.17, 0.11), (0.3, 0.75))
+            shade(nt, c.outputs["Color"], bsdf)
+            bump = nt.nodes.new("ShaderNodeBump")
+            bump.inputs["Strength"].default_value = 0.6
+            bump.inputs["Distance"].default_value = 0.03
+            nt.links.new(n1.outputs["Fac"], bump.inputs["Height"])
+            nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+            bsdf.inputs["Roughness"].default_value = 0.95
+        else:                        # oak and hazel: grain along the piece
+            n1 = noise(nt, uvn(nt, (30.0, 2.0, 1.0)), 3.0, 6.0)
+            base = (0.24, 0.17, 0.10) if kind == "madera" else (0.17, 0.11, 0.06)
+            c = ramp(nt, n1.outputs["Fac"], tuple(v * 0.6 for v in base), base)
+            shade(nt, c.outputs["Color"], bsdf)
+
+
+def grass(cam):
+    """Tufts of grass on the green cells near the camera (the library grass of the level will do this)."""
+    xs, ys, green = HEIGHTS["green"]
+    gx, gy, Z = HEIGHTS["grid"]
+    rng = np.random.default_rng(77)
+    n = 150000
+    p = np.column_stack([rng.uniform(cam[0] - 90, cam[0] + 90, n), rng.uniform(cam[1] - 130, cam[1] + 15, n)])
+    i = np.clip(np.round((p[:, 0] - xs[0]) / (xs[1] - xs[0])).astype(int), 0, len(xs) - 1)
+    j = np.clip(np.round((p[:, 1] - ys[0]) / (ys[1] - ys[0])).astype(int), 0, len(ys) - 1)
+    keep = green[j, i] & np.array([in_view(a, b, cam, 42, 140) for a, b in p])
+    p = p[keep]
+    fi = (p[:, 0] - gx[0]) / (gx[1] - gx[0])
+    fj = (p[:, 1] - gy[0]) / (gy[1] - gy[0])
+    i0, j0 = fi.astype(int), fj.astype(int)
+    a, b = fi - i0, fj - j0
+    z = (Z[j0, i0] * (1 - a) * (1 - b) + Z[j0, i0 + 1] * a * (1 - b) + Z[j0 + 1, i0] * (1 - a) * b + Z[j0 + 1, i0 + 1] * a * b)
+    m = len(p)
+    coll = build.variant_collection("hierba", [(lambda s=s: assets.grass_clump(s)) for s in range(300, 306)],
+                                    [build.mat_vertex_color("hierba_mata", 0.7)])
+    k = rng.uniform(0.9, 2.0, m)
+    build.point_cloud("pc_hierba", np.column_stack([p, z - 0.02]), np.column_stack([np.zeros(m), np.zeros(m),
+                      rng.uniform(0, 6.28, m)]), np.column_stack([k, k, k * rng.uniform(0.8, 1.3, m)]),
+                      rng.integers(0, 6, m), coll)
+    return m
 
 
 def sky_and_sun(sc, exposure):
@@ -434,9 +576,10 @@ def main(argv):
     hd, vd = DIST * math.cos(math.radians(PITCH)), DIST * math.sin(math.radians(PITCH))
     cam_pos = (TARGET[0] - hd * math.sin(b), TARGET[1] - hd * math.cos(b), tz + vd)
     huts(ground, solares)
+    proc_materials()
     fields(ground, cam_pos)
     herd(ground)
-    n = 0 if args.sin_plantas else vegetation(cam_pos)
+    n = 0 if args.sin_plantas else vegetation(cam_pos) + grass(cam_pos)
     print("plantas en vista:", n)
     cam = bpy.data.cameras.new("gestor")
     cam.lens = args.lens
