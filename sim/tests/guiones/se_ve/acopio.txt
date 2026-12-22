@@ -1,0 +1,15 @@
+# Calidad 0082 e (P1306, P1352): the stone and wood zones stop taking people when the pile or the
+# woodpile is over its line, and the zone stays marked. Seed 42, El común, the help's zones: the
+# stone of the «peña suelta» stops in the first summer; the woodpile is cut for next winter and,
+# on 2 May 299, it lasts more than a year and the wood zone stops too. A stone errand you give goes anyway.
+zona sugerir
+semana 52
+semana 52
+semana 52
+zonas
+encargo 18 piedra barrero 2
+semana 52
+semana 52
+semana 52
+zonas
+fin

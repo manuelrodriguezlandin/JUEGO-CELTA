@@ -97,6 +97,7 @@ NewsInfo TextGame::news_info(const Event& e) const {
         case event_kind::kHerdInherited:
         case event_kind::kHerdDowry: return person(e.subject, 3);
         case event_kind::kAcornFull: return house(e.subject, 4, news_group::kAcornFull);
+        case event_kind::kStockpile: return NewsInfo{4};  // P1352: what changes by itself
         case event_kind::kOrderRejected: return NewsInfo{2};
         default: return NewsInfo{3};
     }

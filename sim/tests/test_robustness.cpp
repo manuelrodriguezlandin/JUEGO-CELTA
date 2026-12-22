@@ -951,6 +951,24 @@ TEST_CASE("Corrupt zone blocks in a save are rejected or still run (ADR 0055)") 
     }
     MESSAGE("corrupt zone blocks: " << rejected << " of 200 rejected");
     CHECK(rejected > 0);
+
+    // P1352: the third part, the stores over their line (one byte per castro, the block's last):
+    // a bit of no store is refused.
+    REQUIRE(setup.zones->add_pile_for_test(setup.founded, Fixed::from_int(100000)));
+    original.step_days(1);
+    REQUIRE(setup.zones->plenty(setup.founded, zone_code::kStone));
+    const std::vector<std::byte> full = original.save();
+    const auto at = std::search(full.begin(), full.end(), tag.begin(), tag.end());
+    REQUIRE(at != full.end());
+    const std::size_t start = static_cast<std::size_t>(at - full.begin()) + tag.size();
+    std::uint64_t size = 0;
+    for (std::size_t i = 0; i < 8; ++i) size |= static_cast<std::uint64_t>(full[start + i]) << (8 * i);
+    REQUIRE(start + 8 + size <= full.size());
+    bad = full;
+    const std::size_t last = start + 8 + static_cast<std::size_t>(size) - 1;
+    CHECK(bad[last] == std::byte{1U << zone_code::kStone});
+    bad[last] = std::byte{0x81};
+    CHECK(refused(bad));
 }
 
 TEST_CASE("Corrupt mountain blocks in a save are rejected or still run (ADR 0075)") {

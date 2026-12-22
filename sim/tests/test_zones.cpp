@@ -437,3 +437,54 @@ TEST_CASE("Woodpile (P510): short, people go for wood; empty, poor fire; no fire
     CHECK(loaded.state_hash() == again.world->state_hash());
     CHECK(systems.zones->state_hash() == again.zones->state_hash());
 }
+
+TEST_CASE("Stores that stop (P1306, P1352): over the line nobody goes, below 80 % they come back; save and load") {
+    FoundingSetup a = founding(42, true);
+    const SettlementId castro = a.founded;
+    World& world = *a.world;
+    submit_all(world, a.zones->suggested(world, castro, world.days_elapsed() + 1));
+    world.step_days(3);
+    const Zone* stone = nullptr;
+    for (const Zone& z : a.zones->zones()) {
+        if (z.open && z.settlement == castro && z.kind == kStone) stone = &z;
+    }
+    REQUIRE(stone != nullptr);
+    const ZoneId stone_id = stone->id;
+    CHECK_FALSE(a.zones->plenty(castro, kStone));
+    // Over the line (what the works ask + monton_sobra_cargas): the bit is set at the end of the day.
+    const Fixed line = a.zones->pile_line(castro);
+    CHECK(line >= Fixed::from_int(a.zones->data().params.pile_plenty_loads));
+    REQUIRE(a.zones->add_pile_for_test(castro, line + Fixed::from_int(400)));
+    world.step_days(1);
+    CHECK(a.zones->plenty(castro, kStone));
+    CHECK(count_events(world, event_kind::kStockpile) == 1);
+    // The next days nobody works the stone zone, and it says why.
+    for (int d = 0; d < 5; ++d) {
+        world.step_days(1);
+        const Zone* z = a.zones->zone(stone_id);
+        REQUIRE(z != nullptr);
+        CHECK(a.zones->limit(*z) == kWhyPlenty);
+        for (const PersonId id : world.people().living()) {
+            for (std::size_t s = 0; s < 2; ++s) CHECK(a.zones->worked_zone(id, s) != stone_id);
+        }
+    }
+    // Saved with the bit on, loaded into another world: the same, and the same 200 days after.
+    const std::vector<std::byte> save = world.save();
+    WorldConfig config;
+    config.seed = 999;
+    config.start_year = from_bce(250);
+    World loaded(config);
+    const CastroSetup systems = setup_castro(loaded, 0, kDataDir);
+    REQUIRE_MESSAGE(systems, systems.error);
+    REQUIRE(loaded.load(save));
+    CHECK(systems.zones->plenty(castro, kStone));
+    CHECK(loaded.state_hash() == world.state_hash());
+    world.step_days(30);
+    loaded.step_days(30);
+    CHECK(loaded.state_hash() == world.state_hash());
+    // Below acopio_vuelve_pct of the line the zone takes people again (one more event).
+    REQUIRE(a.zones->add_pile_for_test(castro, Fixed::from_int(-1000000)));
+    world.step_days(1);
+    CHECK_FALSE(a.zones->plenty(castro, kStone));
+    CHECK(count_events(world, event_kind::kStockpile) == 2);
+}

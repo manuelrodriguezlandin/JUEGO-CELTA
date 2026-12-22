@@ -1360,6 +1360,33 @@
    "documento": "docs/decisiones/provisionales.md",
    "nota": "P510 (añadido por Antía al medir): la leñera con la que empieza a contarse, en días del gasto del mes. El grupo que funda sale con leña del castro viejo para unos días; sin ella, el primer mes de la partida era de fuego pobre para todas las casas, hiciera lo que hiciera el jugador. P595 (Roi): 10 confirmado, horquilla 7-14 (con menos de 7 la reacción salta el primer día; con más de 14 la leñera no se nota hasta abril). Equilibrio sin fuente.",
    "certeza": "equilibrio"
+  },
+  {
+   "id": "monton_sobra_cargas",
+   "tipo": "parametro",
+   "valor": 100,
+   "unidad": "cargas",
+   "documento": "docs/diseno/calidad-0082.md",
+   "nota": "P1306, P1352: las zonas de piedra y barro dejan de recibir gente de la agenda cuando el montón cubre lo que piden las obras en curso y la siguiente más estas cargas (sin obra que lo pida, estas cargas); vuelven por debajo de acopio_vuelve_pct. Rango 50-200. Un encargo que das tú va igual.",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "lena_sobra_dias",
+   "tipo": "parametro",
+   "valor": 400,
+   "unidad": "dias",
+   "documento": "docs/diseno/calidad-0082.md",
+   "nota": "P1306, P1352: las zonas de leña dejan de recibir gente cuando la leñera da para estos días al gasto del mes (un invierno y el siguiente, con la leña ya seca: §13.5, [RECONSTRUCCIÓN] de Iria). Rango 300-450.",
+   "certeza": "equilibrio"
+  },
+  {
+   "id": "acopio_vuelve_pct",
+   "tipo": "parametro",
+   "valor": 80,
+   "unidad": "porcentaje",
+   "documento": "docs/diseno/calidad-0082.md",
+   "nota": "P1352: una zona parada por sobra vuelve a recibir gente cuando el montón o la leñera bajan de este porcentaje de su raya (histéresis).",
+   "certeza": "equilibrio"
   }
  ]
 }

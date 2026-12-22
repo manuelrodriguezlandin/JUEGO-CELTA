@@ -1,0 +1,6 @@
+# Calidad 0082 e (P1313, P1314, P1356): «oficios» says what stands out (8 or more, by name with
+# their word), counts the 7s («y 13 que saben hacerlo») and has no numbers; «obras» says who
+# directs with a word, not a number. Seed 42, day 0.
+oficios
+obras
+fin

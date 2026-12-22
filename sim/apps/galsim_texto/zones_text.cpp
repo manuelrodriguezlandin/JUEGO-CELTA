@@ -189,8 +189,28 @@ std::string TextGame::zone_why_words(std::uint8_t why, std::uint8_t busy) const 
         case kWhyNoHouse: return "ninguna casa lo ha cogido";
         case kWhyFeast: return "es día de fiesta";
         case kWhyNotAsked: return "no has pedido gente (va quien quiere)";
+        case kWhyPlenty: return "ya sobra";
         default: return "";
     }
+}
+
+// Days from today to the end of the next run of months of high wood use
+// (the winter still to burn; 0 if no month is of high use).
+std::int64_t TextGame::winter_left_days(std::uint16_t high_mask) const {
+    const auto high = [&](std::int64_t day) {
+        const std::int32_t m = month_of(date_from_days(world_.config().start_year, day).day_of_year);
+        return ((static_cast<unsigned>(high_mask) >> m) & 1U) != 0;
+    };
+    const std::int64_t today = world_.days_elapsed();
+    bool seen = false;
+    for (std::int64_t d = 0; d <= kDaysPerYear; ++d) {
+        if (high(today + d)) {
+            seen = true;
+        } else if (seen) {
+            return d;
+        }
+    }
+    return 0;
 }
 
 std::string TextGame::zone_label(const Zone& z) const {
@@ -341,6 +361,14 @@ void TextGame::zone_command(const std::string& command, std::span<const std::str
         r.params = {*errand, *place, *days, 0};
         const std::uint8_t no = zones_->foreseen_no(world_, who[0], *errand, *place);
         send_build(r, out);
+        if (*errand == kErrandStone && zones_->plenty(castro_, kStone)) {
+            // P1352: what you send goes; the text only says the pile is over its line.
+            const CastroZones* c = zones_->castro(castro_);
+            const std::int64_t loads = c != nullptr ? two_figures(larder_rules::pile_loads(c->stone)) : 0;
+            const bool asked = zones_->pile_line(castro_) > Fixed::from_int(d.params.pile_plenty_loads);
+            out << "Ya sobra piedra (unas " << loads << " cargas, " << (asked ? "más de lo que piden las obras" : "sin obra que la pida")
+                << "); va igual, porque lo mandas tú.\n";
+        }
         if (no != kOk) {
             out << "Ya sabes lo que dirá: «" << errand_no_words(zones_->data(), static_cast<std::uint8_t>(*errand), no, world_.people().all()[who[0] - 1].sex == Sex::Female)
                 << "». Se lo pides igual.\n";
@@ -629,6 +657,8 @@ void TextGame::show_zones(std::ostream& out) const {
             out << " · pides al menos " << std::to_string(z.people)
                 << (morning && afternoon ? " por la mañana y otros tantos por la tarde" : morning ? " por la mañana" : " por la tarde");
         }
+        // P1306, P1352: the zone stays marked; the agenda sends nobody while it is over its line.
+        if (zones_->limit(z) == kWhyPlenty) out << " (parada: sobra)";
         out << "\n";
         if (k.command == kHouse && z.owner == kNobody) {
             // A field nobody took (QA 14): offer it again or let it go.
@@ -779,10 +809,17 @@ void TextGame::show_zones(std::ostream& out) const {
         out << "  Leñera: " << amount_text(c->wood, kLoads, hd);
         if (wood_days >= 0) out << " (para unos " << days_text(two_figures(wood_days)) << ")";
     }
+    std::string wood_line;  // P1352: why they still cut with a big woodpile (Iria, §13.5)
+    bool wood_zone_open = false;
+    for (const Zone& z : zones_->zones()) wood_zone_open = wood_zone_open || (z.open && z.settlement == castro_ && z.kind == kWood);
+    if (wood_zone_open && wood_days >= 0 && !zones_->plenty(castro_, kWood) && wood_days >= winter_left_days(wood.high_use_mask)) {
+        wood_line = "  Leña: cortan la del invierno que viene (hasta unos " + days_text(d.params.wood_plenty_days) + "; hoy, " +
+                    std::to_string(wood_days) + ")\n";
+    }
     const std::int64_t loads = larder_rules::pile_loads(c->stone);  // QA 0082 (9): as the despensa
     out << " · montón de piedra y barro: " << loads << (loads == 1 ? " carga" : " cargas") << " · comida del monte y del río desde "
         << "que se cuenta: " << amount_text(Fixed::from_int(static_cast<std::int32_t>(std::min<std::int64_t>(c->kcal_brought, 2000000000))), kKcal, hd)
-        << "\n";
+        << "\n" << wood_line;
     // Winter coming with little wood: say what to do (QA 4).
     const bool winter_ahead = month >= 8 || month <= 1;  // September to February
     if (winter_ahead && wood_days >= 0 && wood_days < 30) {
@@ -881,6 +918,26 @@ std::string TextGame::zone_event_line(const Event& e) const {
                                                  : zone_label(*z) + ": casi no queda nada.";
                 default: return {};
             }
+        }
+        case event_kind::kStockpile: {
+            // P1306, P1352: one line for each open zone of the kind.
+            if (e.subject != castro_) return {};
+            const auto kind = static_cast<std::uint8_t>(e.object);
+            std::string line;
+            for (const Zone& z : zones_->zones()) {
+                if (!z.open || z.settlement != castro_ || z.kind != kind) continue;
+                std::string label = zone_label(z);
+                if (!label.empty() && label[0] >= 'a' && label[0] <= 'z') label[0] = static_cast<char>(label[0] - 'a' + 'A');
+                if (!line.empty()) line += " ";
+                if (event_kind::stockpile_stops(e.value)) {
+                    line += label + (kind == kWood ? ": la leñera ya da para más de un año" : ": ya sobra piedra") +
+                            "; la gente vuelve a lo suyo (la zona sigue marcada).";
+                } else {
+                    line += label + (kind == kWood ? ": la leñera ha bajado; vuelve la gente." : ": el montón ha bajado; vuelve la gente.");
+                }
+            }
+            if (!line.empty() && line[0] >= 'A' && line[0] <= 'Z') line[0] = static_cast<char>(line[0] - 'A' + 'a');
+            return line;
         }
         case event_kind::kErrandAnswer: {
             if (e.subject == kNobody || e.subject > all.size()) return {};

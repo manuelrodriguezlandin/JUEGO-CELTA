@@ -1221,6 +1221,7 @@ void TextGame::report(std::ostream& final_out) {
             case event_kind::kZoneChanged:
             case event_kind::kErrandAnswer:
             case event_kind::kErrandBack:
+            case event_kind::kStockpile:
                 if (const std::string line = zone_event_line(e); !line.empty()) lines.push_back(when + line);
                 break;
             case event_kind::kConflictOpened:
@@ -1990,7 +1991,18 @@ void TextGame::show_votes(const AssemblyDecision& d, bool probe, std::ostream& o
         out << "     " << who << " " << stance << " · peso " << decimal(v.weight) << " · te escucha "
             << data.trust_word(v.trust);
         std::vector<const AssemblyPhrase*> though;
-        for (const AssemblyPhrase* phrase : said[h]) {
+        // P1310, P1356: a house that doubts says its two reasons as one doubt, with «pero».
+        const bool doubts = side(v) == 0 && said[h].size() == 2 && said[h][0]->sign * said[h][1]->sign < 0;
+        if (doubts) {
+            const AssemblyPhrase* first = said[h][0]->sign > 0 ? said[h][0] : said[h][1];
+            const AssemblyPhrase* second = first == said[h][0] ? said[h][1] : said[h][0];
+            std::string a = first->text;
+            while (!a.empty() && (a.back() == '.' || a.back() == ' ')) a.pop_back();
+            std::string b = second->text;
+            if (!b.empty() && b[0] >= 'A' && b[0] <= 'Z') b[0] = static_cast<char>(b[0] - 'A' + 'a');
+            out << " «" << a << "; pero " << b << "»";
+        }
+        for (const AssemblyPhrase* phrase : doubts ? std::vector<const AssemblyPhrase*>{} : said[h]) {
             if (side(v) != 0 && phrase->sign != side(v)) {
                 though.push_back(phrase);
             } else if (!grouped(h, phrase)) {
@@ -2316,23 +2328,38 @@ void TextGame::show_skills(std::string_view who, std::ostream& out) const {
     for (const PersonId id : world_.people().living()) {
         if (world_.people().all()[id - 1].home == castro_) residents.push_back(id);
     }
-    out << "LOS OFICIOS DE " << settlement_name(castro_)
-        << "  (1-2 empieza · 3-4 se defiende · 5-6 se va soltando · 7 sabe hacerlo · 8 de los mejores · 9-10 como pocos)\n";
+    // P1313, P1314, P1356: what stands out (8 or more, by name), the 7s counted, who learns today;
+    // no numbers out of --pruebas.
+    out << "Los oficios de " << settlement_name(castro_) << "\n";
+    if (options_.details) out << "  (1-2 empieza · 3-4 se defiende · 5-6 se va soltando · 7 sabe hacerlo · 8 de los mejores · 9-10 como pocos)\n";
+    const std::span<const Person> all = world_.people().all();
     for (std::size_t k = 0; k < data.skills.size(); ++k) {
         std::vector<PersonId> best = residents;
         std::stable_sort(best.begin(), best.end(), [&](PersonId a, PersonId b) {
             return skills_->level(a, k) > skills_->level(b, k);
         });
+        const auto said = [&](PersonId id) {
+            const std::int32_t level = skills_->level(id, k);
+            return plain_name(id) + " (" + (options_.details ? std::to_string(level) + ", " : std::string()) +
+                   level_words(level, all[id - 1].sex, data.skills[k].id) + ")";
+        };
         std::string line;
         int shown = 0;
         int able = 0;
+        int knows = 0;  // at 7: counted, not named
         for (const PersonId id : best) {
             const std::int32_t level = skills_->level(id, k);
             if (level >= 4) ++able;
-            if (level < 3 || shown >= 3) continue;
-            line += (shown > 0 ? " · " : "") + plain_name(id) + " " + std::to_string(level);
+            if (level == 7) ++knows;
+            if (level < 8 || shown >= 3) continue;
+            line += (shown > 0 ? " · " : "") + said(id);
             ++shown;
         }
+        if (knows > 0) {
+            line += (line.empty() ? "" : " y ") + std::to_string(knows) + (knows == 1 ? " que sabe" : " que saben") +
+                    (data.skills[k].id == "palabra" ? " hablar" : " hacerlo");
+        }
+        if (line.empty() && !best.empty() && skills_->level(best[0], k) >= 3) line = "lo mejor: " + said(best[0]);
         std::string learning;
         std::vector<PersonId> seen;
         if (skills_->practised_day() == today) {
@@ -2342,15 +2369,20 @@ void TextGame::show_skills(std::string_view who, std::ostream& out) const {
                     continue;
                 }
                 seen.push_back(p.person);
-                learning += (learning.empty() ? "" : ", ") + plain_name(p.person) + " (" +
-                            std::to_string(People::age_years(world_.people().all()[p.person - 1], today)) + ") con " +
-                            plain_name(p.teacher);
+                const Person& learner = all[p.person - 1];
+                std::string teacher = plain_name(p.teacher);
+                if (teacher == plain_name(p.person)) {
+                    // Two of the same name: the kinship says who teaches.
+                    teacher = p.teacher == learner.father ? "su padre" : p.teacher == learner.mother ? "su madre" : name_of(p.teacher);
+                }
+                learning += (learning.empty() ? "" : ", ") + plain_name(p.person) + ", de " +
+                            std::to_string(People::age_years(learner, today)) + " años, con " + teacher;
             }
         }
         std::string warning;
         if (k == skill_code::kHealing && able == 0) warning = "Nadie cura bien: hace falta que alguien aprenda";
         if (k == skill_code::kHealing && able == 1) warning = "Solo una persona sabe curar; si le pasa algo...";
-        if (k == skill_code::kMetal && shown == 0) warning = "Nadie forja: para reparar, a " + settlement_name(mother_);
+        if (k == skill_code::kMetal && shown == 0 && knows == 0 && line.empty()) warning = "Nadie forja: para reparar, a " + settlement_name(mother_);
         out << "  " << padded(data.skills[k].name, 19) << (line.empty() ? "—" : line);
         if (!learning.empty()) out << "  · hoy aprenden: " << learning;
         if (!warning.empty()) out << "  · " << warning;
@@ -2389,7 +2421,8 @@ void TextGame::show_skill_sheet(PersonId id, std::ostream& out) const {
         const std::int32_t level = skills_->level(id, k);
         if (level <= 0) continue;
         if (rows >= 5 || level < 3) {
-            also += (also.empty() ? "" : ", ") + data.skills[k].name + " " + std::to_string(level);
+            also += (also.empty() ? "" : ", ") + data.skills[k].name + " " +
+                    (options_.details ? std::to_string(level) : "(" + level_words(level, p.sex, data.skills[k].id) + ")");
             continue;
         }
         ++rows;
@@ -2409,8 +2442,10 @@ void TextGame::show_skill_sheet(PersonId id, std::ostream& out) const {
         } else {
             how = "afianzado";
         }
-        out << "  " << padded(data.skills[k].name, 19) << (level < 10 ? " " : "") << level << " · "
-            << padded(level_words(level, p.sex, data.skills[k].id), 26) << how;
+        // P1314: the number only with --pruebas.
+        out << "  " << padded(data.skills[k].name, 19);
+        if (options_.details) out << (level < 10 ? " " : "") << level << " · ";
+        out << padded(level_words(level, p.sex, data.skills[k].id), 26) << how;
         if (options_.details) {
             out << "  [" << skills_->hours(id, k).to_string(0) << " de " << skills_->hours_to_next(id, k).to_string(0)
                 << " h]";
@@ -2772,7 +2807,7 @@ void TextGame::show_works(std::ostream& out) const {
     }
     const ConstructionData& data = construction_->data();
     out << "OBRAS · " << settlement_name(castro_) << " · " << format_date_es(world_.date()) << ", día " << day() << "\n"
-        << " n.º  Obra                             Casa            Dirige             Va por                               Avance           Duerme\n";
+        << " n.º  Obra                             Casa            Dirige                         Va por                               Avance           Duerme\n";
     std::size_t shown = 0;
     for (const ConstructionSystem::Work& w : construction_->works()) {
         if (w.settlement != castro_ || w.status == build_code::kClosed) continue;
@@ -2792,10 +2827,16 @@ void TextGame::show_works(std::ostream& out) const {
         std::string boss = "-";
         if (foreman != kNobody) {
             boss = plain_name(foreman);
-            if (skills_ != nullptr) boss += " (" + std::to_string(skills_->level(foreman, data.building_skill)) + ")";
+            if (skills_ != nullptr) {
+                // P1314, P1356: «Dirige Reburrus (se defiende)»; the number only with --pruebas.
+                const std::int32_t level = skills_->level(foreman, data.building_skill);
+                boss += " (" + (options_.details ? std::to_string(level) + ", " : std::string()) +
+                        level_words(level, world_.people().all()[foreman - 1].sex,
+                                    data.building_skill < skills_->data().skills.size() ? skills_->data().skills[data.building_skill].id : std::string()) + ")";
+            }
         }
         out << " " << padded(std::to_string(w.id), 4) << " " << padded(name, 32) << " "
-            << padded(w.owner != kNobody ? plain_name(w.owner) : "-", 15) << " " << padded(boss, 18) << " "
+            << padded(w.owner != kNobody ? plain_name(w.owner) : "-", 15) << " " << padded(boss, 30) << " "
             << padded(what.empty() ? "acabando" : what, 36) << " " << padded(bar(construction_->progress(w)), 16) << " "
             << (def.cls == build_code::kHouse && w.owner != kNobody ? sleeps_text(w.owner) : "-")
             << (standing ? ""

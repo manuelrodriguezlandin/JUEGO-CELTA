@@ -2007,6 +2007,9 @@ ZONES_PARAMETERS = {
     "lena_aviso_dias": ("dias", 0, 60, "int"),
     "lena_reaccion_casas": ("casas", 1, 20, "int"),
     "lena_inicial_dias": ("dias", 0, 60, "int"),
+    "monton_sobra_cargas": ("cargas", 50, 200, "int"),
+    "lena_sobra_dias": ("dias", 300, 450, "int"),
+    "acopio_vuelve_pct": ("porcentaje", 50, 95, "int"),
 }
 
 

@@ -375,6 +375,17 @@ inline constexpr std::uint32_t kGoal = 110;
 // settlement, object = level (concord_code), value = the cause that weighs
 // most: kind | a << 8 | b << 32 (24 bits each).
 inline constexpr std::uint32_t kConcord = 111;
+// kStockpile (P1306, P1352; the zones): the stone or wood zones of a castro
+// stop taking people (the store is over its line) or take them again.
+// subject = settlement, object = zone kind (zone_code::kWood, kStone),
+// value = stockpile_value(stops, asked, amount): amount in loads (stone) or days (wood).
+inline constexpr std::uint32_t kStockpile = 112;
+constexpr std::int64_t stockpile_value(bool stops, bool asked, std::int64_t amount) noexcept {
+    return (stops ? 1 : 0) | (asked ? 2 : 0) | ((amount < 0 ? 0 : amount > 0xFFFFFF ? 0xFFFFFF : amount) << 8);
+}
+constexpr bool stockpile_stops(std::int64_t v) noexcept { return (v & 1) != 0; }
+constexpr bool stockpile_asked(std::int64_t v) noexcept { return (v & 2) != 0; }  // a work asks for the pile
+constexpr std::int64_t stockpile_amount(std::int64_t v) noexcept { return (v >> 8) & 0xFFFFFF; }
 inline constexpr std::uint32_t kLastCommandE = 114;
 
 // Kinds in [kTestFirst, kTestLast] are reserved for the automated tests.
