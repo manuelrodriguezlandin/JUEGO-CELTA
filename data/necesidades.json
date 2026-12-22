@@ -520,19 +520,19 @@
       "id": "mojado_templada",
       "tipo": "parametro",
       "unidad": "factor",
-      "valor": 0.6,
+      "valor": 0.3,
       "certeza": "equilibrio",
       "documento": "docs/diseno/necesidades-y-persona-contrato.md",
-      "nota": "El riesgo por mojarse × esto en los meses «templada» (§27.2)."
+      "nota": "El riesgo por mojarse × esto en los meses «templada» (§27.2). La mitad desde P1301 (calidad 0082 §4: catarros de más fuera del invierno), de 0,6."
     },
     {
       "id": "mojado_calida",
       "tipo": "parametro",
       "unidad": "factor",
-      "valor": 0.3,
+      "valor": 0.15,
       "certeza": "equilibrio",
       "documento": "docs/diseno/necesidades-y-persona-contrato.md",
-      "nota": "× esto en los meses «calida» (§27.2)."
+      "nota": "× esto en los meses «calida» (§27.2). La mitad desde P1301 (calidad 0082 §4), de 0,3."
     },
     {
       "id": "p_contagio",

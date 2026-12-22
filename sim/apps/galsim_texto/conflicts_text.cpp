@@ -1819,7 +1819,13 @@ void TextGame::show_plan(std::ostream& out) const {
                                                                                                         : "nadie";
         } else {
             line += join(given);
-            if (!by_default.empty()) line += std::string(given.empty() ? "" : "; ") + join(by_default) + " (por defecto)";
+            if (!by_default.empty()) {
+                // QA 0082 (17): «Vecius (prudente, por defecto)», not two brackets in a row.
+                std::string names = join(by_default);
+                if (by_default.size() == 1 && !names.empty() && names.back() == ')') names.insert(names.size() - 1, ", por defecto");
+                else names += " (por defecto)";
+                line += std::string(given.empty() ? "" : "; ") + names;
+            }
         }
         out << line << "\n";
     }

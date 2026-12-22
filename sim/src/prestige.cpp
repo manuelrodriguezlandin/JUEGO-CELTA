@@ -68,6 +68,7 @@ constexpr ParamSlot kPrestigeParameters[] = {
     {"encargos_casa_cargada", "encargos", &PP::loaded_errands, 1, 100},
     {"confianza_mandar_parientes", "porcentaje", &PP::trust_command_kin, 0, 100},
     {"voz_rival_rencor", "confianza", &PP::rival_resentment, 0, 100},
+    {"techo_pasivo", "prestigio", &PP::passive_cap, 0, 100},
     {"reservas_casa", "prestigio", &PP::stores_house, 0, 20},
     {"reservas_margen", "prestigio", &PP::stores_margin, 0, 20},
     {"reservas_tope", "prestigio", &PP::stores_cap, 0, 100},
@@ -467,8 +468,9 @@ std::vector<HouseSeasonView> PrestigeSystem::season_houses(const World& world, S
 // season. 15 at every close: each house that spent acaparar_dias or more of
 // the season below lo justo while the castro could have covered it (the
 // weekly look of on_day), up to acaparar_tope. At the close of the autumn,
-// 11: each house with its food and its part of the reserve above lo justo,
-// one more above its margin, up to reservas_tope; and 16: the castro enters
+// 11 (only in a year the player proposed the 106 or the 102, P1329): each
+// house with its food and its part of the reserve above lo justo, one more
+// above its margin, up to reservas_tope; and 16: the castro enters
 // the winter below lo justo without a proposal of the reserve (106) or the
 // ration (102) in the year. The houses hoarding are named one event each (0
 // once the cap is reached); the rest one event a cause.
@@ -502,7 +504,15 @@ std::int32_t PrestigeSystem::close_economy(World& world, CastroPrestige& c, std:
     if (closed_season != static_cast<std::int32_t>(Season::Autumn)) return delta;
     const CastroCover cover = food_->cover_today(world, c.id);
     if (cover.size() == 0) return delta;
-    // 11: the stores for the winter.
+    // Whether the player foresaw the winter: a proposal of the reserve (106)
+    // or of the ration (102) in the last year (imposing one with the 751
+    // needs that proposal too).
+    bool foreseen = false;
+    for (const Order& o : world.orders().all()) {
+        foreseen = foreseen || ((o.kind == order_kind::kHarvestStore || o.kind == order_kind::kRationing) && o.target == c.id &&
+                                o.submitted_day > today - kDaysPerYear);
+    }
+    // 11: the stores for the winter, only in a year the player foresaw (P1329).
     std::int32_t above_just = 0;
     std::int32_t above_margin = 0;
     std::int64_t have = 0;
@@ -515,7 +525,8 @@ std::int32_t PrestigeSystem::close_economy(World& world, CastroPrestige& c, std:
         ++above_just;
         above_margin += stores >= cover.margin[g] ? 1 : 0;
     }
-    const std::int32_t stores_gain = std::min(above_just * p.stores_house + above_margin * p.stores_margin, p.stores_cap);
+    const std::int32_t stores_gain =
+        foreseen ? std::min(above_just * p.stores_house + above_margin * p.stores_margin, p.stores_cap) : 0;
     if (stores_gain > 0) {
         c.account[prestige_code::kWinterStores] += stores_gain;
         delta += stores_gain;
@@ -525,11 +536,6 @@ std::int32_t PrestigeSystem::close_economy(World& world, CastroPrestige& c, std:
     }
     // 16: the winter not foreseen.
     if (have < just && p.unforeseen_winter > 0) {
-        bool foreseen = false;
-        for (const Order& o : world.orders().all()) {
-            foreseen = foreseen || ((o.kind == order_kind::kHarvestStore || o.kind == order_kind::kRationing) && o.target == c.id &&
-                                    o.submitted_day > today - kDaysPerYear);
-        }
         if (!foreseen) {
             c.account[prestige_code::kAvoidableHunger] -= p.unforeseen_winter;
             delta -= p.unforeseen_winter;
@@ -578,7 +584,9 @@ void PrestigeSystem::close_season(World& world, CastroPrestige& c, std::int32_t 
             }
         }
     }
-    const std::int32_t gain = well * p.house_well;
+    // P1303 (calidad-0082 §5): what comes alone (houses well) raises it only up to techo_pasivo;
+    // above it, only what the player does (propuestas, mediar, defensa, metas).
+    const std::int32_t gain = std::min(well * p.house_well, std::max(0, p.passive_cap - c.prestige));
     const std::int32_t loss = bad * p.house_bad;
     const std::int32_t prestige_before = c.prestige;
     c.account[prestige_code::kHousesWell] += gain;

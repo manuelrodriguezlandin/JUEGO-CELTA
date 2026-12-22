@@ -880,6 +880,30 @@ powershell -ExecutionPolicy Bypass -File tools\unreal\cabanas.ps1
 
 **Riesgos que solo se ven aquí:** las caras suavizadas de la cubierta (ángulo de 75° en vez de 40°) dependen de que la importación respete las aristas duras del FBX; los flecos del alero son caras de una sola cara, que con `Two Sided` apagado pueden desaparecer vistos desde dentro (no se ve desde fuera).
 
+### 3.26 ⏳ El kit de la interfaz en Unreal: texturas, pinceles de 9 cortes, fuentes y cursor, por probar en el PC (U2–U3; Xoán, 22-12-2026; rama `claude/xoan-interfaz`, 0081, 0082)
+
+**Qué es:** las piezas de la interfaz del gestor y de Una vida ya dibujadas, para que Antía solo monte los widgets (`demo-unreal.md` §5.2, «Interfaz del gestor», 3 semanas): marcos y paneles (cristal del gestor y hoja de papel de los menús), la barra de arriba de granito, botones en sus estados (normal, encima, pulsado, apagado; las velocidades, también «activo»), fichas (aros de retrato, miniatura, medidor, sello de certeza, pestaña), avisos, la rueda de 7 sectores, el semáforo de la despensa (verde lleno, ámbar a medias, rojo vacío: cada color con su forma), iconos de recursos, de las velocidades, de los botones de abajo y de la rueda (blancos, se tiñen) y el cursor. 134 piezas en `game/Fuentes/Interfaz/` (PNG a 2× y su SVG en `svg/`), generadas por `python3 tools/render/interfaz_kit.py`. Láminas: `docs/capturas/interfaz/kit-gestor.jpg`, `kit-una-vida.jpg` y `kit-piezas.jpg` (montadas solo con estas piezas y sus márgenes, con frases sacadas de `galsim_texto`).
+
+**El manifiesto** (`game/Fuentes/Interfaz/manifiesto.json`), para Antía:
+- **Unidades:** px de diseño = px de la maqueta (lienzo de 1600 × 900); cada PNG va a 2×. En *Project Settings > User Interface > DPI Scaling*, una curva con el punto (900 → 1,0) y (1800 → 2,0) (regla «Shortest Side»): así cada pieza mide en UMG lo que dice «tamano» y el PNG sigue nítido hasta 1800 de alto.
+- **Nueve cortes:** «margen» en px de diseño y «margen_uv» en fracción (lo que pide el *Margin* de un *FSlateBrush*: izquierda, arriba, derecha, abajo). «dibujo»: `caja` = *Draw As: Box*; `borde` = *Border* (solo el marco: la hoja de papel es `papel_grano` en mosaico debajo y `marco_papel` encima); `imagen` = *Image*; `mosaico` = *Image* con *Tiling* (Both el papel, Horizontal las bandas).
+- **«sombra»:** cuánto sobresale la textura del panel por cada lado (el widget va así de más grande); **«relleno»:** el hueco del contenido desde el borde visible. **«color_texto»** y **«desplazar_texto»** por estado (pulsado baja el texto 1 px).
+- **La rueda:** un solo sector dibujado arriba; cada uno se gira `angulo` (k × 360/7°) con *Render Transform* y pivote (0,5; 0,5). Icono a radio 168 y texto a 205 (sobre 520 de diámetro). El orden y las teclas, en «rueda.sectores».
+- **La barra de arriba:** entera (`barra_arriba`, 1600 × 66) en 16:9; en otras proporciones, `_izq` + `_tramo` en mosaico + `_der`, con `_junta` entre grupos. Los grupos de texto caen entre las juntas (x 309 y 941): «grupos» y «libre_de_texto_x».
+- **El cristal:** debajo de `panel_cristal`, un *BackgroundBlur* de 8–12 (la maqueta usa desenfoque detrás).
+
+**En el PC**, con el editor cerrado (no hace falta compilar):
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\unreal\interfaz.ps1
+```
+Importa cada PNG como `/Game/Interfaz/Texturas/T_<pieza>` con *Texture Group: UI*, *Mip Gen Settings: NoMipmaps*, *Compression: UserInterface2D (RGBA)*, *sRGB* y *Never Stream*; crea un pincel `/Game/Interfaz/Pinceles/SB_<pieza>` por pieza con su tamaño, su *Draw As* y su *Margin*; importa las fuentes (Marcellus SC, Alegreya Sans y Alegreya, OFL) en `/Game/Interfaz/Fuentes`, y copia los cursores a `game/Content/Slate/Cursors/`.
+
+**Qué buscar:** la línea verde `INTERFAZ: OK 132 texturas, 132 pinceles, 5 fuentes, 4 cursores`. Si dice `0 pinceles` con un aviso amarillo, la fábrica de pinceles no está abierta a Python: las texturas valen igual y el pincel se pone en cada widget a mano con los números del manifiesto (*Draw As* y *Margin*). Abrir `T_panel_cristal`: sin mips (*Mip Count* 1) y *UserInterface2D*. En un widget de prueba, un `Image` con `SB_panel_cristal` estirado a 600 × 300: las rosetas de las esquinas no se deforman.
+
+**El cursor (a mano, 2 minutos):** *Project Settings > User Interface > Hardware Cursors*: *Default* → `Slate/Cursors/cursor_flecha` con *Hot Spot* (0,09; 0,06), y *Hand* → `Slate/Cursors/cursor_sobre` con el mismo punto. Unreal busca `cursor_flecha.png` y, en pantallas con escala, `cursor_flecha@2x.png` (comprobar que lo coge: si sale grande o borroso, quitar el de 1×).
+
+**Riesgos que solo se ven aquí:** la compresión de interfaz deja el PNG sin pérdida, pero el cristal translúcido sobre un *BackgroundBlur* puede verse más claro que en la lámina (ajustar el *Tint* del pincel, no la textura); los iconos de 24 px sin mips pueden centellear a escalas raras (usar los `_24` a 24 y los otros a 32–48).
+
 ## 4. ⏳ Leer fuentes que la nube no puede abrir (para una sesión de Claude Code en el PC)
 
 **Primera tanda (19-12-2026, sesión de la nube con el PC conectado):** informe completo en [`informes/pc-fuentes-2026-12-19.md`](informes/pc-fuentes-2026-12-19.md).

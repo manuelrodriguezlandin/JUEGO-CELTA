@@ -256,6 +256,46 @@ TEST_CASE("Talk: saving and loading every day with every kind of promise and lon
     CHECK(b.world->state_hash() == a.world->state_hash());
 }
 
+// QA 0082 (2, Uxía): «¿te quedarías con Condisa mañana?» and she said yes, but the next
+// morning the agenda only put her to «cuidar» at home: Condisa stayed with someone of her
+// own house and she minded whoever. The promise now names the child and the agenda puts
+// that child with her in that slot.
+TEST_CASE("Talk: the child she promised to mind is the one with her") {
+    std::size_t checked = 0;
+    for (const std::uint64_t seed : {7ULL, 77ULL, 42ULL}) {
+        FoundingSetup a = life_game(seed);
+        for (int d = 0; d < 300; ++d) {
+            for (int n = 0; n < 3; ++n) {
+                OrderRequest r;
+                r.day = a.world->days_elapsed() + 1;
+                r.kind = order_kind::kTalkAnswer;
+                r.target = a.life->led();
+                r.params = {n, 1, 0, 0};
+                (void)a.world->submit_order(r);
+            }
+            std::vector<LifeSystem::Promise> due;
+            for (const LifeSystem::Promise& p : a.life->promises()) {
+                if (p.kind != promise_kind::kMind || p.day != a.world->days_elapsed() + 1) continue;
+                REQUIRE(p.visit != kNobody);  // the child is in the promise
+                // A child ill in bed at dawn stays at its own home with its house (P505).
+                if (!a.needs->bedridden(p.visit)) due.push_back(p);
+            }
+            a.world->step_days(1);
+            const PersonId led = a.life->led();
+            for (const LifeSystem::Promise& p : due) {
+                const SlotPlan* hers = a.agenda->plan(led, p.slot);
+                const bool alive = !a.world->people().all()[p.visit - 1].is_dead();
+                if (!alive || hers == nullptr || hers->activity != p.activity) continue;  // she could not, or broke it
+                INFO("seed " << seed << ", day " << a.world->days_elapsed() << ", child " << p.visit);
+                CHECK(a.agenda->minder_of(p.visit, p.slot) == led);
+                ++checked;
+            }
+        }
+    }
+    MESSAGE("promises to mind a child kept and checked: " << checked);
+    CHECK(checked > 0U);
+}
+
 // QA 1 of M2 (Q4): nobody tells her her own news in the third person («Reburra ha
 // parido» to Reburra), and another house does not tell her of her own house's
 // illness, hunger or gossip as of «los de <her house>».

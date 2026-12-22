@@ -1752,6 +1752,7 @@ std::optional<LifeSystem::Promise> LifeSystem::promise_for(const World& world, c
             else if (line.fact.source == talk_source::kNoMaterial) set(promise_kind::kLoad, act_carry_, agenda_code::kMorning);
             else if (line.fact.source == talk_source::kMindChild) {
                 set(promise_kind::kMind, act_care_, static_cast<std::size_t>(line.fact.value & 0xFF));
+                pr.visit = line.fact.about;  // QA 0082 (2): the child; the agenda puts it with her
             } else set(promise_kind::kWood, act_carry_, agenda_code::kMorning);
             break;
         default: return std::nullopt;

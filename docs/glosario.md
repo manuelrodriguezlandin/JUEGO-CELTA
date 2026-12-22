@@ -65,6 +65,8 @@ Términos técnicos e históricos que aparecen en la documentación y en los men
 - **Caché de sombreadores y de datos derivados (DDC):** Unreal «precocina» cómo se dibuja cada material en esta tarjeta gráfica y lo guarda para no repetirlo. La primera vez tarda mucho (20–60 min) y luego lee y escribe miles de archivos pequeños; por eso pide un SSD.
 - **Epic Games Launcher:** el programa de Epic con el que se baja e instala Unreal Engine; también avisa de sus actualizaciones.
 - **Remote Control (Claude):** forma de que una conversación de Claude (en la web, el móvil o en la nube) use una carpeta de un ordenador concreto. Así el estudio trabaja en el PC de Unreal desde la conversación de siempre; el director aprueba la carpeta.
+- **Nueve cortes (9-slice):** forma de estirar un marco de la interfaz sin deformarlo: la imagen se parte en nueve trozos; las esquinas se quedan como están, los bordes se estiran a lo largo y el centro en las dos direcciones. Los «márgenes» dicen dónde se corta (`game/Fuentes/Interfaz/manifiesto.json`).
+- **Mipmaps (mips):** copias cada vez más pequeñas de una textura que el motor usa de lejos. En la interfaz no se ponen: se ve siempre a su tamaño y con ellas saldría borrosa.
 
 ## Términos del estudio y de diseño
 

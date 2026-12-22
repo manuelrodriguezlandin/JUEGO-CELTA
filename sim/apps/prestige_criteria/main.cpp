@@ -56,14 +56,18 @@ using namespace galsim;
 
 namespace {
 
-enum class Player { kCare, kNeglect, kTyrant, kCareImpose };
+// kPassive (PA2, P1303): gives no order at all, as «seguir» and nothing else.
+// kForesee (PE11, P1329): cares as kCare and proposes the reserve (106) at
+// every summer assembly.
+enum class Player { kCare, kNeglect, kTyrant, kCareImpose, kPassive, kForesee };
 
 struct Result {
     bool ok = false;
     std::vector<std::int32_t> prestige_end;   // by year
     std::vector<std::int32_t> trust_end;      // mean trust at the last close of each year
     std::vector<std::int32_t> gained;         // prestige from the houses, by year
-    std::int64_t economy = 0;                 // E2e: causes 11, 15 and 16 at the closes (shown apart, not in R9)
+    std::int64_t economy = 0;
+    std::int64_t stores = 0;                  // cause 11 alone (PE11, P1329)                 // E2e: causes 11, 15 and 16 at the closes (shown apart, not in R9)
     std::int32_t first_followed = -1;         // first year (1 = the first) ending a close in «Te siguen» or more
     std::int32_t first_heard = -1;
     std::int64_t commands = 0;
@@ -77,6 +81,8 @@ struct Result {
     std::int32_t first_rival = -1;            // year (1 = the first) the rival voice first rises
     std::int32_t first_resent = -1;           // year of the first close with a resentful house (P689)
     std::int64_t alive_end = 0;
+    std::int32_t max_prestige = 0;            // the highest any day (PA2)
+    std::int32_t cap = 100;                   // techo_pasivo of the data
     std::int64_t well = 0;
     std::int64_t bad = 0;
     std::int64_t closes = 0;
@@ -114,7 +120,8 @@ Result play(std::uint64_t seed, std::int32_t years, Player player, bool detail) 
     const PrestigeSystem& prestige = *setup.prestige;
     const AssemblySystem& assembly = *setup.assembly;
     const SettlementId castro = setup.founded;
-    if (player != Player::kNeglect) {
+    r.cap = prestige.data().params.passive_cap;
+    if (player != Player::kNeglect && player != Player::kPassive) {
         for (const OrderRequest& o : zones.suggested(world, castro, world.days_elapsed() + 1)) world.submit_order(o);
     }
     Rng rng(seed ^ 0x4D414E44ULL);  // "MAND"
@@ -162,7 +169,7 @@ Result play(std::uint64_t seed, std::int32_t years, Player player, bool detail) 
         }
         const CastroPrestige* c = prestige.castro(castro);
         const bool can_command = c != nullptr && c->rank >= prestige_code::kListened;
-        if ((player == Player::kCare || player == Player::kCareImpose) && season_day == 10) {
+        if ((player == Player::kCare || player == Player::kCareImpose || player == Player::kForesee) && season_day == 10) {
             adults(pool, house_of);
             // The house with the fewest errands asked so far (their lowest id first).
             PersonId pick = kNobody;
@@ -192,6 +199,24 @@ Result play(std::uint64_t seed, std::int32_t years, Player player, bool detail) 
             if (!pool.empty()) {
                 const PersonId id = pool[static_cast<std::size_t>(rng.uniform_int(0, static_cast<std::int64_t>(pool.size()) - 1))];
                 send(id, can_command);
+            }
+        }
+        if (player == Player::kForesee) {
+            // PE11: the reserve proposed at every summer assembly (the first option that sets weeks aside).
+            const std::int64_t tomorrow = world.days_elapsed() + 1;
+            const Season next = season_of(date_from_days(world.config().start_year, tomorrow).day_of_year);
+            const Proposal* store = assembly.data().find(order_kind::kHarvestStore);
+            if (store != nullptr && next == Season::Summer && assembly.is_assembly_day(world, castro, tomorrow)) {
+                for (const ProposalOption& opt : store->options) {
+                    if (opt.is_default || !opt.has_params || opt.params[0] <= 0) continue;
+                    OrderRequest o;
+                    o.day = tomorrow;
+                    o.kind = order_kind::kHarvestStore;
+                    o.target = castro;
+                    for (std::size_t i = 0; i < assembly_code::kMaxProposalParams && i < kOrderParams - 1; ++i) o.params[i] = opt.params[i];
+                    if (world.submit_order(o) != kNoOrder) ++r.proposals;
+                    break;
+                }
             }
         }
         if (player == Player::kTyrant || (player == Player::kCareImpose && c != nullptr)) {
@@ -281,6 +306,7 @@ Result play(std::uint64_t seed, std::int32_t years, Player player, bool detail) 
                 } else {
                     r.economy += delta;
                 }
+                if (cause == prestige_code::kWinterStores) r.stores += delta;
                 if (event_kind::prestige_cause(e.value) == prestige_code::kHousesWell) r.well += e.object;
                 if (event_kind::prestige_cause(e.value) == prestige_code::kHousesBad) r.bad += e.object;
             } else if (e.kind == event_kind::kRivalVoice && e.object == castro &&
@@ -309,6 +335,7 @@ Result play(std::uint64_t seed, std::int32_t years, Player player, bool detail) 
             }
         }
         const CastroPrestige* now = prestige.castro(castro);
+        if (now != nullptr) r.max_prestige = std::max(r.max_prestige, now->prestige);
         if (now != nullptr && now->season != s) {
             // unreachable: the system closes on the first day of a season
         }
@@ -489,6 +516,44 @@ int main(int argc, char** argv) {
     std::printf("  «Te siguen» con quien cuida: año medio %.1f; en el 1.º %d de %d (pide 0); del 3.º al 5.º %d; nunca en %d años %d\n",
                 mean(care_followed), care_followed_y1, seeds, care_followed_ok, years, care_never);
 
+    // ---- PA2 (calidad-0082 §5, P1303): only «seguir», 20 games of 3 years: the prestige
+    // that comes alone stops at techo_pasivo.
+    std::int32_t pa2_over = 0;
+    std::int32_t pa2_max = 0;
+    double pa2_end = 0;
+    constexpr std::int32_t kPa2Seeds = 20;
+    constexpr std::int32_t kPa2Years = 3;
+    std::int32_t cap = 0;
+    for (std::int32_t s = 1; s <= kPa2Seeds; ++s) {
+        const Result passive = play(static_cast<std::uint64_t>(s), kPa2Years, Player::kPassive, false);
+        if (!passive.ok) return 1;
+        cap = passive.cap;
+        pa2_max = std::max(pa2_max, passive.max_prestige);
+        if (passive.max_prestige > passive.cap) ++pa2_over;
+        pa2_end += passive.prestige_end.empty() ? 0 : passive.prestige_end.back();
+    }
+    std::printf("PA2 · Jugador pasivo (solo «seguir»), %d partidas de %d años: prestigio máximo %d (techo %d), "
+                "%d partidas por encima; al final, %.1f de media\n",
+                kPa2Seeds, kPa2Years, pa2_max, cap, pa2_over, pa2_end / kPa2Seeds);
+
+    // ---- PE11 (P1329): the stores for the winter count only in a year the player foresaw (106 or 102).
+    double pe11_act = 0;
+    double pe11_passive = 0;
+    std::int64_t pe11_proposals = 0;
+    for (std::int32_t s = 1; s <= kPa2Seeds; ++s) {
+        const Result act = play(static_cast<std::uint64_t>(s), kPa2Years, Player::kForesee, false);
+        const Result passive = play(static_cast<std::uint64_t>(s), kPa2Years, Player::kPassive, false);
+        if (!act.ok || !passive.ok) return 1;
+        pe11_act += static_cast<double>(act.stores);
+        pe11_passive += static_cast<double>(passive.stores);
+        pe11_proposals += act.proposals;
+    }
+    pe11_act /= static_cast<double>(kPa2Seeds) * kPa2Years;
+    pe11_passive /= static_cast<double>(kPa2Seeds) * kPa2Years;
+    std::printf("PE11 · Reservas para el invierno (causa 11, P1329), %d partidas de %d años: quien cuida y propone la reserva cada verano "
+                "+%.1f al año (pide 8–10; %lld propuestas), el pasivo +%.1f (pide 0)\n",
+                kPa2Seeds, kPa2Years, pe11_act, static_cast<long long>(pe11_proposals), pe11_passive);
+
     // ---- R11
     std::int32_t rival = 0;
     std::int32_t extinct = 0;
@@ -593,6 +658,8 @@ int main(int argc, char** argv) {
         ok = ok && pass;
     };
     std::printf("Comprobación:\n");
+    verdict("PA2 (pasivo: prestigio ≤ techo_pasivo todo el tiempo)", pa2_over == 0);
+    verdict("PE11 (causa 11: quien prevé +8 a +10 al año, el pasivo 0)", pe11_act >= 8 && pe11_act <= 10 && pe11_passive == 0);
     verdict("R9a (cuida: 5–8 mandatos al año)", care_y >= 5 && care_y <= 8);
     verdict("R9b (descuida: 0–2)", neglect_y <= 2);
     verdict("R9c («Te siguen» nunca en el 1.º año)", care_followed_y1 == 0);

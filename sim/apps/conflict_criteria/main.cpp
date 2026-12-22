@@ -55,8 +55,8 @@
 //    gives way before half of it is wounded >= 75 % (P917, P1182) and W10b
 //    the same with the side that gives way of 3 or more >= 90 %; W14 an immediate chase with the warning
 //    against a near castro catches them 40-70 %; CF27 chased >= 70 % of the
-//    thefts, caught 35-60 % of the chased, a clash in 30-65 % of the caught
-//    (P918), 0.8-3 wounded a clash (P917); CF24-4 back to their house B >= 60 %, C >= 45 %; CF3 B
+//    thefts, caught 33-60 % of the chased (P1327), a clash in 30-65 % of the caught
+//    (P918), 0.7-3 wounded a clash (P1327); CF24-4 back to their house B >= 60 %, C >= 45 %; CF3 B
 //    and C without «recuperado» (counted apart); AT1 days «Atentos» a year
 //    20-70, slots «En peligro» <= 3 a year, milk lost <= 1.5 %; AT2 an
 //    automated player keeps «Atentos» all the game (order 800): -1 a house and
@@ -1608,8 +1608,8 @@ int main(int argc, char** argv) {
                     static_cast<long long>(calm.dead_background));
         std::printf("  CF21 muertes de las peleas de dentro: %lld, %.2f por siglo en un castro de 50 (0,2–1)\n",
                     static_cast<long long>(calm.inside_violent), cf21);
-        std::printf("  CF27 perseguidos %.1f %% (>= 70); alcanzados %.1f %% (%lld de %lld; 35–60); choque %.1f %% de los alcanzados (30–65); "
-                    "heridos por choque %.2f (0,8–3)\n",
+        std::printf("  CF27 perseguidos %.1f %% (>= 70); alcanzados %.1f %% (%lld de %lld; 33–60, P1327); choque %.1f %% de los alcanzados (30–65); "
+                    "heridos por choque %.2f (0,7–3)\n",
                     chased, caught, static_cast<long long>(calm.caught), static_cast<long long>(calm.chased), clash, per_clash);
         std::printf("  W10 un lado cede antes de tener heridos la mitad: %.1f %% de %lld choques (>= 75); W10b con el lado que cede "
                     "de 3 o más: %.1f %% de %lld (>= 90; P1182)\n",
@@ -1746,8 +1746,8 @@ int main(int argc, char** argv) {
         verdict("W4 / CF6 muertes violentas (0,2–0,8 ‰ al año; <= 2 de 100 partidas con 5 o más, P919)",
                 rate >= 0.2 && rate <= 0.8 && calm.games_5 * 100 <= 2 * calm.games);
         verdict("CF21 muertes de dentro (0,2–1 por siglo en un castro de 50)", cf21 >= 0.2 && cf21 <= 1.0);
-        judged("CF27 la persecución sin jugador (choque 30–65 %, 0,8–3 heridos, P917, P918)",
-               chased >= 70 && caught >= 35 && caught <= 60 && clash >= 30 && clash <= 65 && per_clash >= 0.8 && per_clash <= 3);
+        judged("CF27 la persecución sin jugador (alcanzados 33–60 %, choque 30–65 %, 0,7–3 heridos; P918, P1327)",
+               chased >= 70 && caught >= 33 && caught <= 60 && clash >= 30 && clash <= 65 && per_clash >= 0.7 && per_clash <= 3);
         judged("W10 se cede antes de la mitad (>= 75 %, P917, P1182)", w10 >= 75.0);
         judged("W10b se cede antes de la mitad, lado que cede de 3 o más (>= 90 %, P1182)", w103 >= 90.0);
         verdict("W14 «ya» con aviso, comarca (40–70 %)", w14 >= 40 && w14 <= 70);

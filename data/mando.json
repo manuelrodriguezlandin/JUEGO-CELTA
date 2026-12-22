@@ -22,6 +22,15 @@
       "nota": "Por cada casa bien al cerrar la estación: come sin hambre, duerme bajo techo y no carga con más encargos que la media (P444)."
     },
     {
+      "id": "techo_pasivo",
+      "tipo": "parametro",
+      "unidad": "prestigio",
+      "valor": 60,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/calidad-0082.md",
+      "nota": "Lo que llega solo (las casas bien al cerrar la estación) sube el prestigio solo hasta aquí; por encima, solo lo que hace el jugador (P1303, calidad 0082 §5)."
+    },
+    {
       "id": "prestigio_casa_mal",
       "tipo": "parametro",
       "unidad": "prestigio",
@@ -196,10 +205,10 @@
       "id": "reservas_tope",
       "tipo": "parametro",
       "unidad": "prestigio",
-      "valor": 12,
+      "valor": 10,
       "certeza": "equilibrio",
       "documento": "docs/diseno/modos-de-juego.md",
-      "nota": "Tope de la causa 11 en un año (un solo cierre, el del otoño; P671)."
+      "nota": "Tope de la causa 11 en un año (un solo cierre, el del otoño; P671). 10 y no 12 de P671 para que quien cuida y propone la reserva cada verano quede en +8 a +10 al año (PE11, P1329: con 12 daba +10,4). Solo cuenta en un año con una 106 o una 102 propuesta (P1329)."
     },
     {
       "id": "acaparar",

@@ -761,7 +761,7 @@ _Roi, 16-12-2026, tarde. Encargo de [0042](../decisiones/0042-interfaz-calida-in
 | **Crónica** (R), con **Historia** dentro (§20.7) | Un **hogar con su fuego** | Lo que pasó se cuenta junto al fuego; no hay escritura en el castro |
 | **Mapa** (M) | Un **cerro con un río** que serpentea al pie | El cerro de Castrolandín y el Umia |
 | **Llevar** (Tab) | Una **huella de pie descalzo** | Bajar al suelo, ir a pie |
-| **Códice** (L) | Una **paleta de arqueólogo** | Es la voz de hoy, no del castro: lo dice el icono |
+| **Códice** (L) | Una **laja grabada con cazoleta, anillo y surco** (22-12, veto de Iria: la paleta se leía como una pluma de escribir, medieval, y no hubo escritura propia antes de Roma) | Una piedra marcada que se lee como «lo que se sabe»; sirve también de sello del códice en sus páginas |
 | **Menú / pausa** (Esc) | **‖** grabado | Universal |
 | **Velocidades** | **▶ ▶▶ ▶▶▶ ▶|** grabados | Universal |
 | **Comida** (barra) | Un **cuenco con grano** | Lo que se mide |

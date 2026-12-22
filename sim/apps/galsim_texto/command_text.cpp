@@ -153,7 +153,7 @@ std::string TextGame::season_close_text(const Event& e) const {
             if (cause == prestige_code::kAvoidableHunger) {
                 economy_loss -= amount;
                 winter_loss -= amount;
-                economy.push_back("El castro entra en el invierno sin lo justo hasta la siega, y no propusiste ni la reserva ni la ración: " +
+                economy.push_back("El castro entra en el invierno sin lo justo hasta la siega, y no propusiste ni apartar grano tras la siega ni la ración: " +
                                   signed_text(amount) + " de prestigio.");
             }
             continue;

@@ -199,6 +199,7 @@ TEST_CASE("Prestige: seasons close with the houses' account, and the rank moves 
         REQUIRE(c != nullptr);
         CHECK(c->prestige >= 0);
         CHECK(c->prestige <= 100);
+        CHECK(c->prestige <= std::max(s.prestige->data().params.passive_cap, s.prestige->data().params.initial));  // P1303: nobody acts here
         CHECK(c->mean_trust >= 0);
         CHECK(c->mean_trust <= 100);
         CHECK(std::abs(static_cast<int>(c->rank) - static_cast<int>(rank)) <= 1);
@@ -212,7 +213,8 @@ TEST_CASE("Prestige: seasons close with the houses' account, and the rank moves 
             }
         }
     }
-    CHECK(closes >= 8);  // twelve closes, most with a change
+    // Twelve closes; P1303 (calidad 0082): once at techo_pasivo, the houses well add nothing.
+    CHECK(closes >= 3);
 }
 
 TEST_CASE("Prestige: same seed and orders give the same world; save, load and continue is identical") {
@@ -567,8 +569,11 @@ TEST_CASE("Prestige after QA 2: the rival says why it speaks, goes on at every c
 TEST_CASE("Prestige E2e: the economy at the close (causes 11, 15 and 16) is counted, capped and survives a save") {
     // With the reserve of the norm 106 the houses set aside after the harvest,
     // so a house below lo justo can be covered by the others (15), and the
-    // autumn close counts the stores for the winter (11).
+    // autumn close counts the stores for the winter (11) in a year the player
+    // proposed the reserve (P1329): seed 42 proposes it every summer, the
+    // others only have it forced (no proposal: no cause 11).
     std::int32_t stores_closes = 0;
+    std::int32_t stores_unforeseen = 0;
     std::int32_t hoarding = 0;
     for (const std::uint64_t seed : {3ULL, 7ULL, 42ULL}) {
         FoundingSetup s = founding(seed);
@@ -584,6 +589,22 @@ TEST_CASE("Prestige E2e: the economy at the close (causes 11, 15 and 16) is coun
         std::size_t next = world.events().events().size();
         std::int32_t open_season = s.prestige->open_season(s.founded);
         for (int d = 0; d < 2 * kDaysPerYear; ++d) {
+            const std::int64_t tomorrow = world.days_elapsed() + 1;
+            if (seed == 42 && s.assembly->is_assembly_day(world, s.founded, tomorrow) &&
+                season_of(date_from_days(world.config().start_year, tomorrow).day_of_year) == Season::Summer) {
+                const Proposal* store = s.assembly->data().find(order_kind::kHarvestStore);
+                REQUIRE(store != nullptr);
+                for (const ProposalOption& opt : store->options) {
+                    if (opt.is_default || !opt.has_params || opt.params[0] <= 0) continue;
+                    OrderRequest o;
+                    o.day = tomorrow;
+                    o.kind = order_kind::kHarvestStore;
+                    o.target = s.founded;
+                    for (std::size_t i = 0; i < assembly_code::kMaxProposalParams && i < kOrderParams - 1; ++i) o.params[i] = opt.params[i];
+                    CHECK(world.submit_order(o) != kNoOrder);
+                    break;
+                }
+            }
             world.step_days(1);
             std::int32_t season_hoard = 0;
             for (; next < world.events().events().size(); ++next) {
@@ -597,6 +618,7 @@ TEST_CASE("Prestige E2e: the economy at the close (causes 11, 15 and 16) is coun
                 if (e.kind != event_kind::kPrestigeSeason) continue;
                 if (cause == prestige_code::kWinterStores) {
                     ++stores_closes;
+                    if (seed != 42) ++stores_unforeseen;
                     CHECK(season_of(world.date().day_of_year) == Season::Winter);
                     CHECK(season_of(world.date().day_of_year - 1) == Season::Autumn);
                     CHECK(amount > 0);
@@ -636,6 +658,7 @@ TEST_CASE("Prestige E2e: the economy at the close (causes 11, 15 and 16) is coun
         CHECK(loaded.state_hash() == world.state_hash());
         CHECK(*systems.prestige->castro(s.founded) == *s.prestige->castro(s.founded));
     }
-    CHECK(stores_closes >= 3);  // two autumn closes a game, most above lo justo
+    CHECK(stores_closes >= 1);    // seed 42: two autumn closes, most above lo justo
+    CHECK(stores_unforeseen == 0);  // P1329: never without a proposal of the 106 or the 102
     MESSAGE("houses hoarding at a close: " << hoarding);
 }
