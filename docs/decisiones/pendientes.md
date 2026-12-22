@@ -71,6 +71,8 @@ _La ronda 18–22 (los dos modos) se respondió el 2026-12-17 → [0054](0054-ro
 
 **Recomendación: a**, con las metas y la concordia de P1302–P1305 y midiendo en la demo si los primeros años aburren.
 
+**Dato de la segunda QA (Uxía, 22-12):** en casi cinco años sin hacer nada, la confianza pasó de 54 a 71 («Te siguen») y la comida del castro de 1 663 a 8 330 kg. Con 50a, los techos pasivos y las metas de `calidad-0082.md` §16.2 (P1347–P1351) son lo que separa dejar correr («Te escuchan», prestigio 60) de llevarlo más lejos.
+
 ### 44 · respondida el 19-12 («44a»): ver [0080](0080-pregunta-44-prestamo-entre-parientes-y-trueque.md)
 
 ### Ronda 6 y 40–43 · respondida el 19-12 («6a, 40a, 41b, 42a»; la 43 en 0077): ver [0078](0078-ronda-demo-unreal-ritmo-alcance-presupuesto-y-pc.md)
