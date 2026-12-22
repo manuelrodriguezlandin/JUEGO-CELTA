@@ -409,3 +409,13 @@ Posturas (las razono yo; Breogán las confirma con cada uno): **Roi, b**: lo que
 ## 12. Provisionales de detalle (P1361–P1385)
 
 Todas en `provisionales.md`. Resumen: P1361 una regla de cuatro rayas para todo; P1362 comida (30 días y ración < 80 %); P1363 simiente en cuatro estados; P1364 ganado (25 % o sin hembra, 50, 90, 180); P1365 leña (3, 7, 14/10, 2 × M); P1366 obra (parada por material); P1367 categorías sin «lo justo», sin estado; P1368 histéresis; P1369 estado del castro y barra; P1370 con lo que sabes y avisos; P1371 «sobra» lleva al trueque; P1372 palabras y formas (Iria, Xoán); P1373 categorías y su orden; P1374 cómo se baja; P1375 gráfica A; P1376 gráfica B; P1377 gráfica C; P1378 filtros; P1379 proyección; P1380 historia guardada; P1381 texto; P1382 Unreal; P1383 Una vida; P1384 criterios DV1–DV11; P1385 orden del encargo; P1386 gráfica D, el castro en conjunto y quién tira del total; P1387 hueco del almacén común (pendiente de Iria y de la pregunta al director).
+
+
+## 12. Revisión de Iria (22-12): lo que se aplica
+
+Visto bueno con tres cambios, que acepta Breogán:
+1. **«Sobra»** se queda en la tarjeta, y la frase larga pasa a ser «Le sobra: podría dar o cambiar». Hubo intercambio, regalo y trueque [CONSENSO]; Estrabón III 3,7 habla de trueque o de láminas de plata, y es fuente romana, a leer con cautela. «Comerciar» no es anacrónico, pero sugiere un mercado.
+2. **La pestaña «Comercio» pasa a llamarse «Tratos»** (cambios, préstamos, deudas y regalos), y la gráfica C, «Tratos».
+3. **Las categorías:** «Obra» (no «Materiales de obra») y «Oro y adornos» (no «Orfebrería»).
+
+Los demás estados («Escasez», «Justo por ahora», «Suficiente», «Para un año malo») y las frases de §11.3 están bien. Iria no ha leído §2.6, §2.7 y §4.2 en su contexto: se revisan sobre la maqueta.
