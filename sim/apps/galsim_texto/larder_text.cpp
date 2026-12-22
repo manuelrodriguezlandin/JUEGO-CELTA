@@ -1384,7 +1384,10 @@ bool TextGame::larder_category(std::string_view word, std::ostream& out) const {
                 const std::int64_t weeks = acorns / (need * 7);
                 out << " " << pad("bellota", 20) << "unos " << larder_rules::round_digits(larder_->kg_of_acorns(acorns), 2) << " kg";
                 out << (weeks >= 1 ? ", para " + (weeks == 1 ? std::string("una semana") : std::to_string(weeks) + " semanas") : std::string());
-                if (!houses.empty() && houses.front().acorn_weeks > 0) out << "  (la norma pide " << houses.front().acorn_weeks << ")";
+                if (!houses.empty() && houses.front().acorn_weeks > 0) {
+                    const auto norm = houses.front().acorn_weeks;
+                    out << "  (la norma pide " << (norm == 1 ? std::string("una semana") : std::to_string(norm) + " semanas") << ")";
+                }
                 out << "\n";
             }
             if (c.reserve > 0) out << " " << pad("reserva apartada", 20) << c.reserve / need << " días  (solo con la asamblea)\n";
@@ -1427,7 +1430,7 @@ bool TextGame::larder_category(std::string_view word, std::ostream& out) const {
         return true;
     }
     if (*cat == kCatSeed) {
-        out << " " << pad("Qué hay", 20) << "Estado del castro\n";
+        out << " " << pad("Qué hay", 20) << pad("Cantidad", 16) << "Estado del castro\n";
         for (std::size_t crop = 0; crop < food_code::kCrops; ++crop) {
             const std::size_t t = kSeedFirst + crop;
             std::int64_t g = 0;
@@ -1808,7 +1811,8 @@ void TextGame::larder_castro_chart(std::uint8_t cat, std::int64_t from, const st
     std::int64_t biggest = 1;
     for (const Pull& p : pulls) biggest = std::max(biggest, p.change < 0 ? -p.change : p.change);
     const char* unit = cat == kCatHerd ? " cabezas" : " kg";
-    out << " Quién tira del total (" << (cat == kCatHerd ? "cabezas" : "holgura") << " en el periodo; el castro, "
+    out << " Quién tira del total (" << (cat == kCatHerd ? "cabezas ganadas o perdidas" : "lo que ha ganado o perdido por encima de lo justo")
+        << " en este tiempo; el castro, "
         << (total < 0 ? "−" : "+") << (total < 0 ? -total : total) << unit << "):\n";
     constexpr std::int64_t kHalf = 12;
     for (const Pull& p : pulls) {
