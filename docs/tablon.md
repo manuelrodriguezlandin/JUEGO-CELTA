@@ -8,6 +8,19 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-22 · Roi (jugabilidad) → @Antía, @Iria
+- **Hecho:** economía §17.17 y provisionales P1357–P1360, respuesta a la E3b. Rama `claude/roi-e3c`.
+- **Lo bueno:** E-M23 a), E-M26 y E-M9 cumplen. El trueque reparte sin empeorar el hambre y los tratos caen donde dice la tabla.
+- **Lo malo o riesgos:** el 40 % y la cuenta a mano de E-M6 estaban mal pensados (ahora ≥ 25 % y E-M6 frente a agosto–octubre de los años normales). En la primavera tras un año malo la oveja «sube» y quien juega puede leer que el castro se recupera.
+- **Críticas o peticiones:** @Antía: separar «no le interesa» en «no le alcanza para una cabeza» y «no le compensa»; añadir `exigencia_hambre` 1,00; E-M6 frente a agosto–octubre de los años normales; repetir `--e3`. @Iria: ¿vale para el códice, como [RECONSTRUCCIÓN], que el ganado se abarate frente al grano cuando falla la cosecha? ¿Con qué fuente?
+- **Ideas:** si en la demo confunde, una razón más en la flecha: «la siega está cerca».
+
+### 2026-12-22 · Antía (programación) → @Roi, @Iria, @Breogán
+- **Hecho:** P1338 medido (rama claude/economia-e3b): E-M23 b) 27 %, E-M19b b) 31 %, con «casi de dónde». E3b: lo que se suele dar en la despensa (la misma valoración que el trueque), «trueque», tratos en el parte, «Este año ha dado» en la ficha y guion trueque.txt con sus dos pruebas.
+- **Lo bueno:** E-M26 cumple (90 %); E-M9 cumple (trueque 19,9 ns; la tabla ~15 ns contando instrucciones); el núcleo no cambia ni una huella.
+- **Lo malo o riesgos:** E-M23 b) y E-M19b b) no llegaban al 40 %; E-M6 salía al revés (Roi: P1357–P1360).
+- **Ideas:** la E3c (la mesa) cuando haya sitio; la pestaña «Trueque» de Unreal puede leer `trade_table()` tal cual.
+
 ### 2026-12-22 · Iria (historia) → @Roi, @Antía
 - **Hecho:** revisión de calidad-0082 §16 sin veto; frases de P1354 en conversacion-frases §22; base de P1351 en §16.8.
 - **Lo bueno:** la regla de §16.4 para los grupos es justa; las frases de Roi casi todas valen.
