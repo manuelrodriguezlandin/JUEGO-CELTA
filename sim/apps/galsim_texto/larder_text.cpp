@@ -760,6 +760,9 @@ void TextGame::larder_commons(std::ostream& out) const {
         if (next > 0) out << " y la siguiente, unas " << larder_rules::round_digits(next, 2);
         out << "  " << state_word(c.stone_state);
         if (c.stone_stopped) out << " (hay obra parada por falta de material)";  // [→ IRIA]
+        // Iria (D1): «justo por ahora» with an empty pile and nothing stopped:
+        // what the works do now does not take stone yet (the raya C of P1366).
+        else if (loads == 0 && c.stone_state == kTight) out << " (lo que hacen ahora aún no pide piedra)";  // [→ IRIA]
         out << "\n";
     }
     if (c.need_day > 0 && c.reserve > 0) {
@@ -1011,8 +1014,10 @@ void TextGame::larder_card(const LarderHouse& house, std::ostream& out) const {
             }
         }
         // B2: lo justo below a kilo is «menos de 1 kg».
+        Seen just_seen = see(sjust, 0);
+        if (ss == kScarce || ss == kTight) larder_rules::line_above(just_seen, seed);  // Iria (D1): never the same figure
         const std::string just_text = house.seed_just_g[crop] > 0 && house.seed_just_g[crop] < 1000 ? std::string("menos de 1 kg")
-                                                                                                       : kg_text(see(sjust, 0));
+                                                                                                       : kg_text(just_seen);
         out << "  (lo justo: " << just_text << "; siembra: " << part_of_month(world_, sow_day) << ")\n";
     }
 

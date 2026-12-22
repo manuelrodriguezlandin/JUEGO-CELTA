@@ -291,7 +291,7 @@ if(GALSIM_BUILD_TESTS)
     endforeach()
     # Calidad 0082 d (Uxía's QA 2): every fix of the text, seen on screen
     # (guiones/se_ve/<caso>.txt and its .esperado).
-    foreach(caso vigias techo_pasivo respuestas responder_dos pena cuidar_tarde comun despensa_estados)
+    foreach(caso vigias techo_pasivo respuestas responder_dos pena cuidar_tarde comun despensa_estados despensa_cargar)
       add_test(NAME texto_se_ve_${caso}
         COMMAND ${CMAKE_COMMAND}
           -DTEXTO=$<TARGET_FILE:galsim_texto>

@@ -327,6 +327,15 @@ std::int64_t ceil_one_digit(std::int64_t value) noexcept {
     return (value + unit - 1) / unit * unit;
 }
 
+void line_above(Seen& line, const Seen& amount) noexcept {
+    const auto figure = [](std::uint8_t how) { return how == kExact || how == kTwoDigits || how == kOneDigit; };
+    if (!figure(line.how) || !figure(amount.how) || line.value > amount.value) return;
+    const std::int32_t digits = amount.how == kTwoDigits ? 2 : amount.how == kOneDigit ? 1 : 0;
+    const std::int64_t unit = digits == 0 ? 1 : std::max<std::int64_t>(1, pow10(digits_of(amount.value) - digits));
+    line.how = amount.how;
+    line.value = amount.value + unit;
+}
+
 std::uint8_t hint(std::uint8_t shown, std::uint8_t plain) noexcept {
     if (shown == kRed && plain != kRed && plain != kNoColour) return 1;
     if (shown == kAmber && plain == kGreen) return 2;

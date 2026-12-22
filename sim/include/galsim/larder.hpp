@@ -243,6 +243,11 @@ std::uint8_t state(std::int64_t amount, const Lines& lines, std::uint8_t previou
 // of yesterday's exact state; with a range, of its centre without it, and
 // `seen.known_colour` false («?»). «casi nada» counts as 0.
 std::uint8_t seen_state(Seen& seen, const Lines& lines, std::uint8_t previous, Fixed hysteresis) noexcept;
+// Iria (despensa v2, D1): a raya said beside an amount that is below it is
+// never the same figure («unos 90 kg … ESCASEZ (lo justo: unos 90 kg)»): if
+// the raya as said is not above the amount as said, it is said one unit of the
+// amount's precision above it. Ranges and «casi nada» are left as they are.
+void line_above(Seen& line, const Seen& amount) noexcept;
 // The old light of a state (E1: the warnings, the criteria of E1-E3): red below
 // J, amber J-M, green above.
 constexpr std::uint8_t colour_of(std::uint8_t state) noexcept {

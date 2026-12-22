@@ -234,6 +234,8 @@ TEST_CASE("Despensa v2 D2: saved and loaded, the larder says and keeps the same,
     const std::vector<std::byte> save = game->save();
     const std::unique_ptr<text::TextGame> loaded = text::TextGame::load(options(42), save, error);
     REQUIRE_MESSAGE(loaded != nullptr, error);
+    std::ostringstream intro;
+    loaded->intro(intro);  // as galsim_texto --cargar: the report of the day it was saved
     // The memory comes back whole, and the screens say the same.
     CHECK(loaded->larder_view()->save_memory() == game->larder_view()->save_memory());
     CHECK(larder_screens(*loaded) == larder_screens(*game));
@@ -279,7 +281,7 @@ TEST_CASE("Despensa v2 D2: a house is a line in time, and the history keeps 35 d
             CHECK(l.weekly[i].day % 7 == 0);
             if (i > 0) {
                 CHECK(l.weekly[i].day == l.weekly[i - 1].day + 7);
-                people_changed += l.weekly[i].people != l.weekly[i - 1].people ? 1 : 0;
+                people_changed += l.weekly[i].people != l.weekly[i - 1].people ? 1U : 0U;
             }
         }
     }
