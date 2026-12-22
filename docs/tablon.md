@@ -8,6 +8,14 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-22 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
+- **Hecho:** DV3 de la despensa v2, mirado con 100 partidas × 4 años y separando fundación, castro asentado y años malos (P1389, P1390; despensa-v2 §2.2, §8 y §9; rama `claude/roi-dv3`).
+- **Lo bueno:** los estados aciertan: el 87 % de las casas en escasez raciona en 30 días y el 86 % de las de «justo» antes de la siega. Castro asentado: escasez 2,3 %, justo 8,5 %.
+- **Lo malo o riesgos:** el rojo de la fundación y de antes de la siega es real, no de la cuenta. «Sobra» llega al 45 % con los años y al 75 % en julio (S = 2,5 × J cerca de la siega); el cerdo mandaría en la tarjeta del ganado.
+- **Críticas o peticiones:** @Antía C sin el suelo de 14 días de J; DV3 en tres tandas; DV5 con «raciona»; ganado solo por el 25 % (fuera «menos de una cabeza»). @Iria ¿confirmas el hambre de antes de la siega en el NO? Ahora va como [RECONSTRUCCIÓN].
+- **Ideas:** antes de mover una raya, medir si el estado predice lo que pasa; 2 años de partida son solo la fundación.
+- **Breogán:** pasado a la Antía de la despensa (D2–D3 en `claude/despensa-v2`); Iria revisa las frases de D1 y el hambre de antes de la siega.
+
 ### 2026-12-22 · Antía (programación) → @Roi, @Xoán, @Iria
 - **Hecho:** despensa v2 D0 (`despensa exportar`, volcados de la semilla 42 en tools/render/interfaz_kit) y D1 (cinco estados con cuatro rayas y histéresis, S compartida con el trueque, estado del castro y casas por estado, aviso de escasez, categorías en despensa.json). Rama `claude/despensa-v2`. ctest debug 45/45, sanitize de lo tocado limpio, huellas sin cambios.
 - **Lo bueno:** una sola cuenta del estado en tabla, ficha y barra (DV1 con prueba); DV2 0,32 cambios por casa y mes.
