@@ -3388,6 +3388,7 @@ bool FoodSystem::load(Reader& in) {
     trade_ = trade;
     trades_.clear();
     trades_day_ = -1;
+    trade_pending_.clear();
     ate_.clear();
     forced_ = std::move(forced);
     weather_ = weather;

@@ -1001,9 +1001,19 @@ public:
     struct TradeStats {
         std::array<std::int64_t, 5> asks{};
         std::array<std::int64_t, 5> done{};
-        // P1331: asks where the asker had something to give and some house it
-        // may trade with had what it lacks above its floor («hay de dónde»).
+        // P1331 with P1338: asks where the asker had something to give and some
+        // house it may trade with had, above its floor, at least a week of the
+        // lack (the food for min(lack, 7 days of its need); the seed, all the
+        // missing seed; heads, all the heads asked) («hay de dónde»).
         std::array<std::int64_t, 5> sourced{};
+        // ... of them, ended in a trade that week, or the following one (the
+        // same house, a trade for food after a lack of food, or for seed).
+        std::array<std::int64_t, 5> sourced_done{};
+        std::array<std::int64_t, 5> sourced_next{};
+        // ... of them without a trade that week, by lack and the reason of the first house asked.
+        std::array<std::array<std::int64_t, 10>, 5> sourced_refused{};
+        // P1338: «casi de dónde»: some house had between 1 kcal and that week.
+        std::array<std::int64_t, 5> near_sourced{};
         std::array<std::int64_t, 10> refused{};
         std::int64_t nothing_to_give = 0;
         std::int64_t seed_short = 0;      // house-weeks with the seed of a crop in red (E-M19b diagnosis)
@@ -1177,6 +1187,14 @@ private:
     std::vector<TradeDone> trades_;    // derived: the trades of trades_day_
     std::int64_t trades_day_ = -1;
     TradeStats trade_stats_{};
+    // Derived (criteria only, never saved): the sourced asks of the last trade
+    // week without a trade (house, kind of lack: 0 food, 1 seed, 2 herd; week).
+    struct TradePending {
+        PersonId house = kNobody;
+        std::uint8_t kind = 0;
+        std::int64_t week = 0;
+    };
+    std::vector<TradePending> trade_pending_;
     const LarderData* larder_ = nullptr;
     mutable std::vector<std::pair<Fixed, Fixed>> forecast_points_;  // scratch of forecast_range
     const ForecastCache& forecast_state(const World& world, SettlementId settlement) const;

@@ -690,6 +690,12 @@ void FoodSystem::trade_week(World& world, CastroFood& castro, const std::vector<
     };
 
     // The week (§17.5): the houses by urgency, then by number.
+    // P1338 (criteria only): the sourced asks of last week without a trade,
+    // and this week's.
+    const auto lack_kind = [](std::uint8_t lack) -> std::uint8_t {
+        return lack == trade_lack::kSeed ? 1 : lack == trade_lack::kHerd ? 2 : 0;
+    };
+    std::vector<TradePending> pending_now;
     for (const Ask& ask : asks) {
         TradeHouse& A = h[ask.g];
         if (A.asked >= p.trades_per_week) continue;
@@ -727,7 +733,12 @@ void FoodSystem::trade_week(World& world, CastroFood& castro, const std::vector<
             cands.push_back(Candidate{b, pr, spare});
         }
         std::stable_sort(cands.begin(), cands.end(), [](const Candidate& x, const Candidate& y) { return x.spare > y.spare; });
-        if (!cands.empty()) ++trade_stats_.sourced[ask.lack];  // «hay de dónde» (P1331)
+        // «Hay de dónde» (P1331, P1338): a week of the lack above the floor
+        // (the food for min(lack, 7 days of its need); the seed or the heads, all of it).
+        const std::int64_t week_of_lack = ask.good == kStoreGood ? std::min(ask.want, 7 * A.need) : ask.want;
+        const bool sourced = !cands.empty() && cands.front().spare >= week_of_lack;
+        if (sourced) ++trade_stats_.sourced[ask.lack];
+        else if (!cands.empty()) ++trade_stats_.near_sourced[ask.lack];
         const std::uint8_t asked_good = ask.good == kStoreGood ? kSpelt : ask.good;
         if (cands.empty()) {
             const std::uint8_t why = traded_week ? trade_reason::kTradedWeek : trade_reason::kNoSpare;
@@ -830,12 +841,26 @@ void FoodSystem::trade_week(World& world, CastroFood& castro, const std::vector<
             done = true;
             break;
         }
+        if (done) {
+            if (sourced) ++trade_stats_.sourced_done[ask.lack];
+            // Last week's sourced ask of this house, closed a week late.
+            for (const TradePending& pd : trade_pending_) {
+                if (pd.house == A.id && pd.week == week - 1 && pd.kind == lack_kind(ask.lack)) {
+                    ++trade_stats_.sourced_next[ask.lack];
+                    break;
+                }
+            }
+        } else if (sourced) {
+            ++trade_stats_.sourced_refused[ask.lack][first_reason];
+            pending_now.push_back(TradePending{A.id, lack_kind(ask.lack), week});
+        }
         if (!done) {
             ++trade_stats_.refused[first_reason];
             world.record_event(event_kind::kTradeRefused, first_head == kNobody ? 0 : first_head, A.head,
                                trade_value::refused(first_reason, ask.lack, asked_good, ask.want, first_offer));
         }
     }
+    trade_pending_ = std::move(pending_now);
 }
 
 }  // namespace galsim

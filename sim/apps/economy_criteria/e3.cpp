@@ -63,7 +63,10 @@ struct E3Totals {
     std::array<std::int64_t, 10> refused{};
     std::int64_t nothing_to_give = 0;
     std::array<std::int64_t, 5> asks{};
-    std::array<std::int64_t, 5> sourced{};  // P1331: asks with «de dónde»
+    std::array<std::int64_t, 5> sourced{};  // P1331, P1338: asks with «de dónde»
+    std::array<std::int64_t, 5> sourced_closed{};  // ... ended in a trade that week or the next
+    std::array<std::array<std::int64_t, 10>, 5> sourced_refused{};
+    std::array<std::int64_t, 5> near_sourced{};    // P1338: «casi de dónde»
     std::array<std::int64_t, 5> done{};
     std::int64_t ruin = 0;                  // P1335
     std::int64_t hunger_before = 0;         // P1331 c): the asker's hunger days 28 days before and after
@@ -220,9 +223,14 @@ bool play_e3(std::uint64_t seed, std::int64_t years, bool bad, bool trade, E3Tot
     const FoodSystem::TradeStats& st = s.food->trade_stats();
     for (std::size_t i = 0; i < st.refused.size(); ++i) t.refused[i] += st.refused[i];
     t.nothing_to_give += st.nothing_to_give;
+    for (std::size_t l = 0; l < st.sourced_refused.size(); ++l) {
+        for (std::size_t i = 0; i < st.sourced_refused[l].size(); ++i) t.sourced_refused[l][i] += st.sourced_refused[l][i];
+    }
     for (std::size_t i = 0; i < st.asks.size(); ++i) {
         t.asks[i] += st.asks[i];
         t.sourced[i] += st.sourced[i];
+        t.sourced_closed[i] += st.sourced_done[i] + st.sourced_next[i];
+        t.near_sourced[i] += st.near_sourced[i];
         t.done[i] += st.done[i];
     }
     t.seed_short += st.seed_short;
@@ -308,13 +316,26 @@ int run_e3(std::int64_t seeds, std::int64_t years, std::int64_t bad_seeds, std::
                                     ? 100.0 * static_cast<double>(bad_on.hunger_deaths - bad_off.hunger_deaths) / static_cast<double>(bad_off.hunger_deaths)
                                     : 0.0;
     const std::int64_t food_sourced = on.sourced[1] + on.sourced[2] + bad_on.sourced[1] + bad_on.sourced[2];
-    const std::int64_t food_done = on.done[1] + on.done[2] + bad_on.done[1] + bad_on.done[2];
+    const std::int64_t food_done = on.sourced_closed[1] + on.sourced_closed[2] + bad_on.sourced_closed[1] + bad_on.sourced_closed[2];
     const double food_closed = food_sourced > 0 ? 100.0 * static_cast<double>(food_done) / static_cast<double>(food_sourced) : 0.0;
     judge(worse <= 2.0 && deaths_worse <= 10.0 && food_closed >= 40.0, "E-M23",
-          f("años malos: días de hambre %lld con E3 y %lld sin (%+.1f %%, ≤ +2), muertes por hambre %lld y %lld (%+.1f %%, ≤ +10); con de dónde, %lld de %lld faltas de comida acaban en trato (%.0f %%, ≥ 40)",
+          f("años malos: días de hambre %lld con E3 y %lld sin (%+.1f %%, ≤ +2), muertes por hambre %lld y %lld (%+.1f %%, ≤ +10); con de dónde (P1338), %lld de %lld faltas de comida acaban en trato esa semana o la siguiente (%.0f %%, ≥ 40)",
             static_cast<long long>(bad_on.hunger_days), static_cast<long long>(bad_off.hunger_days), worse,
             static_cast<long long>(bad_on.hunger_deaths), static_cast<long long>(bad_off.hunger_deaths), deaths_worse,
             static_cast<long long>(food_done), static_cast<long long>(food_sourced), food_closed));
+    {
+        const auto all = [&](std::size_t l, std::uint8_t r) {
+            return static_cast<long long>(on.sourced_refused[l][r] + bad_on.sourced_refused[l][r]);
+        };
+        std::printf("        con de dónde y sin trato esa semana (corta y malos), la primera casa: comida, no le interesa %lld, no vale la pena %lld, no le sobra %lld; simiente, %lld, %lld y %lld\n",
+                    all(1, trade_reason::kNotInterested) + all(2, trade_reason::kNotInterested),
+                    all(1, trade_reason::kNotWorth) + all(2, trade_reason::kNotWorth), all(1, trade_reason::kNoSpare) + all(2, trade_reason::kNoSpare),
+                    all(3, trade_reason::kNotInterested), all(3, trade_reason::kNotWorth), all(3, trade_reason::kNoSpare));
+        std::printf("        casi de dónde (un sobrante entre 1 kcal y una semana, P1338): comida %lld, simiente %lld; sin nadie con sobrante: no le sobra %lld\n",
+                    static_cast<long long>(on.near_sourced[1] + on.near_sourced[2] + bad_on.near_sourced[1] + bad_on.near_sourced[2]),
+                    static_cast<long long>(on.near_sourced[3] + bad_on.near_sourced[3]),
+                    static_cast<long long>(on.refused[trade_reason::kNoSpare] + bad_on.refused[trade_reason::kNoSpare]));
+    }
     {
         const std::int64_t n = on.food_trades + bad_on.food_trades;
         const std::int64_t before = on.hunger_before + bad_on.hunger_before;
@@ -388,7 +409,7 @@ int run_e3(std::int64_t seeds, std::int64_t years, std::int64_t bad_seeds, std::
     // E-M19b (P1334): it does not worsen, and with «de dónde» >= 40 % of the asks for seed end in a trade.
     const double seed_worse = off.sown_less > 0 ? 100.0 * static_cast<double>(on.sown_less - off.sown_less) / static_cast<double>(off.sown_less) : 0.0;
     const std::int64_t seed_sourced = on.sourced[3] + bad_on.sourced[3];
-    const std::int64_t seed_done = on.done[3] + bad_on.done[3];
+    const std::int64_t seed_done = on.sourced_closed[3] + bad_on.sourced_closed[3];
     const double seed_closed = seed_sourced > 0 ? 100.0 * static_cast<double>(seed_done) / static_cast<double>(seed_sourced) : 100.0;
     judge(seed_worse <= 2.0 && seed_closed >= 40.0, "E-M19b",
           f("siembran menos por falta de simiente (años normales): %lld con E3, %lld sin (%+.0f %%, ≤ +2; superficie salvada %.1f ha); con de dónde, %lld de %lld faltas de simiente acaban en trato (%.0f %%, ≥ 40)",

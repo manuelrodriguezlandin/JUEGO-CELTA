@@ -71,3 +71,16 @@ La prueba nueva de partidas corruptas con trueque encontró un fallo de antes: u
 | E-M9 | 28,4 ns por persona-día (≤ 30) | cumple, justo |
 
 **Por qué b) no llega al 40 %:** casi todas las faltas «con de dónde» acaban en «no le interesa» (Xmín > Xmáx): la casa en rojo pide por su oveja más de lo que la otra está dispuesta a dar (≈ 15 000 en la corta), aunque a la otra le sobre algo por encima del margen. La definición de «hay de dónde» es amplia (basta 1 kcal por encima del margen): pasado a Roi.
+
+## E3a-3 · P1338: «hay de dónde» con un sobrante de una semana (22-12, rama `claude/economia-e3b`)
+
+- **La medida** (solo cuenta; no cambia lo que pasa ni ninguna huella): hay de dónde si la que pide tiene algo que dar por encima de su suelo **y** la casa con más sobrante de las que puede tratar (ni grado 1, ni pleito abierto, ni deuda vencida entre ellas, ni ya dio esa semana) tiene por encima de su suelo al menos **una semana de la falta**: en la comida, el mínimo entre lo que le falta y 7 días de su necesidad (una casa a la que faltan 4 días no necesita una semana); en la simiente, toda la simiente que falta; en el ganado, todas las cabezas que pide. Con un sobrante entre 1 kcal y eso, «casi de dónde».
+- **Acaba en trato** esa semana o la siguiente (la misma casa, un trato por comida tras una falta de comida, o por simiente): `TradeStats::sourced_done` y `sourced_next`; la cuenta de la semana anterior es memoria derivada de la comida (`trade_pending_`), sin huella ni partida. Las negativas, por falta y motivo de la primera casa (`sourced_refused`).
+
+| N.º | Resultado (release, 100 × 10 y 200 × 4 de años malos; 156 s) | Veredicto |
+|---|---|---|
+| E-M23 b) | con de dónde, 6 117 de 22 598 faltas de comida acaban en trato esa semana o la siguiente: **27 %** (antes 15 %); de las que no, la primera casa: «no le interesa» 17 433, «no vale la pena» 24, «no le sobra» 0. «Casi de dónde»: 14 017 | **no cumple** (≥ 40) |
+| E-M19b b) | 15 de 48 faltas de simiente: **31 %**; «no le interesa» 33, «no vale la pena» 3. «Casi de dónde»: 29 | **no cumple** (≥ 40) |
+| E-M23 a) | hambre +0,9 %, muertes 145 frente a 146 | cumple |
+
+**Pasado a Roi** (P1338: si sigue bajo y la negativa es «no le interesa», la palanca es suya): la exigencia no se ha tocado. Ojo con la palanca del grado 2: de 3 076 tratos de la tanda corta, 3 055 son sin lazo y 21 de grado 2, así que bajar la exigencia del grado 2 apenas movería b).
