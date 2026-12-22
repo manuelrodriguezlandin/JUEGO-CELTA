@@ -1,0 +1,6 @@
+A2 (qa-calidad-0082-2.md, P1347 of calidad-0082.md §16): «Llegáis al invierno con reservas… +10. Prestigio: 70 (+10).», and «8 casas bien (…): 0.» without why.
+opciones: --seed 42
++ Llegáis al invierno con reservas: 4 casas tienen más de lo justo hasta la siega, y 2 también el margen: nada más (lo que llega solo ya está en su techo, 60; para subir, lo que hagas tú).
++ sin cargar de más ni mandadas): nada más (lo que llega solo ya está en su techo, 60; para subir, lo que hagas tú).
++ Prestigio: 60 (0).
+~ Prestigio: (6[1-9]|[7-9][0-9]|100)

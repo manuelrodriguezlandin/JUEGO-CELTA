@@ -173,7 +173,14 @@ void LifeSystem::collect_facts(World& world) {
         return f.until + rumor_delay(world, f) < today ||
                (f.source == talk_source::kInBed && f.day < today && needs_ != nullptr && !needs_->bedridden(f.about));
     });
-    std::erase_if(said_, [&](const Said& s) { return s.day <= today - p.days_no_repeat; });
+    // B2 (calidad 0082 d): a death is told to her once. What was said of it is kept while
+    // the fact lives, not dias_sin_repetir: the same voice or its house never brings it
+    // again (only a second voice of another house that saw it, P925).
+    std::erase_if(said_, [&](const Said& s) {
+        if (s.day > today - p.days_no_repeat) return false;
+        return std::none_of(facts_.begin(), facts_.end(),
+                            [&](const TalkFact& f) { return f.key == s.key && f.source == talk_source::kDeath; });
+    });
     std::erase_if(gossip_, [&](const Gossip& g) { return g.day <= today - p.days_gossip_person; });
     std::erase_if(witnesses_, [&](const Witness& w) { return w.day + talk.topics[talk_topic::kWork].validity_days < today; });
     std::erase_if(known_, [&](const Known& k) {

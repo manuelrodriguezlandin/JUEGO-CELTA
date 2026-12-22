@@ -35,11 +35,6 @@ namespace {
 constexpr std::uint64_t kStreamTag = 0x434E464C00000000ULL;  // "CNFL", as conflicts.cpp
 constexpr std::uint64_t kPurposeAsk = 9;    // asking to go: (its theft's event, the night)
 constexpr std::uint64_t kPurposeRole = 10;  // the house's answer to an 801: (person, day)
-constexpr std::int64_t kLeaderMin = 25;
-constexpr std::int64_t kLeaderMax = 45;
-constexpr std::int64_t kWatchYoungMin = 12;  // vigías by default: 12-15 or 50 and over (guerra.md §4.2)
-constexpr std::int64_t kWatchYoungMax = 15;
-constexpr std::int64_t kWatchOld = 50;
 
 std::uint64_t stream_key(std::uint64_t purpose, std::uint64_t a, std::uint64_t b) {
     return hash_mix(hash_mix(hash_mix(kStreamTag, purpose), a), b);
@@ -53,6 +48,13 @@ std::uint8_t ConflictSystem::role_given(PersonId id) const noexcept {
     return it != roles_.end() && it->person == id ? it->role : war_code::kRoles;
 }
 
+bool ConflictSystem::lookout_age(std::int64_t age) const noexcept {
+    if (neighbours_ == nullptr) return false;
+    const WarData& war = neighbours_->war();
+    const Role& r = war.roles[war_code::kRoleLookout];
+    return (age >= r.age_min && age <= war.params.ask_young_max) || age >= war.params.watch_old_age;
+}
+
 bool ConflictSystem::default_role(const World& world, PersonId id, std::uint8_t role) const {
     if (!defence_on() || id == kNobody || id > world.people().size()) return false;
     const Person& p = world.people().all()[id - 1];
@@ -64,7 +66,7 @@ bool ConflictSystem::default_role(const World& world, PersonId id, std::uint8_t 
             return p.sex == Sex::Male && age >= r.age_min && (r.age_max == 0 || age <= r.age_max) &&
                    (needs_ == nullptr || needs_->goes_out(id));
         case war_code::kRoleLookout:
-            return (age >= kWatchYoungMin && age <= kWatchYoungMax) || age >= kWatchOld;
+            return lookout_age(age);
         default:
             return false;
     }
@@ -195,10 +197,11 @@ PersonId ConflictSystem::default_leader(const World& world, PersonId robbed, Per
     PersonId best = kNobody;
     std::int32_t best_hunting = 0;
     bool best_robbed = false;
+    const Role& leader = neighbours_->war().roles[war_code::kRoleLeader];
     for (const PersonId id : world.people().living()) {
         if (id == exclude || all[id - 1].home != settlement_) continue;
         const std::int64_t age = People::age_years(all[id - 1], today);
-        if (age < kLeaderMin || age > kLeaderMax) continue;
+        if (age < leader.age_min || (leader.age_max != 0 && age > leader.age_max)) continue;
         const std::uint8_t given = role_given(id);
         if (given != war_code::kRoles && given != war_code::kRoleParty) continue;
         if (go_block(world, id) != chase_code::kGoes) continue;

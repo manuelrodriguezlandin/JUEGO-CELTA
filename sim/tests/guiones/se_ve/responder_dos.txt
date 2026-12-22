@@ -1,0 +1,6 @@
+# Calidad 0082 d, B1: one answer a chat. Seed 42, Una vida with Reburra (3).
+elegir 3
+seguir
+responder 1 1
+responder 1 2
+fin

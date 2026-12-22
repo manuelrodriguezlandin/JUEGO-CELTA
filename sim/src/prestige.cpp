@@ -475,7 +475,8 @@ std::vector<HouseSeasonView> PrestigeSystem::season_houses(const World& world, S
 // ration (102) in the year. The houses hoarding are named one event each (0
 // once the cap is reached); the rest one event a cause.
 std::int32_t PrestigeSystem::close_economy(World& world, CastroPrestige& c, std::int32_t closed_season,
-                                           const std::vector<HouseSeasonView>& closes, const std::vector<PersonId>& houses) {
+                                           const std::vector<HouseSeasonView>& closes, const std::vector<PersonId>& houses,
+                                           std::int32_t base) {
     if (food_ == nullptr || !food_->enabled_for(c.id)) return 0;
     const PrestigeParams& p = data_.params;
     const std::int64_t today = world.days_elapsed();
@@ -525,9 +526,12 @@ std::int32_t PrestigeSystem::close_economy(World& world, CastroPrestige& c, std:
         ++above_just;
         above_margin += stores >= cover.margin[g] ? 1 : 0;
     }
-    const std::int32_t stores_gain =
+    // P1303: the stores come alone, so they stop at techo_pasivo as the houses
+    // well (calidad 0082 d, A2). Cut to 0, the event still says why (amount 0).
+    const std::int32_t stores_full =
         foreseen ? std::min(above_just * p.stores_house + above_margin * p.stores_margin, p.stores_cap) : 0;
-    if (stores_gain > 0) {
+    const std::int32_t stores_gain = std::min(stores_full, std::max(0, p.passive_cap - (base + delta)));
+    if (stores_full > 0) {
         c.account[prestige_code::kWinterStores] += stores_gain;
         delta += stores_gain;
         world.record_event(event_kind::kPrestigeSeason, c.id,
@@ -599,7 +603,7 @@ void PrestigeSystem::close_season(World& world, CastroPrestige& c, std::int32_t 
         world.record_event(event_kind::kPrestigeSeason, c.id, static_cast<std::uint32_t>(bad),
                            event_kind::prestige_value(-loss, prestige_code::kHousesBad));
     }
-    const std::int32_t economy = close_economy(world, c, closed_season, closes, houses);
+    const std::int32_t economy = close_economy(world, c, closed_season, closes, houses, c.prestige + gain - loss);
     c.prestige = clamp100(std::int64_t{c.prestige} + gain - loss + economy);
     c.last_well = well;
     c.last_bad = bad;

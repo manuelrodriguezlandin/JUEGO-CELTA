@@ -451,6 +451,7 @@ private:
     // Zones and errands of El común (zones_text.cpp; ADR 0055): zona, zonas, encargo.
     void zone_command(const std::string& command, std::span<const std::string_view> words, std::ostream& out);
     void show_zones(std::ostream& out) const;
+    std::int64_t house_day_kcal() const;  // P1315: the mean kcal a day of a house of the castro
     std::string zone_label(const Zone& zone) const;
     std::string zone_why_words(std::uint8_t why, std::uint8_t busy) const;
     std::optional<std::uint8_t> zone_site(std::uint8_t kind, std::string_view word) const;
@@ -810,6 +811,7 @@ private:
     std::string talk_answer_words(const LifeSystem::TalkLine& line, std::size_t answer, bool warning) const;
     std::string promise_warning(const LifeSystem::TalkLine& line, std::size_t answer) const;
     bool talk_command(std::span<const std::string_view> rest, std::ostream& out);
+    bool answered(std::int64_t number, std::int64_t food) const;
     void show_known(std::ostream& out) const;
     std::string name_of(PersonId id) const;
     std::string plain_name(PersonId id) const;  // without the id

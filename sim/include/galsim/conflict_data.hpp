@@ -573,6 +573,7 @@ struct WarParams {
     std::int32_t ask_age_min = 14;  // pedir_edad_min
     std::int32_t ask_young_max = 15;  // pedir_joven_max
     std::int32_t ask_woman_max = 45;  // pedir_mujer_max
+    std::int32_t watch_old_age = 50;  // vigias_mayores_edad
     std::int32_t ask_rest_min = 35;  // pedir_descanso_min
     std::int32_t ask_baby_days = 365;  // pedir_criatura_dias
     std::int32_t ask_repeat_days = 30;  // pedir_repetir_dias

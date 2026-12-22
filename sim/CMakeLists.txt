@@ -288,6 +288,18 @@ if(GALSIM_BUILD_TESTS)
           "-DOPTS=--modo;vida;${_parts}"
           -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_interfaz.cmake)
     endforeach()
+    # Calidad 0082 d (Uxía's QA 2): every fix of the text, seen on screen
+    # (guiones/se_ve/<caso>.txt and its .esperado).
+    # parto: A4, the day of the birth (calidad-0082.md §13.6).
+    foreach(caso vigias techo_pasivo respuestas responder_dos pena cuidar_tarde comun parto)
+      add_test(NAME texto_se_ve_${caso}
+        COMMAND ${CMAKE_COMMAND}
+          -DTEXTO=$<TARGET_FILE:galsim_texto>
+          -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/se_ve/${caso}.txt
+          -DESPERADO=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/se_ve/${caso}.esperado
+          -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_se_ve_${caso}
+          -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_se_ve.cmake)
+    endforeach()
     add_test(NAME texto_repeticion
       COMMAND ${CMAKE_COMMAND}
         -DTEXTO=$<TARGET_FILE:galsim_texto>
@@ -323,8 +335,8 @@ if(GALSIM_BUILD_TESTS)
         "-DNEEDLES=Velada: a casa de los de Alluquius, el mayor, a ver a Vereus.;Vereus está junto al fuego.;Vereus te dice: «;Has ido a ver a Vereus, como dijiste.;(Irás en la velada. Antes de salir se para el tiempo, por si prefieres quedarte.);Ya es la velada: toca ir a casa de los de Alluquius, el mayor, a ver a Vereus.;(Para quedarte en casa: hacer cuidar.)"
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
 
-    # P1221 a: no «Mañana iré…» on the eve of an assembly (seed 42, Reburra, 20 June; moved
-    # out of visita.txt when P1301 halved the catarros of the warm seasons, QA 0082).
+    # P1221 a: no «Mañana iré…» on the eve of an assembly (seed 42, Alluquius, 19-III-299, a
+    # fever; Reburra's 20-VI-300 was the second telling of a death, gone with calidad 0082 d B2).
     add_test(NAME texto_visita_asamblea
       COMMAND ${CMAKE_COMMAND}
         -DTEXTO=$<TARGET_FILE:galsim_texto>
@@ -388,22 +400,6 @@ if(GALSIM_BUILD_TESTS)
         -DGALSIM_OPTS=--vecinos
         -DSEED=15
         "-DNEEDLES=Veroblius: «Lo del verano: aquí está, todo."
-        -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
-
-    # A4 of Uxía's second QA (calidad-0082.md §13.6, Iria's veto): the day of the birth seen on screen
-    # (seed 42, Reburra): who stays with her in the list, the father without a task, her body, the meal,
-    # the night that names the birth and nothing trivial.
-    add_test(NAME texto_parto
-      COMMAND ${CMAKE_COMMAND}
-        -DTEXTO=$<TARGET_FILE:galsim_texto>
-        -DGALSIM=$<TARGET_FILE:galsim_cli>
-        -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/parto.txt
-        -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_parto
-        -DTEXTO_OPTS=
-        -DGALSIM_OPTS=--vecinos
-        -DSEED=42
-        "-DNEEDLES=Te vienen los dolores. Avisan a Comea, que viene y se queda contigo.;Comea te lo pone en brazos: un niño. Se llamará Cilenus.;Veroblius vuelve a casa y pregunta por ti antes que por Cilenus.;Estás en casa, con Comea (Cuidar), Veroblius. Haces: descansar.;Cómo estás: agotada, tras el parto. Te traen de comer.;Hoy has dado a luz a Cilenus.;Acabas el día agotada, tras el parto.;Cómo estás: dolorida; aún te cuesta levantarte."
-        "-DABSENT=Veroblius (Pastorear);canción en la cabeza;Has comido al salir;Acabas el día descansada;sin novedad"
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
 
     # P1100 (ADR 0063 §20.13): in Una vida, the night of a theft heard whose

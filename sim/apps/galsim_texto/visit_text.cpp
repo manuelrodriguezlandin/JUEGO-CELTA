@@ -506,6 +506,10 @@ bool TextGame::food_answer_command(std::size_t answer, std::ostream& out) {
         return true;
     }
     const PersonId who = asked->who;
+    if (answered(0, 1)) {
+        out << "Ya le has contestado.\n";  // B1 (calidad 0082 d)
+        return true;
+    }
     OrderRequest r;
     r.day = world_.days_elapsed() + 1;
     r.kind = order_kind::kTalkAnswer;

@@ -1,0 +1,13 @@
+# Calidad 0082 d, A2 (P1303): what comes alone (houses well and the stores of the winter, cause 11)
+# stops at 60 and says why. Seed 42, as Uxía: the roof and the ration proposed, then only time.
+proponer techo b
+proponer racion b
+semana 52
+semana 52
+semana 52
+semana 52
+semana 52
+semana 52
+semana 52
+semana 52
+fin
