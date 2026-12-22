@@ -309,7 +309,7 @@
       "valor": 0.25,
       "certeza": "equilibrio",
       "documento": "docs/diseno/despensa-v2.md",
-      "nota": "La raya C del ganado (P1364): por debajo de esta parte del nivel del castro por unidad de consumo, «escasez»; también sin una cabeza entera (sin hembra de cría, el rebaño no se rehace)."
+      "nota": "La raya C del ganado (P1364): por debajo de esta parte del nivel del castro por unidad de consumo, «escasez». Sin la regla de «sin hembra de cría» (P1390): el núcleo no lleva el sexo de los animales, y «menos de una cabeza entera» es el ciclo normal del cerdo tras la matanza."
     },
     {
       "id": "lena_escasez_dias",
@@ -337,6 +337,24 @@
       "certeza": "equilibrio",
       "documento": "docs/diseno/despensa-v2.md",
       "nota": "El aviso de «escasez» de comida (§2.6) no sale si esa casa tuvo un aviso de comida en estos días."
+    },
+    {
+      "id": "historia_diaria_dias",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 35,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/despensa-v2.md",
+      "nota": "Días de la historia diaria de cada casa y del castro (§4.7, P1380): «el último mes», día a día, con margen."
+    },
+    {
+      "id": "historia_semanas",
+      "tipo": "parametro",
+      "unidad": "semanas",
+      "valor": 104,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/despensa-v2.md",
+      "nota": "Semanas de la historia semanal (la foto del día % 7 == 0, P1212; §4.7): dos años, para comparar con el año pasado."
     },
     {
       "id": "comida",

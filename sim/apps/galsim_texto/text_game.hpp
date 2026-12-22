@@ -149,7 +149,8 @@ public:
     static constexpr std::uint32_t kSaveMagic = 0x54585447U;  // "GTXT"
     // 2: the led person, the slot being lived and the decisions of the day (B1, P390).
     // 3: whether she is at the cut before leaving for a visit (P1166).
-    static constexpr std::uint32_t kSaveVersion = 4;
+    // 4: the day «el castro viejo» was first named (P1316).
+    static constexpr std::uint32_t kSaveVersion = 5;  // 5: the larder's memory after the world (despensa v2, D2)
     static constexpr std::uint32_t kOldestSaveVersion = 1;
 
     const World& world() const noexcept { return world_; }

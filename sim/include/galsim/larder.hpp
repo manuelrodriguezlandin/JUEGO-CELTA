@@ -26,6 +26,7 @@
 // kind. Logic in integers and Fixed only.
 
 #include <array>
+#include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <span>
@@ -38,6 +39,7 @@
 #include "galsim/food.hpp"
 #include "galsim/json.hpp"
 #include "galsim/people.hpp"
+#include "galsim/trade.hpp"
 #include "galsim/world.hpp"
 
 namespace galsim {
@@ -127,6 +129,9 @@ struct LarderParams {
     std::int32_t wood_scarce_days = 3;    // lena_escasez_dias: the raya C of the woodpile
     std::int32_t full_ration_days = 7;    // racion_entera_dias: days at full ration to leave «escasez» by ration
     std::int32_t scarce_warn_days = 14;   // aviso_escasez_dias: no warning of «escasez» after a food warning
+    // Despensa v2, D2 (§4.7, P1380): the history.
+    std::int32_t daily_days = 35;         // historia_diaria_dias
+    std::int32_t weekly_weeks = 104;      // historia_semanas
 };
 
 // A category of the larder (P1373): a fixed code, its id and label, and whether
@@ -224,7 +229,7 @@ std::uint8_t seen_colour(Seen& seen, std::int64_t just, std::int64_t margin, std
                          Fixed hysteresis) noexcept;
 // Despensa v2 (P1361, P1368): the four rayas of a thing (C, J, M, S), ascending;
 // kNoLine: that raya does not exist (the seed has no S) or is never reached
-// (a C of kNoLine is «escasez» whatever there is: no breeding female, an
+// (a C of kNoLine is «escasez» whatever there is: an
 // eating house below umbral_hambre, a work stopped for want of material).
 inline constexpr std::int64_t kNoLine = INT64_MAX;
 struct Lines {
@@ -317,6 +322,98 @@ struct LarderHouse {
     std::int64_t arrow_kcal = 0;
     std::int32_t arrow_days = 0;
     std::int32_t history = 0;
+};
+
+// Despensa v2, D2 (§4.7, P1380): the history. A point is what the core
+// counted that day (kcal, grams, raw heads): the kilos are made from it on
+// demand with that day's classes, so a past week shows the kilos seen then
+// (P1212) and observe pays no division (P1213).
+struct LarderPoint {
+    std::int64_t day = -1;
+    std::int32_t people = 0;
+    std::int64_t need_day = 0;  // kcal
+    std::array<std::int64_t, food_code::kClasses> classes{};  // kcal (LarderHouse::classes)
+    std::int64_t acorns = 0;
+    std::int64_t reserve = 0;
+    std::array<std::int64_t, food_code::kCrops> seed_g{};
+    std::array<Fixed, food_code::kSpecies> heads{};
+    std::array<std::uint8_t, larder_code::kThings> state{};
+    larder_rules::Lines food_lines;  // C, J, M, S of the food (kcal; C kNoLine: «escasez» by ration)
+    // The seed's lo justo of each crop in its window (g; 0 out of it): C is 0
+    // with seed_covered, M is J x (1 + margen_simiente); no S.
+    std::array<std::int64_t, food_code::kCrops> seed_just_g{};
+    std::uint8_t seed_covered = 0;
+    bool harvest = false;  // the house reaped that day
+    std::int64_t food() const noexcept;  // the classes and the acorns (LarderHouse::food)
+};
+
+struct LarderCastroPoint {
+    std::int64_t day = -1;
+    std::int64_t wood_days = -1;
+    std::uint8_t wood_state = larder_code::kNoState;
+    Fixed stone;
+    Fixed stone_just;
+    Fixed stone_margin;
+    std::uint8_t stone_state = larder_code::kNoState;
+    std::array<std::uint8_t, larder_code::kThings> state{};
+    std::int64_t food = 0;           // the houses' food with their acorns (kcal)
+    larder_rules::Lines food_lines;  // the sum of the houses' rayas (LarderCastro::lines[kFood])
+    FoodLedger ledger;               // the castro's ledger that day (cumulative: a week is a difference)
+    // What is usually given that day (E3b): the reference grain and the rate of
+    // each good (units x1000), bit g of `quoted` if known; 0 before the first table.
+    std::uint8_t quote_ref = 0;
+    std::uint16_t quoted = 0;
+    std::array<std::int64_t, trade_good::kGoods> rate{};
+};
+
+// A fixed-size ring, oldest first (the history; no allocation once full).
+template <class T>
+class LarderRing {
+public:
+    void reset(std::size_t capacity) {
+        items_.assign(capacity, T{});
+        head_ = 0;
+        size_ = 0;
+    }
+    void push(const T& item) {
+        if (items_.empty()) return;
+        items_[(head_ + size_) % items_.size()] = item;
+        if (size_ < items_.size()) ++size_;
+        else head_ = (head_ + 1) % items_.size();
+    }
+    std::size_t size() const noexcept { return size_; }
+    std::size_t capacity() const noexcept { return items_.size(); }
+    bool empty() const noexcept { return size_ == 0; }
+    const T& operator[](std::size_t i) const noexcept { return items_[(head_ + i) % items_.size()]; }
+    const T& back() const noexcept { return (*this)[size_ - 1]; }
+
+private:
+    std::vector<T> items_;
+    std::size_t head_ = 0;
+    std::size_t size_ = 0;
+};
+
+// A house as a line in time (P1380): it goes on while the household goes on
+// (a wedding that takes someone away, a death, a birth: the same line). Today's
+// house continues the line of yesterday whose members it holds most of (ties:
+// the line first made, then the lowest house); a house that continues none
+// (one split off, or new) starts a line that day, with `parent` the line that
+// held most of its people. A line that no house continues ends.
+struct LarderLine {
+    std::uint32_t id = 0;       // dense from 1, never reused
+    std::uint32_t parent = 0;   // 0: none
+    PersonId house = kNobody;   // its house (lowest member) on its last day
+    std::vector<PersonId> members;  // on its last day
+    std::int64_t from = 0;      // its first day
+    std::int64_t last = -1;     // its last day
+    bool alive = true;
+    LarderRing<LarderPoint> daily;
+    LarderRing<LarderPoint> weekly;  // the days % 7 == 0
+};
+
+struct LarderCastroHistory {
+    LarderRing<LarderCastroPoint> daily;
+    LarderRing<LarderCastroPoint> weekly;
 };
 
 // The castro as the larder sees it (commons exact, §3.3).
@@ -471,6 +568,20 @@ public:
         bool harvest = false;
     };
     std::vector<DailyFood> daily(SettlementId settlement, PersonId house) const;
+    // Despensa v2, D2 (§4.7): the lines of the castro's houses (alive and
+    // ended, while they have a weekly point within historia_semanas), in id
+    // order; the line of a house today (null: none); the castro's history.
+    std::span<const LarderLine> lines(SettlementId settlement) const noexcept;
+    const LarderLine* line_of(SettlementId settlement, PersonId house) const noexcept;
+    const LarderCastroHistory* history(SettlementId settlement) const noexcept;
+    // The derived memory (all of it: views, lights, rings, history) as bytes,
+    // and back: the text game keeps it in its envelope (P1184, P1212), so that
+    // a loaded game shows and goes on exactly as without cutting (DV7). Never
+    // in the world's save nor its hash. load_memory rejects bytes of other
+    // data (the fingerprint) or damaged ones and then leaves the memory empty.
+    std::vector<std::byte> save_memory() const;
+    bool load_memory(const World& world, std::span<const std::byte> bytes);  // `world`: the loaded one (its people, its day)
+
     // The warnings of days [from, to] (kept historia_dias days).
     std::vector<LarderWarning> warnings(SettlementId settlement, std::int64_t from, std::int64_t to) const;
     // The trust of each house in the player (0-100), from the assembly (with
@@ -514,6 +625,8 @@ public:
     // Only for the criteria (the «before» of E2b): without the expected milk
     // and meat (P1065). The forecast itself is the food's.
     void set_e2b_for_test(bool on) noexcept { e2b_ = on; }
+    // Only for the criteria (despensa v2, DV3): another corto_plazo_dias for the raya C.
+    void set_short_days_for_test(std::int32_t days) noexcept { data_.params.short_days = days; }
 
 private:
     struct Memory {
@@ -572,8 +685,18 @@ private:
         LarderTradeTable previous_table;
         std::int64_t table_harvest = -1;
         std::array<std::int64_t, food_code::kCrops> table_grain{};
+        // Despensa v2, D2: the lines of the houses and the castro's history.
+        std::vector<LarderLine> lines;  // id order
+        std::uint32_t next_line = 1;
+        LarderCastroHistory history;
     };
     void quote(const World& world, Castro& castro);
+    void record(Castro& castro, std::int64_t today);
+    // The memory to bytes and back (larder_memory.cpp): one list of fields for both ways.
+    template <class A>
+    static void io(A& a, Memory& m);
+    template <class A>
+    void io(A& a, Castro& c) const;
     void process(const World& world, Castro& castro);
     void warn(Castro& castro, Memory& memory, std::size_t thing, std::uint8_t colour, std::int64_t today,
               PersonId house);
@@ -587,6 +710,10 @@ private:
     std::vector<Castro> castros_;  // sorted by settlement
     bool e1c_ = true;
     bool e2b_ = true;
+    // Scratch of record() (no meaning between days).
+    std::vector<std::size_t> scratch_open_;
+    std::vector<std::size_t> scratch_line_;
+    std::vector<std::uint8_t> scratch_taken_;
 };
 
 }  // namespace galsim

@@ -430,6 +430,11 @@ std::vector<std::byte> TextGame::save() const {
     const std::vector<std::byte> core = world_.save();
     out.u64(core.size());
     out.raw(core);
+    // Version 5 (despensa v2, D2; P1184, P1212): the larder's derived memory,
+    // out of the world's save and hash (empty without larder).
+    const std::vector<std::byte> larder = larder_ != nullptr ? larder_->save_memory() : std::vector<std::byte>{};
+    out.u64(larder.size());
+    out.raw(larder);
     out.u64(checksum(out.bytes()));
     return out.take();
 }
@@ -501,6 +506,12 @@ std::unique_ptr<TextGame> TextGame::load(const GameOptions& options, std::span<c
     const std::uint64_t core_size = in.u64();
     const std::span<const std::byte> core =
         in.ok() && core_size <= in.remaining() ? in.raw(static_cast<std::size_t>(core_size)) : std::span<const std::byte>{};
+    std::span<const std::byte> larder_memory;
+    if (version >= 5) {
+        const std::uint64_t larder_size = in.u64();
+        larder_memory = in.ok() && larder_size <= in.remaining() ? in.raw(static_cast<std::size_t>(larder_size))
+                                                                 : std::span<const std::byte>{};
+    }
     if (!in.ok() || !in.at_end() || core.empty() || loaded.founding.group_size == 0 ||
         loaded.founding.mother_size <= loaded.founding.group_size || loaded.founding.mother_size > 100000 ||
         loaded.founding.history_years < 1 || loaded.founding.history_years > 200 || mother == castro) {
@@ -572,10 +583,19 @@ std::unique_ptr<TextGame> TextGame::load(const GameOptions& options, std::span<c
     // A save is made after the report of its day: the loaded game shows that
     // day's news again (Q9, P1101: the line of a theft saved at its stop).
     game->reported_until_ = game->world_.days_elapsed() - 1;
-    game->larder_quiet_until_ = game->world_.days_elapsed();  // its memory starts at the load: no warning of that day again
-    // The larder has no state (ADR 0076): on again, with today's view (its memory starts here).
+    // The larder has no state of the game (ADR 0076): its memory comes from the
+    // envelope (version 5, P1184: the same view, arrow, warnings and history as
+    // without cutting); from an older save it starts here, with today's view,
+    // and no warning of that day again.
     if (game->larder_ != nullptr && game->food_ != nullptr && game->food_->enabled_for(castro)) {
-        game->larder_->enable(castro);
+        if (!larder_memory.empty() && !game->larder_->load_memory(game->world_, larder_memory)) {
+            error = kDamaged;
+            return nullptr;
+        }
+        if (!game->larder_->enabled_for(castro)) {
+            game->larder_quiet_until_ = game->world_.days_elapsed();
+            game->larder_->enable(castro);
+        }
         game->larder_->observe(game->world_);
     }
     game->note_parties();  // the party of a theft saved at its stop (derived, not in the save)

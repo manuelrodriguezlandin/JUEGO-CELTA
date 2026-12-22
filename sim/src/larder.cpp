@@ -87,6 +87,8 @@ const ParamSlot kLarderParameters[] = {
     {"lena_escasez_dias", "dias", &LP::wood_scarce_days, nullptr, 0, Fixed::lit(120)},
     {"racion_entera_dias", "dias", &LP::full_ration_days, nullptr, 1, Fixed::lit(60)},
     {"aviso_escasez_dias", "dias", &LP::scarce_warn_days, nullptr, 0, Fixed::lit(365)},
+    {"historia_diaria_dias", "dias", &LP::daily_days, nullptr, 7, Fixed::lit(120)},
+    {"historia_semanas", "semanas", &LP::weekly_weeks, nullptr, 4, Fixed::lit(260)},
 };
 
 // The categories of the larder (P1373): fixed codes, twin of LARDER_CATEGORIES
@@ -493,7 +495,179 @@ void LarderSystem::observe(const World& world) {
         // first day after switching on or loading).
         const FoodParams& fp = food_->data().params;
         if (world.days_elapsed() % 7 == fp.trade_weekday || c.table.day < 0) quote(world, c);
+        record(c, world.days_elapsed());  // D2: after the table, which the castro's point keeps
     }
+}
+
+std::int64_t LarderPoint::food() const noexcept {
+    std::int64_t total = acorns;
+    for (const std::int64_t v : classes) total += v;
+    return total;
+}
+
+void LarderSystem::record(Castro& castro, std::int64_t today) {
+    const LarderParams& lp = data_.params;
+    const auto daily_cap = static_cast<std::size_t>(lp.daily_days);
+    const auto weekly_cap = static_cast<std::size_t>(lp.weekly_weeks);
+    const bool week = today % 7 == 0;
+    std::vector<LarderLine>& lines = castro.lines;
+    const std::vector<LarderHouse>& houses = castro.houses;
+    // The lines that go on from yesterday.
+    std::vector<std::size_t>& open = scratch_open_;  // scratch, kept to spare the allocations
+    open.clear();
+    for (std::size_t i = 0; i < lines.size(); ++i) {
+        if (lines[i].alive && lines[i].last == today - 1) open.push_back(i);
+        else lines[i].alive = false;
+    }
+    constexpr std::size_t kFree = SIZE_MAX;
+    std::vector<std::size_t>& line_of_house = scratch_line_;
+    line_of_house.assign(houses.size(), kFree);
+    std::vector<std::uint8_t>& taken = scratch_taken_;
+    taken.assign(open.size(), 0);
+    // Most days: the same house with the same people.
+    for (std::size_t h = 0; h < houses.size(); ++h) {
+        for (std::size_t k = 0; k < open.size(); ++k) {
+            const LarderLine& l = lines[open[k]];
+            if (!taken[k] && l.house == houses[h].house && l.members == houses[h].members) {
+                line_of_house[h] = open[k];
+                taken[k] = 1;
+                break;
+            }
+        }
+    }
+    const auto overlap = [](const std::vector<PersonId>& a, const std::vector<PersonId>& b) {
+        std::size_t n = 0;
+        for (auto i = a.begin(), j = b.begin(); i != a.end() && j != b.end();) {
+            if (*i < *j) ++i;
+            else if (*j < *i) ++j;
+            else {
+                ++n;
+                ++i;
+                ++j;
+            }
+        }
+        return n;
+    };
+    // The rest: the most people of a line kept (ties: the older line, then the lower house).
+    for (;;) {
+        std::size_t best = 0;
+        std::size_t best_k = kFree;
+        std::size_t best_h = kFree;
+        for (std::size_t k = 0; k < open.size(); ++k) {
+            if (taken[k]) continue;
+            for (std::size_t h = 0; h < houses.size(); ++h) {
+                if (line_of_house[h] != kFree) continue;
+                const std::size_t n = overlap(lines[open[k]].members, houses[h].members);
+                if (n > best) {
+                    best = n;
+                    best_k = k;
+                    best_h = h;
+                }
+            }
+        }
+        if (best_k == kFree) break;
+        line_of_house[best_h] = open[best_k];
+        taken[best_k] = 1;
+    }
+    for (std::size_t k = 0; k < open.size(); ++k) {
+        if (!taken[k]) lines[open[k]].alive = false;
+    }
+    // A house that goes on with no line starts one, from the line that held most of its people.
+    for (std::size_t h = 0; h < houses.size(); ++h) {
+        if (line_of_house[h] != kFree) continue;
+        LarderLine fresh;
+        fresh.id = castro.next_line++;
+        std::size_t best = 0;
+        for (const std::size_t i : open) {
+            const std::size_t n = overlap(lines[i].members, houses[h].members);
+            if (n > best) {
+                best = n;
+                fresh.parent = lines[i].id;
+            }
+        }
+        fresh.from = today;
+        fresh.daily.reset(daily_cap);
+        fresh.weekly.reset(weekly_cap);
+        line_of_house[h] = lines.size();
+        lines.push_back(std::move(fresh));
+    }
+    const std::span<const FoodSystem::Harvested> harvested = food_->harvested_today();
+    for (std::size_t h = 0; h < houses.size(); ++h) {
+        const LarderHouse& v = houses[h];
+        LarderLine& l = lines[line_of_house[h]];
+        l.house = v.house;
+        if (l.members != v.members) l.members = v.members;
+        l.last = today;
+        l.alive = true;
+        LarderPoint p;
+        p.day = today;
+        p.people = static_cast<std::int32_t>(v.members.size());
+        p.need_day = v.need_day;
+        p.classes = v.classes;
+        p.acorns = v.acorns;
+        p.reserve = v.reserve;
+        p.seed_g = v.seed_g;
+        p.heads = v.heads;
+        p.state = v.state;
+        p.food_lines = v.lines[kFood];
+        for (std::size_t c = 0; c < food_code::kCrops; ++c) {
+            if (((static_cast<unsigned>(v.seed_window) >> c) & 1U) != 0) p.seed_just_g[c] = v.seed_just_g[c];
+        }
+        p.seed_covered = v.seed_covered;
+        for (const FoodSystem::Harvested& hv : harvested) p.harvest = p.harvest || hv.house == v.house;
+        l.daily.push(p);
+        if (week) l.weekly.push(p);
+    }
+    // An ended line is kept while its last day is within the weekly history.
+    const std::int64_t keep = static_cast<std::int64_t>(lp.weekly_weeks) * 7;
+    std::erase_if(lines, [&](const LarderLine& l) { return !l.alive && l.last + keep < today; });
+    // The castro's point.
+    const LarderCastro& view = castro.view;
+    LarderCastroHistory& hist = castro.history;
+    if (hist.daily.capacity() != daily_cap) hist.daily.reset(daily_cap);
+    if (hist.weekly.capacity() != weekly_cap) hist.weekly.reset(weekly_cap);
+    LarderCastroPoint c;
+    c.day = today;
+    c.wood_days = view.wood_days;
+    c.wood_state = view.wood_state;
+    c.stone = view.stone;
+    c.stone_just = view.stone_just;
+    c.stone_margin = view.stone_margin;
+    c.stone_state = view.stone_state;
+    c.state = view.state;
+    c.food = view.food;
+    c.food_lines = view.lines[kFood];
+    if (const FoodLedger* ledger = food_->ledger(view.id); ledger != nullptr) c.ledger = *ledger;
+    if (castro.table.day >= 0) {
+        c.quote_ref = castro.table.ref;
+        for (std::size_t g = 0; g < trade_good::kGoods; ++g) {
+            const LarderQuote& q = castro.table.quotes[g];
+            if (!q.known) continue;
+            c.quoted = static_cast<std::uint16_t>(c.quoted | (1U << g));
+            c.rate[g] = q.rate;
+        }
+    }
+    hist.daily.push(c);
+    if (week) hist.weekly.push(c);
+}
+
+std::span<const LarderLine> LarderSystem::lines(SettlementId settlement) const noexcept {
+    const Castro* c = find(settlement);
+    return c != nullptr ? std::span<const LarderLine>(c->lines) : std::span<const LarderLine>{};
+}
+
+const LarderLine* LarderSystem::line_of(SettlementId settlement, PersonId house) const noexcept {
+    const Castro* c = find(settlement);
+    if (c == nullptr) return nullptr;
+    for (const LarderLine& l : c->lines) {
+        if (l.alive && l.house == house && l.last == c->view.day) return &l;
+    }
+    return nullptr;
+}
+
+const LarderCastroHistory* LarderSystem::history(SettlementId settlement) const noexcept {
+    const Castro* c = find(settlement);
+    return c != nullptr ? &c->history : nullptr;
 }
 
 const LarderTradeTable* LarderSystem::trade_table(SettlementId settlement) const noexcept {
@@ -939,7 +1113,9 @@ void LarderSystem::process(const World& world, Castro& castro) {
             const FoodSystem::SownFloor& f = horizon < days_to_harvest ? m.floor_short : m.floor;
             const std::int64_t to_short = times(h.need_day * horizon, outside) - (e1c_ ? f.kcal + f.milk + f.meat : 0);
             const std::int64_t short_line = std::max(to_short, h.need_day * std::min<std::int64_t>(lp.min_food_days, horizon));
-            v.food_short = std::min(horizon < days_to_harvest ? short_line : v.food_just, v.food_just);
+            // P1389: near the harvest C is what is short until it, with its own
+            // floor of min(dias_minimos_comida, days to the harvest), not J's 14 days.
+            v.food_short = std::min(short_line, v.food_just);
             v.food_spare = trade_rules::spare_line(v.food_margin);
         }
         // P1362: eating below umbral_hambre is «escasez» until racion_entera_dias at full ration.
@@ -1051,10 +1227,10 @@ void LarderSystem::process(const World& world, Castro& castro) {
             const auto per_mille = [](Fixed f) { return (f * Fixed::from_int(1000)).floor_int(); };
             for (std::size_t k = 0; k < food_code::kSpecies; ++k) {
                 if (v.herd_per_mille[k] < 0) continue;
-                // P1364: no breeding female (less than one whole head) is «escasez».
+                // P1364, P1390: «escasez» only below ganado_escasez of the level (less
+                // than one whole head is the pig's normal cycle after the slaughter).
                 set(kHerdFirst + k, v.herd_per_mille[k],
-                    {{v.heads[k] < Fixed::one() ? kNoLine : per_mille(lp.herd_scarce), per_mille(lp.herd_red), per_mille(lp.herd_amber),
-                      per_mille(herd_spare)}});
+                    {{per_mille(lp.herd_scarce), per_mille(lp.herd_red), per_mille(lp.herd_amber), per_mille(herd_spare)}});
             }
             m.state = v.state;
         }
@@ -1192,8 +1368,7 @@ void LarderSystem::process(const World& world, Castro& castro) {
             if (t >= kHerdFirst) {
                 const std::size_t k = t - kHerdFirst;
                 amount[t] = level_raw[k] > 0 ? food_classes::mul_div(heads_raw[k], 1000, level_raw[k]) : 0;
-                lines[t] = {{heads_raw[k] < Fixed::kOneRaw ? kNoLine : per_mille(lp.herd_scarce), per_mille(lp.herd_red),
-                             per_mille(lp.herd_amber), per_mille(herd_spare)}};
+                lines[t] = {{per_mille(lp.herd_scarce), per_mille(lp.herd_red), per_mille(lp.herd_amber), per_mille(herd_spare)}};
             }
             view.lines[t] = lines[t];
             view.amount[t] = amount[t];

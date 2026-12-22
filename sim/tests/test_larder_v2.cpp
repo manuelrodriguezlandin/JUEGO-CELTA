@@ -4,9 +4,11 @@
 #include <doctest.h>
 
 #include <array>
+#include <cstddef>
 #include <cstdlib>
 #include <filesystem>
 #include <memory>
+#include <span>
 #include <sstream>
 #include <string>
 #include <string_view>
@@ -205,4 +207,102 @@ TEST_CASE("Despensa v2 D1: the rayas of every house and of the castro, and one w
         CHECK(table.find(" verde") == std::string::npos);
     }
     CHECK(days_checked == 12);
+}
+
+namespace {
+
+// Every screen of the larder that reads its memory: the cards, the castro,
+// the table and the card of every house (with «Últimas 8 semanas» and the arrow).
+std::string larder_screens(text::TextGame& game) {
+    std::string said = run(game, {"despensa", "despensa castro"});
+    const LarderSystem* larder = game.larder_view();
+    for (const LarderHouse& h : larder->houses(game.castro())) {
+        std::ostringstream card;
+        game.larder_sheet(h.house, card);
+        said += card.str();
+    }
+    return said;
+}
+
+}  // namespace
+
+TEST_CASE("Despensa v2 D2: saved and loaded, the larder says and keeps the same, byte for byte (DV7, P1184, P1212)") {
+    std::string error;
+    const std::unique_ptr<text::TextGame> game = text::TextGame::create(options(42), error);
+    REQUIRE(game != nullptr);
+    run(*game, {"dia", "semana 8", "semana 8", "semana 8", "semana 8", "semana 8"});
+    const std::vector<std::byte> save = game->save();
+    const std::unique_ptr<text::TextGame> loaded = text::TextGame::load(options(42), save, error);
+    REQUIRE_MESSAGE(loaded != nullptr, error);
+    // The memory comes back whole, and the screens say the same.
+    CHECK(loaded->larder_view()->save_memory() == game->larder_view()->save_memory());
+    CHECK(larder_screens(*loaded) == larder_screens(*game));
+    CHECK(loaded->larder_bar_text() == game->larder_bar_text());
+    // And they go on the same: two months more, with the reports.
+    const std::string straight = run(*game, {"semana 4", "semana 4"});
+    const std::string resumed = run(*loaded, {"semana 4", "semana 4"});
+    CHECK(resumed == straight);
+    CHECK(loaded->larder_view()->save_memory() == game->larder_view()->save_memory());
+    CHECK(larder_screens(*loaded) == larder_screens(*game));
+    CHECK(loaded->world().state_hash() == game->world().state_hash());
+}
+
+TEST_CASE("Despensa v2 D2: a house is a line in time, and the history keeps 35 days and 104 weeks (§4.7, P1380)") {
+    std::string error;
+    const std::unique_ptr<text::TextGame> game = text::TextGame::create(options(7), error);
+    REQUIRE(game != nullptr);
+    const LarderSystem* larder = game->larder_view();
+    const LarderParams& lp = larder->data().params;
+    for (int i = 0; i < 3 * 52 + 10; ++i) run(*game, {"semana"});
+    const std::int64_t today = game->world().days_elapsed();
+    const std::span<const LarderLine> lines = larder->lines(game->castro());
+    REQUIRE_FALSE(lines.empty());
+    // Every house of today has its living line, with a point today.
+    for (const LarderHouse& h : larder->houses(game->castro())) {
+        const LarderLine* l = larder->line_of(game->castro(), h.house);
+        REQUIRE(l != nullptr);
+        CHECK(l->members == h.members);
+        REQUIRE_FALSE(l->daily.empty());
+        CHECK(l->daily.back().day == today);
+        CHECK(l->daily.back().food() == h.food);
+    }
+    std::size_t people_changed = 0;
+    std::uint32_t last_id = 0;
+    for (const LarderLine& l : lines) {
+        CHECK(l.id > last_id);
+        last_id = l.id;
+        CHECK(l.daily.size() <= static_cast<std::size_t>(lp.daily_days));
+        CHECK(l.weekly.size() <= static_cast<std::size_t>(lp.weekly_weeks));
+        // Day by day without gaps, and the weeks on the days % 7 == 0.
+        for (std::size_t i = 1; i < l.daily.size(); ++i) CHECK(l.daily[i].day == l.daily[i - 1].day + 1);
+        for (std::size_t i = 0; i < l.weekly.size(); ++i) {
+            CHECK(l.weekly[i].day % 7 == 0);
+            if (i > 0) {
+                CHECK(l.weekly[i].day == l.weekly[i - 1].day + 7);
+                people_changed += l.weekly[i].people != l.weekly[i - 1].people ? 1 : 0;
+            }
+        }
+    }
+    // Three years: someone was born, died or married out, and the line went on.
+    CHECK(people_changed > 0);
+    const LarderCastroHistory* history = larder->history(game->castro());
+    REQUIRE(history != nullptr);
+    CHECK(history->daily.size() == static_cast<std::size_t>(lp.daily_days));
+    CHECK(history->weekly.size() == static_cast<std::size_t>(lp.weekly_weeks));
+    CHECK(history->daily.back().day == today);
+    CHECK(history->weekly.back().food_lines.at[1] > 0);
+}
+
+TEST_CASE("Despensa v2 D2: a damaged memory is refused, never half read") {
+    std::string error;
+    const std::unique_ptr<text::TextGame> game = text::TextGame::create(options(42), error);
+    REQUIRE(game != nullptr);
+    run(*game, {"dia", "semana 3"});
+    LarderSystem* larder = const_cast<LarderSystem*>(game->larder_view());
+    const std::vector<std::byte> good = larder->save_memory();
+    std::vector<std::byte> cut(good.begin(), good.begin() + static_cast<std::ptrdiff_t>(good.size() / 2));
+    CHECK_FALSE(larder->load_memory(game->world(), cut));
+    CHECK_FALSE(larder->enabled_for(game->castro()));
+    CHECK(larder->load_memory(game->world(), good));
+    CHECK(larder->save_memory() == good);
 }

@@ -1,6 +1,6 @@
 // The text of the theft after the QA 1 of the 4b, second round (ADR 0063
-// §20.13, P1181-P1184): CG1, loading at the stop changes no line (but the
-// larder's, a known failure until the E2, P1184); P1100, in Una vida the
+// §20.13, P1181-P1184): CG1, loading at the stop changes no line (the
+// larder's too since the despensa v2, D2, P1184); P1100, in Una vida the
 // person who leads the party decides the chase and the encounter; Iria's two
 // changes of wording (the stance said for tomorrow, a child in a role).
 #include <doctest.h>
@@ -43,19 +43,6 @@ std::string run(text::TextGame& game, const std::vector<std::string_view>& comma
         if (!game.execute(line, out)) break;
     }
     return out.str();
-}
-
-// CG1's known failure (P1184): the memory of the larder (E1) is not saved
-// until the E2, so its line «Despensa: …» may change after loading. Every
-// other line must be the same, word by word.
-std::string without_larder(const std::string& text) {
-    std::istringstream in(text);
-    std::string out;
-    for (std::string line; std::getline(in, line);) {
-        if (line.rfind("Despensa: ", 0) == 0) continue;
-        out += line + "\n";
-    }
-    return out;
 }
 
 // Saved with «guardar» into a file and loaded as galsim_texto --cargar does
@@ -105,7 +92,7 @@ TEST_CASE("CG1 (P1101, P1184): saved at the stop of a theft and loaded, the stop
         CHECK(from(intro, "\nROBO DE ESTA NOCHE") == from(stop, "\nROBO DE ESTA NOCHE"));
         const std::string straight = run(*game, {"dia"});
         const std::string loaded = run(*resumed, {"dia"});
-        CHECK(without_larder(loaded) == without_larder(straight));
+        CHECK(loaded == straight);  // P1184 closed by the despensa v2 (D2): the larder's line too
         CHECK(resumed->world().state_hash() == game->world().state_hash());
     }
 }
