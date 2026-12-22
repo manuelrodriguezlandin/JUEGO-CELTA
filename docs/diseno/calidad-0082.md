@@ -476,3 +476,22 @@ P1306 y P1307 se quedan como están; esto es lo que faltaba para programarlas si
 - **El techo de la confianza sin metas bloquea «Te siguen»:** por eso P1348 va en la misma entrega que P1349 o después, nunca antes.
 - **Las metas que se cumplen solas** vaciarían la regla; las vigila MT1, y la de «lo que el castro hizo solo el año pasado» lo evita sin adivinar el futuro.
 - **Las pruebas SV son frágiles** si dependen de un día exacto: mejor buscar la frase en un tramo («en algún día de la primavera de 299») que en un día.
+
+### 16.8 Revisión de Iria y base de P1351 (Iria, 22-12-2026)
+
+**Veredicto: sin veto.** Nada en §16 es anacrónico: metas, concordia, acopio y obra son equilibrio, y los nombres (Reburrus, Deocena) son los de `nombres.json`. Las frases de P1354 están en `conversacion-frases.md` §22, con dos cambios: «Bien hecho.» pasa a «Ya está dentro, que es lo que importa.», y hay variantes para cuando habla alguien de tu casa. Dos avisos de certeza: (1) en P1351, «las casas siembran de más a propósito» es una **[RECONSTRUCCIÓN]** por analogía, no un dato castreño; (2) `perdidas_almacen_anio` = 12 % sigue **[SIN VERIFICAR]**: no he comprobado ninguna cifra de pérdidas de grano en silo o en vasija para el noroeste, y no la doy ni por buena ni por mala.
+
+**Qué hace un castro con lo que le sobra** (base para el códice y para las decisiones de P1351):
+
+| Qué | Certeza | Base |
+|---|---|---|
+| Sembrar de más como seguro: en un año normal sobra, porque se siembra para el año malo («excedente normal») | [RECONSTRUCCIÓN] | Halstead, «The economy has a normal surplus», en Halstead y O'Shea (eds.), *Bad Year Economics*, Cambridge U. P., 1989 (modelo general de agricultura de subsistencia; no lo he leído entero: tomo la idea, no cifras) |
+| Guardarlo: grano en vasijas y en estructuras que se interpretan como almacenes dentro del castro | [DEBATIDO]: qué construcciones eran graneros se discute; ninguna es un hórreo como los de hoy | Excavaciones de castros (biblia, `docs/historia/`); el hórreo moderno es anacrónico |
+| Convertirlo en ganado («la despensa con patas»): más cabezas pasan el invierno | [RECONSTRUCCIÓN] por analogía etnográfica y con otras sociedades agropecuarias | Halstead 1989 (misma obra); el ganado como riqueza, en Estrabón III 3,7 solo de forma indirecta |
+| Gastarlo en comidas en común y banquetes, que dan prestigio y atan alianzas | [DEBATIDO]: hay acuerdo en que el banquete pesaba; cuánto jerarquizaba se discute | Estrabón III 3,7 (comen sentados en bancos por edad y rango, beben en ronda; mirada romana); González-Ruibal, «Galaicos», *Brigantium* 18–19, 2006–07 (calderos, asadores y banquete como práctica comunal) |
+| Cambiarlo: trueque, o pagos con trozos de plata cortada | [CONSENSO] para el trueque como norma; moneda propia, no hay | Estrabón III 3,7 («en lugar de moneda, trueque o láminas de plata cortadas») |
+| Darlo o prestarlo a parientes y aliados en apuros | [RECONSTRUCCIÓN] | Ya en el juego (E2c); misma lógica de seguro mutuo de Halstead |
+
+**Decisiones que eso abre al jugador** (Roi decide cuáles son mecánica): criar más (ya en P1302); un banquete de castro o de alianza (gasta comida, da prestigio y confianza con quien venga); trocar con vecinos (E3b); prestar o regalar a una casa o castro en apuros; o guardar más (con la pérdida del almacén como precio). **Ninguna** con moneda.
+
+**Lagunas:** cifras de pérdidas de almacenaje en el noroeste; qué estructuras de castro eran graneros (pido a Breogán que no se dibujen hórreos de patas en Unreal sin pasar por mí).
