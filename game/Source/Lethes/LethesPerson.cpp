@@ -98,11 +98,11 @@ void ALethesPerson::GoTo(const FVector& InDestination, FName Area, double Arrive
 	CurrentArea = Area;
 	if (!bHasDestination || bJump)
 	{
+		Jumps += bHasDestination ? 1 : 0; // the first placement is not a jump
 		bHasDestination = true;
 		Route.Reset();
 		RouteIndex = 0;
 		PlaceOnGround(Destination);
-		++Jumps;
 		return;
 	}
 	PlanRoute(GetActorLocation(), Destination, FromArea, Area, Places);
