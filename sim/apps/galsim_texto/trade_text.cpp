@@ -118,23 +118,23 @@ std::string TextGame::trade_event_line(const Event& e) const {
 // (day, line) of the report for the events 100 and 101 of days [from, to]:
 // three or more trades of heads for grain the same day in one line («Tres
 // casas cambian ganado por grano.»). No line cuts the time.
-std::vector<std::pair<std::int64_t, std::string>> TextGame::trade_report_lines(std::int64_t from, std::int64_t to) const {
-    std::vector<std::pair<std::int64_t, std::string>> out;
+std::vector<TextGame::TradeNews> TextGame::trade_report_lines(std::int64_t from, std::int64_t to) const {
+    std::vector<TradeNews> out;
     if (from > to) return out;
     std::int64_t day = -1;
-    std::vector<std::string> trades;
-    std::vector<std::string> refusals;
+    std::vector<TradeNews> trades;
+    std::vector<TradeNews> refusals;
     bool all_heads_for_grain = true;
     const auto flush = [&]() {
         const auto n = static_cast<std::int32_t>(trades.size());
         if (n >= 3 && all_heads_for_grain) {
             std::string words = n <= 10 ? std::string(kNumber[n]) : std::to_string(n);
             words[0] = static_cast<char>(words[0] - 'a' + 'A');
-            out.emplace_back(day, words + " casas cambian ganado por grano.");
+            out.push_back(TradeNews{day, words + " casas cambian ganado por grano.", kNobody, 3});
         } else {
-            for (std::string& l : trades) out.emplace_back(day, std::move(l));
+            for (TradeNews& l : trades) out.push_back(std::move(l));
         }
-        for (std::string& l : refusals) out.emplace_back(day, std::move(l));
+        for (TradeNews& l : refusals) out.push_back(std::move(l));
         trades.clear();
         refusals.clear();
         all_heads_for_grain = true;
@@ -148,12 +148,12 @@ std::vector<std::pair<std::int64_t, std::string>> TextGame::trade_report_lines(s
             day = e.day;
         }
         if (e.kind == event_kind::kTrade) {
-            trades.push_back(std::move(line));
+            trades.push_back(TradeNews{e.day, std::move(line), static_cast<PersonId>(e.subject), 3});
             all_heads_for_grain = all_heads_for_grain && trade_good::is_head(trade_value::gave_good(e.value)) &&
                                   trade_good::is_food(trade_value::got_good(e.value)) &&
                                   trade_value::lack_of(e.value) != trade_lack::kSeed;
         } else {
-            refusals.push_back(std::move(line));
+            refusals.push_back(TradeNews{e.day, std::move(line), static_cast<PersonId>(e.object), 2});
         }
     }
     if (day >= 0) flush();
@@ -318,8 +318,8 @@ void TextGame::show_trade(std::ostream& out) const {
     out << "LO QUE SE MUEVE (los últimos 28 días)\n";
     const std::int64_t today = world_.days_elapsed();
     std::int32_t shown = 0;
-    for (const auto& [d, line] : trade_report_lines(std::max<std::int64_t>(0, today - 27), today)) {
-        std::string l = line;
+    for (const TradeNews& n : trade_report_lines(std::max<std::int64_t>(0, today - 27), today)) {
+        std::string l = n.text;
         if (!l.empty() && l[0] >= 'a' && l[0] <= 'z') l[0] = static_cast<char>(l[0] - 'a' + 'A');
         out << " · " << l << "\n";
         ++shown;

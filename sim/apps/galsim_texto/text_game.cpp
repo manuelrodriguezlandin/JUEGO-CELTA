@@ -419,6 +419,7 @@ std::vector<std::byte> TextGame::save() const {
     out.u32(led_);
     out.u8(static_cast<std::uint8_t>(slot_));
     out.u8(visit_leaving_ ? 1 : 0);  // version 3 (P1166)
+    out.i64(old_castro_day_);        // version 4 (P1316)
     out.u32(static_cast<std::uint32_t>(decisions_.size()));
     for (const OrderRequest& r : decisions_) {
         out.i64(r.day);
@@ -476,11 +477,13 @@ std::unique_ptr<TextGame> TextGame::load(const GameOptions& options, std::span<c
     PersonId led = kNobody;
     std::uint8_t slot = 0;
     std::uint8_t leaving = 0;
+    std::int64_t old_castro_day = -1;
     std::vector<OrderRequest> decisions;
     if (version >= 2) {
         led = in.u32();
         slot = in.u8();
         if (version >= 3) leaving = in.u8();
+        if (version >= 4) old_castro_day = in.i64();
         const std::uint32_t count = in.u32();
         if (!in.ok() || count > 64) {
             error = kDamaged;
@@ -589,6 +592,12 @@ std::unique_ptr<TextGame> TextGame::load(const GameOptions& options, std::span<c
         scripted.sent = o.submitted_day - start_day;
         game->recorded_.push_back(scripted);
     }
+    // P1316 (version 4): the day «el castro viejo» was first named in a chat (-1: not yet).
+    if (old_castro_day < -1 || old_castro_day > game->world_.days_elapsed() + 1) {
+        error = kDamaged;
+        return nullptr;
+    }
+    game->old_castro_day_ = old_castro_day;
     // The person mode (version 2): who is led, the slot and the decisions of the day.
     if (led != kNobody) {
         const std::span<const Person> all = game->world_.people().all();
@@ -925,6 +934,13 @@ void TextGame::report(std::ostream& final_out) {
         keep_line.resize(lines.size(), 0);
         if (!lines.empty()) keep_line.back() = 1;
     };
+    // P1297, P1298: the block of each line, the kind that joins 3 or more in blocks 3 and 4, and who
+    // it is about (a person or a house, for the camera; c_game.h, galsim_line).
+    std::vector<NewsInfo> info;
+    const auto tag_from = [&](std::size_t from, const NewsInfo& li) {
+        info.resize(lines.size());
+        for (std::size_t i = from; i < lines.size(); ++i) info[i] = li;
+    };
     std::vector<const Event*> firewood;  // gathered after the loop (P510)
     // P986: the paths that change to the same state the same day, one line: (day, state) -> sites.
     std::map<std::pair<std::int64_t, std::uint8_t>, std::vector<std::uint8_t>> mountain_paths;
@@ -958,6 +974,7 @@ void TextGame::report(std::ostream& final_out) {
     for (const Event& e : world_.events().between(reported_until_ + 1, today)) {
         if (!deferred.empty() && (e.kind != event_kind::kWound || e.day != deferred_day)) flush_deferred();
         tag_lines(e.day);
+        const std::size_t lines_before = lines.size();
         const std::string when = format_date_es(date_from_days(world_.config().start_year, e.day)) + ": ";
         switch (e.kind) {
             case event_kind::kBirth: {
@@ -1071,10 +1088,14 @@ void TextGame::report(std::ostream& final_out) {
                 if (e.object == food_code::kFirstPasturesFeast) {
                     const std::string line =
                         when + "se saca el ganado a los pastos bajos; por la noche, comida juntos en el castro.";
-                    if (std::find(lines.begin(), lines.end(), line) == lines.end()) lines.push_back(line);
+                    if (std::find(lines.begin(), lines.end(), line) == lines.end()) {
+                        lines.push_back(line);
+                        tag_from(lines.size() - 1, NewsInfo{3});
+                    }
                     if (e.value == 0) {
                         lines.push_back(when + "la casa de " + plain_name(e.subject) +
                                         " la celebra con lo de cada día: no está para gastar.");
+                        tag_from(lines.size() - 1, house_news(static_cast<PersonId>(e.subject), 3, news_group::kPlainFeast));
                     }
                     break;
                 }
@@ -1210,7 +1231,12 @@ void TextGame::report(std::ostream& final_out) {
                 if (const std::string line = war_event_line(e); !line.empty() &&
                                                                 std::find(lines.begin(), lines.end(), when + line) == lines.end()) {
                     lines.push_back(when + line);
-                    keep_last();
+                    // P1297: a theft between others (subject 0, heard) is news of what changes, not of the castro.
+                    if (e.kind == event_kind::kCattleTheft && e.subject == 0) {
+                        tag_from(lines.size() - 1, NewsInfo{3, news_group::kTheftAway});
+                    } else {
+                        keep_last();
+                    }
                 }
                 break;
             case event_kind::kFirewood:
@@ -1364,6 +1390,7 @@ void TextGame::report(std::ostream& final_out) {
             default:
                 break;
         }
+        tag_from(std::max(lines_before, info.size()), news_info(e));  // what the case did not tag itself
     }
     flush_deferred();
     for (const auto& [key, indices] : mountain_scrub) {
@@ -1371,30 +1398,36 @@ void TextGame::report(std::ostream& final_out) {
         if (line.empty()) continue;
         tag_lines(key.first);
         lines.push_back(format_date_es(date_from_days(world_.config().start_year, key.first)) + ": " + line);
+        tag_from(lines.size() - 1, NewsInfo{4});
     }
     for (const auto& [key, sites] : mountain_paths) {
         const std::string line = mountain_paths_line(key.second, sites);
         if (line.empty()) continue;
         tag_lines(key.first);
         lines.push_back(format_date_es(date_from_days(world_.config().start_year, key.first)) + ": " + line);
+        tag_from(lines.size() - 1, NewsInfo{4});
     }
     for (const auto& [day, line] : firewood_lines(firewood)) {
         tag_lines(day);
         lines.push_back(format_date_es(date_from_days(world_.config().start_year, day)) + ": " + line);
+        tag_from(lines.size() - 1, NewsInfo{4});
     }
     // P1278: the small loans between the same two houses, one line at the end of the month.
     for (const auto& [day, line] : debt_month_lines(reported_until_ + 1, today)) {
         tag_lines(day);
         lines.push_back(format_date_es(date_from_days(world_.config().start_year, day)) + ": " + line);
+        tag_from(lines.size() - 1, NewsInfo{3});
     }
     // E3b (§17.6): the trades and the hungry house nobody helped; never cuts the time.
-    for (const auto& [day, line] : trade_report_lines(reported_until_ + 1, today)) {
-        tag_lines(day);
-        lines.push_back(format_date_es(date_from_days(world_.config().start_year, day)) + ": " + line);
+    for (const TradeNews& n : trade_report_lines(reported_until_ + 1, today)) {
+        tag_lines(n.day);
+        lines.push_back(format_date_es(date_from_days(world_.config().start_year, n.day)) + ": " + n.text);
+        tag_from(lines.size() - 1, n.house != kNobody ? house_news(n.house, n.block, news_group::kNone) : NewsInfo{n.block});
     }
-    for (const auto& [day, line] : larder_lines(std::max(reported_until_, larder_quiet_until_) + 1, today)) {
-        tag_lines(day);
-        lines.push_back(format_date_es(date_from_days(world_.config().start_year, day)) + ": " + line);
+    for (const LarderNews& n : larder_news(std::max(reported_until_, larder_quiet_until_) + 1, today)) {
+        tag_lines(n.day);
+        lines.push_back(format_date_es(date_from_days(world_.config().start_year, n.day)) + ": " + n.text);
+        tag_from(lines.size() - 1, house_news(n.house, 2, news_group::kNone));  // P1297: a house that goes to red
     }
     // P694, P704: the houses that went short while the castro rebuilds: «La
     // casa de Cloutius pasa hambre y sacrifica como siempre».
@@ -1410,6 +1443,7 @@ void TextGame::report(std::ostream& final_out) {
         if (herd_value::short_of(key.second) != 0) {
             lines.push_back(when + subject + (many ? " pasan hambre y sacrifican" : " pasa hambre y sacrifica") +
                             " como siempre.");
+            tag_from(lines.size() - 1, house_news(houses.front(), 2, 0));
         }
     }
     for (const auto& [day, values] : herd_days) {
@@ -1417,6 +1451,7 @@ void TextGame::report(std::ostream& final_out) {
         if (line.empty()) continue;
         tag_lines(day);
         lines.push_back(format_date_es(date_from_days(world_.config().start_year, day)) + ": " + line);
+        tag_from(lines.size() - 1, NewsInfo{3});  // P1302: the slaughter, in what changes
     }
     for (const auto& [key, group] : colds) {
         tag_lines(key.first);
@@ -1445,6 +1480,9 @@ void TextGame::report(std::ostream& final_out) {
             }
             if (fever(e)) line += "; tiene calentura y hoy no sale";
             lines.push_back(when + line + ".");
+            NewsInfo li{4, news_group::kCold, static_cast<PersonId>(e->subject)};
+            li.fevers = fever(e) ? 1U : 0U;
+            tag_from(lines.size() - 1, li);
         } else {
             std::string names;
             for (std::size_t i = 0; i < group.size(); ++i) {
@@ -1453,6 +1491,12 @@ void TextGame::report(std::ostream& final_out) {
                          (fever(e) ? ", con calentura" : "") + ")";
             }
             lines.push_back(when + "en la casa de " + plain_name(key.second) + " cogen un catarro " + names + ".");
+            NewsInfo li{4, news_group::kCold, static_cast<PersonId>(group.front()->subject)};
+            for (const Event* e : group) {
+                li.people.push_back(static_cast<PersonId>(e->subject));
+                li.fevers += fever(e) ? 1U : 0U;
+            }
+            tag_from(lines.size() - 1, li);
         }
     }
     // The trust a stance without a motive costs (§16.5, AT2): when it goes up.
@@ -1466,6 +1510,7 @@ void TextGame::report(std::ostream& final_out) {
         lines.push_back(std::to_string(count) + " personas dejan " + settlement_name(route.first) + " para fundar " +
                         settlement_name(route.second) + ".");
     }
+    tag_from(info.size(), NewsInfo{3});  // the founders
     // Assemblies held since the last report, also those without proposals.
     if (assembly_ != nullptr) {
         for (std::int64_t day = assembly_->next_assembly_day(world_, reported_until_); day > reported_until_ && day <= today;
@@ -1483,43 +1528,39 @@ void TextGame::report(std::ostream& final_out) {
     }
     mark(ReportPart::kAssembly);
     tag_lines(today);
-    {
-        std::vector<std::size_t> order(lines.size());
-        for (std::size_t i = 0; i < order.size(); ++i) order[i] = i;
-        std::stable_sort(order.begin(), order.end(), [&](std::size_t a, std::size_t b) { return line_day[a] < line_day[b]; });
-        std::vector<std::string> sorted;
-        sorted.reserve(lines.size());
-        keep_line.resize(lines.size(), 0);
-        std::vector<char> keep_sorted;
-        keep_sorted.reserve(lines.size());
-        std::vector<std::int64_t> day_sorted;
-        day_sorted.reserve(lines.size());
-        for (const std::size_t i : order) {
-            sorted.push_back(std::move(lines[i]));
-            keep_sorted.push_back(keep_line[i]);
-            day_sorted.push_back(line_day[i]);
-        }
-        lines = std::move(sorted);
-        keep_line = std::move(keep_sorted);
-        line_day = std::move(day_sorted);
+    keep_line.resize(lines.size(), 0);
+    info.resize(lines.size());
+    std::vector<NewsLine> news;
+    news.reserve(lines.size());
+    for (std::size_t i = 0; i < lines.size(); ++i) {
+        // P1297: what is never cut (the war, the deaths of the castro) is the grave block.
+        const std::uint8_t block = keep_line[i] != 0 ? std::uint8_t{1} : info[i].block;
+        news.push_back(NewsLine{line_day[i], std::move(lines[i]), true, block == 1, block, info[i].who, info[i].house, 1, {}});
     }
+    join_news(news, info);  // P1298
+    // P1297: by block, and inside each by day (the order the events came in).
+    std::stable_sort(news.begin(), news.end(),
+                     [](const NewsLine& a, const NewsLine& b) { return a.block != b.block ? a.block < b.block : a.day < b.day; });
     reported_until_ = today;
-    if (lines.empty()) {
+    if (news.empty()) {
         out << "Sin novedades.\n";
     } else {
         out << "Novedades:\n";
-        constexpr std::size_t kMaxLines = 40;
+        // P1298: «… y N más» cuts only the usual (block 4), when the lines that are not grave reach this many.
+        constexpr std::size_t kMaxLines = 15;
         std::size_t hidden = 0;
-        for (std::size_t i = 0; i < lines.size(); ++i) {
-            const bool shown = i < kMaxLines || keep_line[i] != 0;
-            if (shown) {
-                out << "  - " << lines[i] << "\n";
+        std::size_t not_grave = 0;
+        for (NewsLine& n : news) {
+            n.shown = n.block != 4 || not_grave < kMaxLines;
+            not_grave += n.block != 1 && n.shown ? 1 : 0;
+            if (n.shown) {
+                out << "  - " << n.text << "\n";
             } else {
                 ++hidden;
             }
-            parts.news.push_back(NewsLine{line_day[i], lines[i], shown, keep_line[i] != 0});
         }
         if (hidden > 0) out << "  … y " << hidden << " más («novedades» las da todas).\n";  // QA 0082 (7)
+        parts.news = std::move(news);
     }
     mark(ReportPart::kNews);
     // The eve of an assembly: the houses, the norms and the menu (§2.2, P96).
@@ -2166,15 +2207,17 @@ std::vector<PersonId> TextGame::find_people(std::string_view who) const {
 
 namespace {
 
-// The level in words (P125).
-std::string level_words(std::int32_t level, Sex sex) {
+// The level in words (P125; P1312 with Iria's scale, calidad-0082.md §13.4: no «oficio» nor
+// «maestro», for any skill; Palabra «sabe hablar» at 7).
+std::string level_words(std::int32_t level, Sex sex, std::string_view skill = {}) {
     const bool woman = sex == Sex::Female;
     if (level <= 0) return "no sabe";
-    if (level <= 2) return "aprendiz";
+    if (level <= 2) return "empieza";
     if (level <= 4) return "se defiende";
-    if (level <= 6) return "buena mano";
-    if (level <= 8) return woman ? "experta" : "experto";
-    return woman ? "maestra" : "maestro";
+    if (level <= 6) return "se va soltando";
+    if (level == 7) return skill == "palabra" ? "sabe hablar" : "sabe hacerlo";
+    if (level == 8) return woman ? "de las mejores del castro" : "de los mejores del castro";
+    return woman ? "como pocas se han visto" : "como pocos se han visto";
 }
 
 constexpr const char* kAptitudeWords[skill_code::kAptitudes] = {"el trabajo fino", "el trabajo de fuerza y oficio",
@@ -2203,7 +2246,7 @@ void TextGame::show_skills(std::string_view who, std::ostream& out) const {
         if (world_.people().all()[id - 1].home == castro_) residents.push_back(id);
     }
     out << "LOS OFICIOS DE " << settlement_name(castro_)
-        << "  (1-2 aprendiz · 3-4 se defiende · 5-6 buena mano · 7-8 experto · 9-10 maestro)\n";
+        << "  (1-2 empieza · 3-4 se defiende · 5-6 se va soltando · 7 sabe hacerlo · 8 de los mejores · 9-10 como pocos)\n";
     for (std::size_t k = 0; k < data.skills.size(); ++k) {
         std::vector<PersonId> best = residents;
         std::stable_sort(best.begin(), best.end(), [&](PersonId a, PersonId b) {
@@ -2296,7 +2339,7 @@ void TextGame::show_skill_sheet(PersonId id, std::ostream& out) const {
             how = "afianzado";
         }
         out << "  " << padded(data.skills[k].name, 19) << (level < 10 ? " " : "") << level << " · "
-            << padded(level_words(level, p.sex), 15) << how;
+            << padded(level_words(level, p.sex, data.skills[k].id), 26) << how;
         if (options_.details) {
             out << "  [" << skills_->hours(id, k).to_string(0) << " de " << skills_->hours_to_next(id, k).to_string(0)
                 << " h]";
@@ -3247,7 +3290,10 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
             out << "El último parte no trajo novedades.\n";
         } else {
             out << "Novedades del último parte (" << last_report_.news.size() << "):\n";
-            for (const NewsLine& n : last_report_.news) out << "  - " << n.text << "\n";
+            for (const NewsLine& n : last_report_.news) {
+                out << "  - " << n.text << "\n";
+                for (const std::string& part : n.parts) out << "      - " << part << "\n";  // P1298: what a line joins
+            }
         }
         return true;
     }

@@ -34,9 +34,12 @@ text::GameOptions lead_options(std::uint64_t seed, bool life) {
     return o;
 }
 
+// These scenes were written when «seguir» at night said only «Ya es de noche…»; since P1300 it
+// sleeps, so a «seguir» given at night is skipped (it did nothing then).
 std::string run(text::TextGame& game, const std::vector<std::string_view>& commands) {
     std::ostringstream out;
     for (const std::string_view line : commands) {
+        if (line == "seguir" && game.life_mode() && game.led() != kNobody && game.living_slot() >= agenda_code::kSlots) continue;
         if (!game.execute(line, out)) break;
     }
     return out.str();
@@ -330,3 +333,24 @@ TEST_CASE("JU1 (P1189): «juntar» with no more than «ya» warns and applies; w
     }
 }
 
+
+// Calidad 0082 (6): «hablaste con ellos» when she leads the party, they reach the thieves and she
+// said «encuentro hablar». Seed 18, the first card: at each theft she leads («dias» stops there),
+// «perseguir ya» and «encuentro hablar»; the party that reaches the thieves talks with them (the
+// first theft she leads; found by playing 40 seeds, calidad 0082c).
+TEST_CASE("Calidad 0082: in Una vida the party you lead reaches the thieves and you talk with them") {
+    std::string error;
+    const std::unique_ptr<text::TextGame> game = text::TextGame::create(lead_options(18, true), error);
+    REQUIRE_MESSAGE(game != nullptr, error);
+    (void)run(*game, {"elegir 1"});
+    bool talked = false;
+    std::size_t stops = 0;
+    for (int i = 0; i < 40 && !talked && game->led() != kNobody; ++i) {
+        if (run(*game, {"dias 30"}).find("perseguir · encuentro") == std::string::npos) continue;
+        ++stops;
+        const std::string said = run(*game, {"perseguir ya", "encuentro hablar", "seguir", "seguir", "seguir", "dormir", "seguir", "seguir", "seguir", "dormir"});
+        talked = said.find("Los alcanzasteis; hablaste con ellos") != std::string::npos;
+    }
+    MESSAGE("thefts she led: " << stops);
+    CHECK(talked);
+}

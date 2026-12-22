@@ -174,6 +174,9 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
     std::map<std::pair<int, PersonId>, AtHome> at_home;
     std::array<std::int64_t, 4> visits{};           // P1048: visits kept, in vain, broken, void
     std::array<std::int64_t, 2> visits_topic{};     // P1048: of topic 2 (the person) and 3 (the house)
+    // RC1 (P1289, P1290): answered lines of topic 1 with an answer of another group or a line without answer;
+    // «¿Y la vuestra cómo viene?» after a weather template (Uxía's measure); answered of topic 1; heard without answer.
+    std::int64_t rc1 = 0, rc1_yours = 0, rc1_answered = 0, rc1_silent = 0;
     std::int64_t ct25a = 0, ct28a = 0, ct28b = 0, ct29_kept = 0, ct29_thanked = 0, ct29b = 0, ct30a = 0, ct30b = 0;
     std::int64_t ct31a = 0, ct31b = 0, works_kept = 0, works_vain = 0, works_broken = 0, ct26 = 0, food_asks = 0, food_answers = 0;
     std::int64_t evening_promises = 0;
@@ -370,7 +373,7 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
                     something_b = something_b || a.motive != approach_code::kHowAreYou;
                 }
                 for (const LifeSystem::TalkLine& l : life.talks()) {
-                    if (l.topic == talk_topic::kNone) continue;
+                    if (l.topic == talk_topic::kNone || talk.no_answer(l.tmpl, l.text)) continue;  // P1290: nothing to decide
                     only_food = false;
                     something = true;
                     something_before = something_before || !l.evening;
@@ -422,10 +425,20 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
             for (const LifeSystem::TalkLine& l : life.talks()) {
                 ++talks;
                 if (l.topic == talk_topic::kNone) continue;
+                if (l.topic == talk_topic::kHarvest) {
+                    const bool silent = talk.no_answer(l.tmpl, l.text);
+                    const std::string& key = talk.templates[l.tmpl].key;
+                    const bool harvest_group = key == "1b" || key == "1d" || key == "1e" || key == "1f";
+                    const bool yours = talk.answers_of(l.topic, l.tmpl, false)[0].id == "y_la_vuestra";
+                    rc1_silent += silent ? 1 : 0;
+                    if (l.answer != 0) {
+                        ++rc1_answered;
+                        rc1 += silent || (yours && !harvest_group) || (!yours && harvest_group) ? 1 : 0;
+                        rc1_yours += l.answer == 1 && yours && (key == "1a" || key == "1c" || key == "1g" || key == "1h") ? 1 : 0;
+                    }
+                }
                 // CT16, CT17a: the promise this line's answer made (P950, P951).
-                const std::uint8_t ans = l.answer != 0 ? l.answer
-                                                       : static_cast<std::uint8_t>((l.fact.with_you ? talk.topics[l.topic].with_you_default
-                                                                                                    : talk.topics[l.topic].default_answer) + 1);
+                const std::uint8_t ans = l.answer != 0 ? l.answer : static_cast<std::uint8_t>(talk.default_of(l.topic, l.tmpl, l.fact.with_you) + 1);
                 if (const std::optional<LifeSystem::Promise> pr = life.promise_for(w, l, ans); pr) {
                     const bool made = std::any_of(life.promises().begin(), life.promises().end(), [&](const LifeSystem::Promise& q) {
                         return q.key == pr->key && q.day == pr->day && q.slot == pr->slot;
@@ -1246,8 +1259,13 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
         std::printf("%s CB1-CB5, CB2c y CT9b (--m2b-largo: %d semillas x %d años)\n", m2b_ok ? "CUMPLE" : "NO CUMPLE", seeds, years);
         return check && !m2b_ok ? 1 : 0;
     }
-    const bool all = ch1_ok && ch2_ok && ch3_ok && ch4_ok && ct7_ok && ct8_ok && ct9 == 0 && ct14 == 0 && ct15_ok && rhythm_ok && m2b_ok;
-    std::printf("%s CH1-CH4, CH12, CT7-CT9, CT9b, CT14-CT31, CB1-CB5, CB2c (CT12, CT13, CB6, CB7 y CH12b se enseñan sin juzgar)%s\n",
+    const bool rc1_ok = rc1 == 0 && rc1_yours == 0;
+    std::printf("RC1 respuestas del tema 1 de otro grupo o a una línea sin respuesta %lld (0); «¿Y la vuestra cómo viene?» tras el tiempo %lld (0); "
+                "de %lld respondidas del tema 1; %lld líneas sin respuesta oídas (P1289, P1290) %s\n",
+                static_cast<long long>(rc1), static_cast<long long>(rc1_yours), static_cast<long long>(rc1_answered),
+                static_cast<long long>(rc1_silent), rc1_ok ? "CUMPLE" : "NO CUMPLE");
+    const bool all = ch1_ok && ch2_ok && ch3_ok && ch4_ok && ct7_ok && ct8_ok && ct9 == 0 && ct14 == 0 && ct15_ok && rhythm_ok && m2b_ok && rc1_ok;
+    std::printf("%s CH1-CH4, CH12, CT7-CT9, CT9b, CT14-CT31, CB1-CB5, CB2c, RC1 (CT12, CT13, CB6, CB7 y CH12b se enseñan sin juzgar)%s\n",
                 all ? "CUMPLE" : "NO CUMPLE", rhythm ? "" : " [sin P948 ni P949]");
     return check && !all ? 1 : 0;
 }

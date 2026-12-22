@@ -696,8 +696,11 @@ void TextGame::write_slot(std::ostream& out, ViewText& view) {
                     ? "Con este temporal, el abrigo no para el agua: aquí también te mojas.\n"
                     : "Aquí te mojas.\n");
     }
+    // P1300: only the first day of a streak (yesterday she was not soaked that long: the world's
+    // needs are yesterday's); the catarro it leaves is told at night.
+    const NeedsSystem::PersonNeeds* yesterday = needs_ != nullptr ? needs_->person(led_) : nullptr;
     if ((copy_exposure_.rained_on[slot_] || copy_exposure_.wet_start[slot_]) && copy_exposure_.excess_min > 0 &&
-        slot_ < agenda_code::kEvening) {
+        slot_ < agenda_code::kEvening && (yesterday == nullptr || yesterday->wet_excess_min == 0)) {
         out << "Hoy pasas " << (female ? "empapada" : "empapado") << " más de "
             << needs_->data().params.wet_tolerance_min / 60 << " horas: si sigues así, puedes caer "
             << (female ? "enferma" : "enfermo")
@@ -779,12 +782,17 @@ void TextGame::write_night(std::ostream& out, ViewText& view) {
             << ". Acabas el día " << rest_words(n->evening_level, female) << ".\n";
         const std::uint8_t ate = copy_systems_.food != nullptr ? copy_systems_.food->ate_pct(led_) : 100;
         const std::int32_t ration = house_ration_pct(copy_systems_.food, copy_systems_.agenda, copy, led_);
-        out << (ate >= 100 ? "Has comido bien."
-                : ate > 0 && ration < 100 && ate >= ration
-                    ? "Has comido a ración: en tu casa se come menos para que la comida llegue a la cosecha."
-                : ate > 0 ? "Has comido poco."
-                          : "No has comido.")
-            << "\n";
+        // P1300: «Has comido bien» only if yesterday was not so (the world's needs are yesterday's).
+        const NeedsSystem::PersonNeeds* yesterday = needs_ != nullptr ? needs_->person(led_) : nullptr;
+        const bool well_yesterday = yesterday != nullptr && yesterday->ate_pct >= 100;
+        if (ate < 100 || !well_yesterday) {
+            out << (ate >= 100 ? "Has comido bien."
+                    : ate > 0 && ration < 100 && ate >= ration
+                        ? "Has comido a ración: en tu casa se come menos para que la comida llegue a la cosecha."
+                    : ate > 0 ? "Has comido poco."
+                              : "No has comido.")
+                << "\n";
+        }
     }
     mark(ViewPart::kScene);
     // What happened today in the castro and to her (no slot): hers first and
@@ -1236,7 +1244,8 @@ bool TextGame::execute_person(std::string_view command_view, std::span<const std
         return true;
     }
     if (command == "seguir" && vida()) {
-        if (!in_slot()) return true;
+        // P1300: at night, «seguir» is «dormir» (the most used order does not stay in nothing).
+        if (slot_ >= agenda_code::kSlots) return execute_person("dormir", rest, out);
         run(Run::kFollow, kNobody, out);
         return true;
     }
@@ -2096,14 +2105,20 @@ void TextGame::run(Run how, PersonId whom, std::ostream& out) {
             shown_expected_.push_back(expected->activity);
         }
         static constexpr const char* kRainWords[] = {"", ", con orballo", ", con lluvia", ", con lluvia fuerte"};
+        // P1300: «Velada: …, sin novedad.» does not come (the night says what she did).
+        if (slot_ == agenda_code::kEvening && passing.empty() && leaves.empty() && mine != nullptr &&
+            mine->activity != chase_activity()) {
+            continue;
+        }
         out << "  " << kSlotTitle[slot_] << ": "
             << (mine != nullptr ? lower_first(slot_activity_name(led_, slot_, mine->activity)) + " " +
                                       slot_place_words(led_, slot_, *mine)
                                 : std::string("nada"))
             << leaves << kRainWords[w.rain[slot_]]
             << (!passing.empty() ? with_stop(passing) + "\n"
-                : mine != nullptr && mine->activity == chase_activity() ? std::string(".\n")  // E17: what happens is told at night
-                                                                        : std::string(", sin novedad.\n"));
+                : (mine != nullptr && mine->activity == chase_activity()) || slot_ == agenda_code::kEvening
+                    ? std::string(".\n")  // E17: what happens is told at night; P1300: the evening, without «sin novedad»
+                    : std::string(", sin novedad.\n"));
     }
 }
 
@@ -2346,6 +2361,19 @@ std::string TextGame::expecting_how_line(const LifeSystem::Approach& a) const {
     return std::string("«") + said[pick_of(a.who, static_cast<std::uint64_t>(day), said.size())] + "»";
 }
 
+// parto_propio 1-2 and Iria's veto (22-12, calidad-0082.md §14): who stays with her when the pains
+// come. Of her house, «{quien} se queda contigo» (and the women of the house if there are more);
+// from another house (her kinswoman or a neighbour, the agenda's rule), «Avisan a {quien}, que viene y
+// se queda contigo.». Nobody at all only if no grown woman is left in the castro.
+std::string TextGame::pains_line(PersonId quien, bool others) const {
+    if (quien == kNobody) return "Te vienen los dolores.";
+    const PersonId mine = copy_systems_.agenda != nullptr ? copy_systems_.agenda->household_of(led_) : kNobody;
+    const bool her_house = mine != kNobody && copy_systems_.agenda->household_of(quien) == mine;
+    if (!her_house) return "Te vienen los dolores. Avisan a " + attendant_words(quien) + ", que viene y se queda contigo.";
+    return "Te vienen los dolores. " + upper_first(attendant_words(quien)) +
+           (others ? " y las mujeres de la casa se quedan contigo." : " se queda contigo.");
+}
+
 std::vector<std::string> TextGame::birth_lines() const {
     std::vector<std::string> lines;
     if (!vida() || copy_ == nullptr || led_ == kNobody || slot_ != agenda_code::kAfternoon) return lines;
@@ -2376,12 +2404,7 @@ std::vector<std::string> TextGame::birth_lines() const {
                 if (m == led_ || m == quien || agenda.household_of(m) != house || all[m - 1].sex != Sex::Female) continue;
                 others = others || People::age_years(all[m - 1], today) >= agenda.data().params.adult_age;
             }
-            if (quien == kNobody) {
-                lines.emplace_back("Te vienen los dolores.");  // [→ IRIA] nobody stays with her: the first sentence alone
-            } else {
-                lines.push_back("Te vienen los dolores. " + upper_first(attendant_words(quien)) +
-                                (others ? " y las mujeres de la casa se quedan contigo." : " se queda contigo."));
-            }
+            lines.push_back(pains_line(quien, others));
             lines.emplace_back("…");
             if (died_today(baby)) {
                 lines.push_back("Das a luz a " + criatura + ", pero no vive.");
@@ -2423,9 +2446,7 @@ std::vector<std::string> TextGame::own_birth_death_lines() const {
         childbirth = childbirth || (e.kind == event_kind::kDeath && e.subject == led_ && e.value == death_cause::kChildbirth);
     }
     if (!childbirth) return lines;
-    const PersonId quien = copy_systems_.agenda->birth_attendant(led_);
-    lines.push_back(quien == kNobody ? std::string("Te vienen los dolores.")
-                                     : "Te vienen los dolores. " + upper_first(attendant_words(quien)) + " se queda contigo.");
+    lines.push_back(pains_line(copy_systems_.agenda->birth_attendant(led_), false));
     lines.emplace_back("…");
     lines.emplace_back("El parto se complica. No sales de él.");
     return lines;

@@ -423,40 +423,62 @@ TextGame::CastroFood TextGame::castro_food(const LarderCastro& c) const {
 
 std::vector<std::pair<std::int64_t, std::string>> TextGame::larder_lines(std::int64_t from, std::int64_t to) const {
     std::vector<std::pair<std::int64_t, std::string>> out;
+    for (LarderNews& n : larder_news(from, to)) out.emplace_back(n.day, std::move(n.text));
+    return out;
+}
+
+std::vector<TextGame::LarderNews> TextGame::larder_news(std::int64_t from, std::int64_t to) const {
+    std::vector<LarderNews> out;
     if (larder_ == nullptr || !larder_->enabled_for(castro_)) return out;
     const PersonId mine = vida() && life_ != nullptr && life_->led() != kNobody && agenda_ != nullptr
                               ? agenda_->household_of(life_->led())
                               : kNobody;
-    for (const LarderWarning& w : larder_->warnings(castro_, from, to)) {
+    const std::vector<LarderWarning> warnings = larder_->warnings(castro_, from, to);
+    std::vector<char> done(warnings.size(), 0);
+    for (std::size_t i = 0; i < warnings.size(); ++i) {
+        const LarderWarning& w = warnings[i];
         const std::string harvest = harvest_words(w.day);  // P1295
         if (vida()) {
             // Only her own house, in her voice (Iria, §15.13 1d).
             if (w.kind == kWarnCastro || mine == kNobody || w.house != mine) continue;
-            if (w.kind == kWarnFood) out.emplace_back(w.day, "En casa no llegamos a " + harvest + " con lo que queda.");
+            if (w.kind == kWarnFood) out.push_back({w.day, "En casa no llegamos a " + harvest + " con lo que queda.", w.house});
             if (w.kind == kWarnSeed) {
-                out.emplace_back(w.day, "En casa no hay simiente bastante de " + crop_list(w.crops) + " para la siembra.");
+                out.push_back({w.day, "En casa no hay simiente bastante de " + crop_list(w.crops) + " para la siembra.", w.house});
             }
             if (w.kind == kWarnBoth) {
-                out.emplace_back(w.day, "En casa no llegamos a " + harvest + " con lo que queda, ni hay simiente bastante de " +
-                                            crop_list(w.crops) + ".");
+                out.push_back({w.day, "En casa no llegamos a " + harvest + " con lo que queda, ni hay simiente bastante de " +
+                                          crop_list(w.crops) + ".", w.house});
             }
             continue;
         }
         if (w.kind == kWarnCastro) {
-            out.emplace_back(w.day, "La comida del castro ya no llega a " + harvest + ": al ritmo de ahora, se acaba " +
-                                        part_of_month(world_, w.runs_out) + ".");
+            out.push_back({w.day, "La comida del castro ya no llega a " + harvest + ": al ritmo de ahora, se acaba " +
+                                      part_of_month(world_, w.runs_out) + ".", kNobody});
             continue;
         }
-        const std::string house = head_name(house_head(w.house));
-        // P1021: a house that trusts you little does not tell you; you hear it.
-        const std::string start = w.rumour ? "Se dice que a la casa de " : "A la casa de ";
-        if (w.kind == kWarnFood) out.emplace_back(w.day, start + house + " no le llega la comida hasta " + harvest + ".");
-        if (w.kind == kWarnSeed) {
-            out.emplace_back(w.day, start + house + " no le llega la simiente de " + crop_list(w.crops) + " para la siembra.");
+        if (done[i] != 0) continue;
+        // P1298: the houses with the same warning the same day, one line («A las casas de … no les llega …»).
+        std::vector<PersonId> houses{w.house};
+        for (std::size_t k = i + 1; k < warnings.size(); ++k) {
+            const LarderWarning& o = warnings[k];
+            if (done[k] == 0 && o.day == w.day && o.kind == w.kind && o.crops == w.crops && o.rumour == w.rumour && o.kind != kWarnCastro) {
+                houses.push_back(o.house);
+                done[k] = 1;
+            }
         }
+        std::string names;
+        for (std::size_t k = 0; k < houses.size(); ++k) {
+            names += (k == 0 ? "" : k + 1 == houses.size() ? " y " : ", ") + head_name(house_head(houses[k]));
+        }
+        const bool many = houses.size() > 1;
+        // P1021: a house that trusts you little does not tell you; you hear it.
+        const std::string start = std::string(w.rumour ? "Se dice que a " : "A ") + (many ? "las casas de " : "la casa de ") + names +
+                                  (many ? " no les llega " : " no le llega ");
+        if (w.kind == kWarnFood) out.push_back({w.day, start + "la comida hasta " + harvest + ".", w.house});
+        if (w.kind == kWarnSeed) out.push_back({w.day, start + "la simiente de " + crop_list(w.crops) + " para la siembra.", w.house});
         if (w.kind == kWarnBoth) {
-            out.emplace_back(w.day, start + house + " no le llega la comida hasta " + harvest + ", ni la simiente de " +
-                                        crop_list(w.crops) + " para la siembra.");
+            out.push_back({w.day, start + "la comida hasta " + harvest + ", ni la simiente de " + crop_list(w.crops) + " para la siembra.",
+                           w.house});
         }
     }
     return out;

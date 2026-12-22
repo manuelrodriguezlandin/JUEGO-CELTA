@@ -44,6 +44,42 @@ struct Conflict;
 
 namespace galsim::text {
 
+// P1298: the kinds of news lines that join when 3 or more come in a report (blocks 3 and 4).
+namespace news_group {
+inline constexpr std::uint8_t kNone = 0;
+inline constexpr std::uint8_t kBirth = 1;
+inline constexpr std::uint8_t kDeathAway = 2;
+inline constexpr std::uint8_t kUnion = 3;
+inline constexpr std::uint8_t kMove = 4;
+inline constexpr std::uint8_t kWorkOpened = 5;
+inline constexpr std::uint8_t kHousingOld = 6;
+inline constexpr std::uint8_t kHousingShelter = 7;
+inline constexpr std::uint8_t kHousingKin = 8;
+inline constexpr std::uint8_t kHousingOwn = 9;
+inline constexpr std::uint8_t kCold = 10;
+inline constexpr std::uint8_t kExhausted = 11;
+inline constexpr std::uint8_t kRation = 12;
+inline constexpr std::uint8_t kAcornFull = 13;
+inline constexpr std::uint8_t kFoodHelp = 14;
+inline constexpr std::uint8_t kSeedEaten = 15;
+inline constexpr std::uint8_t kPlainFeast = 16;
+inline constexpr std::uint8_t kTheftAway = 17;
+inline constexpr std::uint8_t kSownLess = 18;
+inline constexpr std::uint8_t kLoan = 19;
+}  // namespace news_group
+
+// P1297, P1298: what the report knows of a news line while it writes it.
+struct NewsInfo {
+    NewsInfo() = default;
+    explicit NewsInfo(std::uint8_t b, std::uint8_t g = 0, PersonId w = kNobody, bool h = false) : block(b), group(g), who(w), house(h) {}
+    std::uint8_t block = 3;  // 1 grave, 2 to decide, 3 what changes, 4 the usual
+    std::uint8_t group = news_group::kNone;
+    PersonId who = kNobody;  // a person, or a house (its household id) if `house`
+    bool house = false;
+    std::vector<PersonId> people;  // the colds of a house: each ill person (else just `who`)
+    std::uint32_t fevers = 0;      // the colds: with fever
+};
+
 struct GameOptions {
     std::uint64_t seed = 42;
     std::int32_t start_year = from_bce(300);
@@ -113,7 +149,7 @@ public:
     static constexpr std::uint32_t kSaveMagic = 0x54585447U;  // "GTXT"
     // 2: the led person, the slot being lived and the decisions of the day (B1, P390).
     // 3: whether she is at the cut before leaving for a visit (P1166).
-    static constexpr std::uint32_t kSaveVersion = 3;
+    static constexpr std::uint32_t kSaveVersion = 4;
     static constexpr std::uint32_t kOldestSaveVersion = 1;
 
     const World& world() const noexcept { return world_; }
@@ -176,6 +212,14 @@ public:
         std::string text;      // as after «  - », with its date
         bool shown = true;     // false: cut by «… y N más»
         bool kept = false;     // never cut (the war and the deaths of the castro, P1098)
+        // P1297: 1 the grave, 2 what asks you to decide, 3 what changes, 4 the usual (the order of the news).
+        std::uint8_t block = 3;
+        // Who it is about, to take the camera there: a person or a house (its household id); kNobody, none.
+        // A line that joins several (P1298) carries the first of them.
+        PersonId who = kNobody;
+        bool house = false;
+        std::uint32_t joined = 1;  // lines it joins (P1298; 1, a line of its own)
+        std::vector<std::string> parts;  // the lines it joins, as they were (shown by «novedades»)
     };
     struct ReportText {
         std::int64_t day = 0;       // days elapsed when it was written
@@ -272,6 +316,14 @@ private:
     // E2d (ADR 0079, §16.5): the report lines of the help and the debts
     // (events 90-94; empty: no line) and the command `deudas` (debts_text.cpp).
     std::string debt_event_line(const Event& e) const;
+    // P1297, P1298 (news_text.cpp): the block, kind and subject of the lines of an event, a house's
+    // subject (its household id), and the lines of a kind that come 3 or more, joined in one.
+    NewsInfo news_info(const Event& e) const;
+    // P1326: a role of the plan with no effect yet (gate, herd, refuge), and the usage of «papel».
+    static bool role_idle(std::uint8_t role);
+    std::string role_usage() const;
+    NewsInfo house_news(PersonId member, std::uint8_t block, std::uint8_t group) const;
+    void join_news(std::vector<NewsLine>& news, const std::vector<NewsInfo>& info) const;
     // The name of a house's head as the whole text says it (Iria, E2d-2): the
     // name, and only when another head of the castro is named alike, «Aucalus,
     // el de Clutamus» (the father, alive or dead), else the mother, else
@@ -295,7 +347,13 @@ private:
     // gave this year and the command `trueque`.
     std::string trade_amount(std::uint8_t good, std::int64_t qty, bool grain) const;
     std::string trade_event_line(const Event& e) const;
-    std::vector<std::pair<std::int64_t, std::string>> trade_report_lines(std::int64_t from, std::int64_t to) const;
+    struct TradeNews {
+        std::int64_t day = 0;
+        std::string text;
+        PersonId house = kNobody;  // a member of the house it is about (Novedades, P1297)
+        std::uint8_t block = 3;
+    };
+    std::vector<TradeNews> trade_report_lines(std::int64_t from, std::int64_t to) const;
     std::vector<std::string> trade_card_lines(std::span<const PersonId> members, std::int32_t trust) const;
     void show_trade(std::ostream& out) const;
     void show_assembly_menu(std::ostream& out) const;
@@ -356,6 +414,8 @@ private:
     std::string expecting_dawn_line() const;            // embarazo_alba, at most once in 7 days
     std::string expecting_how_line(const LifeSystem::Approach& a) const;  // como_esta_embarazo_casa / _fuera
     std::vector<std::string> birth_lines() const;       // parto_propio / parto_casa / parto_triste, the afternoon
+    std::string old_castro_note(const std::string& said) const;  // P1316: « (Alto do Castro)» the first time
+    std::string pains_line(PersonId quien, bool others) const;  // P1286 and Iria's veto (22-12)
     std::vector<std::string> own_birth_death_lines() const;  // parto_propio + parto_triste 4: she dies at dawn of the day lived
     std::string attendant_words(PersonId id) const;     // {quien}: «tu madre», «Albura, la de tu casa»
     // The three cards of «¿Quién eres?» (P476) and «ver-todos».
@@ -611,6 +671,14 @@ private:
     void show_larder(std::span<const std::string_view> words, std::ostream& out) const;
     std::string larder_bar() const;
     std::vector<std::pair<std::int64_t, std::string>> larder_lines(std::int64_t from, std::int64_t to) const;
+    // The same with the house each line is about (P1297; kNobody, the castro's); the houses with the
+    // same warning the same day go in one line (P1298).
+    struct LarderNews {
+        std::int64_t day = 0;
+        std::string text;
+        PersonId house = kNobody;
+    };
+    std::vector<LarderNews> larder_news(std::int64_t from, std::int64_t to) const;
     void larder_table(std::ostream& out) const;
     void larder_card(const LarderHouse& house, std::ostream& out) const;
     void larder_commons(std::ostream& out) const;
@@ -766,6 +834,9 @@ private:
     // The person mode: the led person, the slot lived, the decisions of the day.
     PersonId led_ = kNobody;
     std::size_t slot_ = 0;
+    // P1316: the day (of the day lived) «el castro viejo» was named «(Alto do Castro)» in a chat; -1 not yet.
+    // Set while rendering (the first chat that says it), saved in the envelope (version 4).
+    mutable std::int64_t old_castro_day_ = -1;
     // P1166: at the start of the evening of a visit, before leaving (the cut says where she goes;
     // the arrival comes with «seguir»; changing the slot then means she never left).
     bool visit_leaving_ = false;

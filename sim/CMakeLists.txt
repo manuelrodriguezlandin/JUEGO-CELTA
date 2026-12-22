@@ -88,7 +88,8 @@ add_library(galsim_text STATIC apps/galsim_texto/text_game.cpp apps/galsim_texto
             apps/galsim_texto/zones_text.cpp apps/galsim_texto/command_text.cpp
             apps/galsim_texto/conflicts_text.cpp apps/galsim_texto/herd_text.cpp apps/galsim_texto/larder_text.cpp
             apps/galsim_texto/debts_text.cpp apps/galsim_texto/trade_text.cpp apps/galsim_texto/talk_text.cpp apps/galsim_texto/mountain_text.cpp
-            apps/galsim_texto/visit_text.cpp apps/galsim_texto/bridge_text.cpp apps/galsim_texto/c_game.cpp)
+            apps/galsim_texto/visit_text.cpp apps/galsim_texto/bridge_text.cpp apps/galsim_texto/c_game.cpp
+            apps/galsim_texto/news_text.cpp)
 target_include_directories(galsim_text PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/apps/galsim_texto)
 target_link_libraries(galsim_text PUBLIC galsim::core PRIVATE galsim_build_flags)
 
@@ -273,7 +274,7 @@ if(GALSIM_BUILD_TESTS)
           -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_interfaz.cmake)
     endforeach()
     # Block 5 (Una vida): the same with the scripts of Una vida, with their options.
-    foreach(vida visita,--sin-vecinos,--seed,42 robo_vida,--seed,9 pleito,--seed,9 balde_alba,--seed,1)
+    foreach(vida visita,--sin-vecinos,--seed,42 robo_vida,--seed,9 pleito,--seed,9 balde_alba,--seed,30)
       string(REPLACE "," ";" _parts "${vida}")
       list(POP_FRONT _parts guion)
       add_test(NAME texto_interfaz_${guion}
@@ -332,8 +333,8 @@ if(GALSIM_BUILD_TESTS)
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
 
     # QA 4 of the visits (Q4-1, P1226): what the dawn knows closes the promise before the
-    # agenda plans the day (seed 28: with fever she stays at home, not at the visit; seed 1 and
-    # the work until P1301 of QA 0082 halved the catarros of the warm seasons), and the
+    # agenda plans the day (seed 30: with fever she stays at home, not at the visit; seed 28 until
+    # the birth with a woman of another house, calidad 0082c; seed 1 and the work until P1301), and the
     # night reads her body at the start of the slot (seed 5: she went, then caught a catarro).
     add_test(NAME texto_balde_alba
       COMMAND ${CMAKE_COMMAND}
@@ -343,8 +344,8 @@ if(GALSIM_BUILD_TESTS)
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_balde_alba
         -DTEXTO_OPTS=
         -DGALSIM_OPTS=--vecinos
-        -DSEED=28
-        "-DNEEDLES=Con esta calentura no vas a ir a ver a Bloena.;Hoy has hecho: descansar · descansar · descansar."
+        -DSEED=30
+        "-DNEEDLES=Con esta calentura no vas a ir a ver a Mearus.;Hoy has hecho: descansar · descansar · descansar."
         "-DABSENT=Hoy has hecho: descansar · descansar · reunirse."
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
     add_test(NAME texto_balde_noche

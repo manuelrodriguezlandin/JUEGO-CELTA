@@ -927,6 +927,12 @@ void LifeSystem::draw_approaches(World& world) {
                 a.cuts = false;
                 continue;
             }
+            // P1290: a line that asks for nothing is heard in passing: it never cuts nor takes a cut.
+            if (data_.talk->no_answer(line->tmpl, line->text)) {
+                a.cuts = false;
+                line->cuts = false;
+                continue;
+            }
             line->grave = grave_talk(world, *line);
             // P930: after the first, a chat from outside cuts only if its topic is unexpected
             // (2 of another house, 3, 6, 7 or 8: the same definition as CH4).

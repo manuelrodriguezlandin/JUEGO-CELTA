@@ -9,7 +9,6 @@
 llevar Veroblius
 seguir
 seguir
-seguir
 # Mitad (la noche del robo: la parada de quien encabeza)
 perseguir ya
 encuentro hablar
@@ -17,7 +16,6 @@ encuentro hablar
 # (calidad 0082: con moler como trabajo de fuerza, «ya» sale con dos).
 perseguir juntar 5
 dormir
-seguir
 seguir
 seguir
 dormir
