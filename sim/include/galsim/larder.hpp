@@ -73,6 +73,22 @@ inline constexpr std::uint8_t kWarnFood = 1;    // a house goes red in food
 inline constexpr std::uint8_t kWarnSeed = 2;    // a house goes red in the seed of a crop
 inline constexpr std::uint8_t kWarnCastro = 3;  // the castro's food no longer lasts until the harvest
 inline constexpr std::uint8_t kWarnBoth = 4;    // a house goes red in food and seed the same day (P1018)
+inline constexpr std::uint8_t kWarnScarce = 5;  // despensa v2 (§2.6): a house enters «escasez» of food
+// Despensa v2 (P1361): the five states of a thing, from its four rayas
+// C (short term), J (lo justo), M (el margen) and S (sobra).
+inline constexpr std::uint8_t kNoState = 0;  // no lo justo: nobody asks for it, out of its window...
+inline constexpr std::uint8_t kScarce = 1;   // escasez: below C
+inline constexpr std::uint8_t kTight = 2;    // justo por ahora: C-J
+inline constexpr std::uint8_t kEnough = 3;   // suficiente: J-M
+inline constexpr std::uint8_t kBadYear = 4;  // para un año malo: M-S
+inline constexpr std::uint8_t kSpare = 5;    // sobra: S and above
+inline constexpr std::size_t kStates = 6;    // with kNoState
+// The categories (despensa.json, «categoria»: fixed codes, only appended; P1373).
+inline constexpr std::uint8_t kCatFood = 0;
+inline constexpr std::uint8_t kCatSeed = 1;
+inline constexpr std::uint8_t kCatHerd = 2;
+inline constexpr std::uint8_t kCatWood = 3;
+inline constexpr std::uint8_t kCatWorks = 4;
 }  // namespace larder_code
 
 // Named parameters (kLarderParameters in larder.cpp, LARDER_PARAMETERS in
@@ -105,6 +121,21 @@ struct LarderParams {
     std::int32_t quote_weeks = 8;         // equivalencia_semanas: the trades read for «o 3 cabras»
     Fixed quote_arrow;                    // equivalencia_flecha: the arrow moves above this share
     std::int32_t quote_kg = 10;           // equivalencia_kg: the unit of a food good in the table
+    // Despensa v2 (P1362-P1365, P1368, §2.6).
+    std::int32_t short_days = 30;         // corto_plazo_dias: the horizon of the raya C of the food
+    Fixed herd_scarce;                    // ganado_escasez: the raya C of the herd (x the castro's level)
+    std::int32_t wood_scarce_days = 3;    // lena_escasez_dias: the raya C of the woodpile
+    std::int32_t full_ration_days = 7;    // racion_entera_dias: days at full ration to leave «escasez» by ration
+    std::int32_t scarce_warn_days = 14;   // aviso_escasez_dias: no warning of «escasez» after a food warning
+};
+
+// A category of the larder (P1373): a fixed code, its id and label, and whether
+// the core keeps it yet (a category that does not exist is not shown, 0084 §2).
+struct LarderCategory {
+    std::uint8_t code = 0;
+    std::string id;
+    std::string label;
+    bool exists = false;
 };
 
 // A difficulty step of the rounding ("escalon"): two digits from `two_digits`
@@ -122,6 +153,7 @@ struct LarderData {
     LarderParams params;
     std::array<LarderStep, larder_code::kSteps> steps{};
     std::uint16_t wood_winter_months = 0;  // bit m = month m (0 = January)
+    std::vector<LarderCategory> categories;  // by code
     std::uint64_t fingerprint = 0;
 };
 
@@ -190,6 +222,30 @@ Seen see_heads(const LarderData& data, std::size_t step, std::int64_t heads, std
 // is below `just`, green if its bottom is above `margin`, amber with «?» if not.
 std::uint8_t seen_colour(Seen& seen, std::int64_t just, std::int64_t margin, std::uint8_t previous,
                          Fixed hysteresis) noexcept;
+// Despensa v2 (P1361, P1368): the four rayas of a thing (C, J, M, S), ascending;
+// kNoLine: that raya does not exist (the seed has no S) or is never reached
+// (a C of kNoLine is «escasez» whatever there is: no breeding female, an
+// eating house below umbral_hambre, a work stopped for want of material).
+inline constexpr std::int64_t kNoLine = INT64_MAX;
+struct Lines {
+    std::array<std::int64_t, 4> at{};
+};
+// The state (larder_code::kScarce..kSpare): one more for each raya reached in
+// order. To rise above `previous` a raya must be passed by x (1 + hysteresis);
+// to fall, crossing it is enough. `previous` kNoState: no hysteresis.
+std::uint8_t state(std::int64_t amount, const Lines& lines, std::uint8_t previous, Fixed hysteresis) noexcept;
+// The state of what is seen (P1370): of the rounded figure with the hysteresis
+// of yesterday's exact state; with a range, of its centre without it, and
+// `seen.known_colour` false («?»). «casi nada» counts as 0.
+std::uint8_t seen_state(Seen& seen, const Lines& lines, std::uint8_t previous, Fixed hysteresis) noexcept;
+// The old light of a state (E1: the warnings, the criteria of E1-E3): red below
+// J, amber J-M, green above.
+constexpr std::uint8_t colour_of(std::uint8_t state) noexcept {
+    return state == larder_code::kNoState                                         ? larder_code::kNoColour
+           : state <= larder_code::kTight                                         ? larder_code::kRed
+           : state == larder_code::kEnough                                        ? larder_code::kAmber
+                                                                                  : larder_code::kGreen;
+}
 }  // namespace larder_rules
 
 // A house as the larder sees it at the end of the last day processed (exact
@@ -244,6 +300,18 @@ struct LarderHouse {
     std::array<std::uint8_t, larder_code::kThings> colour{};
     // Yesterday's exact lights (the hysteresis of what is seen, §15.4).
     std::array<std::uint8_t, larder_code::kThings> previous{};
+    // Despensa v2 (P1361-P1364): the rayas C and S of the food (kcal; J and M
+    // are food_just and food_margin), whether the house eats below
+    // umbral_hambre lately (P1362: «escasez» until racion_entera_dias at full
+    // ration), the four rayas of each thing as the state counts them (the food
+    // in kcal, the seed in g, the herd in thousandths of the castro's level),
+    // and the states today (with hysteresis) and yesterday.
+    std::int64_t food_short = 0;
+    std::int64_t food_spare = 0;
+    bool ration_short = false;
+    std::array<larder_rules::Lines, larder_code::kThings> lines{};
+    std::array<std::uint8_t, larder_code::kThings> state{};
+    std::array<std::uint8_t, larder_code::kThings> previous_state{};
     // The arrow (§15.5): kcal over `arrow_days` days without the harvest
     // days (0 days: no arrow yet), and the days of history since it started.
     std::int64_t arrow_kcal = 0;
@@ -284,6 +352,21 @@ struct LarderCastro {
     // houses), the same count as the houses' lights (P1292; -1: no need).
     std::int64_t runs_out = -1;
     bool reaches_harvest = true;
+    // Despensa v2 (P1365, P1366, P1369): the state of each thing of the castro
+    // (the food, the seed of each crop and the herd of each species: of the sum
+    // of the houses against the sum of their rayas; the herd's, its worst
+    // species), with its rayas (the herd in thousandths of the level); the
+    // houses in each state, by thing (index kNoState..kSpare); the commons.
+    std::array<std::uint8_t, larder_code::kThings> state{};
+    std::array<larder_rules::Lines, larder_code::kThings> lines{};
+    std::array<std::int64_t, larder_code::kThings> amount{};
+    std::array<std::array<std::int32_t, larder_code::kStates>, larder_code::kThings> houses_in{};
+    std::uint8_t herd_state = larder_code::kNoState;  // the worst species
+    larder_rules::Lines wood_lines;
+    std::uint8_t wood_state = larder_code::kNoState;
+    larder_rules::Lines stone_lines;  // raw loads (Fixed)
+    std::uint8_t stone_state = larder_code::kNoState;
+    bool stone_stopped = false;       // a work stopped today for want of material (pile_short)
 };
 
 // E3b (economia.md §17.6, P1129): what is usually given in the castro for one
@@ -379,6 +462,15 @@ public:
         std::int64_t harvest_in = 0;
     };
     Timeline timeline(SettlementId settlement, PersonId house) const;
+    // Despensa v2, D0 (the export for the mock-up): the food of a house (kcal,
+    // with its acorns) on each day of its history, oldest first, and whether
+    // the house reaped that day. Only on demand.
+    struct DailyFood {
+        std::int64_t day = 0;
+        std::int64_t food = 0;
+        bool harvest = false;
+    };
+    std::vector<DailyFood> daily(SettlementId settlement, PersonId house) const;
     // The warnings of days [from, to] (kept historia_dias days).
     std::vector<LarderWarning> warnings(SettlementId settlement, std::int64_t from, std::int64_t to) const;
     // The trust of each house in the player (0-100), from the assembly (with
@@ -447,6 +539,14 @@ private:
         std::int64_t floor_day = 0;
         FoodSystem::SownFloor floor;
         std::array<Fixed, food_code::kSpecies> floor_heads{};
+        // Despensa v2: the floor within corto_plazo_dias (the raya C, P1362),
+        // read with `floor`; yesterday's states; the ration (P1362); the last
+        // food warning (§2.6).
+        FoodSystem::SownFloor floor_short;
+        std::array<std::uint8_t, larder_code::kThings> state{};
+        bool ration_short = false;
+        std::int32_t full_run = 0;
+        std::int64_t food_warned = INT64_MIN / 2;
     };
     struct Castro {
         LarderCastro view;
@@ -459,6 +559,10 @@ private:
         std::int64_t castro_out_since = 0;
         std::uint8_t wood_previous = larder_code::kNoColour;
         std::uint8_t stone_previous = larder_code::kNoColour;
+        // Despensa v2: yesterday's states of the castro (P1369) and of the commons.
+        std::array<std::uint8_t, larder_code::kThings> state{};
+        std::uint8_t wood_state = larder_code::kNoState;
+        std::uint8_t stone_state = larder_code::kNoState;
         // E2b: the castro's plan of the herd (P1065), read again weekly.
         HerdView herd;
         std::int64_t herd_day = -1;

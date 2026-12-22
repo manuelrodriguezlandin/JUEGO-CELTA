@@ -3314,8 +3314,16 @@ LARDER_PARAMETERS = {
     # E3b (economia.md §17.6): what is usually given, only to show it.
     "equivalencia_semanas": ("semanas", 1, 52, "int"), "equivalencia_flecha": ("proporcion", 0, 1, "num"),
     "equivalencia_kg": ("kg", 1, 100, "int"),
+    # Despensa v2 (despensa-v2.md §2, P1362-P1368, §2.6).
+    "corto_plazo_dias": ("dias", 1, 365, "int"), "ganado_escasez": ("proporcion", 0, 2, "num"),
+    "lena_escasez_dias": ("dias", 0, 120, "int"), "racion_entera_dias": ("dias", 1, 60, "int"),
+    "aviso_escasez_dias": ("dias", 0, 365, "int"),
 }
 LARDER_STEPS = ("mas_llevadero", "realista", "sin_ayudas")
+# Despensa v2 (P1373): the categories with their fixed codes (twin of kCategoryIds in
+# sim/src/larder.cpp; a new one goes in both, at the end). The first five exist in the core.
+LARDER_CATEGORIES = ("comida", "simiente", "ganado", "lena", "obra", "herramientas", "sal", "tejidos", "ceramica",
+                     "metal", "oro")
 
 
 def check_larder(rel, records: list, errors: list[str]) -> None:
@@ -3323,6 +3331,7 @@ def check_larder(rel, records: list, errors: list[str]) -> None:
     seen: dict = {}
     months = False
     steps: dict = {}
+    categories: list = []
     for i, rec in enumerate(records):
         if not isinstance(rec, dict):
             continue
@@ -3354,8 +3363,17 @@ def check_larder(rel, records: list, errors: list[str]) -> None:
             if ok and not rec["dos_cifras"] >= rec["una_cifra"] >= rec["bajo"]:
                 errors.append(f"{where}: debe ser dos_cifras >= una_cifra >= bajo")
             steps[rid] = True
+        elif kind == "categoria":
+            code = rec.get("codigo")
+            if not is_int(code) or not 0 <= code < len(LARDER_CATEGORIES) or LARDER_CATEGORIES[code] != rec.get("id"):
+                errors.append(f"{where}: 'codigo' debe ser el código fijo de la categoría ({list(LARDER_CATEGORIES)})")
+            elif code != len(categories):
+                errors.append(f"{where}: las categorías van en el orden de sus códigos")
+            if not isinstance(rec.get("rotulo"), str) or not rec.get("rotulo") or not isinstance(rec.get("existe"), bool):
+                errors.append(f"{where}: hacen falta 'rotulo' (texto) y 'existe' (true o false)")
+            categories.append(rec)
         else:
-            errors.append(f"{where}: 'tipo' debe ser parametro, meses o escalon")
+            errors.append(f"{where}: 'tipo' debe ser parametro, meses, escalon o categoria")
     for rid in LARDER_PARAMETERS:
         if rid not in seen:
             errors.append(f"{rel}: falta el parámetro {rid}")
@@ -3367,6 +3385,13 @@ def check_larder(rel, records: list, errors: list[str]) -> None:
     if len(seen) == len(LARDER_PARAMETERS):
         if seen["ganado_rojo"] > seen["ganado_ambar"]:
             errors.append(f"{rel}: ganado_rojo no puede ser mayor que ganado_ambar")
+        if seen["ganado_escasez"] > seen["ganado_rojo"]:
+            errors.append(f"{rel}: ganado_escasez no puede ser mayor que ganado_rojo")
+    if len(categories) < 5:
+        errors.append(f"{rel}: faltan las categorías comida, simiente, ganado, lena y obra")
+    for rec in categories[:5]:
+        if rec.get("existe") is not True:
+            errors.append(f"{rel}: la categoría {rec.get('id')} existe en el núcleo ('existe': true)")
         if seen["flecha_minimo_dias"] > seen["flecha_dias"] or seen["flecha_dias"] > seen["historia_dias"]:
             errors.append(f"{rel}: debe ser flecha_minimo_dias <= flecha_dias <= historia_dias")
 

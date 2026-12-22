@@ -111,6 +111,10 @@ constexpr std::uint8_t refused_lack(std::int64_t v) noexcept { return static_cas
 // empties downwards: the value of a stretch is the integral of the need over
 // it (each piece floored), so a trade never turns round to win (E-M5).
 namespace trade_rules {
+// The break above which a house has it spare («le sobra», §17.2, P1123): twice
+// el margen. One definition for the barter and the larder's «sobra» (despensa
+// v2, P1361: the raya S).
+constexpr std::int64_t spare_line(std::int64_t margin) noexcept { return 2 * margin; }
 struct Tiers {
     std::array<std::int64_t, 3> breaks{};
     std::array<Fixed, 4> need{};

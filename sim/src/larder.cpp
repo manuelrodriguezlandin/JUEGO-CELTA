@@ -82,7 +82,17 @@ const ParamSlot kLarderParameters[] = {
     {"equivalencia_semanas", "semanas", &LP::quote_weeks, nullptr, 1, Fixed::lit(52)},
     {"equivalencia_flecha", "proporcion", nullptr, &LP::quote_arrow, 0, Fixed::lit(1)},
     {"equivalencia_kg", "kg", &LP::quote_kg, nullptr, 1, Fixed::lit(100)},
+    {"corto_plazo_dias", "dias", &LP::short_days, nullptr, 1, Fixed::lit(365)},
+    {"ganado_escasez", "proporcion", nullptr, &LP::herd_scarce, 0, Fixed::lit(2)},
+    {"lena_escasez_dias", "dias", &LP::wood_scarce_days, nullptr, 0, Fixed::lit(120)},
+    {"racion_entera_dias", "dias", &LP::full_ration_days, nullptr, 1, Fixed::lit(60)},
+    {"aviso_escasez_dias", "dias", &LP::scarce_warn_days, nullptr, 0, Fixed::lit(365)},
 };
+
+// The categories of the larder (P1373): fixed codes, twin of LARDER_CATEGORIES
+// in tools/validar_datos.py (a new one goes in both, at the end).
+constexpr std::string_view kCategoryIds[] = {"comida", "simiente", "ganado", "lena", "obra", "herramientas",
+                                             "sal", "tejidos", "ceramica", "metal", "oro"};
 
 constexpr std::string_view kStepIds[kSteps] = {"mas_llevadero", "realista", "sin_ayudas"};
 
@@ -233,8 +243,28 @@ LarderLoadResult larder_from_json(const json::Value& document) {
                 h = hash_mix(h, static_cast<std::uint64_t>(f->raw()));
             }
             if (!(s.two_digits >= s.one_digit && s.one_digit >= s.low)) return fail(where + ": dos_cifras >= una_cifra >= bajo");
+        } else if (kind == "categoria") {
+            const json::Value* code = r.find("codigo");
+            const std::optional<std::int64_t> n = code != nullptr ? code->as_int() : std::nullopt;
+            if (!n || *n < 0 || *n >= static_cast<std::int64_t>(std::size(kCategoryIds)) ||
+                kCategoryIds[static_cast<std::size_t>(*n)] != id) {
+                return fail(where + ": \"codigo\" must be the fixed code of the category");
+            }
+            if (static_cast<std::size_t>(*n) != data.categories.size()) return fail(where + ": categories in the order of their codes");
+            const json::Value* exists = r.find("existe");
+            const std::string label = text_of(r.find("rotulo"));
+            if (exists == nullptr || !exists->as_bool().has_value() || label.empty()) {
+                return fail(where + ": \"rotulo\" (text) and \"existe\" (true or false) are required");
+            }
+            LarderCategory c;
+            c.code = static_cast<std::uint8_t>(*n);
+            c.id = id;
+            c.label = label;
+            c.exists = *exists->as_bool();
+            h = mix_text(hash_mix(h, c.exists ? 1U : 0U), label);
+            data.categories.push_back(std::move(c));
         } else {
-            return fail(where + ": \"tipo\" must be parametro, meses or escalon");
+            return fail(where + ": \"tipo\" must be parametro, meses, escalon or categoria");
         }
     }
     for (std::size_t p = 0; p < std::size(kLarderParameters); ++p) {
@@ -246,6 +276,11 @@ LarderLoadResult larder_from_json(const json::Value& document) {
     }
     const LarderParams& p = data.params;
     if (p.herd_red > p.herd_amber) return fail("despensa: ganado_rojo must be <= ganado_ambar");
+    if (p.herd_scarce > p.herd_red) return fail("despensa: ganado_escasez must be <= ganado_rojo");
+    if (data.categories.size() <= kCatWorks) return fail("despensa: the categories comida, simiente, ganado, lena and obra are required");
+    for (std::size_t k = 0; k <= kCatWorks; ++k) {
+        if (!data.categories[k].exists) return fail("despensa: the category " + data.categories[k].id + " exists in the core");
+    }
     if (p.arrow_min_days > p.arrow_days || p.arrow_days > p.history_days) {
         return fail("despensa: flecha_minimo_dias <= flecha_dias <= historia_dias");
     }
@@ -394,6 +429,32 @@ std::uint8_t seen_colour(Seen& seen, std::int64_t just, std::int64_t margin, std
         return kAmber;
     }
     return colour(seen.how == kAlmostNothing ? 0 : seen.value, just, margin, previous, hysteresis);
+}
+
+std::uint8_t state(std::int64_t amount, const Lines& lines, std::uint8_t previous, Fixed hysteresis) noexcept {
+    std::uint8_t plain = kScarce;
+    for (const std::int64_t line : lines.at) {
+        if (line == kNoLine || amount < line) break;
+        ++plain;
+    }
+    if (previous == kNoState || previous > kSpare || plain <= previous) return plain;
+    std::uint8_t up = kScarce;
+    for (const std::int64_t line : lines.at) {
+        if (line == kNoLine || amount < line + std::max<std::int64_t>(0, times(line, hysteresis))) break;
+        ++up;
+    }
+    return std::max(previous, up);
+}
+
+std::uint8_t seen_state(Seen& seen, const Lines& lines, std::uint8_t previous, Fixed hysteresis) noexcept {
+    if (seen.how == kRange) {
+        const std::uint8_t lo = state(seen.lo, lines, kNoState, hysteresis);
+        const std::uint8_t hi = state(seen.hi, lines, kNoState, hysteresis);
+        seen.known_colour = lo == hi;
+        return state(seen.shown(), lines, kNoState, hysteresis);
+    }
+    seen.known_colour = true;
+    return state(seen.how == kAlmostNothing ? 0 : seen.value, lines, previous, hysteresis);
 }
 
 }  // namespace larder_rules
@@ -595,6 +656,23 @@ LarderSystem::Timeline LarderSystem::timeline(SettlementId settlement, PersonId 
     return out;
 }
 
+std::vector<LarderSystem::DailyFood> LarderSystem::daily(SettlementId settlement, PersonId id) const {
+    std::vector<DailyFood> out;
+    const Castro* c = find(settlement);
+    if (c == nullptr) return out;
+    const auto it = std::lower_bound(c->memory.begin(), c->memory.end(), id,
+                                     [](const Memory& a, PersonId h) { return a.house < h; });
+    if (it == c->memory.end() || it->house != id || it->last < 0 || it->food.empty()) return out;
+    const Memory& m = *it;
+    const auto history = static_cast<std::int64_t>(m.food.size());
+    const std::int64_t span = std::min<std::int64_t>(m.last - m.since, history - 1);
+    for (std::int64_t d = m.last - span; d <= m.last; ++d) {
+        const auto at = static_cast<std::size_t>(d % history);
+        out.push_back(DailyFood{d, m.food[at], m.harvest[at] != 0});
+    }
+    return out;
+}
+
 const LarderCastro* LarderSystem::castro(SettlementId settlement) const noexcept {
     const Castro* c = find(settlement);
     return c != nullptr && c->view.day >= 0 ? &c->view : nullptr;
@@ -748,6 +826,16 @@ void LarderSystem::process(const World& world, Castro& castro) {
     }
     HerdView& herd = castro.herd;
     std::int64_t& herd_day = castro.herd_day;
+    // Despensa v2 (P1362): the horizon of the raya C, and whether something the
+    // floor counts (a harvest before the big one, a slaughter, the milk) enters it today.
+    const std::int64_t horizon = std::min<std::int64_t>(lp.short_days, days_to_harvest);
+    bool entering = false;
+    for (const std::int32_t d : {fp.day_harvest_beans, fp.day_harvest_millets, fp.day_selection, fp.day_pig_slaughter,
+                                 fp.day_milk_from, fp.day_milk_to}) {
+        entering = entering || (d - doy + kDaysPerYear) % kDaysPerYear == horizon;
+    }
+    const std::int64_t hunger_pct = (food_->data().params.hunger_threshold * Fixed::from_int(100)).floor_int();
+    const Fixed herd_spare = food_->data().params.herd_spare;
 
     for (Memory& m : castro.memory) m.seen = false;
     castro.houses.clear();
@@ -805,6 +893,7 @@ void LarderSystem::process(const World& world, Castro& castro) {
         }
         // Food (P902): to the harvest at full ration less the floor of what is
         // sown and reaped before it (P1015), never below the minimum days.
+        bool short_again = entering;
         if (e1c_) {
             // E2b: again on a day something of the weather is seen (the
             // forecast changes) and when the herd changes.
@@ -820,11 +909,18 @@ void LarderSystem::process(const World& world, Castro& castro) {
                 }
                 m.floor = food_->sown_floor(world, sid, h.members, h.area_m2, e2b_ ? &h.heads : nullptr,
                                             e2b_ && slaughter_ahead && herd_day >= 0 ? &herd : nullptr);
+                short_again = true;  // the raya C with it
                 m.floor_heads = h.heads;
                 m.floor_area = h.area_m2;
                 m.floor_people = h.members.size();
                 m.floor_harvest = harvest_day;
                 m.floor_day = today;
+            }
+            if (short_again) {
+                m.floor_short = horizon < days_to_harvest
+                                    ? food_->sown_floor(world, sid, h.members, h.area_m2, e2b_ ? &h.heads : nullptr,
+                                                        e2b_ && herd_day >= 0 ? &herd : nullptr, horizon)
+                                    : m.floor;
             }
             v.sown_floor = m.floor.kcal;
             v.sown_crops = m.floor.crops;
@@ -836,6 +932,26 @@ void LarderSystem::process(const World& world, Castro& castro) {
             times(h.need_day * days_to_harvest, outside) - v.sown_floor - v.expected_milk - v.expected_meat;
         v.food_just = std::max(to_harvest, h.need_day * lp.min_food_days);
         v.food_margin = v.food_just + std::max(times(v.food_just, lp.food_margin), v.reserve_weeks * 7 * h.need_day);
+        // Despensa v2 (P1361, P1362): the raya C, lo justo of the next
+        // corto_plazo_dias days with the same count (never above J), and S,
+        // the barter's «le sobra» (one definition).
+        {
+            const FoodSystem::SownFloor& f = horizon < days_to_harvest ? m.floor_short : m.floor;
+            const std::int64_t to_short = times(h.need_day * horizon, outside) - (e1c_ ? f.kcal + f.milk + f.meat : 0);
+            const std::int64_t short_line = std::max(to_short, h.need_day * std::min<std::int64_t>(lp.min_food_days, horizon));
+            v.food_short = std::min(horizon < days_to_harvest ? short_line : v.food_just, v.food_just);
+            v.food_spare = trade_rules::spare_line(v.food_margin);
+        }
+        // P1362: eating below umbral_hambre is «escasez» until racion_entera_dias at full ration.
+        if (h.ration_pct < hunger_pct) {
+            m.ration_short = true;
+            m.full_run = 0;
+        } else if (h.ration_pct >= 100) {
+            if (++m.full_run >= lp.full_ration_days) m.ration_short = false;
+        } else {
+            m.full_run = 0;
+        }
+        v.ration_short = m.ration_short;
         // Seed (P903): lit only from its harvest to its sowing.
         for (std::size_t c = 0; c < food_code::kCrops; ++c) {
             v.seed_g[c] = h.seed_g[c];
@@ -917,6 +1033,31 @@ void LarderSystem::process(const World& world, Castro& castro) {
         for (std::size_t k = 0; k < food_code::kSpecies; ++k) {
             if (v.herd_per_mille[k] >= 0) light(kHerdFirst + k, v.herd_per_mille[k], herd_red, herd_amber);
         }
+        // Despensa v2 (P1361-P1364): the four rayas and the five states.
+        {
+            using larder_rules::kNoLine;
+            v.previous_state = m.state;
+            v.state.fill(kNoState);
+            const auto set = [&](std::size_t thing, std::int64_t amount, larder_rules::Lines lines) {
+                v.lines[thing] = lines;
+                v.state[thing] = larder_rules::state(amount, lines, m.state[thing], lp.hysteresis);
+            };
+            set(kFood, v.food, {{v.ration_short ? kNoLine : v.food_short, v.food_just, v.food_margin, v.food_spare}});
+            for (std::size_t c = 0; c < food_code::kCrops; ++c) {
+                if (((static_cast<unsigned>(v.seed_window) >> c) & 1U) == 0) continue;
+                const bool covered = ((static_cast<unsigned>(v.seed_covered) >> c) & 1U) != 0;
+                set(kSeedFirst + c, v.seed_g[c], {{covered ? 0 : v.seed_just_g[c], v.seed_just_g[c], v.seed_margin_g[c], kNoLine}});
+            }
+            const auto per_mille = [](Fixed f) { return (f * Fixed::from_int(1000)).floor_int(); };
+            for (std::size_t k = 0; k < food_code::kSpecies; ++k) {
+                if (v.herd_per_mille[k] < 0) continue;
+                // P1364: no breeding female (less than one whole head) is «escasez».
+                set(kHerdFirst + k, v.herd_per_mille[k],
+                    {{v.heads[k] < Fixed::one() ? kNoLine : per_mille(lp.herd_scarce), per_mille(lp.herd_red), per_mille(lp.herd_amber),
+                      per_mille(herd_spare)}});
+            }
+            m.state = v.state;
+        }
         const std::size_t first_warning = castro.warnings.size();
         warn(castro, m, kFood, v.colour[kFood], today, h.house);
         for (std::size_t c = 0; c < food_code::kCrops; ++c) warn(castro, m, kSeedFirst + c, v.colour[kSeedFirst + c], today, h.house);
@@ -932,6 +1073,19 @@ void LarderSystem::process(const World& world, Castro& castro) {
             joined.kind = joined.kind == kWarnFood ? kWarnBoth : kWarnSeed;
             castro.warnings.resize(first_warning);
             castro.warnings.push_back(joined);
+        }
+        for (std::size_t i = first_warning; i < castro.warnings.size(); ++i) {
+            if (castro.warnings[i].kind == kWarnFood || castro.warnings[i].kind == kWarnBoth) m.food_warned = today;
+        }
+        // Despensa v2 (§2.6): entering «escasez» of food, unless that house had
+        // a food warning in the last aviso_escasez_dias days.
+        if (v.state[kFood] == kScarce && v.previous_state[kFood] != kScarce && today - m.food_warned > lp.scarce_warn_days) {
+            LarderWarning w;
+            w.day = today;
+            w.kind = kWarnScarce;
+            w.house = h.house;
+            castro.warnings.push_back(w);
+            m.food_warned = today;
         }
         house_warned = house_warned || castro.warnings.size() > first_warning;
         m.colour = v.colour;
@@ -986,6 +1140,82 @@ void LarderSystem::process(const World& world, Castro& castro) {
         }
     }
     castro.stone_previous = view.stone_colour;
+
+    // Despensa v2: the states of the castro (P1369: of the sum against the sum
+    // of the rayas, and the houses in each state) and of the commons (P1365, P1366).
+    {
+        using larder_rules::kNoLine;
+        using larder_rules::Lines;
+        const auto add = [](Lines& sum, const Lines& one) {
+            for (std::size_t i = 0; i < sum.at.size(); ++i) {
+                sum.at[i] = sum.at[i] == kNoLine || one.at[i] == kNoLine ? kNoLine : sum.at[i] + one.at[i];
+            }
+        };
+        std::array<Lines, kThings> lines{};
+        std::array<std::int64_t, kThings> amount{};
+        std::array<bool, kThings> any{};
+        std::array<std::int64_t, food_code::kSpecies> heads_raw{};
+        std::array<std::int64_t, food_code::kSpecies> level_raw{};
+        view.houses_in = {};
+        for (const LarderHouse& v : castro.houses) {
+            for (std::size_t t = 0; t < kThings; ++t) ++view.houses_in[t][v.state[t]];
+            Lines food_lines = v.lines[kFood];
+            food_lines.at[0] = v.food_short;  // the sum counts the figure, not the ration's «escasez»
+            if (!any[kFood]) lines[kFood] = food_lines;
+            else add(lines[kFood], food_lines);
+            any[kFood] = true;
+            amount[kFood] += v.food;
+            for (std::size_t c = 0; c < food_code::kCrops; ++c) {
+                const std::size_t t = kSeedFirst + c;
+                if (v.state[t] == kNoState) continue;
+                if (!any[t]) lines[t] = v.lines[t];
+                else add(lines[t], v.lines[t]);
+                any[t] = true;
+                amount[t] += v.seed_g[c];
+            }
+            for (std::size_t k = 0; k < food_code::kSpecies; ++k) {
+                if (v.state[kHerdFirst + k] == kNoState) continue;
+                any[kHerdFirst + k] = true;
+                heads_raw[k] += v.heads[k].raw();
+                level_raw[k] += std::min<std::int64_t>(level[k].raw(), std::int64_t{1} << 44) * v.units_x100 / 100;
+            }
+        }
+        view.state.fill(kNoState);
+        view.herd_state = kNoState;
+        const auto per_mille = [](Fixed f) { return (f * Fixed::from_int(1000)).floor_int(); };
+        for (std::size_t t = 0; t < kThings; ++t) {
+            if (!any[t]) {
+                view.lines[t] = Lines{};
+                view.amount[t] = 0;
+                continue;
+            }
+            if (t >= kHerdFirst) {
+                const std::size_t k = t - kHerdFirst;
+                amount[t] = level_raw[k] > 0 ? food_classes::mul_div(heads_raw[k], 1000, level_raw[k]) : 0;
+                lines[t] = {{heads_raw[k] < Fixed::kOneRaw ? kNoLine : per_mille(lp.herd_scarce), per_mille(lp.herd_red),
+                             per_mille(lp.herd_amber), per_mille(herd_spare)}};
+            }
+            view.lines[t] = lines[t];
+            view.amount[t] = amount[t];
+            view.state[t] = larder_rules::state(amount[t], lines[t], castro.state[t], lp.hysteresis);
+            if (t >= kHerdFirst && (view.herd_state == kNoState || view.state[t] < view.herd_state)) view.herd_state = view.state[t];
+        }
+        castro.state = view.state;
+        view.wood_state = kNoState;
+        if (view.wood_days >= 0) {
+            view.wood_lines = {{lp.wood_scarce_days, view.wood_just, view.wood_margin, trade_rules::spare_line(view.wood_margin)}};
+            view.wood_state = larder_rules::state(view.wood_days, view.wood_lines, castro.wood_state, lp.hysteresis);
+        }
+        castro.wood_state = view.wood_state;
+        view.stone_stopped = construction_ != nullptr && !construction_->pile_short().empty();
+        view.stone_state = kNoState;
+        if (cz != nullptr && (view.stone_margin > Fixed::zero() || view.stone_stopped)) {
+            view.stone_lines = {{view.stone_stopped ? kNoLine : 0, view.stone_just.raw(), view.stone_margin.raw(),
+                                 trade_rules::spare_line(view.stone_margin.raw())}};
+            view.stone_state = larder_rules::state(view.stone.raw(), view.stone_lines, castro.stone_state, lp.hysteresis);
+        }
+        castro.stone_state = view.stone_state;
+    }
 
     // The castro's ledger and its arrow (§15.5).
     const FoodLedger* ledger = food_->ledger(sid);

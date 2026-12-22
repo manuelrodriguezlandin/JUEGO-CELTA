@@ -86,7 +86,7 @@ endif()
 # ADR 0045, P1034): cmake --build --preset unreal --target galsim_text.
 add_library(galsim_text STATIC apps/galsim_texto/text_game.cpp apps/galsim_texto/person_mode.cpp
             apps/galsim_texto/zones_text.cpp apps/galsim_texto/command_text.cpp
-            apps/galsim_texto/conflicts_text.cpp apps/galsim_texto/herd_text.cpp apps/galsim_texto/larder_text.cpp
+            apps/galsim_texto/conflicts_text.cpp apps/galsim_texto/herd_text.cpp apps/galsim_texto/larder_text.cpp apps/galsim_texto/larder_export.cpp
             apps/galsim_texto/debts_text.cpp apps/galsim_texto/trade_text.cpp apps/galsim_texto/talk_text.cpp apps/galsim_texto/mountain_text.cpp
             apps/galsim_texto/visit_text.cpp apps/galsim_texto/bridge_text.cpp apps/galsim_texto/c_game.cpp
             apps/galsim_texto/news_text.cpp)
@@ -187,6 +187,7 @@ if(GALSIM_BUILD_TESTS)
     tests/test_zones.cpp
     tests/test_mountain.cpp
     tests/test_larder.cpp
+    tests/test_larder_v2.cpp
     tests/test_prestige.cpp
     tests/test_conflict_data.cpp
     tests/test_neighbours.cpp
@@ -288,7 +289,7 @@ if(GALSIM_BUILD_TESTS)
     endforeach()
     # Calidad 0082 d (Uxía's QA 2): every fix of the text, seen on screen
     # (guiones/se_ve/<caso>.txt and its .esperado).
-    foreach(caso vigias techo_pasivo respuestas responder_dos pena cuidar_tarde comun)
+    foreach(caso vigias techo_pasivo respuestas responder_dos pena cuidar_tarde comun despensa_estados)
       add_test(NAME texto_se_ve_${caso}
         COMMAND ${CMAKE_COMMAND}
           -DTEXTO=$<TARGET_FILE:galsim_texto>

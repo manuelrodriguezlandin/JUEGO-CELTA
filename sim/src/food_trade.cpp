@@ -435,7 +435,7 @@ void FoodSystem::trade_houses(const World& world, const CastroFood& castro, cons
         t.free = hf.food + hf.acorns;
         const std::int64_t just = just_of(hf, groups[g].front());
         const std::int64_t margin = margin_line(just, hf.need_day, reserve_weeks);
-        t.food.breaks = {just, margin, 2 * margin};
+        t.food.breaks = {just, margin, trade_rules::spare_line(margin)};
         t.food.need = needs;
         t.classes = hf.classes;
         for (std::size_t k = 0; k < kSpecies; ++k) {

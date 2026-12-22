@@ -824,7 +824,12 @@ bool play_ds(std::uint64_t seed, std::int64_t years, DsTotals& t, bool detail) {
             const std::string_view name = row.substr(1, paren - 1);
             std::size_t light = std::string_view::npos;
             std::string_view word;
-            for (const std::string_view w : {std::string_view("  ROJO"), std::string_view("  ámbar"), std::string_view("  verde")}) {
+            // Despensa v2: the five states (and «¿…?»); the old red is «escasez» or «justo por ahora».
+            for (const std::string_view w : {std::string_view("  ESCASEZ"), std::string_view("  JUSTO POR AHORA"),
+                                             std::string_view("  SUFICIENTE"), std::string_view("  PARA UN AÑO MALO"),
+                                             std::string_view("  SOBRA"), std::string_view("  ¿ESCASEZ?"),
+                                             std::string_view("  ¿JUSTO POR AHORA?"), std::string_view("  ¿SUFICIENTE?"),
+                                             std::string_view("  ¿PARA UN AÑO MALO?"), std::string_view("  ¿SOBRA?")}) {
                 const std::size_t p = row.find(w);
                 if (p < light) {
                     light = p;
@@ -833,7 +838,8 @@ bool play_ds(std::uint64_t seed, std::int64_t years, DsTotals& t, bool detail) {
             }
             if (light == std::string_view::npos) continue;
             ++t.rows;
-            const bool red = word == "  ROJO";
+            const bool red = word.find("ESCASEZ") != std::string_view::npos || word.find("JUSTO POR AHORA") != std::string_view::npos;
+            const bool green = word.find("AÑO MALO") != std::string_view::npos || word.find("SOBRA") != std::string_view::npos;
             table_red += red ? 1 : 0;
             const std::string_view cell = row.substr(paren, light - paren);
             if (cell.find("casi nada") != std::string_view::npos && !red) {
@@ -843,16 +849,23 @@ bool play_ds(std::uint64_t seed, std::int64_t years, DsTotals& t, bool detail) {
             t.vive += cell.find("vive al día") != std::string_view::npos ? 1 : 0;
             const bool short_of = listed(short_part, name, true) || listed(tight_part, name, false);
             t.header_short += listed(short_part, name, true) ? 1 : 0;
-            if (short_of && word == "  verde") ++t.ds1_short_green;
+            if (short_of && green) ++t.ds1_short_green;
             if (!short_of && red) {
                 ++t.ds1_reach_red;
                 if (detail) std::printf("  DS1 día %lld: %.*s | %.*s\n", static_cast<long long>(today), static_cast<int>(line.size()),
                                         line.data(), static_cast<int>(row.size()), row.data());
             }
         }
-        // The bar counts the reds of the same column.
-        const std::size_t red_at = bar.find(" en ROJO de comida");
-        const std::int64_t bar_red = red_at == std::string::npos ? 0 : std::atoll(bar.c_str() + std::strlen("Despensa: "));
+        // The bar counts the houses in «escasez» and «justo por ahora» of the same column.
+        std::int64_t bar_red = 0;
+        for (std::size_t at = bar.find(" · "); at != std::string::npos; at = bar.find(" · ", at + 1)) {
+            const std::string_view part = std::string_view(bar).substr(at + std::strlen(" · "));
+            if (part.empty() || part[0] < '0' || part[0] > '9') continue;
+            const std::string_view one = part.substr(0, part.find(" · "));
+            if (one.find(" en escasez") != std::string_view::npos || one.find(" justo por ahora") != std::string_view::npos) {
+                bar_red += std::atoll(std::string(one).c_str());
+            }
+        }
         if (bar_red != table_red) ++t.ds1_bar;
         // DS3: from the harvest day to the end of the year, «la siega» says which.
         if (after_harvest) {

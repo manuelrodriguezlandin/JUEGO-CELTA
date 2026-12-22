@@ -286,6 +286,7 @@ public:
     // the larder's bar, the table and the warnings of days [from, to], as written.
     std::string food_header_text() const;
     std::string larder_bar_text() const { return larder_bar(); }
+    const LarderSystem* larder_view() const noexcept { return larder_; }  // despensa v2: the tests and the criteria
     std::string larder_table_text() const;
     std::vector<std::pair<std::int64_t, std::string>> larder_lines_text(std::int64_t from, std::int64_t to) const {
         return larder_lines(from, to);
@@ -670,6 +671,8 @@ private:
     // castro» (the commons and the week), the bar of the report and the
     // warnings of the parte, with the exact figures in --pruebas.
     void show_larder(std::span<const std::string_view> words, std::ostream& out) const;
+    // Despensa v2, D0: «despensa exportar <archivo>», the larder of today as JSON (larder_export.cpp).
+    void larder_export(std::span<const std::string_view> words, std::ostream& out) const;
     std::string larder_bar() const;
     std::vector<std::pair<std::int64_t, std::string>> larder_lines(std::int64_t from, std::int64_t to) const;
     // The same with the house each line is about (P1297; kNobody, the castro's); the houses with the
@@ -691,8 +694,9 @@ private:
     // runs out on a day (red), it lives from day to day (almost nothing
     // stored, not red) or it runs out now.
     struct FoodVerdict {
-        std::uint8_t colour = 3;   // larder_code::kRed... (kNoColour: none)
-        bool known = true;         // false: «ámbar?»
+        std::uint8_t colour = 3;   // larder_code::kRed... (kNoColour: none): the old light of `state`
+        std::uint8_t state = 0;    // despensa v2: larder_code::kScarce... (kNoState: none)
+        bool known = true;         // false: «¿SUFICIENTE?» (a range across two states)
         bool almost = false;       // «casi nada» stored (real kilos)
         std::int64_t runs_out = -1;  // red: the world day it runs out at full ration
         bool tight = false;        // red, but that day is not before the harvest (hysteresis, the minimum days)
@@ -700,9 +704,12 @@ private:
         std::string covers;        // what keeps it going with almost nothing: «la leche», «la bellota»...
     };
     std::map<PersonId, std::int32_t> larder_trust() const;
-    // `exact`: the figures of --pruebas or of Una vida; `card`: the light of the
-    // card, in the house's real kilos (P1211), instead of the table's.
+    // `exact`: the figures of --pruebas or of Una vida. Despensa v2 (DV1): one
+    // state for every screen, of the house's real kilos against its rayas in
+    // the same kilos (P1211); `card` is kept for the callers and changes nothing.
     FoodVerdict food_verdict(const LarderHouse& house, std::int32_t trust, bool exact = false, bool card = false) const;
+    // Despensa v2: the rayas C, J, M and S of a house's food in its real kilos (P1211).
+    larder_rules::Lines food_lines_kg(const LarderHouse& house) const;
     std::string food_verdict_words(const FoodVerdict& verdict) const;  // «llega a la siega», «se acaba a mediados de mayo»...
     std::string harvest_words(std::int64_t day) const;                 // «la siega» or «la siega del año que viene» (P1295)
     bool larder_header(std::ostream& out) const;                        // the report's food line (P1292); false: no larder

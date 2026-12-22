@@ -928,7 +928,10 @@ public:
     // castro's plan, P1065; null: the usual rate).
     SownFloor sown_floor(const World& world, SettlementId settlement, std::span<const PersonId> members,
                          const std::array<std::int64_t, food_code::kCrops>& area_m2,
-                         const std::array<Fixed, food_code::kSpecies>* heads = nullptr, const HerdView* herd = nullptr) const;
+                         const std::array<Fixed, food_code::kSpecies>* heads = nullptr, const HerdView* herd = nullptr,
+                         std::int64_t horizon = 0) const;
+    // Despensa v2 (P1362): `horizon` > 0 counts only what comes in the next
+    // `horizon` days (if before the big harvest): the raya C of the larder.
     // E2b (§16.3, P1063): the forecast of `crop` in the ground of the house of
     // `members` (`area_m2` of it, from houses()) on the last day processed. A
     // pure function of the weather seen so far this agricultural year (an

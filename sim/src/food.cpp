@@ -2242,13 +2242,16 @@ Fixed FoodSystem::keep_hectares(Fixed persons, std::size_t crop) const {
 
 FoodSystem::SownFloor FoodSystem::sown_floor(const World& world, SettlementId settlement, std::span<const PersonId> members,
                                              const std::array<std::int64_t, kCrops>& area_m2,
-                                             const std::array<Fixed, kSpecies>* heads, const HerdView* herd) const {
+                                             const std::array<Fixed, kSpecies>* heads, const HerdView* herd,
+                                             std::int64_t horizon) const {
     SownFloor out;
     if (!enabled_for(settlement) || members.empty()) return out;
     const FoodParams& p = data_.params;
     const std::int32_t doy = world.date().day_of_year;
     std::int64_t to_winter = days_until(doy, p.day_harvest_winter);
     if (to_winter == 0) to_winter = kDaysPerYear;
+    // Despensa v2 (P1362): only what comes within the horizon (the raya C).
+    if (horizon > 0 && horizon < to_winter) to_winter = horizon;
     // P1064: the low end of the forecast of the crops reaped before the big
     // harvest (beans and millets; never the winter cereal): one definition
     // with what the player sees.

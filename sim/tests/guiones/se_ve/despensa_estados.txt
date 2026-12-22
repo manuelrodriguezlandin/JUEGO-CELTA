@@ -1,0 +1,10 @@
+# Despensa v2, D1 (docs/diseno/despensa-v2.md §2, P1361-P1370): los cinco estados en palabras, sin el semáforo de E1.
+# Semilla 42, sin órdenes: el 15 de agosto, recién segado (la siega que cuenta ya es la del año que viene).
+dia
+semana 8
+semana 8
+semana 8
+semana 8
+despensa
+despensa castro
+fin
