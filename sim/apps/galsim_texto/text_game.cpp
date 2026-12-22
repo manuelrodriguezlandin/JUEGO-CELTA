@@ -1469,6 +1469,23 @@ void TextGame::report(std::ostream& final_out) {
         lines.push_back(format_date_es(date_from_days(world_.config().start_year, n.day)) + ": " + n.text);
         tag_from(lines.size() - 1, house_news(n.house, 2, news_group::kNone));  // P1297: a house that goes to red
     }
+    // P1353: a work that reaches stall_days without advance, once (the day it reaches them), if it
+    // still stalls: block 2 if the player can mend it (material or people), else block 4.
+    if (construction_ != nullptr && construction_->enabled_for(castro_)) {
+        const std::int32_t stall_days = construction_->data().params.stall_days;
+        for (const ConstructionSystem::Work& w : construction_->works()) {
+            if (w.settlement != castro_) continue;
+            const ConstructionSystem::Stall st = construction_->stall_reason(world_, w);
+            const std::int64_t day = w.advanced + stall_days;
+            if (st.why == stall_code::kNone || st.why == stall_code::kPaused || st.days < stall_days || day <= reported_until_ || day > today) {
+                continue;
+            }
+            tag_lines(day);
+            lines.push_back(format_date_es(date_from_days(world_.config().start_year, day)) + ": " + work_label(w.id) + " lleva " +
+                            stall_span(stall_days) + " sin avanzar · " + stall_words(st) + ".");
+            tag_from(lines.size() - 1, house_news(w.owner, stall_code::fixable(st.why) ? 2 : 4, news_group::kNone));
+        }
+    }
     // P694, P704: the houses that went short while the castro rebuilds: «La
     // casa de Cloutius pasa hambre y sacrifica como siempre».
     for (const auto& [key, houses] : rebuilds) {
@@ -2019,7 +2036,14 @@ void TextGame::show_votes(const AssemblyDecision& d, bool probe, std::ostream& o
             std::string a = first->text;
             while (!a.empty() && (a.back() == '.' || a.back() == ' ')) a.pop_back();
             std::string b = second->text;
-            if (!b.empty() && b[0] >= 'A' && b[0] <= 'Z') b[0] = static_cast<char>(b[0] - 'A' + 'a');
+            // P1310 (Iria): the capital goes down after «pero», also with an accent or «Ñ» (UTF-8 «Á» is
+            // C3 81, «á» C3 A1); no reason of asamblea.json starts with a proper name (validar_datos.py).
+            if (!b.empty() && b[0] >= 'A' && b[0] <= 'Z') {
+                b[0] = static_cast<char>(b[0] - 'A' + 'a');
+            } else if (b.size() > 1 && static_cast<unsigned char>(b[0]) == 0xC3 && static_cast<unsigned char>(b[1]) >= 0x80 &&
+                       static_cast<unsigned char>(b[1]) <= 0x9E && static_cast<unsigned char>(b[1]) != 0x97) {
+                b[1] = static_cast<char>(static_cast<unsigned char>(b[1]) + 0x20);
+            }
             out << " «" << a << "; pero " << b << "»";
         }
         for (const AssemblyPhrase* phrase : doubts ? std::vector<const AssemblyPhrase*>{} : said[h]) {
@@ -2764,6 +2788,59 @@ std::string TextGame::work_label(WorkId id) const {
     return what + (w->owner != kNobody ? " de " + plain_name(w->owner) : std::string()) + " (obra " + std::to_string(id) + ")";
 }
 
+// P1353 (calidad-0082.md §16.3): how long a work has not advanced.
+std::string TextGame::stall_span(std::int64_t days) {
+    if (days < 21) return std::to_string(days) + (days == 1 ? " día" : " días");
+    if (days < 63) return std::to_string((days + 3) / 7) + " semanas";
+    const std::int64_t months = (days + 15) / 30;
+    return std::to_string(months) + (months == 1 ? " mes" : " meses");
+}
+
+// P1353: why a work stalls, in the words of `obras` and the report (stall_code).
+std::string TextGame::stall_words(const ConstructionSystem::Stall& st) const {
+    if (construction_ == nullptr) return {};
+    const ConstructionData& data = construction_->data();
+    const auto material = [&](std::uint8_t m) { return m < data.materials.size() ? lower_first(data.materials[m].name) : std::string(); };
+    const std::int32_t month = month_of(world_.date().day_of_year);
+    const auto chore = [&](std::uint8_t act) -> std::string {
+        if (agenda_ == nullptr || act >= agenda_->data().activities.size()) return {};
+        return chore_words(agenda_->data().activities[act].id, month);  // not a chore («reunirse»): nothing
+    };
+    switch (st.why) {
+        case stall_code::kPaused: return "parada por orden";
+        case stall_code::kMaterial: {
+            const std::int64_t loads = st.loads.round_int();
+            std::string text = "falta material";
+            if (const std::string m = material(st.material); !m.empty()) text += ": " + m;
+            if (loads > 0) text += " (faltan unas " + std::to_string(loads) + " cargas en el montón)";
+            return text;
+        }
+        case stall_code::kDeclined: return "la casa dijo que no a darle prisa";
+        case stall_code::kSeason: {
+            const std::string m = material(st.material);
+            return m.empty() ? std::string("espera a la estación: las cubiertas se arreglan en sus meses")
+                             : "espera a la estación: no es tiempo de " + m;
+        }
+        case stall_code::kOtherWork: {
+            std::string other = work_label(st.other);
+            if (const std::size_t at = other.find(" (obra "); at != std::string::npos) other.resize(at);
+            return "espera otra tarea: están con " + other;
+        }
+        case stall_code::kPeople: {
+            if (st.adults == 0) return "falta gente: no hay en la casa nadie en edad de hacerla";
+            if (construction_ != nullptr && st.activity == data.build_activity) return "falta gente: van a la obra, pero no hay tarea que puedan hacer";
+            std::string first = chore(st.activity);
+            std::string second = st.all_same ? std::string() : chore(st.activity2);
+            if (first.empty()) std::swap(first, second);
+            if (first.empty()) return "falta gente";
+            const std::string what = second.empty() || second == first ? first : first + " y " + second;
+            if (st.adult != kNobody) return "falta gente: " + plain_name(st.adult) + " está con " + what;
+            return std::string("falta gente: ") + (st.all_same ? "todos con " : "están con ") + what;
+        }
+        default: return {};
+    }
+}
+
 std::string TextGame::sleeps_text(PersonId member, const ConstructionSystem* from) const {
     const ConstructionSystem* construction = from != nullptr ? from : construction_;
     const ConstructionSystem::PersonState* s = construction != nullptr ? construction->person(member) : nullptr;
@@ -2866,6 +2943,15 @@ void TextGame::show_works(std::ostream& out) const {
             << "\n";
     }
     if (shown == 0) out << "  Ninguna obra abierta.\n";
+    // P1353: a work without advance for stall_days or more says why, always.
+    for (const ConstructionSystem::Work& w : construction_->works()) {
+        if (w.settlement != castro_) continue;
+        const ConstructionSystem::Stall st = construction_->stall_reason(world_, w);
+        if (st.why == stall_code::kNone || st.days < data.params.stall_days) continue;
+        std::string label = work_label(w.id);
+        if (!label.empty()) label[0] = static_cast<char>(label[0] - 'a' + 'A');
+        out << "  " << label << ": sin avanzar desde hace " << stall_span(st.days) << " · " << stall_words(st) << ".\n";
+    }
     // Who works today, and where.
     // QA 0082 (9): the places count half-days (a person can be in the wood in the morning and
     // in the castro in the afternoon), so the line says so and the parts add up to the total.

@@ -120,6 +120,7 @@ constexpr ParamSlot kBuildParameters[] = {
     ip("separacion_obras_dm", "dm", &BP::gap_dm, 0, 1000),
     ip("croa_semieje_x_dm", "dm", &BP::croa_x_dm, 10, 100000),
     ip("croa_semieje_y_dm", "dm", &BP::croa_y_dm, 10, 100000),
+    ip("obra_parada_dias", "dias", &BP::stall_days, 1, 120),
 };
 
 struct Rec {

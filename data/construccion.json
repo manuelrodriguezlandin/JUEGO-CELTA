@@ -1650,6 +1650,15 @@
       ],
       "documento": "docs/historia/castros/castrolandin.md",
       "nota": "Medio ancho de la croa de Castrolandín (§1, planta del recinto)."
+    },
+    {
+      "id": "obra_parada_dias",
+      "tipo": "parametro",
+      "valor": 14,
+      "unidad": "dias",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/calidad-0082.md",
+      "nota": "Una obra sin avance estos días: el parte dice por qué, una vez, y «obras» lo dice siempre (P1353, §16.3)."
     }
   ]
 }

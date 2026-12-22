@@ -1046,8 +1046,38 @@ TEST_CASE("Talk: answers by group (P1289) and lines without answer (P1290)") {
     };
     CHECK(group_of("tiempo_lluvia") == "lena_a_mano");
     CHECK(group_of("helada") == "lena_a_mano");
-    CHECK(group_of("siega_lluvia") == "y_la_vuestra");
     CHECK(group_of("cosecha_otra") == "y_la_vuestra");
+    // P1354 (RC3): the rain in the harvest, her own harvest done and the praise, each with its group.
+    CHECK(group_of("siega_lluvia") == "os_ayudo");
+    CHECK(group_of("cosecha_propia") == "ha_dado_bien");
+    CHECK(group_of("chisme_habilidad") == "se_lo_ha_ganado");
+    CHECK(group_of("chisme_contagio") == "quien_lo_dice");
+    // P1355 (Q2-12): the marks of §15.1 of the bank, and «sin_sujeto» on what names nobody.
+    const auto text_of = [&](std::string_view id, std::size_t i) -> const TalkText& {
+        const TalkTemplate* t = talk.find(id);
+        REQUIRE(t != nullptr);
+        REQUIRE(i < t->texts.size());
+        return t->texts[i];
+    };
+    CHECK(text_of("fiebre", 3).witness);     // 2a-4, the case of the QA
+    CHECK_FALSE(text_of("fiebre", 5).witness);
+    CHECK(text_of("chisme_habilidad", 0).hearsay);  // 8a-1
+    CHECK(text_of("chisme_habilidad", 1).witness);  // 8a-2
+    std::size_t witnesses = 0, hearsay = 0, no_subject = 0;
+    for (const TalkTemplate& t : talk.templates) {
+        for (const TalkText& x : t.texts) {
+            witnesses += x.witness ? 1U : 0U;
+            hearsay += x.hearsay ? 1U : 0U;
+            no_subject += x.no_subject ? 1U : 0U;
+            CHECK_FALSE((x.witness && x.hearsay));
+            const bool named = x.text.find("{persona}") != std::string::npos || x.text.find("{los_de}") != std::string::npos ||
+                               x.text.find("{casa}") != std::string::npos || x.text.find("{fuera}") != std::string::npos;
+            if (named) CHECK_FALSE(x.no_subject);
+        }
+    }
+    CHECK(witnesses > 40);
+    CHECK(hearsay > 10);
+    CHECK(no_subject > 0);
     CHECK(group_of("faena") == "necesitais_manos");
     CHECK(group_of("anio_bellota_mala") == "como_andais_grano");
     CHECK(group_of("matanza_larga") == "como_andais_invierno");

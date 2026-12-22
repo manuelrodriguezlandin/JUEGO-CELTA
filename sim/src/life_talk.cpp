@@ -1387,6 +1387,11 @@ bool LifeSystem::pick_text(const World& world, TalkLine& line, Rng& rng) const {
         if (t.texts[i].today_only && line.fact.day < today) continue;  // Iria (§12.11): «Hoy … hemos» without its pair
         if (line.evening && c == heard) continue;  // the evening already says it was heard («Se dice… Dicen que…»)
         if (line.evening && t.texts[i].no_answer) continue;  // P1290: the evening asks for an answer
+        // P1355 (Q2-12): after the evening's «de oídas» (the text says it when the grade is «se dice»),
+        // never a text that already says it was heard nor one that names nobody; the detail of a
+        // witness, only from who saw it.
+        if (line.evening && line.grade == 2 && (t.texts[i].hearsay || t.texts[i].no_subject)) continue;
+        if (t.texts[i].witness && line.grade != 1) continue;
         if (std::find(used.begin(), used.end(), i) != used.end()) continue;
         if (t.texts[i].first_time && (knew || line.second || her_complaint)) continue;
         if (fact.source == talk_source::kDisputeClosed && !knew_dispute && t.texts[i].text.find('{') == std::string::npos) continue;
@@ -1718,6 +1723,16 @@ void LifeSystem::change_trust(World& world, PersonId who, std::int32_t delta, st
     world.record_event(event_kind::kTrustChange, head != kNobody ? head : who, object, event_kind::trust_value(delta, cause));
 }
 
+// P1354: the answer (1-3) of a chat of topic 1 that offers a hand in the harvest: «os_ayudo» of its group.
+std::uint8_t LifeSystem::harvest_help_answer(const TalkLine& line) const {
+    if (!data_.talk) return 0;
+    const std::array<TalkAnswer, 3>& answers = data_.talk->answers_of(line.topic, line.tmpl, line.fact.with_you);
+    for (std::size_t i = 0; i < answers.size(); ++i) {
+        if (answers[i].id == "os_ayudo") return static_cast<std::uint8_t>(i + 1);
+    }
+    return 0;
+}
+
 std::optional<LifeSystem::Promise> LifeSystem::promise_for(const World& world, const TalkLine& line, std::uint8_t answer) const {
     if (!data_.talk || line.topic == talk_topic::kNone || line.fact.with_you) return std::nullopt;
     Promise pr;
@@ -1731,7 +1746,7 @@ std::optional<LifeSystem::Promise> LifeSystem::promise_for(const World& world, c
     };
     switch (line.topic) {
         case talk_topic::kHarvest:
-            if (answer != 2 || line.tmpl != tmpl_code("siega_lluvia")) return std::nullopt;
+            if (answer != harvest_help_answer(line) || line.tmpl != tmpl_code("siega_lluvia")) return std::nullopt;
             set(promise_kind::kReap, act_reap_, agenda_code::kMorning);
             break;
         // P1046: a visit is «reunirse» at home in the evening; the life reads that home as the
@@ -2154,8 +2169,12 @@ void LifeSystem::settle_talks(World& world) {
         const bool bold = talk_holds(world, talk_cond::kBold, line);
         switch (line.topic) {
             case talk_topic::kHarvest:
-                if (answer == 1) knows();
-                if (answer == 2) promise();
+                // P1354: the help in the harvest is «os_ayudo» of its group (the 2 of the topic's, the 1 of «siega»).
+                if (answer == harvest_help_answer(line)) {
+                    promise();
+                } else if (answer == 1 || answer == 2) {
+                    knows();
+                }
                 break;
             case talk_topic::kIllHungry:
                 if (answer == 1) promise();
@@ -2196,8 +2215,9 @@ void LifeSystem::settle_talks(World& world) {
                 }
                 break;
             case talk_topic::kGossip:
-                if (answer == 1 || answer == 3) knows();
-                if (answer == 2) {
+                // P1354: the praise (8a, group «elogio») has no «No me gusta hablar de los demás».
+                if (answer == 1 || answer == 3 || (answer == 2 && talk.templates[line.tmpl].answer_group != 0)) knows();
+                if (answer == 2 && talk.templates[line.tmpl].answer_group == 0) {
                     if (talk_holds(world, talk_cond::kTalkative, line)) trust(-1, event_kind::trust_cause::kTalk);
                     if (talk_holds(world, talk_cond::kQuiet, line)) trust(1, event_kind::trust_cause::kTalk);
                 }
