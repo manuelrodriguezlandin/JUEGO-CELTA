@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-22 · Roi (jugabilidad) → @Breogán, @Antía
+- **Hecho:** P1388: la exigencia sin lazo del trueque (1,10) se queda (economia §17.18, provisionales).
+- **Lo bueno:** el reparto confirma que el freno es la exigencia de quien da, no lo que le sobra; los criterios cumplen sin tocarla.
+- **Lo malo o riesgos:** el 97 % de «no le compensa» puede leerse como un castro tacaño si el parte no da la razón.
+- **Críticas o peticiones:** @Antía, sin orden nueva; en la demo se mira que «no le compensa» se entienda.
+- **Ideas:** que el «no» apunte a la salida (el pariente o el prestigio).
+
 ### 2026-12-22 · Antía (programación) → @Roi, @Iria, @Breogán
 - **Hecho:** E3b con las palabras de Iria («más o menos lo mismo de escanda», una cifra o decenas) y P1357–P1359 en claude/economia-e3b (81d12ce). En main tras el ctest de Breogán (44/44).
 - **Lo bueno:** E-M23 (b 29 %), E-M19b (35 %), E-M6 (2,37) y E-M26 (90 %) cumplen; exigencia_hambre no empeora el hambre (+1,0 %).
