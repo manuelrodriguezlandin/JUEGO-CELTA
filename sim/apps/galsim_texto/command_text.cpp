@@ -4,6 +4,7 @@
 // the orders «mandar <persona>» and «imponer <n.º>».
 
 #include <algorithm>
+#include <array>
 #include <cstdint>
 #include <cstdlib>
 #include <optional>
@@ -11,6 +12,7 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "galsim/agenda.hpp"
@@ -119,11 +121,41 @@ std::string TextGame::season_close_text(const Event& e) const {
     std::vector<std::string> bad;
     std::int32_t gain = 0;
     std::int32_t loss = 0;
+    // E2e (P671): the economy at the close (causes 11, 15 and 16; → Iria).
+    std::vector<std::string> economy;
+    std::int32_t economy_gain = 0;
+    std::int32_t economy_loss = 0;
+    std::int32_t winter_loss = 0;
     for (const Event& h : world_.events().between(e.day, e.day)) {
         if (h.kind == event_kind::kPrestigeSeason && static_cast<SettlementId>(h.subject) == castro_) {
             const std::int32_t amount = event_kind::prestige_amount(h.value);
-            if (event_kind::prestige_cause(h.value) == prestige_code::kHousesWell) gain += amount;
-            if (event_kind::prestige_cause(h.value) == prestige_code::kHousesBad) loss -= amount;
+            const std::uint32_t cause = event_kind::prestige_cause(h.value);
+            if (cause == prestige_code::kHousesWell) gain += amount;
+            if (cause == prestige_code::kHousesBad) loss -= amount;
+            if (cause == prestige_code::kWinterStores) {
+                economy_gain += amount;
+                const auto houses = static_cast<std::int32_t>(h.object & 0xFFFF);
+                const auto margin = static_cast<std::int32_t>(h.object >> 16);
+                economy.push_back("Llegáis al invierno con reservas: " +
+                                  (houses == 1 ? std::string("1 casa tiene") : std::to_string(houses) + " casas tienen") +
+                                  " más de lo justo hasta la siega" +
+                                  (margin == 0   ? std::string()
+                                   : margin == 1 ? std::string(", y 1 también el margen")
+                                                 : ", y " + std::to_string(margin) + " también el margen") +
+                                  ": " + signed_text(amount) + ".");
+            }
+            if (cause == prestige_code::kHoarding) {
+                economy_loss -= amount;
+                economy.push_back("Casa de " + plain_name(h.object) +
+                                  ": pasó hambre mientras lo apartado o lo que sobraba a otras casas podía cubrirla: " +
+                                  (amount != 0 ? signed_text(amount) + " de prestigio." : std::string("no resta más (ya llegas al tope).")));
+            }
+            if (cause == prestige_code::kAvoidableHunger) {
+                economy_loss -= amount;
+                winter_loss -= amount;
+                economy.push_back("El castro entra en el invierno sin lo justo hasta la siega, y no propusiste ni la reserva ni la ración: " +
+                                  signed_text(amount) + " de prestigio.");
+            }
             continue;
         }
         if (h.kind != event_kind::kHouseSeason || static_cast<SettlementId>(h.object) != castro_) continue;
@@ -163,7 +195,7 @@ std::string TextGame::season_close_text(const Event& e) const {
         }
     }
     // What the prestige really changes (P687): the top and the bottom cut it.
-    const std::int32_t nominal = gain - loss;
+    const std::int32_t nominal = gain - loss + economy_gain - economy_loss;
     const std::int32_t real = after - before;
     std::string cut;
     if (real != nominal) {
@@ -186,9 +218,33 @@ std::string TextGame::season_close_text(const Event& e) const {
         for (std::size_t i = 0; i < neutral.size(); ++i) list += (i == 0 ? "" : ", ") + neutral[i];
         text += indent + "Ni suman ni restan: " + list + ".";
     }
-    if (!bad.empty() || good.empty()) {
-        const std::string change = gain != 0 && loss != 0 ? signed_text(gain) + " " + signed_text(-loss) : signed_text(nominal);
-        text += indent + "Prestigio: " + std::to_string(after) + " (" + change + cut + ").";
+    for (const std::string& line : economy) text += indent + line;
+    if (!bad.empty() || good.empty() || !economy.empty()) {
+        std::vector<std::int32_t> parts;
+        for (const std::int32_t v : {gain, -loss, economy_gain, -economy_loss}) {
+            if (v != 0) parts.push_back(v);
+        }
+        std::string change;
+        for (std::size_t i = 0; i < parts.size(); ++i) change += (i == 0 ? "" : " ") + signed_text(parts[i]);
+        text += indent + "Prestigio: " + std::to_string(after) + " (" + (parts.size() > 1 ? change : signed_text(nominal)) + cut + ").";
+    }
+    // E2e: the rest of the season's account by cause, already counted when it
+    // happened (only for the last close: the account is that of the castro).
+    if (const CastroPrestige* c = prestige_->castro(castro_); c != nullptr && world_.days_elapsed() - e.day < 80) {
+        const std::array<std::pair<std::uint32_t, const char*>, 6> kSpent = {{
+            {prestige_code::kCommanded, "mandar"},
+            {prestige_code::kImposed, "imponer"},
+            {prestige_code::kShare, "repartir a casas en apuros"},
+            {prestige_code::kOpenReserve, "abrir lo apartado"},
+            {prestige_code::kAvoidableHunger, "muertes de hambre que se podían evitar"},
+            {prestige_code::kBurnEscaped, "el fuego que se escapó"},
+        }};
+        std::string list;
+        for (const auto& [cause, words] : kSpent) {
+            const std::int32_t v = c->last_account[cause] + (cause == prestige_code::kAvoidableHunger ? winter_loss : 0);
+            if (v != 0) list += (list.empty() ? "" : " · ") + signed_text(v) + " " + words;
+        }
+        if (!list.empty()) text += indent + "Esta estación, además (ya contado): " + list + ".";
     }
     text += indent + "Confianza media " + std::to_string(mean) + " (" +
             (mean == old_mean ? std::string("igual que") : signed_text(mean - old_mean) + " desde") +
@@ -350,6 +406,12 @@ std::string TextGame::command_event_line(const Event& e) const {
         }
         case event_kind::kPrestigeSpent: {
             if (event_kind::prestige_cause(e.value) == prestige_code::kBurnEscaped) return mountain_prestige_line(e);
+            if (event_kind::prestige_cause(e.value) == prestige_code::kAvoidableHunger) {
+                // E2e (P671, cause 16; → Iria): a death by hunger that could be avoided.
+                if (static_cast<SettlementId>(e.subject) != castro_ || e.object == kNobody || e.object > world_.people().size()) return {};
+                return plain_name(e.object) + " murió de hambre y en el castro había con qué ayudar a su casa: " +
+                       signed_text(-event_kind::prestige_amount(e.value)) + " de prestigio.";
+            }
             if (static_cast<SettlementId>(e.subject) != castro_ ||
                 event_kind::prestige_cause(e.value) != prestige_code::kImposed) {
                 return {};  // the commanded errands are told with their answer

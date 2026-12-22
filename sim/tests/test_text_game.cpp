@@ -1293,13 +1293,15 @@ TEST_CASE("QA 1 of the mountain: the windy eve and the fire's cuts in Iria's wor
     const auto run = [&](const char* factor) {
         const std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
         REQUIRE_MESSAGE(game != nullptr, error);
-        // The theft of the night of 3 November stops «dia 315» (W15, ADR 0063 §16.2.4): on to 29 January.
+        // The theft of the night of 3 November stops «dia 315» (W15, ADR 0063 §16.2.4) and, since the
+        // economy's closes (E2e-3: one more event at the winter close moves the conflicts' draws),
+        // another one stops «dia 40» in January: «seguir» goes on to the windy eve.
         return play(*game, {"dia 315", "seguir", "dia 40", "quemar monte", "seguir", "monte", factor, "quemar monte mañana", "seguir",
                             "cuentas"});
     };
     // Seed 30: the order waits for a good day; the windy eve cuts and says what happens if nothing is done.
     const std::string one = run("fuego 8");
-    CHECK(one.find("(Se corta el tiempo tras 4 días: mañana viene viento: el monte del castro espera a un día sin viento.)") !=
+    CHECK(one.find("(Se corta el tiempo tras 21 días: mañana viene viento: el monte del castro espera a un día sin viento.)") !=
           std::string::npos);
     CHECK(one.find("Mañana viene viento: no es día de quemar; el monte del castro espera a un día sin viento.") != std::string::npos);
     // One place reached: the cut names it, Alto do Castro by its name (never «el castro viejo» in the parte).
@@ -1314,7 +1316,7 @@ TEST_CASE("QA 1 of the mountain: the windy eve and the fire's cuts in Iria's wor
     CHECK(many.find("(Se corta el tiempo tras 1 día: el fuego de la quema se ha escapado.)") != std::string::npos);
     CHECK(many.find("Una chispa prendió la cubierta de la casa de Nicer.") != std::string::npos);
     CHECK(many.find("La quema que mandaste se salió de vuestro monte: pierdes prestigio") != std::string::npos);
-    CHECK(many.find("Prestigio: 73") != std::string::npos);
+    CHECK(many.find("Prestigio: 75") != std::string::npos);  // 80 with the winter's stores (E2e-3), -5 for the escape
 }
 
 // ---- Stage 4b of C1, the text (ADR 0063 §16.2.4, §19.2) ----

@@ -483,6 +483,27 @@ if(GALSIM_BUILD_TESTS)
         "-DNEEDLES=DESPENSA DE CASTROLANDÍN;CASA DE REBURRUS;LO COMÚN DE CASTROLANDÍN;Despensa: ;lo justo: ;no le llega la comida hasta la siega"
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_despensa.cmake)
 
+    # The debts of El común (E2d, ADR 0079): the year of un_ano.txt with a loan
+    # between kin asked for (900), forgiving it asked twice (902: a «no» and a
+    # «yes»), the sure «no» between houses that are not kin, the reserve voted
+    # in summer and opened in autumn (901) and given back; repeated from its
+    # orders (also by galsim --ordenes) and saved, quit and loaded with the
+    # debt to the reserve alive.
+    add_test(NAME texto_deudas
+      COMMAND ${CMAKE_COMMAND}
+        -DTEXTO=$<TARGET_FILE:galsim_texto>
+        -DGALSIM=$<TARGET_FILE:galsim_cli>
+        -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/deudas.txt
+        -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_deudas
+        "-DNEEDLES=no son parientes: entre ellas no se presta;la casa de Burnus presta unos 60 kg de grano a la casa de Camalus;La casa de Camalus debe a la de Burnus;Debe a la casa de Burnus;no quiere perdonar lo que le debe la de Camalus;le perdona a la de Camalus lo que le debe, porque se lo pediste;se abre lo apartado de las casas para la casa de Veroblius;La casa de Veroblius debe a lo apartado;Debe a lo apartado;la casa de Veroblius devuelve a lo apartado lo que se le dio;Ninguna casa del castro debe nada a otra"
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_repeticion.cmake)
+    add_test(NAME texto_deudas_guardar
+      COMMAND ${CMAKE_COMMAND}
+        -DTEXTO=$<TARGET_FILE:galsim_texto>
+        -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/deudas.txt
+        -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_deudas_guardar
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_guardar.cmake)
+
     # Performance tests (ADR 0029, ADR 0041), timed against a budget. Only in
     # optimized builds: debug builds cross-check the fast paths against full
     # scans and would measure that instead. Run alone with: ctest -L lento.

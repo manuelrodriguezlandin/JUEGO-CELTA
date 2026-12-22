@@ -105,10 +105,24 @@ inline constexpr std::uint32_t kLoanUnpaid = 21;
 inline constexpr std::uint32_t kForgiveAsked = 22;
 // Opening the castro's reserve to a house (901): a spending like a command.
 inline constexpr std::uint32_t kOpenReserve = 23;
-// Causes with a slot in the season's account (saved and hashed): it grows to
-// 11 when stage 5 of ADR 0063 records the new causes, with the account's save
-// section extended at the end.
+// The economy at the close of a season (P671, modos-de-juego §4.10.2 bis;
+// recorded by the prestige as kPrestigeSeason): 11 the houses that reach the
+// winter with their food above lo justo (object = how many); 15 a house that
+// spent reservas_acaparar_dias below lo justo while the castro could have
+// covered it (one event a house, object = its head). 16, the hunger that
+// could be avoided: a death by hunger with food in the castro for four weeks
+// of its house (kPrestigeSpent recorded by the food, object = the dead), or
+// entering the winter below lo justo without having proposed the reserve
+// (106) or the ration (102) in the year (kPrestigeSeason, object 0).
+inline constexpr std::uint32_t kWinterStores = 11;
+inline constexpr std::uint32_t kHoarding = 15;
+inline constexpr std::uint32_t kAvoidableHunger = 16;
+// Causes with a slot in the first part of the saved account (a block of
+// before carries these six only).
 inline constexpr std::uint32_t kCauses = 6;
+// Causes with a slot in the season's account (saved and hashed): 0 to 23; the
+// slots from kCauses on go in the fourth part of the block (E2e).
+inline constexpr std::uint32_t kAccountCauses = 24;
 // How a house closed a season (kHouseSeason, P687, P689). Fixed.
 inline constexpr std::uint32_t kVerdictWell = 0;
 inline constexpr std::uint32_t kVerdictNeutral = 1;
@@ -146,6 +160,15 @@ struct PrestigeParams {
     std::int32_t loaded_errands = 2;
     std::int32_t trust_command_kin = 50;  // % of the commanded house's loss for each kin house (P689)
     std::int32_t rival_resentment = 30;   // a house below this trust is resentful (P689)
+    // The economy (P671; E2e): causes 11, 15 and 16.
+    std::int32_t stores_house = 1;        // reservas_casa: a house above lo justo when the autumn closes
+    std::int32_t stores_margin = 1;       // reservas_margen: one more above its margin
+    std::int32_t stores_cap = 12;         // reservas_tope: at most, a year
+    std::int32_t hoard = 3;               // acaparar: a house left below lo justo while it could be covered
+    std::int32_t hoard_days = 14;         // acaparar_dias: days of the season below lo justo
+    std::int32_t hoard_cap = 9;           // acaparar_tope: at most, a season
+    std::int32_t avoidable_death = 8;     // hambre_evitable: a death by hunger that could be avoided
+    std::int32_t unforeseen_winter = 5;   // invierno_sin_prever: below lo justo, without proposing 106 or 102
 };
 
 struct PrestigeData {
@@ -181,8 +204,8 @@ struct CastroPrestige {
     std::int64_t spent_day = -1;      // last day whose spending was subtracted
     std::int64_t enabled_day = 0;     // the rank does not go up in the first year (P652)
     // The account of the open season and of the last closed one, by cause.
-    std::array<std::int32_t, prestige_code::kCauses> account{};
-    std::array<std::int32_t, prestige_code::kCauses> last_account{};
+    std::array<std::int32_t, prestige_code::kAccountCauses> account{};
+    std::array<std::int32_t, prestige_code::kAccountCauses> last_account{};
     std::int32_t last_well = 0;       // houses well and badly off at the last close
     std::int32_t last_bad = 0;
     std::int64_t commands = 0;        // since enabled: errands commanded, votes imposed, spent in all
@@ -280,11 +303,19 @@ private:
         std::uint8_t hungry = 0;   // went hungry this season (weekly sample)
         std::uint16_t errands = 0; // errands accepted or commanded this season
         std::uint8_t commanded = 0; // errands commanded this season
+        // E2e (cause 15): days of this season the house was below lo justo
+        // while the castro could have covered it (weekly look, 7 a look).
+        std::uint8_t short_days = 0;
+        bool old_part_empty() const noexcept { return hungry == 0 && errands == 0 && commanded == 0; }
         friend bool operator==(const PersonSeason&, const PersonSeason&) = default;
     };
     CastroPrestige* castro_mut(SettlementId id) noexcept;
     void apply_today(World& world);
     void close_season(World& world, CastroPrestige& c, std::int32_t closed_season);
+    // E2e: the economy at the close (causes 11, 15 and 16), recorded as
+    // kPrestigeSeason; returns the prestige it changes.
+    std::int32_t close_economy(World& world, CastroPrestige& c, std::int32_t closed_season,
+                               const std::vector<HouseSeasonView>& closes, const std::vector<PersonId>& houses);
     void change_house_trust(World& world, std::span<const PersonId> houses, PersonId house, PersonId head,
                             std::int32_t base, std::int32_t delta, std::uint32_t cause);
     std::int32_t mean_trust(const World& world, SettlementId settlement) const;

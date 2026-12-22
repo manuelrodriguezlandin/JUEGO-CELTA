@@ -68,6 +68,14 @@ constexpr ParamSlot kPrestigeParameters[] = {
     {"encargos_casa_cargada", "encargos", &PP::loaded_errands, 1, 100},
     {"confianza_mandar_parientes", "porcentaje", &PP::trust_command_kin, 0, 100},
     {"voz_rival_rencor", "confianza", &PP::rival_resentment, 0, 100},
+    {"reservas_casa", "prestigio", &PP::stores_house, 0, 20},
+    {"reservas_margen", "prestigio", &PP::stores_margin, 0, 20},
+    {"reservas_tope", "prestigio", &PP::stores_cap, 0, 100},
+    {"acaparar", "prestigio", &PP::hoard, 0, 50},
+    {"acaparar_dias", "dias", &PP::hoard_days, 7, 91},
+    {"acaparar_tope", "prestigio", &PP::hoard_cap, 0, 100},
+    {"hambre_evitable", "prestigio", &PP::avoidable_death, 0, 100},
+    {"invierno_sin_prever", "prestigio", &PP::unforeseen_winter, 0, 100},
 };
 
 std::int32_t clamp100(std::int64_t v) { return static_cast<std::int32_t>(std::clamp<std::int64_t>(v, 0, 100)); }
@@ -314,8 +322,9 @@ void PrestigeSystem::apply_today(World& world) {
         const std::int32_t amount = event_kind::prestige_amount(e.value);
         const std::uint32_t cause = event_kind::prestige_cause(e.value);
         c->prestige = clamp100(std::int64_t{c->prestige} - amount);
-        if (cause < prestige_code::kCauses) c->account[cause] -= amount;
-        if (cause != prestige_code::kBurnEscaped && amount > 0) c->spent += amount;  // a loss or a gain (E2d, 12), not a spending
+        if (cause < prestige_code::kAccountCauses) c->account[cause] -= amount;
+        // A loss (the fire, the avoidable hunger) or a gain (E2d, 12), not a spending.
+        if (cause != prestige_code::kBurnEscaped && cause != prestige_code::kAvoidableHunger && amount > 0) c->spent += amount;
         if (cause == prestige_code::kCommanded) ++c->commands;
         if (cause == prestige_code::kImposed) ++c->impositions;
         if (agenda_ == nullptr || assembly_ == nullptr) continue;
@@ -454,6 +463,83 @@ std::vector<HouseSeasonView> PrestigeSystem::season_houses(const World& world, S
     return out;
 }
 
+// E2e (P671, modos-de-juego §4.10.2 bis): the economy at the close of a
+// season. 15 at every close: each house that spent acaparar_dias or more of
+// the season below lo justo while the castro could have covered it (the
+// weekly look of on_day), up to acaparar_tope. At the close of the autumn,
+// 11: each house with its food and its part of the reserve above lo justo,
+// one more above its margin, up to reservas_tope; and 16: the castro enters
+// the winter below lo justo without a proposal of the reserve (106) or the
+// ration (102) in the year. The houses hoarding are named one event each (0
+// once the cap is reached); the rest one event a cause.
+std::int32_t PrestigeSystem::close_economy(World& world, CastroPrestige& c, std::int32_t closed_season,
+                                           const std::vector<HouseSeasonView>& closes, const std::vector<PersonId>& houses) {
+    if (food_ == nullptr || !food_->enabled_for(c.id)) return 0;
+    const PrestigeParams& p = data_.params;
+    const std::int64_t today = world.days_elapsed();
+    const std::span<const Person> all = world.people().all();
+    std::int32_t delta = 0;
+    // 15: hoarding.
+    if (!closes.empty() && p.hoard_days > 0) {
+        std::vector<std::uint8_t> short_of(closes.size(), 0);
+        for (const PersonId id : world.people().living()) {
+            if (all[id - 1].home != c.id || id > houses.size() || id > season_.size()) continue;
+            for (std::size_t h = 0; h < closes.size(); ++h) {
+                if (closes[h].house == houses[id - 1]) short_of[h] = std::max(short_of[h], season_[id - 1].short_days);
+            }
+        }
+        std::int32_t taken = 0;
+        for (std::size_t h = 0; h < closes.size(); ++h) {
+            if (short_of[h] < p.hoard_days) continue;
+            const std::int32_t amount = std::clamp(p.hoard_cap - taken, 0, p.hoard);
+            taken += amount;
+            c.account[prestige_code::kHoarding] -= amount;
+            delta -= amount;
+            world.record_event(event_kind::kPrestigeSeason, c.id, closes[h].head,
+                               event_kind::prestige_value(-amount, prestige_code::kHoarding));
+        }
+    }
+    if (closed_season != static_cast<std::int32_t>(Season::Autumn)) return delta;
+    const CastroCover cover = food_->cover_today(world, c.id);
+    if (cover.size() == 0) return delta;
+    // 11: the stores for the winter.
+    std::int32_t above_just = 0;
+    std::int32_t above_margin = 0;
+    std::int64_t have = 0;
+    std::int64_t just = 0;
+    for (std::size_t g = 0; g < cover.size(); ++g) {
+        const std::int64_t stores = cover.free[g] + cover.reserve[g];
+        have += stores;
+        just += cover.just[g];
+        if (stores < cover.just[g]) continue;
+        ++above_just;
+        above_margin += stores >= cover.margin[g] ? 1 : 0;
+    }
+    const std::int32_t stores_gain = std::min(above_just * p.stores_house + above_margin * p.stores_margin, p.stores_cap);
+    if (stores_gain > 0) {
+        c.account[prestige_code::kWinterStores] += stores_gain;
+        delta += stores_gain;
+        world.record_event(event_kind::kPrestigeSeason, c.id,
+                           static_cast<std::uint32_t>(above_just) | (static_cast<std::uint32_t>(above_margin) << 16),
+                           event_kind::prestige_value(stores_gain, prestige_code::kWinterStores));
+    }
+    // 16: the winter not foreseen.
+    if (have < just && p.unforeseen_winter > 0) {
+        bool foreseen = false;
+        for (const Order& o : world.orders().all()) {
+            foreseen = foreseen || ((o.kind == order_kind::kHarvestStore || o.kind == order_kind::kRationing) && o.target == c.id &&
+                                    o.submitted_day > today - kDaysPerYear);
+        }
+        if (!foreseen) {
+            c.account[prestige_code::kAvoidableHunger] -= p.unforeseen_winter;
+            delta -= p.unforeseen_winter;
+            world.record_event(event_kind::kPrestigeSeason, c.id, 0,
+                               event_kind::prestige_value(-p.unforeseen_winter, prestige_code::kAvoidableHunger));
+        }
+    }
+    return delta;
+}
+
 void PrestigeSystem::close_season(World& world, CastroPrestige& c, std::int32_t closed_season) {
     const std::int64_t today = world.days_elapsed();
     const PrestigeParams& p = data_.params;
@@ -463,8 +549,9 @@ void PrestigeSystem::close_season(World& world, CastroPrestige& c, std::int32_t 
     // resentful house (P689).
     std::vector<HouseSeasonView> closes = season_houses(world, c.id, closed_season);
     PersonId resentful = kNobody;
+    const std::vector<PersonId> houses =
+        closes.empty() ? std::vector<PersonId>{} : provisional_households(world, agenda_->data().params, demography_, today);
     if (!closes.empty()) {
-        const std::vector<PersonId> houses = provisional_households(world, agenda_->data().params, demography_, today);
         Fixed heaviest;
         for (HouseSeasonView& house : closes) {
             if (house.verdict == prestige_code::kVerdictBad) {
@@ -494,7 +581,6 @@ void PrestigeSystem::close_season(World& world, CastroPrestige& c, std::int32_t 
     const std::int32_t gain = well * p.house_well;
     const std::int32_t loss = bad * p.house_bad;
     const std::int32_t prestige_before = c.prestige;
-    c.prestige = clamp100(std::int64_t{c.prestige} + gain - loss);
     c.account[prestige_code::kHousesWell] += gain;
     c.account[prestige_code::kHousesBad] -= loss;
     if (gain != 0) {
@@ -505,6 +591,8 @@ void PrestigeSystem::close_season(World& world, CastroPrestige& c, std::int32_t 
         world.record_event(event_kind::kPrestigeSeason, c.id, static_cast<std::uint32_t>(bad),
                            event_kind::prestige_value(-loss, prestige_code::kHousesBad));
     }
+    const std::int32_t economy = close_economy(world, c, closed_season, closes, houses);
+    c.prestige = clamp100(std::int64_t{c.prestige} + gain - loss + economy);
     c.last_well = well;
     c.last_bad = bad;
 
@@ -592,6 +680,20 @@ void PrestigeSystem::on_day(World& world) {
             if (castro(all[id - 1].home) == nullptr) continue;
             if (food_->hunger_of(id) >= low) person(id).hungry = 1;
         }
+        // E2e (cause 15): the houses below lo justo that the castro could
+        // have covered this week (the reserve of the others and what they
+        // have above their margin).
+        for (const CastroPrestige& c : castros_) {
+            const CastroCover cover = food_->cover_today(world, c.id);
+            for (std::size_t g = 0; g < cover.size(); ++g) {
+                if (cover.gap[g] <= 0 || cover.could_for(g) < cover.gap[g]) continue;
+                for (const PersonId id : cover.members[g]) {
+                    if (id < 1 || id > all.size() || all[id - 1].is_dead()) continue;
+                    PersonSeason& s = person(id);
+                    s.short_days = static_cast<std::uint8_t>(std::min(255, s.short_days + 7));
+                }
+            }
+        }
     }
     for (CastroPrestige& c : castros_) {
         if (c.season == season) continue;
@@ -618,8 +720,19 @@ std::uint64_t PrestigeSystem::state_hash() const noexcept {
         h = hash_mix(h, c.rival);
         h = hash_mix(h, static_cast<std::uint64_t>(c.spent_day));
         h = hash_mix(h, static_cast<std::uint64_t>(c.enabled_day));
-        for (const std::int32_t a : c.account) h = hash_mix(h, static_cast<std::uint64_t>(static_cast<std::int64_t>(a)));
-        for (const std::int32_t a : c.last_account) h = hash_mix(h, static_cast<std::uint64_t>(static_cast<std::int64_t>(a)));
+        for (std::size_t i = 0; i < prestige_code::kCauses; ++i) {
+            h = hash_mix(h, static_cast<std::uint64_t>(static_cast<std::int64_t>(c.account[i])));
+        }
+        for (std::size_t i = 0; i < prestige_code::kCauses; ++i) {
+            h = hash_mix(h, static_cast<std::uint64_t>(static_cast<std::int64_t>(c.last_account[i])));
+        }
+        // E2e: the causes from kCauses on, only if any (worlds without them keep their hash).
+        for (std::size_t i = prestige_code::kCauses; i < prestige_code::kAccountCauses; ++i) {
+            if (c.account[i] != 0) h = hash_mix(hash_mix(h, 0x100 + i), static_cast<std::uint64_t>(static_cast<std::int64_t>(c.account[i])));
+            if (c.last_account[i] != 0) {
+                h = hash_mix(hash_mix(h, 0x200 + i), static_cast<std::uint64_t>(static_cast<std::int64_t>(c.last_account[i])));
+            }
+        }
         h = hash_mix(h, static_cast<std::uint64_t>(c.last_well));
         h = hash_mix(h, static_cast<std::uint64_t>(c.last_bad));
         h = hash_mix(h, static_cast<std::uint64_t>(c.commands));
@@ -640,6 +753,7 @@ std::uint64_t PrestigeSystem::state_hash() const noexcept {
         h = hash_mix(h, season_[i].hungry);
         h = hash_mix(h, season_[i].errands);
         h = hash_mix(h, season_[i].commanded);
+        if (season_[i].short_days != 0) h = hash_mix(h, 0x5300U | season_[i].short_days);
     }
     return h;
 }
@@ -659,8 +773,8 @@ void PrestigeSystem::save(Writer& out) const {
         out.u32(c.rival);
         out.i64(c.spent_day);
         out.i64(c.enabled_day);
-        for (const std::int32_t a : c.account) out.i32(a);
-        for (const std::int32_t a : c.last_account) out.i32(a);
+        for (std::size_t i = 0; i < prestige_code::kCauses; ++i) out.i32(c.account[i]);
+        for (std::size_t i = 0; i < prestige_code::kCauses; ++i) out.i32(c.last_account[i]);
         out.i32(c.last_well);
         out.i32(c.last_bad);
         out.i64(c.commands);
@@ -676,10 +790,10 @@ void PrestigeSystem::save(Writer& out) const {
         out.i32(offsets_[i]);
     }
     std::uint32_t used = 0;
-    for (const PersonSeason& s : season_) used += s == PersonSeason{} ? 0U : 1U;
+    for (const PersonSeason& s : season_) used += s.old_part_empty() ? 0U : 1U;
     out.u32(used);
     for (std::size_t i = 0; i < season_.size(); ++i) {
-        if (season_[i] == PersonSeason{}) continue;
+        if (season_[i].old_part_empty()) continue;
         out.u32(static_cast<std::uint32_t>(i + 1));
         out.u8(season_[i].hungry);
         out.u16(season_[i].errands);
@@ -692,6 +806,21 @@ void PrestigeSystem::save(Writer& out) const {
     }
     // Third part (QA 2, N1): why the rival speaks.
     for (const CastroPrestige& c : castros_) out.u8(c.rival_cause);
+    // Fourth part (E2e): the account's causes from kCauses on, and the days
+    // below lo justo that could be covered (cause 15). A block of before ends
+    // above and loads with zeros.
+    for (const CastroPrestige& c : castros_) {
+        for (std::size_t i = prestige_code::kCauses; i < prestige_code::kAccountCauses; ++i) out.i32(c.account[i]);
+        for (std::size_t i = prestige_code::kCauses; i < prestige_code::kAccountCauses; ++i) out.i32(c.last_account[i]);
+    }
+    std::uint32_t short_count = 0;
+    for (const PersonSeason& s : season_) short_count += s.short_days != 0 ? 1U : 0U;
+    out.u32(short_count);
+    for (std::size_t i = 0; i < season_.size(); ++i) {
+        if (season_[i].short_days == 0) continue;
+        out.u32(static_cast<std::uint32_t>(i + 1));
+        out.u8(season_[i].short_days);
+    }
 }
 
 bool PrestigeSystem::load(Reader& in) {
@@ -717,8 +846,8 @@ bool PrestigeSystem::load(Reader& in) {
         c.rival = in.u32();
         c.spent_day = in.i64();
         c.enabled_day = in.i64();
-        for (std::int32_t& a : c.account) a = in.i32();
-        for (std::int32_t& a : c.last_account) a = in.i32();
+        for (std::size_t k = 0; k < prestige_code::kCauses; ++k) c.account[k] = in.i32();
+        for (std::size_t k = 0; k < prestige_code::kCauses; ++k) c.last_account[k] = in.i32();
         c.last_well = in.i32();
         c.last_bad = in.i32();
         c.commands = in.i64();
@@ -787,6 +916,29 @@ bool PrestigeSystem::load(Reader& in) {
             if (c.rival == kNobody) continue;
             c.rival_cause = c.rank == prestige_code::kHeard ? event_kind::rival_code::kRisesHeard
                                                             : event_kind::rival_code::kRisesResentful;
+        }
+    }
+    if (in.ok() && !in.at_end()) {
+        // Fourth part (E2e).
+        for (CastroPrestige& c : castros) {
+            for (std::size_t k = prestige_code::kCauses; k < prestige_code::kAccountCauses; ++k) c.account[k] = in.i32();
+            for (std::size_t k = prestige_code::kCauses; k < prestige_code::kAccountCauses; ++k) c.last_account[k] = in.i32();
+            for (std::size_t k = prestige_code::kCauses; k < prestige_code::kAccountCauses; ++k) {
+                if (c.account[k] < -100000 || c.account[k] > 100000 || c.last_account[k] < -100000 || c.last_account[k] > 100000) {
+                    return false;
+                }
+            }
+        }
+        const std::uint32_t shorts = in.u32();
+        if (!in.ok() || shorts > in.remaining() / 5) return false;
+        last = 0;
+        for (std::uint32_t i = 0; i < shorts; ++i) {
+            const std::uint32_t id = in.u32();
+            const std::uint8_t days = in.u8();
+            if (!in.ok() || id <= last || id > (1U << 24) || days == 0) return false;
+            last = id;
+            if (seasons.size() < id) seasons.resize(id);
+            seasons[id - 1].short_days = days;
         }
     }
     if (!in.ok() || !in.at_end()) return false;

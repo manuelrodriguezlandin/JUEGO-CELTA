@@ -563,3 +563,79 @@ TEST_CASE("Prestige after QA 2: the rival says why it speaks, goes on at every c
     CHECK(saved);
     MESSAGE("rivals " << rivals << ", closes where a rival goes on " << goes_on);
 }
+
+TEST_CASE("Prestige E2e: the economy at the close (causes 11, 15 and 16) is counted, capped and survives a save") {
+    // With the reserve of the norm 106 the houses set aside after the harvest,
+    // so a house below lo justo can be covered by the others (15), and the
+    // autumn close counts the stores for the winter (11).
+    std::int32_t stores_closes = 0;
+    std::int32_t hoarding = 0;
+    for (const std::uint64_t seed : {3ULL, 7ULL, 42ULL}) {
+        FoundingSetup s = founding(seed);
+        World& world = *s.world;
+        OrderRequest norm;
+        norm.day = world.days_elapsed() + 1;
+        norm.kind = kTestFoodNorm;
+        norm.target = s.founded;
+        norm.params = {106, 4, 0, 0};
+        REQUIRE(world.submit_test_order(norm) != kNoOrder);
+        const PrestigeParams& p = s.prestige->data().params;
+        std::array<std::int32_t, prestige_code::kAccountCauses> from_events{};
+        std::size_t next = world.events().events().size();
+        std::int32_t open_season = s.prestige->open_season(s.founded);
+        for (int d = 0; d < 2 * kDaysPerYear; ++d) {
+            world.step_days(1);
+            std::int32_t season_hoard = 0;
+            for (; next < world.events().events().size(); ++next) {
+                const Event& e = world.events().events()[next];
+                const bool ours = e.subject == s.founded;
+                if (!ours || (e.kind != event_kind::kPrestigeSeason && e.kind != event_kind::kPrestigeSpent)) continue;
+                const std::uint32_t cause = event_kind::prestige_cause(e.value);
+                const std::int32_t amount = event_kind::prestige_amount(e.value);
+                if (cause >= prestige_code::kAccountCauses) continue;
+                from_events[cause] += e.kind == event_kind::kPrestigeSeason ? amount : -amount;
+                if (e.kind != event_kind::kPrestigeSeason) continue;
+                if (cause == prestige_code::kWinterStores) {
+                    ++stores_closes;
+                    CHECK(season_of(world.date().day_of_year) == Season::Winter);
+                    CHECK(season_of(world.date().day_of_year - 1) == Season::Autumn);
+                    CHECK(amount > 0);
+                    CHECK(amount <= p.stores_cap);
+                }
+                if (cause == prestige_code::kHoarding) {
+                    ++hoarding;
+                    CHECK(amount <= 0);
+                    season_hoard += amount;
+                }
+            }
+            CHECK(season_hoard >= -p.hoard_cap);
+            const CastroPrestige* c = s.prestige->castro(s.founded);
+            REQUIRE(c != nullptr);
+            if (c->season != open_season) {
+                // A close: the account of the closed season is that of its events.
+                for (const std::uint32_t cause : {prestige_code::kWinterStores, prestige_code::kHoarding, prestige_code::kAvoidableHunger,
+                                                  prestige_code::kOpenReserve}) {
+                    CHECK(c->last_account[cause] == from_events[cause]);
+                }
+                from_events = {};
+                open_season = c->season;
+            }
+        }
+        // Save in the middle of a season with the weekly look running, load and go on.
+        const std::vector<std::byte> save = world.save();
+        WorldConfig config;
+        config.seed = 999;
+        config.start_year = from_bce(250);
+        World loaded(config);
+        const CastroSetup systems = setup_castro(loaded, 0, kDataDir);
+        REQUIRE_MESSAGE(systems, systems.error);
+        REQUIRE(loaded.load(save));
+        CHECK(loaded.state_hash() == world.state_hash());
+        world.step_days(120);
+        loaded.step_days(120);
+        CHECK(loaded.state_hash() == world.state_hash());
+        CHECK(*systems.prestige->castro(s.founded) == *s.prestige->castro(s.founded));
+    }
+    CHECK(stores_closes >= 3);  // two autumn closes a game, most above lo justo
+    MESSAGE("houses hoarding at a close: " << hoarding);
+}

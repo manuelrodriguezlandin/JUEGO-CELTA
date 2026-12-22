@@ -63,6 +63,7 @@ struct Result {
     std::vector<std::int32_t> prestige_end;   // by year
     std::vector<std::int32_t> trust_end;      // mean trust at the last close of each year
     std::vector<std::int32_t> gained;         // prestige from the houses, by year
+    std::int64_t economy = 0;                 // E2e: causes 11, 15 and 16 at the closes (shown apart, not in R9)
     std::int32_t first_followed = -1;         // first year (1 = the first) ending a close in «Te siguen» or more
     std::int32_t first_heard = -1;
     std::int64_t commands = 0;
@@ -273,7 +274,13 @@ Result play(std::uint64_t seed, std::int32_t years, Player player, bool detail) 
                 if (event_kind::prestige_cause(e.value) == prestige_code::kImposed && r.command_left < 0) ++r.stint_impositions;
             } else if (e.kind == event_kind::kPrestigeSeason && e.subject == castro) {
                 const std::int32_t delta = event_kind::prestige_amount(e.value);
-                year_gain += delta;
+                // R9 counts the houses (P657); the economy (P671) is shown apart.
+                const std::uint32_t cause = event_kind::prestige_cause(e.value);
+                if (cause == prestige_code::kHousesWell || cause == prestige_code::kHousesBad) {
+                    year_gain += delta;
+                } else {
+                    r.economy += delta;
+                }
                 if (event_kind::prestige_cause(e.value) == prestige_code::kHousesWell) r.well += e.object;
                 if (event_kind::prestige_cause(e.value) == prestige_code::kHousesBad) r.bad += e.object;
             } else if (e.kind == event_kind::kRivalVoice && e.object == castro &&
@@ -417,6 +424,8 @@ int main(int argc, char** argv) {
     std::int32_t care_never = 0;
     double price_sum = 0;
     std::int64_t price_n = 0;
+    double care_economy = 0;
+    double neglect_economy = 0;
     double care_well = 0;
     double care_bad = 0;
     double neglect_well = 0;
@@ -453,6 +462,8 @@ int main(int argc, char** argv) {
         if (care.first_followed > 0) care_followed.push_back(care.first_followed);
         const double cc = static_cast<double>(std::max<std::int64_t>(1, care.closes));
         (void)cc;
+        care_economy += static_cast<double>(care.economy);
+        neglect_economy += static_cast<double>(neglect.economy);
         care_well += static_cast<double>(care.well);
         care_bad += static_cast<double>(care.bad);
         neglect_well += static_cast<double>(neglect.well);
@@ -473,6 +484,8 @@ int main(int argc, char** argv) {
     std::printf("  Casas bien / mal por estación: cuida %.1f / %.1f, descuida %.1f / %.1f\n", care_well / closes,
                 care_bad / closes, neglect_well / closes, neglect_bad / closes);
     std::printf("  Prestigio al final: cuida %.1f, descuida %.1f\n", mean(care_prestige), mean(neglect_prestige));
+    std::printf("  Aparte, la economía al cerrar (causas 11, 15 y 16, P671; sin juzgar) al año: cuida %+.1f, descuida %+.1f\n",
+                care_economy / (static_cast<double>(seeds) * years), neglect_economy / (static_cast<double>(seeds) * years));
     std::printf("  «Te siguen» con quien cuida: año medio %.1f; en el 1.º %d de %d (pide 0); del 3.º al 5.º %d; nunca en %d años %d\n",
                 mean(care_followed), care_followed_y1, seeds, care_followed_ok, years, care_never);
 

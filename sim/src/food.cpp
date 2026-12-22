@@ -17,6 +17,7 @@
 #include "galsim/demography.hpp"
 #include "galsim/event_kinds.hpp"
 #include "galsim/kinship.hpp"
+#include "galsim/prestige.hpp"
 #include "galsim/zones.hpp"
 
 namespace galsim {
@@ -1841,10 +1842,27 @@ void FoodSystem::on_day(World& world) {
     std::vector<PersonId> deaths;
     for (CastroFood& castro : settlements_) process(world, castro, deaths);
     for (const PersonId id : deaths) {
+        // E2e (P671, cause 16): a death that could be avoided, with food in
+        // the castro for prestamo_semanas of its house (the reserve of the
+        // others and what they have above their margin). Only with command.
+        const SettlementId home = world.people().all()[id - 1].home;
+        bool avoidable = false;
+        if (prestige_ != nullptr && prestige_->enabled_for(home)) {
+            const CastroCover cover = cover_today(world, home);
+            for (std::size_t g = 0; g < cover.size(); ++g) {
+                if (std::find(cover.members[g].begin(), cover.members[g].end(), id) == cover.members[g].end()) continue;
+                const std::int64_t weeks = static_cast<std::int64_t>(data_.params.loan_weeks) * 7 * cover.need_day[g];
+                avoidable = weeks > 0 && cover.could_for(g) >= weeks;
+            }
+        }
         if (demography_ != nullptr && demography_->kill(world, id, death_cause::kHunger)) {
-            const SettlementId home = world.people().all()[id - 1].home;
             for (CastroFood& castro : settlements_) {
                 if (castro.id == home) ++castro.ledger.hunger_deaths;
+            }
+            if (avoidable) {
+                world.record_event(event_kind::kPrestigeSpent, home, id,
+                                   event_kind::prestige_value(prestige_->data().params.avoidable_death,
+                                                              prestige_code::kAvoidableHunger));
             }
         }
     }
