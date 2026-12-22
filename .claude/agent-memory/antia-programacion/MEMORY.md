@@ -93,3 +93,4 @@ Queda, en este orden:
 4. CF27 (alcanzados 33,7–34,7 %, mínimo 35; ya fallaba en main).
 5. M3 con P1184 (la despensa cambia tras cargar: memoria sin guardar) y P1212 (partida del texto v4).
 Para medir: `galsim_economy_criteria --e2 --comprobar` (~3 min release). La 900 casi no se puede usar al principio: el día 41, 1 150 de ~1 320 parejas de casas no tienen lazo (entre parientes dicen sí el 82 %).
+- 21/22-12 calidad 0082 (`claude/calidad-0082`): la promesa de cuidar (kMind) no decía qué criatura; la agenda la ponía a «cuidar» y la criatura seguía con su casa (96 de 96 mal). Dos promesas pueden compartir franja: buscar la de su tipo, no `promise_in`. `dia N` desde una víspera se saltaba todo: los guiones que saltaban desde el día 0 van ahora por tramos (víspera 92, 185, 275). Ojo al sustituir con Python `replace` sin contar: metí bloques en 5 sitios de un test. `name_of` con id solo si hay otro vivo igual en el castro (con --pruebas, siempre).
