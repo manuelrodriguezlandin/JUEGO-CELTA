@@ -84,6 +84,7 @@ constexpr ParameterSlot kParameters[] = {
     {"edad_adulta", "anios", &AgendaParams::adult_age, nullptr},
     {"dias_final_embarazo", "dias", &AgendaParams::late_pregnancy_days, nullptr},
     {"dias_puerperio", "dias", &AgendaParams::postpartum_days, nullptr},
+    {"dias_parida", "dias", &AgendaParams::lying_in_days, nullptr},
     {"dias_crianza", "dias", &AgendaParams::nursing_days, nullptr},
     {"edad_vive_con_hijos", "anios", &AgendaParams::elder_with_children_age, nullptr},
     {"edad_cuida_ninos", "anios", &AgendaParams::minding_age, nullptr},
@@ -640,7 +641,8 @@ struct Facts {
     AgeGroup group = AgeGroup::Woman;
     bool planned = false;         // living, with a home
     bool near_home_only = false;  // late pregnancy, postpartum or a baby under the nursing age
-    bool no_strength = false;     // late pregnancy or postpartum
+    bool no_strength = false;     // late pregnancy, postpartum or wounded (P1287: no grinding)
+    bool lying_in = false;        // dias_parida after a birth: at home all day, no work (P1287)
     std::size_t family = 0;       // index into the families of the day
     Fixed strength;               // capacity for the age
     Fixed dexterity;
@@ -1006,6 +1008,8 @@ void AgendaSystem::plan_today(const World& world) {
     moved_.assign(all.size(), {kNone, kNone, kNone});
     rain_moved_.assign(all.size(), {kNone, kNone, kNone});
     carer_.assign(all.size(), kNobody);
+    attendant_.assign(all.size(), kNobody);
+    attending_.assign(all.size(), kNobody);
     minder_.assign(all.size(), {kNobody, kNobody, kNobody});
     free_.assign(all.size(), 0);
     const bool with_zones = zones_ != nullptr && !zones_->zones().empty();
@@ -1040,6 +1044,9 @@ void AgendaSystem::plan_today(const World& world) {
                 f.no_strength = true;
             }
         }
+        // P1287 (calidad 0082 §14): grinding is strength work, and nobody wounded does it
+        // (yesterday's wounds of the needs, as the rest of the day reads them).
+        if (needs_ != nullptr && needs_->enabled_for(p.home) && needs_->wounded(id)) f.no_strength = true;
     }
     for (const PersonId id : people.living()) {
         const Person& child = all[id - 1];
@@ -1049,6 +1056,7 @@ void AgendaSystem::plan_today(const World& world) {
         if (!mother.planned || all[child.mother - 1].home != child.home) continue;
         mother.near_home_only = true;
         if (days_old < params.postpartum_days) mother.no_strength = true;
+        if (days_old < params.lying_in_days) mother.lying_in = true;
     }
 
     // ---- families (provisional households; see agenda.hpp)
@@ -1386,6 +1394,9 @@ void AgendaSystem::plan_today(const World& world) {
     const auto with_needs = [&](PersonId id) { return needs_ != nullptr && needs_->enabled_for(all[id - 1].home); };
     for (const PersonId id : people.living()) {
         if (facts[id].planned && with_needs(id) && needs_->bedridden(id)) assign(id, 0b111, kRest, kHome);
+        // P1286, P1287: the day of a birth and the first dias_parida days the
+        // mother stays at home with her baby, without any task.
+        else if (facts[id].planned && facts[id].lying_in) assign(id, 0b111, kRest, kHome);
     }
     // ---- stage 4a of C1: the party out after a theft (§16.1.3): perseguir
     // «fuera» in its slots; back for the evening.
@@ -2034,7 +2045,9 @@ void AgendaSystem::plan_today(const World& world) {
 
     // ---- the night watch of «Atentos» (§16.1.1, P778): one person at the
     // croa in the evening, by turn of house (the day picks the house, then the
-    // next ones); first 12-15 or 50 and over, then any sound adult; never in
+    // next ones); first the vigías by age (ConflictSystem::lookout_age: 14-15
+    // or 50 and over, P1316), then any sound adult; never under the edad_min
+    // of the vigías (night and danger, P1316), never in
     // bed nor wounded nor out with the party. One house alone: by turn of its
     // candidates, so nobody watches two nights in a row if there are two.
     watcher_ = kNobody;
@@ -2043,9 +2056,10 @@ void AgendaSystem::plan_today(const World& world) {
         for (std::size_t k = 0; k < families.size(); ++k) {
             if (!families[k].members.empty() && families[k].home == conflicts_->settlement()) houses.push_back(k);
         }
+        const std::int64_t watch_min = conflicts_->war()->roles[war_code::kRoleLookout].age_min;
         const auto sound = [&](PersonId m) {
             const Facts& f = facts[m];
-            if (!f.planned || f.age < 12 || plans_[m - 1][kEvening].activity == chase_activity_) return false;
+            if (!f.planned || f.age < watch_min || plans_[m - 1][kEvening].activity == chase_activity_) return false;
             // P1093: never a late pregnancy, a postpartum or a baby at the breast (given or not).
             if (f.near_home_only) return false;
             if (conflicts_->party_slots(m, today) != 0) return false;
@@ -2059,11 +2073,11 @@ void AgendaSystem::plan_today(const World& world) {
             for (const PersonId m : family.members) {
                 if (!sound(m)) continue;
                 const std::int64_t age = facts[m].age;
-                // Stage 4b (P774): the vigías of the plan first; by default 12-15 or 50 and over.
+                // Stage 4b (P774): the vigías of the plan first; by default by their ages.
                 const std::uint8_t given = conflicts_->roles_given().empty() ? war_code::kRoles : conflicts_->role_given(m);
-                if (given == war_code::kRoleLookout || (given == war_code::kRoles && ((age >= 12 && age <= 15) || age >= 50))) {
+                if (given == war_code::kRoleLookout || (given == war_code::kRoles && conflicts_->lookout_age(age))) {
                     first.push_back(m);
-                } else if (age >= 16) {
+                } else if (age >= params.adult_age) {
                     second.push_back(m);
                 }
             }
@@ -2229,6 +2243,96 @@ void AgendaSystem::plan_today(const World& world) {
                 }
             }
             for (const PersonId m : family.members) carer_[m - 1] = m == carer ? kNobody : carer;
+        }
+    }
+
+    // ---- P1286: the day of a birth, a woman stays with the mother in the
+    // afternoon (when the pains come): of her house, her own mother first and
+    // then the eldest; without one, her mother or an elder sister from another
+    // house of the castro. Someone with that slot free first; else the slot is
+    // taken from her task (rain_moved_ keeps what it was, as for the ill).
+    if (care_activity_ != kNone) {
+        std::optional<Descendants> minding_descendants_birth;  // only on a day of a birth with nobody of her own
+        for (const PersonId id : people.living()) {
+            const Person& child = all[id - 1];
+            if (child.birth_day != today || child.mother == kNobody || child.mother > all.size()) continue;
+            const PersonId mother = child.mother;
+            if (!facts[mother].planned) continue;
+            const Person& her = all[mother - 1];
+            std::vector<PersonId> pool;
+            for (const PersonId m : families[facts[mother].family].members) pool.push_back(m);
+            if (her.mother != kNobody) pool.push_back(her.mother);
+            for (const PersonId m : people.living()) {
+                if (m != mother && her.mother != kNobody && all[m - 1].mother == her.mother && all[m - 1].birth_day < her.birth_day) pool.push_back(m);
+            }
+            PersonId best = kNobody;
+            std::tuple<int, int, int, std::int64_t, PersonId> best_rank{};
+            for (const PersonId m : pool) {
+                const Facts& f = facts[m];
+                if (m == mother || !f.planned || f.lying_in || all[m - 1].sex != Sex::Female || f.age < params.adult_age ||
+                    all[m - 1].home != her.home || (with_needs(m) && needs_->bedridden(m))) {
+                    continue;
+                }
+                const int house = f.family == facts[mother].family ? 0 : 1;
+                const int own = m == her.mother ? 0 : 1;
+                const int busy = (free_[m - 1] & (1U << kAfternoon)) != 0 ? 0 : 1;
+                const std::tuple<int, int, int, std::int64_t, PersonId> r{house, busy, own, -f.age, m};
+                if (best == kNobody || r < best_rank) {
+                    best = m;
+                    best_rank = r;
+                }
+            }
+            // Iria's veto (22-12, calidad-0082.md §14; [RECONSTRUCCIÓN]): nobody gives birth alone.
+            // Without anyone of her house, her mother nor an elder sister, the nearest adult kinswoman
+            // of another house of the castro (kinship within 4 generations in all, the closest first,
+            // as rule c of P505 looks for kin); without one, a neighbour: an adult woman of another
+            // house of the castro, free in the afternoon first, then the eldest (the core has no map of
+            // the houses yet: «the nearest house» comes with their places).
+            const auto may_attend = [&](PersonId m) {
+                const Facts& f = facts[m];
+                return m != mother && f.planned && !f.lying_in && all[m - 1].sex == Sex::Female && f.age >= params.adult_age &&
+                       all[m - 1].home == her.home && !(with_needs(m) && needs_->bedridden(m)) &&
+                       f.family != facts[mother].family;
+            };
+            if (best == kNobody) {
+                if (!minding_descendants_birth) minding_descendants_birth.emplace(all);
+                const Ancestry mine(people, mother, Ancestry::kMaxDepth);
+                std::vector<PersonId> kin;
+                minding_descendants_birth->kin_of(mine, 4, kin);
+                std::tuple<int, int, std::int64_t, PersonId> rank{};
+                for (const PersonId m : kin) {
+                    if (!may_attend(m)) continue;
+                    const std::optional<Kinship> link = kinship(mine, Ancestry(people, m, Ancestry::kMaxDepth));
+                    if (!link || link->up_a + link->up_b > 4) continue;
+                    const int busy = (free_[m - 1] & (1U << kAfternoon)) != 0 ? 0 : 1;
+                    const std::tuple<int, int, std::int64_t, PersonId> r{link->up_a + link->up_b, busy, -facts[m].age, m};
+                    if (best == kNobody || r < rank) {
+                        best = m;
+                        rank = r;
+                    }
+                }
+            }
+            if (best == kNobody) {
+                std::tuple<int, std::int64_t, PersonId> rank{};
+                for (const PersonId m : people.living()) {
+                    if (!may_attend(m)) continue;
+                    const int busy = (free_[m - 1] & (1U << kAfternoon)) != 0 ? 0 : 1;
+                    const std::tuple<int, std::int64_t, PersonId> r{busy, -facts[m].age, m};
+                    if (best == kNobody || r < rank) {
+                        best = m;
+                        rank = r;
+                    }
+                }
+            }
+            if (best == kNobody) continue;
+            SlotPlan& slot = plans_[best - 1][kAfternoon];
+            if (rain_moved_[best - 1][kAfternoon] == kNone && slot.activity != care_activity_) rain_moved_[best - 1][kAfternoon] = slot.activity;
+            slot.activity = care_activity_;
+            slot.place = kHome;
+            slot.secondary = kRest;
+            free_[best - 1] = static_cast<std::uint8_t>(free_[best - 1] & ~(1U << kAfternoon));
+            attendant_[mother - 1] = best;
+            attending_[best - 1] = mother;
         }
     }
 
@@ -2825,6 +2929,20 @@ PersonId AgendaSystem::carer_of(PersonId id) const noexcept {
     return id == kNobody || id > carer_.size() ? kNobody : carer_[id - 1];
 }
 
+PersonId AgendaSystem::birth_attendant(PersonId mother) const noexcept {
+    return mother == kNobody || mother > attendant_.size() ? kNobody : attendant_[mother - 1];
+}
+
+PersonId AgendaSystem::house_at(PersonId id, std::size_t slot) const noexcept {
+    const SlotPlan* p = plan(id, slot);
+    if (p == nullptr || p->place != kHome) return kNobody;
+    if (id <= attending_.size() && attending_[id - 1] != kNobody &&
+        ((slot == kAfternoon && p->activity == care_activity_) || slot == kEvening)) {
+        return household_of(attending_[id - 1]);  // A4 (§13.6): from the pains until the night
+    }
+    return household_of(id);
+}
+
 bool AgendaSystem::wood_runner(PersonId id) const noexcept {
     return std::binary_search(wood_runners_.begin(), wood_runners_.end(), id);
 }
@@ -2904,6 +3022,8 @@ bool AgendaSystem::load(Reader& in) {
     host_.clear();
     rain_moved_.clear();
     carer_.clear();
+    attendant_.clear();
+    attending_.clear();
     minder_.clear();
     zone_tag_.clear();
     zone_day_.clear();

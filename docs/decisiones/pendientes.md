@@ -61,6 +61,37 @@ _La 17 (dirección visual de los menús) se respondió el 2026-12-16 por la noch
 
 _La ronda 18–22 (los dos modos) se respondió el 2026-12-17 → [0054](0054-ronda-18-22-modos-mando-guerra-historias-conversacion-mapa.md): 18 b; 19, mezcla de mando y encargos que diseña el estudio; 20, El común organiza la guerra y se puede luchar como persona (lo militar, desde cero y con más preguntas); 21 a con pequeñas historias y misiones; 22 a con conversación cotidiana e inesperada._
 
+### 52 · El almacén común y los tratos con otros castros (0084 §7) · enviada el 22-12
+
+**Contexto.** Investigación de Iria en `docs/historia/04-hierro-castreno/almacen-comun-y-comercio-entre-castros.md`:
+- el grano se guardaba en cada casa [CONSENSO];
+- O Castelo de Laias (s. IV a. C.) tiene un recinto común y guardado lleno de graneros pequeños de cada familia;
+- no hay ningún granero grande del castro;
+- de quién llevaba los tratos con fuera solo hay analogías (Tácito, César, Numancia).
+
+**Opciones**
+- **a) ★ B + C, con A como ambientación.**
+  - La asamblea acuerda poner algo para fuera (un regalo, un banquete de alianza, un pago por una ofensa, una dote), cada casa aporta y lo lleva quien habla por el castro (tú, en El común).
+  - La casa que encabeza tiene además su propia riqueza para acoger y casar fuera.
+  - Los graneros, en un sitio común y guardado, como en Laias, solo como escena.
+  - [RECONSTRUCCIÓN] por analogía. Unas 2–3 semanas de Antía, diseñado junto con la E4 (tratos con otros castros).
+- **b) D: un almacén de grano de todo el castro en manos del jefe o del gestor**, que reparte. Licencia creativa hacia el 300 a. C., anotada en el códice. Es más fácil de entender, pero gestionar el grano de todos en los años buenos se vuelve microgestión, y habría que reequilibrar la despensa.
+- **c) Las dos:** a) ahora y D más adelante, para los grandes poblados tardíos (ss. II–I a. C.), donde está [DEBATIDO].
+
+**Posturas.** Iria: A + B, con C como la riqueza de la casa que encabeza; D solo como licencia. Roi: B + C, con A como ambientación; D no ahora. Recomendación del estudio: a.
+
+### 51 · ¿Qué parte de la despensa nueva entra en la demo de Unreal? (0084; `diseno/despensa-v2.md` §10) · sin enviar todavía
+
+**Contexto.** El director pidió una despensa por estados, categorías y gráficas (0084). En el texto sale con cualquier opción; en Unreal cuesta unas 3–4 semanas más que el semáforo de E1, que era lo previsto para U3a (16-4). El comercio estaba fuera de la demo (`demo-unreal.md` §2.3).
+
+- **a)** Toda (estados, categorías, las cuatro gráficas y el comercio). U3a se retrasa unas 3 semanas.
+- **b) ★** Estados, categorías, la gráfica de cada casa, la del castro en conjunto y la de existencias con el mes que viene; el comercio, en el texto y en Unreal después. U3a se retrasa como mucho 1 semana, que se recupera en U5.
+- **c)** Solo estados y categorías; las gráficas, después. U3a no se mueve.
+
+**Recomendación: b.** Posturas razonadas por Roi, a confirmar: Roi b; Antía, probablemente b o c; Xoán, probablemente a o b; Iria, sin postura histórica.
+
+**Más adelante (no se pregunta aún): el almacén común del castro** (0084, ampliación, punto 7). Cuando Iria entregue su investigación, Roi prepara la pregunta con opciones y posturas (`despensa-v2.md` §2.8).
+
 ### 50 · ¿Un castro sin jugador debe ir bien? (QA de calidad de 0082, punto 5) · sin enviar todavía
 
 **Contexto.** Uxía jugó dos años de El común sin proponer nada: nadie pasó hambre, el prestigio llegó a 100 y el ganado no cambió. La gente del castro, sola, siembra, guarda, reparte y se defiende con sentido, porque la visión pide que «hagan lo que haría un ser humano de su tiempo». Eso es realista (los castros duraron siglos sin una «voz que guía»), pero deja al jugador sin presión. El estudio ya ha decidido como provisional techo al prestigio que llega solo, metas del año y la concordia a la vista (`calidad-0082.md` P1302–P1305). Lo que queda es de rumbo.
@@ -70,6 +101,8 @@ _La ronda 18–22 (los dos modos) se respondió el 2026-12-17 → [0054](0054-ro
 - **c) Más golpes de fuera:** más años malos, robos y enfermedades para que dejar correr salga caro. Pro: presión sin tocar a la gente. Contra: menos realista y más azar; el realismo de la frecuencia es de Iria.
 
 **Recomendación: a**, con las metas y la concordia de P1302–P1305 y midiendo en la demo si los primeros años aburren.
+
+**Dato de la segunda QA (Uxía, 22-12):** en casi cinco años sin hacer nada, la confianza pasó de 54 a 71 («Te siguen») y la comida del castro de 1 663 a 8 330 kg. Con 50a, los techos pasivos y las metas de `calidad-0082.md` §16.2 (P1347–P1351) son lo que separa dejar correr («Te escuchan», prestigio 60) de llevarlo más lejos.
 
 ### 44 · respondida el 19-12 («44a»): ver [0080](0080-pregunta-44-prestamo-entre-parientes-y-trueque.md)
 

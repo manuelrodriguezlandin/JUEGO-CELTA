@@ -1,0 +1,6 @@
+# Calidad 0082 e (P1308, P1309, P1356): the result of a vote says why, in words, and a
+# reduced one is «rebajada», never «a medias». Seed 42: the roof and the ration of the founding.
+proponer techo b
+proponer racion b
+dia
+fin

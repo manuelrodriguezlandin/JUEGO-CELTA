@@ -6,7 +6,6 @@ elegir 2
 seguir
 seguir
 hablar 22 como-esta
-seguir
 dormir
 seguir
 hasta-que-acabe
@@ -32,14 +31,12 @@ dormir
 seguir
 hacer segar
 ir rio
-seguir
 dormir
 rutina quitar tarde
 dias 20
 seguir
 seguir
 dormir-aqui
-seguir
 seguir
 seguir
 dormir

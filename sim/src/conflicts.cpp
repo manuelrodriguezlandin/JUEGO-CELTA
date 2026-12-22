@@ -660,7 +660,7 @@ std::uint32_t ConflictSystem::open_test_conflict(World& world, std::uint8_t caus
 
 std::uint32_t ConflictSystem::open_test_house_conflict(World& world, std::uint8_t cause, PersonId house,
                                                        PersonId accused, std::uint8_t weight, bool witnesses,
-                                                       PersonId who, PersonId whom) {
+                                                       PersonId who, PersonId whom, std::uint8_t site) {
     if (!enabled_ || cause >= conflict_code::kCauses || cause == conflict_code::kCauseTheft ||
         cause == conflict_code::kCauseRevenge || cause == conflict_code::kCauseFire || weight < 1 ||
         weight > conflict_code::kWeights || house == kNobody || accused == kNobody || house == accused) {
@@ -676,6 +676,7 @@ std::uint32_t ConflictSystem::open_test_house_conflict(World& world, std::uint8_
     c.witnesses = witnesses;
     c.who = who;
     c.whom = whom;
+    c.site = site;
     const std::uint32_t id = open_conflict(world, std::move(c));
     refresh_open(world.days_elapsed());
     return id;

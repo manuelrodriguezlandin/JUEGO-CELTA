@@ -291,7 +291,12 @@ inline constexpr std::uint32_t kHerdRebuild = 75;
 // every house slaughters more. subject = kNobody (0), object = settlement,
 // value = herd_value::castro_day (since P741; before, only the species).
 inline constexpr std::uint32_t kHerdSurplus = 76;
-inline constexpr std::uint32_t kLastHerdEvent = 79;  // 77-79 reserved
+// kHerdSlaughter (calidad 0082 e, P1302): the heads the castro slaughtered on
+// a slaughter day (the autumn selection, the pig slaughter), whatever the
+// plan. subject = 0, object = settlement, value = herd_value::pack(whole
+// heads killed by species, 0).
+inline constexpr std::uint32_t kHerdSlaughter = 77;
+inline constexpr std::uint32_t kLastHerdEvent = 79;  // 78-79 reserved
 
 // The mountain that comes back (ADR 0075; monte.md §10.7). 80-89 are this line.
 // kBurn (M1b): a burn of the castro, done or not. subject = the house that
@@ -351,6 +356,37 @@ inline constexpr std::uint32_t kDebtForgiven = 94;
 // member), object = crop (food_code::kSpelt...), value = m2 not sown.
 inline constexpr std::uint32_t kSownLess = 95;
 inline constexpr std::uint32_t kLastEconomyE2Event = 99;
+// 100-109: E3-E5 of the economy (economia.md §17.8); E3 uses 100-102 and
+// reserves 103. Values with trade_value (trade.hpp).
+// kTrade: subject = the head of the house that asked, object = the head of
+// the other; value = trade_value::pack (what each gave, origin, lack).
+inline constexpr std::uint32_t kTrade = 100;
+// kTradeRefused: subject = the head of the house that said no (or was asked
+// first; 0 if nobody had it), object = the head of the house that asked;
+// value = trade_value::refused (reason, lack, what it asked and offered).
+inline constexpr std::uint32_t kTradeRefused = 101;
+inline constexpr std::uint32_t kTradeOffer = 102;  // E3c: an offer of Una vida and its answer
+inline constexpr std::uint32_t kLastEconomyE3Event = 103;
+// 110-114: the command of El común, calidad 0082 e (prestige.hpp).
+// kGoal (P1349): the goal of the year. subject = settlement, object =
+// goal_code, value = goal_value(outcome, progress, target).
+inline constexpr std::uint32_t kGoal = 110;
+// kConcord (P1350): the concord of the castro got worse. subject =
+// settlement, object = level (concord_code), value = the cause that weighs
+// most: kind | a << 8 | b << 32 (24 bits each).
+inline constexpr std::uint32_t kConcord = 111;
+// kStockpile (P1306, P1352; the zones): the stone or wood zones of a castro
+// stop taking people (the store is over its line) or take them again.
+// subject = settlement, object = zone kind (zone_code::kWood, kStone),
+// value = stockpile_value(stops, asked, amount): amount in loads (stone) or days (wood).
+inline constexpr std::uint32_t kStockpile = 112;
+constexpr std::int64_t stockpile_value(bool stops, bool asked, std::int64_t amount) noexcept {
+    return (stops ? 1 : 0) | (asked ? 2 : 0) | ((amount < 0 ? 0 : amount > 0xFFFFFF ? 0xFFFFFF : amount) << 8);
+}
+constexpr bool stockpile_stops(std::int64_t v) noexcept { return (v & 1) != 0; }
+constexpr bool stockpile_asked(std::int64_t v) noexcept { return (v & 2) != 0; }  // a work asks for the pile
+constexpr std::int64_t stockpile_amount(std::int64_t v) noexcept { return (v >> 8) & 0xFFFFFF; }
+inline constexpr std::uint32_t kLastCommandE = 114;
 
 // Kinds in [kTestFirst, kTestLast] are reserved for the automated tests.
 inline constexpr std::uint32_t kTestFirst = 0xFFFF0000U;
@@ -429,6 +465,11 @@ inline constexpr std::uint32_t kFireOnYours = 11;  // the burn you ordered (720)
 // The economy (E2d, ADR 0079; recorded by the prestige system, object = settlement).
 inline constexpr std::uint32_t kLoanUnpaid = 12;    // what you asked a house to lend (900) did not come back
 inline constexpr std::uint32_t kForgiveThanks = 13; // a house forgiven on your errand (902) thanks you
+// 14 is kept for the trade's offence (kTradeOffended, E3c; economia.md §17, P1135).
+inline constexpr std::uint32_t kGoalMet = 15;       // the goal of the year you chose was met (P1349)
+// P1399 c): with the command on, no house starts above techo_pasivo_confianza
+// (recorded once, on the day it is enabled; not told in the report).
+inline constexpr std::uint32_t kFoundingCap = 16;
 }  // namespace trust_cause
 
 constexpr std::int64_t proposal_value(std::uint32_t kind, std::uint32_t outcome) noexcept {

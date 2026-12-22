@@ -67,7 +67,10 @@ inline constexpr std::uint8_t kHowAreYou = 3;  // she was ill or is worn out: "�
 inline constexpr std::uint8_t kFood = 4;       // a house short of food asks hers for some
 inline constexpr std::uint8_t kHelp = 5;       // a housemate asks for a hand with their task (talk "ayuda")
 inline constexpr std::uint8_t kChat = 6;       // someone working at the same place comes to talk
-inline constexpr std::uint8_t kMotives = 7;
+// E2d (§16.6, P1279): a kin house asks hers to lend grain (detail 0) or seed (detail crop + 1); the
+// food's request of the day (FoodSystem::life_ask), answered with the order 905.
+inline constexpr std::uint8_t kLend = 7;
+inline constexpr std::uint8_t kMotives = 8;
 // kApproach value: motive | slot << 8 | detail << 16.
 constexpr std::int64_t value(std::uint8_t motive, std::size_t slot, std::uint8_t detail = 0) noexcept {
     return motive | (static_cast<std::int64_t>(slot) << 8) | (static_cast<std::int64_t>(detail) << 16);
@@ -93,7 +96,12 @@ inline constexpr std::uint8_t kTopic = 10;   // M2: a chat with a topic (the wor
 inline constexpr std::uint8_t kThanks = 11;  // P952: N thanks her for a promise kept within 7 days (company line)
 inline constexpr std::uint8_t kVisitThanks = 12;  // P1049: the visited (or who receives her) thanks her that same evening
 inline constexpr std::uint8_t kVisitor = 13;      // P1175: someone of another house comes to her house (arrival and company line)
-inline constexpr std::uint8_t kCodes = 14;
+// E2d (§20 of the bank): a house gives back to hers what it was lent (92 all / not all), or the
+// house that lent to hers forgives it (94); a company line at home in the evening, from its head.
+inline constexpr std::uint8_t kRepaid = 14;
+inline constexpr std::uint8_t kRepaidPart = 15;
+inline constexpr std::uint8_t kForgiven = 16;
+inline constexpr std::uint8_t kCodes = 17;
 }  // namespace chat_code
 // Why the house asks "¿cómo estás?" (detail of kHowAreYou, P547), from the
 // mildest: a new one comes before como_esta_rearme days only if it is worse.
@@ -101,6 +109,10 @@ namespace how_code {
 inline constexpr std::uint8_t kWornOut = 1;  // below umbral_muy in the slot: "Se te ve rendida."
 inline constexpr std::uint8_t kCatarro = 2;  // a catarro in the last dias_enfermedad_reciente days: "Te hemos visto mal."
 inline constexpr std::uint8_t kIll = 3;      // fever or mal de pecho: "Te hemos visto mal."
+// P1285: she expects a child (embarazo_se_sabe_dias; from another house,
+// embarazo_se_nota_dias). Asked only when none of the above, apart from them
+// (como_esta_embarazo_dias); never counted as worse than any of them.
+inline constexpr std::uint8_t kExpecting = 4;
 }  // namespace how_code
 
 // What cuts the time (§7.2). Fixed codes: only append.
@@ -178,6 +190,11 @@ struct LifeParams {
     std::int32_t visitor_birth_days = 40;     // visita_viene_dias_nacimiento: a birth brings visits these days (P1207: the puerperium)
     std::int32_t visitor_convalescence_days = 5;  // visita_viene_dias_convalecencia: P1207, the days after getting up from bed
     std::int32_t visitor_birth_trust = 40;    // visita_viene_confianza_nacimiento: P1222, a neighbour woman for a birth
+    // P1285 (calidad 0082 §13.2): the pregnancy in sight, in days before the birth.
+    std::int32_t expecting_known_days = 190;  // embarazo_se_sabe_dias: she and her house know it
+    std::int32_t expecting_seen_days = 120;   // embarazo_se_nota_dias: it shows to everyone
+    std::int32_t expecting_moves_days = 140;  // embarazo_se_mueve_dias: «la criatura se mueve»
+    std::int32_t expecting_how_days = 14;     // como_esta_embarazo_dias: «¿cómo estás?» for it, not again before
     Fixed short_weeks;                   // semanas_escasez: a house below asks for food
     Fixed spare_weeks;                   // semanas_sobra: ... to one with at least this
     std::array<Fixed, approach_code::kMotives> chance{};  // p_<motive> (chat: per slot)
@@ -638,6 +655,7 @@ private:
     // promise due today is set to the task of her house it leaves now (kRewarned).
     void rewarn_promises(World& world);
     void change_trust(World& world, PersonId who, std::int32_t delta, std::uint32_t cause, PersonId object);
+    void settle_repaid(World& world);  // E2d: 904 given back in time, trust +1 (cause 8)
     std::uint8_t template_for(const World& world, const TalkFact& fact, PersonId speaker) const;
     Fixed speaker_factor(const World& world, PersonId speaker) const;
     static constexpr std::uint8_t kNoVoice = 0, kFirstVoice = 1, kSecondVoice = 2;

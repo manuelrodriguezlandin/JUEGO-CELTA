@@ -3,6 +3,7 @@
 // life. Members of ConflictSystem (conflicts.hpp); only with the neighbours on.
 
 #include <algorithm>
+#include <cassert>
 #include <cstddef>
 #include <utility>
 
@@ -25,8 +26,6 @@ constexpr std::uint64_t kStreamTag = 0x434E464C00000000ULL;  // "CNFL", as confl
 constexpr std::uint64_t kPurposeChase = 4;  // a party: (its theft's event, the day)
 constexpr std::uint64_t kPurposeFight = 5;  // the wounds of a fight of M3: (conflict, day)
 constexpr std::uint64_t kPurposeSize = 6;   // how many go «ya»: (its theft's event, the night)
-constexpr std::int64_t kMenMin = 16;        // los que salen (guerra.json, papel)
-constexpr std::int64_t kMenMax = 45;
 constexpr std::int64_t kFighterMax = 60;    // a fight inside (A): 16-60
 constexpr std::size_t kMaxMortal = 4096;
 
@@ -761,6 +760,8 @@ void ConflictSystem::fight_wounds(World& world, Conflict& c, Rng& outer) {
         const PersonId first_a = c.whom;
         const PersonId first_b = c.who;
         std::vector<PersonId> used;
+        assert(neighbours_ != nullptr);
+        const Role& party = neighbours_->war().roles[war_code::kRoleParty];  // los que salen
         for (std::int32_t i = 0; i < count; ++i) {
             const bool side_a = rng.chance(Fixed::from_raw(Fixed::one().raw() / 2));
             const PersonId house = side_a ? house_a : house_b;
@@ -777,8 +778,8 @@ void ConflictSystem::fight_wounds(World& world, Conflict& c, Rng& outer) {
                 for (const PersonId q : members_of(world, house)) {
                     const Person& p = all[q - 1];
                     const std::int64_t age = People::age_years(p, today);
-                    if (age < kMenMin || age > kFighterMax || std::find(used.begin(), used.end(), q) != used.end()) continue;
-                    const std::int64_t wgt = p.sex == Sex::Male && age <= kMenMax ? 4 : 1;
+                    if (age < party.age_min || age > kFighterMax || std::find(used.begin(), used.end(), q) != used.end()) continue;
+                    const std::int64_t wgt = p.sex == Sex::Male && (party.age_max == 0 || age <= party.age_max) ? 4 : 1;
                     pool.push_back(q);
                     weights.push_back(wgt);
                     sum += wgt;
@@ -1004,11 +1005,13 @@ std::int32_t ConflictSystem::men_of(const World& world, const std::vector<Person
     const std::span<const Person> all = world.people().all();
     const std::int64_t today = world.days_elapsed();
     std::int32_t n = 0;
+    assert(neighbours_ != nullptr);
+    const Role& party = neighbours_->war().roles[war_code::kRoleParty];  // los que salen
     for (const PersonId h : houses) {
         for (const PersonId q : members_of(world, h)) {
             const Person& p = all[q - 1];
             const std::int64_t age = People::age_years(p, today);
-            if (p.sex != Sex::Male || age < kMenMin || age > kMenMax || wounded(q)) continue;
+            if (p.sex != Sex::Male || age < party.age_min || (party.age_max != 0 && age > party.age_max) || wounded(q)) continue;
             if (needs_ != nullptr && needs_->bedridden(q)) continue;
             ++n;
         }
@@ -1040,11 +1043,12 @@ std::pair<Fixed, Fixed> ConflictSystem::strengths(const World& world, const Conf
     // (a group, ladrones_max); the fame multiplies ours.
     const std::span<const Person> all = world.people().all();
     std::int32_t men = 0;
+    const Role& party = neighbours_->war().roles[war_code::kRoleParty];  // los que salen
     for (const PersonId q : world.people().living()) {
         const Person& p = all[q - 1];
         if (p.home != settlement_ || p.sex != Sex::Male) continue;
         const std::int64_t age = People::age_years(p, today);
-        if (age < kMenMin || age > kMenMax || wounded(q) || (needs_ != nullptr && needs_->bedridden(q))) continue;
+        if (age < party.age_min || (party.age_max != 0 && age > party.age_max) || wounded(q) || (needs_ != nullptr && needs_->bedridden(q))) continue;
         ++men;
     }
     Fixed ours = Fixed::from_int(men);

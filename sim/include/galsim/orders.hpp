@@ -132,6 +132,10 @@ inline constexpr std::uint32_t kLastMountain = 749;
 // The command of El común (ADR 0062; 720-749 are left to the mountain, monte.md).
 inline constexpr std::uint32_t kCommandErrand = 750;  // target person; p0 errand, p1 place code, p2 days (as 710): asked again, and commanded if the "no" can be (zones)
 inline constexpr std::uint32_t kImpose = 751;         // target: the order id of a lost proposal of this season (assembly)
+// Calidad 0082 e (P1349): the goal of the year, chosen from the three the
+// spring assembly offers (prestige). target = settlement; p0 = goal_code (or
+// goal_code::kNone, «ninguna»).
+inline constexpr std::uint32_t kChooseGoal = 752;
 inline constexpr std::uint32_t kFirstCommand = 750;
 inline constexpr std::uint32_t kLastCommand = 759;
 // Reserved for C1 + G1 (ADR 0063 §3): not designed for the world yet (rejected
@@ -164,14 +168,14 @@ inline constexpr std::uint32_t kFirstConflict = 820;
 inline constexpr std::uint32_t kLastConflict = 839;
 
 // The economy (E2d, economia.md §16.7; 900-909): El común's errands and orders
-// (900-902) and Una vida's (903-906, not yet handled).
+// (900-902) and Una vida's (903-906, §16.6; the food takes them all).
 inline constexpr std::uint32_t kAskLend = 900;      // target = house that gives; p0 = house that receives; p1 = weeks (1-8)
 inline constexpr std::uint32_t kOpenReserve = 901;  // p0 = house; p1 = weeks (1-8)
 inline constexpr std::uint32_t kAskForgive = 902;   // target = house owed; p0 = house that owes
-inline constexpr std::uint32_t kLifeAskLoan = 903;
-inline constexpr std::uint32_t kLifeRepay = 904;
-inline constexpr std::uint32_t kLifeLendAnswer = 905;
-inline constexpr std::uint32_t kLifeForgive = 906;
+inline constexpr std::uint32_t kLifeAskLoan = 903;     // target = the led person; p0 = a person of the house asked; p1 = weeks (1-8); p2 = 0 food / crop + 1 seed
+inline constexpr std::uint32_t kLifeRepay = 904;       // target = the led person; p0 = a person of the house owed; p1 = % (1-100)
+inline constexpr std::uint32_t kLifeLendAnswer = 905;  // target = the led person; p0 = a person of the house that asks; p1 = 0 no / 1 half / 2 yes
+inline constexpr std::uint32_t kLifeForgive = 906;     // target = the led person; p0 = a person of the house that owes
 constexpr bool is_economy(std::uint32_t kind) noexcept { return kind >= kAskLend && kind <= kLifeForgive; }
 constexpr bool is_economy_common(std::uint32_t kind) noexcept { return kind >= kAskLend && kind <= kAskForgive; }
 
@@ -180,7 +184,7 @@ constexpr bool is_zone(std::uint32_t kind) noexcept {
     return kind == kZoneMark || kind == kZoneOffer || kind == kZonePeople || kind == kZoneRemove || kind == kErrand ||
            kind == kErrandRecall;
 }
-constexpr bool is_command(std::uint32_t kind) noexcept { return kind == kCommandErrand || kind == kImpose; }
+constexpr bool is_command(std::uint32_t kind) noexcept { return kind == kCommandErrand || kind == kImpose || kind == kChooseGoal; }
 constexpr bool is_proposal(std::uint32_t kind) noexcept {
     return (kind >= kFirstProposal && kind <= kLastProposal) || kind == kBurnShared;
 }

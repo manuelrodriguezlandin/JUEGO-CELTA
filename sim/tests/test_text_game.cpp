@@ -215,6 +215,41 @@ TEST_CASE("QA 0082: «dia» and «semana» from an eve stop on the next eve, and
     CHECK(news.str().find("Novedades del último parte (") != std::string::npos);
 }
 
+// P1297, P1298 (NV1): the news in four blocks, the grave never cut nor joined, 3 or more of a kind of
+// blocks 3 and 4 in one line, and who each line is about (a person of the world, or a house).
+TEST_CASE("Calidad 0082: the news in four blocks, joined and with who they are about (P1297, P1298)") {
+    std::string error;
+    const std::unique_ptr<text::TextGame> game = text::TextGame::create(options(), error);
+    REQUIRE_MESSAGE(game != nullptr, error);
+    std::size_t joined = 0;
+    std::size_t with_who = 0;
+    std::size_t lines = 0;
+    for (int season = 0; season < 4; ++season) {
+        std::ostringstream out;
+        REQUIRE(game->execute("dia 100", out));
+        std::uint8_t last = 1;
+        for (const text::TextGame::NewsLine& n : game->last_report().news) {
+            ++lines;
+            CHECK((n.block >= 1 && n.block <= 4));
+            CHECK(n.block >= last);
+            last = n.block;
+            CHECK(n.kept == (n.block == 1));
+            if (n.block != 4) CHECK(n.shown);
+            if (n.shown) CHECK(out.str().find("  - " + n.text + "\n") != std::string::npos);
+            if (n.joined >= 3) {
+                ++joined;
+                CHECK((n.block == 3 || n.block == 4));
+            }
+            if (n.who == kNobody) continue;
+            ++with_who;
+            REQUIRE(n.who <= game->world().people().size());
+        }
+    }
+    MESSAGE("news " << lines << ", joined " << joined << ", about someone " << with_who);
+    CHECK(joined > 0);
+    CHECK(with_who * 2 > lines);
+}
+
 // QA 0082 (6, 9): what the player sees has no milestones, no order numbers, no tests' commands
 // and no ids but for two alike; «zona sugerir» in one line; the pile the same in every screen.
 TEST_CASE("QA 0082: no jargon nor ids in sight, and the same figures in every screen") {
@@ -470,14 +505,14 @@ TEST_CASE("Saves that are not saves, of another version or damaged are refused w
     CHECK(refused({}, "no es una partida guardada"));
     CHECK(refused(std::vector<std::byte>(bytes.begin(), bytes.begin() + 3), "no es una partida guardada"));
     std::vector<std::byte> bad = bytes;
-    bad[4] = std::byte{4};  // envelope format 4 (3 is today's, P1166)
+    bad[4] = std::byte{6};  // envelope format 6 (5 is today's: the larder's memory, despensa v2 D2)
     CHECK(refused(bad, "otra versión"));
     CHECK(refused(std::vector<std::byte>(bytes.begin(), bytes.end() - 1), "dañado"));
     bad = bytes;
     bad[bytes.size() / 2] ^= std::byte{0x10};
     CHECK(refused(bad, "suma de control"));
     bad = bytes;
-    bad[60 + 10 + 4] = std::byte{99};  // the core save's format (World::kSaveFormatVersion; after the 10 bytes of the person mode, P1166)
+    bad[60 + 18 + 4] = std::byte{99};  // the core save's format (World::kSaveFormatVersion; after the 18 bytes of the person mode, P1166, P1316)
     CHECK(refused(resealed(bad), "otra versión"));
     bad = bytes;
     bad[8 + 8 + 4 + 4] = std::byte{0};  // group of 0 people
@@ -540,7 +575,7 @@ TEST_CASE("Skills in the text game: oficios and a sheet of 12 lines at most (P14
     std::ostringstream all;
     REQUIRE(game->execute("oficios", all));
     const std::string table = all.str();
-    CHECK(table.find("LOS OFICIOS DE Castrolandín") != std::string::npos);
+    CHECK(table.find("Los oficios de Castrolandín") != std::string::npos);  // P1356: without capitals
     CHECK(table.find("Caza") != std::string::npos);
     CHECK(table.find("Curar") != std::string::npos);
     const std::uint64_t before = game->world().state_hash();
@@ -607,9 +642,11 @@ TEST_CASE("Every catarro and mal de pecho of the castro is told with its cause (
     REQUIRE(game != nullptr);
     std::ostringstream out;
     game->intro(out);
-    // A week at a time, so no report is cut at its 40 lines.
+    // A week at a time, and «novedades» after each: the catarros joined in one line (P1298) are
+    // there one by one, with their cause.
     while (game->day() < kDaysPerYear) {
         if (!game->execute("dia 7", out)) break;
+        REQUIRE(game->execute("novedades", out));
     }
     const std::string told = out.str();
     CHECK(told.find("Tiempo de hoy: ") != std::string::npos);
@@ -643,46 +680,20 @@ TEST_CASE("The news of the report go in date order") {
     REQUIRE(game != nullptr);
     std::ostringstream out;
     game->intro(out);
-    for (int i = 0; i < 4; ++i) REQUIRE(game->execute("seguir", out));
-    // Every dated line of a «Novedades» block ("  - 3 de abril de 300 a. C.: ...") is not before the one above it.
-    static constexpr std::string_view kMonths[] = {"enero", "febrero", "marzo",      "abril",   "mayo",      "junio",
-                                                   "julio", "agosto",  "septiembre", "octubre", "noviembre", "diciembre"};
-    const auto day_of = [&](std::string_view line) -> long {
-        // day, month, year (BCE: larger is earlier)
-        const std::size_t colon = line.find(" a. C.: ");
-        if (line.rfind("  - ", 0) != 0 || colon == std::string_view::npos) return -1;
-        const std::string_view date = line.substr(4, colon - 4);
-        const std::size_t de1 = date.find(" de ");
-        const std::size_t de2 = date.find(" de ", de1 + 4);
-        if (de1 == std::string_view::npos || de2 == std::string_view::npos) return -1;
-        const long day = std::stol(std::string(date.substr(0, de1)));
-        const std::string_view month = date.substr(de1 + 4, de2 - de1 - 4);
-        const long year = std::stol(std::string(date.substr(de2 + 4)));
-        long m = -1;
-        for (std::size_t k = 0; k < 12; ++k) {
-            if (kMonths[k] == month) m = static_cast<long>(k);
-        }
-        if (m < 0) return -1;
-        return (100000 - year) * 400 + m * 32 + day;
-    };
-    std::istringstream lines(out.str());
-    std::string line;
-    bool in_news = false;
-    long previous = -1;
+    // P1297: by block (the grave first), and inside each block in date order.
     std::size_t dated = 0;
-    while (std::getline(lines, line)) {
-        if (line == "Novedades:") {
-            in_news = true;
-            previous = -1;
-            continue;
+    for (int i = 0; i < 4; ++i) {
+        REQUIRE(game->execute("seguir", out));
+        std::uint8_t block = 0;
+        std::int64_t previous = -1;
+        for (const text::TextGame::NewsLine& n : game->last_report().news) {
+            CHECK(n.block >= block);
+            if (n.block != block) previous = -1;
+            block = n.block;
+            CHECK_MESSAGE(n.day >= previous, n.text);
+            previous = n.day;
+            ++dated;
         }
-        if (in_news && line.rfind("  - ", 0) != 0) in_news = false;
-        if (!in_news) continue;
-        const long when = day_of(line);
-        if (when < 0) continue;
-        CHECK_MESSAGE(when >= previous, line);
-        previous = when;
-        ++dated;
     }
     MESSAGE("dated news lines: " << dated);
     CHECK(dated > 10);
@@ -1121,6 +1132,67 @@ TEST_CASE("QA 1 of 3b (QC8): seed 8 keeps its house the first year; seed 1 witho
     }
 }
 
+// P1326: the gate, the herd's guard and the refuge do not count yet: not in «plan» nor «papel»
+// (with --pruebas, shown «(sin efecto aún)»).
+TEST_CASE("Calidad 0082 (P1326): the roles without effect are not shown in plan nor papel") {
+    for (const bool details : {false, true}) {
+        text::GameOptions o = options(42);
+        o.founding.neighbours = true;
+        o.details = details;
+        std::string error;
+        const std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
+        REQUIRE_MESSAGE(game != nullptr, error);
+        const std::string plan = play(*game, {"plan"});
+        REQUIRE(plan.find("EL PLAN SI VIENEN") != std::string::npos);
+        CHECK(plan.find("Vigías:") != std::string::npos);
+        CHECK((plan.find("  Puerta:") != std::string::npos) == details);
+        CHECK((plan.find("  Refugio:") != std::string::npos) == details);
+        CHECK((plan.find("  Guarda del ganado:") != std::string::npos) == details);
+        CHECK((plan.find("(sin efecto aún)") != std::string::npos) == details);
+        CHECK(plan.find("aún no cuenta") == std::string::npos);
+        CHECK((plan.find("|puerta|") != std::string::npos) == details);
+        const PersonId someone = game->world().people().living().back();
+        const std::string role = play(*game, {"papel " + std::to_string(someone) + " puerta"});
+        CHECK((role.find("Los papeles: salen, vigia, cura, avisa, encabeza;") != std::string::npos) == !details);
+    }
+}
+
+// P1300: in Una vida, «seguir» at night is «dormir»; «Has comido bien» is not said two nights running,
+// and the evening of nothing is not summed up («Velada: …, sin novedad.»).
+TEST_CASE("Calidad 0082 (P1300): at night «seguir» sleeps, and the night says only what changes") {
+    text::GameOptions o = options(42);
+    o.founding.mode = play_mode::kLife;
+    std::string error;
+    const std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
+    REQUIRE_MESSAGE(game != nullptr, error);
+    std::ostringstream out;
+    game->intro(out);
+    REQUIRE(game->execute("elegir 1", out));
+    std::size_t nights = 0;
+    std::size_t ate_well = 0;
+    for (int d = 0; d < 20 && game->led() != kNobody; ++d) {
+        for (int k = 0; k < 8 && game->living_slot() < agenda_code::kSlots; ++k) REQUIRE(game->execute("seguir", out));
+        if (game->living_slot() < agenda_code::kSlots) continue;
+        const std::int64_t day = game->world().days_elapsed();
+        ++nights;
+        ate_well += game->last_view().text.find("Has comido bien.") != std::string::npos ? 1U : 0U;
+        std::ostringstream night;
+        REQUIRE(game->execute("seguir", night));
+        CHECK(night.str().find("Ya es de noche") == std::string::npos);
+        CHECK(game->world().days_elapsed() == day + 1);  // the day closed, as with «dormir»
+        CHECK(game->living_slot() < agenda_code::kSlots);
+    }
+    const std::string said = out.str();
+    std::size_t evening_nothing = 0;
+    for (std::size_t at = said.find("  Velada: "); at != std::string::npos; at = said.find("  Velada: ", at + 1)) {
+        evening_nothing += said.substr(at, said.find('\n', at) - at).ends_with(", sin novedad.") ? 1U : 0U;
+    }
+    CHECK(evening_nothing == 0);
+    MESSAGE("nights " << nights << ", «Has comido bien» " << ate_well);
+    CHECK(nights >= 15);
+    CHECK(ate_well < nights);  // not every night
+}
+
 TEST_CASE("QA 1 of 3b (Iria §18.7.3): in Una vida the insult at a feast says «tú»") {
     text::GameOptions o = options(1);
     o.founding.mode = play_mode::kLife;
@@ -1248,8 +1320,7 @@ TEST_CASE("QA 1 of M2 (Q3): no phrase of the chats keeps a gap after filling it"
                 line.fact.value = value;
                 line.fact.day = game->world().days_elapsed() - 1;
                 for (const TalkText& x : tm.texts) check(line, x.text);
-                const TalkTopicData& topic = talk.topics[tm.topic];
-                for (const TalkAnswer& a : with_you ? topic.with_you_answers : topic.answers) {
+                for (const TalkAnswer& a : talk.answers_of(tm.topic, static_cast<std::uint8_t>(t), with_you)) {  // P1289
                     for (const TalkText& x : a.texts) check(line, x.text);
                     for (const TalkReply& r : a.replies) {
                         for (const std::string& x : r.texts) check(line, x);
@@ -1329,6 +1400,8 @@ TEST_CASE("QA 2 of M2 (Q2-1, Q2-7, Q2-11): today's promises in sabes, «ir a ver
             // Up to the night (a chat that cuts stops «seguir»; at night it only says so).
             for (const char* c : {"seguir", "seguir", "seguir", "seguir", "seguir", "seguir", "responder 1 1", "responder 2 1",
                                   "responder 3 1"}) {
+                // P1300: at night «seguir» would sleep: only up to the night.
+                if (std::string_view(c) == "seguir" && game->living_slot() >= agenda_code::kSlots) continue;
                 REQUIRE(game->execute(c, all));
             }
             std::ostringstream night;
@@ -1418,8 +1491,9 @@ TEST_CASE("Stage 4b text: a theft stops the time once (W15), the party is told a
     }
     CHECK(sent == 2);
     const std::string after = play(*game, {"dia", "plan"});
-    // P1091-P1092: Reburrus [7] cures and stays; Vecius, of the house robbed, leads by default.
-    CHECK(after.find("Vecius salió tras ellos con Boutius [59] y Camalus [72].") != std::string::npos);
+    // P1091-P1092: Reburrus [7] cures and stays; Vecius, of the house robbed, leads by default
+    // (with P1399 c, nobody born following you, Boutius goes alone with him).
+    CHECK(after.find("Vecius salió tras ellos con Boutius [59].") != std::string::npos);
     CHECK(after.find("Quien cura: Reburrus [7]\n") != std::string::npos);  // given by the player: no «(por defecto)»
     CHECK(game->stats().theft_stops == 1);
 }
@@ -1502,14 +1576,15 @@ TEST_CASE("Stage 4b text (P1082): «eran más» reads the log and says the same 
     std::ostringstream sink;
     for (int i = 0; i < 40 && game->stats().theft_stops == 0; ++i) REQUIRE(game->execute("seguir hasta aviso", sink));
     REQUIRE(game->stats().theft_stops == 1);
-    REQUIRE(game->execute("perseguir juntar 2", sink));
+    // P1399 c) (the founding trust cap) moves the draws: «juntar 2» now arrives late; «ya» goes with two.
+    REQUIRE(game->execute("perseguir ya", sink));
     REQUIRE(game->execute("encuentro dejar", sink));
     const std::vector<std::byte> bytes = game->save();
     const std::unique_ptr<text::TextGame> resumed = text::TextGame::load(o, bytes, error);
     REQUIRE_MESSAGE(resumed != nullptr, error);
     const std::string straight = play(*game, {"dia"});
     const std::string loaded = play(*resumed, {"dia"});
-    const std::string line = "Veroblius juntó gente y salieron a media mañana. Los alcanzaron, pero eran más; Veroblius mandó volver.";
+    const std::string line = "Veroblius salió tras ellos con Triteus. Los alcanzaron, pero eran más; Veroblius mandó volver.";
     CHECK(straight.find(line) != std::string::npos);
     CHECK(loaded.find(line) != std::string::npos);
     CHECK(game->world().state_hash() == resumed->world().state_hash());
@@ -1553,19 +1628,31 @@ TEST_CASE("QA 1 of 4b (PT1, P1098): the lines of the war are never cut by «… 
     const std::size_t theft = out.find("Esta noche, sin que nadie lo oiga, se llevan");
     CHECK(theft != std::string::npos);
     CHECK(theft < cut);
-    const std::size_t heard = out.find("De noche se oyó al ganado");
-    CHECK(heard != std::string::npos);
-    CHECK(heard < cut);
+    // P1297: every line of the war (block 1) is shown, above the cut (only block 4 is cut).
+    std::size_t grave = 0;
+    for (const text::TextGame::NewsLine& n : game->last_report().news) {
+        if (!n.kept) continue;
+        ++grave;
+        CHECK(n.shown);
+        const std::size_t at = out.find(n.text);
+        CHECK(at != std::string::npos);
+        CHECK(at < cut);
+    }
+    CHECK(grave > 1);
 }
 
 TEST_CASE("QA 1 of 4b (VL1, P1097): the complaints for watching, the first one whole and then every 28 days") {
     text::GameOptions o = options(42);
     o.founding.neighbours = true;
+    o.founding.trade = false;  // the thefts of this seed as before the barter (the conflicts draw with the log's index)
     std::string error;
     const std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
     REQUIRE_MESSAGE(game != nullptr, error);
-    // Past the theft of 13 April (seed 42), then «Atentos» for 10 weeks and more.
-    (void)play(*game, {"seguir hasta aviso", "dia", "postura atentos"});
+    // Past the theft of 13 April (seed 42), then «Atentos» for 10 weeks and more. Alluquius
+    // leads (calidad 0082: with grinding as strength work the default leader's chase ends in
+    // another theft and the complaints never come).
+    // P1399 c) moves the draws again: an errand on the first day keeps the spring without thefts.
+    (void)play(*game, {"papel 18 encabeza", "encargo 43 explorar monte 3", "seguir hasta aviso", "dia", "postura atentos"});
     const std::string said = play(*game, {"postura"});
     // P1190 (Iria, 20-12): said during «Atentos sola», free until its term, then the player's.
     CHECK(said.find("Postura: Atentos (se puso sola por el robo, no cuesta confianza; hasta el 29 de mayo de 300 a. C., y después sigue porque lo dices tú).") !=

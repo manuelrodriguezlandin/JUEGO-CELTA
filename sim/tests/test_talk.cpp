@@ -6,9 +6,11 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <fstream>
 #include <iterator>
 #include <map>
 #include <optional>
+#include <sstream>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -18,6 +20,7 @@
 #include "galsim/conflicts.hpp"
 #include "galsim/demography.hpp"
 #include "galsim/food.hpp"
+#include "galsim/json.hpp"
 #include "galsim/construction.hpp"
 #include "galsim/event_kinds.hpp"
 #include "galsim/life.hpp"
@@ -472,7 +475,9 @@ TEST_CASE("Talk: the work told by who lent a hand (P957) and the reproach only f
     const std::uint8_t helped_cond = talk_condition_code("echo_una_mano");
     REQUIRE(helped_cond != kNoCondition);
     std::size_t saved_witnesses = 0;
-    for (const std::uint64_t seed : {60ULL, 24ULL, 7ULL, 11ULL}) {
+    // Calidad 0082: seed 17 more (with grinding as strength work the four of before lent no hand;
+    // it is rare: 6 lines in 40 seeds of 300 days).
+    for (const std::uint64_t seed : {60ULL, 24ULL, 7ULL, 11ULL, 17ULL}) {
         FoundingSetup s = life_game(seed);
         FoundingSetup copy = life_game(seed + 100);
         Rng rng(seed);
@@ -666,7 +671,7 @@ TEST_CASE("Talk: QA 2 of M2 (Q2-3, Q2-5): her house's facts, visits kept only to
                     ++own_facts;
                     CHECK(house(l.who) == house(led));  // Q2-5 a
                 }
-                if (l.topic == talk_topic::kHarvest && house(l.who) == house(led)) {
+                if (l.topic == talk_topic::kHarvest && house(l.who) == house(led) && !s.life->data().talk->no_answer(l.tmpl, l.text)) {
                     ++own_harvest;
                     // Q2-3: open only because the bank has «¿Y nosotros? ¿Llegaremos…?» under `de_tu_casa`.
                     CHECK(s.life->answer_open(*s.world, l, 1));
@@ -1022,4 +1027,68 @@ TEST_CASE("Talk: QA of M2b: the answers of topic 10 by case, her house's dispute
     CHECK(cases[dispute_case::kYourHouse] > 0);
     CHECK(cases[dispute_case::kThird] > 0);
     CHECK(waited > 0);
+}
+
+// P1289, P1290 (calidad 0082, RC1): the answers of topic 1 by group of templates, and the lines that ask
+// for nothing: they never cut, have no answer and an answer sent to them is not taken.
+TEST_CASE("Talk: answers by group (P1289) and lines without answer (P1290)") {
+    const AgendaLoadResult agenda = load_agenda(std::string(GALSIM_DATA_DIR) + "/actividades.json",
+                                                *load_farming(GALSIM_DATA_DIR).data);
+    REQUIRE_MESSAGE(agenda, agenda.error);
+    const TalkLoadResult loaded = load_talk(std::string(GALSIM_DATA_DIR) + "/charla.json", *agenda.data);
+    REQUIRE_MESSAGE(loaded, loaded.error);
+    const TalkData& talk = *loaded.data;
+    // The weather templates answer with the weather's group; the harvest ones, with the topic's own.
+    const auto group_of = [&](std::string_view id) {
+        const TalkTemplate* t = talk.find(id);
+        REQUIRE(t != nullptr);
+        return talk.answers_of(t->topic, static_cast<std::uint8_t>(t - talk.templates.data()), false)[0].id;
+    };
+    CHECK(group_of("tiempo_lluvia") == "lena_a_mano");
+    CHECK(group_of("helada") == "lena_a_mano");
+    CHECK(group_of("siega_lluvia") == "y_la_vuestra");
+    CHECK(group_of("cosecha_otra") == "y_la_vuestra");
+    CHECK(group_of("faena") == "necesitais_manos");
+    CHECK(group_of("anio_bellota_mala") == "como_andais_grano");
+    CHECK(group_of("matanza_larga") == "como_andais_invierno");
+    std::size_t silent = 0;
+    for (const TalkTemplate& t : talk.templates) {
+        for (const TalkText& x : t.texts) silent += x.no_answer ? 1U : 0U;
+    }
+    CHECK(silent == 6);
+    // A group that does not exist, and «sin_respuesta» in an answer, are refused.
+    std::ifstream file(std::string(GALSIM_DATA_DIR) + "/charla.json", std::ios::binary);
+    std::ostringstream read;
+    read << file.rdbuf();
+    std::string bad = read.str();
+    const std::size_t at = bad.find("\"grupo_respuesta\": \"tiempo\"");
+    REQUIRE(at != std::string::npos);
+    bad.replace(at, std::string("\"grupo_respuesta\": \"tiempo\"").size(), "\"grupo_respuesta\": \"nada\"");
+    json::ParseResult bad_doc = json::parse(bad);
+    REQUIRE(bad_doc);
+    CHECK_FALSE(talk_from_json(*bad_doc.value, *agenda.data));
+
+    // In the game: the lines heard without answer never cut nor take an answer.
+    FoundingSetup s = life_game(10);  // a «callada» says «Agua otra vez.» on day 28
+    std::size_t heard = 0;
+    for (int d = 0; d < 400 && heard < 3; ++d) {
+        for (int n = 0; n < 3; ++n) {
+            OrderRequest r;
+            r.day = s.world->days_elapsed() + 1;
+            r.kind = order_kind::kTalkAnswer;
+            r.target = s.life->led();
+            r.params = {n, 1, 0, 0};
+            (void)s.world->submit_order(r);
+        }
+        s.world->step_days(1);
+        for (const LifeSystem::TalkLine& l : s.life->talks()) {
+            if (!talk.no_answer(l.tmpl, l.text)) continue;
+            ++heard;
+            CHECK_FALSE(l.cuts);
+            CHECK(l.answer == 0);
+            for (std::uint8_t a = 1; a <= 3; ++a) CHECK_FALSE(s.life->answer_open(*s.world, l, a));
+        }
+    }
+    MESSAGE("lines without answer heard: " << heard);
+    CHECK(heard > 0);
 }

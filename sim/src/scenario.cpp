@@ -194,6 +194,7 @@ CastroSetup add_castro_systems(World& world, const CastroData& data) {
         *data.life, setup.agenda, setup.assembly, setup.food, setup.needs, setup.construction)));
     setup.agenda->set_life(setup.life);
     setup.construction->set_life(setup.life);
+    setup.food->set_life(setup.life);  // E2d: the requests to the led person's house (§16.6)
     setup.zones = static_cast<ZonesSystem*>(
         world.add_system(std::make_unique<ZonesSystem>(*data.zones, setup.agenda, setup.demography)));
     setup.zones->set_needs(setup.needs);
@@ -253,6 +254,7 @@ CastroSetup add_castro_systems(World& world, const CastroData& data) {
     setup.mountain->set_construction(setup.construction);
     setup.construction->set_mountain(setup.mountain);
     setup.prestige->set_mountain(setup.mountain);
+    setup.prestige->set_readers(setup.conflicts, setup.construction, setup.skills, setup.zones);
     // The larder in sight (ADR 0076), the last: read-only, never any state.
     setup.larder = static_cast<LarderSystem*>(world.add_system(std::make_unique<LarderSystem>(
         *data.larder, setup.food, setup.zones, setup.construction, setup.assembly)));
@@ -455,6 +457,7 @@ FoundingSetup create_founding(std::uint64_t seed, std::int32_t start_year, const
             systems.food->force_next_year(options.forced_first_year);
             systems.food->force_next_events(options.forced_first_events);
             systems.food->enable(world, founded);
+            systems.food->set_trade(options.trade);
         }
         if (options.needs) systems.needs->enable(world, founded);
         if (!systems.life->start(world, options.mode, founded)) {

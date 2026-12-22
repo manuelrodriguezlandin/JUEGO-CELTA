@@ -605,6 +605,7 @@ TEST_CASE("Prestige E2e: the economy at the close (causes 11, 15 and 16) is coun
                     break;
                 }
             }
+            const std::int32_t prestige_before_close = s.prestige->castro(s.founded) != nullptr ? s.prestige->castro(s.founded)->prestige : 0;
             world.step_days(1);
             std::int32_t season_hoard = 0;
             for (; next < world.events().events().size(); ++next) {
@@ -621,8 +622,11 @@ TEST_CASE("Prestige E2e: the economy at the close (causes 11, 15 and 16) is coun
                     if (seed != 42) ++stores_unforeseen;
                     CHECK(season_of(world.date().day_of_year) == Season::Winter);
                     CHECK(season_of(world.date().day_of_year - 1) == Season::Autumn);
-                    CHECK(amount > 0);
+                    // P1303 (calidad 0082 d, A2): the stores come alone and stop at techo_pasivo; cut
+                    // to 0, the event still says why (the text: «lo que llega solo…»).
+                    CHECK(amount >= 0);
                     CHECK(amount <= p.stores_cap);
+                    CHECK(s.prestige->castro(s.founded)->prestige <= std::max(p.passive_cap, prestige_before_close));
                 }
                 if (cause == prestige_code::kHoarding) {
                     ++hoarding;
@@ -661,4 +665,94 @@ TEST_CASE("Prestige E2e: the economy at the close (causes 11, 15 and 16) is coun
     CHECK(stores_closes >= 1);    // seed 42: two autumn closes, most above lo justo
     CHECK(stores_unforeseen == 0);  // P1329: never without a proposal of the 106 or the 102
     MESSAGE("houses hoarding at a close: " << hoarding);
+}
+
+TEST_CASE("Prestige 0082 e: goals offered, chosen once and judged; the passive trust cap; save, load and continue (P1348, P1349)") {
+    FoundingSetup a = founding(2);
+    World& world = *a.world;
+    const SettlementId castro = a.founded;
+    const CastroPrestige* c = a.prestige->castro(castro);
+    REQUIRE(c != nullptr);
+    // The founding's assembly is tomorrow: the goals are offered, the roof first.
+    CHECK(c->offer_day == world.days_elapsed());
+    CHECK(c->goal == goal_code::kUnchosen);
+    CHECK(c->offer[0] == goal_code::kRoof);
+    const std::int64_t tomorrow = world.days_elapsed() + 1;
+    CHECK(a.prestige->goal_reason(castro, goal_code::kRoof, tomorrow) == order_reason::kNone);
+    CHECK(a.prestige->goal_reason(castro, goal_code::kNone, tomorrow) == order_reason::kNone);
+    CHECK(a.prestige->goal_reason(castro, goal_code::kPeace, tomorrow) == order_reason::kInvalidParams);  // not offered
+    for (const OrderRequest& o : a.zones->suggested(world, castro, tomorrow)) world.submit_order(o);
+    OrderRequest choose;
+    choose.day = tomorrow;
+    choose.kind = order_kind::kChooseGoal;
+    choose.target = castro;
+    choose.params[0] = goal_code::kRoof;
+    const OrderId first = world.submit_order(choose);
+    const OrderId second = world.submit_order(choose);
+    world.step_days(1);
+    CHECK(world.orders().find(first)->status == OrderStatus::kApplied);
+    CHECK(world.orders().find(second)->status == OrderStatus::kRejected);  // chosen once
+    CHECK(a.prestige->castro(castro)->goal == goal_code::kRoof);
+
+    // Halfway: save, load in a world that already ran, and both go on alike.
+    world.step_days(100);
+    const std::vector<std::byte> save = world.save();
+    WorldConfig config;
+    config.seed = 999;
+    config.start_year = from_bce(250);
+    World loaded(config);
+    const CastroSetup systems = setup_castro(loaded, 0, kDataDir);
+    REQUIRE_MESSAGE(systems, systems.error);
+    loaded.step_days(3);
+    REQUIRE(loaded.load(save));
+    CHECK(loaded.state_hash() == world.state_hash());
+
+    // To the 1st of November of 300 and past it: the roof is met (seed 2), +6 above techo_pasivo, +2 to each house.
+    const PrestigeParams& p = a.prestige->data().params;
+    bool met = false;
+    std::int32_t raised_above = 0;
+    for (int d = 0; d < 400; ++d) {
+        const std::int32_t before = a.prestige->castro(castro)->prestige;
+        world.step_days(1);
+        loaded.step_days(1);
+        std::vector<PersonId> well;  // heads raised today by «casa bien»
+        for (const Event& e : world.events().between(world.days_elapsed(), world.days_elapsed())) {
+            if (e.kind == event_kind::kGoal && goal_value::outcome_of(e.value) == goal_code::kMet) {
+                met = true;
+                CHECK(e.object == goal_code::kRoof);
+                CHECK(a.prestige->castro(castro)->prestige == std::min(100, before + p.goal_prestige));
+            }
+            if (e.kind == event_kind::kTrustChange && event_kind::trust_cause_of(e.value) == event_kind::trust_cause::kHouseWell) {
+                well.push_back(e.subject);
+            }
+            if (e.kind == event_kind::kHouseSeason && std::find(well.begin(), well.end(), e.subject) != well.end() &&
+                static_cast<std::int32_t>((e.value >> 16) & 0xFF) > p.trust_passive_cap) {
+                ++raised_above;  // P1348: «casa bien» never takes a house above the cap
+            }
+        }
+    }
+    CHECK(met);
+    CHECK(raised_above == 0);
+    CHECK(loaded.state_hash() == world.state_hash());
+    CHECK(*systems.prestige->castro(castro) == *a.prestige->castro(castro));
+    // A year later the spring offers again, and the roof met is not offered while every house has one.
+    CHECK(a.prestige->castro(castro)->offer_day > 300);
+}
+
+TEST_CASE("Prestige 0082 e: the concord adds its causes and its level follows the thresholds (P1350)") {
+    FoundingSetup a = founding(42);
+    a.world->step_days(200);
+    const Concord k = a.prestige->concord(*a.world, a.founded);
+    const PrestigeParams& p = a.prestige->data().params;
+    std::int32_t sum = 0;
+    for (std::size_t i = 0; i < k.causes.size(); ++i) {
+        sum += k.causes[i].points;
+        if (i > 0) CHECK(k.causes[i - 1].points >= k.causes[i].points);
+    }
+    CHECK(sum == k.points);
+    CHECK(k.level == (k.points >= p.concord_bad ? concord_code::kBad : k.points >= p.concord_tense ? concord_code::kTense : concord_code::kGood));
+    // The goal «paz» reads the same concord.
+    std::int64_t inside = 0;
+    for (const ConcordCause& x : k.causes) inside += x.kind == concord_code::kDispute || x.kind == concord_code::kLeaving ? 1 : 0;
+    CHECK(a.prestige->goal_progress(*a.world, a.founded, goal_code::kPeace).now == inside);
 }

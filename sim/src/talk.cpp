@@ -143,6 +143,14 @@ std::optional<TalkText> read_text(const json::Value& v, std::string& error) {
             }
             t.not_to_face = true;
         }
+        if (const json::Value* none = v.find("sin_respuesta")) {
+            const std::optional<bool> b = none->as_bool();
+            if (!b || !*b) {
+                error = "sin_respuesta must be true";
+                return std::nullopt;
+            }
+            t.no_answer = true;
+        }
     }
     if (t.text.empty()) {
         error = "empty text";
@@ -167,6 +175,14 @@ bool read_answers(const json::Value* list, std::array<TalkAnswer, 3>& out, std::
             return false;
         }
         h = mix_text(h, out[i].id);
+        if (const std::string closed = text_of(a.find("cerrada_si")); !closed.empty()) {
+            out[i].closed_if = talk_condition_code(closed);
+            if (out[i].closed_if == kNoCondition) {
+                error = "unknown condition \"" + closed + "\"";
+                return false;
+            }
+            h = hash_mix(h, 0x4345ULL + out[i].closed_if);  // "CE" (cerrada)
+        }
         const json::Value* def = a.find("por_defecto");
         if (def != nullptr && def->as_bool().value_or(false)) {
             ++defaults;
@@ -180,6 +196,10 @@ bool read_answers(const json::Value* list, std::array<TalkAnswer, 3>& out, std::
         for (const json::Value& t : texts->items()) {
             std::optional<TalkText> text = read_text(t, error);
             if (!text) return false;
+            if (text->no_answer) {
+                error = "sin_respuesta only in the texts of a template";
+                return false;
+            }
             out[i].texts.push_back(std::move(*text));
         }
         if (const json::Value* replies = a.find("replicas"); replies != nullptr) {
@@ -228,6 +248,24 @@ const TalkTemplate* TalkData::find(std::string_view id) const noexcept {
         if (t.id == id) return &t;
     }
     return nullptr;
+}
+
+const std::array<TalkAnswer, 3>& TalkData::answers_of(std::uint8_t topic, std::uint8_t tmpl, bool with_you) const noexcept {
+    const TalkTopicData& t = topics[topic < talk_topic::kTopics ? topic : 0];
+    if (with_you) return t.with_you_answers;
+    const std::uint8_t g = tmpl < templates.size() ? templates[tmpl].answer_group : std::uint8_t{0};
+    return g != 0 && g <= t.groups.size() ? t.groups[g - 1U].answers : t.answers;
+}
+
+std::uint8_t TalkData::default_of(std::uint8_t topic, std::uint8_t tmpl, bool with_you) const noexcept {
+    const TalkTopicData& t = topics[topic < talk_topic::kTopics ? topic : 0];
+    if (with_you) return t.with_you_default;
+    const std::uint8_t g = tmpl < templates.size() ? templates[tmpl].answer_group : std::uint8_t{0};
+    return g != 0 && g <= t.groups.size() ? t.groups[g - 1U].default_answer : t.default_answer;
+}
+
+bool TalkData::no_answer(std::uint8_t tmpl, std::uint8_t text) const noexcept {
+    return tmpl < templates.size() && text < templates[tmpl].texts.size() && templates[tmpl].texts[text].no_answer;
 }
 
 TalkLoadResult talk_from_json(const json::Value& document, const AgendaData& agenda) {
@@ -334,7 +372,18 @@ TalkLoadResult talk_from_json(const json::Value& document, const AgendaData& age
                     {"respuesta_no_cerrado", &r.unsettled_answers, 2}, {"replica_no_cerrado", &r.unsettled_replies, 0},
                     {"respuesta_con_fuera", &r.outside_answers, 2}, {"replica_con_fuera", &r.outside_replies, 0},
                     {"respuesta_parte", &r.party_answers, 3},       {"replica_parte", &r.party_replies, 0},
-                    {"respuesta_tu_casa", &r.your_house_answers, 2}, {"replica_tu_lado", &r.your_side_replies, 3}};
+                    {"respuesta_tu_casa", &r.your_house_answers, 2}, {"replica_tu_lado", &r.your_side_replies, 3},
+                    {"pide_grano", &r.lend_ask, 0},                 {"pide_simiente", &r.seed_ask, 0},
+                    {"respuesta_pide", &r.lend_answers, 3},         {"replica_pide_si", &r.lend_replies[0], 0},
+                    {"replica_pide_mitad", &r.lend_replies[1], 0},  {"replica_pide_no", &r.lend_replies[2], 0},
+                    {"pide_no_encabezas", &r.lend_advice, 3},       {"te_dan", &r.lend_given, 4},
+                    {"devuelven", &r.repaid, 0},                    {"devuelven_parte", &r.repaid_part, 0},
+                    {"gracias_devuelto", &r.repaid_thanks, 0},      {"devolver_ya", &r.repay_now, 1},
+                    {"replica_devolver_ya", &r.repay_now_replies, 0}, {"perdonar", &r.forgive, 1},
+                    {"replica_perdonar", &r.forgive_replies, 0},    {"te_perdonan", &r.forgiven, 0},
+                    {"deuda_10a", &r.debt_open, 0},                 {"deuda_10b", &r.debt_closed, 3},
+                    {"deuda_10c", &r.debt_unsettled, 0},            {"deuda_10d", &r.debt_fight, 0},
+                    {"replica_cerrado_como_deuda", &r.debt_closed_how, 3}};
         for (const auto& m : more) {
             if (!list(m.key, *m.into)) return fail("ritmo: each list must be an array of non-empty strings");
             if (m.size != 0 && !m.into->empty() && m.into->size() != m.size) {
@@ -390,6 +439,24 @@ TalkLoadResult talk_from_json(const json::Value& document, const AgendaData& age
                 return fail(where + ".contigo: " + error);
             }
         }
+        // P1289: the other groups of answers, each with its id (unique in the topic) and its three.
+        if (const json::Value* groups = t.find("grupos"); groups != nullptr) {
+            if (!groups->is_array() || groups->size() > 16) return fail(where + ": \"grupos\" must be an array of at most 16");
+            for (std::size_t g = 0; g < groups->size(); ++g) {
+                const json::Value& gv = groups->items()[g];
+                TalkAnswerGroup group;
+                group.id = text_of(gv.find("id"));
+                if (group.id.empty()) return fail(where + ".grupos[" + std::to_string(g) + "]: missing \"id\"");
+                for (const TalkAnswerGroup& other : topic.groups) {
+                    if (other.id == group.id) return fail(where + ": repeated group \"" + group.id + "\"");
+                }
+                h = mix_text(h, group.id);
+                if (!read_answers(gv.find("respuestas"), group.answers, group.default_answer, error, h)) {
+                    return fail(where + ".grupos[" + group.id + "]: " + error);
+                }
+                topic.groups.push_back(std::move(group));
+            }
+        }
     }
     for (std::size_t c = 0; c < talk_topic::kTopics; ++c) {
         if (!topic_seen[c]) return fail("missing topic " + std::to_string(c));
@@ -431,7 +498,19 @@ TalkLoadResult talk_from_json(const json::Value& document, const AgendaData& age
             if (!text->later.empty()) h = mix_text(h, text->later);
             if (text->today_only) h = hash_mix(h, 0x484F59ULL);  // "HOY"
             if (text->not_to_face) h = hash_mix(h, 0x434152ULL);  // "CAR" (a la cara)
+            if (text->no_answer) h = hash_mix(h, 0x534E52ULL);    // "SNR" (sin respuesta)
             tpl.texts.push_back(std::move(*text));
+        }
+        // P1289: the group of answers of the template (one of its topic's «grupos»); none, the topic's own.
+        if (const std::string group = text_of(t.find("grupo_respuesta")); !group.empty()) {
+            const std::vector<TalkAnswerGroup>& groups = data.topics[tpl.topic].groups;
+            const auto g = std::find_if(groups.begin(), groups.end(), [&](const TalkAnswerGroup& x) { return x.id == group; });
+            if (g == groups.end()) return fail(where + ": unknown \"grupo_respuesta\" \"" + group + "\"");
+            tpl.answer_group = static_cast<std::uint8_t>(g - groups.begin() + 1);
+            h = hash_mix(h, 0x475250ULL + tpl.answer_group);  // "GRP"
+        }
+        if (tpl.topic == talk_topic::kNone && std::any_of(tpl.texts.begin(), tpl.texts.end(), [](const TalkText& x) { return x.no_answer; })) {
+            return fail(where + ": \"sin_respuesta\" in a template without topic");
         }
         const json::Value* reviewed = t.find("revisado_iria");
         tpl.reviewed = reviewed != nullptr && reviewed->as_bool().value_or(false);

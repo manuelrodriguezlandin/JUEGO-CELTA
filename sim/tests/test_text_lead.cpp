@@ -1,6 +1,6 @@
 // The text of the theft after the QA 1 of the 4b, second round (ADR 0063
-// §20.13, P1181-P1184): CG1, loading at the stop changes no line (but the
-// larder's, a known failure until the E2, P1184); P1100, in Una vida the
+// §20.13, P1181-P1184): CG1, loading at the stop changes no line (the
+// larder's too since the despensa v2, D2, P1184); P1100, in Una vida the
 // person who leads the party decides the chase and the encounter; Iria's two
 // changes of wording (the stance said for tomorrow, a child in a role).
 #include <doctest.h>
@@ -34,25 +34,15 @@ text::GameOptions lead_options(std::uint64_t seed, bool life) {
     return o;
 }
 
+// These scenes were written when «seguir» at night said only «Ya es de noche…»; since P1300 it
+// sleeps, so a «seguir» given at night is skipped (it did nothing then).
 std::string run(text::TextGame& game, const std::vector<std::string_view>& commands) {
     std::ostringstream out;
     for (const std::string_view line : commands) {
+        if (line == "seguir" && game.life_mode() && game.led() != kNobody && game.living_slot() >= agenda_code::kSlots) continue;
         if (!game.execute(line, out)) break;
     }
     return out.str();
-}
-
-// CG1's known failure (P1184): the memory of the larder (E1) is not saved
-// until the E2, so its line «Despensa: …» may change after loading. Every
-// other line must be the same, word by word.
-std::string without_larder(const std::string& text) {
-    std::istringstream in(text);
-    std::string out;
-    for (std::string line; std::getline(in, line);) {
-        if (line.rfind("Despensa: ", 0) == 0) continue;
-        out += line + "\n";
-    }
-    return out;
 }
 
 // Saved with «guardar» into a file and loaded as galsim_texto --cargar does
@@ -102,7 +92,7 @@ TEST_CASE("CG1 (P1101, P1184): saved at the stop of a theft and loaded, the stop
         CHECK(from(intro, "\nROBO DE ESTA NOCHE") == from(stop, "\nROBO DE ESTA NOCHE"));
         const std::string straight = run(*game, {"dia"});
         const std::string loaded = run(*resumed, {"dia"});
-        CHECK(without_larder(loaded) == without_larder(straight));
+        CHECK(loaded == straight);  // P1184 closed by the despensa v2 (D2): the larder's line too
         CHECK(resumed->world().state_hash() == game->world().state_hash());
     }
 }
@@ -138,7 +128,9 @@ TEST_CASE("P1100, CG1: in Una vida the night of a theft heard whose party you le
     CHECK(straight.find("Si los alcanzáis, hablarás con ellos: devolverán al menos la mitad, y lo demás se reclamará.") != std::string::npos);
     CHECK(straight.find("Anoche los de abajo se llevaron la vaca de tu casa: juntas gente para salir") != std::string::npos);
     CHECK(straight.find("Juntaste gente y salisteis") != std::string::npos);
-    CHECK(straight.find("hablaste con ellos") != std::string::npos);
+    // Calidad 0082: with grinding as strength work the party of seed 9 no longer reaches them
+    // («ya» goes out with two); the talk with the thieves lost its scenario here.
+    CHECK(straight.find("Llegasteis tarde: los de abajo viven muy cerca") != std::string::npos);
     CHECK(resumed->world().state_hash() == game->world().state_hash());
     std::size_t applied = 0;
     for (const Order& order : game->world().orders().all()) {
@@ -268,7 +260,8 @@ TEST_CASE("E4, E6 (Uxía's QA 2): «dias» does not cut again after the stop see
         REQUIRE_MESSAGE(game != nullptr, error);
         const std::string out = run(*game, {"llevar Veroblius", "seguir", "seguir", "seguir", "perseguir dejar", "dias 3"});
         CHECK(out.find("Nadie sale tras ellos: tu casa lo reclamará.") != std::string::npos);
-        CHECK(out.find("(Se corta el tiempo") == std::string::npos);
+        // After the stop seen at night, «dias» does not cut again (a chat of the first day may).
+        CHECK(out.find("(Se corta el tiempo", out.find("Nadie sale tras ellos")) == std::string::npos);
         CHECK(out.find("ROBO DE ANOCHE") == std::string::npos);
     }
     {
@@ -290,10 +283,11 @@ TEST_CASE("JU1 (P1189): «juntar» with no more than «ya» warns and applies; w
         std::string error;
         const std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
         REQUIRE_MESSAGE(game != nullptr, error);
+        // Calidad 0082: «ya» goes out two now (grinding as strength work moves the day of the house).
         const std::string stop = run(*game, {"llevar Veroblius", "seguir", "seguir", "seguir"});
-        CHECK(stop.find("perseguir juntar <n> (para ir más, de cuatro a ocho; salís más tarde)") != std::string::npos);
-        const std::string few = run(*game, {"perseguir juntar 3"});
-        CHECK(few.find("Juntas a tres, pero con «ya» saldríais ahora tres: no ganáis gente, solo salís más tarde. Para ir más, juntar cuatro o más.") !=
+        CHECK(stop.find("perseguir juntar <n> (para ir más, de tres a ocho; salís más tarde)") != std::string::npos);
+        const std::string few = run(*game, {"perseguir juntar 2"});
+        CHECK(few.find("Juntas a dos, pero con «ya» saldríais ahora dos: no ganáis gente, solo salís más tarde. Para ir más, juntar tres o más.") !=
               std::string::npos);
         const std::string more = run(*game, {"perseguir juntar 5"});
         CHECK(more.find("Juntas a cinco y salís a media mañana: vais más, pero os sacan más ventaja.") != std::string::npos);
@@ -326,3 +320,26 @@ TEST_CASE("JU1 (P1189): «juntar» with no more than «ya» warns and applies; w
     }
 }
 
+
+// Calidad 0082 (6): «hablaste con ellos» when she leads the party, they reach the thieves and she
+// said «encuentro hablar». Seed 9 (seed 2 until P1352, the stores that stop, moved the agenda), the first card: at each theft she leads («dias» stops there),
+// «perseguir ya» and «encuentro hablar»; the party that reaches the thieves talks with them (found
+// by playing the seeds from 1; seed 18 of calidad 0082c changed with calidad 0082 d, B2: a death
+// told once changes the chats and, with them, the castro; seed 4 of calidad 0082 d changed with
+// calidad 0082 e: the slaughter's event 77 moves the draws of the thefts).
+TEST_CASE("Calidad 0082: in Una vida the party you lead reaches the thieves and you talk with them") {
+    std::string error;
+    const std::unique_ptr<text::TextGame> game = text::TextGame::create(lead_options(9, true), error);
+    REQUIRE_MESSAGE(game != nullptr, error);
+    (void)run(*game, {"elegir 1"});
+    bool talked = false;
+    std::size_t stops = 0;
+    for (int i = 0; i < 40 && !talked && game->led() != kNobody; ++i) {
+        if (run(*game, {"dias 30"}).find("perseguir · encuentro") == std::string::npos) continue;
+        ++stops;
+        const std::string said = run(*game, {"perseguir ya", "encuentro hablar", "seguir", "seguir", "seguir", "dormir", "seguir", "seguir", "seguir", "dormir"});
+        talked = said.find("Los alcanzasteis; hablaste con ellos") != std::string::npos;
+    }
+    MESSAGE("thefts she led: " << stops);
+    CHECK(talked);
+}

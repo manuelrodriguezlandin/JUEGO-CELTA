@@ -630,3 +630,51 @@ TEST_CASE("Small children are never alone by day; a baby goes with its mother (P
     CHECK(slots > 1000);
     CHECK(babies > 0);
 }
+
+// Iria's veto (22-12, calidad-0082.md §14): nobody gives birth alone. Without a woman of her house,
+// her mother nor an elder sister, the nearest adult kinswoman of another house of the castro, or a
+// neighbour, stays with her the afternoon of the birth, in the agenda («cuidar» at home).
+TEST_CASE("A birth with no woman of her house: a kinswoman or a neighbour of another house stays with her") {
+    FoundingSetup setup = create_founding(40, from_bce(300), GALSIM_DATA_DIR);
+    REQUIRE_MESSAGE(setup, setup.error);
+    World& world = *setup.world;
+    const AgendaSystem& agenda = *setup.agenda;
+    const std::uint8_t care = [&]() {
+        for (std::size_t a = 0; a < agenda.data().activities.size(); ++a) {
+            if (agenda.data().activities[a].id == "cuidar") return static_cast<std::uint8_t>(a);
+        }
+        return agenda_code::kNone;
+    }();
+    REQUIRE(care != agenda_code::kNone);
+    std::size_t births = 0;
+    std::size_t from_other_house = 0;
+    for (int d = 0; d < 300 && from_other_house == 0; ++d) {
+        world.step_days(1);
+        const std::int64_t today = world.days_elapsed();
+        for (const Event& e : world.events().between(today, today)) {
+            if (e.kind != event_kind::kBirth) continue;
+            const Person& child = world.people().all()[e.subject - 1];
+            if (child.home != setup.founded) continue;
+            ++births;
+            const PersonId q = agenda.birth_attendant(child.mother);
+            REQUIRE(q != kNobody);  // never alone
+            const Person& her = world.people().all()[q - 1];
+            CHECK(her.sex == Sex::Female);
+            CHECK(People::age_years(her, today) >= agenda.data().params.adult_age);
+            CHECK(her.home == setup.founded);
+            const SlotPlan* p = agenda.plan(q, agenda_code::kAfternoon);
+            REQUIRE(p != nullptr);
+            CHECK(p->activity == care);
+            // Calidad 0082 (A2): «cuidar» at home is in the mother's house, not in hers.
+            CHECK(agenda.house_at(q, agenda_code::kAfternoon) == agenda.household_of(child.mother));
+            CHECK(agenda.house_at(child.mother, agenda_code::kAfternoon) == agenda.household_of(child.mother));
+            if (agenda.household_of(q) != agenda.household_of(child.mother)) {
+                ++from_other_house;
+                const SlotPlan* m = agenda.plan(q, agenda_code::kMorning);
+                if (m != nullptr && m->place == agenda_code::kHome) CHECK(agenda.house_at(q, agenda_code::kMorning) == agenda.household_of(q));
+            }
+        }
+    }
+    MESSAGE("births " << births << ", with a woman of another house " << from_other_house);
+    CHECK(from_other_house > 0);
+}

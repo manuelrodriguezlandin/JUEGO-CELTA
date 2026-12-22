@@ -49,6 +49,21 @@ std::string_view kin_word(const Kinship& k, bool female) {
 
 }  // namespace
 
+// P1286 (Iria §13.3, with P1172): {quien}, the woman who stays with her at the birth: her kin
+// from her («tu madre», «tu hermana Albura»), or the name and «la de tu casa», or the name.
+std::string TextGame::attendant_words(PersonId id) const {
+    const World& w = copy_ != nullptr ? *copy_ : world_;
+    if (id == kNobody || id > w.people().size() || led_ == kNobody) return plain_name(id);
+    const bool female = w.people().all()[id - 1].sex == Sex::Female;
+    if (const std::optional<Kinship> k = kinship(w.people(), led_, id, 3); k) {
+        const std::string_view word = kin_word(*k, female);
+        if (word == "madre" || word == "padre") return "tu " + std::string(word);
+        if (!word.empty()) return "tu " + std::string(word) + " " + plain_name(id);
+    }
+    if (house_head(id) != kNobody && house_head(id) == house_head(led_)) return plain_name(id) + (female ? ", la de tu casa," : ", el de tu casa,");
+    return plain_name(id);
+}
+
 // P978 (Iria, banco §15.5): only when another living person of the castro has the same name.
 // First the kinship with her («tu prima Comea»), then the father («Comea, la hija de Arquius»)
 // if the two fathers are not named alike, then the house («Comea, la de casa de Toutonus»),
@@ -491,6 +506,10 @@ bool TextGame::food_answer_command(std::size_t answer, std::ostream& out) {
         return true;
     }
     const PersonId who = asked->who;
+    if (answered(0, 1)) {
+        out << "Ya le has contestado.\n";  // B1 (calidad 0082 d)
+        return true;
+    }
     OrderRequest r;
     r.day = world_.days_elapsed() + 1;
     r.kind = order_kind::kTalkAnswer;

@@ -1,0 +1,9 @@
+D1 de la despensa v2: una casa con comida para más de 30 días pero no hasta la siega dice «JUSTO POR AHORA»; ninguna pantalla de la despensa dice ROJO, ámbar ni verde.
+opciones: --seed 42
++ JUSTO POR AHORA
++ Despensa: comida 
+- ROJO
+-   ámbar
+-   verde
++ mijo y panizo: sembrados
+- Despensa: comida justo

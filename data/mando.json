@@ -254,6 +254,204 @@
       "certeza": "equilibrio",
       "documento": "docs/diseno/modos-de-juego.md",
       "nota": "Prestigio que se pierde al cerrar el otoño si el castro entra en el invierno por debajo de lo justo (la suma de las casas, con lo apartado) y en el último año no propusiste ni la reserva (106) ni la ración (102) (causa 16, P671)."
+    },
+    {
+      "id": "techo_pasivo_confianza",
+      "tipo": "parametro",
+      "unidad": "confianza",
+      "valor": 60,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/calidad-0082.md",
+      "nota": "«Casa bien» sube la confianza de una casa (la que ve la asamblea: la propia más el desplazamiento del mando) solo hasta aquí; «casa mal» baja sin techo. Por debajo de «Te siguen» (65): dejar correr lleva a «Te escuchan» y ahí se queda. Por encima, solo las metas cumplidas, perdonar y lo que se añada (P1348, calidad 0082 §16.2; rango 50–64)."
+    },
+    {
+      "id": "meta_prestigio",
+      "tipo": "parametro",
+      "unidad": "prestigio",
+      "valor": 6,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/calidad-0082.md",
+      "nota": "Prestigio por cumplir la meta del año elegida, por encima de techo_pasivo (P1304, P1349)."
+    },
+    {
+      "id": "meta_confianza",
+      "tipo": "parametro",
+      "unidad": "confianza",
+      "valor": 3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/calidad-0082.md",
+      "nota": "Confianza para cada casa al cumplir la meta del año elegida, por encima de techo_pasivo_confianza (P1349). 3 y no 2 (P1399, calidad-0082 §16.9; rango 2–4): desde 60, dos metas llevan casi a «Te siguen»; con 4, quien juega llega en el 2.º año."
+    },
+    {
+      "id": "metas_ofrecidas",
+      "tipo": "parametro",
+      "unidad": "metas",
+      "valor": 3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/calidad-0082.md",
+      "nota": "Metas que ofrece la asamblea de primavera (y la de la fundación), por orden de prioridad (P1349)."
+    },
+    {
+      "id": "meta_mes_techo",
+      "tipo": "parametro",
+      "unidad": "mes",
+      "valor": 11,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/calidad-0082.md",
+      "nota": "Meta «techo» y meta «leña»: se juzgan el día 1 de este mes (1-XI; P1304)."
+    },
+    {
+      "id": "meta_mes_siega",
+      "tipo": "parametro",
+      "unidad": "mes",
+      "valor": 7,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/calidad-0082.md",
+      "nota": "Meta «llegar a la siega»: ninguna casa por debajo de lo justo el día 1 de este mes (1-VII; P1304)."
+    },
+    {
+      "id": "meta_lena_dias",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 120,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/calidad-0082.md",
+      "nota": "Meta «leña»: la leñera da para estos días al gasto de noviembre (P1304)."
+    },
+    {
+      "id": "meta_reserva_dias",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 28,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/calidad-0082.md",
+      "nota": "Meta «año malo»: lo apartado de las casas da para estos días de su gasto al cerrar el otoño (P1304: 4 semanas, en días)."
+    },
+    {
+      "id": "meta_ganado_pct",
+      "tipo": "parametro",
+      "unidad": "porcentaje",
+      "valor": 8,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/calidad-0082.md",
+      "nota": "Meta «más ganado»: cabezas por boca tras la matanza, este porcentaje por encima de las del otoño anterior (P1304). 8 y no 20 (P1399, §16.9; rango 5–12): con la 109 «guardar más animales» aprobada suben un 4–22 % (mediana 11 %); con 20 no se cumplía nunca."
+    },
+    {
+      "id": "meta_saber_nivel",
+      "tipo": "parametro",
+      "unidad": "nivel",
+      "valor": 5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/calidad-0082.md",
+      "nota": "Meta «saber»: alguien joven llega a este nivel («se va soltando») en curar o en construir (P1349)."
+    },
+    {
+      "id": "meta_saber_edad_min",
+      "tipo": "parametro",
+      "unidad": "anios",
+      "valor": 14,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/calidad-0082.md",
+      "nota": "Meta «saber»: edad mínima de quien aprende (P1349)."
+    },
+    {
+      "id": "meta_saber_edad_max",
+      "tipo": "parametro",
+      "unidad": "anios",
+      "valor": 25,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/calidad-0082.md",
+      "nota": "Meta «saber»: edad máxima de quien aprende (P1349)."
+    },
+    {
+      "id": "concordia_pleito",
+      "tipo": "parametro",
+      "unidad": "puntos",
+      "valor": 2,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/calidad-0082.md",
+      "nota": "Concordia: puntos por cada pleito de dentro abierto (P1350)."
+    },
+    {
+      "id": "concordia_aviso",
+      "tipo": "parametro",
+      "unidad": "puntos",
+      "valor": 3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/calidad-0082.md",
+      "nota": "Concordia: puntos por cada casa que habla de irse (P1350)."
+    },
+    {
+      "id": "concordia_deuda",
+      "tipo": "parametro",
+      "unidad": "puntos",
+      "valor": 1,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/calidad-0082.md",
+      "nota": "Concordia: puntos por cada deuda vencida (P1350)."
+    },
+    {
+      "id": "concordia_hambre",
+      "tipo": "parametro",
+      "unidad": "puntos",
+      "valor": 2,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/calidad-0082.md",
+      "nota": "Concordia: hambre desigual, una casa por debajo de lo justo mientras otra está por encima de su margen (P1350)."
+    },
+    {
+      "id": "concordia_confianza_baja",
+      "tipo": "parametro",
+      "unidad": "confianza",
+      "valor": 40,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/calidad-0082.md",
+      "nota": "Concordia: con la confianza media por debajo de esto suma concordia_puntos_baja (P1350)."
+    },
+    {
+      "id": "concordia_puntos_baja",
+      "tipo": "parametro",
+      "unidad": "puntos",
+      "valor": 2,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/calidad-0082.md",
+      "nota": "Concordia: puntos con la confianza media baja (P1350)."
+    },
+    {
+      "id": "concordia_confianza_muy_baja",
+      "tipo": "parametro",
+      "unidad": "confianza",
+      "valor": 30,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/calidad-0082.md",
+      "nota": "Concordia: por debajo de esto, concordia_puntos_muy_baja en vez de los anteriores (P1350)."
+    },
+    {
+      "id": "concordia_puntos_muy_baja",
+      "tipo": "parametro",
+      "unidad": "puntos",
+      "valor": 3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/calidad-0082.md",
+      "nota": "Concordia: puntos con la confianza media muy baja (P1350)."
+    },
+    {
+      "id": "concordia_tensa",
+      "tipo": "parametro",
+      "unidad": "puntos",
+      "valor": 2,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/calidad-0082.md",
+      "nota": "Concordia «tensa» desde estos puntos; por debajo, «buena» (P1350)."
+    },
+    {
+      "id": "concordia_mala",
+      "tipo": "parametro",
+      "unidad": "puntos",
+      "valor": 4,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/calidad-0082.md",
+      "nota": "Concordia «mala» desde estos puntos (P1350)."
     }
   ]
 }

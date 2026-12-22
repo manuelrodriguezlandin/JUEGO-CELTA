@@ -54,11 +54,13 @@
 #include <memory>
 #include <sstream>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
 #include "galsim/calendar.hpp"
 #include "galsim/conflicts.hpp"
+#include "galsim/demography.hpp"
 #include "galsim/event_kinds.hpp"
 #include "galsim/kinship.hpp"
 #include "galsim/life.hpp"
@@ -384,6 +386,7 @@ int main(int argc, char** argv) {
     std::int64_t ay6_years = 0;
     double ay6_top = 0;
     std::int64_t ce1 = 0;
+    std::int64_t hows_expecting = 0;
     std::int64_t ce2 = 0;
     std::int64_t ce3 = 0;
     std::int64_t hows = 0;
@@ -402,6 +405,12 @@ int main(int argc, char** argv) {
     std::int64_t cu1 = 0;
     std::int64_t cu2 = 0;
     std::int64_t soaked_helps = 0;
+    // E-M21 (economia.md §16.8, P1258): the requests of kin houses to hers (E2d, approach kLend), by year.
+    std::vector<std::int64_t> lend_years;
+    std::int64_t lend_year = 0;
+    std::int64_t lend_asked = 0;  // days the food took her house's answer (shown or not)
+    std::int64_t lend_shown = 0;
+    std::int64_t lend_decides = 0;
     int chat_days = 3;
     FoundingOptions options;
     options.mode = play_mode::kLife;
@@ -488,6 +497,13 @@ int main(int argc, char** argv) {
             if (today >= year_end) {
                 close_year();
                 year_end += kDaysPerYear;
+                lend_years.push_back(lend_year);  // E-M21: whole years only
+                if (lend_year > 6) std::printf("    (E-M21: semilla %d, %lld peticiones en un año)\n", seed, static_cast<long long>(lend_year));
+                lend_year = 0;
+            }
+            if (const FoodSystem::LifeAsk* ask = s.food->life_ask(today); ask != nullptr) {
+                ++lend_asked;
+                lend_decides += ask->decides ? 1 : 0;
             }
             // Her state for P546 and P547, from the day start and the event log.
             const bool ill = start.health == needs_code::kFever || start.health == needs_code::kChest;
@@ -511,7 +527,10 @@ int main(int argc, char** argv) {
             for (const LifeSystem::Approach& a : s.life->today()) {
                 // P1049: the thanks of a visit are the visit itself, not someone who comes up to her (CH6, CH7, CH10).
                 // P1175: nor the arrival of who comes to her house (CH6, CH7, CH10).
-                if (a.motive == approach_code::kChat && (a.detail == chat_code::kVisitThanks || a.detail == chat_code::kVisitor)) continue;
+                if (a.motive == approach_code::kChat &&
+                    (a.detail == chat_code::kVisitThanks || a.detail == chat_code::kVisitor || a.detail >= chat_code::kRepaid)) {
+                    continue;  // E2d: what is given back or forgiven, a company line
+                }
                 ch6 += std::find(came.begin(), came.end(), a.who) != came.end() ? 1 : 0;
                 came.push_back(a.who);
                 if (a.motive == approach_code::kChat) {
@@ -524,7 +543,9 @@ int main(int argc, char** argv) {
                         if (l.slot == a.slot) line = &l;
                     }
                     const bool evening = line != nullptr && line->evening;
-                    if (a.detail == chat_code::kTopic && !evening) {
+                    // P1290: a line that asks for nothing is heard like a company line (not a chat for CH8).
+                    const bool silent = line != nullptr && s.life->data().talk && s.life->data().talk->no_answer(line->tmpl, line->text);
+                    if (a.detail == chat_code::kTopic && !evening && !silent) {
                         ++chats;
                         house_chats += ours ? 1 : 0;
                     }
@@ -549,8 +570,14 @@ int main(int argc, char** argv) {
                 }
                 ++approaches;
                 ++motives[a.motive];
+                if (a.motive == approach_code::kLend) {
+                    ++lend_year;
+                    ++lend_shown;
+                }
                 said += a.cuts ? 0 : 1;
-                if (a.motive == approach_code::kHowAreYou) {
+                if (a.motive == approach_code::kHowAreYou && a.detail == how_code::kExpecting) {
+                    ++hows_expecting;  // P1285: her pregnancy, a motive of its own (out of CE1-CE3)
+                } else if (a.motive == approach_code::kHowAreYou) {
                     ++hows;
                     hows_cut += a.cuts ? 1 : 0;
                     ++how_kinds[a.detail < 4 ? a.detail : 0];
@@ -623,6 +650,19 @@ int main(int argc, char** argv) {
     std::printf("    lo propio %.2f/día (cuerpo %.3f · temporal %.3f · su casa %.3f · asamblea %.3f · tarea acabada %.3f)\n",
                 per_day(things - kinds[cut_code::kApproach] - passing), per_day(kinds[cut_code::kBody]), per_day(kinds[cut_code::kStorm]),
                 per_day(kinds[cut_code::kHouse]), per_day(kinds[cut_code::kAssembly]), per_day(kinds[cut_code::kTaskDone]));
+    // E-M21 (§16.8): requests to her house <= 3 a year on average and <= 6 in the worst year (P1258).
+    std::int64_t lend_total = 0;
+    std::int64_t lend_worst = 0;
+    for (const std::int64_t n : lend_years) {
+        lend_total += n;
+        lend_worst = n > lend_worst ? n : lend_worst;
+    }
+    const double lend_mean = lend_years.empty() ? 0 : static_cast<double>(lend_total) / static_cast<double>(lend_years.size());
+    const bool em21_ok = lend_mean <= 3 && lend_worst <= 6;
+    std::printf("E-M21 peticiones de casas parientes a la suya (E2d): media %.2f al año (≤ 3), peor año %lld (≤ 6), en %zu años;"
+                " el núcleo le dejó decidir %lld días y llegaron %lld (decide ella %lld) — %s\n",
+                lend_mean, static_cast<long long>(lend_worst), lend_years.size(), static_cast<long long>(lend_asked),
+                static_cast<long long>(lend_shown), static_cast<long long>(lend_decides), em21_ok ? "CUMPLE" : "NO CUMPLE");
     const double ch5 = per_day(cut_count);
     std::printf("CH5 Una vida, cortes del tiempo al día: media %.2f (objetivo 0,7-3 hasta M2b, luego 0,8-3; P611, P928, P931); charlas al pasar, sin corte, %.3f/día\n", ch5,
                 per_day(passing));
@@ -638,6 +678,7 @@ int main(int argc, char** argv) {
                 static_cast<long long>(how_kinds[how_code::kIll]), static_cast<long long>(hows_cut), static_cast<long long>(hows));
     std::printf("    CE1 sin motivo %lld · CE2 días con dos cortes por tu salud %lld · CE3 repetido sin empeorar %lld · CE4 = CH5 %.2f\n",
                 static_cast<long long>(ce1), static_cast<long long>(ce2), static_cast<long long>(ce3), ch5);
+    std::printf("    «¿cómo estás?» por el embarazo (P1285, fuera de CE1-CE3): %lld\n", static_cast<long long>(hows_expecting));
     const bool ce_ok = ce1 == 0 && ce2 == 0 && ce3 == 0 && ch5_ok;
     const double house_share = chats > 0 ? static_cast<double>(house_chats) / static_cast<double>(chats) : 0;
     std::printf("CH6 la misma persona dos veces el mismo día %lld · CH7 la misma charla en %d días %lld\n", static_cast<long long>(ch6),
@@ -673,6 +714,12 @@ int main(int argc, char** argv) {
         std::int64_t waits = 0;
         std::int64_t text_days = 0;
         static constexpr const char* kPattern[] = {"esperar noche", "seguir", "dormir", "hasta-que-acabe", "seguir"};
+        // NV2 (P1300): the night of a day with nothing (no line of what happened): its lines, with the
+        // evening's summary of «seguir», <= 3.
+        std::int64_t nv2_days = 0;
+        std::int64_t nv2_over = 0;
+        std::size_t nv2_max = 0;
+        const auto count_lines = [](std::string_view t) { return static_cast<std::size_t>(std::count(t.begin(), t.end(), '\n')); };
         for (int seed = 1; seed <= seeds; ++seed) {
             text::GameOptions o;
             o.seed = static_cast<std::uint64_t>(seed);
@@ -694,6 +741,31 @@ int main(int argc, char** argv) {
                 for (int k = 0; k < 8 && game->led() != kNobody && game->living_slot() < agenda_code::kSlots; ++k) {
                     (void)game->execute(k == 0 ? first : (std::strcmp(first, "dormir") == 0 ? "dormir" : "seguir"), out);
                 }
+                if (const text::TextGame::ViewText& v = game->last_view(); game->led() != kNobody && v.slot >= agenda_code::kSlots) {
+                    using Part = text::TextGame::ViewPart;
+                    const auto end = [&](Part p) { return std::min(v.ends[static_cast<std::size_t>(p)], v.text.size()); };
+                    const std::string_view view = v.text;
+                    const std::string_view people = view.substr(end(Part::kState), end(Part::kPeople) - std::min(end(Part::kState), end(Part::kPeople)));
+                    const std::string_view scene = view.substr(end(Part::kHeader), end(Part::kScene) - std::min(end(Part::kHeader), end(Part::kScene)));
+                    bool nothing_evening = true;
+                    // A day with nothing: no line of what happened at night, nor anything in the evening (a
+                    // chat in passing, a task left); a summary «Velada: …, sin novedad.» counts as a line.
+                    const std::string said = out.str();
+                    std::size_t evening = 0;
+                    for (std::size_t at = said.find("\n  Velada: "); at != std::string::npos; at = said.find("\n  Velada: ", at + 1)) {
+                        const std::size_t eol = std::min(said.find('\n', at + 1), said.size());
+                        const std::string_view line = std::string_view(said).substr(at, eol - at);
+                        const bool plain = line.ends_with(", sin novedad.") || (line.find(';') == std::string_view::npos && line.find("(dejas") == std::string_view::npos);
+                        evening += 1;
+                        nothing_evening = nothing_evening && plain;
+                    }
+                    if (count_lines(people) == 0 && nothing_evening) {
+                        const std::size_t n = count_lines(scene) + evening;
+                        ++nv2_days;
+                        nv2_over += n > 3 ? 1 : 0;
+                        nv2_max = std::max(nv2_max, n);
+                    }
+                }
                 (void)game->execute("dormir", out);
                 out.str({});
                 ++text_days;
@@ -708,7 +780,9 @@ int main(int argc, char** argv) {
                     static_cast<long long>(text_days));
         std::printf("TP1 charlas que hablan de quien las lee, de quien las dice o de su casa como ajena %lld (0; Iria, QA 4) %s\n",
                     static_cast<long long>(tp1), tp1 == 0 ? "CUMPLE" : "NO CUMPLE");
-        text_ok = ch11 == 0 && pa1 == 0 && tp1 == 0;
+        std::printf("NV2 noches de un día sin nada con más de 3 líneas %lld de %lld (0; la que más, %zu; P1300) %s\n",
+                    static_cast<long long>(nv2_over), static_cast<long long>(nv2_days), nv2_max, nv2_over == 0 ? "CUMPLE" : "NO CUMPLE");
+        text_ok = ch11 == 0 && pa1 == 0 && tp1 == 0 && nv2_over == 0;
         // VM1, VM2 (P1191, ADR 0063 §20.17): 20 seeds × 3 years of «seguir» only.
         std::int64_t stuck = 0;
         std::int64_t relays = 0;
@@ -789,6 +863,164 @@ int main(int argc, char** argv) {
         const bool vm = stuck == 0 && untold == 0 && wrong_circle == 0;
         std::printf("%s VM1, VM2\n", vm ? "CUMPLE" : "NO CUMPLE");
         text_ok = text_ok && vm;
+        // EP1 (calidad 0082 §1, P1285-P1287): a woman of 16-35 years (the one expecting soonest,
+        // else one with a partner) lived 2 years with «seguir»: in every life with a birth, a line
+        // of the pregnancy in «yo» before it, a cut the day of the birth and no slot of work in the
+        // dias_parida days (the birth's included). Objective: 100 %.
+        std::int64_t ep_lives = 0;
+        std::int64_t ep_births = 0;
+        std::int64_t ep_yo = 0;
+        std::int64_t ep_cut = 0;
+        std::int64_t ep_rest = 0;
+        std::int64_t ep_deaths = 0;
+        std::int32_t ep_lying_in = 0;
+        for (int seed = 1; seed <= seeds; ++seed) {
+            text::GameOptions o;
+            o.seed = static_cast<std::uint64_t>(seed);
+            o.data_dir = data_dir;
+            o.founding.mode = play_mode::kLife;
+            o.founding.neighbours = played;
+            std::string error;
+            std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
+            if (game == nullptr) {
+                std::fprintf(stderr, "%s\n", error.c_str());
+                return 1;
+            }
+            std::ostringstream out;
+            game->intro(out);
+            const World& w = game->world();
+            const DemographySystem* demo = game->agenda()->demography();
+            PersonId woman = kNobody;
+            std::int64_t best = 0;
+            for (const PersonId id : w.people().living()) {
+                const Person& p = w.people().all()[id - 1];
+                const std::int64_t age = People::age_years(p, w.days_elapsed() + 1);
+                if (p.sex != Sex::Female || p.home != game->castro() || age < 16 || age > 35) continue;
+                const std::int64_t left = demo != nullptr ? demo->days_to_birth(id, w.days_elapsed() + 1) : -1;
+                const std::int64_t rank = left >= 0 ? left : demo != nullptr && demo->partner_of(id) != kNobody ? 1000 : 2000;
+                if (woman == kNobody || rank < best) {
+                    woman = id;
+                    best = rank;
+                }
+            }
+            if (woman == kNobody) continue;
+            (void)game->execute("llevar " + std::to_string(woman), out);
+            if (game->led() != woman) continue;
+            ++ep_lives;
+            const std::int32_t lying_in = ep_lying_in = game->agenda()->data().params.lying_in_days;
+            bool saw_yo = false;
+            std::int64_t birth_day = -1;
+            bool rested = true;
+            const std::int64_t start = w.days_elapsed();
+            while (w.days_elapsed() < start + 2 * kDaysPerYear && game->led() == woman) {
+                const std::int64_t day = w.days_elapsed() + 1;  // the day lived
+                out.str({});
+                (void)game->execute("yo", out);
+                saw_yo = saw_yo || out.str().find("Esperas una criatura") != std::string::npos;
+                std::string lived;
+                for (int k = 0; k < 12 && game->led() == woman && game->living_slot() < agenda_code::kSlots; ++k) {
+                    out.str({});
+                    (void)game->execute("seguir", out);
+                    lived += out.str();
+                }
+                if (game->led() != woman) {
+                    ++ep_deaths;
+                    break;
+                }
+                out.str({});
+                (void)game->execute("dormir", out);
+                lived += out.str();
+                if (birth_day < 0) {
+                    for (const Event& e : w.events().between(day, day)) {
+                        if (e.kind != event_kind::kBirth || w.people().all()[e.subject - 1].mother != woman) continue;
+                        birth_day = day;
+                        ++ep_births;
+                        ep_yo += saw_yo ? 1 : 0;
+                        ep_cut += lived.find("te vienen los dolores") != std::string::npos ? 1 : 0;
+                    }
+                }
+                if (birth_day >= 0 && day < birth_day + lying_in) {
+                    const std::size_t at = lived.find("Hoy has hecho: ");
+                    const std::size_t end = at == std::string::npos ? at : lived.find(".\n", at);
+                    if (at != std::string::npos && end != std::string::npos) {
+                        std::string done = lived.substr(at + 15, end - at - 15);
+                        for (const char* ok : {"descansar", "cuidar", " · "}) {
+                            for (std::size_t q = done.find(ok); q != std::string::npos; q = done.find(ok)) done.erase(q, std::strlen(ok));
+                        }
+                        rested = rested && done.empty();
+                    }
+                    if (day == birth_day + lying_in - 1) ep_rest += rested ? 1 : 0;
+                }
+            }
+        }
+        std::printf("EP1 (calidad 0082, %lld vidas de mujer de 16 a 35 años, 2 años): partos %lld; con el embarazo en «yo» antes %lld, "
+                    "con corte el día del parto %lld, sin franja de trabajo en los %d días de parida %lld; vidas que acaban antes %lld\n",
+                    static_cast<long long>(ep_lives), static_cast<long long>(ep_births), static_cast<long long>(ep_yo),
+                    static_cast<long long>(ep_cut), ep_lying_in, static_cast<long long>(ep_rest), static_cast<long long>(ep_deaths));
+        const bool ep = ep_births > 0 && ep_yo == ep_births && ep_cut == ep_births && ep_rest == ep_births;
+        std::printf("%s EP1 (100 %%)\n", ep ? "CUMPLE" : "NO CUMPLE");
+        text_ok = text_ok && ep;
+        // NV1 (P1297-P1298): El común as galsim_texto plays it, 10 seeds x 2 years, the report of each
+        // season («dia 100» stops at each eve) and of each week: the news lines out of block 1 (shown and
+        // before the cut), percentile 90 <= 15 by season; none of block 1 cut.
+        std::vector<std::size_t> nv1_season;
+        std::vector<std::size_t> nv1_season_all;
+        std::vector<std::size_t> nv1_week;
+        std::int64_t nv1_grave_cut = 0;
+        std::int64_t nv1_joined = 0;
+        std::int64_t nv1_with_who = 0;
+        std::int64_t nv1_lines = 0;
+        for (const char* step : {"dia 100", "semana"}) {
+            for (int seed = 1; seed <= std::min(seeds, 10); ++seed) {
+                text::GameOptions o;
+                o.seed = static_cast<std::uint64_t>(seed);
+                o.data_dir = data_dir;
+                o.founding.neighbours = played;
+                std::string error;
+                std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
+                if (game == nullptr) {
+                    std::fprintf(stderr, "%s\n", error.c_str());
+                    return 1;
+                }
+                std::ostringstream out;
+                game->intro(out);
+                const std::int64_t start = game->world().days_elapsed();
+                std::uint64_t seen = game->reports();
+                while (game->world().days_elapsed() < start + 2 * kDaysPerYear) {
+                    out.str({});
+                    if (!game->execute(step, out)) break;
+                    if (game->reports() == seen) continue;
+                    seen = game->reports();
+                    std::size_t shown = 0;
+                    std::size_t all = 0;
+                    for (const text::TextGame::NewsLine& n : game->last_report().news) {
+                        ++nv1_lines;
+                        nv1_with_who += n.who != kNobody ? 1 : 0;
+                        nv1_joined += n.joined >= 3 ? 1 : 0;
+                        if (n.block == 1) {
+                            nv1_grave_cut += n.shown ? 0 : 1;
+                            continue;
+                        }
+                        ++all;
+                        shown += n.shown ? 1 : 0;
+                    }
+                    (std::strcmp(step, "semana") == 0 ? nv1_week : nv1_season).push_back(shown);
+                    if (std::strcmp(step, "semana") != 0) nv1_season_all.push_back(all);
+                }
+            }
+        }
+        const auto p90 = [](std::vector<std::size_t> v) {
+            if (v.empty()) return std::size_t{0};
+            std::sort(v.begin(), v.end());
+            return v[(v.size() * 9) / 10 < v.size() ? (v.size() * 9) / 10 : v.size() - 1];
+        };
+        const bool nv1 = p90(nv1_season) <= 15 && nv1_grave_cut == 0;
+        std::printf("NV1 líneas de Novedades sin el bloque 1, percentil 90: por estación %zu (antes de recortar lo de siempre, %zu), "
+                    "por semana %zu (<= 15); del bloque 1 recortadas %lld (0); juntadas %lld; con sujeto %.0f %% de %lld (P1297, P1298) %s\n",
+                    p90(nv1_season), p90(nv1_season_all), p90(nv1_week), static_cast<long long>(nv1_grave_cut),
+                    static_cast<long long>(nv1_joined), nv1_lines > 0 ? 100.0 * static_cast<double>(nv1_with_who) / static_cast<double>(nv1_lines) : 0.0,
+                    static_cast<long long>(nv1_lines), nv1 ? "CUMPLE" : "NO CUMPLE");
+        text_ok = text_ok && nv1;
     }
     // ---- QC7 (ADR 0063 §18.3): the conflicts of her house in the night, in the text.
     std::int64_t qc7_events = 0;
@@ -860,5 +1092,5 @@ int main(int argc, char** argv) {
                 r1_ok ? "CUMPLE" : "NO CUMPLE", r1 >= 8 ? "ya llega" : "no llega", r2_ok ? "CUMPLE" : "NO CUMPLE",
                 ch5_ok ? "CUMPLE" : "NO CUMPLE", ce_ok ? "CUMPLE" : "NO CUMPLE", ch_ok ? "CUMPLE" : "NO CUMPLE",
                 cu_ok ? "CUMPLE" : "NO CUMPLE", text ? (text_ok ? " · CUMPLE CH11, PA1, TP1" : " · NO CUMPLE CH11, PA1, TP1") : "");
-    return check && !(r1_ok && r2_ok && ch5_ok && ce_ok && ay_ok && ch_ok && cu_ok && text_ok && qc7_ok) ? 1 : 0;
+    return check && !(r1_ok && r2_ok && ch5_ok && ce_ok && ay_ok && ch_ok && cu_ok && text_ok && qc7_ok && em21_ok) ? 1 : 0;
 }

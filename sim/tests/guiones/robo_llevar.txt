@@ -3,7 +3,11 @@
 # «dia». La noche de Vecius y el parte de El común deben contar la misma
 # salida y el mismo desenlace, y la huella debe ser la de robo.txt
 # (texto_robo_llevar).
+proponer techo b
+meta 1
+encargo 43 explorar monte 3
 plan
+papel 18 encabeza
 papel 7 cura
 postura
 seguir hasta aviso

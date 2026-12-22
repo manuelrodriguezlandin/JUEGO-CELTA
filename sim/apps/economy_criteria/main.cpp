@@ -4,7 +4,8 @@
 // (ADR 0079; economia.md §16.8): E-M17 (the forecast of the harvest) and E-M18
 // (the classes sum to the food; «identical to main» is checked with two builds),
 // with the milk left at the end of the day (P1086) and the classes of 1 March.
-// --e2 runs the same tandas (E-M14 with the +5 of P1065).
+// --e2 runs the same tandas (E-M14 with the +5 of P1065). --ds: DS1-DS3 of calidad
+// 0082 (P1292-P1296), the larder with one voice read from the text game (100 x 2).
 //
 //   galsim_economy_criteria --e1 [--semillas N] [--anios Y] [--malos N] [--pares N]
 //                           [--solo corta|malos] [--detalle SEMILLA] [--sin-e1c] [--comprobar]
@@ -36,6 +37,8 @@
 #include <cstdlib>
 #include <cstring>
 #include <map>
+#include <sstream>
+#include <memory>
 #include <set>
 #include <string>
 #include <string_view>
@@ -48,9 +51,16 @@
 #include "galsim/food.hpp"
 #include "galsim/larder.hpp"
 #include "galsim/scenario.hpp"
+#include "text_game.hpp"
 
 using namespace galsim;
 using namespace galsim::larder_code;
+
+// E3a (e3.cpp): economia.md §17.9.
+int run_e3(std::int64_t seeds, std::int64_t years, std::int64_t bad_seeds, std::int64_t pairs, bool check);
+// Despensa v2 (despensa2.cpp): DV2-DV5 of despensa-v2.md §8.
+int run_despensa2(std::int64_t seeds, std::int64_t years, std::int64_t long_seeds, std::int64_t long_years, std::int64_t bad_seeds,
+                  std::int32_t short_days, std::string_view only, bool check);
 
 namespace {
 
@@ -722,6 +732,196 @@ bool pair(std::uint64_t seed, std::int64_t years, Totals& t) {
 }
 
 
+// ---- DS1-DS3 (calidad 0082, P1292-P1296): one voice of the larder, read from
+// the text game as the player sees it (El común, no orders, day by day).
+struct DsTotals {
+    std::int64_t days = 0;
+    std::int64_t rows = 0;
+    std::int64_t ds1_short_green = 0;   // header «se acaba antes» and the table not red
+    std::int64_t ds1_reach_red = 0;     // header «llega» and the table red
+    std::int64_t ds1_bar = 0;           // the bar's «N casas en ROJO de comida» against the table's reds
+    std::int64_t ds2 = 0;               // «casi nada» not in red
+    std::int64_t ds3 = 0;               // a line of «la siega» without «del año que viene» from the harvest day
+    std::int64_t ds3_lines = 0;         // lines of the larder from the harvest day on (seen)
+    std::int64_t vive = 0;              // cells «vive al día» (shown, for the report)
+    std::int64_t header_short = 0;      // houses the header puts in «se acaba antes»
+};
+
+// The name of the house is preceded by «: », «, » or « y » in a list of the header.
+bool listed(std::string_view part, std::string_view name, bool paren) {
+    for (std::size_t at = part.find(name); at != std::string_view::npos; at = part.find(name, at + 1)) {
+        const std::string_view before = part.substr(0, at);
+        if (!(before.ends_with(": ") || before.ends_with(", ") || before.ends_with(" y "))) continue;
+        const std::string_view after = part.substr(at + name.size());
+        if (paren ? after.starts_with(" (") : (after.empty() || after.starts_with(",") || after.starts_with(" y ") || after.starts_with("."))) {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool play_ds(std::uint64_t seed, std::int64_t years, DsTotals& t, bool detail) {
+    text::GameOptions o;
+    o.seed = seed;
+    o.data_dir = GALSIM_DATA_DIR;
+    std::string error;
+    std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
+    if (game == nullptr) {
+        std::fprintf(stderr, "%s\n", error.c_str());
+        return false;
+    }
+    std::ostringstream sink;
+    game->intro(sink);
+    const std::int32_t harvest_doy = game->food()->data().params.day_harvest_winter;
+    const std::int64_t end = game->world().days_elapsed() + years * kDaysPerYear;
+    while (game->world().days_elapsed() < end) {
+        const std::int64_t before = game->world().days_elapsed();
+        sink.str({});
+        (void)game->execute("dia", sink);
+        const std::int64_t today = game->world().days_elapsed();
+        if (today == before) {
+            std::fprintf(stderr, "Semilla %llu: «dia» no avanza el día %lld.\n", static_cast<unsigned long long>(seed),
+                         static_cast<long long>(today));
+            return false;
+        }
+        ++t.days;
+        const std::string header = game->food_header_text();
+        const std::string table = game->larder_table_text();
+        const std::string bar = game->larder_bar_text();
+        const bool after_harvest = game->world().date().day_of_year >= harvest_doy;
+        // The header's line and its parts.
+        std::string_view line;
+        for (std::size_t at = 0; at < header.size();) {
+            const std::size_t nl = header.find('\n', at);
+            const std::string_view l(header.data() + at, (nl == std::string::npos ? header.size() : nl) - at);
+            if (l.starts_with("Comida de las casas de ")) line = l;
+            at = nl == std::string::npos ? header.size() : nl + 1;
+        }
+        std::string_view short_part;
+        std::string_view tight_part;
+        for (std::size_t at = 0; at < line.size();) {
+            std::size_t next = line.find(" · ", at);
+            if (next == std::string_view::npos) next = line.size();
+            const std::string_view part = line.substr(at, next - at);
+            if (part.find("se acaba antes de ") != std::string_view::npos) short_part = part;
+            if (part.find("muy justa") != std::string_view::npos) tight_part = part;
+            at = next + std::strlen(" · ");
+        }
+        // The table's rows: the name before « (», the first light word is the food's.
+        std::int64_t table_red = 0;
+        bool in_rows = false;
+        for (std::size_t at = 0; at < table.size();) {
+            const std::size_t nl = table.find('\n', at);
+            const std::string_view row(table.data() + at, (nl == std::string::npos ? table.size() : nl) - at);
+            at = nl == std::string::npos ? table.size() : nl + 1;
+            if (row.starts_with(" Casa ")) {
+                in_rows = true;
+                continue;
+            }
+            if (!in_rows || row.starts_with(" Castro ") || row.size() < 2) {
+                in_rows = in_rows && !row.starts_with(" Castro ");
+                continue;
+            }
+            const std::size_t paren = row.find(" (");
+            if (paren == std::string_view::npos) continue;
+            const std::string_view name = row.substr(1, paren - 1);
+            std::size_t light = std::string_view::npos;
+            std::string_view word;
+            // Despensa v2: the five states (and «¿…?»); the old red is «escasez» or «justo por ahora».
+            for (const std::string_view w : {std::string_view("  ESCASEZ"), std::string_view("  JUSTO POR AHORA"),
+                                             std::string_view("  SUFICIENTE"), std::string_view("  PARA UN AÑO MALO"),
+                                             std::string_view("  SOBRA"), std::string_view("  ¿ESCASEZ?"),
+                                             std::string_view("  ¿JUSTO POR AHORA?"), std::string_view("  ¿SUFICIENTE?"),
+                                             std::string_view("  ¿PARA UN AÑO MALO?"), std::string_view("  ¿SOBRA?")}) {
+                const std::size_t p = row.find(w);
+                if (p < light) {
+                    light = p;
+                    word = w;
+                }
+            }
+            if (light == std::string_view::npos) continue;
+            ++t.rows;
+            const bool red = word.find("ESCASEZ") != std::string_view::npos || word.find("JUSTO POR AHORA") != std::string_view::npos;
+            const bool green = word.find("AÑO MALO") != std::string_view::npos || word.find("SOBRA") != std::string_view::npos;
+            table_red += red ? 1 : 0;
+            const std::string_view cell = row.substr(paren, light - paren);
+            if (cell.find("casi nada") != std::string_view::npos && !red) {
+                ++t.ds2;
+                if (detail) std::printf("  DS2 día %lld: %.*s\n", static_cast<long long>(today), static_cast<int>(row.size()), row.data());
+            }
+            t.vive += cell.find("vive al día") != std::string_view::npos ? 1 : 0;
+            const bool short_of = listed(short_part, name, true) || listed(tight_part, name, false);
+            t.header_short += listed(short_part, name, true) ? 1 : 0;
+            if (short_of && green) ++t.ds1_short_green;
+            if (!short_of && red) {
+                ++t.ds1_reach_red;
+                if (detail) std::printf("  DS1 día %lld: %.*s | %.*s\n", static_cast<long long>(today), static_cast<int>(line.size()),
+                                        line.data(), static_cast<int>(row.size()), row.data());
+            }
+        }
+        // The bar counts the houses in «escasez» and «justo por ahora» of the same column.
+        std::int64_t bar_red = 0;
+        for (std::size_t at = bar.find(" · "); at != std::string::npos; at = bar.find(" · ", at + 1)) {
+            const std::string_view part = std::string_view(bar).substr(at + std::strlen(" · "));
+            if (part.empty() || part[0] < '0' || part[0] > '9') continue;
+            const std::string_view one = part.substr(0, part.find(" · "));
+            if (one.find(" en escasez") != std::string_view::npos || one.find(" justo por ahora") != std::string_view::npos) {
+                bar_red += std::atoll(std::string(one).c_str());
+            }
+        }
+        if (bar_red != table_red) ++t.ds1_bar;
+        // DS3: from the harvest day to the end of the year, «la siega» says which.
+        if (after_harvest) {
+            for (const auto& [day, l] : game->larder_lines_text(today, today)) {
+                ++t.ds3_lines;
+                for (std::size_t at = l.find("la siega"); at != std::string::npos; at = l.find("la siega", at + 1)) {
+                    if (l.compare(at, std::strlen("la siega del año que viene"), "la siega del año que viene") != 0) {
+                        ++t.ds3;
+                        if (detail) std::printf("  DS3 día %lld: %s\n", static_cast<long long>(today), l.c_str());
+                        break;
+                    }
+                }
+            }
+            for (const std::string_view l : {std::string_view(header), std::string_view(bar)}) {
+                for (std::size_t at = l.find("la siega"); at != std::string_view::npos; at = l.find("la siega", at + 1)) {
+                    if (l.substr(at).starts_with("la siega del año que viene")) continue;
+                    ++t.ds3;
+                    break;
+                }
+            }
+        }
+    }
+    return true;
+}
+
+int main_ds(std::int64_t seeds, std::int64_t years, bool check, std::int64_t detail) {
+    DsTotals t;
+    const auto t0 = std::chrono::steady_clock::now();
+    if (detail >= 0) return play_ds(static_cast<std::uint64_t>(detail), years, t, true) ? 0 : 1;
+    for (std::int64_t k = 0; k < seeds; ++k) {
+        if (!play_ds(static_cast<std::uint64_t>(k + 1), years, t, false)) return 1;
+    }
+    const double secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+    std::printf("La despensa con una sola voz (calidad 0082, P1292-P1296): %lld partidas de %lld años, %lld días, %lld filas (%.0f s)\n",
+                static_cast<long long>(seeds), static_cast<long long>(years), static_cast<long long>(t.days),
+                static_cast<long long>(t.rows), secs);
+    bool ok = true;
+    const auto judge = [&](bool pass, const char* id, const std::string& text) {
+        std::printf("  %-5s %s  %s\n", id, pass ? "CUMPLE  " : "NO CUMPLE", text.c_str());
+        ok = ok && pass;
+    };
+    judge(t.ds1_short_green == 0 && t.ds1_reach_red == 0 && t.ds1_bar == 0, "DS1",
+          "cabecera «se acaba antes» con la casa en verde: " + std::to_string(t.ds1_short_green) + "; «llega» en ROJO: " +
+              std::to_string(t.ds1_reach_red) + "; días con la barra contando otros rojos: " + std::to_string(t.ds1_bar) +
+              " (objetivo 0; casas en «se acaba antes»: " + std::to_string(t.header_short) + ")");
+    judge(t.ds2 == 0, "DS2", "celdas «casi nada» que no están en ROJO: " + std::to_string(t.ds2) + " (objetivo 0; «vive al día»: " +
+                                 std::to_string(t.vive) + ")");
+    judge(t.ds3 == 0, "DS3", "desde la siega, «la siega» sin «del año que viene» (avisos, cabecera y barra): " + std::to_string(t.ds3) +
+                                 " (objetivo 0; avisos vistos: " + std::to_string(t.ds3_lines) + ")");
+    if (check && !ok) return 1;
+    return 0;
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -733,28 +933,57 @@ int main(int argc, char** argv) {
     std::int64_t detail = -1;
     bool check = false;
     bool e1 = false;
+    bool ds = false;
+    std::int64_t ds_years = 2;
+    bool e3 = false;
+    bool dv = false;
+    std::int64_t long_seeds = 20;
+    std::int64_t long_years = 20;
+    std::int32_t short_days = 0;
+    bool seeds_given = false;
+    bool years_given = false;
+    bool bad_given = false;
     for (int i = 1; i < argc; ++i) {
         const std::string_view a = argv[i];
         const auto value = [&]() -> const char* { return i + 1 < argc ? argv[++i] : ""; };
         if (a == "--e1" || a == "--e2") e1 = true;
+        else if (a == "--e3") e3 = true;
         else if (a == "--comprobar") check = true;
-        else if (a == "--semillas") seeds = std::atoll(value());
-        else if (a == "--anios") years = std::atoll(value());
-        else if (a == "--malos") bad_seeds = std::atoll(value());
+        else if (a == "--semillas") { seeds = std::atoll(value()); seeds_given = true; }
+        else if (a == "--anios") { years = std::atoll(value()); years_given = true; }
+        else if (a == "--malos") { bad_seeds = std::atoll(value()); bad_given = true; }
+        else if (a == "--despensa2") dv = true;
+        else if (a == "--largas") long_seeds = std::atoll(value());
+        else if (a == "--anios-largas") long_years = std::atoll(value());
+        else if (a == "--corto") short_days = static_cast<std::int32_t>(std::atoll(value()));
         else if (a == "--pares") pairs = std::atoll(value());
         else if (a == "--solo") only = value();
         else if (a == "--detalle") detail = std::atoll(value());
         else if (a == "--sin-e1c") g_without_e1c = true;
         else if (a == "--sin-e2") g_without_e2 = true;
+        else if (a == "--ds") ds = true;
         else {
             std::fprintf(stderr,
-                         "Uso: galsim_economy_criteria --e1 [--semillas N] [--anios Y] [--malos N] [--pares N] "
-                         "[--solo corta|malos] [--detalle SEMILLA] [--sin-e1c] [--comprobar]\n");
+                         "Uso: galsim_economy_criteria --e1|--e2|--e3 [--semillas N] [--anios Y] [--malos N] [--pares N] "
+                         "[--solo corta|malos] [--detalle SEMILLA] [--sin-e1c] [--comprobar]\n       galsim_economy_criteria --despensa2 [--semillas N] [--anios Y] [--largas N] [--anios-largas Y] [--malos N] [--corto DIAS] [--solo corta|larga|malos] [--comprobar]\n       galsim_economy_criteria --ds [--semillas N] [--anios Y] [--detalle SEMILLA] [--comprobar]\n");
             return 2;
         }
     }
+    if (dv) {
+        // DV2-DV5: 100 x 2, 20 x 20 and 50 x 3 of bad years by default (despensa-v2.md §8).
+        return run_despensa2(seeds_given ? seeds : 100, years_given ? years : 2, long_seeds, long_years, bad_given ? bad_seeds : 50,
+                             short_days, only, check);
+    }
+    if (ds) {
+        // DS1-DS3: 100 x 2 years by default (calidad-0082.md §3).
+        for (int i = 1; i < argc; ++i) {
+            if (std::string_view(argv[i]) == "--anios") ds_years = years;
+        }
+        return main_ds(seeds, ds_years, check, detail);
+    }
+    if (e3) return run_e3(seeds, years, bad_seeds == 100 ? 200 : bad_seeds, pairs == 5 ? 20 : pairs, check);
     if (!e1) {
-        std::fprintf(stderr, "Solo hay criterios de E1: añade --e1.\n");
+        std::fprintf(stderr, "Hay criterios de E1, E2 y E3: añade --e1, --e2 o --e3.\n");
         return 2;
     }
     Totals t;

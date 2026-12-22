@@ -54,6 +54,8 @@ void print_usage() {
                  "  --pruebas        vista de pruebas: sondeo exacto, con todas las razones y las cifras\n"
                  "  --sin-vecinos    apaga los vecinos, sus robos y su persecución (encendidos desde la etapa 4b;\n"
                  "                   para las pruebas que guardan las huellas de antes; con --pruebas, «cuentas» da las cifras)\n"
+                 "  --sin-trueque    apaga el trueque entre las casas (E3 de la economía; para las pruebas que\n"
+                 "                   guardan las huellas de antes)\n"
                  "  --help           muestra esta ayuda\n"
                  "Dentro de la partida, escribe «ayuda».\n";
 }
@@ -105,6 +107,10 @@ int main(int argc, char** argv) {
         }
         if (std::strcmp(arg, "--sin-vecinos") == 0) {
             options.founding.neighbours = false;
+            continue;
+        }
+        if (std::strcmp(arg, "--sin-trueque") == 0) {
+            options.founding.trade = false;
             continue;
         }
         if (has_value && std::strcmp(arg, "--datos") == 0) {

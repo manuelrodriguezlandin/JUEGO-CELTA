@@ -1,0 +1,4 @@
+# Calidad 0082 e (P1310, P1356): a house that doubts says its two reasons as one doubt, with
+# «pero». Seed 42, the first spring assembly, sounding «techo c».
+sondear techo c
+fin

@@ -1,0 +1,6 @@
+D2 de la despensa v2: tras guardar y cargar, la despensa recuerda lo de antes (la cuenta de la semana y las últimas 8 semanas de una casa), en vez de empezar de cero (P1184).
+opciones: --seed 42
++ Partida cargada de despensa_cargar.partida
++ Los últimos 7 días: entró
++ Últimas 8 semanas: 
+- La semana: aún sin cuentas

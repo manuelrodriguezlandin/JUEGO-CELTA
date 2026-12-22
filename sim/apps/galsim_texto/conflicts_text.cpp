@@ -1718,7 +1718,7 @@ void TextGame::war_command(const std::string& command, std::span<const std::stri
     }
     // papel <persona> <papel>
     if (words.size() < 2) {
-        out << "papel <persona> salen|vigia|cura|avisa|encabeza|puerta|ganado|refugio|defecto\n";
+        out << role_usage() << "\n";
         return;
     }
     const std::vector<PersonId> found = find_people(words[0]);
@@ -1734,8 +1734,10 @@ void TextGame::war_command(const std::string& command, std::span<const std::stri
         if (role_word == kRoleTyped[r] || (r == war_code::kRoleLookout && role_word == "vigias")) role = r;
     }
     if (role_word == "defecto") role = war_code::kRoles;
+    if (role < war_code::kRoles && role_idle(role) && !options_.details) role = war_code::kRoles + 1;  // P1326: not offered yet
     if (role > war_code::kRoles) {
-        out << "Los papeles: salen, vigia, cura, avisa, encabeza, puerta, ganado, refugio; «defecto» lo devuelve a lo de por defecto.\n";
+        out << (options_.details ? "Los papeles: salen, vigia, cura, avisa, encabeza, puerta, ganado, refugio; «defecto» lo devuelve a lo de por defecto.\n"
+                                 : "Los papeles: salen, vigia, cura, avisa, encabeza; «defecto» lo devuelve a lo de por defecto.\n");
         return;
     }
     const std::uint32_t fits = conflicts_->role_fits(world_, id, role);
@@ -1801,6 +1803,9 @@ void TextGame::show_plan(std::ostream& out) const {
     out << "EL PLAN SI VIENEN · " << settlement_name(castro_) << " · postura: " << kStanceWords[neighbours_->stance()] << "\n";
     for (const std::uint8_t r : {war_code::kRoleLeader, war_code::kRoleParty, war_code::kRoleLookout, war_code::kRoleHealer,
                                  war_code::kRoleRunner, war_code::kRoleGate, war_code::kRoleHerd, war_code::kRoleRefuge}) {
+        // P1326: the roles that do not count yet are not shown (in --pruebas, «(sin efecto aún)»).
+        const bool idle = role_idle(r);
+        if (idle && !options_.details) continue;
         std::vector<std::string> given;
         std::vector<std::string> by_default;
         for (const PersonId id : plan[r]) {
@@ -1815,8 +1820,7 @@ void TextGame::show_plan(std::ostream& out) const {
             (conflicts_->role_given(plan[r].front()) == r ? given : by_default).back() += how;
         }
         if (given.empty() && by_default.empty()) {
-            line += r == war_code::kRoleGate || r == war_code::kRoleHerd || r == war_code::kRoleRefuge ? "nadie (este papel aún no cuenta)"
-                                                                                                        : "nadie";
+            line += "nadie";
         } else {
             line += join(given);
             if (!by_default.empty()) {
@@ -1827,10 +1831,20 @@ void TextGame::show_plan(std::ostream& out) const {
                 line += std::string(given.empty() ? "" : "; ") + names;
             }
         }
-        out << line << "\n";
+        out << line << (idle ? " (sin efecto aún)" : "") << "\n";
     }
-    out << "  papel <persona> salen|vigia|cura|avisa|encabeza|puerta|ganado|refugio|defecto\n"
-           "  Hoy solo cuentan quien encabeza, los que salen, los vigías y quien cura; los demás, cuando haya asaltos.\n";
+    out << "  " << role_usage() << "\n";
+    if (options_.details) out << "  Hoy solo cuentan quien encabeza, los que salen, los vigías y quien cura; los demás, cuando haya asaltos.\n";
+}
+
+// P1326: the gate, the herd's guard and the refuge have no effect until there are assaults.
+bool TextGame::role_idle(std::uint8_t role) {
+    return role == war_code::kRoleGate || role == war_code::kRoleHerd || role == war_code::kRoleRefuge;
+}
+
+std::string TextGame::role_usage() const {
+    return options_.details ? "papel <persona> salen|vigia|cura|avisa|encabeza|puerta|ganado|refugio|defecto"
+                            : "papel <persona> salen|vigia|cura|avisa|encabeza|defecto";
 }
 
 // The war of --pruebas (§16.5): the stance with its reason and days, the
@@ -2526,7 +2540,66 @@ std::pair<std::string, std::string> TextGame::dispute_sides_words(std::uint32_t 
     return {los_de(c->house), them};
 }
 
+const Conflict* TextGame::debt_conflict(const LifeSystem::TalkLine& line) const {
+    const std::uint8_t src = line.fact.source;
+    if (conflicts_ == nullptr || (src != talk_source::kDisputeOpen && src != talk_source::kDisputeClosed)) return nullptr;
+    const Conflict* c = conflicts_->get(conflict_value::id_of(line.fact.value));
+    return c != nullptr && c->cause == conflict_code::kCauseWork && c->site == conflict_value::kSiteDebt ? c : nullptr;
+}
+
+// P1267: closing a debt dispute pays the debt (92 late, all or not and the rest 94 «no pudo») or
+// forgives it (94 «perdonada»); the food does it the morning after the close.
+std::size_t TextGame::debt_close_how(const Conflict& c, std::int64_t day) const {
+    const World& w = copy_ != nullptr ? *copy_ : world_;
+    const auto house_of = [&](std::int64_t id) { return agenda_ != nullptr && id > 0 ? agenda_->household_of(static_cast<PersonId>(id)) : kNobody; };
+    const PersonId lender = house_of(c.house);
+    const PersonId borrower = house_of(c.accused);
+    bool paid = false, all = false, dropped = false, forgiven = false;
+    for (const Event& e : w.events().between(day, std::min(day + 2, w.days_elapsed()))) {
+        if (e.kind == event_kind::kRepaid && house_of(e.subject) == borrower && house_of(e.object) == lender) {
+            paid = true;
+            all = all || (loan_value::field(e.value, 0) & loan_value::kAll) != 0;
+        } else if (e.kind == event_kind::kDebtForgiven && house_of(e.subject) == lender && house_of(e.object) == borrower) {
+            dropped = dropped || loan_value::field(e.value, 0) == loan_value::kCouldNot;
+            forgiven = forgiven || loan_value::field(e.value, 0) == loan_value::kForgiven;
+        }
+    }
+    if (forgiven && !paid) return 2;
+    if (paid && all && !dropped) return 0;
+    if (paid || dropped) return 1;
+    return 3;
+}
+
+std::string TextGame::debt_dispute_text(const LifeSystem::TalkLine& line, std::string text) const {
+    const LifeSystem* life = copy_systems_.life;
+    const Conflict* c = debt_conflict(line);
+    if (c == nullptr || life == nullptr || !life->data().talk || line.tmpl >= life->data().talk->templates.size()) return text;
+    const TalkTemplate& t = life->data().talk->templates[line.tmpl];
+    if (line.text >= t.texts.size() || t.texts[line.text].text != text) return text;  // only the line itself, never its answers
+    const TalkRhythm& r = life->data().talk->rhythm;
+    const std::size_t turn = static_cast<std::size_t>(line.text) + c->id;
+    // Drawn with the generic texts [from, from + n) of the template.
+    const auto drawn = [&](std::size_t from, std::size_t n, const std::vector<std::string>& debt, std::size_t debt_n) {
+        if (debt_n == 0 || t.texts.size() < from + n) return text;
+        const std::size_t k = turn % (n + debt_n);
+        return k < n ? t.texts[from + k].text : debt[k - n];
+    };
+    if (t.id == "pleito_abierto") return drawn(0, 4, r.debt_open, r.debt_open.size());
+    if (t.id == "pleito_a_golpes") return drawn(1, 3, r.debt_fight, r.debt_fight.size());
+    if (t.id == "pleito_sin_arreglo") {
+        // The third only after a break (*ruptura*).
+        const bool broke = conflict_value::outcome_of(line.fact.value) == conflict_code::kBreak;
+        return drawn(0, 4, r.debt_unsettled, std::min<std::size_t>(r.debt_unsettled.size(), broke ? 3 : 2));
+    }
+    if (t.id == "pleito_arreglado" && r.debt_closed.size() == 3) {
+        const std::size_t how = debt_close_how(*c, line.fact.day);
+        return how < 3 ? r.debt_closed[how] : text;
+    }
+    return text;
+}
+
 std::string TextGame::m2b_fill(const LifeSystem::TalkLine& line, std::string text) const {
+    text = debt_dispute_text(line, std::move(text));  // P1268: before its holes
     const World& w = copy_ != nullptr ? *copy_ : world_;
     const LifeSystem::TalkFact& f = line.fact;
     const PersonId me = led_ != kNobody ? led_ : life_ != nullptr ? life_->led() : kNobody;
@@ -2642,7 +2715,8 @@ std::string TextGame::m2b_fill(const LifeSystem::TalkLine& line, std::string tex
         case conflict_code::kCauseStrayCattle: why = "por el ganado que se les metió en el sembrado"; break;
         case conflict_code::kCauseBorders: why = "por la linde " + de(c != nullptr ? site(c->site) : std::string("del sitio")); break;
         case conflict_code::kCauseWork:
-            why = c != nullptr && c->site == conflict_value::kSiteDebt ? "por lo que no devolvió" : "por los días de trabajo";
+            // §20 of the bank (Iria): the value of {por_que} for a debt.
+            why = c != nullptr && c->site == conflict_value::kSiteDebt ? "por lo que les prestaron y no han devuelto" : "por los días de trabajo";
             break;
         case conflict_code::kCauseInsults: why = "por lo que pasó en " + (c != nullptr ? feast_name(c->site) : std::string("la fiesta")); break;
         case conflict_code::kCauseInheritance:

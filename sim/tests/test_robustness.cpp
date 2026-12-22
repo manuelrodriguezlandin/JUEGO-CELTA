@@ -639,6 +639,58 @@ TEST_CASE("Corrupt food blocks in a save are rejected or still run") {
     CHECK(rejected > 0);
 }
 
+TEST_CASE("Corrupt food blocks with the barter are rejected or still run (E3, economia.md §17)") {
+    FoundingOptions options;
+    options.trade = true;
+    options.forced_first_year = food_code::kBadYear;
+    FoundingSetup setup = create_founding(96, from_bce(300), GALSIM_DATA_DIR, options);
+    REQUIRE_MESSAGE(setup, setup.error);
+    World& original = *setup.world;
+    original.step_days(500);
+    const std::vector<std::byte> save = original.save();
+    const std::string name(setup.food->name());
+    std::vector<std::byte> tag(4 + name.size());
+    put_le(tag, 0, name.size(), 4);
+    for (std::size_t i = 0; i < name.size(); ++i) tag[4 + i] = static_cast<std::byte>(name[i]);
+    const auto found = std::search(save.begin(), save.end(), tag.begin(), tag.end());
+    REQUIRE(found != save.end());
+    const std::size_t at_size = static_cast<std::size_t>(found - save.begin()) + tag.size();
+    const std::size_t blob = at_size + 8;
+    const auto size = static_cast<std::size_t>(get_u64(save, at_size));
+    REQUIRE(blob + size <= save.size());
+    // The last byte of the block is the barter's flag (section 5).
+    REQUIRE(save[blob + size - 1] == std::byte{1});
+    const auto refused = [](const std::vector<std::byte>& bad) {
+        World target = castro_world(0);
+        const std::uint64_t before = target.state_hash();
+        if (target.load(std::span<const std::byte>(bad))) return false;
+        CHECK(target.state_hash() == before);
+        return true;
+    };
+    std::vector<std::byte> bad = save;
+    bad[blob + size - 1] = std::byte{3};  // an unknown flag
+    CHECK(refused(bad));
+    Rng rng(96);
+    int rejected = 0;
+    for (int i = 0; i < 150; ++i) {
+        bad = save;
+        const auto at = static_cast<std::size_t>(
+            rng.uniform_int(static_cast<std::int64_t>(blob), static_cast<std::int64_t>(blob + size) - 1));
+        bad[at] ^= std::byte{static_cast<unsigned char>(1U << rng.uniform_int(0, 7))};
+        INFO("mutation " << i << " at byte " << at);
+        if (refused(bad)) {
+            ++rejected;
+            continue;
+        }
+        World target = castro_world(0);
+        REQUIRE(target.load(std::span<const std::byte>(bad)));
+        target.step_days(30);
+        CHECK(target.days_elapsed() > 0);
+    }
+    MESSAGE("corrupt food blocks with the barter: " << rejected << " of 150 rejected");
+    CHECK(rejected > 0);
+}
+
 TEST_CASE("Corrupt skill blocks in a save are rejected or still run") {
     FoundingSetup setup = create_founding(94, from_bce(300), GALSIM_DATA_DIR);
     REQUIRE_MESSAGE(setup, setup.error);
@@ -899,6 +951,24 @@ TEST_CASE("Corrupt zone blocks in a save are rejected or still run (ADR 0055)") 
     }
     MESSAGE("corrupt zone blocks: " << rejected << " of 200 rejected");
     CHECK(rejected > 0);
+
+    // P1352: the third part, the stores over their line (one byte per castro, the block's last):
+    // a bit of no store is refused.
+    REQUIRE(setup.zones->add_pile_for_test(setup.founded, Fixed::from_int(100000)));
+    original.step_days(1);
+    REQUIRE(setup.zones->plenty(setup.founded, zone_code::kStone));
+    const std::vector<std::byte> full = original.save();
+    const auto at = std::search(full.begin(), full.end(), tag.begin(), tag.end());
+    REQUIRE(at != full.end());
+    const std::size_t start = static_cast<std::size_t>(at - full.begin()) + tag.size();
+    std::uint64_t size = 0;
+    for (std::size_t i = 0; i < 8; ++i) size |= static_cast<std::uint64_t>(full[start + i]) << (8 * i);
+    REQUIRE(start + 8 + size <= full.size());
+    bad = full;
+    const std::size_t last = start + 8 + static_cast<std::size_t>(size) - 1;
+    CHECK(bad[last] == std::byte{1U << zone_code::kStone});
+    bad[last] = std::byte{0x81};
+    CHECK(refused(bad));
 }
 
 TEST_CASE("Corrupt mountain blocks in a save are rejected or still run (ADR 0075)") {
@@ -1627,6 +1697,43 @@ TEST_CASE("Corrupt text game saves are rejected or still run (ADR 0033)") {
     }
     MESSAGE("corrupt text game saves: " << rejected << " of 60 rejected");
     CHECK(rejected > 0);
+}
+
+TEST_CASE("A corrupt memory of the larder is refused or still runs (despensa v2, D2)") {
+    text::GameOptions options;
+    options.seed = 94;
+    options.data_dir = GALSIM_DATA_DIR;
+    std::string error;
+    const std::unique_ptr<text::TextGame> game = text::TextGame::create(options, error);
+    REQUIRE_MESSAGE(game != nullptr, error);
+    std::ostringstream out;
+    REQUIRE(game->execute("semana 3", out));
+    const std::vector<std::byte> good = game->larder_view()->save_memory();
+    const std::vector<std::byte> save = game->save();
+    Rng rng(33);
+    int refused = 0;
+    for (int i = 0; i < 80; ++i) {
+        // The memory is the end of the envelope: flip a byte of it and reseal.
+        std::vector<std::byte> bad = save;
+        const std::size_t from = save.size() - 8 - good.size();
+        const auto at = from + static_cast<std::size_t>(rng.uniform_int(0, static_cast<std::int64_t>(good.size()) - 1));
+        bad[at] ^= std::byte{static_cast<unsigned char>(1U << rng.uniform_int(0, 7))};
+        const std::uint64_t sum = text::TextGame::checksum(std::span<const std::byte>(bad).first(bad.size() - 8));
+        put_le(bad, bad.size() - 8, sum, 8);
+        INFO("mutation " << i << " at byte " << at);
+        const std::unique_ptr<text::TextGame> loaded = text::TextGame::load(options, bad, error);
+        if (loaded == nullptr) {
+            CHECK_FALSE(error.empty());
+            ++refused;
+            continue;
+        }
+        std::ostringstream played;
+        CHECK(loaded->execute("despensa", played));
+        CHECK(loaded->execute("despensa castro", played));
+        CHECK(loaded->execute("semana", played));
+        CHECK(loaded->execute("despensa", played));
+    }
+    MESSAGE("corrupt larder memories: " << refused << " of 80 refused");
 }
 
 TEST_CASE("Corrupt games through the C bridge are rejected or still read (ADR 0045 block 3)") {

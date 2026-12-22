@@ -1,0 +1,77 @@
+# ctest texto_se_ve_<caso> (calidad 0082 d, the idea of Uxía's QA 2): every fix
+# of the text is checked where the player sees it. A script of galsim_texto
+# (guiones/se_ve/<caso>.txt) is played and its output must say every line «+ …»
+# of guiones/se_ve/<caso>.esperado and none of «- …»; «1 …» exactly once;
+# «~ …» is a regular expression that must not match. «opciones: …» gives the options of the run
+# (by default, none: the vecinos on, as the player has them). Lines without a
+# prefix are comments. A needle cannot hold «;» (a CMake list separator).
+#   cmake -DTEXTO=... -DGUION=... -DESPERADO=... -DWORK=... -P texto_se_ve.cmake
+
+file(REMOVE_RECURSE "${WORK}")
+file(MAKE_DIRECTORY "${WORK}")
+file(STRINGS "${ESPERADO}" lines ENCODING UTF-8)
+set(opts "")
+set(present "")
+set(absent "")
+set(absent_re "")
+set(once "")
+foreach(line IN LISTS lines)
+  string(REGEX REPLACE "\r$" "" line "${line}")  # a CRLF checkout (Windows)
+  if(line MATCHES "^opciones: (.*)$")
+    separate_arguments(opts UNIX_COMMAND "${CMAKE_MATCH_1}")
+  elseif(line MATCHES "^\\+ (.*)$")
+    list(APPEND present "${CMAKE_MATCH_1}")
+  elseif(line MATCHES "^- (.*)$")
+    list(APPEND absent "${CMAKE_MATCH_1}")
+  elseif(line MATCHES "^1 (.*)$")
+    list(APPEND once "${CMAKE_MATCH_1}")
+  elseif(line MATCHES "^~ (.*)$")
+    list(APPEND absent_re "${CMAKE_MATCH_1}")
+  endif()
+endforeach()
+if(present STREQUAL "" AND once STREQUAL "")
+  message(FATAL_ERROR "${ESPERADO} has no line «+ …»: nothing would be checked")
+endif()
+
+execute_process(COMMAND "${TEXTO}" ${opts} --guion "${GUION}"
+  WORKING_DIRECTORY "${WORK}"
+  OUTPUT_VARIABLE played ERROR_VARIABLE played_err RESULT_VARIABLE result)
+file(WRITE "${WORK}/partida.txt" "${played}")
+if(NOT result EQUAL 0)
+  message(FATAL_ERROR "galsim_texto ${opts} --guion failed (${result}): ${played_err}")
+endif()
+# The script's comments are echoed: drop them, so a needle never finds itself.
+string(REGEX REPLACE "(^|\n)#[^\n]*" "" played "${played}")
+
+foreach(needle IN LISTS present)
+  string(FIND "${played}" "${needle}" at)
+  if(at EQUAL -1)
+    message(FATAL_ERROR "«${needle}» is not on screen (see ${WORK}/partida.txt)")
+  endif()
+endforeach()
+foreach(needle IN LISTS absent)
+  string(FIND "${played}" "${needle}" at)
+  if(NOT at EQUAL -1)
+    message(FATAL_ERROR "«${needle}» must not be on screen (see ${WORK}/partida.txt)")
+  endif()
+endforeach()
+foreach(needle IN LISTS once)
+  set(rest "${played}")
+  set(count 0)
+  string(LENGTH "${needle}" length)
+  string(FIND "${rest}" "${needle}" at)
+  while(NOT at EQUAL -1)
+    math(EXPR count "${count} + 1")
+    math(EXPR at "${at} + ${length}")
+    string(SUBSTRING "${rest}" ${at} -1 rest)
+    string(FIND "${rest}" "${needle}" at)
+  endwhile()
+  if(NOT count EQUAL 1)
+    message(FATAL_ERROR "«${needle}» is on screen ${count} times, not once (see ${WORK}/partida.txt)")
+  endif()
+endforeach()
+foreach(re IN LISTS absent_re)
+  if(played MATCHES "${re}")
+    message(FATAL_ERROR "«${CMAKE_MATCH_0}» (${re}) must not be on screen (see ${WORK}/partida.txt)")
+  endif()
+endforeach()

@@ -61,6 +61,7 @@
 #include "galsim/json.hpp"
 #include "galsim/orders.hpp"
 #include "galsim/people.hpp"
+#include "galsim/trade.hpp"
 #include "galsim/world.hpp"
 
 namespace galsim {
@@ -74,6 +75,7 @@ class DemographySystem;
 class NeedsSystem;
 class NeighbourSystem;
 class ConflictSystem;
+class LifeSystem;
 class MountainSystem;
 class SkillsSystem;
 class ZonesSystem;
@@ -240,6 +242,12 @@ struct FoodParams {
     std::int32_t trust_loan_unpaid = 2;     // confianza_encargo_no_vuelve: lost with the house that lent on your errand (trust cause 12)
     std::int32_t trust_forgive = 1;         // confianza_perdon_pedido: won with the house forgiven (trust cause 13)
     std::int32_t reserve_cost = 5;          // coste_abrir_reserva: prestige to open the reserve (901; P1317)
+    // E2d, Una vida (§16.6, P1279): the word of the led person to the head of her house (905, when she
+    // does not head it) multiplies its «yes»; a house your house said no to says no to yours this long (903).
+    Fixed advice_yes;                       // consejo_si (x1.3)
+    Fixed advice_no;                        // consejo_no (x0.7)
+    std::int32_t refused_days = 365;        // reciprocidad_dias
+    std::int32_t life_ask_wait_days = 61;   // espera_pedir_vida_dias (E-M21): the same house asks hers again after this
     Fixed yes_grade1;                  // si_grado1
     Fixed yes_grade2;                  // si_grado2
     Fixed yes_overdue;                 // si_con_deuda_vencida
@@ -250,6 +258,30 @@ struct FoodParams {
     std::int32_t forgive_years = 2;    // perdon_anios
     std::int32_t bond_years = 3;       // lazo_ayuda_anios
     std::int32_t kin_grade2 = 4;       // parentesco_lazo2
+    // E3 (economia.md §17, P1121-P1128): the barter inside the castro.
+    std::int32_t trade_weekday = 5;    // trueque_dia_semana
+    std::int32_t milk_value_years = 2; // anios_leche_valor
+    Fixed seed_factor;                 // factor_simiente
+    Fixed need_red;                    // necesidad_rojo (below lo justo)
+    Fixed need_amber;                  // necesidad_ambar (lo justo to el margen)
+    Fixed need_green;                  // necesidad_verde (el margen to twice it)
+    Fixed need_spare;                  // necesidad_sobra (above twice el margen)
+    Fixed herd_spare;                  // ganado_sobra
+    Fixed ask_base;                    // exigencia_base
+    Fixed ask_hunger;                  // exigencia_hambre (P1358: the house with hunger, without character nor mood)
+    Fixed ask_generous;                // exigencia_generosa
+    Fixed ask_jealous;                 // exigencia_celosa
+    Fixed ask_grade2;                  // exigencia_grado2
+    Fixed ask_dispute;                 // exigencia_pleito
+    Fixed ask_overdue;                 // exigencia_vencida
+    Fixed ask_noise;                   // exigencia_ruido
+    std::int32_t trade_weeks = 3;      // trueque_semanas
+    std::int32_t trade_min_days = 3;   // trueque_minimo_dias
+    std::int32_t trade_houses = 2;     // trueque_casas
+    std::int32_t trades_per_week = 1;  // trueque_por_semana
+    Fixed trade_herd_floor;            // trueque_suelo_ganado: the heads a house in red keeps (x the level)
+    Fixed speech_step;                 // palabra_paso
+    Fixed speech_max;                  // palabra_max
 };
 
 struct ClimateParams {
@@ -544,6 +576,7 @@ inline constexpr std::uint8_t kAsked = 0;      // pedido
 inline constexpr std::uint8_t kOrdered = 1;    // encargo tuyo (900)
 inline constexpr std::uint8_t kReserve = 2;    // la reserva del castro abierta (901): lender 0
 inline constexpr std::uint8_t kSeed = 3;       // simiente (P1067)
+inline constexpr std::uint8_t kLife = 4;       // Una vida: your house asked (903)
 inline constexpr std::uint8_t kNoReturn = 5;   // sin devolver (P1074: a house that cannot work)
 // Reasons of a refusal (kLoanRefused).
 inline constexpr std::uint8_t kNoSpare = 0;    // no le sobra
@@ -552,9 +585,12 @@ inline constexpr std::uint8_t kOverdueHere = 2;  // deuda vencida con esa casa
 inline constexpr std::uint8_t kErrandNo = 3;     // no a tu encargo de prestar (900)
 inline constexpr std::uint8_t kWontForgive = 4;  // no a tu encargo de perdonar (902)
 inline constexpr std::uint8_t kNothingAbove = 5; // 900: nada por encima de su lo justo (the sure «no»)
-// kRepaid flags: bit 0 in time, bit 1 all of it.
+inline constexpr std::uint8_t kYouSaidNo = 6;    // Una vida: your house said no (905), kept for the reciprocity
+inline constexpr std::uint8_t kRefusedBefore = 7;  // Una vida (903): «cuando os pedimos nosotros, no hubo nada»
+// kRepaid flags: bit 0 in time, bit 1 all of it, bit 2 given back by your word (904, Una vida).
 inline constexpr std::uint8_t kInTime = 1;
 inline constexpr std::uint8_t kAll = 2;
+inline constexpr std::uint8_t kByYou = 4;
 // kDebtForgiven reasons.
 inline constexpr std::uint8_t kCouldNot = 0;    // no pudo
 inline constexpr std::uint8_t kNobodyLeft = 1;  // no queda nadie de la casa que debía
@@ -694,6 +730,30 @@ struct HerdView {
     std::vector<House> houses;  // in house-id order
 };
 
+namespace detail {
+struct TradeHouse;  // food_trade.cpp: a house as the barter sees it this week
+struct TradeWeek;
+}  // namespace detail
+
+// E3b (economia.md §17.6, P1129): what a house of the castro would give and
+// ask, now, for one unit of each good (a cesto of each food class, in the kcal
+// the caller says; one head). The same appraisal as the weekly barter.
+struct TradeAppraisal {
+    PersonId house = kNobody;  // lowest member
+    // Aprecio (§17.2) of receiving and of giving one unit (0: no unit).
+    std::array<std::int64_t, trade_good::kGoods> get{};
+    std::array<std::int64_t, trade_good::kGoods> give{};
+    // What it holds: kcal of each food class, raw heads of each species.
+    std::array<std::int64_t, trade_good::kGoods> amount{};
+    // Bit g: it may give one unit above its floor (§17.2; the offer of §17.6).
+    std::uint16_t spare = 0;
+    // Bit g: it is short of g, red or amber (the food for the food goods, also
+    // the seed of g in its window; the species under ganado_ambar): the demand.
+    std::uint16_t short_of = 0;
+    // Bit c: the seed of crop c in red or amber in its window (the reason «les falta simiente»).
+    std::uint16_t seed_short = 0;
+};
+
 class FoodSystem final : public System {
 public:
     // `agenda` gives the households and capacities, `demography` the partners,
@@ -725,6 +785,16 @@ public:
     // Whether a proposal kind is carried out by the food (P92: the others are
     // still kept without effect).
     static bool executes(std::uint32_t kind) noexcept;
+    // P1311 (calidad 0082 d): when a passed decision of a kind the food carries out stops
+    // counting, as norm() reads it: replaced by a later one of its kind, a year after the vote,
+    // or (102) after its days or at the first winter harvest. `why`: 0 it never ends (not the
+    // food's), 1 replaced, 2 the year, 3 the harvest (or its days). Read-only.
+    struct NormEnd {
+        std::int64_t day = INT64_MAX;
+        std::uint8_t why = 0;
+    };
+    NormEnd norm_end(const World& world, std::uint32_t kind, SettlementId settlement, std::int64_t day,
+                     const std::array<std::int64_t, 3>& approved) const;
 
     // The houses of a settlement on the last day processed, in house-id order.
     std::vector<HouseFood> houses(const World& world, SettlementId settlement) const;
@@ -734,10 +804,13 @@ public:
     // surplus). For the larder (ADR 0076), which reads them once a day: it
     // saves a second pass over the provisional households.
     std::vector<HouseFood> houses_processed(const World& world, SettlementId settlement) const;
+    // The same into `out`, keeping the memory of its vectors (the larder, every day; DV8).
+    void houses_processed(const World& world, SettlementId settlement, std::vector<HouseFood>& out) const;
     // E2e: the houses as the food grouped them today with their lo justo, el
     // margen and what the castro could give each one (empty if the food did not
     // process `settlement` today). For the prestige's causes 15 and 16; read only.
-    CastroCover cover_today(const World& world, SettlementId settlement) const;
+    // Without `with_could`, `hungry` and `could` stay empty (the concord, P1350: no kinship per pair).
+    CastroCover cover_today(const World& world, SettlementId settlement, bool with_could = true) const;
     // The house food of an arbitrary group of living people (their shares
     // summed), with the need of `day`. For the assembly, whose houses are those
     // of its own day.
@@ -837,6 +910,10 @@ public:
     // world day of the next winter harvest strictly after `day` (fecha_cosecha_invierno).
     Fixed planned_area(const World& world, SettlementId settlement, std::span<const PersonId> members,
                        std::size_t crop) const;
+    // The same for the crops of bit mask `crops` at once (the norms read once,
+    // the field shared by the crops sown together: DV8); 0 for the others.
+    std::array<Fixed, food_code::kCrops> planned_areas(const World& world, SettlementId settlement,
+                                                       std::span<const PersonId> members, std::uint8_t crops) const;
     std::int64_t next_harvest_day(const World& world, std::int64_t day) const;
     // What a crop gives at its harvest (one definition with the harvest): the
     // kg reaped from `area_m2` with the weather factor `m` and the noise, the
@@ -862,14 +939,27 @@ public:
         // (kcal; counted apart from `kcal`, which is the crops).
         std::int64_t milk = 0;
         std::int64_t meat = 0;
+        // The milk of one day of the window (kcal, before prevision_ganado_bajo):
+        // with it, milk_floor gives `milk` for any later day with the same heads.
+        std::int64_t milk_day = 0;
     };
+    // The milk of `milk_day` a day on the days of the milk window in
+    // (doy, doy + days], x prevision_ganado_bajo: the `milk` of sown_floor
+    // (one definition; DV2: the larder takes off the days gone each day).
+    std::int64_t milk_floor(std::int64_t milk_day, std::int32_t doy, std::int64_t days) const noexcept;
     // E2b (P1064, P1065): the floor of the crops is the low end of their
     // forecast (harvest_forecast), and with `heads` the expected milk and meat
     // of the house are added (the rate of the selection from `herd`, the
     // castro's plan, P1065; null: the usual rate).
     SownFloor sown_floor(const World& world, SettlementId settlement, std::span<const PersonId> members,
                          const std::array<std::int64_t, food_code::kCrops>& area_m2,
-                         const std::array<Fixed, food_code::kSpecies>* heads = nullptr, const HerdView* herd = nullptr) const;
+                         const std::array<Fixed, food_code::kSpecies>* heads = nullptr, const HerdView* herd = nullptr,
+                         std::int64_t horizon = 0, std::array<std::int64_t, food_code::kCrops>* crop_low = nullptr) const;
+    // Despensa v2 (P1362): `horizon` > 0 counts only what comes in the next
+    // `horizon` days (if before the big harvest): the raya C of the larder.
+    // `crop_low` (DV8): the low end of each crop's forecast, -1 not worked out
+    // yet; two floors of the same house and day (the full one and the raya C)
+    // share it, so the forecast is worked out once.
     // E2b (§16.3, P1063): the forecast of `crop` in the ground of the house of
     // `members` (`area_m2` of it, from houses()) on the last day processed. A
     // pure function of the weather seen so far this agricultural year (an
@@ -927,11 +1017,127 @@ public:
     };
     const LendingStats& lending_stats() const noexcept { return lending_stats_; }
     bool lending() const noexcept { return lending_; }
+    // E3 (economia.md §17, ADR 0080): the barter inside the castro, once a
+    // week (trueque_dia_semana), after the help between kin and before P118.
+    // Off by default (FoundingOptions::trade); part of the state (a game
+    // saved with it keeps it), outside the hash and the block while off.
+    void set_trade(bool on) noexcept { trade_ = on; }
+    bool trade() const noexcept { return trade_; }
+    // A trade done (derived, for the criteria and the test view; never saved):
+    // the two houses (lowest members) and heads, what each gave, the value of
+    // each side to each house before the trade (use value x need, kcal), the
+    // demand of each, and the bounds and midpoint of the quantity that moved.
+    struct TradeDone {
+        std::int64_t day = 0;
+        PersonId asker = kNobody;        // lowest member of the house that asked
+        PersonId giver = kNobody;
+        PersonId asker_head = kNobody;
+        PersonId giver_head = kNobody;
+        std::uint8_t lack = 0;           // trade_lack
+        std::uint8_t origin = trade_origin::kRule;
+        std::uint8_t asker_gave = 0;     // trade_good
+        std::int64_t asker_gave_qty = 0; // kcal or whole heads
+        std::uint8_t giver_gave = 0;
+        std::int64_t giver_gave_qty = 0;
+        std::int64_t asker_got_value = 0;   // to the asker, what it got
+        std::int64_t asker_lost_value = 0;  // ... and what it gave
+        std::int64_t giver_got_value = 0;
+        std::int64_t giver_lost_value = 0;
+        std::int64_t asker_gave_use = 0;    // use value (kcal, no need) of what the asker gave
+        std::int64_t giver_gave_use = 0;
+        std::int64_t asker_herd_use = 0;    // use value of all the heads of each house before
+        std::int64_t giver_herd_use = 0;
+        std::uint8_t bond = 0;              // house_bond of the two (0 or 2)
+        Fixed asker_demand;
+        Fixed giver_demand;
+        std::int64_t lo = 0;   // the quantity that moved (kcal): Xmín, Xmáx and the midpoint
+        std::int64_t hi = 0;
+        std::int64_t mid = 0;
+        bool asker_hungry = false;
+        // The asker had no head of that species left after it (E-M25).
+        bool asker_no_heads = false;
+        // P1335: a house out of the red left under its floor by the trade (0 by construction).
+        bool ruin = false;
+        // DV4 (P1400): where each house stood, just before the trade, in what
+        // it gave (kcal of food with its acorns, or raw heads of that species),
+        // against the trade's own breaks (lo justo, el margen, «le sobra»; for
+        // heads, ganado_rojo, ganado_ambar and «sobra» of the level), and the
+        // floor of the asker's heads (§17.2: trueque_suelo_ganado with a lack of
+        // food, 0 with hunger).
+        std::int64_t asker_pos = 0;
+        std::int64_t giver_pos = 0;
+        std::array<std::int64_t, 3> asker_breaks{};
+        std::array<std::int64_t, 3> giver_breaks{};
+        std::int64_t asker_floor = 0;
+        bool asker_food_red = false;  // the asker's food below lo justo (P1333: the seed paid with heads too)
+    };
+    std::span<const TradeDone> trades(std::int64_t day) const noexcept {
+        return day == trades_day_ ? std::span<const TradeDone>(trades_) : std::span<const TradeDone>();
+    }
+    // Derived counters for the criteria (never saved): asks by lack, trades by
+    // lack, refusals by reason, and houses with a lack and nothing to give.
+    struct TradeStats {
+        std::array<std::int64_t, 5> asks{};
+        std::array<std::int64_t, 5> done{};
+        // P1331 with P1338: asks where the asker had something to give and some
+        // house it may trade with had, above its floor, at least a week of the
+        // lack (the food for min(lack, 7 days of its need); the seed, all the
+        // missing seed; heads, all the heads asked) («hay de dónde»).
+        std::array<std::int64_t, 5> sourced{};
+        // ... of them, ended in a trade that week, or the following one (the
+        // same house, a trade for food after a lack of food, or for seed).
+        std::array<std::int64_t, 5> sourced_done{};
+        std::array<std::int64_t, 5> sourced_next{};
+        // ... of them without a trade that week, by lack and the reason of the first house asked.
+        std::array<std::array<std::int64_t, 10>, 5> sourced_refused{};
+        // P1357: «no le interesa» of those, split: the cap that cuts is what the
+        // giver has to spare (a head does not split: «no le alcanza para una
+        // cabeza»), or the demand of the giver («no le compensa»).
+        std::array<std::int64_t, 5> sourced_short{};
+        std::array<std::int64_t, 5> sourced_no_gain{};
+        // P1338: «casi de dónde»: some house had between 1 kcal and that week.
+        std::array<std::int64_t, 5> near_sourced{};
+        std::array<std::int64_t, 10> refused{};
+        std::int64_t nothing_to_give = 0;
+        std::int64_t seed_short = 0;      // house-weeks with the seed of a crop in red (E-M19b diagnosis)
+        std::int64_t seed_short_red = 0;  // ... with the food in red too (it asks for food first)
+    };
+    const TradeStats& trade_stats() const noexcept { return trade_stats_; }
+    // E3b (§17.6): each house of `settlement` as the food grouped them today
+    // (empty if it did not process it today, or the barter is off), with one
+    // unit of each food class of `unit_kcal` kcal. On demand: the larder, once
+    // a trade day (E-M9).
+    // `houses` (DV8): today's houses as houses_processed gives them, if the
+    // caller has them already (the larder); they are not summed again.
+    std::vector<TradeAppraisal> trade_appraisals(const World& world, SettlementId settlement,
+                                                 const std::array<std::int64_t, food_code::kClasses>& unit_kcal,
+                                                 std::span<const HouseFood> houses = {}) const;
+    // The use value (§17.2, P1122) of one head of `species`: its meat and
+    // anios_leche_valor years of its milk (kcal).
+    std::int64_t head_kcal(std::size_t species) const noexcept;
     // The larder's data (lo justo and el margen of E1 for the help: the
     // donor knows its own exactly; may be null: 14 days and 25 %).
     void set_larder_data(const LarderData* larder) noexcept { larder_ = larder; }
     // E2d (901): the prestige it costs to open the reserve (can_spend).
     void set_prestige(const PrestigeSystem* prestige) noexcept { prestige_ = prestige; }
+    // E2d, Una vida (§16.6): who the player is (read only; null or El común: nothing changes).
+    void set_life(const LifeSystem* life) noexcept { life_ = life; }
+    // E2d, Una vida (§16.6, P1279): the first request of the day that reached the house of the led
+    // person (derived of the day, never saved; the life reads it the same day, after the food).
+    struct LifeAsk {
+        PersonId asker = kNobody;     // the head of the house that asks (who comes)
+        PersonId asked = kNobody;     // the house asked (lowest member), the led person's
+        std::int64_t want = 0;        // kcal asked
+        std::uint8_t crop = 0xFF;     // the crop of a request for seed; 0xFF: food
+        bool decides = false;         // she heads her house or is the head's partner
+        std::uint8_t answer = 1;      // 905's p1 used (0 no, 1 half, 2 yes; advice: 0 no, 1 nothing, 2 give)
+        std::int64_t given = 0;       // kcal lent
+    };
+    const LifeAsk* life_ask(std::int64_t today) const noexcept {
+        return life_ask_day_ == today && life_ask_.asker != kNobody ? &life_ask_ : nullptr;
+    }
+    // Whether `led` heads her house `members` or is the partner of who does (Una vida decides).
+    bool heads_house(const World& world, PersonId led, std::span<const PersonId> members) const;
     // E2a (§16.2, P1197): the weights (millionths) of the classes in the food
     // of the founding, of a newcomer and of a game saved before E2: the
     // starting area of each crop x its yield (the beans with their whole part).
@@ -996,6 +1202,10 @@ private:
     // Hectares of `crop` a house sows with the norms given (process and planned_area).
     Fixed sowing_area(const World& world, SettlementId sid, std::span<const PersonId> members, std::size_t crop,
                       const Norm& n101, const Norm& n106, const Norm& n107) const;
+    // The same for the crops of bit mask `crops` (one definition: sowing_area is one bit of it).
+    std::array<Fixed, food_code::kCrops> sowing_areas(const World& world, SettlementId sid, std::span<const PersonId> members,
+                                                      std::uint8_t crops, const Norm& n101, const Norm& n106,
+                                                      const Norm& n107) const;
     void draw_year(World& world, std::int32_t year);
     void process(World& world, CastroFood& castro, std::vector<PersonId>& hungry_deaths);
     // Hands the shares of today's dead and departed to an heir; returns the
@@ -1029,6 +1239,14 @@ private:
     void share_prestige(World& world, SettlementId sid, const HouseFood& to, std::int64_t given);
     void lend_week(World& world, CastroFood& castro, const std::vector<std::vector<PersonId>>& groups,
                    const std::vector<PersonId>& ids);
+    // E3 (food_trade.cpp): each house as the barter sees it this week (one
+    // definition for the barter and trade_appraisals), and the weekly barter.
+    void trade_houses(const World& world, const CastroFood& castro, const std::vector<std::vector<PersonId>>& groups,
+                      std::span<const PersonId> ids, detail::TradeWeek& out, bool appraise_only = false,
+                      std::span<const HouseFood> given = {}) const;
+    // E3 (food_trade.cpp): the weekly barter of a castro.
+    void trade_week(World& world, CastroFood& castro, const std::vector<std::vector<PersonId>>& groups,
+                    const std::vector<PersonId>& ids);
     // Hectares whose seed the harvest keeps for the next sowing (the default
     // mix of the sowing proposals; one definition for the forecast and the floor).
     Fixed keep_hectares(Fixed persons, std::size_t crop) const;
@@ -1084,6 +1302,22 @@ private:
     std::uint32_t next_debt_ = 1;
     LendingStats lending_stats_{};
     bool lending_ = true;              // not state: the criteria's switch (on since P1258, ADR 0079)
+    bool trade_ = false;               // E3: state (section 5 of the block, only if on)
+    std::vector<TradeDone> trades_;    // derived: the trades of trades_day_
+    std::int64_t trades_day_ = -1;
+    TradeStats trade_stats_{};
+    // Derived (criteria only, never saved): the sourced asks of the last trade
+    // week without a trade (house, kind of lack: 0 food, 1 seed, 2 herd; week).
+    struct TradePending {
+        PersonId house = kNobody;
+        std::uint8_t kind = 0;
+        std::int64_t week = 0;
+    };
+    std::vector<TradePending> trade_pending_;
+    // Derived (never saved): lo justo of each house of the trade day (first
+    // member, kcal), read by the barter and again by the larder that day (E-M9).
+    mutable std::vector<std::pair<PersonId, std::int64_t>> trade_just_;
+    mutable std::int64_t trade_just_day_ = -1;
     const LarderData* larder_ = nullptr;
     mutable std::vector<std::pair<Fixed, Fixed>> forecast_points_;  // scratch of forecast_range
     const ForecastCache& forecast_state(const World& world, SettlementId settlement) const;
@@ -1113,6 +1347,27 @@ private:
     };
     std::int64_t meals_day_ = -1;
     std::vector<PersonMeal> meals_;
+    // Order 905 of the led person (Una vida, E2d): her answer to a house that asks hers today, by
+    // the asker (a person of that house). Taken in on_order and used the same day; never saved.
+    struct LendAnswer {
+        PersonId asker = kNobody;
+        std::uint8_t answer = 1;
+    };
+    std::int64_t lend_answers_day_ = -1;
+    std::vector<LendAnswer> lend_answers_;
+    LifeAsk life_ask_{};               // derived: today's request to her house (life_ask)
+    std::int64_t life_ask_day_ = -1;
+    const LifeSystem* life_ = nullptr;
+    // Una vida (§16.6): 903, 904 and 906 (food_orders.cpp).
+    OrderResult life_order(World& world, const Order& order);
+    // The led person of Una vida in `members`, or kNobody (El común, or not in that house).
+    PersonId led_in(const World& world, std::span<const PersonId> members) const;
+    // The answer of 905 for the house `asker_members` today (1, half, without one).
+    std::uint8_t lend_answer(const World& world, std::span<const PersonId> asker_members) const;
+    // A house's lack of the seed of `crop` for its sowing (kcal of its grain; negative: to spare) and
+    // what it has of that grain above its own seed and margen_simiente (P1067; the lending and 903).
+    std::pair<std::int64_t, std::int64_t> seed_lack_spare(const World& world, SettlementId sid, const HouseFood& h,
+                                                          std::size_t crop) const;
     YearWeather weather_;
     bool has_weather_ = false;
     std::uint8_t forced_year_ = food_code::kAnyYear;

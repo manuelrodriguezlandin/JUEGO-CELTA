@@ -23,6 +23,42 @@
 
 namespace galsim {
 
+namespace fixed_detail {
+
+// The product of two raw Q32.32 values, truncated toward zero and saturated:
+// a 64x64 -> 128-bit product of the magnitudes with 32-bit limbs (the one
+// portable path), shifted by 32. Inline in the header so that the hot loops
+// do not pay a call for it (ADR 0041, DV8); the result is the same bits.
+constexpr std::int64_t mul_raw(std::int64_t a, std::int64_t b) noexcept {
+    constexpr std::uint64_t kLow32 = 0xFFFFFFFFULL;
+    constexpr std::uint64_t kMax = static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max());
+    const bool negative = (a < 0) != (b < 0);
+    const std::uint64_t ua = a < 0 ? 0 - static_cast<std::uint64_t>(a) : static_cast<std::uint64_t>(a);
+    const std::uint64_t ub = b < 0 ? 0 - static_cast<std::uint64_t>(b) : static_cast<std::uint64_t>(b);
+    const std::uint64_t a_lo = ua & kLow32;
+    const std::uint64_t a_hi = ua >> 32;
+    const std::uint64_t b_lo = ub & kLow32;
+    const std::uint64_t b_hi = ub >> 32;
+    const std::uint64_t p0 = a_lo * b_lo;
+    const std::uint64_t p1 = a_lo * b_hi;
+    const std::uint64_t p2 = a_hi * b_lo;
+    const std::uint64_t p3 = a_hi * b_hi;
+    const std::uint64_t mid = (p0 >> 32) + (p1 & kLow32) + (p2 & kLow32);
+    const std::uint64_t hi = p3 + (p1 >> 32) + (p2 >> 32) + (mid >> 32);
+    const std::uint64_t lo = (p0 & kLow32) | (mid << 32);
+    // Drop the 32 fractional bits of the product: result = p >> 32.
+    const bool overflow = (hi >> 32) != 0;
+    const std::uint64_t mag = (hi << 32) | (lo >> 32);
+    if (negative) {
+        if (overflow || mag > kMax + 1) return std::numeric_limits<std::int64_t>::min();
+        return static_cast<std::int64_t>(0 - mag);
+    }
+    if (overflow || mag > kMax) return std::numeric_limits<std::int64_t>::max();
+    return static_cast<std::int64_t>(mag);
+}
+
+}  // namespace fixed_detail
+
 class Fixed {
 public:
     static constexpr int kFracBits = 32;
@@ -83,7 +119,7 @@ public:
                                                   static_cast<std::uint64_t>(b.raw_)));
     }
     friend constexpr Fixed operator-(Fixed a) noexcept { return zero() - a; }
-    friend Fixed operator*(Fixed a, Fixed b) noexcept;
+    friend constexpr Fixed operator*(Fixed a, Fixed b) noexcept { return from_raw(fixed_detail::mul_raw(a.raw_, b.raw_)); }
     friend Fixed operator/(Fixed a, Fixed b) noexcept;
 
     Fixed& operator+=(Fixed o) noexcept { return *this = *this + o; }

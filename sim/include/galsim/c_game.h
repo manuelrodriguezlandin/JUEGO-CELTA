@@ -70,6 +70,12 @@ size_t galsim_game_text(const galsim_game* game, char* out, size_t capacity);
 
 #define GALSIM_LINE_SHOWN 0x1u /* the text shows it (else cut by «... y N mas») */
 #define GALSIM_LINE_KEPT 0x2u  /* never cut: the war and the deaths of the castro */
+#define GALSIM_LINE_HOUSE 0x4u /* `who` is a house (its household id), else a person */
+#define GALSIM_LINE_JOINED 0x8u /* it joins 3 or more lines of the same kind (P1298) */
+/* The block of a news line (P1297), in bits 8-11 of the flags: 1 the grave (never
+ * joined nor cut), 2 what asks you to decide, 3 what changes, 4 the usual. The
+ * news come in that order; 0 for the lines of the other parts. */
+#define GALSIM_LINE_BLOCK(flags) (((flags) >> 8) & 0xFu)
 
 typedef struct galsim_report {
     int64_t day;      /* days elapsed when it was written */
@@ -82,8 +88,9 @@ typedef struct galsim_report {
 
 typedef struct galsim_line {
     int64_t day;    /* the day it tells of (news) or the report's day */
-    uint32_t flags; /* GALSIM_LINE_... */
-    uint32_t reserved;
+    uint32_t flags; /* GALSIM_LINE_... and the block */
+    uint32_t who;   /* a news line: who it is about, a person or (GALSIM_LINE_HOUSE) a house; a
+                       joined line, the first of them; 0 none (the castro, the weather...) */
 } galsim_line; /* 16 bytes */
 
 /* 1 and the last report in `out` (0 if none yet). Its number changes when a
@@ -288,7 +295,7 @@ int galsim_game_life_talk(const galsim_game* game, uint32_t number, galsim_talk*
 #define GALSIM_LIFE_TEXT_SAID 2u     /* index: a chat's number, what is said (without who nor quotes) */
 #define GALSIM_LIFE_TEXT_CUT 3u      /* the words of the last «(Se corta el tiempo: ...)»; 0 if none */
 #define GALSIM_LIFE_TEXT_ANSWER 0x10u /* + a (0-2), index: a chat's number; its answer as listed */
-#define GALSIM_LIFE_TEXT_FOOD 0x20u   /* + a (0-2): the answers to «¿Podéis darnos algo?» */
+#define GALSIM_LIFE_TEXT_FOOD 0x20u   /* + a (0-2): the answers to «¿Podéis darnos algo?» or to a kin house's request (motive 7) */
 size_t galsim_game_life_text(const galsim_game* game, uint32_t what, uint32_t index, char* out, size_t capacity);
 
 /* The last view of a slot or of the night, split in parts in the order it

@@ -22,7 +22,8 @@
 //   --mando      with --fundacion: the command of El común on (prestige, ADR 0062), as the text game.
 //   --conflictos with --fundacion: the neighbours, their thefts and the conflicts on (ADR 0063 stages 2 and 3a).
 //   --monte      with --fundacion: the mountain that comes back on (ADR 0075), as the text game.
-//   --despensa   with --fundacion: the larder in sight on (ADR 0076, read-only), as the text game.
+//   --despensa   with --fundacion: the larder in sight on (ADR 0076, read-only), as the text game,
+//                and the barter inside the castro (E3, economia.md §17; --sin-e3 leaves it off).
 //   --texto      with --fundacion: what the commands «dia», «semana» and
 //                «seguir» of galsim_texto take, report included.
 //
@@ -143,6 +144,7 @@ int run(int argc, char** argv) {
     bool conflicts = false;
     bool mountain = false;
     bool larder = false;
+    bool no_trade = false;
     std::string data_dir = GALSIM_DATA_DIR;
     for (int i = 1; i < argc; ++i) {
         const char* arg = argv[i];
@@ -198,6 +200,10 @@ int run(int argc, char** argv) {
             larder = true;  // the larder in sight (ADR 0076), read-only
             continue;
         }
+        if (std::strcmp(arg, "--sin-e3") == 0) {
+            no_trade = true;  // E3: the barter off with --despensa
+            continue;
+        }
         if (i + 1 >= argc) {
             std::fprintf(stderr, "Falta el valor de %s\n", arg);
             return 2;
@@ -219,7 +225,7 @@ int run(int argc, char** argv) {
             group = std::strtoll(value, nullptr, 10);
         } else {
             std::fprintf(stderr,
-                         "Uso: galsim_bench [--castro N | --fundacion [--alto N] [--grupo N] [--texto] [--sin-obras] [--sin-necesidades] [--vida] [--zonas] [--mando] [--conflictos] [--monte] [--despensa]] [--sistemas]\n"
+                         "Uso: galsim_bench [--castro N | --fundacion [--alto N] [--grupo N] [--texto] [--sin-obras] [--sin-necesidades] [--vida] [--zonas] [--mando] [--conflictos] [--monte] [--despensa [--sin-e3]]] [--sistemas]\n"
                          "                  [--perfil] [--years N] [--seed N] [--tope-s S] [--datos dir]\n");
             return 2;
         }
@@ -359,6 +365,7 @@ int run(int argc, char** argv) {
         options.conflicts = conflicts;
         options.mountain = mountain;
         options.larder = larder;
+        options.trade = larder && !no_trade;  // as the text game (E3)
         galsim::FoundingSetup setup = galsim::create_founding(static_cast<std::uint64_t>(seed), galsim::from_bce(300),
                                                               data_dir, options);
         if (!setup) {

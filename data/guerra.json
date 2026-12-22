@@ -725,6 +725,15 @@
       "nota": "Hasta esta edad cuenta como chico o chica de 14–15."
     },
     {
+      "id": "vigias_mayores_edad",
+      "tipo": "parametro",
+      "unidad": "anios",
+      "valor": 50,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/guerra.md",
+      "nota": "Vigías por defecto (guerra.md §4.2, P461): los jóvenes desde la edad mínima del papel «vigias» hasta pedir_joven_max y los mayores desde esta edad. La usan el plan y la vigía de noche (calidad 0082 d, A1)."
+    },
+    {
       "id": "pedir_mujer_max",
       "tipo": "parametro",
       "unidad": "anios",

@@ -161,6 +161,10 @@ constexpr Slot<FP> kFoodParameters[] = {
     islot<FP>("confianza_encargo_no_vuelve", "confianza", &FP::trust_loan_unpaid, 0, 20),
     islot<FP>("confianza_perdon_pedido", "confianza", &FP::trust_forgive, 0, 20),
     islot<FP>("coste_abrir_reserva", "prestigio", &FP::reserve_cost, 0, 50),
+    fslot<FP>("consejo_si", "factor", &FP::advice_yes, Fixed::lit(1), Fixed::lit(3)),
+    fslot<FP>("consejo_no", "factor", &FP::advice_no, Fixed::lit(0), Fixed::lit(1)),
+    islot<FP>("reciprocidad_dias", "dias", &FP::refused_days, 0, 3650),
+    islot<FP>("espera_pedir_vida_dias", "dias", &FP::life_ask_wait_days, 0, 365),
     fslot<FP>("si_grado1", "proporcion", &FP::yes_grade1, Fixed::lit(0), Fixed::lit(1)),
     fslot<FP>("si_grado2", "proporcion", &FP::yes_grade2, Fixed::lit(0), Fixed::lit(1)),
     fslot<FP>("si_con_deuda_vencida", "proporcion", &FP::yes_overdue, Fixed::lit(0), Fixed::lit(1)),
@@ -171,6 +175,30 @@ constexpr Slot<FP> kFoodParameters[] = {
     islot<FP>("perdon_anios", "anios", &FP::forgive_years, 0, 20),
     islot<FP>("lazo_ayuda_anios", "anios", &FP::bond_years, 0, 20),
     islot<FP>("parentesco_lazo2", "generaciones", &FP::kin_grade2, 2, 8),
+    // E3 (economia.md §17.8): the barter inside the castro.
+    islot<FP>("trueque_dia_semana", "dia", &FP::trade_weekday, 0, 6),
+    islot<FP>("anios_leche_valor", "anios", &FP::milk_value_years, 0, 10),
+    fslot<FP>("factor_simiente", "factor", &FP::seed_factor, Fixed::lit(1), Fixed::lit(5)),
+    fslot<FP>("necesidad_rojo", "factor", &FP::need_red, Fixed::lit(0), Fixed::lit(10)),
+    fslot<FP>("necesidad_ambar", "factor", &FP::need_amber, Fixed::lit(0), Fixed::lit(10)),
+    fslot<FP>("necesidad_verde", "factor", &FP::need_green, Fixed::lit(0), Fixed::lit(10)),
+    fslot<FP>("necesidad_sobra", "factor", &FP::need_spare, Fixed::lit(0), Fixed::lit(10)),
+    fslot<FP>("ganado_sobra", "proporcion", &FP::herd_spare, Fixed::lit(1), Fixed::lit(5)),
+    fslot<FP>("exigencia_base", "factor", &FP::ask_base, Fixed::lit(0.5), Fixed::lit(3)),
+    fslot<FP>("exigencia_hambre", "factor", &FP::ask_hunger, Fixed::lit(1), Fixed::lit(3)),
+    fslot<FP>("exigencia_generosa", "factor", &FP::ask_generous, Fixed::lit(0.5), Fixed::lit(3)),
+    fslot<FP>("exigencia_celosa", "factor", &FP::ask_jealous, Fixed::lit(0.5), Fixed::lit(3)),
+    fslot<FP>("exigencia_grado2", "factor", &FP::ask_grade2, Fixed::lit(-1), Fixed::lit(1)),
+    fslot<FP>("exigencia_pleito", "factor", &FP::ask_dispute, Fixed::lit(-1), Fixed::lit(1)),
+    fslot<FP>("exigencia_vencida", "factor", &FP::ask_overdue, Fixed::lit(-1), Fixed::lit(1)),
+    fslot<FP>("exigencia_ruido", "factor", &FP::ask_noise, Fixed::lit(0), Fixed::lit(0.5)),
+    islot<FP>("trueque_semanas", "semanas", &FP::trade_weeks, 1, 26),
+    islot<FP>("trueque_minimo_dias", "dias", &FP::trade_min_days, 0, 60),
+    islot<FP>("trueque_casas", "casas", &FP::trade_houses, 0, 20),
+    islot<FP>("trueque_por_semana", "tratos", &FP::trades_per_week, 0, 10),
+    fslot<FP>("trueque_suelo_ganado", "proporcion", &FP::trade_herd_floor, Fixed::lit(0), Fixed::lit(1)),
+    fslot<FP>("palabra_paso", "proporcion", &FP::speech_step, Fixed::lit(0), Fixed::lit(0.2)),
+    fslot<FP>("palabra_max", "proporcion", &FP::speech_max, Fixed::lit(0), Fixed::lit(0.5)),
 };
 
 // Twin of CLIMATE_PARAMETERS in tools/validar_datos.py.
@@ -337,6 +365,9 @@ std::string parse_food(const json::Value& document, FoodData& data) {
         return "comida: hambre_baja_dias <= hambre_media_dias <= hambre_larga_dias";
     }
     if (p.own_ration_min > p.own_ration) return "comida: racion_propia_minima > racion_propia";
+    if (!(p.need_spare <= p.need_green && p.need_green <= p.need_amber && p.need_amber <= p.need_red)) {
+        return "comida: necesidad_sobra <= necesidad_verde <= necesidad_ambar <= necesidad_rojo";
+    }
     if (p.day_milk_from > p.day_milk_to || p.day_shortage_from > p.day_shortage_to) {
         return "comida: a window ends before it starts";
     }
@@ -715,6 +746,11 @@ std::int64_t food_classes::mul_div(std::int64_t a, std::int64_t b, std::int64_t 
     const auto uc = static_cast<std::uint64_t>(c);
     // The usual case: amounts of a house fit in 31 bits.
     if (ua < (std::uint64_t{1} << 31) && ub < (std::uint64_t{1} << 32)) return static_cast<std::int64_t>(ua * ub / uc);
+    // Any product that fits in 64 bits: the same quotient without the long division.
+    if (ua <= UINT64_MAX / ub) {
+        const std::uint64_t q = ua * ub / uc;
+        return q > static_cast<std::uint64_t>(INT64_MAX) ? INT64_MAX : static_cast<std::int64_t>(q);
+    }
     // 64 x 64 -> 128 bits, then a long division by c (rare: big or corrupt amounts).
     const std::uint64_t a_lo = ua & 0xFFFFFFFFU, a_hi = ua >> 32, b_lo = ub & 0xFFFFFFFFU, b_hi = ub >> 32;
     const std::uint64_t ll = a_lo * b_lo, lh = a_lo * b_hi, hl = a_hi * b_lo, hh = a_hi * b_hi;
@@ -969,6 +1005,35 @@ FoodSystem::Norm FoodSystem::norm(std::uint32_t kind, SettlementId settlement, s
     return best;
 }
 
+FoodSystem::NormEnd FoodSystem::norm_end(const World& world, std::uint32_t kind, SettlementId settlement, std::int64_t day,
+                                         const std::array<std::int64_t, 3>& approved) const {
+    NormEnd end;
+    if (!executes(kind)) return end;
+    const auto sooner = [&](std::int64_t when, std::uint8_t why) {
+        if (when < end.day) {
+            end.day = when;
+            end.why = why;
+        }
+    };
+    sooner(day + kDaysPerYear, 2);  // norm(): a decision counts a year
+    if (assembly_ != nullptr) {
+        for (const AssemblyDecision& d : assembly_->decisions()) {
+            if (d.kind != kind || d.settlement != settlement || d.day <= day) continue;
+            if (d.outcome == assembly_outcome::kPassed || d.outcome == assembly_outcome::kReduced) sooner(d.day, 1);
+        }
+    }
+    for (const ForcedNorm& f : forced_) {
+        if (f.kind == kind && f.settlement == settlement && f.day > day) sooner(f.day, 1);
+    }
+    if (kind == order_kind::kRationing) {  // as on_day: its days, or until the first winter harvest
+        const std::int32_t vote_doy = date_from_days(world.config().start_year, day).day_of_year;
+        std::int64_t until = approved[2] > 0 ? day + approved[2] : day + days_until(vote_doy, data_.params.day_harvest_winter);
+        if (until == day) until += kDaysPerYear;
+        sooner(until, 3);
+    }
+    return end;
+}
+
 OrderResult FoodSystem::on_order(World& world, const Order& order) {
     if (order_kind::is_economy(order.kind)) return economy_order(world, order);
     if (order.kind == order_kind::kPersonMeal) {
@@ -1142,16 +1207,27 @@ HouseFood FoodSystem::group(const World& world, std::span<const PersonId> member
 
 std::vector<HouseFood> FoodSystem::houses_processed(const World& world, SettlementId settlement) const {
     std::vector<HouseFood> out;
+    houses_processed(world, settlement, out);
+    return out;
+}
+
+void FoodSystem::houses_processed(const World& world, SettlementId settlement, std::vector<HouseFood>& out) const {
     const std::int64_t today = world.days_elapsed();
+    bool found = false;
+    for (const Processed& c : processed_) found = found || (c.settlement == settlement && c.day == today);
+    if (!found) out.clear();
     for (const Processed& c : processed_) {
         if (c.settlement != settlement || c.day != today) continue;
         out.resize(c.groups.size());
         for (std::size_t g = 0; g < c.groups.size(); ++g) {
             HouseFood& house = out[g];
             const std::vector<PersonId>& members = c.groups[g];
+            std::vector<PersonId> kept = std::move(house.members);  // its memory, not its ids
+            house = HouseFood{};
+            kept.assign(members.begin(), members.end());
+            house.members = std::move(kept);
             house.house = members.front();
             house.settlement = settlement;
-            house.members = members;
             house.need_day = c.need[g];
             house.units_x100 = c.units_x100[g];
             for (std::size_t i = 0; i < members.size(); ++i) {
@@ -1172,7 +1248,6 @@ std::vector<HouseFood> FoodSystem::houses_processed(const World& world, Settleme
             }
         }
     }
-    return out;
 }
 
 std::vector<HouseFood> FoodSystem::houses(const World& world, SettlementId settlement) const {
@@ -1871,6 +1946,15 @@ void FoodSystem::on_day(World& world) {
 
 Fixed FoodSystem::sowing_area(const World& world, SettlementId sid, std::span<const PersonId> members, std::size_t crop,
                               const Norm& n101, const Norm& n106, const Norm& n107) const {
+    if (crop >= kCrops) return Fixed::zero();
+    return sowing_areas(world, sid, members, static_cast<std::uint8_t>(1U << crop), n101, n106, n107)[crop];
+}
+
+std::array<Fixed, kCrops> FoodSystem::sowing_areas(const World& world, SettlementId sid, std::span<const PersonId> members,
+                                                   std::uint8_t crops, const Norm& n101, const Norm& n106,
+                                                   const Norm& n107) const {
+    std::array<Fixed, kCrops> out{};
+    const auto wants = [&](std::size_t crop) { return ((static_cast<unsigned>(crops) >> crop) & 1U) != 0; };
     const FoodParams& p = data_.params;
     const Fixed persons = Fixed::from_int(static_cast<std::int32_t>(members.size()));
     const auto pct = [](const Norm& n, std::size_t i, std::int64_t fallback) {
@@ -1890,37 +1974,41 @@ Fixed FoodSystem::sowing_area(const World& world, SettlementId sid, std::span<co
         const Fixed open = mountain_->field_open_share(sid, members);
         return open < Fixed::one() ? hectares * open : hectares;
     };
-    switch (crop) {
-        case kBean:
-            return field_open(field_cost(0, persons * p.spring_area_per_person * pct(n101, 1, 24) * pct(n101, 2, 100)));
-        case kMillet:
-        case kFoxtail: {
-            const Fixed ha = field_open(field_cost(1, persons * p.spring_area_per_person * pct(n101, 0, 76) * pct(n101, 2, 100)));
-            return crop == kMillet ? ha * p.millet_share : ha * (Fixed::one() - p.millet_share);
-        }
-        case kSpelt:
-        case kBarley: {
-            // The seed kept to widen the fields (proposal 106, p1) is sown on top
-            // of the area of proposal 107 (P119).
-            // P983: a house that took a closed field this October sows the
-            // winter cereal as a house without one (on its old ground).
-            const Fixed full = persons * p.winter_area_per_person * pct(n107, 0, 100) * (Fixed::one() + pct(n106, 1, 0));
-            const bool grace = mountain_ != nullptr && mountain_->winter_grace(world, sid, members);
-            const Fixed ha = grace ? full : field_open(full);
-            const Fixed spelt = pct(n107, 1, 60);
-            return crop == kSpelt ? ha * spelt : ha * (Fixed::one() - spelt);
-        }
-        default:
-            return Fixed::zero();
+    if (wants(kBean)) {
+        out[kBean] = field_open(field_cost(0, persons * p.spring_area_per_person * pct(n101, 1, 24) * pct(n101, 2, 100)));
     }
+    if (wants(kMillet) || wants(kFoxtail)) {
+        const Fixed ha = field_open(field_cost(1, persons * p.spring_area_per_person * pct(n101, 0, 76) * pct(n101, 2, 100)));
+        if (wants(kMillet)) out[kMillet] = ha * p.millet_share;
+        if (wants(kFoxtail)) out[kFoxtail] = ha * (Fixed::one() - p.millet_share);
+    }
+    if (wants(kSpelt) || wants(kBarley)) {
+        // The seed kept to widen the fields (proposal 106, p1) is sown on top
+        // of the area of proposal 107 (P119).
+        // P983: a house that took a closed field this October sows the
+        // winter cereal as a house without one (on its old ground).
+        const Fixed full = persons * p.winter_area_per_person * pct(n107, 0, 100) * (Fixed::one() + pct(n106, 1, 0));
+        const bool grace = mountain_ != nullptr && mountain_->winter_grace(world, sid, members);
+        const Fixed ha = grace ? full : field_open(full);
+        const Fixed spelt = pct(n107, 1, 60);
+        if (wants(kSpelt)) out[kSpelt] = ha * spelt;
+        if (wants(kBarley)) out[kBarley] = ha * (Fixed::one() - spelt);
+    }
+    return out;
 }
 
 Fixed FoodSystem::planned_area(const World& world, SettlementId settlement, std::span<const PersonId> members,
                                std::size_t crop) const {
-    if (!enabled_for(settlement) || members.empty() || crop >= kCrops) return Fixed::zero();
+    if (crop >= kCrops) return Fixed::zero();
+    return planned_areas(world, settlement, members, static_cast<std::uint8_t>(1U << crop))[crop];
+}
+
+std::array<Fixed, kCrops> FoodSystem::planned_areas(const World& world, SettlementId settlement,
+                                                    std::span<const PersonId> members, std::uint8_t crops) const {
+    if (!enabled_for(settlement) || members.empty() || crops == 0) return {};
     const std::int64_t today = world.days_elapsed();
-    return sowing_area(world, settlement, members, crop, norm(order_kind::kSpringSowing, settlement, today),
-                       norm(order_kind::kHarvestStore, settlement, today), norm(order_kind::kWinterSowing, settlement, today));
+    return sowing_areas(world, settlement, members, crops, norm(order_kind::kSpringSowing, settlement, today),
+                        norm(order_kind::kHarvestStore, settlement, today), norm(order_kind::kWinterSowing, settlement, today));
 }
 
 std::int64_t FoodSystem::next_harvest_day(const World& world, std::int64_t day) const {
@@ -2184,15 +2272,31 @@ Fixed FoodSystem::keep_hectares(Fixed persons, std::size_t crop) const {
     }
 }
 
+std::int64_t FoodSystem::milk_floor(std::int64_t milk_day, std::int32_t doy, std::int64_t days) const noexcept {
+    const FoodParams& p = data_.params;
+    // Days of milk in (doy, doy + days]: the window [from, to] met on the
+    // days ahead, at most once a year (days <= 365).
+    std::int64_t milk_days = 0;
+    for (const std::int64_t shift : {std::int64_t{0}, std::int64_t{kDaysPerYear}}) {
+        const std::int64_t from = std::max<std::int64_t>(p.day_milk_from + shift, doy + 1);
+        const std::int64_t to = std::min<std::int64_t>(p.day_milk_to + shift, doy + days);
+        if (to >= from) milk_days += to - from + 1;
+    }
+    return mul(milk_day * milk_days, p.forecast_herd_low);
+}
+
 FoodSystem::SownFloor FoodSystem::sown_floor(const World& world, SettlementId settlement, std::span<const PersonId> members,
                                              const std::array<std::int64_t, kCrops>& area_m2,
-                                             const std::array<Fixed, kSpecies>* heads, const HerdView* herd) const {
+                                             const std::array<Fixed, kSpecies>* heads, const HerdView* herd,
+                                             std::int64_t horizon, std::array<std::int64_t, kCrops>* crop_low) const {
     SownFloor out;
     if (!enabled_for(settlement) || members.empty()) return out;
     const FoodParams& p = data_.params;
     const std::int32_t doy = world.date().day_of_year;
     std::int64_t to_winter = days_until(doy, p.day_harvest_winter);
     if (to_winter == 0) to_winter = kDaysPerYear;
+    // Despensa v2 (P1362): only what comes within the horizon (the raya C).
+    if (horizon > 0 && horizon < to_winter) to_winter = horizon;
     // P1064: the low end of the forecast of the crops reaped before the big
     // harvest (beans and millets; never the winter cereal): one definition
     // with what the player sees.
@@ -2201,7 +2305,13 @@ FoodSystem::SownFloor FoodSystem::sown_floor(const World& world, SettlementId se
         const std::int32_t day = crop == kBean ? p.day_harvest_beans : p.day_harvest_millets;
         const std::int64_t ahead = days_until(doy, day);
         if (ahead == 0 || ahead >= to_winter) continue;
-        out.kcal += harvest_forecast(world, settlement, members, area_m2[crop], crop).kcal_lo;
+        if (crop_low == nullptr) {
+            out.kcal += harvest_forecast(world, settlement, members, area_m2[crop], crop).kcal_lo;
+        } else {
+            std::int64_t& low = (*crop_low)[crop];
+            if (low < 0) low = harvest_forecast(world, settlement, members, area_m2[crop], crop).kcal_lo;
+            out.kcal += low;
+        }
         out.crops = static_cast<std::uint8_t>(out.crops | (1U << crop));
     }
     // P1065: the milk and the meat to come before the big harvest, by the low count.
@@ -2211,18 +2321,10 @@ FoodSystem::SownFloor FoodSystem::sown_floor(const World& world, SettlementId se
             const SpeciesFood& s = data_.species[k];
             litres_kcal += (*heads)[k] * s.births_per_head * s.milk_litres_per_birth * s.kcal_per_litre;
         }
-        // Days of milk in (doy, doy + to_winter]: the window [from, to] met
-        // on the days ahead, at most once a year (to_winter <= 365).
-        std::int64_t milk_days = 0;
-        for (const std::int64_t shift : {std::int64_t{0}, std::int64_t{kDaysPerYear}}) {
-            const std::int64_t from = std::max<std::int64_t>(p.day_milk_from + shift, doy + 1);
-            const std::int64_t to = std::min<std::int64_t>(p.day_milk_to + shift, doy + to_winter);
-            if (to >= from) milk_days += to - from + 1;
-        }
         const std::int64_t window = p.day_milk_to - p.day_milk_from + 1;
         // As the process: kcal a day, floored, then the days.
-        const std::int64_t milk_day = window > 0 ? Fixed::from_raw(litres_kcal.raw() / window).floor_int() : 0;
-        out.milk = mul(milk_day * milk_days, p.forecast_herd_low);
+        out.milk_day = window > 0 ? Fixed::from_raw(litres_kcal.raw() / window).floor_int() : 0;
+        out.milk = milk_floor(out.milk_day, doy, to_winter);
         const auto meat_of = [&](std::size_t k) {
             const SpeciesFood& s = data_.species[k];
             const Fixed rate = herd != nullptr && herd->on ? herd->rate[k] : s.slaughter_share;
@@ -2277,6 +2379,10 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
     // between shares, so the ledger does not change.
     // E2c-2 (§16.4): the weekly help between kin, before P118 (the last resort).
     if (lending_ && p.ask_houses > 0 && today % 7 == 0) lend_week(world, castro, groups, ids);
+    // E3 (§17.5): the weekly barter, after the help between kin, before P118.
+    if (trade_ && p.trade_houses > 0 && p.trades_per_week > 0 && today % 7 == p.trade_weekday) {
+        trade_week(world, castro, groups, ids);
+    }
     if (p.help_days > 0) {
         std::vector<std::int64_t> stock(groups.size()), need_of_house(groups.size());
         for (std::size_t g = 0; g < groups.size(); ++g) {
@@ -2409,6 +2515,7 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
     std::array<std::int64_t, kSpecies> castro_left{};  // heads after today's slaughter (P744)
     std::uint8_t castro_kept = 0;
     std::uint8_t castro_surplus = 0;
+    std::array<std::int64_t, kSpecies> castro_killed{};  // P1302: heads slaughtered today (Q32.32)
     std::vector<Fixed> eats;
     for (std::size_t g = 0; g < groups.size(); ++g) {
         const std::vector<PersonId>& members = groups[g];
@@ -2604,6 +2711,7 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
             const Fixed rate = with_norm109(base, norm109);
             const Fixed killed = heads(k) * rate;
             t.heads[k] -= killed.raw();
+            castro_killed[k] += killed.raw();
             const std::int64_t meat = (killed * s.meat_kg_per_head * s.kcal_per_kg_meat).floor_int();
             t.food += meat;
             t.classes[kClassMeat] += meat;
@@ -2893,6 +3001,16 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
         }
         for (std::size_t k = 0; k < kSpecies; ++k) put([k](Share& s) -> std::int64_t& { return s.heads[k]; });
     }
+    // P1302 (calidad 0082 e): the heads slaughtered today, told every slaughter day.
+    if (slaughter_day) {
+        std::array<std::int64_t, kSpecies> killed{};
+        std::int64_t any = 0;
+        for (std::size_t k = 0; k < kSpecies; ++k) {
+            killed[k] = whole_heads(castro_killed[k]);
+            any += killed[k];
+        }
+        if (any > 0) world.record_event(event_kind::kHerdSlaughter, kNobody, sid, herd_value::pack(killed, 0));
+    }
     // P704: one line for the castro per species (the houses that went short
     // have their own, above).
     // P741, P744: with the norm 109, whether the rate went above s, and the
@@ -3004,6 +3122,7 @@ std::uint64_t FoodSystem::state_hash() const noexcept {
         h = hash_mix(h, f.kind);
         for (const std::int64_t v : f.params) h = hash_mix(h, static_cast<std::uint64_t>(v));
     }
+    if (trade_) h = hash_mix(h, 0x45335452U);  // E3 on (the hashes without it keep)
     return h;
 }
 
@@ -3052,7 +3171,8 @@ void FoodSystem::save(Writer& out) const {
     // the house (P692-P694); section 3 = section 2 and the classes of each
     // share (E2a, §16.2).
     const bool lending_state = !debts_.empty() || !repaid_.empty() || next_debt_ > 1 || !told_.empty() || !waits_.empty();
-    out.u8(lending_state ? 4 : 3);
+    // Section 5 (E3): section 4 always written, then the barter's flags.
+    out.u8(trade_ ? 5 : lending_state ? 4 : 3);
     for (const CastroFood& c : settlements_) {
         out.i64(c.ledger.wild);
         for (const std::int64_t v : c.level) out.i64(v);
@@ -3069,7 +3189,7 @@ void FoodSystem::save(Writer& out) const {
         for (const std::int64_t v : s.classes) out.i64(v);
     }
     // Section 4 (E2c-2): the debts and the loans paid back, only if any.
-    if (lending_state) {
+    if (lending_state || trade_) {
         const auto list = [&](const std::vector<PersonId>& ids) {
             out.u32(static_cast<std::uint32_t>(ids.size()));
             for (const PersonId id : ids) out.u32(id);
@@ -3109,6 +3229,7 @@ void FoodSystem::save(Writer& out) const {
         out.u32(static_cast<std::uint32_t>(ordered_.size()));
         for (const std::uint32_t id : ordered_) out.u32(id);
     }
+    if (trade_) out.u8(1);  // section 5: bit 0, the barter on
 }
 
 bool FoodSystem::load(Reader& in) {
@@ -3117,11 +3238,18 @@ bool FoodSystem::load(Reader& in) {
     // The meals of a led person belong to one day of this world (601).
     meals_.clear();
     meals_day_ = -1;
+    // So do the answers of 905 and the request of the day (Una vida).
+    lend_answers_.clear();
+    lend_answers_day_ = -1;
+    life_ask_ = LifeAsk{};
+    life_ask_day_ = -1;
     constexpr std::uint32_t kMaxCount = 10'000'000;
     // Bounds that keep every sum of the system far from overflowing.
     constexpr std::int64_t kMaxLedger = std::int64_t{1} << 58;
     constexpr std::int64_t kMaxAmount = 1'000'000'000'000'000;  // kcal, g or m2
-    constexpr std::int64_t kMaxHeads = std::int64_t{1} << 52;    // Fixed raw: a million heads
+    // Fixed raw: 4096 heads a share (2^47 overflowed the classes of the milk;
+    // found by the robustness of E3).
+    constexpr std::int64_t kMaxHeads = std::int64_t{1} << 44;
     const std::uint32_t count = in.u32();
     if (!in.ok() || count > 100000) return false;
     std::vector<CastroFood> castros(count);
@@ -3153,6 +3281,7 @@ bool FoodSystem::load(Reader& in) {
     std::vector<AskWait> waits;
     std::vector<std::uint32_t> ordered;
     std::uint32_t next_debt = 1;
+    bool trade = false;
     if (count > 0) {
         has_weather = in.boolean();
         weather.year = in.i32();
@@ -3211,7 +3340,7 @@ bool FoodSystem::load(Reader& in) {
         }
         if (!in.at_end()) {
             const std::uint8_t section = in.u8();
-            if (section < 1 || section > 4) return false;
+            if (section < 1 || section > 5) return false;
             for (CastroFood& c : castros) {
                 c.ledger.wild = in.i64();
                 if (c.ledger.wild < 0 || c.ledger.wild > kMaxLedger) return false;
@@ -3324,6 +3453,11 @@ bool FoodSystem::load(Reader& in) {
                     }
                 }
             }
+            if (section >= 5) {
+                const std::uint8_t flags = in.u8();
+                if (!in.ok() || flags != 1) return false;
+                trade = true;
+            }
             if (!in.at_end()) return false;
         }
     }
@@ -3344,6 +3478,12 @@ bool FoodSystem::load(Reader& in) {
     waits_ = std::move(waits);
     ordered_ = std::move(ordered);
     next_debt_ = next_debt;
+    trade_ = trade;
+    trades_.clear();
+    trades_day_ = -1;
+    trade_pending_.clear();
+    trade_just_.clear();
+    trade_just_day_ = -1;
     ate_.clear();
     forced_ = std::move(forced);
     weather_ = weather;

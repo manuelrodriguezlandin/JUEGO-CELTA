@@ -459,7 +459,9 @@ void DemographySystem::on_day(World& world) {
             if (person.home == conflicts_->settlement()) {
                 const std::int64_t age = (today - person.birth_day) / kYear;
                 const ConflictParams& cp = conflicts_->data().params;
-                const Fixed rate = person.sex == Sex::Male && age >= 16 && age <= 45 ? cp.violence_men : cp.violence_rest;
+                const Role& party = conflicts_->war()->roles[war_code::kRoleParty];  // los que salen (guerra.json)
+                const bool man = person.sex == Sex::Male && age >= party.age_min && (party.age_max == 0 || age <= party.age_max);
+                const Fixed rate = man ? cp.violence_men : cp.violence_rest;
                 const Fixed q = params_.annual_q(age);
                 if (rate > Fixed::zero() && q > Fixed::zero()) {
                     Rng rng = world.stream(stream_key(kTagViolence, id, static_cast<std::uint64_t>(today)));

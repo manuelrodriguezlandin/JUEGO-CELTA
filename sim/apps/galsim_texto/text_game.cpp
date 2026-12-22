@@ -162,6 +162,8 @@ constexpr KindInfo kCatalog[] = {
      "sujeto: la persona; p0 encargo, p1 lugar, p2 días (como «encargo»)"},
     {order_kind::kImpose, "imponer", "Imponer una votación perdida (con «Mandas»)", "hasta la próxima asamblea",
      "sujeto: el número de la orden de la propuesta perdida"},
+    {order_kind::kChooseGoal, "meta", "Elegir la meta del año", "de la asamblea de primavera a la siguiente",
+     "sujeto: el castro; p0 meta (0 techo, 1 siega, 2 leña, 3 paz, 4 año malo, 5 ganado, 6 saber; 255 ninguna)"},
     {order_kind::kDilemmaMarriage, "dilema-boda", "Reserva · Una boda con Alto do Castro", "cuando se abra",
      "sujeto: la casa; p0 número del dilema, p1 opción (1-3), p2 jornadas de ayuda"},
 };
@@ -278,17 +280,17 @@ const char* carried_out_by(std::uint32_t kind) {
     }
 }
 
-// Weeks of food in a range, never more precise than it is (§3.7: "semanas en
-// horquilla, no kilos").
-std::string weeks_band(std::int64_t weeks_x10) {
-    if (weeks_x10 < 10) return "menos de una semana";
-    if (weeks_x10 < 20) return "una o dos semanas";
-    if (weeks_x10 < 40) return "unas 2–4 semanas";
-    if (weeks_x10 < 60) return "unas 4–6 semanas";
-    if (weeks_x10 < 80) return "unas 6–8 semanas";
-    if (weeks_x10 < 120) return "unas 8–12 semanas";
-    if (weeks_x10 < 160) return "unas 12–16 semanas";
-    if (weeks_x10 < 240) return "unas 16–24 semanas";
+// Days of food in a range, never more precise than it is (§3.7: "en
+// horquilla, no kilos"; calidad 0082, P1292: in days, as the report).
+std::string days_band(std::int64_t days) {
+    if (days < 7) return "menos de 7 días";
+    if (days < 14) return "unos 7–14 días";
+    if (days < 30) return "unos 14–30 días";
+    if (days < 40) return "unos 30–40 días";
+    if (days < 60) return "unos 40–60 días";
+    if (days < 80) return "unos 60–80 días";
+    if (days < 110) return "unos 80–110 días";
+    if (days < 170) return "unos 110–170 días";
     return "más de medio año";
 }
 
@@ -345,6 +347,10 @@ std::string order_kind_name(std::uint32_t kind) {
     if (kind == order_kind::kAskLend) return "Pedir a una casa que preste a otra";  // E2d
     if (kind == order_kind::kAskForgive) return "Pedir a una casa que perdone a otra";
     if (kind == order_kind::kOpenReserve) return "Abrir la reserva a una casa";
+    if (kind == order_kind::kLifeAskLoan) return "Tu casa pide a una casa pariente";  // E2d, Una vida
+    if (kind == order_kind::kLifeRepay) return "Tu casa devuelve ya lo que debe";
+    if (kind == order_kind::kLifeLendAnswer) return "Tu respuesta a una casa pariente que pide";
+    if (kind == order_kind::kLifeForgive) return "Tu casa perdona lo que le deben";
     return "tipo " + std::to_string(kind);
 }
 
@@ -419,6 +425,7 @@ std::vector<std::byte> TextGame::save() const {
     out.u32(led_);
     out.u8(static_cast<std::uint8_t>(slot_));
     out.u8(visit_leaving_ ? 1 : 0);  // version 3 (P1166)
+    out.i64(old_castro_day_);        // version 4 (P1316)
     out.u32(static_cast<std::uint32_t>(decisions_.size()));
     for (const OrderRequest& r : decisions_) {
         out.i64(r.day);
@@ -429,6 +436,11 @@ std::vector<std::byte> TextGame::save() const {
     const std::vector<std::byte> core = world_.save();
     out.u64(core.size());
     out.raw(core);
+    // Version 5 (despensa v2, D2; P1184, P1212): the larder's derived memory,
+    // out of the world's save and hash (empty without larder).
+    const std::vector<std::byte> larder = larder_ != nullptr ? larder_->save_memory() : std::vector<std::byte>{};
+    out.u64(larder.size());
+    out.raw(larder);
     out.u64(checksum(out.bytes()));
     return out.take();
 }
@@ -476,11 +488,13 @@ std::unique_ptr<TextGame> TextGame::load(const GameOptions& options, std::span<c
     PersonId led = kNobody;
     std::uint8_t slot = 0;
     std::uint8_t leaving = 0;
+    std::int64_t old_castro_day = -1;
     std::vector<OrderRequest> decisions;
     if (version >= 2) {
         led = in.u32();
         slot = in.u8();
         if (version >= 3) leaving = in.u8();
+        if (version >= 4) old_castro_day = in.i64();
         const std::uint32_t count = in.u32();
         if (!in.ok() || count > 64) {
             error = kDamaged;
@@ -498,6 +512,12 @@ std::unique_ptr<TextGame> TextGame::load(const GameOptions& options, std::span<c
     const std::uint64_t core_size = in.u64();
     const std::span<const std::byte> core =
         in.ok() && core_size <= in.remaining() ? in.raw(static_cast<std::size_t>(core_size)) : std::span<const std::byte>{};
+    std::span<const std::byte> larder_memory;
+    if (version >= 5) {
+        const std::uint64_t larder_size = in.u64();
+        larder_memory = in.ok() && larder_size <= in.remaining() ? in.raw(static_cast<std::size_t>(larder_size))
+                                                                 : std::span<const std::byte>{};
+    }
     if (!in.ok() || !in.at_end() || core.empty() || loaded.founding.group_size == 0 ||
         loaded.founding.mother_size <= loaded.founding.group_size || loaded.founding.mother_size > 100000 ||
         loaded.founding.history_years < 1 || loaded.founding.history_years > 200 || mother == castro) {
@@ -569,10 +589,19 @@ std::unique_ptr<TextGame> TextGame::load(const GameOptions& options, std::span<c
     // A save is made after the report of its day: the loaded game shows that
     // day's news again (Q9, P1101: the line of a theft saved at its stop).
     game->reported_until_ = game->world_.days_elapsed() - 1;
-    game->larder_quiet_until_ = game->world_.days_elapsed();  // its memory starts at the load: no warning of that day again
-    // The larder has no state (ADR 0076): on again, with today's view (its memory starts here).
+    // The larder has no state of the game (ADR 0076): its memory comes from the
+    // envelope (version 5, P1184: the same view, arrow, warnings and history as
+    // without cutting); from an older save it starts here, with today's view,
+    // and no warning of that day again.
     if (game->larder_ != nullptr && game->food_ != nullptr && game->food_->enabled_for(castro)) {
-        game->larder_->enable(castro);
+        if (!larder_memory.empty() && !game->larder_->load_memory(game->world_, larder_memory)) {
+            error = kDamaged;
+            return nullptr;
+        }
+        if (!game->larder_->enabled_for(castro)) {
+            game->larder_quiet_until_ = game->world_.days_elapsed();
+            game->larder_->enable(castro);
+        }
         game->larder_->observe(game->world_);
     }
     game->note_parties();  // the party of a theft saved at its stop (derived, not in the save)
@@ -589,6 +618,12 @@ std::unique_ptr<TextGame> TextGame::load(const GameOptions& options, std::span<c
         scripted.sent = o.submitted_day - start_day;
         game->recorded_.push_back(scripted);
     }
+    // P1316 (version 4): the day «el castro viejo» was first named in a chat (-1: not yet).
+    if (old_castro_day < -1 || old_castro_day > game->world_.days_elapsed() + 1) {
+        error = kDamaged;
+        return nullptr;
+    }
+    game->old_castro_day_ = old_castro_day;
     // The person mode (version 2): who is led, the slot and the decisions of the day.
     if (led != kNobody) {
         const std::span<const Person> all = game->world_.people().all();
@@ -600,8 +635,10 @@ std::unique_ptr<TextGame> TextGame::load(const GameOptions& options, std::span<c
             // for the day of the party: tomorrow (said at dawn) or the day
             // after (said the night of the theft); the target is the house robbed.
             const bool chase = r.kind == order_kind::kChase || r.kind == order_kind::kEncounter;
+            // E2d (§16.6): her 903-906 go with her decisions too.
+            const bool economy = r.kind >= order_kind::kLifeAskLoan && r.kind <= order_kind::kLifeForgive;
             fits = fits && (chase ? (r.day == today + 1 || r.day == today + 2) && r.target >= 1 && r.target <= all.size()
-                                  : r.day == today + 1 && order_kind::is_person(r.kind) && r.target == led);
+                                  : r.day == today + 1 && (order_kind::is_person(r.kind) || economy) && r.target == led);
         }
         if (!fits) {
             error = kDamaged;
@@ -887,6 +924,8 @@ void TextGame::report(std::ostream& final_out) {
     if (const std::string bar = wood_bar(); !bar.empty()) out << bar << "\n";
     if (const std::string bar = acorn_bar(); !bar.empty()) out << bar << "\n";
     if (const std::string bar = prestige_bar(); !bar.empty()) out << bar << "\n";
+    if (const std::string bar = concord_bar(); !bar.empty()) out << bar << "\n";  // P1350
+    if (const std::string bar = goal_bar(); !bar.empty()) out << bar << "\n";     // P1349
     const std::string weather = weather_line();
     if (!weather.empty()) out << weather << "\n";
     if (const std::string eve = mountain_eve_line(); !eve.empty()) out << eve << "\n";
@@ -925,6 +964,13 @@ void TextGame::report(std::ostream& final_out) {
         keep_line.resize(lines.size(), 0);
         if (!lines.empty()) keep_line.back() = 1;
     };
+    // P1297, P1298: the block of each line, the kind that joins 3 or more in blocks 3 and 4, and who
+    // it is about (a person or a house, for the camera; c_game.h, galsim_line).
+    std::vector<NewsInfo> info;
+    const auto tag_from = [&](std::size_t from, const NewsInfo& li) {
+        info.resize(lines.size());
+        for (std::size_t i = from; i < lines.size(); ++i) info[i] = li;
+    };
     std::vector<const Event*> firewood;  // gathered after the loop (P510)
     // P986: the paths that change to the same state the same day, one line: (day, state) -> sites.
     std::map<std::pair<std::int64_t, std::uint8_t>, std::vector<std::uint8_t>> mountain_paths;
@@ -958,6 +1004,7 @@ void TextGame::report(std::ostream& final_out) {
     for (const Event& e : world_.events().between(reported_until_ + 1, today)) {
         if (!deferred.empty() && (e.kind != event_kind::kWound || e.day != deferred_day)) flush_deferred();
         tag_lines(e.day);
+        const std::size_t lines_before = lines.size();
         const std::string when = format_date_es(date_from_days(world_.config().start_year, e.day)) + ": ";
         switch (e.kind) {
             case event_kind::kBirth: {
@@ -1031,7 +1078,7 @@ void TextGame::report(std::ostream& final_out) {
             case event_kind::kFoodShortage:
                 if (static_cast<SettlementId>(e.object) != castro_) break;
                 lines.push_back(when + "en la casa de " + plain_name(e.subject) +
-                                " ven que la comida no llega a la siega (les quedan " + weeks_band(e.value) +
+                                " ven que la comida no llega a la siega (les queda para " + days_band(e.value * 7 / 10) +
                                 "): racionan y tiran de la bellota.");
                 break;
             case event_kind::kSeedEaten:
@@ -1071,10 +1118,14 @@ void TextGame::report(std::ostream& final_out) {
                 if (e.object == food_code::kFirstPasturesFeast) {
                     const std::string line =
                         when + "se saca el ganado a los pastos bajos; por la noche, comida juntos en el castro.";
-                    if (std::find(lines.begin(), lines.end(), line) == lines.end()) lines.push_back(line);
+                    if (std::find(lines.begin(), lines.end(), line) == lines.end()) {
+                        lines.push_back(line);
+                        tag_from(lines.size() - 1, NewsInfo{3});
+                    }
                     if (e.value == 0) {
                         lines.push_back(when + "la casa de " + plain_name(e.subject) +
                                         " la celebra con lo de cada día: no está para gastar.");
+                        tag_from(lines.size() - 1, house_news(static_cast<PersonId>(e.subject), 3, news_group::kPlainFeast));
                     }
                     break;
                 }
@@ -1150,6 +1201,12 @@ void TextGame::report(std::ostream& final_out) {
                                 (e.object != 0 ? "en la casa de " + plain_name(e.object) + " dicen" : std::string("dicen")) +
                                 " «" + decline_phrase(e.value) + "».");
                 break;
+            case event_kind::kGoal:
+                if (const std::string line = goal_event_line(e); !line.empty()) lines.push_back(when + line);
+                break;
+            case event_kind::kConcord:
+                if (const std::string line = concord_event_line(e); !line.empty()) lines.push_back(when + line);
+                break;
             case event_kind::kPrestigeSeason:
             case event_kind::kRankChange:
             case event_kind::kRivalVoice:
@@ -1184,6 +1241,7 @@ void TextGame::report(std::ostream& final_out) {
             case event_kind::kZoneChanged:
             case event_kind::kErrandAnswer:
             case event_kind::kErrandBack:
+            case event_kind::kStockpile:
                 if (const std::string line = zone_event_line(e); !line.empty()) lines.push_back(when + line);
                 break;
             case event_kind::kConflictOpened:
@@ -1210,7 +1268,12 @@ void TextGame::report(std::ostream& final_out) {
                 if (const std::string line = war_event_line(e); !line.empty() &&
                                                                 std::find(lines.begin(), lines.end(), when + line) == lines.end()) {
                     lines.push_back(when + line);
-                    keep_last();
+                    // P1297: a theft between others (subject 0, heard) is news of what changes, not of the castro.
+                    if (e.kind == event_kind::kCattleTheft && e.subject == 0) {
+                        tag_from(lines.size() - 1, NewsInfo{3, news_group::kTheftAway});
+                    } else {
+                        keep_last();
+                    }
                 }
                 break;
             case event_kind::kFirewood:
@@ -1310,6 +1373,9 @@ void TextGame::report(std::ostream& final_out) {
             case event_kind::kHerdSurplus:
                 if (static_cast<SettlementId>(e.object) == castro_) herd_days[e.day].second = e.value;
                 break;
+            case event_kind::kHerdSlaughter:  // P1302: every slaughter day, one line
+                if (static_cast<SettlementId>(e.object) == castro_) lines.push_back(when + herd_slaughter_line(e));
+                break;
             case event_kind::kAcornYear:
                 if (static_cast<SettlementId>(e.subject) == castro_) lines.push_back(when + acorn_year_line(e));
                 break;
@@ -1364,6 +1430,7 @@ void TextGame::report(std::ostream& final_out) {
             default:
                 break;
         }
+        tag_from(std::max(lines_before, info.size()), news_info(e));  // what the case did not tag itself
     }
     flush_deferred();
     for (const auto& [key, indices] : mountain_scrub) {
@@ -1371,25 +1438,36 @@ void TextGame::report(std::ostream& final_out) {
         if (line.empty()) continue;
         tag_lines(key.first);
         lines.push_back(format_date_es(date_from_days(world_.config().start_year, key.first)) + ": " + line);
+        tag_from(lines.size() - 1, NewsInfo{4});
     }
     for (const auto& [key, sites] : mountain_paths) {
         const std::string line = mountain_paths_line(key.second, sites);
         if (line.empty()) continue;
         tag_lines(key.first);
         lines.push_back(format_date_es(date_from_days(world_.config().start_year, key.first)) + ": " + line);
+        tag_from(lines.size() - 1, NewsInfo{4});
     }
     for (const auto& [day, line] : firewood_lines(firewood)) {
         tag_lines(day);
         lines.push_back(format_date_es(date_from_days(world_.config().start_year, day)) + ": " + line);
+        tag_from(lines.size() - 1, NewsInfo{4});
     }
     // P1278: the small loans between the same two houses, one line at the end of the month.
     for (const auto& [day, line] : debt_month_lines(reported_until_ + 1, today)) {
         tag_lines(day);
         lines.push_back(format_date_es(date_from_days(world_.config().start_year, day)) + ": " + line);
+        tag_from(lines.size() - 1, NewsInfo{3});
     }
-    for (const auto& [day, line] : larder_lines(std::max(reported_until_, larder_quiet_until_) + 1, today)) {
-        tag_lines(day);
-        lines.push_back(format_date_es(date_from_days(world_.config().start_year, day)) + ": " + line);
+    // E3b (§17.6): the trades and the hungry house nobody helped; never cuts the time.
+    for (const TradeNews& n : trade_report_lines(reported_until_ + 1, today)) {
+        tag_lines(n.day);
+        lines.push_back(format_date_es(date_from_days(world_.config().start_year, n.day)) + ": " + n.text);
+        tag_from(lines.size() - 1, n.house != kNobody ? house_news(n.house, n.block, news_group::kNone) : NewsInfo{n.block});
+    }
+    for (const LarderNews& n : larder_news(std::max(reported_until_, larder_quiet_until_) + 1, today)) {
+        tag_lines(n.day);
+        lines.push_back(format_date_es(date_from_days(world_.config().start_year, n.day)) + ": " + n.text);
+        tag_from(lines.size() - 1, house_news(n.house, 2, news_group::kNone));  // P1297: a house that goes to red
     }
     // P694, P704: the houses that went short while the castro rebuilds: «La
     // casa de Cloutius pasa hambre y sacrifica como siempre».
@@ -1405,6 +1483,7 @@ void TextGame::report(std::ostream& final_out) {
         if (herd_value::short_of(key.second) != 0) {
             lines.push_back(when + subject + (many ? " pasan hambre y sacrifican" : " pasa hambre y sacrifica") +
                             " como siempre.");
+            tag_from(lines.size() - 1, house_news(houses.front(), 2, 0));
         }
     }
     for (const auto& [day, values] : herd_days) {
@@ -1412,6 +1491,7 @@ void TextGame::report(std::ostream& final_out) {
         if (line.empty()) continue;
         tag_lines(day);
         lines.push_back(format_date_es(date_from_days(world_.config().start_year, day)) + ": " + line);
+        tag_from(lines.size() - 1, NewsInfo{3});  // P1302: the slaughter, in what changes
     }
     for (const auto& [key, group] : colds) {
         tag_lines(key.first);
@@ -1440,6 +1520,9 @@ void TextGame::report(std::ostream& final_out) {
             }
             if (fever(e)) line += "; tiene calentura y hoy no sale";
             lines.push_back(when + line + ".");
+            NewsInfo li{4, news_group::kCold, static_cast<PersonId>(e->subject)};
+            li.fevers = fever(e) ? 1U : 0U;
+            tag_from(lines.size() - 1, li);
         } else {
             std::string names;
             for (std::size_t i = 0; i < group.size(); ++i) {
@@ -1448,6 +1531,12 @@ void TextGame::report(std::ostream& final_out) {
                          (fever(e) ? ", con calentura" : "") + ")";
             }
             lines.push_back(when + "en la casa de " + plain_name(key.second) + " cogen un catarro " + names + ".");
+            NewsInfo li{4, news_group::kCold, static_cast<PersonId>(group.front()->subject)};
+            for (const Event* e : group) {
+                li.people.push_back(static_cast<PersonId>(e->subject));
+                li.fevers += fever(e) ? 1U : 0U;
+            }
+            tag_from(lines.size() - 1, li);
         }
     }
     // The trust a stance without a motive costs (§16.5, AT2): when it goes up.
@@ -1461,6 +1550,7 @@ void TextGame::report(std::ostream& final_out) {
         lines.push_back(std::to_string(count) + " personas dejan " + settlement_name(route.first) + " para fundar " +
                         settlement_name(route.second) + ".");
     }
+    tag_from(info.size(), NewsInfo{3});  // the founders
     // Assemblies held since the last report, also those without proposals.
     if (assembly_ != nullptr) {
         for (std::int64_t day = assembly_->next_assembly_day(world_, reported_until_); day > reported_until_ && day <= today;
@@ -1478,43 +1568,39 @@ void TextGame::report(std::ostream& final_out) {
     }
     mark(ReportPart::kAssembly);
     tag_lines(today);
-    {
-        std::vector<std::size_t> order(lines.size());
-        for (std::size_t i = 0; i < order.size(); ++i) order[i] = i;
-        std::stable_sort(order.begin(), order.end(), [&](std::size_t a, std::size_t b) { return line_day[a] < line_day[b]; });
-        std::vector<std::string> sorted;
-        sorted.reserve(lines.size());
-        keep_line.resize(lines.size(), 0);
-        std::vector<char> keep_sorted;
-        keep_sorted.reserve(lines.size());
-        std::vector<std::int64_t> day_sorted;
-        day_sorted.reserve(lines.size());
-        for (const std::size_t i : order) {
-            sorted.push_back(std::move(lines[i]));
-            keep_sorted.push_back(keep_line[i]);
-            day_sorted.push_back(line_day[i]);
-        }
-        lines = std::move(sorted);
-        keep_line = std::move(keep_sorted);
-        line_day = std::move(day_sorted);
+    keep_line.resize(lines.size(), 0);
+    info.resize(lines.size());
+    std::vector<NewsLine> news;
+    news.reserve(lines.size());
+    for (std::size_t i = 0; i < lines.size(); ++i) {
+        // P1297: what is never cut (the war, the deaths of the castro) is the grave block.
+        const std::uint8_t block = keep_line[i] != 0 ? std::uint8_t{1} : info[i].block;
+        news.push_back(NewsLine{line_day[i], std::move(lines[i]), true, block == 1, block, info[i].who, info[i].house, 1, {}});
     }
+    join_news(news, info);  // P1298
+    // P1297: by block, and inside each by day (the order the events came in).
+    std::stable_sort(news.begin(), news.end(),
+                     [](const NewsLine& a, const NewsLine& b) { return a.block != b.block ? a.block < b.block : a.day < b.day; });
     reported_until_ = today;
-    if (lines.empty()) {
+    if (news.empty()) {
         out << "Sin novedades.\n";
     } else {
         out << "Novedades:\n";
-        constexpr std::size_t kMaxLines = 40;
+        // P1298: «… y N más» cuts only the usual (block 4), when the lines that are not grave reach this many.
+        constexpr std::size_t kMaxLines = 15;
         std::size_t hidden = 0;
-        for (std::size_t i = 0; i < lines.size(); ++i) {
-            const bool shown = i < kMaxLines || keep_line[i] != 0;
-            if (shown) {
-                out << "  - " << lines[i] << "\n";
+        std::size_t not_grave = 0;
+        for (NewsLine& n : news) {
+            n.shown = n.block != 4 || not_grave < kMaxLines;
+            not_grave += n.block != 1 && n.shown ? 1 : 0;
+            if (n.shown) {
+                out << "  - " << n.text << "\n";
             } else {
                 ++hidden;
             }
-            parts.news.push_back(NewsLine{line_day[i], lines[i], shown, keep_line[i] != 0});
         }
         if (hidden > 0) out << "  … y " << hidden << " más («novedades» las da todas).\n";  // QA 0082 (7)
+        parts.news = std::move(news);
     }
     mark(ReportPart::kNews);
     // The eve of an assembly: the houses, the norms and the menu (§2.2, P96).
@@ -1669,27 +1755,30 @@ void TextGame::show_food(std::ostream& out) const {
     if (food_ == nullptr || !food_->enabled_for(castro_)) return;
     const std::vector<HouseFood> houses = food_->houses(world_, castro_);
     if (houses.empty()) return;
-    // Houses from the shortest of food to the best stocked, each in a range.
     std::vector<const HouseFood*> order;
     for (const HouseFood& h : houses) order.push_back(&h);
-    // P1200: the weeks of the food without the acorns (they have their own line).
-    const auto weeks = [](const HouseFood* h) { return h->need_day > 0 ? (h->food + h->reserve) * 10 / (h->need_day * 7) : 0; };
-    std::stable_sort(order.begin(), order.end(), [&](const HouseFood* a, const HouseFood* b) { return weeks(a) < weeks(b); });
-    out << "Comida de las casas de " << settlement_name(castro_) << " (sin simiente ni bellota):";
-    std::string last;
-    for (const HouseFood* h : order) {
-        const std::string band = weeks_band(weeks(h));
-        out << (band == last ? ", " : last.empty() ? " " : "; ") << (band == last ? "" : band + ": ") << house_label(*h);
-        last = band;
+    // P1200: the days of the food without the acorns (they have their own line).
+    const auto days = [](const HouseFood* h) { return h->need_day > 0 ? (h->food + h->reserve) / h->need_day : 0; };
+    std::stable_sort(order.begin(), order.end(), [&](const HouseFood* a, const HouseFood* b) { return days(a) < days(b); });
+    // Calidad 0082 (P1292): with the larder on, the header says what the
+    // larder says, «hasta cuándo llega»; the days in a range only without it.
+    if (!larder_header(out)) {
+        out << "Comida de las casas de " << settlement_name(castro_) << " (lo guardado, sin simiente ni bellota):";
+        std::string last;
+        for (const HouseFood* h : order) {
+            const std::string band = "para " + days_band(days(h));
+            out << (band == last ? ", " : last.empty() ? " " : "; ") << (band == last ? "" : band + ": ") << house_label(*h);
+            last = band;
+        }
+        out << ".\n";
     }
-    out << ".\n";
     // The reserve for a bad year is food, but it is told apart (P151).
     std::string kept;
     for (const HouseFood* h : order) {
         if (h->reserve <= 0 || h->need_day <= 0) continue;
-        kept += (kept.empty() ? "" : ", ") + house_label(*h) + " (" + weeks_band(h->reserve * 10 / (h->need_day * 7)) + ")";
+        kept += (kept.empty() ? "" : ", ") + house_label(*h) + " (para " + days_band(h->reserve / h->need_day) + ")";
     }
-    if (!kept.empty()) out << "De eso, apartado para un año malo: " << kept << ".\n";
+    if (!kept.empty()) out << "Apartado para un año malo: " << kept << ".\n";
     std::vector<std::string> hungry;
     std::vector<std::string> rationing;
     for (const HouseFood* h : order) {
@@ -1707,9 +1796,30 @@ void TextGame::show_food(std::ostream& out) const {
 
 void TextGame::show_norms(std::ostream& out) const {
     if (assembly_ == nullptr) return;
-    const std::vector<const AssemblyDecision*> norms = assembly_->norms();
-    if (norms.empty()) return;
-    out << "NORMAS APROBADAS:\n";
+    const std::vector<const AssemblyDecision*> all_norms = assembly_->norms();
+    // P1311 (calidad 0082 d): a norm the core no longer carries out leaves the list the day it
+    // ends and is said as ended for a season («Acabó: …»).
+    const std::int64_t today = world_.days_elapsed();
+    std::vector<const AssemblyDecision*> norms;
+    std::vector<std::string> ended;
+    for (const AssemblyDecision* d : all_norms) {
+        const FoodSystem::NormEnd end = food_ != nullptr ? food_->norm_end(world_, d->kind, d->settlement, d->day, d->approved)
+                                                         : FoodSystem::NormEnd{};
+        if (end.day > today) {
+            norms.push_back(d);
+            continue;
+        }
+        if (today - end.day >= 91) continue;
+        const Proposal* p = assembly_->data().find(d->kind);
+        const std::string when = format_date_es(date_from_days(world_.config().start_year, end.day));
+        ended.push_back("  Acabó: " + p->name + " (" +
+                        (end.why == 1   ? "la cambió la asamblea del " + when
+                         : end.why == 3 ? (d->kind == order_kind::kRationing && d->approved[2] == 0 ? "con la siega, el " + when : "el " + when)
+                                        : "al año, el " + when) +
+                        ")\n");
+    }
+    if (norms.empty() && ended.empty()) return;
+    out << "NORMAS APROBADAS:" << (norms.empty() ? " ninguna en vigor" : "") << "\n";
     for (const AssemblyDecision* d : norms) {
         const Proposal* p = assembly_->data().find(d->kind);
         const ProposalOption& option = p->options[d->option];
@@ -1722,7 +1832,7 @@ void TextGame::show_norms(std::ostream& out) const {
         const std::size_t done = burn.find("; hecho el ");
         out << "  - " << p->name << ": "
             << (d->outcome == assembly_outcome::kReduced
-                    ? option.reduction_text + " (a medias; se proponía «" + option.text + "»)"
+                    ? option.reduction_text + " (rebajada; se proponía «" + option.text + "»)"
                     : option.text)
             << (done == std::string::npos ? (burn == " ·" ? std::string() : burn) : burn.substr(0, done)) << " ("
             << format_date_es(date_from_days(world_.config().start_year, d->day))
@@ -1731,6 +1841,7 @@ void TextGame::show_norms(std::ostream& out) const {
                                           : "; esta versión todavía no la aplica: llegará con " + std::string(carried_out_by(d->kind)))
             << ")\n";
     }
+    for (const std::string& line : ended) out << line;
 }
 
 void TextGame::show_assembly_menu(std::ostream& out) const {
@@ -1739,6 +1850,11 @@ void TextGame::show_assembly_menu(std::ostream& out) const {
     const AssemblyData& data = assembly_->data();
     out << "ASAMBLEA DE " << season_upper(season) << " (mañana) · puedes llevar hasta "
         << data.params.proposals_per_assembly << " propuestas, o ninguna. «·» = lo que harían sin ti.\n";
+    if (const std::string bar = concord_bar(); !bar.empty()) out << "  " << bar << "\n";  // P1350
+    show_goal_offer(out);  // P1349: the goals of the year, on the eve of the spring assembly
+    if (season == Season::Autumn) {
+        if (const std::string more = herd_more_question(); !more.empty()) out << "  " << more << "\n";  // P1302
+    }
     for (const Proposal& p : data.proposals) {
         if (!p.in_season(season)) continue;
         out << "  " << p.id << " · " << p.name << "\n";
@@ -1895,7 +2011,18 @@ void TextGame::show_votes(const AssemblyDecision& d, bool probe, std::ostream& o
         out << "     " << who << " " << stance << " · peso " << decimal(v.weight) << " · te escucha "
             << data.trust_word(v.trust);
         std::vector<const AssemblyPhrase*> though;
-        for (const AssemblyPhrase* phrase : said[h]) {
+        // P1310, P1356: a house that doubts says its two reasons as one doubt, with «pero».
+        const bool doubts = side(v) == 0 && said[h].size() == 2 && said[h][0]->sign * said[h][1]->sign < 0;
+        if (doubts) {
+            const AssemblyPhrase* first = said[h][0]->sign > 0 ? said[h][0] : said[h][1];
+            const AssemblyPhrase* second = first == said[h][0] ? said[h][1] : said[h][0];
+            std::string a = first->text;
+            while (!a.empty() && (a.back() == '.' || a.back() == ' ')) a.pop_back();
+            std::string b = second->text;
+            if (!b.empty() && b[0] >= 'A' && b[0] <= 'Z') b[0] = static_cast<char>(b[0] - 'A' + 'a');
+            out << " «" << a << "; pero " << b << "»";
+        }
+        for (const AssemblyPhrase* phrase : doubts ? std::vector<const AssemblyPhrase*>{} : said[h]) {
             if (side(v) != 0 && phrase->sign != side(v)) {
                 though.push_back(phrase);
             } else if (!grouped(h, phrase)) {
@@ -1933,7 +2060,9 @@ void TextGame::show_decision(const AssemblyDecision& d, std::ostream& out) const
         << "\n  → ";
     switch (d.outcome) {
         case assembly_outcome::kPassed: out << "SALE ADELANTE."; break;
-        case assembly_outcome::kReduced: out << "SALE, PERO A MEDIAS: " << option.reduction_text << "."; break;
+        // P1308, P1356: never «a medias».
+        case assembly_outcome::kReduced:
+            out << "SALE, PERO REBAJADA: " << option.reduction_text << " (proponías «" << option.text << "»)."; break;
         case assembly_outcome::kPostponed:
             out << "SE APLAZA: la asamblea lo deja para más adelante. Puedes volver a llevarlo a la próxima, si es de su "
                    "estación.";
@@ -1945,6 +2074,29 @@ void TextGame::show_decision(const AssemblyDecision& d, std::ostream& out) const
         out << " (Esta versión todavía no la aplica: llegará con " << carried_out_by(d.kind) << ".)";
     }
     out << "\n";
+    // P1309: why, in words and without numbers (the weights of P503 only with --pruebas).
+    {
+        const Fixed band = assembly_->data().params.neutral_band;
+        Fixed against;
+        Fixed doubt;
+        for (const HouseVote& v : d.votes) {
+            if (v.posture < -band) against += v.weight;
+            if (v.posture >= -band && v.posture <= band) doubt += v.weight;
+        }
+        const char* why = nullptr;
+        switch (d.outcome) {
+            case assembly_outcome::kPassed:
+                why = against == Fixed::zero() ? (doubt > Fixed::zero() ? "Sale porque nadie se opone y las casas que dudan te siguen."
+                                                                         : "Sale porque nadie se opone.")
+                                               : "Sale porque pesan más las casas a favor que las que están en contra.";
+                break;
+            case assembly_outcome::kReduced: why = "Se rebaja porque las casas que dudan no la quieren entera."; break;
+            case assembly_outcome::kPostponed: why = "Se aplaza porque pesan más las casas que están en contra."; break;
+            case assembly_outcome::kDeclined: why = "No sale porque casi todas están en contra."; break;
+            default: break;
+        }
+        if (why != nullptr) out << "    " << why << "\n";
+    }
     show_votes(d, false, out);
     impose_hint(d, out);
 }
@@ -2111,7 +2263,7 @@ void TextGame::propose(std::span<const std::string_view> words, bool send, std::
     if (options_.details) {
         switch (probe.decision.outcome) {
             case assembly_outcome::kPassed: out << " (Exacto: sale adelante.)"; break;
-            case assembly_outcome::kReduced: out << " (Exacto: sale a medias.)"; break;
+            case assembly_outcome::kReduced: out << " (Exacto: sale rebajada.)"; break;
             case assembly_outcome::kPostponed: out << " (Exacto: se aplaza.)"; break;
             default: out << " (Exacto: no sale.)"; break;
         }
@@ -2158,15 +2310,17 @@ std::vector<PersonId> TextGame::find_people(std::string_view who) const {
 
 namespace {
 
-// The level in words (P125).
-std::string level_words(std::int32_t level, Sex sex) {
+// The level in words (P125; P1312 with Iria's scale, calidad-0082.md §13.4: no «oficio» nor
+// «maestro», for any skill; Palabra «sabe hablar» at 7).
+std::string level_words(std::int32_t level, Sex sex, std::string_view skill = {}) {
     const bool woman = sex == Sex::Female;
     if (level <= 0) return "no sabe";
-    if (level <= 2) return "aprendiz";
+    if (level <= 2) return "empieza";
     if (level <= 4) return "se defiende";
-    if (level <= 6) return "buena mano";
-    if (level <= 8) return woman ? "experta" : "experto";
-    return woman ? "maestra" : "maestro";
+    if (level <= 6) return "se va soltando";
+    if (level == 7) return skill == "palabra" ? "sabe hablar" : "sabe hacerlo";
+    if (level == 8) return woman ? "de las mejores del castro" : "de los mejores del castro";
+    return woman ? "como pocas se han visto" : "como pocos se han visto";
 }
 
 constexpr const char* kAptitudeWords[skill_code::kAptitudes] = {"el trabajo fino", "el trabajo de fuerza y oficio",
@@ -2194,23 +2348,38 @@ void TextGame::show_skills(std::string_view who, std::ostream& out) const {
     for (const PersonId id : world_.people().living()) {
         if (world_.people().all()[id - 1].home == castro_) residents.push_back(id);
     }
-    out << "LOS OFICIOS DE " << settlement_name(castro_)
-        << "  (1-2 aprendiz · 3-4 se defiende · 5-6 buena mano · 7-8 experto · 9-10 maestro)\n";
+    // P1313, P1314, P1356: what stands out (8 or more, by name), the 7s counted, who learns today;
+    // no numbers out of --pruebas.
+    out << "Los oficios de " << settlement_name(castro_) << "\n";
+    if (options_.details) out << "  (1-2 empieza · 3-4 se defiende · 5-6 se va soltando · 7 sabe hacerlo · 8 de los mejores · 9-10 como pocos)\n";
+    const std::span<const Person> all = world_.people().all();
     for (std::size_t k = 0; k < data.skills.size(); ++k) {
         std::vector<PersonId> best = residents;
         std::stable_sort(best.begin(), best.end(), [&](PersonId a, PersonId b) {
             return skills_->level(a, k) > skills_->level(b, k);
         });
+        const auto said = [&](PersonId id) {
+            const std::int32_t level = skills_->level(id, k);
+            return plain_name(id) + " (" + (options_.details ? std::to_string(level) + ", " : std::string()) +
+                   level_words(level, all[id - 1].sex, data.skills[k].id) + ")";
+        };
         std::string line;
         int shown = 0;
         int able = 0;
+        int knows = 0;  // at 7: counted, not named
         for (const PersonId id : best) {
             const std::int32_t level = skills_->level(id, k);
             if (level >= 4) ++able;
-            if (level < 3 || shown >= 3) continue;
-            line += (shown > 0 ? " · " : "") + plain_name(id) + " " + std::to_string(level);
+            if (level == 7) ++knows;
+            if (level < 8 || shown >= 3) continue;
+            line += (shown > 0 ? " · " : "") + said(id);
             ++shown;
         }
+        if (knows > 0) {
+            line += (line.empty() ? "" : " y ") + std::to_string(knows) + (knows == 1 ? " que sabe" : " que saben") +
+                    (data.skills[k].id == "palabra" ? " hablar" : " hacerlo");
+        }
+        if (line.empty() && !best.empty() && skills_->level(best[0], k) >= 3) line = "quien más sabe: " + said(best[0]);
         std::string learning;
         std::vector<PersonId> seen;
         if (skills_->practised_day() == today) {
@@ -2220,15 +2389,20 @@ void TextGame::show_skills(std::string_view who, std::ostream& out) const {
                     continue;
                 }
                 seen.push_back(p.person);
-                learning += (learning.empty() ? "" : ", ") + plain_name(p.person) + " (" +
-                            std::to_string(People::age_years(world_.people().all()[p.person - 1], today)) + ") con " +
-                            plain_name(p.teacher);
+                const Person& learner = all[p.person - 1];
+                std::string teacher = plain_name(p.teacher);
+                if (teacher == plain_name(p.person)) {
+                    // Two of the same name: the kinship says who teaches.
+                    teacher = p.teacher == learner.father ? "su padre" : p.teacher == learner.mother ? "su madre" : name_of(p.teacher);
+                }
+                learning += (learning.empty() ? "" : ", ") + plain_name(p.person) + ", de " +
+                            std::to_string(People::age_years(learner, today)) + " años, con " + teacher;
             }
         }
         std::string warning;
         if (k == skill_code::kHealing && able == 0) warning = "Nadie cura bien: hace falta que alguien aprenda";
         if (k == skill_code::kHealing && able == 1) warning = "Solo una persona sabe curar; si le pasa algo...";
-        if (k == skill_code::kMetal && shown == 0) warning = "Nadie forja: para reparar, a " + settlement_name(mother_);
+        if (k == skill_code::kMetal && shown == 0 && knows == 0 && line.empty()) warning = "Nadie forja: para reparar, a " + settlement_name(mother_);
         out << "  " << padded(data.skills[k].name, 19) << (line.empty() ? "—" : line);
         if (!learning.empty()) out << "  · hoy aprenden: " << learning;
         if (!warning.empty()) out << "  · " << warning;
@@ -2267,7 +2441,8 @@ void TextGame::show_skill_sheet(PersonId id, std::ostream& out) const {
         const std::int32_t level = skills_->level(id, k);
         if (level <= 0) continue;
         if (rows >= 5 || level < 3) {
-            also += (also.empty() ? "" : ", ") + data.skills[k].name + " " + std::to_string(level);
+            also += (also.empty() ? "" : ", ") + data.skills[k].name + " " +
+                    (options_.details ? std::to_string(level) : "(" + level_words(level, p.sex, data.skills[k].id) + ")");
             continue;
         }
         ++rows;
@@ -2287,8 +2462,10 @@ void TextGame::show_skill_sheet(PersonId id, std::ostream& out) const {
         } else {
             how = "afianzado";
         }
-        out << "  " << padded(data.skills[k].name, 19) << (level < 10 ? " " : "") << level << " · "
-            << padded(level_words(level, p.sex), 15) << how;
+        // P1314: the number only with --pruebas.
+        out << "  " << padded(data.skills[k].name, 19);
+        if (options_.details) out << (level < 10 ? " " : "") << level << " · ";
+        out << padded(level_words(level, p.sex, data.skills[k].id), 26) << how;
         if (options_.details) {
             out << "  [" << skills_->hours(id, k).to_string(0) << " de " << skills_->hours_to_next(id, k).to_string(0)
                 << " h]";
@@ -2524,6 +2701,11 @@ std::string TextGame::people_person_line(PersonId id) const {
     const std::string note = needs_note(id);
     if (!note.empty()) line += "; " + note;
     if (const std::string sequel = sequel_words(id); !sequel.empty()) line += "; " + sequel;  // 4b (P666)
+    // P1285 (Iria, embarazo_gente).
+    if (expecting_shows(id)) {
+        line += expecting_left(id) <= agenda_->data().params.late_pregnancy_days ? "; espera una criatura; le falta poco"
+                                                                                  : "; espera una criatura";
+    }
     return line;
 }
 
@@ -2645,7 +2827,7 @@ void TextGame::show_works(std::ostream& out) const {
     }
     const ConstructionData& data = construction_->data();
     out << "OBRAS · " << settlement_name(castro_) << " · " << format_date_es(world_.date()) << ", día " << day() << "\n"
-        << " n.º  Obra                             Casa            Dirige             Va por                               Avance           Duerme\n";
+        << " n.º  Obra                             Casa            Dirige                         Va por                               Avance           Duerme\n";
     std::size_t shown = 0;
     for (const ConstructionSystem::Work& w : construction_->works()) {
         if (w.settlement != castro_ || w.status == build_code::kClosed) continue;
@@ -2665,10 +2847,16 @@ void TextGame::show_works(std::ostream& out) const {
         std::string boss = "-";
         if (foreman != kNobody) {
             boss = plain_name(foreman);
-            if (skills_ != nullptr) boss += " (" + std::to_string(skills_->level(foreman, data.building_skill)) + ")";
+            if (skills_ != nullptr) {
+                // P1314, P1356: «Dirige Reburrus (se defiende)»; the number only with --pruebas.
+                const std::int32_t level = skills_->level(foreman, data.building_skill);
+                boss += " (" + (options_.details ? std::to_string(level) + ", " : std::string()) +
+                        level_words(level, world_.people().all()[foreman - 1].sex,
+                                    data.building_skill < skills_->data().skills.size() ? skills_->data().skills[data.building_skill].id : std::string()) + ")";
+            }
         }
         out << " " << padded(std::to_string(w.id), 4) << " " << padded(name, 32) << " "
-            << padded(w.owner != kNobody ? plain_name(w.owner) : "-", 15) << " " << padded(boss, 18) << " "
+            << padded(w.owner != kNobody ? plain_name(w.owner) : "-", 15) << " " << padded(boss, 30) << " "
             << padded(what.empty() ? "acabando" : what, 36) << " " << padded(bar(construction_->progress(w)), 16) << " "
             << (def.cls == build_code::kHouse && w.owner != kNobody ? sleeps_text(w.owner) : "-")
             << (standing ? ""
@@ -3118,7 +3306,9 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
                "  gente          quién vive en cada castro, casa por casa, dónde duerme y cómo está su casa\n"
                "  ganado         las cabezas del castro y de cada casa, si son pocas o sobran y qué se hará el día de sacrificio\n"
                "  despensa [casa|castro]  lo que tiene cada casa frente a lo justo y el margen; la ficha de una casa; lo común y la semana\n"
+               "  despensa exportar <archivo>  la despensa de hoy en JSON (para la maqueta)\n"
                "  deudas                lo que unas casas deben a otras: cuánto, desde cuándo y si está vencido\n"
+               "  trueque               lo que se suele dar en el castro por cada cosa y lo que se mueve entre las casas\n"
                "  prestar <casa> <casa> [semanas]   pide a la primera casa que preste a la segunda (1-8 semanas; 4 si no dices)\n"
                "  perdonar <casa> <casa>            pide a la primera casa que perdone lo que le debe la segunda\n"
                "  abrir-reserva <casa> [semanas]    da a esa casa de lo que han apartado las demás (norma de la reserva; cuesta prestigio)\n"
@@ -3143,6 +3333,8 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
                "  mandar <persona>   tras un «no» a un encargo (en los últimos 7 días), va porque lo mandas, pagando\n"
                "                 prestigio (desde «Te escuchan»; el precio sale en el parte, junto al «no»)\n"
                "  imponer <n.º>  con «Mandas», impón una propuesta que perdió en la asamblea de esta estación\n"
+               "  meta [<n.º>|ninguna]   la meta del año: la asamblea de primavera ofrece tres; cumplida, da prestigio\n"
+               "                 y confianza por encima de lo que llega solo\n"
             << (war_on() ? "  postura tranquilos|atentos|peligro   si alguien vela de noche y el ganado se recoge antes (cuesta leche y,\n"
                            "                 sin motivo, confianza)\n"
                            "  perseguir ya|juntar <n>|dejar   ·   encuentro pelear|hablar|asustar|dejar   en la parada de un robo:\n"
@@ -3233,7 +3425,10 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
             out << "El último parte no trajo novedades.\n";
         } else {
             out << "Novedades del último parte (" << last_report_.news.size() << "):\n";
-            for (const NewsLine& n : last_report_.news) out << "  - " << n.text << "\n";
+            for (const NewsLine& n : last_report_.news) {
+                out << "  - " << n.text << "\n";
+                for (const std::string& part : n.parts) out << "      - " << part << "\n";  // P1298: what a line joins
+            }
         }
         return true;
     }
@@ -3263,6 +3458,14 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
     }
     if (command == "deudas") {
         show_debts(out);
+        return true;
+    }
+    if (command == "trueque") {
+        show_trade(out);
+        return true;
+    }
+    if (vida() && (command == "pedir" || command == "devolver" || command == "perdonar")) {
+        life_debt_command(command, rest, out);  // E2d, Una vida (903, 904, 906)
         return true;
     }
     if (command == "prestar" || command == "perdonar" || command == "abrir-reserva") {
@@ -3305,6 +3508,10 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
     }
     if (command == "mandar" || command == "imponer") {
         command_order(command, rest, out);
+        return true;
+    }
+    if (command == "meta") {
+        goal_command(rest, out);  // P1349
         return true;
     }
     if (command == "zona" || command == "zonas" || command == "encargo") {
@@ -3363,7 +3570,8 @@ void TextGame::finish(std::ostream& out) {
             << "  galsim_texto --seed " << options_.seed << " --start-year " << options_.start_year << " --alto "
             << options_.founding.mother_size << " --grupo " << options_.founding.group_size << " --historia "
             << options_.founding.history_years << (vida() ? " --modo vida" : "")
-            << (neighbours_ == nullptr || !neighbours_->enabled() ? " --sin-vecinos" : "") << " --repetir " << options_.record_path << " --dias " << day()
+            << (neighbours_ == nullptr || !neighbours_->enabled() ? " --sin-vecinos" : "")
+            << (food_ == nullptr || !food_->trade() ? " --sin-trueque" : "") << " --repetir " << options_.record_path << " --dias " << day()
             << "\n";
     }
 }

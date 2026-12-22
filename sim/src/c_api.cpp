@@ -256,6 +256,7 @@ galsim_world* galsim_world_create_game(uint64_t seed, int32_t start_year, uint32
     options.conflicts = (flags & GALSIM_GAME_CONFLICTS) != 0U;
     options.mountain = (flags & GALSIM_GAME_MOUNTAIN) != 0U;
     options.larder = (flags & GALSIM_GAME_LARDER) != 0U;
+    options.trade = (flags & GALSIM_GAME_TRADE) != 0U;
     options.mode = (flags & GALSIM_GAME_LIFE) != 0U ? galsim::play_mode::kLife : galsim::play_mode::kCommon;
     galsim::FoundingSetup setup = galsim::create_founding(seed, start_year, data_dir, options);
     if (!setup) {
@@ -558,6 +559,11 @@ uint32_t galsim_world_person_housing(const galsim_world* world, uint32_t person,
 uint32_t galsim_world_household(const galsim_world* world, uint32_t person) {
     if (world == nullptr || world->agenda == nullptr) return 0;
     return world->agenda->household_of(person);
+}
+
+uint32_t galsim_world_slot_house(const galsim_world* world, uint32_t person, uint32_t slot) {
+    if (world == nullptr || world->agenda == nullptr || slot >= galsim::agenda_code::kSlots) return 0;
+    return world->agenda->house_at(person, slot);
 }
 
 uint32_t galsim_world_person_work_today(const galsim_world* world, uint32_t person, uint32_t slot) {

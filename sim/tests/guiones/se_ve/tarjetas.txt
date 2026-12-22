@@ -1,0 +1,3 @@
+# Calidad 0082 e (P1313): the three cards of «¿QUIÉN ERES?» (seed 42) each say what that person
+# stands out in against the other two, not the same skill for all three.
+fin

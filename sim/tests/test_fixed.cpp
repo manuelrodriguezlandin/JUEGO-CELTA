@@ -97,6 +97,25 @@ TEST_CASE("Portable 128-bit paths match native __int128 on random inputs") {
         }
     }
 }
+
+TEST_CASE("Division: the 64-bit shortcuts give the long division's quotient (P1213, DV8)") {
+    // Numerators and divisors of every width: below 2^32 (one 64-bit
+    // division), divisor below 2^32 (two steps) and both wide (long division).
+    galsim::Rng rng(4242);
+    __extension__ using i128 = __int128;
+    for (int i = 0; i < 60000; ++i) {
+        const std::int64_t wa = rng.uniform_int(1, 62);
+        const std::int64_t wb = rng.uniform_int(1, 62);
+        std::int64_t a = rng.uniform_int(0, (std::int64_t{1} << wa) - 1);
+        std::int64_t b = rng.uniform_int(1, (std::int64_t{1} << wb) - 1);
+        if (rng.uniform_int(0, 1) == 1) a = -a;
+        if (rng.uniform_int(0, 1) == 1) b = -b;
+        const i128 expected = (static_cast<i128>(a) * (i128{1} << 32)) / b;  // toward zero
+        if (expected > std::numeric_limits<std::int64_t>::max() || expected < std::numeric_limits<std::int64_t>::min()) continue;
+        CHECK((Fixed::from_raw(a) / Fixed::from_raw(b)).raw() == static_cast<std::int64_t>(expected));
+        CHECK(Fixed::ratio(a, b).raw() == static_cast<std::int64_t>(expected));
+    }
+}
 #endif
 
 TEST_CASE("Fixed random helpers") {

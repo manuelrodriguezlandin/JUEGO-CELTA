@@ -1,0 +1,13 @@
+# Despensa v2, D2 (despensa-v2.md §4.7, P1184, P1212): la memoria de la despensa va en la partida guardada.
+# Semilla 42, sin órdenes: se guarda el 12 de septiembre, se carga y se mira la despensa sin pasar ningún día.
+dia
+semana 8
+semana 8
+semana 8
+semana 8
+semana 4
+guardar despensa_cargar
+cargar despensa_cargar
+despensa castro
+despensa Alluquius
+fin

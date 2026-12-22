@@ -1,59 +1,59 @@
 {
   "juego": "Lethes: Terra Castrexa",
-  "fase": "Fase 1 en marcha: un año jugable en texto en Castrolandín con conflictos, robos que se persiguen (también en Una vida, decidiendo tú), charlas y visitas, el monte que vuelve y se quema, y la despensa a la vista. Unreal, en pausa hasta que el director lo retome.",
-  "actualizado": "2026-12-20 20:30",
-  "siguiente": "Antía: la E2c-2 (préstamos de comida entre parientes) y, en paralelo, M2b (charlas de la vida de las otras casas) con los arreglos de la QA 4 de las visitas. Después: M3 (la despensa al guardar), E2d, la roga y el trueque.",
+  "fase": "Fase 1 en marcha: un año jugable en texto en Castrolandín, con la despensa nueva por estados y colores (escasez… sobra) y su historia, la ayuda entre parientes también en Una vida, y la tanda e de calidad (metas, concordia, acopio que para). Unreal: todo preparado en main, a falta de compilar en el PC.",
+  "actualizado": "2026-12-22 18:35",
+  "siguiente": "Antía: la despensa nueva (el mes que viene y las gráficas en el texto) y, en paralelo, la obra parada y la charla. Xoán: la maqueta de la despensa con datos reales. Pendiente del director: la pregunta 52 (almacén común).",
   "equipo": [
     {
       "id": "breogan",
       "nombre": "Breogán",
       "rol": "Producción · productor y CEO",
       "estado": "trabajando",
-      "tarea": "Integrar la E2c-2 y M2b cuando lleguen",
-      "ultimo_mensaje": "En main: la E2 hasta la E2c-1, las miradas al campo y las visitas con P1207.",
+      "tarea": "Integrar la despensa (D3–D4) y la obra parada cuando lleguen",
+      "ultimo_mensaje": "En main: la despensa nueva hasta su historia, la E2d en Una vida y la tanda e de calidad (60/60).",
       "entregas": [
-        "E2a–E2c-1 y QA 3–P1207 de las visitas en main",
-        "QA 2 de la 4b en main (e4fb90e)",
-        "Nivel Primera probado en el PC (ad810ba)",
-        "E1c y remate del monte en main"
+        "Despensa v2 hasta D2 en main (49/49)",
+        "Tanda e de calidad en main (60/60)",
+        "E2d parte 4 en main (47/47)",
+        "E2a–E2c-1 y visitas en main"
       ],
-      "actualizado": "2026-12-20"
+      "actualizado": "2026-12-22"
     },
     {
       "id": "antia",
       "nombre": "Antía",
       "rol": "Programación",
       "estado": "trabajando",
-      "tarea": "E2c-2 (préstamos entre parientes) y M2b (otra Antía)",
-      "ultimo_mensaje": "E2c-1: la leche del día no se tira y la ficha va entera en kilos de verdad.",
+      "tarea": "Despensa: el mes que viene y las gráficas (D3–D4); otra Antía: obra parada y charla",
+      "ultimo_mensaje": "La despensa nueva cuesta menos que la de antes: las cuentas con decimales van más rápidas con los mismos bits.",
       "entregas": [
-        "E2c-1 de la economía",
-        "Arreglos de la QA 2 de la 4b",
-        "E1c de la despensa",
-        "Remate del monte (demo con viento)"
+        "Despensa v2 D0–D2 y su coste (DV8)",
+        "Tanda e de calidad, partes 1 y 2",
+        "E2d parte 4 (Una vida y el parto)",
+        "E2c-2 y M2b"
       ],
-      "actualizado": "2026-12-20"
+      "actualizado": "2026-12-22"
     },
     {
       "id": "xoan",
       "nombre": "Xoán",
       "rol": "Arte y gráficos",
-      "estado": "libre",
-      "tarea": "En pausa con Unreal",
-      "ultimo_mensaje": "El relieve lejano queda para cuando vuelva Unreal.",
+      "estado": "esperando al director",
+      "tarea": "Casillas, retratos y estados de la interfaz: espera un permiso en la pantalla del director",
+      "ultimo_mensaje": "Los volcados de la despensa, con 83 semanas, ya están para la maqueta.",
       "entregas": [
         "Relieve de Castrolandín (1009²)",
         "Portada a sangre (0072 §10)",
         "Mapa con capas y nombres bajo los castros"
       ],
-      "actualizado": "2026-12-20"
+      "actualizado": "2026-12-22"
     },
     {
       "id": "uxia",
       "nombre": "Uxía",
       "rol": "Sonido",
       "estado": "libre",
-      "tarea": "Siguiente: QA de M2b",
+      "tarea": "Siguiente: QA 3 de calidad, cuando entren la despensa D4 y la charla",
       "ultimo_mensaje": "QA 4 de las visitas: 1 crítico (fiebre y obra prometida), 9 medios.",
       "entregas": [
         "QA 4 de las visitas",
@@ -61,83 +61,104 @@
         "QA 1 del monte (23 puntos)",
         "QA 1 de M2"
       ],
-      "actualizado": "2026-12-20"
+      "actualizado": "2026-12-22"
     },
     {
       "id": "roi",
       "nombre": "Roi",
       "rol": "Jugabilidad",
       "estado": "libre",
-      "tarea": "Esperando la E2c-2 y M2b",
-      "ultimo_mensaje": "Lo que va en balde nunca cuesta nada; vienen vecinas a la recién parida.",
+      "tarea": "Siguiente: medir con Antía la despensa (DV2b) y la raya del acopio",
+      "ultimo_mensaje": "La simiente baja al momento y sube tras 14 días; el acopio para en lo que pide la obra más cara.",
       "entregas": [
-        "§12.19 y §16.18 (P1219–P1230)",
-        "Respuestas a la E2 (P1194–P1199)",
-        "QA del monte (P1000–P1013)",
-        "Respuesta a E1 (P1014–P1023)"
+        "P1400–P1403 (despensa y acopio)",
+        "P1399, las metas del año",
+        "P1389–P1390, DV3 de la despensa"
       ],
-      "actualizado": "2026-12-20"
+      "actualizado": "2026-12-22"
     },
     {
       "id": "iria",
       "nombre": "Iria",
       "rol": "Historia y realismo",
       "estado": "libre",
-      "tarea": "Revisar las pistas de la ficha y las frases de M2b",
-      "ultimo_mensaje": "La familia no cuenta la muerte de su criatura como un chisme: «Se nos ha ido».",
+      "tarea": "Siguiente: las frases de la despensa D3–D4 y de la charla",
+      "ultimo_mensaje": "Tanda e sin veto: «quien más sabe» y la leña que se corta para el invierno que viene.",
       "entregas": [
-        "Frases de la QA 4 y de la E2c-1",
-        "Revisión de la E2 (apta con cambios)",
-        "Frases de la despensa (§15.14, §15.16)",
-        "Frases del monte (§10.17, §10.19)"
+        "Frases de la tanda e (partes 1 y 2)",
+        "Frases de la E2d y del parto",
+        "El almacén común y el comercio entre castros (pregunta 52)"
       ],
-      "actualizado": "2026-12-20"
+      "actualizado": "2026-12-22"
     }
   ],
-  "preguntas": [],
+  "preguntas": [
+    {
+      "n": 1,
+      "pregunta": "El almacén común y los tratos con otros castros (pregunta 52): ¿cómo se guarda y se lleva lo que el castro da fuera?",
+      "opciones": [
+        {
+          "letra": "a",
+          "texto": "La asamblea acuerda lo que se da fuera, cada casa aporta y lo lleva quien habla por el castro; graneros en un recinto común como escena (Laias)",
+          "recomendada": true
+        },
+        {
+          "letra": "b",
+          "texto": "Un almacén de grano de todo el castro en manos del jefe o del gestor (licencia creativa)"
+        },
+        {
+          "letra": "c",
+          "texto": "Las dos: la a ahora y el almacén más adelante, para los grandes poblados tardíos"
+        }
+      ]
+    }
+  ],
   "tablon": [
     {
-      "fecha": "2026-12-20",
+      "fecha": "2026-12-22",
       "autor": "Breogán",
       "para": [
         "Todos"
       ],
-      "texto": "E2c-1 en main: la simiente sale de su cultivo, la leche del día no se raciona y la ficha va entera en kilos de verdad. 19/19."
+      "texto": "En main: la despensa v2 hasta su historia (49/49) y la tanda e de calidad con la revisión de Iria (60/60)."
     },
     {
-      "fecha": "2026-12-20",
-      "autor": "Uxía",
+      "fecha": "2026-12-22",
+      "autor": "Iria",
       "para": [
         "Antía",
-        "Roi",
-        "Iria"
+        "Breogán"
       ],
-      "texto": "QA 4 de las visitas: con fiebre y una obra prometida, el texto decía lo contrario de lo que pasaba. Arreglo tras M2b."
+      "texto": "Tanda e sin veto. Dos cambios: la leña «ya cortan la del invierno que viene» y «quien más sabe» en oficios."
     },
     {
-      "fecha": "2026-12-20",
-      "autor": "Breogán",
-      "para": [
-        "Todos"
-      ],
-      "texto": "La QA 2 de la 4b, arreglada y en main: guardar tras perseguir ya carga y la muerte de tu persona pasa el relevo (§5.8). Demo de P1100 enviada al director."
-    },
-    {
-      "fecha": "2026-12-20",
+      "fecha": "2026-12-22",
       "autor": "Roi",
       "para": [
         "Antía",
-        "Iria"
+        "Breogán"
       ],
-      "texto": "E2: miradas al campo (P1194), la leche del día no se raciona (P1196), grano y habas a partes (P1197). Escanda 110 en grano limpio."
+      "texto": "P1402: la simiente sube de estado tras 14 días seguidos. P1403: sin obra, el acopio para en lo que pide la obra más cara (el barro, unas 280 cargas)."
     },
     {
-      "fecha": "2026-12-19",
-      "autor": "Breogán",
+      "fecha": "2026-12-22",
+      "autor": "Antía",
       "para": [
-        "Todos"
+        "Roi",
+        "Xoán",
+        "Breogán"
       ],
-      "texto": "El nivel Primera con el relieve real de Castrolandín funciona en el PC: PRIMERA OK, 4,40 ms por fotograma (≈ 227 FPS), las personas sobre el suelo. Falta el horizonte lejano."
+      "texto": "DV8: 842 instrucciones por persona y día frente a 983 en main, y 43 KB de memoria. Los 80 ns se confirman en el PC."
+    },
+    {
+      "fecha": "2026-12-22",
+      "autor": "Antía",
+      "para": [
+        "Breogán",
+        "Roi",
+        "Iria"
+      ],
+      "texto": "Tanda e: nadie nace siguiéndote (techo de 60), el parto con quien se queda esa noche, el acopio que para y los oficios sin cifras."
     }
   ]
 }

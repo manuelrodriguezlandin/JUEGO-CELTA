@@ -465,7 +465,7 @@ def check_economy(rel, records: list, errors: list[str]) -> None:
 # sim/src/agenda.cpp (a new parameter goes in both places).
 AGENDA_PARAMETERS = {
     "edad_trabajo": "anios", "edad_adulta": "anios", "dias_final_embarazo": "dias",
-    "dias_puerperio": "dias", "dias_crianza": "dias", "edad_vive_con_hijos": "anios",
+    "dias_puerperio": "dias", "dias_parida": "dias", "dias_crianza": "dias", "edad_vive_con_hijos": "anios",
     "edad_cuida_ninos": "anios", "edad_cuida_hermanos_hasta": "anios", "exponente_tareas_fijas": "exponente", "capacidad_minima_fija": "proporcion",
     "dias_castro_nuevo": "dias", "edad_lleva_el_hogar": "anios", "parentesco_maximo_hogar": "generaciones",
     "umbral_combinar": "proporcion",
@@ -977,6 +977,9 @@ def check_proposal(where, rec, errors: list[str], kinds: set[int]) -> None:
             errors.append(f"{at}: 'id' repetido")
         ids.add(oid)
         check_text(at, opt, "texto", errors)
+        # P1308: no option is called «a medias» (the reduced result is «rebajada»; the option, «Mitad y mitad»).
+        if isinstance(opt.get("texto"), str) and re.match(r"\s*a medias\b", opt["texto"], re.IGNORECASE):
+            errors.append(f"{at}: ninguna opción se llama «a medias» (P1308): {opt['texto']!r}")
         default = "por_defecto" in opt
         if default and opt["por_defecto"] is not True:
             errors.append(f"{at}: 'por_defecto' solo puede ser true")
@@ -1125,11 +1128,26 @@ FOOD_PARAMETERS = {
     "perdon_si": ("proporcion", 0, 1, "num"),
     "prestigio_repartir": ("prestigio", 0, 20, "int"), "prestigio_repartir_corto": ("prestigio", 0, 20, "int"),
     "prestigio_repartir_tope": ("prestigio", 0, 50, "int"), "confianza_encargo_no_vuelve": ("confianza", 0, 20, "int"),
-    "confianza_perdon_pedido": ("confianza", 0, 20, "int"), "coste_abrir_reserva": ("prestigio", 0, 50, "int"), "si_grado2": ("proporcion", 0, 1, "num"),
+    "confianza_perdon_pedido": ("confianza", 0, 20, "int"), "coste_abrir_reserva": ("prestigio", 0, 50, "int"), "consejo_si": ("factor", 1, 3, "num"),
+    "consejo_no": ("factor", 0, 1, "num"), "reciprocidad_dias": ("dias", 0, 3650, "int"),
+    "espera_pedir_vida_dias": ("dias", 0, 365, "int"), "si_grado2": ("proporcion", 0, 1, "num"),
     "si_con_deuda_vencida": ("proporcion", 0, 1, "num"), "factor_generosa": ("proporcion", 0, 2, "num"),
     "factor_celosa": ("proporcion", 0, 2, "num"), "no_devuelve_celosa": ("proporcion", 0, 1, "num"),
     "plazo_dias": ("dias", 1, 3650, "int"), "perdon_anios": ("anios", 0, 20, "int"),
     "lazo_ayuda_anios": ("anios", 0, 20, "int"), "parentesco_lazo2": ("generaciones", 2, 8, "int"),
+    # E3 (economia.md §17.8): the barter inside the castro.
+    "trueque_dia_semana": ("dia", 0, 6, "int"), "anios_leche_valor": ("anios", 0, 10, "int"),
+    "factor_simiente": ("factor", 1, 5, "num"), "necesidad_rojo": ("factor", 0, 10, "num"),
+    "necesidad_ambar": ("factor", 0, 10, "num"), "necesidad_verde": ("factor", 0, 10, "num"),
+    "necesidad_sobra": ("factor", 0, 10, "num"), "ganado_sobra": ("proporcion", 1, 5, "num"),
+    "exigencia_base": ("factor", 0.5, 3, "num"), "exigencia_hambre": ("factor", 1, 3, "num"), "exigencia_generosa": ("factor", 0.5, 3, "num"),
+    "exigencia_celosa": ("factor", 0.5, 3, "num"), "exigencia_grado2": ("factor", -1, 1, "num"),
+    "exigencia_pleito": ("factor", -1, 1, "num"), "exigencia_vencida": ("factor", -1, 1, "num"),
+    "exigencia_ruido": ("factor", 0, 0.5, "num"), "trueque_semanas": ("semanas", 1, 26, "int"),
+    "trueque_minimo_dias": ("dias", 0, 60, "int"), "trueque_casas": ("casas", 0, 20, "int"),
+    "trueque_por_semana": ("tratos", 0, 10, "int"), "trueque_suelo_ganado": ("proporcion", 0, 1, "num"),
+    "palabra_paso": ("proporcion", 0, 0.2, "num"),
+    "palabra_max": ("proporcion", 0, 0.5, "num"),
 }
 CLIMATE_PARAMETERS = {
     # Twin of kClimateParameters in sim/src/food.cpp.
@@ -1245,7 +1263,10 @@ def check_food(rel, records: list, errors: list[str]) -> None:
                       ("ganado_inicial_minimo", "ganado_inicial_maximo"),
                       ("hambre_baja_dias", "hambre_media_dias"), ("hambre_media_dias", "hambre_larga_dias"),
                       ("racion_propia_minima", "racion_propia"), ("fecha_leche_desde", "fecha_leche_hasta"),
-                      ("fecha_escasez_desde", "fecha_escasez_hasta")):
+                      ("fecha_escasez_desde", "fecha_escasez_hasta"),
+                      # E3 (P1123): the need never rises with what a house has (E-M5).
+                      ("necesidad_sobra", "necesidad_verde"), ("necesidad_verde", "necesidad_ambar"),
+                      ("necesidad_ambar", "necesidad_rojo")):
         if low in p and high in p and p[low] > p[high]:
             errors.append(f"{rel}: '{low}' no puede ser mayor que '{high}'")
 
@@ -1986,6 +2007,9 @@ ZONES_PARAMETERS = {
     "lena_aviso_dias": ("dias", 0, 60, "int"),
     "lena_reaccion_casas": ("casas", 1, 20, "int"),
     "lena_inicial_dias": ("dias", 0, 60, "int"),
+    "monton_sobra_cargas": ("cargas", 50, 200, "int"),
+    "lena_sobra_dias": ("dias", 300, 450, "int"),
+    "acopio_vuelve_pct": ("porcentaje", 50, 95, "int"),
 }
 
 
@@ -2239,6 +2263,10 @@ LIFE_PARAMETERS = {
     "visita_viene_dias_nacimiento": ("dias", 0, 60, "int"),
     "visita_viene_dias_convalecencia": ("dias", 0, 30, "int"),
     "visita_viene_confianza_nacimiento": ("confianza", 0, 100, "int"),
+    "embarazo_se_sabe_dias": ("dias", 0, 280, "int"),
+    "embarazo_se_nota_dias": ("dias", 0, 280, "int"),
+    "embarazo_se_mueve_dias": ("dias", 0, 280, "int"),
+    "como_esta_embarazo_dias": ("dias", 1, 60, "int"),
 }
 LIFE_LISTS = {"ayuda_actividades"}
 
@@ -2287,6 +2315,8 @@ def check_life(rel, records: list, errors: list[str]) -> None:
         errors.append(f"{rel}: falta la lista {rid}")
     if seen.get("semanas_sobra", 0) < seen.get("semanas_escasez", 0):
         errors.append(f"{rel}: semanas_sobra no puede ser menor que semanas_escasez")
+    if not (seen.get("embarazo_se_nota_dias", 0) <= seen.get("embarazo_se_mueve_dias", 0) <= seen.get("embarazo_se_sabe_dias", 0)):
+        errors.append(f"{rel}: embarazo_se_nota_dias <= embarazo_se_mueve_dias <= embarazo_se_sabe_dias")
 
 
 # Twin of kTalkParameters in sim/src/talk.cpp (M2, conversacion.md §8.1, §13).
@@ -2432,12 +2462,12 @@ def check_talk(rel, doc: dict, errors: list[str]) -> None:
                      "pista_velada_asamblea": 1, "alba_en_balde_asamblea": 2, "muerte_criatura_cuenta_propia": 2,
                      "nacimiento_propio": 2, "respuesta_robo_vecinos": 2, "respuesta_cerrado": 2, "replica_cerrado_como": 3,
                      "respuesta_no_cerrado": 2, "respuesta_con_fuera": 2, "respuesta_parte": 3, "respuesta_tu_casa": 2,
-                     "replica_tu_lado": 3}
+                     "replica_tu_lado": 3, "respuesta_pide": 3, "pide_no_encabezas": 3, "te_dan": 4, "devolver_ya": 1, "perdonar": 1, "deuda_10b": 3, "replica_cerrado_como_deuda": 3}
             lists = ("velada_entrada", "reproche_motivo", "cumplido", "gracias", "velada_obra", "aviso_alba",
                      "velada_casa_obra", "comida_replica_1", "comida_replica_2", "comida_replica_3", "gracias_luto",
                      "viene_enfermo", "viene_nacimiento", "viene_luto", "viene_ti_llegada",
                      "viene_ti_enfermo", "respuesta_misma_casa", "robo_vecino_replica", "replica_no_cerrado",
-                     "replica_con_fuera", "replica_parte") + tuple(fixed)
+                     "replica_con_fuera", "replica_parte", "pide_grano", "pide_simiente", "replica_pide_si", "replica_pide_mitad", "replica_pide_no", "devuelven", "devuelven_parte", "gracias_devuelto", "replica_devolver_ya", "replica_perdonar", "te_perdonan", "deuda_10a", "deuda_10c", "deuda_10d") + tuple(fixed)
             for key in lists:
                 v = rhythm.get(key, [])
                 if not isinstance(v, list) or any(not isinstance(t, str) or not t for t in v):
@@ -2476,6 +2506,8 @@ def check_talk(rel, doc: dict, errors: list[str]) -> None:
             errors.append(f"{where}: 'primera_vez' solo puede ser true")
         if isinstance(t, dict) and "no_a_tu_casa" in t and t["no_a_tu_casa"] is not True:
             errors.append(f"{where}: 'no_a_tu_casa' solo puede ser true")
+        if isinstance(t, dict) and "sin_respuesta" in t and t["sin_respuesta"] is not True:
+            errors.append(f"{where}: 'sin_respuesta' solo puede ser true")
         # Iria (§12.11): «Hoy» with «he/hemos + participio» needs its pair told later
         # («despues», with «Ayer» and the preterite) or «solo_hoy».
         later = t.get("despues") if isinstance(t, dict) else None
@@ -2501,6 +2533,10 @@ def check_talk(rel, doc: dict, errors: list[str]) -> None:
                 continue
             for j, t in enumerate(a["textos"]):
                 check_text(f"{where}[{k}].textos[{j}]", t)
+                if isinstance(t, dict) and "sin_respuesta" in t:
+                    errors.append(f"{where}[{k}].textos[{j}]: 'sin_respuesta' solo en los textos de una plantilla (P1290)")
+            if "cerrada_si" in a and a["cerrada_si"] not in TALK_CONDITIONS:
+                errors.append(f"{where}[{k}]: 'cerrada_si' con condición desconocida {a['cerrada_si']!r} (P1289)")
             for j, r in enumerate(a.get("replicas") or []):
                 if r.get("si") and r["si"] not in TALK_CONDITIONS:
                     errors.append(f"{where}[{k}].replicas[{j}]: condición desconocida {r['si']!r}")
@@ -2508,6 +2544,7 @@ def check_talk(rel, doc: dict, errors: list[str]) -> None:
                     check_text(f"{where}[{k}].replicas[{j}]", t)
 
     codes = set()
+    groups_of = {}  # P1289: topic code -> ids of its groups
     for i, t in enumerate(doc.get("temas") or []):
         where = f"{rel}.temas[{i}] ({t.get('id')})"
         code = t.get("codigo")
@@ -2515,6 +2552,17 @@ def check_talk(rel, doc: dict, errors: list[str]) -> None:
             errors.append(f"{where}: 'codigo' 0-10, una vez cada uno")
         codes.add(code)
         check_answers(f"{where}.respuestas", t.get("respuestas"))
+        groups = t.get("grupos", [])
+        if not isinstance(groups, list) or len(groups) > 16:
+            errors.append(f"{where}: 'grupos' es una lista de 16 como mucho (P1289)")
+            groups = []
+        ids_g = [g.get("id") for g in groups if isinstance(g, dict)]
+        if len(ids_g) != len(groups) or any(not g for g in ids_g) or len(set(ids_g)) != len(ids_g):
+            errors.append(f"{where}: cada grupo lleva un 'id' propio (P1289)")
+        for g in groups:
+            if isinstance(g, dict):
+                check_answers(f"{where}.grupos[{g.get('id')}].respuestas", g.get("respuestas"))
+        groups_of[code] = set(ids_g)
         if "contigo" in t:
             if code != 7:
                 errors.append(f"{where}: solo el tema 7 lleva 'contigo'")
@@ -2536,6 +2584,11 @@ def check_talk(rel, doc: dict, errors: list[str]) -> None:
             errors.append(f"{where}: condición desconocida {own!r}")
         texts = tpl.get("textos") or []
         conds = [check_text(f"{where}.textos[{j}]", t) for j, t in enumerate(texts)]
+        # P1289: the group of answers is one of its topic's; P1290: «sin_respuesta» only with a topic.
+        if "grupo_respuesta" in tpl and tpl["grupo_respuesta"] not in groups_of.get(tpl.get("tema"), set()):
+            errors.append(f"{where}: 'grupo_respuesta' {tpl['grupo_respuesta']!r} no es un grupo de su tema (P1289)")
+        if tpl.get("tema") == 0 and any(isinstance(t, dict) and t.get("sin_respuesta") for t in texts):
+            errors.append(f"{where}: 'sin_respuesta' en una plantilla sin tema (P1290)")
         # P925: «primera_vez» only in topics 2, 3, 4, 6, 7 and 10 (10h, Iria), and never on every text.
         firsts = sum(1 for t in texts if isinstance(t, dict) and t.get("primera_vez") is True)
         if firsts and tpl.get("tema") not in (2, 3, 4, 6, 7, 10):
@@ -2588,6 +2641,18 @@ PRESTIGE_PARAMETERS = {
     "reservas_tope": ("prestigio", 0, 100, "int"), "acaparar": ("prestigio", 0, 50, "int"),
     "acaparar_dias": ("dias", 7, 91, "int"), "acaparar_tope": ("prestigio", 0, 100, "int"),
     "hambre_evitable": ("prestigio", 0, 100, "int"), "invierno_sin_prever": ("prestigio", 0, 100, "int"),
+    # Calidad 0082 e (P1348-P1350): passive trust cap, goals of the year and concord.
+    "techo_pasivo_confianza": ("confianza", 50, 64, "int"), "meta_prestigio": ("prestigio", 0, 20, "int"),
+    "meta_confianza": ("confianza", 0, 10, "int"), "metas_ofrecidas": ("metas", 1, 3, "int"),
+    "meta_mes_techo": ("mes", 1, 12, "int"), "meta_mes_siega": ("mes", 1, 12, "int"),
+    "meta_lena_dias": ("dias", 1, 730, "int"), "meta_reserva_dias": ("dias", 1, 365, "int"),
+    "meta_ganado_pct": ("porcentaje", 1, 200, "int"), "meta_saber_nivel": ("nivel", 1, 10, "int"),
+    "meta_saber_edad_min": ("anios", 0, 100, "int"), "meta_saber_edad_max": ("anios", 0, 100, "int"),
+    "concordia_pleito": ("puntos", 0, 20, "int"), "concordia_aviso": ("puntos", 0, 20, "int"),
+    "concordia_deuda": ("puntos", 0, 20, "int"), "concordia_hambre": ("puntos", 0, 20, "int"),
+    "concordia_confianza_baja": ("confianza", 0, 100, "int"), "concordia_puntos_baja": ("puntos", 0, 20, "int"),
+    "concordia_confianza_muy_baja": ("confianza", 0, 100, "int"), "concordia_puntos_muy_baja": ("puntos", 0, 20, "int"),
+    "concordia_tensa": ("puntos", 1, 50, "int"), "concordia_mala": ("puntos", 1, 50, "int"),
 }
 
 
@@ -2610,6 +2675,12 @@ def check_prestige(rel, records: list, errors: list[str]) -> None:
             errors.append(f"{rel}: mandar_min no puede ser mayor que mandar_max")
         if seen["imponer_min"] > seen["imponer_max"]:
             errors.append(f"{rel}: imponer_min no puede ser mayor que imponer_max")
+        if seen["meta_saber_edad_min"] > seen["meta_saber_edad_max"]:
+            errors.append(f"{rel}: meta_saber_edad_min no puede ser mayor que meta_saber_edad_max")
+        if seen["concordia_confianza_muy_baja"] > seen["concordia_confianza_baja"]:
+            errors.append(f"{rel}: concordia_confianza_muy_baja no puede ser mayor que concordia_confianza_baja")
+        if seen["concordia_tensa"] >= seen["concordia_mala"]:
+            errors.append(f"{rel}: concordia_tensa debe ser menor que concordia_mala")
         if not seen["rango_te_escuchan"] < seen["rango_te_siguen"] < seen["rango_mandas"]:
             errors.append(f"{rel}: los umbrales de rango deben subir (te_escuchan < te_siguen < mandas)")
 
@@ -2958,6 +3029,7 @@ WAR_PARAMETERS = {
     "pedir_edad_min": ("anios", 14, 100, "int"),  # <contenido>: nunca un niño (Iria, E14)
     "pedir_joven_max": ("anios", 0, 100, "int"),
     "pedir_mujer_max": ("anios", 0, 100, "int"),
+    "vigias_mayores_edad": ("anios", 14, 120, "int"),
     "pedir_descanso_min": ("descanso", 0, 100, "int"),
     "pedir_criatura_dias": ("dias", 0, 3650, "int"),
     "pedir_repetir_dias": ("dias", 0, 3650, "int"),
@@ -3262,8 +3334,21 @@ LARDER_PARAMETERS = {
     "kcal_por_kg_escanda": ("kcal", 1000, 9000, "int"), "kcal_por_kg_cebada": ("kcal", 1000, 9000, "int"),
     "kcal_por_kg_mijo": ("kcal", 1000, 9000, "int"), "kcal_por_kg_panizo": ("kcal", 1000, 9000, "int"),
     "kcal_por_kg_habas": ("kcal", 1000, 9000, "int"), "kcal_por_kg_bellota": ("kcal", 1000, 9000, "int"),
+    # E3b (economia.md §17.6): what is usually given, only to show it.
+    "equivalencia_semanas": ("semanas", 1, 52, "int"), "equivalencia_flecha": ("proporcion", 0, 1, "num"),
+    "equivalencia_kg": ("kg", 1, 100, "int"),
+    # Despensa v2 (despensa-v2.md §2, P1362-P1368, §2.6).
+    "corto_plazo_dias": ("dias", 1, 365, "int"), "ganado_escasez": ("proporcion", 0, 2, "num"),
+    "lena_escasez_dias": ("dias", 0, 120, "int"), "racion_entera_dias": ("dias", 1, 60, "int"),
+    "aviso_escasez_dias": ("dias", 0, 365, "int"),
+    # Despensa v2, D2 (despensa-v2.md §4.7, P1380): the history.
+    "historia_diaria_dias": ("dias", 7, 120, "int"), "historia_semanas": ("semanas", 4, 260, "int"),
 }
 LARDER_STEPS = ("mas_llevadero", "realista", "sin_ayudas")
+# Despensa v2 (P1373): the categories with their fixed codes (twin of kCategoryIds in
+# sim/src/larder.cpp; a new one goes in both, at the end). The first five exist in the core.
+LARDER_CATEGORIES = ("comida", "simiente", "ganado", "lena", "obra", "herramientas", "sal", "tejidos", "ceramica",
+                     "metal", "oro")
 
 
 def check_larder(rel, records: list, errors: list[str]) -> None:
@@ -3271,6 +3356,7 @@ def check_larder(rel, records: list, errors: list[str]) -> None:
     seen: dict = {}
     months = False
     steps: dict = {}
+    categories: list = []
     for i, rec in enumerate(records):
         if not isinstance(rec, dict):
             continue
@@ -3302,8 +3388,17 @@ def check_larder(rel, records: list, errors: list[str]) -> None:
             if ok and not rec["dos_cifras"] >= rec["una_cifra"] >= rec["bajo"]:
                 errors.append(f"{where}: debe ser dos_cifras >= una_cifra >= bajo")
             steps[rid] = True
+        elif kind == "categoria":
+            code = rec.get("codigo")
+            if not is_int(code) or not 0 <= code < len(LARDER_CATEGORIES) or LARDER_CATEGORIES[code] != rec.get("id"):
+                errors.append(f"{where}: 'codigo' debe ser el código fijo de la categoría ({list(LARDER_CATEGORIES)})")
+            elif code != len(categories):
+                errors.append(f"{where}: las categorías van en el orden de sus códigos")
+            if not isinstance(rec.get("rotulo"), str) or not rec.get("rotulo") or not isinstance(rec.get("existe"), bool):
+                errors.append(f"{where}: hacen falta 'rotulo' (texto) y 'existe' (true o false)")
+            categories.append(rec)
         else:
-            errors.append(f"{where}: 'tipo' debe ser parametro, meses o escalon")
+            errors.append(f"{where}: 'tipo' debe ser parametro, meses, escalon o categoria")
     for rid in LARDER_PARAMETERS:
         if rid not in seen:
             errors.append(f"{rel}: falta el parámetro {rid}")
@@ -3315,6 +3410,13 @@ def check_larder(rel, records: list, errors: list[str]) -> None:
     if len(seen) == len(LARDER_PARAMETERS):
         if seen["ganado_rojo"] > seen["ganado_ambar"]:
             errors.append(f"{rel}: ganado_rojo no puede ser mayor que ganado_ambar")
+        if seen["ganado_escasez"] > seen["ganado_rojo"]:
+            errors.append(f"{rel}: ganado_escasez no puede ser mayor que ganado_rojo")
+    if len(categories) < 5:
+        errors.append(f"{rel}: faltan las categorías comida, simiente, ganado, lena y obra")
+    for rec in categories[:5]:
+        if rec.get("existe") is not True:
+            errors.append(f"{rel}: la categoría {rec.get('id')} existe en el núcleo ('existe': true)")
         if seen["flecha_minimo_dias"] > seen["flecha_dias"] or seen["flecha_dias"] > seen["historia_dias"]:
             errors.append(f"{rel}: debe ser flecha_minimo_dias <= flecha_dias <= historia_dias")
 

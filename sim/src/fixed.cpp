@@ -12,19 +12,7 @@ struct U128 {
     std::uint64_t lo;
 };
 
-// Full 64x64 -> 128-bit unsigned product using 32-bit limbs (portable).
-constexpr U128 mul_u64(std::uint64_t a, std::uint64_t b) noexcept {
-    const std::uint64_t a_lo = a & kLow32;
-    const std::uint64_t a_hi = a >> 32;
-    const std::uint64_t b_lo = b & kLow32;
-    const std::uint64_t b_hi = b >> 32;
-    const std::uint64_t p0 = a_lo * b_lo;
-    const std::uint64_t p1 = a_lo * b_hi;
-    const std::uint64_t p2 = a_hi * b_lo;
-    const std::uint64_t p3 = a_hi * b_hi;
-    const std::uint64_t mid = (p0 >> 32) + (p1 & kLow32) + (p2 & kLow32);
-    return U128{p3 + (p1 >> 32) + (p2 >> 32) + (mid >> 32), (p0 & kLow32) | (mid << 32)};
-}
+// The product is fixed_detail::mul_raw (fixed.hpp), inline for the hot loops.
 
 // (hi:lo) / divisor, requires hi < divisor so the quotient fits in 64 bits.
 // Restoring binary long division (portable, no intrinsics).
@@ -77,19 +65,22 @@ std::int64_t shift_div(std::int64_t a, std::int64_t b) noexcept {
     if (num.hi >= ub) {
         return signed_saturate(0, negative, true);
     }
+    // The same quotient without the bit-by-bit division when it fits (P1213,
+    // DV8): a below 2^32 (the numerator fits in 64 bits), or a divisor below
+    // 2^32 (two 64-bit steps of 32 bits each; the low half of num is zero).
+    if (num.hi == 0) {
+        return signed_saturate(num.lo / ub, negative, false);
+    }
+    if (ub <= kLow32) {
+        const std::uint64_t x1 = (num.hi << 32) | (num.lo >> 32);
+        const std::uint64_t q1 = x1 / ub;
+        const std::uint64_t x2 = (x1 % ub) << 32;
+        return signed_saturate((q1 << 32) | (x2 / ub), negative, false);
+    }
     return signed_saturate(div_u128(num, ub), negative, false);
 }
 
 }  // namespace
-
-Fixed operator*(Fixed a, Fixed b) noexcept {
-    const bool negative = (a.raw_ < 0) != (b.raw_ < 0);
-    const U128 p = mul_u64(magnitude(a.raw_), magnitude(b.raw_));
-    // Drop the 32 fractional bits of the product: result = p >> 32.
-    const bool overflow = (p.hi >> 32) != 0;
-    const std::uint64_t mag = (p.hi << 32) | (p.lo >> 32);
-    return Fixed::from_raw(signed_saturate(mag, negative, overflow));
-}
 
 Fixed operator/(Fixed a, Fixed b) noexcept {
     return Fixed::from_raw(shift_div(a.raw_, b.raw_));

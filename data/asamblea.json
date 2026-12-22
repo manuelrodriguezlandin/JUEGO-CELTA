@@ -86,7 +86,7 @@
       ],
       "opciones": [
         {"id": "a", "texto": "Las cabañas primero, hasta tenerlas", "parametros": [100, 0], "por_defecto": true},
-        {"id": "b", "texto": "A medias: la mitad de los brazos a las cabañas", "parametros": [50, 0], "rebaja": [75, 0], "texto_rebaja": "tres de cada cuatro brazos a las cabañas", "esfuerzo": 0, "riesgo": -0.2, "reparto": 0, "necesidad": {"sin_techo": -0.3, "ninos": -0.3, "poca_comida": 0.4}},
+        {"id": "b", "texto": "Mitad y mitad: la mitad de los brazos a las cabañas", "parametros": [50, 0], "rebaja": [75, 0], "texto_rebaja": "tres de cada cuatro brazos a las cabañas", "esfuerzo": 0, "riesgo": -0.2, "reparto": 0, "necesidad": {"sin_techo": -0.3, "ninos": -0.3, "poca_comida": 0.4}},
         {"id": "c", "texto": "El campo primero; las cabañas, tras sembrar el mijo", "parametros": [0, 0], "rebaja": [50, 0], "texto_rebaja": "la mitad de los brazos a las cabañas y la otra mitad al campo", "esfuerzo": 0, "riesgo": -0.4, "reparto": 0, "necesidad": {"sin_techo": -0.6, "ninos": -0.6, "poca_comida": 0.6}}
       ],
       "certeza": "equilibrio"},

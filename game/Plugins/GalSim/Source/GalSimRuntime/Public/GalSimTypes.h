@@ -255,6 +255,11 @@ struct GALSIMRUNTIME_API FGalSimSlot
 	// Length of the slot today, in minutes.
 	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
 	int32 Minutes = 0;
+
+	// When the slot is at home, the house she is in (household id): the mother's for who stays
+	// with her the afternoon of a birth (calidad 0082); 0 when not at home.
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 AtHouse = 0;
 };
 
 USTRUCT(BlueprintType)

@@ -14,6 +14,7 @@ add_library(galsim_core STATIC
   src/farming.cpp
   src/food.cpp
   src/food_lending.cpp
+  src/food_trade.cpp
   src/food_orders.cpp
   src/livestock.cpp
   src/names.cpp
@@ -26,6 +27,7 @@ add_library(galsim_core STATIC
   src/zones.cpp
   src/mountain.cpp
   src/larder.cpp
+  src/larder_memory.cpp
   src/prestige.cpp
   src/conflict_data.cpp
   src/neighbours.cpp
@@ -85,9 +87,10 @@ endif()
 # ADR 0045, P1034): cmake --build --preset unreal --target galsim_text.
 add_library(galsim_text STATIC apps/galsim_texto/text_game.cpp apps/galsim_texto/person_mode.cpp
             apps/galsim_texto/zones_text.cpp apps/galsim_texto/command_text.cpp
-            apps/galsim_texto/conflicts_text.cpp apps/galsim_texto/herd_text.cpp apps/galsim_texto/larder_text.cpp
-            apps/galsim_texto/debts_text.cpp apps/galsim_texto/talk_text.cpp apps/galsim_texto/mountain_text.cpp
-            apps/galsim_texto/visit_text.cpp apps/galsim_texto/bridge_text.cpp apps/galsim_texto/c_game.cpp)
+            apps/galsim_texto/conflicts_text.cpp apps/galsim_texto/herd_text.cpp apps/galsim_texto/larder_text.cpp apps/galsim_texto/larder_export.cpp
+            apps/galsim_texto/debts_text.cpp apps/galsim_texto/trade_text.cpp apps/galsim_texto/talk_text.cpp apps/galsim_texto/mountain_text.cpp
+            apps/galsim_texto/visit_text.cpp apps/galsim_texto/bridge_text.cpp apps/galsim_texto/c_game.cpp
+            apps/galsim_texto/news_text.cpp apps/galsim_texto/goals_text.cpp)
 target_include_directories(galsim_text PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/apps/galsim_texto)
 target_link_libraries(galsim_text PUBLIC galsim::core PRIVATE galsim_build_flags)
 
@@ -146,8 +149,9 @@ if(GALSIM_BUILD_CLI)
   target_compile_definitions(galsim_conflict_criteria PRIVATE GALSIM_DATA_DIR="${PROJECT_SOURCE_DIR}/data")
 
   # Criteria of the economy, E1 the larder in sight (ADR 0076): galsim_economy_criteria --e1 --comprobar.
-  add_executable(galsim_economy_criteria apps/economy_criteria/main.cpp)
-  target_link_libraries(galsim_economy_criteria PRIVATE galsim::core galsim_build_flags)
+  add_executable(galsim_economy_criteria apps/economy_criteria/main.cpp apps/economy_criteria/e3.cpp
+                 apps/economy_criteria/despensa2.cpp)
+  target_link_libraries(galsim_economy_criteria PRIVATE galsim::core galsim_text galsim_build_flags)
   target_compile_definitions(galsim_economy_criteria PRIVATE GALSIM_DATA_DIR="${PROJECT_SOURCE_DIR}/data")
   # Criteria of the mountain that comes back (ADR 0075): galsim_monte_criteria --comprobar.
   add_executable(galsim_monte_criteria apps/monte_criteria/main.cpp)
@@ -175,6 +179,8 @@ if(GALSIM_BUILD_TESTS)
     tests/test_agenda.cpp
     tests/test_assembly.cpp
     tests/test_food.cpp
+    tests/test_food_life.cpp
+    tests/test_trade.cpp
     tests/test_herd.cpp
     tests/test_skills.cpp
     tests/test_construction.cpp
@@ -184,6 +190,7 @@ if(GALSIM_BUILD_TESTS)
     tests/test_zones.cpp
     tests/test_mountain.cpp
     tests/test_larder.cpp
+    tests/test_larder_v2.cpp
     tests/test_prestige.cpp
     tests/test_conflict_data.cpp
     tests/test_neighbours.cpp
@@ -212,6 +219,7 @@ if(GALSIM_BUILD_TESTS)
     tests/test_golden.cpp
     tests/test_text_game.cpp
     tests/test_text_lead.cpp
+    tests/test_text_lend.cpp
     tests/test_person_mode.cpp
   )
   target_include_directories(galsim_tests SYSTEM PRIVATE
@@ -271,7 +279,7 @@ if(GALSIM_BUILD_TESTS)
           -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_interfaz.cmake)
     endforeach()
     # Block 5 (Una vida): the same with the scripts of Una vida, with their options.
-    foreach(vida visita,--sin-vecinos,--seed,42 robo_vida,--seed,9 pleito,--seed,9 balde_alba,--seed,1)
+    foreach(vida visita,--sin-vecinos,--seed,42 robo_vida,--seed,9 pleito,--seed,9 balde_alba,--seed,30)
       string(REPLACE "," ";" _parts "${vida}")
       list(POP_FRONT _parts guion)
       add_test(NAME texto_interfaz_${guion}
@@ -282,6 +290,18 @@ if(GALSIM_BUILD_TESTS)
           -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_interfaz_${guion}
           "-DOPTS=--modo;vida;${_parts}"
           -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_interfaz.cmake)
+    endforeach()
+    # Calidad 0082 d (Uxía's QA 2): every fix of the text, seen on screen
+    # (guiones/se_ve/<caso>.txt and its .esperado).
+    # parto: A4, the day of the birth (calidad-0082.md §13.6).
+    foreach(caso vigias techo_pasivo respuestas responder_dos pena cuidar_tarde comun metas meta_cumplida concordia te_escuchan matanza asamblea_porque parto meta_ganado acopio oficios tarjetas dudas despensa_estados despensa_cargar)
+      add_test(NAME texto_se_ve_${caso}
+        COMMAND ${CMAKE_COMMAND}
+          -DTEXTO=$<TARGET_FILE:galsim_texto>
+          -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/se_ve/${caso}.txt
+          -DESPERADO=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/se_ve/${caso}.esperado
+          -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_se_ve_${caso}
+          -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_se_ve.cmake)
     endforeach()
     add_test(NAME texto_repeticion
       COMMAND ${CMAKE_COMMAND}
@@ -318,8 +338,8 @@ if(GALSIM_BUILD_TESTS)
         "-DNEEDLES=Velada: a casa de los de Alluquius, el mayor, a ver a Vereus.;Vereus está junto al fuego.;Vereus te dice: «;Has ido a ver a Vereus, como dijiste.;(Irás en la velada. Antes de salir se para el tiempo, por si prefieres quedarte.);Ya es la velada: toca ir a casa de los de Alluquius, el mayor, a ver a Vereus.;(Para quedarte en casa: hacer cuidar.)"
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
 
-    # P1221 a: no «Mañana iré…» on the eve of an assembly (seed 42, Reburra, 20 June; moved
-    # out of visita.txt when P1301 halved the catarros of the warm seasons, QA 0082).
+    # P1221 a: no «Mañana iré…» on the eve of an assembly (seed 42, Alluquius, 19-III-299, a
+    # fever; Reburra's 20-VI-300 was the second telling of a death, gone with calidad 0082 d B2).
     add_test(NAME texto_visita_asamblea
       COMMAND ${CMAKE_COMMAND}
         -DTEXTO=$<TARGET_FILE:galsim_texto>
@@ -330,8 +350,8 @@ if(GALSIM_BUILD_TESTS)
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
 
     # QA 4 of the visits (Q4-1, P1226): what the dawn knows closes the promise before the
-    # agenda plans the day (seed 28: with fever she stays at home, not at the visit; seed 1 and
-    # the work until P1301 of QA 0082 halved the catarros of the warm seasons), and the
+    # agenda plans the day (seed 30: with fever she stays at home, not at the visit; seed 28 until
+    # the birth with a woman of another house, calidad 0082c; seed 1 and the work until P1301), and the
     # night reads her body at the start of the slot (seed 5: she went, then caught a catarro).
     add_test(NAME texto_balde_alba
       COMMAND ${CMAKE_COMMAND}
@@ -341,8 +361,8 @@ if(GALSIM_BUILD_TESTS)
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_balde_alba
         -DTEXTO_OPTS=
         -DGALSIM_OPTS=--vecinos
-        -DSEED=28
-        "-DNEEDLES=Con esta calentura no vas a ir a ver a Bloena.;Hoy has hecho: descansar · descansar · descansar."
+        -DSEED=30
+        "-DNEEDLES=Con esta calentura no vas a ir a ver a Mearus.;Hoy has hecho: descansar."
         "-DABSENT=Hoy has hecho: descansar · descansar · reunirse."
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
     add_test(NAME texto_balde_noche
@@ -358,6 +378,33 @@ if(GALSIM_BUILD_TESTS)
         "-DABSENT=No has podido ir a ver a Reburrus"
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
 
+    # E2d (economia.md §16.6, P1279): in Una vida a kin house asks hers for grain (seed 12, Mearus):
+    # «la mitad», then her house asks (903) and forgives (906); repeated and saved with the answer of the day.
+    add_test(NAME texto_pide_vida
+      COMMAND ${CMAKE_COMMAND}
+        -DTEXTO=$<TARGET_FILE:galsim_texto>
+        -DGALSIM=$<TARGET_FILE:galsim_cli>
+        -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/pide_vida.txt
+        -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_pide_vida
+        -DTEXTO_OPTS=
+        -DGALSIM_OPTS=--vecinos
+        -DSEED=12
+        "-DNEEDLES=Se te acerca Caturo [22]: «;¿nos dejáis algo de grano?;  2 Os podemos dejar la mitad.;Le dices: «Os podemos dejar la mitad.»;Le dices: «Lo que nos debéis, dejadlo: ya está.»"
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
+
+    # E2d (§20 of the bank): what was lent comes back, told in the evening (seed 15, Boutius).
+    add_test(NAME texto_devuelven
+      COMMAND ${CMAKE_COMMAND}
+        -DTEXTO=$<TARGET_FILE:galsim_texto>
+        -DGALSIM=$<TARGET_FILE:galsim_cli>
+        -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/devuelven.txt
+        -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_devuelven
+        -DTEXTO_OPTS=
+        -DGALSIM_OPTS=--vecinos
+        -DSEED=15
+        "-DNEEDLES=Veroblius: «Lo del verano: aquí está, todo."
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
+
     # P1100 (ADR 0063 §20.13): in Una vida, the night of a theft heard whose
     # party she leads (seed 9, Veroblius): she decides the chase and the
     # encounter; repeated from its orders (also by galsim --vecinos --modo
@@ -371,7 +418,7 @@ if(GALSIM_BUILD_TESTS)
         -DTEXTO_OPTS=
         -DGALSIM_OPTS=--vecinos
         -DSEED=9
-        "-DNEEDLES=ROBO DE ESTA NOCHE · Tu casa · la vaca;· Encabezas tú.;Si no dices nada: sales tras ellos esta noche con;lo decide tu carácter;Juntas a cinco y salís a media mañana;Si los alcanzáis, hablarás con ellos: devolverán al menos la mitad;Anoche los de abajo se llevaron la vaca de tu casa: juntas gente para salir;Juntaste gente y salisteis;hablaste con ellos y la devolvieron"
+        "-DNEEDLES=ROBO DE ESTA NOCHE · Tu casa · la vaca;· Encabezas tú.;Si no dices nada: sales tras ellos esta noche con;lo decide tu carácter;Juntas a cinco y salís a media mañana;Si los alcanzáis, hablarás con ellos: devolverán al menos la mitad;Anoche los de abajo se llevaron la vaca de tu casa: juntas gente para salir;Juntaste gente y salisteis;Llegasteis tarde: los de abajo viven muy cerca"
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
 
     # M2b (conversacion.md §13.5): a dispute between two other houses told in Una vida
@@ -385,7 +432,7 @@ if(GALSIM_BUILD_TESTS)
         -DTEXTO_OPTS=
         -DGALSIM_OPTS=--vecinos
         -DSEED=9
-        "-DNEEDLES=Burnus: «Lo de los de Veroblius y los de Vecius llegó a los golpes. Hubo que separarlos.»;Le dices: «¿Y vosotros de parte de quién estáis?»;Burnus: «Con ninguno. Que lo arreglen ellos.»;Que los de Veroblius y los de Vecius llegaron a las manos; te lo dijo Burnus, de oídas;Lo de los de Veroblius y los de Vecius: los de Burnus no están ni con los de Veroblius ni con los de Vecius"
+        "-DNEEDLES=Viriatus: «Hubo empujones y golpes entre los de Veroblius y los de Vecius.»;Le dices: «¿Y vosotros de parte de quién estáis?»;Viriatus: «Con ninguno. Que lo arreglen ellos.»;Que los de Veroblius y los de Vecius llegaron a las manos; te lo dijo Viriatus, de oídas;Lo de los de Veroblius y los de Vecius: los de Viriatus no están ni con los de Veroblius ni con los de Vecius"
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
 
     # The same with a year of zones and errands (ADR 0055): repeated from its
@@ -412,7 +459,7 @@ if(GALSIM_BUILD_TESTS)
         -DGALSIM=$<TARGET_FILE:galsim_cli>
         -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/mando.txt
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_mando
-        "-DNEEDLES=Mandar · 10;porque lo mandas;Prestigio: 20 · Te escuchan (confianza 54;por debajo de 30, «Te oyen»;al cerrar la estación;Ni suman ni restan: Burnus (mandaste a su casa);casas confían más en ti (confianza media 65): «Te siguen»"
+        "-DNEEDLES=Mandar · 10;porque lo mandas;Prestigio: 20 · Te escuchan (confianza 53;por debajo de 30, «Te oyen»;al cerrar la estación;Ni suman ni restan: Burnus (mandaste a su casa);la meta del año es techo para todas las casas;Confianza media 59 (+1 desde la estación pasada): «Te escuchan»; «Te siguen» en 65."
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_repeticion.cmake)
     add_test(NAME texto_mando_guardar
       COMMAND ${CMAKE_COMMAND}
@@ -460,9 +507,9 @@ if(GALSIM_BUILD_TESTS)
         -DGALSIM=$<TARGET_FILE:galsim_cli>
         -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/robo.txt
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_robo
-        -DTEXTO_OPTS=
-        -DGALSIM_OPTS=--vecinos
-        "-DNEEDLES=EL PLAN SI VIENEN;(por defecto);Reburrus [7] será quien cure;(Se corta el tiempo tras 24 días: esta noche se han llevado ganado.);ROBO DE ESTA NOCHE · La casa de Vecius;Esta noche, sin que nadie lo oiga, se llevan la vaca de la casa de Vecius;el castro se pondrá atento: desde mañana;salió tras ellos con;Los alcanzaron y hubo golpes;volvió con un golpe;ya está bien de la herida;Las casas empiezan a quejarse: llevan treinta días;Siguen las quejas por velar sin motivo;velar sin motivo: −;Lo que arriesga cada opción:;Reburrus [7] se queda para curar a los que vuelvan.;El castro vuelve a dormir tranquilo"
+        -DTEXTO_OPTS=--sin-trueque
+        "-DGALSIM_OPTS=--vecinos;--sin-trueque"
+        "-DNEEDLES=EL PLAN SI VIENEN;(por defecto);Reburrus [7] será quien cure;(Se corta el tiempo tras 24 días: esta noche se han llevado ganado.);ROBO DE ESTA NOCHE · La casa de Vecius;Esta noche, sin que nadie lo oiga, se llevan la vaca de la casa de Vecius;el castro se pondrá atento: desde mañana;salió tras ellos con;Los alcanzaron y hubo golpes;trae un corte;ya está bien de la herida;Las casas empiezan a quejarse: llevan treinta días;Siguen las quejas por velar sin motivo;velar sin motivo: −;Lo que arriesga cada opción:;Reburrus [7] se queda para curar a los que vuelvan.;El castro vuelve a dormir tranquilo"
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_repeticion.cmake)
     add_test(NAME texto_robo_guardar
       COMMAND ${CMAKE_COMMAND}
@@ -514,6 +561,23 @@ if(GALSIM_BUILD_TESTS)
         -DTEXTO=$<TARGET_FILE:galsim_texto>
         -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/deudas.txt
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_deudas_guardar
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_guardar.cmake)
+    # The barter inside the castro in sight (E3b, ADR 0083): a year without
+    # orders with what is usually given, the trades in the report and the
+    # card; repeated from its orders and cut with save, quit and load.
+    add_test(NAME texto_trueque
+      COMMAND ${CMAKE_COMMAND}
+        -DTEXTO=$<TARGET_FILE:galsim_texto>
+        -DGALSIM=$<TARGET_FILE:galsim_cli>
+        -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/trueque.txt
+        -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_trueque
+        "-DNEEDLES=LO QUE SE SUELE DAR EN CASTROLANDÍN;la casa de Boutius da una oveja a la de Veroblius a cambio de unos 20 kg de grano;Este año ha dado unos 20 kg de grano por 2 ovejas (en verano);Este año ha dado una oveja por grano (en verano);LO QUE SE MUEVE (los últimos 28 días);una oveja         unos"
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_repeticion.cmake)
+    add_test(NAME texto_trueque_guardar
+      COMMAND ${CMAKE_COMMAND}
+        -DTEXTO=$<TARGET_FILE:galsim_texto>
+        -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/trueque.txt
+        -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_trueque_guardar
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_guardar.cmake)
 
     # Performance tests (ADR 0029, ADR 0041), timed against a budget. Only in

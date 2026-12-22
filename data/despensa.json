@@ -1,7 +1,7 @@
 {
   "esquema": "despensa",
   "version": 1,
-  "descripcion": "La despensa a la vista, E1 de la economía (docs/diseno/economia.md §15, P900–P915; ADR 0076): lo justo, el margen y el semáforo de cada casa y cosa, el redondeo por confianza (decidido, 37a) y los avisos. Solo lectura: nada de esto cambia la partida. Todo es equilibrio sin fuente antigua; se mide con galsim_economy_criteria --e1.",
+  "descripcion": "La despensa a la vista, E1 de la economía (docs/diseno/economia.md §15, P900–P915; ADR 0076): lo justo, el margen y el semáforo de cada casa y cosa, el redondeo por confianza (decidido, 37a) y los avisos. Solo lectura: nada de esto cambia la partida. Todo es equilibrio sin fuente antigua; se mide con galsim_economy_criteria --e1. Despensa v2 (decisión 0084, docs/diseno/despensa-v2.md): las rayas C y S, los cinco estados y las categorías.",
   "registros": [
     {
       "id": "dias_minimos_comida",
@@ -217,6 +217,33 @@
       "nota": "Solo para enseñar (§16.7; Iria, §15.13 punto 3): la bellota en kilos. 2800–3800; un parámetro propio, aunque hoy coincida con kcal_por_kg de comida.json. La carne se enseña con la media de kcal_por_kg_carne de las especies de comida.json."
     },
     {
+      "id": "equivalencia_semanas",
+      "tipo": "parametro",
+      "unidad": "semanas",
+      "valor": 8,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "Solo para enseñar (§17.6, P1129): las semanas de tratos que se leen para «o 3 cabras» (lo que más se cambió por cada cosa)."
+    },
+    {
+      "id": "equivalencia_flecha",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 0.10,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "Solo para enseñar (§17.6, P1129): lo que se suele dar «sube» o «baja» frente al día de trueque anterior si cambia más de esta parte."
+    },
+    {
+      "id": "equivalencia_kg",
+      "tipo": "parametro",
+      "unidad": "kg",
+      "valor": 10,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "Solo para enseñar (§17.6): el grano o las habas de cada fila de «trueque» («10 kg de mijo»), lo de un cesto (§17.8; Iria, §17.13). Sin medidas documentadas del Noroeste prerromano [CONSENSO sobre la ausencia]."
+    },
+    {
       "id": "meses_invierno_lena",
       "tipo": "meses",
       "meses": [
@@ -265,6 +292,179 @@
       "certeza": "equilibrio",
       "documento": "docs/diseno/economia.md",
       "nota": "«Sin ayudas» (§3.3): una cifra con 60 o más, horquilla con 30–59 y el doble de ancha por debajo de 30 (dos_cifras 101: nunca)."
+    },
+    {
+      "id": "corto_plazo_dias",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 30,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/despensa-v2.md",
+      "nota": "La raya C de la comida (despensa v2, P1362): lo justo de los próximos días, con la misma cuenta que lo justo hasta la siega (lo sembrado por lo bajo, la leche y la carne previstas en ese plazo); nunca por encima de lo justo. Por debajo, «escasez». Palanca de DV3: 30 → 21."
+    },
+    {
+      "id": "ganado_escasez",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 0.25,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/despensa-v2.md",
+      "nota": "La raya C del ganado (P1364): por debajo de esta parte del nivel del castro por unidad de consumo, «escasez». Sin la regla de «sin hembra de cría» (P1390): el núcleo no lleva el sexo de los animales, y «menos de una cabeza entera» es el ciclo normal del cerdo tras la matanza."
+    },
+    {
+      "id": "lena_escasez_dias",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/despensa-v2.md",
+      "nota": "La raya C de la leñera (P1365): con menos días de lumbre, «escasez»."
+    },
+    {
+      "id": "racion_entera_dias",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 7,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/despensa-v2.md",
+      "nota": "Escasez por ración (P1362, P1368): una casa que come por debajo de umbral_hambre (comida.json) está en «escasez» hasta que come a ración entera estos días seguidos."
+    },
+    {
+      "id": "aviso_escasez_dias",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 14,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/despensa-v2.md",
+      "nota": "El aviso de «escasez» de comida (§2.6) no sale si esa casa tuvo un aviso de comida en estos días."
+    },
+    {
+      "id": "historia_diaria_dias",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 35,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/despensa-v2.md",
+      "nota": "Días de la historia diaria de cada casa y del castro (§4.7, P1380): «el último mes», día a día, con margen."
+    },
+    {
+      "id": "historia_semanas",
+      "tipo": "parametro",
+      "unidad": "semanas",
+      "valor": 104,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/despensa-v2.md",
+      "nota": "Semanas de la historia semanal (la foto del día % 7 == 0, P1212; §4.7): dos años, para comparar con el año pasado."
+    },
+    {
+      "id": "comida",
+      "tipo": "categoria",
+      "codigo": 0,
+      "rotulo": "Comida",
+      "existe": true,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/despensa-v2.md",
+      "nota": "Categoría de la despensa (P1373; rótulos de Iria, §12). Sale cuando el núcleo la lleve («existe»)."
+    },
+    {
+      "id": "simiente",
+      "tipo": "categoria",
+      "codigo": 1,
+      "rotulo": "Simiente",
+      "existe": true,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/despensa-v2.md",
+      "nota": "Categoría de la despensa (P1373; rótulos de Iria, §12). Sale cuando el núcleo la lleve («existe»)."
+    },
+    {
+      "id": "ganado",
+      "tipo": "categoria",
+      "codigo": 2,
+      "rotulo": "Ganado",
+      "existe": true,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/despensa-v2.md",
+      "nota": "Categoría de la despensa (P1373; rótulos de Iria, §12). Sale cuando el núcleo la lleve («existe»)."
+    },
+    {
+      "id": "lena",
+      "tipo": "categoria",
+      "codigo": 3,
+      "rotulo": "Leña",
+      "existe": true,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/despensa-v2.md",
+      "nota": "Categoría de la despensa (P1373; rótulos de Iria, §12). Sale cuando el núcleo la lleve («existe»)."
+    },
+    {
+      "id": "obra",
+      "tipo": "categoria",
+      "codigo": 4,
+      "rotulo": "Obra",
+      "existe": true,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/despensa-v2.md",
+      "nota": "Categoría de la despensa (P1373; rótulos de Iria, §12). Sale cuando el núcleo la lleve («existe»)."
+    },
+    {
+      "id": "herramientas",
+      "tipo": "categoria",
+      "codigo": 5,
+      "rotulo": "Herramientas",
+      "existe": false,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/despensa-v2.md",
+      "nota": "Categoría de la despensa (P1373; rótulos de Iria, §12). Sale cuando el núcleo la lleve («existe»)."
+    },
+    {
+      "id": "sal",
+      "tipo": "categoria",
+      "codigo": 6,
+      "rotulo": "Sal",
+      "existe": false,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/despensa-v2.md",
+      "nota": "Categoría de la despensa (P1373; rótulos de Iria, §12). Sale cuando el núcleo la lleve («existe»)."
+    },
+    {
+      "id": "tejidos",
+      "tipo": "categoria",
+      "codigo": 7,
+      "rotulo": "Tejidos y lana",
+      "existe": false,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/despensa-v2.md",
+      "nota": "Categoría de la despensa (P1373; rótulos de Iria, §12). Sale cuando el núcleo la lleve («existe»)."
+    },
+    {
+      "id": "ceramica",
+      "tipo": "categoria",
+      "codigo": 8,
+      "rotulo": "Cerámica",
+      "existe": false,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/despensa-v2.md",
+      "nota": "Categoría de la despensa (P1373; rótulos de Iria, §12). Sale cuando el núcleo la lleve («existe»)."
+    },
+    {
+      "id": "metal",
+      "tipo": "categoria",
+      "codigo": 9,
+      "rotulo": "Metal",
+      "existe": false,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/despensa-v2.md",
+      "nota": "Categoría de la despensa (P1373; rótulos de Iria, §12). Sale cuando el núcleo la lleve («existe»)."
+    },
+    {
+      "id": "oro",
+      "tipo": "categoria",
+      "codigo": 10,
+      "rotulo": "Oro y adornos",
+      "existe": false,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/despensa-v2.md",
+      "nota": "Categoría de la despensa (P1373; rótulos de Iria, §12). Sale cuando el núcleo la lleve («existe»)."
     }
   ]
 }

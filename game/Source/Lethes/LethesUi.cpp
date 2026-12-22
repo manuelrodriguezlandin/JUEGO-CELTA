@@ -584,13 +584,25 @@ namespace LethesUi
 	int32 LightOf(const FString& Cell, FString& OutRest)
 	{
 		const FString Trimmed = Cell.TrimStartAndEnd();
-		// colour_word of larder_text.cpp: "ROJO", "ambar" (or "ambar?", not sure yet), "verde".
-		const FString Amber = FString(TEXT("")) + Ch(0x00E1) + TEXT("mbar");
-		const struct
+		// state_word of larder_text.cpp (despensa v2, P1361): the five states, and with
+		// a range "?..?" around; until the kit has five shapes (D7, Xoan), on the three
+		// lights of E1: escasez and justo por ahora red, suficiente amber, the others green.
+		const FString Ano = FString(TEXT("A")) + Ch(0x00D1) + TEXT("O");
+		const FString Open = FString(TEXT("")) + Ch(0x00BF);
+		const FString Plain[5] = {FString(TEXT("ESCASEZ")), FString(TEXT("JUSTO POR AHORA")), FString(TEXT("SUFICIENTE")),
+			FString(TEXT("PARA UN ")) + Ano + TEXT(" MALO"), FString(TEXT("SOBRA"))};
+		const int32 PlainLight[5] = {0, 0, 1, 2, 2};
+		struct FWord
 		{
 			FString Word;
 			int32 Light;
-		} Words[] = {{FString(TEXT("ROJO")), 0}, {Amber + TEXT("?"), 1}, {Amber, 1}, {FString(TEXT("verde")), 2}};
+		};
+		TArray<FWord> Words;
+		for (int32 Index = 0; Index < 5; ++Index)
+		{
+			Words.Add({Open + Plain[Index] + TEXT("?"), PlainLight[Index]});
+			Words.Add({Plain[Index], PlainLight[Index]});
+		}
 		for (const auto& Entry : Words)
 		{
 			if (Trimmed.EndsWith(Entry.Word, ESearchCase::CaseSensitive) &&

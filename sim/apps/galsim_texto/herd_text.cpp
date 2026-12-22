@@ -15,6 +15,7 @@
 #include "galsim/calendar.hpp"
 #include "galsim/event_kinds.hpp"
 #include "galsim/food.hpp"
+#include "galsim/mountain.hpp"
 #include "galsim/orders.hpp"
 #include "text_game.hpp"
 
@@ -84,6 +85,19 @@ std::string whole_heads(const std::array<Fixed, kS>& heads, bool all) {
         if (n > 0 || all) parts.push_back(count(n, k));
     }
     return parts.empty() ? std::string("ninguna cabeza") : join(parts);
+}
+
+// B8 (calidad 0082 d): the castro's heads as seen, the sum of each house's whole heads
+// (one reckoning: the total is what the houses show), or the castro's own without houses.
+std::array<Fixed, kS> seen_heads(const HerdView& v) {
+    if (v.houses.empty()) return v.heads;
+    std::array<std::int64_t, kS> sum{};
+    for (const HerdView::House& h : v.houses) {
+        for (std::size_t k = 0; k < kS; ++k) sum[k] += h.heads[k].round_int();
+    }
+    std::array<Fixed, kS> out{};
+    for (std::size_t k = 0; k < kS; ++k) out[k] = Fixed::from_int(static_cast<std::int32_t>(std::min<std::int64_t>(sum[k], INT32_MAX)));
+    return out;
 }
 
 std::string tenths(Fixed value) {
@@ -215,10 +229,31 @@ std::string TextGame::herd_day_line(std::int64_t day, std::int64_t kept, std::in
     return line + ".";
 }
 
+// P1302 (calidad 0082 e): «Matanza de otoño: 4 ovejas y 2 cabras.», every slaughter day; when
+// the castro keeps or kills more than usual, the line of herd_day_line says why, after it.
+std::string TextGame::herd_slaughter_line(const Event& e) const {
+    std::vector<std::string> parts;
+    for (std::size_t k = 0; k < kS; ++k) {
+        const std::int64_t n = herd_value::heads(e.value, k);
+        if (n > 0) parts.push_back(count(n, k));
+    }
+    bool usual = true;
+    for (const Event& o : world_.events().between(e.day, e.day)) {
+        if ((o.kind == event_kind::kHerdRebuild || o.kind == event_kind::kHerdSurplus) && o.subject == kNobody &&
+            static_cast<SettlementId>(o.object) == castro_) {
+            usual = false;
+        }
+    }
+    const HerdView v = food_ != nullptr ? food_->herd_view(world_, castro_) : HerdView{};
+    return "Matanza de otoño: " + join(parts) + "." +
+           (usual && v.on && v.norm109 == 0 ? " El ganado pasa el invierno como el año pasado." : std::string());
+}
+
 // The castro's lines of «ganado» (its title, each species with its plan and the pasture) and one house's line:
 // the same for the panel and for the sheet of a house's herd (galsim_game_sheet, GALSIM_SHEET_HERD).
 void TextGame::herd_castro_lines(const HerdView& v, std::ostream& out) const {
     out << "EL GANADO · " << settlement_name(castro_) << " (cabezas; lo que toca por boca es lo que había al fundar el castro)\n";
+    const std::array<Fixed, kS> seen = seen_heads(v);
     for (std::size_t k = 0; k < kS; ++k) {
         const std::string when = "el " + format_date_es(date_from_days(world_.config().start_year, v.next_day[k]));
         const std::int64_t d = v.norm109;
@@ -242,7 +277,7 @@ void TextGame::herd_castro_lines(const HerdView& v, std::ostream& out) const {
                    : d > 0 ? when + " se sacrifica más, como acordó la asamblea"
                            : when + " se guardan más animales, como acordó la asamblea";
         }
-        out << "  " << kTitle[k] << ": " << v.heads[k].round_int() << " · " << state_word(v, k) << " · " << plan << "\n";
+        out << "  " << kTitle[k] << ": " << seen[k].round_int() << " · " << state_word(v, k) << " · " << plan << "\n";
     }
     if (const std::string pasture = pasture_line(); !pasture.empty()) out << pasture << "\n";
 }
@@ -282,7 +317,7 @@ bool TextGame::herd_sheet(PersonId house, std::ostream& out) const {
 std::string TextGame::herd_people_line() const {
     const HerdView v = food_ != nullptr ? food_->herd_view(world_, castro_) : HerdView{};
     if (!v.on) return {};
-    std::string line = "Ganado: " + whole_heads(v.heads, true);
+    std::string line = "Ganado: " + whole_heads(seen_heads(v), true);
     // «pocas vacas y pocos cerdos»: a mixed list never takes «pocas» for the pigs (Iria, 18-12).
     if (v.rebuilding != 0) line += "; " + few(v.rebuilding) + " para tanta gente";
     if (v.surplus != 0) line += "; sobran " + words(v.surplus, kMany);
@@ -319,6 +354,28 @@ void TextGame::herd_test_view(std::ostream& out) const {
         out << " · " << tenths(Fixed::ratio(h.units_x100, 100)) << " unidades" << (h.short_of_food ? " · pasa hambre" : "")
             << "\n";
     }
+}
+
+// P1302, second half (calidad 0082 e): with food and pasture to spare, the autumn assembly puts the
+// 109 in front as a question: «Hay pasto y comida: ¿pasa más ganado el invierno?». Every house above
+// its margin, no species at or near the limit of sobrar, and the pasture not short (mountain).
+std::string TextGame::herd_more_question() const {
+    const HerdView v = food_ != nullptr ? food_->herd_view(world_, castro_) : HerdView{};
+    if (!v.on || v.surplus != 0 || v.near_surplus != 0 || assembly_ == nullptr) return {};
+    const CastroCover cover = food_->cover_today(world_, castro_, false);
+    if (cover.size() == 0) return {};
+    for (std::size_t g = 0; g < cover.size(); ++g) {
+        if (cover.free[g] + cover.reserve[g] < cover.margin[g]) return {};
+    }
+    if (mountain_ != nullptr && mountain_->pasture_factor(castro_) < Fixed::one()) return {};
+    const Proposal* proposal = assembly_->data().find(order_kind::kWinteringStock);
+    if (proposal == nullptr) return {};
+    for (const ProposalOption& o : proposal->options) {
+        if (!o.has_params || o.params[0] >= 0) continue;
+        return "Hay pasto y comida: ¿pasa más ganado el invierno? («proponer " + proposal->id + " " + o.id + "»: " +
+               option_name(o.text) + ")";
+    }
+    return {};
 }
 
 std::string TextGame::herd_assembly_text() const {

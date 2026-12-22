@@ -2,8 +2,9 @@
 # Mandar. Lo usan las pruebas texto_mando y texto_mando_guardar de ctest y la
 # demo docs/demos/mando.md. Las líneas que empiezan por # no se leen.
 #
-# Día 0: la ayuda marca las zonas y pedimos dos encargos.
+# Día 0: la ayuda marca las zonas y pedimos dos encargos; la meta del año, la primera (P1349).
 zona sugerir
+meta 1
 encargo 43 explorar monte 3
 encargo 91 explorar monte 3
 dia
@@ -22,8 +23,8 @@ seguir
 dia
 seguir
 dia
-# Dos años y medio más cuidando a las casas: la confianza media pasa de 65
-# y llega «Te siguen» (P656; con 55 llegaba al acabar el primer año).
+# Dos años y medio más sin hacer nada: lo que llega solo para en 60 (P1348), así que la
+# confianza media se queda por debajo y no llega «Te siguen» (antes de la calidad 0082 e, sí).
 seguir
 dia
 seguir

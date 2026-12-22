@@ -324,7 +324,9 @@ RHYTHM_KEYS = ("velada_entrada", "aviso_dejaras", "reproche_motivo", "cumplido",
                # speaks, D her house is a party) and their replies (Iria, 20-12-2026).
                "respuesta_cerrado", "replica_cerrado_como", "respuesta_no_cerrado", "replica_no_cerrado",
                "respuesta_con_fuera", "replica_con_fuera", "respuesta_parte", "replica_parte", "respuesta_tu_casa",
-               "replica_tu_lado")
+               "replica_tu_lado",
+               # E2d (economia.md §16.6, P1279): the help between kin in Una vida, passed from §20 of the bank.
+               "pide_grano", "pide_simiente", "respuesta_pide", "replica_pide_si", "replica_pide_mitad", "replica_pide_no", "pide_no_encabezas", "te_dan", "devuelven", "devuelven_parte", "gracias_devuelto", "devolver_ya", "replica_devolver_ya", "perdonar", "replica_perdonar", "te_perdonan", "deuda_10a", "deuda_10b", "deuda_10c", "deuda_10d", "replica_cerrado_como_deuda")
 # Lists the core and the text read by position (twin of talk.cpp and validar_datos.py).
 RHYTHM_FIXED = {"cumplido_visita": 2, "aviso_alba_p976": 2, "aviso_alba_cambio": 2, "pista_alba": 2, "comida_respuesta": 2,
                 "visita_plan": 3, "visita_llegada": 3, "visita_donde": 10, "visita_balde": 4, "gracias_visita": 5,
@@ -334,7 +336,8 @@ RHYTHM_FIXED = {"cumplido_visita": 2, "aviso_alba_p976": 2, "aviso_alba_cambio":
                 "muerte_criatura_propia": 4, "pista_velada_ocupada": 2, "pista_velada_asamblea": 1,
                 "alba_en_balde_asamblea": 2, "muerte_criatura_cuenta_propia": 2, "nacimiento_propio": 2,
                 "respuesta_robo_vecinos": 2, "respuesta_cerrado": 2, "replica_cerrado_como": 3, "respuesta_no_cerrado": 2,
-                "respuesta_con_fuera": 2, "respuesta_parte": 3, "respuesta_tu_casa": 2, "replica_tu_lado": 3}
+                "respuesta_con_fuera": 2, "respuesta_parte": 3, "respuesta_tu_casa": 2, "replica_tu_lado": 3,
+                "respuesta_pide": 3, "pide_no_encabezas": 3, "te_dan": 4, "devolver_ya": 1, "perdonar": 1, "deuda_10b": 3, "replica_cerrado_como_deuda": 3}
 
 
 def parse_rhythm(text):
@@ -484,6 +487,70 @@ TOPICS = [
 ]
 
 
+# P1289 (§21 of the bank): the groups of answers of topic 1 and their templates. The texts are
+# written here, like the topics' answers, and checked against §21 (check_groups).
+GROUP_OF = {"1a": "tiempo", "1c": "tiempo", "1g": "tiempo", "1h": "tiempo", "1i": "faena", "1j": "bellota",
+            "1k": "matanza", "1l": "matanza"}
+
+
+def own(text):
+    return {"texto": text, "si": "de_tu_casa"}
+
+
+def topic1_groups():
+    replies = TOPICS[1]["respuestas"][0]["replicas"]  # the replies by the reserves of §1, unchanged
+    reserves = "¿Y nosotros? ¿Llegaremos a la siega?"
+    return [
+        {"id": "tiempo", "respuestas": [
+            R("lena_a_mano", ["Habrá que tener leña a mano."]),
+            dict(R("peor_en_siega", ["Peor sería en la siega."]), cerrada_si="en_siega"),
+            R("ya_pasara", ["Ya pasará."], True)]},
+        {"id": "faena", "respuestas": [
+            # Iria (§21): to her own house, «Allí estaré.» (no new promise: the chore is her house's).
+            R("necesitais_manos", ["¿Necesitáis manos?", own("Allí estaré.")]),
+            R("estaremos", ["Estaremos."]),
+            R("ya_veremos", ["Ya veremos."], True)]},
+        {"id": "bellota", "respuestas": [
+            R("como_andais_grano", ["¿Y vosotros, cómo andáis de grano?", own(reserves)], replicas=replies),
+            R("lo_que_de_el_monte", ["Lo que dé el monte, eso habrá."]),
+            R("ya_veremos", ["Ya veremos."], True)]},
+        {"id": "matanza", "respuestas": [
+            R("como_andais_invierno", ["¿Y vosotros, cómo andáis para el invierno?", own(reserves)], replicas=replies),
+            R("mejor_asi", ["Mejor así."]),
+            R("ya_veremos", ["Ya veremos."], True)]},
+    ]
+
+
+def parse_groups(text):
+    """§21 of the bank: the three answers of each group (by key) and the texts without answer (P1290)."""
+    m = re.search(r"^## 21\..*?(?=^## |\Z)", text, re.M | re.S)
+    if not m:
+        raise SystemExit("falta §21 del banco (respuestas del tema 1 por grupo)")
+    section = m.group(0)
+    groups, cur = {}, None
+    for line in section.splitlines():
+        h = re.match(r"^### `respuesta_([a-z]+)`", line)
+        if h:
+            cur = h.group(1)
+            groups[cur] = []
+            continue
+        if line.startswith("**Sin respuesta"):
+            cur = None
+            none = re.findall(r"«(.*?)»", line)
+            continue
+        a = re.match(r"^\d+\. «(.*?)»", line)
+        if a and cur:
+            groups[cur].append(a.group(1))
+    return groups, set(none)
+
+
+def check_groups(groups, bank_groups):
+    for g in groups:
+        said = [a["textos"][0] for a in g["respuestas"]]
+        if bank_groups.get(g["id"]) != said:
+            raise SystemExit(f"§21: el grupo {g['id']} no coincide con el banco: {said} frente a {bank_groups.get(g['id'])}")
+
+
 def main():
     bank = BANK.read_text(encoding="utf-8")
     dowry = []
@@ -492,6 +559,22 @@ def main():
         raise SystemExit(f"3b: la coletilla con_dote lleva 4 frases (orden fijo), no {len(dowry)}")
     rhythm = parse_rhythm(bank)
     rhythm["coletilla_dote"] = dowry
+    bank_groups, no_answer = parse_groups(bank)
+    groups = topic1_groups()
+    check_groups(groups, bank_groups)
+    TOPICS[1]["grupos"] = groups
+    templates = build_templates(parsed)
+    marked = set()
+    for t in templates:
+        if t["clave"] in GROUP_OF:
+            t["grupo_respuesta"] = GROUP_OF[t["clave"]]
+        for k, x in enumerate(t["textos"]):
+            body = x if isinstance(x, str) else x["texto"]
+            if t["tema"] == 1 and body in no_answer:
+                t["textos"][k] = dict({"texto": body} if isinstance(x, str) else x, sin_respuesta=True)
+                marked.add(body)
+    if marked != no_answer:
+        raise SystemExit(f"§21: frases sin respuesta que no están en el tema 1: {sorted(no_answer - marked)}")
     doc = {
         "esquema": "charla",
         "version": 1,
@@ -504,7 +587,7 @@ def main():
         "con_haz": ["acarrear", "recolectar", "construir"],
         "ritmo": rhythm,
         "temas": TOPICS,
-        "plantillas": build_templates(parsed),
+        "plantillas": templates,
     }
     OUT.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(f"{OUT.relative_to(ROOT)}: {len(doc['plantillas'])} plantillas")

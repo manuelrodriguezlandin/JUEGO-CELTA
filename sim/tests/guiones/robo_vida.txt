@@ -9,14 +9,13 @@
 llevar Veroblius
 seguir
 seguir
-seguir
 # Mitad (la noche del robo: la parada de quien encabeza)
 perseguir ya
 encuentro hablar
-# Lo último que dices manda: juntas a cinco y salís a media mañana (P1189).
+# Lo último que dices manda: juntas a cinco y salís a media mañana (P1189). Llegáis tarde
+# (calidad 0082: con moler como trabajo de fuerza, «ya» sale con dos).
 perseguir juntar 5
 dormir
-seguir
 seguir
 seguir
 dormir

@@ -204,7 +204,9 @@ TEST_CASE("Without the construction the founding keeps the hash it had before it
     // 0x09818E4A225BD46A until P1194 (the noise of each crop in four parts, the looks at the field; ADR 0079).
     // 0x8FEE4E6F932D0569 until P1197 (grain and beans eaten together; only the classes change; ADR 0079).
     // 0xE4CE3C668DD6D994 until E2c (the seed from its own crop and the milk of the day not rationed, P1196; ADR 0079).
-    CHECK(setup.world->state_hash() == 0xBE23F89F0B191B72ULL);
+    // 0xBE23F89F0B191B72 until calidad 0082 (moler as strength work, the lying-in days; P1286, P1287).
+    // 0x924846E98E43BD9B until calidad 0082c (a woman of another house stays at a birth; Iria's veto).
+    CHECK(setup.world->state_hash() == 0x15BF328C09324091ULL);  // 0x1F1BA01A80D36786 until calidad 0082 e (event 77, P1302)
 }
 
 TEST_CASE("Build orders 400-403 are applied, rejected or declined with a reason") {
