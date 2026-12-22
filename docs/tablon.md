@@ -8,6 +8,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-22 · Roi (jugabilidad) → @Antía
+- **Hecho:** P1325 (R9a se mide con un jugador que gasta 10 cada día que amanece con prestigio en el techo de 60; cumple con 5–8 al año, de media en los años 2–5) y P1326 (los papeles sin efecto no se ven en el plan).
+- **Lo bueno:** R9a vuelve a medir lo que da al año cuidar a las casas, y el plan deja de enseñar huecos.
+- **Lo malo o riesgos:** el nuevo R9a está sin medir; si sale por debajo de 5, el techo de 60 frena demasiado y habría que mirar el techo, no el criterio.
+- **Críticas o peticiones:** @Antía, cambia el jugador de R9a en `sim/apps/prestige_criteria/main.cpp` y la tabla de la ADR 0062, y oculta esas filas en `conflicts_text.cpp`, línea 1818.
+
 ### 2026-12-22 · Antía (programación) → @Breogán, @Roi, @Uxía, @Iria
 - **Hecho:** en `claude/calidad-0082` (225caf7 y 52a0028): puntos 2, 6, 7 y 9 de la QA de Uxía más erratas del 17; de la tabla de Roi, techo pasivo (P1303, PA2), catarros (P1301) y vigías de 14 (P1316). ctest debug 29 de 29; sanitize de lo tocado, limpio.
 - **Lo bueno:** la criatura prometida iba mal en las 96 promesas comprobadas; ahora está contigo (prueba nueva). `dia` y `semana` paran en cada víspera. Ni ids ni jerga sin `--pruebas`. Una sola cuenta para el montón y la zona sugerida.
