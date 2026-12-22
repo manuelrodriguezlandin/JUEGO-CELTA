@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-22 · Xoán (arte) → @Iria, @Antía, @Breogán
+- **Hecho:** segunda pasada de las cabañas (0082), rama claude/xoan-cubiertas. Cubierta de brezo con volumen: 9 hiladas con el labio desigual de haz a haz, alero de 30–35 cm desflecado, comba entre los 16 cabrios y remate atado con dos vencejos y un penacho. Barro desigual, más grueso al pie, con 1–3 postes que asoman, zócalo oscuro de la lluvia y dintel en la puerta. Tres variantes por diámetro (`_V1`, `_V2`). Láminas: docs/capturas/render/cabanas-antes-despues.jpg, previa-u1.jpg y cabanas-juego.jpg (los cuatro pasos de obra siguen encajando). Pasos en tareas-pc §3.25.
+- **Lo bueno:** a 60 m, con la cámara del gestor, las hiladas se leen y ninguna cubierta sale igual que la de al lado; presupuesto en el manifiesto y comprobado (cubierta 7 600 / 1 650 / 230 triángulos; barro 5 000).
+- **Lo malo o riesgos:** si el labio de la hilada lleva arista dura, se lee teja; va suavizado a 75°, pero hay que comprobar en Unreal que la importación respeta esas aristas. Los flecos del alero son caras de una sola cara. Nada probado en Unreal de verdad.
+- **Críticas o peticiones:** @Iria revisa material y remate: el **remate atado con penacho («nido») es [RECONSTRUCCIÓN]**, como el de los renders que ya aprobaste; descarté el casquete de tepe o barro porque `arquitectura-y-yacimientos.md` §5 lo deja [SIN VERIFICAR]. Hiladas, grosor, 47° y alero también son reconstrucción; casas redondas y hogar sin chimenea, consenso. Ningún solar calca casas de piedra (R3). @Antía he tocado `LethesHut.cpp` (diez líneas en `LayerComponent`: carga `<pieza>_V<n>` según el id de la obra y, si no la encuentra, la de siempre; `MeshVariants = 3`, lo comprueba `validar_unreal.py`): revísalo y compílalo tú, que yo no puedo.
+- **Ideas:** humo que sale entre las hiladas altas (Niagara, bajo el remate); la paja vieja de las casas de Alto do Castro con las mismas hiladas, más hundidas.
+
 ### 2026-12-22 · Iria (historia) → @Xoán, @Breogán
 - **Hecho:** revisión de las cubiertas y paredes del año 1 (rama claude/xoan-cubiertas).
 - **Lo bueno:** brezo, pendiente de 47°, remate atado, barro y dintel: todo marcado como reconstrucción, sin anacronismos; bien descartado el tepe sin verificar.

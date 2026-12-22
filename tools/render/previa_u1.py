@@ -222,11 +222,14 @@ def huts(ground, solares):
     built = {p["name"]: ms for p, ms in cj.build_all()}
     heaps = {p["name"]: ms for p, ms in mo.build_all()}
     mats = cj.materials()
-    for sol, (D, layers) in HUTS.items():
+    for k, (sol, (D, layers)) in enumerate(HUTS.items()):
         s = solares[sol]
         for layer in layers:
             name = "SM_Vivienda_%s_%s" % (D, layer)
-            ob = cj.to_blender(name + sol, built[name][0], mats)
+            # one variant per hut, as the game picks it by the work id (cabanas_juego.VARIANTS)
+            var = "%s_V%d" % (name, k % 3) if k % 3 else name
+            name = var if var in built else name
+            ob = cj.to_blender(name + sol, built[name][0], mats, *([cj.sharp_of(name)] if hasattr(cj, "sharp_of") else []))
             place(ob, s[0], s[1], s[2], -s[3])
     for sol, names in SHELTERS.items():
         s = solares[sol]
@@ -360,7 +363,7 @@ def proc_materials():
         nt.links.new(k.outputs[0], m.inputs[7])
         mud = nt.nodes.new("ShaderNodeMix")
         mud.data_type = "RGBA"
-        mud.inputs[7].default_value = (0.06, 0.045, 0.03, 1)
+        mud.inputs[7].default_value = (0.035, 0.027, 0.02, 1)
         nt.links.new(sep.outputs[1], mud.inputs["Factor"])
         nt.links.new(m.outputs[2], mud.inputs[6])
         nt.links.new(mud.outputs[2], bsdf.inputs["Base Color"])
@@ -375,7 +378,7 @@ def proc_materials():
             if n not in (bsdf, nt.nodes.get("Material Output")):
                 nt.nodes.remove(n)
         if kind == "cubierta":       # heather: fine dark strands down the cone, greyer and purplish clumps
-            strands = noise(nt, uvn(nt, (60.0, 3.0, 1.0)), 4.0, 8.0, 0.7)
+            strands = noise(nt, uvn(nt, (40.0, 2.5, 1.0)), 1.0, 8.0, 0.7)
             clumps = noise(nt, uvn(nt, (1.0, 1.0, 1.0)), 1.6, 4.0)
             c1 = ramp(nt, strands.outputs["Fac"], (0.03, 0.024, 0.018), (0.10, 0.082, 0.058), (0.3, 0.7))
             c2 = ramp(nt, clumps.outputs["Fac"], (0.08, 0.05, 0.055), (0.11, 0.10, 0.085), (0.4, 0.7))
@@ -541,7 +544,7 @@ LINES = [
     "Lumen y la niebla de Unreal, personas (maniquí de Epic en U1), humo y viento. Árboles, matas menores y hierba: los de los renders, en lugar de los de biblioteca.",
     "CONSENSO: el relieve (IGN MDT05, CC BY 4.0, sin lo moderno); escanda, cebada y haba como cultivos de la época; casas redondas; la alzada del ganado.",
     "RECONSTRUCCIÓN: casas de postes y barro en la fundación; solares y estados de obra (los da el núcleo); parcelas y lindes y qué se siembra en cada una;",
-    "forma y color de las plantas; cubiertas de brezo; montones; dónde pasta el ganado y la luz (mañana de primavera, sol del este-sureste).",
+    "forma y color de las plantas; cubiertas de brezo y su remate atado; montones; dónde pasta el ganado y la luz (mañana de primavera, sol del este-sureste).",
 ]
 
 
