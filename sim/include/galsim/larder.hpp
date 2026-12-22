@@ -330,26 +330,29 @@ struct LarderHouse {
 };
 
 // Despensa v2, D2 (§4.7, P1380): the history. A point is what the core
-// counted that day (kcal, grams, raw heads): the kilos are made from it on
+// counted that day (hundreds of kcal, grams, 256ths of a head): the kilos are made from it on
 // demand with that day's classes, so a past week shows the kilos seen then
 // (P1212) and observe pays no division (P1213).
 struct LarderPoint {
+    // The kcal of a point are hundreds of kcal (floor; ~30 g of grain): the
+    // history keeps what a chart draws, small in the save (DV8).
+    static constexpr std::int64_t kKcal = 100;
     std::int64_t day = -1;
     std::int32_t people = 0;
-    std::int64_t need_day = 0;  // kcal
-    std::array<std::int64_t, food_code::kClasses> classes{};  // kcal (LarderHouse::classes)
-    std::int64_t acorns = 0;
-    std::int64_t reserve = 0;
+    std::int64_t need_day = 0;  // x kKcal
+    std::array<std::int64_t, food_code::kClasses> classes{};  // x kKcal (LarderHouse::classes)
+    std::int64_t acorns = 0;   // x kKcal
+    std::int64_t reserve = 0;  // x kKcal
     std::array<std::int64_t, food_code::kCrops> seed_g{};
-    std::array<Fixed, food_code::kSpecies> heads{};
+    std::array<std::int64_t, food_code::kSpecies> heads_256{};  // heads in 256ths (floor)
     std::array<std::uint8_t, larder_code::kThings> state{};
-    larder_rules::Lines food_lines;  // C, J, M, S of the food (kcal; C kNoLine: «escasez» by ration)
+    larder_rules::Lines food_lines;  // C, J, M, S of the food (x kKcal; C kNoLine: «escasez» by ration)
     // The seed's lo justo of each crop in its window (g; 0 out of it): C is 0
     // with seed_covered, M is J x (1 + margen_simiente); no S.
     std::array<std::int64_t, food_code::kCrops> seed_just_g{};
     std::uint8_t seed_covered = 0;
     bool harvest = false;  // the house reaped that day
-    std::int64_t food() const noexcept;  // the classes and the acorns (LarderHouse::food)
+    std::int64_t food() const noexcept;  // the classes and the acorns (x kKcal)
 };
 
 struct LarderCastroPoint {

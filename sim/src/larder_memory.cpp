@@ -375,7 +375,7 @@ void io_point(A& a, LarderPoint& p, const LarderPoint& b) {
     d(a, p.acorns, b.acorns);
     d(a, p.reserve, b.reserve);
     d(a, p.seed_g, b.seed_g);
-    d(a, p.heads, b.heads);
+    d(a, p.heads_256, b.heads_256);
     d(a, p.state, b.state);
     d(a, p.food_lines.at, b.food_lines.at);
     d(a, p.seed_just_g, b.seed_just_g);

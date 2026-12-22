@@ -266,7 +266,8 @@ TEST_CASE("Despensa v2 D2: a house is a line in time, and the history keeps 35 d
         CHECK(l->members == h.members);
         REQUIRE_FALSE(l->daily.empty());
         CHECK(l->daily.back().day == today);
-        CHECK(l->daily.back().food() == h.food);
+        CHECK(l->daily.back().food() <= h.food / LarderPoint::kKcal);  // each part floored to hundreds of kcal
+        CHECK(l->daily.back().food() >= h.food / LarderPoint::kKcal - 9);
     }
     std::size_t people_changed = 0;
     std::uint32_t last_id = 0;

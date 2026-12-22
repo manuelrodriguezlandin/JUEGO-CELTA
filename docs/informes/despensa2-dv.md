@@ -18,6 +18,12 @@ Medido por Antía con `./build/release/sim/galsim_economy_criteria --despensa2 -
 - **DV4, quien da:** la casa a la que se pide da desde «para un año malo» o «sobra» el 97,5 % (2,5 % desde suficiente: la cuenta del trueque usa su propia foto del nivel del ganado). Lo que baja la cifra es **quien pide**: en un trueque por falta de comida da cabezas por encima de `ganado_rojo` (50 %), y con hambre hasta la última (§17.2, P1139); o sea, da desde «suficiente» (33 %) a propósito. DV4 no tiene en cuenta esa excepción del trueque. **A Roi:** ¿DV4 se mide solo en la casa a la que se pide, o con el suelo de §17.2 de quien pide?
 - **DV8 (adelanto, D2):** la despensa ya costaba unos 130 ns por persona-día antes de D2 (por encima de los 80 de P1213: lo añadieron D1 —la raya C con otro suelo— y E3b); la historia de D2 suma unos 20–25 ns. El banco va muy ruidoso en la nube; se mide bien en el PC.
 
+## D2, la historia (DV7 y DV8)
+
+- **DV7 · sobrevive a cargar: cumple.** Toda la memoria de la despensa (vista, colores, flecha, avisos, lo que se suele dar y la historia nueva) va en la partida guardada del texto (versión 5), fuera de la huella. Prueba `Despensa v2 D2: saved and loaded…`: tras cargar, la memoria es la misma byte a byte, las pantallas de la despensa dicen lo mismo y dos meses después también. CG1 (P1184) ya compara también la línea «Despensa: …».
+- **DV8 · tamaño: no cumple.** La memoria ocupa unos 92 KB a los 20 años y 114 KB a los 50 (semilla 42, sin órdenes; objetivo ≤ 64 KB a los 20). Se guarda la historia en cientos de kcal y en 1/256 de cabeza, como diferencias con el día anterior. Lo que más ocupa son 35 días y 104 semanas de las 8 clases y las 4 rayas de cada casa, también de las casas que se acabaron en los dos últimos años. Para bajarlo, en este orden: la diaria a 31 días (lo que dice §7.1, poco efecto); la diaria solo con el total de comida, sin las clases (las clases, en la semanal); o el objetivo a 128 KB (la partida entera ocupa 1 MB a los 50 años).
+- **DV8 · coste:** la historia suma unos 20–25 ns por persona-día; la despensa ya rondaba los 130 antes (objetivo 80). Hay que medirlo en el PC.
+
 ## Salida completa
 
 ```

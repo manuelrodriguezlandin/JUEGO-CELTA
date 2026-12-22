@@ -611,14 +611,18 @@ void LarderSystem::record(Castro& castro, std::int64_t today) {
         LarderPoint p;
         p.day = today;
         p.people = static_cast<std::int32_t>(v.members.size());
-        p.need_day = v.need_day;
-        p.classes = v.classes;
-        p.acorns = v.acorns;
-        p.reserve = v.reserve;
+        constexpr std::int64_t kK = LarderPoint::kKcal;
+        p.need_day = v.need_day / kK;
+        for (std::size_t k = 0; k < food_code::kClasses; ++k) p.classes[k] = v.classes[k] / kK;
+        p.acorns = v.acorns / kK;
+        p.reserve = v.reserve / kK;
         p.seed_g = v.seed_g;
-        p.heads = v.heads;
+        for (std::size_t k = 0; k < food_code::kSpecies; ++k) p.heads_256[k] = v.heads[k].raw() >> 24;
         p.state = v.state;
-        p.food_lines = v.lines[kFood];
+        for (std::size_t i = 0; i < p.food_lines.at.size(); ++i) {
+            const std::int64_t line = v.lines[kFood].at[i];
+            p.food_lines.at[i] = line == larder_rules::kNoLine ? line : line / kK;
+        }
         for (std::size_t c = 0; c < food_code::kCrops; ++c) {
             if (((static_cast<unsigned>(v.seed_window) >> c) & 1U) != 0) p.seed_just_g[c] = v.seed_just_g[c];
         }
