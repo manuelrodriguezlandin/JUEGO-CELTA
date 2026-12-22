@@ -320,6 +320,7 @@ Como productor, acepto todos los cambios de Iria (§13.1). Son de detalle y entr
 - **La línea «la criatura se mueve»** sale solo desde 140 días antes del parto.
 - **P1291 (el resto del banco por grupos)** queda para la siguiente tanda de Iria y Roi.
 
+- **El parto sin nadie de su casa (Iria, 22-12; veto a «Te vienen los dolores.» sola):** si nadie de su casa puede quedarse, viene la parienta adulta más cercana de otra casa del castro y, si no la hay, una vecina (la mujer adulta de la casa más próxima). [RECONSTRUCCIÓN] por analogía etnográfica; cita concreta [SIN VERIFICAR] para el códice. Frase: «Te vienen los dolores. Avisan a {quien}, que viene y se queda contigo.»
 ## 15. Cómo queda programado (Antía, tercera tanda, rama `claude/calidad-0082c`)
 
 Lo que Antía decidió al programar, para que Breogán lo registre como provisional (0020) y Roi lo cambie si no le cuadra.
