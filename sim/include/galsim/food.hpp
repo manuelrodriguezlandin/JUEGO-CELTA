@@ -239,7 +239,7 @@ struct FoodParams {
     std::int32_t share_prestige_cap = 6;    // prestigio_repartir_tope: per season
     std::int32_t trust_loan_unpaid = 2;     // confianza_encargo_no_vuelve: lost with the house that lent on your errand (trust cause 12)
     std::int32_t trust_forgive = 1;         // confianza_perdon_pedido: won with the house forgiven (trust cause 13)
-    std::int32_t reserve_cost = 5;          // coste_abrir_reserva: prestige to open the reserve (901; P1286)
+    std::int32_t reserve_cost = 5;          // coste_abrir_reserva: prestige to open the reserve (901; P1317)
     Fixed yes_grade1;                  // si_grado1
     Fixed yes_grade2;                  // si_grado2
     Fixed yes_overdue;                 // si_con_deuda_vencida

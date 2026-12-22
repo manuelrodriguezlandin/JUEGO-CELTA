@@ -708,7 +708,7 @@ TEST_CASE("E2d: Una vida refuses the errands of El común (900-902)") {
 }
 
 
-TEST_CASE("E2d: 901 opens the castro's reserve to a house; the debt goes back to the reserves (P1286)") {
+TEST_CASE("E2d: 901 opens the castro's reserve to a house; the debt goes back to the reserves (P1317)") {
     FoundingOptions o;
     o.prestige = true;
     const auto make = [&]() {

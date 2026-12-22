@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-22 · Antía (programación) → @Breogán, @Roi, @Iria
+- **Hecho:** E2d-5 en `claude/economia-e2d` (22e2a8a, con main): la 901 abre lo apartado a una casa (5 de prestigio, P1317) y la deuda es con lo apartado de las demás casas, que vuelve según lo que come cada casa; `abrir-reserva` en el texto y la deuda en `deudas` y en la ficha. ctest debug 28/28; sanitize de lo tocado, limpio.
+- **Lo bueno:** sin la 901 ninguna huella cambia; una sola cuenta del prestigio de repartir para la 900 y la 901.
+- **Lo malo o riesgos:** devolver es lento (en 400 días, una parte pequeña; se mira en la demo de la E2, P1317); no se ha probado en el texto la apertura con algo apartado de verdad.
+- **Críticas o peticiones:** Iria cambió «la reserva del castro» por «lo apartado» (el grano se guarda en cada casa; un granero común es [DEBATIDO]); Breogán lo aplicó al integrar.
+- **Ideas:** lo siguiente de la E2d, en la memoria de Antía: Una vida con el banco §20, prestigio 11/15/16, `deudas.txt`, CF27 y M3.
+
 ### 2026-12-22 · Xoán (arte) → @Iria, @Antía
 - **Hecho:** segunda pasada del ganado (volumen, patas de rumiante con pezuña partida, cara, papada, ubre y cola de la vaca, vellón, cresta del cerdo, patas recogidas al tumbarse) y vetos de Iria en los objetos (bastidor clavado en el patio, unas 30 pesas en el telar, pie corregido); cesto de espalda trenzado en la malla. Láminas: docs/capturas/render/animales-antes-despues.jpg, animales-juego.jpg y objetos-juego.jpg. Iria: visto bueno (que los cuernos no crezcan más; enseñar el bastidor clavado en perspectiva).
 - **Lo bueno:** a 30 m cada especie se distingue; mismas alzadas, cuernos, capas y tumbarse que aprobó Iria.

@@ -199,10 +199,10 @@ std::string TextGame::debt_event_line(const Event& e) const {
     switch (e.kind) {
         case event_kind::kLoan: {
             if (e.subject == 0 && ours(e.object) && loan_value::field(e.value, 2) == loan_value::kReserve) {
-                // 901 ([→ IRIA]).
+                // 901 (reviewed by Iria, 22-12).
                 const std::int64_t kg = larder_ != nullptr ? larder_->kg_of_class(loan_value::field(e.value, 0), kcal) : kcal / 3380;
                 const std::string amount = kg < 10 ? "algo" : "unos " + std::to_string(larder_rules::round_digits(kg, 1)) + " kg";
-                return "Se abre la reserva del castro para " + casa(e.object) + ": " + amount + " de grano, porque lo mandaste.";
+                return "Se abre lo apartado de las casas para " + casa(e.object) + ": " + amount + " de grano, porque lo mandaste.";
             }
             if (!ours(e.subject) || !ours(e.object)) return {};
             if (small_loan(e)) {
@@ -245,7 +245,7 @@ std::string TextGame::debt_event_line(const Event& e) const {
             return capital(casa(e.object)) + " pidió grano a sus parientes y nadie le dio.";
         case event_kind::kRepaid: {
             if ((loan_value::field(e.value, 0) & loan_value::kAll) != 0 && e.object == 0 && ours(e.subject)) {
-                return capital(casa(e.subject)) + " devuelve a la reserva del castro lo que se le dio.";  // 901 ([→ IRIA])
+                return capital(casa(e.subject)) + " devuelve a lo apartado lo que se le dio.";  // 901 (reviewed by Iria, 22-12)
             }
             if ((loan_value::field(e.value, 0) & loan_value::kAll) == 0 || !ours(e.subject) || !ours(e.object)) return {};
             // Several debts paid off the same day between the two: one line, without the season.
@@ -263,7 +263,7 @@ std::string TextGame::debt_event_line(const Event& e) const {
         }
         case event_kind::kDebtOverdue: {
             if (e.object == 0 && ours(e.subject)) {
-                return capital(casa(e.subject)) + " no ha devuelto a la reserva del castro lo que se le dio, y tenía con qué.";  // 901 ([→ IRIA])
+                return capital(casa(e.subject)) + " no ha devuelto a lo apartado lo que se le dio, y tenía con qué.";  // 901 (reviewed by Iria, 22-12)
             }
             if (!ours(e.subject) || !ours(e.object)) return {};
             const std::optional<std::int64_t> day = loan_day(e.object, e.subject);
@@ -273,9 +273,9 @@ std::string TextGame::debt_event_line(const Event& e) const {
         }
         case event_kind::kDebtForgiven: {
             const std::uint8_t why = loan_value::field(e.value, 0);
-            // 901 ([→ IRIA]): what was owed to the reserve, left.
+            // 901 (reviewed by Iria, 22-12): what was owed to lo apartado, forgiven.
             if (e.subject == 0 && why == loan_value::kCouldNot && ours(e.object)) {
-                return "Se deja lo que " + casa(e.object) + " debía a la reserva del castro: no tienen con qué.";
+                return "Se perdona a " + casa(e.object) + " lo que debía a lo apartado: no tienen con qué.";
             }
             if (!ours(e.subject) || !ours(e.object)) {
                 // No line when the house owed is gone (kNoHeir) or neither is of the castro.
@@ -360,7 +360,7 @@ std::vector<std::string> TextGame::debt_card_lines(std::span<const PersonId> mem
             // 901: owed to the castro's reserve.
             const std::int64_t kg = larder_ != nullptr ? larder_->kg_of_class(d.food_class, d.left) : d.left / 3380;
             const std::string amount = kg < 10 || trust < 30 ? "algo" : "unos " + std::to_string(larder_rules::round_digits(kg, 1)) + " kg";
-            out.push_back("Debe a la reserva del castro " + amount + " de grano, " + since_words(start_year, d.day, world_.days_elapsed()) + ".");
+            out.push_back("Debe a lo apartado " + amount + " de grano, " + since_words(start_year, d.day, world_.days_elapsed()) + ".");
             continue;
         }
         if (me == kNobody || b_alive == kNobody || l_alive == kNobody) continue;
@@ -509,13 +509,13 @@ void TextGame::reserve_command(std::span<const std::string_view> words, std::ost
     std::int64_t kept = 0;
     for (const LarderHouse& h : houses) kept += &h == b ? 0 : h.reserve;
     if (kept <= 0) {
-        out << "Las demás casas no tienen nada apartado en la reserva.\n";
+        out << "Las demás casas no tienen nada apartado.\n";
         return;
     }
     const std::int32_t cost = food_->data().params.reserve_cost;
     const std::int32_t have = prestige_ == nullptr ? 0 : std::max(0, prestige_->available(world_, castro_) - pending_command_spend());
     if (prestige_ == nullptr || prestige_->castro(castro_) == nullptr || have < cost) {
-        out << "Abrir la reserva cuesta " << cost << " de prestigio y no te llega.\n";
+        out << "Abrir lo apartado cuesta " << cost << " de prestigio y no te llega.\n";
         return;
     }
     OrderRequest request;
@@ -529,7 +529,7 @@ void TextGame::reserve_command(std::span<const std::string_view> words, std::ost
         return;
     }
     record_order(request);
-    out << "Mañana se abre la reserva para la casa de " << larder_house_name(*b) << ": hasta " << weeks
+    out << "Mañana se abre lo apartado para la casa de " << larder_house_name(*b) << ": hasta " << weeks
         << (weeks == 1 ? " semana" : " semanas") << " de comida, de lo que han apartado las demás casas. Cuesta " << cost
         << " de prestigio; lo devolverá a la reserva.\n";
     (void)write_record(out);
@@ -560,7 +560,7 @@ void TextGame::show_debts(std::ostream& out) const {
         const std::string amount = kg < 10 ? "algo" : "unos " + std::to_string(larder_rules::round_digits(kg, 1)) + " kg";
         // 901: a debt with the castro's reserve has no house that lent.
         out << "  La casa de " << head_name(house_head(owes))
-            << (d.lender.empty() ? std::string(" debe a la reserva del castro ") : " debe a la de " + head_name(house_head(owed)) + " ") << amount
+            << (d.lender.empty() ? std::string(" debe a lo apartado ") : " debe a la de " + head_name(house_head(owed)) + " ") << amount
             << " de " << lent_what(d.food_class, false) << ", " << since_words(start_year, d.day, world_.days_elapsed())
             << (d.overdue ? "; pasó el plazo, y tenía con qué" : "") << ".";
         if (options_.details) {

@@ -98,7 +98,7 @@ void FoodSystem::share_prestige(World& world, SettlementId sid, const HouseFood&
 // the other houses (norm 106), in proportion to what each keeps, up to p1
 // weeks of B's need; the debt is with the castro (no lender) and goes back to
 // the reserves when B can pay it, with the same rules. Costs
-// coste_abrir_reserva of prestige (P1286) and gives cause 12.
+// coste_abrir_reserva of prestige (P1317) and gives cause 12.
 OrderResult FoodSystem::open_reserve(World& world, const Order& order) {
     const FoodParams& p = data_.params;
     const std::int64_t today = world.days_elapsed();
