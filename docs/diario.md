@@ -4,6 +4,36 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 
 ---
 
+## 2026-12-22 (tarde) · La despensa nueva (0084), la E2d en Una vida y la tanda e de calidad
+
+_Encargo del director (decisión [0084](decisiones/0084-despensa-por-estados-categorias-y-graficas.md)): la despensa debe decir el estado de cada cosa con colores (escasez, justo por ahora, suficiente, para un año malo, sobra), bajar a las cantidades y a cada casa, con gráficas de comercio y filtros de tiempo; y estudiar un almacén común en manos del jefe (pregunta 52, sin contestar)._
+
+- **Despensa v2 en main hasta D2:**
+  - el volcado para Xoán;
+  - los cinco estados con cuatro rayas por cosa;
+  - la historia de 35 días y 104 semanas por casa, guardada en la partida;
+  - la herramienta `--despensa2`.
+  - Roi decidió los criterios de detalle (P1389–P1390, P1400–P1402). Iria revisó las palabras («comida escasa / justa por ahora / de sobra», «no dura ni una luna»).
+  - Antía bajó el coste por debajo del de main (la multiplicación y la división de `Fixed`, más rápidas con los mismos bits) y la memoria de 92 a 43 KB. Los 80 ns se confirman en el PC (ADR 0041).
+  - Cumplen DV3, DV4, DV5, DV7, DV8 (en instrucciones) y DV9.
+- **E2d parte 4 en main:**
+  - en Una vida, las peticiones de comida entre parientes se deciden en persona (905, 903, 904 y 906);
+  - el parto con la acompañante en casa de la madre.
+  - Iria quitó tres marcas «[→ IRIA]» que se veían en pantalla. Desde entonces las marcas solo van en la nota final del departamento.
+- **Tanda e de calidad en main** (salvo la charla):
+  - metas del año con +8 % de ganado y +3 de confianza (P1399);
+  - nadie empieza la partida siguiéndote (techo de 60);
+  - concordia, la matanza contada y el porqué de cada voto;
+  - el acopio que para cuando sobra (P1352, con la raya por material de P1403 aún por aplicar);
+  - la duda con «pero» y los oficios sin cifras.
+  - Iria cambió dos frases y no vetó ninguna.
+- **Pruebas:** ctest completo 49/49 (despensa) y 60/60 (con la tanda e) antes de cada subida a main.
+- **Sigue:**
+  - Antía (una): P1402, P1403, D3 (el mes que viene) y D4 (gráficas en el texto).
+  - Antía (otra): la obra parada (P1353) y la charla (P1354–P1355).
+  - Xoán: la maqueta de la despensa con los volcados; está esperando el permiso del director en una ventana.
+  - Pendiente: la pregunta 52 (almacén común) y la ronda 46–51.
+
 ## 2026-12-22 (madrugada) · Informe para el director (mañana del 22-12)
 
 _Encargo de la noche del 21-12 ([0082](decisiones/0082-a-tope-calidad-profesional-y-unreal-rapido.md)): adelantar todo lo posible para Unreal, arreglar lo que no parece profesional y acercarse a las referencias. Para la persona, *Kingdom Come: Deliverance II*, como confirmaste._
