@@ -37,6 +37,10 @@ public:
 	// bJump: put it there at once (the first time, or a herd that moved far while nobody looked).
 	void SetHerd(const FVector& Centre, double RadiusCm, bool bEvening, bool bJump);
 
+	// Its house (household id) and species: a click on it opens the sheet of the house's herd (U2 criterion 5).
+	int32 GetHouse() const { return HouseId; }
+	int32 GetSpecies() const { return SpeciesIndex; }
+
 	// The pause of the clock: it stops where it is, and so do its animations.
 	void SetPaused(bool bInPaused);
 
@@ -70,6 +74,8 @@ private:
 
 	uint32 Seed = 0;
 	uint32 Draws = 0;
+	int32 HouseId = 0;
+	int32 SpeciesIndex = 0;
 	float Size = 1.0f;
 	float WalkCmPerSecond = 80.0f;
 	FVector HerdCentre = FVector::ZeroVector;

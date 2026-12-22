@@ -409,6 +409,15 @@ size_t galsim_world_agenda_label(const galsim_world* world, uint32_t what, uint3
     if (what == GALSIM_AGENDA_LABEL_SLOT && code < data.slots.size()) {
         return copy_text(data.slots[code].id, out, capacity);
     }
+    if (what == GALSIM_AGENDA_LABEL_ACTIVITY_NAME && code < data.activities.size()) {
+        return copy_text(data.activities[code].name, out, capacity);
+    }
+    if (what == GALSIM_AGENDA_LABEL_PLACE_NAME && code < data.places.size()) {
+        return copy_text(data.places[code].name, out, capacity);
+    }
+    if (what == GALSIM_AGENDA_LABEL_SLOT_NAME && code < data.slots.size()) {
+        return copy_text(data.slots[code].name, out, capacity);
+    }
     return 0;
 }
 

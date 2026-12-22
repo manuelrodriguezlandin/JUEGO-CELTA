@@ -4,6 +4,7 @@
 // autumn assembly tells about the herd. Everything reads one view of the
 // core, FoodSystem::herd_view, the same reckoning as the slaughter.
 
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <ostream>
@@ -214,12 +215,9 @@ std::string TextGame::herd_day_line(std::int64_t day, std::int64_t kept, std::in
     return line + ".";
 }
 
-void TextGame::show_herd(std::ostream& out) const {
-    const HerdView v = food_ != nullptr ? food_->herd_view(world_, castro_) : HerdView{};
-    if (!v.on) {
-        out << "En esta partida no se lleva la cuenta del ganado.\n";
-        return;
-    }
+// The castro's lines of «ganado» (its title, each species with its plan and the pasture) and one house's line:
+// the same for the panel and for the sheet of a house's herd (galsim_game_sheet, GALSIM_SHEET_HERD).
+void TextGame::herd_castro_lines(const HerdView& v, std::ostream& out) const {
     out << "EL GANADO · " << settlement_name(castro_) << " (cabezas; lo que toca por boca es lo que había al fundar el castro)\n";
     for (std::size_t k = 0; k < kS; ++k) {
         const std::string when = "el " + format_date_es(date_from_days(world_.config().start_year, v.next_day[k]));
@@ -247,14 +245,38 @@ void TextGame::show_herd(std::ostream& out) const {
         out << "  " << kTitle[k] << ": " << v.heads[k].round_int() << " · " << state_word(v, k) << " · " << plan << "\n";
     }
     if (const std::string pasture = pasture_line(); !pasture.empty()) out << pasture << "\n";
-    out << "Casas:\n";
-    for (const HerdView::House& h : v.houses) {
-        const PersonId head = assembly_ != nullptr ? assembly_->head_of(world_, h.members, world_.days_elapsed()) : kNobody;
-        out << "  Casa de " << name_of(head != kNobody ? head : h.house) << ": " << whole_heads(h.heads, false);
-        if (h.short_of_food && v.rebuilding != 0) out << " · pasa hambre: este otoño sacrifica como siempre";
-        out << "\n";
+}
+
+void TextGame::herd_house_line(const HerdView& v, const HerdView::House& h, std::ostream& out) const {
+    const PersonId head = assembly_ != nullptr ? assembly_->head_of(world_, h.members, world_.days_elapsed()) : kNobody;
+    out << "  Casa de " << name_of(head != kNobody ? head : h.house) << ": " << whole_heads(h.heads, false);
+    if (h.short_of_food && v.rebuilding != 0) out << " · pasa hambre: este otoño sacrifica como siempre";
+    out << "\n";
+}
+
+void TextGame::show_herd(std::ostream& out) const {
+    const HerdView v = food_ != nullptr ? food_->herd_view(world_, castro_) : HerdView{};
+    if (!v.on) {
+        out << "En esta partida no se lleva la cuenta del ganado.\n";
+        return;
     }
+    herd_castro_lines(v, out);
+    out << "Casas:\n";
+    for (const HerdView::House& h : v.houses) herd_house_line(v, h, out);
     if (options_.details) herd_test_view(out);
+}
+
+bool TextGame::herd_sheet(PersonId house, std::ostream& out) const {
+    const HerdView v = food_ != nullptr ? food_->herd_view(world_, castro_) : HerdView{};
+    if (!v.on || house == kNobody) return false;
+    for (const HerdView::House& h : v.houses) {
+        if (h.house != house && std::find(h.members.begin(), h.members.end(), house) == h.members.end()) continue;
+        herd_castro_lines(v, out);
+        out << "Casas:\n";
+        herd_house_line(v, h, out);
+        return true;
+    }
+    return false;
 }
 
 std::string TextGame::herd_people_line() const {

@@ -904,6 +904,59 @@ Importa cada PNG como `/Game/Interfaz/Texturas/T_<pieza>` con *Texture Group: UI
 
 **Riesgos que solo se ven aquí:** la compresión de interfaz deja el PNG sin pérdida, pero el cristal translúcido sobre un *BackgroundBlur* puede verse más claro que en la lámina (ajustar el *Tint* del pincel, no la textura); los iconos de 24 px sin mips pueden centellear a escalas raras (usar los `_24` a 24 y los otros a 32–48).
 
+### 3.27 ⏳ Por probar en el PC: la interfaz del gestor y de Una vida, con la selección (U2 criterios 5 y 6, U3; Antía, 22-12-2026; rama `claude/unreal-interfaz`)
+
+**Qué es:** la interfaz montada en C++ con el kit de Xoán (ADR 0045, «La interfaz del gestor y de Una vida en C++»). Sin Blueprints ni nada hecho a mano en el editor: `ALethesHud` la pone en pantalla al jugar.
+- **El gestor:** la barra de arriba (estación y fecha, despensa, gente, «Te escuchan», asamblea, prestigio y velocidades), los avisos abajo a la izquierda, los botones de abajo, la ficha a la derecha (persona, casa, cabaña u obra y rebaño), el panel de la izquierda (Castro con Casas, Despensa, Ganado, Oficios y Obras; Asamblea; Zonas con Monte y Plan y una línea para cualquier orden del texto; Crónica) y el menú corto del clic derecho.
+- **Una vida** (con `-Vida`): la línea de la franja arriba, «¿Quién eres?», el subtítulo de quien se acerca con sus respuestas, la noche y la rueda de 7 sectores (Q).
+- Todas las frases son las del texto, como en `galsim_texto`; los rótulos de botones y pestañas, de `game/Datos/interfaz.json`.
+
+**Antes:** §3.21–§3.23 y, para que se vea como en las láminas, §3.26 (el kit importado con `interfaz.ps1`). Sin el kit la interfaz sale igual, con paneles lisos y la letra del motor, y el registro lo dice una vez (`Lethes: no /Game/Interfaz/Texturas/...`). Hay que **recompilar las dos bibliotecas del núcleo**: cambian `c_api.h` (los nombres de las actividades y lugares) y `c_game.h` (la ficha del rebaño). Sin eso, el editor no enlaza.
+
+**Órdenes** (PowerShell, en la carpeta del proyecto, tras `git fetch` y `git checkout claude/unreal-interfaz`):
+```powershell
+cmake --preset unreal
+cmake --build --preset unreal --target galsim_core galsim_text
+python tools\validar_unreal.py
+powershell -ExecutionPolicy Bypass -File tools\unreal\interfaz.ps1          # solo si no se hizo en 3.26 (con el editor cerrado)
+powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1 -Relieve ano1 -Calidad baja -Jugar -SegundosJuego 900
+powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1 -SinCompilar -Relieve ano1 -Calidad baja -Jugar -SegundosJuego 900 -Vida
+```
+`-Info` vuelve a poner las líneas de depuración de la primera escena (la interfaz las quita porque quedan bajo la barra).
+
+**Qué mirar:**
+1. **Que compile.** Cambian el módulo `Lethes` (siete archivos nuevos: `LethesUi`, `LethesHudWidget`, `LethesLifeWidget` y `LethesHud`), `Lethes.Build.cs` (`UMG`, `Slate`, `SlateCore`), `Config/DefaultEngine.ini` (la curva de escala y los cursores) y el plugin (`WatchSheets`, `GetSheet`, `FGalSimSheet`, `EGalSimSheet`, `FGalSimAnswer::Number`). Las firmas dudosas llevan `// PC: comprobar firma`; las de más riesgo:
+   - que `UUserWidget::Initialize` cree el `WidgetTree` de una clase nativa antes de `NativeOnInitialized` (si la pantalla sale vacía, es esto: se pasa la construcción a `RebuildWidget`);
+   - `UFont::CompositeFont`, `FontCacheType` y `FFontData(const UObject*)` para envolver las caras de las fuentes;
+   - `FSlateBrush::ImageSize` desde `FVector2D`, `CreateWidget<T>(APlayerController*, UClass*)` y `UWidgetLayoutLibrary::GetMousePositionOnViewport`.
+   - Si `Config/DefaultEngine.ini` no toma la línea de los cursores (*Project Settings > User Interface > Hardware Cursors* sale vacío), se ponen a mano como dice §3.26.
+2. **En el registro** (`primera.ps1` copia las líneas):
+   - `Lethes: interfaz.json leido: 51 rotulos, 7 sectores de la rueda, 9 botones` y `Lethes: interfaz en C++ (gestor si, una vida si; ...)`;
+   - `Lethes: fuentes de la interfaz: 5 de 5`;
+   - ninguna `Lethes: falta el rotulo` ni `la pieza ... no esta en la tabla del kit`.
+3. **La barra, comparada con `docs/capturas/interfaz/kit-gestor.jpg`:**
+   - a la izquierda, el petroglifo de la piedra, PRIMAVERA y debajo «20 de marzo de 300 a. C. · Seco»;
+   - DESPENSA con su semáforo (con la forma de su color) y las palabras del parte («6 casas en ámbar» el día 15); el icono de la gente y 27;
+   - el aro con 54, «Te escuchan» y «"Te siguen" en 65»; ASAMBLEA y «21 de junio» (el 20 de marzo, «PRIMAVERA (mañana)»); el prestigio, 30;
+   - a la derecha, las cinco velocidades, con la activa marcada; la letra a su tamaño (sin cortes ni montada) a 1600 × 900, y que a 1920 × 1080 todo crece un 20 % sin salirse.
+   - Con el ratón sobre la fecha, la frase entera del tiempo; sobre la asamblea, la línea del texto.
+4. **Los avisos** (abajo a la izquierda, como mucho cinco, el más nuevo arriba): las novedades del día con su fecha en versalitas; los que piden algo (la víspera de la asamblea, un robo) más grandes y con el filo. Pulsar uno de una casa o una persona lleva la cámara allí y abre su ficha; el de la víspera lleva a la croa y abre la asamblea. Se apagan solos al día siguiente (los que piden algo, a los tres días o al pulsarlos). Las novedades sin persona ni casa todavía no llevan la cámara a ningún sitio (falta ese dato en `galsim_line`; está pedido).
+5. **La selección (criterio 5):**
+   - clic en una persona, en una cabaña, en un animal: su ficha a la derecha. En el registro, `Lethes U2-5: ficha en N ms (la peor ...)`: **objetivo ≤ 200**. Apunta la peor tras unas 20 fichas, a ×1 y a ×3;
+   - doble clic en una persona: la cámara la sigue (mover la cámara la suelta); la G ya no hace nada;
+   - clic derecho en una persona: el menú corto con su nombre (Ficha y Seguir con la cámara; Llevar y ¿Qué se sabe? en gris, con su porqué al pasar el ratón);
+   - clic en el suelo vacío: se cierra la ficha. Esc cierra el menú, la ficha y el panel, por ese orden.
+   - Apunta si alguien cuesta de pinchar de lejos (el disco mínimo es de 12 px, `MinPickPixels` de `ALethesHud`) o si una cabaña «tapa» a quien está delante.
+6. **Las fichas:** la de la obra 5 como en la lámina (OBRA 5, «Cabaña de postes y barro», «casa de Boutius [59] · …», el estado con su barra de avance y la marca de «para entrar a vivir», las tareas y, debajo, la gente de su casa); la de una persona, su línea de «gente», su agenda y sus oficios; la de una casa, su gente y su despensa; la del rebaño, las especies del castro y la línea de esa casa. Los botones de abajo (Seguir con la cámara, Su casa, Su rebaño, Su cabaña, Mirar, Encargar…) hacen lo que dicen.
+7. **Los paneles** (C, J, N, R o los botones de abajo):
+   - Castro › Despensa como en la lámina: cada casa en su fila, cada cifra con su semáforo, lo común arriba, el castro abajo y la leyenda;
+   - Asamblea: el catálogo de la próxima con «·» en lo de siempre y Sondear, Proponer e Insistir en cada opción. Sondear da las casas y sus razones abajo y en el panel; Proponer, una orden (sale en «mis órdenes» del panel);
+   - Zonas: «Sugerir zonas» y «Los sitios» responden con las palabras del texto; en la línea, `zona caza collado` + Intro, y la respuesta aparece. «Encargar…» desde la ficha de una persona deja `encargo <n.º> ` escrito para acabarlo;
+   - Crónica: las novedades vistas, la más nueva arriba.
+8. **Una vida** (`-Vida`, comparada con `kit-una-vida.jpg`): las tres tarjetas; al elegir Comea, arriba «MAÑANA · 21 de marzo de 300 a. C. · Comea (33 años), de la casa de Burnus» y «Se espera de ti: moler.»; abajo Seguir y Rueda (Q). Con F, o Seguir, hasta la tarde del 22: Reburra en el subtítulo con sus tres respuestas (1–3 también las da). Q abre la rueda: el sector bajo el ratón se ilumina, el centro dice cuál y la tarea; «Subir al organizador» y «Lo que llevas» en gris; «Hablar con…», «Hacer otra cosa» e «Ir a…» abren su lista a la derecha. De noche: Dormir, Dormir aquí y Velar.
+9. **El coste:** `stat unit` con el panel de la despensa y la ficha abiertos frente a cerrados (el desenfoque del cristal cuesta en la GPU; si pasa de 1 ms, se quita en `MakePanel`). En el registro, el tiempo de lectura de la foto (`GetLastReadMilliseconds`) con fichas abiertas.
+10. Apunta aquí el resultado, con capturas de las dos pantallas junto a las láminas, en una rama `claude/pc-interfaz`.
+
 ## 4. ⏳ Leer fuentes que la nube no puede abrir (para una sesión de Claude Code en el PC)
 
 **Primera tanda (19-12-2026, sesión de la nube con el PC conectado):** informe completo en [`informes/pc-fuentes-2026-12-19.md`](informes/pc-fuentes-2026-12-19.md).

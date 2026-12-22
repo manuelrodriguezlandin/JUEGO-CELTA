@@ -1,0 +1,110 @@
+// The interface of Una vida (U4 ahead, block 5 of ADR 0045; menus.md 5 and 20.6-20.7; Xoan's plate
+// docs/capturas/interfaz/kit-una-vida.jpg): the line of the slot at the top (the text's view: the slot, the day,
+// who she is and what is expected of her), "Quien eres" while choosing, the subtitle of who comes up with the
+// answers of the wheel of the text (responder <n> <answer>), the night (dormir, dormir-aqui, velar) and the wheel
+// of seven sectors (Q) with its pickers: who to talk to, what else to do, where to go. A UUserWidget built in C++.
+//
+// In Una vida the time moves with her commands (SendCommand), not with the clock: nothing here slows the time
+// (the wheel's "a la cuarta parte" of P194 waits for the person on foot of U4). Every sentence is the text's
+// (FGalSimLife); the names of the pickers are the data's (the people's names, the agenda's activities and places
+// in the text's words, GALSIM_AGENDA_LABEL_..._NAME).
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Blueprint/UserWidget.h"
+
+#include "GalSimTypes.h"
+
+#include "LethesLifeWidget.generated.h"
+
+class ALethesHud;
+class UCanvasPanel;
+class UImage;
+class UTextBlock;
+class UVerticalBox;
+class UWidget;
+class UGalSimSubsystem;
+
+UCLASS()
+class LETHES_API ULethesLifeWidget : public UUserWidget
+{
+	GENERATED_BODY()
+
+public:
+	void SetHud(ALethesHud* InHud) { Hud = InHud; }
+
+	// Every frame in Una vida (ALethesHud::Tick): rebuilds what changed (a new view, an answer).
+	void Refresh(UGalSimSubsystem& Sim, const FGalSimSnapshotPtr& Snapshot, double Now);
+
+	// Q: the wheel opens or closes (menus.md 20.7).
+	void ToggleWheel();
+
+	// F and 1-3 (ALethesHud): follow the task; the answer n of who came up.
+	void Follow();
+	void Answer(int32 Number);
+
+protected:
+	virtual void NativeOnInitialized() override;
+	virtual FReply NativeOnMouseMove(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent) override;
+	virtual FReply NativeOnMouseButtonDown(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent) override;
+
+private:
+	void Send(const FString& Command);
+	void Rebuild(const FGalSimSnapshot& Snapshot);
+	void BuildWheel();
+	void ShowWheelHover(int32 Sector);
+	int32 SectorAt(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent) const;
+	void DoSector(int32 Sector);
+	void ShowPicker(FName What);
+	FString PersonName(int32 Id) const;
+
+	UPROPERTY()
+	TObjectPtr<ALethesHud> Hud;
+
+	UPROPERTY()
+	TObjectPtr<UGalSimSubsystem> Sim;
+
+	UPROPERTY()
+	TObjectPtr<UCanvasPanel> RootCanvas;
+
+	UPROPERTY()
+	TObjectPtr<UVerticalBox> TopBox;     // the slot's line, what is expected, why the time stopped
+
+	UPROPERTY()
+	TObjectPtr<UVerticalBox> SceneBox;   // where she is, the dawn, how she is (the text's view)
+
+	UPROPERTY()
+	TObjectPtr<UWidget> BandPanel;       // the subtitle with its answers, the night, the cards
+
+	UPROPERTY()
+	TObjectPtr<UVerticalBox> BandBox;
+
+	UPROPERTY()
+	TObjectPtr<UWidget> AnswerPanel;
+
+	UPROPERTY()
+	TObjectPtr<UTextBlock> AnswerText;
+
+	UPROPERTY()
+	TObjectPtr<UWidget> WheelPanel;
+
+	UPROPERTY()
+	TArray<TObjectPtr<UImage>> SectorImages;
+
+	UPROPERTY()
+	TObjectPtr<UTextBlock> HubText;
+
+	UPROPERTY()
+	TObjectPtr<UWidget> PickerPanel;
+
+	UPROPERTY()
+	TObjectPtr<UVerticalBox> PickerBox;
+
+	FGalSimSnapshotPtr Shown;
+	int32 ShownView = -1;
+	int32 ShownAnswer = 0;
+	double AnswerUntil = 0.0;
+	bool bWheelOpen = false;
+	int32 HoverSector = -1;
+	TArray<FString> AnswerCommands; // the commands of the answers in the band, by their number - 1
+};

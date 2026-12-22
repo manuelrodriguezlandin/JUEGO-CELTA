@@ -38,6 +38,9 @@ public:
 	void RequestDays(int32 Days);
 	// Game thread: a command of galsim_texto for the worker (block 4); answered in the next snapshot.
 	void QueueCommand(const FString& Command);
+	// Game thread: the sheets and panels every snapshot carries from now on (U2-U3); a change publishes a
+	// snapshot of the same day at once, so that a click opens its sheet within a frame or two of the worker.
+	void WatchSheets(const TArray<FGalSimSheetKey>& Keys);
 	// Game thread: step day after day, as fast as the core goes, until a day brings a warning of the text, the
 	// eve of an assembly or a theft to answer, or MaxDays pass (U2 criterion 7). Days asked for before are
 	// dropped, so the stop day is the last one stepped. GetUntilWarningStops grows by one at each stop.
@@ -72,6 +75,8 @@ private:
 	void PublishTexts(FGalSimSnapshot& Snapshot);
 	void PublishCommon(FGalSimSnapshot& Snapshot);
 	void RunCommands();
+	void PublishSheets(FGalSimSnapshot& Snapshot);
+	void ReadNames();
 	void PublishLife(FGalSimSnapshot& Snapshot);
 	FString LifeText(uint32 What, uint32 Index);
 	void ReadAnswers(uint32 Open, uint32 What, uint32 Index, TArray<int32>& Numbers, TArray<FString>& Texts);
@@ -97,9 +102,17 @@ private:
 	std::atomic<int32> UntilWarningStops{0};
 	std::atomic<bool> bUntilWarningStarted{false};
 
-	mutable FCriticalSection Mutex; // guards Latest, ErrorMessage, StopReason and Commands
+	mutable FCriticalSection Mutex; // guards Latest, ErrorMessage, StopReason, Commands and Watched
 	TArray<FString> Commands;       // waiting for the worker
-	TArray<FGalSimAnswer> Answers;  // worker thread only: answered since the last snapshot
+	TArray<FGalSimSheetKey> Watched; // the sheets every snapshot carries
+	bool bWatchedChanged = false;    // guarded by Mutex: publish at once
+	TArray<FGalSimAnswer> Answers;  // worker thread only: the last answers (at most MaxAnswersKept)
+	int32 AnswersGiven = 0;         // worker thread only
+	static constexpr int32 MaxAnswersKept = 16;
+	TArray<FString> ActivityNames;  // worker thread only: read once
+	TArray<FName> ActivityIds;
+	TArray<FString> PlaceNames;
+	TArray<FName> PlaceIds;
 	TArray<FGalSimProposal> Catalogue; // worker thread only: read once
 	FGalSimSnapshotPtr Latest;
 	FString ErrorMessage;

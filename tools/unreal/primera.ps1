@@ -18,6 +18,8 @@
 # 17.4); calma|viento|orballo|lluvia|temporal (and orballo_viento, lluvia_viento) fix one bed for a
 # listening test (the level is built with it and the game gets -LethesTiempo=<it>).
 # -Seguir <id> makes the camera follow that person from the start (P1320; docs/tareas-pc.md 3.22, DU3).
+# -Vida starts the founding in Una vida (block 5; the interface of docs/tareas-pc.md 3.27); -Info keeps the debug
+# lines of the first scene on screen (the interface hides them: they sit under its bar).
 # -Calidad baja|media|alta (default alta) sets the scalability of the game run with -Jugar (sg.*, Lumen,
 # volumetric fog, virtual shadows and screen percentage; see $Quality below) and names the measure:
 # the output says the quality, the adapter Unreal chose and the cvars it ended with, and the CSV is
@@ -41,7 +43,9 @@ param(
     [string]$Calidad = "alta",
     [ValidateSet("1", "2", "3", "aviso")]
     [string]$Velocidad = "1",
-    [int]$Seguir = 0
+    [int]$Seguir = 0,
+    [switch]$Vida,
+    [switch]$Info
 )
 
 # Console commands of each quality, run in this order when the game starts (-ExecCmds; set by console,
@@ -188,6 +192,8 @@ function Invoke-Juego {
     if ($Tiempo -ne "nucleo") { $Arguments += ("-LethesTiempo=" + $Tiempo) }
     if ($Velocidad -ne "1") { $Arguments += ("-LethesVelocidad=" + $Velocidad) }
     if ($Seguir -gt 0) { $Arguments += ("-LethesSeguir=" + $Seguir) }
+    if ($Vida) { $Arguments += "-LethesVida" }
+    if ($Info) { $Arguments += "-LethesInfo" }
     Write-Host ("3/3 El juego en Primera, calidad " + $Calidad + ", tiempo " + $Tiempo + ", velocidad " + $Velocidad + " (" + $SegundosJuego +
         " s y se cierra solo; registro: " + $Log + ")")
     $Process = Start-Process -FilePath $Game -ArgumentList $Arguments -PassThru
@@ -207,7 +213,8 @@ function Invoke-Juego {
     # The game layer (docs/tareas-pc.md 3.21-3.23): its lines, the last of each kind.
     foreach ($Pattern in @("Lethes: camara.*", "Lethes: sin Enhanced.*", "Lethes: escena.*", "Lethes: maniqui.*", "Lethes: sin maniqui.*",
             "Lethes: tabla de gestos.*", "Lethes: \d+ personas.*", "Lethes DU3: .*", "Lethes: el material de la gente.*",
-            "Lethes: camara sigue.*", "galsim: hasta el proximo aviso.*")) {
+            "Lethes: camara sigue.*", "galsim: hasta el proximo aviso.*", "Lethes: interfaz.*", "Lethes: fuentes de la interfaz.*",
+            "Lethes U2-5: .*", "Lethes: falta el rotulo.*", "Lethes: no /Game/Interfaz.*")) {
         $Found = $Lines | Select-String -Pattern $Pattern | Select-Object -Last 1
         if ($Found) { Write-Host ("   " + $Found.Matches[0].Value) }
     }

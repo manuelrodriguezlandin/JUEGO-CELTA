@@ -74,6 +74,28 @@ void FGalSimWorker::QueueCommand(const FString& Command)
 	WakeEvent->Trigger();
 }
 
+void FGalSimWorker::WatchSheets(const TArray<FGalSimSheetKey>& Keys)
+{
+	{
+		FScopeLock Lock(&Mutex);
+		if (Keys.Num() == Watched.Num())
+		{
+			bool bSame = true;
+			for (int32 Index = 0; Index < Keys.Num() && bSame; ++Index)
+			{
+				bSame = Keys[Index] == Watched[Index];
+			}
+			if (bSame)
+			{
+				return;
+			}
+		}
+		Watched = Keys;
+		bWatchedChanged = true;
+	}
+	WakeEvent->Trigger();
+}
+
 void FGalSimWorker::RunUntilWarning(int32 MaxDays)
 {
 	bUntilWarningStarted.store(false);
@@ -139,18 +161,22 @@ uint32 FGalSimWorker::Run()
 		(FPlatformTime::Seconds() - Started) * 1000.0, static_cast<unsigned long long>(Seed), *DataDirectory);
 	ReadLabels();
 	ReadSitePoints();
+	ReadNames();
 	Publish(0.0);
 
 	while (!bStopRequested.load())
 	{
 		bool bHasCommands = false;
+		bool bSheets = false;
 		{
 			FScopeLock Lock(&Mutex);
 			bHasCommands = Commands.Num() > 0;
+			bSheets = bWatchedChanged;
+			bWatchedChanged = false;
 		}
-		if (bHasCommands)
+		if (bHasCommands || bSheets)
 		{
-			// Block 4: the answers go out at once, in a snapshot of the same day.
+			// Block 4: the answers go out at once, in a snapshot of the same day; and so does a sheet just opened.
 			RunCommands();
 			Publish(0.0);
 		}
@@ -570,6 +596,7 @@ void FGalSimWorker::RunCommands()
 	for (const FString& Command : Pending)
 	{
 		FGalSimAnswer& Answer = Answers.AddDefaulted_GetRef();
+		Answer.Number = ++AnswersGiven;
 		Answer.Command = Command;
 		FString Word = Command.TrimStartAndEnd();
 		int32 Space = INDEX_NONE;
@@ -603,7 +630,7 @@ void FGalSimWorker::RunCommands()
 		if (bRefused)
 		{
 			UE_LOG(LogGalSim, Warning, TEXT("galsim: command refused by the layer (the clock moves the time): %s"), *Command);
-			continue;
+			continue; // the answer stays with no text and no orders
 		}
 		galsim_game_execute(Game, TCHAR_TO_UTF8(*Command));
 		Answer.OrdersSent = static_cast<int32>(galsim_game_orders_sent(Game));
@@ -697,8 +724,74 @@ void FGalSimWorker::PublishCommon(FGalSimSnapshot& Snapshot)
 			Snapshot.Proposals[Index].NextAssemblyDay = static_cast<int32>(In.next_assembly);
 		}
 	}
-	Snapshot.Answers = MoveTemp(Answers);
-	Answers.Reset();
+	// The last answers, by number (not only those since the last snapshot: two snapshots can come between two
+	// frames of the game thread, and the second would hide the answer of the first).
+	if (Answers.Num() > MaxAnswersKept)
+	{
+		Answers.RemoveAt(0, Answers.Num() - MaxAnswersKept);
+	}
+	Snapshot.Answers = Answers;
+}
+
+// The names of the agenda's codes in the text's words, read once (the wheel of Una vida lists them).
+void FGalSimWorker::ReadNames()
+{
+	char Buffer[128] = {0};
+	for (uint32 Code = 0; Code < 64; ++Code)
+	{
+		const size_t Length = galsim_world_agenda_label(World, GALSIM_AGENDA_LABEL_ACTIVITY_NAME, Code, Buffer, sizeof(Buffer));
+		if (Length == 0 || Length >= sizeof(Buffer))
+		{
+			break;
+		}
+		ActivityNames.Add(FString(UTF8_TO_TCHAR(Buffer)));
+		ActivityIds.Add(AgendaLabel(ActivityLabels, GALSIM_AGENDA_LABEL_ACTIVITY, Code));
+	}
+	for (uint32 Code = 0; Code < 64; ++Code)
+	{
+		const size_t Length = galsim_world_agenda_label(World, GALSIM_AGENDA_LABEL_PLACE_NAME, Code, Buffer, sizeof(Buffer));
+		if (Length == 0 || Length >= sizeof(Buffer))
+		{
+			break;
+		}
+		PlaceNames.Add(FString(UTF8_TO_TCHAR(Buffer)));
+		PlaceIds.Add(AgendaLabel(PlaceLabels, GALSIM_AGENDA_LABEL_PLACE, Code));
+	}
+}
+
+static_assert(static_cast<uint32>(EGalSimSheet::Herd) == GALSIM_SHEET_HERD && static_cast<uint32>(EGalSimSheet::Larder) == GALSIM_SHEET_LARDER &&
+	static_cast<uint32>(EGalSimSheet::PeoplePanel) == GALSIM_PANEL_PEOPLE && static_cast<uint32>(EGalSimSheet::Plan) == GALSIM_PANEL_PLAN,
+	"EGalSimSheet is GALSIM_SHEET_... and GALSIM_PANEL_...");
+
+// U2-U3: the sheets and panels watched by the game thread, as the text writes them, line by line.
+void FGalSimWorker::PublishSheets(FGalSimSnapshot& Snapshot)
+{
+	TArray<FGalSimSheetKey> Keys;
+	{
+		FScopeLock Lock(&Mutex);
+		Keys = Watched;
+	}
+	Snapshot.Sheets.Reserve(Keys.Num());
+	for (const FGalSimSheetKey& Key : Keys)
+	{
+		FGalSimSheet& Out = Snapshot.Sheets.AddDefaulted_GetRef();
+		Out.Key = Key;
+		const uint32 Kind = static_cast<uint32>(Key.Kind);
+		const uint32 Id = static_cast<uint32>(FMath::Max(Key.Id, 0));
+		const size_t Length = galsim_game_sheet(Game, Kind, Id, nullptr, 0);
+		if (Length == 0)
+		{
+			continue;
+		}
+		TextBuffer.SetNumZeroed(static_cast<int32>(Length) + 1);
+		galsim_game_sheet(Game, Kind, Id, TextBuffer.GetData(), static_cast<size_t>(TextBuffer.Num()));
+		FString(UTF8_TO_TCHAR(TextBuffer.GetData())).ParseIntoArrayLines(Out.Lines, false);
+		Out.bValid = true;
+	}
+	Snapshot.ActivityNames = ActivityNames;
+	Snapshot.ActivityIds = ActivityIds;
+	Snapshot.PlaceNames = PlaceNames;
+	Snapshot.PlaceIds = PlaceIds;
 }
 
 void FGalSimWorker::Publish(double StepMilliseconds)
@@ -854,6 +947,7 @@ void FGalSimWorker::Publish(double StepMilliseconds)
 	PublishBlocks(*Snapshot);
 	PublishTexts(*Snapshot);
 	PublishCommon(*Snapshot);
+	PublishSheets(*Snapshot);
 	PublishLife(*Snapshot);
 	World = RealWorld;
 
