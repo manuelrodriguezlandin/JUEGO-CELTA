@@ -19,3 +19,15 @@
 - **Antía** guarda la historia que hace falta para «último año» (hoy la despensa recuerda poco y no se guarda, P1184) y la da por la interfaz C. En el juego de texto lo hace con barras sencillas; en Unreal, con gráficas de verdad.
 - **Xoán** hace la maqueta visual con datos reales, para enseñársela al director antes de programar en Unreal.
 - Los detalles (umbrales, colores, cifras) son provisionales de detalle (0020) y se enseñan en la demo.
+
+## Ampliación (22-12, el director)
+
+**Texto literal:** «Gráfica por casa, para bajar del castro a la casa y a lo que buscas. Si que haya otra que incluya el estado general del castro también, de todas las casas. También habría que investigar si habria algun tipo de organización general del castro en cuanto al almacenamiento de ciertas cosas en relacion a la actitud comercial entre castros rollo a nivel diplomatico, como hacen eso, rollo como permitimos el comercio y por que, molaria gestionar eso un poco, rollo como un almacen comun que está en manos del jefe del castro o si estas en modo gestion del gestor.»
+
+6. **Otra gráfica con el estado general del castro**, con todas las casas juntas, además de la gráfica por casa.
+7. **Investigar (Iria) y proponer (Roi):**
+   - si había una organización común del castro para guardar ciertas cosas de cara al comercio y a las relaciones con otros castros;
+   - cómo se permitía y se llevaba ese comercio, y por qué;
+   - si cabe un **almacén común** en manos de quien encabeza el castro o, en El común, del gestor.
+
+   Antes, el estudio ha tratado el almacén común como [DEBATIDO]: el grano se guarda en cada casa, y por eso la 901 dice «lo apartado». Iria dirá qué base hay. Si la mecánica choca con la historia, se le explica al director el choque con alternativas y, si lo mantiene, va como licencia creativa en el códice (CLAUDE.md, rigor histórico). Se le preguntará con opciones cuando esté la investigación.
