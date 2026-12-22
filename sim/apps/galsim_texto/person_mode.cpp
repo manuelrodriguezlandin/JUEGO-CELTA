@@ -10,6 +10,7 @@
 // decision never changes what was already lived (V4).
 
 #include <algorithm>
+#include <array>
 #include <chrono>
 #include <cstdio>
 #include <optional>
@@ -793,17 +794,24 @@ void TextGame::write_night(std::ostream& out, ViewText& view) {
         const PersonalName* named = copy_systems_.naming != nullptr ? copy_systems_.naming->name_of(born) : nullptr;
         out << "Hoy has dado a luz a " << (named != nullptr ? named->name : plain_name(born)) << ".\n";
         const PersonId quien = agenda.birth_attendant(led_);
-        if (quien != kNobody && agenda.household_of(quien) == agenda.household_of(led_)) {
+        // «(si no se va)»: she is with her in the evening, at the mother's house (house_at says
+        // so also for a woman of another house, from the pains until the night).
+        if (quien != kNobody && agenda.household_of(led_) != kNobody &&
+            agenda.house_at(quien, agenda_code::kEvening) == agenda.household_of(led_)) {
             std::string q = attendant_words(quien);
             if (!q.empty() && q[0] >= 'a' && q[0] <= 'z') q[0] = static_cast<char>(q[0] - 'a' + 'A');
             out << q << " se queda contigo esta noche.\n";
         }
     } else {
-        out << "Hoy has hecho:";
+        // Iria (A4): three equal slots are said once («Hoy has hecho: descansar.»).
+        std::array<std::string, agenda_code::kSlots> did;
         for (std::size_t s = 0; s < agenda_code::kSlots; ++s) {
             const SlotPlan* p = agenda.plan(led_, s);
-            out << (s == 0 ? " " : " · ") << (p != nullptr ? lower_first(slot_activity_name(led_, s, p->activity)) : std::string("nada"));
+            did[s] = p != nullptr ? lower_first(slot_activity_name(led_, s, p->activity)) : std::string("nada");
         }
+        const bool same = std::all_of(did.begin(), did.end(), [&](const std::string& x) { return x == did[0]; });
+        out << "Hoy has hecho:";
+        for (std::size_t s = 0; s < (same ? 1 : agenda_code::kSlots); ++s) out << (s == 0 ? " " : " · ") << did[s];
         out << ".\n";
         // With parto_casa: another woman of her house gave birth today.
         const std::span<const Person> all = copy.people().all();

@@ -6,7 +6,6 @@
 proponer techo b
 meta 1
 encargo 43 explorar monte 3
-encargo 91 explorar monte 3
 plan
 papel 18 encabeza
 papel 7 cura

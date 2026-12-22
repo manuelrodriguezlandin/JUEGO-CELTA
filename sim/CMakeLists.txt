@@ -291,7 +291,7 @@ if(GALSIM_BUILD_TESTS)
     # Calidad 0082 d (Uxía's QA 2): every fix of the text, seen on screen
     # (guiones/se_ve/<caso>.txt and its .esperado).
     # parto: A4, the day of the birth (calidad-0082.md §13.6).
-    foreach(caso vigias techo_pasivo respuestas responder_dos pena cuidar_tarde comun metas meta_cumplida concordia te_escuchan matanza asamblea_porque parto)
+    foreach(caso vigias techo_pasivo respuestas responder_dos pena cuidar_tarde comun metas meta_cumplida concordia te_escuchan matanza asamblea_porque parto meta_ganado)
       add_test(NAME texto_se_ve_${caso}
         COMMAND ${CMAKE_COMMAND}
           -DTEXTO=$<TARGET_FILE:galsim_texto>
@@ -359,7 +359,7 @@ if(GALSIM_BUILD_TESTS)
         -DTEXTO_OPTS=
         -DGALSIM_OPTS=--vecinos
         -DSEED=30
-        "-DNEEDLES=Con esta calentura no vas a ir a ver a Mearus.;Hoy has hecho: descansar · descansar · descansar."
+        "-DNEEDLES=Con esta calentura no vas a ir a ver a Mearus.;Hoy has hecho: descansar."
         "-DABSENT=Hoy has hecho: descansar · descansar · reunirse."
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
     add_test(NAME texto_balde_noche
@@ -456,7 +456,7 @@ if(GALSIM_BUILD_TESTS)
         -DGALSIM=$<TARGET_FILE:galsim_cli>
         -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/mando.txt
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_mando
-        "-DNEEDLES=Mandar · 10;porque lo mandas;Prestigio: 20 · Te escuchan (confianza 54;por debajo de 30, «Te oyen»;al cerrar la estación;Ni suman ni restan: Burnus (mandaste a su casa);la meta del año es techo para todas las casas;Confianza media 59 (+1 desde la estación pasada): «Te escuchan»; «Te siguen» en 65."
+        "-DNEEDLES=Mandar · 10;porque lo mandas;Prestigio: 20 · Te escuchan (confianza 53;por debajo de 30, «Te oyen»;al cerrar la estación;Ni suman ni restan: Burnus (mandaste a su casa);la meta del año es techo para todas las casas;Confianza media 59 (+1 desde la estación pasada): «Te escuchan»; «Te siguen» en 65."
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_repeticion.cmake)
     add_test(NAME texto_mando_guardar
       COMMAND ${CMAKE_COMMAND}

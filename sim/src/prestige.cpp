@@ -248,6 +248,21 @@ bool PrestigeSystem::enable(World& world, SettlementId settlement) {
     CastroPrestige c;
     c.id = settlement;
     c.prestige = data_.params.initial;
+    // P1399 c) (calidad-0082 §16.9): nobody is born following you. In the
+    // player's castro, a house seen above techo_pasivo_confianza starts at it;
+    // the assembly's own trust is not touched (it goes by the offset).
+    if (agenda_ != nullptr && assembly_ != nullptr && assembly_->player_settlement() == settlement) {
+        const std::int64_t today = world.days_elapsed();
+        const std::int32_t cap = data_.params.trust_passive_cap;
+        std::vector<PersonId> households;
+        for (const AssemblyHouse& h : assembly_->houses(world, today)) {
+            const std::int32_t seen = clamp100(std::int64_t{h.base_trust} + trust_offset(h.head));
+            if (seen <= cap) continue;
+            if (households.empty()) households = provisional_households(world, agenda_->data().params, demography_, today);
+            change_house_trust(world, households, h.house, h.head, h.base_trust, cap - seen,
+                               event_kind::trust_cause::kFoundingCap);
+        }
+    }
     c.mean_trust = mean_trust(world, settlement);
     // Nobody starts above «Te escuchan» (§4.10.3): the rank goes up only by
     // closing seasons (P652).

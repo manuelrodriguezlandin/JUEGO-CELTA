@@ -80,8 +80,8 @@ std::string TextGame::goal_measure(const GoalProgress& g) const {
                                                                  : " cuentas pendientes entre casas o avisos de irse");
         case goal_code::kBadYear: return n(g.now) + " de " + n(g.target) + " días apartados";
         case goal_code::kHerd:
-            return (g.now >= 0 ? "+" : "−") + n(g.now < 0 ? -g.now : g.now) + " % de cabezas por boca sobre el otoño pasado (cuenta tras la matanza), de +" +
-                   n(g.target) + " %";
+            return (g.now >= 0 ? "+" : "−") + n(g.now < 0 ? -g.now : g.now) + " % de cabezas por boca sobre el otoño pasado (cuenta tras la matanza; la meta: +" +
+                   n(g.target) + " %)";
         case goal_code::kKnow:
             return "lo mejor entre los de " + n(p.goal_skill_age_min) + " a " + n(p.goal_skill_age_max) + " años: «" +
                    level_word(g.now) + "», de «" + level_word(g.target) + "»";

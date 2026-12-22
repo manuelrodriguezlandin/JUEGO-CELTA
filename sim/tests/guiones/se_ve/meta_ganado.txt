@@ -1,0 +1,9 @@
+# Calidad 0082 e (P1399 a, Iria): the goal «más ganado» asks +8 % and says it as
+# «(la meta: +8 %)». Seed 42: no goal at the founding; the next spring offers it.
+meta ninguna
+seguir
+seguir
+seguir
+seguir
+seguir
+fin

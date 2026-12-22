@@ -1491,8 +1491,9 @@ TEST_CASE("Stage 4b text: a theft stops the time once (W15), the party is told a
     }
     CHECK(sent == 2);
     const std::string after = play(*game, {"dia", "plan"});
-    // P1091-P1092: Reburrus [7] cures and stays; Vecius, of the house robbed, leads by default.
-    CHECK(after.find("Vecius salió tras ellos con Boutius [59] y Camalus [72].") != std::string::npos);
+    // P1091-P1092: Reburrus [7] cures and stays; Vecius, of the house robbed, leads by default
+    // (with P1399 c, nobody born following you, Boutius goes alone with him).
+    CHECK(after.find("Vecius salió tras ellos con Boutius [59].") != std::string::npos);
     CHECK(after.find("Quien cura: Reburrus [7]\n") != std::string::npos);  // given by the player: no «(por defecto)»
     CHECK(game->stats().theft_stops == 1);
 }
@@ -1575,14 +1576,15 @@ TEST_CASE("Stage 4b text (P1082): «eran más» reads the log and says the same 
     std::ostringstream sink;
     for (int i = 0; i < 40 && game->stats().theft_stops == 0; ++i) REQUIRE(game->execute("seguir hasta aviso", sink));
     REQUIRE(game->stats().theft_stops == 1);
-    REQUIRE(game->execute("perseguir juntar 2", sink));
+    // P1399 c) (the founding trust cap) moves the draws: «juntar 2» now arrives late; «ya» goes with two.
+    REQUIRE(game->execute("perseguir ya", sink));
     REQUIRE(game->execute("encuentro dejar", sink));
     const std::vector<std::byte> bytes = game->save();
     const std::unique_ptr<text::TextGame> resumed = text::TextGame::load(o, bytes, error);
     REQUIRE_MESSAGE(resumed != nullptr, error);
     const std::string straight = play(*game, {"dia"});
     const std::string loaded = play(*resumed, {"dia"});
-    const std::string line = "Veroblius juntó gente y salieron a media mañana. Los alcanzaron, pero eran más; Veroblius mandó volver.";
+    const std::string line = "Veroblius salió tras ellos con Triteus. Los alcanzaron, pero eran más; Veroblius mandó volver.";
     CHECK(straight.find(line) != std::string::npos);
     CHECK(loaded.find(line) != std::string::npos);
     CHECK(game->world().state_hash() == resumed->world().state_hash());
@@ -1649,7 +1651,8 @@ TEST_CASE("QA 1 of 4b (VL1, P1097): the complaints for watching, the first one w
     // Past the theft of 13 April (seed 42), then «Atentos» for 10 weeks and more. Alluquius
     // leads (calidad 0082: with grinding as strength work the default leader's chase ends in
     // another theft and the complaints never come).
-    (void)play(*game, {"papel 18 encabeza", "seguir hasta aviso", "dia", "postura atentos"});
+    // P1399 c) moves the draws again: an errand on the first day keeps the spring without thefts.
+    (void)play(*game, {"papel 18 encabeza", "encargo 43 explorar monte 3", "seguir hasta aviso", "dia", "postura atentos"});
     const std::string said = play(*game, {"postura"});
     // P1190 (Iria, 20-12): said during «Atentos sola», free until its term, then the player's.
     CHECK(said.find("Postura: Atentos (se puso sola por el robo, no cuesta confianza; hasta el 29 de mayo de 300 a. C., y después sigue porque lo dices tú).") !=
