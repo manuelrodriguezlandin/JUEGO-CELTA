@@ -1320,6 +1320,13 @@ private:
     mutable std::int64_t trade_just_day_ = -1;
     const LarderData* larder_ = nullptr;
     mutable std::vector<std::pair<Fixed, Fixed>> forecast_points_;  // scratch of forecast_range
+    // Derived (ADR 0029; never saved, not in the fingerprint): the children of
+    // each person, appended as people are added (ids are dense and parents come
+    // first). house_bond reads it for the consuegros instead of walking every
+    // living person for each pair of houses. Reset on load.
+    mutable std::vector<std::vector<PersonId>> children_;
+    mutable std::size_t children_seen_ = 0;
+    void refresh_children(const World& world) const;
     const ForecastCache& forecast_state(const World& world, SettlementId settlement) const;
     // The percentiles of weather x (1 + known + sd x z), z the normal in 21 parts.
     ForecastFactor forecast_range(const std::vector<std::pair<Fixed, Fixed>>& events, Fixed known, Fixed sd) const;

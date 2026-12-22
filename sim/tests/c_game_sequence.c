@@ -280,7 +280,7 @@ static void check_life(galsim_game* game, const char* written, uint64_t* last_vi
             for (k = 0; k < 3u; ++k) {
                 const uint32_t what = a.talk != 0u ? GALSIM_LIFE_TEXT_ANSWER + k : GALSIM_LIFE_TEXT_FOOD + k;
                 const size_t n = galsim_game_life_text(game, what, a.talk != 0u ? a.talk - 1u : 0u, line + 4, TEXT_MAX - 4);
-                EXPECT((n > 0) == ((a.answers >> k) & 1u));
+                EXPECT((n > 0) == (((a.answers >> k) & 1u) != 0u));
                 if (n == 0) continue;
                 line[0] = ' ';
                 line[1] = ' ';
@@ -299,7 +299,7 @@ static void check_life(galsim_game* game, const char* written, uint64_t* last_vi
         EXPECT(galsim_game_life_text(game, GALSIM_LIFE_TEXT_SAID, i, NULL, 0) > 0);
         EXPECT(talk.topic != 0u || talk.answers == 0u);
         for (k = 0; k < 3u; ++k) {
-            EXPECT((galsim_game_life_text(game, GALSIM_LIFE_TEXT_ANSWER + k, i, NULL, 0) > 0) == ((talk.answers >> k) & 1u));
+            EXPECT((galsim_game_life_text(game, GALSIM_LIFE_TEXT_ANSWER + k, i, NULL, 0) > 0) == (((talk.answers >> k) & 1u) != 0u));
         }
     }
     t->talks = life.talks > t->talks ? life.talks : t->talks;

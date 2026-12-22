@@ -3235,6 +3235,8 @@ void FoodSystem::save(Writer& out) const {
 bool FoodSystem::load(Reader& in) {
     processed_.clear();  // derived: the groups of a day of the world before
     forecast_cache_.clear();
+    children_.clear();  // derived: the children index of the world before
+    children_seen_ = 0;
     // The meals of a led person belong to one day of this world (601).
     meals_.clear();
     meals_day_ = -1;

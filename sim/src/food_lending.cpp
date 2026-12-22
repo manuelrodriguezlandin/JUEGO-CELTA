@@ -9,6 +9,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cassert>
 #include <cstddef>
 #include <cstdint>
 #include <span>
@@ -79,12 +80,32 @@ std::uint8_t FoodSystem::house_bond(const World& world, std::span<const PersonId
             return (q.mother != kNobody && (q.mother == parents[0] || q.mother == parents[1])) ||
                    (q.father != kNobody && (q.father == parents[0] || q.father == parents[1]));
         };
-        for (const PersonId x : world.people().living()) {
+        // The living children of the head and partner (the same set as the
+        // living people with a parent in pa), from the derived index (ADR 0029).
+        const auto in_law = [&](PersonId x) {
             const Person& q = all[x - 1];
-            if (q.home != home || !child_of(q, pa)) continue;
+            if (q.is_dead() || q.home != home || !child_of(q, pa)) return false;
             const PersonId partner = demography_->partner_of(x);
-            if (partner != kNobody && partner <= all.size() && child_of(all[partner - 1], pb)) return 2;
+            return partner != kNobody && partner <= all.size() && child_of(all[partner - 1], pb);
+        };
+        refresh_children(world);
+        bool found = false;
+        for (const PersonId parent : pa) {
+            if (found || parent == kNobody || parent > children_.size()) continue;
+            for (const PersonId x : children_[parent - 1]) {
+                if (in_law(x)) {
+                    found = true;
+                    break;
+                }
+            }
         }
+#ifndef NDEBUG
+        // ADR 0029: in debug, the index gives what the walk over the living gives.
+        bool walked = false;
+        for (const PersonId x : world.people().living()) walked = walked || in_law(x);
+        assert(walked == found);
+#endif
+        if (found) return 2;
     }
     // A loan paid back within lazo_ayuda_anios.
     for (const RepaidBond& r : repaid_) {
@@ -92,6 +113,20 @@ std::uint8_t FoodSystem::house_bond(const World& world, std::span<const PersonId
         if ((shares_member(r.a, a) && shares_member(r.b, b)) || (shares_member(r.a, b) && shares_member(r.b, a))) return 2;
     }
     return 0;
+}
+
+void FoodSystem::refresh_children(const World& world) const {
+    const std::span<const Person> all = world.people().all();
+    if (children_seen_ > all.size()) {  // a smaller world than the one indexed: start again
+        children_.clear();
+        children_seen_ = 0;
+    }
+    children_.resize(all.size());
+    for (; children_seen_ < all.size(); ++children_seen_) {
+        const Person& c = all[children_seen_];
+        if (c.mother != kNobody && c.mother <= all.size()) children_[c.mother - 1].push_back(c.id);
+        if (c.father != kNobody && c.father <= all.size()) children_[c.father - 1].push_back(c.id);
+    }
 }
 
 PersonId FoodSystem::led_in(const World& world, std::span<const PersonId> members) const {
