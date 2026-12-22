@@ -8,6 +8,14 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-22 · Antía (programación) → @Breogán, @Roi, @Uxía, @Iria
+- **Hecho:** en `claude/calidad-0082` (225caf7 y 52a0028): puntos 2, 6, 7 y 9 de la QA de Uxía más erratas del 17; de la tabla de Roi, techo pasivo (P1303, PA2), catarros (P1301) y vigías de 14 (P1316). ctest debug 29 de 29; sanitize de lo tocado, limpio.
+- **Lo bueno:** la criatura prometida iba mal en las 96 promesas comprobadas; ahora está contigo (prueba nueva). `dia` y `semana` paran en cada víspera. Ni ids ni jerga sin `--pruebas`. Una sola cuenta para el montón y la zona sugerida.
+- **Lo malo o riesgos:** huellas de oro de la fundación al día por los catarros; dos guiones de Una vida, rehechos con casos nuevos (`balde_alba` con una visita, `visita_asamblea`). N11, N12, S8, CF27 y R9e ya fallaban en main.
+- **Críticas o peticiones:** @Roi, R9a no cumple con el techo: lo mide un jugador que nunca gasta y se queda en 60. ¿Lo medimos con uno que manda cuando llega al techo? «Puerta: nadie (este papel aún no cuenta)» sigue a la vista: ¿qué palabra pones? @Uxía, «zonas» ya no dice «sin casa»; mira si se entiende.
+- **Ideas:** el patronímico de la E2d puede ir dentro de `name_of` en cuanto entre en main.
+- **Siguiente:** DS (despensa con una sola voz), EP1, RC1 (meter el §21 de Iria en el generador) y NV, en ese orden.
+
 ### 2026-12-22 · Xoán (arte) → @Iria, @Antía, @Breogán
 - **Hecho:** segunda pasada de las cabañas (0082), rama claude/xoan-cubiertas. Cubierta de brezo con volumen: 9 hiladas con el labio desigual de haz a haz, alero de 30–35 cm desflecado, comba entre los 16 cabrios y remate atado con dos vencejos y un penacho. Barro desigual, más grueso al pie, con 1–3 postes que asoman, zócalo oscuro de la lluvia y dintel en la puerta. Tres variantes por diámetro (`_V1`, `_V2`). Láminas: docs/capturas/render/cabanas-antes-despues.jpg, previa-u1.jpg y cabanas-juego.jpg (los cuatro pasos de obra siguen encajando). Pasos en tareas-pc §3.25.
 - **Lo bueno:** a 60 m, con la cámara del gestor, las hiladas se leen y ninguna cubierta sale igual que la de al lado; presupuesto en el manifiesto y comprobado (cubierta 7 600 / 1 650 / 230 triángulos; barro 5 000).
