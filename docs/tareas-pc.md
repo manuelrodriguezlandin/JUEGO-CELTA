@@ -868,6 +868,18 @@ powershell -ExecutionPolicy Bypass -File tools\unreal\cabanas.ps1
 
 **Riesgos que solo se ven aquí:** que tantas hojas finas de una cara parpadeen a distancia (si pasa: bajar antes al LOD1 o probar Nanite); que el viento falte (no hay `WorldPositionOffset` todavía: siguiente paso, con `SimpleGrassWind` y la altura de UV1.v).
 
+### 3.25 ⏳ Cubiertas con volumen y paredes de barro desiguales, por probar en el PC (U1; Xoán, 22-12-2026; rama `claude/xoan-cubiertas`, 0082)
+
+**Qué es:** la segunda pasada de `SM_Vivienda_D4/D5_Cubierta` y `_Barro` (`tools/render/cabanas_juego.py`). La cubierta deja de ser un cono liso: brezo en 9 hiladas con el labio de cada una (desigual de haz a haz), alero de 30–35 cm desflecado, comba entre los 16 cabrios y remate atado con dos vencejos y un penacho. El barro: desigual a mano, más grueso al pie, uno a tres postes que asoman, zócalo oscuro de la lluvia (canal G, 24–44 cm) y barro sobre el **dintel** nuevo de la puerta (en `_Postes`). Cada una tiene **dos variantes más** (`_V1`, `_V2`, otra semilla) y `LethesHut.cpp` elige una por cabaña con el id de la obra (`MeshVariants = 3`; si falta la variante, usa la pieza de siempre). Presupuesto nuevo en el manifiesto (`presupuesto_triangulos`): cubierta 8 000 / 2 000 / 400 por LOD (hoy unos 7 600 / 1 650 / 230), barro 5 500 / 1 500 / 400. Lámina: `docs/capturas/render/cabanas-antes-despues.jpg`.
+
+**En el PC**, la misma orden de §3.13 (y compilar el módulo `Lethes`, por el cambio de `LethesHut.cpp`):
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\unreal\cabanas.ps1
+```
+**Qué buscar:** la línea verde `CABANAS: OK 32 piezas …` (antes 24); en `SM_Vivienda_D4_Cubierta`, `_V1` y `_V2`, 3 LOD cada una. En `Primera` jugando, que dos cabañas vecinas no tengan la misma cubierta. Con Lumen y sol bajo, que las hiladas se lean a 20–60 m sin parecer tejas (si parecen tejas, apuntarlo con captura: se baja el labio en `hut_roof`).
+
+**Riesgos que solo se ven aquí:** las caras suavizadas de la cubierta (ángulo de 75° en vez de 40°) dependen de que la importación respete las aristas duras del FBX; los flecos del alero son caras de una sola cara, que con `Two Sided` apagado pueden desaparecer vistos desde dentro (no se ve desde fuera).
+
 ## 4. ⏳ Leer fuentes que la nube no puede abrir (para una sesión de Claude Code en el PC)
 
 **Primera tanda (19-12-2026, sesión de la nube con el PC conectado):** informe completo en [`informes/pc-fuentes-2026-12-19.md`](informes/pc-fuentes-2026-12-19.md).

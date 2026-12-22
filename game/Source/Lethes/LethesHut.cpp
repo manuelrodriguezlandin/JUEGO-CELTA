@@ -55,6 +55,11 @@ namespace LethesHuts
 	// Dwellings below this interior diameter take the D4 pieces, the rest the D5 ones.
 	constexpr float SmallDwellingBelowCm = 450.0f;
 
+	// The roof and the daub come in MeshVariants seeds (manifest "variante_de"): the piece itself and
+	// <piece>_V1, <piece>_V2. A hut takes one by its work id, so neighbours are not stamped from one mould;
+	// a piece with no variants falls back to itself. tools/validar_unreal.py checks the count.
+	constexpr int32 MeshVariants = 3;
+
 	// The door with no bearing of its own (Iria, 22-12; reconstruction: shelter from the western storms,
 	// construccion.md): south-east +-20 deg, or down the slope when the plot falls east to south, never between
 	// south-west and north-west. The same rule and numbers as door_yaw of tools/unreal/terreno_horneado.py, so
@@ -115,7 +120,18 @@ UStaticMeshComponent* ALethesHut::LayerComponent(int32 Index, const TCHAR* MeshN
 		return Layers[Index];
 	}
 	const FString Path = FString::Printf(TEXT("/Game/Castro/Cabanas/%s.%s"), MeshName, MeshName);
-	UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, *Path, nullptr, LOAD_NoWarn | LOAD_Quiet);
+	UStaticMesh* Mesh = nullptr;
+	const int32 Variant = FMath::Abs(WorkId) % LethesHuts::MeshVariants;
+	if (Variant > 0)
+	{
+		const FString Name = FString::Printf(TEXT("%s_V%d"), MeshName, Variant);
+		const FString VariantPath = FString::Printf(TEXT("/Game/Castro/Cabanas/%s.%s"), *Name, *Name);
+		Mesh = LoadObject<UStaticMesh>(nullptr, *VariantPath, nullptr, LOAD_NoWarn | LOAD_Quiet);
+	}
+	if (Mesh == nullptr)
+	{
+		Mesh = LoadObject<UStaticMesh>(nullptr, *Path, nullptr, LOAD_NoWarn | LOAD_Quiet);
+	}
 	if (Mesh == nullptr)
 	{
 		UE_LOG(LogTemp, Warning, TEXT("Lethes: no %s (tools/unreal/cabanas.ps1, docs/tareas-pc.md 3.13)"), *Path);

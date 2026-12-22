@@ -215,8 +215,24 @@ def check_huts() -> None:
         if size and int(diameter) != int(size.group(1)) * 10:
             problem(f"LethesHut.cpp: {mesh} con diámetro {diameter} dm (su nombre dice D{size.group(1)})")
     for name, piece in pieces.items():
+        base = piece.get("variante_de")
+        if base:
+            # the same layer with another seed: LethesHut.cpp loads <base>_V<n> by the work id
+            if base not in shown:
+                problem(f"LethesHut.cpp: {name} es variante de {base}, que no está en la tabla")
+            elif not re.fullmatch(re.escape(base) + r"_V[1-9]", name):
+                problem(f"{CABANAS.relative_to(ROOT)}: la variante {name} no se llama {base}_V<n>")
+            continue
         if piece.get("capa") and name not in shown:
             problem(f"LethesHut.cpp: falta la capa {name} ({piece.get('capa')}) del manifiesto de las cabañas")
+    variants = {}
+    for name, piece in pieces.items():
+        if piece.get("variante_de"):
+            variants[piece["variante_de"]] = variants.get(piece["variante_de"], 0) + 1
+    want = re.search(r"constexpr int32 MeshVariants = (\d+);", source.read_text(encoding="utf-8"))
+    for base, n in variants.items():
+        if want is None or int(want.group(1)) != n + 1:
+            problem(f"LethesHut.cpp: MeshVariants debe ser {n + 1} ({base} y sus {n} variantes del manifiesto)")
 
 
 ANIMALES = GAME / "Fuentes" / "Animales" / "manifiesto.json"
