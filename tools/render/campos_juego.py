@@ -54,6 +54,7 @@ HREF = 1.5          # m, height that UV1.v = 1 stands for
 GRID = 2.0          # m, parcel mesh grid (half the relief's 4 m: same diagonal, so the planes coincide)
 LIFT = 0.03         # m, the parcel mesh over the relief
 STATES = ("Brote", "Crecido", "Maduro", "Segado", "Rastrojo")
+LOD_SCREEN = (1.0, 0.02, 0.01)   # crop tiles: LOD1 from about 70 m, LOD2 from 140 m (see the manifest)
 
 # ------------------------------------------------------------------------------------------- crops
 # group, ficha, height of the grown crop (m), colours (linear): green, ripe, dry straw
@@ -99,7 +100,7 @@ MADUREZ = {"Brote": 0.0, "Crecido": 0.25, "Maduro": 0.62, "Segado": 0.8, "Rastro
            "Sembrada": 0.0}
 # Cubierta of the parcel soil under each state: how much of the crop colour the soil takes (read from far away the
 # field is the colour of its crop, as in Manor Lords; the plants close by stay the same).
-CUBIERTA = {"Brote": 0.15, "Crecido": 0.6, "Maduro": 0.65, "Segado": 0.45, "Rastrojo": 0.35, "Cavada": 0.0,
+CUBIERTA = {"Brote": 0.15, "Crecido": 0.85, "Maduro": 0.85, "Segado": 0.45, "Rastrojo": 0.35, "Cavada": 0.0,
             "Sembrada": 0.0}
 
 
@@ -1046,7 +1047,10 @@ def write_all(built, parcels, lindes):
             "colores_cultivo": {s: {"verde": list(c[0]), "maduro": list(c[1]), "seco": list(c[2])}
                                 for s, c in MASTER_COLOURS.items() if s in used},
         },
-        "lod_pantalla": list(cj.LOD_SCREEN),
+        "lod_pantalla": list(LOD_SCREEN),
+        "lod_pantalla_nota": "Losas y gavillas: con los tamaños de pantalla de las cabañas (1; 0,35; 0,12) una losa de 2 m "
+                             "pasaría a la lámina del LOD2 a unos 12 m de la cámara; con (1; 0,02; 0,01), a unos 70 m al LOD1 y "
+                             "a 140 m al LOD2 (campo de visión de 90°). Las parcelas y las lindes pueden usar los de las cabañas.",
         "losas": "Cultivo y suelo: losas de 2 x 2 m (pivote en el centro, en el suelo). La capa de juego rellena cada "
                  "parcela en una rejilla de 2 m, gira cada losa un múltiplo de 90° al azar y la inclina con el suelo. "
                  "Estados del año: cavada (SM_Campo_Cavada) → sembrada (SM_Campo_Sembrada) → Brote → Crecido → "
@@ -1163,7 +1167,7 @@ def preview_object(name, m, madurez, rain=0.0, mat_name="previa_campos", crop=No
     return ob
 
 
-def preview(built, samples, threads, res=(2400, 1500)):
+def preview(built, samples, threads, res=(2400, 1500), render=True):
     """Sheet: one row per species with its five states (2 x 2 tiles each, LOD0, Madurez of the state), and a back
     row with the soil, the boundaries and a lying sheaf."""
     import bpy
@@ -1236,7 +1240,8 @@ def preview(built, samples, threads, res=(2400, 1500)):
     co.rotation_euler = (target - co.location).to_track_quat("-Z", "Y").to_euler()
     tmp = os.path.join(os.environ.get("LAMINA_TMP", "/tmp"), "campos_previa.png")
     sc.render.filepath = tmp
-    bpy.ops.render.render(write_still=True)
+    if render:
+        bpy.ops.render.render(write_still=True)
     bpy.context.view_layer.update()
     out = []
     for label, p, align in marks:
@@ -1272,10 +1277,11 @@ def sheet(src, marks):
         d.rectangle((x0 - 6, py - 3, x0 + tw + 6, py + 29), fill=(22, 20, 18))
         d.text((x0, py), text, font=lab, fill=(232, 222, 204))
     notes = [
-        "CONSENSO: los siete cultivos (escanda, trigo desnudo, cebada, mijo, panizo, haba y guisante; data/cultivos.json) y la "
-        "siega a mano con hoz de hierro (Varrón I 50); el calendario, en economia-dieta-y-calendario.md.",
-        "RECONSTRUCCIÓN: la forma y el color de cada planta y su densidad; la altura del corte (rastrojo de 18-32 cm: segar alto o "
-        "por la espiga es más rápido, sin dato castreño); las gavillas en pie a secar;",
+        "CONSENSO: los siete cultivos (escanda, trigo desnudo, cebada, mijo, panizo, haba y guisante; data/cultivos.json); el "
+        "calendario, en economia-dieta-y-calendario.md.",
+        "RECONSTRUCCIÓN: siega a mano con hoz (las hoces de hierro de los castros, por analogía con Varrón I 50, que habla de Italia); "
+        "la forma, el color y la densidad de cada planta;",
+        "la altura del corte (rastrojo de 18-32 cm: segar alto o por la espiga es más rápido, sin dato castreño); las gavillas en pie a secar;",
         "el mijo y el panizo cogidos panoja a panoja (Plinio XVIII 297 lo dice de las Galias); las legumbres arrancadas y en "
         "montoncillos; la tierra cavada con azada, sin surcos (R9 de Iria); las lindes de piedra suelta o de ramas.",
         "Nada de maíz, patata, centeno, avena ni surcos rectos de arado moderno.",
@@ -1295,11 +1301,12 @@ def main(argv):
     ap.add_argument("--threads", type=int, default=4)
     ap.add_argument("--res", default="2400x1500")
     ap.add_argument("--solo-previa", action="store_true", help="only the sheet (no FBX)")
+    ap.add_argument("--solo-pie", action="store_true", help="only the captions, on the last render (LAMINA_TMP)")
     args = ap.parse_args(argv)
     cj.OUT_DIR = OUT_DIR
     res = tuple(int(v) for v in args.res.split("x"))
-    if args.solo_previa:
-        src, marks = preview(build_all(), args.samples, args.threads, res)
+    if args.solo_previa or args.solo_pie:
+        src, marks = preview(build_all(), args.samples, args.threads, res, render=not args.solo_pie)
         sheet(src, marks)
         print("lámina:", PREVIEW)
         return 0

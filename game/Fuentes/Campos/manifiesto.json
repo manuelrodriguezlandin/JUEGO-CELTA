@@ -226,9 +226,10 @@
  },
  "lod_pantalla": [
   1.0,
-  0.35,
-  0.12
+  0.02,
+  0.01
  ],
+ "lod_pantalla_nota": "Losas y gavillas: con los tamaños de pantalla de las cabañas (1; 0,35; 0,12) una losa de 2 m pasaría a la lámina del LOD2 a unos 12 m de la cámara; con (1; 0,02; 0,01), a unos 70 m al LOD1 y a 140 m al LOD2 (campo de visión de 90°). Las parcelas y las lindes pueden usar los de las cabañas.",
  "losas": "Cultivo y suelo: losas de 2 x 2 m (pivote en el centro, en el suelo). La capa de juego rellena cada parcela en una rejilla de 2 m, gira cada losa un múltiplo de 90° al azar y la inclina con el suelo. Estados del año: cavada (SM_Campo_Cavada) → sembrada (SM_Campo_Sembrada) → Brote → Crecido → Maduro → Segado → Rastrojo; en los cereales, Segado con gavillas en pie (SM_Gavillas_*) una cada 150-200 m² y alguna tumbada.",
  "nunca": "Ni surcos rectos de arado moderno (se cava con azada; R9 de Iria), ni filas, ni maíz, patata, centeno o avena (data/cultivos.json).",
  "parcelas_nota": "Cada sitio de campos de zonas.json, partido en los campos de casa que caben en él (hectareas / hectareas_campo_casa, como ZonesSystem::fields_fit) y cada campo de casa en 2 o 3 parcelas de 0,2-0,4 ha (biblia 3.1: parcelas pequeñas e irregulares). La capa de juego enseña el campo «campo» del sitio cuando el núcleo tiene abierto su zona de campo número «campo» en ese sitio, y lo siembra por parcelas (cereal de invierno en las mayores). SM_Parcela_* es la tierra de labor ajustada al relieve del año 1 (rejilla de 2 m con la diagonal del relieve; 3 cm por encima); contorno_cm para rellenarla con las losas. Forma y reparto: reconstrucción.",
@@ -22688,7 +22689,7 @@
    "capa": null,
    "colision": false,
    "madurez": 0.25,
-   "cubierta_suelo": 0.6,
+   "cubierta_suelo": 0.85,
    "lods": [
     {
      "archivo": "SM_Espelta_Crecido_LOD0.fbx",
@@ -22801,7 +22802,7 @@
    "capa": null,
    "colision": false,
    "madurez": 0.62,
-   "cubierta_suelo": 0.65,
+   "cubierta_suelo": 0.85,
    "lods": [
     {
      "archivo": "SM_Espelta_Maduro_LOD0.fbx",
@@ -23469,7 +23470,7 @@
    "capa": null,
    "colision": false,
    "madurez": 0.25,
-   "cubierta_suelo": 0.6,
+   "cubierta_suelo": 0.85,
    "lods": [
     {
      "archivo": "SM_TrigoDesnudo_Crecido_LOD0.fbx",
@@ -23582,7 +23583,7 @@
    "capa": null,
    "colision": false,
    "madurez": 0.62,
-   "cubierta_suelo": 0.65,
+   "cubierta_suelo": 0.85,
    "lods": [
     {
      "archivo": "SM_TrigoDesnudo_Maduro_LOD0.fbx",
@@ -24250,7 +24251,7 @@
    "capa": null,
    "colision": false,
    "madurez": 0.25,
-   "cubierta_suelo": 0.6,
+   "cubierta_suelo": 0.85,
    "lods": [
     {
      "archivo": "SM_Cebada_Crecido_LOD0.fbx",
@@ -24363,7 +24364,7 @@
    "capa": null,
    "colision": false,
    "madurez": 0.62,
-   "cubierta_suelo": 0.65,
+   "cubierta_suelo": 0.85,
    "lods": [
     {
      "archivo": "SM_Cebada_Maduro_LOD0.fbx",
@@ -25031,7 +25032,7 @@
    "capa": null,
    "colision": false,
    "madurez": 0.25,
-   "cubierta_suelo": 0.6,
+   "cubierta_suelo": 0.85,
    "lods": [
     {
      "archivo": "SM_Mijo_Crecido_LOD0.fbx",
@@ -25144,7 +25145,7 @@
    "capa": null,
    "colision": false,
    "madurez": 0.62,
-   "cubierta_suelo": 0.65,
+   "cubierta_suelo": 0.85,
    "lods": [
     {
      "archivo": "SM_Mijo_Maduro_LOD0.fbx",
@@ -25592,7 +25593,7 @@
    "capa": null,
    "colision": false,
    "madurez": 0.25,
-   "cubierta_suelo": 0.6,
+   "cubierta_suelo": 0.85,
    "lods": [
     {
      "archivo": "SM_Panizo_Crecido_LOD0.fbx",
@@ -25705,7 +25706,7 @@
    "capa": null,
    "colision": false,
    "madurez": 0.62,
-   "cubierta_suelo": 0.65,
+   "cubierta_suelo": 0.85,
    "lods": [
     {
      "archivo": "SM_Panizo_Maduro_LOD0.fbx",
@@ -26153,7 +26154,7 @@
    "capa": null,
    "colision": false,
    "madurez": 0.25,
-   "cubierta_suelo": 0.6,
+   "cubierta_suelo": 0.85,
    "lods": [
     {
      "archivo": "SM_Haba_Crecido_LOD0.fbx",
@@ -26267,7 +26268,7 @@
    "capa": null,
    "colision": false,
    "madurez": 0.62,
-   "cubierta_suelo": 0.65,
+   "cubierta_suelo": 0.85,
    "lods": [
     {
      "archivo": "SM_Haba_Maduro_LOD0.fbx",
@@ -26717,7 +26718,7 @@
    "capa": null,
    "colision": false,
    "madurez": 0.25,
-   "cubierta_suelo": 0.6,
+   "cubierta_suelo": 0.85,
    "lods": [
     {
      "archivo": "SM_Guisante_Crecido_LOD0.fbx",
@@ -26831,7 +26832,7 @@
    "capa": null,
    "colision": false,
    "madurez": 0.62,
-   "cubierta_suelo": 0.65,
+   "cubierta_suelo": 0.85,
    "lods": [
     {
      "archivo": "SM_Guisante_Maduro_LOD0.fbx",

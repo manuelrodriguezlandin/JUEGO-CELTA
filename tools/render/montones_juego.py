@@ -278,7 +278,7 @@ def write_all(built):
     return manifest
 
 
-def preview(built, samples, threads):
+def preview(built, samples, threads, render=True):
     """Four rows (wood, stone, earth, heather), the five steps left to right, with a person of 1.60 m."""
     import bpy
     from mathutils import Vector
@@ -349,7 +349,8 @@ def preview(built, samples, threads):
     co.rotation_euler = (target - co.location).to_track_quat("-Z", "Y").to_euler()
     tmp = os.path.join(os.environ.get("LAMINA_TMP", "/tmp"), "montones_previa.png")
     sc.render.filepath = tmp
-    bpy.ops.render.render(write_still=True)
+    if render:
+        bpy.ops.render.render(write_still=True)
     bpy.context.view_layer.update()
     out = []
     for label, p in marks:
@@ -380,6 +381,7 @@ def sheet(src, marks):
     for text, x, y in marks:
         px, py = x * W, 140 + y * H - 16
         tw = d.textlength(text, font=lab)
+        px = min(max(px, tw / 2 + 16), W - tw / 2 - 16)      # never cut by the edge
         d.rectangle((px - tw / 2 - 6, py - 3, px + tw / 2 + 6, py + 29), fill=(22, 20, 18))
         d.text((px - tw / 2, py), text, font=lab, fill=(232, 222, 204))
     notes = ["Todo reconstrucción: leña de roble hendida a hacha (sin sierra), granito del cerro sin labrar (lajas y bloques, no cantos "
@@ -399,8 +401,14 @@ def main(argv):
     ap.add_argument("--comprobar", action="store_true")
     ap.add_argument("--samples", type=int, default=24)
     ap.add_argument("--threads", type=int, default=4)
+    ap.add_argument("--solo-pie", action="store_true", help="only the captions, on the last render (LAMINA_TMP)")
     args = ap.parse_args(argv)
     cj.OUT_DIR = OUT_DIR
+    if args.solo_pie:
+        src, marks = preview(build_all(), args.samples, args.threads, render=False)
+        sheet(src, marks)
+        print("lámina:", PREVIEW)
+        return 0
     if args.comprobar:
         return 0 if cj.comprobar() else 1
     built = build_all()

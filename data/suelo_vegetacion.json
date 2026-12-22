@@ -535,7 +535,7 @@
      },
      {
       "entrada": "ruido_fino",
-      "max": 0.75
+      "max": 0.6
      }
     ],
     [
@@ -543,21 +543,9 @@
       "entrada": "distancia_camino",
       "max": 1.5
      }
-    ],
-    [
-     {
-      "entrada": "cobertura",
-      "en": [
-       "claro"
-      ]
-     },
-     {
-      "entrada": "ruido_fino",
-      "max": 0.3
-     }
     ]
    ],
-   "que": "Tierra pisada de la croa en obra, de las sendas (1,5 m a cada lado del camino) y de las manchas de trabajo junto al castro (biblia §4.2)",
+   "que": "Tierra pisada de la croa en obra (con manchas de hierba) y de las sendas (1,5 m a cada lado del camino); fuera, hierba y prado (segunda pasada de la previa de U1, 22-12: la mancha de trabajo del claro hacía de la croa y su entorno una sola mancha beis)",
    "material_biblioteca": "Tierra apisonada con piedrecillas de xabre (por elegir en el PC; licencia en docs/licencias.md)",
    "color_previa": [
     222,
@@ -742,12 +730,12 @@
      "condiciones": [
       {
        "entrada": "distancia_croa",
-       "min": 30.0
+       "min": 50.0
       }
      ]
     }
    ],
-   "nota": "Dominante en el robledal, viejos y grandes junto a rebrotes, 150-300 pies/ha, nunca masa cerrada cerca del castro (biblia §3.1); junto al castro, tocones recién cortados para los postes",
+   "nota": "Dominante en el robledal, viejos y grandes junto a rebrotes, 150-300 pies/ha, nunca masa cerrada cerca del castro (biblia §3.1); junto al castro, tocones recién cortados para los postes; en el claro, ningún roble en pie a menos de 50 m del borde de la croa (22-12: uno quedaba pegado a las cabañas)",
    "color_previa": [
     40,
     110,
