@@ -13,6 +13,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cassert>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -368,7 +369,8 @@ struct Valuer {
 }  // namespace
 
 void FoodSystem::trade_houses(const World& world, const CastroFood& castro, const std::vector<std::vector<PersonId>>& groups,
-                              std::span<const PersonId> ids, detail::TradeWeek& out, bool appraise_only) const {
+                              std::span<const PersonId> ids, detail::TradeWeek& out, bool appraise_only,
+                              std::span<const HouseFood> given) const {
     using namespace trade_rules;
     const FoodParams& p = data_.params;
     const std::int64_t today = world.days_elapsed();
@@ -429,7 +431,20 @@ void FoodSystem::trade_houses(const World& world, const CastroFood& castro, cons
     const std::int64_t week = today / 7;
     for (std::size_t g = 0; g < n; ++g) {
         TradeHouse& t = h[g];
-        const HouseFood hf = group(world, groups[g], today);
+        // The houses of today already summed (houses_processed, the same sums
+        // as group: DV8), or summed here.
+        const bool have = given.size() == n && given[g].house == groups[g].front();
+        HouseFood made;
+        if (!have) made = group(world, groups[g], today);
+        const HouseFood& hf = have ? given[g] : made;
+#ifndef NDEBUG
+        if (have) {
+            const HouseFood check = group(world, groups[g], today);
+            assert(check.members == hf.members && check.need_day == hf.need_day && check.food == hf.food &&
+                   check.classes == hf.classes && check.acorns == hf.acorns && check.heads == hf.heads &&
+                   check.seed_g == hf.seed_g && check.units_x100 == hf.units_x100);
+        }
+#endif
         t.id = ids[g];
         t.need = hf.need_day;
         t.free = hf.food + hf.acorns;
@@ -487,7 +502,8 @@ void FoodSystem::trade_houses(const World& world, const CastroFood& castro, cons
 }
 
 std::vector<TradeAppraisal> FoodSystem::trade_appraisals(const World& world, SettlementId settlement,
-                                                         const std::array<std::int64_t, kClasses>& unit_kcal) const {
+                                                         const std::array<std::int64_t, kClasses>& unit_kcal,
+                                                         std::span<const HouseFood> houses) const {
     std::vector<TradeAppraisal> out;
     if (!trade_) return out;
     const std::int64_t today = world.days_elapsed();
@@ -500,7 +516,7 @@ std::vector<TradeAppraisal> FoodSystem::trade_appraisals(const World& world, Set
     ids.reserve(done->groups.size());
     for (const std::vector<PersonId>& g : done->groups) ids.push_back(g.front());
     detail::TradeWeek week;
-    trade_houses(world, *castro, done->groups, ids, week, true);
+    trade_houses(world, *castro, done->groups, ids, week, true, houses);
     Valuer v{data_.params, {}};
     for (std::size_t k = 0; k < kSpecies; ++k) v.head_value[k] = head_kcal(k);
     constexpr std::int64_t kOne = Fixed::kOneRaw;
@@ -932,6 +948,21 @@ void FoodSystem::trade_week(World& world, CastroFood& castro, const std::vector<
             td.mid = d.mid;
             td.asker_gave = d.offer;
             td.bond = c.pair.grade;
+            {
+                // DV4 (P1400): the snapshot of what each one gives, before it moves.
+                const auto stand = [](const TradeHouse& t, bool heads, std::size_t k, std::int64_t& pos,
+                                      std::array<std::int64_t, 3>& breaks) {
+                    pos = heads ? t.heads[k] : t.free;
+                    breaks = heads ? t.herd[k].breaks : t.food.breaks;
+                };
+                const bool asker_heads = trade_good::is_head(d.offer);
+                const std::size_t ka = asker_heads ? trade_good::species_of(d.offer) : 0;
+                stand(A, asker_heads, ka, td.asker_pos, td.asker_breaks);
+                if (asker_heads) td.asker_floor = ask.lack == trade_lack::kHunger ? 0 : A.red_floor[ka];
+                td.asker_food_red = asker_red;
+                const bool giver_heads = !asker_heads && trade_good::is_head(ask.good);
+                stand(B, giver_heads, giver_heads ? trade_good::species_of(ask.good) : 0, td.giver_pos, td.giver_breaks);
+            }
             for (std::size_t k = 0; k < kSpecies; ++k) {
                 td.asker_herd_use += mul_q32(std::max<std::int64_t>(0, A.heads[k]), head_value[k]);
                 td.giver_herd_use += mul_q32(std::max<std::int64_t>(0, B.heads[k]), head_value[k]);

@@ -98,15 +98,8 @@ constexpr std::string_view kCategoryIds[] = {"comida", "simiente", "ganado", "le
 
 constexpr std::string_view kStepIds[kSteps] = {"mas_llevadero", "realista", "sin_ayudas"};
 
-// floor(value * f) for non-negative values (as the food's mul).
-std::int64_t times(std::int64_t value, Fixed f) noexcept {
-    if (value <= 0 || f <= Fixed::zero()) return 0;
-    const std::int64_t whole = f.floor_int();
-    const std::int64_t frac = f.raw() - (whole << Fixed::kFracBits);
-    const std::int64_t hi = value >> 20;
-    const std::int64_t lo = value & ((std::int64_t{1} << 20) - 1);
-    return value * whole + ((hi * frac) >> 12) + ((lo * frac) >> 32);
-}
+// floor(value * f) for non-negative values: larder_rules::times (one definition).
+std::int64_t times(std::int64_t value, Fixed f) noexcept { return larder_rules::times(value, f); }
 
 std::int64_t pow10(std::int32_t n) noexcept {
     std::int64_t p = 1;
@@ -361,17 +354,6 @@ Range see_range(const LarderData& data, std::size_t step, std::int64_t lo, std::
     return r;
 }
 
-std::uint8_t colour(std::int64_t amount, std::int64_t just, std::int64_t margin, std::uint8_t previous,
-                    Fixed hysteresis) noexcept {
-    const std::int64_t up_just = just + times(just, hysteresis);
-    const std::int64_t up_margin = margin + times(margin, hysteresis);
-    if (amount < just) return kRed;
-    if (previous == kRed && amount < up_just) return kRed;
-    if (amount < margin) return kAmber;
-    if ((previous == kAmber || previous == kRed) && amount < up_margin) return kAmber;
-    return kGreen;
-}
-
 Seen see_amount(const LarderData& data, std::size_t step, std::int64_t amount, std::int32_t trust, Fixed shift,
                 std::int64_t almost_nothing) noexcept {
     Seen seen;
@@ -442,21 +424,6 @@ std::uint8_t seen_colour(Seen& seen, std::int64_t just, std::int64_t margin, std
     return colour(seen.how == kAlmostNothing ? 0 : seen.value, just, margin, previous, hysteresis);
 }
 
-std::uint8_t state(std::int64_t amount, const Lines& lines, std::uint8_t previous, Fixed hysteresis) noexcept {
-    std::uint8_t plain = kScarce;
-    for (const std::int64_t line : lines.at) {
-        if (line == kNoLine || amount < line) break;
-        ++plain;
-    }
-    if (previous == kNoState || previous > kSpare || plain <= previous) return plain;
-    std::uint8_t up = kScarce;
-    for (const std::int64_t line : lines.at) {
-        if (line == kNoLine || amount < line + std::max<std::int64_t>(0, times(line, hysteresis))) break;
-        ++up;
-    }
-    return std::max(previous, up);
-}
-
 std::uint8_t seen_state(Seen& seen, const Lines& lines, std::uint8_t previous, Fixed hysteresis) noexcept {
     if (seen.how == kRange) {
         const std::uint8_t lo = state(seen.lo, lines, kNoState, hysteresis);
@@ -474,7 +441,18 @@ std::uint8_t seen_state(Seen& seen, const Lines& lines, std::uint8_t previous, F
 
 LarderSystem::LarderSystem(LarderData data, const FoodSystem* food, const ZonesSystem* zones,
                            const ConstructionSystem* construction, const AssemblySystem* assembly)
-    : data_(std::move(data)), food_(food), zones_(zones), construction_(construction), assembly_(assembly) {}
+    : data_(std::move(data)), food_(food), zones_(zones), construction_(construction), assembly_(assembly) {
+    const auto per_mille = [](Fixed f) { return (f * Fixed::from_int(1000)).floor_int(); };
+    const LarderParams& lp = data_.params;
+    k_.herd_red = per_mille(lp.herd_red);
+    k_.herd_amber = per_mille(lp.herd_amber);
+    if (food_ == nullptr) return;
+    const FoodData& fd = food_->data();
+    for (std::size_t c = 0; c < food_code::kCrops; ++c) k_.seed_g_per_ha[c] = fd.seed_kg_per_ha(c) * Fixed::from_int(1000);
+    k_.kcal_per_g = fd.params.kcal_per_kg / Fixed::from_int(1000);
+    k_.hunger_pct = (fd.params.hunger_threshold * Fixed::from_int(100)).floor_int();
+    k_.herd_lines = {{per_mille(lp.herd_scarce), k_.herd_red, k_.herd_amber, per_mille(fd.params.herd_spare)}};
+}
 
 void LarderSystem::enable(SettlementId settlement) {
     if (enabled_for(settlement)) return;
@@ -701,7 +679,9 @@ void LarderSystem::quote(const World& world, Castro& castro) {
     const SettlementId sid = castro.view.id;
     std::array<std::int64_t, food_code::kClasses> unit{};
     for (std::uint8_t g = 0; g <= trade_good::kBean; ++g) unit[g] = quote_unit_kcal(g);
-    const std::vector<TradeAppraisal> houses = food_->trade_appraisals(world, sid, unit);
+    const std::vector<TradeAppraisal> houses = food_->trade_appraisals(world, sid, unit,
+                                                                           scratch_processed_ ? std::span<const HouseFood>(scratch_food_)
+                                                                                              : std::span<const HouseFood>());
     if (houses.empty()) return;
     const std::int64_t today = world.days_elapsed();
     LarderTradeTable table;
@@ -996,10 +976,9 @@ void LarderSystem::process(const World& world, Castro& castro) {
     const std::optional<std::array<std::int64_t, 3>> n106 = food_->norm_in_force(order_kind::kHarvestStore, sid, today);
     const std::optional<std::array<std::int64_t, 3>> n108 = food_->norm_in_force(order_kind::kAcornStore, sid, today);
     const std::array<Fixed, food_code::kSpecies> level = food_->herd_level(sid);
-    const auto seed_g_per_ha = [&](std::size_t crop) { return food_->data().seed_kg_per_ha(crop) * Fixed::from_int(1000); };
     const std::span<const FoodSystem::Harvested> harvested = food_->harvested_today();
     const Fixed outside = Fixed::one() - lp.outside_share;
-    const Fixed kcal_per_g = fp.kcal_per_kg / Fixed::from_int(1000);
+    const Fixed kcal_per_g = k_.kcal_per_g;
     bool house_warned = false;
     // E2b: the days something of the weather is seen (the forecast moves), and
     // the castro's plan of the herd, read once on a day a floor is computed.
@@ -1021,19 +1000,32 @@ void LarderSystem::process(const World& world, Castro& castro) {
                                  fp.day_milk_from, fp.day_milk_to}) {
         entering = entering || (d - doy + kDaysPerYear) % kDaysPerYear == horizon;
     }
-    const std::int64_t hunger_pct = (food_->data().params.hunger_threshold * Fixed::from_int(100)).floor_int();
-    const Fixed herd_spare = food_->data().params.herd_spare;
+    const std::int64_t hunger_pct = k_.hunger_pct;
 
+    // The crops in their seed window today (the same for every house).
+    std::uint8_t seed_window_today = 0;
+    for (std::size_t c = 0; c < food_code::kCrops; ++c) {
+        if (in_seed_window(fp, c, doy)) seed_window_today = static_cast<std::uint8_t>(seed_window_today | (1U << c));
+    }
     for (Memory& m : castro.memory) m.seen = false;
-    castro.houses.clear();
     std::int64_t reserve = 0;
     std::int64_t need = 0;
     std::int64_t food_sum = 0;
     std::int64_t expected_sum = 0;
-    std::vector<HouseFood> food_houses = food_->houses_processed(world, sid);
+    // The houses of today into yesterday's vectors, keeping their memory (DV8).
+    std::vector<HouseFood>& food_houses = scratch_food_;
+    food_->houses_processed(world, sid, food_houses);
+    scratch_processed_ = !food_houses.empty();
     if (food_houses.empty()) food_houses = food_->houses(world, sid);  // after loading
-    for (HouseFood& h : food_houses) {
-        LarderHouse v;
+    castro.houses.resize(food_houses.size());
+    for (std::size_t house_at = 0; house_at < food_houses.size(); ++house_at) {
+        HouseFood& h = food_houses[house_at];
+        LarderHouse& v = castro.houses[house_at];
+        {
+            std::vector<PersonId> kept = std::move(v.members);  // its memory, not its ids
+            v = LarderHouse{};
+            v.members = std::move(kept);
+        }
         v.house = h.house;
         v.need_day = h.need_day;
         v.units_x100 = h.units_x100;
@@ -1081,11 +1073,14 @@ void LarderSystem::process(const World& world, Castro& castro) {
         // Food (P902): to the harvest at full ration less the floor of what is
         // sown and reaped before it (P1015), never below the minimum days.
         bool short_again = entering;
+        std::array<std::int64_t, food_code::kCrops> crop_low;  // the forecast of each crop, once a day (DV8)
+        crop_low.fill(-1);
         if (e1c_) {
             // E2b: again on a day something of the weather is seen (the
             // forecast changes) and when the herd changes.
             if (m.floor_area != h.area_m2 || m.floor_people != h.members.size() || m.floor_harvest != harvest_day ||
-                today - m.floor_day >= 7 || weather_day || (e2b_ && m.floor_heads != h.heads)) {
+                today - m.floor_day >= larder_rules::floor_every(days_to_harvest, lp.short_days) || weather_day ||
+                (e2b_ && m.floor_heads != h.heads)) {
                 // The castro's plan only matters with a slaughter day before the harvest.
                 const bool slaughter_ahead =
                     (fp.day_selection - doy + kDaysPerYear) % kDaysPerYear < days_to_harvest ||
@@ -1095,7 +1090,7 @@ void LarderSystem::process(const World& world, Castro& castro) {
                     herd_day = today;
                 }
                 m.floor = food_->sown_floor(world, sid, h.members, h.area_m2, e2b_ ? &h.heads : nullptr,
-                                            e2b_ && slaughter_ahead && herd_day >= 0 ? &herd : nullptr);
+                                            e2b_ && slaughter_ahead && herd_day >= 0 ? &herd : nullptr, 0, &crop_low);
                 short_again = true;  // the raya C with it
                 m.floor_heads = h.heads;
                 m.floor_area = h.area_m2;
@@ -1106,9 +1101,15 @@ void LarderSystem::process(const World& world, Castro& castro) {
             if (short_again) {
                 m.floor_short = horizon < days_to_harvest
                                     ? food_->sown_floor(world, sid, h.members, h.area_m2, e2b_ ? &h.heads : nullptr,
-                                                        e2b_ && herd_day >= 0 ? &herd : nullptr, horizon)
+                                                        e2b_ && herd_day >= 0 ? &herd : nullptr, horizon, &crop_low)
                                     : m.floor;
             }
+            // DV2: the milk of the days gone since the floor was worked out
+            // comes off each day (milk_floor, the same count as sown_floor:
+            // on the day it is worked out it gives the same), so lo justo
+            // does not fall for a week and jump back in the milk months.
+            m.floor.milk = food_->milk_floor(m.floor.milk_day, doy, days_to_harvest);
+            if (horizon < days_to_harvest) m.floor_short.milk = food_->milk_floor(m.floor_short.milk_day, doy, horizon);
             v.sown_floor = m.floor.kcal;
             v.sown_crops = m.floor.crops;
             v.expected_milk = m.floor.milk;
@@ -1142,20 +1143,24 @@ void LarderSystem::process(const World& world, Castro& castro) {
         }
         v.ration_short = m.ration_short;
         // Seed (P903): lit only from its harvest to its sowing.
+        // The crops in their window not read yet, read together (DV8).
+        if (const auto unread = static_cast<std::uint8_t>(seed_window_today & ~m.planned_mask); unread != 0) {
+            if (m.planned_mask == 0) m.planned_day = today;
+            const std::array<Fixed, food_code::kCrops> read = food_->planned_areas(world, sid, h.members, unread);
+            for (std::size_t c = 0; c < food_code::kCrops; ++c) {
+                if (((static_cast<unsigned>(unread) >> c) & 1U) != 0) m.planned[c] = read[c];
+            }
+            m.planned_mask = static_cast<std::uint8_t>(m.planned_mask | unread);
+        }
         for (std::size_t c = 0; c < food_code::kCrops; ++c) {
             v.seed_g[c] = h.seed_g[c];
             const auto bit = static_cast<std::uint8_t>(1U << c);
-            if (in_seed_window(fp, c, doy)) {
-                if (((static_cast<unsigned>(m.planned_mask) >> c) & 1U) == 0) {
-                    if (m.planned_mask == 0) m.planned_day = today;
-                    m.planned[c] = food_->planned_area(world, sid, h.members, c);
-                    m.planned_mask = static_cast<std::uint8_t>(m.planned_mask | bit);
-                }
+            if (((static_cast<unsigned>(seed_window_today) >> c) & 1U) != 0) {
                 v.planned_ha[c] = m.planned[c];
                 if (v.planned_ha[c] > Fixed::zero()) {
                     v.seed_window = static_cast<std::uint8_t>(v.seed_window | bit);
                     v.seed_planned = static_cast<std::uint8_t>(v.seed_planned | bit);
-                    v.seed_just_g[c] = (v.planned_ha[c] * seed_g_per_ha(c)).floor_int();
+                    v.seed_just_g[c] = (v.planned_ha[c] * k_.seed_g_per_ha[c]).floor_int();
                     v.seed_margin_g[c] = v.seed_just_g[c] + times(v.seed_just_g[c], lp.seed_margin);
                 }
             } else if (h.area_m2[c] > 0) {
@@ -1217,10 +1222,8 @@ void LarderSystem::process(const World& world, Castro& castro) {
                 v.seed_covered = static_cast<std::uint8_t>(v.seed_covered | (1U << c));
             }
         }
-        const std::int64_t herd_red = (lp.herd_red * Fixed::from_int(1000)).floor_int();
-        const std::int64_t herd_amber = (lp.herd_amber * Fixed::from_int(1000)).floor_int();
         for (std::size_t k = 0; k < food_code::kSpecies; ++k) {
-            if (v.herd_per_mille[k] >= 0) light(kHerdFirst + k, v.herd_per_mille[k], herd_red, herd_amber);
+            if (v.herd_per_mille[k] >= 0) light(kHerdFirst + k, v.herd_per_mille[k], k_.herd_red, k_.herd_amber);
         }
         // Despensa v2 (P1361-P1364): the four rayas and the five states.
         {
@@ -1237,19 +1240,21 @@ void LarderSystem::process(const World& world, Castro& castro) {
                 const bool covered = ((static_cast<unsigned>(v.seed_covered) >> c) & 1U) != 0;
                 set(kSeedFirst + c, v.seed_g[c], {{covered ? 0 : v.seed_just_g[c], v.seed_just_g[c], v.seed_margin_g[c], kNoLine}});
             }
-            const auto per_mille = [](Fixed f) { return (f * Fixed::from_int(1000)).floor_int(); };
             for (std::size_t k = 0; k < food_code::kSpecies; ++k) {
                 if (v.herd_per_mille[k] < 0) continue;
                 // P1364, P1390: «escasez» only below ganado_escasez of the level (less
                 // than one whole head is the pig's normal cycle after the slaughter).
-                set(kHerdFirst + k, v.herd_per_mille[k],
-                    {{per_mille(lp.herd_scarce), per_mille(lp.herd_red), per_mille(lp.herd_amber), per_mille(herd_spare)}});
+                set(kHerdFirst + k, v.herd_per_mille[k], k_.herd_lines);
             }
             m.state = v.state;
         }
         const std::size_t first_warning = castro.warnings.size();
-        warn(castro, m, kFood, v.colour[kFood], today, h.house);
-        for (std::size_t c = 0; c < food_code::kCrops; ++c) warn(castro, m, kSeedFirst + c, v.colour[kSeedFirst + c], today, h.house);
+        // warn() does nothing out of red with no warning standing (DV8: no call then).
+        const auto warn_if = [&](std::size_t thing) {
+            if (v.colour[thing] == kRed || m.warned[thing]) warn(castro, m, thing, v.colour[thing], today, h.house);
+        };
+        warn_if(kFood);
+        for (std::size_t c = 0; c < food_code::kCrops; ++c) warn_if(kSeedFirst + c);
         // One warning per house and day (P1018): food and seed together, every crop in it.
         if (e1c_ && castro.warnings.size() > first_warning + 1) {
             LarderWarning joined = castro.warnings[first_warning];
@@ -1279,8 +1284,7 @@ void LarderSystem::process(const World& world, Castro& castro) {
         house_warned = house_warned || castro.warnings.size() > first_warning;
         m.colour = v.colour;
         expected_sum += v.sown_floor + v.expected_milk + v.expected_meat;
-        v.members = std::move(h.members);
-        castro.houses.push_back(std::move(v));
+        v.members.assign(h.members.begin(), h.members.end());
     }
     std::erase_if(castro.memory, [](const Memory& m) { return !m.seen; });
     // The rumour (P1021): the trust is read only on the days a house warns,
@@ -1371,7 +1375,6 @@ void LarderSystem::process(const World& world, Castro& castro) {
         }
         view.state.fill(kNoState);
         view.herd_state = kNoState;
-        const auto per_mille = [](Fixed f) { return (f * Fixed::from_int(1000)).floor_int(); };
         for (std::size_t t = 0; t < kThings; ++t) {
             if (!any[t]) {
                 view.lines[t] = Lines{};
@@ -1381,7 +1384,7 @@ void LarderSystem::process(const World& world, Castro& castro) {
             if (t >= kHerdFirst) {
                 const std::size_t k = t - kHerdFirst;
                 amount[t] = level_raw[k] > 0 ? food_classes::mul_div(heads_raw[k], 1000, level_raw[k]) : 0;
-                lines[t] = {{per_mille(lp.herd_scarce), per_mille(lp.herd_red), per_mille(lp.herd_amber), per_mille(herd_spare)}};
+                lines[t] = k_.herd_lines;
             }
             view.lines[t] = lines[t];
             view.amount[t] = amount[t];

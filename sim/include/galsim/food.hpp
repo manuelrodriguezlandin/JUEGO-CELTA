@@ -793,6 +793,8 @@ public:
     // surplus). For the larder (ADR 0076), which reads them once a day: it
     // saves a second pass over the provisional households.
     std::vector<HouseFood> houses_processed(const World& world, SettlementId settlement) const;
+    // The same into `out`, keeping the memory of its vectors (the larder, every day; DV8).
+    void houses_processed(const World& world, SettlementId settlement, std::vector<HouseFood>& out) const;
     // E2e: the houses as the food grouped them today with their lo justo, el
     // margen and what the castro could give each one (empty if the food did not
     // process `settlement` today). For the prestige's causes 15 and 16; read only.
@@ -896,6 +898,10 @@ public:
     // world day of the next winter harvest strictly after `day` (fecha_cosecha_invierno).
     Fixed planned_area(const World& world, SettlementId settlement, std::span<const PersonId> members,
                        std::size_t crop) const;
+    // The same for the crops of bit mask `crops` at once (the norms read once,
+    // the field shared by the crops sown together: DV8); 0 for the others.
+    std::array<Fixed, food_code::kCrops> planned_areas(const World& world, SettlementId settlement,
+                                                       std::span<const PersonId> members, std::uint8_t crops) const;
     std::int64_t next_harvest_day(const World& world, std::int64_t day) const;
     // What a crop gives at its harvest (one definition with the harvest): the
     // kg reaped from `area_m2` with the weather factor `m` and the noise, the
@@ -921,7 +927,14 @@ public:
         // (kcal; counted apart from `kcal`, which is the crops).
         std::int64_t milk = 0;
         std::int64_t meat = 0;
+        // The milk of one day of the window (kcal, before prevision_ganado_bajo):
+        // with it, milk_floor gives `milk` for any later day with the same heads.
+        std::int64_t milk_day = 0;
     };
+    // The milk of `milk_day` a day on the days of the milk window in
+    // (doy, doy + days], x prevision_ganado_bajo: the `milk` of sown_floor
+    // (one definition; DV2: the larder takes off the days gone each day).
+    std::int64_t milk_floor(std::int64_t milk_day, std::int32_t doy, std::int64_t days) const noexcept;
     // E2b (P1064, P1065): the floor of the crops is the low end of their
     // forecast (harvest_forecast), and with `heads` the expected milk and meat
     // of the house are added (the rate of the selection from `herd`, the
@@ -929,9 +942,12 @@ public:
     SownFloor sown_floor(const World& world, SettlementId settlement, std::span<const PersonId> members,
                          const std::array<std::int64_t, food_code::kCrops>& area_m2,
                          const std::array<Fixed, food_code::kSpecies>* heads = nullptr, const HerdView* herd = nullptr,
-                         std::int64_t horizon = 0) const;
+                         std::int64_t horizon = 0, std::array<std::int64_t, food_code::kCrops>* crop_low = nullptr) const;
     // Despensa v2 (P1362): `horizon` > 0 counts only what comes in the next
     // `horizon` days (if before the big harvest): the raya C of the larder.
+    // `crop_low` (DV8): the low end of each crop's forecast, -1 not worked out
+    // yet; two floors of the same house and day (the full one and the raya C)
+    // share it, so the forecast is worked out once.
     // E2b (§16.3, P1063): the forecast of `crop` in the ground of the house of
     // `members` (`area_m2` of it, from houses()) on the last day processed. A
     // pure function of the weather seen so far this agricultural year (an
@@ -1030,6 +1046,18 @@ public:
         bool asker_no_heads = false;
         // P1335: a house out of the red left under its floor by the trade (0 by construction).
         bool ruin = false;
+        // DV4 (P1400): where each house stood, just before the trade, in what
+        // it gave (kcal of food with its acorns, or raw heads of that species),
+        // against the trade's own breaks (lo justo, el margen, «le sobra»; for
+        // heads, ganado_rojo, ganado_ambar and «sobra» of the level), and the
+        // floor of the asker's heads (§17.2: trueque_suelo_ganado with a lack of
+        // food, 0 with hunger).
+        std::int64_t asker_pos = 0;
+        std::int64_t giver_pos = 0;
+        std::array<std::int64_t, 3> asker_breaks{};
+        std::array<std::int64_t, 3> giver_breaks{};
+        std::int64_t asker_floor = 0;
+        bool asker_food_red = false;  // the asker's food below lo justo (P1333: the seed paid with heads too)
     };
     std::span<const TradeDone> trades(std::int64_t day) const noexcept {
         return day == trades_day_ ? std::span<const TradeDone>(trades_) : std::span<const TradeDone>();
@@ -1067,8 +1095,11 @@ public:
     // (empty if it did not process it today, or the barter is off), with one
     // unit of each food class of `unit_kcal` kcal. On demand: the larder, once
     // a trade day (E-M9).
+    // `houses` (DV8): today's houses as houses_processed gives them, if the
+    // caller has them already (the larder); they are not summed again.
     std::vector<TradeAppraisal> trade_appraisals(const World& world, SettlementId settlement,
-                                                 const std::array<std::int64_t, food_code::kClasses>& unit_kcal) const;
+                                                 const std::array<std::int64_t, food_code::kClasses>& unit_kcal,
+                                                 std::span<const HouseFood> houses = {}) const;
     // The use value (§17.2, P1122) of one head of `species`: its meat and
     // anios_leche_valor years of its milk (kcal).
     std::int64_t head_kcal(std::size_t species) const noexcept;
@@ -1141,6 +1172,10 @@ private:
     // Hectares of `crop` a house sows with the norms given (process and planned_area).
     Fixed sowing_area(const World& world, SettlementId sid, std::span<const PersonId> members, std::size_t crop,
                       const Norm& n101, const Norm& n106, const Norm& n107) const;
+    // The same for the crops of bit mask `crops` (one definition: sowing_area is one bit of it).
+    std::array<Fixed, food_code::kCrops> sowing_areas(const World& world, SettlementId sid, std::span<const PersonId> members,
+                                                      std::uint8_t crops, const Norm& n101, const Norm& n106,
+                                                      const Norm& n107) const;
     void draw_year(World& world, std::int32_t year);
     void process(World& world, CastroFood& castro, std::vector<PersonId>& hungry_deaths);
     // Hands the shares of today's dead and departed to an heir; returns the
@@ -1177,7 +1212,8 @@ private:
     // E3 (food_trade.cpp): each house as the barter sees it this week (one
     // definition for the barter and trade_appraisals), and the weekly barter.
     void trade_houses(const World& world, const CastroFood& castro, const std::vector<std::vector<PersonId>>& groups,
-                      std::span<const PersonId> ids, detail::TradeWeek& out, bool appraise_only = false) const;
+                      std::span<const PersonId> ids, detail::TradeWeek& out, bool appraise_only = false,
+                      std::span<const HouseFood> given = {}) const;
     // E3 (food_trade.cpp): the weekly barter of a castro.
     void trade_week(World& world, CastroFood& castro, const std::vector<std::vector<PersonId>>& groups,
                     const std::vector<PersonId>& ids);

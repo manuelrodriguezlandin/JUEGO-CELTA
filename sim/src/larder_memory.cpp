@@ -27,7 +27,7 @@ using namespace larder_code;
 namespace {
 
 constexpr std::uint32_t kMemoryMagic = 0x4D44524CU;  // "LRDM"
-constexpr std::uint32_t kMemoryVersion = 1;
+constexpr std::uint32_t kMemoryVersion = 2;  // 2: the points in groups of 8 with a mask (DV8)
 // Bounds of what a sane memory holds (a damaged one is refused before allocating).
 constexpr std::size_t kMaxCastros = 64;
 constexpr std::size_t kMaxHouses = 4096;
@@ -75,7 +75,26 @@ public:
     }
     void operator()(larder_rules::Lines& l) { (*this)(l.at); }
     // A field as the difference with the same field of the point before.
-    void delta(std::int64_t& v, std::int64_t base) { var(zig(minus(v, base))); }
+    // Inside a point, the differences go in groups of 8: a byte with a bit
+    // for each one that is not zero, then those (most fields do not move
+    // from one point to the next: DV8).
+    void delta(std::int64_t& v, std::int64_t base) {
+        const std::uint64_t z = zig(minus(v, base));
+        if (!in_point_) {
+            var(z);
+            return;
+        }
+        group_[n_++] = z;
+        if (n_ == group_.size()) flush();
+    }
+    void begin_point() {
+        in_point_ = true;
+        n_ = 0;
+    }
+    void end_point() {
+        if (n_ > 0) flush();
+        in_point_ = false;
+    }
     // A count: written as is; false never (the reader checks `max`).
     bool count(std::size_t& n, std::size_t /*max*/) {
         var(n);
@@ -84,7 +103,21 @@ public:
     bool ok() const noexcept { return true; }
 
 private:
+    void flush() {
+        std::uint8_t mask = 0;
+        for (std::size_t i = 0; i < n_; ++i) {
+            if (group_[i] != 0) mask = static_cast<std::uint8_t>(mask | (1U << i));
+        }
+        w_.u8(mask);
+        for (std::size_t i = 0; i < n_; ++i) {
+            if (group_[i] != 0) var(group_[i]);
+        }
+        n_ = 0;
+    }
     Writer& w_;
+    bool in_point_ = false;
+    std::array<std::uint64_t, 8> group_{};
+    std::size_t n_ = 0;
 };
 
 class In {
@@ -120,7 +153,30 @@ public:
         for (T& x : a) (*this)(x);
     }
     void operator()(larder_rules::Lines& l) { (*this)(l.at); }
-    void delta(std::int64_t& v, std::int64_t base) { v = plus(base, unzig(var())); }
+    void delta(std::int64_t& v, std::int64_t base) {
+        if (!in_point_) {
+            v = plus(base, unzig(var()));
+            return;
+        }
+        if (n_ % 8 == 0) mask_ = r_.u8();
+        const bool moved = ((mask_ >> (n_ % 8)) & 1U) != 0;
+        ++n_;
+        std::uint64_t z = 0;
+        if (moved) {
+            z = var();
+            if (z == 0) r_.fail();  // the writer never marks a zero
+        }
+        v = plus(base, unzig(z));
+    }
+    void begin_point() {
+        in_point_ = true;
+        n_ = 0;
+    }
+    void end_point() {
+        // The bits of the last group beyond its fields are never set.
+        if (n_ % 8 != 0 && (mask_ >> (n_ % 8)) != 0) r_.fail();
+        in_point_ = false;
+    }
     bool count(std::size_t& n, std::size_t max) {
         const std::uint64_t v = var();
         if (!r_.ok() || v > max) {
@@ -136,6 +192,9 @@ public:
 
 private:
     Reader& r_;
+    bool in_point_ = false;
+    std::uint8_t mask_ = 0;
+    std::size_t n_ = 0;
 };
 
 template <class A, class T, class F>
@@ -364,11 +423,15 @@ void io_floor(A& a, FoodSystem::SownFloor& f) {
     a(f.crops);
     a(f.milk);
     a(f.meat);
+    a(f.milk_day);
 }
 
+// A point: every field as a difference with the point before (the day with
+// the step of its ring), in the groups of 8 of begin_point.
 template <class A>
-void io_point(A& a, LarderPoint& p, const LarderPoint& b) {
-    d(a, p.day, b.day);
+void io_point(A& a, LarderPoint& p, const LarderPoint& b, std::int64_t step) {
+    a.begin_point();
+    d(a, p.day, b.day + step);
     d(a, p.people, b.people);
     d(a, p.need_day, b.need_day);
     d(a, p.classes, b.classes);
@@ -379,26 +442,29 @@ void io_point(A& a, LarderPoint& p, const LarderPoint& b) {
     d(a, p.state, b.state);
     d(a, p.food_lines.at, b.food_lines.at);
     d(a, p.seed_just_g, b.seed_just_g);
-    a(p.seed_covered);
-    a(p.harvest);
+    d(a, p.seed_covered, b.seed_covered);
+    d(a, p.harvest, b.harvest);
+    a.end_point();
 }
 
 template <class A>
-void io_castro_point(A& a, LarderCastroPoint& p, const LarderCastroPoint& b) {
-    d(a, p.day, b.day);
+void io_castro_point(A& a, LarderCastroPoint& p, const LarderCastroPoint& b, std::int64_t step) {
+    a.begin_point();
+    d(a, p.day, b.day + step);
     d(a, p.wood_days, b.wood_days);
-    a(p.wood_state);
+    d(a, p.wood_state, b.wood_state);
     d(a, p.stone, b.stone);
     d(a, p.stone_just, b.stone_just);
     d(a, p.stone_margin, b.stone_margin);
-    a(p.stone_state);
-    a(p.state);
+    d(a, p.stone_state, b.stone_state);
+    d(a, p.state, b.state);
     d(a, p.food, b.food);
     d(a, p.food_lines.at, b.food_lines.at);
     d_ledger(a, p.ledger, b.ledger);
-    a(p.quote_ref);
-    a(p.quoted);
+    d(a, p.quote_ref, b.quote_ref);
+    d(a, p.quoted, b.quoted);
     d(a, p.rate, b.rate);
+    a.end_point();
 }
 
 // A ring as its points oldest first, each as differences with the one before.
@@ -490,7 +556,8 @@ void LarderSystem::io(A& a, Castro& c) const {
     // Despensa v2, D2: the lines and the castro's history.
     const auto daily = static_cast<std::size_t>(data_.params.daily_days);
     const auto weekly = static_cast<std::size_t>(data_.params.weekly_weeks);
-    const auto point = [&](LarderPoint& p, const LarderPoint& b) { io_point(a, p, b); };
+    const auto point = [&](LarderPoint& p, const LarderPoint& b) { io_point(a, p, b, 1); };
+    const auto week_point = [&](LarderPoint& p, const LarderPoint& b) { io_point(a, p, b, 7); };
     vec(a, c.lines, kMaxLines, [&](LarderLine& l) {
         a(l.id);
         a(l.parent);
@@ -500,11 +567,12 @@ void LarderSystem::io(A& a, Castro& c) const {
         a(l.last);
         a(l.alive);
         io_ring(a, l.daily, daily, point);
-        io_ring(a, l.weekly, weekly, point);
+        io_ring(a, l.weekly, weekly, week_point);
     });
-    const auto castro_point = [&](LarderCastroPoint& p, const LarderCastroPoint& b) { io_castro_point(a, p, b); };
+    const auto castro_point = [&](LarderCastroPoint& p, const LarderCastroPoint& b) { io_castro_point(a, p, b, 1); };
+    const auto castro_week = [&](LarderCastroPoint& p, const LarderCastroPoint& b) { io_castro_point(a, p, b, 7); };
     io_ring(a, c.history.daily, daily, castro_point);
-    io_ring(a, c.history.weekly, weekly, castro_point);
+    io_ring(a, c.history.weekly, weekly, castro_week);
 }
 
 std::vector<std::byte> LarderSystem::save_memory() const {

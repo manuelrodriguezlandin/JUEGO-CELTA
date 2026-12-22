@@ -25,6 +25,7 @@
 // its equivalent" (kcal_por_kg of comida.json) until E2 splits the food by
 // kind. Logic in integers and Fixed only.
 
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -197,8 +198,33 @@ std::int64_t ceil_one_digit(std::int64_t value) noexcept;
 // The traffic light with hysteresis (P906): red below `just`, amber up to
 // `margin`, green above; to leave red takes just x (1 + h), to leave amber
 // upwards margin x (1 + h). `previous` kNoColour: no hysteresis.
-std::uint8_t colour(std::int64_t amount, std::int64_t just, std::int64_t margin, std::uint8_t previous,
-                    Fixed hysteresis) noexcept;
+// floor(value x f) for non-negative values (as the food's mul); 0 otherwise.
+inline std::int64_t times(std::int64_t value, Fixed f) noexcept {
+    if (value <= 0 || f <= Fixed::zero()) return 0;
+    const std::int64_t whole = f.floor_int();
+    const std::int64_t frac = f.raw() - (whole << Fixed::kFracBits);
+    const std::int64_t hi = value >> 20;
+    const std::int64_t lo = value & ((std::int64_t{1} << 20) - 1);
+    return value * whole + ((hi * frac) >> 12) + ((lo * frac) >> 32);
+}
+// Despensa v2 (DV2, P1401): every how many days the larder works out again
+// the floor of what is sown, the milk and the meat (lo justo, J): weekly, and
+// daily in the last `short_days` (corto_plazo_dias) before the winter harvest,
+// so that J does not drop for a week and jump back (the saw of DV2).
+constexpr std::int64_t floor_every(std::int64_t days_to_harvest, std::int64_t short_days) noexcept {
+    return days_to_harvest <= short_days ? 1 : 7;
+}
+// Inline (DV8: called for every house and thing each day). The rayas raised
+// by the hysteresis are worked out only when they decide.
+inline std::uint8_t colour(std::int64_t amount, std::int64_t just, std::int64_t margin, std::uint8_t previous,
+                           Fixed hysteresis) noexcept {
+    using namespace larder_code;
+    if (amount < just) return kRed;
+    if (previous == kRed && amount < just + times(just, hysteresis)) return kRed;
+    if (amount < margin) return kAmber;
+    if ((previous == kAmber || previous == kRed) && amount < margin + times(margin, hysteresis)) return kAmber;
+    return kGreen;
+}
 // The range of a forecast seen without exact figures (P1203): one digit, the
 // low end down and the high end up (it always holds the exact range); with
 // trust below the one-digit step, open a 35 % each side and the word «?».
@@ -238,7 +264,21 @@ struct Lines {
 // The state (larder_code::kScarce..kSpare): one more for each raya reached in
 // order. To rise above `previous` a raya must be passed by x (1 + hysteresis);
 // to fall, crossing it is enough. `previous` kNoState: no hysteresis.
-std::uint8_t state(std::int64_t amount, const Lines& lines, std::uint8_t previous, Fixed hysteresis) noexcept;
+inline std::uint8_t state(std::int64_t amount, const Lines& lines, std::uint8_t previous, Fixed hysteresis) noexcept {
+    using namespace larder_code;
+    std::uint8_t plain = kScarce;
+    for (const std::int64_t line : lines.at) {
+        if (line == kNoLine || amount < line) break;
+        ++plain;
+    }
+    if (previous == kNoState || previous > kSpare || plain <= previous) return plain;
+    std::uint8_t up = kScarce;
+    for (const std::int64_t line : lines.at) {
+        if (line == kNoLine || amount < line + std::max<std::int64_t>(0, times(line, hysteresis))) break;
+        ++up;
+    }
+    return std::max(previous, up);
+}
 // The state of what is seen (P1370): of the rounded figure with the hysteresis
 // of yesterday's exact state; with a range, of its centre without it, and
 // `seen.known_colour` false («?»). «casi nada» counts as 0.
@@ -710,7 +750,18 @@ private:
               PersonId house);
     const Castro* find(SettlementId settlement) const noexcept;
 
+    // Constants of the data, worked out once (P1213, DV8: observe pays no
+    // Fixed product or division for what does not change).
+    struct Constants {
+        std::array<Fixed, food_code::kCrops> seed_g_per_ha{};  // seed_kg_per_ha x 1000
+        Fixed kcal_per_g;                                      // kcal_por_kg / 1000
+        std::int64_t hunger_pct = 0;                           // umbral_hambre x 100
+        std::int64_t herd_red = 0;                             // ganado_rojo x 1000
+        std::int64_t herd_amber = 0;                           // ganado_ambar x 1000
+        larder_rules::Lines herd_lines{};                      // the four rayas of the herd, per mille
+    };
     LarderData data_;
+    Constants k_;
     const FoodSystem* food_ = nullptr;
     const ZonesSystem* zones_ = nullptr;
     const ConstructionSystem* construction_ = nullptr;
@@ -722,6 +773,8 @@ private:
     std::vector<std::size_t> scratch_open_;
     std::vector<std::size_t> scratch_line_;
     std::vector<std::uint8_t> scratch_taken_;
+    std::vector<HouseFood> scratch_food_;  // of process(): today's houses (the quote reads them too)
+    bool scratch_processed_ = false;       // scratch_food_ is houses_processed of today
 };
 
 }  // namespace galsim
