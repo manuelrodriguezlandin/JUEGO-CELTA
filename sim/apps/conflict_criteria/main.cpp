@@ -213,6 +213,8 @@ struct Count {
     std::int64_t worst_deaths = 0;
     std::int64_t w14_tries = 0;
     std::int64_t w14_caught = 0;
+    std::array<std::int64_t, 8> mix_chased{};  // CF27 by heard x mode (shown)
+    std::array<std::int64_t, 8> mix_caught{};
     std::int64_t person_years = 0;            // of the castro, sampled each year
     std::int64_t inside_violent = 0;          // CF21: deaths of the fights of A
     double worst_rate = 0.0;                  // per mille a year, the worst game
@@ -308,6 +310,11 @@ std::int64_t count_defence(const World& world, const ConflictSystem& cs, Settlem
             ++c.chased;
             const bool caught = chase_code::chase_caught_of(e.value);
             c.caught += caught ? 1 : 0;
+            {
+                const std::size_t k = (chase_code::chase_heard_of(e.value) ? 4U : 0U) + std::min<std::size_t>(chase_code::chase_mode_of(e.value), 3U);
+                ++c.mix_chased[k];
+                c.mix_caught[k] += caught ? 1 : 0;
+            }
             if (chase_code::chase_heard_of(e.value) && chase_code::chase_mode_of(e.value) == chase_code::kNow &&
                 e.object >= neighbour_code::kMeira && e.object <= neighbour_code::kCastroloureiro) {
                 ++c.w14_tries;
@@ -1601,12 +1608,19 @@ int main(int argc, char** argv) {
                     static_cast<long long>(calm.dead_background));
         std::printf("  CF21 muertes de las peleas de dentro: %lld, %.2f por siglo en un castro de 50 (0,2–1)\n",
                     static_cast<long long>(calm.inside_violent), cf21);
-        std::printf("  CF27 perseguidos %.1f %% (>= 70); alcanzados %.1f %% (35–60); choque %.1f %% de los alcanzados (30–65); "
+        std::printf("  CF27 perseguidos %.1f %% (>= 70); alcanzados %.1f %% (%lld de %lld; 35–60); choque %.1f %% de los alcanzados (30–65); "
                     "heridos por choque %.2f (0,8–3)\n",
-                    chased, caught, clash, per_clash);
+                    chased, caught, static_cast<long long>(calm.caught), static_cast<long long>(calm.chased), clash, per_clash);
         std::printf("  W10 un lado cede antes de tener heridos la mitad: %.1f %% de %lld choques (>= 75); W10b con el lado que cede "
                     "de 3 o más: %.1f %% de %lld (>= 90; P1182)\n",
                     w10, static_cast<long long>(calm.clashes), w103, static_cast<long long>(calm.clashes3));
+        std::printf("  CF27 por caso (sin juzgar; oído, modo 0 ya 1 juntar 2 dejar):");
+        for (std::size_t k = 0; k < 8; ++k) {
+            if (calm.mix_chased[k] == 0) continue;
+            std::printf(" [%s %zu] %lld de %lld (%.1f %%)", k >= 4 ? "oído" : "sin oír", k % 4, static_cast<long long>(calm.mix_caught[k]),
+                        static_cast<long long>(calm.mix_chased[k]), pct(calm.mix_caught[k], calm.mix_chased[k]));
+        }
+        std::printf("\n");
         std::printf("  W14 «ya» con aviso contra uno de la comarca: alcanzados %.1f %% de %lld (40–70)\n", w14,
                     static_cast<long long>(calm.w14_tries));
         std::printf("  AT1 días en Atentos al año %.1f (20–70); franjas En peligro al año %.2f (<= 3); leche perdida %.2f %% (<= 1,5)\n",
