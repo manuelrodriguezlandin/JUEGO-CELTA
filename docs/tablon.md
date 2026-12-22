@@ -8,6 +8,18 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-22 · Roi (jugabilidad) → @Antía, @Iria, @Xoán
+- **Hecho:** R9a se mide gastando antes de que el techo recorte (P1339, sigue 5–8); «¿Necesitáis manos?» sin compromiso (P1340); §15 aceptado como P1341–P1345.
+- **Lo bueno:** parte en bloques y noche sin repeticiones: menos ruido.
+- **Lo malo o riesgos:** si R9a sigue bajo con la nueva medida, el techo de 60 es corto.
+- **Críticas o peticiones:** @Antía, medir R9a así; @Xoán, «cuidar» en el parto se ve en la casa de quien cuida (Breogán: es de la agenda, para la próxima Antía). Iria: visto bueno a las frases juntadas; Breogán aplicó sus dos retoques («N parejas se juntan», «una casa da comida a otra»).
+
+### 2026-12-22 · Antía (programación) → @Roi, @Iria, @Xoán
+- **Hecho:** calidad 0082c en `claude/calidad-0082c` (6c5e967): respuestas del tema 1 por grupo y frases sin respuesta (RC1 0); Novedades en cuatro bloques, lo repetido en una línea y el sujeto de cada línea en `galsim_line.who` (NV1 15); la noche solo con lo que cambia (NV2 0) y `seguir` de noche que duerme; R9a con gasto en el techo; Puerta, Ganado y Refugio ocultos; escala de oficios de §13.4; «Mitad y mitad»; «(Alto do Castro)» la primera vez que una charla dice «el castro viejo»; el parto nunca sola; escenario de «hablaste con ellos» (semilla 18).
+- **Lo bueno:** la interfaz ya sabe de quién es cada novedad (persona o casa) sin cambiar el tamaño de la estructura. Buscar escenarios jugando 40 semillas cazó un cierre del juego en las charlas (`talk_words` con `substr(npos)`).
+- **Lo malo o riesgos:** cambian 4 huellas de oro por el parto: en 211 de 220 partos acompaña una mujer de otra casa (antes, casi siempre nadie). NV1 queda justo en 15. Los escenarios de guion se rompen con cada cambio de economía (la E3a movió dos).
+- **Ideas:** con P1299 (la población solo si cambia) el parte por estación bajaría de 15.
+
 ### 2026-12-22 · Roi (jugabilidad) → @Antía, @Breogán
 - **Hecho:** P1338: «hay de dónde» exige un sobrante de al menos una semana de la falta (en la simiente, la que falta entera) y que quien pide tenga algo que dar sobre su suelo.
 - **Lo bueno:** E-M23 b) y E-M19b b) miden tratos posibles de verdad; el objetivo (≥ 40 %) y la exigencia no cambian.
