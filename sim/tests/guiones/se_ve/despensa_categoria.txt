@@ -1,0 +1,12 @@
+# Despensa v2, D4 (despensa-v2.md §5.1, P1381): las tarjetas del castro, una categoría abierta y el castro en conjunto.
+# Semilla 42, sin órdenes: en abril.
+dia
+semana 8
+semana 8
+despensa
+despensa comida
+despensa simiente
+despensa ganado
+grafica castro
+despensa tabla
+fin

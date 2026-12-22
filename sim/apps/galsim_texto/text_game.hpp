@@ -766,6 +766,21 @@ private:
         std::string counts_on;  // «lo sembrado, la leche y la carne»: what the date counts on
     };
     CastroFood castro_food(const LarderCastro& castro) const;
+    // Despensa v2, D3-D4 (larder_text.cpp; despensa-v2.md §3-§5.1): «despensa»
+    // as the cards of the castro, «despensa <categoría>», «grafica comida
+    // [casa] [mes|estacion|anio] [sin-prevision] [por-persona|dias]» with the
+    // month that comes, and «grafica castro [categoría] [periodo]».
+    void larder_cards(std::ostream& out) const;
+    bool larder_category(std::string_view word, std::ostream& out) const;  // false: not a category
+    void larder_chart(std::span<const std::string_view> words, std::ostream& out) const;
+    void larder_castro_chart(std::uint8_t category, std::int64_t from, const std::string& span_words, std::ostream& out) const;
+    struct PointKg {
+        std::int64_t grams = 0;  // the real kilos of «Comida» and the acorns, in grams
+        std::int64_t kcal = 0;   // the kcal they stand for
+    };
+    PointKg point_kg(const LarderPoint& point) const;
+    std::int64_t kg_by(std::int64_t kcal, const PointKg& factor) const;
+    std::map<std::int64_t, std::vector<std::pair<const LarderLine*, const LarderPoint*>>> larder_points(std::int64_t from) const;
 
     // The herd (herd_text.cpp; P740-P746): «ganado», the line of «gente», the
     // test view, the parte of a slaughter day and the autumn assembly.

@@ -1326,13 +1326,52 @@ bool ZonesSystem::add_pile_for_test(SettlementId settlement, Fixed loads) noexce
     return false;
 }
 
-Fixed ZonesSystem::pile_line(SettlementId settlement) const noexcept {
-    Fixed line = Fixed::from_int(data_.params.pile_plenty_loads);
-    if (construction_ != nullptr) {
-        const ConstructionSystem::PileDemand d = construction_->pile_demand(settlement);
-        line += d.in_progress + d.next;
+Fixed ZonesSystem::pile_asked(SettlementId settlement) const noexcept {
+    if (construction_ == nullptr) return Fixed::zero();
+    const ConstructionSystem::PileDemand d = construction_->pile_demand(settlement);
+    return d.in_progress + d.next;
+}
+
+// P1403: the loads of the pile the dearest work of `year` asks at its largest
+// diameter, all the materials "del_monton" together (there is one pile), with
+// the same reckoning as ConstructionSystem::pile_demand for a work not begun.
+Fixed ZonesSystem::pile_dearest(std::int32_t year) const noexcept {
+    if (construction_ == nullptr) return Fixed::zero();
+    const ConstructionData& cd = construction_->data();
+    Fixed dearest;
+    for (const BuildWorkDef& def : cd.works) {
+        bool epoch = false;
+        for (const auto& [first, last] : def.epoch_years) epoch = epoch || (year >= first && year <= last);
+        if (!epoch) continue;
+        const Fixed ratio = def.diameter_default_dm > 0 && def.diameter_max_dm > 0
+                                ? Fixed::ratio(def.diameter_max_dm, def.diameter_default_dm)
+                                : Fixed::one();
+        Fixed loads;
+        for (const std::uint8_t t : def.tasks) {
+            const BuildTaskDef& task = cd.tasks[t];
+            if (task.haul_share <= Fixed::zero() || task.haul_share >= Fixed::one() || task.days <= Fixed::zero()) continue;
+            Fixed kg;
+            for (const auto& [m, amount] : task.materials) {
+                if (m < cd.materials.size() && cd.materials[m].from_pile) kg += amount * cd.materials[m].carry_kg;
+            }
+            if (kg <= Fixed::zero()) continue;
+            const Fixed scale = task.scale == build_code::kPerimeter ? ratio
+                                : task.scale == build_code::kSurface ? ratio * ratio
+                                                                     : Fixed::one();
+            loads += scale * kg / Fixed::from_int(zone_code::kLoadKg);
+        }
+        dearest = std::max(dearest, loads);
     }
-    return line;
+    return dearest;
+}
+
+Fixed ZonesSystem::pile_line(SettlementId settlement) const noexcept {
+    const Fixed floor = Fixed::from_int(data_.params.pile_plenty_loads);
+    const Fixed asked = pile_asked(settlement);
+    if (asked > Fixed::zero()) return asked + floor;
+    // P1403: with no work asking, what the dearest work of the epoch would ask, at least the floor.
+    const CastroZones* c = castro(settlement);
+    return c != nullptr ? std::max(floor, pile_dearest(c->year)) : floor;
 }
 
 // P1306, P1352: at the end of the day, after the woodpile burnt and the works
@@ -1362,7 +1401,7 @@ void ZonesSystem::update_plenty(World& world, CastroZones& c, std::int32_t month
             have = c.stone;
             line = pile_line(c.id);
             amount = c.stone.floor_int();
-            asked = line > Fixed::from_int(data_.params.pile_plenty_loads);
+            asked = pile_asked(c.id) > Fixed::zero();
         }
         const bool on = (c.plenty & bit) != 0U;
         const bool stops = !on && have >= line;

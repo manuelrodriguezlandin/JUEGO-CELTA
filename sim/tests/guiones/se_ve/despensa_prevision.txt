@@ -1,0 +1,9 @@
+# Despensa v2, D3 (despensa-v2.md §4.6, P1379): el mes que viene en la gráfica de la comida.
+# Semilla 42, sin órdenes: en abril, la comida del castro y la de una casa, con la franja del mes que viene.
+dia
+semana 8
+semana 8
+grafica comida
+grafica comida Reburrus
+grafica comida sin-prevision
+fin

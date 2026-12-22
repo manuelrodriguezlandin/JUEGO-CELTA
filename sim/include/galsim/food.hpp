@@ -564,6 +564,7 @@ struct HarvestForecast {
     std::int64_t kg_lo = 0;     // kilos reaped
     std::int64_t kg_hi = 0;
     std::int64_t kcal_lo = 0;   // the low end to the food, after keeping the seed (P1064)
+    std::int64_t kcal_hi = 0;   // the high end the same way, only `with_high` (the larder's month that comes, §4.6)
     std::uint8_t word = forecast_code::kNormal;
     std::int64_t harvest_day = 0;  // world day of its harvest
 };
@@ -966,8 +967,9 @@ public:
     // event whose day has passed is known; the rest weigh with their chance
     // given what was seen: wet or normal year), without the draws to come;
     // cached per castro until something is seen (derived, never saved).
+    // `with_high`: also kcal_hi (one more crop_yield; only on demand, DV8).
     HarvestForecast harvest_forecast(const World& world, SettlementId settlement, std::span<const PersonId> members,
-                                     std::int64_t area_m2, std::size_t crop) const;
+                                     std::int64_t area_m2, std::size_t crop, bool with_high = false) const;
     // The factor of `crop` the castro can expect (low, high and centre of the
     // range, on area x yield per hectare) before any look at the field, without
     // the house's own factors.

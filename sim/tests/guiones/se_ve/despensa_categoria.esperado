@@ -1,0 +1,16 @@
+D4 de la despensa v2: «despensa» son las tarjetas del castro por categorías; «despensa comida» dice qué hay de cada cosa y cada casa con su palabra; «grafica castro» cuenta las casas por estado y quién tira del total; la tabla de siempre sigue en «despensa tabla».
+opciones: --seed 42
++ DESPENSA DE CASTROLANDÍN
++  Comida     
++  Simiente   
++  Ganado     
++ casas: escasez 
++ COMIDA · CASTROLANDÍN
++ escanda
++ cebada
++ Por casa, en kg
++ SIMIENTE · CASTROLANDÍN
++ GANADO · CASTROLANDÍN
++ EL CASTRO EN CONJUNTO · comida · el último mes · casas por estado
++ Quién tira del total
++ Ganado (v·o·c·p)

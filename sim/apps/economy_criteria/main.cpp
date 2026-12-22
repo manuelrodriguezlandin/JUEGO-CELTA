@@ -60,6 +60,7 @@ using namespace galsim::larder_code;
 int run_e3(std::int64_t seeds, std::int64_t years, std::int64_t bad_seeds, std::int64_t pairs, bool check);
 // Despensa v2 (despensa2.cpp): DV2-DV5 of despensa-v2.md §8.
 int run_despensa2(std::int64_t seeds, std::int64_t years, std::int64_t long_seeds, std::int64_t long_years, std::int64_t bad_seeds,
+                  std::int32_t seed_up_days,
                   std::int32_t short_days, std::string_view only, bool check);
 
 namespace {
@@ -940,6 +941,7 @@ int main(int argc, char** argv) {
     std::int64_t long_seeds = 20;
     std::int64_t long_years = 20;
     std::int32_t short_days = 0;
+    std::int32_t seed_up_days = 0;
     bool seeds_given = false;
     bool years_given = false;
     bool bad_given = false;
@@ -956,6 +958,7 @@ int main(int argc, char** argv) {
         else if (a == "--largas") long_seeds = std::atoll(value());
         else if (a == "--anios-largas") long_years = std::atoll(value());
         else if (a == "--corto") short_days = static_cast<std::int32_t>(std::atoll(value()));
+        else if (a == "--subir") seed_up_days = static_cast<std::int32_t>(std::atoll(value()));
         else if (a == "--pares") pairs = std::atoll(value());
         else if (a == "--solo") only = value();
         else if (a == "--detalle") detail = std::atoll(value());
@@ -965,14 +968,14 @@ int main(int argc, char** argv) {
         else {
             std::fprintf(stderr,
                          "Uso: galsim_economy_criteria --e1|--e2|--e3 [--semillas N] [--anios Y] [--malos N] [--pares N] "
-                         "[--solo corta|malos] [--detalle SEMILLA] [--sin-e1c] [--comprobar]\n       galsim_economy_criteria --despensa2 [--semillas N] [--anios Y] [--largas N] [--anios-largas Y] [--malos N] [--corto DIAS] [--solo corta|larga|malos] [--comprobar]\n       galsim_economy_criteria --ds [--semillas N] [--anios Y] [--detalle SEMILLA] [--comprobar]\n");
+                         "[--solo corta|malos] [--detalle SEMILLA] [--sin-e1c] [--comprobar]\n       galsim_economy_criteria --despensa2 [--semillas N] [--anios Y] [--largas N] [--anios-largas Y] [--malos N] [--corto DIAS] [--subir DIAS] [--solo corta|larga|malos] [--comprobar]\n       galsim_economy_criteria --ds [--semillas N] [--anios Y] [--detalle SEMILLA] [--comprobar]\n");
             return 2;
         }
     }
     if (dv) {
         // DV2-DV5: 100 x 2, 20 x 20 and 50 x 3 of bad years by default (despensa-v2.md §8).
         return run_despensa2(seeds_given ? seeds : 100, years_given ? years : 2, long_seeds, long_years, bad_given ? bad_seeds : 50,
-                             short_days, only, check);
+                             seed_up_days, short_days, only, check);
     }
     if (ds) {
         // DS1-DS3: 100 x 2 years by default (calidad-0082.md §3).

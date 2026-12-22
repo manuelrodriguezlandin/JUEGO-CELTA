@@ -84,6 +84,13 @@ struct Totals {
     std::int64_t store_slots = 0;
     std::int64_t store_over = 0;
     std::int64_t store_events = 0;  // kStockpile (stops and comes back)
+    // AC1 (P1403): days a work wanted clay from the pile and did not find it, of
+    // them with the stone and clay zone stopped («(parada: sobra)») that
+    // morning; the highest pile with no work asking (loads).
+    std::int64_t clay_short_days = 0;
+    std::int64_t clay_short_plenty = 0;
+    double idle_pile_max = 0;
+    double idle_line = 0;  // the pile's line with no work asking (P1403)
     double autumn_wild = 0;               // wild kcal of October-November, acorns included (P592, Z4)
     // P593 (Z10c): nights with 4 or more houses without fire, and the deaths of
     // mal de pecho in the 20 days after them.
@@ -94,6 +101,10 @@ struct Totals {
         store_slots += o.store_slots;
         store_over += o.store_over;
         store_events += o.store_events;
+        clay_short_days += o.clay_short_days;
+        clay_short_plenty += o.clay_short_plenty;
+        idle_pile_max = std::max(idle_pile_max, o.idle_pile_max);
+        idle_line = std::max(idle_line, o.idle_line);
         autumn_wild += o.autumn_wild;
         mass_nights += o.mass_nights;
         chest_after += o.chest_after;
@@ -248,7 +259,22 @@ Totals play(std::uint64_t seed, std::int32_t years, Arm arm, std::array<double, 
             over[kWood] = wd >= zones.data().params.wood_plenty_days;
             over[kStone] = cb->stone >= zones.pile_line(castro);
         }
+        const bool stone_stopped = zones.plenty(castro, kStone);
         world.step_days(1);
+        if (setup.construction != nullptr) {
+            bool clay = false;
+            for (const ConstructionSystem::PileShort& ps : setup.construction->pile_short()) {
+                const auto& mats = setup.construction->data().materials;
+                clay = clay || (ps.material < mats.size() && mats[ps.material].from_pile);
+            }
+            total.clay_short_days += clay ? 1 : 0;
+            total.clay_short_plenty += clay && stone_stopped ? 1 : 0;
+            const CastroZones* ca = zones.castro(castro);
+            if (ca != nullptr && zones.pile_asked(castro) <= Fixed::zero()) {
+                total.idle_pile_max = std::max(total.idle_pile_max, ca->stone.to_double());
+                total.idle_line = std::max(total.idle_line, zones.pile_line(castro).to_double());
+            }
+        }
         for (const PersonId id : world.people().living()) {
             if (world.people().all()[id - 1].home != castro) continue;
             for (std::size_t s = 0; s < 2; ++s) {
@@ -564,6 +590,10 @@ int main(int argc, char** argv) {
                 static_cast<long long>(with.store_slots), static_cast<long long>(with.store_over),
                 with.store_slots > 0 ? 100.0 * static_cast<double>(with.store_over) / static_cast<double>(with.store_slots) : 0.0,
                 static_cast<long long>(with.store_events));
+    std::printf("  AC1 (P1403): días con una obra sin barro del montón %lld (con las zonas sugeridas), de ellos con la zona de piedra y barro "
+                "parada por sobra esa mañana %lld; el montón más alto sin obra que lo pida, %.0f cargas (raya sin obra: %.0f)\n",
+                static_cast<long long>(with.clay_short_days), static_cast<long long>(with.clay_short_plenty), with.idle_pile_max,
+                with.idle_line);
 
     // R6: the hunting and fishing zones with their prudent quotas, 20 years.
     double min_share = 2;
@@ -609,6 +639,7 @@ int main(int argc, char** argv) {
              with.full_house_slots == 0 && with.autumn_wild >= without.autumn_wild},
         {"TI1", "P1306, P1352: en las zonas de piedra y leña, las medias jornadas con el montón o la leñera por encima de su raya, <= 5 %",
          with.store_slots == 0 || with.store_over * 20 <= with.store_slots},
+        {"AC1", "P1403: ninguna obra sin barro del montón con la zona de piedra y barro parada por sobra", with.clay_short_plenty == 0},
         {"Z11", "P514: al menos el 70 % de los campos de la propuesta se cogen a la primera", fields_first >= 70},
         {"Z9", "R6 (parte 1): la caza y la pesca con cupo prudente dejan la reserva por encima del 60 % de K en 20 años",
          longs == 0 || (min_share >= 0.6 && min_fish >= 0.6)},
