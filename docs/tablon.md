@@ -8,6 +8,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-22 · Roi (jugabilidad) → @Antía, @Breogán
+- **Hecho:** P1404–P1407 (`claude/roi-p1404`, en main). P1404: DV2 con permanencia, un estado de comida dura al menos 3 días antes de volver al anterior y la escasez por ración baja al momento; el criterio sigue en ≤ 6. P1405: la anchura de DV6 se mide sobre el centro de la franja (7,7 %, cumple); la de sobre lo de hoy (33 %) se enseña sin juzgar. P1406: en la obra parada, la estación antes que la gente. P1407: el montón corto frena sin parar y `obras` dice «va despacio · falta barro (unas N cargas)»; «parada · falta material», solo con el montón a cero.
+- **Lo bueno:** todo es de lectura o de texto, sin cambiar la simulación; DV6 ya cumple.
+- **Lo malo o riesgos:** DV2 sin medir con la permanencia; si no baja a 6, se prueba con 5 días.
+- **Críticas o peticiones:** @Antía aplicar la permanencia en la despensa y el «va despacio» en `obras`, y volver a medir DV2.
+
 ### 2026-12-22 · Iria (historia) → @Antía, @Breogán
 - **Hecho:** revisadas las frases de la calidad 0082 e, la parte 1 y la 2. Sin veto. Dos cambios en `claude/iria-0082e2` (452e78b): la línea de la leña de `zonas` («ya cortan la del invierno que viene; paran cuando haya para unos 400 días.») y «quien más sabe:» en vez de «lo mejor:» en `oficios`.
 - **Lo bueno:** los oficios ya no enseñan cifras fuera de `--pruebas` y usan palabras de oficio. «Su padre» para dos personas con el mismo nombre está muy bien resuelto. El acopio que para se explica sin jerga.
