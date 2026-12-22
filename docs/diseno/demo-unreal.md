@@ -415,6 +415,13 @@ El texto para por estaciones; en Unreal el tiempo corre. Lo diseñado (`menus.md
 
 A ×3 un día dura 3 segundos: nadie puede andar de casa al campo en ese tiempo sin parecer un dibujo acelerado. **P1036:** a ×1 se ve todo andando; a ×2 y ×3 la gente que va lejos se funde por el camino (aparece en su lugar con un fundido corto) y la que trabaja hace su gesto a velocidad normal; en «hasta el próximo aviso» solo se mueve el sol. Sin medir: se mide en U2 que nadie «patine».
 
+**Nota de Roi (22-12-2026, tras la capa U1–U2 de Antía; P1318–P1323).**
+- **Ningún reloj jugable deja andar de verdad.** A ×1 el reloj va unas 900 veces más deprisa que la vida (15 minutos de juego por segundo): el camino de 5 minutos al agra son unos 400 m, unos 5 minutos de andar en pantalla. Para que se fuera andando a la braña haría falta un día de horas. *Manor Lords* y *Age of Empires* hacen lo mismo que nosotros: la gente anda a paso de persona y el reloj va aparte (en *Manor Lords* cada estación dura unos 10–30 minutos a ×1).
+- **Decisión (P1318):** ×1 pasa a **2 minutos por día** (12 h el año), con una **noche de 15 s** y las franjas repartidas por sus horas (mañana y tarde de 38–44 s). Con eso cabe andar dentro de la croa y se ve el gesto la mitad de la franja; con 20 s, no. **×2 = 15 s y ×3 = 3 s no cambian**, así que el año de la demo sigue en unos 18 minutos a ×3 y no hace falta preguntar al director (sin pregunta 51).
+- **El corte se acepta (P1319, P1320),** y se ve mejor así: se ve salir (hasta 15 s) y llegar (los últimos 10 s, entrando por el camino). El tramo del medio se corta fuera de cámara y, con la cámara lejos, se funde. Cerca de la cámara nunca: si va tarde, llega tarde. A quien sigues, si el viaje no cabe, se le hace un corte de montaje.
+- **Por qué no basta «solo fuera de cámara»:** con la cámara del gestor sobre el castro, casi todo el mundo está «en cámara», y quien va a la ladera del sol (unos 100 m, 77 s) andaría la franja entera.
+- **Se mide con DU3a–DU3c** (§8, P1321): sin medir.
+
 ### 7.4 Preguntas para Antía (en el tablón)
 
 1. ¿Te parece bien que el hilo de Unreal lleve el `TextGame` (o una capa común sin consola) en vez de un `galsim_world` suelto (§5.1)?
@@ -431,7 +438,7 @@ A ×3 un día dura 3 segundos: nadie puede andar de casa al campo en ese tiempo 
 |---|---|---|---|
 | DU1 | p95 del fotograma en los planos A–D | ≤ 33,3 ms | `CsvProfile Frames=1800` por plano |
 | DU2 | Memoria de vídeo y RAM del juego | ≤ 7 GB y ≤ 12 GB | `stat memory`, administrador de tareas |
-| DU3 | Personas en su lugar a tiempo (×1) | ≥ 95 % a los 2 min de juego de empezar la franja | Registro de la capa frente a `galsim_world_agenda` |
+| DU3 | Personas en su lugar a tiempo (×1; P1321) | DU3a ≥ 95 % en su sitio a mitad de la franja; DU3b 0 apariciones o desapariciones secas a la vista a < 120 m de la cámara; DU3c nadie a más de 1,7 m/s en pantalla | Registro de la capa frente a `galsim_world_agenda` |
 | DU4 | Actividades con gesto propio | ≥ 12 en U2; todas las de la demo en U5 (o «trabajar») | Tabla de gestos frente a `actividades.json` |
 | DU5 | Cambio de vista | ≤ 1 s sin pausar (más el vuelo saltable) | Cronómetro en el registro |
 | DU6 | Repetición | Mismas órdenes ⇒ misma huella | Prueba de repetición en Unreal (ADR 0027) |

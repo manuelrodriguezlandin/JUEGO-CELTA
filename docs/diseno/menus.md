@@ -339,7 +339,7 @@ La ventana de la asamblea es la de `un-ano-en-castrolandin.md` §2.3 en pantalla
 | Mando | Un día de juego dura | Un año | Para qué |
 |---|---|---|---|
 | ‖ Pausa (Espacio) | — | — | Mirar, sondear, proponer y planear con calma |
-| ▶ ×1 (tecla 1) | 1 minuto | 6 horas | Ver la vida del castro franja a franja |
+| ▶ ×1 (tecla 1) | 2 minutos (P1318; antes 1) | 12 horas | Ver la vida del castro franja a franja: salir, llegar y el gesto |
 | ▶▶ ×2 (tecla 2) | 15 segundos | 1,5 horas | Seguir una obra o una siega |
 | ▶▶▶ ×3 (tecla 3) | 3 segundos | 18 minutos | El ritmo del prototipo (un año en unos 20 minutos, §1 del prototipo) |
 | ▶| Hasta el próximo aviso (tecla 4) | Lo más deprisa que dé el PC | — | Saltar lo que no pide nada; se para en el primer aviso que pida algo |
@@ -683,7 +683,7 @@ Veredicto y detalle en `menus-campanas-revision-iria.md` §3. Aplicado: los reto
 | P188 | Dificultad: Más llevadero, **Realista** (por defecto; antes «Como fue», cambiado por la revisión de Iria), Sin ayudas y A medida; nunca más dura que la historia; cambiable en la pausa y anotada en la crónica | Más niveles; un nivel que endurezca el mundo; fijarla al empezar | Todo el juego |
 | P189 | ¿Quién eres tú?: tres maneras de empezar sacadas del grupo real, cualquier persona desde los 12 años y «elegir después» | Elección obligatoria al empezar (0025 §1 al pie de la letra) | Inicio de la partida |
 | P190 | Gestor: barra fina arriba (estación, hora, tiempo, velocidad, gente, comida en horquilla con la reserva aparte, normas, asamblea, objetivo) y botones abajo; tres densidades | Interfaz completa siempre visible (tipo *Age of Empires*); solo paneles | Vista de gestor |
-| P191 | Velocidades del gestor: ×1 = 1 min por día, ×2 = 15 s, ×3 = 3 s, y «hasta el próximo aviso». Sin medir | Otras cifras tras la demo; solo ×1 y ×3 | Ritmo del gestor |
+| P191 | Velocidades del gestor: ×1 = 1 min por día (2 min desde P1318), ×2 = 15 s, ×3 = 3 s, y «hasta el próximo aviso». Sin medir | Otras cifras tras la demo; solo ×1 y ×3 | Ritmo del gestor |
 | P192 | Abrir un panel no para el tiempo; la asamblea y los dilemas sí (hasta la pregunta 6); pausa activa con Espacio | Que todo panel pare el tiempo | Ritmo del gestor |
 | P193 | Atajos de §12, todos cambiables | Otras letras | Controles |
 | P194 | Persona: sin barra; rueda de acciones con Q que frena el tiempo a la cuarta parte; ficha con tres pestañas (I) | Menú de lista; rueda que para el tiempo | Modo persona |
