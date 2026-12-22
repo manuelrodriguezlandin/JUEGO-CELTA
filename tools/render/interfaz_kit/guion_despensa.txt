@@ -1,6 +1,8 @@
 # Volcado de la despensa para la maqueta de Xoán (despensa v2, D0; docs/diseno/despensa-v2.md §7.2 X2).
 # Semilla 42, sin órdenes: hasta el 20 de diciembre (día 275, con 56 días de historia por casa) y
-# también el 15 de agosto, recién segado (día 148). Desde la carpeta donde quieras los archivos:
+# también el 15 de agosto, recién segado (día 148); y el 19 de octubre del año siguiente (despensa_volcado_un_anio_mas.json),
+# con más de un año de historia de D2 (83 semanas) para la gráfica de «último año» (versión 3: «lineas» e
+# «historia_castro»). Desde la carpeta donde quieras los archivos:
 #   galsim_texto --seed 42 --guion tools/render/interfaz_kit/guion_despensa.txt
 dia
 semana 8
@@ -12,3 +14,11 @@ semana 8
 semana 8
 semana 8
 despensa exportar despensa_volcado_diciembre.json
+semana 8
+semana 8
+semana 8
+semana 8
+semana 8
+semana 8
+semana 4
+despensa exportar despensa_volcado_un_anio_mas.json

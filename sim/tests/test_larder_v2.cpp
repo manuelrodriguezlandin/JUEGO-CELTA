@@ -88,6 +88,28 @@ TEST_CASE("Despensa v2 D0: «despensa exportar» writes the larder of today as J
             CHECK(*history->items()[i].find("dia_mundo")->as_int() == *history->items()[i - 1].find("dia_mundo")->as_int() + 1);
         }
         CHECK(h.find("ganado")->size() == 4);
+        // D2 (version 3): its line in time, alive, with today's point (each class floored to hundreds of kcal).
+        const std::int64_t line_id = *h.find("linea")->as_int();
+        const json::Value* line = nullptr;
+        for (const json::Value& l : doc.find("lineas")->items()) {
+            if (*l.find("id")->as_int() == line_id) line = &l;
+        }
+        REQUIRE(line != nullptr);
+        CHECK(*line->find("sigue")->as_bool());
+        const json::Value* daily = line->find("diaria");
+        REQUIRE(daily->size() > 0);
+        const json::Value& now = daily->items()[daily->size() - 1];
+        CHECK(*now.find("dia_mundo")->as_int() == today);
+        CHECK(*now.find("comida_kcal")->as_int() <= *food->find("kcal")->as_int());
+        CHECK(*now.find("comida_kcal")->as_int() >= *food->find("kcal")->as_int() - 9 * LarderPoint::kKcal);
+        CHECK(std::string(now.find("estado")->as_string().value_or("")) == std::string(food->find("estado")->as_string().value_or("?")));
+    }
+    CHECK(*doc.find("version")->as_int() == 3);
+    {
+        const json::Value* castro_daily = doc.find("historia_castro")->find("diaria");
+        REQUIRE(castro_daily != nullptr);
+        REQUIRE(castro_daily->size() > 0);
+        CHECK(*castro_daily->items()[castro_daily->size() - 1].find("dia_mundo")->as_int() == today);
     }
     CHECK(std::string(doc.find("texto")->find("tabla")->as_string().value_or("")).find("DESPENSA DE CASTROLANDÍN") != std::string::npos);
     std::error_code ignored;

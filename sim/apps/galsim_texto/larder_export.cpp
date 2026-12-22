@@ -153,6 +153,39 @@ void lines_field(Json& j, std::string_view k, const larder_rules::Lines& lines) 
     j.close(']');
 }
 
+// D2 (§4.7): a point of a house's line in time (kcal in hundreds in the
+// core, written in kcal here), for the charts of «el último mes» and «el último año».
+void house_point(Json& j, const LarderPoint& p) {
+    constexpr std::int64_t kK = LarderPoint::kKcal;
+    j.open('{');
+    j.field("dia_mundo", p.day);
+    j.field("personas", static_cast<std::int64_t>(p.people));
+    j.field("comida_kcal", p.food() * kK);
+    j.field("necesidad_dia_kcal", p.need_day * kK);
+    j.field("estado", state_id(p.state[kFood]));
+    larder_rules::Lines food = p.food_lines;
+    for (std::int64_t& at : food.at) at = at == larder_rules::kNoLine ? at : at * kK;
+    lines_field(j, "rayas_kcal", food);
+    j.object("ganado_estado");
+    for (std::size_t k = 0; k < food_code::kSpecies; ++k) j.field(kSpeciesId[k], state_id(p.state[kHerdFirst + k]));
+    j.close('}');
+    j.field("siega", p.harvest);
+    j.close('}');
+}
+
+void castro_point(Json& j, const LarderCastroPoint& p) {
+    j.open('{');
+    j.field("dia_mundo", p.day);
+    j.field("comida_kcal", p.food);
+    j.field("estado", state_id(p.state[kFood]));
+    lines_field(j, "rayas_kcal", p.food_lines);
+    j.field("lena_dias", p.wood_days);
+    j.field("lena_estado", state_id(p.wood_state));
+    j.field("monton_cargas", larder_rules::pile_loads(p.stone));
+    j.field("monton_estado", state_id(p.stone_state));
+    j.close('}');
+}
+
 void counts_field(Json& j, std::string_view k, const std::array<std::int32_t, kStates>& counts) {
     j.object(k);
     for (std::uint8_t st = kScarce; st < kStates; ++st) j.field(state_id(st), static_cast<std::int64_t>(counts[st]));
@@ -182,7 +215,7 @@ void TextGame::larder_export(std::span<const std::string_view> words, std::ostre
     Json j(text);
     j.open('{');
     j.field("esquema", "despensa_volcado");
-    j.field("version", std::int64_t{2});
+    j.field("version", std::int64_t{3});  // 3: the history of D2 (lineas, historia_castro)
     j.field("nota", "Volcado de la despensa (D0 de despensa-v2.md). Cifras exactas del núcleo (kcal, g, cabezas) y lo que ve el jugador (redondeo de 37a); las palabras, las del texto.");
     j.field("semilla", static_cast<std::int64_t>(options_.seed));
     j.field("dia_partida", static_cast<std::int64_t>(day()));
@@ -271,6 +304,8 @@ void TextGame::larder_export(std::span<const std::string_view> words, std::ostre
         const Fixed shift = larder_->range_draw(world_, house.house);
         j.open('{');
         j.field("id", static_cast<std::int64_t>(house.house));
+        const LarderLine* line = larder_->line_of(castro_, house.house);
+        j.field("linea", static_cast<std::int64_t>(line != nullptr ? line->id : 0));  // its line in «lineas» (D2)
         j.field("nombre", larder_house_name(house));
         j.field("personas", static_cast<std::int64_t>(house.members.size()));
         j.field("confianza", static_cast<std::int64_t>(t));
@@ -360,6 +395,36 @@ void TextGame::larder_export(std::span<const std::string_view> words, std::ostre
         j.close('}');
     }
     j.close(']');
+    // D2 (§4.7): every house as a line in time (alive or ended, while it has a
+    // weekly point in historia_semanas), day by day and by weeks; and the castro.
+    j.array("lineas");
+    for (const LarderLine& l : larder_->lines(castro_)) {
+        j.open('{');
+        j.field("id", static_cast<std::int64_t>(l.id));
+        j.field("de_la_linea", static_cast<std::int64_t>(l.parent));
+        j.field("casa", static_cast<std::int64_t>(l.house));
+        j.field("desde_dia_mundo", l.from);
+        j.field("ultimo_dia_mundo", l.last);
+        j.field("sigue", l.alive);
+        j.array("diaria");
+        for (std::size_t i = 0; i < l.daily.size(); ++i) house_point(j, l.daily[i]);
+        j.close(']');
+        j.array("semanal");
+        for (std::size_t i = 0; i < l.weekly.size(); ++i) house_point(j, l.weekly[i]);
+        j.close(']');
+        j.close('}');
+    }
+    j.close(']');
+    j.object("historia_castro");
+    if (const LarderCastroHistory* h = larder_->history(castro_)) {
+        j.array("diaria");
+        for (std::size_t i = 0; i < h->daily.size(); ++i) castro_point(j, h->daily[i]);
+        j.close(']');
+        j.array("semanal");
+        for (std::size_t i = 0; i < h->weekly.size(); ++i) castro_point(j, h->weekly[i]);
+        j.close(']');
+    }
+    j.close('}');
     // What is usually given (E3b).
     j.array("lo_que_se_suele_dar");
     if (const LarderTradeTable* table = larder_->trade_table(castro_)) {
