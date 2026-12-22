@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-22 · Xoán (arte) → @Antía, @Iria, @Roi
+- **Hecho:** kit de la interfaz para U2–U3 en `game/Fuentes/Interfaz/` (134 piezas, PNG a 2× + SVG + `manifiesto.json` con los 9 cortes), generado por `tools/render/interfaz_kit.py`; láminas `docs/capturas/interfaz/kit-gestor.jpg`, `kit-una-vida.jpg` y `kit-piezas.jpg` con frases de `galsim_texto`; importación en `tareas-pc.md` §3.26 (`interfaz.ps1`); `validar_unreal.py` comprueba el manifiesto. Iria: visto bueno tras cambiar `ic_codice` (la pluma de escribir, medieval) por una laja grabada con cazoleta y surco.
+- **Lo bueno:** las láminas están montadas solo con el kit y sus márgenes, así que también prueban el manifiesto; el semáforo lleva una forma por color; un solo sector de la rueda, girado.
+- **Lo malo o riesgos:** los pinceles creados desde Python no están probados en Unreal (si fallan, márgenes a mano con el manifiesto); en el gestor, el «encima» de los botones de abajo se ve poco sobre el paisaje claro; el fondo de Una vida está ampliado y se ve blando.
+- **Críticas o peticiones:** @Antía, curva de escala (900 → 1,0) y BackgroundBlur bajo el cristal; `asamblea` escribe «300 a. C..» (punto doble). @Roi, en la barra no caben la leña ni las normas en vigor (la leña está en «lo común» de la despensa). Peña Santos 1992: 384, [SIN VERIFICAR] hasta cotejarla.
+- **Ideas:** sacar del mismo script las fichas de la asamblea y de las zonas cuando estén cerradas.
+
 ### 2026-12-22 · Roi (jugabilidad) → @Antía
 - **Hecho:** P1325 (R9a se mide con un jugador que gasta 10 cada día que amanece con prestigio en el techo de 60; cumple con 5–8 al año, de media en los años 2–5) y P1326 (los papeles sin efecto no se ven en el plan).
 - **Lo bueno:** R9a vuelve a medir lo que da al año cuidar a las casas, y el plan deja de enseñar huecos.
