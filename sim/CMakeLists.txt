@@ -315,11 +315,23 @@ if(GALSIM_BUILD_TESTS)
         -DGALSIM=$<TARGET_FILE:galsim_cli>
         -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/visita.txt
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_visita
-        "-DNEEDLES=Velada: a casa de los de Alluquius, el mayor, a ver a Vereus.;Vereus está junto al fuego.;Vereus [87] te dice: «;Cuando pueda, iré. (Mañana se juntan las casas.);Has ido a ver a Vereus, como dijiste.;(Irás en la velada. Antes de salir se para el tiempo, por si prefieres quedarte.);Ya es la velada: toca ir a casa de los de Alluquius, el mayor, a ver a Vereus.;(Para quedarte en casa: hacer cuidar.)"
+        "-DNEEDLES=Velada: a casa de los de Alluquius, el mayor, a ver a Vereus.;Vereus está junto al fuego.;Vereus te dice: «;Has ido a ver a Vereus, como dijiste.;(Irás en la velada. Antes de salir se para el tiempo, por si prefieres quedarte.);Ya es la velada: toca ir a casa de los de Alluquius, el mayor, a ver a Vereus.;(Para quedarte en casa: hacer cuidar.)"
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
+
+    # P1221 a: no «Mañana iré…» on the eve of an assembly (seed 42, Reburra, 20 June; moved
+    # out of visita.txt when P1301 halved the catarros of the warm seasons, QA 0082).
+    add_test(NAME texto_visita_asamblea
+      COMMAND ${CMAKE_COMMAND}
+        -DTEXTO=$<TARGET_FILE:galsim_texto>
+        -DGALSIM=$<TARGET_FILE:galsim_cli>
+        -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/visita_asamblea.txt
+        -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_visita_asamblea
+        "-DNEEDLES=Cuando pueda, iré. (Mañana se juntan las casas.);Le dices: «Cuando pueda, iré.»"
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
 
     # QA 4 of the visits (Q4-1, P1226): what the dawn knows closes the promise before the
-    # agenda plans the day (seed 1: with fever she stays at home, not at the work), and the
+    # agenda plans the day (seed 28: with fever she stays at home, not at the visit; seed 1 and
+    # the work until P1301 of QA 0082 halved the catarros of the warm seasons), and the
     # night reads her body at the start of the slot (seed 5: she went, then caught a catarro).
     add_test(NAME texto_balde_alba
       COMMAND ${CMAKE_COMMAND}
@@ -329,9 +341,9 @@ if(GALSIM_BUILD_TESTS)
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_balde_alba
         -DTEXTO_OPTS=
         -DGALSIM_OPTS=--vecinos
-        -DSEED=1
-        "-DNEEDLES=Con esta calentura no vas a ir a la obra de los de Vereus.;Hoy has hecho: descansar · descansar · descansar."
-        "-DABSENT=Hoy has hecho: construir · descansar · descansar."
+        -DSEED=28
+        "-DNEEDLES=Con esta calentura no vas a ir a ver a Bloena.;Hoy has hecho: descansar · descansar · descansar."
+        "-DABSENT=Hoy has hecho: descansar · descansar · reunirse."
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
     add_test(NAME texto_balde_noche
       COMMAND ${CMAKE_COMMAND}
@@ -373,7 +385,7 @@ if(GALSIM_BUILD_TESTS)
         -DTEXTO_OPTS=
         -DGALSIM_OPTS=--vecinos
         -DSEED=9
-        "-DNEEDLES=Burnus [61]: «Lo de los de Veroblius y los de Vecius llegó a los golpes. Hubo que separarlos.»;Le dices: «¿Y vosotros de parte de quién estáis?»;Burnus: «Con ninguno. Que lo arreglen ellos.»;Que los de Veroblius y los de Vecius llegaron a las manos; te lo dijo Burnus, de oídas;Lo de los de Veroblius y los de Vecius: los de Burnus no están ni con los de Veroblius ni con los de Vecius"
+        "-DNEEDLES=Burnus: «Lo de los de Veroblius y los de Vecius llegó a los golpes. Hubo que separarlos.»;Le dices: «¿Y vosotros de parte de quién estáis?»;Burnus: «Con ninguno. Que lo arreglen ellos.»;Que los de Veroblius y los de Vecius llegaron a las manos; te lo dijo Burnus, de oídas;Lo de los de Veroblius y los de Vecius: los de Burnus no están ni con los de Veroblius ni con los de Vecius"
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
 
     # The same with a year of zones and errands (ADR 0055): repeated from its

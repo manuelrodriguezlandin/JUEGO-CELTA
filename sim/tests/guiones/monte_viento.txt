@@ -10,7 +10,10 @@
 # Las líneas que empiezan por # no se leen.
 #
 # 29 de enero de 299 a. C.: mandas quemar el monte del castro (orden 720). Va «el primer día bueno».
+# «dia» se para en la víspera de cada asamblea (QA 0082, punto 7): tres tramos hasta el robo.
 dia 315
+dia 223
+dia 130
 # La noche del 3 de noviembre hay un robo y el tiempo se para (W15; ADR 0063 §16.2.4). Sin decir nada (sale
 # la partida por defecto), se sigue hasta el 29 de enero.
 seguir
@@ -31,7 +34,7 @@ quemar monte mañana
 # al collado y al robledal, «Una chispa prendió la cubierta de la casa de Nicer. Salieron todos a tiempo,
 # pero se quedan sin techo», «La quema que mandaste se salió de vuestro monte: pierdes prestigio y la casa de
 # Nicer se fía menos de ti» y el fuego que pasa al monte de los de Alto do Castro («Lo reclamarán, y
-# responderá …»). La cabecera: el prestigio baja de 78 a 73.
+# responderá …»). La cabecera: el prestigio baja de 60 (el techo de lo que llega solo, P1303) a 55.
 seguir
 # El fuego vuelve a lo normal. Al día siguiente, la casa de Nicer empieza a arreglar la cubierta.
 fuego 1

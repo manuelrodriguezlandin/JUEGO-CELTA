@@ -9,6 +9,7 @@
 #include <cstdio>
 #include <optional>
 #include <ostream>
+#include <sstream>
 #include <string>
 #include <string_view>
 #include <tuple>
@@ -17,6 +18,7 @@
 #include "galsim/calendar.hpp"
 #include "galsim/event_kinds.hpp"
 #include "galsim/food.hpp"
+#include "galsim/larder.hpp"
 #include "galsim/needs.hpp"
 #include "galsim/weather.hpp"
 #include "galsim/naming.hpp"
@@ -269,9 +271,9 @@ void TextGame::zone_command(const std::string& command, std::span<const std::str
                     if (p.home != castro_ || age < d.errands[*errand].min_age || age > d.params.errand_max_age) continue;
                     const std::uint8_t no = zones_->foreseen_no(world_, id, *errand, *place);
                     if (no == kOk) {
-                        open += (open.empty() ? "  " : ", ") + plain_name(id) + " [" + std::to_string(id) + "]";
+                        open += (open.empty() ? "  " : ", ") + name_of(id);
                     } else {
-                        grey += "\n  (" + plain_name(id) + " [" + std::to_string(id) + "]: «" +
+                        grey += "\n  (" + name_of(id) + ": «" +
                                 errand_no_words(d, *errand, no, p.sex == Sex::Female) + "»)";
                     }
                 }
@@ -359,7 +361,30 @@ void TextGame::zone_command(const std::string& command, std::span<const std::str
     const std::string sub = folded(words[0]);
     if (sub == "sugerir") {
         const std::vector<OrderRequest> orders = zones_->suggested(world_, castro_, world_.days_elapsed() + 1);
-        for (const OrderRequest& r : orders) send_build(r, out);
+        if (options_.details) {
+            for (const OrderRequest& r : orders) send_build(r, out);
+            return;
+        }
+        // QA 0082 (9): one line, not one «Orden N enviada» per zone.
+        std::ostringstream each;
+        std::size_t zones = 0, fields = 0;
+        for (const OrderRequest& r : orders) {
+            const std::size_t before = world_.orders().all().size();
+            send_build(r, each);
+            if (world_.orders().all().size() == before) continue;
+            (r.params[0] == zone_code::kField ? fields : zones) += 1;
+        }
+        const auto many = [](std::size_t n, const char* one, const char* more) {
+            return std::to_string(n) + " " + (n == 1 ? one : more);
+        };
+        if (zones + fields == 0) {
+            out << (orders.empty() ? "La ayuda no ve nada más que marcar: cada trabajo ya tiene su zona y cada casa su campo.\n"
+                                   : "La cola no admite más órdenes.\n");
+            return;
+        }
+        out << "La ayuda marca " << (zones > 0 ? many(zones, "zona", "zonas") : std::string())
+            << (zones > 0 && fields > 0 ? " y " : "") << (fields > 0 ? many(fields, "campo", "campos") : std::string())
+            << "; se marcan mañana, antes del trabajo («zonas» para verlas).\n";
         return;
     }
     if (sub == "quitar" || sub == "gente" || sub == "ofrecer") {
@@ -488,7 +513,7 @@ void TextGame::zone_command(const std::string& command, std::span<const std::str
             } else {
                 out << "Hay " << who.size() << " personas llamadas «" << words[i] << "» aquí:";
                 for (std::size_t j = 0; j < who.size(); ++j) {
-                    out << (j == 0 ? " " : j + 1 == who.size() ? " y " : ", ") << plain_name(who[j]) << " [" << who[j] << "]";
+                    out << (j == 0 ? " " : j + 1 == who.size() ? " y " : ", ") << name_of(who[j]);
                 }
                 out << "; usa el número.\n";
             }
@@ -544,7 +569,7 @@ void TextGame::zone_command(const std::string& command, std::span<const std::str
 void TextGame::show_zones(std::ostream& out) const {
     const ZonesData& d = zones_->data();
     const CastroZones* c = zones_->castro(castro_);
-    const auto named = [&](PersonId id) { return plain_name(id) + " [" + std::to_string(id) + "]"; };
+    const auto named = [&](PersonId id) { return name_of(id); };
     if (c == nullptr) {
         bool coming = false;
         for (const Order& o : world_.orders().all()) {
@@ -564,7 +589,10 @@ void TextGame::show_zones(std::ostream& out) const {
         out << "  " << z.id << ". " << k.name << " en " << d.sites[z.site].name << " · " << walk << " min a pie"
             << (walk > d.params.far_minutes ? " (lejos)" : "");
         if (k.command == kHouse) {
-            out << " · " << (z.owner != kNobody ? "de la casa de " + named(z.owner) : std::string("sin casa"));
+            // QA 0082 (9): a field zone nobody took is not a field without a house: every house has
+            // its field (the mountain's, «monte»); nobody works this zone.
+            out << " · " << (z.owner != kNobody ? "de la casa de " + named(z.owner)
+                                                : std::string("ninguna casa la ha cogido (el campo de cada casa, en «monte»)"));
         } else if (z.people == 0 || z.kind == kPasture) {
             out << " · va quien quiera";
         } else {
@@ -618,7 +646,7 @@ void TextGame::show_zones(std::ostream& out) const {
         }
         out << "\n";
         const auto range = zones_->season_range(z, month, *agenda_);
-        out << "     esta estación: " << z.season_slots << " medias jornadas, " << hours_text(z.season_minutes)
+        out << "     esta estación: " << z.season_slots << (z.season_slots == 1 ? " media jornada, " : " medias jornadas, ") << hours_text(z.season_minutes)
             << " de trabajo y " << hours_text(z.season_walk) << " de camino";
         if (k.unit != kDays) out << "; trae " << amount_text(z.season_yield, k.unit);
         const std::string reopens = std::string("vuelve en ") + kMonths[k.opening_month()];
@@ -709,7 +737,8 @@ void TextGame::show_zones(std::ostream& out) const {
         out << "  Leñera: " << amount_text(c->wood, kLoads);
         if (wood_days >= 0) out << " (para unos " << days_text(wood_days) << ")";
     }
-    out << " · montón de piedra y barro: " << amount_text(c->stone, kLoads) << " · comida del monte y del río desde "
+    const std::int64_t loads = larder_rules::pile_loads(c->stone);  // QA 0082 (9): as the despensa
+    out << " · montón de piedra y barro: " << loads << (loads == 1 ? " carga" : " cargas") << " · comida del monte y del río desde "
         << "que se cuenta: " << amount_text(Fixed::from_int(static_cast<std::int32_t>(std::min<std::int64_t>(c->kcal_brought, 2000000000))), kKcal)
         << "\n";
     // Winter coming with little wood: say what to do (QA 4).
@@ -749,7 +778,7 @@ std::string TextGame::zone_event_line(const Event& e) const {
     if (zones_ == nullptr) return {};
     const ZonesData& d = zones_->data();
     const std::span<const Person> all = world_.people().all();
-    const auto named = [&](PersonId id) { return plain_name(id) + " [" + std::to_string(id) + "]"; };
+    const auto named = [&](PersonId id) { return name_of(id); };
     // «No lo veo» says why (QA 8): it is the trust of the house (0055 §4).
     const auto trust_words = [&](PersonId id) -> std::string {
         if (assembly_ == nullptr) return {};

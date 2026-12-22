@@ -1,8 +1,7 @@
 # Las visitas de Una vida (conversacion.md §12.14, P1046-P1051; ADR 0070): Comea, de la casa de Burnus.
 # El 28 de marzo Burnus cuenta que Vereus tiene fiebre: «Mañana iré a verlo». Al día siguiente, en la velada,
-# va a casa de los de Alluquius: la visita se cumple y Vereus le da las gracias. El 20 de junio oye que
-# ha muerto la pequeña de Albura: el 21 es día de asamblea, así que no se ofrece «Mañana iré…» sino «Cuando pueda,
-# iré. (Mañana se juntan las casas.)» (P1221 a; antes, la visita salía en balde). La prueba texto_visita lo juega de
+# va a casa de los de Alluquius: la visita se cumple y Vereus le da las gracias. (La víspera de asamblea de P1221 a
+# está ahora en visita_asamblea.txt.) La prueba texto_visita lo juega de
 # corrido, lo repite desde sus órdenes y lo corta en «# Mitad» (el corte antes de salir a ver a Vereus, P1166) con
 # guardar y --cargar.
 # QA 3 (P1166): cada velada de visita se para antes de salir («Ya es la velada: toca ir…»); un «seguir» más sale.

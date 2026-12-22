@@ -2252,6 +2252,27 @@ void AgendaSystem::plan_today(const World& world) {
         const AgendaPlace* place = data_.find_place("croa");
         return place != nullptr ? static_cast<std::uint8_t>(place - data_.places.data()) : kHome;
     }();
+    // QA 0082 (2): a promise to mind a child (M2, promise_kind::kMind) names the child
+    // (`Promise::visit`). Before her orders it counts only if the promise will be her slot
+    // (the same checks as below); after them, only if she is minding at home.
+    const PersonId minding_led = life_ != nullptr && life_->led() <= plans_.size() ? life_->led() : kNobody;
+    // Two promises may share a slot (a load and a child): the one to mind a child.
+    const auto mind_promise = [&](std::int64_t day, std::size_t s) -> const LifeSystem::Promise* {
+        for (const LifeSystem::Promise& pr : life_->promises()) {
+            if (pr.day == day && pr.slot == s && pr.kind == promise_kind::kMind) return &pr;
+        }
+        return nullptr;
+    };
+    const auto promised_child = [&](PersonId child, std::size_t s) {
+        if (minding_led == kNobody || care_activity_ == kNone) return false;
+        const LifeSystem::Promise* pr = mind_promise(today, s);
+        if (pr == nullptr || pr->visit != child || pr->activity != care_activity_) return false;
+        if (orders_day_ == today && std::any_of(slot_orders_.begin(), slot_orders_.end(),
+                                                [&](const SlotOrder& o) { return o.id == minding_led && o.slot == s; })) {
+            return plans_[minding_led - 1][s].activity == care_activity_ && plans_[minding_led - 1][s].place == kHome;
+        }
+        return check_slot(world, minding_led, s, pr->activity, pr->place) == slot_check::kOk;
+    };
     const auto mind_children = [&](bool repair) {
         if (!minding_) {
             // Before P505 (only for galsim_agenda_criteria --ninos, Q2): with the mother if she is near home.
@@ -2285,7 +2306,15 @@ void AgendaSystem::plan_today(const World& world) {
                     const SlotPlan& theirs = plans_[who - 1][s];
                     return theirs.activity != kNone && theirs.place == slot.place;
                 };
-                if (repair && s != kEvening && !nursing && minder != kNobody && here(minder)) continue;
+                // QA 0082 (2): the child the led person said she would mind goes with her if she is
+                // minding at home (in the second pass, even if someone of its house was with it).
+                const bool promised = s != kEvening && !nursing && !bedridden && promised_child(id, s) &&
+                                      all[minding_led - 1].home == p.home && facts[minding_led].planned &&
+                                      facts[minding_led].age >= params.minding_age && !(with_needs(minding_led) && needs_->bedridden(minding_led)) &&
+                                      plans_[minding_led - 1][s].activity != kNone &&
+                                      (!repair || (plans_[minding_led - 1][s].activity == care_activity_ &&
+                                                   plans_[minding_led - 1][s].place == kHome));
+                if (repair && s != kEvening && !nursing && minder != kNobody && here(minder) && (!promised || minder == minding_led)) continue;
                 slot.activity = kRest;
                 slot.place = kHome;
                 minder = kNobody;
@@ -2321,6 +2350,13 @@ void AgendaSystem::plan_today(const World& world) {
                     }
                     return best;
                 };
+                // QA 0082 (2): the child the led person said she would mind is with her in
+                // that slot, not with whoever of its house; the house keeps its hand.
+                if (promised) {
+                    slot.place = kHome;
+                    minder = minding_led;
+                    continue;
+                }
                 // A child ill in bed stays home: only someone at home is with it.
                 PersonId who = first_of_house(
                     [&](const SlotPlan& t) { return t.place == kHome || (!bedridden && t.place == croa); });
@@ -2479,6 +2515,29 @@ void AgendaSystem::plan_today(const World& world) {
     if (orders_day_ == today && (!slot_orders_.empty() || !talk_orders_.empty())) {
         apply_person_orders(world);
         mind_children(true);
+    }
+    // QA 0082 (2): however her slot came to be «cuidar» at home (her promise, or her own house
+    // drafted her for another child), the child she promised to mind is with her.
+    if (minding_ && minding_led != kNobody && care_activity_ != kNone) {
+        for (std::size_t s = 0; s < kEvening; ++s) {
+            const LifeSystem::Promise* pr = mind_promise(today, s);
+            const SlotPlan& hers = plans_[minding_led - 1][s];
+            if (pr == nullptr || pr->visit == kNobody || pr->visit > plans_.size() ||
+                hers.activity != care_activity_ || hers.place != kHome) {
+                continue;
+            }
+            const PersonId child = pr->visit;
+            const Facts& cf = facts[child];
+            const Person& c = all[child - 1];
+            if (!cf.planned || cf.age >= params.work_age || c.home != all[minding_led - 1].home ||
+                (with_needs(child) && needs_->bedridden(child)) ||
+                (same_home_alive(c.mother, c.home) && today - c.birth_day < params.nursing_days)) {
+                continue;
+            }
+            plans_[child - 1][s].activity = kRest;
+            plans_[child - 1][s].place = kHome;
+            minder_[child - 1][s] = minding_led;
+        }
     }
 }
 

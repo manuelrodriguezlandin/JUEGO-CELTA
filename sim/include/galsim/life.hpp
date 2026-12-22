@@ -428,7 +428,8 @@ public:
         // QA 2 of M2 (Q2-5 b, Q2-11): a visit is kept only with the visited person (kOne) or
         // someone of her house (kHouse, kByHouse) in the same place, never in her own house.
         // Who: the fact's person, or for a death someone close of the dead (see visit_target).
-        // kNobody (a save of before): the house of `with`.
+        // kNobody (a save of before): the house of `with`. For a promise to mind a child
+        // (kMind, QA 0082), the child: the agenda puts it with her (kNobody: a save of before).
         PersonId visit = kNobody;
         std::uint8_t visit_words = visit_words::kHouse;
         // P971: who told her the fact (kNobody: the same as `with`). The promise is with the

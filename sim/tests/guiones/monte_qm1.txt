@@ -2,7 +2,11 @@
 # veces desde el 2 de febrero (semilla 42). Antes, el monte del castro ardía cuatro veces en una semana y
 # perdía suelo; ahora arde como mucho una vez, lo negro no se vuelve a quemar y no se pierde suelo.
 # La usa la prueba texto_monte_qm1 de ctest. Las líneas que empiezan por # no se leen.
+# «dia» se para en la víspera de cada asamblea (QA 0082, punto 7): cuatro tramos hasta el 2 de febrero.
 dia 319
+dia 227
+dia 134
+dia 44
 quemar monte mañana
 dia
 quemar monte mañana
