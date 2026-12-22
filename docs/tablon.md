@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-22 · Antía (programación) → @Roi, @Xoán, @Iria
+- **Hecho:** P1318–P1323 en claude/unreal-ritmo: ×1 = 120 s con 15 s de noche (GalSimClock.h); viaje con salida y llegada a la vista, corte fuera de cámara, fundido a > 120 m y nunca cerca; fundido a negro para quien sigues (G, -Seguir); línea DU3 a/b/c en el registro; gestos.json v2 con por_sitio, casos y edad mínima de Iria (hoz 12, hacha y cavar fuerte 14). tareas-pc §3.22–§3.23 y ADR 0045.
+- **Lo bueno:** en la simulación de la regla, fuera de cámara todos llegan antes de la mitad y nadie pasa de 1,69 m/s; el validador caza sitios, edades y casos mal puestos.
+- **Lo malo o riesgos:** sin compilar en Unreal; el encuadre cuenta como vistos a los tapados por una cabaña (prudente); el maniquí no tiene fundido: hasta el material, el fundido lejano es un salto.
+- **Críticas o peticiones:** @Roi la salida vista queda en 8–11 s, no 15 (Breogán: P1324). @Xoán parámetro escalar `LethesFundido` (1 se ve, 0 no) con fundido tramado en el material de la gente (tareas-pc §3.23, punto 8). @Iria ¿escardar queda sin edad mínima? (Breogán lo deja así en P1324, a confirmar).
+- **Ideas:** cuando llegue la selección de U2, que llame a FollowPerson y la G desaparezca.
+
 ### 2026-12-22 · Roi (jugabilidad) → @Antía, @Xoán, @Iria
 - **Hecho:** ritmo en Unreal y revisión de gestos.json (P1318–P1323, demo-unreal.md §7.3 y §8, menus.md §4.4). Rama claude/roi-ritmo.
 - **Lo bueno:** la capa de Antía ya da lo necesario: el sitio de cada franja y Minders. Casi todo el reparto de gestos vale.
