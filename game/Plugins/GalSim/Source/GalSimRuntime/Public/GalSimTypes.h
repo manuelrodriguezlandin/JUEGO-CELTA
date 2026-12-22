@@ -725,6 +725,11 @@ struct GALSIMRUNTIME_API FGalSimAnswer
 {
 	GENERATED_BODY()
 
+	// 1 = the first command of the game; each snapshot keeps the last answers (FGalSimSnapshot::Answers), so a
+	// widget shows those above the last Number it showed (two snapshots may come between two frames).
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Number = 0;
+
 	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
 	FString Command;
 
@@ -735,6 +740,59 @@ struct GALSIMRUNTIME_API FGalSimAnswer
 	// Orders it gave to the world (0: none; the text says why).
 	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
 	int32 OrdersSent = 0;
+};
+
+// The sheets and panels of the gestor as the text writes them (galsim_game_sheet; U2-U3). The values are the
+// GALSIM_SHEET_... and GALSIM_PANEL_... of c_game.h. Id: the person, house (household id) or work of a sheet; 0 for a panel.
+UENUM(BlueprintType)
+enum class EGalSimSheet : uint8
+{
+	Person = 0,
+	House = 1,
+	Work = 2,
+	Larder = 3,
+	Herd = 4,
+	PeoplePanel = 10,
+	HerdPanel = 11,
+	LarderPanel = 12,
+	Commons = 13,
+	Mountain = 14,
+	Zones = 15,
+	Works = 16,
+	Skills = 17,
+	Assembly = 18,
+	Orders = 19,
+	Plan = 20,
+};
+
+USTRUCT(BlueprintType)
+struct GALSIMRUNTIME_API FGalSimSheetKey
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadWrite, Category = "GalSim")
+	EGalSimSheet Kind = EGalSimSheet::Person;
+
+	UPROPERTY(BlueprintReadWrite, Category = "GalSim")
+	int32 Id = 0;
+
+	bool operator==(const FGalSimSheetKey& Other) const { return Kind == Other.Kind && Id == Other.Id; }
+};
+
+// A sheet or panel of the day: its lines, as the text writes them (bValid false: nothing to show).
+USTRUCT(BlueprintType)
+struct GALSIMRUNTIME_API FGalSimSheet
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	FGalSimSheetKey Key;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	bool bValid = false;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<FString> Lines;
 };
 
 // Block 5 (Una vida): a card of "Quien eres" ("elegir <n>", n = index + 1).
@@ -950,7 +1008,14 @@ struct FGalSimSnapshot
 	FGalSimCommand Command;                 // block 4: prestige and rank
 	TArray<FGalSimLarderHouse> Larder;      // block 4: the lights of each house
 	TArray<FGalSimProposal> Proposals;      // block 4: the assembly's catalogue
-	TArray<FGalSimAnswer> Answers;          // block 4: the answers since the last snapshot
+	TArray<FGalSimAnswer> Answers;          // block 4: the last answers (by Number), the newest last
+	TArray<FGalSimSheet> Sheets;            // U2-U3: the sheets and panels watched (UGalSimSubsystem::WatchSheets)
+	// The names of the activity, place and slot codes in the text's words (GALSIM_AGENDA_LABEL_..._NAME):
+	// the wheel of Una vida lists them; its commands take the identifiers (FGalSimSlot::ActivityLabel).
+	TArray<FString> ActivityNames;
+	TArray<FName> ActivityIds;
+	TArray<FString> PlaceNames;
+	TArray<FName> PlaceIds;
 	FGalSimLife Life;                       // block 5: Una vida (People and Date are then the day lived)
 	double StepMilliseconds = 0.0; // cost of the day in the core
 	double ReadMilliseconds = 0.0; // cost of building this snapshot

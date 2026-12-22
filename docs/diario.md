@@ -44,6 +44,9 @@ _Encargo de la noche del 21-12 ([0082](decisiones/0082-a-tope-calidad-profesiona
   - Iria revisó las frases y las palabras.
   - Antía está arreglando todo eso.
 - **Referencias** (Roi, `docs/diseno/referencias-distancias.md`): estamos cerca de *Manor Lords* en lo que no se ve (asamblea, razones, cuentas de la guerra) y lejos en lo que se ve (colocar, la economía a hombros y el cuerpo de la persona).
+- **Más en main por la tarde:**
+  - **la interfaz de la demo escrita en C++** con el kit de Xoán: barra, avisos, fichas, despensa, asamblea, zonas, crónica, selección con el ratón y la rueda de Una vida; sin compilar aún en Unreal (tareas-pc §3.27);
+  - la E2e de la economía: partida de prueba de los préstamos y prestigio explicado por causas.
 - **Incidencias de la noche:** la máquina de la nube se reinició una vez (nada perdido, todo estaba subido) y se llenó el disco con 54 carpetas de trabajo viejas de los departamentos; se borraron solo las que tenían todo subido (41 GB libres).
 - **Preguntas (ronda de 5, la 46–50 de `pendientes.md`, con la postura de cada departamento):** colocar cabañas y campos; el robo en la demo; primera o tercera persona; gente que llega de fuera; y si un castro sin jugador debe ir bien.
 

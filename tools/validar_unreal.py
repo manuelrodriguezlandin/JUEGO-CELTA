@@ -549,6 +549,124 @@ def check_ui_kit() -> None:
             problem(f"Interfaz: falta el icono {icon} de las velocidades")
 
 
+UI_PIECE_ROW = re.compile(r'\{TEXT\("(\w+)"\), (\d+), (\d+), EDraw::(\w+), (\d+), (\d+), (\d+), (\d+)\},')
+UI_COLOR_ROW = re.compile(r'\{TEXT\("(\w+)"\), 0x([0-9a-f]{6})\},')
+UI_FAMILY_ROW = re.compile(r'\{TEXT\("(boton_\w+)"\), 0x([0-9a-f]{6}), 0x([0-9a-f]{6}), (\d+), (-?\d+), (-?\d+)\},')
+UI_PIECE_PREFIXES = ("ic_", "ob_", "semaforo_", "aviso_", "panel_", "cristal_", "rueda_", "ficha_", "medidor_", "barra_",
+                     "sogueado_", "pestana_", "mascara_", "granulado_", "papel_", "marco_", "sombra_", "sello_")
+UI_SOURCES = ("LethesUi.cpp", "LethesHudWidget.cpp", "LethesLifeWidget.cpp", "LethesHud.cpp")
+UI_LABELS = GAME / "Datos" / "interfaz.json"
+UI_WHEEL_ACTIONS = {"seguir", "hablar", "otra", "subir", "llevas", "dormir", "ir"}
+
+
+def check_ui_code() -> None:
+    """The interface in C++ (U2-U3, ADR 0045 «La interfaz del gestor») against Xoan's kit and game/Datos/interfaz.json:
+    the tables of LethesUi.cpp (pieces with their size, drawing and 9-slice margins; palette; button families; fonts),
+    every piece the widgets name, the labels they ask for, the wheel and the bottom buttons."""
+    folder = GAME / "Source" / "Lethes"
+    ui = folder / "LethesUi.cpp"
+    if not ui.is_file() or not INTERFAZ.is_file():
+        return
+    doc = load_json(INTERFAZ)
+    if doc is None:
+        return
+    pieces = {p["nombre"]: p for p in doc.get("piezas", []) if p.get("dibujo") != "cursor"}
+    text = ui.read_text(encoding="utf-8")
+    table = {}
+    for name, w, h, draw, left, top, right, bottom in UI_PIECE_ROW.findall(text):
+        table[name] = (int(w), int(h), draw, [int(left), int(top), int(right), int(bottom)])
+    want_draw = {"imagen": "Image", "caja": "Box", "borde": "Border"}
+    for name, piece in pieces.items():
+        row = table.get(name)
+        if row is None:
+            problem(f"LethesUi.cpp: falta la pieza {name} del manifiesto de la interfaz en la tabla Pieces")
+            continue
+        draw = piece.get("dibujo")
+        expect = ("TileBoth" if name == "papel_grano" else "TileX") if draw == "mosaico" else want_draw.get(draw)
+        margin = piece.get("margen", {"izq": 0, "arr": 0, "der": 0, "aba": 0})
+        if (row[0], row[1]) != tuple(piece.get("tamano", [0, 0])) or row[2] != expect or \
+                row[3] != [margin["izq"], margin["arr"], margin["der"], margin["aba"]]:
+            problem(f"LethesUi.cpp: la fila de {name} no es la del manifiesto ({piece.get('tamano')}, {draw}, {margin})")
+    for name in table:
+        if name not in pieces:
+            problem(f"LethesUi.cpp: la pieza {name} de la tabla no está en el manifiesto de la interfaz")
+    colors = dict(UI_COLOR_ROW.findall(text))
+    if {k: "#" + v for k, v in colors.items()} != {k: v.lower() for k, v in doc.get("paleta", {}).items()}:
+        problem("LethesUi.cpp: la tabla Palette no es la «paleta» del manifiesto de la interfaz")
+    families = {}
+    for piece in doc.get("piezas", []):
+        if piece.get("estado") and piece["nombre"].startswith("boton_"):
+            families.setdefault(piece["nombre"].rsplit("_", 1)[0], {})[piece["estado"]] = piece
+    rows = {r[0]: r[1:] for r in UI_FAMILY_ROW.findall(text)}
+    for family, states in families.items():
+        normal, off, pressed = states.get("normal", {}), states.get("apagado", {}), states.get("pulsado", {})
+        on_color = (normal.get("color_texto") or normal.get("color_icono") or "").lstrip("#")
+        off_color = (off.get("color_texto") or off.get("color_icono") or "").lstrip("#")
+        shift = pressed.get("desplazar_texto") or [0, 0]
+        want = (on_color, off_color, str(normal.get("relleno") or 0), str(shift[0]), str(shift[1]))
+        if rows.get(family) != want:
+            problem(f"LethesUi.cpp: la familia {family} de ButtonFamilies no es la del manifiesto {want}")
+    importer = (TOOLS_UNREAL / "interfaz_importar.py").read_text(encoding="utf-8")
+    font_files = re.search(r"FONT_FILES = \(([^)]*)\)", importer)
+    faces = re.search(r"FontFaces\[\] = \{([^}]*)\}", text)
+    if font_files is None or faces is None or [Path(f).stem.replace("-", "_") for f in re.findall(r'"([^"]+)"', font_files.group(1))] != \
+            re.findall(r'TEXT\("(\w+)"\)', faces.group(1)):
+        problem("LethesUi.cpp: FontFaces no son las fuentes que importa tools/unreal/interfaz_importar.py (FONT_FILES)")
+
+    # Every piece and family the widgets name, and every label they ask for.
+    labels_doc = load_json(UI_LABELS) if UI_LABELS.is_file() else None
+    if labels_doc is None:
+        problem(f"{UI_LABELS.relative_to(ROOT)}: no existe o no se lee (los rótulos de la interfaz)")
+        return
+    labels = labels_doc.get("rotulos", {})
+    asked = set()
+    for name in UI_SOURCES:
+        path = folder / name
+        if not path.is_file():
+            continue
+        source = path.read_text(encoding="utf-8")
+        for literal in re.findall(r'TEXT\("([\w-]+)"\)', source):
+            if literal.startswith(UI_PIECE_PREFIXES) and literal not in table and literal not in families and \
+                    literal not in doc.get("paleta", {}):
+                problem(f"{name}: la pieza {literal} no está en el kit (LethesUi.cpp, manifiesto de la interfaz)")
+        asked.update(re.findall(r'Label(?:String)?\(TEXT\("([\w-]+)"\)\)', source))
+        # Labels named through a helper: Button(<family>, <label>...), Item(<label>...), and the lists of keys.
+        asked.update(re.findall(r'Button\(TEXT\("boton_\w+"\), TEXT\("([\w-]+)"\)', source))
+        asked.update(re.findall(r'\bItem\(TEXT\("([\w-]+)"\)', source))
+        asked.update(re.findall(r', TEXT\("(llega_u4|sin_codice)"\)', source))
+        for block in re.findall(r'(?:SpeedLabels\[5\]|Meanings\[3\]) = \{([^}]*)\}', source):
+            asked.update(re.findall(r'TEXT\("([\w-]+)"\)', block))
+        for block in re.findall(r'AddTabs\(\*\w+, \{([^}]*)\}\)', source):
+            asked.update(re.findall(r'FName\(TEXT\("([\w-]+)"\)\)', block))
+        for block in re.findall(r'for \(const TCHAR\* (?:Topic|Key|Verb) : \{([^}]*)\}\)', source):
+            asked.update(re.findall(r'TEXT\("([\w-]+)"\)', block))
+    for key in sorted(asked):
+        if key not in labels:
+            problem(f"{UI_LABELS.relative_to(ROOT)}: falta el rótulo «{key}» que pide la interfaz")
+    sectors = doc.get("rueda", {}).get("sectores", [])
+    wheel = labels_doc.get("rueda", [])
+    if [(s.get("texto"), s.get("tecla"), s.get("icono")) for s in sectors] != [(s.get("texto"), s.get("tecla"), s.get("icono")) for s in wheel]:
+        problem(f"{UI_LABELS.relative_to(ROOT)}: la «rueda» no es la del manifiesto de la interfaz (texto, tecla e icono, en orden)")
+    for sector in wheel:
+        if sector.get("accion") not in UI_WHEEL_ACTIONS:
+            problem(f"{UI_LABELS.relative_to(ROOT)}: la rueda tiene una acción desconocida {sector.get('accion')!r}")
+    ids = [b.get("id") for b in labels_doc.get("botones", [])]
+    for need in ("castro", "asamblea", "zonas", "cronica"):
+        if need not in ids or not next(b for b in labels_doc["botones"] if b.get("id") == need).get("demo"):
+            problem(f"{UI_LABELS.relative_to(ROOT)}: el botón «{need}» debe estar y encendido (LethesHudWidget lo abre)")
+    for button in labels_doc.get("botones", []):
+        if button.get("icono") not in pieces:
+            problem(f"{UI_LABELS.relative_to(ROOT)}: el botón {button.get('id')} lleva el icono {button.get('icono')}, que no es del kit")
+        if not button.get("demo") and not button.get("porque"):
+            problem(f"{UI_LABELS.relative_to(ROOT)}: el botón apagado {button.get('id')} no dice «porque»")
+    hut = (folder / "LethesHut.cpp").read_text(encoding="utf-8") if (folder / "LethesHut.cpp").is_file() else ""
+    varied = re.search(r"VariedPieces\[\] = \{([^}]*)\}", hut)
+    if CABANAS.is_file() and varied is not None:
+        bases = sorted({p["variante_de"] for p in load_json(CABANAS).get("piezas", []) if p.get("variante_de")})
+        if sorted(re.findall(r'TEXT\("(\w+)"\)', varied.group(1))) != bases:
+            problem(f"LethesHut.cpp: VariedPieces no son las piezas con «variante_de» del manifiesto de las cabañas ({bases})")
+
+
 def main() -> int:
     uproject = GAME / "Lethes.uproject"
     if not uproject.is_file():
@@ -599,7 +717,7 @@ def main() -> int:
         text = build.read_text(encoding="utf-8")
         for dependency in re.findall(r'"([A-Za-z0-9]+)"', " ".join(re.findall(r"DependencyModuleNames\.AddRange\(([^;]+)\);", text))):
             if dependency in {"Core", "CoreUObject", "Engine", "InputCore", "Projects", "Json", "EnhancedInput",
-                              "NavigationSystem", "AssetRegistry"}:
+                              "NavigationSystem", "AssetRegistry", "UMG", "Slate", "SlateCore"}:
                 continue
             if dependency not in modules:
                 problem(f"{build.relative_to(ROOT)}: depende de {dependency}, que no existe en game/")
@@ -637,6 +755,7 @@ def main() -> int:
     check_gestures()
     check_fade()
     check_ui_kit()
+    check_ui_code()
 
     if problems:
         for text in problems:

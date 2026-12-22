@@ -90,6 +90,8 @@ FString ALethesAnimal::MeshPath(int32 InSpecies, bool bRam)
 
 bool ALethesAnimal::Setup(int32 House, int32 InSpecies, int32 Number)
 {
+	HouseId = House;
+	SpeciesIndex = InSpecies;
 	Seed = FLethesPlaces::Mix(FLethesPlaces::Mix(static_cast<uint32>(House), static_cast<uint32>(InSpecies)), static_cast<uint32>(Number));
 	const bool bRam = InSpecies == 1 && FLethesPlaces::Mix(Seed, 1) % LethesAnimals::RamOneIn == 0;
 	const LethesAnimals::FAnimalKind* Kind = LethesAnimals::KindOf(InSpecies, bRam);

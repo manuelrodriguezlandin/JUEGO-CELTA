@@ -36,7 +36,10 @@ public:
 
 	int32 GetWorkId() const { return WorkId; }
 
-	// What the sheet will say it is (Xoan's "ficha" comes later with the UI): its type and status.
+	// Interior diameter of the work (cm): how far from its centre a click still picks it (ALethesHud).
+	float GetDiameterCm() const { return DiameterCm; }
+
+	// Its type and status (the sheet itself is the text's «obra <n>», ALethesHud).
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Lethes")
 	FName WorkType;
 
@@ -56,5 +59,6 @@ private:
 
 	TArray<float> ShownAdvance; // by row; -1 hidden
 	int32 WorkId = 0;
+	float DiameterCm = 0.0f;
 	bool bPlaced = false;
 };

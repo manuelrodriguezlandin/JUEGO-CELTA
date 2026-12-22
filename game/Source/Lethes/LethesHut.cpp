@@ -60,6 +60,28 @@ namespace LethesHuts
 	// a piece with no variants falls back to itself. tools/validar_unreal.py checks the count.
 	constexpr int32 MeshVariants = 3;
 
+	// The pieces that have variants (the "variante_de" of the manifest; tools/validar_unreal.py checks the list):
+	// only these look for <piece>_V<n>, so that the posts, the door, the hearth and the piles do not try to load
+	// a mesh that does not exist each time a hut shows a layer.
+	constexpr const TCHAR* VariedPieces[] = {
+		TEXT("SM_Vivienda_D4_Barro"),
+		TEXT("SM_Vivienda_D4_Cubierta"),
+		TEXT("SM_Vivienda_D5_Barro"),
+		TEXT("SM_Vivienda_D5_Cubierta"),
+	};
+
+	bool HasVariants(const TCHAR* MeshName)
+	{
+		for (const TCHAR* Name : VariedPieces)
+		{
+			if (FCString::Strcmp(Name, MeshName) == 0)
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
 	// The door with no bearing of its own (Iria, 22-12; reconstruction: shelter from the western storms,
 	// construccion.md): south-east +-20 deg, or down the slope when the plot falls east to south, never between
 	// south-west and north-west. The same rule and numbers as door_yaw of tools/unreal/terreno_horneado.py, so
@@ -121,12 +143,19 @@ UStaticMeshComponent* ALethesHut::LayerComponent(int32 Index, const TCHAR* MeshN
 	}
 	const FString Path = FString::Printf(TEXT("/Game/Castro/Cabanas/%s.%s"), MeshName, MeshName);
 	UStaticMesh* Mesh = nullptr;
-	const int32 Variant = FMath::Abs(WorkId) % LethesHuts::MeshVariants;
+	const int32 Variant = LethesHuts::HasVariants(MeshName) ? FMath::Abs(WorkId) % LethesHuts::MeshVariants : 0;
 	if (Variant > 0)
 	{
 		const FString Name = FString::Printf(TEXT("%s_V%d"), MeshName, Variant);
 		const FString VariantPath = FString::Printf(TEXT("/Game/Castro/Cabanas/%s.%s"), *Name, *Name);
 		Mesh = LoadObject<UStaticMesh>(nullptr, *VariantPath, nullptr, LOAD_NoWarn | LOAD_Quiet);
+		static bool bToldMissingVariant = false;
+		if (Mesh == nullptr && !bToldMissingVariant)
+		{
+			// The piece itself stands in; said once, so that a failed import of the variants is seen (3.25).
+			bToldMissingVariant = true;
+			UE_LOG(LogTemp, Warning, TEXT("Lethes: no %s; va la pieza de siempre (tools/unreal/cabanas.ps1, docs/tareas-pc.md 3.25)"), *VariantPath);
+		}
 	}
 	if (Mesh == nullptr)
 	{
@@ -170,6 +199,7 @@ void ALethesHut::SetAdvance(UStaticMeshComponent* Component, float Advance)
 void ALethesHut::ShowWork(const FGalSimWork& Work, const FLethesPlaces& Places)
 {
 	WorkId = Work.Id;
+	DiameterCm = Work.DiameterCm;
 	WorkType = Work.TypeLabel;
 	Status = Work.Status;
 	const auto TaskProgress = [&Work](const TCHAR* Task) -> float

@@ -287,6 +287,7 @@ size_t galsim_game_sheet(galsim_game* game, uint32_t kind, uint32_t id, char* ou
         case GALSIM_SHEET_PERSON: any = t.person_sheet(id, text); break;
         case GALSIM_SHEET_HOUSE: any = t.house_sheet(id, text); break;
         case GALSIM_SHEET_LARDER: any = !t.life_mode() && t.larder_sheet(id, text); break;
+        case GALSIM_SHEET_HERD: any = !t.life_mode() && t.herd_sheet(id, text); break;
         default: {
             // The panels are the text's own commands (read only), in El común without a led person.
             const char* command = nullptr;

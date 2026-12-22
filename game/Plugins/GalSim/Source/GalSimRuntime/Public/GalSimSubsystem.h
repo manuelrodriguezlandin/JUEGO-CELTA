@@ -203,8 +203,18 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "GalSim")
 	void SendCommand(const FString& Command);
 
+	// The last answers of the text (by FGalSimAnswer::Number, the newest last).
 	UFUNCTION(BlueprintCallable, Category = "GalSim")
 	TArray<FGalSimAnswer> GetAnswers() const;
+
+	// U2-U3: the sheets and panels each snapshot carries from now on, as the text writes them (galsim_game_sheet).
+	// A change is published at once on the same day (the sheet of a click, U2 criterion 5); then every day.
+	UFUNCTION(BlueprintCallable, Category = "GalSim")
+	void WatchSheets(const TArray<FGalSimSheetKey>& Keys);
+
+	// The sheet of the snapshot shown; false while it has not come yet (or it is not watched).
+	UFUNCTION(BlueprintCallable, Category = "GalSim")
+	bool GetSheet(EGalSimSheet Kind, int32 Id, FGalSimSheet& OutSheet) const;
 
 	// Block 5: Una vida (bActive false in El comun): who she is, her slot, the view
 	// part by part, who came up and the wheel of answers, the chats of today.
@@ -241,4 +251,5 @@ private:
 	EGalSimSpeed SpeedBeforePause = EGalSimSpeed::Normal;
 	int32 StopsSeen = 0;
 	FString StopReason;
+	TArray<FGalSimSheetKey> WatchedSheets; // given again to a new worker (StartLife after StartFounding)
 };

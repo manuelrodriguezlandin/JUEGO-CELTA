@@ -1,0 +1,790 @@
+// The interface kit in C++ (U2-U3). See LethesUi.h.
+#include "LethesUi.h"
+
+#include "Blueprint/WidgetTree.h"
+#include "Components/CanvasPanel.h"
+#include "Components/CanvasPanelSlot.h"
+#include "Components/HorizontalBox.h"
+#include "Components/HorizontalBoxSlot.h"
+#include "Components/Image.h"
+#include "Components/TextBlock.h"
+#include "Components/VerticalBox.h"
+#include "Components/VerticalBoxSlot.h"
+#include "Dom/JsonObject.h"
+#include "Engine/Font.h"
+#include "Engine/FontFace.h"
+#include "Engine/Texture2D.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
+#include "Serialization/JsonReader.h"
+#include "Serialization/JsonSerializer.h"
+#include "Styling/CoreStyle.h"
+#include "UObject/Package.h"
+
+namespace LethesUi
+{
+	// Every piece of game/Fuentes/Interfaz/manifiesto.json but the cursors: name, "tamano", "dibujo" and "margen"
+	// (left, top, right, bottom). tools/validar_unreal.py checks each row against the manifest.
+	constexpr FPiece Pieces[] = {
+		{TEXT("barra_arriba"), 1600, 66, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("barra_arriba_izq"), 96, 66, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("barra_arriba_der"), 96, 66, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("barra_arriba_junta"), 18, 66, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("barra_arriba_tramo"), 512, 66, EDraw::TileX, 0, 0, 0, 0},
+		{TEXT("panel_cristal"), 96, 96, EDraw::Box, 24, 24, 24, 24},
+		{TEXT("cristal_simple"), 64, 48, EDraw::Box, 12, 12, 12, 12},
+		{TEXT("sombra_panel"), 96, 96, EDraw::Box, 30, 30, 30, 30},
+		{TEXT("marco_papel"), 128, 128, EDraw::Border, 34, 34, 34, 34},
+		{TEXT("papel_grano"), 256, 256, EDraw::TileBoth, 0, 0, 0, 0},
+		{TEXT("sogueado_tinta"), 12, 14, EDraw::TileX, 0, 0, 0, 0},
+		{TEXT("sogueado_crema"), 12, 14, EDraw::TileX, 0, 0, 0, 0},
+		{TEXT("granulado_tinta"), 9, 4, EDraw::TileX, 0, 0, 0, 0},
+		{TEXT("granulado_crema"), 9, 4, EDraw::TileX, 0, 0, 0, 0},
+		{TEXT("boton_principal_normal"), 128, 48, EDraw::Box, 26, 22, 26, 22},
+		{TEXT("boton_principal_encima"), 128, 48, EDraw::Box, 26, 22, 26, 22},
+		{TEXT("boton_principal_pulsado"), 128, 48, EDraw::Box, 26, 22, 26, 22},
+		{TEXT("boton_principal_apagado"), 128, 48, EDraw::Box, 26, 22, 26, 22},
+		{TEXT("boton_secundario_normal"), 128, 48, EDraw::Box, 26, 22, 26, 22},
+		{TEXT("boton_secundario_encima"), 128, 48, EDraw::Box, 26, 22, 26, 22},
+		{TEXT("boton_secundario_pulsado"), 128, 48, EDraw::Box, 26, 22, 26, 22},
+		{TEXT("boton_secundario_apagado"), 128, 48, EDraw::Box, 26, 22, 26, 22},
+		{TEXT("boton_cinta_normal"), 128, 48, EDraw::Box, 12, 12, 12, 12},
+		{TEXT("boton_cinta_encima"), 128, 48, EDraw::Box, 12, 12, 12, 12},
+		{TEXT("boton_cinta_pulsado"), 128, 48, EDraw::Box, 12, 12, 12, 12},
+		{TEXT("boton_cinta_apagado"), 128, 48, EDraw::Box, 12, 12, 12, 12},
+		{TEXT("boton_cinta_principal_normal"), 128, 48, EDraw::Box, 12, 12, 12, 12},
+		{TEXT("boton_cinta_principal_encima"), 128, 48, EDraw::Box, 12, 12, 12, 12},
+		{TEXT("boton_cinta_principal_pulsado"), 128, 48, EDraw::Box, 12, 12, 12, 12},
+		{TEXT("boton_cinta_principal_apagado"), 128, 48, EDraw::Box, 12, 12, 12, 12},
+		{TEXT("boton_abajo_normal"), 160, 60, EDraw::Box, 40, 22, 40, 22},
+		{TEXT("boton_abajo_encima"), 160, 60, EDraw::Box, 40, 22, 40, 22},
+		{TEXT("boton_abajo_pulsado"), 160, 60, EDraw::Box, 40, 22, 40, 22},
+		{TEXT("boton_abajo_apagado"), 160, 60, EDraw::Box, 40, 22, 40, 22},
+		{TEXT("boton_velocidad_normal"), 36, 32, EDraw::Box, 8, 8, 8, 8},
+		{TEXT("boton_velocidad_encima"), 36, 32, EDraw::Box, 8, 8, 8, 8},
+		{TEXT("boton_velocidad_pulsado"), 36, 32, EDraw::Box, 8, 8, 8, 8},
+		{TEXT("boton_velocidad_activo"), 36, 32, EDraw::Box, 8, 8, 8, 8},
+		{TEXT("boton_velocidad_apagado"), 36, 32, EDraw::Box, 8, 8, 8, 8},
+		{TEXT("ficha_retrato_aro"), 108, 108, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ficha_cara_aro"), 52, 52, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("aviso_aro"), 64, 64, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("aviso_aro_pide"), 96, 96, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("mascara_circulo"), 64, 64, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ficha_miniatura_marco"), 64, 64, EDraw::Border, 8, 8, 8, 8},
+		{TEXT("sello_certeza"), 64, 28, EDraw::Box, 22, 8, 8, 8},
+		{TEXT("pestana_activa"), 32, 10, EDraw::Box, 3, 0, 3, 0},
+		{TEXT("medidor_fondo"), 64, 12, EDraw::Box, 6, 6, 6, 6},
+		{TEXT("medidor_relleno"), 64, 12, EDraw::Box, 6, 6, 6, 6},
+		{TEXT("medidor_marca"), 6, 22, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("medidor_marca_margen"), 6, 22, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("aviso_fondo"), 512, 96, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("aviso_filo_pide"), 6, 64, EDraw::Box, 0, 6, 0, 6},
+		{TEXT("rueda_fondo"), 520, 520, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("rueda_sector_normal"), 520, 520, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("rueda_sector_encima"), 520, 520, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("rueda_sector_pulsado"), 520, 520, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("rueda_sector_apagado"), 520, 520, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("semaforo_verde_16"), 16, 16, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("semaforo_ambar_16"), 16, 16, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("semaforo_rojo_16"), 16, 16, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("semaforo_nocuenta_16"), 16, 16, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("semaforo_verde_28"), 28, 28, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("semaforo_ambar_28"), 28, 28, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("semaforo_rojo_28"), 28, 28, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("semaforo_nocuenta_28"), 28, 28, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_estacion"), 48, 48, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_estacion_24"), 24, 24, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_tiempo"), 48, 48, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_tiempo_24"), 24, 24, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_comida"), 48, 48, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_comida_24"), 24, 24, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_gente"), 48, 48, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_gente_24"), 24, 24, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_prestigio"), 48, 48, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_prestigio_24"), 24, 24, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_confianza"), 48, 48, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_confianza_24"), 24, 24, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_defensa"), 48, 48, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_defensa_24"), 24, 24, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_animo"), 48, 48, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_animo_24"), 24, 24, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ob_oveja"), 48, 48, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ob_oveja_24"), 24, 24, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ob_grano"), 48, 48, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ob_grano_24"), 24, 24, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_lena"), 48, 48, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_lena_24"), 24, 24, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_piedra"), 48, 48, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_piedra_24"), 24, 24, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_bellota"), 48, 48, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_bellota_24"), 24, 24, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_pausa"), 48, 48, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_pausa_24"), 24, 24, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_v1"), 48, 48, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_v1_24"), 24, 24, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_v2"), 48, 48, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_v2_24"), 24, 24, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_v3"), 48, 48, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_v3_24"), 24, 24, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_v4"), 48, 48, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_v4_24"), 24, 24, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_castro"), 48, 48, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_castro_24"), 24, 24, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_asamblea"), 48, 48, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_asamblea_24"), 24, 24, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_zona"), 48, 48, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_zona_24"), 24, 24, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_cronica"), 48, 48, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_cronica_24"), 24, 24, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_mapa"), 48, 48, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_mapa_24"), 24, 24, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_llevar"), 48, 48, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_llevar_24"), 24, 24, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_codice"), 48, 48, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_codice_24"), 24, 24, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_capas"), 48, 48, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_capas_24"), 24, 24, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_tarea"), 48, 48, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_tarea_24"), 24, 24, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_hablar"), 48, 48, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_hablar_24"), 24, 24, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_otra"), 48, 48, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_otra_24"), 24, 24, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_subir"), 48, 48, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_subir_24"), 24, 24, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_llevas"), 48, 48, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_llevas_24"), 24, 24, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_dormir"), 48, 48, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_dormir_24"), 24, 24, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_ir"), 48, 48, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_ir_24"), 24, 24, EDraw::Image, 0, 0, 0, 0},
+	};
+
+	// The palette of the manifest ("paleta"), checked by tools/validar_unreal.py.
+	struct FPaletteColor
+	{
+		const TCHAR* Name;
+		uint32 Rgb;
+	};
+	constexpr FPaletteColor Palette[] = {
+		{TEXT("texto"), 0xf1e7d3},
+		{TEXT("texto_suave"), 0xcbbb9e},
+		{TEXT("texto_apagado"), 0xa8987f},
+		{TEXT("ocre"), 0xe6b46e},
+		{TEXT("ambar"), 0xffc98a},
+		{TEXT("brasa"), 0xe0742c},
+		{TEXT("tinta_oscura"), 0x24170c},
+		{TEXT("tinta_oscura2"), 0x432c17},
+		{TEXT("papel"), 0xe8dbbb},
+		{TEXT("papel_claro"), 0xefe4c6},
+		{TEXT("tinta"), 0x2f2114},
+		{TEXT("tinta_titulo"), 0x2a1b0e},
+		{TEXT("tinta2"), 0x4b3823},
+		{TEXT("almagre"), 0x7a2c0e},
+		{TEXT("cinta"), 0x3a2513},
+		{TEXT("crema"), 0xfbf4e6},
+		{TEXT("sem_verde"), 0x9fd27f},
+		{TEXT("sem_ambar"), 0xffc274},
+		{TEXT("sem_rojo"), 0xff8f75},
+		{TEXT("sem_nocuenta"), 0xb8ad9b},
+	};
+
+	// The button families of the manifest: text (or icon) colour on and off ("apagado"), "relleno" and the
+	// pressed shift of the text ("desplazar_texto" of "pulsado"). Checked by tools/validar_unreal.py.
+	struct FButtonFamily
+	{
+		const TCHAR* Name;
+		uint32 TextOn;
+		uint32 TextOff;
+		int32 Padding;
+		int32 PressedX;
+		int32 PressedY;
+	};
+	constexpr FButtonFamily ButtonFamilies[] = {
+		{TEXT("boton_principal"), 0x24170c, 0x5a5043, 18, 0, 1},
+		{TEXT("boton_secundario"), 0xf1e7d3, 0x8f826e, 18, 0, 1},
+		{TEXT("boton_cinta"), 0x2a1b0e, 0x8a7b66, 14, 1, 1},
+		{TEXT("boton_cinta_principal"), 0xf3e6cc, 0xcfc3ad, 14, 1, 1},
+		{TEXT("boton_abajo"), 0xf1e7d3, 0xa8987f, 12, 0, 0},
+		{TEXT("boton_velocidad"), 0xf1e7d3, 0x7d715f, 0, 0, 0},
+	};
+
+	// The fonts imported by tools/unreal/interfaz_importar.py (FONT_FILES) as font faces in /Game/Interfaz/Fuentes;
+	// checked by tools/validar_unreal.py. EFont order.
+	constexpr const TCHAR* FontFaces[] = {
+		TEXT("MarcellusSC_Regular"),
+		TEXT("AlegreyaSans_Regular"),
+		TEXT("AlegreyaSans_Medium"),
+		TEXT("AlegreyaSans_Italic"),
+		TEXT("Alegreya_Variable"),
+	};
+}
+
+namespace LethesUi
+{
+	namespace
+	{
+		// A character of the text's lines outside ASCII, by code (TEXT() stays ASCII: tools/validar_unreal.py).
+		FString Ch(uint32 Code)
+		{
+			return FString::Chr(static_cast<TCHAR>(Code));
+		}
+
+		bool bToldKit = false;
+
+		UTexture2D* LoadTexture(const TCHAR* Name)
+		{
+			// Loaded once and kept (132 small textures of the UI group, no mips): the brushes refer to them.
+			static TMap<FString, UTexture2D*> Loaded;
+			const FString Key(Name);
+			if (UTexture2D* const* Found = Loaded.Find(Key))
+			{
+				return *Found;
+			}
+			const FString Path = FString::Printf(TEXT("/Game/Interfaz/Texturas/T_%s.T_%s"), Name, Name);
+			UTexture2D* Texture = LoadObject<UTexture2D>(nullptr, *Path, nullptr, LOAD_NoWarn | LOAD_Quiet);
+			if (Texture != nullptr)
+			{
+				Texture->AddToRoot();
+			}
+			else if (!bToldKit)
+			{
+				bToldKit = true;
+				UE_LOG(LogTemp, Warning, TEXT("Lethes: no %s: la interfaz sale con paneles lisos (tools/unreal/interfaz.ps1, docs/tareas-pc.md 3.26)"), *Path);
+			}
+			Loaded.Add(Key, Texture);
+			return Texture;
+		}
+
+		struct FLabels
+		{
+			bool bLoaded = false;
+			TMap<FString, FString> Words;
+			TArray<FWheelSector> Wheel;
+			TArray<FBottomButton> Buttons;
+			TSet<FString> Told;
+		};
+
+		FLabels& Labels()
+		{
+			static FLabels Table;
+			if (Table.bLoaded)
+			{
+				return Table;
+			}
+			Table.bLoaded = true;
+			const FString Path = FPaths::Combine(FPaths::ProjectDir(), TEXT("Datos"), TEXT("interfaz.json"));
+			FString Json;
+			TSharedPtr<FJsonObject> Root;
+			if (!FFileHelper::LoadFileToString(Json, *Path) || !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Json), Root) ||
+				!Root.IsValid())
+			{
+				UE_LOG(LogTemp, Warning, TEXT("Lethes: no se lee %s: los botones saldran con su clave"), *Path);
+				return Table;
+			}
+			const TSharedPtr<FJsonObject>* Words = nullptr;
+			if (Root->TryGetObjectField(TEXT("rotulos"), Words) && Words != nullptr && Words->IsValid())
+			{
+				for (const auto& Entry : (*Words)->Values)
+				{
+					FString Value;
+					if (Entry.Value.IsValid() && Entry.Value->TryGetString(Value))
+					{
+						Table.Words.Add(Entry.Key, Value);
+					}
+				}
+			}
+			const TArray<TSharedPtr<FJsonValue>>* Sectors = nullptr;
+			if (Root->TryGetArrayField(TEXT("rueda"), Sectors) && Sectors != nullptr)
+			{
+				for (const TSharedPtr<FJsonValue>& Value : *Sectors)
+				{
+					const TSharedPtr<FJsonObject> Sector = Value.IsValid() ? Value->AsObject() : nullptr;
+					if (!Sector.IsValid())
+					{
+						continue;
+					}
+					FWheelSector& Out = Table.Wheel.AddDefaulted_GetRef();
+					FString Action;
+					Sector->TryGetStringField(TEXT("texto"), Out.Text);
+					Sector->TryGetStringField(TEXT("tecla"), Out.Key);
+					Sector->TryGetStringField(TEXT("icono"), Out.Icon);
+					Sector->TryGetStringField(TEXT("accion"), Action);
+					Out.Action = FName(*Action);
+				}
+			}
+			const TArray<TSharedPtr<FJsonValue>>* Buttons = nullptr;
+			if (Root->TryGetArrayField(TEXT("botones"), Buttons) && Buttons != nullptr)
+			{
+				for (const TSharedPtr<FJsonValue>& Value : *Buttons)
+				{
+					const TSharedPtr<FJsonObject> Button = Value.IsValid() ? Value->AsObject() : nullptr;
+					if (!Button.IsValid())
+					{
+						continue;
+					}
+					FBottomButton& Out = Table.Buttons.AddDefaulted_GetRef();
+					FString Id;
+					Button->TryGetStringField(TEXT("id"), Id);
+					Out.Id = FName(*Id);
+					Button->TryGetStringField(TEXT("rotulo"), Out.Text);
+					Button->TryGetStringField(TEXT("tecla"), Out.Key);
+					Button->TryGetStringField(TEXT("icono"), Out.Icon);
+					Button->TryGetBoolField(TEXT("demo"), Out.bOn);
+					Button->TryGetStringField(TEXT("porque"), Out.Why);
+				}
+			}
+			UE_LOG(LogTemp, Log, TEXT("Lethes: interfaz.json leido: %d rotulos, %d sectores de la rueda, %d botones"), Table.Words.Num(),
+				Table.Wheel.Num(), Table.Buttons.Num());
+			return Table;
+		}
+	}
+
+	const FPiece* FindPiece(const TCHAR* Name)
+	{
+		for (const FPiece& Piece : Pieces)
+		{
+			if (FCString::Strcmp(Piece.Name, Name) == 0)
+			{
+				return &Piece;
+			}
+		}
+		return nullptr;
+	}
+
+	FSlateBrush Brush(const TCHAR* Name, const FLinearColor& Tint)
+	{
+		const FPiece* Piece = FindPiece(Name);
+		return Piece != nullptr ? BrushSized(Name, static_cast<float>(Piece->Width), static_cast<float>(Piece->Height), Tint)
+		                        : BrushSized(Name, 16.0f, 16.0f, Tint);
+	}
+
+	FSlateBrush BrushSized(const TCHAR* Name, float Width, float Height, const FLinearColor& Tint)
+	{
+		FSlateBrush Out;
+		Out.ImageSize = FVector2D(Width, Height); // PC: comprobar firma (UE 5.2+: FDeprecateSlateVector2D from FVector2D)
+		const FPiece* Piece = FindPiece(Name);
+		UTexture2D* Texture = Piece != nullptr ? LoadTexture(Name) : nullptr;
+		if (Piece == nullptr)
+		{
+			UE_LOG(LogTemp, Warning, TEXT("Lethes: la pieza %s no esta en la tabla del kit (LethesUi.cpp)"), Name);
+		}
+		if (Texture == nullptr)
+		{
+			// A flat panel of the tint (Slate draws a brush with no resource as a plain quad): icons go faint.
+			const bool bPanel = Piece != nullptr && (Piece->Draw == EDraw::Box || Piece->Draw == EDraw::Border);
+			Out.TintColor = FSlateColor(bPanel ? Color(TEXT("tinta_oscura")) * FLinearColor(1.0f, 1.0f, 1.0f, 0.78f)
+			                                   : Tint * FLinearColor(1.0f, 1.0f, 1.0f, 0.25f));
+			Out.DrawAs = ESlateBrushDrawType::Image;
+			return Out;
+		}
+		Out.SetResourceObject(Texture);
+		Out.TintColor = FSlateColor(Tint);
+		const float W = static_cast<float>(FMath::Max(Piece->Width, 1));
+		const float H = static_cast<float>(FMath::Max(Piece->Height, 1));
+		const FMargin Margin(Piece->Left / W, Piece->Top / H, Piece->Right / W, Piece->Bottom / H);
+		switch (Piece->Draw)
+		{
+			case EDraw::Box:
+				Out.DrawAs = ESlateBrushDrawType::Box;
+				Out.Margin = Margin;
+				break;
+			case EDraw::Border:
+				Out.DrawAs = ESlateBrushDrawType::Border;
+				Out.Margin = Margin;
+				break;
+			case EDraw::TileBoth:
+				Out.DrawAs = ESlateBrushDrawType::Image;
+				Out.Tiling = ESlateBrushTileType::Both;
+				break;
+			case EDraw::TileX:
+				Out.DrawAs = ESlateBrushDrawType::Image;
+				Out.Tiling = ESlateBrushTileType::Horizontal;
+				break;
+			default:
+				Out.DrawAs = ESlateBrushDrawType::Image;
+				break;
+		}
+		return Out;
+	}
+
+	FLinearColor Color(const TCHAR* Name)
+	{
+		for (const FPaletteColor& Entry : Palette)
+		{
+			if (FCString::Strcmp(Entry.Name, Name) == 0)
+			{
+				// The manifest's colours are sRGB, as Xoan picked them on screen.
+				return FLinearColor(FColor(static_cast<uint8>((Entry.Rgb >> 16) & 0xFF), static_cast<uint8>((Entry.Rgb >> 8) & 0xFF),
+					static_cast<uint8>(Entry.Rgb & 0xFF), 255));
+			}
+		}
+		return FLinearColor(1.0f, 0.0f, 1.0f, 1.0f);
+	}
+
+	FSlateFontInfo Font(EFont Face, float DesignPx, int32 LetterSpacing)
+	{
+		// One runtime font per face of /Game/Interfaz/Fuentes (the importer makes font faces, not fonts):
+		// made once and kept.
+		static UObject* Fonts[UE_ARRAY_COUNT(FontFaces)] = {};
+		static bool bTried = false;
+		if (!bTried)
+		{
+			bTried = true;
+			int32 Found = 0;
+			for (int32 Index = 0; Index < static_cast<int32>(UE_ARRAY_COUNT(FontFaces)); ++Index)
+			{
+				const FString Path = FString::Printf(TEXT("/Game/Interfaz/Fuentes/%s.%s"), FontFaces[Index], FontFaces[Index]);
+				if (UFont* Ready = LoadObject<UFont>(nullptr, *Path, nullptr, LOAD_NoWarn | LOAD_Quiet))
+				{
+					Fonts[Index] = Ready; // the import made a font of its own
+					++Found;
+					continue;
+				}
+				UFontFace* FaceAsset = LoadObject<UFontFace>(nullptr, *Path, nullptr, LOAD_NoWarn | LOAD_Quiet);
+				if (FaceAsset == nullptr)
+				{
+					continue;
+				}
+				// PC: comprobar firma (UFont::CompositeFont and FontCacheType public; FFontData(const UObject*, int32)).
+				UFont* Runtime = NewObject<UFont>(GetTransientPackage(), NAME_None, RF_Transient);
+				Runtime->FontCacheType = EFontCacheType::Runtime;
+				FTypefaceEntry& Entry = Runtime->CompositeFont.DefaultTypeface.Fonts.AddDefaulted_GetRef();
+				Entry.Name = FName(TEXT("Regular"));
+				Entry.Font = FFontData(FaceAsset);
+				Runtime->AddToRoot();
+				Fonts[Index] = Runtime;
+				++Found;
+			}
+			UE_LOG(LogTemp, Log, TEXT("Lethes: fuentes de la interfaz: %d de %d (/Game/Interfaz/Fuentes)"), Found,
+				static_cast<int32>(UE_ARRAY_COUNT(FontFaces)));
+		}
+		const float Points = DesignPx * 0.75f;
+		if (Face == EFont::Mono)
+		{
+			FSlateFontInfo Mono = FCoreStyle::GetDefaultFontStyle(FName(TEXT("Mono")), Points);
+			Mono.LetterSpacing = LetterSpacing;
+			return Mono;
+		}
+		const int32 Index = static_cast<int32>(Face);
+		FSlateFontInfo Info;
+		if (Fonts[Index] != nullptr)
+		{
+			Info = FSlateFontInfo(Fonts[Index], Points);
+		}
+		else
+		{
+			const TCHAR* Typeface = Face == EFont::Italic ? TEXT("Italic") : (Face == EFont::Title || Face == EFont::BodyMedium) ? TEXT("Bold") : TEXT("Regular");
+			Info = FCoreStyle::GetDefaultFontStyle(FName(Typeface), Points);
+		}
+		Info.LetterSpacing = LetterSpacing;
+		return Info;
+	}
+
+	FString LabelString(const TCHAR* Key)
+	{
+		FLabels& Table = Labels();
+		if (const FString* Found = Table.Words.Find(FString(Key)))
+		{
+			return *Found;
+		}
+		if (!Table.Told.Contains(FString(Key)))
+		{
+			Table.Told.Add(FString(Key));
+			UE_LOG(LogTemp, Warning, TEXT("Lethes: falta el rotulo \"%s\" en game/Datos/interfaz.json"), Key);
+		}
+		return FString(Key);
+	}
+
+	FText Label(const TCHAR* Key)
+	{
+		return FText::FromString(LabelString(Key));
+	}
+
+	const TArray<FWheelSector>& Wheel()
+	{
+		return Labels().Wheel;
+	}
+
+	const TArray<FBottomButton>& BottomButtons()
+	{
+		return Labels().Buttons;
+	}
+
+	FString After(const FString& Line, const TCHAR* Prefix)
+	{
+		const FString Trimmed = Line.TrimStart();
+		return Trimmed.StartsWith(Prefix, ESearchCase::CaseSensitive) ? Trimmed.Mid(FCString::Strlen(Prefix)).TrimStartAndEnd() : FString();
+	}
+
+	TArray<FString> Parts(const FString& Line)
+	{
+		TArray<FString> Out;
+		const FString Separator = FString(TEXT(" ")) + Ch(0x00B7) + TEXT(" ");
+		Line.TrimStartAndEnd().ParseIntoArray(Out, *Separator, true);
+		return Out;
+	}
+
+	FString Unframe(const FString& Line)
+	{
+		FString Out = Line.TrimStartAndEnd();
+		// "== 4 de abril de 300 a. C. . primavera . ... ==" (the report) and "--- Manana . ... ---" (Una vida, em dashes).
+		const FString Dash = Ch(0x2014);
+		for (const FString& Frame : {FString(TEXT("==")), Dash})
+		{
+			if (Out.StartsWith(Frame) && Out.EndsWith(Frame) && Out.Len() > 2 * Frame.Len())
+			{
+				Out = Out.Mid(Frame.Len(), Out.Len() - 2 * Frame.Len()).TrimStartAndEnd();
+			}
+		}
+		return Out;
+	}
+
+	TArray<FString> Runs(const FString& Line, int32 MinSpaces)
+	{
+		TArray<FString> Out;
+		FString Piece;
+		int32 Spaces = 0;
+		for (int32 Index = 0; Index < Line.Len(); ++Index)
+		{
+			const TCHAR C = Line[Index];
+			if (C == TEXT(' '))
+			{
+				++Spaces;
+				continue;
+			}
+			if (Spaces >= MinSpaces && !Piece.IsEmpty())
+			{
+				Out.Add(Piece);
+				Piece.Reset();
+			}
+			else if (Spaces > 0 && !Piece.IsEmpty())
+			{
+				Piece += FString::ChrN(Spaces, TEXT(' '));
+			}
+			Spaces = 0;
+			Piece.AppendChar(C);
+		}
+		if (!Piece.IsEmpty())
+		{
+			Out.Add(Piece);
+		}
+		return Out;
+	}
+
+	bool IsTabular(const FString& Line)
+	{
+		return Runs(Line.TrimStart(), 3).Num() >= 3;
+	}
+
+	int32 LightOf(const FString& Cell, FString& OutRest)
+	{
+		const FString Trimmed = Cell.TrimStartAndEnd();
+		// colour_word of larder_text.cpp: "ROJO", "ambar" (or "ambar?", not sure yet), "verde".
+		const FString Amber = FString(TEXT("")) + Ch(0x00E1) + TEXT("mbar");
+		const struct
+		{
+			FString Word;
+			int32 Light;
+		} Words[] = {{FString(TEXT("ROJO")), 0}, {Amber + TEXT("?"), 1}, {Amber, 1}, {FString(TEXT("verde")), 2}};
+		for (const auto& Entry : Words)
+		{
+			if (Trimmed.EndsWith(Entry.Word, ESearchCase::CaseSensitive) &&
+				(Trimmed.Len() == Entry.Word.Len() || Trimmed[Trimmed.Len() - Entry.Word.Len() - 1] == TEXT(' ')))
+			{
+				OutRest = Trimmed.Left(Trimmed.Len() - Entry.Word.Len()).TrimEnd();
+				return Entry.Light;
+			}
+		}
+		OutRest = Trimmed;
+		return -1;
+	}
+
+	const TCHAR* LightPiece(int32 Light, bool bLarge)
+	{
+		static const TCHAR* const Small[4] = {TEXT("semaforo_rojo_16"), TEXT("semaforo_ambar_16"), TEXT("semaforo_verde_16"), TEXT("semaforo_nocuenta_16")};
+		static const TCHAR* const Large[4] = {TEXT("semaforo_rojo_28"), TEXT("semaforo_ambar_28"), TEXT("semaforo_verde_28"), TEXT("semaforo_nocuenta_28")};
+		const int32 Index = FMath::Clamp(Light, 0, 3);
+		return bLarge ? Large[Index] : Small[Index];
+	}
+
+	UTextBlock* Text(UWidgetTree& Tree, const FString& Value, EFont Face, float DesignPx, const TCHAR* ColorName, bool bWrap,
+		int32 LetterSpacing)
+	{
+		UTextBlock* Block = Tree.ConstructWidget<UTextBlock>(UTextBlock::StaticClass());
+		Block->SetText(FText::FromString(Value));
+		Block->SetFont(Font(Face, DesignPx, LetterSpacing));
+		Block->SetColorAndOpacity(FSlateColor(Color(ColorName)));
+		Block->SetAutoWrapText(bWrap);
+		Block->SetVisibility(ESlateVisibility::HitTestInvisible);
+		return Block;
+	}
+}
+
+namespace LethesUi
+{
+	UImage* Icon(UWidgetTree& Tree, const TCHAR* Piece, float Size, const TCHAR* Tint)
+	{
+		UImage* Image = Tree.ConstructWidget<UImage>(UImage::StaticClass());
+		Image->SetBrush(BrushSized(Piece, Size, Size, Color(Tint)));
+		Image->SetVisibility(ESlateVisibility::HitTestInvisible);
+		return Image;
+	}
+
+	UCanvasPanelSlot* Place(UCanvasPanel& Canvas, UWidget* Widget, const FVector2D& Anchor, const FVector2D& Alignment,
+		const FVector2D& Position)
+	{
+		UCanvasPanelSlot* Slot = Canvas.AddChildToCanvas(Widget);
+		Slot->SetAnchors(FAnchors(static_cast<float>(Anchor.X), static_cast<float>(Anchor.Y)));
+		Slot->SetAlignment(Alignment);
+		Slot->SetPosition(Position);
+		Slot->SetAutoSize(true);
+		return Slot;
+	}
+
+	UHorizontalBoxSlot* AddH(UHorizontalBox& Box, UWidget* Widget, float Right, bool bFill)
+	{
+		UHorizontalBoxSlot* Slot = Box.AddChildToHorizontalBox(Widget);
+		Slot->SetVerticalAlignment(VAlign_Center);
+		Slot->SetPadding(FMargin(0.0f, 0.0f, Right, 0.0f));
+		if (bFill)
+		{
+			Slot->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
+		}
+		return Slot;
+	}
+
+	UVerticalBoxSlot* AddV(UVerticalBox& Box, UWidget* Widget, float Bottom)
+	{
+		UVerticalBoxSlot* Slot = Box.AddChildToVerticalBox(Widget);
+		Slot->SetPadding(FMargin(0.0f, 0.0f, 0.0f, Bottom));
+		Slot->SetHorizontalAlignment(HAlign_Fill);
+		return Slot;
+	}
+
+	UWidget* Band(UWidgetTree& Tree)
+	{
+		UImage* Image = Tree.ConstructWidget<UImage>(UImage::StaticClass());
+		Image->SetBrush(Brush(TEXT("sogueado_crema"), Color(TEXT("texto_apagado"))));
+		Image->SetVisibility(ESlateVisibility::HitTestInvisible);
+		return Image;
+	}
+}
+
+ULethesButton* ULethesButton::Make(UWidgetTree& Tree, const TCHAR* Family, TFunction<void()> InAction)
+{
+	ULethesButton* Button = Tree.ConstructWidget<ULethesButton>(ULethesButton::StaticClass());
+	Button->Action = MoveTemp(InAction);
+	Button->OnClicked.AddDynamic(Button, &ULethesButton::HandleClicked);
+	int32 Padding = 12;
+	int32 ShiftX = 0;
+	int32 ShiftY = 0;
+	for (const LethesUi::FButtonFamily& Entry : LethesUi::ButtonFamilies)
+	{
+		if (FCString::Strcmp(Entry.Name, Family) == 0)
+		{
+			const auto ToColor = [](uint32 Rgb)
+			{
+				return FLinearColor(FColor(static_cast<uint8>((Rgb >> 16) & 0xFF), static_cast<uint8>((Rgb >> 8) & 0xFF), static_cast<uint8>(Rgb & 0xFF), 255));
+			};
+			Button->TextOn = ToColor(Entry.TextOn);
+			Button->TextOff = ToColor(Entry.TextOff);
+			Padding = Entry.Padding;
+			ShiftX = Entry.PressedX;
+			ShiftY = Entry.PressedY;
+		}
+	}
+	const FString Base(Family);
+	const auto State = [&Base](const TCHAR* Name) { return LethesUi::Brush(*(Base + TEXT("_") + Name)); };
+	const FMargin Normal(static_cast<float>(Padding), 6.0f, static_cast<float>(Padding), 6.0f);
+	const FMargin Pressed(static_cast<float>(Padding + ShiftX), 6.0f + ShiftY, static_cast<float>(Padding - ShiftX), 6.0f - ShiftY);
+	Button->Normal.SetNormal(State(TEXT("normal")));
+	Button->Normal.SetHovered(State(TEXT("encima")));
+	Button->Normal.SetPressed(State(TEXT("pulsado")));
+	Button->Normal.SetDisabled(State(TEXT("apagado")));
+	Button->Normal.SetNormalPadding(Normal);
+	Button->Normal.SetPressedPadding(Pressed);
+	Button->Active = Button->Normal;
+	// The active look: "activo" for the speeds, "pulsado" for an open panel or a chosen option.
+	const FString ActiveName = Base == TEXT("boton_velocidad") ? TEXT("activo") : TEXT("pulsado");
+	Button->Active.SetNormal(State(*ActiveName));
+	Button->Active.SetHovered(State(*ActiveName));
+	Button->SetStyle(Button->Normal);
+	Button->SetCursor(EMouseCursor::Hand);
+	return Button;
+}
+
+ULethesButton* ULethesButton::MakeWith(UWidgetTree& Tree, const FSlateBrush& InNormal, const FSlateBrush& InHovered,
+	const FLinearColor& InText, TFunction<void()> InAction)
+{
+	ULethesButton* Button = Tree.ConstructWidget<ULethesButton>(ULethesButton::StaticClass());
+	Button->Action = MoveTemp(InAction);
+	Button->OnClicked.AddDynamic(Button, &ULethesButton::HandleClicked);
+	Button->TextOn = InText;
+	Button->TextOff = InText * FLinearColor(1.0f, 1.0f, 1.0f, 0.6f);
+	Button->Normal.SetNormal(InNormal);
+	Button->Normal.SetHovered(InHovered);
+	Button->Normal.SetPressed(InHovered);
+	Button->Normal.SetDisabled(InNormal);
+	Button->Normal.SetNormalPadding(FMargin(0.0f));
+	Button->Normal.SetPressedPadding(FMargin(0.0f, 1.0f, 0.0f, -1.0f));
+	Button->Active = Button->Normal;
+	Button->Active.SetNormal(InHovered);
+	Button->SetStyle(Button->Normal);
+	Button->SetCursor(EMouseCursor::Hand);
+	return Button;
+}
+
+void ULethesButton::SetLabel(UWidgetTree& Tree, const FString& Label, const TCHAR* Icon, float TextPx, LethesUi::EFont Face)
+{
+	UHorizontalBox* Row = Tree.ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass());
+	Row->SetVisibility(ESlateVisibility::HitTestInvisible);
+	if (Icon != nullptr)
+	{
+		IconImage = Tree.ConstructWidget<UImage>(UImage::StaticClass());
+		const float Size = Label.IsEmpty() ? 20.0f : 26.0f;
+		IconImage->SetBrush(LethesUi::BrushSized(Icon, Size, Size, TextOn));
+		UHorizontalBoxSlot* IconSlot = Row->AddChildToHorizontalBox(IconImage);
+		IconSlot->SetVerticalAlignment(VAlign_Center);
+		IconSlot->SetPadding(FMargin(0.0f, 0.0f, Label.IsEmpty() ? 0.0f : 10.0f, 0.0f));
+	}
+	if (!Label.IsEmpty())
+	{
+		LabelText = LethesUi::Text(Tree, Label, Face, TextPx, TEXT("texto"), false);
+		LabelText->SetColorAndOpacity(FSlateColor(GetIsEnabled() ? TextOn : TextOff));
+		UHorizontalBoxSlot* TextSlot = Row->AddChildToHorizontalBox(LabelText);
+		TextSlot->SetVerticalAlignment(VAlign_Center);
+	}
+	SetContent(Row);
+}
+
+void ULethesButton::SetActive(bool bActive)
+{
+	if (bActive != bIsActive)
+	{
+		bIsActive = bActive;
+		SetStyle(bActive ? Active : Normal);
+	}
+}
+
+void ULethesButton::SetOn(bool bOn, const FString& Why)
+{
+	SetIsEnabled(bOn);
+	if (LabelText != nullptr)
+	{
+		LabelText->SetColorAndOpacity(FSlateColor(bOn ? TextOn : TextOff));
+	}
+	if (IconImage != nullptr)
+	{
+		IconImage->SetColorAndOpacity(bOn ? TextOn : TextOff);
+	}
+	SetToolTipText(FText::FromString(bOn ? FString() : Why));
+}
+
+void ULethesButton::HandleClicked()
+{
+	if (Action)
+	{
+		Action();
+	}
+}
