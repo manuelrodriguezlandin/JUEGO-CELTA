@@ -2052,8 +2052,8 @@ void TextGame::show_decision(const AssemblyDecision& d, std::ostream& out) const
                                                                          : "Sale porque nadie se opone.")
                                                : "Sale porque pesan más las casas a favor que las que están en contra.";
                 break;
-            case assembly_outcome::kReduced: why = "Se rebaja porque las que dudan no la quieren entera."; break;
-            case assembly_outcome::kPostponed: why = "Se aplaza porque pesan más las que están en contra."; break;
+            case assembly_outcome::kReduced: why = "Se rebaja porque las casas que dudan no la quieren entera."; break;
+            case assembly_outcome::kPostponed: why = "Se aplaza porque pesan más las casas que están en contra."; break;
             case assembly_outcome::kDeclined: why = "No sale porque casi todas están en contra."; break;
             default: break;
         }

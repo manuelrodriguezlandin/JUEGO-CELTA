@@ -56,7 +56,7 @@ std::string goal_name(std::uint8_t goal) {
         case goal_code::kHarvest: return "llegar a la siega";
         case goal_code::kWood: return "leña para el invierno";
         case goal_code::kPeace: return "paz entre las casas";
-        case goal_code::kBadYear: return "reserva para un año malo";
+        case goal_code::kBadYear: return "apartar para un año malo";
         case goal_code::kHerd: return "más ganado";
         case goal_code::kKnow: return "que alguien joven aprenda a curar o a construir";
         default: return "ninguna";
@@ -126,7 +126,7 @@ std::string TextGame::concord_cause_words(std::uint8_t kind, PersonId a, PersonI
         case concord_code::kDispute: return "los de " + house(a) + " y los de " + house(b) + " andan a malas";
         case concord_code::kLeaving: return "los de " + house(a) + " hablan de irse";
         case concord_code::kDebt:
-            return b == kNobody ? "la casa de " + house(a) + " no devuelve lo del castro"
+            return b == kNobody ? "la casa de " + house(a) + " no devuelve lo que le dieron de lo apartado"
                                 : "la casa de " + house(a) + " no devuelve lo que le prestaron los de " + house(b);
         case concord_code::kUnevenHunger:
             return "a los de " + house(a) + " no les llega hasta la siega y los de " + house(b) + " van sobrados";
