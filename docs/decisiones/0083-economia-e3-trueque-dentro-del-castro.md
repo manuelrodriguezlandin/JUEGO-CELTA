@@ -119,3 +119,4 @@ La prueba nueva de partidas corruptas con trueque encontró un fallo de antes: u
 | E-M6 | agosto–octubre: unos 29 kg por oveja en años normales (928 partidas-año) y 12 kg tras un año malo (200): **2,37** (1,3–3); primavera frente a agosto 0,68 (se informa) | cumple |
 | E-M24, E-M7, E-M7b, E-M26, E-M29 | 3,43 % / 5,33 %; 3,02 tratos al año; 20,1 frente a 18,3 %; 90 %; 0 de 20 | cumplen |
 | E-M25 | 0 pérdidas, 0 ruinas; 1 casa de 18 696 años-casa sin cabezas, con hambre (permitido) | cumple |
+| E-M9 | el trueque en la comida: 32,1 ns en la tanda entera (máquina cargada) y 26,1–40,0 ns en cinco tandas cortas (30 × 10 y 20 × 4); antes de P1358, 19,9–23 | **en el borde** (≤ 30): ruido de dos partidas distintas con y sin; volver a medir con la máquina libre antes de tocar nada |
