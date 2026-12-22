@@ -6,8 +6,10 @@
 // kNoSystemYet).
 
 #include <algorithm>
+#include <array>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <span>
 #include <vector>
 
@@ -41,6 +43,61 @@ std::int64_t FoodSystem::just_kcal(const World& world, SettlementId sid, const H
     const std::int64_t need = house.need_day;
     const SownFloor floor = sown_floor(world, sid, house.members, house.area_m2, &house.heads, nullptr);
     return std::max(need * to_harvest - floor.kcal - floor.milk - floor.meat, need * min_days);
+}
+
+std::int64_t FoodSystem::margin_line(std::int64_t just, std::int64_t need_day, std::int64_t reserve_weeks) const {
+    const Fixed food_margin = larder_ != nullptr ? larder_->params.food_margin : Fixed::lit(0.25);
+    return just + std::max(food_classes::mul_div(just, food_margin.raw(), std::int64_t{1} << Fixed::kFracBits),
+                           reserve_weeks * 7 * need_day);
+}
+
+CastroCover FoodSystem::cover_today(const World& world, SettlementId settlement) const {
+    CastroCover out;
+    const std::vector<HouseFood> hs = houses_processed(world, settlement);
+    if (hs.empty()) return out;
+    const std::int64_t today = world.days_elapsed();
+    const std::optional<std::array<std::int64_t, 3>> n106 = norm_in_force(order_kind::kHarvestStore, settlement, today);
+    const std::int64_t reserve_weeks = n106 ? (*n106)[0] : 0;
+    const std::int64_t loan = static_cast<std::int64_t>(data_.params.loan_weeks) * 7;
+    const std::size_t n = hs.size();
+    out.house.resize(n);
+    out.members.resize(n);
+    out.need_day.resize(n);
+    out.free.resize(n);
+    out.reserve.resize(n);
+    out.just.resize(n);
+    out.margin.resize(n);
+    out.spare.resize(n);
+    out.gap.resize(n);
+    for (std::size_t g = 0; g < n; ++g) {
+        const HouseFood& h = hs[g];
+        out.house[g] = h.house;
+        out.members[g] = h.members;
+        out.need_day[g] = h.need_day;
+        out.free[g] = h.food + h.acorns;
+        out.reserve[g] = std::max<std::int64_t>(0, h.reserve);
+        out.just[g] = just_kcal(world, settlement, h, today);
+        out.margin[g] = margin_line(out.just[g], h.need_day, reserve_weeks);
+        std::int64_t store = 0;
+        for (std::size_t k = 0; k < kClasses; ++k) {
+            if (((static_cast<unsigned>(kStoreMask) >> k) & 1U) != 0) store += std::max<std::int64_t>(0, h.classes[k]);
+        }
+        out.spare[g] = std::max<std::int64_t>(0, std::min(h.food - out.margin[g], store));
+        out.gap[g] = out.free[g] < out.just[g] ? std::min(out.just[g] - out.free[g], loan * h.need_day) : 0;
+    }
+    out.hungry.assign(n, 0);
+    out.could.assign(n, 0);
+    for (std::size_t g = 0; g < n; ++g) {
+        for (const PersonId id : out.members[g]) {
+            if (hunger_of(id) >= data_.params.hunger_low_days) out.hungry[g] = 1;
+        }
+        for (std::size_t d = 0; d < n; ++d) {
+            if (d == g) continue;
+            if (out.hungry[g] != 0) out.could[g] += out.reserve[d];
+            if (out.spare[d] > 0 && house_bond(world, out.members[g], out.members[d]) != 0) out.could[g] += out.spare[d];
+        }
+    }
+    return out;
 }
 
 std::pair<std::int64_t, std::uint8_t> FoodSystem::give_store(std::span<const PersonId> from, PersonId to, std::int64_t amount,

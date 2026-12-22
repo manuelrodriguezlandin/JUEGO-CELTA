@@ -1,0 +1,59 @@
+# Las deudas de El común (E2d de la economía, ADR 0079 E2e-2): el año de un_ano.txt con
+# las órdenes de la ayuda entre casas. En primavera pides a la casa de Burnus que preste a
+# la de su yerno Camalus (900) y que le perdone lo prestado (902: dice que no y, pedido
+# otra vez, que sí); entre casas sin parentesco no se presta (se ve en gris, sin orden).
+# En verano se aprueba la reserva (norma 106) y en otoño abres lo apartado para la casa
+# de Veroblius (901), que lo devuelve a las reservas. «deudas» y la ficha de la casa
+# enseñan lo que se debe. La prueba texto_deudas lo repite desde sus órdenes;
+# texto_deudas_guardar lo corta en «# Mitad del año» con la deuda con lo apartado viva.
+#
+# Día 0: la llegada al cerro. Mañana (día 1) es la asamblea de primavera.
+agenda Reburrus
+orden marca
+sondear techo c
+sondear techo c insistir
+proponer techo c insistir
+sondear racion b
+proponer racion b
+proponer yunta a
+# La asamblea de primavera se celebra al empezar el día 1.
+dia
+semana 2
+# Reburrus y Vecius no son parientes: el texto lo dice y no da la orden.
+prestar Reburrus Vecius
+prestar Burnus Camalus 4
+dia
+deudas
+despensa Camalus
+perdonar Burnus Camalus
+dia
+# Si dice que no, se le puede volver a pedir.
+perdonar Burnus Camalus
+dia
+deudas
+seguir
+# Víspera del verano.
+sondear esfuerzo_siega a
+proponer esfuerzo_siega a
+sondear guardar c
+proponer guardar c insistir
+seguir
+# Víspera del otoño: lo apartado tras la siega ya está en cada casa.
+proponer siembra_invierno c
+abrir-reserva Veroblius 2
+dia
+deudas
+despensa Veroblius
+# Mitad del año: la prueba texto_deudas_guardar corta aquí, guarda, sale, carga y sigue.
+proponer bellota b
+seguir
+# Víspera del invierno.
+proponer obra b1
+proponer banquete a
+deudas
+seguir
+# Víspera de la primavera siguiente: un día más y se cumple el año.
+dia
+mis-ordenes
+huella
+fin

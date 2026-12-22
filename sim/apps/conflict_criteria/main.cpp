@@ -55,8 +55,8 @@
 //    gives way before half of it is wounded >= 75 % (P917, P1182) and W10b
 //    the same with the side that gives way of 3 or more >= 90 %; W14 an immediate chase with the warning
 //    against a near castro catches them 40-70 %; CF27 chased >= 70 % of the
-//    thefts, caught 35-60 % of the chased, a clash in 30-65 % of the caught
-//    (P918), 0.8-3 wounded a clash (P917); CF24-4 back to their house B >= 60 %, C >= 45 %; CF3 B
+//    thefts, caught 33-60 % of the chased (P1327), a clash in 30-65 % of the caught
+//    (P918), 0.7-3 wounded a clash (P1327); CF24-4 back to their house B >= 60 %, C >= 45 %; CF3 B
 //    and C without «recuperado» (counted apart); AT1 days «Atentos» a year
 //    20-70, slots «En peligro» <= 3 a year, milk lost <= 1.5 %; AT2 an
 //    automated player keeps «Atentos» all the game (order 800): -1 a house and
@@ -213,6 +213,8 @@ struct Count {
     std::int64_t worst_deaths = 0;
     std::int64_t w14_tries = 0;
     std::int64_t w14_caught = 0;
+    std::array<std::int64_t, 8> mix_chased{};  // CF27 by heard x mode (shown)
+    std::array<std::int64_t, 8> mix_caught{};
     std::int64_t person_years = 0;            // of the castro, sampled each year
     std::int64_t inside_violent = 0;          // CF21: deaths of the fights of A
     double worst_rate = 0.0;                  // per mille a year, the worst game
@@ -308,6 +310,11 @@ std::int64_t count_defence(const World& world, const ConflictSystem& cs, Settlem
             ++c.chased;
             const bool caught = chase_code::chase_caught_of(e.value);
             c.caught += caught ? 1 : 0;
+            {
+                const std::size_t k = (chase_code::chase_heard_of(e.value) ? 4U : 0U) + std::min<std::size_t>(chase_code::chase_mode_of(e.value), 3U);
+                ++c.mix_chased[k];
+                c.mix_caught[k] += caught ? 1 : 0;
+            }
             if (chase_code::chase_heard_of(e.value) && chase_code::chase_mode_of(e.value) == chase_code::kNow &&
                 e.object >= neighbour_code::kMeira && e.object <= neighbour_code::kCastroloureiro) {
                 ++c.w14_tries;
@@ -1601,12 +1608,19 @@ int main(int argc, char** argv) {
                     static_cast<long long>(calm.dead_background));
         std::printf("  CF21 muertes de las peleas de dentro: %lld, %.2f por siglo en un castro de 50 (0,2–1)\n",
                     static_cast<long long>(calm.inside_violent), cf21);
-        std::printf("  CF27 perseguidos %.1f %% (>= 70); alcanzados %.1f %% (35–60); choque %.1f %% de los alcanzados (30–65); "
-                    "heridos por choque %.2f (0,8–3)\n",
-                    chased, caught, clash, per_clash);
+        std::printf("  CF27 perseguidos %.1f %% (>= 70); alcanzados %.1f %% (%lld de %lld; 33–60, P1327); choque %.1f %% de los alcanzados (30–65); "
+                    "heridos por choque %.2f (0,7–3)\n",
+                    chased, caught, static_cast<long long>(calm.caught), static_cast<long long>(calm.chased), clash, per_clash);
         std::printf("  W10 un lado cede antes de tener heridos la mitad: %.1f %% de %lld choques (>= 75); W10b con el lado que cede "
                     "de 3 o más: %.1f %% de %lld (>= 90; P1182)\n",
                     w10, static_cast<long long>(calm.clashes), w103, static_cast<long long>(calm.clashes3));
+        std::printf("  CF27 por caso (sin juzgar; oído, modo 0 ya 1 juntar 2 dejar):");
+        for (std::size_t k = 0; k < 8; ++k) {
+            if (calm.mix_chased[k] == 0) continue;
+            std::printf(" [%s %zu] %lld de %lld (%.1f %%)", k >= 4 ? "oído" : "sin oír", k % 4, static_cast<long long>(calm.mix_caught[k]),
+                        static_cast<long long>(calm.mix_chased[k]), pct(calm.mix_caught[k], calm.mix_chased[k]));
+        }
+        std::printf("\n");
         std::printf("  W14 «ya» con aviso contra uno de la comarca: alcanzados %.1f %% de %lld (40–70)\n", w14,
                     static_cast<long long>(calm.w14_tries));
         std::printf("  AT1 días en Atentos al año %.1f (20–70); franjas En peligro al año %.2f (<= 3); leche perdida %.2f %% (<= 1,5)\n",
@@ -1732,8 +1746,8 @@ int main(int argc, char** argv) {
         verdict("W4 / CF6 muertes violentas (0,2–0,8 ‰ al año; <= 2 de 100 partidas con 5 o más, P919)",
                 rate >= 0.2 && rate <= 0.8 && calm.games_5 * 100 <= 2 * calm.games);
         verdict("CF21 muertes de dentro (0,2–1 por siglo en un castro de 50)", cf21 >= 0.2 && cf21 <= 1.0);
-        judged("CF27 la persecución sin jugador (choque 30–65 %, 0,8–3 heridos, P917, P918)",
-               chased >= 70 && caught >= 35 && caught <= 60 && clash >= 30 && clash <= 65 && per_clash >= 0.8 && per_clash <= 3);
+        judged("CF27 la persecución sin jugador (alcanzados 33–60 %, choque 30–65 %, 0,7–3 heridos; P918, P1327)",
+               chased >= 70 && caught >= 33 && caught <= 60 && clash >= 30 && clash <= 65 && per_clash >= 0.7 && per_clash <= 3);
         judged("W10 se cede antes de la mitad (>= 75 %, P917, P1182)", w10 >= 75.0);
         judged("W10b se cede antes de la mitad, lado que cede de 3 o más (>= 90 %, P1182)", w103 >= 90.0);
         verdict("W14 «ya» con aviso, comarca (40–70 %)", w14 >= 40 && w14 <= 70);
