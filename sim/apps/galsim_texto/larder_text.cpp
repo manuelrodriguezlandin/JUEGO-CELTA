@@ -95,6 +95,20 @@ std::string state_lower(std::uint8_t state) {
     return state < kStates ? kWord[state] : "";
 }
 
+// Iria (22-12): the castro's food after «Despensa: comida …», agreeing with
+// «comida» («comida escasa», «comida de sobra»), not the bare state word.
+std::string food_state_phrase(std::uint8_t state) {
+    static constexpr const char* kWord[kStates] = {"", "escasa", "justa por ahora", "suficiente", "para un año malo", "de sobra"};
+    return state < kStates ? kWord[state] : "";
+}
+
+// Iria (22-12): «sembrado/a/os/as» agrees with the crops (mijo and panizo are
+// masculine; a masculine one among several makes the plural masculine).
+bool crop_masculine(std::size_t crop) { return crop == food_code::kMillet || crop == food_code::kFoxtail; }
+const char* sown_word(bool masculine, bool plural) {
+    return masculine ? (plural ? "sembrados" : "sembrado") : (plural ? "sembradas" : "sembrada");
+}
+
 std::string kg_text(const Seen& s) {
     switch (s.how) {
         case kAlmostNothing: return "casi nada";
@@ -398,7 +412,7 @@ std::string TextGame::larder_bar() const {
     };
     // The castro's food: its state and its date (P1296).
     const CastroFood castro = castro_food(*c);
-    std::string food = "comida " + state_lower(c->state[kFood]);  // «Comida: suficiente» (§2.4) after «Despensa: » [→ IRIA]
+    std::string food = "comida " + food_state_phrase(c->state[kFood]);  // «Comida: suficiente» (§2.4) after «Despensa: » [→ IRIA]
     if (castro.runs_out >= 0 && !castro.reaches) {
         food += " · se acaba " + part_of_month(world_, castro.runs_out) + "; " + harvest_words(today) + ", " + part_of_month(world_, c->harvest_day);
     } else {
@@ -477,7 +491,7 @@ std::vector<TextGame::LarderNews> TextGame::larder_news(std::int64_t from, std::
             // Only her own house, in her voice (Iria, §15.13 1d).
             if (w.kind == kWarnCastro || mine == kNobody || w.house != mine) continue;
             if (w.kind == kWarnFood) out.push_back({w.day, "En casa no llegamos a " + harvest + " con lo que queda.", w.house});
-            if (w.kind == kWarnScarce) out.push_back({w.day, "En casa se acaba la comida en unas semanas.", w.house});  // §2.6
+            if (w.kind == kWarnScarce) out.push_back({w.day, "En casa la comida no dura ni una luna.", w.house});  // §2.6; her voice counts by moons (guia-de-habla §3.3, Iria 22-12)
             if (w.kind == kWarnSeed) {
                 out.push_back({w.day, "En casa no hay simiente bastante de " + crop_list(w.crops) + " para la siembra.", w.house});
             }
@@ -632,10 +646,12 @@ void TextGame::larder_table(std::ostream& out) const {
         // Seed: the crops in their window with their light; the sown ones, «sembrada».
         std::vector<std::string> seeds;
         std::vector<std::string> sown;
+        bool sown_masculine = false;
         for (std::size_t crop = 0; crop < food_code::kCrops; ++crop) {
             if (((static_cast<unsigned>(house.seed_planned) >> crop) & 1U) == 0) continue;
             if (((static_cast<unsigned>(house.seed_window) >> crop) & 1U) == 0) {
                 sown.emplace_back(kCrop[crop]);
+                sown_masculine = sown_masculine || crop_masculine(crop);
                 continue;
             }
             Seen seed = larder_rules::see_amount(d, kStep, seed_kg(house.seed_g[crop]), t, shift, d.params.almost_nothing_seed_kg);
@@ -653,7 +669,7 @@ void TextGame::larder_table(std::ostream& out) const {
             std::string names;
             for (std::size_t i = 0; i < sown.size(); ++i) names += (i == 0 ? "" : i + 1 == sown.size() ? " y " : ", ") + sown[i];
             const bool plural = sown.size() > 1 || sown.front() == kCrop[food_code::kBean];
-            seed_text += (seed_text.empty() ? "" : "; ") + names + (plural ? ": sembradas" : ": sembrada");
+            seed_text += (seed_text.empty() ? "" : "; ") + names + ": " + sown_word(sown_masculine, plural);
         }
         if (seed_text.empty()) seed_text = "—";
         // Herd: whole heads (a range with little trust) and the worst light.
@@ -954,7 +970,7 @@ void TextGame::larder_card(const LarderHouse& house, std::ostream& out) const {
         out << (first ? " Simiente   " : "            ") << kCrop[crop] << ": ";
         first = false;
         if (((static_cast<unsigned>(house.seed_window) >> crop) & 1U) == 0) {
-            out << (crop == food_code::kBean ? "sembradas\n" : "sembrada\n");
+            out << sown_word(crop_masculine(crop), crop == food_code::kBean) << "\n";
             continue;
         }
         // P1206 (B1-B3): kilos rounded to the nearest, «menos de 1 kg» for
