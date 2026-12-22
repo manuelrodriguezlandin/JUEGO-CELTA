@@ -105,8 +105,10 @@ struct Result {
     // Calidad 0082 e: goals (MT1, MT2), the passive trust cap (PA3) and the concord (CC2).
     std::int64_t goals_chosen = 0;
     std::int64_t goals_met = 0;
+    std::int64_t goals_judged = 0;  // met or expired (P1399: the last year's goal may still be open)
     std::array<std::int64_t, goal_code::kGoals> chosen_by{};
     std::array<std::int64_t, goal_code::kGoals> met_by{};
+    std::vector<std::int32_t> herd_pct;  // «más ganado» (P1399): the % reached when judged, met or expired
     std::uint8_t max_rank = 0;
     std::int64_t well_over_cap = 0;  // a house raised by «casa bien» above techo_pasivo_confianza
     std::array<std::int64_t, 3> concord_closes{};  // concord level at each close (buena, tensa, mala)
@@ -209,6 +211,25 @@ Result play(std::uint64_t seed, std::int32_t years, Player player, bool detail, 
                     OrderRequest o;
                     o.day = tomorrow;
                     o.kind = order_kind::kHarvestStore;
+                    o.target = castro;
+                    for (std::size_t i = 0; i < assembly_code::kMaxProposalParams && i < kOrderParams - 1; ++i) o.params[i] = opt.params[i];
+                    if (world.submit_order(o) != kNoOrder) ++r.proposals;
+                    break;
+                }
+            }
+        }
+        if (const CastroPrestige* g = prestige.castro(castro);
+            chooses && player != Player::kGoalFirst && g != nullptr && g->goal == goal_code::kHerd) {
+            // Working the goal «más ganado» (P1399): keep more animals with the 109 at the autumn assembly.
+            const std::int64_t tomorrow = world.days_elapsed() + 1;
+            const Season next = season_of(date_from_days(world.config().start_year, tomorrow).day_of_year);
+            const Proposal* keep = assembly.data().find(order_kind::kWinteringStock);
+            if (keep != nullptr && next == Season::Autumn && assembly.is_assembly_day(world, castro, tomorrow)) {
+                for (const ProposalOption& opt : keep->options) {
+                    if (opt.is_default || !opt.has_params || opt.params[0] >= 0) continue;
+                    OrderRequest o;
+                    o.day = tomorrow;
+                    o.kind = order_kind::kWinteringStock;
                     o.target = castro;
                     for (std::size_t i = 0; i < assembly_code::kMaxProposalParams && i < kOrderParams - 1; ++i) o.params[i] = opt.params[i];
                     if (world.submit_order(o) != kNoOrder) ++r.proposals;
@@ -344,6 +365,12 @@ Result play(std::uint64_t seed, std::int32_t years, Player player, bool detail, 
                 if (out == goal_code::kMet && goal < goal_code::kGoals) {
                     ++r.goals_met;
                     ++r.met_by[goal];
+                }
+                if ((out == goal_code::kMet || out == goal_code::kExpired) && goal < goal_code::kGoals) ++r.goals_judged;
+                if ((out == goal_code::kMet || out == goal_code::kExpired) && goal == goal_code::kHerd) {
+                    std::int64_t pct = goal_value::progress_of(e.value);
+                    if (pct >= 0x800000) pct -= 0x1000000;  // 24 bits with sign
+                    r.herd_pct.push_back(static_cast<std::int32_t>(pct));
                 }
             } else if (e.kind == event_kind::kTrustChange && event_kind::trust_cause_of(e.value) == event_kind::trust_cause::kHouseWell) {
                 raised.push_back(e.subject);
@@ -650,6 +677,11 @@ int main(int argc, char** argv) {
     std::int64_t mt2_met = 0;
     std::array<std::int64_t, goal_code::kGoals> mt2_by{};
     std::array<std::int64_t, goal_code::kGoals> mt2_met_by{};
+    std::array<std::int64_t, goal_code::kGoals> mt1_by{};
+    std::array<std::int64_t, goal_code::kGoals> mt1_met_by{};
+    std::vector<std::int32_t> followed_year;  // R9d: first year in «Te siguen» (-1: never in 5)
+    std::vector<std::int32_t> herd_first;
+    std::vector<std::int32_t> herd_player;
     std::vector<double> trust_passive(kGoalYears, 0.0);
     std::vector<double> trust_player(kGoalYears, 0.0);
     std::int32_t player_followed = 0;
@@ -666,19 +698,24 @@ int main(int argc, char** argv) {
             std::printf("\n");
         }
         pa3_over += passive.well_over_cap;
-        mt1_chosen += first.goals_chosen;
+        mt1_chosen += first.goals_judged;
         mt1_met += first.goals_met;
-        mt2_chosen += player.goals_chosen;
+        mt2_chosen += player.goals_judged;
         mt2_met += player.goals_met;
         for (std::size_t g = 0; g < goal_code::kGoals; ++g) {
             mt2_by[g] += player.chosen_by[g];
             mt2_met_by[g] += player.met_by[g];
+            mt1_by[g] += first.chosen_by[g];
+            mt1_met_by[g] += first.met_by[g];
         }
+        herd_first.insert(herd_first.end(), first.herd_pct.begin(), first.herd_pct.end());
+        herd_player.insert(herd_player.end(), player.herd_pct.begin(), player.herd_pct.end());
         for (std::size_t y = 0; y < kGoalYears; ++y) {
             trust_passive[y] += y < passive.trust_end.size() ? passive.trust_end[y] : 0;
             trust_player[y] += y < player.trust_end.size() ? player.trust_end[y] : 0;
         }
         if (player.first_followed >= 3 && player.first_followed <= 5) ++player_followed;
+        followed_year.push_back(player.first_followed);
         double sum = 0;
         double n = 0;
         for (std::size_t y = 1; y < player.spent_at_cap.size() && y <= 4; ++y) {
@@ -691,9 +728,21 @@ int main(int argc, char** argv) {
     std::printf("PA3 · Jugador pasivo, %d partidas de %d años: pasan de «Te escuchan» %d (pide 0); casas que «casa bien» sube por "
                 "encima del techo de confianza (%d): %lld (pide 0)\n",
                 kPa2Seeds, kGoalYears, pa3_rank, cap, static_cast<long long>(pa3_over));
-    std::printf("MT1 · Elige siempre la primera meta y no hace nada más (%d × %d años): cumple %lld de %lld (%.0f %%; pide ≤ 33 %%)\n",
+    std::printf("MT1 · Elige siempre la primera meta y no hace nada más (%d × %d años): cumple %lld de %lld juzgadas (%.0f %%; pide ≤ 33 %%)\n",
                 kPa2Seeds, kGoalYears, static_cast<long long>(mt1_met), static_cast<long long>(mt1_chosen), share(mt1_met, mt1_chosen));
-    std::printf("MT2 · El jugador de R9a elige la primera meta y la trabaja (%d × %d años): cumple %lld de %lld (%.0f %%; pide ≥ 60 %%)\n",
+    std::printf("  por meta (elegidas / cumplidas):");
+    for (std::uint8_t g = 0; g < goal_code::kGoals; ++g) {
+        std::printf(" %u %lld/%lld%s", g, static_cast<long long>(mt1_by[g]), static_cast<long long>(mt1_met_by[g]), g + 1 < goal_code::kGoals ? ";" : "\n");
+    }
+    for (int k = 0; k < 2; ++k) {
+        // P1399, without a verdict: the % above last autumn's heads a mouth when «más ganado» is judged.
+        std::vector<std::int32_t>& v = k == 0 ? herd_first : herd_player;
+        std::sort(v.begin(), v.end());
+        std::printf("  «Más ganado» al juzgarla, %% sobre el otoño anterior (%s, %zu):", k == 0 ? "sin hacer nada" : "con la 109 «guardar más»", v.size());
+        for (const std::int32_t x : v) std::printf(" %d", x);
+        std::printf("\n");
+    }
+    std::printf("MT2 · El jugador de R9a elige la primera meta y la trabaja (%d × %d años): cumple %lld de %lld juzgadas (%.0f %%; pide ≥ 60 %%)\n",
                 kPa2Seeds, kGoalYears, static_cast<long long>(mt2_met), static_cast<long long>(mt2_chosen), share(mt2_met, mt2_chosen));
     std::printf("  por meta (elegidas / cumplidas):");
     for (std::uint8_t g = 0; g < goal_code::kGoals; ++g) {
@@ -702,6 +751,9 @@ int main(int argc, char** argv) {
     std::printf("  R9a con metas (P1339: gasta 10 cada día que amanece en el techo): %.1f mandatos al año, años 2–5 (pide 5–8); "
                 "«Te siguen» del 3.º al 5.º año en %d de %d (R9d pide 16 de 20)\n",
                 mean(mt2_spent), player_followed, kPa2Seeds);
+    std::printf("  R9d, año en que llega a «Te siguen» (-1: no llega en %d):", kGoalYears);
+    for (const std::int32_t y : followed_year) std::printf(" %d", y);
+    std::printf("\n");
     std::printf("  Confianza media al acabar cada año, pasivo / juega:");
     for (std::size_t y = 0; y < kGoalYears; ++y) {
         std::printf(" %zu.º %.1f / %.1f%s", y + 1, trust_passive[y] / kPa2Seeds, trust_player[y] / kPa2Seeds, y + 1 < kGoalYears ? ";" : "\n");
@@ -856,7 +908,8 @@ int main(int argc, char** argv) {
     verdict("R9a (cuida: 5–8 mandatos al año)", care_y >= 5 && care_y <= 8);
     verdict("R9b (descuida: 0–2)", neglect_y <= 2);
     verdict("R9c («Te siguen» nunca en el 1.º año)", care_followed_y1 == 0);
-    verdict("R9d («Te siguen» del 3.º al 5.º año en la mayoría)", care_followed_ok * 2 > seeds);
+    // P1399: 16 of 20 (P656, calidad 0082 §16.2), not a bare majority.
+    verdict("R9d («Te siguen» del 3.º al 5.º año en 16 de 20)", care_followed_ok * 5 >= seeds * 4);
     verdict("R9e (cuida e impone: «Mandas» en la mayoría, año 7–11, 1–3 impuestas, 0 extinguidos)",
             reached * 2 > imposers && reach_mean >= 7 && reach_mean <= 11 && stint_mean >= 1 && stint_mean <= 3 &&
                 imposer_extinct == 0);
