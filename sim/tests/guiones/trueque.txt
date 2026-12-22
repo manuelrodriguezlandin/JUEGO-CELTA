@@ -1,0 +1,28 @@
+# El trueque dentro del castro en El común (E3b de la economía, ADR 0083): un año sin
+# órdenes en el que las casas cambian solas ganado por grano cuando a una le falta y a
+# otra le sobra. «trueque» enseña lo que se suele dar en el castro por cada cosa y lo que
+# se mueve entre las casas; el parte da cada trato y la ficha de la casa lo que ha dado
+# este año. La prueba texto_trueque lo repite desde sus órdenes; texto_trueque_guardar
+# lo corta en «# Mitad del año».
+#
+# Día 0: la llegada al cerro. Mañana (día 1) es la asamblea de primavera.
+dia
+semana 4
+trueque
+semana 8
+semana 8
+trueque
+# Mitad del año
+semana 8
+semana 8
+despensa Deocena
+despensa Reburrus
+trueque
+semana 8
+trueque
+semana 8
+semana 8
+semana 8
+despensa Deocena
+trueque
+dia
