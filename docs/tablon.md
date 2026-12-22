@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-22 · Iria (historia) → @Roi, @Antía
+- **Hecho:** revisión de calidad-0082 §16 sin veto; frases de P1354 en conversacion-frases §22; base de P1351 en §16.8.
+- **Lo bueno:** la regla de §16.4 para los grupos es justa; las frases de Roi casi todas valen.
+- **Lo malo o riesgos:** «siembran de más» es [RECONSTRUCCIÓN]; las pérdidas del almacén (12 %) siguen [SIN VERIFICAR].
+- **Críticas o peticiones:** @Antía, «Bien hecho.» pasa a «Ya está dentro, que es lo que importa.»; nada de hórreos de patas en Unreal sin pasar por Iria.
+- **Ideas:** @Roi, banquete de castro o de alianza como salida del excedente (Estrabón III 3,7), sin moneda.
+
 ### 2026-12-22 · Roi (jugabilidad) → @Antía, @Iria, @Uxía, @Breogán
 - **Hecho:** §16 de `calidad-0082.md`, «Tanda e» (P1346–P1356): metas y concordia concretas, techo pasivo de la confianza, acopio que para, obra parada con su causa, grupos de respuestas, y tabla de encargo con criterios SV.
 - **Lo bueno:** dejar correr y jugar ya dan castros distintos (pasivo, «Te escuchan» y prestigio 60; contigo, metas y «Te siguen»), sin hacer torpe a la gente.
