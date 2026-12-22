@@ -1346,6 +1346,9 @@ void TextGame::report(std::ostream& final_out) {
             case event_kind::kHerdSurplus:
                 if (static_cast<SettlementId>(e.object) == castro_) herd_days[e.day].second = e.value;
                 break;
+            case event_kind::kHerdSlaughter:  // P1302: every slaughter day, one line
+                if (static_cast<SettlementId>(e.object) == castro_) lines.push_back(when + herd_slaughter_line(e));
+                break;
             case event_kind::kAcornYear:
                 if (static_cast<SettlementId>(e.subject) == castro_) lines.push_back(when + acorn_year_line(e));
                 break;
@@ -1802,7 +1805,7 @@ void TextGame::show_norms(std::ostream& out) const {
         const std::size_t done = burn.find("; hecho el ");
         out << "  - " << p->name << ": "
             << (d->outcome == assembly_outcome::kReduced
-                    ? option.reduction_text + " (a medias; se proponía «" + option.text + "»)"
+                    ? option.reduction_text + " (rebajada; se proponía «" + option.text + "»)"
                     : option.text)
             << (done == std::string::npos ? (burn == " ·" ? std::string() : burn) : burn.substr(0, done)) << " ("
             << format_date_es(date_from_days(world_.config().start_year, d->day))
@@ -1822,6 +1825,9 @@ void TextGame::show_assembly_menu(std::ostream& out) const {
         << data.params.proposals_per_assembly << " propuestas, o ninguna. «·» = lo que harían sin ti.\n";
     if (const std::string bar = concord_bar(); !bar.empty()) out << "  " << bar << "\n";  // P1350
     show_goal_offer(out);  // P1349: the goals of the year, on the eve of the spring assembly
+    if (season == Season::Autumn) {
+        if (const std::string more = herd_more_question(); !more.empty()) out << "  " << more << "\n";  // P1302
+    }
     for (const Proposal& p : data.proposals) {
         if (!p.in_season(season)) continue;
         out << "  " << p.id << " · " << p.name << "\n";
@@ -2016,7 +2022,9 @@ void TextGame::show_decision(const AssemblyDecision& d, std::ostream& out) const
         << "\n  → ";
     switch (d.outcome) {
         case assembly_outcome::kPassed: out << "SALE ADELANTE."; break;
-        case assembly_outcome::kReduced: out << "SALE, PERO A MEDIAS: " << option.reduction_text << "."; break;
+        // P1308, P1356: never «a medias».
+        case assembly_outcome::kReduced:
+            out << "SALE, PERO REBAJADA: " << option.reduction_text << " (proponías «" << option.text << "»)."; break;
         case assembly_outcome::kPostponed:
             out << "SE APLAZA: la asamblea lo deja para más adelante. Puedes volver a llevarlo a la próxima, si es de su "
                    "estación.";
@@ -2028,6 +2036,29 @@ void TextGame::show_decision(const AssemblyDecision& d, std::ostream& out) const
         out << " (Esta versión todavía no la aplica: llegará con " << carried_out_by(d.kind) << ".)";
     }
     out << "\n";
+    // P1309: why, in words and without numbers (the weights of P503 only with --pruebas).
+    {
+        const Fixed band = assembly_->data().params.neutral_band;
+        Fixed against;
+        Fixed doubt;
+        for (const HouseVote& v : d.votes) {
+            if (v.posture < -band) against += v.weight;
+            if (v.posture >= -band && v.posture <= band) doubt += v.weight;
+        }
+        const char* why = nullptr;
+        switch (d.outcome) {
+            case assembly_outcome::kPassed:
+                why = against == Fixed::zero() ? (doubt > Fixed::zero() ? "Sale porque nadie se opone y las casas que dudan te siguen."
+                                                                         : "Sale porque nadie se opone.")
+                                               : "Sale porque pesan más las casas a favor que las que están en contra.";
+                break;
+            case assembly_outcome::kReduced: why = "Se rebaja porque las que dudan no la quieren entera."; break;
+            case assembly_outcome::kPostponed: why = "Se aplaza porque pesan más las que están en contra."; break;
+            case assembly_outcome::kDeclined: why = "No sale porque casi todas están en contra."; break;
+            default: break;
+        }
+        if (why != nullptr) out << "    " << why << "\n";
+    }
     show_votes(d, false, out);
     impose_hint(d, out);
 }
@@ -2194,7 +2225,7 @@ void TextGame::propose(std::span<const std::string_view> words, bool send, std::
     if (options_.details) {
         switch (probe.decision.outcome) {
             case assembly_outcome::kPassed: out << " (Exacto: sale adelante.)"; break;
-            case assembly_outcome::kReduced: out << " (Exacto: sale a medias.)"; break;
+            case assembly_outcome::kReduced: out << " (Exacto: sale rebajada.)"; break;
             case assembly_outcome::kPostponed: out << " (Exacto: se aplaza.)"; break;
             default: out << " (Exacto: no sale.)"; break;
         }

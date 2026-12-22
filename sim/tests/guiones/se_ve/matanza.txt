@@ -1,0 +1,12 @@
+# Calidad 0082 e (P1302): every slaughter day of the autumn has its line, also the usual one.
+# Seed 42, two years letting time run.
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+fin

@@ -741,6 +741,8 @@ private:
     // One line for the castro's events (75 and 76 with subject 0) of a
     // slaughter day (0 if absent); short if it repeats last year's.
     std::string herd_day_line(std::int64_t day, std::int64_t kept, std::int64_t surplus) const;
+    std::string herd_slaughter_line(const Event& event) const;  // P1302
+    std::string herd_more_question() const;                     // P1302, the autumn assembly
     std::string herd_assembly_text() const;
     // What `heir` is to `dead` in a line of the herd (P743): «su hermana de padre»...
     std::string herd_kin(PersonId dead, PersonId heir) const;

@@ -2469,6 +2469,7 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
     std::array<std::int64_t, kSpecies> castro_left{};  // heads after today's slaughter (P744)
     std::uint8_t castro_kept = 0;
     std::uint8_t castro_surplus = 0;
+    std::array<std::int64_t, kSpecies> castro_killed{};  // P1302: heads slaughtered today (Q32.32)
     std::vector<Fixed> eats;
     for (std::size_t g = 0; g < groups.size(); ++g) {
         const std::vector<PersonId>& members = groups[g];
@@ -2664,6 +2665,7 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
             const Fixed rate = with_norm109(base, norm109);
             const Fixed killed = heads(k) * rate;
             t.heads[k] -= killed.raw();
+            castro_killed[k] += killed.raw();
             const std::int64_t meat = (killed * s.meat_kg_per_head * s.kcal_per_kg_meat).floor_int();
             t.food += meat;
             t.classes[kClassMeat] += meat;
@@ -2952,6 +2954,16 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
             put([k](Share& s) -> std::int64_t& { return s.area_m2[k]; });
         }
         for (std::size_t k = 0; k < kSpecies; ++k) put([k](Share& s) -> std::int64_t& { return s.heads[k]; });
+    }
+    // P1302 (calidad 0082 e): the heads slaughtered today, told every slaughter day.
+    if (slaughter_day) {
+        std::array<std::int64_t, kSpecies> killed{};
+        std::int64_t any = 0;
+        for (std::size_t k = 0; k < kSpecies; ++k) {
+            killed[k] = whole_heads(castro_killed[k]);
+            any += killed[k];
+        }
+        if (any > 0) world.record_event(event_kind::kHerdSlaughter, kNobody, sid, herd_value::pack(killed, 0));
     }
     // P704: one line for the castro per species (the houses that went short
     // have their own, above).

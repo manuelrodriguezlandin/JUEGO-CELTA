@@ -291,7 +291,12 @@ inline constexpr std::uint32_t kHerdRebuild = 75;
 // every house slaughters more. subject = kNobody (0), object = settlement,
 // value = herd_value::castro_day (since P741; before, only the species).
 inline constexpr std::uint32_t kHerdSurplus = 76;
-inline constexpr std::uint32_t kLastHerdEvent = 79;  // 77-79 reserved
+// kHerdSlaughter (calidad 0082 e, P1302): the heads the castro slaughtered on
+// a slaughter day (the autumn selection, the pig slaughter), whatever the
+// plan. subject = 0, object = settlement, value = herd_value::pack(whole
+// heads killed by species, 0).
+inline constexpr std::uint32_t kHerdSlaughter = 77;
+inline constexpr std::uint32_t kLastHerdEvent = 79;  // 78-79 reserved
 
 // The mountain that comes back (ADR 0075; monte.md §10.7). 80-89 are this line.
 // kBurn (M1b): a burn of the castro, done or not. subject = the house that

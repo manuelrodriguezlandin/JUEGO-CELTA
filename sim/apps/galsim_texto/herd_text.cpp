@@ -15,6 +15,7 @@
 #include "galsim/calendar.hpp"
 #include "galsim/event_kinds.hpp"
 #include "galsim/food.hpp"
+#include "galsim/mountain.hpp"
 #include "galsim/orders.hpp"
 #include "text_game.hpp"
 
@@ -228,6 +229,26 @@ std::string TextGame::herd_day_line(std::int64_t day, std::int64_t kept, std::in
     return line + ".";
 }
 
+// P1302 (calidad 0082 e): «Matanza de otoño: 4 ovejas y 2 cabras.», every slaughter day; when
+// the castro keeps or kills more than usual, the line of herd_day_line says why, after it.
+std::string TextGame::herd_slaughter_line(const Event& e) const {
+    std::vector<std::string> parts;
+    for (std::size_t k = 0; k < kS; ++k) {
+        const std::int64_t n = herd_value::heads(e.value, k);
+        if (n > 0) parts.push_back(count(n, k));
+    }
+    bool usual = true;
+    for (const Event& o : world_.events().between(e.day, e.day)) {
+        if ((o.kind == event_kind::kHerdRebuild || o.kind == event_kind::kHerdSurplus) && o.subject == kNobody &&
+            static_cast<SettlementId>(o.object) == castro_) {
+            usual = false;
+        }
+    }
+    const HerdView v = food_ != nullptr ? food_->herd_view(world_, castro_) : HerdView{};
+    return "Matanza de otoño: " + join(parts) + "." +
+           (usual && v.on && v.norm109 == 0 ? " El rebaño pasa el invierno como el año pasado." : std::string());
+}
+
 // The castro's lines of «ganado» (its title, each species with its plan and the pasture) and one house's line:
 // the same for the panel and for the sheet of a house's herd (galsim_game_sheet, GALSIM_SHEET_HERD).
 void TextGame::herd_castro_lines(const HerdView& v, std::ostream& out) const {
@@ -333,6 +354,28 @@ void TextGame::herd_test_view(std::ostream& out) const {
         out << " · " << tenths(Fixed::ratio(h.units_x100, 100)) << " unidades" << (h.short_of_food ? " · pasa hambre" : "")
             << "\n";
     }
+}
+
+// P1302, second half (calidad 0082 e): with food and pasture to spare, the autumn assembly puts the
+// 109 in front as a question: «Hay pasto y comida: ¿pasa más ganado el invierno?». Every house above
+// its margin, no species at or near the limit of sobrar, and the pasture not short (mountain).
+std::string TextGame::herd_more_question() const {
+    const HerdView v = food_ != nullptr ? food_->herd_view(world_, castro_) : HerdView{};
+    if (!v.on || v.surplus != 0 || v.near_surplus != 0 || assembly_ == nullptr) return {};
+    const CastroCover cover = food_->cover_today(world_, castro_, false);
+    if (cover.size() == 0) return {};
+    for (std::size_t g = 0; g < cover.size(); ++g) {
+        if (cover.free[g] + cover.reserve[g] < cover.margin[g]) return {};
+    }
+    if (mountain_ != nullptr && mountain_->pasture_factor(castro_) < Fixed::one()) return {};
+    const Proposal* proposal = assembly_->data().find(order_kind::kWinteringStock);
+    if (proposal == nullptr) return {};
+    for (const ProposalOption& o : proposal->options) {
+        if (!o.has_params || o.params[0] >= 0) continue;
+        return "Hay pasto y comida: ¿pasa más ganado el invierno? («proponer " + proposal->id + " " + o.id + "»: " +
+               option_name(o.text) + ")";
+    }
+    return {};
 }
 
 std::string TextGame::herd_assembly_text() const {
