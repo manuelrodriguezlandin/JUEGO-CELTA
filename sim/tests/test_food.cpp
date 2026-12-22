@@ -707,3 +707,86 @@ TEST_CASE("E2d: Una vida refuses the errands of El común (900-902)") {
     CHECK(vetoed);
 }
 
+
+TEST_CASE("E2d: 901 opens the castro's reserve to a house; the debt goes back to the reserves (P1286)") {
+    FoundingOptions o;
+    o.prestige = true;
+    const auto make = [&]() {
+        FoundingSetup s = create_founding(7, from_bce(300), kDataDir, o);
+        REQUIRE_MESSAGE(s, s.error);
+        OrderRequest norm;
+        norm.day = s.world->days_elapsed() + 1;
+        norm.kind = kTestFoodNorm;
+        norm.target = s.founded;
+        norm.params = {106, 4, 0, 0};  // four weeks set aside at the winter harvest
+        REQUIRE(s.world->submit_test_order(norm) != kNoOrder);
+        // Past the winter harvest (day 211 of the year): the reserves are there.
+        while (s.world->date().day_of_year != 230) s.world->step_days(1);
+        return s;
+    };
+    FoundingSetup a = make();
+    FoundingSetup b = make();
+    std::vector<HouseFood> houses = a.food->houses(*a.world, a.founded);
+    REQUIRE(houses.size() >= 3);
+    std::int64_t kept = 0;
+    for (const HouseFood& h : houses) kept += h.reserve;
+    REQUIRE(kept > 0);
+    const std::int64_t stores = stores_of(houses);
+    const HouseFood& taker = houses.front();
+    OrderRequest r;
+    r.kind = order_kind::kOpenReserve;
+    r.target = a.founded;
+    r.params[0] = taker.house;
+    r.params[1] = 2;
+    r.day = a.world->days_elapsed() + 1;
+    for (FoundingSetup* s : {&a, &b}) REQUIRE(s->world->submit_order(r) != kNoOrder);
+    // The day it applies, before anything is eaten: only the stores move.
+    for (FoundingSetup* s : {&a, &b}) s->world->step_days(1);
+    CHECK(a.world->state_hash() == b.world->state_hash());
+    bool opened = false;
+    bool paid_prestige = false;
+    for (const Event& e : a.world->events().between(a.world->days_elapsed(), a.world->days_elapsed())) {
+        if (e.kind == event_kind::kLoan && e.subject == 0 && loan_value::field(e.value, 2) == loan_value::kReserve) {
+            opened = true;
+            CHECK(e.object == taker.house);
+            CHECK(loan_value::kcal_of(e.value) > 0);
+            CHECK(loan_value::kcal_of(e.value) <= 2 * 7 * taker.need_day);
+        }
+        if (e.kind == event_kind::kPrestigeSpent && event_kind::prestige_cause(e.value) == prestige_code::kOpenReserve) {
+            paid_prestige = event_kind::prestige_amount(e.value) == a.food->data().params.reserve_cost;
+        }
+    }
+    REQUIRE(opened);
+    CHECK(paid_prestige);
+    const auto debt = std::find_if(a.food->debts().begin(), a.food->debts().end(), [](const Debt& d) { return d.lender.empty(); });
+    REQUIRE(debt != a.food->debts().end());
+    CHECK(debt->left == debt->given);
+    // Saved with the debt with the castro, loaded and continued for a year: the same; it goes back to the reserves.
+    const std::vector<std::byte> save = a.world->save();
+    FoundingSetup c = create_founding(8, from_bce(300), kDataDir, o);
+    REQUIRE(c.world->load(std::span<const std::byte>(save)));
+    CHECK(c.world->state_hash() == a.world->state_hash());
+    a.world->step_days(400);
+    c.world->step_days(400);
+    CHECK(c.world->state_hash() == a.world->state_hash());
+    CHECK(a.food->ledger(a.founded)->stores() == stores_of(a.food->houses(*a.world, a.founded)));
+    std::int64_t back = 0;
+    for (const Event& e : a.world->events().between(0, a.world->days_elapsed())) {
+        if (e.kind == event_kind::kRepaid && e.object == 0) back += loan_value::kcal_of(e.value);
+    }
+    MESSAGE("reserve before " << kept << ", stores " << stores << ", given back to the reserves " << back);
+    // Without the norm's reserve, or out of prestige, it is refused.
+    FoundingSetup d = create_founding(7, from_bce(300), kDataDir, o);
+    REQUIRE(d);
+    d.world->step_days(30);
+    r.target = d.founded;
+    r.params[0] = d.food->houses(*d.world, d.founded).front().house;
+    r.day = d.world->days_elapsed() + 1;
+    REQUIRE(d.world->submit_order(r) != kNoOrder);
+    d.world->step_days(1);
+    bool refused = false;
+    for (const Event& e : d.world->events().between(d.world->days_elapsed(), d.world->days_elapsed())) {
+        refused = refused || (e.kind == event_kind::kOrderRejected && event_kind::order_reason_of(e.value) == order_reason::kNotPossible);
+    }
+    CHECK(refused);
+}

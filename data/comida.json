@@ -777,6 +777,15 @@
       "nota": "E2d (P1076, causa de confianza 13): la casa perdonada por tu encargo te lo agradece."
     },
     {
+      "id": "coste_abrir_reserva",
+      "tipo": "parametro",
+      "valor": 5,
+      "unidad": "prestigio",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E2d (P1286, Breogán, provisional): el prestigio que cuesta abrir la reserva apartada a una casa (901), como un mandato."
+    },
+    {
       "id": "deuda_conflicto_dias",
       "tipo": "parametro",
       "valor": 30,

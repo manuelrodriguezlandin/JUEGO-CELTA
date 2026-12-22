@@ -196,6 +196,41 @@ void FoodSystem::lend_week(World& world, CastroFood& castro, const std::vector<s
         for (std::size_t k = 1; k < kClasses; ++k) main = moved[k] > moved[main] ? k : main;
         return std::pair<std::int64_t, std::uint8_t>{done, static_cast<std::uint8_t>(main)};
     };
+    // E2d (901): what a house gives back to the castro's reserve: grain and
+    // beans out of its shares, into the reserve of the other houses in
+    // proportion to their need (the remainder to the first).
+    const auto to_reserves = [&](std::size_t from, std::int64_t amount) {
+        std::int64_t left = amount;
+        for (const PersonId id : groups[from]) {
+            if (left <= 0) break;
+            Share& s = share(id);
+            const std::int64_t taken = food_classes::take_share(s.classes, std::min(left, s.food), kStoreMask);
+            s.food -= taken;
+            left -= taken;
+        }
+        const std::int64_t done = amount - left;
+        house[from].food -= done;
+        std::int64_t needs = 0;
+        for (std::size_t g = 0; g < n; ++g) needs += g == from ? 0 : house[g].need_day;
+        std::int64_t placed = 0;
+        std::size_t first = n;
+        for (std::size_t g = 0; g < n; ++g) {
+            if (g == from) continue;
+            if (first == n) first = g;
+            const std::int64_t part = needs > 0 ? food_classes::mul_div(done, house[g].need_day, needs) : 0;
+            share(groups[g].front()).reserve += part;
+            house[g].reserve += part;
+            placed += part;
+        }
+        if (first != n) {
+            share(groups[first].front()).reserve += done - placed;
+            house[first].reserve += done - placed;
+        } else {
+            share(groups[from].front()).reserve += done;  // the only house left: into its own
+            house[from].reserve += done;
+        }
+        return done;
+    };
     const auto store_of = [&](std::size_t g) {
         std::int64_t sum = 0;
         for (std::size_t k = 0; k < kClasses; ++k) {
@@ -214,8 +249,9 @@ void FoodSystem::lend_week(World& world, CastroFood& castro, const std::vector<s
             continue;
         }
         const std::size_t b = group_of(d.borrower);
-        const std::size_t l = group_of(d.lender);
-        if (b == n || l == n || b == l) {
+        const bool reserve_debt = d.lender.empty();  // 901: owed to the castro's reserve
+        const std::size_t l = reserve_debt ? n : group_of(d.lender);
+        if (b == n || (!reserve_debt && (l == n || b == l))) {
             const std::uint8_t why = b == n ? loan_value::kNobodyLeft : loan_value::kNoHeir;
             world.record_event(event_kind::kDebtForgiven, l == n ? 0U : ids[l], b == n ? d.borrower.front() : ids[b],
                                loan_value::pack(d.left, why));
@@ -231,15 +267,14 @@ void FoodSystem::lend_week(World& world, CastroFood& castro, const std::vector<s
                 defers = world.stream(lend_key(kPurposeRepay, d.id, static_cast<std::uint64_t>(today))).chance(p.jealous_defers);
             }
             if (!defers) {
-                const auto [paid, cls] = move(b, l, std::min(can, d.left), kStoreMask);
-                (void)cls;
+                const std::int64_t paid = reserve_debt ? to_reserves(b, std::min(can, d.left)) : move(b, l, std::min(can, d.left), kStoreMask).first;
                 if (paid > 0) {
                     d.left -= paid;
                     const bool in_time = today - d.day <= term;
                     const std::uint8_t flags = static_cast<std::uint8_t>((in_time ? loan_value::kInTime : 0) | (d.left == 0 ? loan_value::kAll : 0));
-                    world.record_event(event_kind::kRepaid, ids[b], ids[l], loan_value::pack(paid, flags));
+                    world.record_event(event_kind::kRepaid, ids[b], reserve_debt ? 0U : ids[l], loan_value::pack(paid, flags));
                     if (d.left == 0) {
-                        repaid_.push_back(RepaidBond{groups[l], groups[b], today});
+                        if (!reserve_debt) repaid_.push_back(RepaidBond{groups[l], groups[b], today});
                         continue;
                     }
                 }
@@ -251,13 +286,13 @@ void FoodSystem::lend_week(World& world, CastroFood& castro, const std::vector<s
                 // P1073: the weight of the conflict it opens (E-M20; the
                 // conflicts read it from yesterday's log).
                 const std::uint8_t weight = d.left > static_cast<std::int64_t>(p.debt_conflict_days) * house[b].need_day ? 2 : 1;
-                world.record_event(event_kind::kDebtOverdue, ids[b], ids[l], loan_value::pack(d.left, weight));
+                world.record_event(event_kind::kDebtOverdue, ids[b], reserve_debt ? 0U : ids[l], loan_value::pack(d.left, weight));
                 // E2d: a loan of your errand (900) that did not come back: the house that lent loses trust in you.
                 if (std::find(ordered_.begin(), ordered_.end(), d.id) != ordered_.end()) {
                     world.record_event(event_kind::kPrestigeSpent, sid, ids[l], event_kind::prestige_value(0, prestige_code::kLoanUnpaid));
                 }
             } else if (!d.could && today - d.day >= static_cast<std::int64_t>(p.forgive_years) * kDaysPerYear) {
-                world.record_event(event_kind::kDebtForgiven, ids[l], ids[b], loan_value::pack(d.left, loan_value::kCouldNot));
+                world.record_event(event_kind::kDebtForgiven, reserve_debt ? 0U : ids[l], ids[b], loan_value::pack(d.left, loan_value::kCouldNot));
                 continue;
             }
         }

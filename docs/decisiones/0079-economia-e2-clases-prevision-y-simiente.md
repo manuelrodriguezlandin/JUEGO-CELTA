@@ -191,6 +191,15 @@
 - **Frases (Iria):** «no quiere perdonar lo que le debe la de B, aunque se lo pediste.»; «Mañana ya no cabe otro encargo.».
 - **Queda para la E2d-5:** la 901 (abrir la reserva: sale de la reserva apartada de todas las casas, deuda con el castro que vuelve a las reservas, coste de prestigio de Mandar, `deudas` con la deuda con el castro).
 
+## E2d-5 · La 901, abrir la reserva (22-12-2026; rama `claude/economia-e2d`)
+
+- **Orden 901** (`order_kind::kOpenReserve`; destino el castro, p0 la casa, p1 semanas 1–8; Una vida la veta como la 900): sale de la reserva apartada de las **demás** casas (la de la norma 106), a partes según lo que guarda cada una (`FoodSystem::open_reserve`), hasta p1 semanas de la necesidad de la casa; a ella le llega como grano (la mezcla del grano de la fundación, como P118). Sin nada apartado, `kNotPossible`.
+- **Coste:** `coste_abrir_reserva` 5 de prestigio (P1286, provisional), con el rango mínimo de la 900 (ninguno: `kHeard`); `PrestigeSystem::can_spend` en el núcleo y, en el texto, lo que queda tras las órdenes de mañana (`pending_command_spend`, P686). Suceso 48 con `prestige_code::kOpenReserve` (23) y la ganancia de la causa 12 (`share_prestige`, una sola definición con la 900).
+- **La deuda es con el castro:** `Debt` sin quien prestó (lista vacía; la carga lo acepta). En el repaso semanal se devuelve con las mismas reglas (lo que tenga por encima de lo justo, el plazo, la vencida y el perdón), pero va a la **reserva de las demás casas según lo que come cada una** (`to_reserves`); los sucesos 92–94 llevan 0 donde iría la casa que prestó, y una vencida con el castro no abre conflicto ni quita confianza.
+- **Texto:** `abrir-reserva <casa> [semanas]`; el parte («Se abre la reserva del castro para la casa de B: unos N kg de grano, porque lo mandaste.», «… devuelve a la reserva del castro lo que se le dio.», «… no ha devuelto a la reserva del castro lo que se le dio, y tenía con qué.», «Se deja lo que la casa de B debía a la reserva del castro: no tienen con qué.»; [→ IRIA]); `deudas` («debe a la reserva del castro») y la ficha («Debe a la reserva del castro…»).
+- **Prueba** (`test_food.cpp`): con la 106 forzada (4 semanas), la 901 da a la casa hasta 2 semanas de su necesidad, cobra 5 de prestigio, deja la deuda con el castro, guarda y carga igual, y en 400 días devuelve parte a las reservas (61 012 kcal de unas 1 600 000 apartadas); sin reserva se rechaza.
+- **Sin huellas nuevas:** sin la 901 no cambia nada.
+
 ## Lo que queda (E2c-2 y E2d)
 
 - **E2c:** lazos (`house_bond`, uno para E2, la roga y E3; grado 2 con los consuegros, P1138), petición semanal, deudas (lista por castro, sección al final del bloque de la comida solo si hay alguna), devolver, plazo, perdón, ayuda sin deuda (P1074), simiente por cultivo con préstamos, sucesos 90–95, conflicto por deuda vencida, la leche que sobra se echa a perder.

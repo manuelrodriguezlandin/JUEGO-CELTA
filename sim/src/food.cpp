@@ -159,6 +159,7 @@ constexpr Slot<FP> kFoodParameters[] = {
     islot<FP>("prestigio_repartir_tope", "prestigio", &FP::share_prestige_cap, 0, 50),
     islot<FP>("confianza_encargo_no_vuelve", "confianza", &FP::trust_loan_unpaid, 0, 20),
     islot<FP>("confianza_perdon_pedido", "confianza", &FP::trust_forgive, 0, 20),
+    islot<FP>("coste_abrir_reserva", "prestigio", &FP::reserve_cost, 0, 50),
     fslot<FP>("si_grado1", "proporcion", &FP::yes_grade1, Fixed::lit(0), Fixed::lit(1)),
     fslot<FP>("si_grado2", "proporcion", &FP::yes_grade2, Fixed::lit(0), Fixed::lit(1)),
     fslot<FP>("si_con_deuda_vencida", "proporcion", &FP::yes_overdue, Fixed::lit(0), Fixed::lit(1)),
@@ -3230,9 +3231,9 @@ bool FoodSystem::load(Reader& in) {
                 }
             }
             if (section >= 4) {
-                const auto list = [&](std::vector<PersonId>& ids) {
+                const auto list = [&](std::vector<PersonId>& ids, bool may_be_empty = false) {
                     const std::uint32_t k = in.u32();
-                    if (!in.ok() || k == 0 || k > 10000 || k > in.remaining() / 4) return false;
+                    if (!in.ok() || (k == 0 && !may_be_empty) || k > 10000 || k > in.remaining() / 4) return false;
                     ids.resize(k);
                     for (PersonId& id : ids) {
                         id = in.u32();
@@ -3248,7 +3249,7 @@ bool FoodSystem::load(Reader& in) {
                 for (Debt& d : debts) {
                     d.id = in.u32();
                     d.settlement = in.u32();
-                    if (!in.ok() || d.id <= last || d.id >= next_debt || !list(d.lender) || !list(d.borrower)) return false;
+                    if (!in.ok() || d.id <= last || d.id >= next_debt || !list(d.lender, true) || !list(d.borrower)) return false;  // no lender: the castro's reserve (901)
                     last = d.id;
                     d.given = in.i64();
                     d.left = in.i64();
