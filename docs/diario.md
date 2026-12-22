@@ -25,6 +25,18 @@ _Encargo de la noche del 21-12 ([0082](decisiones/0082-a-tope-calidad-profesiona
     - montones por tamaños.
 
     Todo, con el visto bueno de Iria tras sus cambios. Los campos aún están en rama.
+- **Más arte en main, con el visto bueno de Iria:**
+  - cabañas rehechas: cubierta de brezo con hiladas, alero grueso y remate atado; barro desigual; tres variantes;
+  - campos de los siete cultivos en cada fase y montones;
+  - **kit de la interfaz** (barra de piedra, paneles, fichas, avisos, rueda de Una vida, iconos con motivos castreños), con dos pantallas de muestra en `docs/capturas/interfaz/`. El icono del códice era una pluma medieval y ahora es una laja grabada.
+- **Calidad, primera tanda en main:**
+  - en Una vida, la criatura que prometes cuidar está contigo;
+  - `dia` y `semana` paran antes de cada asamblea;
+  - sin números internos ni jerga a la vista;
+  - cifras que cuadran entre pantallas;
+  - tope de 60 al prestigio que llega solo;
+  - menos catarros en verano;
+  - guardias desde los 14.
 - **Economía en main:** la ayuda entre parientes ya tiene órdenes. Pedir que una casa preste a otra solo vale entre parientes; también se puede perdonar y abrir lo apartado a una casa (palabra de Iria: el grano se guarda en cada casa, y un granero común se discute).
 - **Calidad** (0082):
   - Uxía jugó dos años y dos vidas: ningún cuelgue en 6 000 órdenes, y 17 cosas que no parecen profesionales (`docs/qa/qa-calidad-0082.md`).
@@ -32,6 +44,7 @@ _Encargo de la noche del 21-12 ([0082](decisiones/0082-a-tope-calidad-profesiona
   - Iria revisó las frases y las palabras.
   - Antía está arreglando todo eso.
 - **Referencias** (Roi, `docs/diseno/referencias-distancias.md`): estamos cerca de *Manor Lords* en lo que no se ve (asamblea, razones, cuentas de la guerra) y lejos en lo que se ve (colocar, la economía a hombros y el cuerpo de la persona).
+- **Incidencias de la noche:** la máquina de la nube se reinició una vez (nada perdido, todo estaba subido) y se llenó el disco con 54 carpetas de trabajo viejas de los departamentos; se borraron solo las que tenían todo subido (41 GB libres).
 - **Preguntas (ronda de 5, la 46–50 de `pendientes.md`, con la postura de cada departamento):** colocar cabañas y campos; el robo en la demo; primera o tercera persona; gente que llega de fuera; y si un castro sin jugador debe ir bien.
 
 ## 2026-12-20 (noche) · Informe para el director (mañana del 21-12)
