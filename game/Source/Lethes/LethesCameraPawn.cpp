@@ -98,7 +98,6 @@ void ALethesCameraPawn::MakeDefaultInput()
 	UInputAction* Fast = FastAction;
 	UInputAction* Pause = PauseAction;
 	UInputAction* Speeds = SpeedAction;
-	UInputAction* Follow = FollowAction;
 	MakeAction(Move, TEXT("IA_Gestor_Mover"), EInputActionValueType::Axis2D);
 	MakeAction(Zoom, TEXT("IA_Gestor_Acercar"), EInputActionValueType::Axis1D);
 	MakeAction(Turn, TEXT("IA_Gestor_Girar"), EInputActionValueType::Axis1D);
@@ -106,7 +105,6 @@ void ALethesCameraPawn::MakeDefaultInput()
 	MakeAction(Fast, TEXT("IA_Gestor_Rapido"), EInputActionValueType::Boolean);
 	MakeAction(Pause, TEXT("IA_Gestor_Pausa"), EInputActionValueType::Boolean);
 	MakeAction(Speeds, TEXT("IA_Gestor_Velocidad"), EInputActionValueType::Axis1D);
-	MakeAction(Follow, TEXT("IA_Gestor_Seguir"), EInputActionValueType::Boolean);
 	MoveAction = Move;
 	ZoomAction = Zoom;
 	TurnAction = Turn;
@@ -114,7 +112,6 @@ void ALethesCameraPawn::MakeDefaultInput()
 	FastAction = Fast;
 	PauseAction = Pause;
 	SpeedAction = Speeds;
-	FollowAction = Follow;
 	if (MappingContext != nullptr)
 	{
 		return; // the level's context maps its own keys
@@ -162,7 +159,6 @@ void ALethesCameraPawn::MakeDefaultInput()
 	Map(SpeedAction, EKeys::Two, false, false, 2.0f);
 	Map(SpeedAction, EKeys::Three, false, false, 3.0f);
 	Map(SpeedAction, EKeys::Four, false, false, 4.0f);
-	Map(FollowAction, EKeys::G, false, false);
 }
 
 void ALethesCameraPawn::AddMappingContext()
@@ -203,7 +199,6 @@ void ALethesCameraPawn::SetupPlayerInputComponent(UInputComponent* PlayerInputCo
 	Input->BindAction(FastAction, ETriggerEvent::Completed, this, &ALethesCameraPawn::OnFastCompleted);
 	Input->BindAction(PauseAction, ETriggerEvent::Started, this, &ALethesCameraPawn::OnPause);
 	Input->BindAction(SpeedAction, ETriggerEvent::Started, this, &ALethesCameraPawn::OnSpeed);
-	Input->BindAction(FollowAction, ETriggerEvent::Started, this, &ALethesCameraPawn::OnFollow);
 }
 
 UGalSimSubsystem* ALethesCameraPawn::Sim() const
@@ -248,29 +243,6 @@ void ALethesCameraPawn::FollowPerson(int32 PersonId)
 	Followed = PersonId != 0 ? FindPerson(PersonId) : nullptr;
 	FollowedId = Followed != nullptr ? PersonId : 0;
 	UE_LOG(LogTemp, Log, TEXT("Lethes: camara %s"), FollowedId != 0 ? *FString::Printf(TEXT("sigue a %d"), FollowedId) : TEXT("suelta"));
-}
-
-void ALethesCameraPawn::OnFollow(const FInputActionValue& Value)
-{
-	if (FollowedId != 0)
-	{
-		FollowPerson(0);
-		return;
-	}
-	// The one nearest to the point looked at.
-	const FVector Centre = Pivot();
-	int32 Best = 0;
-	double BestDistance = 1.0e12;
-	for (TActorIterator<ALethesPerson> It(GetWorld()); It; ++It)
-	{
-		const double Distance = FVector::Dist2D(It->GetActorLocation(), Centre);
-		if (Distance < BestDistance)
-		{
-			BestDistance = Distance;
-			Best = It->GetPersonId();
-		}
-	}
-	FollowPerson(Best);
 }
 
 void ALethesCameraPawn::PawnClientRestart()
@@ -344,9 +316,9 @@ void ALethesCameraPawn::PollKeys()
 		OrbitPivot = Pivot();
 	}
 	bOrbiting = bMiddle;
-	// Space, 1-4 and G, once per press.
-	const FKey Keys[6] = {EKeys::SpaceBar, EKeys::One, EKeys::Two, EKeys::Three, EKeys::Four, EKeys::G};
-	for (int32 Index = 0; Index < 6; ++Index)
+	// Space and 1-4, once per press.
+	const FKey Keys[5] = {EKeys::SpaceBar, EKeys::One, EKeys::Two, EKeys::Three, EKeys::Four};
+	for (int32 Index = 0; Index < 5; ++Index)
 	{
 		const bool bDown = Down(Keys[Index]) > 0.0;
 		if (bDown && !KeysDown[Index])
@@ -354,10 +326,6 @@ void ALethesCameraPawn::PollKeys()
 			if (Index == 0)
 			{
 				OnPause(FInputActionValue());
-			}
-			else if (Index == 5)
-			{
-				OnFollow(FInputActionValue());
 			}
 			else if (UGalSimSubsystem* Clock = Sim())
 			{

@@ -112,6 +112,7 @@ bool UGalSimSubsystem::Start(int32 Seed, bool bLife)
 	}
 	Accumulator = 0.0;
 	StopsSeen = 0;
+	Worker->WatchSheets(WatchedSheets);
 	if (SpeedMode == EGalSimSpeed::UntilWarning)
 	{
 		Worker->RunUntilWarning(UntilWarningMaxDays);
@@ -415,6 +416,32 @@ void UGalSimSubsystem::SendCommand(const FString& Command)
 TArray<FGalSimAnswer> UGalSimSubsystem::GetAnswers() const
 {
 	return Snapshot.IsValid() ? Snapshot->Answers : TArray<FGalSimAnswer>();
+}
+
+void UGalSimSubsystem::WatchSheets(const TArray<FGalSimSheetKey>& Keys)
+{
+	WatchedSheets = Keys;
+	if (Worker != nullptr)
+	{
+		Worker->WatchSheets(Keys);
+	}
+}
+
+bool UGalSimSubsystem::GetSheet(EGalSimSheet Kind, int32 Id, FGalSimSheet& OutSheet) const
+{
+	if (!Snapshot.IsValid())
+	{
+		return false;
+	}
+	for (const FGalSimSheet& Sheet : Snapshot->Sheets)
+	{
+		if (Sheet.Key.Kind == Kind && Sheet.Key.Id == Id)
+		{
+			OutSheet = Sheet;
+			return true;
+		}
+	}
+	return false;
 }
 
 FGalSimLife UGalSimSubsystem::GetLife() const

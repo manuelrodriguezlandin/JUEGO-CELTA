@@ -127,7 +127,15 @@ void AGalSimTestActor::BeginPlay()
 		}
 		if (bAutoStart && !Sim->IsRunning())
 		{
-			Sim->StartFounding(Seed);
+			// -LethesVida: the same founding in Una vida (block 5; tools/unreal/primera.ps1 -Vida, docs/tareas-pc.md 3.27).
+			if (FParse::Param(FCommandLine::Get(), TEXT("LethesVida")))
+			{
+				Sim->StartLife(Seed);
+			}
+			else
+			{
+				Sim->StartFounding(Seed);
+			}
 		}
 		FString Speed;
 		if (FParse::Value(FCommandLine::Get(), TEXT("LethesVelocidad="), Speed))

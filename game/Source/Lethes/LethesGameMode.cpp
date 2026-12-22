@@ -6,11 +6,13 @@
 
 #include "GalSimTestActor.h"
 #include "LethesCameraPawn.h"
+#include "LethesHud.h"
 #include "LethesScene.h"
 
 ALethesGameMode::ALethesGameMode()
 {
 	DefaultPawnClass = ALethesCameraPawn::StaticClass();
+	HUDClass = ALethesHud::StaticClass(); // the interface of the gestor and of Una vida (U2-U3)
 }
 
 void ALethesGameMode::StartPlay()

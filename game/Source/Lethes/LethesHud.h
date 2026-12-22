@@ -1,0 +1,82 @@
+// The HUD of the game (U2-U3): it puts the interface on screen (ULethesHudWidget in El comun, ULethesLifeWidget
+// in Una vida), hands it the snapshot of each frame and does the selection of U2 (criterion 5):
+// - left click on a person, a hut or work, or an animal (its house's herd) opens its sheet; the sheet is the
+//   text's, read by the worker on the same day as soon as it is asked (UGalSimSubsystem::WatchSheets), and the log
+//   says how long it took (<= 0.2 s);
+// - double click on a person follows her with the camera (ALethesCameraPawn::FollowPerson);
+// - right click on a person, the short menu (menus.md 4.2; no "mandar": an errand is asked from her sheet).
+// The picking is done on screen: people and animals have no collision (ALethesPerson), so each one is a disc
+// round its middle, projected with the camera; a hut, a disc of its diameter. People win over animals and
+// animals over huts (they stand inside the huts' discs).
+// The keys of the gestor's panels (menus.md 12): C castro, J assembly, N zones, R chronicle, Esc closes; in
+// Una vida, Q the wheel, F follow the task (seguir) and 1-3 the answer of who came up.
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/HUD.h"
+
+#include "GalSimTypes.h"
+
+#include "LethesHud.generated.h"
+
+class ULethesHudWidget;
+class ULethesLifeWidget;
+class UGalSimSubsystem;
+class ALethesCameraPawn;
+
+UCLASS()
+class LETHES_API ALethesHud : public AHUD
+{
+	GENERATED_BODY()
+
+public:
+	ALethesHud();
+
+	virtual void BeginPlay() override;
+	virtual void Tick(float DeltaSeconds) override;
+
+	// Opens the sheet of a person, house, work or herd (and measures until it shows).
+	void Select(EGalSimSheet Kind, int32 Id);
+
+	// Takes the camera to it: a person, a house (its dwelling, or one of its people), a work, the croa (Id 0).
+	void FocusOn(EGalSimSheet Kind, int32 Id);
+
+	// Follows a person with the camera (0 lets her go).
+	void Follow(int32 PersonId);
+
+	// A warning clicked (menus.md 4.1): the camera goes to its place and, for the assembly's eve, its panel opens.
+	void OnWarning(int32 Cause, int32 Who);
+
+	UGalSimSubsystem* GetSim() const;
+
+	// Two clicks closer than this (s, px) are a double click.
+	UPROPERTY(EditAnywhere, Category = "Lethes|Seleccion")
+	float DoubleClickSeconds = 0.35f;
+
+	UPROPERTY(EditAnywhere, Category = "Lethes|Seleccion")
+	float DoubleClickPixels = 8.0f;
+
+	// The smallest disc a person or an animal gets on screen, in pixels (far away they are a few pixels tall).
+	UPROPERTY(EditAnywhere, Category = "Lethes|Seleccion")
+	float MinPickPixels = 12.0f;
+
+private:
+	bool PickAt(const FVector2D& Mouse, EGalSimSheet& OutKind, int32& OutId) const;
+	void HandleMouse(double Now);
+	void HandleKeys();
+	ALethesCameraPawn* CameraPawn() const;
+	bool WhereIs(EGalSimSheet Kind, int32 Id, FVector& OutLocation) const;
+
+	UPROPERTY()
+	TObjectPtr<ULethesHudWidget> Gestor;
+
+	UPROPERTY()
+	TObjectPtr<ULethesLifeWidget> Life;
+
+	double LastClickAt = -10.0;
+	FVector2D LastClickAtPixel = FVector2D::ZeroVector;
+	int32 LastClickPerson = 0;
+	bool bWasLife = false;
+	bool bInfoDecided = false;
+	TArray<FGalSimSheetKey> Watching;
+};

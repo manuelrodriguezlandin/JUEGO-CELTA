@@ -572,6 +572,10 @@ int main(int argc, char** argv) {
             EXPECT(houses[i].house != 0u && houses[i].members > 0u);
             for (k = 0; k < GALSIM_LARDER_THINGS; ++k) EXPECT(houses[i].light[k] <= GALSIM_LIGHT_NONE);
             EXPECT(sheet(game, GALSIM_SHEET_LARDER, houses[i].house) > 0);
+            /* The herd of a house: the castro's lines of «ganado» and its own line only. */
+            EXPECT(sheet(game, GALSIM_SHEET_HERD, houses[i].house) > 0);
+            EXPECT(strncmp(line, "EL GANADO", 9) == 0 && strstr(line, "Casas:\n  Casa de ") != NULL);
+            EXPECT(strstr(strstr(line, "Casas:\n  Casa de ") + 10, "\n  Casa de ") == NULL);
         }
         count = galsim_game_proposal_count(game);
         EXPECT(count > 0u);
@@ -628,6 +632,8 @@ int main(int argc, char** argv) {
     EXPECT(sheet(game, GALSIM_SHEET_WORK, 1) > 0);
     EXPECT(galsim_game_sheet(game, GALSIM_SHEET_PERSON, 999999u, NULL, 0) == 0);
     EXPECT(galsim_game_sheet(game, GALSIM_SHEET_HOUSE, 999999u, NULL, 0) == 0);
+    EXPECT(galsim_game_sheet(game, GALSIM_SHEET_HERD, 999999u, NULL, 0) == 0);
+    EXPECT(galsim_game_sheet(game, GALSIM_SHEET_HERD, 0u, NULL, 0) == 0);
     EXPECT(galsim_game_sheet(game, 99u, 0, NULL, 0) == 0);
     EXPECT(galsim_world_state_hash(galsim_game_world(game)) == hash);
 
