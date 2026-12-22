@@ -449,8 +449,9 @@ public:
     // (derived like carer_of; kNobody if no birth today or nobody to stay).
     PersonId birth_attendant(PersonId mother) const noexcept;
     // The house (household id) where `id` is in `slot` today when her plan is at home: the
-    // mother's for who stays with her the afternoon of a birth from another house (calidad 0082,
-    // A2: «cuidar» at home is in the mother's house, not in hers), her own otherwise; kNobody
+    // mother's for who stays with her the afternoon of a birth from another house, and the evening
+    // at home too (calidad 0082 and A4: «cuidar» at home is in the mother's house, not in hers,
+    // from the pains until the night), her own otherwise; kNobody
     // when not at home in that slot or without a plan. Derived, like birth_attendant.
     PersonId house_at(PersonId id, std::size_t slot) const noexcept;
     // The demography it reads (may be null): the text and the life read the pregnancies.

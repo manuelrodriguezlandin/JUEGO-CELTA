@@ -1,0 +1,15 @@
+# El día del parto en Una vida (calidad 0082, A4 de la segunda QA de Uxía; calidad-0082.md §13.6, veto de Iria):
+# Reburra, semilla 42, la tercera tarjeta. El 2 de enero de 299 a. C., por la tarde, le vienen los dolores; Comea,
+# de otra casa, se queda con ella y está en la lista; Veroblius vuelve a casa sin tarea; «agotada, tras el parto»,
+# «Te traen de comer», la noche que nombra el parto y tres días «dolorida». La prueba texto_parto («se ve en
+# pantalla») busca esas frases, lo repite desde sus órdenes y lo corta en «# Mitad» con guardar y --cargar.
+ver-todos
+elegir 3
+dias 286
+seguir
+# Mitad: la tarde del parto
+seguir
+seguir
+seguir
+seguir
+seguir

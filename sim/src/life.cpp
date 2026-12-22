@@ -653,6 +653,23 @@ void LifeSystem::draw_approaches(World& world) {
         }
         return who;
     };
+    // A4 (calidad-0082.md §13.6, Iria's veto): the day of a birth in her house and the 3 after, nothing
+    // trivial is said (only the cares, the child, the thanks and the visits); after a birth whose child
+    // did not live, 7 days; and to the mother herself, in her dias_parida, nobody asks for work or a hand.
+    std::int64_t since_birth = -1;  // her own last birth
+    bool quiet = false;
+    {
+        const std::int32_t parida = agenda_->data().params.lying_in_days;
+        for (const Event& e : world.events().between(std::max<std::int64_t>(0, today - std::max(parida, 7)), today)) {
+            if (e.kind != event_kind::kBirth || e.subject == 0 || e.subject > all.size()) continue;
+            const Person& baby = all[e.subject - 1];
+            const bool sad = baby.is_dead() && baby.death_day == e.day;
+            if (baby.mother == led_) since_birth = today - e.day;
+            const bool of_hers = baby.mother == led_ || (house != kNobody && baby.mother != kNobody && agenda_->household_of(baby.mother) == house);
+            if (of_hers && (today - e.day <= 3 || (sad && today - e.day <= 7))) quiet = true;
+        }
+    }
+    const bool no_asks = since_birth >= 0 && since_birth <= agenda_->data().params.lying_in_days;
     // E2d (§16.6, P1279): a kin house asked hers today (the food's request, read the same day, after
     // the food): a decision of hers, before any other motive; the head of that house comes, at home.
     PersonId lend_house = kNobody;
@@ -670,7 +687,7 @@ void LifeSystem::draw_approaches(World& world) {
     // The motives in priority order, each once a day at most (P474).
     for (std::uint8_t motive = approach_code::kCareForMe; motive <= approach_code::kHelp; ++motive) {
         if (count >= p.max_per_day) break;
-        if (motive == approach_code::kHelp && helps_week >= p.help_max_week) continue;  // P546
+        if (motive == approach_code::kHelp && (helps_week >= p.help_max_week || no_asks)) continue;  // P546; A4
         Rng rng = world.stream(stream_key(motive, led_, today));
         if (!rng.chance(p.chance[motive])) continue;
         for (const std::int8_t s : kSlotsOf[motive]) {
@@ -912,6 +929,20 @@ void LifeSystem::draw_approaches(World& world) {
                 add(approach_code::kChat, thanks, slot, chat_code::kThanks);
                 continue;
             }
+            // A4: on the quiet days only the cares and the child (topics 2 and 3); in her days of
+            // parida, nobody asks her for work (the hut, a small request).
+            if (quiet || no_asks) {
+                std::uint8_t drawn = talk_topic::kNone;
+                for (const TalkLine& l : talks_) {
+                    if (l.slot == slot) drawn = l.topic;
+                }
+                const bool keep = topic && (quiet ? drawn == talk_topic::kIllHungry || drawn == talk_topic::kLifeEvent
+                                                  : drawn != talk_topic::kWork && drawn != talk_topic::kRequest);
+                if (!keep && (quiet || topic)) {
+                    std::erase_if(talks_, [&](const TalkLine& l) { return l.slot == slot; });
+                    continue;
+                }
+            }
             if (!topic && !trng.chance(data_.talk->params.p_no_topic)) {
                 // P926: no candidate and no chat without content: the company line of M1
                 // (P588) with p_compania, a line in passing that never cuts and asks nothing.
@@ -931,6 +962,7 @@ void LifeSystem::draw_approaches(World& world) {
                 }
             }
         }
+        if (quiet && !topic) continue;  // A4: no company line on the quiet days
         if (chosen == kNobody) chosen = pick(who, rng);
         const bool hearth = (mine->place == agenda_code::kHome && ours(chosen)) || visiting;
         house_chats += ours(chosen) ? 1 : 0;
@@ -1039,7 +1071,7 @@ void LifeSystem::draw_approaches(World& world) {
     // P1049: not on the day of a visit (she is not at home); P1099: not out chasing or watching.
     // P1175: nor when someone came to see her (their chat takes its place).
     if (evening_on_ && talk_enabled() && start[agenda_code::kEvening] && !visit_.went && !busy[agenda_code::kEvening] &&
-        visitor_.who == kNobody &&
+        visitor_.who == kNobody && !quiet &&  // A4: no evening news on the quiet days
         !day_has_something(world, body_cut)) {
         draw_evening(world, *start[agenda_code::kEvening], housemates);
     }

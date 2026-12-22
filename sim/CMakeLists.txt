@@ -390,6 +390,22 @@ if(GALSIM_BUILD_TESTS)
         "-DNEEDLES=Veroblius: «Lo del verano: aquí está, todo."
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
 
+    # A4 of Uxía's second QA (calidad-0082.md §13.6, Iria's veto): the day of the birth seen on screen
+    # (seed 42, Reburra): who stays with her in the list, the father without a task, her body, the meal,
+    # the night that names the birth and nothing trivial.
+    add_test(NAME texto_parto
+      COMMAND ${CMAKE_COMMAND}
+        -DTEXTO=$<TARGET_FILE:galsim_texto>
+        -DGALSIM=$<TARGET_FILE:galsim_cli>
+        -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/parto.txt
+        -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_parto
+        -DTEXTO_OPTS=
+        -DGALSIM_OPTS=--vecinos
+        -DSEED=42
+        "-DNEEDLES=Te vienen los dolores. Avisan a Comea, que viene y se queda contigo.;Comea te lo pone en brazos: un niño. Se llamará Cilenus.;Veroblius vuelve a casa y pregunta por ti antes que por Cilenus.;Estás en casa, con Comea (Cuidar), Veroblius. Haces: descansar.;Cómo estás: agotada, tras el parto. Te traen de comer.;Hoy has dado a luz a Cilenus.;Acabas el día agotada, tras el parto.;Cómo estás: dolorida; aún te cuesta levantarte."
+        "-DABSENT=Veroblius (Pastorear);canción en la cabeza;Has comido al salir;Acabas el día descansada;sin novedad"
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
+
     # P1100 (ADR 0063 §20.13): in Una vida, the night of a theft heard whose
     # party she leads (seed 9, Veroblius): she decides the chase and the
     # encounter; repeated from its orders (also by galsim --vecinos --modo

@@ -311,6 +311,8 @@ Que la asistan las mujeres de la casa y que la madre no trabaje es [RECONSTRUCCI
 - Si muere la criatura o la madre (`parto_triste`), nada trivial durante 7 días, como con `child_death_kin`.
 - Los días (3, 7, 10) son de equilibrio (Roi); Iria solo veta que salga lo trivial.
 
+**Programado (Antía, 22-12-2026, rama `claude/economia-e2d4`):** el cuerpo (`birth_body_words`: «agotada, tras el parto» desde los dolores, «dolorida; aún te cuesta levantarte» los días 1–3, en «Cómo estás» y en la noche), «Te traen de comer» en lugar de «Has comido al salir» los días de parida, quien la acompaña en la lista por la tarde y en la velada (`AgendaSystem::house_at`: está en casa de la madre), el padre sin tarea en la lista y `parto_padre` (tras el nacimiento si está en casa, o en la velada si vuelve), la noche con `parto_noche` (y «Hoy {madre} ha dado a luz a {nombre}.» con `parto_casa`), y lo que calla en el núcleo (`LifeSystem::draw_approaches`): del día del parto de una mujer de su casa a los 3 siguientes (7 si la criatura no vive) solo charlas de los temas 2 y 3, las gracias y las visitas, sin líneas de compañía ni la noticia de la velada; a la madre, en sus `dias_parida`, ni ayuda ni charlas de la obra ni pequeños encargos. La tarde y la velada no dicen «sin novedad» esos días. Prueba «se ve en pantalla»: `texto_parto` (semilla 42, Reburra, el 2-I-299).
+
 ### 13.4 Las palabras de los oficios (P1312)
 
 Una escala que vale para cualquier habilidad, sin «oficio» ni «maestro». En femenino o masculino según la persona; fuera de `--pruebas`, sin cifras.

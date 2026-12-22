@@ -561,14 +561,20 @@ void TextGame::write_slot(std::ostream& out, ViewText& view) {
                                                 copy_systems_.life->visit_today().day == copy.days_elapsed() ? &copy_systems_.life->visit_today()
                                                                                                              : nullptr;
     const bool visiting = slot_ == agenda_code::kEvening && visit != nullptr && visit->went && visit->host != kNobody;
-    const PersonId hosts = visiting ? agenda.household_of(visit->host) : house;
+    // A4: at home, the house she is in (the mother's, for who stays with her at a birth).
+    const PersonId at_home = mine->place == agenda_code::kHome ? agenda.house_at(led_, slot_) : kNobody;
+    const PersonId hosts = visiting ? agenda.household_of(visit->host) : at_home != kNobody ? at_home : house;
     if (slot_ == agenda_code::kEvening && visit != nullptr && visit->went) {
         for (const std::string& line : visit_evening_lines()) out << line << "\n";
+    }
+    if (slot_ == agenda_code::kEvening && vida()) {
+        if (const std::string line = father_line(); !line.empty()) out << line << "\n";  // A4: he comes back in the evening
     }
     // P1286: the afternoon of a birth of her house, told when the pains come (Iria §13.3).
     if (slot_ == agenda_code::kAfternoon && vida()) {
         const std::vector<std::string> births = birth_lines();
         for (const std::string& line : births) out << line << "\n";
+        if (const std::string line = father_line(); !line.empty() && !births.empty()) out << line << "\n";  // A4: parto_padre
         if (!births.empty()) {
             births_told_day_ = copy.days_elapsed();
             births_told_.clear();
@@ -576,6 +582,12 @@ void TextGame::write_slot(std::ostream& out, ViewText& view) {
                 if (e.kind == event_kind::kBirth) births_told_.push_back(static_cast<PersonId>(e.subject));
             }
         }
+    }
+    // A4: the father of the baby she had today.
+    PersonId birth_day_father = kNobody;
+    {
+        PersonId baby = kNobody;
+        if (own_birth_since(&baby) == 0 && baby != kNobody) birth_day_father = copy.people().all()[baby - 1].father;
     }
     // Where, with whom and what they do.
     std::string with;
@@ -595,7 +607,7 @@ void TextGame::write_slot(std::ostream& out, ViewText& view) {
         if (copy.people().all()[id - 1].birth_day >= copy.days_elapsed()) continue;
         const SlotPlan* theirs = agenda.plan(id, slot_);
         if (theirs == nullptr || theirs->place != mine->place) continue;
-        if (mine->place == agenda_code::kHome && agenda.household_of(id) != hosts) continue;
+        if (mine->place == agenda_code::kHome && agenda.house_at(id, slot_) != hosts) continue;  // A4: who stays with a mother is in hers
         if (shown == 6) {
             ++others;
             continue;
@@ -607,7 +619,9 @@ void TextGame::write_slot(std::ostream& out, ViewText& view) {
             const bool arms = who.mother != kNobody && agenda.minder_of(id, slot_) == who.mother;
             doing = !arms ? std::string("duerme") : who.mother == led_ ? std::string("en tus brazos") : "en brazos de " + plain_name(who.mother);
         }
-        with += (shown == 0 ? "" : ", ") + name_of(id) + " (" + doing + ")";
+        // A4: the day of her birth the father is home without a task (or out, and not in the list).
+        if (birth_day_father == id) doing.clear();
+        with += (shown == 0 ? "" : ", ") + name_of(id) + (doing.empty() ? std::string() : " (" + doing + ")");
         ++shown;
     }
     if (others > 0) with += " y " + std::to_string(others) + " más";
@@ -664,12 +678,18 @@ void TextGame::write_slot(std::ostream& out, ViewText& view) {
     // How she is: the level at the start of this slot, the meals, last night.
     const NeedsSystem::PersonNeeds* n = needs_->person(led_);
     std::string state = rest_words(copy_levels_[slot_], female);
+    if (const std::string body = birth_body_words(); !body.empty()) state = body;  // A4 (§13.6)
+    const bool lying_in = own_birth_since() >= 0;
     if (slot_ >= agenda_code::kAfternoon && n != nullptr) {
         std::int64_t lunch = n->flags & needs_code::kSleptAway ? 0 : 100;
         for (const OrderRequest& r : decisions_) {
             if (r.kind == order_kind::kPersonMeal && r.params[0] == 0) lunch = lunch * r.params[1] / 100;
         }
-        state += lunch == 100 ? ". Has comido al salir" : lunch > 0 ? ". Has comido poco al salir" : ". No has comido";
+        // A4 (§13.6, parto_comida): in her days of parida she does not go out.
+        state += lunch > 0 && lying_in ? ". Te traen de comer"
+                 : lunch == 100        ? ". Has comido al salir"
+                 : lunch > 0           ? ". Has comido poco al salir"
+                                       : ". No has comido";
     }
     const bool out_night = slot_ == agenda_code::kMorning && copy_systems_.needs != nullptr &&
                            copy_systems_.needs->night_out_at_dawn(led_, copy.days_elapsed());
@@ -764,12 +784,37 @@ void TextGame::write_night(std::ostream& out, ViewText& view) {
         mark(ViewPart::kScene);
         return;
     }
-    out << "Hoy has hecho:";
-    for (std::size_t s = 0; s < agenda_code::kSlots; ++s) {
-        const SlotPlan* p = agenda.plan(led_, s);
-        out << (s == 0 ? " " : " · ") << (p != nullptr ? lower_first(slot_activity_name(led_, s, p->activity)) : std::string("nada"));
+    // A4 (§13.6, parto_noche): the night of her birth names it, not «descansar» three times.
+    PersonId born = kNobody;
+    if (own_birth_since(&born) == 0 && born != kNobody) {
+        const PersonalName* named = copy_systems_.naming != nullptr ? copy_systems_.naming->name_of(born) : nullptr;
+        out << "Hoy has dado a luz a " << (named != nullptr ? named->name : plain_name(born)) << ".\n";
+        const PersonId quien = agenda.birth_attendant(led_);
+        if (quien != kNobody && agenda.household_of(quien) == agenda.household_of(led_)) {
+            std::string q = attendant_words(quien);
+            if (!q.empty() && q[0] >= 'a' && q[0] <= 'z') q[0] = static_cast<char>(q[0] - 'a' + 'A');
+            out << q << " se queda contigo esta noche.\n";
+        }
+    } else {
+        out << "Hoy has hecho:";
+        for (std::size_t s = 0; s < agenda_code::kSlots; ++s) {
+            const SlotPlan* p = agenda.plan(led_, s);
+            out << (s == 0 ? " " : " · ") << (p != nullptr ? lower_first(slot_activity_name(led_, s, p->activity)) : std::string("nada"));
+        }
+        out << ".\n";
+        // With parto_casa: another woman of her house gave birth today.
+        const std::span<const Person> all = copy.people().all();
+        for (const Event& e : copy.events().between(copy.days_elapsed(), copy.days_elapsed())) {
+            if (e.kind != event_kind::kBirth || e.subject == kNobody || e.subject > all.size()) continue;
+            const PersonId mother = all[e.subject - 1].mother;
+            if (mother == kNobody || mother == led_ || agenda_->household_of(mother) == kNobody ||
+                agenda_->household_of(mother) != agenda_->household_of(led_) || all[e.subject - 1].is_dead()) {
+                continue;
+            }
+            const PersonalName* named = copy_systems_.naming != nullptr ? copy_systems_.naming->name_of(static_cast<PersonId>(e.subject)) : nullptr;
+            out << "Hoy " << name_of(mother) << " ha dado a luz a " << (named != nullptr ? named->name : plain_name(static_cast<PersonId>(e.subject))) << ".\n";
+        }
     }
-    out << ".\n";
     const NeedsSystem::PersonNeeds* n = copy_systems_.needs->person(led_);
     if (n != nullptr) {
         static constexpr const char* kSite[] = {"bajo tu techo",          "en la cabaña a medias",
@@ -779,7 +824,7 @@ void TextGame::write_night(std::ostream& out, ViewText& view) {
         for (const OrderRequest& r : decisions_) awake = awake || (r.kind == order_kind::kPersonNight && r.params[0] == 2);
         out << (awake ? "Pasas la noche en vela" : std::string("Duermes ") + kSite[std::min<std::size_t>(n->site, 5)])
             << (n->cold == 0 ? ", sin frío" : n->cold <= 6 ? ", con algo de frío" : n->cold <= 10 ? ", con mucho frío" : ", aterida de frío")
-            << ". Acabas el día " << rest_words(n->evening_level, female) << ".\n";
+            << ". Acabas el día " << (birth_body_words().empty() ? rest_words(n->evening_level, female) : birth_body_words()) << ".\n";
         const std::uint8_t ate = copy_systems_.food != nullptr ? copy_systems_.food->ate_pct(led_) : 100;
         const std::int32_t ration = house_ration_pct(copy_systems_.food, copy_systems_.agenda, copy, led_);
         // P1300: «Has comido bien» only if yesterday was not so (the world's needs are yesterday's).
@@ -2126,7 +2171,7 @@ void TextGame::run(Run how, PersonId whom, std::ostream& out) {
                                 : std::string("nada"))
             << leaves << kRainWords[w.rain[slot_]]
             << (!passing.empty() ? with_stop(passing) + "\n"
-                : (mine != nullptr && mine->activity == chase_activity()) || slot_ == agenda_code::kEvening
+                : (mine != nullptr && mine->activity == chase_activity()) || slot_ == agenda_code::kEvening || birth_quiet()
                     ? std::string(".\n")  // E17: what happens is told at night; P1300: the evening, without «sin novedad»
                     : std::string(", sin novedad.\n"));
     }
@@ -2442,6 +2487,68 @@ std::vector<std::string> TextGame::birth_lines() const {
         }
     }
     return lines;
+}
+
+std::int64_t TextGame::own_birth_since(PersonId* baby) const {
+    if (!vida() || copy_ == nullptr || led_ == kNobody || copy_systems_.agenda == nullptr) return -1;
+    const World& copy = *copy_;
+    const std::span<const Person> all = copy.people().all();
+    const std::int64_t today = copy.days_elapsed();
+    const std::int32_t parida = copy_systems_.agenda->data().params.lying_in_days;
+    std::int64_t since = -1;
+    for (const Event& e : copy.events().between(std::max<std::int64_t>(0, today - parida), today)) {
+        if (e.kind != event_kind::kBirth || e.subject == kNobody || e.subject > all.size() || all[e.subject - 1].mother != led_) continue;
+        since = today - e.day;
+        if (baby != nullptr) *baby = static_cast<PersonId>(e.subject);
+    }
+    return since;
+}
+
+bool TextGame::birth_quiet() const {
+    if (!vida() || copy_ == nullptr || led_ == kNobody || copy_systems_.agenda == nullptr) return false;
+    const World& copy = *copy_;
+    const std::span<const Person> all = copy.people().all();
+    const std::int64_t today = copy.days_elapsed();
+    const PersonId house = copy_systems_.agenda->household_of(led_);
+    for (const Event& e : copy.events().between(std::max<std::int64_t>(0, today - 3), today)) {
+        if (e.kind != event_kind::kBirth || e.subject == kNobody || e.subject > all.size()) continue;
+        const PersonId mother = all[e.subject - 1].mother;
+        if (mother == led_ || (mother != kNobody && house != kNobody && copy_systems_.agenda->household_of(mother) == house)) return true;
+    }
+    return false;
+}
+
+// parto_propio_estado (§13.6): the day of the birth, from the pains on, and the 3 days after.
+std::string TextGame::birth_body_words() const {
+    const std::int64_t since = own_birth_since();
+    if (since == 0 && slot_ >= agenda_code::kAfternoon) return "agotada, tras el parto";
+    if (since >= 1 && since <= 3) return "dolorida; aún te cuesta levantarte";
+    return {};
+}
+
+// parto_padre (§13.6): the first line of the father the day of her birth, when he is at home with
+// her: in the afternoon (after the birth) or, if he comes back later, in the evening.
+std::string TextGame::father_line() const {
+    PersonId baby = kNobody;
+    if (own_birth_since(&baby) != 0 || baby == kNobody || copy_ == nullptr) return {};
+    const World& copy = *copy_;
+    const std::span<const Person> all = copy.people().all();
+    const PersonId father = all[baby - 1].father;
+    if (father == kNobody || father > all.size() || all[father - 1].is_dead() || all[baby - 1].is_dead()) return {};
+    const AgendaSystem& agenda = *copy_systems_.agenda;
+    const PersonId house = agenda.house_at(led_, agenda_code::kAfternoon);
+    const auto home_in = [&](std::size_t s) { return house != kNobody && agenda.house_at(father, s) == house; };
+    const bool now = slot_ == agenda_code::kAfternoon ? home_in(agenda_code::kAfternoon)
+                     : slot_ == agenda_code::kEvening ? home_in(agenda_code::kEvening) && !home_in(agenda_code::kAfternoon)
+                                                      : false;
+    if (!now) return {};
+    const bool girl = all[baby - 1].sex == Sex::Female;
+    const PersonalName* named = copy_systems_.naming != nullptr ? copy_systems_.naming->name_of(baby) : nullptr;
+    const std::string nombre = named != nullptr ? named->name : plain_name(baby);
+    const std::string padre = name_of(father);
+    return pick_of(baby, static_cast<std::uint64_t>(copy.days_elapsed()) + 1, 2) == 0
+               ? padre + " vuelve y " + (girl ? "la" : "lo") + " mira un buen rato, sin decir nada."
+               : padre + " vuelve a casa y pregunta por ti antes que por " + nombre + ".";
 }
 
 std::vector<std::string> TextGame::own_birth_death_lines() const {

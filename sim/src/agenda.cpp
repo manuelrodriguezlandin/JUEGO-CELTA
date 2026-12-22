@@ -2933,8 +2933,9 @@ PersonId AgendaSystem::birth_attendant(PersonId mother) const noexcept {
 PersonId AgendaSystem::house_at(PersonId id, std::size_t slot) const noexcept {
     const SlotPlan* p = plan(id, slot);
     if (p == nullptr || p->place != kHome) return kNobody;
-    if (slot == kAfternoon && id <= attending_.size() && attending_[id - 1] != kNobody && p->activity == care_activity_) {
-        return household_of(attending_[id - 1]);
+    if (id <= attending_.size() && attending_[id - 1] != kNobody &&
+        ((slot == kAfternoon && p->activity == care_activity_) || slot == kEvening)) {
+        return household_of(attending_[id - 1]);  // A4 (§13.6): from the pains until the night
     }
     return household_of(id);
 }

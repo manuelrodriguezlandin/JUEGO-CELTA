@@ -412,6 +412,14 @@ private:
     std::string expecting_dawn_line() const;            // embarazo_alba, at most once in 7 days
     std::string expecting_how_line(const LifeSystem::Approach& a) const;  // como_esta_embarazo_casa / _fuera
     std::vector<std::string> birth_lines() const;       // parto_propio / parto_casa / parto_triste, the afternoon
+    // A4 (calidad-0082.md §13.6): days since her own last birth within dias_parida (-1: none) and
+    // the baby; whether a birth of her house was today or in the 3 days before (the quiet days);
+    // her body in words those days («agotada, tras el parto», «dolorida…»; empty: as always);
+    // the line of the father the day of her birth (parto_padre).
+    std::int64_t own_birth_since(PersonId* baby = nullptr) const;
+    bool birth_quiet() const;
+    std::string birth_body_words() const;
+    std::string father_line() const;
     std::string old_castro_note(const std::string& said) const;  // P1316: « (Alto do Castro)» the first time
     std::string pains_line(PersonId quien, bool others) const;  // P1286 and Iria's veto (22-12)
     std::vector<std::string> own_birth_death_lines() const;  // parto_propio + parto_triste 4: she dies at dawn of the day lived
