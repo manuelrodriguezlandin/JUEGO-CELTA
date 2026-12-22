@@ -177,6 +177,7 @@ if(GALSIM_BUILD_TESTS)
     tests/test_agenda.cpp
     tests/test_assembly.cpp
     tests/test_food.cpp
+    tests/test_food_life.cpp
     tests/test_trade.cpp
     tests/test_herd.cpp
     tests/test_skills.cpp
@@ -215,6 +216,7 @@ if(GALSIM_BUILD_TESTS)
     tests/test_golden.cpp
     tests/test_text_game.cpp
     tests/test_text_lead.cpp
+    tests/test_text_lend.cpp
     tests/test_person_mode.cpp
   )
   target_include_directories(galsim_tests SYSTEM PRIVATE
@@ -288,7 +290,8 @@ if(GALSIM_BUILD_TESTS)
     endforeach()
     # Calidad 0082 d (Uxía's QA 2): every fix of the text, seen on screen
     # (guiones/se_ve/<caso>.txt and its .esperado).
-    foreach(caso vigias techo_pasivo respuestas responder_dos pena cuidar_tarde comun)
+    # parto: A4, the day of the birth (calidad-0082.md §13.6).
+    foreach(caso vigias techo_pasivo respuestas responder_dos pena cuidar_tarde comun parto)
       add_test(NAME texto_se_ve_${caso}
         COMMAND ${CMAKE_COMMAND}
           -DTEXTO=$<TARGET_FILE:galsim_texto>
@@ -370,6 +373,33 @@ if(GALSIM_BUILD_TESTS)
         -DSEED=5
         "-DNEEDLES=Has cogido un catarro.;Has ido a ver a Reburrus, como dijiste.;Ya es la velada: toca ir a casa de los de Medamus, el mayor, a ver a Reburrus."
         "-DABSENT=No has podido ir a ver a Reburrus"
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
+
+    # E2d (economia.md §16.6, P1279): in Una vida a kin house asks hers for grain (seed 12, Mearus):
+    # «la mitad», then her house asks (903) and forgives (906); repeated and saved with the answer of the day.
+    add_test(NAME texto_pide_vida
+      COMMAND ${CMAKE_COMMAND}
+        -DTEXTO=$<TARGET_FILE:galsim_texto>
+        -DGALSIM=$<TARGET_FILE:galsim_cli>
+        -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/pide_vida.txt
+        -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_pide_vida
+        -DTEXTO_OPTS=
+        -DGALSIM_OPTS=--vecinos
+        -DSEED=12
+        "-DNEEDLES=Se te acerca Caturo [22]: «;¿nos dejáis algo de grano?;  2 Os podemos dejar la mitad.;Le dices: «Os podemos dejar la mitad.»;Le dices: «Lo que nos debéis, dejadlo: ya está.»"
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
+
+    # E2d (§20 of the bank): what was lent comes back, told in the evening (seed 15, Boutius).
+    add_test(NAME texto_devuelven
+      COMMAND ${CMAKE_COMMAND}
+        -DTEXTO=$<TARGET_FILE:galsim_texto>
+        -DGALSIM=$<TARGET_FILE:galsim_cli>
+        -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/devuelven.txt
+        -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_devuelven
+        -DTEXTO_OPTS=
+        -DGALSIM_OPTS=--vecinos
+        -DSEED=15
+        "-DNEEDLES=Veroblius: «Lo del verano: aquí está, todo."
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
 
     # P1100 (ADR 0063 §20.13): in Una vida, the night of a theft heard whose

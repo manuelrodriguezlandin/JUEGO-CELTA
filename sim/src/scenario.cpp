@@ -194,6 +194,7 @@ CastroSetup add_castro_systems(World& world, const CastroData& data) {
         *data.life, setup.agenda, setup.assembly, setup.food, setup.needs, setup.construction)));
     setup.agenda->set_life(setup.life);
     setup.construction->set_life(setup.life);
+    setup.food->set_life(setup.life);  // E2d: the requests to the led person's house (§16.6)
     setup.zones = static_cast<ZonesSystem*>(
         world.add_system(std::make_unique<ZonesSystem>(*data.zones, setup.agenda, setup.demography)));
     setup.zones->set_needs(setup.needs);

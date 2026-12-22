@@ -367,6 +367,10 @@ uint32_t galsim_world_person_housing(const galsim_world* world, uint32_t person,
  * or homeless, or right after galsim_world_load until the next day is
  * simulated. */
 uint32_t galsim_world_household(const galsim_world* world, uint32_t person);
+/* The house (household id) where a living person is in `slot` (GALSIM_SLOT_...) today when her plan is
+ * at home: the mother's for who stays with her the afternoon of a birth from another house (calidad
+ * 0082), her own household otherwise; 0 when not at home in that slot, unknown or without the agenda. */
+uint32_t galsim_world_slot_house(const galsim_world* world, uint32_t person, uint32_t slot);
 
 /* Work a person built on in a slot of the last day simulated (their task of
  * the agenda's "construir"), or 0 if none. */

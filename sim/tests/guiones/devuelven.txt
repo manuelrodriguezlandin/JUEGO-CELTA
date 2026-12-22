@@ -1,0 +1,13 @@
+# Lo prestado que vuelve en Una vida (E2d parte 4; banco §20, «devuelven»): Boutius, semilla 15.
+# El 17 de agosto del segundo año, en la velada, Veroblius trae a su casa lo que le dejaron en verano
+# («Lo del verano: aquí está, todo.»), con las gracias. La prueba texto_devuelven lo juega de corrido,
+# lo repite desde sus órdenes y lo corta en «# Mitad» con guardar y --cargar.
+ver-todos
+elegir 1
+dias 513
+seguir
+# Mitad: la mañana del 17 de agosto
+seguir
+seguir
+seguir
+seguir

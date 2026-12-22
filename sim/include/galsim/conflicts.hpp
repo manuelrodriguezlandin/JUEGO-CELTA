@@ -676,7 +676,7 @@ public:
     // `who` and `whom` as in Conflict (the insult at a feast: who offended whom).
     std::uint32_t open_test_house_conflict(World& world, std::uint8_t cause, PersonId house, PersonId accused,
                                            std::uint8_t weight, bool witnesses, PersonId who = kNobody,
-                                           PersonId whom = kNobody);
+                                           PersonId whom = kNobody, std::uint8_t site = conflict_value::kNoSite);
     // Test hook: closes an open conflict today with `outcome` (as if drawn;
     // «se va» that cannot happen breaks). False if it is not open. `quelled`:
     // a «se apaga» inside drawn from a fight's weight (P802).

@@ -161,6 +161,10 @@ constexpr Slot<FP> kFoodParameters[] = {
     islot<FP>("confianza_encargo_no_vuelve", "confianza", &FP::trust_loan_unpaid, 0, 20),
     islot<FP>("confianza_perdon_pedido", "confianza", &FP::trust_forgive, 0, 20),
     islot<FP>("coste_abrir_reserva", "prestigio", &FP::reserve_cost, 0, 50),
+    fslot<FP>("consejo_si", "factor", &FP::advice_yes, Fixed::lit(1), Fixed::lit(3)),
+    fslot<FP>("consejo_no", "factor", &FP::advice_no, Fixed::lit(0), Fixed::lit(1)),
+    islot<FP>("reciprocidad_dias", "dias", &FP::refused_days, 0, 3650),
+    islot<FP>("espera_pedir_vida_dias", "dias", &FP::life_ask_wait_days, 0, 365),
     fslot<FP>("si_grado1", "proporcion", &FP::yes_grade1, Fixed::lit(0), Fixed::lit(1)),
     fslot<FP>("si_grado2", "proporcion", &FP::yes_grade2, Fixed::lit(0), Fixed::lit(1)),
     fslot<FP>("si_con_deuda_vencida", "proporcion", &FP::yes_overdue, Fixed::lit(0), Fixed::lit(1)),
@@ -3180,6 +3184,11 @@ bool FoodSystem::load(Reader& in) {
     // The meals of a led person belong to one day of this world (601).
     meals_.clear();
     meals_day_ = -1;
+    // So do the answers of 905 and the request of the day (Una vida).
+    lend_answers_.clear();
+    lend_answers_day_ = -1;
+    life_ask_ = LifeAsk{};
+    life_ask_day_ = -1;
     constexpr std::uint32_t kMaxCount = 10'000'000;
     // Bounds that keep every sum of the system far from overflowing.
     constexpr std::int64_t kMaxLedger = std::int64_t{1} << 58;

@@ -21,6 +21,8 @@
 #include "galsim/food.hpp"
 #include "galsim/kinship.hpp"
 #include "galsim/larder.hpp"
+#include "galsim/life.hpp"
+#include "galsim/talk.hpp"
 #include "galsim/orders.hpp"
 #include "galsim/prestige.hpp"
 #include "text_game.hpp"
@@ -79,6 +81,35 @@ std::string_view kin_of(const Kinship& k, bool female) {
     if (k.up_a == 1 && k.up_b == 2) return female ? "sobrina" : "sobrino";
     if (k.up_a == 2 && k.up_b == 2) return female ? "prima" : "primo";
     return {};
+}
+
+void replace_in(std::string& text, std::string_view from, std::string_view to) {
+    for (std::size_t at = text.find(from); at != std::string::npos; at = text.find(from, at + to.size())) {
+        text.replace(at, from.size(), to);
+    }
+}
+
+// The measures of the guide §4.2 (§20 of the bank): below 3 kg «un poco», 3-7 «medio cesto»,
+// 8-19 «un cesto», 20-44 «una carga», then «dos cargas», «tres cargas»…
+std::string measure_words(std::int64_t kg) {
+    if (kg < 3) return "un poco";
+    if (kg < 8) return "medio cesto";
+    if (kg < 20) return "un cesto";
+    if (kg < 45) return "una carga";
+    static constexpr const char* kNumber[] = {"", "", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve"};
+    const std::int64_t loads = std::min<std::int64_t>((kg + 15) / 30, 9);
+    return std::string(kNumber[std::max<std::int64_t>(loads, 2)]) + " cargas";
+}
+
+// The crop typed by its name («escanda», «cebada», «mijo», «panizo», «habas»), or kCrops.
+std::size_t crop_named(std::string_view word) {
+    using namespace food_code;
+    if (word == "escanda") return kSpelt;
+    if (word == "cebada") return kBarley;
+    if (word == "mijo") return kMillet;
+    if (word == "panizo") return kFoxtail;
+    if (word == "habas" || word == "haba") return kBean;
+    return kCrops;
 }
 
 // «La casa…» at the start of a line.
@@ -571,6 +602,308 @@ void TextGame::show_debts(std::ostream& out) const {
         ++shown;
     }
     if (shown == 0) out << "Ninguna casa del castro debe nada a otra.\n";
+}
+
+// ---- E2d, Una vida (§16.6, P1279; §20 of the bank) ----
+
+// {cosa}, {cantidad} (kcal of grain in the measures of the guide), {estacion} (the season of `day`,
+// «pasado/a» as `since_words`) and {cabeza} (who heads her house, if not she).
+std::string TextGame::lend_fill(std::string text, std::string_view thing, std::int64_t kcal, std::int64_t day) const {
+    const World& w = copy_ != nullptr ? *copy_ : world_;
+    replace_in(text, "{cosa}", thing);
+    if (text.find("{cantidad}") != std::string::npos && food_ != nullptr) {
+        const Fixed per_kg = food_->data().params.kcal_per_kg;
+        const std::int64_t kg = per_kg.raw() > 0 ? food_classes::mul_div(std::max<std::int64_t>(kcal, 0), std::int64_t{1} << Fixed::kFracBits, per_kg.raw()) : 0;
+        replace_in(text, "{cantidad}", measure_words(kg));
+    }
+    if (text.find("{estacion}") != std::string::npos) {
+        std::string when = since_words(w.config().start_year, day, w.days_elapsed());
+        if (when.rfind("desde ", 0) == 0) when = when.substr(6);
+        replace_in(text, "{estacion}", when);
+    }
+    if (text.find("{cabeza}") != std::string::npos) {
+        const PersonId head = led_ != kNobody ? house_head(led_) : kNobody;
+        replace_in(text, "{cabeza}", head != kNobody && head != led_ ? said_name(head) : std::string("quien encabeza tu casa"));
+    }
+    replace_in(text, "Lo de el ", "Lo del ");  // «Lo del verano»
+    replace_in(text, " de el ", " del ");
+    return text;
+}
+
+const LifeSystem::Approach* TextGame::lend_asked() const {
+    const LifeSystem* life = copy_systems_.life;
+    if (life == nullptr || copy_ == nullptr || life->today_day() != copy_->days_elapsed()) return nullptr;
+    const LifeSystem::Approach* asked = nullptr;
+    for (const LifeSystem::Approach& a : life->today()) {
+        if (a.motive == approach_code::kLend && a.slot <= slot_) asked = &a;
+    }
+    return asked;
+}
+
+// The request (approach kLend): who comes, from which house, the words of §20 and the three answers:
+// hers if she heads her house or is the head's partner (respuesta_pide), else a word to the head
+// (pide_no_encabezas).
+std::string TextGame::lend_words(const LifeSystem::Approach& a) const {
+    const LifeSystem* life = copy_systems_.life;
+    const FoodSystem* food = copy_systems_.food;
+    const FoodSystem::LifeAsk* ask = food != nullptr && copy_ != nullptr ? food->life_ask(copy_->days_elapsed()) : nullptr;
+    // «de la casa de …» only when who comes does not head it.
+    const PersonId their_head = house_head(a.who);
+    std::string text = "Se te acerca " + name_of(a.who) + (their_head != a.who ? ", de la casa de " + plain_name(their_head) : std::string());
+    if (life == nullptr || !life->data().talk || ask == nullptr) return text + ".";
+    const TalkRhythm& r = life->data().talk->rhythm;
+    const bool seed = ask->crop != 0xFF;
+    const std::vector<std::string>& words = seed ? r.seed_ask : r.lend_ask;
+    if (words.empty()) return text + ".";
+    const std::string thing(seed ? lent_what(static_cast<std::uint8_t>(ask->crop), true) : std::string_view("grano"));
+    const std::size_t turn = static_cast<std::size_t>(copy_->days_elapsed()) + a.who;
+    // Iria (§20): «el {cosa}» does not go with «habas».
+    std::vector<std::string> fit;
+    for (const std::string& w : words) {
+        if (thing != "habas" || w.find("el {cosa}") == std::string::npos) fit.push_back(w);
+    }
+    if (fit.empty()) fit = words;
+    text += ": «" + lend_fill(fit[turn % fit.size()], thing, ask->want, copy_->days_elapsed()) + "»";
+    std::string answers;
+    for (std::size_t k = 0; k < 3; ++k) {
+        const std::string w = lend_answer(k);
+        if (!w.empty()) answers += "  " + std::to_string(k + 1) + " " + w;
+    }
+    return answers.empty() ? text : text + "\n " + answers + "   (responder <1-3>)";
+}
+
+std::string TextGame::lend_answer(std::size_t answer) const {
+    const LifeSystem* life = copy_systems_.life;
+    const FoodSystem* food = copy_systems_.food;
+    const FoodSystem::LifeAsk* ask = food != nullptr && copy_ != nullptr ? food->life_ask(copy_->days_elapsed()) : nullptr;
+    if (life == nullptr || !life->data().talk || ask == nullptr || answer > 2 || lend_asked() == nullptr) return {};
+    const TalkRhythm& r = life->data().talk->rhythm;
+    const std::vector<std::string>& list = ask->decides ? r.lend_answers : r.lend_advice;
+    return answer < list.size() ? lend_fill(list[answer], "grano", 0, copy_->days_elapsed()) : std::string();
+}
+
+// The answer to the request (905): hers (1 all, 2 the half, 3 no) or her word to the head (1 give,
+// 2 do not, 3 nothing). The house that asks replies (replica_pide_*); after a word to the head,
+// what the head did, seen in the day rebuilt with it.
+bool TextGame::lend_answer_command(std::size_t answer, std::ostream& out) {
+    const LifeSystem::Approach* asked = lend_asked();
+    const FoodSystem::LifeAsk* ask = asked != nullptr ? copy_systems_.food->life_ask(copy_->days_elapsed()) : nullptr;
+    if (asked == nullptr || ask == nullptr || answer > 2) {
+        out << "Nadie te ha pedido nada hoy.\n";
+        return true;
+    }
+    const PersonId who = asked->who;
+    const bool decides = ask->decides;
+    const std::string said = lend_answer(answer);
+    // p1 of 905: 0 no / 1 the half / 2 yes (or «les dejaría algo»).
+    static constexpr std::array<std::int64_t, 3> kHers{2, 1, 0};
+    static constexpr std::array<std::int64_t, 3> kWord{2, 0, 1};
+    OrderRequest r;
+    r.day = world_.days_elapsed() + 1;
+    r.kind = order_kind::kLifeLendAnswer;
+    r.target = led_;
+    r.params = {who, decides ? kHers[answer] : kWord[answer], 0, 0};
+    if (!decide(r, out)) return true;
+    if (decides || answer < 2) {
+        out << "Le dices" << (decides ? "" : " a " + said_name(house_head(led_))) << ": «" << said << "»\n";
+    } else {
+        out << said << "\n";
+    }
+    const TalkRhythm* rhythm = copy_systems_.life->data().talk ? &copy_systems_.life->data().talk->rhythm : nullptr;
+    const std::size_t turn = static_cast<std::size_t>(copy_->days_elapsed()) + who;
+    if (decides) {
+        if (rhythm == nullptr) return true;
+        const std::vector<std::string>& replies = rhythm->lend_replies[answer];
+        const bool goes = answer == 2 && turn % 3 == 0;  // to the «no», one in three nothing: they go
+        if (!replies.empty() && !goes) out << tidy_commas(said_name(who) + ":") << " «" << replies[turn % replies.size()] << "»\n";
+        if (goes) out << tidy_commas(said_name(who)) << " se va.\n";
+        return true;
+    }
+    // [→ IRIA] What the head of her house did (the day rebuilt with her word).
+    const FoodSystem::LifeAsk* now = copy_systems_.food->life_ask(copy_->days_elapsed());
+    const std::string head = said_name(house_head(led_));
+    if (now != nullptr) out << (now->given > 0 ? head + " les deja algo." : head + " les dice que no.") << "\n";
+    return true;
+}
+
+// «pedir <casa> [semanas | simiente <cultivo>]» (903), «devolver <casa> [porcentaje]» (904) and
+// «perdonar <casa>» (906) in Una vida: checked first with what the text knows (P686), then the day
+// rebuilt with the order says what the other house answered.
+void TextGame::life_debt_command(std::string_view command, std::span<const std::string_view> words, std::ostream& out) {
+    if (larder_ == nullptr || food_ == nullptr || larder_->castro(castro_) == nullptr || copy_ == nullptr || led_ == kNobody) {
+        out << "Aún no se lleva la comida de las casas: avanza un día.\n";
+        return;
+    }
+    const bool ask = command == "pedir";
+    const bool repay = command == "devolver";
+    if (words.empty() || words.size() > 3) {
+        out << (ask ? "Escribe «pedir <casa> [semanas]» o «pedir <casa> simiente <cultivo>».\n"
+                    : repay ? "Escribe «devolver <casa> [porcentaje]».\n" : "Escribe «perdonar <casa>».\n");
+        return;
+    }
+    const std::span<const LarderHouse> houses = larder_->houses(castro_);
+    const auto lower = [](std::string w) {
+        for (char& c : w) c = static_cast<char>(c >= 'A' && c <= 'Z' ? c - 'A' + 'a' : c);
+        return w;
+    };
+    const LarderHouse* other = nullptr;
+    const LarderHouse* mine = nullptr;
+    for (const LarderHouse& h : houses) {
+        if (std::find(h.members.begin(), h.members.end(), led_) != h.members.end()) mine = &h;
+        if (lower(larder_house_name(h)) == lower(std::string(words[0]))) other = &h;
+    }
+    for (const LarderHouse& h : houses) {
+        for (const PersonId id : h.members) {
+            if (other == nullptr && std::to_string(id) == words[0]) other = &h;
+        }
+    }
+    if (other == nullptr || mine == nullptr) {
+        out << "No encuentro esa casa: escribe el nombre de quien la encabeza, como en «despensa».\n";
+        return;
+    }
+    if (other == mine) {
+        out << "Es tu propia casa.\n";
+        return;
+    }
+    const std::string name = larder_house_name(*other);
+    const bool decides = food_->heads_house(world_, led_, mine->members);
+    const PersonId head = house_head(led_);
+    const auto meets = [](std::span<const PersonId> v, std::span<const PersonId> m) {
+        return std::any_of(v.begin(), v.end(), [&](PersonId q) { return std::find(m.begin(), m.end(), q) != m.end(); });
+    };
+    OrderRequest r;
+    r.day = world_.days_elapsed() + 1;
+    r.target = led_;
+    r.params = {other->house, 0, 0, 0};
+    const TalkRhythm* rhythm = copy_systems_.life != nullptr && copy_systems_.life->data().talk ? &copy_systems_.life->data().talk->rhythm : nullptr;
+    const PersonId other_head = house_head(other->house);
+    const std::size_t turn = static_cast<std::size_t>(copy_->days_elapsed()) + other_head;
+    const auto reply = [&](const std::vector<std::string>& list, std::int64_t day) {
+        if (!list.empty()) out << tidy_commas(said_name(other_head) + ":") << " «" << lend_fill(list[turn % list.size()], "grano", 0, day) << "»\n";
+    };
+    if (ask) {
+        // P1281 (ADR 0080): only between kin; the others trade.
+        if (food_->house_bond(world_, mine->members, other->members) == 0) {
+            out << "[→ IRIA] La casa de " << name << " no es pariente de la tuya: entre vosotros no se presta, se cambia.\n";
+            return;
+        }
+        std::int64_t weeks = 4;
+        std::size_t crop = food_code::kCrops;
+        if (words.size() == 3 && words[1] == "simiente") {
+            crop = crop_named(lower(std::string(words[2])));
+            if (crop == food_code::kCrops) {
+                out << "Los cultivos: escanda, cebada, mijo, panizo o habas.\n";
+                return;
+            }
+            weeks = 1;
+        } else if (words.size() == 2) {
+            const std::string w(words[1]);
+            weeks = w.size() == 1 && w[0] >= '1' && w[0] <= '8' ? w[0] - '0' : 0;
+            if (weeks == 0) {
+                out << "Las semanas, de 1 a 8.\n";
+                return;
+            }
+        } else if (words.size() != 1) {
+            out << "Escribe «pedir <casa> [semanas]» o «pedir <casa> simiente <cultivo>».\n";
+            return;
+        }
+        if (!decides && crop == food_code::kCrops && mine->food >= mine->food_just) {
+            out << "[→ IRIA] " << said_name(head) << " no ve que haga falta pedir: llegáis a la siega.\n";
+            return;
+        }
+        r.kind = order_kind::kLifeAskLoan;
+        r.params[1] = weeks;
+        r.params[2] = crop == food_code::kCrops ? 0 : static_cast<std::int64_t>(crop) + 1;
+        if (!decide(r, out)) return;
+        if (!decides) out << "Se lo dices a " << said_name(head) << ".\n";
+        // What the other house answered, in the day rebuilt with the order (te_dan: 1 yes, 2 less, 3 no, 4 no
+        // because hers said no to them).
+        std::optional<std::size_t> line;
+        for (const Event& e : copy_->events().between(copy_->days_elapsed(), copy_->days_elapsed())) {
+            const auto subject = static_cast<PersonId>(e.subject);
+            const auto object = static_cast<PersonId>(e.object);
+            if (subject == kNobody || object == kNobody || house_head(object) != head || house_head(subject) != other_head) continue;
+            if (e.kind == event_kind::kLoan && loan_value::field(e.value, 2) != loan_value::kAsked) {
+                const std::int64_t want = r.params[2] != 0 ? 0 : weeks * 7 * mine->need_day;
+                line = loan_value::kcal_of(e.value) >= want ? 0 : 1;
+            } else if (e.kind == event_kind::kLoanRefused) {
+                line = loan_value::field(e.value, 0) == loan_value::kRefusedBefore ? 3 : 2;
+            }
+        }
+        if (line && rhythm != nullptr && *line < rhythm->lend_given.size()) {
+            out << tidy_commas(said_name(other_head) + ":") << " «" << rhythm->lend_given[*line] << "»\n";
+        }
+        return;
+    }
+    // 904 and 906: what is owed between the two houses.
+    std::int64_t first_day = -1;
+    for (const Debt& d : food_->debts()) {
+        const bool here = d.settlement == castro_ && !d.lender.empty() &&
+                          (repay ? meets(d.borrower, mine->members) && meets(d.lender, other->members)
+                                 : meets(d.borrower, other->members) && meets(d.lender, mine->members));
+        if (here && first_day < 0) first_day = d.day;
+    }
+    if (first_day < 0) {
+        out << (repay ? "Tu casa no le debe nada a la de " + name : "La casa de " + name + " no le debe nada a la tuya") << ".\n";
+        return;
+    }
+    if (!decides) {
+        out << "[→ IRIA] Eso lo decide " << said_name(head) << ".\n";
+        return;
+    }
+    r.kind = repay ? order_kind::kLifeRepay : order_kind::kLifeForgive;
+    if (repay) {
+        std::int64_t pct = 100;
+        if (words.size() == 2) {
+            const std::string w(words[1]);
+            pct = 0;
+            for (const char c : w) pct = c >= '0' && c <= '9' && pct <= 100 ? pct * 10 + (c - '0') : 1000;
+            if (pct < 1 || pct > 100) {
+                out << "El porcentaje, de 1 a 100.\n";
+                return;
+            }
+        }
+        r.params[1] = pct;
+    }
+    if (!decide(r, out)) return;
+    if (rhythm == nullptr) return;
+    const std::vector<std::string>& said = repay ? rhythm->repay_now : rhythm->forgive;
+    if (!said.empty()) out << "Le dices: «" << lend_fill(said.front(), "grano", 0, first_day) << "»\n";
+    reply(repay ? rhythm->repay_now_replies : rhythm->forgive_replies, first_day);
+}
+
+// E2d (§20 of the bank): the head of a house that gave back to hers (devuelven, devuelven_parte, with
+// gracias_devuelto one time in two) or of the house that forgave hers (te_perdonan). {estacion}: the
+// season of the last loan between the two houses; {cantidad}: what was given back today.
+std::string TextGame::debt_company_words(const LifeSystem::Approach& a) const {
+    const LifeSystem* life = copy_systems_.life;
+    if (life == nullptr || !life->data().talk || copy_ == nullptr || copy_systems_.agenda == nullptr) return {};
+    const TalkRhythm& r = life->data().talk->rhythm;
+    const AgendaSystem& agenda = *copy_systems_.agenda;
+    const PersonId mine = agenda.household_of(led_);
+    const PersonId theirs = agenda.household_of(a.who);
+    const std::int64_t today = copy_->days_elapsed();
+    const bool forgiven = a.detail == chat_code::kForgiven;
+    // The last loan from the house that gave to the one that took.
+    const PersonId giver = forgiven ? theirs : mine;
+    const PersonId taker = forgiven ? mine : theirs;
+    std::int64_t lent_day = today;
+    std::int64_t back = 0;
+    for (const Event& e : copy_->events().between(std::max<std::int64_t>(0, today - 3 * kDaysPerYear), today)) {
+        if (e.subject == 0 || e.object == 0) continue;
+        const PersonId sub = agenda.household_of(static_cast<PersonId>(e.subject));
+        const PersonId obj = agenda.household_of(static_cast<PersonId>(e.object));
+        if (e.kind == event_kind::kLoan && sub == giver && obj == taker) lent_day = e.day;
+        if (e.kind == event_kind::kRepaid && e.day == today && sub == theirs && obj == mine) back += loan_value::kcal_of(e.value);
+    }
+    const std::vector<std::string>& list = a.detail == chat_code::kRepaid ? r.repaid : a.detail == chat_code::kRepaidPart ? r.repaid_part : r.forgiven;
+    if (list.empty()) return {};
+    const std::size_t turn = static_cast<std::size_t>(today) + a.who;
+    std::string words = lend_fill(list[turn % list.size()], "grano", back, lent_day);
+    if (a.detail == chat_code::kRepaid && !r.repaid_thanks.empty() && turn % 2 == 0) {
+        words += " " + r.repaid_thanks[(turn / 2) % r.repaid_thanks.size()];
+    }
+    return name_of(a.who) + ": «" + words + "»";
 }
 
 }  // namespace galsim::text

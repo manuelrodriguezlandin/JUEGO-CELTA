@@ -75,6 +75,7 @@ class DemographySystem;
 class NeedsSystem;
 class NeighbourSystem;
 class ConflictSystem;
+class LifeSystem;
 class MountainSystem;
 class SkillsSystem;
 class ZonesSystem;
@@ -241,6 +242,12 @@ struct FoodParams {
     std::int32_t trust_loan_unpaid = 2;     // confianza_encargo_no_vuelve: lost with the house that lent on your errand (trust cause 12)
     std::int32_t trust_forgive = 1;         // confianza_perdon_pedido: won with the house forgiven (trust cause 13)
     std::int32_t reserve_cost = 5;          // coste_abrir_reserva: prestige to open the reserve (901; P1317)
+    // E2d, Una vida (§16.6, P1279): the word of the led person to the head of her house (905, when she
+    // does not head it) multiplies its «yes»; a house your house said no to says no to yours this long (903).
+    Fixed advice_yes;                       // consejo_si (x1.3)
+    Fixed advice_no;                        // consejo_no (x0.7)
+    std::int32_t refused_days = 365;        // reciprocidad_dias
+    std::int32_t life_ask_wait_days = 61;   // espera_pedir_vida_dias (E-M21): the same house asks hers again after this
     Fixed yes_grade1;                  // si_grado1
     Fixed yes_grade2;                  // si_grado2
     Fixed yes_overdue;                 // si_con_deuda_vencida
@@ -569,6 +576,7 @@ inline constexpr std::uint8_t kAsked = 0;      // pedido
 inline constexpr std::uint8_t kOrdered = 1;    // encargo tuyo (900)
 inline constexpr std::uint8_t kReserve = 2;    // la reserva del castro abierta (901): lender 0
 inline constexpr std::uint8_t kSeed = 3;       // simiente (P1067)
+inline constexpr std::uint8_t kLife = 4;       // Una vida: your house asked (903)
 inline constexpr std::uint8_t kNoReturn = 5;   // sin devolver (P1074: a house that cannot work)
 // Reasons of a refusal (kLoanRefused).
 inline constexpr std::uint8_t kNoSpare = 0;    // no le sobra
@@ -577,9 +585,12 @@ inline constexpr std::uint8_t kOverdueHere = 2;  // deuda vencida con esa casa
 inline constexpr std::uint8_t kErrandNo = 3;     // no a tu encargo de prestar (900)
 inline constexpr std::uint8_t kWontForgive = 4;  // no a tu encargo de perdonar (902)
 inline constexpr std::uint8_t kNothingAbove = 5; // 900: nada por encima de su lo justo (the sure «no»)
-// kRepaid flags: bit 0 in time, bit 1 all of it.
+inline constexpr std::uint8_t kYouSaidNo = 6;    // Una vida: your house said no (905), kept for the reciprocity
+inline constexpr std::uint8_t kRefusedBefore = 7;  // Una vida (903): «cuando os pedimos nosotros, no hubo nada»
+// kRepaid flags: bit 0 in time, bit 1 all of it, bit 2 given back by your word (904, Una vida).
 inline constexpr std::uint8_t kInTime = 1;
 inline constexpr std::uint8_t kAll = 2;
+inline constexpr std::uint8_t kByYou = 4;
 // kDebtForgiven reasons.
 inline constexpr std::uint8_t kCouldNot = 0;    // no pudo
 inline constexpr std::uint8_t kNobodyLeft = 1;  // no queda nadie de la casa que debía
@@ -1074,6 +1085,24 @@ public:
     void set_larder_data(const LarderData* larder) noexcept { larder_ = larder; }
     // E2d (901): the prestige it costs to open the reserve (can_spend).
     void set_prestige(const PrestigeSystem* prestige) noexcept { prestige_ = prestige; }
+    // E2d, Una vida (§16.6): who the player is (read only; null or El común: nothing changes).
+    void set_life(const LifeSystem* life) noexcept { life_ = life; }
+    // E2d, Una vida (§16.6, P1279): the first request of the day that reached the house of the led
+    // person (derived of the day, never saved; the life reads it the same day, after the food).
+    struct LifeAsk {
+        PersonId asker = kNobody;     // the head of the house that asks (who comes)
+        PersonId asked = kNobody;     // the house asked (lowest member), the led person's
+        std::int64_t want = 0;        // kcal asked
+        std::uint8_t crop = 0xFF;     // the crop of a request for seed; 0xFF: food
+        bool decides = false;         // she heads her house or is the head's partner
+        std::uint8_t answer = 1;      // 905's p1 used (0 no, 1 half, 2 yes; advice: 0 no, 1 nothing, 2 give)
+        std::int64_t given = 0;       // kcal lent
+    };
+    const LifeAsk* life_ask(std::int64_t today) const noexcept {
+        return life_ask_day_ == today && life_ask_.asker != kNobody ? &life_ask_ : nullptr;
+    }
+    // Whether `led` heads her house `members` or is the partner of who does (Una vida decides).
+    bool heads_house(const World& world, PersonId led, std::span<const PersonId> members) const;
     // E2a (§16.2, P1197): the weights (millionths) of the classes in the food
     // of the founding, of a newcomer and of a game saved before E2: the
     // starting area of each crop x its yield (the beans with their whole part).
@@ -1278,6 +1307,27 @@ private:
     };
     std::int64_t meals_day_ = -1;
     std::vector<PersonMeal> meals_;
+    // Order 905 of the led person (Una vida, E2d): her answer to a house that asks hers today, by
+    // the asker (a person of that house). Taken in on_order and used the same day; never saved.
+    struct LendAnswer {
+        PersonId asker = kNobody;
+        std::uint8_t answer = 1;
+    };
+    std::int64_t lend_answers_day_ = -1;
+    std::vector<LendAnswer> lend_answers_;
+    LifeAsk life_ask_{};               // derived: today's request to her house (life_ask)
+    std::int64_t life_ask_day_ = -1;
+    const LifeSystem* life_ = nullptr;
+    // Una vida (§16.6): 903, 904 and 906 (food_orders.cpp).
+    OrderResult life_order(World& world, const Order& order);
+    // The led person of Una vida in `members`, or kNobody (El común, or not in that house).
+    PersonId led_in(const World& world, std::span<const PersonId> members) const;
+    // The answer of 905 for the house `asker_members` today (1, half, without one).
+    std::uint8_t lend_answer(const World& world, std::span<const PersonId> asker_members) const;
+    // A house's lack of the seed of `crop` for its sowing (kcal of its grain; negative: to spare) and
+    // what it has of that grain above its own seed and margen_simiente (P1067; the lending and 903).
+    std::pair<std::int64_t, std::int64_t> seed_lack_spare(const World& world, SettlementId sid, const HouseFood& h,
+                                                          std::size_t crop) const;
     YearWeather weather_;
     bool has_weather_ = false;
     std::uint8_t forced_year_ = food_code::kAnyYear;

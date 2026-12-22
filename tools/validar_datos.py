@@ -1128,7 +1128,9 @@ FOOD_PARAMETERS = {
     "perdon_si": ("proporcion", 0, 1, "num"),
     "prestigio_repartir": ("prestigio", 0, 20, "int"), "prestigio_repartir_corto": ("prestigio", 0, 20, "int"),
     "prestigio_repartir_tope": ("prestigio", 0, 50, "int"), "confianza_encargo_no_vuelve": ("confianza", 0, 20, "int"),
-    "confianza_perdon_pedido": ("confianza", 0, 20, "int"), "coste_abrir_reserva": ("prestigio", 0, 50, "int"), "si_grado2": ("proporcion", 0, 1, "num"),
+    "confianza_perdon_pedido": ("confianza", 0, 20, "int"), "coste_abrir_reserva": ("prestigio", 0, 50, "int"), "consejo_si": ("factor", 1, 3, "num"),
+    "consejo_no": ("factor", 0, 1, "num"), "reciprocidad_dias": ("dias", 0, 3650, "int"),
+    "espera_pedir_vida_dias": ("dias", 0, 365, "int"), "si_grado2": ("proporcion", 0, 1, "num"),
     "si_con_deuda_vencida": ("proporcion", 0, 1, "num"), "factor_generosa": ("proporcion", 0, 2, "num"),
     "factor_celosa": ("proporcion", 0, 2, "num"), "no_devuelve_celosa": ("proporcion", 0, 1, "num"),
     "plazo_dias": ("dias", 1, 3650, "int"), "perdon_anios": ("anios", 0, 20, "int"),
@@ -2457,12 +2459,12 @@ def check_talk(rel, doc: dict, errors: list[str]) -> None:
                      "pista_velada_asamblea": 1, "alba_en_balde_asamblea": 2, "muerte_criatura_cuenta_propia": 2,
                      "nacimiento_propio": 2, "respuesta_robo_vecinos": 2, "respuesta_cerrado": 2, "replica_cerrado_como": 3,
                      "respuesta_no_cerrado": 2, "respuesta_con_fuera": 2, "respuesta_parte": 3, "respuesta_tu_casa": 2,
-                     "replica_tu_lado": 3}
+                     "replica_tu_lado": 3, "respuesta_pide": 3, "pide_no_encabezas": 3, "te_dan": 4, "devolver_ya": 1, "perdonar": 1, "deuda_10b": 3, "replica_cerrado_como_deuda": 3}
             lists = ("velada_entrada", "reproche_motivo", "cumplido", "gracias", "velada_obra", "aviso_alba",
                      "velada_casa_obra", "comida_replica_1", "comida_replica_2", "comida_replica_3", "gracias_luto",
                      "viene_enfermo", "viene_nacimiento", "viene_luto", "viene_ti_llegada",
                      "viene_ti_enfermo", "respuesta_misma_casa", "robo_vecino_replica", "replica_no_cerrado",
-                     "replica_con_fuera", "replica_parte") + tuple(fixed)
+                     "replica_con_fuera", "replica_parte", "pide_grano", "pide_simiente", "replica_pide_si", "replica_pide_mitad", "replica_pide_no", "devuelven", "devuelven_parte", "gracias_devuelto", "replica_devolver_ya", "replica_perdonar", "te_perdonan", "deuda_10a", "deuda_10c", "deuda_10d") + tuple(fixed)
             for key in lists:
                 v = rhythm.get(key, [])
                 if not isinstance(v, list) or any(not isinstance(t, str) or not t for t in v):
