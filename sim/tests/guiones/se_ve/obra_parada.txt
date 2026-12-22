@@ -1,0 +1,19 @@
+# Calidad 0082 f (P1353, P1307): a work without advance for 14 days says why, once in the report
+# (block 2 if you can mend it: material or people) and always in «obras». Seed 42, El común: the
+# huts of Reburrus and Deocena, houses of one adult, stall while their only adult mills, reaps or spins.
+dia 60
+dia 60
+dia 60
+dia 60
+dia 60
+dia 60
+dia 60
+dia 60
+dia 60
+dia 60
+dia 60
+dia 60
+dia 60
+dia 60
+obras
+fin

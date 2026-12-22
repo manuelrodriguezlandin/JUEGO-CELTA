@@ -1883,7 +1883,7 @@ Con alguien de tu casa hablando de alguien de tu casa, igual. Los chismes 8b–8
 
 ### `respuesta_siega` · grupo siega: 1b `siega_lluvia` (orden fijo)
 1. «Mañana os ayudo a meterla.» (el compromiso que ya existe)
-2. «Ojalá escampe.»
+2. «A ver si escampa.» (Antía, 22-12-2026: «Ojalá escampe.» no pasa la guía de habla, «ojalá» viene del árabe; va «a ver si…», como en §13 C)
 3. «Ya veremos.» (por defecto)
 
 Con alguien de tu casa, la 1 es «Mañana la metemos.» (sin compromiso nuevo: la siega ya es de tu casa, como «Allí estaré.» de §21).
@@ -1892,6 +1892,7 @@ Con alguien de tu casa, la 1 es «Mañana la metemos.» (sin compromiso nuevo: l
 1. «¿Ha dado bien?» → réplica, con la condición de la coletilla de 1d:
    - buena: «Mejor de lo que pensábamos.» · «No nos quejamos.»
    - mala: «Poco. Pero algo es.» · «Menos que otros años.»
+   - ni buena ni mala: «No nos quejamos.» (Antía, 22-12-2026: la cosecha corriente, entre las dos rayas de 1d, también necesita réplica; tomo la segunda de la buena, sin frase nueva)
 2. «Ya está dentro, que es lo que importa.» (cambio: «Bien hecho.» suena a maestro que corrige, no a vecino)
 3. «Una cosa menos, sí.» (por defecto)
 

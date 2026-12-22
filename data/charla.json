@@ -1075,6 +1075,84 @@
        "por_defecto": true
       }
      ]
+    },
+    {
+     "id": "siega",
+     "respuestas": [
+      {
+       "id": "os_ayudo",
+       "textos": [
+        "Mañana os ayudo a meterla.",
+        {
+         "texto": "Mañana la metemos.",
+         "si": "de_tu_casa"
+        }
+       ]
+      },
+      {
+       "id": "a_ver_si_escampa",
+       "textos": [
+        "A ver si escampa."
+       ]
+      },
+      {
+       "id": "ya_veremos",
+       "textos": [
+        "Ya veremos."
+       ],
+       "por_defecto": true
+      }
+     ]
+    },
+    {
+     "id": "cosecha_hecha",
+     "respuestas": [
+      {
+       "id": "ha_dado_bien",
+       "textos": [
+        "¿Ha dado bien?",
+        {
+         "texto": "¿Y cuánto ha dado?",
+         "si": "de_tu_casa"
+        }
+       ],
+       "replicas": [
+        {
+         "si": "cosecha_buena",
+         "textos": [
+          "Mejor de lo que pensábamos.",
+          "No nos quejamos."
+         ]
+        },
+        {
+         "si": "cosecha_mala",
+         "textos": [
+          "Poco. Pero algo es.",
+          "Menos que otros años."
+         ]
+        },
+        {
+         "si": "",
+         "textos": [
+          "No nos quejamos."
+         ]
+        }
+       ]
+      },
+      {
+       "id": "ya_esta_dentro",
+       "textos": [
+        "Ya está dentro, que es lo que importa."
+       ]
+      },
+      {
+       "id": "una_cosa_menos",
+       "textos": [
+        "Una cosa menos, sí."
+       ],
+       "por_defecto": true
+      }
+     ]
     }
    ]
   },
@@ -1493,6 +1571,32 @@
      ],
      "por_defecto": true
     }
+   ],
+   "grupos": [
+    {
+     "id": "elogio",
+     "respuestas": [
+      {
+       "id": "se_lo_ha_ganado",
+       "textos": [
+        "Se lo ha ganado."
+       ]
+      },
+      {
+       "id": "que_nos_ensene",
+       "textos": [
+        "A ver si nos enseña a los demás."
+       ]
+      },
+      {
+       "id": "ya_se_le_ve",
+       "textos": [
+        "Ya se le ve."
+       ],
+       "por_defecto": true
+      }
+     ]
+    }
    ]
   },
   {
@@ -1601,20 +1705,40 @@
    "tema": 1,
    "fuente": "tiempo_dia",
    "textos": [
-    "No para de llover. Hoy no se seca nada.",
-    "Con esta agua, los caminos estarán hechos barro.",
-    "Por poniente viene más agua.",
-    "Otra vez mojados hasta los huesos.",
-    "Si sigue así, los regatos se saldrán.",
-    "Con esta lluvia no hay quien encienda la leña.",
+    {
+     "texto": "No para de llover. Hoy no se seca nada.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Con esta agua, los caminos estarán hechos barro.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Por poniente viene más agua.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Otra vez mojados hasta los huesos.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Si sigue así, los regatos se saldrán.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Con esta lluvia no hay quien encienda la leña.",
+     "sin_sujeto": true
+    },
     {
      "texto": "Agua otra vez.",
      "si": "callada",
+     "sin_sujeto": true,
      "sin_respuesta": true
     },
     {
      "texto": "Llueve y llueve. Cuando la niebla no se levanta del valle por la mañana, ya no escampa en todo el día.",
-     "si": "habladora"
+     "si": "habladora",
+     "sin_sujeto": true
     }
    ],
    "revisado_iria": false,
@@ -1626,19 +1750,39 @@
    "tema": 1,
    "fuente": "tiempo_dia",
    "textos": [
-    "Si sigue así, no se secan los haces.",
-    "Con esta agua, el grano se nos va a echar a perder en la espiga.",
-    "Hay que meter lo segado antes de que caiga más.",
-    "Tanto trabajo para que ahora se moje.",
-    "Cada día que llueve en la siega es grano que se pierde.",
-    "Mañana, si escampa, todos al campo. Hasta los pequeños.",
+    {
+     "texto": "Si sigue así, no se secan los haces.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Con esta agua, el grano se nos va a echar a perder en la espiga.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Hay que meter lo segado antes de que caiga más.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Tanto trabajo para que ahora se moje.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Cada día que llueve en la siega es grano que se pierde.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Mañana, si escampa, todos al campo. Hasta los pequeños.",
+     "sin_sujeto": true
+    },
     {
      "texto": "Mal año para segar.",
      "si": "callada",
+     "sin_sujeto": true,
      "sin_respuesta": true
     }
    ],
-   "revisado_iria": false
+   "revisado_iria": false,
+   "grupo_respuesta": "siega"
   },
   {
    "id": "helada",
@@ -1646,18 +1790,35 @@
    "tema": 1,
    "fuente": "tiempo_dia",
    "textos": [
-    "Esta noche hiela. Mañana el campo estará duro como piedra.",
-    "Noche clara y sin viento: mañana, escarcha.",
-    "Esta noche, las terneras y los corderos dentro.",
-    "Con este frío, la leña se va el doble.",
+    {
+     "texto": "Esta noche hiela. Mañana el campo estará duro como piedra.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Noche clara y sin viento: mañana, escarcha.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Esta noche, las terneras y los corderos dentro.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Con este frío, la leña se va el doble.",
+     "sin_sujeto": true
+    },
     {
      "texto": "La helada ha quemado lo tierno del campo.",
-     "si": "helada_tardia"
+     "si": "helada_tardia",
+     "sin_sujeto": true
     },
-    "No siento los dedos. Que no falte fuego esta noche.",
+    {
+     "texto": "No siento los dedos. Que no falte fuego esta noche.",
+     "sin_sujeto": true
+    },
     {
      "texto": "Hoy la escarcha no se ha ido hasta media mañana.",
-     "despues": "Ayer la escarcha no se fue hasta media mañana."
+     "despues": "Ayer la escarcha no se fue hasta media mañana.",
+     "sin_sujeto": true
     }
    ],
    "revisado_iria": false,
@@ -1691,21 +1852,39 @@
    "tema": 1,
    "fuente": "cosecha",
    "textos": [
-    "Ya tenemos {cultivo} en casa.",
-    "Hemos acabado con {cultivo}. Me duele toda la espalda.",
-    "{cultivo}, dentro. Una cosa menos.",
+    {
+     "texto": "Ya tenemos {cultivo} en casa.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Hemos acabado con {cultivo}. Me duele toda la espalda.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "{cultivo}, dentro. Una cosa menos.",
+     "sin_sujeto": true
+    },
     {
      "texto": "Hoy hemos recogido lo último de {cultivo}.",
-     "despues": "Ayer recogimos lo último de {cultivo}."
+     "despues": "Ayer recogimos lo último de {cultivo}.",
+     "sin_sujeto": true
     },
-    "Con {cultivo} dentro se duerme más tranquilo.",
-    "Este año {cultivo} nos ha dado {como}.",
+    {
+     "texto": "Con {cultivo} dentro se duerme más tranquilo.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Este año {cultivo} nos ha dado {como}.",
+     "sin_sujeto": true
+    },
     {
      "texto": "La escanda la guardamos en espiga, que así aguanta.",
-     "si": "cultivo_escanda"
+     "si": "cultivo_escanda",
+     "sin_sujeto": true
     }
    ],
-   "revisado_iria": false
+   "revisado_iria": false,
+   "grupo_respuesta": "cosecha_hecha"
   },
   {
    "id": "verano_seco",
@@ -1715,22 +1894,40 @@
    "textos": [
     {
      "texto": "No cae una gota desde hace días. El mijo lo nota.",
-     "si": "mijo_sembrado"
+     "si": "mijo_sembrado",
+     "sin_sujeto": true
     },
-    "La fuente baja cada día más.",
-    "El pasto está amarillo. Las vacas tienen que subir más arriba.",
-    "La tierra se abre de seca.",
+    {
+     "texto": "La fuente baja cada día más.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "El pasto está amarillo. Las vacas tienen que subir más arriba.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "La tierra se abre de seca.",
+     "sin_sujeto": true
+    },
     {
      "texto": "Si no llueve pronto, el panizo se queda en nada.",
-     "si": "panizo_sembrado"
+     "si": "panizo_sembrado",
+     "sin_sujeto": true
     },
-    "Polvo en todo el camino. Hace años que no veía un verano así.",
+    {
+     "texto": "Polvo en todo el camino. Hace años que no veía un verano así.",
+     "sin_sujeto": true
+    },
     {
      "texto": "Seco. Muy seco.",
      "si": "callada",
+     "sin_sujeto": true,
      "sin_respuesta": true
     },
-    "A ver si llueve antes de que se agoste todo."
+    {
+     "texto": "A ver si llueve antes de que se agoste todo.",
+     "sin_sujeto": true
+    }
    ],
    "revisado_iria": false
   },
@@ -1742,18 +1939,38 @@
    "textos": [
     {
      "texto": "Tanta agua pudre la simiente en la tierra.",
-     "si": "tras_siembra"
+     "si": "tras_siembra",
+     "sin_sujeto": true
     },
-    "Llevamos días sin ver el sol.",
+    {
+     "texto": "Llevamos días sin ver el sol.",
+     "sin_sujeto": true
+    },
     {
      "texto": "Con el campo así no hay quien siembre.",
-     "si": "en_siembra"
+     "si": "en_siembra",
+     "sin_sujeto": true
     },
-    "El río viene crecido y turbio.",
-    "Se nos moja todo: la leña, la ropa, el grano.",
-    "Este año el agua no da respiro.",
-    "No hay manera de secar nada junto al fuego.",
-    "Los caminos están hechos un barrizal."
+    {
+     "texto": "El río viene crecido y turbio.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Se nos moja todo: la leña, la ropa, el grano.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Este año el agua no da respiro.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "No hay manera de secar nada junto al fuego.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Los caminos están hechos un barrizal.",
+     "sin_sujeto": true
+    }
    ],
    "revisado_iria": false,
    "grupo_respuesta": "tiempo"
@@ -1764,16 +1981,35 @@
    "tema": 1,
    "fuente": "tiempo_anio",
    "textos": [
-    "Qué noche. Pensé que el viento se llevaba la casa.",
-    "El temporal ha tumbado ramas por todo el monte.",
-    "¿Cómo ha aguantado vuestra cubierta?",
-    "No he pegado ojo con el viento.",
+    {
+     "texto": "Qué noche. Pensé que el viento se llevaba la casa.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "El temporal ha tumbado ramas por todo el monte.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "¿Cómo ha aguantado vuestra cubierta?",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "No he pegado ojo con el viento.",
+     "sin_sujeto": true
+    },
     {
      "texto": "Así entra el invierno: a golpes.",
-     "si": "otono_invierno"
+     "si": "otono_invierno",
+     "sin_sujeto": true
     },
-    "Menos mal que ya ha pasado.",
-    "Hoy toca recoger lo que tiró el viento."
+    {
+     "texto": "Menos mal que ya ha pasado.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Hoy toca recoger lo que tiró el viento.",
+     "sin_sujeto": true
+    }
    ],
    "revisado_iria": false,
    "grupo_respuesta": "tiempo"
@@ -1784,12 +2020,30 @@
    "tema": 1,
    "fuente": "faena",
    "textos": [
-    "Ya se acerca {faena}. Habrá que estar todos.",
-    "Con {faena} encima, no hay día que llegue.",
-    "Después de {faena} se descansará algo.",
-    "Con {faena} no se puede esperar.",
-    "Pronto, {faena}. Hay que tenerlo todo a punto.",
-    "Cada año {faena} llega antes."
+    {
+     "texto": "Ya se acerca {faena}. Habrá que estar todos.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Con {faena} encima, no hay día que llegue.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Después de {faena} se descansará algo.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Con {faena} no se puede esperar.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Pronto, {faena}. Hay que tenerlo todo a punto.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Cada año {faena} llega antes.",
+     "sin_sujeto": true
+    }
    ],
    "revisado_iria": false,
    "grupo_respuesta": "faena"
@@ -1801,13 +2055,34 @@
    "fuente": "anio_bellota",
    "si": "bellota_buena",
    "textos": [
-    "Este año los robles vienen cargados de bellota.",
-    "Mira las ramas: no caben más bellotas.",
-    "Con tanta bellota, el invierno será menos duro.",
-    "Bajo los robles no se va a poder pisar sin aplastar bellota.",
-    "Este año habrá pan de bellota para rato.",
-    "Buen año para los cerdos.",
-    "Habrá que tener cestos para tanta bellota."
+    {
+     "texto": "Este año los robles vienen cargados de bellota.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Mira las ramas: no caben más bellotas.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Con tanta bellota, el invierno será menos duro.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Bajo los robles no se va a poder pisar sin aplastar bellota.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Este año habrá pan de bellota para rato.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Buen año para los cerdos.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Habrá que tener cestos para tanta bellota.",
+     "sin_sujeto": true
+    }
    ],
    "revisado_iria": false,
    "grupo_respuesta": "bellota"
@@ -1819,15 +2094,34 @@
    "fuente": "anio_bellota",
    "si": "bellota_mala",
    "textos": [
-    "Este año los robles no dan casi nada.",
-    "Poca bellota este año. Mal asunto para el invierno.",
-    "He mirado los robles: apenas hay bellota.",
-    "Sin bellota, el grano tendrá que durar más.",
-    "Este año, pan de bellota para pocos días.",
-    "Los cerdos lo van a notar: no hay bellota.",
+    {
+     "texto": "Este año los robles no dan casi nada.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Poca bellota este año. Mal asunto para el invierno.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "He mirado los robles: apenas hay bellota.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Sin bellota, el grano tendrá que durar más.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Este año, pan de bellota para pocos días.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Los cerdos lo van a notar: no hay bellota.",
+     "sin_sujeto": true
+    },
     {
      "texto": "Mal año de bellota.",
      "si": "callada",
+     "sin_sujeto": true,
      "sin_respuesta": true
     }
    ],
@@ -1840,11 +2134,26 @@
    "tema": 2,
    "fuente": "catarro",
    "textos": [
-    "{persona} no para de toser. Esta noche le ardía el cuerpo.",
-    "{persona} tiene fiebre. Está en un rincón, tapad{o|a} hasta arriba.",
-    "A {persona} le arde la frente desde ayer.",
-    "{persona} tose y tiembla, y eso que está junto al fuego.",
-    "Anoche {persona} no dejó dormir a nadie con la tos.",
+    {
+     "texto": "{persona} no para de toser. Esta noche le ardía el cuerpo.",
+     "testigo": true
+    },
+    {
+     "texto": "{persona} tiene fiebre. Está en un rincón, tapad{o|a} hasta arriba.",
+     "testigo": true
+    },
+    {
+     "texto": "A {persona} le arde la frente desde ayer.",
+     "testigo": true
+    },
+    {
+     "texto": "{persona} tose y tiembla, y eso que está junto al fuego.",
+     "testigo": true
+    },
+    {
+     "texto": "Anoche {persona} no dejó dormir a nadie con la tos.",
+     "testigo": true
+    },
     "{persona} está con fiebre y no {lo|la} dejan levantarse.",
     {
      "texto": "{persona}, con fiebre.",
@@ -1868,9 +2177,13 @@
     "{persona} no se levanta. Van {dias}.",
     {
      "texto": "A {persona} le silba el pecho al respirar. No me gusta nada.",
-     "si": "mal_de_pecho"
+     "si": "mal_de_pecho",
+     "testigo": true
     },
-    "{persona} sigue en cama. Tiene la cara del color de la ceniza.",
+    {
+     "texto": "{persona} sigue en cama. Tiene la cara del color de la ceniza.",
+     "testigo": true
+    },
     {
      "texto": "En {casa} alguien se queda siempre con {persona}. No mejora.",
      "si": "alguien_cuida"
@@ -1894,9 +2207,15 @@
      "texto": "En {casa} ya casi no les queda grano. Comen una vez al día.",
      "si": "se_saltan_comidas"
     },
-    "{los_de} andan escasos. Ya se les nota en la cara.",
+    {
+     "texto": "{los_de} andan escasos. Ya se les nota en la cara.",
+     "testigo": true
+    },
     "A {los_de} no les llega hasta la siega. Lo dicen ellos mismos.",
-    "He visto a {los_de} rascando el fondo de los cestos.",
+    {
+     "texto": "He visto a {los_de} rascando el fondo de los cestos.",
+     "testigo": true
+    },
     {
      "texto": "{los_de} ya tiran de la bellota todo el día.",
      "si": "casa_con_bellota"
@@ -1916,28 +2235,60 @@
    "tema": 2,
    "fuente": "escasez",
    "textos": [
-    "En casa ya casi no nos queda grano.",
-    "No llegamos a la siega. Lo veo en los cestos.",
+    {
+     "texto": "En casa ya casi no nos queda grano.",
+     "testigo": true,
+     "sin_sujeto": true
+    },
+    {
+     "texto": "No llegamos a la siega. Lo veo en los cestos.",
+     "testigo": true,
+     "sin_sujeto": true
+    },
     {
      "texto": "Comemos una vez al día, y aun así no llega.",
-     "si": "se_saltan_comidas"
+     "si": "se_saltan_comidas",
+     "testigo": true,
+     "sin_sujeto": true
     },
     {
      "texto": "Los pequeños piden y no hay qué darles.",
-     "si": "hay_menores_en_casa"
+     "si": "hay_menores_en_casa",
+     "testigo": true,
+     "sin_sujeto": true
     },
     {
      "texto": "Ya estamos tirando de la bellota.",
-     "si": "casa_con_bellota"
+     "si": "casa_con_bellota",
+     "testigo": true,
+     "sin_sujeto": true
     },
     {
      "texto": "Hemos tenido que echar mano de lo que guardábamos para sembrar.",
-     "si": "tras_simiente_comida"
+     "si": "tras_simiente_comida",
+     "testigo": true,
+     "sin_sujeto": true
     },
-    "No sé cómo vamos a llegar al verano.",
-    "Este año no nos llega.",
-    "Hay días que no sé qué poner en la olla.",
-    "Cada puñado que sacamos lo miramos dos veces."
+    {
+     "texto": "No sé cómo vamos a llegar al verano.",
+     "testigo": true,
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Este año no nos llega.",
+     "testigo": true,
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Hay días que no sé qué poner en la olla.",
+     "testigo": true,
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Cada puñado que sacamos lo miramos dos veces.",
+     "testigo": true,
+     "sin_sujeto": true
+    }
    ],
    "revisado_iria": false
   },
@@ -1948,8 +2299,14 @@
    "fuente": "hambre_dias",
    "textos": [
     "{persona} lleva {dias} comiendo casi nada.",
-    "{persona} está en los huesos.",
-    "{persona} apenas se tiene en pie de hambre.",
+    {
+     "texto": "{persona} está en los huesos.",
+     "testigo": true
+    },
+    {
+     "texto": "{persona} apenas se tiene en pie de hambre.",
+     "testigo": true
+    },
     "A {persona} se le va la fuerza de no comer.",
     "{persona} apenas ha comido en {dias}.",
     "Hay que hacer algo por {persona}. Así no aguanta."
@@ -1962,11 +2319,20 @@
    "tema": 2,
    "fuente": "agotamiento",
    "textos": [
-    "{persona} no puede más. Se ha quedado dormid{o|a} con la comida en la mano.",
-    "A {persona} le tiemblan las piernas de tanto trabajo.",
+    {
+     "texto": "{persona} no puede más. Se ha quedado dormid{o|a} con la comida en la mano.",
+     "testigo": true
+    },
+    {
+     "texto": "A {persona} le tiemblan las piernas de tanto trabajo.",
+     "testigo": true
+    },
     "{persona} no para en todo el día. Un día se va a caer.",
     "{persona} está rendid{o|a}. Necesita un día sin cargar nada.",
-    "Mira la cara que trae {persona}. Está agotad{o|a}.",
+    {
+     "texto": "Mira la cara que trae {persona}. Está agotad{o|a}.",
+     "testigo": true
+    },
     "{persona} ya no da más de sí."
    ],
    "revisado_iria": false
@@ -1985,12 +2351,16 @@
     "En {casa} hay una boca más: {madre} ha tenido {criatura}.",
     {
      "texto": "¿Te has enterado? {madre} ha tenido {criatura}.",
-     "primera_vez": true
+     "primera_vez": true,
+     "testigo": true
     },
     "{madre} ya ha dado a luz. Ahora descansa.",
     "Ya ha nacido la criatura de {madre}: {criatura}.",
     "{madre} ha tenido {criatura}. Habrá que llevarles algo.",
-    "En casa de {madre} ya se oye llorar a {criatura}."
+    {
+     "texto": "En casa de {madre} ya se oye llorar a {criatura}.",
+     "testigo": true
+    }
    ],
    "revisado_iria": false
   },
@@ -2021,13 +2391,17 @@
    "textos": [
     {
      "texto": "Se nos ha ido {persona}. Su {pariente_suyo} no ha dicho palabra en todo el día.",
-     "si": "tiene_pariente_en_castro"
+     "si": "tiene_pariente_en_castro",
+     "testigo": true
     },
     {
      "texto": "Hoy ha muerto {persona}.",
      "despues": "Ayer murió {persona}."
     },
-    "Ya no está {persona}. En {casa} nadie habla.",
+    {
+     "texto": "Ya no está {persona}. En {casa} nadie habla.",
+     "testigo": true
+    },
     "{persona} ha muerto. Todavía no me lo creo.",
     "Han perdido a {persona} en {casa}. Hay que estar con ellos.",
     "Ha muerto {persona}. {casa} está de luto.",
@@ -2056,7 +2430,10 @@
     "{persona}, {el|la} pequeñ{o|a} de {madre}, ha muerto.",
     "En {casa} están rotos. Han perdido a {persona}.",
     "Ha muerto {persona}. Tan pequeñ{o|a}.",
-    "{madre} no habla con nadie. Ha perdido a {persona}.",
+    {
+     "texto": "{madre} no habla con nadie. Ha perdido a {persona}.",
+     "testigo": true
+    },
     "Ha muerto {persona}. En {casa} no hay consuelo."
    ],
    "revisado_iria": false
@@ -2069,37 +2446,53 @@
    "textos": [
     {
      "texto": "Ya hemos terminado {parte}. Si el tiempo deja, en unos días ponemos {falta}.",
-     "si": "de_la_casa"
+     "si": "de_la_casa",
+     "testigo": true,
+     "sin_sujeto": true
     },
     {
      "texto": "Hemos acabado {parte}. Ahora vamos con {falta}.",
-     "si": "de_la_casa"
+     "si": "de_la_casa",
+     "testigo": true,
+     "sin_sujeto": true
     },
     {
      "texto": "Acabamos {parte}. Va saliendo.",
-     "si": "de_la_casa"
+     "si": "de_la_casa",
+     "testigo": true,
+     "sin_sujeto": true
     },
-    "Eso de {parte} ya está. Lo siguiente, {falta}.",
+    {
+     "texto": "Eso de {parte} ya está. Lo siguiente, {falta}.",
+     "sin_sujeto": true
+    },
     {
      "texto": "Hoy hemos dejado listo lo de {parte}.",
      "si": "de_la_casa",
-     "despues": "Ayer dejamos listo lo de {parte}."
+     "despues": "Ayer dejamos listo lo de {parte}.",
+     "testigo": true,
+     "sin_sujeto": true
     },
     {
      "texto": "Poco a poco. Ya tenemos {parte}; ahora vamos con {falta}.",
-     "si": "de_la_casa"
+     "si": "de_la_casa",
+     "testigo": true,
+     "sin_sujeto": true
     },
     {
      "texto": "He estado echando una mano a {los_de}: ya tienen {parte}.",
-     "si": "echo_una_mano"
+     "si": "echo_una_mano",
+     "testigo": true
     },
     {
      "texto": "{los_de} ya tienen {parte}. Ahora van con {falta}.",
-     "si": "echo_una_mano"
+     "si": "echo_una_mano",
+     "testigo": true
     },
     {
      "texto": "La obra de {los_de} va saliendo. Hoy se acabó con {parte}.",
-     "si": "echo_una_mano"
+     "si": "echo_una_mano",
+     "testigo": true
     },
     {
      "texto": "{los_de} ya han terminado {parte}.",
@@ -2111,7 +2504,8 @@
     },
     {
      "texto": "Dicen que {los_de} ya tienen {parte}.",
-     "si": "ajena_de_oidas"
+     "si": "ajena_de_oidas",
+     "oidas": true
     }
    ],
    "revisado_iria": false
@@ -2124,19 +2518,34 @@
    "textos": [
     {
      "texto": "Con el temporal se nos ha ido {cuanto_techo}. Nos llueve dentro.",
-     "si": "de_la_casa"
+     "si": "de_la_casa",
+     "testigo": true,
+     "sin_sujeto": true
     },
     {
      "texto": "El viento nos ha arrancado {cuanto_techo}.",
-     "si": "de_la_casa"
+     "si": "de_la_casa",
+     "testigo": true,
+     "sin_sujeto": true
     },
     {
      "texto": "Dormimos mojados desde que el temporal se llevó {cuanto_techo}.",
-     "si": "de_la_casa"
+     "si": "de_la_casa",
+     "testigo": true,
+     "sin_sujeto": true
     },
-    "Hay que volver a atar la cubierta. El viento se ha llevado {cuanto_techo}.",
-    "Tanto trabajo, y una noche de viento se lo lleva.",
-    "Habrá que ir a por {material} otra vez para la cubierta.",
+    {
+     "texto": "Hay que volver a atar la cubierta. El viento se ha llevado {cuanto_techo}.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Tanto trabajo, y una noche de viento se lo lleva.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Habrá que ir a por {material} otra vez para la cubierta.",
+     "sin_sujeto": true
+    },
     {
      "texto": "Con el temporal, {los_de} se han quedado sin {cuanto_techo}.",
      "si": "ajena"
@@ -2147,7 +2556,8 @@
     },
     {
      "texto": "Dicen que el temporal ha dejado a {los_de} sin {cuanto_techo}.",
-     "si": "ajena_de_oidas"
+     "si": "ajena_de_oidas",
+     "oidas": true
     }
    ],
    "revisado_iria": false
@@ -2160,16 +2570,33 @@
    "textos": [
     {
      "texto": "La cubierta gotea. Por las noches ponemos un cuenco debajo.",
-     "si": "de_la_casa"
+     "si": "de_la_casa",
+     "testigo": true,
+     "sin_sujeto": true
     },
     {
      "texto": "Nos cae agua donde dormimos.",
-     "si": "de_la_casa"
+     "si": "de_la_casa",
+     "testigo": true,
+     "sin_sujeto": true
     },
-    "Por un lado de la cubierta entra el agua.",
-    "Hay que arreglar la cubierta antes de que vaya a más.",
-    "Gotea. Poco, pero gotea.",
-    "Con cada lluvia gotea un poco más.",
+    {
+     "texto": "Por un lado de la cubierta entra el agua.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Hay que arreglar la cubierta antes de que vaya a más.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Gotea. Poco, pero gotea.",
+     "testigo": true,
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Con cada lluvia gotea un poco más.",
+     "sin_sujeto": true
+    },
     {
      "texto": "A {los_de} les gotea la cubierta.",
      "si": "ajena"
@@ -2180,7 +2607,8 @@
     },
     {
      "texto": "Dicen que a {los_de} les entra el agua por la cubierta.",
-     "si": "ajena_de_oidas"
+     "si": "ajena_de_oidas",
+     "oidas": true
     }
    ],
    "revisado_iria": false
@@ -2193,20 +2621,37 @@
    "textos": [
     {
      "texto": "Nos hemos quedado sin techo.",
-     "si": "de_la_casa"
+     "si": "de_la_casa",
+     "testigo": true,
+     "sin_sujeto": true
     },
-    "Sin cubierta no se puede vivir ahí. Hay que hacerla de nuevo.",
-    "Lo que queda es el armazón y poco más.",
+    {
+     "texto": "Sin cubierta no se puede vivir ahí. Hay que hacerla de nuevo.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Lo que queda es el armazón y poco más.",
+     "sin_sujeto": true
+    },
     {
      "texto": "Dormimos donde podemos hasta tener cubierta otra vez.",
-     "si": "de_la_casa"
+     "si": "de_la_casa",
+     "testigo": true,
+     "sin_sujeto": true
     },
     {
      "texto": "La casa está abierta por arriba. Con el frío que viene…",
-     "si": "en_otono"
+     "si": "en_otono",
+     "sin_sujeto": true
     },
-    "Hay que juntar {material} para la cubierta, y deprisa.",
-    "Ahora toca empezar otra vez por arriba.",
+    {
+     "texto": "Hay que juntar {material} para la cubierta, y deprisa.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Ahora toca empezar otra vez por arriba.",
+     "sin_sujeto": true
+    },
     {
      "texto": "{los_de} se han quedado sin techo.",
      "si": "ajena"
@@ -2217,7 +2662,8 @@
     },
     {
      "texto": "Dicen que {los_de} tienen la casa abierta por arriba.",
-     "si": "ajena_de_oidas"
+     "si": "ajena_de_oidas",
+     "oidas": true
     }
    ],
    "revisado_iria": false
@@ -2230,18 +2676,34 @@
    "textos": [
     {
      "texto": "Los postes se han torcido. La casa se nos viene abajo.",
-     "si": "de_la_casa"
+     "si": "de_la_casa",
+     "testigo": true,
+     "sin_sujeto": true
     },
-    "Un poste se ha movido; todo el armazón cruje.",
-    "Hay que cambiar los postes antes de que ceda todo.",
+    {
+     "texto": "Un poste se ha movido; todo el armazón cruje.",
+     "testigo": true,
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Hay que cambiar los postes antes de que ceda todo.",
+     "sin_sujeto": true
+    },
     {
      "texto": "La casa está ladeada. No me fío de dormir dentro.",
-     "si": "de_la_casa"
+     "si": "de_la_casa",
+     "testigo": true,
+     "sin_sujeto": true
     },
-    "Los postes se han podrido por abajo.",
+    {
+     "texto": "Los postes se han podrido por abajo.",
+     "sin_sujeto": true
+    },
     {
      "texto": "O cambiamos los postes o nos quedamos sin casa.",
-     "si": "de_la_casa"
+     "si": "de_la_casa",
+     "testigo": true,
+     "sin_sujeto": true
     },
     {
      "texto": "A {los_de} se les han torcido los postes.",
@@ -2257,7 +2719,8 @@
     },
     {
      "texto": "Dicen que a {los_de} se les viene la casa abajo.",
-     "si": "ajena_de_oidas"
+     "si": "ajena_de_oidas",
+     "oidas": true
     }
    ],
    "revisado_iria": false
@@ -2270,32 +2733,47 @@
    "textos": [
     {
      "texto": "Ya dormimos en la casa nueva.",
-     "si": "de_la_casa"
+     "si": "de_la_casa",
+     "testigo": true,
+     "sin_sujeto": true
     },
     {
      "texto": "Por fin bajo nuestro techo.",
-     "si": "de_la_casa"
+     "si": "de_la_casa",
+     "testigo": true,
+     "sin_sujeto": true
     },
     {
      "texto": "Esta noche, por primera vez, en casa propia.",
-     "si": "de_la_casa"
+     "si": "de_la_casa",
+     "testigo": true,
+     "sin_sujeto": true
     },
     {
      "texto": "Aún hay que hacer {falta}, pero ya se duerme dentro.",
-     "si": "casa_habitable"
+     "si": "casa_habitable",
+     "sin_sujeto": true
     },
     {
      "texto": "La casa ya está acabada del todo.",
-     "si": "casa_acabada"
+     "si": "casa_acabada",
+     "sin_sujeto": true
     },
-    "Se duerme de otra manera bajo techo propio.",
+    {
+     "texto": "Se duerme de otra manera bajo techo propio.",
+     "sin_sujeto": true
+    },
     {
      "texto": "Ya tenemos casa.",
-     "si": "de_la_casa"
+     "si": "de_la_casa",
+     "testigo": true,
+     "sin_sujeto": true
     },
     {
      "texto": "Ahora sí: casa propia.",
-     "si": "de_la_casa"
+     "si": "de_la_casa",
+     "testigo": true,
+     "sin_sujeto": true
     },
     {
      "texto": "{los_de} ya duermen en su casa nueva.",
@@ -2311,7 +2789,8 @@
     },
     {
      "texto": "Dicen que {los_de} ya duermen en su casa.",
-     "si": "ajena_de_oidas"
+     "si": "ajena_de_oidas",
+     "oidas": true
     }
    ],
    "revisado_iria": false
@@ -2325,22 +2804,33 @@
     "No hay {material}. Alguien tendrá que ir a {lugar}.",
     {
      "texto": "No tenemos {material}. Así no se puede seguir.",
-     "si": "de_la_casa"
+     "si": "de_la_casa",
+     "testigo": true,
+     "sin_sujeto": true
     },
-    "Sin {material} la obra está parada.",
+    {
+     "texto": "Sin {material} la obra está parada.",
+     "sin_sujeto": true
+    },
     {
      "texto": "Mañana hay que traer {material} de {lugar}, o no avanzamos.",
-     "si": "de_la_casa"
+     "si": "de_la_casa",
+     "testigo": true
     },
-    "El montón de {material} se ha quedado en nada.",
+    {
+     "texto": "El montón de {material} se ha quedado en nada.",
+     "sin_sujeto": true
+    },
     "Quien vaya a {lugar}, que traiga {material}.",
     {
      "texto": "Fui a echar una mano a {los_de}, pero no se pudo hacer nada: no había {material}.",
-     "si": "echo_una_mano"
+     "si": "echo_una_mano",
+     "testigo": true
     },
     {
      "texto": "Hoy en la obra de {los_de} no había {material}. Así no avanzan.",
-     "si": "echo_una_mano"
+     "si": "echo_una_mano",
+     "testigo": true
     },
     {
      "texto": "{los_de} se han quedado sin {material}, y la obra no avanza.",
@@ -2355,18 +2845,35 @@
    "tema": 5,
    "fuente": "asamblea",
    "textos": [
-    "Cuando se junten las casas, nosotros diremos que sí a {propuesta}. {razon}",
-    "Lo de {propuesta} me parece bien. {razon}",
-    "En casa lo tenemos claro: a {propuesta}, que sí.",
-    "A nosotros {propuesta} nos viene bien. {razon}",
-    "Cuando se junten las casas, ya sabes lo que diremos: que sí.",
+    {
+     "texto": "Cuando se junten las casas, nosotros diremos que sí a {propuesta}. {razon}",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Lo de {propuesta} me parece bien. {razon}",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "En casa lo tenemos claro: a {propuesta}, que sí.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "A nosotros {propuesta} nos viene bien. {razon}",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Cuando se junten las casas, ya sabes lo que diremos: que sí.",
+     "sin_sujeto": true
+    },
     {
      "texto": "Que nadie lo dude: {propuesta} es lo que hace falta.",
-     "si": "audaz"
+     "si": "audaz",
+     "sin_sujeto": true
     },
     {
      "texto": "Creo que diremos que sí a {propuesta}. Aún lo hablaremos en casa.",
-     "si": "timida"
+     "si": "timida",
+     "sin_sujeto": true
     }
    ],
    "revisado_iria": false
@@ -2377,19 +2884,36 @@
    "tema": 5,
    "fuente": "asamblea",
    "textos": [
-    "Cuando se junten las casas, nosotros diremos que no a {propuesta}. {razon}",
-    "Lo de {propuesta}, no. {razon}",
-    "A nosotros {propuesta} no nos conviene. {razon}",
-    "En casa nadie quiere {propuesta}.",
+    {
+     "texto": "Cuando se junten las casas, nosotros diremos que no a {propuesta}. {razon}",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Lo de {propuesta}, no. {razon}",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "A nosotros {propuesta} no nos conviene. {razon}",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "En casa nadie quiere {propuesta}.",
+     "sin_sujeto": true
+    },
     {
      "texto": "Diremos que no a {propuesta}, y bien alto.",
-     "si": "audaz"
+     "si": "audaz",
+     "sin_sujeto": true
     },
     {
      "texto": "No sé… a nosotros {propuesta} no nos acaba de gustar.",
-     "si": "timida"
+     "si": "timida",
+     "sin_sujeto": true
     },
-    "¿{propuesta}? Nosotros, no. {razon}"
+    {
+     "texto": "¿{propuesta}? Nosotros, no. {razon}",
+     "sin_sujeto": true
+    }
    ],
    "revisado_iria": false
   },
@@ -2399,12 +2923,30 @@
    "tema": 5,
    "fuente": "asamblea",
    "textos": [
-    "¿Tú qué piensas de {propuesta}? Nosotros aún no lo tenemos claro.",
-    "Con {propuesta} no sabemos qué decir.",
-    "En casa unos dicen que sí y otros que no a {propuesta}.",
-    "Lo de {propuesta} tiene su parte buena y su parte mala.",
-    "Todavía no sabemos qué diremos de {propuesta}. Hay que pensarlo.",
-    "Lo de {propuesta}… ya veremos cuando se junten las casas."
+    {
+     "texto": "¿Tú qué piensas de {propuesta}? Nosotros aún no lo tenemos claro.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Con {propuesta} no sabemos qué decir.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "En casa unos dicen que sí y otros que no a {propuesta}.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Lo de {propuesta} tiene su parte buena y su parte mala.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Todavía no sabemos qué diremos de {propuesta}. Hay que pensarlo.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Lo de {propuesta}… ya veremos cuando se junten las casas.",
+     "sin_sujeto": true
+    }
    ],
    "revisado_iria": false
   },
@@ -2416,28 +2958,47 @@
    "textos": [
     {
      "texto": "Mira lo que vi: {visto}",
-     "primera_vez": true
+     "primera_vez": true,
+     "testigo": true,
+     "sin_sujeto": true
     },
     {
      "texto": "Te cuento lo que he visto hoy. {visto}",
      "primera_vez": true,
-     "despues": "Ayer vi algo que te tengo que contar. {visto}"
+     "despues": "Ayer vi algo que te tengo que contar. {visto}",
+     "testigo": true,
+     "sin_sujeto": true
     },
-    "{visto} Lo vi con mis propios ojos.",
-    "{visto} Por si te sirve.",
+    {
+     "texto": "{visto} Lo vi con mis propios ojos.",
+     "testigo": true,
+     "sin_sujeto": true
+    },
+    {
+     "texto": "{visto} Por si te sirve.",
+     "sin_sujeto": true
+    },
     {
      "texto": "Antes de que se me olvide: {visto}",
-     "primera_vez": true
+     "primera_vez": true,
+     "testigo": true,
+     "sin_sujeto": true
     },
-    "Vengo de {lugar}. {visto}",
+    {
+     "texto": "Vengo de {lugar}. {visto}",
+     "testigo": true
+    },
     {
      "texto": "{visto}",
-     "si": "callada"
+     "si": "callada",
+     "sin_sujeto": true
     },
     {
      "texto": "No te lo vas a creer. {visto}",
      "si": "habladora",
-     "primera_vez": true
+     "primera_vez": true,
+     "testigo": true,
+     "sin_sujeto": true
     }
    ],
    "revisado_iria": false
@@ -2575,12 +3136,30 @@
    "tema": 7,
    "fuente": "tarea_dejada",
    "textos": [
-    "{franja_pasada} te esperamos con {tarea} y no viniste.",
-    "{franja_pasada} faltabas con {tarea}. Lo tuvimos que hacer entre menos.",
-    "¿Dónde estabas {franja_pasada}? Con {tarea} contábamos contigo.",
-    "Si no vas a venir, dilo. {franja_pasada} te estuvimos esperando.",
-    "Nos dejaste solos con {tarea}.",
-    "Que no vuelva a pasar lo de {franja_pasada}."
+    {
+     "texto": "{franja_pasada} te esperamos con {tarea} y no viniste.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "{franja_pasada} faltabas con {tarea}. Lo tuvimos que hacer entre menos.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "¿Dónde estabas {franja_pasada}? Con {tarea} contábamos contigo.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Si no vas a venir, dilo. {franja_pasada} te estuvimos esperando.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Nos dejaste solos con {tarea}.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Que no vuelva a pasar lo de {franja_pasada}.",
+     "sin_sujeto": true
+    }
    ],
    "revisado_iria": false
   },
@@ -2590,12 +3169,30 @@
    "tema": 7,
    "fuente": "compromiso_roto",
    "textos": [
-    "Quedamos en que ibas a {compromiso}. No apareciste.",
-    "Dijiste que ibas a {compromiso}. Te esperamos.",
-    "¿No ibas a {compromiso}? Pues no te vimos.",
-    "Contábamos contigo para {compromiso}.",
-    "Si no puedes, se dice. Pero no digas que sí y luego no vengas.",
-    "Diste tu palabra de {compromiso}."
+    {
+     "texto": "Quedamos en que ibas a {compromiso}. No apareciste.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Dijiste que ibas a {compromiso}. Te esperamos.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "¿No ibas a {compromiso}? Pues no te vimos.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Contábamos contigo para {compromiso}.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Si no puedes, se dice. Pero no digas que sí y luego no vengas.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Diste tu palabra de {compromiso}.",
+     "sin_sujeto": true
+    }
    ],
    "revisado_iria": false
   },
@@ -2605,12 +3202,30 @@
    "tema": 7,
    "fuente": "no_a_peticion",
    "textos": [
-    "Te pedí una cosa pequeña y me dijiste que no.",
-    "Cuando tú necesites algo, ya veremos.",
-    "No pensé que me dirías que no.",
-    "Me dijiste que no. Lo tendré en cuenta.",
-    "Para una vez que te pido algo.",
-    "Pensé que podía contar contigo."
+    {
+     "texto": "Te pedí una cosa pequeña y me dijiste que no.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Cuando tú necesites algo, ya veremos.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "No pensé que me dirías que no.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Me dijiste que no. Lo tendré en cuenta.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Para una vez que te pido algo.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Pensé que podía contar contigo.",
+     "sin_sujeto": true
+    }
    ],
    "revisado_iria": false
   },
@@ -2622,20 +3237,26 @@
    "textos": [
     {
      "texto": "Dicen que {persona} ya {oficio} mejor que su {pariente_suyo}.",
-     "si": "pariente_con_menos_nivel"
+     "si": "pariente_con_menos_nivel",
+     "oidas": true
     },
-    "{persona} {oficio} cada vez mejor. Da gusto ver{lo|la}.",
+    {
+     "texto": "{persona} {oficio} cada vez mejor. Da gusto ver{lo|la}.",
+     "testigo": true
+    },
     "{persona} ya {oficio} como pocos en el castro.",
     "Quien quiera aprender, que mire cómo {oficio} {persona}.",
     "{persona} ha aprendido mucho. Ahora {oficio} muy bien.",
     {
      "texto": "Dicen que {persona} tiene buenas manos.",
-     "si": "no_palabra"
+     "si": "no_palabra",
+     "oidas": true
     },
     "A {persona} le sale cada vez mejor. Ya {oficio} como los mayores.",
     "Mucho ha mejorado {persona}. Ahora {oficio} de otra manera."
    ],
-   "revisado_iria": false
+   "revisado_iria": false,
+   "grupo_respuesta": "elogio"
   },
   {
    "id": "chisme_contagio",
@@ -2643,20 +3264,34 @@
    "tema": 8,
    "fuente": "contagio",
    "textos": [
-    "Dicen que fue {persona} quien les pegó la tos a los de su casa.",
-    "Dicen que la tos de {casa} la trajo {persona}.",
-    "Dicen que {persona} anduvo tosiendo por ahí, y ahora tose más gente.",
+    {
+     "texto": "Dicen que fue {persona} quien les pegó la tos a los de su casa.",
+     "oidas": true
+    },
+    {
+     "texto": "Dicen que la tos de {casa} la trajo {persona}.",
+     "oidas": true
+    },
+    {
+     "texto": "Dicen que {persona} anduvo tosiendo por ahí, y ahora tose más gente.",
+     "oidas": true
+    },
     "{persona} no se quedó en casa con la tos, y mira.",
     {
      "texto": "Dicen que a {otra_persona} se la pegó {persona}.",
-     "si": "contagiado_adulto"
+     "si": "contagiado_adulto",
+     "oidas": true
     },
     {
      "texto": "Por lo visto, la tos de {otra_persona} viene de {persona}.",
-     "si": "contagiado_adulto"
+     "si": "contagiado_adulto",
+     "oidas": true
     },
     "{persona} tose y no se cuida. Así pasa.",
-    "Dicen que {persona} no paraba de toser junto a los demás."
+    {
+     "texto": "Dicen que {persona} no paraba de toser junto a los demás.",
+     "oidas": true
+    }
    ],
    "revisado_iria": false
   },
@@ -2667,11 +3302,20 @@
    "fuente": "simiente",
    "textos": [
     "{los_de} ya se están comiendo la simiente. Ya verás en la siembra.",
-    "Dicen que en {casa} ya echan mano de la simiente.",
+    {
+     "texto": "Dicen que en {casa} ya echan mano de la simiente.",
+     "oidas": true
+    },
     "{los_de} se comen lo de sembrar. Mal asunto.",
     "Si {los_de} se comen la simiente, ¿qué van a sembrar?",
-    "En {casa} ya no guardan nada para sembrar, dicen.",
-    "Dicen que {los_de} han abierto el cesto de la simiente."
+    {
+     "texto": "En {casa} ya no guardan nada para sembrar, dicen.",
+     "oidas": true
+    },
+    {
+     "texto": "Dicen que {los_de} han abierto el cesto de la simiente.",
+     "oidas": true
+    }
    ],
    "revisado_iria": false
   },
@@ -2682,11 +3326,20 @@
    "fuente": "agotamiento_repetido",
    "textos": [
     "{persona} trabaja como dos. Un día se nos rompe.",
-    "Dicen que {persona} no descansa ni de noche.",
-    "En {casa} cargan a {persona} con todo, dicen.",
+    {
+     "texto": "Dicen que {persona} no descansa ni de noche.",
+     "oidas": true
+    },
+    {
+     "texto": "En {casa} cargan a {persona} con todo, dicen.",
+     "oidas": true
+    },
     "{persona} siempre está agotad{o|a}. Algo no va bien en esa casa.",
     "{persona} no sabe decir que no a nada.",
-    "Cada vez que veo a {persona}, va más cansad{o|a}."
+    {
+     "texto": "Cada vez que veo a {persona}, va más cansad{o|a}.",
+     "testigo": true
+    }
    ],
    "revisado_iria": false
   },
@@ -2699,9 +3352,15 @@
     "{los_de} no van a la obra de todos. Dicen: “{motivo}”.",
     "A la obra de todos, {los_de} no van. Ellos sabrán.",
     "{los_de} se han quedado fuera de la obra de todos.",
-    "¿Sabías que {los_de} no quieren ir a la obra? Pues así es.",
+    {
+     "texto": "¿Sabías que {los_de} no quieren ir a la obra? Pues así es.",
+     "testigo": true
+    },
     "Mientras los demás trabajamos en la obra, {los_de} a lo suyo.",
-    "Dicen que {los_de} no ven la obra con buenos ojos."
+    {
+     "texto": "Dicen que {los_de} no ven la obra con buenos ojos.",
+     "oidas": true
+    }
    ],
    "revisado_iria": false
   },
@@ -2711,11 +3370,17 @@
    "tema": 8,
    "fuente": "no_encargo",
    "textos": [
-    "Dicen que a {persona} le pidieron ir {a_encargo} y dijo que no.",
+    {
+     "texto": "Dicen que a {persona} le pidieron ir {a_encargo} y dijo que no.",
+     "oidas": true
+    },
     "{persona} no quiso ir {a_encargo}.",
     "A {persona} no hay quien {lo|la} saque del castro.",
     "{persona} dijo que no a ir {a_encargo}. Algo tendría.",
-    "Por lo visto, {persona} no quiere ir {a_encargo}.",
+    {
+     "texto": "Por lo visto, {persona} no quiere ir {a_encargo}.",
+     "oidas": true
+    },
     "Si le pides a {persona} que vaya {a_encargo}, ya sabes lo que te dirá."
    ],
    "revisado_iria": false
@@ -2748,12 +3413,30 @@
    "tema": 9,
    "fuente": "pedir_obra",
    "textos": [
-    "{cuando} ponemos {falta}. Nos faltan brazos. ¿Vienes?",
-    "¿Nos echas una mano {cuando} con {falta}? Solos no llegamos.",
-    "Para {falta} hace falta más gente. ¿Puedes venir {cuando}?",
-    "Si {cuando} tienes un rato, ven a la obra. Hay que hacer {falta}.",
-    "{cuando} nos ponemos con {falta}, y somos pocos.",
-    "Con uno más, acabamos antes con {falta}. ¿Te vienes {cuando}?"
+    {
+     "texto": "{cuando} ponemos {falta}. Nos faltan brazos. ¿Vienes?",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "¿Nos echas una mano {cuando} con {falta}? Solos no llegamos.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Para {falta} hace falta más gente. ¿Puedes venir {cuando}?",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Si {cuando} tienes un rato, ven a la obra. Hay que hacer {falta}.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "{cuando} nos ponemos con {falta}, y somos pocos.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Con uno más, acabamos antes con {falta}. ¿Te vienes {cuando}?",
+     "sin_sujeto": true
+    }
    ],
    "revisado_iria": false
   },
@@ -2766,9 +3449,15 @@
     "Si {cuando} vas a {lugar}, tráeme una carga de {material}, que yo no llego.",
     "¿Me traes una carga de {material} de {lugar}? Yo no puedo ir.",
     "Me falta {material} para la obra. Si pasas por {lugar}…",
-    "¿Puedes traer {material} {cuando}? Con una carga me basta.",
+    {
+     "texto": "¿Puedes traer {material} {cuando}? Con una carga me basta.",
+     "sin_sujeto": true
+    },
     "Necesito {material}. ¿Te acercas tú {cuando} a {lugar}?",
-    "Una carga de {material}, nada más. ¿Me la traes?"
+    {
+     "texto": "Una carga de {material}, nada más. ¿Me la traes?",
+     "sin_sujeto": true
+    }
    ],
    "revisado_iria": false
   },
@@ -2778,12 +3467,24 @@
    "tema": 9,
    "fuente": "lena",
    "textos": [
-    "Se nos acaba la leña. ¿Puedes traer un haz {cuando}?",
+    {
+     "texto": "Se nos acaba la leña. ¿Puedes traer un haz {cuando}?",
+     "sin_sujeto": true
+    },
     "Si vas a {lugar}, tráenos un haz de leña.",
-    "Esta noche no tenemos para el fuego. ¿Nos traes algo de leña?",
+    {
+     "texto": "Esta noche no tenemos para el fuego. ¿Nos traes algo de leña?",
+     "sin_sujeto": true
+    },
     "¿Me ayudas {cuando} a traer leña de {lugar}?",
-    "Con un haz más pasamos la noche. ¿Te encargas tú?",
-    "Alguien tiene que ir a por leña {cuando}. ¿Vas tú?"
+    {
+     "texto": "Con un haz más pasamos la noche. ¿Te encargas tú?",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Alguien tiene que ir a por leña {cuando}. ¿Vas tú?",
+     "sin_sujeto": true
+    }
    ],
    "revisado_iria": false
   },
@@ -2795,14 +3496,33 @@
    "textos": [
     {
      "texto": "Echa una mano con este haz, que pesa más que yo.",
-     "si": "actividad_con_haz"
+     "si": "actividad_con_haz",
+     "sin_sujeto": true
     },
-    "Ayúdame con esto, que no puedo.",
-    "Agarra de ahí, que lo levantamos entre los dos.",
-    "¿Me ayudas a cargar esto?",
-    "Un momento, échame una mano.",
-    "Coge del otro lado, que se me escurre.",
-    "Sujeta esto un momento."
+    {
+     "texto": "Ayúdame con esto, que no puedo.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Agarra de ahí, que lo levantamos entre los dos.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "¿Me ayudas a cargar esto?",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Un momento, échame una mano.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Coge del otro lado, que se me escurre.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Sujeta esto un momento.",
+     "sin_sujeto": true
+    }
    ],
    "revisado_iria": false
   },
@@ -2812,14 +3532,38 @@
    "tema": 0,
    "fuente": "sin_tema",
    "textos": [
-    "¿Qué, cómo va el día?",
-    "Anoche soñé con el castro viejo. Qué cosas.",
-    "Llevo todo el día con una canción en la cabeza.",
-    "Qué bien se está aquí un rato.",
-    "Dicen que los del otro lado del río hacen las cosas de otra manera.",
-    "Los viejos dicen que antes los inviernos eran más duros.",
-    "A ver si este año viene bueno.",
-    "Me comería ahora mismo un buey entero."
+    {
+     "texto": "¿Qué, cómo va el día?",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Anoche soñé con el castro viejo. Qué cosas.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Llevo todo el día con una canción en la cabeza.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Qué bien se está aquí un rato.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Dicen que los del otro lado del río hacen las cosas de otra manera.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Los viejos dicen que antes los inviernos eran más duros.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "A ver si este año viene bueno.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Me comería ahora mismo un buey entero.",
+     "sin_sujeto": true
+    }
    ],
    "revisado_iria": false
   },
@@ -2829,15 +3573,34 @@
    "tema": 1,
    "fuente": "matanza",
    "textos": [
-    "Este otoño se mata poco. Hay que rehacer el rebaño.",
-    "Este año {especie} se quedan para criar.",
-    "Quedan pocas cabezas. Mejor guardarlas y que críen.",
-    "Este invierno habrá menos carne, pero en primavera habrá más crías.",
-    "Si matamos como siempre, nos quedamos sin rebaño.",
-    "Este año hay que dejar vivo todo lo que se pueda.",
+    {
+     "texto": "Este otoño se mata poco. Hay que rehacer el rebaño.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Este año {especie} se quedan para criar.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Quedan pocas cabezas. Mejor guardarlas y que críen.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Este invierno habrá menos carne, pero en primavera habrá más crías.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Si matamos como siempre, nos quedamos sin rebaño.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Este año hay que dejar vivo todo lo que se pueda.",
+     "sin_sujeto": true
+    },
     {
      "texto": "Este año, poca matanza.",
      "si": "callada",
+     "sin_sujeto": true,
      "sin_respuesta": true
     }
    ],
@@ -2850,15 +3613,34 @@
    "tema": 1,
    "fuente": "matanza",
    "textos": [
-    "Hay más cabezas de las que el pasto da en invierno. Habrá que matar más.",
-    "Sobran animales. Este año {especie} van a dar mucha carne.",
-    "Mejor matar ahora que verlos flacos al final del invierno.",
-    "Este invierno habrá carne para rato.",
-    "El rebaño ha crecido mucho. Hay que aligerarlo.",
-    "Este año se mata más que otros años. Hay de sobra.",
+    {
+     "texto": "Hay más cabezas de las que el pasto da en invierno. Habrá que matar más.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Sobran animales. Este año {especie} van a dar mucha carne.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Mejor matar ahora que verlos flacos al final del invierno.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Este invierno habrá carne para rato.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "El rebaño ha crecido mucho. Hay que aligerarlo.",
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Este año se mata más que otros años. Hay de sobra.",
+     "sin_sujeto": true
+    },
     {
      "texto": "Mucha matanza este año.",
      "si": "callada",
+     "sin_sujeto": true,
      "sin_respuesta": true
     }
    ],
@@ -2948,7 +3730,8 @@
     },
     {
      "texto": "Si fuera mi sembrado, yo también me quejaría.",
-     "si": "pariente_ofendida"
+     "si": "pariente_ofendida",
+     "sin_sujeto": true
     },
     {
      "texto": "{pastor} aún es pequeñ{o|a}. La culpa es de {los_de}, que le dan tanto ganado.",
@@ -3220,7 +4003,10 @@
    "textos": [
     "{los_de} y {los_de2} lo han arreglado. Mejor así.",
     "Lo de {los_de} y {los_de2} ya está hablado y arreglado.",
-    "Se han sentado a hablar y lo han arreglado.",
+    {
+     "texto": "Se han sentado a hablar y lo han arreglado.",
+     "sin_sujeto": true
+    },
     "{los_de} y {los_de2} han quedado en paz.",
     "Al final, {los_de} y {los_de2} se han entendido.",
     "{los_de} y {los_de2} han hecho las paces.",
@@ -3309,7 +4095,10 @@
     "Lo de {los_de} y {los_de2} llegó a los golpes. Hubo que separarlos.",
     "Hubo empujones y golpes entre {los_de} y {los_de2}.",
     "{los_de} y {los_de2} llegaron a las manos. Mala cosa.",
-    "De las palabras pasaron a los golpes. Ahora será peor.",
+    {
+     "texto": "De las palabras pasaron a los golpes. Ahora será peor.",
+     "sin_sujeto": true
+    },
     "Por algo así no se llega a las manos. Pero {los_de} y {los_de2} llegaron.",
     "{los_de} y {los_de2} a golpes, y los demás separándolos. Lo vio medio castro."
    ],
@@ -3344,7 +4133,10 @@
     "Después de lo de {los_de}, {los_de2} no quieren seguir aquí.",
     "Se van {los_de2}, con todo su ganado.",
     "{los_de2} recogen sus cosas. Al castro viejo, dicen.",
-    "Una casa menos. Mala cosa para todos.",
+    {
+     "texto": "Una casa menos. Mala cosa para todos.",
+     "sin_sujeto": true
+    },
     "Nunca pensé que {los_de2} se irían por esto.",
     {
      "texto": "{los_de2} se van.",

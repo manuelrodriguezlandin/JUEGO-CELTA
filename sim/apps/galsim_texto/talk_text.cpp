@@ -111,26 +111,6 @@ std::string promise_words(const LifeSystem::Promise& p, std::span<const Person> 
     return "ir a verlos";
 }
 
-// A task as the house names it in a reproach («faltabas con la siega»): the table of
-// conversacion.md §12.9 (Iria, Q12 of QA 1 of M2), by activity id and the month of
-// the fact (0 = January). Empty: not in the table (the caller says «la faena").
-std::string chore_words(std::string_view id, std::int32_t month) {
-    if (id == "sembrar_escardar") return (month >= 2 && month <= 5) || month == 9 || month == 10 ? "la siembra" : "la escarda";
-    if (id == "segar_trillar") return month == 8 ? "la trilla" : "la siega";
-    static constexpr std::pair<std::string_view, std::string_view> kNouns[] = {
-        {"labrar", "la labranza"},       {"pastorear", "el ganado"},
-        {"turno_de_pastoreo", "el ganado"}, {"hilar_pastoreando", "el ganado"},
-        {"moler", "la molienda"},        {"molienda_diaria", "la molienda"},
-        {"hilar_tejer", "el hilado"},    {"hilar_en_la_velada", "el hilado"},
-        {"hilar_cuidando", "el hilado"}, {"acarrear", "el acarreo"},
-        {"agua_y_lena", "el agua y la leña"}, {"recolectar", "la recogida"},
-        {"cazar_pescar", "la caza"},     {"construir", "la obra"},
-        {"cocina", "la comida"},         {"vigilar_noche", "la guardia"},
-    };
-    for (const auto& [key, noun] : kNouns)
-        if (key == id) return std::string(noun);
-    return {};
-}
 
 // What someone does better, as a verb (Q12: «sabe de curar» → «cura»).
 std::string_view skill_words(std::string_view id) {
@@ -170,6 +150,27 @@ constexpr std::string_view kChores[] = {"", "la siembra", "la siembra del mijo",
                                         "la bellota", "la matanza"};
 
 }  // namespace
+
+// A task as the house names it in a reproach («faltabas con la siega»): the table of
+// conversacion.md §12.9 (Iria, Q12 of QA 1 of M2), by activity id and the month of
+// the fact (0 = January). Empty: not in the table (the caller says «la faena").
+std::string chore_words(std::string_view id, std::int32_t month) {
+    if (id == "sembrar_escardar") return (month >= 2 && month <= 5) || month == 9 || month == 10 ? "la siembra" : "la escarda";
+    if (id == "segar_trillar") return month == 8 ? "la trilla" : "la siega";
+    static constexpr std::pair<std::string_view, std::string_view> kNouns[] = {
+        {"labrar", "la labranza"},       {"pastorear", "el ganado"},
+        {"turno_de_pastoreo", "el ganado"}, {"hilar_pastoreando", "el ganado"},
+        {"moler", "la molienda"},        {"molienda_diaria", "la molienda"},
+        {"hilar_tejer", "el hilado"},    {"hilar_en_la_velada", "el hilado"},
+        {"hilar_cuidando", "el hilado"}, {"acarrear", "el acarreo"},
+        {"agua_y_lena", "el agua y la leña"}, {"recolectar", "la recogida"},
+        {"cazar_pescar", "la caza"},     {"construir", "la obra"},
+        {"cocina", "la comida"},         {"vigilar_noche", "la guardia"},
+    };
+    for (const auto& [key, noun] : kNouns)
+        if (key == id) return std::string(noun);
+    return {};
+}
 
 // A task of her house as it is named (Q12), or empty if not in the table. Iria (banco §18.1-3):
 // «cuidar» is the care of whoever needs it in her house: someone in bed first («el cuidado de la
@@ -783,7 +784,11 @@ std::string TextGame::talk_reply(const LifeSystem::TalkLine& line, std::size_t a
     // others in the bank: then the last one that holds.
     // Iria (§18.1-4): the replies of the work said of another house go after the others too, with
     // the role of the question («¿Cuánto les falta?» → «Están con…»).
-    const bool own = (line.topic == talk_topic::kHarvest && answer == 0 && life->talk_holds(w, talk_condition_code("de_tu_casa"), line)) ||
+    // P1354: only the question of the reserves has its own replies («¿Ha dado bien?» has one list).
+    const bool reserves = std::any_of(a.replies.begin(), a.replies.end(),
+                                      [](const TalkReply& r) { return r.condition == talk_condition_code("comida_va_bien"); });
+    const bool own = (line.topic == talk_topic::kHarvest && answer == 0 && reserves &&
+                      life->talk_holds(w, talk_condition_code("de_tu_casa"), line)) ||
                      (line.topic == talk_topic::kWork && answer == 1 && answer_role(line) == talk_condition_code("ajena")) ||
                      line.topic == talk_topic::kDispute;  // M2b (P851): lado_propio, else sin_lado, else with a side
     const TalkReply* chosen = nullptr;

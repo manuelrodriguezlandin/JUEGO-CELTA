@@ -163,6 +163,12 @@ struct TalkText {
     bool not_to_face = false;
     // P1290: «sin_respuesta», a line that asks for nothing (heard as a company line: no answers, no cut).
     bool no_answer = false;
+    // P1355 (Q2-12, §15.1 of the bank): «testigo», a detail only who saw it has (only with the grade
+    // «lo vio»); «oidas», it already says it was heard (never after «velada_entrada»); «sin_sujeto»,
+    // it names nobody (marked by the generator; never after «velada_entrada»).
+    bool witness = false;
+    bool hearsay = false;
+    bool no_subject = false;
 };
 
 struct TalkReply {

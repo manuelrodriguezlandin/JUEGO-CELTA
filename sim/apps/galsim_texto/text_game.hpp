@@ -414,6 +414,10 @@ private:
     std::string needs_note(PersonId id) const;
     std::string weather_line() const;         // "Tiempo: llueve fuerte por la tarde; helada al amanecer." (§30)  // "la cubierta aguanta", "cabaña a medias (40 %)"...
     std::string work_label(WorkId id) const;              // "la cabaña de Clutamus (obra 3)"
+    // P1353: why a work stalls («falta gente: todos con la siega»), from ConstructionSystem::stall_reason.
+    std::string stall_words(const ConstructionSystem::Stall& stall) const;
+    // P1353: «14 días», «3 semanas», «9 meses».
+    static std::string stall_span(std::int64_t days);
 
     // "Una vida" (ADR 0053, in person_mode.cpp): the game is one person's.
     bool vida() const noexcept { return life_ != nullptr && life_->mode() == play_mode::kLife; }
@@ -961,6 +965,10 @@ std::string rank_words(std::uint8_t rank);
 std::string goal_name(std::uint8_t goal);  // goals_text.cpp (P1349)
 // Why the rival voice speaks (event_kind::rival_code it rose with): the bar and the parte (QA 2, N1).
 std::string rival_words(std::uint32_t cause);
+
+// A task as the house names it («la siega», «la molienda»; talk_text.cpp, Q12 of QA 1 of M2), by
+// activity id and month (0 = January); empty if not in the table.
+std::string chore_words(std::string_view id, std::int32_t month);
 
 // Words of an errand's or a field offer's reason (zone_code::k...).
 std::string zone_reason_words(std::uint8_t reason, bool woman);

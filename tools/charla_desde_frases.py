@@ -88,6 +88,35 @@ ZONE_KIND = {"leña": "zona_lena", "pasto": "zona_pasto", "caza": "zona_caza", "
 
 TOPIC_OF = lambda key: int(re.match(r"\d+", key).group(0))
 
+# P1355 (calidad-0082.md §16.4): the holes that name someone (a person, a house, a castro or a
+# place). A text without any of them is «sin_sujeto» and never goes after «velada_entrada».
+SUBJECT_HOLES = ("{persona}", "{los_de}", "{los_de2}", "{casa}", "{fuera}", "{fuera2}", "{muerto}", "{los_de_ofendida}",
+                 "{madre}", "{nino}", "{pareja}", "{otra_persona}", "{pariente_suyo}", "{pariente}", "{pastor}", "{lugar}",
+                 "{sitio}", "{a_zona}")
+
+
+def parse_hearing(text):
+    """§15.1 of the bank (Q2-12): by template key, the bank numbers marked «testigo» and «oidas»; the
+    three columns together must name every numbered text of the template."""
+    m = re.search(r"^### 15\.1 .*?(?=^### |^## |\Z)", text, re.M | re.S)
+    if not m:
+        raise SystemExit("falta §15.1 del banco (Q2-12)")
+    out = {}
+
+    def numbers(cell):
+        cell = re.sub(r"\(.*?\)", "", cell).strip()
+        if cell in ("—", "-", "ninguna", ""):
+            return set()
+        if cell.startswith("todas"):
+            return "all"
+        return {int(x) for x in re.findall(r"\d+", cell)}
+
+    for line in m.group(0).splitlines():
+        row = re.match(r"^\| (\d+[a-z]) `[a-z_]+` \|(.*)\|(.*)\|(.*)\|\s*$", line)
+        if row:
+            out[row.group(1)] = tuple(numbers(c) for c in row.groups()[1:])
+    return out
+
 # Fuente of each template (conversacion.md §8.1: fixed names the core reads).
 SOURCE = {
     "1a": "tiempo_dia", "1b": "tiempo_dia", "1c": "tiempo_dia", "1d": "cosecha", "1e": "cosecha",
@@ -189,14 +218,14 @@ def parse_bank(text, dowry=None):
             if later:
                 cond = {"cond": cond, "despues": later}
             if cur["key"] == "2c" and n == 1:  # the second sentence only if they skip meals
-                cur["texts"].append(("En {casa} ya casi no les queda grano.", None, sub_cond, marks))
-                cur["texts"].append((body, "se_saltan_comidas", sub_cond, marks))
+                cur["texts"].append(("En {casa} ya casi no les queda grano.", None, sub_cond, marks, n))
+                cur["texts"].append((body, "se_saltan_comidas", sub_cond, set(marks), n))
                 continue
-            cur["texts"].append((body, cond, sub_cond, marks))
+            cur["texts"].append((body, cond, sub_cond, marks, n))
             continue
         m = re.match(r"^- (leña|pasto|caza|pesca|recolección|piedra y barro): «(.*)»", line)
         if m and cur["key"] == "6b":
-            cur["texts"].append((m.group(2), ZONE_KIND[m.group(1)], None, set()))
+            cur["texts"].append((m.group(2), ZONE_KIND[m.group(1)], None, set(), None))
     return templates
 
 
@@ -210,7 +239,10 @@ def text_entry(body, cond, marks=frozenset()):
     # Iria (§12.11): «Hoy … hemos …» without its pair is never told a day later.
     only_today = later is None and today_perfect(body)
     face = "no_a_tu_casa" in marks
-    if not cond and not first and not later and not only_today and not face:
+    # P1355 (Q2-12, §15.1 of the bank): «testigo» and «oidas» from the table; «sin_sujeto» by itself.
+    hearing = [m for m in ("testigo", "oidas") if m in marks]
+    no_subject = not any(h in body for h in SUBJECT_HOLES)
+    if not cond and not first and not later and not only_today and not face and not hearing and not no_subject:
         return body
     entry = {"texto": body}
     if cond:
@@ -223,7 +255,29 @@ def text_entry(body, cond, marks=frozenset()):
         entry["solo_hoy"] = True
     if face:
         entry["no_a_tu_casa"] = True
+    for m in hearing:
+        entry[m] = True
+    if no_subject:
+        entry["sin_sujeto"] = True
     return entry
+
+
+def mark_hearing(parsed, hearing):
+    """P1355: «testigo» and «oidas» on the texts of §15.1, checked against the template's numbers."""
+    by_key = {t["key"]: t for t in parsed}
+    for key, (witness, heard, admit) in hearing.items():
+        if key not in by_key:
+            raise SystemExit(f"§15.1: plantilla desconocida {key}")
+        texts = by_key[key]["texts"]
+        nums = {n for *_, n in texts if n is not None}
+        cols = [nums if c == "all" else c for c in (witness, heard, admit)]
+        if cols[0] & cols[1] or cols[0] | cols[1] | cols[2] != nums:
+            raise SystemExit(f"§15.1: {key} no reparte sus textos {sorted(nums)}: {cols}")
+        for _, _, _, marks, n in texts:
+            if n in cols[0]:
+                marks.add("testigo")
+            elif n in cols[1]:
+                marks.add("oidas")
 
 
 def build_templates(parsed):
@@ -234,11 +288,11 @@ def build_templates(parsed):
         if t["key"] == "1j":
             for sub in ("bellota_buena", "bellota_mala"):
                 out.append({"id": f"anio_{sub}", "clave": "1j", "tema": 1, "fuente": SOURCE["1j"], "si": sub,
-                            "textos": [text_entry(b, c, mk) for b, c, s, mk in t["texts"] if s == sub],
+                            "textos": [text_entry(b, c, mk) for b, c, s, mk, _ in t["texts"] if s == sub],
                             "revisado_iria": False})
             continue
         entry = {"id": t["id"], "clave": t["key"], "tema": TOPIC_OF(t["key"]), "fuente": SOURCE[t["key"]]}
-        entry["textos"] = [text_entry(b, c, mk) for b, c, _, mk in t["texts"]]
+        entry["textos"] = [text_entry(b, c, mk) for b, c, _, mk, _ in t["texts"]]
         entry["revisado_iria"] = False
         out.append(entry)
     return out
@@ -490,7 +544,9 @@ TOPICS = [
 # P1289 (§21 of the bank): the groups of answers of topic 1 and their templates. The texts are
 # written here, like the topics' answers, and checked against §21 (check_groups).
 GROUP_OF = {"1a": "tiempo", "1c": "tiempo", "1g": "tiempo", "1h": "tiempo", "1i": "faena", "1j": "bellota",
-            "1k": "matanza", "1l": "matanza"}
+            "1k": "matanza", "1l": "matanza",
+            # P1354 (§22 of the bank): the rain in the harvest, her own harvest done, the praise.
+            "1b": "siega", "1e": "cosecha_hecha", "8a": "elogio"}
 
 
 def own(text):
@@ -518,37 +574,85 @@ def topic1_groups():
             R("como_andais_invierno", ["¿Y vosotros, cómo andáis para el invierno?", own(reserves)], replicas=replies),
             R("mejor_asi", ["Mejor así."]),
             R("ya_veremos", ["Ya veremos."], True)]},
+        # P1354 (§22): «os_ayudo» keeps its id: the promise of the help in the harvest (LifeSystem::promise_for).
+        # To her own house, «Mañana la metemos.» (no new promise: the harvest is her house's).
+        {"id": "siega", "respuestas": [
+            R("os_ayudo", ["Mañana os ayudo a meterla.", own("Mañana la metemos.")]),
+            R("a_ver_si_escampa", ["A ver si escampa."]),
+            R("ya_veremos", ["Ya veremos."], True)]},
+        # The reply by the harvest of the speaker's house (the condition of 1d's coletilla); neither good
+        # nor bad, the last (the front-end takes the first that holds).
+        {"id": "cosecha_hecha", "respuestas": [
+            R("ha_dado_bien", ["¿Ha dado bien?", own("¿Y cuánto ha dado?")], replicas=HARVEST_REPLIES),
+            R("ya_esta_dentro", ["Ya está dentro, que es lo que importa."]),
+            R("una_cosa_menos", ["Una cosa menos, sí."], True)]},
     ]
 
 
+# P1354 (§22): the replies to «¿Ha dado bien?» (checked against the bank by check_groups).
+HARVEST_REPLIES = [
+    rep("cosecha_buena", ["Mejor de lo que pensábamos.", "No nos quejamos."]),
+    rep("cosecha_mala", ["Poco. Pero algo es.", "Menos que otros años."]),
+    rep("", ["No nos quejamos."])]
+
+
+def topic8_groups():
+    """P1354 (§22): 8a, the praise, with its own answers; the gossip (8b-8g) keeps the topic's."""
+    return [{"id": "elogio", "respuestas": [
+        R("se_lo_ha_ganado", ["Se lo ha ganado."]),
+        R("que_nos_ensene", ["A ver si nos enseña a los demás."]),
+        R("ya_se_le_ve", ["Ya se le ve."], True)]}]
+
+
 def parse_groups(text):
-    """§21 of the bank: the three answers of each group (by key) and the texts without answer (P1290)."""
-    m = re.search(r"^## 21\..*?(?=^## |\Z)", text, re.M | re.S)
-    if not m:
-        raise SystemExit("falta §21 del banco (respuestas del tema 1 por grupo)")
-    section = m.group(0)
-    groups, cur = {}, None
-    for line in section.splitlines():
-        h = re.match(r"^### `respuesta_([a-z]+)`", line)
-        if h:
-            cur = h.group(1)
-            groups[cur] = []
-            continue
-        if line.startswith("**Sin respuesta"):
-            cur = None
-            none = re.findall(r"«(.*?)»", line)
-            continue
-        a = re.match(r"^\d+\. «(.*?)»", line)
-        if a and cur:
-            groups[cur].append(a.group(1))
-    return groups, set(none)
+    """§21 and §22 of the bank: the three answers of each group (by key), the texts without answer
+    (P1290), the words to her own house («Con alguien de tu casa, la 1 es «…»») and the replies by
+    condition («- buena: «…» · «…»»)."""
+    groups, own_words, replies, none = {}, {}, {}, None
+    for sec in ("21", "22"):
+        m = re.search(r"^## " + sec + r"\..*?(?=^## |\Z)", text, re.M | re.S)
+        if not m:
+            raise SystemExit(f"falta §{sec} del banco (respuestas por grupo)")
+        cur = None
+        for line in m.group(0).splitlines():
+            h = re.match(r"^### `respuesta_([a-z_]+)`", line)
+            if h:
+                cur = h.group(1)
+                groups[cur] = []
+                continue
+            if line.startswith("**Sin respuesta"):
+                cur = None
+                none = re.findall(r"«(.*?)»", line)
+                continue
+            if line.startswith("Con alguien de tu casa, la 1 es «") and cur:
+                own_words[cur] = re.match(r"^Con alguien de tu casa, la 1 es «(.*?)»", line).group(1)
+            r = re.match(r"^\s+- ([a-z ]+): (.*)$", line)
+            if r and cur:
+                replies.setdefault(cur, {})[r.group(1)] = re.findall(r"«(.*?)»", r.group(2))
+            a = re.match(r"^\d+\. «(.*?)»", line)
+            if a and cur:
+                groups[cur].append(a.group(1))
+    if none is None:
+        raise SystemExit("§21: faltan las frases «Sin respuesta» (P1290)")
+    return groups, set(none), own_words, replies
 
 
-def check_groups(groups, bank_groups):
+def check_groups(groups, bank_groups, own_words=None, replies=None):
     for g in groups:
         said = [a["textos"][0] for a in g["respuestas"]]
         if bank_groups.get(g["id"]) != said:
-            raise SystemExit(f"§21: el grupo {g['id']} no coincide con el banco: {said} frente a {bank_groups.get(g['id'])}")
+            raise SystemExit(f"§21-22: el grupo {g['id']} no coincide con el banco: {said} frente a {bank_groups.get(g['id'])}")
+        # §22: the 1 to her own house and the replies, as the bank says them.
+        if own_words and g["id"] in own_words:
+            mine = [t["texto"] for t in g["respuestas"][0]["textos"] if isinstance(t, dict) and t.get("si") == "de_tu_casa"]
+            if mine != [own_words[g["id"]]]:
+                raise SystemExit(f"§22: el grupo {g['id']} dice a su casa {mine}, el banco «{own_words[g['id']]}»")
+        if replies and g["id"] in replies:
+            by_cond = {"buena": "cosecha_buena", "mala": "cosecha_mala", "ni buena ni mala": ""}
+            bank = {by_cond[k]: v for k, v in replies[g["id"]].items()}
+            ours = {r["si"]: r["textos"] for r in g["respuestas"][0].get("replicas", [])}
+            if bank != ours:
+                raise SystemExit(f"§22: las réplicas del grupo {g['id']} no coinciden con el banco: {ours} frente a {bank}")
 
 
 def main():
@@ -559,10 +663,14 @@ def main():
         raise SystemExit(f"3b: la coletilla con_dote lleva 4 frases (orden fijo), no {len(dowry)}")
     rhythm = parse_rhythm(bank)
     rhythm["coletilla_dote"] = dowry
-    bank_groups, no_answer = parse_groups(bank)
+    bank_groups, no_answer, own_words, replies = parse_groups(bank)
     groups = topic1_groups()
-    check_groups(groups, bank_groups)
+    check_groups(groups, bank_groups, own_words, replies)
     TOPICS[1]["grupos"] = groups
+    gossip = topic8_groups()
+    check_groups(gossip, bank_groups, own_words, replies)
+    TOPICS[8]["grupos"] = gossip
+    mark_hearing(parsed, parse_hearing(bank))
     templates = build_templates(parsed)
     marked = set()
     for t in templates:
