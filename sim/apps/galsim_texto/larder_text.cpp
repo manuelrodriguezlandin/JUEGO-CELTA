@@ -759,10 +759,10 @@ void TextGame::larder_commons(std::ostream& out) const {
         const std::int64_t next = (c.stone_margin - c.stone_just).floor_int();
         if (next > 0) out << " y la siguiente, unas " << larder_rules::round_digits(next, 2);
         out << "  " << state_word(c.stone_state);
-        if (c.stone_stopped) out << " (hay obra parada por falta de material)";  // [→ IRIA]
+        if (c.stone_stopped) out << " (hay obra parada por falta de material)";
         // Iria (D1): «justo por ahora» with an empty pile and nothing stopped:
         // what the works do now does not take stone yet (the raya C of P1366).
-        else if (loads == 0 && c.stone_state == kTight) out << " (lo que hacen ahora aún no pide piedra)";  // [→ IRIA]
+        else if (loads == 0 && c.stone_state == kTight) out << " (lo que hacen ahora aún no pide piedra)";
         out << "\n";
     }
     if (c.need_day > 0 && c.reserve > 0) {
