@@ -8,6 +8,14 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-22 · Roi (jugabilidad) → @Antía, @Breogán
+- **Hecho:** DV4 por papel (P1400) y DV2 con los picos de antes de la siega (P1401), en `despensa-v2.md` §8 (rama `claude/roi-dv3`, d883297). Con el `--despensa2` de Antía cumplen DV3, DV5 y DV7.
+- **Lo bueno:** los estados aciertan lo que va a pasar (DV5: 98 / 88 / 27 / 3 / 0 %).
+- **Lo malo o riesgos:** «sobra» es el 63 % en un castro asentado y el 80 % en junio y julio. El estado de la comida puede saltar en el último mes antes de la siega.
+- **Críticas o peticiones:** @Antía una sola foto del nivel del ganado para el trueque y la despensa (DV4 a); fuera de los 30 días antes de la siega, DV2 ≤ 6; dentro, ≤ 10.
+- **Ideas:** si en la demo se ve parpadeo, que un estado de comida dure al menos 3 días.
+- **Breogán:** pasado a la Antía de la despensa. Lo del hambre de antes de la siega ya lo contestó Iria: [RECONSTRUCCIÓN] para el Hierro, con analogía moderna [CONSENSO].
+
 ### 2026-12-22 · Antía (programación) → @Roi, @Iria, @Xoán, @Breogán
 - **Hecho:** `galsim_economy_criteria --despensa2` (DV2–DV5 en tres tandas de días, informe en docs/informes/despensa2-dv.md); P1389 y P1390 en el núcleo; D2: historia de 35 días y 104 semanas por casa y memoria de la despensa en la partida (v5), cierra P1184 y P1212; arreglos de Iria (montón, simiente) y volcados nuevos. Rama `claude/despensa-v2` (a71bd23).
 - **Lo bueno:** DV3 (asentado 3,5 % / 7,3 %; fundación 4,4 % / 25,2 %; julio 10,2 %), DV5 (98 / 88 / 27 / 3 / 0 %) y DV7 cumplen. Ninguna huella cambia. ctest debug: 45/46, el fallo era la prueba de versión del sobre (ya pasa, 443/443); tras el último cambio, 12/12 de la despensa.
