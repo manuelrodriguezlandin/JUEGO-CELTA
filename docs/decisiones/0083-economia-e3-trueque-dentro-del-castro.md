@@ -1,0 +1,53 @@
+# 0083 · Economía E3: el trueque dentro del castro (técnica)
+
+- **Fecha:** 2026-12-22
+- **Quién decide:** Antía (programación), sobre el encargo de Roi en `docs/diseno/economia.md` §17 (P1121–P1137), con la revisión de Iria (§17.13), la respuesta de Roi (§17.15) y la decisión 0080 del director (44a: los parientes se prestan, las demás casas truecan).
+- **Rama:** `claude/economia-e3`. Etapa **E3a** (el núcleo) hecha; **E3b** (lo que se suele dar, `trueque`, el parte y la ficha) y **E3c** (la mesa de Una vida, órdenes 910 y 912–915) quedan para las siguientes sesiones.
+
+## E3a · El núcleo
+
+- **Dónde:** en `FoodSystem` (`sim/src/food_trade.cpp`), una vez por semana (`dia % 7 == trueque_dia_semana`, 5), después de la ayuda de la E2 (día 0) y antes de P118. Mueve comida y cabezas de las partes de unas personas a las de otras: el libro del castro no cambia.
+- **Encendido:** `FoundingOptions::trade` (por defecto `false`, para que no cambie ninguna huella: E-M29); lo encienden `galsim_texto` (`--sin-trueque` lo apaga), `galsim --agenda` (`--sin-trueque`), `GALSIM_GAME_TRADE` (dentro de `GALSIM_GAME_TEXT`; añadir un bit no sube `GALSIM_API_VERSION`) y `galsim_bench --despensa` (`--sin-e3`). Es **estado**: sección 5 del bloque de la comida (la 4 siempre escrita y un byte de banderas), solo si está encendido; la huella solo lo mezcla encendido. Una partida guardada antes carga sin trueque.
+- **Reglas puras** (`sim/include/galsim/trade.hpp`, `trade_rules`): la necesidad por tramos (`Tiers`: tres cortes y cuatro necesidades), `stretch` (el valor de un tramo, cada trozo redondeado hacia abajo), `fill_for` y `empty_for` (las cantidades exactas que alcanzan un valor, recibiendo hacia arriba o dando hacia abajo), `midpoint` (media geométrica con la Palabra), `speech_shift`, y `mul_q32`/`div_q32`, productos exactos de 32 bits de fracción. Una sola definición para la comida, la despensa (E3b) y la mesa (E3c).
+- **Cada casa la semana:** su comida (comida + bellota) frente a lo justo, el margen y el doble del margen (`just_kcal` y `margin_line` de la E2); cada especie frente al nivel del castro (50 % `ganado_rojo`, 90 % `ganado_ambar`, 180 % `ganado_sobra`); la simiente de los cultivos a `pedir_simiente_dias` de su siembra (lo justo y el margen de simiente de la E2, con el grano de ese cultivo dentro: el grano de la capa de simiente vale × `factor_simiente`); su exigencia (carácter de la asamblea y el ánimo, flujo `TRDE` por casa y semana).
+- **Una falta por casa**, por urgencia (hambre, comida en rojo, simiente en rojo, ganado en rojo con comida sobre el margen) y luego por número; pregunta como mucho a `trueque_casas` de las que pueden tratar (ni grado 1, ni pleito abierto, ni deuda vencida entre ellas) y tienen de sobra lo que pide por encima de su suelo, de más a menos sobrante. Comida en rojo: da cabezas (ovejas, cabras y cerdos antes que la vaca; la última vaca solo con hambre, P1139) y recibe grano y habas a partes; el número de cabezas es el menor cuyo punto medio llega a lo que pide. Simiente y ganado: da grano o habas de una clase (la que la otra más aprecia; empate, el código menor).
+- **Sucesos** 100 `kTrade` y 101 `kTradeRefused` (sujeto y objeto, quien encabeza cada casa; `trade_value`); 102 y 103 reservados para la E3c. Derivados para los criterios, sin guardar: `FoodSystem::trades(día)` (las dos partes, el aprecio de cada lado, Xmín, Xmáx y el punto medio) y `trade_stats()`.
+
+## Lecturas técnicas (provisionales; pasan a Roi)
+
+1. **El carácter es binario**, como en la asamblea y la E2 (signo de `generosity_of`): toda casa es generosa (1,05) o celosa (1,20); `exigencia_base` (1,10) solo vale sin asamblea. La palanca de §17.10 «`exigencia_base` arriba» no actúa: habría que subir las otras dos.
+2. **La exigencia nunca baja de 1.** Con grado 2 (−0,10), carácter generoso y el ánimo (−0,05) podía quedar en 0,90, y salían 2 tratos de cada ~3 000 en que una casa perdía aprecio; E-M25 dice «por construcción».
+3. **«Ración < 80 % esa semana»** = algún miembro con el contador de hambre de la comida por encima de 0 (sube cada día bajo el 80 %, baja uno cada día bien comido).
+4. **«Del margen al doble del margen»**: el doble de la línea del margen (lo justo × 1,25 × 2).
+5. **No hay *roga* en el núcleo:** «deuda vencida de jornadas» no existe; cuentan solo las deudas de comida de la E2.
+6. **El suelo del ganado de quien pide en rojo** es un dato propio, `trueque_suelo_ganado` (0,5 = `ganado_rojo`), para poder mover la palanca de §17.10 sin tocar la despensa.
+7. **Un 101 cada semana** que una casa con falta no encuentra trato (unos 8 al año por casa en rojo): el parte de la E3b solo dirá los de hambre.
+
+## Medidas (release; `galsim_economy_criteria --e3 --comprobar`: 100 × 10 y 200 × 4 de años malos, con y sin trueque; 2 min 40 s)
+
+| N.º | Resultado | Veredicto |
+|---|---|---|
+| E-M23 | días de hambre en años malos: 393 427 con, 390 317 sin (−0,8 %); muertes por hambre 146 y 142 | **no cumple** (10–35 %) |
+| E-M24 | 3,41 % de lo que se come en años normales, 5,41 % en años malos; casas con más de 6 tratos al año 0,5 %; vueltas 1,1 % | cumple |
+| E-M7 | 2,96 tratos al año en años normales, 5,0 en años malos (≥ 3,8) | **no cumple** por poco (3–20) |
+| E-M25 | 0 tratos con pérdida de aprecio (tras la lectura 2); 124 casas-año fuera del rojo que dan más del 25 % de su ganado; 0 casas sin ninguna cabeza | **no cumple** la segunda parte |
+| E-M7b | la casa más rica, 20,1 % del ganado con y 18,3 % sin; P90/P10 de las semanas de comida al 107 % | cumple |
+| E-M19b | siembran menos por falta de simiente: 294 con, 309 sin (−5 %) | **no cumple** (≥ 30 %) |
+| E-M29 | sin trueque, la misma huella que con las opciones de antes, 20 semillas × 2 años | cumple |
+| E-M9 | 21 ns por persona-día (la comida, con y sin) | cumple (≤ 30) |
+
+**Por qué no cumplen (diagnóstico, no fallos de código):**
+- **E-M23.** El trueque no quita hambre: en los años malos casi ninguna casa tiene comida por encima del margen («no le sobra», 79 000 semanas-casa en la corta) y muchas casas en rojo no tienen cabezas por encima de su suelo («sin nada que dar», 38 000). Las palancas de §17.10 en su orden, medidas con una copia de los datos: `trueque_semanas` 4 no cambia nada (−0,8 %); con `trueque_suelo_ganado` 0,3, **más hambre** (+2,4 %) y E-M24 deja de cumplir (5,18 %); con `trueque_casas` 3, igual (+2,4 %). Cambiar cabezas por grano en un año malo adelanta la comida pero quita la leche y la carne de después.
+- **E-M19b.** De las 741 semanas-casa con la simiente en rojo, las 741 tienen también la comida en rojo: por el orden de P1127 piden comida, nunca simiente (0 tratos por simiente). Es lo mismo que la simiente prestada de la E2 (P1277).
+- **E-M25, segunda parte.** Los suelos no lo impiden: una casa al 180 % de su nivel puede dar hasta bajar al 90 %, la mitad de esa especie, a una cabeza por semana.
+- **E-M7** queda en el borde (2,96) porque casi todas las peticiones de ganado (84 000 en la corta) no encuentran a nadie por encima del 90 %: el ganado del castro baja con los años (ADR 0067).
+
+Lo que no se mide aún: E-M6 y E-M26 (lo que se suele dar, E3b), E-M5 y E-M27 (la mesa, E3c) y E-M28 (las otras herramientas no encienden el trueque).
+
+## Robustez
+
+La prueba nueva de partidas corruptas con trueque encontró un fallo de antes: una parte con 2^47 cabezas desbordaba la leche y descuadraba las clases (`assert` en debug, también sin trueque). El cargador acepta ahora como mucho 4 096 cabezas por parte (2^44).
+
+## Pruebas
+
+`test_trade.cpp` (reglas exactas y sin vuelta, empaquetado de sucesos, determinismo, suelos, guardar → cargar → seguir con el trueque, sin trueque nada cambia y una partida sin trueque carga sin él) y un caso en `test_robustness.cpp`. `texto_robo` corre con `--sin-trueque`: los conflictos sortean con el índice del registro, y los sucesos del trueque cambiaban el robo del guion.
