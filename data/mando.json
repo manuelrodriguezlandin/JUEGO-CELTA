@@ -277,10 +277,10 @@
       "id": "meta_confianza",
       "tipo": "parametro",
       "unidad": "confianza",
-      "valor": 2,
+      "valor": 3,
       "certeza": "equilibrio",
       "documento": "docs/diseno/calidad-0082.md",
-      "nota": "Confianza para cada casa al cumplir la meta del año elegida, por encima de techo_pasivo_confianza (P1349)."
+      "nota": "Confianza para cada casa al cumplir la meta del año elegida, por encima de techo_pasivo_confianza (P1349). 3 y no 2 (P1399, calidad-0082 §16.9; rango 2–4): desde 60, dos metas llevan casi a «Te siguen»; con 4, quien juega llega en el 2.º año."
     },
     {
       "id": "metas_ofrecidas",
@@ -331,10 +331,10 @@
       "id": "meta_ganado_pct",
       "tipo": "parametro",
       "unidad": "porcentaje",
-      "valor": 20,
+      "valor": 8,
       "certeza": "equilibrio",
       "documento": "docs/diseno/calidad-0082.md",
-      "nota": "Meta «más ganado»: cabezas por boca tras la matanza, este porcentaje por encima de las del otoño anterior (P1304)."
+      "nota": "Meta «más ganado»: cabezas por boca tras la matanza, este porcentaje por encima de las del otoño anterior (P1304). 8 y no 20 (P1399, §16.9; rango 5–12): con la 109 «guardar más animales» aprobada suben un 4–22 % (mediana 11 %); con 20 no se cumplía nunca."
     },
     {
       "id": "meta_saber_nivel",
