@@ -701,8 +701,9 @@ def plate_filtros(dr, dump, cal, marks, scratch):
                  f'<td style="width:140px;font-family:Marcellus SC;font-size:13px">{esc(WORD[info["estado"]])}</td>'
                  f'<td style="font-size:12.5px;color:#cbbb9e">{esc(parts)}</td></tr>')
     inner += f'<table class="d ab" style="left:{rx}px;top:100px"><tr><th>Qué hay</th><th>Cabezas</th><th>El castro</th><th>Casas</th></tr>{rows}</table>'
+    # Iria 22-12: «nivel del castro» is jargon; the level is heads per consumption unit on the founding day (CastroFood::level).
     inner += (f'<div class="t" style="left:{rx}px;top:240px;font-size:12.5px;color:#cbbb9e;white-space:normal;width:640px;line-height:1.3">'
-              f'Frente al nivel del castro por boca: escasez por debajo de un cuarto, justo por ahora por debajo de la mitad.</div>')
+              f'Cabezas por boca, frente a las que tenía el castro al fundarse: escasez, menos de la cuarta parte; justo por ahora, menos de la mitad.</div>')
     inner += dr.crumbs(["Castro", "Simiente"], rx, 300)
     rows = ""
     for crop, info in dump["castro_simiente"].items():
