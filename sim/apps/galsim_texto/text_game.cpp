@@ -2800,7 +2800,12 @@ std::string TextGame::stall_span(std::int64_t days) {
 std::string TextGame::stall_words(const ConstructionSystem::Stall& st) const {
     if (construction_ == nullptr) return {};
     const ConstructionData& data = construction_->data();
-    const auto material = [&](std::uint8_t m) { return m < data.materials.size() ? lower_first(data.materials[m].name) : std::string(); };
+    const auto material = [&](std::uint8_t m) {
+        if (m >= data.materials.size()) return std::string();
+        std::string name = lower_first(data.materials[m].name);
+        if (const std::size_t at = name.find(" ("); at != std::string::npos) name.resize(at);  // «roble (postes…)» → «roble»
+        return name;
+    };
     const std::int32_t month = month_of(world_.date().day_of_year);
     const auto chore = [&](std::uint8_t act) -> std::string {
         if (agenda_ == nullptr || act >= agenda_->data().activities.size()) return {};
@@ -2812,7 +2817,8 @@ std::string TextGame::stall_words(const ConstructionSystem::Stall& st) const {
             const std::int64_t loads = st.loads.round_int();
             std::string text = "falta material";
             if (const std::string m = material(st.material); !m.empty()) text += ": " + m;
-            if (loads > 0) text += " (faltan unas " + std::to_string(loads) + " cargas en el montón)";
+            if (loads == 1) text += " (falta una carga en el montón)";
+            if (loads > 1) text += " (faltan unas " + std::to_string(loads) + " cargas en el montón)";
             return text;
         }
         case stall_code::kDeclined: return "la casa dijo que no a darle prisa";
