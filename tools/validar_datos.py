@@ -1130,6 +1130,19 @@ FOOD_PARAMETERS = {
     "factor_celosa": ("proporcion", 0, 2, "num"), "no_devuelve_celosa": ("proporcion", 0, 1, "num"),
     "plazo_dias": ("dias", 1, 3650, "int"), "perdon_anios": ("anios", 0, 20, "int"),
     "lazo_ayuda_anios": ("anios", 0, 20, "int"), "parentesco_lazo2": ("generaciones", 2, 8, "int"),
+    # E3 (economia.md §17.8): the barter inside the castro.
+    "trueque_dia_semana": ("dia", 0, 6, "int"), "anios_leche_valor": ("anios", 0, 10, "int"),
+    "factor_simiente": ("factor", 1, 5, "num"), "necesidad_rojo": ("factor", 0, 10, "num"),
+    "necesidad_ambar": ("factor", 0, 10, "num"), "necesidad_verde": ("factor", 0, 10, "num"),
+    "necesidad_sobra": ("factor", 0, 10, "num"), "ganado_sobra": ("proporcion", 1, 5, "num"),
+    "exigencia_base": ("factor", 0.5, 3, "num"), "exigencia_generosa": ("factor", 0.5, 3, "num"),
+    "exigencia_celosa": ("factor", 0.5, 3, "num"), "exigencia_grado2": ("factor", -1, 1, "num"),
+    "exigencia_pleito": ("factor", -1, 1, "num"), "exigencia_vencida": ("factor", -1, 1, "num"),
+    "exigencia_ruido": ("factor", 0, 0.5, "num"), "trueque_semanas": ("semanas", 1, 26, "int"),
+    "trueque_minimo_dias": ("dias", 0, 60, "int"), "trueque_casas": ("casas", 0, 20, "int"),
+    "trueque_por_semana": ("tratos", 0, 10, "int"), "trueque_suelo_ganado": ("proporcion", 0, 1, "num"),
+    "palabra_paso": ("proporcion", 0, 0.2, "num"),
+    "palabra_max": ("proporcion", 0, 0.5, "num"),
 }
 CLIMATE_PARAMETERS = {
     # Twin of kClimateParameters in sim/src/food.cpp.
@@ -1245,7 +1258,10 @@ def check_food(rel, records: list, errors: list[str]) -> None:
                       ("ganado_inicial_minimo", "ganado_inicial_maximo"),
                       ("hambre_baja_dias", "hambre_media_dias"), ("hambre_media_dias", "hambre_larga_dias"),
                       ("racion_propia_minima", "racion_propia"), ("fecha_leche_desde", "fecha_leche_hasta"),
-                      ("fecha_escasez_desde", "fecha_escasez_hasta")):
+                      ("fecha_escasez_desde", "fecha_escasez_hasta"),
+                      # E3 (P1123): the need never rises with what a house has (E-M5).
+                      ("necesidad_sobra", "necesidad_verde"), ("necesidad_verde", "necesidad_ambar"),
+                      ("necesidad_ambar", "necesidad_rojo")):
         if low in p and high in p and p[low] > p[high]:
             errors.append(f"{rel}: '{low}' no puede ser mayor que '{high}'")
 

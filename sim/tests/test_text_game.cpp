@@ -1561,6 +1561,7 @@ TEST_CASE("QA 1 of 4b (PT1, P1098): the lines of the war are never cut by «… 
 TEST_CASE("QA 1 of 4b (VL1, P1097): the complaints for watching, the first one whole and then every 28 days") {
     text::GameOptions o = options(42);
     o.founding.neighbours = true;
+    o.founding.trade = false;  // the thefts of this seed as before the barter (the conflicts draw with the log's index)
     std::string error;
     const std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
     REQUIRE_MESSAGE(game != nullptr, error);

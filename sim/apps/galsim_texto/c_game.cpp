@@ -57,6 +57,7 @@ galsim::text::GameOptions options_for(uint64_t seed, uint32_t flags, const char*
     options.founding.conflicts = (flags & GALSIM_GAME_CONFLICTS) != 0U;
     options.founding.mountain = (flags & GALSIM_GAME_MOUNTAIN) != 0U;
     options.founding.larder = (flags & GALSIM_GAME_LARDER) != 0U;
+    options.founding.trade = (flags & GALSIM_GAME_TRADE) != 0U;
     options.founding.mode = (flags & GALSIM_GAME_LIFE) != 0U ? galsim::play_mode::kLife : galsim::play_mode::kCommon;
     return options;
 }

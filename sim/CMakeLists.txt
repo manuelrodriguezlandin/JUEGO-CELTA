@@ -14,6 +14,7 @@ add_library(galsim_core STATIC
   src/farming.cpp
   src/food.cpp
   src/food_lending.cpp
+  src/food_trade.cpp
   src/food_orders.cpp
   src/livestock.cpp
   src/names.cpp
@@ -146,7 +147,7 @@ if(GALSIM_BUILD_CLI)
   target_compile_definitions(galsim_conflict_criteria PRIVATE GALSIM_DATA_DIR="${PROJECT_SOURCE_DIR}/data")
 
   # Criteria of the economy, E1 the larder in sight (ADR 0076): galsim_economy_criteria --e1 --comprobar.
-  add_executable(galsim_economy_criteria apps/economy_criteria/main.cpp)
+  add_executable(galsim_economy_criteria apps/economy_criteria/main.cpp apps/economy_criteria/e3.cpp)
   target_link_libraries(galsim_economy_criteria PRIVATE galsim::core galsim_text galsim_build_flags)
   target_compile_definitions(galsim_economy_criteria PRIVATE GALSIM_DATA_DIR="${PROJECT_SOURCE_DIR}/data")
   # Criteria of the mountain that comes back (ADR 0075): galsim_monte_criteria --comprobar.
@@ -175,6 +176,7 @@ if(GALSIM_BUILD_TESTS)
     tests/test_agenda.cpp
     tests/test_assembly.cpp
     tests/test_food.cpp
+    tests/test_trade.cpp
     tests/test_herd.cpp
     tests/test_skills.cpp
     tests/test_construction.cpp
@@ -460,8 +462,8 @@ if(GALSIM_BUILD_TESTS)
         -DGALSIM=$<TARGET_FILE:galsim_cli>
         -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/robo.txt
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_robo
-        -DTEXTO_OPTS=
-        -DGALSIM_OPTS=--vecinos
+        -DTEXTO_OPTS=--sin-trueque
+        "-DGALSIM_OPTS=--vecinos;--sin-trueque"
         "-DNEEDLES=EL PLAN SI VIENEN;(por defecto);Reburrus [7] será quien cure;(Se corta el tiempo tras 24 días: esta noche se han llevado ganado.);ROBO DE ESTA NOCHE · La casa de Vecius;Esta noche, sin que nadie lo oiga, se llevan la vaca de la casa de Vecius;el castro se pondrá atento: desde mañana;salió tras ellos con;Los alcanzaron y hubo golpes;volvió con un golpe;ya está bien de la herida;Las casas empiezan a quejarse: llevan treinta días;Siguen las quejas por velar sin motivo;velar sin motivo: −;Lo que arriesga cada opción:;Reburrus [7] se queda para curar a los que vuelvan.;El castro vuelve a dormir tranquilo"
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_repeticion.cmake)
     add_test(NAME texto_robo_guardar

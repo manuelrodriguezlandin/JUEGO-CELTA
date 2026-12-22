@@ -351,6 +351,17 @@ inline constexpr std::uint32_t kDebtForgiven = 94;
 // member), object = crop (food_code::kSpelt...), value = m2 not sown.
 inline constexpr std::uint32_t kSownLess = 95;
 inline constexpr std::uint32_t kLastEconomyE2Event = 99;
+// 100-109: E3-E5 of the economy (economia.md §17.8); E3 uses 100-102 and
+// reserves 103. Values with trade_value (trade.hpp).
+// kTrade: subject = the head of the house that asked, object = the head of
+// the other; value = trade_value::pack (what each gave, origin, lack).
+inline constexpr std::uint32_t kTrade = 100;
+// kTradeRefused: subject = the head of the house that said no (or was asked
+// first; 0 if nobody had it), object = the head of the house that asked;
+// value = trade_value::refused (reason, lack, what it asked and offered).
+inline constexpr std::uint32_t kTradeRefused = 101;
+inline constexpr std::uint32_t kTradeOffer = 102;  // E3c: an offer of Una vida and its answer
+inline constexpr std::uint32_t kLastEconomyE3Event = 103;
 
 // Kinds in [kTestFirst, kTestLast] are reserved for the automated tests.
 inline constexpr std::uint32_t kTestFirst = 0xFFFF0000U;

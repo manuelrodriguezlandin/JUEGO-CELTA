@@ -455,6 +455,7 @@ FoundingSetup create_founding(std::uint64_t seed, std::int32_t start_year, const
             systems.food->force_next_year(options.forced_first_year);
             systems.food->force_next_events(options.forced_first_events);
             systems.food->enable(world, founded);
+            systems.food->set_trade(options.trade);
         }
         if (options.needs) systems.needs->enable(world, founded);
         if (!systems.life->start(world, options.mode, founded)) {

@@ -639,6 +639,58 @@ TEST_CASE("Corrupt food blocks in a save are rejected or still run") {
     CHECK(rejected > 0);
 }
 
+TEST_CASE("Corrupt food blocks with the barter are rejected or still run (E3, economia.md §17)") {
+    FoundingOptions options;
+    options.trade = true;
+    options.forced_first_year = food_code::kBadYear;
+    FoundingSetup setup = create_founding(96, from_bce(300), GALSIM_DATA_DIR, options);
+    REQUIRE_MESSAGE(setup, setup.error);
+    World& original = *setup.world;
+    original.step_days(500);
+    const std::vector<std::byte> save = original.save();
+    const std::string name(setup.food->name());
+    std::vector<std::byte> tag(4 + name.size());
+    put_le(tag, 0, name.size(), 4);
+    for (std::size_t i = 0; i < name.size(); ++i) tag[4 + i] = static_cast<std::byte>(name[i]);
+    const auto found = std::search(save.begin(), save.end(), tag.begin(), tag.end());
+    REQUIRE(found != save.end());
+    const std::size_t at_size = static_cast<std::size_t>(found - save.begin()) + tag.size();
+    const std::size_t blob = at_size + 8;
+    const auto size = static_cast<std::size_t>(get_u64(save, at_size));
+    REQUIRE(blob + size <= save.size());
+    // The last byte of the block is the barter's flag (section 5).
+    REQUIRE(save[blob + size - 1] == std::byte{1});
+    const auto refused = [](const std::vector<std::byte>& bad) {
+        World target = castro_world(0);
+        const std::uint64_t before = target.state_hash();
+        if (target.load(std::span<const std::byte>(bad))) return false;
+        CHECK(target.state_hash() == before);
+        return true;
+    };
+    std::vector<std::byte> bad = save;
+    bad[blob + size - 1] = std::byte{3};  // an unknown flag
+    CHECK(refused(bad));
+    Rng rng(96);
+    int rejected = 0;
+    for (int i = 0; i < 150; ++i) {
+        bad = save;
+        const auto at = static_cast<std::size_t>(
+            rng.uniform_int(static_cast<std::int64_t>(blob), static_cast<std::int64_t>(blob + size) - 1));
+        bad[at] ^= std::byte{static_cast<unsigned char>(1U << rng.uniform_int(0, 7))};
+        INFO("mutation " << i << " at byte " << at);
+        if (refused(bad)) {
+            ++rejected;
+            continue;
+        }
+        World target = castro_world(0);
+        REQUIRE(target.load(std::span<const std::byte>(bad)));
+        target.step_days(30);
+        CHECK(target.days_elapsed() > 0);
+    }
+    MESSAGE("corrupt food blocks with the barter: " << rejected << " of 150 rejected");
+    CHECK(rejected > 0);
+}
+
 TEST_CASE("Corrupt skill blocks in a save are rejected or still run") {
     FoundingSetup setup = create_founding(94, from_bce(300), GALSIM_DATA_DIR);
     REQUIRE_MESSAGE(setup, setup.error);

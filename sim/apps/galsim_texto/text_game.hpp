@@ -56,6 +56,7 @@ struct GameOptions {
         f.conflicts = true;
         f.mountain = true;  // the mountain that comes back (ADR 0075)
         f.larder = true;    // the larder in sight (ADR 0076), read-only
+        f.trade = true;     // the barter inside the castro (E3 of the economy, §17)
         return f;
     }();
     std::string data_dir;

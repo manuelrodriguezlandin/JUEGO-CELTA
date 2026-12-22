@@ -885,6 +885,204 @@
       "nota": "E2c-2 (P1066): suma de generaciones de kinship() hasta la que las casas tienen lazo de grado 2 (primos hermanos, tíos y sobrinos)."
     },
     {
+      "id": "trueque_dia_semana",
+      "tipo": "parametro",
+      "valor": 5,
+      "unidad": "dia",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E3 (§17.5, P1127): el día de la semana del castro (días % 7) en que las casas buscan trato; la ayuda de la E2 usa el 0."
+    },
+    {
+      "id": "anios_leche_valor",
+      "tipo": "parametro",
+      "valor": 2,
+      "unidad": "anios",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E3 (§17.2, P1122): una cabeza viva vale su carne más estos años de su leche. No hay equivalencias documentadas para el Noroeste prerromano [SIN DOCUMENTAR]; la tasa es equilibrio, no reconstrucción; valor por lo que da cada cosa (carne y leche) y por la necesidad de cada parte (decisión 33); todo equilibrio. Contraste, no dato: en Atenas y Roma, tasas de 5 y 10 ovejas por buey (Plutarco, Solón 23; Gelio XI 1); sin crías, lana ni trabajo."
+    },
+    {
+      "id": "factor_simiente",
+      "tipo": "parametro",
+      "valor": 2,
+      "unidad": "factor",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E3 (§17.2): el grano que le falta de simiente a una casa le vale sus kcal por esto (sin simiente no hay cosecha)."
+    },
+    {
+      "id": "necesidad_rojo",
+      "tipo": "parametro",
+      "valor": 3,
+      "unidad": "factor",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E3 (§17.2, P1123): la necesidad del tramo por debajo de lo justo (§4.1, P676)."
+    },
+    {
+      "id": "necesidad_ambar",
+      "tipo": "parametro",
+      "valor": 1.5,
+      "unidad": "factor",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E3 (P1123): la necesidad del tramo de lo justo al margen."
+    },
+    {
+      "id": "necesidad_verde",
+      "tipo": "parametro",
+      "valor": 1,
+      "unidad": "factor",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E3 (P1123): la necesidad del tramo del margen al doble del margen."
+    },
+    {
+      "id": "necesidad_sobra",
+      "tipo": "parametro",
+      "valor": 0.5,
+      "unidad": "factor",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E3 (P1123): la necesidad por encima del doble del margen («le sobra»)."
+    },
+    {
+      "id": "ganado_sobra",
+      "tipo": "parametro",
+      "valor": 1.8,
+      "unidad": "proporcion",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E3 (P1123): cabezas por unidad de consumo sobre el nivel del castro por encima de las que a una casa le sobra el ganado."
+    },
+    {
+      "id": "exigencia_base",
+      "tipo": "parametro",
+      "valor": 1.1,
+      "unidad": "factor",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E3 (§17.3, P1124): lo que una casa pide de más para aceptar un trato (§4.2), si no se sabe su carácter."
+    },
+    {
+      "id": "exigencia_generosa",
+      "tipo": "parametro",
+      "valor": 1.05,
+      "unidad": "factor",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E3 (P1124): la exigencia si quien encabeza es generosa (el carácter de la asamblea)."
+    },
+    {
+      "id": "exigencia_celosa",
+      "tipo": "parametro",
+      "valor": 1.2,
+      "unidad": "factor",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E3 (P1124): la exigencia si quien encabeza es celosa."
+    },
+    {
+      "id": "exigencia_grado2",
+      "tipo": "parametro",
+      "valor": -0.1,
+      "unidad": "factor",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E3 (P1124): se suma a la exigencia entre casas con lazo de grado 2."
+    },
+    {
+      "id": "exigencia_pleito",
+      "tipo": "parametro",
+      "valor": 0.2,
+      "unidad": "factor",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E3 (P1124): se suma si hubo un conflicto de dentro entre las dos, cerrado dentro de la ventana de la escalera de «se va»."
+    },
+    {
+      "id": "exigencia_vencida",
+      "tipo": "parametro",
+      "valor": 0.1,
+      "unidad": "factor",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E3 (P1124): se suma si la otra casa tiene una deuda vencida con cualquiera («se comenta»)."
+    },
+    {
+      "id": "exigencia_ruido",
+      "tipo": "parametro",
+      "valor": 0.05,
+      "unidad": "factor",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E3 (P1124): el ánimo de la semana, ± esto, sorteado una vez por casa y semana (flujo TRDE)."
+    },
+    {
+      "id": "trueque_semanas",
+      "tipo": "parametro",
+      "valor": 3,
+      "unidad": "semanas",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E3 (§17.5): lo más que pide una casa por trueque, en semanas de su necesidad."
+    },
+    {
+      "id": "trueque_minimo_dias",
+      "tipo": "parametro",
+      "valor": 3,
+      "unidad": "dias",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E3 (§17.5): si lo que recibe no llega a estos días de su necesidad, el trato no vale la pena."
+    },
+    {
+      "id": "trueque_casas",
+      "tipo": "parametro",
+      "valor": 2,
+      "unidad": "casas",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E3 (§17.5): a cuántas casas pregunta como mucho una casa cada semana."
+    },
+    {
+      "id": "trueque_por_semana",
+      "tipo": "parametro",
+      "valor": 1,
+      "unidad": "tratos",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E3 (§17.5): tratos por semana de cada casa como quien pide y como quien da."
+    },
+    {
+      "id": "trueque_suelo_ganado",
+      "tipo": "parametro",
+      "valor": 0.5,
+      "unidad": "proporcion",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E3 (§17.2): una casa que busca trato con la comida en rojo da cabezas hasta esta parte del nivel del castro (el ganado_rojo de la despensa, 50 %; P1332: se queda); con hambre, hasta la última."
+    },
+    {
+      "id": "palabra_paso",
+      "tipo": "parametro",
+      "valor": 0.02,
+      "unidad": "proporcion",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E3 (§17.3): el punto medio se corre hacia la casa cuyo cabeza tiene más Palabra, esto por nivel de diferencia."
+    },
+    {
+      "id": "palabra_max",
+      "tipo": "parametro",
+      "valor": 0.1,
+      "unidad": "proporcion",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E3 (§17.3): lo más que corre la Palabra el punto medio."
+    },
+    {
       "id": "vacuno",
       "tipo": "especie",
       "partos_por_cabeza": 0.6,

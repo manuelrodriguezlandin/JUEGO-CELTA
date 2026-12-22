@@ -61,6 +61,7 @@
 #include "galsim/json.hpp"
 #include "galsim/orders.hpp"
 #include "galsim/people.hpp"
+#include "galsim/trade.hpp"
 #include "galsim/world.hpp"
 
 namespace galsim {
@@ -250,6 +251,29 @@ struct FoodParams {
     std::int32_t forgive_years = 2;    // perdon_anios
     std::int32_t bond_years = 3;       // lazo_ayuda_anios
     std::int32_t kin_grade2 = 4;       // parentesco_lazo2
+    // E3 (economia.md §17, P1121-P1128): the barter inside the castro.
+    std::int32_t trade_weekday = 5;    // trueque_dia_semana
+    std::int32_t milk_value_years = 2; // anios_leche_valor
+    Fixed seed_factor;                 // factor_simiente
+    Fixed need_red;                    // necesidad_rojo (below lo justo)
+    Fixed need_amber;                  // necesidad_ambar (lo justo to el margen)
+    Fixed need_green;                  // necesidad_verde (el margen to twice it)
+    Fixed need_spare;                  // necesidad_sobra (above twice el margen)
+    Fixed herd_spare;                  // ganado_sobra
+    Fixed ask_base;                    // exigencia_base
+    Fixed ask_generous;                // exigencia_generosa
+    Fixed ask_jealous;                 // exigencia_celosa
+    Fixed ask_grade2;                  // exigencia_grado2
+    Fixed ask_dispute;                 // exigencia_pleito
+    Fixed ask_overdue;                 // exigencia_vencida
+    Fixed ask_noise;                   // exigencia_ruido
+    std::int32_t trade_weeks = 3;      // trueque_semanas
+    std::int32_t trade_min_days = 3;   // trueque_minimo_dias
+    std::int32_t trade_houses = 2;     // trueque_casas
+    std::int32_t trades_per_week = 1;  // trueque_por_semana
+    Fixed trade_herd_floor;            // trueque_suelo_ganado: the heads a house in red keeps (x the level)
+    Fixed speech_step;                 // palabra_paso
+    Fixed speech_max;                  // palabra_max
 };
 
 struct ClimateParams {
@@ -927,6 +951,68 @@ public:
     };
     const LendingStats& lending_stats() const noexcept { return lending_stats_; }
     bool lending() const noexcept { return lending_; }
+    // E3 (economia.md §17, ADR 0080): the barter inside the castro, once a
+    // week (trueque_dia_semana), after the help between kin and before P118.
+    // Off by default (FoundingOptions::trade); part of the state (a game
+    // saved with it keeps it), outside the hash and the block while off.
+    void set_trade(bool on) noexcept { trade_ = on; }
+    bool trade() const noexcept { return trade_; }
+    // A trade done (derived, for the criteria and the test view; never saved):
+    // the two houses (lowest members) and heads, what each gave, the value of
+    // each side to each house before the trade (use value x need, kcal), the
+    // demand of each, and the bounds and midpoint of the quantity that moved.
+    struct TradeDone {
+        std::int64_t day = 0;
+        PersonId asker = kNobody;        // lowest member of the house that asked
+        PersonId giver = kNobody;
+        PersonId asker_head = kNobody;
+        PersonId giver_head = kNobody;
+        std::uint8_t lack = 0;           // trade_lack
+        std::uint8_t origin = trade_origin::kRule;
+        std::uint8_t asker_gave = 0;     // trade_good
+        std::int64_t asker_gave_qty = 0; // kcal or whole heads
+        std::uint8_t giver_gave = 0;
+        std::int64_t giver_gave_qty = 0;
+        std::int64_t asker_got_value = 0;   // to the asker, what it got
+        std::int64_t asker_lost_value = 0;  // ... and what it gave
+        std::int64_t giver_got_value = 0;
+        std::int64_t giver_lost_value = 0;
+        std::int64_t asker_gave_use = 0;    // use value (kcal, no need) of what the asker gave
+        std::int64_t giver_gave_use = 0;
+        std::int64_t asker_herd_use = 0;    // use value of all the heads of each house before
+        std::int64_t giver_herd_use = 0;
+        std::uint8_t bond = 0;              // house_bond of the two (0 or 2)
+        Fixed asker_demand;
+        Fixed giver_demand;
+        std::int64_t lo = 0;   // the quantity that moved (kcal): Xmín, Xmáx and the midpoint
+        std::int64_t hi = 0;
+        std::int64_t mid = 0;
+        bool asker_hungry = false;
+        // The asker had no head of that species left after it (E-M25).
+        bool asker_no_heads = false;
+        // P1335: a house out of the red left under its floor by the trade (0 by construction).
+        bool ruin = false;
+    };
+    std::span<const TradeDone> trades(std::int64_t day) const noexcept {
+        return day == trades_day_ ? std::span<const TradeDone>(trades_) : std::span<const TradeDone>();
+    }
+    // Derived counters for the criteria (never saved): asks by lack, trades by
+    // lack, refusals by reason, and houses with a lack and nothing to give.
+    struct TradeStats {
+        std::array<std::int64_t, 5> asks{};
+        std::array<std::int64_t, 5> done{};
+        // P1331: asks where the asker had something to give and some house it
+        // may trade with had what it lacks above its floor («hay de dónde»).
+        std::array<std::int64_t, 5> sourced{};
+        std::array<std::int64_t, 10> refused{};
+        std::int64_t nothing_to_give = 0;
+        std::int64_t seed_short = 0;      // house-weeks with the seed of a crop in red (E-M19b diagnosis)
+        std::int64_t seed_short_red = 0;  // ... with the food in red too (it asks for food first)
+    };
+    const TradeStats& trade_stats() const noexcept { return trade_stats_; }
+    // The use value (§17.2, P1122) of one head of `species`: its meat and
+    // anios_leche_valor years of its milk (kcal).
+    std::int64_t head_kcal(std::size_t species) const noexcept;
     // The larder's data (lo justo and el margen of E1 for the help: the
     // donor knows its own exactly; may be null: 14 days and 25 %).
     void set_larder_data(const LarderData* larder) noexcept { larder_ = larder; }
@@ -1029,6 +1115,9 @@ private:
     void share_prestige(World& world, SettlementId sid, const HouseFood& to, std::int64_t given);
     void lend_week(World& world, CastroFood& castro, const std::vector<std::vector<PersonId>>& groups,
                    const std::vector<PersonId>& ids);
+    // E3 (food_trade.cpp): the weekly barter of a castro.
+    void trade_week(World& world, CastroFood& castro, const std::vector<std::vector<PersonId>>& groups,
+                    const std::vector<PersonId>& ids);
     // Hectares whose seed the harvest keeps for the next sowing (the default
     // mix of the sowing proposals; one definition for the forecast and the floor).
     Fixed keep_hectares(Fixed persons, std::size_t crop) const;
@@ -1084,6 +1173,10 @@ private:
     std::uint32_t next_debt_ = 1;
     LendingStats lending_stats_{};
     bool lending_ = true;              // not state: the criteria's switch (on since P1258, ADR 0079)
+    bool trade_ = false;               // E3: state (section 5 of the block, only if on)
+    std::vector<TradeDone> trades_;    // derived: the trades of trades_day_
+    std::int64_t trades_day_ = -1;
+    TradeStats trade_stats_{};
     const LarderData* larder_ = nullptr;
     mutable std::vector<std::pair<Fixed, Fixed>> forecast_points_;  // scratch of forecast_range
     const ForecastCache& forecast_state(const World& world, SettlementId settlement) const;
