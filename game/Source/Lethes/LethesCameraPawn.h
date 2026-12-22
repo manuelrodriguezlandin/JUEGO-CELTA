@@ -1,0 +1,162 @@
+// The camera of the gestor (demo-unreal.md 5.3, U1 criterion 6): WASD and the arrows move it, the wheel
+// brings it closer, Q/E turn it round the point looked at, the middle button orbits, Shift goes fast.
+// 5 to 400 m above the ground, pitch from -8 to -70 degrees, starting at -10 so that the horizon is in the
+// first frame; never under the ground nor out of the 2 x 2 km of the fine relief. Space pauses and 1-4
+// choose the speed (menus.md 12: x1, x2, x3 and until the next warning; UGalSimSubsystem::SetSpeedMode).
+//
+// Enhanced Input, with no editor assets: the input actions and the mapping context are made in C++ when
+// the pawn is possessed (MakeDefaultInput), unless the level gives its own in the properties below.
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Pawn.h"
+
+#include "LethesCameraPawn.generated.h"
+
+class UCameraComponent;
+class UInputAction;
+class UInputMappingContext;
+struct FInputActionValue;
+
+UCLASS()
+class LETHES_API ALethesCameraPawn : public APawn
+{
+	GENERATED_BODY()
+
+public:
+	ALethesCameraPawn();
+
+	virtual void BeginPlay() override;
+	virtual void Tick(float DeltaSeconds) override;
+	virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
+	virtual void PawnClientRestart() override;
+
+	// Puts the camera over a point of the ground looking at it from Yaw (U2: a warning takes the camera
+	// to its place). Keeps the height and the pitch.
+	UFUNCTION(BlueprintCallable, Category = "Lethes|Camera")
+	void LookAt(const FVector& GroundPoint);
+
+	// Limits (demo-unreal.md 5.3).
+	UPROPERTY(EditAnywhere, Category = "Lethes|Camera")
+	float MinHeightCm = 500.0f;
+
+	UPROPERTY(EditAnywhere, Category = "Lethes|Camera")
+	float MaxHeightCm = 40000.0f;
+
+	UPROPERTY(EditAnywhere, Category = "Lethes|Camera")
+	float MinPitchDeg = -70.0f;
+
+	UPROPERTY(EditAnywhere, Category = "Lethes|Camera")
+	float MaxPitchDeg = -8.0f;
+
+	UPROPERTY(EditAnywhere, Category = "Lethes|Camera")
+	float StartPitchDeg = -10.0f;
+
+	// Where the camera looks when the game starts (the centre of the croa).
+	UPROPERTY(EditAnywhere, Category = "Lethes|Camera")
+	FVector LookAtOnStart = FVector(0.0, 0.0, 24260.0);
+
+	// Ground speed at 100 m above the ground (it scales with the height), and with Shift.
+	UPROPERTY(EditAnywhere, Category = "Lethes|Camera")
+	float MoveSpeedAt100mCmPerSecond = 2500.0f;
+
+	UPROPERTY(EditAnywhere, Category = "Lethes|Camera")
+	float FastMultiplier = 3.0f;
+
+	UPROPERTY(EditAnywhere, Category = "Lethes|Camera")
+	float TurnDegPerSecond = 70.0f;
+
+	// Each notch of the wheel takes the camera this share closer to (or farther from) the point looked at.
+	UPROPERTY(EditAnywhere, Category = "Lethes|Camera")
+	float ZoomStep = 0.15f;
+
+	UPROPERTY(EditAnywhere, Category = "Lethes|Camera")
+	float OrbitDegPerPixel = 0.2f;
+
+	// The point looked at is found along the view up to this far; beyond it the camera turns round a
+	// point this far ahead (with -8 degrees the view meets the ground kilometres away).
+	UPROPERTY(EditAnywhere, Category = "Lethes|Camera")
+	float MaxPivotDistanceCm = 60000.0f;
+
+	// Kept this far inside the crop of the fine relief.
+	UPROPERTY(EditAnywhere, Category = "Lethes|Camera")
+	float CropMarginCm = 2000.0f;
+
+	// Optional assets; without them the pawn makes its own (MakeDefaultInput).
+	UPROPERTY(EditAnywhere, Category = "Lethes|Input")
+	TObjectPtr<UInputMappingContext> MappingContext;
+
+	UPROPERTY(EditAnywhere, Category = "Lethes|Input")
+	TObjectPtr<UInputAction> MoveAction; // Axis2D: x right, y forward
+
+	UPROPERTY(EditAnywhere, Category = "Lethes|Input")
+	TObjectPtr<UInputAction> ZoomAction; // Axis1D: the wheel
+
+	UPROPERTY(EditAnywhere, Category = "Lethes|Input")
+	TObjectPtr<UInputAction> TurnAction; // Axis1D: E +1, Q -1
+
+	UPROPERTY(EditAnywhere, Category = "Lethes|Input")
+	TObjectPtr<UInputAction> OrbitAction; // Bool: the middle button held
+
+	UPROPERTY(EditAnywhere, Category = "Lethes|Input")
+	TObjectPtr<UInputAction> FastAction; // Bool: Shift held
+
+	UPROPERTY(EditAnywhere, Category = "Lethes|Input")
+	TObjectPtr<UInputAction> PauseAction; // Bool: Space
+
+	UPROPERTY(EditAnywhere, Category = "Lethes|Input")
+	TObjectPtr<UInputAction> SpeedAction; // Axis1D: 1, 2, 3 and 4 give 1, 2, 3 and 4 (EGalSimSpeed)
+
+private:
+	void MakeDefaultInput();
+	void ConfigurePlayer();
+	void AddMappingContext();
+	void OnMove(const FInputActionValue& Value);
+	void OnZoom(const FInputActionValue& Value);
+	void OnTurn(const FInputActionValue& Value);
+	void OnOrbitStarted(const FInputActionValue& Value);
+	void OnOrbitCompleted(const FInputActionValue& Value);
+	void OnFastStarted(const FInputActionValue& Value);
+	void OnFastCompleted(const FInputActionValue& Value);
+	void OnPause(const FInputActionValue& Value);
+	void OnSpeed(const FInputActionValue& Value);
+	void PollKeys(); // without Enhanced Input (it should not happen): the keys are read each frame
+	class UGalSimSubsystem* Sim() const;
+
+	// The camera from its state: a point of the ground plan, the height above the ground under it, yaw
+	// and pitch. Everything moves the state; ApplyState clamps it and puts the camera there.
+	void ApplyState(float DeltaSeconds);
+	FVector Forward() const;
+	FVector CameraLocation() const;
+	FVector Pivot() const;
+	void SetFromLocation(const FVector& Location);
+	void TurnAround(const FVector& Centre, float DeltaYawDeg);
+	double GroundUnder(double X, double Y) const;
+
+	UPROPERTY(VisibleAnywhere, Category = "Lethes|Camera")
+	TObjectPtr<USceneComponent> SceneRoot;
+
+	UPROPERTY(VisibleAnywhere, Category = "Lethes|Camera")
+	TObjectPtr<UCameraComponent> Camera;
+
+	FVector2D PlanCm = FVector2D::ZeroVector;
+	double HeightCm = 4000.0;
+	double YawDeg = 45.0;
+	double PitchDeg = -10.0;
+	double SmoothGroundCm = 0.0;
+	bool bHasGround = false;
+
+	FVector2D MoveInput = FVector2D::ZeroVector;
+	float TurnInput = 0.0f;
+	bool bOrbiting = false;
+	bool bFast = false;
+	bool bOrbitHasPivot = false;
+	FVector OrbitPivot = FVector::ZeroVector;
+	FVector2D LastMouse = FVector2D::ZeroVector;
+	bool bHasLastMouse = false;
+	bool bInputMade = false;
+	bool bMappingAdded = false;
+	bool bEnhancedInput = false;
+	bool bPlayerConfigured = false;
+	bool KeysDown[5] = {false, false, false, false, false}; // PollKeys: Space and 1-4 held last frame
+};

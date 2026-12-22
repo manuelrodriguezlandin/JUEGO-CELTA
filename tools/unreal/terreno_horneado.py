@@ -24,7 +24,6 @@ committed files are those of today's data). Nothing here is drawn from the ortho
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import math
 import os
@@ -86,8 +85,13 @@ def cm(x, y, z):
 
 
 def stable_unit(text):
-    """A number in [0, 1) from a name: the turn of a plot does not move when another one is added."""
-    return int(hashlib.sha256(text.encode()).hexdigest()[:8], 16) / 2.0 ** 32
+    """A number in [0, 1) from a name: the turn of a plot does not move when another one is added. FNV-1a 32
+    of the UTF-8 bytes, the same as FLethesPlaces::StableUnit (game/Source/Lethes/LethesPlaces.cpp), so that
+    the preview huts of the editor stand where the game puts the huts of the core."""
+    h = 2166136261
+    for b in text.encode("utf-8"):
+        h = ((h ^ b) * 16777619) & 0xFFFFFFFF
+    return h / 2.0 ** 32
 
 
 RESERVE = os.path.join(ROOT, "game", "Fuentes", "Vegetacion", "manifiesto.json")

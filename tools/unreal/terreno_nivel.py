@@ -25,6 +25,9 @@ data/lugares_terreno.json), so the editor only imports and places:
    and stage), which the game layer draws;
 6. the banks between the plots of Alto do Castro (earth "taludes"): a stretched cube per edge, in one
    instanced actor with an earth colour;
+6b. a NavMeshBoundsVolume of 300 x 300 m round the croa ("Navegacion_Croa"): there the people of the game
+   go round the huts (ALethesPerson; elsewhere they follow the paths). The mesh is built while the game
+   runs (Config/DefaultEngine.ini, RuntimeGeneration=Dynamic), so nothing is built here;
 7. saves the level and the assets and writes one line: "TERRENO: OK ..." or "TERRENO: ERROR ...".
 
 Only stable names of the Python API (5.x); every call that changed between versions has a fallback,
@@ -52,6 +55,10 @@ HUT_PIECES = ("Postes", "Entramado", "Barro", "Cubierta", "Puerta", "Hogar")
 RELIEF_MESH = "SM_Castrolandin"
 TAG = "LethesTerreno"
 BANK_COLOUR = (96, 74, 52)
+# The navigation round the croa (tareas-pc 3.22): centre and size in cm; the volume's brush is a 200 uu cube.
+NAV_CENTRE_CM = (0.0, 0.0, 24260.0)
+NAV_SIZE_CM = (30000.0, 30000.0, 8000.0)
+NAV_BRUSH_CM = 200.0
 # Engine shapes for a plant without its mesh: (asset, width / height, pivot at the centre).
 STAND_INS = {
     "arbol": ("/Engine/BasicShapes/Cone", 0.45),
@@ -440,6 +447,23 @@ def place_banks(actors, bake):
     return len(transforms)
 
 
+def place_navigation(actors):
+    """The NavMeshBoundsVolume round the croa; returns its size in metres as text, or why it is missing.
+    Never fails the run: without it the people follow the paths of the data (ALethesPerson)."""
+    try:
+        volume = spawn(actors, unreal.NavMeshBoundsVolume, NAV_CENTRE_CM, "Navegacion_Croa")
+        volume.set_actor_scale3d(unreal.Vector(*(size / NAV_BRUSH_CM for size in NAV_SIZE_CM)))
+        bounds = volume.get_actor_bounds(False)
+        extent = bounds[1]
+        if extent.x < 1.0 or extent.y < 1.0:
+            warn("Navegacion_Croa without a shape (the brush of the volume is empty): no navigation mesh")
+            return "sin forma"
+        return "%d x %d x %d m" % (round(extent.x / 50.0), round(extent.y / 50.0), round(extent.z / 50.0))
+    except Exception as error:  # noqa: BLE001
+        warn("no NavMeshBoundsVolume: %s" % error)
+        return "sin volumen"
+
+
 def main():
     if not os.path.isfile(BAKE):
         raise Failure("no existe %s: python3 tools/unreal/terreno_horneado.py" % BAKE)
@@ -457,6 +481,7 @@ def main():
     points, bends = place_points(actors, bake)
     huts, huts_ok = place_huts(actors, bake)
     banks = place_banks(actors, bake)
+    navigation = place_navigation(actors)
     world = editor_world()
     saved = first_working("save " + LEVEL, [
         ("EditorLoadingAndSavingUtils.save_map", lambda: unreal.EditorLoadingAndSavingUtils.save_map(world, LEVEL)),
@@ -465,9 +490,9 @@ def main():
     unreal.EditorAssetLibrary.save_directory(STAND_IN_DIR, True, True)
     problems = [] if huts_ok else ["cabanas sin importar (cabanas.ps1)"]
     summary = ("capas %d en %s; plantas %d en %d grupos (sustitutos: %s); sitios y lugares %d, recodos de camino %d; "
-               "cabanas de vista previa %d; lindes %d tramos; guardado %s" % (
+               "cabanas de vista previa %d; lindes %d tramos; navegacion %s; guardado %s" % (
                    len(bake["capas"]), MATERIAL, plants, groups, ", ".join(stand_ins) or "ninguno", points, bends,
-                   huts, banks, bool(saved)))
+                   huts, banks, navigation, bool(saved)))
     if problems:
         raise Failure(summary + "; " + "; ".join(problems))
     unreal.log("TERRENO: OK " + summary)
