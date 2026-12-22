@@ -1104,7 +1104,7 @@
    ],
    "relleno": 12,
    "estado": "encima",
-   "color_texto": "#f1e7d3",
+   "color_texto": "#ffc98a",
    "estilo_texto": "normal"
   },
   {
@@ -1579,6 +1579,74 @@
    ],
    "dibujo": "imagen",
    "uso": "Marca del margen sobre la barra (punteada, para distinguirla sin color)."
+  },
+  {
+   "nombre": "casilla_vacia",
+   "archivo": "casilla_vacia.png",
+   "svg": "svg/casilla_vacia.svg",
+   "tamano": [
+    14,
+    14
+   ],
+   "png": [
+    28,
+    28
+   ],
+   "dibujo": "imagen",
+   "uso": "Casilla de una tarea en la ficha de la obra (en lugar de «[x]» / «[ ]» del texto): sin empezar. Va a 14 × 14 junto a una línea de 21.",
+   "estado": "vacia",
+   "regla": "Se elige con la línea de la tarea en la ficha de la obra (galsim_texto, «[x] …» / «[ ] …»): «hecha» si empieza por «[x]»; si no, «hoy» si lleva « · hoy:» (alguien trabaja en ella hoy); si no, «a_medias» si lleva « N %» con N > 0; si no, «vacia». La palabra de calidad («tosca», «corriente», «buena»…) no cambia la casilla. El texto de una tarea hecha va en «texto_apagado»; el de la de hoy, en «texto»."
+  },
+  {
+   "nombre": "casilla_a_medias",
+   "archivo": "casilla_a_medias.png",
+   "svg": "svg/casilla_a_medias.svg",
+   "tamano": [
+    14,
+    14
+   ],
+   "png": [
+    28,
+    28
+   ],
+   "dibujo": "imagen",
+   "uso": "Casilla de una tarea en la ficha de la obra (en lugar de «[x]» / «[ ]» del texto): empezada (con su %). Va a 14 × 14 junto a una línea de 21.",
+   "estado": "a_medias",
+   "regla": "Se elige con la línea de la tarea en la ficha de la obra (galsim_texto, «[x] …» / «[ ] …»): «hecha» si empieza por «[x]»; si no, «hoy» si lleva « · hoy:» (alguien trabaja en ella hoy); si no, «a_medias» si lleva « N %» con N > 0; si no, «vacia». La palabra de calidad («tosca», «corriente», «buena»…) no cambia la casilla. El texto de una tarea hecha va en «texto_apagado»; el de la de hoy, en «texto»."
+  },
+  {
+   "nombre": "casilla_hecha",
+   "archivo": "casilla_hecha.png",
+   "svg": "svg/casilla_hecha.svg",
+   "tamano": [
+    14,
+    14
+   ],
+   "png": [
+    28,
+    28
+   ],
+   "dibujo": "imagen",
+   "uso": "Casilla de una tarea en la ficha de la obra (en lugar de «[x]» / «[ ]» del texto): hecha. Va a 14 × 14 junto a una línea de 21.",
+   "estado": "hecha",
+   "regla": "Se elige con la línea de la tarea en la ficha de la obra (galsim_texto, «[x] …» / «[ ] …»): «hecha» si empieza por «[x]»; si no, «hoy» si lleva « · hoy:» (alguien trabaja en ella hoy); si no, «a_medias» si lleva « N %» con N > 0; si no, «vacia». La palabra de calidad («tosca», «corriente», «buena»…) no cambia la casilla. El texto de una tarea hecha va en «texto_apagado»; el de la de hoy, en «texto»."
+  },
+  {
+   "nombre": "casilla_hoy",
+   "archivo": "casilla_hoy.png",
+   "svg": "svg/casilla_hoy.svg",
+   "tamano": [
+    14,
+    14
+   ],
+   "png": [
+    28,
+    28
+   ],
+   "dibujo": "imagen",
+   "uso": "Casilla de una tarea en la ficha de la obra (en lugar de «[x]» / «[ ]» del texto): alguien trabaja hoy en ella («hoy: …»). Va a 14 × 14 junto a una línea de 21.",
+   "estado": "hoy",
+   "regla": "Se elige con la línea de la tarea en la ficha de la obra (galsim_texto, «[x] …» / «[ ] …»): «hecha» si empieza por «[x]»; si no, «hoy» si lleva « · hoy:» (alguien trabaja en ella hoy); si no, «a_medias» si lleva « N %» con N > 0; si no, «vacia». La palabra de calidad («tosca», «corriente», «buena»…) no cambia la casilla. El texto de una tarea hecha va en «texto_apagado»; el de la de hoy, en «texto»."
   },
   {
    "nombre": "aviso_fondo",

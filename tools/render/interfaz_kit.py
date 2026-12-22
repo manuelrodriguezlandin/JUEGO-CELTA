@@ -269,8 +269,11 @@ def buttons():
                   + (" El principal, entintado." if dark else ""), margin=(12, 12, 12, 12), padding=14, shadow=4,
                   states=st, extra={"color_texto": text, "desplazar_texto": [1, 1] if st == "pulsado" else [0, 0]})
     # Bottom row of the manager: icon and word with no box; a soft dark pool under them so they read on bright land.
+    # «encima» (v2, 22-12): on bright land the old one (pool .38, hairline 1.6) did not read; now a deeper pool, a warm
+    # wash inside it, a full-strength amber line with a glow under it and amber text, so it differs from «normal»
+    # by more than a hint without looking like «pulsado» (ember line, no wash).
     W, H = 160, 60
-    for st, (pool, line, lw) in {"normal": (.30, None, 0), "encima": (.38, P["ambar"], 1.6),
+    for st, (pool, line, lw) in {"normal": (.30, None, 0), "encima": (.58, P["ambar"], 2.4),
                                  "pulsado": (.48, P["brasa"], 2.6), "apagado": (.18, None, 0)}.items():
         defs = blur("b", 9) + blur("g", 6) + ('<linearGradient id="l" x1="0" y1="0" x2="1" y2="0">'
                                               '<stop offset="0" stop-color="#fff" stop-opacity="0"/>'
@@ -279,13 +282,15 @@ def buttons():
                                               '<mask id="lm"><rect width="160" height="60" fill="url(#l)"/></mask>')
         body = f'<rect x="22" y="16" width="116" height="30" rx="14" fill="#000" opacity="{pool}" filter="url(#b)"/>'
         if st == "encima":
-            body += f'<ellipse cx="80" cy="47" rx="52" ry="6" fill="{P["ambar"]}" opacity=".20" filter="url(#g)"/>'
+            body += (f'<rect x="26" y="18" width="108" height="26" rx="13" fill="{P["ambar"]}" opacity=".10" filter="url(#g)"/>'
+                     f'<ellipse cx="80" cy="49" rx="56" ry="7" fill="{P["ambar"]}" opacity=".42" filter="url(#g)"/>')
         if line:
             body += f'<path d="M26 50.5H134" stroke="{line}" stroke-width="{lw}" mask="url(#lm)"/>'
         piece(f"boton_abajo_{st}", W, H, svg(W, H, body, defs), "caja",
               "Botones de abajo del gestor (Castro, Asamblea, Zonas, Crónica, Mapa, Llevar, Códice): icono y palabra "
               "sin caja; «pulsado» también es el del panel abierto.", margin=(40, 22, 40, 22), padding=12,
-              states=st, extra={"color_texto": P["texto"] if st != "apagado" else "#a8987f",
+              states=st, extra={"color_texto": P["texto"] if st not in ("apagado", "encima") else
+                                ("#a8987f" if st == "apagado" else P["ambar"]),
                                 "estilo_texto": "cursiva" if st == "apagado" else "normal"})
     # Speed buttons on the top bar.
     W, H = 36, 32
@@ -324,6 +329,41 @@ def ring(name, size, r_img, use, kind="normal"):
     piece(name, size, size, svg(size, size, body, defs), "imagen", use,
           motif=[MOTIF_GRAN] if kind == "pide" else None,
           extra={"radio_imagen": r_img, "centro": [c, c]})
+
+
+CHECK_STATES = ("vacia", "a_medias", "hecha", "hoy")
+CHECK_RULE = ("Se elige con la línea de la tarea en la ficha de la obra (galsim_texto, «[x] …» / «[ ] …»): «hecha» si "
+              "empieza por «[x]»; si no, «hoy» si lleva « · hoy:» (alguien trabaja en ella hoy); si no, «a_medias» si "
+              "lleva « N %» con N > 0; si no, «vacia». La palabra de calidad («tosca», «corriente», «buena»…) no cambia "
+              "la casilla. El texto de una tarea hecha va en «texto_apagado»; el de la de hoy, en «texto».")
+
+
+def checkboxes():
+    """Box of a task of a work (the card of a hut): four states, drawn to be told apart by shape, not only colour
+    (as the traffic light): empty outline; half filled from below; full with a tick cut out; amber with a dot."""
+    W = 14
+    edge = P["texto_suave"]
+    for st in CHECK_STATES:
+        body = ""
+        if st == "vacia":
+            body += f'<rect x="2" y="2" width="10" height="10" rx="1.6" fill="#000" fill-opacity=".25" stroke="{edge}" stroke-width="1.2"/>'
+        elif st == "a_medias":
+            body += (f'<rect x="2" y="2" width="10" height="10" rx="1.6" fill="#000" fill-opacity=".25"/>'
+                     f'<path d="M2 7.4H12V10.4A1.6 1.6 0 0 1 10.4 12H3.6A1.6 1.6 0 0 1 2 10.4Z" fill="{edge}" fill-opacity=".85"/>'
+                     f'<rect x="2" y="2" width="10" height="10" rx="1.6" fill="none" stroke="{edge}" stroke-width="1.2"/>')
+        elif st == "hecha":
+            body += (f'<rect x="1.4" y="1.4" width="11.2" height="11.2" rx="1.8" fill="{edge}"/>'
+                     f'<path d="M4 7.2L6.1 9.3L10.2 4.6" fill="none" stroke="{P["tinta_oscura"]}" stroke-width="1.7" '
+                     f'stroke-linecap="round" stroke-linejoin="round"/>')
+        else:  # hoy: someone works on it today
+            body += (f'<rect x="0.6" y="0.6" width="12.8" height="12.8" rx="2.4" fill="{P["ambar"]}" fill-opacity=".22"/>'
+                     f'<rect x="2" y="2" width="10" height="10" rx="1.6" fill="#000" fill-opacity=".35" stroke="{P["ambar"]}" stroke-width="1.4"/>'
+                     f'<circle cx="7" cy="7" r="2.3" fill="{P["ambar"]}"/>')
+        piece(f"casilla_{st}", W, W, svg(W, W, body), "imagen",
+              "Casilla de una tarea en la ficha de la obra (en lugar de «[x]» / «[ ]» del texto): " +
+              {"vacia": "sin empezar.", "a_medias": "empezada (con su %).", "hecha": "hecha.",
+               "hoy": "alguien trabaja hoy en ella («hoy: …»)."}[st] + " Va a 14 × 14 junto a una línea de 21.",
+              states=st, extra={"regla": CHECK_RULE})
 
 
 def cards():
@@ -613,6 +653,7 @@ def build_all():
     bands()
     buttons()
     cards()
+    checkboxes()
     notices()
     wheel()
     light()

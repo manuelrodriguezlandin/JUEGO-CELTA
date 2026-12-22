@@ -14,7 +14,9 @@ What it does (it can be run again: it replaces what it made the time before):
 3. the fonts (Marcellus SC, Alegreya Sans, Alegreya; SIL OFL) into /Game/Interfaz/Fuentes as font faces;
 4. the cursors (cursor_*.png and @2x) are copied to game/Content/Slate/Cursors for the hardware cursor
    (Project Settings > User Interface > Hardware Cursors; tareas-pc 3.26);
-5. one line: "INTERFAZ: OK ..." or "INTERFAZ: ERROR ...".
+5. the provisional portraits of the cards (game/Fuentes/Retratos, tools/render/retratos_ficha.py) into
+   /Game/Interfaz/Retratos/T_retrato_<name>, as interface textures (no brushes: the ring is the brush);
+6. one line: "INTERFAZ: OK ..." or "INTERFAZ: ERROR ...".
 Not tested in Unreal yet (written in the cloud): if the brush factory is not exposed to Python, the textures
 still come in and the line says how many brushes were made; the brushes can then be set by hand in UMG with the
 numbers of the manifest.
@@ -30,6 +32,8 @@ KIT = os.path.join(ROOT, "game", "Fuentes", "Interfaz")
 FONTS = os.path.join(ROOT, "tools", "render", "maqueta_menus", "fuentes")
 CURSORS = os.path.join(ROOT, "game", "Content", "Slate", "Cursors")
 TEX_DIR, BRUSH_DIR, FONT_DIR = "/Game/Interfaz/Texturas", "/Game/Interfaz/Pinceles", "/Game/Interfaz/Fuentes"
+PORTRAITS = os.path.join(ROOT, "game", "Fuentes", "Retratos")
+PORTRAIT_DIR = "/Game/Interfaz/Retratos"
 FONT_FILES = ("MarcellusSC-Regular.ttf", "AlegreyaSans-Regular.ttf", "AlegreyaSans-Medium.ttf",
               "AlegreyaSans-Italic.ttf", "Alegreya-Variable.ttf")
 
@@ -136,10 +140,24 @@ def main():
         for key in ("archivo", "archivo_1x"):
             shutil.copyfile(os.path.join(KIT, piece[key]), os.path.join(CURSORS, piece[key]))
             cursors += 1
+    # The provisional portraits of the cards (tools/render/retratos_ficha.py), as interface textures too.
+    portraits = 0
+    if os.path.isfile(os.path.join(PORTRAITS, "manifiesto.json")):
+        with open(os.path.join(PORTRAITS, "manifiesto.json"), encoding="utf-8") as fh:
+            faces = json.load(fh)["retratos"]
+        texs = import_files([os.path.join(PORTRAITS, f["archivo"]) for f in faces], PORTRAIT_DIR,
+                            ["T_" + f["nombre"] for f in faces])
+        for tex in texs:
+            if tex is not None:
+                as_ui_texture(tex)
+                portraits += 1
+        if portraits != len(faces):
+            errors.append(f"solo {portraits} de {len(faces)} retratos")
     if errors:
         unreal.log_error("INTERFAZ: ERROR " + "; ".join(errors[:5]))
     else:
-        unreal.log(f"INTERFAZ: OK {made} texturas, {brushes} pinceles, {font_count} fuentes, {cursors} cursores")
+        unreal.log(f"INTERFAZ: OK {made} texturas, {brushes} pinceles, {font_count} fuentes, {cursors} cursores, "
+                  f"{portraits} retratos")
 
 
 main()

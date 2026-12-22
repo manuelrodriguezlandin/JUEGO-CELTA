@@ -957,6 +957,8 @@ powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1 -SinCompilar -
 9. **El coste:** `stat unit` con el panel de la despensa y la ficha abiertos frente a cerrados (el desenfoque del cristal cuesta en la GPU; si pasa de 1 ms, se quita en `MakePanel`). En el registro, el tiempo de lectura de la foto (`GetLastReadMilliseconds`) con fichas abiertas.
 10. Apunta aquí el resultado, con capturas de las dos pantallas junto a las láminas, en una rama `claude/pc-interfaz`.
 
+**Añadido al kit (Xoán, 22-12, rama `claude/xoan-interfaz-2`):** `interfaz.ps1` importa también las cuatro casillas de las tareas (`casilla_vacia`, `_a_medias`, `_hecha`, `_hoy`, con la regla de elección en su «regla» del manifiesto) y los 30 retratos provisionales de `game/Fuentes/Retratos` en `/Game/Interfaz/Retratos/T_retrato_*` (la regla para elegir uno estable por persona está en «eleccion» de su manifiesto). La línea del registro termina en «… N retratos»: deben ser 30. Hasta que Antía las use en la ficha, siguen saliendo «[x]» y el icono en el aro.
+
 ## 4. ⏳ Leer fuentes que la nube no puede abrir (para una sesión de Claude Code en el PC)
 
 **Primera tanda (19-12-2026, sesión de la nube con el PC conectado):** informe completo en [`informes/pc-fuentes-2026-12-19.md`](informes/pc-fuentes-2026-12-19.md).
