@@ -13,6 +13,7 @@ the blurred hut interior. game/Fuentes/Retratos/manifiesto.json lists them and t
   /tmp/blendenv/bin/python tools/render/retratos_ficha.py --solo f_adulta_1 --samples 12 --tmp /tmp/rf   # one check
   /tmp/blendenv/bin/python tools/render/retratos_ficha.py --samples 32 --threads 4 --tmp /tmp/rf         # all renders
   python3 tools/render/retratos_ficha.py --componer --tmp /tmp/rf      # PNG, manifest and the contact sheet
+  python3 tools/render/retratos_ficha.py --componer --conservar --tmp /tmp/rf   # after a --solo: keep the others
 """
 import argparse
 import json
@@ -105,9 +106,8 @@ def specs():
                     p["pin"] = "neck"
                     if rng.uniform() < 0.5:
                         p["band"] = P[["teja", "crudo", "pardo rojizo", "teja gastado"][int(rng.integers(4))]]
-                    if band == "mayor" and i == 1:
-                        p["cloak"] = P["negro pardo"]
-                        p["pin"] = "shoulder"
+                    # No cloak on the women's busts: seen from 20 degrees its free edge over the left shoulder
+                    # reads as a flat black board at 96 px (f_mayor_2, 22-12).
                 else:
                     p["style"] = "loose"
                     p["length"] = round(float(rng.uniform(0.18, 0.30)), 2)
@@ -178,15 +178,18 @@ def compose(args):
     made = {}
     for name, band, p in specs():
         src = os.path.join(args.tmp, f"{name}.png")
-        if not os.path.isfile(src):
-            raise SystemExit(f"falta el render {src}")
-        fg = Image.open(src).convert("RGBA")
-        out = crop.copy()
-        out.paste(fg, (0, 0), fg)
-        out = Image.composite(out, ImageEnhance.Brightness(out).enhance(0.6), vg)
-        out = out.resize((SIZE, SIZE), Image.LANCZOS)
         fn = f"retrato_{name}.png"
-        out.save(os.path.join(OUT, fn), optimize=True)
+        if os.path.isfile(src):
+            fg = Image.open(src).convert("RGBA")
+            out = crop.copy()
+            out.paste(fg, (0, 0), fg)
+            out = Image.composite(out, ImageEnhance.Brightness(out).enhance(0.6), vg)
+            out = out.resize((SIZE, SIZE), Image.LANCZOS)
+            out.save(os.path.join(OUT, fn), optimize=True)
+        elif args.conservar and os.path.isfile(os.path.join(OUT, fn)):
+            out = Image.open(os.path.join(OUT, fn)).convert("RGB")     # not re-rendered: keep the one in the repo
+        else:
+            raise SystemExit(f"falta el render {src}")
         made[name] = out
         entries.append({"nombre": f"retrato_{name}", "archivo": fn, "sexo": p["sex"], "banda": band,
                         "edad_figura": p["age"], "pelo": f'{p["hair"]}, {p.get("style")}',
@@ -266,6 +269,8 @@ def main(argv):
     ap.add_argument("--solo", default="")
     ap.add_argument("--componer", action="store_true")
     ap.add_argument("--lista", action="store_true")
+    ap.add_argument("--conservar", action="store_true",
+                    help="al componer, usar el PNG del repositorio de los retratos que no se han vuelto a renderizar")
     args = ap.parse_args(argv)
     os.makedirs(args.tmp, exist_ok=True)
     if args.lista:
