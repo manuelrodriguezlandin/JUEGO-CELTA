@@ -427,8 +427,8 @@ std::string TextGame::talk_answer_words(const LifeSystem::TalkLine& line, std::s
     const LifeSystem* life = copy_systems_.life;
     if (life == nullptr || !life->data().talk || answer >= 3) return {};
     const TalkData& talk = *life->data().talk;
-    const TalkTopicData& topic = talk.topics[line.topic];
-    const TalkAnswer& a = line.fact.with_you ? topic.with_you_answers[answer] : topic.answers[answer];
+    // P1289: the answers of the template's group (topic 7 "contigo", its own).
+    const TalkAnswer& a = talk.answers_of(line.topic, line.tmpl, line.fact.with_you)[answer];
     const std::string& key = talk.templates[line.tmpl].key;
     const World& w = copy_ != nullptr ? *copy_ : world_;
     // Q2-3, P1165: an answer not open is not shown (nor taken by the core).
@@ -502,6 +502,15 @@ std::string TextGame::talk_answer_words(const LifeSystem::TalkLine& line, std::s
             return join_warning(to_house(talk_fill(line, a.texts[group[std::min(at, group.size() - 1)]].text)),
                                 with_warning ? promise_warning(line, answer) : std::string());
         }
+    }
+    if (line.topic == talk_topic::kHarvest && talk.templates[line.tmpl].answer_group != 0) {
+        // P1289: a group of its own: the first text, or to her own house its «de_tu_casa» one
+        // («Allí estaré.», «¿Y nosotros? ¿Llegaremos a la siega?»).
+        const std::uint8_t mine = talk_condition_code("de_tu_casa");
+        for (std::size_t i = 0; i < a.texts.size(); ++i) {
+            if (own && a.texts[i].condition == mine) pick = i;
+        }
+        return join_warning(to_house(talk_fill(line, a.texts[pick].text)), with_warning ? promise_warning(line, answer) : std::string());
     }
     switch (line.topic) {
         case talk_topic::kHarvest:
@@ -709,7 +718,7 @@ const std::string& TextGame::drawn_reply(std::size_t which, const std::vector<st
 std::string TextGame::talk_reply(const LifeSystem::TalkLine& line, std::size_t answer) const {
     const LifeSystem* life = copy_systems_.life;
     if (life == nullptr || !life->data().talk || answer >= 3 || line.fact.with_you) return {};
-    const TalkAnswer& a = life->data().talk->topics[line.topic].answers[answer];
+    const TalkAnswer& a = life->data().talk->answers_of(line.topic, line.tmpl, false)[answer];  // P1289
     const World& w = copy_ != nullptr ? *copy_ : world_;
     // P1239 (Iria, 20-12-2026): the reply to «¿Y si vienen a por lo nuestro?», drawn with the TALK
     // stream and never the one said last (the same chat always gets the same reply); «Allá ellos.», none.
@@ -938,7 +947,10 @@ std::string TextGame::talk_words(const LifeSystem::TalkLine& line, std::size_t n
     const std::string said = talk_said(line);
     std::string out;
     if (line.topic == talk_topic::kNone) return name_of(line.who) + ": «" + said + "»";
-    if (cuts) {
+    if (life->data().talk->no_answer(line.tmpl, line.text)) {
+        // P1290: a line that asks for nothing, heard in passing like a company line.
+        out = "Al pasar, " + name_of(line.who) + " te dice: «" + said + "»";
+    } else if (cuts) {
         out = (line.evening ? "Velada: junto al fuego, " : std::string()) + name_of(line.who) + ": «" + said + "»\n ";
         std::vector<std::size_t> shown;
         for (std::size_t a = 0; a < 3; ++a) {
@@ -967,6 +979,7 @@ std::string TextGame::talk_words(const LifeSystem::TalkLine& line, std::size_t n
         if (c != kNoCondition) out += ", si " + std::string(kTalkConditions[c]);
         out += line.grade == 1 ? ", lo vio" : ", se dice";
         if (line.evening) out += ", velada (día vacío)";
+        if (life->data().talk->no_answer(line.tmpl, line.text)) out += ", sin respuesta";
         if (line.helped) out += ", echó una mano en esa obra";
         if (line.house_cut) out += ", lo inesperado de tu casa";
         // Q2-5: whom the fact is about (number and house), to tell two of the same name apart.

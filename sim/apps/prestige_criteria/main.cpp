@@ -17,8 +17,9 @@
 //  - tirano:   an errand every week to a random adult, commanded whenever it
 //              can, and every lost vote imposed when "Mandas" allows it (one
 //              proposal of the season at each assembly).
-// R9: commands a year the caring player could afford (prestige gained / the
-// mean price) against the careless one; the first year in «Te siguen».
+// R9: commands a year the caring player could afford against the careless one; the first
+// year in «Te siguen». R9a (P1325): the caring player spends 10 each day that dawns at
+// techo_pasivo; the commands so spent a year, years 2-5 (5-8).
 // R11: tyrants in M games of Z years: share with a rival voice (or a split,
 // which does not exist yet), and the castro never dies out for it.
 // R9e: the careful imposer in K games of W years (--impone K, --anios-impone W):
@@ -59,7 +60,9 @@ namespace {
 // kPassive (PA2, P1303): gives no order at all, as «seguir» and nothing else.
 // kForesee (PE11, P1329): cares as kCare and proposes the reserve (106) at
 // every summer assembly.
-enum class Player { kCare, kNeglect, kTyrant, kCareImpose, kPassive, kForesee };
+// kCareSpend (R9a, P1325): cares as kCare and spends 10 (a command at the reference price) each
+// day that dawns with prestige >= techo_pasivo; R9a counts those commands a year.
+enum class Player { kCare, kNeglect, kTyrant, kCareImpose, kPassive, kForesee, kCareSpend };
 
 struct Result {
     bool ok = false;
@@ -67,6 +70,7 @@ struct Result {
     std::vector<std::int32_t> trust_end;      // mean trust at the last close of each year
     std::vector<std::int32_t> gained;         // prestige from the houses, by year
     std::int64_t economy = 0;
+    std::vector<std::int32_t> spent_at_cap;   // R9a (P1325): commands spent at the cap, by year
     std::int64_t stores = 0;                  // cause 11 alone (PE11, P1329)                 // E2e: causes 11, 15 and 16 at the closes (shown apart, not in R9)
     std::int32_t first_followed = -1;         // first year (1 = the first) ending a close in «Te siguen» or more
     std::int32_t first_heard = -1;
@@ -138,6 +142,7 @@ Result play(std::uint64_t seed, std::int32_t years, Player player, bool detail) 
     std::int32_t season = static_cast<std::int32_t>(season_of(world.date().day_of_year));
     std::int32_t season_day = 0;
     std::int64_t year_gain = 0;
+    std::int32_t year_spent = 0;  // R9a
     std::size_t next_event = world.events().events().size();
     const auto adults = [&](std::vector<PersonId>& out, std::vector<PersonId>& house_of) {
         out.clear();
@@ -169,7 +174,14 @@ Result play(std::uint64_t seed, std::int32_t years, Player player, bool detail) 
         }
         const CastroPrestige* c = prestige.castro(castro);
         const bool can_command = c != nullptr && c->rank >= prestige_code::kListened;
-        if ((player == Player::kCare || player == Player::kCareImpose || player == Player::kForesee) && season_day == 10) {
+        if (player == Player::kCareSpend && c != nullptr && c->prestige >= r.cap) {
+            // R9a (P1325): a command at the reference price, spent through the test hook (the same
+            // prestige leaves as with an order; no house is asked, so the trust does not move).
+            setup.prestige->set_test_rank(castro, c->rank, c->prestige - 10);
+            ++year_spent;
+        }
+        if ((player == Player::kCare || player == Player::kCareImpose || player == Player::kForesee || player == Player::kCareSpend) &&
+            season_day == 10) {
             adults(pool, house_of);
             // The house with the fewest errands asked so far (their lowest id first).
             PersonId pick = kNobody;
@@ -344,7 +356,9 @@ Result play(std::uint64_t seed, std::int32_t years, Player player, bool detail) 
             r.prestige_end.push_back(now->prestige);
             r.trust_end.push_back(now->mean_trust);
             r.gained.push_back(static_cast<std::int32_t>(year_gain));
+            r.spent_at_cap.push_back(year_spent);
             year_gain = 0;
+            year_spent = 0;
             if (detail) {
                 std::printf("  año %2d: prestigio %3d, confianza media %3d, %s; casas bien %d, mal %d (última estación)%s\n", year,
                             now->prestige, now->mean_trust, rank_word(now->rank), now->last_well, now->last_bad,
@@ -461,10 +475,23 @@ int main(int argc, char** argv) {
     std::vector<double> neglect_prestige;
     std::int32_t care_rival = 0;
     std::int32_t neglect_rival = 0;
+    std::vector<double> care_spent;  // R9a (P1325): commands spent at the cap a year, years 2-5
+    std::int32_t r9_cap = 60;
     for (std::int32_t s = 1; s <= seeds; ++s) {
         const Result care = play(static_cast<std::uint64_t>(s), years, Player::kCare, false);
         const Result neglect = play(static_cast<std::uint64_t>(s), years, Player::kNeglect, false);
-        if (!care.ok || !neglect.ok) return 1;
+        const Result spender = play(static_cast<std::uint64_t>(s), years, Player::kCareSpend, false);
+        if (!care.ok || !neglect.ok || !spender.ok) return 1;
+        r9_cap = spender.cap;
+        {
+            double n = 0;
+            double sum = 0;
+            for (std::size_t y = 1; y < spender.spent_at_cap.size() && y <= 4; ++y) {
+                sum += spender.spent_at_cap[y];
+                ++n;
+            }
+            care_spent.push_back(n > 0 ? sum / n : 0.0);
+        }
         price_sum += static_cast<double>(neglect.command_price_sum);
         price_n += neglect.command_price_n;
         // Prestige gained a year from the houses, years 2 to the end (the first builds the huts).
@@ -500,14 +527,17 @@ int main(int argc, char** argv) {
     const double price = 10.0;
     (void)price_sum;
     (void)price_n;
-    const double care_y = mean(care_cmds) / price;
+    const double care_gain_y = mean(care_cmds) / price;  // before P1325: what the houses give, without the cap
+    const double care_y = mean(care_spent);
     const double neglect_y = mean(neglect_cmds) / price;
     const double closes = static_cast<double>(seeds) * years * 4;
     std::printf("R9 · Prestigio con un jugador que cuida a las casas y con uno que las descuida (%d semillas, %d años)\n", seeds, years);
     std::printf("  Precio de referencia de mandar: %.0f (una casa con confianza 50 que dice «No lo veo»)\n", price);
     std::printf("  Prestigio ganado con las casas al año (del 2.º al último): cuida %.1f, descuida %.1f\n", mean(care_cmds),
                 mean(neglect_cmds));
-    std::printf("  Mandatos que permite al año: cuida %.1f (pide 5–8), descuida %.1f (pide 0–2)\n", care_y, neglect_y);
+    std::printf("  Mandatos que permite al año: cuida %.1f, gastando 10 cada día que amanece en el techo (%d), años 2–5 "
+                "(R9a, P1325: pide 5–8; lo que dan las casas sin techo, %.1f), descuida %.1f (pide 0–2)\n",
+                care_y, r9_cap, care_gain_y, neglect_y);
     std::printf("  Casas bien / mal por estación: cuida %.1f / %.1f, descuida %.1f / %.1f\n", care_well / closes,
                 care_bad / closes, neglect_well / closes, neglect_bad / closes);
     std::printf("  Prestigio al final: cuida %.1f, descuida %.1f\n", mean(care_prestige), mean(neglect_prestige));

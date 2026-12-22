@@ -319,3 +319,28 @@ Como productor, acepto todos los cambios de Iria (§13.1). Son de detalle y entr
 - **Moler como trabajo de fuerza (P1287):** se mantiene para todos. Lo que avisa Iria es aceptado: en los últimos 60 días del embarazo, o con heridas o secuelas, no se muele, y muele otra persona de la casa. Si al medirlo una casa se queda sin quien muela, se vuelve a mirar.
 - **La línea «la criatura se mueve»** sale solo desde 140 días antes del parto.
 - **P1291 (el resto del banco por grupos)** queda para la siguiente tanda de Iria y Roi.
+
+## 15. Cómo queda programado (Antía, tercera tanda, rama `claude/calidad-0082c`)
+
+Lo que Antía decidió al programar, para que Breogán lo registre como provisional (0020) y Roi lo cambie si no le cuadra.
+
+**RC1 (P1289–P1290).**
+- Los grupos van en `charla.json`, dentro del tema: `"grupos"` (cada uno con sus tres respuestas y una por defecto) y, en la plantilla, `"grupo_respuesta"`. Sin grupo, las respuestas del tema, como antes (grupo «cosecha»: 1b, 1d, 1e, 1f).
+- Una respuesta puede llevar `"cerrada_si"`: no se ofrece mientras se cumple la condición. «Peor sería en la siega.» lleva `en_siega`.
+- `"sin_respuesta"` va en el texto, no en la plantilla: «Agua otra vez.» es un texto de 1a. Esas líneas se oyen al pasar («Al pasar, X te dice: «…»»), no cortan, no ofrecen respuesta y no cuentan en CH8 ni en CH12. La velada del día vacío (P949) no las elige.
+- **Pregunta para Roi:** «¿Necesitáis manos?» (faena) no abre compromiso. La ayuda de P546 es una petición en el momento, de quien trabaja con ella; no hay un compromiso de «ayudar en la faena» dentro de 14 días que se pueda reutilizar. Hoy solo cuenta como «sabe». Si quieres un compromiso de verdad, hay que diseñarlo (¿qué día?, ¿qué tarea?).
+
+**NV1 (P1297–P1298).**
+- Bloque 1: todo lo que antes no se recortaba (la guerra, las muertes del castro), el mal de pecho y el fuego que se escapa. Bloque 2: los avisos de la despensa, los pleitos y quejas que tocan a una casa del castro, el «no» a un encargo o a una obra, las órdenes rechazadas, el ganado que se mata con hambre. Bloque 3: nacimientos, uniones, mudanzas, obras, cosechas, fiestas, préstamos, la matanza (P1302) y lo que pasa entre otros castros. Bloque 4: catarros, racionar, dónde duerme cada casa, bellota llena, agotamiento, la leña, el tiempo y el monte.
+- Se juntan (3 o más en un parte, bloques 3 y 4): nacimientos, muertes de otros castros, parejas, mudanzas, obras que empiezan, dónde duermen (por sitio), catarros, agotados, racionan, bellota llena, ayuda con comida, simiente comida, fiesta sin gastar, robos entre otros, sembrar menos y préstamos. Las frases juntadas son del narrador y siguen los ejemplos de Roi: **[→ IRIA]** que las mire.
+- Los avisos de la despensa del mismo día y del mismo tipo van en una línea aunque sean del bloque 2 («A las casas de A y B no les llega la comida hasta la siega»): es la misma frase repetida.
+- «… y N más» corta solo el bloque 4, cuando las líneas que no son del bloque 1 llegan a **15** (antes, 40 líneas de lo que fuera).
+- Cada línea lleva su sujeto en `galsim_line.who` (persona, o casa con `GALSIM_LINE_HOUSE`), y su bloque en los bits 8–11 de `flags`. Es compatible: el campo era `reserved` y la versión de la interfaz no sube.
+
+**NV2 (P1300, la noche).** «Has comido bien» sale solo si ayer no fue así; «Hoy pasas empapada…», solo el primer día de una racha; la velada sin nada no se resume («Velada: …, sin novedad.» ya no sale; si dejó una tarea o le hablaron, sí, sin «sin novedad»).
+
+**P1300 (`seguir` de noche).** En Una vida, `seguir` de noche hace lo mismo que `dormir`. Los siete guiones de Una vida mandaban 546 `seguir` de noche que no hacían nada («Ya es de noche…»): se han quitado (la partida es la misma y las huellas no cambian).
+
+**P1325 (R9a).** Programado tal cual: el jugador que cuida gasta 10 (con el gancho de prueba del prestigio) cada día que amanece con prestigio ≥ 60, y R9a cuenta esos mandatos por año, años 2–5 de 20 semillas. **Da 3,3 al año: no cumple 5–8.** No es ruido: lo de las casas entra en los cierres de estación (4 al año) y el techo recorta lo que pasa de 60, así que gastando 10 al llegar al techo no caben más de 4 al año. Para Roi: o se mide gastando lo que entraría en el cierre (bajar a 60 − lo que da una estación), o R9a pasa a 3–4, o el techo deja pasar lo que se gasta ese día.
+
+**P1326 (plan y papel).** Sin `--pruebas`, `plan` no enseña Puerta, Guarda del ganado ni Refugio, `papel` no los ofrece y no los acepta; con `--pruebas` salen con «(sin efecto aún)». La línea «Hoy solo cuentan…» queda solo en `--pruebas` (sin esas filas no hace falta).

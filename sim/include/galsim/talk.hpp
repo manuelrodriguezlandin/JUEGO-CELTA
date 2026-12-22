@@ -161,6 +161,8 @@ struct TalkText {
     bool today_only = false;
     // M2b (P1153, P1179): not said to the face (the house pointed at is the led person's).
     bool not_to_face = false;
+    // P1290: «sin_respuesta», a line that asks for nothing (heard as a company line: no answers, no cut).
+    bool no_answer = false;
 };
 
 struct TalkReply {
@@ -172,6 +174,15 @@ struct TalkAnswer {
     std::string id;
     std::vector<TalkText> texts;  // the words, by context (the front-end picks)
     std::vector<TalkReply> replies;
+    // P1289: «cerrada_si», the answer is not offered while this condition holds (kNoCondition: never).
+    std::uint8_t closed_if = kNoCondition;
+};
+
+// P1289: a group of answers of a topic («grupos»), for the templates whose «grupo_respuesta» names it.
+struct TalkAnswerGroup {
+    std::string id;
+    std::array<TalkAnswer, 3> answers;
+    std::uint8_t default_answer = 2;  // index 0-2
 };
 
 struct TalkTopicData {
@@ -186,6 +197,8 @@ struct TalkTopicData {
     std::int32_t with_you_validity_days = 1;
     std::array<TalkAnswer, 3> with_you_answers;
     std::uint8_t with_you_default = 1;
+    // P1289: the other groups of answers (the topic's own, above, is group 0).
+    std::vector<TalkAnswerGroup> groups;
 };
 
 struct TalkTemplate {
@@ -196,6 +209,7 @@ struct TalkTemplate {
     std::uint8_t own_condition = kNoCondition;   // the template's own (1j: good or bad year)
     std::vector<TalkText> texts;
     bool reviewed = false;                       // revisado_iria
+    std::uint8_t answer_group = 0;               // P1289: 0 the topic's answers, k its groups[k - 1]
 };
 
 struct TalkParams {
@@ -330,6 +344,12 @@ struct TalkData {
     std::array<std::vector<std::uint8_t>, talk_source::kSources> by_source;
     std::uint64_t fingerprint = 0;
     const TalkTemplate* find(std::string_view id) const noexcept;
+    // P1289: the three answers of a chat (its template's group; topic 7 "contigo", its own) and the
+    // default (0-2). One definition for the core, the text and the criteria.
+    const std::array<TalkAnswer, 3>& answers_of(std::uint8_t topic, std::uint8_t tmpl, bool with_you) const noexcept;
+    std::uint8_t default_of(std::uint8_t topic, std::uint8_t tmpl, bool with_you) const noexcept;
+    // P1290: the text drawn asks for no answer.
+    bool no_answer(std::uint8_t tmpl, std::uint8_t text) const noexcept;
 };
 
 struct TalkLoadResult {

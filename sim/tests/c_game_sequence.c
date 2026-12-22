@@ -76,6 +76,11 @@ typedef struct tally {
     uint32_t cuts;
     uint32_t lead_stops;
     uint32_t answered;
+    /* P1297, P1298: the news with who they are about, of a house, joined, grave. */
+    uint32_t news_who;
+    uint32_t news_house;
+    uint32_t news_joined;
+    uint32_t news_grave;
 } tally;
 
 /* Every line of the last report is in `written` (the text of the command that
@@ -86,6 +91,8 @@ static void check_report(const galsim_game* game, const char* written, tally* t)
     uint32_t part;
     uint32_t i;
     uint32_t hidden = 0;
+    uint32_t last_block = 1;
+    const galsim_world* world = galsim_game_world((galsim_game*)game); /* read only */
     memset(&r, 0, sizeof r);
     EXPECT(galsim_game_report(game, &r) == 1);
     EXPECT(r.lines[GALSIM_REPORT_HEADER] == 1u);
@@ -101,6 +108,25 @@ static void check_report(const galsim_game* game, const char* written, tally* t)
                 memcpy(line, "  - ", 4);
                 EXPECT(galsim_game_report_line(game, part, i, &info, line + 4, TEXT_MAX - 4) == n);
                 EXPECT(info.day >= r.from_day && info.day <= r.day);
+                /* P1297: the four blocks in order; the kept lines are the grave ones and never cut. */
+                EXPECT(GALSIM_LINE_BLOCK(info.flags) >= 1u && GALSIM_LINE_BLOCK(info.flags) <= 4u);
+                EXPECT(GALSIM_LINE_BLOCK(info.flags) >= last_block);
+                last_block = GALSIM_LINE_BLOCK(info.flags);
+                EXPECT(((info.flags & GALSIM_LINE_KEPT) != 0) == (GALSIM_LINE_BLOCK(info.flags) == 1u));
+                EXPECT((info.flags & GALSIM_LINE_SHOWN) != 0 || GALSIM_LINE_BLOCK(info.flags) == 4u);
+                /* Who it is about: a person of the world, or a house by its household id. */
+                if (info.who != 0u) {
+                    ++t->news_who;
+                    EXPECT(info.who <= (uint32_t)galsim_world_person_count(world));
+                    if ((info.flags & GALSIM_LINE_HOUSE) != 0) {
+                        ++t->news_house;
+                        EXPECT(galsim_world_household(world, info.who) == info.who);
+                    }
+                } else {
+                    EXPECT((info.flags & GALSIM_LINE_HOUSE) == 0);
+                }
+                t->news_joined += (info.flags & GALSIM_LINE_JOINED) != 0 ? 1u : 0u;
+                t->news_grave += GALSIM_LINE_BLOCK(info.flags) == 1u ? 1u : 0u;
                 if ((info.flags & GALSIM_LINE_SHOWN) == 0) {
                     ++hidden;
                     continue;
@@ -108,6 +134,7 @@ static void check_report(const galsim_game* game, const char* written, tally* t)
             } else {
                 EXPECT(galsim_game_report_line(game, part, i, &info, line, TEXT_MAX) == n);
                 EXPECT(info.day == r.day);
+                EXPECT(info.flags == GALSIM_LINE_SHOWN && info.who == 0u);
                 EXPECT(strchr(line, '\n') == NULL && line[0] != '\0');
             }
             {
@@ -686,8 +713,11 @@ int main(int argc, char** argv) {
 
     EXPECT(t.reports == (uint32_t)GALSIM_FE_DAYS_PER_YEAR + 1u);
     EXPECT(t.news > 100u && t.assembly_lines > 0u && t.eve_lines > 0u);
-    printf("c_game_sequence: %u reports, %u news lines (%u cut), %u warnings, %u assembly and %u eve lines, "
-           "%u of thefts; %d failures\n",
-           t.reports, t.news, t.hidden, t.warnings, t.assembly_lines, t.eve_lines, t.theft_lines, failures);
+    /* P1297: most news are about someone (a person or a house), so the camera can go there. */
+    EXPECT(t.news_who > 0u && t.news_house > 0u && t.news_who * 2u > t.news);
+    printf("c_game_sequence: %u reports, %u news lines (%u cut; %u about someone, %u of them a house; %u joined; "
+           "%u grave), %u warnings, %u assembly and %u eve lines, %u of thefts; %d failures\n",
+           t.reports, t.news, t.hidden, t.news_who, t.news_house, t.news_joined, t.news_grave, t.warnings,
+           t.assembly_lines, t.eve_lines, t.theft_lines, failures);
     return failures == 0 ? 0 : 1;
 }

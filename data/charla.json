@@ -750,6 +750,217 @@
      ],
      "por_defecto": true
     }
+   ],
+   "grupos": [
+    {
+     "id": "tiempo",
+     "respuestas": [
+      {
+       "id": "lena_a_mano",
+       "textos": [
+        "Habrá que tener leña a mano."
+       ]
+      },
+      {
+       "id": "peor_en_siega",
+       "textos": [
+        "Peor sería en la siega."
+       ],
+       "cerrada_si": "en_siega"
+      },
+      {
+       "id": "ya_pasara",
+       "textos": [
+        "Ya pasará."
+       ],
+       "por_defecto": true
+      }
+     ]
+    },
+    {
+     "id": "faena",
+     "respuestas": [
+      {
+       "id": "necesitais_manos",
+       "textos": [
+        "¿Necesitáis manos?",
+        {
+         "texto": "Allí estaré.",
+         "si": "de_tu_casa"
+        }
+       ]
+      },
+      {
+       "id": "estaremos",
+       "textos": [
+        "Estaremos."
+       ]
+      },
+      {
+       "id": "ya_veremos",
+       "textos": [
+        "Ya veremos."
+       ],
+       "por_defecto": true
+      }
+     ]
+    },
+    {
+     "id": "bellota",
+     "respuestas": [
+      {
+       "id": "como_andais_grano",
+       "textos": [
+        "¿Y vosotros, cómo andáis de grano?",
+        {
+         "texto": "¿Y nosotros? ¿Llegaremos a la siega?",
+         "si": "de_tu_casa"
+        }
+       ],
+       "replicas": [
+        {
+         "si": "comida_va_bien",
+         "textos": [
+          "Bien. Este año llegamos.",
+          "No nos podemos quejar.",
+          "Va bien, si no se tuerce."
+         ]
+        },
+        {
+         "si": "comida_va_justa",
+         "textos": [
+          "Justa. Habrá que mirar cada puñado.",
+          "Llegaremos, pero apretados.",
+          "Ni bien ni mal."
+         ]
+        },
+        {
+         "si": "comida_no_llega",
+         "textos": [
+          "No llegamos a la siega.",
+          "Mal. Ya miramos los cestos con miedo.",
+          "Antes de la siega nos vamos a ver apurados."
+         ]
+        },
+        {
+         "si": "comida_va_bien",
+         "textos": [
+          "Llegamos, y con algo de sobra.",
+          "Si no se tuerce, sí.",
+          "No nos podemos quejar."
+         ]
+        },
+        {
+         "si": "comida_va_justa",
+         "textos": [
+          "Llegaremos, pero apretados.",
+          "Por poco.",
+          "Justos. Habrá que mirar cada puñado."
+         ]
+        },
+        {
+         "si": "comida_no_llega",
+         "textos": [
+          "Me temo que no.",
+          "No. Antes de la siega nos vamos a ver apurados.",
+          "No llegamos. Ya miro los cestos con miedo."
+         ]
+        }
+       ]
+      },
+      {
+       "id": "lo_que_de_el_monte",
+       "textos": [
+        "Lo que dé el monte, eso habrá."
+       ]
+      },
+      {
+       "id": "ya_veremos",
+       "textos": [
+        "Ya veremos."
+       ],
+       "por_defecto": true
+      }
+     ]
+    },
+    {
+     "id": "matanza",
+     "respuestas": [
+      {
+       "id": "como_andais_invierno",
+       "textos": [
+        "¿Y vosotros, cómo andáis para el invierno?",
+        {
+         "texto": "¿Y nosotros? ¿Llegaremos a la siega?",
+         "si": "de_tu_casa"
+        }
+       ],
+       "replicas": [
+        {
+         "si": "comida_va_bien",
+         "textos": [
+          "Bien. Este año llegamos.",
+          "No nos podemos quejar.",
+          "Va bien, si no se tuerce."
+         ]
+        },
+        {
+         "si": "comida_va_justa",
+         "textos": [
+          "Justa. Habrá que mirar cada puñado.",
+          "Llegaremos, pero apretados.",
+          "Ni bien ni mal."
+         ]
+        },
+        {
+         "si": "comida_no_llega",
+         "textos": [
+          "No llegamos a la siega.",
+          "Mal. Ya miramos los cestos con miedo.",
+          "Antes de la siega nos vamos a ver apurados."
+         ]
+        },
+        {
+         "si": "comida_va_bien",
+         "textos": [
+          "Llegamos, y con algo de sobra.",
+          "Si no se tuerce, sí.",
+          "No nos podemos quejar."
+         ]
+        },
+        {
+         "si": "comida_va_justa",
+         "textos": [
+          "Llegaremos, pero apretados.",
+          "Por poco.",
+          "Justos. Habrá que mirar cada puñado."
+         ]
+        },
+        {
+         "si": "comida_no_llega",
+         "textos": [
+          "Me temo que no.",
+          "No. Antes de la siega nos vamos a ver apurados.",
+          "No llegamos. Ya miro los cestos con miedo."
+         ]
+        }
+       ]
+      },
+      {
+       "id": "mejor_asi",
+       "textos": [
+        "Mejor así."
+       ]
+      },
+      {
+       "id": "ya_veremos",
+       "textos": [
+        "Ya veremos."
+       ],
+       "por_defecto": true
+      }
+     ]
+    }
    ]
   },
   {
@@ -1283,14 +1494,16 @@
     "Con esta lluvia no hay quien encienda la leña.",
     {
      "texto": "Agua otra vez.",
-     "si": "callada"
+     "si": "callada",
+     "sin_respuesta": true
     },
     {
      "texto": "Llueve y llueve. Cuando la niebla no se levanta del valle por la mañana, ya no escampa en todo el día.",
      "si": "habladora"
     }
    ],
-   "revisado_iria": false
+   "revisado_iria": false,
+   "grupo_respuesta": "tiempo"
   },
   {
    "id": "siega_lluvia",
@@ -1306,7 +1519,8 @@
     "Mañana, si escampa, todos al campo. Hasta los pequeños.",
     {
      "texto": "Mal año para segar.",
-     "si": "callada"
+     "si": "callada",
+     "sin_respuesta": true
     }
    ],
    "revisado_iria": false
@@ -1331,7 +1545,8 @@
      "despues": "Ayer la escarcha no se fue hasta media mañana."
     }
    ],
-   "revisado_iria": false
+   "revisado_iria": false,
+   "grupo_respuesta": "tiempo"
   },
   {
    "id": "cosecha_otra",
@@ -1397,7 +1612,8 @@
     "Polvo en todo el camino. Hace años que no veía un verano así.",
     {
      "texto": "Seco. Muy seco.",
-     "si": "callada"
+     "si": "callada",
+     "sin_respuesta": true
     },
     "A ver si llueve antes de que se agoste todo."
    ],
@@ -1424,7 +1640,8 @@
     "No hay manera de secar nada junto al fuego.",
     "Los caminos están hechos un barrizal."
    ],
-   "revisado_iria": false
+   "revisado_iria": false,
+   "grupo_respuesta": "tiempo"
   },
   {
    "id": "temporal",
@@ -1443,7 +1660,8 @@
     "Menos mal que ya ha pasado.",
     "Hoy toca recoger lo que tiró el viento."
    ],
-   "revisado_iria": false
+   "revisado_iria": false,
+   "grupo_respuesta": "tiempo"
   },
   {
    "id": "faena",
@@ -1458,7 +1676,8 @@
     "Pronto, {faena}. Hay que tenerlo todo a punto.",
     "Cada año {faena} llega antes."
    ],
-   "revisado_iria": false
+   "revisado_iria": false,
+   "grupo_respuesta": "faena"
   },
   {
    "id": "anio_bellota_buena",
@@ -1475,7 +1694,8 @@
     "Buen año para los cerdos.",
     "Habrá que tener cestos para tanta bellota."
    ],
-   "revisado_iria": false
+   "revisado_iria": false,
+   "grupo_respuesta": "bellota"
   },
   {
    "id": "anio_bellota_mala",
@@ -1492,10 +1712,12 @@
     "Los cerdos lo van a notar: no hay bellota.",
     {
      "texto": "Mal año de bellota.",
-     "si": "callada"
+     "si": "callada",
+     "sin_respuesta": true
     }
    ],
-   "revisado_iria": false
+   "revisado_iria": false,
+   "grupo_respuesta": "bellota"
   },
   {
    "id": "fiebre",
@@ -2500,10 +2722,12 @@
     "Este año hay que dejar vivo todo lo que se pueda.",
     {
      "texto": "Este año, poca matanza.",
-     "si": "callada"
+     "si": "callada",
+     "sin_respuesta": true
     }
    ],
-   "revisado_iria": false
+   "revisado_iria": false,
+   "grupo_respuesta": "matanza"
   },
   {
    "id": "matanza_larga",
@@ -2519,10 +2743,12 @@
     "Este año se mata más que otros años. Hay de sobra.",
     {
      "texto": "Mucha matanza este año.",
-     "si": "callada"
+     "si": "callada",
+     "sin_respuesta": true
     }
    ],
-   "revisado_iria": false
+   "revisado_iria": false,
+   "grupo_respuesta": "matanza"
   },
   {
    "id": "herido",

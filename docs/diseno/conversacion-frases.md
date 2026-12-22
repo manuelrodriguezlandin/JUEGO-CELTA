@@ -1828,7 +1828,7 @@ Sustituyen a los textos del tema 10 (§13) cuando el conflicto viene de lo prest
 
 ## 21. Respuestas del tema 1 por grupo (P1289–P1290; `calidad-0082.md` §2 y §13; Iria, 21-12-2026)
 
-Para el `grupo_respuesta` de P1289. **Las claves van fuera de §14 y de §1**, como las de §19 y §20: el generador no las lee hasta que Antía programe los grupos y las pase a «Respuestas del jugador (tema 1)» con su grupo. Tres por grupo, la 3 por defecto, como pide P1289. Ninguna nueva abre un compromiso salvo «¿Necesitáis manos?» (el de P546, que ya existe). Sin revisar en modo revisión.
+Para el `grupo_respuesta` de P1289. **Las claves van fuera de §14 y de §1**, como las de §19 y §20. Desde la calidad 0082c el generador (`charla_desde_frases.py`, `topic1_groups`) escribe estos grupos en `charla.json` y comprueba que sus tres frases coinciden con las de aquí; las frases «Sin respuesta» las lee de este párrafo y las marca `sin_respuesta` en el tema 1. Tres por grupo, la 3 por defecto, como pide P1289. Ninguna nueva abre un compromiso salvo «¿Necesitáis manos?» (el de P546, que ya existe). Sin revisar en modo revisión.
 
 **Grupo cosecha** (1b, 1d, 1e, 1f): las de §1 sin cambios.
 

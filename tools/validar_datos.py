@@ -2482,6 +2482,8 @@ def check_talk(rel, doc: dict, errors: list[str]) -> None:
             errors.append(f"{where}: 'primera_vez' solo puede ser true")
         if isinstance(t, dict) and "no_a_tu_casa" in t and t["no_a_tu_casa"] is not True:
             errors.append(f"{where}: 'no_a_tu_casa' solo puede ser true")
+        if isinstance(t, dict) and "sin_respuesta" in t and t["sin_respuesta"] is not True:
+            errors.append(f"{where}: 'sin_respuesta' solo puede ser true")
         # Iria (§12.11): «Hoy» with «he/hemos + participio» needs its pair told later
         # («despues», with «Ayer» and the preterite) or «solo_hoy».
         later = t.get("despues") if isinstance(t, dict) else None
@@ -2507,6 +2509,10 @@ def check_talk(rel, doc: dict, errors: list[str]) -> None:
                 continue
             for j, t in enumerate(a["textos"]):
                 check_text(f"{where}[{k}].textos[{j}]", t)
+                if isinstance(t, dict) and "sin_respuesta" in t:
+                    errors.append(f"{where}[{k}].textos[{j}]: 'sin_respuesta' solo en los textos de una plantilla (P1290)")
+            if "cerrada_si" in a and a["cerrada_si"] not in TALK_CONDITIONS:
+                errors.append(f"{where}[{k}]: 'cerrada_si' con condición desconocida {a['cerrada_si']!r} (P1289)")
             for j, r in enumerate(a.get("replicas") or []):
                 if r.get("si") and r["si"] not in TALK_CONDITIONS:
                     errors.append(f"{where}[{k}].replicas[{j}]: condición desconocida {r['si']!r}")
@@ -2514,6 +2520,7 @@ def check_talk(rel, doc: dict, errors: list[str]) -> None:
                     check_text(f"{where}[{k}].replicas[{j}]", t)
 
     codes = set()
+    groups_of = {}  # P1289: topic code -> ids of its groups
     for i, t in enumerate(doc.get("temas") or []):
         where = f"{rel}.temas[{i}] ({t.get('id')})"
         code = t.get("codigo")
@@ -2521,6 +2528,17 @@ def check_talk(rel, doc: dict, errors: list[str]) -> None:
             errors.append(f"{where}: 'codigo' 0-10, una vez cada uno")
         codes.add(code)
         check_answers(f"{where}.respuestas", t.get("respuestas"))
+        groups = t.get("grupos", [])
+        if not isinstance(groups, list) or len(groups) > 16:
+            errors.append(f"{where}: 'grupos' es una lista de 16 como mucho (P1289)")
+            groups = []
+        ids_g = [g.get("id") for g in groups if isinstance(g, dict)]
+        if len(ids_g) != len(groups) or any(not g for g in ids_g) or len(set(ids_g)) != len(ids_g):
+            errors.append(f"{where}: cada grupo lleva un 'id' propio (P1289)")
+        for g in groups:
+            if isinstance(g, dict):
+                check_answers(f"{where}.grupos[{g.get('id')}].respuestas", g.get("respuestas"))
+        groups_of[code] = set(ids_g)
         if "contigo" in t:
             if code != 7:
                 errors.append(f"{where}: solo el tema 7 lleva 'contigo'")
@@ -2542,6 +2560,11 @@ def check_talk(rel, doc: dict, errors: list[str]) -> None:
             errors.append(f"{where}: condición desconocida {own!r}")
         texts = tpl.get("textos") or []
         conds = [check_text(f"{where}.textos[{j}]", t) for j, t in enumerate(texts)]
+        # P1289: the group of answers is one of its topic's; P1290: «sin_respuesta» only with a topic.
+        if "grupo_respuesta" in tpl and tpl["grupo_respuesta"] not in groups_of.get(tpl.get("tema"), set()):
+            errors.append(f"{where}: 'grupo_respuesta' {tpl['grupo_respuesta']!r} no es un grupo de su tema (P1289)")
+        if tpl.get("tema") == 0 and any(isinstance(t, dict) and t.get("sin_respuesta") for t in texts):
+            errors.append(f"{where}: 'sin_respuesta' en una plantilla sin tema (P1290)")
         # P925: «primera_vez» only in topics 2, 3, 4, 6, 7 and 10 (10h, Iria), and never on every text.
         firsts = sum(1 for t in texts if isinstance(t, dict) and t.get("primera_vez") is True)
         if firsts and tpl.get("tema") not in (2, 3, 4, 6, 7, 10):

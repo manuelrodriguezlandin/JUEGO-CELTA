@@ -1718,7 +1718,7 @@ void TextGame::war_command(const std::string& command, std::span<const std::stri
     }
     // papel <persona> <papel>
     if (words.size() < 2) {
-        out << "papel <persona> salen|vigia|cura|avisa|encabeza|puerta|ganado|refugio|defecto\n";
+        out << role_usage() << "\n";
         return;
     }
     const std::vector<PersonId> found = find_people(words[0]);
@@ -1734,8 +1734,10 @@ void TextGame::war_command(const std::string& command, std::span<const std::stri
         if (role_word == kRoleTyped[r] || (r == war_code::kRoleLookout && role_word == "vigias")) role = r;
     }
     if (role_word == "defecto") role = war_code::kRoles;
+    if (role < war_code::kRoles && role_idle(role) && !options_.details) role = war_code::kRoles + 1;  // P1326: not offered yet
     if (role > war_code::kRoles) {
-        out << "Los papeles: salen, vigia, cura, avisa, encabeza, puerta, ganado, refugio; «defecto» lo devuelve a lo de por defecto.\n";
+        out << (options_.details ? "Los papeles: salen, vigia, cura, avisa, encabeza, puerta, ganado, refugio; «defecto» lo devuelve a lo de por defecto.\n"
+                                 : "Los papeles: salen, vigia, cura, avisa, encabeza; «defecto» lo devuelve a lo de por defecto.\n");
         return;
     }
     const std::uint32_t fits = conflicts_->role_fits(world_, id, role);
@@ -1801,6 +1803,9 @@ void TextGame::show_plan(std::ostream& out) const {
     out << "EL PLAN SI VIENEN · " << settlement_name(castro_) << " · postura: " << kStanceWords[neighbours_->stance()] << "\n";
     for (const std::uint8_t r : {war_code::kRoleLeader, war_code::kRoleParty, war_code::kRoleLookout, war_code::kRoleHealer,
                                  war_code::kRoleRunner, war_code::kRoleGate, war_code::kRoleHerd, war_code::kRoleRefuge}) {
+        // P1326: the roles that do not count yet are not shown (in --pruebas, «(sin efecto aún)»).
+        const bool idle = role_idle(r);
+        if (idle && !options_.details) continue;
         std::vector<std::string> given;
         std::vector<std::string> by_default;
         for (const PersonId id : plan[r]) {
@@ -1815,8 +1820,7 @@ void TextGame::show_plan(std::ostream& out) const {
             (conflicts_->role_given(plan[r].front()) == r ? given : by_default).back() += how;
         }
         if (given.empty() && by_default.empty()) {
-            line += r == war_code::kRoleGate || r == war_code::kRoleHerd || r == war_code::kRoleRefuge ? "nadie (este papel aún no cuenta)"
-                                                                                                        : "nadie";
+            line += "nadie";
         } else {
             line += join(given);
             if (!by_default.empty()) {
@@ -1827,10 +1831,20 @@ void TextGame::show_plan(std::ostream& out) const {
                 line += std::string(given.empty() ? "" : "; ") + names;
             }
         }
-        out << line << "\n";
+        out << line << (idle ? " (sin efecto aún)" : "") << "\n";
     }
-    out << "  papel <persona> salen|vigia|cura|avisa|encabeza|puerta|ganado|refugio|defecto\n"
-           "  Hoy solo cuentan quien encabeza, los que salen, los vigías y quien cura; los demás, cuando haya asaltos.\n";
+    out << "  " << role_usage() << "\n";
+    if (options_.details) out << "  Hoy solo cuentan quien encabeza, los que salen, los vigías y quien cura; los demás, cuando haya asaltos.\n";
+}
+
+// P1326: the gate, the herd's guard and the refuge have no effect until there are assaults.
+bool TextGame::role_idle(std::uint8_t role) {
+    return role == war_code::kRoleGate || role == war_code::kRoleHerd || role == war_code::kRoleRefuge;
+}
+
+std::string TextGame::role_usage() const {
+    return options_.details ? "papel <persona> salen|vigia|cura|avisa|encabeza|puerta|ganado|refugio|defecto"
+                            : "papel <persona> salen|vigia|cura|avisa|encabeza|defecto";
 }
 
 // The war of --pruebas (§16.5): the stance with its reason and days, the

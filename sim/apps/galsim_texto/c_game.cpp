@@ -97,8 +97,10 @@ struct galsim_game {
             const std::size_t end = r.ends[part] < begin ? begin : r.ends[part];
             if (part == GALSIM_REPORT_NEWS) {
                 for (const TextGame::NewsLine& n : r.news) {
-                    const std::uint32_t flags = (n.shown ? GALSIM_LINE_SHOWN : 0U) | (n.kept ? GALSIM_LINE_KEPT : 0U);
-                    lines.push_back(Line{galsim_line{n.day, flags, 0}, n.text});
+                    const std::uint32_t flags = (n.shown ? GALSIM_LINE_SHOWN : 0U) | (n.kept ? GALSIM_LINE_KEPT : 0U) |
+                                                (n.house ? GALSIM_LINE_HOUSE : 0U) | (n.joined >= 3 ? GALSIM_LINE_JOINED : 0U) |
+                                                (static_cast<std::uint32_t>(n.block & 0xFU) << 8);  // P1297
+                    lines.push_back(Line{galsim_line{n.day, flags, n.who}, n.text});
                     hidden += n.shown ? 0U : 1U;
                 }
             } else {
