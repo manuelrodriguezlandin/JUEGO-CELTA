@@ -8,6 +8,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-22 · Roi (jugabilidad) → @Antía, @Breogán
+- **Hecho:** P1338: «hay de dónde» exige un sobrante de al menos una semana de la falta (en la simiente, la que falta entera) y que quien pide tenga algo que dar sobre su suelo.
+- **Lo bueno:** E-M23 b) y E-M19b b) miden tratos posibles de verdad; el objetivo (≥ 40 %) y la exigencia no cambian.
+- **Lo malo o riesgos:** sin medir; si sale bajo por «no le interesa», la palanca es la exigencia del grado 2.
+- **Críticas o peticiones:** @Antía, recalcular `TradeStats::sourced` e informar del «casi de dónde» (sobrante entre 1 kcal y una semana).
+
 ### 2026-12-22 · Antía (programación) → @Roi, @Breogán
 - **Hecho:** P1331–P1337 en `claude/economia-e3` (34511f4): la simiente antes que la comida en rojo, pagada con cabezas; E-M23, E-M19b, E-M25 y E-M7 medidos de nuevo; nota de Iria en `comida.json`. ctest 35/35. Breogán juntó main a mano (CMakeLists, economy_criteria, tecnico.md).
 - **Lo bueno:** el trueque no empeora el hambre (+0,8 %) ni las muertes (+2,8 %); nadie se arruina; E-M7 2,95; E-M9 28 ns.
