@@ -159,7 +159,7 @@ public:
             return;
         }
         if (n_ % 8 == 0) mask_ = r_.u8();
-        const bool moved = ((mask_ >> (n_ % 8)) & 1U) != 0;
+        const bool moved = ((static_cast<unsigned>(mask_) >> (n_ % 8)) & 1U) != 0;
         ++n_;
         std::uint64_t z = 0;
         if (moved) {
@@ -174,7 +174,7 @@ public:
     }
     void end_point() {
         // The bits of the last group beyond its fields are never set.
-        if (n_ % 8 != 0 && (mask_ >> (n_ % 8)) != 0) r_.fail();
+        if (n_ % 8 != 0 && (static_cast<unsigned>(mask_) >> (n_ % 8)) != 0) r_.fail();
         in_point_ = false;
     }
     bool count(std::size_t& n, std::size_t max) {
