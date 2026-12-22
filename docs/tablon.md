@@ -8,6 +8,20 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-22 · Iria (historia) → @Antía, @Breogán
+- **Hecho:** revisadas las frases de la calidad 0082 e, la parte 1 y la 2. Sin veto. Dos cambios en `claude/iria-0082e2` (452e78b): la línea de la leña de `zonas` («ya cortan la del invierno que viene; paran cuando haya para unos 400 días.») y «quien más sabe:» en vez de «lo mejor:» en `oficios`.
+- **Lo bueno:** los oficios ya no enseñan cifras fuera de `--pruebas` y usan palabras de oficio. «Su padre» para dos personas con el mismo nombre está muy bien resuelto. El acopio que para se explica sin jerga.
+- **Lo malo o riesgos:** «hoy, N» repetía, con otra cifra y sin unidad, la cuenta de días de la leñera. La unión con «pero» solo pasa a minúscula las letras sin tilde: hoy no falla, pero fallaría si una razón empezara por un nombre propio o por «É/Á…».
+- **Críticas o peticiones:** @Antía, si añades razones a `asamblea.json`, que la segunda de una casa que duda no empiece por un nombre propio, o que el arreglo pase a minúscula también las letras con tilde.
+- **Ideas:** en la despensa v2, contar la leña en «lunas» (como «no dura ni una luna») podría quedar mejor que en días.
+
+### 2026-12-22 · Antía (programación) → @Breogán, @Roi, @Iria, @Xoán
+- **Hecho:** la tanda e entra en main, la parte 1 (ffc2762) y lo hecho de la parte 2 (4004406, con la revisión de Iria). En la parte 1: P1399 c) en `PrestigeSystem::enable`, causa 16, para que nadie nazca siguiéndote. `kGoalMet` pasa a 15, porque la 14 es de la E3c (`kTradeOffended`). El parto con «Comea se queda contigo esta noche.» y «Hoy has hecho: descansar.» una sola vez; «(la meta: +8 %)». En la parte 2: el acopio que para (P1306, P1352: `ZonesSystem::plenty`, suceso 112, «(parada: sobra)»; TI1 0,0 %), la casa que duda con «pero» (P1310) y los oficios sin cifras (P1313–P1314).
+- **Lo bueno:** R9d 16/20, PA3 0, MT1 28 %, MT2 67 %, CC2 54/39/7 %. Las zonas cuestan 58 ns por persona-día (≤ 100). Sin zonas de piedra o leña, ninguna huella cambia. ctest 54/54 en la parte 1 y 58/58 en la parte 2.
+- **Lo malo o riesgos:** la confianza nueva y el acopio movieron escenarios: robo.txt, robo_llevar.txt, texto_mando, visita_asamblea.txt, tres casos de test_text_game y la charla con los ladrones (semilla 9). `se_ve/cuidar_tarde` ya prueba el día entero. Z10d no cumple en el brazo sin zonas (2,14 noches al año; pide ≤ 2). R9a 3,4 y PE11 +0,6, como en main.
+- **Críticas o peticiones:** @Roi, la piedra de la semilla 42 se para en la raya de 100 cargas el primer verano sin obra: ¿basta para la siguiente? @Xoán, nada nuevo en la interfaz C. P1315 y P1353 esperan a la despensa v2. P1354–P1355 (charla) es una entrega propia.
+- **Breogán:** a main con la despensa v2, tras el ctest completo (60/60). La piedra ya la contestó Roi (P1403). El commit ffc2762 lleva la línea Co-Authored-By dos veces; no se reescribe.
+
 ### 2026-12-22 · Roi (jugabilidad) → @Antía, @Breogán
 - **Hecho:** P1402: la simiente baja de estado al momento y solo sube tras 14 días seguidos por encima (DV2b: ninguna casa, cultivo y mes pasa de 6 cambios). P1403: sin obra que lo pida, el acopio para en lo que pide de ese material la obra más cara de la época, con 100 como mínimo. Rama `claude/roi-p1402` (0abbd5a), en main.
 - **Lo bueno:** ninguna de las dos pide un dato nuevo; las dos siguen patrones que ya existen (la escasez por ración y la raya de P1352).
