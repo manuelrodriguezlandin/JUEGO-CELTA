@@ -29,7 +29,11 @@ What the cloud can check before the first build on the PC:
   gesture done below them (P1323), the cases are the four LethesGestures.cpp reads, and the objects are
   pieces of game/Fuentes/Objetos (when its manifest is here);
 - the fade of the people (P1036, P1319): the fixed name of the material parameter in LethesPerson.cpp is
-  the one docs/tareas-pc.md asks Xoan for.
+  the one docs/tareas-pc.md asks Xoan for;
+- the interface kit (U2-U3, docs/tareas-pc.md 3.26): every piece of game/Fuentes/Interfaz/manifiesto.json
+  has its PNG at the size of the manifest and its SVG source, sane 9-slice margins (in px and as the
+  fractions FSlateBrush takes), the import settings without mips, the seven sectors of the wheel with
+  their icons, the three lights of the larder each with its own shape, and the speed icons.
 
 Standard library only. Exit code 0 if everything is right; each problem is printed.
 """
@@ -38,6 +42,7 @@ from __future__ import annotations
 import ast
 import json
 import re
+import struct
 import sys
 from pathlib import Path
 
@@ -460,6 +465,90 @@ def check_terrain() -> None:
             problem(f"terreno.json: las instancias de {key} no van de 5 en 5")
 
 
+INTERFAZ = GAME / "Fuentes" / "Interfaz" / "manifiesto.json"
+
+
+def png_size(path: Path):
+    with open(path, "rb") as handle:
+        head = handle.read(24)
+    if head[:8] != b"\x89PNG\r\n\x1a\n":
+        return None
+    return struct.unpack(">II", head[16:24])
+
+
+def check_ui_kit() -> None:
+    """The interface kit of tools/render/interfaz_kit.py (U2-U3, docs/tareas-pc.md 3.26)."""
+    if not INTERFAZ.is_file():
+        return
+    doc = load_json(INTERFAZ)
+    if doc is None:
+        return
+    where = INTERFAZ.parent
+    imp = doc.get("importar", {})
+    if imp.get("MipGenSettings") != "NoMipmaps" or not str(imp.get("CompressionSettings", "")).startswith("UserInterface2D"):
+        problem("Interfaz/manifiesto.json: las texturas de interfaz van sin mips y con compresión UserInterface2D")
+    scale = doc.get("escala_png")
+    pieces = {}
+    for piece in doc.get("piezas", []):
+        name = piece.get("nombre", "?")
+        pieces[name] = piece
+        size = piece.get("tamano", [0, 0])
+        if piece.get("png") != [v * scale for v in size]:
+            problem(f"Interfaz: {name} no está a {scale}× ({piece.get('png')} para {size})")
+        for key in ("archivo", "archivo_1x"):
+            if key not in piece:
+                continue
+            path = where / piece[key]
+            if not path.is_file():
+                problem(f"Interfaz: falta {piece[key]}")
+                continue
+            want = tuple(piece["png"]) if key == "archivo" else tuple(size)
+            if png_size(path) != want:
+                problem(f"Interfaz: {piece[key]} mide {png_size(path)} y el manifiesto dice {want}")
+        if not (where / piece.get("svg", "")).is_file():
+            problem(f"Interfaz: {name} sin su fuente SVG ({piece.get('svg')})")
+        draw = piece.get("dibujo")
+        if draw not in ("caja", "borde", "imagen", "mosaico", "cursor"):
+            problem(f"Interfaz: {name} con «dibujo» desconocido: {draw}")
+        if draw in ("caja", "borde"):
+            m = piece.get("margen")
+            if not m:
+                problem(f"Interfaz: {name} es de 9 cortes y no tiene «margen»")
+                continue
+            w, h = size
+            if min(m.values()) < 0 or m["izq"] + m["der"] >= w or m["arr"] + m["aba"] > h:
+                problem(f"Interfaz: {name} tiene márgenes imposibles {m} para {size}")
+            uv = [m["izq"] / w, m["arr"] / h, m["der"] / w, m["aba"] / h]
+            if any(abs(a - b) > 1e-3 for a, b in zip(uv, piece.get("margen_uv", []))) or len(piece.get("margen_uv", [])) != 4:
+                problem(f"Interfaz: {name}: «margen_uv» no casa con «margen»")
+        if draw == "cursor" and "punto_caliente" not in piece:
+            problem(f"Interfaz: {name} sin punto caliente")
+    sectors = doc.get("rueda", {}).get("sectores", [])
+    if len(sectors) != 7:
+        problem(f"Interfaz: la rueda tiene {len(sectors)} sectores y deben ser 7 (P194, P351)")
+    for k, sector in enumerate(sectors):
+        if abs(sector.get("angulo", -1) - 360 * k / 7) > 1e-3:
+            problem(f"Interfaz: el sector {k} de la rueda no está a {360 * k / 7:.2f}°")
+        if sector.get("icono") not in pieces:
+            problem(f"Interfaz: falta el icono {sector.get('icono')} de la rueda")
+    for state in ("normal", "encima", "pulsado", "apagado"):
+        if f"rueda_sector_{state}" not in pieces:
+            problem(f"Interfaz: falta rueda_sector_{state}")
+    for size in (16, 28):
+        shapes = {}
+        for color in ("verde", "ambar", "rojo"):
+            light = pieces.get(f"semaforo_{color}_{size}")
+            if light is None:
+                problem(f"Interfaz: falta semaforo_{color}_{size}")
+            else:
+                shapes[color] = light.get("forma")
+        if len(set(shapes.values())) != len(shapes):
+            problem(f"Interfaz: el semáforo de {size} repite forma ({shapes}); cada color necesita la suya")
+    for icon in ("ic_pausa", "ic_v1", "ic_v2", "ic_v3", "ic_v4"):
+        if icon not in pieces:
+            problem(f"Interfaz: falta el icono {icon} de las velocidades")
+
+
 def main() -> int:
     uproject = GAME / "Lethes.uproject"
     if not uproject.is_file():
@@ -547,6 +636,7 @@ def main() -> int:
     check_animals()
     check_gestures()
     check_fade()
+    check_ui_kit()
 
     if problems:
         for text in problems:
