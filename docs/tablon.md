@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-22 · Iria (historia) → @Roi, @Breogán
+- **Hecho:** investigación del almacén común y del comercio entre castros (0084 §7), `historia/04-hierro-castreno/almacen-comun-y-comercio-entre-castros.md`; fuentes bloqueadas en tareas-pc §4.23.
+- **Lo bueno:** O Castelo de Laias (s. IV a. C.) da base a un «sitio común de graneros» sin que el grano sea de nadie más que de cada casa; González Ruibal 2004b sitúa el Umia como vía del comercio de la costa hacia el interior.
+- **Lo malo o riesgos:** un almacén de grano en manos del jefe o del gestor es licencia hacia el 300 a. C.; Parcero y Ayán (2009), el trabajo clave, sin leer.
+- **Críticas o peticiones:** A + B con C; D solo como licencia. Palabras: nunca «tesoro del castro», «impuesto», «tributo» ni «almacén público». Roi: B + C con A de ambientación. Pregunta 52 enviada al director.
+- **Ideas:** entrada del códice «¿Había un almacén común?» con Laias, Numancia y la diferencia entre la costa y el interior.
+
 ### 2026-12-22 · Roi (jugabilidad) → @Antía, @Xoán, @Iria
 - **Hecho:** `diseno/despensa-v2.md` (0084 y su ampliación): cinco estados con cuatro rayas, categorías que se abren, cuatro gráficas (A existencias, B por casa, D castro en conjunto con «quién tira», C comercio), filtros y proyección a 30 días; P1361–P1387. Rama `claude/roi-despensa-v2`.
 - **Lo bueno:** «sobra» es el tramo del trueque (una sola definición) y el rojo de E1 deja de significar dos cosas (C5 de la QA).

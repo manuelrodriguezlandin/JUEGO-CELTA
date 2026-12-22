@@ -61,6 +61,25 @@ _La 17 (dirección visual de los menús) se respondió el 2026-12-16 por la noch
 
 _La ronda 18–22 (los dos modos) se respondió el 2026-12-17 → [0054](0054-ronda-18-22-modos-mando-guerra-historias-conversacion-mapa.md): 18 b; 19, mezcla de mando y encargos que diseña el estudio; 20, El común organiza la guerra y se puede luchar como persona (lo militar, desde cero y con más preguntas); 21 a con pequeñas historias y misiones; 22 a con conversación cotidiana e inesperada._
 
+### 52 · El almacén común y los tratos con otros castros (0084 §7) · enviada el 22-12
+
+**Contexto.** Investigación de Iria en `docs/historia/04-hierro-castreno/almacen-comun-y-comercio-entre-castros.md`:
+- el grano se guardaba en cada casa [CONSENSO];
+- O Castelo de Laias (s. IV a. C.) tiene un recinto común y guardado lleno de graneros pequeños de cada familia;
+- no hay ningún granero grande del castro;
+- de quién llevaba los tratos con fuera solo hay analogías (Tácito, César, Numancia).
+
+**Opciones**
+- **a) ★ B + C, con A como ambientación.**
+  - La asamblea acuerda poner algo para fuera (un regalo, un banquete de alianza, un pago por una ofensa, una dote), cada casa aporta y lo lleva quien habla por el castro (tú, en El común).
+  - La casa que encabeza tiene además su propia riqueza para acoger y casar fuera.
+  - Los graneros, en un sitio común y guardado, como en Laias, solo como escena.
+  - [RECONSTRUCCIÓN] por analogía. Unas 2–3 semanas de Antía, diseñado junto con la E4 (tratos con otros castros).
+- **b) D: un almacén de grano de todo el castro en manos del jefe o del gestor**, que reparte. Licencia creativa hacia el 300 a. C., anotada en el códice. Es más fácil de entender, pero gestionar el grano de todos en los años buenos se vuelve microgestión, y habría que reequilibrar la despensa.
+- **c) Las dos:** a) ahora y D más adelante, para los grandes poblados tardíos (ss. II–I a. C.), donde está [DEBATIDO].
+
+**Posturas.** Iria: A + B, con C como la riqueza de la casa que encabeza; D solo como licencia. Roi: B + C, con A como ambientación; D no ahora. Recomendación del estudio: a.
+
 ### 51 · ¿Qué parte de la despensa nueva entra en la demo de Unreal? (0084; `diseno/despensa-v2.md` §10) · sin enviar todavía
 
 **Contexto.** El director pidió una despensa por estados, categorías y gráficas (0084). En el texto sale con cualquier opción; en Unreal cuesta unas 3–4 semanas más que el semáforo de E1, que era lo previsto para U3a (16-4). El comercio estaba fuera de la demo (`demo-unreal.md` §2.3).
