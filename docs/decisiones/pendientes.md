@@ -26,7 +26,9 @@ _Clasificación del 15-12-2026 (Roi, con el criterio de 0020 §2):_
 
 ### 45 · respondida el 21-12 («era Kingdom Come Deliverance en primera persona»): ver [0082](0082-a-tope-calidad-profesional-y-unreal-rapido.md)
 
-### 46–49 · Lo que acerca la demo y El común a las referencias (0082) · 46, 47 y 48 enviadas el 22-12 (noche), con la 52 de recordatorio; la 49, sin enviar
+### 46–48 y 52 · respondidas el 22-12 (noche) («1a con aportes según cada casa, 2a, 3a según la situación, 4b»): ver [0085](0085-ronda-46-48-y-52-aportes-colocar-robo-y-primera-persona.md)
+
+### 49 · Gente que llega de fuera (las posturas de 46–48, abajo, quedan como contexto de 0085) · sin enviar todavía
 - **Posturas de Iria (21-12, noche):**
   - **46:** a, con los sitios que marque la ayuda según la pendiente, el abrigo, el agua y la piedra. Un castro temprano crece sin trazado previo; los barrios ordenados de Santa Trega son tardíos. La c no sería un anacronismo.
   - **47:** a. En el códice, el robo de ganado entre castros va como [DEBATIDO]: Parcero 1995: 131 lo da como modelo «general e hipotético», sin niveles de destrucción ni víctimas en los castros gallegos.
@@ -61,7 +63,7 @@ _La 17 (dirección visual de los menús) se respondió el 2026-12-16 por la noch
 
 _La ronda 18–22 (los dos modos) se respondió el 2026-12-17 → [0054](0054-ronda-18-22-modos-mando-guerra-historias-conversacion-mapa.md): 18 b; 19, mezcla de mando y encargos que diseña el estudio; 20, El común organiza la guerra y se puede luchar como persona (lo militar, desde cero y con más preguntas); 21 a con pequeñas historias y misiones; 22 a con conversación cotidiana e inesperada._
 
-### 52 · El almacén común y los tratos con otros castros (0084 §7) · enviada el 22-12
+### 52 · respondida el 22-12 (noche) en [0085](0085-ronda-46-48-y-52-aportes-colocar-robo-y-primera-persona.md); texto de la pregunta, como contexto
 
 **Contexto.** Investigación de Iria en `docs/historia/04-hierro-castreno/almacen-comun-y-comercio-entre-castros.md`:
 - el grano se guardaba en cada casa [CONSENSO];
