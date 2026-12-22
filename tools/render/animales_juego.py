@@ -50,8 +50,9 @@ OUT_DIR = os.path.join(ROOT, "game", "Fuentes", "Animales")
 SHEET = os.path.join(ROOT, "docs", "capturas", "render", "animales-juego.jpg")
 FPS = 30
 LODS = (0, 1, 2)
-LOD_SCREEN = (1.0, 0.3, 0.1)
-LOD_SIDES = {0: 1.0, 1: 0.6, 2: 0.36}
+LOD_SCREEN = (1.0, 0.12, 0.04)   # second pass: LOD1 still at 30 m from the management camera
+LOD_SIDES = {0: 1.0, 1: 1.0, 2: 1.0}   # the builders give the sides of each LOD
+LOD_BALL = {0: 1.0, 1: 0.7, 2: 0.5}
 
 # Slot -> (what it is, preview colour linear RGB, roughness). The names are the contract with Unreal.
 SLOTS = {
@@ -130,7 +131,7 @@ class AnimalMesh:
 
     def ball(self, part, slot, c, r, chan, lat=6, lon=10):
         b = Buf()
-        k = LOD_SIDES[self.lod]
+        k = LOD_BALL[self.lod]
         blob(b, c, r, 0, chan, lat=max(3, int(round(lat * k))), lon=max(4, int(round(lon * k))))
         self.take(b, slot, part)
 
@@ -148,27 +149,64 @@ def chan_pos(W, dark_below=0.42, dark=0.8):
     return f
 
 
-def legs_generic(fx, bx, half_y, top_f, top_b, W, hock):
-    """Five points per leg (top, elbow or stifle, knee or hock, fetlock, toe on the ground), as creatures._legs."""
-    out = {}
-    for leg in LEGS:
-        y = half_y if leg[1] == "l" else -half_y
-        if leg[0] == "f":
-            out[leg] = [(fx, y, top_f * W), (fx - 0.01, y, 0.45 * W), (fx, y * 0.95, 0.22 * W),
-                        (fx + 0.01, y * 0.95, 0.04 * W), (fx + 0.02, y * 0.95, 0.0)]
-        else:
-            out[leg] = [(bx, y, top_b * W), (bx + 0.05, y, 0.50 * W), (bx - hock, y * 0.92, 0.27 * W),
-                        (bx - hock * 0.6, y * 0.9, 0.04 * W), (bx - hock * 0.4, y * 0.9, 0.0)]
-    return {k: np.array(v, float) for k, v in out.items()}
+def catmull(points, per):
+    """Catmull-Rom through the rows of points (N, D), `per` samples per span, ends included."""
+    P = np.asarray(points, float)
+    if per <= 1 or len(P) < 3:
+        return P
+    ext = np.vstack([2 * P[0] - P[1], P, 2 * P[-1] - P[-2]])
+    out = []
+    for i in range(1, len(ext) - 2):
+        p0, p1, p2, p3 = ext[i - 1], ext[i], ext[i + 1], ext[i + 2]
+        for k in range(per):
+            t = k / per
+            out.append(0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t
+                              + (-p0 + 3 * p1 - 3 * p2 + p3) * t ** 3))
+    out.append(P[-1])
+    return np.array(out)
 
 
-def add_legs(m, legs, radii_f, radii_b, chan, sides=8):
-    """Hair from the top to the fetlock, hoof from the fetlock to the toe."""
-    for leg, pts in legs.items():
-        r = np.asarray(radii_f if leg[0] == "f" else radii_b, float)
-        m.tube(leg, "pelo", pts[:4], r[:4, 0], r[:4, 1], lambda i, t, p: chan(p), sides, ref=(1, 0, 0), cap0=False)
-        m.tube(leg, "pezuna", [pts[3] + (0, 0, 0.004), pts[4]], r[3:, 0] * 1.04, r[3:, 1] * 1.04,
-               lambda i, t, p: (0.0, 0.6, 0.0), sides, ref=(1, 0, 0))
+DENSE = {0: 3, 1: 2, 2: 1}
+
+
+def barrel(m, xs, top, bot, hw, chan, sides, lod, square=2.3, wobble=None, slot="pelo"):
+    """Body along X through the stations, resampled smooth (Catmull-Rom) by LOD."""
+    S = catmull(np.stack([xs, top, bot, hw], axis=1), DENSE[lod])
+    pts = [(x, 0, (t + b) / 2) for x, t, b, _w in S]
+    m.tube("body", slot, pts, S[:, 3], (S[:, 1] - S[:, 2]) / 2, chan, sides, square=square, wobble=wobble)
+    return S
+
+
+def leg_path(J, stations):
+    """Stations (segment, fraction, side radius, front radius) along the joints J0-J3 -> points and radii."""
+    pts, ra, rb = [], [], []
+    for seg, frac, a, b in stations:
+        pts.append(J[seg] + (J[seg + 1] - J[seg]) * frac if frac > 0 else J[seg].copy())
+        ra.append(a)
+        rb.append(b)
+    return pts, np.array(ra), np.array(rb)
+
+
+def build_leg(m, leg, J, stations, chan, sides, hoof, lod):
+    """Hair from the top to the fetlock, a slanted pastern, and a cloven hoof: two claws with a gap between
+    them (hoof = (height, length, half-width of a claw)); dewclaws behind the fetlock on LOD0."""
+    pts, ra, rb = leg_path(J, stations)
+    m.tube(leg, "pelo", pts, ra, rb, lambda i, t, p: chan(p), sides, ref=(1, 0, 0), cap0=False)
+    hh, hl, cw = hoof
+    toe = J[4]
+    coronet = np.array([toe[0] - hl * 0.8, toe[1], hh])
+    m.tube(leg, "pelo", [J[3], 0.5 * (J[3] + coronet), coronet],
+           np.array([ra[-1], ra[-1] * 0.85, cw * 1.55]), np.array([rb[-1], rb[-1] * 0.85, hl * 0.34]),
+           lambda i, t, p: chan(p), sides, ref=(1, 0, 0))
+    for s in (-1, 1):
+        heel = np.array([coronet[0] - hl * 0.15, toe[1] + s * cw * 1.05, hh * 0.95])
+        mid = np.array([toe[0] - hl * 0.45, toe[1] + s * cw * 1.0, hh * 0.5])
+        tip = np.array([toe[0], toe[1] + s * cw * 0.65, hh * 0.12])
+        m.tube(leg, "pezuna", [heel, mid, tip], np.array([cw * 0.85, cw * 0.8, cw * 0.3]),
+               np.array([hl * 0.32, hl * 0.26, hl * 0.07]), lambda i, t, p: (0.0, 0.6, 0.0), max(6, sides - 2))
+        if lod == 0:
+            m.ball(leg, "pezuna", J[3] + np.array([-rb[-1] * 0.9, s * cw * 0.9, -hh * 0.2]), (hl * 0.12, cw * 0.5, hh * 0.25),
+                   (0.0, 0.5, 0.0), lat=3, lon=6)
 
 
 def head_dir(deg):
@@ -176,243 +214,317 @@ def head_dir(deg):
     return np.array([math.cos(a), 0, math.sin(a)]), np.array([-math.sin(a), 0, math.cos(a)])
 
 
+def head_loft(m, poll, hd, L, ts, ra, rb, chan, sides, slot="pelo", cap1=True):
+    pts = [poll + hd * L * t for t in ts]
+    m.tube("head", slot, pts, np.array(ra), np.array(rb), chan, sides, cap1=cap1)
+    return pts
+
+
+def leaf(m, part, base, tip, width, thick, chan, sides, ref=(0, 0, 1)):
+    """A flat ear: tube from base to tip, wide on its side axis and thin on `ref`."""
+    mid = 0.5 * (np.asarray(base) + np.asarray(tip))
+    m.tube(part, "pelo", [base, mid, tip], np.array([width * 0.6, width, width * 0.25]),
+           np.array([thick, thick, thick * 0.6]), chan, max(6, sides), ref=ref)
+
+
+def legr_of(stations):
+    """Mean radius at the joints J0-J3 (for the ground contact of the lying poses) and 0 at the toe."""
+    out = []
+    for j in range(4):
+        r = [0.5 * (a + b) for s, f, a, b in stations if s == j and f == 0]
+        r = r or [0.5 * (a + b) for s, f, a, b in stations if s == j - 1 and f == 0]
+        out.append(r[0] if r else 0.03)
+    return out
+
+
 # ------------------------------------------------------------------------------------------- the four
 def build_cow(lod):
-    W, s = 1.08, 1.0
+    """Small cow, 1.08 m at the withers (second pass, 21-12): deep ribs and belly, square rump, short broad
+    head with a wide mealy muzzle, short lyre horns, ears, dewlap, udder, tail with a switch, ruminant legs
+    with the knee, the hock, a slanted pastern and a cloven hoof."""
+    W = 1.08
     m = AnimalMesh(lod)
     cp = chan_pos(W)
+    sides = (32, 20, 12)[lod]
 
     def hide(p, b=0.0):
         r = float(np.clip((p[0] - 0.25) / 0.4, 0, 0.6)) * 0.55     # darker forequarters (aurochs-like coats)
         return cp(p, r, b)
 
-    xs = np.array([-0.66, -0.58, -0.42, -0.15, 0.12, 0.35, 0.52, 0.64])
-    top = np.array([0.97, 1.00, 1.00, 0.97, 0.97, 1.00, 1.00, 0.92]) * W
-    bot = np.array([0.80, 0.66, 0.55, 0.47, 0.46, 0.48, 0.52, 0.56]) * W
-    hw = np.array([0.09, 0.19, 0.24, 0.29, 0.29, 0.25, 0.19, 0.13])
-    m.tube("body", "pelo", [(x, 0, (t + b) / 2) for x, t, b in zip(xs, top, bot)], hw, (top - bot) / 2,
-           lambda i, t, p: hide(p), 18, square=2.6)
-    if lod < 2:
-        m.ball("body", "pelo", (-0.33, 0, 0.44 * W), (0.12, 0.10, 0.07 * W), lambda p: hide(p, 0.8))  # udder
-    legs = {}
+    xs = np.array([-0.69, -0.63, -0.52, -0.38, -0.16, 0.08, 0.28, 0.44, 0.56, 0.66])
+    top = np.array([0.92, 0.99, 1.01, 0.99, 0.97, 0.98, 1.00, 1.01, 0.97, 0.87]) * W
+    bot = np.array([0.80, 0.63, 0.52, 0.47, 0.44, 0.43, 0.46, 0.50, 0.55, 0.62]) * W
+    hw = np.array([0.08, 0.17, 0.23, 0.27, 0.31, 0.31, 0.27, 0.22, 0.17, 0.12])
+    barrel(m, xs, top, bot, hw, lambda i, t, p: hide(p), sides, lod, square=2.4)
+    if lod < 2:   # udder with four teats (B: lighter, the mealy colour of the coat)
+        m.ball("body", "pelo", (-0.37, 0, 0.465 * W), (0.12, 0.10, 0.07 * W), lambda p: hide(p, 0.9), lat=6, lon=12)
+        if lod == 0:
+            for dx in (-0.04, 0.04):
+                for dy in (-0.04, 0.04):
+                    c = np.array([-0.37 + dx, dy, 0.43 * W])
+                    m.tube("body", "pelo", [c, c + (0, 0, -0.055)], np.array([0.014, 0.008]),
+                           np.array([0.014, 0.008]), (0, 0, 0.9), 6)
+    legs, st = {}, {}
     for leg in LEGS:
-        y = 0.13 if leg == "fl" else -0.13 if leg == "fr" else 0.15 if leg == "hl" else -0.15
+        y = (0.13 if leg[1] == "l" else -0.13) if leg[0] == "f" else (0.15 if leg[1] == "l" else -0.15)
         if leg[0] == "f":
-            legs[leg] = np.array([(0.42, y, 0.66 * W), (0.40, y, 0.47 * W), (0.43, y * 0.95, 0.27 * W),
-                                  (0.45, y * 0.95, 0.07 * W), (0.47, y * 0.95, 0.0)])
+            legs[leg] = np.array([(0.42, y, 0.66 * W), (0.37, y, 0.47 * W), (0.40, y * 0.97, 0.25 * W),
+                                  (0.40, y * 0.97, 0.10 * W), (0.52, y * 0.97, 0.0)])
+            st[leg] = [(0, 0, 0.10, 0.15), (0, 0.5, 0.095, 0.14), (1, 0, 0.075, 0.10), (1, 0.3, 0.068, 0.085),
+                       (1, 0.8, 0.046, 0.054), (2, 0, 0.05, 0.06), (2, 0.5, 0.035, 0.041), (3, 0, 0.042, 0.05)]
         else:
-            legs[leg] = np.array([(-0.42, y, 0.75 * W), (-0.36, y, 0.47 * W), (-0.52, y * 0.9, 0.30 * W),
-                                  (-0.47, y * 0.85, 0.07 * W), (-0.45, y * 0.85, 0.0)])
-    radii_f = [(0.11, 0.13), (0.08, 0.095), (0.05, 0.06), (0.046, 0.05), (0.05, 0.055)]
-    radii_b = [(0.13, 0.21), (0.085, 0.13), (0.05, 0.07), (0.046, 0.05), (0.05, 0.055)]
-    add_legs(m, legs, radii_f, radii_b, cp, 10)
-    tail = [(-0.66, 0, 0.95 * W), (-0.71, 0, 0.86 * W), (-0.72, 0, 0.55 * W), (-0.70, 0.0, 0.33 * W)]
-    m.tube("tail", "pelo", tail, np.array([0.035, 0.022, 0.016, 0.014]), np.array([0.035, 0.022, 0.016, 0.014]),
-           lambda i, t, p: hide(p), 6, ref=(1, 0, 0))
-    m.ball("tail", "pelo", (-0.70, 0.0, 0.28 * W), (0.035, 0.035, 0.08 * W), lambda p: (0.9, 0.3, 0.0), lat=5, lon=8)
-    poll = np.array([0.86, 0, 1.02 * W])
-    neck = [(0.50, 0, 0.80 * W), (0.70, 0, 0.92 * W), tuple(poll + (-0.04, 0, -0.02 * W))]
-    m.tube("neck", "pelo", neck, np.array([0.15, 0.12, 0.09]), np.array([0.24, 0.17, 0.12]) * W,
-           lambda i, t, p: hide(p), 14)
-    dew = [(0.62, 0, 0.58 * W), tuple(0.5 * (np.array(neck[1]) + np.array(neck[2])) + (0, 0, -0.12 * W))]
-    m.tube("neck", "pelo", dew, np.array([0.035, 0.025]), np.array([0.08, 0.05]) * W, lambda i, t, p: hide(p), 8)
-    hd, up = head_dir(-60)
-    L = 0.42
-    hp = [poll + hd * L * t for t in (0.0, 0.22, 0.55, 0.85, 1.0)]
-    ring = [(0.55, 0, 0), (0.55, 0, 0), (0.75, 0, 0), (0.3, 0, 1.0), (0.9, 0, 0.3)]
-    m.tube("head", "pelo", hp, np.array([0.085, 0.10, 0.075, 0.068, 0.045]), np.array([0.10, 0.10, 0.085, 0.078, 0.05]),
-           lambda i, t, p: ring[i], 14, cap1=False)
-    m.ball("head", "mucosa", hp[-1] - hd * 0.005, (0.045, 0.05, 0.05), (0, 0, 0), lat=5, lon=10)
-    brow = up
+            legs[leg] = np.array([(-0.42, y, 0.78 * W), (-0.30, y, 0.52 * W), (-0.50, y * 0.92, 0.32 * W),
+                                  (-0.49, y * 0.88, 0.10 * W), (-0.37, y * 0.88, 0.0)])
+            st[leg] = [(0, 0, 0.13, 0.22), (0, 0.5, 0.115, 0.19), (1, 0, 0.085, 0.14), (1, 0.4, 0.06, 0.10),
+                       (1, 0.85, 0.04, 0.06), (2, 0, 0.045, 0.07), (2, 0.5, 0.034, 0.045), (3, 0, 0.04, 0.05)]
+        build_leg(m, leg, legs[leg], st[leg], cp, (14, 10, 6)[lod], (0.055, 0.095, 0.026), lod)
+        if lod < 2 and leg[0] == "h":   # point of the hock
+            m.ball(leg, "pelo", legs[leg][2] + (-0.045, 0, 0.02), (0.035, 0.03, 0.04), lambda p: cp(p), lat=4, lon=8)
+    tail = [(-0.675, 0, 0.90 * W), (-0.715, 0, 0.84 * W), (-0.735, 0, 0.65 * W), (-0.73, 0, 0.42 * W)]
+    m.tube("tail", "pelo", tail, np.array([0.034, 0.026, 0.019, 0.016]), np.array([0.034, 0.026, 0.019, 0.016]),
+           lambda i, t, p: hide(p), (8, 6, 5)[lod], ref=(1, 0, 0))
+    rng = np.random.default_rng(3101)
+    for k in range((6, 3, 1)[lod]):   # the switch: a tuft of long dark hair
+        c = np.array([-0.73 + rng.normal(0, 0.012), rng.normal(0, 0.012), 0.30 * W + rng.normal(0, 0.02)])
+        m.ball("tail", "pelo", c, (0.028, 0.028, 0.12 * W), (0.95, 0.25, 0.0), lat=5, lon=8)
+    poll = np.array([0.84, 0, 1.00 * W])
+    neck = catmull([(0.47, 0, 0.80 * W), (0.62, 0, 0.88 * W), (0.74, 0, 0.94 * W), tuple(poll + (-0.04, 0, -0.03 * W))],
+                   DENSE[lod])
+    nr = catmull(np.array([[0.17, 0.27], [0.15, 0.22], [0.12, 0.17], [0.10, 0.13]]), DENSE[lod])
+    m.tube("neck", "pelo", neck, nr[:, 0], nr[:, 1] * W, lambda i, t, p: hide(p), (24, 16, 10)[lod])
+    hd, up = head_dir(-62)
+    L = 0.37
+    ts = (0.0, 0.15, 0.35, 0.6, 0.82, 0.95, 1.0)
+    ring = [(0.5, 0, 0), (0.5, 0, 0), (0.55, 0, 0), (0.65, 0, 0), (0.3, 0, 0.9), (0.2, 0, 1.0), (0.5, 0, 0.6)]
+    hp = head_loft(m, poll, hd, L, ts, (0.095, 0.105, 0.095, 0.074, 0.074, 0.08, 0.062),
+                   (0.10, 0.112, 0.105, 0.084, 0.075, 0.07, 0.05), lambda i, t, p: ring[i], (24, 16, 10)[lod], cap1=False)
+    m.ball("head", "mucosa", hp[-1] - hd * 0.006, (0.06, 0.075, 0.05), (0, 0, 0), lat=5, lon=12)   # broad moist nose
+    m.ball("head", "pelo", poll + hd * L * 0.4 - up * 0.07, (0.07, 0.08, 0.06), (0.55, 0, 0), lat=5, lon=10)  # cheeks
+    # dewlap: a deep thin fold from under the jaw to the brisket
+    dew = [poll + hd * L * 0.3 - up * 0.09, np.array([0.74, 0, 0.68 * W]), np.array([0.62, 0, 0.55 * W]),
+           np.array([0.52, 0, 0.47 * W])]
+    m.tube("neck", "pelo", dew, np.array([0.025, 0.035, 0.035, 0.03]), np.array([0.04, 0.09, 0.08, 0.04]),
+           lambda i, t, p: hide(p), (10, 8, 6)[lod])
     for side in (-1, 1):
         if lod < 2:
-            eye = poll + hd * L * 0.28 + np.array([0, side * 0.095, 0]) + brow * 0.03
-            m.ball("head", "mucosa", eye, (0.02, 0.015, 0.02), (0, 0, 0), lat=4, lon=6)
-        m.ball("head", "pelo", poll + np.array([0, side * 0.15, 0]) + up * 0.02 - hd * 0.02, (0.035, 0.075, 0.022),
-               lambda p: (0.6, 0, 0), lat=4, lon=8)
-        b0 = poll + np.array([0, side * 0.07, 0]) + up * 0.05
-        horn = [b0] + [b0 + np.array([fx, side * fy, fz]) for fx, fy, fz in
-                       ((0.0, 0.09, 0.02), (0.01, 0.16, 0.10), (0.04, 0.17, 0.20), (0.07, 0.13, 0.27))]
-        rr = np.array([0.030, 0.024, 0.018, 0.012, 0.004])
-        m.tube("head", "cuerno", horn, rr, rr, lambda i, t, p: (min(1.0, max(0.0, (i - 1) / 3.0)), 0, 0), 8,
-               ref=(1, 0, 0))
+            m.ball("head", "mucosa", poll + hd * L * 0.25 + np.array([0, side * 0.1, 0]) + up * 0.03, (0.022, 0.016, 0.022),
+                   (0, 0, 0), lat=4, lon=6)
+        leaf(m, "head", poll + np.array([-0.01, side * 0.09, -0.02]), poll + np.array([-0.04, side * 0.25, -0.07]),
+             0.05, 0.012, lambda i, t, p: (0.55, 0, 0), (10, 8, 6)[lod])
+        b0 = poll + np.array([0, side * 0.075, 0.04])
+        horn = [b0 + np.array([fx, side * fy, fz]) for fx, fy, fz in
+                ((0, 0, 0), (0.0, 0.07, 0.025), (0.02, 0.13, 0.07), (0.04, 0.165, 0.13), (0.035, 0.17, 0.19), (0.01, 0.19, 0.23))]
+        rr = np.array([0.036, 0.030, 0.024, 0.018, 0.011, 0.004])
+        m.tube("head", "cuerno", catmull(horn, DENSE[lod]), catmull(rr[:, None], DENSE[lod])[:, 0],
+               catmull(rr[:, None], DENSE[lod])[:, 0], lambda i, t, p: (float(np.clip((p[2] - b0[2]) / 0.23, 0, 1)) ** 2, 0, 0),
+               (10, 8, 6)[lod], ref=(1, 0, 0))
     joints = dict(pelvis=((-0.22, 0, 0.80 * W), (-0.62, 0, 0.86 * W)), spine_01=((-0.22, 0, 0.80 * W), (0.15, 0, 0.80 * W)),
-                  spine_02=((0.15, 0, 0.80 * W), (0.50, 0, 0.82 * W)), neck_01=((0.50, 0, 0.82 * W), (0.70, 0, 0.92 * W)),
-                  neck_02=((0.70, 0, 0.92 * W), tuple(poll)), head=(tuple(poll), tuple(poll + hd * L)),
-                  tail_01=((-0.66, 0, 0.95 * W), (-0.72, 0, 0.62 * W)), tail_02=((-0.72, 0, 0.62 * W), (-0.70, 0, 0.24 * W)))
-    legr = {leg: [float(np.mean(r)) for r in (radii_f if leg[0] == "f" else radii_b)] for leg in LEGS}
-    return m, joints, legs, legr, W
+                  spine_02=((0.15, 0, 0.80 * W), (0.47, 0, 0.82 * W)), neck_01=((0.47, 0, 0.82 * W), (0.68, 0, 0.92 * W)),
+                  neck_02=((0.68, 0, 0.92 * W), tuple(poll)), head=(tuple(poll), tuple(poll + hd * L)),
+                  tail_01=((-0.675, 0, 0.90 * W), (-0.735, 0, 0.65 * W)), tail_02=((-0.735, 0, 0.65 * W), (-0.73, 0, 0.16 * W)))
+    return m, joints, legs, {leg: legr_of(st[leg]) for leg in LEGS}, W
+
+
+def fleece_wobble(seed, amp):
+    ph = np.random.default_rng(seed).uniform(0, 6.28, 6)
+
+    def f(i, t):
+        return 1.0 + amp * (0.45 * math.sin(5 * t + ph[0] + i * 1.3) + 0.3 * math.sin(9 * t + ph[1] - i * 2.1)
+                            + 0.25 * math.sin(14 * t + ph[2] + i * 3.7) * math.sin(i * 0.9 + ph[3]))
+    return f
 
 
 def build_sheep(lod, ram=False):
+    """Primitive sheep, 0.50 m at the withers: a lumpy fleece that hangs below the belly line, thin dark legs with
+    knee, hock and cloven hooves, a narrow face with a Roman nose, ears out sideways; the ram with curled horns."""
     W = 0.50
     m = AnimalMesh(lod)
     cp = chan_pos(W, dark_below=0.55, dark=0.9)
-    xs = np.array([-0.32, -0.27, -0.15, 0.0, 0.15, 0.26, 0.31])
-    top = np.array([0.90, 1.02, 1.06, 1.05, 1.05, 1.02, 0.92]) * W
-    bot = np.array([0.70, 0.56, 0.48, 0.46, 0.48, 0.56, 0.70]) * W
-    hw = np.array([0.08, 0.16, 0.20, 0.21, 0.20, 0.16, 0.09])
-    ph = (0.7, 2.9)
-
-    def fleece(i, t):
-        return 1.0 + 0.07 * math.sin(5 * t + ph[0] + i * 1.7) + 0.04 * math.sin(11 * t + ph[1] - 2 * i)
-
-    m.tube("body", "lana", [(x, 0, (t + b) / 2) for x, t, b in zip(xs, top, bot)], hw, (top - bot) / 2,
-           lambda i, t, p: (0, 0, 0.5 if math.sin(t) < -0.75 else 0.0), 20, square=2.2, wobble=fleece)
-    rng = np.random.default_rng(611)
-    for k in range((7, 4, 0)[lod]):  # tufts that break the outline
-        x = rng.uniform(-0.25, 0.22)
-        a = rng.uniform(0.15, math.pi - 0.15)
-        r = rng.uniform(0.04, 0.055)
-        m.ball("body", "lana", (x, math.cos(a) * 0.14, (0.76 + 0.20 * math.sin(a)) * W), (r * 1.5, r, r * 0.7),
-               (0, 0, 0), lat=6, lon=10)
-    legs = legs_generic(0.20, -0.21, 0.075, 0.60, 0.64, W, 0.05)
-    radii_f = [(0.040, 0.045), (0.022, 0.026), (0.016, 0.019), (0.015, 0.017), (0.017, 0.019)]
-    radii_b = [(0.045, 0.060), (0.026, 0.034), (0.017, 0.020), (0.015, 0.017), (0.017, 0.019)]
-    add_legs(m, legs, radii_f, radii_b, cp, 8)
-    m.tube("tail", "lana", [(-0.31, 0, 0.90 * W), (-0.335, 0, 0.81 * W), (-0.36, 0, 0.72 * W)],
-           np.array([0.035, 0.028, 0.02]), np.array([0.035, 0.028, 0.02]), (0, 0, 0), 6)
-    base = np.array([0.25, 0, 0.84 * W])
-    poll = np.array([0.38, 0, 1.10 * W])
+    xs = np.array([-0.33, -0.29, -0.20, -0.08, 0.05, 0.17, 0.26, 0.32])
+    top = np.array([0.92, 1.04, 1.09, 1.09, 1.08, 1.07, 1.03, 0.93]) * W
+    bot = np.array([0.70, 0.52, 0.44, 0.41, 0.41, 0.44, 0.52, 0.66]) * W
+    hw = np.array([0.09, 0.17, 0.215, 0.225, 0.225, 0.205, 0.165, 0.10])
+    barrel(m, xs, top, bot, hw, lambda i, t, p: (0, 0, 0.45 if math.sin(t) < -0.75 else 0.0), (36, 22, 12)[lod], lod,
+           square=2.1, wobble=fleece_wobble(611, (0.09, 0.07, 0.04)[lod]), slot="lana")
+    legs, st = {}, {}
+    for leg in LEGS:
+        y = 0.075 if leg[1] == "l" else -0.075
+        if leg[0] == "f":
+            legs[leg] = np.array([(0.20, y, 0.60 * W), (0.17, y, 0.44 * W), (0.20, y, 0.24 * W),
+                                  (0.205, y, 0.085 * W), (0.25, y, 0.0)])
+            st[leg] = [(0, 0, 0.045, 0.05), (0, 0.5, 0.04, 0.045), (1, 0, 0.028, 0.032), (1, 0.4, 0.022, 0.026),
+                       (1, 0.85, 0.016, 0.019), (2, 0, 0.019, 0.021), (2, 0.5, 0.013, 0.015), (3, 0, 0.016, 0.018)]
+        else:
+            legs[leg] = np.array([(-0.21, y, 0.66 * W), (-0.15, y, 0.48 * W), (-0.25, y, 0.30 * W),
+                                  (-0.235, y, 0.085 * W), (-0.19, y, 0.0)])
+            st[leg] = [(0, 0, 0.05, 0.07), (0, 0.5, 0.045, 0.06), (1, 0, 0.03, 0.04), (1, 0.4, 0.022, 0.03),
+                       (1, 0.85, 0.015, 0.02), (2, 0, 0.017, 0.024), (2, 0.5, 0.012, 0.015), (3, 0, 0.015, 0.017)]
+        build_leg(m, leg, legs[leg], st[leg], cp, (10, 8, 6)[lod], (0.026, 0.045, 0.011), lod)
+    m.tube("tail", "lana", [(-0.31, 0, 0.90 * W), (-0.335, 0, 0.81 * W), (-0.36, 0, 0.70 * W)],
+           np.array([0.04, 0.032, 0.022]), np.array([0.04, 0.032, 0.022]), (0, 0, 0), (8, 6, 5)[lod])
+    base = np.array([0.24, 0, 0.84 * W])
+    poll = np.array([0.37, 0, 1.10 * W])
     mid = 0.5 * (base + poll) + np.array([0.02, 0, 0.02])
-    m.tube("neck", "lana", [base, mid, poll], np.array([0.075, 0.055, 0.04]), np.array([0.09, 0.065, 0.045]),
-           (0, 0, 0), 10)
-    hd, up = head_dir(-50)
-    L = 0.15
-    hp = [poll + hd * L * t for t in (0.0, 0.4, 0.85, 1.0)]
-    ring = [(0.4, 0, 0), (0.4, 0, 0), (0.3, 0, 0.35), (1.0, 0, 0)]
-    m.tube("head", "pelo", hp, np.array([0.040, 0.038, 0.026, 0.015]), np.array([0.050, 0.045, 0.030, 0.017]),
-           lambda i, t, p: ring[i], 10)
-    m.ball("head", "mucosa", hp[-1], (0.012, 0.016, 0.012), (0, 0, 0), lat=4, lon=6)
+    m.tube("neck", "lana", [base, mid, poll], np.array([0.09, 0.07, 0.048]), np.array([0.105, 0.08, 0.052]),
+           (0, 0, 0), (16, 12, 8)[lod], wobble=fleece_wobble(612, (0.07, 0.05, 0.0)[lod]))
+    m.ball("neck", "lana", poll + (-0.01, 0, 0.012), (0.05, 0.055, 0.04), (0, 0, 0), lat=5, lon=10)   # wool cap
+    hd, up = head_dir(-55)
+    L = 0.16
+    ring = [(0.45, 0, 0), (0.45, 0, 0), (0.5, 0, 0), (0.35, 0, 0.4), (1.0, 0, 0)]
+    hp = head_loft(m, poll, hd, L, (0.0, 0.2, 0.5, 0.82, 1.0), (0.042, 0.044, 0.034, 0.026, 0.016),
+                   (0.05, 0.054, 0.044, 0.033, 0.018), lambda i, t, p: ring[i], (16, 12, 8)[lod])
+    m.ball("head", "mucosa", hp[-1], (0.012, 0.017, 0.012), (0, 0, 0), lat=4, lon=6)
     for side in (-1, 1):
-        m.ball("head", "pelo", poll + np.array([-0.01, side * 0.055, 0.005]), (0.018, 0.04, 0.01), (0.4, 0, 0),
-               lat=3, lon=6)
+        leaf(m, "head", poll + np.array([-0.005, side * 0.04, 0.0]), poll + np.array([-0.02, side * 0.12, -0.015]),
+             0.022, 0.006, lambda i, t, p: (0.45, 0, 0), (8, 6, 6)[lod])
         if lod < 2:
-            m.ball("head", "mucosa", poll + hd * L * 0.35 + np.array([0, side * 0.035, 0.015]), (0.008,) * 3,
+            m.ball("head", "mucosa", poll + hd * L * 0.3 + np.array([0, side * 0.037, 0.015]), (0.008,) * 3,
                    (0, 0, 0), lat=3, lon=6)
         if ram:
-            c = poll + np.array([-0.01, side * 0.04, 0.03])
+            c = poll + np.array([-0.01, side * 0.045, 0.03])
             d0 = np.array([-0.5, 0, 0.85])
             nrm = np.array([-0.85, 0, -0.5])
-            r = 0.045
-            a = np.linspace(0, 1.6 * math.pi, 9)
+            r = 0.05
+            a = np.linspace(0, 1.65 * math.pi, (13, 9, 7)[lod])
             horn = [c + r * nrm + r * (1 - 0.15 * ak) * (-nrm * math.cos(ak) + d0 * math.sin(ak))
-                    + np.array([0, side * 0.045 * ak / a[-1], 0]) for ak in a]
-            m.tube("head", "cuerno", horn, np.linspace(0.018, 0.006, 9), np.linspace(0.018, 0.006, 9),
-                   lambda i, t, p: (min(1.0, i / 8.0 * 0.8), 0, 0), 6, ref=(0, 1, 0))
+                    + np.array([0, side * 0.05 * ak / a[-1], 0]) for ak in a]
+            rr = np.linspace(0.022, 0.007, len(a))
+            m.tube("head", "cuerno", horn, rr, rr, lambda i, t, p: (min(1.0, i / len(a) * 0.8), 0, 0),
+                   (8, 6, 5)[lod], ref=(0, 1, 0))
     joints = dict(pelvis=((-0.12, 0, 0.76 * W), (-0.30, 0, 0.82 * W)), spine_01=((-0.12, 0, 0.76 * W), (0.08, 0, 0.77 * W)),
                   spine_02=((0.08, 0, 0.77 * W), (0.24, 0, 0.80 * W)), neck_01=(tuple(base), tuple(mid)),
                   neck_02=(tuple(mid), tuple(poll)), head=(tuple(poll), tuple(poll + hd * L)),
-                  tail_01=((-0.31, 0, 0.90 * W), (-0.335, 0, 0.81 * W)), tail_02=((-0.335, 0, 0.81 * W), (-0.36, 0, 0.70 * W)))
-    legr = {leg: [float(np.mean(r)) for r in (radii_f if leg[0] == "f" else radii_b)] for leg in LEGS}
-    return m, joints, legs, legr, W
+                  tail_01=((-0.31, 0, 0.90 * W), (-0.335, 0, 0.81 * W)), tail_02=((-0.335, 0, 0.81 * W), (-0.36, 0, 0.68 * W)))
+    return m, joints, legs, {leg: legr_of(st[leg]) for leg in LEGS}, W
 
 
 def build_goat(lod):
+    """Rustic hill goat, 0.64 m at the withers: lean, straight back with the hip bones showing, tail held up,
+    long ears out sideways, beard, scimitar horns, legs with knee, hock and cloven hooves."""
     W = 0.64
     m = AnimalMesh(lod)
     cp = chan_pos(W, dark_below=0.45, dark=0.6)
-    xs = np.array([-0.34, -0.30, -0.18, 0.0, 0.16, 0.26, 0.32])
-    top = np.array([0.90, 0.98, 0.98, 0.96, 0.99, 1.00, 0.92]) * W
-    bot = np.array([0.72, 0.58, 0.52, 0.50, 0.52, 0.57, 0.66]) * W
-    hw = np.array([0.07, 0.12, 0.15, 0.16, 0.15, 0.12, 0.08])
-    m.tube("body", "pelo", [(x, 0, (t + b) / 2) for x, t, b in zip(xs, top, bot)], hw, (top - bot) / 2,
-           lambda i, t, p: cp(p, 0, 0.8 if math.sin(t) < -0.6 else 0.0), 14, square=2.2)
-    legs = legs_generic(0.22, -0.24, 0.065, 0.70, 0.74, W, 0.05)
-    radii_f = [(0.05, 0.06), (0.03, 0.035), (0.02, 0.022), (0.018, 0.019), (0.02, 0.022)]
-    radii_b = [(0.06, 0.09), (0.035, 0.05), (0.02, 0.024), (0.018, 0.019), (0.02, 0.022)]
-    add_legs(m, legs, radii_f, radii_b, cp, 8)
+    xs = np.array([-0.35, -0.31, -0.22, -0.08, 0.06, 0.18, 0.27, 0.33])
+    top = np.array([0.92, 0.99, 1.00, 0.97, 0.97, 1.00, 1.01, 0.93]) * W
+    bot = np.array([0.75, 0.60, 0.52, 0.49, 0.48, 0.52, 0.58, 0.66]) * W
+    hw = np.array([0.07, 0.12, 0.15, 0.165, 0.165, 0.15, 0.12, 0.08])
+    barrel(m, xs, top, bot, hw, lambda i, t, p: cp(p, 0, 0.8 if math.sin(t) < -0.6 else 0.0), (28, 18, 12)[lod], lod,
+           square=2.2)
+    legs, st = {}, {}
+    for leg in LEGS:
+        y = 0.065 if leg[1] == "l" else -0.065
+        if leg[0] == "f":
+            legs[leg] = np.array([(0.22, y, 0.70 * W), (0.19, y, 0.50 * W), (0.22, y, 0.26 * W),
+                                  (0.225, y, 0.085 * W), (0.27, y, 0.0)])
+            st[leg] = [(0, 0, 0.05, 0.06), (0, 0.5, 0.045, 0.055), (1, 0, 0.032, 0.038), (1, 0.4, 0.026, 0.03),
+                       (1, 0.85, 0.018, 0.021), (2, 0, 0.021, 0.024), (2, 0.5, 0.015, 0.017), (3, 0, 0.018, 0.02)]
+        else:
+            legs[leg] = np.array([(-0.24, y, 0.76 * W), (-0.17, y, 0.54 * W), (-0.29, y, 0.32 * W),
+                                  (-0.275, y, 0.085 * W), (-0.23, y, 0.0)])
+            st[leg] = [(0, 0, 0.06, 0.09), (0, 0.5, 0.05, 0.075), (1, 0, 0.035, 0.05), (1, 0.4, 0.026, 0.036),
+                       (1, 0.85, 0.017, 0.022), (2, 0, 0.019, 0.027), (2, 0.5, 0.014, 0.017), (3, 0, 0.017, 0.019)]
+        build_leg(m, leg, legs[leg], st[leg], cp, (10, 8, 6)[lod], (0.03, 0.05, 0.012), lod)
     m.tube("tail", "pelo", [(-0.33, 0, 0.93 * W), (-0.355, 0, 0.975 * W), (-0.38, 0, 1.02 * W)],
-           np.array([0.02, 0.016, 0.012]), np.array([0.02, 0.016, 0.012]), (0.6, 0, 0), 5)
+           np.array([0.022, 0.018, 0.012]), np.array([0.022, 0.018, 0.012]), (0.6, 0, 0), (6, 5, 4)[lod])
     base = np.array([0.27, 0, 0.88 * W])
     poll = np.array([0.38, 0, 1.16 * W])
     mid = 0.5 * (base + poll) + np.array([0.02, 0, 0.01])
-    m.tube("neck", "pelo", [base, mid, poll], np.array([0.06, 0.045, 0.035]), np.array([0.09, 0.06, 0.045]),
-           (0, 0, 0), 10)
+    m.tube("neck", "pelo", [base, mid, poll], np.array([0.065, 0.048, 0.037]), np.array([0.095, 0.065, 0.047]),
+           (0, 0, 0), (16, 12, 8)[lod])
     hd, up = head_dir(-50)
     L = 0.20
-    hp = [poll + hd * L * t for t in (0.0, 0.4, 0.85, 1.0)]
-    ring = [(0, 0, 0), (0, 0, 0), (0.4, 0, 0), (1.0, 0, 0)]
-    m.tube("head", "pelo", hp, np.array([0.040, 0.035, 0.022, 0.014]), np.array([0.050, 0.042, 0.028, 0.016]),
-           lambda i, t, p: ring[i], 10)
+    ring = [(0, 0, 0), (0, 0, 0), (0.15, 0, 0), (0.45, 0, 0), (1.0, 0, 0)]
+    hp = head_loft(m, poll, hd, L, (0.0, 0.25, 0.55, 0.85, 1.0), (0.042, 0.04, 0.03, 0.022, 0.014),
+                   (0.052, 0.048, 0.036, 0.027, 0.016), lambda i, t, p: ring[i], (16, 12, 8)[lod])
     m.ball("head", "mucosa", hp[-1], (0.01, 0.014, 0.01), (0, 0, 0), lat=4, lon=6)
     chin = poll + hd * L * 0.8 - up * 0.025
-    m.tube("head", "pelo", [chin, chin - up * 0.04 - hd * 0.01, chin - up * 0.075 - hd * 0.015],
-           np.array([0.012, 0.010, 0.004]), np.array([0.012, 0.010, 0.004]), (1.0, 0, 0), 5)
+    m.tube("head", "pelo", [chin, chin - up * 0.045 - hd * 0.01, chin - up * 0.085 - hd * 0.02],
+           np.array([0.014, 0.011, 0.004]), np.array([0.014, 0.011, 0.004]), (1.0, 0, 0), (6, 5, 4)[lod])
     for side in (-1, 1):
         if lod < 2:
-            m.ball("head", "mucosa", poll + hd * L * 0.3 + up * 0.03 + np.array([0, side * 0.035, 0]), (0.008,) * 3,
+            m.ball("head", "mucosa", poll + hd * L * 0.3 + up * 0.03 + np.array([0, side * 0.037, 0]), (0.008,) * 3,
                    (0, 0, 0), lat=3, lon=6)
-        m.tube("head", "pelo", [poll + np.array([0, side * 0.04, 0]), poll + np.array([0, side * 0.10, -0.02]) - hd * 0.01],
-               np.array([0.02, 0.006]), np.array([0.008, 0.003]), (0, 0, 0), 6)
+        leaf(m, "head", poll + np.array([0, side * 0.04, -0.005]), poll + np.array([-0.02, side * 0.15, -0.04]),
+             0.028, 0.006, lambda i, t, p: (0.1, 0, 0), (8, 6, 6)[lod])
         b0 = poll + up * 0.035 + np.array([0, side * 0.025, 0]) + hd * 0.02
         horn = [b0 + (up * a + (-hd) * b + np.array([0, side * c, 0]))
-                for a, b, c in ((0, 0, 0), (0.045, 0.02, 0.01), (0.07, 0.055, 0.02), (0.075, 0.095, 0.03), (0.06, 0.13, 0.035))]
-        m.tube("head", "cuerno", horn, np.array([0.018, 0.015, 0.011, 0.007, 0.002]),
-               np.array([0.022, 0.017, 0.012, 0.008, 0.002]), lambda i, t, p: (i / 4.0 * 0.8, 0, 0), 6, ref=(0, 1, 0))
+                for a, b, c in ((0, 0, 0), (0.045, 0.02, 0.01), (0.075, 0.055, 0.02), (0.085, 0.10, 0.032),
+                                (0.07, 0.145, 0.04))]
+        rr = np.array([0.022, 0.018, 0.013, 0.008, 0.002])
+        m.tube("head", "cuerno", catmull(horn, DENSE[lod]), catmull(rr[:, None], DENSE[lod])[:, 0],
+               catmull(rr[:, None] * 1.2, DENSE[lod])[:, 0], lambda i, t, p: (0.4, 0, 0), (8, 6, 5)[lod], ref=(0, 1, 0))
     joints = dict(pelvis=((-0.12, 0, 0.78 * W), (-0.32, 0, 0.84 * W)), spine_01=((-0.12, 0, 0.78 * W), (0.10, 0, 0.78 * W)),
                   spine_02=((0.10, 0, 0.78 * W), (0.26, 0, 0.82 * W)), neck_01=(tuple(base), tuple(mid)),
                   neck_02=(tuple(mid), tuple(poll)), head=(tuple(poll), tuple(poll + hd * L)),
                   tail_01=((-0.33, 0, 0.93 * W), (-0.355, 0, 0.975 * W)), tail_02=((-0.355, 0, 0.975 * W), (-0.385, 0, 1.03 * W)))
-    legr = {leg: [float(np.mean(r)) for r in (radii_f if leg[0] == "f" else radii_b)] for leg in LEGS}
-    return m, joints, legs, legr, W
+    return m, joints, legs, {leg: legr_of(st[leg]) for leg in LEGS}, W
 
 
 def build_pig(lod):
+    """Iron Age pig like a wild boar, 0.58 m at the withers (reconstruction): high withers with a mane of
+    bristles, the back falling to a narrow rump, a long wedge head with the snout disc, ears half up, legs with
+    knee and hock and cloven trotters on all four feet."""
     W = 0.58
     m = AnimalMesh(lod)
     cp = chan_pos(W, dark_below=0.40, dark=0.7)
-    xs = np.array([-0.40, -0.36, -0.25, -0.08, 0.10, 0.24, 0.32])
-    top = np.array([0.80, 0.88, 0.91, 0.95, 1.00, 1.00, 0.90]) * W
-    bot = np.array([0.62, 0.52, 0.46, 0.44, 0.45, 0.50, 0.58]) * W
-    hw = np.array([0.07, 0.13, 0.15, 0.155, 0.15, 0.13, 0.09])
+    xs = np.array([-0.42, -0.38, -0.28, -0.12, 0.04, 0.16, 0.26, 0.33])
+    top = np.array([0.78, 0.86, 0.89, 0.92, 0.98, 1.02, 1.01, 0.92]) * W
+    bot = np.array([0.60, 0.50, 0.45, 0.43, 0.43, 0.45, 0.50, 0.58]) * W
+    hw = np.array([0.07, 0.12, 0.14, 0.15, 0.155, 0.15, 0.13, 0.10])
 
     def bristle(i, t):
-        return 1.0 + 0.05 * math.sin(9 * t + 1.3 + i * 2.1)
+        return 1.0 + 0.04 * math.sin(9 * t + 1.3 + i * 2.1)
 
-    m.tube("body", "pelo", [(x, 0, (t + b) / 2) for x, t, b in zip(xs, top, bot)], hw, (top - bot) / 2,
-           lambda i, t, p: cp(p, 0, 1.0 if math.sin(t) > 0.2 and (i + int(t * 3)) % 3 == 0 else 0.0), 16,
-           square=2.3, wobble=bristle)
-    if lod == 0:  # crest of long bristles along the spine, highest over the shoulders
-        rng = np.random.default_rng(811)
-        for k in range(22):
-            x = -0.30 + k * 0.028 + rng.normal(0, 0.006)
-            h = (0.02 + 0.035 * math.exp(-((x - 0.12) / 0.16) ** 2)) * rng.uniform(0.7, 1.2)
-            zt = float(np.interp(x, xs, top))
-            m.tube("body", "pelo", [(x, 0, zt - 0.01), (x - 0.025, rng.normal(0, 0.006), zt + h)],
-                   np.array([0.008, 0.002]), np.array([0.016, 0.004]), (0.8, 0, 0), 4, ref=(1, 0, 0))
-    legs = legs_generic(0.22, -0.27, 0.075, 0.62, 0.66, W, 0.04)
-    radii_f = [(0.06, 0.07), (0.035, 0.04), (0.022, 0.026), (0.02, 0.022), (0.022, 0.026)]
-    radii_b = [(0.07, 0.10), (0.04, 0.055), (0.022, 0.028), (0.02, 0.022), (0.022, 0.026)]
-    add_legs(m, legs, radii_f, radii_b, cp, 8)
-    m.tube("tail", "pelo", [(-0.39, 0, 0.80 * W), (-0.43, 0, 0.66 * W), (-0.43, 0, 0.52 * W)],
-           np.array([0.014, 0.010, 0.008]), np.array([0.014, 0.010, 0.008]), (0.7, 0, 0), 5)
-    m.ball("tail", "pelo", (-0.43, 0, 0.50 * W), (0.012, 0.012, 0.035 * W), (0.9, 0, 0), lat=4, lon=6)
+    S = barrel(m, xs, top, bot, hw, lambda i, t, p: cp(p, 0, 1.0 if math.sin(t) > 0.3 and (i + int(t * 3)) % 3 == 0 else 0.0),
+               (26, 18, 12)[lod], lod, square=2.3, wobble=bristle)
+    # The mane: a jagged fin of bristles along the spine, highest over the shoulders (reads at 30 m).
+    step = (0.02, 0.035, 0.07)[lod]
+    fx = np.arange(-0.22, 0.34, step)
+    zt = np.interp(fx, S[:, 0], S[:, 1])
+    h = (0.02 + 0.06 * np.exp(-((fx - 0.14) / 0.17) ** 2)) * np.where(np.arange(len(fx)) % 2 == 0, 1.0, 0.6 if lod < 2 else 1.0)
+    m.tube("body", "pelo", [(x, 0, z + hh / 2 - 0.012) for x, z, hh in zip(fx, zt, h)], np.full(len(fx), 0.009),
+           h / 2 + 0.012, (0.85, 0, 0), 6, ref=(0, 0, 1))
+    legs, st = {}, {}
+    for leg in LEGS:
+        y = 0.075 if leg[1] == "l" else -0.075
+        if leg[0] == "f":
+            legs[leg] = np.array([(0.22, y, 0.60 * W), (0.19, y, 0.43 * W), (0.215, y, 0.22 * W),
+                                  (0.22, y, 0.075 * W), (0.26, y, 0.0)])
+            st[leg] = [(0, 0, 0.06, 0.075), (0, 0.5, 0.055, 0.068), (1, 0, 0.038, 0.046), (1, 0.4, 0.032, 0.038),
+                       (1, 0.85, 0.022, 0.026), (2, 0, 0.025, 0.028), (2, 0.5, 0.019, 0.022), (3, 0, 0.021, 0.024)]
+        else:
+            legs[leg] = np.array([(-0.28, y, 0.64 * W), (-0.22, y, 0.46 * W), (-0.31, y, 0.26 * W),
+                                  (-0.295, y, 0.075 * W), (-0.255, y, 0.0)])
+            st[leg] = [(0, 0, 0.07, 0.10), (0, 0.5, 0.06, 0.085), (1, 0, 0.042, 0.056), (1, 0.4, 0.032, 0.042),
+                       (1, 0.85, 0.022, 0.028), (2, 0, 0.024, 0.03), (2, 0.5, 0.018, 0.022), (3, 0, 0.02, 0.023)]
+        build_leg(m, leg, legs[leg], st[leg], cp, (10, 8, 6)[lod], (0.03, 0.05, 0.014), lod)
+    m.tube("tail", "pelo", [(-0.40, 0, 0.78 * W), (-0.43, 0, 0.66 * W), (-0.43, 0, 0.52 * W)],
+           np.array([0.016, 0.011, 0.009]), np.array([0.016, 0.011, 0.009]), (0.7, 0, 0), (6, 5, 4)[lod])
+    m.ball("tail", "pelo", (-0.43, 0, 0.49 * W), (0.014, 0.014, 0.04 * W), (0.95, 0, 0), lat=4, lon=6)
     poll = np.array([0.36, 0, 0.84 * W])
     nb = np.array([0.24, 0, 0.76 * W])
     nm = np.array([0.31, 0, 0.81 * W])
-    m.tube("neck", "pelo", [nb, nm, poll], np.array([0.12, 0.11, 0.095]), np.array([0.15, 0.14, 0.12]), (0, 0, 0), 12)
+    m.tube("neck", "pelo", [nb, nm, poll], np.array([0.125, 0.115, 0.10]), np.array([0.16, 0.15, 0.125]), (0, 0, 0),
+           (20, 14, 10)[lod])
     hd, up = head_dir(-25)
-    L = 0.29
-    hp = [poll + hd * L * t for t in (0.0, 0.25, 0.55, 0.85, 1.0)]
-    ring = [(0, 0, 0), (0, 0, 0), (0.2, 0, 0), (0.7, 0, 0), (0.8, 0, 0)]
-    m.tube("head", "pelo", hp, np.array([0.10, 0.09, 0.065, 0.045, 0.042]), np.array([0.13, 0.11, 0.075, 0.05, 0.045]),
-           lambda i, t, p: ring[i], 12, cap1=False)
-    m.tube("head", "mucosa", [hp[-1] - hd * 0.004, hp[-1] + hd * 0.012], np.array([0.044, 0.042]),
-           np.array([0.047, 0.045]), (0, 0, 1.0), 12)
+    L = 0.30
+    ring = [(0, 0, 0), (0, 0, 0), (0.15, 0, 0), (0.5, 0, 0), (0.75, 0, 0), (0.8, 0, 0)]
+    hp = head_loft(m, poll, hd, L, (0.0, 0.2, 0.45, 0.7, 0.9, 1.0), (0.10, 0.095, 0.075, 0.055, 0.045, 0.044),
+                   (0.13, 0.12, 0.09, 0.062, 0.049, 0.047), lambda i, t, p: ring[i], (20, 14, 10)[lod], cap1=False)
+    m.tube("head", "mucosa", [hp[-1] - hd * 0.004, hp[-1] + hd * 0.013], np.array([0.046, 0.044]),
+           np.array([0.049, 0.047]), (0, 0, 1.0), (14, 10, 8)[lod])
     for side in (-1, 1):
         if lod < 2:
-            m.ball("head", "mucosa", poll + hd * L * 0.3 + up * 0.05 + np.array([0, side * 0.06, 0]), (0.01,) * 3,
+            m.ball("head", "mucosa", poll + hd * L * 0.3 + up * 0.05 + np.array([0, side * 0.062, 0]), (0.01,) * 3,
                    (0, 0, 0), lat=3, lon=6)
-        ear = [poll + up * 0.07 + np.array([0, side * 0.05, 0]), poll + up * 0.15 + np.array([-0.03, side * 0.08, 0])]
-        m.tube("head", "pelo", ear, np.array([0.03, 0.004]), np.array([0.012, 0.003]), (0.8, 0, 0), 6)
+        leaf(m, "head", poll + up * 0.07 + np.array([0, side * 0.05, 0]),
+             poll + up * 0.17 + np.array([-0.035, side * 0.095, 0]), 0.035, 0.007, lambda i, t, p: (0.8, 0, 0),
+             (8, 6, 6)[lod], ref=(1, 0, 0))
     joints = dict(pelvis=((-0.16, 0, 0.72 * W), (-0.38, 0, 0.76 * W)), spine_01=((-0.16, 0, 0.72 * W), (0.08, 0, 0.74 * W)),
                   spine_02=((0.08, 0, 0.74 * W), (0.24, 0, 0.76 * W)), neck_01=(tuple(nb), tuple(nm)),
                   neck_02=(tuple(nm), tuple(poll)), head=(tuple(poll), tuple(poll + hd * L)),
-                  tail_01=((-0.39, 0, 0.80 * W), (-0.43, 0, 0.66 * W)), tail_02=((-0.43, 0, 0.66 * W), (-0.43, 0, 0.47 * W)))
-    legr = {leg: [float(np.mean(r)) for r in (radii_f if leg[0] == "f" else radii_b)] for leg in LEGS}
-    return m, joints, legs, legr, W
-
+                  tail_01=((-0.40, 0, 0.78 * W), (-0.43, 0, 0.66 * W)), tail_02=((-0.43, 0, 0.66 * W), (-0.43, 0, 0.45 * W)))
+    return m, joints, legs, {leg: legr_of(st[leg]) for leg in LEGS}, W
 
 # Species: skeleton name -> builder, walk (cycle s, stride m), grazing verb, lying (s), rises in front first?
 SPECIES = {
@@ -587,8 +699,11 @@ def mirror(dirs):
 
 # World directions of the leg segments (upper, lower, cannon, hoof) for the left legs; right legs mirrored.
 KNEEL_F = [(-0.15, 0.02, -0.99), (0.40, 0.02, -0.92), (-0.99, 0.03, -0.12), (-0.75, 0.0, -0.66)]
-LIE_F = [(-0.55, 0.08, -0.83), (0.97, 0.05, -0.22), (-0.98, 0.06, -0.15), (-0.55, 0.02, -0.83)]
-LIE_H = [(0.62, 0.22, -0.75), (-0.88, 0.10, -0.46), (0.97, 0.07, -0.12), (0.70, 0.02, -0.71)]
+# Lying (second pass): legs folded flat under and beside the body, not splayed out: the upper bone nearly
+# straight down, the forearm forward on the ground, the cannon folded back along it; the hind cannon forward
+# along the belly with the hock behind.
+LIE_F = [(-0.30, 0.04, -0.95), (0.98, 0.03, -0.12), (-0.97, 0.16, -0.05), (-0.55, 0.10, -0.83)]
+LIE_H = [(0.50, 0.20, -0.84), (-0.93, 0.10, -0.35), (0.97, 0.22, -0.05), (0.75, 0.10, -0.65)]
 SIT_H = [(0.70, 0.12, -0.70), (-0.90, 0.10, -0.42), (0.98, 0.05, -0.10), (0.70, 0.0, -0.71)]
 
 
@@ -921,11 +1036,7 @@ def make_mesh(name, m, rig, mats, arm_ob):
     col = me.color_attributes.new("Canales", "FLOAT_COLOR", "POINT")
     col.data.foreach_set("color", [c for rgb in ch for c in (*rgb, 1.0)])
     me.validate(clean_customdata=False)
-    me.shade_smooth()
-    try:
-        me.set_sharp_from_angle(angle=math.radians(50))
-    except Exception:  # noqa: BLE001
-        pass
+    me.shade_smooth()   # smooth everywhere: hide and wool have no hard edges (second pass, 21-12)
     ob = bpy.data.objects.new(name, me)
     bpy.context.scene.collection.objects.link(ob)
     for b, (ids, w) in skin_weights(v, part, rig).items():
@@ -1071,6 +1182,11 @@ def write_all():
         "slots": {s: w for s, (w, _c, _r) in SLOTS.items()},
         "fijos": {s: {"Color": list(c), "ColorClaro": list(p)} for s, (c, p) in FIXED.items()},
         "lod_pantalla": list(LOD_SCREEN),
+        "presupuesto_triangulos": {
+            "LOD0": 7000, "LOD1": 3500, "LOD2": 1700,
+            "por_que": "Segunda pasada (21-12): cada especie se reconoce a 20-40 m de la cámara de gestión. La vaca "
+                       "llega a unos 6 700 en LOD0; el resto, por debajo de 4 200. Con LOD_PANTALLA (1, 0,12, 0,04), a 30 m "
+                       "con una lente de 35 mm se ve el LOD1. Antía fija el tope por rebaño en Unreal."},
         "fps": FPS,
         "sin": "Sin cencerros, marcas, crotales ni herraduras (biblia 3.4).",
         "esqueletos": [],
