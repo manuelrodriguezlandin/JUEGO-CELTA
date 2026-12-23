@@ -1485,3 +1485,152 @@ Respuesta a DV1 en `despensa-v2.md` §2.5 (sí puede cruzarla; la palabra sale d
 #### P1407, la obra parada y la cifra de la despensa (ya en main)
 
 **Apto, sin cambios.** «Va despacio · falta barro (una carga | unas N cargas)» y «parada · falta barro» son claras y sin anacronismo: el barro de las paredes y del montón es el de la cabaña de postes y barro (`construccion.json`), y «carga» es la medida de siempre del montón. Convive con la línea de la obra que lleva días sin avanzar («falta material: barro (faltan unas N cargas en el montón)»); no se contradicen, porque una es del día y la otra de la racha. «· 2489 kg» sin «unos» cuando todas las celdas de la tabla salen exactas es lo que pedí el 23-12: la cabecera dice la suma de lo que se ve y, si lo que se ve es exacto, no se redondea.
+
+### 21.5 Tras la QA 1 del robo (Roi, 23-12-2026; provisionales P1441–P1453)
+
+Respuesta a la QA de Uxía (`docs/qa/qa1-robo-situacion.md`, 14 puntos) y a las dos preguntas de Antía (§21.3 hecho, tablón del 23-12). Base: `conflictos.md` §17 y 0085 §3 («depende de la situación, puede haber pelea en directo y si no se sabe hay una investigación»). Todo es de detalle (0020 §2): nada cambia lo que pidió el director, y lo que hago es que la investigación **responda** cuando el jugador hace algo y **pare** cuando hay algo que leer. Las frases nuevas solo están descritas: son **para Iria**.
+
+**Medido antes de decidir** (rama `claude/robo-frases` con §21.3, release, 200 × 10 años): los de fuera roban **0,43 veces al año** (Castrovite incluido; la comarca, ≤ 0,4): **cerca de la mitad de los robos son de los cuatro grupos de fuera**, a los que no se puede acusar. RI6: el 56 % de los robos (934 de 1 667) tiene una pista que corta, nunca dos. RI1 44,9 %, RI2 18,2 %, RI5 78,7 %, RI7 44,5 %, RP1 29,1 %, CF27 y W10 cumplen. `--perseguir`: «ya» alcanza el 39,4 % y «juntar» el 19,2 %; de los alcanzados, sin choque 56,4 % y 77,8 % (PR2 × 1,38); por robo perseguido, «ya» recupera 0,404 cabezas y «juntar» 0,305, y choca 0,080 veces frente a 0,031.
+
+#### 21.5.1 Qué sale de cada punto
+
+| Punto de Uxía | Salida | Qué ve el jugador después | Se comprueba con |
+|---|---|---|---|
+| 1 · Las pistas fuertes no paran (crítico) | **Fallo de código** (§17.6 ya dice que cortan) + **P1441** (qué dice la parada) | «Seguir», «semana» y «seguir hasta aviso» paran el día de la res vista o de la pista que deja un solo sospechoso, con una parada corta del caso | `se_ve` **robo_pista_corta**; RI6 del texto (≤ 1 por robo, débiles 0) |
+| 2 · El culpable fuera de la lista (crítico) | **P1442** (regla dicha, sin cambio del núcleo) | `robos` separa a los castros (con número) de los de fuera, y dice en una línea por qué a los de fuera no se les acusa; `acusar 1 norte` lo explica; si «ya no dudan» de los de fuera, la parada dice qué pasará | `se_ve` **robo_fuera**; criterio informativo RI11 |
+| 3 · `preguntar` no responde (medio) | **P1443** (respuesta al volver) + **fallo de código** (número de orden sin `--pruebas`; vecino que no existe) | Al caer la tarde, una línea de quien fue: la res vista, «allí no ha entrado ganado nuevo» o «allí nadie sabe nada» | `se_ve` **robo_preguntar**; RI9 |
+| 4 · `ayuda` sin la investigación (medio) | **Fallo de código** | Una línea en la ayuda junto a `perseguir` y `encuentro` | `se_ve` **robo_preguntar** (aguja de la ayuda) |
+| 5 · Los casos se cierran solos (medio) | **P1444** (la reclamación reabierta) + **P1445** (`robos` con lo sabido y lo acabado) | La reclamación con la res vista no se apaga en su primer paso; `robos` enseña también los robos sabidos y acabados del último año, con cómo van | `se_ve` **robo_cerrados**; RI10 |
+| 6 · Acertar se delata; «devuelven algo» (medio) | **Fallo de código** (decir qué vuelve) + **P1445** | «Devuelven la vaca» (o lo que sea); el caso sigue en `robos`, en «acabados» | `se_ve` **robo_cerrados** |
+| 7 · Acusar en falso no deja huella (medio) | **P1446** | Negar se ve igual sea quien sea: en los dos casos se van ofendidos, reclaman la injuria y, mientras dure el recelo, `robos` dice que os miran mal. Acusar a quien nadie señalaba lleva aviso y pesa más | RI4 y RI3 de nuevo; `se_ve` **robo_cerrados** (la huella) |
+| 8 · Con lluvia los alcanzan igual (medio) | **P1447** | Sin huellas y sin oírlos, alcanzarlos cuesta la mitad, y la parada lo dice | RI5b; PR1 sigue; `se_ve` **robo_lluvia** |
+| 9 · El cercado no se ve (medio) | **Ya arreglado** en `claude/robo-frases` (el 126 no salía en el parte ni en Una vida; P1434 quita la línea vieja) | La noche del cercado en el parte | `se_ve` robo_cercado_herida (P1438); **Uxía lo vuelve a jugar** con `robo-forzado` |
+| 10 · Las peleas que no decides no paran (medio) | **P1448** | «Seguir hasta aviso» para cuando anuncian que vendrán a por ganado y cuando uno de los nuestros sale herido de gravedad o muere en una pelea con otro castro | CT-W1 (cortes por año); W15 sigue |
+| 11 · Una vida sin investigación (medio) | **P1449** (parte ahora, parte aplazada a la U3c) | `robos` de solo lectura; si llevas a quien encabeza la casa robada, acusar, ver el ganado, dejarlo y preguntar yendo tú; las pistas de tu casa salen en la noche y la fuerte corta | `se_ve` **robo_vida_investigar** |
+| 12 · «Nadie lo ha oído» con el rastro (bajo) | **P1450** (título) | El robo que nadie oyó se titula como lo que se verá al alba | `se_ve` robo_investigacion al día |
+| 13 · Novedades desordenadas (bajo) | **Fallo de código** + **P1451** (lo de un robo, junto) | Dentro de cada bloque, por fecha; lo de un mismo robo, junto y en orden | prueba de `news_info` (orden) y `se_ve` **robo_cerrados** |
+| 14 · `robos` repite las frases (bajo) | **P1450** (resumen) | En `robos`, una línea corta por acto; la frase entera, en el parte | `se_ve` **robo_cerrados** |
+| Antía · PR2 × 1,34 | **P1452** (PR2 cambia de medida) | Nada: es el criterio | PR2c en `--perseguir` |
+| Antía · «(aún …)» en el 4,6 % | **P1453** (no es mucho) | Nada | DV1c informativo |
+
+#### 21.5.2 Las pistas que cortan y lo que dice la parada (P1441)
+
+- **Fallo:** el núcleo ya marca la pista que corta (`theft_code::clue_cuts_of`, RI6) y el texto no la usa. Que la usen `common_cuts` (o `TextGame::warnings`, la única definición de lo que corta «seguir hasta aviso») y `step_checked` (`dia`, `semana`, `seguir`), una vez por pista.
+- **Qué dice la parada** (P1441): no es una tarjeta de decisión todavía, porque en El común no hay aún nada que hacer con un robo sabido (la 804 es P1412 y mediar o pagar son de la etapa 5). Es la **parada de lectura** del momento bueno de la investigación, corta: el título del caso (casa, lo robado, la noche), la pista en su frase de siempre, **lo que pasará** («La casa de X lo reclamará a {fuera}, ahora con la vaca vista»; con los de fuera, la frase de P1442) y, cuando exista P1412 y aún quepa en sus 30 días, la orden «ir a por ella». Una por robo como mucho (RI6); con ~0,8 robos al año y el 56 % con pista fuerte, **menos de una parada al año**.
+- **Orden:** con esto, P1412 (la 804) pasa a ser lo siguiente del robo: es lo que convierte esta parada en una decisión. Ojo: la res vista llega casi siempre pasado el día 30, así que la 804 la tendrá sobre todo la pista que deja un solo sospechoso; con la res vista tardía, la parada solo informa hasta la etapa 5.
+- **Frases [→ Iria]:** el título de la parada y «lo que pasará» (con un castro y con los de fuera).
+- **`se_ve` robo_pista_corta:** el guion de `robo_investigacion` (semilla 42) hasta `ver-ganado 1 4`, luego `seguir hasta aviso`: la parada sale el 30-IV (agujas: `1` «ya no dudan de quién se llevó la vaca», la línea de lo que pasará; `-` «orden »).
+
+#### 21.5.3 Los de fuera (P1442)
+
+- **Decisión:** **a los cuatro grupos de fuera no se les acusa, ni se les pide ver el ganado, ni se pregunta en su tierra** (no tienen un castro al que ir: Iria §3.1 y `conflictos.md` §17.3.3, escala C), **y el juego lo dice**. No es un callejón: descartar a los vecinos **es** la respuesta («no fue nadie de la comarca»), y evita acusar en falso, que es lo caro. La reclamación contra ellos sigue sola (M1–M3 en escala C, como hoy: en la semilla 42 acaba el 29-VI con «Con los del norte ya no hay trato»); con la etapa 5, la 826 («pedir a un vecino que medie», alguien que trata con ellos) será la palanca.
+- **Qué ve el jugador:**
+  - En `robos`, las sospechas en dos grupos: los castros (los que tienen número en la lista de vecinos) y **«gente de fuera»**, con una línea la primera vez que aparecen en el caso: que a los de fuera no hay a quién acusar ni a quién pedir que enseñe su ganado; si fueron ellos, lo sabrá quien los vio o el rastro.
+  - `acusar 1 norte`, `acusar 1 7` o un número fuera de la lista: la misma explicación (si es un grupo) o «No hay ningún vecino con ese número» y la lista (si no).
+  - Si «ya no dudan» de unos de fuera, la parada de P1441 dice que lo reclamarán por medio de quien trata con ellos, que está lejos y que puede quedar en nada.
+- **Por qué no los hago acusables:** sería inventar un juez o un castro que no existe; y ni la base de Iria ni §17 lo sostienen. **Por qué no bajo su robo:** W1 «fuera» es de P681 y lo mide otro criterio; tocarlo cambia el ganado (G7). Lo dejo vigilado con **RI11** (informativo): parte de los robos contra nosotros cuyo culpable es un grupo de fuera. Hoy, cerca de la mitad. **Si en la QA 2 la investigación se sigue sintiendo un callejón con la frase puesta**, la salida es una pregunta al director (bajar el robo de fuera o adelantar la 826), no un parche.
+- **Frases [→ Iria]:** la línea de «gente de fuera» en `robos`, la respuesta de `acusar` con un grupo y «lo que pasará» con los de fuera.
+- **`se_ve` robo_fuera:** semilla 42, como robo_investigacion hasta el 30-IV, luego `robos` (con «lo dan por sabido» en la parte de P1445) y `acusar 1 norte` (agujas: la línea de «gente de fuera»; `-` «Vecinos: 1»).
+
+#### 21.5.4 `preguntar` responde (P1443)
+
+- **Decisión:** quien va a preguntar **vuelve con algo que decir**, al caer la tarde de ese día. Un sorteo propio (flujo `CNFL`, el del caso y día) con el vecino preguntado:
+  - **si es el culpable** (y la res sigue viva): con `preguntar_res` **0,25**, **la res vista** (la prueba de siempre, corta el tiempo); si no, con `preguntar_limpio_falso` **0,15**, «allí no ha entrado ganado nuevo» (lo esconden); si no, «allí nadie sabe nada»;
+  - **si no lo es:** con `preguntar_limpio` **0,35**, «allí no ha entrado ganado nuevo»; si no, «allí nadie sabe nada».
+  - «Allí no ha entrado ganado nuevo» es una **pista débil a favor**: la sospecha de ese vecino baja 1 (sin bajar de 0) y **no lo quita de la lista** (puede ser mentira, como el habla de noche, P1432).
+  - Lo de §17.4.3 sigue: durante 30 días, × 2 a quien vio u oyó y a la res vista con ese vecino.
+- **Por qué:** hoy gastas una jornada y no sabes si ha servido. Con esto, preguntar es una apuesta con respuesta: en el culpable, una de cada cuatro veces la encuentras; en el inocente, a veces te tranquiliza, pero nunca del todo. Sigue sin ser un botón de «descubrir». Todo sin medir.
+- **Fallos:** el parte dice «orden 2 («Preguntar…»): aplicada» sin `--pruebas` (va contra la QA 0082: sin número; con la línea de la vuelta, la de «aplicada» sobra sin `--pruebas`); `preguntar Medamus 1 7` con un vecino que no existe debe decirlo.
+- **Criterio RI9** (jugador automático que pregunta una vez en el vecino más sospechoso de cada caso no sabido): res vista al preguntar en el culpable **15–35 %**; «no ha entrado ganado nuevo» en el inocente 25–45 % y en el culpable ≤ 20 %. Con la RI4 de siempre a su lado, sin juzgar: si «pregunta y acusa solo con prueba» recupera más que «acusa a la primera» **y** abre menos conflictos que ella, me lo pasas (preguntar dominaría; se cobra en jornadas, que RI4 no ve).
+- **Datos:** `preguntar_res`, `preguntar_limpio`, `preguntar_limpio_falso` en `conflictos.json`, al final, `certeza: "equilibrio"`; cargador y validador.
+- **Frases [→ Iria]:** las tres vueltas («X volvió de donde los de abajo: …»).
+- **`se_ve` robo_preguntar:** semilla 42, `preguntar <persona> 1 4` y `dia`: la línea de la vuelta (`+` «volvió de»), `-` «orden 2», y `ayuda` con `+` «robos» (punto 4).
+
+#### 21.5.5 La reclamación con la res vista no se apaga en su primer paso (P1444)
+
+- **Visto:** semilla 4, la vaca vista el 28-VIII-297 reabre la reclamación y el 2-IX se apaga («se queda así: no ha vuelto»).
+- **Primero, el porqué (Antía):** si sale del sorteo de M1 con `kFadeAway` o de otra cosa (el plazo del caso, la cadena copiada de la vieja). Si es otra cosa, es fallo y se arregla sin más.
+- **Decisión:** una reclamación **con la res vista** (reabierta o no) **no puede apagarse en su primer paso** (M1 sin `kFadeAway`; los demás desenlaces con sus pesos y `prueba`): con su vaca a la vista en el prado de otro, una casa no lo deja pasar en cinco días. En M2 y M3 sí puede quedar en nada, como siempre.
+- **Criterio RI10:** de las reclamaciones con la res vista, vuelve algo (devuelta, compensada o cedida) en **≥ 50 %** (sin medir; CF24-4 sigue).
+
+#### 21.5.6 `robos` enseña también lo sabido y lo acabado (P1445)
+
+- **Decisión:** `robos` (y la ficha «Cuentas pendientes» de Unreal) tiene **dos partes**: **«Sin averiguar»** (como hoy) y **«Sabidos y acabados»**, los robos contra el castro de los **últimos 365 días** que ya se saben o se cerraron, con una línea de cómo van: «se sabe: los de abajo; la reclamación sigue», «acabó: devolvieron la vaca», «acabó: se quedó así», «lo dan por perdido», «pasado el año, ya no cuentan con verla». Las acciones (`acusar`, `ver-ganado`, `preguntar`, `dejarlo`) siguen solo para los de la primera parte.
+- **Por qué:** hoy no hay ningún sitio donde ver una reclamación abierta de un robo sabido, y un caso que desaparece de la lista sin línea es lo que delata que acertaste al acusar (punto 6). Con «acabados», el caso que cedieron sigue a la vista con su final, y el que juraron sigue arriba: el jugador lee el mundo, no la lista.
+- **Ceder dice qué vuelve (fallo):** «no reconocen nada, pero devuelven {lo}» con las cabezas de verdad (la vaca, una de las dos ovejas…), como «dejarlos ir».
+- **Frases [→ Iria]:** el título de la segunda parte y las cinco líneas de cómo va; «devuelven {lo}».
+
+#### 21.5.7 Negar se ve igual, y la ofensa deja huella (P1446)
+
+- **El problema de fondo:** si la ofensa de acusar en falso **se ve** y la de acusar al culpable que niega **no**, el juego chiva quién era. Hoy pasan las dos cosas a la vez: la injuria abre un conflicto **solo si era falso**, así que sus cierres («se ha quedado en nada», «lo arreglaron, con parientes de por medio», «juraron… que no los llamaron ladrones por ofenderlos») ya son un chivato; y lo que dura de verdad (el recelo de `olvido_leve`, 1–3 años, y la fama) no se ve en ningún sitio.
+- **Decisión:**
+  1. **Negar es igual por fuera.** Si era él y niega, **también** se va ofendido y reclama la injuria: el mismo conflicto de «injurias» contra nosotros (escala B, peso 2; 3 ante mediador) que hoy abre la acusación en falso. Los dos casos se leen igual en el parte. Lo que **solo** tiene la acusación en falso es la fama (−20 ante el acusado, P1429) y el recelo 30 en vez de 20: no se dice con números, pero se nota en lo que hace ese vecino. Si después sale la prueba contra quien negó, su injuria se cierra sin nada para ellos (la frase, de Iria) y la reclamación lleva `mintieron`.
+  2. **La huella se ve:** en `robos`, bajo el caso, mientras dure el recelo de esa acusación (1–3 años, `olvido_leve`), una línea: desde que los acusasteis, {fuera} os miran mal. Sale en los dos casos (los dos tienen recelo), así que no chiva.
+  3. **Acusar a quien nadie señalaba** (sospecha 0 de ese vecino en el caso): el texto avisa antes de mandar la orden (nadie ha dicho nada de ellos: acusarlos así es buscar pelea) y, si es falso, la injuria pesa **3**. No se prohíbe.
+- **Por qué:** «es otra ofensa, y de las que no se olvidan» tiene que ser verdad en pantalla sin decir si acertaste. Con 1, acusar cuesta algo **siempre**, que es lo que hace el dilema (información imperfecta con coste).
+- **Criterios:** RI4 de nuevo (`--ri4`): «acusa a la primera» sigue recuperando más que «solo con prueba» (hoy 55,0 frente a 50,7 %) y abre ≥ 2 × conflictos; si deja de recuperar más, me lo pasas (la salida sería `cede_sin_prueba` 0,15 → 0,20, no quitar 1). RI3 ≤ 10 % sigue. Sin medir.
+- **Frases [→ Iria]:** la huella en `robos`, el aviso de acusar sin nada, el cierre de la injuria cuando se prueba que mintieron.
+
+#### 21.5.8 Sin huellas, alcanzarlos cuesta más (P1447)
+
+- **Decisión:** en un robo **que nadie oyó** y cuyo rastro se pierde (lluvia o río: `kHowRain`, `kHowRiver`), el alcance × `rastro_alcance` **0,5** (nuevo en `guerra.json`, al final, `certeza: "equilibrio"`). En `reach_of`, que es la única definición para la persecución y para la parada, así que la parada ya dirá «lo más probable es que lleguen tarde». Si los oyeron, nada cambia: salen detrás del ruido, sin necesitar huellas.
+- **Por qué:** hoy la parada dice que la lluvia borra las huellas y luego los alcanzan igual; el jugador lo nota a la primera y la información del rastro deja de pesar en la decisión de salir. Con 0,5, sin huellas «ya» se queda en torno a una de cada cinco veces: salir sigue siendo posible (el camino de siempre), pero la parada empuja a pensar si vale la pena.
+- **Criterio RI5b:** de los robos sin oír perseguidos con «ya», alcanzados con el rastro perdido ≤ 0,6 × con rastro. PR1 y CF27 (alcanzados 33–60 %) se miran de nuevo; si CF27 baja de 33, me lo pasas (con el 40 % de los rastros perdidos por lluvia entre los no oídos, puede rozarlo). Sin medir.
+- **Frases [→ Iria]:** una línea en la parada para el robo sin huellas («solo los alcanzaréis si han ido por el camino de siempre» o como lo diga).
+- **`se_ve` robo_lluvia:** `robo.txt` (semilla 42): la línea nueva en la parada; la persecución puede seguir alcanzándolos (no se fija el sorteo: solo la línea).
+
+#### 21.5.9 Las peleas que no decides también paran (P1448)
+
+- **Decisión:** en El común, «seguir hasta aviso» (y `seguir`, `semana`) paran también con:
+  - **el anuncio de venganza contra nosotros** («vendrán a por ganado», el que abre una venganza de P715 contra el castro): hay algo que decidir (la postura y la vigía);
+  - **uno de los nuestros herido de gravedad (guarda cama) o muerto en una pelea con otro castro** que no salió ya en una parada vista (la del robo con partida, W15): la reclamación que acaba a golpes, ir a por la res sin jugador.
+- Las líneas son las de siempre; no hace falta frase nueva. Una parada por día como mucho (si coinciden, la primera de la lista).
+- **Criterio CT-W1:** paradas por estas dos causas en El común, 100 × 10 años con vecinos y conflictos: media ≤ 1 al año y percentil 90 ≤ 2. W15 sigue (1 por robo).
+
+#### 21.5.10 Una vida: lo de tu casa (P1449)
+
+- **Ahora:**
+  - **`robos` de solo lectura** para cualquier persona (es lo que se sabe en el castro; con lo que se dice, no con lo que solo sabe la casa).
+  - **Si llevas a quien encabeza la casa robada**, las órdenes de El común sobre ese caso (`acusar`, `ver-ganado`, `dejarlo`) pasan el veto, como la 802 y la 803 de quien encabeza la partida (P1100). `preguntar` solo yendo tú (la 829 con tu persona: tu mañana y tu tarde fuera). Cambia P1417 solo en esto: «sin jugador» sigue para todas las demás casas.
+  - Si no la encabezas: «Eso lo decide quien encabeza la casa de X» (la frase de hoy).
+  - **La noche** cuenta las pistas y los pasos del caso **de tu casa** (las líneas del parte), y la pista fuerte corta como en El común (P1441, `life_cuts`). Los de otras casas, por las charlas (como hoy).
+- **Aplazado a la U3c** (con la noche del cercado, P1439): seguir el rastro tú por la mañana, reconocer la res tú misma y la charla con tema «el robo» (§17.4.3).
+- **`se_ve` robo_vida_investigar:** `robo_vida.txt` (semilla 9, Veroblius encabeza), seguir hasta después de la noche del robo, `robos` (`+` «ROBOS SIN AVERIGUAR») y `dejarlo 1` (`+` «lo dará por perdido»; `-` «No entiendo»).
+
+#### 21.5.11 Los textos de `robos` y del robo que nadie oyó (P1450)
+
+- **El robo que nadie oyó** (punto 12): la parada de esa noche se titula como lo que se verá al alba (Uxía propone «ROBO DE ANOCHE · lo que se verá al alba»), no «ROBO DE ESTA NOCHE … nadie lo ha oído». Con el robo oído, el título de siempre.
+- **`robos` resume** (punto 14): una línea corta por acto («29 de abril: acusasteis a los del otro lado del río; lo juraron.»); la frase entera, en el parte.
+- **«Nadie sale tras ellos: la casa de X lo reclamará»** al día siguiente, cuando lo ordenaste tú con `perseguir dejar`: sobra (lo dijo la orden). Solo sale si nadie lo ordenó.
+- **Frases [→ Iria]:** el título y las líneas cortas de cada acto (acusar, juraron, cedieron, enseñaron el ganado, se negaron, preguntar).
+
+#### 21.5.12 El orden del parte (P1451)
+
+- **Fallo:** dentro de cada bloque de las Novedades (P1297), las líneas van por fecha; hoy no (semilla 42: 17-IV antes que 16-IV).
+- **Decisión:** **lo de un mismo robo va junto**, en el bloque más alto de sus líneas, por fecha. En una investigación, el orden es la historia. El resto de bloques no cambia.
+
+#### 21.5.13 PR2 cambia de medida (P1452)
+
+- **Por qué no cumple:** PR2 («juntar» recupera sin choque ≥ 1,5 × «ya», de los alcanzados) se fijó antes de P1410. Desde que los alcanzados **sueltan y huyen** casi siempre, los dos modos vuelven sin choque la mayoría de las veces y la razón se aplasta (× 1,38). No es que el dilema haya desaparecido: se ve **por robo perseguido**: «ya» recupera **0,404** cabezas y «juntar» **0,305** (× 1,32), y «ya» choca **0,080** veces y «juntar» **0,031** (× 2,6). Salir ya trae más ganado y más golpes; juntar, menos de las dos cosas.
+- **Decisión:** PR2 se enseña sin juzgar; se juzga **PR2c** por robo perseguido: cabezas recuperadas «ya» ≥ 1,2 × «juntar» **y** choques «ya» ≥ 2 × «juntar». Hoy cumple (1,32 y 2,6). Los heridos por robo (0,02 y 0,02) se enseñan; si «ya» no hiere más que «juntar» en la medida con P1447, me lo pasas. PR1 y PR2b siguen como están.
+
+#### 21.5.14 «(aún …)» de la despensa (P1453)
+
+- **No es mucho.** La nota sale cuando las cifras dichas ya pasan una raya y el estado aún no ha subido (la histéresis de P1368 y las permanencias de P1402 y P1404): es justo cuando la casa está al filo, y sin la nota ese 4,6 % serían contradicciones de DV1b. Con unas diez casas, es media casa al día en todo el castro, y solo en la tarjeta de esa casa.
+- **Criterio DV1c** (informativo, `--despensa2`): casa-días con «(aún …)» ≤ 8 %, y la racha más larga de una casa con la nota, informada. Si pasa de 8 % o una racha supera 30 días, me lo pasas: sería la permanencia la que sobra, no la nota.
+
+#### 21.5.15 Lo que tiene que hacer Antía, por orden
+
+1. **Las pistas que cortan** en el texto con `clue_cuts_of`, con la parada de lectura de P1441 (`se_ve` robo_pista_corta). Crítico.
+2. **Los de fuera** dichos en `robos`, en `acusar`/`ver-ganado`/`preguntar` con un grupo o un número fuera de la lista y en la parada (P1442; `se_ve` robo_fuera); RI11 informativo.
+3. **`preguntar` responde** al volver (P1443, datos nuevos, RI9); sin «orden N: aplicada» fuera de `--pruebas`; el vecino que no existe; `ayuda` con la investigación (`se_ve` robo_preguntar).
+4. **Negar igual por fuera** y la huella en `robos`; aviso y peso 3 al acusar sin nada (P1446); RI4 y RI3 de nuevo.
+5. **`robos` con «Sabidos y acabados»**, ceder dice qué vuelve, resúmenes por acto, «Nadie sale tras ellos» solo sin orden, título del robo sin oír (P1445, P1450; `se_ve` robo_cerrados).
+6. **La reclamación con la res vista:** el porqué del cierre en cinco días y, si es el sorteo, M1 sin `kFadeAway` (P1444, RI10).
+7. **Sin huellas, alcance × 0,5** en `reach_of` (P1447, RI5b; PR1 y CF27 de nuevo; `se_ve` robo_lluvia).
+8. **Paradas de la venganza y de las heridas graves** de las peleas sin jugador (P1448, CT-W1).
+9. **Una vida:** `robos` de lectura, órdenes de la cabeza de la casa robada, la noche con lo de tu casa (P1449; `se_ve` robo_vida_investigar).
+10. **El orden del parte** (P1451) y los criterios PR2c (P1452) y DV1c (P1453).
+11. **Después:** P1412 (la 804), que da a la parada de P1441 su decisión.
+
+**Para Iria:** las frases de P1441 (título y lo que pasará), P1442 (gente de fuera y la respuesta con un grupo), P1443 (las tres vueltas), P1445 (cómo va cada caso; devuelven {lo}), P1446 (la huella, el aviso, el cierre cuando mintieron), P1447 (la línea sin huellas) y P1450 (el título y las líneas cortas). Ninguna cambia la historia: son de claridad. **Para Uxía:** volver a jugar el cercado con `robo-forzado` (punto 9) y la QA 2 del robo cuando entren 1–5.
