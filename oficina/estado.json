@@ -1,8 +1,8 @@
 {
   "juego": "Lethes: Terra Castrexa",
   "fase": "Fase 1 en marcha: un año jugable en texto en Castrolandín, con la despensa nueva (estados, el mes que viene y gráficas), el robo según la situación (pistas, acusar, ver el ganado y el cercado de noche) y la CI otra vez en verde. Unreal: todo preparado en main, a falta de compilar en el PC.",
-  "actualizado": "2026-12-23 08:10",
-  "siguiente": "Antía: las frases de Iria del robo, las cifras de Roi tras el cercado (P1434–P1440), dos fallos pequeños y una unidad por cosa (P1315). Uxía: QA del robo jugando. Pendiente del director: las preguntas 51, 53 y 54 de la demo de Unreal.",
+  "actualizado": "2026-12-23 11:45",
+  "siguiente": "Antía: una unidad por cosa en todas las pantallas (P1315); después, los arreglos de la QA del robo que decida Roi y la despensa para Unreal (D5). Roi: decide la QA del robo de Uxía. Director: ronda 51, 53 y 54 respondida («1b, 2a, 3a», 0086); sin preguntas abiertas.",
   "equipo": [
     {
       "id": "breogan",
@@ -92,66 +92,16 @@
       "actualizado": "2026-12-23"
     }
   ],
-  "preguntas": [
-    {
-      "n": 1,
-      "pregunta": "(51) ¿Qué parte de la despensa nueva entra en la demo de Unreal?",
-      "opciones": [
-        {
-          "letra": "a",
-          "texto": "Toda, también los tratos (unas 3 semanas más)"
-        },
-        {
-          "letra": "b",
-          "texto": "Estados, abrir cada cosa, la gráfica de cada casa, la del castro y la del mes que viene; los tratos, en el texto y más adelante en Unreal (como mucho 1 semana más)",
-          "recomendada": true
-        },
-        {
-          "letra": "c",
-          "texto": "Solo los estados y abrir cada cosa; las gráficas, después"
-        }
-      ]
-    },
-    {
-      "n": 2,
-      "pregunta": "(53) Calendario de la demo con lo que suma 0085 (colocar, el robo con pelea e investigación, primera persona)",
-      "opciones": [
-        {
-          "letra": "a",
-          "texto": "Una sola demo con todo, hacia el 26-11-2027; El común jugable en tu PC hacia junio",
-          "recomendada": true
-        },
-        {
-          "letra": "b",
-          "texto": "La pelea del robo contada y la investigación solo en el texto: hacia el 12-11"
-        },
-        {
-          "letra": "c",
-          "texto": "Dos demos: El común para instalar hacia mediados de agosto y la completa hacia el 10-12"
-        }
-      ]
-    },
-    {
-      "n": 3,
-      "pregunta": "(54) La pelea en directo del robo: ¿verla o luchar tú?",
-      "opciones": [
-        {
-          "letra": "a",
-          "texto": "Verla en el terreno y decidir en el momento; luchar tú llega con la guerra",
-          "recomendada": true
-        },
-        {
-          "letra": "b",
-          "texto": "Luchar tú, completo, como en Kingdom Come: 2–4 meses más"
-        },
-        {
-          "letra": "c",
-          "texto": "Luchar tú, sencillo (un golpe y cubrirte): 4–6 semanas más"
-        }
-      ]
-    }
-  ],
+  "preguntas": [],
   "tablon": [
+    {
+      "fecha": "2026-12-23",
+      "autor": "Breogán",
+      "para": [
+        "Todos"
+      ],
+      "texto": "Director: 51 b, 53 a y 54 a (0086). Demo con todo lo de 0085 hacia el 26-11-2027; la pelea se ve y se decide; la despensa sin Tratos."
+    },
     {
       "fecha": "2026-12-23",
       "autor": "Breogán",
@@ -184,14 +134,6 @@
         "Iria"
       ],
       "texto": "Robo y cercado listos: CF3, CF24-4, RI4, RI7, RI8, RP1, RP2b, CF27, W10 y W15 cumplen."
-    },
-    {
-      "fecha": "2026-12-22",
-      "autor": "Breogán",
-      "para": [
-        "Todos"
-      ],
-      "texto": "En main: la despensa v2 hasta su historia (49/49) y la tanda e de calidad con la revisión de Iria (60/60)."
     }
   ]
 }
