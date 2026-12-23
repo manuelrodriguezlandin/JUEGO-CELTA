@@ -94,7 +94,7 @@
 ### 1c `helada` · helada del día (`weather_today`), `kWeather` B o C
 1. «Esta noche hiela. Mañana el campo estará duro como piedra.»
 2. «Noche clara y sin viento: mañana, escarcha.» [R: las noches despejadas y en calma hielan más; observación física]
-3. «Esta noche, las terneras y los corderos dentro.»
+3. «Con esta helada, las terneras y los corderos dentro.» (Iria, 23-12-2026, P1464: tras un robo, «esta noche» se leía como del ganado robado)
 4. «Con este frío, la leña se va el doble.»
 5. «La helada ha quemado lo tierno del campo.» (*solo `kWeather` C, helada tardía*)
 6. «No siento los dedos. Que no falte fuego esta noche.»
@@ -996,7 +996,7 @@ Total: **62 condiciones** de M2 y **19 de M2b** (19-12: `con_fuera`, `castro_vie
 
 ## 13. Un pleito entre casas (tema 10; M2b, P793–P794)
 
-Sucesos 52, 54, 55 y 68 de escala A (`conversacion.md` §13.3). `{los_de}` es la casa que se queja y `{los_de2}`, la señalada, como `{casa}` y `{casa2}` en el parte (ADR 0063 §12.5); en 10f, `{los_de2}` es la que se va. «Los nuestros» y «los tuyos», en §0. El nombre de la plantilla es solo para el diseño: ninguna frase dice «pleito», «juicio», «multa», «sentencia» ni «conflicto». Nada de heridas. 10g (robo a una casa nuestra) espera a la etapa 5 (P1150); 10h y 10i, abajo (19-12-2026).
+Sucesos 52, 54, 55 y 68 de escala A (`conversacion.md` §13.3). `{los_de}` es la casa que se queja y `{los_de2}`, la señalada, como `{casa}` y `{casa2}` en el parte (ADR 0063 §12.5); en 10f, `{los_de2}` es la que se va. «Los nuestros» y «los tuyos», en §0. El nombre de la plantilla es solo para el diseño: ninguna frase dice «pleito», «juicio», «multa», «sentencia» ni «conflicto». Nada de heridas. 10g (robo a una casa nuestra) se adelanta con P1464 y está en §23 (23-12-2026), aún sin leer por el generador; 10h y 10i, abajo (19-12-2026).
 Marca común: [RECONSTRUCCIÓN] causas, desenlaces y mediación por parientes (biblia `cooperacion-y-conflicto.md` §5.3, §9.4–§9.6, §9.11).
 
 ### 10a `pleito_abierto` · `kConflictOpened` (52)
@@ -1897,3 +1897,93 @@ Con alguien de tu casa, la 1 es «Mañana la metemos.» (sin compromiso nuevo: l
 3. «Una cosa menos, sí.» (por defecto)
 
 Con alguien de tu casa, la 1 es «¿Y cuánto ha dado?» con la misma réplica (ya sabéis que está hecha; lo que no sabe tu persona es cuánto). La 2 y la 3, iguales.
+
+## 23. El robo de otra casa del castro: 10g `robo_casa_nuestra` (P1464; ADR 0063 §21.11.5 y §21.12.6; Iria, 23-12-2026)
+
+**El generador aún no lee esta sección.** La cabecera va como `### 10g · …`, y no como «### 10g `…`», para que `charla_desde_frases.py` no la tome antes de que exista su fuente. Las respuestas van fuera de §14 por la misma razón. Lo que tiene que hacer Antía al programarla, al final.
+
+Fuente: los pasos del caso de un robo contra **otra casa del castro**, nunca la de tu persona (la suya va por la noche, P1449). `{los_de}` es la casa robada, como en el tema 10. `{fuera}` es quien se llevó el ganado, **solo en los pasos 2 y 3**, cuando el castro ya lo sabe (`talk_closed`). En los pasos 1, 4 y 5 ningún texto lleva `{fuera}`: sin eso, alguna frase podría nombrar a quien no se sabe. Los textos `quien habla es de la casa` (`de_la_casa`) son de la casa robada y dicen «nos»; los `ajena` son de otra casa y dicen «{los_de}». Ninguno dice cuántas cabezas, de qué especie, el rumbo ni cómo se supo (eso está en `robos` y en el parte). Sin «Hoy»: un paso vale 10 días.
+[R: el robo de ganado y su reclamación entre comunidades vecinas, biblia `cooperacion-y-conflicto.md` §9.7 y `guerra-creencias-y-comercio.md` §2. La casa robada y sus parientes son quienes reclaman (Iria §2.2).]
+
+### 10g · `robo_casa_nuestra` · los pasos del caso de un robo contra otra casa (62, 121, 122, 125 y el cierre del conflicto)
+Los subapartados son como «Año bueno» y «Año malo» de 1j: cada uno es la condición del paso. La numeración es seguida para que cada texto tenga número.
+
+Paso 1, al alba (62 contra otra casa; sin `{fuera}`):
+1. «Nos han robado ganado.» (*quien habla es de la casa*)
+2. «Nos falta ganado, y no sabemos quién se lo llevó.» (*quien habla es de la casa*)
+3. «Lo que nos han robado no lo vamos a dejar así.» (*quien habla es de la casa*)
+4. «A {los_de} les han robado ganado.» (*ajena: quien habla no es de su casa*)
+5. «¿Te has enterado? A {los_de} les han robado ganado.» (*ajena: quien habla no es de su casa; si: primera_vez*)
+6. «Se han llevado ganado de {los_de}. Si se atreven con ellos, se atreven con cualquiera.» (*ajena: quien habla no es de su casa*)
+7. «Habrá que mirar mejor el ganado de noche. Mira lo de {los_de}.» (*ajena: quien habla no es de su casa*)
+
+Paso 2, sabido (121 con el vecino sabido, con o sin prueba):
+8. «Ya sabemos quién se llevó nuestro ganado: {fuera}.» (*quien habla es de la casa*)
+9. «Fueron {fuera}. Ahora toca pedirles cuentas.» (*quien habla es de la casa*)
+10. «Ya se sabe quién robó a {los_de}: {fuera}.» (*ajena: quien habla no es de su casa*)
+11. «Lo de {los_de} fueron {fuera}. Ya nadie lo duda.» (*ajena: quien habla no es de su casa*)
+12. «Con {fuera} vamos a tener que andar con ojo, después de lo de {los_de}.» (*ajena: quien habla no es de su casa*)
+
+Paso 3, la pista fuerte (122 fuerte de P1463, que da el caso por sabido; nunca una que puede fallar):
+13. «Ya no hay duda de que fueron {fuera}.» (*quien habla es de la casa*)
+14. «Ahora sí sabemos con quién hablar: fueron {fuera}.» (*quien habla es de la casa*)
+15. «Lo de {los_de} se ha aclarado: fueron {fuera}.» (*ajena: quien habla no es de su casa*)
+16. «¿Te has enterado? Lo de {los_de} ya se sabe: fueron {fuera}.» (*ajena: quien habla no es de su casa; si: primera_vez*)
+17. «A {los_de} ya no les queda duda: fueron {fuera}.» (*ajena: quien habla no es de su casa*)
+
+Paso 4, devuelto o cedido (125 `kEndCeded`, o el conflicto cerrado con arreglo, recuperado o compensación; valen para todo o parte, y también para «dieron algo por»):
+18. «Lo de nuestro ganado ya se ha arreglado. Mejor así.» (*quien habla es de la casa*)
+19. «Con lo del robo ya estamos en paz. No queremos más líos.» (*quien habla es de la casa*)
+20. «Lo de {los_de} se ha arreglado. Mejor para todos.» (*ajena: quien habla no es de su casa*)
+21. «¿Sabes que lo de {los_de} se ha arreglado?» (*ajena: quien habla no es de su casa; si: primera_vez*)
+22. «{los_de} ya no reclaman nada: se ha arreglado.» (*ajena: quien habla no es de su casa*)
+
+Paso 5, dejado o perdido (125 `kEndLetBe` o `kEndExpired`, o el conflicto cerrado sin que vuelva nada; sin `{fuera}`):
+23. «Lo de nuestro ganado lo damos por perdido.» (*quien habla es de la casa*)
+24. «Ese ganado ya no vuelve. Habrá que rehacerse.» (*quien habla es de la casa*)
+25. «No vamos a sacar nada de lo del robo. Mejor dejarlo.» (*quien habla es de la casa*)
+26. «{los_de} dan por perdido el ganado que les robaron.» (*ajena: quien habla no es de su casa*)
+27. «Lo de {los_de} se ha quedado así. Mala cosa.» (*ajena: quien habla no es de su casa*)
+28. «A {los_de} nadie les va a devolver ese ganado.» (*ajena: quien habla no es de su casa*)
+
+Cada paso queda con 2–3 textos de la casa y 3–4 de otra. Ninguna frase dice «robo» con quién lo hizo si el paso no lo sabe.
+
+### `respuesta_robo_casa` · las dos respuestas de 10g según el paso (P1464; orden fijo: 1 la pregunta, 2 por defecto, de compañía; sin compromiso ni efecto, como 10h)
+Pasos 1 (al alba):
+1. «¿Se sabe quién fue?»
+2. «A ver cómo acaba.»
+
+Pasos 2 y 3 (sabido; el texto ya ha dicho quién fue, así que la 1 no lo puede volver a preguntar):
+3. «¿Y ahora qué?»
+4. «A ver cómo acaba.»
+
+Pasos 4 y 5 (acabado):
+5. «¿Se supo quién fue?»
+6. «Así son las cosas.»
+
+### `replica_robo_sabe` · réplica a «¿Se sabe quién fue?» y «¿Se supo quién fue?» (se sortea con TALK, sin repetir la última; orden fijo de los dos grupos)
+Si el castro lo sabe (`talk_closed`; solo puede pasar en el paso 4 o 5, porque en el 1 aún no se sabe):
+1. «Sí: {fuera}.»
+2. «Fueron {fuera}.»
+3. «{fuera}. Ya nadie lo duda.»
+
+Si no lo sabe:
+4. «No.»
+5. «Todavía no.» (*solo en el paso 1*)
+6. «No se sabe.»
+7. «No se supo.» (*solo en los pasos 4 y 5*)
+
+### `replica_robo_ahora` · réplica a «¿Y ahora qué?» (pasos 2 y 3; se sortea, sin repetir la última)
+1. «Pedirles cuentas.»
+2. «A ver qué dicen ellos.»
+3. «Eso no se queda así.»
+4. «Lo hablarán con los parientes.» (*ajena: quien habla no es de su casa*) [R: median los parientes, biblia §9.5]
+5. «Lo hablaremos con los parientes.» (*quien habla es de la casa*) [R: ídem]
+Con los de fuera de la comarca (`kGroup`), en lugar de la 1 y la 2: «Por medio de quien trata con ellos. Y puede quedar en nada.» (lo mismo que dice la parada, §21.6.1-4).
+
+### Lo que tiene que hacer Antía
+1. **Cabecera:** «### 10g `robo_casa_nuestra`», con «10g» al final de `M2B_ORDER` (los códigos solo se añaden), una entrada en `SOURCE` (la fuente nueva, por ejemplo `robo_casa`) y en `TOPIC_OF` (tema 10).
+2. **Pasos:** como `sub_cond` de 1j, con «Paso 1» a «Paso 5» → condiciones nuevas de §12 (por ejemplo `robo_alba`, `robo_sabido`, `robo_pista`, `robo_devuelto`, `robo_perdido`). Los textos ya llevan `de_la_casa` o `ajena`, así que cada uno tiene una condición más el paso, como 1j (`si` + subcondición).
+3. **Vigencia:** un paso vale 10 días (P1464), pero **acaba cuando llega el siguiente**. Si no, «no sabemos quién se lo llevó» (2) o «¿Se sabe quién fue?» saldrían después de saberse.
+4. **Respuestas y réplicas:** van a §14 con sus claves en `RHYTHM_KEYS`. `respuesta_robo_casa` tiene tamaño fijo (6, en `RHYTHM_FIXED`). En las réplicas, la condición entre paréntesis elige el texto como en las de `replica_tu_lado`, y la frase de los de fuera va aparte (o como una séptima de `replica_robo_ahora`, como prefieras).
+5. **Marcas de §15.1 (P1355):** las de la casa son todas `testigo` (habla la casa robada), y también 5, 16 y 21, que preguntan a quien escucha. Ninguna es `oidas`. Las demás admiten la entrada de oídas. La fila para la tabla: «| 10g `robo_casa_nuestra` | 1, 2, 3, 5, 8, 9, 13, 14, 16, 18, 19, 21, 23, 24, 25 | — | 4, 6, 7, 10, 11, 12, 15, 17, 20, 22, 26, 27, 28 |».

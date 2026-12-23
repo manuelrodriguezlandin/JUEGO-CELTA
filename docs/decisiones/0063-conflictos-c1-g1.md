@@ -1840,3 +1840,80 @@ _Puntos 4, 5, 6, 7 y 15 de `docs/qa/qa2-robo-situacion.md`. Todo es de detalle (
 5. **El robo de otra casa entra en las charlas (P1464, punto 15).** Se adelanta **10g `robo_casa_nuestra`** (esperaba a la etapa 5, P1150: lo que esperaba era la mediación, y la investigación ya existe). Fuente: los pasos del caso de un robo contra **otra casa del castro** (no la de tu persona, que va por la noche, P1449): al alba (62), sabido (121), pista fuerte (122, P1463), devuelto o cedido, dejado o perdido. **Solo lo que sabe el castro** (`talk_closed`, la misma comprobación que `robos`: nadie nombra a quien no se sabe). Sin retraso del rumor (es del castro: se sabe al día siguiente), vigencia 10 días por paso, **una línea por paso y caso**; la puede contar alguien de la casa robada («nos faltan…») o de otra. Dos respuestas como 10h (P1239): 1 «¿Se sabe quién fue?» (la réplica dice lo que se sabe, sin nombre si no se sabe) y 2 por defecto, de compañía; sin compromiso ni efecto. **CT32** (`--charla`, 20 × 2 llevando a alguien de otra casa): de los robos contra otra casa con algún día de charla en los 14 siguientes, ≥ 50 % con al menos una línea 10g; líneas que nombran a quien el castro no sabe, 0. **Aparte (no es fallo):** la frase de Reburrus es 1c `helada` 3 y sus respuestas del tiempo son las suyas; leída tras un robo parece del ganado robado, así que Iria la ata a la helada («Con esta helada, las terneras y los corderos dentro.» o como lo diga).
 
 **Para Antía, por orden:** (1) P1463: `kClueDay` con nombre estrecha la lista, lo que puede fallar no da sabido ni corta; RI1, RI6 de nuevo. (2) P1460: sin cabezas fuera no hay caso; «intento» en «Sabidos y acabados»; los RI sin intentos. (3) P1461: `ver_pedir_recelo` 10, `acepta_ver_inocente` 0,7, `cede_negado_mult` 1,5 y `cede_tope` 0,6 en `conflictos.json` (al final, `certeza: "equilibrio"`; cargador y validador), sobre P1456 cuando entre; la línea del acto y el orden de `robos`; RI12 en `--ri4`. (4) P1462: `robo-forzado … [vecino <n.º>|fuera]`, la nota de la parada, CF27b. (5) P1464: 10g (plantilla, fuente, `talk_closed`) cuando Iria dé las frases; CT32. **Para Iria:** la vuelta sin nombre del punto 1 (ya pedida por Uxía), la nota de la parada de P1462, la línea «intento» de P1460, la línea corta «se negaron a enseñar su ganado» si cambia, 10g entera (textos por paso, con «nos» y sin nombre; las dos respuestas y la réplica) y 1c-3 atada a la helada.
+
+### 21.12 Frases tras la QA 2 del robo (Iria, 23-12-2026)
+
+**Dictamen: apto; sin veto.** P1460–P1464 no meten ningún anacronismo. Lo que delataba al ladrón (punto 1 de Uxía) era el texto, no la regla: §17.3.2 ya dice que, si no se los alcanza, no se sabe quiénes eran. Los huecos son los de §21.6 (`{casa}`, `{Casa}`, `{fuera}`, `{Fuera}`, `{lo}`, `{nombre}`, `{n}`). Ninguna frase nombra a quien el castro no sabe (`talk_closed`) ni dice el rumbo. Nada de «semana», «culpable», «prueba» ni «testigo». La plantilla 10g y sus respuestas están en el banco, `conversacion-frases.md` §23.
+
+#### 21.12.1 La vuelta sin alcanzarlos (punto 1; `conflicts_text.cpp`, rama `!chase_caught_of`)
+
+Sustituyen a las cinco frases de P1096 (§20.11.5) con la misma elección de causa. Se quitan `{fuera}` y «en su tierra», que delataban quién era y que era gente de cerca. En la rama «viven muy cerca», la causa que se dice es la tardanza en salir, que es lo que ve el castro. En Una vida, entre corchetes, con «Llegasteis…».
+
+1. Vecino cercano y salida con retraso (`delay >= 1 && minutes < reach_near_minutes`):
+   > Llegaron tarde [Llegasteis tarde]: con lo que tardaron [tardasteis] en salir, ya no había a quién alcanzar, y volvieron [volvisteis] sin {lo}.
+2. Sin oírlo y juntando gente:
+   > Llegaron tarde [Llegasteis tarde]: con una noche de ventaja y lo que tardaron en juntarse [tardasteis en juntaros], ya no había a quién alcanzar, y volvieron [volvisteis] sin {lo}.
+3. Sin oírlo:
+   > Llegaron tarde [Llegasteis tarde]: con una noche de ventaja, ya no había a quién alcanzar, y volvieron [volvisteis] sin {lo}.
+4. Oído y juntando gente:
+   > Llegaron tarde [Llegasteis tarde]: mientras se juntaba gente, se alejaron demasiado, y volvieron [volvisteis] sin {lo}.
+5. Oído y saliendo de noche:
+   > Salieron [Salisteis] de noche, pero no dieron [disteis] con ellos, y volvieron [volvisteis] sin {lo}.
+6. Si la lluvia borró el rastro (P1447). Va en lugar de la 2 y de la 3, y solo si el núcleo lo sabe; si no, sobra:
+   > Llegaron tarde [Llegasteis tarde]: con la lluvia no quedaba rastro que seguir, y volvieron [volvisteis] sin {lo}.
+
+**«Les sacan más ventaja»** (`conflicts_text.cpp:2147`, la respuesta a `perseguir juntar` cuando la casa sale sola). Sin `people(told_speech(…))`, como ya está la de El común con «os»:
+> Se junta a {n} y salen más tarde: van más, pero les sacan más ventaja.
+
+**Para Antía:** busca en `conflicts_text.cpp` cualquier otra frase de una persecución sin alcance que lleve `fuera`; yo no he visto más (la 2374 ya va sin nombre). La de la noche de Una vida es la misma función, con `you`.
+
+#### 21.12.2 La nota de la parada (P1462)
+
+Va tras la línea `encuentro dejarlos-ir | ir-tras-ellos …`, con la misma sangría, en El común y en Una vida (no lleva persona). **Solo cuando `near`** (cuando sí se habla): con los de lejos ya sale «Con {fuera} no se habla: son de lejos.», y las dos frases juntas se contradirían.
+> Si resultan ser parientes, al reconoceros se hablará: ni golpes ni carreras.
+
+Es [RECONSTRUCCIÓN]: entre parientes nadie levanta el palo (Iria §2.2), así que la frase vale tanto si hay parientes como si no. No dice quién es pariente ni quién robó.
+
+#### 21.12.3 El intento del cercado en «Sabidos y acabados» (P1460)
+
+Va en el sitio de la situación del caso, tras «la noche del … · », igual que en §21.6.4. El título del renglón ya lleva `{lo}`, que es lo que quisieron llevarse.
+> intento: no se llevaron nada del cercado
+
+Vale también cuando hubo golpes y cedieron: los golpes ya salen en el parte de esa noche y en «gente», y esta línea solo dice cómo quedó. No nombra a nadie, porque sin caso nunca se sabe quién fue.
+
+#### 21.12.4 Pedir que saquen el ganado (P1461)
+
+- **La línea corta del acto** (`conflicts_text.cpp:3649`): **apta, sin cambio**.
+  > se pidió a {fuera} que sacaran su ganado; se negaron.
+  Lo que pide P1461 no es cambiar la frase, sino que el vecino que se negó salga primero entre los sospechosos. Propongo además una marca en la línea de las sospechas, solo para el que se negó en ese caso:
+  > se sospecha de {fuera} (se negaron a sacar su ganado), de {fuera2} …
+- **La respuesta a `ver-ganado`** (`:3433`): cambio. Ahora pedirlo cuesta, y el jugador tiene que saberlo antes, no después. La frase dice que el recelo llega «hayan sido o no», para no chivar quién fue.
+  - El común, si lo manda el jugador:
+    > Mañana se pedirá, por un mediador de otro castro, que {fuera} saquen su ganado al prado. Nadie puede obligarlos, y pedirlo ya es decirles que sospecháis de ellos: lo tomarán a mal, hayan sido o no.
+  - Si lo hace la casa sola (P1417), y en Una vida: «… que {casa} sospecha de ellos: …», y «tu casa» si es la tuya.
+- **`acusar` a quien se negó en ese caso** (en lugar de la segunda frase de `:3426`):
+  > Mañana {casa} acusará a {fuera}, que se negaron a sacar su ganado. Si fueron ellos, ahora les costará más negarlo; si no, es otra ofensa, y de las que no se olvidan.
+  La condición «si fueron ellos» no dice si lo fueron. Es justo lo que hace `cede_negado_mult` (solo pesa si eran ellos).
+- [RECONSTRUCCIÓN] Que te pidan enseñar el ganado ya es una acusación, y ofende aunque no seas culpable. Es la misma lógica de §21.6.5 (la ofensa deja huella) y no necesita fuente nueva.
+
+#### 21.12.5 Tras las paces, en `robos` (punto 13; `case_marks`)
+
+Mientras dure el recelo y el conflicto de esa acusación esté **cerrado** con arreglo o compensación, esta línea va **en lugar de** la «os miran mal» de §21.6.5:
+- El común, si acusó el jugador:
+  > Quedasteis en paz con {fuera}, pero no olvidan que los acusasteis.
+- Si acusó la casa sola, y en Una vida:
+  > {Casa} quedó en paz con {fuera}, pero no olvidan que los acusó.
+- Una vida, si fue tu casa: «Tu casa quedó en paz con {fuera}, pero no olvidan que los acusó.»
+
+Mientras el conflicto siga abierto, se queda la de §21.6.5.
+
+#### 21.12.6 La plantilla 10g `robo_casa_nuestra` (P1464)
+
+Está entera en `conversacion-frases.md` §23: textos por paso, con «nos» si habla alguien de la casa robada (`de_la_casa`) y «{los_de}» si habla alguien de otra casa (`ajena`), las respuestas por paso y sus réplicas. El generador **aún no la lee**: la cabecera va como `### 10g · …` a propósito, para que `charla_desde_frases.py` no la tome antes de tener su fuente. Lo que tiene que hacer Antía está al final de §23.
+
+#### 21.12.7 1c-3, atada a la helada (punto 15)
+
+Cambiada en el banco (1c `helada`), la de Roi tal cual:
+> Con esta helada, las terneras y los corderos dentro.
+
+Las respuestas del grupo tiempo («Habrá que tener leña a mano», «Peor sería en la siega», «Ya pasará») casan con ella. [RECONSTRUCCIÓN, de sentido común ganadero] Las crías se recogen con frío. No hace falta fuente: no afirma nada de época. `data/charla.json` cambia en ese texto cuando Antía vuelva a generarlo.

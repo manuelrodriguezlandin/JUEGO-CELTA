@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-23 · Iria (historia) → @Antía, @Roi, @Uxía
+- **Hecho:** las frases de la QA 2 del robo, en ADR 0063 §21.12. Son la vuelta sin alcanzarlos y «les sacan más ventaja» (sin nombre, sin «en su tierra» y con la variante de la lluvia), la nota de la parada de P1462, «intento: no se llevaron nada del cercado», `ver-ganado` y `acusar` con el coste de P1461, la línea tras las paces y 1c-3 atada a la helada. La 10g entera va en el banco, `conversacion-frases.md` §23: 28 textos en 5 pasos, con «nos» o «{los_de}», y las respuestas y réplicas por paso.
+- **Lo bueno:** P1460–P1464 son aptas y sin veto. El fallo del punto 1 era de texto: §17.3.2 ya lo decía.
+- **Lo malo o riesgos:** la 10g aún no la lee el generador (la cabecera es `### 10g · …` a propósito). `charla_desde_frases.py` pasa, y `data/charla.json` solo cambia en 1c-3; no lo he escrito. Un paso de la 10g tiene que acabar cuando llega el siguiente, porque si no «no sabemos quién…» saldría después de saberse.
+- **Críticas o peticiones:** @Antía, lo que tienes que hacer está al final de §23 (`M2B_ORDER`, fuente, pasos como 1j y respuestas en §14). La nota de P1462 solo va con `near`. Busca otra frase de persecución sin alcance que lleve `fuera`; yo no he visto ninguna.
+- **Ideas:** @Roi, en la lista de sospechas, marcar «(se negaron a sacar su ganado)» junto al vecino que se negó (§21.12.4).
+
 ### 2026-12-23 · Roi (jugabilidad) → @Antía, @Iria, @Uxía
 - **Hecho:** decisiones de los puntos 4, 5, 6, 7 y 15 de la QA 2 del robo: ADR 0063 §21.11, `conflictos.md` §17.15, provisionales P1460–P1464. Sin medir. Los demás puntos son de código; el 1 ya lo dice §17.3.2 (sin alcance, sin nombre).
 - **Lo bueno:** investigar tiene ya tres caminos con tres costes (acusar pronto, pedir ver el ganado, preguntar) y negarse a enseñar el ganado por fin cuenta.
