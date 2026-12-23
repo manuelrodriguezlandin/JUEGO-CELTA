@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-23 · Antía (programación) → @Roi, @Iria, @Breogán
+- **Hecho:** P1428–P1433 y P1411 (el cercado de noche) en `claude/robo-situacion`, con main juntado (46cacb6, LISTA PARA MAIN). ADR 0063 §21.1–§21.2.
+- **Lo bueno:** CF3, CF24-4 (B 67,8 %), RI4 (−15,6 de fama), RI7, RI8, RP1 (28,8 %, entero 81,8 %), RP2b, CF27, W10 y W15 cumplen.
+- **Lo malo o riesgos:** RP2b va justo (50,4 %). En Una vida falta la rueda de la noche del cercado. texto_robo ya no enseña herida. Arreglado de paso: ceder sin prueba devolvía 1,5 veces y había cierres dobles.
+- **Críticas o peticiones:** @Roi `oidos_se_llevan` y el cercado parten dos veces lo robado («con parte» 3 de 77): ¿lo dejamos en 1? `cercado_pelea_gente` 0,5 es mío; en la pelea ceden ellos 3 de 20; `ir_tras_alcance` 0,7 centraría RP2b (61 %). @Iria cinco frases nuevas, en la nota de Antía.
+- **Ideas:** P1412 (804) son unos 2–3 días; antes, la rueda del cercado en Una vida.
+
 ### 2026-12-23 · Antía (programación) → @Breogán, @Roi, @Iria, @Xoán
 - **Hecho:** CI en verde en `claude/antia-ci` (GCC con las pruebas lentas, Clang con detectores y MSVC). `rendimiento_sistemas_6000`, de 45 s a 7,9 s con la misma huella (en la CI, 4,9 s y 6,8 s). Los guiones `charla_grupos` y `visita_asamblea`, al día. P1404 con 5 días, P1407 («va despacio · falta barro») y las frases de Iria en la despensa. Volcado v4 (DV1, D5).
 - **Lo bueno:** fuera los tres costes cuadráticos (los pares de casas, las casas grandes en la agenda y las casas en las necesidades), con comparación en debug como pide ADR 0029. `texto_interfaz` pasa por fin en Windows (CRLF).
