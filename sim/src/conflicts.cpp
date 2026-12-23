@@ -2826,7 +2826,8 @@ bool ConflictSystem::load(Reader& in) {
         g.from = in.i64();
         g.until = in.i64();
         g.conflict = in.u32();
-        if (!in.ok() || !code_or_none(g.a) || g.b >= neighbour_code::kCount || g.amount < 0 || g.amount > 100 ||
+        // 0085 (P1416): a part may be negative (cleared after showing the herd).
+        if (!in.ok() || !code_or_none(g.a) || g.b >= neighbour_code::kCount || g.amount < -100 || g.amount > 100 ||
             g.from < 0 || g.from > kMaxDay || g.until <= g.from || g.until > kMaxDay * 2 || g.conflict < 1 ||
             g.conflict > count) {
             return false;

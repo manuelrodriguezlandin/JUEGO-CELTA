@@ -418,7 +418,7 @@ void ConflictSystem::accuse(World& world, TheftCase& k, std::uint8_t neighbour) 
         // They deny and swear with theirs: the suspicion stays.
         world.record_event(event_kind::kAccusation, k.house, neighbour, theft_code::act_value(theft_code::kDenied, k.number));
         k.lied = true;
-        add_grudge(conflict_value::kNoNeighbour, neighbour, p.deny_distrust, today, years(), k.conflict);
+        if (k.conflict != 0) add_grudge(conflict_value::kNoNeighbour, neighbour, p.deny_distrust, today, years(), k.conflict);
         recompute_distrust(today);
         return;
     }
@@ -433,8 +433,9 @@ void ConflictSystem::accuse(World& world, TheftCase& k, std::uint8_t neighbour) 
     r.house = k.house;
     r.neighbour = neighbour;
     r.ours_complain = false;
-    open_conflict(world, std::move(r));
-    add_grudge(conflict_value::kNoNeighbour, neighbour, p.false_distrust, today, years(), k.conflict);
+    const std::uint32_t offence = open_conflict(world, std::move(r));
+    const std::uint32_t named = offence != 0 ? offence : k.conflict;  // a grudge names a conflict
+    if (named != 0) add_grudge(conflict_value::kNoNeighbour, neighbour, p.false_distrust, today, years(), named);
     fame_[neighbour] -= np.fame_down;
     recompute_distrust(today);
 }
@@ -459,7 +460,7 @@ void ConflictSystem::show_herd(World& world, TheftCase& k, std::uint8_t neighbou
     world.record_event(event_kind::kShowHerd, k.house, neighbour, theft_code::act_value(theft_code::kClean, k.number));
     k.suspects = static_cast<std::uint16_t>(k.suspects & ~bit(neighbour));
     k.weight[neighbour] = 0;
-    if (p.clean_distrust != 0) {
+    if (p.clean_distrust != 0 && k.conflict != 0) {
         add_grudge(conflict_value::kNoNeighbour, neighbour, p.clean_distrust, today,
                    static_cast<std::int32_t>(rng.uniform_int(p.forget_light_years_min, p.forget_light_years_max)), k.conflict);
         recompute_distrust(today);
@@ -473,7 +474,7 @@ void ConflictSystem::let_be(World& world, TheftCase& k) {
     Rng rng = world.stream(stream_key(kPurposeAct, k.number, static_cast<std::uint64_t>(today) * 16 + 15));
     k.phase = theft_code::kLetBe;
     for (std::uint8_t n = 0; n < neighbour_code::kCount; ++n) {
-        if ((k.suspects & bit(n)) == 0 || k.weight[n] == 0 || p.let_be_distrust == 0) continue;
+        if ((k.suspects & bit(n)) == 0 || k.weight[n] == 0 || p.let_be_distrust == 0 || k.conflict == 0) continue;
         add_grudge(conflict_value::kNoNeighbour, n, p.let_be_distrust, today,
                    static_cast<std::int32_t>(rng.uniform_int(p.forget_light_years_min, p.forget_light_years_max)), k.conflict);
     }

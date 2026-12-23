@@ -204,6 +204,9 @@ struct Count {
     std::int64_t theft_conflicts = 0;
     std::int64_t chased = 0;                  // a party went out (CF27)
     std::int64_t caught = 0;
+    std::int64_t claims_unknown = 0;          // 0085: claims never known (apart from CF3 and CF24-4)
+    std::int64_t stolen_unknown = 0;
+    std::int64_t returned_unknown = 0;
     std::int64_t ri_cases = 0;                // 0085 (§17.9): the thefts with a case
     std::int64_t ri_dawn_known = 0;           // RI1 at dawn
     std::int64_t ri_dawn_suspected = 0;
@@ -435,6 +438,12 @@ std::int64_t count_defence(const World& world, const ConflictSystem& cs, Settlem
 
 void count_conflicts(const World& world, const ConflictSystem& cs, std::int32_t cap, std::int64_t start, Count& c,
                      std::size_t houses_at_end) {
+    const auto unknown_claim = [&](std::uint32_t id) {
+        for (const TheftCase& t : cs.theft_cases()) {
+            if (t.conflict == id && t.state != theft_code::kKnown) return true;
+        }
+        return false;
+    };
     const std::span<const Event> log = world.events().events();
     const std::int64_t end = world.days_elapsed();
     std::vector<std::int64_t> open_at(static_cast<std::size_t>(end - start + 2), 0);
@@ -500,6 +509,15 @@ void count_conflicts(const World& world, const ConflictSystem& cs, std::int32_t 
         }
         // CF3 B and C of 3a: the thefts, the revenges and between neighbours.
         if (k.cause != conflict_code::kCauseTheft && k.cause != conflict_code::kCauseRevenge) continue;
+        // 0085 (P1413): a claim whose case was never known is counted apart
+        // (CF3 and CF24-4 are the claims against someone known).
+        if (k.cause == conflict_code::kCauseTheft && unknown_claim(k.id)) {
+            ++c.claims_unknown;
+            const std::array<std::int32_t, food_code::kSpecies> st = k.stolen();
+            c.stolen_unknown += 3 * st[food_code::kCattle] + st[food_code::kSheep] + st[food_code::kGoat];
+            c.returned_unknown += 3 * k.returned[food_code::kCattle] + k.returned[food_code::kSheep] + k.returned[food_code::kGoat];
+            continue;
+        }
         if (k.scale < conflict_scale::kCount) ++c.outcomes[k.scale][k.outcome];
         if (k.house == kNobody && k.outcome == conflict_code::kBreak) {
             for (const Grudge& g : cs.grudges()) {
@@ -1533,6 +1551,8 @@ int main(int argc, char** argv) {
             }
             std::printf("\n");
         }
+        std::printf("  reclamaciones sin saber quién fue (0085, aparte de CF3 y CF24-4): %lld; vuelve a su casa %.1f %%\n",
+                    static_cast<long long>(calm.claims_unknown), pct(calm.returned_unknown, calm.stolen_unknown));
         std::printf("  recuperado (aparte de CF3): B %lld, C %lld\n",
                     static_cast<long long>(calm.outcomes[conflict_scale::kB][conflict_code::kRecovered]),
                     static_cast<long long>(calm.outcomes[conflict_scale::kC][conflict_code::kRecovered]));

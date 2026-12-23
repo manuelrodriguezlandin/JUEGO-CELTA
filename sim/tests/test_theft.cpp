@@ -195,7 +195,7 @@ TEST_CASE("0085 P1410: the 803 answers when they drop the cattle; the others sti
     CHECK(applied >= 2);
 }
 
-TEST_CASE("0085 P1413: every theft against us gets a case at dawn; the truth only when known; the claim waits") {
+TEST_CASE("0085 P1413: every theft against us gets a case the night it happens; the truth only when known; the claim waits") {
     std::int64_t cases = 0;
     std::int64_t waited = 0;
     for (std::uint64_t seed = 1; seed <= 4; ++seed) {
@@ -207,7 +207,7 @@ TEST_CASE("0085 P1413: every theft against us gets a case at dawn; the truth onl
             CHECK((k.suspects & (1U << k.thief)) != 0);
             const Event* dawn = nullptr;
             std::int64_t known_day = -1;
-            for (const Event& e : s.world->events().between(k.day + 1, s.world->days_elapsed())) {
+            for (const Event& e : s.world->events().between(k.day, s.world->days_elapsed())) {
                 if (e.kind != event_kind::kTheftKnowledge || theft_code::number_of(e.value) != k.number) continue;
                 if (dawn == nullptr) dawn = &e;
                 // The truth is in the event only when it is known.
@@ -218,8 +218,9 @@ TEST_CASE("0085 P1413: every theft against us gets a case at dawn; the truth onl
                     CHECK(e.object == conflict_value::kNoNeighbour);
                 }
             }
+            // The night of the theft the castro knows what the dawn will show (the trail is read then).
             REQUIRE(dawn != nullptr);
-            CHECK(dawn->day == k.day + 1);
+            CHECK(dawn->day == k.day);
             if (k.conflict == 0) continue;
             // While not known (and open), the claim did not move a moment.
             const std::int64_t until = known_day >= 0 ? known_day : k.closed >= 0 ? k.closed : s.world->days_elapsed();
@@ -227,7 +228,7 @@ TEST_CASE("0085 P1413: every theft against us gets a case at dawn; the truth onl
             for (const Event& e : s.world->events().between(k.day + 1, until - 1)) {
                 if (e.kind == event_kind::kConflictStep && e.subject == k.conflict) stepped = true;
             }
-            if (known_day != k.day + 1) {
+            if (known_day < 0 || known_day > k.day + 1) {
                 CHECK_FALSE(stepped);
                 ++waited;
             }

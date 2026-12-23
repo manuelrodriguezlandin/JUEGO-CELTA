@@ -1608,10 +1608,10 @@
       "id": "res_vista_semana",
       "tipo": "parametro",
       "unidad": "parte",
-      "valor": 0.02,
+      "valor": 0.03,
       "certeza": "equilibrio",
       "documento": "docs/diseno/conflictos.md",
-      "nota": "Cada semana, probabilidad de que alguien de la casa robada reconozca la res en el castro que la robó (× los contactos con ese vecino, 1–contacto_max; solo castros, no los de fuera). conflictos.md §17.4 (P1413–P1414, decisión 0085 §3; [RECONSTRUCCIÓN], Iria, robo-de-ganado-pelea-investigacion-y-aportes.md §3). Sin medir."
+      "nota": "Cada semana, probabilidad de que alguien de la casa robada reconozca la res en el castro que la robó (× los contactos con ese vecino, 1–contacto_max; solo castros, no los de fuera). Roi proponía 0,02; con 0,02, RI2 daba 13,7 % (15–40), así que 0,03 (ajuste técnico de Antía, provisional). conflictos.md §17.4 (P1413–P1414, decisión 0085 §3; [RECONSTRUCCIÓN], Iria, robo-de-ganado-pelea-investigacion-y-aportes.md §3). Sin medir."
     },
     {
       "id": "contacto_max",

@@ -152,7 +152,8 @@ TEST_CASE("P1100: at dawn after a theft nobody heard, the leader decides; anyone
     CHECK(dawn.find("(Se corta el tiempo: al alba se ve que anoche se llevaron ganado, y encabezas tú.)") != std::string::npos);
     CHECK(dawn.find("— Mañana · 14 de abril de 300 a. C.") != std::string::npos);
     // E3 (Iria, 20-12): at dawn, «anoche».
-    CHECK(dawn.find("ROBO DE ANOCHE · La casa de Vecius · la vaca · se fueron hacia donde viven los del norte (nadie lo oyó: las huellas se han visto al alba) · Encabezas tú.") !=
+    // 0085 (P1413): it rained that night; nobody knows who it was.
+    CHECK(dawn.find("ROBO DE ANOCHE · La casa de Vecius · la vaca · la lluvia borra las huellas (nadie lo oyó: las huellas se han visto al alba) · Encabezas tú.") !=
           std::string::npos);
     CHECK(dawn.find("> perseguir · encuentro · seguir") != std::string::npos);  // E8
     CHECK(dawn.find("Si no dices nada: juntas gente para salir por la tarde (cinco en total): eres prudente y la casa robada no es la tuya.") !=
