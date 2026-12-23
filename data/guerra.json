@@ -968,6 +968,96 @@
       "nota": "Alcance con retraso y vecino a menos de alcance_cerca_minutos (P782)."
     },
     {
+      "id": "soltar_base",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.65,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Los ladrones alcanzados sueltan el ganado y huyen (lo normal, Iria §2.2 de robo-de-ganado-pelea-investigacion-y-aportes.md; [RECONSTRUCCIÓN]); si no, se plantan (la 803 de siempre). conflictos.md §17.3.2 (P1410). Sin medir."
+    },
+    {
+      "id": "plantarse_fuerza",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 1.3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Si su fuerza es al menos esto × la nuestra, sueltan menos (× plantarse_mult). §17.3.2 (P1410)."
+    },
+    {
+      "id": "plantarse_mult",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 0.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Lo que baja soltar_base cuando ellos son más (P1410)."
+    },
+    {
+      "id": "soltar_mucho_vacas",
+      "tipo": "parametro",
+      "unidad": "cabezas",
+      "valor": 3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Con al menos estas vacas (o su equivalente: soltar_menores_vaca cabezas menores por vaca) sueltan menos (× soltar_mucho). §17.3.2 (P1410)."
+    },
+    {
+      "id": "soltar_menores_vaca",
+      "tipo": "parametro",
+      "unidad": "cabezas",
+      "valor": 3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Cabezas menores que valen una vaca al decidir si sueltan (P1410)."
+    },
+    {
+      "id": "soltar_mucho",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 0.8,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Lo que baja soltar_base con mucho ganado en juego (P1410)."
+    },
+    {
+      "id": "soltar_fama_max",
+      "tipo": "parametro",
+      "unidad": "fama",
+      "valor": 40,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Con nuestra fama ante ese vecino por debajo de esto, sueltan menos (× soltar_fama): el atajo de «jóvenes que buscan fama» sin edad de los ladrones en el núcleo (P1410; Iria §17.12: el códice no dice que los de poca fama roban más)."
+    },
+    {
+      "id": "soltar_fama",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 0.85,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Lo que baja soltar_base con fama baja (P1410)."
+    },
+    {
+      "id": "ir_tras_animo",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 0.7,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "«Ir tras ellos» cuando sueltan: un solo asalto con ellos ya sin ganado y su ánimo de partida × esto (huyen). §17.3.2 (P1410)."
+    },
+    {
+      "id": "ir_tras_recelo",
+      "tipo": "parametro",
+      "unidad": "recelo",
+      "valor": 40,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Recelo con ese vecino si se les coge al ir tras ellos (en vez del de «recuperado»). §17.3.2 (P1410)."
+    },
+    {
       "id": "cojera",
       "tipo": "secuela",
       "codigo": 0,

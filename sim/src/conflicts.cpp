@@ -2310,6 +2310,7 @@ std::uint64_t ConflictSystem::state_hash() const noexcept {
                 h = hash_mix(h, i64(v));
             }
             for (const std::int32_t n : c.heads) h = hash_mix(h, i64(n));
+            if (c.dropped != chase_code::kUnsaid) h = hash_mix(h, 0x0085ULL + c.dropped);  // 0085: only when given
             h = hash_mix(h, c.members.size());
             for (const PersonId q : c.members) h = hash_mix(h, q);
         }
@@ -2517,7 +2518,8 @@ void ConflictSystem::save(Writer& out) const {
     }
     // The third part (stage 4a, ADR 0063 §16): only when it says something
     // (or the fourth follows it).
-    const bool planned = plan_state();  // the sixth part (4b) follows the third, the fourth and the fifth
+    const bool theft = theft_state();   // the seventh part (0085) follows all the others
+    const bool planned = plan_state() || theft;  // the sixth part (4b) follows the third, the fourth and the fifth
     const bool warned = warning_count_ > 0 || planned;  // the fifth part follows the third and the fourth
     const bool qa = qa_state() || warned;
     if (!defence_state() && !qa) return;
@@ -2629,6 +2631,20 @@ void ConflictSystem::save(Writer& out) const {
         out.i64(a.origin);
         out.u32(a.who);
     }
+    // The seventh part (0085, the theft by situation): only when there is something.
+    if (!theft) return;
+    std::uint32_t answered = 0;
+    for (const Chase& c : chases_) answered += c.dropped != chase_code::kUnsaid ? 1U : 0U;
+    out.u32(answered);
+    for (std::size_t i = 0; i < chases_.size(); ++i) {
+        if (chases_[i].dropped == chase_code::kUnsaid) continue;
+        out.u32(static_cast<std::uint32_t>(i));
+        out.u8(chases_[i].dropped);
+    }
+}
+
+bool ConflictSystem::theft_state() const noexcept {
+    return std::any_of(chases_.begin(), chases_.end(), [](const Chase& c) { return c.dropped != chase_code::kUnsaid; });
 }
 
 bool ConflictSystem::defence_state() const noexcept {
@@ -3113,7 +3129,25 @@ bool ConflictSystem::load(Reader& in) {
                 return false;
             }
         }
-        if (roles.empty() && asks.empty()) return false;  // written only when there is something
+        // Written only when there is something, or the seventh part follows.
+        if (roles.empty() && asks.empty() && in.at_end()) return false;
+    }
+    // The seventh part (0085); a block of before ends before it.
+    if (!in.at_end()) {
+        const std::uint32_t answered = in.u32();
+        if (!in.ok() || answered > chases.size() || answered > in.remaining() / 5) return false;
+        std::int64_t last = -1;
+        for (std::uint32_t i = 0; i < answered; ++i) {
+            const std::uint32_t index = in.u32();
+            const std::uint8_t dropped = in.u8();
+            if (!in.ok() || static_cast<std::int64_t>(index) <= last || index >= chases.size() ||
+                (dropped != chase_code::kLetRun && dropped != chase_code::kGoAfter)) {
+                return false;
+            }
+            last = index;
+            chases[index].dropped = dropped;
+        }
+        if (answered == 0) return false;  // written only when there is something
     }
     if (!in.ok() || !in.at_end()) return false;
     roles_ = std::move(roles);

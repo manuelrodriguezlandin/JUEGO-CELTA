@@ -390,8 +390,13 @@ OrderResult ConflictSystem::on_order(World& world, const Order& order) {
         *chase = std::move(next);
         return OrderResult::applied();
     }
-    if (q[0] < chase_code::kFight || q[0] > chase_code::kLetGo || q[1] != 0 || q[2] != 0 || q[3] != 0) {
+    const bool drop_answer = q[0] == chase_code::kLetRun || q[0] == chase_code::kGoAfter;  // 0085 (P1410)
+    if (((q[0] < chase_code::kFight || q[0] > chase_code::kLetGo) && !drop_answer) || q[1] != 0 || q[2] != 0 || q[3] != 0) {
         return OrderResult::rejected(order_reason::kInvalidParams);
+    }
+    if (drop_answer) {
+        chase->dropped = static_cast<std::uint8_t>(q[0]);
+        return OrderResult::applied();
     }
     if (q[0] == chase_code::kTalk && neighbours_->neighbours().neighbours[chase->neighbour].scale != conflict_scale::kB) {
         return OrderResult::rejected(order_reason::kNotPossible);  // talking only with the near ones
@@ -505,17 +510,56 @@ void ConflictSystem::resolve(World& world, Chase& chase) {
         const std::int64_t level = rng.uniform_int(w.neighbour_hunting_min, w.neighbour_hunting_max);
         theirs += Fixed::one() + Fixed::from_raw(Fixed::from_int(static_cast<std::int32_t>(level)).raw() / divisor);
     }
-    // P765: what to do, as ordered (if it can be) or as the leader decides.
-    const std::uint8_t character = character_of(assembly_, world, chase.leader);
+    // 0085 (P1410): the thieves choose first. They know each other: they
+    // talk; else they drop the cattle and run, or they stand.
+    const NeighbourParams& np = neighbours_->neighbours().params;
     const bool near = n.scale == conflict_scale::kB;
-    encounter = chase.encounter;
+    std::uint8_t choice = kTheyStand;
+    const Fixed drop = drop_chance(chase, ours, theirs);
+    if (near && neighbours_->state(chase.neighbour).kinship >= np.kinship_high) {
+        choice = kTheyRecognise;
+    } else if (rng.chance(drop)) {
+        choice = kTheyDrop;
+    }
+    const std::int32_t permille = static_cast<std::int32_t>((drop * Fixed::from_int(1000)).round_int());
+    const std::array<std::int32_t, food_code::kSpecies> heads = chase.heads;
+    if (choice == kTheyDrop) {
+        // «Dejarlos ir» (by default) or «ir tras ellos»: the cattle come back either way.
+        const std::uint8_t answer = chase.dropped == kGoAfter ? kGoAfter : kLetRun;
+        world.record_event(event_kind::kChase, chase.leader, chase.neighbour,
+                           chase_value(chase.mode, chase.delay, static_cast<std::uint8_t>(party.size()), true, chase.heard,
+                                       chase.ordered, answer, cid));
+        return_heads(world, c, chase.house, chase.neighbour, heads);
+        std::uint8_t after = kAfterNone;
+        if (answer == kGoAfter) {
+            std::int32_t back = 0;
+            after = clash(world, chase, c, ours, theirs, party, rng, back, true) == kTheirsYield ? kAfterCaught : kAfterAway;
+        }
+        world.record_event(event_kind::kThievesChoice, chase.leader, chase.neighbour,
+                           choice_value(choice, answer, after, permille, cid));
+        if (cid != 0) {
+            Conflict& k = conflicts_[cid - 1];
+            if (k.open() && total(k.stolen()) == total(k.chased)) close(world, k, conflict_code::kRecovered);
+            const std::int32_t extra = w.after_distrust - data_.outcomes[conflict_code::kRecovered].distrust;
+            if (after == kAfterCaught && extra > 0) {
+                const ConflictParams& p = data_.params;
+                add_grudge(conflict_value::kNoNeighbour, chase.neighbour, extra, today,
+                           static_cast<std::int32_t>(rng.uniform_int(p.forget_light_years_min, p.forget_light_years_max)), cid);
+                recompute_distrust(today);
+            }
+        }
+        return;
+    }
+    // They stand (or know each other): what to do, as ordered (if it can be)
+    // or as the leader decides (P765).
+    const std::uint8_t character = character_of(assembly_, world, chase.leader);
+    encounter = choice == kTheyRecognise ? kTalk : chase.encounter;
     if (encounter == kTalk && !near) encounter = kUnsaid;
     if (encounter == kScare && ours < theirs * w.scare_ratio) encounter = kUnsaid;
     if (encounter == kUnsaid) {
-        const NeighbourParams& np = neighbours_->neighbours().params;
         if (ours >= theirs * w.scare_ratio) {
             encounter = kScare;
-        } else if (near && (neighbours_->state(chase.neighbour).kinship >= np.kinship_high || character == 2)) {
+        } else if (near && character == 2) {
             encounter = kTalk;
         } else if (character == 1) {
             encounter = kFight;
@@ -528,7 +572,8 @@ void ConflictSystem::resolve(World& world, Chase& chase) {
     world.record_event(event_kind::kChase, chase.leader, chase.neighbour,
                        chase_value(chase.mode, chase.delay, static_cast<std::uint8_t>(party.size()), true, chase.heard,
                                    chase.ordered, encounter, cid));
-    const std::array<std::int32_t, food_code::kSpecies> heads = chase.heads;
+    world.record_event(event_kind::kThievesChoice, chase.leader, chase.neighbour,
+                       choice_value(choice, encounter, kAfterNone, permille, cid));
     if (encounter == kScare && rng.chance(w.scare_flee)) {
         return_heads(world, c, chase.house, chase.neighbour, heads);
         if (c != nullptr && total(c->stolen()) == total(c->chased)) close(world, *c, conflict_code::kRecovered);
@@ -554,18 +599,32 @@ void ConflictSystem::resolve(World& world, Chase& chase) {
     }
     if (encounter == kLetGo) return;
     std::int32_t back = 0;
-    (void)clash(world, chase, c, ours, theirs, party, rng, back);
+    (void)clash(world, chase, c, ours, theirs, party, rng, back, false);
+}
+
+// P1410: the chance the thieves caught drop the cattle and run (one
+// definition for the chase and the stop's words).
+Fixed ConflictSystem::drop_chance(const Chase& chase, Fixed ours, Fixed theirs) const {
+    const WarParams& w = neighbours_->war().params;
+    Fixed p = w.drop_base;
+    if (theirs > Fixed::zero() && theirs >= ours * w.stand_strength) p = p * w.stand_mult;
+    const std::int32_t small = chase.heads[food_code::kSheep] + chase.heads[food_code::kGoat] + chase.heads[food_code::kPig];
+    const std::int64_t value = std::int64_t{chase.heads[food_code::kCattle]} * w.drop_small_per_cow + small;
+    if (value >= std::int64_t{w.drop_many_cattle} * w.drop_small_per_cow) p = p * w.drop_many;
+    if (neighbours_->state(chase.neighbour).fame < w.drop_fame_max) p = p * w.drop_fame;
+    return std::clamp(p, Fixed::zero(), Fixed::one());
 }
 
 // P766: the clash in rounds; returns who gave way.
 std::uint8_t ConflictSystem::clash(World& world, Chase& chase, Conflict* c, Fixed ours, Fixed theirs,
-                                   const std::vector<PersonId>& fighters, Rng& rng, std::int32_t& back) {
+                                   const std::vector<PersonId>& fighters, Rng& rng, std::int32_t& back, bool after) {
     using namespace chase_code;
     const WarParams& w = neighbours_->war().params;
     const std::int32_t n_ours = static_cast<std::int32_t>(fighters.size());
     const std::int32_t n_theirs = chase.thieves;
     Fixed morale_ours = Fixed::one();
-    Fixed morale_theirs = Fixed::one();
+    // 0085 (P1410): going after them, one round with them running, the cattle left.
+    Fixed morale_theirs = after ? w.after_morale : Fixed::one();
     std::vector<bool> hit(fighters.size(), false);
     std::int32_t hit_ours = 0;
     std::int32_t hit_theirs = 0;
@@ -581,7 +640,8 @@ std::uint8_t ConflictSystem::clash(World& world, Chase& chase, Conflict* c, Fixe
     const auto gives_way = [&](Fixed morale, std::int32_t hurt, std::int32_t people) {
         return morale <= w.flee_morale || Fixed::from_int(hurt) >= w.flee_wounded * Fixed::from_int(people);
     };
-    for (std::int32_t r = 1; r <= std::max(1, w.rounds_max); ++r) {
+    const std::int32_t rounds_max = after ? 1 : std::max(1, w.rounds_max);
+    for (std::int32_t r = 1; r <= rounds_max; ++r) {
         rounds = r;
         morale_ours -= w.morale_round * ratio_theirs * noise();
         morale_theirs -= w.morale_round * ratio_ours * noise();
@@ -602,7 +662,7 @@ std::uint8_t ConflictSystem::clash(World& world, Chase& chase, Conflict* c, Fixe
         }
     }
     if (yielded == 0) yielded = morale_ours < morale_theirs ? kOursYield : kTheirsYield;
-    back = yielded == kTheirsYield ? total(chase.heads) : 0;
+    back = yielded == kTheirsYield && !after ? total(chase.heads) : 0;
     const std::size_t clash_event = world.events().size();
     const auto tenths = [](Fixed f) { return static_cast<std::int32_t>((f * Fixed::from_int(10)).round_int()); };
     world.record_event(event_kind::kClash, chase.leader, chase.neighbour,
@@ -617,7 +677,7 @@ std::uint8_t ConflictSystem::clash(World& world, Chase& chase, Conflict* c, Fixe
         wound_theirs(world, scale, chase.neighbour, chase.house, cid, thieves_flag, static_cast<std::int64_t>(clash_event), rng);
     }
     if (c == nullptr) {
-        if (yielded == kTheirsYield) return_heads(world, nullptr, chase.house, chase.neighbour, chase.heads);
+        if (yielded == kTheirsYield && !after) return_heads(world, nullptr, chase.house, chase.neighbour, chase.heads);
         return yielded;
     }
     const std::uint32_t id = c->id;
@@ -637,6 +697,7 @@ std::uint8_t ConflictSystem::clash(World& world, Chase& chase, Conflict* c, Fixe
         r.ours_complain = false;
         spawn_.push_back(std::move(r));
     }
+    if (after) return yielded;  // the cattle are back already; losing it is nothing more
     if (yielded == kTheirsYield) {
         return_heads(world, &conflicts_[id - 1], chase.house, chase.neighbour, chase.heads);
         Conflict& k = conflicts_[id - 1];

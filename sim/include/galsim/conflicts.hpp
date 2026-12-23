@@ -119,6 +119,36 @@ inline constexpr std::uint8_t kTalk = 1;
 inline constexpr std::uint8_t kScare = 2;
 inline constexpr std::uint8_t kLetGo = 3;
 inline constexpr std::uint8_t kUnsaid = 4;  // what the leader decides (§16.1.6)
+// 0085 §3 (conflictos.md §17.3.2, P1410): when the thieves drop the cattle
+// and run, what the party does (order 803 p0 too; a second 803 of the same
+// day sets the other answer).
+inline constexpr std::uint8_t kLetRun = 5;   // «Dejarlos ir» (by default)
+inline constexpr std::uint8_t kGoAfter = 6;  // «Ir tras ellos»
+// What the thieves caught choose (event 120).
+inline constexpr std::uint8_t kTheyDrop = 0;        // drop the cattle and run
+inline constexpr std::uint8_t kTheyStand = 1;       // stand: the 803 of always
+inline constexpr std::uint8_t kTheyRecognise = 2;   // they know each other: they talk
+// What came of going after them (event 120).
+inline constexpr std::uint8_t kAfterNone = 0;       // nobody went after them
+inline constexpr std::uint8_t kAfterCaught = 1;     // caught: known who it was
+inline constexpr std::uint8_t kAfterAway = 2;       // they got away
+// Event 120 value: their choice (bits 0-3), our answer (4-7: kLetRun or
+// kGoAfter when they drop, else the encounter of the 803), the going after
+// (8-11), the chance to drop in thousandths (16-31), the conflict id (32-63).
+// Subject the leader, object the neighbour.
+constexpr std::int64_t choice_value(std::uint8_t choice, std::uint8_t answer, std::uint8_t after, std::int32_t permille,
+                                    std::uint32_t conflict) noexcept {
+    const std::uint64_t p = permille < 0 ? 0 : permille > 1000 ? 1000 : static_cast<std::uint64_t>(permille);
+    return static_cast<std::int64_t>(std::uint64_t{choice & 0xFU} | std::uint64_t{answer & 0xFU} << 4 |
+                                     std::uint64_t{after & 0xFU} << 8 | p << 16 | std::uint64_t{conflict} << 32);
+}
+constexpr std::uint8_t choice_of(std::int64_t v) noexcept { return static_cast<std::uint8_t>(v & 0xF); }
+constexpr std::uint8_t choice_answer_of(std::int64_t v) noexcept { return static_cast<std::uint8_t>((v >> 4) & 0xF); }
+constexpr std::uint8_t choice_after_of(std::int64_t v) noexcept { return static_cast<std::uint8_t>((v >> 8) & 0xF); }
+constexpr std::int32_t choice_permille_of(std::int64_t v) noexcept { return static_cast<std::int32_t>((v >> 16) & 0xFFFF); }
+constexpr std::uint32_t choice_conflict_of(std::int64_t v) noexcept {
+    return static_cast<std::uint32_t>(static_cast<std::uint64_t>(v) >> 32);
+}
 // Who gave way in a clash.
 inline constexpr std::uint8_t kOursYield = 1;
 inline constexpr std::uint8_t kTheirsYield = 2;
@@ -328,6 +358,116 @@ constexpr std::uint32_t warning_number(std::int64_t v) noexcept {
 constexpr std::int64_t warning_days(std::int64_t v) noexcept { return static_cast<std::int64_t>(static_cast<std::uint64_t>(v) >> 32); }
 }  // namespace conflict_value
 
+// 0085 §3 (conflictos.md §17.4-§17.5, P1413-P1417): what the castro knows
+// of a theft against us, apart from the truth the core keeps.
+namespace theft_code {
+// What the castro knows (event 121).
+inline constexpr std::uint8_t kKnown = 0;      // «sabido»
+inline constexpr std::uint8_t kSuspected = 1;  // «sospecha»
+inline constexpr std::uint8_t kUnknown = 2;    // «no se sabe»
+// How it got there (event 121).
+inline constexpr std::uint8_t kHowTrail = 0;     // the trail goes to one neighbour only
+inline constexpr std::uint8_t kHowCaught = 1;    // the party faced them
+inline constexpr std::uint8_t kHowProof = 2;     // the beast seen in their castro, or their herd shown with it
+inline constexpr std::uint8_t kHowNarrowed = 3;  // the clues leave one neighbour
+inline constexpr std::uint8_t kHowRain = 4;      // the rain wiped the trail
+inline constexpr std::uint8_t kHowRiver = 5;     // the trail is lost in the river
+inline constexpr std::uint8_t kHowNoTrail = 6;   // nobody followed it
+inline constexpr std::uint8_t kHowSeveral = 7;   // the trail goes towards several
+inline constexpr std::uint8_t kHowClue = 8;      // a clue
+inline constexpr std::uint8_t kHowCleared = 9;   // a neighbour cleared
+// The clues (event 122).
+inline constexpr std::uint8_t kClueTrail = 0;   // a direction
+inline constexpr std::uint8_t kClueNight = 1;   // «no hablaban como los de aquí»
+inline constexpr std::uint8_t kClueDay = 2;     // someone saw the cattle pass (a direction, or a name)
+inline constexpr std::uint8_t kClueHerd = 3;    // the beast seen: the proof
+inline constexpr std::uint8_t kClueRumour = 4;  // what is said
+// The phase of a case.
+inline constexpr std::uint8_t kOpen = 0;
+inline constexpr std::uint8_t kLetBe = 1;   // «lo damos por perdido»: only the beast seen can still come
+inline constexpr std::uint8_t kClosed = 2;
+// Why a case closed (event 125).
+inline constexpr std::uint8_t kEndKnown = 0;      // known: the claim goes on
+inline constexpr std::uint8_t kEndBack = 1;       // nothing more to claim (all back, or the claim closed)
+inline constexpr std::uint8_t kEndCeded = 2;      // accused without proof, they gave something back
+inline constexpr std::uint8_t kEndExpired = 3;    // investigacion_dias: the beast is no longer known
+inline constexpr std::uint8_t kEndLetBe = 4;      // dropped (the case stays as kLetBe until it expires)
+// An accusation (event 123).
+inline constexpr std::uint8_t kDenied = 0;   // they deny and swear (it was them, or not)
+inline constexpr std::uint8_t kCeded = 1;    // it was them: «tomad esto, y que no se hable más»
+inline constexpr std::uint8_t kFalse = 2;    // it was not them: an offence of ours (only the core knows)
+// Asking to see their herd (event 124).
+inline constexpr std::uint8_t kRefused = 0;  // «nadie viene a mirar lo nuestro»
+inline constexpr std::uint8_t kFound = 1;    // the beast is there: proof
+inline constexpr std::uint8_t kClean = 2;    // not there: cleared
+// Order 826 p0 and 827 p0 for a theft (0 is the El común stage 5, not yet).
+inline constexpr std::int64_t kAskShowHerd = 1;
+inline constexpr std::int64_t kLetBeCase = 1;
+// Event 121 value: state (bits 0-3), how (4-11), suspects mask (16-31), the
+// case number (32-63). Subject the house robbed, object the neighbour known
+// (kNoNeighbour if not known: the truth is never in it otherwise).
+constexpr std::int64_t knowledge_value(std::uint8_t state, std::uint8_t how, std::uint16_t suspects,
+                                       std::uint32_t number) noexcept {
+    return static_cast<std::int64_t>(std::uint64_t{state & 0xFU} | std::uint64_t{how} << 4 |
+                                     std::uint64_t{suspects} << 16 | std::uint64_t{number} << 32);
+}
+constexpr std::uint8_t state_of(std::int64_t v) noexcept { return static_cast<std::uint8_t>(v & 0xF); }
+constexpr std::uint8_t how_of(std::int64_t v) noexcept { return static_cast<std::uint8_t>((v >> 4) & 0xFF); }
+constexpr std::uint16_t suspects_of(std::int64_t v) noexcept { return static_cast<std::uint16_t>((v >> 16) & 0xFFFF); }
+constexpr std::uint32_t number_of(std::int64_t v) noexcept {
+    return static_cast<std::uint32_t>(static_cast<std::uint64_t>(v) >> 32);
+}
+// Event 122 value: the clue (0-3), its weight (4-7), it cuts the time (8),
+// the suspects mask after it (16-31), the case number (32-63). Subject the
+// house robbed, object the neighbour it names (kNoNeighbour: a direction).
+// Events 123-125 value: what (0-7), before a mediator (8), the case (32-63).
+constexpr std::int64_t clue_value(std::uint8_t clue, std::uint8_t weight, bool cuts, std::uint16_t suspects,
+                                  std::uint32_t number) noexcept {
+    return static_cast<std::int64_t>(std::uint64_t{clue & 0xFU} | std::uint64_t{weight & 0xFU} << 4 |
+                                     std::uint64_t{cuts ? 1U : 0U} << 8 | std::uint64_t{suspects} << 16 |
+                                     std::uint64_t{number} << 32);
+}
+constexpr std::uint8_t clue_of(std::int64_t v) noexcept { return static_cast<std::uint8_t>(v & 0xF); }
+constexpr std::uint8_t clue_weight_of(std::int64_t v) noexcept { return static_cast<std::uint8_t>((v >> 4) & 0xF); }
+constexpr bool clue_cuts_of(std::int64_t v) noexcept { return ((v >> 8) & 1) != 0; }
+constexpr std::int64_t act_value(std::uint8_t what, std::uint32_t number) noexcept {
+    return static_cast<std::int64_t>(std::uint64_t{what} | std::uint64_t{number} << 32);
+}
+constexpr std::uint8_t act_of(std::int64_t v) noexcept { return static_cast<std::uint8_t>(v & 0xFF); }
+}  // namespace theft_code
+
+// A theft against us as the castro knows it (0085; the block's seventh part).
+struct TheftCase {
+    std::uint32_t number = 0;           // 1, 2, ... in the game (never reused)
+    std::int64_t origin = -1;           // index of the event 62
+    std::int64_t day = 0;               // the night of the theft
+    PersonId house = kNobody;           // the house robbed (as the conflicts name it)
+    std::uint8_t thief = 0;             // the truth (never shown unless known)
+    std::uint32_t conflict = 0;         // the claim (0: none, or it joined another)
+    std::uint8_t state = theft_code::kUnknown;
+    std::uint8_t phase = theft_code::kOpen;
+    bool night_rain = false;            // it rained the night of the theft
+    bool proof = false;                 // known with proof (P1415: «prueba»)
+    bool lied = false;                  // accused, denied and then proof («mintieron»)
+    bool ordered = false;               // the player gave an order on it (no P1417 then)
+    std::uint16_t suspects = 0;         // neighbours still suspected (bit = code)
+    std::uint16_t accused = 0;          // neighbours accused (828)
+    std::uint16_t shown = 0;            // neighbours asked to show their herd (826)
+    std::array<std::uint8_t, neighbour_code::kCount> weight{};  // the suspicion of each
+    std::uint8_t asked = conflict_value::kNoNeighbour;  // 829: where it was asked
+    std::int64_t asked_until = -1;
+    std::int64_t closed = -1;
+    friend bool operator==(const TheftCase&, const TheftCase&) = default;
+};
+
+// An order 829 (0085, P1414): who goes to ask, and on what day (the agenda
+// sends them out that day).
+struct AskAround {
+    PersonId person = kNobody;
+    std::int64_t day = 0;
+    friend bool operator==(const AskAround&, const AskAround&) = default;
+};
+
 // A house of ours and the heads at stake that belong to it (P467).
 struct ConflictClaim {
     PersonId house = kNobody;
@@ -502,6 +642,7 @@ struct Chase {
     bool heard = false;
     std::uint8_t mode = chase_code::kLeave;
     std::uint8_t encounter = chase_code::kUnsaid;  // the order 803, or kUnsaid
+    std::uint8_t dropped = chase_code::kUnsaid;    // 0085: the 803 kLetRun / kGoAfter, or kUnsaid (the seventh part)
     std::uint8_t gather = 0;          // the N of an order 802 (0: juntar_defecto)
     bool ordered = false;             // the mode came from an order 802
     bool can = false;                 // at least two could go
@@ -568,7 +709,8 @@ public:
     const WarData* war() const noexcept;
     // Orders 802 (target the house robbed or 0; p0 chase_code::kNow, kGather or
     // kLeave, p1 how many for kGather) and 803 (target the house or 0; p0
-    // kFight, kTalk, kScare or kLetGo), of the day after the theft.
+    // kFight, kTalk, kScare or kLetGo if they stand; kLetRun or kGoAfter if
+    // they drop the cattle and run, 0085), of the day after the theft.
     OrderResult on_order(World& world, const Order& order) override;
     // The parties prepared: those with theft_day == today - 1 are out today.
     std::span<const Chase> chases() const noexcept { return chases_; }
@@ -650,6 +792,9 @@ public:
     Chase preview(const World& world, const Chase& base, std::uint8_t mode, std::uint8_t gather) const;
     Fixed reach_of(const Chase& chase) const;
     Fixed strength_of(const Chase& chase) const;
+    // 0085 (P1410): the chance the thieves caught drop the cattle and run,
+    // with the strengths of each side.
+    Fixed drop_chance(const Chase& chase, Fixed ours, Fixed theirs) const;
     std::uint8_t character(const World& world, PersonId id) const;
     PersonId given_leader(const World& world) const;
     PersonId default_leader(const World& world, PersonId robbed, PersonId exclude) const;
@@ -662,6 +807,29 @@ public:
         friend bool operator==(const PartyAsk&, const PartyAsk&) = default;
     };
     std::span<const PartyAsk> party_asks() const noexcept { return asks_; }
+
+    // ---- 0085 §3, the theft by situation (conflictos.md §17.4-§17.5), only
+    // with the neighbours on. The cases of the thefts against us, by number.
+    std::span<const TheftCase> theft_cases() const noexcept { return cases_; }
+    const TheftCase* theft_case(std::uint32_t number) const noexcept {
+        return number >= 1 && number <= cases_.size() ? &cases_[number - 1] : nullptr;
+    }
+    // The open case of a house (the newest; nullptr if none). One definition
+    // for the orders 826-829 with case 0 and the text.
+    const TheftCase* open_case_of(PersonId house) const noexcept;
+    // Whether the claim `conflict` waits for its case (not known yet).
+    bool claim_waits(std::uint32_t conflict) const noexcept;
+    // The neighbours that could have robbed us this year (bit = code).
+    std::uint16_t could_rob(const World& world) const;
+    // The sector of 45 degrees of a neighbour's bearing (0 north ... 7
+    // north-west), or 8 without a bearing.
+    std::uint8_t sector_of(std::uint8_t neighbour) const noexcept;
+    // Who goes to ask in another castro today (order 829; the agenda sends them out).
+    std::span<const AskAround> asking() const noexcept { return asking_; }
+    bool asking_today(PersonId id, std::int64_t day) const noexcept;
+    // Test hook: a clue of `clue` for case `number` today (as if drawn):
+    // kClueHerd is the proof, kClueRumour points at `neighbour`.
+    bool clue_for_test(World& world, std::uint32_t number, std::uint8_t clue, std::uint8_t neighbour);
 
     // Test hook (ADR 0063 §11.3), like set_test_stance until the orders of
     // stage 5: opens a conflict today without an origin event. `house` of
@@ -794,8 +962,10 @@ private:
     void pick_party(const World& world, Chase& chase) const;
     void resolve_chases(World& world);
     void resolve(World& world, Chase& chase);
+    // `after`: going after the thieves who dropped the cattle (0085, P1410):
+    // one round, their morale ir_tras_animo, no heads at stake.
     std::uint8_t clash(World& world, Chase& chase, Conflict* c, Fixed ours, Fixed theirs,
-                       const std::vector<PersonId>& fighters, Rng& rng, std::int32_t& back);
+                       const std::vector<PersonId>& fighters, Rng& rng, std::int32_t& back, bool after);
     void wound_person(World& world, PersonId id, std::uint8_t scale, std::uint8_t neighbour, PersonId other,
                       std::uint32_t conflict, Rng& rng);
     void wound_theirs(World& world, std::uint8_t scale, std::uint8_t neighbour, PersonId house, std::uint32_t conflict,
@@ -817,6 +987,24 @@ private:
     void ask_to_go(World& world, Chase& chase);
     void prune_plan(const World& world);
     bool plan_state() const noexcept { return !roles_.empty() || !asks_.empty(); }
+    // 0085: whether the block's seventh part says something.
+    bool theft_state() const noexcept;
+    // 0085 (conflicts_theft.cpp).
+    void open_case(World& world, const Chase& chase);
+    void dawn_cases(World& world);
+    void chase_knows(World& world, const Chase& chase, bool faced);
+    void daily_cases(World& world);
+    void set_state(World& world, TheftCase& k, std::uint8_t how);
+    void known(World& world, TheftCase& k, std::uint8_t how, bool proof);
+    void close_case(World& world, TheftCase& k, std::uint8_t why);
+    void add_clue(World& world, TheftCase& k, std::uint8_t clue, std::uint8_t neighbour, std::uint8_t weight,
+                  std::uint16_t keep);
+    void accuse(World& world, TheftCase& k, std::uint8_t neighbour);
+    void show_herd(World& world, TheftCase& k, std::uint8_t neighbour);
+    void let_be(World& world, TheftCase& k);
+    OrderResult on_theft_order(World& world, const Order& order);
+    TheftCase* case_for(PersonId house, std::int64_t number);
+    std::int32_t contacts(std::uint8_t neighbour) const;
 
     struct Link {  // a forced theft that, if it happens, continues a chain
         std::uint8_t thief = 0;
@@ -891,6 +1079,9 @@ private:
     // Stage 4b (the block's sixth part, only when there is something).
     std::vector<RoleSet> roles_;   // ascending persons
     std::vector<PartyAsk> asks_;   // of the parties in chases_
+    // 0085 (the block's seventh part, only when there is something).
+    std::vector<TheftCase> cases_;   // by number
+    std::vector<AskAround> asking_;  // orders 829 of today and later
     // Stage 4a (the block's third part).
     std::vector<Chase> chases_;          // prepared for tomorrow, and those out today until resolved
     std::vector<WoundOut> wounds_;       // of outputs_day_

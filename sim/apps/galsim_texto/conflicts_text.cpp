@@ -964,7 +964,8 @@ void TextGame::show_theft_stop(std::ostream& out) const {
         const bool near = neighbours_->neighbours().neighbours[c.neighbour].scale == conflict_scale::kB;
         out << "  perseguir ya | perseguir juntar <n> " << gather_hint(ya_count(world_, *conflicts_, c), false) << " | perseguir dejar\n"
             << "  encuentro pelear | " << (near ? "hablar | " : "") << "asustar | dejar   (qué hacer si los alcanzáis; si no dices nada, "
-            << (c.leader != kNobody ? "decide " + unique_name(c.leader) : std::string("decide quien encabece")) << ")\n";
+            << (c.leader != kNobody ? "decide " + unique_name(c.leader) : std::string("decide quien encabece")) << ")\n"
+            << "  encuentro dejarlos-ir | ir-tras-ellos   (si al veros sueltan el ganado y echan a correr; si no dices nada, los dejan ir)\n";
         if (!near) out << "  Con " << fuera << " no se habla: son de lejos.\n";
     }
 }
@@ -1244,6 +1245,22 @@ std::string TextGame::chase_line(const Event& e, const ConflictSystem& source, c
                 back[k] += static_cast<std::int32_t>((static_cast<std::uint64_t>(f.value) >> (8 * k)) & 0xFF);
             }
         }
+    }
+    // 0085 (P1410): they dropped the cattle and ran (Iria, conflictos.md §17.12).
+    const std::uint8_t met = chase_code::chase_encounter_of(e.value);
+    if (met == chase_code::kLetRun || met == chase_code::kGoAfter) {
+        const std::string dropped = line + they + ": al ver" + (you ? "os" : "los") + ", soltaron " + lo +
+                                    " y echaron a correr monte arriba.";
+        if (met == chase_code::kLetRun) {
+            return dropped + (you ? " Los dejasteis ir: " : " Los dejaron ir: ") + lo + (count(stolen) == 1 ? " volvió" : " volvieron") +
+                   " a casa." + danger;
+        }
+        if (clash != nullptr && chase_code::clash_yielded_of(clash->value) == chase_code::kTheirsYield) {
+            return dropped + (you ? " Fuisteis tras ellos y hubo golpes; los cogisteis: eran " : " Fueron tras ellos y hubo golpes; los cogieron: eran ") +
+                   fuera + "." + danger;
+        }
+        return dropped + (you ? " Fuisteis tras ellos y hubo golpes, pero se os escaparon." : " Fueron tras ellos y hubo golpes, pero se les escaparon.") +
+               danger;
     }
     if (clash != nullptr) {
         if (chase_code::clash_yielded_of(clash->value) == chase_code::kTheirsYield) {
@@ -1527,10 +1544,12 @@ std::string TextGame::war_order_words(const Order& o) const {
                    : o.params[1] > 0           ? "perseguir: juntar " + number_word(static_cast<std::int32_t>(o.params[1]), false)
                                                : std::string("perseguir: juntar");
         case order_kind::kEncounter:
-            return p0 == chase_code::kFight   ? "encuentro: pelear"
-                   : p0 == chase_code::kTalk  ? "encuentro: hablar"
-                   : p0 == chase_code::kScare ? "encuentro: asustar"
-                                              : "encuentro: dejarlo";
+            return p0 == chase_code::kFight      ? "encuentro: pelear"
+                   : p0 == chase_code::kTalk     ? "encuentro: hablar"
+                   : p0 == chase_code::kScare    ? "encuentro: asustar"
+                   : p0 == chase_code::kLetRun   ? "encuentro: dejarlos ir"
+                   : p0 == chase_code::kGoAfter  ? "encuentro: ir tras ellos"
+                                                 : "encuentro: dejarlo";
         default: return order_kind_name(o.kind);
     }
 }
@@ -1705,11 +1724,21 @@ void TextGame::war_command(const std::string& command, std::span<const std::stri
             request.params[0] = chase_code::kScare;
         } else if (word == "dejar") {
             request.params[0] = chase_code::kLetGo;
+        } else if (word == "dejarlos_ir") {  // 0085 (P1410): if they drop the cattle and run
+            request.params[0] = chase_code::kLetRun;
+        } else if (word == "ir_tras_ellos") {
+            request.params[0] = chase_code::kGoAfter;
         } else {
-            out << "encuentro pelear | hablar | asustar | dejar\n";
+            out << "encuentro pelear | hablar | asustar | dejar   (si se plantan)\n"
+                << "encuentro dejarlos-ir | ir-tras-ellos   (si sueltan el ganado y echan a correr)\n";
             return;
         }
         if (!send(request)) return;
+        if (word == "dejarlos_ir" || word == "ir_tras_ellos") {
+            out << (word == "dejarlos_ir" ? "Si los alcanzan y sueltan el ganado, los dejarán ir: el ganado vuelve a casa.\n"
+                                          : "Si los alcanzan y sueltan el ganado, irán tras ellos para ver quiénes son (puede haber golpes).\n");
+            return;
+        }
         out << (word == "pelear"    ? "Si los alcanzan, van a por el ganado aunque haya golpes.\n"
                 : word == "hablar"  ? "Si los alcanzan, se habla con ellos: devolverán al menos la mitad, y lo demás se reclamará.\n"
                 : word == "asustar" ? "Si los alcanzan y son bastantes más, intentarán asustarlos para que suelten el ganado (pueden plantarse, y entonces habrá golpes); si no son bastantes más, decide quien encabeza.\n"
@@ -2181,7 +2210,8 @@ void TextGame::show_lead_stop(std::ostream& out) {
     const bool near = neighbours_->neighbours().neighbours[c.neighbour].scale == conflict_scale::kB;
     out << "  perseguir ya | perseguir juntar <n> " << gather_hint(ya_count(*s.world, *s.conflicts, c), true) << " | perseguir dejar\n"
         << "  encuentro pelear | " << (near ? "hablar | " : "") << "asustar | dejar   (qué harás si los alcanzáis; si no dices nada, "
-        << "lo decide tu carácter)\n";
+        << "lo decide tu carácter)\n"
+        << "  encuentro dejarlos-ir | ir-tras-ellos   (si al veros sueltan el ganado y echan a correr; si no dices nada, los dejáis ir)\n";
     if (!near) out << "  Con " << fuera << " no se habla: son de lejos.\n";
 }
 
@@ -2281,14 +2311,27 @@ void TextGame::lead_command(const std::string& command, std::span<const std::str
         } else if (word == "dejar") {
             request.params[0] = chase_code::kLetGo;
             said = "Si los alcanzáis, os volveréis sin pelear.";
+        } else if (word == "dejarlos_ir") {  // 0085 (P1410)
+            request.params[0] = chase_code::kLetRun;
+            said = "Si los alcanzáis y sueltan el ganado, los dejaréis ir: el ganado vuelve a casa.";
+        } else if (word == "ir_tras_ellos") {
+            request.params[0] = chase_code::kGoAfter;
+            said = "Si los alcanzáis y sueltan el ganado, iréis tras ellos para ver quiénes son (puede haber golpes).";
         } else {
-            out << "encuentro pelear | " << (near ? "hablar | " : "") << "asustar | dejar\n";
+            out << "encuentro pelear | " << (near ? "hablar | " : "") << "asustar | dejar   (si se plantan)\n"
+                << "encuentro dejarlos-ir | ir-tras-ellos   (si sueltan el ganado y echan a correr)\n";
             return;
         }
     }
-    // The last one said counts (Q12): one of each kind.
+    // The last one said counts (Q12): one of each kind (the answer if they
+    // drop the cattle apart from the one if they stand, 0085).
+    const auto drop_answer = [](const OrderRequest& r) {
+        return r.kind == order_kind::kEncounter && (r.params[0] == chase_code::kLetRun || r.params[0] == chase_code::kGoAfter);
+    };
     const std::vector<OrderRequest> before = decisions_;
-    std::erase_if(decisions_, [&](const OrderRequest& r) { return r.kind == request.kind && r.day == request.day; });
+    std::erase_if(decisions_, [&](const OrderRequest& r) {
+        return r.kind == request.kind && r.day == request.day && drop_answer(r) == drop_answer(request);
+    });
     decisions_.push_back(request);
     if (!s.night) {
         // At dawn the copy lives the day of the party: it says whether the core took it.

@@ -204,6 +204,8 @@ struct Count {
     std::int64_t theft_conflicts = 0;
     std::int64_t chased = 0;                  // a party went out (CF27)
     std::int64_t caught = 0;
+    std::int64_t dropped = 0;                 // 0085 (P1410): the caught drop the cattle and run
+    std::int64_t recognised = 0;              // they know each other: they talk
     std::int64_t clashes = 0;
     std::int64_t clash_wounded = 0;           // both sides
     std::int64_t yield_early = 0;             // W10
@@ -320,6 +322,11 @@ std::int64_t count_defence(const World& world, const ConflictSystem& cs, Settlem
                 ++c.w14_tries;
                 c.w14_caught += caught ? 1 : 0;
             }
+        }
+        if (e.kind == event_kind::kThievesChoice) {  // 0085 (P1410)
+            const std::uint8_t ch = chase_code::choice_of(e.value);
+            c.dropped += ch == chase_code::kTheyDrop ? 1 : 0;
+            c.recognised += ch == chase_code::kTheyRecognise ? 1 : 0;
         }
         if (e.kind == event_kind::kClash) {
             ++c.clashes;
@@ -1577,7 +1584,7 @@ int main(int argc, char** argv) {
     }
     // Stage 4a (ADR 0063 §16.6).
     double w103 = 0, games5 = 0;
-    double w3 = 0, rate = 0, cf21 = 0, w10 = 0, w14 = 0, chased = 0, caught = 0, clash = 0, per_clash = 0;
+    double w3 = 0, rate = 0, cf21 = 0, w10 = 0, w14 = 0, chased = 0, caught = 0, clash = 0, drop = 0, per_clash = 0;
     double at1_days = 0, at1_danger = 0, at1_milk = 0;
     if (g_conflicts) {
         w3 = pct(calm.thefts_no_death, calm.theft_conflicts);
@@ -1591,6 +1598,7 @@ int main(int argc, char** argv) {
         chased = pct(calm.chased, calm.thefts);
         caught = pct(calm.caught, calm.chased);
         clash = pct(calm.clashes, calm.caught);
+        drop = pct(calm.dropped, calm.caught);
         per_clash = calm.clashes > 0 ? static_cast<double>(calm.clash_wounded) / static_cast<double>(calm.clashes) : 0.0;
         at1_days = per_year(calm.alert_days, calm.years);
         at1_danger = per_year(calm.danger_slots, calm.years);
@@ -1608,9 +1616,10 @@ int main(int argc, char** argv) {
                     static_cast<long long>(calm.dead_background));
         std::printf("  CF21 muertes de las peleas de dentro: %lld, %.2f por siglo en un castro de 50 (0,2–1)\n",
                     static_cast<long long>(calm.inside_violent), cf21);
-        std::printf("  CF27 perseguidos %.1f %% (>= 70); alcanzados %.1f %% (%lld de %lld; 33–60, P1327); choque %.1f %% de los alcanzados (30–65); "
-                    "heridos por choque %.2f (0,7–3)\n",
-                    chased, caught, static_cast<long long>(calm.caught), static_cast<long long>(calm.chased), clash, per_clash);
+        std::printf("  CF27 perseguidos %.1f %% (>= 70); alcanzados %.1f %% (%lld de %lld; 33–60, P1327); de los alcanzados, sueltan y huyen "
+                    "%.1f %% (50–75; se reconocen %.1f %%) y choque %.1f %% (15–35, P1420); heridos por choque %.2f (0,7–3)\n",
+                    chased, caught, static_cast<long long>(calm.caught), static_cast<long long>(calm.chased), drop,
+                    pct(calm.recognised, calm.caught), clash, per_clash);
         std::printf("  W10 un lado cede antes de tener heridos la mitad: %.1f %% de %lld choques (>= 75); W10b con el lado que cede "
                     "de 3 o más: %.1f %% de %lld (>= 90; P1182)\n",
                     w10, static_cast<long long>(calm.clashes), w103, static_cast<long long>(calm.clashes3));
@@ -1746,8 +1755,9 @@ int main(int argc, char** argv) {
         verdict("W4 / CF6 muertes violentas (0,2–0,8 ‰ al año; <= 2 de 100 partidas con 5 o más, P919)",
                 rate >= 0.2 && rate <= 0.8 && calm.games_5 * 100 <= 2 * calm.games);
         verdict("CF21 muertes de dentro (0,2–1 por siglo en un castro de 50)", cf21 >= 0.2 && cf21 <= 1.0);
-        judged("CF27 la persecución sin jugador (alcanzados 33–60 %, choque 30–65 %, 0,7–3 heridos; P918, P1327)",
-               chased >= 70 && caught >= 33 && caught <= 60 && clash >= 30 && clash <= 65 && per_clash >= 0.7 && per_clash <= 3);
+        judged("CF27 la persecución sin jugador (alcanzados 33–60 %, sueltan y huyen 50–75 %, choque 15–35 %, 0,7–3 heridos; P918, P1327, P1420)",
+               chased >= 70 && caught >= 33 && caught <= 60 && drop >= 50 && drop <= 75 && clash >= 15 && clash <= 35 &&
+                   per_clash >= 0.7 && per_clash <= 3);
         judged("W10 se cede antes de la mitad (>= 75 %, P917, P1182)", w10 >= 75.0);
         judged("W10b se cede antes de la mitad, lado que cede de 3 o más (>= 90 %, P1182)", w103 >= 90.0);
         verdict("W14 «ya» con aviso, comarca (40–70 %)", w14 >= 40 && w14 <= 70);

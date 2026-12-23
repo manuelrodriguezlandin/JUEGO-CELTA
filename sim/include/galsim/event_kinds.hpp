@@ -387,6 +387,14 @@ constexpr bool stockpile_stops(std::int64_t v) noexcept { return (v & 1) != 0; }
 constexpr bool stockpile_asked(std::int64_t v) noexcept { return (v & 2) != 0; }  // a work asks for the pile
 constexpr std::int64_t stockpile_amount(std::int64_t v) noexcept { return (v >> 8) & 0xFFFFFF; }
 inline constexpr std::uint32_t kLastCommandE = 114;
+// 120-129: the theft by situation (decision 0085 §3; conflictos.md §17,
+// ADR 0063 §21). The conflict line (52-69) is full.
+// kThievesChoice (P1410): the thieves caught by a party choose: drop the
+// cattle and run, stand, or they know each other. subject = the leader,
+// object = the neighbour code, value = chase_code::choice_value (their
+// choice, our answer, going after them, the chance to drop, conflict id).
+inline constexpr std::uint32_t kThievesChoice = 120;
+inline constexpr std::uint32_t kLastTheftEvent = 129;
 
 // Kinds in [kTestFirst, kTestLast] are reserved for the automated tests.
 inline constexpr std::uint32_t kTestFirst = 0xFFFF0000U;

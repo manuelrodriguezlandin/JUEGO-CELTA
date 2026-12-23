@@ -22,6 +22,8 @@ seguir hasta aviso
 # (aquí está la parada del robo: texto_robo_guardar guarda, sale y sigue con --cargar)
 perseguir ya
 encuentro asustar
+# 0085 (P1410): al verlos, los del norte sueltan la vaca y echan a correr; vais tras ellos.
+encuentro ir-tras-ellos
 dia
 plan
 gente
