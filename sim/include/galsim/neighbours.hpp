@@ -190,6 +190,22 @@ public:
     // robo_dias_entre). Without conflicts everything is as before.
     void set_conflicts(const ConflictSystem* conflicts) noexcept { conflicts_ = conflicts; }
 
+    // P1438 (0063 §21.3.5): the forced theft of the test view and the demo.
+    // Tonight (the next day processed) the nearest neighbour that exists
+    // robs `house` one cow (or two goats or sheep if it has none), out of
+    // the daily draw; with `pen`, the theft is heard and goes to the
+    // enclosure without the draws of cercado_vigia or of hearing it.
+    // Changes the world outside the orders (like the fire of the mountain):
+    // not saved and outside the hash, consumed on the next day.
+    void force_theft_for_test(PersonId house, bool pen) noexcept {
+        forced_house_ = house;
+        forced_pen_ = pen;
+    }
+    // The theft of tonight forced to the enclosure (read by the conflicts' pen).
+    bool forced_pen(PersonId house, std::int64_t day) const noexcept {
+        return forced_pen_day_ == day && forced_pen_house_ == house && house != kNobody;
+    }
+
     const NeighbourData& neighbours() const noexcept { return data_; }
     const WarData& war() const noexcept { return war_; }
 
@@ -202,6 +218,7 @@ private:
     void new_year(World& world, std::int32_t year, bool first);
     std::int32_t hunger_of(std::uint8_t code, std::int32_t month) const noexcept;
     void try_theft(World& world, std::uint8_t code);
+    void forced_theft(World& world);
     void neighbours_rob(World& world, Rng& rng);
     void rob_between(World& world, std::uint8_t thief, std::uint8_t victim);
     bool grievance(std::uint8_t code) const noexcept;
@@ -233,6 +250,11 @@ private:
     std::vector<StolenHerd> stolen_;
     std::int64_t thefts_day_ = -1;
     std::vector<NightTheft> tonight_;
+    // The test hook (force_theft_for_test): not saved, not in the hash.
+    PersonId forced_house_ = kNobody;
+    bool forced_pen_ = false;
+    PersonId forced_pen_house_ = kNobody;
+    std::int64_t forced_pen_day_ = -1;
 };
 
 }  // namespace galsim

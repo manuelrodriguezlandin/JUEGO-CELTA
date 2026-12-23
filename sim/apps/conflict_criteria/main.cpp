@@ -56,7 +56,7 @@
 //    the same with the side that gives way of 3 or more >= 90 %; W14 an immediate chase with the warning
 //    against a near castro catches them 40-70 %; CF27 chased >= 70 % of the
 //    thefts, caught 33-60 % of the chased (P1327), a clash in 30-65 % of the caught
-//    (P918), 0.7-3 wounded a clash (P1327); CF24-4 back to their house B >= 60 %, C >= 45 %; CF3 B
+//    (P918), 0.7-3 wounded a clash (P1327); RP1b they give way 35-60 % at the enclosure (P1435); CF24-4 back to their house B >= 60 %, C >= 45 %; CF3 B
 //    and C without «recuperado» (counted apart); AT1 days «Atentos» a year
 //    20-70, slots «En peligro» <= 3 a year, milk lost <= 1.5 %; AT2 an
 //    automated player keeps «Atentos» all the game (order 800): -1 a house and
@@ -562,6 +562,35 @@ void count_conflicts(const World& world, const ConflictSystem& cs, std::int32_t 
     };
     const std::span<const Event> log = world.events().events();
     const std::int64_t end = world.days_elapsed();
+    // P1434 (0063 §21.3.1): RI7 and CF24-4 count what left the enclosure. What
+    // stayed there that night (the 126 after the theft's 62; a fight they gave
+    // up) never left, so it is neither stolen nor back (vacas x3).
+    const auto pen_stayed = [&](const Conflict& k) -> std::int64_t {
+        if (k.origin < 0 || static_cast<std::size_t>(k.origin) >= log.size()) return 0;
+        const Event& theft = log[static_cast<std::size_t>(k.origin)];
+        if (theft.kind != event_kind::kCattleTheft) return 0;
+        const TheftValue tv = TheftValue::unpack(theft.value);
+        for (std::size_t i = static_cast<std::size_t>(k.origin) + 1; i < log.size() && log[i].day == theft.day; ++i) {
+            if (log[i].kind != event_kind::kPenTheft || log[i].subject != theft.subject || log[i].object != theft.object) continue;
+            const std::uint8_t o = chase_code::pen_outcome_of(log[i].value);
+            std::array<std::int32_t, food_code::kSpecies> carried{};
+            if (o == chase_code::kPenFight) {
+                bool kept = false;
+                for (std::size_t j = i + 1; j < log.size() && log[j].day == theft.day; ++j) {
+                    if (log[j].kind == event_kind::kClash && log[j].object == theft.object) {
+                        kept = chase_code::clash_yielded_of(log[j].value) == chase_code::kTheirsYield;
+                        break;
+                    }
+                }
+                if (!kept) return 0;
+            } else {
+                for (std::size_t sp = 0; sp < carried.size(); ++sp) carried[sp] = chase_code::pen_carried_of(log[i].value, sp);
+            }
+            return 3 * std::max(0, tv.cattle - carried[food_code::kCattle]) + std::max(0, tv.sheep - carried[food_code::kSheep]) +
+                   std::max(0, tv.goats - carried[food_code::kGoat]);
+        }
+        return 0;
+    };
     std::vector<std::int64_t> open_at(static_cast<std::size_t>(end - start + 2), 0);
     std::vector<std::array<std::int16_t, neighbour_code::kCount>> per(static_cast<std::size_t>(end - start + 2));
     bool grave_break = false;
@@ -635,8 +664,9 @@ void count_conflicts(const World& world, const ConflictSystem& cs, std::int32_t 
             // RI7: the thefts whose thief was never known.
             c.claims_unknown += again ? 0 : 1;
             const std::array<std::int32_t, food_code::kSpecies> st = k.stolen();
-            if (!again) c.stolen_unknown += 3 * st[food_code::kCattle] + st[food_code::kSheep] + st[food_code::kGoat];
-            c.returned_unknown += 3 * k.returned[food_code::kCattle] + k.returned[food_code::kSheep] + k.returned[food_code::kGoat];
+            const std::int64_t stayed = pen_stayed(k);
+            if (!again) c.stolen_unknown += std::max<std::int64_t>(0, 3 * st[food_code::kCattle] + st[food_code::kSheep] + st[food_code::kGoat] - stayed);
+            c.returned_unknown += std::max<std::int64_t>(0, 3 * k.returned[food_code::kCattle] + k.returned[food_code::kSheep] + k.returned[food_code::kGoat] - stayed);
         }
         if (k.scale < conflict_scale::kCount && !unknown) ++c.outcomes[k.scale][k.outcome];
         if (k.scale < conflict_scale::kCount) ++c.outcomes_all[k.scale][k.outcome];
@@ -648,8 +678,9 @@ void count_conflicts(const World& world, const ConflictSystem& cs, std::int32_t 
         if (k.cause == conflict_code::kCauseTheft && k.house != kNobody) {
             // P1428: CF24-4 judged over the thefts whose thief came to be known; over all, shown.
             const std::array<std::int32_t, food_code::kSpecies> st = k.stolen();
-            const std::int64_t stolen = 3 * st[food_code::kCattle] + st[food_code::kSheep] + st[food_code::kGoat];
-            const std::int64_t back = 3 * k.returned[food_code::kCattle] + k.returned[food_code::kSheep] + k.returned[food_code::kGoat];
+            const std::int64_t stayed = pen_stayed(k);  // P1434: what never left the enclosure
+            const std::int64_t stolen = std::max<std::int64_t>(0, 3 * st[food_code::kCattle] + st[food_code::kSheep] + st[food_code::kGoat] - stayed);
+            const std::int64_t back = std::max<std::int64_t>(0, 3 * k.returned[food_code::kCattle] + k.returned[food_code::kSheep] + k.returned[food_code::kGoat] - stayed);
             if (!again) c.stolen_all[k.scale] += stolen;
             c.returned_all[k.scale] += back;
             if (!never) {
@@ -2272,6 +2303,17 @@ int main(int argc, char** argv) {
             const double rp1 = pct(calm.rp1_pen, calm.rp1_heard);
             verdict("RP1 robos oídos cortados en el cercado (15–35 %) y de ellos ganado entero en casa (>= 55 %, P1411)",
                     calm.rp1_pen > 0 && rp1 >= 15 && rp1 <= 35 && pct(calm.rp1_whole, calm.rp1_pen) >= 55);
+            // RP1b (P1435): of the fights at the enclosure, they give way 35-60 %;
+            // about 40 fights a run, so the 95 % interval (Wilson) must touch it.
+            const double nb = static_cast<double>(calm.rp1_fight);
+            const double pb = nb > 0 ? static_cast<double>(calm.rp1_fight_won) / nb : 0.0;
+            const double midb = nb > 0 ? (pb + z * z / (2 * nb)) / (1 + z * z / nb) : 0.0;
+            const double halfb = nb > 0 ? z * std::sqrt(pb * (1 - pb) / nb + z * z / (4 * nb * nb)) / (1 + z * z / nb) : 0.0;
+            std::printf("RP1b peleas del cercado %lld, ceden ellos %.1f %%; intervalo del 95 %% %.1f–%.1f; heridos nuestros por pelea %.2f\n",
+                        static_cast<long long>(calm.rp1_fight), 100 * pb, 100 * (midb - halfb), 100 * (midb + halfb),
+                        nb > 0 ? static_cast<double>(calm.rp1_wounded) / nb : 0.0);
+            verdict("RP1b en la pelea del cercado ceden ellos (35–60 %, P1435; el intervalo del 95 % toca 35–60)",
+                    calm.rp1_fight > 0 && 100 * (midb + halfb) >= 35 && 100 * (midb - halfb) <= 60);
         }
         verdict("AT1 coste de estar atentos", at1_days >= 20 && at1_days <= 70 && at1_danger <= 3 && at1_milk <= 1.5);
         verdict("W12 piden ir sin jugador (<= 1 cada 10 años; alguna en la tanda)", w12_decade <= 1.0 && calm.asks_yes >= 1);

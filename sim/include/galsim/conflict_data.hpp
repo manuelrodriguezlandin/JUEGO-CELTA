@@ -661,6 +661,7 @@ struct WarParams {
     Fixed pen_fight_many;                  // cercado_pelea_gente
     std::int32_t pen_age_min = 16;         // cercado_edad_min
     std::int32_t pen_age_max = 60;         // cercado_edad_max
+    Fixed pen_morale;                      // cercado_animo (P1435)
 };
 
 struct WarData {

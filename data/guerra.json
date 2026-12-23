@@ -362,7 +362,7 @@
       "valor": 0.5,
       "certeza": "equilibrio",
       "documento": "docs/diseno/guerra.md",
-      "nota": "Si los oyen huyen con esta parte de las cabezas (la mitad o ninguna)."
+      "nota": "Sin cercado (entre vecinos, o sin la defensa): si los oyen, huyen con esta parte de las cabezas (la mitad o ninguna). Con la defensa encendida, el robo oído contra el castro va al cercado con todo lo que iban a llevarse (ADR 0063 §21.3.1, P1434)."
     },
     {
       "id": "jovenes_parte",
@@ -1061,10 +1061,10 @@
       "id": "ir_tras_alcance",
       "tipo": "parametro",
       "unidad": "parte",
-      "valor": 0.6,
+      "valor": 0.7,
       "certeza": "equilibrio",
       "documento": "docs/diseno/conflictos.md",
-      "nota": "«Ir tras ellos» cuando sueltan: sin el ganado corren más que vosotros, así que primero hay que alcanzarlos con esta probabilidad; si no, se vuelve sin nada y sin heridas. §17.3.2 y §17.13 (P1430)."
+      "nota": "«Ir tras ellos» cuando sueltan: sin el ganado corren más que vosotros, así que primero hay que alcanzarlos con esta probabilidad; si no, se vuelve sin nada y sin heridas. Valor de Roi (0,7: RP2b 61,3 %, ADR 0063 §21.3.4, P1437). §17.3.2 y §17.13 (P1430)."
     },
     {
       "id": "cercado_vigia",
@@ -1127,7 +1127,7 @@
       "valor": 0.5,
       "certeza": "equilibrio",
       "documento": "docs/diseno/conflictos.md",
-      "nota": "La pelea del cercado cuando acude mucha gente. El diseño dice que «la baja» sin cifra: 0,5 es un valor técnico provisional de Antía, para Roi. conflictos.md §17.3.1 (P1411; [RECONSTRUCCIÓN], Iria, robo-de-ganado-pelea-investigacion-y-aportes.md §2.2). Sin medir."
+      "nota": "La pelea del cercado cuando acude mucha gente (la fuerza de los que acuden al menos cercado_pelea_fuerza × la suya, sin el ánimo): la simétrica de cercado_pelea_mas. Valor de Roi, P1436 (ADR 0063 §21.3.3; la pelea sale en el 25 % de los cortes del cercado). conflictos.md §17.3.1 (P1411; [RECONSTRUCCIÓN], Iria, robo-de-ganado-pelea-investigacion-y-aportes.md §2.2). Sin medir."
     },
     {
       "id": "cercado_edad_min",
@@ -1146,6 +1146,15 @@
       "certeza": "equilibrio",
       "documento": "docs/diseno/conflictos.md",
       "nota": "Quien acude al cercado: hasta esta edad. conflictos.md §17.3.1 (P1411; [RECONSTRUCCIÓN], Iria, robo-de-ganado-pelea-investigacion-y-aportes.md §2.2). Sin medir."
+    },
+    {
+      "id": "cercado_animo",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 0.7,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Ánimo de partida de los ladrones en la pelea del cercado (a oscuras, en casa ajena, con el ganado a medio sacar y oyendo llegar gente); el mismo 0,7 que ir_tras_animo. Valor de Roi, P1435 (ADR 0063 §21.3.2; criterio RP1b: ceden ellos el 35–60 %). conflictos.md §17.3.1."
     },
     {
       "id": "cojera",

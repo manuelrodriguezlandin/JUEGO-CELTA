@@ -1,0 +1,8 @@
+# P1438 (ADR 0063 §21.3.5): la herida a la vista, con un robo forzado al
+# cercado («robo-forzado», solo con --pruebas). Semilla 12: la primera en que
+# el cercado da pelea y sale un herido nuestro (Albura, un golpe). Robo a la
+# casa de Reburrus (la de Mearus), oído y cortado en el cercado.
+robo-forzado Reburrus cercado
+dia
+dia
+fin

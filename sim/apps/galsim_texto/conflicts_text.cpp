@@ -1136,7 +1136,15 @@ std::string TextGame::war_event_line(const Event& e, const ConflictSystem* from,
             const std::string who = person(e.subject);
             // A fight of M3 inside (no neighbour on the other side): Antía's words, for Iria.
             const Conflict* c = source->get(chase_code::wound_conflict_of(e.value));
-            const bool fight = c != nullptr && c->inside();
+            // P1438: a wound of the fight at the enclosure (no conflict yet that
+            // night) is said as a fight too: nobody «volvió», it was at home.
+            bool pen_fight = false;
+            if (chase_code::wound_conflict_of(e.value) == 0) {
+                for (const Event& f : w.events().between(e.day, e.day)) {
+                    pen_fight = pen_fight || (f.kind == event_kind::kPenTheft && chase_code::pen_outcome_of(f.value) == chase_code::kPenFight);
+                }
+            }
+            const bool fight = (c != nullptr && c->inside()) || pen_fight;
             if (lived != nullptr && vida() && led_ != kNobody && static_cast<PersonId>(e.subject) == led_) {
                 // P1099 (Iria §20.11.10): her own wounds, in second person.
                 switch (phase) {
@@ -3255,6 +3263,29 @@ void TextGame::theft_command(const std::string& command, std::span<const std::st
     } else {
         out << "Mañana se pedirá, por un mediador de otro castro, que " << fuera << " saquen su ganado al prado. Nadie puede obligarlos.\n";
     }
+}
+
+
+void TextGame::theft_test_hook(std::span<const std::string_view> words, std::ostream& out) {
+    if (conflicts_ == nullptr || neighbours_ == nullptr || !conflicts_->defence_on() || agenda_ == nullptr) {
+        out << "(pruebas) En esta partida no hay vecinos que roben.\n";
+        return;
+    }
+    const std::vector<PersonId> who = words.empty() ? std::vector<PersonId>{} : find_people(words[0]);
+    const bool pen = words.size() > 1 && words[1] == "cercado";
+    if (who.size() != 1 || (words.size() > 1 && !pen) || words.size() > 2) {
+        out << "(pruebas) «robo-forzado <persona> [cercado]»: esta noche el vecino más cercano roba a su casa una vaca "
+               "(o dos cabezas pequeñas); con «cercado», lo oyen y los cogen en el cercado.\n";
+        return;
+    }
+    const PersonId house = agenda_->household_of(who[0]);
+    if (house == kNobody) {
+        out << "(pruebas) " << name_of(who[0]) << " no tiene casa en el castro.\n";
+        return;
+    }
+    neighbours_->force_theft_for_test(house, pen);
+    out << "(pruebas) Esta noche roban a la casa de " << head_name(house_head(house)) << (pen ? ", y los cogen en el cercado" : "")
+        << " (no se guarda ni se repite).\n";
 }
 
 }  // namespace galsim::text

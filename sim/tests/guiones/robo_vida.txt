@@ -1,6 +1,7 @@
 # Un robo en «Una vida» que encabezas tú (P1100, ADR 0063 §20.13; frases de
 # Iria, §20.11.10). Semilla 9: eres Veroblius. La noche del 21 de marzo, la
-# primera, se oye al ganado de tu casa: los de abajo se llevan la vaca. Tú
+# primera, se oye al ganado de tu casa: los de abajo se llevan las dos vacas (con el
+# cercado, oírlos ya no parte lo robado: P1434) y no los cogen en el cercado. Tú
 # encabezas la partida, así que decides tú: salir ya, juntar gente o dejarlo,
 # y qué haréis si los alcanzáis («si no dices nada, lo decide tu carácter»).
 # La prueba texto_robo_vida lo juega de corrido, lo repite desde sus órdenes

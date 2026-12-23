@@ -993,9 +993,11 @@ private:
     // `after`: going after the thieves who dropped the cattle (0085, P1410):
     // one round, their morale ir_tras_animo, no heads at stake.
     // `rounds_cap` (> 0): at most that many rounds (the enclosure, one, P1411).
+    // `their_morale`: their morale at the start (1; ir_tras_animo going after
+    // them; cercado_animo in the enclosure, P1435).
     std::uint8_t clash(World& world, Chase& chase, Conflict* c, Fixed ours, Fixed theirs,
                        const std::vector<PersonId>& fighters, Rng& rng, std::int32_t& back, bool after,
-                       std::int32_t rounds_cap = 0);
+                       Fixed their_morale, std::int32_t rounds_cap = 0);
     // P1411: the enclosure at night, for a theft heard (plan_chases): who
     // comes, and what the thieves do; `chase.heads` ends as what they took.
     void pen(World& world, Chase& chase);

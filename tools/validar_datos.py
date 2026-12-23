@@ -3167,6 +3167,7 @@ WAR_PARAMETERS = {
     "cercado_pelea_gente": ("multiplicador", 0, 1, "num"),
     "cercado_edad_min": ("anios", 10, 30, "int"),
     "cercado_edad_max": ("anios", 30, 90, "int"),
+    "cercado_animo": ("multiplicador", 0, 1, "num"),
 }
 
 
