@@ -1,4 +1,5 @@
 // Criteria of the despensa v2 (design docs/diseno/despensa-v2.md §8, P1384):
+// DV1b (P1440: the word against the amount and the rayas said beside it),
 // DV2 (the states do not flicker; P1401: apart in the 30 days before the
 // winter harvest), DV3 (a healthy share of house-days by state, with the
 // table by month), DV4 (the word and the barter, by role with the trade's own
@@ -135,6 +136,11 @@ struct DvTotals {
     std::int64_t castro_width_n = 0;
     double house_width = 0;
     std::int64_t house_width_n = 0;
+    // DV1b (P1440, §2.5): the word against the amount and the rayas said beside it.
+    std::int64_t dv1b_checks = 0;
+    std::int64_t dv1b_contradictions = 0;  // the figures said below the word, or above it without «(aún …)»
+    std::int64_t dv1b_still = 0;           // words with «(aún …)» (report)
+    std::int64_t dv1b_old_differs = 0;     // house-days the old rule (of the rounded figure) said another word (report)
     // DV8 (report)
     std::int64_t larder_ns = 0;
     std::int64_t person_days = 0;
@@ -229,6 +235,20 @@ bool play_dv(std::uint64_t seed, std::int64_t years, Tanda tanda, std::int32_t s
                                  : today - s.start_day >= 730                          ? 0
                                                                                         : 1;
         t.person_days += static_cast<std::int64_t>(world.people().living().size());
+        {
+            // DV1b: with the trust each house has in you today (as the card).
+            std::map<PersonId, std::int32_t> trust;
+            for (const auto& [id, tr] : s.larder->trusts(world)) trust[id] = tr;
+            for (const LarderHouse& h : hs) {
+                const auto it = trust.find(h.house);
+                const LarderSystem::SaidFood said = s.larder->said_food(world, h, it != trust.end() ? it->second : 50, false);
+                if (said.said == kNoState) continue;  // a range («?») or «casi nada»: no figures said beside it
+                ++t.dv1b_checks;
+                if (said.said < said.state || (said.said > said.state && !said.still)) ++t.dv1b_contradictions;
+                t.dv1b_still += said.still ? 1 : 0;
+                t.dv1b_old_differs += said.old_state != said.state ? 1 : 0;
+            }
+        }
         for (const LarderHouse& h : hs) {
             // DV2
             for (std::size_t th = 0; th < kThings; ++th) {
@@ -497,6 +517,14 @@ int run_despensa2(std::int64_t seeds, std::int64_t years, std::int64_t long_seed
         std::snprintf(buf, sizeof buf, fmt, args...);
         return std::string(buf);
     };
+
+    // DV1b (P1440, despensa-v2 §2.5)
+    verdict(t.dv1b_checks > 0 && t.dv1b_contradictions == 0, "DV1b",
+            f("la palabra frente a la cantidad y las rayas dichas a su lado: %lld contradicciones de %lld casa-días con cifras (0); "
+              "con «(aún …)» %lld; con la regla de antes (la cifra redondeada) otra palabra en %lld (%.2f %%, informe)",
+              static_cast<long long>(t.dv1b_contradictions), static_cast<long long>(t.dv1b_checks), static_cast<long long>(t.dv1b_still),
+              static_cast<long long>(t.dv1b_old_differs),
+              t.dv1b_checks > 0 ? 100.0 * static_cast<double>(t.dv1b_old_differs) / static_cast<double>(t.dv1b_checks) : 0.0));
 
     // DV2
     {

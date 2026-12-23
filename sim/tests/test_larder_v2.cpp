@@ -110,8 +110,14 @@ TEST_CASE("Despensa v2 D0: «despensa exportar» writes the larder of today as J
         }
         CHECK(*food->find("holgura_kg")->as_int() == *food->find("kg")->as_int() - *food->find("lo_justo_kg")->as_int());
         CHECK(*food->find("necesidad_semana_kg")->as_int() >= 0);
+        // Version 5 (P1440): the slack in words, with the sign of the state.
+        const std::string slack(food->find("holgura_visto")->as_string().value_or("?"));
+        const bool up = std::string(food->find("estado_visto")->as_string().value_or("")) == "suficiente" ||
+                        std::string(food->find("estado_visto")->as_string().value_or("")) == "para_un_ano_malo" ||
+                        std::string(food->find("estado_visto")->as_string().value_or("")) == "sobra";
+        if (!slack.empty() && slack != "justo en lo justo") CHECK_MESSAGE((slack.find("por encima") != std::string::npos) == up, slack);
     }
-    CHECK(*doc.find("version")->as_int() == 4);
+    CHECK(*doc.find("version")->as_int() == 5);
     {
         const json::Value* castro_daily = doc.find("historia_castro")->find("diaria");
         REQUIRE(castro_daily != nullptr);

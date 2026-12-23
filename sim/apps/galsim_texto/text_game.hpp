@@ -753,6 +753,7 @@ private:
         std::uint8_t state = 0;    // despensa v2: larder_code::kScarce... (kNoState: none)
         bool known = true;         // false: «¿SUFICIENTE?» (a range across two states)
         bool almost = false;       // «casi nada» stored (real kilos)
+        bool still = false;        // P1440: the figures said already pass the word: «(aún …)» on the card
         std::int64_t runs_out = -1;  // red: the world day it runs out at full ration
         bool tight = false;        // red, but that day is not before the harvest (hysteresis, the minimum days)
         std::string cell;          // the table's «Comida» cell, without the colour
