@@ -1,0 +1,14 @@
+P1315 (calidad 0082, point 15 of Uxía's QA 2): one unit per thing. Kilos, never kcal out of --pruebas (zonas, despensa, ganado, trueque, deudas, novedades); work in jornadas said in words, not half-days; «unos» with two significant figures at most, also the castro's row of the table (it said «unos 2360 kg») and the hours a field asks («unas 419 horas»). The wood's «lo justo» and «el margen» say days.
+opciones: --seed 42
++ esta estación: unas 39 jornadas, 280 h de trabajo y 67 h de camino
++ esta estación: 5 jornadas y media, 50 h de trabajo
++ pide unas 370 horas de trabajo por estación
++ Hoy en obra: 2 personas, una jornada (castro, una jornada).
++ unos 2400 kg y 119 kg de bellota
++ se acaba a mediados de junio · unos 2500 kg
++ Leñera: para 232 días (lo justo: 7 días
++ el margen: 10 días)
+- kcal
+- medias jornadas
+- media jornada,
+~ un[oa]s [1-9][0-9][0-9]*[1-9]

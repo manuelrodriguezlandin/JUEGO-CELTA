@@ -110,6 +110,9 @@ const char* sown_word(bool masculine, bool plural) {
     return masculine ? (plural ? "sembrados" : "sembrado") : (plural ? "sembradas" : "sembrada");
 }
 
+// P1315: a count of days with its unit («un día», «7 días»).
+std::string days_count(std::int64_t n) { return n == 1 ? std::string("un día") : std::to_string(n) + " días"; }
+
 std::string kg_text(const Seen& s) {
     switch (s.how) {
         case kAlmostNothing: return "casi nada";
@@ -762,7 +765,8 @@ void TextGame::larder_table(std::ostream& out) const {
     // P1296: the row's date is its own amount (with the acorns, as the
     // lights count them) over its own arrow, in the same kilos.
     const CastroFood castro = castro_food(c);
-    std::string row = (all_exact ? "" : "unos ") + std::to_string(total) + " kg";
+    // P1315: «unos» with two significant figures, as the bar says it.
+    std::string row = all_exact ? std::to_string(total) + " kg" : "unos " + std::to_string(larder_rules::round_digits(total, 2)) + " kg";
     if (castro.acorn_kg > 0) row += " y " + std::to_string(castro.acorn_kg) + " kg de bellota";
     if (castro.arrow) {
         const std::int64_t per_day = castro.per_day;
@@ -803,7 +807,7 @@ void TextGame::larder_commons(std::ostream& out) const {
     const std::string harvest = harvest_words(world_.days_elapsed());
     out << "LO COMÚN DE " << upper(settlement_name(castro_)) << " · " << harvest << ": " << part_of_month(world_, c.harvest_day) << "\n";
     if (c.wood_days >= 0) {
-        out << " Leñera: para " << (c.wood_days == 1 ? std::string("un día") : std::to_string(c.wood_days) + " días") << " (lo justo: " << c.wood_just << "; el margen: " << c.wood_margin << ")  "
+        out << " Leñera: para " << (c.wood_days == 1 ? std::string("un día") : std::to_string(c.wood_days) + " días") << " (lo justo: " << days_count(c.wood_just) << "; el margen: " << days_count(c.wood_margin) << ")  "
             << (c.wood_state == kSpare ? std::string("SOBRA: nadie tiene que ir a por leña") : state_word(c.wood_state)) << "\n";
     }
     const std::int64_t loads = larder_rules::pile_loads(c.stone);

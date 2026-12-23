@@ -2994,7 +2994,7 @@ void TextGame::show_works(std::ostream& out) const {
             out << "  " << label << (stopped ? ": parada · falta " : ": va despacio · falta ")
                 << (material.empty() ? std::string("material") : material);
             if (loads == 1) out << " (una carga)";
-            if (loads > 1) out << " (unas " << loads << " cargas)";
+            if (loads > 1) out << " (unas " << larder_rules::round_digits(loads, 2) << " cargas)";  // P1315
             out << ".\n";
         }
     }
@@ -3015,10 +3015,11 @@ void TextGame::show_works(std::ostream& out) const {
     }
     out << "  Hoy en obra: " << people.size() << (people.size() == 1 ? " persona" : " personas");
     if (!halves.empty()) {
-        out << ", " << halves.size() << (halves.size() == 1 ? " media jornada" : " medias jornadas") << " (";
+        // P1315: in jornadas, also each place («castro, una jornada y media»).
+        out << ", " << jornadas_words(static_cast<std::int64_t>(halves.size())) << " (";
         bool first = true;
         for (const auto& [place, n] : places) {
-            out << (first ? "" : " · ") << lower_first(place) << " " << n;
+            out << (first ? "" : " · ") << lower_first(place) << ", " << jornadas_words(static_cast<std::int64_t>(n));
             first = false;
         }
         out << ")";

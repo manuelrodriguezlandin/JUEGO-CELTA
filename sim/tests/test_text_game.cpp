@@ -274,18 +274,30 @@ TEST_CASE("QA 0082: no jargon nor ids in sight, and the same figures in every sc
     REQUIRE(d != std::string::npos);
     const auto loads = [&](std::size_t at) { return std::stoll(out.substr(out.find_first_of("0123456789", at))); };
     CHECK(loads(z) == loads(d));
-    // «obras»: the half-days of each place add up to the total.
+    // «obras»: the jornadas of each place add up to the total (P1315: said in words, counted
+    // here in half-days: «media jornada», «una jornada y media», «4 jornadas»).
     const std::size_t o = out.find("Hoy en obra: ");
     REQUIRE(o != std::string::npos);
     const std::string line = out.substr(o, out.find('\n', o) - o);
+    CHECK(line.find("medias jornadas") == std::string::npos);
     const std::size_t open = line.find('(');
     REQUIRE(open != std::string::npos);
-    const long long total = std::stoll(line.substr(line.rfind(", ", open) + 2));
+    const auto halves = [](std::string w) {
+        long long n = w.find("media") != std::string::npos ? 1 : 0;
+        if (w.find("una jornada") != std::string::npos) n += 2;
+        if (const std::size_t at = w.find_first_of("0123456789"); at != std::string::npos) n += 2 * std::stoll(w.substr(at));
+        return n;
+    };
+    const std::size_t comma = line.find(", ");
+    REQUIRE(comma < open);
+    const long long total = halves(line.substr(comma + 2, open - comma - 2));
+    CHECK(total > 0);
     long long sum = 0;
-    for (std::size_t at = line.find_first_of("0123456789", open); at != std::string::npos; at = line.find_first_of("0123456789", at)) {
-        std::size_t used = 0;
-        sum += std::stoll(line.substr(at), &used);
-        at += used;
+    for (std::size_t at = open + 1; at < line.size();) {
+        const std::size_t end = std::min(line.find(" · ", at), line.find(')', at));
+        const std::string part = line.substr(at, end - at);
+        sum += halves(part.substr(part.find(", ") + 2));
+        at = line[end] == ')' ? line.size() : end + std::string(" · ").size();
     }
     CHECK(sum == total);
     // With --pruebas, everything as before.

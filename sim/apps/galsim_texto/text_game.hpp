@@ -998,6 +998,9 @@ std::string chore_words(std::string_view id, std::int32_t month);
 std::string zone_reason_words(std::uint8_t reason, bool woman);
 // The words of a "no" to an errand as the parte says them (out of season, in the kind's own words).
 std::string errand_no_words(const ZonesData& d, std::uint8_t errand, std::uint8_t reason, bool woman);
+// P1315: work said in jornadas, never in half-days (zones_text.cpp): «media jornada»,
+// «una jornada y media», «4 jornadas»; from 10 jornadas, «unas N» with two significant figures.
+std::string jornadas_words(std::int64_t halves);
 
 // Lower case without accents, spaces and hyphens as '_' ("Río y fuente" ->
 // "rio_y_fuente"): how the person mode and the zones match the player's words

@@ -1,0 +1,23 @@
+# P1315 (calidad 0082, punto 15 de la QA 2 de Uxía): una unidad por cosa. Kilos (nunca la unidad de energía)
+# sin --pruebas, cargas para el montón, jornadas en palabras y «unos» con dos cifras como mucho,
+# también en el castro. Semilla 42, El común, con zonas sugeridas.
+zona sugerir
+seguir
+seguir
+seguir
+zonas
+obras
+despensa
+despensa tabla
+despensa castro
+despensa Reburrus
+ganado
+trueque
+deudas
+novedades
+seguir
+seguir
+zonas
+obras
+despensa tabla
+despensa castro

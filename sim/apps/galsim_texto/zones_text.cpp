@@ -85,12 +85,9 @@ std::string out_of_season_text(const ZoneKind& k, std::uint8_t kind) {
 
 std::string days_text(std::int64_t n) { return std::to_string(n) + (n == 1 ? " día" : " días"); }
 
-// P1315: a figure said with «unos», two significant figures at most (127 → 130).
-std::int64_t two_figures(std::int64_t n) {
-    std::int64_t step = 1;
-    for (std::int64_t m = n; m >= 100; m /= 10) step *= 10;
-    return (n + step / 2) / step * step;
-}
+// P1315: a figure said with «unos», two significant figures at most (127 → 130); the one
+// definition is larder_rules::round_digits (the larder's, also the castro's figures).
+std::int64_t two_figures(std::int64_t n) { return larder_rules::round_digits(n, 2); }
 
 std::optional<std::int64_t> number(std::string_view text) {
     std::int64_t value = 0;
@@ -123,7 +120,7 @@ std::string amount_text(Fixed value, std::uint8_t unit, std::int64_t house_day) 
     } else if (unit == kLoads) {
         std::snprintf(text, sizeof text, "%.0f cargas", value.to_double());
     } else {
-        std::snprintf(text, sizeof text, "%.0f jornadas", value.to_double());
+        return jornadas_words(value.floor_int() * 2);
     }
     return text;
 }
@@ -135,6 +132,19 @@ std::string hours_text(std::int64_t minutes) {
 }
 
 }  // namespace
+
+std::string jornadas_words(std::int64_t halves) {
+    if (halves <= 0) return "ninguna jornada";  // [→ IRIA]
+    if (halves == 1) return "media jornada";
+    const std::int64_t whole = halves / 2;
+    if (whole >= 10) {
+        const std::int64_t n = larder_rules::round_digits((halves + 1) / 2, 2);
+        return (n * 2 == halves ? std::to_string(n) : "unas " + std::to_string(n)) + " jornadas";
+    }
+    std::string text = whole == 1 ? std::string("una jornada") : std::to_string(whole) + " jornadas";
+    if (halves % 2 != 0) text += " y media";
+    return text;
+}
 
 // Why someone says no to an errand; out of season, in the kind's own words.
 std::string errand_no_words(const ZonesData& d, std::uint8_t errand, std::uint8_t reason, bool woman) {
@@ -364,7 +374,7 @@ void TextGame::zone_command(const std::string& command, std::span<const std::str
         if (*errand == kErrandStone && zones_->plenty(castro_, kStone)) {
             // P1352: what you send goes; the text only says the pile is over its line.
             const CastroZones* c = zones_->castro(castro_);
-            const std::int64_t loads = c != nullptr ? two_figures(larder_rules::pile_loads(c->stone)) : 0;
+            const std::int64_t loads = c != nullptr ? larder_rules::pile_loads(c->stone) : 0;
             const bool asked = zones_->pile_asked(castro_) > Fixed::zero();
             out << "Ya sobra piedra (unas " << loads << " cargas, " << (asked ? "más de lo que piden las obras" : "sin obra que la pida")
                 << "); va igual, porque lo mandas tú.\n";
@@ -703,13 +713,13 @@ void TextGame::show_zones(std::ostream& out) const {
         }
         out << "\n";
         const auto range = zones_->season_range(z, month, *agenda_);
-        out << "     esta estación: " << z.season_slots << (z.season_slots == 1 ? " media jornada, " : " medias jornadas, ") << hours_text(z.season_minutes)
+        out << "     esta estación: " << jornadas_words(z.season_slots) << ", " << hours_text(z.season_minutes)
             << " de trabajo y " << hours_text(z.season_walk) << " de camino";
         if (k.unit != kDays) out << "; trae " << amount_text(z.season_yield, k.unit, hd);
         const std::string reopens = std::string("vuelve en ") + kMonths[k.opening_month()];
         if (k.unit == kDays) {
             // Fields and pastures ask for work; they do not yield it (P516).
-            out << "\n     pide unas " << range.first.floor_int() << " horas de trabajo por estación";
+            out << "\n     pide unas " << two_figures(range.first.floor_int()) << " horas de trabajo por estación";
         } else if (!k.in_season(month) || range.second <= Fixed::zero()) {
             // Out of its time (QA 9), not "0 kcal a 0 kcal".
             out << "\n     " << out_of_season_text(k, z.kind);
