@@ -98,14 +98,14 @@ TEST_CASE("CG1 (P1101, P1184): saved at the stop of a theft and loaded, the stop
 }
 
 TEST_CASE("P1100, CG1: in Una vida the night of a theft heard whose party you lead stops, and loading there says the same") {
-    // Seed 9: the theft of 21 March, heard; Veroblius leads its party.
+    // Seed 9: the theft of 21 March, heard (two cows since P1434); Veroblius leads its party.
     const text::GameOptions o = lead_options(9, true);
     std::string error;
     const std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
     REQUIRE_MESSAGE(game != nullptr, error);
     const std::string night = run(*game, {"llevar Veroblius", "seguir", "seguir", "seguir"});
     REQUIRE(night.find("— Noche · 21 de marzo de 300 a. C.") != std::string::npos);
-    CHECK(night.find("ROBO DE ESTA NOCHE · Tu casa · la vaca · se fueron hacia donde viven los de abajo") != std::string::npos);
+    CHECK(night.find("ROBO DE ESTA NOCHE · Tu casa · las dos vacas · se fueron hacia donde viven los de abajo") != std::string::npos);
     CHECK(night.find(" · Encabezas tú.") != std::string::npos);
     CHECK(night.find("Si no dices nada: sales tras ellos esta noche con ") != std::string::npos);
     CHECK(night.find("Lo que arriesga cada opción:") != std::string::npos);
@@ -126,7 +126,7 @@ TEST_CASE("P1100, CG1: in Una vida the night of a theft heard whose party you le
     const std::string loaded = run(*resumed, decide);
     CHECK(loaded == straight);
     CHECK(straight.find("Si los alcanzáis, hablarás con ellos: devolverán al menos la mitad, y lo demás se reclamará.") != std::string::npos);
-    CHECK(straight.find("Anoche los de abajo se llevaron la vaca de tu casa: juntas gente para salir") != std::string::npos);
+    CHECK(straight.find("Anoche los de abajo se llevaron las dos vacas de tu casa: juntas gente para salir") != std::string::npos);
     CHECK(straight.find("Juntaste gente y salisteis") != std::string::npos);
     // Calidad 0082: with grinding as strength work the party of seed 9 no longer reaches them
     // («ya» goes out with two); the talk with the thieves lost its scenario here.
