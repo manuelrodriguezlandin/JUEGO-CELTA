@@ -42,6 +42,7 @@ constexpr std::uint64_t kStreamTag = 0x434E464C00000000ULL;  // "CNFL", as confl
 constexpr std::uint64_t kPurposeDawn = 10;  // the trail at dawn: (its theft's event, the day)
 constexpr std::uint64_t kPurposeCase = 11;  // the clues of a day: (case number, day)
 constexpr std::uint64_t kPurposeAct = 12;   // an accusation or a herd shown: (case number, day x 16 + neighbour)
+constexpr std::uint64_t kPurposeAsk = 13;   // what the one who asked brings back: (case number, day x 16 + neighbour)
 constexpr std::uint8_t kNone = conflict_value::kNoNeighbour;
 
 std::uint64_t stream_key(std::uint64_t purpose, std::uint64_t a, std::uint64_t b) {
@@ -188,7 +189,17 @@ void ConflictSystem::open_case(World& world, const Chase& chase) {
         add_clue(world, c, said_outsiders ? theft_code::kClueNight : theft_code::kClueNightLocal, kNone, 1, side, false);
     }
     c.state = theft_code::kUnknown;
+    c.dawn = how;
     set_state(world, c, how);
+}
+
+// P1447: the trail lost (rain or river) and nobody heard them.
+bool ConflictSystem::trail_lost(const Chase& chase) const noexcept {
+    if (chase.heard) return false;
+    for (auto it = cases_.rbegin(); it != cases_.rend(); ++it) {
+        if (it->origin == chase.origin) return it->dawn == theft_code::kHowRain || it->dawn == theft_code::kHowRiver;
+    }
+    return false;
 }
 
 void ConflictSystem::add_clue(World& world, TheftCase& k, std::uint8_t clue, std::uint8_t neighbour, std::uint8_t weight,
@@ -231,6 +242,7 @@ void ConflictSystem::known(World& world, TheftCase& k, std::uint8_t how, bool pr
     k.suspects = bit(k.thief);
     world.record_event(event_kind::kTheftKnowledge, k.house, k.thief,
                        theft_code::knowledge_value(theft_code::kKnown, how, k.suspects, k.number));
+    if (proof) close_sworn(world, k);
     if (was_known) return;
     if (k.phase == theft_code::kLetBe && k.proof && k.conflict != 0) {
         // Dropped, and then the beast seen: the claim again, for what is still missing.
@@ -253,6 +265,31 @@ void ConflictSystem::known(World& world, TheftCase& k, std::uint8_t how, bool pr
         if (!c.claims.empty()) k.conflict = open_conflict(world, std::move(c));
     }
     if (k.phase != theft_code::kClosed) close_case(world, k, theft_code::kEndKnown);
+}
+
+// P1446 (Iria §21.6.5): the insult of those who denied and swore closes,
+// without anything for them, once the proof is seen by all (the beast seen,
+// the herd shown or the party that faced them); never by the clues alone.
+std::vector<std::uint32_t> ConflictSystem::sworn_insults(const World& world, const TheftCase& k) const {
+    std::vector<std::uint32_t> found;
+    const std::span<const Event> log = world.events().events();
+    for (const std::uint32_t id : open_) {
+        const Conflict& c = conflicts_[id - 1];
+        if (!c.open() || c.cause != conflict_code::kCauseInsults || c.ours_complain || c.neighbour != k.thief || c.origin < 0 ||
+            static_cast<std::size_t>(c.origin) >= log.size()) {
+            continue;
+        }
+        const Event& e = log[static_cast<std::size_t>(c.origin)];
+        if (e.kind == event_kind::kAccusation && theft_code::number_of(e.value) == k.number &&
+            theft_code::act_of(e.value) == theft_code::kDenied) {
+            found.push_back(id);
+        }
+    }
+    return found;
+}
+
+void ConflictSystem::close_sworn(World& world, const TheftCase& k) {
+    for (const std::uint32_t id : sworn_insults(world, k)) close(world, conflicts_[id - 1], conflict_code::kFadeAway);
 }
 
 void ConflictSystem::close_case(World& world, TheftCase& k, std::uint8_t why) {
@@ -297,6 +334,29 @@ void ConflictSystem::daily_cases(World& world) {
     const std::int64_t today = world.days_elapsed();
     const ConflictParams& p = data_.params;
     std::erase_if(asking_, [today](const AskAround& a) { return a.day < today; });
+    // P1443: who went to ask comes back with something to say (in the order given).
+    const std::vector<AskAround> back = asking_;
+    for (const AskAround& a : back) {
+        if (a.day != today || a.number == 0 || a.number > cases_.size() || a.neighbour >= neighbour_code::kCount) continue;
+        TheftCase& k = cases_[a.number - 1];
+        Rng rng = world.stream(stream_key(kPurposeAsk, k.number, static_cast<std::uint64_t>(today) * 16 + a.neighbour));
+        std::uint8_t answer = theft_code::kAskNothing;
+        const bool guilty = a.neighbour == k.thief && k.phase != theft_code::kClosed;
+        if (guilty && rng.chance(p.ask_seen)) {
+            answer = theft_code::kAskSeen;
+        } else if (rng.chance(guilty ? p.ask_clean_false : p.ask_clean)) {
+            answer = theft_code::kAskNoNew;
+        }
+        world.record_event(event_kind::kAskBack, a.person, a.neighbour, theft_code::act_value(answer, k.number));
+        if (k.phase == theft_code::kClosed) continue;
+        if (answer == theft_code::kAskSeen) {
+            k.proof = true;
+            known(world, k, theft_code::kHowProof, true);
+        } else if (answer == theft_code::kAskNoNew && k.weight[a.neighbour] > 0) {
+            k.weight[a.neighbour] = static_cast<std::uint8_t>(k.weight[a.neighbour] - 1);  // weak: nobody struck off
+            set_state(world, k, theft_code::kHowClue);
+        }
+    }
     for (TheftCase& k : cases_) {
         if (k.phase == theft_code::kClosed) continue;
         Conflict* c = k.conflict != 0 ? &conflicts_[k.conflict - 1] : nullptr;
@@ -431,19 +491,36 @@ void ConflictSystem::accuse(World& world, TheftCase& k, std::uint8_t neighbour) 
             close_case(world, k, theft_code::kEndCeded);
             return;
         }
-        // They deny and swear with theirs: the suspicion stays.
+        // They deny and swear with theirs: the suspicion stays. P1446: and,
+        // as the innocent, they leave offended and claim the insult (the same
+        // conflict as an accusation in false: both read the same outside).
         world.record_event(event_kind::kAccusation, k.house, neighbour, theft_code::act_value(theft_code::kDenied, k.number));
         k.lied = true;
-        if (k.conflict != 0) add_grudge(conflict_value::kNoNeighbour, neighbour, p.deny_distrust, today, years(), k.conflict);
+        Conflict r;
+        r.cause = conflict_code::kCauseInsults;
+        r.scale = conflict_scale::kB;
+        r.weight = static_cast<std::uint8_t>(p.false_weight);
+        r.witnesses = true;
+        r.origin = static_cast<std::int64_t>(event);
+        r.house = k.house;
+        r.neighbour = neighbour;
+        r.ours_complain = false;
+        offence_open_ = true;
+        const std::uint32_t offence = open_conflict(world, std::move(r));
+        offence_open_ = false;
+        const std::uint32_t named = offence != 0 ? offence : k.conflict;
+        if (named != 0) add_grudge(conflict_value::kNoNeighbour, neighbour, p.deny_distrust, today, years(), named);
         recompute_distrust(today);
         return;
     }
     // Not them: they deny and swear too, and it is an offence of ours (Iria §3.8).
+    // P1446: accusing whom nobody pointed at (suspicion 0 in this theft) weighs more.
+    const bool unpointed = k.weight[neighbour] == 0;
     world.record_event(event_kind::kAccusation, k.house, neighbour, theft_code::act_value(theft_code::kFalse, k.number));
     Conflict r;
     r.cause = conflict_code::kCauseInsults;
     r.scale = conflict_scale::kB;
-    r.weight = static_cast<std::uint8_t>(p.false_weight);
+    r.weight = static_cast<std::uint8_t>(unpointed ? p.unpointed_weight : p.false_weight);
     r.witnesses = true;
     r.origin = static_cast<std::int64_t>(event);
     r.house = k.house;
@@ -534,7 +611,7 @@ OrderResult ConflictSystem::on_theft_order(World& world, const Order& order) {
         k->ordered = true;
         k->asked = static_cast<std::uint8_t>(q[0]);
         k->asked_until = today + data_.params.ask_days;
-        asking_.push_back(AskAround{order.target, today});
+        asking_.push_back(AskAround{order.target, today, k->number, static_cast<std::uint8_t>(q[0])});
         return OrderResult::applied();
     }
     // 826, 827, 828: target a member of the house robbed.

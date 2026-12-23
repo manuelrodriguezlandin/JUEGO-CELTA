@@ -1002,6 +1002,12 @@ void TextGame::report(std::ostream& final_out) {
         keep_last();
         deferred.clear();
     };
+    // P1441: the case's events of a stop of today are told in the stop, not here.
+    std::vector<std::size_t> in_stop;
+    if (war_on()) {
+        for (const CaseStop& stop : case_stops(*conflicts_, world_, today)) in_stop.insert(in_stop.end(), stop.events.begin(), stop.events.end());
+    }
+    const Event* const log_base = world_.events().events().data();
     for (const Event& e : world_.events().between(reported_until_ + 1, today)) {
         if (!deferred.empty() && (e.kind != event_kind::kWound || e.day != deferred_day)) flush_deferred();
         tag_lines(e.day);
@@ -1271,6 +1277,8 @@ void TextGame::report(std::ostream& final_out) {
             case event_kind::kAccusation:
             case event_kind::kShowHerd:
             case event_kind::kCaseClosed:
+            case event_kind::kAskBack:  // P1443
+                if (std::find(in_stop.begin(), in_stop.end(), static_cast<std::size_t>(&e - log_base)) != in_stop.end()) break;
                 // Stage 4 of C1 (§16.5): each line once a day (two of theirs wounded say it once).
                 if (const std::string line = war_event_line(e); !line.empty() &&
                                                                 std::find(lines.begin(), lines.end(), when + line) == lines.end()) {
@@ -1399,8 +1407,9 @@ void TextGame::report(std::ostream& final_out) {
                 if (order_kind::is_zone(static_cast<std::uint32_t>(e.value))) break;      // the zone's own line
                 if (order_kind::is_command(static_cast<std::uint32_t>(e.value))) break;   // the errand's or the imposition's line
                 // 0085: acusar, ver-ganado and dejarlo have the theft's own line.
+                // P1443: preguntar too (its line is the one who comes back), save with --pruebas.
                 if (order_kind::is_theft(static_cast<std::uint32_t>(e.value)) &&
-                    static_cast<std::uint32_t>(e.value) != order_kind::kAskAround) {
+                    (static_cast<std::uint32_t>(e.value) != order_kind::kAskAround || !options_.details)) {
                     break;
                 }
                 lines.push_back(when + "orden " + std::to_string(e.subject) + " («" +
@@ -1641,6 +1650,7 @@ void TextGame::report(std::ostream& final_out) {
     }
     mark(ReportPart::kEve);
     show_theft_stop(out);  // W15: the stop of a theft (ADR 0063 §16.2.4)
+    show_case_stop(out);   // P1441: what is known of a theft
     mark(ReportPart::kTheft);
     parts.text = std::move(out).str();
     final_out << parts.text;
@@ -2316,8 +2326,7 @@ void TextGame::advance(std::int64_t days, std::ostream& out) {
     // W15 (ADR 0063 §16.2.4): a theft stops the time at the end of its day.
     const std::int64_t stepped = step_checked(days);
     if (stepped < days) {
-        out << "(Se corta el tiempo tras " << stepped << (stepped == 1 ? " día" : " días")
-            << ": esta noche se han llevado ganado.)\n";
+        out << "(Se corta el tiempo tras " << stepped << (stepped == 1 ? " día" : " días") << ": " << last_stop_why_ << ".)\n";
     }
     report(out);
 }
@@ -3015,11 +3024,11 @@ void TextGame::show_works(std::ostream& out) const {
     }
     out << "  Hoy en obra: " << people.size() << (people.size() == 1 ? " persona" : " personas");
     if (!halves.empty()) {
-        // P1315: in jornadas, also each place («castro, una jornada y media»).
+        // P1315: in jornadas, also each place («castro: una jornada y media», Iria §21.6.9).
         out << ", " << jornadas_words(static_cast<std::int64_t>(halves.size())) << " (";
         bool first = true;
         for (const auto& [place, n] : places) {
-            out << (first ? "" : " · ") << lower_first(place) << ", " << jornadas_words(static_cast<std::int64_t>(n));
+            out << (first ? "" : " · ") << lower_first(place) << ": " << jornadas_words(static_cast<std::int64_t>(n));
             first = false;
         }
         out << ")";
@@ -3474,6 +3483,7 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
                            "                 sin motivo, confianza)\n"
                            "  perseguir ya|juntar <n>|dejar   ·   encuentro pelear|hablar|asustar|dejar   en la parada de un robo:\n"
                            "                 qué hace la partida al alba y qué hacer si los alcanzan\n"
+                           "  robos · acusar <robo> <vecino> · ver-ganado <robo> <vecino> · preguntar <persona> <robo> <vecino> · dejarlo <robo>\n"
                            "  plan           quién encabeza, quién sale, quién vela y quién cura si vienen («(por defecto)»: lo que sale solo)\n"
                            "  papel <persona> <papel>   salen, vigia, cura, avisa, encabeza, puerta, ganado, refugio o defecto\n"
                          : "")

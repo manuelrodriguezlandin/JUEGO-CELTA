@@ -1231,6 +1231,15 @@
       "certeza": "equilibrio",
       "documento": "docs/diseno/guerra.md",
       "nota": "Cicatriz: sin efecto; siempre tras un corte o un pinchazo curados (cicatriz de la herida). No cuenta en W16. guerra.md §7.1.1 (matiz 2a de 0058; P666, P773; ADR 0063 §16.2.1). Para siempre: nunca se quita."
+    },
+    {
+      "id": "rastro_alcance",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 0.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "En un robo que nadie oyó y cuyo rastro se pierde (lluvia o río), el alcance de la partida se multiplica por esto: sin huellas, solo los alcanzan si aciertan por dónde se fueron. ADR 0063 §21.5.8 (P1447). Sin medir."
     }
   ]
 }

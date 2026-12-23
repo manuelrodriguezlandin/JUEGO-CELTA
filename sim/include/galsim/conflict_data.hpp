@@ -434,6 +434,10 @@ struct ConflictParams {
     // After the first measure (conflictos.md §17.13; P1429, P1432).
     std::int32_t false_fame = 20;          // acusar_falso_fama
     Fixed night_speech_wrong;              // testigo_noche_falla
+    Fixed ask_seen;                        // preguntar_res (P1443)
+    Fixed ask_clean;                       // preguntar_limpio (P1443)
+    Fixed ask_clean_false;                 // preguntar_limpio_falso (P1443)
+    std::int32_t unpointed_weight = 3;     // acusar_sin_nada_peso (P1446)
 };
 
 struct ConflictData {
@@ -651,6 +655,7 @@ struct WarParams {
     Fixed after_morale;                    // ir_tras_animo
     std::int32_t after_distrust = 40;      // ir_tras_recelo
     Fixed after_reach;                     // ir_tras_alcance (P1430)
+    Fixed trail_lost_reach;                // rastro_alcance (P1447)
     // The enclosure at night (conflictos.md §17.3.1, P1411).
     Fixed pen_lookout;                     // cercado_vigia
     Fixed pen_no_lookout;                  // cercado_sin_vigia

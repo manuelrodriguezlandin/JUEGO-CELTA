@@ -328,6 +328,10 @@ constexpr ParamSlot<ConflictParams> kConflictParameters[] = {
     {"sin_jugador_dejar_dias", "dias", &ConflictParams::auto_let_be_days, nullptr, 1, 3650},
     {"acusar_falso_fama", "fama", &ConflictParams::false_fame, nullptr, 0, 100},
     {"testigo_noche_falla", "parte", nullptr, &ConflictParams::night_speech_wrong, 0, 1},
+    {"preguntar_res", "parte", nullptr, &ConflictParams::ask_seen, 0, 1},
+    {"preguntar_limpio", "parte", nullptr, &ConflictParams::ask_clean, 0, 1},
+    {"preguntar_limpio_falso", "parte", nullptr, &ConflictParams::ask_clean_false, 0, 1},
+    {"acusar_sin_nada_peso", "peso", &ConflictParams::unpointed_weight, nullptr, 1, 4},
 };
 
 constexpr ParamSlot<WarParams> kWarParameters[] = {
@@ -423,6 +427,7 @@ constexpr ParamSlot<WarParams> kWarParameters[] = {
     {"ir_tras_animo", "multiplicador", nullptr, &WarParams::after_morale, 0, 1},
     {"ir_tras_recelo", "recelo", &WarParams::after_distrust, nullptr, 0, 100},
     {"ir_tras_alcance", "parte", nullptr, &WarParams::after_reach, 0, 1},
+    {"rastro_alcance", "multiplicador", nullptr, &WarParams::trail_lost_reach, 0, 1},
     {"cercado_vigia", "parte", nullptr, &WarParams::pen_lookout, 0, 1},
     {"cercado_sin_vigia", "parte", nullptr, &WarParams::pen_no_lookout, 0, 1},
     {"cercado_huyen_todo", "parte", nullptr, &WarParams::pen_flee_all, 0, 1},

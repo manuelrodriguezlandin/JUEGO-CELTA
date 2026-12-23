@@ -421,6 +421,12 @@ inline constexpr std::uint32_t kCaseClosed = 125;
 inline constexpr std::uint32_t kPenTheft = 126;
 // 127-129 reserved: going to their castro (P1412).
 inline constexpr std::uint32_t kLastTheftEvent = 129;
+// 130-139: the investigation after its QA 1 (ADR 0063 §21.5).
+// kAskBack (P1443): the one who went to ask (order 829) comes back at the end
+// of the day: subject = that person, object = the neighbour asked, value =
+// theft_code::act_value (kAskSeen, kAskNoNew, kAskNothing; the case number).
+inline constexpr std::uint32_t kAskBack = 130;
+inline constexpr std::uint32_t kLastInvestigationEvent = 139;
 
 // Kinds in [kTestFirst, kTestLast] are reserved for the automated tests.
 inline constexpr std::uint32_t kTestFirst = 0xFFFF0000U;

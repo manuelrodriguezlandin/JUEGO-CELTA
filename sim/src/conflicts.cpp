@@ -341,10 +341,12 @@ std::array<Fixed, conflict_code::kOutcomes> ConflictSystem::weights(const World&
     if (c.thieves == 1) apply(kFactorThieves);
     if (c.thieves == 2) apply(kFactorThievesLate);
     // 0085 (P1415): the claim with proof, and they had denied and sworn.
+    bool seen = false;
     for (const TheftCase& k : cases_) {
         if (k.conflict != c.id || !k.proof) continue;
         apply(kFactorProof);
         if (k.lied) apply(kFactorLied);
+        seen = true;
         break;
     }
     if (defence_on() && c.house != kNobody) {
@@ -364,6 +366,12 @@ std::array<Fixed, conflict_code::kOutcomes> ConflictSystem::weights(const World&
     if (c.inside() && w[kFight] > Fixed::zero() && pair_fought(c.house, c.accused, world.days_elapsed())) {
         capped = w[kFight];
         w[kFight] = Fixed::zero();
+    }
+    // P1444: with its beast seen in another's herd, a house does not let it
+    // pass in its first step (M1 never fades away; M2 and M3 as always).
+    if (seen && c.moment == conflict_value::kM1) {
+        if (quelled != nullptr) *quelled = Fixed::zero();
+        w[kFadeAway] = Fixed::zero();
     }
     // The outcomes of the moments already passed are gone.
     if (c.moment >= conflict_value::kM2) {
@@ -2405,7 +2413,10 @@ std::uint64_t ConflictSystem::state_hash() const noexcept {
         for (const AskAround& a : asking_) {
             h = hash_mix(h, a.person);
             h = hash_mix(h, static_cast<std::uint64_t>(a.day));
+            h = hash_mix(h, a.number);
+            h = hash_mix(h, a.neighbour);
         }
+        for (const TheftCase& k : cases_) h = hash_mix(h, k.dawn);
     }
     // Stage 4b, only with roles given or someone who asked to go.
     if (plan_state()) {
@@ -2699,6 +2710,14 @@ void ConflictSystem::save(Writer& out) const {
     for (const AskAround& a : asking_) {
         out.u32(a.person);
         out.i64(a.day);
+    }
+    // The eighth part (ADR 0063 §21.5, P1443, P1447): the trail at dawn of each
+    // case and what each order 829 asks; a block of before ends before it.
+    if (cases_.empty() && asking_.empty()) return;
+    for (const TheftCase& k : cases_) out.u8(k.dawn);
+    for (const AskAround& a : asking_) {
+        out.u32(a.number);
+        out.u8(a.neighbour);
     }
 }
 
@@ -3257,6 +3276,17 @@ bool ConflictSystem::load(Reader& in) {
             if (!in.ok() || a.person == kNobody || a.person > kMaxPeople || a.day < 0 || a.day > kMaxDay) return false;
         }
         if (answered == 0 && cases.empty() && asking.empty()) return false;  // written only when there is something
+        if (!in.at_end()) {  // the eighth part
+            for (TheftCase& k : cases) {
+                k.dawn = in.u8();
+                if (!in.ok() || (k.dawn > theft_code::kHowCleared && k.dawn != theft_code::kHowUnread)) return false;
+            }
+            for (AskAround& a : asking) {
+                a.number = in.u32();
+                a.neighbour = in.u8();
+                if (!in.ok() || a.number > cases.size() || !code_or_none(a.neighbour)) return false;
+            }
+        }
     }
     if (!in.ok() || !in.at_end()) return false;
     cases_ = std::move(cases);

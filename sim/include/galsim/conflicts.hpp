@@ -400,6 +400,7 @@ inline constexpr std::uint8_t kHowNoTrail = 6;   // nobody followed it
 inline constexpr std::uint8_t kHowSeveral = 7;   // the trail goes towards several
 inline constexpr std::uint8_t kHowClue = 8;      // a clue
 inline constexpr std::uint8_t kHowCleared = 9;   // a neighbour cleared
+inline constexpr std::uint8_t kHowUnread = 0xFF; // TheftCase::dawn of a game saved before the eighth part
 // The clues (event 122).
 inline constexpr std::uint8_t kClueTrail = 0;   // a direction
 inline constexpr std::uint8_t kClueNight = 1;   // «no hablaban como los de aquí»
@@ -431,6 +432,10 @@ inline constexpr std::uint8_t kClean = 2;    // not there: cleared
 // Order 826 p0 and 827 p0 for a theft (0 is the El común stage 5, not yet).
 inline constexpr std::int64_t kAskShowHerd = 1;
 inline constexpr std::int64_t kLetBeCase = 1;
+// What the one who went to ask brings back (event 130, P1443).
+inline constexpr std::uint8_t kAskSeen = 0;     // the beast seen in their herd: the proof
+inline constexpr std::uint8_t kAskNoNew = 1;    // «allí dicen que no ha entrado ganado nuevo» (weak, for them)
+inline constexpr std::uint8_t kAskNothing = 2;  // «allí nadie sabe nada»
 // Event 121 value: state (bits 0-3), how (4-11), suspects mask (16-31), the
 // case number (32-63). Subject the house robbed, object the neighbour known
 // (kNoNeighbour if not known: the truth is never in it otherwise).
@@ -485,6 +490,7 @@ struct TheftCase {
     std::uint8_t asked = conflict_value::kNoNeighbour;  // 829: where it was asked
     std::int64_t asked_until = -1;
     std::int64_t closed = -1;
+    std::uint8_t dawn = theft_code::kHowUnread;  // the trail at dawn (P1447; the eighth part)
     friend bool operator==(const TheftCase&, const TheftCase&) = default;
 };
 
@@ -493,6 +499,8 @@ struct TheftCase {
 struct AskAround {
     PersonId person = kNobody;
     std::int64_t day = 0;
+    std::uint32_t number = 0;                              // the case (P1443; the eighth part)
+    std::uint8_t neighbour = conflict_value::kNoNeighbour;  // where they ask
     friend bool operator==(const AskAround&, const AskAround&) = default;
 };
 
@@ -845,6 +853,10 @@ public:
     // The open case of a house (the newest; nullptr if none). One definition
     // for the orders 826-829 with case 0 and the text.
     const TheftCase* open_case_of(PersonId house) const noexcept;
+    // P1447: the theft of `chase` was not heard and its trail is lost (rain or river).
+    bool trail_lost(const Chase& chase) const noexcept;
+    // P1446: the open insults of those who denied the accusation of case `k` (by the 123 that opened them).
+    std::vector<std::uint32_t> sworn_insults(const World& world, const TheftCase& k) const;
     // Whether the claim `conflict` waits for its case (not known yet).
     bool claim_waits(std::uint32_t conflict) const noexcept;
     // The neighbours that could have robbed us this year (bit = code).
@@ -1037,6 +1049,7 @@ private:
     void set_state(World& world, TheftCase& k, std::uint8_t how);
     void known(World& world, TheftCase& k, std::uint8_t how, bool proof);
     void close_case(World& world, TheftCase& k, std::uint8_t why);
+    void close_sworn(World& world, const TheftCase& k);
     // `keep` strikes off the others; with `narrow` false it only says whom
     // the weight goes to (the weak clue that can be wrong, P1432).
     void add_clue(World& world, TheftCase& k, std::uint8_t clue, std::uint8_t neighbour, std::uint8_t weight,

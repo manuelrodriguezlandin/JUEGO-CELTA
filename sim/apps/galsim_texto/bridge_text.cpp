@@ -22,11 +22,13 @@ std::vector<TextGame::Warning> TextGame::warnings(bool mountain_only) const {
     if (life_ != nullptr && (!mountain_only || mountain)) {
         for (const TimeCut& c : life_->common_cuts(world_, castro_)) {
             if (mountain_only && c.kind != cut_code::kFireEscape && c.kind != cut_code::kBurnEve) continue;
+            if (c.kind == cut_code::kDeath && violent_today(static_cast<PersonId>(c.who))) continue;  // P1448 says it
             found.push_back(Warning{c, false, cut_words(c)});
         }
     }
-    // W15 (ADR 0063 §16.2.4): a theft stops the time at the end of its day; also a forced «dejar» (P1084).
-    if (theft_stop(true)) found.push_back(Warning{TimeCut{}, true, "esta noche se han llevado ganado"});
+    // W15 (ADR 0063 §16.2.4): a theft stops the time at the end of its day; also a forced «dejar» (P1084);
+    // what is known of a theft (P1441) and the fights not decided (P1448).
+    for (Warning& w : war_warnings(true)) found.push_back(std::move(w));
     return found;
 }
 

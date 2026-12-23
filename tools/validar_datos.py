@@ -3060,6 +3060,11 @@ CONFLICT_PARAMETERS = {
     # Tras la primera medida (conflictos.md §17.13; P1429, P1432).
     "acusar_falso_fama": ("fama", 0, 100, "int"),
     "testigo_noche_falla": ("parte", 0, 1, "num"),
+    # Tras la QA 1 del robo (ADR 0063 §21.5.4 y §21.5.7, P1443, P1446).
+    "preguntar_res": ("parte", 0, 1, "num"),
+    "preguntar_limpio": ("parte", 0, 1, "num"),
+    "preguntar_limpio_falso": ("parte", 0, 1, "num"),
+    "acusar_sin_nada_peso": ("peso", 1, 4, "int"),
 }
 
 WAR_PARAMETERS = {
@@ -3168,6 +3173,8 @@ WAR_PARAMETERS = {
     "cercado_edad_min": ("anios", 10, 30, "int"),
     "cercado_edad_max": ("anios", 30, 90, "int"),
     "cercado_animo": ("multiplicador", 0, 1, "num"),
+    # Sin huellas (ADR 0063 §21.5.8, P1447).
+    "rastro_alcance": ("multiplicador", 0, 1, "num"),
 }
 
 

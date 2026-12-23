@@ -269,7 +269,7 @@ int galsim_game_warning(const galsim_game* game, uint32_t index, galsim_warning*
     galsim_warning r{};
     r.day = game->warnings_day;
     r.who = w.theft ? 0U : w.cut.who;
-    r.cause = w.theft ? GALSIM_WARNING_THEFT : w.cut.kind;
+    r.cause = w.theft ? GALSIM_WARNING_THEFT : w.cause != 0 ? w.cause : w.cut.kind;
     r.detail = w.theft ? 0U : w.cut.detail;
     *out = r;
     return 1;

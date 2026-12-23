@@ -291,7 +291,10 @@ Fixed ConflictSystem::reach_of(const Chase& chase) const {
     const std::int32_t far = std::min(minutes, w.reach_far_minutes);
     reach += Fixed::from_raw(w.reach_far.raw() / w.reach_far_minutes * far);
     if (chase.delay >= 1 && minutes < w.reach_near_minutes) reach = reach * w.reach_near_mult;
-    return std::clamp(reach, w.reach_min, w.reach_max);
+    reach = std::clamp(reach, w.reach_min, w.reach_max);
+    // P1447: without a trail and unheard, only if they guess the way (after the clamp: below reach_min too).
+    if (trail_lost(chase)) reach = reach * w.trail_lost_reach;
+    return reach;
 }
 
 Fixed ConflictSystem::strength_of(const Chase& chase) const {

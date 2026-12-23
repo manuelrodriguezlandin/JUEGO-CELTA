@@ -178,6 +178,8 @@ public:
         std::int64_t chat_cuts_waiting = 0;  // CH11: the time cut by a chat while waiting or sleeping
         std::int64_t left_unshown = 0;       // PA1: a task left that was never shown as expected
         std::int64_t theft_stops = 0;        // W15: the time of El común stopped by a theft (ADR 0063 §16.2.4)
+        std::int64_t case_stops = 0;         // P1441: ... by what is known of a theft
+        std::int64_t fight_stops = 0;        // P1448 (CT-W1): ... by a revenge announced or one of ours hurt in a fight
         std::int64_t relays = 0;             // P1191: lives that ended (death or leaving) in Una vida
         std::int64_t relay_ends = 0;         // ... with nobody of her house nor her blood (VM2, shown)
         std::int64_t third_person = 0;       // TP1 (Iria, QA 4): a chat naming her, its speaker or her house as another's
@@ -239,7 +241,10 @@ public:
         TimeCut cut;
         bool theft = false;
         std::string words;
+        std::uint32_t cause = 0;  // a stop of the text alone (kWarning...; 0: the cut's kind, or the theft)
     };
+    static constexpr std::uint32_t kWarningTheftCase = 101;  // P1441: more is known of a theft (who: the case)
+    static constexpr std::uint32_t kWarningFight = 102;      // P1448: a revenge announced, one of ours in bed or dead of a fight
     std::vector<Warning> warnings(bool mountain_only) const;
     // ---- block 5, Una vida (c_game.cpp, bridge_text.cpp): the last view of a slot or
     // of the night, as show_slot and show_night wrote it, with the end of each part
@@ -629,6 +634,20 @@ private:
     bool theft_stop(bool forced = false) const;
     std::int64_t step_checked(std::int64_t days);
     void show_theft_stop(std::ostream& out) const;
+    // After the QA 1 of the theft (ADR 0063 §21.5): the stop of a case that is
+    // known (P1441), the fights not decided (P1448) and all the war's stops of today.
+    struct CaseStop {
+        std::uint32_t number = 0;
+        std::vector<std::size_t> events;  // the case's events of the day (told in the stop, not in the news)
+    };
+    std::vector<CaseStop> case_stops(const ConflictSystem& cs, const World& w, std::int64_t day) const;
+    std::string case_future_line(const TheftCase& k, const ConflictSystem& cs, const World& w, std::int64_t day) const;
+    void show_case_stop(std::ostream& out) const;
+    std::vector<std::string> fight_stops(std::uint32_t& kinds) const;
+    std::vector<Warning> war_warnings(bool forced) const;
+    std::string last_stop_why_;  // why step_checked stopped
+    void count_stop(const Warning& w);
+    bool violent_today(PersonId id) const;
     std::string slot_activity_name(PersonId id, std::size_t slot, std::uint8_t activity) const;
     std::string chase_line(const Event& e, const ConflictSystem& source, const World& w, bool lived) const;
     mutable bool last_line_yours_ = false;  // the last chase_line was in second person (Una vida, P1099)
@@ -651,6 +670,13 @@ private:
     bool theft_known_on(const ConflictSystem& cs, const World& w, std::uint32_t conflict, std::int64_t day) const;
     std::string theft_case_line(const Event& e, const ConflictSystem& cs, const World& w) const;
     void theft_command(const std::string& command, std::span<const std::string_view> words, std::ostream& out);
+    bool theft_cases_on() const noexcept;
+    std::string case_house(PersonId house) const;
+    bool act_ordered(std::int64_t day, std::uint32_t kind) const;
+    std::string case_short_line(const Event& e, const TheftCase& k) const;
+    std::vector<std::string> case_marks(const TheftCase& k) const;
+    std::string case_state_words(const TheftCase& k) const;
+    void show_thefts(std::ostream& out) const;
     bool wound_infected(PersonId id, std::int64_t day, const ConflictSystem* source) const;
     std::string violent_death_line(const Event& death) const;
     std::vector<std::pair<std::int64_t, std::string>> stance_cost_lines(std::int64_t from, std::int64_t to) const;

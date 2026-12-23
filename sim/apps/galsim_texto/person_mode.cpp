@@ -880,7 +880,7 @@ void TextGame::write_night(std::ostream& out, ViewText& view) {
                kind == event_kind::kStanceChange ||
                kind == event_kind::kAskToGo || kind == event_kind::kWound || kind == event_kind::kTheftKnowledge ||
                kind == event_kind::kTheftClue || kind == event_kind::kAccusation || kind == event_kind::kShowHerd ||
-               kind == event_kind::kCaseClosed;
+               kind == event_kind::kCaseClosed || kind == event_kind::kAskBack;
     };
     for (std::size_t i = copy_events_from_; i < events.size(); ++i) {
         const Event& e = events[i];
@@ -2297,7 +2297,7 @@ void TextGame::follow_to(std::int64_t day, std::ostream& out) {
         std::string why;
         for (const Warning& w : warnings(true)) {
             why += (why.empty() ? "" : "; ") + w.words;
-            if (w.theft) ++stats_.theft_stops;
+            count_stop(w);
         }
         if (why.empty()) continue;
         out << "(Se corta el tiempo tras " << d + 1 << (d == 0 ? " día" : " días") << ": " << why << ".)\n";
@@ -2321,7 +2321,7 @@ void TextGame::follow_until_warning(std::ostream& out) {
         std::string why;
         for (const Warning& w : found) {
             why += (why.empty() ? "" : "; ") + w.words;
-            if (w.theft) ++stats_.theft_stops;
+            count_stop(w);
         }
         out << "(Se corta el tiempo tras " << d + 1 << (d == 0 ? " día" : " días") << ": " << why << ".)\n";
         forced_stop_ = true;

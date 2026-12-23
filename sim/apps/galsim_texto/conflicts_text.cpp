@@ -818,18 +818,28 @@ bool TextGame::theft_stop(bool forced) const {
     return false;
 }
 
+void TextGame::count_stop(const Warning& w) {
+    if (w.theft) ++stats_.theft_stops;
+    if (w.cause == kWarningTheftCase) ++stats_.case_stops;
+    if (w.cause == kWarningFight) ++stats_.fight_stops;
+}
+
 std::int64_t TextGame::step_checked(std::int64_t days) {
     if (!war_on()) {
         world_.step_days(days);
         return days;
     }
+    last_stop_why_.clear();
     for (std::int64_t d = 0; d < days; ++d) {
         world_.step_days(1);
         note_parties();
-        if (theft_stop()) {
-            ++stats_.theft_stops;
-            return d + 1;
+        const std::vector<Warning> found = war_warnings(false);
+        if (found.empty()) continue;
+        for (const Warning& w : found) {
+            last_stop_why_ += (last_stop_why_.empty() ? "" : "; ") + w.words;
+            count_stop(w);
         }
+        return d + 1;
     }
     return days;
 }
@@ -964,17 +974,22 @@ void TextGame::show_theft_stop(std::ostream& out) const {
     for (const Chase& c : conflicts_->chases()) {
         if (c.theft_day != today || count(c.heads) == 0 || (!c.can && !forced_stop_)) continue;
         const std::string fuera = people(told_speech(neighbours_->neighbours(), c.neighbour));
+        // P1450 (Iria §21.6.7): the theft nobody heard, titled as what the dawn will show.
+        const std::string title = c.heard ? "\nROBO DE ESTA NOCHE · " + capital(conflict_house(c.house)) + " · " + the_heads(c.heads) +
+                                                " · " + stop_trail_words(c, *conflicts_, world_)
+                                          : "\nROBO DE ANOCHE · " + capital(conflict_house(c.house)) + " · " + the_heads(c.heads) +
+                                                " · nadie lo oyó; al alba: " + stop_trail_words(c, *conflicts_, world_);
+        // P1447 (Iria §21.6.6): without a trail, after it.
+        const std::string no_trail =
+            conflicts_->trail_lost(c) ? "  Sin huellas que seguir, solo los alcanzarán si aciertan por dónde se fueron.\n" : "";
         if (!c.can) {
             // P1084: a forced «dejar», without the options of the chase.
-            out << "\nROBO DE ESTA NOCHE · " << capital(conflict_house(c.house)) << " · " << the_heads(c.heads)
-                << " · " << stop_trail_words(c, *conflicts_, world_) << "\n"
+            out << title << "\n"
                 << "  No hay dos que puedan ir tras ellos. Nadie sale; " << conflict_house(c.house) << " lo reclamará.\n"
                 << "  Para la próxima: postura atentos|peligro | papel <persona> vigia\n";
             continue;
         }
-        out << "\nROBO DE ESTA NOCHE · " << capital(conflict_house(c.house)) << " · " << the_heads(c.heads) << " · "
-            << stop_trail_words(c, *conflicts_, world_)
-            << (c.heard ? " (se oyó: aún se puede salir tras ellos esta noche)" : " (nadie lo ha oído: se sabrá al alba)") << "\n";
+        out << title << (c.heard ? " (se oyó: aún se puede salir tras ellos esta noche)" : "") << "\n" << no_trail;
         out << stop_default_lines(c, false, world_, *conflicts_, agenda_);
         // P1092 (Iria §20.11.3): quien cura stays.
         const PersonId cure = conflicts_->healer(world_);
@@ -1062,7 +1077,8 @@ std::string TextGame::war_event_line(const Event& e, const ConflictSystem* from,
         case event_kind::kTheftClue:
         case event_kind::kAccusation:
         case event_kind::kShowHerd:
-        case event_kind::kCaseClosed: return theft_case_line(e, *source, w);
+        case event_kind::kCaseClosed:
+        case event_kind::kAskBack: return theft_case_line(e, *source, w);
         case event_kind::kStanceChange: {
             if (static_cast<SettlementId>(e.subject) != castro_) return {};
             const auto stance = static_cast<std::uint8_t>(e.object);
@@ -1231,6 +1247,8 @@ std::string TextGame::chase_line(const Event& e, const ConflictSystem& source, c
     const std::string lo = count(stolen) > 0 ? the_heads(stolen) : std::string("el ganado");
     const std::uint8_t went = chase_code::chase_went_of(e.value);
     if (e.subject == 0 || went == 0) {
+        // P1450: after your own «perseguir dejar» it was said by the order.
+        if (!vida() && chase_code::chase_ordered_of(e.value)) return {};
         const std::string casa = c != nullptr && c->house != kNobody ? conflict_house(c->house) : std::string("la casa robada");
         last_line_yours_ = casa == "tu casa";
         return "Nadie sale tras ellos: " + casa + " lo reclamará.";
@@ -2917,12 +2935,108 @@ std::string ours_said(const Heads& heads) {
 // «La han visto» / «Lo han visto» for the beast of `one_beast`.
 std::string seen_pronoun(const Heads& heads) { return one_beast(heads).starts_with("ese ") ? "Lo" : "La"; }
 
+
+constexpr const char* kMonthWords[12] = {"enero", "febrero", "marzo", "abril", "mayo", "junio",
+                                         "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"};
+
+// «16 de abril» (as `robos`).
+std::string day_month(std::int32_t start_year, std::int64_t day) {
+    const Date d = date_from_days(start_year, day);
+    return std::to_string(day_of_month(d.day_of_year)) + " de " + kMonthWords[month_of(d.day_of_year)];
+}
+
+// {la_res}: the beast seen, one only: «la vaca», «el cerdo»; of several of the species, «una de las ovejas».
+std::string the_beast(const Heads& heads) {
+    for (std::size_t k = 0; k < heads.size(); ++k) {
+        if (heads[k] <= 0) continue;
+        if (heads[k] == 1) return std::string(kFeminine[k] ? "la " : "el ") + kOne[k];
+        return std::string(kFeminine[k] ? "una de las " : "uno de los ") + kMany[k];
+    }
+    return "la res";
+}
+
+// {suya} of a beast: «Es nuestra.» / «Es nuestro.»
+std::string ours_word(const Heads& heads) {
+    for (std::size_t k = 0; k < heads.size(); ++k) {
+        if (heads[k] > 0) return kFeminine[k] ? "nuestra" : "nuestro";
+    }
+    return "nuestra";
+}
+
+// {verlo}: «verla», «verlo», «verlas», «verlos» for {lo}.
+std::string see_it(const Heads& heads) {
+    const bool many = count(heads) > 1;
+    return std::string(all_feminine(heads) ? (many ? "verlas" : "verla") : (many ? "verlos" : "verlo"));
+}
+
+Heads case_heads(const World& w, const TheftCase& k) {
+    const std::span<const Event> log = w.events().events();
+    if (k.origin < 0 || static_cast<std::size_t>(k.origin) >= log.size()) return {};
+    return theft_heads(TheftValue::unpack(log[static_cast<std::size_t>(k.origin)].value));
+}
+
+std::uint32_t number_in(const Event& e) { return static_cast<std::uint32_t>(static_cast<std::uint64_t>(e.value) >> 32); }
+
+bool case_event(const Event& e) {
+    return e.kind == event_kind::kTheftKnowledge || e.kind == event_kind::kTheftClue || e.kind == event_kind::kAccusation ||
+           e.kind == event_kind::kShowHerd || e.kind == event_kind::kCaseClosed || e.kind == event_kind::kAskBack;
+}
+
+// P1441: an event that cuts the time of a case: the core's mark (RI6), or what
+// leaves it known after its night by the clues or the proof.
+bool cutting(const Event& e, const TheftCase& k) {
+    if (e.kind == event_kind::kTheftClue) return theft_code::clue_cuts_of(e.value);
+    if (e.kind != event_kind::kTheftKnowledge || e.day <= k.day || theft_code::state_of(e.value) != theft_code::kKnown) return false;
+    const std::uint8_t how = theft_code::how_of(e.value);
+    return how == theft_code::kHowNarrowed || how == theft_code::kHowProof;
+}
+
+
+// {lo} of what comes back: «la vaca»; of fewer than were taken, «una de las dos ovejas» (Iria §21.6).
+std::string back_words(const Heads& back, const Heads& stolen) {
+    std::vector<std::string> parts;
+    for (std::size_t k = 0; k < back.size(); ++k) {
+        const std::int32_t n = back[k];
+        if (n <= 0) continue;
+        const std::int32_t of = std::max(stolen[k], n);
+        if (n == of) {
+            Heads one{};
+            one[k] = n;
+            parts.push_back(the_heads(one));
+            continue;
+        }
+        const std::string article = kFeminine[k] ? "las " : "los ";
+        parts.push_back(number_word(n, kFeminine[k]) + " de " + article + number_word(of, kFeminine[k]) + " " + kMany[k]);
+    }
+    return join(parts);
+}
+
 std::string a_beast(const Heads& heads) {
     static constexpr const char* kA[food_code::kSpecies] = {"una vaca", "una oveja", "una cabra", "un cerdo"};
     for (std::size_t k = 0; k < heads.size(); ++k) {
         if (heads[k] > 0) return kA[k];
     }
     return "una res";
+}
+
+}  // namespace
+
+namespace {
+
+// What they gave back when they ceded (the 55 «returned» right after the 123).
+std::string ceded_words(const Event& e, const World& w, const Heads& stolen) {
+    const std::span<const Event> all = w.events().events();
+    const auto at = static_cast<std::size_t>(&e - all.data());
+    Heads back{};
+    for (std::size_t i = at + 1; i < all.size() && all[i].day == e.day; ++i) {
+        const Event& f = all[i];
+        if (f.kind == event_kind::kAccusation || f.kind == event_kind::kCaseClosed) break;
+        if (f.kind != event_kind::kCompensationPaid || ((static_cast<std::uint64_t>(f.value) >> 32) & 0xFF) != conflict_value::kReturned) {
+            continue;
+        }
+        for (std::size_t k = 0; k < back.size(); ++k) back[k] += static_cast<std::int32_t>((static_cast<std::uint64_t>(f.value) >> (8 * k)) & 0xFF);
+    }
+    return count(back) > 0 ? back_words(back, stolen) : std::string("algo");
 }
 
 }  // namespace
@@ -3050,7 +3164,9 @@ std::string TextGame::theft_case_line(const Event& e, const ConflictSystem& cs, 
             const std::string fuera = them(e.object);
             const std::string head = capital(casa) + " acusa a " + fuera + ": «Vuestros jóvenes se llevaron lo nuestro. Devolvedlo.» ";
             if (theft_code::act_of(e.value) == theft_code::kCeded) {
-                return head + capital(fuera) + " no reconocen nada, pero devuelven algo: «Tomad esto, y que no se hable más.»";
+                // P1445 (Iria §21.6.4): what comes back, with its heads.
+                return head + capital(fuera) + " no reconocen nada, pero devuelven " + ceded_words(e, w, heads) +
+                       ": «Tomad, y que no se hable más.»";
             }
             // kDenied and kFalse read the same: nobody in the castro knows which
             // (P1415); both take it as an offence (Iria §17.12), so the
@@ -3078,6 +3194,26 @@ std::string TextGame::theft_case_line(const Event& e, const ConflictSystem& cs, 
                 }
             }
         }
+        case event_kind::kAskBack: {
+            // P1443 (Iria §21.6.3): who went to ask comes back; two the same day, one line.
+            const std::uint8_t answer = theft_code::act_of(e.value);
+            std::vector<std::string> names;
+            for (const Event& f : w.events().between(e.day, e.day)) {
+                if (f.kind == event_kind::kAskBack && number_in(f) == k->number && f.object == e.object &&
+                    theft_code::act_of(f.value) == answer) {
+                    names.push_back(unique_name(static_cast<PersonId>(f.subject)));
+                }
+            }
+            if (names.empty()) names.push_back(unique_name(static_cast<PersonId>(e.subject)));
+            const bool two = names.size() > 1;
+            const std::string head = join(names) + (two ? " volvieron" : " volvió") + " de donde viven " + them(e.object) + ": «";
+            if (answer == theft_code::kAskSeen) {
+                std::string beast = the_beast(heads);
+                return head + (two ? "Hemos visto " : "He visto ") + beast + " entre su ganado. Es " + ours_word(heads) + ".»";
+            }
+            if (answer == theft_code::kAskNoNew) return head + "Allí dicen que no ha entrado ganado nuevo.»";
+            return head + "Allí nadie sabe nada.»";
+        }
         case event_kind::kCaseClosed: {
             const std::uint8_t why = theft_code::act_of(e.value);
             if (why == theft_code::kEndLetBe) return "En " + casa + ", de " + lo + ": «Lo damos por perdido.»";
@@ -3094,7 +3230,7 @@ std::string TextGame::theft_case_line(const Event& e, const ConflictSystem& cs, 
 
 // robos, acusar, ver-ganado, preguntar, dejarlo (0085, P1413-P1417).
 void TextGame::theft_command(const std::string& command, std::span<const std::string_view> words, std::ostream& out) {
-    if (!war_on() || conflicts_ == nullptr) {
+    if (!theft_cases_on()) {
         out << "Sin los vecinos no hay robos que averiguar (la partida se empezó con --sin-vecinos).\n";
         return;
     }
@@ -3114,64 +3250,13 @@ void TextGame::theft_command(const std::string& command, std::span<const std::st
     };
     const auto open_case = [&](std::int64_t number) -> const TheftCase* {
         const TheftCase* k = conflicts_->theft_case(static_cast<std::uint32_t>(number));
-        if (k == nullptr || k->phase == theft_code::kClosed) return nullptr;
+        if (k == nullptr || k->phase != theft_code::kOpen || k->state == theft_code::kKnown) return nullptr;
         const std::span<const Person> all = world_.people().all();
         if (k->house > all.size() || all[k->house - 1].home != castro_) return nullptr;
         return k;
     };
     if (command == "robos") {
-        bool any = false;
-        out << "ROBOS SIN AVERIGUAR · lo que se sabe en " << world_.settlements().find(castro_)->name << "\n";
-        for (const TheftCase& k : conflicts_->theft_cases()) {
-            if (open_case(k.number) == nullptr) continue;
-            any = true;
-            const std::span<const Event> log = world_.events().events();
-            Heads heads{};
-            if (k.origin >= 0 && static_cast<std::size_t>(k.origin) < log.size()) {
-                heads = theft_heads(TheftValue::unpack(log[static_cast<std::size_t>(k.origin)].value));
-            }
-            const Date d = date_from_days(world_.config().start_year, k.day);
-            static constexpr const char* kMonths[12] = {"enero", "febrero", "marzo", "abril", "mayo", "junio",
-                                                        "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"};
-            out << "  " << k.number << " · " << capital(conflict_house(k.house)) << " · " << the_heads(heads) << " · la noche del "
-                << day_of_month(d.day_of_year) << " de " << kMonths[month_of(d.day_of_year)] << " · ";
-            if (k.state == theft_code::kSuspected) {
-                std::uint16_t weighed = 0;
-                for (std::uint8_t n = 0; n < neighbour_code::kCount; ++n) {
-                    if ((k.suspects & (1U << n)) != 0 && k.weight[n] > 0) weighed = static_cast<std::uint16_t>(weighed | (1U << n));
-                }
-                std::string who;
-                std::vector<std::string> names;
-                for (std::uint8_t n = 0; n < neighbour_code::kCount; ++n) {
-                    if ((weighed & (1U << n)) != 0) names.push_back(people(told_speech(nd, n)));
-                }
-                for (std::size_t i = 0; i < names.size(); ++i) who += (i == 0 ? "" : i + 1 == names.size() ? " o de " : ", de ") + names[i];
-                out << "se sospecha de " << who;
-            } else {
-                out << "no se sabe quién fue";
-            }
-            if (k.phase == theft_code::kLetBe) out << " (lo dan por perdido)";
-            if (options_.details) out << " [fue: " << people(told_speech(nd, k.thief)) << "]";
-            out << "\n";
-            for (const Event& e : world_.events().between(k.day, today)) {
-                if ((e.kind != event_kind::kTheftClue && e.kind != event_kind::kAccusation && e.kind != event_kind::kShowHerd) ||
-                    static_cast<std::uint32_t>(static_cast<std::uint64_t>(e.value) >> 32) != k.number) {
-                    continue;
-                }
-                const std::string line = e.kind == event_kind::kTheftClue && theft_code::clue_of(e.value) == theft_code::kClueTrail
-                                             ? capital(dawn_trail_words(*conflicts_, world_, k.origin, false)) + "."
-                                             : theft_case_line(e, *conflicts_, world_);
-                if (line.empty()) continue;
-                const Date when = date_from_days(world_.config().start_year, e.day);
-                out << "    " << day_of_month(when.day_of_year) << " de " << kMonths[month_of(when.day_of_year)] << ": " << line << "\n";
-            }
-        }
-        if (!any) {
-            out << "  Ninguno: de los robos contra el castro, o se sabe quién fue o ya no hay nada que reclamar.\n";
-            return;
-        }
-        out << "  acusar <robo> <vecino> | ver-ganado <robo> <vecino> | preguntar <persona> <robo> <vecino> | dejarlo <robo>\n"
-            << "  vecinos: " << castro_list() << "\n";
+        show_thefts(out);
         return;
     }
     if (vida()) {
@@ -3192,7 +3277,7 @@ void TextGame::theft_command(const std::string& command, std::span<const std::st
                               : command == "preguntar" ? "preguntar <persona> <robo> <vecino>"
                               : command == "acusar"    ? "acusar <robo> <vecino>"
                                                        : "ver-ganado <robo> <vecino>";
-    if (words.size() != need) {
+    if (words.size() < need || (command == "dejarlo" && words.size() != need)) {
         out << usage << "   (los robos y los vecinos, con «robos»)\n";
         return;
     }
@@ -3209,18 +3294,76 @@ void TextGame::theft_command(const std::string& command, std::span<const std::st
         at = 1;
     }
     const TheftCase* k = open_case(number_of(words[at]));
-    if (k == nullptr) {
-        out << "No hay ningún robo sin averiguar con ese número («robos» los enseña).\n";
+    // P1442: a group of outsiders is said why not before the case (also once the case is known).
+    const TheftCase* named = k != nullptr ? k : conflicts_->theft_case(static_cast<std::uint32_t>(std::max<std::int64_t>(0, number_of(words[at]))));
+    const auto no_case = [&]() { out << "No hay ningún robo sin averiguar con ese número («robos» los enseña).\n"; };
+    if (named == nullptr || (k == nullptr && command == "dejarlo")) {
+        no_case();
         return;
     }
     std::int64_t neighbour = -1;
     if (command != "dejarlo") {
-        const std::int64_t pick = number_of(words[at + 1]);
-        if (pick < 1 || pick > static_cast<std::int64_t>(castros.size())) {
-            out << "Vecinos: " << castro_list() << "\n";
-            return;
+        // P1442 (Iria §21.6.2): by its number in the list, or by its name (the
+        // whole «habla» or its last word); a group of outsiders is said why not.
+        std::string typed;
+        for (std::size_t i = at + 1; i < words.size(); ++i) typed += (typed.empty() ? "" : " ") + std::string(words[i]);
+        const std::int64_t pick = number_of(typed);
+        if (pick >= 0) {
+            if (pick < 1 || pick > static_cast<std::int64_t>(castros.size())) {
+                out << "No hay ningún vecino con ese número.\nVecinos: " << castro_list() << "\n";
+                return;
+            }
+            neighbour = castros[static_cast<std::size_t>(pick - 1)];
+        } else {
+            const std::string want = folded(typed);
+            const auto stripped = [](std::string f) {
+                for (const char* lead : {"los_del_", "los_de_", "el_", "los_"}) {
+                    if (f.starts_with(lead)) return f.substr(std::string_view(lead).size());
+                }
+                return f;
+            };
+            std::vector<std::uint8_t> exact;
+            std::vector<std::uint8_t> last;
+            for (std::uint8_t n = 0; n < neighbour_code::kCount; ++n) {
+                const bool group = nd.neighbours[n].kind == neighbour_code::kGroup;
+                if (!group && std::find(castros.begin(), castros.end(), n) == castros.end()) continue;
+                const std::string name = folded(people(told_speech(nd, n)));
+                if (name == want || stripped(name) == want || stripped(name) == stripped(want)) exact.push_back(n);
+                const std::size_t cut = name.rfind('_');
+                if ((cut == std::string::npos ? name : name.substr(cut + 1)) == want) last.push_back(n);
+            }
+            // A loose word («monte») is the whole name of one or the last word of another: in doubt, the list.
+            std::vector<std::uint8_t> found = exact;
+            if (want.find('_') == std::string::npos || exact.empty()) {
+                for (const std::uint8_t n : last) {
+                    if (std::find(found.begin(), found.end(), n) == found.end()) found.push_back(n);
+                }
+            }
+            if (found.size() != 1) {  // unknown, or in doubt: the list (Iria §21.6.2)
+                out << "Vecinos: " << castro_list() << "\n";
+                return;
+            }
+            const std::uint8_t n = found.front();
+            if (nd.neighbours[n].kind == neighbour_code::kGroup) {
+                const std::string fuera = people(told_speech(nd, n));
+                if (command == "acusar") {
+                    out << "A " << fuera << " no se les puede acusar: viven lejos, fuera de la comarca, y no hay a quién llevarles la"
+                        << " queja. Si se sabe que fueron ellos, " << conflict_house(named->house)
+                        << " lo reclamará por medio de quien trata con ellos.\nVecinos: " << castro_list() << "\n";
+                } else if (command == "preguntar") {
+                    out << "A la tierra de " << fuera << " no se va a preguntar: está lejos y allí no hay nadie con quien tengáis trato.\n";
+                } else {
+                    out << "A " << fuera << " no se les puede pedir que saquen su ganado: viven lejos y ningún mediador de la comarca"
+                        << " tiene trato con ellos.\n";
+                }
+                return;
+            }
+            neighbour = n;
         }
-        neighbour = castros[static_cast<std::size_t>(pick - 1)];
+    }
+    if (k == nullptr) {
+        no_case();
+        return;
     }
     OrderRequest request;
     request.day = today + 1;
@@ -3253,7 +3396,12 @@ void TextGame::theft_command(const std::string& command, std::span<const std::st
     record_order(request);
     (void)write_record(out);
     const std::string fuera = neighbour >= 0 ? people(told_speech(nd, static_cast<std::uint8_t>(neighbour))) : std::string();
-    if (command == "acusar") {
+    if (command == "acusar" && k->weight[static_cast<std::size_t>(neighbour)] == 0) {
+        // P1446 (Iria §21.6.5): accusing whom nobody pointed at.
+        out << "Mañana " << conflict_house(k->house) << " acusará a " << fuera
+            << ", aunque nadie ha dicho nada de ellos en este robo. Acusarlos así es buscar pelea: si no fueron ellos, la ofensa"
+               " será mayor.\n";
+    } else if (command == "acusar") {
         out << "Mañana " << conflict_house(k->house) << " acusará a " << fuera
             << ". Si no fueron ellos, es otra ofensa, y de las que no se olvidan.\n";
     } else if (command == "dejarlo") {
@@ -3286,6 +3434,365 @@ void TextGame::theft_test_hook(std::span<const std::string_view> words, std::ost
     neighbours_->force_theft_for_test(house, pen);
     out << "(pruebas) Esta noche roban a la casa de " << head_name(house_head(house)) << (pen ? ", y los cogen en el cercado" : "")
         << " (no se guarda ni se repite).\n";
+}
+
+// ======================================================================
+// After the QA 1 of the theft (ADR 0063 §21.5, P1441-P1453); Iria's phrases of §21.6.
+
+
+std::vector<TextGame::CaseStop> TextGame::case_stops(const ConflictSystem& cs, const World& w, std::int64_t day) const {
+    std::vector<CaseStop> stops;
+    const std::span<const Event> today = w.events().between(day, day);
+    const Event* base = w.events().events().data();
+    for (const Event& e : today) {
+        if ((e.kind != event_kind::kTheftClue && e.kind != event_kind::kTheftKnowledge)) continue;
+        const TheftCase* k = cs.theft_case(number_in(e));
+        if (k == nullptr || !cutting(e, *k)) continue;
+        if (std::any_of(stops.begin(), stops.end(), [&](const CaseStop& s) { return s.number == k->number; })) continue;
+        // Once a case: not if an earlier day cut it.
+        bool before = false;
+        if (day - 1 > k->day) {
+            for (const Event& f : w.events().between(k->day + 1, day - 1)) {
+                if (case_event(f) && number_in(f) == k->number && cutting(f, *k)) {
+                    before = true;
+                    break;
+                }
+            }
+        }
+        if (before) continue;
+        CaseStop stop;
+        stop.number = k->number;
+        for (const Event& f : today) {
+            if (case_event(f) && number_in(f) == k->number) stop.events.push_back(static_cast<std::size_t>(&f - base));
+        }
+        stops.push_back(std::move(stop));
+    }
+    return stops;
+}
+
+// What will happen (Iria §21.6.1).
+std::string TextGame::case_future_line(const TheftCase& k, const ConflictSystem& cs, const World& w, std::int64_t day) const {
+    const NeighbourData& nd = neighbours_->neighbours();
+    const Heads heads = case_heads(w, k);
+    const std::string casa = vida() && agenda_ != nullptr && led_ != kNobody &&
+                                     agenda_->household_of(k.house) == agenda_->household_of(led_)
+                                 ? std::string("tu casa")
+                                 : conflict_house(k.house);
+    const std::string fuera = people(told_speech(nd, k.thief));
+    const std::string beast = the_beast(heads);
+    if (nd.neighbours[k.thief].kind == neighbour_code::kGroup) {
+        return capital(fuera) + " viven lejos, fuera de la comarca: " +
+               (k.proof ? "aunque " + beast + " se ha visto, " : std::string()) + casa +
+               " lo reclamará por medio de quien trata con ellos, y puede quedar en nada.";
+    }
+    if (!k.proof) return capital(casa) + " lo reclamará a " + fuera + ", ahora que ya no duda de quién fue.";
+    const Conflict* claim = k.conflict != 0 ? cs.get(k.conflict) : nullptr;
+    const bool again = claim != nullptr && claim->opened == day && claim->opened > k.day + 1;
+    return capital(casa) + (again ? " vuelve a reclamárselo a " : " lo reclamará a ") + fuera + ", ahora con " + beast + " vista.";
+}
+
+void TextGame::show_case_stop(std::ostream& out) const {
+    if (!war_on()) return;
+    const std::int64_t today = world_.days_elapsed();
+    const std::span<const Event> log = world_.events().events();
+    for (const CaseStop& stop : case_stops(*conflicts_, world_, today)) {
+        const TheftCase* k = conflicts_->theft_case(stop.number);
+        if (k == nullptr) continue;
+        const Heads heads = case_heads(world_, *k);
+        out << "\nLO QUE SE SABE DEL ROBO · " << capital(conflict_house(k->house)) << " · " << the_heads(heads)
+            << " · la noche del " << day_month(world_.config().start_year, k->day) << "\n";
+        for (const std::size_t i : stop.events) {
+            if (const std::string line = theft_case_line(log[i], *conflicts_, world_); !line.empty()) out << "  " << line << "\n";
+        }
+        out << "  " << case_future_line(*k, *conflicts_, world_, today) << "\n";
+    }
+}
+
+// P1448: the fights you do not decide stop too: the revenge announced against
+// us («vendrán a por ganado») and one of ours in bed or dead of a fight with
+// another castro that no stop showed (the chase of a theft stop, W15).
+std::vector<std::string> TextGame::fight_stops(std::uint32_t& kinds) const {
+    std::vector<std::string> why;
+    kinds = 0;
+    if (!war_on()) return why;
+    const std::int64_t today = world_.days_elapsed();
+    const std::span<const Person> all = world_.people().all();
+    const auto ours = [&](std::uint64_t id) { return id >= 1 && id <= all.size() && all[id - 1].home == castro_; };
+    bool chased = false;  // a theft stop shown yesterday or today: its party's wounds were decided there
+    for (const Chase& c : conflicts_->chases()) {
+        chased = chased || ((c.theft_day == today || c.theft_day == today - 1) && count(c.heads) > 0 && c.can);
+    }
+    const WarData& war = neighbours_->war();
+    for (const Event& e : world_.events().between(today, today)) {
+        if (e.kind == event_kind::kConflictClosed && conflict_value::outcome_of(e.value) == conflict_code::kFight) {
+            const Conflict* c = conflicts_->get(conflict_value::id_of(e.value));
+            if (c != nullptr && c->cause == conflict_code::kCauseRevenge && c->house != kNobody && !c->ours_complain && !c->life &&
+                (kinds & 1U) == 0) {
+                kinds |= 1U;
+                why.push_back(people(told_speech(neighbours_->neighbours(), c->neighbour)) + " vendrán a por ganado");
+            }
+        }
+        if (e.kind == event_kind::kWound && ours(e.subject) && !chased && (kinds & 2U) == 0) {
+            const std::uint8_t phase = chase_code::wound_phase_of(e.value);
+            const std::uint8_t type = chase_code::wound_type_of(e.value);
+            const bool bed = phase == chase_code::kPhaseMortal ||
+                             (phase == chase_code::kPhaseWound && type < war.wounds.size() && war.wounds[type].bed);
+            if (bed) {
+                kinds |= 2U;
+                why.push_back(name_of(static_cast<PersonId>(e.subject)) + " tiene una herida honda y guarda cama");
+            }
+        }
+        if (e.kind == event_kind::kDeath && ours(e.subject) && e.value == death_cause::kViolence && (kinds & 4U) == 0) {
+            kinds |= 4U;
+            why.push_back("ha muerto " + name_of(static_cast<PersonId>(e.subject)));
+        }
+    }
+    return why;
+}
+
+bool TextGame::violent_today(PersonId id) const {
+    if (!war_on()) return false;
+    for (const Event& e : world_.events().between(world_.days_elapsed(), world_.days_elapsed())) {
+        if (e.kind == event_kind::kDeath && e.subject == id && e.value == death_cause::kViolence) return true;
+    }
+    return false;
+}
+
+// All the stops of the war of today (W15, P1441, P1448), in that order: what
+// «dia», «semana», «seguir» and «seguir hasta aviso» stop on.
+std::vector<TextGame::Warning> TextGame::war_warnings(bool forced) const {
+    std::vector<Warning> found;
+    if (theft_stop(forced)) found.push_back(Warning{TimeCut{}, true, "esta noche se han llevado ganado", 0});
+    if (!war_on()) return found;
+    for (const CaseStop& stop : case_stops(*conflicts_, world_, world_.days_elapsed())) {
+        const TheftCase* k = conflicts_->theft_case(stop.number);
+        if (k == nullptr) continue;
+        Warning w{TimeCut{}, false, "lo que se sabe del robo de " + conflict_house(k->house), kWarningTheftCase};
+        w.cut.who = stop.number;
+        found.push_back(std::move(w));
+    }
+    std::uint32_t kinds = 0;
+    const std::vector<std::string> fights = fight_stops(kinds);
+    for (std::size_t i = 0; i < fights.size(); ++i) found.push_back(Warning{TimeCut{}, false, fights[i], kWarningFight});
+    return found;
+}
+
+// P1449: the cases can be read in both modes (in Una vida, what is said in the castro).
+bool TextGame::theft_cases_on() const noexcept {
+    return neighbours_ != nullptr && neighbours_->enabled() && conflicts_ != nullptr && conflicts_->defence_on();
+}
+
+// The house of a case as the person you live says it (Una vida: «tu casa»).
+std::string TextGame::case_house(PersonId house) const { return conflict_house(house); }
+
+// Whether the player gave the order of an act of a case that day (P1450: «acusasteis» only then).
+bool TextGame::act_ordered(std::int64_t day, std::uint32_t kind) const {
+    if (vida()) return false;
+    for (const Event& e : world_.events().between(day, day)) {
+        if (e.kind == event_kind::kOrderApplied && static_cast<std::uint32_t>(e.value) == kind) return true;
+    }
+    return false;
+}
+
+// P1450 (Iria §21.6.7): the short line of an act of a case in `robos` (empty: none).
+std::string TextGame::case_short_line(const Event& e, const TheftCase& k) const {
+    const NeighbourData& nd = neighbours_->neighbours();
+    const Heads heads = case_heads(world_, k);
+    const auto them = [&](std::int64_t code) {
+        return code >= 0 && code < neighbour_code::kCount ? people(told_speech(nd, static_cast<std::uint8_t>(code))) : std::string("los de fuera");
+    };
+    const std::string beast = the_beast(heads);
+    switch (e.kind) {
+        case event_kind::kTheftClue:
+            switch (theft_code::clue_of(e.value)) {
+                case theft_code::kClueTrail: return dawn_trail_words(*conflicts_, world_, k.origin, false) + ".";
+                case theft_code::kClueNight: return "dicen que no hablaban como los de aquí.";
+                case theft_code::kClueNightLocal: return "dicen que hablaban como los de aquí.";
+                case theft_code::kClueDay:
+                    if (e.object < neighbour_code::kCount) return "vieron pasar ganado al alba con " + them(e.object) + ".";
+                    return "vieron pasar ganado al alba hacia " + towards(nd, theft_code::suspects_of(e.value)) + ".";
+                case theft_code::kClueHerd: return beast + " vista entre el ganado de " + them(e.object) + ".";
+                case theft_code::kClueRumour: return "dicen que uno de " + them(e.object) + " tiene " + a_beast(heads) + " que antes no tenía.";
+                default: return {};
+            }
+        case event_kind::kAccusation: {
+            const std::string who = act_ordered(e.day, order_kind::kAccuse) ? std::string("acusasteis")
+                                                                            : case_house(k.house) + " acusó";
+            if (theft_code::act_of(e.value) == theft_code::kCeded) {
+                return who + " a " + them(e.object) + "; sin reconocer nada, devolvieron " + ceded_words(e, world_, heads) + ".";
+            }
+            return who + " a " + them(e.object) + "; lo negaron y lo juraron.";
+        }
+        case event_kind::kShowHerd:
+            switch (theft_code::act_of(e.value)) {
+                case theft_code::kRefused: return "se pidió a " + them(e.object) + " que sacaran su ganado; se negaron.";
+                case theft_code::kFound: return them(e.object) + " sacaron su ganado al prado; allí estaba " + beast + ".";
+                default: return them(e.object) + " sacaron su ganado al prado; " + beast + " no estaba.";
+            }
+        case event_kind::kAskBack: {
+            const std::string head = unique_name(static_cast<PersonId>(e.subject)) + " fue a preguntar donde viven " + them(e.object) + ": ";
+            switch (theft_code::act_of(e.value)) {
+                case theft_code::kAskSeen: return head + "vio " + beast + " entre su ganado.";
+                case theft_code::kAskNoNew: return head + "allí dicen que no ha entrado ganado nuevo.";
+                default: return head + "allí nadie sabía nada.";
+            }
+        }
+        case event_kind::kCaseClosed:
+            return theft_code::act_of(e.value) == theft_code::kEndLetBe ? std::string("lo dan por perdido.") : std::string();
+        default: return {};
+    }
+}
+
+// P1446 (Iria §21.6.5): the mark of the accusations of a case while their distrust lasts.
+std::vector<std::string> TextGame::case_marks(const TheftCase& k) const {
+    std::vector<std::string> marks;
+    const NeighbourData& nd = neighbours_->neighbours();
+    const std::int64_t today = world_.days_elapsed();
+    std::uint16_t told = 0;
+    for (const Event& e : world_.events().between(k.day, today)) {
+        if (e.kind != event_kind::kAccusation || number_in(e) != k.number || theft_code::act_of(e.value) == theft_code::kCeded ||
+            e.object >= neighbour_code::kCount || (told & (1U << e.object)) != 0) {
+            continue;
+        }
+        const bool lasts = std::any_of(conflicts_->grudges().begin(), conflicts_->grudges().end(), [&](const Grudge& g) {
+            return g.a == conflict_value::kNoNeighbour && g.b == e.object && g.from == e.day && g.until > today;
+        });
+        if (!lasts) continue;
+        told = static_cast<std::uint16_t>(told | (1U << e.object));
+        const std::string fuera = people(told_speech(nd, static_cast<std::uint8_t>(e.object)));
+        if (vida()) {
+            marks.push_back("Desde que " + case_house(k.house) + " los acusó, " + fuera + " nos miran mal.");
+        } else if (act_ordered(e.day, order_kind::kAccuse)) {
+            marks.push_back("Desde que los acusasteis, " + fuera + " os miran mal.");
+        } else {
+            marks.push_back("Desde que " + case_house(k.house) + " los acusó, " + fuera + " os miran mal.");
+        }
+    }
+    return marks;
+}
+
+// P1445 (Iria §21.6.4): how a case known or ended goes.
+std::string TextGame::case_state_words(const TheftCase& k) const {
+    const NeighbourData& nd = neighbours_->neighbours();
+    const Heads stolen = case_heads(world_, k);
+    const std::string fuera = people(told_speech(nd, k.thief));
+    if (k.phase == theft_code::kLetBe) return "lo dan por perdido";
+    // How it ended, from its last event 125.
+    std::uint8_t end = theft_code::kEndKnown;
+    for (const Event& e : world_.events().between(k.day, world_.days_elapsed())) {
+        if (e.kind == event_kind::kCaseClosed && number_in(e) == k.number) end = theft_code::act_of(e.value);
+    }
+    if (k.phase == theft_code::kClosed && end == theft_code::kEndExpired && k.state != theft_code::kKnown) {
+        return "pasado el año, ya no cuentan con " + see_it(stolen);
+    }
+    if (end == theft_code::kEndCeded) {
+        for (const Event& e : world_.events().between(k.day, world_.days_elapsed())) {
+            if (e.kind == event_kind::kAccusation && number_in(e) == k.number && theft_code::act_of(e.value) == theft_code::kCeded) {
+                return "acabó: sin reconocer nada, devolvieron " + ceded_words(e, world_, stolen);
+            }
+        }
+    }
+    const Conflict* c = k.conflict != 0 ? conflicts_->get(k.conflict) : nullptr;
+    const auto back = [&]() { return c != nullptr && count(c->returned) > 0 ? back_words(c->returned, stolen) : the_heads(stolen); };
+    if (c != nullptr && !c->open()) {
+        switch (c->outcome) {
+            case conflict_code::kAgreement:
+            case conflict_code::kRecovered: return "acabó: devolvieron " + back();
+            case conflict_code::kCompensation: return "acabó: dieron algo por " + the_heads(stolen);
+            case conflict_code::kFight:
+                if (count(c->returned) > 0) return "acabó: devolvieron " + back();
+                return "acabó: hubo golpes, y " + the_heads(stolen) + (count(stolen) > 1 ? " no volvieron" : " no volvió");
+            default: return "acabó: se quedó así";
+        }
+    }
+    if (c == nullptr && k.phase == theft_code::kClosed && k.state != theft_code::kKnown) return "acabó: devolvieron " + the_heads(stolen);
+    const bool group = nd.neighbours[k.thief].kind == neighbour_code::kGroup;
+    const std::string how = k.proof ? "se sabe: " : "lo dan por sabido: ";
+    return how + fuera + (group ? "; lo reclamarán por medio de quien trata con ellos" : "; la reclamación sigue");
+}
+
+// `robos` (0085; P1442, P1445, P1446, P1450): the cases not found out, with
+// their short lines, and those known or ended in the last year.
+void TextGame::show_thefts(std::ostream& out) const {
+    const NeighbourData& nd = neighbours_->neighbours();
+    const std::int64_t today = world_.days_elapsed();
+    const std::int32_t start = world_.config().start_year;
+    const std::span<const Person> all = world_.people().all();
+    const auto ours = [&](const TheftCase& k) { return k.house >= 1 && k.house <= all.size() && all[k.house - 1].home == castro_; };
+    const auto head_line = [&](const TheftCase& k) {
+        return "  " + std::to_string(k.number) + " · " + capital(case_house(k.house)) + " · " + the_heads(case_heads(world_, k)) +
+               " · la noche del " + day_month(start, k.day) + " · ";
+    };
+    const auto names = [&](std::uint16_t mask, const std::string& sep_last) {
+        std::vector<std::string> list;
+        for (std::uint8_t n = 0; n < neighbour_code::kCount; ++n) {
+            if ((mask & (1U << n)) != 0) list.push_back(people(told_speech(nd, n)));
+        }
+        std::string text;
+        for (std::size_t i = 0; i < list.size(); ++i) text += (i == 0 ? "" : i + 1 == list.size() ? sep_last : ", de ") + list[i];
+        return text;
+    };
+    bool any = false;
+    out << "ROBOS SIN AVERIGUAR · lo que se sabe en " << world_.settlements().find(castro_)->name << "\n";
+    for (const TheftCase& k : conflicts_->theft_cases()) {
+        if (!ours(k) || k.phase != theft_code::kOpen || k.state == theft_code::kKnown) continue;
+        any = true;
+        std::uint16_t castros = 0;
+        std::uint16_t groups = 0;
+        for (std::uint8_t n = 0; n < neighbour_code::kCount; ++n) {
+            if ((k.suspects & (1U << n)) == 0 || k.weight[n] == 0) continue;
+            if (nd.neighbours[n].kind == neighbour_code::kGroup) {
+                groups = static_cast<std::uint16_t>(groups | (1U << n));
+            } else {
+                castros = static_cast<std::uint16_t>(castros | (1U << n));
+            }
+        }
+        out << head_line(k);
+        if (k.state == theft_code::kSuspected && (castros | groups) != 0) {
+            out << "se sospecha de ";
+            if (castros != 0) out << names(castros, " o de ");
+            if (castros != 0 && groups != 0) out << ", y de ";
+            if (groups != 0) {
+                std::string g = names(groups, " o ");
+                for (std::size_t at = g.find(", de "); at != std::string::npos; at = g.find(", de ")) g.replace(at, 5, ", ");
+                out << "gente de fuera: " << g;
+            }
+        } else {
+            out << "no se sabe quién fue";
+        }
+        if (options_.details) out << " [fue: " << people(told_speech(nd, k.thief)) << "]";
+        out << "\n";
+        if (groups != 0) {
+            out << "    De los de fuera: viven lejos, sin trato ni parientes por medio, y no hay a quién acusar ni a quién pedir"
+                   " que saque su ganado. Si fueron ellos, solo se sabrá por quien los vio o por el rastro.\n";
+        }
+        for (const Event& e : world_.events().between(k.day, today)) {
+            if (!case_event(e) || number_in(e) != k.number) continue;
+            const std::string line = case_short_line(e, k);
+            if (!line.empty()) out << "    " << day_month(start, e.day) << ": " << line << "\n";
+        }
+        for (const std::string& m : case_marks(k)) out << "    " << m << "\n";
+    }
+    if (!any) {
+        out << "  Ninguno: de los robos contra el castro, o se sabe quién fue o ya no hay nada que reclamar.\n";
+    } else if (!vida()) {
+        std::vector<std::uint8_t> castros;
+        for (std::uint8_t n = 0; n < neighbour_code::kCount; ++n) {
+            if (nd.neighbours[n].kind != neighbour_code::kGroup && neighbours_->exists(world_, n, world_.date().year)) castros.push_back(n);
+        }
+        std::string list;
+        for (std::size_t i = 0; i < castros.size(); ++i) list += (i == 0 ? "" : " · ") + std::to_string(i + 1) + " " + people(told_speech(nd, castros[i]));
+        out << "  acusar <robo> <vecino> | ver-ganado <robo> <vecino> | preguntar <persona> <robo> <vecino> | dejarlo <robo>\n"
+            << "  vecinos: " << list << "\n";
+    }
+    bool second = false;
+    for (const TheftCase& k : conflicts_->theft_cases()) {
+        if (!ours(k) || k.day < today - kDaysPerYear || (k.phase == theft_code::kOpen && k.state != theft_code::kKnown)) continue;
+        if (!second) out << "ROBOS SABIDOS Y ACABADOS · del último año\n";
+        second = true;
+        out << head_line(k) << case_state_words(k) << "\n";
+        for (const std::string& m : case_marks(k)) out << "    " << m << "\n";
+    }
 }
 
 }  // namespace galsim::text

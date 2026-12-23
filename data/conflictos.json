@@ -1819,6 +1819,42 @@
       "certeza": "equilibrio",
       "documento": "docs/diseno/conflictos.md",
       "nota": "A oscuras, la pista del habla («no hablaban como los de aquí» o su contraria) se equivoca con esta probabilidad, en los dos sentidos; sigue siendo débil (peso 1) y no quita a nadie de la lista. conflictos.md §17.4.2 y §17.13 (P1432, decisión 0085 §3; [RECONSTRUCCIÓN], Iria §3.3)."
+    },
+    {
+      "id": "preguntar_res",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.25,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Quien va a preguntar al castro del que robó vuelve con la res vista con esta probabilidad (la prueba; corta el tiempo). ADR 0063 §21.5.4 (P1443, Roi). Sin medir."
+    },
+    {
+      "id": "preguntar_limpio",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.35,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Quien va a preguntar a un castro que no robó vuelve con «allí dicen que no ha entrado ganado nuevo» con esta probabilidad: pista débil a favor (la sospecha baja 1, nadie sale de la lista). ADR 0063 §21.5.4 (P1443). Sin medir."
+    },
+    {
+      "id": "preguntar_limpio_falso",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.15,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "En el castro del que robó, si no ven la res, dicen igual que no ha entrado ganado nuevo con esta probabilidad (lo esconden). ADR 0063 §21.5.4 (P1443). Sin medir."
+    },
+    {
+      "id": "acusar_sin_nada_peso",
+      "tipo": "parametro",
+      "unidad": "peso",
+      "valor": 3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Acusar en falso a quien nadie señalaba (sospecha 0 en ese robo) abre la injuria con este peso en vez de acusar_falso_peso. ADR 0063 §21.5.7 (P1446). Sin medir."
     }
   ]
 }
