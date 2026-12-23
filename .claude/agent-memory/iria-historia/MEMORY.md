@@ -90,3 +90,6 @@ Habla y frases:
 - Voz de la gente (Una vida): nada de «semana(s)»; se cuenta por lunas («no dura ni una luna»). La interfaz del organizador sí puede decir semanas y meses.
 - Estados tras «comida …» en la barra: forma concordada (`food_state_phrase`: escasa, justa por ahora, de sobra); «sembrado/a/os/as» concuerda con mijo y panizo (masculinos).
 - Hambre antes de la siega: [RECONSTRUCCIÓN] para el Hierro; analogía [CONSENSO] solo para la Galicia moderna (Saavedra 2018; Martín García 2001). Ya en `economia-dieta-y-calendario.md` §4 y `crisis-demograficas.md`.
+- 0085 (22-12): robo con pelea solo si hay encuentro; investigación sin fuentes del NO (todo analogía). Marín Suárez y González Álvarez 2011 (*Férvedes* 7, Digital.CSIC, pp. 199–200): castros ≤ 200–250, sin estructuras sobre el poblado, robos de ganado (cita a González García 2009, no leído); es occidente cantábrico. *Germ.* 10, 14, 15, 18 cotejados; XII Tablas VIII «lance et licio», «endoque plorato». Dote = de la casa (Germ. 18), no del castro.
+- LacusCurtius: certificado caducado con curl (no saltarlo) y 503 por WebFetch el 22-12. library.wales bloqueado. Wikipedia raw: limita peticiones; espaciar 2 s.
+- Despensa v2: el «nivel del castro» = cabezas por boca del día de la fundación; en pantalla, dicho así. Forma de las tarjetas: «N casa(s) va(n) justa(s) por ahora».

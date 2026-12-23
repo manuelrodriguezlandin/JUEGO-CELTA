@@ -1,0 +1,328 @@
+{
+ "que": "Retratos provisionales para el aro de las fichas y de los avisos (U2–U3), hasta los MetaHuman. Generados por tools/render/retratos_ficha.py; no editar a mano.",
+ "pie": "Retratos provisionales de las fichas y los avisos, hasta los MetaHuman. Todo es [RECONSTRUCCIÓN]: caras del Noroeste sin estudio de ADN que prediga el aspecto (mayoría de pelo castaño u oscuro y ojos oscuros, sin el tópico del «celta» rubio o pelirrojo), pelo largo en hombres y mujeres (Estrabón III 3, 7), barbas variadas y cortas, lana de colores apagados y desiguales y sin teñir en la niñez, alfiler de hueso, sin tatuajes, pinturas, torques ni fíbulas (indumentaria-y-aspecto.md). Malla base MakeHuman (CC0); lo demás, propio. Revisión de Iria pendiente.",
+ "certeza": "[RECONSTRUCCIÓN] todo: caras, pelo, ropa y colores (revisión de Iria).",
+ "fuentes": "docs/historia/04-hierro-castreno/indumentaria-y-aspecto.md (§2.3, pelo y aspecto, lo que no va); decisión 0014 §4; malla base MakeHuman hm08 (CC0, docs/licencias.md)",
+ "tamano": [
+  96,
+  96
+ ],
+ "png": [
+  192,
+  192
+ ],
+ "escala_png": 2,
+ "importar": {
+  "TextureGroup": "UI",
+  "MipGenSettings": "NoMipmaps",
+  "CompressionSettings": "UserInterface2D (RGBA)",
+  "sRGB": true,
+  "NeverStream": true
+ },
+ "uso": "Cuadrado opaco con la cara en el centro: se recorta en redondo con «mascara_circulo» dentro de «ficha_retrato_aro» (96), «ficha_cara_aro» (40), «aviso_aro» (52) o «aviso_aro_pide» (72).",
+ "bandas": [
+  {
+   "banda": "criatura",
+   "edad_min": 0,
+   "edad_max": 6,
+   "cuantos": 2
+  },
+  {
+   "banda": "nino",
+   "edad_min": 7,
+   "edad_max": 13,
+   "cuantos": 3
+  },
+  {
+   "banda": "joven",
+   "edad_min": 14,
+   "edad_max": 24,
+   "cuantos": 3
+  },
+  {
+   "banda": "adulto",
+   "edad_min": 25,
+   "edad_max": 44,
+   "cuantos": 4
+  },
+  {
+   "banda": "mayor",
+   "edad_min": 45,
+   "edad_max": 200,
+   "cuantos": 3
+  }
+ ],
+ "eleccion": "Estable por persona: banda por su edad del día y sexo; dentro de la banda, el índice (id × 2654435761 mod 2^32) mod «cuantos», en el orden de «retratos». Al cambiar de banda cambia de retrato (crece). Una persona sin sexo conocido o sin edad lleva el icono de lo que es.",
+ "retratos": [
+  {
+   "nombre": "retrato_f_criatura_1",
+   "archivo": "retrato_f_criatura_1.png",
+   "sexo": "F",
+   "banda": "criatura",
+   "edad_figura": 5,
+   "pelo": "castaño oscuro, tied",
+   "certeza": "[RECONSTRUCCIÓN]"
+  },
+  {
+   "nombre": "retrato_f_criatura_2",
+   "archivo": "retrato_f_criatura_2.png",
+   "sexo": "F",
+   "banda": "criatura",
+   "edad_figura": 6,
+   "pelo": "castaño, plait",
+   "certeza": "[RECONSTRUCCIÓN]"
+  },
+  {
+   "nombre": "retrato_f_nina_1",
+   "archivo": "retrato_f_nina_1.png",
+   "sexo": "F",
+   "banda": "nino",
+   "edad_figura": 8,
+   "pelo": "negro, tied",
+   "certeza": "[RECONSTRUCCIÓN]"
+  },
+  {
+   "nombre": "retrato_f_nina_2",
+   "archivo": "retrato_f_nina_2.png",
+   "sexo": "F",
+   "banda": "nino",
+   "edad_figura": 10,
+   "pelo": "castaño, plait",
+   "certeza": "[RECONSTRUCCIÓN]"
+  },
+  {
+   "nombre": "retrato_f_nina_3",
+   "archivo": "retrato_f_nina_3.png",
+   "sexo": "F",
+   "banda": "nino",
+   "edad_figura": 12,
+   "pelo": "negro, tied",
+   "certeza": "[RECONSTRUCCIÓN]"
+  },
+  {
+   "nombre": "retrato_f_joven_1",
+   "archivo": "retrato_f_joven_1.png",
+   "sexo": "F",
+   "banda": "joven",
+   "edad_figura": 15,
+   "pelo": "negro, bun",
+   "certeza": "[RECONSTRUCCIÓN]"
+  },
+  {
+   "nombre": "retrato_f_joven_2",
+   "archivo": "retrato_f_joven_2.png",
+   "sexo": "F",
+   "banda": "joven",
+   "edad_figura": 19,
+   "pelo": "castaño oscuro, loose",
+   "certeza": "[RECONSTRUCCIÓN]"
+  },
+  {
+   "nombre": "retrato_f_joven_3",
+   "archivo": "retrato_f_joven_3.png",
+   "sexo": "F",
+   "banda": "joven",
+   "edad_figura": 23,
+   "pelo": "castaño claro, bun",
+   "certeza": "[RECONSTRUCCIÓN]"
+  },
+  {
+   "nombre": "retrato_f_adulta_1",
+   "archivo": "retrato_f_adulta_1.png",
+   "sexo": "F",
+   "banda": "adulto",
+   "edad_figura": 27,
+   "pelo": "negro, plait",
+   "certeza": "[RECONSTRUCCIÓN]"
+  },
+  {
+   "nombre": "retrato_f_adulta_2",
+   "archivo": "retrato_f_adulta_2.png",
+   "sexo": "F",
+   "banda": "adulto",
+   "edad_figura": 32,
+   "pelo": "negro, loose",
+   "certeza": "[RECONSTRUCCIÓN]"
+  },
+  {
+   "nombre": "retrato_f_adulta_3",
+   "archivo": "retrato_f_adulta_3.png",
+   "sexo": "F",
+   "banda": "adulto",
+   "edad_figura": 37,
+   "pelo": "castaño, plait",
+   "certeza": "[RECONSTRUCCIÓN]"
+  },
+  {
+   "nombre": "retrato_f_adulta_4",
+   "archivo": "retrato_f_adulta_4.png",
+   "sexo": "F",
+   "banda": "adulto",
+   "edad_figura": 42,
+   "pelo": "rojizo, loose",
+   "certeza": "[RECONSTRUCCIÓN]"
+  },
+  {
+   "nombre": "retrato_f_mayor_1",
+   "archivo": "retrato_f_mayor_1.png",
+   "sexo": "F",
+   "banda": "mayor",
+   "edad_figura": 52,
+   "pelo": "castaño, plait",
+   "certeza": "[RECONSTRUCCIÓN]"
+  },
+  {
+   "nombre": "retrato_f_mayor_2",
+   "archivo": "retrato_f_mayor_2.png",
+   "sexo": "F",
+   "banda": "mayor",
+   "edad_figura": 60,
+   "pelo": "negro, loose",
+   "certeza": "[RECONSTRUCCIÓN]"
+  },
+  {
+   "nombre": "retrato_f_mayor_3",
+   "archivo": "retrato_f_mayor_3.png",
+   "sexo": "F",
+   "banda": "mayor",
+   "edad_figura": 68,
+   "pelo": "castaño, plait",
+   "certeza": "[RECONSTRUCCIÓN]"
+  },
+  {
+   "nombre": "retrato_m_criatura_1",
+   "archivo": "retrato_m_criatura_1.png",
+   "sexo": "M",
+   "banda": "criatura",
+   "edad_figura": 5,
+   "pelo": "negro, loose",
+   "certeza": "[RECONSTRUCCIÓN]"
+  },
+  {
+   "nombre": "retrato_m_criatura_2",
+   "archivo": "retrato_m_criatura_2.png",
+   "sexo": "M",
+   "banda": "criatura",
+   "edad_figura": 6,
+   "pelo": "castaño, loose",
+   "certeza": "[RECONSTRUCCIÓN]"
+  },
+  {
+   "nombre": "retrato_m_nino_1",
+   "archivo": "retrato_m_nino_1.png",
+   "sexo": "M",
+   "banda": "nino",
+   "edad_figura": 8,
+   "pelo": "castaño, loose",
+   "certeza": "[RECONSTRUCCIÓN]"
+  },
+  {
+   "nombre": "retrato_m_nino_2",
+   "archivo": "retrato_m_nino_2.png",
+   "sexo": "M",
+   "banda": "nino",
+   "edad_figura": 10,
+   "pelo": "castaño, loose",
+   "certeza": "[RECONSTRUCCIÓN]"
+  },
+  {
+   "nombre": "retrato_m_nino_3",
+   "archivo": "retrato_m_nino_3.png",
+   "sexo": "M",
+   "banda": "nino",
+   "edad_figura": 12,
+   "pelo": "castaño oscuro, loose",
+   "certeza": "[RECONSTRUCCIÓN]"
+  },
+  {
+   "nombre": "retrato_m_joven_1",
+   "archivo": "retrato_m_joven_1.png",
+   "sexo": "M",
+   "banda": "joven",
+   "edad_figura": 15,
+   "pelo": "castaño oscuro, loose",
+   "certeza": "[RECONSTRUCCIÓN]"
+  },
+  {
+   "nombre": "retrato_m_joven_2",
+   "archivo": "retrato_m_joven_2.png",
+   "sexo": "M",
+   "banda": "joven",
+   "edad_figura": 19,
+   "pelo": "negro, loose",
+   "certeza": "[RECONSTRUCCIÓN]"
+  },
+  {
+   "nombre": "retrato_m_joven_3",
+   "archivo": "retrato_m_joven_3.png",
+   "sexo": "M",
+   "banda": "joven",
+   "edad_figura": 23,
+   "pelo": "castaño, loose",
+   "certeza": "[RECONSTRUCCIÓN]"
+  },
+  {
+   "nombre": "retrato_m_adulto_1",
+   "archivo": "retrato_m_adulto_1.png",
+   "sexo": "M",
+   "banda": "adulto",
+   "edad_figura": 27,
+   "pelo": "negro, loose",
+   "certeza": "[RECONSTRUCCIÓN]"
+  },
+  {
+   "nombre": "retrato_m_adulto_2",
+   "archivo": "retrato_m_adulto_2.png",
+   "sexo": "M",
+   "banda": "adulto",
+   "edad_figura": 32,
+   "pelo": "negro, loose",
+   "certeza": "[RECONSTRUCCIÓN]"
+  },
+  {
+   "nombre": "retrato_m_adulto_3",
+   "archivo": "retrato_m_adulto_3.png",
+   "sexo": "M",
+   "banda": "adulto",
+   "edad_figura": 37,
+   "pelo": "castaño oscuro, loose",
+   "certeza": "[RECONSTRUCCIÓN]"
+  },
+  {
+   "nombre": "retrato_m_adulto_4",
+   "archivo": "retrato_m_adulto_4.png",
+   "sexo": "M",
+   "banda": "adulto",
+   "edad_figura": 42,
+   "pelo": "castaño oscuro, loose",
+   "certeza": "[RECONSTRUCCIÓN]"
+  },
+  {
+   "nombre": "retrato_m_mayor_1",
+   "archivo": "retrato_m_mayor_1.png",
+   "sexo": "M",
+   "banda": "mayor",
+   "edad_figura": 52,
+   "pelo": "negro, loose",
+   "certeza": "[RECONSTRUCCIÓN]"
+  },
+  {
+   "nombre": "retrato_m_mayor_2",
+   "archivo": "retrato_m_mayor_2.png",
+   "sexo": "M",
+   "banda": "mayor",
+   "edad_figura": 60,
+   "pelo": "castaño, loose",
+   "certeza": "[RECONSTRUCCIÓN]"
+  },
+  {
+   "nombre": "retrato_m_mayor_3",
+   "archivo": "retrato_m_mayor_3.png",
+   "sexo": "M",
+   "banda": "mayor",
+   "edad_figura": 68,
+   "pelo": "castaño oscuro, loose",
+   "certeza": "[RECONSTRUCCIÓN]"
+  }
+ ]
+}

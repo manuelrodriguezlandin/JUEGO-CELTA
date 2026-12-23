@@ -7,6 +7,7 @@ import base64
 import html
 import json
 import os
+import re
 
 STAGE_W, STAGE_H = 1600, 900
 
@@ -95,10 +96,18 @@ def esc(s):
 
 
 SEM = {"verde": "semaforo_verde_16", "ámbar": "semaforo_ambar_16", "ROJO": "semaforo_rojo_16"}
+# Larder v2 (decision 0084): the state word of the text -> its piece (estado_*_16, a jar that fills).
+STATE_PIECE = {"ESCASEZ": "escasez", "JUSTO POR AHORA": "justo", "SUFICIENTE": "suficiente",
+               "PARA UN AÑO MALO": "ano_malo", "SOBRA": "sobra"}
 
 
 def sem(k, color, size=16):
-    name = SEM[color] if size == 16 else SEM[color].replace("_16", "_28")
+    if color in STATE_PIECE:
+        name = f"estado_{STATE_PIECE[color]}_{size}"
+    elif color is None:
+        name = f"estado_sin_{size}"
+    else:
+        name = SEM[color] if size == 16 else SEM[color].replace("_16", "_28")
     return f'<img class="sm" src="{k.url(name)}" width="{size}" height="{size}">'
 
 
@@ -127,9 +136,10 @@ def gestor(k, g, scratch):
     o.append(f'<div class="t big" style="left:132px;top:9px;font-size:21px">{esc(g["estacion"].upper())}</div>')
     o.append(f'<div class="t sub" style="left:133px;top:37px">{esc(g["fecha"])} · {esc(g["tiempo"])}</div>')
     o.append(k.icon("ic_comida", 336, 19, 26, tint))
-    desp = g["despensa"].split(" · ")[0]
-    o.append(f'<div class="t lab" style="left:370px;top:13px">Despensa</div>')
-    o.append(f'<div class="t big" style="left:370px;top:28px;font-size:20px">{sem(k, "ámbar")}{esc(desp)}</div>')
+    desp = g["despensa"].rstrip(".").split(" · ")
+    word = next(w for w in STATE_PIECE if w.lower() in desp[0])
+    o.append(f'<div class="t big" style="left:368px;top:11px;font-size:15.5px">{sem(k, word)}{esc(desp[0][0].upper() + desp[0][1:])}</div>')
+    o.append(f'<div class="t sub" style="left:371px;top:38px;text-shadow:0 0 3px #000,0 1px 2px #000">{esc(" · ".join(desp[1:]))}</div>')
     o.append(k.icon("ic_gente", 600, 19, 26, tint))
     o.append(f'<div class="t big" style="left:633px;top:17px">{esc(g["gente"])}</div>')
     o.append(k.img("ficha_cara_aro", 700, 9, 48, 48))
@@ -151,10 +161,10 @@ def gestor(k, g, scratch):
     # The larder panel (Castro · Despensa), left.
     px, py, pw, ph = 30, 88, 740, 476
     rows = ""
-    for name, n, food, fc, herd, hc, acorn, ac, seed, sc in g["despensa_filas"]:
-        rows += (f'<tr class="r"><td style="width:118px">{esc(name)} · {n}</td><td style="width:150px">{sem(k, fc)}{esc(food)}</td>'
-                 f'<td style="width:104px">{sem(k, hc)}{esc(herd)}</td><td style="width:132px">{sem(k, ac)}{esc(acorn)}</td>'
-                 f'<td>{sem(k, sc)}{esc(seed)}</td></tr>')
+    for name, n, food, fc, herd, hc, acorn, seed, sc in g["despensa_filas"]:
+        rows += (f'<tr class="r"><td style="width:110px">{esc(name)} · {n}</td><td style="width:126px">{sem(k, fc)}{esc(food)}</td>'
+                 f'<td style="width:96px">{sem(k, hc)}{esc(herd)}</td><td style="width:170px">{esc(acorn)}</td>'
+                 f'<td style="font-size:12.5px">{sem(k, sc)}{esc(seed)}</td></tr>')
     castro_food, castro_end = g["castro"]
     rows += (f'<tr class="tot"><td>Castro</td><td colspan="4">{esc(castro_food)} {esc(" ".join(castro_end.split()))}</td></tr>')
     lena, lc, mont, mc = g["comunes"]
@@ -173,10 +183,9 @@ def gestor(k, g, scratch):
                f'{sem(k, lc)}Leñera: {esc(lena)}<span style="display:inline-block;width:28px"></span>{sem(k, mc)}Montón: {esc(mont)}</div>'
              + f'<table class="d ab" style="left:0;top:116px"><tr><th>Casa</th><th>Comida</th><th>Ganado (v·o·c·p)</th><th>Bellota</th>'
                f'<th>Simiente</th></tr>{rows}</table>'
-             + f'<div class="t sub" style="left:0;top:{ph - 36 - 20}px;color:#cbbb9e">{sem(k, "ROJO")}bajo lo justo'
-               f'<span style="display:inline-block;width:20px"></span>{sem(k, "ámbar")}hasta el margen'
-               f'<span style="display:inline-block;width:20px"></span>{sem(k, "verde")}por encima'
-               f'<span style="display:inline-block;width:20px"></span>cada color con su forma</div>')
+             + f'<div class="t sub" style="left:0;top:{ph - 36 - 20}px;color:#cbbb9e">'
+             + "".join(f'<span style="margin-right:16px">{sem(k, w)}{esc(w.capitalize())}</span>' for w in STATE_PIECE)
+             + 'cada estado con su forma</div>')
     o.append(k.nine("panel_cristal", px, py, pw, ph, inner, pad=True))
 
     # The card of a hut (obra 5, Boutius), right.
@@ -186,28 +195,40 @@ def gestor(k, g, scratch):
     roots = os.path.join(k.dir, "..", "..", "..", "docs", "maquetas", "menus", "v4")
     retu = lambda n: "file://" + os.path.abspath(os.path.join(roots, n))
 
-    def face(n, x, y, d, ringname):
+    # The provisional portraits (game/Fuentes/Retratos), picked by the rule of their manifest: band by age and sex,
+    # then (id x 2654435761 mod 2^32) mod «cuantos». Boutius [59], Anderca [65], Medama [120] (galsim_texto --pruebas).
+    rdir = os.path.join(k.dir, "..", "Retratos")
+    rdoc = json.load(open(os.path.join(rdir, "manifiesto.json"), encoding="utf-8"))
+
+    def portrait(pid, sex, age):
+        band = next(b for b in rdoc["bandas"] if b["edad_min"] <= age <= b["edad_max"])
+        faces = [r for r in rdoc["retratos"] if r["banda"] == band["banda"] and r["sexo"] == sex]
+        return "file://" + os.path.abspath(os.path.join(rdir, faces[(pid * 2654435761) % 2 ** 32 % band["cuantos"]]["archivo"]))
+
+    def face(src, x, y, d, ringname):
         pr = k.p[ringname]
         r = pr["radio_imagen"] * d / pr["tamano"][0] * 2
         off = (d - r) / 2
-        return (f'<img class="ab" src="{retu(n)}" style="left:{x + off}px;top:{y + off}px;width:{r}px;height:{r}px;'
-                f'border-radius:50%;object-fit:cover;object-position:50% 22%">' + k.img(ringname, x, y, d, d))
+        return (f'<img class="ab" src="{src}" style="left:{x + off}px;top:{y + off}px;width:{r}px;height:{r}px;'
+                f'border-radius:50%;object-fit:cover">' + k.img(ringname, x, y, d, d))
 
     gente = g["casa_gente"]
     tasks = ""
     for done, t in g["obra_tareas"][4:12]:
-        box = ('<span style="display:inline-block;width:9px;height:9px;margin-right:8px;border:1.2px solid #cbbb9e;'
-               + ('background:#cbbb9e' if done else '') + '"></span>')
+        # the rule of «casilla_*» in the manifest
+        pct = re.search(r" (\d+) %", t)
+        st = "hecha" if done else "hoy" if " · hoy:" in t else "a_medias" if pct and int(pct.group(1)) > 0 else "vacia"
+        box = (f'<img src="{k.url("casilla_" + st)}" style="width:14px;height:14px;vertical-align:-2px;margin-right:8px">')
         tasks += f'<div style="height:21px;color:{"#a8987f" if done else "#f1e7d3"}">{box}{esc(t)}</div>'
     est = g["obra_estado"]
-    inner = (face("boutius.jpg", 0, 0, 92, "ficha_retrato_aro")
+    inner = (face(portrait(59, "M", 30), 0, 0, 92, "ficha_retrato_aro")
              + f'<img class="ab" src="{retu("mini-medio.jpg")}" style="left:{fw - 36 - 92}px;top:2px;width:92px;height:70px;object-fit:cover">'
              + k.nine("ficha_miniatura_marco", fw - 36 - 92, 2, 92, 70)
              + f'<div class="t cap" style="left:104px;top:6px;font-size:12px;color:#e6b46e">{esc(g["obra_titulo"].split(" · ")[1])}</div>'
              + f'<div class="t sub" style="left:104px;top:74px">{esc(g["obra_titulo"].split(" · ")[2])}</div>'
              + f'<div class="t big" style="left:104px;top:24px;font-size:19px;white-space:normal;width:170px;line-height:1.08">Cabaña de postes y barro</div>'
              + f'<div class="t sub" style="left:0;top:100px">{esc(g["obra_medida"])}</div>'
-             + face("anderca.jpg", 0, 124, 40, "ficha_cara_aro") + face("medama.jpg", 44, 124, 40, "ficha_cara_aro")
+             + face(portrait(65, "F", 27), 0, 124, 40, "ficha_cara_aro") + face(portrait(120, "F", 8), 44, 124, 40, "ficha_cara_aro")
              + f'<div class="t sub" style="left:94px;top:118px;line-height:17px">{esc(gente[0])}<br>'
                f'<span style="color:#cbbb9e">{esc(gente[1])}<br>{esc(gente[2])}</span></div>'
              + f'<div class="t sub" style="left:0;top:178px">{esc(g["casa_vota"])} · duerme {esc(g["duerme"])}</div>'
@@ -228,8 +249,8 @@ def gestor(k, g, scratch):
         o.append(k.img("aviso_fondo", 20, y - 10, 880, 80))
         o.append(k.img("aviso_aro", 34, y, 60, 60))
         if who == "boutius":
-            o.append(f'<img class="ab" src="{retu("boutius.jpg")}" style="left:{34 + 6}px;top:{y + 6}px;width:48px;height:48px;'
-                     f'border-radius:50%;object-fit:cover;object-position:50% 22%">')
+            o.append(f'<img class="ab" src="{portrait(59, "M", 30)}" style="left:{34 + 6}px;top:{y + 6}px;width:48px;height:48px;'
+                     f'border-radius:50%;object-fit:cover">')
         else:
             o.append(k.icon("ic_lena", 46, y + 12, 36, "#f1e7d3"))
         o.append(f'<div class="t lab" style="left:110px;top:{y + 4}px">{esc(when)}</div>')
@@ -242,9 +263,10 @@ def gestor(k, g, scratch):
            ("ic_codice", "Códice", "normal")]
     for i, (ic, word, st) in enumerate(row):
         x = 22 + i * 150
+        col = k.p[f"boton_abajo_{st}"]["color_texto"] if st == "encima" else "#f6ecd8"
         o.append(k.nine(f"boton_abajo_{st}", x, 836, 146, 56))
-        o.append(k.icon(ic, x + 18, 848, 30, "#f6ecd8"))
-        o.append(f'<div class="t" style="left:{x + 56}px;top:852px;font-size:17px;color:#f6ecd8;text-shadow:0 1px 2px #000">{word}</div>')
+        o.append(k.icon(ic, x + 18, 848, 30, col))
+        o.append(f'<div class="t" style="left:{x + 56}px;top:852px;font-size:17px;color:{col};text-shadow:0 1px 2px #000">{word}</div>')
     for i, (ic, word) in enumerate((("ic_capas", "Capas"), ("ic_pausa", "Menú"))):
         x = 1290 + i * 150
         o.append(k.nine("boton_abajo_normal", x, 836, 140, 56))
@@ -254,15 +276,18 @@ def gestor(k, g, scratch):
 
     stage = f'<div id="stage" style="background-image:url(file://{scratch}/fondo-gestor.jpg)">{"".join(o)}</div>'
     cap = caption("Kit de la interfaz · el gestor (U2–U3), montado solo con las piezas de game/Fuentes/Interfaz", [
-        "<b>QUÉ ES</b>: la barra de arriba, dos avisos, la ficha de la obra de una cabaña, el panel de la despensa y los "
+        "<b>QUÉ ES</b>: la barra de arriba, dos líneas del parte (un trueque y la leña), la ficha de la obra de una cabaña, el panel de la despensa y los "
         "botones de abajo, cada uno con su textura y sus márgenes de 9 cortes del manifiesto (lo que hará UMG). Abierto "
         "«Castro» (pulsado), el ratón encima de «Asamblea» y de una cabaña, ×1 corriendo y el ratón sobre ×2.",
         f"<b>FRASES</b>: las de galsim_texto tal cual (semilla 42; guion tools/render/interfaz_kit/guion_gestor.txt, el comienzo "
-        f"de despensa.txt; {esc(g['fecha'])}, día {g['dia']}), sin los números de persona; los colores de la despensa, como "
-        "formas del semáforo. Rótulos de botones y pestañas: menus.md §4.2 y demo-unreal.md §5.4. No van en la barra la "
+        f"de despensa.txt; {esc(g['fecha'])}, día {g['dia']}), sin los números de persona; los cinco estados de la despensa v2 "
+        "(decisión 0084) con sus piezas estado_* (la vasija que se llena; la despensa entera, en despensa-v2-*.jpg). Rótulos de botones y pestañas: menus.md §4.2 y demo-unreal.md §5.4. No van en la barra la "
         "leña (está en «lo común») ni las normas en vigor.",
-        "<b>FONDO</b>: la previa de U1 en Blender (las piezas del juego con materiales de prueba): NO es Unreal. Retratos y "
-        "miniatura de la cabaña, de la maqueta v4: [RECONSTRUCCIÓN].",
+        "<b>FONDO</b>: la previa de U1 en Blender (las piezas del juego con materiales de prueba): NO es Unreal. Miniatura de "
+        "la cabaña, de la maqueta v4. <b>RETRATOS</b>: los provisionales de game/Fuentes/Retratos, elegidos por la regla "
+        "del manifiesto (edad, sexo e id de la persona: no son «su» cara, sino una estable hasta los MetaHuman); todo "
+        "[RECONSTRUCCIÓN], revisión de Iria pendiente. <b>CASILLAS</b> de las tareas: hecha, hoy (alguien trabaja en ella) "
+        "y, en la hoja del kit, a medias y vacía; el ratón encima de «Asamblea» con el «encima» reforzado.",
         MOTIF_LINES])
     return stage + cap
 
@@ -406,6 +431,14 @@ def hoja(k, scratch):
         x = 30 + c * 50
         o.append(k.nine(f"boton_velocidad_{st}", x, y, 36, 32) + k.icon("ic_v1", x + 7, y + 5, 22, k.p[f"boton_velocidad_{st}"]["color_icono"]))
     o.append(label(290, y + 8, "boton_velocidad"))
+    words = {"vacia": "Suelo y hogar 0 %", "a_medias": "Atar la cubierta 40 %", "hecha": "Levantar el armazón",
+             "hoy": "Sacar el barro 99 % · hoy: Boutius"}
+    for c, st in enumerate(("vacia", "a_medias", "hecha", "hoy")):
+        yy = y - 6 + c * 22
+        o.append(k.img(f"casilla_{st}", 440, yy + 3, 14, 14))
+        o.append(f'<div class="t" style="left:462px;top:{yy}px;font-size:13.2px;color:{"#a8987f" if st == "hecha" else "#f1e7d3"}">'
+                 f'{esc(words[st])}</div>')
+        o.append(label(700, yy + 1, f"casilla_{st}"))
     # cards and notices
     y = 280
     x0 = 960
