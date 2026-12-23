@@ -326,6 +326,8 @@ constexpr ParamSlot<ConflictParams> kConflictParameters[] = {
     {"dejarlo_recelo", "recelo", &ConflictParams::let_be_distrust, nullptr, 0, 100},
     {"sin_jugador_acusar", "peso", &ConflictParams::auto_accuse, nullptr, 1, 50},
     {"sin_jugador_dejar_dias", "dias", &ConflictParams::auto_let_be_days, nullptr, 1, 3650},
+    {"acusar_falso_fama", "fama", &ConflictParams::false_fame, nullptr, 0, 100},
+    {"testigo_noche_falla", "parte", nullptr, &ConflictParams::night_speech_wrong, 0, 1},
 };
 
 constexpr ParamSlot<WarParams> kWarParameters[] = {
@@ -420,6 +422,7 @@ constexpr ParamSlot<WarParams> kWarParameters[] = {
     {"soltar_fama", "multiplicador", nullptr, &WarParams::drop_fame, 0, 1},
     {"ir_tras_animo", "multiplicador", nullptr, &WarParams::after_morale, 0, 1},
     {"ir_tras_recelo", "recelo", &WarParams::after_distrust, nullptr, 0, 100},
+    {"ir_tras_alcance", "parte", nullptr, &WarParams::after_reach, 0, 1},
 };
 
 template <class P, std::size_t N>

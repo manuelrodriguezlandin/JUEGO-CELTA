@@ -533,8 +533,13 @@ void ConflictSystem::resolve(World& world, Chase& chase) {
         return_heads(world, c, chase.house, chase.neighbour, heads);
         std::uint8_t after = kAfterNone;
         if (answer == kGoAfter) {
-            std::int32_t back = 0;
-            after = clash(world, chase, c, ours, theirs, party, rng, back, true) == kTheirsYield ? kAfterCaught : kAfterAway;
+            // P1430: without the cattle they run faster; first they must be reached.
+            if (rng.chance(w.after_reach)) {
+                std::int32_t back = 0;
+                after = clash(world, chase, c, ours, theirs, party, rng, back, true) == kTheirsYield ? kAfterCaught : kAfterAway;
+            } else {
+                after = kAfterNotReached;
+            }
         }
         world.record_event(event_kind::kThievesChoice, chase.leader, chase.neighbour,
                            choice_value(choice, answer, after, permille, cid));

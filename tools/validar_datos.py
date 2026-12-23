@@ -3003,6 +3003,9 @@ CONFLICT_PARAMETERS = {
     "dejarlo_recelo": ("recelo", 0, 100, "int"),
     "sin_jugador_acusar": ("peso", 1, 50, "int"),
     "sin_jugador_dejar_dias": ("dias", 1, 3650, "int"),
+    # Tras la primera medida (conflictos.md §17.13; P1429, P1432).
+    "acusar_falso_fama": ("fama", 0, 100, "int"),
+    "testigo_noche_falla": ("parte", 0, 1, "num"),
 }
 
 WAR_PARAMETERS = {
@@ -3099,6 +3102,7 @@ WAR_PARAMETERS = {
     "soltar_fama": ("multiplicador", 0, 1, "num"),
     "ir_tras_animo": ("multiplicador", 0, 1, "num"),
     "ir_tras_recelo": ("recelo", 0, 100, "int"),
+    "ir_tras_alcance": ("parte", 0, 1, "num"),
 }
 
 

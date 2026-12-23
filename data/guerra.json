@@ -1058,6 +1058,15 @@
       "nota": "Recelo con ese vecino si se les coge al ir tras ellos (en vez del de «recuperado»). §17.3.2 (P1410)."
     },
     {
+      "id": "ir_tras_alcance",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.6,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "«Ir tras ellos» cuando sueltan: sin el ganado corren más que vosotros, así que primero hay que alcanzarlos con esta probabilidad; si no, se vuelve sin nada y sin heridas. §17.3.2 y §17.13 (P1430)."
+    },
+    {
       "id": "cojera",
       "tipo": "secuela",
       "codigo": 0,

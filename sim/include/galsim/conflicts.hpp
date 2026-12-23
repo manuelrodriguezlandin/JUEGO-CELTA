@@ -131,7 +131,8 @@ inline constexpr std::uint8_t kTheyRecognise = 2;   // they know each other: the
 // What came of going after them (event 120).
 inline constexpr std::uint8_t kAfterNone = 0;       // nobody went after them
 inline constexpr std::uint8_t kAfterCaught = 1;     // caught: known who it was
-inline constexpr std::uint8_t kAfterAway = 2;       // they got away
+inline constexpr std::uint8_t kAfterAway = 2;       // they got away (the clash)
+inline constexpr std::uint8_t kAfterNotReached = 3; // not reached: no clash, no wounded (ir_tras_alcance, P1430)
 // Event 120 value: their choice (bits 0-3), our answer (4-7: kLetRun or
 // kGoAfter when they drop, else the encounter of the 803), the going after
 // (8-11), the chance to drop in thousandths (16-31), the conflict id (32-63).
@@ -382,6 +383,10 @@ inline constexpr std::uint8_t kClueNight = 1;   // «no hablaban como los de aqu
 inline constexpr std::uint8_t kClueDay = 2;     // someone saw the cattle pass (a direction, or a name)
 inline constexpr std::uint8_t kClueHerd = 3;    // the beast seen: the proof
 inline constexpr std::uint8_t kClueRumour = 4;  // what is said
+// P1432: «hablaban como los de aquí», the contrary of kClueNight. Both are
+// weak (weight 1 to the side they point at, nobody struck off the list) and
+// wrong in the dark with testigo_noche_falla, in both directions.
+inline constexpr std::uint8_t kClueNightLocal = 5;
 // The phase of a case.
 inline constexpr std::uint8_t kOpen = 0;
 inline constexpr std::uint8_t kLetBe = 1;   // «lo damos por perdido»: only the beast seen can still come
@@ -997,8 +1002,10 @@ private:
     void set_state(World& world, TheftCase& k, std::uint8_t how);
     void known(World& world, TheftCase& k, std::uint8_t how, bool proof);
     void close_case(World& world, TheftCase& k, std::uint8_t why);
+    // `keep` strikes off the others; with `narrow` false it only says whom
+    // the weight goes to (the weak clue that can be wrong, P1432).
     void add_clue(World& world, TheftCase& k, std::uint8_t clue, std::uint8_t neighbour, std::uint8_t weight,
-                  std::uint16_t keep);
+                  std::uint16_t keep, bool narrow = true);
     void accuse(World& world, TheftCase& k, std::uint8_t neighbour);
     void show_herd(World& world, TheftCase& k, std::uint8_t neighbour);
     void let_be(World& world, TheftCase& k);

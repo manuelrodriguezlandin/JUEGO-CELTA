@@ -1801,6 +1801,24 @@
       "certeza": "equilibrio",
       "documento": "docs/diseno/conflictos.md",
       "nota": "Sin jugador y sin saberse, la casa robada lo deja a estos días del robo. conflictos.md §17.5 (P1415–P1417, decisión 0085 §3; [RECONSTRUCCIÓN], Iria §3.6–§3.8). Sin medir."
+    },
+    {
+      "id": "acusar_falso_fama",
+      "tipo": "parametro",
+      "unidad": "fama",
+      "valor": 20,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Acusar en falso baja la fama ante el acusado en esto (el doble que dejar pasar un robo, fama_bajar de vecinos.json; vuelve 1 al mes, así que dura año y medio). conflictos.md §17.5 y §17.13 (P1429, decisión 0085 §3; [RECONSTRUCCIÓN], Iria §3.8)."
+    },
+    {
+      "id": "testigo_noche_falla",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.15,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "A oscuras, la pista del habla («no hablaban como los de aquí» o su contraria) se equivoca con esta probabilidad, en los dos sentidos; sigue siendo débil (peso 1) y no quita a nadie de la lista. conflictos.md §17.4.2 y §17.13 (P1432, decisión 0085 §3; [RECONSTRUCCIÓN], Iria §3.3)."
     }
   ]
 }

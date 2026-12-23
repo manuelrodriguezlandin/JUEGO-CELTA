@@ -105,8 +105,9 @@ TEST_CASE("0085 P1410: the thieves caught choose first: drop and run, stand, or 
     CHECK(stands > 0);
 }
 
-TEST_CASE("0085 P1410: «ir tras ellos» by order: one round with them running; same seed, same world; save and load") {
+TEST_CASE("0085 P1410, P1430: «ir tras ellos» by order: reach them first, then one round with them running; save and load") {
     std::int64_t after = 0;
+    std::int64_t not_reached = 0;
     for (std::uint64_t seed = 1; seed <= 8 && after == 0; ++seed) {
         FoundingSetup a = defended(seed);
         FoundingSetup b = defended(seed);
@@ -118,10 +119,16 @@ TEST_CASE("0085 P1410: «ir tras ellos» by order: one round with them running; 
             for (const Event& e : a.world->events().between(a.world->days_elapsed(), a.world->days_elapsed())) {
                 if (e.kind != event_kind::kThievesChoice || chase_code::choice_of(e.value) != chase_code::kTheyDrop) continue;
                 CHECK(chase_code::choice_answer_of(e.value) == chase_code::kGoAfter);
-                // The clash of one round comes before; caught when they gave way.
+                // P1430: not reached, no clash (and no wounded); else the clash
+                // of one round comes before, caught when they gave way.
                 const Event* clash = nullptr;
                 for (const Event& f : a.world->events().between(e.day, e.day)) {
                     if (f.kind == event_kind::kClash && f.subject == e.subject) clash = &f;
+                }
+                if (chase_code::choice_after_of(e.value) == chase_code::kAfterNotReached) {
+                    CHECK(clash == nullptr);
+                    ++not_reached;
+                    continue;
                 }
                 REQUIRE(clash != nullptr);
                 CHECK(chase_code::clash_rounds_of(clash->value) == 1);
@@ -160,6 +167,7 @@ TEST_CASE("0085 P1410: «ir tras ellos» by order: one round with them running; 
             REQUIRE(loaded.state_hash() == a.world->state_hash());
         }
     }
+    MESSAGE("went after them and reached: " << after << ", not reached: " << not_reached);
     CHECK(after > 0);
 }
 
@@ -199,10 +207,23 @@ TEST_CASE("0085 P1410: the 803 answers when they drop the cattle; the others sti
 TEST_CASE("0085 P1413: every theft against us gets a case the night it happens; the truth only when known; the claim waits") {
     std::int64_t cases = 0;
     std::int64_t waited = 0;
+    std::int64_t speech_right = 0;
+    std::int64_t speech_wrong = 0;
     for (std::uint64_t seed = 1; seed <= 4; ++seed) {
         FoundingSetup s = defended(seed);
         s.world->step_days(5 * 365);
         const ConflictSystem& cs = *s.conflicts;
+        for (const Event& e : s.world->events().events()) {
+            // P1432: the clue of the speech at night only weighs: the thief stays on the list, right or wrong.
+            if (e.kind != event_kind::kTheftClue) continue;
+            const std::uint8_t clue = theft_code::clue_of(e.value);
+            if (clue != theft_code::kClueNight && clue != theft_code::kClueNightLocal) continue;
+            const TheftCase& k = cs.theft_cases()[static_cast<std::size_t>(static_cast<std::uint64_t>(e.value) >> 32) - 1];
+            const bool outsiders = s.neighbours->neighbours().neighbours[k.thief].kind == neighbour_code::kGroup;
+            ((clue == theft_code::kClueNight) == outsiders ? speech_right : speech_wrong) += 1;
+            CHECK(((static_cast<std::uint64_t>(e.value) >> 16) & (1U << k.thief)) != 0);
+            CHECK(theft_code::clue_weight_of(e.value) == 1);
+        }
         for (const TheftCase& k : cs.theft_cases()) {
             ++cases;
             CHECK((k.suspects & (1U << k.thief)) != 0);
@@ -235,7 +256,8 @@ TEST_CASE("0085 P1413: every theft against us gets a case the night it happens; 
             }
         }
     }
-    MESSAGE("cases " << cases << ", claims that waited " << waited);
+    MESSAGE("cases " << cases << ", claims that waited " << waited << "; speech at night right " << speech_right << ", wrong "
+                     << speech_wrong);
     CHECK(cases > 0);
 }
 
@@ -281,6 +303,7 @@ TEST_CASE("0085 P1414-P1416: the beast seen is the proof; accusing and asking to
     REQUIRE(other != conflict_value::kNoNeighbour);
     // Accusing the wrong one is an offence of ours: «injurias» against us, scale B.
     const std::size_t before = a.conflicts->conflicts().size();
+    const std::int32_t fame_before = a.neighbours->state(other).fame;
     REQUIRE(a.world->submit_order(order(*a.world, order_kind::kAccuse, house, other, number)) != kNoOrder);
     a.world->step_days(1);
     bool accused = false;
@@ -297,6 +320,11 @@ TEST_CASE("0085 P1414-P1416: the beast seen is the proof; accusing and asking to
         if (c.cause == conflict_code::kCauseInsults && c.neighbour == other && !c.ours_complain) offence = true;
     }
     CHECK(offence);
+    // P1429: its own cost in fame before the one accused (acusar_falso_fama).
+    // The order goes before the systems of the day: the neighbours take it
+    // that same day with what the conflicts left yesterday (at most +1 of the
+    // monthly return besides).
+    CHECK(a.neighbours->state(other).fame <= std::max(0, fame_before - a.conflicts->data().params.false_fame + 1));
     // Twice the same one: not possible.
     REQUIRE(a.world->submit_order(order(*a.world, order_kind::kAccuse, house, other, number)) != kNoOrder);
     a.world->step_days(1);

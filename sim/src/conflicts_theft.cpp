@@ -173,22 +173,28 @@ void ConflictSystem::open_case(World& world, const Chase& chase) {
             how = count(c.suspects) == 1 ? theft_code::kHowTrail : theft_code::kHowSeveral;
         }
     }
-    // Heard at night: «no hablaban como los de aquí» (only the ones from outside).
-    if (chase.heard && neighbours_->neighbours().neighbours[c.thief].kind == neighbour_code::kGroup && rng.chance(p.night_speech)) {
-        std::uint16_t outside = 0;
+    // Heard at night: «no hablaban como los de aquí», or its contrary. In
+    // the dark it is wrong with testigo_noche_falla, both ways (P1432), so it
+    // only weighs (1) on the side it points at and strikes nobody off.
+    if (chase.heard && rng.chance(p.night_speech)) {
+        const bool outsiders = neighbours_->neighbours().neighbours[c.thief].kind == neighbour_code::kGroup;
+        const bool said_outsiders = rng.chance(p.night_speech_wrong) ? !outsiders : outsiders;
+        std::uint16_t side = 0;
         for (std::uint8_t n = 0; n < neighbour_code::kCount; ++n) {
-            if (neighbours_->neighbours().neighbours[n].kind == neighbour_code::kGroup) outside = static_cast<std::uint16_t>(outside | bit(n));
+            if ((neighbours_->neighbours().neighbours[n].kind == neighbour_code::kGroup) == said_outsiders) {
+                side = static_cast<std::uint16_t>(side | bit(n));
+            }
         }
-        add_clue(world, c, theft_code::kClueNight, kNone, 1, outside);
+        add_clue(world, c, said_outsiders ? theft_code::kClueNight : theft_code::kClueNightLocal, kNone, 1, side, false);
     }
     c.state = theft_code::kUnknown;
     set_state(world, c, how);
 }
 
 void ConflictSystem::add_clue(World& world, TheftCase& k, std::uint8_t clue, std::uint8_t neighbour, std::uint8_t weight,
-                              std::uint16_t keep) {
+                              std::uint16_t keep, bool narrow) {
     const int before = count(k.suspects);
-    if (keep != 0) k.suspects = static_cast<std::uint16_t>(k.suspects & keep);
+    if (keep != 0 && narrow) k.suspects = static_cast<std::uint16_t>(k.suspects & keep);
     if (neighbour != kNone) {
         k.weight[neighbour] = static_cast<std::uint8_t>(std::min(255, k.weight[neighbour] + weight));
     } else {
@@ -378,7 +384,6 @@ void ConflictSystem::daily_cases(World& world) {
 void ConflictSystem::accuse(World& world, TheftCase& k, std::uint8_t neighbour) {
     const std::int64_t today = world.days_elapsed();
     const ConflictParams& p = data_.params;
-    const NeighbourParams& np = neighbours_->neighbours().params;
     k.accused = static_cast<std::uint16_t>(k.accused | bit(neighbour));
     Rng rng = world.stream(stream_key(kPurposeAct, k.number, static_cast<std::uint64_t>(today) * 16 + neighbour));
     const std::size_t event = world.events().size();
@@ -392,9 +397,11 @@ void ConflictSystem::accuse(World& world, TheftCase& k, std::uint8_t neighbour) 
         }
         if (c != nullptr && rng.chance(std::min(Fixed::one(), chance))) {
             world.record_event(event_kind::kAccusation, k.house, neighbour, theft_code::act_value(theft_code::kCeded, k.number));
-            // «Tomad esto, y que no se hable más»: half, rounded up, and it is settled.
+            // «Tomad esto, y que no se hable más»: half, rounded up, and it is
+            // settled. The claims keep what was stolen (as a compensation of
+            // M1-M3 does: what was stolen never shrinks, P1428).
             const Fixed half = neighbours_->war().params.talk_returned;
-            for (ConflictClaim& claim : c->claims) {
+            for (const ConflictClaim& claim : c->claims) {
                 std::array<std::int32_t, food_code::kSpecies> back{};
                 bool any = false;
                 for (std::size_t s = 0; s < back.size(); ++s) {
@@ -402,7 +409,6 @@ void ConflictSystem::accuse(World& world, TheftCase& k, std::uint8_t neighbour) 
                     back[s] = static_cast<std::int32_t>(
                         std::min<std::int64_t>(claim.heads[s], (share.raw() + Fixed::one().raw() - 1) >> Fixed::kFracBits));
                     any = any || back[s] > 0;
-                    claim.heads[s] = 0;
                 }
                 if (!any) continue;
                 const PersonId to = current_house(world, claim.house);
@@ -443,7 +449,7 @@ void ConflictSystem::accuse(World& world, TheftCase& k, std::uint8_t neighbour) 
     offence_open_ = false;
     const std::uint32_t named = offence != 0 ? offence : k.conflict;  // a grudge names a conflict
     if (named != 0) add_grudge(conflict_value::kNoNeighbour, neighbour, p.false_distrust, today, years(), named);
-    fame_[neighbour] -= np.fame_down;
+    fame_[neighbour] -= p.false_fame;  // P1429: its own cost, twice letting a theft pass
     recompute_distrust(today);
 }
 

@@ -380,13 +380,19 @@ std::string TextGame::inside_conflict_line(const Event& e, const Conflict& c, co
                            ", con los mayores delante.";
                 }
                 return capital(casa2) + " dio " + pay() + " " + to(fuera) + ", y quedaron en paz.";
-            case kOath: return "Los de " + casa2 + " juraron ante " + fuera + " que no fue así.";
+            case kOath:
+                // 0085 (Iria): the offence of accusing in false is not denied, it is sworn without ill will.
+                if (c.cause == kCauseInsults && c.parent == 0) {
+                    return "Los de " + casa2 + " juraron ante " + fuera + " que no lo dijeron por ofenderlos.";
+                }
+                return "Los de " + casa2 + " juraron ante " + fuera + " que no fue así.";
             case kFight: return "Lo de " + casa2 + " con " + fuera + " acabó a golpes; los separaron los parientes.";
             case kBreak:
                 // «lo del collado» only when the quarrel was about a place; else, the house (Iria, 18-12).
                 if ((c.cause == kCauseBorders || c.cause == kCauseTrespass) && sitio != "el sitio") {
                     return "Con " + fuera + " ya no hay trato desde lo " + de(sitio) + ".";
                 }
+                if (c.cause == kCauseInsults && c.parent == 0) return "Con " + fuera + " ya no hay trato desde " + conflict_matter(c) + ".";
                 return "Con " + fuera + " ya no hay trato desde lo " + de(casa2) + ".";
             default: return {};
         }
@@ -1279,7 +1285,13 @@ std::string TextGame::chase_line(const Event& e, const ConflictSystem& source, c
             return dropped + (you ? " Los dejasteis ir: " : " Los dejaron ir: ") + lo + (count(stolen) == 1 ? " volvió" : " volvieron") +
                    " a casa." + danger;
         }
-        if (clash != nullptr && chase_code::clash_yielded_of(clash->value) == chase_code::kTheirsYield) {
+        if (clash == nullptr) {
+            // P1430: without the cattle they ran faster; not reached, no blows.
+            return dropped + (you ? " Fuisteis tras ellos, pero sin el ganado corrían más que vosotros y no los alcanzasteis."
+                                  : " Fueron tras ellos, pero sin el ganado corrían más y no los alcanzaron.") +
+                   danger;
+        }
+        if (chase_code::clash_yielded_of(clash->value) == chase_code::kTheirsYield) {
             return dropped + (you ? " Fuisteis tras ellos y hubo golpes; los cogisteis: eran " : " Fueron tras ellos y hubo golpes; los cogieron: eran ") +
                    fuera + "." + danger;
         }
@@ -2980,6 +2992,8 @@ std::string TextGame::theft_case_line(const Event& e, const ConflictSystem& cs, 
             switch (theft_code::clue_of(e.value)) {
                 case theft_code::kClueNight:
                     return "De los ladrones que oyeron aquella noche, en " + casa + " dicen: «No hablaban como los de aquí.»";
+                case theft_code::kClueNightLocal:  // P1432, the contrary (it can be wrong too)
+                    return "De los ladrones que oyeron aquella noche, en " + casa + " dicen: «Hablaban como los de aquí.»";
                 case theft_code::kClueDay:
                     if (e.object < neighbour_code::kCount) {
                         return "Alguien vio pasar ganado al alba después del robo de " + casa + ": iba con " + them(e.object) + ".";

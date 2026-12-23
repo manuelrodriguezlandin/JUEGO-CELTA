@@ -158,6 +158,10 @@ struct Count {
     std::int64_t over_cap = 0;      // days with more than the cap with one neighbour
     std::array<std::int64_t, conflict_scale::kCount> stolen{};    // cattle x3
     std::array<std::int64_t, conflict_scale::kCount> returned{};
+    // P1428: CF3 and CF24-4 over every claim, the known and the never known (shown).
+    std::array<std::array<std::int64_t, conflict_code::kOutcomes>, conflict_scale::kCount> outcomes_all{};
+    std::array<std::int64_t, conflict_scale::kCount> stolen_all{};
+    std::array<std::int64_t, conflict_scale::kCount> returned_all{};
     std::int64_t returned_too_much = 0;
     std::int64_t grave_break_games = 0;
     std::int64_t open_break_games = 0;
@@ -220,6 +224,8 @@ struct Count {
     std::int64_t ri5_lost = 0;
     std::int64_t ri6_cases_cut = 0;           // RI6 (in the core: the clues that cut)
     std::int64_t ri6_over = 0;
+    std::int64_t ri8_clues = 0;               // RI8 (P1432): the clues of the speech at night
+    std::int64_t ri8_right = 0;
     std::int64_t dropped = 0;                 // 0085 (P1410): the caught drop the cattle and run
     std::int64_t recognised = 0;              // they know each other: they talk
     std::int64_t clashes = 0;
@@ -287,7 +293,8 @@ struct Count {
 };
 
 // Stage 4a: the chase, the clash and the deaths, read from the log.
-std::int64_t count_defence(const World& world, const ConflictSystem& cs, SettlementId castro, std::int64_t start, Count& c) {
+std::int64_t count_defence(const World& world, const ConflictSystem& cs, const NeighbourData& nd, SettlementId castro,
+                           std::int64_t start, Count& c) {
     const std::span<const Event> log = world.events().events();
     const std::span<const Person> all = world.people().all();
     const std::int64_t end = world.days_elapsed();
@@ -404,6 +411,16 @@ std::int64_t count_defence(const World& world, const ConflictSystem& cs, Settlem
                 z.proof = theft_code::how_of(e.value) == theft_code::kHowProof || theft_code::how_of(e.value) == theft_code::kHowCaught;
             }
         }
+        if (e.kind == event_kind::kTheftClue &&
+            (theft_code::clue_of(e.value) == theft_code::kClueNight || theft_code::clue_of(e.value) == theft_code::kClueNightLocal)) {
+            // RI8 (P1432): «no hablaban como los de aquí» (or its contrary) right about the thief.
+            const std::uint32_t n = static_cast<std::uint32_t>(static_cast<std::uint64_t>(e.value) >> 32);
+            if (n >= 1 && n <= cases.size()) {
+                const bool outsiders = nd.neighbours[cases[n - 1].thief].kind == neighbour_code::kGroup;
+                ++c.ri8_clues;
+                c.ri8_right += (theft_code::clue_of(e.value) == theft_code::kClueNight) == outsiders ? 1 : 0;
+            }
+        }
         if (e.kind == event_kind::kTheftClue && theft_code::clue_cuts_of(e.value)) {
             const std::uint32_t n = static_cast<std::uint32_t>(static_cast<std::uint64_t>(e.value) >> 32);
             if (n >= 1 && n <= cases.size()) ++seen[n].cuts;
@@ -438,9 +455,41 @@ std::int64_t count_defence(const World& world, const ConflictSystem& cs, Settlem
 
 void count_conflicts(const World& world, const ConflictSystem& cs, std::int32_t cap, std::int64_t start, Count& c,
                      std::size_t houses_at_end) {
-    const auto unknown_claim = [&](std::uint32_t id) {
-        for (const TheftCase& t : cs.theft_cases()) {
-            if (t.conflict == id && t.state != theft_code::kKnown) return true;
+    // 0085 (P1413, P1428): each theft claim with its case (by the theft's
+    // event, or the claim it joined) and the day the thief came to be known.
+    const std::span<const TheftCase> cases = cs.theft_cases();
+    std::vector<std::int64_t> known_day(cases.size() + 1, -1);
+    for (const Event& e : world.events().events()) {
+        if (e.kind != event_kind::kTheftKnowledge || theft_code::state_of(e.value) != theft_code::kKnown) continue;
+        const std::uint32_t n = theft_code::number_of(e.value);
+        if (n >= 1 && n <= cases.size() && known_day[n] < 0) known_day[n] = e.day;
+    }
+    const auto case_of = [&](const Conflict& k) -> const TheftCase* {
+        for (const TheftCase& t : cases) {
+            if (t.origin == k.origin) return &t;
+        }
+        for (const TheftCase& t : cases) {
+            if (t.conflict == k.id) return &t;
+        }
+        return nullptr;
+    };
+    // A claim closed (or still open) before its thief was known could not
+    // start: apart from CF3. A claim reopened when the beast was seen (the
+    // same theft's event) brings back heads, never more heads stolen.
+    const auto unknown_at_close = [&](const Conflict& k) {
+        const TheftCase* t = case_of(k);
+        if (t == nullptr) return false;
+        const std::int64_t kd = known_day[t->number];
+        return kd < 0 || (!k.open() && k.closed < kd);
+    };
+    const auto never_known = [&](const Conflict& k) {
+        const TheftCase* t = case_of(k);
+        return t != nullptr && known_day[t->number] < 0;
+    };
+    const auto reopened = [&](const Conflict& k) {
+        for (const Conflict& j : cs.conflicts()) {
+            if (j.id >= k.id) break;
+            if (j.cause == conflict_code::kCauseTheft && j.origin == k.origin) return true;
         }
         return false;
     };
@@ -511,24 +560,35 @@ void count_conflicts(const World& world, const ConflictSystem& cs, std::int32_t 
         if (k.cause != conflict_code::kCauseTheft && k.cause != conflict_code::kCauseRevenge) continue;
         // 0085 (P1413): a claim whose case was never known is counted apart
         // (CF3 and CF24-4 are the claims against someone known).
-        const bool unknown = k.cause == conflict_code::kCauseTheft && unknown_claim(k.id);
-        if (unknown) {
-            ++c.claims_unknown;
+        const bool theft = k.cause == conflict_code::kCauseTheft;
+        const bool unknown = theft && unknown_at_close(k);
+        const bool never = theft && k.house != kNobody && never_known(k);
+        const bool again = theft && reopened(k);
+        if (never) {
+            // RI7: the thefts whose thief was never known.
+            c.claims_unknown += again ? 0 : 1;
             const std::array<std::int32_t, food_code::kSpecies> st = k.stolen();
-            c.stolen_unknown += 3 * st[food_code::kCattle] + st[food_code::kSheep] + st[food_code::kGoat];
+            if (!again) c.stolen_unknown += 3 * st[food_code::kCattle] + st[food_code::kSheep] + st[food_code::kGoat];
             c.returned_unknown += 3 * k.returned[food_code::kCattle] + k.returned[food_code::kSheep] + k.returned[food_code::kGoat];
         }
         if (k.scale < conflict_scale::kCount && !unknown) ++c.outcomes[k.scale][k.outcome];
+        if (k.scale < conflict_scale::kCount) ++c.outcomes_all[k.scale][k.outcome];
         if (k.house == kNobody && k.outcome == conflict_code::kBreak) {
             for (const Grudge& g : cs.grudges()) {
                 if (g.conflict == k.id && g.until - g.from >= std::int64_t{20} * kDaysPerYear) grave_break = true;
             }
         }
         if (k.cause == conflict_code::kCauseTheft && k.house != kNobody) {
+            // P1428: CF24-4 judged over the thefts whose thief came to be known; over all, shown.
             const std::array<std::int32_t, food_code::kSpecies> st = k.stolen();
-            c.stolen[k.scale] += 3 * st[food_code::kCattle] + st[food_code::kSheep] + st[food_code::kGoat];
-            c.returned[k.scale] += 3 * k.returned[food_code::kCattle] + k.returned[food_code::kSheep] +
-                                   k.returned[food_code::kGoat];
+            const std::int64_t stolen = 3 * st[food_code::kCattle] + st[food_code::kSheep] + st[food_code::kGoat];
+            const std::int64_t back = 3 * k.returned[food_code::kCattle] + k.returned[food_code::kSheep] + k.returned[food_code::kGoat];
+            if (!again) c.stolen_all[k.scale] += stolen;
+            c.returned_all[k.scale] += back;
+            if (!never) {
+                if (!again) c.stolen[k.scale] += stolen;
+                c.returned[k.scale] += back;
+            }
             for (std::size_t s = 0; s < st.size(); ++s) c.returned_too_much += k.returned[s] > st[s] ? 1 : 0;
         }
     }
@@ -935,7 +995,7 @@ bool play(std::uint64_t seed, std::int32_t years, bool alert, Count& c, bool det
         }
     }
     if (defence) {
-        const std::int64_t violent = count_defence(world, *setup.conflicts, setup.founded, start, c);
+        const std::int64_t violent = count_defence(world, *setup.conflicts, setup.neighbours->neighbours(), setup.founded, start, c);
         c.person_years += person_years;
         if (!alert) {
             c.games_5 += violent >= 5 ? 1 : 0;
@@ -1348,6 +1408,7 @@ int run_w15(std::int64_t seeds, std::int32_t years, bool check) {
 struct Rp2 {
     std::int64_t dropped = 0;
     std::int64_t known = 0;
+    std::int64_t not_reached = 0;  // P1430: «ir tras ellos» that never reached them
     std::int64_t wounded = 0;  // ours, in the clashes of those days
     std::int64_t clashes = 0;
 };
@@ -1377,6 +1438,7 @@ bool play_rp2(std::uint64_t seed, std::int32_t years, std::int64_t answer, Rp2& 
         if (e.kind != event_kind::kThievesChoice || chase_code::choice_of(e.value) != chase_code::kTheyDrop) continue;
         ++r.dropped;
         r.known += chase_code::choice_after_of(e.value) == chase_code::kAfterCaught ? 1 : 0;
+        r.not_reached += chase_code::choice_after_of(e.value) == chase_code::kAfterNotReached ? 1 : 0;
         for (const Event& f : world.events().between(e.day, e.day)) {
             if (f.kind != event_kind::kClash || f.subject != e.subject) continue;
             ++r.clashes;
@@ -1405,7 +1467,15 @@ int run_rp2(std::int64_t seeds, std::int32_t years, bool check) {
     const bool knows = after.known > 0 && after.known >= 2 * run.known;
     const bool hurts = per(after.wounded, after.dropped) >= 1.5 * per(run.wounded, run.dropped) && after.wounded > 0;
     if (check) std::printf("RP2 «ir tras ellos» sabe quién fue >= 2 × y tiene >= 1,5 × heridos: %s\n", knows && hurts ? "cumple" : "NO CUMPLE");
-    return check && !(knows && hurts) ? 1 : 0;
+    // RP2b (P1430): of the «ir tras ellos», known 50-70 % and 0.08-0.2 wounded of ours each.
+    const double known_pct = 100.0 * per(after.known, after.dropped);
+    const double wounded_each = per(after.wounded, after.dropped);
+    std::printf("RP2b «ir tras ellos»: no los alcanzan %lld de %lld (%.1f %%), sabe quién fue %.1f %% (50–70), heridos nuestros %.3f por vez (0,08–0,2)\n",
+                static_cast<long long>(after.not_reached), static_cast<long long>(after.dropped), 100.0 * per(after.not_reached, after.dropped),
+                known_pct, wounded_each);
+    const bool rp2b = known_pct >= 50 && known_pct <= 70 && wounded_each >= 0.08 && wounded_each <= 0.2;
+    if (check) std::printf("RP2b sabe 50–70 %% y 0,08–0,2 heridos por vez: %s\n", rp2b ? "cumple" : "NO CUMPLE");
+    return check && !(knows && hurts && rp2b) ? 1 : 0;
 }
 
 // RI4 (0085 §3, conflictos.md §17.5): an automated player who accuses the
@@ -1420,9 +1490,14 @@ struct Ri4 {
     std::int64_t against_us = 0;  // insults conflicts opened against us
     std::int64_t fame = 0;
     std::int64_t castros = 0;
+    // P1429: our fame before each castro, day by day, and the false accusations (day, castro).
+    std::vector<std::array<std::int32_t, neighbour_code::kCount>> fame_days;
+    std::vector<std::pair<std::int64_t, std::uint8_t>> false_at;
 };
 
 bool play_ri4(std::uint64_t seed, std::int32_t years, bool accuse, Ri4& r) {
+    r.fame_days.clear();
+    r.false_at.clear();
     FoundingOptions options;
     options.neighbours = true;
     options.conflicts = g_conflicts;
@@ -1453,6 +1528,9 @@ bool play_ri4(std::uint64_t seed, std::int32_t years, bool accuse, Ri4& r) {
             }
         }
         world.step_days(1);
+        std::array<std::int32_t, neighbour_code::kCount> today{};
+        for (std::uint8_t n = 0; n < neighbour_code::kCount; ++n) today[n] = setup.neighbours->state(n).fame;
+        r.fame_days.push_back(today);
     }
     for (const Conflict& c : setup.conflicts->conflicts()) {
         if (c.opened <= start) continue;
@@ -1466,6 +1544,7 @@ bool play_ri4(std::uint64_t seed, std::int32_t years, bool accuse, Ri4& r) {
         if (e.kind != event_kind::kAccusation) continue;
         ++r.accused;
         r.falsely += theft_code::act_of(e.value) == theft_code::kFalse ? 1 : 0;
+        if (theft_code::act_of(e.value) == theft_code::kFalse) r.false_at.emplace_back(e.day - start, static_cast<std::uint8_t>(e.object));
         for (const Event& f : world.events().between(e.day, e.day)) {
             // The neighbour complains (its code + 1 in bits 48-55; the object is our house).
             r.against_us += f.kind == event_kind::kConflictOpened &&
@@ -1486,9 +1565,22 @@ bool play_ri4(std::uint64_t seed, std::int32_t years, bool accuse, Ri4& r) {
 int run_ri4(std::int64_t seeds, std::int32_t years, bool check) {
     Ri4 proof;
     Ri4 first;
+    // P1429: the fame before the castro accused in false, the 365 days after,
+    // against the same castro and days of the same seed «solo con prueba».
+    std::int64_t fame_first = 0;
+    std::int64_t fame_proof = 0;
+    std::int64_t fame_days = 0;
     for (std::int64_t s = 1; s <= seeds; ++s) {
         if (!play_ri4(static_cast<std::uint64_t>(s), years, false, proof)) return 2;
         if (!play_ri4(static_cast<std::uint64_t>(s), years, true, first)) return 2;
+        for (const auto& [day, n] : first.false_at) {
+            for (std::int64_t d = std::max<std::int64_t>(0, day - 1); d < day - 1 + kDaysPerYear; ++d) {
+                if (d >= static_cast<std::int64_t>(first.fame_days.size()) || d >= static_cast<std::int64_t>(proof.fame_days.size())) break;
+                fame_first += first.fame_days[static_cast<std::size_t>(d)][n];
+                fame_proof += proof.fame_days[static_cast<std::size_t>(d)][n];
+                ++fame_days;
+            }
+        }
     }
     const auto pct = [](std::int64_t a, std::int64_t b) { return b > 0 ? 100.0 * static_cast<double>(a) / static_cast<double>(b) : 0.0; };
     const auto mean = [](std::int64_t a, std::int64_t b) { return b > 0 ? static_cast<double>(a) / static_cast<double>(b) : 0.0; };
@@ -1499,11 +1591,18 @@ int run_ri4(std::int64_t seeds, std::int32_t years, bool check) {
                 static_cast<long long>(proof.falsely), static_cast<long long>(proof.against_us), mean(proof.fame, proof.castros),
                 pct(first.back, first.stolen), static_cast<long long>(first.accused), static_cast<long long>(first.falsely),
                 static_cast<long long>(first.against_us), mean(first.fame, first.castros));
-    // Neither dominates: accusing recovers more but opens >= 2 x conflicts against us and the fame is lower.
+    const double year_first = mean(fame_first, fame_days);
+    const double year_proof = mean(fame_proof, fame_days);
+    std::printf("RI4 fama ante el acusado en falso los 365 días siguientes: %.1f «acusa a la primera» frente a %.1f «solo con prueba» "
+                "(%.1f puntos menos; >= 8, P1429), en %lld días\n",
+                year_first, year_proof, year_proof - year_first, static_cast<long long>(fame_days));
+    // Neither dominates (P1429): accusing recovers more but opens >= 2 x
+    // conflicts against us and the fame the year after a false accusation is
+    // >= 8 points lower.
     const bool more = pct(first.back, first.stolen) > pct(proof.back, proof.stolen);
-    const bool costs = first.against_us >= 2 * std::max<std::int64_t>(1, proof.against_us) &&
-                       mean(first.fame, first.castros) < mean(proof.fame, proof.castros);
-    if (check) std::printf("RI4 ninguno domina (acusar recupera más y cuesta >= 2 × conflictos y fama): %s\n", more && costs ? "cumple" : "NO CUMPLE");
+    const bool costs = first.against_us >= 2 * std::max<std::int64_t>(1, proof.against_us) && fame_days > 0 &&
+                       year_proof - year_first >= 8.0;
+    if (check) std::printf("RI4 ninguno domina (acusar recupera más y cuesta >= 2 × conflictos y >= 8 de fama el año siguiente): %s\n", more && costs ? "cumple" : "NO CUMPLE");
     return check && !(more && costs) ? 1 : 0;
 }
 
@@ -1654,7 +1753,19 @@ int main(int argc, char** argv) {
             }
             std::printf("\n");
         }
-        std::printf("  reclamaciones sin saber quién fue (0085, aparte de CF3; en CF24-4 cuentan): %lld; vuelve a su casa %.1f %%\n",
+        for (std::uint8_t sc = conflict_scale::kB; sc <= conflict_scale::kC; ++sc) {
+            // P1428: over every claim, the never known too (shown, not judged).
+            std::int64_t n = 0;
+            for (const std::int64_t v : calm.outcomes_all[sc]) n += v;
+            n -= calm.outcomes_all[sc][conflict_code::kRecovered];
+            std::printf("  CF3 %s con todos (sin juzgar, P1428; %lld cerrados): ", sc == conflict_scale::kB ? "B" : "C",
+                        static_cast<long long>(n));
+            for (std::size_t i = 0; i < kShown.size(); ++i) {
+                std::printf("%s %.1f · ", std::string(kConflictOutcomeIds[kShown[i]]).c_str(), pct(calm.outcomes_all[sc][kShown[i]], n));
+            }
+            std::printf("\n");
+        }
+        std::printf("  RI7 reclamaciones sin saber nunca quién fue (aparte de CF3 y CF24-4, P1428): %lld; vuelve a su casa %.1f %% (30–50)\n",
                     static_cast<long long>(calm.claims_unknown), pct(calm.returned_unknown, calm.stolen_unknown));
         std::printf("  recuperado (aparte de CF3): B %lld, C %lld\n",
                     static_cast<long long>(calm.outcomes[conflict_scale::kB][conflict_code::kRecovered]),
@@ -1669,6 +1780,9 @@ int main(int argc, char** argv) {
                     pct(calm.returned[conflict_scale::kB], calm.stolen[conflict_scale::kB]),
                     pct(calm.returned[conflict_scale::kC], calm.stolen[conflict_scale::kC]),
                     static_cast<long long>(calm.returned_too_much));
+        std::printf("  CF24-4 con todos los robos (sin juzgar, P1428): B %.1f %%, C %.1f %%\n",
+                    pct(calm.returned_all[conflict_scale::kB], calm.stolen_all[conflict_scale::kB]),
+                    pct(calm.returned_all[conflict_scale::kC], calm.stolen_all[conflict_scale::kC]));
         std::printf("  CF23 partidas con un par de vecinos en ruptura al final (cuenta abierta): %.1f %% (<= 30, a 10 y a "
                     "50 años, P751); con alguna ruptura grave (20–30 años, sin límite): %.1f %%\n",
                     pct(calm.open_break_games, calm.games), pct(calm.grave_break_games, calm.games));
@@ -1903,6 +2017,8 @@ int main(int argc, char** argv) {
                     static_cast<long long>(calm.ri_accused), pct(calm.ri_false, calm.ri_accused));
         std::printf("  RI5 rastro perdido con lluvia esa noche o mañana: %.1f %% de %lld (>= 75)\n", pct(calm.ri5_lost, calm.ri5_rain),
                     static_cast<long long>(calm.ri5_rain));
+        std::printf("  RI8 pista del habla de noche: %lld, acertadas %.1f %% (80–90)\n", static_cast<long long>(calm.ri8_clues),
+                    pct(calm.ri8_right, calm.ri8_clues));
         std::printf("  RI6 (núcleo) pistas que cortan el tiempo: robos con alguna %lld, con más de una %lld (0)\n",
                     static_cast<long long>(calm.ri6_cases_cut), static_cast<long long>(calm.ri6_over));
         std::printf("  AT1 días en Atentos al año %.1f (20–70); franjas En peligro al año %.2f (<= 3); leche perdida %.2f %% (<= 1,5)\n",
@@ -2042,6 +2158,11 @@ int main(int argc, char** argv) {
             verdict("RI3 acusaciones en falso sin jugador (<= 10 %, P1417)", calm.ri_false * 10 <= calm.ri_accused);
             verdict("RI5 rastro perdido con lluvia (>= 75 %, P1414)", pct(calm.ri5_lost, calm.ri5_rain) >= 75);
             verdict("RI6 (núcleo) como mucho una pista que corta por robo", calm.ri6_over == 0);
+            const double ri7 = pct(calm.returned_unknown, calm.stolen_unknown);
+            verdict("RI7 vuelve de lo robado sin saber nunca quién fue (30–50 %, P1428)", ri7 >= 30 && ri7 <= 50);
+            if (ri7 < 30) std::printf("RI7 AVISO: el robo sin culpable es una pérdida segura\n");
+            const double ri8 = pct(calm.ri8_right, calm.ri8_clues);
+            verdict("RI8 la pista del habla de noche acierta (80–90 %, P1432)", calm.ri8_clues > 0 && ri8 >= 80 && ri8 <= 90);
         }
         verdict("AT1 coste de estar atentos", at1_days >= 20 && at1_days <= 70 && at1_danger <= 3 && at1_milk <= 1.5);
         verdict("W12 piden ir sin jugador (<= 1 cada 10 años; alguna en la tanda)", w12_decade <= 1.0 && calm.asks_yes >= 1);

@@ -431,6 +431,9 @@ struct ConflictParams {
     std::int32_t let_be_distrust = 5;      // dejarlo_recelo
     std::int32_t auto_accuse = 3;          // sin_jugador_acusar
     std::int32_t auto_let_be_days = 90;    // sin_jugador_dejar_dias
+    // After the first measure (conflictos.md §17.13; P1429, P1432).
+    std::int32_t false_fame = 20;          // acusar_falso_fama
+    Fixed night_speech_wrong;              // testigo_noche_falla
 };
 
 struct ConflictData {
@@ -647,6 +650,7 @@ struct WarParams {
     Fixed drop_fame;                       // soltar_fama
     Fixed after_morale;                    // ir_tras_animo
     std::int32_t after_distrust = 40;      // ir_tras_recelo
+    Fixed after_reach;                     // ir_tras_alcance (P1430)
 };
 
 struct WarData {
