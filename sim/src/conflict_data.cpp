@@ -432,6 +432,7 @@ constexpr ParamSlot<WarParams> kWarParameters[] = {
     {"cercado_pelea_gente", "multiplicador", nullptr, &WarParams::pen_fight_many, 0, 1},
     {"cercado_edad_min", "anios", &WarParams::pen_age_min, nullptr, 10, 30},
     {"cercado_edad_max", "anios", &WarParams::pen_age_max, nullptr, 30, 90},
+    {"cercado_animo", "multiplicador", nullptr, &WarParams::pen_morale, 0, 1},
 };
 
 template <class P, std::size_t N>

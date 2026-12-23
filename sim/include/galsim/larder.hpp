@@ -304,6 +304,11 @@ std::uint8_t seen_state(Seen& seen, const Lines& lines, std::uint8_t previous, F
 // the raya as said is not above the amount as said, it is said one unit of the
 // amount's precision above it. Ranges and «casi nada» are left as they are.
 void line_above(Seen& line, const Seen& amount) noexcept;
+// P1440 (despensa-v2 §2.5, 2): a raya said beside an amount keeps the order of
+// the exact ones. `passes`: the exact amount reaches the raya. If it does, the
+// raya said is never above the amount said (it becomes the amount's figure);
+// if not, it is said above it (line_above). Ranges and «casi nada», as they are.
+void line_in_order(Seen& line, const Seen& amount, bool passes) noexcept;
 // The old light of a state (E1: the warnings, the criteria of E1-E3): red below
 // J, amber J-M, green above.
 constexpr std::uint8_t colour_of(std::uint8_t state) noexcept {
@@ -711,6 +716,24 @@ public:
     std::int64_t outside_comida(const LarderHouse& house) const noexcept;
     std::int64_t just_kg(const LarderHouse& house) const noexcept;
     std::int64_t margin_kg(const LarderHouse& house) const noexcept;
+    // The four rayas of the food (C, J, M, S) in real kilos, as the card says
+    // them (C kNoLine while the house eats below the hunger threshold).
+    larder_rules::Lines food_lines_kg(const LarderHouse& house) const noexcept;
+    // P1440 (despensa-v2 §2.5): the food of a house as it tells it with
+    // `trust` (`exact`: as it is). The word is the exact state (with its
+    // hysteresis and holds); with a range, the centre's with «?». The rayas
+    // said keep the order of the exact ones, so the figures said never
+    // contradict the word; `still` is the «(aún …)» of a word the figures
+    // already pass. One definition for the text, the export and DV1b.
+    struct SaidFood {
+        Seen amount;
+        std::array<Seen, 4> lines{};       // C, J, M, S as said (value kNoLine: no such raya)
+        std::uint8_t state = larder_code::kNoState;      // the word
+        std::uint8_t said = larder_code::kNoState;       // of the figures said, without hysteresis (kNoState: a range or «casi nada»)
+        std::uint8_t old_state = larder_code::kNoState;  // the rule before P1440 (of the rounded figure), for DV1b's report
+        bool still = false;
+    };
+    SaidFood said_food(const World& world, const LarderHouse& house, std::int32_t trust, bool exact) const;
 
     const LarderData& data() const noexcept { return data_; }
     // Only for the criteria (the «before» of E1c): without the sown floor

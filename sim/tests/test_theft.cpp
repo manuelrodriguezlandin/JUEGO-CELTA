@@ -185,7 +185,8 @@ TEST_CASE("0085 P1410: the 803 answers when they drop the cattle; the others sti
     bool tried = false;
     for (int d = 0; d < 6 * 365 && !tried; ++d) {
         for (const Chase& c : s.conflicts->chases()) {
-            if (c.theft_day != s.world->days_elapsed() || tried) continue;
+            // Kept whole in the enclosure (P1411; more often since P1434): nothing to chase.
+            if (c.theft_day != s.world->days_elapsed() || tried || c.heads[0] + c.heads[1] + c.heads[2] + c.heads[3] == 0) continue;
             REQUIRE(s.world->submit_order(order(*s.world, order_kind::kEncounter, c.house, 7)) != kNoOrder);
             REQUIRE(s.world->submit_order(order(*s.world, order_kind::kEncounter, c.house, chase_code::kLetRun)) != kNoOrder);
             REQUIRE(s.world->submit_order(order(*s.world, order_kind::kEncounter, c.house, chase_code::kScare)) != kNoOrder);

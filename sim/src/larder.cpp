@@ -332,6 +332,17 @@ void line_above(Seen& line, const Seen& amount) noexcept {
     line.value = amount.value + unit;
 }
 
+void line_in_order(Seen& line, const Seen& amount, bool passes) noexcept {
+    const auto figure = [](std::uint8_t how) { return how == kExact || how == kTwoDigits || how == kOneDigit; };
+    if (!figure(line.how) || !figure(amount.how)) return;
+    if (!passes) {
+        line_above(line, amount);
+    } else if (line.value > amount.value) {
+        line.how = amount.how;
+        line.value = amount.value;
+    }
+}
+
 std::uint8_t hint(std::uint8_t shown, std::uint8_t plain) noexcept {
     if (shown == kRed && plain != kRed && plain != kNoColour) return 1;
     if (shown == kAmber && plain == kGreen) return 2;
@@ -936,6 +947,59 @@ std::int64_t LarderSystem::just_kg(const LarderHouse& house) const noexcept {
 
 std::int64_t LarderSystem::margin_kg(const LarderHouse& house) const noexcept {
     return real_kg(house, house.food_margin - outside_comida(house));
+}
+
+larder_rules::Lines LarderSystem::food_lines_kg(const LarderHouse& house) const noexcept {
+    const std::int64_t outside = outside_comida(house);
+    return {{house.ration_short ? larder_rules::kNoLine : real_kg(house, house.food_short - outside), just_kg(house), margin_kg(house),
+             real_kg(house, house.food_spare - outside)}};
+}
+
+LarderSystem::SaidFood LarderSystem::said_food(const World& world, const LarderHouse& house, std::int32_t trust, bool exact) const {
+    using namespace larder_code;
+    const LarderParams& p = data_.params;
+    const Fixed shift = range_draw(world, house.house);
+    const auto see = [&](std::int64_t kg, std::int64_t almost) {
+        Seen s = larder_rules::see_amount(data_, kRealistic, kg, trust, shift, almost);
+        if (exact) {
+            s.how = kg < almost ? kAlmostNothing : kExact;
+            s.value = kg;
+        }
+        return s;
+    };
+    SaidFood out;
+    out.amount = see(food_kg(house), p.almost_nothing_kg);
+    const larder_rules::Lines exact_lines = food_lines_kg(house);
+    // The exact state without hysteresis says which rayas the amount reaches;
+    // a word held above it (P1404, a state that does not go back within
+    // comida_permanencia_dias) also reaches its own: the figures said adjust
+    // so as never to contradict the word (§2.5).
+    const std::uint8_t plain = std::max(larder_rules::state(house.food, house.lines[kFood], kNoState, p.hysteresis),
+                                        house.state[kFood]);
+    for (std::size_t i = 0; i < out.lines.size(); ++i) {
+        if (exact_lines.at[i] == larder_rules::kNoLine) {
+            out.lines[i].value = larder_rules::kNoLine;
+            continue;
+        }
+        out.lines[i] = see(std::max<std::int64_t>(0, exact_lines.at[i]), 0);
+        larder_rules::line_in_order(out.lines[i], out.amount, plain >= kScarce + 1 + i);
+    }
+    Seen old = out.amount;
+    out.old_state = larder_rules::seen_state(old, exact_lines, house.previous_state[kFood], p.hysteresis);
+    if (exact || house.food_held) out.old_state = house.state[kFood];
+    if (out.amount.how == kRange) {
+        out.state = larder_rules::seen_state(out.amount, exact_lines, house.previous_state[kFood], p.hysteresis);
+        return out;
+    }
+    out.amount.known_colour = true;
+    out.state = house.state[kFood];
+    if (out.amount.how != kAlmostNothing) {
+        larder_rules::Lines said{};
+        for (std::size_t i = 0; i < said.at.size(); ++i) said.at[i] = out.lines[i].value;
+        out.said = larder_rules::state(out.amount.value, said, kNoState, p.hysteresis);
+        out.still = out.said > out.state;
+    }
+    return out;
 }
 
 std::int64_t LarderSystem::kg_of_acorns(std::int64_t kcal) const noexcept {

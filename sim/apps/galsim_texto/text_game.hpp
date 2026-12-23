@@ -504,6 +504,8 @@ private:
     // of the fire. They change the world outside the orders: a game with them is
     // not repeated from its orders.
     void mountain_test_hook(const std::string& command, std::span<const std::string_view> words, std::ostream& out);
+    // P1438 (--pruebas): «robo-forzado <casa> [cercado]», the forced theft of tonight.
+    void theft_test_hook(std::span<const std::string_view> words, std::ostream& out);
     std::string mountain_eve_line() const;
     std::string mountain_assembly_lines(std::int64_t day) const;
     std::string mountain_decision_words(const AssemblyDecision& d) const;
@@ -751,6 +753,7 @@ private:
         std::uint8_t state = 0;    // despensa v2: larder_code::kScarce... (kNoState: none)
         bool known = true;         // false: «¿SUFICIENTE?» (a range across two states)
         bool almost = false;       // «casi nada» stored (real kilos)
+        bool still = false;        // P1440: the figures said already pass the word: «(aún …)» on the card
         std::int64_t runs_out = -1;  // red: the world day it runs out at full ration
         bool tight = false;        // red, but that day is not before the harvest (hysteresis, the minimum days)
         std::string cell;          // the table's «Comida» cell, without the colour
@@ -907,7 +910,7 @@ private:
     const LifeSystem* life_ = nullptr;    // the way of playing (ADR 0053)
     const ZonesSystem* zones_ = nullptr;  // on from the first zone or errand order (ADR 0055)
     const PrestigeSystem* prestige_ = nullptr;  // the command of El común (ADR 0062)
-    const NeighbourSystem* neighbours_ = nullptr;  // on in galsim_texto since stage 4b (P684); off with --sin-vecinos
+    NeighbourSystem* neighbours_ = nullptr;        // on in galsim_texto since stage 4b (P684); off with --sin-vecinos; mutable only for «robo-forzado» (P1438)
     ConflictSystem* conflicts_ = nullptr;          // with the neighbours (ADR 0063 §11); mutable only for the tests' hooks
     mutable std::uint32_t neighbours_named_ = 0;    // QM21: neighbours already named with their castro on this screen
     MountainSystem* mountain_ = nullptr;           // the mountain that comes back (ADR 0075); mutable only for the --pruebas hooks (P1013)

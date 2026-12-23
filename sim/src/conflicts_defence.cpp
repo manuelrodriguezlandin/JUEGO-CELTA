@@ -590,7 +590,7 @@ void ConflictSystem::resolve(World& world, Chase& chase) {
             // P1430: without the cattle they run faster; first they must be reached.
             if (rng.chance(w.after_reach)) {
                 std::int32_t back = 0;
-                after = clash(world, chase, c, ours, theirs, party, rng, back, true) == kTheirsYield ? kAfterCaught : kAfterAway;
+                after = clash(world, chase, c, ours, theirs, party, rng, back, true, w.after_morale) == kTheirsYield ? kAfterCaught : kAfterAway;
             } else {
                 after = kAfterNotReached;
             }
@@ -661,7 +661,7 @@ void ConflictSystem::resolve(World& world, Chase& chase) {
     }
     if (encounter == kLetGo) return;
     std::int32_t back = 0;
-    (void)clash(world, chase, c, ours, theirs, party, rng, back, false);
+    (void)clash(world, chase, c, ours, theirs, party, rng, back, false, Fixed::one());
 }
 
 // ------------------------------------------------------------------ the enclosure
@@ -737,7 +737,9 @@ void ConflictSystem::pen(World& world, Chase& chase) {
     const WarParams& w = neighbours_->war().params;
     Rng rng = world.stream(stream_key(kPurposePen, static_cast<std::uint64_t>(chase.origin), static_cast<std::uint64_t>(today)));
     const PersonId watcher = lookout() && agenda_ != nullptr ? agenda_->watcher() : kNobody;
-    if (!rng.chance(watcher != kNobody ? w.pen_lookout : w.pen_no_lookout)) return;
+    // P1438: the forced theft of the test view goes to the enclosure without the draw.
+    const bool forced = neighbours_->forced_pen(chase.house, today);
+    if (!forced && !rng.chance(watcher != kNobody ? w.pen_lookout : w.pen_no_lookout)) return;
     const std::vector<PersonId> defenders = pen_defenders(world, chase, watcher);
     Fixed ours;
     for (const PersonId id : defenders) ours += hunting_strength(id);
@@ -768,7 +770,7 @@ void ConflictSystem::pen(World& world, Chase& chase) {
         dark.leader = defenders.front();
         dark.delay = 0;  // caught in the act: «robaban» if one of them dies
         std::int32_t back = 0;
-        const std::uint8_t yielded = clash(world, dark, nullptr, ours, theirs, defenders, rng, back, false, 1);
+        const std::uint8_t yielded = clash(world, dark, nullptr, ours, theirs, defenders, rng, back, false, w.pen_morale, 1);
         if (yielded != chase_code::kTheirsYield) carried = before;
     } else {
         const Fixed rest = w.pen_flee_all + w.pen_flee_part;
@@ -810,14 +812,15 @@ Fixed ConflictSystem::drop_chance(const Chase& chase, Fixed ours, Fixed theirs) 
 // P766: the clash in rounds; returns who gave way.
 std::uint8_t ConflictSystem::clash(World& world, Chase& chase, Conflict* c, Fixed ours, Fixed theirs,
                                    const std::vector<PersonId>& fighters, Rng& rng, std::int32_t& back, bool after,
-                                   std::int32_t rounds_cap) {
+                                   Fixed their_morale, std::int32_t rounds_cap) {
     using namespace chase_code;
     const WarParams& w = neighbours_->war().params;
     const std::int32_t n_ours = static_cast<std::int32_t>(fighters.size());
     const std::int32_t n_theirs = chase.thieves;
     Fixed morale_ours = Fixed::one();
-    // 0085 (P1410): going after them, one round with them running, the cattle left.
-    Fixed morale_theirs = after ? w.after_morale : Fixed::one();
+    // 0085 (P1410): going after them, one round with them running, the cattle
+    // left (ir_tras_animo); in the enclosure, cercado_animo (P1435).
+    Fixed morale_theirs = their_morale;
     std::vector<bool> hit(fighters.size(), false);
     std::int32_t hit_ours = 0;
     std::int32_t hit_theirs = 0;

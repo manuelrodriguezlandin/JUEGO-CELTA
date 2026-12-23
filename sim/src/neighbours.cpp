@@ -18,6 +18,7 @@ constexpr std::uint64_t kPurposeTheft = 2;   // the theft of one neighbour on on
 constexpr std::uint64_t kPurposeHunger = 3;  // the hunger offsets of an agricultural year
 constexpr std::uint64_t kPurposeBetween = 4; // a theft between neighbours (matiz 1a)
 constexpr std::uint64_t kPurposeForced = 5;  // a theft a revenge's fight brings between neighbours (P715)
+constexpr std::uint64_t kPurposeTest = 6;    // the forced theft of the test view and the demo (P1438)
 
 constexpr std::int32_t kYearStartDay = 273;  // 1 October (the food's agricultural year)
 constexpr std::int32_t kMaxStolen = 4096;    // stolen herds kept (a save refuses more)
@@ -294,6 +295,10 @@ void NeighbourSystem::try_theft(World& world, std::uint8_t code) {
     const Fixed detect = std::clamp(w.detect_base + Fixed::ratio(war_.stances[stance_].detection, 100),
                                     Fixed::zero(), Fixed::one());
     const bool heard = rng.chance(detect);
+    // P1434 (0063 §21.3.1): with the defence on, a theft heard goes to the
+    // fold, which takes its own count of what they carry off; oidos_se_llevan
+    // is only for the thefts without a fold (between neighbours, no defence).
+    const bool halve = heard && !(conflicts_ != nullptr && conflicts_->defence_on());
     TheftValue v;
     v.heard = heard;
     v.thieves = static_cast<std::uint8_t>(std::clamp(thieves, 0, 255));
@@ -302,14 +307,14 @@ void NeighbourSystem::try_theft(World& world, std::uint8_t code) {
     std::array<std::int32_t, food_code::kSpecies> taken{};
     if (cattle >= 1) {
         std::int32_t n = std::min(cattle, static_cast<std::int32_t>(rng.uniform_int(w.stolen_cattle_min, w.stolen_cattle_max)));
-        if (heard) n = static_cast<std::int32_t>((Fixed::from_int(n) * w.heard_taken).floor_int());
+        if (halve) n = static_cast<std::int32_t>((Fixed::from_int(n) * w.heard_taken).floor_int());
         taken[food_code::kCattle] = n;
     } else {
         std::int32_t sheep = whole(target->heads[food_code::kSheep]);
         std::int32_t goats = whole(target->heads[food_code::kGoat]);
         std::int32_t n = std::min(sheep + goats,
                                   static_cast<std::int32_t>(rng.uniform_int(w.stolen_small_min, w.stolen_small_max)));
-        if (heard) n = static_cast<std::int32_t>((Fixed::from_int(n) * w.heard_taken).floor_int());
+        if (halve) n = static_cast<std::int32_t>((Fixed::from_int(n) * w.heard_taken).floor_int());
         for (std::int32_t i = 0; i < n; ++i) {
             if (rng.uniform_int(0, sheep + goats - 1) < sheep) {
                 --sheep;
@@ -325,6 +330,63 @@ void NeighbourSystem::try_theft(World& world, std::uint8_t code) {
     v.goats = static_cast<std::uint8_t>(taken[food_code::kGoat]);
     world.record_event(event_kind::kCattleTheft, target->house, code, v.pack());
     if (v.heads() == 0) return;
+    tonight_.push_back(NightTheft{target->house, code, taken});
+    if (stolen_.size() < static_cast<std::size_t>(kMaxStolen)) stolen_.push_back(StolenHerd{today, target->house, code, taken});
+}
+
+void NeighbourSystem::forced_theft(World& world) {
+    const PersonId house = forced_house_;
+    const bool to_pen = forced_pen_;
+    forced_house_ = kNobody;
+    forced_pen_ = false;
+    if (food_ == nullptr || !food_->enabled_for(settlement_)) return;
+    const WarParams& w = war_.params;
+    const std::int64_t today = world.days_elapsed();
+    const std::int32_t year = world.date().year;
+    // The nearest neighbour that exists (a castro, not a group of «los de fuera»).
+    std::uint8_t code = neighbour_code::kCount;
+    for (std::uint8_t c = 0; c < neighbour_code::kCount; ++c) {
+        const Neighbour& n = data_.neighbours[c];
+        if (n.kind == neighbour_code::kGroup || !exists(world, c, year)) continue;
+        if (code == neighbour_code::kCount || n.distance_m < data_.neighbours[code].distance_m) code = c;
+    }
+    if (code == neighbour_code::kCount) return;
+    const std::vector<HouseFood> houses = food_->houses(world, settlement_);
+    const HouseFood* target = nullptr;
+    for (const HouseFood& h : houses) {
+        if (h.house == house) target = &h;
+    }
+    if (target == nullptr) return;
+    std::array<std::int32_t, food_code::kSpecies> taken{};
+    if (whole(target->heads[food_code::kCattle]) >= 1) {
+        taken[food_code::kCattle] = 1;
+    } else {
+        std::int32_t goats = std::min(2, whole(target->heads[food_code::kGoat]));
+        const std::int32_t sheep = std::min(2 - goats, whole(target->heads[food_code::kSheep]));
+        taken[food_code::kGoat] = goats;
+        taken[food_code::kSheep] = sheep;
+    }
+    NeighbourState& s = state_[code];
+    s.last_theft = today;
+    Rng rng = world.stream(stream_key(kPurposeTest, static_cast<std::uint64_t>(house), static_cast<std::uint64_t>(today)));
+    std::int32_t thieves = static_cast<std::int32_t>(rng.uniform_int(w.thieves_min, w.thieves_max));
+    if (s.size > 0) {
+        const std::int32_t young = static_cast<std::int32_t>((Fixed::from_int(s.size) * w.young_men_share).floor_int());
+        thieves = std::clamp(young, w.thieves_min, thieves);
+    }
+    TheftValue v;
+    v.heard = to_pen;
+    v.thieves = static_cast<std::uint8_t>(std::clamp(thieves, 0, 255));
+    v.victim = 0;
+    v.cattle = static_cast<std::uint8_t>(taken[food_code::kCattle]);
+    v.sheep = static_cast<std::uint8_t>(taken[food_code::kSheep]);
+    v.goats = static_cast<std::uint8_t>(taken[food_code::kGoat]);
+    world.record_event(event_kind::kCattleTheft, target->house, code, v.pack());
+    if (v.heads() == 0) return;
+    if (to_pen) {
+        forced_pen_house_ = target->house;
+        forced_pen_day_ = today;
+    }
     tonight_.push_back(NightTheft{target->house, code, taken});
     if (stolen_.size() < static_cast<std::size_t>(kMaxStolen)) stolen_.push_back(StolenHerd{today, target->house, code, taken});
 }
@@ -477,6 +539,7 @@ void NeighbourSystem::on_day(World& world) {
         if (chance > Fixed::zero() && rng.chance(chance)) try_theft(world, c);
     }
     neighbours_rob(world, rng);
+    if (forced_house_ != kNobody) forced_theft(world);  // P1438: the test hook, after the daily draw
     // The thefts a revenge's fight brought (P715), after the daily draw.
     if (conflicts) {
         for (const ConflictSystem::ForcedTheft& f : conflicts_->forced_thefts()) {

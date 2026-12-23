@@ -297,7 +297,7 @@ if(GALSIM_BUILD_TESTS)
     # Calidad 0082 d (Uxía's QA 2): every fix of the text, seen on screen
     # (guiones/se_ve/<caso>.txt and its .esperado).
     # parto: A4, the day of the birth (calidad-0082.md §13.6).
-    foreach(caso robo_investigacion vigias techo_pasivo respuestas responder_dos pena cuidar_tarde comun metas meta_cumplida concordia te_escuchan matanza asamblea_porque parto meta_ganado acopio oficios tarjetas dudas despensa_estados despensa_cargar despensa_prevision despensa_categoria obra_parada charla_grupos obra_despacio)
+    foreach(caso robo_investigacion robo_cercado_herida vigias techo_pasivo respuestas responder_dos pena cuidar_tarde comun metas meta_cumplida concordia te_escuchan matanza asamblea_porque parto meta_ganado acopio oficios tarjetas dudas despensa_estados despensa_cargar despensa_prevision despensa_categoria obra_parada charla_grupos obra_despacio)
       add_test(NAME texto_se_ve_${caso}
         COMMAND ${CMAKE_COMMAND}
           -DTEXTO=$<TARGET_FILE:galsim_texto>
@@ -421,7 +421,7 @@ if(GALSIM_BUILD_TESTS)
         -DTEXTO_OPTS=
         -DGALSIM_OPTS=--vecinos
         -DSEED=9
-        "-DNEEDLES=ROBO DE ESTA NOCHE · Tu casa · la vaca;· Encabezas tú.;Si no dices nada: sales tras ellos esta noche con;lo decide tu carácter;Juntas a cinco y salís a media mañana;Si los alcanzáis, hablarás con ellos: devolverán al menos la mitad;Anoche los de abajo se llevaron la vaca de tu casa: juntas gente para salir;Juntaste gente y salisteis;Llegasteis tarde: los de abajo viven muy cerca"
+        "-DNEEDLES=ROBO DE ESTA NOCHE · Tu casa · las dos vacas;· Encabezas tú.;Si no dices nada: sales tras ellos esta noche con;lo decide tu carácter;Juntas a cinco y salís a media mañana;Si los alcanzáis, hablarás con ellos: devolverán al menos la mitad;Anoche los de abajo se llevaron las dos vacas de tu casa: juntas gente para salir;Juntaste gente y salisteis;Llegasteis tarde: los de abajo viven muy cerca"
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
 
     # M2b (conversacion.md §13.5): a dispute between two other houses told in Una vida
@@ -512,7 +512,7 @@ if(GALSIM_BUILD_TESTS)
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_robo
         -DTEXTO_OPTS=--sin-trueque
         "-DGALSIM_OPTS=--vecinos;--sin-trueque"
-        "-DNEEDLES=EL PLAN SI VIENEN;(por defecto);Reburrus [7] será quien cure;(Se corta el tiempo tras 24 días: esta noche se han llevado ganado.);ROBO DE ESTA NOCHE · La casa de Vecius;Esta noche, sin que nadie lo oiga, se llevan la vaca de la casa de Vecius;el castro se pondrá atento: desde mañana;salió tras ellos con;soltaron la vaca y echaron a correr monte arriba;Fueron tras ellos, pero sin el ganado corrían más y no los alcanzaron;Las casas empiezan a quejarse: llevan treinta días;Siguen las quejas por velar sin motivo;velar sin motivo: −;Lo que arriesga cada opción:;Reburrus [7] se queda para curar a los que vuelvan.;El castro vuelve a dormir tranquilo"
+        "-DNEEDLES=EL PLAN SI VIENEN;(por defecto);Reburrus [7] será quien cure;(Se corta el tiempo tras 24 días: esta noche se han llevado ganado.);ROBO DE ESTA NOCHE · La casa de Vecius;Esta noche, sin que nadie lo oiga, se llevan la vaca de la casa de Vecius;el castro se pondrá atento: desde mañana;salió tras ellos con;soltaron la vaca y echaron a correr monte arriba;Fueron tras ellos y hubo golpes, pero se les escaparon. La vaca volvió a casa.;Las casas empiezan a quejarse: llevan treinta días;Siguen las quejas por velar sin motivo;velar sin motivo: −;Lo que arriesga cada opción:;Reburrus [7] se queda para curar a los que vuelvan.;El castro vuelve a dormir tranquilo"
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_repeticion.cmake)
     add_test(NAME texto_robo_guardar
       COMMAND ${CMAKE_COMMAND}

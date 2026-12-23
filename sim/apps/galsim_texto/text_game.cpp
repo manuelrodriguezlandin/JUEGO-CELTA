@@ -1261,6 +1261,7 @@ void TextGame::report(std::ostream& final_out) {
                 }
                 break;
             case event_kind::kCattleTheft:
+            case event_kind::kPenTheft:  // P1411: the enclosure's line replaces the theft heard
             case event_kind::kChase:
             case event_kind::kStanceChange:
             case event_kind::kAskToGo:
@@ -3607,6 +3608,10 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
     }
     if (command == "prestar" || command == "perdonar" || command == "abrir-reserva") {
         debt_command(command, rest, out);
+        return true;
+    }
+    if (command == "robo-forzado" && options_.details) {
+        theft_test_hook(rest, out);
         return true;
     }
     if ((command == "cerrar-campo" || command == "fuego") && options_.details) {

@@ -95,7 +95,14 @@ TEST_CASE("Conflicts: every theft opens one the morning after, traced to its eve
         if (c.cause == conflict_code::kCauseTheft) {
             ++thefts;
             CHECK(origin.kind == event_kind::kCattleTheft);
-            CHECK(c.opened == origin.day + 1);
+            // 0085: dropped and then the beast seen, the claim opens again with
+            // the same origin, later (seed 5 reaches it since P1434).
+            bool again = false;
+            for (const Conflict& j : cs.conflicts()) {
+                if (j.id < c.id && j.cause == conflict_code::kCauseTheft && j.origin == c.origin) again = true;
+            }
+            if (again) CHECK(c.opened > origin.day + 1);
+            else CHECK(c.opened == origin.day + 1);
             CHECK(origin.object == c.neighbour);
             const TheftValue v = TheftValue::unpack(origin.value);
             CHECK(c.weight == (v.heads() == 1 && v.cattle == 0 ? 2 : 3));

@@ -1575,7 +1575,7 @@
       "valor": 0.5,
       "certeza": "equilibrio",
       "documento": "docs/diseno/conflictos.md",
-      "nota": "Con el robo oído, quien lo oyó distingue que no hablaban como los de aquí (solo si eran de fuera): separa la comarca de los de fuera. conflictos.md §17.4 (P1413–P1414, decisión 0085 §3; [RECONSTRUCCIÓN], Iria, robo-de-ganado-pelea-investigacion-y-aportes.md §3). Sin medir."
+      "nota": "Con el robo oído, quien lo oyó dice si hablaban o no como los de aquí, sea quien sea el ladrón (se equivoca con testigo_noche_falla): suma peso 1 al lado que señala, la comarca o los de fuera, y no quita a nadie de la lista. conflictos.md §17.4 y §17.13 (P1413–P1414, P1432, decisión 0085 §3; [RECONSTRUCCIÓN], Iria, robo-de-ganado-pelea-investigacion-y-aportes.md §3). Sin medir."
     },
     {
       "id": "testigo_dias",

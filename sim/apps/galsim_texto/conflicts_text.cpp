@@ -383,7 +383,7 @@ std::string TextGame::inside_conflict_line(const Event& e, const Conflict& c, co
             case kOath:
                 // 0085 (Iria): the offence of accusing in false is not denied, it is sworn without ill will.
                 if (c.cause == kCauseInsults && c.parent == 0) {
-                    return "Los de " + casa2 + " juraron ante " + fuera + " que no lo dijeron por ofenderlos.";
+                    return "Los de " + casa2 + " juraron ante " + fuera + " que no los llamaron ladrones por ofenderlos.";
                 }
                 return "Los de " + casa2 + " juraron ante " + fuera + " que no fue así.";
             case kFight: return "Lo de " + casa2 + " con " + fuera + " acabó a golpes; los separaron los parientes.";
@@ -1136,7 +1136,15 @@ std::string TextGame::war_event_line(const Event& e, const ConflictSystem* from,
             const std::string who = person(e.subject);
             // A fight of M3 inside (no neighbour on the other side): Antía's words, for Iria.
             const Conflict* c = source->get(chase_code::wound_conflict_of(e.value));
-            const bool fight = c != nullptr && c->inside();
+            // P1438: a wound of the fight at the enclosure (no conflict yet that
+            // night) is said as a fight too: nobody «volvió», it was at home.
+            bool pen_fight = false;
+            if (chase_code::wound_conflict_of(e.value) == 0) {
+                for (const Event& f : w.events().between(e.day, e.day)) {
+                    pen_fight = pen_fight || (f.kind == event_kind::kPenTheft && chase_code::pen_outcome_of(f.value) == chase_code::kPenFight);
+                }
+            }
+            const bool fight = (c != nullptr && c->inside()) || pen_fight;
             if (lived != nullptr && vida() && led_ != kNobody && static_cast<PersonId>(e.subject) == led_) {
                 // P1099 (Iria §20.11.10): her own wounds, in second person.
                 switch (phase) {
@@ -1312,18 +1320,21 @@ std::string TextGame::chase_line(const Event& e, const ConflictSystem& source, c
             return dropped + (you ? " Los dejasteis ir: " : " Los dejaron ir: ") + lo + (count(stolen) == 1 ? " volvió" : " volvieron") +
                    " a casa." + danger;
         }
+        // Iria §21.4 (4): the cattle dropped always comes back (return_heads
+        // before the reach), so the three endings say it, as «dejarlos ir».
+        const std::string home = " " + capital(lo) + (count(stolen) == 1 ? " volvió" : " volvieron") + " a casa.";
         if (clash == nullptr) {
             // P1430: without the cattle they ran faster; not reached, no blows.
             return dropped + (you ? " Fuisteis tras ellos, pero sin el ganado corrían más que vosotros y no los alcanzasteis."
                                   : " Fueron tras ellos, pero sin el ganado corrían más y no los alcanzaron.") +
-                   danger;
+                   home + danger;
         }
         if (chase_code::clash_yielded_of(clash->value) == chase_code::kTheirsYield) {
             return dropped + (you ? " Fuisteis tras ellos y hubo golpes; los cogisteis: eran " : " Fueron tras ellos y hubo golpes; los cogieron: eran ") +
-                   fuera + "." + danger;
+                   fuera + "." + home + danger;
         }
         return dropped + (you ? " Fuisteis tras ellos y hubo golpes, pero se os escaparon." : " Fueron tras ellos y hubo golpes, pero se les escaparon.") +
-               danger;
+               home + danger;
     }
     if (clash != nullptr) {
         if (chase_code::clash_yielded_of(clash->value) == chase_code::kTheirsYield) {
@@ -3053,7 +3064,7 @@ std::string TextGame::theft_case_line(const Event& e, const ConflictSystem& cs, 
             switch (theft_code::act_of(e.value)) {
                 case theft_code::kRefused: return head + capital(fuera) + ": «Nadie viene a mirar lo nuestro.»";
                 case theft_code::kFound:
-                    return head + "«Que lo vean.» Y en el prado, los de " + casa + ": «" + ours_said(heads) + "»";
+                    return head + capital(fuera) + ": «Que lo vean.» Y en el prado, los de " + casa + ": «" + ours_said(heads) + "»";
                 default: {
                     static constexpr const char* kThe[food_code::kSpecies] = {"La vaca", "La oveja", "La cabra", "El cerdo"};
                     std::string beast = "La res";
@@ -3063,7 +3074,7 @@ std::string TextGame::theft_case_line(const Event& e, const ConflictSystem& cs, 
                             break;
                         }
                     }
-                    return head + "«Que lo vean.» " + beast + " no estaba entre su ganado. " + capital(fuera) + " quedan limpios de sospecha.";
+                    return head + capital(fuera) + ": «Que lo vean.» " + beast + " no estaba entre su ganado. " + capital(fuera) + " quedan limpios de sospecha.";
                 }
             }
         }
@@ -3252,6 +3263,29 @@ void TextGame::theft_command(const std::string& command, std::span<const std::st
     } else {
         out << "Mañana se pedirá, por un mediador de otro castro, que " << fuera << " saquen su ganado al prado. Nadie puede obligarlos.\n";
     }
+}
+
+
+void TextGame::theft_test_hook(std::span<const std::string_view> words, std::ostream& out) {
+    if (conflicts_ == nullptr || neighbours_ == nullptr || !conflicts_->defence_on() || agenda_ == nullptr) {
+        out << "(pruebas) En esta partida no hay vecinos que roben.\n";
+        return;
+    }
+    const std::vector<PersonId> who = words.empty() ? std::vector<PersonId>{} : find_people(words[0]);
+    const bool pen = words.size() > 1 && words[1] == "cercado";
+    if (who.size() != 1 || (words.size() > 1 && !pen) || words.size() > 2) {
+        out << "(pruebas) «robo-forzado <persona> [cercado]»: esta noche el vecino más cercano roba a su casa una vaca "
+               "(o dos cabezas pequeñas); con «cercado», lo oyen y los cogen en el cercado.\n";
+        return;
+    }
+    const PersonId house = agenda_->household_of(who[0]);
+    if (house == kNobody) {
+        out << "(pruebas) " << name_of(who[0]) << " no tiene casa en el castro.\n";
+        return;
+    }
+    neighbours_->force_theft_for_test(house, pen);
+    out << "(pruebas) Esta noche roban a la casa de " << head_name(house_head(house)) << (pen ? ", y los cogen en el cercado" : "")
+        << " (no se guarda ni se repite).\n";
 }
 
 }  // namespace galsim::text

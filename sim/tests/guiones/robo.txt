@@ -23,8 +23,9 @@ seguir hasta aviso
 perseguir ya
 encuentro asustar
 # 0085 (P1410): al verlos, los del norte sueltan la vaca y echan a correr; vais tras ellos.
-# Con P1430 (primero hay que alcanzarlos) sin el ganado corren más y no los alcanzan: sin golpes
-# ni heridas en este guion.
+# Con P1430 y ir_tras_alcance 0,7 (P1437) los alcanzan: hay golpes, pero se les escapan, y la vaca
+# vuelve a casa. Vecius vuelve con un golpe (la herida que no depende del sorteo es
+# se_ve/robo_cercado_herida).
 encuentro ir-tras-ellos
 dia
 plan

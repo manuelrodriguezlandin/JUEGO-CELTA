@@ -876,7 +876,8 @@ void TextGame::write_night(std::ostream& out, ViewText& view) {
     };
     // Stage 4 of C1 (ADR 0063 §16.2.4): the theft, the stance, the chase and the wounds.
     const auto war_kind = [](std::uint32_t kind) {
-        return kind == event_kind::kCattleTheft || kind == event_kind::kChase || kind == event_kind::kStanceChange ||
+        return kind == event_kind::kCattleTheft || kind == event_kind::kPenTheft || kind == event_kind::kChase ||
+               kind == event_kind::kStanceChange ||
                kind == event_kind::kAskToGo || kind == event_kind::kWound || kind == event_kind::kTheftKnowledge ||
                kind == event_kind::kTheftClue || kind == event_kind::kAccusation || kind == event_kind::kShowHerd ||
                kind == event_kind::kCaseClosed;
@@ -2168,7 +2169,11 @@ void TextGame::run(Run how, PersonId whom, std::ostream& out) {
                 // «; al pasar» in lower case after the semicolon (QA 1 of M2, Q11).
                 const std::string chat = a.motive == approach_code::kChat ? chat_phrase(a) : std::string();
                 // Q4-13: «; viene Toutonus…» too (the visit that comes).
-                const bool lower = a.detail <= chat_code::kComes || a.detail == chat_code::kVisitor || chat.rfind("Al pasar", 0) == 0;
+                // Never a name: «; deocena viene a verte» (the visitor's own line starts with her name).
+                const std::string who_name = name_of(a.who);
+                const bool starts_name = !who_name.empty() && chat.rfind(who_name, 0) == 0;
+                const bool lower =
+                    !starts_name && (a.detail <= chat_code::kComes || a.detail == chat_code::kVisitor || chat.rfind("Al pasar", 0) == 0);
                 passing += a.motive == approach_code::kChat      ? "; " + (lower ? lower_first(chat) : chat)
                            : a.motive == approach_code::kHowAreYou ? "; al pasar, " + name_of(a.who) + " te pregunta cómo estás"
                            : a.motive == approach_code::kFood ? "; " + name_of(a.who) + " viene a pedir comida para su casa"

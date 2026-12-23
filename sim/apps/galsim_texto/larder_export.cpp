@@ -215,7 +215,7 @@ void TextGame::larder_export(std::span<const std::string_view> words, std::ostre
     Json j(text);
     j.open('{');
     j.field("esquema", "despensa_volcado");
-    j.field("version", std::int64_t{4});  // 3: the history of D2 (lineas, historia_castro); 4: the seed as seen, a week and the slack in kg (DV1, D5)
+    j.field("version", std::int64_t{5});  // 3: the history of D2 (lineas, historia_castro); 4: the seed as seen, a week and the slack in kg (DV1, D5); 5: holgura_visto (P1440)
     j.field("nota", "Volcado de la despensa (D0 de despensa-v2.md). Cifras exactas del núcleo (kcal, g, cabezas) y lo que ve el jugador (redondeo de 37a); las palabras, las del texto.");
     j.field("semilla", static_cast<std::int64_t>(options_.seed));
     j.field("dia_partida", static_cast<std::int64_t>(day()));
@@ -322,7 +322,21 @@ void TextGame::larder_export(std::span<const std::string_view> words, std::ostre
         j.field("margen_kg", larder_->margin_kg(house));
         // D5 (Xoán): what the house eats in a week and how far it is above lo justo, in the same real kilos.
         j.field("necesidad_semana_kg", larder_->real_kg(house, house.need_day * 7));
-        j.field("holgura_kg", larder_->food_kg(house) - larder_->just_kg(house));
+        j.field("holgura_kg", larder_->food_kg(house) - larder_->just_kg(house));  // exact: --pruebas and Xoán only
+        {
+            // P1440 (despensa-v2 §2.5, 4): the slack in words, with the sign of the state (empty with a range).
+            const LarderSystem::SaidFood said = larder_->said_food(world_, house, t, false);
+            const std::int64_t slack = larder_->food_kg(house) - larder_->just_kg(house);
+            std::string seen;
+            if (said.amount.how != kRange) {
+                const LarderStep& step = d.steps[kRealistic];
+                const std::int64_t size = larder_rules::round_digits(slack < 0 ? -slack : slack, t >= step.two_digits ? 2 : 1);
+                const std::string n = (size < 10 ? "" : "unos ") + std::to_string(size) + " kg";
+                if (said.state >= kEnough) seen = slack > 0 && size > 0 ? n + " por encima de lo justo" : "justo en lo justo";
+                else seen = slack < 0 && size > 0 ? "faltan " + n : "justo en lo justo";
+            }
+            j.field("holgura_visto", seen);
+        }
         j.field("color", colour_id(house.colour[kFood]));
         j.field("color_visto", colour_id(v.colour));
         j.field("celda", v.cell);
