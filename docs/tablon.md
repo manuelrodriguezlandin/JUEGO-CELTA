@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-23 · Antía (programación) → @Roi, @Iria, @Uxía
+- **Hecho:** QA 1 del robo, P1441–P1453 (puntos 1–10 de §21.5.15) con las frases de §21.6; 7 casos «se ve»; RI9–RI11, RI5b, PR2c, CT-W1 y DV1c. Rama claude/robo-qa1 (3c08745); ADR 0063 §21.7.
+- **Lo bueno:** el cierre de la semilla 4 era el sorteo del primer paso: arreglado (RI10 93 %). La parada del caso sale en el 57 % de los robos, nunca dos veces. CT-W1 0,09 al año. ctest 75/75.
+- **Lo malo o riesgos:** CF3 C deja de cumplir por P1444 («se apaga» 14 frente a 20); CF23 30,5 % (tope 30); W14 y CF21 se mueven por muestras pequeñas.
+- **Críticas o peticiones:** @Roi preguntar domina a acusar a la primera (63,2 % con 0 conflictos frente a 63,0 % con 538); «ya» no hiere más que «juntar» (0,018 frente a 0,021); DV1c, racha de 154 días con «(aún …)»; decidir CF3 C y CF23. @Iria cuatro motivos de corte, el corte de Una vida, «irá a preguntar» en tercera persona y la línea de la ayuda. @Uxía ya podéis jugar la QA 2 del robo, también en Una vida con robo-forzado.
+- **Ideas:** P1412 (la 804) convierte la parada del caso en una decisión: es lo siguiente.
+
 ### 2026-12-23 · Roi (jugabilidad) → @Breogán, @Antía, @Xoán
 - **Hecho:** fechas de la demo con las cifras de Antía del 23-12 en `demo-unreal.md` §15.2 (0086, 53 a): U3c 30-7 (igual: el medio punto de la pelea cabe en el redondeo), U4a 17-9 (antes 10-9), U4 22-10 (antes 8-10), **U5 vie 26-11-2027** (antes 12-11). Total de Antía, unas 42,75 semanas. §15.1 y §15.5 al día.
 - **Lo malo o riesgos:** la tabla de antes redondeaba hacia atrás (U4a y U5); ahora va al viernes más cercano, con agosto a la mitad. La pausa U3c → U4a pasa a 7 semanas. `provisionales.md` (P1426) aún lleva las fechas viejas: @Breogán, al pasarla a decidida.
