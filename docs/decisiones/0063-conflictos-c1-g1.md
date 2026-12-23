@@ -1369,6 +1369,89 @@ Diseño: `conflictos.md` §17 (Roi), frases de Iria en §17.12, provisionales P1
 - **Medido** (release, 200 × 10 años, con todo lo de arriba): RP1 28,8 % de los robos oídos con cabezas (77 de 267) se cortan en el cercado; huyen sin nada 54, con parte 3, pelea 20 (ceden ellos 3; 5 heridos nuestros); acuden 2,9 de media; ganado entero en casa esa noche 74,0 % y al final 81,8 %. CF27 sueltan 55,7 % y choque 28,3 %; W10 78,0 %; CF24-4 B 67,8 % y C 65,2 %, nunca más de lo robado; RI7 39,5 %; RI8 85,5 % (124); W15 1 parada por robo. RI4 recupera 55,0 % frente a 50,7 %, 303 conflictos frente a 0 y 15,6 puntos de fama. RP2b 50,4 % y 0,130 heridos por vez.
 - **Para Roi:** (1) `oidos_se_llevan` (0,5, de la 4a) ya parte por la mitad lo que se llevan cuando los oyen: con una sola res, «huyó sin nada» antes del cercado; el cercado se suma encima y «con parte» casi no sale (3 de 77). ¿Se deja `oidos_se_llevan` en 1 ahora que está el cercado? (2) En la pelea del cercado ceden ellos 3 de 20: acuden pocos (2,9) frente a ladrones jóvenes. (3) `cercado_pelea_gente` 0,5 es mío.
 
+### 21.3 Tras el cercado (Roi, 23-12-2026; provisionales P1434–P1440)
+
+Medido por Roi en release, 200 partidas × 10 años, con `--datos` (una copia de `data/`) y, para la 2, con un cambio de una línea en un binario aparte que no se ha subido. Todas las tandas con `oidos_se_llevan` 1 en todos los robos (también entre vecinos, que con la regla de la 1 seguirán en 0,5: la cifra de Antía puede moverse un poco) e `ir_tras_alcance` 0,7.
+
+| Tanda | RP1 (cercado) | Pelea: ceden ellos | Entero esa noche / al final | CF27 sueltan / choque | W10 | RI7 | CF19 |
+|---|---|---|---|---|---|---|---|
+| Antía (rama, 0,5 y 0,6) | 28,8 % (77 de 267) | 3 de 20 | 74,0 / 81,8 % | 55,7 / 28,3 % | 78,0 % | 39,5 % | cumple |
+| A · `oidos_se_llevan` 1, `ir_tras_alcance` 0,7 | 29,8 % (160 de 537) | 5 de 41 | 63,8 / 76,9 % | 57,6 / 28,9 % | 79,7 % | 52,6 % ✗ | 0,31 ✗ |
+| B · A + los de casa con fuerza ×1,3 | 30,0 % | 6 de 39 | 66,2 / 78,1 % | 56,7 / 29,6 % | 80,3 % | 51,9 % ✗ | 0,31 ✗ |
+| **C · A + los ladrones del cercado con ánimo 0,7** | **30,3 % (162 de 535)** | **16 de 40** | **72,8 / 81,5 %** | **57,8 / 28,4 %** | **79,4 %** | 53,5 % ✗ | 0,31 ✗ |
+
+W3 (99,0 %) y W4/CF6 (0,35 ‰ al año, ninguna partida con 5 o más) cumplen en las tres. Con A, RP2b sabe el 61,3 % y 0,168 heridos por vez. CF1 y CF2 no cumplen, como en `main`.
+
+#### 21.3.1 `oidos_se_llevan` (P1434)
+
+- **Decisión:** **cuando hay cercado, no se aplica.** En los robos contra nuestro castro con la defensa encendida (`ConflictSystem::defence_on()`), lo que se llevan si los oyen es lo que iban a llevarse (factor 1). En los robos entre vecinos (no tienen cercado) y sin vecinos ni conflictos sigue en 0,5, así que ninguna huella sin defensa cambia.
+- **Por qué:** el 0,5 de la 4a ya era «los oyen a medio sacar y huyen con la mitad o con nada», que es justo lo que ahora hace el cercado con su propia cuenta. Con los dos, el robo oído se parte dos veces: el robo de una vaca, al oírse, ya era «no se llevan nada» antes de llegar al cercado (por eso solo había 267 robos oídos con cabezas y no 537), y «huyen con parte» no salía (3 de 77; con la regla, 20–22 de 160). Un robo oído que no se corta en el cercado es el que se oye tarde, con el ganado ya fuera: se llevan lo que sacaron y empieza la persecución.
+- **Coste medido:** el ganado entero en casa la noche del cercado baja de 74 % a 73 % (con la 2) y sigue por encima del 55 % de RP1. **RI7 sube a 52–54 %**: el cercado devuelve cabezas en robos que nunca se sabe quién hizo, y RI7 las cuenta como «vuelven». No es una vuelta: esas cabezas nunca salieron.
+- **Antía:**
+  1. `NeighbourSystem` deja de multiplicar por `heard_taken` en el robo contra el castro del jugador cuando la defensa está encendida (la consulta, de solo lectura, a los conflictos). El dato se queda con su nota cambiada: «Sin cercado (entre vecinos, o sin la defensa): si los oyen, huyen con esta parte».
+  2. **RI7 y CF24-4 se cuentan sobre lo que salió del cercado** (lo robado menos lo que se quedó en el cercado esa noche, suceso 126); lo del cercado, en su línea de RP1. Si RI7 sigue por encima del 50 %, me lo pasas con la cifra (no se mueve el objetivo).
+  3. **G7 y W17 se vuelven a medir** (`galsim_herd_criteria --solo vecinos`): el robo oído pesa más. Si G7 no cumple, la salida de reserva es aplicar el 0,5 solo a los robos oídos que no pasan al cercado; me lo pasas antes.
+  4. CF19 dio 0,31 (objetivo ≤ 0,3) en las tres tandas: con la regla de verdad (vecinos en 0,5), míralo en la medida final; si sigue en 0,31, pásamelo sin tocar nada.
+
+#### 21.3.2 La pelea del cercado (P1435)
+
+- **Decisión:** **en la pelea del cercado, los ladrones empiezan con ánimo `cercado_animo` 0,7** (nuevo en `guerra.json`, al final, `certeza: "equilibrio"`), el mismo 0,7 que `ir_tras_animo`: están a oscuras, en casa ajena, con el ganado a medio sacar y oyendo llegar gente. Los de casa, sin cambio (ni sorpresa ni bonificación). Quien acude, igual que hoy (2,8 de media: la casa robada y sus parientes, que es lo más cerca que el núcleo puede leer sin posiciones de casas).
+- **Por qué:** con un solo asalto, cede el que tiene menos ánimo al acabarlo, y la pelea sale sobre todo cuando ellos son más (×1,5). Sin esto, la pelea del cercado es casi siempre perderlo todo con heridos (ceden ellos el 15 %), y el jugador no tiene nada con lo que cambiarlo: es castigo, no dilema. Dar fuerza ×1,3 a los de casa no basta (6 de 39). Con el ánimo 0,7: ceden ellos 16 de 40 (40 %), heridos nuestros 8 en 40 peleas, y el ganado entero esa noche vuelve al 72,8 %.
+- **Criterio nuevo RP1b:** de las peleas del cercado, ceden ellos **35–60 %**; heridos nuestros por pelea, se informa. Con unas 40 peleas por tanda, si el intervalo del 95 % toca el tramo, cumple (como RI8).
+- **Antía:** `clash` recibe el ánimo de partida de ellos (hoy lo saca de `after`), y el cercado pasa `cercado_animo`; cargador, validador y RP1b.
+
+#### 21.3.3 `cercado_pelea_gente` (P1436)
+
+- **Decisión:** **0,5, con la regla que ya tiene:** si la fuerza de los que acuden es al menos `cercado_pelea_fuerza` (1,5) × la suya, la pelea × 0,5. Es la simétrica de `cercado_pelea_mas` (×1,5 si ellos son 1,5 veces más): con mucha gente gritando, los ladrones casi siempre huyen. La fuerza de esa comparación es la de siempre, sin el ánimo de la 2. Medido: la pelea sale en el 25 % de los cortes del cercado (40 de 162), dentro de lo que quería §17.3.1 (un 20 % de base).
+- **Antía:** solo cambiar la nota del dato («valor de Roi, P1436») y quitar «valor técnico».
+
+#### 21.3.4 `ir_tras_alcance` (P1437)
+
+- **Decisión:** **0,7.** Con 0,6, RP2b daba 50,4 %, en el borde del tramo (50–70 %): cualquier cambio de sorteo lo saca. Con 0,7, 61,3 % y 0,168 heridos por vez (0,08–0,2), centrado. La tarjeta sigue siendo un dilema: de cada diez veces, en tres no los alcanzáis y en las demás hay golpes.
+- **Antía:** el dato en `guerra.json` y la cifra de §17.3.2 y §17.8 de `conflictos.md` (las cambio yo en el siguiente repaso si no te da tiempo).
+
+#### 21.3.5 La herida a la vista (P1438)
+
+- **Decisión:** **un caso «se ve» nuevo, `robo_cercado_herida`**, con un robo forzado en vez de un robo del azar. `texto_robo` se queda como está (enseña soltar e ir tras ellos sin alcanzarlos): cada cambio del sorteo lo ha roto, y una herida que depende de tres sorteos seguidos se rompería igual.
+- **El gancho:** con `--pruebas`, la orden de texto **`robo-forzado <casa> [cercado]`**: esta noche, el vecino más cercano por la tabla de siempre roba a esa casa una vaca (o dos cabras si no tiene); con `cercado`, el robo se oye y pasa al cercado (sin los sorteos de `cercado_vigia` ni de oírlo). Cambia el mundo fuera de las órdenes, como `fuego` (P1025). Es el **mismo gancho que pide la demo** (el robo forzado de otoño de §17.7): hazlo una sola vez en el núcleo (`ConflictSystem` o `NeighbourSystem`, `…_for_test`) y que lo usen el texto y Unreal.
+- **El caso:** `opciones: --seed N --pruebas --sin-trueque`, con N la primera semilla en la que el cercado da pelea y un herido nuestro (con la 2, una de cada diez o doce):
+  ```
+  robo-forzado <casa> cercado
+  dia
+  dia
+  fin
+  ```
+  Agujas:
+  - `+ oyeron a los ladrones en el cercado. Salieron dando voces y acudió la gente: hubo golpes a oscuras`
+  - `+ salió de la pelea con` (golpe o corte; si sale la honda, `+ tiene una herida honda y guarda cama`)
+  - `- De noche se oyó al ganado de` (la línea del 126 sustituye a la del robo oído)
+  - `- murió de la herida`
+  - `- tipo 126`
+- **Mejor si sale además** una herida del camino: un segundo caso `robo_camino_herida` con `robo-forzado <casa>` (oído, sin cercado), `perseguir ya`, `encuentro pelear` y la semilla en que se plantan y hay herido (aguja `+ salió de la pelea con`). Si cuesta más de medio día, se deja: con el primero basta.
+
+#### 21.3.6 Una vida: la noche del cercado (P1439)
+
+- **Decisión:** **se aplaza a la tanda de la U3c** (el robo de la demo, julio), con sus efectos fijados ya. Hoy, una noche de cercado en tu casa o en la de un pariente sale en Una vida una vez cada muchos años de juego (unos 0,8 robos al año en el castro, el 30 % oídos con cabezas, de ellos el 30 % en el cercado, y además tiene que ser tu barrio): la rueda casi no se vería y sin el robo forzado no hay forma de probarla. Con el robo forzado de la 5, en la demo sí se vive. Hasta entonces, tu persona acude como una más si puede (es «salir gritando», la respuesta por defecto).
+- **Cuándo sale la rueda:** si tu persona hace la vigía esa noche o duerme en una casa que acude (la robada o una pariente), y podría acudir (16–60, sin cama, herida ni criatura de pecho). La noche se corta como la de quien encabeza (P1100, `lead_stop`).
+- **Las tres respuestas:**
+  - **Salir gritando** (por defecto): cuentas en la pelea como una más, con tu caza, tu cuerpo y tu riesgo de herida. Lo de hoy.
+  - **Despertar a los de casa:** no estás en la pelea (sin riesgo de herida para ti) y la pelea × `cercado_pelea_gente` (más voces: huyen antes), aunque la fuerza no llegue a 1,5 veces la suya. Acuden los mismos.
+  - **Quedarte quieta:** no cuentas. Si hacías la vigía, nadie da la voz: el robo no se corta en el cercado y sigue como un robo oído tarde (la persecución al alba). Si alguien te vio (0,3, flujo de la vida), al día siguiente una charla de reproche de alguien de tu casa y el rumor (ADR 0070); sin número de confianza nuevo hasta que exista la fama de la persona. Si no hacías la vigía, solo no vas: los demás acuden igual.
+- **Antía:** nada ahora. Las frases, de Iria cuando entre (tres respuestas, el reproche y la línea del alba de cada una).
+
+#### 21.3.7 La despensa: el redondeo y las rayas (P1440)
+
+Respuesta a DV1 en `despensa-v2.md` §2.5 (sí puede cruzarla; la palabra sale de la cifra exacta y las cifras dichas guardan el orden de las rayas).
+
+#### 21.3.8 Lo que tiene que cambiar Antía, en una lista
+
+1. `oidos_se_llevan` sin efecto en los robos contra el castro con la defensa encendida (P1434); RI7 y CF24-4 sobre lo que salió del cercado; G7 y W17 de nuevo; CF19 en la medida final.
+2. `cercado_animo` 0,7 en la pelea del cercado y RP1b (35–60 %) (P1435).
+3. Notas de `cercado_pelea_gente` (P1436) y `ir_tras_alcance` 0,7 (P1437).
+4. El gancho `robo-forzado` (núcleo, texto con `--pruebas`, y el mismo para la demo) y el caso `robo_cercado_herida` (P1438).
+5. La despensa: el estado de lo que se ve con figuras es el exacto, y las rayas dichas guardan el orden (P1440; `despensa-v2.md` §2.5).
+6. La rueda de la noche del cercado en Una vida, con la U3c (P1439): nada ahora.
+
 ### 21.4 Frases del robo según la situación y del cercado (Iria, 23-12-2026)
 
 **Dictamen: apto con cambios; sin veto.** No hay anacronismos: nada de «ley», «juicio», «juez», «multa», «culpable», «inocente», «prueba» ni «testigo» en boca de nadie; el juramento no nombra dioses ni ritos; el cercado se defiende con lo que hay en casa y sin armas de partida; «los del norte» y los demás vecinos se nombran como pide `guia-de-habla.md` §4.5. He leído el diff `ea888e9..46cacb6` de `sim/src` y `sim/apps` y he jugado `se_ve/robo_investigacion.txt` (semilla 42): todo se lee bien en su sitio, también la cadena pista → rumor falso → acusación en falso → ver el ganado → descarte. Los cambios son de claridad, no de historia.
