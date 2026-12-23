@@ -157,22 +157,22 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
 <script id="estado" type="application/json">
 {
  "juego": "Lethes: Terra Castrexa",
- "fase": "Fase 1 en marcha: un año jugable en texto en Castrolandín, con la despensa nueva (estados, el mes que viene y gráficas), el robo según la situación (pistas, acusar, ver el ganado y el cercado de noche) y la CI otra vez en verde. Unreal: todo preparado en main, a falta de compilar en el PC.",
- "actualizado": "2026-12-23 11:45",
- "siguiente": "Antía: una unidad por cosa en todas las pantallas (P1315); después, los arreglos de la QA del robo que decida Roi y la despensa para Unreal (D5). Roi: decide la QA del robo de Uxía. Director: ronda 51, 53 y 54 respondida («1b, 2a, 3a», 0086); sin preguntas abiertas.",
+ "fase": "Fase 1 en marcha: un año jugable en texto en Castrolandín, con la despensa nueva (estados, el mes que viene y gráficas) y el robo según la situación: pistas, acusar, preguntar, ver el ganado, el cercado de noche y la parada «lo que se sabe del robo». Unreal: todo preparado en main, a falta de compilar en el PC.",
+ "actualizado": "2026-12-23 17:40",
+ "siguiente": "Antía: las cifras de Roi y las frases de Iria tras la QA 1 del robo (P1454–P1459); después, la QA 2 del robo (que el parte no delate al ladrón, P1460–P1464 y la charla del robo de otra casa) y la despensa para Unreal (D5). Director: sin preguntas abiertas.",
  "equipo": [
   {
    "id": "breogan",
    "nombre": "Breogán",
    "rol": "Producción · productor y CEO",
    "estado": "trabajando",
-   "tarea": "Integrar las frases del robo y las cifras de Roi cuando pasen las pruebas",
-   "ultimo_mensaje": "En main: el robo según la situación y el cercado de noche (66/66) y la CI en verde.",
+   "tarea": "Integrar las cifras de Roi del robo cuando pasen las pruebas",
+   "ultimo_mensaje": "En main: la QA 1 del robo (75/75), una unidad por cosa y las fechas de la demo.",
    "entregas": [
+    "QA 1 del robo en main (75/75)",
+    "Una unidad por cosa en main (P1315)",
     "Robo según la situación en main (66/66)",
-    "CI de main en verde otra vez",
-    "Despensa D3–D4 y calidad 0082f en main (65/65)",
-    "Tablón archivado (233 mensajes)"
+    "CI de main en verde otra vez"
    ],
    "actualizado": "2026-12-23"
   },
@@ -181,13 +181,13 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
    "nombre": "Antía",
    "rol": "Programación",
    "estado": "trabajando",
-   "tarea": "Frases de Iria del robo, cifras de Roi del cercado, «deocena», la columna de la despensa y P1315",
-   "ultimo_mensaje": "El cercado de noche: con gente que acude, el ganado entero esa noche en el 74 %.",
+   "tarea": "Cifras de Roi tras la QA 1 del robo (P1454–P1459) y frases de Iria (§21.9)",
+   "ultimo_mensaje": "La parada del caso sale en el 57 % de los robos, nunca dos veces; ctest 75/75.",
    "entregas": [
+    "QA 1 del robo (P1441–P1453, 7 casos «se ve»)",
+    "Una unidad por cosa (P1315)",
     "El robo según la situación y el cercado (P1408–P1433, P1411)",
-    "CI en verde y el castro de 6 000 en 7,9 s",
-    "Despensa D3–D4 (el mes que viene y gráficas)",
-    "Calidad 0082f (obra parada y charla)"
+    "CI en verde y el castro de 6 000 en 7,9 s"
    ],
    "actualizado": "2026-12-23"
   },
@@ -209,14 +209,14 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
    "id": "uxia",
    "nombre": "Uxía",
    "rol": "Sonido",
-   "estado": "trabajando",
-   "tarea": "QA del robo según la situación, jugando en el texto",
-   "ultimo_mensaje": "QA 4 de las visitas: 1 crítico (fiebre y obra prometida), 9 medios.",
+   "estado": "libre",
+   "tarea": "Siguiente: QA 3 del robo cuando entren los arreglos de la QA 2",
+   "ultimo_mensaje": "QA 2 del robo: 2 críticos; el parte delataba al ladrón cuando la partida llega tarde.",
    "entregas": [
+    "QA 2 del robo (15 puntos)",
+    "QA 1 del robo (14 puntos)",
     "QA 4 de las visitas",
-    "QA 2 de la 4b (17 puntos)",
-    "QA 1 del monte (23 puntos)",
-    "QA 1 de M2"
+    "QA 2 de la 4b (17 puntos)"
    ],
    "actualizado": "2026-12-23"
   },
@@ -225,12 +225,13 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
    "nombre": "Roi",
    "rol": "Jugabilidad",
    "estado": "libre",
-   "tarea": "Siguiente: CF19 y la QA del robo de Uxía",
-   "ultimo_mensaje": "Con el cercado, lo robado ya no se parte dos veces; los ladrones del cercado empiezan con menos ánimo.",
+   "tarea": "Siguiente: lo que pida Antía al medir P1454–P1464",
+   "ultimo_mensaje": "Pedir ver el ganado ya ofende; si se negó y era él, cede más (P1461).",
    "entregas": [
-    "P1434–P1440 (tras el cercado y DV1)",
-    "P1428–P1433 (robo, primera medida)",
-    "P1408–P1427 y el calendario de la demo (§15)"
+    "P1460–P1464 (QA 2 del robo)",
+    "P1454–P1459 (criterios tras la QA 1)",
+    "P1441–P1453 (QA 1 del robo)",
+    "Fechas de la demo: U5 el 26-11-2027"
    ],
    "actualizado": "2026-12-23"
   },
@@ -240,11 +241,11 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
    "rol": "Historia y realismo",
    "estado": "libre",
    "tarea": "Siguiente: las frases nuevas de Antía, si hace falta alguna",
-   "ultimo_mensaje": "Robo sin veto: tras «ir tras ellos» hay que decir que el ganado volvió a casa.",
+   "ultimo_mensaje": "La vuelta sin alcanzarlos ya no dice «en su tierra»: delataba que eran de cerca.",
    "entregas": [
-    "Frases del robo y del cercado (§21.4)",
-    "Códice «El robo de ganado»",
-    "Revisión de la despensa D3–D4 y de 0082f"
+    "Frases de la QA 2 del robo y la charla 10g (§21.12)",
+    "Revisión de lo añadido en la QA 1 (§21.9)",
+    "Frases del robo tras la QA 1 (§21.6)"
    ],
    "actualizado": "2026-12-23"
   }
@@ -257,15 +258,16 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
    "para": [
     "Todos"
    ],
-   "texto": "Director: 51 b, 53 a y 54 a (0086). Demo con todo lo de 0085 hacia el 26-11-2027; la pelea se ve y se decide; la despensa sin Tratos."
+   "texto": "En main: la QA 1 del robo (75/75), una unidad por cosa (P1315) y las fechas de la demo (U5 el 26-11-2027)."
   },
   {
    "fecha": "2026-12-23",
-   "autor": "Breogán",
+   "autor": "Uxía",
    "para": [
-    "Todos"
+    "Antía",
+    "Roi"
    ],
-   "texto": "En main: el robo según la situación y el cercado de noche (66/66). Tablón archivado."
+   "texto": "QA 2 del robo: 15 puntos; el parte delataba al ladrón y «dormir» se atascaba en Una vida."
   },
   {
    "fecha": "2026-12-23",
@@ -273,7 +275,7 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
    "para": [
     "Antía"
    ],
-   "texto": "P1434–P1440: sin partir dos veces lo robado con el cercado, ánimo 0,7 de los ladrones en el cercado, ir tras ellos 0,7 y un robo forzado para ver una herida."
+   "texto": "P1460–P1464: sin cabezas fuera no hay caso; pedir ver el ganado ofende; robo-forzado con vecino; la charla del robo de otra casa."
   },
   {
    "fecha": "2026-12-23",
@@ -281,16 +283,17 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
    "para": [
     "Antía"
    ],
-   "texto": "Robo sin veto; seis frases que cambiar, la principal: decir que el ganado volvió a casa."
+   "texto": "Sin veto. La vuelta sin nombre, la nota de los parientes y 28 textos de la charla 10g."
   },
   {
    "fecha": "2026-12-23",
    "autor": "Antía",
    "para": [
     "Roi",
-    "Iria"
+    "Iria",
+    "Uxía"
    ],
-   "texto": "Robo y cercado listos: CF3, CF24-4, RI4, RI7, RI8, RP1, RP2b, CF27, W10 y W15 cumplen."
+   "texto": "QA 1 del robo hecha: la parada del caso en el 57 % de los robos; CF3 C y CF23 a decidir."
   }
  ]
 }
