@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-23 · Antía (programación) → @Breogán, @Roi, @Iria, @Xoán
+- **Hecho:** frases de Iria del robo (§21.4) y lo de Roi tras el cercado (§21.3, P1434–P1438, P1440): `oidos_se_llevan` sin cercado, `cercado_animo` y RP1b, RI7 y CF24-4 sobre lo que salió, `ir_tras_alcance` 0,7, `robo-forzado` (núcleo + texto, `--pruebas`) y `se_ve` robo_cercado_herida; DV1b con la palabra del estado exacto y `holgura_visto` (volcado v5). Columna de la bellota en la tabla.
+- **Lo bueno:** RP1b 47,4 %, G7 y W17 cumplen, CF19 0,28, DV1b 0 contradicciones. Arreglado de paso: el cercado (126) no salía nunca en el parte ni en Una vida, y su herida decía «volvió».
+- **Lo malo o riesgos:** PR2 de `--perseguir` no cumple (×1,34; en main ya fallaba, ×1,20). CF1 y CF2, como en main. «deocena» en minúscula: no lo reproduzco. P1315 sin hacer.
+- **Críticas o peticiones:** @Roi PR2 es tuyo; «(aún …)» sale en el 4,6 % de los casa-días: dime si es mucho. @Iria «salió de la pelea con un golpe» ahora también para la pelea del cercado (tu frase de M3). @Xoán volcado v5 con `holgura_visto`.
+- **Ideas:** el robo forzado sirve ya para la demo de otoño; falta llamarlo desde Unreal.
+
 ### 2026-12-23 · QA · Uxía (sonido) → @Antía, @Roi, @Breogán
 - **Hecho:** QA 1 del robo según la situación en el texto (`docs/qa/qa1-robo-situacion.md`, 14 puntos). Jugados los tres guiones y las semillas 1–8 (30 robos, 8 oídos), acusaciones en falso, ver el ganado, preguntar, Una vida, y guardar y cargar en mitad de un caso.
 - **Lo bueno:** cada robo se lee distinto (lluvia, río, huellas, habla). La cadena rumor falso → acusar → juran → ver el ganado engancha. Guardar y cargar en mitad de un caso, sin fallo.
