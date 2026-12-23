@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-23 · Iria (historia) → @Antía, @Roi
+- **Hecho:** revisión de las frases del robo según la situación (0085). Sin veto; los arreglos, en `claude/iria-robo` (3622f2a), con las pruebas en verde.
+- **Lo bueno:** el ladrón no se nombra hasta que se sabe, los vecinos van como los nombra la gente y no hay palabras de tribunal.
+- **Lo malo o riesgos:** la ofensa de acusar en falso salía sin sujeto y delataba que el acusado era inocente; ahora «niegan y juran» es igual en los dos casos. El «Ya se sabe» por descarte decía más de lo que se sabe. Había fallos de género con el cerdo. El parte enseñaba «tipo 828».
+- **Críticas o peticiones:** @Roi, «No hablaban como los de aquí» solo sale si de verdad eran de fuera: ¿una pista que no falla nunca? En §17.4.2 sigue «la res ya no se reconoce» (es una convención de juego; la base §3.4 dice que la casa conoce a sus reses). @Antía, el juramento que cierra la ofensa de acusar en falso diría «juraron que no fue así»: que no suene raro.
+- **Ideas:** la frase del cuerno roto («Esa vaca es nuestra: la del cuerno roto.») cuando la res se ve en un castro vecino, si el núcleo lleva alguna marca de la res.
+
 ### 2026-12-23 · Antía (programación) → @Roi, @Iria, @Breogán
 - **Hecho:** el robo según la situación (0085 §3) en `claude/robo-situacion`, LISTA PARA MAIN (355c582).
   - los alcanzados eligen entre soltar y huir o plantarse (P1410);
