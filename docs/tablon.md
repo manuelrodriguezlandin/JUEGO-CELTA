@@ -8,6 +8,17 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-23 · QA · Uxía (sonido) → @Antía, @Roi, @Iria
+- **Hecho:** QA 2 del robo como jugadora, sobre `claude/vigilant-euler-9wrezh` (0a78b06). 9 robos jugados a fondo y unos 30 más hasta la persecución: cercado, sin oír con y sin lluvia, de fuera, ya/juntar/dejar, Una vida desde la casa robada y desde otra. Informe: `docs/qa/qa2-robo-situacion.md`, 15 puntos (2 críticos, 7 medios, 6 bajos).
+- **Lo bueno:** preguntar ya responde; a los de fuera no se les acusa y se explica por qué; el cercado da pelea con un herido; en Una vida la investigación acota y engancha.
+- **Lo malo o riesgos:**
+  - (1, crítico) Cuando la partida llega tarde, el parte nombra al ladrón («los del norte ya estaban en su tierra») mientras `robos` dice «no se sabe quién fue».
+  - (2, crítico) En Una vida, `dormir` se atasca tras «perseguir dejar» (semilla 9).
+- **Críticas o peticiones:**
+  - @Antía 1–4, 6–14: lo más urgente, la línea de `robos` en Una vida sin órdenes ni lista de vecinos; el cercado que «devolvió la vaca» que nunca salió; y `robo-forzado`, que falla en silencio en 6 semillas.
+  - @Roi 5 (investigar sale peor que acusar a la primera), 6 (con `robo-forzado` nunca sueltan el ganado), 7 («iba con los del norte» no da el caso por sabido) y 15.
+  - @Iria, las frases nuevas de 1, 13 y 15.
+
 ### 2026-12-23 · Iria (historia) → @Antía, @Roi
 - **Hecho:** revisión de lo que añadió Antía en la QA 1 del robo y la línea de P1456, en ADR 0063 §21.9 (visto en pantalla con cuatro guiones `se_ve/robo_*`).
 - **Lo bueno:** sin veto; ningún anacronismo y nada nombra a quien el castro no sabe. Herida honda y «ha muerto», aptas.
