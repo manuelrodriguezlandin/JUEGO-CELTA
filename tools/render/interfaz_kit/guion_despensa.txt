@@ -2,7 +2,9 @@
 # Semilla 42, sin órdenes: hasta el 20 de diciembre (día 275, con 56 días de historia por casa) y
 # también el 15 de agosto, recién segado (día 148); y el 19 de octubre del año siguiente (despensa_volcado_un_anio_mas.json),
 # con más de un año de historia de D2 (83 semanas) para la gráfica de «último año» (versión 3: «lineas» e
-# «historia_castro»). Desde la carpeta donde quieras los archivos:
+# «historia_castro»); y el 2 de julio de 299 (despensa_volcado_julio.json, día 469: el último mes es junio y la siega
+# cae a 29 días, dentro del mes que viene; lámina de los filtros, 23-12). «dias N» para en cada víspera de asamblea,
+# por eso va por tramos. Desde la carpeta donde quieras los archivos:
 #   galsim_texto --seed 42 --guion tools/render/interfaz_kit/guion_despensa.txt
 dia
 semana 8
@@ -14,11 +16,10 @@ semana 8
 semana 8
 semana 8
 despensa exportar despensa_volcado_diciembre.json
-semana 8
-semana 8
-semana 8
-semana 8
-semana 8
-semana 8
-semana 4
+dias 194
+dias 105
+dias 12
+despensa exportar despensa_volcado_julio.json
+dias 109
+dias 28
 despensa exportar despensa_volcado_un_anio_mas.json

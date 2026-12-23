@@ -28,7 +28,7 @@ import laminas as L  # noqa: E402
 W, H = L.STAGE_W, L.STAGE_H
 STATES = ["escasez", "justo_por_ahora", "suficiente", "para_un_ano_malo", "sobra"]
 PIECE_KEY = {"escasez": "escasez", "justo_por_ahora": "justo", "suficiente": "suficiente",
-             "para_un_ano_malo": "ano_malo", "sobra": "sobra"}
+             "para_un_ano_malo": "ano_malo", "sobra": "sobra", "sin_estado": "sin"}
 # The words: the state as the text writes it (larder_text.cpp state_word, Iria 22-12), in small caps on screen; the
 # long one for the mouse (despensa-v2.md §11.1, Iria §12); the castro's food after «comida» (food_state_phrase).
 WORD = {"escasez": "Escasez", "justo_por_ahora": "Justo por ahora", "suficiente": "Suficiente",
@@ -664,6 +664,8 @@ def plate_filtros(dr, dump, cal, marks, scratch):
     daily = castro_series(dump, "diaria")
     weekly = castro_series(dump, "semanal")
     proj = projection(dump)
+    if dump["siega_dia_mundo"] > x1:
+        marks = list(marks) + [(dump["siega_dia_mundo"], "siega", "siega")]
     views = [("Último mes", daily, x1 - 30, x1, None, "día a día"),
              ("Último año", weekly, x1 - 364, x1, None, "semana a semana"),
              ("El mes que viene", daily, x1 - 30, x1 + 30, proj, "el último mes y el que viene")]
@@ -682,7 +684,9 @@ def plate_filtros(dr, dump, cal, marks, scratch):
             last = ser[-1][2]
             s_lo, s_hi = state_of(lo[-1][1], last), state_of(hi[-1][1], last)
             words = WORD[s_lo].lower() if s_lo == s_hi else f"entre {WORD[s_lo].lower()} y {WORD[s_hi].lower()}"
-            inner += (f'<div class="t" style="left:{X(b) - 250:.0f}px;top:{y + 30 + 4}px;width:244px;text-align:right;font-size:12.5px;color:#f6ecd8">'
+            # left of the harvest mark when it falls inside the month (its icon sits at the top right)
+            right = X(b) - (36 if any(x1 < md <= b for md, _, _ in marks) else 6)
+            inner += (f'<div class="t" style="left:{right - 244:.0f}px;top:{y + 30 + 4}px;width:244px;text-align:right;font-size:12.5px;color:#f6ecd8">'
                       f'en un mes: {esc(words)}</div>')
     inner += (f'<div class="t" style="left:0;top:{66 + 3 * 228 - 6}px;font-size:12px;color:#cbbb9e">'
               f'Sin contar robos, fuegos, tratos ni lo que decida la asamblea.</div>')
@@ -706,7 +710,14 @@ def plate_filtros(dr, dump, cal, marks, scratch):
               f'Cabezas por boca, frente a las que tenía el castro al fundarse: escasez, menos de la cuarta parte; justo por ahora, menos de la mitad.</div>')
     inner += dr.crumbs(["Castro", "Simiente"], rx, 300)
     rows = ""
+    sown = [c for c, i in dump["castro_simiente"].items() if i["estado"] == "sin_estado"]
+    if sown:
+        # the text's own words (larder table, «sembrados»): before the harvest, all the seed is in the fields
+        names = sown[:-1] and ", ".join(sown[:-1]) + " y " + sown[-1] or sown[0]
+        rows += (f'<tr class="r"><td colspan="4" style="width:600px">{dr.shape("sin_estado")}{esc(names)}: sembrados</td></tr>')
     for crop, info in dump["castro_simiente"].items():
+        if info["estado"] == "sin_estado":
+            continue
         kg = info["g"] / 1000
         cnt = info["casas_por_estado"]
         parts = " · ".join(f"{cnt[s]} {WORD[s].lower()}" for s in STATES if cnt[s])
@@ -714,30 +725,34 @@ def plate_filtros(dr, dump, cal, marks, scratch):
                  f'<td style="width:140px;font-family:Marcellus SC;font-size:13px">{esc(WORD[info["estado"]])}</td>'
                  f'<td style="font-size:12.5px;color:#cbbb9e">{esc(parts)}</td></tr>')
     inner += f'<table class="d ab" style="left:{rx}px;top:334px"><tr><th>Qué hay</th><th>Cantidad</th><th>El castro</th><th>Casas</th></tr>{rows}</table>'
-    inner += (f'<div class="t" style="left:{rx}px;top:{334 + 26 * 6 + 8}px;font-size:12.5px;color:#cbbb9e;white-space:normal;width:640px;line-height:1.3">'
+    seed_rows = rows.count('<tr class="r">')
+    inner += (f'<div class="t" style="left:{rx}px;top:{334 + 26 * (seed_rows + 1) + 14}px;font-size:12.5px;color:#cbbb9e;white-space:normal;width:640px;line-height:1.3">'
               f'Cuatro estados, sin «sobra»: lo que pasa del margen vuelve a ser comida. Solo de su siega a su siembra; el resto del año, sembrada.</div>')
     inner += dr.crumbs(["Castro", "Leña"], rx, 560)
     lena = dump["comunes"]["lena"]
     inner += (f'<div class="t" style="left:{rx}px;top:594px;font-size:14px">{dr.shape(lena["estado"])}Leñera: para {lena["dias"]} días '
               f'<span style="font-family:Marcellus SC;margin-left:10px">{esc(WORD[lena["estado"]])}</span>'
-              f'<span style="color:#cbbb9e;margin-left:10px">sobra: nadie tiene que ir a por leña</span></div>')
+              + (f'<span style="color:#cbbb9e;margin-left:10px">sobra: nadie tiene que ir a por leña</span>' if lena["estado"] == "sobra" else "")
+              + '</div>')
     inner += (f'<div class="t" style="left:{rx}px;top:622px;font-size:12.5px;color:#cbbb9e">lo justo: {lena["rayas_dias"][1]} días · '
               f'el margen: {lena["rayas_dias"][2]} · sobra desde {lena["rayas_dias"][3]}</div>')
     o.append(k.nine("panel_cristal", px, py, pw, ph, inner, pad=True))
     stage = f'<div id="stage" style="background-image:url(file://{scratch}/fondo-despensa.jpg)">{"".join(o)}</div>'
     cap = L.caption("Despensa v2 · los filtros de tiempo y las otras categorías (maqueta X2 con datos reales)", [
         "<b>QUÉ ES</b>: la gráfica A de la comida del castro con los tres filtros de tiempo (despensa-v2.md §4.5): «Último "
-        "mes» día a día (las 35 fotos diarias del volcado), «Último año» semana a semana (52 de las 83 semanales) y «El mes "
+        f"mes» día a día (las {len(daily)} fotos diarias del volcado), «Último año» semana a semana "
+        f"({sum(1 for p in weekly if x1 - 364 <= p[0] <= x1)} de las {len(weekly)} semanales) y «El mes "
         "que viene» (el último mes y la franja de los 30 días siguientes, con el estado de sus dos bordes). A la derecha, "
         "Ganado, Simiente y Leña abiertos con sus cantidades.",
-        f"<b>DATOS</b>: {esc(os.path.basename(SRC['un_anio_mas']))}; ganado y simiente, «castro_ganado» y «castro_simiente» "
-        "(estado del castro y cuántas casas en cada estado); los puntos de las gráficas llevan el color del estado del "
-        "castro ese día. La franja del mes que viene es de muestra (ver la lámina de la comida); «en un mes: …» la calcula "
-        "la maqueta con las rayas de hoy. En octubre no hay siega en el mes, así que las dos orillas casi coinciden (unos 3 "
-        "días de comida): la franja se ve como una raya discontinua. Con la siega dentro del mes se abrirá.",
-        "<b>PARA ANTÍA</b>: en este volcado la simiente de todas las casas sale «suficiente» (justo lo justo, apartada), pero "
-        "la tabla del texto del mismo día dice ESCASEZ en Alluquius y Vecius (escanda, cebada) y en Deocena (habas), y la "
-        "barra «3 casas sin simiente bastante». Una de las dos voces no es la del núcleo (DV1)."])
+        f"<b>DATOS</b>: {esc(os.path.basename(SRC['julio']))} ({esc(dump['fecha'])}, semilla 42, sin órdenes; el último "
+        "mes es junio); ganado y simiente, «castro_ganado» y «castro_simiente» (estado del castro y cuántas casas en cada "
+        "estado); los puntos de las gráficas llevan el color del estado del castro ese día. El 30 de junio la siega aún cae "
+        f"a 31 días; el {esc(dump['fecha'].split(' de 299')[0])}, a {dump['dias_a_la_siega']}: por eso este día. "
+        "La franja del mes que viene es DE MUESTRA (ver la lámina de la comida): no suma la cosecha, así que se abre "
+        "hacia abajo (a ración entera se acaba antes que con la leche que espera la despensa) y la marca de la siega "
+        "dice dónde subirá la de verdad (D3). «En un mes: …» lo calcula la maqueta con las rayas de hoy. La simiente, "
+        "toda en el campo: «sembrados», como la tabla del texto.",
+        "<b>FILTROS</b>: «Último mes», «Último año» y «El mes que viene», en las láminas y en el manifiesto del kit."])
     return stage + cap
 
 
@@ -839,7 +854,7 @@ def main():
     scratch = a.tmp or tempfile.mkdtemp(prefix="despensa_v2_")
     os.makedirs(scratch, exist_ok=True)
     from PIL import Image, ImageEnhance
-    dumps = {n: load(n) for n in ("agosto", "diciembre", "un_anio_mas")}
+    dumps = {n: load(n) for n in ("agosto", "diciembre", "un_anio_mas", "julio")}
     for n in dumps:
         SRC[n] = os.path.join(HERE, f"despensa_volcado_{n}.json")
     dump = dumps["un_anio_mas"]
@@ -854,7 +869,7 @@ def main():
     head = f'<!doctype html><html lang="es"><head><meta charset="utf-8"><style>{L.css(FONTS)}{extra_css}</style></head><body>'
     pages = {"despensa-v2-castro": plate_castro(dr, dump, cal, marks, scratch),
              "despensa-v2-comida": plate_comida(dr, dump, cal, marks, scratch),
-             "despensa-v2-filtros": plate_filtros(dr, dump, cal, marks, scratch),
+             "despensa-v2-filtros": plate_filtros(dr, dumps["julio"], cal, marks, scratch),
              "despensa-v2-piezas": plate_piezas(dr, dump, scratch)}
     jobs = []
     for name, body in pages.items():

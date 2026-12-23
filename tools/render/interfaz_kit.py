@@ -656,7 +656,7 @@ def larder_charts():
         body = (f'<rect x="1" y="1" width="30" height="22" rx="11" fill="{fill}" fill-opacity="{fo}" '
                 f'stroke="{edge}" stroke-opacity="{eo}" stroke-width="1.2"/>')
         piece(f"filtro_{st}", 32, 24, svg(32, 24, body), "caja",
-              "Pestaña pequeña de los filtros de las gráficas (despensa-v2.md §4.5): «El último mes», «El último año», "
+              "Pestaña pequeña de los filtros de las gráficas (despensa-v2.md §4.5): «Último mes», «Último año», "
               "«El mes que viene»… Texto Alegreya Sans 13.", margin=(12, 11, 12, 11), padding=4, states=st,
               extra={"color_texto": P["tinta_oscura"] if st == "activo" else P["texto"]})
     body = (f'<path d="M4 3 L9 8 L4 13" fill="none" stroke="{P["texto_suave"]}" stroke-width="1.6" stroke-linecap="round" '

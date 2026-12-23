@@ -621,16 +621,17 @@ _La decisión [0085](../decisiones/0085-ronda-46-48-y-52-aportes-colocar-robo-y-
 | Qué | Antía | Xoán (en paralelo) | De dónde sale la cifra |
 |---|---|---|---|
 | Las 8 mejoras de `referencias-distancias.md` §4 | +3,5 (le salen 6–7, de las que unas 3 salen de lo deseable y de los márgenes) | 6–8 objetos propios | Antía (`pendientes.md`, 46–48) |
-| **Colocar** cabañas y campos (46a) | +3,5 (calcula 4: 1 de núcleo y 2–2,5 de Unreal; media semana se solapa con la mejora 6, las capas del terreno al pintar) | Solares y marcas de la ayuda: **por confirmar** | Antía |
+| **Colocar** cabañas y campos (46a) | +3,5 (calcula 4: 1 de núcleo y 2–2,5 de Unreal; media semana se solapa con la mejora 6, las capas del terreno al pintar) | Solares y marcas de la ayuda: **1 semana** (estacas y cordel del solar, la cabaña «fantasma» con su LOD2, los 4 iconos de la ayuda en el kit, la capa de pintar con las losas de `campos_juego.py`) | Antía; lo de Xoán, Xoán (23-12) |
 | **El robo por momentos** (47a de antes) | +2,5 | — | Antía |
-| **Encuentro y pelea en directo** (0085 §3; `conflictos.md` §17.7) | +1,5 (**por confirmar**) | Animaciones de lucha corta, huida y ganado que corre: **por confirmar** (Xoán dijo que no existen) | Roi |
-| **Investigación en Unreal** (tarjetas, fichas y huellas en el barro; el núcleo lo hace la otra Antía) | +0,5 | Huellas que borra la lluvia: **por confirmar** | Roi |
-| **Primera persona por defecto** (48b) | +2 (**por confirmar**: cámara, brazos con los gestos, alternar con V, la figura entera en la ficha «Tú») | **3–4 semanas** de arte y animación: brazos y manos con los gestos, herramientas de mano, interiores con más detalle | Xoán (3–4); lo de Antía, Roi |
-| **Caras de cerca y escenas de corte** (0085 §4) | +1 (**por confirmar**) | Caras MetaHuman con LOD alto en las charlas; las escenas, **por confirmar** | Roi |
-| Despensa nueva, si 51 b | +1 como mucho (§15.4) | El kit ya hecho (X1–X3) | Roi (`despensa-v2.md` §10) |
-| **Total** | **+15,5 a +16**: de 25,25 a unas **41** semanas | Xoán, unas **5–7 semanas más** repartidas | |
+| **Encuentro y pelea en directo** (0085 §3; `conflictos.md` §17.7) | +1,5 (**por confirmar**) | **4–5 semanas**: la huida y la carrera son la locomoción del Game Animation Sample (solo comprobarla con la ropa); la **lucha corta**, unos 8 clips hechos a mano en el PC sobre el esqueleto de Epic (amagar y golpear con lanza o palo, parar con la caetra, empujón, caer, levantarse herido, retroceder, espantar el ganado): **2,5–3 semanas** y casi todo en sesiones de PC; **el ganado que corre** y se asusta, las 4 especies: **1 semana** (nube, `animales_juego.py`); antorchas y noche del cercado: 0,5 | Roi; lo de Xoán, Xoán (23-12) |
+| **Investigación en Unreal** (tarjetas, fichas y huellas en el barro; el núcleo lo hace la otra Antía) | +0,5 | Huellas que borra la lluvia: **0,5 semanas** (calcas propias de pezuña y pie, en 3 pasos de borrado; nube) | Roi; lo de Xoán, Xoán (23-12) |
+| **Primera persona por defecto** (48b) | +2 (**por confirmar**: cámara, brazos con los gestos, alternar con V, la figura entera en la ficha «Tú») | **3,5 semanas** (confirmo 3–4): brazos y manos en primera persona de los 12 gestos, 2 (no vale la de tercera: los brazos tapan la vista y hay que reencuadrarlos); 8–10 herramientas de mano para verlas a 40 cm (hoz, hacha, azada, cántaro, cesto, huso, lanza, caetra, cuchillo, palo), 1; interiores para verlos de cerca (hogar, lechos, vasijas, telar), 0,5–1. **La ficha «Tú» con la figura entera: 1 semana más** (luz de estudio, la persona MetaHuman con la ropa del día, mojado y vendas como capas del material, girable) | Xoán (23-12); lo de Antía, Roi |
+| **Caras de cerca y escenas de corte** (0085 §4) | +1 (**por confirmar**) | **Caras de cerca: 1,5 semanas** (LOD0 y pelo de hebras solo para quien habla; parpadeo, mirada y 5 expresiones sin voz; dientes, piel y cejas de la época, R7). **En el plano D caben 2 caras de cerca** (quien habla y una más); el resto, LOD1 con pelo de tarjetas; se mide en U2b. **Las tres escenas de corte: 2 semanas** (la del medio en dos variantes, robo y parto; Sequencer con los gestos ya hechos, sin habla; cámara y luz) | Roi; lo de Xoán, Xoán (23-12) |
+| Despensa nueva, si 51 b | +1 como mucho (§15.4) | El kit ya hecho (X1–X3); 0,5 semanas de ajustar pinceles en el PC | Roi (`despensa-v2.md` §10); Xoán |
+| **Total** | **+15,5 a +16**: de 25,25 a unas **41** semanas | Xoán, unas **14 semanas más** (12–15) repartidas entre marzo y octubre, sin contar los 6–8 objetos de las mejoras | Xoán (23-12; Roi había puesto 5–7) |
 
 - **El núcleo de 0085** (los ladrones que eligen, lo sabido y las pistas, acusar; los aportes de cada casa con la E4) lo hace la Antía del núcleo (0077): **3–4 semanas por confirmar** para el robo y 1–1,5 para los aportes, sin mover la demo si se empieza antes de U3c (marzo–mayo).
+- **Lo de Xoán no mueve las fechas si** la lucha corta empieza en cuanto estén los 12 gestos de U3a (abril) y tiene sus sesiones de PC: son las únicas 3 semanas de arte que compiten con Antía por el PC. Si no llegan, la alternativa es un paquete de animaciones de lucha de Fab (precio **por verificar** en el PC; lo lleva Breogán al director), revisado para que no parezca de fantasía. Xoán (23-12).
 - **Agosto:** a medio gas (el calendario dedicado de §3 acababa en julio y no lo necesitaba): cuenta como dos semanas de las cuatro.
 
 ### 15.2 Las paradas nuevas (P1426; sustituye a P1045 si el director elige la a de la 53)
@@ -656,7 +657,7 @@ _La decisión [0085](../decisiones/0085-ronda-46-48-y-52-aportes-colocar-robo-y-
 
 ### 15.3 La cara y la ropa: dónde se ven (P1427)
 
-- **La de tu persona** (0085 §4): **la ficha «Tú»** con la figura entera (la persona de pie, en su ropa del día, mojada o herida si lo está, girable); **la vista V** (tercera persona, la de siempre); y **tres escenas de corte** cortas, que se pueden saltar: **el primer alba** (sales de casa y te ves), **la vuelta tras algo grande** (el robo, un parto en tu casa) y **el cierre del año** a la puerta de tu casa. Más escenas, después de la demo. Coste: **por confirmar** con Xoán y Antía.
+- **La de tu persona** (0085 §4): **la ficha «Tú»** con la figura entera (la persona de pie, en su ropa del día, mojada o herida si lo está, girable); **la vista V** (tercera persona, la de siempre); y **tres escenas de corte** cortas, que se pueden saltar: **el primer alba** (sales de casa y te ves), **la vuelta tras algo grande** (el robo, un parto en tu casa) y **el cierre del año** a la puerta de tu casa. Más escenas, después de la demo. Coste de arte: la ficha, 1 semana; las escenas, 2 (§15.1, Xoán); lo de Antía, **por confirmar**.
 - **La de los demás:** **de cerca en las charlas** (la cámara de diálogo de U4, ahora con caras MetaHuman de LOD alto: Xoán dice cuántas caras de cerca caben en el plano D) y al pasar a su lado en primera persona.
 - **Lo que no:** espejos, agua que refleja ni cámaras que giran para enseñarte la cara mientras juegas (rompe la primera persona).
 
@@ -666,7 +667,7 @@ Con las láminas `docs/capturas/interfaz/despensa-v2-castro.jpg`, `-comida.jpg`,
 
 ### 15.5 Preguntas para el director
 
-La **53** (en `pendientes.md`): cómo encajar lo de 0085 en la demo (★ a, todo en una demo hacia el 12-11-2027). La **54**: si «pelea en directo» es verla y decidir (★ a) o luchar tú (b, 2–4 meses; c, sencillo, 4–6 semanas). Las posturas de Antía y Xoán sobre las cifras de esta sección, **por confirmar**.
+La **53** (en `pendientes.md`): cómo encajar lo de 0085 en la demo (★ a, todo en una demo hacia el 12-11-2027). La **54**: si «pelea en directo» es verla y decidir (★ a) o luchar tú (b, 2–4 meses; c, sencillo, 4–6 semanas). Las cifras de arte de esta sección son ya de Xoán (23-12); las de Antía, **por confirmar**.
 
 ## Fuentes de las licencias (consultadas el 19-12-2026 desde la nube; ninguna es el texto oficial)
 
