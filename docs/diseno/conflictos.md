@@ -672,7 +672,7 @@ _Decisión del director [0085](../decisiones/0085-ronda-46-48-y-52-aportes-coloc
 - **Qué pasa** (Iria §2.2): los de casa salen gritando; acude gente. Los ladrones, a medio sacar:
   - **huyen sin el ganado** (`cercado_huyen_todo`, 0,55) o **con parte** (`cercado_huyen_parte`, 0,25: se llevan la mitad, redondeando hacia abajo, y empieza la persecución de siempre con retraso 0);
   - o **hay una pelea corta y confusa** (el resto, 0,2): un solo asalto del choque de §16.1.7, con **los de casa que acuden** (los que duermen en las casas más cercanas al encierro, hombres y mujeres de 16–60: es su casa, no una partida) y sin sorpresa para nadie; quien cede se va. La sube que ellos sean más (×1,5 si su fuerza ≥ 1,5 × la nuestra) y la baja que acuda mucha gente.
-- **A oscuras nadie ve bien:** lo que sale del cercado son **pistas, no nombres** (§17.4.3): «eran tres», «uno cojeaba», «hablaban como los de fuera».
+- **A oscuras nadie ve bien:** lo que sale del cercado son **pistas, no nombres** (§17.4.3): «eran tres», «uno cojeaba», «no hablaban como los de aquí» (frases revisadas por Iria, §17.12).
 - **Lo que decides y cuándo:** en El común, **nada en la noche** (el núcleo avanza días enteros y la tarjeta no puede parar a medianoche): lo decides **antes**, con la postura (vigía) y el plan (quién vela, P1093). Es una regla de juego clara: «de noche reacciona la gente; tú preparas». En **Una vida**, si tu persona vela o duerme en una casa que acude, la noche se corta y eliges: **salir gritando** (vas: cuentas en el asalto), **despertar a los de casa** (acuden más, tú no), **quedarte quieta** (nadie lo sabrá… salvo que alguien te viera).
 - **Sin cambios:** el ladrón cogido de noche con el ganado y muerto lleva `robaban` (×0,3) como hoy (P784; XII Tablas como analogía).
 
@@ -714,11 +714,11 @@ Cada pista es un suceso con su peso, y **estrecha una lista corta de sospechosos
 | Pista | Cuándo llega | Qué da | Peso | Lo que la cambia |
 |---|---|---|---|---|
 | **El rastro** | El alba del día siguiente, o con la partida | Una **dirección** (el `rumbo` de cada vecino en sectores de 45°): quita a los vecinos de otros rumbos | Media | **La lluvia lo borra** (lluvia de noche o de mañana: perdido con `rastro_lluvia`, 0,8); se pierde en roca y en el río (sitios con `ladera` o vado: × 0,5); con caza ≥ 5 en quien lo sigue, × 1,3 de seguirlo |
-| **Quien vio u oyó** | Días 1–10 | De noche, **pistas, no nombres** («eran tres», «hablaban como los de fuera»: separa la comarca de los de fuera); de día, a veces un nombre | Débil (noche) · media (día) | Pastores y vigía del castro; gente de otro castro (vía los vecinos); **si es pariente del robado, el otro lado no lo cree** (Iria §3.3): en la reclamación, pesa la mitad |
+| **Quien vio u oyó** | Días 1–10 | De noche, **pistas, no nombres** («eran tres», «no hablaban como los de aquí»: separa la comarca de los de fuera); de día, a veces un nombre | Débil (noche) · media (día) | Pastores y vigía del castro; gente de otro castro (vía los vecinos); **si es pariente del robado, el otro lado no lo cree** (Iria §3.3): en la reclamación, pesa la mitad |
 | **La res vista en otro castro** | Días 7–365 (la res sigue viva) | **La prueba fuerte:** alguien de la casa robada la reconoce en su pasto, en una visita, una fiesta, un trato o una dote | Prueba | Sale por semana con `res_vista_semana` (0,02) × los contactos con ese vecino (visitas, tratos de la E4, lindes, bodas: × 1–3); solo si el ganado fue a un vecino (los de fuera, no) |
 | **Lo que se dice** | Días 5–60 | Alguien que se jacta, una casa con más ganado del que debería | Débil | El rumor de ADR 0070 (P1242–P1257) con su retraso; una débil se confirma con otra |
 
-- **Sospecha de cada vecino** = suma de pesos (débil 1, media 2). Con **prueba**, sabido. El texto **no da números** fuera de `--pruebas`: «Las huellas iban hacia Meira o hacia los de la otra ladera»; «Mucho apunta a Meira, pero nadie lo vio».
+- **Sospecha de cada vecino** = suma de pesos (débil 1, media 2). Con **prueba**, sabido. El texto **no da números** fuera de `--pruebas`: «Las huellas iban hacia los de abajo o hacia los de la otra ladera»; «Mucho apunta a los de abajo, pero nadie lo vio» (los vecinos por su `habla` de `vecinos.json`, nunca por su nombre de hoy: `guia-de-habla.md` §4.5).
 - **Sin marcas en el ganado** (Iria §3.4, [SIN VERIFICAR] para el Hierro): la res se reconoce a la vista y lo dice quien la reconoce. Fuera, ordalías, adivinación, juez entre castros, registro forzoso y multas multiplicadas (Iria §3.9; P1419).
 - **La investigación se cierra** al saberse, al acusar, al dejarlo o a los 365 días (la res ya no se reconoce).
 
@@ -748,7 +748,7 @@ Cada pista es un suceso con su peso, y **estrecha una lista corta de sospechosos
 
 **Una vida:**
 - **Primera persona** (0085 §4): la noche del cercado y el encuentro los vives tú; la decisión es la rueda (salir gritando, despertar a los de casa, quedarte quieta; dejarlos ir, ir tras ellos, plantarte, volverte). **No luchas con golpes tuyos** (P1409): si hay asalto, tu persona cuenta en él como una más, con su caza, su cuerpo y su riesgo de herida.
-- **La investigación en persona** (§17.4.3), si el robo es de tu casa; si no, te llega por las charlas («Dicen que la vaca de Burnus la han visto en Meira.»).
+- **La investigación en persona** (§17.4.3), si el robo es de tu casa; si no, te llega por las charlas («Dicen que la vaca de Burnus la han visto con los de abajo.»).
 
 ### 17.7 Qué entra en la demo de Unreal y qué después (P1418; con `demo-unreal.md` §15)
 
@@ -799,3 +799,45 @@ Cada pista es un suceso con su peso, y **estrecha una lista corta de sospechosos
 
 - **→ Iria:** las frases nuevas (el cercado, «sueltan y huyen», «dejarlos ir», las pistas, acusar, negar y jurar sin nombrar dioses, acusar en falso, pedir ver el ganado) y la entrada del códice. Revisa que la pelea del cercado con mujeres de la casa que acuden (P1411) tenga sentido: es su casa, no una partida.
 - **→ Antía:** coste en el núcleo y en el texto (a ojo, sin medir: 3–4 semanas; **por confirmar**); las tres piezas por orden: los ladrones eligen (con CF27 y G7), lo sabido y las pistas, y acusar y ver el ganado.
+
+### 17.12 Revisión de Iria (23-12-2026; veto histórico de 0085 §3)
+
+**Veredicto: vale, sin veto.** Todo §17 respeta la base (`robo-de-ganado-pelea-investigacion-y-aportes.md` §2–§3) y su certeza: es [RECONSTRUCCIÓN] y lo dice. He corregido las frases de ejemplo que nombraban a un vecino por su nombre de hoy (Meira → «los de abajo», `guia-de-habla.md` §4.5) y la pista «hablaban como los de fuera» (en boca de alguien del castro, «no hablaban como los de aquí»). El códice va en [`../codice/el-robo-de-ganado.md`](../codice/el-robo-de-ganado.md) (v0).
+
+**Las mujeres de la casa que acuden al cercado (P1411): vale, y tiene base.** Es la **defensa de la propia casa**, no una partida: la regla de la biblia es «en una incursión, hombres; en la defensa del propio castro, todos los que pueden» (`guerra-creencias-y-comercio.md` §6, [RECONSTRUCCIÓN] con Apiano, *Iber.* 71–72, y el sentido común de una comunidad de 30–70 personas). La XII Tablas (VIII, «endoque plorato») apoya, como analogía lejana, que gritar para que acudan los vecinos forma parte de la defensa. Cómo tratarlo:
+- **Igual que los hombres en el asalto** (sin un factor de fuerza propio por sexo: no hay ninguna fuente que lo dé); quien no puede salir hoy no sale (`go_block`: en cama, herida, parida; y quien tiene una criatura de pecho a cargo, que se queda con ella, como en P505).
+- **Con lo que hay en casa:** palos, piedras, una antorcha, una herramienta. Nada de lanza y *caetra* para nadie en el cercado: salen de dormir, no van armados. La lanza y la *caetra* son de la partida que sale al camino.
+- **Sin «traje de guerrera»** ni planos que la conviertan en heroína (`../codice/quien-iba-a-una-incursion.md`). El códice dice que esto es reconstrucción y que el texto de Apiano es de una invasión y con un tópico romano.
+
+**Para Roi (diseño; no lo cambio):**
+1. **§17.3.3, plazo de 30 días** (media): la razón «después, las reses ya no se distinguen en su rebaño» contradice §17.4.2 (la res se reconoce hasta 365 días) y la base §3.4 (una casa conoce a sus animales uno a uno). Propuesta: dejar los 30 días como **convención de juego** con otra razón: «pasado un mes, ir a buscarlo por la fuerza ya no es recuperar lo robado, es atacar; lo que queda es reclamar con la res vista» (como en la base §2.2, «lo que se recupera por la fuerza se paga luego en golpes»).
+2. **§17.3.2, «jóvenes que buscan fama» = vecino de fama baja** (baja): la base habla de jóvenes (César, *BG* VI 23; Diodoro V 34, 6), no de castros con poca fama. Si no hay edad de los ladrones en el núcleo, vale como atajo, pero el códice no debe decir que los de poca fama roban más.
+3. **§17.7, el robo forzado en otoño** (baja): vale, con el aviso del códice que ya pide Roi. No hay ninguna fuente sobre en qué estación se robaba; que no se diga en ningún texto que «el otoño es la época de los robos».
+
+**Las frases (propuesta; las del parte son voz del juego, las demás en boca de alguien):**
+
+| Momento | Frase |
+|---|---|
+| Cercado, quien da la voz | «¡Al cercado! ¡Se llevan las vacas!» |
+| Cercado, parte | «De noche, en casa de Burnus oyeron a los ladrones en el cercado. Salieron dando voces y acudió la gente: huyeron sin el ganado.» · «…huyeron con dos ovejas.» · «…hubo golpes a oscuras. Camalus tiene un corte en el brazo.» |
+| Cercado, Una vida (rueda) | «Salir gritando» · «Despertar a los de casa» · «Quedarte quieta» / «Quedarte quieto» |
+| Pistas de la noche | «Eran tres o cuatro.» · «Uno cojeaba.» · «No hablaban como los de aquí.» · «A oscuras no se les veía la cara.» |
+| Encuentro, ellos sueltan | Parte: «Al veros, sueltan el ganado y echan a correr monte arriba.» Rueda: «Dejarlos ir» · «Ir tras ellos» |
+| Encuentro, ellos se plantan | «No sueltan el ganado. Se paran y os esperan.» |
+| Se reconocen | «Son de los del paso: los conocéis. Nadie levanta el palo; se habla.» |
+| Dejarlos ir, una persona | «Que se vayan. Las vacas vuelven a casa, que es lo que importa.» |
+| El rastro | «Llovió de madrugada: no hay huellas que seguir.» · «Las huellas iban hacia los de abajo o hacia los de la otra ladera.» · «Las huellas se pierden en el río.» |
+| Quien vio | «Un pastor de los del paso vio pasar ganado al alba, hacia el valle.» |
+| Lo que se dice | «Dicen que en casa de uno de los de abajo hay una vaca que antes no tenían.» |
+| La res vista | «Esa vaca es nuestra: la del cuerno roto.» |
+| Acusar | «Vuestros jóvenes se llevaron nuestras vacas. Devolvedlas.» |
+| Negar y jurar (sin nombrar dioses ni ritos) | «No hemos tocado vuestro ganado. Lo juro, y lo juran los míos.» Parte: «Los de abajo niegan. Uno tras otro, los suyos juran con él delante de todos.» |
+| Ceden sin prueba | «Tomad esta oveja, y que no se hable más.» |
+| Acusar en falso, cuando se sabe | «Nos habéis llamado ladrones delante de todos. Eso no se olvida.» |
+| El mediador | «Vengo de los del paso. Me han pedido que os oiga a los dos.» · «Devolved la vaca, y una oveja por el daño. Y aquí se acaba.» |
+| Pedir ver el ganado | Mediador: «Sacad vuestro ganado al prado, que lo vean. Si no tenéis nada que esconder, nada perdéis.» Acepta: «Que lo vean.» Se niega: «Nadie viene a mirar lo nuestro.» |
+| No estaba | Parte: «La vaca no estaba entre las suyas. Los de abajo quedan limpios de sospecha.» |
+| Dejarlo | «Lo damos por perdido.» |
+| Ir a su castro | «Vamos a por lo nuestro.» Parte: «Han ido a buscar las vacas a casa de los de abajo. Eso no lo van a olvidar.» |
+
+Fuera de estas frases: «ley», «juicio», «juez», «multa», «culpable», «inocente», «prueba» y «testigo» en boca de alguien del castro (suenan a tribunal; en la voz del juego y en las fichas, sí). Dentro: «lo vio», «lo dice», «se sabe», «no se sabe».

@@ -1425,7 +1425,7 @@ _Decisión del director [0085](../decisiones/0085-ronda-46-48-y-52-aportes-coloc
 
 ### 18.1 Objetivo y sensación de juego
 
-- **Lo que pide el director:** que dar fuera **cueste de verdad** y que no cueste lo mismo a todos. Un regalo a Meira lo pone sobre todo quien puede; la casa que va justa no pone, y nadie se lo echa en cara.
+- **Lo que pide el director:** que dar fuera **cueste de verdad** y que no cueste lo mismo a todos. Un regalo a los de abajo lo pone sobre todo quien puede; la casa que va justa no pone, y nadie se lo echa en cara.
 - **La sensación buscada:** la asamblea en la que se dice cuánto hace falta y **cada casa dice lo que pone**, a la vista de todos. Lo que da cada casa se ve y se recuerda (Numancia, Iria §4.1).
 - **Las decisiones que da:** cuánto pedir (un regalo grande pide a casi todas y deja a alguna en «suficiente»); cuándo (tras la siega hay de dónde; en primavera, no); a quién pedir más si no llega; y si la casa que encabeza pone su parte o hay que ir a buscarla.
 - **Lo que hay que evitar:** la cuota igual para todas (sin base y aprieta a las pobres, Iria §4.5), el recaudador (es tributo, llega con Roma) y que el reparto sea una hoja de cálculo que el jugador rellena casa por casa (microgestión): **el juego propone el reparto y tú solo lo tocas si quieres**.
@@ -1445,7 +1445,7 @@ _Decisión del director [0085](../decisiones/0085-ronda-46-48-y-52-aportes-coloc
   - **escasez, justo por ahora, suficiente:** **no pone nada de esa cosa**, y **sin vergüenza**: ni pierde confianza ni baja la concordia. El texto lo dice con respeto: «Los de Burnus no ponen: van justos.»;
   - **para un año malo:** pone, pero poco (solo de lo que pasa del margen, nunca de él);
   - **sobra:** es la que más pone.
-- **El reparto que propone el juego:** la asamblea fija **lo que hace falta** (T, por cosa o en «lo que se suele dar», §17.6). A cada casa se le pide **T × (lo que puede dar ella / lo que pueden dar todas)**, con la casa que encabeza aparte (A3) y con un tope: nunca más de `aporte_tope` (0,6) de lo que puede dar, para que nadie quede en el borde del margen por un regalo. **Si no llega** (T > lo que pueden dar todas × el tope), la propuesta lo dice antes de votar: «Con lo que sobra no llega: faltarían unas 2 ovejas.» y te deja bajarlo, esperar a después de la siega o pedirlo igual (entonces alguna casa bajará de «para un año malo»: lo ve en el sondeo).
+- **El reparto que propone el juego:** la asamblea fija **lo que hace falta** (T, por cosa o en «lo que se suele dar», §17.6). A cada casa se le pide **T × (lo que puede dar ella / lo que pueden dar todas)**, con la casa que encabeza aparte (A3) y con un tope: nunca más de `aporte_tope` (0,6) de lo que puede dar, para que nadie quede en el borde del margen por un regalo. **Si no llega** (T > lo que pueden dar todas × el tope), la propuesta lo dice antes de votar: «Con lo que sobra no llega: faltarían unas dos ovejas.» y te deja bajarlo, esperar a después de la siega o pedirlo igual (entonces alguna casa bajará de «para un año malo»: lo ve en el sondeo).
 - **Cada casa dice lo que pone** («por su cuenta y uno a uno»): lo pedido × su ánimo (`generosity_of`, el carácter que ya usan la ayuda y el trueque: generosa × 1,2, tacaña × 0,8), sin pasar del tope. Lo que no llega lo cubre, si puede, la casa que encabeza; si no, se queda corto y el texto lo dice.
 - **Quien puede y no da** (una casa en «sobra» que pone menos de la mitad de lo que se le pidió): **baja la concordia** (una causa más de P1305, «los de Vecius van sobrados y no han puesto») y **la gente lo comenta** (chisme de M2b). **No** pierde confianza en ti: no es contigo con quien queda mal, es con las demás casas.
 - **Lo que llega a cambio** (en un trato, §6.2) se reparte **en proporción a lo que puso cada casa**; lo común (una piedra de molino, sal para todos), a la reserva o al montón.
@@ -1474,7 +1474,7 @@ _Decisión del director [0085](../decisiones/0085-ronda-46-48-y-52-aportes-coloc
 - **En la asamblea**, la propuesta de dar fuera (regalo, banquete, el trato de §6, el pago de algo de todos) lleva **«Lo que pone cada casa»**: una fila por casa con su estado de la despensa (la forma y el color de P1372), **lo que se le pide** y, tras votar, **lo que pone**. Las que no pueden, en gris con su razón («van justos»). Arriba, lo que hace falta frente a lo que suman. **El reparto ya viene hecho;** tocarlo es opcional: pedir más a una casa es un encargo («¿podéis poner más?», con su sí o no de `yes_chance`), y con «Te siguen», mandar (750) a su precio.
 - **En el sondeo**, cómo quedaría cada casa después (si alguna baja de estado, se ve antes de votar).
 - **En la despensa,** los aportes van a **Comercio** (la gráfica C de `despensa-v2.md` §4.4) como un movimiento más, por casa.
-- **En el parte:** «Para el regalo a Meira han puesto: Alluquius, dos ovejas; Vecius, 80 kg de cebada; Boutius, una oveja. Los de Burnus y Camalus no ponen: van justos.»
+- **En el parte:** «Para el regalo a los de abajo (Meira) han puesto: Alluquius, dos ovejas; Vecius, unos 80 kg de cebada; Boutius, una oveja. Los de Burnus y Camalus no ponen: van justos.»
 
 **Una vida:** si tu casa pone, lo decide quien la encabeza (si eres tú, eliges cuánto en la mesa de §5, entre nada y lo que puedes dar); la charla de la velada cuenta quién puso y quién no.
 
@@ -1506,3 +1506,26 @@ _Decisión del director [0085](../decisiones/0085-ronda-46-48-y-52-aportes-coloc
 
 - **→ Iria:** la regla de la casa que encabeza (quién es, cuánto más, que la diferencia sea modesta), el matiz de la dote frente a la letra de 0085 §1 (§18.6) y las frases del parte y de la asamblea.
 - **→ Antía:** con la E4; nada de esto toca el núcleo antes (sin medir; coste a ojo 1–1,5 semanas dentro de la E4, **por confirmar**).
+
+### 18.12 Revisión de Iria (23-12-2026; veto histórico de 0085 §1)
+
+**Veredicto: vale, sin veto.** A1–A4 siguen la base (`robo-de-ganado-pelea-investigacion-y-aportes.md` §4) con su certeza. He cambiado dos frases de ejemplo: el vecino por su `habla` («los de abajo», con el nombre del mapa entre paréntesis la primera vez, como ya hace el parte del monte) y «unas 2 ovejas» → «unas dos ovejas» (`guia-de-habla.md` §4.2).
+
+**La casa que encabeza pone más (§18.5): vale ×1,5 como equilibrio.** Ninguna fuente da una cifra: Tácito (*Germ.* 14) dice que la generosidad sostiene a los principales, no cuánto; y en un castro pequeño hacia el 300 a. C. la diferencia sería **modesta** ([DEBATIDO], Sastre 2004 la liga a los grandes castros tardíos). ×1,5 sobre lo proporcional, con el mismo tope de 0,6, es modesto: la casa rica ya pone más por A1, y esto añade la mitad, no el doble. **No subirlo de ×2** sin volver a hablarlo: más sería ya un «jefe que paga», lo de los castros tardíos. En `economia.json`, `certeza: "equilibrio"` y la nota «sin fuente para la cifra; Tácito, *Germ.* 14, para la idea». Medir con AP4 está bien.
+- Elegirla por **ganado por boca** tiene base: el ganado como riqueza que se da y se hereda (Parcero 1995: 133, dote en ganado). La «voz rival» como casa que encabeza es diseño; sin objeción histórica.
+
+**La dote (§18.6, P1424): el matiz es mejor, pero no es un veto.** Que la asamblea ponga «una dote» no es un anacronismo: del Noroeste no hay nada sobre quién la ponía. Lo que dicen las analogías (Tácito, *Germ.* 18: la ponen la casa y los parientes, que aprueban los regalos) apunta a la casa, y por eso el matiz de Roi es lo más fiel y cuesta una línea. **Basta con explicarlo en el códice** si el director prefiere la letra de 0085: entonces sería una reconstrucción débil («el castro ayuda a dotar a una boda de alianza»), no una licencia. Un detalle para el códice: en Tácito la dote la da **el marido** a la mujer; el juego la hace ir con quien se va (`dote_ganado`), que es la lectura de Parcero para el Noroeste, no la de Tácito.
+
+**Para Roi (baja):** en §18.2, «*Germ.* 15 ("ultro ac viritim")» habla de lo que se da **a los principales**, no de lo que se da fuera. Sirve para «cada uno por su cuenta y según lo que tiene», que es como se usa. Lo que sí toca a los regalos fuera es la frase siguiente del mismo capítulo: los regalos de los pueblos vecinos llegan «non modo a singulis, sed et publice» (de particulares y de la comunidad). En el códice, cada cita con lo que dice de verdad.
+
+**Las frases:**
+
+| Dónde | Frase |
+|---|---|
+| Asamblea, la propuesta | «Para el regalo a los de abajo hacen falta unas cuatro ovejas.» · «Con lo que sobra no llega: faltarían unas dos ovejas.» |
+| Una casa que no puede (en su boca) | «Nosotros este año no podemos: vamos justos.» |
+| Parte | «Para el regalo a los de abajo (Meira) han puesto: Alluquius, dos ovejas; Vecius, unos 80 kg de cebada; Boutius, una oveja. Los de Burnus y Camalus no ponen: van justos.» |
+| Charla, quien puede y no da | «Los de Vecius van sobrados y no han puesto nada.» |
+| Charla, la casa que encabeza | «Los de Alluquius han puesto, como siempre.» · «Este año los de Alluquius no han puesto. Eso se nota.» |
+| Una persona, del grano | «dos cargas y media de cebada» (nunca kilos en boca de alguien) |
+| La dote, sin llegar | «A la chica de Boutius la dotan con menos de lo que querían: no daba para más.» |

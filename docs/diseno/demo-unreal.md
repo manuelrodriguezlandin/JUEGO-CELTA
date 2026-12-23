@@ -669,6 +669,14 @@ Con las láminas `docs/capturas/interfaz/despensa-v2-castro.jpg`, `-comida.jpg`,
 
 La **53** (en `pendientes.md`): cómo encajar lo de 0085 en la demo (★ a, todo en una demo hacia el 12-11-2027). La **54**: si «pelea en directo» es verla y decidir (★ a) o luchar tú (b, 2–4 meses; c, sencillo, 4–6 semanas). Las cifras de arte de esta sección son ya de Xoán (23-12); las de Antía, **por confirmar**.
 
+### 15.6 Revisión de Iria (23-12-2026)
+
+**Vale, sin veto.** Lo histórico de §15 son las escenas de corte, la primera persona y los clips de la lucha. Pido cuatro cosas, para Xoán y Roi:
+1. **La escena de la vuelta tras un parto** (media, contenido): se ve **después**, nunca el parto: la casa con poca luz, las mujeres que ayudaron, la criatura envuelta en brazos de alguien, la madre acostada y tapada. Ni sangre ni el cuerpo de la madre al descubierto (`CLAUDE.md`, `<contenido>`; `../historia/04-hierro-castreno/salud-medicina-y-curacion.md`). Si la criatura muere, la escena no se usa.
+2. **El cierre del año** (baja): a la puerta de casa y sin rito. No hay ninguna fuente de una fiesta de fin de año castreña; nada de hogueras de Samaín ni de nada que lo parezca (`../historia/guia-de-habla.md` §3.7, lista de error).
+3. **Los clips de la lucha corta** (baja): lanza o jabalina, palo, piedras y puñal; la *caetra* solo en algunos de la partida del camino (la de las estatuas de guerreros, con su cronología [DEBATIDO]: `../historia/04-hierro-castreno/guerra-creencias-y-comercio.md` §1). Sin cascos ni corazas por defecto, sin espadas largas y sin filas: se lucha suelto y se retrocede sin vergüenza (César, *BC* I 44, «rari dispersique», analogía lusitana; misma §7). En el cercado de noche, nadie con lanza ni *caetra*: palos, piedras y antorchas (`conflictos.md` §17.12).
+4. **Las herramientas de mano y los interiores** (sin objeción): hoz y hacha de hierro, azada, cántaro, cesto, huso con fusayola, cuchillo y telar caben en un castro del Hierro II (fusayolas y pesas de telar se hallan; el telar vertical de pesas es [RECONSTRUCCIÓN] deducida de ellas, `../historia/04-hierro-castreno/oficios-y-artesania.md` §7). Los **espejos**, fuera, como ya dice §15.3 (no conozco ninguno en un castro del 300 a. C.).
+
 ## Fuentes de las licencias (consultadas el 19-12-2026 desde la nube; ninguna es el texto oficial)
 
 - Megascans gratis otra vez: [CG Channel, 11-2026](https://cgchannel.com/2026/11/epic-has-made-megascans-free-again-for-good-this-time), [Digital Production, 13-11-2026](https://digitalproduction.com/2026/11/13/quixel-megascans-free-again), [80.lv](https://80.lv/articles/entire-quixel-megascans-library-now-available-for-free/). **Falta leer** la licencia estándar de Fab en fab.com.
