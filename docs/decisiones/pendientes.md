@@ -26,9 +26,11 @@ _Clasificación del 15-12-2026 (Roi, con el criterio de 0020 §2):_
 
 ### 45 · respondida el 21-12 («era Kingdom Come Deliverance en primera persona»): ver [0082](0082-a-tope-calidad-profesional-y-unreal-rapido.md)
 
+### 51, 53 y 54 · respondidas el 23-12 (mañana) («1b, 2a, 3a»): ver [0086](0086-ronda-51-53-54-despensa-calendario-y-pelea.md); sus textos, abajo, como contexto
+
 ### 46–48 y 52 · respondidas el 22-12 (noche) («1a con aportes según cada casa, 2a, 3a según la situación, 4b»): ver [0085](0085-ronda-46-48-y-52-aportes-colocar-robo-y-primera-persona.md)
 
-### 53 · El calendario de la demo con lo que suma 0085 · enviada el 23-12 (madrugada) (Roi, 23-12; `diseno/demo-unreal.md` §15)
+### 53 · El calendario de la demo con lo que suma 0085 · respondida el 23-12 (a) en [0086](0086-ronda-51-53-54-despensa-calendario-y-pelea.md) (Roi, 23-12; `diseno/demo-unreal.md` §15)
 
 **Contexto.** En 0085 metiste en la demo colocar cabañas y campos, el robo con pelea en directo e investigación y Una vida en primera persona con cara y ropa. Con las 8 mejoras para que se vea profesional (`referencias-distancias.md` §4) y la despensa nueva (51 b), la programación pasa de unas 25 a unas 41 semanas: la demo bonita ya no llega en julio. Cifras a ojo de Antía y Xoán (posturas de la 46–48) y mías donde ellos no han dado (marcadas «por confirmar»). Sigues viendo algo nuevo en tu PC cada 3–5 semanas.
 
@@ -40,7 +42,7 @@ _Breogán, 23-12: con las cifras de Antía del 23-12 (1,5 semanas más), todas l
 
 **Recomendación: a.** El común ya se juega en tu PC el 25-6 (la parada U3), así que la c compra un paquete con doble clic a cambio de dos semanas. **Posturas:** Roi, a. **Xoán, a:** con mis cifras (unas 14 semanas de arte, en paralelo) cabe sin mover el 12-11 si la lucha corta tiene sus sesiones de PC en mayo–julio; la c pule y empaqueta dos veces (luz, LOD, rendimiento) y la b quita lo más vistoso de 0085. **Iria: sin postura histórica** (es de calendario); pido solo que, sea cual sea, U5 conserve los pases de historia y que el robo forzado de la demo lleve su aviso en el códice (`codice/el-robo-de-ganado.md`). **Antía, a:** la b solo ahorra la pelea (unas 2 semanas mías) y la c empaqueta y mide el rendimiento dos veces; la a es la que menos trabajo duplica. Con sus cifras (23-12: núcleo del robo 4 semanas, pelea en directo 2, primera persona y ficha 2,5, caras y escenas 1,5) suma 1,5 semanas: la a sale **hacia el 26-11**, no el 12-11.
 
-### 54 · «Pelea en directo»: ¿verla y decidir, o luchar tú? · enviada el 23-12 (madrugada) (Roi, 23-12; `diseno/conflictos.md` §17.3)
+### 54 · «Pelea en directo»: ¿verla y decidir, o luchar tú? · respondida el 23-12 (a) en [0086](0086-ronda-51-53-54-despensa-calendario-y-pelea.md) (Roi, 23-12; `diseno/conflictos.md` §17.3)
 
 **Contexto.** En la 47 elegiste la a (el robo por momentos) añadiendo que «puede haber pelea en directo». Lo he diseñado como una pelea que **se ve en el terreno mientras pasa** y en la que **decides en el momento** (los dejas ir sin el ganado, vas tras ellos, os plantáis o volvéis); en Una vida la ves con los ojos de tu persona, que cuenta en la pelea como una más. Luchar tú con golpes y paradas es el combate de la persona, previsto con la guerra (2–4 meses de Unreal).
 
@@ -104,7 +106,7 @@ _La ronda 18–22 (los dos modos) se respondió el 2026-12-17 → [0054](0054-ro
 
 **Posturas.** Iria: A + B, con C como la riqueza de la casa que encabeza; D solo como licencia. Roi: B + C, con A como ambientación; D no ahora. Recomendación del estudio: a.
 
-### 51 · ¿Qué parte de la despensa nueva entra en la demo de Unreal? (0084; `diseno/despensa-v2.md` §10) · enviada el 23-12 (madrugada) · al día con la maqueta de Xoán (23-12)
+### 51 · ¿Qué parte de la despensa nueva entra en la demo de Unreal? (0084; `diseno/despensa-v2.md` §10) · respondida el 23-12 (b) en [0086](0086-ronda-51-53-54-despensa-calendario-y-pelea.md) · al día con la maqueta de Xoán (23-12)
 
 **Contexto.** Pediste una despensa por estados, categorías y gráficas (0084). En el juego de texto sale con cualquier opción. Xoán ya tiene la maqueta con datos reales de una partida (`docs/capturas/interfaz/despensa-v2-castro.jpg`, `-comida.jpg`, `-filtros.jpg` y `-piezas.jpg`): las cinco tarjetas con su barra de casas por estado, «Sobra · 1 casa» que lleva a quién le falta, la gráfica del castro en conjunto con «quién tira del total», la de cada casa con lo justo y el margen, la de cómo va con el mes que viene en franja, los filtros y la pestaña **Tratos**. Las piezas ya están en el kit de la interfaz: lo que falta es montarlo en Unreal. El comercio estaba fuera de la demo (`demo-unreal.md` §2.3).
 

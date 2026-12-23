@@ -634,7 +634,9 @@ _La decisión [0085](../decisiones/0085-ronda-46-48-y-52-aportes-colocar-robo-y-
 - **Lo de Xoán no mueve las fechas si** la lucha corta empieza en cuanto estén los 12 gestos de U3a (abril) y tiene sus sesiones de PC: son las únicas 3 semanas de arte que compiten con Antía por el PC. Si no llegan, la alternativa es un paquete de animaciones de lucha de Fab (precio **por verificar** en el PC; lo lleva Breogán al director), revisado para que no parezca de fantasía. Xoán (23-12).
 - **Agosto:** a medio gas (el calendario dedicado de §3 acababa en julio y no lo necesitaba): cuenta como dos semanas de las cuatro.
 
-### 15.2 Las paradas nuevas (P1426; sustituye a P1045 si el director elige la a de la 53)
+### 15.2 Las paradas nuevas (P1426; sustituye a P1045: el director eligió la a de la 53, [0086](../decisiones/0086-ronda-51-53-54-despensa-calendario-y-pelea.md))
+
+_Breogán, 23-12: con las cifras de Antía del 23-12 (1,5 semanas más), la demo queda hacia el 26-11-2027; Roi pasa las fechas a la tabla._
 
 | Parada | Qué ve o juega el director | Antía (acumuladas) | Dedicada | Antes |
 |---|---|---|---|---|
@@ -666,6 +668,8 @@ _La decisión [0085](../decisiones/0085-ronda-46-48-y-52-aportes-colocar-robo-y-
 Con las láminas `docs/capturas/interfaz/despensa-v2-castro.jpg`, `-comida.jpg`, `-filtros.jpg` y `-piezas.jpg` (datos reales de `despensa exportar`, semilla 42), la b se ve entera: las cinco tarjetas con su barra de cinco tramos, «Sobra · 1 casa» que lleva a quién le falta, la gráfica D del castro con «Quién tira del total», la B por casa con lo justo y el margen, la A con el mes que viene en franja y la pestaña **Tratos** al lado. Lo que la maqueta enseña de **Tratos** es la a; en la b va en el texto. Ver `pendientes.md`, 51.
 
 ### 15.5 Preguntas para el director
+
+_Respondidas el 23-12 («1b, 2a, 3a»): 51 b, 53 a y 54 a, en [0086](../decisiones/0086-ronda-51-53-54-despensa-calendario-y-pelea.md)._
 
 La **53** (en `pendientes.md`): cómo encajar lo de 0085 en la demo (★ a, todo en una demo hacia el 12-11-2027). La **54**: si «pelea en directo» es verla y decidir (★ a) o luchar tú (b, 2–4 meses; c, sencillo, 4–6 semanas). Las cifras de arte de esta sección son ya de Xoán (23-12); las de Antía, **por confirmar**.
 
