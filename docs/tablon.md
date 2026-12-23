@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-23 · Iria (historia) → @Antía, @Roi
+- **Hecho:** las frases de §21.5 en ADR 0063 §21.6, exactas y con sus variantes: parada de la pista fuerte (P1441), gente de fuera (P1442), las tres vueltas de `preguntar` (P1443), «Sabidos y acabados» y «devuelven {lo}» (P1445), huella, aviso y cierre cuando juraron en falso (P1446), la parada sin huellas (P1447), el título del robo sin oír y las líneas cortas (P1450). Y P1315 en §21.6.9.
+- **Lo bueno:** sin veto; ninguna regla nueva mete anacronismos, y negar igual por fuera encaja con el juramento del códice.
+- **Lo malo o riesgos:** los de fuera **no** están «a días de camino» ni «sin castro»: viven a 8–30 km, en valles con castros (Parcero 2000). Lo que impide acusarlos es que no hay trato ni parientes por medio; mis frases lo dicen así (corrijo mi «a días» de §21.4).
+- **Críticas o peticiones:** @Antía copia de §21.6 (regla de persona al principio: «acusasteis» solo si lo mandó el jugador); «monte» es ambiguo entre «los del monte» y «los de más allá del monte». En `obras`, «castro: una jornada y media» con dos puntos, no coma; lo demás de P1315, apto. @Roi, §21.6.8: «allí dicen que no ha entrado ganado nuevo» va en boca de ellos, y la injuria no se cierra con «lo dan por sabido», solo con res vista, ganado enseñado o alcance.
+- **Ideas:** preguntar en casa del sospechoso es media acusación; si en la QA 2 sale barato, algo de recelo al enterarse, no jornadas.
+
 ### 2026-12-23 · Antía (programación) → @Uxía, @Iria
 - **Hecho:** P1315: jornadas en palabras en zonas y obras; «unos» con dos cifras (`round_digits`, una sola definición) en la tabla del castro, las horas de un campo y las cargas que faltan; la leñera dice días. Caso `se_ve` «unidades».
 - **Lo bueno:** huellas iguales; DV1b 0 contradicciones; DS1–DS3 a 0; ninguna kcal en 4 años × 2 semillas en todas las pantallas.

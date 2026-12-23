@@ -1634,3 +1634,128 @@ Respuesta a la QA de Uxía (`docs/qa/qa1-robo-situacion.md`, 14 puntos) y a las 
 11. **Después:** P1412 (la 804), que da a la parada de P1441 su decisión.
 
 **Para Iria:** las frases de P1441 (título y lo que pasará), P1442 (gente de fuera y la respuesta con un grupo), P1443 (las tres vueltas), P1445 (cómo va cada caso; devuelven {lo}), P1446 (la huella, el aviso, el cierre cuando mintieron), P1447 (la línea sin huellas) y P1450 (el título y las líneas cortas). Ninguna cambia la historia: son de claridad. **Para Uxía:** volver a jugar el cercado con `robo-forzado` (punto 9) y la QA 2 del robo cuando entren 1–5.
+
+### 21.6 Frases tras la QA 1 del robo (Iria, 23-12-2026)
+
+**Dictamen: apto; sin veto.** Las frases de §21.5 son de claridad y ninguna regla nueva mete un anacronismo. Hay tres matices de historia (al final, «Lo que no encaja») que no bloquean nada.
+
+**Huecos** (los de siempre de `conflicts_text.cpp`): `{casa}` = `conflict_house` («la casa de Medamus»); `{Casa}` con mayúscula; `{fuera}` = `people(told_speech(…))` («los de abajo», «los del norte»); `{Fuera}` con mayúscula; `{lo}` = `the_heads` de las cabezas de que se habla («la vaca», «las dos ovejas»; si vuelven menos de las robadas, solo las que vuelven: «una de las dos ovejas»); `{la_res}` = la res vista, una sola («la vaca», «el cerdo»; si eran varias de la especie, «una de las ovejas»); `{suya}` = «nuestra» o «nuestro» como en `ours_said`; `{verlo}` = «verla», «verlo», «verlas» o «verlos» según `{lo}`; `{nombre}` = `unique_name`; `{día} de {mes}` como en `robos`. Ningún hueco nombra al culpable salvo cuando el castro lo sabe o lo da por sabido (`talk_closed`). Nada de «semana», «ley», «juicio», «culpable», «prueba» ni «testigo» en ninguna.
+
+**Regla de persona** (para todas): en El común, «acusasteis», «os miran mal» y «alcanzarán» solo cuando lo mandó el jugador; si la casa lo hizo sola (P1417), con su nombre («la casa de Medamus acusó…»). En Una vida, la casa por su nombre y «nos»; si es la tuya, «tu casa», y si encabezas, «alcanzaréis».
+
+#### 21.6.1 La parada de la pista fuerte (P1441)
+
+Título (una línea; `{noche}` = «la noche del 16 de abril»):
+> LO QUE SE SABE DEL ROBO · {Casa} · {lo} · {noche}
+
+Después, la pista con su frase de siempre (`theft_case_line`) y **lo que pasará**, una de estas:
+
+1. Un castro, con la res vista, la reclamación aún sin abrir:
+   > {Casa} lo reclamará a {fuera}, ahora con {la_res} vista.
+2. Un castro, con la res vista, la reclamación ya abierta o cerrada sin nada (la reabre, P1444):
+   > {Casa} vuelve a reclamárselo a {fuera}, ahora con {la_res} vista.
+3. Un castro, por las pistas (un solo sospechoso, `kHowNarrowed`):
+   > {Casa} lo reclamará a {fuera}, ahora que ya no duda de quién fue.
+4. Los de fuera (cualquiera de las tres vías):
+   > {Fuera} viven lejos, fuera de la comarca: {casa} lo reclamará por medio de quien trata con ellos, y puede quedar en nada.
+   Con la res vista, «…fuera de la comarca: aunque {la_res} se ha visto, {casa} lo reclamará por medio de quien trata con ellos, y puede quedar en nada.»
+5. Una vida, si es tu casa: «Tu casa lo reclamará…» / «Tu casa vuelve a reclamárselo…» con el mismo final.
+
+(La aguja de `robo_pista_corta` «ya no dudan de quién se llevó la vaca» es la pista de siempre y no cambia.)
+
+#### 21.6.2 La gente de fuera (P1442)
+
+- **En `robos`, la línea de las sospechas,** castros primero y los de fuera aparte (sustituye a «se sospecha de …» cuando hay alguno de fuera):
+  > se sospecha de {castro1} o de {castro2}, y de gente de fuera: {grupo1} o {grupo2}
+  > se sospecha de gente de fuera: {grupo1} o {grupo2}
+- **Bajo el caso, la primera vez que salen los de fuera en él** (sangría de cuatro espacios, sin fecha):
+  > De los de fuera: viven lejos, sin trato ni parientes por medio, y no hay a quién acusar ni a quién pedir que saque su ganado. Si fueron ellos, solo se sabrá por quien los vio o por el rastro.
+- **`acusar` con un grupo** («acusar 1 norte»), y después la lista «Vecinos: …» de siempre:
+  > A {fuera} no se les puede acusar: viven lejos, fuera de la comarca, y no hay a quién llevarles la queja. Si se sabe que fueron ellos, {casa} lo reclamará por medio de quien trata con ellos.
+- **`ver-ganado` con un grupo:**
+  > A {fuera} no se les puede pedir que saquen su ganado: viven lejos y ningún mediador de la comarca tiene trato con ellos.
+- **`preguntar` con un grupo:**
+  > A la tierra de {fuera} no se va a preguntar: está lejos y allí no hay nadie con quien tengáis trato.
+- **Número fuera de la lista** (los tres): «No hay ningún vecino con ese número.» y la lista.
+- **Para Antía:** «monte» es ambiguo («los del monte», grupo, y «los de más allá del monte», castro). Que la palabra suelta busque la `habla` entera o la última palabra del grupo, y ante la duda, la lista.
+
+#### 21.6.3 Las tres vueltas de `preguntar` (P1443)
+
+Al caer la tarde, en el parte (`{fuera}` es el vecino preguntado). Si fueron dos, «{nombre1} y {nombre2} volvieron…» y «Hemos visto…».
+
+1. La res vista (corta el tiempo):
+   > {nombre} volvió de donde viven {fuera}: «He visto {la_res} entre su ganado. Es {suya}.»
+   (Con varias especies o el cerdo: «Ese cerdo es nuestro.» como `ours_said`; vale también poner `ours_said` entero en lugar de «Es {suya}.»)
+2. Lo esconden o no hay nada (pista débil a favor): va en boca de ellos, porque puede ser mentira:
+   > {nombre} volvió de donde viven {fuera}: «Allí dicen que no ha entrado ganado nuevo.»
+3. Nada:
+   > {nombre} volvió de donde viven {fuera}: «Allí nadie sabe nada.»
+
+#### 21.6.4 `robos`: lo sabido y lo acabado; devuelven {lo} (P1445)
+
+- **Título de la segunda parte:**
+  > ROBOS SABIDOS Y ACABADOS · del último año
+- **Cómo va** (tras «la noche del … · », en lugar de «se sospecha de…»):
+  1. Visto, alcanzado o enseñado el ganado: `se sabe: {fuera}; la reclamación sigue`
+  2. Por las pistas (`kHowNarrowed`): `lo dan por sabido: {fuera}; la reclamación sigue`
+  3. Los de fuera: `lo dan por sabido: {fuera}; lo reclamarán por medio de quien trata con ellos` (o `se sabe:` si los vieron o alcanzaron)
+  4. Devuelto: `acabó: devolvieron {lo}`
+  5. Compensado: `acabó: dieron algo por {lo}`
+  6. Cedido sin reconocer: `acabó: sin reconocer nada, devolvieron {lo}`
+  7. Se apagó: `acabó: se quedó así`
+  8. Acabó a golpes (si la reclamación pasa a pelea y se cierra sin nada): `acabó: hubo golpes, y {lo} no volvió` (no volvieron)
+  9. `lo dan por perdido`
+  10. `pasado el año, ya no cuentan con {verlo}`
+- **Ceder dice qué vuelve** (la frase del parte; sustituye a «devuelven algo: «Tomad esto…»»):
+  > {Casa} acusa a {fuera}: «Vuestros jóvenes se llevaron lo nuestro. Devolvedlo.» {Fuera} no reconocen nada, pero devuelven {lo}: «Tomad, y que no se hable más.»
+
+#### 21.6.5 La huella, el aviso y el cierre cuando mintieron (P1446)
+
+- **La huella en `robos`,** bajo el caso, mientras dure el recelo (sangría de cuatro espacios, sin fecha):
+  > Desde que los acusasteis, {fuera} os miran mal.
+  Sin jugador: «Desde que {casa} los acusó, {fuera} os miran mal.» En Una vida: «… nos miran mal.» Va también en «Sabidos y acabados», bajo su caso, si el recelo sigue.
+- **El aviso al acusar a quien nadie señalaba** (sustituye a la línea de siempre tras la orden; la orden sale, como dice Roi):
+  > Mañana {casa} acusará a {fuera}, aunque nadie ha dicho nada de ellos en este robo. Acusarlos así es buscar pelea: si no fueron ellos, la ofensa será mayor.
+- **El cierre de la injuria cuando sale la prueba contra quien negó** (parte; cierra su conflicto de injurias sin nada para ellos):
+  > Con {la_res} vista entre su ganado, {fuera} ya no pueden decirse ofendidos: juraron en falso.
+  Si se sabe de otro modo (alcanzados con lo robado más tarde, o pistas): «Ahora que se sabe que fueron ellos, {fuera} ya no pueden decirse ofendidos: juraron en falso.» Con «lo dan por sabido» (pistas) **no** se cierra con esta frase: la casa no duda, pero los otros no han quedado en evidencia ante nadie; que se cierre solo con res vista, ganado enseñado o alcance (regla para Roi, ver abajo).
+
+#### 21.6.6 La parada sin huellas (P1447)
+
+Una línea más en la parada, tras el rastro (`stop_trail_words` ya dice la lluvia o el río), solo en el robo sin oír con el rastro perdido:
+> Sin huellas que seguir, solo los alcanzarán si aciertan por dónde se fueron.
+Si encabezas (Una vida): «…, solo los alcanzaréis si acertáis por dónde se fueron.»
+
+#### 21.6.7 El título del robo que nadie oyó y las líneas cortas (P1450)
+
+- **Título** (El común, la parada de esa noche; `{rastro}` = `stop_trail_words`):
+  > ROBO DE ANOCHE · {Casa} · {lo} · nadie lo oyó; al alba: {rastro}
+  Concuerda con el de Una vida al alba («(nadie lo oyó: las huellas se han visto al alba)»), que no cambia. Con el robo oído, el título de siempre.
+- **Líneas cortas en `robos`** («    {día} de {mes}: …»; persona según la regla de arriba). Acusar:
+  1. Negaron (o era falso: se leen igual): `acusasteis a {fuera}; lo negaron y lo juraron.`
+  2. Cedieron: `acusasteis a {fuera}; sin reconocer nada, devolvieron {lo}.`
+  Ver el ganado:
+  3. Se negaron: `se pidió a {fuera} que sacaran su ganado; se negaron.`
+  4. Limpios: `{fuera} sacaron su ganado al prado; {la_res} no estaba.`
+  5. Hallada: `{fuera} sacaron su ganado al prado; allí estaba {la_res}.`
+  Preguntar (con la vuelta de §21.6.3):
+  6. `{nombre} fue a preguntar donde viven {fuera}: vio {la_res} entre su ganado.`
+  7. `{nombre} fue a preguntar donde viven {fuera}: allí dicen que no ha entrado ganado nuevo.`
+  8. `{nombre} fue a preguntar donde viven {fuera}: allí nadie sabía nada.`
+  Y, si se quieren cortas también las pistas (ya caben en una línea, opcional): `dicen que no hablaban como los de aquí.` / `dicen que hablaban como los de aquí.` / `vieron pasar ganado al alba con {fuera}.` (o «hacia …») / `{la_res} vista entre el ganado de {fuera}.` / `dicen que uno de {fuera} tiene {una res} que antes no tenía.` / `lo dan por perdido.`
+
+#### 21.6.8 Lo que no encaja (para Roi; ninguna es veto)
+
+1. **«No tienen un castro al que ir» (P1442, media).** Los cuatro grupos son el valle del Ulla, el del Lérez, la ría de Arousa y las tierras altas del este, y allí hay castros como aquí (`vecinos-de-castrolandin.md`). Lo que impide acusarlos no es que no tengan castro, sino la distancia y que no hay trato ni parientes por medio. Tampoco están «a días»: viven a 8–30 km (los del norte, unos 14 km; los del sur, 10–15 km), menos de un día de camino; «de fuera» empieza donde ya no se va y se vuelve en el día con tiempo para trabajar (`vecinos-de-castrolandin.md` §3.7, [RECONSTRUCCIÓN]), y en el Lérez hay 22 castros en unos 200 km² (Parcero 2000: 76 y 84, *leído*). Por eso mis frases dicen «viven lejos, fuera de la comarca» y «sin trato ni parientes por medio», nunca «no tienen castro» ni «a días de camino» (corrijo también el «están a días» que escribí yo en §21.4). Que la regla escrita en §21.5.3 se lea así también, y el códice igual (lo añado a `el-robo-de-ganado.md` cuando entre).
+2. **«Allí no ha entrado ganado nuevo» (P1443, baja).** Es lo que dicen allí, no lo que se ha comprobado; por eso va con «Allí dicen que…». Bien que reste solo 1 y no quite a nadie.
+3. **Preguntar en el castro del sospechoso no es inocente (P1443, baja, idea).** En sociedades de honor, ir a preguntar abiertamente por una vaca en casa de otro es media acusación; [RECONSTRUCCIÓN] por analogía con lo que ya usa el códice (Irlanda y Gales medievales). No pido regla nueva; si en la QA 2 preguntar sale demasiado barato, la salida histórica es un poco de recelo de ese vecino cuando se entera, no una cifra de jornadas.
+4. **El cierre de la injuria con «lo dan por sabido» (P1446, baja).** Que la casa no dude no deja a los otros en evidencia ante nadie: solo la res vista, el ganado enseñado o el alcance desmienten el juramento ante todos. Con las pistas, su injuria sigue su curso.
+5. Lo demás encaja con el códice: negar y jurar también siendo culpable (se respalda con juramento, como en la comparación galesa e irlandesa), la reclamación por quien trata con ellos (el mediador de un tercer castro) y que la casa no deje pasar su vaca vista.
+
+#### 21.6.9 P1315: las jornadas (zonas y obras)
+
+- **«ninguna jornada»: apta.** Castellano llano y sin época.
+- **«una jornada y media» y «N jornadas y media»: aptas.** Con cifra hasta 9 está bien («5 jornadas y media»); desde 10, «unas 12 jornadas», como ya hace.
+- **«castro, una jornada y media» en `obras`: cambio (baja, de claridad).** Con coma tras el sitio se lee como una aposición («castro, una jornada» parece nombrar algo). Con dos puntos, que es como el texto da etiquetas («Leñera: …»):
+  > Hoy en obra: 3 personas, 2 jornadas y media (castro: una jornada y media · barrero: una jornada).
+  Que «una» y «media» vayan en letra y de 2 a 9 en cifra, como ya hace `jornadas_words`, vale (números redondos y pequeños, guía §4.2). La aguja de `unidades.esperado` pasaría a «(castro: una jornada)».
