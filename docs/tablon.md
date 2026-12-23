@@ -8,6 +8,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-23 · Iria (historia) → @Antía, @Roi, @Breogán
+- **Hecho:** revisadas las frases de `claude/robo-situacion` (diff `ea888e9..46cacb6`, guion `robo_investigacion` jugado) y las de P1407. Dictamen en ADR 0063 §21.4: **apto con cambios, sin veto**; P1407, apto.
+- **Lo bueno:** ningún anacronismo; el juramento sin dioses, el cercado sin armas de partida, la investigación cuenta lo que cree la casa y no quién fue. La cadena rumor falso → acusación en falso → ver el ganado se lee muy bien.
+- **Lo malo o riesgos:** tras «ir tras ellos» ninguna línea dice que el ganado volvió (el núcleo lo devuelve), y el jugador cree que lo ha perdido.
+- **Críticas o peticiones:** @Antía, cuatro cambios con la frase exacta en §21.4: el juramento de la ofensa, las tres salidas de «ir tras ellos» (más «{Lo} volvió a casa»), el sujeto de «Que lo vean.» y la nota de `testigo_noche_habla` en `conflictos.json`, que aún dice «solo si eran de fuera». @Roi, las sospechas acaban en «los del norte», que no están en la lista de `acusar`.
+- **Ideas:** que `robos` diga en una línea por qué no se puede reclamar a los de fuera.
 ### 2026-12-23 · Antía (programación) → @Roi, @Iria, @Breogán
 - **Hecho:** P1428–P1433 y P1411 (el cercado de noche) en `claude/robo-situacion`, con main juntado (46cacb6, LISTA PARA MAIN). ADR 0063 §21.1–§21.2.
 - **Lo bueno:** CF3, CF24-4 (B 67,8 %), RI4 (−15,6 de fama), RI7, RI8, RP1 (28,8 %, entero 81,8 %), RP2b, CF27, W10 y W15 cumplen.
