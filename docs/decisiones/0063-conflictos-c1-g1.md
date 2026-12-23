@@ -1323,3 +1323,24 @@ Arreglos del informe de Uxía (`docs/qa/qa2-4b-encabezar.md`), con las reglas de
 **Límites:**
 - «Juntar gente en el castro» es solo del texto: el núcleo sigue poniendo `perseguir` en «fuera» esa mañana. Cambiarlo movería la agenda y las huellas.
 - El relevo deja `llevar` libre: con varios en el círculo, `llevar` puede elegir a cualquiera del castro.
+
+## 21. El robo según la situación (decisión 0085 §3; Antía, 23-12-2026; rama `claude/robo-situacion`)
+
+Diseño: `conflictos.md` §17 (Roi), frases de Iria en §17.12, provisionales P1408–P1420. Hecho en el núcleo y en el texto: P1410 (los alcanzados eligen), P1413 (lo que sabe el castro), P1414 (las pistas y «preguntar en otro castro»), P1415–P1416 (acusar y pedir ver su ganado) y P1417 (la casa robada sin jugador). **Queda fuera:** P1411 (el cercado de noche) y P1412 (ir a su castro, la 804): los sucesos 126–129 quedan reservados para ellos.
+
+**Códigos (fijos):**
+- Sucesos, línea nueva 120–129 (la de los conflictos, 52–69, está llena): 120 `kThievesChoice` (qué eligen los alcanzados y qué hicimos), 121 `kTheftKnowledge` (lo que sabe el castro: sabido, sospecha, no se sabe; el objeto solo lleva el vecino cuando se sabe), 122 `kTheftClue` (pista), 123 `kAccusation`, 124 `kShowHerd`, 125 `kCaseClosed`. Valores en `chase_code::choice_value` y `theft_code::*_value`.
+- Órdenes: 803 gana p0 5 `kLetRun` («dejarlos ir», por defecto) y 6 `kGoAfter` («ir tras ellos»): una segunda 803 del mismo día da la otra respuesta. 828 `kAccuse` y 829 `kAskAround` (quien pregunta pasa mañana y tarde en `fuera` con `explorar`); 826 con p0 1 (pedir ver su ganado por un mediador) y 827 con p0 1 (dejarlo). `is_theft` (826–829) entra en `is_designed`; las 826 y 827 sin ese parámetro siguen esperando a la etapa 5 (`kNoSystemYet`). Vetadas en Una vida (lo decide quien encabeza la casa robada, P1417).
+- 804 (ir a por lo robado) no se ha usado: sigue en 804–809.
+
+**Cómo va:**
+- Los ladrones alcanzados eligen primero (`drop_chance`, una sola definición): se reconocen (comarca y parentesco alto: se habla), sueltan y huyen, o se plantan (la 803 de siempre). Ir tras ellos es un asalto con ellos sin ganado (`clash(…, after)`); si se les coge, se sabe quién fue con prueba y el recelo sube a `ir_tras_recelo`.
+- El caso se abre la noche del robo (`open_case`, en `plan_chases`) y ya lee lo que dirá el alba: la lluvia de esa noche (`weather_today`) y de la mañana siguiente (`weather_tomorrow`), funciones puras del tiempo; el río es el `fuego` «por_rio» del vecino (Montesandeu); los sectores de 45°, de `rumbo`/`rumbo_grados` (`sector_of`). Así la parada del robo de El común, de noche, ya dice lo que se sabrá, sin nombrar a nadie que el castro no sepa.
+- La reclamación espera mientras no se sabe (`claim_waits`); sabido, sigue M1–M3, con `prueba` (arreglo ×1,5) si hubo prueba y `mintieron` (compensación ×1,3) si antes negaron. Sin saberse, a los 90 días (sin jugador) o con «dejarlo», se apaga y el caso queda a la espera de la res vista hasta `investigacion_dias`; si aparece, se reabre la reclamación.
+- Acusar en falso abre «injurias» contra nosotros en escala B (peso 2), recelo 30 y −fama; el texto dice lo mismo («niegan y juran») en los dos casos.
+
+**Estado:** séptima parte al final del bloque de los conflictos, solo si hay algo (casos, preguntas pendientes o una respuesta dada si sueltan); obliga a escribir de la tercera a la sexta (la sexta puede ir vacía si la sigue la séptima). Un recelo puede ser negativo (−5 al quedar limpio): el cargador acepta −100…100 y `recompute_distrust` suma y luego acota. Sin vecinos ni conflictos, ninguna huella cambia.
+
+**Coste:** nada por persona y día; un recorrido de los casos abiertos al día (hay ~0,8 robos al año). Sin medir con `galsim_bench`.
+
+**Ajustes técnicos (provisionales, para Roi):** `soltar_base` 0,72 (con 0,65 soltaban el 47,8 %); `res_vista_semana` 0,03 (con 0,02, RI2 daba 13,7 %).

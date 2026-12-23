@@ -17,13 +17,18 @@
 // purposes 10-12); cases in number order; nothing by person and day.
 
 #include <algorithm>
+#include <array>
 #include <bit>
 #include <cstddef>
+#include <cstdint>
+#include <string>
+#include <string_view>
 #include <utility>
 
 #include "galsim/assembly.hpp"
 #include "galsim/conflicts.hpp"
 #include "galsim/event_kinds.hpp"
+#include "galsim/life.hpp"
 #include "galsim/needs.hpp"
 #include "galsim/neighbours.hpp"
 #include "galsim/skills.hpp"
@@ -489,6 +494,8 @@ OrderResult ConflictSystem::on_theft_order(World& world, const Order& order) {
     if (order.kind == order_kind::kAskNeighbour && q[0] != theft_code::kAskShowHerd) return OrderResult::not_mine();
     if (order.kind == order_kind::kLetBe && q[0] != theft_code::kLetBeCase) return OrderResult::not_mine();
     if (!defence_on()) return OrderResult::rejected(order_reason::kNotPossible);
+    // Una vida: what the house robbed does is its head's (P1417), not the player's.
+    if (life_ != nullptr && life_->mode() == play_mode::kLife) return OrderResult::rejected(order_reason::kNotInMode);
     const std::int64_t today = world.days_elapsed();
     const auto castro = [&](std::int64_t n) {
         return n >= 0 && n < neighbour_code::kCount && neighbours_->neighbours().neighbours[static_cast<std::size_t>(n)].kind !=

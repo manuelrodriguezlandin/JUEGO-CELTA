@@ -642,6 +642,7 @@ private:
     std::string dawn_trail_words(const ConflictSystem& cs, const World& w, std::int64_t origin, bool night) const;
     std::string stop_trail_words(const Chase& c, const ConflictSystem& cs, const World& w) const;
     bool talk_closed(const Chase& c, const ConflictSystem& cs, const World& w) const;
+    bool theft_known_on(const ConflictSystem& cs, const World& w, std::uint32_t conflict, std::int64_t day) const;
     std::string theft_case_line(const Event& e, const ConflictSystem& cs, const World& w) const;
     void theft_command(const std::string& command, std::span<const std::string_view> words, std::ostream& out);
     bool wound_infected(PersonId id, std::int64_t day, const ConflictSystem* source) const;

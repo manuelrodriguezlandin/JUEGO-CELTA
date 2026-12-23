@@ -511,14 +511,14 @@ void count_conflicts(const World& world, const ConflictSystem& cs, std::int32_t 
         if (k.cause != conflict_code::kCauseTheft && k.cause != conflict_code::kCauseRevenge) continue;
         // 0085 (P1413): a claim whose case was never known is counted apart
         // (CF3 and CF24-4 are the claims against someone known).
-        if (k.cause == conflict_code::kCauseTheft && unknown_claim(k.id)) {
+        const bool unknown = k.cause == conflict_code::kCauseTheft && unknown_claim(k.id);
+        if (unknown) {
             ++c.claims_unknown;
             const std::array<std::int32_t, food_code::kSpecies> st = k.stolen();
             c.stolen_unknown += 3 * st[food_code::kCattle] + st[food_code::kSheep] + st[food_code::kGoat];
             c.returned_unknown += 3 * k.returned[food_code::kCattle] + k.returned[food_code::kSheep] + k.returned[food_code::kGoat];
-            continue;
         }
-        if (k.scale < conflict_scale::kCount) ++c.outcomes[k.scale][k.outcome];
+        if (k.scale < conflict_scale::kCount && !unknown) ++c.outcomes[k.scale][k.outcome];
         if (k.house == kNobody && k.outcome == conflict_code::kBreak) {
             for (const Grudge& g : cs.grudges()) {
                 if (g.conflict == k.id && g.until - g.from >= std::int64_t{20} * kDaysPerYear) grave_break = true;
@@ -1408,6 +1408,103 @@ int run_rp2(std::int64_t seeds, std::int32_t years, bool check) {
     return check && !(knows && hurts) ? 1 : 0;
 }
 
+// RI4 (0085 §3, conflictos.md §17.5): an automated player who accuses the
+// first suspect (the castro with the most weight) of every theft not known,
+// against one who never accuses (only with proof). Heads back (cattle x3), the
+// false accusations and our fame before the castros at the end.
+struct Ri4 {
+    std::int64_t stolen = 0;
+    std::int64_t back = 0;
+    std::int64_t accused = 0;
+    std::int64_t falsely = 0;
+    std::int64_t against_us = 0;  // insults conflicts opened against us
+    std::int64_t fame = 0;
+    std::int64_t castros = 0;
+};
+
+bool play_ri4(std::uint64_t seed, std::int32_t years, bool accuse, Ri4& r) {
+    FoundingOptions options;
+    options.neighbours = true;
+    options.conflicts = g_conflicts;
+    FoundingSetup setup = create_founding(seed, from_bce(300), g_data, options);
+    if (!setup || setup.conflicts == nullptr || !setup.conflicts->defence_on()) return false;
+    World& world = *setup.world;
+    const NeighbourData& nd = setup.neighbours->neighbours();
+    const std::int64_t start = world.days_elapsed();
+    const std::int64_t end = start + static_cast<std::int64_t>(years) * kDaysPerYear;
+    while (world.days_elapsed() < end) {
+        if (accuse) {
+            for (const TheftCase& k : setup.conflicts->theft_cases()) {
+                if (k.phase != theft_code::kOpen || k.state != theft_code::kSuspected || k.ordered || k.day + 2 > world.days_elapsed()) continue;
+                std::uint8_t best = conflict_value::kNoNeighbour;
+                for (std::uint8_t n = 0; n < neighbour_code::kCount; ++n) {
+                    if ((k.suspects & (1U << n)) == 0 || k.weight[n] == 0 || (k.accused & (1U << n)) != 0) continue;
+                    if (nd.neighbours[n].kind == neighbour_code::kGroup) continue;
+                    if (best == conflict_value::kNoNeighbour || k.weight[n] > k.weight[best]) best = n;
+                }
+                if (best == conflict_value::kNoNeighbour) continue;
+                OrderRequest o;
+                o.day = world.days_elapsed() + 1;
+                o.kind = order_kind::kAccuse;
+                o.target = k.house;
+                o.params[0] = best;
+                o.params[1] = k.number;
+                (void)world.submit_order(o);
+            }
+        }
+        world.step_days(1);
+    }
+    for (const Conflict& c : setup.conflicts->conflicts()) {
+        if (c.opened <= start) continue;
+        if (c.cause == conflict_code::kCauseTheft && c.house != kNobody && c.ours_complain) {
+            const std::array<std::int32_t, food_code::kSpecies> st = c.stolen();
+            r.stolen += 3 * st[food_code::kCattle] + st[food_code::kSheep] + st[food_code::kGoat];
+            r.back += 3 * c.returned[food_code::kCattle] + c.returned[food_code::kSheep] + c.returned[food_code::kGoat];
+        }
+    }
+    for (const Event& e : world.events().between(start + 1, end)) {
+        if (e.kind != event_kind::kAccusation) continue;
+        ++r.accused;
+        r.falsely += theft_code::act_of(e.value) == theft_code::kFalse ? 1 : 0;
+        for (const Event& f : world.events().between(e.day, e.day)) {
+            r.against_us += f.kind == event_kind::kConflictOpened && f.object == e.object &&
+                                    ((static_cast<std::uint64_t>(f.value) >> 32) & 0xFF) == conflict_code::kCauseInsults
+                                ? 1
+                                : 0;
+        }
+    }
+    for (std::uint8_t n = 0; n < neighbour_code::kCount; ++n) {
+        if (nd.neighbours[n].kind == neighbour_code::kGroup) continue;
+        r.fame += setup.neighbours->state(n).fame;
+        ++r.castros;
+    }
+    return true;
+}
+
+int run_ri4(std::int64_t seeds, std::int32_t years, bool check) {
+    Ri4 proof;
+    Ri4 first;
+    for (std::int64_t s = 1; s <= seeds; ++s) {
+        if (!play_ri4(static_cast<std::uint64_t>(s), years, false, proof)) return 2;
+        if (!play_ri4(static_cast<std::uint64_t>(s), years, true, first)) return 2;
+    }
+    const auto pct = [](std::int64_t a, std::int64_t b) { return b > 0 ? 100.0 * static_cast<double>(a) / static_cast<double>(b) : 0.0; };
+    const auto mean = [](std::int64_t a, std::int64_t b) { return b > 0 ? static_cast<double>(a) / static_cast<double>(b) : 0.0; };
+    std::printf("RI4 (%lld partidas de %d años): «solo con prueba» recupera %.1f %% de lo robado, acusa %lld (en falso %lld), "
+                "conflictos por acusar %lld, fama media %.1f · «acusa a la primera» recupera %.1f %%, acusa %lld (en falso %lld), "
+                "conflictos por acusar %lld, fama media %.1f\n",
+                static_cast<long long>(seeds), years, pct(proof.back, proof.stolen), static_cast<long long>(proof.accused),
+                static_cast<long long>(proof.falsely), static_cast<long long>(proof.against_us), mean(proof.fame, proof.castros),
+                pct(first.back, first.stolen), static_cast<long long>(first.accused), static_cast<long long>(first.falsely),
+                static_cast<long long>(first.against_us), mean(first.fame, first.castros));
+    // Neither dominates: accusing recovers more but opens >= 2 x conflicts against us and the fame is lower.
+    const bool more = pct(first.back, first.stolen) > pct(proof.back, proof.stolen);
+    const bool costs = first.against_us >= 2 * std::max<std::int64_t>(1, proof.against_us) &&
+                       mean(first.fame, first.castros) < mean(proof.fame, proof.castros);
+    if (check) std::printf("RI4 ninguno domina (acusar recupera más y cuesta >= 2 × conflictos y fama): %s\n", more && costs ? "cumple" : "NO CUMPLE");
+    return check && !(more && costs) ? 1 : 0;
+}
+
 int main(int argc, char** argv) {
     std::int64_t seeds = 50;
     std::int32_t years = 20;
@@ -1419,6 +1516,7 @@ int main(int argc, char** argv) {
     bool roles = false;  // PL1 (§20.8)
     bool chase = false;  // PR1, PR2 (§20.8)
     bool rp2 = false;    // RP2 (0085, §17.9)
+    bool ri4 = false;    // RI4 (0085, §17.9)
     for (int i = 1; i < argc; ++i) {
         const std::string_view a = argv[i];
         const bool more = i + 1 < argc;
@@ -1444,15 +1542,18 @@ int main(int argc, char** argv) {
             roles = true;
         } else if (a == "--rp2") {
             rp2 = true;
+        } else if (a == "--ri4") {
+            ri4 = true;
         } else if (a == "--perseguir") {
             chase = true;
         } else {
-            std::fprintf(stderr, "uso: galsim_conflict_criteria [--semillas N] [--anios Y] [--comprobar] [--detalle SEMILLA] [--sin-conflictos] [--largas N] [--anios-largas Y] [--datos DIR] [--w15] [--papeles] [--perseguir] [--rp2]\n");
+            std::fprintf(stderr, "uso: galsim_conflict_criteria [--semillas N] [--anios Y] [--comprobar] [--detalle SEMILLA] [--sin-conflictos] [--largas N] [--anios-largas Y] [--datos DIR] [--w15] [--papeles] [--perseguir] [--rp2] [--ri4]\n");
             return 2;
         }
     }
     if (seeds < 1 || years < 1) return 2;
     if (rp2) return run_rp2(seeds, years, check);
+    if (ri4) return run_ri4(seeds, years, check);
     if (w15) return run_w15(seeds, years, check);
     if (roles || chase) return run_roles_and_chase(seeds, years, check, roles, chase);
     if (detail >= 0) {
@@ -1551,7 +1652,7 @@ int main(int argc, char** argv) {
             }
             std::printf("\n");
         }
-        std::printf("  reclamaciones sin saber quién fue (0085, aparte de CF3 y CF24-4): %lld; vuelve a su casa %.1f %%\n",
+        std::printf("  reclamaciones sin saber quién fue (0085, aparte de CF3; en CF24-4 cuentan): %lld; vuelve a su casa %.1f %%\n",
                     static_cast<long long>(calm.claims_unknown), pct(calm.returned_unknown, calm.stolen_unknown));
         std::printf("  recuperado (aparte de CF3): B %lld, C %lld\n",
                     static_cast<long long>(calm.outcomes[conflict_scale::kB][conflict_code::kRecovered]),

@@ -12,6 +12,7 @@
 
 #include "galsim/conflicts.hpp"
 #include "galsim/event_kinds.hpp"
+#include "galsim/life.hpp"
 #include "galsim/neighbours.hpp"
 #include "galsim/orders.hpp"
 #include "galsim/scenario.hpp"
@@ -378,4 +379,20 @@ TEST_CASE("0085 P1416-P1417: asking to see the herd and letting it be by order; 
             CHECK(s.conflicts->get(claim)->outcome == conflict_code::kFadeAway);
         }
     }
+}
+
+TEST_CASE("0085 P1417: in Una vida the orders of the investigation are not the player's") {
+    FoundingOptions options;
+    options.neighbours = true;
+    options.conflicts = true;
+    options.mode = play_mode::kLife;
+    FoundingSetup s = create_founding(5, from_bce(300), kDataDir, options);
+    REQUIRE_MESSAGE(s, s.error);
+    REQUIRE(s.world->submit_order(order(*s.world, order_kind::kAccuse, 1, neighbour_code::kMeira, 0)) != kNoOrder);
+    s.world->step_days(1);
+    bool vetoed = false;
+    for (const Event& e : s.world->events().between(s.world->days_elapsed(), s.world->days_elapsed())) {
+        vetoed = vetoed || (e.kind == event_kind::kOrderRejected && event_kind::order_reason_of(e.value) == order_reason::kNotInMode);
+    }
+    CHECK(vetoed);
 }

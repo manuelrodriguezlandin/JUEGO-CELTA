@@ -190,6 +190,12 @@ std::string TextGame::conflict_event_line(const Event& e, const ConflictSystem* 
     if (c->cause != conflict_code::kCauseTheft && c->cause != conflict_code::kCauseRevenge) {
         return inside_conflict_line(e, *c, *source, lived != nullptr ? *lived : world_);
     }
+    // 0085 (P1413): the claim of a theft nobody knows the author of is not
+    // told with a name: the theft's lines and «robos» say what is known.
+    if (c->cause == conflict_code::kCauseTheft && c->house != kNobody && c->ours_complain &&
+        !theft_known_on(*source, lived != nullptr ? *lived : world_, c->id, e.day)) {
+        return {};
+    }
     const std::string fuera = people(speech(c->neighbour));
     // {casa}: «la casa de» + who heads it today (its own name if it is gone).
     std::string casa;
@@ -2869,6 +2875,23 @@ std::string TextGame::dawn_trail_words(const ConflictSystem& cs, const World& w,
     }
 }
 
+// 0085: whether the castro knew who did the theft of the claim `conflict` on
+// `day` (true when it has no case: before 0085, or a joined theft).
+bool TextGame::theft_known_on(const ConflictSystem& cs, const World& w, std::uint32_t conflict, std::int64_t day) const {
+    const TheftCase* k = nullptr;
+    for (const TheftCase& t : cs.theft_cases()) {
+        if (t.conflict == conflict) k = &t;
+    }
+    if (k == nullptr) return true;
+    for (const Event& e : w.events().between(k->day, day)) {
+        if (e.kind == event_kind::kTheftKnowledge && theft_code::number_of(e.value) == k->number &&
+            theft_code::state_of(e.value) == theft_code::kKnown) {
+            return true;
+        }
+    }
+    return false;
+}
+
 // 0085: «hablar» is closed only when the trail says they are from far away (if
 // it is not known, the core falls back on the leader when they are, P1410).
 bool TextGame::talk_closed(const Chase& c, const ConflictSystem& cs, const World& w) const {
@@ -2964,9 +2987,15 @@ std::string TextGame::theft_case_line(const Event& e, const ConflictSystem& cs, 
                     return head + "«Que lo vean.» Y en el prado, los de " + casa.substr(casa.rfind(' ') + 1) + ": «" + beast + " es nuestra.»";
                 }
                 default: {
-                    std::string beast = one_beast(heads);
-                    return head + "«Que lo vean.» " + capital(beast.substr(beast.find(' ') + 1)) + " no estaba entre las suyas. " +
-                           capital(fuera) + " quedan limpios de sospecha.";
+                    static constexpr const char* kThe[food_code::kSpecies] = {"La vaca", "La oveja", "La cabra", "El cerdo"};
+                    std::string beast = "La res";
+                    for (std::size_t s = 0; s < heads.size(); ++s) {
+                        if (heads[s] > 0) {
+                            beast = kThe[s];
+                            break;
+                        }
+                    }
+                    return head + "«Que lo vean.» " + beast + " no estaba entre las suyas. " + capital(fuera) + " quedan limpios de sospecha.";
                 }
             }
         }
@@ -3030,7 +3059,13 @@ void TextGame::theft_command(const std::string& command, std::span<const std::st
                 for (std::uint8_t n = 0; n < neighbour_code::kCount; ++n) {
                     if ((k.suspects & (1U << n)) != 0 && k.weight[n] > 0) weighed = static_cast<std::uint16_t>(weighed | (1U << n));
                 }
-                out << "se sospecha de " << towards(nd, weighed).substr(0) << "";
+                std::string who;
+                std::vector<std::string> names;
+                for (std::uint8_t n = 0; n < neighbour_code::kCount; ++n) {
+                    if ((weighed & (1U << n)) != 0) names.push_back(people(told_speech(nd, n)));
+                }
+                for (std::size_t i = 0; i < names.size(); ++i) who += (i == 0 ? "" : i + 1 == names.size() ? " o de " : ", de ") + names[i];
+                out << "se sospecha de " << who;
             } else {
                 out << "no se sabe quién fue";
             }

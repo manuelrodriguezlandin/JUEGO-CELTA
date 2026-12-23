@@ -1,0 +1,18 @@
+# 0085 §3 (conflictos.md §17.4-§17.5): si no se sabe quién fue, hay una
+# investigación. Semilla 42: la noche del 13-IV-300 se llevan la vaca de la
+# casa de Vecius y llueve: no hay huellas. Nadie sale; luego llegan las pistas,
+# se acusa en falso a los del otro lado del río, se pide ver su ganado y, con
+# ellos limpios, solo quedan los del norte.
+seguir hasta aviso
+perseguir dejar
+dia
+robos
+semana
+semana
+robos
+acusar 1 4
+dia
+ver-ganado 1 4
+dia
+robos
+fin
