@@ -678,24 +678,24 @@ _Decisión del director [0085](../decisiones/0085-ronda-46-48-y-52-aportes-coloc
 
 #### 17.3.2 Al alcanzarlos en el camino (P1410)
 
-- **Los ladrones eligen primero** (R2 de Iria): al verse alcanzados, **sueltan el ganado y huyen** con `soltar_base` (0,65), salvo que:
+- **Los ladrones eligen primero** (R2 de Iria): al verse alcanzados, **sueltan el ganado y huyen** con `soltar_base` (0,72; era 0,65 y soltaban el 47,8 %: P1431), salvo que:
   - **sean más:** su fuerza ≥ `plantarse_fuerza` (1,3) × la nuestra → soltar × 0,5;
   - **el ganado sea mucho:** ≥ 3 vacas (o su equivalente, vacas × 3 en cabezas menores) → × 0,8;
   - **sean jóvenes que buscan fama** (un vecino de fama baja, `fama` < 40) → × 0,85;
   - **se reconozcan** (castro emparentado o escala B con parentesco ≥ `parentesco_alto`): no hay pelea, **se habla** y va a la reclamación (Iria §2.2);
   - el terreno (un vado, un paso estrecho) acorrala: **sin dato hoy** (el núcleo no lleva el camino); cuando haya rutas sobre el mapa, × 0,7 en un paso.
-- **Si sueltan y huyen,** la tarjeta te da: **«Dejarlos ir»** (por defecto: el ganado vuelve entero, el conflicto se cierra con `recuperado` y recelo 10, y el códice dice que era la salida digna para los dos) o **«Ir tras ellos»** (para ver quiénes son o hacerles pagar): un asalto con ellos ya sin ganado y ×0,7 de ánimo; si los coges, **sabes quién fue** (prueba) y el recelo sube a 40; si no, nada. Es un dilema pequeño con coste: fama y saber, contra heridas.
+- **Si sueltan y huyen,** la tarjeta te da: **«Dejarlos ir»** (por defecto: el ganado vuelve entero, el conflicto se cierra con `recuperado` y recelo 10, y el códice dice que era la salida digna para los dos) o **«Ir tras ellos»** (para ver quiénes son o hacerles pagar): sin ganado corren más que vosotros, así que **primero hay que alcanzarlos** (`ir_tras_alcance`, 0,6; si no, se vuelve sin nada y sin heridas: P1430) y luego un asalto con ellos ya sin ganado y ×0,7 de ánimo; si los coges, **sabes quién fue** (prueba) y el recelo sube a 40; si no, nada. Es un dilema pequeño con coste: fama y saber, contra heridas.
 - **Si se plantan,** la 803 de siempre (pelear, hablar, asustar, dejarlo) con su regla por defecto (§16.1.6).
 - **Lo que mide:** **CF27 cambia** (P1420): de los alcanzados, **sueltan y huyen 50–75 %**; **choque 15–35 %** (antes 30–60; medido 61 %, que contradice la base). Heridos por choque 0,8–3 (P921 sigue). W3 (≥ 85 % de robos sin muertos), W4/CF6 y G7 siguen; **G7 se vuelve a medir**, porque recuperar sin choque es más fácil y puede subir el ganado.
 
 #### 17.3.3 Ir a por el ganado a su castro (P1412; R3)
 
-- **Cuándo se puede:** el ganado no se recuperó, **se sabe quién fue** (con prueba o sospecha fuerte, §17.4) y el vecino está en la comarca (escala B; con los de fuera, escala C, no: está a días). Plazo: `ir_su_castro_dias` (30) desde el robo; después, ir a buscarlo por la fuerza ya no es recuperar lo robado, es atacar; lo que queda es reclamar con la res vista (convención de juego; razón de Iria, §17.12).
+- **Cuándo se puede:** el ganado no se recuperó, **se sabe quién fue** (estado «sabido» de §17.4.1, con o sin prueba; **con «sospecha», no**: entrar por la fuerza en el castro de quien quizá no fue es atacar a un inocente, y para eso está acusar, §17.5; P1433) y el vecino está en la comarca (escala B; con los de fuera, escala C, no: está a días). Plazo: `ir_su_castro_dias` (30) desde el robo; después, ir a buscarlo por la fuerza ya no es recuperar lo robado, es atacar; lo que queda es reclamar con la res vista (convención de juego; razón de Iria, §17.12).
 - **Quién decide:** es cosa de **la casa robada y sus parientes** (es su ganado; Iria §2.2). En El común, **orden nueva «ir a por lo robado»** (propuesta 804; Antía fija el código): un encargo a la casa robada que dice sí o no con su razón (`ZonesSystem::yes_chance`, la audacia de quien la encabeza y la fuerza; con «Te siguen», sin encargo, como la 801). Sin jugador, una casa audaz con prueba va con `ir_sin_jugador` (0,25).
 - **Qué pasa:** la partida (la de §16.1.3, hasta `partida_max`) entra en tierra ajena **de día**. Su castro **defiende lo suyo** (Marín Suárez y González Álvarez 2011: 199) y lo vive como un ataque: **choque** con `su_castro_choque` (0,6; el resto, devuelven al ver que vais en serio), con su fuerza = su tamaño × `jovenes_parte` y ×1,3 por defender su casa (la sorpresa, del otro lado).
 - **El coste, aunque salga bien:** el conflicto **sube un peso** (hasta 4), el recelo +40 y **su venganza** (P715) se abre siempre que haya heridos suyos; el recuperado por la fuerza «se paga luego en golpes» (Iria §2.2, `cooperacion-y-conflicto.md` §9.4 bis). Prestigio: la casa robada lo agradece (+confianza 5 si vuelve el ganado); las demás casas pierden 2 de confianza si hay heridos del castro (es una pelea que no eligieron).
 - **La alternativa prudente, siempre a la vista en la misma tarjeta:** **reclamar con un mediador** de un tercer castro (826, ya existe), con la prueba por delante (§17.5).
-- **Lo que mide:** **RP3** (jugadores automáticos «siempre a su castro» frente a «siempre con mediador», 200 × 10 años): el primero recupera antes (días hasta tener el ganado ≤ la mitad) pero con ≥ 2 × heridos y ≥ 2 × conflictos de peso 3–4; ninguno de los dos domina (ganado a 10 años a ±10 %).
+- **Lo que mide:** **RP3** (jugadores automáticos «siempre a su castro» frente a «siempre con mediador», 200 × 10 años; hasta que la 826 sin parámetro exista en la etapa 5, el segundo jugador es «siempre reclamar» con la M1–M3 de hoy, P1433): el primero recupera antes (días hasta tener el ganado ≤ la mitad) pero con ≥ 2 × heridos y ≥ 2 × conflictos de peso 3–4; ninguno de los dos domina (ganado a 10 años a ±10 %).
 
 ### 17.4 Si no se sabe quién fue: la investigación (I1; P1413–P1414)
 
@@ -714,13 +714,13 @@ Cada pista es un suceso con su peso, y **estrecha una lista corta de sospechosos
 | Pista | Cuándo llega | Qué da | Peso | Lo que la cambia |
 |---|---|---|---|---|
 | **El rastro** | El alba del día siguiente, o con la partida | Una **dirección** (el `rumbo` de cada vecino en sectores de 45°): quita a los vecinos de otros rumbos | Media | **La lluvia lo borra** (lluvia de noche o de mañana: perdido con `rastro_lluvia`, 0,8); se pierde en roca y en el río (sitios con `ladera` o vado: × 0,5); con caza ≥ 5 en quien lo sigue, × 1,3 de seguirlo |
-| **Quien vio u oyó** | Días 1–10 | De noche, **pistas, no nombres** («eran tres», «no hablaban como los de aquí»: separa la comarca de los de fuera); de día, a veces un nombre | Débil (noche) · media (día) | Pastores y vigía del castro; gente de otro castro (vía los vecinos); **si es pariente del robado, el otro lado no lo cree** (Iria §3.3): en la reclamación, pesa la mitad |
-| **La res vista en otro castro** | Días 7–365 (la res sigue viva) | **La prueba fuerte:** alguien de la casa robada la reconoce en su pasto, en una visita, una fiesta, un trato o una dote | Prueba | Sale por semana con `res_vista_semana` (0,02) × los contactos con ese vecino (visitas, tratos de la E4, lindes, bodas: × 1–3); solo si el ganado fue a un vecino (los de fuera, no) |
+| **Quien vio u oyó** | Días 1–10 | De noche, **pistas, no nombres** («eran tres», «no hablaban como los de aquí»: separa la comarca de los de fuera, y **a oscuras a veces se equivoca**: `testigo_noche_falla` 0,15, P1432); de día, a veces un nombre | Débil (noche) · media (día) | Pastores y vigía del castro; gente de otro castro (vía los vecinos); **si es pariente del robado, el otro lado no lo cree** (Iria §3.3): en la reclamación, pesa la mitad |
+| **La res vista en otro castro** | Días 7–365 (la res sigue viva) | **La prueba fuerte:** alguien de la casa robada la reconoce en su pasto, en una visita, una fiesta, un trato o una dote | Prueba | Sale por semana con `res_vista_semana` (0,03; era 0,02 y RI2 daba 13,7 %: P1431) × los contactos con ese vecino (visitas, tratos de la E4, lindes, bodas: × 1–3); solo si el ganado fue a un vecino (los de fuera, no) |
 | **Lo que se dice** | Días 5–60 | Alguien que se jacta, una casa con más ganado del que debería | Débil | El rumor de ADR 0070 (P1242–P1257) con su retraso; una débil se confirma con otra |
 
 - **Sospecha de cada vecino** = suma de pesos (débil 1, media 2). Con **prueba**, sabido. El texto **no da números** fuera de `--pruebas`: «Las huellas iban hacia los de abajo o hacia los de la otra ladera»; «Mucho apunta a los de abajo, pero nadie lo vio» (los vecinos por su `habla` de `vecinos.json`, nunca por su nombre de hoy: `guia-de-habla.md` §4.5).
 - **Sin marcas en el ganado** (Iria §3.4, [SIN VERIFICAR] para el Hierro): la res se reconoce a la vista y lo dice quien la reconoce. Fuera, ordalías, adivinación, juez entre castros, registro forzoso y multas multiplicadas (Iria §3.9; P1419).
-- **La investigación se cierra** al saberse, al acusar, al dejarlo o a los 365 días (la res ya no se reconoce).
+- **La investigación se cierra** al saberse, al acusar, al dejarlo o a los 365 días. **Es una convención de juego, no una regla del mundo** (P1432): la casa conoce a sus reses una a una y la reconocería después (Iria, base §3.4); el juego deja de buscarla al año porque una res robada se come, se cambia o pare en otro rebaño y nadie reclama ya por ella. El códice lo dice así; ningún texto dice que «ya no se reconoce».
 
 #### 17.4.3 Buscar de forma activa (P1414, segunda parte)
 
@@ -732,11 +732,11 @@ Cada pista es un suceso con su peso, y **estrecha una lista corta de sospechosos
 - **Con prueba** (la res vista, o cogidos): la reclamación de siempre (M1–M3 de la 3a, con mediador 820/826 y su compensación), con `prueba` (arreglo × 1,5).
 - **Sin prueba (sospecha):** puedes **acusar** a un vecino (orden nueva; propuesta 828, Antía fija el código). **El acusado niega y jura con los suyos** (analogía medieval galesa e irlandesa, débil; Iria §3.6), sea culpable o no:
   - si **era él**: con `cede_sin_prueba` (0,15; ×2 si nuestra fuerza ≥ 1,5 × la suya) devuelve algo «para que no se hable más»; si no, **queda la sospecha** (recelo +20 con él; la investigación sigue abierta y una prueba posterior la convierte en reclamación con `mintieron`, compensación × 1,3);
-  - si **no era él**: **acusar en falso es otra ofensa** (Iria §3.8): abre un conflicto **contra nosotros** por la causa «injurias, honra y peleas» llevada a escala B (peso 2; peso 3 si acusaste delante de un mediador), recelo +30 y −fama. El jugador **no sabe cuál de los dos casos es**: ese es el dilema.
+  - si **no era él**: **acusar en falso es otra ofensa** (Iria §3.8): abre un conflicto **contra nosotros** por la causa «injurias, honra y peleas» llevada a escala B (peso 2; peso 3 si acusaste delante de un mediador), recelo +30 y **−20 de fama ante ese vecino** (`acusar_falso_fama`, propio: el doble que dejar pasar un robo; vuelve 1 al mes, así que dura año y medio: P1429). El jugador **no sabe cuál de los dos casos es**: ese es el dilema.
 - **Pedir ver su ganado** (I3): con la 826, el mediador de un tercer castro **pide** que el rebaño del sospechoso salga a la vista. El otro **acepta** con `acepta_ver` (0,6 si es inocente; 0,3 si es culpable). Si acepta y la res está, prueba; si acepta y no está, **descartado** (y −5 de recelo: se le ha tratado con respeto). **Negarse no prueba nada, pero pesa** (sospecha +1). Nadie puede obligar a nadie (Iria §3.7). Cuesta lo que cuesta la 826.
 - **Dejarlo:** la casa robada asume la pérdida; recelo +5 con los sospechosos; la investigación sigue sola por si sale la res.
 - **Sin jugador (P1417):** la casa robada espera pistas; reclama con prueba; acusa sin prueba solo si quien la encabeza es audaz y la sospecha de un vecino es ≥ 3 y la de los demás 0; si no, lo deja a los 90 días. **RI3:** acusaciones en falso sin jugador ≤ 10 % de las acusaciones.
-- **Lo que mide RI4** (jugadores automáticos «acusa al primer sospechoso» frente a «solo con prueba», 200 × 10 años, con vecinos y conflictos): el primero recupera más ganado (+) pero abre ≥ 2 × conflictos contra nosotros y baja la fama; el segundo recupera menos. **Si uno domina en las dos cosas, el dilema no existe** y se ajusta `cede_sin_prueba` o el peso de la injuria.
+- **Lo que mide RI4** (jugadores automáticos «acusa al primer sospechoso» frente a «solo con prueba», 200 × 10 años, con vecinos y conflictos): el primero recupera más ganado (+) pero abre ≥ 2 × conflictos contra nosotros y baja la fama **en el año siguiente a cada acusación en falso** (no al final de la partida, cuando ya ha vuelto: P1429); el segundo recupera menos. **Si uno domina en las dos cosas, el dilema no existe** y se ajusta `cede_sin_prueba` o el peso de la injuria.
 
 ### 17.6 Qué ve y hace el jugador
 
@@ -765,8 +765,8 @@ Cada pista es un suceso con su peso, y **estrecha una lista corta de sospechosos
 
 ### 17.8 Datos, órdenes y sucesos (propuesta; Antía fija los códigos)
 
-- **`guerra.json`, al final:** `cercado_vigia` 0,6, `cercado_sin_vigia` 0,25, `cercado_huyen_todo` 0,55, `cercado_huyen_parte` 0,25; `soltar_base` 0,65, `plantarse_fuerza` 1,3, `soltar_mucho` 0,8, `soltar_fama` 0,85; `ir_tras_animo` 0,7; `su_castro_choque` 0,6, `su_castro_defensa` 1,3, `ir_su_castro_dias` 30, `ir_sin_jugador` 0,25. Todos `certeza: "equilibrio"` salvo la nota de base de cada uno (Iria §2).
-- **`conflictos.json`, al final:** `rastro_lluvia` 0,8, `rastro_roca` 0,5, `rastro_caza` 1,3; `res_vista_semana` 0,02; `cede_sin_prueba` 0,15; `acepta_ver_inocente` 0,6, `acepta_ver_culpable` 0,3; factores `prueba` (arreglo × 1,5) y `mintieron` (compensación × 1,3); injuria por acusar en falso (peso 2, o 3 ante mediador). Equilibrio.
+- **`guerra.json`, al final:** `cercado_vigia` 0,6, `cercado_sin_vigia` 0,25, `cercado_huyen_todo` 0,55, `cercado_huyen_parte` 0,25; `soltar_base` 0,72 (P1431), `plantarse_fuerza` 1,3, `soltar_mucho` 0,8, `soltar_fama` 0,85; `ir_tras_animo` 0,7, `ir_tras_alcance` 0,6 (P1430); `su_castro_choque` 0,6, `su_castro_defensa` 1,3, `ir_su_castro_dias` 30, `ir_sin_jugador` 0,25. Todos `certeza: "equilibrio"` salvo la nota de base de cada uno (Iria §2).
+- **`conflictos.json`, al final:** `rastro_lluvia` 0,8, `rastro_roca` 0,5, `rastro_caza` 1,3; `res_vista_semana` 0,03 (P1431); `testigo_noche_falla` 0,15 (P1432); `acusar_falso_fama` 20 (P1429); `cede_sin_prueba` 0,15; `acepta_ver_inocente` 0,6, `acepta_ver_culpable` 0,3; factores `prueba` (arreglo × 1,5) y `mintieron` (compensación × 1,3); injuria por acusar en falso (peso 2, o 3 ante mediador). Equilibrio.
 - **Órdenes:** 803 gana «dejarlos ir» e «ir tras ellos» (dos valores nuevos); **804** ir a por lo robado; **828** acusar; **829** preguntar en otro castro (el encargo «visitar» con motivo); la 826 con un parámetro «pedir ver su ganado». En Una vida, las de la noche del cercado van con las de persona (600–619). Vetos como las 802–803 (P1100).
 - **Sucesos:** la línea de los conflictos (52–69) está llena: **un bloque nuevo** (cercado, los ladrones sueltan o se plantan, ir a su castro, pista, acusar, ver el ganado, investigación cerrada). Lo sabido de cada robo, en una parte nueva al final del bloque de los conflictos, solo si hay algo (las partidas de antes cargan; sin vecinos, ninguna huella cambia).
 - **Nadie escribe en otro sistema:** la lluvia sale de `weather.hpp`; los contactos con un vecino, de los encargos de las zonas y de la E4; el rumor, de la vida (ADR 0070) leyendo el registro.
@@ -777,15 +777,18 @@ Cada pista es un suceso con su peso, y **estrecha una lista corta de sospechosos
 |---|---|---|
 | **CF27** (cambia) | De los alcanzados: sueltan y huyen · choque | 50–75 % · **15–35 %** (antes 30–60) |
 | **RP1** | Robos con aviso que se cortan en el cercado; de ellos, ganado entero en casa | 15–35 % · ≥ 55 % |
-| **RP2** | «Dejarlos ir» frente a «ir tras ellos» (jugadores automáticos) | «Ir tras ellos» sabe quién fue ≥ 2 × y tiene ≥ 1,5 × heridos |
+| **RP2** | «Dejarlos ir» frente a «ir tras ellos» (jugadores automáticos) | «Ir tras ellos» sabe quién fue ≥ 2 × y tiene ≥ 1,5 × heridos; **RP2b** (P1430): de los «ir tras ellos», sabe quién fue el **50–70 %** (medido 90,7 % sin `ir_tras_alcance`) y 0,08–0,2 heridos por cada uno |
 | **RP3** | «Siempre a su castro» frente a «siempre con mediador» | §17.3.3 |
 | **RI1** | Robos sabidos al alba | 40–70 % |
 | **RI2** | De los no sabidos, culpable con prueba antes de 90 días (sin jugador) | 15–40 % |
 | **RI3** | Acusaciones en falso sin jugador | ≤ 10 % |
-| **RI4** | «Acusa a la primera» frente a «solo con prueba» | §17.5: ninguno domina |
+| **RI4** | «Acusa a la primera» frente a «solo con prueba» | Ninguno domina (P1429): el primero recupera más; abre ≥ 2 × conflictos contra nosotros; y la fama media ante el acusado en los 365 días tras cada acusación en falso queda ≥ 8 puntos por debajo de la media de «solo con prueba». Sin juzgar: cabezas que pagamos por las injurias |
+| **RI7** (nueva, P1428) | De los robos que nunca se supo quién fue, cabezas que vuelven (vacas ×3) | 30–50 % (medido 39,7 %); por debajo del 30 %, aviso: el robo sin culpable sería una pérdida segura |
+| **RI8** (nueva, P1432) | «No hablaban como los de aquí» y su contraria, acertadas | 80–90 % (`--pruebas`) |
 | **RI5** | Rastro perdido con lluvia esa noche o mañana | ≥ 75 % |
 | **RI6** | Cortes del tiempo por la investigación (El común) | ≤ 1 por robo investigado; las pistas débiles, ninguno |
 | W3, W4/CF6, G7, W17, CF20 | Siguen | Como §16.6; CF20 con la investigación ≤ 60 ns por persona-día |
+| **CF3, CF24-4** (cambia el conjunto, P1428) | Desenlaces y devolución tras un robo | Los mismos objetivos, **solo sobre los robos cuyo culpable llegó a saberse** (al alba, por la partida o por la res vista); sobre todos, se enseñan sin juzgar |
 
 ### 17.10 Riesgos
 
@@ -841,3 +844,14 @@ Cada pista es un suceso con su peso, y **estrecha una lista corta de sospechosos
 | Ir a su castro | «Vamos a por lo nuestro.» Parte: «Han ido a buscar las vacas a casa de los de abajo. Eso no lo van a olvidar.» |
 
 Fuera de estas frases: «ley», «juicio», «juez», «multa», «culpable», «inocente», «prueba» y «testigo» en boca de alguien del castro (suenan a tribunal; en la voz del juego y en las fichas, sí). Dentro: «lo vio», «lo dice», «se sabe», «no se sabe».
+
+### 17.13 Tras la primera medida de Antía (Roi, 23-12-2026; P1428–P1433)
+
+_Medido por Antía en `claude/robo-situacion` (release, 200 × 10 años): CF27 sueltan 56,7 % y choque 27,8 %; RI1 45 %, RI2 20 %; RI3, RI5, RI6, RP2, G7 y W17 cumplen; W10 76,6 % (justo). Lo que sigue es equilibrio **sin medir** salvo donde se dice._
+
+1. **CF3 C y CF24-4 B (P1428):** bajan porque ahora hay robos cuyo culpable nunca se sabe, y una reclamación que no puede empezar no es una reclamación que sale mal. Se miden **solo sobre los robos con culpable sabido**, con los mismos objetivos; sobre todos, sin juzgar. Lo que se pierde en los demás se vigila aparte con **RI7** (30–50 %; hoy 39,7 %).
+2. **RI4 (P1429):** el castigo no se veía porque la fama vuelve 1 al mes y RI4 la miraba al final de 10 años. Acusar en falso pasa a costar **−20 de fama ante el acusado** (`acusar_falso_fama`, propio; antes, el `fama_bajar` de 10 de siempre) y RI4 la mide en el año siguiente a cada acusación en falso. Con 20, desde 50 se cae al borde de `fama_baja` (30): durante unos meses ese vecino os tiene por gente sin palabra y no os teme. Si con eso «acusa a la primera» sigue dominando, el siguiente paso es `cede_sin_prueba` de 0,15 a 0,10, no subir más la fama.
+3. **«Ir tras ellos» (P1430):** el 90,7 % convierte el dilema en una cuenta segura (vas y lo sabes). Sin el ganado corren más que vosotros: primero hay que alcanzarlos, con `ir_tras_alcance` 0,6; si no, nada y sin heridas. Objetivo RP2b: sabe el 50–70 % y 0,08–0,2 heridos por cada vez (hoy 0,21 por robo en que sueltan). RP2 debe seguir cumpliendo. **@Antía:** mira si W10 cuenta los asaltos de «ir tras ellos»; si los cuenta, menos asaltos ganados a ladrones sin ánimo puede bajarlo del 75 %: entonces W10 se mide solo con el ganado en juego.
+4. **Ajustes de Antía (P1431):** confirmo `soltar_base` 0,72 (CF27 en 56,7 %, dentro de 50–75 con margen a los dos lados) y `res_vista_semana` 0,03 (RI2 20 %, dentro de 15–40).
+5. **Lo que oye el testigo y el año de la investigación (P1432):** una pista que nunca falla se aprende en dos robos y deja de ser un dilema («si hablaban raro, no acuses a los vecinos»). A oscuras, la del habla se equivoca con `testigo_noche_falla` 0,15 (en los dos sentidos: de la comarca tomados por de fuera y al revés), sigue siendo débil (peso 1) y RI8 vigila que acierte el 80–90 %. Los 365 días de la investigación se dicen como convención de juego (§17.4.2), como pide Iria.
+6. **Lo que queda (P1433):** sigue el orden P1411 (el cercado, con RP1) y después P1412 (ir a su castro, 804, con RP3), porque el cercado está en la demo y su castro solo contado. Dos precisiones de P1412: solo con el culpable **sabido** (con sospecha se acusa, no se entra por la fuerza) y, mientras la 826 sin parámetro no exista, RP3 compara con «siempre reclamar» (M1–M3).
