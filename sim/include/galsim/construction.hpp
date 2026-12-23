@@ -141,6 +141,20 @@ inline constexpr std::uint8_t kViewNorm = 16;       // the norm 100 moves this p
 inline constexpr std::uint8_t kViewNearHome = 32;   // a task near home is available (for those who must stay)
 }  // namespace build_code
 
+// Why a work is not advancing (P1353, calidad-0082.md §16.3): ConstructionSystem::stall_reason,
+// the one definition `obras`, the report and the criteria read. Never renumber.
+namespace stall_code {
+inline constexpr std::uint8_t kNone = 0;       // advancing (or nothing left to do)
+inline constexpr std::uint8_t kPaused = 1;     // paused by order 403
+inline constexpr std::uint8_t kMaterial = 2;   // the pile was short today (Stall::material, Stall::loads)
+inline constexpr std::uint8_t kDeclined = 3;   // the house said no to an order on it since (Stall::detail: work_decline)
+inline constexpr std::uint8_t kSeason = 4;     // no task in its months (Stall::material, kNoMaterial: the repair months)
+inline constexpr std::uint8_t kPeople = 5;     // nobody of the house on a work today (Stall::activity, activity2)
+inline constexpr std::uint8_t kOtherWork = 6;  // the house is on another work today (Stall::other)
+// Whether the player can mend it (block 2 of the report; else block 4).
+constexpr bool fixable(std::uint8_t why) noexcept { return why == kMaterial || why == kPeople; }
+}  // namespace stall_code
+
 // Test order that forces the norm 100 without a vote (criteria tools):
 // target = settlement, params = {p0, p1}.
 inline constexpr std::uint32_t kTestBuildNorm = order_kind::kTestFirst + 0x0B00U;
@@ -260,6 +274,7 @@ struct BuildParams {
     std::int32_t gap_dm = 10;
     std::int32_t croa_x_dm = 465;
     std::int32_t croa_y_dm = 275;
+    std::int32_t stall_days = 14;  // P1353: days without advance before the report says why
 };
 
 class ConstructionData {
@@ -353,6 +368,9 @@ public:
         Fixed posts_quality;  // effective level
         std::int64_t expires = -1;  // shelter
         std::uint8_t condition = build_code::kSound;
+        // P1353: the last day a task advanced (the day it opened, at first); -1 unknown (a save
+        // made before it: the next day processed sets it). Only read to say why a work stalls.
+        std::int64_t advanced = -1;
         friend bool operator==(const Work&, const Work&) = default;
     };
     // Per person (house state written in every member, as the assembly does).
@@ -440,6 +458,28 @@ public:
         std::uint8_t material = 0;
     };
     std::span<const PileShort> pile_short() const noexcept { return pile_short_; }
+    // P1353 (calidad-0082.md §16.3): why `work` has not advanced since Work::advanced, read from
+    // the state and the plan of the last day processed. Causes, in this order: paused by order,
+    // the pile short today, a «no» of the house to an order on it since, no task in its months,
+    // nobody of the house on a work today (what the adults of the house do), the house on another
+    // work. kNone if it advanced that day, or it is not being built nor lived in with tasks left. Read only.
+    struct Stall {
+        std::uint8_t why = stall_code::kNone;
+        std::int64_t days = 0;                      // days since the last advance
+        std::uint8_t material = 0xFF;               // kMaterial, kSeason: the material (0xFF none)
+        Fixed loads;                                // kMaterial: loads the work still wants beyond the pile
+        std::uint8_t detail = 0;                    // kDeclined: work_decline
+        std::uint8_t activity = 0xFF;               // kPeople: what most of the house's adults do (agenda code)
+        std::uint8_t activity2 = 0xFF;              // kPeople: the second, if any
+        std::uint8_t adults = 0;                    // kPeople: adults of the house
+        bool all_same = false;                      // kPeople: every slot of every adult is `activity`
+        PersonId adult = kNobody;                   // kPeople: the adult, if only one
+        WorkId other = kNoWork;                     // kOtherWork
+    };
+    Stall stall_reason(const World& world, const Work& work) const;
+    // The loads of the pile `work` still wants beyond what the pile has (0 if it has
+    // them): the «unas N cargas» of a stall for material and of P1407's «va despacio».
+    Fixed loads_beyond_pile(const Work& work) const noexcept;
 
     // Switches the construction on for `settlement` today: every house opens its
     // hut with part of it done (P37) and sleeps as P314 says. Call it after the
@@ -536,6 +576,8 @@ private:
     Fixed contribution_quality(std::int32_t level, bool haste) const noexcept;
     void close(World& world, Work& work, std::uint32_t reason);
     void process(World& world, SettlementId settlement);
+    // The loads of the pile a work still wants for its tasks (pile_demand, by work).
+    Fixed pile_loads_left(const Work& work) const noexcept;
 
     ConstructionData data_;
     const AgendaSystem* agenda_ = nullptr;

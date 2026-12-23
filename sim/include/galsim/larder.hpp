@@ -130,6 +130,10 @@ struct LarderParams {
     std::int32_t wood_scarce_days = 3;    // lena_escasez_dias: the raya C of the woodpile
     std::int32_t full_ration_days = 7;    // racion_entera_dias: days at full ration to leave «escasez» by ration
     std::int32_t scarce_warn_days = 14;   // aviso_escasez_dias: no warning of «escasez» after a food warning
+    std::int32_t seed_up_days = 14;       // simiente_subir_dias: days in a row above before the seed's state rises (P1402)
+    std::int32_t food_hold_days = 5;      // comida_permanencia_dias: days a food state lasts before going back (P1404)
+    // Despensa v2, D3 (§4.6, P1379): the month that comes.
+    Fixed forecast_slack;                 // prevision_holgura: the band opens by this share of the need a day
     // Despensa v2, D2 (§4.7, P1380): the history.
     std::int32_t daily_days = 35;         // historia_diaria_dias
     std::int32_t weekly_weeks = 104;      // historia_semanas
@@ -279,6 +283,18 @@ inline std::uint8_t state(std::int64_t amount, const Lines& lines, std::uint8_t 
     }
     return std::max(previous, up);
 }
+// P1402 (DV2b): a state that falls does so at once; one that rises (the
+// `candidate` above `previous`, the hysteresis already in it) does so only on
+// the `days`-th day in a row above. `run` counts those days (0 otherwise).
+inline std::uint8_t rise_after(std::uint8_t candidate, std::uint8_t previous, std::int32_t& run, std::int32_t days) noexcept {
+    if (previous == larder_code::kNoState || candidate <= previous) {
+        run = 0;
+        return candidate;
+    }
+    if (++run < days) return previous;
+    run = 0;
+    return candidate;
+}
 // The state of what is seen (P1370): of the rounded figure with the hysteresis
 // of yesterday's exact state; with a range, of its centre without it, and
 // `seen.known_colour` false («?»). «casi nada» counts as 0.
@@ -362,6 +378,12 @@ struct LarderHouse {
     std::array<larder_rules::Lines, larder_code::kThings> lines{};
     std::array<std::uint8_t, larder_code::kThings> state{};
     std::array<std::uint8_t, larder_code::kThings> previous_state{};
+    // P1402: bit c, the seed of crop c stays below the state its figure gives
+    // (it has not been above long enough to rise): what is seen never shows more.
+    std::uint8_t seed_held = 0;
+    // P1404: the food stays in its state (it has not lasted comida_permanencia_dias to go
+    // back to the one before): what is seen shows that state.
+    bool food_held = false;
     // The arrow (§15.5): kcal over `arrow_days` days without the harvest
     // days (0 days: no arrow yet), and the days of history since it started.
     std::int64_t arrow_kcal = 0;
@@ -555,6 +577,24 @@ struct LarderTradeTable {
     std::array<LarderQuote, trade_good::kGoods> quotes{};  // by good (kMeat unused)
 };
 
+// Despensa v2, D3 (§4.6, P1379): the month that comes of a thing, a band that
+// opens with the days. A pure function of the last day processed (no draw, no
+// state): what there is, what is eaten at full ration (the high edge at the
+// ration of today if lower), the storage losses, the milk and the meat expected
+// (the low edge by prevision_ganado_bajo, the high one by the normal count),
+// the harvests that fall inside (percentiles of the forecast, P1063) and the
+// seed set apart or given back at the sowing (P1202). It does not count thefts,
+// fires, trades, loans nor what the assembly decides (said under the chart).
+struct LarderProjection {
+    bool on = false;
+    std::int64_t day = -1;            // the last day processed: point k is day + 1 + k
+    std::vector<std::int64_t> lo;     // «si viene mal» (kcal of the food with its acorns)
+    std::vector<std::int64_t> hi;     // «si el tiempo acompaña»
+    larder_rules::Lines lines;        // the rayas at the end, as they would be (C, J, M, S)
+    std::uint8_t state_lo = larder_code::kNoState;  // the state of each edge at the end
+    std::uint8_t state_hi = larder_code::kNoState;
+};
+
 // A warning of the larder (P913), in the order they happened.
 struct LarderWarning {
     std::int64_t day = 0;
@@ -630,6 +670,13 @@ public:
     std::vector<std::byte> save_memory() const;
     bool load_memory(const World& world, std::span<const std::byte> bytes);  // `world`: the loaded one (its people, its day)
 
+    // Despensa v2, D3 (§4.6): the month that comes of `thing` (only the food
+    // for now) of a house, or of the castro with `house` kNobody (the sum of its
+    // houses' bands and rayas), `days` days ahead of the last day processed.
+    // Off (on false) if the larder has not processed today. Only on demand.
+    LarderProjection projection(const World& world, SettlementId settlement, PersonId house, std::size_t thing,
+                                std::int32_t days) const;
+
     // The warnings of days [from, to] (kept historia_dias days).
     std::vector<LarderWarning> warnings(SettlementId settlement, std::int64_t from, std::int64_t to) const;
     // The trust of each house in the player (0-100), from the assembly (with
@@ -675,6 +722,10 @@ public:
     void set_e2b_for_test(bool on) noexcept { e2b_ = on; }
     // Only for the criteria (despensa v2, DV3): another corto_plazo_dias for the raya C.
     void set_short_days_for_test(std::int32_t days) noexcept { data_.params.short_days = days; }
+    // Only for the criteria (DV2b): another simiente_subir_dias (P1402).
+    void set_seed_up_days_for_test(std::int32_t days) noexcept { data_.params.seed_up_days = days; }
+    // Only for the criteria (DV2): another comida_permanencia_dias (P1404).
+    void set_food_hold_days_for_test(std::int32_t days) noexcept { data_.params.food_hold_days = days; }
 
 private:
     struct Memory {
@@ -707,6 +758,11 @@ private:
         std::array<std::uint8_t, larder_code::kThings> state{};
         bool ration_short = false;
         std::int32_t full_run = 0;
+        // P1402: the days in a row each crop's seed has been above its state.
+        std::array<std::int32_t, food_code::kCrops> seed_up_run{};
+        // P1404: the food's state before its last change, and the day of that change.
+        std::uint8_t food_before = larder_code::kNoState;
+        std::int64_t food_since = INT64_MIN / 2;
         std::int64_t food_warned = INT64_MIN / 2;
     };
     struct Castro {
@@ -738,6 +794,8 @@ private:
         std::uint32_t next_line = 1;
         LarderCastroHistory history;
     };
+    LarderProjection house_projection(const World& world, const Castro& castro, const LarderHouse& house,
+                                      std::int32_t days) const;
     void quote(const World& world, Castro& castro);
     void record(Castro& castro, std::int64_t today);
     // The memory to bytes and back (larder_memory.cpp): one list of fields for both ways.

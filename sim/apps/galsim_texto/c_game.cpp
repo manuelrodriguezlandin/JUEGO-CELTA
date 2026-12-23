@@ -297,7 +297,7 @@ size_t galsim_game_sheet(galsim_game* game, uint32_t kind, uint32_t id, char* ou
                 case GALSIM_SHEET_WORK: command = "obra"; break;
                 case GALSIM_PANEL_PEOPLE: command = "gente"; break;
                 case GALSIM_PANEL_HERD: command = "ganado"; break;
-                case GALSIM_PANEL_LARDER: command = "despensa"; break;
+                case GALSIM_PANEL_LARDER: command = "despensa tabla"; break;  // despensa v2: «despensa» is the cards now
                 case GALSIM_PANEL_COMMONS: command = "despensa castro"; break;
                 case GALSIM_PANEL_MOUNTAIN: command = "monte"; break;
                 case GALSIM_PANEL_ZONES: command = "zonas"; break;

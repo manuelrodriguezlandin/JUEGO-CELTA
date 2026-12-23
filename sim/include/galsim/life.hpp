@@ -496,6 +496,8 @@ public:
     // P951: with her own house only for a request). One definition for the core, the
     // front-end and the criteria.
     std::optional<Promise> promise_for(const World& world, const TalkLine& line, std::uint8_t answer) const;
+    // P1354: the answer (1-3) of a topic 1 chat whose words offer a hand in the harvest (0: none).
+    std::uint8_t harvest_help_answer(const TalkLine& line) const;
     // P950: the task of her house a promise would leave (agenda activity), read from
     // what the agenda expects of her in that slot today; agenda_code::kNone if none.
     std::uint8_t promise_leaves(const World& world, const Promise& promise) const;

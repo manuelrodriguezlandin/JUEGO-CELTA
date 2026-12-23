@@ -90,6 +90,7 @@ CastroCover FoodSystem::cover_today(const World& world, SettlementId settlement,
     if (!with_could) return out;
     out.hungry.assign(n, 0);
     out.could.assign(n, 0);
+    Bonds bonds(*this, world, out.members);
     for (std::size_t g = 0; g < n; ++g) {
         for (const PersonId id : out.members[g]) {
             if (hunger_of(id) >= data_.params.hunger_low_days) out.hungry[g] = 1;
@@ -97,7 +98,7 @@ CastroCover FoodSystem::cover_today(const World& world, SettlementId settlement,
         for (std::size_t d = 0; d < n; ++d) {
             if (d == g) continue;
             if (out.hungry[g] != 0) out.could[g] += out.reserve[d];
-            if (out.spare[d] > 0 && house_bond(world, out.members[g], out.members[d]) != 0) out.could[g] += out.spare[d];
+            if (out.spare[d] > 0 && bonds.grade(g, d) != 0) out.could[g] += out.spare[d];
         }
     }
     return out;

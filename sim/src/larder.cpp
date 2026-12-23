@@ -87,6 +87,9 @@ const ParamSlot kLarderParameters[] = {
     {"lena_escasez_dias", "dias", &LP::wood_scarce_days, nullptr, 0, Fixed::lit(120)},
     {"racion_entera_dias", "dias", &LP::full_ration_days, nullptr, 1, Fixed::lit(60)},
     {"aviso_escasez_dias", "dias", &LP::scarce_warn_days, nullptr, 0, Fixed::lit(365)},
+    {"simiente_subir_dias", "dias", &LP::seed_up_days, nullptr, 1, Fixed::lit(60)},
+    {"comida_permanencia_dias", "dias", &LP::food_hold_days, nullptr, 1, Fixed::lit(30)},
+    {"prevision_holgura", "proporcion", nullptr, &LP::forecast_slack, 0, Fixed::lit(0.5)},
     {"historia_diaria_dias", "dias", &LP::daily_days, nullptr, 7, Fixed::lit(120)},
     {"historia_semanas", "semanas", &LP::weekly_weeks, nullptr, 4, Fixed::lit(260)},
 };
@@ -1235,10 +1238,33 @@ void LarderSystem::process(const World& world, Castro& castro) {
                 v.state[thing] = larder_rules::state(amount, lines, m.state[thing], lp.hysteresis);
             };
             set(kFood, v.food, {{v.ration_short ? kNoLine : v.food_short, v.food_just, v.food_margin, v.food_spare}});
+            // P1404: a food state lasts comida_permanencia_dias before going back to the one
+            // before it; «escasez» by the ration comes at once (the bad news is not delayed).
+            {
+                const std::uint8_t was = m.state[kFood];
+                const std::uint8_t candidate = v.state[kFood];
+                if (was != kNoState && candidate != was && candidate == m.food_before && today - m.food_since < lp.food_hold_days &&
+                    !(v.ration_short && candidate == kScarce)) {
+                    v.state[kFood] = was;
+                    v.food_held = true;
+                }
+                if (v.state[kFood] != was) {
+                    m.food_before = was;
+                    m.food_since = today;
+                }
+            }
             for (std::size_t c = 0; c < food_code::kCrops; ++c) {
-                if (((static_cast<unsigned>(v.seed_window) >> c) & 1U) == 0) continue;
+                if (((static_cast<unsigned>(v.seed_window) >> c) & 1U) == 0) {
+                    m.seed_up_run[c] = 0;
+                    continue;
+                }
                 const bool covered = ((static_cast<unsigned>(v.seed_covered) >> c) & 1U) != 0;
-                set(kSeedFirst + c, v.seed_g[c], {{covered ? 0 : v.seed_just_g[c], v.seed_just_g[c], v.seed_margin_g[c], kNoLine}});
+                const std::size_t t = kSeedFirst + c;
+                set(t, v.seed_g[c], {{covered ? 0 : v.seed_just_g[c], v.seed_just_g[c], v.seed_margin_g[c], kNoLine}});
+                // P1402: the seed falls at once and rises only after simiente_subir_dias in a row above.
+                const std::uint8_t candidate = v.state[t];
+                v.state[t] = larder_rules::rise_after(candidate, m.state[t], m.seed_up_run[c], lp.seed_up_days);
+                if (v.state[t] < candidate) v.seed_held = static_cast<std::uint8_t>(v.seed_held | (1U << c));
             }
             for (std::size_t k = 0; k < food_code::kSpecies; ++k) {
                 if (v.herd_per_mille[k] < 0) continue;

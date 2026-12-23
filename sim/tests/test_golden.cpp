@@ -250,7 +250,9 @@ TEST_CASE("Golden founding of Castrolandín has the same hash on every platform"
     // 0xB1ACDE253EFE12EE until calidad 0082c (Iria's veto: with no woman of her house, a kinswoman
     // or a neighbour of another house stays with the mother the afternoon of the birth).
     // 0xD65F978DAEA3671C until calidad 0082 e (event 77: the heads slaughtered every slaughter day, P1302).
-    constexpr std::uint64_t kExpected = 0xE63C4F24D2AF1B4AULL;
+    // 0xE63C4F24D2AF1B4A until calidad 0082 f (P1353: each work's last day of advance enters the hash;
+    // nothing of the simulation changes, only what the hash reads).
+    constexpr std::uint64_t kExpected = 0x105530E0FE80C2D5ULL;
     INFO("golden hash = " << world.state_hash());
     CHECK(world.state_hash() == kExpected);
 
@@ -260,5 +262,5 @@ TEST_CASE("Golden founding of Castrolandín has the same hash on every platform"
     FoundingSetup before = create_founding(20261211, from_bce(300), GALSIM_DATA_DIR, no_zones);
     REQUIRE_MESSAGE(before, before.error);
     before.world->step_days(10 * kDaysPerYear);
-    CHECK(before.world->state_hash() == 0x2C1792CE875B3ED3ULL);  // 0x656ACEF681CD273D until calidad 0082 e (event 77, P1302), 0xEC59D1771CF02B31 until calidad 0082c (the birth never alone), 0x6D7E481DF299A152 until calidad 0082 (P1286, P1287), 0x315453F39FAD052B until P1301, 0x07DA954CE1B5FFC6 until P1274, 0x0498901072E4C0F4 until E2c, 0x55B1C0666F2D3F9C until P1197, 0x28B28EC781BA1362 until P1194, 0x6703EB596C805012 until P1198, 0xFDB1C2926DD59932 until E2s, 0x0CAF4C0C4B15555C until E2a (ADR 0079), 0x058583772C68FBE4 until the QA 1 of the herd (ADR 0067 §8), 0xD7E0A0E22FCC5C82 until P704, 0xBEED1CE678C399A8 until P692-P694, 0x1A26C940B4E182EF until ADR 0067
+    CHECK(before.world->state_hash() == 0x34A5F017ACCA6D73ULL);  // 0x2C1792CE875B3ED3 until calidad 0082 f (P1353, the works' last advance in the hash), 0x656ACEF681CD273D until calidad 0082 e (event 77, P1302), 0xEC59D1771CF02B31 until calidad 0082c (the birth never alone), 0x6D7E481DF299A152 until calidad 0082 (P1286, P1287), 0x315453F39FAD052B until P1301, 0x07DA954CE1B5FFC6 until P1274, 0x0498901072E4C0F4 until E2c, 0x55B1C0666F2D3F9C until P1197, 0x28B28EC781BA1362 until P1194, 0x6703EB596C805012 until P1198, 0xFDB1C2926DD59932 until E2s, 0x0CAF4C0C4B15555C until E2a (ADR 0079), 0x058583772C68FBE4 until the QA 1 of the herd (ADR 0067 §8), 0xD7E0A0E22FCC5C82 until P704, 0xBEED1CE678C399A8 until P692-P694, 0x1A26C940B4E182EF until ADR 0067
 }

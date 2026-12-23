@@ -524,8 +524,15 @@ public:
     // the criteria; it only moves at the end of the day.
     bool plenty(SettlementId settlement, std::uint8_t kind) const noexcept;
     // The pile's line in loads: what the works in progress and the next ask
-    // (ConstructionSystem::pile_demand) plus monton_sobra_cargas.
+    // (ConstructionSystem::pile_demand) plus monton_sobra_cargas; with no work
+    // asking (P1403), what the dearest work of the epoch asks at its largest
+    // diameter (pile_dearest), and at least monton_sobra_cargas.
     Fixed pile_line(SettlementId settlement) const noexcept;
+    // What the works in progress and the next ask of the pile (loads; 0: no work asks).
+    Fixed pile_asked(SettlementId settlement) const noexcept;
+    // P1403: the loads of the pile the dearest work of `year` would ask at its
+    // largest diameter (construccion.json, no datum of its own).
+    Fixed pile_dearest(std::int32_t year) const noexcept;
     // Test hook (P1352): adds (or takes, down to 0) loads of stone to a castro's pile.
     bool add_pile_for_test(SettlementId settlement, Fixed loads) noexcept;
 

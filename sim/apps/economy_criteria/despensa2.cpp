@@ -8,7 +8,7 @@
 // normal years) and the bad years (the agricultural year not normal).
 //
 //   galsim_economy_criteria --despensa2 [--semillas N] [--anios Y] [--largas N]
-//                           [--anios-largas Y] [--malos N] [--corto DIAS]
+//                           [--anios-largas Y] [--malos N] [--corto DIAS] [--subir DIAS]
 //                           [--solo corta|larga|malos] [--comprobar]
 //
 // Tandas (the founding as the text game: the command, the conflicts inside,
@@ -19,6 +19,8 @@
 // Every game adds its days to the three tandas of days; DV3 and DV5 are
 // judged on the normal years (DV5: rations, hunger or help).
 // --corto DIAS: corto_plazo_dias for the raya C (P1362), to try another C.
+// --subir DIAS: simiente_subir_dias (P1402), to try another delay of the seed.
+// --permanencia DIAS: comida_permanencia_dias (P1404), to try another hold of the food.
 // Output in Spanish; doubles only for the report.
 
 #include <algorithm>
@@ -86,6 +88,13 @@ struct DvTotals {
     std::int64_t near_food_months = 0;
     std::int64_t near_food_worst = 0;
     std::int64_t near_days = 0;
+    // DV2b (P1402): the seed's changes of state by house, crop and month, every
+    // month (also near the harvest); [0] the games of normal years, [1] the bad.
+    std::array<std::int64_t, 2> seed_changes{};
+    std::array<std::int64_t, 2> seed_months{};
+    std::array<std::int64_t, 2> seed_worst{};
+    std::array<std::int64_t, 2> seed_over6{};
+    std::int32_t seed_up_days = 0;
     // DV3: house-days of food by state, by tanda of days (0 settled, 1 founding, 2 bad years) and by month.
     std::array<std::array<std::int64_t, kStates>, 3> days{};
     std::array<std::array<std::array<std::int64_t, kStates>, 12>, 3> month{};
@@ -116,12 +125,30 @@ struct DvTotals {
     // DV5: by state (index) and tanda: rations, hunger or help within 30 days and before the harvest.
     std::array<std::array<Ratio, kStates>, 3> within30{};
     std::array<std::array<Ratio, kStates>, 3> to_harvest{};
+    // DV6 (§4.6): the month that comes, judged 30 days later. [0] the houses
+    // without theft, fire, trade, loan nor help in the window; [1] every one.
+    std::array<Ratio, 2> inside{};
+    std::array<Ratio, 2> below{};   // under the low edge
+    std::array<Ratio, 2> above{};   // over the high edge
+    std::array<Ratio, 2> castro_inside{};
+    double castro_width = 0;        // sum of (hi - lo) / today's food of the castro
+    std::int64_t castro_width_n = 0;
+    double house_width = 0;
+    std::int64_t house_width_n = 0;
     // DV8 (report)
     std::int64_t larder_ns = 0;
     std::int64_t person_days = 0;
     // DV8: the larder's memory in the save (bytes) at the end of each long game, and its people then.
     std::vector<std::size_t> memory_bytes;
     std::vector<std::size_t> memory_people;
+};
+
+struct Forecast {
+    PersonId house;  // kNobody: the castro
+    std::vector<PersonId> members;
+    std::int64_t day;
+    std::int64_t lo;
+    std::int64_t hi;
 };
 
 struct Sample {
@@ -140,7 +167,9 @@ std::size_t thing_of(std::uint8_t good, bool seed) {
     return kFood;
 }
 
-bool play_dv(std::uint64_t seed, std::int64_t years, Tanda tanda, std::int32_t short_days, DvTotals& t) {
+std::int32_t g_food_hold_days = 0;  // --permanencia (0: the data's)
+
+bool play_dv(std::uint64_t seed, std::int64_t years, Tanda tanda, std::int32_t short_days, std::int32_t seed_up_days, DvTotals& t) {
     FoundingOptions o;
     o.prestige = true;
     o.conflicts = true;
@@ -155,6 +184,9 @@ bool play_dv(std::uint64_t seed, std::int64_t years, Tanda tanda, std::int32_t s
     World& world = *s.world;
     if (tanda == Tanda::kBad) s.food->force_next_year(food_code::kBadYear);
     if (short_days > 0) s.larder->set_short_days_for_test(short_days);
+    if (seed_up_days > 0) s.larder->set_seed_up_days_for_test(seed_up_days);
+    if (g_food_hold_days > 0) s.larder->set_food_hold_days_for_test(g_food_hold_days);
+    t.seed_up_days = s.larder->data().params.seed_up_days;
     LarderTimer timer;
     timer.index = world.system_count() - 1;
     world.set_observer(&timer);
@@ -162,6 +194,7 @@ bool play_dv(std::uint64_t seed, std::int64_t years, Tanda tanda, std::int32_t s
     // DV2: (house, thing) -> (yesterday's state, the day), and (house, thing, month) -> changes.
     std::map<std::pair<PersonId, std::size_t>, std::pair<std::uint8_t, std::int64_t>> last;
     std::map<std::tuple<PersonId, std::size_t, std::int32_t, bool>, std::int64_t> per_month;  // the last: near the harvest (P1401)
+    std::map<std::tuple<PersonId, std::size_t, std::int32_t>, std::int64_t> seed_month;  // DV2b
     const std::int64_t near_days = s.larder->data().params.short_days;
     t.near_days = near_days;
     // DV5
@@ -170,6 +203,12 @@ bool play_dv(std::uint64_t seed, std::int64_t years, Tanda tanda, std::int32_t s
     bool spare_autumn = false;
     bool spare_ever = false;
     std::vector<LarderHouse> before;
+    // DV6: the forecasts waiting for their day, the people in a trade, loan or
+    // help on each day, and the days of a theft or a fire in the castro.
+    std::vector<Forecast> forecasts;
+    std::map<std::int64_t, std::vector<PersonId>> dealt;
+    std::vector<std::int64_t> castro_hit;
+    const std::int32_t ahead = 30;
     const std::int64_t end = world.days_elapsed() + years * kDaysPerYear;
     while (world.days_elapsed() < end) {
         if (const LarderCastro* c = s.larder->castro(s.founded); c != nullptr) {
@@ -197,7 +236,9 @@ bool play_dv(std::uint64_t seed, std::int64_t years, Tanda tanda, std::int32_t s
                 auto& prev = last[{h.house, th}];
                 if (st != kNoState) {
                     auto& n = per_month[{h.house, th, month_key, h.days_to_harvest <= near_days}];
-                    if (prev.second == today - 1 && prev.first != kNoState && prev.first != st) ++n;
+                    const bool changed = prev.second == today - 1 && prev.first != kNoState && prev.first != st;
+                    if (changed) ++n;
+                    if (th >= kSeedFirst && th < kHerdFirst) seed_month[{h.house, th, month_key}] += changed ? 1 : 0;
                 }
                 prev = {st, today};
             }
@@ -230,6 +271,14 @@ bool play_dv(std::uint64_t seed, std::int64_t years, Tanda tanda, std::int32_t s
             return nullptr;
         };
         for (const Event& e : world.events().between(today, today)) {
+            // DV6
+            if (e.kind == event_kind::kCattleTheft && e.subject != 0) castro_hit.push_back(today);
+            if (e.kind == event_kind::kFireEscape) castro_hit.push_back(today);
+            if (e.kind == event_kind::kFoodHelp || (e.kind >= event_kind::kLoan && e.kind <= event_kind::kDebtForgiven) ||
+                e.kind == event_kind::kTrade) {
+                dealt[today].push_back(static_cast<PersonId>(e.subject));
+                dealt[today].push_back(static_cast<PersonId>(e.object));
+            }
             if (e.kind == event_kind::kFoodHelp || e.kind == event_kind::kLoan) {
                 hit_days[e.object].push_back(today);
                 continue;
@@ -254,6 +303,57 @@ bool play_dv(std::uint64_t seed, std::int64_t years, Tanda tanda, std::int32_t s
             ++t.other_gets[other->state[thing_of(gave, false)]];
             if (asker_now != nullptr) ++t.asker_gives_after[asker_now->state[thing_of(gave, false)]];
             if (other_now != nullptr) ++t.other_gives_after[other_now->state[thing_of(got, false)]];
+        }
+        // DV6: the forecasts of 30 days ago, against what there is today.
+        for (const Forecast& fc : forecasts) {
+            if (fc.day + ahead != today) continue;
+            bool clean = std::find_if(castro_hit.begin(), castro_hit.end(), [&](std::int64_t d) { return d > fc.day; }) == castro_hit.end();
+            for (auto it = dealt.upper_bound(fc.day); clean && it != dealt.end() && it->first <= today; ++it) {
+                for (const PersonId p : it->second) clean = clean && !std::binary_search(fc.members.begin(), fc.members.end(), p);
+            }
+            std::int64_t actual = -1;
+            if (fc.house == kNobody) {
+                actual = 0;
+                for (const LarderHouse& h : hs) actual += h.food;
+            } else {
+                for (const LarderHouse& h : hs) actual = h.house == fc.house ? h.food : actual;
+            }
+            if (actual < 0) continue;
+            const bool in = actual >= fc.lo && actual <= fc.hi;
+            for (std::size_t b : {std::size_t{0}, std::size_t{1}}) {
+                if (b == 0 && !clean) continue;
+                if (fc.house == kNobody) {
+                    t.castro_inside[b].add(in);
+                    continue;
+                }
+                t.inside[b].add(in);
+                t.below[b].add(actual < fc.lo);
+                t.above[b].add(actual > fc.hi);
+            }
+        }
+        std::erase_if(forecasts, [&](const Forecast& fc) { return fc.day + ahead <= today; });
+        if (today % 7 == 0) {
+            const LarderProjection all = s.larder->projection(world, s.founded, kNobody, kFood, ahead);
+            if (all.on && s.larder->castro(s.founded)->food > 0) {
+                std::vector<PersonId> everyone;
+                for (const LarderHouse& h : hs) everyone.insert(everyone.end(), h.members.begin(), h.members.end());
+                std::sort(everyone.begin(), everyone.end());
+                forecasts.push_back(Forecast{kNobody, everyone, today, all.lo.back(), all.hi.back()});
+                // The width against the amount it says (the centre of the band at 30 days).
+                if (all.hi.back() + all.lo.back() > 0) {
+                    t.castro_width += 2.0 * static_cast<double>(all.hi.back() - all.lo.back()) / static_cast<double>(all.hi.back() + all.lo.back());
+                }
+                ++t.castro_width_n;
+            }
+            for (const LarderHouse& h : hs) {
+                const LarderProjection one = s.larder->projection(world, s.founded, h.house, kFood, ahead);
+                if (!one.on) continue;
+                forecasts.push_back(Forecast{h.house, h.members, today, one.lo.back(), one.hi.back()});
+                if (one.hi.back() + one.lo.back() > 0) {
+                    t.house_width += 2.0 * static_cast<double>(one.hi.back() - one.lo.back()) / static_cast<double>(one.hi.back() + one.lo.back());
+                    ++t.house_width_n;
+                }
+            }
         }
         // DV4 (P1400): the snapshot the trade itself used.
         for (const FoodSystem::TradeDone& td : s.food->trades(today)) {
@@ -307,6 +407,14 @@ bool play_dv(std::uint64_t seed, std::int64_t years, Tanda tanda, std::int32_t s
             t.food_worst = std::max(t.food_worst, n);
         }
     }
+    // DV2b
+    for (const auto& [key, n] : seed_month) {
+        const std::size_t b = tanda == Tanda::kBad ? 1 : 0;
+        ++t.seed_months[b];
+        t.seed_changes[b] += n;
+        t.seed_worst[b] = std::max(t.seed_worst[b], n);
+        t.seed_over6[b] += n > 6 ? 1 : 0;
+    }
     // DV5: the samples whose window ends inside the game.
     for (auto& [id, d] : hit_days) std::sort(d.begin(), d.end());
     for (const Sample& sm : samples) {
@@ -352,23 +460,25 @@ void states_line(const char* label, const std::array<std::int64_t, kStates>& a) 
 
 }  // namespace
 
+void set_despensa2_food_hold(std::int32_t days) { g_food_hold_days = days; }
+
 int run_despensa2(std::int64_t seeds, std::int64_t years, std::int64_t long_seeds, std::int64_t long_years, std::int64_t bad_seeds,
-                  std::int32_t short_days, std::string_view only, bool check) {
+                  std::int32_t seed_up_days, std::int32_t short_days, std::string_view only, bool check) {
     DvTotals t;
     const auto t0 = std::chrono::steady_clock::now();
     if (only.empty() || only == "corta") {
         for (std::int64_t k = 0; k < seeds; ++k) {
-            if (!play_dv(static_cast<std::uint64_t>(k + 1), years, Tanda::kShort, short_days, t)) return 1;
+            if (!play_dv(static_cast<std::uint64_t>(k + 1), years, Tanda::kShort, short_days, seed_up_days, t)) return 1;
         }
     }
     if (only.empty() || only == "larga") {
         for (std::int64_t k = 0; k < long_seeds; ++k) {
-            if (!play_dv(static_cast<std::uint64_t>(500 + k), long_years, Tanda::kLong, short_days, t)) return 1;
+            if (!play_dv(static_cast<std::uint64_t>(500 + k), long_years, Tanda::kLong, short_days, seed_up_days, t)) return 1;
         }
     }
     if (only.empty() || only == "malos") {
         for (std::int64_t k = 0; k < bad_seeds; ++k) {
-            if (!play_dv(static_cast<std::uint64_t>(1000 + k), 3, Tanda::kBad, short_days, t)) return 1;
+            if (!play_dv(static_cast<std::uint64_t>(1000 + k), 3, Tanda::kBad, short_days, seed_up_days, t)) return 1;
         }
     }
     const double secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
@@ -403,6 +513,23 @@ int run_despensa2(std::int64_t seeds, std::int64_t years, std::int64_t long_seed
                   static_cast<long long>(t.food_worst), static_cast<long long>(t.worst_by_kind[1]),
                   static_cast<long long>(t.worst_by_kind[2]), near_mean, static_cast<long long>(t.near_worst), near_food,
                   static_cast<long long>(t.near_food_worst)));
+    }
+    // DV2b (P1402)
+    {
+        const std::int64_t months = t.seed_months[0] + t.seed_months[1];
+        const double mean = months > 0 ? static_cast<double>(t.seed_changes[0] + t.seed_changes[1]) / static_cast<double>(months) : 0.0;
+        const auto m = [&](std::size_t b) {
+            return t.seed_months[b] > 0 ? static_cast<double>(t.seed_changes[b]) / static_cast<double>(t.seed_months[b]) : 0.0;
+        };
+        const std::int64_t worst = std::max(t.seed_worst[0], t.seed_worst[1]);
+        verdict(mean <= 2.0 && worst <= 6, "DV2b",
+                f("la simiente que va y viene (P1402, sube tras %d días seguidos): cambios de estado por casa, cultivo y mes %.2f "
+                  "(≤ 2), máximo %lld (≤ 6, todos los meses); partidas de años normales %.2f y máximo %lld (%lld casa-cultivo-mes > 6 "
+                  "de %lld), de años malos %.2f y máximo %lld (%lld de %lld)",
+                  t.seed_up_days, mean, static_cast<long long>(worst), m(0), static_cast<long long>(t.seed_worst[0]),
+                  static_cast<long long>(t.seed_over6[0]), static_cast<long long>(t.seed_months[0]), m(1),
+                  static_cast<long long>(t.seed_worst[1]), static_cast<long long>(t.seed_over6[1]),
+                  static_cast<long long>(t.seed_months[1])));
     }
     // DV3 (P1389): three tandas of days
     {
@@ -518,6 +645,18 @@ int run_despensa2(std::int64_t seeds, std::int64_t years, std::int64_t long_seed
                         static_cast<long long>(b.n));
         }
     }
+    // DV6 (§4.6)
+    {
+        const double width = t.castro_width_n > 0 ? 100.0 * t.castro_width / static_cast<double>(t.castro_width_n) : 0.0;
+        verdict(t.inside[0].pct() >= 80.0 && t.inside[1].pct() >= 65.0 && width <= 25.0, "DV6",
+                f("la proyección acierta (cada casa, una vez por semana, a 30 días): dentro de la franja %.1f %% sin robo, fuego, "
+                  "trato, préstamo ni ayuda (≥ 80 %%; por debajo %.1f %%, por encima %.1f %%, n = %lld) y %.1f %% con todo (≥ 65 %%; "
+                  "n = %lld); anchura media de la del castro %.1f %% de lo que dice (el centro de la franja; ≤ 25 %%); el castro dentro %.1f %% (sin nada) y "
+                  "%.1f %% (con todo); anchura media de la de cada casa %.1f %%",
+                  t.inside[0].pct(), t.below[0].pct(), t.above[0].pct(), static_cast<long long>(t.inside[0].n), t.inside[1].pct(),
+                  static_cast<long long>(t.inside[1].n), width, t.castro_inside[0].pct(), t.castro_inside[1].pct(),
+                  t.house_width_n > 0 ? 100.0 * t.house_width / static_cast<double>(t.house_width_n) : 0.0));
+    }
     // DV8: the size of the memory in the save (judged on the long games), and the time (report: only in release)
     if (!t.memory_bytes.empty()) {
         std::size_t worst = 0, total = 0, worst_people = 0;
@@ -537,6 +676,6 @@ int run_despensa2(std::int64_t seeds, std::int64_t years, std::int64_t long_seed
     }
     std::printf("     DV8 (informe) la despensa: %.0f ns por persona-día (≤ 80; mídase en release)\n",
                 t.person_days > 0 ? static_cast<double>(t.larder_ns) / static_cast<double>(t.person_days) : 0.0);
-    std::printf("\n%s\n", ok ? "Cumple DV2–DV5." : "No cumple todo.");
+    std::printf("\n%s\n", ok ? "Cumple DV2–DV6." : "No cumple todo.");
     return check && !ok ? 1 : 0;
 }

@@ -1,0 +1,12 @@
+P1354, P1355 (calidad-0082.md §16.4; banco §15.1 y §22): the praise, the rain in the harvest and her own harvest done answer with their own groups; «¿Ha dado bien?» is not asked of a line that already says it and has its reply; the evening of hearsay never says «dicen» again.
+opciones: --seed 1 --modo vida
++    1 Se lo ha ganado.  2 A ver si nos enseña a los demás.  3 Ya se le ve.
++    1 Mañana os ayudo a meterla.  2 A ver si escampa.  3 Ya veremos.
++ Colupata [48]: «Este año el panizo nos ha dado justo.»
++    2 Ya está dentro, que es lo que importa.  3 Una cosa menos, sí.   (responder 1 <2-3>).
++    1 ¿Ha dado bien?  2 Ya está dentro, que es lo que importa.  3 Una cosa menos, sí.
++ Le dices: «¿Ha dado bien?»
++ Mearus: «No nos quejamos.»
++ «Por ahí andan diciendo que… 
+~ andan diciendo que[^»]*[Dd]icen
+- Ojalá

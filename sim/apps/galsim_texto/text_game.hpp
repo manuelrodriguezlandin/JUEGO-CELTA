@@ -414,6 +414,10 @@ private:
     std::string needs_note(PersonId id) const;
     std::string weather_line() const;         // "Tiempo: llueve fuerte por la tarde; helada al amanecer." (§30)  // "la cubierta aguanta", "cabaña a medias (40 %)"...
     std::string work_label(WorkId id) const;              // "la cabaña de Clutamus (obra 3)"
+    // P1353: why a work stalls («falta gente: todos con la siega»), from ConstructionSystem::stall_reason.
+    std::string stall_words(const ConstructionSystem::Stall& stall) const;
+    // P1353: «14 días», «3 semanas», «9 meses».
+    static std::string stall_span(std::int64_t days);
 
     // "Una vida" (ADR 0053, in person_mode.cpp): the game is one person's.
     bool vida() const noexcept { return life_ != nullptr && life_->mode() == play_mode::kLife; }
@@ -774,6 +778,34 @@ private:
         std::string counts_on;  // «lo sembrado, la leche y la carne»: what the date counts on
     };
     CastroFood castro_food(const LarderCastro& castro) const;
+    // The food of the castro's row of the table: the sum of what each house's cell
+    // shows (seen with its trust), and whether every cell is exact (Iria, 23-12: the
+    // card says the same kilos as the table).
+    std::int64_t larder_seen_kg(bool& all_exact) const;
+    // The seed of `crop` as the table sees it (P1363, P1370, P1402): the rounded kilos
+    // with `trust` and the state of them; one definition for the table and the dump (DV1).
+    struct SeedSeen {
+        std::int64_t kg = 0;      // what is said («unos 70 kg»: 70)
+        std::uint8_t state = 0;   // larder_code state of what is seen
+        bool known = true;        // false: «?»
+        std::string words;        // «unos 70 kg», «menos de 1 kg»
+    };
+    SeedSeen seed_seen(const LarderHouse& house, std::size_t crop, std::int32_t trust) const;
+    // Despensa v2, D3-D4 (larder_text.cpp; despensa-v2.md §3-§5.1): «despensa»
+    // as the cards of the castro, «despensa <categoría>», «grafica comida
+    // [casa] [mes|estacion|anio] [sin-prevision] [por-persona|dias]» with the
+    // month that comes, and «grafica castro [categoría] [periodo]».
+    void larder_cards(std::ostream& out) const;
+    bool larder_category(std::string_view word, std::ostream& out) const;  // false: not a category
+    void larder_chart(std::span<const std::string_view> words, std::ostream& out) const;
+    void larder_castro_chart(std::uint8_t category, std::int64_t from, const std::string& span_words, std::ostream& out) const;
+    struct PointKg {
+        std::int64_t grams = 0;  // the real kilos of «Comida» and the acorns, in grams
+        std::int64_t kcal = 0;   // the kcal they stand for
+    };
+    PointKg point_kg(const LarderPoint& point) const;
+    std::int64_t kg_by(std::int64_t kcal, const PointKg& factor) const;
+    std::map<std::int64_t, std::vector<std::pair<const LarderLine*, const LarderPoint*>>> larder_points(std::int64_t from) const;
 
     // The herd (herd_text.cpp; P740-P746): «ganado», the line of «gente», the
     // test view, the parte of a slaughter day and the autumn assembly.
@@ -954,6 +986,10 @@ std::string rank_words(std::uint8_t rank);
 std::string goal_name(std::uint8_t goal);  // goals_text.cpp (P1349)
 // Why the rival voice speaks (event_kind::rival_code it rose with): the bar and the parte (QA 2, N1).
 std::string rival_words(std::uint32_t cause);
+
+// A task as the house names it («la siega», «la molienda»; talk_text.cpp, Q12 of QA 1 of M2), by
+// activity id and month (0 = January); empty if not in the table.
+std::string chore_words(std::string_view id, std::int32_t month);
 
 // Words of an errand's or a field offer's reason (zone_code::k...).
 std::string zone_reason_words(std::uint8_t reason, bool woman);

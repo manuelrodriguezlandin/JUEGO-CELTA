@@ -339,6 +339,33 @@
       "nota": "El aviso de «escasez» de comida (§2.6) no sale si esa casa tuvo un aviso de comida en estos días."
     },
     {
+      "id": "simiente_subir_dias",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 14,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/despensa-v2.md",
+      "nota": "La simiente que va y viene (P1402, DV2b): el estado de la simiente de un cultivo baja al momento y solo sube tras estos días seguidos por encima de la raya (con la histéresis)."
+    },
+    {
+      "id": "comida_permanencia_dias",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/despensa-v2.md",
+      "nota": "La comida que no parpadea (P1404, DV2): un estado de la comida dura al menos estos días antes de volver al anterior; bajar a «escasez» por la ración es al momento. Con 3 días DV2 daba un máximo de 7 cambios en un mes; con 5, 6 (cumple), como pide P1404."
+    },
+    {
+      "id": "prevision_holgura",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 0.03,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/despensa-v2.md",
+      "nota": "El mes que viene (§4.6, P1379): la franja se abre, además de por la siega, la leche y la carne, esta parte de lo que la casa come cada día que pasa (lo que no se puede prever: quien come fuera, lo que trae el monte, los redondeos). Se ajusta con DV6 (§7.1: ensanchar antes que tocar los percentiles)."
+    },
+    {
       "id": "historia_diaria_dias",
       "tipo": "parametro",
       "unidad": "dias",

@@ -1435,15 +1435,21 @@ void NeedsSystem::on_day(World& world) {
     const std::uint8_t season = data_.health_season[static_cast<std::size_t>(month)];
 
     // Who is contagious in each house and who could care (yesterday's state, §27.3).
-    // A few houses per castro: a short list searched from the end.
+    // Found by the id of the house (ADR 0041: a big castro has a thousand houses).
     houses_.clear();
     locals_.clear();
     const std::int32_t minding_age = agenda_ != nullptr ? agenda_->data().params.minding_age : 8;
+    std::vector<std::uint32_t> house_at(all.size() + 1, 0);  // house id -> index in houses_ + 1
     const auto house_of = [&](PersonId id) -> HouseHealth& {
         const PersonId household = agenda_ != nullptr ? agenda_->household_of(id) : kNobody;
         const PersonId h = household != kNobody ? household : id;
-        for (std::size_t i = houses_.size(); i > 0; --i) {
-            if (houses_[i - 1].id == h) return houses_[i - 1];
+        if (h < house_at.size()) {
+            if (house_at[h] != 0) return houses_[house_at[h] - 1];
+            house_at[h] = static_cast<std::uint32_t>(houses_.size() + 1);
+        } else {
+            for (std::size_t i = houses_.size(); i > 0; --i) {
+                if (houses_[i - 1].id == h) return houses_[i - 1];
+            }
         }
         houses_.push_back(HouseHealth{});
         houses_.back().id = h;

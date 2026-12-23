@@ -1,0 +1,8 @@
+D3 de la despensa v2: «grafica comida» enseña el mes que viene como una franja con dos cifras en cada línea, y dice lo que no cuenta.
+opciones: --seed 42
++ COMIDA DEL CASTRO · el último mes y el que viene
++ · el mes que viene (sin contar robos, fuegos, tratos ni lo que decida la asamblea) ·
++ COMIDA DE LA CASA DE REBURRUS
++ ← hoy
++ lo justo hoy:
++ COMIDA DEL CASTRO · el último mes · en kg

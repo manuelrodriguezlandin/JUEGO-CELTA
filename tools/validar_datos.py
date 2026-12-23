@@ -831,6 +831,27 @@ ASSEMBLY_SEASONS = {"primavera", "verano", "otono", "invierno"}
 ASSEMBLY_TYPES = {"parametro", "indicador", "frase", "propuesta"}
 
 
+_PROPER_NAMES = None
+
+
+def starts_with_name(where, text, errors):
+    """P1310 (Iria): a reason of the assembly can go second in a doubt, after «pero», with its first
+    letter in lower case: it never starts with a proper name (a person of nombres.json or a castro)."""
+    global _PROPER_NAMES
+    if not isinstance(text, str) or not text.strip():
+        return
+    if _PROPER_NAMES is None:
+        _PROPER_NAMES = {"Castrolandín", "Alto", "Roma"}
+        try:
+            names = json.loads((DATA / "nombres.json").read_text(encoding="utf-8"))
+            _PROPER_NAMES |= {r.get("nombre") for r in names.get("registros", []) if isinstance(r, dict)}
+        except (OSError, ValueError):
+            pass
+    first = re.split(r"[\s,.;:¿?¡!]", text.strip(), maxsplit=1)[0]
+    if first in _PROPER_NAMES:
+        errors.append(f"{where}: una razón no empieza por un nombre propio («{first}»): tras «pero» iría en minúscula (P1310)")
+
+
 def check_assembly(rel, records: list, errors: list[str]) -> None:
     """Rules mirrored by galsim::assembly_from_json (sim/src/assembly.cpp)."""
     seen_params: dict[str, float] = {}
@@ -880,6 +901,7 @@ def check_assembly(rel, records: list, errors: list[str]) -> None:
             if sign not in (1, -1) or isinstance(sign, bool):
                 errors.append(f"{where}: 'signo' debe ser 1 o -1")
             check_text(where, rec, "texto", errors)
+            starts_with_name(where, rec.get("texto"), errors)
             key = (reason, which if isinstance(which, str) else None, sign)
             if key in phrases:
                 errors.append(f"{where}: frase repetida")
@@ -1023,6 +1045,9 @@ def check_proposal(where, rec, errors: list[str], kinds: set[int]) -> None:
             if (not isinstance(own, dict) or set(own) != {"a_favor", "en_contra", "sin_decidir"}
                     or any(not isinstance(v, str) or not v.strip() for v in own.values())):
                 errors.append(f"{at}: 'razones' debe tener 'a_favor', 'en_contra' y 'sin_decidir' con texto")
+            elif isinstance(own, dict):
+                for k, v in own.items():
+                    starts_with_name(f"{at}.razones.{k}", v, errors)
     if defaults != 1:
         errors.append(f"{where}: debe haber exactamente una opción 'por_defecto'")
     if len(set(amounts)) != len(amounts):
@@ -1570,6 +1595,7 @@ CONSTRUCTION_PARAMETERS = {
     "calidad_buena_desde": ("nivel", 0, 10, "int"), "calidad_fina_desde": ("nivel", 0, 10, "int"),
     "calidad_recordada_desde": ("nivel", 0, 10, "int"), "separacion_obras_dm": ("dm", 0, 1000, "int"),
     "croa_semieje_x_dm": ("dm", 10, 100000, "int"), "croa_semieje_y_dm": ("dm", 10, 100000, "int"),
+    "obra_parada_dias": ("dias", 1, 120, "int"),
 }
 CONSTRUCTION_TYPES = {"obra", "tarea", "material", "fuente", "herramienta", "solar", "meses", "norma", "parametro"}
 CONSTRUCTION_CLASSES = {"casa", "abrigo", "reparacion", "comun"}
@@ -2354,6 +2380,11 @@ def TODAY_PERFECT(body):
 
 
 # Twin of kTalkConditions in sim/include/galsim/talk.hpp (conversacion-frases.md §12): only append.
+# P1355: the holes that name someone; a template's text without any is «sin_sujeto» (twin of
+# SUBJECT_HOLES in tools/charla_desde_frases.py).
+TALK_SUBJECT_HOLES = ("{persona}", "{los_de}", "{los_de2}", "{casa}", "{fuera}", "{fuera2}", "{muerto}", "{los_de_ofendida}",
+                      "{madre}", "{nino}", "{pareja}", "{otra_persona}", "{pariente_suyo}", "{pariente}", "{pastor}", "{lugar}",
+                      "{sitio}", "{a_zona}")
 TALK_CONDITIONS = [
     "callada", "habladora", "audaz", "timida", "en_siega", "en_siembra", "tras_siembra", "en_primavera",
     "en_otono", "otono_invierno", "helada_tardia", "mijo_sembrado", "panizo_sembrado", "cultivo_escanda",
@@ -2487,7 +2518,7 @@ def check_talk(rel, doc: dict, errors: list[str]) -> None:
             errors.append(f"{rel}: con_haz: actividad desconocida {a!r}")
     texts_to_check = []
 
-    def check_text(where, t):
+    def check_text(where, t, template_text=False):
         if isinstance(t, str):
             body, cond = t, None
         elif isinstance(t, dict):
@@ -2508,6 +2539,17 @@ def check_talk(rel, doc: dict, errors: list[str]) -> None:
             errors.append(f"{where}: 'no_a_tu_casa' solo puede ser true")
         if isinstance(t, dict) and "sin_respuesta" in t and t["sin_respuesta"] is not True:
             errors.append(f"{where}: 'sin_respuesta' solo puede ser true")
+        # P1355 (Q2-12): «testigo» and «oidas» from §15.1 of the bank, never both; «sin_sujeto» is
+        # marked by the generator on every text that names nobody (twin of SUBJECT_HOLES there).
+        for mark in ("testigo", "oidas", "sin_sujeto"):
+            if isinstance(t, dict) and mark in t and t[mark] is not True:
+                errors.append(f"{where}: '{mark}' solo puede ser true")
+        if isinstance(t, dict) and t.get("testigo") and t.get("oidas"):
+            errors.append(f"{where}: 'testigo' y 'oidas' no van juntas (P1355)")
+        if template_text:
+            no_subject = not any(h in body for h in TALK_SUBJECT_HOLES)
+            if no_subject != bool(isinstance(t, dict) and t.get("sin_sujeto")):
+                errors.append(f"{where}: 'sin_sujeto' {'falta' if no_subject else 'sobra'} (P1355; lo marca charla_desde_frases.py): {body!r}")
         # Iria (§12.11): «Hoy» with «he/hemos + participio» needs its pair told later
         # («despues», with «Ayer» and the preterite) or «solo_hoy».
         later = t.get("despues") if isinstance(t, dict) else None
@@ -2545,6 +2587,7 @@ def check_talk(rel, doc: dict, errors: list[str]) -> None:
 
     codes = set()
     groups_of = {}  # P1289: topic code -> ids of its groups
+    answer_texts = {}  # RC3 (P1354): (topic code, group id or None) -> the words of its answer 1
     for i, t in enumerate(doc.get("temas") or []):
         where = f"{rel}.temas[{i}] ({t.get('id')})"
         code = t.get("codigo")
@@ -2563,6 +2606,10 @@ def check_talk(rel, doc: dict, errors: list[str]) -> None:
             if isinstance(g, dict):
                 check_answers(f"{where}.grupos[{g.get('id')}].respuestas", g.get("respuestas"))
         groups_of[code] = set(ids_g)
+        # RC3: the words of the first answer of each group (None: the topic's own).
+        for gid, answers in [(None, t.get("respuestas"))] + [(g.get("id"), g.get("respuestas")) for g in groups if isinstance(g, dict)]:
+            if isinstance(answers, list) and answers and isinstance(answers[0], dict):
+                answer_texts[(code, gid)] = [x if isinstance(x, str) else x.get("texto") for x in answers[0].get("textos") or []]
         if "contigo" in t:
             if code != 7:
                 errors.append(f"{where}: solo el tema 7 lleva 'contigo'")
@@ -2583,10 +2630,17 @@ def check_talk(rel, doc: dict, errors: list[str]) -> None:
         if own is not None and own not in TALK_CONDITIONS:
             errors.append(f"{where}: condición desconocida {own!r}")
         texts = tpl.get("textos") or []
-        conds = [check_text(f"{where}.textos[{j}]", t) for j, t in enumerate(texts)]
+        conds = [check_text(f"{where}.textos[{j}]", t, True) for j, t in enumerate(texts)]
         # P1289: the group of answers is one of its topic's; P1290: «sin_respuesta» only with a topic.
         if "grupo_respuesta" in tpl and tpl["grupo_respuesta"] not in groups_of.get(tpl.get("tema"), set()):
             errors.append(f"{where}: 'grupo_respuesta' {tpl['grupo_respuesta']!r} no es un grupo de su tema (P1289)")
+        # RC3 (P1354): the 1 of the answers never repeats the template nor gives it a tone it has not:
+        # not the gossip's answers to the praise (8a), not «¿Y la vuestra cómo viene?» to 1b and 1e.
+        first_words = answer_texts.get((tpl.get("tema"), tpl.get("grupo_respuesta")), [])
+        if tpl.get("clave") == "8a" and "¿Quién te lo ha dicho?" in first_words:
+            errors.append(f"{where}: el elogio (8a) con las respuestas del chisme (RC3, P1354)")
+        if tpl.get("clave") in ("1b", "1e") and "¿Y la vuestra cómo viene?" in first_words:
+            errors.append(f"{where}: {tpl.get('clave')} con «¿Y la vuestra cómo viene?» (RC3, P1354)")
         if tpl.get("tema") == 0 and any(isinstance(t, dict) and t.get("sin_respuesta") for t in texts):
             errors.append(f"{where}: 'sin_respuesta' en una plantilla sin tema (P1290)")
         # P925: «primera_vez» only in topics 2, 3, 4, 6, 7 and 10 (10h, Iria), and never on every text.
@@ -3401,6 +3455,9 @@ LARDER_PARAMETERS = {
     "corto_plazo_dias": ("dias", 1, 365, "int"), "ganado_escasez": ("proporcion", 0, 2, "num"),
     "lena_escasez_dias": ("dias", 0, 120, "int"), "racion_entera_dias": ("dias", 1, 60, "int"),
     "aviso_escasez_dias": ("dias", 0, 365, "int"),
+    "simiente_subir_dias": ("dias", 1, 60, "int"),
+    "comida_permanencia_dias": ("dias", 1, 30, "int"),
+    "prevision_holgura": ("proporcion", 0, 0.5, "num"),
     # Despensa v2, D2 (despensa-v2.md §4.7, P1380): the history.
     "historia_diaria_dias": ("dias", 7, 120, "int"), "historia_semanas": ("semanas", 4, 260, "int"),
 }

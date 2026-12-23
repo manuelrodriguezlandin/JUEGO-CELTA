@@ -28,6 +28,7 @@ add_library(galsim_core STATIC
   src/mountain.cpp
   src/larder.cpp
   src/larder_memory.cpp
+  src/larder_projection.cpp
   src/prestige.cpp
   src/conflict_data.cpp
   src/neighbours.cpp
@@ -296,7 +297,7 @@ if(GALSIM_BUILD_TESTS)
     # Calidad 0082 d (Uxía's QA 2): every fix of the text, seen on screen
     # (guiones/se_ve/<caso>.txt and its .esperado).
     # parto: A4, the day of the birth (calidad-0082.md §13.6).
-    foreach(caso robo_investigacion vigias techo_pasivo respuestas responder_dos pena cuidar_tarde comun metas meta_cumplida concordia te_escuchan matanza asamblea_porque parto meta_ganado acopio oficios tarjetas dudas despensa_estados despensa_cargar)
+    foreach(caso robo_investigacion vigias techo_pasivo respuestas responder_dos pena cuidar_tarde comun metas meta_cumplida concordia te_escuchan matanza asamblea_porque parto meta_ganado acopio oficios tarjetas dudas despensa_estados despensa_cargar despensa_prevision despensa_categoria obra_parada charla_grupos obra_despacio)
       add_test(NAME texto_se_ve_${caso}
         COMMAND ${CMAKE_COMMAND}
           -DTEXTO=$<TARGET_FILE:galsim_texto>
@@ -541,7 +542,7 @@ if(GALSIM_BUILD_TESTS)
         -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/despensa.txt
         -DBASE=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/un_ano.txt
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_despensa
-        "-DNEEDLES=DESPENSA DE CASTROLANDÍN;CASA DE REBURRUS;LO COMÚN DE CASTROLANDÍN;Despensa: ;lo justo: ;no le llega la comida hasta la siega"
+        "-DNEEDLES=DESPENSA DE CASTROLANDÍN;CASA DE REBURRUS;LO COMÚN DE CASTROLANDÍN;Despensa: ;lo justo: ;no le llega la comida hasta la siega;COMIDA · CASTROLANDÍN;COMIDA DEL CASTRO · el último mes y el que viene;el mes que viene (sin contar robos;EL CASTRO EN CONJUNTO · comida;Quién tira del total;COMIDA DE LA CASA DE REBURRUS"
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_despensa.cmake)
 
     # The debts of El común (E2d, ADR 0079): the year of un_ano.txt with a loan

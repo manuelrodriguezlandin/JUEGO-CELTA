@@ -349,6 +349,7 @@ WorkId ConstructionSystem::open_work(World& world, std::uint8_t type, Settlement
     w.settlement = settlement;
     w.owner = owner;
     w.opened = world.days_elapsed();
+    w.advanced = w.opened;  // P1353
     w.priority = def.cls == kShelter ? kUrgent : kNormal;
     w.x_dm = x_dm;
     w.y_dm = y_dm;
@@ -717,6 +718,9 @@ void ConstructionSystem::process(World& world, SettlementId settlement) {
         if (all[id - 1].home == settlement) household[id - 1] = agenda_->household_of(id);
     }
     collect_houses(world, settlement, household, today, houses_, house_of_);
+    for (Work& w : works_) {
+        if (w.settlement == settlement && w.advanced < 0) w.advanced = today;  // P1353: a save made before it
+    }
     const auto house_idx = [&](PersonId id) { return id < house_of_.size() ? house_of_[id] : kNoHouse; };
 
     // 1. Owners: the heir of the dead and departed (P313).
@@ -1030,7 +1034,9 @@ void ConstructionSystem::process(World& world, SettlementId settlement) {
                     }
                 }
             }
+            const Fixed before = t.done;
             t.done = std::min(t.required, t.done + effective);
+            if (t.done > before) w.advanced = today;  // P1353
             ++taken[(chosen - 1) * kTaskSlots + static_cast<std::size_t>(pos) * 2 + s];
             Assignment a;
             a.person = id;
@@ -1518,6 +1524,7 @@ std::uint64_t ConstructionSystem::state_hash() const noexcept {
         fx(w.posts_quality);
         i64(w.expires);
         h = hash_mix(h, w.condition);
+        i64(w.advanced);  // P1353
     }
     h = hash_mix(h, people_.size());
     for (const PersonState& s : people_) {
@@ -1598,6 +1605,9 @@ void ConstructionSystem::save(Writer& out) const {
         out.i64(f.params[0]);
         out.i64(f.params[1]);
     }
+    // P1353: the day each work last advanced, at the end (a block of before loads without it).
+    out.u32(static_cast<std::uint32_t>(works_.size()));
+    for (const Work& w : works_) out.i64(w.advanced);
 }
 
 bool ConstructionSystem::load(Reader& in) {
@@ -1703,6 +1713,14 @@ bool ConstructionSystem::load(Reader& in) {
             forced.push_back(f);
         }
         if (!in.ok()) return false;
+        // P1353: a block of before ends here (each work's last advance stays unknown).
+        if (!in.at_end()) {
+            if (in.u32() != works.size()) return false;
+            for (Work& w : works) {
+                w.advanced = in.i64();
+                if (!in.ok() || w.advanced < -1) return false;
+            }
+        }
     }
     settlements_ = std::move(settlements);
     works_ = std::move(works);
@@ -1715,30 +1733,35 @@ bool ConstructionSystem::load(Reader& in) {
     return true;
 }
 
+Fixed ConstructionSystem::pile_loads_left(const Work& w) const noexcept {
+    const Fixed hours_per_day = Fixed::from_int(data_.params.hours_per_day);
+    const std::vector<std::uint8_t>& task_ids = data_.works[w.type].tasks;
+    Fixed loads;
+    for (std::size_t pos = 0; pos < w.tasks.size() && pos < task_ids.size(); ++pos) {
+        const TaskState& t = w.tasks[pos];
+        const BuildTaskDef& task = data_.tasks[task_ids[pos]];
+        if (task.haul_share <= Fixed::zero() || task.haul_share >= Fixed::one() || task.days <= Fixed::zero()) continue;
+        Fixed kg;
+        for (const auto& [m, amount] : task.materials) {
+            if (m < data_.materials.size() && data_.materials[m].from_pile) kg += amount * data_.materials[m].carry_kg;
+        }
+        if (kg <= Fixed::zero() || t.required <= t.done) continue;
+        loads += (t.required - t.done) * kg / (task.days * hours_per_day * Fixed::from_int(zone_code::kLoadKg));
+    }
+    return loads;
+}
+
 ConstructionSystem::PileDemand ConstructionSystem::pile_demand(SettlementId settlement) const noexcept {
     PileDemand out;
     bool next_found = false;
-    const Fixed hours_per_day = Fixed::from_int(data_.params.hours_per_day);
     for (const Work& w : works_) {
         if (w.settlement != settlement || w.closed_day >= 0 ||
             (w.status != build_code::kBuilding && w.status != build_code::kHabitable)) {
             continue;
         }
-        const std::vector<std::uint8_t>& task_ids = data_.works[w.type].tasks;
         bool begun = w.real_hours > Fixed::zero();
-        Fixed loads;
-        for (std::size_t pos = 0; pos < w.tasks.size() && pos < task_ids.size(); ++pos) {
-            const TaskState& t = w.tasks[pos];
-            begun = begun || t.done > Fixed::zero();
-            const BuildTaskDef& task = data_.tasks[task_ids[pos]];
-            if (task.haul_share <= Fixed::zero() || task.haul_share >= Fixed::one() || task.days <= Fixed::zero()) continue;
-            Fixed kg;
-            for (const auto& [m, amount] : task.materials) {
-                if (m < data_.materials.size() && data_.materials[m].from_pile) kg += amount * data_.materials[m].carry_kg;
-            }
-            if (kg <= Fixed::zero() || t.required <= t.done) continue;
-            loads += (t.required - t.done) * kg / (task.days * hours_per_day * Fixed::from_int(zone_code::kLoadKg));
-        }
+        for (const TaskState& t : w.tasks) begun = begun || t.done > Fixed::zero();
+        const Fixed loads = pile_loads_left(w);
         if (begun) {
             out.in_progress += loads;
         } else if (!next_found && loads > Fixed::zero()) {
@@ -1747,6 +1770,111 @@ ConstructionSystem::PileDemand ConstructionSystem::pile_demand(SettlementId sett
         }
     }
     return out;
+}
+
+Fixed ConstructionSystem::loads_beyond_pile(const Work& w) const noexcept {
+    const CastroZones* cz = zones_ != nullptr ? zones_->castro(w.settlement) : nullptr;
+    const Fixed pile = cz != nullptr ? cz->stone : Fixed::zero();
+    const Fixed wanted = pile_loads_left(w);
+    return wanted > pile ? wanted - pile : Fixed::zero();
+}
+
+ConstructionSystem::Stall ConstructionSystem::stall_reason(const World& world, const Work& w) const {
+    Stall s;
+    const std::int64_t today = world.days_elapsed();
+    // Being built, or lived in with tasks left (a shelter standing is done).
+    const bool open = w.status == kBuilding || (w.status == kHabitable && data_.works[w.type].cls != kShelter);
+    if (!open || w.advanced < 0 || w.advanced >= today) return s;
+    s.days = today - w.advanced;
+    const auto done = [&](std::uint8_t why) {
+        s.why = why;
+        return s;
+    };
+    if (w.paused) return done(stall_code::kPaused);
+    const bool planned = worked_day_ == today;  // today's plan and assignments are the last day processed
+    // The pile short today for this work (P923): someone went and found no loads.
+    if (planned) {
+        for (const PileShort& ps : pile_short_) {
+            if (ps.work != w.id) continue;
+            s.material = ps.material;
+            s.loads = loads_beyond_pile(w);
+            return done(stall_code::kMaterial);
+        }
+    }
+    // A «no» of the house to an order on this work since it last advanced (P1353: «la casa dijo que no»).
+    for (const Event& e : world.events().between(w.advanced, today)) {
+        if (e.kind != event_kind::kWorkDeclined || e.value != event_kind::work_decline::kNoHurry) continue;
+        const Order* o = world.orders().find(static_cast<OrderId>(e.subject));
+        if (o != nullptr && o->target == w.id) {
+            s.detail = static_cast<std::uint8_t>(e.value);
+            return done(stall_code::kDeclined);
+        }
+    }
+    // No task in its months: the material of the first task it waits for, or the repair months.
+    const std::int32_t month = month_of(date_from_days(world.config().start_year, today).day_of_year);
+    if (available(w, month) == 0) {
+        const BuildWorkDef& def = data_.works[w.type];
+        const std::uint32_t mask = done_mask(w);
+        for (std::size_t p = 0; p < w.tasks.size() && s.material == kNoMaterial; ++p) {
+            if (((mask >> p) & 1U) != 0 || (def.requires_mask[p] & ~mask) != 0) continue;
+            for (const auto& [m, amount] : data_.tasks[def.tasks[p]].materials) {
+                const std::uint8_t material = m == kChosenCover ? w.cover : m;
+                if (material < data_.materials.size() && !in_mask(data_.materials[material].month_mask, month)) {
+                    s.material = material;
+                    break;
+                }
+            }
+        }
+        return done(stall_code::kSeason);
+    }
+    if (agenda_ == nullptr || w.owner == kNobody) return done(stall_code::kPeople);
+    // The house: who of it went to a work today, and what its adults do.
+    const PersonId house = agenda_->household_of(w.owner);
+    const std::span<const Person> all = world.people().all();
+    const std::int32_t adult_age = agenda_->data().params.adult_age;
+    std::vector<std::pair<std::uint8_t, std::uint32_t>> counts;  // (activity, slots)
+    std::uint32_t slots = 0;
+    bool building = false;
+    for (const PersonId id : world.people().living()) {
+        if (all[id - 1].home != w.settlement || agenda_->household_of(id) != house) continue;
+        if (People::age_years(all[id - 1], today) < adult_age) continue;
+        ++s.adults;
+        s.adult = s.adults == 1 ? id : kNobody;
+        for (std::size_t slot = 0; slot < agenda_code::kEvening; ++slot) {
+            const SlotPlan* p = planned ? agenda_->plan(id, slot) : nullptr;
+            if (p == nullptr || p->activity == agenda_code::kNone || p->activity == agenda_code::kRest) continue;
+            if (p->activity == data_.build_activity) {
+                building = true;  // went to a work (another, or none she could take)
+                continue;
+            }
+            ++slots;
+            auto it = std::find_if(counts.begin(), counts.end(), [&](const auto& c) { return c.first == p->activity; });
+            if (it == counts.end()) {
+                counts.emplace_back(p->activity, 1U);
+            } else {
+                ++it->second;
+            }
+        }
+    }
+    if (building) {
+        // Someone of the house built today, and not on this work: on which (the first by id).
+        for (const Assignment& a : today_) {
+            if (a.work == w.id || agenda_->household_of(a.person) != house) continue;
+            if (s.other == kNoWork || a.work < s.other) s.other = a.work;
+        }
+        if (s.other != kNoWork) return done(stall_code::kOtherWork);
+    }
+    // The most done first (ties: the lowest code), then the second.
+    std::stable_sort(counts.begin(), counts.end(), [](const auto& a, const auto& b) {
+        return a.second != b.second ? a.second > b.second : a.first < b.first;
+    });
+    if (!counts.empty()) {
+        s.activity = counts[0].first;
+        s.all_same = counts[0].second == slots;
+    }
+    if (counts.size() > 1) s.activity2 = counts[1].first;
+    if (counts.empty() && building) s.activity = data_.build_activity;  // went, and found no task she could take
+    return done(stall_code::kPeople);
 }
 
 Fixed ConstructionSystem::pile_taken(SettlementId settlement) const noexcept {

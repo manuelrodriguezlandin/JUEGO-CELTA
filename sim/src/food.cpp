@@ -2218,7 +2218,7 @@ std::size_t FoodSystem::looks_made(const World& world, std::size_t crop) const {
 }
 
 HarvestForecast FoodSystem::harvest_forecast(const World& world, SettlementId settlement, std::span<const PersonId> members,
-                                             std::int64_t area_m2, std::size_t crop) const {
+                                             std::int64_t area_m2, std::size_t crop, bool with_high) const {
     HarvestForecast out;
     if (!enabled_for(settlement) || members.empty() || crop >= kCrops || area_m2 <= 0) return out;
     const FoodParams& p = data_.params;
@@ -2246,7 +2246,9 @@ HarvestForecast FoodSystem::harvest_forecast(const World& world, SettlementId se
     out.kg_lo = (base * f.lo).floor_int();
     out.kg_hi = (base * f.hi).floor_int();
     const Fixed persons = Fixed::from_int(static_cast<std::int32_t>(members.size()));
-    out.kcal_lo = crop_yield(area_m2, f.lo * house, Fixed::one(), keep_hectares(persons, crop), crop).kcal;
+    const Fixed keep = keep_hectares(persons, crop);
+    out.kcal_lo = crop_yield(area_m2, f.lo * house, Fixed::one(), keep, crop).kcal;
+    if (with_high) out.kcal_hi = crop_yield(area_m2, f.hi * house, Fixed::one(), keep, crop).kcal;
     const ClimateParams& c = data_.climate;
     out.word = f.centre >= p.forecast_good ? forecast_code::kGood
                : f.centre >= c.scarce_threshold ? forecast_code::kNormal
@@ -3235,6 +3237,8 @@ void FoodSystem::save(Writer& out) const {
 bool FoodSystem::load(Reader& in) {
     processed_.clear();  // derived: the groups of a day of the world before
     forecast_cache_.clear();
+    children_.clear();  // derived: the children index of the world before
+    children_seen_ = 0;
     // The meals of a led person belong to one day of this world (601).
     meals_.clear();
     meals_day_ = -1;

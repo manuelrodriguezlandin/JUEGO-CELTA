@@ -438,6 +438,25 @@ TEST_CASE("Woodpile (P510): short, people go for wood; empty, poor fire; no fire
     CHECK(systems.zones->state_hash() == again.zones->state_hash());
 }
 
+TEST_CASE("P1403: with no work asking, the pile stops at what the dearest work of the epoch asks, at least monton_sobra_cargas") {
+    FoundingSetup a = founding(42, true);
+    const SettlementId castro = a.founded;
+    // The hut at its largest diameter (5.5 m): 150 baskets of wall x 5.5/4 and
+    // 40 of floor x (5.5/4)^2, about 282 loads; the floor of 100 is below it.
+    const Fixed dearest = a.zones->pile_dearest(a.world->date().year);
+    CHECK(dearest > Fixed::from_int(270));
+    CHECK(dearest < Fixed::from_int(295));
+    // Out of every epoch of the works: nothing.
+    CHECK(a.zones->pile_dearest(from_bce(5000)) == Fixed::zero());
+    const Fixed asked = a.zones->pile_asked(castro);
+    const Fixed floor = Fixed::from_int(a.zones->data().params.pile_plenty_loads);
+    if (asked > Fixed::zero()) {
+        CHECK(a.zones->pile_line(castro) == asked + floor);
+    } else {
+        CHECK(a.zones->pile_line(castro) == dearest);
+    }
+}
+
 TEST_CASE("Stores that stop (P1306, P1352): over the line nobody goes, below 80 % they come back; save and load") {
     FoundingSetup a = founding(42, true);
     const SettlementId castro = a.founded;

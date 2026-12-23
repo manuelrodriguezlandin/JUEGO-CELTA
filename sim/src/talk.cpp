@@ -151,6 +151,22 @@ std::optional<TalkText> read_text(const json::Value& v, std::string& error) {
             }
             t.no_answer = true;
         }
+        // P1355: the marks of who can say it after the evening's «de oídas».
+        for (const auto& [key, flag] : {std::pair<const char*, bool*>{"testigo", &t.witness}, {"oidas", &t.hearsay},
+                                        {"sin_sujeto", &t.no_subject}}) {
+            if (const json::Value* mark = v.find(key)) {
+                const std::optional<bool> b = mark->as_bool();
+                if (!b || !*b) {
+                    error = std::string(key) + " must be true";
+                    return std::nullopt;
+                }
+                *flag = true;
+            }
+        }
+        if (t.witness && t.hearsay) {
+            error = "testigo and oidas cannot go together";
+            return std::nullopt;
+        }
     }
     if (t.text.empty()) {
         error = "empty text";
@@ -499,6 +515,9 @@ TalkLoadResult talk_from_json(const json::Value& document, const AgendaData& age
             if (text->today_only) h = hash_mix(h, 0x484F59ULL);  // "HOY"
             if (text->not_to_face) h = hash_mix(h, 0x434152ULL);  // "CAR" (a la cara)
             if (text->no_answer) h = hash_mix(h, 0x534E52ULL);    // "SNR" (sin respuesta)
+            if (text->witness) h = hash_mix(h, 0x545354ULL);      // "TST" (testigo)
+            if (text->hearsay) h = hash_mix(h, 0x4F4944ULL);      // "OID" (oídas)
+            if (text->no_subject) h = hash_mix(h, 0x53534AULL);   // "SSJ" (sin sujeto)
             tpl.texts.push_back(std::move(*text));
         }
         // P1289: the group of answers of the template (one of its topic's «grupos»); none, the topic's own.
