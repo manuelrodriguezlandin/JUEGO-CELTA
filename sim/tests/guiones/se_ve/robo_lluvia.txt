@@ -1,0 +1,5 @@
+# ADR 0063 §21.5.8 y §21.5.11 (P1447, P1450): el robo que nadie oyó se titula
+# como lo que se verá al alba, y sin huellas la parada lo dice. Semilla 42:
+# la noche del 13-IV llueve.
+seguir hasta aviso
+fin

@@ -885,8 +885,9 @@ TEST_CASE("The herd after its QA 1: ganado, gente, the assembly, one line per sl
     CHECK(herd_lines > 0);
 }
 
+// Seed 1 (5 until ADR 0063 §21.5: the claims of thefts not known say nothing, and P1446 moved the draws).
 TEST_CASE("The text tells the conflicts of the thefts with Iria's words (ADR 0063 §11.4, P718)") {
-    text::GameOptions o = options(5);
+    text::GameOptions o = options(1);
     o.founding.neighbours = true;
     o.founding.conflicts = true;
     o.details = true;
@@ -1493,8 +1494,8 @@ TEST_CASE("Stage 4b text: a theft stops the time once (W15), the party is told a
     // 0085 (P1413): what the dawn will show, not who it was: that night it rains.
     CHECK(before.find("Esta noche, sin que nadie lo oiga, se llevan la vaca de la casa de Vecius; al alba, con la lluvia, no habrá huellas que seguir.") !=
           std::string::npos);
-    CHECK(before.find("ROBO DE ESTA NOCHE · La casa de Vecius · la vaca · la lluvia borra las huellas") != std::string::npos);
-    CHECK(before.find("ROBO DE ESTA NOCHE · La casa de Vecius") != std::string::npos);
+    CHECK(before.find("ROBO DE ANOCHE · La casa de Vecius · la vaca · nadie lo oyó; al alba: la lluvia borra las huellas") != std::string::npos);
+    CHECK(before.find("ROBO DE ANOCHE · La casa de Vecius") != std::string::npos);
     CHECK(game->stats().theft_stops == 1);
     // The stop: tomorrow's orders 802 and 803. 0085: nobody knows they are from
     // far away, so «hablar» is taken too (with the far ones, the leader decides).
@@ -1548,7 +1549,7 @@ TEST_CASE("Stage 4b text (P1084): a theft nobody can go after stops only «segui
     const std::unique_ptr<text::TextGame> followed = lame_game();
     const std::string out = play(*followed, {"seguir hasta aviso"});
     CHECK(out.find("(Se corta el tiempo tras 24 días: esta noche se han llevado ganado.)") != std::string::npos);
-    CHECK(out.find("ROBO DE ESTA NOCHE · La casa de Vecius · la vaca") != std::string::npos);
+    CHECK(out.find("ROBO DE ANOCHE · La casa de Vecius · la vaca") != std::string::npos);
     CHECK(out.find("  No hay dos que puedan ir tras ellos. Nadie sale; la casa de Vecius lo reclamará.") != std::string::npos);
     CHECK(out.find("  Para la próxima: postura atentos|peligro | papel <persona> vigia") != std::string::npos);
     CHECK(out.find("perseguir ya") == std::string::npos);
@@ -1558,7 +1559,7 @@ TEST_CASE("Stage 4b text (P1084): a theft nobody can go after stops only «segui
     const std::unique_ptr<text::TextGame> days = lame_game();
     const std::string stepped = play(*days, {"dia 30"});
     CHECK(stepped.find("esta noche se han llevado ganado") == std::string::npos);
-    CHECK(stepped.find("ROBO DE ESTA NOCHE") == std::string::npos);
+    CHECK(stepped.find("\nROBO DE ") == std::string::npos);
     CHECK(days->stats().theft_stops == 0);
     CHECK(days->world().days_elapsed() == followed->world().days_elapsed() + 6);
 }
@@ -1634,11 +1635,11 @@ TEST_CASE("QA 1 of 4b (PT1, P1098): the lines of the war are never cut by «… 
     std::string out;
     for (int i = 0; i < 14; ++i) {
         out = play(*game, {"seguir"});
-        if (out.find("ROBO DE ESTA NOCHE") != std::string::npos && out.find(" más («novedades» las da todas).\n") != std::string::npos) break;
+        if (out.find("\nROBO DE ") != std::string::npos && out.find(" más («novedades» las da todas).\n") != std::string::npos) break;
     }
     const std::size_t cut = out.find(" más («novedades» las da todas).\n");
     REQUIRE(cut != std::string::npos);  // a long report, cut
-    REQUIRE(out.find("ROBO DE ESTA NOCHE") != std::string::npos);
+    REQUIRE(out.find("\nROBO DE ") != std::string::npos);
     // The theft of tonight and the other lines of the war before the cut line, not hidden in it.
     const std::size_t theft = out.find("Esta noche, sin que nadie lo oiga, se llevan");
     CHECK(theft != std::string::npos);

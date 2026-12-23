@@ -1321,6 +1321,8 @@ void corrupt_conflict_blocks(bool neighbours, bool defence = false, bool plan = 
     if (defence) REQUIRE(!setup.needs->wounds().empty());
     // 0085: the thefts against us left their cases (the conflicts' seventh part).
     if (defence) REQUIRE(!setup.conflicts->theft_cases().empty());
+    // ADR 0063 §21.5 (P1447): ... with the trail at dawn of each (the eighth part, after the seventh).
+    if (defence) CHECK(setup.conflicts->theft_cases().front().dawn != theft_code::kHowUnread);
     if (plan) {
         // Stage 4b: a sequel (the needs' block after the wounds) and a role
         // given (the conflicts' sixth part).

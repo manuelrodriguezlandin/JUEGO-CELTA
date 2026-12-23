@@ -1,0 +1,17 @@
+# ADR 0063 §21.5.10 (P1449): en Una vida, «robos» se lee y quien encabeza la casa
+# robada da las órdenes del caso. Semilla 9: eres Veroblius; la segunda noche
+# (robo-forzado, solo --pruebas) se llevan dos cabras de tu casa y no se sabe quién fue.
+llevar Veroblius
+seguir
+seguir
+perseguir dejar
+dormir
+robo-forzado Veroblius
+dormir
+seguir
+seguir
+seguir
+dormir
+robos
+dejarlo 2
+fin

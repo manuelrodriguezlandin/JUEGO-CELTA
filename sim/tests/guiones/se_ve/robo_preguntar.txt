@@ -1,0 +1,12 @@
+# ADR 0063 §21.5.4 (P1443): quien va a preguntar vuelve con algo que decir.
+# Semilla 42: Medamus va donde los del otro lado del río; un vecino que no
+# está en la lista lo dice; la ayuda nombra la investigación.
+seguir hasta aviso
+perseguir dejar
+dia
+preguntar Medamus 1 7
+preguntar Medamus 1 4
+dia
+robos
+ayuda
+fin

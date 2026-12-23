@@ -1616,6 +1616,15 @@ bool TextGame::execute_person(std::string_view command_view, std::span<const std
         lead_command(command, rest, out);  // P1100: only if she leads the party
         return true;
     }
+    if (vida() && (command == "robos" || command == "acusar" || command == "ver-ganado" || command == "ver_ganado" ||
+                   command == "preguntar" || command == "dejarlo")) {
+        theft_command(command == "ver_ganado" ? std::string("ver-ganado") : command, rest, out);  // P1449
+        return true;
+    }
+    if (vida() && command == "robo-forzado" && options_.details) {
+        theft_test_hook(rest, out);  // P1438, also in Una vida (P1449: the case of your house)
+        return true;
+    }
     if (command == "sabes") {
         show_known(out);
         return true;
@@ -1860,6 +1869,18 @@ std::vector<TimeCut> TextGame::cuts_in(std::size_t slot) const {
             t.who = w.members.front();
         }
     }
+    // P1449 (P1441): what is known of the theft against her house cuts the night, as in El común.
+    if (slot == agenda_code::kSlots - 1 && copy_systems_.conflicts != nullptr && copy_systems_.conflicts->defence_on() && house != kNobody) {
+        for (const CaseStop& stop : case_stops(*copy_systems_.conflicts, *copy_, copy_->days_elapsed())) {
+            const TheftCase* k = copy_systems_.conflicts->theft_case(stop.number);
+            if (k == nullptr || agenda_->household_of(k->house) != house) continue;
+            TimeCut& t = cuts.emplace_back();
+            t.slot = static_cast<std::uint8_t>(slot);
+            t.kind = cut_code::kConflict;
+            t.detail = cut_conflict::kTheftCase;
+            t.who = stop.number;
+        }
+    }
     // M1c (ADR 0075, §10.8): the fire of a burn of her castro escaped, the night it is told.
     if (slot == agenda_code::kSlots - 1) {
         const std::int64_t day = copy_->days_elapsed();
@@ -1912,6 +1933,7 @@ std::string TextGame::cut_words(const TimeCut& c) const {
         case cut_code::kAssemblyEve: return "mañana es la asamblea";
         // P806 (Antía's words, for Iria): a fight of her house, her house set aside.
         case cut_code::kConflict:
+            if (c.detail == cut_conflict::kTheftCase) return "lo que se sabe del robo de tu casa";  // P1449 (Iria §21.6.1, the title)
             if (c.detail == cut_conflict::kLeaveWarning) {  // P946 (Antía's words, for Iria)
                 return "en " + conflict_house(static_cast<PersonId>(c.who)) + " hablan de irse por lo de tu casa";
             }

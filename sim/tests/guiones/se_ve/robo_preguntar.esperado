@@ -1,0 +1,8 @@
+ADR 0063 §21.5.4 (P1443): preguntar vuelve con algo; sin número de orden fuera de --pruebas.
+opciones: --seed 42 --sin-trueque
++ No hay ningún vecino con ese número.
++ Medamus volvió de donde viven los del otro lado del río: «
++ Medamus fue a preguntar donde viven los del otro lado del río: 
++ robos · acusar <robo> <vecino> · ver-ganado <robo> <vecino> · preguntar <persona> <robo> <vecino> · dejarlo <robo>
+- orden 2
+- aplicada

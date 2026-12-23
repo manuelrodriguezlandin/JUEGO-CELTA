@@ -223,6 +223,7 @@ public:
         bool house = false;
         std::uint32_t joined = 1;  // lines it joins (P1298; 1, a line of its own)
         std::vector<std::string> parts;  // the lines it joins, as they were (shown by «novedades»)
+        std::uint32_t story = 0;         // P1451: the theft case it belongs to (0: none); its lines go together
     };
     struct ReportText {
         std::int64_t day = 0;       // days elapsed when it was written
@@ -641,6 +642,8 @@ private:
         std::vector<std::size_t> events;  // the case's events of the day (told in the stop, not in the news)
     };
     std::vector<CaseStop> case_stops(const ConflictSystem& cs, const World& w, std::int64_t day) const;
+    std::uint32_t story_of(const Event& e, std::size_t index) const;
+    std::string sworn_close_line(const Event& e, const Conflict& c, const ConflictSystem& source, const World& lived) const;
     std::string case_future_line(const TheftCase& k, const ConflictSystem& cs, const World& w, std::int64_t day) const;
     void show_case_stop(std::ostream& out) const;
     std::vector<std::string> fight_stops(std::uint32_t& kinds) const;

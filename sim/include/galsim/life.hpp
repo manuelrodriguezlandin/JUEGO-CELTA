@@ -137,6 +137,7 @@ namespace cut_conflict {
 inline constexpr std::uint8_t kFight = 1;     // a conflict of her house ended in a fight (who: the conflict)
 inline constexpr std::uint8_t kSetAside = 2;  // the other houses set hers aside (who: the conflict)
 inline constexpr std::uint8_t kLeaveWarning = 3;  // a house talks of leaving because of hers (who: that house; the text, P946)
+inline constexpr std::uint8_t kTheftCase = 4;     // more is known of the theft against her house (who: the case; the text, P1449)
 }  // namespace cut_conflict
 namespace cut_body {
 inline constexpr std::uint8_t kVeryTired = 1;

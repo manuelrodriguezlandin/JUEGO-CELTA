@@ -15,6 +15,7 @@
 #include "galsim/life.hpp"
 #include "galsim/neighbours.hpp"
 #include "galsim/orders.hpp"
+#include "galsim/people.hpp"
 #include "galsim/scenario.hpp"
 
 using namespace galsim;
@@ -496,4 +497,93 @@ TEST_CASE("0085 P1411: the enclosure at night: a theft heard is cut there; what 
     MESSAGE("thefts cut at the enclosure: " << pens);
     CHECK(pens > 0);
     CHECK(saved);
+}
+
+TEST_CASE("ADR 0063 §21.5 (P1443, P1446): asking comes back with something; a denial claims the insult, closed by the proof") {
+    // A case not known whose thief is a castro (the accusable ones).
+    const auto castro_case = [](const FoundingSetup& s) -> const TheftCase* {
+        for (const TheftCase& k : s.conflicts->theft_cases()) {
+            if (k.phase == theft_code::kOpen && k.state != theft_code::kKnown && k.day + 2 <= s.world->days_elapsed() &&
+                s.neighbours->neighbours().neighbours[k.thief].kind != neighbour_code::kGroup) {
+                return &k;
+            }
+        }
+        return nullptr;
+    };
+    bool asked = false;
+    bool denied = false;
+    for (std::uint64_t seed = 1; seed <= 20 && !(asked && denied); ++seed) {
+        FoundingSetup s = defended(seed);
+        const TheftCase* k = nullptr;
+        for (int d = 0; d < 8 * 365 && k == nullptr; ++d) {
+            s.world->step_days(1);
+            k = castro_case(s);
+        }
+        if (k == nullptr) continue;
+        const std::uint32_t number = k->number;
+        const std::uint8_t thief = k->thief;
+        const PersonId house = k->house;
+        if (!asked) {
+            // P1443: someone of the castro goes to ask in the thief's castro; the answer the same day.
+            PersonId who = kNobody;
+            for (const PersonId id : s.world->people().living()) {
+                const Person& p = s.world->people().all()[id - 1];
+                const std::int64_t age = People::age_years(p, s.world->days_elapsed());
+                if (p.home == s.founded && age >= 20 && age <= 40) {
+                    who = id;
+                    break;
+                }
+            }
+            REQUIRE(who != kNobody);
+            REQUIRE(s.world->submit_order(order(*s.world, order_kind::kAskAround, who, thief, number)) != kNoOrder);
+            // Saved the night before: the order and its case go with the game.
+            const std::vector<std::byte> save = s.world->save();
+            WorldConfig config;
+            config.seed = 7;
+            World loaded(config);
+            const CastroSetup systems = setup_castro(loaded, 0, kDataDir);
+            REQUIRE_MESSAGE(systems, systems.error);
+            REQUIRE(loaded.load(save));
+            s.world->step_days(1);
+            loaded.step_days(1);
+            CHECK(loaded.state_hash() == s.world->state_hash());
+            std::int32_t backs = 0;
+            for (const Event& e : s.world->events().between(s.world->days_elapsed(), s.world->days_elapsed())) {
+                if (e.kind != event_kind::kAskBack) continue;
+                ++backs;
+                CHECK(e.subject == who);
+                CHECK(e.object == thief);
+                CHECK(theft_code::number_of(e.value) == number);
+                if (theft_code::act_of(e.value) == theft_code::kAskSeen) CHECK(s.conflicts->theft_cases()[number - 1].proof);
+            }
+            CHECK(backs <= 1);
+            asked = backs == 1;
+            if (s.conflicts->theft_cases()[number - 1].state == theft_code::kKnown) continue;
+        }
+        if (denied) continue;
+        // P1446: accusing the thief: if they deny, the same insult as an accusation in false.
+        const std::size_t before = s.conflicts->conflicts().size();
+        REQUIRE(s.world->submit_order(order(*s.world, order_kind::kAccuse, house, thief, number)) != kNoOrder);
+        s.world->step_days(1);
+        bool denial = false;
+        for (const Event& e : s.world->events().between(s.world->days_elapsed(), s.world->days_elapsed())) {
+            denial = denial || (e.kind == event_kind::kAccusation && theft_code::act_of(e.value) == theft_code::kDenied);
+        }
+        if (!denial) continue;
+        std::uint32_t insult = 0;
+        for (std::size_t i = before; i < s.conflicts->conflicts().size(); ++i) {
+            const Conflict& c = s.conflicts->conflicts()[i];
+            if (c.cause == conflict_code::kCauseInsults && c.neighbour == thief && !c.ours_complain) insult = c.id;
+        }
+        REQUIRE(insult != 0);
+        CHECK(s.conflicts->sworn_insults(*s.world, s.conflicts->theft_cases()[number - 1]).size() == 1);
+        if (s.conflicts->get(insult)->open() && s.conflicts->theft_cases()[number - 1].phase != theft_code::kClosed) {
+            REQUIRE(s.conflicts->clue_for_test(*s.world, number, theft_code::kClueHerd, thief));
+            CHECK_FALSE(s.conflicts->get(insult)->open());
+            CHECK(s.conflicts->get(insult)->outcome == conflict_code::kFadeAway);
+            denied = true;
+        }
+    }
+    CHECK(asked);
+    CHECK(denied);
 }

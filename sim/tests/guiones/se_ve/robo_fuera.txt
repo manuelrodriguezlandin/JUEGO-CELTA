@@ -1,0 +1,18 @@
+# ADR 0063 §21.5.3 (P1442): a los de fuera no se les acusa, y el juego lo
+# dice. Semilla 42: las sospechas incluyen a los del norte (gente de fuera);
+# tras el 30-IV ya no dudan de ellos, y «acusar 1 norte» explica por qué no.
+seguir hasta aviso
+perseguir dejar
+dia
+semana
+semana
+robos
+acusar 1 4
+dia
+ver-ganado 1 4
+seguir hasta aviso
+robos
+acusar 1 norte
+acusar 1 monte
+acusar 1 7
+fin

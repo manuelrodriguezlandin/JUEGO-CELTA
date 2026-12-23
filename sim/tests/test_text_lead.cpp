@@ -84,12 +84,12 @@ TEST_CASE("CG1 (P1101, P1184): saved at the stop of a theft and loaded, the stop
         std::string stop;
         for (int i = 0; i < 400 && game->stats().theft_stops == 0; ++i) stop = run(*game, {"seguir hasta aviso"});
         REQUIRE(game->stats().theft_stops == 1);
-        REQUIRE(stop.find("ROBO DE ESTA NOCHE") != std::string::npos);
+        REQUIRE(stop.find("\nROBO DE ") != std::string::npos);
         std::string intro;
         const std::unique_ptr<text::TextGame> resumed = save_and_load(*game, o, "robo" + std::to_string(seed), intro);
         // The stop itself, word by word (the rest of the report is that of a
         // new session: the table in full, the news of that day only).
-        CHECK(from(intro, "\nROBO DE ESTA NOCHE") == from(stop, "\nROBO DE ESTA NOCHE"));
+        CHECK(from(intro, "\nROBO DE ") == from(stop, "\nROBO DE "));
         const std::string straight = run(*game, {"dia"});
         const std::string loaded = run(*resumed, {"dia"});
         CHECK(loaded == straight);  // P1184 closed by the despensa v2 (D2): the larder's line too
@@ -323,7 +323,7 @@ TEST_CASE("JU1 (P1189): «juntar» with no more than «ya» warns and applies; w
 
 
 // Calidad 0082 (6): «hablaste con ellos» when she leads the party, they reach the thieves and she
-// said «encuentro hablar». Seed 62 (seed 11 until P1411 and P1432, the enclosure and the clue of the speech,
+// said «encuentro hablar». Seed 34 (seed 62 until ADR 0063 §21.5, the investigation's QA 1; seed 11 until P1411 and P1432, the enclosure and the clue of the speech,
 // moved the log of the thefts; seed 9 until P1403, the pile's line with no work, moved the agenda again; seed 2 until P1352, the stores that stop), the first card: at each theft she leads («dias» stops there),
 // «perseguir ya» and «encuentro hablar»; the party that reaches the thieves talks with them (found
 // by playing the seeds from 1; seed 18 of calidad 0082c changed with calidad 0082 d, B2: a death
@@ -331,7 +331,7 @@ TEST_CASE("JU1 (P1189): «juntar» with no more than «ya» warns and applies; w
 // calidad 0082 e: the slaughter's event 77 moves the draws of the thefts).
 TEST_CASE("Calidad 0082: in Una vida the party you lead reaches the thieves and you talk with them") {
     std::string error;
-    const std::unique_ptr<text::TextGame> game = text::TextGame::create(lead_options(62, true), error);
+    const std::unique_ptr<text::TextGame> game = text::TextGame::create(lead_options(34, true), error);
     REQUIRE_MESSAGE(game != nullptr, error);
     (void)run(*game, {"elegir 1"});
     bool talked = false;

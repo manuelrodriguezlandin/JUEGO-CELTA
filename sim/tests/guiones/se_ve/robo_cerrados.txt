@@ -1,0 +1,16 @@
+# ADR 0063 §21.5.6-§21.5.7 y §21.5.11 (P1445, P1446, P1450): «robos» con lo
+# sabido y lo acabado, las líneas cortas de cada acto y la huella de acusar.
+# Semilla 42: se acusa a los del otro lado del río (lo juran), quedan limpios
+# al enseñar su ganado y el caso pasa a «Sabidos y acabados» con la huella.
+seguir hasta aviso
+perseguir dejar
+dia
+semana
+semana
+acusar 1 4
+dia
+robos
+ver-ganado 1 4
+seguir hasta aviso
+robos
+fin

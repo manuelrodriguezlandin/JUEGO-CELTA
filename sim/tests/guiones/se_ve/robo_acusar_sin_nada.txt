@@ -1,0 +1,8 @@
+# ADR 0063 §21.5.7 (P1446): acusar a quien nadie señalaba lleva aviso.
+# Semilla 42: nadie ha dicho nada de los de abajo en el robo del 13-IV.
+seguir hasta aviso
+perseguir dejar
+dia
+acusar 1 2
+dia
+fin

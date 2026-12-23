@@ -584,9 +584,15 @@ OrderResult ConflictSystem::on_theft_order(World& world, const Order& order) {
     if (order.kind == order_kind::kAskNeighbour && q[0] != theft_code::kAskShowHerd) return OrderResult::not_mine();
     if (order.kind == order_kind::kLetBe && q[0] != theft_code::kLetBeCase) return OrderResult::not_mine();
     if (!defence_on()) return OrderResult::rejected(order_reason::kNotPossible);
-    // Una vida: what the house robbed does is its head's (P1417), not the player's.
-    if (life_ != nullptr && life_->mode() == play_mode::kLife) return OrderResult::rejected(order_reason::kNotInMode);
+    // Una vida: what the house robbed does is its head's (P1417); P1449: the
+    // player's only if the person she lives heads it (and asks going herself).
+    const bool life = life_ != nullptr && life_->mode() == play_mode::kLife;
     const std::int64_t today = world.days_elapsed();
+    const auto heads_it = [&](const TheftCase& k) {
+        if (life_->led() == kNobody || assembly_ == nullptr) return false;
+        const std::vector<PersonId> members = members_of(world, current_house(world, k.house));
+        return !members.empty() && assembly_->head_of(world, members, today) == life_->led();
+    };
     const auto castro = [&](std::int64_t n) {
         return n >= 0 && n < neighbour_code::kCount && neighbours_->neighbours().neighbours[static_cast<std::size_t>(n)].kind !=
                                                            neighbour_code::kGroup &&
@@ -605,6 +611,7 @@ OrderResult ConflictSystem::on_theft_order(World& world, const Order& order) {
         if (k == nullptr || k->phase == theft_code::kClosed || k->state == theft_code::kKnown) {
             return OrderResult::rejected(order_reason::kNotPossible);
         }
+        if (life && (order.target != life_->led() || !heads_it(*k))) return OrderResult::rejected(order_reason::kNotInMode);
         if (go_block(world, order.target) == chase_code::kGoBed || asking_today(order.target, today)) {
             return OrderResult::rejected(order_reason::kNotPossible);
         }
@@ -638,6 +645,7 @@ OrderResult ConflictSystem::on_theft_order(World& world, const Order& order) {
         if (it->phase == theft_code::kClosed || (number != 0 && it->number != static_cast<std::uint64_t>(number))) continue;
         if (it->house == house || current_house(world, it->house) == current_house(world, house)) k = &*it;
     }
+    if (life && (k == nullptr || !heads_it(*k))) return OrderResult::rejected(order_reason::kNotInMode);
     if (k == nullptr || k->state == theft_code::kKnown) return OrderResult::rejected(order_reason::kNotPossible);
     const std::uint8_t n = static_cast<std::uint8_t>(neighbour);
     if (order.kind == order_kind::kAccuse) {

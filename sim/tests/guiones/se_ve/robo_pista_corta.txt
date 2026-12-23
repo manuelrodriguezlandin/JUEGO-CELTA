@@ -1,0 +1,14 @@
+# ADR 0063 §21.5.2 (P1441): la pista fuerte corta el tiempo con una parada
+# corta del caso. Semilla 42: el robo del 13-IV, acusar a los del otro lado
+# del río y pedirles ver su ganado; quedan limpios y solo quedan los del norte
+# (30-IV): «seguir hasta aviso» para ese día con lo que se sabe del robo.
+seguir hasta aviso
+perseguir dejar
+dia
+semana
+semana
+acusar 1 4
+dia
+ver-ganado 1 4
+seguir hasta aviso
+fin

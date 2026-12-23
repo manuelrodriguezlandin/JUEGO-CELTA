@@ -141,6 +141,7 @@ struct DvTotals {
     std::int64_t dv1b_contradictions = 0;  // the figures said below the word, or above it without «(aún …)»
     std::int64_t dv1b_still = 0;           // words with «(aún …)» (report)
     std::int64_t dv1b_old_differs = 0;     // house-days the old rule (of the rounded figure) said another word (report)
+    std::int64_t dv1c_run = 0;             // DV1c (P1453): the longest run of days of a house with «(aún …)»
     // DV8 (report)
     std::int64_t larder_ns = 0;
     std::int64_t person_days = 0;
@@ -205,6 +206,7 @@ bool play_dv(std::uint64_t seed, std::int64_t years, Tanda tanda, std::int32_t s
     t.near_days = near_days;
     // DV5
     std::vector<Sample> samples;
+    std::map<PersonId, std::pair<std::int64_t, std::int64_t>> still_run;  // DV1c: house -> (last day with «(aún …)», run)
     std::map<PersonId, std::vector<std::int64_t>> hit_days;  // hunger (a member 7 days below 80 %) or help received
     bool spare_autumn = false;
     bool spare_ever = false;
@@ -246,6 +248,12 @@ bool play_dv(std::uint64_t seed, std::int64_t years, Tanda tanda, std::int32_t s
                 ++t.dv1b_checks;
                 if (said.said < said.state || (said.said > said.state && !said.still)) ++t.dv1b_contradictions;
                 t.dv1b_still += said.still ? 1 : 0;
+                if (said.still) {
+                    auto& [day, run] = still_run[h.house];
+                    run = day == today - 1 ? run + 1 : 1;
+                    day = today;
+                    t.dv1c_run = std::max(t.dv1c_run, run);
+                }
                 t.dv1b_old_differs += said.old_state != said.state ? 1 : 0;
             }
         }
@@ -525,6 +533,14 @@ int run_despensa2(std::int64_t seeds, std::int64_t years, std::int64_t long_seed
               static_cast<long long>(t.dv1b_contradictions), static_cast<long long>(t.dv1b_checks), static_cast<long long>(t.dv1b_still),
               static_cast<long long>(t.dv1b_old_differs),
               t.dv1b_checks > 0 ? 100.0 * static_cast<double>(t.dv1b_old_differs) / static_cast<double>(t.dv1b_checks) : 0.0));
+
+    // DV1c (P1453, informative): the house-days with «(aún …)» and the longest run of one house.
+    {
+        const double share = t.dv1b_checks > 0 ? 100.0 * static_cast<double>(t.dv1b_still) / static_cast<double>(t.dv1b_checks) : 0.0;
+        std::printf("DV1c (informe, P1453): casa-días con «(aún …)» %.2f %% de %lld (<= 8); racha más larga de una casa %lld días (<= 30)%s\n",
+                    share, static_cast<long long>(t.dv1b_checks), static_cast<long long>(t.dv1c_run),
+                    share > 8.0 || t.dv1c_run > 30 ? "  AVISO: a Roi (sería la permanencia la que sobra)" : "");
+    }
 
     // DV2
     {

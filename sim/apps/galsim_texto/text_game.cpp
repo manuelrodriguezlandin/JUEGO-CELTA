@@ -635,7 +635,8 @@ std::unique_ptr<TextGame> TextGame::load(const GameOptions& options, std::span<c
             // P1100 (E1 of Uxía's QA 2): her 802 and 803 go with her decisions,
             // for the day of the party: tomorrow (said at dawn) or the day
             // after (said the night of the theft); the target is the house robbed.
-            const bool chase = r.kind == order_kind::kChase || r.kind == order_kind::kEncounter;
+            // P1449: those of the case of her house (826-829) if she heads it, for tomorrow.
+            const bool chase = r.kind == order_kind::kChase || r.kind == order_kind::kEncounter || order_kind::is_theft(r.kind);
             // E2d (§16.6): her 903-906 go with her decisions too.
             const bool economy = r.kind >= order_kind::kLifeAskLoan && r.kind <= order_kind::kLifeForgive;
             fits = fits && (chase ? (r.day == today + 1 || r.day == today + 2) && r.target >= 1 && r.target <= all.size()
@@ -1008,6 +1009,7 @@ void TextGame::report(std::ostream& final_out) {
         for (const CaseStop& stop : case_stops(*conflicts_, world_, today)) in_stop.insert(in_stop.end(), stop.events.begin(), stop.events.end());
     }
     const Event* const log_base = world_.events().events().data();
+    std::vector<std::uint32_t> story;
     for (const Event& e : world_.events().between(reported_until_ + 1, today)) {
         if (!deferred.empty() && (e.kind != event_kind::kWound || e.day != deferred_day)) flush_deferred();
         tag_lines(e.day);
@@ -1452,6 +1454,11 @@ void TextGame::report(std::ostream& final_out) {
                 break;
         }
         tag_from(std::max(lines_before, info.size()), news_info(e));  // what the case did not tag itself
+        if (lines.size() > lines_before) {  // P1451: the lines of a theft go together
+            const std::uint32_t st = story_of(e, static_cast<std::size_t>(&e - log_base));
+            story.resize(lines.size(), 0);
+            for (std::size_t i = lines_before; i < lines.size(); ++i) story[i] = st;
+        }
     }
     flush_deferred();
     for (const auto& [key, indices] : mountain_scrub) {
@@ -1608,17 +1615,33 @@ void TextGame::report(std::ostream& final_out) {
     tag_lines(today);
     keep_line.resize(lines.size(), 0);
     info.resize(lines.size());
+    story.resize(lines.size(), 0);
     std::vector<NewsLine> news;
     news.reserve(lines.size());
     for (std::size_t i = 0; i < lines.size(); ++i) {
         // P1297: what is never cut (the war, the deaths of the castro) is the grave block.
         const std::uint8_t block = keep_line[i] != 0 ? std::uint8_t{1} : info[i].block;
-        news.push_back(NewsLine{line_day[i], std::move(lines[i]), true, block == 1, block, info[i].who, info[i].house, 1, {}});
+        news.push_back(NewsLine{line_day[i], std::move(lines[i]), true, block == 1, block, info[i].who, info[i].house, 1, {}, story[i]});
     }
     join_news(news, info);  // P1298
+    // P1451: the lines of one theft go together, in the highest block of theirs, by date.
+    std::map<std::uint32_t, std::pair<std::uint8_t, std::int64_t>> stories;  // story -> (block, first day)
+    for (const NewsLine& n : news) {
+        if (n.story == 0) continue;
+        const auto [it, fresh] = stories.try_emplace(n.story, n.block, n.day);
+        if (!fresh) it->second = {std::min(it->second.first, n.block), std::min(it->second.second, n.day)};
+    }
+    for (NewsLine& n : news) {
+        if (n.story != 0) n.block = stories[n.story].first;
+    }
+    const auto key_day = [&](const NewsLine& n) { return n.story != 0 ? stories[n.story].second : n.day; };
     // P1297: by block, and inside each by day (the order the events came in).
-    std::stable_sort(news.begin(), news.end(),
-                     [](const NewsLine& a, const NewsLine& b) { return a.block != b.block ? a.block < b.block : a.day < b.day; });
+    std::stable_sort(news.begin(), news.end(), [&](const NewsLine& a, const NewsLine& b) {
+        if (a.block != b.block) return a.block < b.block;
+        if (key_day(a) != key_day(b)) return key_day(a) < key_day(b);
+        if (a.story != b.story) return a.story < b.story;
+        return a.day < b.day;
+    });
     reported_until_ = today;
     if (news.empty()) {
         out << "Sin novedades.\n";
