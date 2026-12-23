@@ -6,7 +6,7 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 
 ## 2026-12-23 (mañana) · El robo según la situación y el cercado en main; ronda 51, 53 y 54 (0086)
 
-_Encargo del director (decisión [0085](decisiones/0085-ronda-46-52-aportes-robo-y-primera-persona.md)): el robo depende de la situación, con pelea en directo si los alcanzan e investigación si no se sabe quién fue; y, de noche, «trabajad toda la noche»._
+_Encargo del director (decisión [0085](decisiones/0085-ronda-46-48-y-52-aportes-colocar-robo-y-primera-persona.md)): el robo depende de la situación, con pelea en directo si los alcanzan e investigación si no se sabe quién fue; y, de noche, «trabajad toda la noche»._
 
 - **El robo según la situación, en main** (Antía, ADR 0063 §21–§21.2):
   - los alcanzados eligen primero: sueltan el ganado y huyen, o se plantan (P1410);
