@@ -547,13 +547,53 @@ def check_ui_kit() -> None:
     for icon in ("ic_pausa", "ic_v1", "ic_v2", "ic_v3", "ic_v4"):
         if icon not in pieces:
             problem(f"Interfaz: falta el icono {icon} de las velocidades")
+    for state in ("vacia", "a_medias", "hecha", "hoy"):
+        box = pieces.get(f"casilla_{state}")
+        if box is None:
+            problem(f"Interfaz: falta casilla_{state} (las tareas de la obra en la ficha)")
+        elif box.get("estado") != state or box.get("dibujo") != "imagen" or not box.get("regla"):
+            problem(f"Interfaz: casilla_{state} sin su «estado», «regla» o como imagen")
+    check_portraits()
+
+
+RETRATOS = GAME / "Fuentes" / "Retratos" / "manifiesto.json"
+
+
+def check_portraits() -> None:
+    """The provisional portraits of the cards (tools/render/retratos_ficha.py): every band of age, from 0 with no
+    gap, with portraits of both sexes; each PNG at its size; the caption says they are a reconstruction."""
+    if not RETRATOS.is_file():
+        return
+    doc = load_json(RETRATOS)
+    if doc is None:
+        return
+    if "[RECONSTRUCCIÓN]" not in doc.get("pie", "") or not doc.get("eleccion"):
+        problem("Retratos/manifiesto.json: falta el pie con [RECONSTRUCCIÓN] o la regla de «eleccion»")
+    size = tuple(doc.get("png", [0, 0]))
+    bands = doc.get("bandas", [])
+    expect = 0
+    for band in bands:
+        if band.get("edad_min") != expect:
+            problem(f"Retratos: la banda {band.get('banda')} no empieza en {expect} (bandas sin hueco desde 0)")
+        expect = band.get("edad_max", 0) + 1
+        for sex in ("F", "M"):
+            got = [r for r in doc.get("retratos", []) if r.get("banda") == band.get("banda") and r.get("sexo") == sex]
+            if len(got) != band.get("cuantos"):
+                problem(f"Retratos: {band.get('banda')} {sex} tiene {len(got)} retratos y «cuantos» dice {band.get('cuantos')}")
+    for face in doc.get("retratos", []):
+        path = RETRATOS.parent / face.get("archivo", "")
+        if not path.is_file():
+            problem(f"Retratos: falta {face.get('archivo')}")
+        elif png_size(path) != size:
+            problem(f"Retratos: {face.get('archivo')} mide {png_size(path)} y el manifiesto dice {size}")
 
 
 UI_PIECE_ROW = re.compile(r'\{TEXT\("(\w+)"\), (\d+), (\d+), EDraw::(\w+), (\d+), (\d+), (\d+), (\d+)\},')
 UI_COLOR_ROW = re.compile(r'\{TEXT\("(\w+)"\), 0x([0-9a-f]{6})\},')
 UI_FAMILY_ROW = re.compile(r'\{TEXT\("(boton_\w+)"\), 0x([0-9a-f]{6}), 0x([0-9a-f]{6}), (\d+), (-?\d+), (-?\d+)\},')
 UI_PIECE_PREFIXES = ("ic_", "ob_", "semaforo_", "aviso_", "panel_", "cristal_", "rueda_", "ficha_", "medidor_", "barra_",
-                     "sogueado_", "pestana_", "mascara_", "granulado_", "papel_", "marco_", "sombra_", "sello_")
+                     "sogueado_", "pestana_", "mascara_", "granulado_", "papel_", "marco_", "sombra_", "sello_",
+                     "casilla_")
 UI_SOURCES = ("LethesUi.cpp", "LethesHudWidget.cpp", "LethesLifeWidget.cpp", "LethesHud.cpp")
 UI_LABELS = GAME / "Datos" / "interfaz.json"
 UI_WHEEL_ACTIONS = {"seguir", "hablar", "otra", "subir", "llevas", "dormir", "ir"}
@@ -582,7 +622,7 @@ def check_ui_code() -> None:
             problem(f"LethesUi.cpp: falta la pieza {name} del manifiesto de la interfaz en la tabla Pieces")
             continue
         draw = piece.get("dibujo")
-        expect = ("TileBoth" if name == "papel_grano" else "TileX") if draw == "mosaico" else want_draw.get(draw)
+        expect = ("TileBoth" if name == "papel_grano" or piece.get("mosaico") == "ambos" else "TileX") if draw == "mosaico" else want_draw.get(draw)
         margin = piece.get("margen", {"izq": 0, "arr": 0, "der": 0, "aba": 0})
         if (row[0], row[1]) != tuple(piece.get("tamano", [0, 0])) or row[2] != expect or \
                 row[3] != [margin["izq"], margin["arr"], margin["der"], margin["aba"]]:

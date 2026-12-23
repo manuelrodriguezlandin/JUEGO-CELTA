@@ -43,6 +43,9 @@ P = {
     "papel": "#e8dbbb", "papel_claro": "#efe4c6", "tinta": "#2f2114", "tinta_titulo": "#2a1b0e", "tinta2": "#4b3823",
     "almagre": "#7a2c0e", "cinta": "#3a2513", "crema": "#fbf4e6",
     "sem_verde": "#9fd27f", "sem_ambar": "#ffc274", "sem_rojo": "#ff8f75", "sem_nocuenta": "#b8ad9b",
+    # the five states of the larder v2 (despensa-v2.md §2, P1372): a jar that fills, from empty to brimming over
+    "est_escasez": "#ff7b63", "est_justo": "#ffa34f", "est_suficiente": "#f0d06a", "est_ano_malo": "#9fd27f",
+    "est_sobra": "#8fd6e4",
 }
 LINE = "#ffeed4"          # the cream hairline of the glass panels (rgba(255,238,212,.26) in the mock-up)
 
@@ -269,8 +272,11 @@ def buttons():
                   + (" El principal, entintado." if dark else ""), margin=(12, 12, 12, 12), padding=14, shadow=4,
                   states=st, extra={"color_texto": text, "desplazar_texto": [1, 1] if st == "pulsado" else [0, 0]})
     # Bottom row of the manager: icon and word with no box; a soft dark pool under them so they read on bright land.
+    # «encima» (v2, 22-12): on bright land the old one (pool .38, hairline 1.6) did not read; now a deeper pool, a warm
+    # wash inside it, a full-strength amber line with a glow under it and amber text, so it differs from «normal»
+    # by more than a hint without looking like «pulsado» (ember line, no wash).
     W, H = 160, 60
-    for st, (pool, line, lw) in {"normal": (.30, None, 0), "encima": (.38, P["ambar"], 1.6),
+    for st, (pool, line, lw) in {"normal": (.30, None, 0), "encima": (.58, P["ambar"], 2.4),
                                  "pulsado": (.48, P["brasa"], 2.6), "apagado": (.18, None, 0)}.items():
         defs = blur("b", 9) + blur("g", 6) + ('<linearGradient id="l" x1="0" y1="0" x2="1" y2="0">'
                                               '<stop offset="0" stop-color="#fff" stop-opacity="0"/>'
@@ -279,13 +285,15 @@ def buttons():
                                               '<mask id="lm"><rect width="160" height="60" fill="url(#l)"/></mask>')
         body = f'<rect x="22" y="16" width="116" height="30" rx="14" fill="#000" opacity="{pool}" filter="url(#b)"/>'
         if st == "encima":
-            body += f'<ellipse cx="80" cy="47" rx="52" ry="6" fill="{P["ambar"]}" opacity=".20" filter="url(#g)"/>'
+            body += (f'<rect x="26" y="18" width="108" height="26" rx="13" fill="{P["ambar"]}" opacity=".10" filter="url(#g)"/>'
+                     f'<ellipse cx="80" cy="49" rx="56" ry="7" fill="{P["ambar"]}" opacity=".42" filter="url(#g)"/>')
         if line:
             body += f'<path d="M26 50.5H134" stroke="{line}" stroke-width="{lw}" mask="url(#lm)"/>'
         piece(f"boton_abajo_{st}", W, H, svg(W, H, body, defs), "caja",
               "Botones de abajo del gestor (Castro, Asamblea, Zonas, Crónica, Mapa, Llevar, Códice): icono y palabra "
               "sin caja; «pulsado» también es el del panel abierto.", margin=(40, 22, 40, 22), padding=12,
-              states=st, extra={"color_texto": P["texto"] if st != "apagado" else "#a8987f",
+              states=st, extra={"color_texto": P["texto"] if st not in ("apagado", "encima") else
+                                ("#a8987f" if st == "apagado" else P["ambar"]),
                                 "estilo_texto": "cursiva" if st == "apagado" else "normal"})
     # Speed buttons on the top bar.
     W, H = 36, 32
@@ -324,6 +332,41 @@ def ring(name, size, r_img, use, kind="normal"):
     piece(name, size, size, svg(size, size, body, defs), "imagen", use,
           motif=[MOTIF_GRAN] if kind == "pide" else None,
           extra={"radio_imagen": r_img, "centro": [c, c]})
+
+
+CHECK_STATES = ("vacia", "a_medias", "hecha", "hoy")
+CHECK_RULE = ("Se elige con la línea de la tarea en la ficha de la obra (galsim_texto, «[x] …» / «[ ] …»): «hecha» si "
+              "empieza por «[x]»; si no, «hoy» si lleva « · hoy:» (alguien trabaja en ella hoy); si no, «a_medias» si "
+              "lleva « N %» con N > 0; si no, «vacia». La palabra de calidad («tosca», «corriente», «buena»…) no cambia "
+              "la casilla. El texto de una tarea hecha va en «texto_apagado»; el de la de hoy, en «texto».")
+
+
+def checkboxes():
+    """Box of a task of a work (the card of a hut): four states, drawn to be told apart by shape, not only colour
+    (as the traffic light): empty outline; half filled from below; full with a tick cut out; amber with a dot."""
+    W = 14
+    edge = P["texto_suave"]
+    for st in CHECK_STATES:
+        body = ""
+        if st == "vacia":
+            body += f'<rect x="2" y="2" width="10" height="10" rx="1.6" fill="#000" fill-opacity=".25" stroke="{edge}" stroke-width="1.2"/>'
+        elif st == "a_medias":
+            body += (f'<rect x="2" y="2" width="10" height="10" rx="1.6" fill="#000" fill-opacity=".25"/>'
+                     f'<path d="M2 7.4H12V10.4A1.6 1.6 0 0 1 10.4 12H3.6A1.6 1.6 0 0 1 2 10.4Z" fill="{edge}" fill-opacity=".85"/>'
+                     f'<rect x="2" y="2" width="10" height="10" rx="1.6" fill="none" stroke="{edge}" stroke-width="1.2"/>')
+        elif st == "hecha":
+            body += (f'<rect x="1.4" y="1.4" width="11.2" height="11.2" rx="1.8" fill="{edge}"/>'
+                     f'<path d="M4 7.2L6.1 9.3L10.2 4.6" fill="none" stroke="{P["tinta_oscura"]}" stroke-width="1.7" '
+                     f'stroke-linecap="round" stroke-linejoin="round"/>')
+        else:  # hoy: someone works on it today
+            body += (f'<rect x="0.6" y="0.6" width="12.8" height="12.8" rx="2.4" fill="{P["ambar"]}" fill-opacity=".22"/>'
+                     f'<rect x="2" y="2" width="10" height="10" rx="1.6" fill="#000" fill-opacity=".35" stroke="{P["ambar"]}" stroke-width="1.4"/>'
+                     f'<circle cx="7" cy="7" r="2.3" fill="{P["ambar"]}"/>')
+        piece(f"casilla_{st}", W, W, svg(W, W, body), "imagen",
+              "Casilla de una tarea en la ficha de la obra (en lugar de «[x]» / «[ ]» del texto): " +
+              {"vacia": "sin empezar.", "a_medias": "empezada (con su %).", "hecha": "hecha.",
+               "hoy": "alguien trabaja hoy en ella («hoy: …»)."}[st] + " Va a 14 × 14 junto a una línea de 21.",
+              states=st, extra={"regla": CHECK_RULE})
 
 
 def cards():
@@ -484,6 +527,152 @@ def light():
                   extra={"color": color, "forma": form, "significa": meaning})
 
 
+# --- larder v2: five states (X1) and the chart pieces (X3) ----------------------------------------------------------------
+# despensa-v2.md §2 and §5.2: each state with its colour AND its shape (a jar that fills: empty, a quarter, half, full,
+# brimming over with a ring of grains, «sobra» read as a chance and not as one more green); the «?» of what a house
+# does not tell, as the same shape with a dashed rim.
+LARDER_STATES = [
+    # code of the núcleo (larder_rules::state), key, word of the text, colour, fill level, what it says
+    (1, "escasez", "ESCASEZ", "est_escasez", 0.0, "vacía", "se acaba en unas semanas (o ya racionan)"),
+    (2, "justo", "JUSTO POR AHORA", "est_justo", 0.27, "un cuarto", "no llega a la siega, pero sí a las próximas semanas"),
+    (3, "suficiente", "SUFICIENTE", "est_suficiente", 0.5, "media", "llega a la siega"),
+    (4, "ano_malo", "PARA UN AÑO MALO", "est_ano_malo", 1.0, "llena", "llega a la siega y aguantaría una mala cosecha"),
+    (5, "sobra", "SOBRA", "est_sobra", 1.0, "rebosa (llena y con aro de granos)", "le sobra: podría dar o cambiar"),
+]
+LARDER_STATE_KEYS = {"escasez": 1, "justo_por_ahora": 2, "suficiente": 3, "para_un_ano_malo": 4, "sobra": 5}
+
+
+def larder_state_body(size, colour, level, brim, dashed):
+    c = size / 2
+    r = size * (0.30 if brim else 0.36)
+    sw = max(1.3, size / 11)
+    dash = f' stroke-dasharray="{size / 9:.2f} {size / 12:.2f}"' if dashed else ""
+    body = f'<circle cx="{c}" cy="{c}" r="{r + sw / 2 + .9:.2f}" fill="#000" fill-opacity=".40"/>'
+    body += f'<circle cx="{c}" cy="{c}" r="{r:.2f}" fill="#000" fill-opacity=".30"/>'
+    if level > 0:
+        top = c + r - 2 * r * level
+        clip = f"clip{size}{int(level * 100)}{'b' if brim else ''}{'d' if dashed else ''}"
+        body += (f'<clipPath id="{clip}"><rect x="0" y="{top:.2f}" width="{size}" height="{size}"/></clipPath>'
+                 f'<circle cx="{c}" cy="{c}" r="{r:.2f}" fill="{colour}" clip-path="url(#{clip})"/>')
+    body += f'<circle cx="{c}" cy="{c}" r="{r:.2f}" fill="none" stroke="{colour}" stroke-width="{sw:.2f}"{dash}/>'
+    if brim:
+        n = 10 if size < 20 else 14
+        rg = size * 0.455
+        for k in range(n):
+            a = 2 * math.pi * k / n
+            body += f'<circle cx="{c + rg * math.cos(a):.2f}" cy="{c + rg * math.sin(a):.2f}" r="{max(.9, size / 18):.2f}" fill="{colour}"/>'
+    return body
+
+
+def larder_states():
+    for size in (16, 28):
+        for code, key, word, col, level, form, meaning in LARDER_STATES:
+            for dashed in (False, True):
+                name = f"estado_{key}{'_dudoso' if dashed else ''}_{size}"
+                body = larder_state_body(size, P[col], level, key == "sobra", dashed)
+                piece(name, size, size, svg(size, size, body), "imagen",
+                      "Estado de la despensa v2 (despensa-v2.md §2, P1372): cada estado con su color y su forma, "
+                      "una vasija que se llena; " + ("con el borde discontinuo, el «¿…?» de una casa que no lo cuenta "
+                      "todo (horquilla, §2.5)." if dashed else "la palabra va siempre al lado (o en la ayuda del ratón)."),
+                      extra={"estado": code, "palabra": word, "color": col, "forma": form, "significa": meaning,
+                             "dudoso": dashed})
+        c = size / 2
+        body = (f'<rect x="{c - size * .28:.2f}" y="{c - size * .07:.2f}" width="{size * .56:.2f}" height="{size * .14:.2f}" '
+                f'rx="{size * .05:.2f}" fill="{P["sem_nocuenta"]}"/>')
+        piece(f"estado_sin_{size}", size, size, svg(size, size, body), "imagen",
+              "Sin estado (despensa v2, P1367): lo que nadie pide o no se come, o la simiente ya sembrada; va en gris "
+              "con su cantidad.", extra={"estado": 0, "palabra": "", "color": "sem_nocuenta", "forma": "raya"})
+
+
+# Markers of the charts (despensa-v2.md §4.2): what happened that day, as a small icon over a thin vertical line.
+CHART_MARKS = {
+    # a sickle and an ear of grain
+    "siega": ('<g fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'
+              '<path d="M7 19 C5 11 10 5 17 5 C14 7 11 10 11 15"/><path d="M7 19 L5 21"/>'
+              '<path d="M18 21 L18 9"/><path d="M18 10 L15.5 7.5 M18 13 L15.5 10.5 M18 16 L15.5 13.5 M18 10 L20.5 7.5 '
+              'M18 13 L20.5 10.5 M18 16 L20.5 13.5" stroke-width="1.6"/></g>'),
+    # seed falling into a furrow
+    "siembra": ('<g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round">'
+                '<path d="M3 19 C8 16 16 16 21 19"/><path d="M3 22 H21" stroke-width="1.4" opacity=".7"/></g>'
+                '<g fill="#fff"><ellipse cx="9" cy="6" rx="1.4" ry="2"/><ellipse cx="13" cy="10" rx="1.4" ry="2"/>'
+                '<ellipse cx="16.5" cy="5" rx="1.4" ry="2"/><ellipse cx="11" cy="14" rx="1.3" ry="1.8"/></g>'),
+    # a haunch of meat with its bone (the matanza without blood)
+    "matanza": ('<g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+                '<path d="M4.5 5.5 L9.5 10"/><circle cx="4" cy="3.6" r="1.5"/><circle cx="2.6" cy="5.4" r="1.5"/>'
+                '<path d="M9 9 C13 6.5 19 8.5 20.5 13.5 C22 19 16 22.5 11.5 20 C8 18 7 12.5 9 9 Z"/>'
+                '<path d="M12.5 13 C14 15.5 16.5 16 18 15" stroke-width="1.4"/></g>'),
+    # a person going out of the house (an arrow out of a doorway): a wedding that takes people away
+    "se_va": ('<g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+              '<path d="M3 21 V8 A5 5 0 0 1 13 8 V21"/><circle cx="8" cy="10" r="1.8" fill="#fff" stroke="none"/>'
+              '<path d="M8 13 V18"/><path d="M12 15 H21 M18 12 L21 15 L18 18"/></g>'),
+    # someone coming in (the same doorway, the arrow in): a wedding that brings people, a birth
+    "llega": ('<g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+              '<path d="M11 21 V8 A5 5 0 0 1 21 8 V21"/><circle cx="16" cy="10" r="1.8" fill="#fff" stroke="none"/>'
+              '<path d="M16 13 V18"/><path d="M2 15 H11 M8 12 L11 15 L8 18"/></g>'),
+    # a death: the hearth put out (three stones, no flame, a thin wisp)
+    "muerte": ('<g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+               '<path d="M3 20 H21"/><path d="M5 20 C5 17 8 16 9 18 M10 20 C10 16.5 14 16.5 14 20 M15 18 C16 16 19 17 19 20"/>'
+               '<path d="M12 14 C10 11 14 9 12 5" stroke-width="1.4" opacity=".75"/></g>'),
+    # today: a small upright notch with a dot
+    "hoy": '<g fill="#fff"><circle cx="12" cy="12" r="4"/></g><circle cx="12" cy="12" r="7.5" fill="none" stroke="#fff" stroke-width="1.6"/>',
+}
+CHART_MARK_WHAT = {"siega": "la siega de un cultivo («Siega de la escanda: +1 450 kg»)", "siembra": "la siembra",
+                   "matanza": "la matanza (sin sangre: un pernil)",
+                   "se_va": "alguien se va de la casa (se casa y se va, se muda)",
+                   "llega": "alguien llega a la casa (boda, nacimiento, mudanza)", "muerte": "una muerte en la casa (el fuego apagado)",
+                   "hoy": "hoy (el borde entre lo que ha pasado y el mes que viene)"}
+
+# How the charts are drawn in UMG (lines and boxes of Slate, OnPaint), with the colours of the kit (despensa-v2.md §5.2).
+CHART_SPEC = {
+    "fondo_estados": {"nota": "Las cinco franjas de los estados detrás de la línea (A) o el área (D), tenues para no "
+                              "taparla: el color del estado con esta opacidad.", "opacidad": 0.13,
+                      "opacidad_area_D": 0.78, "orden": "de abajo arriba: escasez, justo, suficiente, año malo, sobra"},
+    "linea": {"color": "texto", "grosor": 2.0, "puntos": "ninguno (último mes, día a día); 3 px en lo semanal"},
+    "horquilla": {"nota": "Una casa que no lo cuenta todo: la línea es una franja de lo bajo a lo alto", "color": "texto",
+                  "opacidad": 0.28},
+    "prevision": {"nota": "El mes que viene: franja que se abre desde hoy, rayada (franja_prevision, teñida) y con "
+                          "bordes discontinuos; nunca una línea firme", "color": "texto", "opacidad": 0.22,
+                  "borde_discontinuo": [5, 4], "grosor_borde": 1.2},
+    "ejes": {"color": "texto_suave", "opacidad": 0.35, "grosor": 1.0, "rejilla": "solo horizontal, 0.08",
+             "rotulos": "Alegreya Sans 12, texto_suave"},
+    "marcas": {"nota": "Línea vertical fina (texto_suave, 0.45) con su icono marca_* de 20 px arriba, teñido de ocre",
+               "color_icono": "ocre"},
+    "rayas": {"lo_justo": "trazo continuo 1,5 px, texto", "margen": "trazo de puntos 1,5 px [2, 3], texto",
+              "sobra": "trazo de puntos 1 px [1, 4], est_sobra"},
+    "barras_B": {"alto": 18, "hueco": 8, "por_cosas": {"escanda": "#d9b779", "cebada": "#c9a35f", "mijo": "#e2cf8f",
+                 "panizo": "#bfa070", "habas": "#a98a63", "carne": "#b8735a", "leche": "#efe6d2",
+                 "del_monte": "#8fa36b", "bellota": "#9a7a4e"}, "sombra_principio": 0.25},
+    "quien_tira": {"baja": "est_escasez", "sube": "est_ano_malo", "alto": 16},
+}
+
+
+def larder_charts():
+    for key, body in CHART_MARKS.items():
+        piece(f"marca_{key}", 24, 24, svg(24, 24, body), "imagen",
+              f"Marca de las gráficas de la despensa (despensa-v2.md §4.2): {CHART_MARK_WHAT[key]}. Se tiñe.", tint=True)
+    # filter tabs: a small pill in three states (9-slice)
+    for st, (fill, fo, edge, eo) in {"normal": ("#000", .30, LINE, .26), "encima": ("#000", .45, P["ambar"], .70),
+                                     "activo": (P["ocre"], .92, P["ambar"], 1.0)}.items():
+        body = (f'<rect x="1" y="1" width="30" height="22" rx="11" fill="{fill}" fill-opacity="{fo}" '
+                f'stroke="{edge}" stroke-opacity="{eo}" stroke-width="1.2"/>')
+        piece(f"filtro_{st}", 32, 24, svg(32, 24, body), "caja",
+              "Pestaña pequeña de los filtros de las gráficas (despensa-v2.md §4.5): «El último mes», «El último año», "
+              "«El mes que viene»… Texto Alegreya Sans 13.", margin=(12, 11, 12, 11), padding=4, states=st,
+              extra={"color_texto": P["tinta_oscura"] if st == "activo" else P["texto"]})
+    body = (f'<path d="M4 3 L9 8 L4 13" fill="none" stroke="{P["texto_suave"]}" stroke-width="1.6" stroke-linecap="round" '
+            f'stroke-linejoin="round"/>')
+    piece("miga_separador", 12, 16, svg(12, 16, body), "imagen",
+          "Separador de la miga de pan (despensa-v2.md §3.2): «Castro › Comida › Casa de Burnus › Escanda».")
+    body = ''.join(f'<path d="M{-8 + i * 4} 8 L{i * 4} 0" stroke="#fff" stroke-width="1.1"/>' for i in range(5))
+    piece("franja_prevision", 8, 8, svg(8, 8, body), "mosaico",
+          "Rayado de lo que aún no ha pasado (el mes que viene) y de lo dudoso: Tiling Both, teñido con «prevision».",
+          tint=True, extra={"mosaico": "ambos"})
+    body = '<rect x="0" y="0" width="12" height="8" rx="2" fill="#fff"/>'
+    piece("tramo", 12, 8, svg(12, 8, body), "caja",
+          "Tramo de la barrita de cinco de las tarjetas (cuántas casas en cada estado) y de las barras de la gráfica B: "
+          "se tiñe con el color del estado o de la cosa.", margin=(2, 2, 2, 2), tint=True)
+
+
 # --- icons --------------------------------------------------------------------------------------------------------------
 NEW_ICONS = {
     # A faggot of firewood: four billets with their cut ends, tied with a cord.
@@ -613,9 +802,12 @@ def build_all():
     bands()
     buttons()
     cards()
+    checkboxes()
     notices()
     wheel()
     light()
+    larder_states()
+    larder_charts()
     icons()
     cursors()
 
@@ -673,6 +865,11 @@ def manifest():
                          "la barra, no adorno castreño",
              "certeza": "motivo [CONSENSO]; fecha [DEBATIDO] (Calcolítico–Bronce): roca vieja ya en el 300 a. C."},
         ],
+        "despensa_v2": {"estados": [{"estado": c, "clave": k, "palabra": w, "color": col, "forma": f, "significa": m}
+                                    for c, k, w, col, _l, f, m in LARDER_STATES],
+                        "claves_del_volcado": LARDER_STATE_KEYS, "graficas": CHART_SPEC,
+                        "nota": "despensa-v2.md §2, §4 y §5.2 (X1, X3). Unreal no calcula estados ni frases: los "
+                                "dibuja (las palabras, del texto)."},
         "nunca": "Nudos entrelazados insulares, esvásticas, tetrasqueles, letras unciales (0072, biblia §1.5).",
         "piezas": PIECES,
     }
@@ -799,6 +996,9 @@ def unid(s):
     return re.sub(r" \[\d+\]", "", s)
 
 
+STATE_WORDS = ["ESCASEZ", "JUSTO POR AHORA", "SUFICIENTE", "PARA UN AÑO MALO", "SOBRA"]
+
+
 def phrases(galsim, scratch):
     gestor = run_text(galsim, os.path.join(HERE, "guion_gestor.txt"), [], scratch)
     vida = run_text(galsim, os.path.join(HERE, "guion_vida.txt"), ["--modo", "vida"], scratch)
@@ -814,21 +1014,29 @@ def phrases(galsim, scratch):
     g["prestigio"], g["rango"], g["confianza"], g["siguiente"] = pr.groups()
     g["tiempo"] = need(r"^Tiempo de hoy: (.+?)\.?$", gestor, "tiempo").group(1)
     g["asamblea"] = need(r"La próxima asamblea es el (\d+ de \w+)", gestor, "asamblea").group(1)
-    g["aviso_comida"] = need(r"^  - (.+?): (en la casa de Boutius ven que la comida no llega.+)$", gestor, "aviso").groups()
+    # Two lines of the news: a trade of Boutius' house (E3b) and the firewood.
+    g["aviso_comida"] = need(r"^  - (.+?): (la casa de Boutius da .+)$", gestor, "trueque de Boutius").groups()
     g["aviso_lena"] = need(r"^  - (.+?): (falta leña: .+)$", gestor, "aviso de la leña").groups()
     tab = need(r"^DESPENSA DE CASTROLANDÍN · (.+?)\s{2,}(la siega: .+)$", gestor, "despensa")
     g["despensa_titulo"], g["siega"] = tab.group(1), tab.group(2)
-    color = r"(verde|ámbar|ROJO)"
+    # Larder v2 (decision 0084): the five state words of the text (larder_text.cpp state_word).
+    state = r"(ESCASEZ|JUSTO POR AHORA|SUFICIENTE|PARA UN AÑO MALO|SOBRA)"
     rows = []
-    for m in re.finditer(rf"^ (\S+) \((\d+)\)\s+(.+?)\s+{color}\s+(\d·\d·\d·\d)\s+{color}\s+(.+?)\s+{color}\s+(.+?) {color};",
+    for m in re.finditer(rf"^ (\S+) \((\d+)\)\s+(.+?)\s+{state}\s+(\d·\d·\d·\d)\s+{state}\s+(.+? la norma|casi nada|nada)\s*(.+?)\s*$",
                          gestor[tab.end():], re.M):
-        rows.append(list(m.groups()))
+        name, n, food, fs, herd, hs, acorn, seed = m.groups()
+        acorn = re.sub(r"\s{2,}", " · ", acorn.strip())
+        crops = [(c, st) for c, st in re.findall(rf"(\w+) [^;]*? {state}", seed)]
+        sown = re.search(r"([^;]+: sembrad\w+)$", seed)
+        worst = min((st for _, st in crops), key=STATE_WORDS.index) if crops else None
+        seed_text = ", ".join(c for c, _ in crops) + (f" · {sown.group(1).strip()}" if sown else "")
+        rows.append([name, n, food, fs, herd, hs, acorn, seed_text, worst])
         if len(rows) == 9:
             break
     if len(rows) != 9:
         raise SystemExit("no encuentro las 9 casas de la despensa")
     g["despensa_filas"] = rows
-    com = need(r"^ Comunes:\s+Leñera: (.+?)\s+(verde|ámbar|ROJO)\s+Montón: (.+?)\s+(verde|ámbar|ROJO)$", gestor, "comunes")
+    com = need(rf"^ Comunes:\s+Leñera: (.+?)\s+{state}\s+Montón: (.+?)\s+{state}$", gestor, "comunes")
     g["comunes"] = com.groups()
     g["castro"] = need(r"^ Castro\s+(.+?)\s{2,}(.+)$", gestor, "fila del castro").groups()
     ob = need(r"^(Cabaña de postes y barro · obra 5 · casa de Boutius)( \[\d+\])? · (.+)$", gestor, "obra 5")
