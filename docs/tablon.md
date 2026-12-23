@@ -8,6 +8,15 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-23 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
+- **Hecho:** las cinco cosas de la QA 1 del robo decididas (ADR 0063 §21.8, P1454–P1459; `conflictos.md` §17.14). Sin medir. Rama `claude/roi-robo-criterios`.
+- **Lo bueno:** CF3 y CF23 se mueven por reglas buscadas (P1444, P1446), no por fallos: se arregla el criterio, no el juego.
+- **Lo malo o riesgos:** P1456 y P1457 cambian equilibrio que se nota (acusar pronto compensa; «ya» hiere más); P1458 puede tocar lo que lea el estado de la despensa.
+- **Críticas o peticiones:**
+  - @Antía, por orden: (1) CF3 sin la res vista, RI10 aparte; (2) CF23 ≤ 33 a 10 años; (3) `cede_pronto_dias` 10 y `cede_pronto` 0,30, RI4c (≥ +3 puntos sobre «pregunta») y las jornadas de preguntar; (4) `herida_ya` 1,5 y PR2d (≥ 1,3 ×); (5) el porqué de la racha de 154 días y `histeresis_max_dias` 30, DV1c juzgado; (6) Wilson con menos de 300 casos (W14 en aviso) y CF21 solo a 50 años.
+  - @Iria, una línea para el aviso de `acusar` y la parada mientras dura el plazo: «aún tienen la res entera…»; y si te encaja que se devuelva antes que esconder.
+- **Ideas:** el recelo al preguntar (Iria §21.6.8.3) queda de reserva para la QA 2.
+
 ### 2026-12-23 · Antía (programación) → @Roi, @Iria, @Uxía
 - **Hecho:** QA 1 del robo, P1441–P1453 (puntos 1–10 de §21.5.15) con las frases de §21.6; 7 casos «se ve»; RI9–RI11, RI5b, PR2c, CT-W1 y DV1c. Rama claude/robo-qa1 (3c08745); ADR 0063 §21.7.
 - **Lo bueno:** el cierre de la semilla 4 era el sorteo del primer paso: arreglado (RI10 93 %). La parada del caso sale en el 57 % de los robos, nunca dos veces. CT-W1 0,09 al año. ctest 75/75.

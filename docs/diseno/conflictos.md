@@ -855,3 +855,13 @@ _Medido por Antía en `claude/robo-situacion` (release, 200 × 10 años): CF27 s
 4. **Ajustes de Antía (P1431):** confirmo `soltar_base` 0,72 (CF27 en 56,7 %, dentro de 50–75 con margen a los dos lados) y `res_vista_semana` 0,03 (RI2 20 %, dentro de 15–40).
 5. **Lo que oye el testigo y el año de la investigación (P1432):** una pista que nunca falla se aprende en dos robos y deja de ser un dilema («si hablaban raro, no acuses a los vecinos»). A oscuras, la del habla se equivoca con `testigo_noche_falla` 0,15 (en los dos sentidos: de la comarca tomados por de fuera y al revés), sigue siendo débil (peso 1) y RI8 vigila que acierte el 80–90 %. Los 365 días de la investigación se dicen como convención de juego (§17.4.2), como pide Iria.
 6. **Lo que queda (P1433):** sigue el orden P1411 (el cercado, con RP1) y después P1412 (ir a su castro, 804, con RP3), porque el cercado está en la demo y su castro solo contado. Dos precisiones de P1412: solo con el culpable **sabido** (con sospecha se acusa, no se entra por la fuerza) y, mientras la 826 sin parámetro no exista, RP3 compara con «siempre reclamar» (M1–M3).
+
+### 17.14 Tras la QA 1 del robo (Roi, 23-12-2026; P1454–P1459)
+
+Detalle en ADR 0063 §21.8; todo sin medir salvo lo dicho.
+
+- **CF3** se juzga sin las reclamaciones con la res vista (P1454): esas las juzga RI10. **CF23**, tope 33 % a 10 años (P1455).
+- **Acusar pronto** (P1456): en los 10 días tras el robo, quien era y niega cede la mitad con 0,30 (no 0,15): la res aún está entera y en su prado. Es lo que gana acusar frente a preguntar, que tarda. Se dice en el aviso de `acusar`. RI4c: acusar a la primera recupera ≥ 3 puntos más que preguntar una vez.
+- **«Ya» hiere más** (P1457): ×1,5 a nuestra herida en sus asaltos; PR2d ≥ 1,3 × «juntar».
+- **Muestras pequeñas** (P1459): Wilson al 95 % con menos de 300 casos (W14, aviso); CF21 solo a 50 años.
+
