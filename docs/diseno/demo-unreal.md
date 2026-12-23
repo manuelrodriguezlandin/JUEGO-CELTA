@@ -1,6 +1,6 @@
 # La primera demo jugable y bonita en Unreal · plan
 
-_Estado: **propuesta de Roi (jugabilidad), 19-12-2026**, a petición de Breogán tras ver el director el nivel `Primera` en su PC («yo quiero llegar a jugar una demo bonita, ¿cuándo crees que la tendremos?»). La estimación técnica era mía; **la de Antía está en §13** (unas 25 semanas); la estrategia de arte sale de lo que Xoán ya tiene escrito (biblia visual §5, `tareas-pc.md` §3.7 y §7), **sin su postura aún**. Provisionales P1028–P1040 y P1045 (calendario); la ronda 6 y 40–43 ya está respondida (0077, 0078). **Calendario recalculado el 19-12 (§3).**_
+_Estado: **propuesta de Roi (jugabilidad), 19-12-2026**, a petición de Breogán tras ver el director el nivel `Primera` en su PC («yo quiero llegar a jugar una demo bonita, ¿cuándo crees que la tendremos?»). La estimación técnica era mía; **la de Antía está en §13** (unas 25 semanas); la estrategia de arte sale de lo que Xoán ya tiene escrito (biblia visual §5, `tareas-pc.md` §3.7 y §7), **sin su postura aún**. Provisionales P1028–P1040 y P1045 (calendario); la ronda 6 y 40–43 ya está respondida (0077, 0078). **Calendario recalculado el 19-12 (§3).** **El 23-12, con la decisión 0085 (colocar, el robo según la situación y Una vida en primera persona), el calendario nuevo está en §15 y las preguntas 53 y 54 en `pendientes.md`; §3 queda como el de antes.**_
 
 _Cómo leerlo: **Decidido** = lo aprobó el director (con su decisión). **Provisional (Pnnn)** = recomendación del estudio que se aplica y se enseña en la demo (0020 §2). **Propuesta** = mía, sin decidir. **Por verificar** = licencia o precio que no he podido leer en su fuente. **Sin medir** = cifra que no sale aún de una medida._
 
@@ -61,7 +61,7 @@ _Cómo leerlo: **Decidido** = lo aprobó el director (con su decisión). **Provi
 | Monte y quema (0075) | `monte`, `quemar` | El tojo que se mete en los campos; la quema de febrero con fuego y humo; el fuego que se escapa | Sí (quema); escape, deseable |
 | Ganado (0067) | `ganado` | Vacas, ovejas, cabras y cerdos en el pasto y en el cercado | Sí |
 | Habilidades (0037) | `oficios` | En la ficha de la persona | Deseable |
-| Vecinos, robo y persecución (0063) | `--vecinos` | Un robo de noche y la partida que sale | Deseable (fuera si aprieta) |
+| Vecinos, robo y persecución (0063) | `--vecinos` | Un robo de noche y la partida que sale; **desde 0085, el encuentro y la pelea en directo y la investigación en fichas** (`conflictos.md` §17.7) | **Sí (0085 §3)**; ir a su castro, contado |
 | Una vida y charlas M2 (0053, 0070) | `--modo vida`, `llevar` | Tercera persona, quien se acerca y habla, respuestas | Sí (ligera) |
 
 ### 2.3 El común en la demo
@@ -79,18 +79,18 @@ _Cómo leerlo: **Decidido** = lo aprobó el director (con su decisión). **Provi
 
 **Deseable:** «Mandar» e «Imponer»; la vista por capas (Z: sin techos) para ver dentro de las cabañas; el mapa de la comarca (M) con la lámina ilustrada de Xoán; la crónica (R); el códice (L) con 5–10 entradas.
 
-**Fuera:** el libro de planos (trazar obras), la campaña y sus objetivos, el comercio, la guerra.
+**Fuera:** el libro de planos (trazar obras), la campaña y sus objetivos, el comercio, la guerra. **Desde 0085 §2, dentro:** elegir el sitio de cada cabaña nueva entre los que marca la ayuda y pintar campos y pastos (parada U3b, §15).
 
 ### 2.4 Una vida en la demo
 
 **Imprescindible (versión ligera, P1029):**
 - Elegir a la persona al empezar, de una lista con su retrato, su casa y una línea («Camala, 23 años, casa de Boutius; muele y teje»).
-- **Tercera persona**: andar (WASD), correr, mirar; el nombre y el parentesco al mirar a alguien (P53).
+- **Primera persona por defecto** (0085 §4, como *Kingdom Come*; antes, tercera): andar (WASD), correr, mirar, con brazos y manos en los gestos; **V** pasa a tercera persona; el nombre y el parentesco al mirar a alguien (P53). Tu cara y tu ropa, en la ficha «Tú» con la figura entera, en la vista V y en las escenas de corte; las de los demás, de cerca en las charlas (§15.3).
 - **La rueda (Q)**: seguir con la tarea (F), hacer otra cosa, ir a…, hablar con…, dormir; lo que hoy hace `galsim_texto --modo vida` (`menus.md` §5.2).
 - **Quien se acerca y habla** (suceso 32 y charlas M2): la frase sale como subtítulo con su retrato y las respuestas en 2–3 botones.
 - El tiempo de Una vida: 1 h de juego = 4 min; la tarea larga, a ×3 en tercera persona hasta que pasa algo (`modos-de-juego.md`).
 
-**Deseable:** primera persona (V) con las manos; la ficha «Tú» (I) con lo que sientes, sabes y lo de hoy, en papel.
+**Deseable:** la ficha «Tú» (I) con lo que sientes, sabes y lo de hoy, en papel (la figura entera ya es imprescindible por 0085 §4).
 
 **Fuera:** coger y dejar objetos con la mano, el inventario real (`objetos-e-inventario.md`), pedir u ofrecer tratos, la persona propia personalizada (S6).
 
@@ -611,6 +611,62 @@ Respuesta a lo que vio Xoán al hacer `data/lugares_terreno.json` (P1035). Detal
 | P1274 | Cada solar malo va al punto libre más cercano a donde estaba que cumpla todo: su círculo a ≥ 1 m de cualquier casa de piedra de hoy; a ≥ 3 m del borde interior de la croa (paso junto a la muralla y sitio para el parapeto); a ≥ 1,5 m de otro solar (callejón para pasar con carga); pendiente bajo el círculo ≤ 15 %. Si no cabe, se acorta `diametro_max_dm` hasta el mínimo de una cabaña de `construccion.json`; si aún no cabe, el solar se quita y se dice |
 | P1275 | El orden de la lista no cambia (la casa elige «el primer solar libre»): los primeros siguen siendo los del centro y del lado del sol, para que el castro crezca desde dentro hacia fuera y se lea en la vista del gestor |
 | P1276 | Iria revisa la tabla nueva antes de main (veto histórico); Xoán deja en la imagen los solares viejos tachados y los nuevos, para comparar. Cambiar `construccion.json` toca la huella de oro de la fundación: Antía la actualiza a propósito y se repasan K1–K11 (`galsim_build_criteria`), que no deberían moverse |
+
+## 15. El calendario con 0085 (Roi, 23-12-2026; P1426–P1427; sin medir, a ojo)
+
+_La decisión [0085](../decisiones/0085-ronda-46-48-y-52-aportes-colocar-robo-y-primera-persona.md) mete en la demo tres cosas que estaban fuera: **colocar** cabañas y campos (46a), **el robo según la situación** con pelea en directo e investigación (47a ampliada) y **Una vida en primera persona por defecto** (48b). Se suman a las 8 mejoras de `referencias-distancias.md` §4 y, si sale la b de la 51, a la despensa nueva. Las cifras son las que dieron Antía y Xoán para la 46–48 (`pendientes.md`, posturas de la 49) y las mías donde no hay otra; **lo que no han dado ellos va «por confirmar»**. Todo a ojo: se mide en U2b, como siempre (§3)._
+
+### 15.1 Lo que suma cada cosa (semanas de Antía, la que manda en las fechas)
+
+| Qué | Antía | Xoán (en paralelo) | De dónde sale la cifra |
+|---|---|---|---|
+| Las 8 mejoras de `referencias-distancias.md` §4 | +3,5 (le salen 6–7, de las que unas 3 salen de lo deseable y de los márgenes) | 6–8 objetos propios | Antía (`pendientes.md`, 46–48) |
+| **Colocar** cabañas y campos (46a) | +3,5 (calcula 4: 1 de núcleo y 2–2,5 de Unreal; media semana se solapa con la mejora 6, las capas del terreno al pintar) | Solares y marcas de la ayuda: **por confirmar** | Antía |
+| **El robo por momentos** (47a de antes) | +2,5 | — | Antía |
+| **Encuentro y pelea en directo** (0085 §3; `conflictos.md` §17.7) | +1,5 (**por confirmar**) | Animaciones de lucha corta, huida y ganado que corre: **por confirmar** (Xoán dijo que no existen) | Roi |
+| **Investigación en Unreal** (tarjetas, fichas y huellas en el barro; el núcleo lo hace la otra Antía) | +0,5 | Huellas que borra la lluvia: **por confirmar** | Roi |
+| **Primera persona por defecto** (48b) | +2 (**por confirmar**: cámara, brazos con los gestos, alternar con V, la figura entera en la ficha «Tú») | **3–4 semanas** de arte y animación: brazos y manos con los gestos, herramientas de mano, interiores con más detalle | Xoán (3–4); lo de Antía, Roi |
+| **Caras de cerca y escenas de corte** (0085 §4) | +1 (**por confirmar**) | Caras MetaHuman con LOD alto en las charlas; las escenas, **por confirmar** | Roi |
+| Despensa nueva, si 51 b | +1 como mucho (§15.4) | El kit ya hecho (X1–X3) | Roi (`despensa-v2.md` §10) |
+| **Total** | **+15,5 a +16**: de 25,25 a unas **41** semanas | Xoán, unas **5–7 semanas más** repartidas | |
+
+- **El núcleo de 0085** (los ladrones que eligen, lo sabido y las pistas, acusar; los aportes de cada casa con la E4) lo hace la Antía del núcleo (0077): **3–4 semanas por confirmar** para el robo y 1–1,5 para los aportes, sin mover la demo si se empieza antes de U3c (marzo–mayo).
+- **Agosto:** a medio gas (el calendario dedicado de §3 acababa en julio y no lo necesitaba): cuenta como dos semanas de las cuatro.
+
+### 15.2 Las paradas nuevas (P1426; sustituye a P1045 si el director elige la a de la 53)
+
+| Parada | Qué ve o juega el director | Antía (acumuladas) | Dedicada | Antes |
+|---|---|---|---|---|
+| U1a · el año 1 y la comarca | Igual que §3 | 0,75 | vie 15-1-2027 | 15-1 |
+| U1 · el castro de verdad | Igual | 3,5 | vie 29-1 | 29-1 |
+| U2a · la gente va a su sitio | Igual, con la respuesta al tocar (mejora 4) | 6,5 | vie 19-2 | 19-2 |
+| U2b · con su gesto y su cara | Igual, con «¿por qué?» a un clic (mejora 2) | 9,75 | vie 19-3 | 19-3 |
+| **U3a** · la asamblea y la despensa | La despensa por estados y sus gráficas (51 b); el trabajo a hombros y los montones (mejora 1); los 12 gestos | 14,75 | **vie 30-4** | 16-4 |
+| **U3b** · colocar (**nueva**) | Elegir el sitio de cada cabaña entre los que marca la ayuda (pendiente, abrigo, agua, piedra); pintar campos y pastos con las capas del terreno (mejora 6) | 18,75 | **vie 28-5** | — |
+| **U3** · El común se juega | Zonas y encargos, la quema, las estaciones, interior y guardar; la cámara de obra (mejora 3) y las metas del año (mejora 5) | 22,75 | **vie 25-6** | 7-5 |
+| **U3c** · el robo (**nueva**) | Un robo de otoño (forzado en la demo, `conflictos.md` §17.7): el cercado abierto, la partida, **el encuentro y la pelea en directo** (sueltan el ganado o se plantan, decides), la vuelta; si no se sabe quién fue, **las pistas en la ficha** y las huellas que borra la lluvia | 27,25 | **vie 30-7** | — |
+| **U4a** · bajar a una persona | **En primera persona** (Tab ≤ 1 s), brazos y manos con los gestos, V a tercera, la rueda | 32 | **vie 10-9** | 28-5 |
+| **U4** · Una vida | Elegir persona; charlas con **caras de cerca**; la ficha «Tú» con la figura entera; las **escenas de corte** (P1427); las 30 caras y los armarios | 35,75 | **vie 8-10** | 18-6 |
+| **U5** · la demo bonita | Paquete, menús, mezcla; las muertes y nacimientos con presencia (mejora 7) y la apertura de 60 s (mejora 8); un año entero en 5 partidas; pases de Iria y QA | 41,25 | **vie 12-11-2027** (horquilla: octubre a enero) | 16-7 |
+
+- **A medias** (una Antía repartiendo con el núcleo): U5 hacia **julio de 2028** (antes, 17-12-2027). No lo detallo parada a parada; si el director lo prefiere, lo hago.
+- **Entre paradas:** de 2 a 6 semanas; la de U3c → U4a (6, con agosto) es la más larga: a mitad, un vídeo de la primera persona en la rama.
+- **Lo que más mueve las fechas:** lo de §3 (animación y MetaHuman ±3 semanas) y ahora **la primera persona**: brazos y manos que se ven siempre y no pueden fallar. Se sabe en U2b con los primeros gestos; si en U2b va más de 2 semanas tarde, se recorta por abajo de la tabla de §4 de `referencias-distancias.md` (la 8, la 7) y la pelea del cercado (`conflictos.md` §17.7), nunca colocar ni la primera persona, que eligió el director.
+- **Por qué este orden:** colocar va **antes** de jugar El común entero (U3) porque cambia cómo empiezas el año; el robo va **después** de U3 porque necesita El común jugable y es una escena de otoño; la primera persona va con Una vida, donde se usa.
+
+### 15.3 La cara y la ropa: dónde se ven (P1427)
+
+- **La de tu persona** (0085 §4): **la ficha «Tú»** con la figura entera (la persona de pie, en su ropa del día, mojada o herida si lo está, girable); **la vista V** (tercera persona, la de siempre); y **tres escenas de corte** cortas, que se pueden saltar: **el primer alba** (sales de casa y te ves), **la vuelta tras algo grande** (el robo, un parto en tu casa) y **el cierre del año** a la puerta de tu casa. Más escenas, después de la demo. Coste: **por confirmar** con Xoán y Antía.
+- **La de los demás:** **de cerca en las charlas** (la cámara de diálogo de U4, ahora con caras MetaHuman de LOD alto: Xoán dice cuántas caras de cerca caben en el plano D) y al pasar a su lado en primera persona.
+- **Lo que no:** espejos, agua que refleja ni cámaras que giran para enseñarte la cara mientras juegas (rompe la primera persona).
+
+### 15.4 La despensa nueva en la demo (pregunta 51, al día con la maqueta X2 de Xoán)
+
+Con las láminas `docs/capturas/interfaz/despensa-v2-castro.jpg`, `-comida.jpg`, `-filtros.jpg` y `-piezas.jpg` (datos reales de `despensa exportar`, semilla 42), la b se ve entera: las cinco tarjetas con su barra de cinco tramos, «Sobra · 1 casa» que lleva a quién le falta, la gráfica D del castro con «Quién tira del total», la B por casa con lo justo y el margen, la A con el mes que viene en franja y la pestaña **Tratos** al lado. Lo que la maqueta enseña de **Tratos** es la a; en la b va en el texto. Ver `pendientes.md`, 51.
+
+### 15.5 Preguntas para el director
+
+La **53** (en `pendientes.md`): cómo encajar lo de 0085 en la demo (★ a, todo en una demo hacia el 12-11-2027). La **54**: si «pelea en directo» es verla y decidir (★ a) o luchar tú (b, 2–4 meses; c, sencillo, 4–6 semanas). Las posturas de Antía y Xoán sobre las cifras de esta sección, **por confirmar**.
 
 ## Fuentes de las licencias (consultadas el 19-12-2026 desde la nube; ninguna es el texto oficial)
 

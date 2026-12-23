@@ -1,6 +1,6 @@
 # Conflictos · Entre vecinos, entre castros y entre pueblos, y cómo cambias el desenlace (propuesta)
 
-_Estado: **propuesta de Roi (jugabilidad), 17-12-2026 (mañana); al día con la ronda [0060](../decisiones/0060-ronda-25-29-32-incursiones-conflictos-vecinos-y-fuego.md) el 17-12 por la tarde** (29c zanjar, 30a violencia rara, 31a vecinos simplificados, 32a quemar el monte; §11 cerrado para programar C1), sobre la directriz del director [0057](../decisiones/0057-conflictos-con-intervencion-y-monte-que-crece.md) y la ronda [0058](../decisiones/0058-ronda-23-28-guerra-mando-y-zonas.md) (23a, 24c, 26a, 27a). Base histórica: Iria, `docs/historia/04-hierro-castreno/cooperacion-y-conflicto.md` §5–§9 (17-12). Completa H1.6 de `ESTADO.md` y [`guerra.md`](guerra.md) §7. Sin revisar por Iria, Antía ni Xoán. El director ha dicho que añadirá **matices** a 0058: este documento deja abiertas las piezas que pueden cambiar con ellos (marcadas «→ matices»). **Puesta al día del 17-12 (noche):** los matices ya están (vecinos entre ellos, §8.4; secuelas y voz rival en `guerra.md` y `modos-de-juego.md`) y las cifras de la etapa 1 de C1, revisadas (§5.7, P665)._
+_Estado: **propuesta de Roi (jugabilidad), 17-12-2026 (mañana); al día con la ronda [0060](../decisiones/0060-ronda-25-29-32-incursiones-conflictos-vecinos-y-fuego.md) el 17-12 por la tarde** (29c zanjar, 30a violencia rara, 31a vecinos simplificados, 32a quemar el monte; §11 cerrado para programar C1); **§17 añadido el 23-12-2026** con la decisión [0085](../decisiones/0085-ronda-46-48-y-52-aportes-colocar-robo-y-primera-persona.md) §3 (el robo según la situación: pelea en directo e investigación; P1408–P1420), sobre la directriz del director [0057](../decisiones/0057-conflictos-con-intervencion-y-monte-que-crece.md) y la ronda [0058](../decisiones/0058-ronda-23-28-guerra-mando-y-zonas.md) (23a, 24c, 26a, 27a). Base histórica: Iria, `docs/historia/04-hierro-castreno/cooperacion-y-conflicto.md` §5–§9 (17-12). Completa H1.6 de `ESTADO.md` y [`guerra.md`](guerra.md) §7. Sin revisar por Iria, Antía ni Xoán. El director ha dicho que añadirá **matices** a 0058: este documento deja abiertas las piezas que pueden cambiar con ellos (marcadas «→ matices»). **Puesta al día del 17-12 (noche):** los matices ya están (vecinos entre ellos, §8.4; secuelas y voz rival en `guerra.md` y `modos-de-juego.md`) y las cifras de la etapa 1 de C1, revisadas (§5.7, P665)._
 
 _Cómo leerlo: **Decidido** = lo aprobó el director. **Provisional (Pnnn)** = recomendación del estudio que se aplica y se enseña en la demo (0020 §2). **Propuesta** = regla de Roi. **Sin medir** = todo lo de este documento: el núcleo aún no tiene conflictos. Las preguntas de rumbo **29–32** están respondidas ([0060](../decisiones/0060-ronda-25-29-32-incursiones-conflictos-vecinos-y-fuego.md)); el detalle, **P560–P573 y P596–P608** en [`provisionales.md`](../decisiones/provisionales.md)._
 
@@ -613,7 +613,7 @@ Antía hace 27a antes. C1 lee de ese sistema el **prestigio** de la voz que guí
 
 ## 14. Preguntas para el director
 
-Ninguna abierta. Las 29–32 se respondieron con la ★ en [0060](../decisiones/0060-ronda-25-29-32-incursiones-conflictos-vecinos-y-fuego.md) (29c, 30a, 31a, 32a) y ya están en este documento, en [`guerra.md`](guerra.md) y en [`monte.md`](monte.md).
+**Abiertas (23-12): la 53** (el calendario de la demo con lo de 0085) **y la 54** («pelea en directo»: verla y decidir, o luchar tú; §17.3, P1409), en `pendientes.md`. Las 29–32 se respondieron con la ★ en [0060](../decisiones/0060-ronda-25-29-32-incursiones-conflictos-vecinos-y-fuego.md) (29c, 30a, 31a, 32a) y ya están en este documento, en [`guerra.md`](guerra.md) y en [`monte.md`](monte.md).
 
 ## 15. Provisionales de detalle (P560–P573 y P596–P608)
 
@@ -633,3 +633,169 @@ En [`provisionales.md`](../decisiones/provisionales.md): un solo objeto para dis
 **→ Xoán:** la tarjeta con **Zanjar · precio** y las palabras «acata · puede negarse · difícil» (§6.2), el panel «Cuentas pendientes», el icono sobre el sitio de la causa, cómo se ve el recelo en la ficha de una casa, y los vecinos en el mapa ilustrado con su ficha (§8.3).
 
 **→ Uxía:** las voces de una discusión (sin palabras inteligibles de lejos, P3), el ambiente de un banquete de paz y las frases de las tarjetas de Una vida con la guía de habla; el aviso «Dicen que los de Burnus te buscan» (§7.1).
+
+## 17. El robo según la situación: pelea en directo e investigación (0085 §3; Roi, 23-12-2026; P1408–P1420)
+
+_Decisión del director [0085](../decisiones/0085-ronda-46-48-y-52-aportes-colocar-robo-y-primera-persona.md) §3: «depende de la situación, puede haber pelea en directo y si no se sabe hay una investigación». Base: Iria, [`robo-de-ganado-pelea-investigacion-y-aportes.md`](../historia/04-hierro-castreno/robo-de-ganado-pelea-investigacion-y-aportes.md) §2–§3 y sus opciones R1–R3 e I1–I3 (§5). **Todo es [RECONSTRUCCIÓN]**: del Noroeste no hay ni una línea de cómo se peleaba en un robo ni de cómo se buscaba al ladrón (Iria §1, [CONSENSO sobre la laguna]); las reglas salen de analogías (XII Tablas, leyes galesas e irlandesas, Tácito) y de sentido común, y el códice lo dice. Provisionales P1408–P1420 (0020 §2). **Sin medir**: cada regla dice con qué criterio se mide._
+
+### 17.1 Objetivo y sensación de juego
+
+- **Lo que pide el director:** que el robo no sea siempre la misma tarjeta. Unas veces se les coge con las manos en la masa y hay golpes; otras se les alcanza en el camino; otras nadie vio nada y hay que averiguar quién fue antes de reclamar.
+- **La sensación buscada:** la del pastor que sale al alba, ve el cercado abierto y lee el barro. **Información imperfecta con coste:** acusar pronto es arriesgado (acusar en falso es otra ofensa), esperar deja que la res desaparezca o que la lluvia borre el rastro. Y la pelea, cuando la hay, **es corta, confusa y rara**: lo normal es que el ladrón alcanzado suelte el ganado y corra (Iria §2.2).
+- **Las decisiones que tiene que dar** (si no da ninguna, sobra):
+  - antes del robo: cuánto vigilas (postura y vigía, ya en el núcleo) y a quién pones de vigía y en la partida (el plan, 801);
+  - al alcanzarlos: dejarles ir sin el ganado o hacerles frente;
+  - después: ir a por el ganado a su castro (rápido y peligroso) o reclamar con un mediador (lento y seguro);
+  - si no se sabe quién fue: dónde buscar, cuándo acusar y a quién, o dejarlo.
+- **Lo que hay que evitar:** un juego de detectives (no hay juez, ni registro forzoso, ni pruebas de laboratorio: Iria §3.9); que cada robo acabe a golpes; que la investigación pida microgestión diaria (se avanza sola y corta el tiempo solo cuando hay algo que decidir).
+
+### 17.2 Lo que ya existe en el núcleo y lo nuevo
+
+| Pieza | Hoy (ADR 0063, etapas 3–4b) | Nuevo (0085) |
+|---|---|---|
+| Robo y aviso | Robo de noche (suceso 62); aviso si lo oyen («detección», +30 con Atentos), si no «falta ganado» al alba; las huellas **siempre** dicen de dónde son | **El cercado** como momento propio cuando los oyen a tiempo (§17.3.1); **saber o no saber quién fue** (§17.4) |
+| Persecución | 802 «ya / juntar / dejar»; alcance por retraso y distancia (§16.1.5) | Igual. El rastro que sigue la partida también es la primera pista (§17.4.2) |
+| Encuentro | 803 «pelear / hablar / asustar / dejar» lo decide **nuestro** lado; choque en el 59–61 % de los alcanzados | **Los ladrones eligen primero:** soltar el ganado y huir (lo normal) o plantarse (§17.3.2); «dejarles ir sin el ganado» como salida |
+| Choque | Por asaltos, ánimo y heridas (§16.1.7); heridas, secuelas, muerte y cuenta de una vida | Igual; ahora **se ve en directo** en Unreal (§17.6) y sale menos |
+| Tras el robo | Reclamación M1–M3 de la 3a; mediar (820), pedir a un vecino que medie (826) | **Ir a por el ganado a su castro** (§17.3.3); la reclamación **con o sin prueba** (§17.5) |
+| Investigación | No existe: el núcleo sabe siempre quién fue y el jugador también | **Pistas por momentos**, lista de sospechosos, acusar, pedir ver su ganado, acusar en falso (§17.4–§17.5) |
+
+### 17.3 Cuándo hay pelea en directo (R1–R3; P1408–P1412)
+
+**Regla general (P1408, R1 de Iria):** **solo hay pelea si hay encuentro** con el ganado en juego, en uno de tres momentos. Sin encuentro, no hay pelea: se reclama (o se investiga, si no se sabe quién fue).
+
+**Qué quiere decir «en directo» (P1409).** La pelea **se ve en el terreno mientras pasa** (Unreal, §17.6) y **decides en el momento** con la tarjeta del encuentro, en El común y en Una vida. **No** incluye luchar tú con tu persona con golpes y paradas: ese es el combate de la persona de `guerra.md` §6.3 y `referencias-distancias.md` P4 (2–4 meses de Unreal), que llega con la guerra después de la demo. Es la lectura de 0085: el director eligió la a de la 47 («por momentos») con pelea según la situación, no la c («bajar a luchar»). Si el director quería decir luchar tú, es la pregunta 54 (`pendientes.md`).
+
+#### 17.3.1 En el cercado, de noche (P1411)
+
+- **Cuándo:** el robo se oye **mientras están sacando el ganado** (no cuando ya se lo llevan). Del robo con aviso de hoy, una parte pasa a «en el cercado»: `cercado_vigia` (0,6) si hay vigía esa noche (Atentos), `cercado_sin_vigia` (0,25) si los oye alguien de casa o los perros. **Equilibrio, sin medir.**
+- **Qué pasa** (Iria §2.2): los de casa salen gritando; acude gente. Los ladrones, a medio sacar:
+  - **huyen sin el ganado** (`cercado_huyen_todo`, 0,55) o **con parte** (`cercado_huyen_parte`, 0,25: se llevan la mitad, redondeando hacia abajo, y empieza la persecución de siempre con retraso 0);
+  - o **hay una pelea corta y confusa** (el resto, 0,2): un solo asalto del choque de §16.1.7, con **los de casa que acuden** (los que duermen en las casas más cercanas al encierro, hombres y mujeres de 16–60: es su casa, no una partida) y sin sorpresa para nadie; quien cede se va. La sube que ellos sean más (×1,5 si su fuerza ≥ 1,5 × la nuestra) y la baja que acuda mucha gente.
+- **A oscuras nadie ve bien:** lo que sale del cercado son **pistas, no nombres** (§17.4.3): «eran tres», «uno cojeaba», «hablaban como los de fuera».
+- **Lo que decides y cuándo:** en El común, **nada en la noche** (el núcleo avanza días enteros y la tarjeta no puede parar a medianoche): lo decides **antes**, con la postura (vigía) y el plan (quién vela, P1093). Es una regla de juego clara: «de noche reacciona la gente; tú preparas». En **Una vida**, si tu persona vela o duerme en una casa que acude, la noche se corta y eliges: **salir gritando** (vas: cuentas en el asalto), **despertar a los de casa** (acuden más, tú no), **quedarte quieta** (nadie lo sabrá… salvo que alguien te viera).
+- **Sin cambios:** el ladrón cogido de noche con el ganado y muerto lleva `robaban` (×0,3) como hoy (P784; XII Tablas como analogía).
+
+#### 17.3.2 Al alcanzarlos en el camino (P1410)
+
+- **Los ladrones eligen primero** (R2 de Iria): al verse alcanzados, **sueltan el ganado y huyen** con `soltar_base` (0,65), salvo que:
+  - **sean más:** su fuerza ≥ `plantarse_fuerza` (1,3) × la nuestra → soltar × 0,5;
+  - **el ganado sea mucho:** ≥ 3 vacas (o su equivalente, vacas × 3 en cabezas menores) → × 0,8;
+  - **sean jóvenes que buscan fama** (un vecino de fama baja, `fama` < 40) → × 0,85;
+  - **se reconozcan** (castro emparentado o escala B con parentesco ≥ `parentesco_alto`): no hay pelea, **se habla** y va a la reclamación (Iria §2.2);
+  - el terreno (un vado, un paso estrecho) acorrala: **sin dato hoy** (el núcleo no lleva el camino); cuando haya rutas sobre el mapa, × 0,7 en un paso.
+- **Si sueltan y huyen,** la tarjeta te da: **«Dejarlos ir»** (por defecto: el ganado vuelve entero, el conflicto se cierra con `recuperado` y recelo 10, y el códice dice que era la salida digna para los dos) o **«Ir tras ellos»** (para ver quiénes son o hacerles pagar): un asalto con ellos ya sin ganado y ×0,7 de ánimo; si los coges, **sabes quién fue** (prueba) y el recelo sube a 40; si no, nada. Es un dilema pequeño con coste: fama y saber, contra heridas.
+- **Si se plantan,** la 803 de siempre (pelear, hablar, asustar, dejarlo) con su regla por defecto (§16.1.6).
+- **Lo que mide:** **CF27 cambia** (P1420): de los alcanzados, **sueltan y huyen 50–75 %**; **choque 15–35 %** (antes 30–60; medido 61 %, que contradice la base). Heridos por choque 0,8–3 (P921 sigue). W3 (≥ 85 % de robos sin muertos), W4/CF6 y G7 siguen; **G7 se vuelve a medir**, porque recuperar sin choque es más fácil y puede subir el ganado.
+
+#### 17.3.3 Ir a por el ganado a su castro (P1412; R3)
+
+- **Cuándo se puede:** el ganado no se recuperó, **se sabe quién fue** (con prueba o sospecha fuerte, §17.4) y el vecino está en la comarca (escala B; con los de fuera, escala C, no: está a días). Plazo: `ir_su_castro_dias` (30) desde el robo; después, las reses ya no se distinguen en su rebaño (convención de juego).
+- **Quién decide:** es cosa de **la casa robada y sus parientes** (es su ganado; Iria §2.2). En El común, **orden nueva «ir a por lo robado»** (propuesta 804; Antía fija el código): un encargo a la casa robada que dice sí o no con su razón (`ZonesSystem::yes_chance`, la audacia de quien la encabeza y la fuerza; con «Te siguen», sin encargo, como la 801). Sin jugador, una casa audaz con prueba va con `ir_sin_jugador` (0,25).
+- **Qué pasa:** la partida (la de §16.1.3, hasta `partida_max`) entra en tierra ajena **de día**. Su castro **defiende lo suyo** (Marín Suárez y González Álvarez 2011: 199) y lo vive como un ataque: **choque** con `su_castro_choque` (0,6; el resto, devuelven al ver que vais en serio), con su fuerza = su tamaño × `jovenes_parte` y ×1,3 por defender su casa (la sorpresa, del otro lado).
+- **El coste, aunque salga bien:** el conflicto **sube un peso** (hasta 4), el recelo +40 y **su venganza** (P715) se abre siempre que haya heridos suyos; el recuperado por la fuerza «se paga luego en golpes» (Iria §2.2, `cooperacion-y-conflicto.md` §9.4 bis). Prestigio: la casa robada lo agradece (+confianza 5 si vuelve el ganado); las demás casas pierden 2 de confianza si hay heridos del castro (es una pelea que no eligieron).
+- **La alternativa prudente, siempre a la vista en la misma tarjeta:** **reclamar con un mediador** de un tercer castro (826, ya existe), con la prueba por delante (§17.5).
+- **Lo que mide:** **RP3** (jugadores automáticos «siempre a su castro» frente a «siempre con mediador», 200 × 10 años): el primero recupera antes (días hasta tener el ganado ≤ la mitad) pero con ≥ 2 × heridos y ≥ 2 × conflictos de peso 3–4; ninguno de los dos domina (ganado a 10 años a ±10 %).
+
+### 17.4 Si no se sabe quién fue: la investigación (I1; P1413–P1414)
+
+#### 17.4.1 ¿Se sabe ya? (P1413)
+
+- **Hoy el núcleo sabe siempre quién robó** y el texto también lo dice. Desde ahora, **el núcleo lo sigue sabiendo** (es la verdad del mundo) pero **lo que sabe el castro** se separa: al alba, cada robo queda como **sabido**, **sospecha** o **no se sabe**.
+- **Sabido** (lo normal, Iria §3.1): los vieron con luz, los alcanzasteis y se reconocieron, los cogieron en el cercado y alguien conoce a uno, o el rastro va **derecho** a la tierra de un solo vecino sin lluvia. Objetivo **RI1:** sabido al alba en el **40–70 %** de los robos.
+- **Sospecha:** el rastro va hacia la tierra de dos o tres vecinos, o un testigo dio una pista.
+- **No se sabe:** lluvia esa noche o esa mañana, rastro perdido en la roca o en el río, nadie vio nada.
+- **Con escala A (dentro del castro)** el robo es rarísimo por diseño y no se investiga aquí: sigue la 3b.
+
+#### 17.4.2 Las pistas (P1414)
+
+Cada pista es un suceso con su peso, y **estrecha una lista corta de sospechosos**: los vecinos de `vecinos.json` a los que alcanza el robo (hoy cinco castros y los de fuera, Iria §3.1). Todo equilibrio, sin medir.
+
+| Pista | Cuándo llega | Qué da | Peso | Lo que la cambia |
+|---|---|---|---|---|
+| **El rastro** | El alba del día siguiente, o con la partida | Una **dirección** (el `rumbo` de cada vecino en sectores de 45°): quita a los vecinos de otros rumbos | Media | **La lluvia lo borra** (lluvia de noche o de mañana: perdido con `rastro_lluvia`, 0,8); se pierde en roca y en el río (sitios con `ladera` o vado: × 0,5); con caza ≥ 5 en quien lo sigue, × 1,3 de seguirlo |
+| **Quien vio u oyó** | Días 1–10 | De noche, **pistas, no nombres** («eran tres», «hablaban como los de fuera»: separa la comarca de los de fuera); de día, a veces un nombre | Débil (noche) · media (día) | Pastores y vigía del castro; gente de otro castro (vía los vecinos); **si es pariente del robado, el otro lado no lo cree** (Iria §3.3): en la reclamación, pesa la mitad |
+| **La res vista en otro castro** | Días 7–365 (la res sigue viva) | **La prueba fuerte:** alguien de la casa robada la reconoce en su pasto, en una visita, una fiesta, un trato o una dote | Prueba | Sale por semana con `res_vista_semana` (0,02) × los contactos con ese vecino (visitas, tratos de la E4, lindes, bodas: × 1–3); solo si el ganado fue a un vecino (los de fuera, no) |
+| **Lo que se dice** | Días 5–60 | Alguien que se jacta, una casa con más ganado del que debería | Débil | El rumor de ADR 0070 (P1242–P1257) con su retraso; una débil se confirma con otra |
+
+- **Sospecha de cada vecino** = suma de pesos (débil 1, media 2). Con **prueba**, sabido. El texto **no da números** fuera de `--pruebas`: «Las huellas iban hacia Meira o hacia los de la otra ladera»; «Mucho apunta a Meira, pero nadie lo vio».
+- **Sin marcas en el ganado** (Iria §3.4, [SIN VERIFICAR] para el Hierro): la res se reconoce a la vista y lo dice quien la reconoce. Fuera, ordalías, adivinación, juez entre castros, registro forzoso y multas multiplicadas (Iria §3.9; P1419).
+- **La investigación se cierra** al saberse, al acusar, al dejarlo o a los 365 días (la res ya no se reconoce).
+
+#### 17.4.3 Buscar de forma activa (P1414, segunda parte)
+
+- **El común:** «**Preguntar en otro castro**» = el encargo «visitar otro castro» (`modos-de-juego.md` §7.6) con el robo como motivo: un día de una persona; con un vecino elegido, × 2 a «quien vio u oyó» y a «la res vista» con ese vecino durante 30 días. Es **dónde buscar**, no un botón de «descubrir»: gastas jornadas en una sospecha.
+- **Una vida:** si es tu casa la robada, **sigues el rastro** tú (la franja de la mañana, en `fuera`: en Unreal, las huellas en el barro hasta que se pierden; con lluvia, no hay nada que seguir), **preguntas** a los pastores y en una visita (la charla con tema «el robo», M2), y **reconoces la res** tú misma si la ves («Esa vaca es nuestra: la del cuerno roto.»). Lo que averiguas se lo cuentas a quien encabeza tu casa, que decide; con «testificar» (830, etapa 6) tu palabra pesa en la reclamación.
+
+### 17.5 Reclamar con o sin prueba, y acusar en falso (I2–I3; P1415–P1417)
+
+- **Con prueba** (la res vista, o cogidos): la reclamación de siempre (M1–M3 de la 3a, con mediador 820/826 y su compensación), con `prueba` (arreglo × 1,5).
+- **Sin prueba (sospecha):** puedes **acusar** a un vecino (orden nueva; propuesta 828, Antía fija el código). **El acusado niega y jura con los suyos** (analogía medieval galesa e irlandesa, débil; Iria §3.6), sea culpable o no:
+  - si **era él**: con `cede_sin_prueba` (0,15; ×2 si nuestra fuerza ≥ 1,5 × la suya) devuelve algo «para que no se hable más»; si no, **queda la sospecha** (recelo +20 con él; la investigación sigue abierta y una prueba posterior la convierte en reclamación con `mintieron`, compensación × 1,3);
+  - si **no era él**: **acusar en falso es otra ofensa** (Iria §3.8): abre un conflicto **contra nosotros** por la causa «injurias, honra y peleas» llevada a escala B (peso 2; peso 3 si acusaste delante de un mediador), recelo +30 y −fama. El jugador **no sabe cuál de los dos casos es**: ese es el dilema.
+- **Pedir ver su ganado** (I3): con la 826, el mediador de un tercer castro **pide** que el rebaño del sospechoso salga a la vista. El otro **acepta** con `acepta_ver` (0,6 si es inocente; 0,3 si es culpable). Si acepta y la res está, prueba; si acepta y no está, **descartado** (y −5 de recelo: se le ha tratado con respeto). **Negarse no prueba nada, pero pesa** (sospecha +1). Nadie puede obligar a nadie (Iria §3.7). Cuesta lo que cuesta la 826.
+- **Dejarlo:** la casa robada asume la pérdida; recelo +5 con los sospechosos; la investigación sigue sola por si sale la res.
+- **Sin jugador (P1417):** la casa robada espera pistas; reclama con prueba; acusa sin prueba solo si quien la encabeza es audaz y la sospecha de un vecino es ≥ 3 y la de los demás 0; si no, lo deja a los 90 días. **RI3:** acusaciones en falso sin jugador ≤ 10 % de las acusaciones.
+- **Lo que mide RI4** (jugadores automáticos «acusa al primer sospechoso» frente a «solo con prueba», 200 × 10 años, con vecinos y conflictos): el primero recupera más ganado (+) pero abre ≥ 2 × conflictos contra nosotros y baja la fama; el segundo recupera menos. **Si uno domina en las dos cosas, el dilema no existe** y se ajusta `cede_sin_prueba` o el peso de la injuria.
+
+### 17.6 Qué ve y hace el jugador
+
+**El común:**
+- **La noche:** nada que decidir (lo preparaste con la postura y el plan). Al alba, la tarjeta del robo con **lo que se sabe** en una línea: «Al alba, a Burnus le faltan dos vacas. Llovió de madrugada: no hay huellas que seguir.»
+- **La parada del robo** (W15, ya existe) suma, si los alcanzáis, la **tarjeta del encuentro en dos tiempos**: primero lo que hacen ellos (sueltan o se plantan), luego tú. En el texto se da por adelantado («si los alcanzáis y sueltan el ganado: dejarlos ir / ir tras ellos»), como hoy la 803.
+- **La investigación en la ficha del conflicto** («Cuentas pendientes»): los sospechosos con sus pistas en palabras, cuándo llegó cada una y los botones **Preguntar en… · Acusar a… · Pedir ver su ganado · Dejarlo**. **Corta el tiempo solo una pista fuerte** (la res vista) o la primera que deja un solo sospechoso; las débiles van al parte (CF11 y CH12 siguen).
+- **Unreal (en la demo, §17.7):** el encuentro y la pelea **se ven en el terreno**: la partida que llega, el ganado que se queda quieto o corre, los ladrones que huyen ladera arriba, unos golpes cortos y los que vuelven; la cámara va sola al sitio y se puede pausar. El rastro, huellas en el barro (desaparecen con la lluvia).
+
+**Una vida:**
+- **Primera persona** (0085 §4): la noche del cercado y el encuentro los vives tú; la decisión es la rueda (salir gritando, despertar a los de casa, quedarte quieta; dejarlos ir, ir tras ellos, plantarte, volverte). **No luchas con golpes tuyos** (P1409): si hay asalto, tu persona cuenta en él como una más, con su caza, su cuerpo y su riesgo de herida.
+- **La investigación en persona** (§17.4.3), si el robo es de tu casa; si no, te llega por las charlas («Dicen que la vaca de Burnus la han visto en Meira.»).
+
+### 17.7 Qué entra en la demo de Unreal y qué después (P1418; con `demo-unreal.md` §15)
+
+| Pieza | Demo (parada U3c, «el robo») | Después |
+|---|---|---|
+| Robo por momentos (rastro, cercado abierto, partida al alba, la vuelta) | Sí: la 47a | — |
+| **Encuentro y pelea en el camino, en directo** (ellos sueltan o se plantan; tú decides; golpes cortos y huida) | **Sí**: lo más visible de 0085 §3 | — |
+| Pelea en el cercado, en directo | Sí, si las animaciones del camino valen de noche (las mismas, con antorchas y voces de Uxía) | Si no caben, contada |
+| Ir a su castro | **No en directo**: contado (entrar en otro castro pide modelar su castro de cerca) | En directo, con el mapa de la comarca |
+| Investigación | **Sí, en tarjetas y fichas** (las frases son del texto: Unreal no compone frases) y las huellas en el barro | Seguir el rastro en Una vida en directo; la res vista en una visita |
+| Luchar tú con tu persona | No (P1409) | Con la guerra (`guerra.md` §6.3) |
+
+- **El robo en el año de la demo:** con unos 0,8 robos al año contra el castro (§16.6), en una partida de demo **puede no haber ninguno**. En la demo, **un robo forzado** en otoño (el gancho de prueba ya existe), con el aviso en el códice de que es una escena de la demo; en el juego, el azar de siempre.
+
+### 17.8 Datos, órdenes y sucesos (propuesta; Antía fija los códigos)
+
+- **`guerra.json`, al final:** `cercado_vigia` 0,6, `cercado_sin_vigia` 0,25, `cercado_huyen_todo` 0,55, `cercado_huyen_parte` 0,25; `soltar_base` 0,65, `plantarse_fuerza` 1,3, `soltar_mucho` 0,8, `soltar_fama` 0,85; `ir_tras_animo` 0,7; `su_castro_choque` 0,6, `su_castro_defensa` 1,3, `ir_su_castro_dias` 30, `ir_sin_jugador` 0,25. Todos `certeza: "equilibrio"` salvo la nota de base de cada uno (Iria §2).
+- **`conflictos.json`, al final:** `rastro_lluvia` 0,8, `rastro_roca` 0,5, `rastro_caza` 1,3; `res_vista_semana` 0,02; `cede_sin_prueba` 0,15; `acepta_ver_inocente` 0,6, `acepta_ver_culpable` 0,3; factores `prueba` (arreglo × 1,5) y `mintieron` (compensación × 1,3); injuria por acusar en falso (peso 2, o 3 ante mediador). Equilibrio.
+- **Órdenes:** 803 gana «dejarlos ir» e «ir tras ellos» (dos valores nuevos); **804** ir a por lo robado; **828** acusar; **829** preguntar en otro castro (el encargo «visitar» con motivo); la 826 con un parámetro «pedir ver su ganado». En Una vida, las de la noche del cercado van con las de persona (600–619). Vetos como las 802–803 (P1100).
+- **Sucesos:** la línea de los conflictos (52–69) está llena: **un bloque nuevo** (cercado, los ladrones sueltan o se plantan, ir a su castro, pista, acusar, ver el ganado, investigación cerrada). Lo sabido de cada robo, en una parte nueva al final del bloque de los conflictos, solo si hay algo (las partidas de antes cargan; sin vecinos, ninguna huella cambia).
+- **Nadie escribe en otro sistema:** la lluvia sale de `weather.hpp`; los contactos con un vecino, de los encargos de las zonas y de la E4; el rumor, de la vida (ADR 0070) leyendo el registro.
+
+### 17.9 Métricas (`galsim_conflict_criteria`; P1420)
+
+| N.º | Qué | Objetivo |
+|---|---|---|
+| **CF27** (cambia) | De los alcanzados: sueltan y huyen · choque | 50–75 % · **15–35 %** (antes 30–60) |
+| **RP1** | Robos con aviso que se cortan en el cercado; de ellos, ganado entero en casa | 15–35 % · ≥ 55 % |
+| **RP2** | «Dejarlos ir» frente a «ir tras ellos» (jugadores automáticos) | «Ir tras ellos» sabe quién fue ≥ 2 × y tiene ≥ 1,5 × heridos |
+| **RP3** | «Siempre a su castro» frente a «siempre con mediador» | §17.3.3 |
+| **RI1** | Robos sabidos al alba | 40–70 % |
+| **RI2** | De los no sabidos, culpable con prueba antes de 90 días (sin jugador) | 15–40 % |
+| **RI3** | Acusaciones en falso sin jugador | ≤ 10 % |
+| **RI4** | «Acusa a la primera» frente a «solo con prueba» | §17.5: ninguno domina |
+| **RI5** | Rastro perdido con lluvia esa noche o mañana | ≥ 75 % |
+| **RI6** | Cortes del tiempo por la investigación (El común) | ≤ 1 por robo investigado; las pistas débiles, ninguno |
+| W3, W4/CF6, G7, W17, CF20 | Siguen | Como §16.6; CF20 con la investigación ≤ 60 ns por persona-día |
+
+### 17.10 Riesgos
+
+- **El juego de detectives:** si la investigación pide ir cada día a mirar, aburre. Por eso avanza sola, corta solo con la prueba y las débiles van al parte.
+- **Siempre se sabe o nunca:** si RI1 sale por encima del 80 %, la investigación no existe; por debajo del 30 %, todo robo es un misterio y no cuadra con un mundo de cinco vecinos conocidos (Iria §3.1).
+- **El ganado sube sin querer:** que los ladrones suelten más hace la persecución más rentable; G7 y W17 se vuelven a medir.
+- **«Pelea en directo» entendida como combate tuyo:** si el director lo esperaba, la demo no lo trae; es la pregunta 54.
+- **Analogías lejanas:** XII Tablas, Gales e Irlanda no son el Noroeste; el códice lo dice («¿Cómo se sabía quién había robado?», Iria §5).
+
+### 17.11 Para Iria y para Antía
+
+- **→ Iria:** las frases nuevas (el cercado, «sueltan y huyen», «dejarlos ir», las pistas, acusar, negar y jurar sin nombrar dioses, acusar en falso, pedir ver el ganado) y la entrada del códice. Revisa que la pelea del cercado con mujeres de la casa que acuden (P1411) tenga sentido: es su casa, no una partida.
+- **→ Antía:** coste en el núcleo y en el texto (a ojo, sin medir: 3–4 semanas; **por confirmar**); las tres piezas por orden: los ladrones eligen (con CF27 y G7), lo sabido y las pistas, y acusar y ver el ganado.
