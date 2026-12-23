@@ -194,7 +194,7 @@ Comandos propuestos: `despensa` (la tabla), `despensa <casa>` (la ficha con la l
 ### 6.2 De dónde sale lo que da el castro
 
 - **De la reserva apartada** (si una norma la creó, `menus.md` §4.1): puedes ofrecerla tú (es de lo común).
-- **De las casas a las que les sobra:** el reparto lo propone el juego por los excedentes (lo que cada casa tiene por encima de su margen), y cada casa que pone algo recibe su parte de lo que llega (o lo que ella prefiera de la cesta). Una casa en ámbar o rojo de esa cosa **no pone**.
+- **Ampliado por 0085 §1 en §18 (lo que aporta cada casa, A1–A4).** **De las casas a las que les sobra:** el reparto lo propone el juego por los excedentes (lo que cada casa tiene por encima de su margen), y cada casa que pone algo recibe su parte de lo que llega (o lo que ella prefiera de la cesta). Una casa en ámbar o rojo de esa cosa **no pone**.
 - **Lo que llega** se reparte igual: a quien puso, en proporción; lo que llega para lo común (piedra de molino, sal para todos), a la reserva o al montón.
 
 ### 6.3 Regalos y hospitalidad (con el prestigio económico)
@@ -1418,3 +1418,91 @@ De los ~18 500 días de hambre de las casas con lazo en años normales (con la a
 ### 17.18 Respuesta de Roi al reparto de «no le interesa»: la exigencia se queda (22-12-2026; ADR 0083 §E3b; P1388; provisional, 0020 §2)
 
 - **P1388 · La exigencia sin lazo (1,10) no se toca** (provisional). «No le compensa» es el 97 % de «no le interesa» (15 754 frente a 527), así que el freno es la exigencia de quien da, no lo que le sobra. Pero es lo que debe pasar: en la falta, a quien tiene comida y ningún lazo no le compensa soltarla por una cabeza que no come, y eso es el trueque sin favores (P1336). Bajarla daría más tratos que ya sabemos que traen más hambre (P1332), y E-M23 a) y b) (29 %) y E-M19b b) (35 %) cumplen con ella. Lo que sí pide: que el parte y la ficha digan «no le compensa» con su razón, para que quien juega entienda que la salida es el pariente (E2) o el prestigio, no insistir. Se vuelve a mirar solo si E-M23 b) baja del 25 % o si en la demo el «no» se lee como arbitrario. Sin orden para Antía; sin pregunta al director.
+
+## 18. Lo que aporta cada casa a lo que el castro da fuera (0085 §1; para la E4; Roi, 23-12-2026; P1421–P1425; sin medir)
+
+_Decisión del director [0085](../decisiones/0085-ronda-46-48-y-52-aportes-colocar-robo-y-primera-persona.md) §1: «a) pero ten en cuenta que no todas las casas pueden aportar lo mismo». La asamblea acuerda lo que se da fuera, cada casa aporta y lo lleva quien habla por el castro (tú, en El común); la casa que encabeza tiene además su riqueza propia. Base: Iria, [`robo-de-ganado-pelea-investigacion-y-aportes.md`](../historia/04-hierro-castreno/robo-de-ganado-pelea-investigacion-y-aportes.md) §4 y sus opciones A1–A4 (§5), y [`almacen-comun-y-comercio-entre-castros.md`](../historia/04-hierro-castreno/almacen-comun-y-comercio-entre-castros.md). **Todo [RECONSTRUCCIÓN]:** del Noroeste no hay nada sobre cómo se repartía ([CONSENSO sobre la laguna]); las analogías son Tácito (*Germ.* 14, 15, 18 y 21), Numancia (Liceras-Garrido et al. 2024) y las leyes galesas e irlandesas. Va con la E4 (§6, los tratos con otro castro) y sustituye a §6.2 en lo que se contradigan. Provisionales P1421–P1425._
+
+### 18.1 Objetivo y sensación de juego
+
+- **Lo que pide el director:** que dar fuera **cueste de verdad** y que no cueste lo mismo a todos. Un regalo a Meira lo pone sobre todo quien puede; la casa que va justa no pone, y nadie se lo echa en cara.
+- **La sensación buscada:** la asamblea en la que se dice cuánto hace falta y **cada casa dice lo que pone**, a la vista de todos. Lo que da cada casa se ve y se recuerda (Numancia, Iria §4.1).
+- **Las decisiones que da:** cuánto pedir (un regalo grande pide a casi todas y deja a alguna en «suficiente»); cuándo (tras la siega hay de dónde; en primavera, no); a quién pedir más si no llega; y si la casa que encabeza pone su parte o hay que ir a buscarla.
+- **Lo que hay que evitar:** la cuota igual para todas (sin base y aprieta a las pobres, Iria §4.5), el recaudador (es tributo, llega con Roma) y que el reparto sea una hoja de cálculo que el jugador rellena casa por casa (microgestión): **el juego propone el reparto y tú solo lo tocas si quieres**.
+
+### 18.2 Para qué se aporta
+
+| Qué se da fuera | Quién pone | Base |
+|---|---|---|
+| **Regalo a un vecino**, **banquete de alianza**, **regalo de una boda de alianza** que acuerde la asamblea, lo que el castro da en un **trato** con otro castro (§6) | Las casas, **según lo que les sobra** (A1), y la que encabeza, más (A3) | Tácito, *Germ.* 15 («ultro ac viritim»); *Germ.* 14; Numancia |
+| **Un pago por una ofensa** (compensación de un conflicto con otro castro) | **La casa culpable**; si no le llega, **sus parientes**; el castro entero **solo si el hecho fue de todos** (A2) | *Germ.* 21 (lo recibe toda la casa); leyes galesas e irlandesas (paga la parentela) |
+| **La dote** | **La casa y sus parientes**, nunca el castro (A4) | *Germ.* 18 |
+
+### 18.3 A1 · Cada casa según lo que le sobra (P1421)
+
+- **Lo que puede dar una casa** de cada cosa es **lo que tiene por encima de su margen**: cantidad − M (la raya M de `despensa-v2.md` §2.1). Es **la misma cifra** que la ficha ya enseña («podría dar unos 300 kg de cebada», P1371) y el suelo del trueque (§17.2): una sola definición en el núcleo (`trade_rules`).
+- **Por estados de la despensa** (P1361), sin regla nueva:
+  - **escasez, justo por ahora, suficiente:** **no pone nada de esa cosa**, y **sin vergüenza**: ni pierde confianza ni baja la concordia. El texto lo dice con respeto: «Los de Burnus no ponen: van justos.»;
+  - **para un año malo:** pone, pero poco (solo de lo que pasa del margen, nunca de él);
+  - **sobra:** es la que más pone.
+- **El reparto que propone el juego:** la asamblea fija **lo que hace falta** (T, por cosa o en «lo que se suele dar», §17.6). A cada casa se le pide **T × (lo que puede dar ella / lo que pueden dar todas)**, con la casa que encabeza aparte (A3) y con un tope: nunca más de `aporte_tope` (0,6) de lo que puede dar, para que nadie quede en el borde del margen por un regalo. **Si no llega** (T > lo que pueden dar todas × el tope), la propuesta lo dice antes de votar: «Con lo que sobra no llega: faltarían unas 2 ovejas.» y te deja bajarlo, esperar a después de la siega o pedirlo igual (entonces alguna casa bajará de «para un año malo»: lo ve en el sondeo).
+- **Cada casa dice lo que pone** («por su cuenta y uno a uno»): lo pedido × su ánimo (`generosity_of`, el carácter que ya usan la ayuda y el trueque: generosa × 1,2, tacaña × 0,8), sin pasar del tope. Lo que no llega lo cubre, si puede, la casa que encabeza; si no, se queda corto y el texto lo dice.
+- **Quien puede y no da** (una casa en «sobra» que pone menos de la mitad de lo que se le pidió): **baja la concordia** (una causa más de P1305, «los de Vecius van sobrados y no han puesto») y **la gente lo comenta** (chisme de M2b). **No** pierde confianza en ti: no es contigo con quien queda mal, es con las demás casas.
+- **Lo que llega a cambio** (en un trato, §6.2) se reparte **en proporción a lo que puso cada casa**; lo común (una piedra de molino, sal para todos), a la reserva o al montón.
+
+### 18.4 A2 · En una compensación, paga la casa culpable (P1422)
+
+- **Ya en el núcleo** para los conflictos (P564, P721): paga la casa señalada; si no le llega, sus casas parientes (`parentesco_casa_pariente`), que lo apuntan como deuda; lo que falte queda sin pagar y el recelo sube.
+- **Nuevo:** **el castro entero solo pone si el hecho fue de todos**: una incursión que aprobó la asamblea, el fuego de la quema común (M1c, causa 7) o un trato que el castro no cumplió. Entonces el pago se reparte como un regalo (A1, §18.3), sin la parte de más de la casa que encabeza. Que un pago de una casa lo ponga el castro es posible, pero **solo por asamblea** (una propuesta como cualquier regalo) y la casa culpable queda en deuda con el castro (la `Debt` sin quien prestó de la 901).
+- **Por qué importa al jugador:** «no todas pueden aportar lo mismo» se resuelve con la red de parentesco que ya existe (`house_bond`, E2c): una casa sin parientes en el castro que comete una ofensa grande queda arruinada o con la deuda sin pagar, y ahí aparece el dilema de El común (¿la ayuda el castro?).
+
+### 18.5 A3 · La casa que encabeza pone más (P1423)
+
+- **Quién es** (propuesta hasta que haya prestigio por persona, P608): la casa de la **voz rival** si la hay (`modos-de-juego.md` §4.10); si no, la casa de **más ganado por boca** entre las que confían en ti 50 o más. En Una vida, la misma regla; si es la tuya, lo decide quien la encabeza (y tú, si la encabezas).
+- **Cuánto:** se le pide × `encabeza_parte` (1,5) de lo que le tocaría por A1, con el mismo tope, y cubre lo que falte de las demás si aún puede. Con su riqueza propia **acoge huéspedes y casa a los suyos fuera** sin asamblea (§6.3; causa de prestigio 14 cuando lo hace por el castro).
+- **Qué gana y qué pierde** (Iria §4.3, [DEBATIDO] cuánto en un castro pequeño: la diferencia es **modesta**): si pone su parte o más, **la concordia sube un escalón de su causa** y la gente lo cuenta («Los de Alluquius han puesto como siempre»); si puede y no pone, la concordia baja **el doble** que con otra casa y, si es la voz rival, sus casas la siguen menos (−1 casa que la sigue hasta el siguiente cierre). Así su riqueza la sostiene solo si la reparte.
+
+### 18.6 A4 · La dote es de la casa y sus parientes (P1424)
+
+- **Ya en el núcleo:** `dote_ganado` sale de la casa al irse con pareja (ADR 0067 §6, P692–P694).
+- **Nuevo:** si la dote dejaría a la casa en **escasez de ganado**, sus parientes de grado 1 (`house_bond`) ponen la diferencia de lo que les sobra (A1, con el tope); si no llega, la dote es menor y la charla lo cuenta. Nunca el castro.
+- **La boda de alianza** (la que acuerda la asamblea con un castro vecino, E4 y la política de la Fase 5): **la dote sigue siendo de la casa**; el castro pone **aparte** un **regalo de la boda**, por A1. **Matiz a la letra de 0085 §1**, que ponía «una dote» entre lo que acuerda la asamblea: con la base de Iria (§4.4, Tácito *Germ.* 18), lo que acuerda la asamblea es el regalo de la boda, no la dote. Es provisional y se le enseña al director en la demo (0020 §2); si quiere que la asamblea pueda poner la dote misma, se cambia una línea.
+
+### 18.7 Qué ve y hace el jugador
+
+**El común:**
+- **En la asamblea**, la propuesta de dar fuera (regalo, banquete, el trato de §6, el pago de algo de todos) lleva **«Lo que pone cada casa»**: una fila por casa con su estado de la despensa (la forma y el color de P1372), **lo que se le pide** y, tras votar, **lo que pone**. Las que no pueden, en gris con su razón («van justos»). Arriba, lo que hace falta frente a lo que suman. **El reparto ya viene hecho;** tocarlo es opcional: pedir más a una casa es un encargo («¿podéis poner más?», con su sí o no de `yes_chance`), y con «Te siguen», mandar (750) a su precio.
+- **En el sondeo**, cómo quedaría cada casa después (si alguna baja de estado, se ve antes de votar).
+- **En la despensa,** los aportes van a **Comercio** (la gráfica C de `despensa-v2.md` §4.4) como un movimiento más, por casa.
+- **En el parte:** «Para el regalo a Meira han puesto: Alluquius, dos ovejas; Vecius, 80 kg de cebada; Boutius, una oveja. Los de Burnus y Camalus no ponen: van justos.»
+
+**Una vida:** si tu casa pone, lo decide quien la encabeza (si eres tú, eliges cuánto en la mesa de §5, entre nada y lo que puedes dar); la charla de la velada cuenta quién puso y quién no.
+
+### 18.8 Datos, órdenes y sucesos (propuesta; Antía fija los códigos)
+
+- **`comida.json` o `economia.json`, al final:** `aporte_tope` 0,6; `encabeza_parte` 1,5; `aporte_poco` 0,5 (la mitad de lo pedido: por debajo, «puede y no da»); la concordia por aportes en `mando.json` (sus pesos, con los de P1305). Todos `certeza: "equilibrio"`.
+- **Órdenes:** dentro de las de la E4 (920–939): fijar lo que hace falta en la propuesta; pedir más a una casa (encargo).
+- **Sucesos:** uno por aporte de casa (casa, cosa, cantidad, pedido) y uno de «no llega»; en el bloque de la E4 (104–109).
+- **Una sola definición:** «lo que puede dar» es `cantidad − M` de la despensa y del trueque; el texto, Unreal y la asamblea la leen, no la recalculan.
+
+### 18.9 Métricas (`galsim_economy_criteria --e4`; P1425)
+
+| N.º | Qué | Objetivo |
+|---|---|---|
+| **AP1** | Casas en escasez, justo por ahora o suficiente de una cosa que ponen de esa cosa | 0 |
+| **AP2** | Casas que bajan de estado por un aporte | A escasez o justo, 0; a suficiente, ≤ 10 % de las que ponen (salvo que el jugador pida más del tope) |
+| **AP3** | Reparto: lo que pone una casa en «sobra» frente a una en «para un año malo», por kg de lo que puede dar | Parecido (± 25 %): se reparte por lo que sobra, no por estado |
+| **AP4** | La casa que encabeza pone ≥ 1,3 × su parte proporcional | ≥ 80 % de los aportes en que puede |
+| **AP5** | Compensaciones a otro castro pagadas por el castro entero sin que el hecho fuera de todos (sin asamblea) | 0 |
+| **AP6** | Jugador automático que hace un regalo grande cada otoño (20 × 10 años) frente a ninguno | Hambre en años normales: igual (± 0,1 muertes por castro y año); comida del castro al 1-III, más baja (el coste se ve) |
+
+### 18.10 Riesgos
+
+- **Que nadie pueda dar:** en los dos primeros años casi ninguna casa está en «sobra» (despensa-v2 §2.2, medido). Los regalos grandes serán de después de la siega del segundo año; el texto dice por qué («Con lo que sobra no llega»), que es información, no un fallo.
+- **La casa rica como cajero:** si la que encabeza lo pone casi todo, se vuelve el almacén común por la puerta de atrás. Por eso el tope (0,6) también vale para ella.
+- **Concordia que se mueve por todo:** si cada regalo la baja, se aprende a no regalar. Solo baja por quien **puede y no da**, nunca por quien no puede.
+
+### 18.11 Para Iria y para Antía
+
+- **→ Iria:** la regla de la casa que encabeza (quién es, cuánto más, que la diferencia sea modesta), el matiz de la dote frente a la letra de 0085 §1 (§18.6) y las frases del parte y de la asamblea.
+- **→ Antía:** con la E4; nada de esto toca el núcleo antes (sin medir; coste a ojo 1–1,5 semanas dentro de la E4, **por confirmar**).

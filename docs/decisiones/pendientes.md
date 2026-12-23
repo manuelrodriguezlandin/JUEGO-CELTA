@@ -28,6 +28,26 @@ _Clasificación del 15-12-2026 (Roi, con el criterio de 0020 §2):_
 
 ### 46–48 y 52 · respondidas el 22-12 (noche) («1a con aportes según cada casa, 2a, 3a según la situación, 4b»): ver [0085](0085-ronda-46-48-y-52-aportes-colocar-robo-y-primera-persona.md)
 
+### 53 · El calendario de la demo con lo que suma 0085 · sin enviar todavía (Roi, 23-12; `diseno/demo-unreal.md` §15)
+
+**Contexto.** En 0085 metiste en la demo colocar cabañas y campos, el robo con pelea en directo e investigación y Una vida en primera persona con cara y ropa. Con las 8 mejoras para que se vea profesional (`referencias-distancias.md` §4) y la despensa nueva (51 b), la programación pasa de unas 25 a unas 41 semanas: la demo bonita ya no llega en julio. Cifras a ojo de Antía y Xoán (posturas de la 46–48) y mías donde ellos no han dado (marcadas «por confirmar»). Sigues viendo algo nuevo en tu PC cada 3–5 semanas.
+
+- **a) ★ Todo en una sola demo, hacia el 12-11-2027** (horquilla: octubre a enero). Colocar el 28-5; El común entero el 25-6; el robo con pelea en directo el 30-7; Una vida en primera persona el 8-10. Pro: es lo que pediste, sin recortes. Contra: cuatro meses más que el plan de julio.
+- **b) Lo mismo, pero la pelea del robo contada y la investigación solo en el juego de texto: hacia el 29-10** (2 semanas antes). Pro: algo antes y menos animación de lucha. Contra: el robo de la demo sería como la 47a de antes, sin lo que añadiste en 0085.
+- **c) Dos demos: una de El común empaquetada hacia el 13-8** (con colocar y el robo en directo) **y la completa con Una vida en primera persona hacia el 26-11** (2 semanas más que a, por pulir y empaquetar dos veces). Pro: juegas El común entero, con doble clic, en verano. Contra: la demo completa llega más tarde.
+
+**Recomendación: a.** El común ya se juega en tu PC el 25-6 (la parada U3), así que la c compra un paquete con doble clic a cambio de dos semanas. **Posturas:** Roi, a. Antía, Xoán e Iria: **por confirmar**.
+
+### 54 · «Pelea en directo»: ¿verla y decidir, o luchar tú? · sin enviar todavía (Roi, 23-12; `diseno/conflictos.md` §17.3)
+
+**Contexto.** En la 47 elegiste la a (el robo por momentos) añadiendo que «puede haber pelea en directo». Lo he diseñado como una pelea que **se ve en el terreno mientras pasa** y en la que **decides en el momento** (los dejas ir sin el ganado, vas tras ellos, os plantáis o volvéis); en Una vida la ves con los ojos de tu persona, que cuenta en la pelea como una más. Luchar tú con golpes y paradas es el combate de la persona, previsto con la guerra (2–4 meses de Unreal).
+
+- **a) ★ Verla y decidir;** luchar tú, con la guerra, después de la demo. Sin coste aparte (ya va en la 53).
+- **b) Luchar tú, completo**, en Una vida: golpes en varias direcciones, cubrirse con el escudo pequeño y cansancio, como *Kingdom Come*. Unos 2–4 meses más: la demo, hacia la primavera de 2028.
+- **c) Luchar tú, sencillo:** un golpe y cubrirse, sin direcciones. Unas 4–6 semanas más (por confirmar con Antía y Xoán); se puede rehacer luego con la guerra.
+
+**Recomendación: a.** La pelea por un robo es corta y rara (lo normal es que suelten el ganado y huyan, según Iria) y un combate a medias se nota más que una pelea bien contada. **Posturas:** Roi, a. Antía, Xoán e Iria: **por confirmar**.
+
 ### 49 · Gente que llega de fuera (las posturas de 46–48, abajo, quedan como contexto de 0085) · sin enviar todavía
 - **Posturas de Iria (21-12, noche):**
   - **46:** a, con los sitios que marque la ayuda según la pendiente, el abrigo, el agua y la piedra. Un castro temprano crece sin trazado previo; los barrios ordenados de Santa Trega son tardíos. La c no sería un anacronismo.
@@ -82,17 +102,17 @@ _La ronda 18–22 (los dos modos) se respondió el 2026-12-17 → [0054](0054-ro
 
 **Posturas.** Iria: A + B, con C como la riqueza de la casa que encabeza; D solo como licencia. Roi: B + C, con A como ambientación; D no ahora. Recomendación del estudio: a.
 
-### 51 · ¿Qué parte de la despensa nueva entra en la demo de Unreal? (0084; `diseno/despensa-v2.md` §10) · sin enviar todavía
+### 51 · ¿Qué parte de la despensa nueva entra en la demo de Unreal? (0084; `diseno/despensa-v2.md` §10) · sin enviar todavía · al día con la maqueta de Xoán (23-12)
 
-**Contexto.** El director pidió una despensa por estados, categorías y gráficas (0084). En el texto sale con cualquier opción; en Unreal cuesta unas 3–4 semanas más que el semáforo de E1, que era lo previsto para U3a (16-4). El comercio estaba fuera de la demo (`demo-unreal.md` §2.3).
+**Contexto.** Pediste una despensa por estados, categorías y gráficas (0084). En el juego de texto sale con cualquier opción. Xoán ya tiene la maqueta con datos reales de una partida (`docs/capturas/interfaz/despensa-v2-castro.jpg`, `-comida.jpg`, `-filtros.jpg` y `-piezas.jpg`): las cinco tarjetas con su barra de casas por estado, «Sobra · 1 casa» que lleva a quién le falta, la gráfica del castro en conjunto con «quién tira del total», la de cada casa con lo justo y el margen, la de cómo va con el mes que viene en franja, los filtros y la pestaña **Tratos**. Las piezas ya están en el kit de la interfaz: lo que falta es montarlo en Unreal. El comercio estaba fuera de la demo (`demo-unreal.md` §2.3).
 
-- **a)** Toda (estados, categorías, las cuatro gráficas y el comercio). U3a se retrasa unas 3 semanas.
-- **b) ★** Estados, categorías, la gráfica de cada casa, la del castro en conjunto y la de existencias con el mes que viene; el comercio, en el texto y en Unreal después. U3a se retrasa como mucho 1 semana, que se recupera en U5.
-- **c)** Solo estados y categorías; las gráficas, después. U3a no se mueve.
+- **a)** Toda, con la pestaña Tratos (el comercio). La parada de la asamblea y la despensa (U3a) se retrasa unas 3 semanas más que en la b.
+- **b) ★** Lo que enseña la maqueta **menos la pestaña Tratos**: estados, categorías, las tres gráficas (cada casa, el castro en conjunto y cómo va con el mes que viene) y los filtros; el comercio, en el texto y en Unreal después de la demo. Como mucho 1 semana, ya contada en el calendario de la 53.
+- **c)** Solo estados y categorías, sin gráficas. U3a no se mueve por esto.
 
-**Recomendación: b.** Posturas razonadas por Roi, a confirmar: Roi b; Antía, probablemente b o c; Xoán, probablemente a o b; Iria, sin postura histórica.
+**Recomendación: b.** Lo que hace útil la despensa es bajar de la tarjeta a la casa que va mal, y eso son las gráficas de cada casa y del castro (la que pediste tú); la de cómo va con el mes que viene contesta «¿llegamos?». Con la maqueta hecha y las piezas en el kit, la b cuesta poco más que la c. El comercio pide el trueque entero en Unreal, que no está en la demo. **Posturas:** Roi, b. Antía y Xoán: **por confirmar**. Iria: sin postura histórica.
 
-**Más adelante (no se pregunta aún): el almacén común del castro** (0084, ampliación, punto 7). Cuando Iria entregue su investigación, Roi prepara la pregunta con opciones y posturas (`despensa-v2.md` §2.8).
+**Más adelante (no se pregunta aún): el almacén común del castro** (0084, ampliación, punto 7). Con 0085 §1 (cada casa aporta según lo que puede; `economia.md` §18), la pregunta cambia: ya no es si hay almacén, sino si hace falta además de los aportes. Roi la prepara si la E4 lo pide (`despensa-v2.md` §2.8).
 
 ### 50 · ¿Un castro sin jugador debe ir bien? (QA de calidad de 0082, punto 5) · sin enviar todavía
 
