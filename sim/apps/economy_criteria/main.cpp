@@ -62,6 +62,8 @@ int run_e3(std::int64_t seeds, std::int64_t years, std::int64_t bad_seeds, std::
 int run_despensa2(std::int64_t seeds, std::int64_t years, std::int64_t long_seeds, std::int64_t long_years, std::int64_t bad_seeds,
                   std::int32_t seed_up_days,
                   std::int32_t short_days, std::string_view only, bool check);
+// --permanencia DIAS: comida_permanencia_dias (P1404) for DV2 (0: the data's).
+void set_despensa2_food_hold(std::int32_t days);
 
 namespace {
 
@@ -860,13 +862,14 @@ bool play_ds(std::uint64_t seed, std::int64_t years, DsTotals& t, bool detail) {
                                         line.data(), static_cast<int>(row.size()), row.data());
             }
         }
-        // The bar counts the houses in «escasez» and «justo por ahora» of the same column.
+        // The bar counts the houses in «escasez» and «va justa / van justas por ahora» of the same column.
         std::int64_t bar_red = 0;
         for (std::size_t at = bar.find(" · "); at != std::string::npos; at = bar.find(" · ", at + 1)) {
             const std::string_view part = std::string_view(bar).substr(at + std::strlen(" · "));
             if (part.empty() || part[0] < '0' || part[0] > '9') continue;
             const std::string_view one = part.substr(0, part.find(" · "));
-            if (one.find(" en escasez") != std::string_view::npos || one.find(" justo por ahora") != std::string_view::npos) {
+            if (one.find(" en escasez") != std::string_view::npos || one.find(" justa por ahora") != std::string_view::npos ||
+                one.find(" justas por ahora") != std::string_view::npos) {
                 bar_red += std::atoll(std::string(one).c_str());
             }
         }
@@ -959,6 +962,7 @@ int main(int argc, char** argv) {
         else if (a == "--anios-largas") long_years = std::atoll(value());
         else if (a == "--corto") short_days = static_cast<std::int32_t>(std::atoll(value()));
         else if (a == "--subir") seed_up_days = static_cast<std::int32_t>(std::atoll(value()));
+        else if (a == "--permanencia") set_despensa2_food_hold(static_cast<std::int32_t>(std::atoll(value())));
         else if (a == "--pares") pairs = std::atoll(value());
         else if (a == "--solo") only = value();
         else if (a == "--detalle") detail = std::atoll(value());
@@ -968,7 +972,7 @@ int main(int argc, char** argv) {
         else {
             std::fprintf(stderr,
                          "Uso: galsim_economy_criteria --e1|--e2|--e3 [--semillas N] [--anios Y] [--malos N] [--pares N] "
-                         "[--solo corta|malos] [--detalle SEMILLA] [--sin-e1c] [--comprobar]\n       galsim_economy_criteria --despensa2 [--semillas N] [--anios Y] [--largas N] [--anios-largas Y] [--malos N] [--corto DIAS] [--subir DIAS] [--solo corta|larga|malos] [--comprobar]\n       galsim_economy_criteria --ds [--semillas N] [--anios Y] [--detalle SEMILLA] [--comprobar]\n");
+                         "[--solo corta|malos] [--detalle SEMILLA] [--sin-e1c] [--comprobar]\n       galsim_economy_criteria --despensa2 [--semillas N] [--anios Y] [--largas N] [--anios-largas Y] [--malos N] [--corto DIAS] [--subir DIAS] [--permanencia DIAS] [--solo corta|larga|malos] [--comprobar]\n       galsim_economy_criteria --ds [--semillas N] [--anios Y] [--detalle SEMILLA] [--comprobar]\n");
             return 2;
         }
     }

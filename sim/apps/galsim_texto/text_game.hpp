@@ -770,6 +770,19 @@ private:
         std::string counts_on;  // «lo sembrado, la leche y la carne»: what the date counts on
     };
     CastroFood castro_food(const LarderCastro& castro) const;
+    // The food of the castro's row of the table: the sum of what each house's cell
+    // shows (seen with its trust), and whether every cell is exact (Iria, 23-12: the
+    // card says the same kilos as the table).
+    std::int64_t larder_seen_kg(bool& all_exact) const;
+    // The seed of `crop` as the table sees it (P1363, P1370, P1402): the rounded kilos
+    // with `trust` and the state of them; one definition for the table and the dump (DV1).
+    struct SeedSeen {
+        std::int64_t kg = 0;      // what is said («unos 70 kg»: 70)
+        std::uint8_t state = 0;   // larder_code state of what is seen
+        bool known = true;        // false: «?»
+        std::string words;        // «unos 70 kg», «menos de 1 kg»
+    };
+    SeedSeen seed_seen(const LarderHouse& house, std::size_t crop, std::int32_t trust) const;
     // Despensa v2, D3-D4 (larder_text.cpp; despensa-v2.md §3-§5.1): «despensa»
     // as the cards of the castro, «despensa <categoría>», «grafica comida
     // [casa] [mes|estacion|anio] [sin-prevision] [por-persona|dias]» with the

@@ -20,6 +20,7 @@
 // judged on the normal years (DV5: rations, hunger or help).
 // --corto DIAS: corto_plazo_dias for the raya C (P1362), to try another C.
 // --subir DIAS: simiente_subir_dias (P1402), to try another delay of the seed.
+// --permanencia DIAS: comida_permanencia_dias (P1404), to try another hold of the food.
 // Output in Spanish; doubles only for the report.
 
 #include <algorithm>
@@ -166,6 +167,8 @@ std::size_t thing_of(std::uint8_t good, bool seed) {
     return kFood;
 }
 
+std::int32_t g_food_hold_days = 0;  // --permanencia (0: the data's)
+
 bool play_dv(std::uint64_t seed, std::int64_t years, Tanda tanda, std::int32_t short_days, std::int32_t seed_up_days, DvTotals& t) {
     FoundingOptions o;
     o.prestige = true;
@@ -182,6 +185,7 @@ bool play_dv(std::uint64_t seed, std::int64_t years, Tanda tanda, std::int32_t s
     if (tanda == Tanda::kBad) s.food->force_next_year(food_code::kBadYear);
     if (short_days > 0) s.larder->set_short_days_for_test(short_days);
     if (seed_up_days > 0) s.larder->set_seed_up_days_for_test(seed_up_days);
+    if (g_food_hold_days > 0) s.larder->set_food_hold_days_for_test(g_food_hold_days);
     t.seed_up_days = s.larder->data().params.seed_up_days;
     LarderTimer timer;
     timer.index = world.system_count() - 1;
@@ -455,6 +459,8 @@ void states_line(const char* label, const std::array<std::int64_t, kStates>& a) 
 }
 
 }  // namespace
+
+void set_despensa2_food_hold(std::int32_t days) { g_food_hold_days = days; }
 
 int run_despensa2(std::int64_t seeds, std::int64_t years, std::int64_t long_seeds, std::int64_t long_years, std::int64_t bad_seeds,
                   std::int32_t seed_up_days, std::int32_t short_days, std::string_view only, bool check) {

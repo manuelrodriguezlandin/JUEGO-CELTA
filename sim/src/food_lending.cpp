@@ -154,7 +154,7 @@ FoodSystem::Bonds::Bonds(const FoodSystem& food, const World& world, const std::
 }
 
 void FoodSystem::Bonds::mark(PersonId person, std::vector<std::uint8_t>& row, std::uint8_t grade) const {
-    auto it = std::lower_bound(pair_at_.begin(), pair_at_.end(), std::pair<PersonId, std::uint32_t>{person, 0});
+    auto it = std::lower_bound(pair_at_.begin(), pair_at_.end(), std::pair<PersonId, std::uint32_t>{person, 0U});
     for (; it != pair_at_.end() && it->first == person; ++it) {
         if (row[it->second] == 0) row[it->second] = grade;
     }
@@ -197,9 +197,12 @@ void FoodSystem::Bonds::build_row(std::size_t a) {
     const std::span<const Person> all = world_.people().all();
     const std::array<PersonId, 2>& pa = pairs_[a];
     // 1: the assembly's related_houses; 2: kin up to parentesco_lazo2.
-    const std::array<std::pair<int, std::uint8_t>, 2> levels{
-        std::pair<int, std::uint8_t>{food_.assembly_->data().params.kin_generations, 1},
-        std::pair<int, std::uint8_t>{food_.data_.params.kin_grade2, 2}};
+    struct Level {
+        int generations;
+        std::uint8_t grade;
+    };
+    const std::array<Level, 2> levels{Level{food_.assembly_->data().params.kin_generations, std::uint8_t{1}},
+                                      Level{food_.data_.params.kin_grade2, std::uint8_t{2}}};
     for (const auto& [generations, grade] : levels) {
         kin_.clear();
         for (const PersonId x : pa) kin_within(x, generations);

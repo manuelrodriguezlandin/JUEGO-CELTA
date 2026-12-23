@@ -477,6 +477,9 @@ public:
         WorkId other = kNoWork;                     // kOtherWork
     };
     Stall stall_reason(const World& world, const Work& work) const;
+    // The loads of the pile `work` still wants beyond what the pile has (0 if it has
+    // them): the «unas N cargas» of a stall for material and of P1407's «va despacio».
+    Fixed loads_beyond_pile(const Work& work) const noexcept;
 
     // Switches the construction on for `settlement` today: every house opens its
     // hut with part of it done (P37) and sleeps as P314 says. Call it after the

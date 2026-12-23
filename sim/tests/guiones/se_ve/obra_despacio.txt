@@ -1,0 +1,6 @@
+# Calidad 0082 (P1407): a work that finds the pile short today works slowly and «obras» says so,
+# «va despacio · falta barro (unas N cargas)», with no line in the report (it is not stopped).
+# Seed 42, El común: on the first day the hut of Vecius (obra 3) finds the pile of mud short.
+dia
+obras
+fin

@@ -215,7 +215,7 @@ void TextGame::larder_export(std::span<const std::string_view> words, std::ostre
     Json j(text);
     j.open('{');
     j.field("esquema", "despensa_volcado");
-    j.field("version", std::int64_t{3});  // 3: the history of D2 (lineas, historia_castro)
+    j.field("version", std::int64_t{4});  // 3: the history of D2 (lineas, historia_castro); 4: the seed as seen, a week and the slack in kg (DV1, D5)
     j.field("nota", "Volcado de la despensa (D0 de despensa-v2.md). Cifras exactas del núcleo (kcal, g, cabezas) y lo que ve el jugador (redondeo de 37a); las palabras, las del texto.");
     j.field("semilla", static_cast<std::int64_t>(options_.seed));
     j.field("dia_partida", static_cast<std::int64_t>(day()));
@@ -320,6 +320,9 @@ void TextGame::larder_export(std::span<const std::string_view> words, std::ostre
         j.field("margen_kcal", house.food_margin);
         j.field("lo_justo_kg", larder_->just_kg(house));
         j.field("margen_kg", larder_->margin_kg(house));
+        // D5 (Xoán): what the house eats in a week and how far it is above lo justo, in the same real kilos.
+        j.field("necesidad_semana_kg", larder_->real_kg(house, house.need_day * 7));
+        j.field("holgura_kg", larder_->food_kg(house) - larder_->just_kg(house));
         j.field("color", colour_id(house.colour[kFood]));
         j.field("color_visto", colour_id(v.colour));
         j.field("celda", v.cell);
@@ -363,6 +366,14 @@ void TextGame::larder_export(std::span<const std::string_view> words, std::ostre
             j.field("sale_de_su_comida", ((static_cast<unsigned>(house.seed_covered) >> crop) & 1U) != 0);
             j.field("color", colour_id(window ? house.colour[kSeedFirst + crop] : kNoColour));
             j.field("estado", state_id(house.state[kSeedFirst + crop]));
+            if (window) {
+                // DV1: what the table says (the rounded kilos with the house's trust, P1370).
+                const SeedSeen seen = seed_seen(house, crop, t);
+                j.field("visto_kg", seen.kg);
+                j.field("visto", seen.words);
+                j.field("estado_visto", state_id(seen.state));
+                j.field("estado_seguro", seen.known);
+            }
             lines_field(j, "rayas_g", house.lines[kSeedFirst + crop]);
             j.close('}');
         }

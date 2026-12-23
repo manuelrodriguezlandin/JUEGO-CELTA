@@ -131,6 +131,7 @@ struct LarderParams {
     std::int32_t full_ration_days = 7;    // racion_entera_dias: days at full ration to leave «escasez» by ration
     std::int32_t scarce_warn_days = 14;   // aviso_escasez_dias: no warning of «escasez» after a food warning
     std::int32_t seed_up_days = 14;       // simiente_subir_dias: days in a row above before the seed's state rises (P1402)
+    std::int32_t food_hold_days = 5;      // comida_permanencia_dias: days a food state lasts before going back (P1404)
     // Despensa v2, D3 (§4.6, P1379): the month that comes.
     Fixed forecast_slack;                 // prevision_holgura: the band opens by this share of the need a day
     // Despensa v2, D2 (§4.7, P1380): the history.
@@ -380,6 +381,9 @@ struct LarderHouse {
     // P1402: bit c, the seed of crop c stays below the state its figure gives
     // (it has not been above long enough to rise): what is seen never shows more.
     std::uint8_t seed_held = 0;
+    // P1404: the food stays in its state (it has not lasted comida_permanencia_dias to go
+    // back to the one before): what is seen shows that state.
+    bool food_held = false;
     // The arrow (§15.5): kcal over `arrow_days` days without the harvest
     // days (0 days: no arrow yet), and the days of history since it started.
     std::int64_t arrow_kcal = 0;
@@ -720,6 +724,8 @@ public:
     void set_short_days_for_test(std::int32_t days) noexcept { data_.params.short_days = days; }
     // Only for the criteria (DV2b): another simiente_subir_dias (P1402).
     void set_seed_up_days_for_test(std::int32_t days) noexcept { data_.params.seed_up_days = days; }
+    // Only for the criteria (DV2): another comida_permanencia_dias (P1404).
+    void set_food_hold_days_for_test(std::int32_t days) noexcept { data_.params.food_hold_days = days; }
 
 private:
     struct Memory {
@@ -754,6 +760,9 @@ private:
         std::int32_t full_run = 0;
         // P1402: the days in a row each crop's seed has been above its state.
         std::array<std::int32_t, food_code::kCrops> seed_up_run{};
+        // P1404: the food's state before its last change, and the day of that change.
+        std::uint8_t food_before = larder_code::kNoState;
+        std::int64_t food_since = INT64_MIN / 2;
         std::int64_t food_warned = INT64_MIN / 2;
     };
     struct Castro {

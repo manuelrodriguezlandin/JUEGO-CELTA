@@ -1772,6 +1772,13 @@ ConstructionSystem::PileDemand ConstructionSystem::pile_demand(SettlementId sett
     return out;
 }
 
+Fixed ConstructionSystem::loads_beyond_pile(const Work& w) const noexcept {
+    const CastroZones* cz = zones_ != nullptr ? zones_->castro(w.settlement) : nullptr;
+    const Fixed pile = cz != nullptr ? cz->stone : Fixed::zero();
+    const Fixed wanted = pile_loads_left(w);
+    return wanted > pile ? wanted - pile : Fixed::zero();
+}
+
 ConstructionSystem::Stall ConstructionSystem::stall_reason(const World& world, const Work& w) const {
     Stall s;
     const std::int64_t today = world.days_elapsed();
@@ -1790,10 +1797,7 @@ ConstructionSystem::Stall ConstructionSystem::stall_reason(const World& world, c
         for (const PileShort& ps : pile_short_) {
             if (ps.work != w.id) continue;
             s.material = ps.material;
-            const CastroZones* cz = zones_ != nullptr ? zones_->castro(w.settlement) : nullptr;
-            const Fixed pile = cz != nullptr ? cz->stone : Fixed::zero();
-            const Fixed wanted = pile_loads_left(w);
-            s.loads = wanted > pile ? wanted - pile : Fixed::zero();
+            s.loads = loads_beyond_pile(w);
             return done(stall_code::kMaterial);
         }
     }
