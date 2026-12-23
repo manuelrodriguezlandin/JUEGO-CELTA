@@ -1065,6 +1065,11 @@ Alternativa sin el PC: permitir en el entorno de la nube estos dominios, que la 
    - `revistas.uminho.pt` (*Fórum*, artículo 2035, casa do conselho de Briteiros y la estructura con banco de Sanfins) y `www.csarmento.uminho.pt` (informes de Briteiros);
    - `castrosdeasturias.es` (Villa Valdés 2007, folleto del Chao Samartín: las «cabañas de asamblea»);
    - Carballo (1998) y Rey et al. (2011): almacenaje en Castrovite.
+24. Robo de ganado e investigación (Iria, 22-12-2026, 0085: `historia/04-hierro-castreno/robo-de-ganado-pelea-investigacion-y-aportes.md` §3.2). Bloqueado desde la nube:
+   - el PDF de *The National Library of Wales Journal* XXXV (3), 2012, en `www.library.wales` (seguir el rastro del ganado robado de un pueblo a otro en las Marcas de Gales): autor, título y qué dice;
+   - una edición o traducción de la ordenanza de los Dunsæte (s. X) y de las leyes galesas sobre el rastro del ganado robado: ¿quien recibe el rastro en su tierra responde del robo?;
+   - Kelly (1988), *A Guide to Early Irish Law*: robo, testigos y juramento (páginas);
+   - Estrabón III 3, 6 en LacusCurtius (dio 503): emboscadas y persecuciones de los lusitanos.
 
 ## 5. ⏳ Bajar la nube LiDAR de Castrolandín (5 minutos, a mano en el navegador)
 
