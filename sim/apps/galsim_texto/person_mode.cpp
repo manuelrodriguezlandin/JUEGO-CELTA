@@ -2168,7 +2168,11 @@ void TextGame::run(Run how, PersonId whom, std::ostream& out) {
                 // «; al pasar» in lower case after the semicolon (QA 1 of M2, Q11).
                 const std::string chat = a.motive == approach_code::kChat ? chat_phrase(a) : std::string();
                 // Q4-13: «; viene Toutonus…» too (the visit that comes).
-                const bool lower = a.detail <= chat_code::kComes || a.detail == chat_code::kVisitor || chat.rfind("Al pasar", 0) == 0;
+                // Never a name: «; deocena viene a verte» (the visitor's own line starts with her name).
+                const std::string who_name = name_of(a.who);
+                const bool starts_name = !who_name.empty() && chat.rfind(who_name, 0) == 0;
+                const bool lower =
+                    !starts_name && (a.detail <= chat_code::kComes || a.detail == chat_code::kVisitor || chat.rfind("Al pasar", 0) == 0);
                 passing += a.motive == approach_code::kChat      ? "; " + (lower ? lower_first(chat) : chat)
                            : a.motive == approach_code::kHowAreYou ? "; al pasar, " + name_of(a.who) + " te pregunta cómo estás"
                            : a.motive == approach_code::kFood ? "; " + name_of(a.who) + " viene a pedir comida para su casa"

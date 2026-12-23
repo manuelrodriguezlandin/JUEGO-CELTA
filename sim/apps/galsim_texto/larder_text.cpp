@@ -668,7 +668,12 @@ void TextGame::larder_table(std::ostream& out) const {
         for (const char ch : label) chars += (static_cast<unsigned char>(ch) & 0xC0U) != 0x80U ? 1 : 0;
         name_w = std::max(name_w, chars + 2);
     }
-    out << " " << pad("Casa", name_w) << pad("Comida", 32) << pad("Ganado (v·o·c·p)", 30) << pad("Bellota", 28) << "Simiente\n";
+    // The cells first and then the widths: a column widens for its longest
+    // cell («unos 1 200 kg  bajo la norma»), never under the old width.
+    struct Row {
+        std::string name, food, herd, acorns, seed;
+    };
+    std::vector<Row> rows;
     bool all_exact = true;
     const std::int64_t total = larder_seen_kg(all_exact);
     for (const LarderHouse& house : larder_->houses(castro_)) {
@@ -729,9 +734,26 @@ void TextGame::larder_table(std::ostream& out) const {
             acorns = "casi nada  bajo la norma";  // B5: as the card says [→ IRIA]
         }
         const std::uint8_t worst = herd_worst(house);
-        out << " " << pad(larder_house_name(house) + " (" + std::to_string(house.members.size()) + ")", name_w)
-            << pad(verdict.cell + "  " + state_word(verdict.state, verdict.known), 32)
-            << pad(herd + "  " + state_word(worst, known), 30) << pad(acorns, 28) << seed_text << "\n";
+        rows.push_back({larder_house_name(house) + " (" + std::to_string(house.members.size()) + ")",
+                        verdict.cell + "  " + state_word(verdict.state, verdict.known), herd + "  " + state_word(worst, known), acorns,
+                        seed_text});
+    }
+    const auto width = [](const std::string& text) {
+        std::size_t chars = 0;
+        for (const char ch : text) chars += (static_cast<unsigned char>(ch) & 0xC0U) != 0x80U ? 1 : 0;
+        return chars;
+    };
+    std::size_t food_w = 32;
+    std::size_t herd_w = 30;
+    std::size_t acorn_w = 28;
+    for (const Row& r : rows) {
+        food_w = std::max(food_w, width(r.food) + 2);
+        herd_w = std::max(herd_w, width(r.herd) + 2);
+        acorn_w = std::max(acorn_w, width(r.acorns) + 2);
+    }
+    out << " " << pad("Casa", name_w) << pad("Comida", food_w) << pad("Ganado (v·o·c·p)", herd_w) << pad("Bellota", acorn_w) << "Simiente\n";
+    for (const Row& r : rows) {
+        out << " " << pad(r.name, name_w) << pad(r.food, food_w) << pad(r.herd, herd_w) << pad(r.acorns, acorn_w) << r.seed << "\n";
     }
     // P1296: the row's date is its own amount (with the acorns, as the
     // lights count them) over its own arrow, in the same kilos.
