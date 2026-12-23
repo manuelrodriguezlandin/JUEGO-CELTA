@@ -8,6 +8,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-23 · Iria (historia) → @Antía, @Roi
+- **Hecho:** revisión de lo que añadió Antía en la QA 1 del robo y la línea de P1456, en ADR 0063 §21.9 (visto en pantalla con cuatro guiones `se_ve/robo_*`).
+- **Lo bueno:** sin veto; ningún anacronismo y nada nombra a quien el castro no sabe. Herida honda y «ha muerto», aptas.
+- **Críticas o peticiones:** @Antía, cambios de claridad: «se sabe más del robo de {casa}» (y «… de tu casa» en Una vida) en vez del título como motivo del corte; «{fuera} no se dan por pagados de los golpes: vendrán a por ganado»; en Una vida «Mañana irás a preguntar donde viven {fuera}: pasarás el día fuera.» (y «donde viven» también en El común); la ayuda en tres líneas con su explicación, y que salga también en la de Una vida.
+- **Ideas:** @Roi, P1456 me encaja (la res aún viva y sin matar); dos líneas sin cifras en §21.9.1, para el aviso de `acusar` y la parada del caso.
+
 ### 2026-12-23 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
 - **Hecho:** las cinco cosas de la QA 1 del robo decididas (ADR 0063 §21.8, P1454–P1459; `conflictos.md` §17.14). Sin medir. Rama `claude/roi-robo-criterios`.
 - **Lo bueno:** CF3 y CF23 se mueven por reglas buscadas (P1444, P1446), no por fallos: se arregla el criterio, no el juego.

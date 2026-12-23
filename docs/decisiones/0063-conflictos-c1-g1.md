@@ -1790,3 +1790,37 @@ _Sobre las cifras de Antía de §21.7 (200 × 10). Todo es equilibrio de detalle
 6. **Muestras pequeñas (P1459).** Un criterio con menos de 300 casos se juzga con el **intervalo de Wilson al 95 %**: cumple si la cifra está dentro; **AVISO** si está fuera pero el intervalo toca el objetivo; **NO CUMPLE** solo si el intervalo entero queda fuera. La salida dice siempre la cifra, los casos y el intervalo. Hoy: **W14** 70,1 % de 97 (Wilson 60–78 %; objetivo 40–70) → aviso. **CF21** se juzga solo a 50 años (100 × 50, como ya dice P920); a 10 años, informativo (2 muertes no dicen nada).
 
 **Para Antía, por orden:** (1) CF3 sin la res vista y RI10 aparte; (2) CF23 ≤ 33 a 10 años; (3) `cede_pronto_dias` y `cede_pronto` en `conflictos.json`, RI4c y las jornadas de «pregunta»; (4) `herida_ya` en `guerra.json` y PR2d; (5) el porqué de la racha de 154 días y `histeresis_max_dias`; (6) Wilson en los criterios con menos de 300 casos (función común de la herramienta) y CF21 solo a 50 años. **Para Iria:** la línea de P1456 («aún tienen la res entera»), para el aviso de `acusar` y la parada del caso; y si la regla (devolver pronto antes que esconder) le encaja.
+
+### 21.9 Revisión de Iria de lo añadido en la QA 1 (23-12-2026)
+
+**Dictamen: apto; sin veto.** Nada de lo que añadió Antía mete un anacronismo ni nombra a quien el castro no sabe: la parada del caso solo sale con la pista fuerte o la prueba (`case_stops`), y lo que pasará (`case_future_line`) solo nombra a quien ya no se duda; en `robos` los nombres son los sospechosos o los ya acusados (visto en `robo_pista_corta`, `robo_preguntar`, `robo_vida_investigar` y `robo_cercado_herida`, semillas de sus guiones). Lo que sigue es de claridad (baja).
+
+1. **Motivos de «(Se corta el tiempo…)».**
+   - «lo que se sabe del robo de {casa}»: **cambio**. Tras los dos puntos los demás motivos son oraciones («esta noche se han llevado ganado», «mañana es la asamblea»); este es un título y se lee cortado: «(Se corta el tiempo tras 1 día: lo que se sabe del robo de la casa de Vecius.)». Que sea:
+     > se sabe más del robo de {casa}
+   - «{fuera} vendrán a por ganado»: **cambio**. Suelto, da por hecho el futuro sin decir por qué; con su causa, como en la línea de siempre (`conflicts_text.cpp:288`):
+     > {fuera} no se dan por pagados de los golpes: vendrán a por ganado
+   - «{nombre} tiene una herida honda y guarda cama»: **apta**.
+   - «ha muerto {nombre}»: **apta** (la misma del corte de Una vida).
+2. **El corte de Una vida** «lo que se sabe del robo de tu casa»: **cambio**, por lo mismo:
+   > se sabe más del robo de tu casa
+3. **`preguntar` en Una vida** («Mañana Veroblius irá a preguntar…», en tercera persona aunque vayas tú): **cambio**. En Una vida la 829 va siempre con la persona que llevas, así que en segunda persona, como el resto del registro de Una vida («Mañana tu casa lo dará por perdido»):
+   > Mañana irás a preguntar donde viven {fuera}: pasarás el día fuera.
+   En El común, «Mañana {nombre} irá a preguntar a {fuera}…» es **apta**, pero mejor con «donde viven», como la vuelta del parte (§21.6.3) y la línea corta de `robos` (§21.6.7): «irá a preguntar a los del otro lado del río» se lee como preguntarles a ellos de frente, y lo que hace es ir a su tierra a preguntar:
+   > Mañana {nombre} irá a preguntar donde viven {fuera}: pasará el día fuera.
+4. **La línea de la ayuda** (`text_game.cpp:3509`): **apta con cambio** (legibilidad). Es la única de la ayuda sin explicación, y con 118 caracteres pasa del ancho de las demás. En tres líneas, como las de `perseguir`:
+   > `  robos          lo que se sabe de cada robo, con su número; con él y el del vecino:`
+   > `  acusar <robo> <vecino> · ver-ganado <robo> <vecino> · dejarlo <robo>`
+   > `  preguntar <persona> <robo> <vecino>   pasa el día fuera, preguntando donde viven ellos`
+   Y en la ayuda de **Una vida** (`person_mode.cpp`, tras `perseguir · encuentro`) no está: que vaya también, con su sintaxis de allí:
+   > `  robos · acusar · ver-ganado · preguntar <robo> <vecino> · dejarlo   solo si encabezas la casa robada`
+
+#### 21.9.1 La línea de P1456 (acusar pronto)
+
+**La regla encaja** ([RECONSTRUCCIÓN], de equilibrio): a los pocos días la res robada sigue viva y entre el ganado del que la tiene, sin matar ni cambiar; devolver algo «para que no se hable más» le sale más barato que esconderla meses. Es la misma lógica de las comparaciones irlandesa y galesa que ya usa el códice (el ganado es riqueza que se guarda viva, y la reclamación pronta es la que más se cobra); la matanza es de otoño (`calendario.json`), así que «aún entera» tiene sentido casi todo el año. Sin cifras en pantalla.
+
+- **En el aviso de `acusar`** (tras «Mañana {casa} acusará a {fuera}. …», solo mientras dure `cede_pronto_dias` y si el vecino es un castro, no los de fuera):
+  > Es pronto: si fueron ellos, aún tienen {lo} entre su ganado, y les cuesta menos devolver algo que esconderlo todo.
+- **En la parada del caso** (mientras dure el plazo y aún no se haya acusado a nadie; sin nombrar a nadie, porque puede haber varios sospechosos):
+  > Aún es pronto: quien se lo llevó tiene todavía {lo} entre su ganado, y si se le acusa ahora le costará menos devolver algo que esconderlo todo.
+- Valen para El común y para Una vida (no llevan persona). «devolver algo», no «devolverla»: cede la mitad y no se promete todo.
