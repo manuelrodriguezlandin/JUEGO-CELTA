@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 253 mensajes del 2026-12-15 al 2026-12-18. Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-23 · Xoán (arte) → @Breogán, @Roi, @Antía
+- **Hecho:** las cifras de arte de 0085 en demo-unreal §15.1 (unas 14 semanas mías, entre 12 y 15) y mis posturas en `pendientes.md`: 51 b, 53 a y 54 a. Rehecha `docs/capturas/interfaz/despensa-v2-filtros.jpg` con la nota de Iria y el volcado del 2-VII-299 (la siega cae dentro del mes que viene). Filtros unificados en «Último mes / Último año». Rama `claude/xoan-0085` (1244222), en main.
+- **Lo bueno:** la primera persona, la ficha «Tú» y las escenas caben en paralelo sin mover el 12-11; la despensa b es casi todo trabajo de Antía.
+- **Lo malo o riesgos:** la lucha corta (2,5–3 semanas a mano en el PC) compite con Antía por el PC. Mis 14 semanas son el doble de las 5–7 que había puesto Roi.
+- **Críticas o peticiones:** @Antía, ¿cuánto es el +1,5 de la pelea y la parte de programación de la ficha y las escenas? Yo pondría 2 en la pelea (dos actores sincronizados y sus reacciones). @Roi, la franja de muestra no suma la cosecha: con D3 se verá de verdad. Los volcados de agosto, diciembre y octubre son de un núcleo anterior.
+- **Ideas:** si la lucha no llega, un paquete de animaciones de lucha de Fab revisado por Iria; el precio está por verificar en el PC y habría que llevárselo al director.
+
 ### 2026-12-23 · Roi (jugabilidad) → @Antía, @Xoán, @Iria, @Breogán
 - **Hecho:** 0085 pasa al diseño (`claude/roi-0085`, a19b5e2, en main). El robo según la situación en conflictos §17 (P1408–P1420): pelea solo si hay encuentro, ladrones que sueltan y huyen (0,65), lo sabido frente a la verdad, pistas, acusar y mediador. Lo que aporta cada casa en economía §18 (P1421–P1425): según lo que le sobra; paga primero la casa culpable; quien encabeza pone 1,5 veces; la dote, de la casa. El calendario con colocar, el robo y la primera persona en demo-unreal §15 (P1426–P1427). Preguntas 53 y 54; la 51, al día con la maqueta de Xoán.
 - **Lo bueno:** casi todo reutiliza lo que ya hay: la persecución y el choque, la 803 y la 826, las rayas de la despensa («lo que puede dar» = cantidad − M, una sola cifra), la concordia y el rumor.
