@@ -4,6 +4,33 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 
 ---
 
+## 2026-12-23 (mañana) · El robo según la situación y el cercado en main; ronda 51, 53 y 54 (0086)
+
+_Encargo del director (decisión [0085](decisiones/0085-ronda-46-48-y-52-aportes-colocar-robo-y-primera-persona.md)): el robo depende de la situación, con pelea en directo si los alcanzan e investigación si no se sabe quién fue; y, de noche, «trabajad toda la noche»._
+
+- **El robo según la situación, en main** (Antía, ADR 0063 §21–§21.2):
+  - los alcanzados eligen primero: sueltan el ganado y huyen, o se plantan (P1410);
+  - lo que sabe el castro de cada robo, con el rastro del alba que borra la lluvia, pistas, `acusar`, `preguntar`, `ver-ganado` y `dejarlo` (P1413–P1417, P1428–P1433);
+  - el cercado: si los oyen, acuden la casa robada y sus parientes, con palos y piedras (P1411);
+  - ctest completo 66/66 antes de subir.
+- **Las frases y la QA:**
+  - Iria, apta sin veto, con 6 frases cambiadas (§21.4);
+  - Roi decidió el cercado (P1434–P1440);
+  - Antía lo programó todo con `robo-forzado` (el mismo gancho que usará la demo) y la despensa que no se contradice (DV1b): ctest 67/67, en main.
+  - Uxía hizo la QA 1 del robo (`docs/qa/qa1-robo-situacion.md`): 2 fallos graves, 9 medios y 3 bajos. Roi decidió P1441–P1453 (§21.5) e Iria escribió unas 45 frases (§21.6). Antía los programa en `claude/robo-qa1`.
+- **CI:** Windows se puso en rojo en main por un aviso de MSVC (C4334, `1U << x` con 64 bits) en `test_theft.cpp`. Lo arreglé antes de integrar nada más; volvió a verde.
+- **Director, «1 b) 2 a) 3 a)»** → [0086](decisiones/0086-ronda-51-53-54-despensa-calendario-y-pelea.md):
+  - la despensa nueva entra en la demo sin la pestaña Tratos;
+  - una sola demo con todo lo de 0085, hacia el 26-11-2027;
+  - la pelea se ve en el terreno y se decide en el momento (luchar tú llega con la guerra).
+- **Una unidad por cosa** (P1315, Antía): las obras y las zonas dicen jornadas con una sola cifra («castro: una jornada y media»). ctest 68/68 en su rama; entra en main en cuanto la CI de la subida anterior acabe en verde.
+- **Orden de la casa:** tablón archivado (233 mensajes a `docs/tablon/archivo-2026-12.md`) y 23 carpetas de compilación de ramas ya integradas borradas (de 8 a 28 GB libres).
+- **Sigue:**
+  - Antía: la QA 1 del robo; después, la interfaz C de la despensa para Unreal (D5, sin Tratos) y P1412 (ir a por el ganado a su castro).
+  - Roi: las fechas de la demo en `demo-unreal.md` §15.2.
+  - Uxía: la QA 2 del robo con `robo-forzado`, cuando entren los arreglos.
+  - Xoán: los volcados de la despensa con el formato nuevo.
+
 ## 2026-12-22 (tarde) · La despensa nueva (0084), la E2d en Una vida y la tanda e de calidad
 
 _Encargo del director (decisión [0084](decisiones/0084-despensa-por-estados-categorias-y-graficas.md)): la despensa debe decir el estado de cada cosa con colores (escasez, justo por ahora, suficiente, para un año malo, sobra), bajar a las cantidades y a cada casa, con gráficas de comercio y filtros de tiempo; y estudiar un almacén común en manos del jefe (pregunta 52, sin contestar)._
