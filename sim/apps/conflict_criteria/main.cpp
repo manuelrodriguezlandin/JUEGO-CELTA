@@ -1467,8 +1467,10 @@ bool play_ri4(std::uint64_t seed, std::int32_t years, bool accuse, Ri4& r) {
         ++r.accused;
         r.falsely += theft_code::act_of(e.value) == theft_code::kFalse ? 1 : 0;
         for (const Event& f : world.events().between(e.day, e.day)) {
-            r.against_us += f.kind == event_kind::kConflictOpened && f.object == e.object &&
-                                    ((static_cast<std::uint64_t>(f.value) >> 32) & 0xFF) == conflict_code::kCauseInsults
+            // The neighbour complains (its code + 1 in bits 48-55; the object is our house).
+            r.against_us += f.kind == event_kind::kConflictOpened &&
+                                    ((static_cast<std::uint64_t>(f.value) >> 32) & 0xFF) == conflict_code::kCauseInsults &&
+                                    ((static_cast<std::uint64_t>(f.value) >> 48) & 0xFF) == static_cast<std::uint64_t>(e.object) + 1
                                 ? 1
                                 : 0;
         }

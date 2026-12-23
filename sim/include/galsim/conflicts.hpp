@@ -1089,6 +1089,7 @@ private:
     std::vector<MortalWound> mortal_;
     bool motive_open_ = false;           // derived (refresh_open)
     bool after_clash_ = false;           // scratch: close() after a clash (the distrust of a fight)
+    bool offence_open_ = false;          // scratch: an accusation in false opens past abiertos_castro_max (0085)
     std::vector<Conflict> life_spawn_;   // scratch: accounts of a life opened at the end of the day (never saved)
     SettlementId settlement_ = kNoSettlement;
     SettlementId old_castro_ = kNoSettlement;

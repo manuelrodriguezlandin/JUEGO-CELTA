@@ -438,7 +438,9 @@ void ConflictSystem::accuse(World& world, TheftCase& k, std::uint8_t neighbour) 
     r.house = k.house;
     r.neighbour = neighbour;
     r.ours_complain = false;
+    offence_open_ = true;
     const std::uint32_t offence = open_conflict(world, std::move(r));
+    offence_open_ = false;
     const std::uint32_t named = offence != 0 ? offence : k.conflict;  // a grudge names a conflict
     if (named != 0) add_grudge(conflict_value::kNoNeighbour, neighbour, p.false_distrust, today, years(), named);
     fame_[neighbour] -= np.fame_down;
