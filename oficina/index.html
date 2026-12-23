@@ -157,60 +157,60 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
 <script id="estado" type="application/json">
 {
  "juego": "Lethes: Terra Castrexa",
- "fase": "Fase 1 en marcha: un año jugable en texto en Castrolandín, con la despensa nueva por estados y colores (escasez… sobra) y su historia, la ayuda entre parientes también en Una vida, y la tanda e de calidad (metas, concordia, acopio que para). Unreal: todo preparado en main, a falta de compilar en el PC.",
- "actualizado": "2026-12-22 18:35",
- "siguiente": "Antía: la despensa nueva (el mes que viene y las gráficas en el texto) y, en paralelo, la obra parada y la charla. Xoán: la maqueta de la despensa con datos reales. Pendiente del director: la pregunta 52 (almacén común).",
+ "fase": "Fase 1 en marcha: un año jugable en texto en Castrolandín, con la despensa nueva (estados, el mes que viene y gráficas), el robo según la situación (pistas, acusar, ver el ganado y el cercado de noche) y la CI otra vez en verde. Unreal: todo preparado en main, a falta de compilar en el PC.",
+ "actualizado": "2026-12-23 08:10",
+ "siguiente": "Antía: las frases de Iria del robo, las cifras de Roi tras el cercado (P1434–P1440), dos fallos pequeños y una unidad por cosa (P1315). Uxía: QA del robo jugando. Pendiente del director: las preguntas 51, 53 y 54 de la demo de Unreal.",
  "equipo": [
   {
    "id": "breogan",
    "nombre": "Breogán",
    "rol": "Producción · productor y CEO",
    "estado": "trabajando",
-   "tarea": "Integrar la despensa (D3–D4) y la obra parada cuando lleguen",
-   "ultimo_mensaje": "En main: la despensa nueva hasta su historia, la E2d en Una vida y la tanda e de calidad (60/60).",
+   "tarea": "Integrar las frases del robo y las cifras de Roi cuando pasen las pruebas",
+   "ultimo_mensaje": "En main: el robo según la situación y el cercado de noche (66/66) y la CI en verde.",
    "entregas": [
-    "Despensa v2 hasta D2 en main (49/49)",
-    "Tanda e de calidad en main (60/60)",
-    "E2d parte 4 en main (47/47)",
-    "E2a–E2c-1 y visitas en main"
+    "Robo según la situación en main (66/66)",
+    "CI de main en verde otra vez",
+    "Despensa D3–D4 y calidad 0082f en main (65/65)",
+    "Tablón archivado (233 mensajes)"
    ],
-   "actualizado": "2026-12-22"
+   "actualizado": "2026-12-23"
   },
   {
    "id": "antia",
    "nombre": "Antía",
    "rol": "Programación",
    "estado": "trabajando",
-   "tarea": "Despensa: el mes que viene y las gráficas (D3–D4); otra Antía: obra parada y charla",
-   "ultimo_mensaje": "La despensa nueva cuesta menos que la de antes: las cuentas con decimales van más rápidas con los mismos bits.",
+   "tarea": "Frases de Iria del robo, cifras de Roi del cercado, «deocena», la columna de la despensa y P1315",
+   "ultimo_mensaje": "El cercado de noche: con gente que acude, el ganado entero esa noche en el 74 %.",
    "entregas": [
-    "Despensa v2 D0–D2 y su coste (DV8)",
-    "Tanda e de calidad, partes 1 y 2",
-    "E2d parte 4 (Una vida y el parto)",
-    "E2c-2 y M2b"
+    "El robo según la situación y el cercado (P1408–P1433, P1411)",
+    "CI en verde y el castro de 6 000 en 7,9 s",
+    "Despensa D3–D4 (el mes que viene y gráficas)",
+    "Calidad 0082f (obra parada y charla)"
    ],
-   "actualizado": "2026-12-22"
+   "actualizado": "2026-12-23"
   },
   {
    "id": "xoan",
    "nombre": "Xoán",
    "rol": "Arte y gráficos",
-   "estado": "esperando al director",
-   "tarea": "Casillas, retratos y estados de la interfaz: espera un permiso en la pantalla del director",
-   "ultimo_mensaje": "Los volcados de la despensa, con 83 semanas, ya están para la maqueta.",
+   "estado": "libre",
+   "tarea": "Siguiente: volcados de la despensa con el núcleo nuevo, cuando Antía cierre DV1",
+   "ultimo_mensaje": "Mis cifras de arte de 0085: unas 14 semanas, entre 12 y 15.",
    "entregas": [
-    "Relieve de Castrolandín (1009²)",
-    "Portada a sangre (0072 §10)",
-    "Mapa con capas y nombres bajo los castros"
+    "Cifras de arte de 0085 (demo §15.1)",
+    "Maqueta de la despensa v2 con filtros",
+    "Retratos y casillas de la interfaz"
    ],
-   "actualizado": "2026-12-22"
+   "actualizado": "2026-12-23"
   },
   {
    "id": "uxia",
    "nombre": "Uxía",
    "rol": "Sonido",
-   "estado": "libre",
-   "tarea": "Siguiente: QA 3 de calidad, cuando entren la despensa D4 y la charla",
+   "estado": "trabajando",
+   "tarea": "QA del robo según la situación, jugando en el texto",
    "ultimo_mensaje": "QA 4 de las visitas: 1 crítico (fiebre y obra prometida), 9 medios.",
    "entregas": [
     "QA 4 de las visitas",
@@ -218,59 +218,130 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
     "QA 1 del monte (23 puntos)",
     "QA 1 de M2"
    ],
-   "actualizado": "2026-12-22"
+   "actualizado": "2026-12-23"
   },
   {
    "id": "roi",
    "nombre": "Roi",
    "rol": "Jugabilidad",
    "estado": "libre",
-   "tarea": "Siguiente: medir con Antía la despensa (DV2b) y la raya del acopio",
-   "ultimo_mensaje": "La simiente baja al momento y sube tras 14 días; el acopio para en lo que pide la obra más cara.",
+   "tarea": "Siguiente: CF19 y la QA del robo de Uxía",
+   "ultimo_mensaje": "Con el cercado, lo robado ya no se parte dos veces; los ladrones del cercado empiezan con menos ánimo.",
    "entregas": [
-    "P1400–P1403 (despensa y acopio)",
-    "P1399, las metas del año",
-    "P1389–P1390, DV3 de la despensa"
+    "P1434–P1440 (tras el cercado y DV1)",
+    "P1428–P1433 (robo, primera medida)",
+    "P1408–P1427 y el calendario de la demo (§15)"
    ],
-   "actualizado": "2026-12-22"
+   "actualizado": "2026-12-23"
   },
   {
    "id": "iria",
    "nombre": "Iria",
    "rol": "Historia y realismo",
    "estado": "libre",
-   "tarea": "Siguiente: las frases de la despensa D3–D4 y de la charla",
-   "ultimo_mensaje": "Tanda e sin veto: «quien más sabe» y la leña que se corta para el invierno que viene.",
+   "tarea": "Siguiente: las frases nuevas de Antía, si hace falta alguna",
+   "ultimo_mensaje": "Robo sin veto: tras «ir tras ellos» hay que decir que el ganado volvió a casa.",
    "entregas": [
-    "Frases de la tanda e (partes 1 y 2)",
-    "Frases de la E2d y del parto",
-    "El almacén común y el comercio entre castros (pregunta 52)"
+    "Frases del robo y del cercado (§21.4)",
+    "Códice «El robo de ganado»",
+    "Revisión de la despensa D3–D4 y de 0082f"
    ],
-   "actualizado": "2026-12-22"
+   "actualizado": "2026-12-23"
   }
  ],
  "preguntas": [
   {
    "n": 1,
-   "pregunta": "El almacén común y los tratos con otros castros (pregunta 52): ¿cómo se guarda y se lleva lo que el castro da fuera?",
+   "pregunta": "(51) ¿Qué parte de la despensa nueva entra en la demo de Unreal?",
    "opciones": [
     {
      "letra": "a",
-     "texto": "La asamblea acuerda lo que se da fuera, cada casa aporta y lo lleva quien habla por el castro; graneros en un recinto común como escena (Laias)",
+     "texto": "Toda, también los tratos (unas 3 semanas más)"
+    },
+    {
+     "letra": "b",
+     "texto": "Estados, abrir cada cosa, la gráfica de cada casa, la del castro y la del mes que viene; los tratos, en el texto y más adelante en Unreal (como mucho 1 semana más)",
+     "recomendada": true
+    },
+    {
+     "letra": "c",
+     "texto": "Solo los estados y abrir cada cosa; las gráficas, después"
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "pregunta": "(53) Calendario de la demo con lo que suma 0085 (colocar, el robo con pelea e investigación, primera persona)",
+   "opciones": [
+    {
+     "letra": "a",
+     "texto": "Una sola demo con todo, hacia el 26-11-2027; El común jugable en tu PC hacia junio",
      "recomendada": true
     },
     {
      "letra": "b",
-     "texto": "Un almacén de grano de todo el castro en manos del jefe o del gestor (licencia creativa)"
+     "texto": "La pelea del robo contada y la investigación solo en el texto: hacia el 12-11"
     },
     {
      "letra": "c",
-     "texto": "Las dos: la a ahora y el almacén más adelante, para los grandes poblados tardíos"
+     "texto": "Dos demos: El común para instalar hacia mediados de agosto y la completa hacia el 10-12"
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "pregunta": "(54) La pelea en directo del robo: ¿verla o luchar tú?",
+   "opciones": [
+    {
+     "letra": "a",
+     "texto": "Verla en el terreno y decidir en el momento; luchar tú llega con la guerra",
+     "recomendada": true
+    },
+    {
+     "letra": "b",
+     "texto": "Luchar tú, completo, como en Kingdom Come: 2–4 meses más"
+    },
+    {
+     "letra": "c",
+     "texto": "Luchar tú, sencillo (un golpe y cubrirte): 4–6 semanas más"
     }
    ]
   }
  ],
  "tablon": [
+  {
+   "fecha": "2026-12-23",
+   "autor": "Breogán",
+   "para": [
+    "Todos"
+   ],
+   "texto": "En main: el robo según la situación y el cercado de noche (66/66). Tablón archivado."
+  },
+  {
+   "fecha": "2026-12-23",
+   "autor": "Roi",
+   "para": [
+    "Antía"
+   ],
+   "texto": "P1434–P1440: sin partir dos veces lo robado con el cercado, ánimo 0,7 de los ladrones en el cercado, ir tras ellos 0,7 y un robo forzado para ver una herida."
+  },
+  {
+   "fecha": "2026-12-23",
+   "autor": "Iria",
+   "para": [
+    "Antía"
+   ],
+   "texto": "Robo sin veto; seis frases que cambiar, la principal: decir que el ganado volvió a casa."
+  },
+  {
+   "fecha": "2026-12-23",
+   "autor": "Antía",
+   "para": [
+    "Roi",
+    "Iria"
+   ],
+   "texto": "Robo y cercado listos: CF3, CF24-4, RI4, RI7, RI8, RP1, RP2b, CF27, W10 y W15 cumplen."
+  },
   {
    "fecha": "2026-12-22",
    "autor": "Breogán",
@@ -278,44 +349,6 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
     "Todos"
    ],
    "texto": "En main: la despensa v2 hasta su historia (49/49) y la tanda e de calidad con la revisión de Iria (60/60)."
-  },
-  {
-   "fecha": "2026-12-22",
-   "autor": "Iria",
-   "para": [
-    "Antía",
-    "Breogán"
-   ],
-   "texto": "Tanda e sin veto. Dos cambios: la leña «ya cortan la del invierno que viene» y «quien más sabe» en oficios."
-  },
-  {
-   "fecha": "2026-12-22",
-   "autor": "Roi",
-   "para": [
-    "Antía",
-    "Breogán"
-   ],
-   "texto": "P1402: la simiente sube de estado tras 14 días seguidos. P1403: sin obra, el acopio para en lo que pide la obra más cara (el barro, unas 280 cargas)."
-  },
-  {
-   "fecha": "2026-12-22",
-   "autor": "Antía",
-   "para": [
-    "Roi",
-    "Xoán",
-    "Breogán"
-   ],
-   "texto": "DV8: 842 instrucciones por persona y día frente a 983 en main, y 43 KB de memoria. Los 80 ns se confirman en el PC."
-  },
-  {
-   "fecha": "2026-12-22",
-   "autor": "Antía",
-   "para": [
-    "Breogán",
-    "Roi",
-    "Iria"
-   ],
-   "texto": "Tanda e: nadie nace siguiéndote (techo de 60), el parto con quien se queda esa noche, el acopio que para y los oficios sin cifras."
   }
  ]
 }

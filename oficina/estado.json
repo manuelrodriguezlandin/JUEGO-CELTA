@@ -192,44 +192,6 @@
         "Todos"
       ],
       "texto": "En main: la despensa v2 hasta su historia (49/49) y la tanda e de calidad con la revisión de Iria (60/60)."
-    },
-    {
-      "fecha": "2026-12-22",
-      "autor": "Iria",
-      "para": [
-        "Antía",
-        "Breogán"
-      ],
-      "texto": "Tanda e sin veto. Dos cambios: la leña «ya cortan la del invierno que viene» y «quien más sabe» en oficios."
-    },
-    {
-      "fecha": "2026-12-22",
-      "autor": "Roi",
-      "para": [
-        "Antía",
-        "Breogán"
-      ],
-      "texto": "P1402: la simiente sube de estado tras 14 días seguidos. P1403: sin obra, el acopio para en lo que pide la obra más cara (el barro, unas 280 cargas)."
-    },
-    {
-      "fecha": "2026-12-22",
-      "autor": "Antía",
-      "para": [
-        "Roi",
-        "Xoán",
-        "Breogán"
-      ],
-      "texto": "DV8: 842 instrucciones por persona y día frente a 983 en main, y 43 KB de memoria. Los 80 ns se confirman en el PC."
-    },
-    {
-      "fecha": "2026-12-22",
-      "autor": "Antía",
-      "para": [
-        "Breogán",
-        "Roi",
-        "Iria"
-      ],
-      "texto": "Tanda e: nadie nace siguiéndote (techo de 60), el parto con quien se queda esa noche, el acopio que para y los oficios sin cifras."
     }
   ]
 }
