@@ -295,6 +295,39 @@ constexpr ParamSlot<ConflictParams> kConflictParameters[] = {
     {"se_va_escalera_dias_min", "dias", &ConflictParams::ladder_min_days, nullptr, 0, 3650},
     {"se_va_aviso_prob", "parte", nullptr, &ConflictParams::warning_prob, 0, 1},
     {"se_va_aviso_marcha", "parte", nullptr, &ConflictParams::warning_leave, 0, 1},
+    {"rastro_seguir", "parte", nullptr, &ConflictParams::trail_follow, 0, 1},
+    {"rastro_caza_nivel", "nivel", &ConflictParams::trail_hunting_level, nullptr, 0, 10},
+    {"rastro_caza", "multiplicador", nullptr, &ConflictParams::trail_hunting, 0, 5},
+    {"rastro_lluvia", "parte", nullptr, &ConflictParams::trail_rain, 0, 1},
+    {"rastro_roca", "multiplicador", nullptr, &ConflictParams::trail_river, 0, 1},
+    {"testigo_noche_habla", "parte", nullptr, &ConflictParams::night_speech, 0, 1},
+    {"testigo_dias", "dias", &ConflictParams::witness_days, nullptr, 0, 365},
+    {"testigo_dia", "parte", nullptr, &ConflictParams::witness_day, 0, 1},
+    {"testigo_nombre", "parte", nullptr, &ConflictParams::witness_name, 0, 1},
+    {"res_vista_semana", "parte", nullptr, &ConflictParams::herd_seen_week, 0, 1},
+    {"contacto_max", "multiplicador", &ConflictParams::contacts_max, nullptr, 1, 10},
+    {"rumor_dias_min", "dias", &ConflictParams::rumour_days_min, nullptr, 0, 3650},
+    {"rumor_dias_max", "dias", &ConflictParams::rumour_days_max, nullptr, 0, 3650},
+    {"rumor_dia", "parte", nullptr, &ConflictParams::rumour_day, 0, 1},
+    {"rumor_cierto", "parte", nullptr, &ConflictParams::rumour_true, 0, 1},
+    {"preguntar_dias", "dias", &ConflictParams::ask_days, nullptr, 1, 365},
+    {"preguntar_mult", "multiplicador", nullptr, &ConflictParams::ask_mult, 1, 10},
+    {"investigacion_dias", "dias", &ConflictParams::case_days, nullptr, 30, 3650},
+    {"cede_sin_prueba", "parte", nullptr, &ConflictParams::cede_unproven, 0, 1},
+    {"cede_fuerza_ventaja", "multiplicador", nullptr, &ConflictParams::cede_strength, 1, 10},
+    {"cede_fuerza_mult", "multiplicador", nullptr, &ConflictParams::cede_strength_mult, 1, 10},
+    {"acusar_niega_recelo", "recelo", &ConflictParams::deny_distrust, nullptr, 0, 100},
+    {"acusar_falso_peso", "peso", &ConflictParams::false_weight, nullptr, 1, 4},
+    {"acusar_falso_recelo", "recelo", &ConflictParams::false_distrust, nullptr, 0, 100},
+    {"acepta_ver_inocente", "parte", nullptr, &ConflictParams::show_innocent, 0, 1},
+    {"acepta_ver_culpable", "parte", nullptr, &ConflictParams::show_guilty, 0, 1},
+    {"ver_limpio_recelo", "recelo", &ConflictParams::clean_distrust, nullptr, -100, 0},
+    {"negarse_sospecha", "peso", &ConflictParams::refuse_suspicion, nullptr, 0, 10},
+    {"dejarlo_recelo", "recelo", &ConflictParams::let_be_distrust, nullptr, 0, 100},
+    {"sin_jugador_acusar", "peso", &ConflictParams::auto_accuse, nullptr, 1, 50},
+    {"sin_jugador_dejar_dias", "dias", &ConflictParams::auto_let_be_days, nullptr, 1, 3650},
+    {"acusar_falso_fama", "fama", &ConflictParams::false_fame, nullptr, 0, 100},
+    {"testigo_noche_falla", "parte", nullptr, &ConflictParams::night_speech_wrong, 0, 1},
 };
 
 constexpr ParamSlot<WarParams> kWarParameters[] = {
@@ -379,6 +412,26 @@ constexpr ParamSlot<WarParams> kWarParameters[] = {
     {"muerte_camino", "parte", nullptr, &WarParams::death_on_way, 0, 1},
     {"alcance_cerca_minutos", "minutos", &WarParams::reach_near_minutes, nullptr, 0, 1440},
     {"alcance_cerca_mult", "multiplicador", nullptr, &WarParams::reach_near_mult, 0, 1},
+    {"soltar_base", "parte", nullptr, &WarParams::drop_base, 0, 1},
+    {"plantarse_fuerza", "multiplicador", nullptr, &WarParams::stand_strength, 0, 10},
+    {"plantarse_mult", "multiplicador", nullptr, &WarParams::stand_mult, 0, 1},
+    {"soltar_mucho_vacas", "cabezas", &WarParams::drop_many_cattle, nullptr, 1, 50},
+    {"soltar_menores_vaca", "cabezas", &WarParams::drop_small_per_cow, nullptr, 1, 20},
+    {"soltar_mucho", "multiplicador", nullptr, &WarParams::drop_many, 0, 1},
+    {"soltar_fama_max", "fama", &WarParams::drop_fame_max, nullptr, 0, 100},
+    {"soltar_fama", "multiplicador", nullptr, &WarParams::drop_fame, 0, 1},
+    {"ir_tras_animo", "multiplicador", nullptr, &WarParams::after_morale, 0, 1},
+    {"ir_tras_recelo", "recelo", &WarParams::after_distrust, nullptr, 0, 100},
+    {"ir_tras_alcance", "parte", nullptr, &WarParams::after_reach, 0, 1},
+    {"cercado_vigia", "parte", nullptr, &WarParams::pen_lookout, 0, 1},
+    {"cercado_sin_vigia", "parte", nullptr, &WarParams::pen_no_lookout, 0, 1},
+    {"cercado_huyen_todo", "parte", nullptr, &WarParams::pen_flee_all, 0, 1},
+    {"cercado_huyen_parte", "parte", nullptr, &WarParams::pen_flee_part, 0, 1},
+    {"cercado_pelea_fuerza", "multiplicador", nullptr, &WarParams::pen_fight_strength, 1, 10},
+    {"cercado_pelea_mas", "multiplicador", nullptr, &WarParams::pen_fight_more, 1, 5},
+    {"cercado_pelea_gente", "multiplicador", nullptr, &WarParams::pen_fight_many, 0, 1},
+    {"cercado_edad_min", "anios", &WarParams::pen_age_min, nullptr, 10, 30},
+    {"cercado_edad_max", "anios", &WarParams::pen_age_max, nullptr, 30, 90},
 };
 
 template <class P, std::size_t N>
@@ -980,11 +1033,12 @@ WarLoadResult war_from_json(const json::Value& document) {
         {p.stolen_small_min, p.stolen_small_max}, {p.chase_now_min, p.chase_now_max},
         {p.neighbour_hunting_min, p.neighbour_hunting_max}, {p.defence_prestige_min, p.defence_prestige_max},
         {p.ask_hunting_mid, p.ask_hunting_high}, {p.ask_prestige_mid, p.ask_prestige_high},
-        {p.ask_age_min, p.ask_young_max}, {p.death_days_min, p.death_days_max}};
+        {p.ask_age_min, p.ask_young_max}, {p.death_days_min, p.death_days_max}, {p.pen_age_min, p.pen_age_max}};
     for (const auto& [lo, hi] : ranges) {
         if (lo > hi) return fail<R>("guerra: every _min must be <= its _max");
     }
     if (p.reach_min > p.reach_max) return fail<R>("guerra: alcance_min must be <= alcance_max");
+    if (p.pen_flee_all + p.pen_flee_part > Fixed::one()) return fail<R>("guerra: cercado_huyen_todo + cercado_huyen_parte must be <= 1");
     if (p.thieves_min < 1 || p.chase_now_max > p.party_max) {
         return fail<R>("guerra: at least one thief, and no more chasers than partida_max");
     }

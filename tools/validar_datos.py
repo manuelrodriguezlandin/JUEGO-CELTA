@@ -2884,7 +2884,7 @@ CONFLICT_OUTCOME_IDS = ["apagarse", "arreglo", "compensacion", "juramento", "apa
                         "desafio", "zanjado", "recuperado"]
 CONFLICT_FACTOR_IDS = ["parentesco", "testigos", "sin_testigos", "regalo", "fuerza_queja", "fuerza_ambas", "hambre",
                        "reincidencia", "reincidencia_tercera", "audaz", "prudente", "invierno_lejos", "hablado",
-                       "robaban", "robaban_tarde"]
+                       "robaban", "robaban_tarde", "prueba", "mintieron"]
 STANCE_IDS = ["tranquilos", "atentos", "en_peligro", "cercados"]
 ROLE_IDS = ["los_que_salen", "puerta", "vigias", "guarda_ganado", "refugio", "cura", "aviso", "encabeza"]
 WOUND_IDS = ["golpe", "corte", "pinchazo"]
@@ -3025,6 +3025,41 @@ CONFLICT_PARAMETERS = {
     # The leaving announced (ADR 0063 §18.9, P942-P943).
     "se_va_aviso_prob": ("parte", 0, 1, "num"),
     "se_va_aviso_marcha": ("parte", 0, 1, "num"),
+    # 0085 §3, la investigación (conflictos.md §17.4–§17.5; P1413–P1417).
+    "rastro_seguir": ("parte", 0, 1, "num"),
+    "rastro_caza_nivel": ("nivel", 0, 10, "int"),
+    "rastro_caza": ("multiplicador", 0, 5, "num"),
+    "rastro_lluvia": ("parte", 0, 1, "num"),
+    "rastro_roca": ("multiplicador", 0, 1, "num"),
+    "testigo_noche_habla": ("parte", 0, 1, "num"),
+    "testigo_dias": ("dias", 0, 365, "int"),
+    "testigo_dia": ("parte", 0, 1, "num"),
+    "testigo_nombre": ("parte", 0, 1, "num"),
+    "res_vista_semana": ("parte", 0, 1, "num"),
+    "contacto_max": ("multiplicador", 1, 10, "int"),
+    "rumor_dias_min": ("dias", 0, 3650, "int"),
+    "rumor_dias_max": ("dias", 0, 3650, "int"),
+    "rumor_dia": ("parte", 0, 1, "num"),
+    "rumor_cierto": ("parte", 0, 1, "num"),
+    "preguntar_dias": ("dias", 1, 365, "int"),
+    "preguntar_mult": ("multiplicador", 1, 10, "num"),
+    "investigacion_dias": ("dias", 30, 3650, "int"),
+    "cede_sin_prueba": ("parte", 0, 1, "num"),
+    "cede_fuerza_ventaja": ("multiplicador", 1, 10, "num"),
+    "cede_fuerza_mult": ("multiplicador", 1, 10, "num"),
+    "acusar_niega_recelo": ("recelo", 0, 100, "int"),
+    "acusar_falso_peso": ("peso", 1, 4, "int"),
+    "acusar_falso_recelo": ("recelo", 0, 100, "int"),
+    "acepta_ver_inocente": ("parte", 0, 1, "num"),
+    "acepta_ver_culpable": ("parte", 0, 1, "num"),
+    "ver_limpio_recelo": ("recelo", -100, 0, "int"),
+    "negarse_sospecha": ("peso", 0, 10, "int"),
+    "dejarlo_recelo": ("recelo", 0, 100, "int"),
+    "sin_jugador_acusar": ("peso", 1, 50, "int"),
+    "sin_jugador_dejar_dias": ("dias", 1, 3650, "int"),
+    # Tras la primera medida (conflictos.md §17.13; P1429, P1432).
+    "acusar_falso_fama": ("fama", 0, 100, "int"),
+    "testigo_noche_falla": ("parte", 0, 1, "num"),
 }
 
 WAR_PARAMETERS = {
@@ -3110,6 +3145,28 @@ WAR_PARAMETERS = {
     "muerte_camino": ("parte", 0, 1, "num"),
     "alcance_cerca_minutos": ("minutos", 0, 1440, "int"),
     "alcance_cerca_mult": ("multiplicador", 0, 1, "num"),
+    # 0085 §3, el robo según la situación (conflictos.md §17.3.2, P1410).
+    "soltar_base": ("parte", 0, 1, "num"),
+    "plantarse_fuerza": ("multiplicador", 0, 10, "num"),
+    "plantarse_mult": ("multiplicador", 0, 1, "num"),
+    "soltar_mucho_vacas": ("cabezas", 1, 50, "int"),
+    "soltar_menores_vaca": ("cabezas", 1, 20, "int"),
+    "soltar_mucho": ("multiplicador", 0, 1, "num"),
+    "soltar_fama_max": ("fama", 0, 100, "int"),
+    "soltar_fama": ("multiplicador", 0, 1, "num"),
+    "ir_tras_animo": ("multiplicador", 0, 1, "num"),
+    "ir_tras_recelo": ("recelo", 0, 100, "int"),
+    "ir_tras_alcance": ("parte", 0, 1, "num"),
+    # El cercado de noche (conflictos.md §17.3.1, P1411).
+    "cercado_vigia": ("parte", 0, 1, "num"),
+    "cercado_sin_vigia": ("parte", 0, 1, "num"),
+    "cercado_huyen_todo": ("parte", 0, 1, "num"),
+    "cercado_huyen_parte": ("parte", 0, 1, "num"),
+    "cercado_pelea_fuerza": ("multiplicador", 1, 10, "num"),
+    "cercado_pelea_mas": ("multiplicador", 1, 5, "num"),
+    "cercado_pelea_gente": ("multiplicador", 0, 1, "num"),
+    "cercado_edad_min": ("anios", 10, 30, "int"),
+    "cercado_edad_max": ("anios", 30, 90, "int"),
 }
 
 
@@ -3368,11 +3425,14 @@ def check_war(rel, records: list, errors: list[str]) -> None:
                        ("caza_vecino_min", "caza_vecino_max"), ("defensa_prestigio_min", "defensa_prestigio_max"),
                        ("muerte_dias_min", "muerte_dias_max"),
                        ("pedir_caza_media", "pedir_caza_alta"), ("pedir_prestigio_medio", "pedir_prestigio_alto"),
-                       ("pedir_edad_min", "pedir_joven_max"), ("alcance_min", "alcance_max")):
+                       ("pedir_edad_min", "pedir_joven_max"), ("alcance_min", "alcance_max"),
+                       ("cercado_edad_min", "cercado_edad_max")):
             if seen[lo] > seen[hi]:
                 errors.append(f"{rel}: {lo} no puede ser mayor que {hi}")
         if seen["ladrones_min"] < 1 or seen["salir_ya_max"] > seen["partida_max"]:
             errors.append(f"{rel}: al menos un ladrón, y no más perseguidores que partida_max")
+        if seen["cercado_huyen_todo"] + seen["cercado_huyen_parte"] > 1:
+            errors.append(f"{rel}: cercado_huyen_todo + cercado_huyen_parte no puede pasar de 1 (el resto es la pelea)")
 
 
 LARDER_PARAMETERS = {

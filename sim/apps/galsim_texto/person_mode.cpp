@@ -877,7 +877,9 @@ void TextGame::write_night(std::ostream& out, ViewText& view) {
     // Stage 4 of C1 (ADR 0063 §16.2.4): the theft, the stance, the chase and the wounds.
     const auto war_kind = [](std::uint32_t kind) {
         return kind == event_kind::kCattleTheft || kind == event_kind::kChase || kind == event_kind::kStanceChange ||
-               kind == event_kind::kAskToGo || kind == event_kind::kWound;
+               kind == event_kind::kAskToGo || kind == event_kind::kWound || kind == event_kind::kTheftKnowledge ||
+               kind == event_kind::kTheftClue || kind == event_kind::kAccusation || kind == event_kind::kShowHerd ||
+               kind == event_kind::kCaseClosed;
     };
     for (std::size_t i = copy_events_from_; i < events.size(); ++i) {
         const Event& e = events[i];

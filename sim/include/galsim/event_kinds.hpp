@@ -387,6 +387,40 @@ constexpr bool stockpile_stops(std::int64_t v) noexcept { return (v & 1) != 0; }
 constexpr bool stockpile_asked(std::int64_t v) noexcept { return (v & 2) != 0; }  // a work asks for the pile
 constexpr std::int64_t stockpile_amount(std::int64_t v) noexcept { return (v >> 8) & 0xFFFFFF; }
 inline constexpr std::uint32_t kLastCommandE = 114;
+// 120-129: the theft by situation (decision 0085 §3; conflictos.md §17,
+// ADR 0063 §21). The conflict line (52-69) is full.
+// kThievesChoice (P1410): the thieves caught by a party choose: drop the
+// cattle and run, stand, or they know each other. subject = the leader,
+// object = the neighbour code, value = chase_code::choice_value (their
+// choice, our answer, going after them, the chance to drop, conflict id).
+inline constexpr std::uint32_t kThievesChoice = 120;
+// kTheftKnowledge (P1413): what the castro knows of a theft against us, at
+// dawn and at every change: subject = the house robbed, object = the
+// neighbour known (conflict_value::kNoNeighbour while not known: the truth is
+// never in it otherwise), value = theft_code::knowledge_value (state, how,
+// suspects, case number).
+inline constexpr std::uint32_t kTheftKnowledge = 121;
+// kTheftClue (P1414): a clue. subject = the house robbed, object = the
+// neighbour it names (kNoNeighbour: a direction), value = theft_code::clue_value.
+inline constexpr std::uint32_t kTheftClue = 122;
+// kAccusation (P1415, order 828 or the house alone, P1417): subject = the
+// house robbed, object = the neighbour accused, value = theft_code::act_value
+// (kDenied, kCeded or kFalse: the text says «niegan y juran» for kFalse too).
+inline constexpr std::uint32_t kAccusation = 123;
+// kShowHerd (P1416, order 826 p0 1): subject = the house robbed, object = the
+// neighbour asked, value = theft_code::act_value (kRefused, kFound, kClean).
+inline constexpr std::uint32_t kShowHerd = 124;
+// kCaseClosed: subject = the house robbed, object = the neighbour if known
+// (else kNoNeighbour), value = theft_code::act_value (theft_code::kEnd...).
+inline constexpr std::uint32_t kCaseClosed = 125;
+// kPenTheft (P1411): a theft heard while they were taking the cattle out of
+// the enclosure: subject = the house robbed, object = the neighbour, value =
+// chase_code::pen_value (they ran without the cattle, with part of it, or a
+// fight: its clash, 64, follows it, with the wounds). Recorded the night of
+// the theft, after the 62 and before the trail.
+inline constexpr std::uint32_t kPenTheft = 126;
+// 127-129 reserved: going to their castro (P1412).
+inline constexpr std::uint32_t kLastTheftEvent = 129;
 
 // Kinds in [kTestFirst, kTestLast] are reserved for the automated tests.
 inline constexpr std::uint32_t kTestFirst = 0xFFFF0000U;

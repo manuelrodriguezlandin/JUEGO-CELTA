@@ -212,7 +212,9 @@ inline constexpr std::uint8_t kFactorWinterFar = 11;
 inline constexpr std::uint8_t kFactorTalked = 12;       // stage 4a (P765)
 inline constexpr std::uint8_t kFactorThieves = 13;      // the dead came to rob, caught at night (P784)
 inline constexpr std::uint8_t kFactorThievesLate = 14;  // ... caught at dawn or later
-inline constexpr std::uint8_t kFactors = 15;
+inline constexpr std::uint8_t kFactorProof = 15;        // 0085: the claim with proof (P1415)
+inline constexpr std::uint8_t kFactorLied = 16;         // 0085: they denied and swore, then proof (P1415)
+inline constexpr std::uint8_t kFactors = 17;
 // Triggers of a cause ("disparador").
 inline constexpr std::uint8_t kTriggers = 10;
 // What a compensation is paid in ("especie").
@@ -237,7 +239,8 @@ inline constexpr std::array<std::string_view, conflict_code::kOutcomes> kConflic
     "recuperado"};
 inline constexpr std::array<std::string_view, conflict_code::kFactors> kConflictFactorIds = {
     "parentesco", "testigos", "sin_testigos", "regalo", "fuerza_queja", "fuerza_ambas", "hambre", "reincidencia",
-    "reincidencia_tercera", "audaz", "prudente", "invierno_lejos", "hablado", "robaban", "robaban_tarde"};
+    "reincidencia_tercera", "audaz", "prudente", "invierno_lejos", "hablado", "robaban", "robaban_tarde",
+    "prueba", "mintieron"};
 
 // Target share by scale (A, B, C); `present` false is the design's «—».
 struct ScaleShares {
@@ -396,6 +399,41 @@ struct ConflictParams {
     // The leaving announced (ADR 0063 §18.9; P942-P943).
     Fixed warning_prob;                    // se_va_aviso_prob (a season and ripe ladder)
     Fixed warning_leave;                   // se_va_aviso_marcha
+    // 0085 §3, the investigation (conflictos.md §17.4-§17.5; P1413-P1417).
+    Fixed trail_follow;                    // rastro_seguir
+    std::int32_t trail_hunting_level = 5;  // rastro_caza_nivel
+    Fixed trail_hunting;                   // rastro_caza
+    Fixed trail_rain;                      // rastro_lluvia
+    Fixed trail_river;                     // rastro_roca
+    Fixed night_speech;                    // testigo_noche_habla
+    std::int32_t witness_days = 10;        // testigo_dias
+    Fixed witness_day;                     // testigo_dia
+    Fixed witness_name;                    // testigo_nombre
+    Fixed herd_seen_week;                  // res_vista_semana
+    std::int32_t contacts_max = 3;         // contacto_max
+    std::int32_t rumour_days_min = 5;      // rumor_dias_min
+    std::int32_t rumour_days_max = 60;     // rumor_dias_max
+    Fixed rumour_day;                      // rumor_dia
+    Fixed rumour_true;                     // rumor_cierto
+    std::int32_t ask_days = 30;            // preguntar_dias
+    Fixed ask_mult;                        // preguntar_mult
+    std::int32_t case_days = 365;          // investigacion_dias
+    Fixed cede_unproven;                   // cede_sin_prueba
+    Fixed cede_strength;                   // cede_fuerza_ventaja
+    Fixed cede_strength_mult;              // cede_fuerza_mult
+    std::int32_t deny_distrust = 20;       // acusar_niega_recelo
+    std::int32_t false_weight = 2;         // acusar_falso_peso
+    std::int32_t false_distrust = 30;      // acusar_falso_recelo
+    Fixed show_innocent;                   // acepta_ver_inocente
+    Fixed show_guilty;                     // acepta_ver_culpable
+    std::int32_t clean_distrust = -5;      // ver_limpio_recelo
+    std::int32_t refuse_suspicion = 1;     // negarse_sospecha
+    std::int32_t let_be_distrust = 5;      // dejarlo_recelo
+    std::int32_t auto_accuse = 3;          // sin_jugador_acusar
+    std::int32_t auto_let_be_days = 90;    // sin_jugador_dejar_dias
+    // After the first measure (conflictos.md §17.13; P1429, P1432).
+    std::int32_t false_fame = 20;          // acusar_falso_fama
+    Fixed night_speech_wrong;              // testigo_noche_falla
 };
 
 struct ConflictData {
@@ -600,6 +638,29 @@ struct WarParams {
     Fixed death_on_way;  // muerte_camino
     std::int32_t reach_near_minutes = 45;  // alcance_cerca_minutos
     Fixed reach_near_mult;  // alcance_cerca_mult
+    // 0085 §3, the theft by situation (conflictos.md §17.3.2, P1410): the
+    // thieves caught choose first.
+    Fixed drop_base;                       // soltar_base
+    Fixed stand_strength;                  // plantarse_fuerza
+    Fixed stand_mult;                      // plantarse_mult
+    std::int32_t drop_many_cattle = 3;     // soltar_mucho_vacas
+    std::int32_t drop_small_per_cow = 3;   // soltar_menores_vaca
+    Fixed drop_many;                       // soltar_mucho
+    std::int32_t drop_fame_max = 40;       // soltar_fama_max
+    Fixed drop_fame;                       // soltar_fama
+    Fixed after_morale;                    // ir_tras_animo
+    std::int32_t after_distrust = 40;      // ir_tras_recelo
+    Fixed after_reach;                     // ir_tras_alcance (P1430)
+    // The enclosure at night (conflictos.md §17.3.1, P1411).
+    Fixed pen_lookout;                     // cercado_vigia
+    Fixed pen_no_lookout;                  // cercado_sin_vigia
+    Fixed pen_flee_all;                    // cercado_huyen_todo
+    Fixed pen_flee_part;                   // cercado_huyen_parte
+    Fixed pen_fight_strength;              // cercado_pelea_fuerza
+    Fixed pen_fight_more;                  // cercado_pelea_mas
+    Fixed pen_fight_many;                  // cercado_pelea_gente
+    std::int32_t pen_age_min = 16;         // cercado_edad_min
+    std::int32_t pen_age_max = 60;         // cercado_edad_max
 };
 
 struct WarData {

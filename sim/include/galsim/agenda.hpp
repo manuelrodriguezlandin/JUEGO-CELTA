@@ -512,6 +512,7 @@ private:
     std::uint8_t care_activity_ = agenda_code::kNone;  // "cuidar"
     std::uint8_t watch_activity_ = agenda_code::kNone;  // "vigilar_noche"
     std::uint8_t chase_activity_ = agenda_code::kNone;  // "perseguir"
+    std::uint8_t explore_activity_ = agenda_code::kNone;  // "explorar": asking in another castro (0085, order 829)
     std::uint8_t clear_activity_ = agenda_code::kNone;  // "rozar" (ADR 0075)
     std::uint8_t burn_activity_ = agenda_code::kNone;   // "quemar" (M1b)
     std::uint8_t croa_place_ = agenda_code::kNone;

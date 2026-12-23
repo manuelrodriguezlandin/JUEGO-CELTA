@@ -35,6 +35,7 @@ add_library(galsim_core STATIC
   src/conflicts.cpp
   src/conflicts_defence.cpp
   src/conflicts_plan.cpp
+  src/conflicts_theft.cpp
   src/death_causes.cpp
   src/kinship.cpp
   src/sites.cpp
@@ -198,6 +199,7 @@ if(GALSIM_BUILD_TESTS)
     tests/test_conflicts.cpp
     tests/test_defence.cpp
     tests/test_defence_4b.cpp
+    tests/test_theft.cpp
     tests/test_demography.cpp
     tests/test_economy.cpp
     tests/test_epochs.cpp
@@ -295,7 +297,7 @@ if(GALSIM_BUILD_TESTS)
     # Calidad 0082 d (Uxía's QA 2): every fix of the text, seen on screen
     # (guiones/se_ve/<caso>.txt and its .esperado).
     # parto: A4, the day of the birth (calidad-0082.md §13.6).
-    foreach(caso vigias techo_pasivo respuestas responder_dos pena cuidar_tarde comun metas meta_cumplida concordia te_escuchan matanza asamblea_porque parto meta_ganado acopio oficios tarjetas dudas despensa_estados despensa_cargar despensa_prevision despensa_categoria obra_parada charla_grupos obra_despacio)
+    foreach(caso robo_investigacion vigias techo_pasivo respuestas responder_dos pena cuidar_tarde comun metas meta_cumplida concordia te_escuchan matanza asamblea_porque parto meta_ganado acopio oficios tarjetas dudas despensa_estados despensa_cargar despensa_prevision despensa_categoria obra_parada charla_grupos obra_despacio)
       add_test(NAME texto_se_ve_${caso}
         COMMAND ${CMAKE_COMMAND}
           -DTEXTO=$<TARGET_FILE:galsim_texto>
@@ -510,7 +512,7 @@ if(GALSIM_BUILD_TESTS)
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_robo
         -DTEXTO_OPTS=--sin-trueque
         "-DGALSIM_OPTS=--vecinos;--sin-trueque"
-        "-DNEEDLES=EL PLAN SI VIENEN;(por defecto);Reburrus [7] será quien cure;(Se corta el tiempo tras 24 días: esta noche se han llevado ganado.);ROBO DE ESTA NOCHE · La casa de Vecius;Esta noche, sin que nadie lo oiga, se llevan la vaca de la casa de Vecius;el castro se pondrá atento: desde mañana;salió tras ellos con;Los alcanzaron y hubo golpes;trae un corte;ya está bien de la herida;Las casas empiezan a quejarse: llevan treinta días;Siguen las quejas por velar sin motivo;velar sin motivo: −;Lo que arriesga cada opción:;Reburrus [7] se queda para curar a los que vuelvan.;El castro vuelve a dormir tranquilo"
+        "-DNEEDLES=EL PLAN SI VIENEN;(por defecto);Reburrus [7] será quien cure;(Se corta el tiempo tras 24 días: esta noche se han llevado ganado.);ROBO DE ESTA NOCHE · La casa de Vecius;Esta noche, sin que nadie lo oiga, se llevan la vaca de la casa de Vecius;el castro se pondrá atento: desde mañana;salió tras ellos con;soltaron la vaca y echaron a correr monte arriba;Fueron tras ellos, pero sin el ganado corrían más y no los alcanzaron;Las casas empiezan a quejarse: llevan treinta días;Siguen las quejas por velar sin motivo;velar sin motivo: −;Lo que arriesga cada opción:;Reburrus [7] se queda para curar a los que vuelvan.;El castro vuelve a dormir tranquilo"
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_repeticion.cmake)
     add_test(NAME texto_robo_guardar
       COMMAND ${CMAKE_COMMAND}

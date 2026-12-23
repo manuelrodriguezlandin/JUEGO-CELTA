@@ -3,15 +3,9 @@
 # text that says «dicen» or names nobody. Seed 1, Una vida, Camalus: the praise of Medamus on 5-IV-300, the rain in
 # the harvest on 23-VII-300, «Este año el panizo nos ha dado justo.» on 3-X-300 (no «¿Ha dado bien?»: it already
 # says it) and «Ya tenemos el mijo en casa.» on the morning of 30-IX-299, answered with «¿Ha dado bien?».
-# The talk is reached with 1299 «seguir» (rebuilt after P1403, despensa D3, changed the agenda; before, 1297):
-# if the agenda changes again, count the «seguir» up to the morning of the mijo talk and keep the answer there.
+# The talk is reached with 1293 «seguir» (rebuilt after P1411, the enclosure, and P1432 moved the log of the thefts;
+# before, 1299 and 1297): if the agenda or the thefts change again, count the «seguir» up to the morning of the mijo talk.
 elegir 1
-seguir
-seguir
-seguir
-seguir
-seguir
-seguir
 seguir
 seguir
 seguir

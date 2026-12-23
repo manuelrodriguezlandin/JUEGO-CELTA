@@ -968,6 +968,186 @@
       "nota": "Alcance con retraso y vecino a menos de alcance_cerca_minutos (P782)."
     },
     {
+      "id": "soltar_base",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.72,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Los ladrones alcanzados sueltan el ganado y huyen (lo normal, Iria §2.2 de robo-de-ganado-pelea-investigacion-y-aportes.md; [RECONSTRUCCIÓN]); si no, se plantan (la 803 de siempre). conflictos.md §17.3.2 (P1410). Roi proponía 0,65; con 0,65 soltaban el 47,8 % de los alcanzados (200 × 10 años; CF27 pide 50–75 %), así que se sube a 0,72 (ajuste técnico de Antía, provisional)."
+    },
+    {
+      "id": "plantarse_fuerza",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 1.3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Si su fuerza es al menos esto × la nuestra, sueltan menos (× plantarse_mult). §17.3.2 (P1410)."
+    },
+    {
+      "id": "plantarse_mult",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 0.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Lo que baja soltar_base cuando ellos son más (P1410)."
+    },
+    {
+      "id": "soltar_mucho_vacas",
+      "tipo": "parametro",
+      "unidad": "cabezas",
+      "valor": 3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Con al menos estas vacas (o su equivalente: soltar_menores_vaca cabezas menores por vaca) sueltan menos (× soltar_mucho). §17.3.2 (P1410)."
+    },
+    {
+      "id": "soltar_menores_vaca",
+      "tipo": "parametro",
+      "unidad": "cabezas",
+      "valor": 3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Cabezas menores que valen una vaca al decidir si sueltan (P1410)."
+    },
+    {
+      "id": "soltar_mucho",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 0.8,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Lo que baja soltar_base con mucho ganado en juego (P1410)."
+    },
+    {
+      "id": "soltar_fama_max",
+      "tipo": "parametro",
+      "unidad": "fama",
+      "valor": 40,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Con nuestra fama ante ese vecino por debajo de esto, sueltan menos (× soltar_fama): el atajo de «jóvenes que buscan fama» sin edad de los ladrones en el núcleo (P1410; Iria §17.12: el códice no dice que los de poca fama roban más)."
+    },
+    {
+      "id": "soltar_fama",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 0.85,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Lo que baja soltar_base con fama baja (P1410)."
+    },
+    {
+      "id": "ir_tras_animo",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 0.7,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "«Ir tras ellos» cuando sueltan: un solo asalto con ellos ya sin ganado y su ánimo de partida × esto (huyen). §17.3.2 (P1410)."
+    },
+    {
+      "id": "ir_tras_recelo",
+      "tipo": "parametro",
+      "unidad": "recelo",
+      "valor": 40,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Recelo con ese vecino si se les coge al ir tras ellos (en vez del de «recuperado»). §17.3.2 (P1410)."
+    },
+    {
+      "id": "ir_tras_alcance",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.6,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "«Ir tras ellos» cuando sueltan: sin el ganado corren más que vosotros, así que primero hay que alcanzarlos con esta probabilidad; si no, se vuelve sin nada y sin heridas. §17.3.2 y §17.13 (P1430)."
+    },
+    {
+      "id": "cercado_vigia",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.6,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "De un robo oído con vigía esa noche (Atentos), parte que los coge aún en el cercado, sacando el ganado. conflictos.md §17.3.1 (P1411; [RECONSTRUCCIÓN], Iria, robo-de-ganado-pelea-investigacion-y-aportes.md §2.2). Sin medir."
+    },
+    {
+      "id": "cercado_sin_vigia",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.25,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "De un robo oído sin vigía (lo oyen los de casa o los perros), parte que los coge aún en el cercado. conflictos.md §17.3.1 (P1411; [RECONSTRUCCIÓN], Iria, robo-de-ganado-pelea-investigacion-y-aportes.md §2.2). Sin medir."
+    },
+    {
+      "id": "cercado_huyen_todo",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.55,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "En el cercado, los ladrones huyen sin el ganado. conflictos.md §17.3.1 (P1411; [RECONSTRUCCIÓN], Iria, robo-de-ganado-pelea-investigacion-y-aportes.md §2.2). Sin medir."
+    },
+    {
+      "id": "cercado_huyen_parte",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.25,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "En el cercado, huyen con la mitad (redondeando hacia abajo, por especie) y empieza la persecución de siempre; el resto hasta 1 es la pelea corta (un asalto). conflictos.md §17.3.1 (P1411; [RECONSTRUCCIÓN], Iria, robo-de-ganado-pelea-investigacion-y-aportes.md §2.2). Sin medir."
+    },
+    {
+      "id": "cercado_pelea_fuerza",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 1.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Si su fuerza es al menos esto × la nuestra (los que acuden), la pelea se multiplica por cercado_pelea_mas; si la nuestra es al menos esto × la suya, por cercado_pelea_gente. conflictos.md §17.3.1 (P1411; [RECONSTRUCCIÓN], Iria, robo-de-ganado-pelea-investigacion-y-aportes.md §2.2). Sin medir."
+    },
+    {
+      "id": "cercado_pelea_mas",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 1.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "La pelea del cercado cuando ellos son más (×1,5 de Roi). conflictos.md §17.3.1 (P1411; [RECONSTRUCCIÓN], Iria, robo-de-ganado-pelea-investigacion-y-aportes.md §2.2). Sin medir."
+    },
+    {
+      "id": "cercado_pelea_gente",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 0.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "La pelea del cercado cuando acude mucha gente. El diseño dice que «la baja» sin cifra: 0,5 es un valor técnico provisional de Antía, para Roi. conflictos.md §17.3.1 (P1411; [RECONSTRUCCIÓN], Iria, robo-de-ganado-pelea-investigacion-y-aportes.md §2.2). Sin medir."
+    },
+    {
+      "id": "cercado_edad_min",
+      "tipo": "parametro",
+      "unidad": "anios",
+      "valor": 16,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Quien acude al cercado: hombres y mujeres desde esta edad (la defensa de la propia casa; Iria §17.12). conflictos.md §17.3.1 (P1411; [RECONSTRUCCIÓN], Iria, robo-de-ganado-pelea-investigacion-y-aportes.md §2.2). Sin medir."
+    },
+    {
+      "id": "cercado_edad_max",
+      "tipo": "parametro",
+      "unidad": "anios",
+      "valor": 60,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Quien acude al cercado: hasta esta edad. conflictos.md §17.3.1 (P1411; [RECONSTRUCCIÓN], Iria, robo-de-ganado-pelea-investigacion-y-aportes.md §2.2). Sin medir."
+    },
+    {
       "id": "cojera",
       "tipo": "secuela",
       "codigo": 0,

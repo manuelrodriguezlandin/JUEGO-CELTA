@@ -6,14 +6,14 @@
 # se repite desde sus órdenes (texto_robo).
 # Calidad 0082 e: la concordia y la meta del año añaden sucesos al registro, y con él
 # cambia el sorteo de la persecución. Con estas órdenes del primer día los siguen
-# alcanzando, con golpes y una herida (y muere uno de los del norte). Con P1399 c) (nadie nace
+# alcanzando. Con P1399 c) (nadie nace
 # siguiéndote) basta un encargo.
 proponer techo b
 meta 1
 encargo 43 explorar monte 3
 plan
 # Calidad 0082 (moler, trabajo de fuerza, cambia la agenda): Alluquius encabeza, para que la
-# persecución siga alcanzándolos con golpes y una herida.
+# persecución siga alcanzándolos.
 papel 18 encabeza
 papel 7 cura
 postura
@@ -22,6 +22,10 @@ seguir hasta aviso
 # (aquí está la parada del robo: texto_robo_guardar guarda, sale y sigue con --cargar)
 perseguir ya
 encuentro asustar
+# 0085 (P1410): al verlos, los del norte sueltan la vaca y echan a correr; vais tras ellos.
+# Con P1430 (primero hay que alcanzarlos) sin el ganado corren más y no los alcanzan: sin golpes
+# ni heridas en este guion.
+encuentro ir-tras-ellos
 dia
 plan
 gente

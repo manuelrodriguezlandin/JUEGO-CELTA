@@ -1358,6 +1358,28 @@
       "nota": "Ídem, alcanzados al alba o más tarde (P784)."
     },
     {
+      "id": "prueba",
+      "tipo": "factor",
+      "codigo": 15,
+      "efectos": {
+        "arreglo": 1.5
+      },
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "La reclamación con prueba (la res vista, o cogidos con el ganado): arreglo ×1,5. conflictos.md §17.5 (P1415, decisión 0085 §3). Sin medir."
+    },
+    {
+      "id": "mintieron",
+      "tipo": "factor",
+      "codigo": 16,
+      "efectos": {
+        "compensacion": 1.3
+      },
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Negaron y juraron y luego hubo prueba: compensación ×1,3. conflictos.md §17.5 (P1415). Sin medir."
+    },
+    {
       "id": "fama_fuerza",
       "tipo": "parametro",
       "unidad": "multiplicador",
@@ -1500,6 +1522,303 @@
       "certeza": "equilibrio",
       "documento": "docs/decisiones/0063-conflictos-c1-g1.md",
       "nota": "El primer día de la estación siguiente al aviso, si la escalera sigue abierta (sin paces) y nada lo impide, probabilidad de que la casa se vaya a Alto do Castro; si no, el aviso se acaba sin más (P942–P943, ADR 0063 §18.9)."
+    },
+    {
+      "id": "rastro_seguir",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.75,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Al alba tras un robo sin partida, alguien de la casa robada sigue el rastro con esta probabilidad (con la partida, siempre). conflictos.md §17.4 (P1413–P1414, decisión 0085 §3; [RECONSTRUCCIÓN], Iria, robo-de-ganado-pelea-investigacion-y-aportes.md §3). Sin medir."
+    },
+    {
+      "id": "rastro_caza_nivel",
+      "tipo": "parametro",
+      "unidad": "nivel",
+      "valor": 5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Con caza al menos esta en quien lo sigue (el mejor de la casa robada), rastro_seguir × rastro_caza. conflictos.md §17.4 (P1413–P1414, decisión 0085 §3; [RECONSTRUCCIÓN], Iria, robo-de-ganado-pelea-investigacion-y-aportes.md §3). Sin medir."
+    },
+    {
+      "id": "rastro_caza",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 1.3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Lo que sube seguir el rastro un buen cazador. conflictos.md §17.4 (P1413–P1414, decisión 0085 §3; [RECONSTRUCCIÓN], Iria, robo-de-ganado-pelea-investigacion-y-aportes.md §3). Sin medir."
+    },
+    {
+      "id": "rastro_lluvia",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.8,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Lluvia la noche del robo o la mañana siguiente: el rastro se pierde con esta probabilidad. conflictos.md §17.4 (P1413–P1414, decisión 0085 §3; [RECONSTRUCCIÓN], Iria, robo-de-ganado-pelea-investigacion-y-aportes.md §3). Sin medir."
+    },
+    {
+      "id": "rastro_roca",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 0.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "El camino hacia un vecino al otro lado del río (fuego «por_rio» de vecinos.json): seguir el rastro × esto (se pierde en el río). conflictos.md §17.4 (P1413–P1414, decisión 0085 §3; [RECONSTRUCCIÓN], Iria, robo-de-ganado-pelea-investigacion-y-aportes.md §3). Sin medir."
+    },
+    {
+      "id": "testigo_noche_habla",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Con el robo oído, quien lo oyó distingue que no hablaban como los de aquí (solo si eran de fuera): separa la comarca de los de fuera. conflictos.md §17.4 (P1413–P1414, decisión 0085 §3; [RECONSTRUCCIÓN], Iria, robo-de-ganado-pelea-investigacion-y-aportes.md §3). Sin medir."
+    },
+    {
+      "id": "testigo_dias",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 10,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Días tras el robo en que puede aparecer quien vio pasar el ganado. conflictos.md §17.4 (P1413–P1414, decisión 0085 §3; [RECONSTRUCCIÓN], Iria, robo-de-ganado-pelea-investigacion-y-aportes.md §3). Sin medir."
+    },
+    {
+      "id": "testigo_dia",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.04,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Probabilidad de cada uno de esos días de que aparezca quien vio pasar el ganado. conflictos.md §17.4 (P1413–P1414, decisión 0085 §3; [RECONSTRUCCIÓN], Iria, robo-de-ganado-pelea-investigacion-y-aportes.md §3). Sin medir."
+    },
+    {
+      "id": "testigo_nombre",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "De día, a veces un nombre: el testigo dice de dónde eran (si no, solo hacia dónde iban). conflictos.md §17.4 (P1413–P1414, decisión 0085 §3; [RECONSTRUCCIÓN], Iria, robo-de-ganado-pelea-investigacion-y-aportes.md §3). Sin medir."
+    },
+    {
+      "id": "res_vista_semana",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.03,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Cada semana, probabilidad de que alguien de la casa robada reconozca la res en el castro que la robó (× los contactos con ese vecino, 1–contacto_max; solo castros, no los de fuera). Roi proponía 0,02; con 0,02, RI2 daba 13,7 % (15–40), así que 0,03 (ajuste técnico de Antía, provisional). conflictos.md §17.4 (P1413–P1414, decisión 0085 §3; [RECONSTRUCCIÓN], Iria, robo-de-ganado-pelea-investigacion-y-aportes.md §3). Sin medir."
+    },
+    {
+      "id": "contacto_max",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Tope de los contactos con un vecino para la res vista: 1, más 1 si comparte lindes y 1 con parentesco alto. conflictos.md §17.4 (P1413–P1414, decisión 0085 §3; [RECONSTRUCCIÓN], Iria, robo-de-ganado-pelea-investigacion-y-aportes.md §3). Sin medir."
+    },
+    {
+      "id": "rumor_dias_min",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Primer día tras el robo en que puede correr lo que se dice. conflictos.md §17.4 (P1413–P1414, decisión 0085 §3; [RECONSTRUCCIÓN], Iria, robo-de-ganado-pelea-investigacion-y-aportes.md §3). Sin medir."
+    },
+    {
+      "id": "rumor_dias_max",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 60,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Último día tras el robo en que puede correr lo que se dice. conflictos.md §17.4 (P1413–P1414, decisión 0085 §3; [RECONSTRUCCIÓN], Iria, robo-de-ganado-pelea-investigacion-y-aportes.md §3). Sin medir."
+    },
+    {
+      "id": "rumor_dia",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.02,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Probabilidad de cada uno de esos días de que corra algo (una casa con una vaca que antes no tenía). conflictos.md §17.4 (P1413–P1414, decisión 0085 §3; [RECONSTRUCCIÓN], Iria, robo-de-ganado-pelea-investigacion-y-aportes.md §3). Sin medir."
+    },
+    {
+      "id": "rumor_cierto",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.6,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Lo que se dice apunta al que robó con esta probabilidad; si no, a otro castro cualquiera. conflictos.md §17.4 (P1413–P1414, decisión 0085 §3; [RECONSTRUCCIÓN], Iria, robo-de-ganado-pelea-investigacion-y-aportes.md §3). Sin medir."
+    },
+    {
+      "id": "preguntar_dias",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 30,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "«Preguntar en otro castro» (orden 829): durante estos días, × preguntar_mult a quien vio y a la res vista con ese vecino. conflictos.md §17.4 (P1413–P1414, decisión 0085 §3; [RECONSTRUCCIÓN], Iria, robo-de-ganado-pelea-investigacion-y-aportes.md §3). Sin medir."
+    },
+    {
+      "id": "preguntar_mult",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 2,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Lo que sube preguntar en otro castro. conflictos.md §17.4 (P1413–P1414, decisión 0085 §3; [RECONSTRUCCIÓN], Iria, robo-de-ganado-pelea-investigacion-y-aportes.md §3). Sin medir."
+    },
+    {
+      "id": "investigacion_dias",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 365,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "La investigación se cierra a estos días del robo: convención de juego (una casa conoce a sus reses una a una, base §3.4: no es que deje de reconocerla; pasado un año, se da por hecho que la habrán comido o llevado lejos). conflictos.md §17.4 (P1413–P1414, decisión 0085 §3; [RECONSTRUCCIÓN], Iria, robo-de-ganado-pelea-investigacion-y-aportes.md §3). Sin medir."
+    },
+    {
+      "id": "cede_sin_prueba",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.15,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Acusado sin prueba y era él: devuelve la mitad «para que no se hable más» con esta probabilidad (× cede_fuerza_mult si nuestra fuerza es al menos cede_fuerza_ventaja × la suya). conflictos.md §17.5 (P1415–P1417, decisión 0085 §3; [RECONSTRUCCIÓN], Iria §3.6–§3.8). Sin medir."
+    },
+    {
+      "id": "cede_fuerza_ventaja",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 1.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Ventaja de fuerza que dobla ceder sin prueba. conflictos.md §17.5 (P1415–P1417, decisión 0085 §3; [RECONSTRUCCIÓN], Iria §3.6–§3.8). Sin medir."
+    },
+    {
+      "id": "cede_fuerza_mult",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 2,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Lo que sube ceder sin prueba con esa ventaja. conflictos.md §17.5 (P1415–P1417, decisión 0085 §3; [RECONSTRUCCIÓN], Iria §3.6–§3.8). Sin medir."
+    },
+    {
+      "id": "acusar_niega_recelo",
+      "tipo": "parametro",
+      "unidad": "recelo",
+      "valor": 20,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Acusado sin prueba que niega y era él: recelo con él; queda la sospecha. conflictos.md §17.5 (P1415–P1417, decisión 0085 §3; [RECONSTRUCCIÓN], Iria §3.6–§3.8). Sin medir."
+    },
+    {
+      "id": "acusar_falso_peso",
+      "tipo": "parametro",
+      "unidad": "peso",
+      "valor": 2,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Acusar en falso abre contra nosotros «injurias, honra y peleas» en escala B con este peso. conflictos.md §17.5 (P1415–P1417, decisión 0085 §3; [RECONSTRUCCIÓN], Iria §3.6–§3.8). Sin medir."
+    },
+    {
+      "id": "acusar_falso_recelo",
+      "tipo": "parametro",
+      "unidad": "recelo",
+      "valor": 30,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Recelo del acusado en falso. conflictos.md §17.5 (P1415–P1417, decisión 0085 §3; [RECONSTRUCCIÓN], Iria §3.6–§3.8). Sin medir."
+    },
+    {
+      "id": "acepta_ver_inocente",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.6,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Pedir ver su ganado por un mediador (826): acepta si no fue él. conflictos.md §17.5 (P1415–P1417, decisión 0085 §3; [RECONSTRUCCIÓN], Iria §3.6–§3.8). Sin medir."
+    },
+    {
+      "id": "acepta_ver_culpable",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Acepta si fue él (y entonces la res está: prueba). conflictos.md §17.5 (P1415–P1417, decisión 0085 §3; [RECONSTRUCCIÓN], Iria §3.6–§3.8). Sin medir."
+    },
+    {
+      "id": "ver_limpio_recelo",
+      "tipo": "parametro",
+      "unidad": "recelo",
+      "valor": -5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Aceptó, la res no estaba: queda limpio y baja el recelo. conflictos.md §17.5 (P1415–P1417, decisión 0085 §3; [RECONSTRUCCIÓN], Iria §3.6–§3.8). Sin medir."
+    },
+    {
+      "id": "negarse_sospecha",
+      "tipo": "parametro",
+      "unidad": "peso",
+      "valor": 1,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Se negó a enseñar su ganado: no prueba nada, pero suma sospecha. conflictos.md §17.5 (P1415–P1417, decisión 0085 §3; [RECONSTRUCCIÓN], Iria §3.6–§3.8). Sin medir."
+    },
+    {
+      "id": "dejarlo_recelo",
+      "tipo": "parametro",
+      "unidad": "recelo",
+      "valor": 5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Dejarlo: recelo con cada sospechoso. conflictos.md §17.5 (P1415–P1417, decisión 0085 §3; [RECONSTRUCCIÓN], Iria §3.6–§3.8). Sin medir."
+    },
+    {
+      "id": "sin_jugador_acusar",
+      "tipo": "parametro",
+      "unidad": "peso",
+      "valor": 3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Sin jugador, la casa robada acusa sin prueba solo si la encabeza alguien audaz, un vecino suma al menos esto y los demás sospechosos 0. conflictos.md §17.5 (P1415–P1417, decisión 0085 §3; [RECONSTRUCCIÓN], Iria §3.6–§3.8). Sin medir."
+    },
+    {
+      "id": "sin_jugador_dejar_dias",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 90,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Sin jugador y sin saberse, la casa robada lo deja a estos días del robo. conflictos.md §17.5 (P1415–P1417, decisión 0085 §3; [RECONSTRUCCIÓN], Iria §3.6–§3.8). Sin medir."
+    },
+    {
+      "id": "acusar_falso_fama",
+      "tipo": "parametro",
+      "unidad": "fama",
+      "valor": 20,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Acusar en falso baja la fama ante el acusado en esto (el doble que dejar pasar un robo, fama_bajar de vecinos.json; vuelve 1 al mes, así que dura año y medio). conflictos.md §17.5 y §17.13 (P1429, decisión 0085 §3; [RECONSTRUCCIÓN], Iria §3.8)."
+    },
+    {
+      "id": "testigo_noche_falla",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.15,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "A oscuras, la pista del habla («no hablaban como los de aquí» o su contraria) se equivoca con esta probabilidad, en los dos sentidos; sigue siendo débil (peso 1) y no quita a nadie de la lista. conflictos.md §17.4.2 y §17.13 (P1432, decisión 0085 §3; [RECONSTRUCCIÓN], Iria §3.3)."
     }
   ]
 }

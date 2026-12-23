@@ -351,6 +351,7 @@ std::string order_kind_name(std::uint32_t kind) {
     if (kind == order_kind::kLifeRepay) return "Tu casa devuelve ya lo que debe";
     if (kind == order_kind::kLifeLendAnswer) return "Tu respuesta a una casa pariente que pide";
     if (kind == order_kind::kLifeForgive) return "Tu casa perdona lo que le deben";
+    if (kind == order_kind::kAskAround) return "Preguntar en otro castro por un robo";  // 0085
     return "tipo " + std::to_string(kind);
 }
 
@@ -1264,6 +1265,11 @@ void TextGame::report(std::ostream& final_out) {
             case event_kind::kStanceChange:
             case event_kind::kAskToGo:
             case event_kind::kWound:
+            case event_kind::kTheftKnowledge:  // 0085 (P1413-P1417)
+            case event_kind::kTheftClue:
+            case event_kind::kAccusation:
+            case event_kind::kShowHerd:
+            case event_kind::kCaseClosed:
                 // Stage 4 of C1 (§16.5): each line once a day (two of theirs wounded say it once).
                 if (const std::string line = war_event_line(e); !line.empty() &&
                                                                 std::find(lines.begin(), lines.end(), when + line) == lines.end()) {
@@ -1391,6 +1397,11 @@ void TextGame::report(std::ostream& final_out) {
                 }
                 if (order_kind::is_zone(static_cast<std::uint32_t>(e.value))) break;      // the zone's own line
                 if (order_kind::is_command(static_cast<std::uint32_t>(e.value))) break;   // the errand's or the imposition's line
+                // 0085: acusar, ver-ganado and dejarlo have the theft's own line.
+                if (order_kind::is_theft(static_cast<std::uint32_t>(e.value)) &&
+                    static_cast<std::uint32_t>(e.value) != order_kind::kAskAround) {
+                    break;
+                }
                 lines.push_back(when + "orden " + std::to_string(e.subject) + " («" +
                                 order_kind_name(static_cast<std::uint32_t>(e.value)) + "»): aplicada.");
                 break;
@@ -3609,6 +3620,11 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
     if (command == "cuentas" && options_.details && conflicts_ != nullptr && conflicts_->enabled()) {
         conflict_test_view(out);
         war_test_view(out);
+        return true;
+    }
+    if (command == "robos" || command == "acusar" || command == "ver-ganado" || command == "ver_ganado" || command == "preguntar" ||
+        command == "dejarlo") {
+        theft_command(command == "ver_ganado" ? std::string("ver-ganado") : command, rest, out);  // 0085 (P1413-P1417)
         return true;
     }
     if (command == "postura" || command == "perseguir" || command == "encuentro" || command == "plan" || command == "papel") {

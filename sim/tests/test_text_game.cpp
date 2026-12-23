@@ -1478,18 +1478,21 @@ TEST_CASE("Stage 4b text: a theft stops the time once (W15), the party is told a
     CHECK(before.find("(por defecto)") != std::string::npos);
     CHECK(before.find("Quien cura: Comea (por defecto)") != std::string::npos);
     CHECK(before.find("(Se corta el tiempo tras 24 días: esta noche se han llevado ganado.)") != std::string::npos);
-    CHECK(before.find("Esta noche, sin que nadie lo oiga, se llevan la vaca de la casa de Vecius; al alba verán las huellas hacia donde viven los del norte.") !=
+    // 0085 (P1413): what the dawn will show, not who it was: that night it rains.
+    CHECK(before.find("Esta noche, sin que nadie lo oiga, se llevan la vaca de la casa de Vecius; al alba, con la lluvia, no habrá huellas que seguir.") !=
           std::string::npos);
+    CHECK(before.find("ROBO DE ESTA NOCHE · La casa de Vecius · la vaca · la lluvia borra las huellas") != std::string::npos);
     CHECK(before.find("ROBO DE ESTA NOCHE · La casa de Vecius") != std::string::npos);
     CHECK(game->stats().theft_stops == 1);
-    // The stop: tomorrow's orders 802 and 803; talking is refused with the far ones.
+    // The stop: tomorrow's orders 802 and 803. 0085: nobody knows they are from
+    // far away, so «hablar» is taken too (with the far ones, the leader decides).
     const std::string orders = play(*game, {"encuentro hablar", "perseguir ya", "encuentro asustar"});
-    CHECK(orders.find("Con los del norte no se habla: son de lejos.") != std::string::npos);
+    CHECK(orders.find("Con los del norte no se habla: son de lejos.") == std::string::npos);
     std::size_t sent = 0;
     for (const ScriptedOrder& r : game->recorded()) {
         sent += r.kind == order_kind::kChase || r.kind == order_kind::kEncounter ? 1U : 0U;
     }
-    CHECK(sent == 2);
+    CHECK(sent == 3);
     const std::string after = play(*game, {"dia", "plan"});
     // P1091-P1092: Reburrus [7] cures and stays; Vecius, of the house robbed, leads by default
     // (with P1399 c, nobody born following you, Boutius goes alone with him).
@@ -1558,7 +1561,7 @@ TEST_CASE("Stage 4b text (P1081): in Una vida, «hacer» in the slots of the par
     // Reburrus [7] leads the party of the morning of 14 April.
     const std::string out = play(*game, {"llevar 7", "dias 24", "hacer construir", "descansar"});
     // He leads: the stop of P1100 says it at dawn, instead of «sales tras ellos con …» (Iria §20.11.10).
-    CHECK(out.find("ROBO DE ANOCHE · La casa de Vecius · la vaca · se fueron hacia donde viven los del norte") != std::string::npos);
+    CHECK(out.find("ROBO DE ANOCHE · La casa de Vecius · la vaca · la lluvia borra las huellas") != std::string::npos);  // 0085
     CHECK(out.find("Anoche los del norte se llevaron la vaca de la casa de Vecius: sales tras ellos") == std::string::npos);
     const std::string said = "Sales con los que van tras el ganado: hoy no puedes quedarte para otra cosa.";
     const std::size_t first = out.find(said);
@@ -1602,8 +1605,8 @@ TEST_CASE("Stage 4b text (Iria §19.4.1): in Una vida a theft nobody heard is to
     const std::size_t dawn = out.find("— Mañana · 14 de abril de 300 a. C.");
     REQUIRE(dawn != std::string::npos);
     CHECK(out.find("Vecius") > dawn);  // neither the theft nor «Atentos sola» in the night of 13 April
-    CHECK(out.find("Al alba, a la casa de Vecius le falta la vaca; las huellas van hacia donde viven los del norte.", dawn) !=
-          std::string::npos);
+    CHECK(out.find("Al alba, a la casa de Vecius le falta la vaca; llovió de madrugada: no hay huellas que seguir.", dawn) !=
+          std::string::npos);  // 0085 (P1413; Iria, conflictos.md §17.12)
 }
 
 // ---- QA 1 of the 4b in the text (ADR 0063 §20; P1091-P1102) ----
