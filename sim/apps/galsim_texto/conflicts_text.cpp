@@ -151,6 +151,7 @@ std::string TextGame::conflict_matter(const Conflict& c) const {
         }
         case kCauseWork: return c.site == conflict_value::kSiteDebt ? "lo que no devolvió" : "lo de los días que no dio";
         case kCauseInsults:
+            if (!c.inside() && c.parent == 0) return "lo de haberlos llamado ladrones";  // 0085: an accusation in false
             if (c.who == kNobody || c.whom == kNobody) return "lo que se dijeron en la pelea";
             return "lo que se dijo en " + feast_name(c.site);
         case kCauseInheritance: return c.who != kNobody ? "lo del ganado de " + unique_name(c.who) : "lo del ganado del difunto";
@@ -324,6 +325,14 @@ std::string TextGame::inside_conflict_line(const Event& e, const Conflict& c, co
                 }
                 return capital(casa) + " se queja de que " + casa2 + " no ha dado sus días esta estación.";
             case kCauseInsults: {
+                if (!a) {
+                    // 0085 (Iria): an accusation in false is told in the
+                    // accusation's own line, the same as a guilty denial, so
+                    // its opening says nothing (P1415: nobody knows which);
+                    // after a fight (P727), what was said in it.
+                    if (c.parent == 0) return {};
+                    return capital(fuera) + " no dejan pasar lo que se dijo en la pelea con " + casa2 + ".";
+                }
                 if (c.who == kNobody || c.whom == kNobody) {
                     return capital(casa) + " no deja pasar lo que le dijeron los de " + casa2 + ".";
                 }
@@ -2777,7 +2786,12 @@ std::string TextGame::m2b_fill(const LifeSystem::TalkLine& line, std::string tex
             // §20 of the bank (Iria): the value of {por_que} for a debt.
             why = c != nullptr && c->site == conflict_value::kSiteDebt ? "por lo que les prestaron y no han devuelto" : "por los días de trabajo";
             break;
-        case conflict_code::kCauseInsults: why = "por lo que pasó en " + (c != nullptr ? feast_name(c->site) : std::string("la fiesta")); break;
+        case conflict_code::kCauseInsults:
+            // 0085: an accusation in false (scale B without a fight before it).
+            why = c != nullptr && !c->inside() && c->parent == 0
+                      ? std::string("por haberlos llamado ladrones")
+                      : "por lo que pasó en " + (c != nullptr ? feast_name(c->site) : std::string("la fiesta"));
+            break;
         case conflict_code::kCauseInheritance:
             why = c != nullptr && c->who != kNobody ? "por el ganado de " + said_name(c->who) : std::string("por el ganado del difunto");
             break;
@@ -2841,6 +2855,17 @@ std::string one_beast(const Heads& heads) {
     }
     return "esa res";
 }
+
+// «Esa vaca es nuestra.» / «Ese cerdo es nuestro.» (Iria, 0085): the beast
+// recognised, with its own gender, capitalised as the start of what is said.
+std::string ours_said(const Heads& heads) {
+    std::string beast = one_beast(heads);
+    beast[0] = static_cast<char>(beast[0] - 'a' + 'A');
+    return beast + (beast.starts_with("Ese ") ? " es nuestro." : " es nuestra.");
+}
+
+// «La han visto» / «Lo han visto» for the beast of `one_beast`.
+std::string seen_pronoun(const Heads& heads) { return one_beast(heads).starts_with("ese ") ? "Lo" : "La"; }
 
 std::string a_beast(const Heads& heads) {
     static constexpr const char* kA[food_code::kSpecies] = {"una vaca", "una oveja", "una cabra", "un cerdo"};
@@ -2944,23 +2969,26 @@ std::string TextGame::theft_case_line(const Event& e, const ConflictSystem& cs, 
             if (e.day == k->day || theft_code::state_of(e.value) != theft_code::kKnown) return {};
             const std::uint8_t how = theft_code::how_of(e.value);
             if (how == theft_code::kHowCaught || how == theft_code::kHowProof) return {};  // the chase, the beast seen or the herd shown
+            // By the clues (one neighbour left): what the house is sure of, not what was seen (Iria, 0085).
+            if (how == theft_code::kHowNarrowed) {
+                return "Con lo que se ha ido sabiendo, en " + casa + " ya no dudan de quién se llevó " + lo + ": fueron " +
+                       them(e.object) + ".";
+            }
             return "Ya se sabe quién se llevó " + lo + " de " + casa + ": fueron " + them(e.object) + ".";
         }
         case event_kind::kTheftClue: {
             switch (theft_code::clue_of(e.value)) {
                 case theft_code::kClueNight:
-                    return "En " + casa + " dicen de los que oyeron de noche: «No hablaban como los de aquí.»";
+                    return "De los ladrones que oyeron aquella noche, en " + casa + " dicen: «No hablaban como los de aquí.»";
                 case theft_code::kClueDay:
                     if (e.object < neighbour_code::kCount) {
                         return "Alguien vio pasar ganado al alba después del robo de " + casa + ": iba con " + them(e.object) + ".";
                     }
-                    return "Alguien vio pasar ganado al alba después del robo de " + casa + ", hacia donde viven " +
+                    return "Alguien vio pasar ganado al alba después del robo de " + casa + ": iba hacia " +
                            towards(nd, theft_code::suspects_of(e.value)) + ".";
-                case theft_code::kClueHerd: {
-                    std::string beast = one_beast(heads);
-                    beast[0] = static_cast<char>(beast[0] - 'a' + 'A');
-                    return "En " + casa + " lo dicen claro: «" + beast + " es nuestra.» La han visto entre el ganado de " + them(e.object) + ".";
-                }
+                case theft_code::kClueHerd:
+                    return "En " + casa + " lo dicen claro: «" + ours_said(heads) + "» " + seen_pronoun(heads) +
+                           " han visto entre el ganado de " + them(e.object) + ".";
                 case theft_code::kClueRumour:
                     return "Dicen que en casa de uno de " + them(e.object) + " hay " + a_beast(heads) + " que antes no tenían.";
                 default: return {};  // the trail: the theft's line says it
@@ -2972,8 +3000,10 @@ std::string TextGame::theft_case_line(const Event& e, const ConflictSystem& cs, 
             if (theft_code::act_of(e.value) == theft_code::kCeded) {
                 return head + capital(fuera) + " no reconocen nada, pero devuelven algo: «Tomad esto, y que no se hable más.»";
             }
-            // kDenied and kFalse read the same: nobody in the castro knows which (P1415).
-            return head + capital(fuera) + " niegan. Uno tras otro, los suyos juran con él delante de todos.";
+            // kDenied and kFalse read the same: nobody in the castro knows which
+            // (P1415); both take it as an offence (Iria §17.12), so the
+            // opening of the conflict of an accusation in false says nothing.
+            return head + capital(fuera) + " lo niegan: «No hemos tocado vuestro ganado.» Uno tras otro, lo juran delante de todos, y se van ofendidos.";
         }
         case event_kind::kShowHerd: {
             const std::string fuera = them(e.object);
@@ -2981,11 +3011,8 @@ std::string TextGame::theft_case_line(const Event& e, const ConflictSystem& cs, 
                                      ": «Sacad vuestro ganado al prado, que lo vean. Si no tenéis nada que esconder, nada perdéis.» ";
             switch (theft_code::act_of(e.value)) {
                 case theft_code::kRefused: return head + capital(fuera) + ": «Nadie viene a mirar lo nuestro.»";
-                case theft_code::kFound: {
-                    std::string beast = one_beast(heads);
-                    beast[0] = static_cast<char>(beast[0] - 'a' + 'A');
-                    return head + "«Que lo vean.» Y en el prado, los de " + casa.substr(casa.rfind(' ') + 1) + ": «" + beast + " es nuestra.»";
-                }
+                case theft_code::kFound:
+                    return head + "«Que lo vean.» Y en el prado, los de " + casa + ": «" + ours_said(heads) + "»";
                 default: {
                     static constexpr const char* kThe[food_code::kSpecies] = {"La vaca", "La oveja", "La cabra", "El cerdo"};
                     std::string beast = "La res";
@@ -2995,7 +3022,7 @@ std::string TextGame::theft_case_line(const Event& e, const ConflictSystem& cs, 
                             break;
                         }
                     }
-                    return head + "«Que lo vean.» " + beast + " no estaba entre las suyas. " + capital(fuera) + " quedan limpios de sospecha.";
+                    return head + "«Que lo vean.» " + beast + " no estaba entre su ganado. " + capital(fuera) + " quedan limpios de sospecha.";
                 }
             }
         }
@@ -3003,7 +3030,9 @@ std::string TextGame::theft_case_line(const Event& e, const ConflictSystem& cs, 
             const std::uint8_t why = theft_code::act_of(e.value);
             if (why == theft_code::kEndLetBe) return "En " + casa + ", de " + lo + ": «Lo damos por perdido.»";
             if (why == theft_code::kEndExpired && k->state != theft_code::kKnown) {
-                return "Pasado un año, " + casa + " da por perdido " + lo + ": ya no se reconocería.";
+                // A house knows its beasts one by one (Iria §3.4): a year is
+                // a convention of the game, not the beast forgotten.
+                return "Pasado un año, en " + casa + " ya no cuentan con volver a ver " + lo + ".";
             }
             return {};
         }

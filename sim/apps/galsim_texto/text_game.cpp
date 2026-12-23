@@ -351,6 +351,7 @@ std::string order_kind_name(std::uint32_t kind) {
     if (kind == order_kind::kLifeRepay) return "Tu casa devuelve ya lo que debe";
     if (kind == order_kind::kLifeLendAnswer) return "Tu respuesta a una casa pariente que pide";
     if (kind == order_kind::kLifeForgive) return "Tu casa perdona lo que le deben";
+    if (kind == order_kind::kAskAround) return "Preguntar en otro castro por un robo";  // 0085
     return "tipo " + std::to_string(kind);
 }
 
@@ -1396,6 +1397,11 @@ void TextGame::report(std::ostream& final_out) {
                 }
                 if (order_kind::is_zone(static_cast<std::uint32_t>(e.value))) break;      // the zone's own line
                 if (order_kind::is_command(static_cast<std::uint32_t>(e.value))) break;   // the errand's or the imposition's line
+                // 0085: acusar, ver-ganado and dejarlo have the theft's own line.
+                if (order_kind::is_theft(static_cast<std::uint32_t>(e.value)) &&
+                    static_cast<std::uint32_t>(e.value) != order_kind::kAskAround) {
+                    break;
+                }
                 lines.push_back(when + "orden " + std::to_string(e.subject) + " («" +
                                 order_kind_name(static_cast<std::uint32_t>(e.value)) + "»): aplicada.");
                 break;
