@@ -652,11 +652,12 @@ void FoodSystem::trade_week(World& world, CastroFood& castro, const std::vector<
     };
     // Once per pair and week (symmetric): the bond reads the castro's living people.
     std::vector<std::optional<Pair>> pairs(n * n);
+    Bonds bonds(*this, world, groups);
     const auto pair_of = [&](std::size_t a, std::size_t b) {
         std::optional<Pair>& memo = pairs[std::min(a, b) * n + std::max(a, b)];
         if (memo) return *memo;
         Pair pr;
-        pr.grade = house_bond(world, groups[a], groups[b]);
+        pr.grade = bonds.grade(a, b);
         if (conflicts_ != nullptr) {
             const std::int64_t window = static_cast<std::int64_t>(conflicts_->data().params.ladder_years) * kDaysPerYear;
             for (const Conflict& c : conflicts_->conflicts()) {

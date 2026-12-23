@@ -104,8 +104,14 @@ TEST_CASE("Despensa v2 D0: «despensa exportar» writes the larder of today as J
         CHECK(*now.find("comida_kcal")->as_int() <= *food->find("kcal")->as_int());
         CHECK(*now.find("comida_kcal")->as_int() >= *food->find("kcal")->as_int() - 9 * LarderPoint::kKcal);
         CHECK(std::string(now.find("estado")->as_string().value_or("")) == std::string(food->find("estado")->as_string().value_or("?")));
+        // Version 4 (DV1, D5): the seed in its window as the table sees it; the week and the slack in kg.
+        for (const json::Value& s : h.find("simiente")->items()) {
+            CHECK((s.find("estado_visto") != nullptr) == !*s.find("sembrada")->as_bool());
+        }
+        CHECK(*food->find("holgura_kg")->as_int() == *food->find("kg")->as_int() - *food->find("lo_justo_kg")->as_int());
+        CHECK(*food->find("necesidad_semana_kg")->as_int() >= 0);
     }
-    CHECK(*doc.find("version")->as_int() == 3);
+    CHECK(*doc.find("version")->as_int() == 4);
     {
         const json::Value* castro_daily = doc.find("historia_castro")->find("diaria");
         REQUIRE(castro_daily != nullptr);

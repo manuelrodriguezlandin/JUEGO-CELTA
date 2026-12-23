@@ -88,6 +88,7 @@ const ParamSlot kLarderParameters[] = {
     {"racion_entera_dias", "dias", &LP::full_ration_days, nullptr, 1, Fixed::lit(60)},
     {"aviso_escasez_dias", "dias", &LP::scarce_warn_days, nullptr, 0, Fixed::lit(365)},
     {"simiente_subir_dias", "dias", &LP::seed_up_days, nullptr, 1, Fixed::lit(60)},
+    {"comida_permanencia_dias", "dias", &LP::food_hold_days, nullptr, 1, Fixed::lit(30)},
     {"prevision_holgura", "proporcion", nullptr, &LP::forecast_slack, 0, Fixed::lit(0.5)},
     {"historia_diaria_dias", "dias", &LP::daily_days, nullptr, 7, Fixed::lit(120)},
     {"historia_semanas", "semanas", &LP::weekly_weeks, nullptr, 4, Fixed::lit(260)},
@@ -1237,6 +1238,21 @@ void LarderSystem::process(const World& world, Castro& castro) {
                 v.state[thing] = larder_rules::state(amount, lines, m.state[thing], lp.hysteresis);
             };
             set(kFood, v.food, {{v.ration_short ? kNoLine : v.food_short, v.food_just, v.food_margin, v.food_spare}});
+            // P1404: a food state lasts comida_permanencia_dias before going back to the one
+            // before it; «escasez» by the ration comes at once (the bad news is not delayed).
+            {
+                const std::uint8_t was = m.state[kFood];
+                const std::uint8_t candidate = v.state[kFood];
+                if (was != kNoState && candidate != was && candidate == m.food_before && today - m.food_since < lp.food_hold_days &&
+                    !(v.ration_short && candidate == kScarce)) {
+                    v.state[kFood] = was;
+                    v.food_held = true;
+                }
+                if (v.state[kFood] != was) {
+                    m.food_before = was;
+                    m.food_since = today;
+                }
+            }
             for (std::size_t c = 0; c < food_code::kCrops; ++c) {
                 if (((static_cast<unsigned>(v.seed_window) >> c) & 1U) == 0) {
                     m.seed_up_run[c] = 0;

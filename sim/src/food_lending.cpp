@@ -129,6 +129,132 @@ void FoodSystem::refresh_children(const World& world) const {
     }
 }
 
+FoodSystem::Bonds::Bonds(const FoodSystem& food, const World& world, const std::vector<std::vector<PersonId>>& groups)
+    : food_(food), world_(world), groups_(groups) {
+    const std::size_t n = groups.size();
+    const std::span<const Person> all = world.people().all();
+    pairs_.assign(n, {kNobody, kNobody});
+    group_at_.assign(all.size() + 1, 0);
+    rows_.resize(n);
+    built_.assign(n, 0);
+    const std::int64_t today = world.days_elapsed();
+    for (std::size_t g = 0; g < n; ++g) {
+        for (const PersonId m : groups[g]) {
+            if (m < group_at_.size()) group_at_[m] = static_cast<std::uint32_t>(g + 1);
+        }
+        if (groups[g].empty() || food.assembly_ == nullptr) continue;
+        const PersonId head = food.assembly_->head_of(world, groups[g], today);
+        if (head == kNobody) continue;
+        pairs_[g] = {head, food.demography_ != nullptr ? food.demography_->partner_of(head) : kNobody};
+        for (const PersonId q : pairs_[g]) {
+            if (q != kNobody) pair_at_.emplace_back(q, static_cast<std::uint32_t>(g));
+        }
+    }
+    std::sort(pair_at_.begin(), pair_at_.end());
+}
+
+void FoodSystem::Bonds::mark(PersonId person, std::vector<std::uint8_t>& row, std::uint8_t grade) const {
+    auto it = std::lower_bound(pair_at_.begin(), pair_at_.end(), std::pair<PersonId, std::uint32_t>{person, 0U});
+    for (; it != pair_at_.end() && it->first == person; ++it) {
+        if (row[it->second] == 0) row[it->second] = grade;
+    }
+}
+
+// Everyone with a common ancestor with `x` at up_x + up_y <= generations, each
+// side within the depth of the Ancestry that kinship() builds: the ancestors of
+// x (nearest generation u) and their descendants down to generations - u.
+void FoodSystem::Bonds::kin_within(PersonId x, int generations) {
+    if (x == kNobody || generations < 0) return;
+    const People& people = world_.people();
+    const int depth = std::clamp(generations, 0, Ancestry::kMaxDepth);
+    const Ancestry mine(people, x, depth);
+    const std::vector<std::vector<PersonId>>& children = food_.children_;
+    for (const Ancestry::Entry& e : mine) {
+        const int down = std::min(generations - static_cast<int>(e.generation), depth);
+        level_.assign(1, e.id);
+        kin_.push_back(e.id);
+        for (int v = 1; v <= down && !level_.empty(); ++v) {
+            std::vector<PersonId> next;
+            for (const PersonId c : level_) {
+                if (c == kNobody || c > children.size()) continue;
+                for (const PersonId k : children[c - 1]) {
+                    next.push_back(k);
+                    kin_.push_back(k);
+                }
+            }
+            level_ = std::move(next);
+        }
+    }
+}
+
+void FoodSystem::Bonds::build_row(std::size_t a) {
+    const std::size_t n = groups_.size();
+    std::vector<std::uint8_t>& row = rows_[a];
+    row.assign(n, 0);
+    built_[a] = 1;
+    if (groups_[a].empty() || food_.assembly_ == nullptr || pairs_[a][0] == kNobody) return;
+    food_.refresh_children(world_);
+    const std::span<const Person> all = world_.people().all();
+    const std::array<PersonId, 2>& pa = pairs_[a];
+    // 1: the assembly's related_houses; 2: kin up to parentesco_lazo2.
+    struct Level {
+        int generations;
+        std::uint8_t grade;
+    };
+    const std::array<Level, 2> levels{Level{food_.assembly_->data().params.kin_generations, std::uint8_t{1}},
+                                      Level{food_.data_.params.kin_grade2, std::uint8_t{2}}};
+    for (const auto& [generations, grade] : levels) {
+        kin_.clear();
+        for (const PersonId x : pa) kin_within(x, generations);
+        std::sort(kin_.begin(), kin_.end());
+        kin_.erase(std::unique(kin_.begin(), kin_.end()), kin_.end());
+        for (const PersonId k : kin_) mark(k, row, grade);
+    }
+    // 2: consuegros (P1138), a living child at home of the head or partner
+    // whose partner is a child of the other house's head or partner.
+    if (food_.demography_ != nullptr) {
+        const SettlementId home = all[groups_[a].front() - 1].home;
+        for (const PersonId parent : pa) {
+            if (parent == kNobody || parent > food_.children_.size()) continue;
+            for (const PersonId x : food_.children_[parent - 1]) {
+                const Person& q = all[x - 1];
+                if (q.is_dead() || q.home != home) continue;
+                const PersonId partner = food_.demography_->partner_of(x);
+                if (partner == kNobody || partner > all.size()) continue;
+                for (const PersonId pp : {all[partner - 1].mother, all[partner - 1].father}) {
+                    if (pp != kNobody) mark(pp, row, 2);
+                }
+            }
+        }
+    }
+    // 2: a loan paid back within lazo_ayuda_anios.
+    const std::int64_t today = world_.days_elapsed();
+    const auto shares = [](std::span<const PersonId> x, std::span<const PersonId> y) {
+        return std::any_of(x.begin(), x.end(), [&](PersonId q) { return std::find(y.begin(), y.end(), q) != y.end(); });
+    };
+    const auto mark_houses_of = [&](std::span<const PersonId> members) {
+        for (const PersonId m : members) {
+            if (m < group_at_.size() && group_at_[m] != 0 && row[group_at_[m] - 1] == 0) row[group_at_[m] - 1] = 2;
+        }
+    };
+    for (const RepaidBond& r : food_.repaid_) {
+        if (today - r.day > static_cast<std::int64_t>(food_.data_.params.bond_years) * kDaysPerYear) continue;
+        if (shares(r.a, groups_[a])) mark_houses_of(r.b);
+        if (shares(r.b, groups_[a])) mark_houses_of(r.a);
+    }
+    // No bond with a house without members or without a head.
+    for (std::size_t d = 0; d < n; ++d) {
+        if (groups_[d].empty() || pairs_[d][0] == kNobody) row[d] = 0;
+    }
+}
+
+std::uint8_t FoodSystem::Bonds::grade(std::size_t a, std::size_t b) {
+    if (built_[a] == 0) build_row(a);
+    const std::uint8_t g = rows_[a][b];
+    assert(g == food_.house_bond(world_, groups_[a], groups_[b]));  // ADR 0029: debug compares with the pair
+    return g;
+}
+
 PersonId FoodSystem::led_in(const World& world, std::span<const PersonId> members) const {
     (void)world;
     if (life_ == nullptr || life_->mode() != play_mode::kLife) return kNobody;
@@ -426,6 +552,9 @@ void FoodSystem::lend_week(World& world, CastroFood& castro, const std::vector<s
         }
         return false;
     };
+    // The bonds of the pairs of houses, once (ADR 0041): read from here on,
+    // when the loans paid back of step 1 are already in.
+    Bonds bonds(*this, world, groups);
     // 2. Who asks (P1067-P1070, P1074).
     const std::int32_t work_age = agenda_ != nullptr ? agenda_->data().params.work_age : 6;
     for (std::size_t g = 0; g < n; ++g) {
@@ -471,7 +600,7 @@ void FoodSystem::lend_week(World& world, CastroFood& castro, const std::vector<s
         bool any_kin = false;
         for (std::size_t d = 0; d < n; ++d) {
             if (d == g) continue;
-            const std::uint8_t grade = house_bond(world, groups[g], groups[d]);
+            const std::uint8_t grade = bonds.grade(g, d);
             if (grade == 0 || waiting(ids[g], ids[d]) || life_waiting(g, d)) continue;
             // P1236: only the kin with something above their line is asked.
             const std::int64_t spare = spare_of(d, grade);
@@ -620,7 +749,7 @@ void FoodSystem::lend_week(World& world, CastroFood& castro, const std::vector<s
             bool kin_grain = false;
             for (std::size_t d = 0; d < n; ++d) {
                 if (d == g) continue;
-                const std::uint8_t grade = house_bond(world, groups[g], groups[d]);
+                const std::uint8_t grade = bonds.grade(g, d);
                 if (grade == 0 || waiting(ids[g], ids[d]) || life_waiting(g, d)) continue;
                 kin_grain = kin_grain || spare_grain[d] > 0;
                 const std::int64_t spare = spare_of(d, grade);

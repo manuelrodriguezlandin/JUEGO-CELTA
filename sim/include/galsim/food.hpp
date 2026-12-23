@@ -53,6 +53,7 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "galsim/calendar.hpp"
@@ -991,6 +992,32 @@ public:
     // 2 kin up to parentesco_lazo2, consuegros (a child of one head partnered
     // with a child of the other) or a loan paid back in lazo_ayuda_anios; 0 none.
     std::uint8_t house_bond(const World& world, std::span<const PersonId> a, std::span<const PersonId> b) const;
+    // The same bond for the pairs of a castro's houses (ADR 0041): the heads
+    // once, and the kin of each house found once, going up to its ancestors and
+    // down to their descendants, instead of a kinship per pair. grade(a, b) is
+    // house_bond(world, groups[a], groups[b]) (debug builds check it). Valid
+    // while the world, the groups and the loans paid back do not change.
+    class Bonds {
+    public:
+        Bonds(const FoodSystem& food, const World& world, const std::vector<std::vector<PersonId>>& groups);
+        std::uint8_t grade(std::size_t a, std::size_t b);
+
+    private:
+        void build_row(std::size_t a);
+        void kin_within(PersonId x, int generations);
+        void mark(PersonId person, std::vector<std::uint8_t>& row, std::uint8_t grade) const;
+
+        const FoodSystem& food_;
+        const World& world_;
+        const std::vector<std::vector<PersonId>>& groups_;
+        std::vector<std::array<PersonId, 2>> pairs_;              // head and partner (kNobody: no head)
+        std::vector<std::pair<PersonId, std::uint32_t>> pair_at_;  // (head or partner, house), sorted
+        std::vector<std::uint32_t> group_at_;                     // member -> house + 1
+        std::vector<std::vector<std::uint8_t>> rows_;
+        std::vector<std::uint8_t> built_;
+        std::vector<PersonId> kin_;                               // scratch
+        std::vector<PersonId> level_;                             // scratch
+    };
     // The debts alive (all castros), in id order; and switching the help off
     // (on by default since P1258; the criteria's «before», only P118; not state).
     std::span<const Debt> debts() const noexcept { return debts_; }

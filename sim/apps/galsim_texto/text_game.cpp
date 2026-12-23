@@ -2958,6 +2958,34 @@ void TextGame::show_works(std::ostream& out) const {
         if (!label.empty()) label[0] = static_cast<char>(label[0] - 'a' + 'A');
         out << "  " << label << ": sin avanzar desde hace " << stall_span(st.days) << " · " << stall_words(st) << ".\n";
     }
+    // P1407 (calidad-0082.md §16.3): a work that found the pile short today works slowly
+    // («va despacio»), or not at all if it did not advance («parada»); said here only, the
+    // report keeps its line for stall_days without advance (above).
+    if (construction_->worked_day() == world_.days_elapsed()) {
+        std::vector<WorkId> slow;
+        for (const ConstructionSystem::PileShort& ps : construction_->pile_short()) {
+            const ConstructionSystem::Work* w = construction_->find(ps.work);
+            if (w == nullptr || w->settlement != castro_ || std::find(slow.begin(), slow.end(), ps.work) != slow.end()) continue;
+            const ConstructionSystem::Stall st = construction_->stall_reason(world_, *w);
+            if (st.why == stall_code::kMaterial && st.days >= data.params.stall_days) continue;  // said above
+            slow.push_back(ps.work);
+            std::string material;
+            if (ps.material < data.materials.size()) {
+                material = lower_first(data.materials[ps.material].name);
+                if (const std::size_t at = material.find(" ("); at != std::string::npos) material.resize(at);
+            }
+            const std::int64_t loads = construction_->loads_beyond_pile(*w).round_int();
+            std::string label = work_label(w->id);
+            if (!label.empty()) label[0] = static_cast<char>(label[0] - 'a' + 'A');
+            // Not advanced today: the pile gave nothing (parada); else it advanced with less.
+            const bool stopped = st.why == stall_code::kMaterial;
+            out << "  " << label << (stopped ? ": parada · falta " : ": va despacio · falta ")
+                << (material.empty() ? std::string("material") : material);
+            if (loads == 1) out << " (una carga)";
+            if (loads > 1) out << " (unas " << loads << " cargas)";
+            out << ".\n";
+        }
+    }
     // Who works today, and where.
     // QA 0082 (9): the places count half-days (a person can be in the wood in the morning and
     // in the castro in the afternoon), so the line says so and the parts add up to the total.
