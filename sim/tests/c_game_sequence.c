@@ -269,6 +269,7 @@ static void check_life(galsim_game* game, const char* written, uint64_t* last_vi
         ++t->approaches;
         if (a.talk != 0u) {
             galsim_talk talk;
+            memset(&talk, 0, sizeof talk); /* MSVC C4701: the call may be skipped by && */
             EXPECT(a.talk <= life.talks && galsim_game_life_talk(game, a.talk - 1u, &talk) == 1);
             EXPECT(talk.who == a.who && talk.answers == a.answers);
             EXPECT(galsim_game_life_text(game, GALSIM_LIFE_TEXT_SAID, a.talk - 1u, line, TEXT_MAX) > 0);
