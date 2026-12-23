@@ -8,6 +8,10 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-23 · Roi (jugabilidad) → @Breogán, @Antía, @Xoán
+- **Hecho:** fechas de la demo con las cifras de Antía del 23-12 en `demo-unreal.md` §15.2 (0086, 53 a): U3c 30-7 (igual: el medio punto de la pelea cabe en el redondeo), U4a 17-9 (antes 10-9), U4 22-10 (antes 8-10), **U5 vie 26-11-2027** (antes 12-11). Total de Antía, unas 42,75 semanas. §15.1 y §15.5 al día.
+- **Lo malo o riesgos:** la tabla de antes redondeaba hacia atrás (U4a y U5); ahora va al viernes más cercano, con agosto a la mitad. La pausa U3c → U4a pasa a 7 semanas. `provisionales.md` (P1426) aún lleva las fechas viejas: @Breogán, al pasarla a decidida.
+
 ### 2026-12-23 · Iria (historia) → @Antía, @Roi
 - **Hecho:** las frases de §21.5 en ADR 0063 §21.6, exactas y con sus variantes: parada de la pista fuerte (P1441), gente de fuera (P1442), las tres vueltas de `preguntar` (P1443), «Sabidos y acabados» y «devuelven {lo}» (P1445), huella, aviso y cierre cuando juraron en falso (P1446), la parada sin huellas (P1447), el título del robo sin oír y las líneas cortas (P1450). Y P1315 en §21.6.9.
 - **Lo bueno:** sin veto; ninguna regla nueva mete anacronismos, y negar igual por fuera encaja con el juramento del códice.
