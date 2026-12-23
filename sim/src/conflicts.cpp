@@ -807,7 +807,8 @@ void ConflictSystem::step(World& world, Conflict& c) {
 void ConflictSystem::settle_theft(World& world, Conflict& c, std::uint8_t outcome, Rng& rng) {
     using namespace conflict_code;
     const ConflictParams& p = data_.params;
-    const bool all = outcome == kAgreement || outcome == kCompensation || outcome == kRecovered;
+    // Ceded without proof (0085): what they gave back is counted already.
+    const bool all = (outcome == kAgreement && !ceded_close_) || outcome == kCompensation || outcome == kRecovered;
     const bool half = outcome == kFight;
     for (const ConflictClaim& claim : c.claims) {
         std::array<std::int32_t, food_code::kSpecies> back{};
@@ -1155,7 +1156,8 @@ void ConflictSystem::on_day(World& world) {
     std::vector<std::uint32_t> due;
     for (const std::uint32_t id : open_) {
         // 0085 (P1413): the claim waits while nobody knows who it was.
-        if (conflicts_[id - 1].due <= today && (cases_.empty() || !claim_waits(id))) due.push_back(id);
+        // Closed today by the investigation (ceded, dropped, expired): not again (0085).
+        if (conflicts_[id - 1].open() && conflicts_[id - 1].due <= today && (cases_.empty() || !claim_waits(id))) due.push_back(id);
     }
     for (const std::uint32_t id : due) step(world, conflicts_[id - 1]);
     std::erase_if(open_, [this](std::uint32_t id) { return !conflicts_[id - 1].open(); });

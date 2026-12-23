@@ -413,7 +413,13 @@ inline constexpr std::uint32_t kShowHerd = 124;
 // kCaseClosed: subject = the house robbed, object = the neighbour if known
 // (else kNoNeighbour), value = theft_code::act_value (theft_code::kEnd...).
 inline constexpr std::uint32_t kCaseClosed = 125;
-// 126-129 reserved: the enclosure at night (P1411) and going to their castro (P1412).
+// kPenTheft (P1411): a theft heard while they were taking the cattle out of
+// the enclosure: subject = the house robbed, object = the neighbour, value =
+// chase_code::pen_value (they ran without the cattle, with part of it, or a
+// fight: its clash, 64, follows it, with the wounds). Recorded the night of
+// the theft, after the 62 and before the trail.
+inline constexpr std::uint32_t kPenTheft = 126;
+// 127-129 reserved: going to their castro (P1412).
 inline constexpr std::uint32_t kLastTheftEvent = 129;
 
 // Kinds in [kTestFirst, kTestLast] are reserved for the automated tests.

@@ -91,6 +91,7 @@
 // Output in Spanish; logic integers and Fixed, doubles only for the report.
 
 #include <algorithm>
+#include <cmath>
 #include <array>
 #include <cstdint>
 #include <cstdio>
@@ -224,6 +225,16 @@ struct Count {
     std::int64_t ri5_lost = 0;
     std::int64_t ri6_cases_cut = 0;           // RI6 (in the core: the clues that cut)
     std::int64_t ri6_over = 0;
+    std::int64_t rp1_heard = 0;               // RP1 (P1411): thefts heard with heads
+    std::int64_t rp1_pen = 0;                 // cut at the enclosure
+    std::int64_t rp1_fled = 0;
+    std::int64_t rp1_part = 0;
+    std::int64_t rp1_fight = 0;
+    std::int64_t rp1_fight_won = 0;
+    std::int64_t rp1_whole_night = 0;         // nothing left the enclosure
+    std::int64_t rp1_whole = 0;               // all home in the end (the chase too)
+    std::int64_t rp1_wounded = 0;             // ours, in the fights at the enclosure
+    std::int64_t rp1_defenders = 0;
     std::int64_t ri8_clues = 0;               // RI8 (P1432): the clues of the speech at night
     std::int64_t ri8_right = 0;
     std::int64_t dropped = 0;                 // 0085 (P1410): the caught drop the cattle and run
@@ -292,6 +303,14 @@ struct Count {
     std::int64_t cured = 0;                   // wounds healed (phases 2 and 3)
 };
 
+std::uint64_t g_seed = 0;  // the game being counted (the diagnostics of stderr)
+
+std::int64_t total_heads(const std::array<std::int32_t, food_code::kSpecies>& h) {
+    std::int64_t n = 0;
+    for (const std::int32_t v : h) n += v;
+    return n;
+}
+
 // Stage 4a: the chase, the clash and the deaths, read from the log.
 std::int64_t count_defence(const World& world, const ConflictSystem& cs, const NeighbourData& nd, SettlementId castro,
                            std::int64_t start, Count& c) {
@@ -313,7 +332,38 @@ std::int64_t count_defence(const World& world, const ConflictSystem& cs, const N
             mortal.emplace_back(e.subject, clash);
         }
     }
+    // P1411: the clash of a fight at the enclosure (the 64 right after its
+    // 126) is counted in RP1, not in CF27 nor W10.
+    std::int64_t pen_day = -1;
+    std::int64_t pen_object = -1;
+    std::vector<std::pair<std::size_t, bool>> pens;  // the 126 (index in the log) and nothing left the enclosure
     for (const Event& e : world.events().between(start + 1, end)) {
+        if (e.kind == event_kind::kCattleTheft && e.subject != 0 && TheftValue::unpack(e.value).heard &&
+            TheftValue::unpack(e.value).heads() > 0) {
+            ++c.rp1_heard;
+        }
+        if (e.kind == event_kind::kPenTheft) {
+            ++c.rp1_pen;
+            c.rp1_defenders += chase_code::pen_defenders_of(e.value);
+            const std::uint8_t o = chase_code::pen_outcome_of(e.value);
+            c.rp1_fled += o == chase_code::kPenFled ? 1 : 0;
+            c.rp1_part += o == chase_code::kPenPart ? 1 : 0;
+            pens.emplace_back(static_cast<std::size_t>(&e - log.data()), o == chase_code::kPenFled);
+            if (o == chase_code::kPenFight) {
+                ++c.rp1_fight;
+                pen_day = e.day;
+                pen_object = e.object;
+            }
+        }
+        if (e.kind == event_kind::kClash && e.day == pen_day && e.object == pen_object) {
+            pen_day = -1;
+            c.rp1_wounded += chase_code::clash_ours_of(e.value);
+            if (chase_code::clash_yielded_of(e.value) == chase_code::kTheirsYield) {
+                ++c.rp1_fight_won;
+                if (!pens.empty()) pens.back().second = true;
+            }
+            continue;
+        }
         if (e.kind == event_kind::kWound && chase_code::wound_phase_of(e.value) == chase_code::kPhaseMortal) {
             const std::uint32_t r = root_of(chase_code::wound_conflict_of(e.value));
             if (r != 0 && r < dead_root.size()) dead_root[r] = 1;
@@ -377,6 +427,23 @@ std::int64_t count_defence(const World& world, const ConflictSystem& cs, const N
                 c.yield_early3 += 2 * hurt < size ? 1 : 0;
             }
         }
+    }
+    for (const auto& [at, night] : pens) {
+        // All home in the end: nothing left the enclosure, or the claim of
+        // the theft (the 62 of that night) got every head back.
+        c.rp1_whole_night += night ? 1 : 0;
+        bool whole = night;
+        const Event& p = log[at];
+        for (std::size_t i = at; !whole && i-- > 0 && log[i].day == p.day;) {
+            if (log[i].kind != event_kind::kCattleTheft || log[i].subject != p.subject || log[i].object != p.object) continue;
+            for (const Conflict& k : cs.conflicts()) {
+                if (k.cause == conflict_code::kCauseTheft && k.origin == static_cast<std::int64_t>(i)) {
+                    whole = total_heads(k.chased) == total_heads(k.stolen());
+                }
+            }
+            break;
+        }
+        c.rp1_whole += whole ? 1 : 0;
     }
     for (const Conflict& k : cs.conflicts()) {
         if (k.cause != conflict_code::kCauseTheft || k.house == kNobody || k.inside() || k.parent != 0) continue;
@@ -589,7 +656,12 @@ void count_conflicts(const World& world, const ConflictSystem& cs, std::int32_t 
                 if (!again) c.stolen[k.scale] += stolen;
                 c.returned[k.scale] += back;
             }
-            for (std::size_t s = 0; s < st.size(); ++s) c.returned_too_much += k.returned[s] > st[s] ? 1 : 0;
+            for (std::size_t s = 0; s < st.size(); ++s) {
+                if (k.returned[s] <= st[s]) continue;
+                ++c.returned_too_much;
+                std::fprintf(stderr, "  CF24-4: semilla %llu, conflicto %u (origen %lld, abierto el día %lld) devuelve %d de la especie %zu y robó %d\n", static_cast<unsigned long long>(g_seed), k.id,
+                             static_cast<long long>(k.origin), static_cast<long long>(k.opened), k.returned[s], s, st[s]);
+            }
         }
     }
     for (std::size_t d = 0; d < open_at.size(); ++d) {
@@ -797,6 +869,7 @@ bool g_conflicts = true;
 std::string g_data = GALSIM_DATA_DIR;  // --datos DIR: a copy of data/ to try values (W12, P775)
 
 bool play(std::uint64_t seed, std::int32_t years, bool alert, Count& c, bool detail, bool neighbours = true) {
+    g_seed = seed;
     FoundingOptions options;
     options.neighbours = neighbours;
     options.conflicts = g_conflicts;
@@ -1384,6 +1457,22 @@ int run_w15(std::int64_t seeds, std::int32_t years, bool check) {
         for (const Event& e : game->world().events().between(start + 1, game->world().days_elapsed())) {
             if (e.kind != event_kind::kCattleTheft || e.subject == 0) continue;
             if (TheftValue::unpack(e.value).heads() <= 0) continue;
+            // P1411: kept in the enclosure, nothing to chase (no stop).
+            bool kept = false;
+            const std::span<const Event> log = game->world().events().events();
+            for (std::size_t i = static_cast<std::size_t>(&e - log.data()) + 1; i < log.size() && log[i].day == e.day; ++i) {
+                if (log[i].kind != event_kind::kPenTheft || log[i].subject != e.subject || log[i].object != e.object) continue;
+                const std::uint8_t outcome = chase_code::pen_outcome_of(log[i].value);
+                kept = outcome == chase_code::kPenFled;
+                for (std::size_t j = i + 1; outcome == chase_code::kPenFight && j < log.size() && log[j].day == e.day; ++j) {
+                    if (log[j].kind == event_kind::kClash && log[j].object == e.object) {
+                        kept = chase_code::clash_yielded_of(log[j].value) == chase_code::kTheirsYield;
+                        break;
+                    }
+                }
+                break;
+            }
+            if (kept) continue;
             if (days.empty() || days.back() != e.day) days.push_back(e.day);
         }
         const auto n = static_cast<std::int64_t>(days.size());
@@ -2019,6 +2108,14 @@ int main(int argc, char** argv) {
                     static_cast<long long>(calm.ri5_rain));
         std::printf("  RI8 pista del habla de noche: %lld, acertadas %.1f %% (80–90)\n", static_cast<long long>(calm.ri8_clues),
                     pct(calm.ri8_right, calm.ri8_clues));
+        std::printf("  RP1 el cercado (P1411): de %lld robos oídos, %lld en el cercado (%.1f %%; 15–35); huyen sin nada %lld, con parte %lld, "
+                    "pelea %lld (ceden ellos %lld; heridos nuestros %lld); acuden %.1f de media; ganado entero en casa esa noche %.1f %%, "
+                    "al final %.1f %% (>= 55)\n",
+                    static_cast<long long>(calm.rp1_heard), static_cast<long long>(calm.rp1_pen), pct(calm.rp1_pen, calm.rp1_heard),
+                    static_cast<long long>(calm.rp1_fled), static_cast<long long>(calm.rp1_part), static_cast<long long>(calm.rp1_fight),
+                    static_cast<long long>(calm.rp1_fight_won), static_cast<long long>(calm.rp1_wounded),
+                    calm.rp1_pen > 0 ? static_cast<double>(calm.rp1_defenders) / static_cast<double>(calm.rp1_pen) : 0.0,
+                    pct(calm.rp1_whole_night, calm.rp1_pen), pct(calm.rp1_whole, calm.rp1_pen));
         std::printf("  RI6 (núcleo) pistas que cortan el tiempo: robos con alguna %lld, con más de una %lld (0)\n",
                     static_cast<long long>(calm.ri6_cases_cut), static_cast<long long>(calm.ri6_over));
         std::printf("  AT1 días en Atentos al año %.1f (20–70); franjas En peligro al año %.2f (<= 3); leche perdida %.2f %% (<= 1,5)\n",
@@ -2161,8 +2258,20 @@ int main(int argc, char** argv) {
             const double ri7 = pct(calm.returned_unknown, calm.stolen_unknown);
             verdict("RI7 vuelve de lo robado sin saber nunca quién fue (30–50 %, P1428)", ri7 >= 30 && ri7 <= 50);
             if (ri7 < 30) std::printf("RI7 AVISO: el robo sin culpable es una pérdida segura\n");
-            const double ri8 = pct(calm.ri8_right, calm.ri8_clues);
-            verdict("RI8 la pista del habla de noche acierta (80–90 %, P1432)", calm.ri8_clues > 0 && ri8 >= 80 && ri8 <= 90);
+            // RI8: 1 - testigo_noche_falla by construction; with ~120 clues
+            // the 95 % interval (Wilson) is about ±6 points: it must meet 80-90.
+            const double n8 = static_cast<double>(calm.ri8_clues);
+            const double p8 = n8 > 0 ? static_cast<double>(calm.ri8_right) / n8 : 0.0;
+            const double z = 1.96;
+            const double mid = n8 > 0 ? (p8 + z * z / (2 * n8)) / (1 + z * z / n8) : 0.0;
+            const double half = n8 > 0 ? z * std::sqrt(p8 * (1 - p8) / n8 + z * z / (4 * n8 * n8)) / (1 + z * z / n8) : 0.0;
+            std::printf("RI8 acertadas %.1f %% de %lld; intervalo del 95 %% %.1f–%.1f\n", 100 * p8, static_cast<long long>(calm.ri8_clues),
+                        100 * (mid - half), 100 * (mid + half));
+            verdict("RI8 la pista del habla de noche acierta (80–90 %, P1432; el intervalo del 95 % toca 80–90)",
+                    calm.ri8_clues > 0 && 100 * (mid + half) >= 80 && 100 * (mid - half) <= 90);
+            const double rp1 = pct(calm.rp1_pen, calm.rp1_heard);
+            verdict("RP1 robos oídos cortados en el cercado (15–35 %) y de ellos ganado entero en casa (>= 55 %, P1411)",
+                    calm.rp1_pen > 0 && rp1 >= 15 && rp1 <= 35 && pct(calm.rp1_whole, calm.rp1_pen) >= 55);
         }
         verdict("AT1 coste de estar atentos", at1_days >= 20 && at1_days <= 70 && at1_danger <= 3 && at1_milk <= 1.5);
         verdict("W12 piden ir sin jugador (<= 1 cada 10 años; alguna en la tanda)", w12_decade <= 1.0 && calm.asks_yes >= 1);

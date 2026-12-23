@@ -651,6 +651,16 @@ struct WarParams {
     Fixed after_morale;                    // ir_tras_animo
     std::int32_t after_distrust = 40;      // ir_tras_recelo
     Fixed after_reach;                     // ir_tras_alcance (P1430)
+    // The enclosure at night (conflictos.md §17.3.1, P1411).
+    Fixed pen_lookout;                     // cercado_vigia
+    Fixed pen_no_lookout;                  // cercado_sin_vigia
+    Fixed pen_flee_all;                    // cercado_huyen_todo
+    Fixed pen_flee_part;                   // cercado_huyen_parte
+    Fixed pen_fight_strength;              // cercado_pelea_fuerza
+    Fixed pen_fight_more;                  // cercado_pelea_mas
+    Fixed pen_fight_many;                  // cercado_pelea_gente
+    std::int32_t pen_age_min = 16;         // cercado_edad_min
+    std::int32_t pen_age_max = 60;         // cercado_edad_max
 };
 
 struct WarData {

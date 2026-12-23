@@ -424,3 +424,75 @@ TEST_CASE("0085 P1417: in Una vida the orders of the investigation are not the p
     }
     CHECK(vetoed);
 }
+
+TEST_CASE("0085 P1411: the enclosure at night: a theft heard is cut there; what stays is home; save and load that night") {
+    std::int64_t pens = 0;
+    bool saved = false;
+    for (std::uint64_t seed = 1; seed <= 10 && (pens < 3 || !saved); ++seed) {
+        FoundingSetup s = defended(seed);
+        // Atentos all the time: a lookout most nights, more thefts heard.
+        REQUIRE(s.neighbours->set_test_stance(*s.world, war_code::kAlert));
+        for (int d = 0; d < 6 * 365; ++d) {
+            s.world->step_days(1);
+            const std::int64_t today = s.world->days_elapsed();
+            for (const Event& e : s.world->events().between(today, today)) {
+                if (e.kind != event_kind::kPenTheft) continue;
+                ++pens;
+                // The theft heard of that night, of that house and neighbour.
+                const Event* theft = nullptr;
+                for (const Event& f : s.world->events().between(today, today)) {
+                    if (f.kind == event_kind::kCattleTheft && f.subject == e.subject && f.object == e.object) theft = &f;
+                }
+                REQUIRE(theft != nullptr);
+                const TheftValue tv = TheftValue::unpack(theft->value);
+                CHECK(tv.heard);
+                const std::uint8_t o = chase_code::pen_outcome_of(e.value);
+                const std::int32_t carried = chase_code::pen_carried_of(e.value, food_code::kCattle) +
+                                             chase_code::pen_carried_of(e.value, food_code::kSheep) +
+                                             chase_code::pen_carried_of(e.value, food_code::kGoat);
+                if (o == chase_code::kPenFled) CHECK(carried == 0);
+                if (o == chase_code::kPenPart) {
+                    CHECK(chase_code::pen_carried_of(e.value, food_code::kCattle) == tv.cattle / 2);
+                    CHECK(chase_code::pen_carried_of(e.value, food_code::kSheep) == tv.sheep / 2);
+                    CHECK(carried > 0);
+                }
+                // The chase takes what left the enclosure (nothing: no stop, no party).
+                for (const Chase& c : s.conflicts->chases()) {
+                    if (c.theft_day != today || c.house != e.subject || c.neighbour != e.object) continue;
+                    const std::int32_t left = c.heads[food_code::kCattle] + c.heads[food_code::kSheep] + c.heads[food_code::kGoat];
+                    if (o != chase_code::kPenFight) CHECK(left == carried);
+                    if (left == 0) {
+                        CHECK(c.mode == chase_code::kLeave);
+                        CHECK_FALSE(c.can);
+                    }
+                }
+                if (!saved) {
+                    // Saved the night of the enclosure: identical after.
+                    const std::vector<std::byte> save = s.world->save();
+                    WorldConfig config;
+                    config.seed = 999;
+                    config.start_year = from_bce(250);
+                    World loaded(config);
+                    const CastroSetup systems = setup_castro(loaded, 0, kDataDir);
+                    REQUIRE_MESSAGE(systems, systems.error);
+                    REQUIRE(loaded.load(save));
+                    CHECK(loaded.state_hash() == s.world->state_hash());
+                    s.world->step_days(30);
+                    loaded.step_days(30);
+                    CHECK(loaded.state_hash() == s.world->state_hash());
+                    saved = true;
+                    d += 30;
+                }
+            }
+        }
+        // Every claim of a theft cut at the enclosure counts what stayed as back.
+        for (const Conflict& k : s.conflicts->conflicts()) {
+            if (k.cause != conflict_code::kCauseTheft || k.origin < 0) continue;
+            for (std::int32_t n : k.returned) CHECK(n >= 0);
+            for (std::size_t sp = 0; sp < k.returned.size(); ++sp) CHECK(k.chased[sp] <= k.stolen()[sp]);
+        }
+    }
+    MESSAGE("thefts cut at the enclosure: " << pens);
+    CHECK(pens > 0);
+    CHECK(saved);
+}

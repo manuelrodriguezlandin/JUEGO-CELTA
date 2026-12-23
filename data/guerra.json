@@ -1067,6 +1067,87 @@
       "nota": "«Ir tras ellos» cuando sueltan: sin el ganado corren más que vosotros, así que primero hay que alcanzarlos con esta probabilidad; si no, se vuelve sin nada y sin heridas. §17.3.2 y §17.13 (P1430)."
     },
     {
+      "id": "cercado_vigia",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.6,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "De un robo oído con vigía esa noche (Atentos), parte que los coge aún en el cercado, sacando el ganado. conflictos.md §17.3.1 (P1411; [RECONSTRUCCIÓN], Iria, robo-de-ganado-pelea-investigacion-y-aportes.md §2.2). Sin medir."
+    },
+    {
+      "id": "cercado_sin_vigia",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.25,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "De un robo oído sin vigía (lo oyen los de casa o los perros), parte que los coge aún en el cercado. conflictos.md §17.3.1 (P1411; [RECONSTRUCCIÓN], Iria, robo-de-ganado-pelea-investigacion-y-aportes.md §2.2). Sin medir."
+    },
+    {
+      "id": "cercado_huyen_todo",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.55,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "En el cercado, los ladrones huyen sin el ganado. conflictos.md §17.3.1 (P1411; [RECONSTRUCCIÓN], Iria, robo-de-ganado-pelea-investigacion-y-aportes.md §2.2). Sin medir."
+    },
+    {
+      "id": "cercado_huyen_parte",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.25,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "En el cercado, huyen con la mitad (redondeando hacia abajo, por especie) y empieza la persecución de siempre; el resto hasta 1 es la pelea corta (un asalto). conflictos.md §17.3.1 (P1411; [RECONSTRUCCIÓN], Iria, robo-de-ganado-pelea-investigacion-y-aportes.md §2.2). Sin medir."
+    },
+    {
+      "id": "cercado_pelea_fuerza",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 1.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Si su fuerza es al menos esto × la nuestra (los que acuden), la pelea se multiplica por cercado_pelea_mas; si la nuestra es al menos esto × la suya, por cercado_pelea_gente. conflictos.md §17.3.1 (P1411; [RECONSTRUCCIÓN], Iria, robo-de-ganado-pelea-investigacion-y-aportes.md §2.2). Sin medir."
+    },
+    {
+      "id": "cercado_pelea_mas",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 1.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "La pelea del cercado cuando ellos son más (×1,5 de Roi). conflictos.md §17.3.1 (P1411; [RECONSTRUCCIÓN], Iria, robo-de-ganado-pelea-investigacion-y-aportes.md §2.2). Sin medir."
+    },
+    {
+      "id": "cercado_pelea_gente",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 0.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "La pelea del cercado cuando acude mucha gente. El diseño dice que «la baja» sin cifra: 0,5 es un valor técnico provisional de Antía, para Roi. conflictos.md §17.3.1 (P1411; [RECONSTRUCCIÓN], Iria, robo-de-ganado-pelea-investigacion-y-aportes.md §2.2). Sin medir."
+    },
+    {
+      "id": "cercado_edad_min",
+      "tipo": "parametro",
+      "unidad": "anios",
+      "valor": 16,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Quien acude al cercado: hombres y mujeres desde esta edad (la defensa de la propia casa; Iria §17.12). conflictos.md §17.3.1 (P1411; [RECONSTRUCCIÓN], Iria, robo-de-ganado-pelea-investigacion-y-aportes.md §2.2). Sin medir."
+    },
+    {
+      "id": "cercado_edad_max",
+      "tipo": "parametro",
+      "unidad": "anios",
+      "valor": 60,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Quien acude al cercado: hasta esta edad. conflictos.md §17.3.1 (P1411; [RECONSTRUCCIÓN], Iria, robo-de-ganado-pelea-investigacion-y-aportes.md §2.2). Sin medir."
+    },
+    {
       "id": "cojera",
       "tipo": "secuela",
       "codigo": 0,

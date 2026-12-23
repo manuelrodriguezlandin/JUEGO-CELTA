@@ -423,6 +423,15 @@ constexpr ParamSlot<WarParams> kWarParameters[] = {
     {"ir_tras_animo", "multiplicador", nullptr, &WarParams::after_morale, 0, 1},
     {"ir_tras_recelo", "recelo", &WarParams::after_distrust, nullptr, 0, 100},
     {"ir_tras_alcance", "parte", nullptr, &WarParams::after_reach, 0, 1},
+    {"cercado_vigia", "parte", nullptr, &WarParams::pen_lookout, 0, 1},
+    {"cercado_sin_vigia", "parte", nullptr, &WarParams::pen_no_lookout, 0, 1},
+    {"cercado_huyen_todo", "parte", nullptr, &WarParams::pen_flee_all, 0, 1},
+    {"cercado_huyen_parte", "parte", nullptr, &WarParams::pen_flee_part, 0, 1},
+    {"cercado_pelea_fuerza", "multiplicador", nullptr, &WarParams::pen_fight_strength, 1, 10},
+    {"cercado_pelea_mas", "multiplicador", nullptr, &WarParams::pen_fight_more, 1, 5},
+    {"cercado_pelea_gente", "multiplicador", nullptr, &WarParams::pen_fight_many, 0, 1},
+    {"cercado_edad_min", "anios", &WarParams::pen_age_min, nullptr, 10, 30},
+    {"cercado_edad_max", "anios", &WarParams::pen_age_max, nullptr, 30, 90},
 };
 
 template <class P, std::size_t N>
@@ -1024,11 +1033,12 @@ WarLoadResult war_from_json(const json::Value& document) {
         {p.stolen_small_min, p.stolen_small_max}, {p.chase_now_min, p.chase_now_max},
         {p.neighbour_hunting_min, p.neighbour_hunting_max}, {p.defence_prestige_min, p.defence_prestige_max},
         {p.ask_hunting_mid, p.ask_hunting_high}, {p.ask_prestige_mid, p.ask_prestige_high},
-        {p.ask_age_min, p.ask_young_max}, {p.death_days_min, p.death_days_max}};
+        {p.ask_age_min, p.ask_young_max}, {p.death_days_min, p.death_days_max}, {p.pen_age_min, p.pen_age_max}};
     for (const auto& [lo, hi] : ranges) {
         if (lo > hi) return fail<R>("guerra: every _min must be <= its _max");
     }
     if (p.reach_min > p.reach_max) return fail<R>("guerra: alcance_min must be <= alcance_max");
+    if (p.pen_flee_all + p.pen_flee_part > Fixed::one()) return fail<R>("guerra: cercado_huyen_todo + cercado_huyen_parte must be <= 1");
     if (p.thieves_min < 1 || p.chase_now_max > p.party_max) {
         return fail<R>("guerra: at least one thief, and no more chasers than partida_max");
     }

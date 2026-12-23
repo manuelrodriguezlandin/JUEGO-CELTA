@@ -813,7 +813,7 @@ bool TextGame::theft_stop(bool forced) const {
     if (!war_on()) return false;
     const std::int64_t today = world_.days_elapsed();
     for (const Chase& c : conflicts_->chases()) {
-        if (c.theft_day == today && (c.can || forced)) return true;
+        if (c.theft_day == today && count(c.heads) > 0 && (c.can || forced)) return true;  // P1411: nothing left the enclosure
     }
     return false;
 }
@@ -962,7 +962,7 @@ void TextGame::show_theft_stop(std::ostream& out) const {
     if (!theft_stop(forced_stop_)) return;
     const std::int64_t today = world_.days_elapsed();
     for (const Chase& c : conflicts_->chases()) {
-        if (c.theft_day != today || (!c.can && !forced_stop_)) continue;
+        if (c.theft_day != today || count(c.heads) == 0 || (!c.can && !forced_stop_)) continue;
         const std::string fuera = people(told_speech(neighbours_->neighbours(), c.neighbour));
         if (!c.can) {
             // P1084: a forced «dejar», without the options of the chase.
@@ -1019,6 +1019,10 @@ std::string TextGame::war_event_line(const Event& e, const ConflictSystem* from,
                 return "Esta noche, sin que nadie lo oiga, se llevan " + the_heads(heads) + " de " + casa + "; " +
                        dawn_trail_words(*source, w, static_cast<std::int64_t>(&e - w.events().events().data()), true) + ".";
             }
+            // P1411: cut in the enclosure: its own line (126) tells it.
+            for (const Event& f : w.events().between(e.day, e.day)) {
+                if (f.kind == event_kind::kPenTheft && f.subject == e.subject && f.object == e.object) return {};
+            }
             if (count(heads) == 0) {
                 // Antía's line, for Iria: heard and nothing taken.
                 return "De noche se oyó al ganado de " + casa + ": alguien quiso llevárselo, pero huyó sin nada.";
@@ -1031,6 +1035,29 @@ std::string TextGame::war_event_line(const Event& e, const ConflictSystem* from,
                    (n == 2 ? std::string("Serían dos o tres.") : "Serían unos " + number_word(n, false) + ".");
         }
         case event_kind::kThievesChoice: return {};  // told with the chase (63)
+        case event_kind::kPenTheft: {
+            // P1411 (Iria §17.12): heard at the enclosure; people came.
+            if (e.object >= nd.neighbours.size()) return {};
+            const std::string casa = conflict_house(static_cast<PersonId>(e.subject));
+            Heads carried{};
+            for (std::size_t k = 0; k < carried.size(); ++k) carried[k] = chase_code::pen_carried_of(e.value, k);
+            const std::string head = "De noche, en " + casa + " oyeron a los ladrones en el cercado. Salieron dando voces y acudió la gente: ";
+            switch (chase_code::pen_outcome_of(e.value)) {
+                case chase_code::kPenFled: return head + "huyeron sin el ganado.";
+                case chase_code::kPenPart: return head + "huyeron con " + some_heads(carried) + ".";
+                default: break;
+            }
+            // The fight: its clash (64) right after says who gave way; the wounds follow in their lines.
+            const std::span<const Event> log = w.events().events();
+            for (std::size_t i = static_cast<std::size_t>(&e - log.data()) + 1; i < log.size() && log[i].day == e.day; ++i) {
+                if (log[i].kind != event_kind::kClash || log[i].object != e.object) continue;
+                if (chase_code::clash_yielded_of(log[i].value) == chase_code::kTheirsYield) {
+                    return head + "hubo golpes a oscuras y huyeron sin el ganado.";
+                }
+                return head + "hubo golpes a oscuras y se llevaron " + the_heads(carried) + ".";
+            }
+            return head + "hubo golpes a oscuras.";
+        }
         case event_kind::kTheftKnowledge:
         case event_kind::kTheftClue:
         case event_kind::kAccusation:

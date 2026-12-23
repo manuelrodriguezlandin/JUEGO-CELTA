@@ -277,7 +277,8 @@ void ConflictSystem::dawn_cases(World& world) {
             const Conflict& c = conflicts_[id - 1];
             if (c.cause == conflict_code::kCauseTheft && c.house != kNobody && c.neighbour == k.thief &&
                 std::any_of(c.claims.begin(), c.claims.end(), [&](const ConflictClaim& cl) { return cl.house == k.house; })) {
-                k.conflict = id;
+                k.conflict = id;  // the oldest, the one open_conflict joined (P714)
+                break;
             }
         }
     }
@@ -398,10 +399,12 @@ void ConflictSystem::accuse(World& world, TheftCase& k, std::uint8_t neighbour) 
         if (c != nullptr && rng.chance(std::min(Fixed::one(), chance))) {
             world.record_event(event_kind::kAccusation, k.house, neighbour, theft_code::act_value(theft_code::kCeded, k.number));
             // «Tomad esto, y que no se hable más»: half, rounded up, and it is
-            // settled. The claims keep what was stolen (as a compensation of
-            // M1-M3 does: what was stolen never shrinks, P1428).
+            // settled. What they give back leaves the claims as a chase's
+            // heads do (credit_heads): what was stolen never shrinks (P1428),
+            // and the close returns nothing more (ceded_close_).
             const Fixed half = neighbours_->war().params.talk_returned;
-            for (const ConflictClaim& claim : c->claims) {
+            const std::vector<ConflictClaim> claims = c->claims;
+            for (const ConflictClaim& claim : claims) {
                 std::array<std::int32_t, food_code::kSpecies> back{};
                 bool any = false;
                 for (std::size_t s = 0; s < back.size(); ++s) {
@@ -418,11 +421,13 @@ void ConflictSystem::accuse(World& world, TheftCase& k, std::uint8_t neighbour) 
                     t.heads = back;
                     transfers_.push_back(t);
                 }
-                for (std::size_t s = 0; s < back.size(); ++s) c->returned[s] += back[s];
+                credit_heads(*c, claim.house, back);
                 world.record_event(event_kind::kCompensationPaid, claim.house, c->neighbour,
                                    conflict_value::pack_heads(back, conflict_value::kReturned, 0, c->id));
             }
+            ceded_close_ = true;
             close(world, *c, conflict_code::kAgreement);
+            ceded_close_ = false;
             close_case(world, k, theft_code::kEndCeded);
             return;
         }

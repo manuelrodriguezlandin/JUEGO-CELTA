@@ -133,6 +133,29 @@ inline constexpr std::uint8_t kAfterNone = 0;       // nobody went after them
 inline constexpr std::uint8_t kAfterCaught = 1;     // caught: known who it was
 inline constexpr std::uint8_t kAfterAway = 2;       // they got away (the clash)
 inline constexpr std::uint8_t kAfterNotReached = 3; // not reached: no clash, no wounded (ir_tras_alcance, P1430)
+// The enclosure at night (P1411, event 126).
+inline constexpr std::uint8_t kPenFled = 0;   // they ran without the cattle
+inline constexpr std::uint8_t kPenPart = 1;   // they ran with half (rounded down): the chase of always
+inline constexpr std::uint8_t kPenFight = 2;  // one round in the dark (the clash, 64, follows)
+// Event 126 value: the outcome (bits 0-3), a lookout that night (4), the
+// people who came (8-15), the heads they took away (32-63, a byte a species;
+// in a fight, the heads at stake: the clash that follows says who gave way).
+constexpr std::int64_t pen_value(std::uint8_t outcome, bool lookout, std::int32_t defenders,
+                                 const std::array<std::int32_t, 4>& carried) noexcept {
+    std::uint64_t v = std::uint64_t{outcome & 0xFU} | std::uint64_t{lookout ? 1U : 0U} << 4 |
+                      std::uint64_t{static_cast<std::uint32_t>(defenders < 0 ? 0 : defenders > 255 ? 255 : defenders)} << 8;
+    for (std::size_t k = 0; k < carried.size(); ++k) {
+        const std::int32_t n = carried[k] < 0 ? 0 : carried[k] > 255 ? 255 : carried[k];
+        v |= std::uint64_t{static_cast<std::uint32_t>(n)} << (32 + 8 * k);
+    }
+    return static_cast<std::int64_t>(v);
+}
+constexpr std::uint8_t pen_outcome_of(std::int64_t v) noexcept { return static_cast<std::uint8_t>(v & 0xF); }
+constexpr bool pen_lookout_of(std::int64_t v) noexcept { return ((v >> 4) & 1) != 0; }
+constexpr std::int32_t pen_defenders_of(std::int64_t v) noexcept { return static_cast<std::int32_t>((v >> 8) & 0xFF); }
+constexpr std::int32_t pen_carried_of(std::int64_t v, std::size_t species) noexcept {
+    return static_cast<std::int32_t>((static_cast<std::uint64_t>(v) >> (32 + 8 * species)) & 0xFF);
+}
 // Event 120 value: their choice (bits 0-3), our answer (4-7: kLetRun or
 // kGoAfter when they drop, else the encounter of the 803), the going after
 // (8-11), the chance to drop in thousandths (16-31), the conflict id (32-63).
@@ -969,8 +992,18 @@ private:
     void resolve(World& world, Chase& chase);
     // `after`: going after the thieves who dropped the cattle (0085, P1410):
     // one round, their morale ir_tras_animo, no heads at stake.
+    // `rounds_cap` (> 0): at most that many rounds (the enclosure, one, P1411).
     std::uint8_t clash(World& world, Chase& chase, Conflict* c, Fixed ours, Fixed theirs,
-                       const std::vector<PersonId>& fighters, Rng& rng, std::int32_t& back, bool after);
+                       const std::vector<PersonId>& fighters, Rng& rng, std::int32_t& back, bool after,
+                       std::int32_t rounds_cap = 0);
+    // P1411: the enclosure at night, for a theft heard (plan_chases): who
+    // comes, and what the thieves do; `chase.heads` ends as what they took.
+    void pen(World& world, Chase& chase);
+    std::vector<PersonId> pen_defenders(const World& world, const Chase& chase, PersonId watcher) const;
+    // The event 126 of a chase's night, or nullptr.
+    const Event* pen_event(const World& world, const Chase& chase) const;
+    // The conflict side of return_heads (the heads are home already).
+    void credit_heads(Conflict& c, PersonId house, const std::array<std::int32_t, food_code::kSpecies>& heads);
     void wound_person(World& world, PersonId id, std::uint8_t scale, std::uint8_t neighbour, PersonId other,
                       std::uint32_t conflict, Rng& rng);
     void wound_theirs(World& world, std::uint8_t scale, std::uint8_t neighbour, PersonId house, std::uint32_t conflict,
@@ -1097,6 +1130,7 @@ private:
     bool motive_open_ = false;           // derived (refresh_open)
     bool after_clash_ = false;           // scratch: close() after a clash (the distrust of a fight)
     bool offence_open_ = false;          // scratch: an accusation in false opens past abiertos_castro_max (0085)
+    bool ceded_close_ = false;           // scratch: close() of a claim ceded without proof (0085: half back already)
     std::vector<Conflict> life_spawn_;   // scratch: accounts of a life opened at the end of the day (never saved)
     SettlementId settlement_ = kNoSettlement;
     SettlementId old_castro_ = kNoSettlement;

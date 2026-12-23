@@ -3103,6 +3103,16 @@ WAR_PARAMETERS = {
     "ir_tras_animo": ("multiplicador", 0, 1, "num"),
     "ir_tras_recelo": ("recelo", 0, 100, "int"),
     "ir_tras_alcance": ("parte", 0, 1, "num"),
+    # El cercado de noche (conflictos.md §17.3.1, P1411).
+    "cercado_vigia": ("parte", 0, 1, "num"),
+    "cercado_sin_vigia": ("parte", 0, 1, "num"),
+    "cercado_huyen_todo": ("parte", 0, 1, "num"),
+    "cercado_huyen_parte": ("parte", 0, 1, "num"),
+    "cercado_pelea_fuerza": ("multiplicador", 1, 10, "num"),
+    "cercado_pelea_mas": ("multiplicador", 1, 5, "num"),
+    "cercado_pelea_gente": ("multiplicador", 0, 1, "num"),
+    "cercado_edad_min": ("anios", 10, 30, "int"),
+    "cercado_edad_max": ("anios", 30, 90, "int"),
 }
 
 
@@ -3361,11 +3371,14 @@ def check_war(rel, records: list, errors: list[str]) -> None:
                        ("caza_vecino_min", "caza_vecino_max"), ("defensa_prestigio_min", "defensa_prestigio_max"),
                        ("muerte_dias_min", "muerte_dias_max"),
                        ("pedir_caza_media", "pedir_caza_alta"), ("pedir_prestigio_medio", "pedir_prestigio_alto"),
-                       ("pedir_edad_min", "pedir_joven_max"), ("alcance_min", "alcance_max")):
+                       ("pedir_edad_min", "pedir_joven_max"), ("alcance_min", "alcance_max"),
+                       ("cercado_edad_min", "cercado_edad_max")):
             if seen[lo] > seen[hi]:
                 errors.append(f"{rel}: {lo} no puede ser mayor que {hi}")
         if seen["ladrones_min"] < 1 or seen["salir_ya_max"] > seen["partida_max"]:
             errors.append(f"{rel}: al menos un ladrón, y no más perseguidores que partida_max")
+        if seen["cercado_huyen_todo"] + seen["cercado_huyen_parte"] > 1:
+            errors.append(f"{rel}: cercado_huyen_todo + cercado_huyen_parte no puede pasar de 1 (el resto es la pelea)")
 
 
 LARDER_PARAMETERS = {
