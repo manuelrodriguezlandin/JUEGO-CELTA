@@ -26,7 +26,9 @@ if(NOT result EQUAL 0)
 endif()
 message(STATUS "${out}")
 
-execute_process(COMMAND "${CMAKE_COMMAND}" -E compare_files "${WORK}/galsim_texto.txt" "${WORK}/interfaz.txt"
+# --ignore-eol: on Windows the text of galsim_texto comes with CRLF (its stdout is in text mode)
+# and the interface writes LF; byte for byte apart from that.
+execute_process(COMMAND "${CMAKE_COMMAND}" -E compare_files --ignore-eol "${WORK}/galsim_texto.txt" "${WORK}/interfaz.txt"
   RESULT_VARIABLE differ)
 if(NOT differ EQUAL 0)
   # Where they part, so that a CI log says it (Windows: the files stay on the runner): the
