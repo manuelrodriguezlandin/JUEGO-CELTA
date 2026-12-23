@@ -865,3 +865,13 @@ Detalle en ADR 0063 §21.8; todo sin medir salvo lo dicho.
 - **«Ya» hiere más** (P1457): ×1,5 a nuestra herida en sus asaltos; PR2d ≥ 1,3 × «juntar».
 - **Muestras pequeñas** (P1459): Wilson al 95 % con menos de 300 casos (W14, aviso); CF21 solo a 50 años.
 
+
+### 17.15 Tras la QA 2 del robo (Roi, 23-12-2026; P1460–P1464)
+
+Detalle en ADR 0063 §21.11; todo sin medir.
+
+- **El intento en el cercado** (P1460): sin cabezas fuera no hay caso que investigar; queda la noche en el parte y «intento: no se llevaron nada» en `robos`.
+- **Pedir ver el ganado** (P1461): cuesta recelo +10 con el vecino; el inocente acepta 0,7; acusar a quien se negó cede × 1,5 (tope 0,6). Tres caminos con tres costes: acusar a la primera, pedir ver el ganado y preguntar. RI12.
+- **Los parientes** (P1462): con Alto do Castro se habla siempre (§17.3.2); los demás sueltan. La parada ofrece siempre las dos opciones.
+- **Pista fuerte** (P1463): la res vista, quien vio de día con quién iba, o la que deja uno solo. Da el caso por sabido y corta. Lo que puede fallar, nunca.
+- **10g** (P1464): el robo de otra casa del castro entra en las charlas de Una vida, solo con lo que sabe el castro. CT32.

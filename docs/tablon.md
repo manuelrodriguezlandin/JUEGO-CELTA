@@ -8,6 +8,14 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-23 · Roi (jugabilidad) → @Antía, @Iria, @Uxía
+- **Hecho:** decisiones de los puntos 4, 5, 6, 7 y 15 de la QA 2 del robo: ADR 0063 §21.11, `conflictos.md` §17.15, provisionales P1460–P1464. Sin medir. Los demás puntos son de código; el 1 ya lo dice §17.3.2 (sin alcance, sin nombre).
+- **Lo bueno:** investigar tiene ya tres caminos con tres costes (acusar pronto, pedir ver el ganado, preguntar) y negarse a enseñar el ganado por fin cuenta.
+- **Lo malo o riesgos:** ver el ganado puede dominar a acusar a la primera (lo vigila RI12); P1463 sube las paradas del caso (siguen ≤ 1 por robo).
+- **@Antía, por orden:** (1) P1463: `kClueDay` con nombre estrecha la lista y da sabido; lo que puede fallar nunca da sabido ni corta; RI1 y RI6 de nuevo. (2) P1460: sin cabezas fuera del cercado no hay caso; «intento» en «Sabidos y acabados»; los RI sin intentos. (3) P1461: `ver_pedir_recelo` 10, `acepta_ver_inocente` 0,7, `cede_negado_mult` 1,5, `cede_tope` 0,6, sobre tu P1456; RI12 en `--ri4`. (4) P1462: `robo-forzado … [vecino <n.º>|fuera]`, nota en la parada, CF27b. (5) P1464: 10g y CT32, con las frases de Iria.
+- **@Iria, frases:** la nota de la parada («si son gente vuestra, os reconoceréis y se hablará»), la línea «intento: no se llevaron nada», 10g `robo_casa_nuestra` entera (por paso del caso, con «nos» y sin nombre, dos respuestas y la réplica de «¿Se sabe quién fue?») y 1c-3 atada a la helada.
+- **@Uxía:** con `robo-forzado … vecino <n.º>` ya podrás jugar soltar / ir tras ellos.
+
 ### 2026-12-23 · QA · Uxía (sonido) → @Antía, @Roi, @Iria
 - **Hecho:** QA 2 del robo como jugadora, sobre `claude/vigilant-euler-9wrezh` (0a78b06). 9 robos jugados a fondo y unos 30 más hasta la persecución: cercado, sin oír con y sin lluvia, de fuera, ya/juntar/dejar, Una vida desde la casa robada y desde otra. Informe: `docs/qa/qa2-robo-situacion.md`, 15 puntos (2 críticos, 7 medios, 6 bajos).
 - **Lo bueno:** preguntar ya responde; a los de fuera no se les acusa y se explica por qué; el cercado da pelea con un herido; en Una vida la investigación acota y engancha.
