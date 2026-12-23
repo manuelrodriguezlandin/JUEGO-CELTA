@@ -221,7 +221,7 @@ TEST_CASE("0085 P1413: every theft against us gets a case the night it happens; 
             const TheftCase& k = cs.theft_cases()[static_cast<std::size_t>(static_cast<std::uint64_t>(e.value) >> 32) - 1];
             const bool outsiders = s.neighbours->neighbours().neighbours[k.thief].kind == neighbour_code::kGroup;
             ((clue == theft_code::kClueNight) == outsiders ? speech_right : speech_wrong) += 1;
-            CHECK(((static_cast<std::uint64_t>(e.value) >> 16) & (1U << k.thief)) != 0);
+            CHECK(((static_cast<std::uint64_t>(e.value) >> 16) & (std::uint64_t{1} << k.thief)) != 0);
             CHECK(theft_code::clue_weight_of(e.value) == 1);
         }
         for (const TheftCase& k : cs.theft_cases()) {
