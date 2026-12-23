@@ -204,6 +204,19 @@ struct Count {
     std::int64_t theft_conflicts = 0;
     std::int64_t chased = 0;                  // a party went out (CF27)
     std::int64_t caught = 0;
+    std::int64_t ri_cases = 0;                // 0085 (§17.9): the thefts with a case
+    std::int64_t ri_dawn_known = 0;           // RI1 at dawn
+    std::int64_t ri_dawn_suspected = 0;
+    std::int64_t ri_first_known = 0;          // RI1 by the end of the first day (the party too)
+    std::int64_t ri_known_ever = 0;
+    std::int64_t ri2_unknown = 0;             // RI2: not known the first day, 90 days behind
+    std::int64_t ri2_proof = 0;
+    std::int64_t ri_accused = 0;              // RI3
+    std::int64_t ri_false = 0;
+    std::int64_t ri5_rain = 0;                // RI5
+    std::int64_t ri5_lost = 0;
+    std::int64_t ri6_cases_cut = 0;           // RI6 (in the core: the clues that cut)
+    std::int64_t ri6_over = 0;
     std::int64_t dropped = 0;                 // 0085 (P1410): the caught drop the cattle and run
     std::int64_t recognised = 0;              // they know each other: they talk
     std::int64_t clashes = 0;
@@ -361,6 +374,61 @@ std::int64_t count_defence(const World& world, const ConflictSystem& cs, Settlem
         ++c.theft_conflicts;
         c.thefts_no_death += dead_root[k.id] == 0 ? 1 : 0;
         if (!k.open() && k.outcome == conflict_code::kRecovered) ++c.recovered;
+    }
+    // 0085 (P1413-P1417, §17.9): what the castro knew of each theft.
+    const std::span<const TheftCase> cases = cs.theft_cases();
+    struct Seen {
+        bool dawn = false;
+        std::uint8_t dawn_state = theft_code::kUnknown;
+        std::uint8_t dawn_how = 0;
+        std::int64_t known_day = -1;
+        bool proof = false;
+        std::int32_t cuts = 0;
+    };
+    std::vector<Seen> seen(cases.size() + 1);
+    for (const Event& e : world.events().between(start + 1, end)) {
+        if (e.kind == event_kind::kTheftKnowledge) {
+            const std::uint32_t n = theft_code::number_of(e.value);
+            if (n == 0 || n > cases.size()) continue;
+            Seen& z = seen[n];
+            if (!z.dawn) {
+                z.dawn = true;
+                z.dawn_state = theft_code::state_of(e.value);
+                z.dawn_how = theft_code::how_of(e.value);
+            }
+            if (theft_code::state_of(e.value) == theft_code::kKnown && z.known_day < 0) {
+                z.known_day = e.day;
+                z.proof = theft_code::how_of(e.value) == theft_code::kHowProof || theft_code::how_of(e.value) == theft_code::kHowCaught;
+            }
+        }
+        if (e.kind == event_kind::kTheftClue && theft_code::clue_cuts_of(e.value)) {
+            const std::uint32_t n = static_cast<std::uint32_t>(static_cast<std::uint64_t>(e.value) >> 32);
+            if (n >= 1 && n <= cases.size()) ++seen[n].cuts;
+        }
+        if (e.kind == event_kind::kAccusation) {
+            ++c.ri_accused;
+            c.ri_false += theft_code::act_of(e.value) == theft_code::kFalse ? 1 : 0;
+        }
+    }
+    for (const TheftCase& k : cases) {
+        if (k.day <= start) continue;
+        const Seen& z = seen[k.number];
+        ++c.ri_cases;
+        c.ri_dawn_known += z.dawn && z.dawn_state == theft_code::kKnown ? 1 : 0;
+        c.ri_dawn_suspected += z.dawn && z.dawn_state == theft_code::kSuspected ? 1 : 0;
+        const bool first = z.known_day >= 0 && z.known_day <= k.day + 1;
+        c.ri_first_known += first ? 1 : 0;
+        if (!first && k.day + 90 <= end) {
+            ++c.ri2_unknown;
+            c.ri2_proof += z.known_day >= 0 && z.proof && z.known_day - k.day <= 90 ? 1 : 0;
+        }
+        if (k.night_rain) {
+            ++c.ri5_rain;
+            c.ri5_lost += z.dawn_how == theft_code::kHowRain ? 1 : 0;
+        }
+        c.ri6_cases_cut += z.cuts > 0 ? 1 : 0;
+        c.ri6_over += z.cuts > 1 ? 1 : 0;
+        c.ri_known_ever += z.known_day >= 0 ? 1 : 0;
     }
     return violent;
 }
@@ -1256,6 +1324,72 @@ int run_w15(std::int64_t seeds, std::int32_t years, bool check) {
     return check && !ok ? 1 : 0;
 }
 
+// RP2 (0085 §3, conflictos.md §17.9; P1410): an automated player who answers
+// every theft «dejarlos ir» or «ir tras ellos» (order 803). Of the thieves who
+// drop the cattle: how many end known (caught running), and our wounded.
+struct Rp2 {
+    std::int64_t dropped = 0;
+    std::int64_t known = 0;
+    std::int64_t wounded = 0;  // ours, in the clashes of those days
+    std::int64_t clashes = 0;
+};
+
+bool play_rp2(std::uint64_t seed, std::int32_t years, std::int64_t answer, Rp2& r) {
+    FoundingOptions options;
+    options.neighbours = true;
+    options.conflicts = g_conflicts;
+    FoundingSetup setup = create_founding(seed, from_bce(300), g_data, options);
+    if (!setup || setup.conflicts == nullptr || !setup.conflicts->defence_on()) return false;
+    World& world = *setup.world;
+    const std::int64_t start = world.days_elapsed();
+    const std::int64_t end = start + static_cast<std::int64_t>(years) * kDaysPerYear;
+    while (world.days_elapsed() < end) {
+        for (const Chase& ch : setup.conflicts->chases()) {
+            if (ch.theft_day != world.days_elapsed() || !ch.can) continue;
+            OrderRequest o;
+            o.day = world.days_elapsed() + 1;
+            o.kind = order_kind::kEncounter;
+            o.target = ch.house;
+            o.params[0] = answer;
+            (void)world.submit_order(o);
+        }
+        world.step_days(1);
+    }
+    for (const Event& e : world.events().between(start + 1, end)) {
+        if (e.kind != event_kind::kThievesChoice || chase_code::choice_of(e.value) != chase_code::kTheyDrop) continue;
+        ++r.dropped;
+        r.known += chase_code::choice_after_of(e.value) == chase_code::kAfterCaught ? 1 : 0;
+        for (const Event& f : world.events().between(e.day, e.day)) {
+            if (f.kind != event_kind::kClash || f.subject != e.subject) continue;
+            ++r.clashes;
+            r.wounded += chase_code::clash_ours_of(f.value);
+        }
+    }
+    return true;
+}
+
+int run_rp2(std::int64_t seeds, std::int32_t years, bool check) {
+    Rp2 run;
+    Rp2 after;
+    for (std::int64_t s = 1; s <= seeds; ++s) {
+        if (!play_rp2(static_cast<std::uint64_t>(s), years, chase_code::kLetRun, run)) return 2;
+        if (!play_rp2(static_cast<std::uint64_t>(s), years, chase_code::kGoAfter, after)) return 2;
+    }
+    const auto per = [](std::int64_t a, std::int64_t b) { return b > 0 ? static_cast<double>(a) / static_cast<double>(b) : 0.0; };
+    std::printf("RP2 (%lld partidas de %d años, todos los robos): «dejarlos ir» sueltan %lld, sabidos al cogerlos %lld, choques %lld, "
+                "heridos nuestros %lld (%.3f por robo soltado) · «ir tras ellos» sueltan %lld, sabidos %lld (%.1f %%), choques %lld, "
+                "heridos nuestros %lld (%.3f por robo soltado)\n",
+                static_cast<long long>(seeds), years, static_cast<long long>(run.dropped), static_cast<long long>(run.known),
+                static_cast<long long>(run.clashes), static_cast<long long>(run.wounded), per(run.wounded, run.dropped),
+                static_cast<long long>(after.dropped), static_cast<long long>(after.known), 100.0 * per(after.known, after.dropped),
+                static_cast<long long>(after.clashes), static_cast<long long>(after.wounded), per(after.wounded, after.dropped));
+    // «Ir tras ellos» knows who it was >= 2 x and has >= 1.5 x wounded (with «dejarlos ir» both 0: any > 0).
+    const bool knows = after.known > 0 && after.known >= 2 * run.known;
+    const bool hurts = per(after.wounded, after.dropped) >= 1.5 * per(run.wounded, run.dropped) && after.wounded > 0;
+    if (check) std::printf("RP2 «ir tras ellos» sabe quién fue >= 2 × y tiene >= 1,5 × heridos: %s\n", knows && hurts ? "cumple" : "NO CUMPLE");
+    return check && !(knows && hurts) ? 1 : 0;
+}
+
 int main(int argc, char** argv) {
     std::int64_t seeds = 50;
     std::int32_t years = 20;
@@ -1266,6 +1400,7 @@ int main(int argc, char** argv) {
     bool w15 = false;
     bool roles = false;  // PL1 (§20.8)
     bool chase = false;  // PR1, PR2 (§20.8)
+    bool rp2 = false;    // RP2 (0085, §17.9)
     for (int i = 1; i < argc; ++i) {
         const std::string_view a = argv[i];
         const bool more = i + 1 < argc;
@@ -1289,14 +1424,17 @@ int main(int argc, char** argv) {
             w15 = true;
         } else if (a == "--papeles") {
             roles = true;
+        } else if (a == "--rp2") {
+            rp2 = true;
         } else if (a == "--perseguir") {
             chase = true;
         } else {
-            std::fprintf(stderr, "uso: galsim_conflict_criteria [--semillas N] [--anios Y] [--comprobar] [--detalle SEMILLA] [--sin-conflictos] [--largas N] [--anios-largas Y] [--datos DIR] [--w15] [--papeles] [--perseguir]\n");
+            std::fprintf(stderr, "uso: galsim_conflict_criteria [--semillas N] [--anios Y] [--comprobar] [--detalle SEMILLA] [--sin-conflictos] [--largas N] [--anios-largas Y] [--datos DIR] [--w15] [--papeles] [--perseguir] [--rp2]\n");
             return 2;
         }
     }
     if (seeds < 1 || years < 1) return 2;
+    if (rp2) return run_rp2(seeds, years, check);
     if (w15) return run_w15(seeds, years, check);
     if (roles || chase) return run_roles_and_chase(seeds, years, check, roles, chase);
     if (detail >= 0) {
@@ -1632,6 +1770,18 @@ int main(int argc, char** argv) {
         std::printf("\n");
         std::printf("  W14 «ya» con aviso contra uno de la comarca: alcanzados %.1f %% de %lld (40–70)\n", w14,
                     static_cast<long long>(calm.w14_tries));
+        std::printf("  RI1 robos sabidos: al alba %.1f %% (sospecha %.1f %%), el primer día con la partida %.1f %% (40–70), alguna vez %.1f %% (de %lld)\n",
+                    pct(calm.ri_dawn_known, calm.ri_cases), pct(calm.ri_dawn_suspected, calm.ri_cases),
+                    pct(calm.ri_first_known, calm.ri_cases), pct(calm.ri_known_ever, calm.ri_cases),
+                    static_cast<long long>(calm.ri_cases));
+        std::printf("  RI2 de los no sabidos el primer día, con prueba antes de 90 días: %.1f %% de %lld (15–40)\n",
+                    pct(calm.ri2_proof, calm.ri2_unknown), static_cast<long long>(calm.ri2_unknown));
+        std::printf("  RI3 acusaciones en falso sin jugador: %lld de %lld (%.1f %%; <= 10)\n", static_cast<long long>(calm.ri_false),
+                    static_cast<long long>(calm.ri_accused), pct(calm.ri_false, calm.ri_accused));
+        std::printf("  RI5 rastro perdido con lluvia esa noche o mañana: %.1f %% de %lld (>= 75)\n", pct(calm.ri5_lost, calm.ri5_rain),
+                    static_cast<long long>(calm.ri5_rain));
+        std::printf("  RI6 (núcleo) pistas que cortan el tiempo: robos con alguna %lld, con más de una %lld (0)\n",
+                    static_cast<long long>(calm.ri6_cases_cut), static_cast<long long>(calm.ri6_over));
         std::printf("  AT1 días en Atentos al año %.1f (20–70); franjas En peligro al año %.2f (<= 3); leche perdida %.2f %% (<= 1,5)\n",
                     at1_days, at1_danger, at1_milk);
         std::printf("  AT2 Atentos todo el juego por orden (%lld días, %lld con motivo): coste máximo %d; tramos de 100 días sin motivo "
@@ -1761,6 +1911,15 @@ int main(int argc, char** argv) {
         judged("W10 se cede antes de la mitad (>= 75 %, P917, P1182)", w10 >= 75.0);
         judged("W10b se cede antes de la mitad, lado que cede de 3 o más (>= 90 %, P1182)", w103 >= 90.0);
         verdict("W14 «ya» con aviso, comarca (40–70 %)", w14 >= 40 && w14 <= 70);
+        {
+            const double ri1 = pct(calm.ri_first_known, calm.ri_cases);
+            const double ri2 = pct(calm.ri2_proof, calm.ri2_unknown);
+            judged("RI1 robos sabidos el primer día (40–70 %, P1413)", ri1 >= 40 && ri1 <= 70);
+            judged("RI2 con prueba antes de 90 días, sin jugador (15–40 %, P1414)", ri2 >= 15 && ri2 <= 40);
+            verdict("RI3 acusaciones en falso sin jugador (<= 10 %, P1417)", calm.ri_false * 10 <= calm.ri_accused);
+            verdict("RI5 rastro perdido con lluvia (>= 75 %, P1414)", pct(calm.ri5_lost, calm.ri5_rain) >= 75);
+            verdict("RI6 (núcleo) como mucho una pista que corta por robo", calm.ri6_over == 0);
+        }
         verdict("AT1 coste de estar atentos", at1_days >= 20 && at1_days <= 70 && at1_danger <= 3 && at1_milk <= 1.5);
         verdict("W12 piden ir sin jugador (<= 1 cada 10 años; alguna en la tanda)", w12_decade <= 1.0 && calm.asks_yes >= 1);
         if (years >= 50) {

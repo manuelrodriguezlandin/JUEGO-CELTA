@@ -971,10 +971,10 @@
       "id": "soltar_base",
       "tipo": "parametro",
       "unidad": "parte",
-      "valor": 0.65,
+      "valor": 0.72,
       "certeza": "equilibrio",
       "documento": "docs/diseno/conflictos.md",
-      "nota": "Los ladrones alcanzados sueltan el ganado y huyen (lo normal, Iria §2.2 de robo-de-ganado-pelea-investigacion-y-aportes.md; [RECONSTRUCCIÓN]); si no, se plantan (la 803 de siempre). conflictos.md §17.3.2 (P1410). Sin medir."
+      "nota": "Los ladrones alcanzados sueltan el ganado y huyen (lo normal, Iria §2.2 de robo-de-ganado-pelea-investigacion-y-aportes.md; [RECONSTRUCCIÓN]); si no, se plantan (la 803 de siempre). conflictos.md §17.3.2 (P1410). Roi proponía 0,65; con 0,65 soltaban el 47,8 % de los alcanzados (200 × 10 años; CF27 pide 50–75 %), así que se sube a 0,72 (ajuste técnico de Antía, provisional)."
     },
     {
       "id": "plantarse_fuerza",

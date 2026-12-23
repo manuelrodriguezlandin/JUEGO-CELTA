@@ -446,7 +446,7 @@ struct TheftCase {
     std::uint32_t conflict = 0;         // the claim (0: none, or it joined another)
     std::uint8_t state = theft_code::kUnknown;
     std::uint8_t phase = theft_code::kOpen;
-    bool night_rain = false;            // it rained the night of the theft
+    bool night_rain = false;            // rain the night of the theft (read that day) or the next morning (at dawn)
     bool proof = false;                 // known with proof (P1415: «prueba»)
     bool lied = false;                  // accused, denied and then proof («mintieron»)
     bool ordered = false;               // the player gave an order on it (no P1417 then)

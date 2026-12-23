@@ -1319,6 +1319,8 @@ void corrupt_conflict_blocks(bool neighbours, bool defence = false, bool plan = 
         chased = chased || !setup.conflicts->chases().empty();
     }
     if (defence) REQUIRE(!setup.needs->wounds().empty());
+    // 0085: the thefts against us left their cases (the conflicts' seventh part).
+    if (defence) REQUIRE(!setup.conflicts->theft_cases().empty());
     if (plan) {
         // Stage 4b: a sequel (the needs' block after the wounds) and a role
         // given (the conflicts' sixth part).

@@ -972,6 +972,8 @@ AgendaSystem::AgendaSystem(AgendaData data, const DemographySystem* demography)
     if (watch != nullptr) watch_activity_ = static_cast<std::uint8_t>(watch - data_.activities.data());
     const Activity* chase = data_.find_activity("perseguir");
     if (chase != nullptr) chase_activity_ = static_cast<std::uint8_t>(chase - data_.activities.data());
+    const Activity* explore = data_.find_activity("explorar");
+    if (explore != nullptr) explore_activity_ = static_cast<std::uint8_t>(explore - data_.activities.data());
     const Activity* clear = data_.find_activity("rozar");
     if (clear != nullptr) clear_activity_ = static_cast<std::uint8_t>(clear - data_.activities.data());
     const Activity* burn = data_.find_activity("quemar");
@@ -1409,6 +1411,17 @@ void AgendaSystem::plan_today(const World& world) {
                 if (m == kNobody || m > all.size() || !facts[m].planned || !free_in(m, c.slots)) continue;
                 assign(m, c.slots, chase_activity_, out_place_);
             }
+        }
+    }
+    // 0085 (order 829, P1414): who goes to ask in another castro, out the
+    // morning and the afternoon; back for the evening.
+    if (defence && explore_activity_ != kNone) {
+        for (const AskAround& a : conflicts_->asking()) {
+            if (a.day != today || a.person == kNobody || a.person > all.size() || !facts[a.person].planned ||
+                !free_in(a.person, 0b011)) {
+                continue;
+            }
+            assign(a.person, 0b011, explore_activity_, out_place_);
         }
     }
     // ---- people on an errand (ADR 0055): all day at its place; the evening

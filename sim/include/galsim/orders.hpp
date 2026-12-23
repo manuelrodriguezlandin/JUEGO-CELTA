@@ -157,6 +157,13 @@ inline constexpr std::uint32_t kSettle = 824;
 inline constexpr std::uint32_t kCommandComply = 825;
 inline constexpr std::uint32_t kAskNeighbour = 826;
 inline constexpr std::uint32_t kLetBe = 827;
+// 0085 §3 (conflictos.md §17.4-§17.5; ConflictSystem, only with the
+// neighbours on). 826 with p0 theft_code::kAskShowHerd (target a member of the
+// house robbed; p1 the neighbour, p2 the case or 0) and 827 with p0
+// theft_code::kLetBeCase (target the house; p1 the case or 0) are of the
+// investigation; their other p0 wait for stage 5 (kNoSystemYet).
+inline constexpr std::uint32_t kAccuse = 828;      // target a member of the house robbed; p0 the neighbour, p1 the case or 0
+inline constexpr std::uint32_t kAskAround = 829;   // target the person who goes; p0 the neighbour, p1 the case or 0
 // Una vida, stage 6 (of the day being lived): testify or keep quiet, take
 // sides, ask forgiveness, offer to pay, take revenge (835-839 reserved).
 inline constexpr std::uint32_t kTestify = 830;
@@ -177,6 +184,7 @@ inline constexpr std::uint32_t kLifeRepay = 904;       // target = the led perso
 inline constexpr std::uint32_t kLifeLendAnswer = 905;  // target = the led person; p0 = a person of the house that asks; p1 = 0 no / 1 half / 2 yes
 inline constexpr std::uint32_t kLifeForgive = 906;     // target = the led person; p0 = a person of the house that owes
 constexpr bool is_economy(std::uint32_t kind) noexcept { return kind >= kAskLend && kind <= kLifeForgive; }
+constexpr bool is_theft(std::uint32_t kind) noexcept { return kind >= kAskNeighbour && kind <= kAskAround; }  // 826-829 (0085)
 constexpr bool is_economy_common(std::uint32_t kind) noexcept { return kind >= kAskLend && kind <= kAskForgive; }
 
 constexpr bool is_person(std::uint32_t kind) noexcept { return kind >= kFirstPerson && kind <= kLastPerson; }
@@ -195,7 +203,7 @@ constexpr bool is_dilemma(std::uint32_t kind) noexcept { return kind >= kFirstDi
 constexpr bool is_designed(std::uint32_t kind) noexcept {
     return kind == kMarker || is_proposal(kind) || is_dilemma(kind) || is_build(kind) || is_person(kind) ||
            is_zone(kind) || is_command(kind) || is_mountain(kind) || kind == kStance || kind == kRole || kind == kChase ||
-           kind == kEncounter || is_economy(kind);
+           kind == kEncounter || is_economy(kind) || is_theft(kind);
 }
 
 // Kinds in [kTestFirst, kTestLast] are reserved for the automated tests.

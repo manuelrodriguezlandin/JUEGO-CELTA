@@ -394,6 +394,26 @@ inline constexpr std::uint32_t kLastCommandE = 114;
 // object = the neighbour code, value = chase_code::choice_value (their
 // choice, our answer, going after them, the chance to drop, conflict id).
 inline constexpr std::uint32_t kThievesChoice = 120;
+// kTheftKnowledge (P1413): what the castro knows of a theft against us, at
+// dawn and at every change: subject = the house robbed, object = the
+// neighbour known (conflict_value::kNoNeighbour while not known: the truth is
+// never in it otherwise), value = theft_code::knowledge_value (state, how,
+// suspects, case number).
+inline constexpr std::uint32_t kTheftKnowledge = 121;
+// kTheftClue (P1414): a clue. subject = the house robbed, object = the
+// neighbour it names (kNoNeighbour: a direction), value = theft_code::clue_value.
+inline constexpr std::uint32_t kTheftClue = 122;
+// kAccusation (P1415, order 828 or the house alone, P1417): subject = the
+// house robbed, object = the neighbour accused, value = theft_code::act_value
+// (kDenied, kCeded or kFalse: the text says «niegan y juran» for kFalse too).
+inline constexpr std::uint32_t kAccusation = 123;
+// kShowHerd (P1416, order 826 p0 1): subject = the house robbed, object = the
+// neighbour asked, value = theft_code::act_value (kRefused, kFound, kClean).
+inline constexpr std::uint32_t kShowHerd = 124;
+// kCaseClosed: subject = the house robbed, object = the neighbour if known
+// (else kNoNeighbour), value = theft_code::act_value (theft_code::kEnd...).
+inline constexpr std::uint32_t kCaseClosed = 125;
+// 126-129 reserved: the enclosure at night (P1411) and going to their castro (P1412).
 inline constexpr std::uint32_t kLastTheftEvent = 129;
 
 // Kinds in [kTestFirst, kTestLast] are reserved for the automated tests.

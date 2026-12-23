@@ -637,6 +637,13 @@ private:
     bool forced_stop_ = false;  // the report after a «seguir» stopped by a forced «dejar» (P1084)
     // The parte's line of events 57 and 62-66 (empty: nothing, or said elsewhere).
     std::string war_event_line(const Event& event, const ConflictSystem* from = nullptr, const World* lived = nullptr) const;
+    // 0085 (P1413-P1417, conflictos_text.cpp): the trail as the castro knows it,
+    // the parte of the events 121-125, and the commands of the investigation.
+    std::string dawn_trail_words(const ConflictSystem& cs, const World& w, std::int64_t origin, bool night) const;
+    std::string stop_trail_words(const Chase& c, const ConflictSystem& cs, const World& w) const;
+    bool talk_closed(const Chase& c, const ConflictSystem& cs, const World& w) const;
+    std::string theft_case_line(const Event& e, const ConflictSystem& cs, const World& w) const;
+    void theft_command(const std::string& command, std::span<const std::string_view> words, std::ostream& out);
     bool wound_infected(PersonId id, std::int64_t day, const ConflictSystem* source) const;
     std::string violent_death_line(const Event& death) const;
     std::vector<std::pair<std::int64_t, std::string>> stance_cost_lines(std::int64_t from, std::int64_t to) const;

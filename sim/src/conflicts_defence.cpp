@@ -344,6 +344,7 @@ void ConflictSystem::plan_chases(World& world) {
         c.heard = v.heard;
         pick_party(world, c);
         ask_to_go(world, c);  // W12 (stage 4b)
+        open_case(world, c);  // 0085 (P1413): what the castro will know of it
         // P769: with the warning at night and a party going, «En peligro» from now.
         if (c.heard && c.mode != chase_code::kLeave && c.members.size() >= 2) {
             world.record_event(event_kind::kStanceChange, settlement_, war_code::kDanger,
@@ -355,6 +356,7 @@ void ConflictSystem::plan_chases(World& world) {
 
 OrderResult ConflictSystem::on_order(World& world, const Order& order) {
     if (order.kind == order_kind::kRole) return on_role(world, order);
+    if (order_kind::is_theft(order.kind)) return on_theft_order(world, order);  // 0085
     if (order.kind != order_kind::kChase && order.kind != order_kind::kEncounter) return OrderResult::not_mine();
     if (!defence_on()) return OrderResult::rejected(order_reason::kNotPossible);
     const std::int64_t today = world.days_elapsed();
@@ -398,9 +400,8 @@ OrderResult ConflictSystem::on_order(World& world, const Order& order) {
         chase->dropped = static_cast<std::uint8_t>(q[0]);
         return OrderResult::applied();
     }
-    if (q[0] == chase_code::kTalk && neighbours_->neighbours().neighbours[chase->neighbour].scale != conflict_scale::kB) {
-        return OrderResult::rejected(order_reason::kNotPossible);  // talking only with the near ones
-    }
+    // 0085 (P1413): «hablar» is taken even if they turn out to be from far
+    // away (the castro may not know who it was): then the leader decides.
     chase->encounter = static_cast<std::uint8_t>(q[0]);
     return OrderResult::applied();
 }
@@ -537,6 +538,7 @@ void ConflictSystem::resolve(World& world, Chase& chase) {
         }
         world.record_event(event_kind::kThievesChoice, chase.leader, chase.neighbour,
                            choice_value(choice, answer, after, permille, cid));
+        chase_knows(world, chase, after == kAfterCaught);  // 0085: caught running, they know who it was
         if (cid != 0) {
             Conflict& k = conflicts_[cid - 1];
             if (k.open() && total(k.stolen()) == total(k.chased)) close(world, k, conflict_code::kRecovered);
@@ -574,6 +576,7 @@ void ConflictSystem::resolve(World& world, Chase& chase) {
                                    chase.ordered, encounter, cid));
     world.record_event(event_kind::kThievesChoice, chase.leader, chase.neighbour,
                        choice_value(choice, encounter, kAfterNone, permille, cid));
+    chase_knows(world, chase, true);  // 0085: they stood (or knew each other): faces seen
     if (encounter == kScare && rng.chance(w.scare_flee)) {
         return_heads(world, c, chase.house, chase.neighbour, heads);
         if (c != nullptr && total(c->stolen()) == total(c->chased)) close(world, *c, conflict_code::kRecovered);

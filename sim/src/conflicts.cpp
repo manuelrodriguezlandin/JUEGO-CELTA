@@ -340,6 +340,13 @@ std::array<Fixed, conflict_code::kOutcomes> ConflictSystem::weights(const World&
     if (c.talked) apply(kFactorTalked);
     if (c.thieves == 1) apply(kFactorThieves);
     if (c.thieves == 2) apply(kFactorThievesLate);
+    // 0085 (P1415): the claim with proof, and they had denied and sworn.
+    for (const TheftCase& k : cases_) {
+        if (k.conflict != c.id || !k.proof) continue;
+        apply(kFactorProof);
+        if (k.lied) apply(kFactorLied);
+        break;
+    }
     if (defence_on() && c.house != kNobody) {
         const auto [complains, other] = strengths(world, c);
         const ConflictParams& p = data_.params;
@@ -1081,7 +1088,8 @@ void ConflictSystem::recompute_distrust(std::int64_t today) {
         const std::int64_t part = static_cast<std::int64_t>(g.amount) * left / (g.until - g.from);
         if (g.a == conflict_value::kNoNeighbour) {
             if (g.b < neighbour_code::kCount) {
-                distrust_us_[g.b] = static_cast<std::int32_t>(std::min<std::int64_t>(100, distrust_us_[g.b] + part));
+                // 0085 (P1416): a part may be negative (cleared after showing the herd).
+                distrust_us_[g.b] = static_cast<std::int32_t>(std::clamp<std::int64_t>(distrust_us_[g.b] + part, 0, 100));
             }
         } else if (g.a < neighbour_code::kCount && g.b < neighbour_code::kCount) {
             const std::int32_t v = static_cast<std::int32_t>(std::min<std::int64_t>(100, distrust_pair_[g.a][g.b] + part));
@@ -1135,14 +1143,18 @@ void ConflictSystem::on_day(World& world) {
     read_fires(world);
     read_debts(world);
     // Stage 4a: yesterday's theft is chased today; today's deaths of a wound.
+    // 0085: at dawn the trail (before the party), the clues of the day after it.
     if (defence_on()) {
+        dawn_cases(world);
         resolve_chases(world);
         read_deaths(world);
+        daily_cases(world);
     }
     inside_triggers(world);
     std::vector<std::uint32_t> due;
     for (const std::uint32_t id : open_) {
-        if (conflicts_[id - 1].due <= today) due.push_back(id);
+        // 0085 (P1413): the claim waits while nobody knows who it was.
+        if (conflicts_[id - 1].due <= today && (cases_.empty() || !claim_waits(id))) due.push_back(id);
     }
     for (const std::uint32_t id : due) step(world, conflicts_[id - 1]);
     std::erase_if(open_, [this](std::uint32_t id) { return !conflicts_[id - 1].open(); });
@@ -2372,6 +2384,26 @@ std::uint64_t ConflictSystem::state_hash() const noexcept {
             for (const PersonId q : w.others) h = hash_mix(h, q);
         }
     }
+    // 0085, only with a case (the hashes without one do not change).
+    if (!cases_.empty() || !asking_.empty()) {
+        h = hash_mix(h, 0x0085CA5EULL);
+        h = hash_mix(h, cases_.size());
+        for (const TheftCase& k : cases_) {
+            for (const std::int64_t v : {k.origin, k.day, std::int64_t{k.house}, std::int64_t{k.thief}, std::int64_t{k.conflict},
+                                         std::int64_t{k.state}, std::int64_t{k.phase}, std::int64_t{k.night_rain},
+                                         std::int64_t{k.proof}, std::int64_t{k.lied}, std::int64_t{k.ordered},
+                                         std::int64_t{k.suspects}, std::int64_t{k.accused}, std::int64_t{k.shown},
+                                         std::int64_t{k.asked}, k.asked_until, k.closed}) {
+                h = hash_mix(h, static_cast<std::uint64_t>(v));
+            }
+            for (const std::uint8_t w : k.weight) h = hash_mix(h, w);
+        }
+        h = hash_mix(h, asking_.size());
+        for (const AskAround& a : asking_) {
+            h = hash_mix(h, a.person);
+            h = hash_mix(h, static_cast<std::uint64_t>(a.day));
+        }
+    }
     // Stage 4b, only with roles given or someone who asked to go.
     if (plan_state()) {
         h = hash_mix(h, 0x4B4BULL);
@@ -2641,10 +2673,35 @@ void ConflictSystem::save(Writer& out) const {
         out.u32(static_cast<std::uint32_t>(i));
         out.u8(chases_[i].dropped);
     }
+    out.u32(static_cast<std::uint32_t>(cases_.size()));
+    for (const TheftCase& k : cases_) {
+        out.i64(k.origin);
+        out.i64(k.day);
+        out.u32(k.house);
+        out.u8(k.thief);
+        out.u32(k.conflict);
+        out.u8(k.state);
+        out.u8(k.phase);
+        out.u8(static_cast<std::uint8_t>((k.night_rain ? 1U : 0U) | (k.proof ? 2U : 0U) | (k.lied ? 4U : 0U) |
+                                         (k.ordered ? 8U : 0U)));
+        out.u16(k.suspects);
+        out.u16(k.accused);
+        out.u16(k.shown);
+        for (const std::uint8_t w : k.weight) out.u8(w);
+        out.u8(k.asked);
+        out.i64(k.asked_until);
+        out.i64(k.closed);
+    }
+    out.u32(static_cast<std::uint32_t>(asking_.size()));
+    for (const AskAround& a : asking_) {
+        out.u32(a.person);
+        out.i64(a.day);
+    }
 }
 
 bool ConflictSystem::theft_state() const noexcept {
-    return std::any_of(chases_.begin(), chases_.end(), [](const Chase& c) { return c.dropped != chase_code::kUnsaid; });
+    return !cases_.empty() || !asking_.empty() ||
+           std::any_of(chases_.begin(), chases_.end(), [](const Chase& c) { return c.dropped != chase_code::kUnsaid; });
 }
 
 bool ConflictSystem::defence_state() const noexcept {
@@ -2673,6 +2730,8 @@ bool ConflictSystem::load(Reader& in) {
         warning_count_ = 0;
         roles_.clear();
         asks_.clear();
+        cases_.clear();
+        asking_.clear();
         conflicts_.clear();
         open_.clear();
         grudges_.clear();
@@ -3133,6 +3192,8 @@ bool ConflictSystem::load(Reader& in) {
         if (roles.empty() && asks.empty() && in.at_end()) return false;
     }
     // The seventh part (0085); a block of before ends before it.
+    std::vector<TheftCase> cases;
+    std::vector<AskAround> asking;
     if (!in.at_end()) {
         const std::uint32_t answered = in.u32();
         if (!in.ok() || answered > chases.size() || answered > in.remaining() / 5) return false;
@@ -3147,9 +3208,55 @@ bool ConflictSystem::load(Reader& in) {
             last = index;
             chases[index].dropped = dropped;
         }
-        if (answered == 0) return false;  // written only when there is something
+        const std::uint32_t n_cases = in.u32();
+        if (!in.ok() || n_cases > kMaxConflicts || n_cases > in.remaining() / 55) return false;
+        cases.resize(n_cases);
+        for (std::size_t i = 0; i < cases.size(); ++i) {
+            TheftCase& k = cases[i];
+            k.number = static_cast<std::uint32_t>(i + 1);
+            k.origin = in.i64();
+            k.day = in.i64();
+            k.house = in.u32();
+            k.thief = in.u8();
+            k.conflict = in.u32();
+            k.state = in.u8();
+            k.phase = in.u8();
+            const std::uint8_t flags = in.u8();
+            k.night_rain = (flags & 1U) != 0;
+            k.proof = (flags & 2U) != 0;
+            k.lied = (flags & 4U) != 0;
+            k.ordered = (flags & 8U) != 0;
+            k.suspects = in.u16();
+            k.accused = in.u16();
+            k.shown = in.u16();
+            for (std::uint8_t& w : k.weight) w = in.u8();
+            k.asked = in.u8();
+            k.asked_until = in.i64();
+            k.closed = in.i64();
+            constexpr std::uint16_t kAll = (1U << neighbour_code::kCount) - 1;
+            if (!in.ok() || k.origin < 0 || k.day < 0 || k.day > kMaxDay || k.house == kNobody || k.house > kMaxPeople ||
+                k.thief >= neighbour_code::kCount || k.conflict > count || k.state > theft_code::kUnknown ||
+                k.phase > theft_code::kClosed || flags > 15 || (k.suspects & ~kAll) != 0 || (k.accused & ~kAll) != 0 ||
+                (k.shown & ~kAll) != 0 || (k.suspects & (1U << k.thief)) == 0 || !code_or_none(k.asked) ||
+                k.asked_until < -1 || k.asked_until > kMaxDay * 2 || k.closed < -1 || k.closed > kMaxDay ||
+                (k.phase == theft_code::kClosed) != (k.closed >= 0) || (k.proof && k.state != theft_code::kKnown) ||
+                (i > 0 && cases[i - 1].day > k.day)) {
+                return false;
+            }
+        }
+        const std::uint32_t n_asking = in.u32();
+        if (!in.ok() || n_asking > 4096 || n_asking > in.remaining() / 12) return false;
+        asking.resize(n_asking);
+        for (AskAround& a : asking) {
+            a.person = in.u32();
+            a.day = in.i64();
+            if (!in.ok() || a.person == kNobody || a.person > kMaxPeople || a.day < 0 || a.day > kMaxDay) return false;
+        }
+        if (answered == 0 && cases.empty() && asking.empty()) return false;  // written only when there is something
     }
     if (!in.ok() || !in.at_end()) return false;
+    cases_ = std::move(cases);
+    asking_ = std::move(asking);
     roles_ = std::move(roles);
     asks_ = std::move(asks);
     warnings_ = std::move(warnings);

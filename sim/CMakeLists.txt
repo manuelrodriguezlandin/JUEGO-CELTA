@@ -34,6 +34,7 @@ add_library(galsim_core STATIC
   src/conflicts.cpp
   src/conflicts_defence.cpp
   src/conflicts_plan.cpp
+  src/conflicts_theft.cpp
   src/death_causes.cpp
   src/kinship.cpp
   src/sites.cpp

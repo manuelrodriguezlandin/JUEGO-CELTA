@@ -194,3 +194,187 @@ TEST_CASE("0085 P1410: the 803 answers when they drop the cattle; the others sti
     CHECK(invalid == 1);
     CHECK(applied >= 2);
 }
+
+TEST_CASE("0085 P1413: every theft against us gets a case at dawn; the truth only when known; the claim waits") {
+    std::int64_t cases = 0;
+    std::int64_t waited = 0;
+    for (std::uint64_t seed = 1; seed <= 4; ++seed) {
+        FoundingSetup s = defended(seed);
+        s.world->step_days(5 * 365);
+        const ConflictSystem& cs = *s.conflicts;
+        for (const TheftCase& k : cs.theft_cases()) {
+            ++cases;
+            CHECK((k.suspects & (1U << k.thief)) != 0);
+            const Event* dawn = nullptr;
+            std::int64_t known_day = -1;
+            for (const Event& e : s.world->events().between(k.day + 1, s.world->days_elapsed())) {
+                if (e.kind != event_kind::kTheftKnowledge || theft_code::number_of(e.value) != k.number) continue;
+                if (dawn == nullptr) dawn = &e;
+                // The truth is in the event only when it is known.
+                if (theft_code::state_of(e.value) == theft_code::kKnown) {
+                    CHECK(e.object == k.thief);
+                    if (known_day < 0) known_day = e.day;
+                } else {
+                    CHECK(e.object == conflict_value::kNoNeighbour);
+                }
+            }
+            REQUIRE(dawn != nullptr);
+            CHECK(dawn->day == k.day + 1);
+            if (k.conflict == 0) continue;
+            // While not known (and open), the claim did not move a moment.
+            const std::int64_t until = known_day >= 0 ? known_day : k.closed >= 0 ? k.closed : s.world->days_elapsed();
+            bool stepped = false;
+            for (const Event& e : s.world->events().between(k.day + 1, until - 1)) {
+                if (e.kind == event_kind::kConflictStep && e.subject == k.conflict) stepped = true;
+            }
+            if (known_day != k.day + 1) {
+                CHECK_FALSE(stepped);
+                ++waited;
+            }
+        }
+    }
+    MESSAGE("cases " << cases << ", claims that waited " << waited);
+    CHECK(cases > 0);
+}
+
+TEST_CASE("0085 P1414-P1416: the beast seen is the proof; accusing and asking to see their herd; save and load") {
+    // Until a case is open and not known: the seed and the day, then two worlds there.
+    const auto open_case = [](const ConflictSystem& cs) -> const TheftCase* {
+        for (const TheftCase& k : cs.theft_cases()) {
+            if (k.phase == theft_code::kOpen && k.state != theft_code::kKnown) return &k;
+        }
+        return nullptr;
+    };
+    std::uint64_t seed = 0;
+    int days = 0;
+    for (std::uint64_t t = 1; t <= 12 && seed == 0; ++t) {
+        FoundingSetup probe = defended(t);
+        for (int d = 1; d <= 8 * 365 && seed == 0; ++d) {
+            probe.world->step_days(1);
+            if (open_case(*probe.conflicts) != nullptr) {
+                seed = t;
+                days = d;
+            }
+        }
+    }
+    REQUIRE(seed != 0);
+    FoundingSetup a = defended(seed);
+    FoundingSetup b = defended(seed);
+    a.world->step_days(days);
+    b.world->step_days(days);
+    const TheftCase* k = open_case(*a.conflicts);
+    REQUIRE(k != nullptr);
+    const std::uint32_t number = k->number;
+    const std::uint8_t thief = k->thief;
+    const PersonId house = k->house;
+    CHECK(a.world->state_hash() == b.world->state_hash());
+    // A castro that is not the thief (the core knows; the player does not).
+    std::uint8_t other = conflict_value::kNoNeighbour;
+    for (std::uint8_t n = 0; n < neighbour_code::kCount && other == conflict_value::kNoNeighbour; ++n) {
+        if (n != thief && a.neighbours->neighbours().neighbours[n].kind != neighbour_code::kGroup &&
+            a.neighbours->exists(*a.world, n, a.world->date().year)) {
+            other = n;
+        }
+    }
+    REQUIRE(other != conflict_value::kNoNeighbour);
+    // Accusing the wrong one is an offence of ours: «injurias» against us, scale B.
+    const std::size_t before = a.conflicts->conflicts().size();
+    REQUIRE(a.world->submit_order(order(*a.world, order_kind::kAccuse, house, other, number)) != kNoOrder);
+    a.world->step_days(1);
+    bool accused = false;
+    for (const Event& e : a.world->events().between(a.world->days_elapsed(), a.world->days_elapsed())) {
+        if (e.kind == event_kind::kAccusation && e.object == other) {
+            accused = true;
+            CHECK(theft_code::act_of(e.value) == theft_code::kFalse);
+        }
+    }
+    CHECK(accused);
+    bool offence = false;
+    for (std::size_t i = before; i < a.conflicts->conflicts().size(); ++i) {
+        const Conflict& c = a.conflicts->conflicts()[i];
+        if (c.cause == conflict_code::kCauseInsults && c.neighbour == other && !c.ours_complain) offence = true;
+    }
+    CHECK(offence);
+    // Twice the same one: not possible.
+    REQUIRE(a.world->submit_order(order(*a.world, order_kind::kAccuse, house, other, number)) != kNoOrder);
+    a.world->step_days(1);
+    bool twice = false;
+    for (const Event& e : a.world->events().between(a.world->days_elapsed(), a.world->days_elapsed())) {
+        twice = twice || (e.kind == event_kind::kOrderRejected && event_kind::order_reason_of(e.value) == order_reason::kNotPossible);
+    }
+    CHECK(twice);
+    // Save and load with the case open: identical after.
+    {
+        const std::vector<std::byte> save = a.world->save();
+        WorldConfig config;
+        config.seed = 999;
+        config.start_year = from_bce(250);
+        World loaded(config);
+        const CastroSetup systems = setup_castro(loaded, 0, kDataDir);
+        REQUIRE_MESSAGE(systems, systems.error);
+        REQUIRE(loaded.load(save));
+        CHECK(loaded.state_hash() == a.world->state_hash());
+        REQUIRE(systems.conflicts->theft_cases().size() == a.conflicts->theft_cases().size());
+        CHECK(systems.conflicts->theft_cases()[number - 1] == a.conflicts->theft_cases()[number - 1]);
+        a.world->step_days(200);
+        loaded.step_days(200);
+        CHECK(loaded.state_hash() == a.world->state_hash());
+    }
+    // The beast seen (the test hook): known with proof; the claim goes on with «prueba».
+    const TheftCase& after = a.conflicts->theft_cases()[number - 1];
+    if (after.phase != theft_code::kClosed) {
+        REQUIRE(a.conflicts->clue_for_test(*a.world, number, theft_code::kClueHerd, thief));
+        const TheftCase& proven = a.conflicts->theft_cases()[number - 1];
+        CHECK(proven.state == theft_code::kKnown);
+        CHECK(proven.proof);
+    }
+}
+
+TEST_CASE("0085 P1416-P1417: asking to see the herd and letting it be by order; 826 and 827 of stage 5 still wait") {
+    FoundingSetup s = defended(2);
+    // 826 and 827 without the investigation's parameter: no system yet.
+    REQUIRE(s.world->submit_order(order(*s.world, order_kind::kAskNeighbour, 1, 0)) != kNoOrder);
+    REQUIRE(s.world->submit_order(order(*s.world, order_kind::kLetBe, 1, 0)) != kNoOrder);
+    s.world->step_days(1);
+    std::int32_t waiting = 0;
+    for (const Event& e : s.world->events().between(s.world->days_elapsed(), s.world->days_elapsed())) {
+        waiting += e.kind == event_kind::kOrderRejected && event_kind::order_reason_of(e.value) == order_reason::kNoSystemYet ? 1 : 0;
+    }
+    CHECK(waiting == 2);
+    const TheftCase* k = nullptr;
+    for (int d = 0; d < 10 * 365 && k == nullptr; ++d) {
+        s.world->step_days(1);
+        for (const TheftCase& c : s.conflicts->theft_cases()) {
+            if (c.phase == theft_code::kOpen && c.state != theft_code::kKnown) k = &c;
+        }
+    }
+    REQUIRE(k != nullptr);
+    const std::uint32_t number = k->number;
+    const PersonId house = k->house;
+    const std::uint8_t thief = k->thief;
+    if (s.neighbours->neighbours().neighbours[thief].kind != neighbour_code::kGroup) {
+        REQUIRE(s.world->submit_order(order(*s.world, order_kind::kAskNeighbour, house, theft_code::kAskShowHerd, thief, number)) !=
+                kNoOrder);
+        s.world->step_days(1);
+        bool shown = false;
+        for (const Event& e : s.world->events().between(s.world->days_elapsed(), s.world->days_elapsed())) {
+            if (e.kind != event_kind::kShowHerd) continue;
+            shown = true;
+            const std::uint8_t what = theft_code::act_of(e.value);
+            CHECK((what == theft_code::kRefused || what == theft_code::kFound));  // the thief is never «clean»
+            if (what == theft_code::kFound) CHECK(s.conflicts->theft_cases()[number - 1].proof);
+        }
+        CHECK(shown);
+    }
+    const TheftCase& now = s.conflicts->theft_cases()[number - 1];
+    if (now.phase == theft_code::kOpen && now.state != theft_code::kKnown) {
+        const std::uint32_t claim = now.conflict;
+        REQUIRE(s.world->submit_order(order(*s.world, order_kind::kLetBe, house, theft_code::kLetBeCase, number)) != kNoOrder);
+        s.world->step_days(1);
+        CHECK(s.conflicts->theft_cases()[number - 1].phase == theft_code::kLetBe);
+        if (claim != 0) {
+            CHECK_FALSE(s.conflicts->get(claim)->open());
+            CHECK(s.conflicts->get(claim)->outcome == conflict_code::kFadeAway);
+        }
+    }
+}

@@ -196,9 +196,16 @@ TEST_CASE("Conflict data: the codes of C1 + G1 are reserved and still unknown to
                              kind == order_kind::kEncounter;
         CHECK(order_kind::is_designed(kind) == stage_4);
     }
+    // Since 0085 (the theft by situation), 826-829 are designed (826 and 827
+    // only with the investigation's parameter take effect; the others wait).
     for (std::uint32_t kind = order_kind::kFirstConflict; kind <= order_kind::kLastConflict; ++kind) {
-        CHECK_FALSE(order_kind::is_designed(kind));
+        CHECK(order_kind::is_designed(kind) == order_kind::is_theft(kind));
     }
+    CHECK(order_kind::kAccuse == 828);
+    CHECK(order_kind::kAskAround == 829);
+    CHECK(event_kind::kThievesChoice == 120);
+    CHECK(event_kind::kCaseClosed == 125);
+    CHECK(event_kind::kLastTheftEvent == 129);
     CHECK_FALSE(order_kind::is_proposal(order_kind::kSettleProposal));
     CHECK(event_kind::kConflictOpened == 52);
     CHECK(event_kind::kLastConflictEvent == 69);
