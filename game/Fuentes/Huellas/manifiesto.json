@@ -43,8 +43,9 @@
   "escala_altura_mm": 27.0
  },
  "cadencia": {
-  "vaca": "zancada al paso unos 56 cm; separación entre manos unos 20 cm; la pata trasera pisa a 3-9 cm de la delantera",
-  "persona": "paso de unos 35 cm (zancada 69 cm), pies a ±5,5 cm de la línea y la punta abierta unos 7 grados",
+  "vaca": "zancada (de una pata a la misma pata) de unos 110 cm (1,0-1,2 m), es decir, una huella de cada lado cada ~55 cm; separación entre manos unos 20 cm; la pata trasera pisa a 1,5-4,5 cm de la delantera. [SIN VERIFICAR]: orden de magnitud de Iria (la alzada o algo más, arreada) y escala de vacas lecheras de ~145 cm, cuya zancada se mide en huellas en Telezhenko (2009, animal 3(12): 1746-1753, doi 10.1017/S1751731109990644); la cifra absoluta de ese artículo no se ha leído (texto de pago)",
+  "persona": "paso de unos 58 cm (55-65; zancada 1,16 m), pies a ±5,5 cm de la línea y la punta abierta unos 7 grados. [RECONSTRUCCIÓN]: regla del paso ~0,4 × estatura [SIN VERIFICAR], algo menos en barro, de noche y arreando",
+  "calzado": "en un robo de otoño o invierno, dos de cada tres con zapato (indumentaria-y-aspecto.md 2.6); en verano, al revés",
   "variacion": "rotar ±3 grados, escalar 0,92-1,06 y elegir paso al azar; no repetir la misma calca dos veces seguidas"
  },
  "presupuesto": "Calcas DBuffer de 256 px (pezuñas) y 512 px (pie y zapato): 18 juegos de 4 texturas, unos pocos MB. Antía fija cuántas calcas por robo (se propone un tope de ~300 en pantalla y la tira de lejos).",
@@ -67,7 +68,7 @@
    "profundidad_fresca_mm": 22.0,
    "escala_altura_mm": 33.0,
    "tamano_de": "108 cm a la cruz (101-116), biblia ganado-rebanos-y-manejo.md",
-   "certeza": "reconstruccion: forma de pezuña de vacuno; tamaño escalado a la alzada del castro (la vaca Dexter de 97-107 cm deja unos 9-10 cm)",
+   "certeza": "reconstruccion: forma de pezuña de vacuno; tamaño escalado a la alzada del castro (que la vaca Dexter de 97-107 cm deje unos 9-10 cm es [SIN VERIFICAR])",
    "texturas": {
     "Fresca": "T_Huella_Vaca_Fresca_{BC,N,ORM,H}",
     "Media": "T_Huella_Vaca_Media_{BC,N,ORM,H}",
@@ -103,8 +104,8 @@
    "nombre": "Cabra",
    "rotulo": "Cabra",
    "huella_mm": [
-    56,
-    42
+    54,
+    40
    ],
    "calca_cm": [
     10.0,
@@ -116,8 +117,8 @@
    ],
    "profundidad_fresca_mm": 12.0,
    "escala_altura_mm": 18.0,
-   "tamano_de": "64 cm a la cruz (un solo animal romanizado), biblia",
-   "certeza": "reconstruccion: pezuña de cabra, puntas romas y abiertas; tamaño escalado a la alzada",
+   "tamano_de": "sin alzada prerromana en la biblia (64 cm es un solo animal de un castro romanizado): como la oveja, 5-5,5 cm",
+   "certeza": "reconstruccion: pezuña de cabra, puntas romas y abiertas; tamaño como el de la oveja (Iria)",
    "texturas": {
     "Fresca": "T_Huella_Cabra_Fresca_{BC,N,ORM,H}",
     "Media": "T_Huella_Cabra_Media_{BC,N,ORM,H}",
@@ -141,8 +142,8 @@
    ],
    "profundidad_fresca_mm": 14.0,
    "escala_altura_mm": 21.0,
-   "tamano_de": "58 cm y unos 40 kg, «como un jabalí» (tools/render/README.md)",
-   "certeza": "reconstruccion: pezuña de cerdo primitivo con las pezuñas accesorias marcadas en barro blando, como el jabalí",
+   "tamano_de": "sin dato en la biblia; el modelo del juego mide 58 cm y unos 40 kg, «como un jabalí» (tools/render/README.md, reconstrucción)",
+   "certeza": "reconstruccion: pezuña de cerdo primitivo, puntas romas y algo abiertas, con las accesorias marcadas por fuera en barro blando, como el jabalí",
    "texturas": {
     "Fresca": "T_Huella_Cerdo_Fresca_{BC,N,ORM,H}",
     "Media": "T_Huella_Cerdo_Media_{BC,N,ORM,H}",
@@ -154,7 +155,7 @@
    "rotulo": "Pie descalzo",
    "huella_mm": [
     245,
-    92
+    96
    ],
    "calca_cm": [
     32.0,
@@ -191,8 +192,8 @@
    ],
    "profundidad_fresca_mm": 11.0,
    "escala_altura_mm": 16.5,
-   "tamano_de": "el mismo pie con zapato bajo de cuero de una pieza, atado con correa",
-   "certeza": "RECONSTRUCCION por analogia (Durrnberg, s. II a. C.; biblia indumentaria-y-aspecto.md 2.6): sin tacón, sin clavos, suela de cuero blando; ningún zapato castreño conservado. Pregunta abierta para Iria",
+   "tamano_de": "el mismo pie con zapato bajo de cuero de una pieza (1,5 cm más largo; la correa va por el empeine)",
+   "certeza": "RECONSTRUCCION (Durrnberg; indumentaria-y-aspecto.md 2.6): una pieza, sin costura ni correa en la planta, sin tacón ni clavos; la huella copia el pie (más ancha delante, punta hacia el dedo gordo); ningún zapato castreño conservado",
    "texturas": {
     "Fresca": "T_Huella_Zapato_Fresca_{BC,N,ORM,H}",
     "Media": "T_Huella_Zapato_Media_{BC,N,ORM,H}",

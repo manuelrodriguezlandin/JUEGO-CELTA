@@ -37,22 +37,22 @@ STEPS = [("Fresca", "fresca"), ("Media", "medio borrada"), ("Perdida", "casi per
 KINDS = {
     "Vaca": dict(label="Vaca", len=95, wid=90, box=160, res=256, depth=22.0, seed=11,
                  alzada="108 cm a la cruz (101-116), biblia ganado-rebanos-y-manejo.md",
-                 certeza="reconstruccion: forma de pezuña de vacuno; tamaño escalado a la alzada del castro (la vaca Dexter de 97-107 cm deja unos 9-10 cm)"),
+                 certeza="reconstruccion: forma de pezuña de vacuno; tamaño escalado a la alzada del castro (que la vaca Dexter de 97-107 cm deje unos 9-10 cm es [SIN VERIFICAR])"),
     "Oveja": dict(label="Oveja", len=52, wid=40, box=100, res=256, depth=12.0, seed=12,
                   alzada="50 cm a la cruz (45-60), biblia",
                   certeza="reconstruccion: pezuña de oveja primitiva (tipo Soay); tamaño escalado a la alzada"),
-    "Cabra": dict(label="Cabra", len=56, wid=42, box=100, res=256, depth=12.0, seed=13,
-                  alzada="64 cm a la cruz (un solo animal romanizado), biblia",
-                  certeza="reconstruccion: pezuña de cabra, puntas romas y abiertas; tamaño escalado a la alzada"),
+    "Cabra": dict(label="Cabra", len=54, wid=40, box=100, res=256, depth=12.0, seed=13,
+                  alzada="sin alzada prerromana en la biblia (64 cm es un solo animal de un castro romanizado): como la oveja, 5-5,5 cm",
+                  certeza="reconstruccion: pezuña de cabra, puntas romas y abiertas; tamaño como el de la oveja (Iria)"),
     "Cerdo": dict(label="Cerdo", len=50, wid=42, box=100, res=256, depth=14.0, seed=14,
-                  alzada="58 cm y unos 40 kg, «como un jabalí» (tools/render/README.md)",
-                  certeza="reconstruccion: pezuña de cerdo primitivo con las pezuñas accesorias marcadas en barro blando, como el jabalí"),
-    "Pie": dict(label="Pie descalzo", len=245, wid=92, box=320, res=512, depth=14.0, seed=15,
+                  alzada="sin dato en la biblia; el modelo del juego mide 58 cm y unos 40 kg, «como un jabalí» (tools/render/README.md, reconstrucción)",
+                  certeza="reconstruccion: pezuña de cerdo primitivo, puntas romas y algo abiertas, con las accesorias marcadas por fuera en barro blando, como el jabalí"),
+    "Pie": dict(label="Pie descalzo", len=245, wid=96, box=320, res=512, depth=14.0, seed=15,
                 alzada="varón de 163 cm (biblia indumentaria-y-aspecto.md); pie ~15 % de la estatura",
                 certeza="reconstruccion: pie adulto descalzo; la estatura es reconstrucción de la biblia"),
     "Zapato": dict(label="Zapato de cuero", len=260, wid=100, box=320, res=512, depth=11.0, seed=16,
-                   alzada="el mismo pie con zapato bajo de cuero de una pieza, atado con correa",
-                   certeza="RECONSTRUCCION por analogia (Durrnberg, s. II a. C.; biblia indumentaria-y-aspecto.md 2.6): sin tacón, sin clavos, suela de cuero blando; ningún zapato castreño conservado. Pregunta abierta para Iria"),
+                   alzada="el mismo pie con zapato bajo de cuero de una pieza (1,5 cm más largo; la correa va por el empeine)",
+                   certeza="RECONSTRUCCION (Durrnberg; indumentaria-y-aspecto.md 2.6): una pieza, sin costura ni correa en la planta, sin tacón ni clavos; la huella copia el pie (más ancha delante, punta hacia el dedo gordo); ningún zapato castreño conservado"),
 }
 
 # Trail strip: 6.4 m x 0.8 m, 2 mm per pixel while building.
@@ -169,15 +169,15 @@ def claw(length, width, tip, side, gap):
 def hoof_polys(k):
     L, W = k["len"], k["wid"]
     name = k["label"]
-    tip = {"Vaca": 0, "Oveja": 1, "Cabra": 2, "Cerdo": 1}[name]
-    gap = {"Vaca": 0.10, "Oveja": 0.09, "Cabra": 0.12, "Cerdo": 0.08}[name] * W
+    tip = {"Vaca": 0, "Oveja": 1, "Cabra": 2, "Cerdo": 0}[name]   # pig: blunt (Iria, change 4)
+    gap = {"Vaca": 0.10, "Oveja": 0.09, "Cabra": 0.12, "Cerdo": 0.14}[name] * W
     cw = (W - gap) / 2 * (0.78 if tip != 2 else 0.74)
     polys = [(claw(L, cw, tip, s, gap), 255) for s in (-1, 1)]
     press = []
     if name == "Cerdo":
         # dewclaws behind and outside, in soft mud (wild-boar-like)
         for s in (-1, 1):
-            press.append(ellipse(s * W * 0.42, L * 0.62, W * 0.10, L * 0.12, rot=s * 0.25))
+            press.append(ellipse(s * W * 0.50, L * 0.62, W * 0.10, L * 0.11, rot=s * 0.30))
     if name == "Vaca":
         # dewclaws only as faint dimples (deep mud)
         for s in (-1, 1):
@@ -205,26 +205,33 @@ def foot_polys(k, shoe: bool):
             sole.append((0.04 * W - half + arch, y))
         polys.append((sole, 255))
         polys.append((ellipse(0.0, L * 0.36, W * 0.30, L * 0.15), 255))       # heel
-        polys.append((ellipse(-0.04 * W, -L * 0.17, W * 0.46, L * 0.11), 255))  # ball
-        toes = [(-0.28, -0.40, 0.15, 0.085), (-0.06, -0.385, 0.075, 0.05), (0.09, -0.365, 0.065, 0.045),
-                (0.22, -0.335, 0.06, 0.04), (0.33, -0.295, 0.055, 0.037)]
+        polys.append((ellipse(-0.04 * W, -L * 0.17, W * 0.50, L * 0.115), 255))  # ball (wide: often barefoot)
+        toes = [(-0.31, -0.40, 0.15, 0.085), (-0.07, -0.385, 0.075, 0.05), (0.10, -0.365, 0.065, 0.045),
+                (0.25, -0.335, 0.06, 0.04), (0.38, -0.295, 0.055, 0.037)]
         for tx, ty, rx, ry in toes:
             polys.append((ellipse(tx * W, ty * L, rx * W, ry * L), 255))
     else:
-        # low one-piece leather shoe: whole sole, rounded toe, no heel step
-        sole = []
-        n = 90
-        for i in range(n):
-            a = 2 * math.pi * i / n
-            ca, sa = math.cos(a), math.sin(a)
-            y = L * 0.5 * sa
-            t = 0.5 - sa * 0.5          # 0 heel .. 1 toe
-            half = W * 0.5 * (0.70 + 0.26 * math.sin(math.pi * min(1.0, t * 1.05)) + 0.16 * (t - 0.5))
-            waist = 1.0 - 0.10 * math.exp(-((t - 0.45) / 0.14) ** 2) * (1 if ca < 0 else 0.4)
-            sx = math.copysign(abs(ca) ** 0.7, ca)
-            y = L * 0.5 * math.copysign(abs(sa) ** 0.8, sa)
-            sole.append((half * sx * waist + 0.02 * W * t, y))
-        polys.append((sole, 255))
+        # low one-piece leather shoe (Iria, README of the prints, change 3): the soft
+        # leather copies the foot: wide forefoot (~W), narrow heel (~0.68 W), round
+        # toe leaning to the big toe (-x on a right foot), no seam nor strap mark.
+        def width(t):
+            base = 0.68 + 0.32 * smoothstep(0.30, 0.72, t)
+            heel = math.sqrt(max(0.0, min(1.0, t / 0.13)) * (2 - max(0.0, min(1.0, t / 0.13))))
+            toe = math.sqrt(max(0.0, min(1.0, (1 - t) / 0.22)) * (2 - max(0.0, min(1.0, (1 - t) / 0.22))))
+            return W * base * heel * toe
+
+        def centre(t):
+            return -0.12 * W * smoothstep(0.62, 1.0, t) + 0.03 * W * (1 - smoothstep(0.0, 0.4, t))
+
+        n = 70
+        lateral, medial = [], []
+        for i in range(n + 1):
+            t = i / n
+            y = L * (0.5 - t)
+            w = width(t)
+            lateral.append((centre(t) + 0.52 * w * (1 - 0.30 * smoothstep(0.70, 1.0, t)), y))   # the little-toe side rounds off first
+            medial.append((centre(t) - 0.48 * w, y))
+        polys.append((lateral + medial[::-1], 255))
     return polys
 
 
@@ -279,7 +286,7 @@ def print_height(name, rng_seed=None, shape_override=None):
         Hrel = np.minimum(Hrel, -k["depth"] * dep * P)
     if name in ("Pie", "Zapato"):
         if shoe:
-            # gathered leather: faint creases at the toe and heel, a seam line at the back
+            # gathered leather: faint creases at the toe and heel
             yy, xx = np.mgrid[0:res, 0:res].astype(np.float64)
             x = (xx + 0.5) * mm_px - centre[0]
             y = (yy + 0.5) * mm_px - centre[1]
@@ -287,8 +294,7 @@ def print_height(name, rng_seed=None, shape_override=None):
             creases = np.sin(ang * 22.0) * np.exp(-((y + 0.40 * k["len"]) / (0.08 * k["len"])) ** 2)
             ang2 = np.arctan2(y - 0.40 * k["len"], x)
             creases += 0.7 * np.sin(ang2 * 18.0) * np.exp(-((y - 0.44 * k["len"]) / (0.06 * k["len"])) ** 2)
-            seam = np.exp(-(x / 1.2) ** 2) * smoothstep(0.30, 0.48, y / k["len"])
-            Hrel += M * (0.25 * creases + 0.5 * seam)
+            Hrel += M * 0.25 * creases   # no seam nor strap on the sole (Iria, change 3)
         else:
             # skin ridges are invisible in mud; toe pads only
             pass
@@ -389,7 +395,7 @@ def material(H, M, water, wet, mm_px, step, rng):
         alb = alb * (1 + 0.20 * top[..., None])
     alb = alb * (1 - 0.25 * wet[..., None])
     alb = alb * (1 - water[..., None]) + (0.45 * alb + WATER * 0.4) * water[..., None]
-    rough = 0.62 - 0.22 * squeeze - 0.20 * wet
+    rough = 0.66 - 0.10 * squeeze - 0.20 * wet   # xabre is sandy: the fresh walls barely shine (Iria)
     rough = rough * (1 - water) + 0.06 * water
     rough = np.clip(rough + 0.06 * fbm(shape, rng, cells=5 / mm_px, octaves=2), 0.04, 0.95)
     gy, gx = np.gradient(blur(H, 0.5), mm_px)
@@ -457,7 +463,7 @@ def build_trail(rng):
     # three cows walking to the right (+x), driven away; hind feet overstep the fronts
     lanes = [(260.0, 0.0), (430.0, 180.0), (560.0, 420.0)]
     for lane_y, start in lanes:
-        step = 560.0 * rng.uniform(0.95, 1.05)       # stride of a small cow at a walk
+        step = 1100.0 * rng.uniform(0.95, 1.05)      # stride (same foot to same foot) of a 108 cm cow driven at a walk
         straddle = 200.0
         x = start + rng.uniform(-40, 40)
         j = 0
@@ -474,7 +480,7 @@ def build_trail(rng):
             x += step
     # two people behind, walking the same way: one barefoot, one in leather shoes
     for who, lane_y, start in (("Pie", 330.0, 60.0), ("Zapato", 520.0, 0.0)):
-        step = 690.0 * rng.uniform(0.95, 1.05)      # one step (left to right foot)
+        step = 1160.0 * rng.uniform(0.95, 1.05)     # stride (two steps of ~58 cm: mud, night, driving cattle)
         x = start
         side = -1
         j = 0
@@ -595,8 +601,9 @@ def write_manifest(out_dir):
             "escala_altura_mm": 27.0,
         },
         "cadencia": {
-            "vaca": "zancada al paso unos 56 cm; separación entre manos unos 20 cm; la pata trasera pisa a 3-9 cm de la delantera",
-            "persona": "paso de unos 35 cm (zancada 69 cm), pies a ±5,5 cm de la línea y la punta abierta unos 7 grados",
+            "vaca": "zancada (de una pata a la misma pata) de unos 110 cm (1,0-1,2 m), es decir, una huella de cada lado cada ~55 cm; separación entre manos unos 20 cm; la pata trasera pisa a 1,5-4,5 cm de la delantera. [SIN VERIFICAR]: orden de magnitud de Iria (la alzada o algo más, arreada) y escala de vacas lecheras de ~145 cm, cuya zancada se mide en huellas en Telezhenko (2009, animal 3(12): 1746-1753, doi 10.1017/S1751731109990644); la cifra absoluta de ese artículo no se ha leído (texto de pago)",
+            "persona": "paso de unos 58 cm (55-65; zancada 1,16 m), pies a ±5,5 cm de la línea y la punta abierta unos 7 grados. [RECONSTRUCCIÓN]: regla del paso ~0,4 × estatura [SIN VERIFICAR], algo menos en barro, de noche y arreando",
+            "calzado": "en un robo de otoño o invierno, dos de cada tres con zapato (indumentaria-y-aspecto.md 2.6); en verano, al revés",
             "variacion": "rotar ±3 grados, escalar 0,92-1,06 y elegir paso al azar; no repetir la misma calca dos veces seguidas",
         },
         "presupuesto": "Calcas DBuffer de 256 px (pezuñas) y 512 px (pie y zapato): 18 juegos de 4 texturas, unos pocos MB. Antía fija cuántas calcas por robo (se propone un tope de ~300 en pantalla y la tira de lejos).",
@@ -655,7 +662,7 @@ def lamina(path):
             d.rectangle([x0 + 10, by, x0 + 10 + px, by + 5], fill=(240, 236, 228))
             d.text((x0 + 16 + px, by - 7), f"{bar_mm // 10} cm", font=font(14), fill=(240, 236, 228))
     ys = head + 3 * CELL + 30
-    d.text((24, ys), "Tira de rastro (6,4 × 0,8 m): tres vacas robadas y, detrás, dos personas, una descalza y otra con zapato de cuero; van hacia la derecha.",
+    d.text((24, ys), "Tira de rastro (6,4 × 0,8 m): tres vacas robadas (zancada ~1,1 m) y, detrás, dos personas (paso ~58 cm), una descalza y otra con zapato de cuero; van hacia la derecha.",
            font=font(19, True), fill=(235, 228, 214))
     ys += 40
     Ht, Mt, At = build_trail(np.random.default_rng(777))
@@ -671,10 +678,10 @@ def lamina(path):
         ys += strip_h + 34
     cap = [
         "Qué es: calcas (decals) propias hechas por código (numpy), con sus mapas de color, normal, rugosidad y altura; esta lámina las sombrea desde arriba. NO es Unreal ni una captura del juego.",
-        "Tamaños: escalados a las alzadas de la biblia (vaca 108 cm, oveja 50 cm, cabra 64 cm, cerdo 58 cm) y a un pie de varón de 163 cm. Formas y hondura: reconstrucción.",
-        "Calzado: RECONSTRUCCIÓN por analogía (zapatos de cuero de Dürrnberg, Austria, s. II a. C.): zapato bajo de una pieza, sin tacón ni clavos. No se conserva ningún zapato castreño; pendiente de Iria.",
+        "Tamaños: vaca y oveja escaladas a las alzadas de la biblia (108 y 50 cm); cabra como la oveja; cerdo sin dato en la biblia (modelo de 58 cm); pie de varón de 163 cm. Formas y hondura: reconstrucción.",
+        "Calzado: RECONSTRUCCIÓN por analogía (zapatos de cuero de Dürrnberg, Austria, s. II a. C.): zapato bajo de una pieza, sin costura ni correa en la planta, sin tacón ni clavos. No se conserva ningún zapato castreño (revisado por Iria).",
         "Pasos y núcleo: fresca = sin lluvia; medio borrada = llovió la noche o la mañana y el rastro se sigue; casi perdida = «llovió de madrugada: no hay huellas que seguir» (kHowRain).",
-        "Tabla completa en game/Fuentes/Huellas/manifiesto.json. Generado por tools/render/huellas_juego.py (Xoán, 24-12-2026).",
+        "Tabla completa en game/Fuentes/Huellas/manifiesto.json. Generado por tools/render/huellas_juego.py (Xoán, 24-12-2026; cambios de Iria del mismo día).",
     ]
     for i, line in enumerate(cap):
         d.text((24, ys + 6 + i * 30), line, font=font(16), fill=(214, 206, 192))
