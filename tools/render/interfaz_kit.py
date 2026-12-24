@@ -714,12 +714,12 @@ NEW_ICONS = {
                       '<path d="M24 5.5 C20 12 15.5 17.5 15.5 23 C15.5 28 19.3 31.5 24 31.5 C28.7 31.5 32.5 28 32.5 23 '
                       'C32.5 17.5 28 12 24 5.5 Z"/><path d="M20 24.5 C20 26.8 21.4 28.3 23.2 28.7" stroke-width="1.6" opacity=".8"/>'
                       '<path d="M5 39.5 C9 36.5 13 42.5 17 39.5 C21 36.5 25 42.5 29 39.5 C33 36.5 37 42.5 43 39.5"/></g>'),
-    # Stone at hand: a granite boulder of the hill rising out of the ground with its cracks (not the heap of ic-piedra).
+    # Stone at hand: loose granite boulders of the hill, rounded and uneven, lying apart on the ground (not stacked
+    # like the heap of ic-piedra, and no dome: Iria 24-12, at 24 px a dome reads as a hut or an oven).
     "ic-ayuda-piedra": ('<g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">'
-                        '<path d="M6 40 L7.5 31 C9 25.5 13 21.5 19 20.5 L27.5 20 C32.5 20.5 36.5 24.5 37 30.5 L37.5 40"/>'
-                        '<path d="M11.5 28 C16 26.3 24 26 33.5 27.3" stroke-width="1.7"/>'
-                        '<path d="M22.5 26.4 L21 33 L23.5 40" stroke-width="1.7"/>'
-                        '<path d="M33.5 40 L34.5 35.5 C35.5 33.5 38 32.8 40.5 33.3 C42.8 34 44 36.5 44 40"/>'
+                        '<path d="M3.5 40 L4.5 35.5 L8.5 31.5 L14.5 30.5 L19 32.5 L20.5 37 L20 40"/>'
+                        '<path d="M22.5 40 L23 33 L26.5 27.5 L33 25.5 L39.5 27 L43.5 32 L44.5 40"/>'
+                        '<path d="M14 40 L15.5 37.5 L19.5 37 M27.5 31 L31 33 L35 31.5" stroke-width="1.6" opacity=".8"/>'
                         '<path d="M2.5 40.5 H45.5"/></g>'),
 }
 ICON_SETS = {
@@ -746,7 +746,7 @@ ICON_WHAT = {"ic-estacion": "estación", "ic-tiempo": "tiempo del día", "ic-com
              "ic-ayuda-pendiente": "ayuda al colocar: pendiente (suelo llano o en cuesta bajo el solar)",
              "ic-ayuda-abrigo": "ayuda al colocar: abrigo del viento (detrás del parapeto o del cerro)",
              "ic-ayuda-agua": "ayuda al colocar: agua cerca (minutos a la fuente o al arroyo)",
-             "ic-ayuda-piedra": "ayuda al colocar: piedra a mano (bolos y afloramientos de granito cerca)"}
+             "ic-ayuda-piedra": "ayuda al colocar: piedra a mano (bolos sueltos de granito cerca)"}
 
 
 def icon_bodies():

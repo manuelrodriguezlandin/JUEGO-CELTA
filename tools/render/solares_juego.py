@@ -11,9 +11,10 @@ the ground at the centre, Blender +X = Unreal +X, the door at +X, UV0 in metres,
   measuring cord coiled at the foot of the centre stake (slot "cordel": its material takes the state of the site);
 * SM_Solar_D4_Surco / SM_Solar_D5_Surco: the wall line scratched in the ground with a stick (slot "tierra");
 * SM_Solar_Remate_Bueno / _Regular / _Malo: what is tied on top of the centre stake, so that the state of the site
-  has a shape and not only a colour (construccion.md 5.7): a sprig of broom, a hank of cord with its loop, a stake
-  tied across. An interface convention drawn with the things of the work, not a historical practice;
-* the ghost hut: no new mesh. The LOD2 of the daub and the roof (game/Fuentes/Cabanas) with M_Lethes_Fantasma, whose
+  has a shape and not only a colour (construccion.md 5.7): a sprig of broom («retama»), a hank of cord with its
+  loop, two stakes crossed obliquely (an aspa, never + nor a Latin cross). An interface convention drawn with the things of the work, not a historical practice;
+* the ghost hut: SM_Fantasma_D4/D5, one clean shell the size of the dwelling (the LOD2 bulged like an onion under
+  a veil), with M_Lethes_Fantasma, whose
   two states ("se puede" and "no se puede") are in the manifest; "no se puede" adds diagonal hatching, so it does
   not depend on the colour either;
 * the painting layer: T_Pintar_Campo, T_Pintar_Pasto (tileable, one tile = one 2 x 2 m crop tile of
@@ -52,20 +53,21 @@ KIT = os.path.join(ROOT, "game", "Fuentes", "Interfaz")
 FONTS = os.path.join(ROOT, "tools", "render", "maqueta_menus", "fuentes")
 LODS = cj.LODS
 
-# the cord is a new surface: hemp-free plant fibre (bark of lime or willow, rush, nettle; oficios-y-artesania.md 8)
-cj.SLOTS.setdefault("cordel", ("cordel de fibra vegetal torcida (corteza, junco u ortiga; nunca lino ni cáñamo "
+# the cord is a new surface: hemp-free plant fibre (bark, rush or twisted wool; oficios-y-artesania.md 8;
+# no nettle: not attested in Galicia, Iria 24-12)
+cj.SLOTS.setdefault("cordel", ("cordel de fibra vegetal torcida (corteza, junco o lana torcida; nunca lino ni cáñamo "
                                "seguros): su material toma el estado del solar", (0.32, 0.25, 0.15), 0.9))
-cj.SLOTS.setdefault("ramo", ("rama verde de xesta (Cytisus) recién cortada, atada en la estaca central",
+cj.SLOTS.setdefault("ramo", ("rama verde de retama (xesta, Cytisus) recién cortada, atada en la estaca central",
                              (0.045, 0.085, 0.03), 0.8))
 
 # Kit palette (game/Fuentes/Interfaz/manifiesto.json, «paleta»). The three states of the site, from the cord and
 # what is tied on the centre stake; they differ in lightness too (cream, ochre, red earth) for colour-blind eyes.
 PAL = json.load(open(os.path.join(KIT, "manifiesto.json"), encoding="utf-8"))["paleta"]
 STATES = {
-    "bueno": dict(color=PAL["papel"], remate="SM_Solar_Remate_Bueno", que="buen sitio: cordel claro y ramo de xesta"),
+    "bueno": dict(color=PAL["papel"], remate="SM_Solar_Remate_Bueno", que="buen sitio: cordel claro y ramo de retama"),
     "regular": dict(color=PAL["ocre"], remate="SM_Solar_Remate_Regular", que="regular: cordel ocre y madeja con su lazo"),
     "malo": dict(color=PAL["almagre"], remate="SM_Solar_Remate_Malo",
-                 que="malo: cordel almagre y una estaca atada en cruz"),
+                 que="malo: cordel almagre y dos estacas atravesadas en aspa (X), nunca en +"),
 }
 GHOST = {
     "se_puede": dict(color_base=PAL["papel_claro"], color_borde=PAL["ambar"], opacidad=0.30, opacidad_borde=0.75,
@@ -190,20 +192,30 @@ def furrow(D, lod, rng):
 
 
 def top_good(lod, rng):
-    """A sprig of broom (Cytisus) tied on: bushy silhouette."""
+    """A sprig of broom (Cytisus, «retama» to the player) tied on: a few thin green rods that fork and splay out
+    and droop at the tips, an open bush and not a bunch of blades."""
     m = cj.Mesh()
-    n = (26, 12, 6)[lod]
+    n = (9, 6, 4)[lod]
+    base = np.array([0.0, 0.0, CENTRE_H - 0.05])
     for k in range(n):
-        a = 2 * math.pi * k / n + rng.uniform(-0.2, 0.2)
-        tilt = rng.uniform(0.15, 0.55)
-        L = rng.uniform(0.22, 0.34)
-        b = np.array([0.0, 0.0, CENTRE_H - 0.06])
+        a = 2 * math.pi * k / n + rng.uniform(-0.3, 0.3)
+        tilt = rng.uniform(0.35, 0.9)
+        L = rng.uniform(0.26, 0.4)
         d = np.array([math.sin(tilt) * math.cos(a), math.sin(tilt) * math.sin(a), math.cos(tilt)])
-        pts = [b, b + d * L * 0.5 + np.array([0, 0, 0.01]), b + d * L + np.array([0, 0, -0.02 * L])]
-        cj.tube(m, pts, [0.007, 0.005, 0.0025], (4, 3, 3)[lod], "ramo", col=(0.1, 0.0, rng.uniform(0.3, 0.8)),
-                caps=False)
+        pts = [base + d * L * t + np.array([0, 0, -0.35 * L * t * t * math.sin(tilt)]) for t in np.linspace(0, 1, 5)]
+        cj.tube(m, pts, [0.005, 0.004, 0.003, 0.0022, 0.0012], (4, 3, 3)[lod], "ramo",
+                col=(0.1, 0.0, rng.uniform(0.3, 0.8)), caps=False)
+        for f in range((3, 2, 0)[lod]):          # side rods forking from the upper half
+            t0 = rng.uniform(0.35, 0.8)
+            p0 = base + d * L * t0 + np.array([0, 0, -0.35 * L * t0 * t0 * math.sin(tilt)])
+            a2 = a + rng.choice([-1, 1]) * rng.uniform(0.4, 0.9)
+            t2 = tilt + rng.uniform(-0.2, 0.3)
+            d2 = np.array([math.sin(t2) * math.cos(a2), math.sin(t2) * math.sin(a2), math.cos(t2)])
+            l2 = L * rng.uniform(0.3, 0.5)
+            cj.tube(m, [p0, p0 + d2 * l2 * 0.5, p0 + d2 * l2 + np.array([0, 0, -0.25 * l2])], [0.0025, 0.0018, 0.001],
+                    3, "ramo", col=(0.1, 0.0, rng.uniform(0.3, 0.8)), caps=False)
     for t in range(2):
-        loop = [(0.036 * math.cos(2 * math.pi * s / 8), 0.036 * math.sin(2 * math.pi * s / 8), CENTRE_H - 0.05 + 0.01 * t)
+        loop = [(0.036 * math.cos(2 * math.pi * s / 8), 0.036 * math.sin(2 * math.pi * s / 8), CENTRE_H - 0.06 + 0.01 * t)
                 for s in range(9)]
         cj.tube(m, loop, 0.005, 3, "cordel", caps=False)
     return m
@@ -224,18 +236,19 @@ def top_fair(lod, rng):
 
 
 def top_bad(lod, rng):
-    """A stake tied across the top: a cross, the opposite of the bushy sprig."""
+    """Two stakes tied across each other over the head of the centre stake, both oblique (an aspa, X), at 55 degrees
+    from the horizontal: never one level and one upright (+) or a Latin cross, which would read as a Christian cross
+    (Iria, 24-12)."""
     m = cj.Mesh()
-    c = np.array([0.0, 0.0, CENTRE_H - 0.12])
-    d = np.array([math.cos(math.radians(40)), 0.0, math.sin(math.radians(40))])
-    pts = [c - d * 0.24 + np.array([0, 0.035, 0]), c + d * 0.24 + np.array([0, 0.035, 0])]
-    pts = [pts[0], (pts[0] + pts[1]) / 2, pts[1]]
-    cj.tube(m, pts, [0.02, 0.022, 0.019], (6, 5, 4)[lod], "corteza", col=(0.25, 0.0, 0.4))
-    d2 = np.array([-math.cos(math.radians(40)), 0.0, math.sin(math.radians(40))])
-    for t in range(3):
-        p = c + np.array([0, 0.018, 0]) + 0.01 * t * d2
-        loop = [p + 0.03 * (math.cos(2 * math.pi * s / 8) * d2 + math.sin(2 * math.pi * s / 8) * np.array([0, 1, 0]))
-                for s in range(9)]
+    c = np.array([0.0, 0.03, CENTRE_H - 0.02])
+    for k, sgn in enumerate((1, -1)):
+        d = np.array([sgn * math.cos(math.radians(55)), 0.0, math.sin(math.radians(55))])
+        off = np.array([0, 0.022 * (1 if k else -1), 0])
+        pts = [c + off - d * 0.22, c + off, c + off + d * 0.22]
+        cj.tube(m, pts, [0.018, 0.02, 0.017], (6, 5, 4)[lod], "corteza", col=(0.25, 0.0, 0.4))
+    for t in range(3):                           # the lashing round the crossing, against the head of the stake
+        z = c[2] - 0.012 + 0.012 * t
+        loop = [(0.045 * math.cos(2 * math.pi * s / 8), 0.03 + 0.03 * math.sin(2 * math.pi * s / 8), z) for s in range(9)]
         cj.tube(m, loop, 0.005, 3, "cordel", caps=False)
     return m
 
@@ -256,14 +269,20 @@ def catalogue():
                  ficha=base + ": cordel atado de estaca en estaca a %.0f cm del suelo, sin cruzar la puerta, y el "
                        "cordel de medir enrollado al pie de la estaca central. UV_Avance.u = tramo (0 = jamba "
                        "derecha): sirve para tenderlo poco a poco." % (TIE_Z * 100), capa="cordel", diametro_m=D),
+            dict(name="SM_Fantasma_%s" % tag, build=lambda lod, rng, D=D: ghost_hull(D, lod), capa="fantasma",
+                 diametro_m=D,
+                 ficha="Cabaña fantasma de %.0f m: una sola cáscara (pared y cono recto, hueco de la puerta a +X) con "
+                       "el tamaño de SM_Vivienda_%s; va con M_Lethes_Fantasma. Sustituye al LOD2 de la cabaña, que "
+                       "con veladura se abombaba como una cebolla y enseñaba sus caras de dentro. Igual en los tres "
+                       "LOD." % (D, tag)),
             dict(name="SM_Solar_%s_Surco" % tag, build=lambda lod, rng, D=D: furrow(D, lod, rng),
                  ficha=base + ": la línea de la pared (radio %.2f m) rayada con un palo, con los labios de tierra "
                        "más clara; Canales.R = fondo del surco. Pegado al suelo (1 cm); en ladera, mejor como "
                        "calco (decal) con la misma forma." % rc, capa="surco", diametro_m=D),
         ]
-    for key, fn, text in (("Bueno", top_good, "ramo de xesta atado a la cabeza de la estaca central (silueta de mata)"),
+    for key, fn, text in (("Bueno", top_good, "ramo de retama atado a la cabeza de la estaca central (silueta de mata abierta)"),
                           ("Regular", top_fair, "madeja de cordel enrollada con un lazo colgando (silueta de gancho)"),
-                          ("Malo", top_bad, "estaca atada de través (silueta de cruz)")):
+                          ("Malo", top_bad, "dos estacas atravesadas en aspa sobre la cabeza de la estaca central, a 55° de la horizontal (silueta de X; nunca en + ni latina)")):
         out.append(dict(name="SM_Solar_Remate_%s" % key, build=fn, capa="remate", estado=key.lower(),
                         ficha="Lo que va atado en la estaca central para decir el estado del solar con una forma, "
                               "no solo con el color: " + text + ". Convención de la interfaz hecha con cosas de la obra; "
@@ -275,14 +294,37 @@ def build_all():
     return [(p, [p["build"](lod, np.random.default_rng(cj.seed_of(p["name"]))) for lod in LODS]) for p in catalogue()]
 
 
+def ghost_hull(D, lod=0):
+    """The ghost hut as one clean shell (wall and straight cone, door gap at +X), the size of the dwelling of
+    cabanas_juego.py: under a translucent material the LOD2 shows its eave flare and its inner faces (it bulges like
+    an onion); a single shell shows only the outline of the hut. About 300 triangles."""
+    m = cj.Mesh()
+    _ri, rc, ro, apex = cj.hut_dims(D)
+    tanp = math.tan(math.radians(cj.PITCH_DEG))
+    run = rc + cj.OVERHANG + 0.08
+    z_eave = cj.H_WALL + 0.16 - cj.OVERHANG * tanp
+    z_wall = cj.H_WALL + 0.1
+    z_top = apex + 0.12
+    h = cj.door_half(ro)
+    nu = 40
+    angs = [h + (2 * math.pi - 2 * h) * i / nu for i in range(nu + 1)]
+    L = 2 * math.pi * ro
+    m.grid(lambda i, j: (ro * math.cos(angs[i]), ro * math.sin(angs[i]), z_wall * j), nu, 1, "barro",
+           lambda i, j: (L * i / nu, z_wall * j), uv1=lambda i, j: (i / nu, j))
+    na = 48
+    prof = [(run, z_eave), (run * 0.5, z_eave + (z_top - z_eave) * 0.5), (0.0, z_top)]
+    soffit = [(ro, z_wall), (run, z_eave)]
+    for rows, slot in ((soffit, "cubierta"), (prof, "cubierta")):
+        m.grid(lambda i, j, rows=rows: (rows[j][0] * math.cos(2 * math.pi * i / na),
+                                        rows[j][0] * math.sin(2 * math.pi * i / na), rows[j][1]),
+               na, len(rows) - 1, slot, lambda i, j, rows=rows: (2 * math.pi * rows[j][0] * i / na, rows[j][1]),
+               uv1=lambda i, j, rows=rows: (i / na, j / (len(rows) - 1)), wrap=True)
+    return m
+
+
 def ghost_meshes(D, lod=2):
-    """The LOD2 of the daub and the roof of a dwelling, the same meshes as game/Fuentes/Cabanas."""
-    tag = "D%d" % int(D)
-    out = []
-    for part, fn in (("Barro", cj.hut_daub), ("Cubierta", cj.hut_roof)):
-        name = "SM_Vivienda_%s_%s" % (tag, part)
-        out.append((name, fn(D, lod, np.random.default_rng(cj.seed_of(name)))))
-    return out
+    """The ghost of the plate: the shell of ghost_hull (SM_Fantasma_D4/D5)."""
+    return [("SM_Fantasma_D%d" % int(D), ghost_hull(D))]
 
 
 # ---------------------------------------------------------------------------------------- textures
@@ -350,7 +392,7 @@ def tex_tile_edge(size=TEX):
     line = np.clip(1.0 - e / 2.5, 0, 1)
     dash = (((i // 12) % 2) == 0).astype(float) * 0.6 + 0.4
     a = np.maximum(line[None, :] * dash[:, None], line[:, None] * dash[None, :])
-    return a * 0.7
+    return a * 0.45
 
 
 def tex_edge(rng, w=512, h=64):
@@ -365,6 +407,34 @@ def tex_edge(rng, w=512, h=64):
     a = np.clip(1.15 - dist, 0, 1) ** 0.7 * (0.75 + 0.25 * grain)
     a[dist > 1] = 0
     return a
+
+
+def tex_furrow(D, size=1024):
+    """The scratched wall line as a decal for slopes (the FBX furrow is flat): RGB earth (dark groove, lighter
+    lips of xabre), A mask. The texture spans 2 x (wall radius + 0.15 m) and is projected from above."""
+    rc, _Rs, _n = solar_dims(D)
+    half = rc + 0.15
+    rng = np.random.default_rng(int(D * 10) + 4602)
+    y, x = (np.mgrid[0:size, 0:size] + 0.5) / size * 2 * half - half
+    r = np.hypot(x, y)
+    ang = np.arctan2(y, x)
+    wob = sum(0.012 * rng.normal() * np.sin((k + 2) * ang + rng.uniform(0, 6.3)) for k in range(3))
+    d = np.abs(r - (rc + wob))                       # m from the groove line
+    groove = np.clip(1 - d / 0.018, 0, 1)
+    lips = np.clip(1 - np.abs(d - 0.03) / 0.02, 0, 1)
+    grain = periodic_noise(rng, size, (16, 32, 64))
+    a = np.clip(np.maximum(groove, lips * 0.75) * (0.7 + 0.3 * grain), 0, 1)
+    dark = np.array([0.16, 0.11, 0.07])
+    light = np.array([0.55, 0.45, 0.33])             # xabre turned up
+    k = np.clip(groove / (groove + lips + 1e-6), 0, 1)[..., None]
+    rgb = light * (1 - k) + dark * k
+    return rgb, a
+
+
+def save_colour(rgb, a, path):
+    from PIL import Image
+    img = np.dstack([np.clip(rgb * 255 + 0.5, 0, 255), np.clip(a * 255 + 0.5, 0, 255)]).astype(np.uint8)
+    Image.fromarray(img, "RGBA").save(path, optimize=True)
 
 
 def save_mask(a, path):
@@ -383,6 +453,16 @@ def write_textures():
         path = os.path.join(OUT_DIR, name + ".png")
         save_mask(a, path)
         out[name] = {"archivo": name + ".png", "px": [int(a.shape[1]), int(a.shape[0])]}
+    for D in (4.0, 5.0):
+        name = "T_Solar_D%d_Surco" % int(D)
+        rgb, a = tex_furrow(D)
+        save_colour(rgb, a, os.path.join(OUT_DIR, name + ".png"))
+        rc, _Rs, _n = solar_dims(D)
+        out[name] = {"archivo": name + ".png", "px": [int(a.shape[1]), int(a.shape[0])],
+                     "calco_cm": round(2 * (rc + 0.15) * 100, 1),
+                     "que": "el surco de la pared del solar de %.0f m como calco para ladera (color sRGB con alfa); "
+                            "calco cuadrado de calco_cm de lado, centrado en el solar, proyectado desde arriba "
+                            "unos 30 cm" % D}
     return out
 
 
@@ -417,8 +497,9 @@ def write_all(built):
                               % [round(c, 3) for c in cj.SLOTS["cordel"][1]],
         "fantasma": {
             "material": "M_Lethes_Fantasma",
-            "mallas": "El LOD2 de SM_Vivienda_D4_Barro y SM_Vivienda_D4_Cubierta (o D5) de game/Fuentes/Cabanas, "
-                      "con este material en todos sus slots; sin sombra (Cast Shadow apagado) ni colisión.",
+            "mallas": "SM_Fantasma_D4 o SM_Fantasma_D5 (una cáscara del tamaño de la cabaña), con este material en "
+                      "sus dos slots; sin sombra (Cast Shadow apagado) ni colisión. Antes era el LOD2 de la "
+                      "cabaña, que con veladura se abombaba como una cebolla (segunda pasada, 24-12).",
             "dominio": "Surface, Translucent, Unlit, two sided apagado, sin escribir profundidad; la veladura es "
                        "opacidad + contorno por Fresnel (exponente 2,5).",
             "parametros": "ColorBase, ColorBorde (sRGB de la tabla), Opacidad, OpacidadBorde, Rayado (0/1: rayas a "
@@ -436,7 +517,8 @@ def write_all(built):
                      "enteras (las que tienen el centro dentro del círculo del pincel), cada celda lleva una losa "
                      "de la textura de su tipo girada un múltiplo de 90° como las losas de cultivo, la rejilla de "
                      "T_Pintar_Losa encima y T_Pintar_Borde por el contorno de la zona. Tinte multiplicado por la "
-                     "luz del terreno (veladura, no color plano), opacidad 0,55." % cg.TILE,
+                     "luz del terreno (veladura, no color plano), opacidad 0,3-0,35; la rejilla, 0,4 de cerca y fundida "
+                     "a 0 entre 30 y 60 m de la cámara (si no, hace muaré a media distancia)." % cg.TILE,
             "tipos": {k: {"color": v["color"], "textura": v["textura"], "que": v["que"]} for k, v in PAINT.items()},
             "texturas": tex,
             "importar": "Blanco con alfa; sRGB apagado en el alfa no importa: Compression «Masks (no sRGB)» si se "
@@ -558,6 +640,16 @@ def ghost_material(name, st):
         nt.links.new(fac, mul.inputs[0])
         nt.links.new(k.outputs["Result"], mul.inputs[1])
         fac = mul.outputs[0]
+    geo = nt.nodes.new("ShaderNodeNewGeometry")
+    front = nt.nodes.new("ShaderNodeMath")
+    front.operation = "SUBTRACT"
+    front.inputs[0].default_value = 1.0
+    nt.links.new(geo.outputs["Backfacing"], front.inputs[1])
+    only = nt.nodes.new("ShaderNodeMath")
+    only.operation = "MULTIPLY"
+    nt.links.new(fac, only.inputs[0])
+    nt.links.new(front.outputs[0], only.inputs[1])
+    fac = only.outputs[0]
     mix = nt.nodes.new("ShaderNodeMixShader")
     nt.links.new(fac, mix.inputs[0])
     nt.links.new(tr.outputs[0], mix.inputs[1])
@@ -773,7 +865,7 @@ def plate(built, res, samples, threads):
             ob.location = (gx, gy, 0)
             ob.rotation_euler = (0, 0, math.radians(-90))
             ob.visible_shadow = False
-        marks.append(("2 · cabaña fantasma: " + st.replace("_", " "), (gx, gy + 3.4, 5.6)))
+        marks.append(("2 · cabaña fantasma: " + st.replace("_", " "), (gx, gy + 3.4, 5.2)))
     rock = cj.Mesh()                     # granite boulders on the «no» site: why it cannot go there
     rr = np.random.default_rng(5)
     for c, s in (((8.9, 2.3, 0.12), (0.9, 0.7, 0.5)), ((7.3, 0.6, 0.08), (0.55, 0.45, 0.32))):
@@ -788,8 +880,8 @@ def plate(built, res, samples, threads):
                            ("pasto", [(5.5, -7.0), (9.0, -8.2), (11.5, -7.4)], 2.8)):
         cells = paint_cells(origin, brush, r)
         col = PAINT[kind]["color"]
-        add_cells(cells, origin, overlay_material(kind, tex[kind], col, 0.5),
-                  overlay_material(kind + "_losa", tex["losa"], col, 0.55),
+        add_cells(cells, origin, overlay_material(kind, tex[kind], col, 0.34),
+                  overlay_material(kind + "_losa", tex["losa"], col, 0.4),
                   overlay_material(kind + "_borde", tex["borde"], col, 1.0), 0.01, rng)
         mx = np.mean([origin[0] + (i + 0.5) * cg.TILE for i, j in cells])
         my = max(origin[1] + (j + 1) * cg.TILE for i, j in cells)
@@ -892,16 +984,17 @@ def compose(src, inset, marks, size):
     dr.text((x0, y), "5 · estado del solar: cordel y remate", fill=rgb("ocre"), font=body)
     y += int(36 * k)
     im.paste(ins, (x0, y))
-    for j, st in enumerate(("bueno: ramo", "regular: madeja", "malo: cruz")):
+    for j, st in enumerate(("bueno: ramo", "regular: madeja", "malo: aspa")):
         tw = dr.textlength(st, font=small)
         cx = x0 + ins.width * (0.5 + (j - 1) * 0.3)
         dr.text((cx - tw / 2, y + ins.height + int(6 * k)), st, fill=rgb("texto"), font=small)
     cap = ("Lámina de muestra hecha en Blender (Cycles) sobre un suelo plano de prueba: no es Unreal, ni el terreno "
            "real de Castrolandín, ni la luz del juego. Estacas, cordel y surco: reconstrucción (no se sabe cómo se "
-           "replanteaba una cabaña; construccion.md, sección 9). El remate de la estaca central, la cabaña fantasma "
-           "(el LOD2 de la cabaña de 4 m con una veladura; «no se puede» lleva rayado, aquí por los bolos de granito) "
+           "replanteaba una cabaña; construccion.md, sección 9). Los remates de la estaca central (ramo de retama, madeja, "
+           "estacas en aspa) son una convención de la interfaz, no una costumbre castreña. La cabaña fantasma "
+           "(una cáscara del tamaño de la cabaña de 4 m con una veladura; «no se puede» lleva rayado, aquí por los bolos de granito) "
            "y la capa de pintar (losas de 2 m de campos_juego.py: campo rayado, pasto punteado; el anillo discontinuo "
-           "es el pincel) son convenciones de la interfaz, no objetos de la época. Iconos del kit de la interfaz. "
+           "es el pincel) también son interfaz, no objetos de la época. Iconos del kit de la interfaz. "
            "Todo, dibujo propio.")
     words, lines, cur = cap.split(), [], ""
     for wd in words:

@@ -6,9 +6,9 @@
  "slots": {
   "corteza": "roble y avellano con corteza: troncos, horcones, ramas",
   "madera": "roble descortezado y labrado: postes, durmiente, cabrios, leña hendida",
-  "cordel": "cordel de fibra vegetal torcida (corteza, junco u ortiga; nunca lino ni cáñamo seguros): su material toma el estado del solar",
+  "cordel": "cordel de fibra vegetal torcida (corteza, junco o lana torcida; nunca lino ni cáñamo seguros): su material toma el estado del solar",
   "tierra": "tierra y xabre sueltos de la obra",
-  "ramo": "rama verde de xesta (Cytisus) recién cortada, atada en la estaca central"
+  "ramo": "rama verde de retama (xesta, Cytisus) recién cortada, atada en la estaca central"
  },
  "lod_pantalla": [
   1.0,
@@ -19,7 +19,7 @@
   "bueno": {
    "color_cordel": "#e8dbbb",
    "remate": "SM_Solar_Remate_Bueno",
-   "que": "buen sitio: cordel claro y ramo de xesta"
+   "que": "buen sitio: cordel claro y ramo de retama"
   },
   "regular": {
    "color_cordel": "#e6b46e",
@@ -29,13 +29,13 @@
   "malo": {
    "color_cordel": "#7a2c0e",
    "remate": "SM_Solar_Remate_Malo",
-   "que": "malo: cordel almagre y una estaca atada en cruz"
+   "que": "malo: cordel almagre y dos estacas atravesadas en aspa (X), nunca en +"
   }
  },
  "estado_solar_regla": "El cordel lleva M_Lethes_Cordel con el parámetro Estado (0 bueno, 1 regular, 2 malo) y su color de la tabla, multiplicado por la fibra (base lineal [0.32, 0.25, 0.15]); en la estaca central va el remate del estado. Los tres colores se distinguen también por claridad (crema, ocre, almagre) y la forma del remate lo dice sin color.",
  "fantasma": {
   "material": "M_Lethes_Fantasma",
-  "mallas": "El LOD2 de SM_Vivienda_D4_Barro y SM_Vivienda_D4_Cubierta (o D5) de game/Fuentes/Cabanas, con este material en todos sus slots; sin sombra (Cast Shadow apagado) ni colisión.",
+  "mallas": "SM_Fantasma_D4 o SM_Fantasma_D5 (una cáscara del tamaño de la cabaña), con este material en sus dos slots; sin sombra (Cast Shadow apagado) ni colisión. Antes era el LOD2 de la cabaña, que con veladura se abombaba como una cebolla (segunda pasada, 24-12).",
   "dominio": "Surface, Translucent, Unlit, two sided apagado, sin escribir profundidad; la veladura es opacidad + contorno por Fresnel (exponente 2,5).",
   "parametros": "ColorBase, ColorBorde (sRGB de la tabla), Opacidad, OpacidadBorde, Rayado (0/1: rayas a 45° en WorldPosition, 25 cm de paso, la mitad llena) y, en el juego, Pulso (0-1: el contorno sube un 20 % una vez al cambiar de estado; nunca parpadea).",
   "estados": {
@@ -61,7 +61,7 @@
  "pintar": {
   "material": "M_Lethes_Pintar (calco del terreno, o capa del material del terreno como en referencias-distancias.md §4, mejora 6)",
   "losa_m": 2.0,
-  "regla": "La capa sigue la rejilla de 2 m de las losas de campos_juego.py: el pincel pinta celdas enteras (las que tienen el centro dentro del círculo del pincel), cada celda lleva una losa de la textura de su tipo girada un múltiplo de 90° como las losas de cultivo, la rejilla de T_Pintar_Losa encima y T_Pintar_Borde por el contorno de la zona. Tinte multiplicado por la luz del terreno (veladura, no color plano), opacidad 0,55.",
+  "regla": "La capa sigue la rejilla de 2 m de las losas de campos_juego.py: el pincel pinta celdas enteras (las que tienen el centro dentro del círculo del pincel), cada celda lleva una losa de la textura de su tipo girada un múltiplo de 90° como las losas de cultivo, la rejilla de T_Pintar_Losa encima y T_Pintar_Borde por el contorno de la zona. Tinte multiplicado por la luz del terreno (veladura, no color plano), opacidad 0,3-0,35; la rejilla, 0,4 de cerca y fundida a 0 entre 30 y 60 m de la cámara (si no, hace muaré a media distancia).",
   "tipos": {
    "campo": {
     "color": "#e6b46e",
@@ -102,6 +102,24 @@
      512,
      64
     ]
+   },
+   "T_Solar_D4_Surco": {
+    "archivo": "T_Solar_D4_Surco.png",
+    "px": [
+     1024,
+     1024
+    ],
+    "calco_cm": 448.0,
+    "que": "el surco de la pared del solar de 4 m como calco para ladera (color sRGB con alfa); calco cuadrado de calco_cm de lado, centrado en el solar, proyectado desde arriba unos 30 cm"
+   },
+   "T_Solar_D5_Surco": {
+    "archivo": "T_Solar_D5_Surco.png",
+    "px": [
+     1024,
+     1024
+    ],
+    "calco_cm": 548.0,
+    "que": "el surco de la pared del solar de 5 m como calco para ladera (color sRGB con alfa); calco cuadrado de calco_cm de lado, centrado en el solar, proyectado desde arriba unos 30 cm"
    }
   },
   "importar": "Blanco con alfa; sRGB apagado en el alfa no importa: Compression «Masks (no sRGB)» si se pasa el alfa a R, o «Default» tal cual; Tiling en las dos direcciones; con mips."
@@ -242,6 +260,77 @@
        226.3,
        220.0,
        30.7
+      ]
+     ]
+    }
+   ],
+   "diametro_m": 4.0
+  },
+  {
+   "nombre": "SM_Fantasma_D4",
+   "capa": "fantasma",
+   "ficha": "Cabaña fantasma de 4 m: una sola cáscara (pared y cono recto, hueco de la puerta a +X) con el tamaño de SM_Vivienda_D4; va con M_Lethes_Fantasma. Sustituye al LOD2 de la cabaña, que con veladura se abombaba como una cebolla y enseñaba sus caras de dentro. Igual en los tres LOD.",
+   "lods": [
+    {
+     "archivo": "SM_Fantasma_D4_LOD0.fbx",
+     "triangulos": 368,
+     "vertices": 322,
+     "slots": [
+      "barro",
+      "cubierta"
+     ],
+     "caja_cm": [
+      [
+       -267.0,
+       -267.0,
+       0.0
+      ],
+      [
+       267.0,
+       267.0,
+       411.1
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Fantasma_D4_LOD1.fbx",
+     "triangulos": 368,
+     "vertices": 322,
+     "slots": [
+      "barro",
+      "cubierta"
+     ],
+     "caja_cm": [
+      [
+       -267.0,
+       -267.0,
+       0.0
+      ],
+      [
+       267.0,
+       267.0,
+       411.1
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Fantasma_D4_LOD2.fbx",
+     "triangulos": 368,
+     "vertices": 322,
+     "slots": [
+      "barro",
+      "cubierta"
+     ],
+     "caja_cm": [
+      [
+       -267.0,
+       -267.0,
+       0.0
+      ],
+      [
+       267.0,
+       267.0,
+       411.1
       ]
      ]
     }
@@ -458,6 +547,77 @@
    "diametro_m": 5.0
   },
   {
+   "nombre": "SM_Fantasma_D5",
+   "capa": "fantasma",
+   "ficha": "Cabaña fantasma de 5 m: una sola cáscara (pared y cono recto, hueco de la puerta a +X) con el tamaño de SM_Vivienda_D5; va con M_Lethes_Fantasma. Sustituye al LOD2 de la cabaña, que con veladura se abombaba como una cebolla y enseñaba sus caras de dentro. Igual en los tres LOD.",
+   "lods": [
+    {
+     "archivo": "SM_Fantasma_D5_LOD0.fbx",
+     "triangulos": 368,
+     "vertices": 322,
+     "slots": [
+      "barro",
+      "cubierta"
+     ],
+     "caja_cm": [
+      [
+       -317.0,
+       -317.0,
+       0.0
+      ],
+      [
+       317.0,
+       317.0,
+       464.7
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Fantasma_D5_LOD1.fbx",
+     "triangulos": 368,
+     "vertices": 322,
+     "slots": [
+      "barro",
+      "cubierta"
+     ],
+     "caja_cm": [
+      [
+       -317.0,
+       -317.0,
+       0.0
+      ],
+      [
+       317.0,
+       317.0,
+       464.7
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Fantasma_D5_LOD2.fbx",
+     "triangulos": 368,
+     "vertices": 322,
+     "slots": [
+      "barro",
+      "cubierta"
+     ],
+     "caja_cm": [
+      [
+       -317.0,
+       -317.0,
+       0.0
+      ],
+      [
+       317.0,
+       317.0,
+       464.7
+      ]
+     ]
+    }
+   ],
+   "diametro_m": 5.0
+  },
+  {
    "nombre": "SM_Solar_D5_Surco",
    "capa": "surco",
    "ficha": "Solar de la vivienda de 5 m de diámetro interior (construccion.json, cabana_perecedera): la línea de la pared (radio 2.59 m) rayada con un palo, con los labios de tierra más clara; Canales.R = fondo del surco. Pegado al suelo (1 cm); en ladera, mejor como calco (decal) con la misma forma.",
@@ -528,68 +688,68 @@
   {
    "nombre": "SM_Solar_Remate_Bueno",
    "capa": "remate",
-   "ficha": "Lo que va atado en la estaca central para decir el estado del solar con una forma, no solo con el color: ramo de xesta atado a la cabeza de la estaca central (silueta de mata). Convención de la interfaz hecha con cosas de la obra; no es una práctica documentada. Pivote: el pie de la estaca central.",
+   "ficha": "Lo que va atado en la estaca central para decir el estado del solar con una forma, no solo con el color: ramo de retama atado a la cabeza de la estaca central (silueta de mata abierta). Convención de la interfaz hecha con cosas de la obra; no es una práctica documentada. Pivote: el pie de la estaca central.",
    "lods": [
     {
      "archivo": "SM_Solar_Remate_Bueno_LOD0.fbx",
-     "triangulos": 512,
-     "vertices": 366,
+     "triangulos": 708,
+     "vertices": 477,
      "slots": [
       "cordel",
       "ramo"
      ],
      "caja_cm": [
       [
-       -12.8,
-       -12.1,
-       68.7
+       -19.9,
+       -20.8,
+       68.6
       ],
       [
-       11.7,
-       13.5,
-       100.1
+       25.1,
+       24.9,
+       95.7
       ]
      ]
     },
     {
      "archivo": "SM_Solar_Remate_Bueno_LOD1.fbx",
-     "triangulos": 240,
-     "vertices": 162,
+     "triangulos": 384,
+     "vertices": 252,
      "slots": [
       "cordel",
       "ramo"
      ],
      "caja_cm": [
       [
-       -13.6,
-       -8.8,
-       68.7
+       -14.7,
+       -14.4,
+       68.6
       ],
       [
-       11.7,
-       8.4,
-       100.1
+       25.1,
+       24.9,
+       99.0
       ]
      ]
     },
     {
      "archivo": "SM_Solar_Remate_Bueno_LOD2.fbx",
-     "triangulos": 168,
-     "vertices": 108,
+     "triangulos": 192,
+     "vertices": 114,
      "slots": [
       "cordel",
       "ramo"
      ],
      "caja_cm": [
       [
-       -8.4,
-       -10.4,
-       68.7
+       -19.3,
+       -16.0,
+       68.6
       ],
       [
-       11.7,
-       7.9,
-       100.1
+       20.5,
+       14.9,
+       98.3
       ]
      ]
     }
@@ -667,68 +827,68 @@
   {
    "nombre": "SM_Solar_Remate_Malo",
    "capa": "remate",
-   "ficha": "Lo que va atado en la estaca central para decir el estado del solar con una forma, no solo con el color: estaca atada de través (silueta de cruz). Convención de la interfaz hecha con cosas de la obra; no es una práctica documentada. Pivote: el pie de la estaca central.",
+   "ficha": "Lo que va atado en la estaca central para decir el estado del solar con una forma, no solo con el color: dos estacas atravesadas en aspa sobre la cabeza de la estaca central, a 55° de la horizontal (silueta de X; nunca en + ni latina). Convención de la interfaz hecha con cosas de la obra; no es una práctica documentada. Pivote: el pie de la estaca central.",
    "lods": [
     {
      "archivo": "SM_Solar_Remate_Malo_LOD0.fbx",
-     "triangulos": 176,
-     "vertices": 99,
+     "triangulos": 208,
+     "vertices": 117,
      "slots": [
       "corteza",
       "cordel"
      ],
      "caja_cm": [
       [
-       -19.5,
-       -1.7,
-       46.2
+       -13.9,
+       -1.2,
+       54.1
       ],
       [
-       19.4,
-       5.7,
-       79.7
+       13.9,
+       7.2,
+       91.9
       ]
      ]
     },
     {
      "archivo": "SM_Solar_Remate_Malo_LOD1.fbx",
-     "triangulos": 170,
-     "vertices": 96,
+     "triangulos": 196,
+     "vertices": 111,
      "slots": [
       "corteza",
       "cordel"
      ],
      "caja_cm": [
       [
-       -19.6,
-       -1.7,
-       46.1
+       -14.0,
+       -1.2,
+       54.0
       ],
       [
-       19.5,
-       5.3,
-       79.8
+       14.0,
+       7.2,
+       91.9
       ]
      ]
     },
     {
      "archivo": "SM_Solar_Remate_Malo_LOD2.fbx",
-     "triangulos": 164,
-     "vertices": 93,
+     "triangulos": 184,
+     "vertices": 105,
      "slots": [
       "corteza",
       "cordel"
      ],
      "caja_cm": [
       [
-       -19.7,
-       -1.7,
-       46.0
+       -14.1,
+       -1.2,
+       53.9
       ],
       [
-       19.6,
-       5.7,
-       79.9
+       14.1,
+       7.2,
+       92.0
       ]
      ]
     }
