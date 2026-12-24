@@ -21,7 +21,10 @@ BANK = ROOT / "docs" / "diseno" / "conversacion-frases.md"
 OUT = ROOT / "data" / "charla.json"
 
 # M2b (§13.5): appended after the M2 templates in this order (codes only append).
-M2B_ORDER = ["1k", "1l", "2g", "7h", "7i", "7j", "7k", "7l", "8g", "10a", "10b", "10c", "10d", "10e", "10f", "10h", "10i"]
+M2B_ORDER = ["1k", "1l", "2g", "7h", "7i", "7j", "7k", "7l", "8g", "10a", "10b", "10c", "10d", "10e", "10f", "10h", "10i",
+             "10g"]  # 10g: P1464 (ADR 0063 §21.13), after 10i (codes only append)
+# 10g (P1464): one template per step of the theft case, like 1j (the core picks it by id).
+THEFT_STEPS = (("Paso 1", "alba"), ("Paso 2", "sabido"), ("Paso 3", "pista"), ("Paso 4", "devuelto"), ("Paso 5", "perdido"))
 M2B = set(M2B_ORDER)
 
 # Note of a text -> condition (first matching fragment wins).
@@ -138,7 +141,7 @@ SOURCE = {
     "7h": "lo_que_ha_pasado", "7i": "lo_que_ha_pasado", "7j": "lo_que_ha_pasado", "7k": "lo_que_ha_pasado",
     "7l": "lo_que_ha_pasado", "8g": "herencia_ganado", "10a": "pleito", "10b": "pleito_cerrado",
     "10c": "pleito_cerrado", "10d": "pleito_cerrado", "10e": "apartada", "10f": "se_va", "10h": "robo_vecinos",
-    "10i": "hablan_de_irse",
+    "10i": "hablan_de_irse", "10g": "robo_casa",
 }
 
 
@@ -176,6 +179,10 @@ def parse_bank(text, dowry=None):
             continue
         if cur is None:
             continue
+        if cur["key"] == "10g":
+            for head, step in THEFT_STEPS:
+                if line.startswith(head + ","):
+                    sub_cond = step
         if cur["key"] == "1j":
             if line.startswith("Año bueno"):
                 sub_cond = "bellota_buena"
@@ -291,6 +298,14 @@ def build_templates(parsed):
                             "textos": [text_entry(b, c, mk) for b, c, s, mk, _ in t["texts"] if s == sub],
                             "revisado_iria": False})
             continue
+        if t["key"] == "10g":
+            for _, step in THEFT_STEPS:
+                texts = [text_entry(b, c, mk) for b, c, s, mk, _ in t["texts"] if s == step]
+                if not texts:
+                    raise SystemExit(f"10g: el paso {step} no tiene textos")
+                out.append({"id": f"robo_casa_{step}", "clave": "10g", "tema": 10, "fuente": SOURCE["10g"], "textos": texts,
+                            "revisado_iria": False})
+            continue
         entry = {"id": t["id"], "clave": t["key"], "tema": TOPIC_OF(t["key"]), "fuente": SOURCE[t["key"]]}
         entry["textos"] = [text_entry(b, c, mk) for b, c, _, mk, _ in t["texts"]]
         entry["revisado_iria"] = False
@@ -380,6 +395,8 @@ RHYTHM_KEYS = ("velada_entrada", "aviso_dejaras", "reproche_motivo", "cumplido",
                "respuesta_con_fuera", "replica_con_fuera", "respuesta_parte", "replica_parte", "respuesta_tu_casa",
                "replica_tu_lado",
                # E2d (economia.md §16.6, P1279): the help between kin in Una vida, passed from §20 of the bank.
+               # P1464 (ADR 0063 §21.13): 10g's answers by step and their replies, passed from §23 of the bank.
+               "respuesta_robo_casa", "replica_robo_sabe", "replica_robo_ahora",
                "pide_grano", "pide_simiente", "respuesta_pide", "replica_pide_si", "replica_pide_mitad", "replica_pide_no", "pide_no_encabezas", "te_dan", "devuelven", "devuelven_parte", "gracias_devuelto", "devolver_ya", "replica_devolver_ya", "perdonar", "replica_perdonar", "te_perdonan", "deuda_10a", "deuda_10b", "deuda_10c", "deuda_10d", "replica_cerrado_como_deuda")
 # Lists the core and the text read by position (twin of talk.cpp and validar_datos.py).
 RHYTHM_FIXED = {"cumplido_visita": 2, "aviso_alba_p976": 2, "aviso_alba_cambio": 2, "pista_alba": 2, "comida_respuesta": 2,
@@ -389,7 +406,7 @@ RHYTHM_FIXED = {"cumplido_visita": 2, "aviso_alba_p976": 2, "aviso_alba_cambio":
                 "coletilla_lactante": 1, "cumplido_obra": 1, "viene_llegada": 3, "muerte_criatura_parte": 2,
                 "muerte_criatura_propia": 4, "pista_velada_ocupada": 2, "pista_velada_asamblea": 1,
                 "alba_en_balde_asamblea": 2, "muerte_criatura_cuenta_propia": 2, "nacimiento_propio": 2,
-                "respuesta_robo_vecinos": 2, "respuesta_cerrado": 2, "replica_cerrado_como": 3, "respuesta_no_cerrado": 2,
+                "respuesta_robo_vecinos": 2, "respuesta_robo_casa": 6, "replica_robo_sabe": 7, "replica_robo_ahora": 6, "respuesta_cerrado": 2, "replica_cerrado_como": 3, "respuesta_no_cerrado": 2,
                 "respuesta_con_fuera": 2, "respuesta_parte": 3, "respuesta_tu_casa": 2, "replica_tu_lado": 3,
                 "respuesta_pide": 3, "pide_no_encabezas": 3, "te_dan": 4, "devolver_ya": 1, "perdonar": 1, "deuda_10b": 3, "replica_cerrado_como_deuda": 3}
 

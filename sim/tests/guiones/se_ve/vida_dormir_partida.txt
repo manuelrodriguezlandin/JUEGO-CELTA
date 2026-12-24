@@ -1,0 +1,10 @@
+# QA 2 del robo, puntos 2 y 11: con la partida fuera no te echas; el título del robo sin oír,
+# como en El común. Semilla 9: eres Veroblius; la noche del 21 sales tras ellos; la del 22,
+# robo-forzado (solo --pruebas) de noche y sin oír: la parada del alba del 23.
+llevar Veroblius
+seguir
+seguir
+perseguir ya
+dormir
+dormir
+fin

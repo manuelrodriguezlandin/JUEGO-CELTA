@@ -853,8 +853,17 @@ public:
     // The open case of a house (the newest; nullptr if none). One definition
     // for the orders 826-829 with case 0 and the text.
     const TheftCase* open_case_of(PersonId house) const noexcept;
+    // P1461: they were asked to show their herd in case `k` and refused (asked,
+    // still suspected, the case not known through it). One definition for the
+    // accusation and the text.
+    static bool refused_to_show(const TheftCase& k, std::uint8_t neighbour) noexcept {
+        return neighbour < 16 && (k.shown & (1U << neighbour)) != 0 && (k.suspects & (1U << neighbour)) != 0 &&
+               !(k.state == theft_code::kKnown && k.proof && k.thief == neighbour);
+    }
     // P1447: the theft of `chase` was not heard and its trail is lost (rain or river).
     bool trail_lost(const Chase& chase) const noexcept;
+    // P1465: known by the beast seen (kHowProof), not caught with it in the chase.
+    bool beast_seen(const World& world, const TheftCase& k) const;
     // P1446: the open insults of those who denied the accusation of case `k` (by the 123 that opened them).
     std::vector<std::uint32_t> sworn_insults(const World& world, const TheftCase& k) const;
     // P1456: an accusation of case `k` that lands on `day` is early (the

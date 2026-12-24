@@ -197,9 +197,11 @@ public:
     // enclosure without the draws of cercado_vigia or of hearing it.
     // Changes the world outside the orders (like the fire of the mountain):
     // not saved and outside the hash, consumed on the next day.
-    void force_theft_for_test(PersonId house, bool pen) noexcept {
+    // `neighbour`: the code of who robs (neighbour_code::kCount: the nearest castro; P1462).
+    void force_theft_for_test(PersonId house, bool pen, std::uint8_t neighbour = neighbour_code::kCount) noexcept {
         forced_house_ = house;
         forced_pen_ = pen;
+        forced_neighbour_ = neighbour;
     }
     // The theft of tonight forced to the enclosure (read by the conflicts' pen).
     bool forced_pen(PersonId house, std::int64_t day) const noexcept {
@@ -253,6 +255,7 @@ private:
     // The test hook (force_theft_for_test): not saved, not in the hash.
     PersonId forced_house_ = kNobody;
     bool forced_pen_ = false;
+    std::uint8_t forced_neighbour_ = neighbour_code::kCount;
     PersonId forced_pen_house_ = kNobody;
     std::int64_t forced_pen_day_ = -1;
 };

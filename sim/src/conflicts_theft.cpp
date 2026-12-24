@@ -193,6 +193,19 @@ void ConflictSystem::open_case(World& world, const Chase& chase) {
     set_state(world, c, how);
 }
 
+// P1465: the case was known by the beast seen in another's herd (kHowProof),
+// not by catching them with it in the chase (kHowCaught): from its events 121.
+bool ConflictSystem::beast_seen(const World& world, const TheftCase& k) const {
+    if (!k.proof) return false;
+    for (const Event& e : world.events().between(k.day, world.days_elapsed())) {
+        if (e.kind == event_kind::kTheftKnowledge && theft_code::number_of(e.value) == k.number &&
+            theft_code::state_of(e.value) == theft_code::kKnown && theft_code::how_of(e.value) == theft_code::kHowProof) {
+            return true;
+        }
+    }
+    return false;
+}
+
 // P1447: the trail lost (rain or river) and nobody heard them.
 bool ConflictSystem::trail_lost(const Chase& chase) const noexcept {
     if (chase.heard) return false;
@@ -213,8 +226,10 @@ void ConflictSystem::add_clue(World& world, TheftCase& k, std::uint8_t clue, std
             if ((keep & k.suspects & bit(n)) != 0) k.weight[n] = static_cast<std::uint8_t>(std::min(255, k.weight[n] + weight));
         }
     }
-    // RI6: only the proof, or the first clue that leaves one suspect, cuts the time.
-    const bool cuts = clue == theft_code::kClueHerd || (before > 1 && count(k.suspects) == 1);
+    // RI6, P1463: only a strong clue cuts the time: the proof, the day witness
+    // with a name, or the first clue that leaves one suspect (a weak one never
+    // narrows: `narrow` false).
+    const bool cuts = clue == theft_code::kClueHerd || (narrow && before > 1 && count(k.suspects) == 1);
     world.record_event(event_kind::kTheftClue, k.house, neighbour, theft_code::clue_value(clue, weight, cuts, k.suspects, k.number));
 }
 
@@ -382,7 +397,9 @@ void ConflictSystem::daily_cases(World& world) {
             const Fixed chance = asked ? p.witness_day * p.ask_mult : p.witness_day;
             if (rng.chance(chance)) {
                 if (rng.chance(p.witness_name)) {
-                    add_clue(world, k, theft_code::kClueDay, k.thief, 2, 0);
+                    // P1463 (b): seen by day and said with whom: strong, it leaves that
+                    // neighbour (or group) alone, known without proof, and cuts.
+                    add_clue(world, k, theft_code::kClueDay, k.thief, 2, bit(k.thief));
                 } else {
                     std::uint16_t keep = 0;
                     for (std::uint8_t n = 0; n < neighbour_code::kCount; ++n) {
@@ -456,6 +473,8 @@ void ConflictSystem::accuse(World& world, TheftCase& k, std::uint8_t neighbour) 
             const auto [ours, theirs] = strengths(world, *c);
             if (ours > Fixed::zero() && ours >= theirs * p.cede_strength) chance = chance * p.cede_strength_mult;
         }
+        // P1461: they refused to show their herd in this case, and it was them.
+        if (refused_to_show(k, neighbour)) chance = std::min(p.cede_cap, chance * p.cede_refused_mult);
         if (c != nullptr && rng.chance(std::min(Fixed::one(), chance))) {
             world.record_event(event_kind::kAccusation, k.house, neighbour, theft_code::act_value(theft_code::kCeded, k.number));
             // «Tomad esto, y que no se hable más»: half, rounded up, and it is
@@ -541,17 +560,28 @@ void ConflictSystem::show_herd(World& world, TheftCase& k, std::uint8_t neighbou
     k.shown = static_cast<std::uint16_t>(k.shown | bit(neighbour));
     Rng rng = world.stream(stream_key(kPurposeAct, k.number, static_cast<std::uint64_t>(today) * 16 + neighbour) ^ 0x5348ULL);
     const bool guilty = neighbour == k.thief;
+    // P1461: asking is saying you suspect them, whether it was them or not
+    // (light forgetting; drawn after the answer, so the answers stay as before).
+    const auto asked_distrust = [&]() {
+        if (p.show_ask_distrust == 0 || k.conflict == 0) return;
+        add_grudge(conflict_value::kNoNeighbour, neighbour, p.show_ask_distrust, today,
+                   static_cast<std::int32_t>(rng.uniform_int(p.forget_light_years_min, p.forget_light_years_max)), k.conflict);
+        recompute_distrust(today);
+    };
     if (!rng.chance(guilty ? p.show_guilty : p.show_innocent)) {
         world.record_event(event_kind::kShowHerd, k.house, neighbour, theft_code::act_value(theft_code::kRefused, k.number));
         k.weight[neighbour] = static_cast<std::uint8_t>(std::min(255, k.weight[neighbour] + p.refuse_suspicion));
+        asked_distrust();
         set_state(world, k, theft_code::kHowClue);
         return;
     }
     if (guilty) {
         world.record_event(event_kind::kShowHerd, k.house, neighbour, theft_code::act_value(theft_code::kFound, k.number));
+        asked_distrust();
         known(world, k, theft_code::kHowProof, true);
         return;
     }
+    asked_distrust();
     world.record_event(event_kind::kShowHerd, k.house, neighbour, theft_code::act_value(theft_code::kClean, k.number));
     k.suspects = static_cast<std::uint16_t>(k.suspects & ~bit(neighbour));
     k.weight[neighbour] = 0;

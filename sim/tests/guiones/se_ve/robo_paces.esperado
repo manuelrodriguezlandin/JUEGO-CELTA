@@ -1,0 +1,5 @@
+QA 2 del robo, punto 13: las paces en «robos».
+opciones: --seed 11 --pruebas --sin-trueque
++ y quedaron en paz.
++ Quedasteis en paz con los de abajo, pero no olvidan que los acusasteis.
+- Desde que los acusasteis, los de abajo os miran mal.

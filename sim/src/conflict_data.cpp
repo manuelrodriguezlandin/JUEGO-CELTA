@@ -334,6 +334,9 @@ constexpr ParamSlot<ConflictParams> kConflictParameters[] = {
     {"acusar_sin_nada_peso", "peso", &ConflictParams::unpointed_weight, nullptr, 1, 4},
     {"cede_pronto_dias", "dias", &ConflictParams::cede_early_days, nullptr, 0, 365},
     {"cede_pronto", "parte", nullptr, &ConflictParams::cede_early, 0, 1},
+    {"ver_pedir_recelo", "recelo", &ConflictParams::show_ask_distrust, nullptr, 0, 100},
+    {"cede_negado_mult", "multiplicador", nullptr, &ConflictParams::cede_refused_mult, 1, 10},
+    {"cede_tope", "parte", nullptr, &ConflictParams::cede_cap, 0, 1},
 };
 
 constexpr ParamSlot<WarParams> kWarParameters[] = {

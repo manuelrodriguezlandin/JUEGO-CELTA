@@ -1,0 +1,7 @@
+# QA 2 del robo, punto 10: lo devuelto en la persecución no se reclama. Semilla 5: robo
+# forzado (solo --pruebas) del vecino más cercano; «ya»: los alcanzan y la devuelven.
+robo-forzado Mearus
+dia
+perseguir ya
+dia
+fin

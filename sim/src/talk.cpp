@@ -384,6 +384,8 @@ TalkLoadResult talk_from_json(const json::Value& document, const AgendaData& age
                     {"alba_en_balde_asamblea", &r.dawn_assembly, 2}, {"muerte_criatura_cuenta_propia", &r.child_death_told_own, 2},
                     {"nacimiento_propio", &r.birth_own, 2},         {"respuesta_misma_casa", &r.same_house_answer, 0},
                     {"respuesta_robo_vecinos", &r.theft_answers, 2}, {"robo_vecino_replica", &r.theft_replies, 0},
+                    {"respuesta_robo_casa", &r.house_theft_answers, 6}, {"replica_robo_sabe", &r.house_theft_who, 7},
+                    {"replica_robo_ahora", &r.house_theft_now, 6},
                     {"respuesta_cerrado", &r.closed_answers, 2},    {"replica_cerrado_como", &r.closed_how_replies, 3},
                     {"respuesta_no_cerrado", &r.unsettled_answers, 2}, {"replica_no_cerrado", &r.unsettled_replies, 0},
                     {"respuesta_con_fuera", &r.outside_answers, 2}, {"replica_con_fuera", &r.outside_replies, 0},

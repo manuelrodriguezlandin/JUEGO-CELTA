@@ -1,0 +1,4 @@
+QA 2 del robo, punto 6 (P1462): el robo forzado de los de fuera y la rama de soltar.
+opciones: --seed 5 --pruebas --sin-trueque
++ (pruebas) Esta noche los del sur roban a la casa de Mearus
++ al verlos, soltaron la vaca y echaron a correr monte arriba. Fueron tras ellos

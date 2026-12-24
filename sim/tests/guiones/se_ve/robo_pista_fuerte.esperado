@@ -1,0 +1,6 @@
+QA 2 del robo, punto 7 (P1463): la pista de día con nombre corta y da el caso por sabido.
+opciones: --seed 42
++ (Se corta el tiempo tras 5 días: se sabe más del robo de la casa de Vecius.)
++ LO QUE SE SABE DEL ROBO · La casa de Vecius · la vaca · la noche del 13 de abril
++ Alguien vio pasar ganado al alba después del robo de la casa de Vecius: iba con los del norte.
++ ya no dudan de quién se llevó la vaca: fueron los del norte.

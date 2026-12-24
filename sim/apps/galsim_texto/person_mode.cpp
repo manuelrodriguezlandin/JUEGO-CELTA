@@ -220,13 +220,17 @@ std::string TextGame::slot_activity_name(PersonId id, std::size_t slot, std::uin
             }
         }
     }
+    // QA 2 of the theft, point 14: the day she goes to ask (829), from the copy of the day lived.
+    if (const std::string ask = asking_words(id); !ask.empty() && data.activities[activity].id == "explorar") return ask;
     return data.activities[activity].name;
 }
 
 // E17 (Iria, 20-12): «Juntar gente» is in the castro, though the core's
 // perseguir is «fuera».
 std::string TextGame::slot_place_words(PersonId id, std::size_t slot, const SlotPlan& plan) const {
-    if (slot_activity_name(id, slot, plan.activity) == "Juntar gente") return "en el castro";
+    const std::string name = slot_activity_name(id, slot, plan.activity);
+    if (name == "Juntar gente") return "en el castro";
+    if (name.rfind("Preguntar donde viven", 0) == 0) return {};  // point 14: the words say where
     return place_words(plan.place);
 }
 
@@ -629,7 +633,10 @@ void TextGame::write_slot(std::ostream& out, ViewText& view) {
         ++shown;
     }
     if (others > 0) with += " y " + std::to_string(others) + " más";
-    const std::string here = visiting ? "en casa de los de " + said_name(house_head(visit->host)) : slot_place_words(led_, slot_, *mine);
+    const std::string place = slot_place_words(led_, slot_, *mine);
+    const std::string here = visiting ? "en casa de los de " + said_name(house_head(visit->host))
+                             : place.empty() ? place_words(mine->place)  // point 14: «preguntar donde viven …» is still out
+                                             : place;
     // P1168: her baby goes with her to the visit («, con Cilenus en brazos»).
     std::string baby;
     if (visiting && copy_systems_.life != nullptr && copy_systems_.life->data().talk &&
@@ -1572,6 +1579,13 @@ bool TextGame::execute_person(std::string_view command_view, std::span<const std
             left += (left.empty() ? "" : " · ") + lower_first(data.activities[p->activity].name) + " " + place_words(p->place);
             tasks.push_back(p->activity);
         }
+        // QA 2 of the theft, point 2: with the party out, she cannot lie down (and nothing is said as done).
+        for (std::size_t s = slot_; s < agenda_code::kSlots; ++s) {
+            if (in_party(s)) {
+                out << "Sales con los que van tras el ganado: hoy no puedes echarte.\n";
+                return true;
+            }
+        }
         const std::int64_t mark = world_.days_elapsed() * 4 + static_cast<std::int64_t>(slot_);
         if (!left.empty() && sleep_warned_ != mark) {
             sleep_warned_ = mark;
@@ -2218,8 +2232,8 @@ void TextGame::run(Run how, PersonId whom, std::ostream& out) {
             continue;
         }
         out << "  " << kSlotTitle[slot_] << ": "
-            << (mine != nullptr ? lower_first(slot_activity_name(led_, slot_, mine->activity)) + " " +
-                                      slot_place_words(led_, slot_, *mine)
+            << (mine != nullptr ? lower_first(slot_activity_name(led_, slot_, mine->activity)) +
+                                      (slot_place_words(led_, slot_, *mine).empty() ? "" : " " + slot_place_words(led_, slot_, *mine))
                                 : std::string("nada"))
             << leaves << kRainWords[w.rain[slot_]]
             << (!passing.empty() ? with_stop(passing) + "\n"

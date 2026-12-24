@@ -1,0 +1,13 @@
+QA 2 del robo, puntos 3, 11, 12 y 14 (Una vida).
+opciones: --seed 9 --modo vida --pruebas
++ ROBO DE ANOCHE · Tu casa · las dos cabras · nadie lo oyó; al alba: la lluvia borra las huellas · Encabezas tú.
+- (nadie lo oyó: las huellas se han visto al alba)
++ preguntar <robo> <vecino> (vas tú) | dejarlo <robo>   solo si encabezas la casa robada
++ vecinos: 1 los de Alto do Castro
++ En Una vida vas tú: preguntar <robo> <vecino>
+- No hay ningún robo sin averiguar con ese número
++ ROBOS SABIDOS · la reclamación sigue
++ Haces: preguntar donde viven los de Alto do Castro.
++ Vuelves de donde viven los de Alto do Castro:
+- Veroblius volvió de donde viven
+- Estás ,

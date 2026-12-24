@@ -1,0 +1,6 @@
+# QA 2 del robo, punto 10: dentro de un día, el orden de la historia (el robo, la pelea o
+# la persecución, lo que sigue). Semilla 12: robo forzado (solo --pruebas) cortado en el
+# cercado; «el castro se pone atento» y el golpe, después de la pelea.
+robo-forzado Reburrus cercado
+dia
+fin

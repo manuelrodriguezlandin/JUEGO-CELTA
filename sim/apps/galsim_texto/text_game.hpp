@@ -224,6 +224,9 @@ public:
         std::uint32_t joined = 1;  // lines it joins (P1298; 1, a line of its own)
         std::vector<std::string> parts;  // the lines it joins, as they were (shown by «novedades»)
         std::uint32_t story = 0;         // P1451: the theft case it belongs to (0: none); its lines go together
+        // QA 2 of the theft, point 10: inside a day, the order of the story (the theft,
+        // the chase, the wounds, then what follows); 0 for all that is not of a theft.
+        std::uint8_t step = 0;
     };
     struct ReportText {
         std::int64_t day = 0;       // days elapsed when it was written
@@ -643,6 +646,9 @@ private:
     };
     std::vector<CaseStop> case_stops(const ConflictSystem& cs, const World& w, std::int64_t day) const;
     std::uint32_t story_of(const Event& e, std::size_t index) const;
+    // QA 2 of the theft, point 10: the place of an event's line in its day (NewsLine::step).
+    static std::uint8_t story_step(std::uint32_t kind) noexcept;
+    std::string asking_words(PersonId id) const;  // QA 2 of the theft, point 14
     std::string sworn_close_line(const Event& e, const Conflict& c, const ConflictSystem& source, const World& lived) const;
     std::string case_future_line(const TheftCase& k, const ConflictSystem& cs, const World& w, std::int64_t day) const;
     void show_case_stop(std::ostream& out) const;
@@ -996,7 +1002,7 @@ private:
         PersonId who = kNobody;
         std::size_t index = static_cast<std::size_t>(-1);
     };
-    mutable std::array<TheftReply, 4> drawn_reply_{};
+    mutable std::array<TheftReply, 6> drawn_reply_{};  // 4 and 5: 10g (P1464)
     const std::vector<std::string>* dispute_answer_list(const LifeSystem::TalkLine& line) const;  // P1242
     const std::string& drawn_reply(std::size_t which, const std::vector<std::string>& replies, const LifeSystem::TalkLine& line,
                                    const World& w) const;

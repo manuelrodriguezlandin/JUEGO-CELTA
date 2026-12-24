@@ -345,7 +345,26 @@ void LifeSystem::collect_facts(World& world) {
     // The log of the day before (a copy: nothing is recorded while reading).
     const std::span<const Event> logged = world.events().between(today - 1, today - 1);
     const std::vector<Event> events(logged.begin(), logged.end());
+    const std::int64_t logged_base = logged.empty() ? 0 : logged.data() - world.events().events().data();
     const auto ours = [&](PersonId id) { return lives_in(world, id, castro_); };
+    // P1464 (10g): a step of the case of a theft against another house of the castro, as the
+    // castro knows it (the neighbour only once known). A step ends the one before (one fact a
+    // case); 10 days. Never her own house's (the night tells it, P1449).
+    const auto theft_step = [&](std::uint32_t number, std::uint8_t step, std::int64_t d) {
+        if (conflicts_ == nullptr) return;
+        const TheftCase* k = conflicts_->theft_case(number);
+        if (k == nullptr || !ours(k->house) || (led_ != kNobody && same_house(k->house, led_))) return;
+        static constexpr std::string_view kStep[] = {"", "robo_casa_alba", "robo_casa_sabido", "robo_casa_pista", "robo_casa_devuelto",
+                                                     "robo_casa_perdido"};
+        if (step < 1 || step > 5 || tmpl_code(kStep[step]) == kAny) return;
+        const bool known = k->state == theft_code::kKnown;
+        const std::int64_t v = std::int64_t{step} | std::int64_t{known ? k->thief : conflict_value::kNoNeighbour} << 8 |
+                               std::int64_t{number} << 16;
+        std::erase_if(facts_, [&](const TalkFact& x) { return x.source == talk_source::kHouseTheft && ((x.value >> 16) & 0xFFFFFF) == number; });
+        TalkFact f = make(talk_source::kHouseTheft, kStep[step], kNobody, k->house, kNobody, v, d, 10, false);
+        f.key = key_of(talk_source::kHouseTheft, number, step, 0);
+        add_fact(f);
+    };
     for (const Event& e : events) {
         const auto subject = static_cast<PersonId>(e.subject);
         const auto object = static_cast<PersonId>(e.object);
@@ -606,6 +625,19 @@ void LifeSystem::collect_facts(World& world) {
                 // ours (con_fuera). Never the thefts nor the revenges (the night tells them, P1150).
                 const std::uint8_t scale = dispute_scale(e.value);
                 const std::uint8_t cause = dispute_cause(e.value);
+                // P1464 (10g): the claim of a known theft case of another house, closed.
+                if (cause == conflict_code::kCauseTheft && e.kind == event_kind::kConflictClosed && conflicts_ != nullptr) {
+                    const std::uint32_t id = conflict_value::id_of(e.value);
+                    const Conflict* c = conflicts_->get(id);
+                    for (const TheftCase& k : conflicts_->theft_cases()) {
+                        if (k.conflict != id || k.state != theft_code::kKnown || c == nullptr) continue;
+                        const std::uint8_t out = conflict_value::outcome_of(e.value);
+                        const bool back = out == conflict_code::kAgreement || out == conflict_code::kRecovered ||
+                                          out == conflict_code::kCompensation ||
+                                          std::any_of(c->returned.begin(), c->returned.end(), [](std::int32_t n) { return n > 0; });
+                        theft_step(k.number, back ? 4 : 5, d);
+                    }
+                }
                 if (cause == conflict_code::kCauseTheft || cause == conflict_code::kCauseRevenge) break;
                 const bool inside = scale == conflict_scale::kA && ours(subject) && ours(object);
                 const bool outside = scale == conflict_scale::kB && e.subject == 0 && ((static_cast<std::uint64_t>(e.value) >> 48) & 0xFF) != 0 &&
@@ -695,12 +727,50 @@ void LifeSystem::collect_facts(World& world) {
                 break;
             }
             case event_kind::kCattleTheft: {
+                // P1464 (10g): against a house of ours, the dawn (only with a case: P1460).
+                if (e.subject != 0 && conflicts_ != nullptr) {
+                    const std::int64_t index = &e - events.data() + logged_base;
+                    for (const TheftCase& k : conflicts_->theft_cases()) {
+                        if (k.origin == index) theft_step(k.number, 1, d);
+                    }
+                    break;
+                }
                 // 62 between neighbours (10h, P1159): news, 10 days.
                 if (e.subject != 0) break;
                 const TheftValue tv = TheftValue::unpack(e.value);
                 if (tv.victim == 0) break;
                 add_fact(make(talk_source::kNeighbourTheft, "robo_vecinos", kNobody, kNobody, kNobody,
                               static_cast<std::int64_t>(e.object) | (std::int64_t{tv.victim} << 8), d, 10, false));
+                break;
+            }
+            case event_kind::kTheftKnowledge: {
+                // P1464 (10g): known (2), or known by a strong clue that cut the time the same day (3, P1463).
+                if (theft_code::state_of(e.value) != theft_code::kKnown) break;
+                const std::uint32_t number = theft_code::number_of(e.value);
+                bool strong = false;
+                for (const Event& c : events) {
+                    strong = strong || (c.kind == event_kind::kTheftClue && theft_code::number_of(c.value) == number && theft_code::clue_cuts_of(c.value));
+                }
+                theft_step(number, strong ? 3 : 2, d);
+                break;
+            }
+            case event_kind::kCaseClosed: {
+                // P1464 (10g): given back by the accused (4), all back (4), dropped or a year gone (5; once).
+                const std::uint32_t number = theft_code::number_of(e.value);
+                const std::uint8_t why = theft_code::act_of(e.value);
+                if (why == theft_code::kEndCeded || why == theft_code::kEndBack) theft_step(number, 4, d);
+                if (why == theft_code::kEndLetBe) theft_step(number, 5, d);
+                if (why == theft_code::kEndExpired && conflicts_ != nullptr) {
+                    const TheftCase* k = conflicts_->theft_case(number);
+                    bool dropped = false;
+                    if (k != nullptr) {
+                        for (const Event& x : world.events().between(k->day, d)) {
+                            dropped = dropped || (x.kind == event_kind::kCaseClosed && theft_code::number_of(x.value) == number &&
+                                                  theft_code::act_of(x.value) == theft_code::kEndLetBe);
+                        }
+                    }
+                    if (!dropped && k != nullptr && k->state != theft_code::kKnown) theft_step(number, 5, d);
+                }
                 break;
             }
             case event_kind::kWound: {
@@ -2060,6 +2130,8 @@ bool LifeSystem::answer_open(const World& world, const TalkLine& line, std::uint
     }
     // P1239: 10h (a theft between neighbours) has two answers only: «¿Y si vienen…?» and «Allá ellos.».
     if (line.topic == talk_topic::kDispute && answer == 3 && line.tmpl == tmpl_code("robo_vecinos")) return false;
+    // P1464: 10g, the same: two answers by step, the question and the default.
+    if (line.topic == talk_topic::kDispute && answer == 3 && line.fact.source == talk_source::kHouseTheft) return false;
     // P1242: A, B and D have two answers.
     if (answer == 3) {
         if (const std::uint8_t c = dispute_case(world, line); c != dispute_case::kNone && dispute_answers(c) < 3) return false;
@@ -2125,7 +2197,8 @@ void LifeSystem::settle_talks(World& world) {
         if (answer != 0 && !answer_open(world, line, answer)) answer = 0;  // Q2-3, P1165: an answer she was not offered
         const bool said = answer != 0;
         // P1239: 10h's default is «Allá ellos.» (its answer 2).
-        const bool theft_news = line.topic == talk_topic::kDispute && line.tmpl == tmpl_code("robo_vecinos");
+        const bool theft_news = line.topic == talk_topic::kDispute &&
+                                (line.tmpl == tmpl_code("robo_vecinos") || line.fact.source == talk_source::kHouseTheft);  // P1464
         // P1242: the default of the case (the last of its answers); E, the topic's.
         const std::uint8_t dcase = dispute_case(world, line);
         const std::uint8_t default_answer = theft_news ? std::uint8_t{2}
