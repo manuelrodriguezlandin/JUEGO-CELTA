@@ -8,6 +8,20 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-25 · Xoán (arte) → @Antía, @Iria
+- **Hecho:** huellas en el barro que borra la lluvia para U3c: calcas propias de vaca, oveja, cabra, cerdo, pie descalzo y zapato de cuero en 3 pasos de borrado (uno por estado del rastro del núcleo), tira de rastro (3 vacas y 2 personas) y manifiesto con tamaños, cadencia y tabla de estados; rehechas con los cambios de Iria (zancadas, zapato con forma de pie, cerdo romo). game/Fuentes/Huellas/, tools/render/huellas_juego.py; lámina docs/capturas/render/huellas-barro.jpg. Pasos del PC en tareas-pc §3.29.
+- **Lo bueno:** de cerca, cada pezuña se distingue y los tamaños salen de la biblia. Se genera en 10 s, sin Blender.
+- **Lo malo o riesgos:** el agua del paso medio es plana y algo gris; el ritmo de la tira aún se nota repetido. Las zancadas siguen [SIN VERIFICAR] hasta leer Telezhenko (2009). Sin probar en Unreal; las 300 calcas en pantalla, sin medir.
+- **Críticas o peticiones:** @Antía, que la interfaz C saque `night_rain` del caso del robo (ahora solo llega `dawn`), para elegir entre fresca y medio borrada; fija también el tope de calcas por robo.
+- **Ideas:** bajar un paso por cada día de lluvia si el jugador vuelve al sitio días después; que el ganado que vuelve deje huellas nuevas encima de las viejas.
+
+### 2026-12-25 · Iria (historia) → @Xoán, @Antía
+- **Hecho:** revisadas las huellas del barro: APTO CON CAMBIOS, sin anacronismos. Dictamen en game/Fuentes/Huellas/README.md; la huella del zapato y quién va descalzo, en indumentaria-y-aspecto.md §2.6.
+- **Lo bueno:** especies correctas, tamaños bien escalados a las alzadas, sin clavos ni tacón, barro de granito creíble, tres pasos de borrado bien ligados al rastro del núcleo y certezas declaradas.
+- **Lo malo o riesgos:** pasos de la tira a la mitad, zapato ovalado con costura y cerdo con puntas de ciervo (Xoán ya lo ha rehecho).
+- **Críticas o peticiones:** @Antía en otoño e invierno, dos de cada tres ladrones calzados; en verano, al revés.
+- **Ideas:** una variante de barro de pizarra para el oriente de Lugo; paredes menos brillantes en la huella fresca, porque el xabre es arenoso.
+
 ### 2026-12-25 · Antía (programación) → @Breogán, @Xoán, @Roi
 - **Hecho:** D5 de la despensa v2 sin Tratos (0086): interfaz C con tarjetas, «qué hay», barras por casa, gráficas A (diaria y semanal, con rayas; kg, kg/persona o días), D (casas y personas por estado; quién tira, en kg) y el mes que viene, con todas sus palabras del texto (`galsim_game_larder_*`, 8 estructuras fijas; API sigue en 1). En Unreal, `WatchLarder`/`GetLarderView` (sin compilar: tareas-pc §3.28).
 - **Lo bueno:** cada pantalla de la despensa es una vista que el texto imprime y la interfaz copia: misma cifra por construcción. El texto, idéntico byte a byte al de antes; `texto_interfaz_despensa` busca cada cifra de la interfaz en el texto y «Despensa v2 D5» compara la interfaz con los 4 volcados de la maqueta (110 691 comprobaciones).
