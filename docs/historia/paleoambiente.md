@@ -13,6 +13,7 @@
 - **Castaño:** **debate abierto** entre quienes lo consideran autóctono en refugios del norte peninsular y quienes ven en Roma su gran expansión. Lo prudente es: presencia rara y dispersa antes de Roma, cultivo extendido después.
 - **Fauna:** ciervo, corzo y jabalí son la caza de todas las épocas; el **uro** está documentado en el Mesolítico gallego, pero su pervivencia posterior es incierta; el **oso** está en las sierras orientales. El ganado vacuno, ovino, caprino y porcino es el de los castros; el **caballo doméstico** llega a la península hacia el 1850 a. C.; la **gallina** llega a Europa en el I milenio a. C. y no hay datos gallegos; el **gato doméstico** es romano.
 - **Costa:** el mar subió muy deprisa en el Holoceno inicial e inundó los valles fluviales, formando las **rías**. Hacia el 5000 a. C. estaba unos **5–7 m por debajo** del actual y alcanzó un nivel cercano al de hoy hacia el **II milenio a. C.** Desde el Bronce, la costa del juego es casi la actual **sin rellenos ni puertos modernos**, con estuarios menos colmatados y sistemas de barrera, laguna y duna en evolución.
+- **Viento (§1.3):** en las Rías Baixas y su interior la lluvia y los temporales llegan con el **suroeste**, y el nordés trae el tiempo seco. En Castrolandín, el borde oeste, sin parapeto, es el más expuesto. Que los castreños eligieran el sitio de sus casas por el abrigo es [RECONSTRUCCIÓN].
 - **Ríos:** régimen pluvial, con crecidas de octubre a enero y estiaje en julio–agosto. Hay que quitar todos los **embalses** del s. XX. El Limia es el "río del olvido" de las fuentes romanas.
 - **El monte que vuelve (§2.5, directriz 0057):** un campo que se deja sobre suelo ácido se cierra de tojo, retama y brezo en unos 5–8 años; con bosque cerca, el abedul y el roble asoman a los 8–20 años y forman bosquete a los 15–40. Sin semilla cerca, o con fuego o ganado, se queda en tojal y brezal. Anclas leídas: el fuego como freno de la sucesión (Izco et al. 2006), los 21–41 años de descanso de las estivadas modernas (Cabana 2009) y las 3–5 t de matorral por hectárea y año (Rigueiro et al. 2002). Los años de cada etapa y el cierre de los senderos (2–5 años sin paso) son **[RECONSTRUCCIÓN]**.
 
@@ -112,6 +113,30 @@ Otros valores comprobados (AEMET):
   - **[DEBATIDO]** En la ría de Vigo, Desprat et al. (2003) describen una **reducción del bosque en dos pasos desde el 975 a. C.** y la atribuyen sobre todo al **clima**, aunque en su discusión ligan a la acción humana que el bosque no se recuperase desde c. 950 a. C.; otros registros atribuyen la deforestación de esa época a la **actividad humana** (apartado 2.3).
 - **Período Cálido Romano:**
   - **[CONSENSO]** En la ría de Vigo, el flujo de polen es alto entre **250 a. C. y 450 d. C.**, interpretado como el Período Cálido Romano; el método detecta variaciones de **baja amplitud (en torno a 1 °C)** (Desprat et al. 2003). El mismo estudio sitúa el Período Cálido Medieval en 950–1400 d. C. y la Pequeña Edad de Hielo en 1400–1860 d. C.
+
+### 1.3 El viento de lluvia, el viento frío y el abrigo de las casas (Castrolandín; Iria, 24-12-2026)
+
+Lo pide el criterio «abrigo» de los solares (`../diseno/construccion.md` §5.8), que tenía el viento [SIN VERIFICAR]. **Nota de verificación:** desde la nube no abren `aemetblog.es`, `repositorio.aemet.es`, `meteo-estaticos.xunta.gal` ni `www.redalyc.org` (no resuelven). Lo de AEMET y de las rías se ha visto **solo en los extractos del buscador**; queda en `../tareas-pc.md` §4, punto 26. Sí se leyó entero Carballo Arceo (1990), en la web de *Trabajos de Prehistoria*.
+
+**Parámetros para la simulación:**
+
+| Parámetro | Valor | Rango | Certeza | Fuente |
+|---|---|---|---|---|
+| Viento de la lluvia y de los temporales (otoño–invierno) en las Rías Baixas y su interior | del **SO** | O–S | [CONSENSO] en la climatología general del Noroeste; [SIN VERIFICAR] la cita exacta | AEMET, Delegación en Galicia (2017): en las Rías Baixas, los vientos que más acompañan a la lluvia son del SW, y en las Rías Altas del NW (*extracto del buscador*). Un estudio de *Ciencias Marinas*: los vientos más húmedos vienen del SW (*extracto*) |
+| Viento seco: del verano, y de los días fríos y claros del invierno | del **NE** | N–E | [CONSENSO] el del verano; [RECONSTRUCCIÓN] el del invierno | Situación típica del verano en la costa gallega, viento del NE (estudio de situaciones del litoral, divulgameteo, *extracto*). El NE frío de invierno con anticiclón es conocimiento meteorológico general, no comprobado con una rosa de vientos de la comarca |
+| En Castrolandín, el lado abierto al viento de lluvia | **el oeste**: sin parapeto y en fuerte pendiente hacia el Gallo y Cuntis | — | [CONSENSO] el parapeto; [RECONSTRUCCIÓN] el viento | Parapeto de unos 7 m «salvo al oeste» (Ayán coord. 2002: 51, *leído*; `castros/castrolandin.md` §4). El Umia baja hacia el SO, a la ría de Arousa: el valle abre el paso al SO [RECONSTRUCCIÓN geográfica] |
+| Sombra del parapeto sur a mediodía en pleno invierno | unas **2,2 veces su altura por dentro** | — | [CONSENSO] (geometría) | A 42,6° N el sol del solsticio de invierno sube unos 24° a mediodía (90 − 42,6 − 23,4); 1 / tan 24° ≈ 2,2. La altura del parapeto **por dentro** de la croa no está medida: los 7 m serían por fuera [SIN VERIFICAR] |
+
+**Desarrollo:**
+- **[CONSENSO] / [SIN VERIFICAR] la cita.** En el Noroeste las lluvias de otoño e invierno llegan con los frentes atlánticos; en las Rías Baixas el viento que las trae es sobre todo del **suroeste**, y el de los temporales también (O–SO). El verano trae el **nordés**, seco y fresco. El extracto de AEMET y el de *Ciencias Marinas* coinciden; falta leerlos enteros y tener una rosa de vientos de una estación del interior cercana (punto 26).
+- **[RECONSTRUCCIÓN] El clima de hace 2300 años:** se supone el mismo régimen de vientos que hoy. Los cambios del Período Cálido Romano (§1.2) son de poca amplitud y no hay ningún dato de que la dirección dominante fuera otra.
+- **[CONSENSO] Lo que dicen los castros sobre su orientación:** en la cuenca media del Ulla, vecina de la de Cuntis, Carballo Arceo (1990: 185–186, *leído*) define la orientación de un castro por los intereses económicos y estratégicos: en al menos el 92 % de los castros la puerta coincide con las tierras de cultivo, y en el 82 % además con la zona de más visibilidad. **No menciona el viento ni el sol** como factor de emplazamiento. No he encontrado ningún estudio del Noroeste que mida que los castros busquen la solana o el abrigo del viento; en la biblia, Alberro ve un predominio de puertas al S y SE y González Ruibal lo lee como cosmológico (`04-hierro-castreno/arquitectura-y-yacimientos.md` §2, [DEBATIDO]).
+- **[RECONSTRUCCIÓN] Dentro de la croa, por sentido común y por la analogía de toda casa con hogar abierto:** al elegir sitio para una casa sí pesan el viento y el sol, aunque el castro como conjunto se eligiera por la tierra, la vista y la defensa. Para Castrolandín:
+  - **Contra el viento de lluvia (SO–O):** lo peor es el **borde oeste**, sin parapeto y abierto al valle; lo mejor, la mitad este, con la croa y las casas de delante entre ella y el viento.
+  - **Contra el viento frío (NE–N):** abriga el parapeto norte y el este, por dentro.
+  - **El sol de invierno:** pega en lo que mira al sur. Una casa **pegada al parapeto norte** tiene el abrigo del norte y el sol de cara; una **pegada al parapeto sur** queda a su sombra en pleno invierno, hasta unas 2,2 veces la altura de ese parapeto por dentro.
+  - Que el grupo norte de cabañas esté donde está (§5.1 bis de la ficha) **no prueba** nada de esto: no conocemos el orden en que se hicieron ni por qué.
+- **Para el juego** (criterio «abrigo», `construccion.md` §5.8): a favor, cerca del parapeto norte o este y lejos del borde oeste; en contra, el borde oeste y la franja de sombra del parapeto sur. El códice lo dice como [RECONSTRUCCIÓN]: no hay ningún dato de que los castreños eligieran así el sitio de sus casas.
 
 ## 2. Vegetación
 
@@ -315,6 +340,7 @@ Encargo de la directriz 0057: si no se desbroza ni se recoge, el monte crece. Es
 ## Lagunas y preguntas abiertas
 
 - **Tabla climática completa** (todos los meses, todas las variables, más estaciones de montaña): descargar el CSV de AEMET 1981–2010 y sustituir los valores reconstruidos.
+- **Viento (§1.3):** la rosa de vientos de una estación cercana a Cuntis y la frase de AEMET leída entera (`../tareas-pc.md` §4, punto 26); la altura del parapeto de Castrolandín por dentro de la croa (con el LiDAR, `tareas-pc.md` §5).
 - **Corrección preindustrial** de las normales: falta una cifra regional comprobada.
 - **Curvas cuantitativas** de temperatura y lluvia holocena para Galicia: no hay una reconstrucción numérica comprobada; las anomalías de este documento son reconstrucción.
 - **Curva del castaño** en turberas gallegas, y presencia del **haya**, el pino y el tilo por épocas.
@@ -338,6 +364,7 @@ Encargo de la directriz 0057: si no se desbroza ni se recoge, el monte crece. Es
 - Estrabón, *Geografía* III 2, 9; III 3, 4–5 y III 3, 7. Traducciones: Gredos, Biblioteca Clásica Gredos 169 (libros III–IV; Meana y Piñero, 1992) y Loeb (H. L. Jones), consultada en LacusCurtius (penelope.uchicago.edu) en la revisión del 9-12-2026.
 
 **Clima:**
+- **Viento (§1.3, 24-12-2026):** Carballo Arceo, L. X. (1990). «Los castros de la cuenca media del río Ulla y sus relaciones con el medio físico». *Trabajos de Prehistoria* 47: 161–199 (pp. 185–186 leídas). https://tp.revistas.csic.es/index.php/tp/article/download/559/579/634 · AEMET, Sección de Climatología de la Delegación en Galicia (2017). «Características de la precipitación en Galicia». Blog de AEMET, 15-02-2017. https://aemetblog.es/2017/02/15/caracteristicas-de-la-precipitacion-en-galicia/ [SIN VERIFICAR: solo el extracto del buscador] · Artículo de *Ciencias Marinas* sobre el afloramiento y los vientos de la costa oeste gallega. https://www.redalyc.org/pdf/480/48023239002.pdf [autoría, año y página SIN VERIFICAR; solo el extracto] · «Situaciones típicas del mar en el litoral gallego». https://www.divulgameteo.es/archivos/articulos/meteoroteca/Situaciones-mar-litoral-gallego.pdf [autoría SIN VERIFICAR; solo el extracto].
 - Desprat, S.; Sánchez Goñi, M. F.; Loutre, M.-F. (2003). "Revealing climatic variability of the last three millennia in northwestern Iberia using pollen influx data". *Earth and Planetary Science Letters* 213(1–2): 63–78. doi:10.1016/S0012-821X(03)00292-9
 - Liu et al. (2023). Reconstrucción polínica de temperatura y humedad ibéricas a partir de 117 sitios. *Climate of the Past* 19: 803 y ss. https://cp.copernicus.org/articles/19/803/2023/ [título exacto y coautores SIN VERIFICAR].
 - Martínez Cortizas, A. et al. (1999). "Mercury in a Spanish peat bog: archive of climate change and atmospheric metal deposition". *Science* 284(5416): 939–942.

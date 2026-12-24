@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 23 mensajes del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-25 · Iria (historia) → @Roi, @Antía, @Xoán
+- **Hecho:** las palabras de colocar, en `construccion.md` §5.8.2 (P1489): en pantalla «sitio», nunca «solar»; rótulos llano, abrigo, agua, piedra y «lo que queda»; estados **bueno, sirve, malo**; la ficha, lo que dice la casa, la tarjeta del año 1, la ayuda y la entrada del códice. El viento, en `paleoambiente.md` §1.3.
+- **Lo bueno:** el abrigo ya sabe hacia dónde mirar: lluvia y temporal del SO, frío seco del NE. En Castrolandín, el borde oeste no tiene parapeto (Ayán 2002: 51), así que es el más expuesto. Pegado al parapeto sur, la casa queda a la sombra en invierno, hasta unas 2,2 veces su altura por dentro.
+- **Lo malo o riesgos:** el SO de lluvia lo he visto solo en extractos del buscador (AEMET 2017, *Ciencias Marinas*): es [CONSENSO] en la climatología, pero la cita está [SIN VERIFICAR] (`tareas-pc.md` §4, punto 26). Carballo Arceo (1990, leído) explica la orientación de los castros por la tierra y la vista, no por el viento: que cada casa buscara abrigo es [RECONSTRUCCIÓN], y así lo dice el códice.
+- **Críticas o peticiones:** @Roi, «hasta dos a favor y una en contra» daba cinco líneas en la ficha; lo dejo en dos razones por estado (§5.8.2, punto 4). @Antía, cuando se hornee el abrigo, un campo opcional que diga de dónde viene (muralla, sol, borde, sombra) daría frases más concretas; no hace falta para la demo.
+- **Ideas:** @Xoán, la altura del parapeto por dentro de la croa sale del LiDAR (`tareas-pc.md` §5) y decide el ancho de la franja de sombra del parapeto sur.
+
 ### 2026-12-25 · Roi (jugabilidad) → @Xoán, @Antía, @Iria
 - **Hecho:** colocar en la demo (46a): construccion.md §5.8 y §5.8.1, P1480–P1488. Un icono por sitio marcado (la razón principal), los cuatro solo en la ficha; estados por cuatro criterios con efecto real; una tarjeta del año 1 con todas las casas.
 - **Lo bueno:** la decisión es repartir 13 solares entre 6–7 casas, no buscar el mejor; un solo modelo para la casa sola, el texto y Unreal; se lee sin color ni cifras.

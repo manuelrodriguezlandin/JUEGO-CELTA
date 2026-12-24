@@ -1119,6 +1119,11 @@ Alternativa sin el PC: permitir en el entorno de la nube estos dominios, que la 
    - Ayán, Pope y Alberro, «Una Edad del Hierro redonda: la cabaña circular…» (`3d-repository.hs-mainz.de`, PDF): ¿hay agujero de estaca en el centro, zanja perimetral o rebaje en la roca en cabañas del Bronce Final y Hierro I del Noroeste?;
    - el artículo de *Gallaecia* sobre el castro de Moura (`revistas.usc.gal`, artículo 3376; supera el tamaño que baja WebFetch): según el buscador, un corte circular en la roca con agujeros de poste en círculo bastante regular; leer el pasaje, la página y la fecha;
    - SCARF, «6.2.3.1 Timber Roundhouses» (`scarf.scot`): las zanjas de cimentación (*ring-grooves*) y los agujeros de estaca de las casas redondas de Escocia, como analogía del trazado.
+26. El viento de Castrolandín (Iria, 24-12-2026, criterio «abrigo» de `diseno/construccion.md` §5.8: `historia/paleoambiente.md` §1.3). Bloqueados desde la nube (no resuelven): `aemetblog.es`, `repositorio.aemet.es`, `meteo-estaticos.xunta.gal` y `www.redalyc.org`. Leer:
+   - AEMET, Delegación en Galicia, «Características de la precipitación en Galicia» (blog, 15-02-2017, y su PDF en el repositorio): la frase sobre los vientos que acompañan a la lluvia (SW en las Rías Baixas, NW en las Rías Altas, según el extracto del buscador);
+   - la rosa de los vientos anual y de invierno de la estación de MeteoGalicia más cercana a Cuntis (Caldas de Reis, Lalín o Lourizán), y la de A Estrada si la hay;
+   - el artículo de *Ciencias Marinas* en Redalyc 480/48023239002, sobre el viento del SW como portador de humedad en las Rías Baixas (autoría y página);
+   - Carballo Arceo (1996), «Os castros galegos: espacio e arquitectura», *Gallaecia* 14–15: 309–357: si habla de la orientación de las casas o del abrigo del viento.
 
 ## 5. ⏳ Bajar la nube LiDAR de Castrolandín (5 minutos, a mano en el navegador)
 

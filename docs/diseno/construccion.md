@@ -305,7 +305,7 @@ _La decisión [0085](../decisiones/0085-ronda-46-48-y-52-aportes-colocar-robo-y-
 | Criterio (icono) | Qué mide en la demo | A favor | En contra | Consecuencia real en la partida | Base |
 |---|---|---|---|---|---|
 | **Pendiente** | La del suelo bajo el círculo (los solares ya están a ≤ 15 %, P1274) | ≤ 5 %: +1 | > 10 %: −1 (hay que allanar) | Jornadas de explanar añadidas a la obra (§5.2) | §5.2, [RECONSTRUCCIÓN] |
-| **Abrigo** | Viento de invierno y sol: al abrigo del parapeto o del relieve y del lado del sol | +1 o +2 | Expuesto o a la sombra: −1 o −2 | Más leña de la casa en invierno (las zonas, `burn_wood`) | §5.2 (viento y sol juntos en la demo); viento dominante [SIN VERIFICAR] (→ Iria) |
+| **Abrigo** | Viento de invierno y sol: al abrigo del parapeto o del relieve y del lado del sol | +1 o +2 | Expuesto o a la sombra: −1 o −2 | Más leña de la casa en invierno (las zonas, `burn_wood`) | §5.2 (viento y sol juntos en la demo); viento de lluvia del SO y frío del NE, el borde oeste sin parapeto (`historia/paleoambiente.md` §1.3; Iria, 24-12) |
 | **Agua** | Minutos a pie hasta la fuente o el arroyo (`lugares_terreno.json`) | El más cerca de los 13: +1; pesa más cuantas más bocas tiene la casa | Los más lejos: −1 | Horas de acarrear agua de la casa | §5.2; distancia [SIN VERIFICAR] (MDT) |
 | **Piedra** | Minutos al montón o al afloramiento de donde salen calzos y zócalo | Cerca: +1 | Lejos: −1 | Jornadas de acarreo de la obra | §5.2 «Suelo y roca» y «Distancias de trabajo» |
 
@@ -350,6 +350,100 @@ SOLAR PARA LA CASA DE BOUTIA · bueno (ramo)
 4. **Texto:** `solares [<casa>]` (los libres con estado, razón y ficha; con `--pruebas`, las notas) y la tarjeta del año 1 en el parte; la ficha, por `galsim_game_sheet` como las demás (Unreal no compone frases).
 5. **A Unreal** (bloque 4, `c_game.h`): una estructura sin relleno por solar (id, x e y, diámetro, libre y motivo, estado, razón, puesto) para pintar estacas, remate e icono; la ficha y la tarjeta, en bytes del texto. Elegir es la orden del texto (`galsim_game_execute`), nunca `galsim_world_submit_order`.
 - **Coste:** cabe en la semana de núcleo que Antía ya contó para colocar (`demo-unreal.md` §15.1); los cuatro campos horneados, medio día de herramienta. **Sin medir.**
+
+#### 5.8.2 Palabras, de Iria (24-12-2026)
+
+_Voz del juego, de tú y corta (`historia/guia-de-habla.md` §1–§2). Sin cifras. Lo que dice la casa va entre comillas y es voz de persona: pasa la lista del validador (guía §3.8). Las palabras son provisionales hasta la demo (P1489)._
+
+**1. Lo que se ve y lo que no.**
+- En pantalla se dice **«sitio»**, nunca «solar»: «solar», «parcela», «lote» y «plano» suenan a reparto de terreno de hoy. En el código y en los datos sigue `solar`.
+- Tampoco: «orientación», «aislamiento», «barrio», «calle», «urbanizar», «rendimiento», «puntos», «valor» ni «nota». La muralla es «la muralla» (el parapeto es palabra de arqueólogo). El viento, «el viento de la lluvia» y «el frío», no «el viento dominante». La planta del monte es «retama», no «xesta».
+- Norte, sur, este y oeste, solo en la ayuda y el códice; en la ficha, «de cara al sol» y «de donde viene la lluvia».
+
+**2. La palabra sobre la estaca** (la razón principal, P1486):
+
+| Razón | Palabra | Si no hay ninguna a favor |
+|---|---|---|
+| Pendiente | **llano** | **lo que queda** (sin icono; como pedía Roi) |
+| Abrigo | **abrigo** | |
+| Agua | **agua** | |
+| Piedra | **piedra** | |
+
+«Pendiente» no vale como rótulo: lo que el jugador busca es lo contrario, el sitio llano.
+
+**3. El estado** (remate de la estaca y primera línea de la ficha):
+
+| Estado | Palabra | Por qué |
+|---|---|---|
+| Bueno (ramo) | **bueno** | — |
+| Regular (madeja) | **sirve** | Dice que vale, no que esté a medias. «Pasable» es la segunda opción; «regular» y «a medias» se descartan porque suenan a obra sin acabar |
+| Malo (aspa) | **malo** | Se puede elegir (§5.8): «malo» no es «prohibido» |
+
+Lo imposible (el rayado, §4.2) no lleva estado, sino una sola línea: «Aquí no cabe la cabaña.» o «Aquí ya se va a levantar otra.»
+
+**4. La ficha al pasar por encima.** Cuatro líneas como mucho: el encabezado, **dos razones** y lo que dice la casa. Corrijo el reparto de arriba, que daba cinco: si es **bueno**, las dos a favor, o una a favor y una en contra si la hay; si **sirve**, una a favor y una en contra; si es **malo**, las dos en contra, o una en contra y una a favor si la hay.
+
+```
+SITIO PARA LA CASA DE BOUTIA · bueno
+  [abrigo] Abrigado y de cara al sol: menos leña en invierno.
+  [agua] Lejos del agua: más camino con los cántaros.
+  La casa: «Aquí estaremos bien.»
+```
+El encabezado no repite la forma del remate («(ramo)»): ya la enseña el icono.
+
+| Razón | A favor | En contra |
+|---|---|---|
+| Llano | Suelo llano: se empieza a levantar enseguida. | En cuesta: hay que allanar antes de levantar. |
+| Abrigo, +1 / −1 | Abrigado: algo menos de leña en invierno. | Da al viento o a la sombra: más leña en invierno. |
+| Abrigo, +2 / −2 | Abrigado y de cara al sol: menos leña en invierno. | Al viento y sin sol: mucha más leña en invierno. |
+| Agua | Cerca del agua: menos camino con los cántaros. | Lejos del agua: más camino con los cántaros. |
+| Agua, si la casa tiene muchas bocas | Cerca del agua, y son muchos en casa: menos camino con los cántaros. | Lejos del agua, y son muchos en casa: mucho camino con los cántaros. |
+| Piedra | La piedra a mano: menos acarreo para la obra. | Lejos de la piedra: más acarreo para la obra. |
+
+- **Si el horneado dice de dónde viene el abrigo** (un campo opcional; idea para Antía, no hace falta en la demo), las del abrigo pueden ser más concretas: «Al abrigo de la muralla: …», «De cara al sol: …», «Resguardado de donde viene la lluvia: …»; en contra, «En el borde, de cara a la lluvia: …» (el borde oeste, sin parapeto) y «A la sombra de la muralla en invierno: …» (pegado al parapeto sur). La base, en `historia/paleoambiente.md` §1.3.
+
+**Lo que dice la casa** (última línea; nunca una amenaza ni un reproche):
+
+| Caso | Línea |
+|---|---|
+| Es su primer marcado y es bueno | «Aquí estaremos bien.» |
+| Es su primer marcado y sirve | «No es gran cosa, pero es lo mejor que queda.» |
+| Es su primer marcado y es malo (o «lo que queda») | «Si no hay otro, aquí.» |
+| No es su primero, y sirve o es bueno | «Preferiríamos {el suyo}.» |
+| No es su primero, y es malo | «Aquí lo pasaremos mal. Preferiríamos {el suyo}.» |
+
+{el suyo} según la razón principal de su primer marcado: «el llano», «el del abrigo», «el de junto al agua», «el de junto a la piedra»; si es «lo que queda», «otro sitio».
+
+**5. La tarjeta del año 1** (una sola, en el parte; la casa de cada línea, por el orden de la tarjeta):
+
+```
+LAS CABAÑAS DEL CERRO NUEVO
+Cada casa levanta la suya. Hay sitio para todas, pero no todos los sitios son iguales:
+lo que das a una casa, se lo quitas a otra.
+  Casa de Boutia · seis en casa, dos criaturas · prefiere el del abrigo → sin elegir
+  Casa de Clutamus · nueve en casa · prefiere el de junto al agua → junto al agua · bueno
+  Casa de Ambatus · cuatro en casa · prefiere el de junto al agua → sin elegir
+    (Clutamus y Ambatus querían el mismo.)
+Si no eliges, mañana cada casa irá al sitio que prefiere.
+```
+- Gente en palabras («seis en casa»; las criaturas, menores de `work_age`, solo si las hay): sin cifras, como pide la regla de 0082. Los nombres del ejemplo son de muestra.
+- Tras elegir: «→ {palabra de la razón principal del elegido} · {estado}»: «→ junto al agua · bueno», «→ en llano · sirve», «→ al abrigo · bueno», «→ cerca de la piedra · malo», «→ lo que queda · malo».
+- Si dos casas tienen el mismo primer marcado, una línea debajo de la segunda: «({A} y {B} querían el mismo.)». Al dárselo a una, la otra pasa a su siguiente y su línea lo dice: «prefiere el del abrigo (el suyo ya es de {A})».
+- Después del año 1 (una casa nueva o sin techo): «La casa de {cabeza} va a levantar su cabaña: ¿dónde?» o, para una pareja nueva, «{ella} y {él} van a levantar su cabaña: ¿dónde?»; debajo, «Prefieren {el suyo}. Si no eliges, irán mañana.»
+
+**6. La ayuda** (`ayuda solares`; en pantalla, «Sitios para las cabañas»):
+```
+SITIOS PARA LAS CABAÑAS
+  llano   El suelo no pide allanar.
+  abrigo  Resguardado del viento de la lluvia y del frío, y con sol en invierno: menos leña.
+  agua    Cerca de la fuente o del arroyo: menos camino con los cántaros.
+  piedra  Cerca de donde sale la piedra: menos acarreo para la obra.
+Sobre cada estaca, lo mejor de ese sitio. El remate dice cómo es: ramo, bueno; madeja, sirve; aspa, malo.
+Un sitio malo también se puede elegir: costará más leña, más camino o más trabajo.
+```
+
+**7. Para el códice** (una entrada corta, «Elegir el sitio de la casa»):
+> Nadie sabe cómo repartían los castreños el sitio de cada casa dentro del castro. Los estudios de los castros de la zona explican dónde se levantaba el castro entero (cerca de las tierras de cultivo y con buena vista), pero no dicen nada del viento ni del sol [CONSENSO]. Que cada casa buscara abrigo, agua y piedra cerca es una reconstrucción de sentido común [RECONSTRUCCIÓN]. En esta comarca la lluvia y los temporales llegan con el viento del suroeste, y en Castrolandín el borde oeste no tiene muralla de tierra (`historia/paleoambiente.md` §1.3). Las estacas, el ramo, la madeja y el aspa son señales del juego, no costumbres de entonces: el ramo en la casa es una costumbre de hoy (`game/Fuentes/Solares/README.md`).
 
 ---
 
