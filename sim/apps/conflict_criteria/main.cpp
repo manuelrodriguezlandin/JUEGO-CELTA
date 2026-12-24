@@ -1391,7 +1391,8 @@ struct Pr {
     std::array<std::array<double, 2>, neighbour_code::kCount> promised_by_n{};  // by neighbour: without, with
     std::int64_t caught_trail_matched = 0;
     std::int64_t unmatched = 0;         // chases whose case was not found (P714): apart from RI5b
-    std::int64_t caught_unmatched = 0;  // the caught of the chases with the trail whose promise was read
+    std::int64_t caught_unmatched = 0;
+    std::int64_t unmatched_no_claim = 0;  // ... of them, without any claim open at the chase (event 63 with conflict 0)  // the caught of the chases with the trail whose promise was read
     std::array<std::array<std::int64_t, 2>, neighbour_code::kCount> matched_by_n{};  // chases with their promise read
 };
 
@@ -1472,6 +1473,7 @@ bool play_pr(std::uint64_t seed, std::int32_t years, std::uint8_t mode, Pr& r) {
             if (!matched) {
                 ++r.unmatched;
                 r.caught_unmatched += caught ? 1 : 0;
+                r.unmatched_no_claim += cid == 0 ? 1 : 0;
             }
             if (matched) {
                 (lost ? r.chased_lost : r.chased_trail) += 1;
@@ -1599,8 +1601,9 @@ int run_roles_and_chase(std::int64_t seeds, std::int32_t years, bool check, bool
         // RI5b (P1447): of the unheard thefts chased with «ya», caught with the trail lost <= 0.6 x with it.
         const double ri5b_lost = pct(now.caught_lost, now.chased_lost);
         const double ri5b_trail = pct(now.caught_trail, now.chased_trail);
-        std::printf("RI5b aparte, persecuciones sin su caso (la reclamación se juntó a otra, P714): %lld, alcanzadas %lld\n",
-                    static_cast<long long>(now.unmatched), static_cast<long long>(now.caught_unmatched));
+        std::printf("RI5b aparte, persecuciones sin su caso: %lld (sin reclamación abierta al perseguir %lld), alcanzadas %lld\n",
+                    static_cast<long long>(now.unmatched), static_cast<long long>(now.unmatched_no_claim),
+                    static_cast<long long>(now.caught_unmatched));
         std::printf("RI5b (P1447) «ya» sin oírlos, todo junto (sin juzgar desde P1467): alcanzados con el rastro perdido %.1f %% de %lld "
                     "(con lluvia %.1f %% de %lld, en el río %.1f %% de %lld), con rastro %.1f %% de %lld (× %.2f)\n",
                     ri5b_lost, static_cast<long long>(now.chased_lost), pct(now.caught_rain, now.chased_rain),

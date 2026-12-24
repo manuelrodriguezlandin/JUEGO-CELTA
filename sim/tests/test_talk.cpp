@@ -78,7 +78,10 @@ TEST_CASE("Talk: charla.json loads with its ten topics, three answers each, and 
     for (const TalkTopicData& t : talk.data->topics) CHECK(t.default_answer < 3);
     CHECK(talk.data->topics[talk_topic::kGrievance].has_with_you);
     for (const TalkTemplate& t : talk.data->templates) {
-        CHECK(t.texts.size() >= 6);
+        // P1464: 10g is one template of the bank split by step (as the validator counts it): its texts together.
+        std::size_t shared = 0;
+        for (const TalkTemplate& u : talk.data->templates) shared += t.key == "10g" && u.key == "10g" ? u.texts.size() : 0;
+        CHECK(std::max(t.texts.size(), shared) >= 6);
         for (const TalkText& x : t.texts) CHECK((x.condition == kNoCondition || x.condition < kTalkConditionCount));
     }
     // P925: the «primera_vez» texts, only in topics 2, 3, 4, 6, 7 and 10 (10h, M2b) and never every text of a template.
