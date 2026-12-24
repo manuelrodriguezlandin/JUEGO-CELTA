@@ -977,6 +977,18 @@ Hay que **recompilar las dos bibliotecas del núcleo**: `c_game.h` trae funcione
 2. Nada cambia en pantalla ni en el registro; el tiempo de lectura de la foto (`GetLastReadMilliseconds`) es el de antes mientras nadie llame a `WatchLarder`.
 3. Apunta el resultado en una rama `claude/pc-despensa-d5`.
 
+### 3.29 ⏳ Las huellas que borra la lluvia en Unreal, por montar en el PC (U3c; Xoán, 24-12-2026; rama `claude/xoan-huellas`)
+
+**Qué es:** calcas (decals) **propias** de huella en barro para el robo de U3c: vaca, oveja, cabra, cerdo, pie descalzo y zapato bajo de cuero, cada una en tres pasos (`Fresca`, `Media`, `Perdida`), y una tira de rastro de 6,4 × 0,8 m (tres vacas y dos personas) para verla de lejos. En `game/Fuentes/Huellas/` (84 PNG y `manifiesto.json`, 14 MB); lámina `docs/capturas/render/huellas-barro.jpg`. **No hay importador todavía**: es poco y se hace a mano o con el de la interfaz cuando Antía monte el robo.
+
+**Pasos (cuando toque U3c):**
+1. Importar `game/Fuentes/Huellas/*.png` en `/Game/Castro/Huellas`. `_BC`: sRGB (alfa = opacidad). `_N`: Normalmap, **sin** invertir el verde (ya va en DirectX). `_ORM`: sRGB apagado, compresión Masks. `_H`: Grayscale/HDR de 16 bits, sRGB apagado (solo si se usa POM).
+2. Material `M_Lethes_Huella`, dominio Deferred Decal, modo DBuffer Translucent Color, Normal, Roughness: opacidad = alfa de BC; color × R de ORM; rugosidad = G de ORM. Una instancia por huella y paso (`MI_Huella_<Especie>_<Paso>`).
+3. Tamaño de la calca: `calca_cm` del manifiesto (16 cm la vaca, 10 cm oveja, cabra y cerdo, 32 cm pie y zapato; la tira 640 × 80 cm), con unos 4–6 cm de profundidad de proyección. La punta mira a −V de la textura; el pie izquierdo, espejando U.
+4. Qué paso pinta cada robo: tabla `estado_del_rastro` del manifiesto (del `TheftCase` del núcleo: `dawn` y `night_rain`). Lo tiene que leer la capa C (hoy `night_rain` no sale por la interfaz C: pedido a Antía).
+
+**Qué mirar:** que de cerca (2–5 m) la vaca se lea como pezuña partida y el pie con sus dedos; que con luz rasante de mañana el normal dé hondura sin brillo de plástico (si brilla, subir G de ORM); que la tira de lejos no se vea repetida (si se ve, alternar con la tira espejada); y el coste de unas 300 calcas en pantalla en calidad baja (`stat gpu`, apartado DBuffer).
+
 ## 4. ⏳ Leer fuentes que la nube no puede abrir (para una sesión de Claude Code en el PC)
 
 **Primera tanda (19-12-2026, sesión de la nube con el PC conectado):** informe completo en [`informes/pc-fuentes-2026-12-19.md`](informes/pc-fuentes-2026-12-19.md).
