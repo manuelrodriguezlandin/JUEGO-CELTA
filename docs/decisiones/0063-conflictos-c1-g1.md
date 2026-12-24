@@ -2078,3 +2078,154 @@ Cada arreglo, con su caso en `sim/tests/guiones/se_ve/` (P1346).
 - **Punto 1 / P1476:** el título de la parada conjunta («ESTA NOCHE, DOS ROBOS»), la respuesta cuando falta el número y «salió tras los que robaron a la casa de…».
 - **Punto 5 / P1477:** las frases parciales del paso «devuelto» con `{lo}` (de su casa y ajena) y la respuesta 1 cuando ya se sabe quién fue («¿Y en qué ha quedado?»), con su réplica por estado.
 - **Puntos 6 y 9 / P1479:** «Otro/Otra» delante de una pista del mismo tipo, «ROBO DE ESTA NOCHE» y «fuiste a preguntar» en Una vida.
+
+### 21.19 Frases tras la QA 3 del robo (Iria, 24-12-2026)
+
+**Dictamen sobre §21.18: apto; sin veto.** P1474–P1479 no meten ningún anacronismo y no contradicen el códice (`el-robo-de-ganado.md`).
+- **P1474 (si se habla con ellos, se sabe quiénes eran) es lo histórico.** [RECONSTRUCCIÓN] En una comarca de castros a menos de un día de camino, la gente que se tiene delante se reconoce: por la cara, por el habla y por los parientes que hay de por medio (biblia `04-hierro-castreno/cooperacion-y-conflicto.md` §9; Iria §2.2). Callarlo era lo raro.
+- **Una observación para Roi (baja, no es veto).** Cuando sueltan el ganado, se va tras ellos, hay golpes y se escapan, el núcleo no los da por sabidos. Con los de cerca, en una pelea cara a cara, lo verosímil es que alguno sí fuera reconocido. Si en la QA 4 se nota, la salida histórica es la misma de P1474 (sabido solo con los de cerca), no una cifra nueva.
+- **Juramento:** las frases dicen que juraron, nunca ante quién ni por qué. Es lo que ya dice el códice: la comparación con Gales e Irlanda es lejana y el juego no lo concreta.
+
+**Huecos:** los de §21.6: `{casa}`, `{Casa}`, `{fuera}`, `{Fuera}`, `{lo}`, `{la_res}`, `{nombre}` y `{día} de {mes}`. Además, `<robo>`, que es el número de `robos` escrito tal cual, y `{n}` en la orden de juntar.
+- `{fuera}` solo aparece cuando el castro lo sabe (`talk_closed`), y en ninguna frase se dice el rumbo.
+- No sale «culpable», «prueba», «testigo», «semana» ni ninguna cifra, salvo el número de robo y lo que ya cuenta `{lo}`.
+- Cuando el verbo depende de `{lo}` va como en `case_state_words`: «volvió» con una cabeza y «volvieron» con varias.
+
+#### 21.19.1 Los tres caminos (P1475)
+
+En `robos`, debajo de las órdenes y solo mientras haya algún caso sin averiguar, y en `ayuda robos`. Antes, una cabecera con la sangría de las órdenes. Medidas sin la sangría; ninguna pasa de 70 caracteres:
+> Tres caminos para averiguar quién fue:
+> acusar: lo más rápido; a veces ceden pronto; si no eran ellos, ofende   (69)
+> ver-ganado: un día; ofende sean o no; negarse les pesa; si está, se ve   (70)
+> preguntar: uno pasa el día fuera; no ofende; lo que trae puede fallar   (69)
+
+En Una vida, la tercera es esta:
+> preguntar: vas tú, un día fuera; no ofende; lo que oigas puede fallar   (69)
+
+Por qué así:
+- **acusar:** «ceden» es lo que pasa de verdad (devuelven sin reconocer nada, §21.6.4), y «pronto» es `cede_pronto_dias` sin decir la cifra. «Ofende» cubre la injuria y la fama.
+- **ver-ganado:** «sean o no» es «hayan sido o no» de §21.12.4. «Negarse les pesa» es P1461. «Si está, se ve» se refiere a la res, que en `robos` está en la línea de arriba.
+- **preguntar:** «puede fallar» abarca lo poco y lo que no es cierto (P1443).
+
+[RECONSTRUCCIÓN] Que pedir ver el ganado ya sea sospechar es la lógica de honor de §21.12.4. No necesita fuente nueva.
+
+#### 21.19.2 La vuelta de una persecución con los alcanzados delante (P1474; `conflicts_text.cpp`, rama con alcance)
+
+Regla: si la partida los tuvo delante (se habla, se plantan o se les coge), «Los alcanzaron» pasa a «Alcanzaron a {fuera}». En Una vida, «Alcanzasteis a {fuera}». El nombre va una sola vez por línea. Las que ya lo llevan (asustarlos, o golpes en los que huyen) no cambian.
+
+1. Se habla, con una cabeza:
+   > Alcanzaron a {fuera}; {nombre} habló con ellos y {la devolvieron | lo devolvieron | no devolvieron nada}.
+   Si encabezas: «Alcanzasteis a {fuera}; hablaste con ellos y…».
+2. Se habla, con varias: «Alcanzaron a {fuera}; {nombre} habló con ellos y devolvieron {dos} de {las tres}.» Después va «{Casa} sigue reclamando lo que falta.» como ahora (Q15).
+3. Se plantan y no hay pelea porque eran más: «Alcanzaron a {fuera}, pero eran más; {nombre} mandó volver.» Con «no quiso arriesgar a los suyos», igual: «Alcanzaron a {fuera}, pero {nombre} no quiso arriesgar a los suyos y mandó volver.»
+4. Golpes, y los nuestros se vuelven sin el ganado: «Alcanzaron a {fuera} y hubo golpes, pero los nuestros tuvieron que volverse sin el ganado.» En Una vida: «Alcanzasteis a {fuera} y hubo golpes, pero tuvisteis que volveros sin el ganado.»
+5. Golpes, y huyen ellos: no cambia («Los alcanzaron y hubo golpes; {fuera} huyeron y dejaron {lo}.»).
+6. Sueltan, se va tras ellos y se les coge: no cambia («…los cogieron: eran {fuera}.»).
+7. **Sueltan y nadie los coge:** sigue **sin nombre**, como ahora. Ese es el caso de P1474 en el que no se sabe.
+
+#### 21.19.3 `robos`: los acabados (P1474, P1478; puntos 3, 7 y 10)
+
+Título:
+> ROBOS ACABADOS · del último año
+
+Cada línea, tras «la noche del … · », dice cómo acabó. Si el castro sabe quién fue, `{fuera}` va dentro de la frase. Si no lo sabe, la frase termina en «; no se supo quién fue». Una frase por desenlace (`conflictos.md` §5.2):
+
+| Desenlace | Con el castro sabiéndolo | Sin saberlo |
+|---|---|---|
+| Arreglo (`kAgreement`) | `acabó: {fuera} devolvieron {lo}` | — |
+| Recuperado al alcanzarlos (`kRecovered`) | `acabó: los alcanzaron y {fuera} devolvieron {lo}` | — |
+| Compensación | `acabó: {fuera} dieron algo por {lo}` | — |
+| Cedido sin reconocer | `acabó: {fuera}, sin reconocer nada, devolvieron {lo}` | — |
+| Pelea sin nada vuelto | `acabó: hubo golpes con {fuera}, y {lo} no volvió` | — |
+| Se apaga | `acabó: {fuera} no devolvieron {lo}, y se dejó estar` | — |
+| Juramento | `acabó: {fuera} juraron que no fueron ellos, y {lo} no volvió` | — |
+| Apartar (si alguna vez sale con un robo; entre castros es 0 %) | `acabó: {fuera} no devolvieron {lo}, y les retiraron el trato` | — |
+| Ruptura | `acabó: {fuera} no devolvieron {lo}; con ellos ya no hay trato` | — |
+| Zanjado por el jugador (solo escala A; hoy no llega con un robo) | `acabó: lo zanjasteis, y quedaron conformes` | — |
+| Soltaron el ganado y nadie los cogió (punto 3) | — | `acabó: soltaron {lo} al verse seguidos, y volvió a casa; no se supo quién fue` |
+| Dado por perdido (desde el día en que se deja) | `acabó: se dio por perdido; fueron {fuera}` | `acabó: se dio por perdido; no se supo quién fue` |
+| Pasado el año | — | `pasado el año, ya no cuentan con {verlo}; no se supo quién fue` |
+| Intento en el cercado | — | `intento: no se llevaron nada del cercado` (sin más: no hubo caso) |
+| Cualquier otro (`default`) | `acabó: {fuera} no devolvieron {lo}` | `acabó: {lo} no volvió; no se supo quién fue` |
+
+Notas:
+- **Por qué cambian «se apaga» y «ruptura».** «Se quedó así» no decía nada. Ahora la ruptura dice lo que deja, que es la frase que propuso Uxía, y «se dejó estar» es castellano llano para dejar enfriar un asunto. [RECONSTRUCCIÓN] Que la ruptura sea «no se ayudan, no se casan» viene de Iria §9.4 (`conflictos.md` §5.2).
+- **Apartar** (retirar el trato desde nuestro lado) y **ruptura** (ya no hay trato entre las dos casas, y se hereda) son cosas distintas. Por eso llevan frases distintas.
+- **«Lo zanjasteis»** es la voz de El común. Sin jugador no existe, y en Una vida no se zanja (§6.2).
+- **La línea en curso «lo dan por perdido»** desaparece, porque P1478 la pasa a acabados el mismo día. Si la res aparece dentro del año, el caso vuelve arriba con su línea de siempre.
+
+#### 21.19.4 La noche con dos robos (P1476)
+
+- **Título de la parada conjunta.** Con tres, «TRES ROBOS», con el número en letra:
+  > ESTA NOCHE, DOS ROBOS
+- **Cada bloque** empieza como la parada de un robo, con el número delante. El robo que nadie oye lleva el final de §21.19.6:
+  > ROBO <robo> · {Casa} · {lo} · {rastro}
+- **La línea de órdenes de cada bloque:**
+  > perseguir <robo> ya | perseguir <robo> juntar <n> | perseguir <robo> dejar
+  Y, si toca, «encuentro <robo> dejarlos-ir | ir-tras-ellos».
+- **Respuesta cuando falta el número** (la orden no se da):
+  > Esta noche hay dos robos; di cuál con su número: perseguir 3 ya ({casa}) · perseguir 4 ya ({casa2})
+  La palabra de ejemplo es la que escribió el jugador: ya, juntar o dejar.
+- **Número que no es de esta noche:** «Esta noche no hay ningún robo con el número 7.», seguida de la misma lista.
+- **Palabra que no es número ni orden** (el nombre que se usaba antes): `«Caturo» no es el número de ningún robo de esta noche.`, seguida de la lista.
+- **Respuestas y parte, solo cuando ese día hubo más de un robo:**
+  - dejar: «Nadie saldrá tras los que robaron a {casa}: esa casa lo reclamará.»
+  - ya: «Salen tras los que robaron a {casa} esta noche, en cuanto se oyó (si hay dos que puedan ir; si no, nadie sale).» Si nadie lo oyó, «…a {casa} al alba (…)».
+  - juntar: delante de `gather_answer`, «Para lo de {casa}: ».
+  - parte: «{nombre} salió con {nombres} tras los que robaron a {casa}.» Una vida: «Saliste con {nombres} tras los que robaron a {casa}.» Si encabezas sola: «Saliste tras los que robaron a {casa}.» El complemento largo va al final para que se lea de corrido.
+
+#### 21.19.5 La charla 10g (P1477)
+
+**Frase parcial del paso «devuelto».** Sale cuando a la casa le queda otro robo abierto, y sustituye a las 18–22, que cierran.
+- Aquí `{lo}` son las reses de **ese** caso: es la única excepción a «ninguno dice cuántas ni de qué especie», y la pide P1477.
+- Nunca dicen «ya no reclaman nada» ni «estamos en paz».
+- Quien habla es de la casa:
+  1. «Lo de {lo} ya está arreglado. Lo otro, todavía no.»
+  2. «Por lo de {lo} ya no reclamamos, pero aún nos falta ganado.»
+- Quien habla no es de la casa:
+  3. «Lo de {lo} de {los_de} se ha arreglado.»
+  4. «A {los_de} les han arreglado lo de {lo}, pero aún les falta ganado.»
+  5. «¿Sabes que lo de {lo} de {los_de} se ha arreglado? Lo otro sigue.» (solo con `primera_vez`)
+- **Propuesta (baja), para el paso «perdido» con otro robo abierto.** La 27, «se ha quedado así», también suena a cierre de la casa. Si Antía usa la misma comprobación, la parcial es: «{los_de} dan por perdido lo de {lo}.» y, de la casa, «Lo de {lo} lo damos por perdido.» Si no, que se quede como está: no es un error, solo un matiz.
+
+**Respuesta 1 cuando el castro ya sabe quién fue** (pasos 1, 4 y 5). En los pasos 2 y 3 se queda «¿Y ahora qué?», que ya da por sabido quién fue:
+> ¿Y en qué ha quedado?
+
+**Réplica, según el estado del caso.** Usa la misma definición que `case_state_words`, una sola función con dos salidas. Va primero lo que dice alguien de otra casa y, entre corchetes, lo que dice alguien de la casa robada:
+
+| Estado (`case_state_words`) | Réplica |
+|---|---|
+| La reclamación sigue | «Se lo están reclamando.» [«Se lo estamos reclamando.»] |
+| Los de fuera, por medio de otro | «Lo reclaman por medio de quien trata con ellos. Puede quedar en nada.» [«Lo reclamamos…»] |
+| Devolvieron (arreglo o al alcanzarlos) | «Devolvieron {lo}.» |
+| Devolvieron parte y sigue la reclamación | «Devolvieron {lo}; lo demás, se lo siguen reclamando.» [«…se lo seguimos reclamando.»] |
+| Cedieron sin reconocer | «Devolvieron {lo}, pero sin reconocer nada.» |
+| Compensación | «Dieron algo a cambio.» |
+| Pelea sin nada vuelto | «Hubo golpes, y el ganado no volvió.» |
+| Se apaga | «En nada. Se dejó estar.» |
+| Juramento | «Juraron que no fueron ellos, y ahí quedó.» |
+| Ruptura o apartar | «En nada. Con ellos ya no hay trato.» |
+| Dado por perdido | «En nada: lo dan por perdido.» [«En nada: lo damos por perdido.»] |
+| Soltaron y los cogieron | «Soltaron el ganado y volvió a casa.» |
+
+Lo que añaden al banco está en `conversacion-frases.md` §23, en «Frases de la QA 3 del robo». Las puse con una cabecera que el generador no lee, para que no rompa nada: un «Paso 6» se pegaría al paso 5, y una clave nueva en §14 pararía el generador. Para pasarlas, Antía tiene que hacer tres cosas:
+1. añadir el paso parcial a `THEFT_STEPS`, por ejemplo `devuelto_parte`;
+2. añadir dos claves a `RHYTHM_KEYS`: `respuesta_robo_quedado`, de tamaño fijo 1, y `replica_robo_quedado`, con orden fijo por estado;
+3. mover los textos a su sitio.
+
+#### 21.19.6 La misma noche y las pistas con su fecha (P1479; puntos 6 y 9)
+
+- **Título de la parada del robo que nadie oye**, en El común. Va en presente, como el parte («se llevan»):
+  > ROBO DE ESTA NOCHE · {Casa} · {lo} · nadie lo oye; al alba: {rastro}
+  La línea del alba de Una vida sigue en «anoche».
+- **Pistas en la parada del caso:** «{día} de {mes}: » delante, como en Novedades. Si en el caso ya hubo una pista de ese tipo, la nueva empieza así:
+  - Visto pasar al alba (`kClueDay`): «Otra persona vio pasar ganado al alba después del robo de {casa}: iba con {fuera}.» (o «iba hacia …»). Es mejor que «Otro vio», que en castellano suelto suena cojo.
+  - Lo que se dice (`kClueRumour`): «Corre otra voz: en casa de uno de {fuera} hay {una res} que antes no tenían.»
+  - En `robos`, las cortas: «otra persona vio pasar ganado al alba con {fuera}.» y «corre otra voz: uno de {fuera} tiene {una res} que antes no tenía.»
+  - Las demás pistas (el habla de esa noche, la res vista) solo salen una vez por caso y no necesitan «otra».
+- **Una vida, en `robos`, si fue tu persona:**
+  - «fuiste a preguntar donde viven {fuera}: viste {la_res} entre su ganado.»
+  - «fuiste a preguntar donde viven {fuera}: allí dicen que no ha entrado ganado nuevo.»
+  - «fuiste a preguntar donde viven {fuera}: allí nadie sabía nada.»
+  - Si fue acompañada: «fuiste con {nombre} a preguntar…». Si fue otra persona, la tercera persona de siempre.
+  - Lo que hace la casa («tu casa acusó a…») sigue como en §21.6, porque no lo hace tu persona.

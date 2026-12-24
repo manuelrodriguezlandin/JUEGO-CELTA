@@ -1986,3 +1986,36 @@ Las respuestas (`respuesta_robo_casa`) y las réplicas (`replica_robo_sabe`, `re
 3. **Vigencia:** un paso vale 10 días (P1464), pero **acaba cuando llega el siguiente**. Si no, «no sabemos quién se lo llevó» (2) o «¿Se sabe quién fue?» saldrían después de saberse.
 4. **Respuestas y réplicas:** van a §14 con sus claves en `RHYTHM_KEYS`. `respuesta_robo_casa` tiene tamaño fijo (6, en `RHYTHM_FIXED`). En las réplicas, la condición entre paréntesis elige el texto como en las de `replica_tu_lado`, y la frase de los de fuera va aparte (o como una séptima de `replica_robo_ahora`, como prefieras).
 5. **Marcas de §15.1 (P1355):** las de la casa son todas `testigo` (habla la casa robada), y también 5, 16 y 21, que preguntan a quien escucha. Ninguna es `oidas`. Las demás admiten la entrada de oídas. La fila para la tabla: «| 10g `robo_casa_nuestra` | 1, 2, 3, 5, 8, 9, 13, 14, 16, 18, 19, 21, 23, 24, 25 | — | 4, 6, 7, 10, 11, 12, 15, 17, 20, 22, 26, 27, 28 |».
+
+### Frases de la QA 3 del robo (P1477; ADR 0063 §21.19.5; Iria, 24-12-2026). El generador aún no las lee
+Esta cabecera no lleva clave a propósito: el generador ignora lo que hay debajo hasta que Antía pase cada lista a su sitio. El paso parcial va a `THEFT_STEPS` (por ejemplo `devuelto_parte`, con su cabecera «Paso 6, devuelto en parte» dentro de 10g). Las dos listas de respuesta van a §14, con sus claves en `RHYTHM_KEYS`. Si el paso 6 se escribe dentro de 10g sin estar en `THEFT_STEPS`, sus textos se pegan al paso 5.
+
+Paso 6, devuelto en parte: un caso de la casa vuelve, pero le queda otro robo abierto (en lugar de las 18–22; `{lo}` son las reses de ese caso, sin `{fuera}`):
+1. «Lo de {lo} ya está arreglado. Lo otro, todavía no.» (*quien habla es de la casa*)
+2. «Por lo de {lo} ya no reclamamos, pero aún nos falta ganado.» (*quien habla es de la casa*)
+3. «Lo de {lo} de {los_de} se ha arreglado.» (*ajena: quien habla no es de su casa*)
+4. «A {los_de} les han arreglado lo de {lo}, pero aún les falta ganado.» (*ajena: quien habla no es de su casa*)
+5. «¿Sabes que lo de {lo} de {los_de} se ha arreglado? Lo otro sigue.» (*ajena: quien habla no es de su casa; si: primera_vez*)
+
+Marcas de §15.1: 1, 2 y 5 son `testigo`; 3 y 4 admiten la entrada de oídas.
+
+`respuesta_robo_quedado` · la respuesta 1 de los pasos 1, 4, 5 y 6 cuando el castro ya sabe quién fue (`talk_closed`); tamaño fijo 1:
+1. «¿Y en qué ha quedado?»
+
+`replica_robo_quedado` · réplica según el estado del caso, el mismo de `case_state_words` (orden fijo de 16; entre paréntesis, el estado; «casa» es la frase de quien habla siendo de la casa robada):
+1. «Se lo están reclamando.» (la reclamación sigue)
+2. «Se lo estamos reclamando.» (la reclamación sigue; casa)
+3. «Lo reclaman por medio de quien trata con ellos. Puede quedar en nada.» (los de fuera)
+4. «Lo reclamamos por medio de quien trata con ellos. Puede quedar en nada.» (los de fuera; casa)
+5. «Devolvieron {lo}.» (arreglo o recuperado)
+6. «Devolvieron {lo}; lo demás, se lo siguen reclamando.» (parte, y sigue)
+7. «Devolvieron {lo}; lo demás, se lo seguimos reclamando.» (parte, y sigue; casa)
+8. «Devolvieron {lo}, pero sin reconocer nada.» (cedido)
+9. «Dieron algo a cambio.» (compensación)
+10. «Hubo golpes, y el ganado no volvió.» (pelea sin nada vuelto)
+11. «En nada. Se dejó estar.» (se apaga)
+12. «Juraron que no fueron ellos, y ahí quedó.» (juramento)
+13. «En nada. Con ellos ya no hay trato.» (ruptura o apartar)
+14. «En nada: lo dan por perdido.» (dado por perdido)
+15. «Soltaron el ganado y volvió a casa.» (soltaron y los cogieron)
+16. «En nada: lo damos por perdido.» (dado por perdido; casa)
