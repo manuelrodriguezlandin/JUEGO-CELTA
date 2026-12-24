@@ -1572,6 +1572,13 @@ bool TextGame::execute_person(std::string_view command_view, std::span<const std
             left += (left.empty() ? "" : " · ") + lower_first(data.activities[p->activity].name) + " " + place_words(p->place);
             tasks.push_back(p->activity);
         }
+        // QA 2 of the theft, point 2: with the party out, she cannot lie down (and nothing is said as done).
+        for (std::size_t s = slot_; s < agenda_code::kSlots; ++s) {
+            if (in_party(s)) {
+                out << "Sales con los que van tras el ganado: hoy no puedes echarte.\n";
+                return true;
+            }
+        }
         const std::int64_t mark = world_.days_elapsed() * 4 + static_cast<std::int64_t>(slot_);
         if (!left.empty() && sleep_warned_ != mark) {
             sleep_warned_ = mark;

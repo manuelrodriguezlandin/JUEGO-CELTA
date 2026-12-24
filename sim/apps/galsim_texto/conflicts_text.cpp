@@ -43,6 +43,8 @@ using Heads = std::array<std::int32_t, food_code::kSpecies>;
 constexpr const char* kOne[food_code::kSpecies] = {"vaca", "oveja", "cabra", "cerdo"};
 constexpr const char* kMany[food_code::kSpecies] = {"vacas", "ovejas", "cabras", "cerdos"};
 constexpr bool kFeminine[food_code::kSpecies] = {true, true, true, false};
+// P1462 (Iria §21.12.2): the note of the stop, when one would talk.
+constexpr const char* kKinNote = "Si resultan ser parientes, al reconoceros se hablará: ni golpes ni carreras.";
 
 // Numbers in words, with the gender of what they count (2-12; digits above).
 std::string number_word(std::int32_t n, bool feminine) {
@@ -1006,6 +1008,8 @@ void TextGame::show_theft_stop(std::ostream& out) const {
             << "  encuentro pelear | " << (near ? "hablar | " : "") << "asustar | dejar   (qué hacer si los alcanzáis; si no dices nada, "
             << (c.leader != kNobody ? "decide " + unique_name(c.leader) : std::string("decide quien encabece")) << ")\n"
             << "  encuentro dejarlos-ir | ir-tras-ellos   (si al veros sueltan el ganado y echan a correr; si no dices nada, los dejan ir)\n";
+        // P1462 (Iria §21.12.2): only when one would talk.
+        if (near) out << "  " << kKinNote << "\n";
         if (!near) out << "  Con " << fuera << " no se habla: son de lejos.\n";
     }
 }
@@ -1299,23 +1303,33 @@ std::string TextGame::chase_line(const Event& e, const ConflictSystem& source, c
                                       : " Mientras " + leader + " y los que salieron estuvieron fuera, el ganado se quedó dentro y nadie fue a trabajar lejos.";
     const std::string they = you ? "Los alcanzasteis" : "Los alcanzaron";
     if (!chase_code::chase_caught_of(e.value)) {
-        // P1096 (Iria §20.11.5): the cause that weighs most.
+        // P1096 (Iria §20.11.5), without the name (QA 2 of the theft, point 1;
+        // Iria §21.12.1): if they were not reached, nobody knows who they were.
         const Neighbour& n = nd.neighbours[e.object];
         const std::int32_t minutes = (n.walk_min + n.walk_max) / 2;
         const std::string late = you ? "Llegasteis tarde: " : "Llegaron tarde: ";
+        const std::string back = you ? "volvisteis sin " + lo + "." : "volvieron sin " + lo + ".";
+        // P1447: the rain wiped the trail, as the core knows it (the case's dawn).
+        bool rain = false;
+        if (c != nullptr && !heard) {
+            for (const TheftCase& k : source.theft_cases()) {
+                if (k.origin == c->origin) rain = k.dawn == theft_code::kHowRain;
+            }
+        }
         std::string why;
         if (delay >= 1 && minutes < neighbours_->war().params.reach_near_minutes) {
-            why = late + fuera + " viven muy cerca y ya estaban en su tierra con " + lo + ".";
+            why = late + "con lo que " + (you ? "tardasteis" : "tardaron") + " en salir, ya no había a quién alcanzar, y " + back;
+        } else if (!heard && rain) {
+            why = late + "con la lluvia no quedaba rastro que seguir, y " + back;
         } else if (!heard && gather) {
-            why = late + "con una noche de ventaja y " + (you ? "lo que tardasteis en juntaros, " : "lo que tardaron en juntarse, ") + fuera +
-                  " ya estaban en su tierra con " + lo + ".";
+            why = late + "con una noche de ventaja y " + (you ? "lo que tardasteis en juntaros, " : "lo que tardaron en juntarse, ") +
+                  "ya no había a quién alcanzar, y " + back;
         } else if (!heard) {
-            why = late + "con una noche de ventaja, " + fuera + " ya estaban en su tierra con " + lo + ".";
+            why = late + "con una noche de ventaja, ya no había a quién alcanzar, y " + back;
         } else if (gather) {
-            why = late + "mientras se juntaba gente, " + fuera + " llegaron a su tierra con " + lo + ".";
+            why = late + "mientras se juntaba gente, se alejaron demasiado, y " + back;
         } else {
-            why = std::string(you ? "Salisteis de noche, pero no disteis con ellos: " : "Salieron de noche, pero no dieron con ellos: ") + fuera +
-                  " llegaron a su tierra con " + lo + ".";
+            why = std::string(you ? "Salisteis de noche, pero no disteis con ellos, y " : "Salieron de noche, pero no dieron con ellos, y ") + back;
         }
         return line + why + danger;
     }
@@ -2026,8 +2040,11 @@ std::uint8_t TextGame::chase_activity() const {
 
 bool TextGame::in_party(std::size_t slot) const {
     if (led_ == kNobody || conflicts_ == nullptr || !conflicts_->defence_on()) return false;
-    for (const Chase& c : conflicts_->chases()) {
-        if (c.theft_day != world_.days_elapsed() || ((c.slots >> slot) & 1U) == 0) continue;
+    for (const Chase& raw : conflicts_->chases()) {
+        if (raw.theft_day != world_.days_elapsed()) continue;
+        // QA 2 of the theft, point 2: the party as her decisions leave it («perseguir dejar»: nobody goes).
+        const Chase c = decided_chase(raw);
+        if (((c.slots >> slot) & 1U) == 0) continue;
         if (std::find(c.members.begin(), c.members.end(), led_) != c.members.end()) return true;
     }
     return false;
@@ -2144,8 +2161,9 @@ std::string TextGame::gather_answer(std::int32_t n, std::int32_t m, std::uint8_t
     if (you) {
         return "Juntas a " + nn + " y salís " + (delay >= 2 ? "por la tarde" : "a media mañana") + ": vais más, pero os sacan más ventaja.";
     }
-    return "Se junta a " + nn + " y salen más tarde: van más, pero " + people(told_speech(neighbours_->neighbours(), neighbour)) +
-           " les sacan más ventaja.";
+    // QA 2 of the theft, point 1 (Iria §21.12.1): without the name.
+    (void)neighbour;
+    return "Se junta a " + nn + " y salen más tarde: van más, pero les sacan más ventaja.";
 }
 
 // Iria (20-12, E9): the night of a theft heard, she goes with a party she
@@ -2280,11 +2298,12 @@ void TextGame::show_lead_stop(std::ostream& out) {
     if (s.night) lead_night_seen_ = c.theft_day;
     const std::string fuera = people(told_speech(neighbours_->neighbours(), c.neighbour));
     // E3 (P1186): at dawn, «anoche» (words until Iria fixes them).
+    // QA 2 of the theft, point 11: the theft nobody heard, titled as in El común (P1450).
     out << (s.night ? "\nROBO DE ESTA NOCHE · " : "\nROBO DE ANOCHE · ") << capital(conflict_house(c.house)) << " · " << the_heads(c.heads)
-        << " · " << stop_trail_words(c, *s.conflicts, *s.world)
+        << " · " << (s.night || c.heard ? "" : "nadie lo oyó; al alba: ") << stop_trail_words(c, *s.conflicts, *s.world)
         << (s.night ? " (se oyó: aún se puede salir tras ellos esta noche)"
             : c.heard ? " (se oyó de noche)"
-                      : " (nadie lo oyó: las huellas se han visto al alba)")
+                      : "")
         << " · Encabezas tú.\n";
     out << stop_default_lines(c, true, *s.world, *s.conflicts, s.agenda, s.night);
     const PersonId cure = s.conflicts->healer(*s.world);
@@ -2308,6 +2327,7 @@ void TextGame::show_lead_stop(std::ostream& out) {
         << "  encuentro pelear | " << (near ? "hablar | " : "") << "asustar | dejar   (qué harás si los alcanzáis; si no dices nada, "
         << "lo decide tu carácter)\n"
         << "  encuentro dejarlos-ir | ir-tras-ellos   (si al veros sueltan el ganado y echan a correr; si no dices nada, los dejáis ir)\n";
+    if (near) out << "  " << kKinNote << "\n";  // P1462 (Iria §21.12.2)
     if (!near) out << "  Con " << fuera << " no se habla: son de lejos.\n";
 }
 
