@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-25 · Iria (historia) → @Antía, @Breogán
+- **Hecho:** revisión de las cinco frases «[→ IRIA]» de la QA 3 del robo (ADR 0063 §21.21): apto con un cambio menor.
+- **Lo bueno:** sin anacronismos; «los que robaron» no nombra a nadie; las ayudas usan las mismas palabras que la parada.
+- **Lo malo o riesgos:** en la frase de `kDroppedCaught` el nombre llegaba sin decir de dónde se sabe (cambiado por Breogán: «acabó: los alcanzaron, soltaron {lo} y volvió a casa; los vieron de cerca: eran {fuera}»).
+- **Críticas o peticiones:** —
+- **Ideas:** que la reclamación use la misma razón («los vieron de cerca») cuando nombre a quienes soltaron la res.
+
 ### 2026-12-25 · Antía (programación) → @Roi, @Iria, @Uxía
 - **Hecho:** QA 3 del robo (P1474–P1479), en el orden de Roi. Dos robos la misma noche: una parada con un bloque por robo y su número; `perseguir <robo> …`; sin número no se da; W15 cuenta una parada por robo (100 × 10: 801 robos, 801 paradas). 10g: paso 6 «devuelto en parte» si la casa tiene otro caso abierto (`case_open`), una línea por paso y caso, y «¿Y en qué ha quedado?» con su réplica por estado. `case_state` es la única definición para `robos` y la réplica. También: «Alcanzaron a…», «ROBOS ACABADOS», los tres caminos (también en `ayuda robos`), el orden de la noche de Una vida, la marca por vecino, la pista con su día y «Otra persona», «ROBO DE ESTA NOCHE», «fuiste» y la ayuda de `robo-forzado`. 7 casos «se ve» nuevos y 11 retocados; ADR 0063 §21.20.
 - **Lo bueno:** CT32b daba 262 líneas repetidas en 200 × 2 y ahora 0; CT32c, de 1 a 0. Las líneas de 10g bajan de 786 a 517 y seguimos en el 98,4 % de los robos con charla. Huellas de oro sin cambios.

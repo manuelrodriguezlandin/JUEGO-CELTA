@@ -4114,8 +4114,9 @@ std::string TextGame::case_state_words(const TheftCase& k) const {
         case CaseEnd::kLetBe: return st.known ? "acabó: se dio por perdido; fueron " + fuera : "acabó: se dio por perdido" + unknown;
         case CaseEnd::kDropped:
             return "acabó: soltaron " + stolen + " al verse seguidos, y " + (many ? "volvieron" : "volvió") + " a casa" + unknown;
-        case CaseEnd::kDroppedCaught:  // Antía's words, for Iria (the core gives them as known)
-            return "acabó: soltaron " + stolen + " al verse seguidos, y " + (many ? "volvieron" : "volvió") + " a casa; eran " + fuera;
+        case CaseEnd::kDroppedCaught:  // Iria §21.21: say how it is known
+            return "acabó: los alcanzaron, soltaron " + stolen + " y " + (many ? "volvieron" : "volvió") +
+                   " a casa; los vieron de cerca: eran " + fuera;
         case CaseEnd::kExpired: return "pasado el año, ya no cuentan con " + see_it(st.stolen) + unknown;
         case CaseEnd::kOpen:
         case CaseEnd::kOther: break;
