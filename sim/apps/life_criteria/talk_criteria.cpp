@@ -1327,7 +1327,7 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
                 "RC2b un «testigo» de quien no lo vio %lld (0) (P1355) %s\n",
                 static_cast<long long>(rc2), static_cast<long long>(rc2_heard), static_cast<long long>(rc2b), rc2_ok ? "CUMPLE" : "NO CUMPLE");
     const bool all = ch1_ok && ch2_ok && ch3_ok && ch4_ok && ct7_ok && ct8_ok && ct9 == 0 && ct14 == 0 && ct15_ok && rhythm_ok && m2b_ok && rc1_ok && rc2_ok;
-    std::printf("%s CH1-CH4, CH12, CT7-CT9, CT9b, CT14-CT31, CB1-CB5, CB2c, RC1, RC2 (CT12, CT13, CB6, CB7 y CH12b se enseñan sin juzgar)%s\n",
+    std::printf("%s CH1-CH4, CH12, CT7-CT9, CT9b, CT14-CT32, CB1-CB5, CB2c, RC1, RC2 (CT12, CT13, CB6, CB7 y CH12b se enseñan sin juzgar)%s\n",
                 all ? "CUMPLE" : "NO CUMPLE", rhythm ? "" : " [sin P948 ni P949]");
     return check && !all ? 1 : 0;
 }

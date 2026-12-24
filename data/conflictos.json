@@ -1869,10 +1869,10 @@
       "id": "cede_pronto",
       "tipo": "parametro",
       "unidad": "parte",
-      "valor": 0.35,
+      "valor": 0.3,
       "certeza": "equilibrio",
       "documento": "docs/diseno/conflictos.md",
-      "nota": "Acusado pronto (cede_pronto_dias) sin prueba y era él: devuelve la mitad con esta probabilidad en vez de cede_sin_prueba (× cede_fuerza_mult como siempre). ADR 0063 §21.8.3 (P1456, Roi; [RECONSTRUCCIÓN], Iria §21.9.1). 0,30 de Roi; RI4c no llegaba (62,9 frente a 63,1 de «pregunta»), así que 0,35 como dijo Roi, y tampoco llega: §21.10."
+      "nota": "Acusado pronto (cede_pronto_dias) sin prueba y era él: devuelve la mitad con esta probabilidad en vez de cede_sin_prueba (× cede_fuerza_mult como siempre). ADR 0063 §21.8.3 (P1456, Roi; [RECONSTRUCCIÓN], Iria §21.9.1). 0,35 en §21.10 no compró nada; vuelve a 0,30 por P1466 (§21.14.2): lo que da es el tiempo, y RI4c lo mide a 30 días."
     },
     {
       "id": "ver_pedir_recelo",

@@ -197,6 +197,7 @@ struct Count {
     std::array<std::array<std::int64_t, conflict_code::kOutcomes>, conflict_scale::kCount> outcomes_all{};
     // P1454: the claims with the beast seen (RI10 judges them), apart from CF3.
     std::array<std::array<std::int64_t, conflict_code::kOutcomes>, conflict_scale::kCount> outcomes_seen{};
+    std::array<std::int64_t, conflict_scale::kCount> ceded_cf3{};  // P1465: closed by ceding (kEndCeded), in CF3 as agreement
     std::array<std::int64_t, conflict_scale::kCount> stolen_all{};
     std::array<std::int64_t, conflict_scale::kCount> returned_all{};
     std::int64_t returned_too_much = 0;
@@ -593,6 +594,13 @@ void count_conflicts(const World& world, const ConflictSystem& cs, std::int32_t 
         if (n >= 1 && n <= cases.size() && known_day[n] < 0) known_day[n] = e.day;
         if (n >= 1 && n <= cases.size() && seen_day[n] < 0 && theft_code::how_of(e.value) == theft_code::kHowProof) seen_day[n] = e.day;
     }
+    // P1465: the cases closed by ceding (accused without proof, it was them).
+    std::vector<std::uint8_t> ceded_case(cases.size() + 1, 0);
+    for (const Event& e : world.events().events()) {
+        if (e.kind != event_kind::kCaseClosed || theft_code::act_of(e.value) != theft_code::kEndCeded) continue;
+        const std::uint32_t n = theft_code::number_of(e.value);
+        if (n >= 1 && n <= cases.size()) ceded_case[n] = 1;
+    }
     const auto case_of = [&](const Conflict& k) -> const TheftCase* {
         for (const TheftCase& t : cases) {
             if (t.origin == k.origin) return &t;
@@ -734,7 +742,10 @@ void count_conflicts(const World& world, const ConflictSystem& cs, std::int32_t 
         }
         const TheftCase* tc = theft ? case_of(k) : nullptr;
         const bool beast_seen = tc != nullptr && seen_day[tc->number] >= 0 && seen_day[tc->number] <= k.closed;
-        if (k.scale < conflict_scale::kCount && !unknown && !beast_seen) ++c.outcomes[k.scale][k.outcome];
+        // P1465: what closes by ceding counts as agreement in CF3 (it is: «tomad esto…»), told apart by scale.
+        const bool ceded = tc != nullptr && ceded_case[tc->number] != 0 && k.outcome == conflict_code::kAgreement;
+        if (k.scale < conflict_scale::kCount && ceded) ++c.ceded_cf3[k.scale];
+        if (k.scale < conflict_scale::kCount && (!unknown || ceded) && !beast_seen) ++c.outcomes[k.scale][k.outcome];
         if (k.scale < conflict_scale::kCount && !unknown && beast_seen) ++c.outcomes_seen[k.scale][k.outcome];
         if (k.scale < conflict_scale::kCount) ++c.outcomes_all[k.scale][k.outcome];
         if (k.house == kNobody && k.outcome == conflict_code::kBreak) {
@@ -1375,6 +1386,13 @@ struct Pr {
     // RI5c: the reach the stop promised (reach_of of the preview the day of the theft) of the chases without trail.
     double promised_lost = 0.0;
     std::int64_t promised_n = 0;
+    double promised_trail = 0.0;  // ... and of those with the trail (shown: is the gap the stop's own?)
+    std::int64_t promised_trail_n = 0;
+    std::array<std::array<double, 2>, neighbour_code::kCount> promised_by_n{};  // by neighbour: without, with
+    std::int64_t caught_trail_matched = 0;
+    std::int64_t unmatched = 0;         // chases whose case was not found (P714): apart from RI5b
+    std::int64_t caught_unmatched = 0;  // the caught of the chases with the trail whose promise was read
+    std::array<std::array<std::int64_t, 2>, neighbour_code::kCount> matched_by_n{};  // chases with their promise read
 };
 
 bool play_pr(std::uint64_t seed, std::int32_t years, std::uint8_t mode, Pr& r) {
@@ -1418,9 +1436,7 @@ bool play_pr(std::uint64_t seed, std::int32_t years, std::uint8_t mode, Pr& r) {
         }
         for (const Chase& ch : setup.conflicts->chases()) {
             if (ch.theft_day != world.days_elapsed() || !ch.can || ch.heard) continue;
-            if (setup.conflicts->trail_lost(ch)) {
-                promised.emplace_back(ch.origin, setup.conflicts->reach_of(setup.conflicts->preview(world, ch, mode, 0)).to_double());
-            }
+            promised.emplace_back(ch.origin, setup.conflicts->reach_of(setup.conflicts->preview(world, ch, mode, 0)).to_double());
             OrderRequest o;
             o.day = world.days_elapsed() + 1;
             o.kind = order_kind::kChase;
@@ -1441,17 +1457,27 @@ bool play_pr(std::uint64_t seed, std::int32_t years, std::uint8_t mode, Pr& r) {
             bool lost = false;
             std::uint8_t dawn = theft_code::kHowUnread;
             std::int64_t origin = -1;
+            bool matched = false;
             for (const TheftCase& k : setup.conflicts->theft_cases()) {
                 if (cid != 0 && k.conflict == cid) {
                     lost = k.dawn == theft_code::kHowRain || k.dawn == theft_code::kHowRiver;
                     dawn = k.dawn;
                     origin = k.origin;
+                    matched = true;
                 }
             }
             const bool caught = chase_code::chase_caught_of(e.value);
-            (lost ? r.chased_lost : r.chased_trail) += 1;
-            (lost ? r.caught_lost : r.caught_trail) += caught ? 1 : 0;
-            if (e.object < neighbour_code::kCount) {
+            // P1467: a chase whose case is not found (its claim joined an older one, P714) has an
+            // unknown trail: apart (before, counted «con rastro», with hardly any caught).
+            if (!matched) {
+                ++r.unmatched;
+                r.caught_unmatched += caught ? 1 : 0;
+            }
+            if (matched) {
+                (lost ? r.chased_lost : r.chased_trail) += 1;
+                (lost ? r.caught_lost : r.caught_trail) += caught ? 1 : 0;
+            }
+            if (matched && e.object < neighbour_code::kCount) {
                 std::array<std::int64_t, 4>& b = r.by_n[e.object];
                 b[lost ? 0 : 2] += 1;
                 b[lost ? 1 : 3] += caught ? 1 : 0;
@@ -1463,13 +1489,16 @@ bool play_pr(std::uint64_t seed, std::int32_t years, std::uint8_t mode, Pr& r) {
                 ++r.chased_river;
                 r.caught_river += caught ? 1 : 0;
             }
-            if (lost) {
-                for (const auto& [o, reach] : promised) {
-                    if (o != origin) continue;
-                    r.promised_lost += reach;
-                    ++r.promised_n;
-                    break;
+            for (const auto& [o, reach] : promised) {
+                if (o != origin) continue;
+                (lost ? r.promised_lost : r.promised_trail) += reach;
+                ++(lost ? r.promised_n : r.promised_trail_n);
+                if (!lost && caught) ++r.caught_trail_matched;
+                if (e.object < neighbour_code::kCount) {
+                    r.promised_by_n[e.object][lost ? 0 : 1] += reach;
+                    ++r.matched_by_n[e.object][lost ? 0 : 1];
                 }
+                break;
             }
         }
         if (!chase_code::chase_caught_of(e.value)) continue;
@@ -1570,6 +1599,8 @@ int run_roles_and_chase(std::int64_t seeds, std::int32_t years, bool check, bool
         // RI5b (P1447): of the unheard thefts chased with «ya», caught with the trail lost <= 0.6 x with it.
         const double ri5b_lost = pct(now.caught_lost, now.chased_lost);
         const double ri5b_trail = pct(now.caught_trail, now.chased_trail);
+        std::printf("RI5b aparte, persecuciones sin su caso (la reclamación se juntó a otra, P714): %lld, alcanzadas %lld\n",
+                    static_cast<long long>(now.unmatched), static_cast<long long>(now.caught_unmatched));
         std::printf("RI5b (P1447) «ya» sin oírlos, todo junto (sin juzgar desde P1467): alcanzados con el rastro perdido %.1f %% de %lld "
                     "(con lluvia %.1f %% de %lld, en el río %.1f %% de %lld), con rastro %.1f %% de %lld (× %.2f)\n",
                     ri5b_lost, static_cast<long long>(now.chased_lost), pct(now.caught_rain, now.chased_rain),
@@ -1598,6 +1629,20 @@ int run_roles_and_chase(std::int64_t seeds, std::int32_t years, bool check, bool
         const bool ri5c = now.promised_n > 0 && promised_pct >= ws.lo && promised_pct <= ws.hi;
         std::printf("RI5c (P1467) sin rastro: la parada prometía de media %.1f %% (%lld persecuciones); alcanzados %.1f %% (Wilson 95 %% %.1f–%.1f)\n",
                     promised_pct, static_cast<long long>(now.promised_n), ws.pct, ws.lo, ws.hi);
+        {
+            // Shown: with the trail too, and the promise by neighbour (if the stop already promises the gap, it is the mix).
+            const WilsonShare wt = wilson(now.caught_trail_matched, now.promised_trail_n);
+            std::printf("  con rastro: la parada prometía %.1f %% (%lld); alcanzados %.1f %% (%.1f–%.1f). Por vecino, lo prometido sin / con rastro:",
+                        now.promised_trail_n > 0 ? 100.0 * now.promised_trail / static_cast<double>(now.promised_trail_n) : 0.0,
+                        static_cast<long long>(now.promised_trail_n), wt.pct, wt.lo, wt.hi);
+            for (std::uint8_t n = 0; n < neighbour_code::kCount; ++n) {
+                const std::array<std::int64_t, 2>& m = now.matched_by_n[n];
+                if (m[0] == 0 || m[1] == 0) continue;
+                std::printf(" [%u] %.1f / %.1f", static_cast<unsigned>(n), 100.0 * now.promised_by_n[n][0] / static_cast<double>(m[0]),
+                            100.0 * now.promised_by_n[n][1] / static_cast<double>(m[1]));
+            }
+            std::printf("\n");
+        }
         const bool short_sample = seeds < 150;  // P1468
         // NV1, NV2 (P1188): both runs (the thefts heard keep their default, mostly «ya»).
         const std::int64_t outs = now.night_out + gather.night_out;
@@ -2283,7 +2328,8 @@ int main(int argc, char** argv) {
             std::int64_t n = 0;
             for (const std::int64_t v : calm.outcomes[sc]) n += v;
             n -= calm.outcomes[sc][conflict_code::kRecovered];  // 4a: counted apart
-            std::printf("  CF3 %s (%lld cerrados): ", sc == conflict_scale::kB ? "B" : "C", static_cast<long long>(n));
+            std::printf("  CF3 %s (%lld cerrados, %lld por ceder el acusado, como arreglo; P1465): ", sc == conflict_scale::kB ? "B" : "C",
+                        static_cast<long long>(n), static_cast<long long>(calm.ceded_cf3[sc]));
             for (std::size_t i = 0; i < kShown.size(); ++i) {
                 const double v = pct(calm.outcomes[sc][kShown[i]], n);
                 const double t = kTarget[sc - 1][i];
