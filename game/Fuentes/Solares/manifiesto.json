@@ -1,0 +1,739 @@
+{
+ "que": "Colocar cabañas y campos en la demo (decisión 0085, 46a; demo-unreal.md §15.1; construccion.md §5.7): el solar marcado con estacas y cordel, la cabaña fantasma y la capa de pintar campos y pastos. Generado por tools/render/solares_juego.py; no editar a mano.",
+ "certeza": "reconstruccion: no hay pruebas de cómo se replanteaba una cabaña (construccion.md §9, fila 1: estacas y cuerda por lógica constructiva). Los remates de la estaca central, la cabaña fantasma y la capa de pintar son convención de la interfaz, no objetos de la época.",
+ "fuentes": "docs/diseno/construccion.md §5.7 y §9; data/construccion.json (diámetros); docs/historia/04-hierro-castreno/oficios-y-artesania.md §8 (cordelería) y trabajo-tiempos-y-rendimientos.md (estacas de avellano); tools/render/cabanas_juego.py y campos_juego.py (LOD2 y losas de 2 m)",
+ "unidades": "Como las cabañas: 1 unidad = 1 cm, Z arriba, pivote en el suelo en el centro del solar, la puerta a +X (Blender +X = Unreal +X; Unreal invierte la Y).",
+ "slots": {
+  "corteza": "roble y avellano con corteza: troncos, horcones, ramas",
+  "madera": "roble descortezado y labrado: postes, durmiente, cabrios, leña hendida",
+  "cordel": "cordel de fibra vegetal torcida (corteza, junco u ortiga; nunca lino ni cáñamo seguros): su material toma el estado del solar",
+  "tierra": "tierra y xabre sueltos de la obra",
+  "ramo": "rama verde de xesta (Cytisus) recién cortada, atada en la estaca central"
+ },
+ "lod_pantalla": [
+  1.0,
+  0.35,
+  0.12
+ ],
+ "estados_solar": {
+  "bueno": {
+   "color_cordel": "#e8dbbb",
+   "remate": "SM_Solar_Remate_Bueno",
+   "que": "buen sitio: cordel claro y ramo de xesta"
+  },
+  "regular": {
+   "color_cordel": "#e6b46e",
+   "remate": "SM_Solar_Remate_Regular",
+   "que": "regular: cordel ocre y madeja con su lazo"
+  },
+  "malo": {
+   "color_cordel": "#7a2c0e",
+   "remate": "SM_Solar_Remate_Malo",
+   "que": "malo: cordel almagre y una estaca atada en cruz"
+  }
+ },
+ "estado_solar_regla": "El cordel lleva M_Lethes_Cordel con el parámetro Estado (0 bueno, 1 regular, 2 malo) y su color de la tabla, multiplicado por la fibra (base lineal [0.32, 0.25, 0.15]); en la estaca central va el remate del estado. Los tres colores se distinguen también por claridad (crema, ocre, almagre) y la forma del remate lo dice sin color.",
+ "fantasma": {
+  "material": "M_Lethes_Fantasma",
+  "mallas": "El LOD2 de SM_Vivienda_D4_Barro y SM_Vivienda_D4_Cubierta (o D5) de game/Fuentes/Cabanas, con este material en todos sus slots; sin sombra (Cast Shadow apagado) ni colisión.",
+  "dominio": "Surface, Translucent, Unlit, two sided apagado, sin escribir profundidad; la veladura es opacidad + contorno por Fresnel (exponente 2,5).",
+  "parametros": "ColorBase, ColorBorde (sRGB de la tabla), Opacidad, OpacidadBorde, Rayado (0/1: rayas a 45° en WorldPosition, 25 cm de paso, la mitad llena) y, en el juego, Pulso (0-1: el contorno sube un 20 % una vez al cambiar de estado; nunca parpadea).",
+  "estados": {
+   "se_puede": {
+    "color_base": "#efe4c6",
+    "color_borde": "#ffc98a",
+    "opacidad": 0.3,
+    "opacidad_borde": 0.75,
+    "rayado": 0,
+    "que": "se puede: veladura crema con el contorno ámbar"
+   },
+   "no_se_puede": {
+    "color_base": "#432c17",
+    "color_borde": "#c0643a",
+    "opacidad": 0.42,
+    "opacidad_borde": 0.8,
+    "rayado": 1,
+    "que": "no se puede: veladura de tinta con rayado diagonal y contorno de almagre claro"
+   }
+  },
+  "nota": "Nada de verde y rojo chillones (encargo 46a, construccion.md §5.7): crema y ámbar del kit frente a tinta y almagre, con rayado en «no se puede» para quien no distingue colores."
+ },
+ "pintar": {
+  "material": "M_Lethes_Pintar (calco del terreno, o capa del material del terreno como en referencias-distancias.md §4, mejora 6)",
+  "losa_m": 2.0,
+  "regla": "La capa sigue la rejilla de 2 m de las losas de campos_juego.py: el pincel pinta celdas enteras (las que tienen el centro dentro del círculo del pincel), cada celda lleva una losa de la textura de su tipo girada un múltiplo de 90° como las losas de cultivo, la rejilla de T_Pintar_Losa encima y T_Pintar_Borde por el contorno de la zona. Tinte multiplicado por la luz del terreno (veladura, no color plano), opacidad 0,55.",
+  "tipos": {
+   "campo": {
+    "color": "#e6b46e",
+    "textura": "T_Pintar_Campo",
+    "que": "campo: rayado corto, como tierra cavada"
+   },
+   "pasto": {
+    "color": "#b3c483",
+    "textura": "T_Pintar_Pasto",
+    "que": "pasto: punteado de matas"
+   }
+  },
+  "texturas": {
+   "T_Pintar_Campo": {
+    "archivo": "T_Pintar_Campo.png",
+    "px": [
+     512,
+     512
+    ]
+   },
+   "T_Pintar_Pasto": {
+    "archivo": "T_Pintar_Pasto.png",
+    "px": [
+     512,
+     512
+    ]
+   },
+   "T_Pintar_Losa": {
+    "archivo": "T_Pintar_Losa.png",
+    "px": [
+     512,
+     512
+    ]
+   },
+   "T_Pintar_Borde": {
+    "archivo": "T_Pintar_Borde.png",
+    "px": [
+     512,
+     64
+    ]
+   }
+  },
+  "importar": "Blanco con alfa; sRGB apagado en el alfa no importa: Compression «Masks (no sRGB)» si se pasa el alfa a R, o «Default» tal cual; Tiling en las dos direcciones; con mips."
+ },
+ "piezas": [
+  {
+   "nombre": "SM_Solar_D4_Estacas",
+   "capa": "estacas",
+   "ficha": "Solar de la vivienda de 4 m de diámetro interior (construccion.json, cabana_perecedera): estaca central de 0.75 m y 8 estacas de avellano de unos 0.45 m, a 2.30 m del centro (12 cm por fuera de la línea de la pared), dos de ellas a los lados de la puerta (+X).",
+   "lods": [
+    {
+     "archivo": "SM_Solar_D4_Estacas_LOD0.fbx",
+     "triangulos": 297,
+     "vertices": 252,
+     "slots": [
+      "madera",
+      "corteza"
+     ],
+     "caja_cm": [
+      [
+       -213.5,
+       -221.3,
+       -4.1
+      ],
+      [
+       228.1,
+       222.7,
+       75.4
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Solar_D4_Estacas_LOD1.fbx",
+     "triangulos": 207,
+     "vertices": 180,
+     "slots": [
+      "madera",
+      "corteza"
+     ],
+     "caja_cm": [
+      [
+       -213.5,
+       -221.1,
+       -4.1
+      ],
+      [
+       228.1,
+       222.6,
+       75.4
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Solar_D4_Estacas_LOD2.fbx",
+     "triangulos": 162,
+     "vertices": 144,
+     "slots": [
+      "madera",
+      "corteza"
+     ],
+     "caja_cm": [
+      [
+       -213.7,
+       -221.5,
+       -4.1
+      ],
+      [
+       228.1,
+       222.7,
+       75.4
+      ]
+     ]
+    }
+   ],
+   "diametro_m": 4.0,
+   "radio_estacas_m": 2.3,
+   "estacas": 9
+  },
+  {
+   "nombre": "SM_Solar_D4_Cordel",
+   "capa": "cordel",
+   "ficha": "Solar de la vivienda de 4 m de diámetro interior (construccion.json, cabana_perecedera): cordel atado de estaca en estaca a 30 cm del suelo, sin cruzar la puerta, y el cordel de medir enrollado al pie de la estaca central. UV_Avance.u = tramo (0 = jamba derecha): sirve para tenderlo poco a poco.",
+   "lods": [
+    {
+     "archivo": "SM_Solar_D4_Cordel_LOD0.fbx",
+     "triangulos": 1812,
+     "vertices": 1008,
+     "slots": [
+      "cordel"
+     ],
+     "caja_cm": [
+      [
+       -213.1,
+       -222.3,
+       0.1
+      ],
+      [
+       228.7,
+       222.3,
+       30.6
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Solar_D4_Cordel_LOD1.fbx",
+     "triangulos": 348,
+     "vertices": 204,
+     "slots": [
+      "cordel"
+     ],
+     "caja_cm": [
+      [
+       -210.4,
+       -219.6,
+       0.1
+      ],
+      [
+       226.0,
+       219.6,
+       30.4
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Solar_D4_Cordel_LOD2.fbx",
+     "triangulos": 84,
+     "vertices": 63,
+     "slots": [
+      "cordel"
+     ],
+     "caja_cm": [
+      [
+       -210.7,
+       -220.0,
+       27.1
+      ],
+      [
+       226.3,
+       220.0,
+       30.7
+      ]
+     ]
+    }
+   ],
+   "diametro_m": 4.0
+  },
+  {
+   "nombre": "SM_Solar_D4_Surco",
+   "capa": "surco",
+   "ficha": "Solar de la vivienda de 4 m de diámetro interior (construccion.json, cabana_perecedera): la línea de la pared (radio 2.09 m) rayada con un palo, con los labios de tierra más clara; Canales.R = fondo del surco. Pegado al suelo (1 cm); en ladera, mejor como calco (decal) con la misma forma.",
+   "lods": [
+    {
+     "archivo": "SM_Solar_D4_Surco_LOD0.fbx",
+     "triangulos": 1440,
+     "vertices": 900,
+     "slots": [
+      "tierra"
+     ],
+     "caja_cm": [
+      [
+       -214.8,
+       -215.0,
+       0.2
+      ],
+      [
+       214.2,
+       214.1,
+       1.2
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Solar_D4_Surco_LOD1.fbx",
+     "triangulos": 720,
+     "vertices": 450,
+     "slots": [
+      "tierra"
+     ],
+     "caja_cm": [
+      [
+       -214.7,
+       -215.0,
+       0.2
+      ],
+      [
+       214.1,
+       214.1,
+       1.2
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Solar_D4_Surco_LOD2.fbx",
+     "triangulos": 384,
+     "vertices": 240,
+     "slots": [
+      "tierra"
+     ],
+     "caja_cm": [
+      [
+       -214.7,
+       -214.9,
+       0.2
+      ],
+      [
+       214.1,
+       214.1,
+       1.2
+      ]
+     ]
+    }
+   ],
+   "diametro_m": 4.0
+  },
+  {
+   "nombre": "SM_Solar_D5_Estacas",
+   "capa": "estacas",
+   "ficha": "Solar de la vivienda de 5 m de diámetro interior (construccion.json, cabana_perecedera): estaca central de 0.75 m y 10 estacas de avellano de unos 0.45 m, a 2.80 m del centro (12 cm por fuera de la línea de la pared), dos de ellas a los lados de la puerta (+X).",
+   "lods": [
+    {
+     "archivo": "SM_Solar_D5_Estacas_LOD0.fbx",
+     "triangulos": 363,
+     "vertices": 308,
+     "slots": [
+      "madera",
+      "corteza"
+     ],
+     "caja_cm": [
+      [
+       -267.7,
+       -280.9,
+       -4.1
+      ],
+      [
+       280.1,
+       281.6,
+       75.4
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Solar_D5_Estacas_LOD1.fbx",
+     "triangulos": 253,
+     "vertices": 220,
+     "slots": [
+      "madera",
+      "corteza"
+     ],
+     "caja_cm": [
+      [
+       -267.6,
+       -280.7,
+       -4.1
+      ],
+      [
+       280.1,
+       281.6,
+       75.4
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Solar_D5_Estacas_LOD2.fbx",
+     "triangulos": 198,
+     "vertices": 176,
+     "slots": [
+      "madera",
+      "corteza"
+     ],
+     "caja_cm": [
+      [
+       -267.9,
+       -281.2,
+       -4.1
+      ],
+      [
+       280.1,
+       281.6,
+       75.4
+      ]
+     ]
+    }
+   ],
+   "diametro_m": 5.0,
+   "radio_estacas_m": 2.8,
+   "estacas": 11
+  },
+  {
+   "nombre": "SM_Solar_D5_Cordel",
+   "capa": "cordel",
+   "ficha": "Solar de la vivienda de 5 m de diámetro interior (construccion.json, cabana_perecedera): cordel atado de estaca en estaca a 30 cm del suelo, sin cruzar la puerta, y el cordel de medir enrollado al pie de la estaca central. UV_Avance.u = tramo (0 = jamba derecha): sirve para tenderlo poco a poco.",
+   "lods": [
+    {
+     "archivo": "SM_Solar_D5_Cordel_LOD0.fbx",
+     "triangulos": 2164,
+     "vertices": 1206,
+     "slots": [
+      "cordel"
+     ],
+     "caja_cm": [
+      [
+       -267.9,
+       -282.1,
+       0.1
+      ],
+      [
+       279.5,
+       282.1,
+       30.6
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Solar_D5_Cordel_LOD1.fbx",
+     "triangulos": 396,
+     "vertices": 234,
+     "slots": [
+      "cordel"
+     ],
+     "caja_cm": [
+      [
+       -265.2,
+       -279.4,
+       0.1
+      ],
+      [
+       276.8,
+       279.4,
+       30.4
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Solar_D5_Cordel_LOD2.fbx",
+     "triangulos": 108,
+     "vertices": 81,
+     "slots": [
+      "cordel"
+     ],
+     "caja_cm": [
+      [
+       -265.6,
+       -279.8,
+       27.1
+      ],
+      [
+       277.1,
+       279.8,
+       30.7
+      ]
+     ]
+    }
+   ],
+   "diametro_m": 5.0
+  },
+  {
+   "nombre": "SM_Solar_D5_Surco",
+   "capa": "surco",
+   "ficha": "Solar de la vivienda de 5 m de diámetro interior (construccion.json, cabana_perecedera): la línea de la pared (radio 2.59 m) rayada con un palo, con los labios de tierra más clara; Canales.R = fondo del surco. Pegado al suelo (1 cm); en ladera, mejor como calco (decal) con la misma forma.",
+   "lods": [
+    {
+     "archivo": "SM_Solar_D5_Surco_LOD0.fbx",
+     "triangulos": 1440,
+     "vertices": 900,
+     "slots": [
+      "tierra"
+     ],
+     "caja_cm": [
+      [
+       -266.3,
+       -264.5,
+       0.2
+      ],
+      [
+       264.1,
+       265.9,
+       1.2
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Solar_D5_Surco_LOD1.fbx",
+     "triangulos": 720,
+     "vertices": 450,
+     "slots": [
+      "tierra"
+     ],
+     "caja_cm": [
+      [
+       -266.3,
+       -264.3,
+       0.2
+      ],
+      [
+       264.1,
+       265.9,
+       1.2
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Solar_D5_Surco_LOD2.fbx",
+     "triangulos": 384,
+     "vertices": 240,
+     "slots": [
+      "tierra"
+     ],
+     "caja_cm": [
+      [
+       -266.3,
+       -264.5,
+       0.2
+      ],
+      [
+       264.1,
+       265.9,
+       1.2
+      ]
+     ]
+    }
+   ],
+   "diametro_m": 5.0
+  },
+  {
+   "nombre": "SM_Solar_Remate_Bueno",
+   "capa": "remate",
+   "ficha": "Lo que va atado en la estaca central para decir el estado del solar con una forma, no solo con el color: ramo de xesta atado a la cabeza de la estaca central (silueta de mata). Convención de la interfaz hecha con cosas de la obra; no es una práctica documentada. Pivote: el pie de la estaca central.",
+   "lods": [
+    {
+     "archivo": "SM_Solar_Remate_Bueno_LOD0.fbx",
+     "triangulos": 512,
+     "vertices": 366,
+     "slots": [
+      "cordel",
+      "ramo"
+     ],
+     "caja_cm": [
+      [
+       -12.8,
+       -12.1,
+       68.7
+      ],
+      [
+       11.7,
+       13.5,
+       100.1
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Solar_Remate_Bueno_LOD1.fbx",
+     "triangulos": 240,
+     "vertices": 162,
+     "slots": [
+      "cordel",
+      "ramo"
+     ],
+     "caja_cm": [
+      [
+       -13.6,
+       -8.8,
+       68.7
+      ],
+      [
+       11.7,
+       8.4,
+       100.1
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Solar_Remate_Bueno_LOD2.fbx",
+     "triangulos": 168,
+     "vertices": 108,
+     "slots": [
+      "cordel",
+      "ramo"
+     ],
+     "caja_cm": [
+      [
+       -8.4,
+       -10.4,
+       68.7
+      ],
+      [
+       11.7,
+       7.9,
+       100.1
+      ]
+     ]
+    }
+   ],
+   "estado": "bueno"
+  },
+  {
+   "nombre": "SM_Solar_Remate_Regular",
+   "capa": "remate",
+   "ficha": "Lo que va atado en la estaca central para decir el estado del solar con una forma, no solo con el color: madeja de cordel enrollada con un lazo colgando (silueta de gancho). Convención de la interfaz hecha con cosas de la obra; no es una práctica documentada. Pivote: el pie de la estaca central.",
+   "lods": [
+    {
+     "archivo": "SM_Solar_Remate_Regular_LOD0.fbx",
+     "triangulos": 472,
+     "vertices": 260,
+     "slots": [
+      "cordel"
+     ],
+     "caja_cm": [
+      [
+       -4.4,
+       -4.2,
+       47.8
+      ],
+      [
+       12.6,
+       4.2,
+       71.0
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Solar_Remate_Regular_LOD1.fbx",
+     "triangulos": 234,
+     "vertices": 129,
+     "slots": [
+      "cordel"
+     ],
+     "caja_cm": [
+      [
+       -4.4,
+       -4.2,
+       47.9
+      ],
+      [
+       12.5,
+       4.2,
+       68.7
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Solar_Remate_Regular_LOD2.fbx",
+     "triangulos": 234,
+     "vertices": 129,
+     "slots": [
+      "cordel"
+     ],
+     "caja_cm": [
+      [
+       -4.4,
+       -4.2,
+       47.9
+      ],
+      [
+       12.5,
+       4.2,
+       68.7
+      ]
+     ]
+    }
+   ],
+   "estado": "regular"
+  },
+  {
+   "nombre": "SM_Solar_Remate_Malo",
+   "capa": "remate",
+   "ficha": "Lo que va atado en la estaca central para decir el estado del solar con una forma, no solo con el color: estaca atada de través (silueta de cruz). Convención de la interfaz hecha con cosas de la obra; no es una práctica documentada. Pivote: el pie de la estaca central.",
+   "lods": [
+    {
+     "archivo": "SM_Solar_Remate_Malo_LOD0.fbx",
+     "triangulos": 176,
+     "vertices": 99,
+     "slots": [
+      "corteza",
+      "cordel"
+     ],
+     "caja_cm": [
+      [
+       -19.5,
+       -1.7,
+       46.2
+      ],
+      [
+       19.4,
+       5.7,
+       79.7
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Solar_Remate_Malo_LOD1.fbx",
+     "triangulos": 170,
+     "vertices": 96,
+     "slots": [
+      "corteza",
+      "cordel"
+     ],
+     "caja_cm": [
+      [
+       -19.6,
+       -1.7,
+       46.1
+      ],
+      [
+       19.5,
+       5.3,
+       79.8
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Solar_Remate_Malo_LOD2.fbx",
+     "triangulos": 164,
+     "vertices": 93,
+     "slots": [
+      "corteza",
+      "cordel"
+     ],
+     "caja_cm": [
+      [
+       -19.7,
+       -1.7,
+       46.0
+      ],
+      [
+       19.6,
+       5.7,
+       79.9
+      ]
+     ]
+    }
+   ],
+   "estado": "malo"
+  }
+ ]
+}

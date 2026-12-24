@@ -197,6 +197,14 @@ namespace LethesUi
 		{TEXT("ic_dormir_24"), 24, 24, EDraw::Image, 0, 0, 0, 0},
 		{TEXT("ic_ir"), 48, 48, EDraw::Image, 0, 0, 0, 0},
 		{TEXT("ic_ir_24"), 24, 24, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_ayuda_pendiente"), 48, 48, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_ayuda_pendiente_24"), 24, 24, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_ayuda_abrigo"), 48, 48, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_ayuda_abrigo_24"), 24, 24, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_ayuda_agua"), 48, 48, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_ayuda_agua_24"), 24, 24, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_ayuda_piedra"), 48, 48, EDraw::Image, 0, 0, 0, 0},
+		{TEXT("ic_ayuda_piedra_24"), 24, 24, EDraw::Image, 0, 0, 0, 0},
 	};
 
 	// The palette of the manifest ("paleta"), checked by tools/validar_unreal.py.

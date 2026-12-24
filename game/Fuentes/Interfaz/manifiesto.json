@@ -4022,6 +4022,158 @@
    "origen": "iconos.svg de la maqueta"
   },
   {
+   "nombre": "ic_ayuda_pendiente",
+   "archivo": "ic_ayuda_pendiente.png",
+   "svg": "svg/ic_ayuda_pendiente.svg",
+   "tamano": [
+    48,
+    48
+   ],
+   "png": [
+    96,
+    96
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (ayuda al colocar): ayuda al colocar: pendiente (suelo llano o en cuesta bajo el solar).",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "ayuda al colocar",
+   "icono": "ic-ayuda-pendiente",
+   "origen": "nuevo (interfaz_kit.py)"
+  },
+  {
+   "nombre": "ic_ayuda_pendiente_24",
+   "archivo": "ic_ayuda_pendiente_24.png",
+   "svg": "svg/ic_ayuda_pendiente_24.svg",
+   "tamano": [
+    24,
+    24
+   ],
+   "png": [
+    48,
+    48
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (ayuda al colocar): ayuda al colocar: pendiente (suelo llano o en cuesta bajo el solar).",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "ayuda al colocar",
+   "icono": "ic-ayuda-pendiente",
+   "origen": "nuevo (interfaz_kit.py)"
+  },
+  {
+   "nombre": "ic_ayuda_abrigo",
+   "archivo": "ic_ayuda_abrigo.png",
+   "svg": "svg/ic_ayuda_abrigo.svg",
+   "tamano": [
+    48,
+    48
+   ],
+   "png": [
+    96,
+    96
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (ayuda al colocar): ayuda al colocar: abrigo del viento (detrás del parapeto o del cerro).",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "ayuda al colocar",
+   "icono": "ic-ayuda-abrigo",
+   "origen": "nuevo (interfaz_kit.py)"
+  },
+  {
+   "nombre": "ic_ayuda_abrigo_24",
+   "archivo": "ic_ayuda_abrigo_24.png",
+   "svg": "svg/ic_ayuda_abrigo_24.svg",
+   "tamano": [
+    24,
+    24
+   ],
+   "png": [
+    48,
+    48
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (ayuda al colocar): ayuda al colocar: abrigo del viento (detrás del parapeto o del cerro).",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "ayuda al colocar",
+   "icono": "ic-ayuda-abrigo",
+   "origen": "nuevo (interfaz_kit.py)"
+  },
+  {
+   "nombre": "ic_ayuda_agua",
+   "archivo": "ic_ayuda_agua.png",
+   "svg": "svg/ic_ayuda_agua.svg",
+   "tamano": [
+    48,
+    48
+   ],
+   "png": [
+    96,
+    96
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (ayuda al colocar): ayuda al colocar: agua cerca (minutos a la fuente o al arroyo).",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "ayuda al colocar",
+   "icono": "ic-ayuda-agua",
+   "origen": "nuevo (interfaz_kit.py)"
+  },
+  {
+   "nombre": "ic_ayuda_agua_24",
+   "archivo": "ic_ayuda_agua_24.png",
+   "svg": "svg/ic_ayuda_agua_24.svg",
+   "tamano": [
+    24,
+    24
+   ],
+   "png": [
+    48,
+    48
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (ayuda al colocar): ayuda al colocar: agua cerca (minutos a la fuente o al arroyo).",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "ayuda al colocar",
+   "icono": "ic-ayuda-agua",
+   "origen": "nuevo (interfaz_kit.py)"
+  },
+  {
+   "nombre": "ic_ayuda_piedra",
+   "archivo": "ic_ayuda_piedra.png",
+   "svg": "svg/ic_ayuda_piedra.svg",
+   "tamano": [
+    48,
+    48
+   ],
+   "png": [
+    96,
+    96
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (ayuda al colocar): ayuda al colocar: piedra a mano (bolos y afloramientos de granito cerca).",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "ayuda al colocar",
+   "icono": "ic-ayuda-piedra",
+   "origen": "nuevo (interfaz_kit.py)"
+  },
+  {
+   "nombre": "ic_ayuda_piedra_24",
+   "archivo": "ic_ayuda_piedra_24.png",
+   "svg": "svg/ic_ayuda_piedra_24.svg",
+   "tamano": [
+    24,
+    24
+   ],
+   "png": [
+    48,
+    48
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (ayuda al colocar): ayuda al colocar: piedra a mano (bolos y afloramientos de granito cerca).",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "ayuda al colocar",
+   "icono": "ic-ayuda-piedra",
+   "origen": "nuevo (interfaz_kit.py)"
+  },
+  {
    "nombre": "cursor_flecha",
    "archivo": "cursor_flecha@2x.png",
    "svg": "svg/cursor_flecha.svg",

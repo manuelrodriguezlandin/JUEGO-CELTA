@@ -989,6 +989,18 @@ Hay que **recompilar las dos bibliotecas del núcleo**: `c_game.h` trae funcione
 
 **Qué mirar:** que de cerca (2–5 m) la vaca se lea como pezuña partida y el pie con sus dedos; que con luz rasante de mañana el normal dé hondura sin brillo de plástico (si brilla, subir G de ORM); que la tira de lejos no se vea repetida (si se ve, alternar con la tira espejada); y el coste de unas 300 calcas en pantalla en calidad baja (`stat gpu`, apartado DBuffer).
 
+### 3.30 ⏳ Colocar cabañas y campos: solares, cabaña fantasma y capa de pintar, por montar en el PC (U3b, decisión 0085 46a; Xoán, 24-12-2026; rama `claude/xoan-solares`)
+
+**Qué es:** lo de arte para elegir el sitio de cada cabaña entre los que marca la ayuda y pintar campos y pastos (`demo-unreal.md` §15.1). En `game/Fuentes/Solares/` (27 FBX, 4 PNG y `manifiesto.json`); los 4 iconos de la ayuda, en el kit (`game/Fuentes/Interfaz/ic_ayuda_*.png`); lámina `docs/capturas/render/solares-juego.jpg`. **No hay importador todavía**: los FBX van con el de las cabañas (mismo contrato) cuando Antía monte U3b.
+
+**Pasos (cuando toque U3b):**
+1. Importar `SM_Solar_*` como las cabañas (`/Game/Castro/Solares`, 1 unidad = 1 cm, LOD de pantalla del manifiesto). Slots nuevos: `cordel` (material `M_Lethes_Cordel` con el parámetro Estado y los colores de `estados_solar`) y `ramo` (xesta verde); los demás, los de biblioteca de las cabañas.
+2. `M_Lethes_Fantasma` según `fantasma` del manifiesto (Translucent, Unlit, Fresnel para el contorno, rayado a 45° en WorldPosition para «no se puede»), aplicado al LOD2 de `SM_Vivienda_D4|D5_Barro` y `_Cubierta`, sin sombra ni colisión. Dos instancias: `MI_Fantasma_SePuede` y `MI_Fantasma_NoSePuede`.
+3. La capa de pintar: `T_Pintar_*` (blanco con alfa, Tiling, con mips) en `M_Lethes_Pintar`, como calco del terreno o como capa del material del terreno (lo decide Antía con la mejora 6 de `referencias-distancias.md` §4): celdas de 2 m, losa girada un múltiplo de 90°, la rejilla `T_Pintar_Losa` encima y `T_Pintar_Borde` por el contorno; tinte de `pintar.tipos`, opacidad 0,5–0,55.
+4. El surco, en ladera, mejor como calco con la misma forma (el FBX va a 1 cm del suelo plano).
+
+**Qué mirar:** que de lejos (cámara del gestor a 40–80 m) el solar se lea por el cordel claro y el remate, sin parecer un holograma; que la cabaña fantasma no tape a la gente ni haga sombra y que «no se puede» se distinga en gris (captura en blanco y negro); que la capa de pintar deje ver la hierba debajo (veladura, no color plano) y que la rejilla de 2 m no haga muaré a media distancia (si lo hace, fundir `T_Pintar_Losa` con la distancia); y el coste de 13 solares con cordel LOD0 a la vez (unos 2 000 triángulos cada uno).
+
 ## 4. ⏳ Leer fuentes que la nube no puede abrir (para una sesión de Claude Code en el PC)
 
 **Primera tanda (19-12-2026, sesión de la nube con el PC conectado):** informe completo en [`informes/pc-fuentes-2026-12-19.md`](informes/pc-fuentes-2026-12-19.md).
