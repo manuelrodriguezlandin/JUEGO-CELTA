@@ -1,0 +1,43 @@
+# QA 3 del robo, punto 5 (P1477): a la casa de Veroblius le roban otra vez (las cabras, forzado) antes de
+# que le devuelvan las vacas: lo devuelto se dice en parte, «¿Y en qué ha quedado?» porque ya se sabe quién fue,
+# y la réplica dice el estado del caso (la misma cuenta que «robos»).
+llevar Caturo
+seguir
+seguir
+seguir
+robo-forzado Veroblius
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+responder 1 1
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+fin

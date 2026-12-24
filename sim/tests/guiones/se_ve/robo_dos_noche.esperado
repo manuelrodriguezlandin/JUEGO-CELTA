@@ -1,0 +1,15 @@
+QA 3 del robo, punto 1 (P1476): una parada con dos robos, el robo por su número y la casa en la respuesta y en el parte.
+opciones: --seed 41 --pruebas --sin-trueque
+1 ESTA NOCHE, DOS ROBOS
++ ROBO 1 · La casa de Veroblius [31] · la vaca · nadie lo oye
++ ROBO 2 · La casa de Caturo [10] · la vaca · nadie lo oye
++ perseguir 2 ya | perseguir 2 juntar <n>
++ encuentro 1 dejarlos-ir | ir-tras-ellos
++ Esta noche hay dos robos
++ di cuál con su número: perseguir 1 ya (la casa de Veroblius [31]) · perseguir 2 ya (la casa de Caturo [10])
++ «Caturo» no es el número de ningún robo de esta noche.
++ Esta noche no hay ningún robo con el número 7.
++ Nadie saldrá tras los que robaron a la casa de Caturo [10]: esa casa lo reclamará.
++ Para lo de la casa de Veroblius [31]: Se junta a cuatro
++ juntó gente y salieron por la tarde tras los que robaron a la casa de Veroblius [31].
+- ROBO DE ESTA NOCHE

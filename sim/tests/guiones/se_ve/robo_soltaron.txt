@@ -1,0 +1,8 @@
+# QA 3 del robo, punto 3 (P1474): sueltan la vaca y nadie los coge: nadie la devolvió y no se sabe quién fue.
+robo-forzado Mearus fuera
+dia
+perseguir ya
+encuentro dejarlos-ir
+dia
+robos
+fin

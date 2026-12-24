@@ -4,6 +4,7 @@ opciones: --seed 9 --modo vida
 + 1 ¿Y ahora qué?  2 A ver cómo acaba.
 + Le dices: «¿Y ahora qué?»
 + «Lo de los de Veroblius se ha arreglado. Mejor para todos.»
-+ 1 ¿Se supo quién fue?  2 Así son las cosas.
+P1477: ya se sabe quién fue, así que se pregunta en qué ha quedado.
++ 1 ¿Y en qué ha quedado?  2 Así son las cosas.
 - {fuera}
 - {los_de}

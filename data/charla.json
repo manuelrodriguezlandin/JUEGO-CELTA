@@ -657,6 +657,27 @@
    "Lo hablaremos con los parientes.",
    "Por medio de quien trata con ellos. Y puede quedar en nada."
   ],
+  "respuesta_robo_quedado": [
+   "¿Y en qué ha quedado?"
+  ],
+  "replica_robo_quedado": [
+   "Se lo están reclamando.",
+   "Se lo estamos reclamando.",
+   "Lo reclaman por medio de quien trata con ellos. Puede quedar en nada.",
+   "Lo reclamamos por medio de quien trata con ellos. Puede quedar en nada.",
+   "Devolvieron {lo}.",
+   "Devolvieron {lo}; lo demás, se lo siguen reclamando.",
+   "Devolvieron {lo}; lo demás, se lo seguimos reclamando.",
+   "Devolvieron {lo}, pero sin reconocer nada.",
+   "Dieron algo a cambio.",
+   "Hubo golpes, y el ganado no volvió.",
+   "En nada. Se dejó estar.",
+   "Juraron que no fueron ellos, y ahí quedó.",
+   "En nada. Con ellos ya no hay trato.",
+   "En nada: lo dan por perdido.",
+   "Soltaron el ganado y volvió a casa.",
+   "En nada: lo damos por perdido."
+  ],
   "pide_grano": [
    "No nos llega hasta la siega. ¿Nos dejáis algo de {cosa}? Os lo devolvemos después de segar.",
    "Vengo a pediros algo de {cosa}. Con {cantidad} llegaríamos a la siega, y luego os lo devolvemos.",
@@ -4392,6 +4413,41 @@
     {
      "texto": "A {los_de} nadie les va a devolver ese ganado.",
      "si": "ajena"
+    }
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "robo_casa_devuelto_parte",
+   "clave": "10g",
+   "tema": 10,
+   "fuente": "robo_casa",
+   "textos": [
+    {
+     "texto": "Lo de {lo} ya está arreglado. Lo otro, todavía no.",
+     "si": "de_la_casa",
+     "testigo": true,
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Por lo de {lo} ya no reclamamos, pero aún nos falta ganado.",
+     "si": "de_la_casa",
+     "testigo": true,
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Lo de {lo} de {los_de} se ha arreglado.",
+     "si": "ajena"
+    },
+    {
+     "texto": "A {los_de} les han arreglado lo de {lo}, pero aún les falta ganado.",
+     "si": "ajena"
+    },
+    {
+     "texto": "¿Sabes que lo de {lo} de {los_de} se ha arreglado? Lo otro sigue.",
+     "si": "ajena",
+     "primera_vez": true,
+     "testigo": true
     }
    ],
    "revisado_iria": false

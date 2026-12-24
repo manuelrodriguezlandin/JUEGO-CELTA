@@ -1,0 +1,7 @@
+# QA 3 del robo, punto 10 (P1474): si se habla con ellos, se sabe quiénes eran, en el parte y en «robos».
+robo-forzado Mearus
+dia
+perseguir ya
+dia
+robos
+fin

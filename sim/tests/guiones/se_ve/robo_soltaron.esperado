@@ -1,0 +1,6 @@
+QA 3 del robo, punto 3 (P1474, Iria §21.19.3): «soltaron … al verse seguidos», sin nombre.
+opciones: --seed 5 --pruebas --sin-trueque
++ soltaron la vaca y echaron a correr monte arriba. Los dejaron ir
++ acabó: soltaron la vaca al verse seguidos, y volvió a casa
++ no se supo quién fue
+- devolvieron la vaca

@@ -2492,7 +2492,7 @@ def check_talk(rel, doc: dict, errors: list[str]) -> None:
                      "muerte_criatura_propia": 4, "coletilla_dote": 4, "pista_velada_ocupada": 2,
                      "pista_velada_asamblea": 1, "alba_en_balde_asamblea": 2, "muerte_criatura_cuenta_propia": 2,
                      "nacimiento_propio": 2, "respuesta_robo_vecinos": 2, "respuesta_robo_casa": 6, "replica_robo_sabe": 7,
-                     "replica_robo_ahora": 6, "respuesta_cerrado": 2, "replica_cerrado_como": 3,
+                     "replica_robo_ahora": 6, "respuesta_robo_quedado": 1, "replica_robo_quedado": 16, "respuesta_cerrado": 2, "replica_cerrado_como": 3,
                      "respuesta_no_cerrado": 2, "respuesta_con_fuera": 2, "respuesta_parte": 3, "respuesta_tu_casa": 2,
                      "replica_tu_lado": 3, "respuesta_pide": 3, "pide_no_encabezas": 3, "te_dan": 4, "devolver_ya": 1, "perdonar": 1, "deuda_10b": 3, "replica_cerrado_como_deuda": 3}
             lists = ("velada_entrada", "reproche_motivo", "cumplido", "gracias", "velada_obra", "aviso_alba",

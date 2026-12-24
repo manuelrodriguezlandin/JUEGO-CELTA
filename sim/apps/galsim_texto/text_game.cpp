@@ -3459,6 +3459,10 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
         if (rest.empty()) return fallback;
         return to_int(rest[0]);
     };
+    if ((command == "ayuda" || command == "?") && !rest.empty() && lower_ascii(rest[0]) == "robos") {
+        theft_help(out);  // P1475
+        return true;
+    }
     if (command == "ayuda" || command == "?") {
         out << "Qué puedes hacer:\n"
                "  seguir         avanza hasta la siguiente parada: la víspera de la próxima asamblea («estacion» es lo mismo);\n"
@@ -3514,7 +3518,7 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
                            "                 sin motivo, confianza)\n"
                            "  perseguir ya|juntar <n>|dejar   ·   encuentro pelear|hablar|asustar|dejar   en la parada de un robo:\n"
                            "                 qué hace la partida al alba y qué hacer si los alcanzan\n"
-                           "  robos          lo que se sabe de cada robo, con su número; con él y el del vecino:\n"
+                           "  robos          lo que se sabe de cada robo, con su número; con él y el del vecino («ayuda robos»):\n"
                            "  acusar <robo> <vecino> · ver-ganado <robo> <vecino> · dejarlo <robo>\n"
                            "  preguntar <persona> <robo> <vecino>   pasa el día fuera, preguntando donde viven ellos\n"
                            "  plan           quién encabeza, quién sale, quién vela y quién cura si vienen («(por defecto)»: lo que sale solo)\n"

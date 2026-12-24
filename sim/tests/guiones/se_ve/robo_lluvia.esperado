@@ -1,5 +1,8 @@
 ADR 0063 §21.5.8 (P1447, P1450): sin huellas, alcanzarlos cuesta la mitad y la parada lo dice.
 opciones: --seed 42 --sin-trueque
-+ ROBO DE ANOCHE · La casa de Vecius · la vaca · nadie lo oyó; al alba: la lluvia borra las huellas
+QA 3 del robo, punto 9 (P1479, Iria §21.19.6): la parada dice «esta noche», como el parte.
++ ROBO DE ESTA NOCHE · La casa de Vecius · la vaca · nadie lo oye
++ al alba: la lluvia borra las huellas
+- ROBO DE ANOCHE
 + Sin huellas que seguir, solo los alcanzarán si aciertan por dónde se fueron.
 - nadie lo ha oído: se sabrá al alba

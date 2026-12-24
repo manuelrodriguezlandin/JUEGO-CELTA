@@ -332,6 +332,8 @@ struct TalkRhythm {
     std::vector<std::string> house_theft_answers;    // fixed 6: by step, a pair (the question, the default): 1, 2-3, 4-5
     std::vector<std::string> house_theft_who;        // fixed 7: «¿Se sabe quién fue?»: 1-3 known, 4-7 not (5 step 1, 7 steps 4-5)
     std::vector<std::string> house_theft_now;        // fixed 6: «¿Y ahora qué?»: 1-3, 4 another house, 5 the house, 6 outsiders
+    std::vector<std::string> house_theft_how_answer; // fixed 1: «¿Y en qué ha quedado?» (P1477: steps 1, 4, 5 and 6 once known)
+    std::vector<std::string> house_theft_how;        // fixed 16: its reply by the state of the case (the text's case_state; «casa»: of the house)
     // P1242 (§12.21): topic 10 by case (LifeSystem::dispute_case); the last answer of each is the default.
     std::vector<std::string> closed_answers;         // A, 10b, fixed 2: «¿Y cómo quedó la cosa?», «Mejor así.»
     std::vector<std::string> closed_how_replies;     // A, 10b, fixed 3: by how it closed (compensation, agreement, other; P1265)

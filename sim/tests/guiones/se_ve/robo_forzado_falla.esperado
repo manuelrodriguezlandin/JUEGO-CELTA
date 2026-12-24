@@ -1,6 +1,8 @@
 QA 2 del robo, punto 9: robo-forzado no falla en silencio.
 opciones: --seed 3 --pruebas
 + no vive en Castrolandín.
+QA 3 del robo, punto 8: la ayuda dice que, sin cercado, nadie lo oye.
++ sin cercado, nadie lo oye (ni con vigía
 + (pruebas) No hay nadie que se llame «Nadie».
 + (pruebas) No hay ningún vecino con ese número
 - Esta noche roban a la casa de

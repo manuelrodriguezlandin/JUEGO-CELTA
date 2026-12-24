@@ -1494,8 +1494,9 @@ TEST_CASE("Stage 4b text: a theft stops the time once (W15), the party is told a
     // 0085 (P1413): what the dawn will show, not who it was: that night it rains.
     CHECK(before.find("Esta noche, sin que nadie lo oiga, se llevan la vaca de la casa de Vecius; al alba, con la lluvia, no habrá huellas que seguir.") !=
           std::string::npos);
-    CHECK(before.find("ROBO DE ANOCHE · La casa de Vecius · la vaca · nadie lo oyó; al alba: la lluvia borra las huellas") != std::string::npos);
-    CHECK(before.find("ROBO DE ANOCHE · La casa de Vecius") != std::string::npos);
+    // P1479 (Iria §21.19.6): the stop in the present, as the parte.
+    CHECK(before.find("ROBO DE ESTA NOCHE · La casa de Vecius · la vaca · nadie lo oye; al alba: la lluvia borra las huellas") != std::string::npos);
+    CHECK(before.find("ROBO DE ANOCHE") == std::string::npos);
     CHECK(game->stats().theft_stops == 1);
     // The stop: tomorrow's orders 802 and 803. 0085: nobody knows they are from
     // far away, so «hablar» is taken too (with the far ones, the leader decides).
@@ -1549,7 +1550,7 @@ TEST_CASE("Stage 4b text (P1084): a theft nobody can go after stops only «segui
     const std::unique_ptr<text::TextGame> followed = lame_game();
     const std::string out = play(*followed, {"seguir hasta aviso"});
     CHECK(out.find("(Se corta el tiempo tras 24 días: esta noche se han llevado ganado.)") != std::string::npos);
-    CHECK(out.find("ROBO DE ANOCHE · La casa de Vecius · la vaca") != std::string::npos);
+    CHECK(out.find("ROBO DE ESTA NOCHE · La casa de Vecius · la vaca") != std::string::npos);
     CHECK(out.find("  No hay dos que puedan ir tras ellos. Nadie sale; la casa de Vecius lo reclamará.") != std::string::npos);
     CHECK(out.find("  Para la próxima: postura atentos|peligro | papel <persona> vigia") != std::string::npos);
     CHECK(out.find("perseguir ya") == std::string::npos);
@@ -1562,6 +1563,47 @@ TEST_CASE("Stage 4b text (P1084): a theft nobody can go after stops only «segui
     CHECK(stepped.find("\nROBO DE ") == std::string::npos);
     CHECK(days->stats().theft_stops == 0);
     CHECK(days->world().days_elapsed() == followed->world().days_elapsed() + 6);
+}
+
+TEST_CASE("QA 3 of the theft (P1476): two thefts the same night, one stop and the theft by its number") {
+    text::GameOptions o = options(5);
+    o.founding.neighbours = true;
+    o.details = true;  // «robo-forzado» (twice the same day: two thefts that night)
+    std::string error;
+    const std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
+    REQUIRE_MESSAGE(game != nullptr, error);
+    const std::string night = play(*game, {"robo-forzado Mearus", "robo-forzado 33", "dia"});
+    REQUIRE(night.find("ESTA NOCHE, DOS ROBOS") != std::string::npos);
+    CHECK(night.find("ESTA NOCHE, DOS ROBOS", night.find("ESTA NOCHE, DOS ROBOS") + 1) == std::string::npos);
+    CHECK(night.find("ROBO 1 · La casa de Mearus") != std::string::npos);
+    CHECK(night.find("ROBO 2 · La casa de Medamus [33]") != std::string::npos);
+    CHECK(night.find("perseguir 2 ya | perseguir 2 juntar <n>") != std::string::npos);
+    CHECK(game->stats().theft_stops == 2);  // W15: one per theft of the joint stop
+    const auto pending = [&]() {
+        std::vector<Order> found;
+        for (const Order& order : game->world().orders().all()) {
+            if (order.kind == order_kind::kChase && order.status == OrderStatus::kPending) found.push_back(order);
+        }
+        return found;
+    };
+    // Without the number, nothing is sent (never the other theft).
+    const std::string missing = play(*game, {"perseguir dejar", "perseguir Medamus dejar", "perseguir 9 ya"});
+    CHECK(missing.find("Esta noche hay dos robos; di cuál con su número: perseguir 1 dejar (la casa de Mearus) · perseguir 2 dejar (la casa de Medamus [33])") !=
+          std::string::npos);
+    CHECK(missing.find("«Medamus» no es el número de ningún robo de esta noche.") != std::string::npos);
+    CHECK(missing.find("Esta noche no hay ningún robo con el número 9.") != std::string::npos);
+    CHECK(pending().empty());
+    const std::string said = play(*game, {"perseguir 2 dejar", "perseguir 1 ya"});
+    CHECK(said.find("Nadie saldrá tras los que robaron a la casa de Medamus [33]: esa casa lo reclamará.") != std::string::npos);
+    CHECK(said.find("Salen tras los que robaron a la casa de Mearus al alba") != std::string::npos);
+    const std::vector<Order> orders = pending();
+    REQUIRE(orders.size() == 2);
+    REQUIRE(game->conflicts_for_test()->theft_case(2) != nullptr);
+    CHECK(orders[0].target == game->conflicts_for_test()->theft_case(2)->house);
+    CHECK(orders[0].params[0] == chase_code::kLeave);
+    CHECK(orders[1].params[0] == chase_code::kNow);
+    const std::string next = play(*game, {"dia"});
+    CHECK(next.find("tras los que robaron a la casa de Mearus.") != std::string::npos);
 }
 
 TEST_CASE("Stage 4b text (P1081): in Una vida, «hacer» in the slots of the party is answered") {
@@ -1600,7 +1642,8 @@ TEST_CASE("Stage 4b text (P1082): «eran más» reads the log and says the same 
     REQUIRE_MESSAGE(resumed != nullptr, error);
     const std::string straight = play(*game, {"dia"});
     const std::string loaded = play(*resumed, {"dia"});
-    const std::string line = "Veroblius salió tras ellos con Triteus. Los alcanzaron, pero eran más; Veroblius mandó volver.";
+    // P1474 (Iria §21.19.2): they stood in front of them, so who they were.
+    const std::string line = "Veroblius salió tras ellos con Triteus. Alcanzaron a los de abajo, pero eran más; Veroblius mandó volver.";
     CHECK(straight.find(line) != std::string::npos);
     CHECK(loaded.find(line) != std::string::npos);
     CHECK(game->world().state_hash() == resumed->world().state_hash());

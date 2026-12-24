@@ -99,6 +99,13 @@ const TheftCase* ConflictSystem::open_case_of(PersonId house) const noexcept {
     return nullptr;
 }
 
+bool ConflictSystem::case_open(const TheftCase& k) const noexcept {
+    if (k.phase == theft_code::kLetBe) return false;
+    if (k.state != theft_code::kKnown) return k.phase == theft_code::kOpen;
+    const Conflict* c = k.conflict != 0 ? get(k.conflict) : nullptr;
+    return c != nullptr ? c->open() : k.phase == theft_code::kOpen;
+}
+
 TheftCase* ConflictSystem::case_for(PersonId house, std::int64_t number) {
     if (number < 0 || number > static_cast<std::int64_t>(cases_.size())) return nullptr;
     if (number > 0) {

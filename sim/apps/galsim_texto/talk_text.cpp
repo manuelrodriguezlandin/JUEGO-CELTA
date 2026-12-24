@@ -485,6 +485,10 @@ std::string TextGame::talk_answer_words(const LifeSystem::TalkLine& line, std::s
     if (line.fact.source == talk_source::kHouseTheft && talk.rhythm.house_theft_answers.size() == 6) {
         const auto step = static_cast<std::size_t>(line.fact.value & 0xFF);
         const std::size_t pair = step <= 1 ? 0 : step <= 3 ? 2 : 4;
+        // P1477: once the castro knows who it was, steps 1, 4, 5 and 6 ask how it went.
+        if (answer == 0 && pair != 2 && talk.rhythm.house_theft_how_answer.size() == 1 && known_line_case(line) != nullptr) {
+            return talk.rhythm.house_theft_how_answer[0];
+        }
         return answer < 2 ? talk.rhythm.house_theft_answers[pair + answer] : std::string();
     }
     // P1242 (§12.21): the rest of topic 10 by its case (LifeSystem::dispute_case); E, the topic's three.
@@ -759,6 +763,13 @@ std::string TextGame::talk_reply(const LifeSystem::TalkLine& line, std::size_t a
         if (answer != 0 || r.house_theft_who.size() != 7 || r.house_theft_now.size() != 6) return {};
         const auto step = static_cast<std::uint8_t>(line.fact.value & 0xFF);
         const auto thief = static_cast<std::uint8_t>((line.fact.value >> 8) & 0xFF);
+        // P1477: «¿Y en qué ha quedado?» (the same known_line_case as the answer), by the case's state.
+        if (step != 2 && step != 3) {
+            if (const TheftCase* k = known_line_case(line); k != nullptr) {
+                const ConflictSystem* cs = copy_systems_.conflicts != nullptr ? copy_systems_.conflicts : conflicts_;
+                if (std::string reply = case_state_reply(line, *k, *cs, w); !reply.empty()) return reply;
+            }
+        }
         std::vector<std::string> pick;
         if (step == 2 || step == 3) {
             const bool outsiders = neighbours_ != nullptr && thief < neighbours_->neighbours().neighbours.size() &&
@@ -1246,6 +1257,7 @@ void TextGame::show_known(std::ostream& out) const {
         {"robo_casa_pista", "lo del robo a {c}"},
         {"robo_casa_devuelto", "lo del robo a {c}"},
         {"robo_casa_perdido", "lo del robo a {c}"},
+        {"robo_casa_devuelto_parte", "lo del robo a {c}"},
     };
     // P1174: what is nobody's (the weather, the acorns, the chores) by its topic, without a name.
     static constexpr std::pair<std::string_view, std::string_view> kNobodys[] = {
