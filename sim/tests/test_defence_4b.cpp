@@ -466,3 +466,43 @@ TEST_CASE("P1100: in Una vida the 802 and the 803 pass only from the person who 
         CHECK(today_answer(*s.world, meet) == expected);
     }
 }
+
+TEST_CASE("P1473: two thefts heard the same night: no party leaves with a leader wounded in the other's enclosure") {
+    // The first theft's party picks the leader by default; the second theft
+    // goes to the enclosure of that leader's house, where he may be wounded.
+    // All the enclosures of a night come before the parties, so no party
+    // keeps a leader who can no longer go (PL1c, ADR 0063 §21.17).
+    std::int32_t hit = 0;
+    for (std::uint64_t seed = 1; seed <= 8 && hit == 0; ++seed) {
+        FoundingSetup s = defended(seed);
+        World& w = *s.world;
+        ConflictSystem& cs = *s.conflicts;
+        w.step_days(30);
+        for (int night = 0; night < 120 && hit == 0; ++night) {
+            const auto plan = cs.plan(w);
+            if (plan[war_code::kRoleLeader].empty()) {
+                w.step_days(1);
+                continue;
+            }
+            const PersonId leader = plan[war_code::kRoleLeader].front();
+            const PersonId own = s.agenda->household_of(leader);
+            PersonId other = kNobody;
+            for (const HouseFood& h : s.food->houses(w, s.founded)) {
+                if (h.house != own && std::find(h.members.begin(), h.members.end(), leader) == h.members.end()) other = h.house;
+            }
+            if (own == kNobody || other == kNobody) break;
+            s.neighbours->force_theft_for_test(other, false);  // not heard: its party always forms
+            s.neighbours->add_forced_theft_for_test(own, true);
+            w.step_days(1);
+            for (const Chase& ch : cs.chases()) {
+                if (ch.theft_day != w.days_elapsed() || !ch.can || ch.leader == kNobody) continue;
+                CHECK(cs.go_block(w, ch.leader) == chase_code::kGoes);
+            }
+            bool first_can = false;  // the first theft's party could go
+            for (const Chase& ch : cs.chases()) first_can = first_can || (ch.theft_day == w.days_elapsed() && ch.house == other && ch.can);
+            if (first_can && cs.go_block(w, leader) == chase_code::kGoWounded) ++hit;
+            w.step_days(3);  // the parties come back
+        }
+    }
+    CHECK(hit > 0);  // the case happened at least once
+}

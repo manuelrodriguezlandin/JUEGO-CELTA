@@ -69,7 +69,7 @@
 //    in the run; W16 the living with a lasting sequel (not the scar), sampled
 //    each year and scaled to a castro of 50: mean 0.5-1.5, no game above 5
 //    at once (judged with --anios 50).
-//  P1459: a share of fewer than 300 cases (W14, RI1-RI3, RI5, RI8, RI10, RP1b)
+//  P1459: a share of fewer than 300 cases (W10, W10b, W14, RI1-RI3, RI5, RI8, RI10, RP1b; P1471)
 //  is judged with its 95 % Wilson interval: inside, it meets; outside but
 //  touching, «AVISO»; all outside, it fails. CF21 is judged only at 50 years.
 //  With --anios above 10 (P920), CF2, CF25, CF27, W10 and W10b are shown without a
@@ -258,6 +258,8 @@ struct Count {
     std::int64_t ri2_proof = 0;
     std::int64_t ri_accused = 0;              // RI3
     std::int64_t ri_false = 0;
+    std::int64_t ri3_known_clue = 0;          // P1472: cases known without a player by a clue, no proof (shown)
+    std::int64_t ri3_known_wrong = 0;         // P1472: of them, with the wrong thief (must be 0)
     std::int64_t ri5_rain = 0;                // RI5
     std::int64_t ri5_lost = 0;
     std::int64_t ri6_cases_cut = 0;           // RI6 (in the core: the clues that cut)
@@ -509,6 +511,7 @@ std::int64_t count_defence(const World& world, const ConflictSystem& cs, const N
         std::int64_t known_day = -1;
         bool proof = false;
         bool seen = false;  // known by the beast seen (kHowProof)
+        bool clue_known = false;  // P1472: already counted as known by a clue without proof
         std::int32_t cuts = 0;
     };
     std::vector<Seen> seen(cases.size() + 1);
@@ -527,6 +530,15 @@ std::int64_t count_defence(const World& world, const ConflictSystem& cs, const N
                 z.proof = theft_code::how_of(e.value) == theft_code::kHowProof || theft_code::how_of(e.value) == theft_code::kHowCaught;
             }
             if (theft_code::state_of(e.value) == theft_code::kKnown && theft_code::how_of(e.value) == theft_code::kHowProof) z.seen = true;
+            // P1472 (§21.16.4): known by the trail or the clues, without proof
+            // (not the beast seen, not caught), and whether the castro holds
+            // the right neighbour (the object of the event 121).
+            if (theft_code::state_of(e.value) == theft_code::kKnown && theft_code::how_of(e.value) != theft_code::kHowProof &&
+                theft_code::how_of(e.value) != theft_code::kHowCaught && !z.clue_known && !cases[n - 1].ordered) {
+                z.clue_known = true;
+                ++c.ri3_known_clue;
+                c.ri3_known_wrong += e.object != static_cast<std::uint32_t>(cases[n - 1].thief) ? 1 : 0;
+            }
         }
         if (e.kind == event_kind::kTheftClue &&
             (theft_code::clue_of(e.value) == theft_code::kClueNight || theft_code::clue_of(e.value) == theft_code::kClueNightLocal)) {
@@ -1057,6 +1069,9 @@ bool play(std::uint64_t seed, std::int32_t years, bool alert, Count& c, bool det
                         ++c.lead_tie;
                     } else {
                         ++c.lead_wrong;
+                        // P1473: where it happens, to look at it with --detalle.
+                        std::printf("PL1c distinto: semilla %llu, día %lld, plan %u, partida %u\n", static_cast<unsigned long long>(seed),
+                                    static_cast<long long>(world.days_elapsed()), lp, ch.leader);
                     }
                 }
             }
@@ -2111,31 +2126,37 @@ int run_ri4(std::int64_t seeds, std::int32_t years, bool check) {
     std::printf("RI9 junto a RI4 (sin juzgar): «pregunta» recupera %.1f %% y abre %lld conflictos por acusar; «acusa a la primera» %.1f %% y %lld\n",
                 pct(ask.back, ask.stolen), static_cast<long long>(ask.against_us), pct(first.back, first.stolen),
                 static_cast<long long>(first.against_us));
+    // P1469 (§21.16.1): accusing blind is dominated on purpose; informative only.
     if (pct(ask.back, ask.stolen) > pct(first.back, first.stolen) && ask.against_us < first.against_us) {
-        std::printf("  AVISO: preguntar domina a acusar a la primera (a Roi, P1443)\n");
+        std::printf("  (informativo, P1469) preguntar domina a acusar a la primera: acusar a ciegas está dominado a propósito\n");
     }
     const bool ri9 = ask.ask_guilty > 0 && ask.ask_innocent > 0 && seen >= 15 && seen <= 35 && clean_guilty <= 20 &&
                      clean_innocent >= 25 && clean_innocent <= 45;
     if (check) std::printf("RI9 preguntar responde (P1443): %s\n", ri9 ? "cumple" : "NO CUMPLE");
-    // RI4c (P1456): accusing early (within cede_pronto_dias) pays: >= 3 points
-    // more back than asking once; asking shows its days out (one a return).
-    // P1466 (§21.14.2): RI4c measures the time, what came back within 30 days of
-    // the theft; RI4d, what came back at the end (accusing never 2 points below).
-    const double gain = pct(first.back30, first.stolen) - pct(ask.back30, ask.stolen);
+    // RI4c (P1456, P1466, P1469 §21.16.1): the quick way with a head, «V»
+    // (one day), gets back >= 3 points more than asking once within 30 days
+    // of the theft. «acusa a la primera» against «pregunta» is shown without
+    // a verdict; RI4d, what came back at the end (accusing never 2 points below).
+    const double gain = pct(view.back30, view.stolen) - pct(ask.back30, ask.stolen);
+    const double blind_gain = pct(first.back30, first.stolen) - pct(ask.back30, ask.stolen);
     const double end_gap = pct(first.back, first.stolen) - pct(ask.back, ask.stolen);
     const std::int64_t days_out = ask.ask_guilty + ask.ask_innocent;
-    std::printf("RI4c en 30 días «acusa a la primera» %.1f %% frente a «pregunta una vez» %.1f %% (%+.1f puntos; >= 3); «pregunta», persona-días fuera "
-                "%lld en %lld robos (%.2f por robo, sin juzgar); «acusa a la primera»: %lld acusaciones, %lld pronto, %lld ceden\n",
-                pct(first.back30, first.stolen), pct(ask.back30, ask.stolen), gain, static_cast<long long>(days_out),
-                static_cast<long long>(ask.thefts), ask.thefts > 0 ? static_cast<double>(days_out) / static_cast<double>(ask.thefts) : 0.0,
-                static_cast<long long>(first.accused), static_cast<long long>(first.early), static_cast<long long>(first.ceded));
+    std::printf("RI4c en 30 días «V» %.1f %% frente a «pregunta una vez» %.1f %% (%+.1f puntos; >= 3); «pregunta», persona-días fuera "
+                "%lld en %lld robos (%.2f por robo, sin juzgar)\n",
+                pct(view.back30, view.stolen), pct(ask.back30, ask.stolen), gain, static_cast<long long>(days_out),
+                static_cast<long long>(ask.thefts), ask.thefts > 0 ? static_cast<double>(days_out) / static_cast<double>(ask.thefts) : 0.0);
+    std::printf("RI4c informativo (P1469): en 30 días «acusa a la primera» %.1f %% frente a «pregunta una vez» %.1f %% (%+.1f puntos); "
+                "«acusa a la primera»: %lld acusaciones, %lld pronto, %lld ceden\n",
+                pct(first.back30, first.stolen), pct(ask.back30, ask.stolen), blind_gain, static_cast<long long>(first.accused),
+                static_cast<long long>(first.early), static_cast<long long>(first.ceded));
     std::printf("RI4d al final «acusa a la primera» %.1f %% frente a «pregunta una vez» %.1f %% (%+.1f puntos; >= -2)\n",
                 pct(first.back, first.stolen), pct(ask.back, ask.stolen), end_gap);
-    const bool ri4c = gain >= 3.0;
+    const bool ri4c = view.stolen > 0 && ask.stolen > 0 && gain >= 3.0;
     const bool ri4d = end_gap >= -2.0;
-    if (check) std::printf("RI4c acusar pronto recupera en 30 días >= 3 puntos más que preguntar (P1466): %s\n", ri4c ? "cumple" : "NO CUMPLE");
+    if (check) std::printf("RI4c «V» recupera en 30 días >= 3 puntos más que preguntar (P1469): %s\n", ri4c ? "cumple" : "NO CUMPLE");
     if (check) std::printf("RI4d acusar no queda más de 2 puntos por debajo de preguntar al final (P1466): %s\n", ri4d ? "cumple" : "NO CUMPLE");
-    // RI12 (P1461): «V» recovers >= «acusa» - 1 point and opens <= 0.5 x its insults; its distrust shown.
+    // RI12 (P1461, P1470): «V» recovers >= «acusa» - 1 point and opens <= 0.6 x
+    // its insults; RI12b, its mean distrust is not below that of «acusa».
     const double dist_first = mean(first.distrust, first.distrust_n);
     const double dist_view = mean(view.distrust, view.distrust_n);
     const double dist_ask = mean(ask.distrust, ask.distrust_n);
@@ -2147,11 +2168,13 @@ int run_ri4(std::int64_t seeds, std::int32_t years, bool check) {
                 static_cast<long long>(view.ceded), static_cast<long long>(view.falsely), pct(first.back, first.stolen),
                 static_cast<long long>(first.against_us), dist_view, dist_first, dist_ask);
     const bool ri12 = pct(view.back, view.stolen) >= pct(first.back, first.stolen) - 1.0 &&
-                      2 * view.against_us <= first.against_us;
-    if (check) std::printf("RI12 «V» recupera >= «acusa» - 1 y abre <= 0,5 × sus injurias (P1461): %s\n", ri12 ? "cumple" : "NO CUMPLE");
-    if (pct(view.back, view.stolen) > pct(first.back, first.stolen) && view.against_us < first.against_us && dist_view <= dist_first) {
-        std::printf("  AVISO: «V» recupera más, abre menos y su recelo no pasa del de «acusa»: a Roi (ver_pedir_recelo 15, P1461)\n");
-    }
+                      5 * view.against_us <= 3 * first.against_us;
+    const bool ri12b = view.distrust_n > 0 && first.distrust_n > 0 && dist_view >= dist_first;
+    if (check) std::printf("RI12 «V» recupera >= «acusa» - 1 y abre <= 0,6 × sus injurias (P1461, P1470): %s (%.2f ×)\n",
+                           ri12 ? "cumple" : "NO CUMPLE",
+                           first.against_us > 0 ? static_cast<double>(view.against_us) / static_cast<double>(first.against_us) : 0.0);
+    if (check) std::printf("RI12b el recelo de «V» no baja del de «acusa» (%.2f >= %.2f, P1470): %s\n", dist_view, dist_first,
+                           ri12b ? "cumple" : "NO CUMPLE");
     // RI13 (P1466): among «acusa», «V» and «pregunta» none is as good or better in
     // all four at once (back at the end, back in 30 days, insults, distrust); ±1
     // point or ±5 % is a tie.
@@ -2188,7 +2211,7 @@ int run_ri4(std::int64_t seeds, std::int32_t years, bool check) {
         }
     }
     if (check) std::printf("RI13 ninguno de los tres domina (P1466): %s\n", ri13 ? "cumple" : "NO CUMPLE");
-    return check && !(more && costs && ri9 && ri4c && ri4d && ri12 && ri13) ? 1 : 0;
+    return check && !(more && costs && ri9 && ri4c && ri4d && ri12 && ri12b && ri13) ? 1 : 0;
 }
 
 int main(int argc, char** argv) {
@@ -2627,6 +2650,8 @@ int main(int argc, char** argv) {
                     pct(calm.ri2_proof, calm.ri2_unknown), static_cast<long long>(calm.ri2_unknown));
         std::printf("  RI3 acusaciones en falso sin jugador: %lld de %lld (%.1f %%; <= 10)\n", static_cast<long long>(calm.ri_false),
                     static_cast<long long>(calm.ri_accused), pct(calm.ri_false, calm.ri_accused));
+        std::printf("  RI3 sabidos sin jugador por rastro o pistas, sin prueba: %lld; con el ladrón equivocado %lld (sin juzgar; debe ser 0, P1472)\n",
+                    static_cast<long long>(calm.ri3_known_clue), static_cast<long long>(calm.ri3_known_wrong));
         std::printf("  RI5 rastro perdido con lluvia esa noche o mañana: %.1f %% de %lld (>= 75)\n", pct(calm.ri5_lost, calm.ri5_rain),
                     static_cast<long long>(calm.ri5_rain));
         std::printf("  RI8 pista del habla de noche: %lld, acertadas %.1f %% (80–90)\n", static_cast<long long>(calm.ri8_clues),
@@ -2787,13 +2812,21 @@ int main(int argc, char** argv) {
         judged("CF27 la persecución sin jugador (alcanzados 33–60 %, sueltan y huyen 50–75 %, choque 15–35 %, 0,7–3 heridos; P918, P1327, P1420)",
                chased >= 70 && caught >= 33 && caught <= 60 && drop >= 50 && drop <= 75 && clash >= 15 && clash <= 35 &&
                    per_clash >= 0.7 && per_clash <= 3);
-        judged("W10 se cede antes de la mitad (>= 75 %, P917, P1182)", w10 >= 75.0);
-        judged("W10b se cede antes de la mitad, lado que cede de 3 o más (>= 90 %, P1182)", w103 >= 90.0);
+        // P1471 (§21.16.3): W10 and W10b with the Wilson interval of P1459.
+        verdict_share("W10 se cede antes de la mitad (>= 75 %, P917, P1182, P1471)", calm.yield_early, calm.clashes, 75, 100, decade);
+        verdict_share("W10b se cede antes de la mitad, lado que cede de 3 o más (>= 90 %, P1182, P1471)", calm.yield_early3, calm.clashes3, 90,
+                      100, decade);
         verdict_share("W14 «ya» con aviso, comarca (40–70 %, P1459)", calm.w14_caught, calm.w14_tries, 40, 70);
         {
             verdict_share("RI1 robos sabidos el primer día (40–70 %, P1413)", calm.ri_first_known, calm.ri_cases, 40, 70, decade);
             verdict_share("RI2 con prueba antes de 90 días, sin jugador (15–40 %, P1414)", calm.ri2_proof, calm.ri2_unknown, 15, 40, decade);
-            verdict_share("RI3 acusaciones en falso sin jugador (<= 10 %, P1417)", calm.ri_false, calm.ri_accused, 0, 10);
+            // P1472 (§21.16.4): without accusations RI3 meets (P1463 turns the
+            // only suspect into known, and the strong clues are true).
+            if (calm.ri_accused == 0) {
+                std::printf("RI3 acusaciones en falso sin jugador (<= 10 %%, P1417): cumple (sin acusaciones)\n");
+            } else {
+                verdict_share("RI3 acusaciones en falso sin jugador (<= 10 %, P1417)", calm.ri_false, calm.ri_accused, 0, 10);
+            }
             verdict_share("RI5 rastro perdido con lluvia (>= 75 %, P1414)", calm.ri5_lost, calm.ri5_rain, 75, 100);
             verdict_share("RI10 con la res vista vuelve algo (>= 50 %, P1444)", calm.ri10_back, calm.ri10_seen, 50, 100);
             verdict("RI6 (núcleo) como mucho una pista que corta por robo", calm.ri6_over == 0);

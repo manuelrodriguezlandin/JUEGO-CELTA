@@ -334,13 +334,7 @@ void NeighbourSystem::try_theft(World& world, std::uint8_t code) {
     if (stolen_.size() < static_cast<std::size_t>(kMaxStolen)) stolen_.push_back(StolenHerd{today, target->house, code, taken});
 }
 
-void NeighbourSystem::forced_theft(World& world) {
-    const PersonId house = forced_house_;
-    const bool to_pen = forced_pen_;
-    const std::uint8_t wanted = forced_neighbour_;
-    forced_house_ = kNobody;
-    forced_pen_ = false;
-    forced_neighbour_ = neighbour_code::kCount;
+void NeighbourSystem::forced_theft(World& world, PersonId house, bool to_pen, std::uint8_t wanted) {
     if (food_ == nullptr || !food_->enabled_for(settlement_)) return;
     const WarParams& w = war_.params;
     const std::int64_t today = world.days_elapsed();
@@ -387,7 +381,8 @@ void NeighbourSystem::forced_theft(World& world) {
     world.record_event(event_kind::kCattleTheft, target->house, code, v.pack());
     if (v.heads() == 0) return;
     if (to_pen) {
-        forced_pen_house_ = target->house;
+        if (forced_pen_day_ != today) forced_pen_houses_.clear();
+        forced_pen_houses_.push_back(target->house);
         forced_pen_day_ = today;
     }
     tonight_.push_back(NightTheft{target->house, code, taken});
@@ -542,7 +537,11 @@ void NeighbourSystem::on_day(World& world) {
         if (chance > Fixed::zero() && rng.chance(chance)) try_theft(world, c);
     }
     neighbours_rob(world, rng);
-    if (forced_house_ != kNobody) forced_theft(world);  // P1438: the test hook, after the daily draw
+    if (!forced_.empty()) {  // P1438: the test hook, after the daily draw (P1473: in the order asked)
+        const std::vector<Forced> forced = std::move(forced_);
+        forced_.clear();
+        for (const Forced& f : forced) forced_theft(world, f.house, f.pen, f.neighbour);
+    }
     // The thefts a revenge's fight brought (P715), after the daily draw.
     if (conflicts) {
         for (const ConflictSystem::ForcedTheft& f : conflicts_->forced_thefts()) {

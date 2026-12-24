@@ -440,7 +440,7 @@ struct ConflictParams {
     std::int32_t unpointed_weight = 3;     // acusar_sin_nada_peso (P1446)
     std::int32_t cede_early_days = 10;     // cede_pronto_dias (P1456)
     Fixed cede_early;                      // cede_pronto (P1456)
-    std::int32_t show_ask_distrust = 10;   // ver_pedir_recelo (P1461)
+    std::int32_t show_ask_distrust = 15;   // ver_pedir_recelo (P1461, P1470)
     Fixed cede_refused_mult;               // cede_negado_mult (P1461)
     Fixed cede_cap;                        // cede_tope (P1461)
 };

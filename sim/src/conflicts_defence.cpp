@@ -333,6 +333,11 @@ void ConflictSystem::plan_chases(World& world) {
     for (std::size_t i = 0; i < day.size(); ++i) {
         if (day[i].kind == event_kind::kCattleTheft && day[i].subject != 0) thefts.emplace_back(base + i, day[i]);
     }
+    // P1473 (§21.17): first every fight at the enclosure of the night, then
+    // the parties. With two thefts in one night, the second one's enclosure
+    // could wound the leader the first party had already picked (the party
+    // then went with a wounded leader, and plan() named another).
+    std::vector<Chase> night;
     for (const auto& [index, e] : thefts) {
         const TheftValue v = TheftValue::unpack(e.value);
         if (v.heads() <= 0 || e.object >= neighbour_code::kCount) continue;
@@ -347,6 +352,9 @@ void ConflictSystem::plan_chases(World& world) {
         c.thieves = std::max<std::uint8_t>(1, v.thieves);
         c.heard = v.heard;
         if (c.heard) pen(world, c);  // P1411: heard while taking them out of the enclosure
+        night.push_back(std::move(c));
+    }
+    for (Chase& c : night) {
         if (total(c.heads) > 0) {
             pick_party(world, c);
             ask_to_go(world, c);  // W12 (stage 4b)

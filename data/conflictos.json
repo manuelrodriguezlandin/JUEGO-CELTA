@@ -1878,10 +1878,10 @@
       "id": "ver_pedir_recelo",
       "tipo": "parametro",
       "unidad": "recelo",
-      "valor": 10,
+      "valor": 15,
       "certeza": "equilibrio",
       "documento": "docs/diseno/conflictos.md",
-      "nota": "Pedir que saquen su ganado (826) es decirles que sospechas: recelo con ese vecino siempre (olvido leve), fueran o no ellos; si acepta y está limpio, ver_limpio_recelo se suma. ADR 0063 §21.11.2 (P1461, Roi; [RECONSTRUCCIÓN], Iria §21.12.4). Sin medir."
+      "nota": "Pedir que saquen su ganado (826) es decirles que sospechas: recelo con ese vecino siempre (olvido leve), fueran o no ellos; si acepta y está limpio, ver_limpio_recelo se suma. ADR 0063 §21.11.2 (P1461, Roi; [RECONSTRUCCIÓN], Iria §21.12.4). 10 → 15 por P1470 (§21.16.2): el recelo es el precio de «V» y RI12b lo juzga (el de «V» no baja del de «acusa a la primera»)."
     },
     {
       "id": "cede_negado_mult",
