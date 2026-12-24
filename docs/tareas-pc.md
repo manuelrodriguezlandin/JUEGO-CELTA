@@ -1115,6 +1115,11 @@ Alternativa sin el PC: permitir en el entorno de la nube estos dominios, que la 
    - Kelly (1988), *A Guide to Early Irish Law*: robo, testigos y juramento (páginas);
    - Estrabón III 3, 6 en LacusCurtius (dio 503): emboscadas y persecuciones de los lusitanos.
 
+25. Replanteo de las cabañas circulares (Iria, 24-12-2026, 46a: `game/Fuentes/Solares/README.md`). Bloqueado desde la nube:
+   - Ayán, Pope y Alberro, «Una Edad del Hierro redonda: la cabaña circular…» (`3d-repository.hs-mainz.de`, PDF): ¿hay agujero de estaca en el centro, zanja perimetral o rebaje en la roca en cabañas del Bronce Final y Hierro I del Noroeste?;
+   - el artículo de *Gallaecia* sobre el castro de Moura (`revistas.usc.gal`, artículo 3376; supera el tamaño que baja WebFetch): según el buscador, un corte circular en la roca con agujeros de poste en círculo bastante regular; leer el pasaje, la página y la fecha;
+   - SCARF, «6.2.3.1 Timber Roundhouses» (`scarf.scot`): las zanjas de cimentación (*ring-grooves*) y los agujeros de estaca de las casas redondas de Escocia, como analogía del trazado.
+
 ## 5. ⏳ Bajar la nube LiDAR de Castrolandín (5 minutos, a mano en el navegador)
 
 Para medir el parapeto, el foso y los muros reales en vez de reconstruirlos, hace falta la nube de puntos LiDAR del PNOA. Con el MDT de 5 m del IGN que usan hoy los renders, un parapeto de 1,5 m apenas se nota. El Centro de Descargas del CNIG la ofrece gratis (CC BY 4.0, como el resto de datos del IGN), pero su descarga lleva una protección contra programas automáticos, así que desde la nube no se puede bajar (comprobado el 14-12-2026).
