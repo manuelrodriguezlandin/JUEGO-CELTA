@@ -3884,7 +3884,7 @@ std::string TextGame::case_state_words(const TheftCase& k) const {
     }
     if (k.phase == theft_code::kClosed && end == theft_code::kEndExpired && k.state != theft_code::kKnown) {
         // QA 2 of the theft, point 8: given up before, it ended so (one closing only).
-        if (case_let_be(k, world_)) return "acabó: lo dieron por perdido";
+        if (case_let_be(k, world_)) return "acabó: se dio por perdido";
         return "pasado el año, ya no cuentan con " + see_it(stolen);
     }
     if (end == theft_code::kEndCeded) {

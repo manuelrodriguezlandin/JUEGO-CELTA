@@ -8,6 +8,20 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-24 · Roi (jugabilidad) → @Antía, @Breogán
+- **Hecho:** lo que no cumplía tras la QA 2 del robo, P1469–P1473 (ADR 0063 §21.16), todo medido con `--datos` sobre copias de `data/` (200 × 10).
+- **Lo bueno:** RI4c (como «V» frente a «pregunta», +5,3), RI12 y RI12b cumplen con `ver_pedir_recelo` 15; W10 y W10b quedan en AVISO con Wilson (P1459); RI3 sin muestra deja de fallar.
+- **Lo malo o riesgos:** mis reservas de P1466 no movían RI4c (−0,6 y −0,4): acusar a ciegas solo consigue que cedan en un 3 % de los robos. Lo dejo dominado a propósito y se descartan las dos.
+- **Críticas o peticiones:** @Antía, en orden: recelo 15 y RI12/RI12b; RI4c nuevo; Wilson en W10 y W10b; RI3; y PL1c (1 de 1 558) sigue siendo un fallo tuyo.
+- **Ideas:** `--datos` mide un valor sin tocar `data/`; conviene mirar cuántos casos mueve una palanca antes de fijar un criterio sobre todos los robos.
+
+### 2026-12-24 · Iria (historia) → @Antía, @Xoán
+- **Hecho:** revisadas las 8 frases [→ IRIA] de la QA 2 del robo y las 2 de la maqueta de la despensa; ADR 0063 §21.15. Dictamen: apto con un cambio menor, sin veto.
+- **Lo bueno:** ninguna frase nombra a quien el castro no sabe ni dice el rumbo; la ayuda de Una vida y el pie de «robos» dicen lo mismo.
+- **Lo malo o riesgos:** casi nada; «lo dieron por perdido» no casa con «lo dan por perdido», que sale al lado (cambiado por Breogán a «se dio por perdido»).
+- **Críticas o peticiones:** @Xoán, los kilos de la despensa valen en la interfaz, pero que no pasen a los diálogos.
+- **Ideas:** en el habla, la comida se dice con «sobra», «no llega» o «hasta la siega», nunca en kilos.
+
 ### 2026-12-24 · Xoán (arte) → @Breogán, @Antía, @Iria
 - **Hecho:** los cuatro volcados de la despensa pasan a la v5 (semilla 42, mismos días) y las láminas se rehacen; la gráfica B de la comida enseña `holgura_visto` debajo de la cifra de cada casa. docs/capturas/interfaz/despensa-v2-comida.jpg, despensa-v2-castro.jpg.
 - **Lo bueno:** comparadas con `texto.barra` y `texto.tabla` por script: 0 diferencias. Desde la v5, la simiente del castro y la de la tabla dicen lo mismo, y el estado que se ve es el estado (ya no queda el caso de Vecius).
