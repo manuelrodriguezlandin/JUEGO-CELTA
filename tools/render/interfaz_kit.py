@@ -696,9 +696,9 @@ NEW_ICONS = {
                    '<path d="M17.5 18.5 L20 21.5 M22 16 L25 21.5 M28 16 L30.5 21.5 M32.5 18 L33.5 21" stroke-width="1.5"/>'
                    '<path d="M16 23 C16 33 20 41 25 43 C30 41 34 33 34 23"/>'
                    '<path d="M25 43 L25 44.5" stroke-width="2"/><path d="M20 27 C20 32 21.5 36 23.5 39" stroke-width="1.4" opacity=".7"/></g>'),
-    # The four marks of the placing help (decision 0085, 46a; construccion.md 5.4): slope, shelter, water, stone.
-    # Slope: the ground rising with the angle drawn against the level (dashed), ticks of the cut earth below.
-    "ic-ayuda-pendiente": ('<g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">'
+    # The four marks of the placing help (decision 0085, 46a; construccion.md 5.4): level ground, shelter, water, stone.
+    # Level ground ("llano", Iria 5.8.2): the ground rising with the angle drawn against the level (dashed), ticks of the cut earth below.
+    "ic-ayuda-llano": ('<g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">'
                            '<path d="M4 39 L44 17"/><path d="M4 39 H44" stroke-width="1.8" stroke-dasharray="3 3.2"/>'
                            '<path d="M16 39 C16 36.5 15.4 34.6 14.6 33.4" stroke-width="1.8"/>'
                            '<path d="M24 34.6 L22 39 M32 30.2 L28.4 39 M40 25.8 L35 39" stroke-width="1.5" opacity=".75"/></g>'),
@@ -729,7 +729,7 @@ ICON_SETS = {
     "botones de abajo": ["ic-castro", "ic-asamblea", "ic-zona", "ic-cronica", "ic-mapa", "ic-llevar", "ic-codice",
                          "ic-capas"],
     "rueda": ["ic-tarea", "ic-hablar", "ic-otra", "ic-subir", "ic-llevas", "ic-dormir", "ic-ir"],
-    "ayuda al colocar": ["ic-ayuda-pendiente", "ic-ayuda-abrigo", "ic-ayuda-agua", "ic-ayuda-piedra"],
+    "ayuda al colocar": ["ic-ayuda-llano", "ic-ayuda-abrigo", "ic-ayuda-agua", "ic-ayuda-piedra"],
 }
 ICON_WHAT = {"ic-estacion": "estación", "ic-tiempo": "tiempo del día", "ic-comida": "comida (cuenco con grano)",
              "ic-gente": "gente", "ic-prestigio": "prestigio", "ic-confianza": "confianza (te escuchan)",
@@ -743,7 +743,7 @@ ICON_WHAT = {"ic-estacion": "estación", "ic-tiempo": "tiempo del día", "ic-com
              "ic-capas": "Capas", "ic-tarea": "Seguir con la tarea", "ic-hablar": "Hablar con…",
              "ic-otra": "Hacer otra cosa", "ic-subir": "Subir al organizador", "ic-llevas": "Lo que llevas",
              "ic-dormir": "Dormir o descansar", "ic-ir": "Ir a… (mapa)",
-             "ic-ayuda-pendiente": "ayuda al colocar: pendiente (suelo llano o en cuesta bajo el solar)",
+             "ic-ayuda-llano": "ayuda al colocar: llano (suelo llano bajo el sitio; en contra, hay que allanar)",
              "ic-ayuda-abrigo": "ayuda al colocar: abrigo del viento (detrás del parapeto o del cerro)",
              "ic-ayuda-agua": "ayuda al colocar: agua cerca (minutos a la fuente o al arroyo)",
              "ic-ayuda-piedra": "ayuda al colocar: piedra a mano (bolos sueltos de granito cerca)"}

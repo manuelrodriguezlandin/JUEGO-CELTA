@@ -4022,9 +4022,9 @@
    "origen": "iconos.svg de la maqueta"
   },
   {
-   "nombre": "ic_ayuda_pendiente",
-   "archivo": "ic_ayuda_pendiente.png",
-   "svg": "svg/ic_ayuda_pendiente.svg",
+   "nombre": "ic_ayuda_llano",
+   "archivo": "ic_ayuda_llano.png",
+   "svg": "svg/ic_ayuda_llano.svg",
    "tamano": [
     48,
     48
@@ -4034,16 +4034,16 @@
     96
    ],
    "dibujo": "imagen",
-   "uso": "Icono (ayuda al colocar): ayuda al colocar: pendiente (suelo llano o en cuesta bajo el solar).",
+   "uso": "Icono (ayuda al colocar): ayuda al colocar: llano (suelo llano bajo el sitio; en contra, hay que allanar).",
    "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
    "grupo": "ayuda al colocar",
-   "icono": "ic-ayuda-pendiente",
+   "icono": "ic-ayuda-llano",
    "origen": "nuevo (interfaz_kit.py)"
   },
   {
-   "nombre": "ic_ayuda_pendiente_24",
-   "archivo": "ic_ayuda_pendiente_24.png",
-   "svg": "svg/ic_ayuda_pendiente_24.svg",
+   "nombre": "ic_ayuda_llano_24",
+   "archivo": "ic_ayuda_llano_24.png",
+   "svg": "svg/ic_ayuda_llano_24.svg",
    "tamano": [
     24,
     24
@@ -4053,10 +4053,10 @@
     48
    ],
    "dibujo": "imagen",
-   "uso": "Icono (ayuda al colocar): ayuda al colocar: pendiente (suelo llano o en cuesta bajo el solar).",
+   "uso": "Icono (ayuda al colocar): ayuda al colocar: llano (suelo llano bajo el sitio; en contra, hay que allanar).",
    "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
    "grupo": "ayuda al colocar",
-   "icono": "ic-ayuda-pendiente",
+   "icono": "ic-ayuda-llano",
    "origen": "nuevo (interfaz_kit.py)"
   },
   {
