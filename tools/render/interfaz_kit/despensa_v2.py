@@ -89,7 +89,11 @@ class Calendar:
 
 # ------------------------------------------------------------------ data
 def load(name):
-    return json.load(open(os.path.join(HERE, f"despensa_volcado_{name}.json"), encoding="utf-8"))
+    d = json.load(open(os.path.join(HERE, f"despensa_volcado_{name}.json"), encoding="utf-8"))
+    # v5 (P1440): «holgura_visto» per house; older dumps lack it, so regenerate them with guion_despensa.txt
+    if d.get("version", 0) < 5:
+        sys.exit(f"despensa_volcado_{name}.json is version {d.get('version')}: regenerate it (guion_despensa.txt)")
+    return d
 
 
 def siega_days(dumps):
@@ -436,7 +440,7 @@ def cards(dr, dump, text_seed, open_card=None, hover=None):
     lena_line = next(ln for ln in dump["texto"]["lo_comun"].splitlines() if "Leñera" in ln)
     mont_line = next(ln for ln in dump["texto"]["lo_comun"].splitlines() if "Montón" in ln).strip()
     cards_ = [
-        ("ic_comida", "Comida", cc["estado"], [f"unos {thousands(sum(c['comida']['visto']['valor'] for c in dump['casas']))} kg",
+        ("ic_comida", "Comida", cc["estado"], [castro_food_words(dump),
                                                dump["casas"][0]["comida"]["veredicto"]], cc["casas_por_estado"]),
         ("ob_grano", "Simiente", seed_state, [seed_line or "todas las casas con su simiente"], text_seed),
         ("ob_oveja", "Ganado", dump["castro_ganado"]["estado"],
@@ -470,6 +474,13 @@ def cards(dr, dump, text_seed, open_card=None, hover=None):
         if opened:
             o.append(f'<div class="ab" style="left:{x + 14}px;top:163px;width:{cw - 28}px;height:3px;background:{pal["ocre"]};border-radius:2px"></div>')
     return "".join(o)
+
+
+def castro_food_words(dump):
+    """The castro's food as the text table says it (row «Castro»: «unos 6100 kg y 1 kg de bellota …»), not the sum of
+    the houses' rounded figures, which can differ (6110 against 6100 on 19-X-299)."""
+    row = next(ln for ln in dump["texto"]["tabla"].splitlines() if ln.startswith(" Castro "))
+    return row.removeprefix(" Castro").strip().split(" kg")[0] + " kg"
 
 
 def text_seed_counts(dump):
@@ -543,7 +554,7 @@ def plate_castro(dr, dump, cal, marks, scratch):
         f"está sobre el tramo «sobra» de la tarjeta de la comida (la ayuda con la frase larga de Iria).",
         f"<b>DATOS</b>: {esc(os.path.basename(SRC['un_anio_mas']))} (semilla 42, sin órdenes, {esc(dump['fecha'])}, día "
         f"{dump['dia_partida']} de la partida; galsim_texto «despensa exportar»). La barra de arriba, la cifra de la comida "
-        f"(suma de lo que cuenta cada casa), la línea de la simiente, la leña y el montón son las frases del texto tal cual. "
+        f"(la fila «Castro» de la tabla), la línea de la simiente, la leña y el montón son las frases del texto tal cual. "
         f"La gráfica D cuenta el estado de cada casa en las 52 fotos semanales («lineas»); la cinta fina de arriba es el "
         f"estado del castro («historia_castro»). Se ve el hambre de antes de la siega de 299 (junio–julio, la cinta en "
         f"escasez) y la siega.",
@@ -551,8 +562,8 @@ def plate_castro(dr, dump, cal, marks, scratch):
         f"a kg con los kg por kcal de la comida del castro de hoy (la maqueta; el núcleo dará la cifra en D5). Suma de las "
         f"casas: {thousands(round(tot * kgk))} kg; el castro: {thousands(round(castro_delta * kgk))} kg (DV11: cuadra con el "
         f"redondeo a 100 kcal de cada foto).",
-        "<b>LO QUE NO ES</b>: no es Unreal (piezas del kit sobre HTML); el fondo es la previa de U1 (Blender). La simiente: el "
-        "estado del castro y su barrita salen de sitios distintos del volcado y del texto (ver la nota para Antía en el tablón)."])
+        "<b>LO QUE NO ES</b>: no es Unreal (piezas del kit sobre HTML); el fondo es la previa de U1 (Blender). La simiente: "
+        "desde el volcado v5, el estado del castro («castro_simiente») y la barrita leída de la tabla del texto dicen lo mismo."])
     return stage + cap
 
 
@@ -594,10 +605,10 @@ def plate_comida(dr, dump, cal, marks, scratch):
     inner += tabs
     houses = sorted(dump["casas"], key=lambda c: (STATES.index(c["comida"]["estado_visto"]), -c["comida"]["kg"]))
     top = max(max(c["comida"]["kg"], c["comida"]["rayas_kg"][2]) for c in houses) * 1.08
-    bw = 330
+    bw = 260
     spec = json.load(open(os.path.join(KIT, "manifiesto.json"), encoding="utf-8"))["despensa_v2"]["graficas"]["barras_B"]["por_cosas"]
     for i, c in enumerate(houses):
-        y = y0 + 40 + i * 30
+        y = y0 + 40 + i * 34
         cm = c["comida"]
         st = cm["estado_visto"]
         inner += (f'<div class="t" style="left:{bx}px;top:{y}px;font-size:13.5px">{dr.shape(st, dudoso=not cm["estado_seguro"])}'
@@ -615,8 +626,12 @@ def plate_comida(dr, dump, cal, marks, scratch):
         m = bx + 240 + bw * cm["rayas_kg"][2] / top
         inner += f'<div class="ab" style="left:{j - 1:.1f}px;top:{y - 1}px;width:2px;height:24px;background:#f6ecd8"></div>'
         inner += f'<div class="ab" style="left:{m - 1:.1f}px;top:{y - 1}px;width:0;height:24px;border-left:2px dotted #f6ecd8"></div>'
-        inner += f'<div class="t" style="left:{max(x, m) + 12:.0f}px;top:{y + 1}px;font-size:13px">{esc(cm["celda"])}</div>'
-    yl = y0 + 40 + len(houses) * 30 + 6
+        inner += f'<div class="t" style="left:{max(x, m) + 12:.0f}px;top:{y - 3}px;font-size:13px">{esc(cm["celda"])}</div>'
+        # despensa-v2.md §2.5, 4 (P1440): the slack as the player sees it, never the exact holgura_kg
+        if cm.get("holgura_visto"):
+            inner += (f'<div class="t" style="left:{max(x, m) + 12:.0f}px;top:{y + 13}px;font-size:11.5px;color:#cbbb9e">'
+                      f'{esc(cm["holgura_visto"])}</div>')
+    yl = y0 + 40 + len(houses) * 34 + 2
     leg = "".join(f'<span style="margin-right:12px"><span style="display:inline-block;width:11px;height:11px;background:{spec[cl if cl != "monte" else "del_monte"]};'
                   f'margin-right:5px;vertical-align:-1px"></span>{CLASS_WORD[cl]}</span>' for cl in CLASSES[:6])
     inner += (f'<div class="t" style="left:{bx + 240}px;top:{yl}px;font-size:12.5px;color:#e4d8c1">{leg}</div>'
@@ -643,8 +658,9 @@ def plate_comida(dr, dump, cal, marks, scratch):
         "castro (último año y el mes que viene). La ficha de una casa y la cosa en una casa (niveles 3 y 4) no van en esta "
         "lámina.",
         f"<b>DATOS</b>: {esc(os.path.basename(SRC['un_anio_mas']))}. Cada barra son los kg por clase de la casa "
-        "(«por_clase_kg») y la cifra de la derecha, lo que cuenta la casa («celda»); el estado es el que se ve "
-        "(«estado_visto»: Vecius está en «para un año malo» pero, con lo que cuenta, se ve «suficiente»). «Qué hay» suma "
+        "(«por_clase_kg»); a la derecha, lo que cuenta la casa («celda», la cifra de la tabla del texto) y, debajo, su "
+        "holgura como la ve el jugador («holgura_visto», volcado v5: «unos N kg por encima de lo justo» o «faltan unos N "
+        "kg», nunca la cifra exacta). El estado es el que se ve («estado_visto»), el mismo que dice la tabla. «Qué hay» suma "
         "las clases de las casas y las redondea a decenas (maqueta: el redondeo del castro por cosa lo dará D4).",
         "<b>LA GRÁFICA A</b> va en días de comida del castro a ración entera, porque el volcado semanal trae kcal y no kg: "
         "así las franjas se leen solas (lo justo son los días que faltan para la siega). Línea continua, lo justo; de "
