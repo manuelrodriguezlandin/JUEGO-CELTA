@@ -1,0 +1,204 @@
+{
+ "que": "Huellas en el barro que borra la lluvia (U3c, el robo; demo-unreal.md 15.1). Calcas propias de pezuña (vaca, oveja, cabra, cerdo), pie descalzo y zapato bajo de cuero, en 3 pasos de borrado, y una tira de rastro (3 vacas y 2 personas) para verla de lejos. Generado por tools/render/huellas_juego.py (no editar a mano).",
+ "certeza": "reconstruccion (formas y profundidades); tamaños escalados a las alzadas de la biblia; el calzado, por analogía de Dürrnberg sin ningún zapato castreño",
+ "fuentes": "docs/historia/04-hierro-castreno/ganado-rebanos-y-manejo.md (alzadas); indumentaria-y-aspecto.md 2.6 (calzado) y estatura; sim/src/conflicts_theft.cpp open_case y conflicts_text.cpp dawn_trail_words (estados del rastro)",
+ "licencia": "material propio (docs/licencias.md)",
+ "orientacion": "la punta del pie o de la pezuña mira arriba en la imagen (-V); un pie derecho (para el izquierdo, espejar U); en la tira, el ganado y la gente van hacia +U",
+ "mapas": {
+  "BC": "color base sRGB; alfa = opacidad de la calca (0 en el borde)",
+  "N": "normal en convención DirectX, la de Unreal (no invertir el verde)",
+  "ORM": "lineal (sRGB apagado): R oclusión, G rugosidad, B metal (0)",
+  "H": "altura de 16 bits lineal: 0,5 = barro sin pisar; ±escala_altura_mm (para POM o desplazamiento; la calca DBuffer no la necesita)"
+ },
+ "material": "M_Lethes_Huella: calca DBuffer (color, normal y rugosidad) con la opacidad del alfa de BC; la oclusión multiplica el color. El barro de alrededor lo pone la capa «barro» del terreno (terreno.json).",
+ "pasos": {
+  "Fresca": "sin lluvia la noche del robo ni a la mañana: bordes vivos, reborde levantado y migas; sin agua",
+  "Media": "llovió (noche o mañana) pero el rastro se sigue: bordes redondos, la mitad de hondo, picado de gotas y agua en el fondo",
+  "Perdida": "la lluvia lo borró: un hueco lleno de limo y agua, apenas se adivina la forma"
+ },
+ "estado_del_rastro": {
+  "nota": "Lo que ve el jugador al alba sale del caso del robo (TheftCase: dawn = theft_code::kHow..., night_rain). El núcleo no tiene más grados de lluvia que estos: un paso por estado.",
+  "kHowTrail (0) y kHowSeveral (7), sin night_rain": "Fresca en todo el rastro",
+  "kHowTrail (0) y kHowSeveral (7), con night_rain": "Media en todo el rastro (llovió y aun así se siguió)",
+  "kHowRain (4)": "Perdida en todo el rastro (\"llovió de madrugada: no hay huellas que seguir\")",
+  "kHowRiver (5)": "Fresca (o Media con night_rain) hasta la orilla del río; ninguna calca al otro lado",
+  "kHowNoTrail (6)": "como kHowTrail en el cercado y los primeros metros (las huellas están, nadie las siguió)",
+  "dias_despues": "si la escena se ve días después y llueve, bajar un paso por día de lluvia (propuesta de arte, sin núcleo)"
+ },
+ "tira": {
+  "texturas": {
+   "Fresca": "T_Rastro_Tira_Fresca_{BC,N,ORM,H}",
+   "Media": "T_Rastro_Tira_Media_{BC,N,ORM,H}",
+   "Perdida": "T_Rastro_Tira_Perdida_{BC,N,ORM,H}"
+  },
+  "calca_cm": [
+   640.0,
+   80.0
+  ],
+  "resolucion": [
+   2048,
+   256
+  ],
+  "uso": "de lejos (más de unos 15 m de la cámara) en lugar de las calcas sueltas; de cerca, calcas sueltas con la cadencia de abajo",
+  "escala_altura_mm": 27.0
+ },
+ "cadencia": {
+  "vaca": "zancada (de una pata a la misma pata) de unos 110 cm (1,0-1,2 m), es decir, una huella de cada lado cada ~55 cm; separación entre manos unos 20 cm; la pata trasera pisa a 1,5-4,5 cm de la delantera. [SIN VERIFICAR]: orden de magnitud de Iria (la alzada o algo más, arreada) y escala de vacas lecheras de ~145 cm, cuya zancada se mide en huellas en Telezhenko (2009, animal 3(12): 1746-1753, doi 10.1017/S1751731109990644); la cifra absoluta de ese artículo no se ha leído (texto de pago)",
+  "persona": "paso de unos 58 cm (55-65; zancada 1,16 m), pies a ±5,5 cm de la línea y la punta abierta unos 7 grados. [RECONSTRUCCIÓN]: regla del paso ~0,4 × estatura [SIN VERIFICAR], algo menos en barro, de noche y arreando",
+  "calzado": "en un robo de otoño o invierno, dos de cada tres con zapato (indumentaria-y-aspecto.md 2.6); en verano, al revés",
+  "variacion": "rotar ±3 grados, escalar 0,92-1,06 y elegir paso al azar; no repetir la misma calca dos veces seguidas"
+ },
+ "presupuesto": "Calcas DBuffer de 256 px (pezuñas) y 512 px (pie y zapato): 18 juegos de 4 texturas, unos pocos MB. Antía fija cuántas calcas por robo (se propone un tope de ~300 en pantalla y la tira de lejos).",
+ "piezas": [
+  {
+   "nombre": "Vaca",
+   "rotulo": "Vaca",
+   "huella_mm": [
+    95,
+    90
+   ],
+   "calca_cm": [
+    16.0,
+    16.0
+   ],
+   "resolucion": [
+    256,
+    256
+   ],
+   "profundidad_fresca_mm": 22.0,
+   "escala_altura_mm": 33.0,
+   "tamano_de": "108 cm a la cruz (101-116), biblia ganado-rebanos-y-manejo.md",
+   "certeza": "reconstruccion: forma de pezuña de vacuno; tamaño escalado a la alzada del castro (que la vaca Dexter de 97-107 cm deje unos 9-10 cm es [SIN VERIFICAR])",
+   "texturas": {
+    "Fresca": "T_Huella_Vaca_Fresca_{BC,N,ORM,H}",
+    "Media": "T_Huella_Vaca_Media_{BC,N,ORM,H}",
+    "Perdida": "T_Huella_Vaca_Perdida_{BC,N,ORM,H}"
+   }
+  },
+  {
+   "nombre": "Oveja",
+   "rotulo": "Oveja",
+   "huella_mm": [
+    52,
+    40
+   ],
+   "calca_cm": [
+    10.0,
+    10.0
+   ],
+   "resolucion": [
+    256,
+    256
+   ],
+   "profundidad_fresca_mm": 12.0,
+   "escala_altura_mm": 18.0,
+   "tamano_de": "50 cm a la cruz (45-60), biblia",
+   "certeza": "reconstruccion: pezuña de oveja primitiva (tipo Soay); tamaño escalado a la alzada",
+   "texturas": {
+    "Fresca": "T_Huella_Oveja_Fresca_{BC,N,ORM,H}",
+    "Media": "T_Huella_Oveja_Media_{BC,N,ORM,H}",
+    "Perdida": "T_Huella_Oveja_Perdida_{BC,N,ORM,H}"
+   }
+  },
+  {
+   "nombre": "Cabra",
+   "rotulo": "Cabra",
+   "huella_mm": [
+    54,
+    40
+   ],
+   "calca_cm": [
+    10.0,
+    10.0
+   ],
+   "resolucion": [
+    256,
+    256
+   ],
+   "profundidad_fresca_mm": 12.0,
+   "escala_altura_mm": 18.0,
+   "tamano_de": "sin alzada prerromana en la biblia (64 cm es un solo animal de un castro romanizado): como la oveja, 5-5,5 cm",
+   "certeza": "reconstruccion: pezuña de cabra, puntas romas y abiertas; tamaño como el de la oveja (Iria)",
+   "texturas": {
+    "Fresca": "T_Huella_Cabra_Fresca_{BC,N,ORM,H}",
+    "Media": "T_Huella_Cabra_Media_{BC,N,ORM,H}",
+    "Perdida": "T_Huella_Cabra_Perdida_{BC,N,ORM,H}"
+   }
+  },
+  {
+   "nombre": "Cerdo",
+   "rotulo": "Cerdo",
+   "huella_mm": [
+    50,
+    42
+   ],
+   "calca_cm": [
+    10.0,
+    10.0
+   ],
+   "resolucion": [
+    256,
+    256
+   ],
+   "profundidad_fresca_mm": 14.0,
+   "escala_altura_mm": 21.0,
+   "tamano_de": "sin dato en la biblia; el modelo del juego mide 58 cm y unos 40 kg, «como un jabalí» (tools/render/README.md, reconstrucción)",
+   "certeza": "reconstruccion: pezuña de cerdo primitivo, puntas romas y algo abiertas, con las accesorias marcadas por fuera en barro blando, como el jabalí",
+   "texturas": {
+    "Fresca": "T_Huella_Cerdo_Fresca_{BC,N,ORM,H}",
+    "Media": "T_Huella_Cerdo_Media_{BC,N,ORM,H}",
+    "Perdida": "T_Huella_Cerdo_Perdida_{BC,N,ORM,H}"
+   }
+  },
+  {
+   "nombre": "Pie",
+   "rotulo": "Pie descalzo",
+   "huella_mm": [
+    245,
+    96
+   ],
+   "calca_cm": [
+    32.0,
+    32.0
+   ],
+   "resolucion": [
+    512,
+    512
+   ],
+   "profundidad_fresca_mm": 14.0,
+   "escala_altura_mm": 21.0,
+   "tamano_de": "varón de 163 cm (biblia indumentaria-y-aspecto.md); pie ~15 % de la estatura",
+   "certeza": "reconstruccion: pie adulto descalzo; la estatura es reconstrucción de la biblia",
+   "texturas": {
+    "Fresca": "T_Huella_Pie_Fresca_{BC,N,ORM,H}",
+    "Media": "T_Huella_Pie_Media_{BC,N,ORM,H}",
+    "Perdida": "T_Huella_Pie_Perdida_{BC,N,ORM,H}"
+   }
+  },
+  {
+   "nombre": "Zapato",
+   "rotulo": "Zapato de cuero",
+   "huella_mm": [
+    260,
+    100
+   ],
+   "calca_cm": [
+    32.0,
+    32.0
+   ],
+   "resolucion": [
+    512,
+    512
+   ],
+   "profundidad_fresca_mm": 11.0,
+   "escala_altura_mm": 16.5,
+   "tamano_de": "el mismo pie con zapato bajo de cuero de una pieza (1,5 cm más largo; la correa va por el empeine)",
+   "certeza": "RECONSTRUCCION (Durrnberg; indumentaria-y-aspecto.md 2.6): una pieza, sin costura ni correa en la planta, sin tacón ni clavos; la huella copia el pie (más ancha delante, punta hacia el dedo gordo); ningún zapato castreño conservado",
+   "texturas": {
+    "Fresca": "T_Huella_Zapato_Fresca_{BC,N,ORM,H}",
+    "Media": "T_Huella_Zapato_Media_{BC,N,ORM,H}",
+    "Perdida": "T_Huella_Zapato_Perdida_{BC,N,ORM,H}"
+   }
+  }
+ ]
+}
