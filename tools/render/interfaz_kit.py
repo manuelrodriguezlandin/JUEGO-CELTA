@@ -696,6 +696,31 @@ NEW_ICONS = {
                    '<path d="M17.5 18.5 L20 21.5 M22 16 L25 21.5 M28 16 L30.5 21.5 M32.5 18 L33.5 21" stroke-width="1.5"/>'
                    '<path d="M16 23 C16 33 20 41 25 43 C30 41 34 33 34 23"/>'
                    '<path d="M25 43 L25 44.5" stroke-width="2"/><path d="M20 27 C20 32 21.5 36 23.5 39" stroke-width="1.4" opacity=".7"/></g>'),
+    # The four marks of the placing help (decision 0085, 46a; construccion.md 5.4): slope, shelter, water, stone.
+    # Slope: the ground rising with the angle drawn against the level (dashed), ticks of the cut earth below.
+    "ic-ayuda-pendiente": ('<g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">'
+                           '<path d="M4 39 L44 17"/><path d="M4 39 H44" stroke-width="1.8" stroke-dasharray="3 3.2"/>'
+                           '<path d="M16 39 C16 36.5 15.4 34.6 14.6 33.4" stroke-width="1.8"/>'
+                           '<path d="M24 34.6 L22 39 M32 30.2 L28.4 39 M40 25.8 L35 39" stroke-width="1.5" opacity=".75"/></g>'),
+    # Shelter: the wind (two long strokes with their curl) stopped by the bank, the hut low behind it.
+    "ic-ayuda-abrigo": ('<g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">'
+                        '<path d="M3 40 C6.5 31 11 24 17 24 C22 24 24.5 31 26 40"/>'
+                        '<path d="M2 15 H11 C13.5 15 14.5 12.5 13 11.2 C11.8 10.3 10.2 11 10.6 12.4" stroke-width="2"/>'
+                        '<path d="M2 21.5 H8.5 C10.6 21.5 11.2 19.6 10 18.8" stroke-width="2"/>'
+                        '<path d="M30 40 V35.5 M42 40 V35.5"/><path d="M28 35.5 L36 27.5 L44 35.5 C40 36.8 32 36.8 28 35.5 Z"/>'
+                        '<path d="M2.5 40.5 H45.5"/></g>'),
+    # Water: the spring, a drop over the ripples of the stream.
+    "ic-ayuda-agua": ('<g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">'
+                      '<path d="M24 5.5 C20 12 15.5 17.5 15.5 23 C15.5 28 19.3 31.5 24 31.5 C28.7 31.5 32.5 28 32.5 23 '
+                      'C32.5 17.5 28 12 24 5.5 Z"/><path d="M20 24.5 C20 26.8 21.4 28.3 23.2 28.7" stroke-width="1.6" opacity=".8"/>'
+                      '<path d="M5 39.5 C9 36.5 13 42.5 17 39.5 C21 36.5 25 42.5 29 39.5 C33 36.5 37 42.5 43 39.5"/></g>'),
+    # Stone at hand: loose granite boulders of the hill, rounded and uneven, lying apart on the ground (not stacked
+    # like the heap of ic-piedra, and no dome: Iria 24-12, at 24 px a dome reads as a hut or an oven).
+    "ic-ayuda-piedra": ('<g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">'
+                        '<path d="M3.5 40 L4.5 35.5 L8.5 31.5 L14.5 30.5 L19 32.5 L20.5 37 L20 40"/>'
+                        '<path d="M22.5 40 L23 33 L26.5 27.5 L33 25.5 L39.5 27 L43.5 32 L44.5 40"/>'
+                        '<path d="M14 40 L15.5 37.5 L19.5 37 M27.5 31 L31 33 L35 31.5" stroke-width="1.6" opacity=".8"/>'
+                        '<path d="M2.5 40.5 H45.5"/></g>'),
 }
 ICON_SETS = {
     "barra y recursos": ["ic-estacion", "ic-tiempo", "ic-comida", "ic-gente", "ic-prestigio", "ic-confianza",
@@ -704,6 +729,7 @@ ICON_SETS = {
     "botones de abajo": ["ic-castro", "ic-asamblea", "ic-zona", "ic-cronica", "ic-mapa", "ic-llevar", "ic-codice",
                          "ic-capas"],
     "rueda": ["ic-tarea", "ic-hablar", "ic-otra", "ic-subir", "ic-llevas", "ic-dormir", "ic-ir"],
+    "ayuda al colocar": ["ic-ayuda-pendiente", "ic-ayuda-abrigo", "ic-ayuda-agua", "ic-ayuda-piedra"],
 }
 ICON_WHAT = {"ic-estacion": "estación", "ic-tiempo": "tiempo del día", "ic-comida": "comida (cuenco con grano)",
              "ic-gente": "gente", "ic-prestigio": "prestigio", "ic-confianza": "confianza (te escuchan)",
@@ -716,7 +742,11 @@ ICON_WHAT = {"ic-estacion": "estación", "ic-tiempo": "tiempo del día", "ic-com
              "ic-llevar": "Llevar (huella descalza)", "ic-codice": "Códice (laja grabada con cazoleta y surco; también sello del códice)",
              "ic-capas": "Capas", "ic-tarea": "Seguir con la tarea", "ic-hablar": "Hablar con…",
              "ic-otra": "Hacer otra cosa", "ic-subir": "Subir al organizador", "ic-llevas": "Lo que llevas",
-             "ic-dormir": "Dormir o descansar", "ic-ir": "Ir a… (mapa)"}
+             "ic-dormir": "Dormir o descansar", "ic-ir": "Ir a… (mapa)",
+             "ic-ayuda-pendiente": "ayuda al colocar: pendiente (suelo llano o en cuesta bajo el solar)",
+             "ic-ayuda-abrigo": "ayuda al colocar: abrigo del viento (detrás del parapeto o del cerro)",
+             "ic-ayuda-agua": "ayuda al colocar: agua cerca (minutos a la fuente o al arroyo)",
+             "ic-ayuda-piedra": "ayuda al colocar: piedra a mano (bolos sueltos de granito cerca)"}
 
 
 def icon_bodies():

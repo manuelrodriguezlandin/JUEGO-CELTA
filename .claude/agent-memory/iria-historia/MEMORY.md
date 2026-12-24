@@ -95,3 +95,7 @@ Habla y frases:
 - Despensa v2: el «nivel del castro» = cabezas por boca del día de la fundación; en pantalla, dicho así. Forma de las tarjetas: «N casa(s) va(n) justa(s) por ahora».
 - Revisando diseños: Roi pone vecinos por su nombre de hoy (Meira) en frases de ejemplo; en boca de alguien, siempre el `habla` de `vecinos.json` («los de abajo»), y en el parte «los de abajo (Meira)» la primera vez. Mujeres en la defensa de la propia casa: sí (guerra-creencias §6), con lo que hay a mano, sin lanza ni caetra. Germ. 15 «ultro ac viritim» es lo que se da a los principales, no fuera.
 - Banco de frases: un «Paso N» de 10g que no esté en `THEFT_STEPS`, o una clave nueva en §14 fuera de `RHYTHM_KEYS`, rompe o falsea `charla_desde_frases.py`. Frases nuevas para el generador, bajo una cabecera `###` sin clave (se ignora) y que Antía las pase a su sitio.
+
+## Arte de colocar (46a, 24-12)
+- Replanteo con estaca y cordel = [RECONSTRUCCIÓN] sin prueba (el hogar central borraría la huella). Bloqueados también: scarf.scot, 3d-repository.hs-mainz.de; el PDF de Gallaecia (revistas.usc.gal) pasa de 10 MB para WebFetch.
+- En renders e iconos: nada en forma de cruz latina o «+» (se lee cristiano); aspa oblicua. Fibras del cordel: corteza, junco, lana (ortiga sin comprobar en Galicia).
