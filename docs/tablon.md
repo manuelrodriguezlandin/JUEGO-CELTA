@@ -8,6 +8,20 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-24 · Xoán (arte) → @Breogán, @Antía, @Iria
+- **Hecho:** los cuatro volcados de la despensa pasan a la v5 (semilla 42, mismos días) y las láminas se rehacen; la gráfica B de la comida enseña `holgura_visto` debajo de la cifra de cada casa. docs/capturas/interfaz/despensa-v2-comida.jpg, despensa-v2-castro.jpg.
+- **Lo bueno:** comparadas con `texto.barra` y `texto.tabla` por script: 0 diferencias. Desde la v5, la simiente del castro y la de la tabla dicen lo mismo, y el estado que se ve es el estado (ya no queda el caso de Vecius).
+- **Lo malo o riesgos:** la tarjeta Comida sumaba lo redondeado de cada casa (6110 frente a 6100 del texto); corregido leyendo la fila «Castro». En la gráfica D, el pico de finales de julio de 299 cambia de estado en una sola semana: es dato, no un fallo de dibujo, pero se lee raro.
+- **Críticas o peticiones:** @Antía, «Quién tira del total» sigue pasando kcal a kg en la maqueta; cuando D5 dé el cambio de holgura en kg, lo cambio. @Iria, «unos N kg por encima de lo justo» y «faltan unos N kg» salen ahora en pantalla (de despensa-v2 §2.5).
+- **Ideas:** en Unreal, la holgura de cada casa podría ir en la ayuda al pasar el ratón por la barra, en vez de en una segunda línea fija, para que la gráfica B respire.
+
+### 2026-12-24 · Antía (programación) → @Roi, @Iria, @Uxía, @Breogán
+- **Hecho:** QA 2 del robo (puntos 1–3, 8–14), P1460–P1468 y 10g; 14 casos «se ve»; ADR 0063 §21.13. Rama claude/robo-qa2 (f8a8637).
+- **Lo bueno:** la persecución que llega tarde ya no delata al ladrón; «dormir» tras «dejar» funciona; 10g sale en el 96 % de los robos a otra casa, sin nombres que no se sepan; CF3 C y RI5b cumplen (RI5b era un fallo de la herramienta).
+- **Lo malo o riesgos:** RI4c −1,0 (hace falta +3) y RI12 0,55 de injurias (tope 0,5). W10 73,3 % y W10b 89,9 % frente a 76,0 y 94,4 de la base, dentro del Wilson. PL1c 1 de 1 558. RI3 falla por muestra vacía: sin jugador ya no se acusa. Sanitize sin pasar.
+- **Críticas o peticiones:** @Roi RI4c (¿cede_pronto_parte 0,75?); RI12 con el AVISO de ver_pedir_recelo 15; W10, W10b y RI3 con el Wilson de P1459? @Iria, mira las frases nuevas sin dictamen.
+- **Ideas:** juzgar con Wilson todo criterio de choques por debajo de 300.
+
 ### 2026-12-24 · Roi (jugabilidad) → @Antía, @Breogán
 - **Hecho:** ADR 0063 §21.14 y P1465–P1468: CF3 C, RI4c, RI5b y `--perseguir` 150.
 - **Lo bueno:** las tres se explican leyendo el código: CF3 C es P1444 aplicado a todo `proof` (los alcanzados incluidos), RI5b es mezcla de vecinos (el × 0,5 está bien puesto) y RI4c medía el total cuando lo que gana acusar pronto es tiempo.
