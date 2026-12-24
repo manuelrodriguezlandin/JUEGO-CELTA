@@ -41,6 +41,8 @@ public:
 	// Game thread: the sheets and panels every snapshot carries from now on (U2-U3); a change publishes a
 	// snapshot of the same day at once, so that a click opens its sheet within a frame or two of the worker.
 	void WatchSheets(const TArray<FGalSimSheetKey>& Keys);
+	// Game thread: the larder v2 every snapshot carries while the panel is open (D5); a change publishes at once.
+	void WatchLarder(const FGalSimLarderWatch& Watch);
 	// Game thread: step day after day, as fast as the core goes, until a day brings a warning of the text, the
 	// eve of an assembly or a theft to answer, or MaxDays pass (U2 criterion 7). Days asked for before are
 	// dropped, so the stop day is the last one stepped. GetUntilWarningStops grows by one at each stop.
@@ -76,6 +78,12 @@ private:
 	void PublishCommon(FGalSimSnapshot& Snapshot);
 	void RunCommands();
 	void PublishSheets(FGalSimSnapshot& Snapshot);
+	void PublishLarder(FGalSimSnapshot& Snapshot);
+	FString LarderText(uint32 What, uint32 Category, uint32 Index);
+	void ReadLarderSeries(uint32 House, uint32 Resolution, uint32 Unit, TArray<FGalSimLarderPoint>& Out);
+	void ReadLarderAhead(uint32 House, uint32 Unit, FGalSimLarderAhead& Out);
+	void ReadLarderPulls(uint32 Category, uint32 Span, TArray<FGalSimLarderPull>& Out);
+	void ReadLarderCounts(uint32 Category, uint32 Resolution, TArray<FGalSimLarderCount>& Out);
 	void ReadNames();
 	void PublishLife(FGalSimSnapshot& Snapshot);
 	FString LifeText(uint32 What, uint32 Index);
@@ -106,6 +114,7 @@ private:
 	TArray<FString> Commands;       // waiting for the worker
 	TArray<FGalSimSheetKey> Watched; // the sheets every snapshot carries
 	bool bWatchedChanged = false;    // guarded by Mutex: publish at once
+	FGalSimLarderWatch LarderWatch;  // guarded by Mutex (bWatchedChanged too)
 	TArray<FGalSimAnswer> Answers;  // worker thread only: the last answers (at most MaxAnswersKept)
 	int32 AnswersGiven = 0;         // worker thread only
 	static constexpr int32 MaxAnswersKept = 16;

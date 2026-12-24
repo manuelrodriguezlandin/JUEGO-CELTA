@@ -212,6 +212,15 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "GalSim")
 	void WatchSheets(const TArray<FGalSimSheetKey>& Keys);
 
+	// Despensa v2, D5: the larder by states, categories and charts every snapshot carries while the
+	// panel is open (bOn), with the charts of one house and the unit of the charts; a change is published at once.
+	UFUNCTION(BlueprintCallable, Category = "GalSim")
+	void WatchLarder(const FGalSimLarderWatch& Watch);
+
+	// The larder of the snapshot shown (bValid false while not watched, before its first day or in Una vida).
+	UFUNCTION(BlueprintCallable, Category = "GalSim")
+	FGalSimLarderView GetLarderView() const;
+
 	// The sheet of the snapshot shown; false while it has not come yet (or it is not watched).
 	UFUNCTION(BlueprintCallable, Category = "GalSim")
 	bool GetSheet(EGalSimSheet Kind, int32 Id, FGalSimSheet& OutSheet) const;
@@ -252,4 +261,5 @@ private:
 	int32 StopsSeen = 0;
 	FString StopReason;
 	TArray<FGalSimSheetKey> WatchedSheets; // given again to a new worker (StartLife after StartFounding)
+	FGalSimLarderWatch WatchedLarder;      // the same
 };

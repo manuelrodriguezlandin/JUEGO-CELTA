@@ -691,6 +691,408 @@ struct GALSIMRUNTIME_API FGalSimLarderHouse
 	TArray<int32> Lights;
 };
 
+// Despensa v2, D5 (despensa-v2.md §3-§5; decision 0086, without Tratos): the larder
+// by states, categories and charts, as galsim_texto shows it. The figures and codes
+// of galsim_game_larder_* and the words of galsim_game_larder_text: Unreal draws,
+// never computes a state, a raya, a projection nor a phrase. States: 0 none («—»),
+// 1 escasez, 2 justo por ahora, 3 suficiente, 4 para un año malo, 5 sobra.
+// Categories: 0 food, 1 seed, 2 herd, 3 wood, 4 works. Units: GALSIM_LARDER_UNIT_...
+
+// What the larder panel asks the worker for (UGalSimSubsystem::WatchLarder).
+USTRUCT(BlueprintType)
+struct GALSIMRUNTIME_API FGalSimLarderWatch
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadWrite, Category = "GalSim")
+	bool bOn = false;
+
+	// A house (its household id) for its charts A and its month ahead; 0 none.
+	UPROPERTY(BlueprintReadWrite, Category = "GalSim")
+	int32 House = 0;
+
+	// The unit of the charts: 0 kg, 1 days of food, 5 kg per person.
+	UPROPERTY(BlueprintReadWrite, Category = "GalSim")
+	int32 Unit = 0;
+
+	bool operator==(const FGalSimLarderWatch& Other) const
+	{
+		return bOn == Other.bOn && House == Other.House && Unit == Other.Unit;
+	}
+};
+
+// A card of the castro (galsim_larder_card and its words).
+USTRUCT(BlueprintType)
+struct GALSIMRUNTIME_API FGalSimLarderCard
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Category = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 State = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Unit = 0;
+
+	// GALSIM_LARDER_CARD_...
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Flags = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int64 Amount = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int64 PerDay = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int64 RunsOut = -1;
+
+	// By state (6): the bar of five steps.
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<int32> Houses;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	FString Label;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	FString Word;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	FString Text;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	FString HousesText;
+};
+
+// A row of «qué hay» (galsim_larder_item and its words).
+USTRUCT(BlueprintType)
+struct GALSIMRUNTIME_API FGalSimLarderItem
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Item = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Unit = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 State = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Flags = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int64 Amount = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int64 Exact = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int64 PerDay = 0;
+
+	// The rayas C, J, M and S of the woodpile and the pile (-1 none).
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<int64> Lines;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	FString Name;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	FString AmountText;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	FString GoesText;
+};
+
+// A house in chart B (galsim_larder_bar and its words).
+USTRUCT(BlueprintType)
+struct GALSIMRUNTIME_API FGalSimLarderBar
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 House = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Members = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 State = 0;
+
+	// GALSIM_LARDER_BAR_...
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Flags = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int64 Amount = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int64 Just = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int64 Margin = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int64 Slack = 0;
+
+	// 8 parts: the food by class, the seed by crop, the herd by species.
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<int64> Parts;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<int64> PartsHigh;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<int32> PartStates;
+
+	// GALSIM_LARDER_PART_...
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<int32> PartFlags;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	FString Name;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	FString Cell;
+
+	// The holgura as the player sees it («unos 40 kg por encima de lo justo»); empty with a range.
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	FString SlackText;
+};
+
+// A point of chart A (galsim_larder_point), with its day in the text's words.
+USTRUCT(BlueprintType)
+struct GALSIMRUNTIME_API FGalSimLarderPoint
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int64 Day = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int64 Value = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int64 Seen = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int64 SeenHigh = 0;
+
+	// The rayas C, J, M and S in the unit (the bands behind the line).
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<int64> Lines;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 People = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 State = 0;
+
+	// GALSIM_LARDER_POINT_... (a harvest, a range)
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Flags = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 WoodDays = -1;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 WoodState = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 StoneLoads = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 StoneState = 0;
+
+	// «7-III»
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	FString DayLabel;
+};
+
+// Chart D, part 1: the houses (and people) in each state on a day (6 each).
+USTRUCT(BlueprintType)
+struct GALSIMRUNTIME_API FGalSimLarderCount
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int64 Day = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<int32> Houses;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<int32> People;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 CastroState = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	FString DayLabel;
+};
+
+// Chart D, part 2: «Quién tira del total», a house's change of holgura (kg or heads).
+USTRUCT(BlueprintType)
+struct GALSIMRUNTIME_API FGalSimLarderPull
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 House = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Line = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int64 FromDay = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int64 Change = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int64 SlackFrom = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int64 SlackTo = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	FString Name;
+};
+
+// The month that comes (galsim_larder_projection), day by day.
+USTRUCT(BlueprintType)
+struct GALSIMRUNTIME_API FGalSimLarderAhead
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	bool bValid = false;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<int64> Low;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<int64> High;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<int64> SeenLow;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<int64> SeenHigh;
+
+	// Bit k: day k is said without «?».
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Known = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 StateLow = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 StateHigh = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<FString> DayLabels;
+
+	// «en un mes: entre justo por ahora y suficiente»
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	FString Words;
+};
+
+// One category open: «qué hay», chart B and chart D (counts by weeks and by days, and who pulls
+// over the month, the season and the year). Wood and works: only their item.
+USTRUCT(BlueprintType)
+struct GALSIMRUNTIME_API FGalSimLarderCategory
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<FGalSimLarderItem> Items;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<FGalSimLarderBar> Bars;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<FGalSimLarderCount> CountsDaily;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<FGalSimLarderCount> CountsWeekly;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<FGalSimLarderPull> PullsMonth;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<FGalSimLarderPull> PullsSeason;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<FGalSimLarderPull> PullsYear;
+};
+
+// The whole larder of a day, while the panel watches it (bValid false otherwise, or in Una vida).
+USTRUCT(BlueprintType)
+struct GALSIMRUNTIME_API FGalSimLarderView
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	bool bValid = false;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	FGalSimLarderWatch Watch;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<FGalSimLarderCard> Cards;
+
+	// By category code (5).
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<FGalSimLarderCategory> Categories;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<FGalSimLarderPoint> CastroDaily;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<FGalSimLarderPoint> CastroWeekly;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	FGalSimLarderAhead CastroAhead;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<FGalSimLarderPoint> HouseDaily;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<FGalSimLarderPoint> HouseWeekly;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	FGalSimLarderAhead HouseAhead;
+
+	// The words of the states, by state: «SUFICIENTE», «¿SUFICIENTE?», «suficiente».
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<FString> StateWords;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<FString> StateWordsUnsure;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<FString> StateWordsLower;
+
+	// «la siega: a finales de julio»
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	FString Harvest;
+
+	// «sin contar robos, fuegos, tratos ni lo que decida la asamblea»
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	FString AheadNote;
+
+	// «lo justo hoy: unos … kg · el margen: … · sobra desde …» (kg only)
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	FString CastroRayas;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	FString HouseRayas;
+};
+
 // Block 4: a proposal of the assembly's catalogue. The order is the command
 // "proponer <Key> <letter>" (or "sondear", read only), sent with SendCommand.
 USTRUCT(BlueprintType)
@@ -1012,6 +1414,7 @@ struct FGalSimSnapshot
 	TArray<FGalSimWarning> Warnings;  // block 3: the warnings of this day
 	FGalSimCommand Command;                 // block 4: prestige and rank
 	TArray<FGalSimLarderHouse> Larder;      // block 4: the lights of each house
+	FGalSimLarderView LarderView;           // D5: the larder v2, while watched (UGalSimSubsystem::WatchLarder)
 	TArray<FGalSimProposal> Proposals;      // block 4: the assembly's catalogue
 	TArray<FGalSimAnswer> Answers;          // block 4: the last answers (by Number), the newest last
 	TArray<FGalSimSheet> Sheets;            // U2-U3: the sheets and panels watched (UGalSimSubsystem::WatchSheets)

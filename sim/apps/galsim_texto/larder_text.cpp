@@ -7,9 +7,11 @@
 #include <algorithm>
 #include <array>
 #include <cstdint>
+#include <limits>
 #include <map>
 #include <optional>
 #include <ostream>
+#include <span>
 #include <sstream>
 #include <string>
 #include <string_view>
@@ -1177,9 +1179,14 @@ void TextGame::larder_card(const LarderHouse& house, std::ostream& out) const {
     }
 }
 
-// ---- Despensa v2, D3-D4 (despensa-v2.md §3-§5.1, P1374-P1381): the cards of
+
+// ---- Despensa v2, D3-D5 (despensa-v2.md §3-§5.1, P1374-P1381): the cards of
 // the castro, a category open, the charts in the text (A, B as the category's
-// bars, D the castro in conjunction) and the month that comes.
+// bars, D the castro in conjunction) and the month that comes. D5 (the C
+// interface, ADR 0045 «Bloque 4»): each screen is first a view, its figures and
+// its words (larder_card_views, larder_items, larder_bars, larder_series,
+// larder_counts, larder_pulls, larder_ahead); the text prints the view and the
+// interface copies it, so both say the same, byte for byte.
 
 namespace {
 
@@ -1235,6 +1242,52 @@ std::string chart_bar(std::int64_t value, std::int64_t upto, std::int64_t top, s
     return std::string(a, '#') + std::string(b - a, '~') + std::string(width - b, ' ');
 }
 
+// «un día», «7 días» (the milk and the wild food of «qué hay»).
+std::string day_words(std::int64_t n) { return n == 1 ? std::string("un día") : std::to_string(n) + " días"; }
+
+// A figure of a chart as the text says it (P1315): exact in --pruebas, two
+// significant figures for the castro or a house that tells two, else what the
+// house tells (one figure, or between how much and how much).
+struct Figure {
+    std::int64_t lo = 0;
+    std::int64_t hi = 0;
+    bool range = false;
+};
+
+std::string figure_text(const Figure& f) { return f.range ? std::to_string(f.lo) + "–" + std::to_string(f.hi) : std::to_string(f.lo); }
+
+// The rayas of a line as -1 when they do not exist (the interface's convention).
+std::array<std::int64_t, 4> rayas_or_none(const larder_rules::Lines& lines, std::int64_t scale) {
+    std::array<std::int64_t, 4> out{};
+    for (std::size_t i = 0; i < 4; ++i) out[i] = lines.at[i] == larder_rules::kNoLine ? -1 : lines.at[i] * scale;
+    return out;
+}
+
+using DayPoints = std::map<std::int64_t, std::vector<std::pair<const LarderLine*, const LarderPoint*>>>;
+
+// Every line's daily points by day (the castro's charts day by day).
+DayPoints daily_points(std::span<const LarderLine> lines) {
+    DayPoints by_day;
+    for (const LarderLine& line : lines) {
+        for (std::size_t i = 0; i < line.daily.size(); ++i) by_day[line.daily[i].day].emplace_back(&line, &line.daily[i]);
+    }
+    return by_day;
+}
+
+// The castro's point of `day` in its history (null: none): the weekly ones, then
+// the last daily one (as the charts of the text read it) or, `all_daily`, any daily one.
+const LarderCastroPoint* castro_point_of(const LarderCastroHistory* hist, std::int64_t day, bool all_daily) {
+    if (hist == nullptr) return nullptr;
+    const LarderCastroPoint* found = nullptr;
+    for (std::size_t i = 0; i < hist->weekly.size(); ++i) found = hist->weekly[i].day == day ? &hist->weekly[i] : found;
+    if (all_daily) {
+        for (std::size_t i = 0; i < hist->daily.size(); ++i) found = hist->daily[i].day == day ? &hist->daily[i] : found;
+    } else if (!hist->daily.empty() && hist->daily.back().day == day) {
+        found = &hist->daily.back();
+    }
+    return found;
+}
+
 }  // namespace
 
 // The kilos of a point of a house's history: its food in real kilos (P1200)
@@ -1280,40 +1333,127 @@ std::map<std::int64_t, std::vector<std::pair<const LarderLine*, const LarderPoin
     return by_day;
 }
 
-void TextGame::larder_cards(std::ostream& out) const {
+TextGame::PointKg TextGame::today_factor(const LarderLine* line) const {
+    if (line != nullptr) return line->daily.empty() ? PointKg{} : point_kg(line->daily.back());
+    PointKg factor;
+    const auto today_points = larder_points(world_.days_elapsed());
+    const auto at = today_points.find(world_.days_elapsed());
+    if (at == today_points.end()) return factor;
+    for (const auto& [l, p] : at->second) {
+        const PointKg k = point_kg(*p);
+        factor.grams += k.grams;
+        factor.kcal += k.kcal;
+    }
+    return factor;
+}
+
+std::int32_t TextGame::chart_trust(PersonId house) const {
+    if (house == kNobody) return 100;
+    if (options_.details) return 100;
+    for (const auto& [id, t] : larder_->trusts(world_)) {
+        if (id == house) return t;
+    }
+    return 50;
+}
+
+std::string TextGame::larder_state_word(std::uint8_t state, bool known) const { return state_word(state, known); }
+std::string TextGame::larder_state_lower(std::uint8_t state) const { return state_lower(state); }
+
+std::string TextGame::larder_category_label(std::uint8_t category) const {
+    static constexpr const char* kLabel[5] = {"Comida", "Simiente", "Ganado", "Leña", "Obra"};
+    if (larder_ != nullptr) {
+        for (const LarderCategory& lc : larder_->data().categories) {
+            if (lc.code == category) return lc.label;
+        }
+    }
+    return category < 5 ? kLabel[category] : "";
+}
+
+std::string TextGame::larder_harvest_text() const {
+    const LarderCastro* c = larder_ != nullptr ? larder_->castro(castro_) : nullptr;
+    if (c == nullptr) return {};
+    return harvest_words(world_.days_elapsed()) + ": " + part_of_month(world_, c->harvest_day);
+}
+
+std::string TextGame::larder_day_label(std::int64_t day) const { return short_date(world_, day); }
+
+std::string TextGame::larder_house_label(PersonId house) const {
+    if (larder_ != nullptr) {
+        for (const LarderHouse& h : larder_->houses(castro_)) {
+            if (h.house == house) return larder_house_name(h);
+        }
+    }
+    return "casa " + std::to_string(house);
+}
+
+std::string TextGame::larder_ahead_note() { return "sin contar robos, fuegos, tratos ni lo que decida la asamblea"; }
+
+std::string TextGame::larder_slack_seen(const LarderHouse& house, std::int32_t trust) const {
+    // P1440 (despensa-v2 §2.5, 4): the slack in words, with the sign of the state (empty with a range).
+    const LarderSystem::SaidFood said = larder_->said_food(world_, house, trust, false);
+    const std::int64_t slack = larder_->food_kg(house) - larder_->just_kg(house);
+    if (said.amount.how == kRange) return {};
+    const LarderStep& step = larder_->data().steps[kRealistic];
+    const std::int64_t size = larder_rules::round_digits(slack < 0 ? -slack : slack, trust >= step.two_digits ? 2 : 1);
+    const std::string n = (size < 10 ? "" : "unos ") + std::to_string(size) + " kg";
+    if (said.state >= kEnough) return slack > 0 && size > 0 ? n + " por encima de lo justo" : "justo en lo justo";
+    return slack < 0 && size > 0 ? "faltan " + n : "justo en lo justo";
+}
+
+std::vector<TextGame::LarderCardView> TextGame::larder_card_views() const {
+    std::vector<LarderCardView> cards;
+    if (larder_ == nullptr || vida() || !larder_->enabled_for(castro_) || larder_->castro(castro_) == nullptr) return cards;
     const LarderCastro& c = *larder_->castro(castro_);
-    const LarderData& d = larder_->data();
-    const Date date = world_.date();
     const std::map<PersonId, std::int32_t> trust = larder_trust();
-    const std::string title = "DESPENSA DE " + upper(settlement_name(castro_));
-    out << pad(title + " · " + season_name_es(season_of(date.day_of_year)) + ", día " + std::to_string(day()), 60)
-        << harvest_words(world_.days_elapsed()) << ": " << part_of_month(world_, c.harvest_day) << "\n";
+    const std::span<const LarderHouse> houses = larder_->houses(castro_);
+    const auto card = [&](std::uint8_t cat) -> LarderCardView& {
+        LarderCardView& v = cards.emplace_back();
+        v.category = cat;
+        v.label = larder_category_label(cat);
+        return v;
+    };
     // Comida: the castro's state (of the sum, §2.4), its date, its kilos and the
     // arrow; under it, the houses in each state as the table counts them (DV1).
-    std::array<std::int32_t, kStates> in_state{};
-    for (const LarderHouse& house : larder_->houses(castro_)) {
-        const auto it = trust.find(house.house);
-        ++in_state[food_verdict(house, options_.details ? 100 : it != trust.end() ? it->second : 50).state];
+    {
+        LarderCardView& v = card(kCatFood);
+        v.counts = true;
+        for (const LarderHouse& house : houses) {
+            const auto it = trust.find(house.house);
+            ++v.houses[food_verdict(house, options_.details ? 100 : it != trust.end() ? it->second : 50).state];
+        }
+        const CastroFood food = castro_food(c);
+        const bool runs_out = food.runs_out >= 0 && !food.reaches;
+        v.runs_out = runs_out ? food.runs_out : -1;
+        std::string line = runs_out ? "se acaba " + part_of_month(world_, food.runs_out) : "llega a " + harvest_words(world_.days_elapsed());
+        // Iria (23-12): the kilos of the table's row (what the houses' cells show, and their acorns).
+        bool seen_exact = true;
+        const std::int64_t seen_kg = larder_seen_kg(seen_exact) + food.acorn_kg;
+        v.unit = kUnitKg;
+        v.approx = !seen_exact;
+        v.amount = seen_exact ? seen_kg : larder_rules::round_digits(seen_kg, 2);
+        line += seen_exact ? " · " + std::to_string(v.amount) + " kg" : " · unos " + std::to_string(v.amount) + " kg";
+        if (food.arrow) {
+            v.arrow = true;
+            const std::int64_t per = food.per_day < 0 ? -food.per_day : food.per_day;
+            const std::int64_t said = per < 1 ? 0 : larder_rules::round_digits(per, 2);
+            v.per_day = food.per_day < 0 ? -said : said;
+            line += per < 1 ? std::string(" · se mantiene")
+                            : std::string(food.per_day < 0 ? " · baja " : " · sube ") + (per < 10 ? "" : "unos ") + std::to_string(said) +
+                                  " kg al día";
+        }
+        v.state = c.state[kFood];
+        v.word = state_word(c.state[kFood]);
+        v.text = line;
+        v.houses_text = "casas:";
+        for (std::uint8_t st = kScarce; st < kStates; ++st) {
+            v.houses_text += (st == kScarce ? " " : " · ") + state_lower(st) + " " + std::to_string(v.houses[st]);
+        }
     }
-    const CastroFood food = castro_food(c);
-    std::string line = food.runs_out >= 0 && !food.reaches ? "se acaba " + part_of_month(world_, food.runs_out)
-                                                          : "llega a " + harvest_words(world_.days_elapsed());
-    // Iria (23-12): the kilos of the table's row (what the houses' cells show, and their acorns).
-    bool seen_exact = true;
-    const std::int64_t seen_kg = larder_seen_kg(seen_exact) + food.acorn_kg;
-    line += seen_exact ? " · " + std::to_string(seen_kg) + " kg" : " · unos " + std::to_string(larder_rules::round_digits(seen_kg, 2)) + " kg";
-    if (food.arrow) {
-        const std::int64_t per = food.per_day < 0 ? -food.per_day : food.per_day;
-        line += per < 1 ? std::string(" · se mantiene")
-                        : std::string(food.per_day < 0 ? " · baja " : " · sube ") + (per < 10 ? "" : "unos ") +
-                              std::to_string(larder_rules::round_digits(per, 2)) + " kg al día";
-    }
-    out << " " << pad("Comida", 11) << pad(state_word(c.state[kFood]), 18) << line << "\n";
-    out << " " << pad("", 11) << "casas:";
-    for (std::uint8_t st = kScarce; st < kStates; ++st) out << (st == kScarce ? " " : " · ") << state_lower(st) << " " << in_state[st];
-    out << "\n";
     // Simiente: the worst crop in its window, and each crop with its houses short.
     {
+        LarderCardView& v = card(kCatSeed);
+        v.counts = true;
+        for (const LarderHouse& house : houses) ++v.houses[category_state(house.state, kCatSeed)];
         const std::uint8_t worst = worst_of(c.state, kSeedFirst, kHerdFirst);
         std::vector<std::string> parts;
         for (std::size_t crop = 0; crop < food_code::kCrops; ++crop) {
@@ -1321,7 +1461,7 @@ void TextGame::larder_cards(std::ostream& out) const {
             if (c.state[t] == kNoState) continue;
             std::int32_t covered = 0;
             std::int32_t short_of = 0;
-            for (const LarderHouse& house : larder_->houses(castro_)) {
+            for (const LarderHouse& house : houses) {
                 if (((static_cast<unsigned>(house.seed_window) >> crop) & 1U) == 0) continue;
                 covered += ((static_cast<unsigned>(house.seed_covered) >> crop) & 1U) != 0 ? 1 : 0;
                 short_of += house.state[t] == kScarce ? 1 : 0;
@@ -1336,67 +1476,77 @@ void TextGame::larder_cards(std::ostream& out) const {
         }
         std::string text;
         for (const std::string& p : parts) text += (text.empty() ? "" : " · ") + p;
-        out << " " << pad("Simiente", 11) << pad(worst == kNoState ? "—" : state_word(worst), 18)
-            << (text.empty() ? std::string("sembrada; la siguiente, tras la siega") : text) << "\n";
+        v.state = worst;
+        v.word = worst == kNoState ? "—" : state_word(worst);
+        v.text = text.empty() ? std::string("sembrada; la siguiente, tras la siega") : text;
     }
     // Ganado: the worst species of the castro and the heads of each.
     {
+        LarderCardView& v = card(kCatHerd);
+        v.counts = true;
+        v.unit = kUnitHeads;
+        for (const LarderHouse& house : houses) ++v.houses[category_state(house.state, kCatHerd)];
         std::array<Fixed, food_code::kSpecies> heads{};
-        for (const LarderHouse& house : larder_->houses(castro_)) {
+        for (const LarderHouse& house : houses) {
             for (std::size_t k = 0; k < food_code::kSpecies; ++k) heads[k] += house.heads[k];
         }
         std::string text;
         for (std::size_t k = 0; k < food_code::kSpecies; ++k) {
             const std::int64_t n = heads[k].round_int();
             if (n <= 0) continue;
+            v.amount += n;
             text += std::string(text.empty() ? "" : " · ") + std::to_string(n) + " " + (n == 1 ? kOne[k] : kMany[k]);
         }
-        out << " " << pad("Ganado", 11) << pad(c.herd_state == kNoState ? "—" : state_word(c.herd_state), 18)
-            << (text.empty() ? std::string("ninguno") : text) << "\n";
+        v.state = c.herd_state;
+        v.word = c.herd_state == kNoState ? "—" : state_word(c.herd_state);
+        v.text = text.empty() ? std::string("ninguno") : text;
     }
     // Leña and Obra, the commons (P1365, P1366).
     if (c.wood_days >= 0) {
-        out << " " << pad("Leña", 11) << pad(state_word(c.wood_state), 18)
-            << (c.wood_state == kSpare ? std::string("nadie tiene que ir a por leña · ") : std::string())
-            << (c.wood_days == 0 ? std::string("la leñera, vacía")
-                                 : "para " + (c.wood_days == 1 ? std::string("un día") : std::to_string(c.wood_days) + " días"))
-            << "\n";
+        LarderCardView& v = card(kCatWood);
+        v.unit = kUnitDays;
+        v.amount = c.wood_days;
+        v.state = c.wood_state;
+        v.word = state_word(c.wood_state);
+        v.text = (c.wood_state == kSpare ? std::string("nadie tiene que ir a por leña · ") : std::string()) +
+                 (c.wood_days == 0 ? std::string("la leñera, vacía")
+                                   : "para " + (c.wood_days == 1 ? std::string("un día") : std::to_string(c.wood_days) + " días"));
     }
     {
+        LarderCardView& v = card(kCatWorks);
         const std::int64_t loads = larder_rules::pile_loads(c.stone);
-        std::string text = "piedra y barro: " + std::to_string(loads) + (loads == 1 ? " carga" : " cargas");
-        if (c.stone_state == kNoState) text += " · ninguna obra pide piedra";
-        else if (c.stone_stopped) text += " · hay obra parada por falta de material";
-        out << " " << pad("Obra", 11) << pad(c.stone_state == kNoState ? "—" : state_word(c.stone_state), 18) << text << "\n";
+        v.unit = kUnitLoads;
+        v.amount = loads;
+        v.state = c.stone_state;
+        v.stopped = c.stone_stopped;
+        v.word = c.stone_state == kNoState ? "—" : state_word(c.stone_state);
+        v.text = "piedra y barro: " + std::to_string(loads) + (loads == 1 ? " carga" : " cargas");
+        if (c.stone_state == kNoState) v.text += " · ninguna obra pide piedra";
+        else if (c.stone_stopped) v.text += " · hay obra parada por falta de material";
     }
-    (void)d;
+    return cards;
+}
+
+void TextGame::larder_cards(std::ostream& out) const {
+    const LarderCastro& c = *larder_->castro(castro_);
+    const Date date = world_.date();
+    const std::string title = "DESPENSA DE " + upper(settlement_name(castro_));
+    out << pad(title + " · " + season_name_es(season_of(date.day_of_year)) + ", día " + std::to_string(day()), 60)
+        << harvest_words(world_.days_elapsed()) << ": " << part_of_month(world_, c.harvest_day) << "\n";
+    for (const LarderCardView& v : larder_card_views()) {
+        out << " " << pad(v.label, 11) << pad(v.word, 18) << v.text << "\n";
+        if (!v.houses_text.empty()) out << " " << pad("", 11) << v.houses_text << "\n";
+    }
     out << " «despensa comida» para abrirla · «despensa <casa>» para una casa · «despensa tabla» para verlo todo · «grafica comida» para ver "
            "cómo va\n";
 }
 
-bool TextGame::larder_category(std::string_view word, std::ostream& out) const {
-    const std::optional<std::uint8_t> cat = category_of(word);
-    if (!cat) return false;
+std::vector<TextGame::LarderItemView> TextGame::larder_items(std::uint8_t cat) const {
+    std::vector<LarderItemView> items;
+    if (larder_ == nullptr || vida() || !larder_->enabled_for(castro_) || larder_->castro(castro_) == nullptr) return items;
     const LarderCastro& c = *larder_->castro(castro_);
-    const LarderData& d = larder_->data();
-    const Fixed h = d.params.hysteresis;
-    const std::map<PersonId, std::int32_t> trust = larder_trust();
-    const auto trust_of = [&](PersonId house) {
-        const auto it = trust.find(house);
-        return options_.details ? 100 : it != trust.end() ? it->second : 50;
-    };
-    std::string label = std::string(word);
-    for (const LarderCategory& lc : d.categories) {
-        if (lc.code == *cat) label = lc.label;
-    }
-    out << pad(upper(label) + " · " + upper(settlement_name(castro_)) + " · día " + std::to_string(day()), 60)
-        << harvest_words(world_.days_elapsed()) << ": " << part_of_month(world_, c.harvest_day) << "\n";
-    if (*cat == kCatWood || *cat == kCatWorks) {
-        larder_commons(out);
-        return true;
-    }
     const std::span<const LarderHouse> houses = larder_->houses(castro_);
-    if (*cat == kCatFood) {
+    if (cat == kCatFood) {
         // What there is (§5.1): each class of the castro in kilos and how it went the last 7 days.
         std::array<std::int64_t, food_code::kClasses> now{};
         std::int64_t acorns = 0;
@@ -1418,78 +1568,74 @@ bool TextGame::larder_category(std::string_view word, std::ostream& out) const {
             }
         }
         static constexpr const char* kClassName[food_code::kClassMeat + 1] = {"escanda", "cebada", "mijo", "panizo", "habas", "carne"};
-        out << " " << pad("Qué hay", 20) << pad("Cantidad", 16) << "Va\n";
         for (std::size_t k = 0; k <= food_code::kClassMeat; ++k) {
             const std::int64_t kg = larder_->kg_of_class(k, now[k]);
             if (kg < 1) continue;
-            std::string goes;
+            LarderItemView& it = items.emplace_back();
+            it.item = static_cast<std::uint8_t>(kItemClass + k);
+            it.unit = kUnitKg;
+            it.approx = true;
+            it.amount = larder_rules::round_digits(kg, 2);
+            it.exact = now[k];
+            it.name = kClassName[k];
+            it.amount_text = "unos " + std::to_string(it.amount) + " kg";
             if (have_before) {
                 const std::int64_t per = larder_->kg_of_class(k, (now[k] > before[k] ? now[k] - before[k] : before[k] - now[k]) / 7);
-                goes = per < 1 ? std::string("se mantiene")
-                               : std::string(now[k] < before[k] ? "baja " : "sube ") + (per < 10 ? "" : "unos ") +
-                                     std::to_string(larder_rules::round_digits(per, 2)) + " kg al día";
+                const std::int64_t said = per < 1 ? 0 : larder_rules::round_digits(per, 2);
+                it.arrow = true;
+                it.per_day = now[k] < before[k] ? -said : said;
+                it.goes_text = per < 1 ? std::string("se mantiene")
+                                       : std::string(now[k] < before[k] ? "baja " : "sube ") + (per < 10 ? "" : "unos ") + std::to_string(said) +
+                                             " kg al día";
             }
-            out << " " << pad(kClassName[k], 20) << pad("unos " + std::to_string(larder_rules::round_digits(kg, 2)) + " kg", 16) << goes << "\n";
         }
         if (need > 0) {
             const std::int64_t milk = now[food_code::kClassMilk] / need;
             const std::int64_t wild = now[food_code::kClassWild] / need;
             if (milk > 0 || wild > 0) {
-                out << " " << pad("leche · del monte", 20)
-                    << (milk == 1 ? std::string("un día") : std::to_string(milk) + " días") << " · "
-                    << (wild == 1 ? std::string("un día") : std::to_string(wild) + " días") << "\n";
+                // One row in the text, «leche · del monte», each in days of the castro.
+                const auto fresh = [&](std::size_t k, std::int64_t days, const char* name) {
+                    LarderItemView& it = items.emplace_back();
+                    it.item = static_cast<std::uint8_t>(kItemClass + k);
+                    it.unit = kUnitDays;
+                    it.amount = days;
+                    it.exact = now[k];
+                    it.name = name;
+                    it.amount_text = day_words(days);
+                };
+                fresh(food_code::kClassMilk, milk, "leche");
+                fresh(food_code::kClassWild, wild, "del monte");
             }
             if (acorns > 0) {
                 const std::int64_t weeks = acorns / (need * 7);
-                out << " " << pad("bellota", 20) << "unos " << larder_rules::round_digits(larder_->kg_of_acorns(acorns), 2) << " kg";
-                out << (weeks >= 1 ? ", para " + (weeks == 1 ? std::string("una semana") : std::to_string(weeks) + " semanas") : std::string());
+                LarderItemView& it = items.emplace_back();
+                it.item = kItemAcorns;
+                it.unit = kUnitKg;
+                it.approx = true;
+                it.amount = larder_rules::round_digits(larder_->kg_of_acorns(acorns), 2);
+                it.exact = acorns;
+                it.name = "bellota";
+                it.amount_text = "unos " + std::to_string(it.amount) + " kg" +
+                                 (weeks >= 1 ? ", para " + (weeks == 1 ? std::string("una semana") : std::to_string(weeks) + " semanas") : std::string());
                 if (!houses.empty() && houses.front().acorn_weeks > 0) {
                     const auto norm = houses.front().acorn_weeks;
-                    out << "  (la norma pide " << (norm == 1 ? std::string("una semana") : std::to_string(norm) + " semanas") << ")";
+                    it.goes_text = "(la norma pide " + (norm == 1 ? std::string("una semana") : std::to_string(norm) + " semanas") + ")";
                 }
-                out << "\n";
             }
-            if (c.reserve > 0) out << " " << pad("reserva apartada", 20) << c.reserve / need << " días  (solo con la asamblea)\n";
-        }
-        // By house (§4.3): the bar at the same scale of kilos for all, with its two marks.
-        out << " Por casa, en kg            | lo justo   : el margen\n";
-        struct Row {
-            std::uint8_t state;
-            std::int64_t kg;
-            std::string text;
-        };
-        std::vector<Row> rows;
-        std::int64_t top = 1;
-        for (const LarderHouse& house : houses) top = std::max({top, larder_->food_kg(house), larder_->margin_kg(house)});
-        for (const LarderHouse& house : houses) {
-            const std::int32_t t = trust_of(house.house);
-            const FoodVerdict v = food_verdict(house, t);
-            const std::string name = larder_house_name(house) + " (" + std::to_string(house.members.size()) + ")";
-            std::string text = " " + pad(name, 18) + pad(state_word(v.state, v.known), 19) + pad(v.cell, 24);
-            if (v.known && !v.almost) {
-                const std::int64_t kg = larder_->food_kg(house);
-                constexpr std::size_t kWidth = 30;
-                std::string b = chart_bar(kg, kg, top, kWidth);
-                const auto mark = [&](std::int64_t at, char ch) {
-                    const auto i = static_cast<std::size_t>(std::clamp<std::int64_t>(at * static_cast<std::int64_t>(kWidth) / top, 0,
-                                                                                     static_cast<std::int64_t>(kWidth) - 1));
-                    b[i] = ch;
-                };
-                mark(larder_->just_kg(house), '|');
-                mark(larder_->margin_kg(house), ':');
-                text += b;
-            } else if (!v.known) {
-                text += "(no te lo cuentan todo)";
+            if (c.reserve > 0) {
+                LarderItemView& it = items.emplace_back();
+                it.item = kItemReserve;
+                it.unit = kUnitDays;
+                it.amount = c.reserve / need;
+                it.exact = c.reserve;
+                it.name = "reserva apartada";
+                it.amount_text = std::to_string(it.amount) + " días";
+                it.goes_text = "(solo con la asamblea)";
             }
-            rows.push_back(Row{v.state, larder_->food_kg(house), text});
         }
-        std::stable_sort(rows.begin(), rows.end(), [](const Row& a, const Row& b) { return a.state != b.state ? a.state < b.state : a.kg < b.kg; });
-        for (const Row& r : rows) out << r.text << "\n";
-        out << " «grafica comida» para ver cómo va · «grafica castro» para el castro en conjunto\n";
-        return true;
+        return items;
     }
-    if (*cat == kCatSeed) {
-        out << " " << pad("Qué hay", 20) << pad("Cantidad", 16) << "Estado del castro\n";
+    if (cat == kCatSeed) {
         for (std::size_t crop = 0; crop < food_code::kCrops; ++crop) {
             const std::size_t t = kSeedFirst + crop;
             std::int64_t g = 0;
@@ -1497,20 +1643,114 @@ bool TextGame::larder_category(std::string_view word, std::ostream& out) const {
             bool sown = false;
             for (const LarderHouse& house : houses) sown = sown || house.area_m2[crop] > 0;
             if (c.state[t] == kNoState && g <= 0 && !sown) continue;
-            out << " " << pad(kCrop[crop], 20) << pad(g > 0 ? "unos " + std::to_string(larder_rules::round_digits(seed_kg(g), 2)) + " kg" : std::string("—"), 16)
-                << (c.state[t] == kNoState ? std::string(sown_word(crop_masculine(crop), crop == food_code::kBean)) : state_word(c.state[t]))
-                << "\n";
+            LarderItemView& it = items.emplace_back();
+            it.item = static_cast<std::uint8_t>(kItemSeed + crop);
+            it.unit = kUnitKg;
+            it.state = c.state[t];
+            it.approx = g > 0;
+            it.amount = g > 0 ? larder_rules::round_digits(seed_kg(g), 2) : 0;
+            it.exact = g;
+            it.sown = c.state[t] == kNoState;
+            it.name = kCrop[crop];
+            it.amount_text = g > 0 ? "unos " + std::to_string(it.amount) + " kg" : std::string("—");
+            it.goes_text = c.state[t] == kNoState ? std::string(sown_word(crop_masculine(crop), crop == food_code::kBean)) : state_word(c.state[t]);
         }
-        out << " Por casa\n";
-        for (const LarderHouse& house : houses) {
-            const std::int32_t t = trust_of(house.house);
+        return items;
+    }
+    if (cat == kCatHerd) {
+        // The heads of the castro by species, as the card says them.
+        for (std::size_t k = 0; k < food_code::kSpecies; ++k) {
+            Fixed heads{};
+            for (const LarderHouse& house : houses) heads += house.heads[k];
+            const std::int64_t n = heads.round_int();
+            if (n <= 0) continue;
+            LarderItemView& it = items.emplace_back();
+            it.item = static_cast<std::uint8_t>(kItemSpecies + k);
+            it.unit = kUnitHeads;
+            it.state = c.state[kHerdFirst + k];
+            it.amount = n;
+            it.exact = heads.raw() >> 24;  // 256ths of a head
+            it.name = kMany[k];
+            it.amount_text = std::to_string(n) + " " + (n == 1 ? kOne[k] : kMany[k]);
+        }
+        return items;
+    }
+    if (cat == kCatWood) {
+        if (c.wood_days < 0) return items;
+        LarderItemView& it = items.emplace_back();
+        it.item = kItemWood;
+        it.unit = kUnitDays;
+        it.state = c.wood_state;
+        it.amount = c.wood_days;
+        it.exact = c.wood_days;
+        it.line = rayas_or_none(c.wood_lines, 1);
+        it.name = "Leñera";
+        it.amount_text = "para " + day_words(c.wood_days);
+        return items;
+    }
+    if (cat == kCatWorks) {
+        LarderItemView& it = items.emplace_back();
+        const std::int64_t loads = larder_rules::pile_loads(c.stone);
+        it.item = kItemPile;
+        it.unit = kUnitLoads;
+        it.state = c.stone_state;
+        it.stopped = c.stone_stopped;
+        it.amount = loads;
+        it.exact = (c.stone * Fixed::from_int(1000)).floor_int();
+        for (std::size_t i = 0; i < 4; ++i) {
+            const std::int64_t at = c.stone_lines.at[i];
+            it.line[i] = at == larder_rules::kNoLine ? -1 : larder_rules::pile_loads(Fixed::from_raw(at));
+        }
+        it.name = "Montón";
+        it.amount_text = std::to_string(loads) + (loads == 1 ? " carga" : " cargas");
+    }
+    return items;
+}
+
+std::vector<TextGame::LarderBarView> TextGame::larder_bars(std::uint8_t cat) const {
+    std::vector<LarderBarView> bars;
+    if (larder_ == nullptr || vida() || !larder_->enabled_for(castro_) || larder_->castro(castro_) == nullptr || cat > kCatHerd) return bars;
+    const LarderData& d = larder_->data();
+    const Fixed h = d.params.hysteresis;
+    const std::map<PersonId, std::int32_t> trust = larder_trust();
+    const auto trust_of = [&](PersonId house) {
+        const auto it = trust.find(house);
+        return options_.details ? 100 : it != trust.end() ? it->second : 50;
+    };
+    for (const LarderHouse& house : larder_->houses(castro_)) {
+        const std::int32_t t = trust_of(house.house);
+        LarderBarView& b = bars.emplace_back();
+        b.house = house.house;
+        b.members = static_cast<std::uint32_t>(house.members.size());
+        b.name = larder_house_name(house) + " (" + std::to_string(house.members.size()) + ")";
+        if (cat == kCatFood) {
+            const FoodVerdict v = food_verdict(house, t);
+            b.state = v.state;
+            b.known = v.known;
+            b.almost = v.almost;
+            b.drawn = v.known && !v.almost;
+            b.amount = larder_->food_kg(house);
+            b.just = larder_->just_kg(house);
+            b.margin = larder_->margin_kg(house);
+            b.slack = b.amount - b.just;
+            for (std::size_t k = 0; k <= food_code::kClassMeat; ++k) {
+                b.part[k] = larder_->class_kg(house, k);
+                b.part_hi[k] = b.part[k];
+                b.part_flags[k] = kPartKnown;
+            }
+            b.cell = v.cell;
+            b.slack_text = larder_slack_seen(house, t);
+        } else if (cat == kCatSeed) {
             const Fixed shift = larder_->range_draw(world_, house.house);
             std::string text;
             for (std::size_t crop = 0; crop < food_code::kCrops; ++crop) {
-                if (((static_cast<unsigned>(house.seed_planned) >> crop) & 1U) == 0) continue;
+                if (((static_cast<unsigned>(house.seed_planned) >> crop) & 1U) == 0) {
+                    b.part_flags[crop] = kPartNone;
+                    continue;
+                }
                 if (((static_cast<unsigned>(house.seed_window) >> crop) & 1U) == 0) {
-                    text += (text.empty() ? "" : " · ") + std::string(kCrop[crop]) + " " +
-                            sown_word(crop_masculine(crop), crop == food_code::kBean);
+                    b.part_flags[crop] = kPartSown;
+                    text += (text.empty() ? "" : " · ") + std::string(kCrop[crop]) + " " + sown_word(crop_masculine(crop), crop == food_code::kBean);
                     continue;
                 }
                 Seen seed = larder_rules::see_amount(d, kStep, seed_kg(house.seed_g[crop]), t, shift, d.params.almost_nothing_seed_kg);
@@ -1519,32 +1759,274 @@ bool TextGame::larder_category(std::string_view word, std::ostream& out) const {
                     seed.value = seed_kg(house.seed_g[crop]);
                 }
                 const std::uint8_t ss = seed_state(house, crop, seed, options_.details, h);
+                b.part[crop] = seed.how == kRange ? seed.lo : seed.shown();
+                b.part_hi[crop] = seed.how == kRange ? seed.hi : b.part[crop];
+                b.part_state[crop] = ss;
+                b.part_flags[crop] = seed.how == kRange ? 0 : kPartKnown;
                 text += (text.empty() ? "" : " · ") + std::string(kCrop[crop]) + " " + seed_amount(house.seed_g[crop], seed, true) + " " +
                         state_word(ss, seed.known_colour);
             }
-            out << " " << pad(larder_house_name(house) + " (" + std::to_string(house.members.size()) + ")", 18)
-                << (text.empty() ? std::string("—") : text) << "\n";
+            b.cell = text.empty() ? std::string("—") : text;
+        } else {
+            std::string text;
+            bool known = true;
+            for (std::size_t k = 0; k < food_code::kSpecies; ++k) {
+                const Seen heads = larder_rules::see_heads(d, kStep, house.heads[k].round_int(), t);
+                text += std::string(k == 0 ? "" : " · ") +
+                        (house.heads[k].raw() == 0 ? std::string("—")
+                         : heads.how == kRange   ? std::to_string(heads.lo) + "–" + std::to_string(heads.hi)
+                                                 : std::to_string(heads.value));
+                known = known && heads.how != kRange;
+                b.part[k] = heads.how == kRange ? heads.lo : heads.value;
+                b.part_hi[k] = heads.how == kRange ? heads.hi : heads.value;
+                b.part_state[k] = house.state[kHerdFirst + k];
+                b.part_flags[k] = house.heads[k].raw() == 0 ? kPartNone : heads.how == kRange ? 0 : kPartKnown;
+            }
+            b.state = herd_worst(house);
+            b.known = known;
+            b.cell = text;
         }
+    }
+    if (cat == kCatFood) {
+        std::stable_sort(bars.begin(), bars.end(),
+                         [](const LarderBarView& a, const LarderBarView& b) { return a.state != b.state ? a.state < b.state : a.amount < b.amount; });
+    }
+    return bars;
+}
+
+bool TextGame::larder_category(std::string_view word, std::ostream& out) const {
+    const std::optional<std::uint8_t> cat = category_of(word);
+    if (!cat) return false;
+    const LarderCastro& c = *larder_->castro(castro_);
+    out << pad(upper(larder_category_label(*cat)) + " · " + upper(settlement_name(castro_)) + " · día " + std::to_string(day()), 60)
+        << harvest_words(world_.days_elapsed()) << ": " << part_of_month(world_, c.harvest_day) << "\n";
+    if (*cat == kCatWood || *cat == kCatWorks) {
+        larder_commons(out);
+        return true;
+    }
+    const std::vector<LarderItemView> items = larder_items(*cat);
+    const std::vector<LarderBarView> bars = larder_bars(*cat);
+    if (*cat == kCatFood) {
+        out << " " << pad("Qué hay", 20) << pad("Cantidad", 16) << "Va\n";
+        for (std::size_t i = 0; i < items.size(); ++i) {
+            const LarderItemView& it = items[i];
+            if (it.item == kItemClass + food_code::kClassMilk && i + 1 < items.size()) {
+                // The milk and the wild food share a row.
+                out << " " << pad(it.name + " · " + items[i + 1].name, 20) << it.amount_text << " · " << items[i + 1].amount_text << "\n";
+                ++i;
+            } else if (it.item < kItemClass + food_code::kClassMilk) {
+                out << " " << pad(it.name, 20) << pad(it.amount_text, 16) << it.goes_text << "\n";
+            } else {
+                out << " " << pad(it.name, 20) << it.amount_text << (it.goes_text.empty() ? std::string() : "  " + it.goes_text) << "\n";
+            }
+        }
+        // By house (§4.3): the bar at the same scale of kilos for all, with its two marks.
+        out << " Por casa, en kg            | lo justo   : el margen\n";
+        std::int64_t top = 1;
+        for (const LarderBarView& b : bars) top = std::max({top, b.amount, b.margin});
+        for (const LarderBarView& b : bars) {
+            out << " " << pad(b.name, 18) << pad(state_word(b.state, b.known), 19) << pad(b.cell, 24);
+            if (b.drawn) {
+                constexpr std::size_t kWidth = 30;
+                std::string line = chart_bar(b.amount, b.amount, top, kWidth);
+                const auto mark = [&](std::int64_t at, char ch) {
+                    const auto i = static_cast<std::size_t>(std::clamp<std::int64_t>(at * static_cast<std::int64_t>(kWidth) / top, 0,
+                                                                                     static_cast<std::int64_t>(kWidth) - 1));
+                    line[i] = ch;
+                };
+                mark(b.just, '|');
+                mark(b.margin, ':');
+                out << line;
+            } else if (!b.known) {
+                out << "(no te lo cuentan todo)";
+            }
+            out << "\n";
+        }
+        out << " «grafica comida» para ver cómo va · «grafica castro» para el castro en conjunto\n";
+        return true;
+    }
+    if (*cat == kCatSeed) {
+        out << " " << pad("Qué hay", 20) << pad("Cantidad", 16) << "Estado del castro\n";
+        for (const LarderItemView& it : items) out << " " << pad(it.name, 20) << pad(it.amount_text, 16) << it.goes_text << "\n";
+        out << " Por casa\n";
+        for (const LarderBarView& b : bars) out << " " << pad(b.name, 18) << b.cell << "\n";
         return true;
     }
     // Ganado.
     out << " Por casa (vacas · ovejas · cabras · cerdos)\n";
-    for (const LarderHouse& house : houses) {
-        const std::int32_t t = trust_of(house.house);
-        std::string text;
-        bool known = true;
-        for (std::size_t k = 0; k < food_code::kSpecies; ++k) {
-            const Seen heads = larder_rules::see_heads(d, kStep, house.heads[k].round_int(), t);
-            text += std::string(k == 0 ? "" : " · ") +
-                    (house.heads[k].raw() == 0 ? std::string("—")
-                     : heads.how == kRange   ? std::to_string(heads.lo) + "–" + std::to_string(heads.hi)
-                                             : std::to_string(heads.value));
-            known = known && heads.how != kRange;
-        }
-        out << " " << pad(larder_house_name(house) + " (" + std::to_string(house.members.size()) + ")", 18) << pad(text, 24)
-            << state_word(herd_worst(house), known) << "\n";
-    }
+    for (const LarderBarView& b : bars) out << " " << pad(b.name, 18) << pad(b.cell, 24) << state_word(b.state, b.known) << "\n";
     return true;
+}
+
+std::vector<TextGame::LarderPointView> TextGame::larder_series(PersonId house_id, bool weekly, std::uint8_t unit) const {
+    std::vector<LarderPointView> points;
+    if (larder_ == nullptr || vida() || !larder_->enabled_for(castro_) || larder_->castro(castro_) == nullptr) return points;
+    const std::int64_t today = world_.days_elapsed();
+    const LarderHouse* house = house_id != kNobody ? larder_->house(castro_, house_id) : nullptr;
+    if (house_id != kNobody && house == nullptr) return points;
+    const LarderLine* line = house != nullptr ? larder_->line_of(castro_, house->house) : nullptr;
+    if (house != nullptr && line == nullptr) return points;
+    DayPoints by_day;
+    if (line != nullptr) {
+        if (weekly) {
+            for (std::size_t i = 0; i < line->weekly.size(); ++i) {
+                if (line->weekly[i].day < today) by_day[line->weekly[i].day].emplace_back(line, &line->weekly[i]);
+            }
+            if (!line->daily.empty() && line->daily.back().day == today) by_day[today].emplace_back(line, &line->daily.back());
+        } else {
+            for (std::size_t i = 0; i < line->daily.size(); ++i) by_day[line->daily[i].day].emplace_back(line, &line->daily[i]);
+        }
+    } else {
+        by_day = weekly ? larder_points(std::numeric_limits<std::int64_t>::min()) : daily_points(larder_->lines(castro_));
+    }
+    const LarderCastroHistory* hist = line == nullptr ? larder_->history(castro_) : nullptr;
+    const PointKg factor = today_factor(line);
+    const std::int32_t t = chart_trust(house_id);
+    const bool exact = options_.details;
+    const bool two = house == nullptr || t >= larder_->data().steps[kStep].two_digits;
+    const auto in_unit = [&](std::int64_t kg, std::int64_t people, std::int64_t need) {
+        if (unit == kUnitPerson) return people > 0 ? kg / people : 0;
+        if (unit == kUnitDays) {
+            const std::int64_t per = need > 0 ? kg_by(need, factor) : 0;
+            return per > 0 ? kg / per : 0;
+        }
+        return kg;
+    };
+    for (const auto& [day, at] : by_day) {
+        LarderPointView pt;
+        pt.day = day;
+        PointKg sum;
+        std::array<std::int64_t, 4> line_kcal{};
+        std::int64_t need = 0;
+        for (const auto& [l, p] : at) {
+            const PointKg k = point_kg(*p);
+            sum.grams += k.grams;
+            sum.kcal += k.kcal;
+            for (std::size_t i = 0; i < 4; ++i) {
+                line_kcal[i] += p->food_lines.at[i] == larder_rules::kNoLine ? 0 : p->food_lines.at[i] * LarderPoint::kKcal;
+            }
+            pt.people += p->people;
+            need += p->need_day * LarderPoint::kKcal;
+            pt.harvest = pt.harvest || p->harvest;
+            pt.state = p->state[kFood];
+        }
+        const std::int64_t kg = (sum.grams + 500) / 1000;
+        pt.need_kcal = need;
+        pt.value = in_unit(kg, pt.people, need);
+        for (std::size_t i = 0; i < 4; ++i) pt.line[i] = in_unit(kg_by(line_kcal[i], sum), pt.people, need);
+        if (line != nullptr) {
+            const LarderPoint& p = *at.front().second;
+            pt.kcal = p.food() * LarderPoint::kKcal;
+            pt.line_kcal = rayas_or_none(p.food_lines, LarderPoint::kKcal);
+        } else {
+            // The castro's state is the one of the sum (§2.4), from its own history.
+            pt.kcal = sum.kcal;
+            for (std::size_t i = 0; i < 4; ++i) pt.line_kcal[i] = line_kcal[i];
+            if (const LarderCastroPoint* cp = castro_point_of(hist, day, !weekly)) {
+                pt.state = cp->state[kFood];
+                pt.kcal = cp->food;
+                pt.line_kcal = rayas_or_none(cp->food_lines, 1);
+                pt.wood_days = static_cast<std::int32_t>(cp->wood_days);
+                pt.wood_state = cp->wood_state;
+                pt.stone_loads = static_cast<std::int32_t>(larder_rules::pile_loads(cp->stone));
+                pt.stone_state = cp->stone_state;
+            }
+        }
+        // What the player is told of a house (37a): its trust rounds every figure; DV1: today's word is the table's.
+        if (house != nullptr && day == today) pt.state = food_verdict(*house, t).state;
+        Figure f{pt.value, pt.value, false};
+        if (!exact && two) {
+            f.lo = f.hi = larder_rules::round_digits(pt.value, 2);
+        } else if (!exact) {
+            const Seen s = larder_rules::see_amount(larder_->data(), kStep, pt.value, t, larder_->range_draw(world_, house->house), 0);
+            f = s.how == kRange ? Figure{s.lo, s.hi, true} : Figure{s.value, s.value, false};
+        }
+        pt.seen = f.lo;
+        pt.seen_hi = f.hi;
+        pt.range = f.range;
+        points.push_back(pt);
+    }
+    return points;
+}
+
+std::string TextGame::larder_rayas_text(PersonId house) const {
+    const std::vector<LarderPointView> points = larder_series(house, true, kUnitKg);
+    if (points.empty() || points.back().day != world_.days_elapsed() || points.back().line[1] <= 0) return {};
+    const LarderPointView& now = points.back();
+    const std::int32_t t = chart_trust(house);
+    const bool exact = options_.details;
+    const bool two = house == kNobody || t >= larder_->data().steps[kStep].two_digits;
+    const auto figure = [&](std::int64_t v) {
+        if (exact) return std::to_string(v);
+        if (two) return std::to_string(larder_rules::round_digits(v, 2));
+        const Seen s = larder_rules::see_amount(larder_->data(), kStep, v, t, larder_->range_draw(world_, house), 0);
+        return s.how == kRange ? std::to_string(s.lo) + "–" + std::to_string(s.hi) : std::to_string(s.value);
+    };
+    const char* about = exact ? "" : "unos ";
+    return std::string("lo justo hoy: ") + about + figure(now.line[1]) + " kg · el margen: " + about + figure(now.line[2]) + " kg · sobra desde " +
+           about + figure(now.line[3]) + " kg";
+}
+
+TextGame::LarderAheadView TextGame::larder_ahead(PersonId house_id, std::uint8_t unit) const {
+    LarderAheadView view;
+    const std::vector<LarderPointView> points = larder_series(house_id, false, unit);
+    const std::int64_t today = world_.days_elapsed();
+    if (points.empty() || points.back().day != today) return view;
+    const LarderProjection proj = larder_->projection(world_, castro_, house_id, kFood, static_cast<std::int32_t>(30));
+    if (!proj.on) return view;
+    const LarderLine* line = house_id != kNobody ? larder_->line_of(castro_, house_id) : nullptr;
+    const PointKg factor = today_factor(line);
+    const std::int32_t t = chart_trust(house_id);
+    const bool exact = options_.details;
+    const bool two = house_id == kNobody || t >= larder_->data().steps[kStep].two_digits;
+    const std::int64_t people = points.back().people;
+    const std::int64_t need = points.back().need_kcal;
+    const auto in_unit = [&](std::int64_t kg) {
+        if (unit == kUnitPerson) return people > 0 ? kg / people : 0;
+        if (unit == kUnitDays) {
+            const std::int64_t per = need > 0 ? kg_by(need, factor) : 0;
+            return per > 0 ? kg / per : 0;
+        }
+        return kg;
+    };
+    const auto pow10 = [](std::int64_t v) {
+        std::int64_t p = 1;
+        while (v >= 100) {
+            v /= 10;
+            p *= 10;
+        }
+        return p;
+    };
+    view.on = true;
+    view.day = today;
+    view.lines = proj.lines;
+    view.state_lo = proj.state_lo;
+    view.state_hi = proj.state_hi;
+    for (std::size_t k = 0; k < proj.lo.size() && k < proj.hi.size(); ++k) {
+        const std::int64_t lo = in_unit(kg_by(proj.lo[k], factor));
+        const std::int64_t hi = in_unit(kg_by(proj.hi[k], factor));
+        std::int64_t seen_lo = lo;
+        std::int64_t seen_hi = hi;
+        bool known = true;
+        if (!exact && two) {
+            // Two figures, the low end down and the high end up (it holds the exact band, P1203).
+            seen_lo = lo / pow10(lo) * pow10(lo);
+            seen_hi = (hi + pow10(hi) - 1) / pow10(hi) * pow10(hi);
+        } else if (!exact) {
+            const larder_rules::Range r = larder_rules::see_range(larder_->data(), kStep, lo, hi, t);
+            seen_lo = r.lo;
+            seen_hi = r.hi;
+            known = r.known_word;
+        }
+        view.lo.push_back(lo);
+        view.hi.push_back(hi);
+        view.seen_lo.push_back(seen_lo);
+        view.seen_hi.push_back(seen_hi);
+        if (known && k < 32) view.known |= 1U << k;
+    }
+    view.words = "en un mes: " + (proj.state_lo == proj.state_hi ? state_lower(proj.state_lo)
+                                                                 : "entre " + state_lower(proj.state_lo) + " y " + state_lower(proj.state_hi));
+    return view;
 }
 
 void TextGame::larder_chart(std::span<const std::string_view> words, std::ostream& out) const {
@@ -1558,7 +2040,7 @@ void TextGame::larder_chart(std::span<const std::string_view> words, std::ostrea
     std::int64_t span = 30;
     std::string span_words = "el último mes";
     bool forecast = true;
-    std::uint8_t unit = 0;  // 0 kg, 1 per person, 2 days of food
+    std::uint8_t unit = kUnitKg;
     std::optional<std::uint8_t> cat;
     std::string typed;
     for (std::size_t i = 1; i < words.size(); ++i) {
@@ -1575,9 +2057,9 @@ void TextGame::larder_chart(std::span<const std::string_view> words, std::ostrea
         } else if (w == "sin-prevision" || w == "sin-previsión") {
             forecast = false;
         } else if (w == "por-persona") {
-            unit = 1;
+            unit = kUnitPerson;
         } else if (w == "dias" || w == "días") {
-            unit = 2;
+            unit = kUnitDays;
         } else if (what == "castro" && !cat && category_of(w)) {
             cat = category_of(w);
         } else {
@@ -1606,191 +2088,75 @@ void TextGame::larder_chart(std::span<const std::string_view> words, std::ostrea
             return;
         }
     }
-    const LarderLine* line = house != nullptr ? larder_->line_of(castro_, house->house) : nullptr;
-    // The points: (day, kilos, rayas in kilos, state, people, need).
-    struct Point {
-        std::int64_t day = 0;
-        std::int64_t kg = 0;
-        std::array<std::int64_t, 4> lines{};
-        std::uint8_t state = kNoState;
-        std::int64_t people = 0;
-        std::int64_t need = 0;
-        bool harvest = false;
-    };
-    std::vector<Point> points;
+    const PersonId who_id = house != nullptr ? house->house : kNobody;
+    // The points of the weeks (the last year: one a month, the last weekly point of each month) and today.
     const auto sampled = [&](std::int64_t day) {
         if (day == today) return true;
         if (span <= 91) return true;  // weekly points
-        // The last year: one a month (the last weekly point of each month).
         const std::int32_t m = month_of(date_from_days(world_.config().start_year, day).day_of_year);
         const std::int32_t next = month_of(date_from_days(world_.config().start_year, day + 7).day_of_year);
         return m != next && m != month_of(world_.date().day_of_year);
     };
-    const auto add_points = [&](const std::vector<std::pair<const LarderLine*, const LarderPoint*>>& at, std::int64_t day) {
-        Point pt;
-        pt.day = day;
-        PointKg sum;
-        std::array<std::int64_t, 4> line_kcal{};
-        for (const auto& [l, p] : at) {
-            const PointKg k = point_kg(*p);
-            sum.grams += k.grams;
-            sum.kcal += k.kcal;
-            for (std::size_t i = 0; i < 4; ++i) {
-                line_kcal[i] += p->food_lines.at[i] == larder_rules::kNoLine ? 0 : p->food_lines.at[i] * LarderPoint::kKcal;
-            }
-            pt.people += p->people;
-            pt.need += p->need_day * LarderPoint::kKcal;
-            pt.harvest = pt.harvest || p->harvest;
-            pt.state = p->state[kFood];
-        }
-        pt.kg = (sum.grams + 500) / 1000;
-        for (std::size_t i = 0; i < 4; ++i) pt.lines[i] = kg_by(line_kcal[i], sum);
-        points.push_back(pt);
-    };
-    if (line != nullptr) {
-        for (std::size_t i = 0; i < line->weekly.size(); ++i) {
-            const LarderPoint& p = line->weekly[i];
-            if (p.day >= from && p.day < today && sampled(p.day)) add_points({{line, &p}}, p.day);
-        }
-        if (!line->daily.empty() && line->daily.back().day == today) add_points({{line, &line->daily.back()}}, today);
-    } else {
-        for (const auto& [day, at] : larder_points(from)) {
-            if (sampled(day)) add_points(at, day);
-        }
-        // The castro's state is the one of the sum (§2.4), from its own history.
-        if (const LarderCastroHistory* hist = larder_->history(castro_)) {
-            for (Point& pt : points) {
-                for (std::size_t i = 0; i < hist->weekly.size(); ++i) pt.state = hist->weekly[i].day == pt.day ? hist->weekly[i].state[kFood] : pt.state;
-                if (!hist->daily.empty() && hist->daily.back().day == pt.day) pt.state = hist->daily.back().state[kFood];
-            }
-        }
+    std::vector<LarderPointView> points;
+    for (const LarderPointView& pt : larder_series(who_id, true, unit)) {
+        if (pt.day >= from && sampled(pt.day)) points.push_back(pt);
     }
     if (points.empty() || points.back().day != today) {
         out << "Aún no hay cuentas de hoy: avanza un día.\n";
         return;
     }
-    // What the player is told of a house (37a): its trust rounds every figure; DV1: today's word is the table's.
-    const std::int32_t t = house != nullptr ? [&] {
-        const std::map<PersonId, std::int32_t> tr = larder_trust();
-        const auto it = tr.find(house->house);
-        return options_.details ? 100 : it != tr.end() ? it->second : 50;
-    }()
-                                            : 100;
-    if (house != nullptr) points.back().state = food_verdict(*house, t).state;
-    // P1315: what is not exact goes with two significant figures at most (the
-    // castro's sum too, as the cards say it); a house below two figures of
-    // trust, as the table says it (one figure, or between how much and how much).
-    const bool exact = options_.details;
-    const bool two = house == nullptr || t >= larder_->data().steps[kStep].two_digits;
-    const LarderProjection proj = forecast ? larder_->projection(world_, castro_, house != nullptr ? house->house : kNobody, kFood, 30)
-                                           : LarderProjection{};
-    PointKg factor;
-    if (line != nullptr) {
-        factor = point_kg(line->daily.back());
-    } else {
-        const auto today_points = larder_points(today);
-        const auto at = today_points.find(today);
-        for (const auto& [l, p] : at != today_points.end() ? at->second : std::vector<std::pair<const LarderLine*, const LarderPoint*>>{}) {
-            const PointKg k = point_kg(*p);
-            factor.grams += k.grams;
-            factor.kcal += k.kcal;
-        }
-    }
-    const auto in_unit = [&](std::int64_t kg, std::int64_t people, std::int64_t need) {
-        if (unit == 1) return people > 0 ? kg / people : 0;
-        if (unit == 2) {
-            const std::int64_t per = need > 0 ? kg_by(need, factor) : 0;
-            return per > 0 ? kg / per : 0;
-        }
-        return kg;
-    };
-    const char* unit_words = unit == 1 ? "en kg por persona" : unit == 2 ? "en días de comida" : "en kg";
+    const LarderAheadView ahead = forecast ? larder_ahead(who_id, unit) : LarderAheadView{};
+    const char* unit_words = unit == kUnitPerson ? "en kg por persona" : unit == kUnitDays ? "en días de comida" : "en kg";
     std::int64_t top = 1;
-    for (const Point& pt : points) top = std::max(top, in_unit(pt.kg, pt.people, pt.need));
-    std::vector<std::pair<std::int64_t, std::pair<std::int64_t, std::int64_t>>> ahead;
-    if (proj.on) {
-        for (const std::size_t k : {std::size_t{6}, std::size_t{13}, std::size_t{20}, std::size_t{29}}) {
-            if (k >= proj.lo.size()) continue;
-            const std::int64_t lo = in_unit(kg_by(proj.lo[k], factor), points.back().people, points.back().need);
-            const std::int64_t hi = in_unit(kg_by(proj.hi[k], factor), points.back().people, points.back().need);
-            ahead.push_back({today + static_cast<std::int64_t>(k) + 1, {lo, hi}});
-            top = std::max(top, hi);
+    for (const LarderPointView& pt : points) top = std::max(top, pt.value);
+    static constexpr std::size_t kAheadDays[4] = {6, 13, 20, 29};
+    if (ahead.on) {
+        for (const std::size_t k : kAheadDays) {
+            if (k < ahead.hi.size()) top = std::max(top, ahead.hi[k]);
         }
     }
     const std::string who = house != nullptr ? "COMIDA DE LA CASA DE " + upper(larder_house_name(*house)) : "COMIDA DEL CASTRO";
-    out << who << " · " << span_words << (proj.on ? " y el que viene" : "") << " · " << unit_words << " (con la bellota)\n";
-    const auto pow10 = [](std::int64_t v) {
-        std::int64_t p = 1;
-        while (v >= 100) {
-            v /= 10;
-            p *= 10;
-        }
-        return p;
-    };
-    const auto figure = [&](std::int64_t v) {
-        if (exact) return std::to_string(v);
-        if (two) return std::to_string(larder_rules::round_digits(v, 2));
-        const Seen s = larder_rules::see_amount(larder_->data(), kStep, v, t, larder_->range_draw(world_, house->house), 0);
-        return s.how == kRange ? std::to_string(s.lo) + "–" + std::to_string(s.hi) : std::to_string(s.value);
-    };
+    out << who << " · " << span_words << (ahead.on ? " y el que viene" : "") << " · " << unit_words << " (con la bellota)\n";
     constexpr std::size_t kWidth = 36;
-    for (const Point& pt : points) {
-        const std::int64_t v = in_unit(pt.kg, pt.people, pt.need);
-        out << " " << pad(short_date(world_, pt.day), 8) << chart_bar(v, v, top, kWidth) << " " << pad(figure(v), 19)
-            << pad(pt.day == today ? "← hoy" : pt.harvest ? "← siega" : "", 9) << state_lower(pt.state) << "\n";
+    for (const LarderPointView& pt : points) {
+        out << " " << pad(short_date(world_, pt.day), 8) << chart_bar(pt.value, pt.value, top, kWidth) << " "
+            << pad(figure_text(Figure{pt.seen, pt.seen_hi, pt.range}), 19) << pad(pt.day == today ? "← hoy" : pt.harvest ? "← siega" : "", 9)
+            << state_lower(pt.state) << "\n";
     }
-    if (proj.on && !ahead.empty()) {
-        out << " · el mes que viene (sin contar robos, fuegos, tratos ni lo que decida la asamblea) ·\n";
-        for (std::size_t i = 0; i < ahead.size(); ++i) {
-            const auto& [day, band] = ahead[i];
-            std::int64_t lo = band.first;
-            std::int64_t hi = band.second;
-            bool known = true;
-            if (!exact && two) {
-                // Two figures, the low end down and the high end up (it holds the exact band, P1203).
-                lo = lo / pow10(lo) * pow10(lo);
-                hi = (hi + pow10(hi) - 1) / pow10(hi) * pow10(hi);
-            } else if (!exact) {
-                const larder_rules::Range r = larder_rules::see_range(larder_->data(), kStep, lo, hi, t);
-                lo = r.lo;
-                hi = r.hi;
-                known = r.known_word;
-            }
-            out << " " << pad(short_date(world_, day), 8) << chart_bar(lo, hi, top, kWidth) << " "
-                << pad(std::to_string(lo) + "–" + std::to_string(hi) + (known ? "" : " ?"), 19);
-            if (i + 1 == ahead.size()) {
-                out << "en un mes: "
-                    << (proj.state_lo == proj.state_hi ? state_lower(proj.state_lo)
-                                                       : "entre " + state_lower(proj.state_lo) + " y " + state_lower(proj.state_hi));
-            }
+    bool any_ahead = false;
+    for (const std::size_t k : kAheadDays) any_ahead = any_ahead || k < ahead.lo.size();
+    if (ahead.on && any_ahead) {
+        out << " · el mes que viene (" << larder_ahead_note() << ") ·\n";
+        std::size_t last = 0;
+        for (const std::size_t k : kAheadDays) last = k < ahead.lo.size() ? k : last;
+        for (const std::size_t k : kAheadDays) {
+            if (k >= ahead.lo.size()) continue;
+            const bool known = ((ahead.known >> k) & 1U) != 0;
+            out << " " << pad(short_date(world_, today + static_cast<std::int64_t>(k) + 1), 8)
+                << chart_bar(ahead.seen_lo[k], ahead.seen_hi[k], top, kWidth) << " "
+                << pad(std::to_string(ahead.seen_lo[k]) + "–" + std::to_string(ahead.seen_hi[k]) + (known ? "" : " ?"), 19);
+            if (k == last) out << ahead.words;
             out << "\n";
         }
     }
-    const Point& now = points.back();
-    if (unit == 0 && now.lines[1] > 0) {
-        out << " lo justo hoy: " << (exact ? "" : "unos ") << figure(now.lines[1]) << " kg · el margen: " << (exact ? "" : "unos ")
-            << figure(now.lines[2]) << " kg · sobra desde " << (exact ? "" : "unos ") << figure(now.lines[3]) << " kg\n";
+    if (unit == kUnitKg) {
+        const std::string rayas = larder_rayas_text(who_id);
+        if (!rayas.empty()) out << " " << rayas << "\n";
     }
-    if (options_.details && proj.on) {
+    if (options_.details && ahead.on) {
+        const LarderProjection proj = larder_->projection(world_, castro_, who_id, kFood, 30);
         out << " (--pruebas) la franja a 30 días en kcal: " << proj.lo.back() << "–" << proj.hi.back() << "; rayas al final C "
             << proj.lines.at[0] << ", J " << proj.lines.at[1] << ", M " << proj.lines.at[2] << ", S " << proj.lines.at[3] << "\n";
     }
 }
 
-void TextGame::larder_castro_chart(std::uint8_t cat, std::int64_t from, const std::string& span_words, std::ostream& out) const {
+std::vector<TextGame::LarderCountView> TextGame::larder_counts(std::uint8_t cat, bool weekly) const {
+    std::vector<LarderCountView> counts;
+    if (larder_ == nullptr || vida() || !larder_->enabled_for(castro_) || larder_->castro(castro_) == nullptr || cat > kCatHerd) return counts;
     const std::int64_t today = world_.days_elapsed();
-    static constexpr const char* kCatWord[3] = {"comida", "simiente", "ganado"};
-    if (cat > kCatHerd) {
-        out << "El castro en conjunto se ve por comida, simiente o ganado (la leña y la obra son de todos).\n";
-        return;
-    }
-    const auto by_day = larder_points(from);
-    if (by_day.empty() || by_day.rbegin()->first != today) {
-        out << "Aún no hay cuentas de hoy: avanza un día.\n";
-        return;
-    }
+    const DayPoints by_day = weekly ? larder_points(std::numeric_limits<std::int64_t>::min()) : daily_points(larder_->lines(castro_));
+    if (by_day.empty() || by_day.rbegin()->first != today) return counts;
     const LarderCastroHistory* hist = larder_->history(castro_);
-    out << "EL CASTRO EN CONJUNTO · " << kCatWord[cat] << " · " << span_words << " · casas por estado\n";
     // Today's houses as every screen says them (DV1, DV11): the table's words.
     const std::map<PersonId, std::int32_t> trust = larder_trust();
     std::map<std::uint32_t, std::uint8_t> today_state;
@@ -1801,33 +2167,30 @@ void TextGame::larder_castro_chart(std::uint8_t cat, std::int64_t from, const st
         today_state[l->id] = cat == kCatFood ? food_verdict(house, options_.details ? 100 : it != trust.end() ? it->second : 50).state
                                              : category_state(house.state, cat);
     }
-    const std::int64_t span = today - from;
     for (const auto& [day, at] : by_day) {
-        if (span > 91 && day != today) {
-            const std::int32_t m = month_of(date_from_days(world_.config().start_year, day).day_of_year);
-            if (m == month_of(date_from_days(world_.config().start_year, day + 7).day_of_year) || m == month_of(world_.date().day_of_year)) continue;
-        }
-        std::string letters;
+        LarderCountView& v = counts.emplace_back();
+        v.day = day;
         for (const auto& [l, p] : at) {
-            const std::uint8_t st = day == today ? today_state[l->id] : category_state(p->state, cat);
-            if (st != kNoState) letters += state_letter(st);
-        }
-        std::sort(letters.begin(), letters.end(), [](char a, char b) {
-            static constexpr std::string_view kOrder = "EJSAO";
-            return kOrder.find(a) < kOrder.find(b);
-        });
-        std::uint8_t castro_state = kNoState;
-        if (hist != nullptr) {
-            for (std::size_t i = 0; i < hist->weekly.size(); ++i) {
-                if (hist->weekly[i].day == day) castro_state = category_state(hist->weekly[i].state, cat);
+            std::uint8_t st = category_state(p->state, cat);
+            if (day == today) {
+                const auto it = today_state.find(l->id);
+                st = it != today_state.end() ? it->second : kNoState;
             }
-            if (!hist->daily.empty() && hist->daily.back().day == day) castro_state = category_state(hist->daily.back().state, cat);
+            ++v.houses[st < kStates ? st : kNoState];
+            v.people[st < kStates ? st : kNoState] += p->people;
         }
-        if (cat == kCatHerd && day == today) castro_state = larder_->castro(castro_)->herd_state;
-        out << " " << pad(short_date(world_, day), 9) << pad(letters, 16) << pad(state_lower(castro_state), 18)
-            << (day == today ? "← hoy" : "") << "\n";
+        if (const LarderCastroPoint* cp = castro_point_of(hist, day, !weekly)) v.castro_state = category_state(cp->state, cat);
+        if (cat == kCatHerd && day == today) v.castro_state = larder_->castro(castro_)->herd_state;
     }
-    out << " (E escasez · J justo por ahora · S suficiente · A para un año malo · O sobra)\n";
+    return counts;
+}
+
+std::vector<TextGame::LarderPullView> TextGame::larder_pulls(std::uint8_t cat, std::int64_t span) const {
+    std::vector<LarderPullView> pulls;
+    if (larder_ == nullptr || vida() || !larder_->enabled_for(castro_) || larder_->castro(castro_) == nullptr || cat > kCatHerd) return pulls;
+    const std::int64_t today = world_.days_elapsed();
+    const auto by_day = larder_points(today - span);
+    if (by_day.empty() || by_day.rbegin()->first != today) return pulls;
     // Who pulls the total (§4.3 bis): the change of each house's holgura (what it
     // has less its lo justo) from the first day of the period to today, in kilos
     // (the food) or kilos of seed; the herd, in heads.
@@ -1847,34 +2210,65 @@ void TextGame::larder_castro_chart(std::uint8_t cat, std::int64_t from, const st
         for (const std::int64_t h : p.heads_256) heads += h;
         return heads / 256;
     };
-    struct Pull {
-        std::string name;
-        std::int64_t change;
-    };
-    std::vector<Pull> pulls;
-    std::int64_t total = 0;
     for (const auto& [l, p] : last) {
         const LarderPoint* start = nullptr;
         for (const auto& [l0, p0] : first) start = l0 == l ? p0 : start;
         if (start == nullptr || start == p) continue;
-        const std::int64_t change = holgura(*p) - holgura(*start);
-        total += change;
-        std::string name = "casa " + std::to_string(l->house);
-        for (const LarderHouse& house : larder_->houses(castro_)) {
-            if (house.house == l->house) name = larder_house_name(house);
-        }
-        pulls.push_back(Pull{name, change});
+        LarderPullView& v = pulls.emplace_back();
+        v.house = l->house;
+        v.line = l->id;
+        v.from_day = start->day;
+        v.slack_from = holgura(*start);
+        v.slack_to = holgura(*p);
+        v.change = v.slack_to - v.slack_from;
+        v.name = larder_house_label(l->house);
     }
+    std::stable_sort(pulls.begin(), pulls.end(), [](const LarderPullView& a, const LarderPullView& b) { return a.change < b.change; });
+    return pulls;
+}
+
+void TextGame::larder_castro_chart(std::uint8_t cat, std::int64_t from, const std::string& span_words, std::ostream& out) const {
+    const std::int64_t today = world_.days_elapsed();
+    static constexpr const char* kCatWord[3] = {"comida", "simiente", "ganado"};
+    if (cat > kCatHerd) {
+        out << "El castro en conjunto se ve por comida, simiente o ganado (la leña y la obra son de todos).\n";
+        return;
+    }
+    std::vector<LarderCountView> counts;
+    for (const LarderCountView& v : larder_counts(cat, true)) {
+        if (v.day >= from) counts.push_back(v);
+    }
+    if (counts.empty() || counts.back().day != today) {
+        out << "Aún no hay cuentas de hoy: avanza un día.\n";
+        return;
+    }
+    out << "EL CASTRO EN CONJUNTO · " << kCatWord[cat] << " · " << span_words << " · casas por estado\n";
+    const std::int64_t span = today - from;
+    for (const LarderCountView& v : counts) {
+        if (span > 91 && v.day != today) {
+            const std::int32_t m = month_of(date_from_days(world_.config().start_year, v.day).day_of_year);
+            if (m == month_of(date_from_days(world_.config().start_year, v.day + 7).day_of_year) || m == month_of(world_.date().day_of_year)) continue;
+        }
+        std::string letters;
+        for (std::uint8_t st = kScarce; st < kStates; ++st) letters += std::string(static_cast<std::size_t>(v.houses[st]), state_letter(st));
+        out << " " << pad(short_date(world_, v.day), 9) << pad(letters, 16) << pad(state_lower(v.castro_state), 18)
+            << (v.day == today ? "← hoy" : "") << "\n";
+    }
+    out << " (E escasez · J justo por ahora · S suficiente · A para un año malo · O sobra)\n";
+    const std::vector<LarderPullView> pulls = larder_pulls(cat, span);
     if (pulls.empty()) return;
-    std::stable_sort(pulls.begin(), pulls.end(), [](const Pull& a, const Pull& b) { return a.change < b.change; });
+    std::int64_t total = 0;
     std::int64_t biggest = 1;
-    for (const Pull& p : pulls) biggest = std::max(biggest, p.change < 0 ? -p.change : p.change);
+    for (const LarderPullView& p : pulls) {
+        total += p.change;
+        biggest = std::max(biggest, p.change < 0 ? -p.change : p.change);
+    }
     const char* unit = cat == kCatHerd ? " cabezas" : " kg";
     out << " Quién tira del total (" << (cat == kCatHerd ? "cabezas ganadas o perdidas" : "lo que ha ganado o perdido por encima de lo justo")
         << " en este tiempo; el castro, "
         << (total < 0 ? "−" : "+") << (total < 0 ? -total : total) << unit << "):\n";
     constexpr std::int64_t kHalf = 12;
-    for (const Pull& p : pulls) {
+    for (const LarderPullView& p : pulls) {
         const std::int64_t cells = (p.change < 0 ? -p.change : p.change) * kHalf / biggest;
         const std::string left = p.change < 0 ? std::string(static_cast<std::size_t>(kHalf - cells), ' ') + std::string(static_cast<std::size_t>(cells), '#')
                                               : std::string(static_cast<std::size_t>(kHalf), ' ');

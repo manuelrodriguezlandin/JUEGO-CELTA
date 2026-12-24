@@ -216,6 +216,213 @@ size_t galsim_game_proposal_text(const galsim_game* game, uint32_t index, uint32
 #define GALSIM_SHEET_HERD 4u   /* «ganado» of one house (its household id): the castro's lines and its own */
 
 /*
+ * Despensa v2, D5 (despensa-v2.md §3-§5, decision 0086: without Tratos): the
+ * larder by states, categories and charts, as the text shows it in «despensa»,
+ * «despensa <categoría>», «grafica comida [casa] ...» and «grafica castro
+ * ...». Figures and codes only; every word is the text's (galsim_game_larder_text):
+ * Unreal computes no state, raya, projection nor phrase. All of it El comun
+ * only (0 in Una vida, or before the larder has a day). Read only.
+ */
+/* The five states (larder_code), with 0 for a thing without lo justo («—»). */
+#define GALSIM_LARDER_NO_STATE 0u
+#define GALSIM_LARDER_SCARCE 1u   /* escasez */
+#define GALSIM_LARDER_TIGHT 2u    /* justo por ahora */
+#define GALSIM_LARDER_ENOUGH 3u   /* suficiente */
+#define GALSIM_LARDER_BAD_YEAR 4u /* para un año malo */
+#define GALSIM_LARDER_SPARE 5u    /* sobra */
+#define GALSIM_LARDER_STATES 6u
+/* The categories (despensa.json, codes fixed), in the order of the cards. */
+#define GALSIM_LARDER_FOOD 0u
+#define GALSIM_LARDER_SEED 1u
+#define GALSIM_LARDER_HERD 2u
+#define GALSIM_LARDER_WOOD 3u
+#define GALSIM_LARDER_WORKS 4u
+#define GALSIM_LARDER_CATEGORIES 5u
+/* The unit of a figure. */
+#define GALSIM_LARDER_UNIT_KG 0u
+#define GALSIM_LARDER_UNIT_DAYS 1u    /* days of the castro's food (milk, wild, reserve) or of fire (wood) */
+#define GALSIM_LARDER_UNIT_WEEKS 2u
+#define GALSIM_LARDER_UNIT_HEADS 3u
+#define GALSIM_LARDER_UNIT_LOADS 4u
+#define GALSIM_LARDER_UNIT_PERSON 5u  /* kg per person (the charts' «por-persona») */
+
+/* A card of the castro (the line of «despensa»). */
+#define GALSIM_LARDER_CARD_APPROX 0x1u  /* the amount is said with «unos» */
+#define GALSIM_LARDER_CARD_COUNTS 0x2u  /* `houses` counts (food, seed, herd) */
+#define GALSIM_LARDER_CARD_ARROW 0x4u   /* food: `per_day` is said («baja unos 14 kg al día»; 0 «se mantiene») */
+#define GALSIM_LARDER_CARD_STOPPED 0x8u /* works: a work stopped for want of material */
+typedef struct galsim_larder_card {
+    uint32_t category; /* GALSIM_LARDER_FOOD... */
+    uint32_t state;    /* the castro's (food: of the sum; seed and herd: the worst; GALSIM_LARDER_NO_STATE «—») */
+    uint32_t unit;     /* of `amount` */
+    uint32_t flags;    /* GALSIM_LARDER_CARD_... */
+    int64_t amount;    /* the key figure as said: food kg with the acorns, herd heads, wood days, works loads; seed 0 */
+    int64_t per_day;   /* food: kg a day as said, signed (down < 0) */
+    int64_t runs_out;  /* food: the world day it runs out at full ration; -1: it reaches the harvest */
+    int32_t houses[GALSIM_LARDER_STATES]; /* by state: food as the table says each house; seed and herd, each house's worst */
+} galsim_larder_card; /* 64 bytes */
+/* 1 and the card of `category` in `out`; 0 if none (Una vida, no larder yet). */
+int galsim_game_larder_card(const galsim_game* game, uint32_t category, galsim_larder_card* out);
+
+/* A thing of the castro (the sum of its houses), exact: the food, the seed of
+ * each crop, the herd of each species (GALSIM_LARDER_THINGS of galsim_larder_house). */
+typedef struct galsim_larder_thing {
+    uint32_t thing;   /* 0 food, 1-5 seed of each crop, 6-9 herd of each species */
+    uint32_t state;
+    int64_t amount;   /* food kcal (with the acorns), seed g, herd thousandths of the castro's level */
+    int64_t line[4];  /* the rayas C, J, M and S in the same unit; -1: no such raya */
+    int32_t houses[GALSIM_LARDER_STATES]; /* the houses in each state (exact) */
+} galsim_larder_thing; /* 72 bytes */
+int galsim_game_larder_thing(const galsim_game* game, uint32_t thing, galsim_larder_thing* out);
+
+/* «Qué hay» of a category (despensa-v2 §3.2), one item per row of «despensa <categoría>». */
+#define GALSIM_LARDER_ITEM_CLASS 0u     /* + food class: 0 escanda .. 4 habas, 5 carne, 6 leche, 7 del monte */
+#define GALSIM_LARDER_ITEM_ACORNS 8u    /* bellota */
+#define GALSIM_LARDER_ITEM_RESERVE 9u   /* reserva apartada */
+#define GALSIM_LARDER_ITEM_SEED 10u     /* + crop (0-4) */
+#define GALSIM_LARDER_ITEM_SPECIES 15u  /* + species (0-3: vacas, ovejas, cabras, cerdos) */
+#define GALSIM_LARDER_ITEM_WOOD 19u     /* la leñera */
+#define GALSIM_LARDER_ITEM_PILE 20u     /* el montón: piedra y barro */
+#define GALSIM_LARDER_ITEM_APPROX 0x1u  /* said with «unos» */
+#define GALSIM_LARDER_ITEM_ARROW 0x2u   /* `per_day` is said («baja unos 6 kg al día»; 0 «se mantiene») */
+#define GALSIM_LARDER_ITEM_SOWN 0x4u    /* seed: sown, no state until its harvest */
+#define GALSIM_LARDER_ITEM_STOPPED 0x8u /* the pile: a work stopped for want of material */
+typedef struct galsim_larder_item {
+    uint32_t item;    /* GALSIM_LARDER_ITEM_... */
+    uint32_t unit;    /* of `amount` */
+    uint32_t state;   /* seed, herd, wood and pile: the castro's; food: 0 */
+    uint32_t flags;   /* GALSIM_LARDER_ITEM_... */
+    int64_t amount;   /* as said */
+    int64_t exact;    /* in the core's unit: kcal (food), g (seed), 256ths of a head, days (wood), thousandths of a load */
+    int64_t per_day;  /* kg a day as said, signed */
+    int64_t line[4];  /* wood (days) and pile (loads): the rayas C, J, M, S; -1 none; 0 for the rest */
+} galsim_larder_item; /* 72 bytes */
+/* Items of `category`: returns how many, writes up to `capacity`. */
+uint32_t galsim_game_larder_items(const galsim_game* game, uint32_t category, galsim_larder_item* out, uint32_t capacity);
+
+/* «Por casa» of a category (chart B, despensa-v2 §4.3), in the order of the text
+ * (food: by state, then by kilos). Food: one bar of real kilos stacked by class
+ * with lo justo and el margen; seed: the kilos told of each crop; herd: the
+ * heads told of each species. */
+#define GALSIM_LARDER_PARTS 8u
+#define GALSIM_LARDER_BAR_KNOWN 0x1u  /* the state is sure (else «¿…?»: a range across two states) */
+#define GALSIM_LARDER_BAR_DRAWN 0x2u  /* food: the text draws the bar (known and not «casi nada») */
+#define GALSIM_LARDER_BAR_ALMOST 0x4u /* food: «casi nada» stored */
+#define GALSIM_LARDER_PART_KNOWN 0x1u /* told without a range (else part..part_hi) */
+#define GALSIM_LARDER_PART_SOWN 0x2u  /* seed: sown («sembrado») */
+#define GALSIM_LARDER_PART_NONE 0x4u  /* seed: not sown this year; herd: no heads («—») */
+typedef struct galsim_larder_bar {
+    uint32_t house;   /* the household id (lowest member) */
+    uint32_t members;
+    uint32_t state;   /* food: as the table says it; herd: the worst species; seed: 0 */
+    uint32_t flags;   /* GALSIM_LARDER_BAR_... */
+    int64_t amount;   /* food: real kilos (the bar) */
+    int64_t just;     /* food: lo justo in its real kilos (the mark «|») */
+    int64_t margin;   /* food: el margen (the mark «:») */
+    int64_t slack;    /* food: amount - just (exact; the words are GALSIM_LARDER_TEXT_BAR_SLACK) */
+    int64_t part[GALSIM_LARDER_PARTS];    /* food: kg of each class 0-5; seed: kg told of each crop; herd: heads told */
+    int64_t part_hi[GALSIM_LARDER_PARTS]; /* the high end of a range (= part when told) */
+    uint8_t part_state[GALSIM_LARDER_PARTS]; /* seed: the state of what is told of each crop */
+    uint8_t part_flags[GALSIM_LARDER_PARTS]; /* GALSIM_LARDER_PART_... */
+} galsim_larder_bar; /* 192 bytes */
+uint32_t galsim_game_larder_bars(const galsim_game* game, uint32_t category, galsim_larder_bar* out, uint32_t capacity);
+
+/* A point of a chart in time (A: the food of a house or of the castro; the
+ * castro's also the woodpile and the pile). `value`, `line` and `seen` in the
+ * unit asked (GALSIM_LARDER_UNIT_KG, _PERSON or _DAYS), as «grafica comida» counts them. */
+typedef struct galsim_larder_point {
+    int64_t day;          /* world day */
+    int64_t value;        /* the food with the acorns, in the unit */
+    int64_t seen;         /* as the text says it (rounded with what the house tells); a range: seen..seen_hi */
+    int64_t seen_hi;
+    int64_t line[4];      /* the rayas C, J, M and S in the unit (0: none) */
+    int64_t kcal;         /* exact: the food with the acorns (the castro's: its history) */
+    int64_t line_kcal[4]; /* exact rayas (kcal; -1: no such raya) */
+    int64_t need_kcal;    /* a day */
+    int32_t people;
+    uint8_t state;        /* of the food (today's: as every screen says it) */
+    uint8_t flags;        /* GALSIM_LARDER_POINT_... */
+    uint8_t wood_state;   /* the castro's points: the woodpile's */
+    uint8_t stone_state;  /* the castro's points: the pile's */
+    int32_t wood_days;    /* the castro's points: -1 no woodpile */
+    int32_t stone_loads;  /* the castro's points */
+} galsim_larder_point; /* 128 bytes */
+#define GALSIM_LARDER_POINT_HARVEST 0x1u /* a harvest that day */
+#define GALSIM_LARDER_POINT_RANGE 0x2u   /* said «seen–seen_hi» (a house that tells little) */
+#define GALSIM_LARDER_DAILY 0u  /* the last 35 days, day by day («el último mes») */
+#define GALSIM_LARDER_WEEKLY 1u /* the weeks kept (104) and today («la última estación», «el último año») */
+/* The food of `house` (its household id; 0: the castro), oldest first, ending
+ * today. Returns how many points, writes up to `capacity`. */
+uint32_t galsim_game_larder_series(const galsim_game* game, uint32_t house, uint32_t resolution, uint32_t unit,
+                                   galsim_larder_point* out, uint32_t capacity);
+
+/* Chart D (§4.3 bis), part 1: how many houses (and people) were in each state
+ * of a category (food, seed or herd) on each point, oldest first, today last. */
+typedef struct galsim_larder_count {
+    int64_t day;
+    int32_t houses[GALSIM_LARDER_STATES];
+    int32_t people[GALSIM_LARDER_STATES];
+    uint32_t castro_state; /* the castro's (of the sum; the herd's worst species) */
+    uint32_t reserved;
+} galsim_larder_count; /* 64 bytes */
+uint32_t galsim_game_larder_counts(const galsim_game* game, uint32_t category, uint32_t resolution, galsim_larder_count* out,
+                                   uint32_t capacity);
+
+/* Chart D, part 2, «Quién tira del total»: the change of each house's holgura
+ * (what it has less its lo justo) from the first weekly point within the last
+ * `span_days` days to today, in kg (food, seed) or heads (herd), most down first. */
+typedef struct galsim_larder_pull {
+    uint32_t house;      /* its household id today (GALSIM_LARDER_TEXT_HOUSE: its name) */
+    uint32_t line;       /* its line in time */
+    int64_t from_day;    /* the first point */
+    int64_t change;      /* slack_to - slack_from */
+    int64_t slack_from;
+    int64_t slack_to;
+} galsim_larder_pull; /* 40 bytes */
+uint32_t galsim_game_larder_pulls(const galsim_game* game, uint32_t category, uint32_t span_days, galsim_larder_pull* out,
+                                  uint32_t capacity);
+
+/* The month that comes (§4.6) of the food of `house` (0: the castro): a band
+ * that opens, day by day, in the unit; `seen_*` as the text says them. */
+#define GALSIM_LARDER_AHEAD 30u
+typedef struct galsim_larder_projection {
+    int64_t day;  /* today: point k is day + 1 + k */
+    int64_t lo[GALSIM_LARDER_AHEAD]; /* «si viene mal» */
+    int64_t hi[GALSIM_LARDER_AHEAD]; /* «si el tiempo acompaña» */
+    int64_t seen_lo[GALSIM_LARDER_AHEAD];
+    int64_t seen_hi[GALSIM_LARDER_AHEAD];
+    int64_t line_kcal[4]; /* the rayas at the end (kcal; -1 none) */
+    uint32_t state_lo;    /* the state of each edge at the end */
+    uint32_t state_hi;
+    uint32_t known;       /* bit k: day k is said without «?» (a house that tells little spans more) */
+    uint32_t reserved;
+} galsim_larder_projection; /* 1016 bytes */
+int galsim_game_larder_projection(const galsim_game* game, uint32_t house, uint32_t unit, galsim_larder_projection* out);
+
+/* The words of the larder, as the text writes them. */
+#define GALSIM_LARDER_TEXT_STATE 0u        /* index: a state, | GALSIM_LARDER_UNSURE for «¿SUFICIENTE?»: the word in capitals */
+#define GALSIM_LARDER_TEXT_STATE_LOWER 1u  /* index: a state: «justo por ahora» */
+#define GALSIM_LARDER_TEXT_CATEGORY 2u     /* category: its name («Comida») */
+#define GALSIM_LARDER_TEXT_CARD 3u         /* category: the card's line after its word */
+#define GALSIM_LARDER_TEXT_CARD_HOUSES 4u  /* category food: «casas: escasez 0 · ...» */
+#define GALSIM_LARDER_TEXT_ITEM_NAME 5u    /* category, index of an item */
+#define GALSIM_LARDER_TEXT_ITEM_AMOUNT 6u  /* «unos 620 kg», «3 días» */
+#define GALSIM_LARDER_TEXT_ITEM_GOES 7u    /* «baja unos 6 kg al día», the seed's state, «(la norma pide 4 semanas)» */
+#define GALSIM_LARDER_TEXT_BAR_NAME 8u     /* category, index of a bar: «Burnus (4)» */
+#define GALSIM_LARDER_TEXT_BAR_CELL 9u     /* food: «unos 300 kg», «vive al día (la leche)»; seed: its crops; herd: its heads */
+#define GALSIM_LARDER_TEXT_BAR_SLACK 10u   /* food: «unos 40 kg por encima de lo justo», «faltan unos 20 kg»; empty with a range */
+#define GALSIM_LARDER_TEXT_HOUSE 11u       /* index: a household id: its name as the larder says it */
+#define GALSIM_LARDER_TEXT_HARVEST 12u     /* «la siega: a finales de julio» */
+#define GALSIM_LARDER_TEXT_AHEAD 13u       /* index: a house (0 the castro): «en un mes: entre ... y ...» */
+#define GALSIM_LARDER_TEXT_AHEAD_NOTE 14u  /* «sin contar robos, fuegos, tratos ni lo que decida la asamblea» */
+#define GALSIM_LARDER_TEXT_DAY 15u         /* index: a world day: «7-III» (the charts' axis) */
+#define GALSIM_LARDER_TEXT_CARD_WORD 16u   /* category: the card's word as printed («SUFICIENTE», «—») */
+#define GALSIM_LARDER_TEXT_RAYAS 17u       /* index: a house (0 the castro): «lo justo hoy: unos ... kg · el margen: ...» */
+#define GALSIM_LARDER_UNSURE 0x100u
+size_t galsim_game_larder_text(const galsim_game* game, uint32_t what, uint32_t category, uint32_t index, char* out,
+                               size_t capacity);
+
+/*
  * Block 5 of the demo (demo-unreal.md 2.4 and 5.1): Una vida. A game created
  * with GALSIM_GAME_LIFE (galsim_fe_start_life). The player's commands are
  * those of galsim_texto in Una vida, through galsim_game_execute: «elegir 2»,

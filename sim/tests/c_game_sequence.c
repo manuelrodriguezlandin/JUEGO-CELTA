@@ -31,6 +31,10 @@ _Static_assert(sizeof(galsim_line) == 16, "galsim_line has padding");
 _Static_assert(sizeof(galsim_warning) == 24, "galsim_warning has padding");
 _Static_assert(sizeof(galsim_command) == 16 && sizeof(galsim_larder_house) == 24 && sizeof(galsim_proposal) == 24,
                "block 4 has padding");
+_Static_assert(sizeof(galsim_larder_card) == 64 && sizeof(galsim_larder_item) == 72 && sizeof(galsim_larder_bar) == 192 &&
+                   sizeof(galsim_larder_point) == 128 && sizeof(galsim_larder_count) == 64 && sizeof(galsim_larder_pull) == 40 &&
+                   sizeof(galsim_larder_projection) == 1016,
+               "the larder v2 has padding");
 _Static_assert(sizeof(galsim_life) == 56 && sizeof(galsim_approach) == 24 && sizeof(galsim_talk) == 24 && sizeof(galsim_view) == 72,
                "block 5 has padding");
 
@@ -307,6 +311,497 @@ static void check_life(galsim_game* game, const char* written, uint64_t* last_vi
     EXPECT(galsim_game_life_talk(game, life.talks, NULL) == 0);
 }
 
+/* ---- Despensa v2, D5: after a command of the larder, what the interface gives
+ * (galsim_game_larder_*) is what the text wrote: every word of the interface is
+ * in the text and every figure is the one the text prints next to it. The test
+ * may compose («E», «−», the letters of chart D); Unreal never does. */
+typedef struct larder_tally {
+    uint32_t cards;
+    uint32_t items;
+    uint32_t bars;
+    uint32_t points;
+    uint32_t ahead;
+    uint32_t counts;
+    uint32_t pulls;
+} larder_tally;
+
+static larder_tally larder_seen;
+
+#define LARDER_MAX 512u
+static galsim_larder_point larder_points[LARDER_MAX];
+static galsim_larder_count larder_counts[LARDER_MAX];
+static galsim_larder_bar larder_bars[64];
+static galsim_larder_item larder_items[32];
+static galsim_larder_pull larder_pulls[64];
+static char word[4096];
+static char word2[4096];
+
+/* The words of a command, at most `max` of 128 bytes (no sscanf: MSVC C4996). */
+static int split_words(const char* s, char (*out)[128], int max) {
+    int n = 0;
+    while (*s != '\0' && n < max) {
+        size_t len = 0;
+        while (*s == ' ' || *s == '\t') ++s;
+        if (*s == '\0') break;
+        while (s[len] != '\0' && s[len] != ' ' && s[len] != '\t') ++len;
+        if (len > 127u) len = 127u;
+        memcpy(out[n], s, len);
+        out[n][len] = '\0';
+        s += len;
+        while (*s != '\0' && *s != ' ' && *s != '\t') ++s;
+        ++n;
+    }
+    return n;
+}
+
+/* Reads a word of the larder into `out` (4096); its length. */
+static size_t larder_word(const galsim_game* game, uint32_t what, uint32_t category, uint32_t index, char* out) {
+    const size_t n = galsim_game_larder_text(game, what, category, index, NULL, 0);
+    EXPECT(n < 4096u);
+    if (n >= 4096u) {
+        out[0] = '\0';
+        return 0;
+    }
+    EXPECT(galsim_game_larder_text(game, what, category, index, out, 4096u) == n);
+    return n;
+}
+
+/* The row of `written` that starts with " <label>" at or after `from` (and before `to`, if not NULL); NULL if none. */
+static const char* larder_line(const char* from, const char* to, const char* label) {
+    const char* at = from;
+    const size_t n = strlen(label);
+    while ((at = strstr(at, label)) != NULL && (to == NULL || at < to)) {
+        if (at > from && at[-1] == ' ' && (at - 1 == from || at[-2] == '\n') && at[n] == ' ') return at;
+        at += n;
+    }
+    return NULL;
+}
+
+/* `needle` is inside the row that starts at `row`. */
+static int in_line(const char* row, const char* needle) {
+    const char* end = strchr(row, '\n');
+    const char* found = strstr(row, needle);
+    return found != NULL && (end == NULL || found < end);
+}
+
+static const char* larder_after(const char* written, const char* needle) {
+    const char* at = strstr(written, needle);
+    EXPECT(at != NULL);
+    if (at == NULL) fprintf(stderr, "  larder: not in the text: %s\n", needle);
+    return at != NULL ? at : written;
+}
+
+static void check_larder_cards(const galsim_game* game, const char* written) {
+    const char* at = larder_after(written, "DESPENSA DE ");
+    uint32_t category;
+    char figure[64];
+    for (category = 0; category < GALSIM_LARDER_CATEGORIES; ++category) {
+        galsim_larder_card card;
+        uint32_t s;
+        int32_t houses = 0;
+        memset(&card, 0, sizeof card);
+        if (galsim_game_larder_card(game, category, &card) == 0) {
+            EXPECT(category == GALSIM_LARDER_WOOD); /* the only card that may be missing: no woodpile */
+            continue;
+        }
+        ++larder_seen.cards;
+        EXPECT(card.category == category && card.state < GALSIM_LARDER_STATES);
+        larder_word(game, GALSIM_LARDER_TEXT_CATEGORY, category, 0, word);
+        expect_in(written, &at, word, "card name");
+        if (larder_word(game, GALSIM_LARDER_TEXT_CARD_WORD, category, 0, word) > 0) expect_in(written, &at, word, "card word");
+        if (card.state != GALSIM_LARDER_NO_STATE) {
+            larder_word(game, GALSIM_LARDER_TEXT_STATE, 0, card.state, word2);
+            EXPECT(strcmp(word, word2) == 0);
+        }
+        larder_word(game, GALSIM_LARDER_TEXT_CARD, category, 0, word);
+        expect_in(written, &at, word, "card row");
+        /* The figure of the card, as its row says it. */
+        if (category == GALSIM_LARDER_FOOD) {
+            snprintf(figure, sizeof figure, "%s%lld kg", (card.flags & GALSIM_LARDER_CARD_APPROX) != 0u ? "unos " : " ", (long long)card.amount);
+            EXPECT(strstr(word, figure) != NULL);
+            if ((card.flags & GALSIM_LARDER_CARD_ARROW) != 0u) {
+                snprintf(figure, sizeof figure, "%lld kg al día", (long long)(card.per_day < 0 ? -card.per_day : card.per_day));
+                EXPECT(card.per_day == 0 ? strstr(word, "se mantiene") != NULL : strstr(word, figure) != NULL);
+                EXPECT(card.per_day >= 0 || strstr(word, " baja ") != NULL);
+            }
+            EXPECT((card.runs_out >= 0) == (strstr(word, "se acaba ") != NULL));
+            larder_word(game, GALSIM_LARDER_TEXT_CARD_HOUSES, category, 0, word);
+            expect_in(written, &at, word, "card houses");
+            for (s = GALSIM_LARDER_SCARCE; s < GALSIM_LARDER_STATES; ++s) {
+                larder_word(game, GALSIM_LARDER_TEXT_STATE_LOWER, 0, s, word2);
+                snprintf(figure, sizeof figure, " %d", card.houses[s]);
+                {
+                    const char* w = strstr(word, word2);
+                    EXPECT(w != NULL && strncmp(w + strlen(word2), figure, strlen(figure)) == 0);
+                }
+            }
+        } else if (category == GALSIM_LARDER_WOOD) {
+            if (card.amount == 1) snprintf(figure, sizeof figure, "un día");
+            else if (card.amount == 0) snprintf(figure, sizeof figure, "vacía");
+            else snprintf(figure, sizeof figure, "%lld días", (long long)card.amount);
+            EXPECT(strstr(word, figure) != NULL);
+        } else if (category == GALSIM_LARDER_WORKS) {
+            snprintf(figure, sizeof figure, "piedra y barro: %lld carga", (long long)card.amount);
+            EXPECT(strncmp(word, figure, strlen(figure)) == 0);
+            EXPECT(((card.flags & GALSIM_LARDER_CARD_STOPPED) != 0u) == (strstr(word, "parada") != NULL));
+        }
+        if ((card.flags & GALSIM_LARDER_CARD_COUNTS) != 0u) {
+            for (s = 0; s < GALSIM_LARDER_STATES; ++s) houses += card.houses[s];
+            EXPECT(houses == (int32_t)galsim_game_larder_bars(game, GALSIM_LARDER_FOOD, NULL, 0));
+        }
+    }
+    {
+        galsim_larder_thing thing;
+        uint32_t k;
+        for (k = 0; k < GALSIM_LARDER_THINGS; ++k) EXPECT(galsim_game_larder_thing(game, k, &thing) == 1 && thing.thing == k);
+        EXPECT(galsim_game_larder_thing(game, GALSIM_LARDER_THINGS, &thing) == 0);
+    }
+}
+
+static void check_larder_category(const galsim_game* game, const char* written, uint32_t category) {
+    const char* start = larder_after(written, " · día ");
+    const char* at = start;
+    const uint32_t items = galsim_game_larder_items(game, category, larder_items, 32u);
+    const uint32_t bars = category <= GALSIM_LARDER_HERD ? galsim_game_larder_bars(game, category, larder_bars, 64u) : 0u;
+    char figure[64];
+    uint32_t i;
+    EXPECT(items <= 32u && bars <= 64u);
+    for (i = 0; i < items && i < 32u; ++i) {
+        const galsim_larder_item* it = &larder_items[i];
+        ++larder_seen.items;
+        larder_word(game, GALSIM_LARDER_TEXT_ITEM_AMOUNT, category, i, word2);
+        if (category == GALSIM_LARDER_HERD) {
+            /* The herd's «qué hay» is the card's: «14 vacas». */
+            snprintf(figure, sizeof figure, "%lld ", (long long)it->amount);
+            EXPECT(strncmp(word2, figure, strlen(figure)) == 0);
+            continue;
+        }
+        if (category >= GALSIM_LARDER_WOOD) {
+            /* The commons, as «despensa castro» says them. */
+            EXPECT(galsim_game_larder_text(game, GALSIM_LARDER_TEXT_ITEM_NAME, category, i, word, 4096u) > 0);
+            snprintf(figure, sizeof figure, "%lld", (long long)it->amount);
+            EXPECT(strstr(at, word) != NULL && strstr(word2, figure) != NULL);
+            continue;
+        }
+        larder_word(game, GALSIM_LARDER_TEXT_ITEM_NAME, category, i, word);
+        EXPECT(strstr(start, word) != NULL);
+        EXPECT(strstr(start, word2) != NULL);
+        snprintf(figure, sizeof figure, "%lld", (long long)it->amount);
+        EXPECT(it->amount == 0 || strstr(word2, figure) != NULL);
+        if ((it->flags & GALSIM_LARDER_ITEM_APPROX) != 0u) EXPECT(strncmp(word2, "unos ", 5) == 0);
+        if (larder_word(game, GALSIM_LARDER_TEXT_ITEM_GOES, category, i, word) > 0) {
+            EXPECT(strstr(start, word) != NULL);
+            if ((it->flags & GALSIM_LARDER_ITEM_ARROW) != 0u && it->per_day != 0) {
+                snprintf(figure, sizeof figure, "%lld kg al día", (long long)(it->per_day < 0 ? -it->per_day : it->per_day));
+                EXPECT(strstr(word, figure) != NULL);
+            }
+            if (category == GALSIM_LARDER_SEED && it->state != GALSIM_LARDER_NO_STATE) {
+                larder_word(game, GALSIM_LARDER_TEXT_STATE, 0, it->state, word2);
+                EXPECT(strcmp(word, word2) == 0);
+            }
+        }
+    }
+    /* «Por casa»: each house in the text's order, its name, its word and its cell. */
+    at = strstr(start, " Por casa");
+    EXPECT(bars == 0u || at != NULL);
+    for (i = 0; at != NULL && i < bars && i < 64u; ++i) {
+        const galsim_larder_bar* b = &larder_bars[i];
+        ++larder_seen.bars;
+        larder_word(game, GALSIM_LARDER_TEXT_BAR_NAME, category, i, word);
+        expect_in(written, &at, word, "bar name");
+        snprintf(figure, sizeof figure, " (%u)", b->members);
+        EXPECT(strstr(word, figure) != NULL);
+        if (category != GALSIM_LARDER_SEED) {
+            if (category == GALSIM_LARDER_FOOD) {
+                larder_word(game, GALSIM_LARDER_TEXT_STATE, 0, b->state | ((b->flags & GALSIM_LARDER_BAR_KNOWN) != 0u ? 0u : GALSIM_LARDER_UNSURE), word);
+                expect_in(written, &at, word, "bar word");
+            }
+            larder_word(game, GALSIM_LARDER_TEXT_BAR_CELL, category, i, word);
+            expect_in(written, &at, word, "bar cell");
+            if (category == GALSIM_LARDER_HERD && b->state != GALSIM_LARDER_NO_STATE) {
+                larder_word(game, GALSIM_LARDER_TEXT_STATE, 0, b->state | ((b->flags & GALSIM_LARDER_BAR_KNOWN) != 0u ? 0u : GALSIM_LARDER_UNSURE), word);
+                expect_in(written, &at, word, "bar word");
+            }
+        } else {
+            larder_word(game, GALSIM_LARDER_TEXT_BAR_CELL, category, i, word);
+            expect_in(written, &at, word, "bar cell");
+        }
+        if (category == GALSIM_LARDER_FOOD) {
+            EXPECT(b->slack == b->amount - b->just && b->just <= b->margin);
+            EXPECT(((b->flags & GALSIM_LARDER_BAR_DRAWN) != 0u) == ((b->flags & GALSIM_LARDER_BAR_KNOWN) != 0u && (b->flags & GALSIM_LARDER_BAR_ALMOST) == 0u));
+            /* The drawn bar ends at the row's end: «|» and «:» inside it. */
+            if ((b->flags & GALSIM_LARDER_BAR_DRAWN) != 0u) EXPECT(in_line(at, "|") && in_line(at, ":"));
+        }
+    }
+}
+
+/* «grafica comida [casa] [mes|estacion|anio] [sin-prevision] [por-persona|dias]». */
+static void check_larder_chart(const galsim_game* game, const char* written, const char* command) {
+    char words[8][128];
+    int n = 0;
+    int i;
+    int64_t span = 30;
+    int forecast = 1;
+    uint32_t unit = GALSIM_LARDER_UNIT_KG;
+    uint32_t house = 0;
+    const int64_t today = galsim_world_days_elapsed(galsim_game_world((galsim_game*)game));
+    const char* chart = larder_after(written, "COMIDA D");
+    const char* ahead_at = strstr(chart, " · el mes que viene (");
+    uint32_t count;
+    uint32_t k;
+    char figure[128];
+    memset(words, 0, sizeof words);
+    n = split_words(command, words, 8);
+    for (i = 2; i < n; ++i) {
+        if (strcmp(words[i], "estacion") == 0) span = 91;
+        else if (strcmp(words[i], "anio") == 0) span = 365;
+        else if (strcmp(words[i], "mes") == 0) span = 30;
+        else if (strcmp(words[i], "sin-prevision") == 0) forecast = 0;
+        else if (strcmp(words[i], "por-persona") == 0) unit = GALSIM_LARDER_UNIT_PERSON;
+        else if (strcmp(words[i], "dias") == 0) unit = GALSIM_LARDER_UNIT_DAYS;
+        else {
+            /* A house by its name, as the larder says it. */
+            const uint32_t bars = galsim_game_larder_bars(game, GALSIM_LARDER_FOOD, larder_bars, 64u);
+            uint32_t b;
+            for (b = 0; b < bars && b < 64u; ++b) {
+                larder_word(game, GALSIM_LARDER_TEXT_HOUSE, 0, larder_bars[b].house, word);
+                if (strcmp(word, words[i]) == 0) house = larder_bars[b].house;
+            }
+            EXPECT(house != 0u);
+        }
+    }
+    count = galsim_game_larder_series(game, house, GALSIM_LARDER_WEEKLY, unit, larder_points, LARDER_MAX);
+    EXPECT(count > 0u && count <= LARDER_MAX && larder_points[count - 1u].day == today);
+    for (k = 0; k < count && k < LARDER_MAX; ++k) {
+        const galsim_larder_point* p = &larder_points[k];
+        const char* row;
+        if (p->day < today - span) continue;
+        larder_word(game, GALSIM_LARDER_TEXT_DAY, 0, (uint32_t)p->day, word);
+        row = larder_line(chart, ahead_at, word);
+        EXPECT(p->day != today || row != NULL);
+        if (row == NULL) continue; /* the last year shows one point a month */
+        ++larder_seen.points;
+        if ((p->flags & GALSIM_LARDER_POINT_RANGE) != 0u) {
+            snprintf(figure, sizeof figure, " %lld–%lld ", (long long)p->seen, (long long)p->seen_hi);
+        } else {
+            snprintf(figure, sizeof figure, " %lld ", (long long)p->seen);
+        }
+        EXPECT(in_line(row, figure));
+        if (!in_line(row, figure)) fprintf(stderr, "  chart point %s: %s not in the row\n", word, figure);
+        if (p->state != GALSIM_LARDER_NO_STATE) {
+            larder_word(game, GALSIM_LARDER_TEXT_STATE_LOWER, 0, p->state, word2);
+            EXPECT(in_line(row, word2));
+        }
+        EXPECT(in_line(row, "← hoy") == (p->day == today));
+    }
+    if (forecast) {
+        galsim_larder_projection proj;
+        static const uint32_t days[4] = {6u, 13u, 20u, 29u};
+        memset(&proj, 0, sizeof proj);
+        EXPECT(galsim_game_larder_projection(game, house, unit, &proj) == 1 && proj.day == today);
+        EXPECT(ahead_at != NULL);
+        larder_word(game, GALSIM_LARDER_TEXT_AHEAD_NOTE, 0, 0, word);
+        EXPECT(strstr(chart, word) != NULL);
+        for (k = 0; ahead_at != NULL && k < 4u; ++k) {
+            const char* row;
+            larder_word(game, GALSIM_LARDER_TEXT_DAY, 0, (uint32_t)(today + days[k] + 1), word);
+            row = larder_line(ahead_at, NULL, word);
+            EXPECT(row != NULL);
+            if (row == NULL) continue;
+            ++larder_seen.ahead;
+            snprintf(figure, sizeof figure, " %lld–%lld%s", (long long)proj.seen_lo[days[k]], (long long)proj.seen_hi[days[k]],
+                     ((proj.known >> days[k]) & 1u) != 0u ? " " : " ?");
+            EXPECT(in_line(row, figure));
+            EXPECT(proj.lo[days[k]] <= proj.hi[days[k]] && proj.seen_lo[days[k]] <= proj.seen_hi[days[k]]);
+        }
+        if (unit == GALSIM_LARDER_UNIT_KG) {
+            larder_word(game, GALSIM_LARDER_TEXT_AHEAD, 0, house, word);
+            EXPECT(ahead_at != NULL && strstr(ahead_at, word) != NULL);
+        }
+    } else {
+        EXPECT(ahead_at == NULL);
+    }
+    if (unit == GALSIM_LARDER_UNIT_KG && larder_word(game, GALSIM_LARDER_TEXT_RAYAS, 0, house, word) > 0) EXPECT(strstr(chart, word) != NULL);
+}
+
+/* «grafica castro [categoría] [mes|estacion|anio]». */
+static void check_larder_castro(const galsim_game* game, const char* written, const char* command) {
+    char words[6][128];
+    int n = 0;
+    int i;
+    int64_t span = 30;
+    uint32_t category = GALSIM_LARDER_FOOD;
+    const int64_t today = galsim_world_days_elapsed(galsim_game_world((galsim_game*)game));
+    const char* chart = larder_after(written, "EL CASTRO EN CONJUNTO");
+    const char* pulls_at = strstr(chart, " Quién tira del total (");
+    uint32_t count;
+    uint32_t k;
+    char figure[128];
+    memset(words, 0, sizeof words);
+    n = split_words(command, words, 6);
+    for (i = 2; i < n; ++i) {
+        if (strcmp(words[i], "estacion") == 0) span = 91;
+        else if (strcmp(words[i], "anio") == 0) span = 365;
+        else if (strcmp(words[i], "simiente") == 0) category = GALSIM_LARDER_SEED;
+        else if (strcmp(words[i], "ganado") == 0) category = GALSIM_LARDER_HERD;
+    }
+    count = galsim_game_larder_counts(game, category, GALSIM_LARDER_WEEKLY, larder_counts, LARDER_MAX);
+    EXPECT(count > 0u && count <= LARDER_MAX && larder_counts[count - 1u].day == today);
+    for (k = 0; k < count && k < LARDER_MAX; ++k) {
+        const galsim_larder_count* c = &larder_counts[k];
+        static const char letter[GALSIM_LARDER_STATES] = {'.', 'E', 'J', 'S', 'A', 'O'};
+        char letters[128];
+        size_t at = 0;
+        uint32_t s;
+        const char* row;
+        if (c->day < today - span) continue;
+        larder_word(game, GALSIM_LARDER_TEXT_DAY, 0, (uint32_t)c->day, word);
+        row = larder_line(chart, pulls_at, word);
+        EXPECT(c->day != today || row != NULL);
+        if (row == NULL) continue;
+        ++larder_seen.counts;
+        for (s = GALSIM_LARDER_SCARCE; s < GALSIM_LARDER_STATES; ++s) {
+            int32_t h;
+            for (h = 0; h < c->houses[s] && at + 1 < sizeof letters; ++h) letters[at++] = letter[s];
+        }
+        letters[at] = '\0';
+        if (at > 0) EXPECT(in_line(row, letters));
+        if (c->castro_state != GALSIM_LARDER_NO_STATE) {
+            larder_word(game, GALSIM_LARDER_TEXT_STATE_LOWER, 0, c->castro_state, word2);
+            EXPECT(in_line(row, word2));
+        }
+    }
+    count = galsim_game_larder_pulls(game, category, (uint32_t)span, larder_pulls, 64u);
+    EXPECT((count > 0u) == (pulls_at != NULL));
+    {
+        const char* at = pulls_at != NULL ? pulls_at : chart;
+        int64_t total = 0;
+        for (k = 0; k < count && k < 64u; ++k) {
+            const galsim_larder_pull* p = &larder_pulls[k];
+            ++larder_seen.pulls;
+            EXPECT(p->change == p->slack_to - p->slack_from && p->from_day < today);
+            EXPECT(k == 0u || larder_pulls[k - 1u].change <= p->change);
+            total += p->change;
+            larder_word(game, GALSIM_LARDER_TEXT_HOUSE, 0, p->house, word);
+            expect_in(written, &at, word, "pull name");
+            snprintf(figure, sizeof figure, "%s%lld%s", p->change < 0 ? "−" : "+", (long long)(p->change < 0 ? -p->change : p->change),
+                     category == GALSIM_LARDER_HERD ? " cabezas" : " kg");
+            EXPECT(in_line(at, figure));
+        }
+        if (pulls_at != NULL) {
+            snprintf(figure, sizeof figure, "el castro, %s%lld%s):", total < 0 ? "−" : "+", (long long)(total < 0 ? -total : total),
+                     category == GALSIM_LARDER_HERD ? " cabezas" : " kg");
+            EXPECT(in_line(pulls_at, figure));
+        }
+    }
+}
+
+/* The larder as FGalSimWorker::PublishLarder reads it with the panel open (the
+ * order of c_frontend.h): every call answers, its words exist and the figures
+ * hold together; nothing changes in the game. */
+static void read_larder_as_worker(galsim_game* game, uint32_t house) {
+    const uint64_t hash = galsim_world_state_hash(galsim_game_world(game));
+    static const uint32_t spans[3] = {30u, 91u, 365u};
+    uint32_t category;
+    uint32_t i;
+    uint32_t k;
+    for (category = 0; category < GALSIM_LARDER_CATEGORIES; ++category) {
+        galsim_larder_card card;
+        uint32_t n;
+        memset(&card, 0, sizeof card);
+        if (galsim_game_larder_card(game, category, &card) != 0) {
+            EXPECT(larder_word(game, GALSIM_LARDER_TEXT_CATEGORY, category, 0, word) > 0);
+            EXPECT(larder_word(game, GALSIM_LARDER_TEXT_CARD, category, 0, word) > 0);
+            EXPECT((larder_word(game, GALSIM_LARDER_TEXT_CARD_HOUSES, category, 0, word) > 0) == (category == GALSIM_LARDER_FOOD));
+            ++larder_seen.cards;
+        }
+        n = galsim_game_larder_items(game, category, larder_items, 32u);
+        EXPECT(n <= 32u);
+        for (i = 0; i < n && i < 32u; ++i) EXPECT(larder_word(game, GALSIM_LARDER_TEXT_ITEM_NAME, category, i, word) > 0);
+        EXPECT(galsim_game_larder_text(game, GALSIM_LARDER_TEXT_ITEM_NAME, category, n, NULL, 0) == 0);
+        if (category > GALSIM_LARDER_HERD) {
+            EXPECT(galsim_game_larder_bars(game, category, NULL, 0) == 0u && galsim_game_larder_counts(game, category, 0u, NULL, 0) == 0u);
+            continue;
+        }
+        n = galsim_game_larder_bars(game, category, larder_bars, 64u);
+        EXPECT(n > 0u && n <= 64u);
+        for (i = 0; i < n && i < 64u; ++i) {
+            EXPECT(larder_word(game, GALSIM_LARDER_TEXT_BAR_NAME, category, i, word) > 0);
+            EXPECT(larder_word(game, GALSIM_LARDER_TEXT_BAR_CELL, category, i, word) > 0);
+            EXPECT(galsim_world_household(galsim_game_world(game), larder_bars[i].house) == larder_bars[i].house);
+        }
+        for (k = 0; k < 2u; ++k) {
+            const uint32_t rows = galsim_game_larder_counts(game, category, k, larder_counts, LARDER_MAX);
+            EXPECT(rows > 0u && rows <= LARDER_MAX);
+            if (rows > 0u && rows <= LARDER_MAX) {
+                int32_t total = 0;
+                uint32_t s;
+                for (s = 0; s < GALSIM_LARDER_STATES; ++s) total += larder_counts[rows - 1u].houses[s];
+                EXPECT(total == (int32_t)n); /* today: every house of chart B */
+            }
+        }
+        for (k = 0; k < 3u; ++k) {
+            const uint32_t pulls = galsim_game_larder_pulls(game, category, spans[k], larder_pulls, 64u);
+            EXPECT(pulls <= n);
+            for (i = 0; i < pulls && i < 64u; ++i) EXPECT(larder_word(game, GALSIM_LARDER_TEXT_HOUSE, 0, larder_pulls[i].house, word) > 0);
+        }
+        ++larder_seen.bars;
+    }
+    for (k = 0; k < 2u; ++k) {
+        const uint32_t who = k == 0u ? 0u : house;
+        uint32_t unit;
+        for (unit = 0; unit <= GALSIM_LARDER_UNIT_PERSON; ++unit) {
+            galsim_larder_projection proj;
+            const uint32_t daily = galsim_game_larder_series(game, who, GALSIM_LARDER_DAILY, unit, larder_points, LARDER_MAX);
+            const int chart = unit == GALSIM_LARDER_UNIT_KG || unit == GALSIM_LARDER_UNIT_DAYS || unit == GALSIM_LARDER_UNIT_PERSON;
+            memset(&proj, 0, sizeof proj);
+            EXPECT((daily > 0u) == chart);
+            if (!chart) {
+                EXPECT(galsim_game_larder_projection(game, who, unit, &proj) == 0);
+                continue;
+            }
+            EXPECT(daily <= 35u && larder_points[daily - 1u].day == galsim_world_days_elapsed(galsim_game_world(game)));
+            for (i = 1; i < daily; ++i) EXPECT(larder_points[i].day == larder_points[i - 1u].day + 1);
+            EXPECT(galsim_game_larder_series(game, who, GALSIM_LARDER_WEEKLY, unit, larder_points, LARDER_MAX) > 0u);
+            EXPECT(galsim_game_larder_projection(game, who, unit, &proj) == 1);
+            for (i = 0; i < GALSIM_LARDER_AHEAD; ++i) EXPECT(proj.lo[i] <= proj.hi[i]);
+            ++larder_seen.ahead;
+        }
+        EXPECT(larder_word(game, GALSIM_LARDER_TEXT_AHEAD, 0, who, word) > 0);
+        EXPECT(larder_word(game, GALSIM_LARDER_TEXT_RAYAS, 0, who, word) > 0);
+    }
+    EXPECT(galsim_game_larder_series(game, 999999u, GALSIM_LARDER_DAILY, 0u, NULL, 0) == 0u);
+    for (i = 0; i < GALSIM_LARDER_STATES; ++i) {
+        EXPECT((larder_word(game, GALSIM_LARDER_TEXT_STATE, 0, i, word) > 0) == (i != GALSIM_LARDER_NO_STATE));
+        EXPECT((larder_word(game, GALSIM_LARDER_TEXT_STATE, 0, i | GALSIM_LARDER_UNSURE, word) > 0) == (i != GALSIM_LARDER_NO_STATE));
+        EXPECT((larder_word(game, GALSIM_LARDER_TEXT_STATE_LOWER, 0, i, word) > 0) == (i != GALSIM_LARDER_NO_STATE));
+    }
+    EXPECT(galsim_game_larder_text(game, GALSIM_LARDER_TEXT_STATE, 0, GALSIM_LARDER_STATES, NULL, 0) == 0);
+    EXPECT(larder_word(game, GALSIM_LARDER_TEXT_HARVEST, 0, 0, word) > 0 && strncmp(word, "la siega", 8) == 0);
+    EXPECT(larder_word(game, GALSIM_LARDER_TEXT_AHEAD_NOTE, 0, 0, word) > 0);
+    EXPECT(galsim_game_larder_text(game, 99u, 0, 0, NULL, 0) == 0);
+    EXPECT(galsim_world_state_hash(galsim_game_world(game)) == hash);
+}
+
+static void check_larder(const galsim_game* game, const char* command, const char* written) {
+    char words[2][128];
+    const char* first = words[0];
+    const char* second = words[1];
+    memset(words, 0, sizeof words);
+    if (split_words(command, words, 2) < 1) return;
+    if (strcmp(first, "despensa") == 0) {
+        if (second[0] == '\0') check_larder_cards(game, written);
+        else if (strcmp(second, "comida") == 0) check_larder_category(game, written, GALSIM_LARDER_FOOD);
+        else if (strcmp(second, "simiente") == 0) check_larder_category(game, written, GALSIM_LARDER_SEED);
+        else if (strcmp(second, "ganado") == 0) check_larder_category(game, written, GALSIM_LARDER_HERD);
+        else if (strcmp(second, "lena") == 0) check_larder_category(game, written, GALSIM_LARDER_WOOD);
+        else if (strcmp(second, "obra") == 0) check_larder_category(game, written, GALSIM_LARDER_WORKS);
+    } else if (strcmp(first, "grafica") == 0) {
+        if (second[0] == '\0' || strcmp(second, "comida") == 0) check_larder_chart(game, written, command);
+        else if (strcmp(second, "castro") == 0) check_larder_castro(game, written, command);
+    }
+}
+
 static int play_script(const char* script_path, const char* out_path, uint64_t seed, uint32_t flags) {
     FILE* in = fopen(script_path, "rb");
     FILE* out = fopen(out_path, "wb");
@@ -361,6 +856,7 @@ static int play_script(const char* script_path, const char* out_path, uint64_t s
             check_report(game, text, &t);
         }
         if ((flags & GALSIM_GAME_LIFE) != 0u) check_life(game, text, &last_view, &t);
+        else check_larder(game, first, text);
         if (goes_on != 1) break;
     }
     galsim_game_finish(game);
@@ -376,6 +872,12 @@ static int play_script(const char* script_path, const char* out_path, uint64_t s
     printf("c_game_sequence --guion: %u reports, %u news lines; %u views, %u approaches (%u with answers), %u cuts, "
            "%u stops of a theft she leads; %d failures\n",
            t.reports, t.news, t.views, t.approaches, t.wheels, t.cuts, t.lead_stops, failures);
+    if (larder_seen.cards + larder_seen.points + larder_seen.counts > 0u) {
+        printf("c_game_sequence --guion, the larder (D5): %u cards, %u items, %u bars, %u chart points, %u days ahead, %u counts, "
+               "%u pulls read and found in the text\n",
+               larder_seen.cards, larder_seen.items, larder_seen.bars, larder_seen.points, larder_seen.ahead, larder_seen.counts,
+               larder_seen.pulls);
+    }
     return failures == 0 ? 0 : 1;
 }
 
@@ -428,6 +930,10 @@ static void play_life(tally* t) {
         return;
     }
     EXPECT(galsim_game_report(game, NULL) == 0 && galsim_game_command(game, NULL) == 0);
+    {
+        galsim_larder_card card;
+        EXPECT(galsim_game_larder_card(game, 0u, &card) == 0 && galsim_game_larder_series(game, 0u, 0u, 0u, NULL, 0) == 0u);
+    }
     check_life(game, (read_text(game, text), text), &last_view, t);
     EXPECT(galsim_game_life(game, &life) == 1 && (life.flags & GALSIM_LIFE_CHOOSING) != 0u && life.cards == 3u);
     EXPECT(galsim_game_execute(game, "elegir 2") == 1);
@@ -620,6 +1126,8 @@ int main(int argc, char** argv) {
             EXPECT(galsim_game_proposal_text(game, i, GALSIM_OPTION_TEXT + proposal.options, NULL, 0) == 0);
         }
         EXPECT(galsim_game_proposal(game, count, &proposal) == 0);
+        /* Despensa v2, D5: the larder panel as the worker reads it (with the charts of the first house). */
+        read_larder_as_worker(game, houses[0].house);
         /* Orders as the text's commands: «mandar» without a «no» gives none, and says why. */
         EXPECT(galsim_game_execute(game, "mandar 1") == 1 && galsim_game_orders_sent(game) == 0u);
         EXPECT(read_text(game, text) > 0);
@@ -698,6 +1206,11 @@ int main(int argc, char** argv) {
         free(save);
     }
     galsim_game_destroy(game);
+    {
+        /* Una vida and no game: no larder of the panel. */
+        galsim_larder_card card;
+        EXPECT(galsim_game_larder_card(NULL, 0u, &card) == 0 && galsim_game_larder_text(NULL, GALSIM_LARDER_TEXT_HARVEST, 0, 0, NULL, 0) == 0);
+    }
     {
         /* El comun has no life; Una vida has no report nor command. */
         galsim_life none;

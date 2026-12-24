@@ -11,6 +11,7 @@
 #include <sstream>
 #include <string>
 #include <string_view>
+#include <type_traits>
 #include <vector>
 
 #include "galsim/assembly.hpp"
@@ -407,6 +408,274 @@ size_t galsim_game_proposal_text(const galsim_game* game, uint32_t index, uint32
     if ((what & ~0xFFU) == GALSIM_OPTION_LETTER) return copy_text(p.options[option].id, out, capacity);
     if ((what & ~0xFFU) == GALSIM_OPTION_TEXT) return copy_text(p.options[option].text, out, capacity);
     return 0;
+}
+
+}  // extern "C"
+
+// ---- Despensa v2, D5: the larder's views of the text (TextGame::larder_*),
+// copied field by field (Unreal gets the figures and the words of the text).
+namespace {
+
+constexpr unsigned u(std::size_t v) { return static_cast<unsigned>(v); }
+static_assert(GALSIM_LARDER_STATES == u(galsim::larder_code::kStates) && GALSIM_LARDER_SPARE == u(galsim::larder_code::kSpare));
+static_assert(GALSIM_LARDER_FOOD == u(galsim::larder_code::kCatFood) && GALSIM_LARDER_WORKS == u(galsim::larder_code::kCatWorks));
+static_assert(GALSIM_LARDER_UNIT_PERSON == u(TextGame::kUnitPerson) && GALSIM_LARDER_UNIT_DAYS == u(TextGame::kUnitDays) &&
+              GALSIM_LARDER_UNIT_LOADS == u(TextGame::kUnitLoads));
+static_assert(GALSIM_LARDER_ITEM_PILE == u(TextGame::kItemPile) && GALSIM_LARDER_ITEM_SEED == u(TextGame::kItemSeed) &&
+              GALSIM_LARDER_ITEM_SPECIES == u(TextGame::kItemSpecies) && GALSIM_LARDER_PARTS == u(TextGame::kBarParts));
+static_assert(GALSIM_LARDER_PART_KNOWN == u(TextGame::kPartKnown) && GALSIM_LARDER_PART_SOWN == u(TextGame::kPartSown) &&
+              GALSIM_LARDER_PART_NONE == u(TextGame::kPartNone));
+
+// The larder answers in El común, once it has a day.
+const TextGame* larder_game(const galsim_game* game) {
+    if (game == nullptr) return nullptr;
+    const TextGame& t = *game->game;
+    const galsim::LarderSystem* larder = t.bridge_systems().larder;
+    if (t.life_mode() || larder == nullptr || !larder->enabled_for(t.castro()) || larder->castro(t.castro()) == nullptr) return nullptr;
+    return &t;
+}
+
+bool chart_unit(uint32_t unit) { return unit == GALSIM_LARDER_UNIT_KG || unit == GALSIM_LARDER_UNIT_PERSON || unit == GALSIM_LARDER_UNIT_DAYS; }
+
+template <class T, class F>
+uint32_t copy_out(const std::vector<T>& views, F&& convert, std::invoke_result_t<F, const T&>* out, uint32_t capacity) {
+    for (std::size_t i = 0; out != nullptr && i < views.size() && i < capacity; ++i) out[i] = convert(views[i]);
+    return static_cast<uint32_t>(views.size());
+}
+
+}  // namespace
+
+extern "C" {
+
+int galsim_game_larder_card(const galsim_game* game, uint32_t category, galsim_larder_card* out) {
+    const TextGame* t = larder_game(game);
+    if (t == nullptr || out == nullptr) return 0;
+    for (const TextGame::LarderCardView& v : t->larder_card_views()) {
+        if (v.category != category) continue;
+        galsim_larder_card r{};
+        r.category = v.category;
+        r.state = v.state;
+        r.unit = v.unit;
+        r.flags = (v.approx ? GALSIM_LARDER_CARD_APPROX : 0U) | (v.counts ? GALSIM_LARDER_CARD_COUNTS : 0U) |
+                  (v.arrow ? GALSIM_LARDER_CARD_ARROW : 0U) | (v.stopped ? GALSIM_LARDER_CARD_STOPPED : 0U);
+        r.amount = v.amount;
+        r.per_day = v.per_day;
+        r.runs_out = v.runs_out;
+        for (std::size_t s = 0; s < GALSIM_LARDER_STATES; ++s) r.houses[s] = v.houses[s];
+        *out = r;
+        return 1;
+    }
+    return 0;
+}
+
+int galsim_game_larder_thing(const galsim_game* game, uint32_t thing, galsim_larder_thing* out) {
+    const TextGame* t = larder_game(game);
+    if (t == nullptr || out == nullptr || thing >= galsim::larder_code::kThings) return 0;
+    const galsim::LarderCastro& c = *t->bridge_systems().larder->castro(t->castro());
+    galsim_larder_thing r{};
+    r.thing = thing;
+    r.state = c.state[thing];
+    r.amount = c.amount[thing];
+    for (std::size_t i = 0; i < 4; ++i) r.line[i] = c.lines[thing].at[i] == galsim::larder_rules::kNoLine ? -1 : c.lines[thing].at[i];
+    for (std::size_t s = 0; s < GALSIM_LARDER_STATES; ++s) r.houses[s] = c.houses_in[thing][s];
+    *out = r;
+    return 1;
+}
+
+uint32_t galsim_game_larder_items(const galsim_game* game, uint32_t category, galsim_larder_item* out, uint32_t capacity) {
+    const TextGame* t = larder_game(game);
+    if (t == nullptr || category >= GALSIM_LARDER_CATEGORIES) return 0;
+    return copy_out(
+        t->larder_items(static_cast<std::uint8_t>(category)),
+        [](const TextGame::LarderItemView& v) {
+            galsim_larder_item r{};
+            r.item = v.item;
+            r.unit = v.unit;
+            r.state = v.state;
+            r.flags = (v.approx ? GALSIM_LARDER_ITEM_APPROX : 0U) | (v.arrow ? GALSIM_LARDER_ITEM_ARROW : 0U) |
+                      (v.sown ? GALSIM_LARDER_ITEM_SOWN : 0U) | (v.stopped ? GALSIM_LARDER_ITEM_STOPPED : 0U);
+            r.amount = v.amount;
+            r.exact = v.exact;
+            r.per_day = v.per_day;
+            for (std::size_t i = 0; i < 4; ++i) r.line[i] = v.line[i];
+            return r;
+        },
+        out, capacity);
+}
+
+uint32_t galsim_game_larder_bars(const galsim_game* game, uint32_t category, galsim_larder_bar* out, uint32_t capacity) {
+    const TextGame* t = larder_game(game);
+    if (t == nullptr || category > GALSIM_LARDER_HERD) return 0;
+    return copy_out(
+        t->larder_bars(static_cast<std::uint8_t>(category)),
+        [](const TextGame::LarderBarView& v) {
+            galsim_larder_bar r{};
+            r.house = v.house;
+            r.members = v.members;
+            r.state = v.state;
+            r.flags = (v.known ? GALSIM_LARDER_BAR_KNOWN : 0U) | (v.drawn ? GALSIM_LARDER_BAR_DRAWN : 0U) |
+                      (v.almost ? GALSIM_LARDER_BAR_ALMOST : 0U);
+            r.amount = v.amount;
+            r.just = v.just;
+            r.margin = v.margin;
+            r.slack = v.slack;
+            for (std::size_t i = 0; i < GALSIM_LARDER_PARTS; ++i) {
+                r.part[i] = v.part[i];
+                r.part_hi[i] = v.part_hi[i];
+                r.part_state[i] = v.part_state[i];
+                r.part_flags[i] = v.part_flags[i];
+            }
+            return r;
+        },
+        out, capacity);
+}
+
+uint32_t galsim_game_larder_series(const galsim_game* game, uint32_t house, uint32_t resolution, uint32_t unit,
+                                   galsim_larder_point* out, uint32_t capacity) {
+    const TextGame* t = larder_game(game);
+    if (t == nullptr || resolution > GALSIM_LARDER_WEEKLY || !chart_unit(unit)) return 0;
+    return copy_out(
+        t->larder_series(house, resolution == GALSIM_LARDER_WEEKLY, static_cast<std::uint8_t>(unit)),
+        [](const TextGame::LarderPointView& v) {
+            galsim_larder_point r{};
+            r.day = v.day;
+            r.value = v.value;
+            r.seen = v.seen;
+            r.seen_hi = v.seen_hi;
+            for (std::size_t i = 0; i < 4; ++i) {
+                r.line[i] = v.line[i];
+                r.line_kcal[i] = v.line_kcal[i];
+            }
+            r.kcal = v.kcal;
+            r.need_kcal = v.need_kcal;
+            r.people = v.people;
+            r.state = v.state;
+            r.flags = static_cast<uint8_t>((v.harvest ? GALSIM_LARDER_POINT_HARVEST : 0U) | (v.range ? GALSIM_LARDER_POINT_RANGE : 0U));
+            r.wood_state = v.wood_state;
+            r.stone_state = v.stone_state;
+            r.wood_days = v.wood_days;
+            r.stone_loads = v.stone_loads;
+            return r;
+        },
+        out, capacity);
+}
+
+uint32_t galsim_game_larder_counts(const galsim_game* game, uint32_t category, uint32_t resolution, galsim_larder_count* out,
+                                   uint32_t capacity) {
+    const TextGame* t = larder_game(game);
+    if (t == nullptr || category > GALSIM_LARDER_HERD || resolution > GALSIM_LARDER_WEEKLY) return 0;
+    return copy_out(
+        t->larder_counts(static_cast<std::uint8_t>(category), resolution == GALSIM_LARDER_WEEKLY),
+        [](const TextGame::LarderCountView& v) {
+            galsim_larder_count r{};
+            r.day = v.day;
+            for (std::size_t s = 0; s < GALSIM_LARDER_STATES; ++s) {
+                r.houses[s] = v.houses[s];
+                r.people[s] = v.people[s];
+            }
+            r.castro_state = v.castro_state;
+            return r;
+        },
+        out, capacity);
+}
+
+uint32_t galsim_game_larder_pulls(const galsim_game* game, uint32_t category, uint32_t span_days, galsim_larder_pull* out,
+                                  uint32_t capacity) {
+    const TextGame* t = larder_game(game);
+    if (t == nullptr || category > GALSIM_LARDER_HERD) return 0;
+    return copy_out(
+        t->larder_pulls(static_cast<std::uint8_t>(category), span_days),
+        [](const TextGame::LarderPullView& v) {
+            galsim_larder_pull r{};
+            r.house = v.house;
+            r.line = v.line;
+            r.from_day = v.from_day;
+            r.change = v.change;
+            r.slack_from = v.slack_from;
+            r.slack_to = v.slack_to;
+            return r;
+        },
+        out, capacity);
+}
+
+int galsim_game_larder_projection(const galsim_game* game, uint32_t house, uint32_t unit, galsim_larder_projection* out) {
+    const TextGame* t = larder_game(game);
+    if (t == nullptr || out == nullptr || !chart_unit(unit)) return 0;
+    const TextGame::LarderAheadView v = t->larder_ahead(house, static_cast<std::uint8_t>(unit));
+    if (!v.on) return 0;
+    galsim_larder_projection r{};
+    r.day = v.day;
+    for (std::size_t k = 0; k < GALSIM_LARDER_AHEAD && k < v.lo.size(); ++k) {
+        r.lo[k] = v.lo[k];
+        r.hi[k] = v.hi[k];
+        r.seen_lo[k] = v.seen_lo[k];
+        r.seen_hi[k] = v.seen_hi[k];
+    }
+    for (std::size_t i = 0; i < 4; ++i) r.line_kcal[i] = v.lines.at[i] == galsim::larder_rules::kNoLine ? -1 : v.lines.at[i];
+    r.state_lo = v.state_lo;
+    r.state_hi = v.state_hi;
+    r.known = v.known;
+    *out = r;
+    return 1;
+}
+
+size_t galsim_game_larder_text(const galsim_game* game, uint32_t what, uint32_t category, uint32_t index, char* out,
+                               size_t capacity) {
+    const TextGame* t = larder_game(game);
+    if (t == nullptr) return 0;
+    const auto cat = static_cast<std::uint8_t>(category);
+    switch (what) {
+        case GALSIM_LARDER_TEXT_STATE: {
+            const uint32_t state = index & ~GALSIM_LARDER_UNSURE;
+            if (state >= GALSIM_LARDER_STATES) return 0;
+            return copy_text(t->larder_state_word(static_cast<std::uint8_t>(state), (index & GALSIM_LARDER_UNSURE) == 0), out, capacity);
+        }
+        case GALSIM_LARDER_TEXT_STATE_LOWER:
+            return index < GALSIM_LARDER_STATES ? copy_text(t->larder_state_lower(static_cast<std::uint8_t>(index)), out, capacity) : 0;
+        case GALSIM_LARDER_TEXT_CATEGORY:
+            return category < GALSIM_LARDER_CATEGORIES ? copy_text(t->larder_category_label(cat), out, capacity) : 0;
+        case GALSIM_LARDER_TEXT_CARD:
+        case GALSIM_LARDER_TEXT_CARD_HOUSES:
+        case GALSIM_LARDER_TEXT_CARD_WORD:
+            for (const TextGame::LarderCardView& v : t->larder_card_views()) {
+                if (v.category != category) continue;
+                return copy_text(what == GALSIM_LARDER_TEXT_CARD ? v.text : what == GALSIM_LARDER_TEXT_CARD_WORD ? v.word : v.houses_text,
+                                 out, capacity);
+            }
+            return 0;
+        case GALSIM_LARDER_TEXT_ITEM_NAME:
+        case GALSIM_LARDER_TEXT_ITEM_AMOUNT:
+        case GALSIM_LARDER_TEXT_ITEM_GOES: {
+            if (category >= GALSIM_LARDER_CATEGORIES) return 0;
+            const std::vector<TextGame::LarderItemView> items = t->larder_items(cat);
+            if (index >= items.size()) return 0;
+            const TextGame::LarderItemView& v = items[index];
+            return copy_text(what == GALSIM_LARDER_TEXT_ITEM_NAME     ? v.name
+                             : what == GALSIM_LARDER_TEXT_ITEM_AMOUNT ? v.amount_text
+                                                                      : v.goes_text,
+                             out, capacity);
+        }
+        case GALSIM_LARDER_TEXT_BAR_NAME:
+        case GALSIM_LARDER_TEXT_BAR_CELL:
+        case GALSIM_LARDER_TEXT_BAR_SLACK: {
+            if (category > GALSIM_LARDER_HERD) return 0;
+            const std::vector<TextGame::LarderBarView> bars = t->larder_bars(cat);
+            if (index >= bars.size()) return 0;
+            const TextGame::LarderBarView& v = bars[index];
+            return copy_text(what == GALSIM_LARDER_TEXT_BAR_NAME ? v.name : what == GALSIM_LARDER_TEXT_BAR_CELL ? v.cell : v.slack_text, out,
+                             capacity);
+        }
+        case GALSIM_LARDER_TEXT_HOUSE: return index != 0 ? copy_text(t->larder_house_label(index), out, capacity) : 0;
+        case GALSIM_LARDER_TEXT_HARVEST: return copy_text(t->larder_harvest_text(), out, capacity);
+        case GALSIM_LARDER_TEXT_AHEAD: {
+            const TextGame::LarderAheadView v = t->larder_ahead(index, TextGame::kUnitKg);
+            return v.on ? copy_text(v.words, out, capacity) : 0;
+        }
+        case GALSIM_LARDER_TEXT_AHEAD_NOTE: return copy_text(TextGame::larder_ahead_note(), out, capacity);
+        case GALSIM_LARDER_TEXT_DAY: return copy_text(t->larder_day_label(static_cast<std::int64_t>(index)), out, capacity);
+        case GALSIM_LARDER_TEXT_RAYAS: return copy_text(t->larder_rayas_text(index), out, capacity);
+        default: return 0;
+    }
 }
 
 }  // extern "C"

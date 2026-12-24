@@ -78,6 +78,35 @@ _Static_assert(sizeof(galsim_larder_house) == 24, "galsim_larder_house layout ch
 _Static_assert(offsetof(galsim_larder_house, light) == 8, "galsim_larder_house layout changed");
 _Static_assert(sizeof(galsim_proposal) == 24, "galsim_proposal layout changed");
 _Static_assert(offsetof(galsim_proposal, next_assembly) == 16, "galsim_proposal layout changed");
+/* Block 4, the larder v2 (D5; despensa-v2.md §3-§5): fixed sizes, no padding. */
+_Static_assert(sizeof(galsim_larder_card) == 64, "galsim_larder_card layout changed");
+_Static_assert(offsetof(galsim_larder_card, amount) == 16 && offsetof(galsim_larder_card, houses) == 40,
+               "galsim_larder_card layout changed");
+_Static_assert(sizeof(galsim_larder_thing) == 72, "galsim_larder_thing layout changed");
+_Static_assert(offsetof(galsim_larder_thing, line) == 16 && offsetof(galsim_larder_thing, houses) == 48,
+               "galsim_larder_thing layout changed");
+_Static_assert(sizeof(galsim_larder_item) == 72, "galsim_larder_item layout changed");
+_Static_assert(offsetof(galsim_larder_item, amount) == 16 && offsetof(galsim_larder_item, line) == 40,
+               "galsim_larder_item layout changed");
+_Static_assert(sizeof(galsim_larder_bar) == 192, "galsim_larder_bar layout changed");
+_Static_assert(offsetof(galsim_larder_bar, amount) == 16 && offsetof(galsim_larder_bar, part) == 48 &&
+                   offsetof(galsim_larder_bar, part_hi) == 112 && offsetof(galsim_larder_bar, part_state) == 176 &&
+                   offsetof(galsim_larder_bar, part_flags) == 184,
+               "galsim_larder_bar layout changed");
+_Static_assert(sizeof(galsim_larder_point) == 128, "galsim_larder_point layout changed");
+_Static_assert(offsetof(galsim_larder_point, line) == 32 && offsetof(galsim_larder_point, kcal) == 64 &&
+                   offsetof(galsim_larder_point, line_kcal) == 72 && offsetof(galsim_larder_point, people) == 112 &&
+                   offsetof(galsim_larder_point, state) == 116 && offsetof(galsim_larder_point, wood_days) == 120,
+               "galsim_larder_point layout changed");
+_Static_assert(sizeof(galsim_larder_count) == 64, "galsim_larder_count layout changed");
+_Static_assert(offsetof(galsim_larder_count, people) == 32 && offsetof(galsim_larder_count, castro_state) == 56,
+               "galsim_larder_count layout changed");
+_Static_assert(sizeof(galsim_larder_pull) == 40, "galsim_larder_pull layout changed");
+_Static_assert(offsetof(galsim_larder_pull, from_day) == 8, "galsim_larder_pull layout changed");
+_Static_assert(sizeof(galsim_larder_projection) == 1016, "galsim_larder_projection layout changed");
+_Static_assert(offsetof(galsim_larder_projection, hi) == 248 && offsetof(galsim_larder_projection, line_kcal) == 968 &&
+                   offsetof(galsim_larder_projection, state_lo) == 1000,
+               "galsim_larder_projection layout changed");
 /* Block 5 (Una vida). */
 _Static_assert(sizeof(galsim_life) == 56, "galsim_life layout changed");
 _Static_assert(offsetof(galsim_life, person) == 8 && offsetof(galsim_life, reserved) == 52, "galsim_life layout changed");

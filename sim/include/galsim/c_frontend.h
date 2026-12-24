@@ -29,6 +29,14 @@
  *   with the player's commands (galsim_game_execute: «elegir», «seguir»,
  *   «dormir»...), not with «dia»; after each one, the reads of
  *   galsim_fe_life_view_number below.
+ *   With the larder panel open (despensa v2, D5; El comun), each day after the
+ *   sheets: for each category, galsim_game_larder_card, then
+ *   galsim_game_larder_items, and (food, seed, herd) galsim_game_larder_bars,
+ *   galsim_game_larder_counts (daily, weekly) and galsim_game_larder_pulls (30,
+ *   91, 365 days), each with its words (galsim_game_larder_text); then the
+ *   castro's galsim_game_larder_series (daily, weekly) and
+ *   galsim_game_larder_projection, the same of the watched house, and the
+ *   words of the states. c_game_sequence reads it so (read_larder_as_worker).
  *   3. Within the day the front-end owns the clock: galsim_fe_slot_at turns a
  *      fraction of the day into the agenda slot to show, and galsim_fe_bed_state
  *      the weather of that period into the sound bed (sonido.md 17.3).

@@ -113,6 +113,7 @@ bool UGalSimSubsystem::Start(int32 Seed, bool bLife)
 	Accumulator = 0.0;
 	StopsSeen = 0;
 	Worker->WatchSheets(WatchedSheets);
+	Worker->WatchLarder(WatchedLarder);
 	if (SpeedMode == EGalSimSpeed::UntilWarning)
 	{
 		Worker->RunUntilWarning(UntilWarningMaxDays);
@@ -425,6 +426,20 @@ void UGalSimSubsystem::WatchSheets(const TArray<FGalSimSheetKey>& Keys)
 	{
 		Worker->WatchSheets(Keys);
 	}
+}
+
+void UGalSimSubsystem::WatchLarder(const FGalSimLarderWatch& Watch)
+{
+	WatchedLarder = Watch;
+	if (Worker != nullptr)
+	{
+		Worker->WatchLarder(Watch);
+	}
+}
+
+FGalSimLarderView UGalSimSubsystem::GetLarderView() const
+{
+	return Snapshot.IsValid() ? Snapshot->LarderView : FGalSimLarderView();
 }
 
 bool UGalSimSubsystem::GetSheet(EGalSimSheet Kind, int32 Id, FGalSimSheet& OutSheet) const

@@ -1,6 +1,7 @@
 # La despensa a la vista (E1 de la economía, ADR 0076): el año de un_ano.txt con «despensa»,
 # «despensa <casa>» y «despensa castro» cada estación; con la despensa v2 (D4), también
-# «despensa tabla», una categoría y las gráficas. Solo lectura: la prueba texto_despensa exige
+# «despensa tabla», una categoría y las gráficas; con la interfaz C de D5, cada una de esas pantallas
+# se lee también por la interfaz (texto_interfaz_despensa). Solo lectura: la prueba texto_despensa exige
 # la misma huella que un_ano.txt (E-M12).
 #
 # Día 0: la llegada al cerro. Mañana (día 1) es la asamblea de primavera: el
@@ -34,6 +35,10 @@ despensa Reburrus
 despensa castro
 grafica comida Reburrus estacion
 grafica castro
+grafica comida dias
+grafica comida Reburrus sin-prevision
+despensa lena
+despensa obra
 seguir
 # Víspera del otoño.
 proponer siembra_invierno c
@@ -44,6 +49,7 @@ despensa ganado
 despensa Reburrus
 despensa castro
 grafica castro simiente estacion
+grafica castro ganado
 seguir
 # Víspera del invierno.
 proponer obra b1

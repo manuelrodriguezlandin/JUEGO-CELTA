@@ -32,6 +32,7 @@
 #include <vector>
 
 #include "galsim/death_causes.hpp"
+#include "galsim/larder.hpp"
 #include "galsim/needs.hpp"
 #include "galsim/orders.hpp"
 #include "galsim/scenario.hpp"
@@ -305,6 +306,151 @@ public:
     std::vector<std::pair<std::int64_t, std::string>> larder_lines_text(std::int64_t from, std::int64_t to) const {
         return larder_lines(from, to);
     }
+    // ---- Despensa v2, D5 (larder_text.cpp; despensa-v2.md §3-§5, ADR 0045
+    // «Bloque 4»): what the screens of the larder show, as data. One definition:
+    // the text prints these views (the cards, «despensa <categoría>», «grafica
+    // comida», «grafica castro») and the C interface copies them, so Unreal
+    // gets the text's figures and words, byte for byte. Empty without a larder
+    // of today (or in Una vida).
+    struct LarderCardView {
+        std::uint8_t category = 0;   // larder_code::kCatFood...
+        std::uint8_t state = 0;
+        std::uint8_t unit = 0;       // kUnit...
+        bool approx = false;         // «unos»
+        bool counts = false;         // `houses` counts
+        bool arrow = false;          // food: `per_day` is said
+        bool stopped = false;        // works: a work stopped for want of material
+        std::int64_t amount = 0;     // as said
+        std::int64_t per_day = 0;    // food: kg a day as said, signed
+        std::int64_t runs_out = -1;  // food: the day it runs out (-1: it reaches the harvest)
+        std::array<std::int32_t, larder_code::kStates> houses{};
+        std::string label;           // «Comida»
+        std::string word;            // as printed: «SUFICIENTE», «—»
+        std::string text;            // the rest of the line
+        std::string houses_text;     // food: «casas: escasez 0 · …»
+    };
+    // The units of the views (the C interface's GALSIM_LARDER_UNIT_...).
+    static constexpr std::uint8_t kUnitKg = 0;
+    static constexpr std::uint8_t kUnitDays = 1;
+    static constexpr std::uint8_t kUnitWeeks = 2;
+    static constexpr std::uint8_t kUnitHeads = 3;
+    static constexpr std::uint8_t kUnitLoads = 4;
+    static constexpr std::uint8_t kUnitPerson = 5;
+    std::vector<LarderCardView> larder_card_views() const;
+    // «Qué hay» of a category, one item per row (milk and wild share a row in the text).
+    struct LarderItemView {
+        std::uint8_t item = 0;  // GALSIM_LARDER_ITEM_... (kItem...)
+        std::uint8_t unit = 0;
+        std::uint8_t state = 0;
+        bool approx = false;
+        bool arrow = false;
+        bool sown = false;
+        bool stopped = false;
+        std::int64_t amount = 0;
+        std::int64_t exact = 0;
+        std::int64_t per_day = 0;
+        std::array<std::int64_t, 4> line{};
+        std::string name;
+        std::string amount_text;
+        std::string goes_text;
+    };
+    static constexpr std::uint8_t kItemClass = 0;
+    static constexpr std::uint8_t kItemAcorns = 8;
+    static constexpr std::uint8_t kItemReserve = 9;
+    static constexpr std::uint8_t kItemSeed = 10;
+    static constexpr std::uint8_t kItemSpecies = 15;
+    static constexpr std::uint8_t kItemWood = 19;
+    static constexpr std::uint8_t kItemPile = 20;
+    std::vector<LarderItemView> larder_items(std::uint8_t category) const;
+    // «Por casa» of a category (chart B), in the order the text prints them.
+    static constexpr std::size_t kBarParts = 8;
+    static constexpr std::uint8_t kPartKnown = 0x1;
+    static constexpr std::uint8_t kPartSown = 0x2;
+    static constexpr std::uint8_t kPartNone = 0x4;
+    struct LarderBarView {
+        PersonId house = kNobody;
+        std::uint32_t members = 0;
+        std::uint8_t state = 0;
+        bool known = true;
+        bool drawn = false;
+        bool almost = false;
+        std::int64_t amount = 0;
+        std::int64_t just = 0;
+        std::int64_t margin = 0;
+        std::int64_t slack = 0;
+        std::array<std::int64_t, kBarParts> part{};
+        std::array<std::int64_t, kBarParts> part_hi{};
+        std::array<std::uint8_t, kBarParts> part_state{};
+        std::array<std::uint8_t, kBarParts> part_flags{};
+        std::string name;        // «Burnus (4)»
+        std::string cell;        // food: the table's cell; seed: its crops; herd: its heads
+        std::string slack_text;  // food: holgura_visto (P1440)
+    };
+    std::vector<LarderBarView> larder_bars(std::uint8_t category) const;
+    // A point of chart A of the food (`house` kNobody: the castro), with the
+    // value in a unit (kUnitKg, kUnitPerson, kUnitDays) as «grafica comida» counts it.
+    struct LarderPointView {
+        std::int64_t day = 0;
+        std::int64_t value = 0;
+        std::int64_t seen = 0;
+        std::int64_t seen_hi = 0;
+        bool range = false;  // said «seen–seen_hi»
+        std::array<std::int64_t, 4> line{};
+        std::int64_t kcal = 0;
+        std::array<std::int64_t, 4> line_kcal{};
+        std::int64_t need_kcal = 0;
+        std::int32_t people = 0;
+        std::uint8_t state = 0;
+        bool harvest = false;
+        std::uint8_t wood_state = 0;
+        std::uint8_t stone_state = 0;
+        std::int32_t wood_days = -1;
+        std::int32_t stone_loads = 0;
+    };
+    std::vector<LarderPointView> larder_series(PersonId house, bool weekly, std::uint8_t unit) const;
+    // Chart D: the houses (and people) in each state of a category on each point.
+    struct LarderCountView {
+        std::int64_t day = 0;
+        std::array<std::int32_t, larder_code::kStates> houses{};
+        std::array<std::int32_t, larder_code::kStates> people{};
+        std::uint8_t castro_state = 0;
+    };
+    std::vector<LarderCountView> larder_counts(std::uint8_t category, bool weekly) const;
+    // Chart D, «Quién tira del total», over the last `span` days.
+    struct LarderPullView {
+        PersonId house = kNobody;
+        std::uint32_t line = 0;
+        std::int64_t from_day = 0;
+        std::int64_t change = 0;
+        std::int64_t slack_from = 0;
+        std::int64_t slack_to = 0;
+        std::string name;
+    };
+    std::vector<LarderPullView> larder_pulls(std::uint8_t category, std::int64_t span) const;
+    // The month that comes of the food of a house (kNobody: the castro), in a unit.
+    struct LarderAheadView {
+        bool on = false;
+        std::int64_t day = 0;
+        std::vector<std::int64_t> lo, hi, seen_lo, seen_hi;
+        larder_rules::Lines lines;
+        std::uint8_t state_lo = 0;
+        std::uint8_t state_hi = 0;
+        std::uint32_t known = 0;  // bit k: day k said without «?»
+        std::string words;  // «en un mes: entre … y …»
+    };
+    LarderAheadView larder_ahead(PersonId house, std::uint8_t unit) const;
+    // The words of the larder for the C interface (GALSIM_LARDER_TEXT_...).
+    std::string larder_state_word(std::uint8_t state, bool known) const;
+    std::string larder_state_lower(std::uint8_t state) const;
+    std::string larder_category_label(std::uint8_t category) const;
+    std::string larder_harvest_text() const;   // «la siega: a finales de julio»
+    std::string larder_day_label(std::int64_t day) const;  // «7-III»
+    std::string larder_house_label(PersonId house) const;  // the name of a house today («casa N» if none)
+    std::string larder_rayas_text(PersonId house) const;   // «lo justo hoy: unos … kg · el margen: … · sobra desde …»
+    // P1440 (§2.5, 4): the holgura of a house as the player sees it, with the sign of
+    // its state («unos 40 kg por encima de lo justo», «faltan unos 20 kg»; empty with a range).
+    std::string larder_slack_seen(const LarderHouse& house, std::int32_t trust) const;
+    static std::string larder_ahead_note();                // «sin contar robos, fuegos, tratos ni lo que decida la asamblea»
 
     static constexpr std::int64_t kMaxStep = 10 * kDaysPerYear;  // per command
     // Longest game a save may hold (as galsim_texto --dias): more is a damaged file.
@@ -843,6 +989,10 @@ private:
     };
     PointKg point_kg(const LarderPoint& point) const;
     std::int64_t kg_by(std::int64_t kcal, const PointKg& factor) const;
+    // D5: the kilos of today's point of a line (null: the castro's, the sum), the
+    // factor every chart turns kcal into kilos with; and the trust of a house's chart.
+    PointKg today_factor(const LarderLine* line) const;
+    std::int32_t chart_trust(PersonId house) const;
     std::map<std::int64_t, std::vector<std::pair<const LarderLine*, const LarderPoint*>>> larder_points(std::int64_t from) const;
 
     // The herd (herd_text.cpp; P740-P746): «ganado», the line of «gente», the

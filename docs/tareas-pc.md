@@ -959,6 +959,24 @@ powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1 -SinCompilar -
 
 **Añadido al kit (Xoán, 22-12, rama `claude/xoan-interfaz-2`):** `interfaz.ps1` importa también las cuatro casillas de las tareas (`casilla_vacia`, `_a_medias`, `_hecha`, `_hoy`, con la regla de elección en su «regla» del manifiesto) y los 30 retratos provisionales de `game/Fuentes/Retratos` en `/Game/Interfaz/Retratos/T_retrato_*` (la regla para elegir uno estable por persona está en «eleccion» de su manifiesto). La línea del registro termina en «… N retratos»: deben ser 30. Hasta que Antía las use en la ficha, siguen saliendo «[x]» y el icono en el aro. **Despensa v2 (X1, X3; decisión 0084):** también los cinco estados (`estado_<escasez|justo|suficiente|ano_malo|sobra>_16/_28`, con su `_dudoso` de borde discontinuo, y `estado_sin_*`), las marcas de las gráficas (`marca_*`), los filtros (`filtro_*`, 9 cortes), `miga_separador`, `franja_prevision` (mosaico en los dos ejes) y `tramo`; colores `est_*` en la paleta y cómo se dibujan las gráficas en «despensa_v2.graficas» del manifiesto. Láminas: `docs/capturas/interfaz/despensa-v2-*.jpg`.
 
+### 3.28 ⏳ Por compilar en el PC: la despensa v2 por la interfaz C (D5; Antía, 24-12-2026; rama `claude/despensa-d5`)
+
+**Qué es:** lo que necesita el panel nuevo de la despensa (tarjetas, «qué hay», barras por casa, gráficas A y D, el mes que viene) llega ya a Unreal como datos y palabras del texto (ADR 0045, «Bloque 4 ampliado»). **Todavía no se ve nada nuevo:** el panel lo dibuja D7. Esta tarea es solo comprobar que compila y que la foto trae los datos.
+
+**Órdenes** (PowerShell, en la carpeta del proyecto, tras `git fetch` y `git checkout claude/despensa-d5`, o `main` cuando esté integrada):
+```powershell
+cmake --preset unreal
+cmake --build --preset unreal --target galsim_core galsim_text
+python tools\validar_unreal.py
+powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1 -Relieve ano1 -Calidad baja -Jugar -SegundosJuego 120
+```
+Hay que **recompilar las dos bibliotecas del núcleo**: `c_game.h` trae funciones nuevas (`galsim_game_larder_*`) y sin ellas el editor no enlaza.
+
+**Qué mirar:**
+1. **Que compile** el plugin: `GalSimTypes.h` (las `FGalSimLarder…` nuevas, con campos `int64` en Blueprint), `GalSimWorker` (`WatchLarder`, `PublishLarder`) y `GalSimSubsystem` (`WatchLarder`, `GetLarderView`). Si UHT se queja de algún `int64` en Blueprint, se cambia ese campo a `int32` (las cifras caben).
+2. Nada cambia en pantalla ni en el registro; el tiempo de lectura de la foto (`GetLastReadMilliseconds`) es el de antes mientras nadie llame a `WatchLarder`.
+3. Apunta el resultado en una rama `claude/pc-despensa-d5`.
+
 ## 4. ⏳ Leer fuentes que la nube no puede abrir (para una sesión de Claude Code en el PC)
 
 **Primera tanda (19-12-2026, sesión de la nube con el PC conectado):** informe completo en [`informes/pc-fuentes-2026-12-19.md`](informes/pc-fuentes-2026-12-19.md).
