@@ -1,0 +1,12 @@
+# QA 3 del robo, punto 1 (P1476): dos robos la misma noche. Semilla 41: un robo natural a la casa
+# de Veroblius y el forzado a la de Caturo [10]. Una sola parada, un bloque por robo con su número;
+# sin número la orden no se da, y un nombre ya no vale.
+robo-forzado 10
+dia
+perseguir ya
+perseguir Caturo dejar
+perseguir 7 ya
+perseguir 2 dejar
+perseguir 1 juntar 4
+dia
+fin

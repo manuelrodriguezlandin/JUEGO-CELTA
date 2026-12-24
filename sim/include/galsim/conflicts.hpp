@@ -860,6 +860,10 @@ public:
         return neighbour < 16 && (k.shown & (1U << neighbour)) != 0 && (k.suspects & (1U << neighbour)) != 0 &&
                !(k.state == theft_code::kKnown && k.proof && k.thief == neighbour);
     }
+    // P1477: the house still investigates or claims case `k`: open and not known,
+    // or known with its claim open; a case given up (kLetBe) is not. One
+    // definition for 10g («arreglado» is the house, not the case) and CT32c.
+    bool case_open(const TheftCase& k) const noexcept;
     // P1447: the theft of `chase` was not heard and its trail is lost (rain or river).
     bool trail_lost(const Chase& chase) const noexcept;
     // P1465: known by the beast seen (kHowProof), not caught with it in the chase.

@@ -245,6 +245,7 @@ public:
         TimeCut cut;
         bool theft = false;
         std::string words;
+        std::int32_t thefts = 0;  // W15 (P1476): the thefts the stop carries (a joint stop counts one per theft)
         std::uint32_t cause = 0;  // a stop of the text alone (kWarning...; 0: the cut's kind, or the theft)
     };
     static constexpr std::uint32_t kWarningTheftCase = 101;  // P1441: more is known of a theft (who: the case)
@@ -635,9 +636,14 @@ private:
     // `forced`, also a theft nobody can go after, P1084: only «seguir» and
     // «seguir hasta aviso»), and the steps of El común that end on it: days
     // stepped (≤ days).
-    bool theft_stop(bool forced = false) const;
+    std::int32_t theft_stop(bool forced = false) const;  // how many thefts the stop carries (0: none)
     std::int64_t step_checked(std::int64_t days);
     void show_theft_stop(std::ostream& out) const;
+    // P1476: the thefts of tonight's stop, in the order of their numbers, and the
+    // number of a theft (`robos`, TheftCase::number; 0 if it has no case).
+    std::vector<const Chase*> stop_chases(bool forced) const;
+    std::uint32_t chase_number(const Chase& c) const;
+    std::string theft_list_words(const std::vector<const Chase*>& chases, const std::string& command, const std::string& word) const;
     // After the QA 1 of the theft (ADR 0063 §21.5): the stop of a case that is
     // known (P1441), the fights not decided (P1448) and all the war's stops of today.
     struct CaseStop {
@@ -645,7 +651,8 @@ private:
         std::vector<std::size_t> events;  // the case's events of the day (told in the stop, not in the news)
     };
     std::vector<CaseStop> case_stops(const ConflictSystem& cs, const World& w, std::int64_t day) const;
-    std::uint32_t story_of(const Event& e, std::size_t index) const;
+    // `cs` and `w`: the copy of the day lived (Una vida's night); by default the real world.
+    std::uint32_t story_of(const Event& e, std::size_t index, const ConflictSystem* cs = nullptr, const World* w = nullptr) const;
     // QA 2 of the theft, point 10: the place of an event's line in its day (NewsLine::step).
     static std::uint8_t story_step(std::uint32_t kind) noexcept;
     std::string asking_words(PersonId id) const;  // QA 2 of the theft, point 14
@@ -668,6 +675,7 @@ private:
     std::string stop_default_lines(const Chase& c, bool you, const World& w, const ConflictSystem& cs,
                                    const AgendaSystem* ag, bool night = true) const;
     std::string stop_risk_lines(const Chase& c, const World& world, const ConflictSystem& cs) const;
+    std::int64_t forced_theft_day_ = -1;  // the day of the last «robo-forzado» (P1476: a second one adds a theft)
     bool forced_stop_ = false;  // the report after a «seguir» stopped by a forced «dejar» (P1084)
     // The parte's line of events 57 and 62-66 (empty: nothing, or said elsewhere).
     std::string war_event_line(const Event& event, const ConflictSystem* from = nullptr, const World* lived = nullptr) const;
@@ -685,7 +693,28 @@ private:
     std::string case_short_line(const Event& e, const TheftCase& k) const;
     std::vector<std::string> case_marks(const TheftCase& k) const;
     std::string case_state_words(const TheftCase& k) const;
+    // P1474, P1477, P1478 (Iria §21.19.3, §21.19.5): how a case known or ended goes, one
+    // definition with two outputs: `robos` (case_state_words) and the reply to
+    // «¿Y en qué ha quedado?» of 10g (case_state_reply).
+    enum class CaseEnd : std::uint8_t {
+        kOpen, kClaim, kClaimOutsiders, kClaimPart, kBack, kRecovered, kCeded, kCompensation, kFight, kFade, kOath,
+        kShunning, kBreak, kSettled, kLetBe, kDropped, kDroppedCaught, kExpired, kOther
+    };
+    struct CaseState {
+        CaseEnd end = CaseEnd::kOpen;
+        bool known = false;                          // the castro knows who (TheftCase::kKnown)
+        std::uint8_t who = 0;                        // who they were (known, or the accused who ceded)
+        std::array<std::int32_t, food_code::kSpecies> lo{};  // {lo}: what came back, or what was taken
+        std::array<std::int32_t, food_code::kSpecies> stolen{};
+        bool back_part = false;                      // `lo` is what came back, fewer than were taken
+    };
+    CaseState case_state(const TheftCase& k, const ConflictSystem& cs, const World& w) const;
+    std::string case_state_reply(const LifeSystem::TalkLine& line, const TheftCase& k, const ConflictSystem& cs, const World& w) const;
+    // P1477: the case of a 10g line, when the castro knows today who it was (nullptr otherwise).
+    const TheftCase* known_line_case(const LifeSystem::TalkLine& line) const;
     void show_thefts(std::ostream& out) const;
+    std::string theft_paths_words() const;  // P1475 (Iria §21.19.1): the three ways to find out who it was
+    void theft_help(std::ostream& out) const;  // «ayuda robos»
     bool wound_infected(PersonId id, std::int64_t day, const ConflictSystem* source) const;
     std::string violent_death_line(const Event& death) const;
     std::vector<std::pair<std::int64_t, std::string>> stance_cost_lines(std::int64_t from, std::int64_t to) const;

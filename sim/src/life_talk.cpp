@@ -178,8 +178,11 @@ void LifeSystem::collect_facts(World& world) {
     // again (only a second voice of another house that saw it, P925).
     std::erase_if(said_, [&](const Said& s) {
         if (s.day > today - p.days_no_repeat) return false;
-        return std::none_of(facts_.begin(), facts_.end(),
-                            [&](const TalkFact& f) { return f.key == s.key && f.source == talk_source::kDeath; });
+        // P1477: the same for a step of a theft case of another house (10g): one line a step and
+        // case to her while it lives, whoever tells it.
+        return std::none_of(facts_.begin(), facts_.end(), [&](const TalkFact& f) {
+            return f.key == s.key && (f.source == talk_source::kDeath || f.source == talk_source::kHouseTheft);
+        });
     });
     std::erase_if(gossip_, [&](const Gossip& g) { return g.day <= today - p.days_gossip_person; });
     std::erase_if(witnesses_, [&](const Witness& w) { return w.day + talk.topics[talk_topic::kWork].validity_days < today; });
@@ -350,21 +353,43 @@ void LifeSystem::collect_facts(World& world) {
     // P1464 (10g): a step of the case of a theft against another house of the castro, as the
     // castro knows it (the neighbour only once known). A step ends the one before (one fact a
     // case); 10 days. Never her own house's (the night tells it, P1449).
+    static constexpr std::string_view kStep[] = {"", "robo_casa_alba", "robo_casa_sabido", "robo_casa_pista", "robo_casa_devuelto",
+                                                 "robo_casa_perdido", "robo_casa_devuelto_parte"};
+    // P1477: «arreglado» is the house, not the case: given back (step 4) while the house has
+    // another theft open is the partial step 6 (one key with the 4: one line a step and case).
+    const auto other_open = [&](const TheftCase& k) {
+        for (const TheftCase& o : conflicts_->theft_cases()) {
+            if (o.number != k.number && same_house(o.house, k.house) && conflicts_->case_open(o)) return true;
+        }
+        return false;
+    };
     const auto theft_step = [&](std::uint32_t number, std::uint8_t step, std::int64_t d) {
         if (conflicts_ == nullptr) return;
         const TheftCase* k = conflicts_->theft_case(number);
         if (k == nullptr || !ours(k->house) || (led_ != kNobody && same_house(k->house, led_))) return;
-        static constexpr std::string_view kStep[] = {"", "robo_casa_alba", "robo_casa_sabido", "robo_casa_pista", "robo_casa_devuelto",
-                                                     "robo_casa_perdido"};
-        if (step < 1 || step > 5 || tmpl_code(kStep[step]) == kAny) return;
+        if (step == 4 && other_open(*k)) step = 6;
+        if (step < 1 || step > 6 || tmpl_code(kStep[step]) == kAny) return;
         const bool known = k->state == theft_code::kKnown;
         const std::int64_t v = std::int64_t{step} | std::int64_t{known ? k->thief : conflict_value::kNoNeighbour} << 8 |
                                std::int64_t{number} << 16;
         std::erase_if(facts_, [&](const TalkFact& x) { return x.source == talk_source::kHouseTheft && ((x.value >> 16) & 0xFFFFFF) == number; });
         TalkFact f = make(talk_source::kHouseTheft, kStep[step], kNobody, k->house, kNobody, v, d, 10, false);
-        f.key = key_of(talk_source::kHouseTheft, number, step, 0);
+        f.key = key_of(talk_source::kHouseTheft, number, step == 6 ? 4 : step, 0);
         add_fact(f);
     };
+    // P1477: a «devuelto» told days later follows what the house has open today.
+    if (conflicts_ != nullptr && tmpl_code(kStep[6]) != kAny) {
+        for (TalkFact& f : facts_) {
+            const auto step = static_cast<std::uint8_t>(f.value & 0xFF);
+            if (f.source != talk_source::kHouseTheft || (step != 4 && step != 6)) continue;
+            const TheftCase* k = conflicts_->theft_case(static_cast<std::uint32_t>((f.value >> 16) & 0xFFFFFF));
+            if (k == nullptr) continue;
+            const std::uint8_t now = other_open(*k) ? 6 : 4;
+            if (now == step) continue;
+            f.value = (f.value & ~std::int64_t{0xFF}) | now;
+            f.tmpl = tmpl_code(kStep[now]);
+        }
+    }
     for (const Event& e : events) {
         const auto subject = static_cast<PersonId>(e.subject);
         const auto object = static_cast<PersonId>(e.object);

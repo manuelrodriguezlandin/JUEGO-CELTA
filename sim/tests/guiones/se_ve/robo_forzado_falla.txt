@@ -1,5 +1,6 @@
 # QA 2 del robo, punto 9: «robo-forzado» (solo --pruebas) dice por qué no puede. Semilla 3:
 # Mearus vive en Alto do Castro; nadie se llama Nadie; «vecino 9» no existe (la persona 1, por su número).
+robo-forzado
 robo-forzado Mearus
 robo-forzado Nadie
 robo-forzado 1 vecino 9

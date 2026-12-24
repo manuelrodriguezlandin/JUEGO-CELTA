@@ -1,0 +1,5 @@
+QA 3 del robo, punto 2: el orden de la historia de un robo de otra casa en la noche de Una vida.
+opciones: --seed 9 --modo vida
++ Veroblius salió tras ellos con Triteus.
++ La casa de Veroblius reclama a los de abajo las dos vacas que se llevaron.
+~ reclama a los de abajo las dos vacas que se llevaron.*Veroblius salió tras ellos con Triteus

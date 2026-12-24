@@ -875,6 +875,8 @@ void TextGame::write_night(std::ostream& out, ViewText& view) {
     // always and first (with «tu casa»); the others like the castro's news.
     std::vector<std::string> house_lines;
     std::vector<std::uint8_t> house_rank;
+    std::vector<std::uint32_t> others_story;  // the theft case of each line of `others` (0: none)
+    std::vector<std::uint8_t> others_step;
     bool her_chase = false;  // she went with a party today: its wounds go with her lines (E5)
     const auto conflict_kind = [](std::uint32_t kind) {
         return kind == event_kind::kConflictOpened || kind == event_kind::kConflictStep || kind == event_kind::kConflictClosed ||
@@ -932,6 +934,13 @@ void TextGame::write_night(std::ostream& out, ViewText& view) {
         }
         said.push_back(line);
         (ours ? house_lines : others).push_back(line);
+        if (!ours) {
+            // QA 3 of the theft, point 2: another house's theft as El común tells it (NewsLine::step).
+            others_story.resize(others.size() - 1, 0);
+            others_story.push_back(story_of(e, i, copy_systems_.conflicts, &copy));
+            others_step.resize(others.size() - 1, 0);
+            others_step.push_back(story_step(e.kind));
+        }
         if (ours) {
             // P1099 (§20.6), E5 of Uxía's QA 2: in order: the theft, the stance,
             // the claim of the theft (it opens in the morning), the chase and what
@@ -960,6 +969,30 @@ void TextGame::write_night(std::ostream& out, ViewText& view) {
         house_lines = std::move(sorted);
         merge_claim_lines(house_lines);  // E17
         if (const std::string line = party_night_line(); !line.empty()) house_lines.push_back(line);  // E9
+    }
+    if (!others_story.empty()) {
+        // The lines of one theft together, where its first came, in the order of the story.
+        others_story.resize(others.size(), 0);
+        others_step.resize(others.size(), 0);
+        std::vector<std::size_t> first(others.size());
+        for (std::size_t a = 0; a < others.size(); ++a) {
+            first[a] = a;
+            for (std::size_t b = 0; b < a && others_story[a] != 0; ++b) {
+                if (others_story[b] == others_story[a]) {
+                    first[a] = first[b];
+                    break;
+                }
+            }
+        }
+        std::vector<std::size_t> order(others.size());
+        for (std::size_t a = 0; a < order.size(); ++a) order[a] = a;
+        std::stable_sort(order.begin(), order.end(), [&](std::size_t a, std::size_t b) {
+            if (first[a] != first[b]) return first[a] < first[b];
+            return others_step[a] < others_step[b];
+        });
+        std::vector<std::string> sorted;
+        for (const std::size_t a : order) sorted.push_back(std::move(others[a]));
+        others = std::move(sorted);
     }
     for (std::size_t i = copy_events_from_; i < events.size(); ++i) {
         const Event& e = events[i];
@@ -1267,6 +1300,10 @@ bool TextGame::execute_person(std::string_view command_view, std::span<const std
         }
     };
 
+    if ((command == "ayuda" || command == "?") && vida() && !rest.empty() && folded(rest[0]) == "robos") {
+        theft_help(out);  // P1475
+        return true;
+    }
     if ((command == "ayuda" || command == "?") && vida()) {
         out << "Una vida: eres " << plain_name(led_) << ". Vives el día franja a franja.\n"
                "  seguir                 haces lo que tu casa espera y el tiempo corre hasta que pasa algo\n"
@@ -1290,6 +1327,7 @@ bool TextGame::execute_person(std::string_view command_view, std::span<const std
                "  perseguir · encuentro  solo si encabezas la partida de un robo: salir ya, juntar gente o dejarlo,\n"
                "                         y qué haréis si los alcanzáis (P1100)\n"
                "  robos · acusar · ver-ganado · preguntar <robo> <vecino> · dejarlo   solo si encabezas la casa robada\n"
+               "                         («ayuda robos»: los tres caminos para averiguar quién fue)\n"
                "  pedir <casa> [semanas] · pedir <casa> simiente <cultivo>   tu casa pide a una casa pariente\n"
                "  devolver <casa> [porcentaje] · perdonar <casa>   lo que tu casa debe a otra, o lo que otra le debe\n"
             << (options_.details ? "  guardar · cargar · huella · fin\n" : "  guardar · cargar · fin\n");  // QA 0082 (6)

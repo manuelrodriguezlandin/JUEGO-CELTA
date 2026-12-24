@@ -1,0 +1,10 @@
+# QA 3 del robo, punto 2: en la noche de Una vida, desde otra casa, la persecución antes que la
+# reclamación, como en El común (NewsLine::step). Semilla 9: el robo a la casa de Veroblius del 22.
+llevar Caturo
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+fin

@@ -1,0 +1,10 @@
+QA 3 del robo, punto 5 (P1477, Iria §21.19.5): la frase parcial con {lo}, la respuesta según lo sabido y su réplica; una línea por paso y caso.
+opciones: --seed 9 --modo vida --pruebas
+1 «Lo de las dos vacas de los de Veroblius se ha arreglado.»
++ 1 ¿Y en qué ha quedado?  2 Así son las cosas.
++ Burnus: «Devolvieron las dos vacas.»
+1 plantilla 10g robo_casa_devuelto_parte
+- plantilla 10g robo_casa_devuelto,
+- ya no reclaman nada
+- Mejor para todos.
+- {lo}

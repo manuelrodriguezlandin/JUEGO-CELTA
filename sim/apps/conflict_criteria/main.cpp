@@ -1701,8 +1701,8 @@ int run_roles_and_chase(std::int64_t seeds, std::int32_t years, bool check, bool
 
 // W15 (ADR 0063 §16.2.4, §16.6): the text of El común played with «seguir
 // hasta aviso» and the neighbours on, as galsim_texto: the stops by a theft
-// against the nights with a theft to chase (a party prepared). One per night;
-// never more than two.
+// against the thefts to chase (a party prepared). One per theft (P1476: the
+// joint stop of a night with two counts two); never more than two.
 int run_w15(std::int64_t seeds, std::int32_t years, bool check) {
     std::int64_t nights = 0;
     std::int64_t stops = 0;
@@ -1750,7 +1750,7 @@ int run_w15(std::int64_t seeds, std::int32_t years, bool check) {
                 break;
             }
             if (kept) continue;
-            if (days.empty() || days.back() != e.day) days.push_back(e.day);
+            days.push_back(e.day);  // P1476: a joint stop of two thefts counts one per theft
         }
         const auto n = static_cast<std::int64_t>(days.size());
         nights += n;
@@ -1780,7 +1780,7 @@ int run_w15(std::int64_t seeds, std::int32_t years, bool check) {
         std::printf("RI6 del texto, como mucho una parada por robo: %s\n", case_over == 0 ? "cumple" : "NO CUMPLE");
     }
     const double per = nights > 0 ? static_cast<double>(stops) / static_cast<double>(nights) : 0.0;
-    std::printf("W15 (texto, El común, «seguir hasta aviso», %lld partidas de %d años): %lld noches con robo que perseguir, "
+    std::printf("W15 (texto, El común, «seguir hasta aviso», %lld partidas de %d años): %lld robos que perseguir, "
                 "%lld paradas por robo (%.2f por robo; partidas donde no cuadra: %lld; la peor, %lld por robo)\n",
                 static_cast<long long>(seeds), years, static_cast<long long>(nights), static_cast<long long>(stops), per,
                 static_cast<long long>(unmatched), static_cast<long long>(worst));

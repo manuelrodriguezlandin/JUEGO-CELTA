@@ -1,0 +1,9 @@
+# QA 3 del robo, punto 7 (P1478): dado por perdido, pasa a los acabados el mismo día en que se deja.
+robo-forzado Mearus fuera
+dia
+perseguir dejar
+dia
+dejarlo 1
+dia
+robos
+fin

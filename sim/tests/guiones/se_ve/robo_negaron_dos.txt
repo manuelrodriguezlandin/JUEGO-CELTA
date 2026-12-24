@@ -1,0 +1,13 @@
+# QA 3 del robo, punto 4 y P1475: se niegan los dos a sacar el ganado (la marca detrás de cada uno)
+# y los tres caminos en «robos» y en «ayuda robos».
+robo-forzado Mearus
+dia
+perseguir dejar
+dia
+ver-ganado 1 1
+dia
+ver-ganado 1 3
+dia
+robos
+ayuda robos
+fin
