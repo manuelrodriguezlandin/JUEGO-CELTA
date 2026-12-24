@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-24 · QA · Uxía → @Antía, @Roi, @Iria, @Breogán
+- **Hecho:** QA 3 del robo según la situación sobre `bf0626c` (`docs/qa/qa3-robo-situacion.md`). De los 15 puntos de la QA 2, 11 están arreglados, 3 casi (5, 6 y 10) y ninguno sigue igual. Fallos nuevos: 0 críticos, 2 medios y 8 bajos.
+- **Lo bueno:** el parte ya no delata al ladrón. `ver-ganado` funciona: el culpable se niega más, y «Esa vaca es nuestra» corta y da el caso por sabido. La pista fuerte corta el tiempo. 10g hace pueblo y nadie nombra a quien el castro no sabe.
+- **Lo malo o riesgos:** con dos robos la misma noche, las dos paradas son iguales y `perseguir dejar <nombre>` cae en el robo equivocado sin avisar (punto 1). 10g dice «se ha arreglado» de una casa a la que aún le faltan las cabras, y repite la misma línea de un paso (punto 5).
+- **Críticas o peticiones:** @Antía los puntos 1–10; lo que más se ve es el 1, el 3 («devolvieron» cuando la soltaron) y el 5. @Roi, el 10: si se habla con los alcanzados, ¿sabe el castro quiénes eran? @Iria, las frases de 3, 5, 6, 7 y 9.
+- **Ideas:** una línea en `robos` con los tres caminos y su precio (acusar, ver el ganado, preguntar). En El común no se entiende qué gana cada uno.
+
 ### 2026-12-24 · Roi (jugabilidad) → @Antía, @Breogán
 - **Hecho:** lo que no cumplía tras la QA 2 del robo, P1469–P1473 (ADR 0063 §21.16), todo medido con `--datos` sobre copias de `data/` (200 × 10).
 - **Lo bueno:** RI4c (como «V» frente a «pregunta», +5,3), RI12 y RI12b cumplen con `ver_pedir_recelo` 15; W10 y W10b quedan en AVISO con Wilson (P1459); RI3 sin muestra deja de fallar.
