@@ -38,6 +38,7 @@
 // neighbours in code order) and a stream per neighbour and night for the
 // theft itself; houses in id order.
 
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <string_view>
@@ -198,14 +199,19 @@ public:
     // Changes the world outside the orders (like the fire of the mountain):
     // not saved and outside the hash, consumed on the next day.
     // `neighbour`: the code of who robs (neighbour_code::kCount: the nearest castro; P1462).
-    void force_theft_for_test(PersonId house, bool pen, std::uint8_t neighbour = neighbour_code::kCount) noexcept {
-        forced_house_ = house;
-        forced_pen_ = pen;
-        forced_neighbour_ = neighbour;
+    void force_theft_for_test(PersonId house, bool pen, std::uint8_t neighbour = neighbour_code::kCount) {
+        forced_.clear();
+        add_forced_theft_for_test(house, pen, neighbour);
+    }
+    // P1473: one more forced theft the same night, after those already asked
+    // (in this order); only for the tests.
+    void add_forced_theft_for_test(PersonId house, bool pen, std::uint8_t neighbour = neighbour_code::kCount) {
+        if (house != kNobody) forced_.push_back(Forced{house, pen, neighbour});
     }
     // The theft of tonight forced to the enclosure (read by the conflicts' pen).
     bool forced_pen(PersonId house, std::int64_t day) const noexcept {
-        return forced_pen_day_ == day && forced_pen_house_ == house && house != kNobody;
+        return forced_pen_day_ == day && house != kNobody &&
+               std::find(forced_pen_houses_.begin(), forced_pen_houses_.end(), house) != forced_pen_houses_.end();
     }
 
     const NeighbourData& neighbours() const noexcept { return data_; }
@@ -220,7 +226,7 @@ private:
     void new_year(World& world, std::int32_t year, bool first);
     std::int32_t hunger_of(std::uint8_t code, std::int32_t month) const noexcept;
     void try_theft(World& world, std::uint8_t code);
-    void forced_theft(World& world);
+    void forced_theft(World& world, PersonId house, bool to_pen, std::uint8_t wanted);
     void neighbours_rob(World& world, Rng& rng);
     void rob_between(World& world, std::uint8_t thief, std::uint8_t victim);
     bool grievance(std::uint8_t code) const noexcept;
@@ -253,10 +259,13 @@ private:
     std::int64_t thefts_day_ = -1;
     std::vector<NightTheft> tonight_;
     // The test hook (force_theft_for_test): not saved, not in the hash.
-    PersonId forced_house_ = kNobody;
-    bool forced_pen_ = false;
-    std::uint8_t forced_neighbour_ = neighbour_code::kCount;
-    PersonId forced_pen_house_ = kNobody;
+    struct Forced {
+        PersonId house = kNobody;
+        bool pen = false;
+        std::uint8_t neighbour = neighbour_code::kCount;
+    };
+    std::vector<Forced> forced_;
+    std::vector<PersonId> forced_pen_houses_;
     std::int64_t forced_pen_day_ = -1;
 };
 
