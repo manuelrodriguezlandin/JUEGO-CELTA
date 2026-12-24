@@ -1743,10 +1743,10 @@
       "id": "acepta_ver_inocente",
       "tipo": "parametro",
       "unidad": "parte",
-      "valor": 0.6,
+      "valor": 0.7,
       "certeza": "equilibrio",
       "documento": "docs/diseno/conflictos.md",
-      "nota": "Pedir ver su ganado por un mediador (826): acepta si no fue él. conflictos.md §17.5 (P1415–P1417, decisión 0085 §3; [RECONSTRUCCIÓN], Iria §3.6–§3.8). Sin medir."
+      "nota": "Pedir ver su ganado por un mediador (826): acepta si no fue él. conflictos.md §17.5 (P1415–P1417, decisión 0085 §3; [RECONSTRUCCIÓN], Iria §3.6–§3.8). 0,6 → 0,7 en ADR 0063 §21.11.2 (P1461, Roi): negarse es una pista de verdad, no una prueba. Sin medir."
     },
     {
       "id": "acepta_ver_culpable",
@@ -1873,6 +1873,33 @@
       "certeza": "equilibrio",
       "documento": "docs/diseno/conflictos.md",
       "nota": "Acusado pronto (cede_pronto_dias) sin prueba y era él: devuelve la mitad con esta probabilidad en vez de cede_sin_prueba (× cede_fuerza_mult como siempre). ADR 0063 §21.8.3 (P1456, Roi; [RECONSTRUCCIÓN], Iria §21.9.1). 0,30 de Roi; RI4c no llegaba (62,9 frente a 63,1 de «pregunta»), así que 0,35 como dijo Roi, y tampoco llega: §21.10."
+    },
+    {
+      "id": "ver_pedir_recelo",
+      "tipo": "parametro",
+      "unidad": "recelo",
+      "valor": 10,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Pedir que saquen su ganado (826) es decirles que sospechas: recelo con ese vecino siempre (olvido leve), fueran o no ellos; si acepta y está limpio, ver_limpio_recelo se suma. ADR 0063 §21.11.2 (P1461, Roi; [RECONSTRUCCIÓN], Iria §21.12.4). Sin medir."
+    },
+    {
+      "id": "cede_negado_mult",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 1.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Acusar a quien se negó a sacar su ganado en ese robo, y era él: lo que cede (cede_sin_prueba o cede_pronto, × cede_fuerza_mult) por este multiplicador, hasta cede_tope. ADR 0063 §21.11.2 (P1461, Roi). Sin medir."
+    },
+    {
+      "id": "cede_tope",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.6,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Tope de lo que cede el acusado con cede_negado_mult. ADR 0063 §21.11.2 (P1461, Roi). Sin medir."
     }
   ]
 }

@@ -337,15 +337,18 @@ void NeighbourSystem::try_theft(World& world, std::uint8_t code) {
 void NeighbourSystem::forced_theft(World& world) {
     const PersonId house = forced_house_;
     const bool to_pen = forced_pen_;
+    const std::uint8_t wanted = forced_neighbour_;
     forced_house_ = kNobody;
     forced_pen_ = false;
+    forced_neighbour_ = neighbour_code::kCount;
     if (food_ == nullptr || !food_->enabled_for(settlement_)) return;
     const WarParams& w = war_.params;
     const std::int64_t today = world.days_elapsed();
     const std::int32_t year = world.date().year;
-    // The nearest neighbour that exists (a castro, not a group of «los de fuera»).
-    std::uint8_t code = neighbour_code::kCount;
-    for (std::uint8_t c = 0; c < neighbour_code::kCount; ++c) {
+    // The nearest neighbour that exists (a castro, not a group of «los de fuera»),
+    // or the one asked for (P1462).
+    std::uint8_t code = wanted < neighbour_code::kCount && exists(world, wanted, year) ? wanted : neighbour_code::kCount;
+    for (std::uint8_t c = 0; c < neighbour_code::kCount && wanted >= neighbour_code::kCount; ++c) {
         const Neighbour& n = data_.neighbours[c];
         if (n.kind == neighbour_code::kGroup || !exists(world, c, year)) continue;
         if (code == neighbour_code::kCount || n.distance_m < data_.neighbours[code].distance_m) code = c;

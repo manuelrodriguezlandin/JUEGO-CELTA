@@ -1,0 +1,5 @@
+QA 2 del robo, punto 2: con la partida fuera, «dormir» lo dice sin contradecirse.
+opciones: --seed 9 --modo vida
+1 Sales con los que van tras el ganado: hoy no puedes echarte.
+- Te echas a descansar hasta mañana.
+- hoy no puedes quedarte para otra cosa

@@ -1,0 +1,9 @@
+# QA 2 del robo, punto 6 (P1462): «robo-forzado <persona> [cercado] [vecino <n.º>|fuera]»
+# (solo --pruebas) deja jugar la rama de soltar. Semilla 5: roban los del sur a la casa de
+# Mearus; se sale ya y, si sueltan, se va tras ellos.
+robo-forzado Mearus fuera
+dia
+perseguir ya
+encuentro ir-tras-ellos
+dia
+fin

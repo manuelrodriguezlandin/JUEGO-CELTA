@@ -1,0 +1,9 @@
+# QA 2 del robo, punto 4 (P1460, Iria §21.12.3): en el cercado huyen sin el ganado. No hay
+# caso ni reclamación; en «robos», el intento en «Sabidos y acabados». Semilla 12, robo
+# forzado (solo --pruebas) a la casa de Reburrus (la de Mearus), cortado en el cercado.
+robo-forzado Reburrus cercado
+dia
+robos
+dia
+robos
+fin

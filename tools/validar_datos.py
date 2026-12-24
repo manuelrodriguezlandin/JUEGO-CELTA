@@ -3067,6 +3067,9 @@ CONFLICT_PARAMETERS = {
     "acusar_sin_nada_peso": ("peso", 1, 4, "int"),
     "cede_pronto_dias": ("dias", 0, 365, "int"),
     "cede_pronto": ("parte", 0, 1, "num"),
+    "ver_pedir_recelo": ("recelo", 0, 100, "int"),
+    "cede_negado_mult": ("multiplicador", 1, 10, "num"),
+    "cede_tope": ("parte", 0, 1, "num"),
 }
 
 WAR_PARAMETERS = {

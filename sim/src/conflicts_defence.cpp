@@ -353,7 +353,9 @@ void ConflictSystem::plan_chases(World& world) {
         } else {
             c.mode = chase_code::kLeave;  // they ran without the cattle: nothing to chase
         }
-        open_case(world, c);  // 0085 (P1413): what the castro will know of it
+        // 0085 (P1413): what the castro will know of it; P1460: only with heads
+        // out of the enclosure (an attempt that took nothing has no case).
+        if (total(c.heads) > 0) open_case(world, c);
         // P769: with the warning at night and a party going, «En peligro» from now.
         if (c.heard && c.mode != chase_code::kLeave && c.members.size() >= 2) {
             world.record_event(event_kind::kStanceChange, settlement_, war_code::kDanger,

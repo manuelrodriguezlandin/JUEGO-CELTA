@@ -1,0 +1,10 @@
+# QA 2 del robo, punto 2: en Una vida, tras «perseguir dejar» nadie sale y «dormir» te echa.
+# Semilla 9: eres Veroblius; la noche del 21 roban dos vacas de tu casa.
+llevar Veroblius
+seguir
+seguir
+perseguir dejar
+dormir
+dormir
+dormir
+fin

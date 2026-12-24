@@ -1,0 +1,5 @@
+QA 2 del robo, punto 2: «dormir» tras «perseguir dejar» avanza el tiempo.
+opciones: --seed 9 --modo vida
++ Te echas a descansar hasta mañana.
++ — Mañana · 23 de marzo de 300 a. C.
+- Sales con los que van tras el ganado
