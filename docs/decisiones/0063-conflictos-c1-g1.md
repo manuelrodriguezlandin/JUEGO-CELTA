@@ -1972,3 +1972,18 @@ _RI4c, RI5b y CF3 C. Todo es de detalle (0020 §2) y va **sin medir**: lo que si
 4. **`--perseguir` con 150 semillas por defecto (P1468)**, como propone Antía: con 50, unos 30 choques y RI5b son ruido (§21.10). Con `--semillas` menos de 150, la salida da las cifras y un **AVISO de muestra corta** en lugar de NO CUMPLE (en las proporciones sigue P1459, con Wilson). Nueve minutos solo en la tanda de juicio; para mirar rápido sigue habiendo `--semillas`.
 
 **Para Antía, por orden:** (1) P1465: `seen` en `weights` solo con `kHowProof`, las cedidas por escala en la salida de CF3, y medir CF3 (si C sigue fuera, `ajuste` C con la herramienta). (2) P1467: RI5b por vecino, partido en río y lluvia, y RI5c. (3) P1468: 150 por defecto en `--perseguir` y el aviso de muestra corta. (4) P1466, **tras la QA 2**: `cede_pronto` 0,30, RI4c a 30 días, RI4d y RI13 en `--ri4` (con RI12); si RI4c o RI13 fallan, me lo pasas antes de tocar `cede_pronto_parte` o `preguntar_recelo`. **Para Iria:** nada nuevo salvo que haga falta la reserva de P1466 (lo que cede pronto, 0,75: si «devolver algo» le sigue valiendo).
+
+### 21.15 Frases nuevas de la QA 2 del robo y de la maqueta de la despensa (Iria, 24-12-2026)
+
+**Dictamen: apto, con un cambio menor (punto 5); sin veto.** Ninguna frase nombra a quien el castro no sabe: los huecos son `{fuera}` (el castro vecino, que ya se conoce) y `{c}` (la casa robada). No hay «semana», «culpable», «prueba» ni «testigo», ni nada que delate otra época.
+
+1. «Sales con los que van tras el ganado: hoy no puedes echarte.» (`person_mode.cpp`, `dormir`): **vale tal cual**. Usa «echarte», como la ayuda de `dormir`.
+2. «En Una vida vas tú: preguntar <robo> <vecino>»: **vale**. Es una línea de ayuda, no habla de nadie del mundo.
+3. Pie de `robos` en Una vida («… preguntar <robo> <vecino> (vas tú) … solo si encabezas la casa robada»): **vale**. Coincide con la ayuda de `person_mode.cpp`.
+4. «ROBOS SABIDOS · la reclamación sigue»: **vale**.
+5. «acabó: lo dieron por perdido»: **cambio menor**. Mantener el pasado, pero que case con la línea vecina de la fase en curso («lo dan por perdido»). Propongo «acabó: se dio por perdido», sin sujeto, porque en la lista ya acabada lo decide la casa robada y no hace falta repetirla. Si se prefiere no tocarlo, la frase actual también es aceptable.
+6. La franja «Preguntar donde viven {fuera}»: **vale**. Es lo que se ve y no dice ni el rumbo ni quién fue.
+7. «Vuelves de donde viven {fuera}: «…»»: **vale**. Lo que va entre comillas son las respuestas de §21.12, ya revisadas.
+8. En «sabes», «lo del robo a {c}»: **vale**. «El robo a [la casa]» es castellano llano y no supone saber quién robó.
+
+**Despensa (maqueta X2, `despensa-v2.md` §2.5): «unos N kg por encima de lo justo» y «faltan unos N kg» valen.** Son frases de la capa de gestión, no habla de personajes. El kilo ya está aceptado en toda la despensa como unidad de interfaz. «Lo justo» y «unos» dicen lo que se ve sin fingir una exactitud que nadie tenía. En la lámina se leen bien. Solo un aviso: que no pasen a los diálogos, donde nadie del castro habla en kilos (allí se dice «sobra», «no llega» o «hasta la siega»).
