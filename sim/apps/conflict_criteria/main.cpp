@@ -26,14 +26,16 @@
 //  - W4: violent deaths over all deaths (stage 4 brings the clash; today 0).
 //  - Matiz 1a (0058): thefts between neighbours a year, the news.
 //  - Stage 3a (ADR 0063 §11.5), measured with «Tranquilos»: CF3 the outcomes
-//    of every B and C conflict at ±5 points of §5.2 with P709; CF5 every
+//    of every B and C conflict at ±5 points of §5.2 with P709 (the thefts
+//    with the thief known and without the beast seen, P1454: those RI10
+//    judges, shown apart); CF5 every
 //    conflict traced to its origin (62, or the 54 of a fight); CF8 revenge
 //    chains of more than 3 links < 5 %; CF12 open conflicts with our castro
 //    at once (mean <= 2, max <= 5, none above conflictos_abiertos_max with a
 //    neighbour); CF24 heads back to their house (cattle x3): B 45-65 %, C
 //    35-55 %, never more than stolen; CF23 (P751) games ending with a pair
-//    of neighbours still in a break (its account open, P714) <= 30 %, at 10
-//    and at 50 years (the games with a grave break, forgotten in 20-30
+//    of neighbours still in a break (its account open, P714) <= 33 % at 10
+//    years (P1455) and <= 35 % at 50 (the games with a grave break, forgotten in 20-30
 //    years, shown without a limit).
 //  - Stage 3b (ADR 0063 §12.6), the causes inside, with the zones the help
 //    suggests marked in our castro: CF1 conflicts a year (A also without
@@ -67,6 +69,9 @@
 //    in the run; W16 the living with a lasting sequel (not the scar), sampled
 //    each year and scaled to a castro of 50: mean 0.5-1.5, no game above 5
 //    at once (judged with --anios 50).
+//  P1459: a share of fewer than 300 cases (W14, RI1-RI3, RI5, RI8, RI10, RP1b)
+//  is judged with its 95 % Wilson interval: inside, it meets; outside but
+//  touching, «AVISO»; all outside, it fails. CF21 is judged only at 50 years.
 //  With --anios above 10 (P920), CF2, CF25, CF27, W10 and W10b are shown without a
 //  verdict (calibrated for the first decade) and CF23 is judged with <= 35 %;
 //  so are CF12 and CF24-4 (P1083), with «AVISO» if B < 55 % or a maximum of
@@ -121,6 +126,35 @@ using namespace galsim;
 
 namespace {
 
+// P1459 (ADR 0063 §21.8.6): a share of fewer than kSmallSample cases is judged
+// with the 95 % Wilson interval: inside the target, it meets; outside but with
+// the interval touching it, «AVISO»; the whole interval outside, it fails.
+// One definition for every such criterion of this tool.
+constexpr std::int64_t kSmallSample = 300;
+struct WilsonShare {
+    double pct = 0;  // the figure
+    double lo = 0;   // the 95 % Wilson interval, in %
+    double hi = 0;
+};
+WilsonShare wilson(std::int64_t hits, std::int64_t n) {
+    if (n <= 0) return {};
+    const double z = 1.96;
+    const double nn = static_cast<double>(n);
+    const double p = static_cast<double>(hits) / nn;
+    const double mid = (p + z * z / (2 * nn)) / (1 + z * z / nn);
+    const double half = z * std::sqrt(p * (1 - p) / nn + z * z / (4 * nn * nn)) / (1 + z * z / nn);
+    return {100 * p, 100 * (mid - half), 100 * (mid + half)};
+}
+enum class Judged { kMeets, kWarning, kFails };
+// The share hits/n against [lo, hi] (in %); with n >= kSmallSample, the figure alone.
+Judged judge_share(std::int64_t hits, std::int64_t n, double lo, double hi) {
+    if (n <= 0) return Judged::kFails;
+    const WilsonShare s = wilson(hits, n);
+    if (s.pct >= lo && s.pct <= hi) return Judged::kMeets;
+    if (n >= kSmallSample) return Judged::kFails;
+    return s.hi >= lo && s.lo <= hi ? Judged::kWarning : Judged::kFails;
+}
+
 struct Count {
     // QA 1 of the 4b in the text (ADR 0063 §20.8): VG1, the night watch to a
     // mother (late pregnancy, postpartum, a baby at the breast); PL1c, the
@@ -161,6 +195,8 @@ struct Count {
     std::array<std::int64_t, conflict_scale::kCount> returned{};
     // P1428: CF3 and CF24-4 over every claim, the known and the never known (shown).
     std::array<std::array<std::int64_t, conflict_code::kOutcomes>, conflict_scale::kCount> outcomes_all{};
+    // P1454: the claims with the beast seen (RI10 judges them), apart from CF3.
+    std::array<std::array<std::int64_t, conflict_code::kOutcomes>, conflict_scale::kCount> outcomes_seen{};
     std::array<std::int64_t, conflict_scale::kCount> stolen_all{};
     std::array<std::int64_t, conflict_scale::kCount> returned_all{};
     std::int64_t returned_too_much = 0;
@@ -542,10 +578,12 @@ void count_conflicts(const World& world, const ConflictSystem& cs, std::int32_t 
     // event, or the claim it joined) and the day the thief came to be known.
     const std::span<const TheftCase> cases = cs.theft_cases();
     std::vector<std::int64_t> known_day(cases.size() + 1, -1);
+    std::vector<std::int64_t> seen_day(cases.size() + 1, -1);  // P1454: the beast seen (the 121 by kHowProof)
     for (const Event& e : world.events().events()) {
         if (e.kind != event_kind::kTheftKnowledge || theft_code::state_of(e.value) != theft_code::kKnown) continue;
         const std::uint32_t n = theft_code::number_of(e.value);
         if (n >= 1 && n <= cases.size() && known_day[n] < 0) known_day[n] = e.day;
+        if (n >= 1 && n <= cases.size() && seen_day[n] < 0 && theft_code::how_of(e.value) == theft_code::kHowProof) seen_day[n] = e.day;
     }
     const auto case_of = [&](const Conflict& k) -> const TheftCase* {
         for (const TheftCase& t : cases) {
@@ -686,7 +724,10 @@ void count_conflicts(const World& world, const ConflictSystem& cs, std::int32_t 
             if (!again) c.stolen_unknown += std::max<std::int64_t>(0, 3 * st[food_code::kCattle] + st[food_code::kSheep] + st[food_code::kGoat] - stayed);
             c.returned_unknown += std::max<std::int64_t>(0, 3 * k.returned[food_code::kCattle] + k.returned[food_code::kSheep] + k.returned[food_code::kGoat] - stayed);
         }
-        if (k.scale < conflict_scale::kCount && !unknown) ++c.outcomes[k.scale][k.outcome];
+        const TheftCase* tc = theft ? case_of(k) : nullptr;
+        const bool beast_seen = tc != nullptr && seen_day[tc->number] >= 0 && seen_day[tc->number] <= k.closed;
+        if (k.scale < conflict_scale::kCount && !unknown && !beast_seen) ++c.outcomes[k.scale][k.outcome];
+        if (k.scale < conflict_scale::kCount && !unknown && beast_seen) ++c.outcomes_seen[k.scale][k.outcome];
         if (k.scale < conflict_scale::kCount) ++c.outcomes_all[k.scale][k.outcome];
         if (k.house == kNobody && k.outcome == conflict_code::kBreak) {
             for (const Grudge& g : cs.grudges()) {
@@ -1473,9 +1514,12 @@ int run_roles_and_chase(std::int64_t seeds, std::int32_t years, bool check, bool
         std::printf("PR2c (P1452) por robo perseguido: cabezas «ya» × %.2f de «juntar» (>= 1,2), choques × %.2f (>= 2); "
                     "heridos por robo «ya» %.3f, «juntar» %.3f\n",
                     heads_x, clash_x, per_chase(now.wounds, now.chased), per_chase(gather.wounds, gather.chased));
-        if (per_chase(now.wounds, now.chased) <= per_chase(gather.wounds, gather.chased)) {
-            std::printf("  AVISO: «ya» no hiere más que «juntar» (a Roi, P1452)\n");
-        }
+        // PR2d (P1457): per chased theft, «ya» wounds >= 1.3 x «juntar».
+        const double wounds_x = per_chase(gather.wounds, gather.chased) > 0
+                                    ? per_chase(now.wounds, now.chased) / per_chase(gather.wounds, gather.chased)
+                                    : 0.0;
+        const bool pr2d = wounds_x >= 1.3;
+        std::printf("PR2d (P1457) heridos por robo perseguido «ya» × %.2f de «juntar» (>= 1,3)\n", wounds_x);
         // RI5b (P1447): of the unheard thefts chased with «ya», caught with the trail lost <= 0.6 x with it.
         const double ri5b_lost = pct(now.caught_lost, now.chased_lost);
         const double ri5b_trail = pct(now.caught_trail, now.chased_trail);
@@ -1504,10 +1548,11 @@ int run_roles_and_chase(std::int64_t seeds, std::int32_t years, bool check, bool
             std::printf("PR2c por robo perseguido, cabezas «ya» >= 1,2 × y choques >= 2 × «juntar» (P1452): %s\n",
                         pr2c ? "cumple" : "NO CUMPLE");
             std::printf("RI5b alcanzados sin rastro <= 0,6 × con rastro (P1447): %s\n", ri5b ? "cumple" : "NO CUMPLE");
+            std::printf("PR2d heridos por robo «ya» >= 1,3 × «juntar» (P1457): %s\n", pr2d ? "cumple" : "NO CUMPLE");
             std::printf("PR2b vuelven sin nada, «ya» >= 1,5 × «juntar» (× %.2f, P1185): %s\n",
                         e_gather > 0 ? e_now / e_gather : 0.0, pr2b ? "cumple" : "NO CUMPLE");
         }
-        ok = ok && pr1 && pr2c && pr2b && ri5b;
+        ok = ok && pr1 && pr2c && pr2b && ri5b && pr2d;
     }
     return check && !ok ? 1 : 0;
 }
@@ -1701,6 +1746,9 @@ struct Ri4 {
     std::int64_t ask_guilty_clean = 0;
     std::int64_t ask_innocent = 0;
     std::int64_t ask_innocent_clean = 0;
+    std::int64_t thefts = 0;  // RI4c (P1456): the thefts against us (cases) in the game
+    std::int64_t ceded = 0;   // RI4c: accusations that got half back
+    std::int64_t early = 0;   // RI4c: accusations within cede_pronto_dias
 };
 
 // RI4: `mode` 0 «solo con prueba», 1 «acusa a la primera»; RI9 (P1443): 2
@@ -1781,6 +1829,7 @@ bool play_ri4(std::uint64_t seed, std::int32_t years, int mode, Ri4& r) {
             r.back += 3 * c.returned[food_code::kCattle] + c.returned[food_code::kSheep] + c.returned[food_code::kGoat];
         }
     }
+    for (const TheftCase& k : setup.conflicts->theft_cases()) r.thefts += k.day > start ? 1 : 0;
     for (const Event& e : world.events().between(start + 1, end)) {
         if (e.kind == event_kind::kAskBack) {
             const std::uint32_t n = theft_code::number_of(e.value);
@@ -1798,6 +1847,10 @@ bool play_ri4(std::uint64_t seed, std::int32_t years, int mode, Ri4& r) {
         }
         if (e.kind != event_kind::kAccusation) continue;
         ++r.accused;
+        r.ceded += theft_code::act_of(e.value) == theft_code::kCeded ? 1 : 0;
+        if (const TheftCase* k = setup.conflicts->theft_case(theft_code::number_of(e.value)); k != nullptr) {
+            r.early += setup.conflicts->early_accusation(*k, e.day) ? 1 : 0;
+        }
         r.falsely += theft_code::act_of(e.value) == theft_code::kFalse ? 1 : 0;
         if (theft_code::act_of(e.value) == theft_code::kFalse) r.false_at.emplace_back(e.day - start, static_cast<std::uint8_t>(e.object));
         for (const Event& f : world.events().between(e.day, e.day)) {
@@ -1876,7 +1929,18 @@ int run_ri4(std::int64_t seeds, std::int32_t years, bool check) {
     const bool ri9 = ask.ask_guilty > 0 && ask.ask_innocent > 0 && seen >= 15 && seen <= 35 && clean_guilty <= 20 &&
                      clean_innocent >= 25 && clean_innocent <= 45;
     if (check) std::printf("RI9 preguntar responde (P1443): %s\n", ri9 ? "cumple" : "NO CUMPLE");
-    return check && !(more && costs && ri9) ? 1 : 0;
+    // RI4c (P1456): accusing early (within cede_pronto_dias) pays: >= 3 points
+    // more back than asking once; asking shows its days out (one a return).
+    const double gain = pct(first.back, first.stolen) - pct(ask.back, ask.stolen);
+    const std::int64_t days_out = ask.ask_guilty + ask.ask_innocent;
+    std::printf("RI4c «acusa a la primera» %.1f %% frente a «pregunta una vez» %.1f %% (%+.1f puntos; >= 3); «pregunta», persona-días fuera "
+                "%lld en %lld robos (%.2f por robo, sin juzgar); «acusa a la primera»: %lld acusaciones, %lld pronto, %lld ceden\n",
+                pct(first.back, first.stolen), pct(ask.back, ask.stolen), gain, static_cast<long long>(days_out),
+                static_cast<long long>(ask.thefts), ask.thefts > 0 ? static_cast<double>(days_out) / static_cast<double>(ask.thefts) : 0.0,
+                static_cast<long long>(first.accused), static_cast<long long>(first.early), static_cast<long long>(first.ceded));
+    const bool ri4c = gain >= 3.0;
+    if (check) std::printf("RI4c acusar pronto recupera >= 3 puntos más que preguntar (P1456): %s\n", ri4c ? "cumple" : "NO CUMPLE");
+    return check && !(more && costs && ri9 && ri4c) ? 1 : 0;
 }
 
 int main(int argc, char** argv) {
@@ -2038,6 +2102,18 @@ int main(int argc, char** argv) {
             }
             std::printf("\n");
         }
+        for (std::uint8_t sc = conflict_scale::kB; sc <= conflict_scale::kC; ++sc) {
+            // P1454: the claims with the beast seen (RI10 judges them), shown apart.
+            std::int64_t n = 0;
+            for (const std::int64_t v : calm.outcomes_seen[sc]) n += v;
+            n -= calm.outcomes_seen[sc][conflict_code::kRecovered];
+            std::printf("  CF3 %s con la res vista (sin juzgar, P1454; RI10; %lld cerrados): ", sc == conflict_scale::kB ? "B" : "C",
+                        static_cast<long long>(n));
+            for (std::size_t i = 0; i < kShown.size(); ++i) {
+                std::printf("%s %.1f · ", std::string(kConflictOutcomeIds[kShown[i]]).c_str(), pct(calm.outcomes_seen[sc][kShown[i]], n));
+            }
+            std::printf("\n");
+        }
         std::printf("  RI7 reclamaciones sin saber nunca quién fue (aparte de CF3 y CF24-4, P1428): %lld; vuelve a su casa %.1f %% (30–50)\n",
                     static_cast<long long>(calm.claims_unknown), pct(calm.returned_unknown, calm.stolen_unknown));
         std::printf("  recuperado (aparte de CF3): B %lld, C %lld\n",
@@ -2056,8 +2132,8 @@ int main(int argc, char** argv) {
         std::printf("  CF24-4 con todos los robos (sin juzgar, P1428): B %.1f %%, C %.1f %%\n",
                     pct(calm.returned_all[conflict_scale::kB], calm.stolen_all[conflict_scale::kB]),
                     pct(calm.returned_all[conflict_scale::kC], calm.stolen_all[conflict_scale::kC]));
-        std::printf("  CF23 partidas con un par de vecinos en ruptura al final (cuenta abierta): %.1f %% (<= 30, a 10 y a "
-                    "50 años, P751); con alguna ruptura grave (20–30 años, sin límite): %.1f %%\n",
+        std::printf("  CF23 partidas con un par de vecinos en ruptura al final (cuenta abierta): %.1f %% (<= 33 a 10 años, P1455; "
+                    "<= 35 a más, P920); con alguna ruptura grave (20–30 años, sin límite): %.1f %%\n",
                     pct(calm.open_break_games, calm.games), pct(calm.grave_break_games, calm.games));
         std::printf("  mediaciones de un vecino al año: %.2f; venganzas contra nosotros: %.2f al año, pagadas %lld, "
                     "cabezas sin pagar %lld\n",
@@ -2336,6 +2412,17 @@ int main(int argc, char** argv) {
         std::printf("%s: %s\n", name, pass ? "cumple" : "NO CUMPLE");
         ok = ok && pass;
     };
+    // P1459: a share, with its cases and (below kSmallSample) its Wilson interval.
+    const auto verdict_share = [&ok](const char* name, std::int64_t hits, std::int64_t n, double lo, double hi, bool judge = true) {
+        const Judged j = judge_share(hits, n, lo, hi);
+        const WilsonShare s = wilson(hits, n);
+        const char* word = judge ? (j == Judged::kMeets ? "cumple" : j == Judged::kWarning ? "AVISO" : "NO CUMPLE")
+                                 : (j == Judged::kMeets ? "cumpliría" : j == Judged::kWarning ? "aviso" : "no cumpliría");
+        std::printf("%s: %s (%.1f %% de %lld", name, word, s.pct, static_cast<long long>(n));
+        if (n < kSmallSample) std::printf("; Wilson 95 %% %.1f–%.1f", s.lo, s.hi);
+        std::printf(")%s\n", judge ? "" : " (sin juzgar a más de 10 años, P920)");
+        if (judge) ok = ok && j != Judged::kFails;
+    };
     std::printf("\n");
     verdict("W1 emparentados", kin < 0.05);
     verdict("W1 comarca (cada uno 0,08–0,2; juntos <= 0,4; P681)", near_min >= 0.08 && near_max <= 0.2 && near <= 0.4);
@@ -2377,8 +2464,8 @@ int main(int argc, char** argv) {
         // and at 50 years (run it with --anios 50); the grave breaks (20-30
         // years) are shown without a limit (they are the news).
         verdict(years > 10 ? "CF23 pares de vecinos aún en ruptura al final (<= 35 % a más de 10 años, P920)"
-                           : "CF23 pares de vecinos aún en ruptura al final (<= 30 % de las partidas, P751)",
-                pct(calm.open_break_games, calm.games) <= (years > 10 ? 35.0 : 30.0));
+                           : "CF23 pares de vecinos aún en ruptura al final (<= 33 % de las partidas, P751, P1455)",
+                pct(calm.open_break_games, calm.games) <= (years > 10 ? 35.0 : 33.0));
         verdict("CF1 conflictos al año (A 2,7–4,1 con y sin vecinos; B <= 3; C 0,2–1)", cf1);
         const auto judged = [&](const char* name, bool pass) {
             if (decade) {
@@ -2428,50 +2515,37 @@ int main(int argc, char** argv) {
         verdict("W3 robos sin muertos (>= 85 %)", w3 >= 85.0);
         verdict("W4 / CF6 muertes violentas (0,2–0,8 ‰ al año; <= 2 de 100 partidas con 5 o más, P919)",
                 rate >= 0.2 && rate <= 0.8 && calm.games_5 * 100 <= 2 * calm.games);
-        verdict("CF21 muertes de dentro (0,2–1 por siglo en un castro de 50)", cf21 >= 0.2 && cf21 <= 1.0);
+        // P1459: CF21 is judged only at 50 years (P920); at 10, two deaths say nothing.
+        if (years >= 50) {
+            verdict("CF21 muertes de dentro (0,2–1 por siglo en un castro de 50)", cf21 >= 0.2 && cf21 <= 1.0);
+        } else {
+            std::printf("CF21 muertes de dentro (0,2–1 por siglo en un castro de 50): %.2f (informe; se juzga a 50 años, P1459)\n", cf21);
+        }
         judged("CF27 la persecución sin jugador (alcanzados 33–60 %, sueltan y huyen 50–75 %, choque 15–35 %, 0,7–3 heridos; P918, P1327, P1420)",
                chased >= 70 && caught >= 33 && caught <= 60 && drop >= 50 && drop <= 75 && clash >= 15 && clash <= 35 &&
                    per_clash >= 0.7 && per_clash <= 3);
         judged("W10 se cede antes de la mitad (>= 75 %, P917, P1182)", w10 >= 75.0);
         judged("W10b se cede antes de la mitad, lado que cede de 3 o más (>= 90 %, P1182)", w103 >= 90.0);
-        verdict("W14 «ya» con aviso, comarca (40–70 %)", w14 >= 40 && w14 <= 70);
+        verdict_share("W14 «ya» con aviso, comarca (40–70 %, P1459)", calm.w14_caught, calm.w14_tries, 40, 70);
         {
-            const double ri1 = pct(calm.ri_first_known, calm.ri_cases);
-            const double ri2 = pct(calm.ri2_proof, calm.ri2_unknown);
-            judged("RI1 robos sabidos el primer día (40–70 %, P1413)", ri1 >= 40 && ri1 <= 70);
-            judged("RI2 con prueba antes de 90 días, sin jugador (15–40 %, P1414)", ri2 >= 15 && ri2 <= 40);
-            verdict("RI3 acusaciones en falso sin jugador (<= 10 %, P1417)", calm.ri_false * 10 <= calm.ri_accused);
-            verdict("RI5 rastro perdido con lluvia (>= 75 %, P1414)", pct(calm.ri5_lost, calm.ri5_rain) >= 75);
-            verdict("RI10 con la res vista vuelve algo (>= 50 %, P1444)", calm.ri10_seen > 0 && pct(calm.ri10_back, calm.ri10_seen) >= 50);
+            verdict_share("RI1 robos sabidos el primer día (40–70 %, P1413)", calm.ri_first_known, calm.ri_cases, 40, 70, decade);
+            verdict_share("RI2 con prueba antes de 90 días, sin jugador (15–40 %, P1414)", calm.ri2_proof, calm.ri2_unknown, 15, 40, decade);
+            verdict_share("RI3 acusaciones en falso sin jugador (<= 10 %, P1417)", calm.ri_false, calm.ri_accused, 0, 10);
+            verdict_share("RI5 rastro perdido con lluvia (>= 75 %, P1414)", calm.ri5_lost, calm.ri5_rain, 75, 100);
+            verdict_share("RI10 con la res vista vuelve algo (>= 50 %, P1444)", calm.ri10_back, calm.ri10_seen, 50, 100);
             verdict("RI6 (núcleo) como mucho una pista que corta por robo", calm.ri6_over == 0);
             const double ri7 = pct(calm.returned_unknown, calm.stolen_unknown);
             verdict("RI7 vuelve de lo robado sin saber nunca quién fue (30–50 %, P1428)", ri7 >= 30 && ri7 <= 50);
             if (ri7 < 30) std::printf("RI7 AVISO: el robo sin culpable es una pérdida segura\n");
-            // RI8: 1 - testigo_noche_falla by construction; with ~120 clues
-            // the 95 % interval (Wilson) is about ±6 points: it must meet 80-90.
-            const double n8 = static_cast<double>(calm.ri8_clues);
-            const double p8 = n8 > 0 ? static_cast<double>(calm.ri8_right) / n8 : 0.0;
-            const double z = 1.96;
-            const double mid = n8 > 0 ? (p8 + z * z / (2 * n8)) / (1 + z * z / n8) : 0.0;
-            const double half = n8 > 0 ? z * std::sqrt(p8 * (1 - p8) / n8 + z * z / (4 * n8 * n8)) / (1 + z * z / n8) : 0.0;
-            std::printf("RI8 acertadas %.1f %% de %lld; intervalo del 95 %% %.1f–%.1f\n", 100 * p8, static_cast<long long>(calm.ri8_clues),
-                        100 * (mid - half), 100 * (mid + half));
-            verdict("RI8 la pista del habla de noche acierta (80–90 %, P1432; el intervalo del 95 % toca 80–90)",
-                    calm.ri8_clues > 0 && 100 * (mid + half) >= 80 && 100 * (mid - half) <= 90);
+            // RI8: 1 - testigo_noche_falla by construction (about 120 clues: P1459).
+            verdict_share("RI8 la pista del habla de noche acierta (80–90 %, P1432)", calm.ri8_right, calm.ri8_clues, 80, 90);
             const double rp1 = pct(calm.rp1_pen, calm.rp1_heard);
             verdict("RP1 robos oídos cortados en el cercado (15–35 %) y de ellos ganado entero en casa (>= 55 %, P1411)",
                     calm.rp1_pen > 0 && rp1 >= 15 && rp1 <= 35 && pct(calm.rp1_whole, calm.rp1_pen) >= 55);
-            // RP1b (P1435): of the fights at the enclosure, they give way 35-60 %;
-            // about 40 fights a run, so the 95 % interval (Wilson) must touch it.
-            const double nb = static_cast<double>(calm.rp1_fight);
-            const double pb = nb > 0 ? static_cast<double>(calm.rp1_fight_won) / nb : 0.0;
-            const double midb = nb > 0 ? (pb + z * z / (2 * nb)) / (1 + z * z / nb) : 0.0;
-            const double halfb = nb > 0 ? z * std::sqrt(pb * (1 - pb) / nb + z * z / (4 * nb * nb)) / (1 + z * z / nb) : 0.0;
-            std::printf("RP1b peleas del cercado %lld, ceden ellos %.1f %%; intervalo del 95 %% %.1f–%.1f; heridos nuestros por pelea %.2f\n",
-                        static_cast<long long>(calm.rp1_fight), 100 * pb, 100 * (midb - halfb), 100 * (midb + halfb),
-                        nb > 0 ? static_cast<double>(calm.rp1_wounded) / nb : 0.0);
-            verdict("RP1b en la pelea del cercado ceden ellos (35–60 %, P1435; el intervalo del 95 % toca 35–60)",
-                    calm.rp1_fight > 0 && 100 * (midb + halfb) >= 35 && 100 * (midb - halfb) <= 60);
+            // RP1b (P1435): of the fights at the enclosure, they give way 35-60 % (about 40 fights: P1459).
+            std::printf("RP1b heridos nuestros por pelea del cercado %.2f\n",
+                        calm.rp1_fight > 0 ? static_cast<double>(calm.rp1_wounded) / static_cast<double>(calm.rp1_fight) : 0.0);
+            verdict_share("RP1b en la pelea del cercado ceden ellos (35–60 %, P1435)", calm.rp1_fight_won, calm.rp1_fight, 35, 60);
         }
         verdict("AT1 coste de estar atentos", at1_days >= 20 && at1_days <= 70 && at1_danger <= 3 && at1_milk <= 1.5);
         verdict("W12 piden ir sin jugador (<= 1 cada 10 años; alguna en la tanda)", w12_decade <= 1.0 && calm.asks_yes >= 1);

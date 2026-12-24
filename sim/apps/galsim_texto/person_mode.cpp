@@ -1282,6 +1282,7 @@ bool TextGame::execute_person(std::string_view command_view, std::span<const std
                "  dias <N>               vives N días siguiendo a tu casa, una línea por día\n"
                "  perseguir · encuentro  solo si encabezas la partida de un robo: salir ya, juntar gente o dejarlo,\n"
                "                         y qué haréis si los alcanzáis (P1100)\n"
+               "  robos · acusar · ver-ganado · preguntar <robo> <vecino> · dejarlo   solo si encabezas la casa robada\n"
                "  pedir <casa> [semanas] · pedir <casa> simiente <cultivo>   tu casa pide a una casa pariente\n"
                "  devolver <casa> [porcentaje] · perdonar <casa>   lo que tu casa debe a otra, o lo que otra le debe\n"
             << (options_.details ? "  guardar · cargar · huella · fin\n" : "  guardar · cargar · fin\n");  // QA 0082 (6)
@@ -1933,7 +1934,7 @@ std::string TextGame::cut_words(const TimeCut& c) const {
         case cut_code::kAssemblyEve: return "mañana es la asamblea";
         // P806 (Antía's words, for Iria): a fight of her house, her house set aside.
         case cut_code::kConflict:
-            if (c.detail == cut_conflict::kTheftCase) return "lo que se sabe del robo de tu casa";  // P1449 (Iria §21.6.1, the title)
+            if (c.detail == cut_conflict::kTheftCase) return "se sabe más del robo de tu casa";  // P1449 (Iria §21.9.2)
             if (c.detail == cut_conflict::kLeaveWarning) {  // P946 (Antía's words, for Iria)
                 return "en " + conflict_house(static_cast<PersonId>(c.who)) + " hablan de irse por lo de tu casa";
             }

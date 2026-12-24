@@ -332,6 +332,8 @@ constexpr ParamSlot<ConflictParams> kConflictParameters[] = {
     {"preguntar_limpio", "parte", nullptr, &ConflictParams::ask_clean, 0, 1},
     {"preguntar_limpio_falso", "parte", nullptr, &ConflictParams::ask_clean_false, 0, 1},
     {"acusar_sin_nada_peso", "peso", &ConflictParams::unpointed_weight, nullptr, 1, 4},
+    {"cede_pronto_dias", "dias", &ConflictParams::cede_early_days, nullptr, 0, 365},
+    {"cede_pronto", "parte", nullptr, &ConflictParams::cede_early, 0, 1},
 };
 
 constexpr ParamSlot<WarParams> kWarParameters[] = {
@@ -428,6 +430,7 @@ constexpr ParamSlot<WarParams> kWarParameters[] = {
     {"ir_tras_recelo", "recelo", &WarParams::after_distrust, nullptr, 0, 100},
     {"ir_tras_alcance", "parte", nullptr, &WarParams::after_reach, 0, 1},
     {"rastro_alcance", "multiplicador", nullptr, &WarParams::trail_lost_reach, 0, 1},
+    {"herida_ya", "multiplicador", nullptr, &WarParams::wound_hasty, 1, 5},
     {"cercado_vigia", "parte", nullptr, &WarParams::pen_lookout, 0, 1},
     {"cercado_sin_vigia", "parte", nullptr, &WarParams::pen_no_lookout, 0, 1},
     {"cercado_huyen_todo", "parte", nullptr, &WarParams::pen_flee_all, 0, 1},

@@ -1,0 +1,11 @@
+# ADR 0063 §21.8.3 (P1456) y §21.9.1 de Iria: acusar en los 10 días tras el
+# robo lo dice en el aviso de «acusar»; pasado el plazo, no. Semilla 42: el
+# robo del 13-IV; se acusa el 15-IV (pronto) y otra vez a otro vecino el 29-IV.
+seguir hasta aviso
+perseguir dejar
+dia
+acusar 1 4
+semana
+semana
+acusar 1 1
+fin

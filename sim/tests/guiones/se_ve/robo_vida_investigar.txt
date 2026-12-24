@@ -1,6 +1,7 @@
 # ADR 0063 §21.5.10 (P1449): en Una vida, «robos» se lee y quien encabeza la casa
 # robada da las órdenes del caso. Semilla 9: eres Veroblius; la segunda noche
 # (robo-forzado, solo --pruebas) se llevan dos cabras de tu casa y no se sabe quién fue.
+# Iria §21.9.3–§21.9.4: «preguntar» en segunda persona y la línea de la ayuda.
 llevar Veroblius
 seguir
 seguir
@@ -13,5 +14,7 @@ seguir
 seguir
 dormir
 robos
+preguntar 2 1
+ayuda
 dejarlo 2
 fin

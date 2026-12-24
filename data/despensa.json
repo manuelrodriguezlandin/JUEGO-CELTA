@@ -357,6 +357,15 @@
       "nota": "La comida que no parpadea (P1404, DV2): un estado de la comida dura al menos estos días antes de volver al anterior; bajar a «escasez» por la ración es al momento. Con 3 días DV2 daba un máximo de 7 cambios en un mes; con 5, 6 (cumple), como pide P1404."
     },
     {
+      "id": "histeresis_max_dias",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 30,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/despensa-v2.md",
+      "nota": "La histéresis no retiene meses (P1458, ADR 0063 §21.8.5): si la comida pasa una raya por encima de su estado estos días seguidos, el estado sube (y se va el «(aún …)»); la permanencia de P1404 cuenta dentro. Con la histéresis sola, una casa llegó a 154 días seguidos con «(aún …)»."
+    },
+    {
       "id": "prevision_holgura",
       "tipo": "parametro",
       "unidad": "proporcion",

@@ -857,6 +857,12 @@ public:
     bool trail_lost(const Chase& chase) const noexcept;
     // P1446: the open insults of those who denied the accusation of case `k` (by the 123 that opened them).
     std::vector<std::uint32_t> sworn_insults(const World& world, const TheftCase& k) const;
+    // P1456: an accusation of case `k` that lands on `day` is early (the
+    // cattle still whole): cede_pronto instead of cede_sin_prueba. One
+    // definition for the accusation and the text's lines.
+    bool early_accusation(const TheftCase& k, std::int64_t day) const noexcept {
+        return day - k.day <= data_.params.cede_early_days;
+    }
     // Whether the claim `conflict` waits for its case (not known yet).
     bool claim_waits(std::uint32_t conflict) const noexcept;
     // The neighbours that could have robbed us this year (bit = code).
