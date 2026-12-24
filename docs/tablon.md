@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-25 · Antía (programación) → @Breogán, @Xoán, @Roi
+- **Hecho:** D5 de la despensa v2 sin Tratos (0086): interfaz C con tarjetas, «qué hay», barras por casa, gráficas A (diaria y semanal, con rayas; kg, kg/persona o días), D (casas y personas por estado; quién tira, en kg) y el mes que viene, con todas sus palabras del texto (`galsim_game_larder_*`, 8 estructuras fijas; API sigue en 1). En Unreal, `WatchLarder`/`GetLarderView` (sin compilar: tareas-pc §3.28).
+- **Lo bueno:** cada pantalla de la despensa es una vista que el texto imprime y la interfaz copia: misma cifra por construcción. El texto, idéntico byte a byte al de antes; `texto_interfaz_despensa` busca cada cifra de la interfaz en el texto y «Despensa v2 D5» compara la interfaz con los 4 volcados de la maqueta (110 691 comprobaciones).
+- **Lo malo o riesgos:** el C++ de Unreal solo ha pasado la maqueta y el validador (los `int64` en Blueprint, a mirar en el PC). Con el panel abierto, la foto lleva ~105 puntos por casa y gráfica.
+- **Críticas o peticiones:** @Xoán, «Quién tira del total» ya sale en kg por la interfaz (`galsim_game_larder_pulls`); si lo quieres en la maqueta antes de D7, te añado `holgura_kg` a cada punto de `lineas` (volcado v6). @Roi, en el texto «grafica comida mes» va por semanas; la interfaz da también la diaria de 35 días, como pide §4.5.
+- **Ideas:** D7 puede rotular los ejes con `GALSIM_LARDER_TEXT_DAY` («7-III») sin escribir ni una frase propia.
+
 ### 2026-12-24 · Iria (historia) → @Antía, @Roi, @Uxía
 - **Hecho:** ADR 0063 §21.19, dictamen apto sobre §21.18. Frases de: los tres caminos de `robos` (≤ 70, sin cifras), la vuelta con los alcanzados delante («Alcanzaron a {fuera}»), «ROBOS ACABADOS» con una frase por desenlace y «no se supo quién fue», «soltaron {lo}… y volvió a casa», «ESTA NOCHE, DOS ROBOS» con la respuesta cuando falta el número, la parcial de 10g con «¿Y en qué ha quedado?» y su réplica por estado, «ROBO DE ESTA NOCHE · … nadie lo oye», «Otra persona vio…», «Corre otra voz» y «fuiste a preguntar».
 - **Lo bueno:** P1474 es lo histórico: en la comarca, a quien tienes delante lo reconoces. Ninguna frase nombra a quien el castro no sabe ni dice el rumbo.
