@@ -10,7 +10,7 @@ the ground at the centre, Blender +X = Unreal +X, the door at +X, UV0 in metres,
 * SM_Solar_D4_Cordel / SM_Solar_D5_Cordel: the plant-fibre cord tied from stake to stake (sagging a little) and the
   measuring cord coiled at the foot of the centre stake (slot "cordel": its material takes the state of the site);
 * SM_Solar_D4_Surco / SM_Solar_D5_Surco: the wall line scratched in the ground with a stick (slot "tierra");
-* SM_Solar_Remate_Bueno / _Regular / _Malo: what is tied on top of the centre stake, so that the state of the site
+* SM_Solar_Remate_Bueno / _Sirve / _Malo: what is tied on top of the centre stake, so that the state of the site
   has a shape and not only a colour (construccion.md 5.7): a sprig of broom («retama»), a hank of cord with its
   loop, two stakes crossed obliquely (an aspa, never + nor a Latin cross). An interface convention drawn with the things of the work, not a historical practice;
 * the ghost hut: SM_Fantasma_D4/D5, one clean shell the size of the dwelling (the LOD2 bulged like an onion under
@@ -65,7 +65,7 @@ cj.SLOTS.setdefault("ramo", ("rama verde de retama (xesta, Cytisus) recién cort
 PAL = json.load(open(os.path.join(KIT, "manifiesto.json"), encoding="utf-8"))["paleta"]
 STATES = {
     "bueno": dict(color=PAL["papel"], remate="SM_Solar_Remate_Bueno", que="buen sitio: cordel claro y ramo de retama"),
-    "regular": dict(color=PAL["ocre"], remate="SM_Solar_Remate_Regular", que="regular: cordel ocre y madeja con su lazo"),
+    "sirve": dict(color=PAL["ocre"], remate="SM_Solar_Remate_Sirve", que="sirve: cordel ocre y madeja con su lazo"),
     "malo": dict(color=PAL["almagre"], remate="SM_Solar_Remate_Malo",
                  que="malo: cordel almagre y dos estacas atravesadas en aspa (X), nunca en +"),
 }
@@ -281,7 +281,7 @@ def catalogue():
                        "calco (decal) con la misma forma." % rc, capa="surco", diametro_m=D),
         ]
     for key, fn, text in (("Bueno", top_good, "ramo de retama atado a la cabeza de la estaca central (silueta de mata abierta)"),
-                          ("Regular", top_fair, "madeja de cordel enrollada con un lazo colgando (silueta de gancho)"),
+                          ("Sirve", top_fair, "madeja de cordel enrollada con un lazo colgando (silueta de gancho)"),
                           ("Malo", top_bad, "dos estacas atravesadas en aspa sobre la cabeza de la estaca central, a 55° de la horizontal (silueta de X; nunca en + ni latina)")):
         out.append(dict(name="SM_Solar_Remate_%s" % key, build=fn, capa="remate", estado=key.lower(),
                         ficha="Lo que va atado en la estaca central para decir el estado del solar con una forma, "
@@ -490,7 +490,7 @@ def write_all(built):
         "lod_pantalla": list(cj.LOD_SCREEN),
         "estados_solar": {k: {"color_cordel": v["color"], "remate": v["remate"], "que": v["que"]}
                           for k, v in STATES.items()},
-        "estado_solar_regla": "El cordel lleva M_Lethes_Cordel con el parámetro Estado (0 bueno, 1 regular, 2 malo) "
+        "estado_solar_regla": "El cordel lleva M_Lethes_Cordel con el parámetro Estado (0 bueno, 1 sirve, 2 malo) "
                               "y su color de la tabla, multiplicado por la fibra (base lineal "
                               "%s); en la estaca central va el remate del estado. Los tres colores se distinguen "
                               "también por claridad (crema, ocre, almagre) y la forma del remate lo dice sin color."
@@ -856,16 +856,22 @@ def plate(built, res, samples, threads):
     for part in ("Estacas", "Cordel", "Surco"):
         place("SM_Solar_D5_%s" % part, 0, sx, sy, srot, good)
     place("SM_Solar_Remate_Bueno", 0, sx, sy, srot, good)
-    marks.append(("1 · solar de 5 m: estacas, cordel y surco", (sx, sy + 3.4, 0.0)))
-    # 2. the ghost hut, both states
-    for st, gx, gy in (("se_puede", 0.0, 1.5), ("no_se_puede", 8.0, 1.5)):
+    marks.append(("1 · sitio marcado: remate e icono", (sx, sy + 3.4, 0.0)))
+    tags = [("ic_ayuda_abrigo", "abrigo", (sx, sy, CENTRE_H + 0.55))]   # one icon: the main reason (P1481)
+    # 2. a free site the help does not mark: stakes only, no top, no icon (construccion.md 5.8, point 2)
+    ux, uy = 0.5, 1.5
+    plain = cord_mats(mats, "bueno")
+    place("SM_Solar_D4_Estacas", 0, ux, uy, srot, plain)
+    marks.append(("2 · sin marcar: solo estacas", (ux, uy + 3.0, 0.0)))
+    # the ghost hut, «no se puede» (the «se puede» veil is in the manifest)
+    for st, gx, gy in (("no_se_puede", 8.0, 1.5),):
         gm = ghost_material("fantasma_" + st, GHOST[st])
         for name, m in ghost_meshes(4.0):
             ob = cj.to_blender(name + "_fantasma", m, {s: gm for s in cj.SLOTS})
             ob.location = (gx, gy, 0)
             ob.rotation_euler = (0, 0, math.radians(-90))
             ob.visible_shadow = False
-        marks.append(("2 · cabaña fantasma: " + st.replace("_", " "), (gx, gy + 3.4, 5.2)))
+        marks.append(("cabaña fantasma: no se puede", (gx, gy + 3.4, 5.2)))
     rock = cj.Mesh()                     # granite boulders on the «no» site: why it cannot go there
     rr = np.random.default_rng(5)
     for c, s in (((8.9, 2.3, 0.12), (0.9, 0.7, 0.5)), ((7.3, 0.6, 0.08), (0.55, 0.45, 0.32))):
@@ -885,10 +891,10 @@ def plate(built, res, samples, threads):
                   overlay_material(kind + "_borde", tex["borde"], col, 1.0), 0.01, rng)
         mx = np.mean([origin[0] + (i + 0.5) * cg.TILE for i, j in cells])
         my = max(origin[1] + (j + 1) * cg.TILE for i, j in cells)
-        marks.append(("3 · " + kind + " pintado, losas de 2 m", (mx, my + 0.3, 0.0)))
+        marks.append((kind + " pintado, losas de 2 m", (mx, my + 0.3, 0.0)))
     brush_ring(-2.5, -6.8, 3.0, PAL["texto"])
     # the inset: the three tops on their centre stakes, with a span of cord in their colour
-    for k, st in enumerate(("bueno", "regular", "malo")):
+    for k, st in enumerate(("bueno", "sirve", "malo")):
         x, y = INSET[0] + (k - 1) * 0.42, INSET[1]
         cm = cord_mats(mats, st)
         m = cj.Mesh()
@@ -924,18 +930,22 @@ def plate(built, res, samples, threads):
     for text, p in marks:
         q = world_to_camera_view(sc, main_cam, mathutils.Vector(p))
         pm.append((text, int(q.x * w), int((1 - q.y) * h)))
+    tg = []
+    for ic, word, p in tags:
+        q = world_to_camera_view(sc, main_cam, mathutils.Vector(p))
+        tg.append((ic, word, int(q.x * w), int((1 - q.y) * h)))
     tmp = os.path.join(OUT_DIR, "_lamina.png")
     tmp2 = os.path.join(OUT_DIR, "_lamina_remates.png")
     iw = int(w * 0.24)
     render(sc, main_cam, (w, h), samples, tmp)
     render(sc, inset_cam, (iw, int(iw * 1.1)), samples, tmp2)
-    compose(tmp, tmp2, pm, (w, h))
+    compose(tmp, tmp2, pm, (w, h), tg)
     os.remove(tmp)
     os.remove(tmp2)
     return PLATE
 
 
-def compose(src, inset, marks, size):
+def compose(src, inset, marks, size, tags=()):
     from PIL import Image, ImageDraw, ImageFont
     w, h = size
     k = w / 1600
@@ -958,19 +968,32 @@ def compose(src, inset, marks, size):
     title = font("MarcellusSC-Regular.ttf", 34)
     body = font("AlegreyaSans-Medium.ttf", 22)
     small = font("AlegreyaSans-Regular.ttf", 19)
-    dr.text((int(26 * k), int(20 * k)), "Colocar cabañas y campos · el solar, la cabaña fantasma, las marcas de la "
-            "ayuda y la capa de pintar (46a)", fill=rgb("texto"), font=title)
+    dr.text((int(26 * k), int(20 * k)), "Colocar cabañas · el sitio marcado con su razón, el sitio sin marcar y los tres "
+            "estados (46a, construccion.md 5.8)", fill=rgb("texto"), font=title)
     for text, x, y in marks:
         tw = dr.textlength(text, font=small)
         y += head - int(30 * k)
         dr.rounded_rectangle([x - tw / 2 - 8 * k, y - 4 * k, x + tw / 2 + 8 * k, y + 25 * k], int(5 * k),
                              fill=rgb("tinta_oscura"))
         dr.text((x - tw / 2, y), text, fill=rgb("texto"), font=small)
+    for ic, word, x, y in tags:          # the icon and its word over the centre stake, as in the game
+        y += head
+        tw = dr.textlength(word, font=body)
+        bw = int(40 * k) + 6 * k + tw
+        dr.rounded_rectangle([x - bw / 2 - 8 * k, y - int(44 * k), x + bw / 2 + 8 * k, y - int(4 * k)], int(8 * k),
+                             fill=rgb("tinta_oscura"))
+        icon = Image.open(os.path.join(KIT, ic + ".png")).convert("RGBA")
+        t = Image.new("RGBA", icon.size, rgb("texto") + (255,))
+        t.putalpha(icon.getchannel("A"))
+        t = t.resize((int(34 * k), int(34 * k)), Image.LANCZOS)
+        im.paste(t, (int(x - bw / 2), y - int(41 * k)), t)
+        dr.text((x - bw / 2 + int(40 * k), y - int(39 * k)), word, fill=rgb("texto"), font=body)
+        dr.line([x, y - int(4 * k), x, y + int(8 * k)], fill=rgb("texto"), width=max(1, int(2 * k)))
     x0 = w + int(24 * k)
     y = head + int(12 * k)
-    dr.text((x0, y), "4 · marcas de la ayuda (kit)", fill=rgb("ocre"), font=body)
+    dr.text((x0, y), "3 · razón del sitio: una sola, con su palabra", fill=rgb("ocre"), font=body)
     y += int(40 * k)
-    for ic, word in (("ic_ayuda_pendiente", "pendiente"), ("ic_ayuda_abrigo", "abrigo"), ("ic_ayuda_agua", "agua"),
+    for ic, word in (("ic_ayuda_llano", "llano"), ("ic_ayuda_abrigo", "abrigo"), ("ic_ayuda_agua", "agua"),
                      ("ic_ayuda_piedra", "piedra")):
         for name, px, dx, colour in ((ic, int(56 * k), 0, "ocre"), (ic + "_24", 24, int(72 * k), "texto")):
             icon = Image.open(os.path.join(KIT, name + ".png")).convert("RGBA")
@@ -980,22 +1003,22 @@ def compose(src, inset, marks, size):
             im.paste(t, (x0 + dx, y + (int(56 * k) - px) // 2), t)
         dr.text((x0 + int(112 * k), y + int(14 * k)), word, fill=rgb("texto"), font=body)
         y += int(66 * k)
-    y += int(14 * k)
-    dr.text((x0, y), "5 · estado del solar: cordel y remate", fill=rgb("ocre"), font=body)
+    dr.text((x0 + int(112 * k), y + int(4 * k)), "lo que queda", fill=rgb("texto"), font=body)
+    dr.text((x0, y + int(4 * k)), "sin icono", fill=rgb("texto_suave"), font=small)
+    y += int(56 * k)
+    dr.text((x0, y), "4 · estado del sitio: el remate", fill=rgb("ocre"), font=body)
     y += int(36 * k)
     im.paste(ins, (x0, y))
-    for j, st in enumerate(("bueno: ramo", "regular: madeja", "malo: aspa")):
+    for j, st in enumerate(("bueno: ramo", "sirve: madeja", "malo: aspa")):
         tw = dr.textlength(st, font=small)
         cx = x0 + ins.width * (0.5 + (j - 1) * 0.3)
         dr.text((cx - tw / 2, y + ins.height + int(6 * k)), st, fill=rgb("texto"), font=small)
     cap = ("Lámina de muestra hecha en Blender (Cycles) sobre un suelo plano de prueba: no es Unreal, ni el terreno "
            "real de Castrolandín, ni la luz del juego. Estacas, cordel y surco: reconstrucción (no se sabe cómo se "
-           "replanteaba una cabaña; construccion.md, sección 9). Los remates de la estaca central (ramo de retama, madeja, "
-           "estacas en aspa) son una convención de la interfaz, no una costumbre castreña. La cabaña fantasma "
-           "(una cáscara del tamaño de la cabaña de 4 m con una veladura; «no se puede» lleva rayado, aquí por los bolos de granito) "
-           "y la capa de pintar (losas de 2 m de campos_juego.py: campo rayado, pasto punteado; el anillo discontinuo "
-           "es el pincel) también son interfaz, no objetos de la época. Iconos del kit de la interfaz. "
-           "Todo, dibujo propio.")
+           "replanteaba una cabaña; construccion.md, sección 9). El icono con su palabra encima de la estaca central "
+           "(la razón principal del sitio; «lo que queda» va sin icono), los remates (ramo de retama: bueno; madeja: sirve; "
+           "estacas en aspa: malo), la cabaña fantasma («no se puede», rayado, aquí por los bolos) y la capa de pintar "
+           "son interfaz, no objetos ni costumbres de la época. Iconos del kit de la interfaz. Todo, dibujo propio.")
     words, lines, cur = cap.split(), [], ""
     for wd in words:
         if dr.textlength(cur + " " + wd, font=small) > W - 52 * k:

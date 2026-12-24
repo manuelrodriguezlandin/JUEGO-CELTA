@@ -21,10 +21,10 @@
    "remate": "SM_Solar_Remate_Bueno",
    "que": "buen sitio: cordel claro y ramo de retama"
   },
-  "regular": {
+  "sirve": {
    "color_cordel": "#e6b46e",
-   "remate": "SM_Solar_Remate_Regular",
-   "que": "regular: cordel ocre y madeja con su lazo"
+   "remate": "SM_Solar_Remate_Sirve",
+   "que": "sirve: cordel ocre y madeja con su lazo"
   },
   "malo": {
    "color_cordel": "#7a2c0e",
@@ -32,7 +32,7 @@
    "que": "malo: cordel almagre y dos estacas atravesadas en aspa (X), nunca en +"
   }
  },
- "estado_solar_regla": "El cordel lleva M_Lethes_Cordel con el parámetro Estado (0 bueno, 1 regular, 2 malo) y su color de la tabla, multiplicado por la fibra (base lineal [0.32, 0.25, 0.15]); en la estaca central va el remate del estado. Los tres colores se distinguen también por claridad (crema, ocre, almagre) y la forma del remate lo dice sin color.",
+ "estado_solar_regla": "El cordel lleva M_Lethes_Cordel con el parámetro Estado (0 bueno, 1 sirve, 2 malo) y su color de la tabla, multiplicado por la fibra (base lineal [0.32, 0.25, 0.15]); en la estaca central va el remate del estado. Los tres colores se distinguen también por claridad (crema, ocre, almagre) y la forma del remate lo dice sin color.",
  "fantasma": {
   "material": "M_Lethes_Fantasma",
   "mallas": "SM_Fantasma_D4 o SM_Fantasma_D5 (una cáscara del tamaño de la cabaña), con este material en sus dos slots; sin sombra (Cast Shadow apagado) ni colisión. Antes era el LOD2 de la cabaña, que con veladura se abombaba como una cebolla (segunda pasada, 24-12).",
@@ -757,12 +757,12 @@
    "estado": "bueno"
   },
   {
-   "nombre": "SM_Solar_Remate_Regular",
+   "nombre": "SM_Solar_Remate_Sirve",
    "capa": "remate",
    "ficha": "Lo que va atado en la estaca central para decir el estado del solar con una forma, no solo con el color: madeja de cordel enrollada con un lazo colgando (silueta de gancho). Convención de la interfaz hecha con cosas de la obra; no es una práctica documentada. Pivote: el pie de la estaca central.",
    "lods": [
     {
-     "archivo": "SM_Solar_Remate_Regular_LOD0.fbx",
+     "archivo": "SM_Solar_Remate_Sirve_LOD0.fbx",
      "triangulos": 472,
      "vertices": 260,
      "slots": [
@@ -782,7 +782,7 @@
      ]
     },
     {
-     "archivo": "SM_Solar_Remate_Regular_LOD1.fbx",
+     "archivo": "SM_Solar_Remate_Sirve_LOD1.fbx",
      "triangulos": 234,
      "vertices": 129,
      "slots": [
@@ -802,7 +802,7 @@
      ]
     },
     {
-     "archivo": "SM_Solar_Remate_Regular_LOD2.fbx",
+     "archivo": "SM_Solar_Remate_Sirve_LOD2.fbx",
      "triangulos": 234,
      "vertices": 129,
      "slots": [
@@ -822,7 +822,7 @@
      ]
     }
    ],
-   "estado": "regular"
+   "estado": "sirve"
   },
   {
    "nombre": "SM_Solar_Remate_Malo",
