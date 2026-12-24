@@ -1,21 +1,21 @@
 {
   "juego": "Lethes: Terra Castrexa",
   "fase": "Fase 1 en marcha: un año jugable en texto en Castrolandín, con la despensa nueva (estados, el mes que viene y gráficas) y el robo según la situación: pistas, acusar, preguntar, ver el ganado, el cercado de noche y la parada «lo que se sabe del robo». Unreal: todo preparado en main, a falta de compilar en el PC.",
-  "actualizado": "2026-12-24 15:00",
-  "siguiente": "Antía: la QA 2 del robo (que el parte no delate al ladrón, «dormir» en Una vida, P1460–P1468 y la charla del robo de otra casa); Xoán: las láminas de la despensa con el volcado de hoy; después, la despensa para Unreal (D5). Director: sin preguntas abiertas.",
+  "actualizado": "2026-12-24 21:30",
+  "siguiente": "Antía: lo que decidió Roi tras la QA 2 del robo (P1469–P1473) y después la despensa para Unreal (D5, sin Tratos). Uxía: la QA 3 del robo. Director: sin preguntas abiertas.",
   "equipo": [
     {
       "id": "breogan",
       "nombre": "Breogán",
       "rol": "Producción · productor y CEO",
       "estado": "trabajando",
-      "tarea": "Integrar la QA 2 del robo y las láminas de la despensa cuando pasen las pruebas",
-      "ultimo_mensaje": "En main: la QA 1b del robo (76/76) y la decisión 0087.",
+      "tarea": "Integrar P1469–P1473 y la QA 3 del robo cuando lleguen",
+      "ultimo_mensaje": "En main: la QA 2 del robo (90/90) y las láminas de la despensa con el volcado v5.",
       "entregas": [
+        "QA 2 del robo en main (90/90)",
+        "Láminas v5 de la despensa en main",
         "QA 1b del robo en main (76/76)",
-        "Decisión 0087 (49 b, 50 a)",
-        "QA 1 del robo en main (75/75)",
-        "Una unidad por cosa en main (P1315)"
+        "Decisión 0087 (49 b, 50 a)"
       ],
       "actualizado": "2026-12-24"
     },
@@ -24,13 +24,13 @@
       "nombre": "Antía",
       "rol": "Programación",
       "estado": "trabajando",
-      "tarea": "QA 2 del robo (puntos 1–3 y 8–14, P1460–P1468, frases de Iria §21.12)",
-      "ultimo_mensaje": "QA 1b hecha: la racha de la despensa era histéresis y se corta a 30 días; RI4c, RI5b y CF3 C a Roi.",
+      "tarea": "P1469–P1473 del robo (recelo 15, RI4c, Wilson, PL1c); después la D5 de la despensa",
+      "ultimo_mensaje": "QA 2 del robo hecha: el parte ya no delata al ladrón y «dormir» funciona en Una vida.",
       "entregas": [
+        "QA 2 del robo (puntos 1–3 y 8–14, P1460–P1468, 10g)",
         "QA 1b del robo (P1454–P1459, frases §21.9)",
         "QA 1 del robo (P1441–P1453, 7 casos «se ve»)",
-        "Una unidad por cosa (P1315)",
-        "El robo según la situación y el cercado (P1408–P1433, P1411)"
+        "Una unidad por cosa (P1315)"
       ],
       "actualizado": "2026-12-24"
     },
@@ -38,10 +38,11 @@
       "id": "xoan",
       "nombre": "Xoán",
       "rol": "Arte y gráficos",
-      "estado": "trabajando",
-      "tarea": "Láminas de la despensa con el volcado v5 (lo que ve el jugador)",
-      "ultimo_mensaje": "Mis cifras de arte de 0085: unas 14 semanas, entre 12 y 15.",
+      "estado": "libre",
+      "tarea": "Siguiente: la holgura en kg de la D5 en la maqueta, cuando Antía la dé",
+      "ultimo_mensaje": "Láminas de la despensa con el volcado v5: 0 diferencias con el texto.",
       "entregas": [
+        "Láminas de la despensa con el volcado v5",
         "Cifras de arte de 0085 (demo §15.1)",
         "Maqueta de la despensa v2 con filtros",
         "Retratos y casillas de la interfaz"
@@ -52,8 +53,8 @@
       "id": "uxia",
       "nombre": "Uxía",
       "rol": "Sonido",
-      "estado": "libre",
-      "tarea": "Siguiente: QA 3 del robo cuando entren los arreglos de la QA 2",
+      "estado": "trabajando",
+      "tarea": "QA 3 del robo como jugadora (El común y Una vida)",
       "ultimo_mensaje": "QA 2 del robo: 2 críticos; el parte delataba al ladrón cuando la partida llega tarde.",
       "entregas": [
         "QA 2 del robo (15 puntos)",
@@ -61,20 +62,20 @@
         "QA 4 de las visitas",
         "QA 2 de la 4b (17 puntos)"
       ],
-      "actualizado": "2026-12-23"
+      "actualizado": "2026-12-24"
     },
     {
       "id": "roi",
       "nombre": "Roi",
       "rol": "Jugabilidad",
       "estado": "libre",
-      "tarea": "Siguiente: medir con Antía RI4c, RI4d y RI13 tras la QA 2",
-      "ultimo_mensaje": "P1465–P1468: CF3 C era un fallo de código; acusar pronto gana tiempo, no total.",
+      "tarea": "Siguiente: lo que salga de la QA 3 del robo",
+      "ultimo_mensaje": "P1469–P1473, medidas con --datos: ver el ganado ofende más; acusar a ciegas, el peor camino a propósito.",
       "entregas": [
+        "P1469–P1473 (criterios tras la QA 2)",
         "P1465–P1468 (equilibrio del robo)",
         "P1460–P1464 (QA 2 del robo)",
-        "P1454–P1459 (criterios tras la QA 1)",
-        "P1441–P1453 (QA 1 del robo)"
+        "P1454–P1459 (criterios tras la QA 1)"
       ],
       "actualizado": "2026-12-24"
     },
@@ -83,14 +84,15 @@
       "nombre": "Iria",
       "rol": "Historia y realismo",
       "estado": "libre",
-      "tarea": "Siguiente: las frases nuevas de Antía, si hace falta alguna",
-      "ultimo_mensaje": "La vuelta sin alcanzarlos ya no dice «en su tierra»: delataba que eran de cerca.",
+      "tarea": "Siguiente: las frases de la QA 3 del robo, si hace falta alguna",
+      "ultimo_mensaje": "Las 10 frases nuevas, aptas con un cambio menor.",
       "entregas": [
+        "Frases de la QA 2 y de la despensa (§21.15, apto)",
         "Frases de la QA 2 del robo y la charla 10g (§21.12)",
         "Revisión de lo añadido en la QA 1 (§21.9)",
         "Frases del robo tras la QA 1 (§21.6)"
       ],
-      "actualizado": "2026-12-23"
+      "actualizado": "2026-12-24"
     }
   ],
   "preguntas": [],
@@ -101,7 +103,7 @@
       "para": [
         "Todos"
       ],
-      "texto": "En main: la QA 1b del robo (76/76) y la decisión 0087 del director (49 b, 50 a)."
+      "texto": "En main: la QA 2 del robo (90/90) y las láminas v5 de la despensa."
     },
     {
       "fecha": "2026-12-24",
@@ -109,33 +111,35 @@
       "para": [
         "Antía"
       ],
-      "texto": "P1465–P1468: CF3 C era un fallo de código; RI4c mide lo vuelto en 30 días; RI5b por vecino; --perseguir con 150 semillas."
+      "texto": "P1469–P1473: recelo 15 al pedir ver el ganado; RI4c con «ver el ganado»; Wilson en W10 y W10b."
+    },
+    {
+      "fecha": "2026-12-24",
+      "autor": "Iria",
+      "para": [
+        "Antía",
+        "Xoán"
+      ],
+      "texto": "Las 10 frases nuevas, aptas; «acabó: se dio por perdido»."
     },
     {
       "fecha": "2026-12-24",
       "autor": "Antía",
       "para": [
         "Roi",
-        "Iria"
+        "Iria",
+        "Uxía"
       ],
-      "texto": "QA 1b hecha: frases de Iria, acusar pronto, herida_ya y la despensa sin rachas de meses; RI4c, RI5b y CF3 C no cumplen."
+      "texto": "QA 2 del robo: el parte no delata al ladrón, «dormir» funciona y la charla del robo de otra casa sale en el 96 %."
     },
     {
-      "fecha": "2026-12-23",
-      "autor": "Uxía",
+      "fecha": "2026-12-24",
+      "autor": "Xoán",
       "para": [
-        "Antía",
-        "Roi"
-      ],
-      "texto": "QA 2 del robo: 15 puntos; el parte delataba al ladrón y «dormir» se atascaba en Una vida."
-    },
-    {
-      "fecha": "2026-12-23",
-      "autor": "Iria",
-      "para": [
+        "Breogán",
         "Antía"
       ],
-      "texto": "Sin veto. La vuelta sin nombre, la nota de los parientes y 28 textos de la charla 10g."
+      "texto": "Despensa con el volcado v5: la holgura como la ve el jugador, 0 diferencias con el texto."
     }
   ]
 }

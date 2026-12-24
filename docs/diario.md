@@ -4,6 +4,17 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 
 ---
 
+## 2026-12-24 · Las QA 1b y 2 del robo en main; decisión 0087 (49 b, 50 a)
+
+- **Director, «1 b) 2a)»** → [0087](decisiones/0087-ronda-49-50-gente-de-fuera-y-castro-sin-jugador.md): la gente de fuera llega rara vez y con causa, y la asamblea decide (después de la demo); el castro sobrevive solo los años normales y el jugador lo lleva más lejos (confirma P1302–P1305 y P1347–P1351). Ninguna pregunta abierta; la siguiente, la 55.
+- **QA 1b del robo, en main** (Antía, ADR 0063 §21.10): frases de Iria §21.9, acusar pronto (P1456), `herida_ya` (P1457), la racha de «(aún …)» de la despensa, que era histéresis y se corta a 30 días (P1458), y Wilson en los criterios pequeños (P1459). ctest 76/76 antes de subir; CI en verde.
+- **Roi, P1465–P1468** (§21.14): CF3 C era un fallo de código (P1444 se aplicaba a toda prueba, no solo a la res vista); RI4c mide lo vuelto en 30 días; RI5b por vecino; `--perseguir` con 150 semillas.
+- **QA 2 del robo, en main** (Antía, §21.13, sobre la QA de Uxía y P1460–P1464): el parte ya no nombra al ladrón cuando la partida llega tarde; `dormir` en Una vida tras «dejar»; el intento del cercado sin caso; pedir ver el ganado con su recelo; la pista fuerte; la charla 10g del robo a otra casa (96 %, sin nombres que no se sepan); 14 casos «se ve». Iria, apta (§21.15; cambié «acabó: se dio por perdido»). ctest 90/90. CF3 C, RI5b y RI5c ya cumplen.
+- **Roi, P1469–P1473** (§21.16, medido con `--datos`): RI4c con «ver el ganado», `ver_pedir_recelo` 15 y RI12b, Wilson en W10 y W10b, RI3 sin acusaciones; PL1c (1 de 1 558) es un fallo de código.
+- **Xoán:** volcados de la despensa a la versión 5 y láminas con la holgura que ve el jugador (`docs/capturas/interfaz/despensa-v2-comida.jpg`); 0 diferencias con el texto.
+- **Orden de la casa:** tablón archivado (55 mensajes del 22-12); el contenedor se reinició una vez sin perder nada.
+- **Sigue:** Antía, P1469–P1473 y PL1c (`claude/robo-qa2b`), y después la D5 de la despensa (interfaz C sin Tratos); Uxía, la QA 3 del robo (`claude/uxia-qa3-robo`); P1412 (ir a por el ganado a su castro) y la E3c (la mesa en Una vida) después.
+
 ## 2026-12-23 (mañana) · El robo según la situación y el cercado en main; ronda 51, 53 y 54 (0086)
 
 _Encargo del director (decisión [0085](decisiones/0085-ronda-46-48-y-52-aportes-colocar-robo-y-primera-persona.md)): el robo depende de la situación, con pelea en directo si los alcanzan e investigación si no se sabe quién fue; y, de noche, «trabajad toda la noche»._
