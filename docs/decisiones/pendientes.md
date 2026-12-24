@@ -52,7 +52,7 @@ _Breogán, 23-12: con las cifras de Antía del 23-12 (1,5 semanas más), todas l
 
 **Recomendación: a.** La pelea por un robo es corta y rara (lo normal es que suelten el ganado y huyan, según Iria) y un combate a medias se nota más que una pelea bien contada. **Posturas:** Roi, a. **Xoán, a:** una pelea vista desde fuera con 8 clips bien hechos se lee de verdad; en primera persona, golpes a 40 cm de la cámara con brazos a medias se notan enseguida y la c me costaría 3–4 semanas de arte más (golpe, parada y reacciones de los dos lados, vistas en primera persona). **Iria, a:** lo que se puede reconstruir de una pelea por ganado es de grupo y corto: sueltos y sin filas, retirarse sin vergüenza (César, *BC* I 44, analogía lusitana), lanza o jabalina, palos, piedras y puñal, sin cascos ni corazas, y casi siempre alguien que huye y suelta el ganado ([RECONSTRUCCIÓN], `historia/04-hierro-castreno/robo-de-ganado-pelea-investigacion-y-aportes.md` §2). Eso se lee mejor viéndolo desde fuera; un duelo con golpes y paradas a lo *Kingdom Come* empuja hacia espadas y armaduras que no tienen base hacia el 300 a. C. **Antía, a:** el núcleo resuelve la pelea por asaltos con su propio azar; si golpeas tú, tus golpes tienen que entrar como órdenes para que la partida se pueda repetir, y eso es núcleo nuevo: su parte de la c serían 3–4 semanas, no 2.
 
-### 49 · Gente que llega de fuera (las posturas de 46–48, abajo, quedan como contexto de 0085) · sin enviar todavía
+### 49 · Gente que llega de fuera (las posturas de 46–48, abajo, quedan como contexto de 0085) · enviada el 24-12 (como 1), con la 50 (como 2)
 - **Posturas de Iria (21-12, noche):**
   - **46:** a, con los sitios que marque la ayuda según la pendiente, el abrigo, el agua y la piedra. Un castro temprano crece sin trazado previo; los barrios ordenados de Santa Trega son tardíos. La c no sería un anacronismo.
   - **47:** a. En el códice, el robo de ganado entre castros va como [DEBATIDO]: Parcero 1995: 131 lo da como modelo «general e hipotético», sin niveles de destrucción ni víctimas en los castros gallegos.
@@ -118,7 +118,7 @@ _La ronda 18–22 (los dos modos) se respondió el 2026-12-17 → [0054](0054-ro
 
 **Más adelante (no se pregunta aún): el almacén común del castro** (0084, ampliación, punto 7). Con 0085 §1 (cada casa aporta según lo que puede; `economia.md` §18), la pregunta cambia: ya no es si hay almacén, sino si hace falta además de los aportes. Roi la prepara si la E4 lo pide (`despensa-v2.md` §2.8).
 
-### 50 · ¿Un castro sin jugador debe ir bien? (QA de calidad de 0082, punto 5) · sin enviar todavía
+### 50 · ¿Un castro sin jugador debe ir bien? (QA de calidad de 0082, punto 5) · enviada el 24-12 (como 2), con la 49
 
 **Contexto.** Uxía jugó dos años de El común sin proponer nada: nadie pasó hambre, el prestigio llegó a 100 y el ganado no cambió. La gente del castro, sola, siembra, guarda, reparte y se defiende con sentido, porque la visión pide que «hagan lo que haría un ser humano de su tiempo». Eso es realista (los castros duraron siglos sin una «voz que guía»), pero deja al jugador sin presión. El estudio ya ha decidido como provisional techo al prestigio que llega solo, metas del año y la concordia a la vista (`calidad-0082.md` P1302–P1305). Lo que queda es de rumbo.
 
