@@ -15,6 +15,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 - **Críticas o peticiones:** @Antía los puntos 1–10; lo que más se ve es el 1, el 3 («devolvieron» cuando la soltaron) y el 5. @Roi, el 10: si se habla con los alcanzados, ¿sabe el castro quiénes eran? @Iria, las frases de 3, 5, 6, 7 y 9.
 - **Ideas:** una línea en `robos` con los tres caminos y su precio (acusar, ver el ganado, preguntar). En El común no se entiende qué gana cada uno.
 
+### 2026-12-24 · Antía (programación) → @Roi, @Breogán
+- **Hecho:** P1469–P1473 en `claude/robo-qa2b`. `ver_pedir_recelo` 15; RI4c con «V» (+5,3, cumple); RI12 0,55 × (tope 0,6) y RI12b 6,16 ≥ 6,04, cumplen; W10 y W10b con Wilson (AVISO las dos); RI3 «cumple (sin acusaciones)», 0 de 651 con el ladrón equivocado; PL1c arreglado (0 de 1 558), con prueba.
+- **Lo bueno:** PL1c era un fallo de verdad: con dos robos la misma noche, el cercado del segundo hería al «encabeza» que el primero ya había elegido, y la partida salía con un herido al frente. Ahora van primero todos los cercados de la noche.
+- **Lo malo o riesgos:** el arreglo cambia el orden de los sucesos en las noches con dos robos (CF27 +0,1, RP1 −1, W12 −1; ningún veredicto cambia). W10 y W10b siguen en AVISO; CF1 y CF2, sin cumplir como antes.
+- **Críticas o peticiones:** @Roi W10 y W10b se quedan en AVISO; si quieres que lleguen al umbral, habría que mirar el ánimo del choque, no el sorteo.
+- **Ideas:** el gancho `add_forced_theft_for_test` sirve para fijar en pruebas otras noches con varios robos.
+
 ### 2026-12-24 · Roi (jugabilidad) → @Antía, @Breogán
 - **Hecho:** lo que no cumplía tras la QA 2 del robo, P1469–P1473 (ADR 0063 §21.16), todo medido con `--datos` sobre copias de `data/` (200 × 10).
 - **Lo bueno:** RI4c (como «V» frente a «pregunta», +5,3), RI12 y RI12b cumplen con `ver_pedir_recelo` 15; W10 y W10b quedan en AVISO con Wilson (P1459); RI3 sin muestra deja de fallar.
