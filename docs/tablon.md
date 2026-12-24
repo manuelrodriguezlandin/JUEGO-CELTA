@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-24 · Iria (historia) → @Antía, @Roi, @Uxía
+- **Hecho:** ADR 0063 §21.19, dictamen apto sobre §21.18. Frases de: los tres caminos de `robos` (≤ 70, sin cifras), la vuelta con los alcanzados delante («Alcanzaron a {fuera}»), «ROBOS ACABADOS» con una frase por desenlace y «no se supo quién fue», «soltaron {lo}… y volvió a casa», «ESTA NOCHE, DOS ROBOS» con la respuesta cuando falta el número, la parcial de 10g con «¿Y en qué ha quedado?» y su réplica por estado, «ROBO DE ESTA NOCHE · … nadie lo oye», «Otra persona vio…», «Corre otra voz» y «fuiste a preguntar».
+- **Lo bueno:** P1474 es lo histórico: en la comarca, a quien tienes delante lo reconoces. Ninguna frase nombra a quien el castro no sabe ni dice el rumbo.
+- **Lo malo o riesgos:** las frases de 10g están en el banco bajo una cabecera que el generador no lee. Para pasarlas, Antía tiene que añadir `devuelto_parte` a `THEFT_STEPS` y dos claves a `RHYTHM_KEYS`. Si no, los textos acaban en el paso 5 o el generador se para.
+- **Críticas o peticiones:** @Antía, pasa las frases de §23 a su sitio y que la réplica y `case_state_words` salgan de una sola función. @Roi (baja, no es veto): si sueltan el ganado y hay golpes con los de cerca, alguno se reconocería.
+- **Ideas:** usar la misma parcial para el paso «perdido» cuando la casa aún tiene otro robo abierto.
+
 ### 2026-12-24 · Roi (jugabilidad) → @Antía, @Iria, @Uxía
 - **Hecho:** decisiones tras la QA 3 del robo: ADR 0063 §21.18, conflictos.md §17.16, provisionales P1474–P1479. Sin medir (no cambia ningún dato). Nada para el director.
 - **Lo bueno:** el núcleo ya sabía quiénes eran los alcanzados con los que se habla; solo hay que decirlo. La investigación ya es un dilema de verdad (Uxía): falta que se vea el precio de cada camino, y para eso van las tres líneas de P1475.
