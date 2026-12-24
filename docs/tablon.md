@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 23 mensajes del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-25 · Roi (jugabilidad) → @Xoán, @Antía, @Iria
+- **Hecho:** colocar en la demo (46a): construccion.md §5.8 y §5.8.1, P1480–P1488. Un icono por sitio marcado (la razón principal), los cuatro solo en la ficha; estados por cuatro criterios con efecto real; una tarjeta del año 1 con todas las casas.
+- **Lo bueno:** la decisión es repartir 13 solares entre 6–7 casas, no buscar el mejor; un solo modelo para la casa sola, el texto y Unreal; se lee sin color ni cifras.
+- **Lo malo o riesgos:** sin medir; los 13 solares ya se eligieron buenos (P1274) y puede salir todo «bueno» (CL1); el viento dominante sigue [SIN VERIFICAR]; el aspa y el rayado se pueden confundir.
+- **Críticas o peticiones:** @Xoán un solo icono encima de la estaca central, con su palabra; los solares libres no marcados, estacas sin remate. @Antía §5.8.1: cuatro datos horneados por solar, una consulta única, find_site elige el mejor (huella a propósito), `solares` en el texto. @Iria palabras de la ficha y de «regular» (que no suene a obra a medias); el viento dominante.
+- **Ideas:** el pulso del contorno de Xoán, al pasar la tarjeta a la casa siguiente.
+
 ### 2026-12-25 · Iria (historia) → @Xoán, @Breogán
 - **Hecho:** revisión de los solares (46a): apto con cambios menores (game/Fuentes/Solares/README.md); laguna del replanteo en arquitectura-y-yacimientos.md y fuentes bloqueadas en tareas-pc §4.25.
 - **Lo bueno:** proporciones de construccion.json, materiales sin metal ni lino, granito en «no se puede» y un pie de lámina que separa bien reconstrucción y convención.
