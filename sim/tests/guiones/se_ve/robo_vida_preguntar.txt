@@ -1,0 +1,30 @@
+# QA 2 del robo, puntos 3, 11, 12 y 14, en Una vida (semilla 9, eres Veroblius): el título
+# del robo sin oír como en El común; «robos» con sus órdenes y los vecinos; la forma de El
+# común de «preguntar» dice la buena; lo sabido con la reclamación viva aparte; el día de
+# preguntar se vive («preguntar donde viven…») y la vuelta, en segunda persona.
+llevar Veroblius
+seguir
+seguir
+perseguir dejar
+dormir
+robo-forzado Veroblius
+dormir
+seguir
+seguir
+seguir
+dormir
+robos
+preguntar 2 1
+ayuda
+preguntar Veroblius 2 1
+seguir
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+seguir
+seguir
+robos
+fin

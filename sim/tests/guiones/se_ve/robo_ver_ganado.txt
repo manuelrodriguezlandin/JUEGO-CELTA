@@ -1,0 +1,16 @@
+# QA 2 del robo, P1461 (Iria §21.12.4): pedir que saquen el ganado cuesta y se dice antes;
+# quien se negó sale primero entre los sospechosos, y acusarlo lo dice. Semilla 1: robo
+# forzado (solo --pruebas) de los de Alto do Castro; se niegan ellos, los de más allá no.
+robo-forzado Mearus
+dia
+perseguir dejar
+dia
+ver-ganado 1 1
+dia
+ver-ganado 1 3
+dia
+robos
+acusar 1 1
+dia
+robos
+fin

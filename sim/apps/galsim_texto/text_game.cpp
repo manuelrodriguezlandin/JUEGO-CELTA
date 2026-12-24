@@ -1010,6 +1010,7 @@ void TextGame::report(std::ostream& final_out) {
     }
     const Event* const log_base = world_.events().events().data();
     std::vector<std::uint32_t> story;
+    std::vector<std::uint8_t> step;  // QA 2 of the theft, point 10
     for (const Event& e : world_.events().between(reported_until_ + 1, today)) {
         if (!deferred.empty() && (e.kind != event_kind::kWound || e.day != deferred_day)) flush_deferred();
         tag_lines(e.day);
@@ -1457,7 +1458,11 @@ void TextGame::report(std::ostream& final_out) {
         if (lines.size() > lines_before) {  // P1451: the lines of a theft go together
             const std::uint32_t st = story_of(e, static_cast<std::size_t>(&e - log_base));
             story.resize(lines.size(), 0);
-            for (std::size_t i = lines_before; i < lines.size(); ++i) story[i] = st;
+            step.resize(lines.size(), 0);
+            for (std::size_t i = lines_before; i < lines.size(); ++i) {
+                story[i] = st;
+                step[i] = story_step(e.kind);
+            }
         }
     }
     flush_deferred();
@@ -1616,12 +1621,13 @@ void TextGame::report(std::ostream& final_out) {
     keep_line.resize(lines.size(), 0);
     info.resize(lines.size());
     story.resize(lines.size(), 0);
+    step.resize(lines.size(), 0);
     std::vector<NewsLine> news;
     news.reserve(lines.size());
     for (std::size_t i = 0; i < lines.size(); ++i) {
         // P1297: what is never cut (the war, the deaths of the castro) is the grave block.
         const std::uint8_t block = keep_line[i] != 0 ? std::uint8_t{1} : info[i].block;
-        news.push_back(NewsLine{line_day[i], std::move(lines[i]), true, block == 1, block, info[i].who, info[i].house, 1, {}, story[i]});
+        news.push_back(NewsLine{line_day[i], std::move(lines[i]), true, block == 1, block, info[i].who, info[i].house, 1, {}, story[i], step[i]});
     }
     join_news(news, info);  // P1298
     // P1451: the lines of one theft go together, in the highest block of theirs, by date.
@@ -1640,7 +1646,9 @@ void TextGame::report(std::ostream& final_out) {
         if (a.block != b.block) return a.block < b.block;
         if (key_day(a) != key_day(b)) return key_day(a) < key_day(b);
         if (a.story != b.story) return a.story < b.story;
-        return a.day < b.day;
+        if (a.day != b.day) return a.day < b.day;
+        // Point 10: a theft's lines of one day as the story goes (after the other lines of that day).
+        return a.step < b.step;
     });
     reported_until_ = today;
     if (news.empty()) {

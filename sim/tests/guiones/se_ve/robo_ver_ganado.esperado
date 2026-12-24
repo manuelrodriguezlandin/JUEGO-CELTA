@@ -1,0 +1,5 @@
+QA 2 del robo, P1461: lo que cuesta pedir ver el ganado y la negativa en «robos» y en «acusar».
+opciones: --seed 1 --pruebas --sin-trueque
++ Nadie puede obligarlos, y pedirlo ya es decirles que sospecháis de ellos: lo tomarán a mal, hayan sido o no.
++ se sospecha de los de Alto do Castro (se negaron a sacar su ganado), y de gente de fuera: los del sur
++ Mañana la casa de Mearus acusará a los de Alto do Castro, que se negaron a sacar su ganado. Si fueron ellos, ahora les costará más negarlo

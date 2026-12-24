@@ -1,0 +1,5 @@
+QA 2 del robo, punto 10: la reclamación de algo ya devuelto no sale.
+opciones: --seed 5 --pruebas --sin-trueque
++ Los alcanzaron
++ habló con ellos y la devolvieron.
+- reclama a los de Alto do Castro la vaca

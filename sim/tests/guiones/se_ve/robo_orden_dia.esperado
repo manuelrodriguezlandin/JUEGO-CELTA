@@ -1,0 +1,6 @@
+QA 2 del robo, punto 10: la pelea del cercado antes de sus consecuencias.
+opciones: --seed 12 --pruebas --sin-trueque
++ hubo golpes a oscuras y huyeron sin el ganado
++ se pone atento
+~ se pone atento.*hubo golpes a oscuras
+~ salió de la pelea con.*hubo golpes a oscuras

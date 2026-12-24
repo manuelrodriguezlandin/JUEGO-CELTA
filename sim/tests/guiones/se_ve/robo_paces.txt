@@ -1,0 +1,15 @@
+# QA 2 del robo, punto 13 (Iria §21.12.5): tras hacer las paces por una acusación en
+# falso, «robos» lo dice. Semilla 11: robo forzado (solo --pruebas) de los de Alto do
+# Castro; se acusa a los de abajo, que no fueron, y la casa da comida y quedan en paz.
+robo-forzado Mearus
+dia
+perseguir dejar
+dia
+acusar 1 2
+dia
+seguir hasta aviso
+seguir hasta aviso
+seguir hasta aviso
+seguir hasta aviso
+robos
+fin

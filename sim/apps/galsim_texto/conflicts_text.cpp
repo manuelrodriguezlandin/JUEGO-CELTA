@@ -220,7 +220,11 @@ std::string TextGame::conflict_event_line(const Event& e, const ConflictSystem* 
         return capital(people(speech(static_cast<std::uint8_t>(e.object)))) + " se ofrecen a hablar entre " + casa + " y " + fuera + ".";
     }
     if (c->cause == conflict_code::kCauseTheft) {
-        if (e.kind == event_kind::kConflictOpened) return capital(casa) + " reclama " + to(fuera) + " " + lo + " que se llevaron.";
+        if (e.kind == event_kind::kConflictOpened) {
+            // QA 2 of the theft, point 10: a claim of what came back that same day is not told.
+            if (c->closed == e.day && count(c->returned) > 0) return {};
+            return capital(casa) + " reclama " + to(fuera) + " " + lo + " que se llevaron.";
+        }
         const std::string back = n == 1 ? "no ha vuelto" : "no han vuelto";
         switch (conflict_value::outcome_of(e.value)) {
             case conflict_code::kFadeAway: return "Lo de " + lo + " de " + casa + " se queda así: " + back + ".";
@@ -3268,7 +3272,11 @@ std::string TextGame::theft_case_line(const Event& e, const ConflictSystem& cs, 
             }
             if (names.empty()) names.push_back(unique_name(static_cast<PersonId>(e.subject)));
             const bool two = names.size() > 1;
-            const std::string head = join(names) + (two ? " volvieron" : " volvió") + " de donde viven " + them(e.object) + ": «";
+            std::string head = join(names) + (two ? " volvieron" : " volvió") + " de donde viven " + them(e.object) + ": «";
+            // QA 2 of the theft, point 14: in Una vida, she went (the 829 is always hers there).
+            if (vida() && led_ != kNobody && static_cast<PersonId>(e.subject) == led_ && !two) {
+                head = "Vuelves de donde viven " + them(e.object) + ": «";
+            }
             if (answer == theft_code::kAskSeen) {
                 std::string beast = the_beast(heads);
                 return head + (two ? "Hemos visto " : "He visto ") + beast + " entre su ganado. Es " + ours_word(heads) + ".»";
@@ -3948,7 +3956,7 @@ void TextGame::show_thefts(std::ostream& out) const {
                 if (castros != 0) out << ", de ";
             }
             if (castros != 0) out << names(castros, " o de ");
-            if (castros != 0 && groups != 0) out << ", y de ";
+            if ((castros | refused) != 0 && groups != 0) out << ", y de ";
             if (groups != 0) {
                 std::string g = names(groups, " o ");
                 for (std::size_t at = g.find(", de "); at != std::string::npos; at = g.find(", de ")) g.replace(at, 5, ", ");
@@ -3989,9 +3997,13 @@ void TextGame::show_thefts(std::ostream& out) const {
         out << "  vecinos: " << list << "\n";
     }
     // QA 2 of the theft, point 12: known with the claim going on, apart from the ended ones.
+    const auto claim_goes_on = [&](const TheftCase& k) {
+        const Conflict* c = k.conflict != 0 ? conflicts_->get(k.conflict) : nullptr;
+        return k.state == theft_code::kKnown && k.phase != theft_code::kLetBe && c != nullptr && c->open();
+    };
     bool known = false;
     for (const TheftCase& k : conflicts_->theft_cases()) {
-        if (!ours(k) || k.phase != theft_code::kOpen || k.state != theft_code::kKnown) continue;
+        if (!ours(k) || !claim_goes_on(k)) continue;
         if (!known) out << "ROBOS SABIDOS · la reclamación sigue\n";
         known = true;
         out << head_line(k) << case_state_words(k) << "\n";
@@ -4002,7 +4014,7 @@ void TextGame::show_thefts(std::ostream& out) const {
     // in the order of their nights.
     std::vector<std::pair<std::int64_t, std::string>> ended;
     for (const TheftCase& k : conflicts_->theft_cases()) {
-        if (!ours(k) || k.phase == theft_code::kOpen) continue;
+        if (!ours(k) || (k.phase == theft_code::kOpen && k.state != theft_code::kKnown) || claim_goes_on(k)) continue;
         const std::int64_t end = k.closed >= 0 ? k.closed : case_let_be_day(k, world_);
         if ((end >= 0 ? end : k.day) < today - kDaysPerYear) continue;
         std::string text = head_line(k) + case_state_words(k) + "\n";
@@ -4025,6 +4037,35 @@ void TextGame::show_thefts(std::ostream& out) const {
     std::stable_sort(ended.begin(), ended.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
     if (!ended.empty()) out << "ROBOS SABIDOS Y ACABADOS · del último año\n";
     for (const auto& [day, text] : ended) out << text;
+}
+
+// «Preguntar donde viven …» the day `id` goes to ask (empty: not today).
+std::string TextGame::asking_words(PersonId id) const {
+    if (!vida() || copy_ == nullptr || copy_systems_.conflicts == nullptr || neighbours_ == nullptr) return {};
+    for (const AskAround& a : copy_systems_.conflicts->asking()) {
+        if (a.person == id && a.day == copy_->days_elapsed() && a.neighbour < neighbour_code::kCount) {
+            return "Preguntar donde viven " + people(told_speech(neighbours_->neighbours(), a.neighbour));
+        }
+    }
+    return {};
+}
+
+// QA 2 of the theft, point 10: the theft, then the enclosure and the chase,
+// the wounds and the deaths, and what follows (the claim, the stance).
+std::uint8_t TextGame::story_step(std::uint32_t kind) noexcept {
+    switch (kind) {
+        case event_kind::kCattleTheft: return 1;
+        case event_kind::kPenTheft: return 2;
+        case event_kind::kChase:
+        case event_kind::kThievesChoice:
+        case event_kind::kClash: return 3;
+        case event_kind::kWound: return 4;
+        case event_kind::kConflictOpened:
+        case event_kind::kConflictClosed:
+        case event_kind::kCompensationPaid:
+        case event_kind::kStanceChange: return 5;
+        default: return 0;
+    }
 }
 
 // P1451: the theft case an event of the parte belongs to (0: none).
@@ -4066,6 +4107,11 @@ std::uint32_t TextGame::story_of(const Event& e, std::size_t index) const {
         case event_kind::kChase:
         case event_kind::kThievesChoice: return by_conflict(number_in(e));
         case event_kind::kWound: return by_conflict(chase_code::wound_conflict_of(e.value));
+        case event_kind::kStanceChange:  // point 10: «el castro se pone atento» after the theft of that night
+            for (auto it = cases.rbegin(); it != cases.rend(); ++it) {
+                if (it->day == e.day) return it->number;
+            }
+            return 0;
         case event_kind::kConflictOpened:
         case event_kind::kConflictClosed: return by_conflict(conflict_value::id_of(e.value));
         default: return 0;

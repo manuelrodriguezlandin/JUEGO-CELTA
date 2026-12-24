@@ -1,0 +1,25 @@
+# QA 2 del robo, punto 8: un caso dado por perdido se cierra una sola vez y queda en «Sabidos
+# y acabados» el año siguiente. Semilla 5: roban los de fuera (robo-forzado, solo --pruebas;
+# a los de fuera nunca se les ve la res); «dejarlo 1»; hasta el 28 de julio del año siguiente.
+robo-forzado Mearus fuera
+dia
+perseguir dejar
+dia
+dejarlo 1
+dia
+seguir hasta aviso
+seguir hasta aviso
+seguir hasta aviso
+seguir hasta aviso
+seguir hasta aviso
+seguir hasta aviso
+seguir hasta aviso
+seguir hasta aviso
+seguir hasta aviso
+seguir hasta aviso
+seguir hasta aviso
+seguir hasta aviso
+seguir hasta aviso
+seguir hasta aviso
+robos
+fin
