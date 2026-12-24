@@ -1,6 +1,6 @@
 ADR 0063 §21.5.2 (P1441): la pista que deja un solo sospechoso para el tiempo con lo que se sabe del robo.
 opciones: --seed 42 --sin-trueque
-+ (Se corta el tiempo tras 1 día: lo que se sabe del robo de la casa de Vecius.)
++ (Se corta el tiempo tras 1 día: se sabe más del robo de la casa de Vecius.)
 + LO QUE SE SABE DEL ROBO · La casa de Vecius · la vaca · la noche del 13 de abril
 1 ya no dudan de quién se llevó la vaca
 + Los del norte viven lejos, fuera de la comarca: la casa de Vecius lo reclamará por medio de quien trata con ellos, y puede quedar en nada.

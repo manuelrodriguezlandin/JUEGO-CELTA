@@ -142,6 +142,10 @@ struct DvTotals {
     std::int64_t dv1b_still = 0;           // words with «(aún …)» (report)
     std::int64_t dv1b_old_differs = 0;     // house-days the old rule (of the rounded figure) said another word (report)
     std::int64_t dv1c_run = 0;             // DV1c (P1453): the longest run of days of a house with «(aún …)»
+    // P1458: why each day of «(aún …)»: [0] the hysteresis (the kcal without it reach the word said),
+    // [1] the hold of P1404, [2] the kilos said reach a raya the kcal do not (the count).
+    std::array<std::int64_t, 3> dv1c_why{};
+    std::string dv1c_longest;              // the longest run: thing, state, said, the amounts and the rayas
     // DV8 (report)
     std::int64_t larder_ns = 0;
     std::int64_t person_days = 0;
@@ -252,7 +256,25 @@ bool play_dv(std::uint64_t seed, std::int64_t years, Tanda tanda, std::int32_t s
                     auto& [day, run] = still_run[h.house];
                     run = day == today - 1 ? run + 1 : 1;
                     day = today;
-                    t.dv1c_run = std::max(t.dv1c_run, run);
+                    const std::uint8_t plain = larder_rules::state(h.food, h.lines[larder_code::kFood], kNoState, Fixed::zero());
+                    const std::size_t why = h.food_held ? 1 : plain >= said.said ? 0 : 2;
+                    ++t.dv1c_why[why];
+                    if (run > t.dv1c_run) {
+                        t.dv1c_run = run;
+                        const larder_rules::Lines kg = s.larder->food_lines_kg(h);
+                        char buf[400];
+                        std::snprintf(buf, sizeof buf,
+                                      "comida, estado %u y dichas %u (%s); %lld kg frente a C %lld J %lld M %lld S %lld; "
+                                      "%lld kcal frente a C %lld J %lld M %lld S %lld",
+                                      unsigned{said.state}, unsigned{said.said}, why == 0 ? "histéresis" : why == 1 ? "permanencia" : "kilos",
+                                      static_cast<long long>(said.amount.value), static_cast<long long>(kg.at[0]),
+                                      static_cast<long long>(kg.at[1]), static_cast<long long>(kg.at[2]), static_cast<long long>(kg.at[3]),
+                                      static_cast<long long>(h.food), static_cast<long long>(h.lines[larder_code::kFood].at[0]),
+                                      static_cast<long long>(h.lines[larder_code::kFood].at[1]),
+                                      static_cast<long long>(h.lines[larder_code::kFood].at[2]),
+                                      static_cast<long long>(h.lines[larder_code::kFood].at[3]));
+                        t.dv1c_longest = buf;
+                    }
                 }
                 t.dv1b_old_differs += said.old_state != said.state ? 1 : 0;
             }
@@ -534,12 +556,15 @@ int run_despensa2(std::int64_t seeds, std::int64_t years, std::int64_t long_seed
               static_cast<long long>(t.dv1b_old_differs),
               t.dv1b_checks > 0 ? 100.0 * static_cast<double>(t.dv1b_old_differs) / static_cast<double>(t.dv1b_checks) : 0.0));
 
-    // DV1c (P1453, informative): the house-days with «(aún …)» and the longest run of one house.
+    // DV1c (P1453, judged since P1458): the house-days with «(aún …)» and the longest run of one house.
     {
         const double share = t.dv1b_checks > 0 ? 100.0 * static_cast<double>(t.dv1b_still) / static_cast<double>(t.dv1b_checks) : 0.0;
-        std::printf("DV1c (informe, P1453): casa-días con «(aún …)» %.2f %% de %lld (<= 8); racha más larga de una casa %lld días (<= 30)%s\n",
-                    share, static_cast<long long>(t.dv1b_checks), static_cast<long long>(t.dv1c_run),
-                    share > 8.0 || t.dv1c_run > 30 ? "  AVISO: a Roi (sería la permanencia la que sobra)" : "");
+        verdict(t.dv1b_checks > 0 && share <= 8.0 && t.dv1c_run <= 30, "DV1c",
+                f("casa-días con «(aún …)» %.2f %% de %lld (≤ 8 %%); racha más larga de una casa %lld días (≤ 30, P1458)", share,
+                  static_cast<long long>(t.dv1b_checks), static_cast<long long>(t.dv1c_run)));
+        std::printf("  por qué (P1458): histéresis %lld, permanencia %lld, kilos frente a kcal %lld; la racha más larga: %s\n",
+                    static_cast<long long>(t.dv1c_why[0]), static_cast<long long>(t.dv1c_why[1]), static_cast<long long>(t.dv1c_why[2]),
+                    t.dv1c_longest.c_str());
     }
 
     // DV2

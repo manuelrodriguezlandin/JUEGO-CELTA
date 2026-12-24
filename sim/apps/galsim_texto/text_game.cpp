@@ -3506,7 +3506,9 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
                            "                 sin motivo, confianza)\n"
                            "  perseguir ya|juntar <n>|dejar   ·   encuentro pelear|hablar|asustar|dejar   en la parada de un robo:\n"
                            "                 qué hace la partida al alba y qué hacer si los alcanzan\n"
-                           "  robos · acusar <robo> <vecino> · ver-ganado <robo> <vecino> · preguntar <persona> <robo> <vecino> · dejarlo <robo>\n"
+                           "  robos          lo que se sabe de cada robo, con su número; con él y el del vecino:\n"
+                           "  acusar <robo> <vecino> · ver-ganado <robo> <vecino> · dejarlo <robo>\n"
+                           "  preguntar <persona> <robo> <vecino>   pasa el día fuera, preguntando donde viven ellos\n"
                            "  plan           quién encabeza, quién sale, quién vela y quién cura si vienen («(por defecto)»: lo que sale solo)\n"
                            "  papel <persona> <papel>   salen, vigia, cura, avisa, encabeza, puerta, ganado, refugio o defecto\n"
                          : "")

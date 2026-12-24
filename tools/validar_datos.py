@@ -3065,6 +3065,8 @@ CONFLICT_PARAMETERS = {
     "preguntar_limpio": ("parte", 0, 1, "num"),
     "preguntar_limpio_falso": ("parte", 0, 1, "num"),
     "acusar_sin_nada_peso": ("peso", 1, 4, "int"),
+    "cede_pronto_dias": ("dias", 0, 365, "int"),
+    "cede_pronto": ("parte", 0, 1, "num"),
 }
 
 WAR_PARAMETERS = {
@@ -3175,6 +3177,7 @@ WAR_PARAMETERS = {
     "cercado_animo": ("multiplicador", 0, 1, "num"),
     # Sin huellas (ADR 0063 §21.5.8, P1447).
     "rastro_alcance": ("multiplicador", 0, 1, "num"),
+    "herida_ya": ("multiplicador", 1, 5, "num"),
 }
 
 
@@ -3465,6 +3468,7 @@ LARDER_PARAMETERS = {
     "aviso_escasez_dias": ("dias", 0, 365, "int"),
     "simiente_subir_dias": ("dias", 1, 60, "int"),
     "comida_permanencia_dias": ("dias", 1, 30, "int"),
+    "histeresis_max_dias": ("dias", 1, 365, "int"),
     "prevision_holgura": ("proporcion", 0, 0.5, "num"),
     # Despensa v2, D2 (despensa-v2.md §4.7, P1380): the history.
     "historia_diaria_dias": ("dias", 7, 120, "int"), "historia_semanas": ("semanas", 4, 260, "int"),

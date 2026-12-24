@@ -132,6 +132,7 @@ struct LarderParams {
     std::int32_t scarce_warn_days = 14;   // aviso_escasez_dias: no warning of «escasez» after a food warning
     std::int32_t seed_up_days = 14;       // simiente_subir_dias: days in a row above before the seed's state rises (P1402)
     std::int32_t food_hold_days = 5;      // comida_permanencia_dias: days a food state lasts before going back (P1404)
+    std::int32_t hysteresis_max_days = 30;  // histeresis_max_dias: days the food may sit above its state (P1458)
     // Despensa v2, D3 (§4.6, P1379): the month that comes.
     Fixed forecast_slack;                 // prevision_holgura: the band opens by this share of the need a day
     // Despensa v2, D2 (§4.7, P1380): the history.
@@ -787,6 +788,8 @@ private:
         std::uint8_t food_before = larder_code::kNoState;
         std::int64_t food_since = INT64_MIN / 2;
         std::int64_t food_warned = INT64_MIN / 2;
+        // P1458: the days in a row the food has reached a raya above its state.
+        std::int32_t food_up_run = 0;
     };
     struct Castro {
         LarderCastro view;

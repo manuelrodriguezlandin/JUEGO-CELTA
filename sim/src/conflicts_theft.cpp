@@ -451,7 +451,7 @@ void ConflictSystem::accuse(World& world, TheftCase& k, std::uint8_t neighbour) 
     const auto years = [&]() { return static_cast<std::int32_t>(rng.uniform_int(p.forget_light_years_min, p.forget_light_years_max)); };
     Conflict* c = k.conflict != 0 && conflicts_[k.conflict - 1].open() ? &conflicts_[k.conflict - 1] : nullptr;
     if (neighbour == k.thief) {
-        Fixed chance = p.cede_unproven;
+        Fixed chance = early_accusation(k, today) ? p.cede_early : p.cede_unproven;
         if (c != nullptr) {
             const auto [ours, theirs] = strengths(world, *c);
             if (ours > Fixed::zero() && ours >= theirs * p.cede_strength) chance = chance * p.cede_strength_mult;

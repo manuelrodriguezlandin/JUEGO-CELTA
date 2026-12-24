@@ -772,6 +772,7 @@ void ConflictSystem::pen(World& world, Chase& chase) {
         Chase dark = chase;
         dark.leader = defenders.front();
         dark.delay = 0;  // caught in the act: «robaban» if one of them dies
+        dark.mode = chase_code::kLeave;  // not a chase: herida_ya (P1457) does not apply
         std::int32_t back = 0;
         const std::uint8_t yielded = clash(world, dark, nullptr, ours, theirs, defenders, rng, back, false, w.pen_morale, 1);
         if (yielded != chase_code::kTheirsYield) carried = before;
@@ -829,7 +830,9 @@ std::uint8_t ConflictSystem::clash(World& world, Chase& chase, Conflict* c, Fixe
     std::int32_t hit_theirs = 0;
     const Fixed ratio_theirs = ours > Fixed::zero() ? theirs / ours : Fixed::from_int(10);  // against us
     const Fixed ratio_ours = theirs > Fixed::zero() ? ours / theirs : Fixed::from_int(10);  // against them
-    const Fixed p_ours = w.wound_round * std::min(w.wound_round_cap, ratio_theirs);
+    // P1457: going «ya» (few, at night, out of breath) we are hurt more.
+    const Fixed hasty = chase.mode == kNow ? w.wound_hasty : Fixed::one();
+    const Fixed p_ours = std::min(Fixed::one(), w.wound_round * hasty * std::min(w.wound_round_cap, ratio_theirs));
     const Fixed p_theirs = w.wound_round * std::min(w.wound_round_cap, ratio_ours);
     const auto noise = [&]() {
         return Fixed::one() - w.morale_noise + rng.uniform_fixed() * (w.morale_noise + w.morale_noise);

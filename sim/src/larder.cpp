@@ -89,6 +89,7 @@ const ParamSlot kLarderParameters[] = {
     {"aviso_escasez_dias", "dias", &LP::scarce_warn_days, nullptr, 0, Fixed::lit(365)},
     {"simiente_subir_dias", "dias", &LP::seed_up_days, nullptr, 1, Fixed::lit(60)},
     {"comida_permanencia_dias", "dias", &LP::food_hold_days, nullptr, 1, Fixed::lit(30)},
+    {"histeresis_max_dias", "dias", &LP::hysteresis_max_days, nullptr, 1, Fixed::lit(365)},
     {"prevision_holgura", "proporcion", nullptr, &LP::forecast_slack, 0, Fixed::lit(0.5)},
     {"historia_diaria_dias", "dias", &LP::daily_days, nullptr, 7, Fixed::lit(120)},
     {"historia_semanas", "semanas", &LP::weekly_weeks, nullptr, 4, Fixed::lit(260)},
@@ -1311,6 +1312,16 @@ void LarderSystem::process(const World& world, Castro& castro) {
                     !(v.ration_short && candidate == kScarce)) {
                     v.state[kFood] = was;
                     v.food_held = true;
+                }
+                // P1458: neither the hysteresis nor the hold keep it below a raya
+                // it reaches for more than histeresis_max_dias in a row.
+                const std::uint8_t reached = larder_rules::state(v.food, v.lines[kFood], kNoState, lp.hysteresis);
+                m.food_up_run = reached > v.state[kFood] ? m.food_up_run + 1 : 0;
+                if (m.food_up_run >= lp.hysteresis_max_days) {
+                    v.state[kFood] = reached;
+                    v.colour[kFood] = larder_rules::colour_of(reached);  // the old light follows (avisos, E1)
+                    v.food_held = false;
+                    m.food_up_run = 0;
                 }
                 if (v.state[kFood] != was) {
                     m.food_before = was;

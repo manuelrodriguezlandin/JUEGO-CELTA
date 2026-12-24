@@ -1240,6 +1240,15 @@
       "certeza": "equilibrio",
       "documento": "docs/diseno/conflictos.md",
       "nota": "En un robo que nadie oyó y cuyo rastro se pierde (lluvia o río), el alcance de la partida se multiplica por esto: sin huellas, solo los alcanzan si aciertan por dónde se fueron. ADR 0063 §21.5.8 (P1447). Sin medir."
+    },
+    {
+      "id": "herida_ya",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 1.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "En los asaltos de una persecución «ya» (salir en caliente: pocos, de noche y sin aliento), nuestra probabilidad de herida por asalto se multiplica por esto (sobre herida_asalto; «juntar» no cambia). ADR 0063 §21.8.4 (P1457, Roi)."
     }
   ]
 }

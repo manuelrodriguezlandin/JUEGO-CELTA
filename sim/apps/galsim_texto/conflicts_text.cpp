@@ -3425,10 +3425,22 @@ void TextGame::theft_command(const std::string& command, std::span<const std::st
     } else if (command == "acusar") {
         out << "Mañana " << conflict_house(k->house) << " acusará a " << fuera
             << ". Si no fueron ellos, es otra ofensa, y de las que no se olvidan.\n";
+    }
+    if (command == "acusar") {
+        // P1456 (Iria §21.9.1): groups never get here (they cannot be accused).
+        if (conflicts_->early_accusation(*k, world_.days_elapsed() + 1)) {
+            out << "Es pronto: si fueron ellos, aún tienen " << the_heads(case_heads(world_, *k))
+                << " entre su ganado, y les cuesta menos devolver algo que esconderlo todo.\n";
+        }
     } else if (command == "dejarlo") {
         out << "Mañana " << conflict_house(k->house) << " lo dará por perdido (si aparece la res, aún se podrá reclamar).\n";
     } else if (command == "preguntar") {
-        out << "Mañana " << unique_name(who) << " irá a preguntar a " << fuera << ": pasará el día fuera.\n";
+        // Iria §21.9.3: in Una vida the 829 always goes with the person you lead.
+        if (vida()) {
+            out << "Mañana irás a preguntar donde viven " << fuera << ": pasarás el día fuera.\n";
+        } else {
+            out << "Mañana " << unique_name(who) << " irá a preguntar donde viven " << fuera << ": pasará el día fuera.\n";
+        }
     } else {
         out << "Mañana se pedirá, por un mediador de otro castro, que " << fuera << " saquen su ganado al prado. Nadie puede obligarlos.\n";
     }
@@ -3526,6 +3538,16 @@ void TextGame::show_case_stop(std::ostream& out) const {
             if (const std::string line = theft_case_line(log[i], *conflicts_, world_); !line.empty()) out << "  " << line << "\n";
         }
         out << "  " << case_future_line(*k, *conflicts_, world_, today) << "\n";
+        // P1456 (Iria §21.9.1): while an accusation would still be early, nobody is accused and it is
+        // not known yet (a known theft is claimed, not accused).
+        bool castro = false;
+        for (std::uint8_t n = 0; n < neighbour_code::kCount; ++n) {
+            castro = castro || ((k->suspects & (1U << n)) != 0 && neighbours_->neighbours().neighbours[n].kind != neighbour_code::kGroup);
+        }
+        if (castro && k->state != theft_code::kKnown && k->accused == 0 && conflicts_->early_accusation(*k, today + 1)) {
+            out << "  Aún es pronto: quien se lo llevó tiene todavía " << the_heads(heads)
+                << " entre su ganado, y si se le acusa ahora le costará menos devolver algo que esconderlo todo.\n";
+        }
     }
 }
 
@@ -3550,7 +3572,7 @@ std::vector<std::string> TextGame::fight_stops(std::uint32_t& kinds) const {
             if (c != nullptr && c->cause == conflict_code::kCauseRevenge && c->house != kNobody && !c->ours_complain && !c->life &&
                 (kinds & 1U) == 0) {
                 kinds |= 1U;
-                why.push_back(people(told_speech(neighbours_->neighbours(), c->neighbour)) + " vendrán a por ganado");
+                why.push_back(people(told_speech(neighbours_->neighbours(), c->neighbour)) + " no se dan por pagados de los golpes: vendrán a por ganado");
             }
         }
         if (e.kind == event_kind::kWound && ours(e.subject) && !chased && (kinds & 2U) == 0) {
@@ -3588,7 +3610,7 @@ std::vector<TextGame::Warning> TextGame::war_warnings(bool forced) const {
     for (const CaseStop& stop : case_stops(*conflicts_, world_, world_.days_elapsed())) {
         const TheftCase* k = conflicts_->theft_case(stop.number);
         if (k == nullptr) continue;
-        Warning w{TimeCut{}, false, "lo que se sabe del robo de " + conflict_house(k->house), kWarningTheftCase};
+        Warning w{TimeCut{}, false, "se sabe más del robo de " + conflict_house(k->house), kWarningTheftCase};
         w.cut.who = stop.number;
         found.push_back(std::move(w));
     }

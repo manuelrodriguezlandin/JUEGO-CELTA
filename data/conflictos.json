@@ -1855,6 +1855,24 @@
       "certeza": "equilibrio",
       "documento": "docs/diseno/conflictos.md",
       "nota": "Acusar en falso a quien nadie señalaba (sospecha 0 en ese robo) abre la injuria con este peso en vez de acusar_falso_peso. ADR 0063 §21.5.7 (P1446). Sin medir."
+    },
+    {
+      "id": "cede_pronto_dias",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 10,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Acusar en estos días desde el robo es acusar pronto: la res sigue entera entre el ganado de quien la tiene, y devolver algo le sale más barato que esconderla meses. ADR 0063 §21.8.3 (P1456, Roi; [RECONSTRUCCIÓN], Iria §21.9.1). Sin medir."
+    },
+    {
+      "id": "cede_pronto",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.35,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Acusado pronto (cede_pronto_dias) sin prueba y era él: devuelve la mitad con esta probabilidad en vez de cede_sin_prueba (× cede_fuerza_mult como siempre). ADR 0063 §21.8.3 (P1456, Roi; [RECONSTRUCCIÓN], Iria §21.9.1). 0,30 de Roi; RI4c no llegaba (62,9 frente a 63,1 de «pregunta»), así que 0,35 como dijo Roi, y tampoco llega: §21.10."
     }
   ]
 }

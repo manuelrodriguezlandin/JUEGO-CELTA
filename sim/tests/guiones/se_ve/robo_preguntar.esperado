@@ -3,6 +3,8 @@ opciones: --seed 42 --sin-trueque
 + No hay ningún vecino con ese número.
 + Medamus volvió de donde viven los del otro lado del río: «
 + Medamus fue a preguntar donde viven los del otro lado del río: 
-+ robos · acusar <robo> <vecino> · ver-ganado <robo> <vecino> · preguntar <persona> <robo> <vecino> · dejarlo <robo>
++ Mañana Medamus irá a preguntar donde viven los del otro lado del río: pasará el día fuera.
++   robos          lo que se sabe de cada robo, con su número; con él y el del vecino:
++   preguntar <persona> <robo> <vecino>   pasa el día fuera, preguntando donde viven ellos
 - orden 2
 - aplicada
