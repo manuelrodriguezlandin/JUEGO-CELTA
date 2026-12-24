@@ -862,6 +862,8 @@ public:
     }
     // P1447: the theft of `chase` was not heard and its trail is lost (rain or river).
     bool trail_lost(const Chase& chase) const noexcept;
+    // P1465: known by the beast seen (kHowProof), not caught with it in the chase.
+    bool beast_seen(const World& world, const TheftCase& k) const;
     // P1446: the open insults of those who denied the accusation of case `k` (by the 123 that opened them).
     std::vector<std::uint32_t> sworn_insults(const World& world, const TheftCase& k) const;
     // P1456: an accusation of case `k` that lands on `day` is early (the

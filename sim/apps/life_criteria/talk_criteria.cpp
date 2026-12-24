@@ -211,6 +211,9 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
     std::int64_t vv1_topic = 0, vv1_you = 0, vv2_plan = 0, vv2_bed = 0, vv2_age = 0, vv2_visited = 0, vv2_fact = 0, vv2_twice = 0, vv2_week = 0;
     // P969: CT24, the 7e reproaches per led person and week (worst week, weeks over one).
     std::int64_t ct24_max_week = 0, ct24_weeks_over = 0;
+    // CT32 (P1464): the thefts against another house with a day of talk in the 14 after, and those
+    // with a 10g line in them; the 10g lines that name whom the castro does not know.
+    std::int64_t ct32_cases = 0, ct32_heard = 0, ct32_lines = 0, ct32_leak = 0;
     FoundingOptions options;
     options.mode = play_mode::kLife;
     if (played) {  // P1162: as galsim_texto plays Una vida (never the command)
@@ -244,6 +247,9 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
         std::map<std::tuple<std::uint64_t, int, int>, std::pair<std::int64_t, PersonId>> fact_phrase;
         std::map<std::pair<PersonId, std::uint64_t>, std::int64_t> complaint_day;  // P1261  // CT9b: (key, tmpl, text) -> (day, who)
         std::map<std::tuple<std::int64_t, std::uint64_t, std::uint64_t>, std::uint32_t> cb4_of67;  // (day, offended, pointed) -> id
+        std::vector<std::int64_t> ct32_talk_days;
+        std::map<std::uint32_t, std::int64_t> ct32_first;  // case -> first day a 10g line of it came
+        std::map<std::uint32_t, PersonId> ct32_led;        // case -> the led person the night of the theft
         std::size_t needs_index = w.system_count();
         for (std::size_t i = 0; i < w.system_count(); ++i) {
             if (w.system_name(i) == "needs") needs_index = i;
@@ -423,9 +429,27 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
                 }
                 empty_before += something_before ? 0 : 1;
             }
+            if (s.conflicts != nullptr) {
+                for (const TheftCase& k : s.conflicts->theft_cases()) {
+                    if (k.day + 1 == w.days_elapsed()) ct32_led.emplace(k.number, life.led());
+                }
+            }
+            if (std::any_of(life.talks().begin(), life.talks().end(), [](const LifeSystem::TalkLine& l) { return l.topic != talk_topic::kNone; })) {
+                ct32_talk_days.push_back(w.days_elapsed());
+            }
             for (const LifeSystem::TalkLine& l : life.talks()) {
                 ++talks;
                 if (l.topic == talk_topic::kNone) continue;
+                if (l.fact.source == talk_source::kHouseTheft && s.conflicts != nullptr) {
+                    ++ct32_lines;
+                    const auto number = static_cast<std::uint32_t>((l.fact.value >> 16) & 0xFFFFFF);
+                    ct32_first.emplace(number, w.days_elapsed());
+                    const TheftCase* k = s.conflicts->theft_case(number);
+                    const bool named = l.tmpl < talk.templates.size() && l.text < talk.templates[l.tmpl].texts.size() &&
+                                       talk.templates[l.tmpl].texts[l.text].text.find("{fuera}") != std::string::npos;
+                    const auto said = static_cast<std::uint8_t>((l.fact.value >> 8) & 0xFF);
+                    if (named && (k == nullptr || k->state != theft_code::kKnown || k->thief != said)) ++ct32_leak;
+                }
                 // RC2 (P1355): after «velada_entrada» (an evening line «se dice»), a text «oidas» or
                 // «sin_sujeto» (or «testigo»); RC2b, a «testigo» from who did not see it.
                 if (l.tmpl < talk.templates.size() && l.text < talk.templates[l.tmpl].texts.size()) {
@@ -984,6 +1008,23 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
                 cb4b_days.push_back(it->second - day);  // CB4b (P1238)
             }
         }
+        // CT32: the thefts against another house of the castro (not the led person's that night).
+        if (s.conflicts != nullptr) {
+            for (const TheftCase& k : s.conflicts->theft_cases()) {
+                if (k.day <= first) continue;
+                const auto led = ct32_led.find(k.number);
+                if (led == ct32_led.end() || led->second == kNobody || s.agenda->household_of(led->second) == s.agenda->household_of(k.house) ||
+                    w.people().all()[k.house - 1].home != life.castro()) {
+                    continue;
+                }
+                const bool talked = std::any_of(ct32_talk_days.begin(), ct32_talk_days.end(),
+                                                [&](std::int64_t d) { return d > k.day && d <= k.day + 14; });
+                if (!talked) continue;
+                ++ct32_cases;
+                const auto it = ct32_first.find(k.number);
+                ct32_heard += it != ct32_first.end() && it->second <= k.day + 14 ? 1 : 0;
+            }
+        }
         // Character of the castro's people (CT13).
         for (const PersonId id : w.people().living()) {
             if (w.people().all()[id - 1].home != life.castro()) continue;
@@ -1121,7 +1162,12 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
                 ct25a == 0 && ct28a + ct31a == 0 ? "CUMPLE" : "NO CUMPLE");
     std::printf("CT26 la misma casa pide comida dos veces en 14 días sin bajar de 7 días %lld de %lld peticiones (0; respondidas %lld) %s\n",
                 static_cast<long long>(ct26), static_cast<long long>(food_asks), static_cast<long long>(food_answers), ct26 == 0 ? "CUMPLE" : "NO CUMPLE");
-    const bool visits_ok = ct27_ok && ct28a == 0 && ct28b == 0 && ct29_ok && ct30a == 0 && ct30b == 0 && ct31a == 0 && ct31b == 0 && ct25a == 0 && ct26 == 0;
+    const bool ct32_ok = ct32_cases > 0 && pct(ct32_heard, ct32_cases) >= 50 && ct32_leak == 0;
+    std::printf("CT32 robos a otra casa con charla en los 14 días siguientes %lld, con alguna línea de 10g %lld (%.1f %%; >= 50); líneas de 10g %lld, "
+                "que nombran a quien el castro no sabe %lld (0) %s\n",
+                static_cast<long long>(ct32_cases), static_cast<long long>(ct32_heard), pct(ct32_heard, ct32_cases), static_cast<long long>(ct32_lines),
+                static_cast<long long>(ct32_leak), ct32_ok ? "CUMPLE" : "NO CUMPLE");
+    const bool visits_ok = ct32_ok && ct27_ok && ct28a == 0 && ct28b == 0 && ct29_ok && ct30a == 0 && ct30b == 0 && ct31a == 0 && ct31b == 0 && ct25a == 0 && ct26 == 0;
     const double ct21 = days > 0 ? static_cast<double>(evenings) / static_cast<double>(days) : 0;
     std::printf("CT21 veladas del día vacío al día %.3f (<= 0,45); salen en el %.0f %% de los días vacíos; P948, cortes de lo inesperado de su casa %.3f/día %s\n",
                 ct21, pct(evenings, empty_before), days > 0 ? static_cast<double>(house_cuts) / static_cast<double>(days) : 0.0,

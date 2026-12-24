@@ -1,0 +1,9 @@
+QA 2 del robo, punto 15 (P1464): 10g en la velada, con sus dos respuestas y la réplica; nunca el nombre sin saberse.
+opciones: --seed 9 --modo vida
++ «A los de Veroblius ya no les queda duda: fueron los de abajo.»
++ 1 ¿Y ahora qué?  2 A ver cómo acaba.
++ Le dices: «¿Y ahora qué?»
++ «Lo de los de Veroblius se ha arreglado. Mejor para todos.»
++ 1 ¿Se supo quién fue?  2 Así son las cosas.
+- {fuera}
+- {los_de}

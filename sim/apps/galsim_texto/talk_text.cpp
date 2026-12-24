@@ -481,6 +481,12 @@ std::string TextGame::talk_answer_words(const LifeSystem::TalkLine& line, std::s
     if (line.topic == talk_topic::kDispute && talk.templates[line.tmpl].id == "robo_vecinos" && talk.rhythm.theft_answers.size() == 2) {
         return answer < 2 ? talk.rhythm.theft_answers[answer] : std::string();
     }
+    // P1464 (10g): two answers by the step of the case (1; 2-3; 4-5).
+    if (line.fact.source == talk_source::kHouseTheft && talk.rhythm.house_theft_answers.size() == 6) {
+        const auto step = static_cast<std::size_t>(line.fact.value & 0xFF);
+        const std::size_t pair = step <= 1 ? 0 : step <= 3 ? 2 : 4;
+        return answer < 2 ? talk.rhythm.house_theft_answers[pair + answer] : std::string();
+    }
     // P1242 (§12.21): the rest of topic 10 by its case (LifeSystem::dispute_case); E, the topic's three.
     if (const std::vector<std::string>* list = dispute_answer_list(line); list != nullptr) {
         return answer < list->size() ? talk_fill(line, (*list)[answer]) : std::string();
@@ -746,6 +752,31 @@ std::string TextGame::talk_reply(const LifeSystem::TalkLine& line, std::size_t a
         const std::vector<std::string>& replies = talk.rhythm.theft_replies;
         if (answer != 0 || replies.empty()) return {};
         return drawn_reply(0, replies, line, w);
+    }
+    // P1464 (10g, bank §23): the reply to the question of the step; the name only if the castro knows it.
+    if (line.fact.source == talk_source::kHouseTheft) {
+        const TalkRhythm& r = talk.rhythm;
+        if (answer != 0 || r.house_theft_who.size() != 7 || r.house_theft_now.size() != 6) return {};
+        const auto step = static_cast<std::uint8_t>(line.fact.value & 0xFF);
+        const auto thief = static_cast<std::uint8_t>((line.fact.value >> 8) & 0xFF);
+        std::vector<std::string> pick;
+        if (step == 2 || step == 3) {
+            const bool outsiders = neighbours_ != nullptr && thief < neighbours_->neighbours().neighbours.size() &&
+                                   neighbours_->neighbours().neighbours[thief].kind == neighbour_code::kGroup;
+            const bool of_house = house_head(line.who) != kNobody && house_head(line.who) == house_head(line.fact.house);
+            pick = outsiders ? std::vector<std::string>{r.house_theft_now[5], r.house_theft_now[2]}
+                             : std::vector<std::string>{r.house_theft_now[0], r.house_theft_now[1], r.house_theft_now[2],
+                                                        r.house_theft_now[of_house ? 4 : 3]};
+            return talk_fill(line, drawn_reply(5, pick, line, w));
+        }
+        if (thief != conflict_value::kNoNeighbour) {
+            pick = {r.house_theft_who[0], r.house_theft_who[1], r.house_theft_who[2]};
+        } else if (step <= 1) {
+            pick = {r.house_theft_who[3], r.house_theft_who[4], r.house_theft_who[5]};
+        } else {
+            pick = {r.house_theft_who[3], r.house_theft_who[5], r.house_theft_who[6]};
+        }
+        return talk_fill(line, drawn_reply(4, pick, line, w));
     }
     // P1242 (Iria, 20-12-2026): the replies of the cases A-D, only to the question (the 1). A of 10b,
     // by how it closed; D, by the side of the speaker's house; the rest drawn.
@@ -1209,6 +1240,12 @@ void TextGame::show_known(std::ostream& out) const {
         {"casa_se_va", "que una casa se va"},
         {"robo_vecinos", "lo que se dice de un robo entre los de fuera"},
         {"hablan_de_irse", "que una casa habla de irse"},
+        // P1464 (10g).
+        {"robo_casa_alba", "lo del robo a {c}"},
+        {"robo_casa_sabido", "lo del robo a {c}"},
+        {"robo_casa_pista", "lo del robo a {c}"},
+        {"robo_casa_devuelto", "lo del robo a {c}"},
+        {"robo_casa_perdido", "lo del robo a {c}"},
     };
     // P1174: what is nobody's (the weather, the acorns, the chores) by its topic, without a name.
     static constexpr std::pair<std::string_view, std::string_view> kNobodys[] = {

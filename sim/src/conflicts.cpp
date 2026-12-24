@@ -346,7 +346,8 @@ std::array<Fixed, conflict_code::kOutcomes> ConflictSystem::weights(const World&
         if (k.conflict != c.id || !k.proof) continue;
         apply(kFactorProof);
         if (k.lied) apply(kFactorLied);
-        seen = true;
+        // P1465: P1444 only with the beast seen (kHowProof), not caught in the chase.
+        seen = beast_seen(world, k);
         break;
     }
     if (defence_on() && c.house != kNobody) {

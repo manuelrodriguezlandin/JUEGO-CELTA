@@ -632,6 +632,31 @@
    "Con los vuestros, ya lo sabes.",
    "Con los otros. No te lo voy a esconder."
   ],
+  "respuesta_robo_casa": [
+   "¿Se sabe quién fue?",
+   "A ver cómo acaba.",
+   "¿Y ahora qué?",
+   "A ver cómo acaba.",
+   "¿Se supo quién fue?",
+   "Así son las cosas."
+  ],
+  "replica_robo_sabe": [
+   "Sí: {fuera}.",
+   "Fueron {fuera}.",
+   "{fuera}. Ya nadie lo duda.",
+   "No.",
+   "Todavía no.",
+   "No se sabe.",
+   "No se supo."
+  ],
+  "replica_robo_ahora": [
+   "Pedirles cuentas.",
+   "A ver qué dicen ellos.",
+   "Eso no se queda así.",
+   "Lo hablarán con los parientes.",
+   "Lo hablaremos con los parientes.",
+   "Por medio de quien trata con ellos. Y puede quedar en nada."
+  ],
   "pide_grano": [
    "No nos llega hasta la siega. ¿Nos dejáis algo de {cosa}? Os lo devolvemos después de segar.",
    "Vengo a pediros algo de {cosa}. Con {cantidad} llegaríamos a la siega, y luego os lo devolvemos.",
@@ -1799,7 +1824,7 @@
      "sin_sujeto": true
     },
     {
-     "texto": "Esta noche, las terneras y los corderos dentro.",
+     "texto": "Con esta helada, las terneras y los corderos dentro.",
      "sin_sujeto": true
     },
     {
@@ -4185,6 +4210,189 @@
     "Si {los_de2} se van, seremos menos para todo.",
     "{los_de2} hablan de irse. A lo mejor se lo piensan.",
     "Que una casa hable de irse no es poca cosa. Y {los_de2} no lo dicen por decir."
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "robo_casa_alba",
+   "clave": "10g",
+   "tema": 10,
+   "fuente": "robo_casa",
+   "textos": [
+    {
+     "texto": "Nos han robado ganado.",
+     "si": "de_la_casa",
+     "testigo": true,
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Nos falta ganado, y no sabemos quién se lo llevó.",
+     "si": "de_la_casa",
+     "testigo": true,
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Lo que nos han robado no lo vamos a dejar así.",
+     "si": "de_la_casa",
+     "testigo": true,
+     "sin_sujeto": true
+    },
+    {
+     "texto": "A {los_de} les han robado ganado.",
+     "si": "ajena"
+    },
+    {
+     "texto": "¿Te has enterado? A {los_de} les han robado ganado.",
+     "si": "ajena",
+     "primera_vez": true,
+     "testigo": true
+    },
+    {
+     "texto": "Se han llevado ganado de {los_de}. Si se atreven con ellos, se atreven con cualquiera.",
+     "si": "ajena"
+    },
+    {
+     "texto": "Habrá que mirar mejor el ganado de noche. Mira lo de {los_de}.",
+     "si": "ajena"
+    }
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "robo_casa_sabido",
+   "clave": "10g",
+   "tema": 10,
+   "fuente": "robo_casa",
+   "textos": [
+    {
+     "texto": "Ya sabemos quién se llevó nuestro ganado: {fuera}.",
+     "si": "de_la_casa",
+     "testigo": true
+    },
+    {
+     "texto": "Fueron {fuera}. Ahora toca pedirles cuentas.",
+     "si": "de_la_casa",
+     "testigo": true
+    },
+    {
+     "texto": "Ya se sabe quién robó a {los_de}: {fuera}.",
+     "si": "ajena"
+    },
+    {
+     "texto": "Lo de {los_de} fueron {fuera}. Ya nadie lo duda.",
+     "si": "ajena"
+    },
+    {
+     "texto": "Con {fuera} vamos a tener que andar con ojo, después de lo de {los_de}.",
+     "si": "ajena"
+    }
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "robo_casa_pista",
+   "clave": "10g",
+   "tema": 10,
+   "fuente": "robo_casa",
+   "textos": [
+    {
+     "texto": "Ya no hay duda de que fueron {fuera}.",
+     "si": "de_la_casa",
+     "testigo": true
+    },
+    {
+     "texto": "Ahora sí sabemos con quién hablar: fueron {fuera}.",
+     "si": "de_la_casa",
+     "testigo": true
+    },
+    {
+     "texto": "Lo de {los_de} se ha aclarado: fueron {fuera}.",
+     "si": "ajena"
+    },
+    {
+     "texto": "¿Te has enterado? Lo de {los_de} ya se sabe: fueron {fuera}.",
+     "si": "ajena",
+     "primera_vez": true,
+     "testigo": true
+    },
+    {
+     "texto": "A {los_de} ya no les queda duda: fueron {fuera}.",
+     "si": "ajena"
+    }
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "robo_casa_devuelto",
+   "clave": "10g",
+   "tema": 10,
+   "fuente": "robo_casa",
+   "textos": [
+    {
+     "texto": "Lo de nuestro ganado ya se ha arreglado. Mejor así.",
+     "si": "de_la_casa",
+     "testigo": true,
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Con lo del robo ya estamos en paz. No queremos más líos.",
+     "si": "de_la_casa",
+     "testigo": true,
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Lo de {los_de} se ha arreglado. Mejor para todos.",
+     "si": "ajena"
+    },
+    {
+     "texto": "¿Sabes que lo de {los_de} se ha arreglado?",
+     "si": "ajena",
+     "primera_vez": true,
+     "testigo": true
+    },
+    {
+     "texto": "{los_de} ya no reclaman nada: se ha arreglado.",
+     "si": "ajena"
+    }
+   ],
+   "revisado_iria": false
+  },
+  {
+   "id": "robo_casa_perdido",
+   "clave": "10g",
+   "tema": 10,
+   "fuente": "robo_casa",
+   "textos": [
+    {
+     "texto": "Lo de nuestro ganado lo damos por perdido.",
+     "si": "de_la_casa",
+     "testigo": true,
+     "sin_sujeto": true
+    },
+    {
+     "texto": "Ese ganado ya no vuelve. Habrá que rehacerse.",
+     "si": "de_la_casa",
+     "testigo": true,
+     "sin_sujeto": true
+    },
+    {
+     "texto": "No vamos a sacar nada de lo del robo. Mejor dejarlo.",
+     "si": "de_la_casa",
+     "testigo": true,
+     "sin_sujeto": true
+    },
+    {
+     "texto": "{los_de} dan por perdido el ganado que les robaron.",
+     "si": "ajena"
+    },
+    {
+     "texto": "Lo de {los_de} se ha quedado así. Mala cosa.",
+     "si": "ajena"
+    },
+    {
+     "texto": "A {los_de} nadie les va a devolver ese ganado.",
+     "si": "ajena"
+    }
    ],
    "revisado_iria": false
   }

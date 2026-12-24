@@ -137,7 +137,8 @@ inline constexpr std::uint8_t kNeighbourTheft = 44; // 62 between neighbours (10
 inline constexpr std::uint8_t kWounded = 45;        // 57 wound phase (2g)
 inline constexpr std::uint8_t kSlaughter = 46;      // 75/76 of the castro (1k, 1l)
 inline constexpr std::uint8_t kHerdHeir = 47;       // 73 kToKin/kToCastro (8g)
-inline constexpr std::uint8_t kSources = 48;
+inline constexpr std::uint8_t kHouseTheft = 48;     // P1464: the steps of a theft case against another house (10g)
+inline constexpr std::uint8_t kSources = 49;
 }  // namespace talk_source
 inline constexpr std::string_view kTalkSourceNames[] = {
     "sin_tema", "tiempo_dia", "cosecha", "tiempo_anio", "faena", "anio_bellota", "catarro", "en_cama", "escasez",
@@ -146,7 +147,7 @@ inline constexpr std::string_view kTalkSourceNames[] = {
     "no_comida", "no_ayuda", "fiesta", "tarea_dejada", "compromiso_roto", "no_a_peticion", "habilidad", "contagio",
     "simiente", "agotamiento_repetido", "no_obra", "no_encargo", "pedir_cuidar", "pedir_obra", "lena", "ayuda",
     "pleito", "pleito_cerrado", "apartada", "se_va", "hablan_de_irse", "robo_vecinos", "herido", "matanza",
-    "herencia_ganado",
+    "herencia_ganado", "robo_casa",
 };
 static_assert(std::size(kTalkSourceNames) == talk_source::kSources);
 
@@ -327,6 +328,10 @@ struct TalkRhythm {
     // M2b (§12.20, P1239): 10h, a theft between neighbours, has its own two answers (Roi) and replies (Iria).
     std::vector<std::string> theft_answers;          // fixed 2: 1 «¿Y si vienen a por lo nuestro?», 2 «Allá ellos.» (default)
     std::vector<std::string> theft_replies;          // the reply to the 1 (drawn with TALK, never the last one again)
+    // P1464 (ADR 0063 §21.13; bank §23, passed to §14): 10g, a theft against another house of the castro.
+    std::vector<std::string> house_theft_answers;    // fixed 6: by step, a pair (the question, the default): 1, 2-3, 4-5
+    std::vector<std::string> house_theft_who;        // fixed 7: «¿Se sabe quién fue?»: 1-3 known, 4-7 not (5 step 1, 7 steps 4-5)
+    std::vector<std::string> house_theft_now;        // fixed 6: «¿Y ahora qué?»: 1-3, 4 another house, 5 the house, 6 outsiders
     // P1242 (§12.21): topic 10 by case (LifeSystem::dispute_case); the last answer of each is the default.
     std::vector<std::string> closed_answers;         // A, 10b, fixed 2: «¿Y cómo quedó la cosa?», «Mejor así.»
     std::vector<std::string> closed_how_replies;     // A, 10b, fixed 3: by how it closed (compensation, agreement, other; P1265)

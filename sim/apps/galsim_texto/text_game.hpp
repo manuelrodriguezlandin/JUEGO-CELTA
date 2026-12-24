@@ -1002,7 +1002,7 @@ private:
         PersonId who = kNobody;
         std::size_t index = static_cast<std::size_t>(-1);
     };
-    mutable std::array<TheftReply, 4> drawn_reply_{};
+    mutable std::array<TheftReply, 6> drawn_reply_{};  // 4 and 5: 10g (P1464)
     const std::vector<std::string>* dispute_answer_list(const LifeSystem::TalkLine& line) const;  // P1242
     const std::string& drawn_reply(std::size_t which, const std::vector<std::string>& replies, const LifeSystem::TalkLine& line,
                                    const World& w) const;

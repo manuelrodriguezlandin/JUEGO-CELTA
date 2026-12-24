@@ -193,6 +193,19 @@ void ConflictSystem::open_case(World& world, const Chase& chase) {
     set_state(world, c, how);
 }
 
+// P1465: the case was known by the beast seen in another's herd (kHowProof),
+// not by catching them with it in the chase (kHowCaught): from its events 121.
+bool ConflictSystem::beast_seen(const World& world, const TheftCase& k) const {
+    if (!k.proof) return false;
+    for (const Event& e : world.events().between(k.day, world.days_elapsed())) {
+        if (e.kind == event_kind::kTheftKnowledge && theft_code::number_of(e.value) == k.number &&
+            theft_code::state_of(e.value) == theft_code::kKnown && theft_code::how_of(e.value) == theft_code::kHowProof) {
+            return true;
+        }
+    }
+    return false;
+}
+
 // P1447: the trail lost (rain or river) and nobody heard them.
 bool ConflictSystem::trail_lost(const Chase& chase) const noexcept {
     if (chase.heard) return false;

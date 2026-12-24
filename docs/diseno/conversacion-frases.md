@@ -1445,6 +1445,35 @@ Sin moneda [CONSENSO]. El juramento no cierra con arreglo (es 10c): su réplica 
 2. «Con los vuestros, ya lo sabes.»
 3. «Con los otros. No te lo voy a esconder.»
 
+### Pasadas desde §23 (10g, P1464; Antía, 24-12-2026)
+
+El texto es el de Iria en §23, sin cambios; lo de entre paréntesis son notas. La frase de los de fuera de `replica_robo_ahora` va como su 6.ª (Iria lo dejó a elegir).
+
+### `respuesta_robo_casa` · P1464: las dos respuestas de 10g por paso (orden fijo de 6: 1–2 el paso 1, 3–4 los pasos 2 y 3, 5–6 los pasos 4 y 5; en cada par, 1 la pregunta y 2 por defecto, de compañía)
+1. «¿Se sabe quién fue?»
+2. «A ver cómo acaba.»
+3. «¿Y ahora qué?»
+4. «A ver cómo acaba.»
+5. «¿Se supo quién fue?»
+6. «Así son las cosas.»
+
+### `replica_robo_sabe` · réplica a «¿Se sabe quién fue?» y «¿Se supo quién fue?» (orden fijo de 7: 1–3 si el castro lo sabe, `talk_closed`; 4–7 si no; 5 solo en el paso 1 y 7 solo en los pasos 4 y 5; se sortea con TALK, sin repetir la última)
+1. «Sí: {fuera}.»
+2. «Fueron {fuera}.»
+3. «{fuera}. Ya nadie lo duda.»
+4. «No.»
+5. «Todavía no.»
+6. «No se sabe.»
+7. «No se supo.»
+
+### `replica_robo_ahora` · réplica a «¿Y ahora qué?» (pasos 2 y 3; orden fijo de 6: 4 si quien habla no es de la casa, 5 si lo es, 6 con los de fuera de la comarca en lugar de la 1 y la 2; se sortea, sin repetir la última)
+1. «Pedirles cuentas.»
+2. «A ver qué dicen ellos.»
+3. «Eso no se queda así.»
+4. «Lo hablarán con los parientes.»
+5. «Lo hablaremos con los parientes.»
+6. «Por medio de quien trata con ellos. Y puede quedar en nada.»
+
 ### Pasadas desde §20 (E2d parte 4, la ayuda entre parientes en Una vida; Antía, 22-12-2026)
 
 El texto es el de Iria en §20, sin cambios; las notas siguen siendo notas. Huecos: `{cosa}`, `{cantidad}`, `{estacion}` y `{cabeza}` (tabla de §20).
@@ -1619,6 +1648,7 @@ Dos marcas por texto (no son condiciones de la lista de §12, sino marcas como `
 | 8d `chisme_agotamiento` | 6 | 2, 3 | 1, 4, 5 |
 | 8e `chisme_no_obra` | 4 («¿Sabías que…?») | 6 | 1, 2, 3, 5 |
 | 8f `chisme_no_encargo` | — | 1, 5 | 2, 3, 4, 6 |
+| 10g `robo_casa_nuestra` | 1, 2, 3, 5, 8, 9, 13, 14, 16, 18, 19, 21, 23, 24, 25 | — | 4, 6, 7, 10, 11, 12, 15, 17, 20, 22, 26, 27, 28 |
 
 - 6a: `{visto}` es siempre lo que alguien vio; tras «Por ahí andan diciendo que…» quedan solo la 4 y la 7, que no dicen quién lo vio. Si el tema 6 de oídas le parece poco a Roi, mejor que no entre en la velada de oídas (sí en la de tu casa, P973, que es «lo vio»).
 - Lo que ya lleva condición (`de_la_casa`, `echo_una_mano`) nunca es de oídas: la marca `testigo` en ellas no cambia nada; la pongo para que la tabla se lea sola.
@@ -1900,12 +1930,12 @@ Con alguien de tu casa, la 1 es «¿Y cuánto ha dado?» con la misma réplica (
 
 ## 23. El robo de otra casa del castro: 10g `robo_casa_nuestra` (P1464; ADR 0063 §21.11.5 y §21.12.6; Iria, 23-12-2026)
 
-**El generador aún no lee esta sección.** La cabecera va como `### 10g · …`, y no como «### 10g `…`», para que `charla_desde_frases.py` no la tome antes de que exista su fuente. Las respuestas van fuera de §14 por la misma razón. Lo que tiene que hacer Antía al programarla, al final.
+**El generador lee esta sección desde la QA 2 del robo** (Antía, 24-12-2026, ADR 0063 §21.13): la cabecera es ya «### 10g `robo_casa_nuestra`», cada «Paso N» es la condición de su plantilla (como 1j: `robo_alba`, `robo_sabido`, `robo_pista`, `robo_devuelto`, `robo_perdido`) y las respuestas y réplicas están en §14, con sus claves («Pasadas desde §23»). El texto es el de Iria, sin cambios.
 
 Fuente: los pasos del caso de un robo contra **otra casa del castro**, nunca la de tu persona (la suya va por la noche, P1449). `{los_de}` es la casa robada, como en el tema 10. `{fuera}` es quien se llevó el ganado, **solo en los pasos 2 y 3**, cuando el castro ya lo sabe (`talk_closed`). En los pasos 1, 4 y 5 ningún texto lleva `{fuera}`: sin eso, alguna frase podría nombrar a quien no se sabe. Los textos `quien habla es de la casa` (`de_la_casa`) son de la casa robada y dicen «nos»; los `ajena` son de otra casa y dicen «{los_de}». Ninguno dice cuántas cabezas, de qué especie, el rumbo ni cómo se supo (eso está en `robos` y en el parte). Sin «Hoy»: un paso vale 10 días.
 [R: el robo de ganado y su reclamación entre comunidades vecinas, biblia `cooperacion-y-conflicto.md` §9.7 y `guerra-creencias-y-comercio.md` §2. La casa robada y sus parientes son quienes reclaman (Iria §2.2).]
 
-### 10g · `robo_casa_nuestra` · los pasos del caso de un robo contra otra casa (62, 121, 122, 125 y el cierre del conflicto)
+### 10g `robo_casa_nuestra` · los pasos del caso de un robo contra otra casa (62, 121, 122, 125 y el cierre del conflicto)
 Los subapartados son como «Año bueno» y «Año malo» de 1j: cada uno es la condición del paso. La numeración es seguida para que cada texto tenga número.
 
 Paso 1, al alba (62 contra otra casa; sin `{fuera}`):
@@ -1948,38 +1978,7 @@ Paso 5, dejado o perdido (125 `kEndLetBe` o `kEndExpired`, o el conflicto cerrad
 
 Cada paso queda con 2–3 textos de la casa y 3–4 de otra. Ninguna frase dice «robo» con quién lo hizo si el paso no lo sabe.
 
-### `respuesta_robo_casa` · las dos respuestas de 10g según el paso (P1464; orden fijo: 1 la pregunta, 2 por defecto, de compañía; sin compromiso ni efecto, como 10h)
-Pasos 1 (al alba):
-1. «¿Se sabe quién fue?»
-2. «A ver cómo acaba.»
-
-Pasos 2 y 3 (sabido; el texto ya ha dicho quién fue, así que la 1 no lo puede volver a preguntar):
-3. «¿Y ahora qué?»
-4. «A ver cómo acaba.»
-
-Pasos 4 y 5 (acabado):
-5. «¿Se supo quién fue?»
-6. «Así son las cosas.»
-
-### `replica_robo_sabe` · réplica a «¿Se sabe quién fue?» y «¿Se supo quién fue?» (se sortea con TALK, sin repetir la última; orden fijo de los dos grupos)
-Si el castro lo sabe (`talk_closed`; solo puede pasar en el paso 4 o 5, porque en el 1 aún no se sabe):
-1. «Sí: {fuera}.»
-2. «Fueron {fuera}.»
-3. «{fuera}. Ya nadie lo duda.»
-
-Si no lo sabe:
-4. «No.»
-5. «Todavía no.» (*solo en el paso 1*)
-6. «No se sabe.»
-7. «No se supo.» (*solo en los pasos 4 y 5*)
-
-### `replica_robo_ahora` · réplica a «¿Y ahora qué?» (pasos 2 y 3; se sortea, sin repetir la última)
-1. «Pedirles cuentas.»
-2. «A ver qué dicen ellos.»
-3. «Eso no se queda así.»
-4. «Lo hablarán con los parientes.» (*ajena: quien habla no es de su casa*) [R: median los parientes, biblia §9.5]
-5. «Lo hablaremos con los parientes.» (*quien habla es de la casa*) [R: ídem]
-Con los de fuera de la comarca (`kGroup`), en lugar de la 1 y la 2: «Por medio de quien trata con ellos. Y puede quedar en nada.» (lo mismo que dice la parada, §21.6.1-4).
+Las respuestas (`respuesta_robo_casa`) y las réplicas (`replica_robo_sabe`, `replica_robo_ahora`) están en §14, «Pasadas desde §23».
 
 ### Lo que tiene que hacer Antía
 1. **Cabecera:** «### 10g `robo_casa_nuestra`», con «10g» al final de `M2B_ORDER` (los códigos solo se añaden), una entrada en `SOURCE` (la fuente nueva, por ejemplo `robo_casa`) y en `TOPIC_OF` (tema 10).

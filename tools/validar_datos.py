@@ -2421,7 +2421,7 @@ TALK_SOURCES = [
     "no_comida", "no_ayuda", "fiesta", "tarea_dejada", "compromiso_roto", "no_a_peticion", "habilidad", "contagio",
     "simiente", "agotamiento_repetido", "no_obra", "no_encargo", "pedir_cuidar", "pedir_obra", "lena", "ayuda",
     "pleito", "pleito_cerrado", "apartada", "se_va", "hablan_de_irse", "robo_vecinos", "herido", "matanza",
-    "herencia_ganado",
+    "herencia_ganado", "robo_casa",
 ]
 # guia-de-habla.md §3.8 (P457): words that never enter the mouth of someone of the
 # castro (error) and those a person has to look at (warning). Whole words, without
@@ -2491,7 +2491,8 @@ def check_talk(rel, doc: dict, errors: list[str]) -> None:
                      "coletilla_lactante": 1, "cumplido_obra": 1, "viene_llegada": 3, "muerte_criatura_parte": 2,
                      "muerte_criatura_propia": 4, "coletilla_dote": 4, "pista_velada_ocupada": 2,
                      "pista_velada_asamblea": 1, "alba_en_balde_asamblea": 2, "muerte_criatura_cuenta_propia": 2,
-                     "nacimiento_propio": 2, "respuesta_robo_vecinos": 2, "respuesta_cerrado": 2, "replica_cerrado_como": 3,
+                     "nacimiento_propio": 2, "respuesta_robo_vecinos": 2, "respuesta_robo_casa": 6, "replica_robo_sabe": 7,
+                     "replica_robo_ahora": 6, "respuesta_cerrado": 2, "replica_cerrado_como": 3,
                      "respuesta_no_cerrado": 2, "respuesta_con_fuera": 2, "respuesta_parte": 3, "respuesta_tu_casa": 2,
                      "replica_tu_lado": 3, "respuesta_pide": 3, "pide_no_encabezas": 3, "te_dan": 4, "devolver_ya": 1, "perdonar": 1, "deuda_10b": 3, "replica_cerrado_como_deuda": 3}
             lists = ("velada_entrada", "reproche_motivo", "cumplido", "gracias", "velada_obra", "aviso_alba",
@@ -2662,7 +2663,11 @@ def check_talk(rel, doc: dict, errors: list[str]) -> None:
         # P457: 6 texts to enter. Counted as Iria counts them (all the texts of the
         # template); the stricter count of conversacion.md §12.2 (without condition,
         # of character or the template's own) only warns.
-        if len(texts) < 6:
+        # P1464: 10g is one template of the bank split by the step of the theft case (like 1j by
+        # the year): its texts count together.
+        shared = sum(len(t.get("textos") or []) for t in doc.get("plantillas") or []
+                     if isinstance(t, dict) and tpl.get("clave") == "10g" and t.get("clave") == "10g")
+        if max(len(texts), shared) < 6:
             errors.append(f"{where}: necesita al menos 6 textos (P457), tiene {len(texts)}")
         # Iria (§12.11): «de_la_casa» splits by who speaks (the house's 6 in the first person;
         # the others, «ajena» and the 4th); it counts as without condition.

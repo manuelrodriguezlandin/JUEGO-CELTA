@@ -130,7 +130,7 @@ TEST_CASE("P1100, CG1: in Una vida the night of a theft heard whose party you le
     CHECK(straight.find("Juntaste gente y salisteis") != std::string::npos);
     // Calidad 0082: with grinding as strength work the party of seed 9 no longer reaches them
     // («ya» goes out with two); the talk with the thieves lost its scenario here.
-    CHECK(straight.find("Llegasteis tarde: los de abajo viven muy cerca") != std::string::npos);
+    CHECK(straight.find("Llegasteis tarde: con lo que tardasteis en salir, ya no había a quién alcanzar") != std::string::npos);  // QA 2, point 1: no name
     CHECK(resumed->world().state_hash() == game->world().state_hash());
     std::size_t applied = 0;
     for (const Order& order : game->world().orders().all()) {
@@ -153,7 +153,8 @@ TEST_CASE("P1100: at dawn after a theft nobody heard, the leader decides; anyone
     CHECK(dawn.find("— Mañana · 14 de abril de 300 a. C.") != std::string::npos);
     // E3 (Iria, 20-12): at dawn, «anoche».
     // 0085 (P1413): it rained that night; nobody knows who it was.
-    CHECK(dawn.find("ROBO DE ANOCHE · La casa de Vecius · la vaca · la lluvia borra las huellas (nadie lo oyó: las huellas se han visto al alba) · Encabezas tú.") !=
+    // QA 2 of the theft, point 11: titled as in El común.
+    CHECK(dawn.find("ROBO DE ANOCHE · La casa de Vecius · la vaca · nadie lo oyó; al alba: la lluvia borra las huellas · Encabezas tú.") !=
           std::string::npos);
     CHECK(dawn.find("> perseguir · encuentro · seguir") != std::string::npos);  // E8
     CHECK(dawn.find("Si no dices nada: juntas gente para salir por la tarde (cinco en total): eres prudente y la casa robada no es la tuya.") !=

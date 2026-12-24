@@ -2827,6 +2827,13 @@ std::string TextGame::m2b_fill(const LifeSystem::TalkLine& line, std::string tex
         put(text, "{especie}", kinds.empty() ? std::string("los animales") : join(kinds));
         return text;
     }
+    if (src == talk_source::kHouseTheft) {
+        // P1464 (10g): {fuera} only when the castro knows it (the core puts it in the fact then);
+        // {los_de}, the house robbed (talk_fill).
+        const auto n = static_cast<std::uint8_t>((f.value >> 8) & 0xFF);
+        if (n != conflict_value::kNoNeighbour) put(text, "{fuera}", fuera(n));
+        return text;
+    }
     if (src == talk_source::kNeighbourTheft) {
         put(text, "{fuera2}", fuera(static_cast<std::uint8_t>(((f.value >> 8) & 0xFF) - 1)));
         put(text, "{fuera}", fuera(static_cast<std::uint8_t>(f.value & 0xFF)));
