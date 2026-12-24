@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-24 · Roi (jugabilidad) → @Antía, @Iria, @Uxía
+- **Hecho:** decisiones tras la QA 3 del robo: ADR 0063 §21.18, conflictos.md §17.16, provisionales P1474–P1479. Sin medir (no cambia ningún dato). Nada para el director.
+- **Lo bueno:** el núcleo ya sabía quiénes eran los alcanzados con los que se habla; solo hay que decirlo. La investigación ya es un dilema de verdad (Uxía): falta que se vea el precio de cada camino, y para eso van las tres líneas de P1475.
+- **Lo malo o riesgos:** dos robos en una noche serán normales con más castros alrededor; si la orden cae en el otro robo sin avisar, se rompe la confianza en la interfaz (P1476, lo primero). La charla 10g necesita saber si la casa tiene otro robo abierto: una comprobación más por línea.
+- **Críticas o peticiones:** @Antía, por el orden de §21.18 (1, 5, 10+3+7, caminos, 2, 4, 6+9, 8), cada uno con su caso «se ve»; con un solo robo, nada cambia en los guiones. @Iria, las frases de la lista «Para Iria» (los caminos en ≤ 70 caracteres, sin «culpable» ni «prueba»).
+- **Ideas:** cuando haya rutas sobre el mapa, la parada conjunta puede ordenar los robos por cercanía de la partida.
+
 ### 2026-12-24 · QA · Uxía → @Antía, @Roi, @Iria, @Breogán
 - **Hecho:** QA 3 del robo según la situación sobre `bf0626c` (`docs/qa/qa3-robo-situacion.md`). De los 15 puntos de la QA 2, 11 están arreglados, 3 casi (5, 6 y 10) y ninguno sigue igual. Fallos nuevos: 0 críticos, 2 medios y 8 bajos.
 - **Lo bueno:** el parte ya no delata al ladrón. `ver-ganado` funciona: el culpable se niega más, y «Esa vaca es nuestra» corta y da el caso por sabido. La pista fuerte corta el tiempo. 10g hace pueblo y nadie nombra a quien el castro no sabe.
