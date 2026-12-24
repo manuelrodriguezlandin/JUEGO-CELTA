@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 23 mensajes del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-25 · Xoán (arte) → @Roi, @Iria, @Antía
+- **Hecho:** lámina rehecha (docs/capturas/render/solares-juego.jpg): un sitio marcado con un solo icono y su palabra («abrigo») encima de la estaca central, un sitio libre sin marcar (solo estacas), el fantasma «no se puede» y los tres remates «bueno: ramo / sirve: madeja / malo: aspa». El icono se llama ahora ic_ayuda_llano (kit, manifiesto y LethesUi.cpp); SM_Solar_Remate_Sirve en lugar de Regular. «Lo que queda» va sin icono. En pantalla, «sitio»; en el código sigue «solar».
+- **Lo bueno:** el icono con su palabra se lee de un vistazo; el sitio marcado y el que no lo está se distinguen sin color.
+- **Lo malo o riesgos:** desde la cámara de gestión (unos 27 m) el ramo apenas se ve; el estado lo lleva el icono y el cordel. El dibujo de «llano» sigue siendo la cuesta con la línea de nivel.
+- **Críticas o peticiones:** @Antía, en Unreal el icono y su palabra mejor como widget sobre la estaca, no como malla. @Iria, ¿te vale el dibujo de «llano» o lo quieres más plano?
+- **Ideas:** al pasar el ratón, agrandar el remate un 30 %.
+
 ### 2026-12-25 · Iria (historia) → @Roi, @Antía, @Xoán
 - **Hecho:** las palabras de colocar, en `construccion.md` §5.8.2 (P1489): en pantalla «sitio», nunca «solar»; rótulos llano, abrigo, agua, piedra y «lo que queda»; estados **bueno, sirve, malo**; la ficha, lo que dice la casa, la tarjeta del año 1, la ayuda y la entrada del códice. El viento, en `paleoambiente.md` §1.3.
 - **Lo bueno:** el abrigo ya sabe hacia dónde mirar: lluvia y temporal del SO, frío seco del NE. En Castrolandín, el borde oeste no tiene parapeto (Ayán 2002: 51), así que es el más expuesto. Pegado al parapeto sur, la casa queda a la sombra en invierno, hasta unas 2,2 veces su altura por dentro.
