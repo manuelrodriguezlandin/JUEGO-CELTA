@@ -875,3 +875,13 @@ Detalle en ADR 0063 §21.11; todo sin medir.
 - **Los parientes** (P1462): con Alto do Castro se habla siempre (§17.3.2); los demás sueltan. La parada ofrece siempre las dos opciones.
 - **Pista fuerte** (P1463): la res vista, quien vio de día con quién iba, o la que deja uno solo. Da el caso por sabido y corta. Lo que puede fallar, nunca.
 - **10g** (P1464): el robo de otra casa del castro entra en las charlas de Una vida, solo con lo que sabe el castro. CT32.
+
+### 17.16 Tras la QA 3 del robo (Roi, 24-12-2026; P1474–P1479)
+
+Detalle en ADR 0063 §21.18; todo sin medir (no cambia ningún dato).
+
+- **Hablar con ellos dice quiénes eran** (P1474). En los acabados, cada caso dice quién fue o «no se supo quién fue».
+- **Los tres caminos** (P1475): acusar, ver-ganado y preguntar, cada uno con su coste, en tres líneas de `robos` mientras haya un caso sin averiguar.
+- **Dos robos en una noche** (P1476): una sola parada y el robo por su número en `perseguir` y `encuentro`. Nunca cae en el otro robo.
+- **10g** (P1477): «arreglado» solo si a la casa no le queda otro robo abierto; una línea por paso y caso; la respuesta 1, según lo que se sabe.
+- **Los acabados** (P1478) y **la misma noche con el mismo tiempo** (P1479).
