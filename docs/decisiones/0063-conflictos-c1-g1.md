@@ -1987,3 +1987,29 @@ _RI4c, RI5b y CF3 C. Todo es de detalle (0020 §2) y va **sin medir**: lo que si
 8. En «sabes», «lo del robo a {c}»: **vale**. «El robo a [la casa]» es castellano llano y no supone saber quién robó.
 
 **Despensa (maqueta X2, `despensa-v2.md` §2.5): «unos N kg por encima de lo justo» y «faltan unos N kg» valen.** Son frases de la capa de gestión, no habla de personajes. El kilo ya está aceptado en toda la despensa como unidad de interfaz. «Lo justo» y «unos» dicen lo que se ve sin fingir una exactitud que nadie tenía. En la lámina se leen bien. Solo un aviso: que no pasen a los diálogos, donde nadie del castro habla en kilos (allí se dice «sobra», «no llega» o «hasta la siega»).
+
+### 21.16 Decisiones de Roi sobre lo que no cumple tras la QA 2 (24-12-2026; provisionales P1469–P1473)
+
+_Lo que §21.13.10, .15 y .16 pasan a Roi. Todo es de detalle (0020 §2); nada cambia el rumbo y no hay pregunta para el director. **Medido** con `galsim_conflict_criteria` en release sobre la rama de §21.13 y copias de `data/` con `--datos` (200 × 10; `--ri4` en cada variante). Si choca con el §21.15 de Iria (frases), se juntan: aquí no cambia ninguna frase._
+
+| Variante (`--ri4`) | RI4c «acusa» − «pregunta» a 30 días | RI12: injurias «V» / «acusa» | Recelo «V» · «acusa» · «pregunta» |
+|---|---|---|---|
+| Hoy | −1,0 (35,7 · 36,7) | 264 / 483 = 0,55 | 5,83 · 6,04 · 4,73 |
+| Lo que se cede, 0,75 (`hablar_devuelven`, como aproximación de `cede_pronto_parte`) | −0,6 | 274 / 482 = 0,57 | 5,82 · 6,11 · 4,70 |
+| `cede_pronto` 0,50 | −0,4 | 234 / 473 = 0,49 | 5,77 · 6,06 · 4,73 |
+| `ver_pedir_recelo` 15 | −1,0 | 264 / 483 = 0,55 | **6,16** · 6,04 · 4,73 |
+| `ver_pedir_recelo` 20 | −1,0 | 264 / 483 = 0,55 | 6,49 · 6,04 · 4,73 |
+
+1. **RI4c medía al jugador equivocado (P1469).** Las dos reservas no mueven nada: con «acusa a la primera» ceden 51 de 1 587 robos (un 3 %), y lo vuelto en 30 días lo pone la persecución, igual para todos (≈ 35 %). Ni la mitad a 0,75 ni `cede_pronto` 0,50 pasan de −0,4. Además, «acusa a la primera» acusa a todos los sospechosos por turno hasta acertar (541 acusaciones, 383 en falso): es el jugador temerario, y que pierda frente a quien mira antes es lo que queremos. La promesa de P1456 («lo rápido devuelve antes») la cumple el camino rápido **con cabeza**, «V», que es de un día: **42,0 %** a 30 días frente a 36,7 % de «pregunta».
+   - **Regla y datos:** no cambian. `cede_pronto` 0,30 se queda y **se descartan** `cede_pronto_parte` (no se programa) y `preguntar_recelo` (RI13 cumple sin ella).
+   - **RI4c pasa a ser:** «V» ≥ «pregunta» + 3 puntos en lo vuelto a 30 días. Hoy +5,3: **cumple (medido)**. La cifra de «acusa a la primera» frente a «pregunta» se enseña sin juzgar, y el AVISO de P1443 («preguntar domina a acusar a la primera») pasa a línea informativa: acusar a ciegas está dominado a propósito.
+   - **RI4d** sigue igual (−0,8 ≥ −2: cumple): acusar a ciegas no hunde lo vuelto al final, solo cuesta injurias.
+2. **RI12: el recelo es el precio de «V» (P1470).** Sale el AVISO de P1461: «V» recupera más, abre menos injurias y recela menos que «acusa», así que la domina del todo.
+   - **`ver_pedir_recelo` 10 → 15.** Medido: no cambia ni lo vuelto ni las injurias (el recelo pesa después, en la mediación y en los desenlaces), y el recelo de «V» pasa de 5,83 a 6,16, por encima del de «acusa» (6,04). Con 20 sería 6,49; no hace falta más: lo que se busca es que pedir ver el ganado deje una cuenta, no castigarlo.
+   - **RI12 cambia el tope de injurias de 0,5 a 0,6** de las de «acusa». El 0,5 era mío y estaba sin medir; lo que pide P1461 es que «V» abra claramente menos injurias, y 0,55 lo es. Con 15: **cumple (medido)**.
+   - **RI12b (nuevo, se juzga):** el recelo medio de «V» ≥ el de «acusa». Con 15: 6,16 ≥ 6,04, **cumple (medido)**. El AVISO de P1461 desaparece porque ya se juzga.
+3. **W10 y W10b se juzgan con Wilson (P1471).** P1459 ya decía que todo criterio de proporción con menos de 300 casos se juzga con el intervalo de Wilson al 95 %; W10 (150 choques) y W10b (69) se quedaron fuera de la lista por olvido. Con `judge_share`: W10 73,3 % de 150 (65,7–79,8) y W10b 89,9 % de 69 quedan en **AVISO**, no en NO CUMPLE. Los umbrales (≥ 75 y ≥ 90) no cambian. Los 4 y 3 choques de diferencia con la base los mueve el índice del registro, que sortea los choques: no hay regla que tocar.
+4. **RI3 sin muestra no falla (P1472).** Con P1463, lo que antes llevaba al castro a acusar solo (un único sospechoso) se da ahora por sabido, y las pistas fuertes son verdad en el núcleo: sin jugador no se acusa, y no hay acusaciones en falso. Es lo que RI3 quería («sin jugador, casi nunca en falso»). **RI3 con 0 acusaciones da «cumple (sin acusaciones)»**; con alguna, se juzga como hoy (≤ 10 %, Wilson). Al lado, sin juzgar, los casos sabidos sin jugador por pista sin prueba y cuántos con el ladrón equivocado (debe ser 0; si no, es un fallo de P1463).
+5. **PL1c es un fallo, no un equilibrio (P1473).** PL1c comprueba que `plan` y la partida dicen lo mismo (una sola definición, P1091): un caso distinto de 1 558 es un fallo, por pequeño que sea. El criterio sigue en 0 y queda como **fallo conocido** hasta que Antía lo busque (`--detalle` con su semilla). No se juzga con Wilson.
+
+**Para Antía, por orden:** (1) P1470: `ver_pedir_recelo` 15 en `conflictos.json` (con su nota); RI12 con tope 0,6 y RI12b juzgado en `--ri4`; fuera el AVISO de P1461. (2) P1469: RI4c como «V» ≥ «pregunta» + 3 a 30 días; «acusa» frente a «pregunta» y el AVISO de P1443, informativos. No programar `cede_pronto_parte`. (3) P1471: W10 y W10b con `judge_share`. (4) P1472: RI3 sin acusaciones = cumple, y la línea de los sabidos sin jugador con ladrón equivocado. (5) P1473: el caso de PL1c, cuando puedas. **Para Iria:** nada (no cambia ninguna frase; el recelo de pedir ver el ganado ya lo dice «es decirles que sospechas»).
