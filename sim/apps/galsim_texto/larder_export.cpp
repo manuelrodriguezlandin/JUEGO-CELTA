@@ -323,20 +323,8 @@ void TextGame::larder_export(std::span<const std::string_view> words, std::ostre
         // D5 (Xoán): what the house eats in a week and how far it is above lo justo, in the same real kilos.
         j.field("necesidad_semana_kg", larder_->real_kg(house, house.need_day * 7));
         j.field("holgura_kg", larder_->food_kg(house) - larder_->just_kg(house));  // exact: --pruebas and Xoán only
-        {
-            // P1440 (despensa-v2 §2.5, 4): the slack in words, with the sign of the state (empty with a range).
-            const LarderSystem::SaidFood said = larder_->said_food(world_, house, t, false);
-            const std::int64_t slack = larder_->food_kg(house) - larder_->just_kg(house);
-            std::string seen;
-            if (said.amount.how != kRange) {
-                const LarderStep& step = d.steps[kRealistic];
-                const std::int64_t size = larder_rules::round_digits(slack < 0 ? -slack : slack, t >= step.two_digits ? 2 : 1);
-                const std::string n = (size < 10 ? "" : "unos ") + std::to_string(size) + " kg";
-                if (said.state >= kEnough) seen = slack > 0 && size > 0 ? n + " por encima de lo justo" : "justo en lo justo";
-                else seen = slack < 0 && size > 0 ? "faltan " + n : "justo en lo justo";
-            }
-            j.field("holgura_visto", seen);
-        }
+        // P1440 (despensa-v2 §2.5, 4): the slack in words, with the sign of the state (empty with a range).
+        j.field("holgura_visto", larder_slack_seen(house, t));
         j.field("color", colour_id(house.colour[kFood]));
         j.field("color_visto", colour_id(v.colour));
         j.field("celda", v.cell);

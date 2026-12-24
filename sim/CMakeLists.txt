@@ -193,6 +193,7 @@ if(GALSIM_BUILD_TESTS)
     tests/test_mountain.cpp
     tests/test_larder.cpp
     tests/test_larder_v2.cpp
+    tests/test_larder_interface.cpp
     tests/test_prestige.cpp
     tests/test_conflict_data.cpp
     tests/test_neighbours.cpp

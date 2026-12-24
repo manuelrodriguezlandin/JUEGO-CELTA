@@ -96,6 +96,20 @@ void FGalSimWorker::WatchSheets(const TArray<FGalSimSheetKey>& Keys)
 	WakeEvent->Trigger();
 }
 
+void FGalSimWorker::WatchLarder(const FGalSimLarderWatch& Watch)
+{
+	{
+		FScopeLock Lock(&Mutex);
+		if (Watch == LarderWatch)
+		{
+			return;
+		}
+		LarderWatch = Watch;
+		bWatchedChanged = true;
+	}
+	WakeEvent->Trigger();
+}
+
 void FGalSimWorker::RunUntilWarning(int32 MaxDays)
 {
 	bUntilWarningStarted.store(false);
@@ -763,6 +777,226 @@ static_assert(static_cast<uint32>(EGalSimSheet::Herd) == GALSIM_SHEET_HERD && st
 	static_cast<uint32>(EGalSimSheet::PeoplePanel) == GALSIM_PANEL_PEOPLE && static_cast<uint32>(EGalSimSheet::Plan) == GALSIM_PANEL_PLAN,
 	"EGalSimSheet is GALSIM_SHEET_... and GALSIM_PANEL_...");
 
+// Despensa v2, D5: a word of the larder (galsim_game_larder_text), as the text writes it.
+FString FGalSimWorker::LarderText(uint32 What, uint32 Category, uint32 Index)
+{
+	const size_t Length = galsim_game_larder_text(Game, What, Category, Index, nullptr, 0);
+	if (Length == 0)
+	{
+		return FString();
+	}
+	TextBuffer.SetNumZeroed(static_cast<int32>(Length) + 1);
+	galsim_game_larder_text(Game, What, Category, Index, TextBuffer.GetData(), static_cast<size_t>(TextBuffer.Num()));
+	return FString(UTF8_TO_TCHAR(TextBuffer.GetData()));
+}
+
+void FGalSimWorker::ReadLarderSeries(uint32 House, uint32 Resolution, uint32 Unit, TArray<FGalSimLarderPoint>& Out)
+{
+	TArray<galsim_larder_point> Points;
+	Points.SetNumZeroed(static_cast<int32>(galsim_game_larder_series(Game, House, Resolution, Unit, nullptr, 0)));
+	const uint32 Count = galsim_game_larder_series(Game, House, Resolution, Unit, Points.GetData(), static_cast<uint32>(Points.Num()));
+	for (int32 Index = 0; Index < Points.Num() && Index < static_cast<int32>(Count); ++Index)
+	{
+		const galsim_larder_point& In = Points[Index];
+		FGalSimLarderPoint& Point = Out.AddDefaulted_GetRef();
+		Point.Day = In.day;
+		Point.Value = In.value;
+		Point.Seen = In.seen;
+		Point.SeenHigh = In.seen_hi;
+		Point.Lines = {In.line[0], In.line[1], In.line[2], In.line[3]};
+		Point.People = In.people;
+		Point.State = static_cast<int32>(In.state);
+		Point.Flags = static_cast<int32>(In.flags);
+		Point.WoodDays = In.wood_days;
+		Point.WoodState = static_cast<int32>(In.wood_state);
+		Point.StoneLoads = In.stone_loads;
+		Point.StoneState = static_cast<int32>(In.stone_state);
+		Point.DayLabel = LarderText(GALSIM_LARDER_TEXT_DAY, 0, static_cast<uint32>(In.day));
+	}
+}
+
+void FGalSimWorker::ReadLarderAhead(uint32 House, uint32 Unit, FGalSimLarderAhead& Out)
+{
+	galsim_larder_projection In;
+	FMemory::Memzero(&In, sizeof(In));
+	if (galsim_game_larder_projection(Game, House, Unit, &In) == 0)
+	{
+		return;
+	}
+	Out.bValid = true;
+	for (uint32 Day = 0; Day < GALSIM_LARDER_AHEAD; ++Day)
+	{
+		Out.Low.Add(In.lo[Day]);
+		Out.High.Add(In.hi[Day]);
+		Out.SeenLow.Add(In.seen_lo[Day]);
+		Out.SeenHigh.Add(In.seen_hi[Day]);
+		Out.DayLabels.Add(LarderText(GALSIM_LARDER_TEXT_DAY, 0, static_cast<uint32>(In.day + 1 + Day)));
+	}
+	Out.Known = static_cast<int32>(In.known);
+	Out.StateLow = static_cast<int32>(In.state_lo);
+	Out.StateHigh = static_cast<int32>(In.state_hi);
+	Out.Words = LarderText(GALSIM_LARDER_TEXT_AHEAD, 0, House);
+}
+
+void FGalSimWorker::ReadLarderPulls(uint32 Category, uint32 Span, TArray<FGalSimLarderPull>& Out)
+{
+	TArray<galsim_larder_pull> Pulls;
+	Pulls.SetNumZeroed(static_cast<int32>(galsim_game_larder_pulls(Game, Category, Span, nullptr, 0)));
+	const uint32 Count = galsim_game_larder_pulls(Game, Category, Span, Pulls.GetData(), static_cast<uint32>(Pulls.Num()));
+	for (int32 Index = 0; Index < Pulls.Num() && Index < static_cast<int32>(Count); ++Index)
+	{
+		FGalSimLarderPull& Pull = Out.AddDefaulted_GetRef();
+		Pull.House = static_cast<int32>(Pulls[Index].house);
+		Pull.Line = static_cast<int32>(Pulls[Index].line);
+		Pull.FromDay = Pulls[Index].from_day;
+		Pull.Change = Pulls[Index].change;
+		Pull.SlackFrom = Pulls[Index].slack_from;
+		Pull.SlackTo = Pulls[Index].slack_to;
+		Pull.Name = LarderText(GALSIM_LARDER_TEXT_HOUSE, 0, Pulls[Index].house);
+	}
+}
+
+void FGalSimWorker::ReadLarderCounts(uint32 Category, uint32 Resolution, TArray<FGalSimLarderCount>& Out)
+{
+	TArray<galsim_larder_count> Counts;
+	Counts.SetNumZeroed(static_cast<int32>(galsim_game_larder_counts(Game, Category, Resolution, nullptr, 0)));
+	const uint32 Count = galsim_game_larder_counts(Game, Category, Resolution, Counts.GetData(), static_cast<uint32>(Counts.Num()));
+	for (int32 Index = 0; Index < Counts.Num() && Index < static_cast<int32>(Count); ++Index)
+	{
+		FGalSimLarderCount& Row = Out.AddDefaulted_GetRef();
+		Row.Day = Counts[Index].day;
+		for (uint32 State = 0; State < GALSIM_LARDER_STATES; ++State)
+		{
+			Row.Houses.Add(Counts[Index].houses[State]);
+			Row.People.Add(Counts[Index].people[State]);
+		}
+		Row.CastroState = static_cast<int32>(Counts[Index].castro_state);
+		Row.DayLabel = LarderText(GALSIM_LARDER_TEXT_DAY, 0, static_cast<uint32>(Counts[Index].day));
+	}
+}
+
+// Despensa v2, D5 (ADR 0045 «Bloque 4»): the larder while its panel is open, in
+// the order of c_game_sequence's check_larder: the cards, each category (its
+// items, its bars, its counts and who pulls), the castro's charts and month
+// ahead, the watched house's, and the words of the states. Nothing is composed here.
+void FGalSimWorker::PublishLarder(FGalSimSnapshot& Snapshot)
+{
+	FGalSimLarderWatch Watch;
+	{
+		FScopeLock Lock(&Mutex);
+		Watch = LarderWatch;
+	}
+	FGalSimLarderView& View = Snapshot.LarderView;
+	View.Watch = Watch;
+	galsim_larder_card Probe;
+	FMemory::Memzero(&Probe, sizeof(Probe));
+	if (!Watch.bOn || galsim_game_larder_card(Game, GALSIM_LARDER_FOOD, &Probe) == 0)
+	{
+		return;
+	}
+	View.bValid = true;
+	const uint32 Unit = static_cast<uint32>(Watch.Unit);
+	for (uint32 Category = 0; Category < GALSIM_LARDER_CATEGORIES; ++Category)
+	{
+		galsim_larder_card In;
+		FMemory::Memzero(&In, sizeof(In));
+		if (galsim_game_larder_card(Game, Category, &In) != 0)
+		{
+			FGalSimLarderCard& Card = View.Cards.AddDefaulted_GetRef();
+			Card.Category = static_cast<int32>(In.category);
+			Card.State = static_cast<int32>(In.state);
+			Card.Unit = static_cast<int32>(In.unit);
+			Card.Flags = static_cast<int32>(In.flags);
+			Card.Amount = In.amount;
+			Card.PerDay = In.per_day;
+			Card.RunsOut = In.runs_out;
+			for (uint32 State = 0; State < GALSIM_LARDER_STATES; ++State)
+			{
+				Card.Houses.Add(In.houses[State]);
+			}
+			Card.Label = LarderText(GALSIM_LARDER_TEXT_CATEGORY, Category, 0);
+			Card.Word = LarderText(GALSIM_LARDER_TEXT_CARD_WORD, Category, 0);
+			Card.Text = LarderText(GALSIM_LARDER_TEXT_CARD, Category, 0);
+			Card.HousesText = LarderText(GALSIM_LARDER_TEXT_CARD_HOUSES, Category, 0);
+		}
+		FGalSimLarderCategory& Open = View.Categories.AddDefaulted_GetRef();
+		TArray<galsim_larder_item> Items;
+		Items.SetNumZeroed(static_cast<int32>(galsim_game_larder_items(Game, Category, nullptr, 0)));
+		const uint32 ItemCount = galsim_game_larder_items(Game, Category, Items.GetData(), static_cast<uint32>(Items.Num()));
+		for (int32 Index = 0; Index < Items.Num() && Index < static_cast<int32>(ItemCount); ++Index)
+		{
+			const galsim_larder_item& Item = Items[Index];
+			FGalSimLarderItem& Row = Open.Items.AddDefaulted_GetRef();
+			Row.Item = static_cast<int32>(Item.item);
+			Row.Unit = static_cast<int32>(Item.unit);
+			Row.State = static_cast<int32>(Item.state);
+			Row.Flags = static_cast<int32>(Item.flags);
+			Row.Amount = Item.amount;
+			Row.Exact = Item.exact;
+			Row.PerDay = Item.per_day;
+			Row.Lines = {Item.line[0], Item.line[1], Item.line[2], Item.line[3]};
+			Row.Name = LarderText(GALSIM_LARDER_TEXT_ITEM_NAME, Category, static_cast<uint32>(Index));
+			Row.AmountText = LarderText(GALSIM_LARDER_TEXT_ITEM_AMOUNT, Category, static_cast<uint32>(Index));
+			Row.GoesText = LarderText(GALSIM_LARDER_TEXT_ITEM_GOES, Category, static_cast<uint32>(Index));
+		}
+		if (Category > GALSIM_LARDER_HERD)
+		{
+			continue;
+		}
+		TArray<galsim_larder_bar> Bars;
+		Bars.SetNumZeroed(static_cast<int32>(galsim_game_larder_bars(Game, Category, nullptr, 0)));
+		const uint32 BarCount = galsim_game_larder_bars(Game, Category, Bars.GetData(), static_cast<uint32>(Bars.Num()));
+		for (int32 Index = 0; Index < Bars.Num() && Index < static_cast<int32>(BarCount); ++Index)
+		{
+			const galsim_larder_bar& Source = Bars[Index];
+			FGalSimLarderBar& Bar = Open.Bars.AddDefaulted_GetRef();
+			Bar.House = static_cast<int32>(Source.house);
+			Bar.Members = static_cast<int32>(Source.members);
+			Bar.State = static_cast<int32>(Source.state);
+			Bar.Flags = static_cast<int32>(Source.flags);
+			Bar.Amount = Source.amount;
+			Bar.Just = Source.just;
+			Bar.Margin = Source.margin;
+			Bar.Slack = Source.slack;
+			for (uint32 Part = 0; Part < GALSIM_LARDER_PARTS; ++Part)
+			{
+				Bar.Parts.Add(Source.part[Part]);
+				Bar.PartsHigh.Add(Source.part_hi[Part]);
+				Bar.PartStates.Add(static_cast<int32>(Source.part_state[Part]));
+				Bar.PartFlags.Add(static_cast<int32>(Source.part_flags[Part]));
+			}
+			Bar.Name = LarderText(GALSIM_LARDER_TEXT_BAR_NAME, Category, static_cast<uint32>(Index));
+			Bar.Cell = LarderText(GALSIM_LARDER_TEXT_BAR_CELL, Category, static_cast<uint32>(Index));
+			Bar.SlackText = LarderText(GALSIM_LARDER_TEXT_BAR_SLACK, Category, static_cast<uint32>(Index));
+		}
+		ReadLarderCounts(Category, GALSIM_LARDER_DAILY, Open.CountsDaily);
+		ReadLarderCounts(Category, GALSIM_LARDER_WEEKLY, Open.CountsWeekly);
+		ReadLarderPulls(Category, 30, Open.PullsMonth);
+		ReadLarderPulls(Category, 91, Open.PullsSeason);
+		ReadLarderPulls(Category, 365, Open.PullsYear);
+	}
+	ReadLarderSeries(0, GALSIM_LARDER_DAILY, Unit, View.CastroDaily);
+	ReadLarderSeries(0, GALSIM_LARDER_WEEKLY, Unit, View.CastroWeekly);
+	ReadLarderAhead(0, Unit, View.CastroAhead);
+	View.CastroRayas = LarderText(GALSIM_LARDER_TEXT_RAYAS, 0, 0);
+	if (Watch.House > 0)
+	{
+		const uint32 House = static_cast<uint32>(Watch.House);
+		ReadLarderSeries(House, GALSIM_LARDER_DAILY, Unit, View.HouseDaily);
+		ReadLarderSeries(House, GALSIM_LARDER_WEEKLY, Unit, View.HouseWeekly);
+		ReadLarderAhead(House, Unit, View.HouseAhead);
+		View.HouseRayas = LarderText(GALSIM_LARDER_TEXT_RAYAS, 0, House);
+	}
+	for (uint32 State = 0; State < GALSIM_LARDER_STATES; ++State)
+	{
+		View.StateWords.Add(LarderText(GALSIM_LARDER_TEXT_STATE, 0, State));
+		View.StateWordsUnsure.Add(LarderText(GALSIM_LARDER_TEXT_STATE, 0, State | GALSIM_LARDER_UNSURE));
+		View.StateWordsLower.Add(LarderText(GALSIM_LARDER_TEXT_STATE_LOWER, 0, State));
+	}
+	View.Harvest = LarderText(GALSIM_LARDER_TEXT_HARVEST, 0, 0);
+	View.AheadNote = LarderText(GALSIM_LARDER_TEXT_AHEAD_NOTE, 0, 0);
+}
+
 // U2-U3: the sheets and panels watched by the game thread, as the text writes them, line by line.
 void FGalSimWorker::PublishSheets(FGalSimSnapshot& Snapshot)
 {
@@ -949,6 +1183,7 @@ void FGalSimWorker::Publish(double StepMilliseconds)
 	PublishTexts(*Snapshot);
 	PublishCommon(*Snapshot);
 	PublishSheets(*Snapshot);
+	PublishLarder(*Snapshot);
 	PublishLife(*Snapshot);
 	World = RealWorld;
 
