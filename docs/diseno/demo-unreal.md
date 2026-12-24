@@ -645,7 +645,7 @@ Con las cifras de Antía del 23-12 (§15.1): +0,5 en U3c (la pelea), +0,5 en U4a
 | U2a · la gente va a su sitio | Igual, con la respuesta al tocar (mejora 4) | 6,5 | vie 19-2 | 19-2 |
 | U2b · con su gesto y su cara | Igual, con «¿por qué?» a un clic (mejora 2) | 9,75 | vie 19-3 | 19-3 |
 | **U3a** · la asamblea y la despensa | La despensa por estados y sus gráficas (51 b); el trabajo a hombros y los montones (mejora 1); los 12 gestos | 14,75 | **vie 30-4** | 16-4 |
-| **U3b** · colocar (**nueva**) | Elegir el sitio de cada cabaña entre los que marca la ayuda (pendiente, abrigo, agua, piedra); pintar campos y pastos con las capas del terreno (mejora 6) | 18,75 | **vie 28-5** | — |
+| **U3b** · colocar (**nueva**) | Elegir el sitio de cada cabaña entre los que marca la ayuda (pendiente, abrigo, agua, piedra); pintar campos y pastos con las capas del terreno (mejora 6). Detalle: `construccion.md` §5.8 | 18,75 | **vie 28-5** | — |
 | **U3** · El común se juega | Zonas y encargos, la quema, las estaciones, interior y guardar; la cámara de obra (mejora 3) y las metas del año (mejora 5) | 22,75 | **vie 25-6** | 7-5 |
 | **U3c** · el robo (**nueva**) | Un robo de otoño (forzado en la demo, `conflictos.md` §17.7): el cercado abierto, la partida, **el encuentro y la pelea en directo** (sueltan el ganado o se plantan, decides), la vuelta; si no se sabe quién fue, **las pistas en la ficha** y las huellas que borra la lluvia | 27,75 | **vie 30-7** | — |
 | **U4a** · bajar a una persona | **En primera persona** (Tab ≤ 1 s), brazos y manos con los gestos, V a tercera, la rueda | 33 | **vie 17-9** | 28-5 |

@@ -281,6 +281,76 @@ Lo que la imagen tiene que **comunicar**; el cómo es de Xoán:
 - **La calidad:** un tramo mal trabado se ve torcido o abombado; uno bueno, aplomado. Sin iconos.
 - **En primera persona no hay herramienta de construcción:** ni estacas fantasma ni capas (0024 §1, añadido 3).
 
+### 5.8 Colocar cabañas en la demo (46a; Roi, 24-12-2026; provisionales P1480–P1488, sin medir)
+
+_La decisión [0085](../decisiones/0085-ronda-46-48-y-52-aportes-colocar-robo-y-primera-persona.md) (46a) mete en la demo una versión pequeña de esta parte B: «eliges el sitio de cada cabaña nueva entre los que marca la ayuda (pendiente, abrigo, agua, piedra) y pintas campos y pastos». Parada U3b de `demo-unreal.md` §15.2. Arte: lámina `docs/capturas/render/solares-juego.jpg`, `game/Fuentes/Solares/manifiesto.json` y el dictamen de Iria en su `README.md`. Este apartado dice qué decide el jugador, qué ve y qué tiene que dar el núcleo; las palabras finales son de Iria. Pintar campos y pastos es la mejora 6 (`referencias-distancias.md` §4) y no cambia aquí._
+
+**Objetivo y sensación.** Que el primer gesto del año sea «la casa de Boutia, aquí, al abrigo; la de Clutamus, junto al agua, que tiene muchas bocas», y que se entienda en segundos por qué. **La decisión interesante no es buscar el mejor sitio, sino repartirlo:** hay 13 solares (P319) para 6–7 casas y pocos son buenos para todas; dar el abrigo a una casa se lo quita a otra. Por eso la ayuda es corta y la consecuencia, real.
+
+**Qué ve y qué hace el jugador** (P1480, P1482, P1483):
+1. **Cuándo.** El día que una casa abre su cabaña (en el año 1, todas al día siguiente de la fundación; después, cada pareja nueva o casa sin techo), sale una tarjeta: «La casa de Boutia va a levantar su cabaña: ¿dónde?». En el año 1 es **una sola tarjeta con todas las casas**, una debajo de otra, para que el reparto se vea entero. Corta el tiempo una vez (como «seguir hasta aviso»); si el jugador no hace nada en ese día, cada casa va a su primer sitio marcado, que es el que elegiría sola (la ayuda es la cuenta de la casa, §5.1).
+2. **En el terreno, al elegir una casa:** sus **2–3 sitios marcados** con el solar de Xoán (estacas, cordel y remate de la estaca central) y, encima de la estaca, **un solo icono: el de la razón principal**, con su palabra («abrigo»). Los demás solares libres de la lista se ven como estacas sin remate ni icono; también se pueden elegir. Los ocupados no se ven.
+3. **Al pasar por encima de un solar:** la cabaña fantasma de su diámetro y la ficha corta (abajo). Clic: queda elegido para esa casa (la orden 400 con su sitio, `sugerir-obra <casa> cabaña x y`); la casa siguiente de la tarjeta se enciende.
+4. **Lo que no hay en la demo** (P1483)**:** colocar en cualquier punto de la croa (necesita las capas del terreno con el LiDAR, §5.6), girar la puerta (la pone el núcleo, como hoy), la casa que dice «sí, pero allí» (etapa 5, P316 sigue) y las capas de §5.3 a) para las cabañas (solo las de pintar campos, mejora 6).
+
+**Por qué un icono y no los cuatro** (P1481; responde a Xoán, tablón 25-12):
+- **§5.7 ya lo decía:** «dos o tres siluetas tenues… con un rótulo de una palabra», y §5.3 c), «su razón principal». Cuatro iconos en tres sitios son doce marcas sobre la croa: el jugador tendría que leerlos todos y compararlos de cabeza, que es justo el trabajo que la ayuda le ahorra.
+- **Los cuatro iconos juntos no dicen nada:** todos los sitios tienen pendiente, abrigo, agua y piedra, mejor o peor. Lo que informa es **por qué este sitio y no otro**, y eso es una sola cosa.
+- **Regla de 0082 (sin cifras de más, que se lea sin color):** un icono con su palabra se lee en gris y en 24 px; el estado lo dice la forma del remate (ramo, madeja, aspa), no el color del cordel. Ninguna cifra en el terreno.
+- **Los cuatro aparecen donde se pueden leer:** en la ficha al pasar por encima, cada razón con su icono, y en la ayuda (`ayuda solares`), la leyenda de los cuatro.
+- Si ningún criterio está a favor (un sitio marcado por ser el menos malo), va **sin icono**, con la palabra «lo que queda».
+
+**El estado del solar: qué pesa** (P1484–P1486; parámetros de equilibrio, sin medir, en `construccion.json` cuando lo programe Antía):
+
+| Criterio (icono) | Qué mide en la demo | A favor | En contra | Consecuencia real en la partida | Base |
+|---|---|---|---|---|---|
+| **Pendiente** | La del suelo bajo el círculo (los solares ya están a ≤ 15 %, P1274) | ≤ 5 %: +1 | > 10 %: −1 (hay que allanar) | Jornadas de explanar añadidas a la obra (§5.2) | §5.2, [RECONSTRUCCIÓN] |
+| **Abrigo** | Viento de invierno y sol: al abrigo del parapeto o del relieve y del lado del sol | +1 o +2 | Expuesto o a la sombra: −1 o −2 | Más leña de la casa en invierno (las zonas, `burn_wood`) | §5.2 (viento y sol juntos en la demo); viento dominante [SIN VERIFICAR] (→ Iria) |
+| **Agua** | Minutos a pie hasta la fuente o el arroyo (`lugares_terreno.json`) | El más cerca de los 13: +1; pesa más cuantas más bocas tiene la casa | Los más lejos: −1 | Horas de acarrear agua de la casa | §5.2; distancia [SIN VERIFICAR] (MDT) |
+| **Piedra** | Minutos al montón o al afloramiento de donde salen calzos y zócalo | Cerca: +1 | Lejos: −1 | Jornadas de acarreo de la obra | §5.2 «Suelo y roca» y «Distancias de trabajo» |
+
+- **Valor** de un solar para una casa = suma de las cuatro notas (−5 a +5). **Bueno** (ramo): valor ≥ +2 y ninguna nota en contra de 2. **Malo** (aspa): valor ≤ −1, o una nota en −2. **Regular** (madeja): el resto. Los umbrales son de equilibrio (P1485).
+- **Razón principal:** la nota a favor más alta; al empate, por el orden de la tabla (P1486). Es la misma para el icono y para la primera línea de la ficha.
+- **Los marcados:** los 3 de más valor para esa casa entre los libres (2 si el tercero es malo y hay al menos 2 que no lo son; al empate, el orden de la lista, para que el castro siga creciendo desde dentro, P1275). **Un solo modelo** (§5.1): la casa sin jugador elige el primero de sus marcados, **en lugar del primer solar libre** de hoy (P1487).
+- **Vecindad y lo demás de §5.2** (humedad, defensa, cercanía a los suyos) no entran en la demo: no tienen icono y el director nombró cuatro. Lo de los suyos ya lo da el reparto, que el jugador ve en la tarjeta.
+
+**La ficha al pasar por encima** (P1482; cuatro líneas como mucho, sin cifras; frases de Iria):
+```
+SOLAR PARA LA CASA DE BOUTIA · bueno (ramo)
+  [abrigo] Al abrigo del parapeto: poca leña de más en invierno.
+  [agua] Lejos del agua: más camino con los cántaros.
+  La casa: «Aquí estaremos bien.»
+```
+- Primera línea: casa, estado en palabra y su forma. Después, hasta dos razones a favor y una en contra (o dos en contra si es malo), cada una con su icono, en palabras («cerca», «lejos», «hay que allanar»). La última, lo que dice la casa: conforme si es su primer marcado; «Preferiríamos …» con la razón del suyo si no lo es; ninguna amenaza.
+- **Fantasma y estado son cosas distintas:** «se puede» (veladura crema) vale para bueno, regular y malo; «no se puede» (rayado) solo para lo imposible de §4.2: el solar es pequeño para la cabaña o está ocupado por una obra aprobada hoy. Un solar malo **se puede elegir**; el juego cuenta lo que resulta (§5.4).
+- **La madeja no es «a medias»:** Iria debe dar a «regular» una palabra que no suene a obra sin acabar («pasable», «ni bien ni mal»).
+
+**Interacción con otros sistemas.** Construcción (jornadas de allanar y de acarreo), zonas (leña de la casa) y el trabajo de la casa (acarrear agua). La asamblea no entra en la demo (la cabaña es cosa de la casa, P316). La despensa y las metas del año (mejora 5: «techo antes del invierno») notan el reparto por las jornadas de más.
+
+**Métricas para comprobarlo** (para `galsim_build_criteria`, cuando exista; ninguna medida aún):
+- **CL1:** en el año 1, entre las casas de la fundación, los 13 solares dan al menos 2 estados distintos y al menos un sitio bueno para la mitad de las casas, en 20 semillas (si todos son buenos, no hay decisión; si ninguno, la ayuda no ayuda).
+- **CL2:** los iconos de los marcados del año 1 usan al menos 2 razones distintas (si siempre sale «abrigo», sobra el icono).
+- **CL3:** la casa sola en un sitio malo frente al bueno gasta más jornadas o más leña en su primer año: la diferencia se ve en la ficha de la casa (≥ 5 jornadas o ≥ 5 % de leña; equilibrio).
+- **CL4:** con «no hacer nada», el castro queda como hoy salvo el orden de los solares (K1–K11 sin moverse).
+
+**Riesgos.**
+- **Que el estado no cambie nada:** sin las consecuencias de la tabla, el ramo sería decorado. Las cuatro van en el núcleo antes que el arte.
+- **Que todo salga «bueno»:** los 13 solares ya se escogieron buenos (P1274). Si CL1 falla, se ajustan los umbrales, no se inventan defectos.
+- **El viento sin dato:** la dirección dominante está [SIN VERIFICAR]; hasta que Iria la dé, el abrigo es el del parapeto y el sol, y así se dice en el códice.
+- **Malo frente a «no se puede»:** si el aspa y el rayado se confunden en la primera prueba, el aspa pasa a la ficha y el terreno solo enseña el rayado.
+
+#### 5.8.1 Para Antía (lo programa después; no ahora)
+
+**Lo que ya hay:** los 13 solares de `construccion.json` (`tipo: solar`, `x_dm`, `y_dm`, `diametro_max_dm`), `ConstructionSystem::find_site` (el primer solar libre de la lista) y `site_free`, la orden 400 con su sitio (`sugerir-obra <casa> cabaña x y` en el texto) y, como modelo de «la ayuda propone», `ZonesSystem::suggested()` y `zona sugerir`. No hay ninguna valoración de sitios.
+
+**Lo que hace falta:**
+1. **Datos fijos por solar** (P1488): cuatro campos nuevos en cada `solar` de `construccion.json` —pendiente en %, abrigo (−2 a +2), minutos al agua y minutos a la piedra—, horneados por `tools/render/lugares_terreno.py` del terreno de `game/Fuentes/Terreno` y de `lugares_terreno.json`, con su certeza. Nada de capas en tiempo de juego. Las rayas de la tabla y los umbrales de estado, en los parámetros con nombre (`kParameters` y su gemela de `validar_datos.py`).
+2. **Una consulta de solo lectura**, la única definición para la casa sola, el texto y Unreal: por castro, casa y diámetro, cada solar con libre o no y su motivo (§4.2), las cuatro notas, el valor, el estado (0, 1, 2), la razón principal (0–3 o ninguna) y su puesto entre los marcados (1–3 o 0). `find_site` la usa para elegir (cambia la huella de oro de la fundación a propósito; K1–K11 no deberían moverse).
+3. **Las consecuencias** de la tabla (allanar, leña, agua, acarreo) leídas del solar de la obra: en el núcleo, sin estado nuevo salvo el sitio de la obra, que ya se guarda.
+4. **Texto:** `solares [<casa>]` (los libres con estado, razón y ficha; con `--pruebas`, las notas) y la tarjeta del año 1 en el parte; la ficha, por `galsim_game_sheet` como las demás (Unreal no compone frases).
+5. **A Unreal** (bloque 4, `c_game.h`): una estructura sin relleno por solar (id, x e y, diámetro, libre y motivo, estado, razón, puesto) para pintar estacas, remate e icono; la ficha y la tarjeta, en bytes del texto. Elegir es la orden del texto (`galsim_game_execute`), nunca `galsim_world_submit_order`.
+- **Coste:** cabe en la semana de núcleo que Antía ya contó para colocar (`demo-unreal.md` §15.1); los cuatro campos horneados, medio día de herramienta. **Sin medir.**
+
 ---
 
 ## 6. Parte C · Dónde dormir y guardar mientras no hay castro
