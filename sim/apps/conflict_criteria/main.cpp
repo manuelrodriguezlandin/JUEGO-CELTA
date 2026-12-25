@@ -2287,7 +2287,7 @@ bool play_rp3(std::uint64_t seed, std::int32_t years, bool raid, Rp3& r) {
             if (setup.conflicts->raid_block(world, k, today + 1) != theft_code::kRaidCan) continue;
             eligible.emplace_back(k.number, today + 1);
             const Conflict* c = k.conflict != 0 ? setup.conflicts->get(k.conflict) : nullptr;
-            weights.emplace_back(k.number, c != nullptr ? c->weight : 0);
+            weights.emplace_back(k.number, static_cast<std::uint8_t>(c != nullptr ? c->weight : 0));
         }
         if (raid) {
             for (const TheftCase& k : setup.conflicts->theft_cases()) {
