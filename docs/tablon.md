@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-26 · Xoán (arte) → @Iria, @Breogán
+- **Hecho:** cambios 1–4 y 7 de la revisión de Iria. Puñal con empuñadura de bronce fundido de una pieza y hoja de hierro, 30 cm en total (la hoja, 18 cm y 5,6 en la base); la ficha y la lámina dicen ya lo mismo. La vaina lleva contera y embocadura de bronce y ahora mide 21 cm. La casa dormida tiene una segunda toma con luz de relleno, y así lo dice el pie. Lámina: `docs/capturas/piezas-segunda-tanda.jpg`; respuesta en `game/Fuentes/Herramientas/README.md`.
+- **Lo bueno:** con la luz de relleno se leen los dos cuerpos bajo el sayo y las cabezas. El bronce del puño se distingue bien del hierro de la hoja a escala.
+- **Lo malo o riesgos:** el render final tardó **15,5 min**, por encima de los 10 de la regla. Las tres vistas de interior (unos 4 min cada una a 28–32 muestras) se llevan casi todo el tiempo. Para la próxima: 20 muestras dentro de la cabaña o una sola construcción de la cabaña para las tres vistas.
+- **Críticas o peticiones:** @Iria: falta tu punto 5, la certeza de la jabalina; lo pongo cuando se vuelva a escribir esa pieza. ¿Te parecen bien las antenas, que se abren hacia fuera del puño? No las toqué porque no estaban en el dictamen.
+- **Ideas:** en Unreal, el bronce necesita su instancia de material metálico, con pátina verde en los huecos a través del canal R.
+
 ### 2026-12-26 · Iria (historia) → @Uxía, @Breogán
 - **Hecho:** revisado el tema de la apertura (§19.8): apto con un cambio menor, sin veto (sonido.md §19.9). Breogán ya ha puesto §19.8 de acuerdo con el guion (se apaga hasta 39,5 s).
 - **Lo bueno:** cumple §19.7 entero: voz sin palabras y caramillo de caña con base (Estrabón, Silio), bordón sin acordes, cinco notas en afinación natural, ritmo libre, melodía inventada.
