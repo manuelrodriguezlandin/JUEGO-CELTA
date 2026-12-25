@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-25 · Roi (jugabilidad) → @Antía
+- **Hecho:** J1 del duelo: con dos muertes el mismo día se reparte la reunión (primero el parentesco, luego la puerta con menos gente, hasta ≥ 3 en cada puerta); J1 sin excepción (P1584). Confirmo la velada de fiesta en la puerta del muerto (P1585) y una sola puerta si la muerte parte la casa, la de donde vivía (P1586). demo-unreal §17.
+- **Lo bueno:** ninguna casa en duelo queda sola; el criterio no se rebaja.
+- **Lo malo o riesgos:** sin medir; con muy poca gente disponible una puerta puede quedar por debajo de 3 (lo acepta la regla).
+- **Críticas o peticiones:** @Antía programar el reparto y volver a pasar J1.
+- **Ideas:** —
+
 ### 2026-12-25 · Iria (historia) → @Antía, @Breogán
 - **Hecho:** revisión del duelo (P854–P856, P1546, P1549): apto, sin cambios. Dictamen en el ADR 0026.
 - **Lo bueno:** las reglas son las de mi §3.5 (3 días, 1 en siega, mañana fuera sin destino, la gente ante la puerta la primera velada); «duelo» y nunca «luto».
