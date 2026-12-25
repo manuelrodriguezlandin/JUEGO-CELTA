@@ -18,6 +18,7 @@
 #include "galsim/agenda.hpp"
 #include "galsim/calendar.hpp"
 #include "galsim/demography.hpp"
+#include "galsim/event_kinds.hpp"
 #include "galsim/epochs.hpp"
 #include "galsim/names.hpp"
 #include "galsim/naming.hpp"
@@ -382,7 +383,18 @@ TEST_CASE("The agenda only adds its own state: the rest of the simulation is unc
     plain.step_days(3 * kDaysPerYear);
     planned.step_days(3 * kDaysPerYear);
     CHECK(plain.people().hash() == planned.people().hash());
-    CHECK(plain.events().hash() == planned.events().hash());
+    // The same events but the agenda's own: the first day of a house's mourning (P854, event 150).
+    std::vector<Event> mine;
+    std::size_t mourning = 0;
+    for (const Event& e : planned.events().events()) {
+        if (e.kind == event_kind::kMourning) {
+            ++mourning;
+        } else {
+            mine.push_back(e);
+        }
+    }
+    CHECK(mourning > 0);
+    CHECK(std::equal(mine.begin(), mine.end(), plain.events().events().begin(), plain.events().events().end()));
     CHECK(plain.state_hash() != planned.state_hash());
 }
 

@@ -1346,6 +1346,16 @@
       "nota": "Como acarrear (monte.md §10.7): rozar la faja y vigilar el fuego con ramas; con lluvia no prende y se vuelve a casa (M1b)."
     },
     {
+      "id": "duelo",
+      "tipo": "dureza",
+      "valor": 0,
+      "lluvia": "a_cubierto",
+      "orballo": "a_cubierto",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/un-ano-en-castrolandin.md",
+      "nota": "La dureza de descansar (§3.6 ter, P855): la casa de duelo no trabaja. El rito de la primera mañana, «fuera», sigue con lluvia (fuera no es cerca de casa: se moja y lo cuentan las necesidades)."
+    },
+    {
       "id": "cabana_acabada",
       "tipo": "dormir",
       "calidad": 1.0,

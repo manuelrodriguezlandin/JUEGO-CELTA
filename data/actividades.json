@@ -705,6 +705,42 @@
       "nota": "Se combina la actividad secundaria si la tendencia por la capacidad de la persona en ella llega a este valor (una mujer adulta hila mientras pastorea; una niña de 9 años, todavía no). Provisional hasta la maestría (0015 §4)."
     },
     {
+      "id": "dias_duelo",
+      "tipo": "parametro",
+      "valor": 3,
+      "unidad": "dias",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/un-ano-en-castrolandin.md",
+      "nota": "Días que la casa del muerto deja el trabajo, desde el día siguiente a la muerte (§3.6 ter, P854): sus miembros de edad_trabajo o más pasan a «duelo» en las franjas que no son tareas fijas. Que la casa pare unos días es [RECONSTRUCCIÓN] débil de Iria (sonido.md §12, §15.7); los días, convención del juego sin fuente. Con 0, no hay duelo."
+    },
+    {
+      "id": "dias_duelo_faena",
+      "tipo": "parametro",
+      "valor": 1,
+      "unidad": "dias",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/un-ano-en-castrolandin.md",
+      "nota": "Días de duelo en la siega (meses VII–IX con segar_trillar en su mes): la siega no espera (§3.6 ter, P854). Un duelo que entra en la siega acaba al cumplir estos días. Convención del juego."
+    },
+    {
+      "id": "edad_reunion_duelo",
+      "tipo": "parametro",
+      "valor": 14,
+      "unidad": "anios",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/demo-unreal.md",
+      "nota": "Desde esta edad, los parientes del muerto de otras casas se juntan ante su puerta la velada del primer día de duelo (demo-unreal.md §17.1, P1546; la regla de la visita que viene, P1175). Equilibrio sin fuente."
+    },
+    {
+      "id": "parentesco_reunion_duelo",
+      "tipo": "parametro",
+      "valor": 4,
+      "unidad": "generaciones",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/demo-unreal.md",
+      "nota": "Parentesco máximo con el muerto (generaciones hasta el antepasado común, sumando los dos lados) para ir a su puerta como pariente (P1546, la regla de P1175). De las casas sin pariente que vaya, una persona por casa."
+    },
+    {
       "id": "vigilar_noche",
       "tipo": "actividad",
       "codigo": 14,
@@ -823,6 +859,25 @@
       "certeza": "equilibrio",
       "documento": "docs/diseno/monte.md",
       "nota": "La quema de un trozo de monte o de un campo cerrado (monte.md §3.6 y §10.6, M1b): por la mañana se roza la faja del lado de riesgo y por la tarde se prende y se vigila con ramas. Solo la pone el monte (la costumbre, la orden 720, la propuesta 114 o la casa con su campo), un día de la ventana de febrero y marzo: sin peso en la elección libre. Quemar el monte es [CONSENSO] (Izco et al. 2006); la ventana y la cuadrilla, elección del estudio."
+    },
+    {
+      "id": "duelo",
+      "tipo": "actividad",
+      "codigo": 18,
+      "nombre": "Duelo",
+      "esfuerzo": "ninguno",
+      "edad_min": 6,
+      "tendencia": {"nina": 1, "nino": 1, "mujer": 1, "hombre": 1},
+      "franjas": ["manana", "tarde", "velada"],
+      "peso_velada": 0,
+      "variantes": [
+        {"lugar": "casa", "peso": 0},
+        {"lugar": "fuera", "peso": 0}
+      ],
+      "ruido": "no",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/un-ano-en-castrolandin.md",
+      "nota": "La casa del muerto guarda duelo (§3.6 ter, P854–P856): en casa, en las franjas que no son tareas fijas (el agua, la leña, la cocina, la molienda, los niños, los enfermos y el turno de pastoreo siguen). El primer día por la mañana, «fuera» del castro: el rito, sin lugar concreto y sin mostrarse (cambio 2 de Iria; P891). Que la casa deje el trabajo es [RECONSTRUCCIÓN] débil; no sabemos cómo guardaban duelo ni qué hacían con los muertos (guerra-creencias-y-comercio.md §3.4, [DEBATIDO]). Solo la pone la agenda: sin peso en la elección libre ni práctica de habilidades."
     }
   ]
 }

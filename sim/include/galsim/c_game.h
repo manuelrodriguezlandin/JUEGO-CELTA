@@ -531,6 +531,11 @@ typedef struct galsim_view {
 int galsim_game_view(const galsim_game* game, galsim_view* out);
 size_t galsim_game_view_line(const galsim_game* game, uint32_t part, uint32_t index, char* out, size_t capacity);
 
+/* The sentence of the departure (the opening's title card, demo-unreal.md
+ * §17.3, 4): the bytes of the intro's second line without «Semilla N. » nor
+ * the tries of --pruebas; 0 for a loaded game. */
+size_t galsim_game_departure(const galsim_game* game, char* out, size_t capacity);
+
 #ifdef __cplusplus
 }
 #endif

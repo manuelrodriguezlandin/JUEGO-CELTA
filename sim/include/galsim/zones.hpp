@@ -146,6 +146,7 @@ inline constexpr std::uint8_t kHarvest = 12;     // the harvest: later, or no if
 inline constexpr std::uint8_t kHasField = 13;    // offer: the house already has a field zone
 inline constexpr std::uint8_t kFar = 14;         // offer: the field is far
 inline constexpr std::uint8_t kOutOfSeason = 15;  // errand: nothing to get there in this month
+inline constexpr std::uint8_t kMourning = 16;     // the house is in mourning (P855; AgendaSystem::mourning)
 // How an errand ended (kErrandBack).
 inline constexpr std::uint8_t kBackDone = 0;
 inline constexpr std::uint8_t kBackIll = 1;

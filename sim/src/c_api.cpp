@@ -669,6 +669,17 @@ uint32_t galsim_world_houses(const galsim_world* world, uint32_t settlement, gal
         result.members = static_cast<uint32_t>(h.members.size());
         result.hearth = galsim::zone_code::kFireFull;
         result.pasture_site = GALSIM_NO_SITE;
+        // P854, P1549: the house in mourning today (the agenda's houses of the planned day).
+        if (world->agenda != nullptr && world->agenda->planned_day() == world->world.days_elapsed()) {
+            const std::int64_t today = world->world.days_elapsed();
+            for (const galsim::PersonId m : h.members) {
+                const galsim::AgendaSystem::MourningHouse* mh = world->agenda->house_mourning(world->agenda->household_of(m));
+                if (mh == nullptr || mh->first > today || mh->last < today) continue;
+                const std::int64_t left = std::min<std::int64_t>(mh->last - today + 1, 0x7F);
+                result.mourning = static_cast<uint8_t>(left | (mh->first == today ? GALSIM_MOURNING_FIRST : 0U));
+                break;
+            }
+        }
         if (world->zones != nullptr && world->zones->enabled_for(settlement)) {
             result.hearth = world->zones->hearth(settlement, h.house);
             result.acorns_full = world->zones->acorns_full(settlement, h.house) ? 1U : 0U;
