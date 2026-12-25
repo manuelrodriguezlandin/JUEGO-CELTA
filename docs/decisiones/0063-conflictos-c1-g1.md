@@ -2437,3 +2437,8 @@ De las 279 órdenes, la casa dijo sí 164; devolvieron al verlos 67 y hubo choqu
 **Casos «se ve»:** con los que acuden, en `robo_ir_a_por` (semilla 12) la casa ya no dice «Son más» sino «No vamos a arriesgar a los nuestros por esto.», y en `robo_ir_a_por_golpes` (semilla 10) siguen sin la vaca pero sin herido. Dos nuevos: `robo_ir_a_por_cede` (semilla 32: golpes, al final ceden, cuatro heridos, las dos líneas de la confianza) y `robo_ir_a_por_mas` (semilla 1: «Ellos son más» y el «no» por lo mismo).
 
 **Huellas de oro:** sin cambios. Con vecinos cambia lo que sale de cada choque en su castro (menos defensores), y con mando, el registro de una partida con 804 lleva los sucesos 48 nuevos.
+
+### 21.29 RP3 y los que acuden: criterio (Roi, 25-12-2026; provisionales P1582–P1583)
+
+- **RP3 se cuenta desde el día en que se podía ir (opción a, P1582).** Lo que se pregunta es qué cuesta en enfrentamientos entrar en su castro frente a reclamar; la reclamación del propio robo existe en las dos políticas y solo diluye la diferencia. Así da 2,3× y cumple ≥ 2×. Se descarta «la reclamación sube de peso» (100 % / 0 %) porque mide una definición, no una consecuencia: siempre cumpliría.
+- **`su_castro_acuden` = 0,7 (P1583).** Con 0,65 RP3c da 56,6 % (fuera de 35–55 %), con 0,75 da 34,4 % (fuera); 0,7 da 46,4 %, en el centro, con margen ante el ruido de las semillas. Para el jugador: entrar en su castro sale bien algo menos de la mitad de las veces, un riesgo que se piensa.
