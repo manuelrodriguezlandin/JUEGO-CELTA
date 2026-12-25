@@ -331,3 +331,164 @@ Tandas propuestas: **larga** 40 × 50 años con vecinos y conflictos; **malos** 
 - **Revisar la entrada del códice** `codice/la-gente-de-fuera.md` con este diseño (lo pidió ella): las causas casan una a una con §3.2; el «llega a una casa» y «la asamblea decide», con §4; añadiría a la entrada que **quien vino por hambre podía volver** (§5.5) y que **el huérfano va con su pariente sin pasar por la asamblea** (§3.2), si le parecen defendibles.
 - **Frases** de §7.1 y §7.2 (llegada por causa y grupo, huérfano, ficha, «(de fuera)», se van sin techo, la vuelta, el abordaje y sus tres respuestas, la despedida, el rumor).
 - **Comprobar:** que «los de fuera» nunca pidan sitio; el peso del pleito (−2) y la reclamación (0,3); los 3 años para ser de aquí; si alguien llegado de un castro vecino se distinguiría a la vista (para Xoán).
+
+## 14. Revisión histórica, de Iria (25-12-2026)
+
+**Dictamen: apto con cambios.** Nada de este diseño es un anacronismo ni presenta como hecho lo que es reconstrucción: el propio documento marca la laguna (no hay ningún dato directo de acogida de gente de fuera en el Hierro del Noroeste) y lleva causas, frecuencias y reglas como [RECONSTRUCCIÓN] o equilibrio. Hay **un fallo de coherencia** que conviene arreglar antes de GF-a (el pleito, H1) y tres retoques menores. No hay veto.
+
+Fuente nueva cotejada hoy: Tácito, *Germania* 21, texto latino en The Latin Library: «Quemcumque mortalium arcere tecto nefas habetur […] Cum defecere, qui modo hospes fuerat, monstrator hospitii et comes; proximam domum non invitati adeunt» (negar el techo a cualquiera es impío; cuando se acaba lo que hay, quien hospedaba lleva al huésped a la casa de al lado). Son los germanos, vistos desde Roma, a siglos y a cientos de kilómetros: **analogía**, como Diodoro V 34, 1 para los celtíberos.
+
+### 14.1 Punto por punto
+
+| Qué | Dictamen | Certeza | Base |
+|---|---|---|---|
+| **Lo que empuja a irse** (§3.2): hambre, casa arruinada por robo o fuego, pleito | Apto, salvo el pleito (H1) y el robo nuestro (H2) | [RECONSTRUCCIÓN] | Ninguna fuente del Noroeste cuenta por qué se iba alguien; son las causas de cualquier comunidad pequeña (códice). El empuje del castro de origen y la elección por fama, como pidió 0087 |
+| **«Los de fuera» nunca piden sitio** (§3.1) | Apto | [RECONSTRUCCIÓN] | Sin parentesco ni trato con ellos en el juego; la exogamia de Sastre (2004: 102) es entre vecinos. Si un día hay alianzas, se revisa |
+| **Quien llega espera como huésped** en una casa (§4.1) | Apto | [RECONSTRUCCIÓN] | Diodoro V 34, 1 (el forastero, bajo la casa que lo acoge); Tácito, *Germ.* 21 (el techo no se niega). Esperar hasta la asamblea de la estación es simplificación del juego: la biblia dice «cuando hay un asunto, y al menos en los cambios de estación» (`cooperacion-y-conflicto.md`, tabla) |
+| **Si la casa que acoge entra en escasez, se va** (P1567) | Apto; idea en H5 | [RECONSTRUCCIÓN] | *Germ.* 21: cuando se acaba lo que hay, el huésped no se queda a pasar hambre en esa casa |
+| **La asamblea vota «darle sitio»** (116) | Apto | Decisión 0087 §1; [RECONSTRUCCIÓN] | El huésped es cosa de una casa; quedarse para siempre es cosa de todos, porque la casa nueva pastará el monte común, sembrará y pedirá ayuda. Es el reparto que ya hace la biblia: asamblea de cabezas de casa para lo que toca a todos (`cooperacion-y-conflicto.md` §1). Ninguna fuente dice cómo se admitía a alguien |
+| **El huérfano va con su pariente sin votar** (§3.2, §12) | Apto | Decisión 0018 §9 (sin análogo leído; equilibrio) | Una criatura entra en una casa, no en el común: no pide tierra ni monte propios. Encaja también con la ayuda a huérfanos sin devolución de la etnografía (García Ramos 1909; [RECONSTRUCCIÓN]). Comparto la postura de Roi: no hace falta la pregunta 56 |
+| **Se hace «de aquí» a los 3 años, al emparejarse o si llegó menor de 7** (§5.2) | Apto con un matiz (H3) | Equilibrio; [RECONSTRUCCIÓN] | No hay ningún dato del tiempo. Emparejarse es la vía normal de entrar en otro castro (la exogamia), así que esa parte es la más defendible |
+| **Quien vino por hambre puede volverse** (§5.5) | Apto con un retoque (H4) | [RECONSTRUCCIÓN] | Sin fuente; es la lógica de quien deja casa y parientes en su castro y se fue por un mal año, no por una ruptura |
+| **El peso del pleito** (§4.2–§4.3): −2 al votar, reclamación 0,3, conflicto B de peso 1, recelo +5 | Apto en los números; incoherente en quién reclama (H1) | [RECONSTRUCCIÓN]; equilibrio | Que proteger a un huido traiga la reclamación de los ofendidos sale de la protección del huésped (Diodoro) y de la escala de disputas de la biblia (compensación en ganado, represalia; `cooperacion-y-conflicto.md`, tabla y §5.3). Los valores son de juego |
+| **Vestido de quien llega** (§7.3, para Xoán) | Nada distinto | [RECONSTRUCCIÓN] | A 1–5 km es la misma gente; las diferencias de adorno que se conocen en el Noroeste son de zonas grandes, no de castro a castro (`indumentaria-y-aspecto.md`). Lo que se ve es lo que traen: cargas a la espalda y, si vienen por hambre, poca cosa |
+
+### 14.2 Hallazgos
+
+- **H1 · El pleito mira al choque equivocado (media).** §3.2 dispara «pleito» con una muerte o herida grave en un choque **del vecino con nosotros** o con otro vecino. Pero la causa del códice es otra: quien **ha roto con los suyos** o teme una venganza **dentro de su castro**. Si Meira ha tenido un muerto en un choque con nosotros, nadie de Meira huye precisamente a nuestra casa; y si fue con Xinzo, a quien acoge lo reclamaría Xinzo, no Meira, mientras que §4.3 hace reclamar a «su castro». Corrección, una de dos:
+  - **(a) ★** el pleito es **de dentro** de su castro, que no se simula: una probabilidad de base pequeña (equilibrio, sin disparador), y la reclamación de §4.3 la hace su castro de origen. Es lo que dice el códice y lo que casa con §4.3 tal como está.
+  - (b) se mantiene el disparador por choques, **sin contar los choques con nosotros**, y la reclamación la hace el otro lado del choque, no su castro.
+- **H2 · La casa arruinada por nuestro robo (baja).** Si les robamos nosotros, que vengan a pedirnos sitio es raro. Propuesta: el robo nuestro no cuenta para el empuje hacia nosotros (cuenta para que se vayan, pero a otro castro); o la cuota con ese vecino ×0,3 los 365 días siguientes. La fama ≤ 30 ya lo cubre en parte.
+- **H3 · «De fuera» se borra, el origen no (baja).** En las inscripciones de época romana del Noroeste, quien vivía o moría lejos de su comunidad **seguía diciendo de qué *castellum* era** (es lo que mide Pereira Menaut 1982: 258; lectura mía de ese mismo dato, época romana y solo de quien tuvo lápida). Que a los 3 años vote y cuente como de aquí vale como equilibrio, pero que la gente lo siga llamando «el que vino de abajo» en alguna charla es más fiel que borrarlo del todo. No pide mecánica: es una plantilla del rumor que puede salir aunque ya sea de aquí.
+- **H4 · La vuelta se lleva solo lo suyo (baja).** §5.5 dice que se va «con lo suyo y lo que ganó su parte». Si llegó sin nada y comió de la casa que lo acogió, irse con parte de sus cosas choca con la hospitalidad (el huésped no paga ni se lleva, *Germ.* 21; la ayuda a quien pasa necesidad es sin devolución, García Ramos 1909). Propuesta: se va con lo que trajo, si queda, y con lo que sea de verdad suyo (el ganado que trajo y sus crías), nunca con parte de la despensa de la casa.
+- **H5 · Idea con base, no obligatoria.** En vez de irse del castro cuando la casa que lo acoge entra en escasez, *Germ.* 21 dice que quien hospeda lleva al huésped a la casa de al lado. Podría pasar a otra casa que no vaya en escasez (la de más comida sobre su margen) y solo irse si no hay ninguna.
+- **H6 · «Sin techo» no es la palabra cuando la asamblea dice que no (media, de texto).** Quien espera la asamblea **ha tenido techo** semanas o meses: no se le ha negado la hospitalidad, se le ha negado un sitio para quedarse. «Se van sin techo» (P1507) es la frase del huésped al que nadie abre la puerta, y en *Germ.* 21 eso es *nefas*; usarla aquí mezcla las dos cosas. En §1, §4.4 y §7.1 (Resumen, «se va sin techo»): mejor «se va», «no le han dado sitio». Las frases de §15 ya van así.
+- **H7 · La razón «huérfano +2» de §4.2 no sale nunca (baja).** El huérfano no se vota (§3.2), así que esa razón sobra, salvo que se quiera para el huérfano que llega **sin** pariente cabeza de casa aquí (hoy no llega). Quitarla o decir para qué caso es.
+- **H8 · Los vecinos por su nombre de hoy en las frases (baja).** En los ejemplos (§2, §5.2, §7.1, §7.2) sale «el de Meira». En boca de alguien va siempre el `habla` de `vecinos.json` («los de abajo»), y en el parte, «los de abajo (Meira)» la primera vez (guía de habla y `vecinos-de-castrolandin.md`). Las frases de §15 usan `{de_donde}` y `{a_donde}`.
+
+## 15. Palabras, de Iria (§7.1 y §7.2)
+
+Registro de la guía de habla (`historia/guia-de-habla.md`): castellano sobrio, sin «semana», sin refranes ni coloquialismos, sin nombres de lugar de hoy en boca de nadie. Lo que el núcleo sabe y la gente no, con «dicen» o «cuentan». Ninguna frase dice quién mató a quién ni da detalles del pleito: el núcleo no los sabe.
+
+**Huecos nuevos** (Antía decide si van como campo de `vecinos.json` o se derivan del `habla`; yo no toco `data/`):
+
+| Vecino | `habla` (ya existe) | `{de_donde}` | `{a_donde}` |
+|---|---|---|---|
+| Alto do Castro | el castro viejo | del castro viejo | al castro viejo |
+| Meira | los de abajo | de abajo | abajo |
+| Xinzo | los de la otra ladera | de la otra ladera | a la otra ladera |
+| Montesandeu | los del otro lado del río | del otro lado del río | al otro lado del río |
+| Castroloureiro | los del paso | del paso | al paso |
+| Castrovite | los de más allá del monte | de más allá del monte | más allá del monte |
+
+Regla para derivarlos: `{de_donde}` = el `habla` sin «los » («de abajo», «del paso»); el castro viejo es la excepción. En la voz del juego (parte, ficha), la primera vez de cada partida va con el nombre del mapa entre paréntesis: «de abajo (Meira)».
+
+Otros huecos: `{quien}` (nombre de quien llega o de quien encabeza el grupo), `{grupo}` (abajo), `{casa}` (como en el banco: «la casa de Camalus»; «tu casa» si es la tuya), `{estacion}` («de primavera», «de verano», «de otoño», «de invierno»), `{pariente}` (nombre) y `{relacion}` («su hermana», «su tío»…, las palabras de parentesco del texto).
+
+### 15.1 En El común
+
+**`{grupo}`, según quién llega** (voz del juego):
+
+| Grupo | Texto |
+|---|---|
+| Una persona sola | (nada) |
+| Una pareja | «con su mujer, {nombre}» · «con su marido, {nombre}»; con hijos, se añade «y sus hijos» |
+| Madre con hijos | «con su hijo» · «con su hija» · «con sus dos hijos» · «con sus tres hijos» (pequeños: «con su hija pequeña») |
+| Casa entera | «con toda su casa, {n} personas» |
+
+**Llegada** (bloque 2 de Novedades, sin cortar; la orden al lado):
+
+«Ha llegado {quien}, {de_donde}{, grupo}. {causa} Duerme en {casa}, que pedirá sitio para {él/ella/ellos} en la asamblea de {estacion}. · `acoger 1 si|no`»
+
+`{causa}`, una por causa (punto final incluido):
+
+| Causa | Texto |
+|---|---|
+| Hambre | «Allí pasan hambre.» |
+| Arruinada, por robo | «Les robaron el ganado y dicen que no les queda con qué pasar el año.» |
+| Arruinada, por fuego | «El fuego del monte llegó a sus tierras y dicen que lo han perdido casi todo.» |
+| Pleito (H1 a, de dentro) | «Cuentan que ha roto con los suyos y no puede volver.» |
+| Pleito (H1 b, por un choque) | «Cuentan que allí hubo sangre y no quiere quedarse.» |
+| Parentesco | «Aquí vive {relacion}, {pariente}.» |
+| Sin causa sabida | «Busca dónde quedarse.» |
+
+Ejemplo: «Ha llegado Bodo, de abajo (Meira), con su mujer, Ama, y sus hijos. Allí pasan hambre. Duerme en la casa de Camalus, que pedirá sitio para ellos en la asamblea de otoño.»
+
+**El huérfano** (noticias del castro, sin orden; tono sereno, sin detalles de la muerte):
+
+- Uno: «{nombre}, que se ha quedado sin padre ni madre en el castro viejo, viene a vivir con {relacion}, {pariente}, a {casa}.»
+- Con hermanos: «{nombre} y sus hermanos, que se han quedado sin padre ni madre en el castro viejo, vienen a vivir con {relacion}, {pariente}, a {casa}.»
+
+**La víspera de la asamblea.** Nombre de la propuesta: «Darle sitio a {quien}» (con grupo: «Darle sitio a {quien} y los suyos»). Razones de cada casa, en el estilo corto de la tabla de la asamblea:
+
+| Razón (§4.2) | A favor | En contra |
+|---|---|---|
+| Es la casa que acoge | «Lo tiene en su casa y responde por él» | — |
+| Pariente | «Es de los suyos» | — |
+| Su despensa | «Le sobra comida» · «Va bien de comida» | «Va justa» · «Va corta de comida» · «No le llega para los suyos» |
+| Hacen falta brazos | «Hacen falta brazos» | — |
+| Carácter de quien encabeza | «Es de dar» | «Mira por lo suyo» |
+| Causa | «Vienen con hambre y son de los nuestros» | «Trae un pleito detrás» |
+| Recelo con su castro | — | «De {los de abajo} no se fía» (el `habla`) |
+| Grupo de 4 o más | — | «Son muchas bocas» |
+
+**`gente` y la ficha:**
+
+- Junto al nombre: «(de fuera)».
+- Ficha: «Vino {de_donde} {cuando}. {causa} Lo acogió {casa}.» (`{cuando}` como en las demás fichas: «en otoño del año 3»; `{causa}`, la misma de la llegada.)
+- Ficha del vecino: «Uno de los suyos vive ya con nosotros.» · «{Dos, Tres…} de los suyos viven ya con nosotros.»
+
+**El resultado** (líneas de la asamblea):
+
+- Sí: «La asamblea le da sitio a {quien}. Se queda en {casa}.»
+- No: «La asamblea no le da sitio a {quien}.»
+- La marcha, al día siguiente:
+  - sin ofensa: «{quien} se va {a_donde}. Aquí no le han dado sitio.»
+  - con parientes aquí: «{quien} se va {a_donde}. Tenía aquí a los suyos, y eso no se olvida.»
+  - vino con hambre: «{quien} se va {a_donde}. Vino con hambre y se va con ella.»
+  - de un vecino de registro que no vuelve allí: «{quien} se va. Aquí no le han dado sitio.»
+- Se va antes de la asamblea (P1567): «{quien} se va antes de la asamblea: no quiere comerse lo poco que queda en {casa}.» (Si se acepta H5: «{quien} deja {casa}, que ya va corta, y pasa a {casa2}.»)
+
+**La vuelta** (sin cortar): «{quien} vuelve {a_donde}. Dicen que allí ya hay comida.»
+
+### 15.2 En Una vida
+
+**El abordaje** (quien llega se acerca el primer día; habla en primera persona y, como él sí sabe por qué viene, lo dice sin «dicen»):
+
+- Arranque: «Vengo {de_donde}.»
+- Lo que cuenta, por causa:
+  - hambre: «Allí no queda grano.» (con hijos: «Allí no queda grano, y los pequeños no pueden esperar.»)
+  - robo: «Nos llevaron el ganado. No nos queda nada.»
+  - fuego: «El fuego del monte nos quemó lo que teníamos.»
+  - pleito: «Allí no puedo quedarme. No me preguntes más.»
+  - parentesco: «Aquí está {pariente}, que es de los míos.»
+  - sin causa: «Busco dónde quedarme.»
+- La petición: si encabezas, «¿Hablarás por mí en la asamblea?»; si no, «¿Le hablarás a {cabeza} por mí?»
+
+**Las tres respuestas** (§7.2; si no encabezas, la primera cambia):
+
+1. «Hablaré por ti en la asamblea.» · si no encabezas: «Le hablaré a {cabeza} por ti.»
+2. «Lo que digan las casas.»
+3. «Aquí no hay sitio.»
+
+**Su réplica:**
+
+1. «No lo olvidaré.»
+2. «Es justo.»
+3. «Entonces me iré cuando lo digan.»
+
+**La despedida** (línea de compañía la víspera de irse, si la asamblea dijo que no): «Me voy al alba. Gracias por el fuego y por la comida.» (Si fue tu persona quien dijo «Aquí no hay sitio»: «Me voy al alba. Gracias por la comida.»)
+
+**El rumor** (si llega a otra casa; con el retraso de los pleitos ajenos):
+
+- hambre: «¿Has visto a {la que/el que} vino {de_donde}? Dicen que allí no queda grano.» (con hijos: «… vino {de_donde} con los hijos?»)
+- robo: «Al que vino {de_donde} le robaron el ganado. Por eso está aquí.»
+- fuego: «Dicen que a {habla} el fuego del monte les quemó lo que tenían, y que por eso vino {quien}.» (`{habla}` tal cual: «a los de abajo», «al castro viejo» con la contracción.)
+- pleito: «El que vino {de_donde} no dice por qué se fue. Algo pasaría allí.»
+- parentesco: «{quien} ha venido a vivir con {relacion}, a {casa}.»
+- después: «A {quien} ya le han dado sitio.» · «A {quien} no le han dado sitio. Se va mañana.»
+- ya de aquí (H3, solo a veces y nunca con su casa delante): «{quien}, el que vino {de_donde}, ya es como uno más.»
+
+**Si eres tú quien es de fuera:** la gente te nombra «tú, que viniste {de_donde}» en el saludo hasta que eres de aquí, y en tercera persona «{quien}, {el que/la que} vino {de_donde}» (nunca «el de Meira»).
+
+Notas para Antía: las frases con «él/ella/ellos» y «el que/la que» concuerdan con quien llega o con el grupo; si una frase no casa con un caso (por ejemplo, una casa entera de un vecino de registro en el rumor del robo), se usa la de «sin causa». Para el banco de charlas, estas frases van fuera de §14 de `conversacion-frases.md` hasta que Antía les dé claves (no he ejecutado el generador).

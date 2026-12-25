@@ -106,3 +106,7 @@ Habla y frases:
 - «Candil» en arqueozoología es la punta de la cuerna, no una lámpara.
 - Alto do Castro: los dos filos de hierro son «de hoz o cuchillo» (Cobas y Parcero 2006: 68–71); no decir «hoz» como consenso.
 - Red: pmc.ncbi.nlm.nih.gov y produccioncientifica.usal.es no resuelven; WebFetch de PDFs de revistas a veces guarda el binario: pasarlo por `pdftotext` (hay). LacusCurtius sí responde (Diodoro V 28, 3 leído).
+
+## Gente de fuera (25-12, rama `claude/iria-gente-de-fuera`)
+- Tácito *Germ.* 21 cotejado en The Latin Library (curl funciona): «arcere tecto nefas»; «monstrator hospitii» (al acabarse la comida, el anfitrión lleva al huésped a la casa de al lado). Hospitalidad ≠ admisión: quien esperó la asamblea tuvo techo; «sin techo» solo para el huésped rechazado (P1507).
+- Origen del *castellum* se conserva en las lápidas (Pereira Menaut 1982: 258): el «de fuera» se borra, el origen no. Huecos `{de_donde}`/`{a_donde}` derivados del `habla`.
