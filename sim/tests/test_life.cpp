@@ -450,7 +450,7 @@ TEST_CASE("Life: El común stops for the food only when a house in escasez does 
                         it->second = today;
                     } else {
                         CHECK(first.count(t.who) == 1);
-                        CHECK(h->food < h->need_day * p.food_warn_last_days);
+                        CHECK(h->days_left() < p.food_warn_last_days);
                     }
                 } else {
                     REQUIRE(t.detail < food_code::kCrops);

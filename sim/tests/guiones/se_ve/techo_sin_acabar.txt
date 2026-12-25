@@ -1,0 +1,6 @@
+# QA 4 (calidad-0082 §17.7, P1539): «bajo techo» es habitable; a la que le falta el barro se le dice «bajo techo, sin acabar».
+# Semilla 23 (el caso de Uxía): meta 1, zona sugerir y seguir hasta el 20-VI-300.
+meta 1
+zona sugerir
+seguir
+fin

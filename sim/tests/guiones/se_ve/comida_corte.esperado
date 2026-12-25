@@ -1,0 +1,6 @@
+QA 4 (P1530, P1531, P1536): la parada por comida dice el estado, que no llega a la siega y la orden que la resuelve, escrita como se teclea; dada tal cual, el texto la acepta.
+opciones: --seed 5
++ la casa de Medamus está en escasez y no le llega la comida hasta la siega: «prestar Camalus Medamus».)
++ Comida: justo por ahora · 1 casa en escasez (Medamus, se acaba
++ Mañana se lo pides a la casa de Camalus: que preste a la de Medamus hasta 4 semanas de comida.
+- le queda comida para

@@ -1,0 +1,14 @@
+# QA 4 (calidad-0082 §17.6, P1538): «prestar» en El común presta también simiente, y la parada de la simiente lleva la orden al lado.
+# Semilla 35: el séptimo «seguir hasta aviso» se corta el 16-III-299 porque a la casa de Mearus (la del 74) no le llega la simiente de habas; la de Burnus tiene de sobra.
+seguir hasta aviso
+seguir hasta aviso
+seguir hasta aviso
+seguir hasta aviso
+seguir hasta aviso
+seguir hasta aviso
+seguir hasta aviso
+prestar Burnus 74 simiente escanda
+prestar Burnus 74 simiente panizo
+prestar Burnus 74 simiente habas
+dia
+fin

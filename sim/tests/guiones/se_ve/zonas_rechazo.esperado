@@ -1,0 +1,13 @@
+QA 4 (P1540): «zonas» enseña lo que se marca mañana; el rechazo dice lo que cuesta y a quién ofrecerlo (con nombre); la casa se llama por quien la encabeza; un campo rechazado no corta el tiempo.
+opciones: --seed 23
++ Mañana se marcan: 
++ no quiere el campo 10 de la vega del río: le queda lejos. Sin campo propio, su gente trabaja donde caiga, con más camino.
++ de la casa de Cilenus
++ cada casa trabaja su campo
+- de la casa de Talavia
+- el campo de cada casa, en «monte»
+- «zona ofrecer 11 Vecius»
+- «zona ofrecer 12 Vecius»
+- «zona ofrecer 13 Vecius»
+~ zona ofrecer [0-9]+ [0-9]+»
+~ Se corta el tiempo[^)]*campo

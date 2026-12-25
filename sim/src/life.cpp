@@ -1280,7 +1280,7 @@ void LifeSystem::food_cuts(const World& world, SettlementId castro, std::vector<
                 cuts.push_back(TimeCut{0, cut_code::kFoodLow, static_cast<std::uint8_t>(kSecond), h.house});
             } else if (fresh) {
                 mark = kFirst;
-            } else if (p.food_warn_last_days > 0 && h.food < h.need_day * p.food_warn_last_days && second == food_warned_.end()) {
+            } else if (p.food_warn_last_days > 0 && h.days_left() < p.food_warn_last_days && second == food_warned_.end()) {
                 // The second, only if nobody lent nor opened the reserve since the first.
                 bool helped = false;
                 for (const Event& e : world.events().between(first->second, today)) {

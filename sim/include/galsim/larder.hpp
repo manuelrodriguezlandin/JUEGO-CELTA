@@ -403,6 +403,13 @@ struct LarderHouse {
     // the cut (P1536), the concord's words and the replies of the chats: what
     // the state counts (food with the acorns) covers J0.
     bool reaches_harvest() const noexcept { return need_day <= 0 || food >= food_reach; }
+    // P1535, P1536: the days its food lasts, one count for the date said and the second cut: the
+    // amount over the falling arrow (P1296), or at full ration with no falling arrow.
+    std::int64_t days_left() const noexcept {
+        const std::int64_t falls = arrow_days > 0 && arrow_kcal < 0 ? -arrow_kcal / arrow_days : 0;
+        const std::int64_t per_day = falls > 0 ? falls : need_day;
+        return per_day > 0 ? std::max<std::int64_t>(0, food) / per_day : 0;
+    }
 };
 
 // Despensa v2, D2 (§4.7, P1380): the history. A point is what the core

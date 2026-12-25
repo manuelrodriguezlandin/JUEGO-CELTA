@@ -1,0 +1,7 @@
+QA 4 (P1538, P1531): la parada de la simiente dice quién tiene de sobra y la orden tal cual; «prestar … simiente …» contesta con las palabras de Iria y, dada, la casa presta simiente del cultivo que falta.
+opciones: --seed 35
++ no le llega la simiente de habas. La de Burnus tiene de sobra: «prestar Burnus 74 simiente habas».)
++ Ya no es tiempo de sembrar escanda.
++ no le falta simiente de panizo.
++ Mañana se lo pides a la casa de Burnus: que preste simiente de habas a la de Mearus, el de Vereus.
++ la casa de Burnus presta simiente de habas a la de Mearus, el de Vereus: la devolverá de la siega.

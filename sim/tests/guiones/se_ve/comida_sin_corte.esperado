@@ -1,0 +1,5 @@
+QA 4 (P1536): ningún corte por la comida de una casa que llega a la siega; el de P522 («le queda comida para dos semanas») ya no existe.
+opciones: --seed 23
++ (Se corta el tiempo tras 93 días: mañana es la asamblea.)
+- le queda comida para
+~ Se corta el tiempo[^)]*comida

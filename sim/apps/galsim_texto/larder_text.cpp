@@ -295,9 +295,7 @@ TextGame::FoodVerdict TextGame::food_verdict(const LarderHouse& house, std::int3
     v.reaches = house.reaches_harvest();
     if (!v.reaches) {
         const std::int64_t today = world_.days_elapsed();
-        const std::int64_t falls = house.arrow_days > 0 && house.arrow_kcal < 0 ? -house.arrow_kcal / house.arrow_days : 0;
-        const std::int64_t per_day = falls > 0 ? falls : house.need_day;
-        v.runs_out = today + std::max<std::int64_t>(0, house.food) / std::max<std::int64_t>(1, per_day);
+        v.runs_out = today + house.days_left();
         v.tight = v.runs_out >= today + house.days_to_harvest;
     }
     if (v.almost && v.reaches) {

@@ -242,6 +242,11 @@ std::string TextGame::debt_event_line(const Event& e) const {
                 return "Se abre lo apartado de las casas para " + casa(e.object) + ": " + amount + " de grano, porque lo mandaste.";
             }
             if (!ours(e.subject) || !ours(e.object)) return {};
+            if (loan_value::field(e.value, 2) == loan_value::kOrderedSeed) {
+                // P1538 (Iria, calidad-0082 §17.15 3): the seed lent by your errand, always said (however small).
+                return capital(casa(e.subject)) + " presta simiente de " + std::string(lent_what(loan_value::field(e.value, 0), true)) + " a " +
+                       de_la(e.object) + ": la devolverá de la siega.";
+            }
             if (small_loan(e)) {
                 // P1278: only the first small one of the month between the two; the rest at the month's end.
                 const Date date = date_from_days(start_year, e.day);
@@ -260,11 +265,6 @@ std::string TextGame::debt_event_line(const Event& e) const {
                 // P1074: without debt (Iria, E2d-1).
                 return capital(casa(e.subject)) + " da " + amount + " de " + std::string(lent_what(cls, false)) + " a " +
                        casa(e.object) + kin + ", donde no hay quien pueda trabajar.";
-            }
-            if (cause == loan_value::kOrderedSeed) {
-                // P1538 (Iria, calidad-0082 §17.15 3): the seed lent by your errand.
-                return capital(casa(e.subject)) + " presta simiente de " + std::string(lent_what(cls, true)) + " a " + de_la(e.object) +
-                       ": la devolverá de la siega.";
             }
             if (cause == loan_value::kSeed) {
                 // [→ IRIA] P1067: the seed of a crop.

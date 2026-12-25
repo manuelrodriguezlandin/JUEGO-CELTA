@@ -1,0 +1,7 @@
+# QA 4 (calidad-0082 §17.8, P1540): los campos que se rechazan, a la vista y sin cortar; el consejo nunca a quien ya dijo que no a ese sitio.
+# Semilla 23 (el caso de Uxía): zona sugerir, zonas (lo de mañana), seguir y zonas.
+zona sugerir
+zonas
+seguir
+zonas
+fin

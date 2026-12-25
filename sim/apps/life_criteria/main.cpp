@@ -104,6 +104,7 @@ private:
 namespace galsim {
 int talk_criteria(int seeds, int years, const std::string& data_dir, bool check, bool rhythm, bool visitors, bool played,
                   bool m2b_long);
+int rhythm_criteria(int seeds, int years, const std::string& data_dir, bool check);  // --ritmo: CT-R1, CT-R2 (calidad-0082 §17.11)
 }
 namespace {
 
@@ -272,6 +273,7 @@ int main(int argc, char** argv) {
     // larder on; never the command); --sin-mundo, as before (all of them off).
     bool played = true;
     bool m2b_long = false;
+    bool common_rhythm = false;  // --ritmo: CT-R1 and CT-R2 (QA 4, calidad-0082 §17.11)
     bool seeds_given = false, years_given = false;
     std::string data_dir = GALSIM_DATA_DIR;
     for (int i = 1; i < argc; ++i) {
@@ -288,6 +290,8 @@ int main(int argc, char** argv) {
             m2b_long = true;
         } else if (std::strcmp(argv[i], "--vecinos") == 0) {
             neighbours = true;
+        } else if (std::strcmp(argv[i], "--ritmo") == 0) {
+            common_rhythm = true;
         } else if (std::strcmp(argv[i], "--sin-ritmo") == 0) {
             rhythm = false;  // --charla without P948 and P949 (the before of §12.9)
         } else if (std::strcmp(argv[i], "--sin-mundo") == 0) {
@@ -303,7 +307,7 @@ int main(int argc, char** argv) {
         } else if (std::strcmp(argv[i], "--datos") == 0 && i + 1 < argc) {
             data_dir = argv[++i];
         } else {
-            std::fprintf(stderr, "Uso: galsim_life_criteria [--semillas N] [--anios N] [--comprobar] [--ayuda] [--texto] [--charla [--sin-ritmo] [--sin-visitas]] [--m2b-largo] [--sin-mundo] [--vecinos] [--datos DIR]\n");
+            std::fprintf(stderr, "Uso: galsim_life_criteria [--semillas N] [--anios N] [--comprobar] [--ayuda] [--texto] [--charla [--sin-ritmo] [--sin-visitas]] [--m2b-largo] [--sin-mundo] [--vecinos] [--ritmo] [--datos DIR]\n");
             return 2;
         }
     }
@@ -312,6 +316,7 @@ int main(int argc, char** argv) {
         if (!seeds_given) seeds = 20;
         if (!years_given) years = 6;
     }
+    if (common_rhythm) return galsim::rhythm_criteria(seeds, years_given ? years : 3, data_dir, check);
     if (talk) return galsim::talk_criteria(seeds, years, data_dir, check, rhythm, visitors, played, m2b_long);  // M2 (conversacion.md §12.5)
     if (neighbours) return run_uv1(seeds, years, data_dir, check);
 
