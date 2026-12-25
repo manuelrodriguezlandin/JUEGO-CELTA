@@ -20,7 +20,7 @@
 - **Los materiales.** Estacas de madera con su corteza y cordel de fibra vegetal o de lana torcida: todo lo que había a mano en un castro hacia el 300 a. C. Sin clavos ni piezas de metal: para marcar el suelo no hacen falta.
 - **Las medidas** de las cabañas del juego (4 y 5 m por dentro) son las de la biblia del estudio para las cabañas de la fundación.
 
-## Licencias creativas
+## Convenciones del juego
 
 - **Los remates de las estacas** (ramo, madeja y estaca atravesada) son **una convención del juego**, como un icono, no una costumbre castreña. Poner un ramo en una casa es una costumbre de nuestra época y se hace al **acabar** la obra, no al empezarla; el juego no la presenta como antigua. No finge ser historia: es parte de la interfaz con la que eliges el sitio, que el director aprobó en la decisión 0085 (46a). Las formas de los remates son de detalle y provisionales hasta la demo (0020 §2).
 
