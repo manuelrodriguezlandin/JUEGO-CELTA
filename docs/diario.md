@@ -4,6 +4,14 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 
 ---
 
+## 2026-12-25 · La D5 de la despensa, la QA 3 del robo, las huellas y colocar listo para programar
+
+- **En main:** P1469–P1473 (Antía, §21.17; PL1c era un fallo de verdad con dos robos la misma noche, arreglado con prueba; ctest 90/90); la **D5 de la despensa** (la interfaz C para Unreal sin Tratos: cada pantalla es una vista que el texto imprime y la interfaz copia; 110 691 comprobaciones contra la maqueta; ctest 90/90; sin compilar en Unreal, tareas-pc §3.28); la **QA 3 del robo** (Uxía: 11 de 15 arreglados y 0 críticos nuevos; Roi P1474–P1479; Iria §21.19 y §21.21; Antía §21.20: dos robos en una parada con números, los tres caminos, «no se supo quién fue», 10g sin repetir; ctest 97/97). CI en verde en cada subida.
+- **Arte (Xoán, revisado por Iria):** las huellas en el barro que borra la lluvia (U3c; zapato [RECONSTRUCCIÓN], zancadas [SIN VERIFICAR]) y el arte de colocar (U3b): estacas, cordel, remates bueno/sirve/malo, cabaña fantasma, iconos de la ayuda y capa de pintar. Iria: el «malo» siempre en aspa, nunca en cruz; sin ortiga; «retama».
+- **Colocar, diseñado:** Roi (§5.8, P1480–P1488) e Iria (§5.8.2, P1489; viento de Castrolandín en `paleoambiente.md` §1.3).
+- **Director:** «seguid así, a tope» (dos veces). Ninguna pregunta abierta.
+- **Sigue:** Antía, P1412 (ir a por el ganado, `claude/robo-804`); después colocar en el núcleo y el texto (§5.8.1), y la E3c.
+
 ## 2026-12-24 · Las QA 1b y 2 del robo en main; decisión 0087 (49 b, 50 a)
 
 - **Director, «1 b) 2a)»** → [0087](decisiones/0087-ronda-49-50-gente-de-fuera-y-castro-sin-jugador.md): la gente de fuera llega rara vez y con causa, y la asamblea decide (después de la demo); el castro sobrevive solo los años normales y el jugador lo lleva más lejos (confirma P1302–P1305 y P1347–P1351). Ninguna pregunta abierta; la siguiente, la 55.

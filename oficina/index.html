@@ -157,146 +157,149 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
 <script id="estado" type="application/json">
 {
  "juego": "Lethes: Terra Castrexa",
- "fase": "Fase 1 en marcha: un año jugable en texto en Castrolandín, con la despensa nueva (estados, el mes que viene y gráficas) y el robo según la situación: pistas, acusar, preguntar, ver el ganado, el cercado de noche y la parada «lo que se sabe del robo». Unreal: todo preparado en main, a falta de compilar en el PC.",
- "actualizado": "2026-12-24 21:30",
- "siguiente": "Antía: lo que decidió Roi tras la QA 2 del robo (P1469–P1473) y después la despensa para Unreal (D5, sin Tratos). Uxía: la QA 3 del robo. Director: sin preguntas abiertas.",
+ "fase": "Fase 1 en marcha: un año jugable en texto en Castrolandín, con la despensa por estados y el robo según la situación (pistas, acusar, preguntar, ver el ganado, el cercado, dos robos en una noche). Unreal: la despensa ya pasa por la interfaz; el arte de las huellas y de colocar, listo; todo a falta de compilar en el PC.",
+ "actualizado": "2026-12-25 01:40",
+ "siguiente": "Antía: ir a por el ganado a su castro (P1412) y después colocar en el núcleo y el texto (construccion.md §5.8.1). Director: sin preguntas abiertas.",
  "equipo": [
   {
    "id": "breogan",
    "nombre": "Breogán",
    "rol": "Producción · productor y CEO",
    "estado": "trabajando",
-   "tarea": "Integrar P1469–P1473 y la QA 3 del robo cuando lleguen",
-   "ultimo_mensaje": "En main: la QA 2 del robo (90/90) y las láminas de la despensa con el volcado v5.",
+   "tarea": "Integrar P1412 cuando llegue",
+   "ultimo_mensaje": "En main: la D5 de la despensa, la QA 3 del robo, las huellas y colocar listo para programar.",
    "entregas": [
-    "QA 2 del robo en main (90/90)",
-    "Láminas v5 de la despensa en main",
-    "QA 1b del robo en main (76/76)",
-    "Decisión 0087 (49 b, 50 a)"
+    "D5 de la despensa en main (90/90)",
+    "QA 3 del robo en main (97/97)",
+    "Huellas y solares en main",
+    "QA 2 del robo en main (90/90)"
    ],
-   "actualizado": "2026-12-24"
+   "actualizado": "2026-12-25"
   },
   {
    "id": "antia",
    "nombre": "Antía",
    "rol": "Programación",
    "estado": "trabajando",
-   "tarea": "P1469–P1473 del robo (recelo 15, RI4c, Wilson, PL1c); después la D5 de la despensa",
-   "ultimo_mensaje": "QA 2 del robo hecha: el parte ya no delata al ladrón y «dormir» funciona en Una vida.",
+   "tarea": "Ir a por el ganado a su castro (P1412, orden 804) y la lluvia de la noche por la interfaz",
+   "ultimo_mensaje": "D5 hecha y QA 3 del robo: dos robos en una noche, sin líneas repetidas en la charla.",
    "entregas": [
-    "QA 2 del robo (puntos 1–3 y 8–14, P1460–P1468, 10g)",
-    "QA 1b del robo (P1454–P1459, frases §21.9)",
-    "QA 1 del robo (P1441–P1453, 7 casos «se ve»)",
-    "Una unidad por cosa (P1315)"
+    "D5 de la despensa (interfaz C, sin Tratos)",
+    "QA 3 del robo (P1474–P1479)",
+    "P1469–P1473 y PL1c",
+    "QA 2 del robo (puntos 1–3 y 8–14, P1460–P1468, 10g)"
    ],
-   "actualizado": "2026-12-24"
+   "actualizado": "2026-12-25"
   },
   {
    "id": "xoan",
    "nombre": "Xoán",
    "rol": "Arte y gráficos",
    "estado": "libre",
-   "tarea": "Siguiente: la holgura en kg de la D5 en la maqueta, cuando Antía la dé",
-   "ultimo_mensaje": "Láminas de la despensa con el volcado v5: 0 diferencias con el texto.",
+   "tarea": "Siguiente: lo que pida Antía al programar colocar",
+   "ultimo_mensaje": "Solares con su icono y su palabra; huellas con los cambios de Iria.",
    "entregas": [
+    "Arte de colocar (solares, fantasma, iconos)",
+    "Huellas en el barro (U3c)",
     "Láminas de la despensa con el volcado v5",
-    "Cifras de arte de 0085 (demo §15.1)",
-    "Maqueta de la despensa v2 con filtros",
-    "Retratos y casillas de la interfaz"
+    "Cifras de arte de 0085 (demo §15.1)"
    ],
-   "actualizado": "2026-12-24"
+   "actualizado": "2026-12-25"
   },
   {
    "id": "uxia",
    "nombre": "Uxía",
    "rol": "Sonido",
-   "estado": "trabajando",
-   "tarea": "QA 3 del robo como jugadora (El común y Una vida)",
+   "estado": "libre",
+   "tarea": "Siguiente: QA 4 del robo con «ir a por el ganado»",
    "ultimo_mensaje": "QA 2 del robo: 2 críticos; el parte delataba al ladrón cuando la partida llega tarde.",
    "entregas": [
+    "QA 3 del robo (11 de 15 arreglados)",
     "QA 2 del robo (15 puntos)",
     "QA 1 del robo (14 puntos)",
-    "QA 4 de las visitas",
-    "QA 2 de la 4b (17 puntos)"
+    "QA 4 de las visitas"
    ],
-   "actualizado": "2026-12-24"
+   "actualizado": "2026-12-25"
   },
   {
    "id": "roi",
    "nombre": "Roi",
    "rol": "Jugabilidad",
    "estado": "libre",
-   "tarea": "Siguiente: lo que salga de la QA 3 del robo",
-   "ultimo_mensaje": "P1469–P1473, medidas con --datos: ver el ganado ofende más; acusar a ciegas, el peor camino a propósito.",
+   "tarea": "Siguiente: medir colocar (CL1–CL4) cuando Antía lo programe",
+   "ultimo_mensaje": "Colocar: 2–3 sitios por cabaña con un icono; la casa sola elige el mejor.",
    "entregas": [
+    "Colocar en la demo (§5.8, P1480–P1488)",
+    "QA 3 del robo (P1474–P1479)",
     "P1469–P1473 (criterios tras la QA 2)",
-    "P1465–P1468 (equilibrio del robo)",
-    "P1460–P1464 (QA 2 del robo)",
-    "P1454–P1459 (criterios tras la QA 1)"
+    "P1465–P1468 (equilibrio del robo)"
    ],
-   "actualizado": "2026-12-24"
+   "actualizado": "2026-12-25"
   },
   {
    "id": "iria",
    "nombre": "Iria",
    "rol": "Historia y realismo",
    "estado": "libre",
-   "tarea": "Siguiente: las frases de la QA 3 del robo, si hace falta alguna",
-   "ultimo_mensaje": "Las 10 frases nuevas, aptas con un cambio menor.",
+   "tarea": "Siguiente: las frases de P1412",
+   "ultimo_mensaje": "«Sitio», nunca «solar»; bueno, sirve, malo. El temporal llega del suroeste.",
    "entregas": [
+    "Palabras de colocar y viento (§5.8.2)",
+    "Huellas y solares, aptos con cambios",
     "Frases de la QA 2 y de la despensa (§21.15, apto)",
-    "Frases de la QA 2 del robo y la charla 10g (§21.12)",
-    "Revisión de lo añadido en la QA 1 (§21.9)",
-    "Frases del robo tras la QA 1 (§21.6)"
+    "Frases de la QA 2 del robo y la charla 10g (§21.12)"
    ],
-   "actualizado": "2026-12-24"
+   "actualizado": "2026-12-25"
   }
  ],
  "preguntas": [],
  "tablon": [
   {
-   "fecha": "2026-12-24",
+   "fecha": "2026-12-25",
    "autor": "Breogán",
    "para": [
     "Todos"
    ],
-   "texto": "En main: la QA 2 del robo (90/90) y las láminas v5 de la despensa."
+   "texto": "En main: la D5 de la despensa, la QA 3 del robo, las huellas y colocar listo para programar."
   },
   {
-   "fecha": "2026-12-24",
-   "autor": "Roi",
-   "para": [
-    "Antía"
-   ],
-   "texto": "P1469–P1473: recelo 15 al pedir ver el ganado; RI4c con «ver el ganado»; Wilson en W10 y W10b."
-  },
-  {
-   "fecha": "2026-12-24",
+   "fecha": "2026-12-25",
    "autor": "Iria",
    "para": [
+    "Roi",
     "Antía",
     "Xoán"
    ],
-   "texto": "Las 10 frases nuevas, aptas; «acabó: se dio por perdido»."
+   "texto": "Colocar: «sitio», nunca «solar»; bueno, sirve, malo. Lluvia y temporal del suroeste."
   },
   {
-   "fecha": "2026-12-24",
+   "fecha": "2026-12-25",
+   "autor": "Roi",
+   "para": [
+    "Xoán",
+    "Antía",
+    "Iria"
+   ],
+   "texto": "Colocar: 2–3 sitios por cabaña con un icono; una tarjeta del año 1 con todas las casas."
+  },
+  {
+   "fecha": "2026-12-25",
+   "autor": "Xoán",
+   "para": [
+    "Antía",
+    "Iria"
+   ],
+   "texto": "Huellas en el barro y solares con estacas, cordel y cabaña fantasma."
+  },
+  {
+   "fecha": "2026-12-25",
    "autor": "Antía",
    "para": [
     "Roi",
     "Iria",
     "Uxía"
    ],
-   "texto": "QA 2 del robo: el parte no delata al ladrón, «dormir» funciona y la charla del robo de otra casa sale en el 96 %."
-  },
-  {
-   "fecha": "2026-12-24",
-   "autor": "Xoán",
-   "para": [
-    "Breogán",
-    "Antía"
-   ],
-   "texto": "Despensa con el volcado v5: la holgura como la ve el jugador, 0 diferencias con el texto."
+   "texto": "QA 3 del robo: dos robos en una parada con números; la charla ya no repite líneas."
   }
  ]
 }
