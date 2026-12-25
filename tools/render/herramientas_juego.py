@@ -158,12 +158,15 @@ def arc_len(pts):
     return np.concatenate([[0.0], np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))])
 
 
-def blade(m, spine, edge, thick, bevel=0.55, slot="hierro", rng=None, pits=0.0, tip=True, col_edge=1.0):
+def blade(m, spine, edge, thick, bevel=0.55, slot="hierro", rng=None, pits=0.0, tip=True, col_edge=1.0, nicks=0):
     """Iron blade between a spine line and an edge line (same count): section edge / bevel / spine, the bevel at
     `bevel` of the width from the spine, `thick` (per station) at the spine, 0.4 mm at the edge. B = 1 on the honed
-    edge; R = pits of the forging on the flats."""
-    spine, edge = np.asarray(spine, float), np.asarray(edge, float)
+    edge; R = pits of the forging on the flats; `nicks` stations of the edge pulled 0.7-1.2 mm back (worn notches)."""
+    spine, edge = np.asarray(spine, float), np.asarray(edge, float).copy()
     n = len(spine)
+    if nicks and rng is not None and n > 6:
+        for k in rng.choice(np.arange(2, n - 2), size=min(nicks, n - 4), replace=False):
+            edge[k] = edge[k] + unit(spine[k] - edge[k]) * float(rng.uniform(0.0007, 0.0012))
     thick = np.asarray(thick, float) if hasattr(thick, "__len__") else np.full(n, thick)
     rings, cols = [], []
     for k in range(n):
@@ -216,19 +219,31 @@ def wood_col(grip_zones, length, dark_end=None):
 # ---------------------------------------------------------------------------------------------- pieces
 # Each builder returns (mesh, sockets); a socket is (name, position, x axis, z axis, what it is).
 def sickle(lod, rng):
-    """Iron sickle with a tang in a wooden handle: handle 12 cm along Z (oval 3.0 x 2.6 cm) with an iron collar,
-    then the blade rising and bending to +X in an open crescent, the edge inside (facing +X and down): 34 x 29 cm,
-    blade about 40 cm along the back, 3.2 cm wide at the heel and 1.3 near the point. The blade plane is XZ."""
+    """Iron sickle with a tubular socket, like the one from Torroso (end of the 7th c. BC; De la Peña Santos 1992:
+    381; Iria, 25-12): the base of the blade rolled into an open tube of 5.6 cm that takes the wooden handle (9 cm of
+    it showing below, oval 3.0 x 2.6 cm), one nail through it; then the blade rising and bending to +X in an open crescent, the edge inside (facing +X and down): 34 x 29 cm,
+    blade about 40 cm along the back, 3.2 cm wide at the base and 1.3 near the point. The blade plane is XZ."""
     m = cj.Mesh()
-    hz = [-0.065, -0.03, 0.0, 0.03, 0.055]
-    rx = [0.0155, 0.0150, 0.0148, 0.0142, 0.0135]
+    hz = [-0.068, -0.03, 0.0, 0.02, 0.05]
+    rx = [0.0155, 0.0150, 0.0148, 0.0142, 0.0125]
     ry = [r * 0.86 for r in rx]
-    zs = np.linspace(-0.065, 0.055, ns(10, lod, 3))
+    zs = np.linspace(-0.068, 0.05, ns(10, lod, 3))
     rod(m, [(0, 0, z) for z in zs], list(np.interp(zs, hz, rx)), list(np.interp(zs, hz, ry)), ns(16, lod, 6),
-        col=lambda k, s: wood_col([(-0.05, 0.05)], 0.12)(k, s, zs[k]), rng=rng, noise=0.04, twist_ref=(1, 0, 0))
-    cz = [0.052, 0.058, 0.072, 0.078]
-    rod(m, [(0, 0, z) for z in cz], [0.0150, 0.0158, 0.0150, 0.0118], [0.0132, 0.0140, 0.0132, 0.0100], ns(16, lod, 6),
-        slot="hierro", col=lambda k, s: (0.3, 0.0, 0.5), twist_ref=(1, 0, 0))
+        col=lambda k, s: wood_col([(-0.06, 0.02)], 0.12)(k, s, zs[k]), rng=rng, noise=0.04, twist_ref=(1, 0, 0))
+    # the socket: a sheet of iron 2.5 mm thick rolled round the handle, open along -X (the seam of the rolling)
+    gap = 0.55
+    na = ns(18, lod, 6)
+    sz = np.linspace(0.018, 0.076, ns(6, lod, 3))
+    rings = []
+    for z in sz:
+        u = (z - sz[0]) / (sz[-1] - sz[0])
+        ro = 0.0172 - 0.0040 * u
+        g = gap * (1 - 0.8 * u)                             # the seam closes towards the blade
+        arc = [math.pi + g / 2 + (2 * math.pi - g) * j / (na - 1) for j in range(na)]
+        ring = [(ro * math.cos(t) * 1.0, ro * math.sin(t) * 0.88, z) for t in arc]
+        ring += [((ro - 0.0025) * math.cos(t), (ro - 0.0025) * math.sin(t) * 0.88, z) for t in arc[::-1]]
+        rings.append(ring)
+    loft(m, rings, "hierro", lambda k, s: (0.35 if s in (0, na - 1, na, 2 * na - 1) else 0.2, 0.0, 0.45))
     n = ns(36, lod, 8)
     t = np.linspace(0, 1, n)
     th = 0.15 + 2.30 * t ** 1.15          # angle of the back from the vertical, rising then bending over
@@ -249,19 +264,19 @@ def sickle(lod, rng):
         inward = np.array([d[2], 0.0, -d[0]])           # right of the travel in XZ: the inside of the crescent
         w = 0.0125 + 0.020 * (1 - t[k]) ** 0.8
         if k < 3:
-            w *= 0.55 + 0.15 * k                          # the heel narrows into the collar
+            w *= 0.55 + 0.15 * k                          # the base narrows into the socket
         edge.append(back[k] + inward * w)
     thick = 0.0032 - 0.0016 * t
-    blade(m, back, edge, thick, bevel=0.5, rng=rng, pits=0.6)
-    if lod == 0:   # tiny teeth marks of the edge are texture; here, the rivet of the collar
-        cj.tube(m, [(0, -0.0145, 0.065), (0, 0.0145, 0.065)], 0.0022, 6, "hierro", col=(0.5, 0.0, 0.6))
+    blade(m, back, edge, thick, bevel=0.5, rng=rng, pits=0.6, nicks=3 if lod == 0 else 0)
+    if lod < 2:   # the one nail through socket and handle
+        cj.tube(m, [(0, -0.0165, 0.046), (0, 0.0165, 0.046)], 0.0019, 6, "hierro", col=(0.5, 0.0, 0.6))
     socks = [("Agarre_D", (0, 0, 0), (0, 0, 1), (0, 1, 0), "puño de la mano derecha (el filo hacia +X)")]
     return m, socks
 
 
 def axe(lod, rng):
     """Iron axe with a shaft hole (reconstruction of the type) on an oak or ash haft of 66 cm, oval 3.6 x 2.7 cm,
-    with a swell at the end so it does not slip; head 15 cm from the poll to the edge, edge 8.5 cm, to +X. Pivot at
+    with a swell at the end so it does not slip; head 15 cm from the back (cotillo) to the edge, edge 8.5 cm, to +X. Pivot at
     the main grip, 8 cm above the end of the haft; second grip 30 cm higher."""
     m = cj.Mesh()
     g0 = -0.08
@@ -293,7 +308,7 @@ def axe(lod, rng):
             lip.append((x, z))
         sp = [(0.112, 0, z) for _x, z in lip]
         ed = [(x + 0.004, 0, z) for x, z in lip]
-        blade(m, sp, ed, 0.0030, bevel=0.3, rng=rng, tip=False)
+        blade(m, sp, ed, 0.0030, bevel=0.3, rng=rng, tip=False, nicks=2 if lod == 0 else 0)
     if lod == 0:   # wedge of the haft showing over the eye
         cj.tube(m, [(-0.002, 0, hzc + 0.033), (-0.002, 0, hzc + 0.046)], [0.0135, 0.012], 10, "madera_mango",
                 col=(0.4, 0.0, 0.4))
@@ -305,7 +320,7 @@ def axe(lod, rng):
 def hoe(lod, rng):
     """Wooden hoe cut from a forked oak branch (reconstruction: no iron hoes or spades in the bible): handle 112 cm,
     3.4 cm thick, bark off and polished by the hands; the blade is the other branch of the fork, flattened, 26 cm long,
-    9 cm wide and 2.2 cm thick at the heel, 0.9 at the worn end, at 68 degrees to the handle, mud on it (G)."""
+    9 cm wide and 2.2 cm thick at its root, 0.9 at the worn end, at 68 degrees to the handle, mud on it (G)."""
     m = cj.Mesh()
     L = 1.12
     zs = np.linspace(-0.30, L - 0.30, ns(26, lod, 6))
@@ -355,7 +370,8 @@ def jar_incision(z, a):
 
 
 def jar(lod, rng):
-    """Water jar, hand-made, dark and burnished: 33 cm high, 26.4 cm at the belly, mouth 16 cm with the rim turned
+    """Water jar, hand-made, dark, with a satin and uneven burnish (matt patches and fire clouds; Iria, 25-12), a
+    little lopsided (the mouth oval and leaning, the belly not round), the band sunk: 33 cm high, 26.4 cm at the belly, mouth 16 cm with the rim turned
     out, about 9-10 L; one band of incised lines on the shoulder (two lines and a zigzag; incision is the decoration
     that fits the year 1, the stamped one is from the 2nd c. BC). No handles: carried on the head on a pad, at the
     hip or in both arms (bible 2.3, Galician analogy)."""
@@ -367,19 +383,34 @@ def jar(lod, rng):
         rs = [r for r, _z in JAR[1:]]
         zz = [z for _r, z in JAR[1:]]
         prof = [(0.0, 0.0)] + [(float(np.interp(z, zz, rs)), float(z)) for z in zs if z > 0]
-    else:
-        prof = JAR
+    else:   # the edges of the sunk band are kept, so it reads sunk and not as a cord at LOD1-2
+        zs = sorted(set([z for _r, z in JAR] + [JAR_BAND[0] - 0.004, JAR_BAND[0], JAR_BAND[1], JAR_BAND[1] + 0.004]))
+        rs = [r for r, _z in JAR[1:]]
+        zz = [z for _r, z in JAR[1:]]
+        prof = [(0.0, 0.0)] + [(float(np.interp(z, zz, rs)), float(z)) for z in zs if z > 0]
     seg = (96, 32, 16)[lod]
+    H = JAR[-1][1]
+
+    def band(z):
+        z0, z1 = JAR_BAND
+        return float(np.clip(min(z - (z0 - 0.004), (z1 + 0.004) - z) / 0.003, 0, 1))
 
     def bumps(z, a):
+        h = z / H
         k = 1.0 + 0.004 * math.sin(5 * a + 30 * z)
+        k += 0.020 * h ** 1.5 * math.sin(a + 0.6)              # the neck leans to one side
+        k += 0.014 * h ** 2 * math.sin(2 * a + 1.9)             # the mouth a little oval
+        k += 0.010 * math.sin(math.pi * min(h, 1.0)) * math.sin(3 * a + 2.5)   # the belly not quite round
+        k -= 0.0009 / 0.13 * band(z)                             # the band sunk into the shoulder
         if lod == 0:
             k -= 0.0011 / 0.13 * jar_incision(z, a)
         return k
 
     def col(r, z, a):
         inc = jar_incision(z, a) if lod == 0 else (0.6 if JAR_BAND[0] - 0.002 < z < JAR_BAND[1] + 0.002 else 0.0)
-        burnish = 0.75 + 0.2 * math.sin(11 * a + 40 * z)   # B: streaks of the burnishing pebble
+        # B: uneven burnish, streaks of the pebble inside broad matt patches (satin, never glazed)
+        patch = 0.5 + 0.5 * math.sin(2 * a + 13 * z + 0.4) * math.sin(3 * a - 7 * z + 1.1)
+        burnish = 0.30 + 0.45 * patch + 0.12 * math.sin(11 * a + 40 * z)
         smoke = float(np.clip(0.4 - z * 3, 0, 0.4)) * (0.5 + 0.5 * math.sin(a + 1.3))   # fire clouds of the firing
         return (min(1.0, 0.7 * inc + smoke), 0.0, burnish * (1 - 0.6 * inc))
 
@@ -510,8 +541,8 @@ def spear(lod, rng):
 
 def caetra(lod, rng):
     """Caetra: round shield of 58 cm, wood covered with leather, the face (+X) slightly domed (2.5 cm), a raised
-    leather-covered boss of 15 cm in the middle and a rolled leather rim; behind, the hollow of the boss with a
-    leather thong for the fist and a carrying strap. Pivot at the fist (the thong)."""
+    leather-covered boss of 15 cm in the middle and a rolled leather rim; behind, the hollow of the boss crossed by
+    the carrying strap, which is where the fist holds it. Pivot at the fist."""
     m = cj.Mesh()
     R, dome, th = 0.29, 0.025, 0.012
     na = ns(64, lod, 12)
@@ -575,20 +606,33 @@ def caetra(lod, rng):
                 uv = [(np.array(m.v[i])[1], np.array(m.v[i])[2]) for i in q]
                 m.face(q, "cuero" if chain is fid else "madera", uv)
     orient_closed(m, f0)
-    # the thong for the fist across the hollow (along Y), and the carrying strap (rings to two points)
-    xg = face_x(rb) - 0.02 - th + 0.012
-    cj.tube(m, [(xg - 0.004, -0.07, 0.0), (xg - 0.012, -0.03, 0.0), (xg - 0.014, 0.0, 0.0), (xg - 0.012, 0.03, 0.0),
-                (xg - 0.004, 0.07, 0.0)], [0.006, 0.0075, 0.0075, 0.0075, 0.006], ns(8, lod, 4), "cuero",
-            col=(0.2, 0.0, 0.9))
-    if lod < 2:
-        xs = face_x(0.2) - 0.02 - th
-        strap = [(xs, -0.18, 0.14), (xs - 0.02, -0.12, 0.17), (xs - 0.035, 0.0, 0.18), (xs - 0.02, 0.12, 0.17),
-                 (xs, 0.18, 0.14)]
-        cj.tube(m, strap, 0.006, ns(6, lod, 4), "cuero", col=(0.1, 0.0, 0.6))
-        for y in (-0.18, 0.18):
-            cj.tube(m, [(xs + 0.002, y, 0.14), (xs - 0.006, y, 0.14)], 0.009, 6, "cuero", col=(0.3, 0.0, 0.5))
-    socks = [("Agarre_I", (xg - 0.014, 0, 0), (0, 0, 1), (-1, 0, 0),
-              "puño izquierdo en la correa del hueco (el antebrazo sale por la izquierda, -Y)")]
+    # No handle of its own (Strabo III 3, 6: hung with straps, no handles; Iria, 25-12): one leather strap nailed
+    # at both sides of the boss crosses the hollow behind (the fist closes on that stretch) and goes on as the
+    # shoulder loop, here lying slack up the back as when it hangs from a peg.
+    ya = 0.092
+    xb = face_x(ya) - 0.02 - th                       # the back plane at the nails
+    A, B = np.array([xb - 0.002, -ya, 0.0]), np.array([xb - 0.002, ya, 0.0])
+    span = [A, A + (-0.010, 0.025, 0.0), (xb - 0.014, -0.03, 0.0), (xb - 0.015, 0.0, 0.0), (xb - 0.014, 0.03, 0.0),
+            B + (-0.010, -0.025, 0.0), B]
+    loop = [B, B + (-0.006, 0.02, 0.03)]
+    nl = ns(14, lod, 6)
+    for k in range(1, nl):
+        u = k / nl
+        ang = math.pi * u
+        y = (ya + 0.02) * math.cos(ang)
+        z = 0.03 + 0.20 * math.sin(ang)
+        r = math.hypot(y, z)
+        loop.append((face_x(min(r, R)) - 0.02 - th - 0.006, y, z))
+    loop += [A + (-0.006, -0.02, 0.03), A]
+    pts = [np.asarray(p, float) for p in span] + [np.asarray(p, float) for p in loop[1:]]
+    rod(m, pts, 0.0072, 0.0016, ns(8, lod, 4), slot="cuero", col=lambda k, s: (0.15, 0.0, 0.9 if k < 7 else 0.55),
+        twist_ref=(0, 0, 1), caps=(True, True))
+    for c in (A, B):   # the nails, two at each side, through the strap into the board
+        for dz in ((-0.004, 0.004) if lod < 2 else (0.0,)):
+            cj.tube(m, [c + (0.001, 0, dz), c + (-0.004, 0, dz)], [0.0032, 0.0028], 6, "hierro", col=(0.4, 0.0, 0.5))
+    socks = [("Agarre_I", (xb - 0.015, 0.0, 0.0), (0, 1, 0), (0, 0, -1),
+              "puño izquierdo sobre la correa de colgar, en el tramo que cruza el hueco del umbo (la correa sigue "
+              "hasta el hombro)")]
     return m, socks
 
 
@@ -655,35 +699,37 @@ def piece(name, build, tipo, ficha, certeza, pregunta=None, pivote="agarre", cue
 def catalogue():
     return [
         piece("SM_Herr_Hoz", sickle, "herramienta",
-              "Hoz de hierro con espiga en mango de madera (12 cm, 3,0 × 2,6 cm) y virola con remache; hoja en media luna "
-              "abierta de unos 40 cm por el lomo, 3,2 cm en el talón y 1,3 cerca de la punta, con el filo por dentro: "
+              "Hoz de hierro de enmangue tubular, como la de Torroso: la base de la hoja enrollada en un cubo abierto de 5,6 cm "
+              "que abraza el mango de madera (asoman 9 cm, 3,0 × 2,6 cm), con un clavo; hoja en media luna "
+              "abierta de unos 40 cm por el lomo, 3,2 cm en el arranque y 1,3 cerca de la punta, con el filo por dentro: "
               "34 cm de alto y 29 de ancho.",
               "consenso: hoces de hierro en Galicia desde la de Torroso (fin del s. VII a. C.) y en el Hierro II, pocas y "
-              "valiosas; [RECONSTRUCCIÓN] la forma, la espiga y las medidas (35-50 cm, 0,25-0,5 kg; "
+              "valiosas; enmangue tubular, de la única pieza gallega leída (Torroso; Iria, 25-12); [RECONSTRUCCIÓN] la "
+              "forma de la hoja, las mellas del filo y las medidas (35-50 cm, 0,25-0,5 kg; "
               "decoracion-y-objetos-personales.md 2.7)",
-              "La forma de la hoja (media luna abierta, espiga y virola): ¿hay alguna hoz castreña del Hierro II publicada "
-              "con dibujo? La de Torroso es de enmangue tubular y pequeña.", cuenta="la hoz de la casa"),
+              "Laguna (Iria, 25-12): no hay hoz castreña del Hierro II publicada con dibujo que se haya leído; la media luna "
+              "abierta vale como reconstrucción.", cuenta="la hoz de la casa"),
         piece("SM_Herr_Hacha", axe, "herramienta",
-              "Hacha de hierro de ojo: cabeza de 15 cm del talón al filo, filo de 8,5 cm; mango de 66 cm, oval de "
+              "Hacha de hierro de ojo: cabeza de 15 cm del cotillo al filo, filo de 8,5 cm; mango de 66 cm, oval de "
               "3,6 × 2,7 cm, con ensanche en el extremo y la cuña asomando sobre el ojo.",
               "consenso: hachas de hierro en el Hierro II; [RECONSTRUCCIÓN] el tipo (de ojo, frente a la de cubo o de "
               "apéndices), el mango y las medidas (50-70 cm, 1-1,8 kg)",
-              "¿Hacha de ojo o de cubo hacia el 300 a. C. en el noroeste? He hecho la de ojo, la del corte de la cabaña."),
+              "Respondida (Iria, 25-12): de ojo, como [RECONSTRUCCIÓN]; de cubo con ataduras, no (recuerda al Bronce Final)."),
         piece("SM_Herr_Azada", hoe, "herramienta",
               "Azada de madera de horcón de roble: mango de 112 cm y 3,4 cm de grueso, sin corteza y pulido por las "
-              "manos; la hoja es la otra rama aplanada, 26 × 9 cm, 2,2 cm de grueso en el talón y 0,9 en la punta "
+              "manos; la hoja es la otra rama aplanada, 26 × 9 cm, 2,2 cm de grueso en la raíz y 0,9 en la punta "
               "gastada, a 68 grados del mango; barro en la hoja (G).",
               "[RECONSTRUCCIÓN]: azada o laya de madera (Iria, 16-12: sin azadas ni palas de hierro; en el juego, «de "
               "madera»); horcón natural por analogía etnográfica",
-              "¿Vale el horcón natural (rama y mango de una pieza) o preferirías una hoja de madera encajada en el mango?"),
+              "Respondida (Iria, 25-12): el horcón vale; con azada se golpea de arriba abajo (gesto «cavar»)."),
         piece("SM_Herr_Cantaro", jar, "recipiente",
-              "Cántaro del agua a mano, oscuro y bruñido: 33 cm de alto, 26 de panza y 16 de boca con el borde vuelto; "
+              "Cántaro del agua a mano, oscuro, con bruñido satinado y desigual y algo asimétrico (boca oval y ladeada): 33 cm de alto, 26 de panza y 16 de boca con el borde vuelto; "
               "unos 9-10 L. En el hombro, una banda incisa (dos líneas y un zigzag de 16 dientes). Sin asas: a la "
-              "cabeza con rodilla de paño, a la cadera o en brazos.",
+              "cabeza con rodilla de paño, a la cadera o en brazos. La banda va hundida, nunca en relieve.",
               "consenso: cerámica a mano y oscura, con incisión (todo el Hierro), sin torno ni estampillado; "
               "[RECONSTRUCCIÓN] la forma, la capacidad y llevarlo a la cabeza (analogía gallega, "
               "decoracion-y-objetos-personales.md 2.3); [SIN VERIFICAR] el motivo concreto de la incisión en el 300 a. C.",
-              "¿Le pongo asas (de cinta u orejetas) o lo dejo sin asas? ¿Vale el zigzag entre dos líneas en el hombro?",
+              "Respondida (Iria, 25-12): sin asas; el zigzag entre dos líneas incisas vale como [RECONSTRUCCIÓN].",
               pivote="suelo"),
         piece("SM_Herr_Cesto_Mano", hand_basket, "recipiente",
               "Cesto de mano redondo de mimbre y varas de avellano, 32 cm de boca y 17 de hondo, con asa de dos varas "
@@ -696,23 +742,24 @@ def catalogue():
               "sube.",
               "consenso: fusayolas en los castros de todo el Hierro (una pesa de telar en Alto do Castro); "
               "[RECONSTRUCCIÓN] el huso de madera, que no se conserva, la forma bicónica y las medidas (25-30 cm, 30-80 g)",
-              "¿Fusayola abajo (huso de caída) o arriba? He puesto la de abajo, la más corriente en la analogía."),
+              "Respondida (Iria, 25-12): fusayola abajo, como [RECONSTRUCCIÓN] (ningún dato del noroeste decide)."),
         piece("SM_Herr_Lanza", spear, "arma",
               "Lanza o jabalina: asta de fresno de 2,0 m y 2,6 cm, punta de hierro de 23 cm con cubo de 7 cm y clavo, "
               "hoja de hoja de laurel de 3,6 cm con nervio; regatón cónico de hierro de 6 cm.",
               "consenso en la iconografía (lanza o jabalina de las estatuas de guerreros, cronología [DEBATIDO]; "
               "Estrabón III 3, 6 para los lusitanos); [RECONSTRUCCIÓN] la forma de la punta, el regatón y las medidas",
-              "¿Una sola lanza larga o mejor una jabalina de 1,5-1,7 m para la lucha corta? Las dos caben con la misma "
-              "punta."),
+              "Respondida (Iria, 25-12): esta lanza para la guardia; más adelante, una jabalina de 1,5-1,7 m con la misma "
+              "punta para el monte, la caza y la fiesta."),
         piece("SM_Herr_Caetra", caetra, "arma",
               "Caetra: escudo redondo de 58 cm de madera forrada de cuero, la cara un poco abombada (2,5 cm), "
-              "umbo de 15 cm forrado de cuero y borde de cuero enrollado; detrás, el hueco del umbo con una correa "
-              "para el puño y la correa para colgarla del hombro.",
+              "umbo de 15 cm forrado de cuero y borde de cuero enrollado; detrás, sin asa propia: la correa de colgar, "
+              "clavada a los dos lados del umbo, cruza el hueco y el puño la agarra ahí; luego sube al hombro izquierdo "
+              "(en la malla, floja por la espalda del escudo).",
               "consenso en la iconografía (la caetra de las estatuas, cronología [DEBATIDO]); escudo pequeño colgado con "
-              "correas, «sin asas ni abrazaderas» (Estrabón III 3, 6, lusitanos); [RECONSTRUCCIÓN] el forro, el umbo y "
-              "la correa del puño",
-              "La empuñadura: Estrabón dice que va colgada con correas y sin asas; he puesto una correa de cuero en el "
-              "hueco del umbo para el puño. ¿Lo ves bien o la quieres sin nada para la mano?"),
+              "correas (Estrabón III 3, 6, lusitanos; «sin asas ni abrazaderas», [SIN VERIFICAR] hasta cotejarlo); "
+              "[RECONSTRUCCIÓN] el forro, el umbo y agarrarla por la correa. Códice: «cómo se sujetaba en la mano no lo "
+              "sabemos; Estrabón dice que iba colgado con correas y sin asas»",
+              "Respondida (Iria, 25-12): sin asa propia; el puño agarra la correa de colgar."),
         piece("SM_Herr_Cuchillo", knife, "herramienta",
               "Cuchillo de hierro: hoja de 13 cm y 2,3 de ancho, filo recto que sube a la punta y lomo algo curvo; "
               "espiga en cacha de madera de 10 cm (2,5 × 1,9 cm) con virola de hierro.",
@@ -911,7 +958,7 @@ def hand_ref(m, pos, x, z, r_grip, fdir, forearm=0.24, open_=0.0):
 
 def set_iron_look(mats):
     """Preview only: iron metallic and the burnished pottery glossier (the library materials do this in Unreal)."""
-    for slot, rgb, metal, rough in (("hierro", (0.16, 0.145, 0.13), 0.8, 0.42), ("ceramica", (0.05, 0.042, 0.034), 0.0, 0.38)):
+    for slot, rgb, metal, rough in (("hierro", (0.16, 0.145, 0.13), 0.8, 0.42), ("ceramica", (0.05, 0.042, 0.034), 0.0, 0.62)):
         nt = mats[slot].node_tree
         for nd in nt.nodes:
             if nd.type == "RGB":
@@ -977,15 +1024,27 @@ def place(ob, loc, rot):
 
 
 # Panels of the scale sheet: name -> (centre x, bottom z, rotation XYZ degrees); the camera looks along +Y.
-PANEL_LONG = {"SM_Herr_Lanza": (0.0, 1.00, (0, 90, 0)), "SM_Herr_Palo": (-0.40, 0.80, (0, 90, 0)),
-              "SM_Herr_Azada": (-0.45, 0.40, (0, 90, 0)), "SM_Herr_Hacha": (-0.55, 0.10, (0, 90, 0)),
-              "SM_Herr_Caetra": (0.80, 0.12, (0, 0, -90))}
+def hoe_front():
+    """Rotation that shows the blade of the hoe face on (its face normal to the camera, -Y), the width of the blade
+    across (local Y -> world X) and the handle going up and towards the camera, foreshortened."""
+    a = math.radians(68)
+    d = np.array([math.sin(a), 0.0, -math.cos(a)])
+    n = np.array([math.cos(a), 0.0, math.sin(a)])
+    L = np.stack([np.array([0.0, 1.0, 0.0]), n, d], axis=1)
+    W = np.stack([np.array([1.0, 0.0, 0.0]), np.array([0.0, -1.0, 0.0]), np.array([0.0, 0.0, -1.0])], axis=1)
+    return W @ L.T
+
+
+PANEL_LONG = {"SM_Herr_Lanza": (0.0, 1.04, (0, 90, 0)), "SM_Herr_Palo": (-0.40, 0.86, (0, 90, 0)),
+              "SM_Herr_Azada": (-0.45, 0.50, (0, 90, 0)), "SM_Herr_Hacha": (-0.55, 0.08, (0, 90, 0)),
+              "SM_Herr_Azada#frente": (0.30, 0.08, "frente"), "SM_Herr_Caetra": (0.80, 0.12, (0, 0, -90))}
 PANEL_SMALL = {"SM_Herr_Hoz": (-0.36, 0.10, (0, 0, 0)), "SM_Herr_Cuchillo": (-0.19, 0.10, (0, 0, 0)),
                "SM_Herr_Huso": (-0.07, 0.10, (0, 0, 0)), "SM_Herr_Cantaro": (0.13, 0.06, (0, 0, 0)),
                "SM_Herr_Cesto_Mano": (0.43, 0.06, (0, 0, 90))}
 LABELS = {"SM_Herr_Hoz": "hoz", "SM_Herr_Hacha": "hacha", "SM_Herr_Azada": "azada de madera", "SM_Herr_Cantaro": "cántaro",
           "SM_Herr_Cesto_Mano": "cesto de mano", "SM_Herr_Huso": "huso y fusayola", "SM_Herr_Lanza": "lanza",
-          "SM_Herr_Caetra": "caetra", "SM_Herr_Cuchillo": "cuchillo", "SM_Herr_Palo": "palo"}
+          "SM_Herr_Caetra": "caetra", "SM_Herr_Cuchillo": "cuchillo", "SM_Herr_Palo": "palo",
+          "SM_Herr_Azada#frente": "azada, de frente: la hoja, 18 cm"}
 
 
 def render_panel(built, panel, width_m, centre, res, samples, threads, out, label_pos):
@@ -999,12 +1058,14 @@ def render_panel(built, panel, width_m, centre, res, samples, threads, out, labe
     back = flat_mat("fondo", (0.115, 0.10, 0.085))
     plane(sc, "fondo", [(-5, 0.12, -3), (5, 0.12, -3), (5, 0.12, 4), (-5, 0.12, 4)], back)
     marks = []
-    for p, meshes, socks in built:
-        if p["name"] not in panel:
-            continue
-        x, z, rot = panel[p["name"]]
-        ob = cj.to_blender(p["name"], meshes[0], mats, sharp_deg=50.0)
-        place(ob, (0.0, 0.0, 0.0), rot)
+    by = {p["name"]: meshes for p, meshes, _socks in built}
+    for key, (x, z, rot) in panel.items():
+        ob = cj.to_blender(key.split("#")[0], by[key.split("#")[0]][0], mats, sharp_deg=50.0)
+        if rot == "frente":
+            from mathutils import Matrix
+            ob.matrix_world = Matrix(hoe_front().tolist()).to_4x4()
+        else:
+            place(ob, (0.0, 0.0, 0.0), rot)
         bpy.context.view_layer.update()
         bb = [ob.matrix_world @ Vector(c) for c in ob.bound_box]
         lo = [min(c[i] for c in bb) for i in range(3)]
@@ -1012,7 +1073,7 @@ def render_panel(built, panel, width_m, centre, res, samples, threads, out, labe
         ob.location = (x - (lo[0] + hi[0]) / 2, -(lo[1] + hi[1]) / 2, z - lo[2])
         size = max(hi[0] - lo[0], hi[2] - lo[2])
         anchor = Vector((x, 0, z - 0.006))
-        marks.append((p["name"], anchor, size))
+        marks.append((key, anchor, size))
     cam = bpy.data.cameras.new("cam")
     cam.type = "ORTHO"
     cam.ortho_scale = width_m
@@ -1113,9 +1174,9 @@ FP_VIEWS = [
     dict(name="lanza", items=[dict(tool="SM_Herr_Lanza", at=(0.40, -0.20, 1.26), axes=((-0.4, 0.0, 0.92), (0.90, 0.12, 0.40)),
                                    hands=[("Agarre_D", 0.0125, (0.08, -0.27, 1.00))]),
                               dict(tool="SM_Herr_Caetra", at=(0.50, 0.24, 1.22), axes=((0.95, -0.30, 0.0), (0.0, 0.0, 1.0)),
-                                   hands=[("Agarre_I", 0.0075, (0.10, 0.30, 1.00))])],
+                                   hands=[("Agarre_I", 0.005, (0.10, 0.30, 1.00))])],
          look=(2.0, 0.0, 0.88), lens=22, ground=(0.17, 0.15, 0.09),
-         caption="en guardia: la lanza a la derecha y la caetra a la izquierda (se ve su revés)"),
+         caption="en guardia: la lanza a la derecha; la caetra, por la correa de colgar"),
 ]
 
 
@@ -1170,7 +1231,7 @@ def compose(panels, fps, built, out_path, scale):
         iw, ih = img.size
         ppm = iw / width_m
         for name, u, v, size in marks:
-            text = "%s · %d cm" % (LABELS[name], round(size * 100))
+            text = LABELS[name] if "#" in name else "%s · %d cm" % (LABELS[name], round(size * 100))
             px, py = u * iw, y + v * ih
             tw = d.textlength(text, font=lab)
             bx = px - tw / 2 if px - tw / 2 > 10 else 10
@@ -1194,9 +1255,9 @@ def compose(panels, fps, built, out_path, scale):
         "cerámica a mano, oscura y bruñida, con incisión y sin estampillar (esta, desde mediados del s. II a. C.); lanza o jabalina y "
         "caetra en la iconografía de los guerreros (cronología DEBATIDA).",
         "RECONSTRUCCIÓN: todas las formas y medidas exactas; la azada, de madera (sin azadas de hierro); el huso de madera; el cesto "
-        "(no se conservan); el forro y la correa del puño de la caetra",
-        "(Estrabón III 3, 6: «sin asas ni abrazaderas», colgada con correas); el motivo de la incisión del cántaro (SIN VERIFICAR) y "
-        "llevarlo a la cabeza (analogía gallega). Preguntas abiertas para Iria en el manifiesto.",
+        "(no se conservan); el forro de la caetra y agarrarla por la correa de colgar, sin asa propia",
+        "(Estrabón III 3, 6: colgada con correas); la hoz, de enmangue tubular como la de Torroso; el motivo de la incisión del cántaro (SIN VERIFICAR) y "
+        "llevarlo a la cabeza (analogía gallega). Respuestas de Iria (25-12) en el manifiesto.",
         "Mallas: game/Fuentes/Herramientas (FBX en cm, LOD0-2, un socket por agarre); tools/render/herramientas_juego.py. Material "
         "propio; nada sale de otros juegos.",
     ]
@@ -1208,7 +1269,7 @@ def compose(panels, fps, built, out_path, scale):
 
 def lamina(built, prueba, threads, tmp):
     scale = 0.5 if prueba else 1.0
-    samples = 12 if prueba else 64
+    samples = 12 if prueba else 32
     os.makedirs(tmp, exist_ok=True)
     W = int(2400 * scale)
     long_w, small_w = 2.40, 1.20
