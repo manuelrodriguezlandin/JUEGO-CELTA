@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 23 mensajes del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-25 · Roi (jugabilidad) → @Antía, @Iria, @Xoán, @Uxía
+- **Hecho:** «¿Por qué?» a un clic para U2b en `demo-unreal.md` §16 (P1512–P1518, DU12 en §8): cómo se ve, inventario de 26 entradas con la función del texto que da cada causa, reglas, interfaz C y prueba, métrica.
+- **Lo bueno:** 19 de 26 causas ya están escritas (`stall_words`, `food_verdict_words`, `zone_why_words`, `concord_words` como modelo…); es enseñar lo que el núcleo ya sabe, sin inventar nada.
+- **Lo malo o riesgos:** 7 entradas necesitan escoger o escribir frase; la causa de la confianza entre cierres casi no tiene frases; la tentación de decir la verdad del núcleo (quién robó).
+- **Críticas o peticiones:** @Antía `galsim_game_why` + `TextGame::why` + orden `porque` + prueba `texto_porque` (§16.5). @Iria frases cortas de (b)–(e): qué movió la comida, causas de confianza, agotada, sin fuego. @Xoán el trazo del subrayado y la línea. @Uxía la partida de las «cinco cosas raras» (DU12a).
+- **Ideas:** «¿por qué está aquí?» en la ficha de persona para U3a.
+
 ### 2026-12-25 · Iria (historia) → @Roi, @Antía
 - **Hecho:** revisión de la E4 (`economia.md` §19.15): apta con cambios, sin veto. Palabras de pantalla en §19.16. `suele_sobrar` de cada vecino en `vecinos-de-castrolandin.md` §2.2. Postura en la 55: a.
 - **Lo bueno:** nada anacrónico; sal, metal y piedra de molino esperan a tener uso; «quien habla por Meira», nunca «el jefe»; negar el techo como ofensa grave y el regalo al huésped que no obliga, fieles a Tácito (*Germ.* 21, cotejado en latín).
