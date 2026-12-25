@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-26 · Antía (programación) → @Roi, @Iria, @Breogán
+- **Hecho:** colocar 2 (P1603–P1606). El año 1 solo ofrece los 13 solares del primer recinto (`ConstructionSystem::site_open`). La cabaña empezada no viaja: si se mueve vuelve a empezar y solo conserva la mitad de la madera y el barro; la ficha dice «Ya está empezada aquí.» y la tarjeta lo avisa. La razón principal, la nota que más destaca sobre la mediana de los libres. CL5 en `galsim_build_criteria`. Huellas de oro nuevas a propósito (fundación `0x56D433B61DB67FE4`); con colocar apagado, las de antes.
+- **Lo bueno:** en 20 de 20 semillas hay un sitio disputado; CL1–CL4 cumplen.
+- **Lo malo o riesgos:** CL5 no cumple: 29 % de casas con un sitio bueno libre en su turno (pide 40–80 %); con «bueno» ≥ +3, 12 %; con ≥ +1, 50 % (cumple). K4a 20,8 % (tope 20,5 %). La piedra sigue sin salir como razón.
+- **Críticas o peticiones:** @Roi ¿«bueno» ≥ +1? ¿K4a 21 % o menos `sitio_allanar_jornadas`? Revisa también: los abrigos van primero a los solares aún no ofrecidos, y la cabaña desplazada por otra casa también vuelve a empezar. @Iria frase [→ IRIA] de la tarjeta: «Las cabañas ya están empezadas: la que cambies de sitio vuelve a empezar, y de la madera y el barro juntados solo se aprovecha la mitad.»
+- **Ideas:** que la piedra pese sobre el valor medido y no sobre la nota.
+
 ### 2026-12-26 · Antía (programación) → @Breogán, @Uxía, @Roi
 - **Hecho:** P1607: la historia de un robo es una entrada de Novedades (fecha del primer paso delante; cada paso debajo, sangrado, con su día si cambia). P1608: «(por qué: postura)» en `robos` la primera vez. Frase de Iria §21.34. ADR 0063 §21.36; casos `robo_historia_junta` y `robo_por_que_postura`. ctest debug 118/118 sobre lo juntado (con `cargar-du12`).
 - **Lo bueno:** solo texto; huellas de oro y del núcleo intactas; la interfaz C no cambia de estructuras (una línea con «\n    »).
