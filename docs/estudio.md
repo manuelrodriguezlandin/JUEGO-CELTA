@@ -141,6 +141,10 @@ El uso del director es limitado, así que cada encargo lleva el esfuerzo que pid
   - hace él mismo lo que son dos o tres órdenes;
   - en las continuaciones automáticas sin nada nuevo, termina enseguida.
 
+## Disco de la nube (25-12)
+
+Cada encargo con worktree copia el repositorio entero (unos 300 MB más su compilación). El 25-12 el disco se llenó con 126 worktrees y un encargo no pudo arrancar. Breogán, al integrar la rama de un encargo terminado, borra su worktree (`git worktree remove --force .claude/worktrees/agent-<id>`) si su commit está en el remoto y no tiene cambios sin subir; y mira `df -h /` antes de lanzar varios a la vez (por debajo de 10 GB libres, limpiar primero).
+
 ## Parada por uso (petición del director, 15-12)
 
 - **Desde el 25-12 ([0088](decisiones/0088-aprovechar-el-uso-hasta-el-viernes.md)):** el director quiere gastar el uso de la semana hasta el viernes (1-1-2027), con hasta 4–5 encargos a la vez; sin créditos de pago. Lo de abajo sigue para el límite de cinco horas y los créditos extra.
