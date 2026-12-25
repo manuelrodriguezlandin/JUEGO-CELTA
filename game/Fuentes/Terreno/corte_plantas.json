@@ -1,0 +1,4 @@
+{
+  "descripcion": "Distancia de corte (m) de las instancias de plantas por forma; 0 = sin corte. La leen tools/unreal/terreno_nivel.py y tools/render/presupuesto_vista.py; la comprueba tools/validar_unreal.py. Propuesta de Xoán (tareas-pc §9).",
+  "corte_m": {"arbol": 0, "arbusto": 700, "mata": 350, "helecho": 350, "tocon": 150}
+}
