@@ -77,3 +77,8 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 - Informe docs/qa/qa-calidad-0082-2.md (rama claude/uxia-qa-calidad-2). Conductor de Una vida: scratchpad/qa5/v/drive.py (env SAVE=180:nombre, K0 = respuestas ya dadas para repetir tras cargar; el «seen» se vacía cada noche, las charlas se numeran por día).
 - Casos: semilla 42 Reburra (elegir 3) pare el 2-I-299; vigías por defecto de 12–13 (constante en conflicts_plan.cpp); `--sin-trueque` cambia la huella sin línea en el texto.
 - Lección: comprobar cada P «hecha» en pantalla; ESTADO dio por cerrada la calidad con P1304–P1315 a medias.
+
+## QA 4, robo y un año de El común (25-12)
+- Informe docs/qa/qa4-robo-y-un-ano.md (rama claude/uxia-qa4). Los 10 de la QA 3, arreglados. Ayudante: scratchpad/run.sh (nombre, opciones, órdenes → guion y salida).
+- Casos: semilla 23 (`meta 1`, `zona sugerir`, `seguir`, `seguir hasta aviso`) para el año de El común; semilla 41 `robo-forzado 10` (dos robos); semilla 5 `robo-forzado Mearus` + `res-vista 1` + `ir-a-por 1` tras un `dia`.
+- Revisar en la próxima: pareja en dos persecuciones (1), 804 sin corte (2), «lo justo» con dos cifras (6), meta techo con cabañas a medias (7), zonas circulares (8).
