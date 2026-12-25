@@ -1463,15 +1463,16 @@ void TextGame::report(std::ostream& final_out) {
             std::uint32_t st = story_of(e, static_cast<std::size_t>(&e - log_base));
             std::uint8_t sp = story_step(e.kind);
             if (st == 0) {
-                // P1542 (calidad-0082 §17.9): a fight that is not a theft is a story too: what was said,
-                // «acabó a golpes», and then the wounds it left (kFightStory | the conflict).
+                // P1542 (calidad-0082 §17.9): a fight that is not a theft is a story too, day by day (the
+                // dates stay in order): what was said, «acabó a golpes», and then the wounds it left that
+                // day (kFightStory | 14 bits of the conflict | 14 bits of the day).
                 constexpr std::uint32_t kFightStory = 0x40000000U;
                 const std::uint32_t id = e.kind == event_kind::kWound ? chase_code::wound_conflict_of(e.value)
                                          : e.kind == event_kind::kConflictOpened || e.kind == event_kind::kConflictClosed
                                              ? conflict_value::id_of(e.value)
                                              : 0;
-                if (id != 0 && id < kFightStory) {
-                    st = kFightStory | id;
+                if (id != 0) {
+                    st = kFightStory | ((id & 0x3FFFU) << 14) | static_cast<std::uint32_t>(e.day & 0x3FFF);
                     sp = e.kind == event_kind::kWound ? std::uint8_t{6} : std::uint8_t{5};
                 }
             }
