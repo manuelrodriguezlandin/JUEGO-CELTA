@@ -2560,3 +2560,27 @@ _Solo texto: ninguna huella del núcleo cambia (tampoco las de oro)._
 3. **§21.34:** «les pedisteis que sacaran su ganado el …» (`relation_words`).
 
 **Casos «se ve»:** `robo_historia_junta` (semilla 23: la partida del 2-XI, la reclamación del mismo día sin fecha y el «se queda así» del 8-XI con la suya, debajo) y `robo_por_que_postura` (semilla 42: «(por qué: postura)» una sola vez en dos `robos`, y la frase de Iria en `postura`).
+
+### 21.37 La historia de un robo tras la QA 6: causa antes que efecto, de qué robo es y lo que sobra (Roi, 26-12-2026; provisionales P1620–P1624; `docs/qa/qa6-colocar-y-robo-junto.md`)
+
+La historia junta de P1607 se lee bien cuando empieza por el robo. Falla en tres casos: cuando la casa va sola a por su ganado, cuando la historia viene de un parte anterior y cuando hay pelea por la reclamación. No hay que recortarla por larga, sino quitarle los pasos que no cuentan nada nuevo. Una sola regla de fondo: **el jugador lee un caso; cada línea tiene que responder «y entonces, ¿qué pasó?»**.
+
+1. **Causa antes que efecto** (P1620; R1, R3). Dentro de la historia, cada herida va **justo debajo de la línea que la causó**: la persecución, la ida a por el ganado (también la de la casa sola), el cercado o la pelea. Nunca encabeza la entrada. Entra en la historia **todo lo que cuelga del caso** (el conflicto del robo y sus hijos por `root`, como en RP3): la reclamación, la pelea en que acaba, sus heridas y la reclamación «por los golpes» que nace de ella, en ese orden, aunque su fecha sea anterior a otra línea del parte. El orden de `story_step` queda así: robo → quién salió → encuentro o ida → heridas de eso → lo que se trajo → reclamación → pelea → heridas de la pelea → reclamación por los golpes → cómo queda. «Uno de los de la costa quedó malherido» también va debajo de su pelea.
+2. **De qué robo es** (P1621; R2). Si el primer paso de la historia no está en este parte, la entrada empieza por una cabecera sin suceso: «Lo de la vaca de la casa de Toutonus [56], robada el 2 de abril:» (frase de Iria), y debajo los pasos de este parte con su fecha. La entrada se ordena en su bloque por la fecha del robo, como en P1607, así que un caso viejo sale arriba y se ve que es de antes.
+3. **Lo que sobra** (P1622).
+   - **Las curas salen de la historia.** «Ya está bien de la herida» va a las líneas de salud de siempre (juntadas por `join_news` si son tres o más). Cómo acabaron los heridos ya lo dice `robos` (`case_toll_words`). La muerte por una herida del caso sí se queda en la historia: eso es parte del caso.
+   - **La misma voz, una vez.** Los pasos del mismo tipo con el mismo texto dentro de una historia (el rumor de la vaca) se juntan en el primero, con su fecha y una coletilla: «(y otras dos voces lo mismo, hasta el 3 de mayo)» (frase de Iria).
+4. **Lo que no casa el mismo día** (P1623; R4, R5).
+   - «El castro vuelve a dormir tranquilo» no se dice un día con un paso de robo, ida o pelea con vecinos. La postura cambia igual, pero en silencio. Si al día siguiente vuelve «Atentos», se dice como siempre.
+   - **La causa de la relación con un vecino** sale de una sola función, y es la más reciente: la misma en `postura` y en la réplica. `robos` no da causa (P1608). Si `robos` cuenta «Desde que los acusasteis» como estado del caso, es estado del caso, no de la relación, y no debe chocar con `postura`. Iria revisa las dos frases juntas.
+   - «(por qué: postura)» pasa a «(«postura» dice por qué)», como propone Uxía (Iria da el visto bueno).
+5. **`parte` no hace un parte nuevo** (P1624; G1, no es del robo pero sale aquí). `parte` **repite el último parte**, igual que salió: tras cargar, el del día guardado. Nunca cuenta como un día ni vacía `novedades`. Para DU12 esto es grave: quien empieza con `parte` perdía las causas.
+
+**Métricas** (para `galsim_life_criteria --texto` o un caso «se ve»; sin medir):
+- **RH1:** 0 entradas de historia cuya primera línea sea una herida, una cura o una reclamación «por los golpes».
+- **RH2:** 0 heridas por encima de la línea de su causa, en las semillas 5, 9, 23 y 41 de `qa6-robos-largo.txt`.
+- **RH3:** 0 líneas de cura dentro de una historia, y ningún texto repetido dentro de la misma entrada.
+- **RH4:** `parte` dos veces seguidas da los mismos bytes, y `novedades` después también.
+- Casos «se ve» que pide: `robo_casa_sola_orden` (semilla 5, 14-VII-282), `robo_parte_viejo` (semilla 41, cabecera) y `parte_repite`.
+
+**Riesgo.** Juntar por `root` puede meter en la historia una pelea que el jugador vive como otra cosa (la reclamación por los golpes meses después). Si la entrada pasa de unas 8 líneas, la reclamación por los golpes sale como historia propia, con la cabecera de P1621 («Lo de los golpes con los de la costa, por la vaca de …»). Lo mide Uxía en la QA siguiente.

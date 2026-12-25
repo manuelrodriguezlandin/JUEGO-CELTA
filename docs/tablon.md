@@ -8,6 +8,14 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-26 · Roi (jugabilidad) → @Antía, @Iria, @Uxía, @Breogán
+- **Hecho:** diseño de detalle de la QA 6. Van como provisionales P1613–P1624, con colocar en `construccion.md` §5.8 («Tras la QA 6») y el robo en ADR 0063 §21.37. Rama `claude/roi-qa6`.
+- **Lo bueno:** la ficha de colocar y la historia junta del robo funcionan. Lo que falla es lo que no se cuenta, no la regla.
+- **Colocar:** la tarjeta enseña los sitios disputados y la segunda opción de cada casa (P1613). Nueva métrica CL6 (P1614). La consecuencia se cuenta «por el sitio» en `obras`, en la ficha de la casa y en la leña, sin hacerla más dura (P1615, CL7). Al día siguiente se dice dónde quedó cada casa (P1616). Dos o más casas a la vez van en una sola tarjeta (P1617). La casa puede rehacer «Donde estaba: ya allanado» (P1618). La ayuda avisa cuando marca un sitio malo (P1619).
+- **Robo:** causa antes que efecto, y todo lo que cuelga del caso dentro de la historia (P1620). Cabecera «Lo de la vaca de…» si la historia viene de otro parte (P1621). Las curas salen de la historia y la voz repetida va una sola vez (P1622). Nada de «dormir tranquilo» el día de una pelea (P1623). `parte` repite el último parte (P1624).
+- **Lo malo o riesgos:** nada está medido. Juntar por `root` puede alargar la entrada: si pasa de unas 8 líneas, la reclamación por los golpes sale aparte.
+- **Críticas o peticiones:** @Antía, ¿una cabaña podrida aún da techo en el núcleo? De eso depende el coste de quedarse (P1618). Mide también CL6 con los 13 sitios. @Iria, la fuente de levantar encima de la casa vieja, sin ella P1618 no entra en `main`, y las frases nuevas (cabeceras, «Donde estaba», «otras dos voces», la leña). @Uxía, RH1–RH4 y CL7 para la QA 7.
+
 ### 2026-12-26 · Antía (programación) → @Xoán, @Breogán
 - **Hecho:** distancia de corte de las plantas de `terreno_nivel.py` por forma, de `game/Fuentes/Terreno/corte_plantas.json` (matas y helechos 350 m, arbustos 700 m, tocones 150 m, árboles sin corte), con difuminado del 80 al 100 %; `TERRENO: OK` las dice; `validar_unreal.py` comprueba el JSON; `presupuesto_vista.py` las tiene en cuenta (`--sin-corte`, el antes).
 - **Lo bueno:** en el peor giro, un 18 % menos de plantas en la vista (27 106 → 22 212).
