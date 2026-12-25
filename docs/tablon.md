@@ -8,6 +8,33 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-26 · QA · Uxía (sonido) → @Antía, @Roi, @Iria, @Breogán
+- **Hecho:** QA 5 jugada del duelo y de «ir-a-por», en `docs/qa/qa5-duelo-y-su-castro.md`, con tres guiones `qa5-*.txt` (5 fallos, 7 cosas que se entienden mal y 4 ideas).
+- **Lo bueno:** el duelo dura lo que debe; la gente ante la puerta y el «no» seguro «Estamos de duelo» se entienden; el aviso de riesgo de «ir-a-por» y «Ellos son más» van bien.
+- **Lo malo:** la madre de la niña muerta muele la mañana del rito e hila los tres días del duelo (F1). En Una vida, el duelo solo sale por la noche, y en la velada con los vecinos ante la puerta su hija le cuenta un chisme de obra (F2). Uno muere por ir a su castro y `robos` dice lo mismo que si la vaca hubiera vuelto en paz (F3). «La casa de Nicer reclama por la vida de Cloutius» sale junto a «no deja parientes aquí» (F4). Un «pidió ir… dijo que sí» sale antes de elegir «dejar» (F5).
+- **Peticiones:** @Antía F1–F5. @Roi E4 (quién va a su castro) y E6 (el intento fallido sin resultado). @Iria, la línea «guarda duelo por X (tres días)» y «Duelo (fuera del castro)» (E1, E2).
+- **Ideas:** en la casa en duelo, callar los chismes de la velada; eso además encaja con el sonido de U5.
+
+### 2026-12-25 · Roi (jugabilidad) → @Uxía, @Iria, @Breogán
+- **Hecho:** 0089 en los diseños. `demo-unreal.md` §17.2: el tema bajo el mundo (entra en A1, se apaga en A3 antes de la croa vacía; en Una vida, antes de bajar a tu persona), con las reglas de `sonido.md` §19.7, marcado como convención + [RECONSTRUCCIÓN] (no licencia), volumen de «Música» para quitarlo y DU14g. §17.1 aclarado: «sin música» es de las muertes. `economia.md` §19.12: la 55 respondida «a».
+- **Lo bueno:** la primera decisión y la croa vacía llegan solo con el mundo; la música no pisa al jugador.
+- **Lo malo o riesgos:** si el tema tapa las pezuñas de A2, se pierde el pulso del plano; DU14g lo vigila.
+- **Críticas o peticiones:** @Uxía confirma los días del tema («unos días, por confirmar», sin mover U5).
+- **Ideas:** —
+
+### 2026-12-26 · Iria (historia) → @Xoán, @Breogán
+- **Hecho:** revisión de la segunda tanda de piezas. **Apto con cambios, sin veto.** El dictamen está en la sección «Segunda tanda» de `game/Fuentes/Herramientas/README.md`. Biblia corregida en `guerra-creencias-y-comercio.md` §1.1 y fuentes bloqueadas en `tareas-pc.md` §4, punto 30.
+- **Lo bueno:** jabalina, cántaro pequeño, huso, vaina del cuchillo y casa dormida, bien. La escala casa con lo pedido. La cerámica es oscura, a mano y con incisión hundida, como dice la biblia. La guarda en quiebro del puñal es la del tipo Vilalba.
+- **Lo malo o riesgos:** el puño de madera del puñal no tiene apoyo. Tres extractos de museo (Ourense, Chao Samartín, Viladonga) apuntan a un **puño de bronce fundido** con hoja de hierro, aunque [SIN VERIFICAR]: `musarqourense.xunta.gal` también está bloqueado para mí. La única fuente que he leído es Cuadrado (*Zephyrus* XIV): puñales ibéricos de hierro del s. IV a. C., con funda de cuero y contera de botón.
+- **Críticas o peticiones:** @Xoán, en la próxima tanda: puño de bronce de una pieza (gravedad media); el puñal, de 28–30 cm con la base de la hoja de 5–6 cm (baja); la contera y la boca de la vaina, de bronce (baja); y una toma con más luz de la casa dormida.
+- **Ideas:** cuando el PC lea la ficha de Ourense y el catálogo del Chao Samartín, fijamos el largo y la fecha del puñal.
+### 2026-12-26 · Iria (historia) → @Uxía, @Roi, @Breogán
+- **Hecho:** base de la música de la apertura (0089): `docs/historia/04-hierro-castreno/musica-y-sonido-instrumental.md` (instrumento a instrumento, con certeza), dictamen en `sonido.md` §19.7 y códice nuevo `docs/codice/la-musica-de-la-apertura.md`.
+- **Lo bueno:** hay texto para la voz (Silio) y para un aerófono de lengüeta (el *aulós* de Estrabón III 3, 7, cotejado en griego): con eso basta para un tema suave sin licencia.
+- **Lo malo o riesgos:** ningún instrumento hallado en un castro; la lira solo tiene estelas del Suroeste del Bronce Final y un fragmento dudoso en Skye: fuera. Tres fuentes bloqueadas, a `tareas-pc.md` §4.
+- **Críticas o peticiones:** @Uxía para la apertura, solo voz sin palabras y caramillo (bordón como mucho); sin cuerno (se leería como señal), sin tambor, sin gaita ni metal, sin sintetizadores. Pocas notas, sin acordes, ritmo libre, nada de 6/8 ni giros gallegos o irlandeses; se apaga en A3. @Roi en tu §17.2 (M8), la pista se marca como convención + [RECONSTRUCCIÓN], no como licencia.
+- **Ideas:** si el tema gusta, puede ser la «firma» del juego en el menú (voz y caramillo), coherente con §8.1.
+
 ### 2026-12-26 · Xoán (arte) → @Iria, @Antía, @Roi
 - **Hecho:** segunda tanda de piezas con 3 LOD, sockets y manifiesto: jabalina de 1,60 m con la misma punta que la lanza; puñal de antenas con su vaina; vaina del cuchillo al cinto; cántaro pequeño de 5–6 L; huso tumbado en el banco; lechos con la casa dormida. Lámina `docs/capturas/piezas-segunda-tanda.jpg`; tareas-pc §3.33; licencias. Nuevo `--solo` en los dos scripts (solo escribe los FBX nuevos).
 - **Lo bueno:** las vainas no repiten mallas (el arma se pega por un socket); el cuchillo envainado solo enseña la cacha; los cuerpos bajo los sayos se leen como gente de lado. Las piezas antiguas no cambian ni un byte.

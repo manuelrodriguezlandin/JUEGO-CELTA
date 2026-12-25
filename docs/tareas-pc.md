@@ -1058,7 +1058,7 @@ Para una sesión de Claude Code en el PC del director (no hace falta que el dire
    - Luján, «Language and writing among the Lusitanians» (2019), en `docta.ucm.es` (bloqueado), y Luján (2009) en `www.racv.es/files/07_Lujan.pdf` (no respondió) y Dialnet 3155550 (cortó la conexión): si el lusitano es o no celta;
    - la inscripción de Portas (Pontevedra) del mapa 2 de Vallejo (2021): qué forma indígena conserva (EDH o HEpOL);
    - (16-12) composición de la leche de vaca, oveja y cabra y de la carne (kcal por litro y por kilo) en la base del USDA o en las tablas de la FAO, para `un-ano-en-castrolandin.md` §3.7; y McConnell et al. (2020), *PNAS* 117: 15443–15449 (`www.pnas.org`, bloqueado), para la fecha del Okmok (P7);
-   - arqueología musical: el TFG de arqueología del sonido de la Hispania céltica (`zaguan.unizar.es/record/85113`), Jiménez Pasalodos (2021) en `uvadoc.uva.es`, `ler.letras.up.pt/uploads/ficheiros/12937.pdf` y Downey (1993) sobre las trompas irlandesas (`historicbrass.org`), todos bloqueados; buscar en ellos cualquier instrumento sonoro de un castro del Noroeste.
+   - arqueología musical: el TFG de arqueología del sonido de la Hispania céltica (`zaguan.unizar.es/record/85113`), Jiménez Pasalodos (2021) en `uvadoc.uva.es`, `ler.letras.up.pt/uploads/ficheiros/12937.pdf` y Downey (1993) sobre las trompas irlandesas (`historicbrass.org`), todos bloqueados; buscar en ellos cualquier instrumento sonoro de un castro del Noroeste. Añadidos el 26-12-2026 (Iria, `04-hierro-castreno/musica-y-sonido-instrumental.md` §5): la tabla de silbatos de asta de la II Edad del Hierro de *Kobie* Anejo 13 (`www.bizkaia.eus/fitxategiak/04/ondarea/Kobie/PDF/6/Kobie_Anejo_13_web_5.pdf`) y la ficha de Purser sobre el puente de lira de High Pasture Cave (`pure.uhi.ac.uk`, fecha y lectura).
    - (18-12) energía y composición de la bellota de *Quercus robur* seca y pelada (kcal por kilo, almidón, grasa, tanino), para `kcal_por_kg_bellota` de E2 (`diseno/economia.md` §15.13, punto 3): un análisis publicado de la especie (revistas de ciencia animal o de alimentos; desde la nube no se abrió ninguno; `mail.pakbs.org` no resuelve).
 
 **Actualización del 15-12-2026:** ya se leen desde la nube LacusCurtius (`penelope.uchicago.edu`), Perseus (`www.perseus.tufts.edu`), The Latin Library y la.wikisource.org, así que los textos clásicos del punto 4 se pueden cotejar allí; livius.org y topostext.org siguen bloqueados.
@@ -1175,6 +1175,13 @@ Alternativa sin el PC: permitir en el entorno de la nube estos dominios, que la 
    - el artículo de *Estudios Gallegos* (CSIC) sobre el velorio y la lumbre de la casa (M. Mandianes, según el buscador; descarga 305/311/310) y el de X. Castro sobre la comida del velorio (CORE 61917979): qué pasaba con el fuego de la casa del muerto, quién cocinaba y cuántos días;
    - la tesis de N. Figueira Dieste, «Velorio, condución e duelo na aldea galega» (USC), por lo mismo;
    - A. Fraguas Fraguas, «Notas sobre el fuego en Galicia» (el buscador lo asocia a un PDF escaneado de revistas.usal.es, la revista con el ISSN de *Zephyrus*, descarga 2542/2585/7080; sin confirmar que sea ese artículo; hay que leerlo con OCR o a la vista): si habla de antorchas de paja o brezo para andar de noche (*fachos*).
+30. Puñal de antenas del Noroeste (Iria, 26-12-2026; segunda tanda de piezas de Xoán, `game/Fuentes/Herramientas/README.md` «Segunda tanda», y `historia/04-hierro-castreno/guerra-creencias-y-comercio.md` §1.1). Bloqueados desde la nube:
+   - la «Peza do mes» de junio de 2017 del Museo de Ourense (`musarqourense.xunta.gal/sites/default/files/doc/peza_mes/pm_2017_06_esp.pdf`): tipos Cariño y Vilalba, material del puño y de la hoja, cronología;
+   - la ficha del puñal de antenas de Viladonga (`viladonga.xunta.gal/en/museo/coleccions/pezas/antenna-dagger`);
+   - el catálogo del Museo do Chao Samartín (Villa et al. 2009, fichas 6 y 20–43, en `www.castrosdeasturias.es/descargas/`): el puñal de Taramundi, 243 mm, puño y contera de bronce y hoja de hierro, según el extracto;
+   - un artículo de *Gladius* (`gladius.revistas.csic.es`, descarga 56/57/57) que el buscador da sobre el tema;
+   - y, si se encuentra, la monografía de A. Veiga sobre los puñales de antenas galaico-asturianos (1980, según el extracto).
+   Sirven para fijar el puño (de bronce o de hierro), el largo y si hay alguno fechado hacia el 300 a. C.
 
 ## 5. ⏳ Bajar la nube LiDAR de Castrolandín (5 minutos, a mano en el navegador)
 
