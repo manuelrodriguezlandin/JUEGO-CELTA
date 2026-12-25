@@ -88,3 +88,4 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 - Herramientas en scratchpad/tools: fs.sh USER ID (ficha+licencia+raw), fss.sh "consulta" (busca CC0), an.py (golpes), tone.py (tonos 1,5–6 kHz). Freesound da 403 tras ~6 peticiones: esperar 20–30 s.
 - CC0 nuevos: 369816 estaca (solo el golpe: aves patagónicas entre golpes), 664929 cuerda, 574444 palos, 485279 palo en el aire, 480805 gritos (otra lengua: ×0,85 y <800 Hz). 483316 antorcha descartada (voces de rodaje).
 - Mezcla: no usar tame global a 14–20 dB sobre el RMS del total (aplana todo lo puntual al mismo pico); tame a 30 y el limitador. Mirlo no canta en otoño.
+- Tras Iria (§18.12–13): voces ininteligibles = al revés + ×0,85 + <600 Hz + llamadas cortas; mujer CC0 852535 (marcador); voces propias de hombres y mujeres obligatorias antes del 30-7-2027. Comprobar aves también DENTRO del tramo de cada golpe.

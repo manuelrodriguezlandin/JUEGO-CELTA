@@ -6,7 +6,8 @@
            the next morning, the house stakes out its site in the world (pole knocked in with a
            log, the cord tightened, low voices without words).
   cercado: an autumn night by the cattle pen. The cattle get restless, the dog growls, the thieves
-           are heard taking the cattle out; the house runs out shouting (no words), torches, one
+           are heard taking the cattle out; the house runs out shouting (short calls, no words, men and
+           women), a brand from the hearth, one
            short confused fight with sticks and stones (no spears, no caetra: Iria, conflictos.md
            17.12), a body falls in the grass, the cattle bolt, the thieves run off with part of the
            herd. Cut to dawn: the party on the trail, the herd heard ahead, the encounter (they
@@ -141,15 +142,17 @@ def tame(x, over_db=12.0):
     return (np.tanh(x / c) * c).astype(np.float32)
 
 
-# Pole knocked in with a wooden log (369816, Tierra del Fuego): only the 0.3 s after each blow,
-# because between blows there are birds that are not ours (tonal 2-3.6 kHz, by analysis).
-STAKE_HITS = (4.36, 6.1, 7.82, 11.12, 13.28, 15.0, 16.56, 18.4, 20.12, 22.02, 24.06, 26.14)
+# Pole knocked in with a wooden log (369816, Tierra del Fuego). Between blows there are birds that
+# are not ours (tonal 2-3.6 kHz): only the 0.25 s after a blow, only the six blows whose slice has
+# no tone over 16 dB in 1.5-6 kHz (by analysis; 6.1, 7.82, 15.0, 16.56, 22.02 and 24.06 s out),
+# and low-passed at 1.2 kHz, where the blow lives and the birds do not (Iria, sonido.md 18.12).
+STAKE_HITS = (4.36, 11.12, 13.28, 18.4, 26.14, 20.12)
 
 
-def stake(k, dur=0.32):
+def stake(k, dur=0.25):
     h = STAKE_HITS[k % len(STAKE_HITS)]
     s = clip("369816", h - 0.03, h - 0.03 + dur)
-    return peak(spectral(s, lo=70) * env(len(s), 0.004, 0.12)[:, None], -6)
+    return peak(spectral(s, lo=70, hi=1200) * env(len(s), 0.004, 0.1)[:, None], -6)
 
 
 # Cattle hooves: only 47-56 s of 438152 (no tone, no calls by analysis), high-passed above the hum.
@@ -175,10 +178,37 @@ def shuffle(dur, gap=(1.5, 4.5)):
 
 
 def shout(a, b, p, dist):
-    """A shout without words: 480805 (men shouting outdoors, not in English) slowed x0.85 and
-    low-passed under 800 Hz, so no syllable can be understood (section 6, decision 0020)."""
-    s = spectral(resample(clip("480805", a, b), 0.85), lo=140, hi=800)
+    """Short alarm calls without words (sonido.md 18.12): 480805 (men shouting outdoors in a modern
+    language) played backwards, so no syllable of that language is left, slowed x0.85, low-passed
+    under 600 Hz and cut into calls of 0.4-0.9 s with gaps: no war cry, nothing sustained."""
+    s = spectral(resample(clip("480805", a, b)[::-1].copy(), 0.85), lo=140, hi=600)
+    n = len(s)
+    g = np.zeros(n, np.float32)
+    k = 0.0
+    while k < n / SR - 0.4:
+        L = rng.uniform(0.4, 0.9)
+        i, j = int(k * SR), min(n, int((k + L) * SR))
+        g[i:j] = env(j - i, 0.03, 0.15)
+        k += L + rng.uniform(0.3, 0.8)
+    return distant(pan(level(s * g[:, None], -20), p), dist)
+
+
+def woman(p, dist, r=1.0):
+    """A woman's alarm call: 852535 (a single wordless yell, «oh»), 1.0-1.9 s, pitch varied a little.
+    Marker until our own recording of women's voices (Iria: obligatory before 30-7)."""
+    s = spectral(resample(clip("852535", 0.95, 1.9), r), lo=180, hi=1500)
     return distant(pan(level(s, -20), p), dist)
+
+
+def brand(p, swing_at):
+    """The brand from the hearth (Iria: no torch): close crackle of burning wood and, when it is
+    swung, the air (a stick swing, low-passed: no film whoosh) and the crackle swelling."""
+    c = spectral(level(clip("414767", 0, 14), -20), lo=300, hi=7000)
+    sw = spectral(level(load("485279"), -20), hi=2500)
+    i = int(swing_at * SR)
+    c[i: i + int(0.8 * SR)] *= (1 + 1.2 * np.hanning(int(0.8 * SR)))[:, None][: len(c) - i]
+    c[i: i + len(sw)] += sw[: len(c) - i] * db(-4)
+    return pan(c, p)
 
 
 def thud():
@@ -271,9 +301,11 @@ else:
                t60=0.5, wet=0.2), 19.4, -20, fout=0.4)
     put(shout(4.0, 7.5, -0.5, 18), 20.6, -17, fout=0.4)
     put(shout(8.0, 11.5, 0.1, 25), 21.8, -19, fout=0.4)
-    # 22 s: a torch brought from a hearth: close crackle, swung (stick swish)
-    put(pan(spectral(level(clip("414767", 0, 14), -20), lo=300, hi=7000), -0.2), 22.0, -21, fin=0.6, fout=2)
-    put(pan(level(load("485279"), -20), 0.2), 23.2, -26)
+    # women of the house answer (Iria, conflictos.md 17.12: the whole house comes)
+    put(woman(-0.6, 12, 1.0), 20.1, -15, fout=0.2)
+    put(woman(0.3, 22, 0.94), 21.3, -17, fout=0.2)
+    # 22 s: a brand from the hearth: close crackle, swung once (the air, the crackle swells)
+    put(brand(-0.2, 1.2), 22.0, -21, fin=0.6, fout=2)
     # ================= 24-30 s: one short confused fight (one round): sticks and stones =========
     t = 24.0
     for k in range(9):                                          # wood on wood, irregular
@@ -286,6 +318,7 @@ else:
     put(distant(pan(level(clip("179365", 7.0, 7.6), -20), 0.3), 14), 27.1, -16)
     put(distant(shout(1.0, 4.0, 0.4, 8), 2), 24.6, -12, fout=0.3)
     put(shout(5.0, 9.0, -0.2, 10), 26.4, -13, fout=0.3)
+    put(woman(-0.4, 9, 1.04), 25.3, -14, fout=0.2)
     put(distant(pan(thud(), 0.35), 7), 28.3, -9, fout=0.15)                                 # someone falls
     put(distant(pan(level(clip("321669", 5.0, 9.0), -20), 0.3), 5), 28.9, -16, fout=0.6)    # breath, short
     # 27-36 s: the cattle bolt: hooves scatter, cows low; the thieves run off right with part of the herd

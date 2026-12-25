@@ -155,12 +155,13 @@ Retirados de U1a y archivados en `docs/audio/u1a-retirados/` (no se importan en 
 
 | Sonido (Freesound) | Autor | Licencia | Uso | Atribución |
 |---|---|---|---|---|
-| [369816](https://freesound.org/people/felix.blume/sounds/369816/) «Hammering a wood pole with a wooden log» | felix.blume | CC0 1.0 | Estaca clavada con un tronco (solo 0,3 s tras cada golpe: entre golpes hay aves de Tierra del Fuego) | — |
+| [369816](https://freesound.org/people/felix.blume/sounds/369816/) «Hammering a wood pole with a wooden log» | felix.blume | CC0 1.0 | Estaca clavada con un tronco (solo 0,25 s de seis golpes, con paso bajo de 1,2 kHz: entre golpes hay aves de Tierra del Fuego) | — |
 | [664929](https://freesound.org/people/vestibule-door/sounds/664929/) «rope leathery creaking.wav» | vestibule-door | CC0 1.0 | El cordel que se tensa (y su «tic» en la interfaz) | — |
 | [574444](https://freesound.org/people/thecrow_br/sounds/574444/) «Staff.mp3» | thecrow_br | CC0 1.0 | Madera contra madera en la pelea (palos) | — |
 | [485279](https://freesound.org/people/Joao_Janz/sounds/485279/) «Wooden Stick Swing 1_4» | Joao_Janz | CC0 1.0 | Palo o tizón que corta el aire | — |
-| [480805](https://freesound.org/people/craigsmith/sounds/480805/) «R15-73-Small Group of Men Shouting.wav» | craigsmith | CC0 1.0 | Gritos sin palabras (ralentizados ×0,85 y por debajo de 800 Hz) | — |
+| [480805](https://freesound.org/people/craigsmith/sounds/480805/) «R15-73-Small Group of Men Shouting.wav» | craigsmith | CC0 1.0 | Gritos sin palabras (al revés, ×0,85, por debajo de 600 Hz y en llamadas cortas) | — |
 | [321669](https://freesound.org/people/darranambler/sounds/321669/) «Heavy Breathing Man/Boy.WAV» | darranambler | CC0 1.0 | Respiración de esfuerzo tras la pelea y en el rastro | — |
+| [852535](https://freesound.org/people/CAT-FOX_ALEX/sounds/852535/) «EarlyFiles-TSR-Yell-Female Yell 2-Single Yell-Oh» | CAT-FOX_ALEX | CC0 1.0 | Llamada de alarma de mujer sin palabras (marcador) | — |
 
 **Atribución obligatoria de `lecho_orballo.ogg` (CC BY 4.0), en los créditos del juego y de la demo:** «Regen_inhet_Bos_kort.wav» de HerbertBoland, https://freesound.org/people/HerbertBoland/sounds/28136/, licencia https://creativecommons.org/licenses/by/4.0/. Recortado, filtrado, en bucle y mezclado.
 
