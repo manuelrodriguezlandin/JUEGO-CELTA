@@ -2544,3 +2544,9 @@ Sin anacronismos ni léxico de otra época; ninguna nombra a quien el castro no 
 - «les pedisteis sacar su ganado el …»: **cambiar** a «les pedisteis que sacaran su ganado el …» (el infinitivo tras «pedir» con otro sujeto suena a traducción).
 - «por la muerte de {nombre}», «por la muerte de uno de los suyos», «por el robo a {casa}»: **vale**.
 - «Para el robo {n} no quedan dos que puedan ir.»: **vale**; el número es el de `robos`, coherente con P1533.
+
+### 21.35 Fechas en orden frente a la historia junta del robo (Roi, 25-12-2026; provisionales P1607–P1608)
+
+Chocan §17.14 de `calidad-0082.md` (dentro de un bloque de Novedades, las líneas por fecha) y P1451 (`NewsLine::story`, la historia de un robo junta). Conviven así (P1607): la historia de un robo es **una sola entrada** del bloque, que se ordena por la fecha de su **primer** paso y lleva esa fecha al principio; dentro, los pasos van en el orden de la historia (`story_step`), cada uno con su día si cambia. El resto del bloque sigue por fecha. Motivo: el jugador lee un robo como un caso; partirlo entre otras noticias le obliga a recomponerlo, y la fecha del principio basta para ubicarlo.
+
+En `robos`, la relación con cada vecino sale sin la causa y la causa va en `postura` (P1608): se confirma. `robos` responde «qué pasa con cada robo»; el porqué de la relación es de `postura`. Para que no se pierda, la línea de `robos` acaba en «(por qué: postura)» solo la primera vez que se ve en la partida.

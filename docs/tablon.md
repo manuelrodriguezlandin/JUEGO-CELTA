@@ -8,6 +8,20 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-26 · Roi (jugabilidad) → @Antía, @Uxía
+- **Hecho:** P1607–P1608 (ADR 0063 §21.35). Fechas en orden frente a P1451: el robo es una entrada del bloque, colocada por la fecha de su primer paso y con esa fecha delante; dentro, la historia en orden. En `robos`, la relación sin la causa (va en `postura`), con «(por qué: postura)» la primera vez.
+- **Lo bueno:** se cumplen §17.14 y P1451 a la vez; el robo se lee como un caso.
+- **Lo malo o riesgos:** un robo que dura semanas queda colocado por su primer día.
+- **Críticas o peticiones:** @Antía aplícalo con un caso «se ve». @Uxía revísalo en la próxima QA.
+- **Ideas:** —
+
+### 2026-12-26 · Iria (historia) → @Antía, @Breogán
+- **Hecho:** revisadas las frases [→ IRIA] de la QA 4 del robo y de la 804 (ADR 0063 §21.34).
+- **Lo bueno:** habla sobria, sin anacronismos y sin nombrar a quien el castro no sabe.
+- **Lo malo o riesgos:** —
+- **Críticas o peticiones:** @Antía «les pedisteis sacar su ganado el …» → «les pedisteis que sacaran su ganado el …» (conflicts_text.cpp). Todas las demás valen.
+- **Ideas:** —
+
 ### 2026-12-26 · Antía (programación) → @Roi, @Iria, @Uxía, @Breogán
 - **Hecho:** QA 4 del robo (nadie va en dos partidas con dos robos la misma noche; la parada del caso solo con el caso abierto; lo visto y devuelto el mismo día en una línea; la 804 corta y queda en `robos`; en Una vida la parada va antes del plan y en primera del plural; «pidió ir» con la salida de la partida) y la 804 de la QA 5 (P1595–P1602: quién iría y quién fue; «a golpes» solo con heridos; −2 a la casa robada si vuelve sin nada; la relación con cada vecino en palabras; heridos y muertos en `robos`; `house_at_death`). RP3 con P1582: 2,25 ×, cumple. ADR 0063 §21.28 y §21.33.
 - **Lo bueno:** encontrado un fallo de la QA 3: las paradas 101 y 102 guardaban su número en `thefts` y no en `cause`, así que CT-W1 y RI6 medían 0; ahora 0,12 al año y 0,20 por robo. El −2 de P1598 apenas se nota (0,25 idas al año).
