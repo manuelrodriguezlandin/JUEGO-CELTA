@@ -1,7 +1,7 @@
 B8: «Vacas: 18 · Ovejas: 36 · Cabras: 24 · Cerdos: 12» with houses adding to 19, 35, 22 and 11 (20-VI-300; 18 vacas since P1399 c, the founding trust cap).
 C3 (P1315): «trae 32 000 kcal», «1038 000 kcal» in zonas.
 Punto 12 (P1311): «¿Se raciona hasta la siega?… se aplica» in NORMAS APROBADAS after the harvest.
-opciones: --seed 42
+opciones: --seed 42 --sin-colocar
 +   Vacas: 18 · las justas
 +   Ovejas: 35 · las justas
 +   Cabras: 22 · las justas

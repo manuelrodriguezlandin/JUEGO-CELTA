@@ -386,7 +386,7 @@ void PrestigeSystem::apply_today(World& world) {
     if (conflicts_ != nullptr && conflicts_->raid_on(today - 1)) {
         for (const Event& e : world.events().between(today - 1, today - 1)) {
             const std::uint32_t cause = e.kind == event_kind::kPrestigeSpent ? event_kind::prestige_cause(e.value) : 0;
-            if (cause == prestige_code::kRaidBack || cause == prestige_code::kRaidWounded) todays.push_back(e);
+            if (cause == prestige_code::kRaidBack || cause == prestige_code::kRaidWounded || cause == prestige_code::kRaidFailed) todays.push_back(e);
         }
     }
     for (const Event& e : logged) {
@@ -415,7 +415,7 @@ void PrestigeSystem::apply_today(World& world) {
         if (agenda_ == nullptr || assembly_ == nullptr) continue;
         const bool economy_trust = (cause == prestige_code::kLoanUnpaid || cause == prestige_code::kForgiveAsked) &&
                                    e.object != kNobody && food_ != nullptr;
-        const bool raid_trust = (cause == prestige_code::kRaidBack || cause == prestige_code::kRaidWounded) &&
+        const bool raid_trust = (cause == prestige_code::kRaidBack || cause == prestige_code::kRaidWounded || cause == prestige_code::kRaidFailed) &&
                                 e.object != kNobody && conflicts_ != nullptr;
         if (cause != prestige_code::kCommanded && cause != prestige_code::kImposed && !economy_trust && !raid_trust &&
             !(cause == prestige_code::kBurnEscaped && e.object != kNobody && mountain_ != nullptr)) {
@@ -449,6 +449,12 @@ void PrestigeSystem::apply_today(World& world) {
                 if (robbed != nullptr) {
                     change_house_trust(world, houses, robbed->house, robbed->head, robbed->base_trust, conflicts_->raid_trust_back(),
                                        event_kind::trust_cause::kRaidBack);
+                }
+            } else if (cause == prestige_code::kRaidFailed) {
+                // P1598: back with nothing, the house robbed.
+                if (robbed != nullptr) {
+                    change_house_trust(world, houses, robbed->house, robbed->head, robbed->base_trust, -conflicts_->raid_trust_failed(),
+                                       event_kind::trust_cause::kRaidFailed);
                 }
             } else {
                 const PersonId robbed_house = robbed != nullptr ? robbed->house : kNobody;

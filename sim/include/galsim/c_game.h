@@ -65,7 +65,8 @@ size_t galsim_game_text(const galsim_game* game, char* out, size_t capacity);
 #define GALSIM_REPORT_ASSEMBLY 4u   /* the assemblies held since the last report */
 #define GALSIM_REPORT_NEWS 5u       /* the news: one line each, with its day (galsim_line) */
 #define GALSIM_REPORT_EVE 6u        /* the eve of an assembly: houses, norms and menu */
-#define GALSIM_REPORT_THEFT 7u      /* the stop of a theft */
+#define GALSIM_REPORT_THEFT 7u      /* the stops: a theft, what is known of a theft, the huts to place (P1480) */
+#define GALSIM_REPORT_STOPS GALSIM_REPORT_THEFT
 #define GALSIM_REPORT_PARTS 8u
 
 #define GALSIM_LINE_SHOWN 0x1u /* the text shows it (else cut by «... y N mas») */
@@ -113,6 +114,8 @@ size_t galsim_game_report_line(const galsim_game* game, uint32_t part, uint32_t 
 #define GALSIM_WARNING_THEFT 100u       /* tonight they took cattle */
 #define GALSIM_WARNING_THEFT_CASE 101u  /* more is known of a theft against us (who: the case number; P1441) */
 #define GALSIM_WARNING_FIGHT 102u       /* a revenge announced, or one of ours in bed or dead of a fight (P1448) */
+#define GALSIM_WARNING_SITE 103u        /* a house opened its hut: where? (who: the house; P1480) */
+#define GALSIM_WARNING_RAID 104u        /* a party went to their castro (who: the case; P1532) */
 typedef struct galsim_warning {
     int64_t day;    /* the day lived */
     uint64_t who;   /* by cause (0 if none) */
@@ -540,6 +543,50 @@ size_t galsim_game_departure(const galsim_game* game, char* out, size_t capacity
  * wood zone, open or marked for tomorrow, the words that send the player to
  * Zonas (the third card of day 1); 0 once there is one, and in Una vida. */
 size_t galsim_game_wood_hint(const galsim_game* game, char* out, size_t capacity);
+
+/*
+ * Colocar (construccion.md 5.8, P1480-P1489; decision 0085, 46a): where each house
+ * raises its hut. The houses with a hut to place today (the card of the report,
+ * GALSIM_REPORT_STOPS), each solar of the castro for one of them (the stakes:
+ * free or not, the state on the finial and the main reason's icon and word), the
+ * sheet of a solar on hover and the words. Choosing is the text's command
+ * «sitio <casa> <site>» by galsim_game_execute (never galsim_world_submit_order).
+ * El comun only; read only.
+ */
+#define GALSIM_SITE_FREE 0u      /* it can take the hut */
+#define GALSIM_SITE_TOO_SMALL 1u /* «Aqui no cabe la cabana.» (hatched) */
+#define GALSIM_SITE_TAKEN 2u     /* a hut stands or will stand there (not shown) */
+#define GALSIM_SITE_GOOD 0u      /* «bueno» (ramo) */
+#define GALSIM_SITE_FAIR 1u      /* «sirve» (madeja) */
+#define GALSIM_SITE_BAD 2u       /* «malo» (aspa) */
+#define GALSIM_SITE_FLAT 0u      /* the main reason: «llano» */
+#define GALSIM_SITE_SHELTER 1u   /* «abrigo» */
+#define GALSIM_SITE_WATER 2u     /* «agua» */
+#define GALSIM_SITE_STONE 3u     /* «piedra» */
+#define GALSIM_SITE_NO_REASON 255u /* nothing in favour: no icon, «lo que queda» */
+typedef struct galsim_site {
+    uint32_t site;        /* its number (1 = the first solar of construccion.json): «sitio <casa> <site>» */
+    int32_t x_dm;         /* from the centre of the croa, east (Unreal: X = x_dm * 10 cm) */
+    int32_t y_dm;         /* north (Unreal: Y = -y_dm * 10 cm) */
+    uint32_t diameter_dm; /* the largest hut it takes */
+    uint8_t free;         /* GALSIM_SITE_FREE... */
+    uint8_t state;        /* GALSIM_SITE_GOOD... (for that house) */
+    uint8_t reason;       /* GALSIM_SITE_FLAT... or GALSIM_SITE_NO_REASON */
+    uint8_t rank;         /* 1-3 among the house's marked ones (the finial and the icon); 0 a plain stake */
+    uint32_t chosen_by;   /* the house given it today (household id), 0 none */
+} galsim_site; /* 24 bytes */
+/* The houses with a hut to place today, in the card's order (household ids):
+ * returns how many, writes up to `capacity`. */
+uint32_t galsim_game_site_houses(const galsim_game* game, uint32_t* out, uint32_t capacity);
+/* The solars of the player's castro for `house`: returns how many, writes up to `capacity`. */
+uint32_t galsim_game_sites(const galsim_game* game, uint32_t house, galsim_site* out, uint32_t capacity);
+/* The sheet of a solar for a house (four lines at most, Iria's words). 0 if none. */
+size_t galsim_game_site_sheet(const galsim_game* game, uint32_t house, uint32_t site, char* out, size_t capacity);
+/* The word on a stake: GALSIM_SITE_LABEL_REASON + reason («llano», «abrigo»,
+ * «agua», «piedra»; NO_REASON «lo que queda») or GALSIM_SITE_LABEL_STATE + state. */
+#define GALSIM_SITE_LABEL_REASON 0x000u
+#define GALSIM_SITE_LABEL_STATE 0x100u
+size_t galsim_game_site_label(uint32_t what, char* out, size_t capacity);
 
 #ifdef __cplusplus
 }

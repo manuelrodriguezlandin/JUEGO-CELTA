@@ -1175,6 +1175,47 @@ El director decidió **a y b** (0089 §2): el mundo delante y, por debajo, un te
 
 **Licencia del archivo:** propio o CC0, anotado en `licencias.md` (0089). Si la voz es grabada, que no se entienda ninguna lengua real (0020 §5).
 
+### 19.8 El tema de la apertura, hecho (Uxía, 26-12-2026; decisión 0089 §2)
+
+**Qué es.** Un tema de unos 30 s, todo síntesis propia (`docs/audio/tema_apertura.py`, semilla fija), que cumple las reglas de §19.7 y los tiempos de Roi (`demo-unreal.md` §17.2):
+- **Caramillo de caña, de bisel**, hecho con un modelo físico (guía de ondas de la flauta de Cook/STK, escrito de cero): soplo con ruido, vibrato lento y pequeño, ataque de lengua suave en la mitad de las notas y ligado en las demás, y cada frase acaba cuando se acaba el aire. Por encima de 5,2 kHz se suaviza, para que suene a caña y no a metal.
+- **Cinco notas en afinación natural** sobre re⁵: do (8/9), re, mi (9/8), fa (6/5) y sol (4/3), cada nota desafinada al azar ±9 cents (medido: re a −2 y +2 cents, sol a +6). Grados juntos, sin acordes, **cuatro frases de un soplo** (5–7 s) con silencios de 1,5–3 s, sin compás ni adornos de gaita, y una melodía inventada.
+- **Bordón:** un **tarareo de mujer** en re⁴ (pulsos glotales por los formantes de una «m/u» cerrada, sin ninguna vocal de lengua real), muy por debajo del caramillo (−10 dB). Respira en sitios distintos de los del caramillo.
+- **Tiempos:** nada en A0. El caramillo entra a 5,5 s, bajo, en A1, y el tarareo a 9 s. Sigue por debajo de A2 sin cortarse con la imagen a 16 s. La última frase acaba en re a 35 s y todo se apaga de 34 a 39,5 s (el tarareo, hasta 39 s; `FADE_END`, `DRONE_END`), al empezar A3, unos 10 s antes de la croa vacía. A4 y A5, solo el mundo.
+
+**Muestras:** `docs/audio/castrolandin-apertura-con-tema.ogg` (la apertura de §19.3 con el tema debajo, a −20 dB) y `docs/audio/tema-apertura-solo.ogg`. Detalle y cómo rehacerlas en `docs/audio/README.md`; licencia y fuentes en `licencias.md` y `docs/audio/fuentes.md` §12.
+
+**Medidas** (`ebur128` y `astats` de ffmpeg; **no lo he escuchado**, todo por análisis):
+
+| | Integrada | Pico real | LRA | Saturación / NaN |
+|---|---|---|---|---|
+| Apertura con tema (60 s) | −18,2 LUFS | −5,2 dBFS | 8,2 LU | 0 / 0 |
+| Tema solo (60 s; suena de 5,5 a 39,5 s) | −18,0 LUFS | −9,0 dBFS | 10,5 LU | 0 / 0 |
+
+**DU14g, el mundo delante:** con una ponderación K aproximada, el mundo queda **al menos 8,7 LU por encima del tema** en cada ventana de 0,4 s de 5 a 36 s (percentil 10, 10,8; mediana 17,3). A −18 dB el mínimo bajaba a 6,7, y por eso lo dejé en −20. Se oye que hay algo, pero el ganado y los pasos mandan. Falta la prueba de verdad, con el director y unos auriculares en el PC (DU14g es de sensación).
+
+**En Unreal:** un `SoundWave` sin bucle con su clase de sonido «Música» (fuera de la mezcla del mundo, para que el jugador pueda bajarla) que se lanza a los 0 s de A0 (lleva sus 5,5 s de silencio). Como saltar la apertura (P1550) la corta entera, conviene un fundido de 1 s al saltar. En Una vida (P1553, ≤ 45 s), el mismo archivo: ya está apagado a 37 s, antes de bajar a tu persona. **Memoria:** 30 s estéreo en Vorbis, unos 0,4 MB. **Voces:** 1 (de las 16 de la peor franja, A2, pasa a 17; cabe en las unas 48 voces de §7.2).
+
+**Lo que falta para el sonido final:**
+1. **Escucharlo con el director** (DU14g). Si el caramillo sintético suena «a ordenador», cambiarlo por una grabación.
+2. **Grabación propia de un caramillo de caña real** (de bisel o de lengüeta idioglota, con agujeros sin temperar) y de una voz de mujer tarareando. Lo anoto en `tareas-pc.md` §6 cuando Breogán lo integre. Hay que tocar la misma melodía: la partitura son las frases de `PHRASES` del guion.
+3. **La revisión de Iria** de la melodía y del timbre (§19.7: que no suene a ninguna melodía gallega ni irlandesa, ni a *tin whistle*).
+4. **Variantes por tiempo:** con lluvia, el mundo es más fuerte y el tema queda más escondido. Se podría subir 2 dB, pero lo dejo como está hasta oírlo en el PC.
+
+**Coste:** esto ha sido **1 día**. Para el sonido final, **2–3 días más**: medio día de escucha y ajuste con el director, 1–2 días de grabación y edición del caramillo y la voz (hacen falta el instrumento y quien lo toque; la grabación no se puede hacer en la nube) y medio día de montaje en Unreal con la clase «Música» y el fundido al saltar.
+
+**Provisional (nombre de trabajo; Breogán la numera):** **S19-7** el tema por debajo a −20 dB del mundo y apagado a 39,5 s (antes de la croa vacía). Sustituye a S19-5 («la apertura sin música»), que queda superada por 0089.
+
+### 19.9 Dictamen de Iria sobre el tema (26-12-2026)
+
+**Apto con un cambio menor; sin veto.** Juzgado por el guion y `PHRASES`, sin escucharlo.
+
+- **Cumple §19.7:** solo voz sin palabras y caramillo de caña (Estrabón III 3, 7; Silio III 346), las dos cosas [RECONSTRUCCIÓN]; bordón de voz, sin acordes; cinco notas por grados juntos en una cuarta y un tono (do–sol), afinación natural con desvíos al azar; ritmo libre, frases de un soplo con silencios, sin 6/8 ni adornos de gaita. Melodía inventada, y así va en el códice. Bien hecho.
+- **Giros:** no reconozco ninguna melodía gallega ni irlandesa, ni el compás de muiñeira, ni la cadencia de alalá. Un solo matiz: la caída al do grave para cerrar en re (frases 3 y 4, «re–do–re», «fa–mi–re–do–re») es la cadencia de séptima menor que se asocia a las *airs* irlandesas y al «sonido celta» de las películas. Es tan común en música modal de todas partes que no es anacronismo: **no lo veto**. Si al escucharlo con el director suena a *Celtic*, que la frase 4 cierre bajando por grados sin el do («sol–fa–mi–re», o «fa–mi–mi–re»), y que la 3 sea la única con el do.
+- **Hay que arreglar (baja, coherencia):** §19.8 dice que todo se apaga «de 34 a 37 s», pero en el guion el fundido general va de 34 a 39,5 s (`FADE_END`) y el tarareo hasta 39 s (`DRONE_END`). Sigue antes de la croa, así que no es problema histórico, pero el texto y el guion deben decir lo mismo: o `FADE_END = 37` y `DRONE_END ≤ 37`, o corregir §19.8 y el docstring a «34–39,5 s».
+- **Timbre:** si la grabación final usa un caramillo de verdad, que sea de agujeros hechos a ojo y no un *tin whistle* ni una flauta dulce afinada: lo que se oye de bisel metálico o de afinación temperada lo delataría.
+- **Códice:** `la-musica-de-la-apertura.md` sirve tal cual (convención del juego, instrumentos reconstruidos, melodía inventada).
+
 ## 20. La primera persona de Una vida: lo que se oye en el cuerpo de tu persona (U4a; Uxía, 25-12-2026)
 
 Para la parada U4a de `demo-unreal.md` (§3 U4 y §15.2: Tab ≤ 1 s, brazos y manos con los gestos, V a tercera persona, la rueda) y la primera persona por defecto de 0085 §4 y `modos-de-juego.md` §5.5. Desarrolla el esbozo de §11 y lo que me pide `primera-persona.md` §13 («Uxía»). La base histórica es la biblia: el calzado y la ropa mojada (`../historia/04-hierro-castreno/indumentaria-y-aspecto.md` §2.6 y §2.13), lo que se lleva en la mano en cada gesto (`decoracion-y-objetos-personales.md` §2.8) y las herramientas de Xoán con el dictamen de Iria (`game/Fuentes/Herramientas/README.md`). Capas, alcances y presupuesto, los de §7 y §14.

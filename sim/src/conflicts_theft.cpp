@@ -807,7 +807,7 @@ Chase ConflictSystem::raid_party(const World& world, const TheftCase& k) const {
     party.mode = chase_code::kGather;
     party.gather = static_cast<std::uint8_t>(std::clamp(neighbours_->war().params.party_max, 2, 255));
     party.ordered = true;
-    pick_party(world, party);
+    pick_one(world, party);
     if (party.mode == chase_code::kLeave) party.members.clear();
     party.delay = 1;
     party.slots = 0b011;  // the whole day: morning and afternoon
@@ -929,7 +929,7 @@ void ConflictSystem::resolve_raids(World& world) {
     const WarParams& w = neighbours_->war().params;
     const ConflictParams& p = data_.params;
     const std::span<const Person> all = world.people().all();
-    for (const Raid& r : raids_) {
+    for (Raid& r : raids_) {
         if (r.day != today || r.number == 0 || r.number > cases_.size()) continue;
         TheftCase& k = cases_[r.number - 1];
         k.raid = theft_code::kRaidWent;
@@ -938,6 +938,9 @@ void ConflictSystem::resolve_raids(World& world) {
             if (id >= 1 && id <= all.size() && !all[id - 1].is_dead() && all[id - 1].home == settlement_ && !wounded(id)) party.push_back(id);
         }
         PersonId leader = std::find(party.begin(), party.end(), r.leader) != party.end() ? r.leader : party.empty() ? kNobody : party.front();
+        // P1595: the raid keeps who really went (the parte names them).
+        r.members = party;
+        r.leader = leader;
         Conflict* c = k.conflict != 0 && conflicts_[k.conflict - 1].open() ? &conflicts_[k.conflict - 1] : nullptr;
         const std::array<std::int32_t, food_code::kSpecies> heads = raid_heads(world, k);
         std::uint8_t outcome = theft_code::kRaidClash;
@@ -964,7 +967,7 @@ void ConflictSystem::resolve_raids(World& world) {
             return_heads(world, c, k.house, k.thief, heads);
             Conflict& back = conflicts_[cid - 1];
             if (back.open() && total(back.stolen()) == total(back.chased)) close(world, back, conflict_code::kRecovered);
-            raid_trust(world, k, r.ordered, true, false);
+            raid_trust(world, k, r.ordered, true, false, false);
             continue;
         }
         world.record_event(event_kind::kRaid, leader, k.thief,
@@ -1004,7 +1007,7 @@ void ConflictSystem::resolve_raids(World& world) {
         const std::span<const Event> log = world.events().events();
         const bool hurt = clash_event < log.size() && log[clash_event].kind == event_kind::kClash &&
                           chase_code::clash_ours_of(log[clash_event].value) > 0;
-        raid_trust(world, k, r.ordered, yielded == chase_code::kTheirsYield, hurt);
+        raid_trust(world, k, r.ordered, yielded == chase_code::kTheirsYield, hurt, yielded != chase_code::kTheirsYield);
     }
 }
 
@@ -1012,7 +1015,7 @@ void ConflictSystem::resolve_raids(World& world) {
 // house robbed if the cattle comes home and -2 to each other house if ours
 // came back wounded. Event 48 with amount 0 (the trust alone, like the 900):
 // the prestige applies it the next morning (its day ran before ours).
-void ConflictSystem::raid_trust(World& world, const TheftCase& k, bool ordered, bool back, bool hurt) {
+void ConflictSystem::raid_trust(World& world, const TheftCase& k, bool ordered, bool back, bool hurt, bool failed) {
     if (!ordered || prestige_ == nullptr || !prestige_->enabled_for(settlement_)) return;
     const PersonId house = current_house(world, k.house);
     if (house == kNobody) return;
@@ -1022,10 +1025,14 @@ void ConflictSystem::raid_trust(World& world, const TheftCase& k, bool ordered, 
     if (hurt) {
         world.record_event(event_kind::kPrestigeSpent, settlement_, house, event_kind::prestige_value(0, prestige_code::kRaidWounded));
     }
+    if (failed) {  // P1598
+        world.record_event(event_kind::kPrestigeSpent, settlement_, house, event_kind::prestige_value(0, prestige_code::kRaidFailed));
+    }
 }
 
 std::int32_t ConflictSystem::raid_trust_back() const noexcept { return neighbours_->war().params.raid_trust_back; }
 std::int32_t ConflictSystem::raid_trust_wounded() const noexcept { return neighbours_->war().params.raid_trust_wounded; }
+std::int32_t ConflictSystem::raid_trust_failed() const noexcept { return neighbours_->war().params.raid_trust_failed; }
 
 bool ConflictSystem::raid_state() const noexcept {
     return !raids_.empty() ||

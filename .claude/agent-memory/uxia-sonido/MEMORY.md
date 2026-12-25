@@ -100,3 +100,7 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 - CC0 nuevos: 720441 descalzo en tierra (muy limpio, el mejor), 734248 fuego binaural (chimenea: hp 150, marcador). Candidatos: 670305 hierba mojada (botas), 683520 barro, 451861 suelo de tierra calzado.
 - Domar los chasquidos en su pista (tame 16 en el fuego), no en la mezcla: tame global a 30.
 - Pedido a Antía: galsim_world_person_body con rest[3] y wet[3] por franja. El suelo lo pone Unreal (material físico); mojado de galsim_weather streak/dry_run.
+
+## Tema de la apertura (0089 §2, 26-12)
+- sonido.md §19.8 (S19-7), tema_apertura.py: caramillo por guía de ondas STK reescrita (afinar con freq×0,6555, no 0,66666: si no, sale 30 cents alto) + tarareo con pulsos de Rosenberg y formantes. Bucle Python con listas, ~10 s.
+- DU14g medido con ponderación K aproximada por ventanas de 0,4 s: el tema a −20 dB da ≥ 8,7 LU de margen. Rama claude/uxia-tema-apertura.

@@ -30,6 +30,19 @@
 
 namespace {
 
+// DUELO_DETALLE=1 prints the cases of D1-D3, J1-J2 (std::getenv is C4996 on MSVC: _dupenv_s there).
+bool mourning_detail() {
+#ifdef _MSC_VER
+    char* value = nullptr;
+    std::size_t length = 0;
+    const bool set = _dupenv_s(&value, &length, "DUELO_DETALLE") == 0 && value != nullptr;
+    std::free(value);
+    return set;
+#else
+    return std::getenv("DUELO_DETALLE") != nullptr;
+#endif
+}
+
 using namespace galsim;
 
 struct Share {
@@ -295,7 +308,7 @@ int mourning_criteria(const std::string& data_dir, int seeds, int years, bool ch
                         ++rite_people;
                         if (morning->activity != mourn || static_cast<int>(morning->place) != out_place) {
                             ++rite_missing;
-                            if (std::getenv("DUELO_DETALLE") != nullptr) {
+                            if (mourning_detail()) {
                                 std::printf("    D4 semilla %d día %lld: %u hace %s\n", seed, static_cast<long long>(today), id,
                                             agenda.data().activities[morning->activity].id.c_str());
                             }
@@ -338,7 +351,7 @@ int mourning_criteria(const std::string& data_dir, int seeds, int years, bool ch
                     ++n;
                     if (agenda.mourning(id, today) != nullptr || id == agenda.watcher() || (id < in_bed.size() && in_bed[id] != 0)) {
                         ++wrong;
-                        if (std::getenv("DUELO_DETALLE") != nullptr) {
+                        if (mourning_detail()) {
                             std::printf("    J2 semilla %d día %lld: %u (duelo %d, vigía %d, cama %d)\n", seed, static_cast<long long>(today), id,
                                         agenda.mourning(id, today) != nullptr ? 1 : 0, id == agenda.watcher() ? 1 : 0,
                                         id < in_bed.size() ? in_bed[id] : -1);
@@ -354,7 +367,7 @@ int mourning_criteria(const std::string& data_dir, int seeds, int years, bool ch
                     std::size_t starting = 0;
                     for (const AgendaSystem::MourningHouse& o : agenda.mourning_houses()) starting += o.first == today && o.dead != mh.dead ? 1U : 0U;
                     if (n < 3 && starting > 0) ++small_shared;
-                    if (n < 3 && std::getenv("DUELO_DETALLE") != nullptr) {
+                    if (n < 3 && mourning_detail()) {
                         std::printf("    J1 semilla %d día %lld (día del año %d): %lld ante la casa %u, %zu vivos, %zu casas de duelo\n", seed,
                                     static_cast<long long>(today), world.date().day_of_year, static_cast<long long>(n), mh.house, living,
                                     agenda.mourning_houses().size());

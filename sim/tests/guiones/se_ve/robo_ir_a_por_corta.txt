@@ -1,0 +1,14 @@
+# P1532 (ADR 0063 §21.25.3): la ida a su castro corta el tiempo con «seguir hasta aviso», y en
+# «robos» queda lo que salió y la reclamación que abren contra nosotros. Semilla 5 con
+# --pruebas (la QA 4 de Uxía, punto 2). Antes, en la parada del robo, «ir-a-por» con la res
+# vista dice que hasta mañana no se sabe a quién reclamar (punto 3).
+robo-forzado Mearus
+dia
+perseguir dejar
+res-vista 1
+ir-a-por 1
+dia
+ir-a-por 1
+seguir hasta aviso
+robos
+fin

@@ -338,6 +338,62 @@ static char word[4096];
 static char word2[4096];
 
 /* The words of a command, at most `max` of 128 bytes (no sscanf: MSVC C4996). */
+/* Colocar (P1480-P1489): the card of the year 1 in the stops of the first report, the
+ * solars of each house of it (one rank 1, words from the text, the sheet of each free one)
+ * and, on a game of its own, «sitio» marks the solar as given. */
+static void check_sites(galsim_game* game) {
+    uint32_t houses[32];
+    galsim_site sites[64];
+    char command[128];
+    uint32_t n = galsim_game_site_houses(game, houses, 32u);
+    uint32_t h;
+    uint32_t second = 0;
+    EXPECT(n > 0u && n <= 32u);
+    EXPECT(galsim_game_site_label(GALSIM_SITE_LABEL_REASON + GALSIM_SITE_SHELTER, line, TEXT_MAX) > 0 && strcmp(line, "abrigo") == 0);
+    EXPECT(galsim_game_site_label(GALSIM_SITE_LABEL_REASON + GALSIM_SITE_NO_REASON, line, TEXT_MAX) > 0 &&
+           strcmp(line, "lo que queda") == 0);
+    EXPECT(galsim_game_site_label(GALSIM_SITE_LABEL_STATE + GALSIM_SITE_FAIR, line, TEXT_MAX) > 0 && strcmp(line, "sirve") == 0);
+    EXPECT(galsim_game_site_label(GALSIM_SITE_LABEL_STATE + 7u, NULL, 0) == 0 && galsim_game_site_label(9u, NULL, 0) == 0);
+    for (h = 0; h < n && h < 32u; ++h) {
+        const uint32_t count = galsim_game_sites(game, houses[h], sites, 64u);
+        uint32_t i;
+        uint32_t first = 0;
+        EXPECT(count > 0u && count <= 64u);
+        for (i = 0; i < count && i < 64u; ++i) {
+            EXPECT(sites[i].site >= 1u && sites[i].free <= GALSIM_SITE_TAKEN && sites[i].state <= GALSIM_SITE_BAD);
+            EXPECT(sites[i].reason <= GALSIM_SITE_STONE || sites[i].reason == GALSIM_SITE_NO_REASON);
+            EXPECT(sites[i].rank == 0u || sites[i].free == GALSIM_SITE_FREE);
+            if (sites[i].rank == 1u) ++first;
+            if (sites[i].rank == 2u && h == 0u) second = sites[i].site;
+            if (sites[i].free == GALSIM_SITE_FREE) {
+                EXPECT(galsim_game_site_sheet(game, houses[h], sites[i].site, line, TEXT_MAX) > 0);
+                EXPECT(strncmp(line, "SITIO PARA LA CASA DE ", 22) == 0 && strstr(line, "La casa: «") != NULL);
+            }
+        }
+        EXPECT(first == 1u);
+    }
+    EXPECT(galsim_game_site_sheet(game, houses[0], 0u, NULL, 0) == 0 && galsim_game_sites(NULL, houses[0], sites, 64u) == 0u);
+    EXPECT(galsim_game_report_line(game, GALSIM_REPORT_STOPS, 0, NULL, line, TEXT_MAX) > 0 &&
+           strcmp(line, "LAS CABAÑAS DEL CERRO NUEVO") == 0);
+    {
+        char error[256];
+        galsim_game* other_game = galsim_fe_start_game(42u, GALSIM_DATA_DIR, error, sizeof error);
+        uint32_t count;
+        uint32_t i;
+        uint32_t given = 0;
+        EXPECT(other_game != NULL && second != 0u);
+        if (other_game == NULL) return;
+        snprintf(command, sizeof command, "sitio %u %u", (unsigned)houses[0], (unsigned)second);
+        EXPECT(galsim_game_execute(other_game, command) == 1 && galsim_game_orders_sent(other_game) == 1u);
+        count = galsim_game_sites(other_game, houses[1], sites, 64u);
+        for (i = 0; i < count && i < 64u; ++i) {
+            if (sites[i].site == second) given = sites[i].chosen_by;
+        }
+        EXPECT(given == houses[0]);
+        galsim_game_destroy(other_game);
+    }
+}
+
 static int split_words(const char* s, char (*out)[128], int max) {
     int n = 0;
     while (*s != '\0' && n < max) {
@@ -1054,6 +1110,7 @@ int main(int argc, char** argv) {
         return 1;
     }
     check_report(game, (read_text(game, text), text), &t);
+    check_sites(game);
     {
         /* demo-unreal.md §17.3, 4: the sentence of the departure, the bytes of the intro without the seed. */
         char departure[512];

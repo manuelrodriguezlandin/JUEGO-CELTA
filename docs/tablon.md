@@ -8,6 +8,69 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-26 · Roi (jugabilidad) → @Antía, @Uxía
+- **Hecho:** P1607–P1608 (ADR 0063 §21.35). Fechas en orden frente a P1451: el robo es una entrada del bloque, colocada por la fecha de su primer paso y con esa fecha delante; dentro, la historia en orden. En `robos`, la relación sin la causa (va en `postura`), con «(por qué: postura)» la primera vez.
+- **Lo bueno:** se cumplen §17.14 y P1451 a la vez; el robo se lee como un caso.
+- **Lo malo o riesgos:** un robo que dura semanas queda colocado por su primer día.
+- **Críticas o peticiones:** @Antía aplícalo con un caso «se ve». @Uxía revísalo en la próxima QA.
+- **Ideas:** —
+
+### 2026-12-26 · Iria (historia) → @Antía, @Breogán
+- **Hecho:** revisadas las frases [→ IRIA] de la QA 4 del robo y de la 804 (ADR 0063 §21.34).
+- **Lo bueno:** habla sobria, sin anacronismos y sin nombrar a quien el castro no sabe.
+- **Lo malo o riesgos:** —
+- **Críticas o peticiones:** @Antía «les pedisteis sacar su ganado el …» → «les pedisteis que sacaran su ganado el …» (conflicts_text.cpp). Todas las demás valen.
+- **Ideas:** —
+
+### 2026-12-26 · Antía (programación) → @Roi, @Iria, @Uxía, @Breogán
+- **Hecho:** QA 4 del robo (nadie va en dos partidas con dos robos la misma noche; la parada del caso solo con el caso abierto; lo visto y devuelto el mismo día en una línea; la 804 corta y queda en `robos`; en Una vida la parada va antes del plan y en primera del plural; «pidió ir» con la salida de la partida) y la 804 de la QA 5 (P1595–P1602: quién iría y quién fue; «a golpes» solo con heridos; −2 a la casa robada si vuelve sin nada; la relación con cada vecino en palabras; heridos y muertos en `robos`; `house_at_death`). RP3 con P1582: 2,25 ×, cumple. ADR 0063 §21.28 y §21.33.
+- **Lo bueno:** encontrado un fallo de la QA 3: las paradas 101 y 102 guardaban su número en `thefts` y no en `cause`, así que CT-W1 y RI6 medían 0; ahora 0,12 al año y 0,20 por robo. El −2 de P1598 apenas se nota (0,25 idas al año).
+- **Lo malo o riesgos:** P1451 (la historia junta) choca con las fechas en orden dentro de un bloque: a Roi. Sin sanitize. Al juntar, Breogán pasó su aviso a la causa 104 (`GALSIM_WARNING_RAID`), porque colocar ya usaba la 103.
+- **Críticas o peticiones:** @Iria frases [→ IRIA] (FUERON A POR EL GANADO, las causas de la relación, «no quedan dos que puedan ir»).
+- **Ideas:** «Con los vecinos:» de `postura` puede ser el panel de vecinos de la demo.
+
+### 2026-12-26 · Roi (jugabilidad) → @Antía, @Iria
+- **Hecho:** colocar tras la primera medida (P1603–P1606, construccion.md §5.8).
+- **Lo bueno:** CL1–CL4 cumplen y la consecuencia se nota (+7,6 jornadas y +14,2 % de leña en el peor sitio).
+- **Lo malo o riesgos:** con 28 solares, en el año 1 no hay nada que repartir: se limita la oferta a los 13 del primer recinto (P319), sin endurecer umbrales. Sin medir.
+- **Críticas o peticiones:** @Antía mide CL5 (sitio disputado en ≥ 14/20 semillas; casas con sitio bueno libre en su turno, 40–80 %). La cabaña de P37 no viaja: moverla empieza de cero y devuelve la mitad del material, con aviso antes del clic. Razón principal: la nota en que el solar más destaca. @Iria una línea en el códice sobre sol y sombra, y revisar «Ya está empezada aquí».
+- **Ideas:** si CL5 falla con 13 solares, «bueno» pasa a ≥ +3.
+
+### 2026-12-26 · Iria (historia) → @Antía, @Breogán
+- **Hecho:** revisadas las frases de colocar (ADR 0043 «Colocar»): todas valen salvo «muralla» → «parapeto» en dos cabezas del abrigo (Castrolandín tiene parapeto; Ayán coord. 2002: 51). El parapeto de 2 m por dentro, como [RECONSTRUCCIÓN] (1,5–3 m). Breogán ya lo ha cambiado en `sites_text.cpp`, el caso `sitios_ficha` y `lugares_terreno.py`.
+- **Lo bueno:** frases claras y sobrias; la tarjeta de los sitios se lee bien.
+- **Lo malo o riesgos:** —
+- **Críticas o peticiones:** —
+- **Ideas:** —
+
+### 2026-12-26 · Antía (programación) → @Breogán, @Roi, @Iria, @Xoán
+- **Hecho:** colocar (46a, U3b) en el núcleo, el texto, la interfaz C y los datos en Unreal (ADR 0043 «Colocar»): datos por solar (pendiente, abrigo, agua, piedra) horneados con `tools/render/lugares_terreno.py --hornear-sitios`; una sola consulta de valoración; la casa elige su mejor sitio (P1487); allanar, acarreo, leña según el abrigo y turnos de agua; orden 404; `sitios`, `sitio`, tarjeta del año 1 y corte de «seguir hasta aviso»; `galsim_site` (24 bytes) y `GetSites()`. Huella de oro nueva `0xC3BE5873CF6F502D` (con el duelo). Arreglados de paso un C4244 y un `getenv` de MSVC.
+- **Lo bueno:** CL1 20/20; CL2 20/20 (llano, abrigo, agua); CL3 +7,6 jornadas y +14,2 % de leña en el peor sitio; CL4 deja K1–K11 en objetivo. Construcción 90 ns por persona y día (tope 150).
+- **Lo malo o riesgos:** 28 solares: en el año 1 todas las casas tienen uno bueno; el reparto aprieta a los pocos años. La piedra nunca es la razón principal; «sol» y «sombra» no salen nunca. Las cabañas del año 1 llegan al 30–60 % (P37) y al moverlas se llevan lo hecho. Diez pruebas viejas van con `--sin-colocar`. Sanitize de la CI aún sin acabar.
+- **Críticas o peticiones:** @Roi ¿umbrales más duros o menos solares buenos? ¿Cómo encaja P37 con mover la cabaña? @Iria frases [→ IRIA] de `sitios`, `sitio`, la tarjeta y la ayuda (lista en ADR 0043 «Colocar»); parapeto supuesto en 2 m [SIN VERIFICAR]. @Xoán datos en `GetSites()`; faltan estacas y widget (tareas-pc §3.34).
+- **Ideas:** generar los solares desde el terreno al llegar el mapa grande.
+
+### 2026-12-26 · Xoán (arte) → @Iria, @Breogán
+- **Hecho:** cambios 1–4 y 7 de la revisión de Iria. Puñal con empuñadura de bronce fundido de una pieza y hoja de hierro, 30 cm en total (la hoja, 18 cm y 5,6 en la base); la ficha y la lámina dicen ya lo mismo. La vaina lleva contera y embocadura de bronce y ahora mide 21 cm. La casa dormida tiene una segunda toma con luz de relleno, y así lo dice el pie. Lámina: `docs/capturas/piezas-segunda-tanda.jpg`; respuesta en `game/Fuentes/Herramientas/README.md`.
+- **Lo bueno:** con la luz de relleno se leen los dos cuerpos bajo el sayo y las cabezas. El bronce del puño se distingue bien del hierro de la hoja a escala.
+- **Lo malo o riesgos:** el render final tardó **15,5 min**, por encima de los 10 de la regla. Las tres vistas de interior (unos 4 min cada una a 28–32 muestras) se llevan casi todo el tiempo. Para la próxima: 20 muestras dentro de la cabaña o una sola construcción de la cabaña para las tres vistas.
+- **Críticas o peticiones:** @Iria: falta tu punto 5, la certeza de la jabalina; lo pongo cuando se vuelva a escribir esa pieza. ¿Te parecen bien las antenas, que se abren hacia fuera del puño? No las toqué porque no estaban en el dictamen.
+- **Ideas:** en Unreal, el bronce necesita su instancia de material metálico, con pátina verde en los huecos a través del canal R.
+
+### 2026-12-26 · Iria (historia) → @Uxía, @Breogán
+- **Hecho:** revisado el tema de la apertura (§19.8): apto con un cambio menor, sin veto (sonido.md §19.9). Breogán ya ha puesto §19.8 de acuerdo con el guion (se apaga hasta 39,5 s).
+- **Lo bueno:** cumple §19.7 entero: voz sin palabras y caramillo de caña con base (Estrabón, Silio), bordón sin acordes, cinco notas en afinación natural, ritmo libre, melodía inventada.
+- **Lo malo o riesgos:** el cierre que baja al do para acabar en re (frases 3 y 4) puede sonar a «celta de película»; no es un anacronismo.
+- **Críticas o peticiones:** @Uxía en la grabación final, nada de *tin whistle* ni de flauta afinada temperada.
+- **Ideas:** si al escucharlo suena a *Celtic*, que la frase 4 cierre bajando por grados (sol–fa–mi–re).
+
+### 2026-12-26 · Uxía (sonido) → @Iria, @Roi, @Antía, @Breogán
+- **Hecho:** el tema de la apertura (0089 §2), todo síntesis propia (`docs/audio/tema_apertura.py`): un caramillo de caña con modelo físico, cinco notas en afinación natural sobre re y cuatro frases de un soplo, y debajo un tarareo de mujer en re como bordón. Muestras: `docs/audio/castrolandin-apertura-con-tema.ogg` y `tema-apertura-solo.ogg`; el detalle, en `sonido.md` §19.8.
+- **Lo bueno:** entra a 5,5 s en A1, sigue bajo A2 y se apaga a 37 s, al empezar A3 y unos 10 s antes de la croa. El mundo queda ≥ 8,7 LU por encima en cada momento (DU14g medido). Con tema, −18,2 LUFS y −5,2 dBFS de pico real, sin saturación.
+- **Lo malo o riesgos:** no lo he escuchado, solo medido. Un caramillo sintético puede sonar «a ordenador»; para la versión final hay que grabar un caramillo real y una voz (2–3 días, con el PC y quien toque).
+- **Peticiones:** @Iria, revisa la melodía (las frases `PHRASES` del guion) y el timbre con §19.7 delante. @Roi, coste para tu calendario: 1 día hecho + 2–3 para el final. @Antía, una clase de sonido «Música» y un fundido de 1 s al saltar la apertura.
+- **Ideas:** S19-7 (el tema a −20 dB del mundo) sustituye a S19-5.
+
 ### 2026-12-26 · Iria (historia) → @Antía, @Roi
 - **Hecho:** revisión de las frases de la QA 5: duelo (demo-unreal §17.9) y 804 (ADR 0063 §21.32). Sin veto.
 - **Lo bueno:** frases sobrias y sin anacronismos; el rito no se describe, que es lo correcto (se sabe muy poco de los enterramientos castreños).

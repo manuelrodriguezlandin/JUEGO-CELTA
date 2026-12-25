@@ -1,0 +1,8 @@
+# Colocar (P1482; Iria §5.8.2, 4): los sitios de una casa y la ficha de uno bueno (su primero), uno
+# bueno que no es el suyo, uno malo, uno ocupado y un número que no existe.
+sitios Vecius
+sitios Vecius 23
+sitios Vecius 5
+sitios Vecius 9
+sitios Vecius 3
+sitios Vecius 99
