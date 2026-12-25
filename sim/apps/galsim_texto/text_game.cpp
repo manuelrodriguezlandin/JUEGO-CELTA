@@ -1659,7 +1659,9 @@ void TextGame::report(std::ostream& final_out) {
         if (!fresh) it->second = {std::min(it->second.first, n.block), std::min(it->second.second, n.day)};
     }
     for (NewsLine& n : news) {
-        if (n.story != 0) n.block = stories[n.story].first;
+        if (n.story == 0) continue;
+        n.block = stories[n.story].first;
+        n.kept = n.block == 1;  // a line moved up to the grave block is kept with it (c_game_sequence: kept = block 1)
     }
     const auto key_day = [&](const NewsLine& n) { return n.story != 0 ? stories[n.story].second : n.day; };
     // P1297: by block, and inside each by day (the order the events came in).

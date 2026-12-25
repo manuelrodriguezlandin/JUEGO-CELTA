@@ -206,7 +206,8 @@ TEST_CASE("Without the construction the founding keeps the hash it had before it
     // 0xE4CE3C668DD6D994 until E2c (the seed from its own crop and the milk of the day not rationed, P1196; ADR 0079).
     // 0xBE23F89F0B191B72 until calidad 0082 (moler as strength work, the lying-in days; P1286, P1287).
     // 0x924846E98E43BD9B until calidad 0082c (a woman of another house stays at a birth; Iria's veto).
-    CHECK(setup.world->state_hash() == 0x15BF328C09324091ULL);  // 0x1F1BA01A80D36786 until calidad 0082 e (event 77, P1302)
+    // 0x15BF328C09324091 until the mourning of the house (P854-P856: the agenda stops the house of a dead).
+    CHECK(setup.world->state_hash() == 0x2F31C0A81AEE99D9ULL);  // 0x1F1BA01A80D36786 until calidad 0082 e (event 77, P1302)
 }
 
 TEST_CASE("Build orders 400-403 are applied, rejected or declined with a reason") {

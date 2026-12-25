@@ -39,7 +39,7 @@ constexpr std::int32_t kJun30 = 180;
 // Without the construction: the same as test_construction.cpp («Without the
 // construction the founding keeps the hash…»); it was left at 0x8ADDEF38970DEB08
 // (ADR 0067) while the test moved on.
-constexpr std::uint64_t kGoldenWithout = 0x15BF328C09324091ULL;  // 0x1F1BA01A80D36786 until calidad 0082 e (event 77), 0x924846E98E43BD9B until calidad 0082c, 0xBE23F89F0B191B72 until calidad 0082
+constexpr std::uint64_t kGoldenWithout = 0x2F31C0A81AEE99D9ULL;  // 0x15BF328C09324091 until the mourning (P854-P856), 0x1F1BA01A80D36786 until calidad 0082 e (event 77), 0x924846E98E43BD9B until calidad 0082c, 0xBE23F89F0B191B72 until calidad 0082
 
 double seconds_since(Clock::time_point t0) { return std::chrono::duration<double>(Clock::now() - t0).count(); }
 
