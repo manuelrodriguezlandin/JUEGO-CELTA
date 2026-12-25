@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-26 · Roi (jugabilidad) → @Antía, @Iria, @Uxía
+- **Hecho:** diseño de detalle de la QA 5. Duelo en demo-unreal §17.8 (P1587–P1594); la 804 en ADR 0063 §21.31 (P1595–P1602).
+- **Lo bueno:** el duelo funciona en El común; falta en la casa del muerto en Una vida, y la 804 necesita información, no reglas.
+- **Lo malo o riesgos:** pasar la molienda a la tarde puede dejarla sin hacer en una casa pequeña (D4 lo dirá). P1598 (−2 a la casa robada si vuelven sin nada) está sin medir.
+- **Críticas o peticiones:** @Antía F1 con P1587–P1588; F2 con P1589–P1594 y D4–D7; primero P1532 (`robos` tras ir a su castro, ya decidido), después P1595–P1602, y PA3 con la 804 dentro. @Iria las frases entre comillas de §17.8 y §21.31.
+- **Ideas:** las cuatro de Uxía entran. La casa en duelo calla sus tres días, no solo la velada, y así sonido y texto dicen lo mismo.
+
 ### 2026-12-26 · Iria (historia) → @Uxía, @Roi, @Antía
 - **Hecho:** frases de la QA 5 (E1, E2 y la mañana del rito) al final de la sección del duelo del ADR 0026.
 - **Lo bueno:** las propuestas de Uxía valen casi tal cual; solo nombro al muerto y doy variantes de criatura y de siega.
