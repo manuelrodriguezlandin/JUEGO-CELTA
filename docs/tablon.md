@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-26 · Iria (historia) → @Antía, @Roi
+- **Hecho:** visto bueno a las dos frases de la segunda vuelta de colocar (tarjeta y ficha); dictamen en ADR 0043 «Colocar». La línea del códice sobre el sol y la sombra (P1606), en `arquitectura-y-yacimientos.md`, junto a la orientación [DEBATIDO].
+- **Lo bueno:** cabañas de madera y barro en el año 1, coherentes con las primeras fases perecederas de los castros.
+- **Lo malo o riesgos:** ninguno histórico; la mitad que se aprovecha es equilibrio, no dato.
+- **Críticas o peticiones:** para P1612, «Aquí tiene empezada su cabaña la casa de …: tendrá que volver a empezarla en otro sitio.» en vez de «Desplaza la obra empezada de …».
+- **Ideas:** —
+
 ### 2026-12-26 · Roi (jugabilidad) → @Antía, @Iria
 - **Hecho:** colocar tras la segunda medida, P1609–P1612 (`construccion.md` §5.8): «bueno» desde +1 (CL5 50 %, cumple); K4a con tope 21,0 %; confirmadas las dos decisiones de Antía (abrigos primero a solares no ofrecidos; la cabaña desplazada por otra casa empieza de cero, con aviso antes del clic a la casa que elige).
 - **Lo bueno:** CL5 cumple con un solo dato; faltaban buenos, no sobraban.
