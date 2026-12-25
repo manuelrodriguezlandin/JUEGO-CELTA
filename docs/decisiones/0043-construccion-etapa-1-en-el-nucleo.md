@@ -105,6 +105,7 @@ Lo programa Antía con el diseño de Roi (§5.8.1) y las palabras de Iria (§5.8
 
 - **Visto bueno a las dos frases**, sin cambios. «Las cabañas ya están empezadas…» y «Ya está empezada aquí.»: cabañas de madera y barro en el año 1 encajan con las fases de materia perecedera de los primeros castros, que se conocen por sus agujeros de poste (`docs/historia/04-hierro-castreno/arquitectura-y-yacimientos.md`; Castrolandín fase I, [SIN VERIFICAR] porque viene de una web de divulgación). Aprovechar la mitad de postes y varas cortados y del barro sacado es [RECONSTRUCCIÓN] de equilibrio y no afirma nada histórico. No hay ningún anacronismo ni ninguna palabra fuera de su época.
 - **P1606:** he añadido la línea del códice sobre el sol y la sombra junto a la orientación (`arquitectura-y-yacimientos.md`). Deja claro que es una limitación del juego y que la orientación de las casas sigue [DEBATIDO].
+- **P1612, el aviso antes del clic:** en lugar de «Desplaza la obra empezada de …», propongo **«Aquí tiene empezada su cabaña la casa de …: tendrá que volver a empezarla en otro sitio.»** No es un veto, porque el borrador no tiene ningún anacronismo, pero «desplazar la obra» suena a lenguaje administrativo y la frase nueva habla como la tarjeta. Tampoco promete nada que el núcleo no haga: la cabaña vuelve a empezar y se aprovecha la mitad de lo juntado (P1604). El hueco es el nombre de la casa, como en `site_house_words`.
 
 ## Consecuencias
 
