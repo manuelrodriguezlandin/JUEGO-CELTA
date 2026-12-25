@@ -1720,3 +1720,84 @@ Tandas: **corta** 100 × 10 años con vecinos y conflictos; **jugadores automát
 - **Microgestión:** cada 115 viene con el reparto, los portadores y la casa que acoge ya puestos; tocar cualquiera es opcional. Un regalo son dos clics (proponer y votar).
 - **Vecinos de cartón:** los vecinos no tienen despensa; su aprecio sale de su hambre y de `suele_sobrar`. Si se nota (un vecino que «siempre tiene ganado»), la siguiente vuelta es darles despensa agregada (ADR 0063, escala B), no adornar la mesa.
 - **La casa que encabeza como cajero:** el tope 0,6 también para ella (§18.10) y la acogida solo si no está justa.
+
+### 19.15 Revisión de Iria (25-12-2026; veto histórico de la E4)
+
+**Dictamen: apto con cambios. Sin veto.** Nada de §19 es un anacronismo: no hay moneda, ni mercado, ni téseras, ni «jefe»; las cosas que se cambian son las que ya existen y la sal, el metal y la piedra de molino esperan a tener uso (§19.6, bien). Lo que pido cambiar es de **certeza** (dos afirmaciones que se apoyan en mí y la biblia no dice así) y de **coherencia** (quién acoge a qué huésped). Todo §19 es [RECONSTRUCCIÓN] o equilibrio, como dice su cabecera: del Noroeste prerromano no hay nada sobre regalos, tratos ni hospitalidad entre castros ([CONSENSO sobre la laguna], `almacen-comun-y-comercio-entre-castros.md` §4). Tácito, *Germ.* 21 y 22, **cotejado hoy** en latín (The Latin Library).
+
+| Pieza | Dictamen | Certeza | Fuente y lectura crítica |
+|---|---|---|---|
+| **Los aportes** (§19.2) | Apto | [RECONSTRUCCIÓN] | Como §18.12. Los brazos como aporte encajan con la *roga* y la ayuda por jornadas (`cooperacion-y-conflicto.md` §1–§3). Que se ponga el día de salir es diseño; sin objeción |
+| **El regalo a un vecino** (§19.4) | Apto | [RECONSTRUCCIÓN] por analogía | Tácito, *Germ.* 15: los pueblos vecinos mandan regalos «non modo a singulis, sed et publice». Que un regalo baje los robos sale de «con quien hay lazo, hay menos robos» (almacén §4), que es reconstrucción mía, no un dato |
+| **La vuelta del regalo** (§19.4) | **Apto con cambio 1** | [RECONSTRUCCIÓN] por analogía antropológica | Ninguna fuente antigua dice que el regalo entre comunidades obligue a devolver. Es la idea del don y el contradón (Mauss, *Essai sur le don*, 1925; idea general, sin página: no releído en esta sesión). Tácito dice **lo contrario** para el huésped (*Germ.* 21: «nec data imputant nec acceptis obligantur»). Ver el cambio 1 |
+| **El banquete de alianza** (§19.5) | **Apto con cambio 2** | [RECONSTRUCCIÓN] por analogía | Tácito, *Germ.* 22, cotejado: «de reconciliandis in vicem inimicis et iungendis adfinitatibus […] de pace denique ac bello plerumque in conviviis consultant» (en los banquetes se tratan las paces, **las bodas** y la guerra). Habla de banquetes de los germanos entre ellos, no de un convite a otro pueblo: sirve para «en el banquete se habla de bodas», que es lo que hace el ×2. Estrabón III 3, 7 (banquetes con parientes, [DEBATIDO] su valor); Sastre 2004: 108–109 (banquete de rango solo en los grandes castros tardíos: en Cuntis, convite comunitario y modesto, como §19.5 lo pinta). Septiembre–diciembre encaja con el calendario: mijos en septiembre–octubre y matanza a finales de otoño (`calendario.json`) |
+| **El trato con un vecino** (§19.6) | Apto | [RECONSTRUCCIÓN] | Almacén §4 (de casa a casa entre parientes; lo de todos, por la asamblea y quien habla por el castro, decisión 33). «Quien habla por Meira», nunca «el jefe» (guía §4.4): bien |
+| **La entrega: camino y riesgo** (§19.7) | Apto | [RECONSTRUCCIÓN] | Porteo a la espalda y ganado a pie: sin objeción. Que roben una cesta de **grano** por el camino no tiene ni analogía directa (lo que se roba en las fuentes es ganado); como riesgo raro y solo cerca de quien ya os robó, vale. Que no haya emboscadas ni escoltas es lo correcto |
+| **Los huéspedes** (§19.8) | **Apto con cambio 3** | [RECONSTRUCCIÓN] por analogía | Tácito, *Germ.* 21, cotejado: «Quemcumque mortalium arcere tecto nefas habetur; pro fortuna quisque apparatis epulis excipit» (negar el techo a cualquiera es *nefas*; cada uno lo recibe según sus medios). Diodoro V 34, 1 (los celtíberos se disputan a los forasteros como huéspedes). Que no acogerlo sea ofensa grave y que el regalo al irse no obligue: fiel a Tácito. Que acoja la casa que más tiene, también («pro fortuna») |
+
+**Cambios que pido** (ninguno toca una mecánica; son una línea de texto o de regla):
+
+1. **§19.4, la atribución (media).** «Iria: el regalo de castro a castro obliga, el del huésped no» **no está en la biblia así**. Lo que dice `intercambio-y-trueque.md` §6 es que el regalo al de fuera y la hospitalidad **no se apuntan** (Tácito) y lo que se apunta es la ayuda entre casas. La distinción de §19.4 es razonable y la acepto como **reconstrucción nueva**: el regalo **de todos a todos**, acordado en asamblea, crea una deuda de honor entre los dos castros (Mauss, analogía antropológica); el regalo **de una casa a su huésped** no obliga (Tácito). La he añadido a `almacen-comun-y-comercio-entre-castros.md` §4 con esa certeza. En §19.4 y en el códice: «obliga a corresponder ([RECONSTRUCCIÓN] por analogía antropológica; Tácito dice lo contrario del regalo al huésped)». Ojo también con `cooperacion-y-conflicto.md` (tabla de parámetros: la hospitalidad «obliga a corresponder»), que contradice a `intercambio-y-trueque.md` §6; lo corrijo en la próxima pasada de la biblia: la **hospitalidad** obliga a acoger, no a devolver el regalo.
+2. **§19.5, «o en las fiestas del calendario» (baja).** Las fiestas de invierno están **fuera de `calendario.json` por sin verificar**, y la de los primeros pastos es de primavera, cuando §19.5 mismo dice que no hay de dónde. Quitar el «o en las fiestas»: septiembre–diciembre basta. En pantalla y en boca de la gente, **«convite»** o «convidar a los de abajo» mejor que «banquete de alianza» (este, solo como nombre de la propuesta en la asamblea y en el códice).
+3. **§19.8, quién acoge (media, coherencia).** «Por defecto, la casa que encabeza» vale para los huéspedes **sin lazo** (a, b, c, d). Pero los de una **boda** (e) van a la casa con la que tienen parentesco: los padres de la novia o del novio duermen en la casa donde vive su hija o su hijo, no en la de quien encabeza el castro. Es lo que haría cualquiera y lo que dice Tácito (el huésped es de una casa). Regla: si el huésped tiene parientes en el castro (`kinship` ≤ 4, la misma búsqueda que la herencia), acoge esa casa; si no, la que encabeza. Lo mismo, más adelante, para quien viene a ver a un pariente.
+4. **§18.2, la cita de *Germ.* 15 (hecho).** Ya dice lo que pedí en §18.12; nada más que tocar.
+
+**El ganado del vecino que nos robó como «sobra» (§19.6): no.** Por tres razones:
+- **Por qué se roba:** en la biblia el robo de ganado sale del hambre, de una cuenta pendiente o del prestigio (`cooperacion-y-conflicto.md` §9). Un castro que roba porque le falta no tiene ganado de sobra: dos o tres cabezas robadas no cambian lo que le sobra a un castro de 40 personas.
+- **Las reses se reconocen:** el núcleo ya deja pedir ver el ganado para reconocer la res robada (0085, `ver-ganado`). Que el ladrón ofrezca en una mesa las vacas de la casa robada sería confesar; si vuelven, es devolución o compensación (conflictos 821–822), no trato.
+- **En la mesa:** si el culpable es **sabido**, el recelo ya cierra los tratos («Con vosotros no tratamos», §19.6); si **no se sabe**, el castro no puede saber que ese vecino tiene más ganado.
+- **Propuesta:** el ganado del vecino que nos robó sigue en «suficiente» (lo de siempre). Lo que sí tiene base es el otro lado, que ya está: **a quien le han robado**, «escasez» de ganado en el año. En el códice: «Lo robado no se vuelve a cambiar: o se devuelve o se paga».
+
+**`suele_sobrar` de cada vecino:** la tabla está en `docs/historia/castros/vecinos-de-castrolandin.md` §2.2, para que Antía la pase a `vecinos.json`. En resumen: los del sur (el Lérez) y los de abajo, grano (por sus tierras de valle; Parcero 2000: 83–84); los del monte, ganado; los de más allá del monte (Castrovite), mijo; los de la otra ladera y los del paso, ganado con certeza débil; los del otro lado del río, los del norte y los de la costa, **vacío** de lo que hoy existe en el núcleo (a los de la costa les sobrará la sal cuando la sal tenga uso). El castro viejo es persona a persona: sin `suele_sobrar`.
+
+### 19.16 Palabras, de Iria (25-12-2026)
+
+Registro del texto (`guia-de-habla.md`): frases cortas, sin cifras en boca de la gente (cestos, cargas, cabezas), los vecinos por su `habla` y el nombre del mapa entre paréntesis la primera vez en el parte. Nada de «jefe», «comercio», «precio», «pagar» un regalo ni «alianza» en boca de nadie (en boca de la gente: «para atarnos con…», «para llevarnos bien con…»).
+
+**La tabla «Lo que pone cada casa» (asamblea y sondeo; P1499):**
+
+| Caso | Palabra en la fila | Ejemplo de la fila |
+|---|---|---|
+| ≥ 0,4 de lo que puede dar | **mucho** | «Alluquius · sobra · mucho · unas dos ovejas» |
+| 0,15–0,4 | **algo** | «Vecius · para un año malo · algo · unos 80 kg de cebada» |
+| < 0,15 | **poco** | «Boutius · para un año malo · poco · medio cesto de mijo» |
+| Pone gente, no cosas | **brazos** | «Burnus · justo por ahora · brazos · uno lleva la carga» |
+| No puede | **nada: van justos** (o «nada: van escasos», con su palabra de estado) | «Camalus · escasez · nada: van escasos» |
+| Arriba de la tabla | | «Hace falta: unas cuatro ovejas. Con lo que sobra: llega.» · «Hace falta: unas cuatro ovejas. Con lo que sobra no llega: faltarían unas dos.» |
+| La propuesta fuera de tiempo (banquete en primavera) | | «Ahora no hay de dónde. Después de la siega, sí.» |
+
+**El parte, el día de salir (§19.2 punto 2, §19.7):**
+
+- «Sale el regalo para los de abajo (Meira): dos ovejas y unas dos cargas de cebada. Lo llevan cuatro; va delante Medamus.»
+- «Sale menos de lo acordado: los de Vecius ya no podían.»
+- «No sale lo acordado para los del paso: nadie podía poner. Habrá que avisarles.»
+- Llegada, mismo día: «Los nuestros vuelven de Meira. Han dejado el regalo; los de abajo lo han recibido bien.»
+- Llegada, de fuera: «Los nuestros vuelven de más allá del monte, tres días después de salir.»
+- Perdido por el camino: «Al pasar cerca de los del paso les han quitado las ovejas a los nuestros. El regalo no ha llegado.» (con grano: «… les han quitado la carga…»).
+
+**La vuelta del regalo (§19.4):**
+
+- Parte: «Han venido los de abajo con un regalo, por lo del otoño: una vaca. Se reparte entre las casas que pusieron.»
+- Charla: «Los de abajo han cumplido. Se ve que se acuerdan.» · «De los del paso, nada todavía. Ya va para un año.»
+- Sin vuelta en el año (parte, una vez): «Los del paso no han devuelto el regalo. Los demás castros lo saben.»
+
+**El banquete, el convite (§19.5):**
+
+- Asamblea: «Convidar a los de abajo después de la siega, para atarnos con ellos.»
+- Parte: «Han venido a comer los de abajo (Meira), unos veinte. Han puesto la comida Alluquius, Vecius y Boutius; Burnus ha ayudado a prepararla.»
+- Charla, al día siguiente: «Se ha hablado de bodas con los de abajo.» · «La hija de Vecius no le quitaba ojo a uno de Meira.»
+
+**Los huéspedes (§19.8):**
+
+- Llegan: «Han llegado tres de los de abajo. Duermen en casa de Alluquius.»
+- De boda: «Han venido los padres de Albura, de los del paso, a ver a su hija. Duermen en casa de Boutius.»
+- Se van: «Los de abajo se van. Alluquius les da medio cesto de mijo para el camino.»
+- Sin techo (serio, sin adorno): «Los de Meira se van sin techo. Eso no se olvida.» · Charla: «Nadie les abrió la puerta. Eso no se hace.»
+- Lo que cuenta el huésped (Una vida, abordajes): «En Meira este año han segado bien.» · «Allí andan cortos de ganado desde lo del invierno.» · «Dicen que los del paso tienen sal de la costa.» (este, solo cuando la sal exista).
+
+**Quien habla por ellos, en la mesa y al contacto (§19.6):**
+
+- «Con vosotros no tratamos.» (recelo alto)
+- «Eso no nos hace falta.» · «Por eso no damos tanto.» · «Este año no podemos: lo traemos después de la siega.» (piden esperar)
+- Incumplido: «Los de abajo no han traído lo apalabrado. Ya van dos veces.»
+- Nosotros incumplimos (lo dicen ellos): «Dijisteis que vendríais. No vinisteis.»
