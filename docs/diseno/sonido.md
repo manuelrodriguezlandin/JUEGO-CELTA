@@ -1206,6 +1206,16 @@ El director decidió **a y b** (0089 §2): el mundo delante y, por debajo, un te
 
 **Provisional (nombre de trabajo; Breogán la numera):** **S19-7** el tema por debajo a −20 dB del mundo y apagado a 37 s. Sustituye a S19-5 («la apertura sin música»), que queda superada por 0089.
 
+### 19.9 Dictamen de Iria sobre el tema (26-12-2026)
+
+**Apto con un cambio menor; sin veto.** Juzgado por el guion y `PHRASES`, sin escucharlo.
+
+- **Cumple §19.7:** solo voz sin palabras y caramillo de caña (Estrabón III 3, 7; Silio III 346), las dos cosas [RECONSTRUCCIÓN]; bordón de voz, sin acordes; cinco notas por grados juntos en una cuarta y un tono (do–sol), afinación natural con desvíos al azar; ritmo libre, frases de un soplo con silencios, sin 6/8 ni adornos de gaita. Melodía inventada, y así va en el códice. Bien hecho.
+- **Giros:** no reconozco ninguna melodía gallega ni irlandesa, ni el compás de muiñeira, ni la cadencia de alalá. Un solo matiz: la caída al do grave para cerrar en re (frases 3 y 4, «re–do–re», «fa–mi–re–do–re») es la cadencia de séptima menor que se asocia a las *airs* irlandesas y al «sonido celta» de las películas. Es tan común en música modal de todas partes que no es anacronismo: **no lo veto**. Si al escucharlo con el director suena a *Celtic*, que la frase 4 cierre bajando por grados sin el do («sol–fa–mi–re», o «fa–mi–mi–re»), y que la 3 sea la única con el do.
+- **Hay que arreglar (baja, coherencia):** §19.8 dice que todo se apaga «de 34 a 37 s», pero en el guion el fundido general va de 34 a 39,5 s (`FADE_END`) y el tarareo hasta 39 s (`DRONE_END`). Sigue antes de la croa, así que no es problema histórico, pero el texto y el guion deben decir lo mismo: o `FADE_END = 37` y `DRONE_END ≤ 37`, o corregir §19.8 y el docstring a «34–39,5 s».
+- **Timbre:** si la grabación final usa un caramillo de verdad, que sea de agujeros hechos a ojo y no un *tin whistle* ni una flauta dulce afinada: lo que se oye de bisel metálico o de afinación temperada lo delataría.
+- **Códice:** `la-musica-de-la-apertura.md` sirve tal cual (convención del juego, instrumentos reconstruidos, melodía inventada).
+
 ## 20. La primera persona de Una vida: lo que se oye en el cuerpo de tu persona (U4a; Uxía, 25-12-2026)
 
 Para la parada U4a de `demo-unreal.md` (§3 U4 y §15.2: Tab ≤ 1 s, brazos y manos con los gestos, V a tercera persona, la rueda) y la primera persona por defecto de 0085 §4 y `modos-de-juego.md` §5.5. Desarrolla el esbozo de §11 y lo que me pide `primera-persona.md` §13 («Uxía»). La base histórica es la biblia: el calzado y la ropa mojada (`../historia/04-hierro-castreno/indumentaria-y-aspecto.md` §2.6 y §2.13), lo que se lleva en la mano en cada gesto (`decoracion-y-objetos-personales.md` §2.8) y las herramientas de Xoán con el dictamen de Iria (`game/Fuentes/Herramientas/README.md`). Capas, alcances y presupuesto, los de §7 y §14.
