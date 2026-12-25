@@ -2532,3 +2532,4 @@ _Sobre lo juntado con la 804b y el duelo. Solo con vecinos y conflictos, salvo l
 
 **Casos «se ve»:** nuevo `robo_su_castro_muerto` (el guion de Uxía, semilla 32: quién iría, quién fue, el muerto en `robos`, «donde vivía», ningún «pidió ir» y `postura`). Ajustados: `robo_ir_a_por`, `_va`, `_golpes` (sin «a golpes», con el −2), `_cede`, `_mas` y `_vida`. `robo_caso_cerrado` ya no lleva «pidió ir»: con el duelo, en esa semilla nadie lo pide.
 
+**Sobre lo juntado:** `test_skills.cpp` llevaba aún la huella de la fundación sin habilidades de antes del duelo. La 804b del duelo no la fijó, y ahora es `0x670D3A8C4294D725` (puesta a propósito, con su comentario). La charla con los alcanzados en Una vida (`test_text_lead.cpp`) pasa de la semilla 34 a la 4: el duelo y P1601 mueven los sorteos de los conflictos. `test_golden.cpp` no cambia.
