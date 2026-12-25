@@ -558,6 +558,16 @@ def check_terrain() -> None:
             problem(f"terreno.json: {key} tiene forma {group.get('forma')} sin sustituto en terreno_nivel.py")
         if len(group.get("instancias", [])) % 5:
             problem(f"terreno.json: las instancias de {key} no van de 5 en 5")
+    cull_doc = load_json(bake_dir / "corte_plantas.json") if (bake_dir / "corte_plantas.json").is_file() else None
+    if cull_doc is None:
+        problem("falta o no se lee game/Fuentes/Terreno/corte_plantas.json")
+    else:
+        cull = cull_doc.get("corte_m", {})
+        if set(cull) != shapes:
+            problem(f"corte_plantas.json: las formas deben ser {sorted(shapes)}")
+        for shape, metres in cull.items():
+            if not isinstance(metres, int) or isinstance(metres, bool) or not 0 <= metres <= 5000:
+                problem(f"corte_plantas.json: {shape} debe ser un entero de 0 a 5000 m")
 
 
 INTERFAZ = GAME / "Fuentes" / "Interfaz" / "manifiesto.json"

@@ -1333,6 +1333,7 @@ Una sesión por hito (U3, U4 y U5), hecha de una vez. El director solo lanza las
 | 11 | **La cubierta** de brezo | Con el sol bajo, las hiladas hacen sombra y no brilla como plástico (rugosidad alta); el salto de LOD a 0,35 y 0,12 no se nota desde el plano A |
 | 12 | **El agua**: el regato y la fuente, si ya están en `Primera` | Agua oscura y parda, que refleja el cielo nublado; nada de azul de piscina. Hoy no hay agua en el nivel: si sigue sin haberla, se apunta |
 | 13 | **Las huellas** (U3c), en los tres pasos de lluvia | Se leen a 2–5 m y la tira del rastro sigue el camino pasados 15 m; el coste del relieve de la calca (POM) |
+| 14 | **El corte de las plantas** (`game/Fuentes/Terreno/corte_plantas.json`: matas y helechos 350 m, arbustos 700 m, tocones 150 m, árboles sin corte) | `TERRENO: OK` dice las distancias. Al alejar la cámara del gestor y girar, las matas y los arbustos se disuelven (fundido del 80 al 100 %) sin desaparecer de golpe ni dejar el monte calvo a media distancia; si salta, se sube la distancia en el JSON o se añade el fundido por píxeles al material de Fab |
 
 ### 9.2 Sesión de U4 (tras el 18-6-2027): la gente de cerca
 

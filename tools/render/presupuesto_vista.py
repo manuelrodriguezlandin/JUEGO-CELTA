@@ -77,6 +77,10 @@ def in_view(dx, dy, yaw_deg):
     return abs(ang) <= FOV_DEG / 2
 
 
+# Cull distance per plant shape in cm, from game/Fuentes/Terreno/corte_plantas.json (filled in main).
+CULL_CM = {}
+
+
 def eye_dist(x, y, z):
     return math.sqrt(x * x + y * y + (CROA[2] + CAMERA_HEIGHT_CM - z) ** 2)
 
@@ -99,6 +103,8 @@ def view(yaw, own, bake, fields, houses, herd):
             if not in_view(x, y, yaw):
                 continue
             d = eye_dist(x, y, z)
+            if CULL_CM.get(forma, 0) and d > CULL_CM[forma]:
+                continue
             radius = 0.6 * h
             add("fab:" + key, lod_tris(fab, radius, d)[0], 1, forma)
             add("nanite:" + key, NANITE_FALLBACK[forma], 1, forma)
@@ -153,11 +159,16 @@ def main():
     ap.add_argument("--juegos-propios", type=int, default=16, help="own surface sets on screen (default 16)")
     ap.add_argument("--juegos-suelo", type=int, default=7, help="ground layer sets (default 7)")
     ap.add_argument("--juegos-fab", type=int, default=20, help="Fab plant sets on screen, bark and leaves (default 20)")
+    ap.add_argument("--sin-corte", action="store_true", help="ignore corte_plantas.json (the number before)")
     ap.add_argument("--json", help="write the numbers here")
     args = ap.parse_args()
     own = pieces_by_name()
     with open(os.path.join(SOURCES, "Terreno", "terreno.json"), encoding="utf-8") as f:
         bake = json.load(f)
+    with open(os.path.join(SOURCES, "Terreno", "corte_plantas.json"), encoding="utf-8") as f:
+        CULL_CM.update({k: v * 100 for k, v in json.load(f)["corte_m"].items()})
+    if args.sin_corte:
+        CULL_CM.clear()
     fields = load("Campos")
     per_yaw = {yaw: view(yaw, own, bake, fields, args.casas, args.ganado) for yaw in range(0, 360, 45)}
 
