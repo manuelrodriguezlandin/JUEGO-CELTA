@@ -31,8 +31,8 @@
   {
    "nombre": "SM_Herr_Hoz",
    "obra": "herramienta",
-   "ficha": "Hoz de hierro con espiga en mango de madera (12 cm, 3,0 × 2,6 cm) y virola con remache; hoja en media luna abierta de unos 40 cm por el lomo, 3,2 cm en el talón y 1,3 cerca de la punta, con el filo por dentro: 34 cm de alto y 29 de ancho.",
-   "certeza": "consenso: hoces de hierro en Galicia desde la de Torroso (fin del s. VII a. C.) y en el Hierro II, pocas y valiosas; [RECONSTRUCCIÓN] la forma, la espiga y las medidas (35-50 cm, 0,25-0,5 kg; decoracion-y-objetos-personales.md 2.7)",
+   "ficha": "Hoz de hierro de enmangue tubular, como la de Torroso: la base de la hoja enrollada en un cubo abierto de 5,6 cm que abraza el mango de madera (asoman 9 cm, 3,0 × 2,6 cm), con un clavo; hoja en media luna abierta de unos 40 cm por el lomo, 3,2 cm en el arranque y 1,3 cerca de la punta, con el filo por dentro: 34 cm de alto y 29 de ancho.",
+   "certeza": "consenso: hoces de hierro en Galicia desde la de Torroso (fin del s. VII a. C.) y en el Hierro II, pocas y valiosas; enmangue tubular, de la única pieza gallega leída (Torroso; Iria, 25-12); [RECONSTRUCCIÓN] la forma de la hoja, las mellas del filo y las medidas (35-50 cm, 0,25-0,5 kg; decoracion-y-objetos-personales.md 2.7)",
    "pivote": "agarre",
    "colision": false,
    "tareas": [],
@@ -73,110 +73,110 @@
    "lods": [
     {
      "archivo": "SM_Herr_Hoz_LOD0.fbx",
-     "triangulos": 888,
-     "vertices": 452,
+     "triangulos": 1192,
+     "vertices": 604,
      "slots": [
       "hierro",
       "madera_mango"
      ],
      "caja_cm": [
       [
+       -1.7,
        -1.6,
-       -1.4,
-       -6.5
+       -6.8
       ],
       [
        27.8,
-       1.4,
+       1.6,
        27.5
       ]
      ],
      "caja_unreal_cm": [
       [
+       -1.7,
        -1.6,
-       -1.4,
-       -6.5
+       -6.8
       ],
       [
        27.8,
-       1.4,
+       1.6,
        27.5
       ]
      ]
     },
     {
      "archivo": "SM_Herr_Hoz_LOD1.fbx",
-     "triangulos": 348,
-     "vertices": 180,
+     "triangulos": 412,
+     "vertices": 214,
      "slots": [
       "hierro",
       "madera_mango"
      ],
      "caja_cm": [
       [
+       -1.7,
        -1.6,
-       -1.4,
-       -6.5
+       -6.8
       ],
       [
        27.5,
-       1.4,
+       1.6,
        28.2
       ]
      ],
      "caja_unreal_cm": [
       [
+       -1.7,
        -1.6,
-       -1.4,
-       -6.5
+       -6.8
       ],
       [
        27.5,
-       1.4,
+       1.6,
        28.2
       ]
      ]
     },
     {
      "archivo": "SM_Herr_Hoz_LOD2.fbx",
-     "triangulos": 180,
-     "vertices": 96,
+     "triangulos": 204,
+     "vertices": 108,
      "slots": [
       "hierro",
       "madera_mango"
      ],
      "caja_cm": [
       [
-       -1.6,
-       -1.2,
-       -6.5
+       -1.7,
+       -1.5,
+       -6.8
       ],
       [
        26.9,
-       1.2,
+       1.5,
        29.7
       ]
      ],
      "caja_unreal_cm": [
       [
-       -1.6,
-       -1.2,
-       -6.5
+       -1.7,
+       -1.5,
+       -6.8
       ],
       [
        26.9,
-       1.2,
+       1.5,
        29.7
       ]
      ]
     }
    ],
-   "pregunta": "La forma de la hoja (media luna abierta, espiga y virola): ¿hay alguna hoz castreña del Hierro II publicada con dibujo? La de Torroso es de enmangue tubular y pequeña."
+   "pregunta": "Laguna (Iria, 25-12): no hay hoz castreña del Hierro II publicada con dibujo que se haya leído; la media luna abierta vale como reconstrucción."
   },
   {
    "nombre": "SM_Herr_Hacha",
    "obra": "herramienta",
-   "ficha": "Hacha de hierro de ojo: cabeza de 15 cm del talón al filo, filo de 8,5 cm; mango de 66 cm, oval de 3,6 × 2,7 cm, con ensanche en el extremo y la cuña asomando sobre el ojo.",
+   "ficha": "Hacha de hierro de ojo: cabeza de 15 cm del cotillo al filo, filo de 8,5 cm; mango de 66 cm, oval de 3,6 × 2,7 cm, con ensanche en el extremo y la cuña asomando sobre el ojo.",
    "certeza": "consenso: hachas de hierro en el Hierro II; [RECONSTRUCCIÓN] el tipo (de ojo, frente a la de cubo o de apéndices), el mango y las medidas (50-70 cm, 1-1,8 kg)",
    "pivote": "agarre",
    "colision": false,
@@ -347,12 +347,12 @@
      ]
     }
    ],
-   "pregunta": "¿Hacha de ojo o de cubo hacia el 300 a. C. en el noroeste? He hecho la de ojo, la del corte de la cabaña."
+   "pregunta": "Respondida (Iria, 25-12): de ojo, como [RECONSTRUCCIÓN]; de cubo con ataduras, no (recuerda al Bronce Final)."
   },
   {
    "nombre": "SM_Herr_Azada",
    "obra": "herramienta",
-   "ficha": "Azada de madera de horcón de roble: mango de 112 cm y 3,4 cm de grueso, sin corteza y pulido por las manos; la hoja es la otra rama aplanada, 26 × 9 cm, 2,2 cm de grueso en el talón y 0,9 en la punta gastada, a 68 grados del mango; barro en la hoja (G).",
+   "ficha": "Azada de madera de horcón de roble: mango de 112 cm y 3,4 cm de grueso, sin corteza y pulido por las manos; la hoja es la otra rama aplanada, 26 × 9 cm, 2,2 cm de grueso en la raíz y 0,9 en la punta gastada, a 68 grados del mango; barro en la hoja (G).",
    "certeza": "[RECONSTRUCCIÓN]: azada o laya de madera (Iria, 16-12: sin azadas ni palas de hierro; en el juego, «de madera»); horcón natural por analogía etnográfica",
    "pivote": "agarre",
    "colision": false,
@@ -523,12 +523,12 @@
      ]
     }
    ],
-   "pregunta": "¿Vale el horcón natural (rama y mango de una pieza) o preferirías una hoja de madera encajada en el mango?"
+   "pregunta": "Respondida (Iria, 25-12): el horcón vale; con azada se golpea de arriba abajo (gesto «cavar»)."
   },
   {
    "nombre": "SM_Herr_Cantaro",
    "obra": "recipiente",
-   "ficha": "Cántaro del agua a mano, oscuro y bruñido: 33 cm de alto, 26 de panza y 16 de boca con el borde vuelto; unos 9-10 L. En el hombro, una banda incisa (dos líneas y un zigzag de 16 dientes). Sin asas: a la cabeza con rodilla de paño, a la cadera o en brazos.",
+   "ficha": "Cántaro del agua a mano, oscuro, con bruñido satinado y desigual y algo asimétrico (boca oval y ladeada): 33 cm de alto, 26 de panza y 16 de boca con el borde vuelto; unos 9-10 L. En el hombro, una banda incisa (dos líneas y un zigzag de 16 dientes). Sin asas: a la cabeza con rodilla de paño, a la cadera o en brazos. La banda va hundida, nunca en relieve.",
    "certeza": "consenso: cerámica a mano y oscura, con incisión (todo el Hierro), sin torno ni estampillado; [RECONSTRUCCIÓN] la forma, la capacidad y llevarlo a la cabeza (analogía gallega, decoracion-y-objetos-personales.md 2.3); [SIN VERIFICAR] el motivo concreto de la incisión en el 300 a. C.",
    "pivote": "suelo",
    "colision": false,
@@ -639,95 +639,95 @@
      ],
      "caja_cm": [
       [
+       -13.0,
        -13.1,
-       -13.3,
        0.0
       ],
       [
-       13.1,
        13.3,
+       13.4,
        32.6
       ]
      ],
      "caja_unreal_cm": [
       [
-       -13.1,
-       -13.3,
+       -13.0,
+       -13.4,
        0.0
       ],
       [
-       13.1,
        13.3,
+       13.1,
        32.6
       ]
      ]
     },
     {
      "archivo": "SM_Herr_Cantaro_LOD1.fbx",
-     "triangulos": 1664,
-     "vertices": 896,
+     "triangulos": 1920,
+     "vertices": 1024,
      "slots": [
       "ceramica"
      ],
      "caja_cm": [
       [
+       -13.0,
        -13.1,
-       -13.3,
-       -0.0
+       0.0
       ],
       [
-       13.1,
        13.3,
+       13.4,
        32.6
       ]
      ],
      "caja_unreal_cm": [
       [
-       -13.1,
-       -13.3,
-       -0.0
+       -13.0,
+       -13.4,
+       0.0
       ],
       [
-       13.1,
        13.3,
+       13.1,
        32.6
       ]
      ]
     },
     {
      "archivo": "SM_Herr_Cantaro_LOD2.fbx",
-     "triangulos": 832,
-     "vertices": 448,
+     "triangulos": 960,
+     "vertices": 512,
      "slots": [
       "ceramica"
      ],
      "caja_cm": [
       [
+       -13.0,
        -13.1,
-       -13.3,
-       -0.0
+       0.0
       ],
       [
-       13.1,
        13.3,
+       13.4,
        32.6
       ]
      ],
      "caja_unreal_cm": [
       [
-       -13.1,
-       -13.3,
-       -0.0
+       -13.0,
+       -13.4,
+       0.0
       ],
       [
-       13.1,
        13.3,
+       13.1,
        32.6
       ]
      ]
     }
    ],
-   "pregunta": "¿Le pongo asas (de cinta u orejetas) o lo dejo sin asas? ¿Vale el zigzag entre dos líneas en el hombro?"
+   "pregunta": "Respondida (Iria, 25-12): sin asas; el zigzag entre dos líneas incisas vale como [RECONSTRUCCIÓN]."
   },
   {
    "nombre": "SM_Herr_Cesto_Mano",
@@ -1046,7 +1046,7 @@
      ]
     }
    ],
-   "pregunta": "¿Fusayola abajo (huso de caída) o arriba? He puesto la de abajo, la más corriente en la analogía."
+   "pregunta": "Respondida (Iria, 25-12): fusayola abajo, como [RECONSTRUCCIÓN] (ningún dato del noroeste decide)."
   },
   {
    "nombre": "SM_Herr_Lanza",
@@ -1222,13 +1222,13 @@
      ]
     }
    ],
-   "pregunta": "¿Una sola lanza larga o mejor una jabalina de 1,5-1,7 m para la lucha corta? Las dos caben con la misma punta."
+   "pregunta": "Respondida (Iria, 25-12): esta lanza para la guardia; más adelante, una jabalina de 1,5-1,7 m con la misma punta para el monte, la caza y la fiesta."
   },
   {
    "nombre": "SM_Herr_Caetra",
    "obra": "arma",
-   "ficha": "Caetra: escudo redondo de 58 cm de madera forrada de cuero, la cara un poco abombada (2,5 cm), umbo de 15 cm forrado de cuero y borde de cuero enrollado; detrás, el hueco del umbo con una correa para el puño y la correa para colgarla del hombro.",
-   "certeza": "consenso en la iconografía (la caetra de las estatuas, cronología [DEBATIDO]); escudo pequeño colgado con correas, «sin asas ni abrazaderas» (Estrabón III 3, 6, lusitanos); [RECONSTRUCCIÓN] el forro, el umbo y la correa del puño",
+   "ficha": "Caetra: escudo redondo de 58 cm de madera forrada de cuero, la cara un poco abombada (2,5 cm), umbo de 15 cm forrado de cuero y borde de cuero enrollado; detrás, sin asa propia: la correa de colgar, clavada a los dos lados del umbo, cruza el hueco y el puño la agarra ahí; luego sube al hombro izquierdo (en la malla, floja por la espalda del escudo).",
+   "certeza": "consenso en la iconografía (la caetra de las estatuas, cronología [DEBATIDO]); escudo pequeño colgado con correas (Estrabón III 3, 6, lusitanos; «sin asas ni abrazaderas», [SIN VERIFICAR] hasta cotejarlo); [RECONSTRUCCIÓN] el forro, el umbo y agarrarla por la correa. Códice: «cómo se sujetaba en la mano no lo sabemos; Estrabón dice que iba colgado con correas y sin asas»",
    "pivote": "agarre",
    "colision": false,
    "tareas": [],
@@ -1236,32 +1236,32 @@
    "agarres": [
     {
      "socket": "Agarre_I",
-     "que": "puño izquierdo en la correa del hueco (el antebrazo sale por la izquierda, -Y)",
+     "que": "puño izquierdo sobre la correa de colgar, en el tramo que cruza el hueco del umbo (la correa sigue hasta el hombro)",
      "pos_cm": [
-      -1.07,
+      -2.45,
       0.0,
       0.0
      ],
      "eje_x": [
       0.0,
-      0.0,
-      1.0
+      1.0,
+      0.0
      ],
      "eje_z": [
-      -1.0,
       0.0,
-      0.0
+      0.0,
+      -1.0
      ],
      "unreal": {
       "ubicacion_cm": [
-       -1.07,
+       -2.45,
        -0.0,
        0.0
       ],
       "rotacion": [
+       -180.0,
        0.0,
-       90.0,
-       -0.0
+       -90.0
       ]
      }
     }
@@ -1269,15 +1269,16 @@
    "lods": [
     {
      "archivo": "SM_Herr_Caetra_LOD0.fbx",
-     "triangulos": 5676,
-     "vertices": 2910,
+     "triangulos": 5948,
+     "vertices": 3048,
      "slots": [
       "madera",
+      "hierro",
       "cuero"
      ],
      "caja_cm": [
       [
-       -6.0,
+       -3.2,
        -29.6,
        -29.6
       ],
@@ -1289,7 +1290,7 @@
      ],
      "caja_unreal_cm": [
       [
-       -6.0,
+       -3.2,
        -29.6,
        -29.6
       ],
@@ -1302,15 +1303,16 @@
     },
     {
      "archivo": "SM_Herr_Caetra_LOD1.fbx",
-     "triangulos": 1520,
-     "vertices": 800,
+     "triangulos": 1612,
+     "vertices": 848,
      "slots": [
       "madera",
+      "hierro",
       "cuero"
      ],
      "caja_cm": [
       [
-       -6.0,
+       -3.2,
        -29.5,
        -29.5
       ],
@@ -1322,7 +1324,7 @@
      ],
      "caja_unreal_cm": [
       [
-       -6.0,
+       -3.2,
        -29.5,
        -29.5
       ],
@@ -1335,10 +1337,11 @@
     },
     {
      "archivo": "SM_Herr_Caetra_LOD2.fbx",
-     "triangulos": 516,
-     "vertices": 276,
+     "triangulos": 636,
+     "vertices": 340,
      "slots": [
       "madera",
+      "hierro",
       "cuero"
      ],
      "caja_cm": [
@@ -1367,7 +1370,7 @@
      ]
     }
    ],
-   "pregunta": "La empuñadura: Estrabón dice que va colgada con correas y sin asas; he puesto una correa de cuero en el hueco del umbo para el puño. ¿Lo ves bien o la quieres sin nada para la mano?"
+   "pregunta": "Respondida (Iria, 25-12): sin asa propia; el puño agarra la correa de colgar."
   },
   {
    "nombre": "SM_Herr_Cuchillo",
