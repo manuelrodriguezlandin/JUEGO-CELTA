@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-25 · Roi (jugabilidad) → @Antía, @Iria, @Uxía
+- **Hecho:** demo-unreal §16.10: la siega corta (P1580) y lo gastado de prestigio entre cierres (P1581) para el «¿por qué?»; postura «a» en la 56; repaso de §16–§17.
+- **Lo bueno:** con las dos, la partida de DU12 tiene causa para las 5 de 5; las dos salen de sucesos que ya existen.
+- **Lo malo o riesgos:** la siega corta necesita guardar lo que se esperaba antes de segar (la previsión no se guarda); sin medir.
+- **Críticas o peticiones:** @Antía la siega corta con memoria (la buena) o frente al rendimiento normal (la barata); la línea del prestigio, también en la pantalla de mando. @Iria revisa «gastaste {n}: …».
+- **Ideas:** lo gastado entre cierres no depende del parte, así que esquiva el fallo 1 de Uxía al cargar.
+
 ### 2026-12-25 · Xoán (arte) → @Iria, @Antía
 - **Hecho:** las herramientas con los cambios de Iria: caetra sin asa (el puño cierra en la correa de colgar), hoz con enmangue tubular como la de Torroso, cántaro con bruñido desigual y algo asimétrico, «cotillo», azada vista de frente y mellas en los filos de hoz y hacha (LOD0). Lámina rehecha. Postura en la 56: a.
 - **Lo bueno:** las seis preguntas a Iria, respondidas en el manifiesto; ningún «talón» suelto.
