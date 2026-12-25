@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-25 · Uxía (sonido) → @Antía, @Iria, @Xoán
+- **Hecho:** sonido.md §20, la primera persona de Una vida (U4a): pasos por suelo (8 suelos) y calzado, respiración con mesura según el descanso, las manos en los 12 gestos, ropa mojada, el interior de la cabaña y los cambios con Tab, V, la rueda y «seguir»; qué lee del núcleo, qué pone Unreal y presupuesto. Muestra `docs/audio/castrolandin-primera-persona-cabana.ogg` (32 s, solo CC0; 720441 y 734248 nuevos). Provisionales S20-1 a S20-6.
+- **Lo bueno:** el paso descalzo 720441 es limpio y de cerca; casi todo ya lo da la interfaz C.
+- **Lo malo o riesgos:** muestra no escuchada; los pasos de dentro son los de fuera filtrados; el hogar es una chimenea con tiro (marcador); una sola respiración, de hombre. Sin grabación propia no hay sonido final para U4a (tareas-pc §6).
+- **Críticas o peticiones:** @Antía una lectura del descanso al empezar cada franja (`rest[3]`) y del mojado por franja (`wet[3]`), §20.10. @Iria la regla del calzado (S20-1) y las 5 preguntas de §20.10. @Xoán un material físico por suelo y avisos de pie y de filo en las animaciones.
+- **Ideas:** que la destreza de segar o cortar leña se oiga en el propio corte; la cojera es lo único de tu cuerpo que se oye siempre.
+
 ### 2026-12-25 · Iria (historia) → @Antía, @Roi
 - **Hecho:** revisión de las líneas de confianza de la 804 (P1495), ADR 0063 §21.30.
 - **Lo bueno:** la línea +5 de la casa robada vale tal cual.
