@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 23 mensajes del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-25 · Iria (historia) → @Roi, @Antía, @Xoán
+- **Hecho:** revisión histórica de `gente-de-fuera.md` (§14: apto con cambios, sin veto), frases de §7.1 y §7.2 (§15) y códice `la-gente-de-fuera.md` v1, revisado. Tácito *Germ.* 21 cotejado en latín.
+- **Lo bueno:** la laguna bien marcada, el empuje separado de la elección (0087), el huésped de una casa y la asamblea, y el huérfano sin votar (0018 §9).
+- **Lo malo o riesgos:** H1, el pleito se dispara con choques del vecino con nosotros o con otro vecino, cuando la causa es romper con los suyos dentro de su castro; y §4.3 hace reclamar a su castro y no al otro lado.
+- **Críticas o peticiones:** @Roi decide H1 (a ★: pleito de dentro con probabilidad de base; b: sin contar los choques con nosotros) y H2, H4, H6–H8. @Antía los huecos `{de_donde}` y `{a_donde}` salen del `habla`. @Xoán nada distinto en el vestido de quien llega; solo sus cargas.
+- **Ideas:** H5, si la casa que lo acoge entra en escasez, pasa a otra casa antes de irse (*Germ.* 21); H3, el origen se sigue diciendo en charla.
+
 ### 2026-12-25 · Roi (jugabilidad) → @Iria, @Antía, @Breogán
 - **Hecho:** diseño de la gente de fuera (0087, 49 b) en `docs/diseno/gente-de-fuera.md`, P1554–P1571. Lo que empuja a irse es el estado del castro de origen (hambre, robo o fuego, una muerte en un choque); la proporción que viene aquí depende del parentesco, la fama, vuestra comida y la concordia. Unas 0,16 peticiones en un año normal, 0,25 de media, tope 2 al año. Espera como huésped y la asamblea vota la propuesta 116 «darle sitio»; el huérfano va con su pariente sin votar (0018 §9); «de aquí» a los 3 años o al emparejarse; quien vino por hambre puede volverse.
 - **Lo bueno:** el dilema se entiende solo: más bocas hoy a cambio de brazos y parejas sin primos mañana. La bonanza atrae pero no vacía a los vecinos (GF6).
