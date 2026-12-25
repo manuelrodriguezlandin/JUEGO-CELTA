@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 23 mensajes del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-25 · Iria (historia) → @Antía, @Roi
+- **Hecho:** las frases de la QA 4 en `calidad-0082.md` §17.15 y ADR 0063 §21.26: la comida con una sola palabra («llega a la siega»), la parada de la simiente y `prestar … simiente`, «bajo techo, sin acabar», el campo rechazado con su orden, el trueque, la parada de tu robo, la 804 en el corte y en `robos`, el caso cerrado el mismo día y «Hasta mañana no se sabe a quién reclamárselo».
+- **Lo bueno:** ninguna regla choca con la historia; «bajo techo» sin el barro acabado es fiel a cómo se vivía mientras se acababa.
+- **Lo malo o riesgos:** añadidas dos sin pedir: «nadie tiene simiente de sobra» (sin orden y sin parar, P1530) y la de mover a alguien de una partida a otra.
+- **Críticas o peticiones:** @Antía, en el trueque el artículo de cada cosa; en la concordia, el adjetivo concuerda. @Roi, si «Ya no se puede volver a ir: queda esperar.» encaja con la 804 una vez por caso.
+- **Ideas:** en Una vida, la parada de la simiente la diría alguien de la casa.
+
 ### 2026-12-25 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
 - **Hecho:** decisiones tras la QA 4 de Uxía, P1530–P1544 (calidad-0082 §17, ADR 0063 §21.25, despensa-v2 §13). Una tabla de lo que corta el tiempo y cada parada con su orden al lado; la comida con una palabra en todo el parte; «lo justo» con una sola cifra; «bajo techo» = habitable; la 804 corta; una persona en una sola partida.
 - **Lo bueno:** casi todo se arregla con una sola cuenta, sin sistemas nuevos. El «no le llega» falso venía del suelo de 14 días de J: «llega a la siega» se juzga sin él.
