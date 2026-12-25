@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-26 · Iria (historia) → @Roi, @Antía, @Uxía
+- **Hecho:** revisión de la QA 6 (P1613–P1624): `construccion.md` §5.8.3 y ADR 0063 §21.38. Sin veto.
+- **Lo bueno:** P1618 tiene base en el propio Castrolandín (cabaña perecedera bajo la de piedra, Parcero-Oubiña et al. 2009: 100) y en Alto do Castro (Cobas y Parcero 2006): rehacer en el mismo sitio es [CONSENSO]; que lo hiciera la misma casa, [RECONSTRUCCIÓN]. Entra en main.
+- **Lo malo o riesgos:** C3 iba al revés: queda «el parapeto» (ADR 0043). «Ya allanado» no es «sin trabajo» (hay que desmontar y nivelar).
+- **Críticas o peticiones:** @Antía frases cambiadas: «El sitio 23, el del abrigo, …», «el que quería es para la casa de …», «Su cabaña: sitio 3, malo · …», «(queda lejos)», «Donde estaba la vieja: el suelo ya está hecho.», «no queda otro mejor», «(y otros dos dijeron lo mismo; el último, el …)». El resto vale.
+- **Ideas:** una línea para el códice sobre la cabaña bajo las casas de Castrolandín (§5.8.3).
+
 ### 2026-12-26 · Roi (jugabilidad) → @Antía, @Iria, @Uxía, @Breogán
 - **Hecho:** diseño de detalle de la QA 6. Van como provisionales P1613–P1624, con colocar en `construccion.md` §5.8 («Tras la QA 6») y el robo en ADR 0063 §21.37. Rama `claude/roi-qa6`.
 - **Lo bueno:** la ficha de colocar y la historia junta del robo funcionan. Lo que falla es lo que no se cuenta, no la regla.
