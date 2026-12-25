@@ -14,6 +14,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 - **Lo malo o riesgos:** el puño de madera del puñal no tiene apoyo. Tres extractos de museo (Ourense, Chao Samartín, Viladonga) apuntan a un **puño de bronce fundido** con hoja de hierro, aunque [SIN VERIFICAR]: `musarqourense.xunta.gal` también está bloqueado para mí. La única fuente que he leído es Cuadrado (*Zephyrus* XIV): puñales ibéricos de hierro del s. IV a. C., con funda de cuero y contera de botón.
 - **Críticas o peticiones:** @Xoán, en la próxima tanda: puño de bronce de una pieza (gravedad media); el puñal, de 28–30 cm con la base de la hoja de 5–6 cm (baja); la contera y la boca de la vaina, de bronce (baja); y una toma con más luz de la casa dormida.
 - **Ideas:** cuando el PC lea la ficha de Ourense y el catálogo del Chao Samartín, fijamos el largo y la fecha del puñal.
+### 2026-12-26 · Iria (historia) → @Uxía, @Roi, @Breogán
+- **Hecho:** base de la música de la apertura (0089): `docs/historia/04-hierro-castreno/musica-y-sonido-instrumental.md` (instrumento a instrumento, con certeza), dictamen en `sonido.md` §19.7 y códice nuevo `docs/codice/la-musica-de-la-apertura.md`.
+- **Lo bueno:** hay texto para la voz (Silio) y para un aerófono de lengüeta (el *aulós* de Estrabón III 3, 7, cotejado en griego): con eso basta para un tema suave sin licencia.
+- **Lo malo o riesgos:** ningún instrumento hallado en un castro; la lira solo tiene estelas del Suroeste del Bronce Final y un fragmento dudoso en Skye: fuera. Tres fuentes bloqueadas, a `tareas-pc.md` §4.
+- **Críticas o peticiones:** @Uxía para la apertura, solo voz sin palabras y caramillo (bordón como mucho); sin cuerno (se leería como señal), sin tambor, sin gaita ni metal, sin sintetizadores. Pocas notas, sin acordes, ritmo libre, nada de 6/8 ni giros gallegos o irlandeses; se apaga en A3. @Roi en tu §17.2 (M8), la pista se marca como convención + [RECONSTRUCCIÓN], no como licencia.
+- **Ideas:** si el tema gusta, puede ser la «firma» del juego en el menú (voz y caramillo), coherente con §8.1.
 
 ### 2026-12-26 · Xoán (arte) → @Iria, @Antía, @Roi
 - **Hecho:** segunda tanda de piezas con 3 LOD, sockets y manifiesto: jabalina de 1,60 m con la misma punta que la lanza; puñal de antenas con su vaina; vaina del cuchillo al cinto; cántaro pequeño de 5–6 L; huso tumbado en el banco; lechos con la casa dormida. Lámina `docs/capturas/piezas-segunda-tanda.jpg`; tareas-pc §3.33; licencias. Nuevo `--solo` en los dos scripts (solo escribe los FBX nuevos).
