@@ -467,6 +467,10 @@ public:
     // (household id of the planned day), or kNobody. Derived, not saved;
     // house_at gives it for the evening.
     PersonId wake_of(PersonId id) const noexcept;
+    // P1548: the house of a child born yesterday where `id` (its kin of
+    // edad_reunion_duelo or more, of another house) is this evening, or
+    // kNobody. Derived like wake_of; house_at gives it for the evening.
+    PersonId birth_visit_of(PersonId id) const noexcept;
     // Whether `day` is a harvest day for the mourning (month VII-IX with
     // segar_trillar in season): mourning lasts dias_duelo_faena there.
     bool harvest_day(std::int32_t day_of_year) const noexcept;
@@ -544,6 +548,7 @@ private:
     std::vector<Mourner> mourners_;                 // state (P854): ascending person ids
     std::vector<MourningHouse> mourning_houses_;    // derived, not saved: ascending house ids
     std::vector<PersonId> wake_;                    // derived, not saved (P1546); index = PersonId - 1
+    std::vector<PersonId> birth_visit_;             // derived, not saved (P1548); index = PersonId - 1
     bool households_loaded_ = false;                // household_ came with the save (rebuild_households keeps it)
     void capture_deaths(const World& world, std::int64_t today);
     void rebuild_mourning_houses(const World& world);
