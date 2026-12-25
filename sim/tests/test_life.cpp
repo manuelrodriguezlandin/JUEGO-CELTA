@@ -15,6 +15,7 @@
 #include "galsim/event_kinds.hpp"
 #include "galsim/zones.hpp"
 #include "galsim/food.hpp"
+#include "galsim/larder.hpp"
 #include "galsim/life.hpp"
 #include "galsim/orders.hpp"
 #include "galsim/scenario.hpp"
@@ -409,38 +410,63 @@ TEST_CASE("Una vida in the text: three cards, no organiser, and the person chose
     CHECK(led);
 }
 
-TEST_CASE("Life: El común stops when a house is left with food for two weeks and for one, not again before the rearm (P522)") {
+TEST_CASE("Life: El común stops for the food only when a house in escasez does not reach the harvest, with an order (P1536, P1538)") {
     std::int64_t warned = 0;
-    for (std::uint64_t seed = 1; seed <= 8 && warned == 0; ++seed) {
-        FoundingSetup c = founding(seed, play_mode::kCommon);
+    std::int64_t seeds_cut = 0;
+    for (std::uint64_t run = 1; run <= 12; ++run) {
+        const std::uint64_t seed = (run - 1) % 6 + 1;
+        FoundingOptions options;
+        options.larder = true;
+        options.prestige = true;
+        FoundingSetup c = create_founding(seed, from_bce(300), GALSIM_DATA_DIR, options);
+        REQUIRE_MESSAGE(c, c.error);
+        if (run > 6) c.food->force_next_year(food_code::kBadYear);  // the second half: a bad year
         World& w = *c.world;
         const LifeParams& p = c.life->data().params;
-        std::map<std::pair<std::uint64_t, std::uint8_t>, std::int64_t> last;
-        for (int d = 0; d < 2 * kDaysPerYear; ++d) {
+        std::map<std::uint64_t, std::int64_t> first;
+        std::map<std::pair<std::uint64_t, std::uint8_t>, std::int64_t> seed_cut;
+        bool any = false;
+        for (int d = 0; d < (run > 6 ? 2 : 1) * kDaysPerYear; ++d) {
             w.step_days(1);
             const std::int64_t today = w.days_elapsed();
-            for (const TimeCut& t : c.life->common_cuts(w, c.founded)) {
-                if (t.kind != cut_code::kFoodLow) continue;
+            const std::vector<TimeCut> cuts = c.life->common_cuts(w, c.founded);
+            // Asked twice the same day, the same cuts (the text and Unreal may both ask).
+            CHECK(cuts.size() == c.life->common_cuts(w, c.founded).size());
+            for (const TimeCut& t : cuts) {
+                if (t.kind != cut_code::kFoodLow && t.kind != cut_code::kSeedLow) continue;
                 ++warned;
-                CHECK((t.detail == p.food_warn_days || t.detail == p.food_warn_last_days));
-                // The house is at or under the mark today and was over it before today's meals.
-                bool found = false;
-                for (const HouseFood& h : c.food->houses(w, c.founded)) {
-                    if (h.house != t.who) continue;
-                    found = true;
-                    const std::int64_t stores = h.food + h.acorns + h.reserve;
-                    const std::int64_t line = h.need_day * t.detail;
-                    CHECK(stores <= line);
-                    CHECK(stores + h.need_day * std::max<std::int32_t>(h.ration_pct, 1) / 100 > line);
+                any = true;
+                const LarderHouse* h = c.larder->house(c.founded, static_cast<PersonId>(t.who));
+                REQUIRE(h != nullptr);
+                const std::vector<HouseFood> hs = c.food->houses(w, c.founded);
+                if (t.kind == cut_code::kFoodLow) {
+                    CHECK(h->state[larder_code::kFood] == larder_code::kScarce);
+                    CHECK_FALSE(h->reaches_harvest());
+                    CHECK((t.detail == 1 || t.detail == 2));
+                    CHECK((c.food->lend_suggestion(w, c.founded, hs, h->house) != kNobody || c.food->reserve_possible(w, c.founded, hs, h->house)));
+                    if (t.detail == 1) {
+                        const auto [it, fresh] = first.try_emplace(t.who, today);
+                        if (!fresh) CHECK(today - it->second >= p.food_warn_rearm_days);
+                        it->second = today;
+                    } else {
+                        CHECK(first.count(t.who) == 1);
+                        CHECK(h->food < h->need_day * p.food_warn_last_days);
+                    }
+                } else {
+                    REQUIRE(t.detail < food_code::kCrops);
+                    CHECK(h->state[larder_code::kSeedFirst + t.detail] == larder_code::kScarce);
+                    CHECK(c.food->in_seed_ask_window(w, t.detail));
+                    CHECK(today % 7 == 0);
+                    CHECK(c.food->lend_suggestion(w, c.founded, hs, h->house, t.detail) != kNobody);
+                    const auto [it, fresh] = seed_cut.try_emplace({t.who, t.detail}, today);
+                    if (!fresh) CHECK(today - it->second >= kDaysPerYear / 2);
+                    it->second = today;
                 }
-                CHECK(found);
-                const auto [it, fresh] = last.try_emplace({t.who, t.detail}, today);
-                if (!fresh) CHECK(today - it->second >= p.food_warn_rearm_days);
-                it->second = today;
             }
         }
+        seeds_cut += any ? 1 : 0;
     }
-    MESSAGE("food warnings: " << warned);
+    MESSAGE("food and seed cuts: " << warned << " in " << seeds_cut << " of 12 games (6 with a bad year)");
     CHECK(warned > 0);
 }
 
@@ -576,7 +602,7 @@ TEST_CASE("Una vida in the text: QA 4 of Uxía (where she sleeps, the ration onc
         run(who);
         // The night's parte and «casa» say the same place (1).
         static const std::pair<const char*, const char*> kSame[] = {{"Duermes bajo tu techo", "bajo su techo"},
-                                                                    {"Duermes en la cabaña a medias", "en su cabaña a medias"},
+                                                                    {"Duermes bajo techo, en la cabaña sin acabar", "bajo techo, sin acabar"},
                                                                     {"Duermes en el abrigo", "en un abrigo"},
                                                                     {"Duermes en el castro viejo", "en Alto do Castro"},
                                                                     {"Duermes en casa de parientes", "con la casa de"}};

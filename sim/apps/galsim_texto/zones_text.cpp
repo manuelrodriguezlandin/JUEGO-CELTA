@@ -630,23 +630,46 @@ std::int64_t TextGame::house_day_kcal() const {
     return n > 0 ? sum / n : 0;
 }
 
+std::string TextGame::field_offer_hint(const Zone& z, PersonId refused) const {
+    const PersonId next = zones_->house_to_offer(world_, z, refused);
+    if (next == kNobody) {
+        return "Nadie más quiere ese campo. Déjalo, quítalo («zona quitar " + std::to_string(z.id) + "») o mándalo, si te siguen.";
+    }
+    // The name typed finds the person (find_people), or the number when it is not unique.
+    const PersonId head = house_head(next);
+    const bool unique = find_people(plain_name(head)).size() == 1;
+    const std::string word = unique ? plain_name(head) : std::to_string(next);
+    return "Ofréceselo a la casa de " + head_name(head) + ": «zona ofrecer " + std::to_string(z.id) + " " + word + "».";
+}
+
 void TextGame::show_zones(std::ostream& out) const {
     const ZonesData& d = zones_->data();
     const std::int64_t hd = house_day_kcal();
     const CastroZones* c = zones_->castro(castro_);
     const auto named = [&](PersonId id) { return name_of(id); };
-    if (c == nullptr) {
-        bool coming = false;
-        for (const Order& o : world_.orders().all()) {
-            coming = coming || (o.status == OrderStatus::kPending && order_kind::is_zone(o.kind));
+    // P1540 (Iria, calidad-0082 §17.15 5): what tomorrow's orders mark (the text already counts them, P686).
+    std::vector<std::string> coming;
+    for (const Order& o : world_.orders().all()) {
+        if (o.status != OrderStatus::kPending || o.kind != order_kind::kZoneMark || o.target != castro_) continue;
+        if (o.params[0] < 0 || static_cast<std::size_t>(o.params[0]) >= d.kinds.size() || o.params[1] < 0 ||
+            static_cast<std::size_t>(o.params[1]) >= d.sites.size()) {
+            continue;
         }
-        out << (coming ? "Las zonas que has marcado empiezan mañana, antes del trabajo (mira «mis-ordenes»).\n"
-                       : "Todavía no hay zonas: márcalas con «zona» (o «zona sugerir»).\n");
+        std::string item = lower_first(d.kinds[static_cast<std::size_t>(o.params[0])].name) + " en " + d.sites[static_cast<std::size_t>(o.params[1])].name;
+        if (o.params[2] != 0) item += " (para la casa de " + head_name(house_head(static_cast<PersonId>(o.params[2]))) + ")";
+        coming.push_back(item);
+    }
+    std::string coming_line;
+    for (std::size_t i = 0; i < coming.size(); ++i) coming_line += (i == 0 ? "" : i + 1 == coming.size() ? " y " : ", ") + coming[i];
+    if (c == nullptr) {
+        out << (!coming.empty() ? "Todavía no hay zonas. Mañana se marcan: " + coming_line + ".\n"
+                                : "Todavía no hay zonas: márcalas con «zona» (o «zona sugerir»).\n");
         return;
     }
     const std::int32_t month = month_of(world_.date().day_of_year);
     out << "Zonas de Castrolandín (" << season_name_es(season_of(world_.date().day_of_year))
         << "; lo de «esta estación» empieza a contar con ella):\n";
+    if (!coming.empty()) out << "  Mañana se marcan: " << coming_line << ".\n";
     for (const Zone& z : zones_->zones()) {
         if (!z.open || z.settlement != castro_) continue;
         const ZoneKind& k = d.kinds[z.kind];
@@ -656,8 +679,9 @@ void TextGame::show_zones(std::ostream& out) const {
         if (k.command == kHouse) {
             // QA 0082 (9): a field zone nobody took is not a field without a house: every house has
             // its field (the mountain's, «monte»); nobody works this zone.
-            out << " · " << (z.owner != kNobody ? "de la casa de " + named(z.owner)
-                                                : std::string("ninguna casa la ha cogido (el campo de cada casa, en «monte»)"));
+            // P1540: the house by its head; Iria's words for the field of each house (§17.15 5).
+            out << " · " << (z.owner != kNobody ? "de la casa de " + head_name(house_head(z.owner))
+                                                : std::string("ninguna casa la ha cogido (cada casa trabaja su campo; dónde está, en «monte»)"));
         } else if (z.people == 0 || z.kind == kPasture) {
             out << " · va quien quiera";
         } else {
@@ -681,12 +705,7 @@ void TextGame::show_zones(std::ostream& out) const {
                     break;
                 }
             }
-            const PersonId next = zones_->house_to_offer(world_, z, last_no);
-            out << "     nadie lo ha cogido: ";
-            if (next != kNobody) {
-                out << "ofrécelo a la casa de " << named(next) << " («zona ofrecer " << z.id << " " << next << "») o ";
-            }
-            out << "quítalo («zona quitar " << z.id << "»)\n";
+            out << "     " << field_offer_hint(z, last_no) << "\n";
         }
         // Today: who went, or why not.
         std::string who;
@@ -892,18 +911,18 @@ std::string TextGame::zone_event_line(const Event& e) const {
             if (z == nullptr || e.object == kNobody || e.object > all.size()) return {};
             const auto answer = static_cast<std::uint8_t>(e.value & 0xFF);
             const auto reason = static_cast<std::uint8_t>((e.value >> 8) & 0xFF);
-            if (answer == kYes) return "la casa de " + named(e.object) + " coge el campo " + of(d.sites[z->site].name) + ".";
-            std::string line = "la casa de " + named(e.object) + " no coge el campo " + of(d.sites[z->site].name) + ": «" +
-                               zone_reason_words(reason, all[e.object - 1].sex == Sex::Female) + "»" +
-                               (reason == kRather ? trust_words(e.object) : std::string()) + ".";
+            // P1540: one name per house, its head's (head_name(house_head)), as every screen.
+            const std::string house = "la casa de " + head_name(house_head(static_cast<PersonId>(e.object)));
+            if (answer == kYes) return house + " coge el campo " + of(d.sites[z->site].name) + ".";
+            // P1540 (Iria, calidad-0082 §17.15 5): what it costs, and the house to offer it to (never
+            // one that said no to that site, nor a sure «no»), with names, as it is typed.
+            const std::string why = reason == kFar ? std::string("le queda lejos")
+                                                   : "«" + zone_reason_words(reason, all[e.object - 1].sex == Sex::Female) + "»" +
+                                                         (reason == kRather ? trust_words(e.object) : std::string());
+            std::string line = house + " no quiere el campo " + std::to_string(z->id) + " " + of(d.sites[z->site].name) + ": " + why +
+                               ". Sin campo propio, su gente trabaja donde caiga, con más camino.";
             // The next house to ask (P514), if the field is still free.
-            if (z->open && z->owner == kNobody) {
-                const PersonId next = zones_->house_to_offer(world_, *z, e.object);
-                if (next != kNobody) {
-                    line += " Ofrécelo a la casa de " + named(next) + ": «zona ofrecer " + std::to_string(z->id) + " " +
-                            std::to_string(next) + "».";
-                }
-            }
+            if (z->open && z->owner == kNobody) line += " " + field_offer_hint(*z, static_cast<PersonId>(e.object));
             return line;
         }
         case event_kind::kZoneChanged: {

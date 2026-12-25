@@ -1088,9 +1088,9 @@ void TextGame::report(std::ostream& final_out) {
             }
             case event_kind::kFoodShortage:
                 if (static_cast<SettlementId>(e.object) != castro_) break;
-                lines.push_back(when + "en la casa de " + plain_name(e.subject) +
-                                " ven que la comida no llega a la siega (les queda para " + days_band(e.value * 7 / 10) +
-                                "): racionan y tiran de la bellota.");
+                // P1535: the house's caution, never «no llega» against the larder's rule ([→ IRIA]).
+                lines.push_back(when + "en la casa de " + plain_name(e.subject) + " racionan y tiran de la bellota, por si no llegan a " +
+                                harvest_words(e.day) + ".");
                 break;
             case event_kind::kSeedEaten:
                 if (static_cast<SettlementId>(e.object) != castro_) break;
@@ -1460,12 +1460,26 @@ void TextGame::report(std::ostream& final_out) {
         }
         tag_from(std::max(lines_before, info.size()), news_info(e));  // what the case did not tag itself
         if (lines.size() > lines_before) {  // P1451: the lines of a theft go together
-            const std::uint32_t st = story_of(e, static_cast<std::size_t>(&e - log_base));
+            std::uint32_t st = story_of(e, static_cast<std::size_t>(&e - log_base));
+            std::uint8_t sp = story_step(e.kind);
+            if (st == 0) {
+                // P1542 (calidad-0082 §17.9): a fight that is not a theft is a story too: what was said,
+                // «acabó a golpes», and then the wounds it left (kFightStory | the conflict).
+                constexpr std::uint32_t kFightStory = 0x40000000U;
+                const std::uint32_t id = e.kind == event_kind::kWound ? chase_code::wound_conflict_of(e.value)
+                                         : e.kind == event_kind::kConflictOpened || e.kind == event_kind::kConflictClosed
+                                             ? conflict_value::id_of(e.value)
+                                             : 0;
+                if (id != 0 && id < kFightStory) {
+                    st = kFightStory | id;
+                    sp = e.kind == event_kind::kWound ? std::uint8_t{6} : std::uint8_t{5};
+                }
+            }
             story.resize(lines.size(), 0);
             step.resize(lines.size(), 0);
             for (std::size_t i = lines_before; i < lines.size(); ++i) {
                 story[i] = st;
-                step[i] = story_step(e.kind);
+                step[i] = sp;
             }
         }
     }
@@ -2915,7 +2929,7 @@ std::string TextGame::sleeps_text(PersonId member, const ConstructionSystem* fro
             return w != nullptr && w->owner != kNobody ? "con la casa de " + plain_name(w->owner) : "con parientes";
         }
         // The same words as the night's parte (needs_code sites; QA 4 of Uxía, 1).
-        case build_code::kOwnHabitable: return "en su cabaña a medias";
+        case build_code::kOwnHabitable: return "bajo techo, sin acabar";  // P1539 (Iria, calidad-0082 §17.15 4)
         case build_code::kOwnFinished: return "bajo su techo";
         default: return "-";
     }

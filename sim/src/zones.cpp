@@ -1617,10 +1617,24 @@ PersonId ZonesSystem::house_to_offer(const World& world, const Zone& zone, Perso
             candidates[static_cast<std::size_t>(it - seen.begin())].second += adult ? 1 : 0;
         }
     }
+    // P1540: the houses whose last answer to a field of this site was «no».
+    std::vector<std::pair<PersonId, bool>> answered;  // (house, its last answer was «no»)
+    for (const Event& e : world.events().events()) {
+        if (e.kind != event_kind::kZoneOffered || e.object == kNobody || e.object > houses.size()) continue;
+        const Zone* offered = this->zone(static_cast<ZoneId>(e.subject));
+        if (offered == nullptr || offered->site != zone.site || offered->settlement != zone.settlement) continue;
+        const PersonId h = houses[e.object - 1];
+        const bool no = (e.value & 0xFF) != kYes;
+        auto it = std::find_if(answered.begin(), answered.end(), [&](const auto& a) { return a.first == h; });
+        if (it == answered.end()) answered.emplace_back(h, no);
+        else it->second = no;
+    }
     PersonId best = kNobody;
     Fixed best_chance = Fixed::zero();
     for (std::size_t i = 0; i < candidates.size(); ++i) {
         if (candidates[i].second == 0) continue;
+        if (std::any_of(answered.begin(), answered.end(), [&](const auto& a) { return a.first == seen[i] && a.second; })) continue;
+        if (yes_chance(candidates[i].first) <= Fixed::zero()) continue;  // the sure «no»
         bool has_field = false;
         for (const Zone& z : zones_) {
             if (z.open && z.kind == kField && z.owner != kNobody && z.owner <= houses.size() && houses[z.owner - 1] == seen[i]) {

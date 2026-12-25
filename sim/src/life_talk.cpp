@@ -1418,7 +1418,13 @@ std::int64_t LifeSystem::rumor_wait(const World& world, const TalkFact& fact, Pe
 std::uint8_t LifeSystem::food_light(PersonId who) const {
     if (larder_ == nullptr || agenda_ == nullptr || who == kNobody || !larder_->enabled_for(castro_)) return larder_code::kNoColour;
     for (const LarderHouse& h : larder_->houses(castro_)) {
-        if (std::find(h.members.begin(), h.members.end(), who) != h.members.end()) return h.colour[larder_code::kFood];
+        if (std::find(h.members.begin(), h.members.end(), who) == h.members.end()) continue;
+        // P1535 (calidad-0082 §17.3): «no llega» only by the rule of the larder (reaches_harvest);
+        // «justa» for escasez and justo por ahora that reach; «bien» above.
+        const std::uint8_t st = h.state[larder_code::kFood];
+        if (st == larder_code::kNoState) return larder_code::kNoColour;
+        if (!h.reaches_harvest()) return larder_code::kRed;
+        return st <= larder_code::kTight ? larder_code::kAmber : larder_code::kGreen;
     }
     return larder_code::kNoColour;
 }

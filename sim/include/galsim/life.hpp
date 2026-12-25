@@ -126,12 +126,13 @@ inline constexpr std::uint8_t kTaskDone = 6;     // a task of the house's work i
 inline constexpr std::uint8_t kDeath = 7;        // El común: someone of the castro died (who)
 inline constexpr std::uint8_t kChestIll = 8;     // El común: a mal de pecho (who)
 inline constexpr std::uint8_t kAssemblyEve = 9;  // El común: tomorrow is the assembly
-inline constexpr std::uint8_t kFoodLow = 10;     // El común: a house is left with food for detail days (who: the house)
+inline constexpr std::uint8_t kFoodLow = 10;     // El común: a house in «escasez» that does not reach the harvest (P1536; detail 1 first, 2 again; who: the house)
 inline constexpr std::uint8_t kConflict = 11;    // Una vida: her house in a fight or set aside (detail: cut_conflict; P806)
 inline constexpr std::uint8_t kPromiseTask = 12; // Una vida: the dawn of a promise whose task of her house changed (P966; who: with whom)
 inline constexpr std::uint8_t kFireEscape = 13;  // El común: the fire reached a field, a roof or a neighbour (detail mountain_code::kCutEscape; who: the house that answers) or a patch lost soil (kCutSoil)
 inline constexpr std::uint8_t kVisit = 15;       // Una vida: the evening of a visit (P1050; detail: promise_state; who: whom she visits)
 inline constexpr std::uint8_t kBurnEve = 14;     // El común: the eve of a common burn (detail kCutWind or kCutLate; who: the event 86's value)
+inline constexpr std::uint8_t kSeedLow = 16;     // El común: a house in «escasez» of seed in its asking window, nobody lent it (P1538; detail: crop; who: the house)
 }  // namespace cut_code
 namespace cut_conflict {
 inline constexpr std::uint8_t kFight = 1;     // a conflict of her house ended in a fight (who: the conflict)
@@ -174,8 +175,7 @@ struct LifeParams {
     std::int32_t max_per_day = 3;        // max_abordajes_dia
     std::int32_t recent_ill_days = 3;    // dias_enfermedad_reciente
     std::int32_t chats_that_cut = 1;     // charlas_que_cortan: the rest are said in passing (P501)
-    std::int32_t food_warn_days = 14;      // aviso_comida_dias: El común stops when a house is left with this (P522)
-    std::int32_t food_warn_last_days = 7;  // aviso_comida_dias_ultimo: and again with this
+    std::int32_t food_warn_last_days = 7;  // aviso_comida_dias_ultimo: the second cut of P1536, with this left (and P972)
     std::int32_t food_warn_rearm_days = 30;  // aviso_comida_rearme: the same warning, not again before this
     std::int32_t help_same_person_days = 7;  // ayuda_dias_misma_persona: the same person asks again from this (P546)
     std::int32_t help_max_week = 2;          // ayuda_max_semana: at most this many in any 7 days in a row (P546)
@@ -630,6 +630,8 @@ public:
     std::vector<TimeCut> life_cuts(const World& world, const DayStart& start) const;
     // The serious cuts of El común for the day just lived in `castro`.
     std::vector<TimeCut> common_cuts(const World& world, SettlementId castro) const;
+    // The food and seed cuts of common_cuts (P1536, P1538; read from the larder).
+    void food_cuts(const World& world, SettlementId castro, std::vector<TimeCut>& cuts) const;
 
     const LifeData& data() const noexcept { return data_; }
 

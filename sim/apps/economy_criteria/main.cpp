@@ -396,7 +396,7 @@ bool play(std::uint64_t seed, std::int64_t years, bool bad, bool detail, Totals&
                         classes += s.larder->class_grams(h, k) > 0 ? 1 : 0;
                     }
                     ++t.kinds_checks;
-                    const std::int64_t diff = kinds_sum - s.larder->food_kg(h);
+                    const std::int64_t diff = kinds_sum - s.larder->grain_kg(h);  // «de qué» is without the acorns (P1537)
                     t.kinds_fails += (diff < 0 ? -diff : diff) > classes ? 1 : 0;
                     for (std::size_t crop = 0; crop < food_code::kCrops; ++crop) {
                         if (h.area_m2[crop] <= 0) continue;

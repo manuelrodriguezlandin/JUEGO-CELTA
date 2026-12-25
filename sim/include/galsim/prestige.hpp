@@ -197,7 +197,7 @@ inline constexpr std::uint8_t kBad = 2;
 inline constexpr std::uint8_t kDispute = 1;       // a dispute inside: a = the house that complains, b = the accused
 inline constexpr std::uint8_t kLeaving = 2;       // talk of leaving: a = the house, b = the other
 inline constexpr std::uint8_t kDebt = 3;          // a debt overdue: a = the house that owes, b = the house owed (0: the castro)
-inline constexpr std::uint8_t kUnevenHunger = 4;  // a = a house below lo justo, b = a house above its margin
+inline constexpr std::uint8_t kUnevenHunger = 4;  // a = a house below lo justo, b = a house in «sobra» (P1535: S x (1 + histeresis))
 inline constexpr std::uint8_t kLowTrust = 5;      // a = the mean trust
 }  // namespace concord_code
 

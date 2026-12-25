@@ -15,6 +15,7 @@
 #include "galsim/construction.hpp"
 #include "galsim/event_kinds.hpp"
 #include "galsim/needs.hpp"
+#include "galsim/zones.hpp"
 #include "text_game.hpp"
 
 namespace galsim::text {
@@ -99,6 +100,8 @@ NewsInfo TextGame::news_info(const Event& e) const {
         case event_kind::kAcornFull: return house(e.subject, 4, news_group::kAcornFull);
         case event_kind::kStockpile: return NewsInfo{4};  // P1352: what changes by itself
         case event_kind::kOrderRejected: return NewsInfo{2};
+        // P1540: a field a house does not want asks you to decide (block 2, with its order beside it).
+        case event_kind::kZoneOffered: return (e.value & 0xFF) == zone_code::kYes ? house(e.object, 3) : house(e.object, 2);
         default: return NewsInfo{3};
     }
 }
@@ -145,7 +148,8 @@ void TextGame::join_news(std::vector<NewsLine>& news, const std::vector<NewsInfo
         }
     }
     for (const auto& [key, indices] : kinds) {
-        if (indices.size() < 3) continue;
+        // P1544 (calidad-0082 §17.9): the routine of block 4 joins from two; blocks 1-3 from three.
+        if (indices.size() < (key.first == 4 ? 2U : 3U)) continue;
         const std::uint8_t group = key.second;
         std::int64_t first = news[indices.front()].day;
         std::int64_t last = first;
@@ -194,7 +198,7 @@ void TextGame::join_news(std::vector<NewsLine>& news, const std::vector<NewsInfo
                        (fevers == 0 ? std::string(", ninguno con calentura") : ", " + std::to_string(fevers) + " con calentura") + ": " + names;
                 break;
             case news_group::kExhausted: body = "acaban el día agotados: " + names; break;
-            case news_group::kRation: body = "ven que la comida no llega a la siega y racionan: " + the_houses; break;
+            case news_group::kRation: body = "racionan y tiran de la bellota, por si no llegan a la siega: " + the_houses; break;  // P1535 ([→ IRIA])
             case news_group::kAcornFull: body = "ya tienen toda la bellota que pueden guardar: " + the_houses; break;
             case news_group::kFoodHelp: body = n + " veces una casa da comida a otra que se había quedado sin nada; reciben " + the_houses; break;
             case news_group::kSeedEaten: body = "se comen parte de la simiente: " + the_houses; break;

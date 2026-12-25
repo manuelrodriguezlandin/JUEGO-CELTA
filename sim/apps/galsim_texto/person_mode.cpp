@@ -817,8 +817,14 @@ void TextGame::write_night(std::ostream& out, ViewText& view) {
             did[s] = p != nullptr ? lower_first(slot_activity_name(led_, s, p->activity)) : std::string("nada");
         }
         const bool same = std::all_of(did.begin(), did.end(), [&](const std::string& x) { return x == did[0]; });
+        // P1541 (Iria, calidad-0082 §17.15 7): the same task morning and afternoon, once, «(todo el día)».
+        const bool day_long = !same && did[0] == did[1];
         out << "Hoy has hecho:";
-        for (std::size_t s = 0; s < (same ? 1 : agenda_code::kSlots); ++s) out << (s == 0 ? " " : " · ") << did[s];
+        if (day_long) {
+            out << " " << did[0] << " (todo el día) · " << did[2];
+        } else {
+            for (std::size_t s = 0; s < (same ? 1 : agenda_code::kSlots); ++s) out << (s == 0 ? " " : " · ") << did[s];
+        }
         out << ".\n";
         // With parto_casa: another woman of her house gave birth today.
         const std::span<const Person> all = copy.people().all();
@@ -835,7 +841,7 @@ void TextGame::write_night(std::ostream& out, ViewText& view) {
     }
     const NeedsSystem::PersonNeeds* n = copy_systems_.needs->person(led_);
     if (n != nullptr) {
-        static constexpr const char* kSite[] = {"bajo tu techo",          "en la cabaña a medias",
+        static constexpr const char* kSite[] = {"bajo tu techo",          "bajo techo, en la cabaña sin acabar",  // P1539 [→ IRIA]
                                                 "en casa de parientes",   "en el castro viejo",
                                                 "en el abrigo",           "al raso"};
         bool awake = false;
@@ -2002,11 +2008,24 @@ std::string TextGame::cut_words(const TimeCut& c) const {
         case cut_code::kVisit: return "vas a casa de los de " + said_name(house_head(static_cast<PersonId>(c.who)));
         case cut_code::kFireEscape:  // M1c, P1004, P1005 (Iria §10.19)
         case cut_code::kBurnEve: return mountain_cut_words(c);
-        case cut_code::kFoodLow:
-            return "a la casa de " + plain_name(house_head(static_cast<PersonId>(c.who))) + " le queda comida para " +
-                   (c.detail == 7    ? std::string("una semana")
-                    : c.detail == 14 ? std::string("dos semanas")
-                                     : std::to_string(c.detail) + " días");
+        case cut_code::kFoodLow: {
+            // P1536, P1531 ([→ IRIA]): in «escasez» and it does not reach the harvest, with the order beside it.
+            const auto house = static_cast<PersonId>(c.who);
+            const std::string hint = food_hint(house);
+            return "la casa de " + head_name(house_head(house)) + " está en escasez y no le llega la comida hasta " +
+                   harvest_words(world_.days_elapsed()) + (hint.empty() ? std::string() : ": " + hint);
+        }
+        case cut_code::kSeedLow: {
+            // P1538 (Iria, §17.15 3).
+            static constexpr const char* kCropWord[food_code::kCrops] = {"escanda", "cebada", "mijo", "panizo", "habas"};
+            const auto house = static_cast<PersonId>(c.who);
+            const std::size_t crop = c.detail < food_code::kCrops ? c.detail : 0;
+            const std::string hint = food_hint(house, crop);
+            std::string words = "a la casa de " + head_name(house_head(house)) + " no le llega la simiente de " + kCropWord[crop] + ".";
+            if (!hint.empty()) words += " " + hint;
+            if (!words.empty() && words.back() == '.') words.pop_back();  // the cut puts its own stop
+            return words;
+        }
         default: return "algo pasa";
     }
 }

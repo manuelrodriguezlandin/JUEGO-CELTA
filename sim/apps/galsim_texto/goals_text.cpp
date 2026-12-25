@@ -12,8 +12,12 @@
 #include <string_view>
 #include <vector>
 
+#include "galsim/agenda.hpp"
 #include "galsim/calendar.hpp"
+#include "galsim/construction.hpp"
 #include "galsim/event_kinds.hpp"
+#include "galsim/food.hpp"
+#include "galsim/larder.hpp"
 #include "galsim/orders.hpp"
 #include "galsim/prestige.hpp"
 #include "text_game.hpp"
@@ -63,12 +67,31 @@ std::string goal_name(std::uint8_t goal) {
     }
 }
 
+// P1539: the houses living in their own hut not finished yet (habitable: under a roof).
+std::int64_t TextGame::roof_unfinished() const {
+    if (construction_ == nullptr || agenda_ == nullptr) return 0;
+    std::vector<PersonId> counted;
+    for (const PersonId id : world_.people().living()) {
+        if (world_.people().all()[id - 1].home != castro_) continue;
+        const ConstructionSystem::PersonState* s = construction_->person(id);
+        if (s == nullptr || s->housing != build_code::kOwnHabitable) continue;
+        const PersonId house = agenda_->household_of(id);
+        if (std::find(counted.begin(), counted.end(), house) == counted.end()) counted.push_back(house);
+    }
+    return static_cast<std::int64_t>(counted.size());
+}
+
 // What the goal asks, with its number today: «64 de 120 días».
 std::string TextGame::goal_measure(const GoalProgress& g) const {
     const PrestigeParams& p = prestige_->data().params;
     const auto n = [](std::int64_t v) { return std::to_string(v); };
     switch (g.goal) {
-        case goal_code::kRoof: return n(g.now) + " de " + n(g.target) + (g.target == 1 ? " casa" : " casas") + " bajo techo";
+        case goal_code::kRoof: {
+            // P1539 (Iria, §17.15 4): «bajo techo» is habitable; those still to finish, beside it.
+            const std::int64_t unfinished = roof_unfinished();
+            return n(g.now) + " de " + n(g.target) + (g.target == 1 ? " casa" : " casas") + " bajo techo" +
+                   (unfinished > 0 ? " (" + n(unfinished) + " sin acabar)" : std::string());
+        }
         case goal_code::kHarvest:
             return g.now == 0 ? std::string("hoy ninguna casa por debajo de lo justo")
                               : "hoy " + n(g.now) + (g.now == 1 ? " casa" : " casas") + " por debajo de lo justo";
@@ -80,6 +103,11 @@ std::string TextGame::goal_measure(const GoalProgress& g) const {
                                                                  : " cuentas pendientes entre casas o avisos de irse");
         case goal_code::kBadYear: return n(g.now) + " de " + n(g.target) + " días apartados";
         case goal_code::kHerd:
+            // P1544: the % compares heads a mouth after the slaughter with last autumn's; before this
+            // year's slaughter the spring births are in it and it looks met: the target only.
+            if (food_ != nullptr && world_.date().day_of_year < food_->data().params.day_selection) {
+                return "se cuenta tras la matanza (la meta: +" + n(g.target) + " % de cabezas por boca sobre el otoño pasado)";  // [→ IRIA]
+            }
             return (g.now >= 0 ? "+" : "−") + n(g.now < 0 ? -g.now : g.now) + " % de cabezas por boca sobre el otoño pasado (cuenta tras la matanza; la meta: +" +
                    n(g.target) + " %)";
         case goal_code::kKnow:
@@ -105,11 +133,11 @@ std::string TextGame::concord_bar() const {
     return line;
 }
 
-std::string TextGame::concord_words(const Concord& k) const {
+std::string TextGame::concord_words(const Concord& k, std::int64_t day) const {
     const char* level = k.level == concord_code::kBad ? "mala" : k.level == concord_code::kTense ? "tensa" : "buena";
     std::vector<std::string> causes;
     for (std::size_t i = 0; i < k.causes.size() && causes.size() < 2 && k.level != concord_code::kGood; ++i) {
-        causes.push_back(concord_cause_words(k.causes[i].kind, k.causes[i].a, k.causes[i].b));
+        causes.push_back(concord_cause_words(k.causes[i].kind, k.causes[i].a, k.causes[i].b, day));
     }
     std::string text = level;
     if (!causes.empty()) {
@@ -120,7 +148,7 @@ std::string TextGame::concord_words(const Concord& k) const {
     return text;
 }
 
-std::string TextGame::concord_cause_words(std::uint8_t kind, PersonId a, PersonId b) const {
+std::string TextGame::concord_cause_words(std::uint8_t kind, PersonId a, PersonId b, std::int64_t day) const {
     const auto house = [&](PersonId id) { return head_name(house_head(id)); };
     switch (kind) {
         case concord_code::kDispute: return "los de " + house(a) + " y los de " + house(b) + " andan a malas";
@@ -128,8 +156,24 @@ std::string TextGame::concord_cause_words(std::uint8_t kind, PersonId a, PersonI
         case concord_code::kDebt:
             return b == kNobody ? "la casa de " + house(a) + " no devuelve lo que le dieron de lo apartado"
                                 : "la casa de " + house(a) + " no devuelve lo que le prestaron los de " + house(b);
-        case concord_code::kUnevenHunger:
-            return "a los de " + house(a) + " no les llega hasta la siega y los de " + house(b) + " van sobrados";
+        case concord_code::kUnevenHunger: {
+            // P1535 (Iria, calidad-0082 §17.15 1): the state of the larder and rule 2.
+            const LarderHouse* low = nullptr;
+            if (day >= 0 && day != world_.days_elapsed()) {
+                return "los de " + house(a) + " andan cortos de comida y los de " + house(b) + " tienen de sobra";  // a past day ([→ IRIA])
+            }
+            if (larder_ != nullptr && larder_->enabled_for(castro_)) {
+                for (const LarderHouse& h : larder_->houses(castro_)) {
+                    if (std::find(h.members.begin(), h.members.end(), a) != h.members.end()) low = &h;
+                }
+            }
+            if (low != nullptr && !low->reaches_harvest()) {
+                return "a los de " + house(a) + " no les llega hasta " + harvest_words(world_.days_elapsed()) + " y los de " + house(b) +
+                       " tienen de sobra";
+            }
+            const bool scarce = low != nullptr && low->state[larder_code::kFood] == larder_code::kScarce;
+            return "los de " + house(a) + (scarce ? " van en escasez" : " van justos por ahora") + " y los de " + house(b) + " tienen de sobra";
+        }
         case concord_code::kLowTrust: return "las casas se fían poco de ti (confianza " + std::to_string(a) + ")";
         default: return {};
     }
@@ -250,7 +294,7 @@ std::string TextGame::concord_event_line(const Event& e) const {
     if (kind != 0) {
         k.causes.push_back({kind, 0, static_cast<PersonId>((e.value >> 8) & 0xFFFFFF), static_cast<PersonId>((e.value >> 32) & 0xFFFFFF)});
     }
-    return "la concordia del castro empeora: " + concord_words(k) + ".";
+    return "la concordia del castro empeora: " + concord_words(k, e.day) + ".";
 }
 
 }  // namespace galsim::text

@@ -560,7 +560,9 @@ public:
     std::vector<OrderRequest> suggested(const World& world, SettlementId settlement, std::int64_t day) const;
     // After a "no" to a field (P514): someone of the house most likely to say
     // yes (no field, with arms, the most trust), other than the house of
-    // `refused`; kNobody if none.
+    // `refused`; kNobody if none. P1540 (calidad-0082 §17.8): never a house
+    // that said no to a field of the same site (and has not taken one since)
+    // nor one with the sure «no» (yes_chance 0).
     PersonId house_to_offer(const World& world, const Zone& zone, PersonId refused) const;
     // Fields that fit a site (its hectares / hectareas_campo_casa, at least
     // one) and the open fields on it.
