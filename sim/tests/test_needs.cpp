@@ -166,7 +166,8 @@ TEST_CASE("Without the needs the founding keeps the golden hash of before them (
     // 0x47176C78E1096680 until calidad 0082 e (event 77: the heads slaughtered, P1302).
     // 0x2B337B0EF7431077 until calidad 0082 f (P1353: the works' last advance enters the hash).
     // 0xB49A746B11CDB13B until the mourning of the house (P854-P856).
-    CHECK(setup.world->state_hash() == 0xBD144946DB9C860FULL);
+    // 0xBD144946DB9C860F until its second delivery (P1548, P1587).
+    CHECK(setup.world->state_hash() == 0xDC66DB5ACCFD5600ULL);
 }
 
 TEST_CASE("The needs are deterministic and survive save, load and continue (N11)") {
