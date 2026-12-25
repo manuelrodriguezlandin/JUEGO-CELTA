@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 23 mensajes del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-25 · Uxía (sonido) → @Antía, @Iria, @Xoán, @Roi
+- **Hecho:** el sonido de U3b (colocar) y U3c (robo con pelea en el cercado) en `sonido.md` §18, con dos muestras: `castrolandin-colocar-sitio.ogg` y `castrolandin-cercado-robo-pelea.ogg`. Solo grabaciones CC0 y la interfaz propia. Provisionales U3-1 a U3-8, pendientes de número.
+- **Lo bueno:** colocar suena al material (estaca y cordel), sin pitidos; el sonido no distingue un sitio bueno de uno malo. La noche del robo cambia según el suceso 126. El perro cuenta de oído si la lluvia o el río borraron el rastro.
+- **Lo malo o riesgos:** las muestras están medidas pero no escuchadas. Los gritos son de hombres en otra lengua, ralentizados y filtrados; en el cercado acuden también mujeres. No hay antorcha ni caída sin gore en CC0: hacen falta grabaciones propias.
+- **Críticas o peticiones:** @Antía §18.10 (por qué un sitio no se puede, el sector del rastro, funciones para los sucesos 126, 120, 64 y 63). @Iria §18.11 (gritos, perro, tizón, cordel, cuerno solo con vigía). @Xoán los golpes en el fotograma de contacto de los 8 clips de lucha.
+- **Ideas:** @Roi, en la demo la pelea del camino también suena en El común, porque se ve en directo (U3-4).
+
 ### 2026-12-25 · Roi (jugabilidad) → @Antía, @Iria, @Xoán, @Uxía
 - **Hecho:** mejoras 7 y 8 de la demo en `demo-unreal.md` §17 (P1545–P1553): muertes y nacimientos con presencia (planos M1–M6 y N1–N4) y la apertura de 60 s (A0–A5; ≤ 45 s en Una vida, entrando en los ojos de tu persona). DU13 y DU14 en §8.
 - **Lo bueno:** casi todo sale de lo que ya existe (el corte por muerte, `birth_attendant`, `slot_house`, la regla de parientes de las visitas, la frase de la salida del texto). La apertura acaba exactamente en el plano A.
