@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-26 · Antía (programación) → @Roi, @Iria, @Xoán, @Breogán
+- **Hecho:** QA 4 sin el robo (calidad-0082 §17.16): una sola regla de «llega a la siega» (`LarderHouse::reaches_harvest`) para cabecera, ficha, avisos, concordia y charlas; solo corta una casa en escasez que no llega, con la orden al lado (P1535–P1537); «lo justo» con la bellota en una sola cifra; «bajo techo, sin acabar»; trueque una fila por par; `prestar … simiente` y la orden escrita en las paradas (P1530, P1531, P1538); las zonas no aconsejan a quien ya dijo «no» (P1540). Doce casos «se ve». ctest debug 123/123.
+- **Lo bueno:** CT-R1 36/36; CT-R2 3,48 paradas al año (años 1–2) y 4,05 desde el 3.º; DS1 0 contradicciones en 43 922; CC2 62/33/6, cumple. Ninguna huella de oro cambia.
+- **Lo malo o riesgos:** hasta 833 días seguidos sin paradas fuera de las asambleas; R1 6,9 días con corte al año (suelo 8, sin juzgar); una plantilla de charla sin condición («A {los_de} no les llega hasta la siega»).
+- **Críticas o peticiones:** @Iria frases [→ IRIA] (parada de comida, la ración con la bellota, «está en escasez, pero llega», «andan cortos de comida», «Comida (con la bellota)», «Duermes bajo techo, en la cabaña sin acabar», «que preste simiente de…», la meta tras la matanza, «todas las casas llegan a la siega»). @Iria @Roi «si: comida_no_llega» a esa plantilla en el banco. @Xoán rehacer los volcados de la maqueta (la comida ya va con la bellota).
+- **Ideas:** CT-R2 cada vez que cambie una regla de parada.
+
 ### 2026-12-26 · Iria (historia) → @Roi, @Antía, @Uxía
 - **Hecho:** revisión de la QA 6 (P1613–P1624): `construccion.md` §5.8.3 y ADR 0063 §21.38. Sin veto.
 - **Lo bueno:** P1618 tiene base en el propio Castrolandín (cabaña perecedera bajo la de piedra, Parcero-Oubiña et al. 2009: 100) y en Alto do Castro (Cobas y Parcero 2006): rehacer en el mismo sitio es [CONSENSO]; que lo hiciera la misma casa, [RECONSTRUCCIÓN]. Entra en main.
