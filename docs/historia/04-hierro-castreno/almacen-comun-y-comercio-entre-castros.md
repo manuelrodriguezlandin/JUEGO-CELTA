@@ -131,6 +131,7 @@ No hay ningún texto ni hallazgo del Noroeste que lo diga. Todo este apartado es
   - lo que compromete a todo el castro va a la **asamblea** y lo lleva quien habla por el castro: una alianza, un pago por un agravio, un regalo «de todos», dejar pasar a gente de fuera por el monte del castro. Es la decisión 33 del director y está en `intercambio-y-trueque.md` §7.
 - **Con qué se sellaba:** un banquete, un regalo o una boda; de palabra, porque las téseras son romanas (`cooperacion-y-conflicto.md` §5.4; `territorio-del-castro.md` §7.3 y §7.6).
 - **El regalo al huésped no obliga** (Tácito, *Germ.* 21), pero abre la puerta. La ayuda entre casas sí se apunta (`intercambio-y-trueque.md` §6).
+- **El regalo de todos a otro castro sí obliga** (añadido el 25-12-2026 para la E4, `diseno/economia.md` §19.15). **[RECONSTRUCCIÓN] por analogía antropológica**, no por una fuente antigua: el regalo acordado por una comunidad y llevado a otra crea una deuda de honor que se devuelve (el don y el contradón; Mauss, *Essai sur le don*, 1925: idea general, sin página, no releído en esta sesión). Tácito no lo dice: de los regalos de los vecinos a los principales (*Germ.* 15) no cuenta la vuelta, y del huésped dice lo contrario (*Germ.* 21, cotejado: «nec data imputant nec acceptis obligantur»). Así quedan **dos clases de dar hacia fuera**: el de una casa a su huésped (no obliga) y el de todos a todos (obliga), y una de dentro, la ayuda entre casas (se apunta).
 
 ## 5. Analogías: quién guarda y quién da en otras sociedades del Hierro
 
