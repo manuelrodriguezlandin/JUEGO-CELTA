@@ -1001,6 +1001,17 @@ Hay que **recompilar las dos bibliotecas del núcleo**: `c_game.h` trae funcione
 
 **Qué mirar:** que de lejos (cámara del gestor a 40–80 m) el solar se lea por el cordel claro y el remate, sin parecer un holograma; que la cabaña fantasma no tape a la gente ni haga sombra y que «no se puede» se distinga en gris (captura en blanco y negro); que la capa de pintar deje ver la hierba debajo (veladura, no color plano) y que la rejilla de 2 m no haga muaré a media distancia (si lo hace, fundir `T_Pintar_Losa` con la distancia); y el coste de 13 solares con cordel LOD0 a la vez (unos 2 000 triángulos cada uno).
 
+### 3.31 ⏳ Las herramientas de mano de la primera persona, con sus sockets de agarre, por probar en el PC (U4a, decisión 0085 48b; Xoán, 25-12-2026; rama `claude/xoan-herramientas`)
+
+**Qué es:** las 10 herramientas para verlas a 40 cm en la mano (`demo-unreal.md` §15.1): hoz, hacha, azada de madera, cántaro, cesto de mano, huso con fusayola, lanza, caetra, cuchillo y palo. En `game/Fuentes/Herramientas/` (30 FBX en cm, LOD0 para la mano y LOD1–2 para cuando las lleva otro, y `manifiesto.json`); lámina `docs/capturas/herramientas-mano.jpg` (Blender, no Unreal). Cada agarre es un socket: el FBX trae vacíos `SOCKET_<nombre>` hijos de la malla y el manifiesto, en «agarres», su ubicación y rotador de Unreal.
+
+**Pasos:**
+1. `primera.ps1` o el importador de las cabañas (`tools/unreal/cabanas_importar.py`) ya las trae a `/Game/Castro/Herramientas`, sin colisión; la línea del veredicto dice «sockets N (M hechos desde el manifiesto)» por pieza. Si M no es 0, el importador de FBX de esta versión no leyó los vacíos y los creó desde el manifiesto: comprobar a ojo uno (la hoz) en el editor de la malla, pestaña Socket Manager.
+2. En un nivel de prueba, poner cada malla en la mano del maniquí con `AttachToComponent` al socket de la mano y luego el socket de la herramienta encima (convenio del manifiesto, «agarres_convenio»: X a lo largo del mango hacia lo que trabaja, Z hacia la palma). Lo monta Antía con los gestos de U3a.
+3. Materiales: los de biblioteca por slot (`hierro`, `madera_mango`, `madera`, `corteza`, `ceramica`, `cesteria`, `cuero`, `lana_tejida`, `barro_cocido`), con los canales de siempre (R oscuro, G barro, B desgaste: el filo, el mango pulido, el bruñido). El hierro, metálico y con pátina; la cerámica, oscura y bruñida (algo de brillo).
+
+**Qué mirar:** con la cámara de la primera persona, que a 40 cm la hoz, el huso y la lanza no se vean facetados (LOD0 entre 600 y 10 000 triángulos; el cántaro es el más caro); que la mano cierre sobre el mango sin atravesarlo (grosores 2,5–3,6 cm, para palmas de 7,5–8,5 cm); que el socket de la caetra deje el antebrazo saliendo hacia la izquierda; y si los LOD saltan al pasar otra persona con la herramienta a 5–15 m.
+
 ## 4. ⏳ Leer fuentes que la nube no puede abrir (para una sesión de Claude Code en el PC)
 
 **Primera tanda (19-12-2026, sesión de la nube con el PC conectado):** informe completo en [`informes/pc-fuentes-2026-12-19.md`](informes/pc-fuentes-2026-12-19.md).
