@@ -448,6 +448,8 @@ A ×3 un día dura 3 segundos: nadie puede andar de casa al campo en ese tiempo 
 | DU10 | Anacronismos | 0 vetos de Iria en U5 | Biblia §6 sobre capturas y vídeo |
 | DU11 | Primer minuto (propuesta) | El director, sin ayuda, abre una ficha, deja correr el tiempo y baja a una persona en ≤ 3 minutos | Prueba con Uxía como jugadora y luego con el director |
 | DU12 | «¿Por qué?» a un clic (§16.6; P1517) | DU12a el director encuentra la causa de ≥ 4 de 5 cosas raras sin preguntar en 5 minutos; DU12b el 100 % de los «¿por qué?» son frases del texto; DU12c toda cifra subrayada da una línea | Partida preparada por Uxía; `texto_porque`; registro de la capa |
+| DU13 | Muertes y nacimientos con presencia (§17.5) | DU13a 0 desapariciones a la vista al morir; DU13b ≥ 90 % de la reunión ante la puerta a mitad de la velada; DU13c nadie de la casa en duelo con gesto de trabajo salvo tareas fijas; DU13d 100 % frases del texto; DU13e el director señala la casa en duelo sin abrir su ficha | Registro de la capa frente a la foto; partida preparada por Uxía |
+| DU14 | La apertura (§17.2, §17.5) | DU14a ≤ 60 s hasta la tarjeta (≤ 45 s en Una vida); DU14b saltar ≤ 1 s; DU14c acaba en el plano A sin salto; DU14d gente y ganado = foto del día 0; DU14e p95 ≤ 33,3 ms en el plano E (la senda) | Cronómetro y registro; `CsvProfile` en el plano E |
 
 ---
 
@@ -915,6 +917,125 @@ Solo dos: la leñera y la que explique esa casa (temporal, brazos o turno, en es
 - **Nada de «turno de noche», «estrés», «recursos» ni «moral»**: el registro es el del parte. «Meta del año» se queda porque ya es palabra del juego (0082).
 - **Robo:** solo «los de {fuera} se llevaron su ganado» si el castro lo sabe (suceso 121); si no, «le robaron ganado». Lo mismo vale para el ladrón equivocado: si el castro acusó a otro, la causa no lo corrige.
 - **Tojo, leña verde, panizo, escanda:** de época y de zona; no se cuela «maíz» ni «patata» al copiar cultivos.
+
+---
+
+## 17. Las muertes y los nacimientos con presencia, y la apertura de 60 segundos (Roi, 25-12-2026; mejoras 7 y 8; P1545–P1553; sin medir)
+
+_Las mejoras 7 y 8 de `referencias-distancias.md` §4, escritas plano a plano para Antía, Xoán y Uxía. Todo es presentación de lo que el núcleo ya calcula o calculará con lo de §17.3; nada cambia reglas de economía, salvo dónde pasa la velada quien acompaña (P1546, P1548). Detalle, provisional (0020 §2). **La regla de siempre:** Unreal no compone frases; cada palabra en pantalla sale del texto (parte, avisos, fichas, tarjetas). Lo que necesito de Iria va en §17.4 (ella escribe en §12.7)._
+
+**Lo que encontré al prepararlo, y cambia el coste:** el duelo de P854–P856 **está diseñado pero no programado** (no hay actividad `duelo` en `actividades.json` ni nada en la agenda ni en el texto). La mejora 7 se apoya en él, así que suma núcleo (§17.3).
+
+### 17.1 Las muertes y los nacimientos con presencia (mejora 7; U3–U4)
+
+**Objetivo y sensación.** Que una muerte se note en el castro sin abrir ningún panel: una casa quieta, la gente que se acerca a su puerta al caer la tarde, el aviso con su nombre. Y que un nacimiento se note igual de sobrio: alguien entra a ayudar, al día siguiente vienen los parientes. Es lo que nos distingue de *Manor Lords* (cada persona tiene nombre) y cuesta poco, porque casi todo son gestos que ya están en los 12 (estar, sentarse junto al fuego).
+
+**Lo que no se ve nunca** (`CLAUDE.md`, contenido; Iria en `menus-campanas-revision-iria.md` S1.4 y §15.6): ni un cuerpo, ni el parto, ni el rito. Si quien muere es un niño, nada distinto: como nunca hay cuerpo, la regla es la misma para todos (P854).
+
+**El hogar no se apaga (P1545).** La mejora 7 decía «el hogar apagado de una casa en duelo». Lo quito: choca con nuestra propia regla (P854: «el ganado y la lumbre no esperan», siguen el agua, la leña y la cocina) y con la base de Iria para el duelo («llanto contenido, voces bajas **y el fuego**», `sonido.md` §12 y §15.7). Un hogar apagado diría algo que no sabemos y que además contradice la simulación. **La señal es otra:** la casa quieta (nadie de ella trabaja fuera, las herramientas apoyadas en la pared) y la gente ante su puerta la primera tarde. Si Iria encuentra base para otra señal visible, entra (§17.4).
+
+#### Guion de una muerte en El común
+
+| Plano | Cuándo (del núcleo) | Qué se ve | Cámara | Suena (para Uxía) | Lee del núcleo |
+|---|---|---|---|---|---|
+| M1 · el aviso | Día D, el suceso `kDeath` (ya corta «seguir hasta aviso», `common_cuts`, `cut_code::kDeath`) | El aviso a la derecha con la línea del parte («muere Camalus, de 54 años, en Castrolandín…») | Nada se mueve solo; clic en el aviso vuela a la casa (como todos los avisos, `menus.md` §4.1) | El sonido de aviso grave de `menus.md` §13, el de las malas noticias; sin música | La línea del parte (bloque 3, `galsim_game_report_line`) y el sujeto (`who`) |
+| M2 · quien falta | La noche de D | **Nadie muere a la vista** (P1547): la persona se quita de la escena de noche, dentro de su casa o fuera de cámara (el fundido lejos de DU3b); si cayó fuera (una herida en el choque), simplemente no vuelve con la partida | — | — | La lista de vivos de la foto del día siguiente |
+| M3 · la mañana del rito | D+1, mañana: la casa con `duelo` en `fuera` (P855) | Los de la casa con edad de trabajo salen juntos por la senda, despacio, **con las manos vacías**, y se funden a unos 150 m del parapeto, fuera de cámara. **Sin destino visible** (cambio 2 de Iria a §3.6 ter: «fuera del castro» y nada más) | La de siempre; no hay escena | Pasos, nada más; el castro sigue con su ruido bajado en esa casa | `galsim_world_person_state` (actividad `duelo`, lugar `fuera`) |
+| M4 · la casa quieta | D+1 tarde a D+3 (D+1 en siega, P854) | Los de la casa en `duelo`: sentados junto al hogar dentro o a la puerta si no llueve (gesto `sentarse_fuego`); las tareas fijas siguen (agua, leña, cocina, niños, el turno de pastoreo) con su gesto normal | — | Lo de `sonido.md` §15.7: llanto contenido de alguien de la casa, voces bajas, el fuego; sin música, cuerno ni plañideras | `duelo` en la foto; la ficha de la casa dice «de duelo» (P854) |
+| M5 · la gente ante la puerta | D+1, velada | Los que se juntan (P1546, abajo) llegan andando, se quedan **de pie ante la puerta**, en semicírculo y sin fuego fuera; los de la casa a la puerta o dentro. Sin comida ni bebida a la vista (no es un banquete) | Si el jugador vuela a la casa, la de siempre; la reunión se ve desde la cámara del gestor sin acercarse sola | Pasos y voces que llegan a la puerta (§15.7), murmullo bajo; nada más | `galsim_world_person_state` (`reunirse` en `casa`) y `galsim_world_slot_house` (la casa del muerto); la bandera de casa en duelo (§17.3) para elegir el gesto de pie |
+| M6 · la vuelta al trabajo | El día después del último de duelo | La casa vuelve a su trabajo; nada especial | — | — | El plan de ese día |
+
+**Saltar:** no hay nada que saltar: no corta el tiempo más que el aviso (que ya existía) y todo pasa en el mundo, a la velocidad elegida.
+
+**Quién se junta ante la puerta (P1546).** La velada del primer día de duelo (D+1), la agenda pone a `reunirse` en la casa del muerto (como una visita, §12.13 de `conversacion.md`) a:
+1. **los parientes** de 14 años o más de las otras casas, con la misma regla de parentesco que la visita que viene (P1175: generaciones sumadas ≤ 4);
+2. **una persona por cada otra casa** del castro que no haya mandado ya a un pariente: quien encabeza o, si no puede, el adulto mayor que pueda (Iria lo revisa, §17.4: su base son las visitas de los parientes).
+Fuera: quien está en cama, de vigía, en una partida, en su propio duelo o con una criatura que no puede dejar (P505: va con ella si es lactante). Es solo la velada: **no se pierde trabajo** y el resto del duelo (D+2, D+3) siguen las visitas de Una vida que ya existen (P1175, `visitor_why::kDeath`). Si hay dos muertes en el castro el mismo día, cada casa va a la del pariente más cercano y la «una por casa» a la de más gente.
+
+**En Una vida.** La misma reunión en el mundo; si tu persona es de la casa del muerto, la orden 600 sigue encima (P385): puedes ir a trabajar. Si eres de otra casa y te toca ir (pariente o la de tu casa), la agenda te pone en la puerta como a los demás y la rueda deja «seguir» o «hacer otra cosa». **Sin escena de corte nueva** (las tres de P1427 bastan para la demo).
+
+#### Guion de un nacimiento en El común
+
+| Plano | Cuándo | Qué se ve | Cámara | Suena | Lee del núcleo |
+|---|---|---|---|---|---|
+| N1 · quien ayuda | Día D del parto, tarde | La mujer que asiste (`AgendaSystem::birth_attendant`, ya existe) entra en la casa; la madre no sale en todo el día (`dias_parida`, P1285). Nada del parto | — | Nada fuera; dentro, lo de §15.6 de Iria si la cámara entra | `galsim_world_slot_house` (la casa de la madre para quien acompaña) |
+| N2 · la línea | D | La línea del parte («nace Boutia, hija de …»). **No corta** el tiempo (como hoy); queda en las Novedades y en la crónica si entra | — | — | La línea del parte |
+| N3 · los parientes | D+1, velada (P1548) | Los parientes de 14 o más de otras casas (la regla 1 de P1546, **sin** «una por casa») van a `reunirse` en la casa. Dentro si llueve; a la puerta si no, con la criatura envuelta en brazos de alguien de la casa, nunca de la madre al descubierto | — | Voces algo más altas que en el duelo; el llanto corto de la criatura (`sonido.md`, «Llanto», breve) | Como M5 |
+| N4 · dentro (si la cámara entra) | D y D+1 | Lo de Iria §15.6: casa con poca luz, las mujeres que ayudaron, la criatura envuelta, la madre acostada y tapada. Ni sangre ni el cuerpo de la madre al descubierto | La del interior (vista Z o plano C) | El fuego, voces bajas | — |
+
+**Si la criatura o la madre mueren** (`kChildbirth` o la criatura en sus primeros días): no hay visitas de nacimiento; pasa al guion de la muerte. En **Una vida**, la escena de corte «la vuelta tras algo grande» en su variante del parto (§15.3) ya cubre tu casa, y no se usa si la criatura muere (Iria §15.6).
+
+**La línea en la crónica (P1549).** La crónica (R) es deseable en la demo (§2.3) y su tiempo fue a la mejora 3, así que la línea vive **donde el jugador ya mira**: el aviso (la muerte), las Novedades del parte y la ficha de la casa («de duelo» hasta su último día; P854). Si la crónica entra, las mismas líneas, sin frase nueva. Lo único que falta en el texto es «La casa de {cabeza} guarda duelo» (P854, sin programar).
+
+### 17.2 La apertura de 60 segundos (mejora 8; U5)
+
+**Objetivo y sensación.** La primera impresión: en un minuto, sin leer nada salvo un rótulo, el director sabe **quiénes** son (unas 30 personas con nombre y su ganado), **de dónde** vienen (el castro viejo a la vista), **a dónde** van (un cerro vacío de monte) y **qué tiene que hacer primero** (repartir los sitios de las cabañas). Y la cámara acaba exactamente donde empieza a jugar: sin corte entre «película» y «juego».
+
+**Cuándo se ve (P1550).** Al empezar una partida nueva, tras la estampa de carga (S7); **nunca al cargar** una partida. **Se puede saltar siempre**, también la primera vez: Esc, Espacio o clic, con el rótulo «Saltar» desde el primer segundo; saltar funde en 0,5 s al plano A con la primera tarjeta. Ver la llegada otra vez: opción «Ver la llegada al empezar: sí/no» en Opciones (S13), «sí» por defecto.
+
+**El núcleo, quieto (P1551).** La apertura cuenta el día de la salida (el día 0 de la partida) con la foto del núcleo de ese día: quiénes son (bloque 2: casa, sexo, edad), cuántas cabezas de cada especie lleva cada casa (bloque 1, el rebaño por casa), el tiempo de ese día de verdad (`galsim_world_weather`: si llueve, llegan mojados) y las obras que ya estaban empezadas (`· empezada antes de la salida`). **Es la única coreografía de la demo**: nadie sigue su agenda durante el minuto (DU3 no se mide aquí) y el tiempo del núcleo no avanza hasta la tarjeta.
+
+#### Guion (El común)
+
+| Plano | Dura | Qué se ve | Cámara | Suena (para Uxía) | Lee del núcleo |
+|---|---|---|---|---|---|
+| A0 · el rótulo | 0–4 s | Negro; una línea centrada: la frase de la salida del texto (por ejemplo, «28 personas suben al cerro a fundar Castrolandín; en Alto do Castro quedan …») y debajo la fecha y la estación de la cabecera del parte | — | El lecho de primavera entra desde el silencio | La frase de la salida, **sin** «Semilla …» ni «Escribe «ayuda»…» (§17.3) y la cabecera del parte (`ReportPart::kHeader`) |
+| A1 · el castro viejo | 4–16 s | Alto do Castro con su silueta de §12.3 (anillo de tierra, conos de paja, humo); el grupo sale por su entrada con el ganado delante; los que se quedan, pequeños, a la puerta | Plano general fijo a unos 60 m de altura y 300 m, con un empuje lento | Ganado (sin cencerros, `sonido.md` §1), voces lejanas sin palabras, viento según el día | La foto (gente y rebaños), el tiempo del día |
+| A2 · la senda | 16–34 s (corte desde A1) | A media senda: pasa el grupo, casa por casa, con lo que lleva a cuestas (cestos, haces, aperos: §17.4), los niños, una criatura en brazos; el ganado conducido. Caras de lejos (LOD1), nadie habla a cámara | Travelling lateral bajo, a la altura de una persona y a unos 15 m, que acompaña el paso | Pasos sobre tierra y hierba, pezuñas, una voz que llama al ganado | La foto; la senda es la de `lugar_fuera` hacia su `destino` (`lugares_terreno.json`) |
+| A3 · el cerro vacío | 34–48 s (sin corte) | La cámara se adelanta al grupo, sube y vuela hacia el cerro de Castrolandín: monte, tojo y brezo, la croa sin casas (o con lo empezado antes de la salida) | Vuelo en curva suave, subiendo de 2 a 80 m | El viento del alto; el ganado queda atrás | Las obras de la foto; el monte por trozos y etapas (bloque 1) |
+| A4 · la llegada y la primera noche | 48–56 s | El grupo llega a la croa y deja las cargas; la luz baja; fundido rápido a la **primera noche** (unos 3 s): los fuegos de los abrigos en la croa; fundido al alba | La cámara se posa **exactamente en el plano A** del gestor (cabeceo −10°, horizonte a la vista; §5.3) y ya no se mueve | Las cargas en el suelo; de noche, el fuego y el silencio | La foto; el alba ya es la foto del día 1 |
+| A5 · la primera tarjeta | 56–60 s | Entra la interfaz (barra arriba) y la **tarjeta de colocar** del año 1: «La casa de … va a levantar su cabaña: ¿dónde?», con todas las casas debajo (`construccion.md` §5.8); los solares se marcan en la croa | Plano A; desde aquí, la cámara del jugador | El sonido de tarjeta de `menus.md` §13; el lecho sigue | La tarjeta de colocar (P1480, núcleo por programar) |
+
+**La primera tarjeta es la de colocar, no la de la leña (P1552).** La mejora 8 decía «marcad dónde va la leña», pero se escribió antes de 0085: ahora la primera decisión que da el núcleo es dónde va cada cabaña (el día siguiente a la fundación, P1480), y además es la que se ve en el terreno al que acaba de llegar la cámara. Por eso la apertura incluye la primera noche y acaba al alba del día 1. **El orden de las tarjetas del día 1**, una cada vez: colocar → la asamblea de la fundación (con las metas del año, que van dentro) → la leña: si al cerrar la asamblea no hay ninguna zona de leña, la línea de ayuda de Zonas («marcad dónde va la leña», palabras de Iria) lleva al panel. Así las tres ideas de la mejora están, en el orden en que el juego las pide.
+
+**Una vida (P1553).** Se elige la persona antes (S5). La misma llegada, más corta (**≤ 45 s**: A0, A1 corto, A2 y A3), y en vez de A4–A5 la cámara baja hasta **tu persona andando en el grupo** y entra en sus ojos sin corte (la primera persona por defecto, 0085 §4): los últimos 20 m hasta la croa ya los andas tú. La primera noche pasa como cualquier noche de Una vida y **el primer alba** (la escena de corte de P1427) es la mañana del día 1, saliendo del abrigo, porque aún no hay casa.
+
+**Coste, a ojo (por confirmar):** Antía, la 1 semana de la tabla (cámara por raíles o Sequencer, la coreografía desde la foto, saltar y el empalme con el plano A y con la primera persona); Xoán, sin objetos nuevos si están los de la mejora 1 (cestos y haces) y la silueta de Alto do Castro de U1, más el ganado andando en grupo (la locomoción de §15.1); Uxía, la mezcla de los cinco planos.
+
+### 17.3 Para Antía (lo que el núcleo ya da y lo que falta)
+
+**Ya está:** el suceso `kDeath` y su corte en El común; las líneas «muere …» y «nace …» del parte; `birth_attendant`, `house_at` y `galsim_world_slot_house` (la casa donde está cada uno en cada franja); `dias_parida`; las visitas de Una vida (`draw_visitor`, `visitor_why::kDeath` y `kBirth`), cuya regla de parientes sirve para P1546; la frase de la salida en `TextGame::intro`; la cabecera del parte; el tiempo del día; la gente, los rebaños y las obras de los bloques 1 y 2; `lugar_fuera` con su `destino` en Alto do Castro.
+
+**Falta (núcleo y texto; a ojo, por confirmar):**
+1. **El duelo de P854–P856** tal como está en `un-ano-en-castrolandin.md` §3.6 ter (actividad `duelo` al final de `actividades.json`, la agenda leyendo los `kDeath` de ayer, el «no» seguro «de duelo» de las zonas, la línea «La casa de {cabeza} guarda duelo» y «de duelo» en `gente`; criterios D1–D3). Con su gesto en `gestos.json` (`validar_unreal.py` lo pedirá).
+2. **La reunión ante la puerta (P1546) y la de los parientes tras un nacimiento (P1548):** la agenda, en la velada de D+1, pone `reunirse` en `casa` con la casa del muerto o de la criatura (el mismo camino que una visita: `visit_for`, `house_at`). Parientes bajando desde los antepasados (`Descendants`), nunca recorriendo a todos por persona (ADR 0029). Cambia la huella de oro de la fundación, como el duelo.
+3. **La casa en duelo en la foto:** en `galsim_world_houses`, el último día de duelo de cada casa (0 si no lo está), para elegir el gesto de pie ante la puerta y la ficha. Cambia el tamaño de la estructura (`c_api_smoke.c`; `GALSIM_API_VERSION` si toca).
+4. **La frase de la salida como pieza propia** (`galsim_game_intro` o una parte marcada), sin la semilla ni «Escribe «ayuda»»: los mismos bytes que el texto.
+5. **La línea de la leña del día 1** (P1552): si el texto no tiene ya una ayuda de Zonas que sirva, una línea en `ayuda zonas` (palabras de Iria) que Unreal enseña como tercera tarjeta.
+6. **Criterios en la nube** (en `galsim_agenda_criteria --duelo` o donde veas): J1–J3 de §17.5.
+
+Mi cuenta a ojo: 1–1,5 semanas del núcleo (el duelo era lo grande) y la media semana de Unreal de la tabla para la 7; la semana de Unreal para la 8. Si el núcleo no llega a U3–U4, la 7 se queda en M1, M4 y la línea (el duelo solo), que ya se lee.
+
+### 17.4 Para Iria (en tu §12.7; yo no escribo ahí)
+
+1. **¿Una persona por casa ante la puerta** (P1546, regla 2), o solo los parientes (tu base de `sonido.md` §15.7)? Yo recomiendo una por casa: con 6–7 casas es el castro entero que se entera, y una muerte en un grupo de 30 lo es.
+2. **Cómo están ante la puerta:** de pie, sin fuego fuera, sin comida, al caer la tarde. ¿Algo en contra o algo que añadir? ¿Hay alguna señal visible de una casa en duelo con base (el hogar apagado choca con P854 y con tu «el fuego»)?
+3. **La mañana del rito:** salir con las manos vacías y fundirse a unos 150 m del parapeto. ¿Llevarían algo que se pueda enseñar sin afirmar ningún rito?
+4. **La llegada:** qué llevan a cuestas (cestos, haces, aperos, simiente, ¿el fuego en un recipiente desde el castro viejo?), si el camino entre los dos castros estaría ya marcado, quién va delante (yo pondría el ganado con los del turno de pastoreo) y si los que se quedan salen a la puerta.
+5. **Las palabras:** el rótulo de A0 (la frase del texto vale si te gusta), la línea de ayuda de la leña (P1552) y el rótulo «Saltar».
+
+### 17.5 Métricas para comprobarlo
+
+**En la nube (núcleo; sin medir):**
+- **J1:** tamaño de la reunión ante la puerta: media 6–15 personas; ninguna con menos de 3 en un castro de 25 o más (50 partidas de 10 años).
+- **J2:** nadie en la reunión que esté en cama, de vigía, en una partida o en su propio duelo: 0 casos.
+- **J3:** la reunión no quita trabajo: K1–K11 y C1–C9 como antes del duelo (más D1–D3 de §3.6 ter).
+
+**En el PC (DU13 y DU14 en §8):**
+- **DU13a:** 0 personas que desaparecen a la vista (< 120 m de la cámara) al morir; **DU13b:** ≥ 90 % de los que el núcleo pone en la reunión están ante la puerta a mitad de la velada (como DU3a); **DU13c:** nadie de la casa en duelo con gesto de trabajo salvo las tareas fijas (registro de la capa frente a la foto); **DU13d:** el 100 % de las líneas de muerte, nacimiento y duelo en pantalla son bytes del texto (como DU12b); **DU13e** (sensación): en la partida preparada por Uxía, el director señala la casa en duelo sin abrir su ficha.
+- **DU14a:** de «Nueva partida» (tras la carga) a la tarjeta de colocar, ≤ 60 s en El común y ≤ 45 s hasta tener el control en Una vida; **DU14b:** saltar deja el plano A con la tarjeta en ≤ 1 s; **DU14c:** la cámara acaba en la posición y el cabeceo del plano A sin salto (registro); **DU14d:** personas y cabezas en la senda = las de la foto del día 0; **DU14e:** p95 del fotograma ≤ 33,3 ms en A2 (todo el grupo y el ganado a 15 m; plano nuevo E de `CsvProfile`); **DU14f:** DU11 empieza a contar al acabar la apertura.
+
+### 17.6 Riesgos
+
+- **El duelo sin programar** es el riesgo grande de la 7: sin él, no hay casa quieta. Va antes que el arte.
+- **Que la reunión parezca una fiesta** (mucha gente junta al caer la tarde): de pie, sin fuego fuera, sin comida, el sonido bajo. Si en la primera prueba se lee como fiesta, se quita la «una por casa» antes que tocar el resto.
+- **Que la apertura sea lo más caro por segundo de la demo** (30 personas y su ganado a 15 m de la cámara): por eso A2 es un plano de rendimiento propio (DU14e). Si no llega, A2 se hace más lejos (40 m) antes que quitarlo.
+- **Que A4 parezca un salto** al juntar la llegada y el alba: si el fundido de la primera noche se nota, se alarga a 5 s y A2 se recorta.
+- **Que el orden de las tarjetas del día 1 abrume** (colocar, asamblea, leña): una sola a la vez y la de la leña solo si hace falta. DU11 lo dirá.
+
+### 17.7 Provisionales (en `provisionales.md`) y pregunta
+
+P1545 (el hogar no se apaga), P1546 (quién se junta), P1547 (nadie muere a la vista), P1548 (el nacimiento), P1549 (dónde va la línea), P1550 (cuándo se ve y saltar la apertura), P1551 (el núcleo quieto durante la apertura), P1552 (la primera tarjeta, la de colocar, y el orden del día 1) y P1553 (la apertura en Una vida). **Ninguna cambia el rumbo: no hace falta la pregunta 56.** Lo único que se aparta de la tabla de `referencias-distancias.md` §4 es el hogar apagado y la tarjeta de la leña como primera, y las dos por coherencia con lo ya decidido (P854 y 0085).
 
 ---
 
