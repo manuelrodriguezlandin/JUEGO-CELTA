@@ -4410,7 +4410,7 @@ std::string TextGame::relation_words(std::uint8_t n, bool why) const {
         if (e.object != n) continue;
         if (e.kind == event_kind::kRaid) cause = "fuisteis a su castro el ";
         if (e.kind == event_kind::kAccusation && cause.empty()) cause = "los acusasteis el ";
-        if (e.kind == event_kind::kShowHerd && cause.empty()) cause = "les pedisteis sacar su ganado el ";
+        if (e.kind == event_kind::kShowHerd && cause.empty()) cause = "les pedisteis que sacaran su ganado el ";  // §21.34 (Iria)
     }
     if (!cause.empty()) {
         cause += day_month(world_.config().start_year, last->from);
@@ -4820,7 +4820,10 @@ void TextGame::show_thefts(std::ostream& out) const {
             out << "  acusar <robo> <vecino> | ver-ganado <robo> <vecino> | preguntar <persona> <robo> <vecino> | dejarlo <robo>\n";
         }
         out << theft_paths_words();
-        out << "  vecinos: " << list << "\n";
+        // P1608: the cause is in «postura»; said the first time the line is seen (not
+        // saved: a loaded game says it once more, ADR 0063 §21.36).
+        out << "  vecinos: " << list << (relation_hint_said_ ? "" : " (por qué: postura)") << "\n";
+        relation_hint_said_ = true;
     }
     // QA 2 of the theft, point 12: known with the claim going on, apart from the ended ones.
     const auto claim_goes_on = [&](const TheftCase& k) {

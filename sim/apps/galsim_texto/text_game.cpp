@@ -1687,6 +1687,7 @@ void TextGame::report(std::ostream& final_out) {
         // Point 10: a theft's lines of one day as the story goes (after the other lines of that day).
         return a.step < b.step;
     });
+    join_stories(news);  // P1607
     reported_until_ = today;
     if (news.empty()) {
         out << "Sin novedades.\n";
