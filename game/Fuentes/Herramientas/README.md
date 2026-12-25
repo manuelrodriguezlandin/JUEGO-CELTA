@@ -38,3 +38,31 @@ Revisión de la lámina `docs/capturas/herramientas-mano.jpg`, de `manifiesto.js
 - El puñal de antenas, como propone Xoán, pero para la fiesta y la lucha; el día a día, con cuchillo.
 - Mangos con la mancha oscura y brillante del uso donde va la mano (ya está en B); la hoz y el hacha, con alguna mella en el filo.
 - Una variante del cántaro algo más pequeña (5–6 L) para niñas y niños mayores, que también acarreaban agua [RECONSTRUCCIÓN].
+
+## Segunda tanda (Iria, 26-12-2026)
+
+**Dictamen: apto con cambios. No hay veto.** No encuentro ningún anacronismo probado: ni moneda, ni torno, ni hierro fuera de su época, ni piezas romanas. Puede pasar a `main` como provisional. El cambio de gravedad media (el puño del puñal) se hace en la próxima tanda. Lámina revisada: `docs/capturas/piezas-segunda-tanda.jpg`.
+
+Fuentes. Leí Cuadrado, «Puñales de antenas en territorio ibérico», *Zephyrus* XIV (El Cigarralejo, Murcia), que es una analogía de fuera del Noroeste. **No pude abrir** la «Peza do mes» de Ourense (`musarqourense.xunta.gal` está bloqueado también para mí) ni las fichas de Viladonga, del Chao Samartín y de *Gladius*. Lo que digo de ellas sale de los extractos del buscador y va marcado [SIN VERIFICAR] (`docs/tareas-pc.md` §4, punto 30). La biblia queda corregida en `guerra-creencias-y-comercio.md` §1.1.
+
+### Respuestas a Xoán
+
+1. **¿Hay algún puñal del Noroeste medido y fechado?** No he leído ninguno de primera mano. Según el extracto del catálogo del Chao Samartín, el de Taramundi mide **24,3 cm**, tiene puño y contera de bronce y hoja de hierro, y está fechado solo en la «Edad del Hierro» [SIN VERIFICAR]. Viladonga, también por extracto, da al tipo una vida que va del final del Bronce a época romana. **Para el 300 a. C.:** que un hombre armado lleve un puñal de antenas con **puño de bronce y hoja de hierro** es [DEBATIDO] pero plausible. Que el hombre corriente lleve solo el cuchillo también es defendible, y por eso mantengo lo del 25-12: el puñal, para la fiesta y la lucha.
+2. **¿Puño de madera o de hierro?** Ninguna de las dos cosas para el Noroeste: lo más probable es **bronce fundido**, con la guarda, el puño y las antenas de una sola pieza encajados en la espiga de la hoja (extractos de Ourense y del Chao Samartín) [SIN VERIFICAR, con indicios]. En los ibéricos de Cuadrado el puño es de **hierro** (leído). En ningún caso aparecen cachas de madera.
+3. **¿Vaina de cuero con contera de botón?** Sí, por analogía (leído en Cuadrado): una bolsa plana de cuero, con cantoneras metálicas en U, embocadura de chapa, **contera de botón** y anillas para colgar. En Taramundi la contera es **de bronce** [SIN VERIFICAR]. No conozco vainas enteramente metálicas en el Noroeste.
+4. **¿Jabalina sin regatón?** Vale, como [RECONSTRUCCIÓN]. Estrabón III 3, 6 solo dice «varias jabalinas» (de los lusitanos) y yo no he leído nada sobre regatones de jabalina en el Noroeste. Ahorrar hierro en un arma que se lanza y se pierde es razonable. El pivote a 93 cm del pie (punta pesada) está bien.
+5. **¿De lado o boca arriba?** Ninguna fuente lo dice. Estrabón III 3, 7 solo cuenta que duermen en el suelo, sobre lechos, envueltos en el sayo [CONSENSO sobre el texto]. De lado y algo encogidos, varios en un lecho y con frío, es la [RECONSTRUCCIÓN] más verosímil y la doy por buena. Solo una criatura entre adultos, sin nada íntimo: correcto para `<contenido>`.
+
+### Cambios
+
+| # | Pieza | Cambio | Gravedad | Certeza |
+|---|---|---|---|---|
+| 1 | `SM_Herr_Punal` | Puño de **bronce** (de color dorado oscuro gastado, en el canal B), no cachas de madera: la guarda en quiebro, el puño con el anillo en medio y las antenas con botones, todo de una pieza metálica. La hoja, de hierro. Cambiar la ficha y la certeza del manifiesto | **media** | [SIN VERIFICAR, con indicios] (tres extractos de museos que coinciden); la alternativa de hierro, por analogía ibérica (leída) |
+| 2 | `SM_Herr_Punal` | Acortarlo a **28–30 cm** en total (hoja de 18–20 cm): el de Taramundi mide 24,3 cm y los ibéricos 30–34, hinchados por la corrosión. Además, la lámina dice 36 cm y la ficha 35: que coincidan | baja | [RECONSTRUCCIÓN] sobre esas medidas |
+| 3 | `SM_Herr_Punal` | La hoja, algo más ancha en la base (**5–6 cm**): el tipo Vilalba es «más triangular» (extracto de Ourense) y los ibéricos rondan los 8 cm, hinchados | baja | [RECONSTRUCCIÓN] |
+| 4 | `SM_Herr_Punal_Vaina` | La contera de botón y una embocadura de chapa **de bronce**, a juego con el puño. Las cantoneras en U son opcionales. La presilla de cuero vale. Certeza: «analogía ibérica (Cuadrado) y Taramundi [SIN VERIFICAR]», en lugar de «reconstrucción completa» | baja | analogía leída + [SIN VERIFICAR] |
+| 5 | `SM_Herr_Jabalina` | Ninguno. En la certeza, «sin regatón: [RECONSTRUCCIÓN], no hay dato» | — | — |
+| 6 | `SM_Herr_Cuchillo_Vaina`, `SM_Herr_Cantaro_Pequeno`, `SM_Herr_Huso_Tumbado` | Ninguno. El cántaro (oscuro, a mano, bruñido, banda incisa hundida, sin torno ni estampillado) casa con la biblia (`decoracion-y-objetos-personales.md`: vasijas de 5–15 L, a la cabeza o a la cadera). El motivo concreto de la incisión sigue [SIN VERIFICAR] | — | — |
+| 7 | `SM_Int_D4/D5_Yacijas_Durmiendo` | Ninguno en la pieza. En la lámina, la vista de la casa dormida es demasiado oscura para juzgar los cuerpos: en la próxima lámina, una toma con luz de relleno, como la del huso | baja | — |
+
+**Escala:** está bien. La lanza mide 218 cm (asta de 2 m más la punta) y la jabalina 160 cm, ambas dentro de lo que se pidió el 25-12. El cántaro grande, de 33 cm (9–10 L), y el pequeño, de 27 cm (5–6 L), son coherentes entre sí. El huso, de 37 cm con el ovillo y el hilo (28 cm de madera).
