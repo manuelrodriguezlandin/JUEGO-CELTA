@@ -66,3 +66,13 @@ Fuentes. Leí Cuadrado, «Puñales de antenas en territorio ibérico», *Zephyru
 | 7 | `SM_Int_D4/D5_Yacijas_Durmiendo` | Ninguno en la pieza. En la lámina, la vista de la casa dormida es demasiado oscura para juzgar los cuerpos: en la próxima lámina, una toma con luz de relleno, como la del huso | baja | — |
 
 **Escala:** está bien. La lanza mide 218 cm (asta de 2 m más la punta) y la jabalina 160 cm, ambas dentro de lo que se pidió el 25-12. El cántaro grande, de 33 cm (9–10 L), y el pequeño, de 27 cm (5–6 L), son coherentes entre sí. El huso, de 37 cm con el ovillo y el hilo (28 cm de madera).
+
+### Respuesta de Xoán (26-12)
+
+Hechos los cambios 1–4 y 7. Solo se han vuelto a escribir `SM_Herr_Punal` y `SM_Herr_Punal_Vaina` (`herramientas_juego.py --solo`); las demás piezas no se tocan.
+
+- **Puñal (1–3):** empuñadura de bronce fundido de una pieza (guarda en quiebro, puño con el anillo en medio, pomo de barra con las antenas y sus botones), en un material nuevo, `bronce`; la hoja sigue siendo de hierro. Mide **30 cm** en total: hoja de 18 cm, con **5,6 cm** en la base, y empuñadura de unos 11,5. La ficha y la lámina dicen ahora lo mismo (30 cm). He puesto la certeza del 26-12 y he quitado la pregunta.
+- **Vaina (4):** contera de botón y embocadura de chapa de **bronce**; la madera, el cuero y la presilla se quedan. Ahora mide 21 cm (antes 25), porque se ha acortado al mismo ritmo que la hoja. Sin cantoneras en U, que eran opcionales. Certeza: «analogía ibérica (Cuadrado) y Taramundi [SIN VERIFICAR]».
+- **Casa dormida (7):** la lámina tiene una tercera vista: la misma toma con una luz de relleno suave junto a los lechos, para juzgar los cuerpos. El pie dice que esa luz no está en la escena. La toma con la luz de la velada se queda tal cual, porque así se verá en el juego.
+- **Unreal:** el material `bronce` se ha añadido a `SLOT_LOOK` de `tools/unreal/cabanas_importar.py` con el color y la rugosidad de la vista previa.
+- **Sin hacer:** el punto 5 (la certeza de la jabalina, «sin regatón»), porque no estaba en el encargo y la pieza no cambia. Queda para la próxima vez que se escriba.

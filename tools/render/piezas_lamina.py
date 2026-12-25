@@ -6,7 +6,7 @@ write the FBX); this only renders: two orthographic panels at scale and two view
 lights of interiores_juego.render_view. Render of Blender in the cloud, not Unreal: the caption says so.
 
 Needs Blender as a Python module and Pillow. Usage:
-  python tools/render/piezas_lamina.py              # docs/capturas/piezas-segunda-tanda.jpg (about 5 min)
+  python tools/render/piezas_lamina.py              # docs/capturas/piezas-segunda-tanda.jpg (about 7 min)
   python tools/render/piezas_lamina.py --prueba     # small and at 8 samples (about 1 min)
 """
 from __future__ import annotations
@@ -126,6 +126,7 @@ VIEW_NIGHT = dict(name="lechos", state="velada", eye=(0.55, -0.45, 1.45), look=(
 VIEW_BENCH = dict(name="huso", state="dia", eye=(-0.55, 1.15, 0.95), look=(-1.20, 2.00, 0.40), lens=34,
                   exposure={"dia": 1.2})
 BENCH_FILL = ((-0.35, 0.75, 1.40), 9.0)
+NIGHT_FILL = ((-0.80, -0.75, 1.30), 3.0)   # Iria, 26-12: the same beds with fill light, to judge the bodies
 
 
 def compose(panels, views, out_path, W):
@@ -137,20 +138,23 @@ def compose(panels, views, out_path, W):
     vimgs = [(Image.open(p).convert("RGB"), cap) for p, cap in views]
     vw = (W - 3 * pad) // 2
     vh = vw * 9 // 16
+    vrows = (len(vimgs) + 1) // 2
     notes = [
         "CONSENSO: puñal de antenas, lanza o jabalina y caetra son las armas del Hierro II del Noroeste en la iconografía (cronología "
         "DEBATIDA); «varias jabalinas» y el puñal, Estrabón III 3, 6 (de los lusitanos);",
         "dormir en el sayo sobre lechos en el suelo, Estrabón III 3, 7 (de los montañeses del norte, desde Roma); fusayolas en todos los "
         "castros; cerámica a mano, oscura, con incisión.",
-        "RECONSTRUCCIÓN: la forma y las medidas de todas las piezas; el puñal (no hay en la biblia ninguno medido: queda la pregunta a "
-        "Iria sobre los tipos Cariño y Vilalba, quizá de bronce y anteriores), las dos vainas,",
+        "SIN VERIFICAR (con indicios): el puñal con empuñadura de bronce fundido y hoja de hierro, y la vaina con contera y embocadura "
+        "de bronce (Iria, 26-12; Taramundi 24,3 cm por extracto).",
+        "RECONSTRUCCIÓN: la forma y las medidas de todas las piezas (el puñal, 30 cm con la hoja de 18 y 5,6 en la base), la madera y el "
+        "cuero de las vainas,",
         "el pie de la jabalina sin hierro, el cántaro pequeño para niñas y niños, dónde se deja el huso, quién duerme en cada lecho y la "
         "postura (la cara hacia el sayo, solo asoma el pelo).",
         "Mallas: game/Fuentes/Herramientas y game/Fuentes/Interiores (FBX en cm, LOD0-2, sockets en el manifiesto); "
         "tools/render/herramientas_juego.py, interiores_juego.py y piezas_lamina.py.",
         "Todo hecho aquí; nada sale de otros juegos.",
     ]
-    H = int(150 * s) + sum(i.size[1] + int(130 * s) for i, *_r in imgs) + vh + int(80 * s) + len(notes) * int(36 * s) + pad
+    H = int(150 * s) + sum(i.size[1] + int(130 * s) for i, *_r in imgs) + vrows * (vh + int(56 * s)) + int(24 * s) + len(notes) * int(36 * s) + pad
     out = Image.new("RGB", (W, H), (22, 20, 18))
     d = ImageDraw.Draw(out)
     d.text((pad, int(22 * s)), "Segunda tanda de piezas · jabalina, puñal y vainas, cántaro pequeño, huso en el banco, casa dormida",
@@ -176,10 +180,11 @@ def compose(panels, views, out_path, W):
         hj.ruler(d, pad, y + ih + int(50 * s), iw / wm, length, step, every, small)
         y += ih + int(86 * s)
     for k, (img, cap) in enumerate(vimgs):
-        x = pad + k * (vw + pad)
+        x = pad + (k % 2) * (vw + pad)
         out.paste(img.resize((vw, vh)), (x, y))
         d.text((x, y + vh + int(6 * s)), cap, font=small, fill=soft)
-    y += vh + int(56 * s)
+        if k % 2 or k == len(vimgs) - 1:
+            y += vh + int(56 * s)
     for line in notes:
         d.text((pad, y), line, font=hj.font("Inter-Regular", int(19 * s)), fill=(190, 180, 162))
         y += int(36 * s)
@@ -198,6 +203,7 @@ def main(argv):
     samples = 8 if args.prueba else 28
     p1, p2 = os.path.join(args.tmp, "largas.png"), os.path.join(args.tmp, "cortas.png")
     v1, v2 = os.path.join(args.tmp, "lechos.png"), os.path.join(args.tmp, "huso.png")
+    v3 = os.path.join(args.tmp, "lechos_luz.png")
     marks_json = os.path.join(args.tmp, "marcas.json")
     if args.componer:
         with open(marks_json, encoding="utf-8") as f:
@@ -223,6 +229,8 @@ def main(argv):
         v1 = os.path.join(args.tmp, "lechos.png")
         inside(VIEW_NIGHT, {"SM_Int_D5_Yacijas": "SM_Int_D5_Yacijas_Durmiendo", "SM_Piel_Lecho": None}, vres,
                max(samples, 16) if args.prueba else 32, args.threads, v1)
+        inside(VIEW_NIGHT, {"SM_Int_D5_Yacijas": "SM_Int_D5_Yacijas_Durmiendo", "SM_Piel_Lecho": None}, vres,
+               max(samples, 16) if args.prueba else 32, args.threads, v3, fill=NIGHT_FILL)
         v2 = os.path.join(args.tmp, "huso.png")
         inside(VIEW_BENCH, {}, vres, max(samples, 12) if args.prueba else 28, args.threads, v2, fill=BENCH_FILL)
         with open(marks_json, "w", encoding="utf-8") as f:
@@ -230,7 +238,8 @@ def main(argv):
     compose([(p1, k1, 2.40, "A escala: la jabalina junto a la lanza (regla de 1 m)", (1.0, 0.1, 0.5)),
              (p2, k2, 1.50, "A escala: el puñal y las vainas (al cinto cuelgan con la punta abajo), los dos cántaros y el "
               "huso tumbado (regla de 50 cm)", (0.5, 0.05, 0.1))],
-            [(v1, "La casa dormida (SM_Int_D5_Yacijas_Durmiendo), con la luz de la velada para que se vea"),
+            [(v1, "La casa dormida (SM_Int_D5_Yacijas_Durmiendo), con la luz de la velada, como se verá"),
+             (v3, "La misma toma con luz de relleno, que no está en la escena, para juzgar los cuerpos"),
              (v2, "El huso tumbado en el banco, de día, con luz de relleno para ver la pieza")], SHEET, W)
     print("lámina:", SHEET)
     return 0
