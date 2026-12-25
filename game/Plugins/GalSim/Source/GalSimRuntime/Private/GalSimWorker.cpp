@@ -777,6 +777,54 @@ static_assert(static_cast<uint32>(EGalSimSheet::Herd) == GALSIM_SHEET_HERD && st
 	static_cast<uint32>(EGalSimSheet::PeoplePanel) == GALSIM_PANEL_PEOPLE && static_cast<uint32>(EGalSimSheet::Plan) == GALSIM_PANEL_PLAN,
 	"EGalSimSheet is GALSIM_SHEET_... and GALSIM_PANEL_...");
 
+// Colocar (construccion.md 5.8, P1480-P1489): the houses of the card of today and every solar for each,
+// with the words and the sheets the text writes (the same calls as check_sites of c_game_sequence.c).
+// Only the days a house opens its hut: the rest of the days the view is empty.
+void FGalSimWorker::PublishSites(FGalSimSnapshot& Snapshot)
+{
+	uint32 Houses[64];
+	const uint32 HouseCount = galsim_game_site_houses(Game, Houses, 64u);
+	char Word[64];
+	for (uint32 H = 0; H < HouseCount && H < 64u; ++H)
+	{
+		Snapshot.Sites.Houses.Add(static_cast<int32>(Houses[H]));
+		TArray<galsim_site> Sites;
+		Sites.SetNumZeroed(static_cast<int32>(galsim_game_sites(Game, Houses[H], nullptr, 0)));
+		const uint32 Count = galsim_game_sites(Game, Houses[H], Sites.GetData(), static_cast<uint32>(Sites.Num()));
+		for (int32 Index = 0; Index < Sites.Num() && Index < static_cast<int32>(Count); ++Index)
+		{
+			const galsim_site& In = Sites[Index];
+			FGalSimSitePlot& Plot = Snapshot.Sites.Plots.AddDefaulted_GetRef();
+			Plot.House = static_cast<int32>(Houses[H]);
+			Plot.Site = static_cast<int32>(In.site);
+			Plot.PositionCm = FVector(In.x_dm * 10.0, -In.y_dm * 10.0, 0.0);
+			Plot.DiameterDm = static_cast<int32>(In.diameter_dm);
+			Plot.Free = In.free;
+			Plot.State = In.state;
+			Plot.Reason = In.reason;
+			Plot.Rank = In.rank;
+			Plot.ChosenBy = static_cast<int32>(In.chosen_by);
+			if (galsim_game_site_label(GALSIM_SITE_LABEL_REASON + In.reason, Word, sizeof(Word)) > 0)
+			{
+				Plot.Word = FString(UTF8_TO_TCHAR(Word));
+			}
+			if (galsim_game_site_label(GALSIM_SITE_LABEL_STATE + In.state, Word, sizeof(Word)) > 0)
+			{
+				Plot.StateWord = FString(UTF8_TO_TCHAR(Word));
+			}
+			if (In.free == GALSIM_SITE_FREE)
+			{
+				const size_t Length = galsim_game_site_sheet(Game, Houses[H], In.site, nullptr, 0);
+				TextBuffer.SetNumZeroed(static_cast<int32>(Length) + 1);
+				if (Length > 0 && galsim_game_site_sheet(Game, Houses[H], In.site, TextBuffer.GetData(), static_cast<size_t>(TextBuffer.Num())) == Length)
+				{
+					Plot.Sheet = FString(UTF8_TO_TCHAR(TextBuffer.GetData()));
+				}
+			}
+		}
+	}
+}
+
 // Despensa v2, D5: a word of the larder (galsim_game_larder_text), as the text writes it.
 FString FGalSimWorker::LarderText(uint32 What, uint32 Category, uint32 Index)
 {
@@ -1184,6 +1232,7 @@ void FGalSimWorker::Publish(double StepMilliseconds)
 	PublishCommon(*Snapshot);
 	PublishSheets(*Snapshot);
 	PublishLarder(*Snapshot);
+	PublishSites(*Snapshot);
 	PublishLife(*Snapshot);
 	World = RealWorld;
 

@@ -1392,6 +1392,64 @@ struct GALSIMRUNTIME_API FGalSimLife
 	TArray<FGalSimTalk> Talks;
 };
 
+// Colocar (construccion.md 5.8, P1480-P1489): one solar for one house, as the text values it
+// (galsim_game_sites). Unreal paints the stakes, the finial by State and, on the marked ones, a
+// widget with the icon of Reason and its Word over the central stake; the sheet on hover is Sheet.
+USTRUCT(BlueprintType)
+struct GALSIMRUNTIME_API FGalSimSitePlot
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 House = 0; // the household id it is valued for
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Site = 0; // its number: the command is "sitio <house> <site>"
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	FVector PositionCm = FVector::ZeroVector; // X east, Y = -north, from the centre of the croa (Z 0: lay it on the ground)
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 DiameterDm = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Free = 0; // GALSIM_SITE_FREE, TOO_SMALL (hatched), TAKEN (not shown)
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 State = 1; // GALSIM_SITE_GOOD (ramo), FAIR (madeja), BAD (aspa)
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Reason = 255; // GALSIM_SITE_FLAT... or GALSIM_SITE_NO_REASON (no icon)
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Rank = 0; // 1-3: a marked one (finial and icon); 0 a plain stake
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 ChosenBy = 0; // the house given it today, 0 none
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	FString Word; // the word over the stake (the main reason), from the text
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	FString StateWord;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	FString Sheet; // the sheet on hover, as the text writes it (free solars only)
+};
+
+// The houses with a hut to place today (the card of the report) and their solars; empty otherwise.
+USTRUCT(BlueprintType)
+struct GALSIMRUNTIME_API FGalSimSitesView
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<int32> Houses; // in the card's order
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<FGalSimSitePlot> Plots; // every solar of the castro for every house of the card
+};
+
 // Everything of one simulated day, built on the worker thread and then only read.
 struct FGalSimSnapshot
 {
@@ -1415,6 +1473,7 @@ struct FGalSimSnapshot
 	FGalSimCommand Command;                 // block 4: prestige and rank
 	TArray<FGalSimLarderHouse> Larder;      // block 4: the lights of each house
 	FGalSimLarderView LarderView;           // D5: the larder v2, while watched (UGalSimSubsystem::WatchLarder)
+	FGalSimSitesView Sites;                 // colocar (P1480): the huts to place today and their solars
 	TArray<FGalSimProposal> Proposals;      // block 4: the assembly's catalogue
 	TArray<FGalSimAnswer> Answers;          // block 4: the last answers (by Number), the newest last
 	TArray<FGalSimSheet> Sheets;            // U2-U3: the sheets and panels watched (UGalSimSubsystem::WatchSheets)

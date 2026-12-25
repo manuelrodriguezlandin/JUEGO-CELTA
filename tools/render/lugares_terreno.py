@@ -10,6 +10,8 @@ relief is the IGN MDT05 with the year-1 changes (docs/arte/relieve-ano-1.md); th
 the IGN base map. The orthophoto is not used (R2 of Iria). Everything placed is [RECONSTRUCCION].
 
   python3 tools/render/lugares_terreno.py              # about 30 s; needs numpy and Pillow
+  python3 tools/render/lugares_terreno.py --hornear-sitios   # also writes the "sitio" of each solar in
+                                                        # construccion.json (slope, shelter, water, stone; P1488)
 """
 from __future__ import annotations
 
@@ -193,15 +195,167 @@ def place_solars(grid, ring, houses, min_d_dm):
     return out
 
 
+def record_span(text, rid):
+    """Start and end (exclusive) of the record whose "id" is rid, with its nested objects."""
+    i = text.index('"id": "%s",' % rid)
+    a = text.rindex("{", 0, i)
+    depth, b = 0, a
+    in_str = False
+    while True:
+        ch = text[b]
+        if in_str:
+            if ch == "\\":
+                b += 1
+            elif ch == '"':
+                in_str = False
+        elif ch == '"':
+            in_str = True
+        elif ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                return a, b + 1
+        b += 1
+
+
+# ---------------------------------------------------------------- the four data of each solar (P1488)
+# construccion.md 5.8 and 5.8.1 (Roi, P1484-P1488); the wind and the sun of Castrolandin, Iria in
+# docs/historia/paleoambiente.md 1.3 (rain wind from the SW, the west edge without parapet, cold wind
+# from the NE, the shade of the south parapet up to 2.2 times its inner height).
+SHADE_FACTOR = 2.2       # paleoambiente 1.3: 1 / tan 24 deg at noon of the winter solstice
+PARAPET_IN_M = 2.0       # inner height of the parapet [SIN VERIFICAR]: the 7 m of Ayan 2002 are from outside
+NEAR_WALL_M = 6.0        # "pegada al parapeto": the solar's edge within this of the croa's edge
+WEST_EDGE_M = 9.0        # the open west edge: within this of the edge to the west
+
+
+def ray_to_ring(ring, x, y, deg):
+    """Distance (m) from (x, y) to the croa's edge along the bearing deg (0 = north, 90 = east)."""
+    dx, dy = math.sin(math.radians(deg)), math.cos(math.radians(deg))
+    best = math.inf
+    for (ax, ay), (bx, by) in zip(ring, np.roll(ring, -1, axis=0)):
+        ex, ey = bx - ax, by - ay
+        den = dx * ey - dy * ex
+        if abs(den) < 1e-12:
+            continue
+        t = ((ax - x) * ey - (ay - y) * ex) / den
+        u = ((ax - x) * dy - (ay - y) * dx) / den
+        if t > 0 and 0 <= u <= 1:
+            best = min(best, t)
+    return best
+
+
+def walk_from(grid, sources):
+    """Dijkstra from every source cell at once (Tobler, as terreno_ano1.walk_tree): seconds to walk
+    from the nearest source to every cell, loaded, the way the water and the stone come up."""
+    import heapq
+    n, h, step = grid.n, grid.h, grid.step
+    t = np.full((n, n), math.inf)
+    heap = []
+    for r, c in zip(*np.nonzero(sources)):
+        t[r, c] = 0.0
+        heap.append((0.0, int(r), int(c)))
+    heapq.heapify(heap)
+    offs = [(-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1),
+            (-2, -1), (-2, 1), (-1, -2), (-1, 2), (1, -2), (1, 2), (2, -1), (2, 1)]
+    while heap:
+        tt, r, c = heapq.heappop(heap)
+        if tt > t[r, c]:
+            continue
+        for dr, dc in offs:
+            rr, cc = r + dr, c + dc
+            if not (0 <= rr < n and 0 <= cc < n):
+                continue
+            dist = step * math.hypot(dr, dc)
+            s = (h[rr, cc] - h[r, c]) / dist
+            cost = dist / (T.tobler_kmh(s) / 3.6)
+            if abs(s) > 0.6:
+                cost *= 4.0
+            if tt + cost < t[rr, cc]:
+                t[rr, cc] = tt + cost
+                heapq.heappush(heap, (tt + cost, rr, cc))
+    return t
+
+
+def at_point(grid, t, x, y):
+    """Bilinear value of a cell field at local metres (cell centres)."""
+    fc = (x / T.STEP + T.COL0 + 0.5) / grid.k - 0.5
+    fr = ((T.ROW0 - y / T.STEP) + 0.5) / grid.k - 0.5
+    c0, r0 = int(math.floor(fc)), int(math.floor(fr))
+    tc, tr = fc - c0, fr - r0
+    return float((t[r0, c0] * (1 - tc) + t[r0, c0 + 1] * tc) * (1 - tr)
+                 + (t[r0 + 1, c0] * (1 - tc) + t[r0 + 1, c0 + 1] * tc) * tr)
+
+
+def solar_site_data(grid, ring, regions, solares):
+    """Slope (%), shelter (-2..+2 and why), minutes to the water and to the stone of every solar."""
+    water_t = walk_from(grid, grid.river)
+    stone_t = walk_from(grid, regions["xabre_del_cerro"] | regions["pena_suelta"])
+    out = {}
+    for s in solares:
+        x, y, r = s["x_dm"] / 10.0, s["y_dm"] / 10.0, s["diametro_max_dm"] / 20.0
+        zs = [grid.z(x + r * math.cos(a), y + r * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 16, endpoint=False)]
+        zs.append(grid.z(x, y))
+        slope = (max(zs) - min(zs)) / (2 * r) * 100.0
+        # Shelter (paleoambiente 1.3, "Para el juego"): the rain wind (SW-W) and the open west edge, the
+        # cold wind (NE-N) and the north and east parapets, the winter sun and the south parapet's shade.
+        d = {b: ray_to_ring(ring, x, y, b) - r for b in (0, 45, 90, 180, 225, 270)}
+        west, east = d[270] + r, d[90] + r
+        score, why = 0, []
+        if d[0] <= NEAR_WALL_M:
+            score += 2                      # the north parapet: out of the cold wind, and the sun on the door
+            why.append("sol")
+        elif min(d[45], d[90]) <= NEAR_WALL_M:
+            score += 1                      # the east parapet: out of the cold wind
+            why.append("muralla")
+        if east < west:
+            score += 1                      # the east half: the croa between it and the rain wind
+            why.append("lluvia")
+        if min(d[270], d[225]) <= WEST_EDGE_M:
+            score -= 1                      # the west edge without parapet, facing the rain
+            why.append("borde")
+        if d[180] <= SHADE_FACTOR * PARAPET_IN_M:
+            score -= 1                      # in the south parapet's shade in midwinter
+            why.append("sombra")
+        score = max(-2, min(2, score))
+        if score > 0:
+            por = next(w for w in ("sol", "muralla", "lluvia") if w in why)
+        elif score < 0:
+            por = next(w for w in ("borde", "sombra") if w in why)
+        else:
+            por = None
+        rec = {"pendiente_pct": round(slope, 1), "abrigo": score}
+        if por:
+            rec["abrigo_por"] = por
+        rec["agua_min"] = round(at_point(grid, water_t, x, y) / 60.0 * WALK_FACTOR, 1)
+        rec["piedra_min"] = round(at_point(grid, stone_t, x, y) / 60.0 * WALK_FACTOR, 1)
+        out[s["id"]] = rec
+    return out
+
+
+def write_site_data(data):
+    """Put each solar's "sitio" object in construccion.json (before its "certeza"), the rest byte for byte."""
+    import re
+    text = open(CONSTRUCTION, encoding="utf-8").read()
+    for sid, rec in data.items():
+        a, b = record_span(text, sid)
+        block = re.sub(r'\n\s*"sitio": \{[^{}]*\},', "", text[a:b])
+        body = dict(rec)
+        body.update(certeza="reconstruccion", fuentes=["ign_mdt05", "ign_base_hidrografia", "ayan_coord_2002"],
+                    documento="docs/historia/paleoambiente.md")
+        line = '\n      "sitio": %s,' % json.dumps(body, ensure_ascii=False)
+        k = block.index('\n      "certeza"')
+        block = block[:k] + line + block[k:]
+        text = text[:a] + block + text[b:]
+    open(CONSTRUCTION, "w", encoding="utf-8").write(text)
+
+
 def write_construction(solars):
     """Patch the solar records of construccion.json in place (the rest of the file is left byte for byte)."""
     import re
     text = open(CONSTRUCTION, encoding="utf-8").read()
     for s in solars:
-        head = '"id": "%s",' % s["id"]
-        i = text.index(head)
-        a = text.rindex("{", 0, i)
-        b = text.index("}", i) + 1
+        a, b = record_span(text, s["id"])
         block = text[a:b]
         if s["estado"] == "quitado":
             # drop the block and the comma that joined it to the list
@@ -404,7 +558,7 @@ def r1(v):
     return round(float(v), 1)
 
 
-def build(move=False):
+def build(move=False, bake=False):
     grid = T.Grid(STEP)
     ring = T.croa_ring()
     river_d = distance_to(grid, grid.river)
@@ -582,6 +736,13 @@ def build(move=False):
     if move:
         write_construction(placed)
     current = {r["id"]: r for r in json.load(open(CONSTRUCTION, encoding="utf-8"))["registros"] if r.get("tipo") == "solar"}
+    site_data = solar_site_data(grid, ring, regions, list(current.values()))
+    for sid, rec in site_data.items():
+        if current[sid].get("sitio", {}) != dict(current[sid].get("sitio", {}), **rec):
+            if not bake:
+                print("AVISO: el «sitio» de %s en construccion.json no es el del relieve: pasa --hornear-sitios" % sid)
+    if bake:
+        write_site_data(site_data)
     sol_recs = []
     for s in placed:
         if s["estado"] == "quitado" or s["id"] not in current:
@@ -596,6 +757,7 @@ def build(move=False):
                          "diametro_dm": d, "antes_dm": [round(s["antes"][0] * 10), round(s["antes"][1] * 10), s["antes"][2]],
                          "estado": s["estado"], "problemas_antes": s["problemas"],
                          "desnivel_m": round(max(zs) - min(zs), 2),
+                         "sitio": site_data[s["id"]],
                          "certeza": "reconstruccion", "fuentes": ["ign_mdt05"],
                          "nota": "Solar reconstruido (R3), colocado con P1274 (Roi, demo-unreal.md §14): a ≥ 1 m de las casas "
                                  "y muros de piedra de hoy (planta.py: casas, edificio y cuarto rectangulares, vestíbulo y muros), ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar, "
@@ -759,7 +921,8 @@ def draw(grid, ring, regions, site_out, paths, sol_recs, houses, plots=()):
 
 def main():
     move = "--mover-solares" in sys.argv[1:]
-    grid, ring, regions, site_out, paths, placed, houses, plot_recs = build(move)
+    bake = "--hornear-sitios" in sys.argv[1:]
+    grid, ring, regions, site_out, paths, placed, houses, plot_recs = build(move, bake)
     draw(grid, ring, regions, site_out, paths, placed, houses, plot_recs)
     tot = {k: sum(p['hectareas'] for p in plot_recs if p['estado'] == k) for k in ('campo', 'barbecho')}
     print('parcelas de Alto: %d (%.1f ha de campo, %.1f de barbecho; de %.2f a %.2f ha)' % (len(plot_recs), tot['campo'], tot['barbecho'], min(p['hectareas'] for p in plot_recs), max(p['hectareas'] for p in plot_recs)))
@@ -773,7 +936,7 @@ def main():
                   s["antes"][0], s["antes"][1], s["x"], s["y"], s["d"]))
     print("solares: %d iguales, %d movidos, %d quitados" % tuple(sum(1 for s in placed if s["estado"].startswith(k))
                                                                for k in ("igual", "movido", "quitado")))
-    print("escrito", OUT_JSON, "y", OUT_IMG, "(construccion.json también)" if move else "")
+    print("escrito", OUT_JSON, "y", OUT_IMG, "(construccion.json también)" if move or bake else "")
 
 
 if __name__ == "__main__":

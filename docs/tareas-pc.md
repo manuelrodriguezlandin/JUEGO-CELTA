@@ -1001,6 +1001,24 @@ Hay que **recompilar las dos bibliotecas del núcleo**: `c_game.h` trae funcione
 
 **Qué mirar:** que de lejos (cámara del gestor a 40–80 m) el solar se lea por el cordel claro y el remate, sin parecer un holograma; que la cabaña fantasma no tape a la gente ni haga sombra y que «no se puede» se distinga en gris (captura en blanco y negro); que la capa de pintar deje ver la hierba debajo (veladura, no color plano) y que la rejilla de 2 m no haga muaré a media distancia (si lo hace, fundir `T_Pintar_Losa` con la distancia); y el coste de 13 solares con cordel LOD0 a la vez (unos 2 000 triángulos cada uno).
 
+### 3.31 ⏳ Por compilar en el PC: los sitios de las cabañas por la interfaz C (U3b, colocar; Antía, 25-12-2026; rama `claude/colocar`)
+
+**Qué es:** la parte de núcleo de U3b (`construccion.md` §5.8, P1480–P1489). El día que una casa abre su cabaña (en el año 1, todas el día de la llegada), la foto trae las casas de la tarjeta y, para cada una, todos los solares del castro con su estado (bueno, sirve, malo), su razón principal (llano, abrigo, agua, piedra o ninguna), su puesto entre los marcados (1–3), si está libre y la ficha de pasar por encima, en palabras del texto (`FGalSimSitesView`, `UGalSimSubsystem::GetSites`). Elegir es `SendCommand("sitio <casa> <n.º>")`. **Todavía no se ve nada nuevo:** las estacas, el remate y el icono con su palabra como widget sobre la estaca central (lo que pide Xoán) se montan con su arte de §3.30.
+
+**Órdenes** (PowerShell, en la carpeta del proyecto, tras `git fetch` y `git checkout claude/colocar`, o `main` cuando esté integrada):
+```powershell
+cmake --preset unreal
+cmake --build --preset unreal --target galsim_core galsim_text
+python tools\validar_unreal.py
+powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1 -Relieve ano1 -Calidad baja -Jugar -SegundosJuego 120
+```
+Hay que **recompilar las dos bibliotecas del núcleo**: `c_game.h` trae `galsim_game_sites`, `galsim_game_site_houses`, `galsim_game_site_sheet` y `galsim_game_site_label`.
+
+**Qué mirar:**
+1. **Que compile** el plugin: `GalSimTypes.h` (`FGalSimSitePlot`, `FGalSimSitesView`), `GalSimWorker` (`PublishSites`) y `GalSimSubsystem` (`GetSites`).
+2. En el primer día, `GetSites().Houses` trae las casas de la fundación y `Plots` sus solares (28 por casa en Castrolandín); un día después, vacío. El tiempo de lectura de la foto (`GetLastReadMilliseconds`) sube solo ese día.
+3. Apunta el resultado en una rama `claude/pc-colocar`.
+
 ## 4. ⏳ Leer fuentes que la nube no puede abrir (para una sesión de Claude Code en el PC)
 
 **Primera tanda (19-12-2026, sesión de la nube con el PC conectado):** informe completo en [`informes/pc-fuentes-2026-12-19.md`](informes/pc-fuentes-2026-12-19.md).

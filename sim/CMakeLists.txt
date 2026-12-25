@@ -92,7 +92,7 @@ add_library(galsim_text STATIC apps/galsim_texto/text_game.cpp apps/galsim_texto
             apps/galsim_texto/conflicts_text.cpp apps/galsim_texto/herd_text.cpp apps/galsim_texto/larder_text.cpp apps/galsim_texto/larder_export.cpp
             apps/galsim_texto/debts_text.cpp apps/galsim_texto/trade_text.cpp apps/galsim_texto/talk_text.cpp apps/galsim_texto/mountain_text.cpp
             apps/galsim_texto/visit_text.cpp apps/galsim_texto/bridge_text.cpp apps/galsim_texto/c_game.cpp
-            apps/galsim_texto/news_text.cpp apps/galsim_texto/goals_text.cpp)
+            apps/galsim_texto/news_text.cpp apps/galsim_texto/goals_text.cpp apps/galsim_texto/sites_text.cpp)
 target_include_directories(galsim_text PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/apps/galsim_texto)
 target_link_libraries(galsim_text PUBLIC galsim::core PRIVATE galsim_build_flags)
 
@@ -299,7 +299,7 @@ if(GALSIM_BUILD_TESTS)
     # Calidad 0082 d (Uxía's QA 2): every fix of the text, seen on screen
     # (guiones/se_ve/<caso>.txt and its .esperado).
     # parto: A4, the day of the birth (calidad-0082.md §13.6).
-    foreach(caso robo_ir_a_por robo_ir_a_por_va robo_ir_a_por_golpes robo_ir_a_por_vida robo_tarde_sin_nombre charla_robo_casa robo_dos_noche robo_alcanzados robo_soltaron robo_negaron_dos robo_dejado robo_vida_noche charla_robo_parte vida_dormir_dejar vida_dormir_partida robo_cercado_intento robo_forzado_fuera robo_forzado_falla robo_orden_dia robo_devuelta_sin_reclamar robo_vida_preguntar robo_paces robo_perdido robo_ver_ganado robo_pista_fuerte robo_investigacion robo_cercado_herida robo_pista_corta robo_fuera robo_preguntar robo_cerrados robo_lluvia robo_acusar_sin_nada robo_vida_investigar robo_acusar_pronto vigias techo_pasivo respuestas responder_dos pena cuidar_tarde comun metas meta_cumplida concordia te_escuchan matanza asamblea_porque parto meta_ganado acopio oficios tarjetas dudas despensa_estados despensa_cargar despensa_prevision despensa_categoria obra_parada charla_grupos obra_despacio unidades)
+    foreach(caso robo_ir_a_por robo_ir_a_por_va robo_ir_a_por_golpes robo_ir_a_por_vida robo_tarde_sin_nombre charla_robo_casa robo_dos_noche robo_alcanzados robo_soltaron robo_negaron_dos robo_dejado robo_vida_noche charla_robo_parte vida_dormir_dejar vida_dormir_partida robo_cercado_intento robo_forzado_fuera robo_forzado_falla robo_orden_dia robo_devuelta_sin_reclamar robo_vida_preguntar robo_paces robo_perdido robo_ver_ganado robo_pista_fuerte robo_investigacion robo_cercado_herida robo_pista_corta robo_fuera robo_preguntar robo_cerrados robo_lluvia robo_acusar_sin_nada robo_vida_investigar robo_acusar_pronto vigias techo_pasivo respuestas responder_dos pena cuidar_tarde comun metas meta_cumplida concordia te_escuchan matanza asamblea_porque parto meta_ganado acopio oficios tarjetas dudas despensa_estados despensa_cargar despensa_prevision despensa_categoria obra_parada charla_grupos obra_despacio unidades sitios_tarjeta sitios_elegir sitios_ficha sitios_ayuda sitios_despues)
       add_test(NAME texto_se_ve_${caso}
         COMMAND ${CMAKE_COMMAND}
           -DTEXTO=$<TARGET_FILE:galsim_texto>
@@ -351,6 +351,8 @@ if(GALSIM_BUILD_TESTS)
         -DGALSIM=$<TARGET_FILE:galsim_cli>
         -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/visita_asamblea.txt
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_visita_asamblea
+        "-DTEXTO_OPTS=--sin-vecinos;--sin-colocar"
+        -DGALSIM_OPTS=--sin-colocar
         "-DNEEDLES=Cuando pueda, iré. (Mañana se juntan las casas.);Le dices: «Cuando pueda, iré.»"
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
 
@@ -376,8 +378,8 @@ if(GALSIM_BUILD_TESTS)
         -DGALSIM=$<TARGET_FILE:galsim_cli>
         -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/balde_noche.txt
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_balde_noche
-        -DTEXTO_OPTS=
-        -DGALSIM_OPTS=--vecinos
+        -DTEXTO_OPTS=--sin-colocar
+        "-DGALSIM_OPTS=--vecinos;--sin-colocar"
         -DSEED=5
         "-DNEEDLES=Has cogido un catarro.;Has ido a ver a Reburrus, como dijiste.;Ya es la velada: toca ir a casa de los de Medamus, el mayor, a ver a Reburrus."
         "-DABSENT=No has podido ir a ver a Reburrus"
@@ -391,8 +393,8 @@ if(GALSIM_BUILD_TESTS)
         -DGALSIM=$<TARGET_FILE:galsim_cli>
         -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/pide_vida.txt
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_pide_vida
-        -DTEXTO_OPTS=
-        -DGALSIM_OPTS=--vecinos
+        -DTEXTO_OPTS=--sin-colocar
+        "-DGALSIM_OPTS=--vecinos;--sin-colocar"
         -DSEED=12
         "-DNEEDLES=Se te acerca Caturo [22]: «;¿nos dejáis algo de grano?;  2 Os podemos dejar la mitad.;Le dices: «Os podemos dejar la mitad.»;Le dices: «Lo que nos debéis, dejadlo: ya está.»"
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
@@ -434,8 +436,8 @@ if(GALSIM_BUILD_TESTS)
         -DGALSIM=$<TARGET_FILE:galsim_cli>
         -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/pleito.txt
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_pleito
-        -DTEXTO_OPTS=
-        -DGALSIM_OPTS=--vecinos
+        -DTEXTO_OPTS=--sin-colocar
+        "-DGALSIM_OPTS=--vecinos;--sin-colocar"
         -DSEED=9
         "-DNEEDLES=Viriatus: «Hubo empujones y golpes entre los de Veroblius y los de Vecius.»;Le dices: «¿Y vosotros de parte de quién estáis?»;Viriatus: «Con ninguno. Que lo arreglen ellos.»;Que los de Veroblius y los de Vecius llegaron a las manos; te lo dijo Viriatus, de oídas;Lo de los de Veroblius y los de Vecius: los de Viriatus no están ni con los de Veroblius ni con los de Vecius"
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
@@ -512,8 +514,8 @@ if(GALSIM_BUILD_TESTS)
         -DGALSIM=$<TARGET_FILE:galsim_cli>
         -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/robo.txt
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_robo
-        -DTEXTO_OPTS=--sin-trueque
-        "-DGALSIM_OPTS=--vecinos;--sin-trueque"
+        "-DTEXTO_OPTS=--sin-trueque;--sin-colocar"
+        "-DGALSIM_OPTS=--vecinos;--sin-trueque;--sin-colocar"
         "-DNEEDLES=EL PLAN SI VIENEN;(por defecto);Reburrus [7] será quien cure;(Se corta el tiempo tras 24 días: esta noche se han llevado ganado.);ROBO DE ESTA NOCHE · La casa de Vecius;Esta noche, sin que nadie lo oiga, se llevan la vaca de la casa de Vecius;el castro se pondrá atento: desde mañana;salió tras ellos con;soltaron la vaca y echaron a correr monte arriba;Fueron tras ellos y hubo golpes, pero se les escaparon. La vaca volvió a casa.;Las casas empiezan a quejarse: llevan treinta días;Siguen las quejas por velar sin motivo;velar sin motivo: −;Lo que arriesga cada opción:;Reburrus [7] se queda para curar a los que vuelvan.;El castro vuelve a dormir tranquilo"
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_repeticion.cmake)
     add_test(NAME texto_robo_guardar

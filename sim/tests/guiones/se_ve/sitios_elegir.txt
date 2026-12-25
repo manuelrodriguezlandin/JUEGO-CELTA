@@ -1,0 +1,9 @@
+# Colocar (P1480, P1487): dar un sitio a una casa con «sitio», el «no» seguro al escribir (P686),
+# la tarjeta con «→ al abrigo · bueno» y «(el suyo ya es de …)»; al día siguiente ya no hay tarjeta
+# y el sitio es de esa casa.
+sitio Vecius 23
+sitio Burnus 23
+sitios
+dia
+sitios
+sitios Burnus 23

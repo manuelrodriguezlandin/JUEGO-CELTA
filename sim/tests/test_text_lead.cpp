@@ -334,7 +334,9 @@ TEST_CASE("JU1 (P1189): «juntar» with no more than «ya» warns and applies; w
 // calidad 0082 e: the slaughter's event 77 moves the draws of the thefts).
 TEST_CASE("Calidad 0082: in Una vida the party you lead reaches the thieves and you talk with them") {
     std::string error;
-    const std::unique_ptr<text::TextGame> game = text::TextGame::create(lead_options(34, true), error);
+    text::GameOptions o = lead_options(34, true);
+    o.founding.sites = false;  // the story of seed 34 was found before colocar (P1487), which it does not check
+    const std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
     REQUIRE_MESSAGE(game != nullptr, error);
     (void)run(*game, {"elegir 1"});
     bool talked = false;

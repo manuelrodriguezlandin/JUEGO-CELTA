@@ -346,6 +346,55 @@ int galsim_game_command(const galsim_game* game, galsim_command* out) {
     return 1;
 }
 
+uint32_t galsim_game_site_houses(const galsim_game* game, uint32_t* out, uint32_t capacity) {
+    if (game == nullptr) return 0;
+    const std::vector<TextGame::SiteCardLine> card = game->game->site_card();
+    for (std::size_t i = 0; out != nullptr && i < card.size() && i < capacity; ++i) out[i] = card[i].house;
+    return static_cast<uint32_t>(card.size());
+}
+
+uint32_t galsim_game_sites(const galsim_game* game, uint32_t house, galsim_site* out, uint32_t capacity) {
+    if (game == nullptr || house == 0) return 0;
+    const TextGame& t = *game->game;
+    std::vector<galsim::PersonId> by;
+    const std::vector<galsim::ConstructionSystem::SiteValue> values = t.site_view(house, &by);
+    const galsim::ConstructionSystem* construction = t.bridge_systems().construction;
+    for (std::size_t i = 0; out != nullptr && construction != nullptr && i < values.size() && i < capacity; ++i) {
+        const galsim::ConstructionSystem::SiteValue& v = values[i];
+        const galsim::BuildSite& s = construction->data().sites[v.site];
+        galsim_site r{};
+        r.site = static_cast<uint32_t>(v.site + 1);
+        r.x_dm = s.x_dm;
+        r.y_dm = s.y_dm;
+        r.diameter_dm = static_cast<uint32_t>(s.max_diameter_dm);
+        r.free = by[i] != galsim::kNobody ? static_cast<uint8_t>(GALSIM_SITE_TAKEN) : v.free;
+        r.state = v.state;
+        r.reason = v.reason;
+        r.rank = v.rank;
+        r.chosen_by = by[i];
+        out[i] = r;
+    }
+    return static_cast<uint32_t>(values.size());
+}
+
+size_t galsim_game_site_sheet(const galsim_game* game, uint32_t house, uint32_t site, char* out, size_t capacity) {
+    if (game == nullptr || site == 0) return 0;
+    std::ostringstream text;
+    if (!game->game->site_sheet(house, site - 1, text)) return 0;
+    std::string s = std::move(text).str();
+    while (!s.empty() && s.back() == '\n') s.pop_back();
+    return copy_text(s, out, capacity);
+}
+
+size_t galsim_game_site_label(uint32_t what, char* out, size_t capacity) {
+    if (what >= GALSIM_SITE_LABEL_STATE) {
+        if (what - GALSIM_SITE_LABEL_STATE > GALSIM_SITE_BAD) return 0;
+        return copy_text(TextGame::site_state_word(static_cast<std::uint8_t>(what - GALSIM_SITE_LABEL_STATE)), out, capacity);
+    }
+    if (what > GALSIM_SITE_STONE && what != GALSIM_SITE_NO_REASON) return 0;
+    return copy_text(TextGame::site_reason_word(static_cast<std::uint8_t>(what)), out, capacity);
+}
+
 size_t galsim_game_rank_label(uint32_t rank, char* out, size_t capacity) {
     if (rank > GALSIM_RANK_COMMAND) return 0;
     return copy_text(galsim::text::rank_words(static_cast<std::uint8_t>(rank)), out, capacity);
